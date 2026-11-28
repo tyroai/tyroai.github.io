@@ -1,0 +1,354 @@
+/*
+ * ═══════════════════════════════════════════════════════════════════════
+ *  SES (`speaking`) — kullanıcının verdiği kartın BİREBİR hâli
+ * ═══════════════════════════════════════════════════════════════════════
+ *
+ * Kaynak: `~/Documents/Codex/2026-09-06/ai/outputs/tyro-whats-new-react 2`
+ * → `TyroWhatsNewCard.css`.
+ *
+ * ⚠️ **UYARLAMA YALNIZ İKİ EKSENDE: BOYUT VE RENK** (2026-09-11, sahada
+ * bildirildi: *"ben sana ne verdim sen ne yaptın… sadece teknik boyut ve
+ * renk olarak uyarla, full değiştirmişsin"*). İlk denemede kabuk açık temaya
+ * çevrilmiş, görsel alan yuvarlak parlak bir kutuya dönmüş ve açıklama metni
+ * atılmıştı — üçü de tasarımın kendisiydi. Bu dosya özgün CSS'in kural
+ * kural karşılığıdır; her bloğun üstünde özgün seçici yazıyor.
+ *
+ * BOYUT: özgün kart 280px, her ölçü `--v = 100cqw / 280` ile çarpılıyor —
+ * yani kart bulunduğu genişliğe ORANLA küçülüyor. Piksel kalanlar yalnız
+ * 1px çizgiler ve dokunma hedefi tabanları.
+ *
+ * RENK: özgün dosyanın sabit lacivert paleti (#0c1422 · #e7edf7 · #8e9db3 ·
+ * #dfebff) yerine aynı ROLLER paletten türetiliyor. Kart KOYU KALIYOR —
+ * `color-scheme: dark` özgün dosyanın kendi kararı ve tasarımın kimliği.
+ * ⚠️ Koyu zemin `--brand-deep`ten TÜRETİLMEZ: o token "black" paletinin koyu
+ * temasında beyaza dönüyor (ölçüldü, bkz. CLAUDE.md) ve kart bembeyaz
+ * olurdu. Zemin, paletin ara tonu sabit bir gece mavisine KARIŞTIRILARAK
+ * kuruluyor; böylece her palette koyu kalıyor ama paletin tonunu taşıyor.
+ */
+/*
+ * ⚠️ **KAPSAYICI KARTIN KENDİSİ OLAMAZ — ÖLÇÜLMÜŞ HATA.** `--v` bir kez
+ * `.wn-speaking`in üstünde tanımlandı ve kartın KENDİ `border-radius`ı 16
+ * yerine 35,4px çıktı. Sebep CSS Containment kuralı: bir eleman KENDİ
+ * boyutunu sorgulayamaz; `100cqw` o durumda bir ÜST kapsayıcıya (burada
+ * görüntü alanına) çözülüyor. Ölçüldü: 620px'lik pencerede 16 × 620/280 =
+ * 35,4. Bu yüzden kapsayıcı ve birim AYRI bir sarmalayıcıda; kartın kendi
+ * kutusundaki ölçüler de artık doğru çözülüyor.
+ *
+ * ⚠️ Kural genel: bir kapsayıcı birimi (`cqw`) kartın KENDİ kutusunda
+ * kullanılacaksa kapsayıcı AYRI bir ata olmak zorunda. Yalnız çocuklarda
+ * kullanılıyorsa bu tuzak hiç doğmaz.
+ */
+.wn-speaking-scope {
+  container-type: inline-size;
+  --v: calc(100cqw / 280);
+}
+
+.wn-speaking {
+  /* Özgün sabitlerin palet karşılıkları. Sağdaki yorum özgün değerdir. */
+  --sp-bg: color-mix(in oklab, var(--brand-via) 12%, #0c1422); /* #0c1422 */
+  --sp-ink: color-mix(in oklab, var(--brand-to) 18%, #e7edf7); /* #e7edf7 */
+  --sp-muted: color-mix(in oklab, var(--sp-ink) 58%, transparent); /* #8e9db3 */
+  --sp-soft: color-mix(in oklab, var(--sp-ink) 72%, transparent); /* #a6b9d3 */
+  --sp-line: color-mix(
+    in oklab,
+    var(--sp-ink) 10%,
+    transparent
+  ); /* #b7c9e31a */
+  --sp-hover: color-mix(in oklab, var(--brand-via) 24%, #18243b); /* #18243b */
+  /* ⚠️ Özgün `#29436436`: taban rgb(41,67,100) — KOYU, doygunluğu düşük bir
+     gece mavisi — ve alfa 0x36 = %21. Bir tur saf `--brand-via` %46 yazıldı
+     ve denetimde çıktı: hale "zar zor seçilen" olmaktan çıkıp belirgin bir
+     parıltıya dönüyordu; "black" paletinin koyu temasında `--brand-via`
+     beyaz olduğu için görsel alanın ortası AÇIK GRİ bir yıkama oluyordu
+     (ölçüldü). Doğrusu özgün tabanı KORUYUP markayı onun içine karıştırmak.
+     Dosyadaki öteki altı token zaten böyle kurulu. */
+  --sp-glow: color-mix(
+    in oklab,
+    color-mix(in oklab, var(--brand-via) 24%, #294364) 21%,
+    transparent
+  ); /* #29436436 */
+  --sp-dot: color-mix(in oklab, var(--brand-to) 40%, #bbd4f7); /* #bbd4f7 */
+  --sp-cta-bg: color-mix(in oklab, var(--brand-to) 24%, #dfebff); /* #dfebff */
+  --sp-cta-ink: color-mix(
+    in oklab,
+    var(--brand-via) 28%,
+    #17243c
+  ); /* #17243c */
+  --sp-focus: color-mix(in oklab, var(--brand-to) 45%, #a6c4ee); /* #a6c4ee */
+
+  /* özgün `.tyro-whats-new` */
+  width: 100%;
+  margin: 0;
+  font-family: var(
+    --font-sans,
+    Inter,
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    sans-serif
+  );
+  color-scheme: dark;
+  color: var(--sp-ink);
+  background: var(--sp-bg);
+  border: 1px solid var(--sp-line);
+  border-radius: calc(16 * var(--v));
+  overflow: hidden;
+  box-shadow: 0 calc(8 * var(--v)) calc(28 * var(--v)) #00000012;
+}
+.wn-speaking * {
+  box-sizing: border-box;
+}
+.wn-speaking [hidden] {
+  display: none !important;
+}
+
+/* özgün `.wn-top` */
+.wn-speaking .wn-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: calc(14 * var(--v)) calc(18 * var(--v)) 0;
+}
+/* özgün `.wn-label` — özgünde `<span>`, burada DÜĞME (istek üzerine tıklanır).
+   Düğme kabuğu sıfırlanıyor ki görünüş özgün metinle birebir kalsın. */
+.wn-speaking .wn-label {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  font-family: inherit;
+  cursor: pointer;
+  min-height: max(calc(20 * var(--v)), 28px);
+  display: flex;
+  align-items: center;
+  gap: calc(7 * var(--v));
+  font-size: max(calc(10 * var(--v)), 10px);
+  font-weight: 500;
+  /* ⚠️ Harf aralığı ÖLÇEKLENMEZ: yazı 10px tabanında duruyor (erişilebilirlik
+     kararı) ama aralık ölçeklenirse özgün 1,8/10 oranı 224px'te 1,44/10'a
+     iniyor ve satır %20 sıkışıyor. Taban neyi dondurduysa aralığı da onunla
+     dondurmak gerekiyor. */
+  letter-spacing: 1.8px;
+  color: var(--sp-soft);
+}
+/* özgün `.wn-dot` */
+.wn-speaking .wn-dot {
+  width: calc(5 * var(--v));
+  height: calc(5 * var(--v));
+  border-radius: 50%;
+  background: var(--sp-dot);
+  box-shadow: 0 0 calc(9 * var(--v))
+    color-mix(in oklab, var(--sp-dot) 40%, transparent);
+}
+/* özgün `.wn-pause` */
+.wn-speaking .wn-pause {
+  display: grid;
+  place-items: center;
+  width: max(calc(32 * var(--v)), 28px);
+  height: max(calc(32 * var(--v)), 28px);
+  border: 0;
+  border-radius: calc(8 * var(--v));
+  background: transparent;
+  color: var(--sp-muted);
+  cursor: pointer;
+}
+.wn-speaking .wn-pause:hover {
+  background: var(--sp-hover);
+  color: var(--sp-ink);
+}
+@media (pointer: coarse) {
+  .wn-speaking .wn-pause {
+    width: 44px;
+    height: 44px;
+  }
+}
+/* özgün `.wn-pause-bars` / `.wn-play-triangle` — saf CSS, ikon paketi YOK
+   (kaynağın talimatı: "yeni ikon paketi kurma"). */
+.wn-speaking .wn-pause-bars {
+  display: flex;
+  gap: calc(3 * var(--v));
+}
+.wn-speaking .wn-pause-bars::before,
+.wn-speaking .wn-pause-bars::after {
+  content: "";
+  width: max(calc(2 * var(--v)), 2px);
+  height: calc(11 * var(--v));
+  border-radius: 1px;
+  background: currentColor;
+}
+.wn-speaking .wn-play-triangle {
+  width: 0;
+  height: 0;
+  border-top: calc(6 * var(--v)) solid transparent;
+  border-bottom: calc(6 * var(--v)) solid transparent;
+  border-left: calc(9 * var(--v)) solid currentColor;
+}
+
+/* KÜÇÜLT glifi — duraklat/oynat'ın yerine geçen ikon (2026-09-13, istek
+   üzerine). Ölçü kartın birimiyle, yani kart küçüldükçe glif de küçülüyor;
+   14px'lik taban `--v` çok küçüldüğünde glifin kaybolmasını engelliyor.
+   ⚠️ Özgün dosyanın "yeni ikon paketi kurma" talimatı ÇİĞNENMEDİ: Hugeicons
+   zaten uygulamanın kendi paketi ve bu düğme özgün tasarımda yok — eklenen
+   bir yüzey, uyarlanan değil. */
+.wn-speaking .wn-pause-glyph {
+  width: max(calc(15 * var(--v)), 14px);
+  height: max(calc(15 * var(--v)), 14px);
+}
+
+/* özgün `.wn-visual` — ÇERÇEVESİZ, KÖŞESİZ, KENAR BOŞLUKSUZ.
+   İlk denemede burası yuvarlak köşeli parlak bir kutuya çevrilmişti;
+   özgün tasarımda koyu kartın üstünde yalnız bir radyal parıltı var. */
+.wn-speaking .wn-visual {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /* 166 → 128 (2026-09-11, istek: "kartı biraz daha küçültmek istiyorum").
+     Kartı kısaltmanın en büyük kaldıracı burası; küre de birlikte küçüldü,
+     yani kompozisyonun oranı korunuyor. */
+  height: calc(128 * var(--v));
+  background: radial-gradient(
+    ellipse at center,
+    var(--sp-glow),
+    transparent 65%
+  );
+}
+/* özgün `.tyro-whats-new canvas` */
+.wn-speaking canvas {
+  position: absolute;
+  /* 184 → 150 (aynı istek: "biraz orbun boyutunu küçültelim"). Çizilen
+     kürenin yarıçapı 292 birimlik alanın 94'ü, yani görünen küre tuvalin
+     ~%64'ü: 150'de ~96 birim ve 128'lik görsel alana taşmadan sığıyor. */
+  width: calc(150 * var(--v));
+  height: calc(150 * var(--v));
+  max-width: 100%;
+}
+
+/* özgün `.wn-body` */
+.wn-speaking .wn-body {
+  padding: 1px calc(20 * var(--v)) calc(16 * var(--v));
+}
+/* özgün `.wn-kicker` — DÜZ paragraf. Bir tur burası `space-between` bir
+   satıra çevrilip sağına tarih, türün yanına okunmamış noktası konmuştu;
+   denetimde çıktı ve geri alındı: özgünde bu kural yalnız dört beyan taşıyor
+   ve tek satırlık sola yaslı bir etiket. Tarih ve okunmamış noktası öteki
+   iki kartta duruyor. */
+.wn-speaking .wn-kicker {
+  margin: 0 0 calc(8 * var(--v));
+  font-size: max(calc(10 * var(--v)), 10px);
+  /* aynı gerekçe: yazı tabanda donunca aralık da donar */
+  letter-spacing: 1.7px;
+  color: var(--sp-muted);
+}
+.wn-speaking .wn-label:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Başlığın İÇİNDEKİ düğme: `h3`nin bütün yazı ölçülerini devralır.
+   ⚠️ `font: inherit` harf aralığını KAPSAMAZ, o yüzden ayrıca yazılıyor —
+   yoksa özgün `-0.65px` sıfırlanır ve başlık genişler. */
+.wn-speaking .wn-titlelink {
+  display: block;
+  width: 100%;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: left;
+  cursor: pointer;
+  min-height: max(calc(24 * var(--v)), 28px);
+}
+.wn-speaking .wn-titlelink:hover {
+  text-decoration: underline;
+  text-decoration-color: color-mix(in oklab, var(--sp-ink) 35%, transparent);
+  text-underline-offset: 2px;
+}
+
+/* özgün `.tyro-whats-new h3` */
+.wn-speaking h3 {
+  /* ⚠️ Özgün değer 10; açıklama KALDIRILINCA (2026-09-11, istek: "açıklama
+     alanını kaldır başlık altından") düğmeden önceki nefes onun
+     `margin-bottom: 18`inden geliyordu. Başlık o boşluğu devraldı — yoksa
+     başlık ile tam genişlikteki düğme 10px'te birbirine yapışıyor, ki özgün
+     tasarımda hiç oluşmayan bir komşuluk. */
+  margin: 0 0 calc(14 * var(--v));
+  font-size: calc(21 * var(--v));
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: calc(-0.65 * var(--v));
+  color: var(--sp-ink);
+}
+/* özgün `.wn-cta` */
+.wn-speaking .wn-cta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(10 * var(--v));
+  width: 100%;
+  padding: calc(12 * var(--v)) calc(14 * var(--v));
+  border: 1px solid color-mix(in oklab, var(--sp-cta-bg) 15%, transparent);
+  border-radius: calc(9 * var(--v));
+  background: var(--sp-cta-bg);
+  color: var(--sp-cta-ink);
+  font-family: inherit;
+  font-size: max(calc(12 * var(--v)), 10px);
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+}
+/* özgün `.wn-arrow` */
+.wn-speaking .wn-arrow {
+  font-size: calc(17 * var(--v));
+  line-height: 1;
+}
+
+/* özgün odak kuralı */
+.wn-speaking button:focus-visible,
+.wn-speaking .wn-cta:focus-visible {
+  outline: 2px solid var(--sp-focus);
+  outline-offset: 3px;
+}
+
+/* ⚠️ TEK EKLENTİ: karusel kenarları. Özgün kartta sayfalayıcı YOK, ama bu
+   kart üç kaydı çeviriyor ve öteki iki kartta bu jest istek üzerine
+   kurulmuştu. Şeffaf, yalnız kartın üstüne gelince beliriyor. */
+.wn-speaking .wn-edge {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  width: max(calc(32 * var(--v)), 28px);
+  border: 0;
+  padding: 0 calc(6 * var(--v));
+  background: transparent;
+  color: transparent;
+  cursor: pointer;
+  transition: color 0.2s;
+}
+.wn-speaking .wn-edge-prev {
+  left: 0;
+  justify-content: flex-start;
+}
+.wn-speaking .wn-edge-next {
+  right: 0;
+  justify-content: flex-end;
+}
+.wn-speaking:hover .wn-edge {
+  color: var(--sp-muted);
+}
+.wn-speaking .wn-edge:hover,
+.wn-speaking .wn-edge:focus-visible {
+  color: var(--sp-ink);
+}
+@media (pointer: coarse) {
+  .wn-speaking .wn-edge {
+    color: var(--sp-muted);
+  }
+}
+.wn-speaking .wn-edge svg {
+  width: calc(14 * var(--v));
+  height: calc(14 * var(--v));
+}

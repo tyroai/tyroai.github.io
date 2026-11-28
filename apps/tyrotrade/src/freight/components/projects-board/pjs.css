@@ -1,0 +1,166 @@
+/* Projeler (yeni tasarım). Başlık, özet kartı, not ve kontroller Vessel Ops'un evo sınıflarını giyer
+   (aynı dil, aynı ölçü); burada yalnız segmente göre gruplu tablo, segment tonları ve çekmece var.
+   Renkler evo token'larından türer: segment tonları seçili paletin vurgusunun koyudan açığa tonları,
+   yeni hue yok. */
+
+:is(.evo, .evo-sheet) {
+  --pjs-t0: color-mix(in oklab, var(--evo-accent) 76%, #000);
+  --pjs-t1: var(--evo-accent);
+  --pjs-t2: color-mix(in oklab, var(--evo-accent) 68%, var(--background));
+  --pjs-t3: color-mix(in oklab, var(--evo-accent) 46%, var(--background));
+  --pjs-t4: color-mix(in oklab, var(--evo-accent) 28%, var(--background));
+  --pjs-t5: color-mix(in oklab, var(--foreground) 26%, var(--background));
+}
+.dark :is(.evo, .evo-sheet) { --pjs-t0: color-mix(in oklab, var(--evo-accent) 70%, #fff); }
+
+.pjs-dot { display: inline-block; flex: none; width: 0.5625rem; height: 0.5625rem; border-radius: 0.1875rem; }
+.pjs-seg-n { font-size: 0.75rem; font-weight: 500; color: var(--evo-muted); font-variant-numeric: tabular-nums; }
+.evo-seg button[aria-pressed="true"] .pjs-seg-n { color: var(--evo-ink2); }
+
+/* Araç satırı: arama, süzgeç, etkin süzgeçler, mercek; sağda gösterilen proje sayısı. */
+.pjs-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+.pjs-tools .evo-search { flex: 1 1 15rem; max-width: 22rem; }
+/* Ortak Filtre düğmesi rengini satır içi alıyor (marka gradyanı ve gölge); burada arama kutusunun
+   dilini giyer: aynı yükseklik, yuvarlak, kart zemini, ince kenar. Etkin süzgeç rozeti yerinde kalır. */
+.pjs-tools .evo-filter { width: var(--evo-ctl); height: var(--evo-ctl); border-radius: 999px; border: 1px solid var(--evo-line2); background: var(--card) !important; color: var(--foreground) !important; box-shadow: none !important; transition: background-color 0.15s; }
+.pjs-tools .evo-filter:hover { transform: none; }
+@media (hover: hover) { .pjs-tools .evo-filter:hover { background: var(--evo-fill) !important; } }
+.pjs-tools .evo-filter[data-state="open"] { border-color: var(--evo-accent); }
+.pjs-tools .evo-search button { display: grid; place-items: center; width: 1.25rem; height: 1.25rem; border-radius: 50%; color: var(--evo-muted); }
+/* Alt projeler ve Bütçe: eski ekranın paneli kalan yüksekliği doldurur (tablosu kendi içinde kayar). */
+.evo > .pjs-other { display: flex; flex: 1 0 auto; flex-direction: column; gap: 0.75rem; min-height: 32rem; }
+
+/* Gruplu tablo: sayfalanır (sayfa sonsuz uzamaz), geniş kolonlar kart içinde yana kayar. Kart başı
+   ve sayfalama çubuğu aynı yükseklik ve payda: tablonun üstünde ve altında simetrik. */
+.pjs-card { --pjs-pad: 1.25rem; overflow: hidden; }
+.pjs-scroll { overflow-x: auto; outline: none; scrollbar-width: thin; }
+.pjs-scroll:focus-visible { box-shadow: inset 0 0 0 2px var(--ring); }
+.pjs-cardhead, .pjs-pager { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; min-height: 3.25rem; padding: 0.625rem var(--pjs-pad); font-size: 0.78125rem; color: var(--evo-muted); font-variant-numeric: tabular-nums; }
+.pjs-cardhead { border-bottom: 1px solid var(--evo-line2); }
+.pjs-cardhead .keys { display: inline-flex; align-items: center; gap: 0.3125rem; margin-left: auto; }
+.pjs-cardhead .evo-btn, .pjs-pager .evo-btn { height: 2rem; font-size: 0.78125rem; }
+.pjs-cardhead .evo-btn { padding: 0 0.75rem; }
+.pjs-pager .evo-btn[data-icon] { width: 2rem; }
+.pjs-pager .evo-btn:disabled { opacity: 0.4; cursor: default; }
+.pjs-pager { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); }
+.pjs-pager .range { white-space: nowrap; }
+.pjs-pager .pages { display: flex; align-items: center; gap: 0.25rem; }
+.pjs-pager .list { display: flex; align-items: center; gap: 0.125rem; }
+.pjs-pager .list button { min-width: 2rem; height: 2rem; padding: 0 0.375rem; border-radius: 999px; font-size: 0.8125rem; font-weight: 500; color: var(--evo-ink2); transition: background-color 0.15s; }
+@media (hover: hover) { .pjs-pager .list button:hover { background: var(--evo-fill); } }
+.pjs-pager .list button[aria-current="page"] { background: var(--evo-tint); color: var(--evo-accent-ink); font-weight: 700; }
+.pjs-pager .gap { min-width: 1.25rem; text-align: center; color: var(--evo-faint); }
+.pjs-pager .compact { display: none; min-width: 4rem; text-align: center; font-weight: 600; color: var(--foreground); }
+.pjs-pager .size { justify-self: end; }
+.pjs-pager .size button { height: 1.625rem; min-width: 2.25rem; font-size: 0.75rem; }
+.pjs-table { width: 100%; border-collapse: collapse; font-size: 0.84375rem; }
+.pjs-table th { padding: 0.625rem 0.75rem; border-bottom: 1px solid var(--evo-line2); text-align: left; font-size: 0.75rem; font-weight: 600; color: var(--evo-muted); white-space: nowrap; }
+.pjs-table th button { display: inline-flex; align-items: center; gap: 0.25rem; min-height: 2rem; padding: 0; color: inherit; font: inherit; }
+.pjs-table th[aria-sort] button { color: var(--foreground); }
+.pjs-table th svg { opacity: 0.55; }
+.pjs-table td { padding: 0.6875rem 0.75rem; border-bottom: 1px solid var(--evo-line); white-space: nowrap; }
+.pjs-table :is(th, td):first-child { padding-left: var(--pjs-pad); }
+.pjs-table :is(th, td):last-child { padding-right: var(--pjs-pad); }
+.pjs-table td.no { color: var(--evo-ink2); font-variant-numeric: tabular-nums; }
+.pjs-table td.nm { max-width: 22rem; overflow: hidden; text-overflow: ellipsis; font-weight: 500; }
+.pjs-table td.mut { color: var(--evo-faint); }
+.pjs-table tr[data-row] { cursor: pointer; }
+.pjs-table tr[data-row] td { transition: background-color 0.12s; }
+@media (hover: hover) { .pjs-table tr[data-row]:hover td { background: var(--evo-fill); } }
+.pjs-table tr[data-row][aria-selected="true"] td { background: var(--evo-tint); }
+.pjs-table tr[data-l="group"] td { padding: 0; background: var(--evo-sub); }
+.pjs-group { display: flex; align-items: center; gap: 0.5rem; width: 100%; height: 2.5rem; padding: 0 var(--pjs-pad); text-align: left; font-size: 0.8125rem; font-weight: 600; transition: background-color 0.12s; }
+@media (hover: hover) { .pjs-group:hover { background: var(--evo-fill); } }
+.pjs-group .chev { display: grid; place-items: center; width: 1rem; color: var(--evo-faint); transition: transform 0.2s var(--evo-out); }
+.pjs-group[aria-expanded="true"] .chev { transform: rotate(90deg); }
+/* Sayı adın hemen yanında: geniş tabloda satırın sağ ucu ekran dışında kalabiliyor. */
+.pjs-group .cont { font-weight: 500; color: var(--evo-muted); }
+.pjs-group .meta { margin-left: 0.25rem; font-size: 0.78125rem; font-weight: 500; color: var(--evo-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pjs-kbd { display: inline-grid; place-items: center; min-width: 1.125rem; height: 1.125rem; padding: 0 0.25rem; border-radius: 0.3125rem; background: var(--evo-fill2); font-size: 0.6875rem; font-weight: 600; color: var(--evo-ink2); }
+.pjs-empty { display: grid; justify-items: center; gap: 0.375rem; padding: 3rem 1rem; text-align: center; font-size: 0.84375rem; color: var(--evo-muted); }
+.pjs-empty b { font-size: 0.9375rem; font-weight: 600; color: var(--foreground); }
+.pjs-error { padding: 0.75rem 1rem; border-radius: 0.875rem; background: var(--evo-neg-tint); color: var(--evo-neg); font-size: 0.8125rem; }
+/* Özet kartındaki dördüncü gösterge mercek değil, kümeyi değiştirir: oku her zaman görünür. */
+.evo-mini > button[data-go] dt svg { opacity: 1; }
+
+/* Çekmece: tek sol kenar (--pjs-g). Başlık, künye, sekme yazısı ve tablonun ilk kolonu aynı çizgide
+   başlar; sağ kenar da aynı payda biter. */
+.evo-sheet.pjs-sheet { --pjs-g: 1.5rem; width: 100%; max-width: 50rem; padding: 0; display: flex; flex-direction: column; overflow: hidden; background: var(--background); color: var(--foreground); font-size: 0.875rem; line-height: 1.45; }
+.pjs-sh-head { display: grid; gap: 0.75rem; padding: 1.25rem var(--pjs-g) 1.25rem; border-bottom: 1px solid var(--evo-line); }
+.pjs-sh-top { display: flex; align-items: center; gap: 0.625rem; min-height: var(--evo-ctl); }
+.pjs-sh-top .no { font-size: 0.8125rem; font-weight: 600; color: var(--evo-muted); font-variant-numeric: tabular-nums; }
+.pjs-sh-top .sp { flex: 1; }
+.pjs-sh-name { margin: 0; font-size: 1.25rem; font-weight: 700; letter-spacing: -0.015em; line-height: 1.3; overflow-wrap: anywhere; }
+.pjs-facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); row-gap: 0.875rem; margin: 0.25rem 0 0; }
+.pjs-facts > div { min-width: 0; padding: 0 0.875rem; border-left: 1px solid var(--evo-line); }
+.pjs-facts > div:nth-child(4n + 1) { padding-left: 0; border-left: 0; }
+.pjs-facts dt { font-size: 0.75rem; color: var(--evo-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pjs-facts dd { margin: 0.125rem 0 0; font-size: 0.875rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pjs-sh-tabs { display: flex; flex: none; padding: 0 calc(var(--pjs-g) - 0.5rem); border-bottom: 1px solid var(--evo-line); overflow-x: auto; scrollbar-width: none; }
+.pjs-sh-tabs::-webkit-scrollbar { display: none; }
+.pjs-sh-tabs button { position: relative; display: inline-flex; flex: none; align-items: center; gap: 0.375rem; height: 2.75rem; padding: 0 0.5rem; font-size: 0.8125rem; font-weight: 500; color: var(--evo-muted); white-space: nowrap; transition: color 0.15s; }
+@media (hover: hover) { .pjs-sh-tabs button:hover { color: var(--foreground); } }
+.pjs-sh-tabs button[aria-selected="true"] { color: var(--foreground); }
+.pjs-sh-tabs button[aria-selected="true"]::after { content: ""; position: absolute; left: 0.5rem; right: 0.5rem; bottom: -1px; height: 2px; border-radius: 1px; background: var(--evo-accent); }
+.pjs-cnt { display: inline-grid; place-items: center; min-width: 1.375rem; height: 1.1875rem; padding: 0 0.375rem; border-radius: 999px; background: var(--evo-fill2); font-size: 0.71875rem; font-weight: 600; color: var(--evo-ink2); font-variant-numeric: tabular-nums; }
+.pjs-cnt[data-zero] { background: none; color: var(--evo-muted); }
+.pjs-spin { display: inline-block; flex: none; width: 0.75rem; height: 0.75rem; border-radius: 50%; border: 2px solid var(--evo-fill2); border-top-color: var(--evo-accent); animation: pjs-spin 0.8s linear infinite; }
+@keyframes pjs-spin { to { transform: rotate(360deg); } }
+/* Tablonun sıra kolonu 1rem içeriden başlar: gövde kenarı (--pjs-g − 1rem) ile o da çizgiye oturur. */
+.pjs-sh-body { display: flex; flex: 1; flex-direction: column; min-height: 0; padding: 0.25rem calc(var(--pjs-g) - 1rem) 0; }
+
+@container evo (max-width: 40rem) {
+  /* Arama ve Filtre aynı satırda; etkin süzgeç çipleri alta iner. */
+  .pjs-tools .evo-search { flex: 1 1 0; max-width: none; }
+  /* Arama telefonda özetin altında kalıyordu (~770px aşağıda): kaydırırken üstte yapışık durur. */
+  .pjs-tools { position: sticky; top: 0; z-index: 5; margin-inline: -0.25rem; padding: 0.5rem 0.25rem; background: color-mix(in oklab, var(--background) 92%, transparent); backdrop-filter: blur(12px); }
+  .pjs-table td.nm { max-width: 8.25rem; }
+  .pjs-card { --pjs-pad: 0.875rem; }
+  .pjs-table :is(th, td) { padding-inline: 0.5rem; }
+  /* Telefonda kart başı: sayı solda, düğme sağda; klavye ipucu yok (dokunmatik). */
+  .pjs-cardhead .keys { display: none; }
+  /* Tek satır: sayı sığmazsa kırpılır, düğme alta düşmez. */
+  .pjs-cardhead { flex-wrap: nowrap; gap: 0.5rem; }
+  .pjs-cardhead > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .pjs-cardhead .evo-btn { flex: none; margin-left: auto; padding: 0 0.625rem; }
+  /* Apple dili: arama satırı ve tablo başındaki ikon düğmeleri çizgisiz, hafif dolgulu, tek renk ikonlu
+     ve aynı boyda (44 px); arama kutusu da aynı boyda dolgulu alan. Renkli ikon ve kalın çember yok. */
+  .pjs-tools .evo-search { height: 2.75rem; border: 0; border-radius: 0.875rem; background: var(--evo-fill); box-shadow: none; }
+  .pjs-tools > button, .pjs-tools .evo-filter, .pjs-cardhead .evo-btn[data-icon] {
+    display: inline-flex; align-items: center; justify-content: center; flex: none;
+    width: 2.75rem; height: 2.75rem; padding: 0; border: 0 !important; border-radius: 999px;
+    background: var(--evo-fill) !important; box-shadow: none !important; color: var(--foreground) !important;
+  }
+  .pjs-tools > button svg, .pjs-cardhead .evo-btn[data-icon] svg { width: 1.125rem; height: 1.125rem; color: currentColor !important; transform: none !important; }
+  .pjs-tools > button:active, .pjs-tools .evo-filter:active, .pjs-cardhead .evo-btn[data-icon]:active { background: color-mix(in oklab, var(--foreground) 12%, transparent) !important; }
+  /* Yenile çalışırken ilerleme yazısı görünür: daire hapa açılır. */
+  .pjs-tools > button[aria-disabled="true"] { width: auto; padding: 0 0.875rem; gap: 0.375rem; }
+  /* Sayfalama iki satır: üstte aralık solda, sayfa boyu sağda; altta önceki · 2 / 14 · sonraki ortada. */
+  .pjs-pager { grid-template-columns: minmax(0, 1fr) auto; }
+  .pjs-pager .range { grid-row: 1; grid-column: 1; }
+  .pjs-pager .size { grid-row: 1; grid-column: 2; }
+  .pjs-pager .pages { grid-row: 2; grid-column: 1 / -1; justify-self: center; }
+  .pjs-pager .list { display: none; }
+  .pjs-pager .compact { display: block; }
+  /* Telefonda no, ad ve durum: kalan alanlar çekmecenin künyesinde. */
+  .pjs-table tr:not([data-l]) > :nth-child(n + 4) { display: none; }
+}
+@media (max-width: 40rem) {
+  .evo-sheet.pjs-sheet { --pjs-g: 1rem; max-width: none; }
+  /* Üst satır tek satırda kalsın: bağlantı yalnız ikon, adı ipucunda ve ekran okuyucuda. */
+  .pjs-open { width: var(--evo-ctl); padding: 0; }
+  .pjs-open [data-lb] { display: none; }
+  .pjs-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pjs-facts > div:nth-child(4n + 1) { padding-left: 0.875rem; border-left: 1px solid var(--evo-line); }
+  .pjs-facts > div:nth-child(2n + 1) { padding-left: 0; border-left: 0; }
+}
+/* Dokunmatikte küçük düğmeler dokunma hedefine büyür. */
+@media (pointer: coarse) {
+  .pjs-cardhead .evo-btn, .pjs-pager .evo-btn, .pjs-pager .list button { height: max(2.5rem, 40px); }
+  .pjs-pager .evo-btn[data-icon] { width: max(2.5rem, 40px); }
+  .pjs-pager .size button { height: max(2rem, 32px); }
+  .pjs-group { height: max(2.75rem, 44px); }
+}
+
+/* Klavye ipucu dokunmatikte anlamsız: yalnız üzerine gelinebilen cihazda. */
+@media (hover: none) { .pjs-cardhead .keys { display: none; } }

@@ -1,0 +1,48 @@
+/* Yenilikler penceresinin süsü. Ayrı dosya: pencere tembel iner, Tailwind'in keyfi sınıfları ise giriş
+   stiline yazılırdı (initial-css bütçesi). */
+.wn-sheet {
+  border-radius: 1.375rem;
+  /* Halka da burada: Tailwind'in `ring-*`i aynı box-shadow'u kullanır, katmansız kural onu ezerdi. */
+  box-shadow:
+    0 0 0 1px color-mix(in oklab, var(--foreground) 8%, transparent),
+    0 24px 64px -16px rgb(0 0 0 / 0.35);
+}
+
+/* Kaşın zemini paletin tonunda yukarıdan iner. */
+.wn-sheet-head {
+  background: linear-gradient(to bottom, color-mix(in oklab, var(--brand) 9%, transparent), transparent 70%);
+}
+
+.wn-sheet-orb {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 6.5rem;
+  height: 6.5rem;
+}
+
+/* Maskotun arkasındaki yumuşak hale. */
+.wn-sheet-orb::before {
+  content: "";
+  position: absolute;
+  inset: -0.75rem;
+  border-radius: 9999px;
+  background: radial-gradient(closest-side, color-mix(in oklab, var(--brand) 22%, transparent), transparent);
+}
+
+.wn-sheet-orb > span {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.wn-sheet-title {
+  font-size: 1.625rem;
+  line-height: 2rem;
+  letter-spacing: -0.025em;
+}
+
+/* Uzun listede alt kenar silikleşir: kesik satır "devamı var" der, çizgi gerekmez. */
+.wn-sheet-list {
+  mask-image: linear-gradient(to bottom, black calc(100% - 1.5rem), transparent);
+}

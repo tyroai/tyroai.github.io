@@ -1,0 +1,250 @@
+/* Sayfa iskeleti: kök, kaydırma, başlık (büyük başlık → kaydırınca küçülür), kart, kahraman, not,
+   açılır bölüm, iskelet. Yazı ölçeği macOS metin stilleri (HIG › Typography). */
+.cbot-root {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  background: var(--c-canvas);
+  color: var(--l-1);
+  font-size: 0.8125rem;
+  line-height: 1.0625rem;
+  font-feature-settings: "cv11", "ss03";
+  -webkit-font-smoothing: antialiased;
+}
+
+/* macOS metin stilleri: Large Title 26/32 · Title 1 22/26 · Title 2 17/22 · Title 3 15/20 ·
+   Headline 13/16 · Body 13/16 · Callout 12/15 · Subheadline 11/14 · Footnote 10/13.
+   Büyük boyda eksi izleme (HIG izleme tablosu + Inter), küçükte sıfır. */
+.cbot-root .t-display { font-size: 1.875rem; line-height: 2.25rem; font-weight: 750; letter-spacing: -0.03em; }
+.cbot-root .t-large { font-size: 1.625rem; line-height: 2rem; font-weight: 700; letter-spacing: -0.022em; }
+.cbot-root .t-title1 { font-size: 1.375rem; line-height: 1.75rem; font-weight: 650; letter-spacing: -0.018em; }
+.cbot-root .t-title2 { font-size: 1.0625rem; line-height: 1.375rem; font-weight: 650; letter-spacing: -0.012em; }
+.cbot-root .t-title3 { font-size: 0.9375rem; line-height: 1.25rem; font-weight: 650; letter-spacing: -0.008em; }
+.cbot-root .t-head { font-size: 0.8125rem; line-height: 1rem; font-weight: 650; }
+.cbot-root .t-body { font-size: 0.8125rem; line-height: 1.25rem; }
+.cbot-root .t-callout { font-size: 0.75rem; line-height: 1.0625rem; }
+.cbot-root .t-sub { font-size: 0.6875rem; line-height: 0.9375rem; }
+.cbot-root .l2 { color: var(--l-2); }
+.cbot-root .l3 { color: var(--l-3); }
+.cbot-root .num { font-variant-numeric: tabular-nums; font-feature-settings: "tnum", "cv11"; }
+
+.cbot-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+  overscroll-behavior: contain;
+}
+
+.cbot-page {
+  /* Yan boşluk geniş ekranda büyür; başlığın taşan malzemesi (.cbot-head) aynı değeri kullanır. */
+  --gutter: clamp(var(--s6), 2.6vw, var(--s10));
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s8);
+  width: 100%;
+  max-width: 112rem;
+  margin: 0 auto;
+  padding: 0 var(--gutter) var(--s10);
+}
+
+/* ── Başlık: nokta + yer satırı, büyük başlık, açıklama; kaydırınca sıkışır, malzeme üstte durur ─ */
+.cbot-sentinel { position: absolute; top: 0; left: 0; right: 0; height: 1px; pointer-events: none; }
+.cbot-head {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--s3) var(--s6);
+  margin: 0 calc(var(--gutter) * -1);
+  padding: var(--s10) var(--gutter) var(--s4);
+  background: color-mix(in oklab, var(--c-canvas) 78%, transparent);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  backdrop-filter: blur(22px) saturate(180%);
+  box-shadow: 0 1px 0 transparent;
+  transition: padding var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
+}
+.cbot-head[data-stuck="true"] { padding-top: var(--s3); padding-bottom: var(--s3); box-shadow: 0 1px 0 var(--c-sep); }
+.cbot-head-main { display: flex; flex-direction: column; gap: 0.5rem; min-width: 0; transition: gap var(--dur) var(--ease); }
+.cbot-head[data-stuck="true"] .cbot-head-main { gap: 0; }
+.cbot-head h1 { margin: 0; transition: font-size var(--dur) var(--ease), line-height var(--dur) var(--ease); }
+.cbot-head[data-stuck="true"] h1 { font-size: 1.0625rem; line-height: 1.375rem; letter-spacing: -0.012em; }
+.cbot-head-actions { display: flex; align-items: center; justify-content: flex-end; gap: var(--s2); flex-wrap: wrap; min-height: var(--h-ctl); }
+/* Üst satır ve açıklama kaydırınca yumuşakça kapanır (grid satırı 1fr → 0fr). */
+.cbot-fold { display: grid; grid-template-rows: 1fr; transition: grid-template-rows var(--dur) var(--ease), opacity var(--dur) var(--ease); }
+.cbot-fold > * { overflow: hidden; min-height: 0; }
+.cbot-head[data-stuck="true"] .cbot-fold { grid-template-rows: 0fr; opacity: 0; }
+.cbot-kicker {
+  /* Kaydırınca kapanan sarmalayıcı taşanı keser: noktanın halesi (3 px) kesilmesin diye iç boşluk, hizayı korumak için eksi kenar. */
+  display: flex; align-items: center; flex-wrap: wrap; gap: 0.25rem 0.5rem; margin: -0.25rem 0 -0.25rem -0.25rem; padding: 0.25rem;
+  color: var(--l-2); font-size: 0.6875rem; line-height: 1rem; font-weight: 650; letter-spacing: 0.09em; text-transform: uppercase;
+}
+.cbot-dot { flex: none; width: 0.4375rem; height: 0.4375rem; border-radius: 62rem; background: var(--hue); box-shadow: 0 0 0 3px color-mix(in oklab, var(--hue) 20%, transparent); }
+.cbot-head-about { margin: 0; max-width: 46rem; color: var(--l-2); font-size: 0.9375rem; line-height: 1.375rem; text-wrap: pretty; }
+.cbot-head-about b { color: var(--l-1); font-weight: 650; }
+.cbot-head-about a { margin-left: 0.5rem; color: var(--brand-text); font-weight: 600; text-decoration: none; white-space: nowrap; }
+.cbot-head-about a:hover { text-decoration: underline; text-underline-offset: 0.2em; }
+/* Karşılama adı: düz renk, paletin okunur marka tonu (`--brand-text`; koyu temada açık ton). Gradient açık uçta okunmuyordu. */
+.cbot-name { color: var(--brand-text); }
+/* Durum hapı (Dashboard girişi): canlı nokta + kısa durum, marka renginde yumuşak zemin. */
+.cbot-pill {
+  display: inline-flex; align-items: center; gap: 0.4375rem; padding: 0.1875rem 0.6875rem 0.1875rem 0.5625rem; border-radius: 62rem;
+  color: var(--brand-text); background: color-mix(in oklab, var(--brand-text) 11%, transparent);
+  font-weight: 700; letter-spacing: 0.09em; text-transform: uppercase;
+}
+.cbot-pill::before { content: ""; flex: none; width: 0.4375rem; height: 0.4375rem; border-radius: 62rem; background: currentColor; }
+.cbot-pill[data-tone="warn"] { color: color-mix(in oklab, var(--c-warn) 72%, var(--foreground)); background: color-mix(in oklab, var(--c-warn) 18%, transparent); }
+.cbot-when { color: var(--l-2); }
+@container cbotpage (max-width: 46rem) {
+  .cbot-head { grid-template-columns: minmax(0, 1fr); }
+  .cbot-head-actions { justify-content: flex-start; }
+}
+
+/* ── Kart ───────────────────────────────────────────────────────────────────────────────── */
+.cbot-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: var(--c-surface);
+  border-radius: var(--r-card);
+  box-shadow: var(--shadow-card);
+}
+.cbot-card-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s4); padding: var(--s5) var(--s6) 0; }
+.cbot-card-titles { flex: 1 1 16rem; min-width: 0; }
+.cbot-card-titles h2 { margin: 0; }
+.cbot-card-titles p { margin: 0.125rem 0 0; color: var(--l-2); text-wrap: pretty; }
+.cbot-card-actions { display: flex; align-items: center; gap: var(--s2); flex-wrap: wrap; justify-content: flex-end; margin-left: auto; }
+.cbot-card-body { display: flex; flex-direction: column; gap: var(--s5); padding: var(--s4) var(--s6) var(--s6); min-width: 0; }
+.cbot-card-foot { display: grid; gap: var(--s2); padding: var(--s4) var(--s6); border-top: 1px solid var(--c-sep); color: var(--l-2); }
+.cbot-grid { display: grid; gap: var(--s4); grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); }
+.cbot-grid[data-cols="2"] { grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr)); }
+
+/* ── Öne çıkanlar (Dashboard): her satır bir cümle, kendi sayfasına gider; noktası alan renginde ─── */
+.cbot-highlights-group { margin-top: var(--s4); padding-top: var(--s4); border-top: 1px solid var(--c-sep); max-width: 62rem; }
+.cbot-highlights-title { margin: 0 0 var(--s1); color: var(--l-2); }
+.cbot-highlights { display: grid; gap: var(--s1); margin: 0; padding: 0; list-style: none; }
+.cbot-highlights a {
+  display: flex; align-items: baseline; gap: var(--s3); padding: 0.375rem 0.5rem; margin: 0 -0.5rem;
+  color: var(--l-2); text-decoration: none; border-radius: var(--r-ctl);
+  transition: background var(--dur) var(--ease), color var(--dur) var(--ease);
+}
+.cbot-highlights a::before { content: ""; flex: none; align-self: center; width: 0.4375rem; height: 0.4375rem; border-radius: 62rem; background: var(--hue); }
+.cbot-highlights a > span { flex: 1 1 auto; min-width: 0; text-wrap: pretty; }
+.cbot-highlights a > svg { flex: none; align-self: center; color: var(--l-4); transition: transform var(--dur) var(--ease), color var(--dur); }
+.cbot-highlights a:hover { background: var(--c-fill-1); color: var(--l-1); }
+.cbot-highlights a:hover > svg { transform: translateX(2px); color: var(--hue); }
+.cbot-highlights b { color: var(--l-1); font-weight: 650; }
+
+/* ── Özet kartı: tek cümle, rakamlar vurgulu, altta kaynak; kelime kelime belirir ────────────────── */
+.cbot-insight { position: relative; display: grid; gap: var(--s2); padding: var(--s2) 0; }
+/* Başlıktan hemen sonra gelen özet ince bir çizgiyle ayrılır: "neredesin" (başlık) ile "ne söylüyor" (içerik) ayrışır. */
+.cbot-head + .cbot-insight { margin-top: calc(var(--s3) * -1); padding-top: var(--s6); border-top: 1px solid var(--c-sep); }
+.cbot-insight-head { display: flex; align-items: center; flex-wrap: wrap; gap: 0.125rem var(--s4); color: var(--l-3); }
+/* Sohbetteki gerçek küre (BrandOrb: Orb Studio'da seçilen küre ya da maskot) küçük boy; halesi kutudan taşar, satırı bozmaz. */
+.cbot-insight-icon { position: relative; flex: none; width: 1.25rem; height: 1rem; }
+.cbot-insight-icon > * { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); }
+/* Maskot seçiliyse yüzü yazıya, yani sağa bakar (CSS dönüşümü imleç takibinin öznitelik dönüşümünü ezer; birim SVG kullanıcı birimidir). */
+.cbot-insight-icon [data-look] { transform: translate(34px, 0); transition: transform 400ms var(--ease); }
+.cbot-insight-label {
+  display: inline-flex; align-items: center; gap: 0.5rem; margin-right: auto; font-size: 0.8125rem; line-height: 1.25rem;
+  color: color-mix(in oklab, var(--hue) 72%, var(--foreground)); font-weight: 700; letter-spacing: 0.09em; text-transform: uppercase;
+}
+.cbot-insight-text { margin: 0; max-width: 62rem; text-wrap: balance; font-weight: 600; }
+.cbot-insight-text b {
+  font-weight: 700; color: color-mix(in oklab, var(--hue) 72%, var(--foreground));
+  background: color-mix(in oklab, var(--hue) 12%, transparent); border-radius: 0.375rem; padding: 0.0625rem 0.3125rem;
+  -webkit-box-decoration-break: clone; box-decoration-break: clone;
+}
+.cbot-insight-read { margin: var(--s1) 0 0; max-width: 62rem; color: var(--l-2); font-size: 0.9375rem; line-height: 1.4375rem; text-wrap: pretty; }
+.cbot-insight-text b.cbot-chip { cursor: help; transition: background var(--dur) var(--ease); }
+.cbot-insight-text b.cbot-chip:hover, .cbot-insight-text b.cbot-chip:focus-visible { background: color-mix(in oklab, var(--hue) 22%, transparent); }
+/* Tooltip portalda (kökün dışında) çizilir: sınıflar jenerik, renk bulunduğu tooltip zemininden gelir. */
+.cbot-chip-tip { display: block; width: max-content; min-width: 13.5rem; max-width: 26rem; padding: 0.625rem 0.75rem; text-align: left; }
+.cbot-chip-tip-body { display: block; }
+.cbot-chip-tip p { margin: 0; }
+.cbot-chip-tip-title { margin-bottom: 0.375rem !important; font-weight: 650; }
+.cbot-chip-tip-row { display: flex; justify-content: space-between; gap: 1.25rem; font-variant-numeric: tabular-nums; line-height: 1.5; }
+.cbot-chip-tip-row span { opacity: 0.72; white-space: nowrap; }
+.cbot-chip-tip-row b { font-weight: 650; white-space: nowrap; }
+.cbot-chip-tip-note { margin-top: 0.5rem !important; padding-top: 0.5rem; border-top: 1px solid color-mix(in oklab, currentColor 20%, transparent); opacity: 0.72; line-height: 1.4; }
+.cbot-w { display: inline-block; animation: cbot-rise 520ms var(--ease) both; animation-delay: calc(var(--i, 0) * 32ms + 80ms); }
+@keyframes cbot-rise { from { opacity: 0; transform: translateY(6px); filter: blur(4px); } to { opacity: 1; transform: none; filter: blur(0); } }
+
+/* ── Not, açılır bölüm, iskelet, boş durum ───────────────────────────────────────────────── */
+.cbot-note {
+  display: flex;
+  gap: var(--s3);
+  align-items: flex-start;
+  padding: var(--s3) var(--s4);
+  border-radius: var(--r-ctl);
+  background: var(--c-fill-1);
+  color: var(--l-2);
+}
+.cbot-note[data-tone="warn"] { background: color-mix(in oklab, var(--c-warn) 14%, transparent); color: var(--l-1); }
+.cbot-note > svg { flex: none; margin-top: 0.125rem; color: var(--hue); }
+.cbot-note[data-tone="warn"] > svg { color: var(--c-warn); }
+.cbot-note p { margin: 0; }
+.cbot-note b { color: var(--l-1); font-weight: 650; }
+
+/* Altlıkta uzun açıklamalar: kapalı gelir, "Bu rakamlar hakkında" ile açılır (kısa not görünür kalır). */
+.cbot-more > summary {
+  display: inline-flex; align-items: center; gap: 0.25rem; padding: 0.125rem 0.5rem 0.125rem 0; border-radius: var(--r-chip);
+  list-style: none; cursor: pointer; color: var(--l-2); font-weight: 600;
+}
+.cbot-more > summary::-webkit-details-marker { display: none; }
+.cbot-more > summary:hover { color: var(--l-1); }
+.cbot-more > summary > svg { transition: transform var(--dur) var(--ease); }
+.cbot-more[open] > summary > svg { transform: rotate(90deg); }
+.cbot-more > div { display: grid; gap: var(--s2); padding-top: var(--s2); }
+.cbot-more p { margin: 0; text-wrap: pretty; }
+
+.cbot-skel { border-radius: var(--r-card); background: linear-gradient(100deg, var(--c-fill-1) 30%, var(--c-fill-2) 50%, var(--c-fill-1) 70%) 0 0 / 220% 100%; animation: cbot-shimmer 1.4s linear infinite; }
+@keyframes cbot-shimmer { to { background-position: -220% 0; } }
+.cbot-empty { display: flex; flex-direction: column; align-items: center; gap: var(--s2); padding: var(--s8) var(--s5); text-align: center; color: var(--l-2); }
+.cbot-empty > svg { color: var(--l-4); }
+.cbot-empty h3 { margin: 0; color: var(--l-1); }
+.cbot-empty p { margin: 0; max-width: 28rem; }
+
+.cbot-fresh { display: flex; flex-wrap: wrap; gap: 0 var(--s4); margin: 0; }
+.cbot-fresh b { font-weight: 600; color: var(--l-1); }
+
+/* KPI ızgarası: kapsayıcı genişliğine göre (pencere değil — kenar çubuğu açık/kapalı fark etmez). */
+.cbot-page { container: cbotpage / inline-size; }
+.cbot-kpi-grid { display: grid; gap: var(--s4); grid-template-columns: repeat(auto-fit, minmax(min(100%, 14.5rem), 1fr)); }
+@container cbotpage (min-width: 62rem) {
+  .cbot-kpi-grid { grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr)); }
+}
+.cbot-controls { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s3); min-height: var(--h-ctl); }
+.cbot-controls > * { max-width: 100%; }
+.cbot-field { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--s1) var(--s2); min-width: 0; }
+.cbot-field-label { color: var(--l-2); font-size: 0.8125rem; font-weight: 550; }
+.cbot-block { display: flex; flex-direction: column; gap: var(--s4); }
+.cbot-section-head { display: flex; align-items: center; gap: var(--s3); }
+.cbot-section-titles { flex: 1 1 auto; min-width: 0; }
+.cbot-section-titles h2, .cbot-section-titles p { margin: 0; }
+.cbot-section-link { display: inline-flex; align-items: center; gap: 0.125rem; flex: none; color: var(--l-2); text-decoration: none; border-radius: var(--r-chip); padding: 0.125rem 0.375rem; }
+.cbot-section-link:hover { color: var(--l-1); background: var(--c-fill-1); }
+.cbot-card-foot p { margin: 0; text-wrap: pretty; }
+
+@media (max-width: 40rem) {
+  .cbot-page { --gutter: var(--s4); padding-bottom: var(--s8); gap: var(--s4); }
+  .cbot-head { padding-top: var(--s5); padding-bottom: var(--s3); }
+  .cbot-card-head { padding: var(--s4) var(--s4) 0; }
+  .cbot-card-body { padding: var(--s3) var(--s4) var(--s4); }
+  .cbot-card-foot { padding: var(--s3) var(--s4); }
+  .cbot-root .t-display { font-size: 1.5rem; line-height: 1.875rem; }
+  .cbot-root .t-large { font-size: 1.375rem; line-height: 1.75rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cbot-w { animation: none; }
+  .cbot-root *, .cbot-root *::before, .cbot-root *::after { transition-duration: 1ms !important; animation-duration: 1ms !important; animation-iteration-count: 1 !important; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .cbot-head { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--c-canvas); }
+}

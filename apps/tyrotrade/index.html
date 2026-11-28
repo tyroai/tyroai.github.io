@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <script>
+      // MSAL'ın gizli yenileme iframe'i ya da popup'ı (adı "msal." ile başlar) bu
+      // köke auth cevabıyla döner. Burada yalnız KARAR verilir: uygulama açılmaz,
+      // açılış bekçisi kurulmaz; cevabı açan pencereye `main.jsx` köprüyle iletir
+      // (src/lib/msalRedirectBridge.js). ⚠️ window.stop() YOK: paketi durdurmak
+      // köprüyü de durduruyordu ve her sessiz yenileme 10 sn sonra düşüyordu.
+      (function () {
+        try {
+          var hasAuth = /[?#].*(code=|error=|state=)/.test(window.location.href);
+          var inIframe = window.parent && window.parent !== window;
+          var inMsalPopup = !!(
+            window.opener &&
+            window.opener !== window &&
+            typeof window.name === "string" &&
+            window.name.indexOf("msal.") === 0
+          );
+          if (hasAuth && (inIframe || inMsalPopup)) {
+            window.__MSAL_RENEWAL_FRAME__ = true;
+            document.title = "Signing you in…";
+          }
+        } catch (_) {}
+      })();
+    </script>
+    <script>
+      // Tema, stil dosyası boyamadan ÖNCE uygulanır.
+      //
+      // ThemeProvider bunu bir effect'te yapıyor, yani React mount olana
+      // kadar <html> sınıfsızdır ve CSS açık temayı çizer: koyu tema
+      // kullanıcısı boot boyunca (ayna hidratlaması + belirteç turu + paket
+      // ayrıştırma) bembeyaz bir ekrana bakıp sonra bir anda karanlığa
+      // düşüyordu. Altı satır, o çakmayı yapısal olarak imkânsız kılar.
+      //
+      // Okuma kuralı ThemeProvider ile BİREBİR aynıdır (geçerli değerler light/dark,
+      // yoksa sistem tercihi; anahtar `tyrotrade-theme`, /cbot adreslerinde önce
+      // `tyrotrade-cbot-theme`); ikisi ayrışırsa çakma geri gelir. Palet bilinçli olarak burada DEĞİL:
+      // sayfanın zeminini tema belirliyor, palet yalnızca vurgu renkleri —
+      // ve paleti burada okumak defaultsMigration'ın sürüm mantığını ikinci
+      // bir yere kopyalamayı gerektirirdi.
+      (function () {
+        try {
+          var saved = null;
+          var p = location.pathname;
+          if (/^\/(login|about|team)\/?$/.test(p)) return;
+          if (p === "/cbot" || p.indexOf("/cbot/") === 0)
+            saved = localStorage.getItem("tyrotrade-cbot-theme");
+          else if (p === "/nonagro" || p.indexOf("/nonagro/") === 0)
+            saved = localStorage.getItem("tyrotrade-nonagro-theme");
+          if (saved !== "light" && saved !== "dark")
+            saved = localStorage.getItem("tyrotrade-theme");
+          var dark =
+            saved === "dark" ||
+            (saved !== "light" &&
+              window.matchMedia("(prefers-color-scheme: dark)").matches);
+          if (dark) document.documentElement.classList.add("dark");
+        } catch (_) {}
+      })();
+    </script>
+    <script>
+      /**
+       * ═══════════════════════════════════════════════════════════════════
+       *  AÇILIŞ BEKÇİSİ — beyaz ekran kullanıcının sorunu olmaktan çıkar
+       * ═══════════════════════════════════════════════════════════════════
+       *
+       * ⚠️ **SATIR İÇİ OLMAK ZORUNDA.** Kapattığı hata tam olarak "modül
+       * dosyası inmedi"dir; bir modülün içine yazılan bekçi, kendisi de
+       * inmediği için hiç çalışmaz. `main.jsx`teki `vite:preloadError`
+       * kancası TEMBEL parçaları kurtarır — GİRİŞ modülünü kurtaramaz.
+       *
+       * ─── YAŞANMIŞ (2026-09-17, sahada bildirildi) ──────────────────────
+       *
+       * "Safari'de bir hafta sonra açtım, boş ekran; gizli pencerede
+       * açılıyor, geçmişi de sildim." Ölçüldü: servis çalışanı
+       * navigasyonlarda PRECACHE'teki index.html'i sunuyordu ve o HTML 19
+       * varlığa sert bağlıyken yalnız 6'sı precache'teydi; kalan 13'ü
+       * 80 kayıtlık bir LRU önbellekteydi, oysa tek bir build 84 parça
+       * üretiyor — yani bir build kendi parçalarını kendisi atıyordu.
+       * Eski HTML kalıcı, dayandığı parçalar yok, yeni deploy o hash'leri
+       * origin'den kaldırmış: giriş modülü 404 alıyor, `#root` boş kalıyor.
+       * Kullanıcı bembeyaz bir sayfa görüyor ve yapabileceği hiçbir şey yok.
+       *
+       * Kök sebep `vite.config.js`te kapatıldı. Bu bekçi ONU BEKLEMEZ:
+       * sebebi ne olursa olsun (yarın başka bir parça, bozuk bir deploy,
+       * tarayıcının önbelleğini bozması) açılmayan bir uygulama artık ya
+       * kendini onarır ya da ne yapılacağını YAZAR.
+       *
+       * ─── KURALLAR ──────────────────────────────────────────────────────
+       *
+       * ⚠️ **ONARIM `localStorage`A DOKUNMAZ.** Yalnız servis çalışanı
+       * kayıtları ve Cache Storage silinir. Tema, palet, dil, MSAL oturumu
+       * ve kullanıcının kurduğu her tercih KULLANICININDIR; bir açılış
+       * hatası onları çöpe atmanın gerekçesi değil.
+       *
+       * ⚠️ **SEKME BAŞINA TEK OTOMATİK ONARIM** (`sessionStorage`). İşaret
+       * yazılamıyorsa onarım HİÇ denenmez, doğrudan panel çizilir: işareti
+       * yazamadan yenilemek, gerçekten kırık bir yayında sayfayı sonsuza
+       * kadar yenileyip kullanıcıyı kilitlemek olurdu (aynı kural
+       * `main.jsx`teki parça yenilemesinde de yazılı).
+       *
+       * ⚠️ **SAYAÇ `load`DAN SONRA BAŞLAR**, ayrıştırmadan değil: `load`
+       * "bütün varlıklar bitti ya da DÜŞTÜ" demektir, yani o noktadan sonra
+       * hâlâ çalışmamış bir giriş modülü yavaş bağlantı değil GERÇEK bir
+       * hatadır. Düşen bir betik `load`ı yine de tetikler.
+       *
+       * ⚠️ **İKİ AYRI EŞİK.** Giriş modülü hiç ÇALIŞMADIYSA (8 sn) sebep
+       * kesindir → otomatik onarım. Çalıştı ama ekrana hiçbir şey
+       * gelmediyse (25 sn) sebep bilinmiyor → önbellek SİLİNMEZ, yalnız
+       * panel çizilir. Bilmediğimiz bir hata için kullanıcının verisini
+       * temizlemek, teşhis değil kumar olurdu.
+       *
+       * ⚠️ **BEKÇİ AÇILIŞ BİTİNCE SUSAR** (`window.__tyroBootOk`). Sonradan
+       * düşen tembel bir parça buranın işi değil — onun kendi kurtarması
+       * var ve çalışan bir oturumun önbelleğini silmek zarardan başka bir
+       * şey vermez.
+       *
+       * ⚠️ **PANEL SATIR İÇİ STİLLE ÇİZİLİR**: CSS de inmemiş olabilir —
+       * `noscript` bloğunda verilen kararın aynısı. Koyu tema `<html>`in
+       * sınıfından okunur (üstteki tema betiği onu zaten yazdı).
+       *
+       * ⚠️ **ÖLÇÜLER `px`, `rem` DEĞİL.** Panel, CSS'in YÜKLENDİĞİ ama
+       * uygulamanın açılmadığı durumda da çiziliyor; o hâlde ekran
+       * yoğunluğu kuralı (`index.css`) kök yazıyı 12,8px'e kadar kısıyor ve
+       * `min-height:2.75rem` ölçüldüğünde 40px'e düşüyordu. Acil durum
+       * kabuğu küçülmez — deponun "dokunma hedefi tabanları px kalır"
+       * kuralının aynısı.
+       */
+      (function () {
+        // Sessiz belirteç yenileme çerçevesi hiç render etmez ve bunu
+        // bilerek yapar (`window.stop()`); orada bekçi kurmak, çalışan bir
+        // oturumun önbelleğini silmek olurdu.
+        if (window.__MSAL_RENEWAL_FRAME__) return;
+
+        var FLAG = "tyrotrade-boot-recover";
+        var ENTRY_MS = 8000;   // giriş modülü hiç çalışmadı
+        var RENDER_MS = 25000; // çalıştı ama ekrana bir şey gelmedi
+        var done = false;
+
+        function root() { return document.getElementById("root"); }
+
+        function purge() {
+          var jobs = [];
+          try {
+            if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations) {
+              jobs.push(
+                navigator.serviceWorker.getRegistrations().then(function (regs) {
+                  return Promise.all(regs.map(function (r) { return r.unregister(); }));
+                }).catch(function () {})
+              );
+            }
+          } catch (_) {}
+          try {
+            if (window.caches && caches.keys) {
+              jobs.push(
+                caches.keys().then(function (keys) {
+                  return Promise.all(keys.map(function (k) { return caches.delete(k); }));
+                }).catch(function () {})
+              );
+            }
+          } catch (_) {}
+          return Promise.all(jobs);
+        }
+
+        function panel(detail) {
+          var el = root();
+          if (!el) return;
+          var dark = document.documentElement.classList.contains("dark");
+          var ink = dark ? "#f4f4f5" : "#18181b";
+          var soft = dark ? "#a1a1aa" : "#6b7280";
+          var line = dark ? "#3f3f46" : "#e4e4e7";
+          var btnBg = dark ? "#f4f4f5" : "#18181b";
+          var btnInk = dark ? "#18181b" : "#ffffff";
+          el.innerHTML =
+            '<div style="max-width:30rem;margin:14vh auto;padding:0 1.5rem;' +
+            'font:15px/1.6 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;color:' + ink + '">' +
+            '<h1 style="font-size:1.125rem;font-weight:600;margin:0 0 .5rem">tyro Trade açılamadı</h1>' +
+            '<p style="margin:0 0 .5rem">Tarayıcıda kalan eski bir kopya uygulamanın yüklenmesini engelliyor. ' +
+            'Aşağıdaki düğme onu temizleyip sayfayı yeniler — tercihlerin ve oturumun silinmez.</p>' +
+            '<p style="margin:0 0 1.25rem;color:' + soft + '">This browser is holding an outdated copy of the app. ' +
+            'The button below clears it and reloads; your settings and session are kept.</p>' +
+            '<button id="tyro-boot-fix" type="button" style="appearance:none;border:0;cursor:pointer;' +
+            'background:' + btnBg + ';color:' + btnInk + ';font:inherit;font-weight:600;font-size:14px;' +
+            'padding:10px 18px;border-radius:10px;min-height:44px">Temizle ve yeniden dene</button>' +
+            '<p id="tyro-boot-detail" style="margin:1.25rem 0 0;padding-top:1rem;border-top:1px solid ' + line + ';' +
+            'font:12px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;color:' + soft + ';word-break:break-all"></p>' +
+            "</div>";
+          // Teşhis metni `textContent` ile basılır: adres uygulamanın kendi
+          // varlığı olsa da HTML'e dize yapıştırmak alışkanlık olmamalı.
+          var d = document.getElementById("tyro-boot-detail");
+          if (d) d.textContent = String(detail || "");
+          var btn = document.getElementById("tyro-boot-fix");
+          if (btn) {
+            btn.addEventListener("click", function () {
+              btn.disabled = true;
+              btn.textContent = "Temizleniyor…";
+              purge().then(reload, reload);
+            });
+          }
+        }
+
+        function reload() {
+          // `true` argümanı modern tarayıcılarda yok sayılıyor; önbellek
+          // zaten yukarıda silindi, o yüzden düz yenileme yeterli.
+          window.location.reload();
+        }
+
+        function recover(detail) {
+          if (done) return;
+          done = true;
+          var tried;
+          try {
+            tried = sessionStorage.getItem(FLAG) === "1";
+            if (!tried) sessionStorage.setItem(FLAG, "1");
+          } catch (_) {
+            // Depolama kapalı → otomatik yenileme YOK (döngü riski).
+            panel(detail);
+            return;
+          }
+          if (tried) { panel(detail); return; }
+          purge().then(reload, reload);
+        }
+
+        // Düşen bir betik ya da stil dosyası kesin bir işarettir: beklemeye
+        // gerek yok. Olay KÖPÜRMEZ, o yüzden yakalama fazında dinlenir.
+        window.addEventListener(
+          "error",
+          function (e) {
+            if (done) return;
+            var el = e.target;
+            if (!el || el === window) return;
+            var tag = el.tagName;
+            if (tag !== "SCRIPT" && tag !== "LINK") return;
+            var url = el.src || el.href || "";
+            if (url.indexOf("/assets/") === -1 && url.indexOf("/src/") === -1) return;
+            recover(url);
+          },
+          true
+        );
+
+        function arm() {
+          setTimeout(function () {
+            if (done || window.__TYRO_BOOT__) return;
+            recover("entry module did not execute");
+          }, ENTRY_MS);
+          setTimeout(function () {
+            if (done) return;
+            var el = root();
+            if (el && !el.hasChildNodes()) {
+              done = true;
+              panel("app started but rendered nothing");
+            }
+          }, RENDER_MS);
+        }
+
+        if (document.readyState === "complete") arm();
+        else window.addEventListener("load", arm);
+
+        // Açılış başarılıysa bekçi susar ve işareti bırakır: bir sonraki
+        // bağımsız arıza da bir kez kendini onarabilsin. Döngü imkânsız,
+        // çünkü işaretin silinmesi için araya BAŞARILI bir açılış girmesi
+        // gerekiyor.
+        window.__tyroBootOk = function () {
+          done = true;
+          try { sessionStorage.removeItem(FLAG); } catch (_) {}
+        };
+      })();
+    </script>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="description" content="tyro Trade - TYRO Tech'in Emerging Markets operasyon platformu (demo, kurgusal veri)." />
+    <meta name="theme-color" content="#0077b6" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0a1628" media="(prefers-color-scheme: dark)" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="tyro Trade" />
+    <meta name="format-detection" content="telephone=no" />
+    <!-- Şirket içi bir iş uygulaması halka açık bir domainde duruyor. Arama
+         motoru yalnızca giriş öncesi kabuğu görebilir (veri girişin
+         arkasında), ama uygulamanın ADI ve ne işe yaradığı sonuçlarda
+         çıkabiliyordu.
+
+         ⚠️ `robots.txt` TEK BAŞINA yetmez: oradaki `Disallow` TARAMAYI
+         engeller, indekslenmeyi değil — başka bir siteden link verilmişse
+         Google sayfayı içeriğini hiç görmeden yine listeleyebilir.
+         İndekslemeyi kesen şey bu meta etiketidir. İkisi birlikte durur. -->
+    <meta name="robots" content="noindex, nofollow" />
+    <title>tyro Trade - Emerging Markets Operasyon Platformu</title>
+  </head>
+  <body>
+    <!-- JS kapalıysa kullanıcı bomboş beyaz bir sayfa görüyordu. Uygulama
+         tamamen istemci tarafı, yani burada gösterilecek bir içerik yok —
+         ama "neden boş" sorusunun cevabı var. Stil satır içi: CSS de
+         yüklenmemiş olabilir. -->
+    <noscript>
+      <div style="max-width:34rem;margin:12vh auto;padding:0 1.5rem;font:15px/1.6 system-ui,sans-serif;color:#1f2937">
+        <h1 style="font-size:1.25rem;margin:0 0 .5rem">tyro Trade çalışmıyor</h1>
+        <p style="margin:0 0 .75rem">Bu uygulama çalışmak için JavaScript'e ihtiyaç duyuyor; tarayıcınızda kapalı görünüyor.</p>
+        <p style="margin:0;color:#6b7280">Tarayıcı ayarlarından JavaScript'i açıp sayfayı yenileyin. Kurumsal bir cihazdaysanız BT ekibiyle iletişime geçin.</p>
+      </div>
+    </noscript>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

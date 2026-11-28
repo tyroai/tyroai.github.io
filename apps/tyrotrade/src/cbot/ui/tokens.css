@@ -1,0 +1,86 @@
+/* tyroCbot tasarım sabitleri. Yalnız CBOT'un tembel parçasıyla iner; ana pakete girmez.
+   Kurallar ve gerekçeler: docs/features/cbot-tasarim.md. Tüm ölçüler rem (kök yazı boyu alçak
+   pencerede küçülür; 13 pt macOS gövde yazısı = 0,8125 rem). */
+.cbot-root {
+  /* Yüzeyler: tuval ve kart beyaz (tyroTrade gibi), kartı ince halka ayırır; KPI tepsisi çok hafif gri. */
+  --c-canvas: var(--background);
+  --c-surface: var(--card);
+  --c-tray: color-mix(in oklab, var(--foreground) 1.2%, var(--background));
+  --c-fill-1: color-mix(in oklab, var(--foreground) 4.5%, transparent);
+  --c-fill-2: color-mix(in oklab, var(--foreground) 8%, transparent);
+  --c-fill-3: color-mix(in oklab, var(--foreground) 12%, transparent);
+  /* Bölümlü kontrolün zemini (ürün seçici, Grafik/Tablo): çok hafif; seçili parça beyaz kalır. */
+  --c-seg: color-mix(in oklab, var(--foreground) 5%, transparent);
+  --c-sep: color-mix(in oklab, var(--foreground) 9%, transparent);
+  --c-sep-strong: color-mix(in oklab, var(--foreground) 17%, transparent);
+
+  /* Etiket seviyeleri (HIG: label · secondary · tertiary · quaternary). Okunacak metin en az 2. */
+  --l-1: var(--foreground);
+  --l-2: color-mix(in oklab, var(--foreground) 68%, var(--background));
+  --l-3: color-mix(in oklab, var(--foreground) 48%, var(--background));
+  --l-4: color-mix(in oklab, var(--foreground) 30%, var(--background));
+
+  /* Yön renkleri: piyasa kuralı (yeşil artış, kırmızı azalış). İyi/kötü hükmü DEĞİL; ok işareti ve
+     işaret de ayrıca yazılır (renk tek başına taşımaz). */
+  --c-up: oklch(0.56 0.15 152);
+  --c-down: oklch(0.57 0.2 25);
+  --c-warn: oklch(0.7 0.15 70);
+
+  /* Alan rengi: sayfa/kart kökünde `domainStyle()` ile ezilir. Türetilmiş tonlar (yumuşak zemin, çizgi,
+     mürekkep) KULLANILDIĞI yerde `color-mix(var(--hue) …)` ile yazılır: kökte türetilseydi alt
+     elemandaki yeni `--hue` onlara yansımazdı. */
+  --hue: var(--brand-text);
+  --meter-lo: white;
+
+  /* 4 pt ızgara */
+  --s1: 0.25rem;
+  --s2: 0.5rem;
+  --s3: 0.75rem;
+  --s4: 1rem;
+  --s5: 1.25rem;
+  --s6: 1.5rem;
+  --s8: 2rem;
+  --s10: 2.5rem;
+
+  /* Eş merkezli köşeler: iç = dış − aradaki boşluk */
+  --r-card: 1rem;
+  --r-tray: 1.125rem;
+  --r-tray-in: 0.875rem;
+  --r-ctl: 0.5rem;
+  --r-chip: 0.375rem;
+
+  /* Kontrol boyları (macOS: 28 pt varsayılan). Sayfadan sayfaya DEĞİŞMEZ. */
+  --h-ctl: 1.75rem;
+  --h-ctl-sm: 1.5rem;
+
+  --shadow-card: 0 1px 2px color-mix(in oklab, #000 5%, transparent), 0 0 0 1px var(--c-sep);
+  --shadow-lift: 0 1px 2px color-mix(in oklab, #000 6%, transparent), 0 8px 24px -10px color-mix(in oklab, #000 22%, transparent), 0 0 0 1px var(--c-sep);
+  --shadow-thumb: 0 1px 2px color-mix(in oklab, #000 14%, transparent), 0 0 0 0.5px color-mix(in oklab, #000 8%, transparent);
+
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --dur: 180ms;
+}
+
+.dark .cbot-root {
+  --c-canvas: var(--background);
+  --c-tray: color-mix(in oklab, var(--foreground) 2%, var(--card));
+  --c-fill-1: color-mix(in oklab, var(--foreground) 6%, transparent);
+  --c-fill-2: color-mix(in oklab, var(--foreground) 10%, transparent);
+  --c-fill-3: color-mix(in oklab, var(--foreground) 15%, transparent);
+  --c-seg: color-mix(in oklab, var(--foreground) 9%, transparent);
+  --c-sep: color-mix(in oklab, var(--foreground) 11%, transparent);
+  --c-sep-strong: color-mix(in oklab, var(--foreground) 20%, transparent);
+  --c-up: oklch(0.76 0.16 152);
+  --c-down: oklch(0.72 0.18 25);
+  --shadow-card: 0 0 0 1px var(--c-sep);
+  --shadow-lift: 0 8px 28px -10px color-mix(in oklab, #000 60%, transparent), 0 0 0 1px var(--c-sep-strong);
+  --shadow-thumb: 0 1px 2px color-mix(in oklab, #000 40%, transparent), 0 0 0 0.5px color-mix(in oklab, #fff 10%, transparent);
+  --meter-lo: black;
+}
+
+@media (prefers-contrast: more) {
+  .cbot-root {
+    --c-sep: color-mix(in oklab, var(--foreground) 28%, transparent);
+    --l-2: color-mix(in oklab, var(--foreground) 82%, var(--background));
+  }
+}

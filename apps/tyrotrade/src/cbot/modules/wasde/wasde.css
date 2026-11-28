@@ -1,0 +1,16 @@
+/* WASDE görünümüne özgü küçük ayarlar. Renk ve boşluk yalnız tasarım sabitlerinden gelir
+   (docs/features/cbot-tasarim.md); kabuk dışındaki her şey ortak parçalardan çizilir. */
+
+/* Tablo: üst kalem biraz koyu, alt kalem girintili ve ikincil renkte. Girinti hücrede değil
+   etikette durur: kabuk hücre dolgusunu katmansız yazdığından hücreye verilen dolgu ezilirdi. */
+.cbot-root .cbot-wasde-item { font-weight: 550; }
+.cbot-root .cbot-wasde-sub { padding-left: var(--s4); color: var(--l-2); }
+
+/* Sütun başlığının ikinci satırı (dönem · bayrak · yayın günü). */
+.cbot-root .cbot-wasde-head-sub { display: block; font-weight: 400; }
+
+/* Çubuk ve nokta üstündeki değer: ikincil etiket rengi, çubuğun rengini almaz. */
+.cbot-root .cbot-wasde-value { fill: var(--l-2); font-size: 0.6875rem; font-variant-numeric: tabular-nums; }
+
+/* Göstergeden gelen bağlantı grafiği görünüme kaydırır; yapışkan başlığın altında kalmasın. */
+.cbot-scroll-anchor { scroll-margin-top: 5rem; }

@@ -1,0 +1,173 @@
+/* tyroEnergy Vessel Ops · görünümler: Gözetleme (harita, seçili sefer, izleme listesi, zaman
+   çizelgesi), Harita sahnesi ve Çalışma alanı (liste + ayrıntı, pano). Ölçüler taslaktan. */
+
+.evo-chip { display: inline-flex; align-items: center; gap: 0.375rem; height: var(--evo-ctl); padding: 0 0.75rem; border-radius: 999px; background: var(--evo-fill); font-size: 0.78125rem; color: var(--evo-ink2); white-space: nowrap; cursor: pointer; }
+.evo-chip[aria-pressed="true"] { background: var(--foreground); color: var(--background); }
+.evo-chip .n { font-weight: 600; }
+.evo-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 0.625rem; }
+.evo-tools .evo-search { flex: 1 1 16rem; max-width: 26rem; }
+.evo-flag { display: inline-flex; align-items: center; padding: 0.0625rem 0.5rem; border-radius: 999px; font-size: 0.71875rem; font-weight: 600; white-space: nowrap; background: var(--evo-warn-tint); color: var(--evo-warn); }
+.evo-flag[data-bad] { background: var(--evo-neg-tint); color: var(--evo-neg); }
+
+/* Gözetleme */
+.evo-watch-grid { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); gap: 0.875rem; }
+.evo-watch-map { position: relative; height: 27rem; border-radius: 1rem; overflow: hidden; border: 1px solid var(--evo-line); background: var(--evo-map-bg); }
+/* Haritadaki gemi kartı küçük tutulur: harita görünsün. 19,5rem genişlik, sıkı pay, küçük yazı ve
+   rakam; içerik ve "Dosyayı aç" aynı. Dar alanda kart haritanın altına iner (aşağıda). */
+.evo-intel { position: absolute; left: 0.625rem; bottom: 0.625rem; z-index: 2; display: grid; gap: 0.375rem; width: 19.5rem; padding: 0.625rem 0.75rem 0.75rem; border-radius: 0.875rem; background: color-mix(in oklab, var(--card) 94%, transparent); backdrop-filter: blur(10px); }
+.evo-intel .row1 { display: flex; align-items: center; gap: 0.5rem; min-width: 0; }
+.evo-intel b.v { flex: 1; min-width: 0; font-size: 0.875rem; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.evo-rprog { display: grid; gap: 0.3125rem; }
+.evo-rprog .evo-prog { height: 0.3125rem; }
+.evo-rprog > span { font-size: 0.75rem; color: var(--evo-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.evo-rprog b { font-weight: 700; color: var(--evo-accent-ink); }
+.evo-intel .meta { font-size: 0.6875rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.evo-intel .evo-kpis { grid-template-columns: auto repeat(3, minmax(0, 1fr)); gap: 0; padding-top: 0.125rem; }
+.evo-intel .evo-kpis dt { font-size: 0.625rem; }
+.evo-intel .evo-kpis dd { font-size: 0.8125rem; }
+.evo-intel .evo-kpis > div:not(:first-child) { padding-inline: 0.625rem 0; }
+.evo-intel .evo-segroute, .evo-intel .evo-rprog > span { font-size: 0.6875rem; }
+.evo-intel .evo-tag { font-size: 0.6875rem; }
+.evo-intel .evo-open { height: 2.25rem; margin-top: 0.125rem; padding: 0 0.75rem; border-radius: 0.625rem; font-size: 0.8125rem; }
+.evo-watch { display: flex; flex-direction: column; gap: 0.625rem; height: 27rem; padding: 0.875rem; min-width: 0; }
+.evo-watch h2 { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin: 0; font-size: 0.875rem; font-weight: 600; }
+.evo-watch h2 .keys { display: inline-flex; align-items: center; gap: 0.375rem; margin-left: auto; font-size: 0.75rem; font-weight: 500; color: var(--evo-muted); white-space: nowrap; }
+.evo-watch h2 .keys > span + .kb::before { content: "·"; margin-right: 0.375rem; color: var(--evo-faint); }
+/* Dokunmatikte klavye ipucu anlamsız. */
+@media (pointer: coarse) { .evo-watch h2 .keys .kb { display: none; } }
+.evo-watch h2 kbd { display: inline-block; min-width: 1rem; padding: 0 0.25rem; border-radius: 0.3125rem; border: 1px solid var(--evo-line2); background: var(--evo-fill); font: 0.65625rem ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--evo-ink2); text-align: center; }
+.evo-watch ol { display: grid; gap: 0.375rem; align-content: start; flex: 1; min-height: 0; margin: 0; padding: 0; list-style: none; overflow-y: auto; scrollbar-width: thin; }
+.evo-wl { display: grid; grid-template-columns: 2.125rem minmax(0, 1fr); gap: 0.625rem; width: 100%; padding: 0.625rem; border-radius: 0.75rem; border: 1px solid transparent; text-align: left; transition: background-color 0.15s; }
+@media (hover: hover) { .evo-wl:hover { background: var(--evo-fill); } }
+.evo-wl[aria-current="true"] { background: var(--evo-fill2); border-color: var(--evo-line2); }
+.evo-wl .body { display: grid; gap: 0.125rem; min-width: 0; }
+.evo-wl .t { display: flex; align-items: center; gap: 0.5rem; min-width: 0; }
+.evo-wl .t b { flex: 1; min-width: 0; font-size: 0.84375rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.evo-wl .t > span:last-child { font-size: 0.75rem; }
+.evo-wl ul { display: grid; gap: 0.125rem; margin: 0.125rem 0 0; padding: 0; list-style: none; font-size: 0.75rem; color: var(--evo-muted); }
+.evo-wl ul li { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.evo-wl ul li::before { content: "— "; color: var(--evo-faint); }
+
+/* Zaman çizelgesi */
+.evo-river { padding: 0.875rem 1rem 0.625rem; }
+.evo-river h2 { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; margin: 0 0 0.625rem; font-size: 0.875rem; font-weight: 600; }
+.evo-river h2 .evo-legend { margin-left: auto; font-weight: 400; }
+.evo-river .sw { display: inline-block; flex: none; width: 1rem; height: 0.375rem; border-radius: 0.1875rem; }
+.evo-river .sw[data-k="load"] { background: var(--evo-s-load); }
+.evo-river .sw[data-k="sea"] { background: repeating-linear-gradient(90deg, var(--evo-s-transit) 0 0.5rem, color-mix(in oklab, var(--evo-s-transit) 45%, var(--card)) 0.5rem 0.625rem); }
+.evo-river .sw[data-k="wait"] { background: repeating-linear-gradient(135deg, var(--warning) 0 0.25rem, color-mix(in oklab, var(--warning) 35%, transparent) 0.25rem 0.5rem); }
+.evo-river .sw[data-k="eta"] { width: 0.5625rem; height: 0.5625rem; transform: rotate(45deg); border: 2px solid var(--foreground); border-radius: 2px; }
+.evo-rv-wrap { overflow-x: auto; padding-top: 1.125rem; scrollbar-width: thin; }
+.evo-rv { --evo-lab: 9.375rem; position: relative; display: grid; grid-template-columns: var(--evo-lab) minmax(0, 1fr); row-gap: 0.25rem; min-width: 47.5rem; }
+.evo-rv .lab { display: flex; align-items: center; gap: 0.5rem; height: 1.875rem; min-width: 0; padding-right: 0.625rem; font-size: 0.78125rem; font-weight: 600; }
+.evo-rv .lab span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.evo-rv .lab small { margin-left: auto; font-weight: 500; color: var(--evo-muted); }
+.evo-rv .lane { position: relative; width: 100%; height: 1.875rem; border-radius: 0.5rem; }
+@media (hover: hover) { .evo-rv .lane:hover { background: var(--evo-fill); } }
+.evo-rv .lane[aria-current="true"] { background: var(--evo-fill); }
+.evo-rv .seg { position: absolute; top: 0.625rem; height: 0.625rem; border-radius: 0.3125rem; }
+.evo-rv .seg[data-k="load"] { background: var(--evo-s-load); }
+.evo-rv .seg[data-k="sea"] { background: repeating-linear-gradient(90deg, var(--evo-s-transit) 0 0.5rem, color-mix(in oklab, var(--evo-s-transit) 45%, var(--card)) 0.5rem 0.625rem); }
+.evo-rv .seg[data-k="wait"] { background: repeating-linear-gradient(135deg, var(--warning) 0 0.25rem, color-mix(in oklab, var(--warning) 35%, transparent) 0.25rem 0.5rem); }
+.evo-rv .eta { position: absolute; top: 0.5rem; width: 0.75rem; height: 0.75rem; margin-left: -0.375rem; transform: rotate(45deg); border-radius: 2px; border: 2px solid var(--foreground); background: var(--card); }
+.evo-rv .axis { grid-column: 2; position: relative; height: 1.25rem; }
+.evo-rv .axis span { position: absolute; transform: translateX(-50%); font-size: 0.6875rem; color: var(--evo-muted); white-space: nowrap; }
+.evo-rv .todayline { position: absolute; top: 0; bottom: 1.25rem; width: 2px; margin-left: -1px; border-radius: 1px; background: var(--evo-accent); pointer-events: none; }
+.evo-rv .todayline span { position: absolute; top: -1.125rem; left: 50%; transform: translateX(-50%); font-size: 0.6875rem; font-weight: 600; color: var(--evo-accent-ink); white-space: nowrap; }
+
+/* Harita sahnesi */
+.evo-mp-stage { position: relative; height: min(76vh, 45rem); min-height: 35rem; border-radius: 1.25rem; overflow: hidden; border: 1px solid var(--evo-line); background: var(--evo-map-bg); }
+.evo-mp-map { position: absolute; inset: 0; }
+.evo-mp-top { position: absolute; top: 0.875rem; left: 0.875rem; right: 0.875rem; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; pointer-events: none; }
+.evo-mp-top > * { pointer-events: auto; }
+.evo-mp-top .evo-chip { background: var(--card); box-shadow: 0 2px 8px -3px rgb(0 0 0 / 0.25); }
+.evo-mp-top .evo-chip[aria-pressed="true"] { background: var(--foreground); color: var(--background); }
+.evo-mp-list { position: absolute; top: 4rem; left: 0.875rem; bottom: 6rem; z-index: 2; display: flex; flex-direction: column; gap: 0.5rem; width: 19.375rem; padding: 0.625rem; }
+.evo-mp-list .scroll { display: grid; gap: 0.25rem; align-content: start; min-height: 0; margin: 0 -0.25rem; padding: 0 0.25rem; overflow-y: auto; scrollbar-width: thin; }
+.evo-mp-card { position: absolute; top: 4rem; right: 0.875rem; bottom: 6rem; z-index: 2; width: 25rem; padding: 1.125rem; overflow-y: auto; scrollbar-width: thin; }
+.evo-mp-time { position: absolute; left: 0.875rem; right: 0.875rem; bottom: 0.875rem; z-index: 2; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 0.875rem; padding: 0.75rem 1rem; }
+.evo-mp-time .when { min-width: 7rem; }
+.evo-mp-time .when b { display: block; font-size: 0.9375rem; font-weight: 700; }
+.evo-mp-time .when span { font-size: 0.75rem; color: var(--evo-muted); }
+.evo-mp-time .evo-btn:disabled { opacity: 0.5; cursor: default; }
+/* Harita sekmesinde kapsül çip satırının ucunda, onunla aynı hizada (gemi kartının üstü). */
+.evo-mp-map .evo-map-ctl { top: calc(0.875rem + 0.1875rem); right: 0.875rem; }
+.scrub { position: relative; height: 2.125rem; }
+.scrub input { position: absolute; inset: 0; width: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.scrub .rail { position: absolute; left: 0; right: 0; top: 1rem; height: 2px; border-radius: 1px; background: var(--evo-fill2); }
+.scrub .tick { position: absolute; top: 0.5rem; width: 1px; height: 1.125rem; background: var(--evo-line2); pointer-events: none; }
+.scrub .tick span { position: absolute; top: 1.25rem; left: 50%; transform: translateX(-50%); font-size: 0.65625rem; color: var(--evo-muted); white-space: nowrap; }
+.scrub .today { position: absolute; top: 0.25rem; width: 2px; height: 1.625rem; margin-left: -1px; border-radius: 1px; background: var(--evo-accent); pointer-events: none; }
+.scrub .knob { position: absolute; top: 0.4375rem; width: 1.25rem; height: 1.25rem; margin-left: -0.625rem; border-radius: 50%; background: var(--foreground); box-shadow: 0 0 0 4px var(--evo-fill2); pointer-events: none; }
+.scrub .arr { position: absolute; top: 0.75rem; width: 0.625rem; height: 0.625rem; margin-left: -0.3125rem; transform: rotate(45deg); border-radius: 2px; background: var(--evo-s-transit); pointer-events: none; }
+.scrub .arr[data-s="load"] { background: var(--evo-s-load); }
+.scrub .arr[data-s="disch"] { background: var(--evo-s-disch); }
+.scrub .arr[data-s="tbn"] { background: var(--evo-s-tbn); }
+.scrub:focus-within .knob { box-shadow: 0 0 0 4px var(--evo-tint), 0 0 0 6px var(--ring); }
+
+/* Çalışma alanı */
+.evo-ws { display: grid; grid-template-columns: 21.25rem minmax(0, 1fr); gap: 1.25rem; align-items: start; }
+.evo-ws-list { display: grid; gap: 0.25rem; }
+.evo-ws-list .grp { display: flex; align-items: center; gap: 0.375rem; margin: 0.75rem 0.25rem 0.25rem; font-size: 0.75rem; font-weight: 600; color: var(--evo-muted); }
+.evo-ws-list .grp:first-child { margin-top: 0; }
+.evo-ws-list .grp span { font-weight: 400; }
+.evo-item { display: grid; gap: 0.375rem; width: 100%; padding: 0.6875rem 0.875rem; border: 1px solid transparent; border-radius: 0.875rem; text-align: left; transition: background-color 0.15s; }
+@media (hover: hover) { .evo-item:hover { background: var(--evo-fill); } }
+.evo-item[aria-pressed="true"] { background: var(--card); border-color: var(--evo-line); box-shadow: var(--evo-card-s); }
+.evo-item .t { display: flex; align-items: center; gap: 0.5rem; min-width: 0; }
+.evo-item .t b { flex: 1; min-width: 0; font-size: 0.84375rem; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.evo-item .t > span:last-child { font-size: 0.75rem; color: var(--evo-muted); white-space: nowrap; }
+.evo-item .flag { flex: none; width: 0.4375rem; height: 0.4375rem; border-radius: 50%; background: var(--warning); }
+.evo-item .evo-prog { height: 0.25rem; }
+.evo-pane { padding: 1.375rem; min-width: 0; }
+.evo-board { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.875rem; align-items: start; }
+.evo-col { display: grid; gap: 0.625rem; min-width: 0; padding: 0.75rem; border-radius: 1rem; background: var(--evo-sub); border: 1px solid var(--evo-line); }
+.evo-col h3 { display: flex; align-items: center; gap: 0.5rem; margin: 0 0.125rem 0.125rem; font-size: 0.8125rem; font-weight: 600; }
+.evo-col h3 span { margin-left: auto; font-size: 0.75rem; font-weight: 500; color: var(--evo-muted); }
+.evo-bcard { display: grid; gap: 0.5rem; min-width: 0; padding: 0.75rem 0.875rem; border-radius: 0.875rem; border: 1px solid var(--evo-line); background: var(--card); box-shadow: 0 1px 2px rgb(0 0 0 / 0.04); text-align: left; transition: box-shadow 0.2s var(--evo-out), transform 0.2s var(--evo-out); }
+@media (hover: hover) { .evo-bcard:hover { box-shadow: var(--evo-card-s); transform: translateY(-1px); } }
+.evo-bcard .t { display: flex; align-items: center; gap: 0.5rem; min-width: 0; }
+.evo-bcard .t b { flex: 1; min-width: 0; font-size: 0.84375rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.evo-bcard .t > span { max-width: 50%; overflow: hidden; text-overflow: ellipsis; font-size: 0.75rem; font-weight: 600; color: var(--evo-ink2); white-space: nowrap; }
+.evo-bcard .r { font-size: 0.78125rem; color: var(--evo-ink2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.evo-bcard .eta { display: flex; justify-content: space-between; gap: 0.625rem; font-size: 0.75rem; color: var(--evo-muted); }
+.evo-bcard .eta span { white-space: nowrap; }
+.evo-bcard .eta span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.evo-bcard .f { display: flex; flex-wrap: wrap; gap: 0.375rem; }
+
+/* Kullanıcının bölmesi (~1070) ve altı: ızgara alt alta, özet kartı iki kat, pano yatay kayar. */
+@container evo (max-width: 58rem) {
+  .evo-watch-grid { grid-template-columns: minmax(0, 1fr); }
+  .evo-watch { height: auto; max-height: 26.25rem; }
+  .evo-ws { grid-template-columns: minmax(0, 1fr); }
+  .evo-ws-list { grid-auto-flow: column; grid-auto-columns: 18.75rem; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 0.375rem; scrollbar-width: thin; }
+  .evo-ws-list .grp { display: none; }
+  .evo-item { border-color: var(--evo-line); scroll-snap-align: start; }
+  .evo-board { grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: minmax(16.25rem, 1fr); overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 0.375rem; }
+  .evo-col { scroll-snap-align: start; }
+}
+@container evo (max-width: 60rem) {
+  .evo-mp-stage { display: grid; gap: 0.75rem; height: auto; min-height: 0; overflow: visible; border: 0; border-radius: 0; background: none; }
+  .evo-mp-map { position: relative; order: 1; height: 23.75rem; border-radius: 1.125rem; overflow: hidden; border: 1px solid var(--evo-line); background: var(--evo-map-bg); }
+  .evo-mp-map .evo-map-ctl { top: 0.625rem; right: 0.625rem; }
+  .evo-mp-top { position: static; order: 0; }
+  .evo-mp-time { position: static; order: 2; }
+  .evo-mp-card { position: static; order: 3; width: auto; }
+  .evo-mp-list { position: static; order: 4; width: auto; max-height: 23.75rem; }
+}
+@container evo (max-width: 40rem) {
+  .evo-watch-map { height: 20rem; overflow: visible; border: 0; background: none; display: grid; gap: 0.75rem; }
+  .evo-watch-map > .evo-map { position: relative; height: 20rem; border-radius: 1rem; overflow: hidden; border: 1px solid var(--evo-line); background: var(--evo-map-bg); }
+  .evo-watch-map { height: auto; }
+  .evo-intel { position: static; width: auto; }
+  .evo-rv { --evo-lab: 7rem; }
+  .evo-pane { padding: 1rem 0.875rem; }
+  .evo-board { grid-auto-columns: 86%; }
+  .evo-mp-time { grid-template-columns: minmax(0, 1fr) auto; }
+  .evo-mp-time .scrub { grid-column: 1 / -1; grid-row: 2; }
+  .evo-mp-map { height: 20rem; }
+  .evo-tools .evo-search { max-width: none; }
+  /* Telefonda tek kaydırıcı sayfadır: izleme listesi kendi içinde kaymaz (kaydırma tuzağı). */
+  .evo-watch { max-height: none; }
+  .evo-watch ol { overflow: visible; }
+}

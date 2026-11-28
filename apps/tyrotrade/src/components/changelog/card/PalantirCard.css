@@ -1,0 +1,330 @@
+/*
+ * PALANTIR (`palantir`) — kullanıcının verdiği Orbkit SHDR-02 kartının CSS'i.
+ *
+ * Kaynak: `~/Documents/Codex/2026-09-13/ty/outputs/tyro-whats-new-orbkit 2/
+ * WhatsNewCard.css`. Kural (bu depoda üç kez öğrenildi): verilen bir
+ * tasarımda uyarlanan eksen SAYILIDIR — BOYUT ve RENK. Üçüncü bir eksene
+ * dokunmak uyarlama değil, yeniden tasarımdır.
+ *
+ * ── BOYUT: TEK ÇARPAN ──────────────────────────────────────────────────
+ *
+ * ⚠️ Kaynağın her ölçüsü PİKSEL ve depo kuralı piksel literali yasaklıyor:
+ * alçak pencerede kök yazı 16 → 12,8px'e iniyor (`index.css` yoğunluk
+ * bloğu) ve piksel taşıyan her şey çevresinden BÜYÜK kalır. AI Hub'da
+ * ölçülmüş çare burada da uygulandı: `--u = 100cqw / 220` (kaynağın kendi
+ * doğal genişliği) ve HER ölçü `calc(N * var(--u))`. Kart bulunduğu
+ * genişliğe ORANLA küçülür, kompozisyonun oranı bozulmaz.
+ *
+ * ⚠️ Kapsayıcı KARTIN KENDİSİ OLAMAZ (Ses kartında ölçülmüş tuzak): bir
+ * eleman kendi genişliğini soramaz, `100cqw` bir ÜST kapsayıcıya çözülür.
+ * Bu yüzden `container-type` ayrı bir sarmalayıcıda (`.wn-palantir-scope`).
+ *
+ * ⚠️ `-6px` → `calc(-6 * var(--u))` yazılır, `-calc(6 * …)` GEÇERSİZ CSS'tir
+ * (AI Hub'da ölçüldü: mum fitilleri sessizce kayboldu).
+ *
+ * Piksel kalanlar ve gerekçeleri: 1px çizgiler (bir kademe altı görünmez),
+ * odak halkası, ve DOKUNMA HEDEFİ tabanları (28/44px — WCAG 2.5.8'in 24'ü,
+ * deponun kendi tabanı 28). Bunlar küçülmemeli.
+ *
+ * ── RENK: KAYNAĞIN ALTI TOKENİ UYGULAMANIN TOKENLARINA BAĞLANDI ────────
+ *
+ * ⚠️ Kaynak tek temalı sabit hex taşıyor (`#fff` / `#132c3d` / `#008cbb`…)
+ * ve kendi `[data-theme=dark]` bloğuyla ikinci bir tema kuruyor. Bu uygulama
+ * İKİ temada ve 17 palette birden yaşıyor: sabit hex'ler açık temada beyaz
+ * üstüne beyaz, koyu temada okunmaz kalırdı.
+ *
+ * ⚠️ Kart KENDİ TEMA DÜĞMESİNİ TAŞIMIYOR (kaynakta `◐` vardı): tema bu
+ * uygulamada GLOBAL bir tercih ve ikinci bir tema kaynağı "hangisi asıl"
+ * sorusunu doğurur — aynı karar `NavUser`ın rozetinde ve Yenilikler
+ * sayacında da verilmişti. Kart `.dark` sınıfını izler.
+ *
+ * ⚠️ MARKA MÜREKKEBİ CTA'DA DEĞİL: kaynağın `--tr-button` koyu bir lacivert
+ * (`#0a304a`) ve beyaz metin taşıyor. Ona marka GRADYANI vermek bu depoda
+ * ölçülmüş bir tuzağa girerdi (marka gradyanı + beyaz metin Sunset'te 2,23,
+ * Green Garden'da 4,38 — ikisi de AA altı). Kaynağın kendi koyu/açık
+ * mürekkep çifti korunuyor, yalnız tema tokenlarından türetiliyor.
+ *
+ * ⚠️ PALET TEK YERDE: `--tr-accent` (kaşın noktası + başlığın altındaki
+ * kısa etiket + odak halkası). Kaynak da vurguyu tek renkte tutuyordu.
+ * Ekrana giren YENİ HUE: 0.
+ */
+
+.wn-palantir-scope {
+  container-type: inline-size;
+}
+
+.tyro-release {
+  /* Kaynağın doğal genişliği 220px; her ölçü bunun oranında küçülür. */
+  --u: calc(100cqw / 220);
+
+  --tr-surface: var(--card);
+  --tr-text: var(--foreground);
+  /* ⚠️ %55 DEĞİL — ÖLÇÜLDÜ. Kaynağın `#6f8290`sinin karşılığı olarak önce
+     mürekkebin %55'i yazıldı ve açık temada kaş ile açıklama **4,42**
+     çıktı, yani AA'nın 4,5'inin altında (koyu temada 5,84 ile zaten
+     geçiyordu). Oran açık zeminin gerektirdiği yere çekildi; ROL aynı. */
+  --tr-muted: color-mix(in oklab, var(--foreground) 62%, transparent);
+  --tr-line: var(--sidebar-border);
+  --tr-soft: color-mix(in oklab, var(--foreground) 6%, transparent);
+  --tr-accent: var(--brand-text);
+  /* Kaynağın düğmesi: koyu zemin + açık mürekkep. Koyu temada ters döner —
+     ikisi de tema tokenından, yani kontrast her palette korunuyor. */
+  --tr-button: color-mix(in oklab, var(--foreground) 88%, var(--background));
+  --tr-button-text: var(--background);
+
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  font-family: var(--font-sans), Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: var(--tr-text);
+  background: var(--tr-surface);
+  border: 1px solid var(--tr-line);
+  border-radius: calc(12 * var(--u));
+  box-shadow: 0 calc(3 * var(--u)) calc(8 * var(--u)) #193b4f04,
+    0 calc(12 * var(--u)) calc(32 * var(--u)) #193b4f08;
+  overflow: hidden;
+}
+
+.dark .tyro-release {
+  box-shadow: 0 calc(12 * var(--u)) calc(30 * var(--u)) #0002;
+}
+
+/* Seçili kayıt — deponun kendi `data-active` kenarlığı, kaynakta yok. */
+.tyro-release[data-active="true"] {
+  border-color: color-mix(in oklab, var(--brand-text) 45%, var(--tr-line));
+}
+
+.tyro-release * { box-sizing: border-box; }
+.tyro-release [hidden] { display: none !important; }
+.tyro-release button { font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.tyro-release button:focus-visible { outline: 2px solid var(--tr-accent); outline-offset: 3px; }
+
+.tyro-release .tr-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(8 * var(--u));
+  padding: calc(8 * var(--u)) calc(12 * var(--u)) 0;
+}
+
+/* Kaynakta `<span>`; burada DÜĞME (görünüşü aynı) — kartın Yenilikler
+   sayfasına giden tek yolu bu, AI Hub'da verilen kararın aynısı. */
+.tyro-release .tr-label {
+  display: flex;
+  align-items: center;
+  gap: calc(6 * var(--u));
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-size: max(calc(10 * var(--u)), 8px);
+  font-weight: 500;
+  letter-spacing: calc(1.6 * var(--u));
+  white-space: nowrap;
+  color: var(--tr-muted);
+  /* Dokunma hedefi: görünüş kaynağın etiketi, isabet kutusu 28px. */
+  min-height: max(calc(20 * var(--u)), 28px);
+  margin: calc(-4 * var(--u)) 0;
+}
+.tyro-release .tr-label:hover { color: var(--tr-text); }
+
+.tyro-release .tr-dot {
+  width: calc(4 * var(--u));
+  height: calc(4 * var(--u));
+  border-radius: 50%;
+  background: var(--tr-accent);
+  flex-shrink: 0;
+}
+
+.tyro-release .tr-controls { display: flex; align-items: center; gap: calc(2 * var(--u)); }
+
+/* Kaynağın tema düğmesinin yeri: sayaç. Kart bir KARUSEL ve kaynakta
+   nerede olunduğunu söyleyen hiçbir şey yoktu. */
+.tyro-release .tr-count {
+  font-size: max(calc(9 * var(--u)), 8px);
+  letter-spacing: calc(1 * var(--u));
+  font-variant-numeric: tabular-nums;
+  color: var(--tr-muted);
+}
+
+.tyro-release .tr-icon {
+  display: grid;
+  place-items: center;
+  width: max(calc(24 * var(--u)), 28px);
+  height: max(calc(24 * var(--u)), 28px);
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: calc(7 * var(--u));
+  color: var(--tr-muted);
+  font-size: calc(15 * var(--u));
+}
+.tyro-release .tr-icon:hover { background: var(--tr-soft); color: var(--tr-text); }
+
+.tyro-release .tr-art {
+  position: relative;
+  height: calc(98 * var(--u));
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  isolation: isolate;
+}
+
+/* ⚠️ KÜRE `size` PROP'UYLA DEĞİL CSS'LE ÖLÇÜLÜR. Maskotun kök `<svg>`i
+   `width:100%;height:auto` taşıyor, yani viewBox oranını koruyarak bu
+   kutuya oturuyor — bir JS sayısı `cqw` ile ölçeklenemezdi.
+
+   ⚠️ **GENİŞLİK YÜKSEKLİKTEN TÜRETİLDİ.** Maskotun kutusu KARE DEĞİL
+   (440×470); sanat bandına 98u kaldığı için genişlik 98 × 440/470 ≈ 92u.
+   112u bırakılsaydı kutu 120u olur ve başlığın üstüne taşardı. */
+.tyro-release .tr-orb {
+  width: calc(92 * var(--u));
+  max-width: 100%;
+  margin-top: calc(-2 * var(--u));
+  /* Karusel okları kürenin ALTINDA kalıyor; maskot tıklamayı yutmamalı. */
+  pointer-events: none;
+}
+
+/* ⚠️ **HALE VE YÖRÜNGE HALKASI viewBox'IN DIŞINA BOYUYOR** (hale r=213,
+   halka rx=203) ve kök SVG `overflow:visible` taşıyor — bunu ancak bir ATA
+   iptal eder. Sanat bandı bu yüzden kesinlikle `overflow: hidden` ALMAZ;
+   kartın kendi kabuğu kesiyor ve küre ortada olduğu için yeri var. */
+
+.tyro-release .tr-body { padding: 0 calc(12 * var(--u)) calc(12 * var(--u)); }
+
+.tyro-release .tr-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(8 * var(--u));
+  margin: 0 0 calc(5 * var(--u));
+}
+.tyro-release .tr-tag {
+  font-size: max(calc(9 * var(--u)), 8px);
+  letter-spacing: calc(1.7 * var(--u));
+  font-weight: 500;
+  color: var(--tr-muted);
+}
+.tyro-release .tr-caption {
+  display: flex;
+  align-items: center;
+  gap: calc(5 * var(--u));
+  font-size: max(calc(9 * var(--u)), 8px);
+  letter-spacing: calc(1 * var(--u));
+  color: var(--tr-accent);
+  font-variant-numeric: tabular-nums;
+}
+/* Okunmamış kayıt — deponun kendi işareti, kaynakta yok. */
+.tyro-release .tr-unread {
+  width: calc(5 * var(--u));
+  height: calc(5 * var(--u));
+  border-radius: 50%;
+  background: var(--tr-accent);
+}
+
+.tyro-release .tr-title {
+  font-size: max(calc(16 * var(--u)), 11px);
+  font-weight: 550;
+  letter-spacing: calc(-0.35 * var(--u));
+  line-height: 1.3;
+  margin: 0 0 calc(5 * var(--u));
+  color: var(--tr-text);
+  /* ⚠️ İKİ SATIR + ÜÇ NOKTA — deponun kuralı (2026-09-11): kartta başlık
+     iki satırı geçmez, tam metin balonda. `block` YAZILMAZ: ikisi de
+     `display` yazıyor ve `-webkit-box`ı ezerdi (ölçülmüş hata). */
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* Başlık TIKLANIR ve kaydın kendi satırına gider — iki kartta da böyle. */
+.tyro-release .tr-titlebtn {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  color: inherit;
+}
+.tyro-release .tr-titlebtn:hover .tr-title { text-decoration: underline; }
+
+.tyro-release .tr-description {
+  font-size: max(calc(11 * var(--u)), 9px);
+  line-height: 1.5;
+  color: var(--tr-muted);
+  margin: 0 0 calc(9 * var(--u));
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.tyro-release .tr-cta {
+  width: 100%;
+  min-height: max(calc(32 * var(--u)), 28px);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: calc(10 * var(--u));
+  border: 1px solid transparent;
+  border-radius: calc(8 * var(--u));
+  padding: calc(8 * var(--u)) calc(10 * var(--u));
+  background: var(--tr-button);
+  color: var(--tr-button-text);
+  font-size: max(calc(10 * var(--u)), 9px);
+  font-weight: 500;
+  text-align: left;
+}
+.tyro-release .tr-cta:hover { filter: brightness(1.08); }
+.tyro-release .tr-arrow { font-size: calc(16 * var(--u)); line-height: 1; flex-shrink: 0; }
+
+.tyro-release .tr-carousel {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: max(calc(30 * var(--u)), 28px);
+  height: max(calc(44 * var(--u)), 28px);
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: calc(8 * var(--u));
+  background: transparent;
+  color: var(--tr-muted);
+  padding: 0;
+  font-size: calc(27 * var(--u));
+  font-weight: 400;
+  opacity: 0;
+  transition: opacity 0.16s ease, color 0.16s ease;
+  z-index: 2;
+}
+.tyro-release .tr-prev { left: calc(4 * var(--u)); }
+.tyro-release .tr-forward { right: calc(4 * var(--u)); }
+.tyro-release:hover .tr-carousel,
+.tyro-release:focus-within .tr-carousel { opacity: 0.65; }
+.tyro-release .tr-carousel:hover,
+.tyro-release .tr-carousel:focus-visible { opacity: 1; color: var(--tr-accent); }
+
+.tyro-release .tr-copy { animation: tr-slide-in 0.2s ease-out; }
+@keyframes tr-slide-in {
+  from { opacity: 0.5; transform: translateX(calc(5 * var(--u))); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tyro-release .tr-copy { animation: none !important; }
+  .tyro-release .tr-carousel { transition: none; }
+}
+
+/* Kaba işaretçide karusel hep görünür ve hedefler büyür — kaynağın kendi
+   kuralı, yalnız tabanları deponun 44'üne çekildi. */
+@media (hover: none), (pointer: coarse) {
+  .tyro-release .tr-carousel { opacity: 0.65; width: max(calc(44 * var(--u)), 44px); }
+  .tyro-release .tr-icon { width: max(calc(32 * var(--u)), 44px); height: max(calc(44 * var(--u)), 44px); }
+  .tyro-release .tr-cta { min-height: max(calc(44 * var(--u)), 44px); }
+  .tyro-release .tr-label { min-height: max(calc(28 * var(--u)), 44px); }
+}
+
+/* Kaynağın küçült/büyüt glifi — iki kutu, sıfır ikon bağımlılığı. */
+.tyro-release .tr-window-icon { display: block; width: calc(10 * var(--u)); box-sizing: border-box; }
+.tyro-release .tr-minimize { height: 0; border-bottom: 1.5px solid currentColor; }

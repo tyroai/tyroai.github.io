@@ -1,0 +1,6 @@
+import { ModulePage } from "@/cbot/components/ModulePage"
+import { CotView, useCotHeadline } from "@/cbot/modules/cot"
+
+export function CotPage() {
+  return <ModulePage pageId="cbot-cot" coverage="cot" View={CotView} useHeadline={useCotHeadline} />
+}

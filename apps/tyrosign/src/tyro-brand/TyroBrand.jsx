@@ -14,6 +14,14 @@ const WORD_GAP = 58 // küre ile ürün adı arası (orta çizgiye kadar)
 // (kenar çubuğundaki "tyro", `h-6` = 24 px). Çağıranın verdiği yükseklik yalnız ürün adı olmayan küçük kullanımlarda geçerli.
 export const BRAND_HEIGHT = 24
 export const PRODUCT_COLOR = "#7c5cff"
+// Her uygulamanın KENDİ logo rengi (kaynak logolarından): ürün adı o renkte, "tyro" ve küre ortak.
+export const PRODUCT_COLORS = {
+  forecast: "#f07a23",
+  stock: "#0d6e4f",
+  project: "#6d5aa8",
+  sign: "#6c74b5",
+  trade: "#00b4d8",
+}
 export const PRODUCT_COLOR_DARK = "#b9a6ff"
 
 /** Yalnız küre (kare). */
@@ -56,7 +64,7 @@ export function TyroBrandWord({ height: asked = 20, product, onDark = false, col
       {word ? (
         <g
           fill="none"
-          stroke={color ?? (onDark ? PRODUCT_COLOR_DARK : PRODUCT_COLOR)}
+          stroke={color ?? PRODUCT_COLORS[product] ?? (onDark ? PRODUCT_COLOR_DARK : PRODUCT_COLOR)}
           strokeWidth={STROKE}
           strokeLinecap="round"
           strokeLinejoin="round"

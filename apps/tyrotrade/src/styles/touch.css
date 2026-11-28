@@ -1,0 +1,27 @@
+/* Dokunmatik ekran kuralları (telefon ve tablet). Belge: docs/mobile.md.
+   Burada px bilerek: dokunma tabanları kök yazı ölçeğinden bağımsız olmalı (design.md istisnası). */
+
+/* Yazı alanları en az 16px.
+   iOS 16px'ten küçük yazılı alana odaklanınca sayfayı büyütüyor ve geri küçültmüyor (komut
+   paleti 12, arama kutuları 13 px'ti). Dokunma tabanı istisnası: px burada bilerek. */
+@media (pointer: coarse) {
+  input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"]), textarea, select { font-size: max(1rem, 16px) !important; }
+}
+
+/* Menü satırları: telefon menüsünde 44px satır, tablet rayında 44px dokunma alanı (görünüş aynı). */
+@media (pointer: coarse) {
+  [data-mobile="true"] [data-slot="sidebar-menu-button"] { min-height: 44px; }
+  [data-collapsible="icon"] [data-slot="sidebar-menu-button"] { position: relative; }
+  [data-collapsible="icon"] [data-slot="sidebar-menu-button"]::after { content: ""; position: absolute; inset: -6px; }
+}
+
+/* Odak halkası yalnız klavyede: dokunuş ve fare sonrası düğme ve sekmede halka çizilmez
+   (`lib/inputModality.js`). Yazı alanları dokunuşta da odağını gösterir. */
+html[data-input="pointer"] :focus-visible:not(input, textarea, select, [contenteditable="true"]) {
+  outline: none !important;
+  --tw-ring-shadow: 0 0 #0000 !important;
+  --tw-ring-offset-shadow: 0 0 #0000 !important;
+}
+
+/* Klavye açıkken sohbet bestecisinin alt payı kalkar: klavyenin üstünde boşluk kalmasın. */
+[data-keyboard="up"] .chat-composer-row { padding-bottom: 0; }

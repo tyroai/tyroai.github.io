@@ -1,0 +1,49 @@
+/* Crop Progress görünümleri: ortak parçaların (ui/) vermediği küçük yerleşimler. Ölçü ve renk token'dan. */
+
+/* Harita kartı ile eyalet tablosu geniş kapta yan yana durur (haritada üzerine gelinen eyalet tabloda da
+   işaretlenir, kaydırmadan görünür); dar kapta alt alta. Sütunlar kapsayıcı genişliğine göre bölünür. */
+.cbot-crop-split { display: grid; gap: var(--s6); align-items: start; }
+@container cbotpage (min-width: 76rem) {
+  .cbot-crop-split { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
+}
+
+/* Açılır bölümün içinde boşluğu Card gövdesi gibi kendiliğinden veren kap yok; parçalar arası boşluk burada.
+   Sütun sayısı az olan tablo kap genişliğine yayılmaz: ad ile rakam arası gözün izleyemeyeceği kadar açılmasın. */
+.cbot-crop-stack { display: flex; flex-direction: column; gap: var(--s4); max-width: 60rem; }
+.cbot-crop-notes { display: grid; gap: var(--s1); margin: 0; color: var(--l-2); }
+.cbot-crop-notes p { margin: 0; text-wrap: pretty; }
+
+/* Tablo: başlığın altındaki tarih, vurgulu satır, haritada üzerine gelinen eyaletin satırı. Sütun araları
+   genel tablodan biraz dar (Kondisyon tablosu sekiz sütundur), kenarlar kart boşluğuyla hizalı. */
+.cbot-crop-sub { display: block; font-weight: 400; color: var(--l-3); }
+.cbot-root .cbot-crop-table [data-slot="table-head"],
+.cbot-root .cbot-crop-table [data-slot="table-cell"] { padding-inline: var(--s3); }
+.cbot-root .cbot-crop-table [data-slot="table-head"]:first-child,
+.cbot-root .cbot-crop-table [data-slot="table-cell"]:first-child { padding-left: var(--s4); }
+.cbot-root .cbot-crop-table [data-slot="table-head"]:last-child,
+.cbot-root .cbot-crop-table [data-slot="table-cell"]:last-child { padding-right: var(--s4); }
+.cbot-root .cbot-crop-strong [data-slot="table-cell"] { font-weight: 650; color: var(--l-1); background: var(--c-fill-1); }
+.cbot-root .cbot-crop-table [data-slot="table-body"] [data-slot="table-row"][data-state="selected"] { background: var(--c-fill-2); }
+
+/* Karşılaştırma şeridi: bu hafta + üç fark yan yana (dar kapta ikişerli). */
+.cbot-compare {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s4) var(--s5);
+  margin: 0; padding: var(--s4) var(--s5); border-radius: var(--r-ctl); background: var(--c-fill-1);
+}
+@container cbotpage (max-width: 46rem) { .cbot-compare { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.cbot-compare-item { display: grid; align-content: start; justify-items: start; gap: var(--s1); min-width: 0; }
+.cbot-compare dt { color: var(--l-2); font-size: 0.8125rem; font-weight: 550; line-height: 1.25rem; }
+.cbot-compare dd { margin: 0; }
+.cbot-compare-fig { display: flex; align-items: center; min-height: 2rem; color: var(--l-3); font-size: 1.625rem; line-height: 2rem; font-weight: 700; }
+.cbot-compare-fig[data-main] { color: var(--l-1); letter-spacing: -0.022em; }
+.cbot-compare-cap { color: var(--l-2); font-size: 0.8125rem; line-height: 1.25rem; text-wrap: pretty; }
+
+/* Harita: okuma çubuğu ile harita aynı ortalanmış sütunda durur; çubuğun yüksekliği sabit, böylece
+   metin uzayınca harita fare altından kaymaz. */
+.cbot-crop-readout, .cbot-crop-map { width: 100%; max-width: 56rem; margin-inline: auto; }
+.cbot-crop-readout {
+  display: flex; align-items: center; min-height: 2.25rem; margin-block: 0; padding: var(--s2) var(--s4);
+  border-radius: var(--r-ctl); background: var(--c-fill-1); color: var(--l-2);
+}
+.cbot-crop-readout b { color: var(--l-1); font-weight: 650; }
+.cbot-crop-map svg { display: block; width: 100%; height: auto; }

@@ -1,0 +1,3 @@
+/* Export Inspections tabloları: öne çıkan satır (en yeni hafta ya da "diğer hedefler") zeminle ayrılır.
+   Yalnız tasarım belirteçleri (tokens.css). */
+.cbot-insp-mark > td { background: var(--c-fill-1); }

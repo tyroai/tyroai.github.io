@@ -1,0 +1,63 @@
+{
+  "platform": {
+    "apiRuntime": "node:20"
+  },
+  "globalHeaders": {
+    "Content-Security-Policy": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval' __INLINE_SCRIPT_HASHES__; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'self' data: blob: https://login.microsoftonline.com https://graph.microsoft.com https://*.sharepoint.com https://*.svc.ms https://*.dynamics.com https://*.api.powerplatform.com https://api.powerplatform.com https://*.cartocdn.com https://tile.openstreetmap.org https://unpkg.com; frame-src 'self' blob: https://login.microsoftonline.com https://*.sharepoint.com https://*.officeapps.live.com https://*.office.com; worker-src 'self' blob:; child-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
+    "X-Frame-Options": "SAMEORIGIN",
+    "Permissions-Policy": "camera=(), geolocation=(), payment=(), usb=(), serial=(), bluetooth=(), midi=(), magnetometer=(), gyroscope=(), accelerometer=(), microphone=(self)",
+    "X-XSS-Protection": "0"
+  },
+  "navigationFallback": {
+    "rewrite": "/index.html",
+    "exclude": [
+      "/api/*",
+      "/assets/*",
+      "/images/*",
+      "/mail/*",
+      "/voiceassets/*",
+      "/cbot-data/*",
+      "/pyodide/*",
+      "*.{js,css,json,webmanifest,svg,png,jpg,jpeg,gif,webp,ico,txt,map,woff,woff2,mp3,wav,wasm,mjs,whl,zip}"
+    ]
+  },
+  "routes": [
+    {
+      "route": "/sw.js",
+      "headers": {
+        "cache-control": "no-cache"
+      }
+    },
+    {
+      "route": "/notify-sw.js",
+      "headers": {
+        "cache-control": "no-cache"
+      }
+    },
+    {
+      "route": "/index.html",
+      "headers": {
+        "cache-control": "no-cache"
+      }
+    },
+    {
+      "route": "/assets/*",
+      "headers": {
+        "cache-control": "public, max-age=31536000, immutable"
+      }
+    },
+    {
+      "route": "/pyodide/*",
+      "headers": {
+        "cache-control": "public, max-age=31536000, immutable"
+      }
+    }
+  ],
+  "mimeTypes": {
+    ".webmanifest": "application/manifest+json",
+    ".wasm": "application/wasm",
+    ".mjs": "text/javascript",
+    ".whl": "application/zip",
+    ".zip": "application/zip"
+  }
+}

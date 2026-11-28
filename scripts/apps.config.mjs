@@ -19,9 +19,9 @@ export const APPS = {
     exclude: ["public/CNAME", "public/logos"],
   },
   tyrotrade: {
-    ready: false,
     title: "tyro Trade",
     archive: ["src", "public", "index.html", "tsconfig.json", "tsconfig.app.json", "tsconfig.node.json"],
-    exclude: ["public/CNAME"],
+    // Ekip fotoğrafları gerçek kişilerin: gelmez (demo ekibi baş harfli avatarlarla).
+    exclude: ["public/CNAME", "public/images/team"],
   },
 }

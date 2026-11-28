@@ -1,0 +1,380 @@
+/*
+ * ═══════════════════════════════════════════════════════════════════════
+ *  SES ailesinin İKİ TÜREVİ — yalnız RENK bloğu
+ * ═══════════════════════════════════════════════════════════════════════
+ *
+ * 2026-09-11, istek üzerine: *"bu voice kartın bir tane light temalı kartını
+ * yapacaz… bir tane daha bunun versiyonunu yapalım alternatif, bu sefer
+ * orbu cursor gravity li… ve arkaplan ve kartın rengini seçili renk
+ * paletine göre uyarlayalım KESİNLİKLE."*
+ *
+ * ⚠️ **BU DOSYADA ÖLÇÜ YOK.** Tek bir `padding`, `font-size` ya da
+ * `border-radius` yazılmıyor; kompozisyonun tamamı `SpeakingCard.css`te ve
+ * orada kalıyor. Uyarlamanın izinli ekseni sayılıdır — boyut ve renk — ve
+ * burada yalnız RENK kullanılıyor. Bir ölçü eklemek, iki kartı "aynı
+ * tasarımın iki rengi" olmaktan çıkarıp iki ayrı tasarım yapardı. (Tek
+ * istisna açık kartın gölgesi: gölge açık yüzeyde bir RENK kararıdır,
+ * gerekçesi aşağıda.)
+ *
+ * ⚠️ **YALNIZ İLKEL TOKENLER YAZILIYOR.** `--sp-muted`, `--sp-soft` ve
+ * `--sp-line` taban blokta `var(--sp-ink)`ten türüyor ve özel değişkenler
+ * KULLANIM ANINDA çözülüyor — yani `--sp-ink`i burada değiştirmek üçünü de
+ * kendiliğinden çeviriyor. Üçünü tekrar yazmak, tabandaki oran bir gün
+ * değişince bu dosyanın sessizce ayrışması demekti.
+ *
+ * ⚠️ Seçiciler ÇİFT SINIFLI (`.wn-speaking.wn-speaking-light`, 0-2-0):
+ * tabanla aynı özgüllükte olsalardı kazanan taraf DOSYA SIRASI olurdu ve
+ * bir gün import sırası değişince kart sessizce özgün renklerine dönerdi.
+ *
+ * ═══ İKİ KADEME: `color-mix` TABAN, `oklch(from …)` ÜSTÜ ═══
+ *
+ * Her token paletin RENGİNİ (ton + doygunluk) almalı ama AÇIKLIĞINI bu
+ * dosya dayatmalı. Sebep ölçülmüş bir tuzak: `--brand-via` / `--brand-to` /
+ * `--brand-deep` bazı paletlerde beyaza, bazılarında siyaha düşüyor
+ * ("black" paletinde üçü de `#000000`, koyu temada bazı tokenler tersine
+ * dönüyor — bkz. CLAUDE.md). Düz bir `color-mix` o paletlerde kartı
+ * bembeyaz ya da okunmaz yapardı. `oklch(from …)` (CSS Color 5 göreli renk)
+ * açıklığı sabitleyip tonu paletten alıyor, yani riski YAPISAL olarak
+ * kapatıyor. Doygunluk da ORANLA alınır (`calc(c * …)`) — sabit bir kroma
+ * yazmak nötr palete (black) olmayan bir renk eklerdi.
+ *
+ * ⚠️ **YEDEK `@supports` İLE KURULUR, KADEMEYLE DEĞİL — ÖLÇÜLMÜŞ TUZAK.**
+ * Olağan CSS yedeği (önce `color-mix`, sonra `oklch(from …)` yazmak) ÖZEL
+ * DEĞİŞKENLERDE ÇALIŞMAZ: bir özel değişkenin değeri ayrıştırılmaz, token
+ * dizisi olarak saklanır — yani göreli rengi ANLAMAYAN tarayıcı da ikinci
+ * beyanı "geçerli" sayıp birincisini ezer, ve `background: var(--sp-bg)`
+ * ancak KULLANIM anında çözülemeyip özelliği başlangıç değerine düşürür.
+ * Sonuç: zeminsiz kart. `@supports` ise beyanı gerçekten sınar, o yüzden
+ * göreli renk bloğu koşulun içinde duruyor ve dışarıdaki `color-mix`
+ * kademesi gerçek bir yedek olarak kalıyor.
+ */
+
+/* ───────────────────────────────────────────────────────────────────────
+   SES · AÇIK — kabuk TEMANIN, renk PALETİN
+   ─────────────────────────────────────────────────────────────────────── */
+/*
+ * 2026-09-11, iki turda istendi:
+ *  1. *"SADECE orbun arkası ve buton renk paletinin rengi olsun. Açık temada
+ *     BEYAZ olsun arka plan; koyu tema seçildiğinde dark theme'e uygun."*
+ *  2. *"Arkaplan rengini çok hafif sidebar arka plan rengine benzetelim, çok
+ *     beyaz oldu, biraz griye çalsın. Orbun noktalarını siyah yerine renk
+ *     paletinin koyu rengi yapabilir miyiz. Yenilikler'in solundaki nokta da
+ *     renk paletinin rengi olsun."*
+ *
+ * ⚠️ **BU KART TEMAYI İZLER — ailenin tek üyesi.** Ses ve Ses · Çekim iki
+ * temada da KOYU (o kartların kimliği koyu kabuk). Bu kart kabuğunu
+ * uygulamanın KENDİ tokenlarından alır, yani açık/koyu kararı burada yeniden
+ * TANIMLANMAZ: kullanıcı temayı çevirince kart da çevrilir.
+ *
+ * ⚠️ **ZEMİN = SIDEBAR'IN BİR KADEME AÇILMIŞ HÂLİ — ÜÇ TURDA OTURDU.**
+ *   1. `--card`: açık temada SAF BEYAZ (`oklch(1 0 0)`) → *"çok beyaz oldu"*.
+ *      Üstelik koyu temada `--card` ile `--sidebar` BİREBİR aynı
+ *      (`oklch(0.205 0 0)`), yani orada hiçbir ayrım da üretmiyordu.
+ *   2. sidebar + bir tutam MÜREKKEP: açık temada `[239,239,239]` →
+ *      *"çok gri oldu, sidebar'dan daha koyu"*. Yön yanlıştı — kart zemininden
+ *      koyulaşıyordu, oysa bir kart yüzeye ÇIKAR.
+ *   3. bugünkü hâl: sidebar BEYAZA doğru açılıyor. Yön iki temada da aynı;
+ *      değişen yalnız PAY, çünkü açık temada sidebar beyaza zaten 4 sRGB
+ *      basamağı uzakta (`oklch(0.985)`), koyu temada ise bol yer var.
+ * ⚠️ Bu yüzden `.dark` bloğunda payı değişen İKİNCİ bir `--sp-bg` var; aynı
+ * payı iki temada kullanmak koyu kartı gri bir levhaya çevirirdi.
+ *
+ * ⚠️ **PALET DÖRT YERDE, KABUK HİÇBİRİNDE.** Kürenin NOKTALARI · kürenin
+ * arkasındaki HAVUZ · DÜĞME · kaşın yanındaki küçük NOKTA paletten türer;
+ * zemin, mürekkep ve kenarlık temadan. Bir tur küre nötr mürekkepteydi ve
+ * sahada *"siyah yerine paletin koyu rengi"* istendi — ölçülen bedeli
+ * aşağıda yazılı ve kabul edildi.
+ *
+ * ⚠️ **DÖRT PALET TOKENİNİN ÜÇÜ TEMAYA GÖRE DÖNER.** Küre, hale ve küçük
+ * nokta açık temada paletin KOYU, koyu temada AÇIK tonudur — yoksa koyu
+ * kartta koyu bir küre zemine gömülürdü. Düğme dönmez: 0,48 açıklık hem
+ * beyazımsı hem koyu karttan ayrışıyor.
+ *
+ * ⚠️ **`color-scheme: inherit`** — taban blok `dark` yazıyor ve bu yalnız bir
+ * renk değil: kaydırma çubuğunu ve form kabuğunu tarayıcı ona göre çiziyor.
+ * Sabit bir değer yerine köke bırakılıyor, çünkü kartın tamamı kökün
+ * temasını izliyor.
+ */
+.wn-speaking.wn-speaking-light,
+.wn-mini {
+  /* Kabuk: kartın DURDUĞU yüzeyin bir kademe AÇILMIŞ hâli. */
+  --sp-bg: color-mix(in oklab, var(--sidebar) 50%, #ffffff);
+  --sp-ink: var(--foreground);
+  /* Duraklat düğmesinin hover zemini — mürekkepten, yani temayla dönüyor. */
+  --sp-hover: color-mix(in oklab, var(--sp-ink) 8%, transparent);
+  /* ⚠️ Kenarlık bir kademe kalın: kart ile sidebar arasındaki açıklık farkı
+     bilinçli olarak küçük, ayrımı asıl bu çizgi taşıyor. */
+  --sp-line: color-mix(in oklab, var(--sp-ink) 16%, transparent);
+  /* ⚠️ SÖNÜK MÜREKKEP %58 DEĞİL %70: 10px'lik kaş beyaza yakın zeminde 3,9
+     kontrastta kalıyordu (ölçüldü, altı palet) — AA'nın altı. */
+  --sp-muted: color-mix(in oklab, var(--sp-ink) 70%, transparent);
+
+  /* ══ PALET 1/4 — kürenin noktaları (paletin KOYU tonu) ══ */
+  --sp-orb: color-mix(in oklab, var(--brand-via) 82%, #070b14);
+  /* ══ PALET 2/4 — kürenin ARKASINDAKİ havuz ══ */
+  --sp-glow: color-mix(in oklab, var(--brand-via) 22%, transparent);
+  /* ══ PALET 3/4 — düğme: HEADER'DAKİ TYRO HAPININ GRADYANI ══
+     (aşağıdaki `.wn-cta` kuralında; buradaki düz renk yalnız kenarlığın
+     karışımına ve göreli renk desteklenmeyen tarayıcıya yedek.) */
+  --sp-cta-bg: color-mix(in oklab, var(--brand-via) 90%, #0b1220);
+  --sp-cta-ink: #ffffff;
+  /* ══ PALET 4/4 — kaşın yanındaki nokta ══ */
+  --sp-dot: var(--brand-text);
+
+  /* Odak halkası uygulamanın kendi marka mürekkebinde kalır: bu bir süs
+     değil, uygulamanın her yerinde aynı olan bir affordans. */
+  --sp-focus: var(--brand-text);
+
+  color-scheme: inherit;
+  box-shadow: 0 calc(8 * var(--v)) calc(24 * var(--v)) #0f172a14;
+}
+
+/* ⚠️ KOYU TEMADA ÜÇ PALET TOKENİ TERSİNE DÖNER. Açık temada koyu olan küre,
+   hale ve küçük nokta burada AÇIK olmak zorunda — aynı değerler koyu kartta
+   zemine gömülürdü. Gölge de çizilmez: koyu zeminde görünmüyor, kartı ayıran
+   şey kenarlık. */
+.dark .wn-speaking.wn-speaking-light,
+.dark .wn-mini {
+  /* Aynı yön (beyaza doğru), farklı pay: koyu zeminde %50 kartı gri bir
+     levhaya çevirirdi, %4 onu sidebar'dan bir kademe yukarı kaldırıyor. */
+  --sp-bg: color-mix(in oklab, var(--sidebar) 96%, #ffffff);
+  --sp-orb: color-mix(in oklab, var(--brand-to) 42%, #ffffff);
+  --sp-glow: color-mix(in oklab, var(--brand-via) 34%, transparent);
+  box-shadow: none;
+}
+
+
+/* ───────────────────────────────────────────────────────────────────────
+   SES · ÇEKİM — palet-baskın koyu kabuk
+   ─────────────────────────────────────────────────────────────────────── */
+.wn-speaking.wn-speaking-gravity,
+.wn-mini.wn-mini--gravity {
+  /* ⚠️ AYRIM SES KARTINDAN: orada palet sabit bir gece mavisinin İÇİNE %12
+     karışıyor (o kartın kimliği lacivert ve öyle kalmalı). Burada zemin
+     paletin tonundan kuruluyor — istek "kesinlikle" o yöndeydi. */
+  --sp-bg: color-mix(in oklab, var(--brand-via) 30%, #060b14);
+  --sp-ink: color-mix(in oklab, var(--brand-to) 14%, #eef3fb);
+  --sp-hover: color-mix(in oklab, var(--brand-via) 34%, #101a2c);
+  /* Hale burada Ses kartındakinden BASKIN: çekim kuyusu görsel alanın
+     ortasında yaşıyor ve paletin rengi o alanda okunmalı. */
+  --sp-glow: color-mix(in oklab, var(--brand-via) 40%, transparent);
+  --sp-dot: color-mix(in oklab, var(--brand-to) 55%, #ffffff);
+  --sp-orb: color-mix(in oklab, var(--brand-to) 45%, #ffffff);
+  --sp-cta-bg: color-mix(in oklab, var(--brand-to) 20%, #eaf1ff);
+  --sp-cta-ink: color-mix(in oklab, var(--brand-via) 30%, #131e33);
+  --sp-focus: color-mix(in oklab, var(--brand-to) 60%, #ffffff);
+}
+
+/* ───────────────────────────────────────────────────────────────────────
+   GÖRELİ RENK KADEMESİ — açıklık bizim, ton paletin
+   ─────────────────────────────────────────────────────────────────────── */
+@supports (color: oklch(from white 0.5 0.1 0deg)) {
+  .wn-speaking.wn-speaking-light,
+  .wn-mini {
+    /* ⚠️ KÜRENİN OKUNURLUK TAVANI ALFA RAMPASIDIR (0,07–0,78) ve o rampa
+       DERİNLİĞİ anlatıyor, yani kompozisyonun parçası — dokunulmadı.
+       Okunurluk nokta ile halenin AÇIKLIK FARKINDAN geliyor: nokta 0,26,
+       havuz 0,86. ⚠️ Nötr (siyaha yakın) bir nokta daha iyi ölçülüyordu;
+       paletin tonu istek üzerine geri geldi ve bedel kabul edildi. */
+    --sp-orb: oklch(from var(--brand-via) 0.26 calc(c * 1) h);
+    --sp-glow: oklch(from var(--brand-via) 0.86 calc(c * 0.7) h / 0.92);
+    /* ⚠️ DÜĞME İKİ TEMADA DA AYNI: paletin doygun hâli, beyaz mürekkeple.
+       0,48 açıklık hem açık hem koyu karttan ayrışıyor ve üstündeki beyaz
+       metin AA'yı geçiyor — ayrı bir koyu kuralı yazmak ikisini zamanla
+       ayrıştırırdı. */
+    --sp-cta-bg: oklch(from var(--brand-via) 0.48 calc(c * 1) h);
+    --sp-cta-ink: oklch(from var(--brand-via) 0.99 calc(c * 0.05) h);
+    --sp-dot: oklch(from var(--brand-via) 0.55 calc(c * 1) h);
+    --sp-focus: oklch(from var(--brand-via) 0.55 calc(c * 0.9) h);
+  }
+  .dark .wn-speaking.wn-speaking-light,
+  .dark .wn-mini {
+    --sp-orb: oklch(from var(--brand-to) 0.85 calc(c * 0.45) h);
+    --sp-glow: oklch(from var(--brand-via) 0.5 calc(c * 0.85) h / 0.36);
+    --sp-dot: oklch(from var(--brand-to) 0.82 calc(c * 0.55) h);
+  }
+  .wn-speaking.wn-speaking-gravity,
+  .wn-mini.wn-mini--gravity {
+    /* Koyuluk garanti: açıklığı palet değil bu satır belirliyor, yani
+       "black" paletinde de gri bir gece kalıyor — beyaz bir yıkama değil
+       (Ses kartında bir tur tam bu yaşandı ve ölçümle çıktı). */
+    --sp-bg: oklch(from var(--brand-via) 0.19 calc(c * 0.42) h);
+    --sp-ink: oklch(from var(--brand-via) 0.95 calc(c * 0.055) h);
+    --sp-hover: oklch(from var(--brand-via) 0.28 calc(c * 0.5) h);
+    --sp-glow: oklch(from var(--brand-via) 0.46 calc(c * 0.85) h / 0.34);
+    --sp-dot: oklch(from var(--brand-to) 0.82 calc(c * 0.55) h);
+    --sp-orb: oklch(from var(--brand-to) 0.87 calc(c * 0.45) h);
+    --sp-cta-bg: oklch(from var(--brand-to) 0.93 calc(c * 0.22) h);
+    --sp-cta-ink: oklch(from var(--brand-via) 0.25 calc(c * 0.5) h);
+    --sp-focus: oklch(from var(--brand-to) 0.74 calc(c * 0.6) h);
+  }
+}
+
+/*
+ * ⚠️ **KÜRENİN RENGİ TUVALİN `color`UNA YAZILIR.** Canvas `var()` okumuyor
+ * ve JS bir ÖZEL DEĞİŞKENİ çözemiyor (`getPropertyValue` ham token dizisi
+ * döndürür — içindeki `var(--brand-to)` canvas'a gidince ayrıştırılamaz ve
+ * nokta siyah çizilir; ölçüldü). Gerçek bir özelliğin hesaplanmış değeri
+ * ise her zaman çözülmüştür, o yüzden köprü burada: CSS `--sp-orb`u
+ * `color`a yazar, bileşen tuvalin `color`unu okur. `color` tuvalin
+ * İÇERİĞİNİ etkilemiyor (çizim `fillStyle` ile yapılıyor), yani bedelsiz.
+ */
+.wn-speaking.wn-speaking-light canvas,
+.wn-speaking.wn-speaking-gravity canvas,
+.wn-mini canvas {
+  color: var(--sp-orb);
+}
+
+/*
+ * ⚠️ **SES · AÇIK'IN DÜĞMESİ HEADER'DAKİ TYRO HAPININ GRADYANIDIR**
+ * (2026-09-11, istek: *"discover the update butonu sağ üstteki tyro butonu
+ * gibi gradient olsun"*). Tarif `Header.jsx`ten BİREBİR taşındı:
+ * `bg-gradient-to-br from-brand-from via-brand-via to-brand-to` + beyaz
+ * mürekkep + `hover:brightness-110`. Yani ekrana YENİ bir gradyan girmedi,
+ * var olanın ikinci kullanımı.
+ *
+ * ⚠️ **METİN GRADYANIN KOYU UCUNDA DURUYOR VE BU ŞANS DEĞİL.** `to bottom
+ * right` geniş ve alçak bir hapta neredeyse yatay çalışıyor: sol uç
+ * `--brand-from` (paletlerin KOYU ucu), sağ uç `--brand-to` (AÇIK ucu).
+ * "Yeniliği keşfet" sola yaslı, ↗ oku sağa — yani okunması gereken metin
+ * koyu tarafta. CLAUDE.md'nin "marka gradyanı + beyaz metin her palette
+ * okunmuyor" uyarısı `--brand-to`ya karşı ölçülmüştü; buradaki ölçüm metnin
+ * GERÇEK durduğu yere göre yapıldı ve sonuçlar o notun altında yazılı.
+ *
+ * ⚠️ **KENARLIK ŞEFFAF.** Taban kural kenarlığı `color-mix(… var(--sp-cta-bg)
+ * …)` ile kuruyor; `--sp-cta-bg` artık yalnız bir YEDEK düz renk ve gradyanın
+ * altında kalan bir kenarlık, header hapında bir tur ölçülmüş "hapı çevreleyen
+ * çizgi" kusurunun aynısını üretirdi (bkz. `Header.jsx`, `border-0`).
+ */
+.wn-speaking.wn-speaking-light .wn-cta {
+  border-color: transparent;
+  /* ⚠️ **`background-origin: border-box` ŞART — ÖLÇÜLMÜŞ KENAR KUSURU.**
+     Sahada bildirildi: *"butonun kenarında bir gariplik var, smooth değil,
+     sanki double çizgi ya da kenar var gibi."* Sebep CSS'in varsayılanı:
+     `background-origin` PADDING-BOX'tır, `background-clip` ise border-box.
+     Yani gradyan PADDING kutusuna göre ölçülüp BORDER kutusuna kırpılıyor ve
+     aradaki 1px'lik şerit, `background-repeat: repeat` yüzünden desenin
+     KARŞI UCUYLA doluyor. Ölçüldü (4× yakınlaştırılmış gerçek piksel,
+     Ocean Breeze v2): kutunun içi `rgb(1,62,138)` iken çevresindeki 1px
+     şerit `rgb(35,160,204)` — yani koyu düğmeyi saran AÇIK bir halka.
+     `border-origin`u border-box'a çekmek gradyanı kenarlığın altına da
+     uzatıyor; geometri değişmiyor, halka kayboluyor.
+     ⚠️ Kenarlığı silmek (`border: 0`) de çözerdi ama düğmeyi 2px kısaltır ve
+     kartın ölçülmüş boyunu (268px) kaydırırdı. */
+  background-origin: border-box;
+  background-repeat: no-repeat;
+  /* ⚠️ GRADYANIN GENLİĞİ KISILDI (istek: *"gradienti biraz kıs"*). Uçlar
+     `--brand-via`ya doğru %45 çekildi; yön, durak sayısı ve tarif aynı
+     kaldı, yalnız iki uç arasındaki mesafe daraldı. Beyaz metin de bundan
+     kazançlı çıkıyor: metnin durduğu koyu uç bir kademe açılsa da okun
+     durduğu açık uç iki kademe koyulaşıyor. */
+  background-image: linear-gradient(
+    to bottom right,
+    color-mix(in oklab, var(--brand-from) 55%, var(--brand-via)),
+    var(--brand-via),
+    color-mix(in oklab, var(--brand-to) 55%, var(--brand-via))
+  );
+  color: #ffffff;
+  box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.06);
+  transition: filter 0.2s;
+}
+.wn-speaking.wn-speaking-light .wn-cta:hover {
+  filter: brightness(1.1);
+}
+
+/* ───────────────────────────────────────────────────────────────────────
+   MİNİ KART — telefonda ve masaüstünde küçültülmüş hâlde
+   ─────────────────────────────────────────────────────────────────────── */
+/*
+ * ⚠️ **MİNİ ARTIK SEÇİLEN GÖRÜNÜMÜ İZLİYOR** (2026-09-13, sahada
+ * bildirildi: *"voice light mini kartı voice gravity'nin mini kartı olamaz,
+ * çünkü renkler hiç tutmuyor, tutarsız oluyor; voice gravity'nin kendi özel
+ * mini kartı olmalı"*). Bu, 2026-09-12'de yazılan *"mini seçilen görünümü
+ * TAŞIMAZ"* kuralının BİLİNÇLİ olarak geri alınmasıdır ve itiraz yerindeydi:
+ * Ses · Çekim koyu ve palet-baskın bir karttır, küçültülünce beyaz bir
+ * şeride dönüşmek kartın kimliğini kapıda bırakıyordu.
+ *
+ * ⚠️ **AMA İKİNCİ BİR TASARIM YAZILMADI — TEK KOMPOZİSYON, İKİ REÇETE.**
+ * Ölçüler, kutu düzeni ve DOM tek yerde (`MiniCard.jsx`); değişen yalnız
+ * renk ve o renk KOPYALANMADI: `.wn-mini` açık reçetenin, `.wn-mini--gravity`
+ * çekim reçetesinin seçici listesine EKLENDİ. Kartların rengi değişince
+ * minileri kendiliğinden onu izler.
+ *
+ * ⚠️ **NÖTR DURUM AÇIK REÇETEDİR.** Ses · Çekim dışındaki her görünümde
+ * (bugün Ses · Açık ve Palantir) mini yine `.wn-mini` — o kartların kabuğu
+ * da tema tokenlarından kuruluyor, yani açık reçete orada zaten doğru cevap.
+ * Üçüncü bir reçete açmak, karşılığı olmayan bir görünüm icat etmek
+ * olurdu.
+ *
+ * ⚠️ **ÖZGÜLLÜK TUZAĞI:** `.dark .wn-mini` (0,2,0) çekim reçetesini koyu
+ * temada ezerdi; bu yüzden çekim `.wn-mini.wn-mini--gravity` (yine 0,2,0)
+ * olarak yazılı ve dosyada `.dark` bloğundan SONRA geliyor.
+ */
+.wn-mini {
+  background: var(--sp-bg);
+  color: var(--sp-ink);
+  border-color: var(--sp-line);
+  /* Açık reçetenin kart gölgesi (`--v` cinsinden) buraya miras kalıyor ve
+     burada çözülmüyor; açıkça kapatılıyor. */
+  box-shadow: none;
+}
+.wn-mini:hover {
+  background: var(--sp-hover);
+}
+.wn-mini-eyebrow {
+  color: var(--sp-muted);
+}
+.wn-mini-title {
+  color: var(--sp-ink);
+}
+.wn-mini-ctl {
+  color: var(--sp-muted);
+}
+.wn-mini-ctl:hover {
+  background: var(--sp-hover);
+  color: var(--sp-ink);
+}
+/* Okunmamış sayacı kürenin köşesinde — gerekçe `MiniCard.jsx`te. Halka
+   kartın KENDİ zemini: rozet küreden ve haleden ayrılsın diye. */
+.wn-mini-badge {
+  background: var(--sp-dot);
+  color: var(--sp-bg);
+  box-shadow: 0 0 0 2px var(--sp-bg);
+}
+
+/*
+ * ⚠️ **ZEMİN YOK, YALNIZ HALE.** Ses kartının görsel alanı da çerçevesiz ve
+ * zeminsiz — küre kartın kendi zemininin üstünde, tek bir radyal parıltıyla
+ * duruyor.
+ *
+ * ⚠️ **TUVALİN İKİ KENARI DA MUTLAK VE EŞİT YAZILIR — ÖLÇÜLMÜŞ HATA**
+ * (2026-09-13, sahada: *"mobilde orb kötü gözüküyor, sanki sığmamış gibi"*).
+ * İlk sürüm `width: 117%; height: 117%` ve kapsayıcı `display: grid` idi.
+ * Genişlik 40'ın %117'sine (47px) çözüldü ama YÜKSEKLİK ızgara alanına göre
+ * çözülemeyip **55px**e gerildi; tuvalin piksel kutusu ise KARE
+ * (`setupCanvas` yalnız genişliği ölçüp iki kenara da yazıyor). Sonuç:
+ * 94×94'lük kare bitmap 47×55'lik bir kutuya YAYILIYOR — küre dikeyde %17
+ * uzamış bir yumurta. Ölçüldü (dpr 1·2·3): CSS kutusu 47×55, çizim tuvalin
+ * %68'i, kenara değen piksel 0 — yani KIRPILMA yoktu, GERİLME vardı.
+ *
+ * ⚠️ **TUVAL KARENİN %117'Sİ**: çizilen kürenin yarıçapı 292 birimlik alanın
+ * 94'ü, yani görünen küre tuvalin ~%68'i. Oran Ses kartının kendi oranı
+ * (görsel alan 128 · tuval 150).
+ */
+.wn-mini-orb {
+  position: relative;
+  display: block;
+  flex: none;
+  width: 2.5rem;
+  height: 2.5rem;
+  background: radial-gradient(ellipse at center, var(--sp-glow), transparent 65%);
+}
+.wn-mini-orb canvas {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: block;
+  width: 2.9375rem;
+  height: 2.9375rem;
+  transform: translate(-50%, -50%);
+}

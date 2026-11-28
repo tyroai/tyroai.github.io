@@ -1,0 +1,20 @@
+/* Grafik kabuğu (HIG › Charts): veri en belirgin, eksen ve ızgara geri planda; ızgara az ve ince;
+   metin ikincil etiket rengi; şeffaf iğne. Üç seri kuralı: bu yıl (alan rengi, kalın) > geçen yıl
+   (nötr) > ortalama (noktalı). */
+.cbot-chart { width: 100%; min-width: 0; height: var(--h-chart, 18rem); color: var(--l-2); }
+.cbot-root .recharts-cartesian-grid line { stroke: var(--c-sep); stroke-dasharray: none; }
+.cbot-root .recharts-cartesian-axis-line, .cbot-root .recharts-cartesian-axis-tick-line { stroke: var(--c-sep-strong); }
+.cbot-root .recharts-cartesian-axis-tick-value { fill: var(--l-2); font-size: 0.75rem; font-variant-numeric: tabular-nums; }
+.cbot-root .recharts-reference-line line { stroke: var(--c-sep-strong); }
+.cbot-root .recharts-tooltip-cursor { stroke: var(--c-sep-strong); fill: var(--c-fill-1); }
+.cbot-tip {
+  min-width: 9rem; padding: 0.5rem 0.625rem; border-radius: var(--r-ctl); font-size: 0.75rem;
+  background: color-mix(in oklab, var(--popover) 86%, transparent);
+  -webkit-backdrop-filter: blur(18px) saturate(170%); backdrop-filter: blur(18px) saturate(170%);
+  box-shadow: var(--shadow-lift);
+}
+.cbot-tip-title { margin-bottom: 0.25rem; color: var(--l-2); font-weight: 600; }
+.cbot-tip-row { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; font-variant-numeric: tabular-nums; }
+.cbot-tip-row > span:first-child { display: inline-flex; align-items: center; gap: 0.375rem; color: var(--l-2); }
+.cbot-tip-row b { font-weight: 650; }
+.cbot-tip-key { display: inline-block; flex: none; width: 0.5rem; height: 0.5rem; border-radius: 0.125rem; }

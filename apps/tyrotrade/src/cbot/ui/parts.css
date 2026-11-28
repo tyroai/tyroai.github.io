@@ -1,0 +1,146 @@
+/* Küçük parçalar: simge karosu, KPI (tepsi), değişim hapı, tik ölçer, çizgi, bölümlü kontrol,
+   terim ipucu, gösterge. */
+
+/* ── Simge karosu: alan renginin yumuşak zemini ─────────────────────────────────────────── */
+.cbot-tile {
+  display: inline-grid; place-items: center; flex: none;
+  width: 2rem; height: 2rem; border-radius: 0.625rem;
+  color: var(--hue);
+  background: linear-gradient(150deg, color-mix(in oklab, var(--hue) 22%, var(--c-surface)), color-mix(in oklab, var(--hue) 13%, var(--c-surface)));
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--hue) 26%, transparent);
+}
+.cbot-tile[data-size="lg"] { width: 2.5rem; height: 2.5rem; border-radius: 0.75rem; }
+.cbot-tile[data-size="sm"] { width: 1.5rem; height: 1.5rem; border-radius: 0.4375rem; }
+
+/* ── KPI: dışta gri tepsi (etiket), içte beyaz kart (sayı) — eş merkezli köşeler ─────────────── */
+.cbot-kpi {
+  display: grid; grid-template-rows: auto 1fr; min-width: 0; padding: 0.25rem; row-gap: 0.125rem;
+  background: var(--c-tray); border-radius: var(--r-tray); box-shadow: inset 0 0 0 1px var(--c-sep);
+  color: inherit; text-decoration: none;
+  transition: transform var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
+}
+/* Etiketi iki satıra inen kart komşularını kaydırmasın: aynı sıradaki kartların başlık ve gövde sıraları ortak. */
+@supports (grid-template-rows: subgrid) {
+  .cbot-kpi-grid > .cbot-kpi { grid-row: span 2; grid-template-rows: subgrid; }
+}
+a.cbot-kpi:hover { transform: translateY(-2px); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--hue) 26%, transparent), 0 10px 24px -14px color-mix(in oklab, var(--hue) 55%, transparent); }
+a.cbot-kpi:active { transform: translateY(0) scale(0.99); transition-duration: 90ms; }
+.cbot-kpi-head { display: flex; align-items: center; gap: var(--s2); padding: 0.4375rem 0.5rem 0.375rem 0.4375rem; color: var(--l-2); font-weight: 550; }
+.cbot-kpi-label {
+  flex: 1 1 auto; min-width: 0; overflow: hidden; text-wrap: balance;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2;
+}
+.cbot-kpi-go { flex: none; color: var(--l-3); transition: transform var(--dur) var(--ease), color var(--dur); }
+a.cbot-kpi:hover .cbot-kpi-go { transform: translateX(2px); color: var(--hue); }
+.cbot-kpi-body {
+  display: flex; flex-direction: column; gap: var(--s3); flex: 1 1 auto;
+  padding: var(--s4); background: var(--c-surface); border-radius: var(--r-tray-in);
+  box-shadow: 0 1px 2px color-mix(in oklab, #000 5%, transparent), 0 0 0 1px var(--c-sep);
+}
+.cbot-kpi-value { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0.375rem; font-size: 1.75rem; line-height: 2rem; font-weight: 700; letter-spacing: -0.024em; font-variant-numeric: tabular-nums; }
+.cbot-kpi-unit { font-size: 0.8125rem; font-weight: 550; letter-spacing: 0; color: var(--l-2); }
+.cbot-kpi-foot { display: flex; align-items: center; flex-wrap: wrap; gap: var(--s2); color: var(--l-2); }
+
+/* ── Değişim hapı: yön oku + işaret + metin (renk tek başına taşımaz) ───────────────────────── */
+.cbot-delta {
+  display: inline-flex; align-items: center; gap: 0.1875rem; padding: 0.0625rem 0.4375rem 0.0625rem 0.3125rem;
+  border-radius: 62rem; font-size: 0.75rem; line-height: 1rem; font-weight: 650; font-variant-numeric: tabular-nums;
+  color: var(--l-2); background: var(--c-fill-1);
+}
+.cbot-delta[data-size="lg"] { gap: 0.25rem; padding: 0.125rem 0.625rem 0.125rem 0.5rem; font-size: 1.125rem; line-height: 1.5rem; letter-spacing: -0.012em; }
+.cbot-delta[data-dir="up"] { color: var(--c-up); background: color-mix(in oklab, var(--c-up) 13%, transparent); }
+.cbot-delta[data-dir="down"] { color: var(--c-down); background: color-mix(in oklab, var(--c-down) 12%, transparent); }
+
+/* ── Tik ölçer (Ember): oran ya da ilerleme; dolu tikler alan renginde bir rampa ───────────── */
+.cbot-meter { display: grid; grid-template-columns: repeat(var(--n, 36), 1fr); gap: 2px; height: 0.875rem; }
+.cbot-meter i { border-radius: 1.5px; background: color-mix(in oklab, var(--foreground) 10%, transparent); transform-origin: bottom; transition: background var(--dur), transform 300ms var(--ease); }
+.cbot-meter i[data-on] { background: color-mix(in oklab, color-mix(in oklab, var(--hue) 52%, var(--meter-lo)) calc((1 - var(--k)) * 100%), var(--hue)); }
+.cbot-meter-labels { display: flex; justify-content: space-between; color: var(--l-3); font-size: 0.6875rem; }
+
+.cbot-spark { display: block; width: 100%; height: 2.25rem; overflow: visible; }
+.cbot-spark path.line { fill: none; stroke: var(--hue); stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.cbot-spark path.area { fill: url(#cbot-spark-fill); stroke: none; }
+.cbot-spark[data-live] { cursor: crosshair; touch-action: pan-y; border-radius: var(--r-chip); }
+.cbot-spark-wrap { display: grid; gap: 0.25rem; }
+.cbot-spark-note { margin: 0; color: var(--l-3); font-size: 0.75rem; line-height: 1rem; }
+.cbot-spark-dot { position: absolute; width: 0.5rem; height: 0.5rem; margin: -0.25rem 0 0 -0.25rem; border-radius: 62rem; background: var(--hue); box-shadow: 0 0 0 2px var(--c-surface); pointer-events: none; }
+.cbot-spark-tip {
+  position: absolute; bottom: calc(100% + 0.5rem); z-index: 3; display: grid; gap: 0.0625rem; transform: translateX(-50%); width: max-content; max-width: 14rem;
+  padding: 0.375rem 0.625rem; border-radius: var(--r-ctl); background: var(--foreground); color: var(--background); font-size: 0.75rem; line-height: 1rem; pointer-events: none;
+}
+.cbot-spark-tip[data-edge="start"] { transform: none; }
+.cbot-spark-tip[data-edge="end"] { transform: translateX(-100%); }
+.cbot-spark-tip span { opacity: 0.72; }
+.cbot-spark-tip b { font-weight: 650; font-variant-numeric: tabular-nums; }
+.cbot-spark circle { fill: var(--c-surface); stroke: var(--hue); stroke-width: 1.75; vector-effect: non-scaling-stroke; }
+
+/* ── Bölümlü kontrol (macOS segmented): eşit genişlik, kayan beyaz parmak ────────────────────── */
+.cbot-seg {
+  --n: 2; --i: 0;
+  position: relative; display: inline-grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); isolation: isolate; max-width: 100%;
+  padding: 2px; height: var(--h-ctl); border-radius: var(--r-ctl); background: var(--c-seg);
+}
+.cbot-seg::before {
+  content: ""; position: absolute; z-index: -1; top: 2px; bottom: 2px; left: 2px;
+  width: calc((100% - 4px) / var(--n)); border-radius: calc(var(--r-ctl) - 2px);
+  background: var(--seg-thumb, var(--card)); box-shadow: var(--shadow-thumb);
+  transform: translateX(calc(var(--i) * 100%)); transition: transform 260ms var(--ease);
+}
+.dark .cbot-seg { --seg-thumb: color-mix(in oklab, var(--foreground) 16%, var(--card)); }
+.cbot-seg-item {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.3125rem; min-width: 2.75rem; padding: 0 0.75rem; overflow: hidden; text-overflow: ellipsis;
+  border: 0; background: none; cursor: pointer; color: var(--l-2);
+  font-family: inherit; font-size: 0.75rem; font-weight: 550; line-height: 1; white-space: nowrap; border-radius: calc(var(--r-ctl) - 2px);
+  transition: color var(--dur), transform 90ms;
+}
+.cbot-seg-item:hover { color: var(--l-1); }
+.cbot-seg-item:active { transform: scale(0.97); }
+.cbot-seg-item[data-state="on"] { color: var(--l-1); font-weight: 650; }
+.cbot-seg[data-size="sm"] { height: var(--h-ctl-sm); }
+.cbot-seg[data-size="sm"] .cbot-seg-item { padding: 0 0.5rem; min-width: 2.25rem; font-size: 0.6875rem; }
+
+/* ── Terim ipucu (yardım etiketi) ve gösterge ──────────────────────────────────────────────── */
+.cbot-term { text-decoration: underline dotted var(--l-4); text-underline-offset: 0.2em; cursor: help; }
+.cbot-term:hover { text-decoration-color: var(--hue); }
+.cbot-legend { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s1) var(--s4); color: var(--l-2); font-size: 0.75rem; }
+.cbot-legend-item { display: inline-flex; align-items: center; gap: 0.375rem; }
+.cbot-legend-key { display: inline-block; width: 0.625rem; height: 0.625rem; border-radius: 0.1875rem; background: var(--k, var(--hue)); }
+.cbot-legend-key[data-kind="line"] { height: 0.1875rem; width: 0.875rem; border-radius: 62rem; }
+.cbot-legend-key[data-kind="dash"] { height: 0; width: 0.875rem; border-top: 2px dotted var(--k, var(--l-3)); background: none; border-radius: 0; }
+
+/* ── Durum noktası ve kaynak adı (veri kaynakları listesi) ─────────────────────────────────── */
+.cbot-status { display: inline-flex; align-items: center; gap: 0.4375rem; white-space: nowrap; color: var(--l-2); }
+.cbot-status::before { content: ""; flex: none; width: 0.5rem; height: 0.5rem; border-radius: 62rem; background: var(--l-4); }
+.cbot-status[data-tone="ok"]::before { background: var(--c-up); box-shadow: 0 0 0 3px color-mix(in oklab, var(--c-up) 20%, transparent); }
+.cbot-status[data-tone="error"]::before { background: var(--c-down); box-shadow: 0 0 0 3px color-mix(in oklab, var(--c-down) 18%, transparent); }
+.cbot-status[data-tone="static"]::before { background: none; box-shadow: inset 0 0 0 1.5px var(--l-3); }
+.cbot-source { display: flex; align-items: center; gap: var(--s3); min-width: 0; }
+.cbot-source p { margin: 0; }
+/* Dar kapsayıcıda ikincil sütun (ör. resmî yayın günü) gizlenir; tablo yatay kaymadan sığar. */
+@container cbotpage (max-width: 46rem) { .cbot-col-opt { display: none; } }
+
+/* ── Toplam kartı: büyük sayı + bölünmüş çubuk + satırlar (Trackline) ─────────────────────── */
+.cbot-overall-total { display: flex; align-items: baseline; gap: 0.375rem; font-size: 1.75rem; line-height: 2rem; font-weight: 700; letter-spacing: -0.024em; }
+.cbot-overall-unit { font-size: 0.8125rem; font-weight: 550; letter-spacing: 0; color: var(--l-2); }
+.cbot-split { display: flex; gap: 2px; height: 0.75rem; }
+.cbot-split i { flex-basis: 0; min-width: 0.25rem; border-radius: 0.1875rem; background: var(--hue); }
+.cbot-split i:first-child { border-radius: 62rem 0.1875rem 0.1875rem 62rem; }
+.cbot-split i:last-child { border-radius: 0.1875rem 62rem 62rem 0.1875rem; }
+.cbot-split i:only-child { border-radius: 62rem; }
+.cbot-split i[data-i="1"], .cbot-split-key[data-i="1"] { background: color-mix(in oklab, var(--hue) 52%, var(--c-surface)); }
+.cbot-split i[data-i="2"], .cbot-split-key[data-i="2"] { background: color-mix(in oklab, var(--hue) 24%, var(--c-surface)); }
+.cbot-split i[data-i="3"], .cbot-split-key[data-i="3"] { background: var(--c-sep-strong); }
+.cbot-split-legend { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: var(--s3) var(--s5); margin: 0; padding: 0; list-style: none; }
+.cbot-split-legend li { display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: var(--s2); row-gap: 0.125rem; }
+.cbot-split-key { width: 0.625rem; height: 0.625rem; border-radius: 0.1875rem; background: var(--hue); }
+.cbot-split-name { min-width: 0; color: var(--l-2); }
+.cbot-split-figures { grid-column: 2; display: flex; align-items: baseline; gap: var(--s2); }
+.cbot-split-value { font-weight: 650; color: var(--l-1); }
+
+/* ── Pay listesi: ad · değişim · değer, altında tik ölçer (Orelic "Model Usage") ──────────── */
+.cbot-breakdown { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: var(--s5) var(--s6); margin: 0; padding: 0; list-style: none; }
+.cbot-breakdown li { display: grid; gap: 0.375rem; }
+.cbot-breakdown p { margin: 0; }
+.cbot-breakdown-head { display: flex; align-items: center; gap: var(--s2); }
+.cbot-breakdown-head > span:first-child { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.cbot-breakdown-value { min-width: 3.5rem; text-align: right; }

@@ -1,0 +1,44 @@
+/* Telefonda dört ana sayfanın (Bakış, Sefer Takibi, Giderler, Projeler) ORTAK ölçüsü. Sayfalar ayrı
+   tasarım dosyalarından geldiği için kenar payı, başlık boyu ve sekme kabı birbirinden farklıydı;
+   sekme çubuğuyla geçerken başlık ve sekmeler zıplıyordu. Burada tek kalıp:
+     kenar payı 16 · üst pay 16 · başlık 24/700 · alt satır 13 · sekme kabı 40 (pay 3, köşe 12) ·
+     sekme 34 (köşe 9, yazı 13).
+   `:root` öneki: sayfa stilleri tembel yüklenir ve sonra gelir; aynı özgüllükte onlar kazanırdı.
+   Belge: docs/mobile.md → "Ortak telefon sayfa ölçüsü". Denetim: tests/e2e/app/mobile.flow.spec.js. */
+@media (max-width: 639.98px) {
+  :root :is(.evo, .eo, .efc) { padding-inline: 1rem; padding-top: 1rem; }
+  :root .eo > * { margin-inline: 0; }
+
+  :root :is(.evo-title h1, .efc-title h1, .eo-hello h1) {
+    margin: 0;
+    font-size: 1.5rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+  }
+  :root :is(.evo-subline, .efc-subline, .eo-hello .eo-sub) { font-size: 0.8125rem; line-height: 1.45; }
+  :root :is(.evo-subline, .efc-subline) { margin: 0.25rem 0 0; }
+  :root .efc-title { padding: 0; }
+
+  /* Sayfa sekmeleri: Projeler'in veri seti ve Giderler'in görünüm sekmeleri aynı kap. */
+  /* Giderler'de zemin iç kapta: dış `tablist` saydam kalır, yoksa iki gri üst üste biner (koyu). */
+  :root .efc-tabs [role="tablist"] { height: auto; padding: 0; background: none; }
+  :root :is(.pjs-dataset, .efc-tabs [role="tablist"] > div) {
+    display: flex;
+    width: 100%;
+    height: 2.5rem;
+    padding: 3px;
+    gap: 2px;
+    border-radius: 0.75rem;
+    background: color-mix(in oklab, var(--foreground) 7%, transparent);
+  }
+  :root :is(.pjs-dataset, .efc-tabs [role="tablist"] > div) button {
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 2.125rem;
+    padding: 0 0.5rem;
+    border-radius: 0.5625rem;
+    font-size: 0.8125rem;
+    line-height: 1.15;
+  }
+}

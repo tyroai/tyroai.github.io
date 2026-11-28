@@ -1,0 +1,259 @@
+/* AÇILAN YÜZEY STANDARDI (docs/design-system.md › Katmanlar). tyroAI'nin `floating.css` ve
+   `windows.css` dilinden uyarlandı: iki ürün aynı yüzeyi, köşe kademesini ve hareketi paylaşır.
+   Kurallar `components` katmanında: çağıranın yardımcı sınıfı (köşe, gölge, en) her zaman üstün
+   gelir; ortak bileşenler (`components/ui`) bu yüzden köşe, gölge ve hareket sınıfı taşımaz.
+   `main.jsx` bu dosyayı index.css'ten SONRA yükler: katman sırası orada kuruluyor. */
+
+/* Köşe kademesi, eşmerkezli: menü 16 = öğe 12 + pay 4. */
+:root {
+  --radius-tile: 0.75rem;
+  --radius-menu: 1rem;
+  --radius-card: 1.25rem;
+  --radius-panel: 1.75rem;
+  --surface-ease: cubic-bezier(0.23, 1, 0.32, 1);
+  --sheet-ease: cubic-bezier(0.32, 0.72, 0, 1);
+  --float-shadow:
+    0 0 0 1px color-mix(in oklab, var(--foreground) 8%, transparent), 0 20px 50px -18px rgb(15 23 42 / 0.4);
+  --veil: rgb(15 23 42 / 0.42);
+}
+.dark {
+  --float-shadow:
+    0 0 0 1px color-mix(in oklab, var(--foreground) 10%, transparent), 0 20px 50px -16px rgb(0 0 0 / 0.75);
+  --veil: rgb(0 0 0 / 0.6);
+}
+
+@layer components {
+  /* ── Yüzen yüzey: menü, seçim listesi, açılır kart, fareyle açılan kart ── */
+  :where(
+    [data-slot="popover-content"],
+    [data-slot="hover-card-content"],
+    [data-slot="dropdown-menu-content"],
+    [data-slot="dropdown-menu-sub-content"],
+    [data-slot="select-content"]
+  ) {
+    border-radius: var(--radius-card);
+    box-shadow: var(--float-shadow);
+  }
+
+  /* Menü: küçük liste. */
+  :where(
+    [data-slot="dropdown-menu-content"],
+    [data-slot="dropdown-menu-sub-content"],
+    [data-slot="select-content"]
+  ) {
+    border-radius: var(--radius-menu);
+  }
+  :where([data-slot="dropdown-menu-content"], [data-slot="dropdown-menu-sub-content"]) {
+    padding: 0.25rem;
+  }
+  :where(
+    [data-slot="dropdown-menu-item"],
+    [data-slot="dropdown-menu-checkbox-item"],
+    [data-slot="dropdown-menu-radio-item"],
+    [data-slot="dropdown-menu-sub-trigger"],
+    [data-slot="select-item"],
+    /* İpucu tetiği gibi bir sarmalayıcı `data-slot`u ezse de menü öğesi rolünden tanınır. */
+    [data-slot="dropdown-menu-content"] :is([role="menuitem"], [role="menuitemradio"], [role="menuitemcheckbox"])
+  ) {
+    gap: 0.625rem;
+    min-height: 2rem;
+    padding: 0.25rem 0.625rem;
+    border-radius: var(--radius-tile);
+    font-size: 0.8125rem;
+    line-height: 1.125rem;
+  }
+  :where([data-slot="dropdown-menu-label"], [data-slot="select-label"]) {
+    padding: 0.5rem 0.625rem 0.25rem;
+    font-size: 0.75rem;
+    line-height: 1rem;
+    font-weight: 500;
+  }
+  @media (pointer: coarse) {
+    :where(
+      [data-slot="dropdown-menu-item"],
+      [data-slot="dropdown-menu-checkbox-item"],
+      [data-slot="dropdown-menu-radio-item"],
+      [data-slot="dropdown-menu-sub-trigger"],
+      [data-slot="select-item"]
+    ) {
+      min-height: 2.75rem;
+    }
+  }
+
+  :where([data-slot="tooltip-content"]) {
+    border-radius: 0.625rem;
+  }
+
+  /* Hareket: tetiğin yönünden 6 px kayar, %96'dan büyür; kısa kapanır. */
+  :where(
+    [data-slot="popover-content"],
+    [data-slot="hover-card-content"],
+    [data-slot="dropdown-menu-content"],
+    [data-slot="dropdown-menu-sub-content"],
+    [data-slot="select-content"],
+    [data-slot="tooltip-content"]
+  ) {
+    &[data-side="left"] {
+      --float-from: 6px 0;
+    }
+    &[data-side="right"] {
+      --float-from: -6px 0;
+    }
+    &[data-side="top"] {
+      --float-from: 0 6px;
+    }
+    &[data-side="bottom"] {
+      --float-from: 0 -6px;
+    }
+    &:where([data-state="open"], [data-state="delayed-open"]) {
+      animation: float-in 170ms var(--surface-ease);
+    }
+    &[data-state="closed"] {
+      animation: float-out 110ms var(--surface-ease) forwards;
+    }
+  }
+  :where([data-slot="tooltip-content"]):where([data-state="delayed-open"], [data-state="closed"]) {
+    animation-duration: 125ms;
+  }
+
+  /* ── Pencere ve çekmece ──────────────────────────────────────────────── */
+  /* Perde: içerik arkada seçilir kalsın (ağır siyah yerine yarı saydam + hafif bulanıklık). */
+  :where([data-slot="dialog-overlay"], [data-slot="sheet-overlay"]) {
+    background: var(--veil);
+    &[data-state="open"] {
+      animation: veil-in 220ms ease-out;
+    }
+    &[data-state="closed"] {
+      animation: veil-out 160ms ease-out forwards;
+    }
+  }
+
+  /* Pencere: ortada, yerinden büyür. */
+  :where([data-slot="dialog-content"]) {
+    border-radius: var(--radius-panel);
+    box-shadow:
+      0 0 0 1px color-mix(in oklab, var(--foreground) 8%, transparent),
+      0 32px 80px -24px rgb(15 23 42 / 0.5);
+    &[data-state="open"] {
+      animation: window-in 220ms var(--surface-ease);
+    }
+    &[data-state="closed"] {
+      animation: window-out 150ms var(--surface-ease) forwards;
+    }
+  }
+
+  /* Yandan panel: kenardan kayar (iOS çekmece eğrisi), ekrana bakan köşeleri panel köşesi. */
+  :where([data-slot="sheet-content"]):where([data-side="right"], [data-side="left"]) {
+    --sheet-from: 100% 0;
+    border-radius: var(--radius-panel) 0 0 var(--radius-panel);
+    box-shadow: 0 0 80px -20px rgb(15 23 42 / 0.45);
+    &[data-side="left"] {
+      --sheet-from: -100% 0;
+      border-radius: 0 var(--radius-panel) var(--radius-panel) 0;
+    }
+  }
+  :where([data-slot="sheet-content"]):where([data-side="bottom"]) {
+    --sheet-from: 0 100%;
+  }
+  :where([data-slot="sheet-content"]):where([data-side="top"]) {
+    --sheet-from: 0 -100%;
+  }
+  :where([data-slot="sheet-content"]) {
+    &[data-state="open"] {
+      animation: sheet-in 420ms var(--sheet-ease);
+    }
+    &[data-state="closed"] {
+      animation: sheet-out 260ms var(--sheet-ease) forwards;
+    }
+  }
+
+  /* Telefonda büyük pencere ve sağ panel ekranı doldurur: köşe ve gölge yok, pencere alttan
+     gelir (iOS'taki tam ekran sayfa). Köşeli kenarda arka plan görünüyor, okunuş bozuluyordu. */
+  @media (max-width: 639.98px) {
+    :where([data-slot="dialog-content"]):where([data-size="lg"], [data-size="xl"], [data-size="full"]) {
+      --sheet-from: 0 100%;
+      border-radius: 0;
+      box-shadow: none;
+      &[data-state="open"] {
+        animation: sheet-in 420ms var(--sheet-ease);
+      }
+      &[data-state="closed"] {
+        animation: sheet-out 260ms var(--sheet-ease) forwards;
+      }
+    }
+    :where([data-slot="sheet-content"]):where([data-side="right"]) {
+      border-radius: 0;
+    }
+  }
+
+  /* BASIŞ HİSSİ: her düğme basıldığını hissettirir. Tam genişlikteki satırlar ölçeklenmez (zemin
+     tonuyla cevap verir); kapatmak için `data-press="none"`. Kendi basış hareketi olan sayfa
+     öğeleri (genel bakış kartları, döküm yüzeyleri) ve CSS'le tam genişlik alan satırlar listede:
+     yoksa iki ölçek üst üste biniyor ya da satır basınca daralıyordu. */
+  :where(button, [role="button"], [data-slot="button"]):where(
+      :not(:disabled, [aria-disabled="true"], [data-press="none"], [class*="w-full"],
+        .pjs-group, .eo-ins, .eo-vx, .lane, .eo-card, .eo-ghost, .eo-ctl > button, .eo-menu button,
+        .eo-ask button, [data-act])
+    ) {
+    transition: scale 160ms var(--surface-ease);
+    &:active {
+      scale: 0.97;
+      /* Sınıfı kendi geçişini yazan düğmede (`transition-colors`, sayfa CSS'i) basış yine yumuşak:
+         onların `transition` satırı bu kuralınkini eziyor ve basış tek karede oluyordu. */
+      transition:
+        scale 120ms var(--surface-ease),
+        color 150ms ease,
+        background-color 150ms ease,
+        border-color 150ms ease,
+        box-shadow 150ms ease,
+        opacity 150ms ease !important;
+    }
+  }
+  /* Hareket azaltma: index.css'teki genel `prefers-reduced-motion` kuralı bu süreleri sıfırlar. */
+}
+
+@keyframes float-in {
+  from {
+    opacity: 0;
+    translate: var(--float-from, 0 0);
+    scale: var(--float-scale, 0.96);
+  }
+}
+@keyframes float-out {
+  to {
+    opacity: 0;
+    scale: var(--float-scale, 0.98);
+  }
+}
+@keyframes veil-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes veil-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes window-in {
+  from {
+    opacity: 0;
+    scale: 0.96;
+  }
+}
+@keyframes window-out {
+  to {
+    opacity: 0;
+    scale: 0.98;
+  }
+}
+@keyframes sheet-in {
+  from {
+    translate: var(--sheet-from);
+  }
+}
+@keyframes sheet-out {
+  to {
+    translate: var(--sheet-from);
+  }
+}

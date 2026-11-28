@@ -1,0 +1,4 @@
+/* Export Sales tablosu: sezon başlığı satırı zeminle veri satırlarından ayrılır, tarihli sütun
+   başlığının ikinci satırı ince yazılır. Yalnız tasarım belirteçleri (tokens.css). */
+.cbot-sales-group > td { background: var(--c-fill-1); }
+.cbot-sales-date { display: block; font-weight: 400; }

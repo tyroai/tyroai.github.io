@@ -1,0 +1,9 @@
+# tyroTrade — şirket içi iş uygulaması, halka açık bir domainde barınıyor.
+# Arama motorlarının taramasına gerek yok: her sayfa Entra girişinin
+# arkasında ve indekslenecek genel bir içerik yok.
+#
+# NOT: bu dosya bir GÜVENLİK önlemi DEĞİLDİR — herkes okuyabilir ve kötü
+# niyetli tarayıcılar uymaz. Veriyi koruyan şey giriş kontrolüdür.
+# İndekslemeyi kesen de index.html'deki <meta name="robots" content="noindex">.
+User-agent: *
+Disallow: /
