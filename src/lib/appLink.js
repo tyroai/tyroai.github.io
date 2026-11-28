@@ -1,5 +1,6 @@
 import { safeExternalUrl } from "@/lib/utils"
-import { SUB_APP_EVENT, subAppOf } from "@/features/subapps/subApps"
+import { TYRO_APPS } from "@/tyro-brand/tyroApps"
+import { openTyroApp } from "@/tyro-brand/tyroConnect"
 
 // Katalog kartının adresi uygulamanın kendisiyse (ör. tyroProject: `https://tyroai.github.io/rm`)
 // yeni sekme değil, aynı sekmede uygulama içi geçiş. Üretim adresi geliştirmede de içeride açılır.
@@ -18,14 +19,14 @@ export function internalAppPath(raw) {
 }
 
 /**
- * Kartı açar. Demo: AI çözümleri (`/tyroforecast/` …) önce "bağlanılıyor" geçişini oynatır
- * (`SubAppConnect`), sonra açılır. Öteki iç yollar yönlendiriciyle, dış adresler yeni sekmede.
+ * Kartı açar. Demo: tyro uygulamaları (`/tyroforecast/`, `/rm` …) tyro geçiş ekranıyla açılır
+ * (ortak marka paketi `tyroConnect`). Öteki iç yollar yönlendiriciyle, dış adresler yeni sekmede.
  */
 export function openAppUrl(raw, navigate) {
   const path = internalAppPath(raw)
-  const sub = path ? subAppOf(path) : null
-  if (sub) {
-    window.dispatchEvent(new CustomEvent(SUB_APP_EVENT, { detail: { ...sub, go: () => (sub.internal ? navigate(sub.path) : window.location.assign(sub.path)) } }))
+  const app = path ? TYRO_APPS.find((a) => a.path !== "/" && path.startsWith(a.path.replace(/\/$/, ""))) : null
+  if (app) {
+    openTyroApp(app.id, app.path.startsWith("/tyro") ? undefined : { go: navigate })
     return
   }
   if (path) {

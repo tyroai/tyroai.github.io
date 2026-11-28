@@ -22,6 +22,7 @@ import {
 } from "@/components/ui/sidebar"
 import { TyroLogo } from "@/components/brand/TyroLogo"
 import { BrandText } from "@/components/brand/BrandText"
+import { TyroAppSwitcher } from "@/tyro-brand/TyroAppSwitcher"
 import { isRmPath, RETURN_KEY } from "@/lib/rm/paths"
 import { NavMain } from "./NavMain"
 import { NavFavorites } from "./NavFavorites"
@@ -220,7 +221,7 @@ export function AppSidebar({
 
   return (
     <Sidebar variant="inset" collapsible="icon" {...props}>
-      <SidebarHeader>
+      <SidebarHeader className="flex-row items-center gap-0.5">
         <a
           href="#"
           onClick={(e) => {
@@ -238,6 +239,9 @@ export function AppSidebar({
             <BrandText suffix={inRm ? "RM" : undefined} className="h-6" />
           </span>
         </a>
+        <span className="group-data-[collapsible=icon]:hidden">
+          <TyroAppSwitcher current={inRm ? "project" : "tyro"} navigate={navigate} />
+        </span>
       </SidebarHeader>
       <SidebarContent>
         {inRm ? (

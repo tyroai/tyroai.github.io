@@ -185,6 +185,9 @@ try {
     cpSync(overlay, out, { recursive: true, force: true })
     console.log(`Overlay uygulandı: ${listFiles(overlay).length} dosya`)
   }
+  // Alt uygulamalarla ortak tyro marka paketi (logo, uygulama menüsü, geçiş ekranı): `src/tyro-brand`.
+  const brand = join(ROOT, "demo/apps/_shared/overlay/src/tyro-brand")
+  if (existsSync(brand)) cpSync(brand, join(out, "src/tyro-brand"), { recursive: true, force: true })
 
   // 7) Yaz: üretilmiş yolları sil, sonra kopyala
   for (const p of ["src", "public", "index.html", "tsconfig.json", "scripts/vite"]) {

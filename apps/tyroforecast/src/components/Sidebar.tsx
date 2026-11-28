@@ -13,6 +13,7 @@ import { Settings, CalendarRange, Tag, Coins, Target } from 'lucide-react'
 import { HugeiconsIcon } from '@hugeicons/react'
 import { Home01Icon, AiBrain04Icon } from '@hugeicons/core-free-icons'
 import { TyroMark, TyroWordmark } from './TyroLogo'
+import { TyroAppSwitcher } from '../tyro-brand/TyroAppSwitcher.jsx'
 
 type IconCmp = ComponentType<{ className?: string; strokeWidth?: number }>
 type NavItem = { key: string; label: string; Icon: IconCmp }
@@ -57,17 +58,21 @@ export function Sidebar({ activePage, onPageChange, collapsed = false, variant =
   return (
     <nav aria-label="Ana menü" className="flex h-full w-full flex-col">
       {/* Marka — üst çubukla aynı yükseklik (56px) */}
-      <button
-        type="button"
-        onClick={() => onPageChange('home')}
-        aria-label="Ana Sayfa"
-        className={`flex h-14 shrink-0 items-center gap-1.5 rounded-lg ${c ? 'justify-center px-0' : 'px-2'}`}
-      >
-        <TyroMark size={26} />
-        <span className={`flex overflow-hidden transition-[opacity,max-width] duration-200 ease-linear ${c ? 'max-w-0 opacity-0' : 'max-w-[11rem] opacity-100'}`}>
-          <TyroWordmark height={19} />
-        </span>
-      </button>
+      {/* Demo: yazı logosu küreyi taşır (ayrı küre yalnız daraltılmışken); sağında tyro uygulama menüsü. */}
+      <div className={`flex h-14 shrink-0 items-center gap-1 ${c ? 'justify-center' : ''}`}>
+        <button
+          type="button"
+          onClick={() => onPageChange('home')}
+          aria-label="Ana Sayfa"
+          className={`flex items-center rounded-lg ${c ? 'justify-center px-0' : 'px-2'}`}
+        >
+          {c && <TyroMark size={26} />}
+          <span className={`flex overflow-hidden transition-[opacity,max-width] duration-200 ease-linear ${c ? 'max-w-0 opacity-0' : 'max-w-[12rem] opacity-100'}`}>
+            <TyroWordmark height={19} />
+          </span>
+        </button>
+        {!c && <TyroAppSwitcher current="forecast" />}
+      </div>
 
       <div className="mt-1 flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overflow-x-hidden">
         {TOP_GROUPS.map((g) => (

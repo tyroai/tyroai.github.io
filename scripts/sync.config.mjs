@@ -250,22 +250,22 @@ export const POST_PATCHES = [
     find: /export const WORD =\s*"([^"]+)"/,
     replace: (_m, d) => `export const WORD =\n  "${tyroWord(d)}"`,
   },
-  // Demo: AI çözümüne geçiş ekranı ("Connecting to tyro Forecast"), uygulamanın her dalında tek örnek.
+  // Demo: logonun sağında tyro uygulama menüsü (tyro ↔ forecast ↔ stock ↔ project ↔ sign ↔ trade), ortak marka paketinden.
   {
-    file: "src/AuthGate.jsx",
-    find: '      <UpdatePrompt />\n    </>',
-    replace: '      <UpdatePrompt />\n      <SubAppConnect />\n    </>',
+    file: "src/components/layout/Sidebar.jsx",
+    find: '      <SidebarHeader>\n        <a\n',
+    replace: '      <SidebarHeader className="flex-row items-center gap-0.5">\n        <a\n',
   },
   {
-    file: "src/AuthGate.jsx",
-    find: 'import { UpdatePrompt } from "@/components/common/UpdatePrompt"',
-    replace: 'import { UpdatePrompt } from "@/components/common/UpdatePrompt"\nimport { SubAppConnect } from "@/features/subapps/SubAppConnect"',
+    file: "src/components/layout/Sidebar.jsx",
+    find: '        </a>\n      </SidebarHeader>',
+    replace:
+      '        </a>\n        <span className="group-data-[collapsible=icon]:hidden">\n          <TyroAppSwitcher current={inRm ? "project" : "tyro"} navigate={navigate} />\n        </span>\n      </SidebarHeader>',
   },
-  // tyroRM'in geliştirme kipindeki test planı (`tests/` demoya gelmez): demodaki anonim planın aynısı.
   {
-    file: "src/features/rm/data/useRmData.js",
-    find: '"../../../../tests/fixtures/rm/plan-anon.json"',
-    replace: '"../../../../demo/rm/plan-base.json"',
+    file: "src/components/layout/Sidebar.jsx",
+    find: 'import { BrandText } from "@/components/brand/BrandText"',
+    replace: 'import { BrandText } from "@/components/brand/BrandText"\nimport { TyroAppSwitcher } from "@/tyro-brand/TyroAppSwitcher"',
   },
   // İETT widget'ı kaynakta bir sunucu fonksiyonuna (`api/iett`) dayanıyor; demoda yok, katalogda sunulmaz.
   {

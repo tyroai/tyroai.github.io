@@ -7,6 +7,7 @@ import { MSAL_ENABLED, initMsal, loginRedirect, logout, fetchErpData, fetchKPITr
 // Demo: ortak tyro markası (yazı logosu + küre)
 import { renderToStaticMarkup } from 'react-dom/server';
 import { TyroBrandWord, TyroOrbMark } from './tyro-brand/TyroBrand.jsx';
+import { TyroAppSwitcher } from './tyro-brand/TyroAppSwitcher.jsx';
 const BRAND_HTML=()=>renderToStaticMarkup(<span style={{color:'#1a2332',display:'inline-flex'}}><TyroBrandWord height={26} product="stock"/></span>);
 // Demo: açılışta veri hazır (kurgusal anlık görüntü)
 const DEMO_SNAP=demoSnapshot();
@@ -1551,6 +1552,9 @@ export default function App(){
           </>:<>
             {/* Desktop: original single-row layout */}
             <div style={{display:'flex',alignItems:'center',gap:9,minWidth:0}}>
+              {/* Demo: uygulamanın logosu ve tyro uygulama menüsü (kenar çubuğu çoğu zaman daraltılmış) */}
+              <div style={{display:'flex',alignItems:'center',gap:4,color:'#0b0b12',flexShrink:0}}><TyroBrandWord product="stock"/><TyroAppSwitcher current="stock"/></div>
+              <span aria-hidden="true" style={{width:1,height:28,background:'rgba(11,11,18,.1)',margin:'0 8px 0 6px',flexShrink:0}}/>
               <div style={{minWidth:0}}>
                 <div style={{fontSize:16,fontWeight:700,color:'#1a1a1a',lineHeight:1.2,letterSpacing:'-0.02em'}}>{{'dash':'Dashboard','ana':'Risk Radarı','yon':'AI | İçgörüler','raw':'ERP Veriler','rep':'Kırılım Raporu','sto':'Stok Raporu','fcst':'Satış Tahmini','erp':'Ham Veriler','set':'Ayarlar'}[pg]}</div>
                 <div style={{fontSize:12,fontWeight:500,letterSpacing:'-0.01em',background:'linear-gradient(90deg,#2dd4a0,#3b82f6,#8b5cf6)',WebkitBackgroundClip:'text',WebkitTextFillColor:'transparent'}}>{{'dash':'Genel Bakış','ana':'Stok Analizi ve Risk Değerlendirmesi','yon':'AI Destekli Stok Yaşlandırma İçgörüleri','raw':'ERP İşlem Kayıtları','rep':'Stok Yaşlandırma Kırılım Analizleri','sto':'Şirket / Tesis / Ambar Bazlı Stok Dökümü','fcst':'Trader Bazlı Aylık Satış Tahminleme','erp':'D365 ERP Ham Veri Görüntüleme','set':'Uygulama Tercihleri'}[pg]}</div>

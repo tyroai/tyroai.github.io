@@ -10,6 +10,9 @@ import { STROKE, productPath } from "./productWord"
  */
 const { box, orb } = WORDMARK
 const WORD_GAP = 58 // küre ile ürün adı arası (orta çizgiye kadar)
+// Ürün adlı logo her uygulamada aynı boyda: ana uygulamanın giriş ekranındaki "tyro" logosu kadar
+// (kenar çubuğundaki "tyro", `h-6` = 24 px). Çağıranın verdiği yükseklik yalnız ürün adı olmayan küçük kullanımlarda geçerli.
+export const BRAND_HEIGHT = 24
 export const PRODUCT_COLOR = "#7c5cff"
 export const PRODUCT_COLOR_DARK = "#b9a6ff"
 
@@ -31,7 +34,9 @@ export function TyroOrbMark({ size = 28, className = "" }) {
 }
 
 /** "tyro" yazı logosu; `product` verilirse aynı çizimde ürün adı. `height` harf kutusunun yüksekliği. */
-export function TyroBrandWord({ height = 20, product, onDark = false, color, className = "" }) {
+export function TyroBrandWord({ height: asked = 20, product, onDark = false, color, className = "", fixed = true }) {
+  // `fixed`: uygulama adı logosu her yerde aynı boy; geçiş ekranı ve uygulama menüsü kendi boyunu verir.
+  const height = product && fixed ? BRAND_HEIGHT : asked
   const id = `tb-${useId().replace(/:/g, "")}`
   const ink = onDark ? "#ffffff" : "currentColor"
   const word = product ? productPath(product, orb.cx + orb.r + WORD_GAP + STROKE / 2) : null

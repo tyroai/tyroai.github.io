@@ -5,6 +5,7 @@ import TabBtn from './ui/TabBtn';
 import LinkedInIcon from './ui/LinkedInIcon';
 import ProfileDropdown from './ProfileDropdown';
 import { TyroLockup } from './ui/TyroLogo';
+import { TyroAppSwitcher } from '../tyro-brand/TyroAppSwitcher.jsx';
 import { HEADER_LOGO_COLORS } from '../constants/logoColors';
 
 /* ── Header Theme Configs ── */
@@ -131,12 +132,14 @@ const AppHeader = memo(({ tab, setTab, lang, setLang, L, msalAccount, profileOpe
       backdropFilter: theme.backdrop || 'none', WebkitBackdropFilter: theme.backdrop || 'none',
       borderBottom: `1px solid ${theme.border}`,
       padding: '0 2rem', height: 56,
-      display: 'flex', alignItems: 'center', gap: '1rem',
+      display: 'flex', alignItems: 'center', gap: '0.5rem',
     }}>
       {/* Logo — kurumsal tyroSign logosu, renkleri başlık temasından */}
       <div style={{ display: 'flex', alignItems: 'center', cursor: 'pointer', flexShrink: 0 }} onClick={() => setTab('signature')}>
         <TyroLockup height={24} colors={HEADER_LOGO_COLORS[headerTheme] || HEADER_LOGO_COLORS.light} />
       </div>
+      {/* Demo: tyro uygulama menüsü (tyro ↔ forecast ↔ stock ↔ project ↔ sign ↔ trade) */}
+      <TyroAppSwitcher current="sign" />
 
       {/* Nav tabs */}
       <nav className="app-header-nav" style={{ flex: 1, display: 'flex', justifyContent: 'center' }}>
