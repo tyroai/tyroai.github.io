@@ -38,7 +38,6 @@ const CSS = `
 @keyframes tyc-reveal{to{opacity:1;clip-path:inset(0 0 0 0);filter:blur(0)}}
 @keyframes tyc-fade{to{opacity:1}}
 @keyframes tyc-fill{to{transform:scaleX(1)}}
-@media (prefers-color-scheme:dark){.tyc{background:#07070b}.tyc-word{color:#fff}.tyc-sub{color:rgba(255,255,255,.55)}.tyc-bar{background:rgba(255,255,255,.12)}}
 @media (prefers-reduced-motion:reduce){.tyc,.tyc *,.tyc::before{animation-duration:.01s!important;animation-delay:0s!important}}
 `
 

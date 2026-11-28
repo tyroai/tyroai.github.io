@@ -275,7 +275,8 @@ function news() {
       tyro_route: route,
       tyro_kind: OPT + kind,
       tyro_adminsonly: false,
-      tyro_notify: i < 2,
+      // Demo: açılışta "yenilikler" penceresi çıkmasın (uygulama menüsünü kapatıyordu); sayfa yerinde.
+      tyro_notify: false,
       createdon: `${dayIso(d)}T09:00:00Z`,
     })),
   )

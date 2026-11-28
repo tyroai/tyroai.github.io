@@ -12,8 +12,8 @@ import { openTyroApp } from "./tyroConnect.jsx"
  */
 const CSS = `
 .tys-btn{display:inline-grid;place-items:center;width:24px;height:24px;flex:none;margin-left:auto;border:0;border-radius:7px;background:transparent;
-  color:rgba(11,11,18,.5);cursor:pointer;transition:background .15s,color .15s}
-.tys-btn:hover,.tys-btn[aria-expanded=true]{background:rgba(11,11,18,.06);color:#0b0b12}
+  color:inherit;opacity:.62;cursor:pointer;transition:background .15s,opacity .15s}
+.tys-btn:hover,.tys-btn[aria-expanded=true]{background:color-mix(in srgb,currentColor 12%,transparent);opacity:1}
 .tys-btn:focus-visible{outline:2px solid #7c5cff;outline-offset:2px}
 .tys-pop{position:fixed;z-index:2147482000;width:320px;padding:6px;border-radius:18px;
   background:rgba(255,255,255,.82);backdrop-filter:blur(28px) saturate(1.6);-webkit-backdrop-filter:blur(28px) saturate(1.6);
@@ -31,11 +31,6 @@ const CSS = `
 .tys-hint{font-size:12px;line-height:1.3;color:rgba(11,11,18,.55);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tys-tick{flex:none;color:#7c5cff}
 @keyframes tys-in{from{opacity:0;transform:scale(.96) translateY(-4px)}to{opacity:1;transform:none}}
-@media (prefers-color-scheme:dark){
-  .tys-btn{color:rgba(255,255,255,.55)}.tys-btn:hover,.tys-btn[aria-expanded=true]{background:rgba(255,255,255,.08);color:#fff}
-  .tys-pop{background:rgba(24,24,30,.82);box-shadow:0 24px 60px -12px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.08)}
-  .tys-lbl{color:rgba(255,255,255,.45)}.tys-row{color:#fff}.tys-row:hover{background:rgba(255,255,255,.06)}
-  .tys-tile{background:#16161c;box-shadow:0 0 0 1px rgba(255,255,255,.08)}.tys-hint{color:rgba(255,255,255,.55)}}
 `
 
 let styled = false

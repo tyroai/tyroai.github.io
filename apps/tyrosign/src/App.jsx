@@ -33,6 +33,9 @@ import ToastContainer from './components/ToastContainer';
 import CopySuccess from './components/CopySuccess';
 import OnboardingGuide from './components/OnboardingGuide';
 
+// Demo: tanıtım turu açılmasın (tam ekran katmanı uygulama menüsünü ve sayfayı kapatıyordu).
+try { localStorage.setItem('tyro-onboarding-done', '1'); } catch { /* depo yoksa tur bir kez görünür */ }
+
 // navyInfo, loadLogo ve kart logosu kuralı utils/cardStg.js'e taşındı — embed rotası
 // (CardEmbed.jsx) aynı kuralları kullanıyor, iki kopya sessizce ayrışmasın.
 
