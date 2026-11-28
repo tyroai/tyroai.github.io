@@ -7,7 +7,7 @@ import { PromptStarters } from "./PromptStarters"
 import { PromptLab } from "./PromptLab"
 import { useLocale } from "@/hooks/useLocale"
 import { useConfig } from "@/hooks/useConfig"
-import { useAppLock } from "@/hooks/useAuthorizations"
+import { useAppLock, useIsAppAdmin } from "@/hooks/useAuthorizations"
 import { useAgentAccess } from "@/hooks/useAgentAccess"
 import { ChatAccessFrame } from "./ChatAccessFrame"
 import { useIsMobile } from "@/hooks/use-mobile"
@@ -17,8 +17,6 @@ import { requestFocusComposer } from "@/lib/chatBus"
 import { promptPickUpdater } from "@/features/chat/lib/promptMerge"
 import { NotifyOptIn } from "@/features/chat/NotifyOptIn"
 import { WARM_START } from "@/lib/warmStartPolicy"
-import { useIsInGroup } from "@/hooks/useIsInGroup"
-import { ADMIN_GROUP_ID } from "@/lib/constants"
 import { bcp47 } from "@/lib/intl-cache"
 import { greetingKey } from "@/lib/greeting"
 import { EarlierConversationDivider } from "./EarlierConversationDivider"
@@ -41,7 +39,7 @@ export function ChatScreen({ onReset, initialAgent, onScreen = true, inDock = fa
   const { t, locale } = useLocale()
   // Yalnız ısıtma rozetinin kapısı için okunuyor (bkz. WARM_START.badge).
   // Üç değerli hook; KATI `=== true` — çözülmemiş cevap yönetici sayılmaz.
-  const isAdmin = useIsInGroup(ADMIN_GROUP_ID) === true
+  const isAdmin = useIsAppAdmin() === true
   // ⚠️ init async efektte REF üzerinden okunur (bkz. useChatTurn): MSAL ilk render'dan
   // sonra oturaklaşabiliyor.
   const startBadgeAllowed = WARM_START.badge === "*" || (WARM_START.badge === "admins" && isAdmin)
@@ -377,9 +375,6 @@ export function ChatScreen({ onReset, initialAgent, onScreen = true, inDock = fa
         bar={agentAccess.locked ? null : dockBar}
       />
 
-      {/* Kart, başlık çizgisinin ÜSTÜnde durur ve gerekirse başlık yazısının
-          üstüne biner. Portal ile body'ye render edilir — `main`'in
-          overflow-hidden'ı yoksa tepesini kırpıyordu. */}
       {/* Row 2 — message scroller. overscroll-contain blocks Android PTR +
           iOS rubber-band from bubbling to the page. onTouchStart blurs the
           textarea so the soft keyboard dismisses when the user taps an

@@ -1,0 +1,86 @@
+/* Saat seçici (açılır kart). Kart sayfanın dışında çizilir: renkler temanın değişkenlerinden. */
+.sp {
+  display: flex;
+  width: 19rem;
+  max-width: calc(100vw - 2rem);
+  flex-direction: column;
+  gap: 0.875rem;
+  padding: 1rem;
+}
+.sp-title {
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+.sp-sec {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+.sp-h {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: color-mix(in oklch, var(--muted-foreground) 76%, var(--foreground));
+}
+.sp-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+}
+.sp-chip,
+.sp-time {
+  min-height: 2rem;
+  padding: 0 0.75rem;
+  border: 1px solid color-mix(in oklch, var(--foreground) 12%, transparent);
+  border-radius: 999px;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  transition: background-color 150ms ease;
+}
+.sp-chip[aria-pressed="true"] {
+  border-color: var(--foreground);
+  background: var(--foreground);
+  color: var(--background);
+}
+.sp-times {
+  display: grid;
+  max-height: 11rem;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.375rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 2px;
+}
+.sp-time {
+  padding: 0;
+  border-radius: 0.625rem;
+  font-weight: 600;
+}
+.sp-chip:focus-visible,
+.sp-time:focus-visible {
+  outline: 2px solid var(--brand-text);
+  outline-offset: 1px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .sp-chip:not([aria-pressed="true"]):hover {
+    background: color-mix(in oklch, var(--foreground) 5%, transparent);
+  }
+  .sp-time:hover {
+    border-color: var(--brand-text);
+    background: color-mix(in oklch, var(--brand-text) 9%, transparent);
+    color: var(--brand-text);
+  }
+}
+.sp-none {
+  font-size: 0.8125rem;
+  color: color-mix(in oklch, var(--muted-foreground) 76%, var(--foreground));
+}
+@media (pointer: coarse) {
+  .sp-chip,
+  .sp-time {
+    min-height: 2.75rem;
+  }
+}

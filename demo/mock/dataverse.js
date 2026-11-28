@@ -28,7 +28,7 @@ function eqValues(url, field) {
 
 const personByAlias = (alias) => byMail(alias) ?? null
 
-function ensure(ctx) {
+export function ensure(ctx) {
   if (ctx.dv) return ctx.dv
   const now = new Date()
   const ex = expenses(now)

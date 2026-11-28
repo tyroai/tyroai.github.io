@@ -18,6 +18,8 @@ import { useWelcomeOffer } from "../hello/useWelcomeOffer"
 import { markOfferDone } from "../hello/offerDone"
 import { useFitText } from "./useFitText"
 import { useWelcomeDrag, QUICK } from "./useWelcomeDrag"
+import { newItemPath } from "./newItems"
+import { useRequestWarmup } from "./useRequestWarmup"
 import { useWelcomeInk } from "./useWelcomeInk"
 import { WelcomeActions } from "./WelcomeActions"
 import { WelcomeBackdrop } from "./WelcomeBackdrop"
@@ -124,6 +126,8 @@ export default function WelcomeDrawer({ onClose, onNewChat, briefCtx, ...data })
   // Tek kaynak: hepsi açıklıktan türer. Satırlar kendi pencerelerinde dağılır (`WelcomeLines`);
   // üst düğmeler ve kapsül erken solar.
   const chromeOpacity = useTransform(progress, [0.55, 1], [0, 1])
+  // Yeni talep: form kodu çekmece açılınca, kayıtlar basınca istenir (kapanış süresi kazanılır).
+  const warm = useRequestWarmup()
   const then = (fn) => {
     after.current = fn
     close(0, QUICK)
@@ -223,15 +227,10 @@ export default function WelcomeDrawer({ onClose, onNewChat, briefCtx, ...data })
         <WelcomeActions
           opacity={chromeOpacity}
           access={access}
-          onNew={(kind) =>
-            then(() =>
-              navigate(
-                kind === "task" || kind === "meeting"
-                  ? `/calendar?new=${kind}`
-                  : `/self-service?new=${kind}`,
-              ),
-            )
-          }
+          onNew={(kind) => {
+            warm(kind)
+            then(() => navigate(newItemPath(kind)))
+          }}
           onAsk={() => then(() => onNewChat?.())}
         />
       </motion.div>

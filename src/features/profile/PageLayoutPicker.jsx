@@ -2,7 +2,7 @@ import { HugeiconsIcon } from "@hugeicons/react"
 import Tick02Icon from "@hugeicons/core-free-icons/Tick02Icon"
 import { useLayoutChoice } from "@/hooks/useLayoutChoice"
 import { useLocale } from "@/hooks/useLocale"
-import { LAYOUT_PAGES, PAGE_LAYOUTS, defaultLayout, writePageLayout } from "@/lib/pageLayout"
+import { LAYOUT_PAGES, PAGE_LAYOUTS, writePageLayout } from "@/lib/pageLayout"
 import { useRadioRoving } from "./ProfilePage/useRadioRoving"
 import "./pageLayoutPicker.css"
 
@@ -22,14 +22,34 @@ const hintKey = (page, id) =>
     : id === "standard"
       ? "profile.prefs.pageLayout.standardHint"
       : `profile.prefs.pageLayout.${page}.${id}Hint`
-// "Deneme" etiketi: varsayılan da Yedek de değil, denenmek üzere sunulan düzen.
-const isTrial = (page, id) => id !== defaultLayout(page) && id !== "standard"
+// "Deneme" etiketi: denenmek üzere sunulan düzen (bugün Self Servis'in Kartlar'ı; Anasayfa'nın
+// Kadran'ı varsayılan oldu, Sahneler de kalıcı).
+const TRIAL = { selfService: ["cards"] }
+const isTrial = (page, id) => Boolean(TRIAL[page]?.includes(id))
 
 /**
  * Anasayfa şemaları. Sahneler (varsayılan): üstte sahne şeridi, geniş karşılama kartı ve kartlar,
  * yanda sahne paneli. Yedek (ilk düzen): karşılama sütunu + kart ızgarası.
  */
 function HomeSketch({ id }) {
+  if (id === "kadran")
+    return (
+      <span className="plp-kadran">
+        <span className="plp-box plp-kd-hero">
+          <span className="plp-kd-dial" />
+          <span className="plp-kd-panel">
+            <span className="plp-line" />
+            <span className="plp-line" />
+            <span className="plp-line" />
+          </span>
+        </span>
+        <span className="plp-box" />
+        <span className="plp-box" />
+        <span className="plp-box plp-wide" />
+        <span className="plp-box" />
+        <span className="plp-box" />
+      </span>
+    )
   if (id === "scenes")
     return (
       <>

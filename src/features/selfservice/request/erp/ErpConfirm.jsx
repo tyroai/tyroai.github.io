@@ -7,7 +7,6 @@ import Loading03Icon from "@hugeicons/core-free-icons/Loading03Icon"
 import { InfoTip } from "@/components/common/InfoTip"
 import { useLocale } from "@/hooks/useLocale"
 import { askDelegate } from "@/features/selfservice/lib/delegateAsk"
-import { DELEGATE } from "@/features/selfservice/lib/delegatePolicy"
 import { erpProgress, erpTasks } from "@/features/selfservice/lib/erpProgress"
 import { cn } from "@/lib/utils"
 import { ProgressTile } from "../field/ProgressTile"
@@ -97,7 +96,9 @@ function Problem({ state }) {
   const p = state.partial
   const text =
     phase === "error"
-      ? t(`selfService.erp.error.${state.error.kind}`)
+      ? t(`selfService.erp.error.${state.error.kind}`, {
+          s: Math.ceil((state.error.retryAfterMs ?? 30_000) / 1000),
+        })
       : p.number
         ? t("selfService.erp.partial.body", {
             number: p.number,
@@ -178,7 +179,7 @@ export function ErpConfirm({ erp: base, kind: baseKind, person = null, delegate 
   // Temsilci sohbete gidince odak sohbetin bestecisinde kalsın: pencere kapanırken geri çalmasın.
   const toChat = useRef(false)
   const sendDelegate = (plan) => {
-    if (DELEGATE.mode !== "chat") return sub.start(plan, { direct: true })
+    if (!sub.chat) return sub.start(plan, { direct: true })
     askDelegate(t, plan)
     toChat.current = true
     base.cancel()

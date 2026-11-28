@@ -60,7 +60,7 @@ export const strings = {
   "tour.home.apps.item3": "Kilitli bir kartta erişim isteyebilirsin.",
   "tour.home.header.title": "Üst çubuk ve kısayollar",
   "tour.home.header.nav":
-    "Kenar çubuğu: Self Servis'te izin, masraf ve avansların; Keşfet'te sana özel iş bildirimlerin; To-Do ve Chat.",
+    "Kenar çubuğu: Self Servis'te izin, masraf ve avansların; Keşfet'te sana özel iş bildirimlerin; Görevler ve Chat.",
   "tour.home.header.search":
     "Arama (Ctrl/⌘ K): kişiler, ofisler, sayfalar, dosyalar ve hızlı eylemler.",
   "tour.home.header.tray":
@@ -100,7 +100,7 @@ export const strings = {
   "tour.feed.tabs.agenda":
     "Popüler: iş bildirimlerin; son ziyaretinden sonra gelenler bir çizgiyle ayrılır.",
   "tour.feed.tabs.important":
-    "Sana özel: Outlook'ta sabitlediğin, bayrakladığın ve yüksek önemli postaların; tek dokunuşla To-Do'ya.",
+    "Sana özel: Outlook'ta sabitlediğin, bayrakladığın ve yüksek önemli postaların; tek dokunuşla Görevler'e.",
   "tour.feed.tabs.docs": "Bul: iş arkadaşlarını, ofisleri ve dosyalarını tek kutuda ara.",
   "tour.feed.stories.title": "Bugünün kutlamaları",
   "tour.feed.stories.item1":
@@ -110,7 +110,7 @@ export const strings = {
   "tour.feed.post.item1":
     "Karta dokun, okuma bölmesi açılır; klavyede j ve k bildirimler arasında gezer.",
   "tour.feed.post.item2":
-    "TYRO ile özetle bildirimi sohbete taşır; Kaydet onu To-Do'da 'sonra oku' görevi yapar.",
+    "TYRO ile özetle bildirimi sohbete taşır; Kaydet onu Görevler'de 'sonra oku' görevi yapar.",
   "tour.feed.post.item3": "Paylaş: kişilere e-postayla ilet ya da Teams'te gönder.",
   "tour.feed.tools.title": "Filtrele, ara, yenile",
   "tour.feed.tools.wide":
@@ -174,6 +174,8 @@ export const strings = {
     "Yarım bırakırsan taslak olarak saklanır; 7 gün içinde kaldığın yerden sürersin.",
   "tour.request-advance.send.narrate":
     "Anlat ile tek cümlede doldur: 'İzmir fuarı için 15 bin TL avans'.",
+  "tour.request-advance.send.nextErp":
+    "İş avansı doğrudan ERP'ye yazılır; numarası hemen gelir, Ne olacak? sonraki adımları anlatır.",
   "tour.selfservice.summary.title": "Dönem her şeyi değiştirir",
   "tour.selfservice.summary.item1":
     "Seçtiğin yıl özeti, sekme sayılarını, raporu ve listeyi birlikte değiştirir; izin bakiyen yıllıktır, ondan etkilenmez.",
@@ -226,18 +228,4 @@ export const strings = {
   "tour.todo.tasks.item3":
     "Arama notların içine de bakar; Seç ile birden çok görevi birlikte tamamla ya da sil.",
   "tour.gotIt": "Anladım",
-  "tour.calendar.tools.title": "Dönemler ve günler",
-  "tour.calendar.tools.item1":
-    "Klavyede ← → önceki ve sonraki dönemi, T bugünü, D · W · M görünümü (gün · hafta · ay) değiştirir.",
-  "tour.calendar.tools.item2":
-    "Gün başlığına ya da aydaki bir günün numarasına bas: o günün gün görünümü açılır.",
-  "tour.calendar.layers.title": "Katmanlar",
-  "tour.calendar.layers.item1":
-    "Çiplere basarak toplantı, görev, izin ya da kutlamaları gizle ya da göster; seçimin bu tarayıcıda kalır.",
-  "tour.calendar.layers.item2":
-    "Yanında ⓘ olan katman okunamamış demektir: boş görünmesi “yok” anlamına gelmez.",
-  "tour.calendar.add.title": "Boş yere basınca ekle",
-  "tour.calendar.add.item1": "Boş bir saate ya da güne basınca Yeni menüsü o tarihle açılır.",
-  "tour.calendar.add.item2":
-    "İzin talebi formu günü dolu açar; görev To Do'ya teslim tarihli eklenir; toplantı burada kurulur, davetler kendiliğinden gider.",
 }

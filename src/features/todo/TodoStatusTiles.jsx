@@ -19,11 +19,14 @@ const VALUE_TONE = { overdue: "text-amber-700 dark:text-amber-400" }
 /**
  * Tepside hücreler arası ince çizgi: hücre değil ÇİZGİ, dokunma hedefini daraltmaz. Tablette
  * dört hücre tek sırada (soldan çizgi), genişte 2×2 (alt sıranın üstünde yatay çizgi).
+ * ⚠️ Üzerine gelince çizgiyi söndüren kural ÇİZGİYLE AYNI KOŞULDA yazılır: her `before:`/`after:`
+ * sınıfı sözde öğeyi doğurur (Tailwind `content` ekliyor). Çizgisi olmayan hücrede doğan öğe
+ * akışa girip hücreyi `gap` kadar uzatıyor, kart da üzerine gelindikçe büyüyüp küçülüyordu.
  */
 const LINE_START =
-  "before:pointer-events-none before:absolute before:inset-y-3 before:start-0 before:w-px before:bg-foreground/[0.07]"
+  "before:pointer-events-none before:absolute before:inset-y-3 before:start-0 before:w-px before:bg-foreground/[0.07] enabled:hover:before:opacity-0"
 const LINE_TOP =
-  "@[64rem]/todo:after:pointer-events-none @[64rem]/todo:after:absolute @[64rem]/todo:after:inset-x-3 @[64rem]/todo:after:top-0 @[64rem]/todo:after:h-px @[64rem]/todo:after:bg-foreground/[0.07]"
+  "@[64rem]/todo:after:pointer-events-none @[64rem]/todo:after:absolute @[64rem]/todo:after:inset-x-3 @[64rem]/todo:after:top-0 @[64rem]/todo:after:h-px @[64rem]/todo:after:bg-foreground/[0.07] @[64rem]/todo:enabled:hover:after:opacity-0"
 const LINES = [
   "",
   LINE_START,
@@ -32,7 +35,7 @@ const LINES = [
 ]
 
 const TRAY_CELL =
-  "@container/stat relative flex min-h-[4.5rem] min-w-0 flex-col justify-between gap-2 rounded-[0.875rem] @[64rem]/todo:justify-center px-3 py-2.5 text-start outline-none transition-colors enabled:hover:bg-foreground/[0.04] enabled:hover:before:opacity-0 enabled:hover:after:opacity-0 focus-visible:ring-2 focus-visible:ring-brand/40 disabled:cursor-default"
+  "@container/stat relative flex min-h-[4.5rem] min-w-0 flex-col justify-between gap-2 rounded-[0.875rem] @[64rem]/todo:justify-center px-3 py-2.5 text-start outline-none transition-colors enabled:hover:bg-foreground/[0.04] focus-visible:ring-2 focus-visible:ring-brand/40 disabled:cursor-default"
 const SHEET_CELL =
   "grid min-w-0 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 rounded-2xl bg-muted/45 px-3 py-2.5 text-start outline-none transition-colors enabled:hover:bg-muted focus-visible:ring-2 focus-visible:ring-brand/40 disabled:cursor-default"
 

@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react"
-import { useIsInGroup } from "@/hooks/useIsInGroup"
+import { useIsAppAdmin } from "@/hooks/useAuthorizations"
 import { usePageAccess } from "@/hooks/usePageAccess"
-import { ADMIN_GROUP_ID } from "@/lib/constants"
 import { readSeenId, subscribeSeenId } from "@/lib/changelogSeen"
 
 /**
@@ -22,7 +21,7 @@ import { readSeenId, subscribeSeenId } from "@/lib/changelogSeen"
  * (ör. kullanıcı menüsü) çıktığında kopyalanırdı.
  */
 export function useUnreadChangelog() {
-  const isAdmin = useIsInGroup(ADMIN_GROUP_ID) === true
+  const isAdmin = useIsAppAdmin() === true
   // Açamadığı sayfayı anlatan kayıt sayılmaz (rota kapısı, `visibleEntries`).
   const { canOpen } = usePageAccess()
   const [unread, setUnread] = useState(0)

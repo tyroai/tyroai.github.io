@@ -13,16 +13,16 @@ import { foldText, statusKind } from "@/lib/selfServiceStatus"
 import { halfDayFix } from "@/lib/leaveHalfDay"
 
 /**
- * Self Servis — ERP satırlarını ekrana çeviren SAF işlevler (izin, izin bakiyesi, masraf, iş
- * avansı, çalışan). Kaynak: `operations-tyro` Dataverse'ündeki F&O sanal tabloları (`mserp_*`),
- * sorgular `lib/selfServiceApi.js`te, alan okuma `lib/selfServiceFields.js`te.
+ * Self Servis — görevlinin satırlarını ekrana çeviren SAF işlevler (izin, izin bakiyesi, masraf,
+ * iş avansı, çalışan). Satırlar bizim alan adlarımızla gelir (`api/lib/selfServiceShape.js`; ERP
+ * adları yalnız görevlide), okuma `lib/selfServiceApi.js`te, alan okuma `lib/selfServiceFields.js`te.
  */
 
 export { dateOnly, label, toNumber } from "@/lib/selfServiceFields"
 export { statusTone } from "@/lib/selfServiceStatus"
 
 /**
- * İzin satırının durum alanı: `mserp_status` (F&O seçenek kümesi, sahada doğrulandı — None ·
+ * İzin satırının durum alanı: `status` (F&O seçenek kümesi, sahada doğrulandı — None ·
  * First/Second manager approvement · HR approvement · Security approvement · Completed ·
  * Permission paper received · Cancelled by user/first manager/second manager). Eşleme ETİKETTEN
  * (ham sayı ortamlar arasında kararlı değil) ve genel sınıflandırıcının tanıdığı tek etikete
@@ -30,7 +30,7 @@ export { statusTone } from "@/lib/selfServiceStatus"
  * boş durum (talep girildi) ve onay adımları "Pending approval", iptaller "Cancelled".
  * Kolon satırda yoksa (eski seçim) durum boş: bilinmiyor, olduğu gibi izin sayılır.
  */
-const LEAVE_STATUS_FIELD = "mserp_status"
+const LEAVE_STATUS_FIELD = "status"
 
 export function leaveStatusLabel(raw, flow = null) {
   const s = String(raw ?? "")
@@ -49,9 +49,9 @@ export function leaveStatusLabel(raw, flow = null) {
 export function toBalance(row) {
   if (!row) return null
   return {
-    claim: toNumber(row.mserp_allowanceyearlyclaimday),
-    used: toNumber(row.mserp_allowanceyearlyusedday),
-    remain: toNumber(row.mserp_allowanceyearlyremainday),
+    claim: toNumber(row.claim),
+    used: toNumber(row.used),
+    remain: toNumber(row.remain),
   }
 }
 
@@ -70,41 +70,33 @@ function titleCase(raw) {
  * görev profil başlığında yalnız Graph'ta boş kalırsa kullanılır.
  */
 export function toWorker(row, alias) {
-  const personnel = String(row?.mserp_borax_oldemplid ?? "").trim()
+  const personnel = String(row?.personnel ?? "").trim()
   if (!personnel) return null
   const worker = { alias, personnel }
-  const name = titleCase(row.mserp_dirperson_name)
+  const name = titleCase(row.name)
   if (name) worker.name = name
-  const title = String(row.mserp_hcm_titleid ?? "").trim()
+  const title = String(row.title ?? "").trim()
   if (title) worker.title = title
-  const position = String(row.mserp_position_description ?? "").trim()
+  const position = String(row.position ?? "").trim()
   if (position) worker.position = position
-  const number = String(row.mserp_hcmworker_personnelnumber ?? "").trim()
+  const number = String(row.workerNumber ?? "").trim()
   if (number) worker.workerNumber = number
   return worker
 }
 
-/** Satırın Dataverse birincil anahtarı (`…id` ile biten GUID alanı) — sohbet bağlantısı için. */
-function rowId(row, entity) {
-  return (
-    row?.[`${entity}id`] ??
-    Object.entries(row ?? {}).find(
-      ([k, v]) => /id$/.test(k) && /^[0-9a-f-]{36}$/i.test(String(v)),
-    )?.[1] ??
-    null
-  )
-}
+/** Satırın birincil anahtarı (GUID; görevli `id` adıyla verir) — sohbet bağlantısı için. */
+const rowId = (row) => row?.id ?? null
 
 export function toLeave(row, flow = null) {
-  const start = dateOnly(row.mserp_startdate)
-  const end = dateOnly(row.mserp_enddate) ?? start
-  const type = label(row, "mserp_allowancetypeid")
+  const start = dateOnly(row.start)
+  const end = dateOnly(row.end) ?? start
+  const type = label(row, "type")
   // Yarım gün ERP'de dört ayrı biçimde yazılıyor (gün 50, saat eksi…): tek okunuşa indirilir.
   const span = halfDayFix({
     start,
     end,
-    days: toNumber(row.mserp_noofdays),
-    hours: toNumber(row.mserp_noofhours),
+    days: toNumber(row.days),
+    hours: toNumber(row.hours),
   })
   const { days } = span
   const status =
@@ -115,9 +107,7 @@ export function toLeave(row, flow = null) {
   )
   return {
     kind: "leave",
-    id:
-      rowId(row, "mserp_boraxallowancetransselfserviceentity") ??
-      `${row.mserp_startdate}-${row.mserp_allowancetypeid}`,
+    id: rowId(row) ?? `${row.start}-${row.type}`,
     type,
     typeCode: leaveTypeCode(type),
     start,
@@ -125,7 +115,7 @@ export function toLeave(row, flow = null) {
     days,
     hours: span.hours,
     half: span.half === true,
-    description: label(row, "mserp_description"),
+    description: label(row, "description"),
     status,
     statusKind: statusKind(status),
     extra,
@@ -134,20 +124,20 @@ export function toLeave(row, flow = null) {
 }
 
 export function toAdvance(row) {
-  const currency = label(row, "mserp_currency") || "TRY"
-  const status = label(row, "mserp_cashadvancestatus")
-  const purpose = label(row, "mserp_purpose")
+  const currency = label(row, "currency") || "TRY"
+  const status = label(row, "status")
+  const purpose = label(row, "purpose")
   return {
     kind: "advance",
-    id: String(row.mserp_cashadvancenumber ?? ""),
-    number: String(row.mserp_cashadvancenumber ?? ""),
-    date: dateOnly(row.mserp_requesteddate),
+    id: String(row.number ?? ""),
+    number: String(row.number ?? ""),
+    date: dateOnly(row.date),
     purpose,
     purposeKey: purposeKeyOf(purpose),
-    location: label(row, "mserp_location"),
-    amount: toNumber(row.mserp_requestedamount),
+    location: label(row, "location"),
+    amount: toNumber(row.amount),
     currency,
-    note: label(row, "mserp_note"),
+    note: label(row, "note"),
     status,
     statusKind: statusKind(status),
     extra: extrasOf(row, ADVANCE_EXTRAS, { currency }),
@@ -170,19 +160,19 @@ function lineExtras(row, amount) {
 }
 
 function toLine(row, number, index) {
-  const amount = toNumber(row.mserp_amount)
-  const category = label(row, "mserp_costtype")
-  const order = toNumber(row.mserp_employeexpensetrans_recid)
+  const amount = toNumber(row.amount)
+  const category = label(row, "category")
+  const order = toNumber(row.order)
   return {
     id: order != null ? String(order) : `${number}#${index}`,
     order,
-    date: dateOnly(row.mserp_transdate),
+    date: dateOnly(row.date),
     category,
     categoryName: expenseCategoryName(category),
     amount,
-    currency: label(row, "mserp_currency") || "TRY",
-    explanation: label(row, "mserp_explanation"),
-    company: label(row, "mserp_referencedataareaid"),
+    currency: label(row, "currency") || "TRY",
+    explanation: label(row, "explanation"),
+    company: label(row, "company"),
     extra: lineExtras(row, amount),
   }
 }
@@ -195,14 +185,14 @@ const byDate = (a, b) =>
 const unique = (list) => [...new Set(list.filter(Boolean))]
 
 /**
- * Masraf SATIRLARI → masraf RAPORLARI (aynı `mserp_expnumber`). Ekranın birimi rapor: durum ve
+ * Masraf SATIRLARI → masraf RAPORLARI (aynı `number`). Ekranın birimi rapor: durum ve
  * başlık alanları rapora ait (`headers`: no. → başlık satırı; eski biçim no. → durum metni da
  * olur), kalemler ayrıntıda. Para birimi karışıksa rapor toplamı para birimine göre ayrı.
  */
 export function toExpenses(rows, headers = {}) {
   const reports = new Map()
   for (const row of rows ?? []) {
-    const number = String(row.mserp_expnumber ?? "")
+    const number = String(row.number ?? "")
     if (!number) continue
     const report = reports.get(number) ?? { kind: "expense", id: number, number, lines: [] }
     report.lines.push(toLine(row, number, report.lines.length))
@@ -212,7 +202,7 @@ export function toExpenses(rows, headers = {}) {
     const lines = r.lines.sort(byDate)
     const dates = lines.map((l) => l.date).filter(Boolean)
     const head = headers[r.number]
-    const status = typeof head === "string" ? head : head ? label(head, "mserp_workflowstatus") : ""
+    const status = typeof head === "string" ? head : head ? label(head, "status") : ""
     return {
       ...r,
       lines,

@@ -9,10 +9,9 @@ import { useMediaQuery } from "@/hooks/useMediaQuery"
 import { reveal } from "@/components/common/scrollReveal"
 import { usePaneLayout } from "@/components/common/usePaneLayout"
 import { useScrollSpy } from "@/components/common/useScrollSpy"
-import { useIsInGroup } from "@/hooks/useIsInGroup"
+import { useIsAppAdmin } from "@/hooks/useAuthorizations"
 import { usePageAccess } from "@/hooks/usePageAccess"
 import { requestOpenChat, setPendingAsk } from "@/lib/chatBus"
-import { ADMIN_GROUP_ID } from "@/lib/constants"
 import { pluralKey } from "@/lib/intl-cache"
 import { cn } from "@/lib/utils"
 import { HelpNav } from "./HelpNav"
@@ -59,7 +58,7 @@ export function HelpPage() {
   const { t, locale } = useLocale()
   const { canOpen } = usePageAccess()
   // Katalog bölümünün kapısı Profilim'inkiyle aynı: yalnız kesin "evet" (sorulamadıysa gösterilmez).
-  const inAdminGroup = useIsInGroup(ADMIN_GROUP_ID) === true
+  const isAppAdmin = useIsAppAdmin() === true
   const { hash, search } = useLocation()
   const reduce = useReducedMotion()
   const fine = useMediaQuery("(pointer: fine)")
@@ -135,8 +134,8 @@ export function HelpPage() {
 
   // Kapalı sayfanın bloğu gösterilmez; kısayol listesi telefonda yok, çapası da düz satır.
   const pages = useMemo(
-    () => PAGES.filter((p) => pageVisible(p, { canOpen, inAdminGroup })),
-    [canOpen, inAdminGroup],
+    () => PAGES.filter((p) => pageVisible(p, { canOpen, isAppAdmin })),
+    [canOpen, isAppAdmin],
   )
   // Arama işlevi ve soruyu SAYFA ADIYLA birlikte arar ("keşfet" Keşfet'in her satırını getirir).
   const entries = useMemo(() => {

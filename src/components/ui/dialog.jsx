@@ -4,6 +4,7 @@ import * as React from "react"
 import { Dialog as DialogPrimitive } from "radix-ui"
 
 import { cn } from "@/lib/utils"
+import { useLocale } from "@/hooks/useLocale"
 import { Button } from "@/components/ui/button"
 import { HugeiconsIcon } from "@hugeicons/react"
 import Cancel01Icon from "@hugeicons/core-free-icons/Cancel01Icon"
@@ -52,6 +53,7 @@ function DialogContent({
   showCloseButton = true,
   ...props
 }) {
+  const { t } = useLocale()
   return (
     <DialogPortal>
       <DialogOverlay />
@@ -70,9 +72,9 @@ function DialogContent({
         {children}
         {showCloseButton && (
           <DialogPrimitive.Close data-slot="dialog-close" asChild>
-            <Button variant="ghost" className="absolute top-2 right-2" size="icon-sm">
+            <Button variant="ghost" className="absolute top-2 right-2 pointer-coarse:size-11" size="icon-sm">
               <HugeiconsIcon icon={Cancel01Icon} strokeWidth={2} />
-              <span className="sr-only">Close</span>
+              <span className="sr-only">{t("sheet.close")}</span>
             </Button>
           </DialogPrimitive.Close>
         )}
@@ -99,6 +101,7 @@ function DialogFooter({
   children,
   ...props
 }) {
+  const { t } = useLocale()
   return (
     <div
       data-slot="dialog-footer"
@@ -107,7 +110,7 @@ function DialogFooter({
       {children}
       {showCloseButton && (
         <DialogPrimitive.Close asChild>
-          <Button variant="outline">Close</Button>
+          <Button variant="outline">{t("sheet.close")}</Button>
         </DialogPrimitive.Close>
       )}
     </div>

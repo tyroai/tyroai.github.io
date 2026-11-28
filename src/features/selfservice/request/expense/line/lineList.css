@@ -18,6 +18,29 @@
   --xl-need-hover: 0 0 0 1px color-mix(in oklab, var(--danger) 55%, transparent);
 }
 
+/*
+ * Kartın alan satırlarında etiket sütunu sabit enli: Tarih, Tutar, Kategori, Fiş no, Firma adı…
+ * bütün kutular aynı çizgiden başlar. Tek sütunda 7rem dört dilin en uzun etiketini alır; iki
+ * sütunlu geniş kartta hücre dar, 5rem (tutar ve para birimi sığsın). Daha uzun etiket kesilmez,
+ * iki satıra iner.
+ */
+.xl-list [data-xl-cell] {
+  grid-template-columns: 7rem minmax(0, 1fr);
+}
+.xl-list [data-xl-cell] [data-xl-label] {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.25;
+}
+@container line (min-width: 36rem) {
+  .xl-list [data-xl-cell] {
+    grid-template-columns: 5rem minmax(0, 1fr);
+  }
+}
+
 /* Dinlenme: değer sağa yaslı, kutu görünmez. */
 .req-form .xl-list [data-xl-cell] .req-ctl,
 .req-form .xl-list [data-xl-cell] .xl-input {
@@ -110,4 +133,36 @@
   box-shadow:
     var(--xl-error),
     0 0 0 4px color-mix(in oklab, var(--danger) 12%, transparent);
+}
+
+/*
+ * Telefon: zorunlu boş alan kırmızı çerçeve yerine soluk dolgulu kutu (iOS'un doldurulacak alanı) —
+ * dört kırmızı kutu göz yoruyordu. Eksik, "Gözden geçir"e basınca `aria-invalid` ile kırmızıya döner.
+ */
+@media (pointer: coarse) {
+  .req-form .xl-list [data-field="need"] .xl-input:not(:focus):not([aria-invalid="true"]),
+  .req-form
+    .xl-list
+    [data-field="need"]
+    button[role="combobox"][aria-expanded="false"]:not(:focus-visible):not([aria-invalid="true"]),
+  .req-form
+    .xl-list
+    [data-field="need"]
+    [data-ms-root]:not([data-morph-open]):not([data-invalid])
+    [data-ms-shape]:not(:has([data-ms-trigger]:focus-visible)) {
+    background: color-mix(in oklab, var(--foreground) 4.5%, transparent);
+    border-color: transparent;
+    box-shadow: none;
+  }
+  /* Kategori seçicisi (kendi düğmesi): dolu da olsa gölgesiz. */
+  .req-form .xl-list [data-xl-cell] button[role="combobox"] {
+    box-shadow: none;
+  }
+  .req-form
+    .xl-list
+    [data-field="need"]
+    [data-ms-root]:not([data-morph-open]):not([data-invalid])
+    [data-ms-shape]:not(:has([data-ms-trigger]:focus-visible))::after {
+    border-color: transparent;
+  }
 }

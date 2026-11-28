@@ -4,6 +4,8 @@ import { handleGraph } from "./graph.js"
 import { handleDataverse } from "./dataverse.js"
 import { handleFlows } from "./flows.js"
 import { handleExternal } from "./external.js"
+import { handleSelfService } from "./selfservice.js"
+import { handleTyro } from "./tyro.js"
 import { json } from "./util.js"
 
 const isGraph = (u) => u.hostname === "graph.microsoft.com"
@@ -12,6 +14,9 @@ const isErp = (u) => /\.operations\.dynamics\.com$/.test(u.hostname)
 const isFlow = (u) =>
   /(^|\.)logic\.azure\.com$|(^|\.)flow\.microsoft\.com$|(^|\.)powerplatform\.com$|(^|\.)azure-apim\.net$/.test(u.hostname)
 const isLogin = (u) => u.hostname === "login.microsoftonline.com"
+// Sitenin kendi ara servisleri ("görevliler", Azure SWA fonksiyonları): GitHub Pages'te yoklar.
+const isApi = (u, name) => u.origin === window.location.origin && u.pathname.startsWith(`/api/${name}/`)
+const opOf = (u, name) => u.pathname.slice(`/api/${name}/`.length)
 
 export function installMocks(dataset) {
   const realFetch = window.fetch.bind(window)
@@ -35,7 +40,9 @@ export function installMocks(dataset) {
 
     try {
       let res = null
-      if (isGraph(url)) res = await handleGraph(req)
+      if (isApi(url, "selfservice")) res = await handleSelfService({ ...req, op: opOf(url, "selfservice") })
+      else if (isApi(url, "tyro")) res = await handleTyro({ ...req, op: opOf(url, "tyro") })
+      else if (isGraph(url)) res = await handleGraph(req)
       else if (isDataverse(url) || isErp(url)) res = await handleDataverse(req)
       else if (isFlow(url)) res = await handleFlows(req)
       else if (isLogin(url)) res = json({})

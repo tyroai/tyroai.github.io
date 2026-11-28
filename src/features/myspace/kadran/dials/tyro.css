@@ -1,0 +1,63 @@
+/* Tyro kadranı — SVG katmanı (prototip `b-kadran-sahne.html` › "Tyro: görünür saatler, şu anki
+   saat dilimi"). Maskot, balon ve hızlı eylemler `tyroLayer.css`te. */
+
+.kd-dial[data-face="insan"] {
+  /* Düz beyaz yüzde ray görünsün (prototipin düz zemin değeri): ortak `--kd-track` cam zemin içindir. */
+  --kd-in-track: rgb(15 20 30 / 0.07);
+}
+.dark .kd-dial[data-face="insan"] {
+  --kd-in-track: rgb(255 255 255 / 0.1);
+}
+.kd-dial[data-face="insan"] .trk {
+  stroke: var(--kd-in-track);
+}
+.kd-dial[data-face="insan"] .in-hl {
+  font: 700 10.5px var(--font-sans, inherit);
+  font-variant-numeric: tabular-nums;
+  fill: var(--kd-ink);
+  opacity: 0.62;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+.kd-dial[data-face="insan"] :is(.in-hl.on, .in-hl.cur) {
+  fill: var(--kd-accent-ink);
+  opacity: 1;
+}
+/* Kürenin üstündeki saat: kadranın en okunur yazısı (ürün sahibi: "belli olmuyor"). Ana saat
+   yazılarından büyük ve kalın, tam koyulukta; iki nokta Tyro'nun vurgu tonunda (şu anki saatin
+   yazısıyla aynı mor). Yanıp sönme yok. */
+.kd-dial[data-face="insan"] .in-time {
+  font: 700 18px var(--font-sans, inherit);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+  fill: var(--kd-ink);
+  text-anchor: middle;
+}
+.kd-dial[data-face="insan"] .in-time .in-colon {
+  fill: var(--kd-accent-ink);
+}
+.kd-dial[data-face="insan"] .in-tk {
+  stroke: var(--kd-ink);
+  stroke-opacity: 0.28;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+}
+.kd-dial[data-face="insan"] .in-hand {
+  stroke: var(--kd-accent);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-dasharray: 2 3.5;
+  opacity: 0.65;
+}
+.kd-dial[data-face="insan"] .in-now {
+  fill: var(--kd-accent);
+  stroke: white;
+  stroke-width: 2;
+  filter: drop-shadow(0 1px 3px rgb(20 25 45 / 0.3));
+}
+.dark .kd-dial[data-face="insan"] .in-now {
+  stroke: rgb(28 28 32);
+}
+.kd-dial[data-face="insan"] :is(.in-tks, .in-hl, .in-time, #kd-in-now) {
+  pointer-events: none;
+}

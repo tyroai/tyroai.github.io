@@ -8,7 +8,7 @@ const STEPS = ["s1", "s2", "s3", "s4"]
  * bilgiler doğrulanır · onaylayınca ERP'ye işlenir · onay akışını ERP yürütür; `"erp"` (izin, masraf —
  * `features/selfservice/lib/erpDirectPolicy.js`) — doğrudan ERP'ye işlenir · yetki yoksa kendiliğinden TYRO'ya gider · onay
  * akışını ERP yürütür · durumu bu sayfada. `tone`: "dark" bildirimlerle aynı koyu cam kartta
- * (`NextStepsTip`), "light" açık kartta (masrafın ayrıntı kartı, `ExpenseDetails`).
+ * (`NextStepsTip`), "light" açık kartta.
  */
 export function NextStepsList({ tone = "dark", className, via = "chat" }) {
   const { t, locale } = useLocale()

@@ -95,7 +95,8 @@ export function writeBellNotice(value) {
 export function bellCounts({ day, specialKeys, notice, feed }, seen) {
   const seenKeys = new Set(seen?.day === day ? seen.keys : [])
   const special = specialKeys.filter((k) => !seenKeys.has(k)).length
-  const ask = notice && !seenKeys.has(notice) ? 1 : 0
+  // Bekleyen sorular: otomatik yanıt ve izin formu (tek dize ya da liste).
+  const ask = [notice ?? []].flat().filter((k) => k && !seenKeys.has(k)).length
   const items = feed?.items ?? []
   const count = feed?.count ?? 0
   const at = ms(seen?.feedAt)
@@ -121,7 +122,7 @@ export function markBellSeen({ day, specialKeys, notice, feedItems }) {
     Number.isFinite(newest) && !(prevAt >= newest)
       ? new Date(newest).toISOString()
       : (prev?.feedAt ?? null)
-  const now = notice ? [...specialKeys, notice] : specialKeys
+  const now = [...specialKeys, ...[notice ?? []].flat().filter(Boolean)]
   const keys = [...new Set([...(prev?.day === day ? prev.keys : []), ...now])]
   const next = JSON.stringify({ day, keys, feedAt })
   if (next === readBellSeenRaw()) return

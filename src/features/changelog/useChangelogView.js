@@ -1,9 +1,8 @@
 import { useEffect, useMemo, useState } from "react"
 import { useLocation } from "react-router-dom"
 import { queryTerms } from "@/features/help/helpSearch"
-import { useIsInGroup } from "@/hooks/useIsInGroup"
+import { useIsAppAdmin } from "@/hooks/useAuthorizations"
 import { usePageAccess } from "@/hooks/usePageAccess"
-import { ADMIN_GROUP_ID } from "@/lib/constants"
 import { entriesSince, latestEntryId, visibleEntries } from "@/data/changelog"
 import { readSeenId, writeSeenId } from "./entryText"
 import {
@@ -26,7 +25,7 @@ import {
 export function useChangelogView() {
   // ÜÇ DEĞERLİ: `undefined` = çözülmedi. Cevap gelmeden işaret YAZILMAZ — bekleyen kare listeyi dar
   // gösterir ve o listeden yazılan işaret yöneticiye özel kayıtları okunmuş yapardı.
-  const adminVerdict = useIsInGroup(ADMIN_GROUP_ID)
+  const adminVerdict = useIsAppAdmin()
   const isAdmin = adminVerdict === true
   const { canOpen } = usePageAccess()
   const [seenBefore] = useState(() => readSeenId())

@@ -40,8 +40,6 @@ export const strings = {
   "control.present.offerSub":
     "Toplantın başladı. Ekranını paylaşırken kişisel bilgilerin gizlenir.",
   "control.present.later": "Şimdi değil",
-  "control.theme.title": "Koyu görünüm",
-  "control.theme.hint": "Açık ve koyu görünüm arasında geç",
   "control.radio.pick": "Radyo seç",
   "control.radio.volume": "Ses düzeyi",
   "control.radio.hint": "İstasyonları aç, radyo dinle",
@@ -57,7 +55,7 @@ export const strings = {
   "control.task.add": "Ekle",
   "control.task.empty": "Önce görevi yaz",
   "control.task.failed": "Görev eklenemedi, tekrar dene",
-  "control.task.note": "Bugünün görevlerine ve To-Do'nun Bugün listesine eklenir.",
+  "control.task.note": "Bugünün görevlerine ve Görevler'in Bugün listesine eklenir.",
   "control.task.hint": "Bugünün görevlerine hızlıca iş ekle",
   "control.sc.title": "Kısayollar",
   "control.sc.leave": "İzin",
@@ -182,4 +180,5 @@ export const strings = {
   "control.oof.hint": "Outlook otomatik yanıtını aç, kapat ya da planla",
   "control.glass.title": "Cam görünüm",
   "control.glass.beta": "Deneysel",
+  "control.voice.hint": "Konuş ya da yaz; TYRO yapılacakları To Do'ya ayırsın",
 }

@@ -3,8 +3,8 @@
 **https://tyroai.github.io**
 
 TYRO AI kurumsal çalışma alanının, **tamamen kurgusal veriyle** çalışan ve hiçbir kurum sistemine
-bağlanmayan demosu. Anasayfa, Keşfet, Takvim, To-Do, Sohbet (asistanlar), Self Servis ve Ticket
-sayfaları çalışır; posta, takvim, görev, dosya ve İK verilerinin hepsi tarayıcıda üretilir.
+bağlanmayan demosu. Anasayfa (Kadran), Keşfet, Bul, Sohbet (asistanlar), Self Servis, Ticket, Planlama
+ve Görevler sayfaları çalışır; posta, takvim, görev, dosya ve İK verilerinin hepsi tarayıcıda üretilir.
 
 **Canlı olan tek şey, herkese açık ve anahtarsız kaynaklardır:** header'daki Tyrofy radyosu
 ([Radio Browser](https://www.radio-browser.info) istasyon dizini + istasyonların kendi akışları) ve
@@ -37,6 +37,9 @@ müşteriler, ürünler, takvim, posta, görevler, dosyalar ve asistan yanıtlar
 - Giriş (Entra ID/MSAL) sahte bir oturumla değişir; kullanıcı her zaman açık.
 - Microsoft Graph, Dataverse ve Copilot çağrıları tarayıcıda yakalanır ve `demo/` altındaki veri
   setlerinden yanıtlanır (`demo/mock/`). Uygulama kodu bunu fark etmez.
+- Kaynakta sunucu fonksiyonu olan "görevliler" de (`/api/selfservice`: Self Servis, `/api/tyro`: katalog,
+  yetki ve talepler) tarayıcıda sahtelenir; demo için sunucu yoktur. Toplantı özetleri (Copilot) ve sesli
+  notun "TYRO düzenlesin" ajanı da kurgusal cevap verir. İETT widget'ı sunucu gerektirdiği için demoda yok.
 - Tarih ve saatler "bugüne" göre üretilir; demo hangi gün açılırsa açılsın güncel görünür.
 - Hava, kur ve piyasa verileri de kurgusaldır.
 

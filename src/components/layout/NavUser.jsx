@@ -11,12 +11,10 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar"
 import { useIsAppAdmin, useOpenRequestCount } from "@/hooks/useAuthorizations"
-import { useIsInGroup } from "@/hooks/useIsInGroup"
 import { useLocale } from "@/hooks/useLocale"
 import { useMe } from "@/hooks/useMe"
 import { useMyProfileDetails } from "@/hooks/useMyProfileDetails"
 import { useSignOut } from "@/hooks/useSignOut"
-import { ADMIN_GROUP_ID } from "@/lib/constants"
 import { cn } from "@/lib/utils"
 import { UserButtonText } from "./user-menu/UserButtonText"
 import { LanguageSheet } from "./user-menu/LanguageSheet"
@@ -39,8 +37,8 @@ export function NavUser({ unreadChangelog = 0 }) {
   const { details } = useMyProfileDetails()
   // Güvenlik yalnız uygulama yöneticisine (`tyro_isadmin`; `lib/pageAccess.js` › `security`);
   // bekleyen talep varsa doğrudan o sekmeye gider. Entra grubu yalnız rol etiketini çizer.
-  const isAdmin = useIsInGroup(ADMIN_GROUP_ID) === true
   const isAuthzAdmin = useIsAppAdmin() === true
+  const isAdmin = isAuthzAdmin
   const openRequests = useOpenRequestCount()
   const badgeTotal = unreadChangelog + openRequests
   const securityTo = isAuthzAdmin

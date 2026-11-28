@@ -1,8 +1,10 @@
 import { kindOfStatus, kindOfSuccess, recordGraphOutcome } from "@/lib/serviceHealth"
 import type { AccountInfo, IPublicClientApplication } from "@azure/msal-browser"
 import { ensureMsalInitialized } from "@/lib/msal"
+import { isConsentMissing, isInteractionRequired } from "@/lib/sessionExpiry"
 import { errorCause, httpCause } from "@/lib/errorCause"
 import { loopTripped } from "@/lib/loopGuard"
+import { suspectSession } from "@/lib/sessionHealth"
 import type { CauseCode, ThrownLike } from "@/lib/errorCause"
 
 /**
@@ -434,6 +436,9 @@ async function sendRequest<T>(
     const resp = await instance.acquireTokenSilent({ scopes, account })
     token = resp.accessToken
   } catch (err) {
+    // Bu kapsamın oturumu yenilenemiyor (izin eksik değil): her sayfadaki şerit o kapsamla sınar.
+    if (isInteractionRequired(err) && !isConsentMissing(err))
+      suspectSession(instance, Date.now(), undefined, null, scopes).catch(() => {})
     return tokenFail(err, scopes, quiet)
   }
 
@@ -468,6 +473,9 @@ async function sendRequest<T>(
         }
         recordGraphOutcome(url, kindOfStatus(res.status))
         if (attempt < retry && policy.statuses.has(res.status)) return { again: res }
+        // 401: belirteç bellekten geldi ama Microsoft reddetti (süre, iptal) — MSAL olayı çıkmaz,
+        // oturum burada sınanır (her sayfadaki şerit, `lib/sessionHealth`).
+        if (res.status === 401) suspectSession(instance).catch(() => {})
         return { result: await httpFail(res, scopes) }
       } catch (err) {
         // İptal bizim sınırımızdan: ağ hatası gibi yeniden denenmez.

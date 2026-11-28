@@ -11,7 +11,8 @@ import { PresenceTile } from "./tiles/PresenceTile"
 import { RadioTile } from "./tiles/RadioTile"
 import { ShortcutsTile } from "./tiles/ShortcutsTile"
 import { TaskTile } from "./tiles/TaskTile"
-import { FocusTile, PresentTile, ThemeTile } from "./tiles/ToggleTiles"
+import { FocusTile, PresentTile } from "./tiles/ToggleTiles"
+import { VoiceTile } from "./tiles/VoiceTile"
 import { WeatherTile } from "./tiles/WeatherTile"
 import { WidgetTile } from "./tiles/WidgetTile"
 import { useTileReorder } from "./useTileReorder"
@@ -19,9 +20,9 @@ import { useTileReorder } from "./useTileReorder"
 const OWN = {
   "toggle:focus": FocusTile,
   "toggle:present": PresentTile,
-  "toggle:theme": ThemeTile,
   "toggle:notch": NotchTile,
   "tool:task": TaskTile,
+  "tool:voice": VoiceTile,
   "tool:presence": PresenceTile,
   "tool:oof": OofTile,
   "tool:shortcuts": ShortcutsTile,
@@ -30,7 +31,7 @@ const OWN = {
 }
 
 // Ayrıntısı olmayan aç-kapa kutucukları `onOpen` almaz: kabın DOM öğesine sızmasın.
-const NO_DETAIL = new Set(["toggle:present", "toggle:theme", "toggle:notch"])
+const NO_DETAIL = new Set(["toggle:present", "tool:voice", "toggle:notch"])
 
 function Tile({ id, onOpen, ...rest }) {
   const Own = OWN[id]

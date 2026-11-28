@@ -59,7 +59,8 @@ export function useAvailability(v, me) {
     return availabilityOf(sched, people, me, { start, end, minutes, now })
   }, [sched, people, me, start, end, minutes, now])
 
-  if (!active) return { status: "idle", view: null }
-  if (!sched) return { status: "loading", view: null }
-  return { status: sched.status, view }
+  // `sched`: ham takvim durumları (yan çizelge kişi kişi meşgul saatleri çizer).
+  if (!active) return { status: "idle", view: null, sched: null }
+  if (!sched) return { status: "loading", view: null, sched: null }
+  return { status: sched.status, view, sched: sched.status === "ready" ? sched : null }
 }

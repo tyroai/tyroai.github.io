@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useState } from "react"
+import { lazy, Suspense, useEffect, useRef, useState } from "react"
 import { useWeather } from "@/hooks/useWeather"
 import { onWeatherDetail } from "@/lib/weatherDetailBus"
 
@@ -15,11 +15,14 @@ const WeatherDialog = lazy(() =>
 export function WeatherDetailHost() {
   const [open, setOpen] = useState(false)
   const [used, setUsed] = useState(false)
+  // Pencereyi açan öğe (kutucuk, Kadran'ın hava bağlantısı): kapanınca odak ona döner.
+  const back = useRef(null)
   const w = useWeather()
 
   useEffect(
     () =>
       onWeatherDetail(() => {
+        back.current = document.activeElement
         setUsed(true)
         setOpen(true)
       }),
@@ -29,7 +32,7 @@ export function WeatherDetailHost() {
   if (!used || w.status !== "ready") return null
   return (
     <Suspense fallback={null}>
-      <WeatherDialog open={open} onOpenChange={setOpen} w={w} returnFocusRef={null} />
+      <WeatherDialog open={open} onOpenChange={setOpen} w={w} returnFocusRef={back} />
     </Suspense>
   )
 }

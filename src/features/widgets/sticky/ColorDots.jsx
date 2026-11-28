@@ -1,5 +1,5 @@
 import { useLocale } from "@/hooks/useLocale"
-import { STICKY_COLORS } from "./lib/stickyNotes"
+import { STICKY_COLORS } from "@/lib/sticky/stickyNotes"
 
 /** Not rengi seçimi: beş renkli nokta, radyo grubu (ok tuşlarıyla gezilir). */
 export function ColorDots({ value, onChange }) {

@@ -41,7 +41,7 @@ export function AppsSection({ onOpenChat, feedOpen, className }) {
             aria-pressed={onlyFavorites}
             onClick={() => setOnlyFavorites((v) => !v)}
             className={cn(
-              "inline-flex items-center gap-1.5 rounded-full border px-3.5 py-2 text-[0.75rem] font-medium transition",
+              "relative inline-flex items-center gap-1.5 rounded-full border px-3.5 py-2 text-[0.75rem] font-medium transition pointer-coarse:after:absolute pointer-coarse:after:-inset-y-1 pointer-coarse:after:inset-x-0",
               onlyFavorites
                 ? "border-brand/30 bg-brand/[0.08] text-foreground"
                 : "border-border bg-card text-muted-foreground hover:border-foreground/20 hover:text-foreground",
@@ -57,7 +57,7 @@ export function AppsSection({ onOpenChat, feedOpen, className }) {
           {feedOpen && (
             <Link
               to="/feed"
-              className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3.5 py-2 text-[0.75rem] font-medium text-muted-foreground transition hover:border-foreground/20 hover:text-foreground"
+              className="relative inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3.5 py-2 text-[0.75rem] pointer-coarse:after:absolute pointer-coarse:after:-inset-y-1 pointer-coarse:after:inset-x-0 font-medium text-muted-foreground transition hover:border-foreground/20 hover:text-foreground"
             >
               {t("nav.feed")}
               <HugeiconsIcon icon={ArrowUpRight01Icon} className="size-3.5" strokeWidth={2} />

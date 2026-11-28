@@ -15,7 +15,10 @@ import { useLocale } from "@/hooks/useLocale"
 import { keyToDay } from "@/features/calendar/lib/range"
 import { dayFull } from "../format"
 import { MeetingFields } from "./MeetingFields"
+import { MeetingTimeline } from "./MeetingTimeline"
+import { useAvailability } from "./useAvailability"
 import { useMeetingForm } from "./useMeetingForm"
+import "../dialogBase.css"
 import "./calendarMeeting.css"
 import "./calendarWho.css"
 
@@ -63,6 +66,8 @@ function MeetingFoot({ form, formId, onCancel }) {
 function MeetingPanel({ target, open, onClose, mobile }) {
   const { t, locale } = useLocale()
   const form = useMeetingForm({ target, onDone: onClose })
+  // Müsaitlik pencerede bir kez: alanlar (tek satırlık durum) ve yan çizelge aynı sonucu okur.
+  const avail = useAvailability(form.v, form.me)
   const formId = `${form.idBase}-form`
   const title = t("calendar.meet.title")
   const when = dayFull(keyToDay(form.v.date), locale)
@@ -76,7 +81,7 @@ function MeetingPanel({ target, open, onClose, mobile }) {
   }
   const fields = (
     <form id={formId} noValidate onSubmit={form.submit} onKeyDown={onKeyDown}>
-      <MeetingFields form={form} />
+      <MeetingFields form={form} avail={avail} />
     </form>
   )
   const foot = <MeetingFoot form={form} formId={formId} onCancel={onClose} />
@@ -136,7 +141,10 @@ function MeetingPanel({ target, open, onClose, mobile }) {
             />
           </DialogClose>
         </header>
-        <div className="cal-meet-scroll">{fields}</div>
+        <div className="cal-meet-body">
+          <div className="cal-meet-scroll">{fields}</div>
+          <MeetingTimeline form={form} avail={avail} />
+        </div>
         <div className="cal-meet-foot">{foot}</div>
       </DialogContent>
     </Dialog>

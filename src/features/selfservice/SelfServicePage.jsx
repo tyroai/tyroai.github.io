@@ -29,7 +29,7 @@ import { LazyDelegateDialog } from "./request/delegate/LazyDelegateDialog"
 import { PageHeading } from "@/components/common/SectionHeading"
 import { MyRecords } from "./MyRecords"
 import { BoardSkeleton, SelfServiceState } from "./SelfServiceStates"
-import { tabOf } from "./kinds"
+import { isPanelTab, tabOf } from "./kinds"
 import { byComposition } from "./team/teamText"
 import { TeamView } from "./team/TeamView"
 import { useNewRecordWatch } from "./useNewRecordWatch"
@@ -44,7 +44,7 @@ const finePointer = () => Boolean(window.matchMedia?.("(pointer: fine)").matches
 
 /** Kayıt adresteki `ref` ile aranır: izinde satır kimliği, masraf/avansta numara (büyük/küçük harf duyarsız). */
 function findRecord(data, tab, ref) {
-  if (!data || !ref) return null
+  if (!data || !ref || isPanelTab(tab)) return null
   const list = data[tabOf(tab).data] ?? []
   const want = String(ref).toLowerCase()
   return list.find((r) => String(r.id).toLowerCase() === want) ?? null
@@ -145,7 +145,6 @@ export function SelfServicePage() {
   // masraf fişlerini) İK asistanına yollar, konuşma rıhtımda sürer. Talep ERP'ye yansıyana kadar
   // sayfa yoklar (`useNewRecordWatch`).
   const { form, setForm, delegate, setDelegate, onNew } = useRequestDialogs({
-    status: ss.status,
     params,
     setParams,
   })
@@ -216,6 +215,12 @@ export function SelfServicePage() {
     openRecord(showTarget, { view: null })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [showTarget])
+  // Kayıt açılınca (listeden, sohbet bağlantısından, "Kaydı göster"den) yalnız onun güncel hâli.
+  // Yalnız açılan kayıt değişince: kancanın işlevi her çizimde yeni olabilir, okumayı yinelemesin.
+  useEffect(() => {
+    if (sel.ref) ss.refreshRecord(sel.tab, sel.ref)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sel.ref, sel.tab])
   const closeRecord = useCallback(
     (o) => {
       if (o) return
@@ -404,13 +409,15 @@ export function SelfServicePage() {
           company={profile.company ?? null}
           me={{ name: profile.name, companyCode: profile.companyCode }}
           erp={{
+            // Kayıtlar gelene dek ERP yolu "hazırlanıyor": gönder bekler, sohbete düşmez.
+            pending: ss.status === "loading",
             alias: raw?.worker?.alias ?? null,
             uploader: profile.name ?? raw?.worker?.name ?? "",
             onDone: onErpDone,
             person,
           }}
         />
-        <LazyDelegateDialog open={delegate} onClose={() => setDelegate(null)} />
+        <LazyDelegateDialog open={delegate} onClose={() => setDelegate(null)} onSaved={ss.poll} />
         {/* Önizleme → listedeki kayıt → adresteki kayıt: arada boş kare yok, pencere kapanıp yeniden açılmaz. */}
         <RecordSheet
           record={teamView ? null : (open ?? showTarget ?? showNext?.preview ?? null)}

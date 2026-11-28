@@ -6,8 +6,8 @@ import { audienceAllows } from "@/lib/audience"
  *
  * - `kinds`: "Gönder"in ERP'ye yazdığı formlar. Listede olmayan formda (iş avansı) "Gönder" talebi
  *   TYRO'ya (sohbete) yollar. Avans ERP tarafında "insert not allowed for field CashAdvanceNumber"
- *   ile düşüyor (entity'nin kendi doldurduğu alan); ERP düzeltince listeye `"advance"` eklenir —
- *   kurucusu ve yazımı hazır (`erpPayloads.js` › `advancePayload`, `erpSubmit.js` › `submitAdvance`).
+ *   ile düşüyor (entity'nin kendi doldurduğu alan). Self Servis görevlisi kullanılan kişide avans
+ *   ERP yolundadır: görevli onu F&O OData'ya yazar (`useErpDirect`, ADR 0014).
  * - `audience`: herkes. Yazma kişinin KENDİ yetkisiyle yapılır; ERP Dataverse'ündeki rolünde bu
  *   tablolara oluşturma yetkisi olmayan kişide ERP 401/403 döner ve talep KENDİLİĞİNDEN TYRO'ya
  *   gider (`useErpSubmit` › `onDenied`) — kimse takılmaz, yetki verilince ERP yolu kendiliğinden

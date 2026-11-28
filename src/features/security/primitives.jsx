@@ -53,7 +53,7 @@ export function ValueChip({ children, className, title }) {
  * KİMLİK HÜCRESİ — giriş adresi, iki satırda.
  *
  * ⚠️ **ADRES `@`DEN BÖLÜNÜR.** Tek tenantlı bir şirkette
- * `@www.tyrotech.example` iki yüz satırın tamamında tekrar ediyor: aynı
+ * `@tyrotech.example` iki yüz satırın tamamında tekrar ediyor: aynı
  * ağırlıkta, sıfır ayırt edici bilgi taşıyan iki yüz tekrar. Yerel kısım
  * öne alınıp alan adı bir kademe geriye atılınca geriye gözün tarayacağı
  * TEK sütun kalıyor — bu, mono bir tek satırdan daha okunur.

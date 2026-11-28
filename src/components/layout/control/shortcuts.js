@@ -25,8 +25,8 @@ const BUILT = [
     icon: CalendarAdd01Icon,
     short: "control.sc.meeting",
     long: "control.sc.meetingLong",
-    to: () => "/calendar?new=meeting",
-    access: "calendar",
+    to: () => "/plan?new=meeting",
+    access: "plan",
   },
   {
     id: "leave",

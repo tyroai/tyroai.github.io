@@ -4,8 +4,6 @@ import { InlineLoader } from "generative-loaders"
 import { HugeiconsIcon } from "@hugeicons/react"
 import Tick02Icon from "@hugeicons/core-free-icons/Tick02Icon"
 import ArrowDown01Icon from "@hugeicons/core-free-icons/ArrowDown01Icon"
-import { useIsUnderManager } from "@/features/chat/hooks/useIsUnderManager"
-import { IT_MANAGER_KEYS } from "@/lib/constants"
 import { useLocale } from "@/hooks/useLocale"
 import { cn } from "@/lib/utils"
 
@@ -206,15 +204,6 @@ export function AgentActivity({ activity }) {
   const reduceMotion = useReducedMotion()
   const elapsed = useElapsed(activity?.startedAt)
   const { done, current } = useTrace(activity, elapsed, t)
-  // The seconds counter is a DIAGNOSTIC, not part of the answer: to a user it
-  // reads as a promise ("something happens at N"), to IT it is the latency
-  // number they actually ask for. So it renders only for the IT management
-  // chain, read straight off the Entra manager hierarchy (Timur's chain).
-  // This is now the ONLY surface on that rule — the trader agent's lock was
-  // removed on 2026-08-29. `=== true` keeps the counter hidden while the
-  // chain is still being resolved and on any lookup failure. The clock itself
-  // still ticks for everyone: the stage ladder runs on it.
-  const showTimer = useIsUnderManager(IT_MANAGER_KEYS) === true
 
   // İz VARSA açık başlar: bekleyen kişi ilerlemeyi görmek istiyor. Elle
   // kapatan kullanıcı geri çekilmez (`manual` null değilken o kazanır).
@@ -264,20 +253,17 @@ export function AgentActivity({ activity }) {
           {current}
         </motion.span>
 
-        {/* Reserved from the first frame — see the layout note above. The
-            slot itself only exists for the IT audience, so everyone else's
-            row simply never carries it and nothing shifts either way. */}
-        {showTimer && (
-          <span
-            aria-hidden={elapsed < COUNTER_AFTER_S}
-            className={cn(
-              "shrink-0 text-[0.6875rem] leading-none tabular-nums text-muted-foreground/60 transition-opacity",
-              elapsed < COUNTER_AFTER_S && "opacity-0",
-            )}
-          >
-            {Math.max(elapsed, COUNTER_AFTER_S)}s
-          </span>
-        )}
+        {/* Saniye sayacı herkese (önce yalnız BT zincirine çiziliyordu). Yeri ilk kareden
+            ayrılmış — bkz. yukarıdaki düzen notu: sayaç belirince satır kaymaz. */}
+        <span
+          aria-hidden={elapsed < COUNTER_AFTER_S}
+          className={cn(
+            "shrink-0 text-[0.6875rem] leading-none tabular-nums text-muted-foreground/60 transition-opacity",
+            elapsed < COUNTER_AFTER_S && "opacity-0",
+          )}
+        >
+          {Math.max(elapsed, COUNTER_AFTER_S)}s
+        </span>
 
         {hasTrace && (
           <button

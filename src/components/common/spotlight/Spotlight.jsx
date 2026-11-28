@@ -23,7 +23,7 @@ import { rememberRecent } from "./spotlightRecent"
 import { SpotlightRow } from "./SpotlightRow"
 import { SCOPES, useSpotlightGroups } from "./useSpotlightGroups"
 
-const PEOPLE_PAGE = "/feed?sec=docs&fsrc=people"
+const PEOPLE_PAGE = "/find?fsrc=people"
 // Son açılanlara yazılan türler; soru, cevap, dosya ve "tümü" satırı tek seferlik.
 const RECENT_KINDS = new Set(["person", "office", "page", "external", "action"])
 

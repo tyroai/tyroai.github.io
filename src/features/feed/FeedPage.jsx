@@ -14,10 +14,6 @@ import { STATUS, requestGraphScopes } from "@/lib/graph"
 import { cn } from "@/lib/utils"
 import { Tour } from "@/components/tour/Tour"
 import { EthicsHotline } from "./EthicsHotline"
-import { FeedDocs } from "./FeedDocs"
-import { FilesSkeleton } from "./files/FilesStates"
-import { FILES_PAGE } from "@/lib/filesPolicy"
-import { lastQuery } from "@/lib/filesNav"
 import { FeedHeader } from "./FeedHeader"
 import { useFeedRefresh } from "./useFeedRefresh"
 import { PERSONAL, SECTION_HEADING } from "./feedSections"
@@ -36,16 +32,10 @@ import { TrendsSheet } from "./mobile/TrendsSheet"
 import { ForYouSkeleton } from "./foryou/ForYouSkeleton"
 import { useAgendaHold } from "./hooks/useAgendaHold"
 
-/**
- * Bul (dosyalar, kişiler, ofisler) AYRI PARÇADA (§12.13): sekmeyi hiç açmayan herkese arama,
- * gezinme ve süzgeç katmanını indirtmemek için. `FILES_PAGE.enabled = false`
- * eski `FeedDocs` bento'sunu çizer — kabul edilene kadar geri dönüş yolu.
- */
 const PHOTO = { size: 120 }
 
-const FeedFind = lazy(() => import("./find/FeedFind").then((m) => ({ default: m.FeedFind })))
 /**
- * Sana özel panosu da ayrı parçada: zarflı maskotun çizicisi ve panonun kendisi yalnız sekme
+ * Sana özel panosu ayrı parçada: zarflı maskotun çizicisi ve panonun kendisi yalnız sekme
  * açılınca insin. İskeleti statik (`Suspense` yedeği) ve maskotu içe almıyor.
  */
 const ForYouPanel = lazy(() =>
@@ -82,7 +72,7 @@ export function FeedPage() {
   const { t } = useLocale()
   const { instance, accounts } = useMsal()
   const nav = useFeedNav()
-  const { params, section, tag, personalOnly, fromAddress, openId, congratsLink } = nav
+  const { section, tag, personalOnly, fromAddress, openId, congratsLink } = nav
   const { setTag, setFrom, setOpen, setSection } = nav
   const [query, setQuery] = useState("")
   const [trendsOpen, setTrendsOpen] = useState(false)
@@ -227,10 +217,7 @@ export function FeedPage() {
   // ⚠️ Yedek okuma KAYNAK KAPISIZ (`fetchMailById`): Akışım artık kişisel
   // postaları da taşıyor ve kapılı okuma (`fetchPostById`) onlar için `null`
   // dönüp pencereyi hiç açmıyordu. Kurumsal iletide de aynı alanları veriyor.
-  const fetched = useMailById(
-    openId,
-    Boolean(openId) && !listed && important.status !== "loading" && section !== "docs",
-  )
+  const fetched = useMailById(openId, Boolean(openId) && !listed && important.status !== "loading")
   const open = listed ?? fetched
   // Kişisel postanın göndericisi kurumsal kutulardan biri değil — fotoğrafı ayrı.
   const openPhotos = usePeoplePhotos(open && !open.tag && open.address ? [open.address] : [], PHOTO)
@@ -426,38 +413,6 @@ export function FeedPage() {
                   {!layout.social && people}
                 </aside>
               )}
-
-              {/* ── DOKÜMANLAR — aynı SOL kolonda ─────────────────────────────
-              ⚠️ GİZLENMİYOR, MOUNT EDİLMİYOR — Gündem'in aksine. Taşıdığı
-              tek durum açık klasör; onu korumanın karşılığı, hiç bakılmayan
-              sekmenin 14 görselini peşin indirmek olurdu. */}
-              {section === "docs" && (
-                <div
-                  role="tabpanel"
-                  id="feed-panel-docs"
-                  aria-labelledby="feed-sec-docs"
-                  className="min-w-0 @[64rem]/feed:col-start-1 @[64rem]/feed:row-start-1"
-                >
-                  {FILES_PAGE.enabled ? (
-                    <Suspense
-                      fallback={
-                        // Parça inerken panonun KENDİ iskeleti: açılışta klasör çipleri + son
-                        // dosyalar, bir yerdeyken ya da süzgeçliyken satırlar.
-                        <FilesSkeleton
-                          home={
-                            !["floc", "fsrc", "ft", "fd", "fp"].some((k) => params.has(k)) &&
-                            lastQuery().trim().length < FILES_PAGE.minQuery
-                          }
-                        />
-                      }
-                    >
-                      <FeedFind scrollerRef={scrollerRef} now={now} />
-                    </Suspense>
-                  ) : (
-                    <FeedDocs />
-                  )}
-                </div>
-              )}
             </div>
 
             <FeedPostDialog
@@ -481,9 +436,7 @@ export function FeedPage() {
         </PageShell>
 
         {/* Dokunmatikte aşağı çekip yenile ve uzun akışta "Başa dön" (Dosyalarım'ın kendi yenilemesi var). */}
-        {section !== "docs" && (
-          <PullToRefresh scrollerRef={scrollerRef} onRefresh={onRefresh} busy={busyRefresh} />
-        )}
+        <PullToRefresh scrollerRef={scrollerRef} onRefresh={onRefresh} busy={busyRefresh} />
         <BackToTop scrollerRef={scrollerRef} />
 
         {/* ETİK HATTI — geri almak tek satır: `ETHICS_LINE.enabled = false`.

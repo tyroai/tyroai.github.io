@@ -12,6 +12,7 @@ import {
 } from "@/lib/bellSeen"
 import { useSpecialDaysData } from "../special-days/useSpecialDaysData"
 import { BellButton } from "./BellButton"
+import { useLeaveForms } from "@/hooks/useLeaveForms"
 import { bellHandoff, bellReady, markBellIntent } from "./bellIntent"
 
 // Panelin kodu (liste, takvim, kişi kartı, hareket) ilk niyetten sonra iner; o ana kadar aynı
@@ -52,7 +53,10 @@ export function BellPopover() {
   const notice = useSyncExternalStore(subscribeBellSeen, readBellNotice, none)
   const seen = useMemo(() => parseBellSeen(raw), [raw])
   const specialKeys = useMemo(() => specialKeysOf(data.soon, data.people), [data.soon, data.people])
-  const counts = bellCounts({ day: data.todayIso, specialKeys, notice, feed }, seen)
+  // İkinci bekleyen soru: izne iki gün kala imzalı formu gönderilmemiş izin (okuma boşta).
+  const form = useLeaveForms({ defer: true }).soon
+  const asks = useMemo(() => [notice, form && `lf:${form.id}`].filter(Boolean), [notice, form])
+  const counts = bellCounts({ day: data.todayIso, specialKeys, notice: asks, feed }, seen)
   const badge = quiet ? 0 : counts.total
 
   useEffect(() => {
@@ -83,6 +87,8 @@ export function BellPopover() {
         feed={feed}
         feedOpen={feedOpen}
         notice={notice}
+        form={form}
+        asks={asks}
         specialKeys={specialKeys}
       />
     </Suspense>

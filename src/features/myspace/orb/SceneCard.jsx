@@ -126,11 +126,16 @@ export function SceneCard({
   const visFirst = supAt >= 0 && card.rows.indexOf("vis") >= 0 && card.rows.indexOf("vis") < supAt
 
   // Geliştirmede: düğmenin adı payına sığmadıysa söyle (bütçe yanlış demektir).
+  // Kesilen yazı düğmenin içindeki `truncate`; giriş hareketi bitince ölçülür (açılışta kart henüz
+  // boyunu almamışken yanlış uyarı veriyordu).
   useEffect(() => {
     if (!import.meta.env.DEV) return
-    const el = actRef.current
-    if (el && el.scrollWidth > el.clientWidth + 1)
-      console.warn(`[orb] ${kind}: düğme metni kesildi (${card.actionMax}px)`)
+    const id = setTimeout(() => {
+      const el = actRef.current?.querySelector(".truncate")
+      if (el && el.scrollWidth > el.clientWidth + 1)
+        console.warn(`[orb] ${kind}: düğme metni kesildi (${card.actionMax}px)`)
+    }, 600)
+    return () => clearTimeout(id)
   }, [kind, card.actionMax, copy.act])
 
   const place = {

@@ -110,12 +110,13 @@ try {
   }
 
   // 4) Çıpalı yamalar (özgün metin üzerinde). Çıpa yoksa dur.
+  const fails = []
   for (const p of PATCHES) {
     const f = join(snap, p.file)
-    if (!existsSync(f)) throw new Error(`Yama dosyası yok: ${p.file}`)
+    if (!existsSync(f)) { fails.push(`Yama dosyası yok: ${p.file}`); continue }
     const text = readFileSync(f, "utf8")
     const found = typeof p.find === "string" ? text.includes(p.find) : p.find.test(text)
-    if (!found) throw new Error(`Yama çıpası bulunamadı (kaynak değişmiş olabilir): ${p.file} › ${String(p.find).slice(0, 70)}`)
+    if (!found) { fails.push(`Yama çıpası bulunamadı: ${p.file} › ${String(p.find).slice(0, 70)}`); continue }
     writeFileSync(f, typeof p.find === "string" ? text.replace(p.find, () => p.replace) : text.replace(p.find, p.replace))
   }
 
@@ -156,12 +157,13 @@ try {
   // 5c) Dönüşüm sonrası yamalar (kurgusal içerik). Eşleşmezse dur.
   for (const p of POST_PATCHES) {
     const f = join(out, p.file)
-    if (!existsSync(f)) throw new Error(`Son yama dosyası yok: ${p.file}`)
+    if (!existsSync(f)) { fails.push(`Son yama dosyası yok: ${p.file}`); continue }
     const t = readFileSync(f, "utf8")
     const c = t.replace(p.find, p.replace)
-    if (c === t) throw new Error(`Son yama eşleşmedi (kaynak değişmiş olabilir): ${p.file} › ${String(p.find).slice(0, 60)}`)
+    if (c === t) { fails.push(`Son yama eşleşmedi: ${p.file} › ${String(p.find).slice(0, 60)}`); continue }
     writeFileSync(f, c)
   }
+  if (fails.length) throw new Error(`Kaynak değişmiş olabilir, ${fails.length} yama tutmadı:\n  ` + fails.join("\n  "))
 
   // 5d) Sözlük geçersiz kılmaları (Hakkımızda ve Ekibimiz)
   for (const [lang, ov] of Object.entries(DICT_OVERRIDES)) {

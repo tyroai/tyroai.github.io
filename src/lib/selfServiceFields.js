@@ -2,12 +2,13 @@ import "@/lib/i18n/selfService"
 import { foldText } from "@/lib/selfServiceStatus"
 
 /**
- * Self Servis — ERP satırından alan okuma (saf). Tablolar F&O'ya bağlı Dataverse'ün sanal
- * tabloları; alan adları tyroHR akışlarında ve İK MCP'sinde (`tyro-hr-mcp`) görüldüğü gibi.
- * Doğrulanmamış adlar ($select'e yazılmaz) yalnız "satırda varsa" okunur: yoksa sessiz geçilir.
+ * Self Servis — görevlinin satırından alan okuma (saf). Satırlar ERP'nin alan adlarıyla DEĞİL,
+ * görevlinin çevirdiği bizim adlarımızla gelir (`api/lib/selfServiceShape.js` › MAPS; Faz 2).
+ * Alan satırda yoksa (ERP'de kolon yoksa) okunmaz: sessiz geçilir.
  */
 
-export const FV = "@OData.Community.Display.V1.FormattedValue"
+/** Seçenek kümesi alanının görünen etiketi görevlinin satırında `<ad>Label`. */
+export const FV = "Label"
 
 /** Seçenek kümesi alanının görünen etiketi; yoksa ham değer. */
 export function label(row, field) {
@@ -102,14 +103,14 @@ const date = (row, field) => {
  * F&O varlığındaki adından türetildi (satırda yoksa sessiz geçilir).
  */
 export const LINE_EXTRAS = [
-  { key: "vendor", field: "mserp_companyname", kind: "text", read: text("text") }, // ✓ MCP
-  { key: "receipt", field: "mserp_trydocumentnumber", kind: "code", read: text("code") }, // ✓ MCP
-  { key: "costLocation", field: "mserp_trycostlocation", kind: "enum", read: LOCATION },
-  { key: "people", field: "mserp_numberofpeople", kind: "number", read: several },
-  { key: "costCenter", field: "mserp_trycostcenter", kind: "code", read: text("code") }, // ✓ MCP
-  { key: "amountMst", field: "mserp_amountmst", kind: "number", read: nonZero }, // ✓ MCP
-  { key: "exchangeRate", field: "mserp_exchangerate", kind: "number", read: positive }, // ✓ MCP
-  { key: "amountReporting", field: "mserp_amountreporting", kind: "number", read: nonZero }, // ✓
+  { key: "vendor", field: "vendor", kind: "text", read: text("text") }, // ✓ MCP
+  { key: "receipt", field: "receipt", kind: "code", read: text("code") }, // ✓ MCP
+  { key: "costLocation", field: "costLocation", kind: "enum", read: LOCATION },
+  { key: "people", field: "people", kind: "number", read: several },
+  { key: "costCenter", field: "costCenter", kind: "code", read: text("code") }, // ✓ MCP
+  { key: "amountMst", field: "amountMst", kind: "number", read: nonZero }, // ✓ MCP
+  { key: "exchangeRate", field: "exchangeRate", kind: "number", read: positive }, // ✓ MCP
+  { key: "amountReporting", field: "amountReporting", kind: "number", read: nonZero }, // ✓
 ]
 
 /** Varsayılan finansal boyutlar "TRY-IST|ALBATROSS|||…": ikinci parça masraf merkezi. */
@@ -121,16 +122,16 @@ const dimensionCostCenter = (row, field) => {
 }
 
 export const HEADER_EXTRAS = [
-  { key: "reportDate", field: "mserp_transdate", kind: "date", read: date }, // ✓ MCP
-  { key: "explanation", field: "mserp_explanation", kind: "text", read: text("text") },
+  { key: "reportDate", field: "reportDate", kind: "date", read: date }, // ✓ MCP
+  { key: "explanation", field: "explanation", kind: "text", read: text("text") },
   {
     key: "costCenter",
-    field: "mserp_defaultdimensiondisplayvalue", // ✓ MCP
+    field: "dimensions", // ✓ MCP
     kind: "code",
     read: dimensionCostCenter,
   },
-  { key: "sourceCompany", field: "mserp_sourcecompanyid", kind: "company", read: text("company") },
-  { key: "targetCompany", field: "mserp_targetcompanyid", kind: "company", read: text("company") },
+  { key: "sourceCompany", field: "sourceCompany", kind: "company", read: text("company") },
+  { key: "targetCompany", field: "targetCompany", kind: "company", read: text("company") },
 ]
 
 const undocumented = (row, field) => {
@@ -141,11 +142,11 @@ const undocumented = (row, field) => {
 }
 
 export const ADVANCE_EXTRAS = [
-  { key: "paymentMode", field: "mserp_trypaymentmode", kind: "enum", read: PAYMENT },
-  { key: "documented", field: "mserp_tryundocumented", kind: "enum", read: undocumented },
-  { key: "targetCompany", field: "mserp_targetcompanyid", kind: "company", read: text("company") },
+  { key: "paymentMode", field: "paymentMode", kind: "enum", read: PAYMENT },
+  { key: "documented", field: "undocumented", kind: "enum", read: undocumented },
+  { key: "targetCompany", field: "targetCompany", kind: "company", read: text("company") },
   // Mahsup edilmemiş kalan (F&O TrvCashAdvance.Balance); para birimi avansınki.
-  { key: "balance", field: "mserp_balance", kind: "money", read: any },
+  { key: "balance", field: "balance", kind: "money", read: any },
 ]
 
 const planned = (row, field) => (toBool(row, field) ? { value: true } : null)
@@ -155,9 +156,9 @@ const clock = (row, field) => {
 }
 
 export const LEAVE_EXTRAS = [
-  { key: "planned", field: "mserp_isplanned", kind: "bool", read: planned }, // ✓ MCP
-  { key: "startTime", field: "mserp_starttime", kind: "time", read: clock }, // ✓ MCP
-  { key: "endTime", field: "mserp_endtime", kind: "time", read: clock }, // ✓ MCP
+  { key: "planned", field: "planned", kind: "bool", read: planned }, // ✓ MCP
+  { key: "startTime", field: "startTime", kind: "time", read: clock }, // ✓ MCP
+  { key: "endTime", field: "endTime", kind: "time", read: clock }, // ✓ MCP
 ]
 
 /**

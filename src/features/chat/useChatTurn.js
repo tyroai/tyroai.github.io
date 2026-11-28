@@ -3,7 +3,7 @@ import { loadChatSession, scheduleChatSessionSave, clearChatSession } from "@/li
 import { useAnswerNotification } from "@/features/chat/hooks/useAnswerNotification"
 import { notify } from "@/lib/notify"
 import { safeExternalUrl } from "@/lib/utils"
-import { showFirstReplyToast } from "@/features/chat/lib/firstReplyToast"
+import { showFirstReplyNotice } from "@/features/chat/lib/firstReplyNotice"
 import { textWithStagedFiles } from "@/features/chat/lib/chatFileStaging"
 import { chatFailureMessage } from "@/features/chat/lib/chatFailure"
 import { copilotPort } from "@/features/chat/lib/copilotPort"
@@ -126,7 +126,7 @@ export function useChatTurn({
     effects: {
       isOffline: () => typeof navigator !== "undefined" && navigator.onLine === false,
       notifyOffline: () => notify.error(t("offline.chat")),
-      showFirstReplyToast,
+      showFirstReplyNotice,
       chatFailureMessage,
       textWithStagedFiles,
       // Öneri çipinin adresi bot'tan gelir: yalnız http(s) ve mailto açılır.

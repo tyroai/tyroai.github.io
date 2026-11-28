@@ -12,7 +12,7 @@ export function useFilesHrefs(params, pathname) {
   const hrefWith = useCallback(
     (patch) => {
       const p = new URLSearchParams(params)
-      p.set("sec", "docs")
+      p.delete("sec")
       p.delete("post")
       for (const [k, v] of Object.entries(patch)) {
         if (v == null || v === "") p.delete(k)

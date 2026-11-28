@@ -2,6 +2,7 @@ import { useMemo, useState } from "react"
 import { htmlDataUrl, printHtmlAttachment } from "@/lib/botFiles"
 import { recordForm } from "@/features/selfservice/lib/recordForms"
 import { formAllowed } from "@/lib/selfServiceStatus"
+import { markLeaveFormSent } from "@/lib/leaveForms"
 import { LazySignFormDialog } from "./LazySignFormDialog"
 
 /**
@@ -29,7 +30,14 @@ export function useRecordForm(record, person) {
     send: () => setOpen(true),
     dialog:
       open && att ? (
-        <LazySignFormDialog att={att} name={att.name} sign={sign} onClose={() => setOpen(false)} />
+        <LazySignFormDialog
+          att={att}
+          name={att.name}
+          sign={sign}
+          onClose={() => setOpen(false)}
+          // İzin formu gönderildi: Kadran'ın notu, çanın sorusu ve Planlama'nın önerisi kalkar.
+          onSent={sign ? () => markLeaveFormSent(record.id) : undefined}
+        />
       ) : null,
   }
 }

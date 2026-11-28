@@ -197,7 +197,7 @@ export function erpAuthCause(error: unknown): CauseCode {
   return [...new Set(parts)].join(" · ") || "unknown"
 }
 
-/** ERP'nin 401/403 cevabı → "HTTP 403 · 0x80040220 · prvReadmserp_tryaiworkersentity". */
+/** ERP'nin 401/403 cevabı → "HTTP 403 · 0x80040220 · prvRead…". */
 export function erpDeniedCause(status: number, body: ErpErrorBody | null | undefined): CauseCode {
   const code = body?.error?.code
   const privilege = PRIVILEGE.exec(body?.error?.message ?? "")?.[1]

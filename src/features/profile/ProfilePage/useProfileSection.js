@@ -1,7 +1,6 @@
 import { useCallback, useEffect } from "react"
 import { useLocation, useNavigate } from "react-router-dom"
-import { useIsInGroup } from "@/hooks/useIsInGroup"
-import { ADMIN_GROUP_ID } from "@/lib/constants"
+import { useIsAppAdmin } from "@/hooks/useAuthorizations"
 import { DEFAULT_SECTION, resolveSection, searchWithTab, visibleSections } from "./sections"
 
 // Telefonda alt sayfaya inen adımın işareti (react-router durumu `history.state.usr`'de).
@@ -18,7 +17,7 @@ const drilled = () =>
 export function useProfileSection(compact) {
   const navigate = useNavigate()
   const { pathname, search } = useLocation()
-  const adminVerdict = useIsInGroup(ADMIN_GROUP_ID)
+  const adminVerdict = useIsAppAdmin()
   const requested = new URLSearchParams(search).get("tab")
   const section = resolveSection(requested, adminVerdict, compact ? null : DEFAULT_SECTION)
 

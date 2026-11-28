@@ -36,8 +36,8 @@ export function ErpDelegate({ plan, onBack, onSubmit }) {
   const form = useDelegateForm({
     idBase: id,
     initial: {
-      start: dateOf(plan.record.mserp_startdate),
-      end: dateOf(plan.record.mserp_enddate),
+      start: dateOf(plan.record.start),
+      end: dateOf(plan.record.end),
     },
   })
   // Açılınca temsilci alanına odak (fareli cihazda; dokunmatikte klavye kendiliğinden açılmasın).

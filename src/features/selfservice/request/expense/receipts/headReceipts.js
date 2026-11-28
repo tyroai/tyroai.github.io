@@ -5,6 +5,9 @@
 
 export const receiptsId = (idBase) => `${idBase}-receipts`
 export const receiptsAddId = (idBase) => `${idBase}-receipts-add`
+// Şeridin gizli seçicileri: telefonda alt şeridin düğmeleri (`ReceiptFoot`) bunlara basar.
+export const receiptsCameraId = (idBase) => `${idBase}-receipts-camera`
+export const receiptsPickId = (idBase) => `${idBase}-receipts-pick`
 
 const later = (fn) => requestAnimationFrame(() => requestAnimationFrame(fn))
 const calm = () => Boolean(window.matchMedia?.("(prefers-reduced-motion: reduce)").matches)

@@ -26,7 +26,7 @@ import { SavedEditor } from "./SavedEditor"
 import { SavedPinForm } from "./SavedPinForm"
 import { useSavedSearches } from "./useSavedSearches"
 
-const FILES_TAB = "/feed?sec=docs"
+const FILES_TAB = "/find"
 
 function Row({ r, locale, t }) {
   const [icon, tone] = FILE_KIND[r.type] ?? FILE_OTHER

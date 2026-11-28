@@ -1,0 +1,219 @@
+/* Telefonun alt gezinme çubuğu (Kadran): yüzen cam kapsül, kayan beyaz başparmak, ortada küre.
+   Malzeme `styles/kadran-glass.css`; kartın dışına (gövdeye) çizildiği için `.kd-root` kendisi. */
+
+.kd-nav {
+  position: fixed;
+  inset-inline: 12px;
+  bottom: calc(10px + env(safe-area-inset-bottom));
+  z-index: 40;
+  border-radius: 32px;
+  background: rgb(255 255 255 / 0.74);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  backdrop-filter: blur(22px) saturate(180%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.9),
+    0 0 0 1px rgb(15 20 30 / 0.06),
+    0 16px 36px -18px rgb(30 35 60 / 0.45),
+    0 2px 8px -2px rgb(30 35 60 / 0.08);
+  animation: kd-nav-in 320ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+.dark .kd-nav {
+  background: rgb(34 34 39 / 0.74);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.1),
+    0 0 0 1px rgb(255 255 255 / 0.08),
+    0 16px 36px -18px rgb(0 0 0 / 0.8);
+}
+@keyframes kd-nav-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+.kd-nav-in {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  align-items: center;
+  height: 64px;
+  padding: 6px;
+}
+.kd-nav-thumb {
+  position: absolute;
+  top: 6px;
+  left: 0;
+  height: 52px;
+  border-radius: 26px;
+  background: var(--kd-thumb-bg);
+  box-shadow: var(--kd-thumb-sh);
+  pointer-events: none;
+  transition:
+    transform 280ms cubic-bezier(0.23, 1, 0.32, 1),
+    width 280ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.kd-nav-b {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  height: 52px;
+  min-width: 0;
+  border: 0;
+  border-radius: 26px;
+  background: none;
+  font: 500 11px var(--font-sans, inherit);
+  color: var(--kd-muted);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: color 180ms ease;
+}
+.kd-nav-b svg {
+  width: 22px;
+  height: 22px;
+}
+.kd-nav-b[aria-current="page"] {
+  font-weight: 600;
+  color: var(--kd-ink);
+}
+.kd-nav-b[aria-current="page"] svg {
+  color: var(--kd-accent-ink);
+}
+.kd-nav-b:active {
+  transform: scale(0.94);
+  transition: transform 90ms ease-out;
+}
+.kd-nav-b:focus-visible,
+.kd-nav-orb:focus-visible {
+  outline: 2px solid var(--kd-accent);
+  outline-offset: 2px;
+}
+/* Ortadaki küre: TYRO'ya sor (dokun) · konuş (basılı tut). Küre görseli düğmenin üstünde, dokunuşu
+   düğmeye bırakır. */
+.kd-nav-orb-wrap {
+  position: relative;
+  justify-self: center;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+}
+.kd-nav-orb-wrap > .kd-nav-orb-in {
+  position: absolute;
+  inset: 0;
+}
+.kd-nav-orb {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border: 0;
+  border-radius: 50%;
+  /* Küre düğmeyi kaplar: zemin yok, kürenin kendi ışığı yeter. */
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: none;
+}
+.kd-nav-orb-in {
+  pointer-events: none;
+}
+.kd-nav-orb-in > * {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  translate: -50% -43%;
+}
+
+/* Yatay telefonda çubuk kısa ve ortada; yazı simgenin yanında (iOS'un yatay sekme çubuğu gibi). */
+@media (max-height: 500px) {
+  .kd-nav {
+    left: 50%;
+    right: auto;
+    width: min(540px, calc(100% - 24px));
+    bottom: calc(6px + env(safe-area-inset-bottom));
+    translate: -50% 0;
+    border-radius: 28px;
+  }
+  .kd-nav-in {
+    height: 52px;
+    padding: 4px;
+  }
+  .kd-nav-thumb {
+    top: 4px;
+    height: 44px;
+    border-radius: 22px;
+  }
+  .kd-nav-b {
+    flex-direction: row;
+    gap: 6px;
+    height: 44px;
+    border-radius: 22px;
+    font-size: 12px;
+  }
+  .kd-nav-b svg {
+    width: 20px;
+    height: 20px;
+  }
+  .kd-nav-orb,
+  .kd-nav-orb-wrap {
+    width: 44px;
+    height: 44px;
+  }
+  .kd-nav-orb-in {
+    scale: 0.86;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kd-nav {
+    animation: none;
+  }
+  .kd-nav-thumb,
+  .kd-nav-b {
+    transition: none;
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .kd-nav {
+    background: var(--card);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+/* Basınca küre de düğmeyle birlikte küçülür. */
+.kd-nav-orb-wrap:has(.kd-nav-orb:active) > .kd-nav-orb-in {
+  transform: scale(0.94);
+  transition: transform 90ms ease-out;
+}
+
+/* Telefonda TYRO'ya sor'a yazarken çubuk aşağı kayıp gizlenir: klavyenin üstünde yer kaplamaz,
+   yazı alanı görünür kalır; yazı bitince (odak gidince) geri gelir. */
+.kd-nav {
+  transition:
+    translate 240ms cubic-bezier(0.23, 1, 0.32, 1),
+    opacity 180ms ease;
+}
+body:has(.kd-home[data-phone] :is(input, textarea):focus) .kd-nav {
+  translate: 0 calc(100% + 24px);
+  opacity: 0;
+  pointer-events: none;
+}
+@media (max-height: 500px) {
+  body:has(.kd-home[data-phone] :is(input, textarea):focus) .kd-nav {
+    translate: -50% calc(100% + 24px);
+  }
+}
+
+/* Toplantı geri sayım kapsülü (uygulama geneli, sağ altta) çubuk varken onun üstünde durur:
+   altında kalan çubuk dokunulamaz olmasın. */
+body:has(.kd-nav) [data-slot="meeting-pill"] {
+  bottom: calc(84px + env(safe-area-inset-bottom));
+}
+@media (max-height: 500px) {
+  body:has(.kd-nav) [data-slot="meeting-pill"] {
+    bottom: calc(68px + env(safe-area-inset-bottom));
+  }
+}

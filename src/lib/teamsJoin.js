@@ -29,18 +29,14 @@ export function teamsAppUrl(joinUrl) {
 }
 
 /**
- * "Katıl" tıklaması: önce Teams masaüstü uygulaması (`msteams:`, Outlook'un
- * yolu). Uygulamanın kurulu olup olmadığı tarayıcıdan güvenilir bilinemiyor;
- * web'i kendiliğinden açmak iki kez katılmaya yol açabilirdi — bu yüzden
- * bildirimde "Tarayıcıda katıl". Cmd/Ctrl/Shift/orta tık eskisi gibi web'de
- * yeni sekme. Firefox bilinmeyen protokolde sayfayı hata sayfasına götürür:
- * orada doğrudan web.
+ * Teams toplantısını masaüstü uygulamasında açar (`msteams:`, Outlook'un yolu). Uygulamanın kurulu
+ * olup olmadığı tarayıcıdan güvenilir bilinemiyor; web'i kendiliğinden açmak iki kez katılmaya yol
+ * açabilirdi — bu yüzden bildirimde "Tarayıcıda katıl". Firefox bilinmeyen protokolde sayfayı hata
+ * sayfasına götürür: orada açmaz (`false`), çağıran web'i açar. Teams linki değilse de `false`.
  */
-export function joinInTeams(e, joinUrl, t) {
+export function openInTeams(joinUrl, t) {
   const app = teamsAppUrl(joinUrl)
-  if (!app || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return false
-  if (/Firefox\//.test(navigator.userAgent)) return false
-  e.preventDefault()
+  if (!app || /Firefox\//.test(navigator.userAgent)) return false
   window.location.href = app
   notify.info(t("teams.opening"), {
     description: t("teams.notOpened"),
@@ -51,4 +47,15 @@ export function joinInTeams(e, joinUrl, t) {
     duration: 9000,
   })
   return true
+}
+
+/**
+ * "Katıl" bağlantısının tıklaması: önce Teams masaüstü uygulaması (`openInTeams`). Cmd/Ctrl/Shift/
+ * orta tık eskisi gibi web'de yeni sekme (bağlantının kendi davranışı).
+ */
+export function joinInTeams(e, joinUrl, t) {
+  if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return false
+  if (!teamsAppUrl(joinUrl) || /Firefox\//.test(navigator.userAgent)) return false
+  e.preventDefault()
+  return openInTeams(joinUrl, t)
 }

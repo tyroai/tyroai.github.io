@@ -1,15 +1,16 @@
 import { useEffect, useState } from "react"
 import { motion } from "motion/react"
-import { HugeiconsIcon } from "@hugeicons/react"
-import ArrowLeft01Icon from "@hugeicons/core-free-icons/ArrowLeft01Icon"
 import { useWhatsNewCardStyle } from "@/hooks/useWhatsNewCardStyle"
 import { useEdgeNotchDesign } from "@/hooks/useEdgeNotchDesign"
 import { useLocale } from "@/hooks/useLocale"
 import { useEdgeNotchOpen } from "@/hooks/useEdgeNotchOpen"
+import { useKadranHome } from "@/hooks/useKadranHome"
 import { NOTCH_COLLAPSED_X, NOTCH_ENTER_X, NOTCH_SHELL_CLASS } from "@/lib/edgeNotchGeometry"
 import { readEdgeNotchOpen, writeEdgeNotchOpen } from "@/lib/edgeNotchState"
 import { onPanelRequest } from "@/lib/panelBus"
 import { cn } from "@/lib/utils"
+import { NotchHandle } from "./notch/NotchHandle"
+import { useHandleActive } from "./notch/useHandleActive"
 import { NotchShell } from "./notch/NotchShell"
 import { NotchSlots } from "./notch/NotchSlots"
 import { useNotchCounts } from "./useNotchCounts"
@@ -75,10 +76,13 @@ export function EdgeNotch({ scope = "pages" }) {
   // Ses · Açık → açık kabuk, gerisi (varsayılan Ses · Çekim) → koyu kabuk.
   const cardStyle = useWhatsNewCardStyle()
   const cardVariant = cardStyle === "speakinglight" ? "light" : "gravity"
-  // Kabuk: Tercihler'den seçilen tasarım (palet · açık cam · palet camı).
-  const design = useEdgeNotchDesign()
+  // Kabuk: Tercihler'den seçilen tasarım (palet · açık cam · palet camı); Anasayfa Kadran'dayken
+  // Kadran kartlarının beyaz camı (kişinin seçimi kayıtta kalır).
+  const chosen = useEdgeNotchDesign()
+  const design = useKadranHome() ? "kadran" : chosen
 
   const counts = useNotchCounts()
+  const [handleActive, handleEvents] = useHandleActive()
 
   return (
     <motion.nav
@@ -98,7 +102,8 @@ export function EdgeNotch({ scope = "pages" }) {
         cardVariant={cardVariant}
         className={cn(NOTCH_SHELL_CLASS, "w-full")}
       >
-        {/* AÇ/KAPA tutamağı — sol kenarın ortasında dikey çizgi; üstüne gelince ok'a dönüyor.
+        {/* AÇ/KAPA tutamağı — sol kenarın ortasında paletin çizgisi; üstüne gelince paletin kapsülüne
+          büyüyüp içinden ok kayar (`notch/NotchHandle`).
           Dokunma hedefi 24×64 (WCAG 2.5.8): 9 px rayın içinde, kalan 15 px rayın dışına, sayfanın
           boş `notch-gutter` şeridine taşar. Çizgi paletin renginde (`--notch-hot-1..3`): kapalı
           çentiği yeniden açmanın tek yolu bu, açık camda da seçilmeli. */}
@@ -107,21 +112,11 @@ export function EdgeNotch({ scope = "pages" }) {
           onClick={() => writeEdgeNotchOpen(!open, scope)}
           aria-label={open ? t("notch.collapse") : t("notch.expand")}
           aria-expanded={open}
-          className="group/handle absolute -left-[0.9375rem] top-1/2 z-10 flex h-16 w-6 -translate-y-1/2 items-center justify-end rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-[var(--notch-focus)]"
+          title={open ? t("notch.collapse") : t("notch.expand")}
+          {...handleEvents}
+          className="group/handle absolute -left-[0.9375rem] top-1/2 z-10 flex h-16 w-6 pointer-coarse:after:absolute pointer-coarse:after:-inset-x-2.5 pointer-coarse:after:inset-y-0 -translate-y-1/2 items-center justify-end rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-[var(--notch-focus)]"
         >
-          <span
-            aria-hidden="true"
-            className="h-7 w-[0.1875rem] rounded-full bg-[linear-gradient(to_bottom,var(--notch-hot-1),var(--notch-hot-2),var(--notch-hot-3))] shadow-[0_0_6px_color-mix(in_oklch,var(--notch-hot-2)_45%,transparent)] transition-all group-hover/handle:h-8 group-hover/handle:opacity-0"
-          />
-          <HugeiconsIcon
-            icon={ArrowLeft01Icon}
-            aria-hidden="true"
-            className={cn(
-              "absolute end-0 size-3.5 text-[var(--notch-hot-2)] opacity-0 transition-opacity group-hover/handle:opacity-90",
-              open && "rotate-180",
-            )}
-            strokeWidth={2.2}
-          />
+          <NotchHandle open={open} active={handleActive} />
         </button>
         <NotchSlots
           side="left"

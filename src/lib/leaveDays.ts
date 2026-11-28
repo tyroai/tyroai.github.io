@@ -153,6 +153,10 @@ export function leaveWorkdays(
   return days
 }
 
+/** Yarım gün seçiliyse süre en çok 0,5 gün (tek günlük izin; ERP de öyle düşer). */
+export const withHalf = (days: number | null, half: unknown): number | null =>
+  days != null && (half === "am" || half === "pm") ? Math.min(days, 0.5) : days
+
 /** Bugün ya da sonrasındaki tatiller (bitmemişler), sırasıyla. */
 export function upcomingHolidays(
   today: Date | number,

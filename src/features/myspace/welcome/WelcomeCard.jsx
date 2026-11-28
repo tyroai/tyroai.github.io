@@ -140,6 +140,12 @@ export function WelcomeCard({
                 <Mark>{firstName}!</Mark>
               </>
             )}
+            {story.cheer && (
+              <span aria-hidden="true" className="welcome-cheer">
+                {" "}
+                {story.cheer}
+              </span>
+            )}
           </h2>
           {current && (
             <button type="button" className="welcome-card__wx" onClick={openWeatherDetail}>

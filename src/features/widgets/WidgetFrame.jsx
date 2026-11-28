@@ -76,7 +76,7 @@ export function FrameAction({ children, className, ...rest }) {
       {...(Tag === "button" ? { type: "button" } : {})}
       {...rest}
       className={cn(
-        "inline-flex h-7 shrink-0 items-center gap-1 rounded-full px-2.5 text-[0.75rem] font-medium text-muted-foreground transition hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40",
+        "relative inline-flex h-7 shrink-0 items-center gap-1 rounded-full px-2.5 pointer-coarse:after:absolute pointer-coarse:after:-inset-y-2.5 pointer-coarse:after:inset-x-0 text-[0.75rem] font-medium text-muted-foreground transition hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40",
         className,
       )}
     >

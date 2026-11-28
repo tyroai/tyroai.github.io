@@ -5,10 +5,8 @@ import { ALL_FAQ } from "@/features/help/helpContent"
 import { OFFICES } from "@/data/offices"
 import { useIsAppAdmin } from "@/hooks/useAuthorizations"
 import { useCompanyDirectory } from "@/hooks/useCompanyDirectory"
-import { useIsInGroup } from "@/hooks/useIsInGroup"
 import { useLocale } from "@/hooks/useLocale"
 import { usePageAccess } from "@/hooks/usePageAccess"
-import { ADMIN_GROUP_ID } from "@/lib/constants"
 import { STATUS } from "@/lib/graph"
 import { getNumberFormat } from "@/lib/intl-cache"
 import { searchOffices } from "@/lib/offices"
@@ -31,7 +29,6 @@ const PEOPLE_MIN = 2
 export function useSpotlightGroups({ open, query, scope }) {
   const { t, locale } = useLocale()
   const { canOpen } = usePageAccess()
-  const inAdminGroup = useIsInGroup(ADMIN_GROUP_ID) === true
   const isAuthzAdmin = useIsAppAdmin() === true
   const q = query.trim()
   const askPeople = open && q.length >= PEOPLE_MIN && wants(scope, "people")
@@ -48,9 +45,7 @@ export function useSpotlightGroups({ open, query, scope }) {
       keys: p.keys,
     })
     const pages = PAGES.filter((p) => canOpen(p.path)).map(page)
-    const admin = ADMIN_PAGES.filter((p) => (p.gate === "group" ? inAdminGroup : isAuthzAdmin)).map(
-      page,
-    )
+    const admin = (isAuthzAdmin ? ADMIN_PAGES : []).map(page)
     const deep = DEEP.filter((d) => canOpen(PAGES.find((p) => p.id === d.page)?.path ?? "/")).map(
       (d) => ({
         ...page(d),
@@ -77,7 +72,7 @@ export function useSpotlightGroups({ open, query, scope }) {
       keys: a.keys,
     }))
     return { pages, admin, deep, external, actions }
-  }, [t, canOpen, inAdminGroup, isAuthzAdmin])
+  }, [t, canOpen, isAuthzAdmin])
 
   const groups = useMemo(() => {
     const on = (kind) => wants(scope, kind)

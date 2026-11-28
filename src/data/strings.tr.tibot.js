@@ -165,7 +165,7 @@ export const strings = {
   "tibot.pace.failed": "Yıl sayıları okunamadı",
   "tibot.pace.retry": "Yeniden dene",
   "tibot.pace.dayAria": "{day}: {n} talep",
-  "tibot.pace.ringAria": "{year}: {done} / {total} — Ticket'ı aç",
+  "tibot.pace.ringAria": "{year}: {done} / {total} — Ticket'u aç",
   "tibot.pace.scope.me": "Ben",
   "tibot.pace.scope.team": "Ekip",
   "tibot.pace.scopeAria": "Kapsam",

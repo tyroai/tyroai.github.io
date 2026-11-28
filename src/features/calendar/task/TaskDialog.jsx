@@ -14,6 +14,7 @@ import { useIsMobile } from "@/hooks/use-mobile"
 import { useLocale } from "@/hooks/useLocale"
 import { TaskFields } from "./TaskFields"
 import { useTaskForm } from "./useTaskForm"
+import "../dialogBase.css"
 import "../meeting/calendarMeeting.css"
 import "./calendarTask.css"
 

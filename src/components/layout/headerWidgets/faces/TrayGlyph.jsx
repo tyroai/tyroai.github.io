@@ -1,4 +1,5 @@
 import { lazy, Suspense } from "react"
+import { IettGlyph } from "./IettLabel"
 import { HugeiconsIcon } from "@hugeicons/react"
 import { useMinuteNow } from "@/features/myspace/useMinuteNow"
 import { RadioOrb } from "@/features/widgets/radio/RadioOrb"
@@ -48,6 +49,7 @@ export function TrayGlyph({ id, live = true, face, badge = false }) {
   if (id === "radio") return <RadioGlyph live={live} />
   if (id === "world-clock") return <ClockGlyph city={face?.city} />
   if (id === "focus-timer") return <TimerGlyph live={live} />
+  if (id === "tyro-iett") return <IettGlyph />
   return <Icon id={id} />
 }
 

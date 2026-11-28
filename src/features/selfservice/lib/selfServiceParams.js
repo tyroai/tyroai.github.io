@@ -6,7 +6,7 @@ import { foldText } from "@/lib/selfServiceStatus"
  * açsın diye her seçim adreste:
  *
  *   view   me (varsayılan) · team            görünüm (Bilgilerim · Ekibim)
- *   tab    leave (varsayılan) · expense · advance · tickets (Ticket Talepler, kitledeyse)
+ *   tab    leave (varsayılan) · expense · advance · delegate (Temsilciler)
  *   year   2026 · all                        dönem; yoksa bu yıl (kayıt yoksa en yeni yıl)
  *   status pending · draft · …              durum kategorisi
  *   f      TR01 · "y.içi konaklama" · fair   sekmeye göre tür: izin türü · masraf kategorisi · avans türü
@@ -17,7 +17,7 @@ import { foldText } from "@/lib/selfServiceStatus"
  * değer (bu sekmede ve dönemde bulunmayan durum ya da tür, dönem dışı ay) "Tümü" sayılır.
  */
 
-export const TAB_IDS = ["leave", "expense", "advance"]
+export const TAB_IDS = ["leave", "expense", "advance", "delegate"]
 export const VIEW_IDS = ["me", "team"]
 export const MONTH_RE = /^(\d{4})-(0[1-9]|1[0-2])$/
 

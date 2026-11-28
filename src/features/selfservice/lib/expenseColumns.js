@@ -5,20 +5,22 @@ import { formErrors } from "@/lib/requestForm"
  * MASRAF IZGARASININ SÜTUNLARI — saf katman (kişinin düzeni `useExpenseColumns`, yerel kayıt).
  *
  * Her sütun bir şablon alanı (`PROMPT_TEMPLATES.expense.slots`). Fiş görselleri sütun değil:
- * ERP'de masrafın başlığına eklenir, kaleme değil. Zorunlu alanlar (`locked`) hep ızgarada:
- * gizlenirse doldurulamaz. Izgarada olmayan isteğe bağlı alanlar kalemin "Ayrıntı"sında durur.
+ * ERP'de masrafın başlığına eklenir, kaleme değil. Zorunlu alanlar (`locked`: tarih, kategori,
+ * açıklama, fiş no, firma adı, tutar) hep ızgarada: gizlenirse doldurulamaz. Izgarada olmayan isteğe bağlı
+ * alanlar kalemin "Ayrıntı"sında durur.
  * Yerleşim: # · sütunlar (kişinin sırası) · eylemler. `min`: sütunun en dar hâli (rem) —
  * ızgaranın en dar genişliği bundan hesaplanır.
  */
 // Varsayılan düzen çok kalem girişine göre: kategori geniş (adlar uzun) ama artan yeri en çok
 // yazılan açıklamayla neredeyse eşit paylaşır; tutar ve para birimi TEK sütun ve hiç daralmaz;
-// fiş no, firma, lokasyon ve kişi sayısı "Ayrıntı"da (menüden sütun olur).
+// lokasyon ve kişi sayısı "Ayrıntı"da (menüden sütun olur). En dar hâller, zorunlu fiş no ve
+// firma sütunlarıyla tablo 1440 px'te özet panelinin yanına sığsın diye (`tableMinRem`).
 export const EXPENSE_COLUMNS = [
   { id: "date", track: "minmax(8.5rem,9.5rem)", min: 8.5, locked: true },
-  { id: "category", track: "minmax(12rem,1.15fr)", min: 12, locked: true },
-  { id: "note", track: "minmax(10rem,1fr)", min: 10 },
-  { id: "receipt", track: "minmax(6.5rem,0.55fr)", min: 6.5, hidden: true },
-  { id: "firm", track: "minmax(8rem,0.8fr)", min: 8, hidden: true },
+  { id: "category", track: "minmax(11rem,1.15fr)", min: 11, locked: true },
+  { id: "note", track: "minmax(6.5rem,1fr)", min: 6.5, locked: true },
+  { id: "receipt", track: "minmax(5.5rem,0.55fr)", min: 5.5, locked: true },
+  { id: "firm", track: "minmax(7rem,0.8fr)", min: 7, locked: true },
   { id: "location", track: "7.5rem", min: 7.5, hidden: true },
   { id: "people", track: "5.5rem", min: 5.5, hidden: true },
   { id: "amount", track: "12.5rem", min: 12.5, locked: true },

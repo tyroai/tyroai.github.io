@@ -1,4 +1,4 @@
-import { InteractionRequiredAuthError } from "@azure/msal-browser"
+import { InteractionRequiredAuthError, InteractionType } from "@azure/msal-browser"
 
 /**
  * "Oturum öldü mü?" — ve öldüyse temiz bir giriş ekranı.
@@ -48,6 +48,44 @@ export function isInteractionRequired(err) {
   return INTERACTION_CODES.has(err.errorCode)
 }
 
+// Yenileme anahtarı bitince MSAL gizli bir çerçeveyle (iframe) sessizce yeniler. Tarayıcı Entra
+// çerezini çerçeveye vermezse (üçüncü taraf çerez engeli, uyuyan sekme) çerçeve dönmez: hata
+// etkileşim kodu değil zaman aşımıdır (5.x'te `timed_out`, eskilerde `monitor_window_timeout`).
+// Sessiz alımda çerçeveye yalnız yenileme anahtarı işe yaramayınca gidilir; yani oturum kişinin
+// dokunuşu olmadan yenilenemez — süre dolmasıyla aynı. Açılır pencerenin zaman aşımı başka şey:
+// bu kodlar yalnız sessiz alımda okunur.
+const SILENT_RENEWAL_CODES = new Set([
+  "timed_out",
+  "monitor_window_timeout",
+  "iframe_closed_prematurely",
+  "redirect_bridge_empty_response",
+])
+
+/** Kapsam onaylı değil (kişi ya da yönetici onayı): yeniden giriş çözmez, oturum sağlam. */
+const CONSENT = /consent_required|AADSTS6500[14]|AADSTS9009[45]/
+export function isConsentMissing(err) {
+  if (!err) return false
+  // `errorCause` ile aynı alanlar: MSAL 5 `message`ı kendi bağlantısıyla değiştiriyor, AADSTS
+  // numarası `errorMessage`ta gelir.
+  const text = [err.errorCode, err.subError, err.errorMessage, err.message].filter(Boolean)
+  return CONSENT.test(text.join(" "))
+}
+
+export function isSilentRenewalFailure(err) {
+  return Boolean(err) && SILENT_RENEWAL_CODES.has(err.errorCode)
+}
+
+/**
+ * MSAL'in "token alınamadı" olayı oturumun düştüğünü mü söylüyor: etkileşim isteyen hata ya da
+ * sessiz alımda gizli çerçevenin dönmemesi (`isSilentRenewalFailure`).
+ */
+export function signalsExpiry(error, interactionType) {
+  return (
+    isInteractionRequired(error) ||
+    (interactionType === InteractionType.Silent && isSilentRenewalFailure(error))
+  )
+}
+
 // Girişin kendi kapsamı — `loginRequest`'i OLDUĞU GİBİ geçirmiyoruz: içinde
 // `prompt: "select_account"` ve `extraScopesToConsent` var, ikisi de sessiz
 // alımın işi değil.
@@ -77,28 +115,40 @@ const PROBE_SCOPES = ["User.Read"]
  * Açılış tarafı sınırı kendi çağrısında koyar — bkz. `src/main.jsx`.
  */
 export async function isSessionAlive(instance) {
+  return (await probeSession(instance)) !== "dead"
+}
+
+/**
+ * Üç cevaplı yoklama: `"alive"`, `"dead"` (etkileşim gereken hata) ya da `"unknown"` (çevrimdışı,
+ * ağ ya da sunucu hatası). Çalışırken şerit (`lib/sessionHealth`) "bilinmiyor"u ayırır: uykudan
+ * dönüşte ağ hazır olmadan sorulan soru "yaşıyor" sayılıp bir daha sorulmuyordu.
+ */
+export async function probeSession(instance, scopes = PROBE_SCOPES) {
   const account = instance.getActiveAccount() ?? instance.getAllAccounts()[0]
-  if (!account) return true // doğrulanacak oturum yok
-  if (typeof navigator !== "undefined" && navigator.onLine === false) return true
+  if (!account) return "alive" // doğrulanacak oturum yok
+  if (typeof navigator !== "undefined" && navigator.onLine === false) return "unknown"
 
   try {
     await instance.acquireTokenSilent({
-      scopes: PROBE_SCOPES,
+      scopes,
       account,
       forceRefresh: true,
     })
-    return true
+    return "alive"
   } catch (err) {
-    if (!isInteractionRequired(err)) {
+    // Onaysız kapsam (kişi ya da yönetici onaylamamış) oturumun ölümü değil: şerit açılmaz.
+    if (isConsentMissing(err)) return "unknown"
+    // Yoklama sessiz alımdır: gizli çerçevenin dönmemesi de ölü oturum (`isSilentRenewalFailure`).
+    if (!isInteractionRequired(err) && !isSilentRenewalFailure(err)) {
       // Ağ hatası, sunucu hatası, bilinmeyen — dokunma.
       console.info(
         "[session] belirteç tazelenemedi ama süre dolması değil:",
         err?.errorCode || err?.message || err,
       )
-      return true
+      return "unknown"
     }
     console.info("[session] yenileme belirteci ölü:", err?.errorCode || err?.message)
-    return false
+    return "dead"
   }
 }
 

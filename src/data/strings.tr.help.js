@@ -10,7 +10,7 @@ export const strings = {
     "Asistanlar ve AI ürünleri, yöneticinin senin için tanımladığı uygulama listesine göre açılır; listende yoksa kilitli görünür. Anasayfa'da kartının Erişim iste düğmesine bas ve nedenini yaz; durumu Profilim › Erişim'de görürsün.",
   "help.faq.q2": "Profilim'de Katalog bölümünü göremiyorum.",
   "help.faq.a2":
-    "Katalog düzenleme (asistanlar, AI ürünleri, iş uygulamaları) yönetici grubuna açıktır. Kendi durumunu Profilim › Erişim'de görebilirsin.",
+    "Katalog düzenleme (asistanlar, AI ürünleri, iş uygulamaları) uygulama yöneticilerine açıktır. Kendi durumunu Profilim › Erişim'de görebilirsin.",
   "help.faq.q3": "Tanımlar ve tercihlerim nerede saklanıyor?",
   "help.faq.a3":
     "Asistan ve uygulama kataloğu Dataverse'te durur — herkes aynı listeyi görür. Mod, tema, dil ve favoriler yalnızca bu tarayıcıda (localStorage); dökümü Profilim › Bu tarayıcı bölümünde. Posta, takvim ve dosya içerikleri yalnızca bellekte tutulur ve çıkışta silinir.",
@@ -61,9 +61,9 @@ export const strings = {
   "help.faq.q13": "Keşfet'te ne görürüm?",
   "help.faq.a13":
     "Sana özel iş bildirimlerini tek akışta. Bul'da kişileri, ofisleri, son dosyalarını ve e-posta eklerini ararsın; eke basınca önizleme açılır. Gönderiyi beğenebilir, paylaşabilir ya da kaydedebilirsin.",
-  "help.faq.q14": "To-Do, Microsoft To Do ile aynı mı?",
+  "help.faq.q14": "Görevler, Microsoft To Do ile aynı mı?",
   "help.faq.a14":
-    "Evet. To-Do sayfası Microsoft To Do listelerini kullanır; burada eklediğin ya da tamamladığın görev Outlook ve Teams'teki To Do'da da görünür.",
+    "Evet. Görevler sayfası Microsoft To Do listelerini kullanır; burada eklediğin ya da tamamladığın görev Outlook ve Teams'teki To Do'da da görünür.",
   "help.faq.q15": "“Oturumunun süresi doldu” uyarısı ne demek?",
   "help.faq.a15":
     "Güvenlik gereği oturum belirli aralıklarla yenilenir. Uyarıdaki Yeniden giriş yap düğmesine bas; çoğu zaman şifre sormadan, kaldığın yerden devam edersin.",
@@ -203,7 +203,7 @@ export const strings = {
     "Soru kutusuna yaz (Enter gönderir, Shift+Enter yeni satır) ya da hazır istemlerden birine bas. Günün özeti, Haftalık özet ve İzin bakiyem metni kutuya doldurur; İzin talebi, Masraf girişi ve İş avansı tarih, tür ve tutarı cümlenin içinden seçtirir. Soru yan sohbet panelinde cevaplanır; sayfan yerinde kalır.",
   "help.fn.home.focus.title": "Bugünün görevleri",
   "help.fn.home.focus.body":
-    "Bugünün görevleri Microsoft To Do'dan gelir: alana yaz, Enter ile bugüne ekle (birden çok satır yapıştırırsan her satır ayrı iş olur). To-Do'da aç tam sayfaya götürür. Kart varsayılanda yok; Anasayfayı düzenle ile eklenir.",
+    "Bugünün görevleri Microsoft To Do'dan gelir: alana yaz, Enter ile bugüne ekle (birden çok satır yapıştırırsan her satır ayrı iş olur). Görevler'de aç tam sayfaya götürür. Kart varsayılanda yok; Anasayfayı düzenle ile eklenir.",
   "help.fn.home.apps.title": "Uygulamalar ve favoriler",
   "help.fn.home.apps.body":
     "Bugün neyle başlayalım? bölümü AI Asistanlar, AI Çözümler ve İş Uygulamaları'nı gösterir. Kartın kalbine basarak favorilerine ekle; Favorilerim düğmesi yalnız favori kartları gösterir, favoriler kenar çubuğunda da durur.",
@@ -243,7 +243,7 @@ export const strings = {
     "Popüler'in tepesindeki şeritte bugünün doğum günleri, iş yıl dönümleri ve aramıza yeni katılanlar durur; ekibindekiler (yöneticin, ekip arkadaşların, sana bağlı olanlar) en önde ve yeşil halkalı. Bir hikâyeye basınca görüntüleyici açılır: masaüstünde ← → gezer, Esc kapatır; telefonda tam ekrandır, sağa dokunmak sonrakine, sola dokunmak öncekine geçer, basılı tutmak duraklatır, aşağı çekmek kapatır. Doğum gününü kutla Teams, Outlook ya da WhatsApp'ta hazır mesajla açılır, göndermeyi sen yaparsın.",
   "help.fn.feed.forYou.title": "Sana özel",
   "help.fn.feed.forYou.body":
-    "Outlook'ta sabitlediğin, bayrak koyduğun ve yüksek önemle gelen son 30 günün postaları Sabitlenmiş · Bayraklı · Yüksek önem şeritlerinde. To-Do'ya ekle postayı göreve çevirir (postaya dokunmaz).",
+    "Outlook'ta sabitlediğin, bayrak koyduğun ve yüksek önemle gelen son 30 günün postaları Sabitlenmiş · Bayraklı · Yüksek önem şeritlerinde. Görevler'e ekle postayı göreve çevirir (postaya dokunmaz).",
   "help.fn.feed.files.title": "Bul",
   "help.fn.feed.files.body":
     "Kişi, ofis ya da dosya ara (/ kutuya atlar). Kişiler'de ad, unvan, departman, ofis ya da telefonla bulursun; Ofisler'de adres, harita ve yol tarifi var. Dosyalar için Tümü · OneDrive · SharePoint · Şirket · E-posta ekleri ve Tür · Tarih · Kişi filtreleri; satıra basınca önizleme açılır.",
@@ -261,42 +261,20 @@ export const strings = {
     "Evet. Bul'da kaynak olarak E-posta ekleri'ni seç ya da Tümü'nde ararken üstteki E-posta eklerinde bandına bak; satıra basınca önizleme açılır. Office dosyalarında yazı ve tablo görünür, biçim ve resim görünmez.",
   "help.faq.q48": "Bayrak koyduğum postaları nerede görürüm?",
   "help.faq.a48":
-    "Sana özel sekmesinde: Sabitlenmiş · Bayraklı · Yüksek önem. Bayraklı ve yüksek önemli postalar Popüler'de de Sana özel etiketiyle akar. To-Do'ya ekle bir görev açar, postanı değiştirmez.",
+    "Sana özel sekmesinde: Sabitlenmiş · Bayraklı · Yüksek önem. Bayraklı ve yüksek önemli postalar Popüler'de de Sana özel etiketiyle akar. Görevler'e ekle bir görev açar, postanı değiştirmez.",
   "help.faq.q49": "Beğenimi başkaları görür mü?",
   "help.faq.a49":
     "Hayır: Beğen yalnız sana görünür, bu tarayıcıda saklanır ve sayaç yoktur. Kaydet ise gönderiyi To Do'ya “sonra oku” görevi olarak yazar; bildirimdeki Geri al ile kaldırabilirsin.",
-  "help.pages.calendar.title": "Takvim",
-  "help.pages.calendar.what":
-    "Outlook toplantıların, To Do görevlerin, izinlerin, ekibinin izinleri, kutlamalar ve resmî tatiller tek sayfada.",
-  "help.pages.calendar.open": "Takvimi aç",
-  "help.fn.calendar.views.title": "Gün, hafta, ay",
-  "help.fn.calendar.views.body":
-    "Sayfa bugünün haftasıyla açılır; mesai saatleri (08:00–17:30) tek bakışta görünür. Bugün, oklar ve Gün · Hafta · Ay ile gez; Yenile bütün kaynakları yeniden okur.",
-  "help.fn.calendar.new.title": "Yeni toplantı, görev, izin",
-  "help.fn.calendar.new.body":
-    "Yeni ya da boş bir saate bas: toplantı penceresinde zorunlu ve isteğe bağlı katılımcıları, müsaitliklerini ve ilk ortak boşluğu görürsün; görevde liste, son tarih ve adımlar; izin talebi takvimden ayrılmadan açılır.",
-  "help.fn.calendar.narrate.title": "Anlat",
-  "help.fn.calendar.narrate.body":
-    "Yeni menüsünün ilk satırına bir cümle yaz: “yarın 14:00 Ahmet ile bütçe toplantısı”, “cuma izinliyim”, “perşembeye kadar raporu gönder”. Doğru form dolu açılır.",
-  "help.fn.calendar.summary.title": "Takvim özeti",
-  "help.fn.calendar.summary.body":
-    "Sağdaki özet görünen döneme göre sayar: toplantılar, görevler, izinler, kutlamalar, tatiller. Bir maddenin üstüne gel: liste açılır, birine basınca ayrıntısı gelir.",
-  "help.fn.calendar.shared.title": "Paylaşılan takvimler",
-  "help.fn.calendar.shared.body":
-    "Kişi ekle ile seninle takvimini paylaşan iş arkadaşlarını ekle; her biri kendi renginde ayrı bir katman. Adına basınca gizlenir, ✕ çıkarır.",
-  "help.fn.calendar.leave.title": "İzinler ve ekip",
-  "help.fn.calendar.leave.body":
-    "Kendi izinlerin Self Servis'teki gibi çalışır; ekibinin izinleri türü yazılmadan “İzinde” görünür. Resmî tatil mesai boyunca, arife öğleden sonra blok olarak çizilir.",
-  "help.faq.q56": "Takvimde bir katman “okunamadı” diyor.",
+  "help.faq.q56": "Planlama'da hafta sonu neden görünmüyor?",
   "help.faq.a56":
-    "O kaynağı (Outlook, To Do ya da ERP) şu an okuyamadık; çipteki ⓘ nedeni söyler. Yenile'ye bas; sürerse ⓘ'deki kodu BT'ye ilet.",
-  "help.faq.q57": "Takvimde oluşturduğum toplantı Outlook'ta görünür mü?",
+    "Hafta sonu yalnız o gün bir kaydın (toplantı, görev, kutlama, tatil) varsa açılır; boş Cumartesi ve Pazar yer kaplamasın diye gizlenir.",
+  "help.faq.q57": "Planlama'da oluşturduğum toplantı Outlook'ta görünür mü?",
   "help.faq.a57":
     "Evet. Toplantı doğrudan Outlook takvimine yazılır ve davetler gider; Teams açıksa katılım bağlantısı da eklenir. İlk seferde Microsoft bir kez takvim izni isteyebilir.",
-  "help.pages.todo.title": "To-Do",
+  "help.pages.todo.title": "Görevler",
   "help.pages.todo.what":
     "Microsoft To Do görevlerini TYRO'dan çıkmadan ekler, tamamlar, planlar ve ayrıntılandırırsın; Bugün görünümü Anasayfa'daki Bugünün görevleriyle aynı görevleri gösterir.",
-  "help.pages.todo.open": "To-Do'yu aç",
+  "help.pages.todo.open": "Görevler'i aç",
   "help.fn.todo.add.title": "Görev ekleme",
   "help.fn.todo.add.body":
     "Listenin üstündeki Görev ekle çubuğuna yaz, Enter ya da Ekle'ye bas; çubukta son tarih ve önemli işareti de var. Varsayılan tarih ve liste açık görünümden gelir: Bugün'de tarih bugün, Önemli'de yıldızlı.",
@@ -333,7 +311,7 @@ export const strings = {
   "help.pages.chat.open": "Sohbeti aç",
   "help.fn.chat.open.title": "Sayfa mı, yan panel mi",
   "help.fn.chat.open.body":
-    "Header'ın sağ ucundaki robot simgeli düğme sohbeti sayfanın yanında açar; kenar çubuğundaki Chat ve Yeni sohbet tam sayfada açar. Panelde Tam ekranda aç, genişlik tutamağı ve Paneli kapat var; Esc kapatır. Yanıt akarken sayfa değiştirsen kesilmez.",
+    "Header'ın sağ ucundaki TYRO küresi sohbeti sayfanın yanında açar; kenar çubuğundaki Chat ve Yeni sohbet tam sayfada açar. Panelde Tam ekranda aç, genişlik tutamağı ve Paneli kapat var; Esc kapatır. Yanıt akarken sayfa değiştirsen kesilmez.",
   "help.fn.chat.assistant.title": "Asistan seçme",
   "help.fn.chat.assistant.body":
     "Yazı alanının altındaki asistan hapından asistanı seç; kilitli asistan soluktur ve seçilemez. Hiç açık asistanın yoksa ekranda Henüz açabileceğin bir asistan yok kartı çıkar; erişimi Anasayfa'daki kartından istersin.",
@@ -423,7 +401,7 @@ export const strings = {
     "Katalog, yetki listeleri ve erişim talepleri Dataverse'te durur (herkes aynısını görür); posta, takvim, dosyalar ve To Do canlı okunur, yalnız bellekte kalır ve çıkışta silinir; tema, palet, dil, favoriler ve düzenler yalnız bu tarayıcıdadır. Dökümü Profilim › Bu tarayıcı'da.",
   "help.fn.general.sidebar.title": "Kenar çubuğu",
   "help.fn.general.sidebar.body":
-    "Yeni sohbet, çalışma alanı sayfaları (Anasayfa, Self Servis, Keşfet, To-Do, Chat), favoriler ve uygulamalar; en altta kullanıcı menüsü. Yan paneli aç/kapat düğmesi ya da Ctrl/⌘+B daraltır; telefonda çekmece olarak açılır ve bir satıra basınca kapanır.",
+    "Yeni sohbet, çalışma alanı sayfaları (Anasayfa, Self Servis, Keşfet, Görevler, Chat), favoriler ve uygulamalar; en altta kullanıcı menüsü. Yan paneli aç/kapat düğmesi ya da Ctrl/⌘+B daraltır; telefonda çekmece olarak açılır ve bir satıra basınca kapanır.",
   "help.faq.q41": "iPhone'da uygulamayı nasıl kurarım, bildirim neden gelmiyor?",
   "help.faq.a41":
     "Safari'de Paylaş › Ana Ekrana Ekle'yi kullan. iPhone ve iPad'de bildirimler yalnız ana ekrandan açılan uygulamada çalışır; bildirim izni de cihaz başınadır, bu yüzden telefonda ayrıca vermen gerekir (Profilim › Bildirimler).",
@@ -448,16 +426,16 @@ export const strings = {
     "Uygulamalar sekmesinde bir uygulamaya bas: bekleyen talepleri, Erişimi olanlar'ı ve Erişim ver düğmesini görürsün. Kullanıcılar'da göster listeyi o uygulamaya göre filtreler.",
   "help.fn.security.system.title": "Sistem dökümü",
   "help.fn.security.system.body":
-    "Sistem sekmesi salt okunurdur: Entra, Dataverse ve Copilot Studio erişim durumunu gösterir; Dökümü kopyala destek için panoya alır. Açmak için Entra yönetici grubunda olman gerekir.",
+    "Sistem sekmesi salt okunurdur: Entra, Dataverse ve Copilot Studio erişim durumunu gösterir; Dökümü kopyala destek için panoya alır. Uygulama yöneticilerine açıktır.",
   "help.faq.q42": "Yeni gelen çalışan asistanı göremiyor.",
   "help.faq.a42":
     "Güvenlik › Kullanıcılar'da kişiyi ara. Kaydı yoksa Kullanıcı ekle ile giriş adresiyle ekle (adres posta adresinden farklı olabilir); varsa ayrıntıda uygulamayı işaretleyip Kaydet'e bas.",
   "help.faq.q43": "Sistem sekmesi açılmıyor.",
   "help.faq.a43":
-    "Sistem ayrı bir kapıya bağlı: uygulama yöneticisi olmak yetmez, Entra yönetici grubunda olman gerekir. Üyeliğini Profilim › Erişim › Teşhis bilgisi'nde görebilirsin.",
+    "Sistem sekmesi uygulama yöneticilerine açılır (Güvenlik › Yetkiler'de Yönetici işaretli kişiler). Durumunu Profilim › Erişim'de görebilirsin.",
   "help.pages.catalog.title": "Katalog",
   "help.pages.catalog.what":
-    "Asistanları, AI ürünlerini ve iş uygulamalarını ekler, düzenler, sıralar, gizler ya da silersin; değişiklik herkes için geçerlidir. Yalnız yönetici grubuna açıktır.",
+    "Asistanları, AI ürünlerini ve iş uygulamalarını ekler, düzenler, sıralar, gizler ya da silersin; değişiklik herkes için geçerlidir. Yalnız uygulama yöneticilerine açıktır.",
   "help.pages.catalog.open": "Katalog'u aç",
   "help.fn.catalog.edit.title": "Kaydı bulma ve düzenleme",
   "help.fn.catalog.edit.body":
@@ -478,6 +456,10 @@ export const strings = {
   "help.pages.widgets.what":
     "Anasayfa'nın deneme kopyası: yeni kartları önce burada dener, düzeni kendin kurarsın. Menüde yok, /widgets adresiyle açılır; yalnız uygulama yöneticilerine açıktır.",
   "help.pages.widgets.open": "Pano'yu aç",
+  "help.pages.plan.title": "Planlama",
+  "help.pages.plan.what":
+    "Haftanın yükü, günün işleri ve yer bekleyen görevler tek sayfada: Outlook toplantıları, To Do görevleri, izinlerin, ekibinin izinleri, kutlamalar ve resmî tatiller.",
+  "help.pages.plan.open": "Planlama'yı aç",
   "help.fn.widgets.edit.title": "Düzenleme kipi",
   "help.fn.widgets.edit.body":
     "Header'daki Panoyu düzenle düğmesiyle düzenlemeyi aç; üstteki çubukta Widget ekle, Varsayılana dön ve Bitti var. Her kartın şeridinden sürükle, genişlet ya da kaldır.",
@@ -498,10 +480,28 @@ export const strings = {
     "TYRO'ya gönder talebi sohbette İK asistanına yollar; asistanın özetini orada onaylaman gerekir, kayıt ancak sonra ERP'ye işlenir ve yansıması dakikalar sürebilir. Sayfa kendiliğinden bakar (“Talebin TYRO'da. ERP'ye yansıyınca burada görünür”); hemen görmek için Kayıtları yenile'ye bas.",
   "help.fn.home.brief.title": "TYRO brifingi",
   "help.fn.home.brief.body":
-    "TYRO brifingi öncelik sırasıyla en çok üç satır gösterir: yanıt bekleyen davetler (Yanıtla), bugün okunmamış posta (Aç), açık işler (To-Do) ve Keşfet'teki yeni bildirimler (Gör). Sıfır olan satır çizilmez; sayıya basınca ilk üç kayıt açılır.",
+    "TYRO brifingi öncelik sırasıyla en çok üç satır gösterir: yanıt bekleyen davetler (Yanıtla), bugün okunmamış posta (Aç), açık işler (Görevler) ve Keşfet'teki yeni bildirimler (Gör). Sıfır olan satır çizilmez; sayıya basınca ilk üç kayıt açılır.",
   "help.fn.home.meeting.title": "Toplantılar ve ritim",
   "help.fn.home.meeting.body":
     "Sıradaki toplantın kartı başlamasına kalan süreyi gösterir: çevrim içiyse Katıl, yüz yüzeyse Yol tarifi, yanında Özet (üstüne gelince TYRO ile Hazırlan) düğmesi var. Toplantı ritmin haftanın gün gün toplantı yükünü gösterir; geçmiş Teams toplantısında Sohbet ve Özet açılır.",
+  "help.fn.plan.views.title": "Liste ve takvim",
+  "help.fn.plan.views.body":
+    "Liste gün gün sıralar, Takvim saat ızgarasında gösterir; son seçtiğin hatırlanır. Gün · Hafta · Ay ve oklarla gez (klavyede ← →, T bugün, G · H · A). Hafta sonu yalnız kaydı varsa görünür.",
+  "help.fn.plan.new.title": "Yeni toplantı ve görev",
+  "help.fn.plan.new.body":
+    "Oluştur düğmeleriyle ya da takvimde boş bir saate basıp toplantı veya görev ekle; Odak boş bir saate odak zamanı koyar. İzin talebi Self Servis'te açılır.",
+  "help.fn.plan.narrate.title": "Anlat",
+  "help.fn.plan.narrate.body":
+    "Anlat'a bir cümle yaz: “yarın 14:00 Ahmet ile bütçe toplantısı”, “perşembeye kadar raporu gönder”. Doğru pencere dolu açılır.",
+  "help.fn.plan.summary.title": "TYRO paneli",
+  "help.fn.plan.summary.body":
+    "Sağdaki panel haftanı özetler: en yoğun gün, en uzun boşluk, geciken görevler ve senin için önerdiği saatler. Bir maddeye basınca o güne ya da listeye gider.",
+  "help.fn.plan.leave.title": "İzinler ve tatiller",
+  "help.fn.plan.leave.body":
+    "Self Servis'teki izinlerin listede ve takvimde görünür, onaydakiler kesik çizgili; basınca ayrıntısı açılır. Ekibinin izinleri ve kutlamalar günün başında; resmî tatil mesai boyunca bant olarak çizilir.",
+  "help.fn.plan.search.title": "Arama",
+  "help.fn.plan.search.body":
+    "Listede / ile aramaya geç: toplantı, görev, kişi ya da yer yaz; görünen dönemin tamamında aranır.",
   "help.faq.q47": "Hazır istemlere basınca soru hemen gidiyor mu?",
   "help.faq.a47":
     "Hayır. Günün özeti, Haftalık özet ve İzin bakiyem metni kutuya doldurur; Enter ya da TYRO'ya gönder ile sen gönderirsin. İzin talebi, Masraf girişi ve İş avansı boşluklu cümle açar: alanları seç, gönder; cevap yandaki sohbet panelinde gelir.",

@@ -73,6 +73,26 @@
   border-color: color-mix(in oklab, var(--danger) 36%, transparent);
 }
 
+/* Telefon: alan kutuları gölgesiz; zorunlu boş alan dinlenirken nötr (eksik, ileri basınca
+   `aria-invalid` ile kırmızı). Kalabalık, kutuların gölgesi ve kırmızı çerçevelerinden geliyordu. */
+@media (pointer: coarse) {
+  .req-form .req-ctl,
+  .req-form [data-ms-root]:not([data-morph-open]) [data-ms-shape] {
+    box-shadow: none;
+  }
+  .req-form
+    [data-field="need"]
+    .req-ctl:not(:focus):not([aria-expanded="true"]):not([aria-invalid="true"]) {
+    border-color: color-mix(in oklab, var(--foreground) 11%, transparent);
+  }
+  .req-form
+    [data-field="need"]
+    > [data-ms-root]:not([data-morph-open]):not([data-invalid])
+    [data-ms-shape]:not(:has([data-ms-trigger]:focus-visible))::after {
+    border-color: color-mix(in oklab, var(--foreground) 11%, transparent);
+  }
+}
+
 /* Masrafın gözden geçirmesi: geniş formda solda fiş, sağda özet (imzala & gönder penceresinin
    önizleme düzeni); dar formda yalnız özet. Kapsayıcı, formun kendisi (`@container/form`). */
 @container form (min-width: 60rem) {

@@ -1,6 +1,7 @@
 import { formatMoney, parseAmount as readAmount } from "@/lib/amountParse"
 import { SELF, titleOf } from "@/lib/expenseHead"
 import { optionLabel, PROMPT_TEMPLATES } from "@/lib/promptTemplates"
+import { withHalf } from "@/lib/leaveDays"
 import { leaveWorkdays } from "@/lib/requestForm"
 import { number, range } from "../kinds"
 import { capFirst } from "./formUi"
@@ -24,12 +25,16 @@ export const leaveKindLabel = (t, locale, kind) => label(t, locale, "leaveReques
 export function requestCard(kind, { t, locale, form, owners = [], me = null, balance = null }) {
   const v = form.values
   if (kind === "leave") {
-    const days = leaveWorkdays(v.start, v.end)
+    const days = withHalf(leaveWorkdays(v.start, v.end), v.half)
     const remain = v.kind === "annual" ? (balance?.remain ?? null) : null
     return {
       kind,
       facts: [
-        line([label(t, locale, "leaveRequest", "kind", v.kind), range(v.start, v.end, locale)]),
+        line([
+          label(t, locale, "leaveRequest", "kind", v.kind),
+          range(v.start, v.end, locale),
+          v.half && label(t, locale, "leaveRequest", "half", v.half),
+        ]),
         line([
           days != null && `${number(days, locale)} ${t("selfService.form.workdays")}`,
           days != null &&

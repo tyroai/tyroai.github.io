@@ -17,16 +17,11 @@ const FIELDS = formFields("expense", EXPENSE_ROW_OMIT).extra.filter((f) =>
   LINE_DETAILS.includes(f.name),
 )
 const LOCATION = FIELDS.find((f) => f.name === "location").slot
-// Yazı alanları: fiş no ve firma serbest metin, kişi sayısı tam sayı (tablodaki sınırlarla aynı).
-const TEXT = {
-  receipt: { maxLength: 40, spellCheck: false },
-  firm: { maxLength: 120, spellCheck: true },
-  people: { maxLength: 3, spellCheck: false, numeric: true },
-}
+// Yazı alanı: kişi sayısı tam sayı (tablodaki sınırla aynı).
+const TEXT = { people: { maxLength: 3, spellCheck: false, numeric: true } }
 
-/** Doldurulan ayrıntının kısa metni: "Fiş no 0042" · "Kızılay Otel" · "Yurtdışı" · "Kişi sayısı: 3". */
+/** Doldurulan ayrıntının kısa metni: "Yurtdışı" · "Kişi sayısı: 3". */
 function detailText(t, locale, name, value) {
-  if (name === "receipt") return t("selfService.expense.receiptNo", { no: value })
   if (name === "location") return capFirst(optionLabel(t, LOCATION, value), locale)
   if (name === "people") return `${capFirst(t("myspace.slot.people"), locale)}: ${value}`
   return value
@@ -89,8 +84,9 @@ function Choice({ id, labelId, value, onChange }) {
 }
 
 /**
- * Kalemin "Ayrıntı"sı: fiş no, firma adı, lokasyon, kişi sayısı. Kapalıyken düğme ne olduğunu
- * söyler ("Ayrıntı ekle · fiş no, firma adı…"; doluysa "Ayrıntı (2) · Fiş no 0042 · …"). Açıkken
+ * Kalemin "Ayrıntı"sı: lokasyon, kişi sayısı (fiş no ve firma adı zorunlu, ana alanlarda). Kapalıyken
+ * düğme ne olduğunu söyler ("Ayrıntı ekle · lokasyon, kişi sayısı"; doluysa "Ayrıntı (1) · Yurtdışı").
+ * Açıkken
  * aynı gruplu liste, genişte iki sütun. Varsayılanlar görünür (`withDefaults`: lokasyon
  * kategoriden seçili, kişi sayısı "1" yer tutucuda — dokunup yazılan rakam onun yanına eklenmez)
  * ama yalnız kişi değiştirince yazılır. `forced`: hata yüzünden açık.

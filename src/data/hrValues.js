@@ -3,7 +3,8 @@
  *  İK DEĞER LİSTELERİ — Akışım'ın "Masraf gir" · "Avans gir" şablonları
  * ═══════════════════════════════════════════════════════════════════════
  *
- * Kaynak: `tyro-hr-mcp` › `src/tyro_hr_mcp/tools/hr.py` (commit 07c839a) —
+ * Kaynak: `tyro-hr-mcp` › `src/tyro_hr_mcp/tools/hr.py` (commit 07c839a; şirketler
+ * 61857e2 — ERP'de sonradan açılan TUSA · ALAM · NALN · SROZ · VPAS eklendi) —
  * `_EXPENSE_CATEGORY_PAIRS`, `_COMPANIES`, `_CASH_ADVANCE_PURPOSES`,
  * `_PAYMENT_MODES` ve `create_cash_advance`in para birimi listesi. Tarayıcı
  * MCP'ye doğrudan soramıyor (araç Copilot Studio'nun arkasında), o yüzden
@@ -28,7 +29,7 @@
 /**
  * Masraf kategorileri — `[başlık, ERP değeri]`, MCP'nin sırası (yurtiçi/yurtdışı seyahat başta).
  * Sohbet şablonu BAŞLIĞI gönderir (MCP onu ERP değerine çevirir); ERP'den okunan masraf
- * satırında ise DEĞER gelir (`mserp_costtype`) — Self Servis başlığı bu eşlemeyle bulur.
+ * satırında ise DEĞER gelir (kalemin `category` alanı) — Self Servis başlığı bu eşlemeyle bulur.
  * Değerler tyroHR'nin kategori listesiyle (`TYROExpenseEntry` konusu) birebir.
  */
 export const EXPENSE_CATEGORY_PAIRS = [
@@ -91,7 +92,7 @@ export const EXPENSE_CATEGORY_PAIRS = [
 /** Kategori başlıkları — sohbet şablonunun seçicisi. */
 export const EXPENSE_CATEGORIES = EXPENSE_CATEGORY_PAIRS.map(([title]) => title)
 
-/** Yansıtma şirketleri — kod → ERP unvanı (HRMS ve DARA MCP'de de dışarıda). */
+/** Yansıtma şirketleri — kod → ERP unvanı (DAT, HRMS ve DARA MCP'de de dışarıda). */
 export const COMPANIES = {
   "TYAG": "TYRO TARIM ÜRÜNLERİ TİCARET ANONİM ŞİRKETİ",
   "TYEN": "TYRO ENERJİ ÜRETİM ANONİM ŞİRKETİ",

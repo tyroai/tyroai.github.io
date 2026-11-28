@@ -2,7 +2,7 @@
  * Yeni toplantı penceresi (`MeetingDialog`): Self Servis'in alan karosu dili (`FieldTile`, ✓ ve kırmızı
  * çerçeve durumları), sakin ve hafif. DÜZ CSS: Tailwind'e sınıf eklenmez (bütçe dolu). Renk ve çizgi
  * değişkenleri ile kategori tonları `.cal-pop` (pencere) ve `.cal-sheet-body` (telefon çekmecesi)
- * kökünden gelir (`calendar.css`); pencere portalda, sayfanın dışında.
+ * kökünden gelir (`dialogBase.css`); pencere portalda, sayfanın dışında.
  */
 
 /* ── Pencere: başlık, kayan gövde, alt şerit ─────────────────────────────────────────────────── */
@@ -229,5 +229,41 @@ textarea.cal-meet-input {
   .cal-switch::after,
   .cal-meet-chip {
     transition: none;
+  }
+}
+
+/* Form ve yan çizelge: geniş ekranda yan yana (pencere genişler), darda çizelge gizli. */
+.cal-meet-body {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+}
+.cal-meet-body > .cal-meet-scroll {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+.cal-meet-body > .mt {
+  display: none;
+}
+@media (min-width: 64rem) {
+  .cal-pop.cal-meet {
+    width: min(62rem, calc(100vw - 2rem));
+    max-width: min(62rem, calc(100vw - 2rem));
+  }
+  .cal-meet-body > .mt {
+    display: flex;
+    width: 23rem;
+    flex: none;
+  }
+}
+@media (min-width: 80rem) {
+  .cal-pop.cal-meet {
+    width: 68rem;
+    max-width: 68rem;
+    height: min(48rem, calc(100dvh - 2rem));
+    max-height: min(48rem, calc(100dvh - 2rem));
+  }
+  .cal-meet-body > .mt {
+    width: 28rem;
   }
 }

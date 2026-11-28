@@ -26,6 +26,7 @@ export function MeetingCountdownPill({ alert }) {
   return (
     <div
       ref={ref}
+      data-slot="meeting-pill"
       className={cn(
         "fixed bottom-6 end-6 z-50 flex items-center gap-3 rounded-2xl bg-popover/95 p-2.5 pe-3 shadow-xl ring-1 backdrop-blur",
         final ? "ring-orange-500/60" : "ring-border",

@@ -74,7 +74,7 @@ export function AmountHero({ form, idBase, field }) {
       </div>
       <div
         data-field={state ?? undefined}
-        className="req-tile relative flex h-16 items-center gap-2 rounded-2xl pe-2 ps-4 has-[[data-morph-open]]:z-30 pointer-coarse:h-14"
+        className="req-tile relative flex h-16 items-center gap-2 rounded-2xl pe-2 ps-4 has-[[data-morph-open]]:z-30 pointer-coarse:h-[3.25rem] pointer-coarse:rounded-tile pointer-coarse:ps-3"
       >
         <input
           id={id}
@@ -95,7 +95,7 @@ export function AmountHero({ form, idBase, field }) {
           aria-labelledby={labelId}
           aria-invalid={err ? true : undefined}
           aria-describedby={err ? errorId : echo ? echoId : undefined}
-          className="no-ios-zoom min-w-0 flex-1 bg-transparent text-[2rem] font-semibold tracking-[-0.02em] tabular-nums outline-none placeholder:text-muted-foreground/40 pointer-coarse:text-[1.75rem]"
+          className="no-ios-zoom min-w-0 flex-1 bg-transparent text-[2rem] font-semibold tracking-[-0.02em] tabular-nums outline-none placeholder:text-muted-foreground/40 pointer-coarse:text-[1.5rem]"
         />
         {/* Kutuda değil sarmalda: zorunlu boş tutarın kırmızı çerçevesi seçiciye geçmesin. */}
         <div className="shrink-0">

@@ -1,0 +1,208 @@
+/* Mesai simgesi (prototipin "Mesai v3"): 36 px yuvarlak düğme, içinde 26 px halka ya da camdan ✓;
+   üstüne gelince/odakta sağ üstten açılan küçük kart. Degradeler `styles/kadran-glass.css`te. */
+
+.kd-wi-wrap {
+  position: relative;
+  flex: none;
+  margin-left: auto;
+}
+.kd-wi {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  cursor: default;
+  transition:
+    background-color 160ms ease,
+    box-shadow 160ms ease,
+    transform 220ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+@media (hover: hover) and (pointer: fine) {
+  .kd-wi:hover {
+    background: var(--kd-fill);
+  }
+}
+.kd-wi:focus-visible,
+.kd-wi-wrap:focus-within .kd-wi {
+  background: var(--kd-fill);
+  outline: none;
+}
+.kd-wi:focus-visible {
+  box-shadow: 0 0 0 2px var(--kd-accent);
+}
+/* Basınca içe gömülür (prototip: bir ton koyulaşır, iç gölge). */
+.kd-wi:active {
+  background: color-mix(in oklch, var(--foreground) 8%, transparent);
+  box-shadow:
+    inset 0 1px 3px rgb(30 35 60 / 0.16),
+    inset 0 0 0 0.5px rgb(15 20 30 / 0.14);
+}
+.kd-wi-ring {
+  width: 26px;
+  height: 26px;
+}
+.kd-wi-bg {
+  fill: none;
+  stroke: color-mix(in oklch, var(--foreground) 10%, transparent);
+  stroke-width: 3;
+}
+.kd-wi-dot {
+  fill: var(--kd-ring-2);
+}
+/* Bitti: camdan ✓ — halkanın üç rengi çapraz, üstte yumuşak ışık, ince ışık kenarı, renkli gölge
+   (su damlası parlaması yok). Kadrandaki ✓ ile aynı. */
+.kd-wi-done {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 999px;
+  color: white;
+  background: var(--kd-orb-light), var(--kd-check-grad);
+  box-shadow: var(--kd-orb-sh);
+}
+.kd-wi-done svg {
+  width: 14px;
+  height: 14px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .kd-wi-wrap:hover .kd-wi-pop {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    pointer-events: auto;
+    transition:
+      opacity 150ms ease,
+      transform 180ms cubic-bezier(0.23, 1, 0.32, 1),
+      visibility 0s;
+  }
+}
+/* Kart: simgenin altında, sağa yaslı; sağ üstten büyür (150/180 ms). */
+.kd-wi-pop {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 20;
+  width: min(300px, 80vw);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-4px) scale(0.98);
+  transform-origin: calc(100% - 18px) 0;
+  pointer-events: none;
+  transition:
+    opacity 150ms ease,
+    transform 180ms cubic-bezier(0.23, 1, 0.32, 1),
+    visibility 0s 180ms;
+}
+/* İmleç simgeden karta geçerken kart kapanmasın: aradaki boşluğu kapatan görünmez köprü. */
+.kd-wi-pop::before {
+  content: "";
+  position: absolute;
+  inset: -10px 0 auto;
+  height: 10px;
+}
+/* Fareyle üstüne gelince; dokunmatikte dokununca (odak) açılır, başka yere dokununca kapanır —
+   dokunmatikte yapışık kalan "hover" yok. */
+.kd-wi-wrap:focus-within .kd-wi-pop {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  pointer-events: auto;
+  transition:
+    opacity 150ms ease,
+    transform 180ms cubic-bezier(0.23, 1, 0.32, 1),
+    visibility 0s;
+}
+.kd-wi-pop-in {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 16px;
+  color: var(--kd-ink);
+  background: var(--kd-pop-bg);
+  box-shadow: var(--kd-pop-sh);
+}
+.kd-wi-h {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--kd-muted-glass);
+}
+.kd-wi-h .num {
+  font-size: 12px;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--kd-ink);
+}
+/* Mesai çubuğu (prototipin "wb3"): 22 px kapsül, dolu kısım halkanın renklerinde. */
+.kd-wi-track {
+  position: relative;
+  height: 22px;
+  border-radius: 999px;
+  background: var(--kd-fill);
+  box-shadow: inset 0 1px 2px rgb(20 25 45 / 0.1);
+  overflow: hidden;
+}
+.kd-wi-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  min-width: 22px;
+  border-radius: inherit;
+  background: var(--kd-ring-grad);
+}
+.kd-wi-in,
+.kd-wi-out,
+.kd-wi-label {
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.kd-wi-in {
+  padding-inline: 9px;
+  color: white;
+}
+.kd-wi-out {
+  position: absolute;
+  top: 50%;
+  translate: 0 -50%;
+  color: var(--kd-muted-glass);
+}
+/* Durum yazısı: boş çubukta (başlamadan) ikincil mürekkep; bitince dolu çubuğun üstünde beyaz. */
+.kd-wi-label {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--kd-muted-glass);
+}
+.kd-wi-track[data-done] .kd-wi-label {
+  color: white;
+}
+@media (prefers-reduced-motion: reduce) {
+  .kd-wi-pop {
+    transform: none;
+  }
+  .kd-wi {
+    transition: none;
+  }
+}
+@media (pointer: coarse) {
+  .kd-wi {
+    width: 44px;
+    height: 44px;
+  }
+}

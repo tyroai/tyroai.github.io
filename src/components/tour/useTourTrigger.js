@@ -1,16 +1,15 @@
 import { useCallback, useEffect, useState } from "react"
 import { useSearchParams } from "react-router-dom"
 import { resolveTargets } from "./tourGeometry"
+import { POLL_MS, waitBeforeStart } from "./tourStart"
 import { markSeen, pendingSteps, tourState } from "./tourStore"
 
 const START_DELAY_MS = 1200
 const REPLAY_DELAY_MS = 400
-const POLL_MS = 800
 // Hedefler gelene dek en çok ~8 sn bakılır.
 const REPLAY_TRIES = 10
-// Tur ilk adımından başlar: o adımın hedefi henüz çizilmediyse (karşılama kartı sahne seçicisinden
-// sonra geliyor) beklenir; yoksa tur ikinci adımdan açılıp ilkini hiç göstermiyordu.
-const startsAtFirst = (steps, all) => steps.length > 0 && steps[0].id === all[0]?.id
+// Tur ilk adımından başlar ve görünen adımlar oturunca açılır (`tourStart.js`): ilk adımın hedefi
+// geç gelince tur ikinci adımdan açılıyor, geç gelen kartın adımı sayaçtan düşüyordu.
 
 // Aynı anda TEK tur: Anasayfa turu sürerken düzenleme turu ya da formun ipuçları bekler.
 let active = null
@@ -53,16 +52,19 @@ export function useTourTrigger(id, def, { when = true, page = false, insideDialo
     }
     let timer
     let tries = 0
+    let last = -1
     const attempt = () => {
       if ((!insideDialog && dialogOpen()) || !claimTour(id)) {
         timer = setTimeout(attempt, POLL_MS)
         return
       }
       const steps = visibleSteps(pending.steps)
-      if (!startsAtFirst(steps, pending.steps) && tries < REPLAY_TRIES) {
+      const wait = waitBeforeStart(steps, pending.steps, last)
+      last = steps.length
+      if (wait && tries < REPLAY_TRIES) {
         releaseTour(id)
         tries += 1
-        timer = setTimeout(attempt, POLL_MS)
+        timer = setTimeout(attempt, wait)
         return
       }
       if (!steps.length) {
@@ -98,11 +100,14 @@ export function useTourTrigger(id, def, { when = true, page = false, insideDialo
     if (!replaying || !when) return undefined
     let tries = 0
     let timer
+    let last = -1
     const attempt = () => {
       const steps = visibleSteps(def.steps)
-      if (!startsAtFirst(steps, def.steps) && tries < REPLAY_TRIES) {
+      const wait = waitBeforeStart(steps, def.steps, last)
+      last = steps.length
+      if (wait && tries < REPLAY_TRIES) {
         tries += 1
-        timer = setTimeout(attempt, POLL_MS)
+        timer = setTimeout(attempt, wait)
         return
       }
       setReplaying(false)

@@ -13,7 +13,7 @@
  * Kişi kendi gününde o listede ZATEN var; bu dosya yalnız onu tanıyor.
  *
  * ⚠️ **EŞLEŞME İKİ ADRESLE.** Kütük kişiyi POSTA adresiyle tutuyor
- * (`mserp_mail`), oturum ise GİRİŞ adresini (UPN) biliyor ve 801 kullanıcının
+ * (`mail`), oturum ise GİRİŞ adresini (UPN) biliyor ve 801 kullanıcının
  * 237'sinde ikisi farklı (ölçüldü, 2026-09-17). Yalnız UPN'le eşlemek o
  * kişilerin gününü sessizce kaçırırdı; dizindeki posta adresi de kümeye girer
  * (`useMyIdentity`).

@@ -35,6 +35,8 @@ export function partLook(part, t, locale) {
         text: days ? `${when} · ${number(days, locale)} ${t("selfService.form.workdays")}` : when,
       }
     }
+    case "half":
+      return { icon: choiceIcon(part.value, "pm"), tone: "brand", text: label(LEAVE.half) }
     case "amount":
       return {
         icon: Coins01Icon,

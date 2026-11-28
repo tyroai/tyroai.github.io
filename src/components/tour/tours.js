@@ -1,12 +1,12 @@
 /**
- * Rehber turlarının tanımları. Adım: `{ id, targets, items, since?, side? }` — `targets` hedef
+ * Rehber turlarının tanımları. Adım: `{ id, targets, items, since?, side?, await? }` — `targets` hedef
  * adları (`tourGeometry`), `items` madde anahtarları ya da `(görünen hedefler, dil)` ile anahtar
  * veren işlev (`null` → madde yok), `since` adımın geldiği sürüm (eski sürümü görene yalnız yeniler
  * gösterilir), `side` pencere içi ipucunda balonun yönü (`CoachTour`; yoksa alt).
  * Metinler `tour.<tur>.<adım>.title|<madde>`. Sürümü büyütmek turu herkese bir kez daha açar —
  * yalnız gerçekten yeni bir şey anlatılacaksa.
  *
- * Sayfa turları (`Tour`): home, selfservice, feed, todo, calendar, chat; düzenleme kipi: home-edit.
+ * Sayfa turları (`Tour`): home, selfservice, feed, todo, chat; düzenleme kipi: home-edit.
  * Pencere içi ipuçları (`CoachTour`): request-leave, request-expense, request-advance, narrate.
  *
  * Yazım kuralı: bariz olanı anlatma ("bu bir düğme"); keşfedilmesi zor olanı söyle (dokun, sürükle,
@@ -22,6 +22,12 @@ const ifLocale = (lang, key) => (shown, locale) => (locale === lang ? key : null
 // Fareyle (üstüne gelme, kenardan sürükleme) çalışan özellik dokunmatikte anlatılmaz.
 const fine = () => Boolean(window.matchMedia?.("(pointer: fine)").matches)
 const ifFine = (key) => () => (fine() ? key : null)
+
+// "Gönder"in yolu "Ne olacak?" düğmesinde (`NextStepsTip` › `data-via`): görevli kullanılan kişide
+// avans sohbete değil ERP'ye gider, ipucu buna göre.
+const viaErp = () =>
+  typeof document !== "undefined" &&
+  document.querySelector('[data-tour="req-next"]')?.getAttribute("data-via") === "erp"
 
 // Talep formunun gönderme adımı: "Ne olacak?" + Anlat düğmesi (Anlat yalnız Türkçede var).
 const sendStep = (first) => ({
@@ -42,7 +48,8 @@ export const TOURS = {
       },
       // Sahne seçicisi (Sahneler düzeni): turu görmüş olana yalnız bu adım bir kez daha.
       { id: "scenes", since: 5, targets: ["scenes"], items: ["item1", "item2", "item3"] },
-      { id: "ask", targets: ["ask"], items: ["item1", "item2", "item3"] },
+      // Sohbet çubuğu her düzende var ama tembel iner: tur onu bekler (`tourStart.js`).
+      { id: "ask", await: true, targets: ["ask"], items: ["item1", "item2", "item3"] },
       {
         id: "cards",
         targets: ["meeting", "rhythm", "focus", "helporb"],
@@ -128,15 +135,6 @@ export const TOURS = {
       { id: "tasks", targets: ["todo-list"], items: ["item1", "item2", "item3"] },
     ],
   },
-  // Takvim (yalnız yöneticiler): kısayollar ve boş yere basınca ekleme fareyle, dokunmatikte yok.
-  calendar: {
-    version: 1,
-    steps: [
-      { id: "tools", targets: ["cal-tools"], items: [ifFine("item1"), "item2"] },
-      { id: "layers", targets: ["cal-layers"], items: ["item1", "item2"] },
-      { id: "add", targets: ["cal-new"], items: [ifFine("item1"), "item2"] },
-    ],
-  },
   // Sohbet boş ekrandan konuşmaya hızla geçip besteciyi yeniden kurabiliyor: biraz geç başlar.
   chat: {
     version: 1,
@@ -178,7 +176,10 @@ export const TOURS = {
   "request-advance": {
     version: 1,
     delay: 700,
-    steps: [{ id: "hints", targets: ["req-hints"], items: ["item1"] }, sendStep("next")],
+    steps: [
+      { id: "hints", targets: ["req-hints"], items: ["item1"] },
+      sendStep(() => (viaErp() ? "nextErp" : "next")),
+    ],
   },
   // Anlat kutusu ilk kez açılınca (Yeni menüsü, telefonun Anlat çekmecesi ya da formun Anlat'ı).
   narrate: {

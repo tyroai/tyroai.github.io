@@ -28,7 +28,7 @@ export const WARM_START = {
    * Kimde çalışsın:
    *
    *   "*"          → giriş yapmış herkes (bugünkü hâl)
-   *   "admins"     → yalnız ADMIN_GROUP_ID üyeleri
+   *   "admins"     → yalnız uygulama yöneticileri
    *   [ "upn", … ] → yalnız bu kullanıcılar
    *
    * `"*"` tyrotrade'de kalite testinden sonra açıldı ve buraya da öyle
@@ -38,7 +38,7 @@ export const WARM_START = {
    *
    * ⚠️ Liste MSAL `username`i ile, yani UPN ile eşleşir — MAİL ADRESİYLE
    * DEĞİL. TYRO'de ikisi aynı şey değil (yabancı iştiraklerde mail
-   * `@www.tyrotech.example` iken UPN başka bir alan adı olabiliyor), ve mail ile
+   * `@tyrotech.example` iken UPN başka bir alan adı olabiliyor), ve mail ile
    * eşleşen bir liste o kullanıcıları sessizce kapıda bırakır. Eşleşme
    * küçük-büyük harf duyarsız.
    */
@@ -88,7 +88,7 @@ export const WARM_START = {
    * ISITMA ROZETİ — "bu cevap ısıtılmış konuşmadan mı geldi?"
    *
    *   false      → hiç çizilmez
-   *   "admins"   → yalnız ADMIN_GROUP_ID üyeleri (bugünkü hâl)
+   *   "admins"   → yalnız uygulama yöneticileri (bugünkü hâl)
    *   "*"        → herkes
    *
    * Rozet, konuşmanın İLK GERÇEK CEVABININ eylem satırında, kopyala

@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from "react"
 import { useLocale } from "@/hooks/useLocale"
-import { useIsInGroup } from "@/hooks/useIsInGroup"
-import { ADMIN_GROUP_ID } from "@/lib/constants"
+import { useIsAppAdmin } from "@/hooks/useAuthorizations"
 import { loadChatSession } from "@/lib/chatSession"
 import {
   DAILY_BRIEF,
@@ -37,7 +36,7 @@ import {
  */
 export function useDailyBriefCta(briefAgent) {
   const { t, locale } = useLocale()
-  const isAdmin = useIsInGroup(ADMIN_GROUP_ID) === true
+  const isAdmin = useIsAppAdmin() === true
 
   // ⚠️ SAAT TİKİ ŞART. Saat yalnız RENDER ANINDA okunuyor ve kurulu PWA'da
   // sekme günlerce açık kalıyor: 10:55'te açılan bir sekme 11:30'da hâlâ

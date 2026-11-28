@@ -1,0 +1,500 @@
+/* Kadran kartı (prototipten ölçülen değerler: köşe 28, pay 16/18/18, aralık 14; kadran 300,
+   altta 46 px "Sıradaki" kapsülü; sağda 380 px panel). Malzeme `styles/kadran-glass.css`. */
+
+.kd-card {
+  container: kdcard / inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  height: 100%;
+  min-height: 466px;
+  padding: 16px 18px 18px;
+  border-radius: 28px;
+  color: var(--kd-ink);
+}
+.kd-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 30px;
+}
+.kd-body {
+  display: grid;
+  flex: 1;
+  /* Prototipin oranı (kadran sütunu 420 · panel 380); kadran sütunu en az kadranın kendisi (300). */
+  grid-template-columns: minmax(300px, 1.1fr) minmax(0, 1fr);
+  gap: 18px;
+  min-height: 0;
+}
+.kd-dialcol {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  min-width: 0;
+  /* Panelin alt payı (12): Sıradaki ile TYRO'ya sor aynı taban çizgisinde (prototip). */
+  padding-bottom: 12px;
+}
+
+/* ── Kadran seçici (prototip: 30 px cam kapsül; simge 14, küre 18, ad 12/600, ok 11) ── */
+.kd-dp {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 30px;
+  padding: 0 9px 0 7px;
+  border: 0;
+  border-radius: 999px;
+  font: 600 12px var(--font-sans, inherit);
+  letter-spacing: -0.005em;
+  color: var(--kd-ink);
+  background: var(--kd-pill-bg);
+  box-shadow: var(--kd-pill-sh);
+  cursor: pointer;
+}
+.kd-dp .kd-dp-ic {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  color: var(--kd-accent-ink);
+}
+.kd-dp-orb {
+  position: relative;
+  flex: none;
+  width: 18px;
+  height: 19px;
+  pointer-events: none;
+}
+.kd-dp-orb > * {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  translate: -50% -43%;
+}
+.kd-dp-chev {
+  width: 11px;
+  height: 11px;
+  margin-left: -1px;
+  color: var(--kd-muted);
+  transition: transform 200ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+/* Açıkken: ok döner, kapsülün çevresinde paletin ince halkası (prototip). */
+.kd-dp.kd-dp[data-state="open"] {
+  box-shadow:
+    var(--kd-pill-sh),
+    0 0 0 3px color-mix(in oklch, var(--kd-accent) 22%, transparent);
+}
+.kd-dp[data-state="open"] .kd-dp-chev {
+  transform: rotate(180deg);
+}
+/* Liste (kartın dışına açılır: tema değişkenleri): simgeler soluk; seçilinin simgesi ve ✓ paletin
+   yazı renginde, yazısı kalın. */
+.kd-dp-item .kd-dp-ic {
+  width: 16px;
+  height: 16px;
+  color: var(--muted-foreground);
+}
+.kd-dp-item .kd-dp-orb {
+  width: 16px;
+  height: 17px;
+}
+.kd-dp-item[data-state="checked"] {
+  font-weight: 600;
+}
+.kd-dp-item[data-state="checked"] .kd-dp-ic,
+.kd-dp-item [data-slot="dropdown-menu-radio-item-indicator"] {
+  color: var(--brand-text);
+}
+@media (pointer: coarse) {
+  .kd-dp {
+    height: 36px;
+  }
+}
+
+/* ── Lejant ── */
+.kd-legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 4px 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font: 500 11px var(--font-sans, inherit);
+  color: var(--kd-muted-glass);
+}
+.kd-legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.kd-legend li::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 99px;
+  background: var(--tone);
+}
+.kd-legend li[data-kind="invite"]::before {
+  background: color-mix(in oklch, var(--tone) 42%, transparent);
+  box-shadow: inset 0 0 0 1.5px var(--tone);
+}
+:is(.kd-legend li, .kd-ibox, .kd-row, .kd-sl-row, .kd-tok, .kd-fchip)[data-kind="meet"],
+:is(.kd-legend li, .kd-ibox, .kd-row, .kd-sl-row, .kd-tok)[data-kind="invite"] {
+  --tone: var(--kd-meet);
+}
+:is(.kd-legend li, .kd-ibox, .kd-row, .kd-sl-row, .kd-tok, .kd-fchip)[data-kind="focus"],
+.kd-row[data-kind="prop"] {
+  --tone: var(--kd-focus);
+}
+:is(.kd-legend li, .kd-ibox, .kd-row, .kd-sl-row, .kd-tok, .kd-fchip)[data-kind="task"] {
+  --tone: var(--kd-task);
+}
+/* İzin formu notu: izin tonunda. */
+.kd-sl-row[data-kind="leave"] {
+  --tone: var(--kd-ok);
+}
+.kd-sl-acts {
+  display: inline-flex;
+  gap: 6px;
+}
+:is(.kd-legend li, .kd-ibox, .kd-row, .kd-sl-row, .kd-tok, .kd-fchip)[data-kind="tyro"] {
+  --tone: var(--kd-tyro);
+}
+:is(.kd-tok, .kd-sl-row)[data-kind="accent"],
+.kd-fchip[data-kind="all"] {
+  --tone: var(--kd-accent);
+}
+.kd-ibox[data-kind="done"] {
+  --tone: var(--kd-accent);
+}
+
+/* ── Sıradaki kapsülü (sohbet çubuğunun ikizi) ── */
+.kd-next {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  height: 46px;
+  padding: 0 6px 0 7px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: var(--kd-next-bg);
+  box-shadow: var(--kd-capsule-sh);
+}
+/* İçerik değişince (kadranda üstüne gelinen / dokunulan iş) kapsülün içi yumuşakça tazelenir: kap
+   yerinde, içerik 3 px'ten süzülüp netleşir (kısa: üstüne gelme sık). */
+.kd-next > * {
+  animation: kd-next-swap 170ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+@keyframes kd-next-swap {
+  from {
+    opacity: 0.35;
+    transform: translateY(3px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kd-next > * {
+    animation: none;
+  }
+}
+.kd-ibox {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  color: var(--tone);
+  background: color-mix(in srgb, var(--tone) 13%, transparent);
+}
+.kd-ibox svg {
+  width: 16px;
+  height: 16px;
+}
+.kd-next-t {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+.kd-next-k {
+  overflow: hidden;
+  font-size: 11.5px;
+  line-height: 14px;
+  color: var(--kd-muted-glass);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.kd-next-k b {
+  font-weight: 600;
+  color: var(--kd-ink);
+}
+.kd-next-n {
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 17px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* ── Düğmeler: ikincil cam kapsül, tek ana eylem siyah cam (koyuda beyaz cam) ── */
+:is(.kd-primary, .kd-soft) {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 999px;
+  font: 600 13px var(--font-sans, inherit);
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+}
+.kd-primary {
+  color: var(--kd-primary-ink);
+  background: var(--kd-primary-bg);
+  box-shadow: var(--kd-primary-sh);
+}
+.kd-soft {
+  height: 30px;
+  padding: 0 12px;
+  font-weight: 500;
+  font-size: 12px;
+  color: var(--kd-ink);
+  background: var(--kd-pill-bg);
+  box-shadow: var(--kd-pill-sh);
+}
+.kd-primary:active {
+  filter: brightness(1.12);
+}
+/* Satırın ve Sıradaki'nin ikincil eylemi (Ekle, Hazırlan, Özet, Yanıtla, Tamamla): beyaz cam kapsül,
+   kalın yazı — satırda siyah (mürekkep), Sıradaki'nin kapsülünde paletin yazı rengi (ürün sahibi;
+   gri zemin yok). */
+:is(.kd-row-act, .kd-sl-row) .kd-soft {
+  height: 28px;
+  padding: 0 12px;
+  font-weight: 600;
+  font-size: 12px;
+  color: var(--kd-ink);
+  background: var(--kd-pill-bg);
+  box-shadow: var(--kd-pill-sh);
+}
+.kd-next .kd-primary {
+  height: 34px;
+  padding: 0 16px;
+  font-size: 13px;
+}
+/* Seçilen işi bırakma: beyaz cam yuvarlak × (prototip). */
+.kd-x {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  color: var(--kd-muted-glass);
+  background: var(--kd-pill-bg);
+  box-shadow: var(--kd-pill-sh);
+  cursor: pointer;
+}
+/* Çakışan işler arasında ‹ 1/2 ›: bilgi satırının sonunda küçük, zeminsiz oklar ve sayı; ad satırı
+   tam eni kullanır. */
+.kd-next-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.kd-next-row > .kd-next-k {
+  min-width: 0;
+}
+.kd-pager {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  margin-block: -3px;
+}
+.kd-pager-b {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--kd-muted-glass);
+  cursor: pointer;
+}
+.kd-pager-b svg {
+  width: 13px;
+  height: 13px;
+}
+.kd-pager-n {
+  min-width: 20px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 14px;
+  text-align: center;
+  color: var(--kd-ink);
+}
+@media (hover: hover) and (pointer: fine) {
+  .kd-pager-b:hover {
+    color: var(--kd-ink);
+    background: var(--kd-hover);
+  }
+}
+@media (pointer: coarse) {
+  .kd-pager-b {
+    position: relative;
+  }
+  .kd-pager-b::after {
+    content: "";
+    position: absolute;
+    inset: -13px -6px;
+  }
+}
+.kd-x svg {
+  width: 15px;
+  height: 15px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .kd-x:hover {
+    color: var(--kd-ink);
+  }
+}
+@media (pointer: coarse) {
+  .kd-x {
+    position: relative;
+  }
+  .kd-x::after {
+    content: "";
+    position: absolute;
+    inset: -5px;
+  }
+}
+
+/* Cam düğmelerin üstüne gelme: zemin bir tık koyulaşır (degrade yeniden boyanmaz, iç gölge). */
+:is(.kd-soft, .kd-chip, .kd-fchip, .kd-dp) {
+  transition:
+    transform 220ms cubic-bezier(0.23, 1, 0.32, 1),
+    box-shadow 160ms ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  :is(.kd-soft, .kd-dp):hover {
+    box-shadow: var(--kd-pill-sh), var(--kd-glass-hover);
+  }
+  /* Sıvı cam çip (prototip): zemin TYRO tonuna hafifçe döner, ince renkli çizgi. */
+  .kd-chip:hover {
+    background: var(--kd-liquid-hov-bg);
+    box-shadow: var(--kd-capsule-sh-hov);
+  }
+  .kd-fchip[aria-pressed="false"]:hover {
+    color: var(--kd-ink);
+    background: var(--kd-hover);
+  }
+  :is(.kd-primary, .kd-fchip[aria-pressed="true"]):hover,
+  .kd-send:not(:disabled):hover {
+    box-shadow:
+      var(--kd-primary-sh),
+      inset 0 0 0 999px rgb(255 255 255 / 0.07);
+  }
+}
+@media (pointer: coarse) {
+  :is(.kd-primary, .kd-soft) {
+    min-height: 36px;
+  }
+  /* Telefonda iki kapsül birlikte büyür (TYRO'ya sor 52): ikiz kalsınlar. */
+  .kd-next {
+    height: 52px;
+  }
+}
+.kd-press {
+  transition: transform 220ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.kd-press:active {
+  transform: scale(0.96);
+  transition-duration: 90ms;
+}
+:is(.kd-primary, .kd-soft, .kd-dp, .kd-chip, .kd-fchip, .kd-tok, .kd-seg-b, .kd-wi):focus-visible {
+  outline: 2px solid var(--kd-accent);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .kd-press,
+  .kd-press:active,
+  .kd-dp-chev {
+    transition: none;
+    transform: none;
+  }
+}
+
+/* Orta kartta (1280 civarı, rıhtım açık) kadran sütunu kadranın kendisi kadar: panel genişler.
+   (Kök yazı 14 px: 54rem ≈ 756 px; 44rem ≈ 616 px.) */
+@container kdcard (max-width: 54rem) {
+  .kd-body {
+    grid-template-columns: 300px minmax(0, 1fr);
+  }
+}
+/* Dar kartta (telefon, rıhtım açık) kadran ve panel alt alta; lejant yok (kadranın renkleri
+   panelde de söyleniyor). Dosyanın sonunda: aynı özgüllükteki kuralları ezsin. */
+@container kdcard (max-width: 44rem) {
+  .kd-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .kd-legend {
+    display: none;
+  }
+}
+
+/* Dokunmatikte her hedef 44 px: görünüş aynı kalır, görünmez pay (`::after`) dokunuşu büyütür. */
+@media (pointer: coarse) {
+  :is(
+    .kd-dp,
+    .kd-seg-b,
+    .kd-wi,
+    .kd-tok,
+    .kd-chip,
+    .kd-fchip,
+    .kd-soft,
+    .kd-send,
+    .kd-primary,
+    .kd-past-b
+  ) {
+    position: relative;
+  }
+  :is(
+    .kd-dp,
+    .kd-seg-b,
+    .kd-wi,
+    .kd-tok,
+    .kd-chip,
+    .kd-fchip,
+    .kd-soft,
+    .kd-send,
+    .kd-primary,
+    .kd-past-b
+  )::after {
+    content: "";
+    position: absolute;
+    inset: -9px -3px;
+  }
+  :is(.kd-dp, .kd-wi)::after {
+    inset: -4px;
+  }
+  /* Toplantı adı taşmayı kestiği için (overflow) görünmez pay yerine iç pay: kutu 44, satır aynı. */
+  .kd-main .kd-main-b {
+    padding-block: 10px;
+    margin-block: -10px;
+  }
+}

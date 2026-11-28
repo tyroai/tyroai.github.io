@@ -35,12 +35,14 @@ export function AttendeeStack({ people, photoOf }) {
               type="button"
               aria-label={t("person.openCard", { name: a.name })}
               title={a.name}
-              className={RING}
+              className={cn(RING, "block size-9 shrink-0 p-0")}
             >
+              {/* Düğme yuvarlakla aynı boyda: satır yüksekliği kutuyu uzatırsa beyaz kenar oval çizilir,
+                  yığındaki kesişmeler eşit olmaz. */}
               <PersonAvatar
                 name={a.name}
                 photo={photoOf(a.address)}
-                className="size-9 text-[0.6875rem]"
+                className="block size-full text-[0.6875rem]"
               />
             </button>
           )}
@@ -54,7 +56,7 @@ export function AttendeeStack({ people, photoOf }) {
               aria-label={t("calendar.moreAttendees", { count: rest.length })}
               className={cn(
                 RING,
-                "grid size-9 place-items-center bg-muted text-[0.6875rem] font-semibold text-foreground/70 hover:bg-accent",
+                "grid size-9 shrink-0 place-items-center p-0 bg-muted text-[0.6875rem] font-semibold text-foreground/70 hover:bg-accent",
               )}
             >
               +{rest.length}

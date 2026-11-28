@@ -48,7 +48,8 @@ import "./requestForm.css"
  * süresince son form çizilir, her açılış taze bir formla başlar (`seq`); kapanınca odak açan öğeye
  * (`from`) döner. Yazılanlar taslak olarak saklanır (`useDraftAutosave`); dolu form sormadan
  * kapanmaz: "Girdiklerin ne olsun?" (`DiscardConfirm`) — taslak olarak sakla · forma dön · sil.
- * `erp`: `{ alias, uploader, onDone }` — "ERP'ye gönder" yolu (politikadaki kişide, `erp/`).
+ * `erp`: `{ pending, alias, uploader, onDone }` — "ERP'ye gönder" yolu (politikadaki kişide, `erp/`);
+ * `pending`: sayfanın kayıtları yolda (form beklemeden açıldı).
  * `me`: `{ name, companyCode }` (Self Servis profili) — masrafta "Kendim" yerine ad, açıklamada ad
  * ve şirket İK kaydındaki şirketle listeden seçili açılır (`useExpenseOwners`).
  */
@@ -202,7 +203,14 @@ function RequestPanel({
     ? mobile && editing
       ? null
       : expenseContext(t, locale, { form, flow, owners: owners.owners })
-    : requestContext(t, locale, kind, { balance, company: mobile ? null : company })
+    : (requestContext(t, locale, kind, { balance, company: mobile ? null : company }) ??
+      // Kayıtlar yolda (form beklemeden açıldı): kalan izin gelene dek yerini tutan iskelet.
+      (leave && erp?.pending ? (
+        <span
+          aria-hidden="true"
+          className="ms-skeleton inline-block h-3 w-28 rounded-full align-middle"
+        />
+      ) : null))
   // Formun derin parçalarının okuduğu ERP kayıtları (`requestData`).
   const records = useMemo(() => ({ leaves, expenses, advances }), [leaves, expenses, advances])
   // Dolu formda dışarı dokunuş yok sayılır (sorulmaz da: çoğu kez kazara ya da klavyeyi kapatmak için).
@@ -273,9 +281,7 @@ function RequestPanel({
         form,
         idBase,
         balance,
-        owners: owners.owners,
-        expenses: records.expenses,
-        via: direct.footer ? "erp" : "chat",
+        receipts: flow.receipts,
       })}
     />
   )

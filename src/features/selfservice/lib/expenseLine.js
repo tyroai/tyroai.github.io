@@ -11,8 +11,14 @@ import { parseAmount } from "@/lib/requestForm"
 // Şablondaki alan sırası: kalan alanlar formdaki sırayla sayılır.
 const ORDER = Object.keys(PROMPT_TEMPLATES.expense.slots)
 
-/** Kalem kartının "Ayrıntı"sındaki isteğe bağlı alanlar, gösterim sırasıyla. */
-export const LINE_DETAILS = ["receipt", "firm", "location", "people"]
+/**
+ * Kalem kartının "Ayrıntı"sındaki isteğe bağlı alanlar, gösterim sırasıyla. Fiş no ve firma adı
+ * zorunlu (`FORM_REQUIRED`): ana alanlarda.
+ */
+export const LINE_DETAILS = ["location", "people"]
+
+/** Kalemin yazı alanlarının en çok uzunluğu: ERP'nin sınırıyla aynı (`erpPayloads.js` › LIMITS). */
+export const TEXT_MAX = { note: 160, receipt: 20, firm: 100 }
 
 /**
  * Kalemlerin kartta duruşu: açık kalem kendi kartında; arka arkaya kapalı kalemler tek bir liste

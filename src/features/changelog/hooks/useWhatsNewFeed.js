@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react"
-import { useIsInGroup } from "@/hooks/useIsInGroup"
+import { useIsAppAdmin } from "@/hooks/useAuthorizations"
 import { usePageAccess } from "@/hooks/usePageAccess"
-import { ADMIN_GROUP_ID } from "@/lib/constants"
 import { readSeenId, subscribeSeenId } from "@/lib/changelogSeen"
 
 /**
@@ -27,7 +26,7 @@ export function useWhatsNewFeed(limit = 3) {
   // alındı): Keşfet ve Akışım önizleme ekibine daraldı ve açamadığı bir
   // sayfayı anlatan kart, kişiyi basınca dashboard'a düşürürdü. Kural
   // `lib/pageAccess.js`te; kart ve sayı AYNI `canOpen`ı kullanıyor.
-  const isAdmin = useIsInGroup(ADMIN_GROUP_ID) === true
+  const isAdmin = useIsAppAdmin() === true
   const { canOpen } = usePageAccess()
   const [state, setState] = useState({ loaded: false, entries: [], unread: 0, unreadIds: [] })
 

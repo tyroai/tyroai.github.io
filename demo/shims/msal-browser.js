@@ -15,6 +15,8 @@ export const InteractionStatus = {
   None: "none",
 }
 
+export const InteractionType = { Redirect: "redirect", Popup: "popup", Silent: "silent", None: "none" }
+
 export const EventType = {
   INITIALIZE_START: "msal:initializeStart",
   INITIALIZE_END: "msal:initializeEnd",

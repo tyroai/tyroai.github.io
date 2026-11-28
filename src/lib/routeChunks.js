@@ -8,7 +8,8 @@ export const ROUTE_CHUNKS = {
   myspace: named(() => import("@/features/myspace/MySpacePage"), "MySpacePage"),
   feed: named(() => import("@/features/feed/FeedPage"), "FeedPage"),
   todo: named(() => import("@/features/todo/TodoPage"), "TodoPage"),
-  calendar: named(() => import("@/features/calendar/CalendarPage"), "CalendarPage"),
+  plan: named(() => import("@/features/plan/PlanPage"), "PlanPage"),
+  find: named(() => import("@/features/feed/find/FindPage"), "FindPage"),
   selfservice: named(() => import("@/features/selfservice/SelfServicePage"), "SelfServicePage"),
   tibot: named(() => import("@/features/selfservice/tibot/TibotPage"), "TibotPage"),
   widgets: named(() => import("@/features/widgets/WidgetsPage"), "WidgetsPage"),
@@ -49,6 +50,16 @@ export function prefetchRoute(id) {
   if (!load || requested.has(id) || frugal()) return
   requested.add(id)
   load().catch(() => requested.delete(id))
+}
+
+// Self Servis'in talep formu ayrı parçada (`selfservice/request/RequestDialog`). Sayfa boştayken
+// (`LazyRequestDialog`) ve Anasayfa'nın karşılama çekmecesi açılınca önceden iner: çekmeceden
+// "Yeni izin"e basınca form kodu beklemeden açılsın. Aynı `import()`: tek istek.
+export const loadRequestForm = () => import("@/features/selfservice/request/RequestDialog")
+
+/** Formun kodunu önceden indir (hata sessiz: form açılınca yeniden denenir). */
+export function preloadRequestForm() {
+  loadRequestForm().catch(() => {})
 }
 
 // Açılıştan sonra boşta sırayla inenler: sohbet (ilk açılışı beklemesin) ve menünün ana sayfaları.

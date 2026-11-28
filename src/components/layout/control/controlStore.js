@@ -23,13 +23,18 @@ const EMPTY = { tiles: null, links: [], sizes: {}, look: null }
 // Panelin görünümü: düz (varsayılan, kayıtta yok) ya da cam (deneysel).
 const LOOKS = new Set(["glass"])
 const known = (id) => isBuiltin(id) || headerEligible(id)
+// Koyu görünüm kutucuğu Kadran'a döndü (yeri ve boyu aynı): eski kayıtta dizilişi bozmadan.
+// Eski kutucuklar yerlerindekine: koyu görünüm → Kadran → canlı çeviri → sesli not (canlı çeviri
+// header'da kaldı; karonun yerini ürün sahibi sesli nota verdi).
+const OLD_VOICE = new Set(["toggle:theme", "toggle:kadran", "toggle:live"])
+const tileAlias = (id) => (OLD_VOICE.has(id) ? "tool:voice" : widgetAlias(id))
 
 function read() {
   try {
     const raw = JSON.parse(localStorage.getItem(KEY) ?? "null")
     if (!(raw?.v >= 1 && raw.v <= VERSION)) return EMPTY
     return {
-      tiles: sanitizeTiles(upgradeTiles(raw.tiles, raw.v), headerEligible, widgetAlias),
+      tiles: sanitizeTiles(upgradeTiles(raw.tiles, raw.v), headerEligible, tileAlias),
       links: sanitizeLinks(raw.links),
       sizes: sanitizeSizes(raw.sizes, known),
       look: LOOKS.has(raw.look) ? raw.look : null,

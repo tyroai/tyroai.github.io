@@ -156,6 +156,12 @@ export function WelcomeCardLines({
                 <Mark>{firstName}!</Mark>
               </>
             )}
+            {story.cheer && (
+              <span aria-hidden="true" className="welcome-cheer">
+                {" "}
+                {story.cheer}
+              </span>
+            )}
           </h2>
         </Line>
       )}

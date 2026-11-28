@@ -6,6 +6,7 @@
    gönder 36 (pay 10); köşe 28 = sıranın yarısı. */
 @import "./dockRail.css";
 @import "./dockControls.css";
+@import "./dockElevation.css";
 
 .hcd-wrap {
   position: sticky;
@@ -61,21 +62,18 @@
   background: color-mix(in oklab, var(--popover) 62%, transparent);
   -webkit-backdrop-filter: blur(32px) saturate(2);
   backdrop-filter: blur(32px) saturate(2);
-  /* Kartların üstünde ayrışsın diye (beyaz üstüne beyaz): dışta ince halka, üstte ışık + altta
-     ince gölge çizgisi (kabartma), her yöne yumuşak hale (üst kenar da kalksın), yakın temas
-     gölgesi ve iki katlı yüzen gölge. */
+  /* Dinlenirken sakin: ince halka, üstte ışık, altta ince çizgi (kabartma) ve yakın, kısa bir gölge.
+     Yüzen derin gölge `dockElevation.css`te: üstüne gelince biraz, yazarken tam açılır. */
   box-shadow:
     inset 0 0 0 0.5px color-mix(in oklab, var(--foreground) 12%, transparent),
     inset 0 1px 0 rgb(255 255 255 / 0.85),
     inset 0 -1px 0 color-mix(in oklab, var(--foreground) 5%, transparent),
     0 0 0 1px color-mix(in oklab, var(--foreground) 7%, transparent),
-    0 0 2rem -0.375rem rgb(24 16 48 / 0.2),
-    0 2px 5px rgb(0 0 0 / 0.07),
-    0 14px 30px -10px rgb(24 16 48 / 0.26),
-    0 36px 70px -26px rgb(24 16 48 / 0.46);
+    0 1px 3px rgb(0 0 0 / 0.05),
+    0 10px 24px -14px rgb(24 16 48 / 0.18);
   pointer-events: auto;
   transition: transform 240ms cubic-bezier(0.23, 1, 0.32, 1);
-  animation: hcd-in 280ms cubic-bezier(0.23, 1, 0.32, 1) both;
+  animation: hcd-in 280ms cubic-bezier(0.23, 1, 0.32, 1) backwards;
 }
 .dark .hcd {
   --hcd-h1: color-mix(in oklch, var(--brand-from) 58%, white);
@@ -102,8 +100,7 @@
     inset 0 1px 0 rgb(255 255 255 / 0.1),
     inset 0 -1px 0 rgb(0 0 0 / 0.3),
     0 0 0 0.5px rgb(0 0 0 / 0.6),
-    0 12px 26px -10px rgb(0 0 0 / 0.55),
-    0 34px 68px -22px rgb(0 0 0 / 0.85);
+    0 10px 22px -12px rgb(0 0 0 / 0.5);
 }
 /* Odakta (kutuya tıklanınca) ve dinlerken paletin ince ışığı: degrade bir saç teli çizgi. Dinlenme
    hâlinde renkli kenar yok: çubuk kartlardan gölge, kabartma ve camla ayrışır (yukarıda). */
@@ -427,7 +424,14 @@
   }
   .hcd,
   .hcd::before,
+  .hcd::after,
   .hcd-rail {
     transition: none;
+  }
+}
+/* Dokunmatikte yazı alanı 16 px (iOS yakınlaştırmasın, base.css); yer tutucu da aynı boyda kalsın. */
+@media (pointer: coarse) {
+  .hcd-hint {
+    font-size: 16px;
   }
 }

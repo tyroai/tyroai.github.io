@@ -60,7 +60,7 @@ export default defineDataset({
       name: "tyroTrader",
       type: "agent",
       description: "Emtia ve döviz piyasasını izler; fiyat ve parite sorularını yanıtlar.",
-      agentId: "crfc1_tyroTrader",
+      agentId: "demo_tyroTrader",
       icon: "ChartHistogramIcon",
     },
   ],

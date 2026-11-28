@@ -1,3 +1,4 @@
+import { withHalf } from "@/lib/leaveDays"
 import { leaveWorkdays } from "@/lib/requestForm"
 import { expenseCategoryName } from "@/lib/selfServiceNames"
 
@@ -23,15 +24,15 @@ const extra = (pairs) =>
 
 function leaveRecord(plan, typeName) {
   const r = plan.record
-  const start = dateOf(r.mserp_startdate)
-  const end = dateOf(r.mserp_enddate) ?? start
+  const start = dateOf(r.start)
+  const end = dateOf(r.end) ?? start
   return {
     kind: "leave",
     type: plan.code,
     typeName,
     start,
     end,
-    days: leaveWorkdays(start, end),
+    days: withHalf(leaveWorkdays(start, end), r.half),
     hours: null,
     extra: [],
     date: start,
@@ -39,22 +40,22 @@ function leaveRecord(plan, typeName) {
 }
 
 function expenseRecord(plan, number) {
-  const date = dateOf(plan.header.mserp_transdate)
+  const date = dateOf(plan.header.date)
   const lines = plan.lines.map(({ record: r }, i) => {
     // Kendi şirketin para birimi TRY: o kalemin şirket para birimi tutarı kendisi.
-    const domestic = r.mserp_currency === "TRY"
+    const domestic = r.currency === "TRY"
     return {
       id: `${number || "new"}#${i}`,
-      date: dateOf(r.mserp_transdate),
-      category: r.mserp_costtype,
-      categoryName: expenseCategoryName(r.mserp_costtype),
-      currency: r.mserp_currency,
-      amount: r.mserp_amount,
-      explanation: r.mserp_explanation ?? "",
+      date: dateOf(r.date),
+      category: r.costType,
+      categoryName: expenseCategoryName(r.costType),
+      currency: r.currency,
+      amount: r.amount,
+      explanation: r.explanation ?? "",
       extra: extra([
-        ["receipt", r.mserp_trydocumentnumber],
-        ["vendor", r.mserp_companyname],
-        ["amountMst", domestic ? r.mserp_amount : null],
+        ["receipt", r.receipt],
+        ["vendor", r.firm],
+        ["amountMst", domestic ? r.amount : null],
         ["exchangeRate", domestic ? 1 : null],
       ]),
     }

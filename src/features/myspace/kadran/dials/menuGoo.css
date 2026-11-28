@@ -1,0 +1,127 @@
+/* Küre menüsünün yapışkan açılışı (`MenuGoo`): damlalar çiplerin ARKASINDA (menü kendi yığın
+   bağlamı; z -1). Damla rengi çipin türü, açık tonda; kaynak damla paletin vurgusu. */
+.kd-dial[data-face="insan"] .im-goo {
+  position: absolute;
+  inset: -48px -32px -24px;
+  z-index: -1;
+  pointer-events: none;
+  animation: im-goo-off 0ms 760ms forwards;
+}
+.kd-dial[data-face="insan"] .im-goo svg {
+  position: absolute;
+}
+.kd-dial[data-face="insan"] .im-goo-f {
+  position: absolute;
+  inset: 48px 32px 24px;
+}
+.kd-dial[data-face="insan"] :is(.im-goo-d, .im-goo-src) {
+  --g: var(--kd-accent);
+  position: absolute;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--g) 34%, var(--im-goo-base, white));
+}
+.dark .kd-dial[data-face="insan"] .im-goo {
+  --im-goo-base: rgb(44 44 50);
+}
+/* Kaynak: kürenin altında şişip çiplere boşalan damla. */
+.kd-dial[data-face="insan"] .im-goo-src {
+  left: calc(50% - 17px);
+  top: -27px;
+  width: 34px;
+  height: 34px;
+  animation: im-goo-src 420ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+@keyframes im-goo-src {
+  0% {
+    transform: scale(0.4);
+  }
+  30% {
+    transform: scale(1.05);
+  }
+  100% {
+    transform: scale(0);
+  }
+}
+/* Çipin damlası: kaynaktan çipin yerine akar, çip belirince söner. Satır 55 ms, çip 12 ms arayla. */
+.kd-dial[data-face="insan"] .im-goo-d {
+  animation: im-goo-drop 400ms cubic-bezier(0.23, 1, 0.32, 1) both;
+  animation-delay: calc(var(--r, 0) * 55ms + var(--i, 0) * 12ms);
+}
+@keyframes im-goo-drop {
+  0% {
+    opacity: 1;
+    transform: translate(var(--dx), var(--dy)) scale(0.3, 0.5);
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: none;
+  }
+}
+@keyframes im-goo-off {
+  to {
+    visibility: hidden;
+  }
+}
+.kd-dial[data-face="insan"] .im-goo-d[data-tone="meeting"] {
+  --g: var(--tone-meeting);
+}
+.kd-dial[data-face="insan"] .im-goo-d[data-tone="focus"] {
+  --g: var(--tone-focus);
+}
+.kd-dial[data-face="insan"] .im-goo-d[data-tone="leave"] {
+  --g: var(--tone-leave);
+}
+.kd-dial[data-face="insan"] .im-goo-d[data-tone="holiday"] {
+  --g: var(--tone-holiday);
+}
+.kd-dial[data-face="insan"] .im-goo-d[data-tone="team-leave"] {
+  --g: var(--tone-team-leave);
+}
+.kd-dial[data-face="insan"] .im-goo-d[data-tone="task"] {
+  --g: var(--tone-task);
+}
+.kd-dial[data-face="insan"] .im-goo-d[data-tone="celebration"] {
+  --g: var(--tone-celebration);
+}
+/* Çip, damlası yerine varınca belirir (yazı net, yalnız opacity/transform). */
+@keyframes im-chip-goo {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .kd-dial[data-face="insan"] .in-menu:has(.im-goo) .im-c {
+    animation: im-chip-goo 200ms cubic-bezier(0.23, 1, 0.32, 1) both;
+    animation-delay: calc(var(--r, 0) * 55ms + var(--i, 0) * 12ms + 190ms);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kd-dial[data-face="insan"] .im-goo {
+    display: none;
+  }
+}
+
+/* Menü açıkken arkadaki kadran (halka, saatler, işler) hafifçe bulanıklaşıp söner: çipler öne
+   çıkar, küre (HTML katmanı) net kalır. Tek seferlik geçiş; içinde sürekli hareket yok. */
+.kd-dial[data-face="insan"] .kd-svg {
+  transition:
+    filter 220ms cubic-bezier(0.23, 1, 0.32, 1),
+    opacity 220ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.kd-dial[data-face="insan"]:has(.in-menu:not([hidden], [data-closing])) .kd-svg {
+  filter: blur(2.5px);
+  opacity: 0.55;
+}
+@media (prefers-reduced-motion: reduce) {
+  .kd-dial[data-face="insan"] .kd-svg {
+    transition: opacity 150ms ease;
+  }
+  .kd-dial[data-face="insan"]:has(.in-menu:not([hidden], [data-closing])) .kd-svg {
+    filter: none;
+    opacity: 0.4;
+  }
+}

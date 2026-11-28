@@ -1,6 +1,6 @@
 // Kurumsal tyro logosunun izleri: PNG'den vektöre çevrildi, tam sayıya yuvarlandı. Koordinat
 // düzlemi logonun kendisi (2730 × 1099): işaret ve yazı aynı yükseklikte yan yana konunca logo
-// birebir kurulur. Logoda olmayan "RM" eki Farringdon Italic'ten (OFL), yazının "t"si boyunda.
+// birebir kurulur. Ürün harfi "i" üreteçten; logoda olmayan "RM" eki Farringdon Italic'ten (OFL), yazının "t"si boyunda.
 
 /** İşaretin parçaları; renk rolleri `--brand-logo-*` sırasıyla (sol parça gradyan 1 → 2). */
 export const MARK = {
@@ -25,6 +25,12 @@ export const WORD =
 export const WORD_BOX = { left: 881, top: -30, height: 944 }
 
 export const SUFFIX = {
+  // Ürün harfi "i": tyro logo generator'ın harfi (tyroSign'dan), bu düzleme ölçeklendi (×1,2355);
+  // kelime arası üretecin varsayılanından 30 birim dar.
+  i: {
+    d: "M2863 791l-115 0l99-565l115 0l-99 565zM2867 47c1-16 15-30 26-39c12-11 34-28 51-29c25 0 62 46 62 70c0 15-16 29-26 39c-13 11-34 28-51 28c-23 1-62-47-62-69z",
+    right: 3023,
+  },
   RM: {
     d: "M3327 793l-136 0-175-318-80 0-34 318-115 0 78-738 194 0c30 0 59 4 87 11 28 8 53 19 75 34 22 15 40 34 53 57 13 23 19 50 19 80 0 46-15 89-44 129-29 40-66 70-110 90zm-160-544c0-24-9-45-29-62-20-17-41-26-64-26l-104 0-23 212 78 0c37 0 69-11 96-31 26-20 42-49 46-86zm1000-194l-79 738-117 0 59-558-280 296-9 0-211-296-59 558-115 0 77-738 108 0 217 303 294-303z",
     right: 4169,
@@ -32,6 +38,3 @@ export const SUFFIX = {
 }
 
 export const WORD_RIGHT = 2719
-
-/** İkinci kelime "ai": `BrandText` ek verilmezse bunu çizer (`demo/product-word.mjs`). */
-export const PRODUCT = {"right":3733,"d":"M3509 262l-93 531l-109 0l78-472c-46-14-97-17-144-7c-116 25-209 129-219 247c-2 21-1 41 3 62c4 14 9 28 17 41c14 21 36 36 61 42c70 18 125-20 171-68l-23 119c-1 3-1 5-3 7c-5 7-38 22-48 26c-55 23-123 23-178-2c-87-41-121-138-115-228c1-23 6-45 12-67c53-187 232-288 419-276c60 4 118 18 171 45zM3585 793l-115 0l99-563l115 0l-99 563zM3589 51c0-16 15-30 26-39c12-11 34-28 51-29c25 0 61 46 61 69c0 16-15 30-26 40c-12 11-33 28-50 28c-24 0-62-47-62-69z"}

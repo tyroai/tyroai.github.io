@@ -1,7 +1,6 @@
 import "@/lib/i18n/tour"
 import { lazy, Suspense, useMemo, useRef } from "react"
 import { useSearchParams } from "react-router-dom"
-import { useLayoutChoice } from "@/hooks/useLayoutChoice"
 import { useLocale } from "@/hooks/useLocale"
 import { useMe } from "@/hooks/useMe"
 import { useMailMessages } from "@/hooks/useMailMessages"
@@ -9,33 +8,22 @@ import { useFeedFresh } from "@/hooks/useFeedUnread"
 import { usePageAccess } from "@/hooks/usePageAccess"
 import { useFocusTasks } from "@/hooks/useFocusTasks"
 import { useMyCelebration } from "@/hooks/useMyCelebration"
-import { useIsInGroup } from "@/hooks/useIsInGroup"
+import { useIsAppAdmin } from "@/hooks/useAuthorizations"
 import { useWeather } from "@/hooks/useWeather"
-import { useIntroOnce } from "@/features/myspace/hooks/useIntroOnce"
-import { ADMIN_GROUP_ID } from "@/lib/constants"
 import { previewCelebration, sceneFor } from "@/lib/myCelebration"
-import { cn } from "@/lib/utils"
 import { OverlayScrollbar } from "@/components/common/OverlayScrollbar"
 import { PageShell } from "@/components/layout/PageShell"
 import { useBoardCalendar, useMeetingLoad } from "@/features/widgets/useBoardCalendar"
 import { useBoardBriefCta } from "@/features/widgets/useBoardData"
-import { WeatherGreeting } from "./WeatherPill"
 import { AppsSection } from "./AppsSection"
-import { AskBox } from "./AskBox"
-import { BriefBubble } from "./BriefBubble"
-import { FocusCard } from "./FocusCard"
-import { HelpOrbCard } from "./HelpOrbCard"
-import { HomeBoard } from "./HomeBoard"
-import { HomeEditFab } from "./HomeEditFab"
-import { HomeGreeting } from "./HomeGreeting"
 import { Tour } from "@/components/tour/Tour"
 import { useBoardEditing } from "@/lib/boardEdit"
-import { MeetingRhythmCard } from "./MeetingRhythmCard"
-import { NextMeetingCard } from "./NextMeetingCard"
 import { useMinuteNow } from "./useMinuteNow"
 import { useWelcome } from "./welcome/useWelcome"
 import { WelcomeLazy } from "./welcome/WelcomeLazy"
-import { useWideBoard } from "./useWideBoard"
+// Sayfanın kabı (`ms-home`), yükleme iskeleti (`scn-pending`) ve karşılama çekmecesinin selamlama
+// sınıfları.
+import "./homeGreeting.css"
 
 /**
  * ═══════════════════════════════════════════════════════════════════════
@@ -50,16 +38,11 @@ import { useWideBoard } from "./useWideBoard"
  * olarak YERİNDE — ekran okuyucu ve belge ana hatları için (Keşfet'in aynı
  * kararı).
  *
- * ── DÜZEN: REFERANSIN ÖLÇÜLERİ (referans pano, 1300px çerçeve) ─────────
+ * ── DÜZEN: KADRAN ─────────────────────────────────────────────────────
  *
- * | referans | burada |
- * |---|---|
- * | çerçeve dolgusu 50px, içerik üstte ~105px'ten | `lg:px-12` · `lg:pt-14` (başlık çubuğunun altından) |
- * | sol kolon %40 · sağ %60 | `0.74fr / 1.26fr` · `gap-x-12` |
- * | sağda 3 sütun, 14px aralık, kart 28px köşe · 20px dolgu | `grid-cols-3` · `gap-4` · `rounded-[1.75rem]` · `p-5` |
- * | gri tuval, beyaz kart | beyaz zemin · kartı `.ms-surface` ayırıyor (saç teli kenarlık + iki katmanlı gölge) |
- *
- * Kartların karşılıkları ve düzenin geçmişi `docs/features/anasayfa-kartlar.md`de.
+ * Anasayfa'nın tek düzeni Kadran (`kadran/KadranHome`: selamlama, sahne şeridi, sahne başına
+ * pano; `docs/features/anasayfa-kadran.md`). Altında Uygulamalar ve alt bilgi. Eski düzenler
+ * (Sahneler'in ayrı panosu, Yedek ve sabit düzen) kaldırıldı.
  *
  * ⚠️ **KUTU `max-w-[96rem]`.** Daha dar bir tavan (`max-w-6xl`) geniş ekranda
  * içeriği ortaya iter: 1728px'te sidebar ile ilk öğe arasında ~180px boş
@@ -71,12 +54,6 @@ import { useWideBoard } from "./useWideBoard"
  * ezerdi (Keşfet'in kuralı). Kapsayıcı OLUĞUN İÇİNDE: karar gerçekten
  * kullanılabilen genişliğe göre verilsin.
  */
-// Sahneler düzeni (şerit, panel, kurallar) yalnız seçiliyse iner.
-// Sahneler varsayılan düzen: parça sayfa modülüyle birlikte hemen istenir (Anasayfa'ya ilk
-// geçişte bekleme olmasın).
-const loadScenes = () => import("./scenes/HomeScenes")
-const LazyScenes = lazy(() => loadScenes().then((m) => ({ default: m.HomeScenes })))
-if (typeof window !== "undefined") loadScenes().catch(() => {})
 /**
  * Parça inene dek sahnelerin iskeleti (şerit + ilk sıra): boş ya da eski görünümlü bir sayfa
  * (büyük selamlama) bir an görünüp sahneye atlamasın. `data-board-pending` selamlamayı da kaşa
@@ -94,22 +71,18 @@ function ScenesFallback() {
     </div>
   )
 }
-function ScenesBoard(props) {
+// Kadran (Anasayfa'nın tek düzeni): parça inene dek sahnelerin iskeleti.
+const LazyKadran = lazy(() => import("./kadran/KadranHome"))
+function KadranBoard(props) {
   return (
     <Suspense fallback={<ScenesFallback />}>
-      <LazyScenes {...props} />
+      <LazyKadran {...props} />
     </Suspense>
   )
 }
-
 export function MySpacePage({ onOpenChat, onNewChat }) {
   const { t } = useLocale()
-  // Sayfa düzeni (Profil › Görünüm): Sahneler seçiliyse pano sahne şeridiyle gelir.
-  const homeLayout = useLayoutChoice("home")
-  const Board = homeLayout === "scenes" ? ScenesBoard : HomeBoard
   const me = useMe()
-  // Kartların giriş dizisi yükleme başına bir kez: geri dönüşte yeniden oynamaz.
-  const intro = useIntroOnce("home-grid")
   const editing = useBoardEditing()
   // Keşfet'in KENDİ kapısı: iki sayfanın kitlesi bugün aynı ama ayrı
   // şalterler — biri herkese açıldığında öteki kapalı kalabilir ve o hâlde
@@ -127,18 +100,14 @@ export function MySpacePage({ onOpenChat, onNewChat }) {
   const [params, setParams] = useSearchParams()
   // Telefonda oturumun ilk ziyaretinde yukarıdan inen karşılama (`welcome/`); tur onu bekler.
   const welcome = useWelcome(params)
-  const inAdminGroup = useIsInGroup(ADMIN_GROUP_ID) === true
-  const canPreview = import.meta.env.DEV || inAdminGroup
+  const isAppAdmin = useIsAppAdmin() === true
+  const canPreview = import.meta.env.DEV || isAppAdmin
   const previewKey = canPreview ? params.get("celebrate") : null
   const preview = useMemo(() => previewCelebration(previewKey), [previewKey])
   const celebration = preview ?? realCelebration
   const scene = useMemo(() => sceneFor(celebration), [celebration])
-  // Hava kartı: VARLIĞI panonun satır düzenini değiştiriyor (aşağıda, karşılama
-  // kolonu), sayfa bu yüzden kancayı kendisi çağırıyor. ⚠️ Kutlama günü DE
-  // çizilir; ön yüzü o güne ait (`WeatherGreeting` › `celebration`).
+  // Hava: Kadran'ın selamlaması ve karşılama çekmecesi okur.
   const weather = useWeather()
-  // Hava alınamasa da kart durur (`SkyUnavailable`); yalnız kapalıyken yok.
-  const skyCard = weather.status !== "off"
 
   // "Şimdi" state'te ve dakika sınırında ilerliyor: render içinde `Date.now()`
   // saf değil ve bir kez dondurmak kalan toplantı sayısını bayatlatırdı.
@@ -165,39 +134,6 @@ export function MySpacePage({ onOpenChat, onNewChat }) {
   // Kendi kaydırma çubuğumuz bu kaydırıcıyı izliyor (`OverlayScrollbar`).
   const scrollRef = useRef(null)
 
-  /*
-   * ⚠️ ÖZET BALONU SAĞ IZGARANIN İLK KARTI — iki kolonlu düzende ve hava kartı
-   * varken: sol kolonun ilk satırı yalnız kart, sağın ilk satırı balon ·
-   * sıradaki toplantı · bugünün odağı. Balon solda kalsa ikinci satırı uzatır,
-   * sağdaki ritim kartını boşlukla gererdi. Tek kolonda (telefon, rıhtım açık)
-   * balon kartın HEMEN ALTINDA — selamlama · günün özeti · soru sırası bir
-   * konuşma. Kart yoksa (hava okunamadı) balon solda, kartın yerinde.
-   * Balon iki ayrı ağaç dalında duruyor ve CSS bir öğeyi bir ebeveynden
-   * ötekine taşıyamaz; iki kopya çizmek ise iki DaySummary, iki küre demekti.
-   * Düzen kararı `useWideBoard`da.
-   */
-  const boardRef = useRef(null)
-  const welcomeRef = useRef(null)
-  const wideBoard = useWideBoard(boardRef, welcomeRef)
-  const bubbleInGrid = skyCard && wideBoard
-
-  // Özet balonu: geniş panoda sağ ızgaranın ilk kartı; darda kartın yanında
-  // (≥ 34rem) ya da altında; kart yoksa selamlamanın altında.
-  const briefBubble = (className, compact = false) => (
-    <BriefBubble
-      className={className}
-      compact={compact}
-      celebration={celebration}
-      cal={cal}
-      mail={mail}
-      now={now}
-      focus={focus}
-      feedFresh={feedFresh}
-      feedOpen={feedOpen}
-      todoOpen={pageAccess.todo}
-    />
-  )
-
   return (
     // ⚠️ Sarmalayıcı `relative` ve KAYMIYOR: çubuk kaydırıcının kardeşi, yoksa
     // içerikle birlikte kayıp giderdi. Yerli çubuk `ms-scroll` ile gizli
@@ -209,136 +145,30 @@ export function MySpacePage({ onOpenChat, onNewChat }) {
         data-myspace-scroll
         className="ms-scroll flex min-h-0 flex-1 flex-col overflow-y-auto"
       >
-        {/* Düzenleme düğmesi varken alt pay büyür: kaydırmanın sonunda alt bilgi düğmenin altında kalmaz. */}
-        <PageShell className={pageAccess.homeEdit ? "pb-28" : "pb-16"}>
-          <div ref={boardRef} className="ms-home @container/myspace">
+        <PageShell className="pb-16">
+          <div className="ms-home @container/myspace">
             {/* Görünür başlık YOK (gerekçe dosya başında); belgenin ana başlığı
                 ekran okuyucu için yerinde. */}
             <h1 className="sr-only">{t("nav.myspace")}</h1>
 
-            {/* ── Selamlama + günün okuması: iki düzende de widget'ların üstünde. */}
-            <HomeGreeting
-              firstName={firstName}
-              celebration={celebration}
-              cal={cal}
-              focus={focus}
-              now={now}
-              rangeStart={rangeStart}
-              rangeEnd={rangeEnd}
+            {/* Kadran: selamlama, sahne şeridi ve panolar (`kadran/KadranHome`). */}
+            <KadranBoard
+              env={{
+                weather,
+                now,
+                firstName,
+                celebration,
+                ctx: { cal, mail, focus, feedFresh, now, pageAccess },
+                rangeStart,
+                rangeEnd,
+                briefCta,
+                onNewChat,
+                load,
+                helpRef,
+                scene,
+                greeted: true,
+              }}
             />
-
-            {/* ── Pano: karşılama + ızgara. Kitlesi içindeysen (`HOME_EDIT`) aynı kartlar
-                düzenlenebilir widget'lar olarak (`HomeBoard`); değilse bugünkü sabit düzen. */}
-            {pageAccess.homeEdit ? (
-              <Board
-                env={{
-                  weather,
-                  now,
-                  firstName,
-                  celebration,
-                  ctx: { cal, mail, focus, feedFresh, now, pageAccess },
-                  rangeStart,
-                  rangeEnd,
-                  briefCta,
-                  onNewChat,
-                  load,
-                  helpRef,
-                  scene,
-                  greeted: true,
-                }}
-              />
-            ) : (
-              <div className="grid gap-6 @[34rem]/myspace:gap-10 @[60rem]/myspace:grid-cols-[minmax(0,0.74fr)_minmax(0,1.26fr)] @[60rem]/myspace:gap-x-12 @[60rem]/myspace:gap-y-4">
-                <section
-                  ref={welcomeRef}
-                  aria-label={t("myspace.welcomeAria")}
-                  className="flex min-w-0 flex-col @[60rem]/myspace:row-span-2 @[60rem]/myspace:grid @[60rem]/myspace:grid-rows-subgrid"
-                >
-                  {/* ⚠️ İKİ GRUP, ORTAK SATIRLAR. İki kolonlu düzende karşılama
-                      kolonu ve sağ ızgara AYNI iki satırı paylaşıyor
-                      (`grid-rows-subgrid`): 1. satır gök + özet balonu ↔ toplantı +
-                      odak, 2. satır soru kutusu + hazır istemler ↔ ritim + küre.
-                      Satırın boyu iki tarafın uzununda; kısa kalan taraf uzar —
-                      solda balon ve hazır istem ızgarası (`flex-1`, kutucuk
-                      satırları eşit `auto-rows-fr`), sağda kartlar (ızgaranın
-                      `stretch`i). Tek kolonda gruplar sıradan blok.
-                      ⚠️ `@container/hero` GRUPLARDA, bölümde DEĞİL: kapsayıcı olan
-                      bir eleman alt ızgara OLAMIYOR (`container-type` sınırlaması —
-                      `grid-template-rows: subgrid` sessizce `none` hesaplanıyor,
-                      ölçüldü). İki grup bölümle aynı genişlikte, yani `cqi` ve
-                      `@[34rem]/hero` eşikleri bölümünkiyle aynı. */}
-                  <div
-                    data-tour="welcome"
-                    className={cn(
-                      "@container/hero flex min-w-0 flex-col",
-                      // Dar panoda kart ve özet balonu yan yana (≥ 34rem — sağ
-                      // ızgaranın iki sütuna geçtiği eşik), daha darda alt alta.
-                      skyCard && !bubbleInGrid && "grid gap-4 @[34rem]/myspace:grid-cols-2",
-                    )}
-                  >
-                    {/* Hava kartı: başında havanın tek cümlesi (selamlama sayfanın
-                        başında, `HomeGreeting`); gerekçeler `WeatherPill.jsx` ile
-                        `weather/`da. Hava kapalıyken kart yok, özet balonu başta. */}
-                    <WeatherGreeting
-                      w={weather}
-                      celebration={celebration}
-                      className="@[60rem]/myspace:flex-1"
-                    />
-
-                    {skyCard
-                      ? !bubbleInGrid && briefBubble()
-                      : briefBubble("@[60rem]/myspace:flex-1")}
-                  </div>
-                  <div data-tour="ask" className="@container/hero flex min-w-0 flex-col">
-                    <AskBox briefCta={briefCta} onNewChat={onNewChat} />
-                  </div>
-                </section>
-
-                {/* ⚠️ Sıra DOM'da referansınki: üst sırada üç küçük kart, altta iki
-                    sütunluk ritim + küre. İki sütunlu ızgarada (34–46rem — rıhtım
-                    açık, tablet) ritim TEK sütun ve küreyle aynı satırda: küre
-                    kartı aşağıda tek başına kalmasın.
-                    ⚠️ İki kolonlu düzende (@60rem) ızgara HER ZAMAN üç sütunlu
-                    (@46rem eşiği altında kalamıyor), yani tam iki satır: alt
-                    ızgaranın satırları panonunkiler (`grid-rows-subgrid`) —
-                    gerekçe karşılama kolonunda. */}
-                <div
-                  className={cn(
-                    intro && "ms-stagger",
-                    "grid min-w-0 grid-flow-row-dense content-start gap-4 @[34rem]/myspace:grid-cols-2 @[46rem]/myspace:grid-cols-3 @[60rem]/myspace:row-span-2 @[60rem]/myspace:grid-rows-subgrid",
-                  )}
-                >
-                  {bubbleInGrid && briefBubble(undefined, true)}
-                  <NextMeetingCard
-                    cal={cal}
-                    now={now}
-                    className="@[34rem]/myspace:min-h-[12.5rem]"
-                  />
-                  {/* Balon ızgaradayken odak tek sütun (satırda üç kart); değilken
-                      üç sütunda iki sütun genişliğinde. */}
-                  <FocusCard
-                    focus={focus}
-                    canOpenTodo={pageAccess.todo}
-                    className={cn(
-                      "@[34rem]/myspace:min-h-[12.5rem]",
-                      !bubbleInGrid && "@[46rem]/myspace:col-span-2",
-                    )}
-                  />
-                  <MeetingRhythmCard
-                    cal={cal}
-                    load={load}
-                    now={now}
-                    className="@[34rem]/myspace:min-h-[15rem] @[46rem]/myspace:col-span-2 @[60rem]/myspace:self-start"
-                  />
-                  <HelpOrbCard
-                    anchorRef={helpRef}
-                    scene={scene}
-                    ctx={{ cal, mail, focus, feedFresh, now, pageAccess }}
-                    className="@[60rem]/myspace:self-start"
-                  />
-                </div>
-              </div>
-            )}
 
             {/* ── Ayraç: çalışma alanı · uygulamalar ───────────────────── */}
             <div aria-hidden="true" className="mt-8 @[34rem]/myspace:mt-12 lg:mt-14" />
@@ -367,7 +197,7 @@ export function MySpacePage({ onOpenChat, onNewChat }) {
                       return next
                     })
                   }
-                  className="rounded underline-offset-2 outline-none transition-colors hover:text-foreground hover:underline focus-visible:ring-2 focus-visible:ring-brand/30"
+                  className="relative rounded underline-offset-2 outline-none transition-colors pointer-coarse:after:absolute pointer-coarse:after:-inset-x-1 pointer-coarse:after:-inset-y-3.5 hover:text-foreground hover:underline focus-visible:ring-2 focus-visible:ring-brand/30"
                 >
                   {t("tour.replay")}
                 </button>
@@ -382,8 +212,6 @@ export function MySpacePage({ onOpenChat, onNewChat }) {
         </PageShell>
       </div>
       <OverlayScrollbar targetRef={scrollRef} avoidNotch />
-      {/* Anasayfa'yı düzenle: sağ altta cam düğme (header'da değil). */}
-      {pageAccess.homeEdit && <HomeEditFab hidden={homeLayout !== "standard"} />}
       {welcome.open && (
         <WelcomeLazy
           onClose={welcome.close}

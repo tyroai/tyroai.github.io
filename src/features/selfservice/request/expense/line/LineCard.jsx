@@ -37,7 +37,8 @@ function Status({ missing, tried }) {
     <span
       className={cn(
         "mt-0.5 line-clamp-2 text-[0.75rem] leading-4 text-danger-ink",
-        tried && "font-semibold",
+        // Telefonda denemeden önce gri bilgi: kırmızı yalnız "Gözden geçir"den sonra.
+        tried ? "font-semibold" : "pointer-coarse:text-muted-foreground",
       )}
     >
       {/* "Tutar ve kategori kaldı": alan adları sözlükte cümle içi küçük harfle. */}

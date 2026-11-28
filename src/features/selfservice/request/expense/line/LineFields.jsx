@@ -1,5 +1,5 @@
 import { useLocale } from "@/hooks/useLocale"
-import { amountText } from "@/features/selfservice/lib/expenseLine"
+import { TEXT_MAX, amountText } from "@/features/selfservice/lib/expenseLine"
 import { PROMPT_TEMPLATES } from "@/lib/promptTemplates"
 import { amountPlaceholder, asciiDigits } from "@/lib/requestForm"
 import { cn } from "@/lib/utils"
@@ -19,15 +19,22 @@ import "./lineList.css"
 const SLOTS = PROMPT_TEMPLATES.expense.slots
 // Açılan liste kaydırma alanının altında kalmasın (telefonda kalemin altı dar).
 const REVEAL = revealList()
+// Telefon klavyesinin hâli: fiş no büyük harfle ve düzeltmesiz (numarayı "düzeltmesin"), firma
+// adı her kelime büyük, açıklama cümle başı büyük.
+const KEYBOARD = {
+  receipt: { autoCapitalize: "characters", autoCorrect: "off" },
+  firm: { autoCapitalize: "words", autoCorrect: "on" },
+}
 // Tutar: kalemin büyük sayısı (alan ve dinlenirken biçimli görünüşü aynı yazıyla).
 const FIGURE = "text-[1rem] font-semibold tracking-[-0.01em] tabular-nums"
 
 /**
  * Açık kalemin ana alanları — gruplu liste: Tarih · Tutar (kalemin büyük sayısı, yanında para
  * birimi; dinlenirken yerel biçimde, "1.234.567,89") · Kategori (en üstte "Son kullandıkların";
- * altında öneri, ileri tarih ya da olası mükerrer uyarısı) · Açıklama. Dar kartta alt alta, geniş
- * kartta iki sütun. Boş zorunlu alan (tutar, kategori) hafif kırmızı çerçeveli; hatalar gönderme
- * denemesinden sonra (`errors`). Enter sonraki alana geçer, formu göndermez.
+ * altında öneri, ileri tarih ya da olası mükerrer uyarısı) · Açıklama · Fiş no · Firma adı. Dar
+ * kartta alt alta, geniş kartta iki sütun. Boş zorunlu alan (tutar, kategori, fiş no, firma adı)
+ * hafif kırmızı çerçeveli; hatalar gönderme denemesinden sonra (`errors`). Enter sonraki alana
+ * geçer, formu göndermez.
  */
 export function LineFields({ row, base, errors, onSet }) {
   const { t, locale } = useLocale()
@@ -56,6 +63,29 @@ export function LineFields({ row, base, errors, onSet }) {
   const amount = field("amount")
   const category = field("category")
   const note = field("note")
+  const receipt = field("receipt")
+  const firm = field("firm")
+  // Zorunlu yazı alanı (fiş no, firma adı): boşken hafif kırmızı çerçeve kutuda.
+  const text = (f, name, extra) => (
+    <ListCell {...f.cell} {...extra}>
+      <div className="min-w-0 flex-1" data-field={f.need}>
+        <input
+          id={f.cell.id}
+          type="text"
+          enterKeyHint={name === "firm" ? "done" : "next"}
+          autoComplete="off"
+          spellCheck={name === "firm"}
+          {...KEYBOARD[name]}
+          maxLength={TEXT_MAX[name]}
+          value={v[name] ?? ""}
+          onChange={(e) => onSet(name, e.target.value)}
+          onKeyDown={enterNext}
+          {...f.aria}
+          className={INPUT}
+        />
+      </div>
+    </ListCell>
+  )
   const curId = `${base}-currency`
   const shown = amountText(v.amount, locale)
   const figure = shown && shown !== v.amount ? shown : null
@@ -81,6 +111,7 @@ export function LineFields({ row, base, errors, onSet }) {
             inputMode="decimal"
             enterKeyHint="next"
             autoComplete="off"
+            autoCorrect="off"
             spellCheck={false}
             maxLength={24}
             value={v.amount ?? ""}
@@ -139,9 +170,10 @@ export function LineFields({ row, base, errors, onSet }) {
         <input
           id={note.cell.id}
           type="text"
-          enterKeyHint="done"
+          enterKeyHint="next"
           autoComplete="off"
-          maxLength={160}
+          autoCapitalize="sentences"
+          maxLength={TEXT_MAX.note}
           value={v.note ?? ""}
           placeholder={capFirst(t("myspace.template.optional"), locale)}
           onChange={(e) => onSet("note", e.target.value)}
@@ -150,6 +182,9 @@ export function LineFields({ row, base, errors, onSet }) {
           className={INPUT}
         />
       </ListCell>
+
+      {text(receipt, "receipt")}
+      {text(firm, "firm", { side: true })}
     </div>
   )
 }

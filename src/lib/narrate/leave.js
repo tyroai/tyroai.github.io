@@ -9,7 +9,9 @@ import { findStem, stem, words } from "./text"
  * ("annem hasta, mazeret izni" mazeret). "doğum günü" doğum izni değildir; "eşim doğum yapacak"
  * babalık iznidir; doktor/hastane randevusu mazerettir ("hasta", "rapor", "grip" hastalık);
  * akrabanın hastalığı ya da düğünü kişinin hastalık/evlilik izni sayılmaz ("kardeşimin düğünü").
- * Yarım gün ya da saatlik izin yok (yalnız günlük): yazılırsa uyarılır.
+ * Yarım gün tek günlük izinde okunur: "öğleden önce" → `am`, "öğleden sonra" ya da yalnız
+ * "yarım gün" → `pm` (ERP'de yarım günlerin çoğu öğleden sonra; çipten değiştirilir). Saatlik izin
+ * yok; o ya da çok günlük yarım gün yazılırsa uyarılır.
  */
 const KINDS = [
   ["sick", ["hastalik", "hasta", "rapor", "ameliyat", "grip", "nezle", "migren", "ates"]],
@@ -87,6 +89,13 @@ export function leaveKindOf(folded, raw = "") {
   return DIED.test(raw) ? "bereavement" : null
 }
 
+/** Yazıdaki yarım gün: "am", "pm" ya da null (`folded`: katlanmış yazı). */
+export function halfOf(folded) {
+  if (/\bogleden once\b|\bogleye kadar\b/.test(folded)) return "am"
+  if (/\bogleden sonra(?:si)?\b|\boglen(?:den)? sonra\b|\byarim\b/.test(folded)) return "pm"
+  return null
+}
+
 /** "izin" kelimesi geçiyor mu ("izni", "iznim" — Türkçede ünlü düşer). */
 export const saysLeave = (folded) => Boolean(findStem(words(folded), ["izin", "izn"], 5))
 
@@ -114,7 +123,13 @@ export function narrateLeave(folded, today, raw = "") {
     if (d.apart) warnings.push("apart")
     if (d.past) warnings.push("past")
   }
-  if (/\byarim\b|\bsaatlik\b|\bsaat ?\d|\b\d+ saat\b|\bogleden (?:sonra|once)\b/.test(folded))
+  const half = halfOf(folded)
+  const oneDay = d.start && d.end && d.start.getTime() === d.end.getTime()
+  if (half && oneDay) {
+    values.half = half
+    parts.push({ key: "half", value: half })
+  } else if (d.start) values.half = undefined // yeni tarihler: önceki yarım gün kalmasın
+  if ((half && !oneDay) || /\bsaatlik\b|\bsaat ?\d|\b\d+ saat\b/.test(folded))
     warnings.push("partialDay")
   return { values, parts, warnings }
 }

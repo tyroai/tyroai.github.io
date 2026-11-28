@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button"
 import { BrandOrb } from "@/components/brand/BrandOrb"
 import { useLocale } from "@/hooks/useLocale"
 import { BarButton, DockControls } from "./DockControls"
+import { FirstReplyStrip } from "./FirstReplyStrip"
 
 /**
  * Sohbetin TEK araç çubuğu: solda ajanın kimliği — küçük küre büyük kürenin modlarını (idle /
@@ -11,7 +12,8 @@ import { BarButton, DockControls } from "./DockControls"
  * "Yazıyor…" — sağda eylemler. Panelde (`bar`: `components/layout/dockBar`) yeni sohbet ikon
  * düğmesi olur ve ayraçtan sonra panelin pencere düğmeleri gelir; panelin ayrı "TYRO Sohbet"
  * satırı yok (ajanın adıyla iki başlık üst üste duruyordu). Yeni sohbetin simgesi kenar
- * çubuğundakiyle aynı (⊕): ↻ "yenile" gibi okunuyordu.
+ * çubuğundakiyle aynı (⊕): ↻ "yenile" gibi okunuyordu. Çizginin hemen altında ilk mesajın geçici
+ * "Asistan çalışıyor" şeridi (`FirstReplyStrip`, mesajların üstüne biner).
  */
 export function ChatHeader({ orbState, level, onOrbClick, activeAgent, onReset, bar = null }) {
   const { t } = useLocale()
@@ -59,6 +61,7 @@ export function ChatHeader({ orbState, level, onOrbClick, activeAgent, onReset, 
           </Button>
         )}
       </div>
+      <FirstReplyStrip />
     </div>
   )
 }

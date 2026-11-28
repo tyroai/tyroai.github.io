@@ -10,9 +10,11 @@ import {
   dayText,
   linesTotal,
 } from "@/features/selfservice/lib/erpPreview"
+import { withHalf } from "@/lib/leaveDays"
 import { leaveWorkdays } from "@/lib/requestForm"
 import { cn } from "@/lib/utils"
 import { countText, number, range } from "../../kinds"
+import { capFirst } from "../formUi"
 import { leaveKindLabel } from "../requestCard"
 import { CARD, RULE } from "../expense/summary/summaryUi"
 
@@ -44,9 +46,9 @@ function Facts({ items }) {
 function LeaveCard({ plan }) {
   const { t, locale } = useLocale()
   const r = plan.record
-  const start = dateOf(r.mserp_startdate)
-  const end = dateOf(r.mserp_enddate)
-  const days = leaveWorkdays(start, end)
+  const start = dateOf(r.start)
+  const end = dateOf(r.end)
+  const days = withHalf(leaveWorkdays(start, end), r.half)
   // Kişinin seçtiği ad başlıkta; ERP'nin adı farklıysa koduyla yanında (babalık izni ERP'de
   // "Doğum İzni", TR03 — annenin izni "Analık Doğum İzni", TR04).
   const erpName = t(`selfService.leaveType.${plan.code}`)
@@ -80,13 +82,18 @@ function LeaveCard({ plan }) {
               {number(days, locale)} {t("selfService.form.workdays")}
             </span>
           )}
+          {r.half && (
+            <span className="text-muted-foreground">
+              {capFirst(t(`myspace.half.${r.half}`), locale)}
+            </span>
+          )}
         </p>
       </div>
       <div className={cn("border-t px-6 py-3", RULE)}>
         <Facts
           items={[
-            [t("selfService.erp.preview.employee"), r.mserp_email],
-            [t("selfService.erp.preview.note"), r.mserp_description],
+            [t("selfService.erp.preview.employee"), r.email],
+            [t("selfService.erp.preview.note"), r.note],
           ]}
         />
       </div>
@@ -103,7 +110,7 @@ function AdvanceCard({ plan }) {
       <div className="px-6 pb-3.5 pt-3.5">
         <p className={EYEBROW}>{t("selfService.field.amount")}</p>
         <p className={cn(FIGURE, "mt-0.5 text-[1.875rem]")}>
-          {formatMoney(r.mserp_requestedamountcur, r.mserp_currencycode, locale)}
+          {formatMoney(r.amount, r.currency, locale)}
         </p>
       </div>
       <div className={cn("border-t px-6 py-3", RULE)}>
@@ -167,26 +174,24 @@ function Line({ n, line }) {
   const r = line.record
   const more = [
     t(`myspace.location.${line.location}`),
-    r.mserp_trydocumentnumber &&
-      t("selfService.erp.preview.receiptNo", { value: r.mserp_trydocumentnumber }),
-    r.mserp_companyname !== r.mserp_explanation && r.mserp_companyname,
-    r.mserp_explanation,
-    r.mserp_numberofpeople !== "1" &&
-      t("selfService.erp.preview.people", { n: r.mserp_numberofpeople }),
+    r.receipt && t("selfService.erp.preview.receiptNo", { value: r.receipt }),
+    r.firm !== r.explanation && r.firm,
+    r.explanation,
+    r.people !== "1" && t("selfService.erp.preview.people", { n: r.people }),
   ].filter(Boolean)
   return (
     <li className="flex items-start gap-3 py-2.5 text-[0.875rem]">
       <span className="w-4 shrink-0 pt-px text-end tabular-nums text-muted-foreground">{n}</span>
       <span className="min-w-0 flex-1">
         <span className="block font-medium">
-          {dayText(r.mserp_transdate, locale)} · {categoryTitle(r.mserp_costtype)}
+          {dayText(r.date, locale)} · {categoryTitle(r.costType)}
         </span>
         <span dir="auto" className="block text-muted-foreground min-[480px]:truncate">
           {more.join(" · ")}
         </span>
       </span>
       <span className="shrink-0 font-semibold tabular-nums">
-        {formatMoney(r.mserp_amount, r.mserp_currency, locale)}
+        {formatMoney(r.amount, r.currency, locale)}
       </span>
     </li>
   )
@@ -218,7 +223,7 @@ function ExpenseCard({ plan, files, ownerName }) {
               ownerName ? `${ownerName} · ${plan.owner}` : plan.owner,
             ],
             [t("selfService.erp.preview.company"), companyText(t, plan.company)],
-            [t("selfService.erp.preview.title"), plan.header.mserp_explanation],
+            [t("selfService.erp.preview.title"), plan.header.explanation],
           ]}
         />
       </div>

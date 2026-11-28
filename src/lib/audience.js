@@ -7,7 +7,8 @@
  * `DAILY_BRIEF`, `FEED`, `MYSPACE`):
  *
  *   "*"          → herkes
- *   "admins"     → yalnız yönetici grubu (`ADMIN_GROUP_ID`), KATI `=== true`
+ *   "admins"     → yalnız uygulama yöneticileri (Güvenlik › Yetkiler'de Yönetici işaretli;
+ *                  `"appAdmins"` ile aynı), KATI `=== true`. Entra grubuna bakmaz.
  *   [ "upn", … ] → yalnız bu kullanıcılar
  *
  * ⚠️ **LİSTE UPN İLE EŞLEŞİR, POSTA ADRESİYLE DEĞİL.** MSAL `username`i
@@ -66,11 +67,10 @@ const norm = (v) =>
  * çözülmemiş yönetici cevabı (`undefined`) ya da "soramadık" (`UNKNOWN`)
  * üye sayılmaz, tanınmayan bir `audience` değeri kimseyi kapsamaz.
  */
-export function audienceAllows(audience, { upn, inAdminGroup, isAppAdmin } = {}) {
+export function audienceAllows(audience, { upn, isAppAdmin } = {}) {
   if (audience === "*") return true
-  if (audience === "admins") return inAdminGroup === true
   // Güvenlik › Yetkiler'de "Yönetici" işaretli kişi; sorulamadıysa kapalı (fail-closed).
-  if (audience === "appAdmins") return isAppAdmin === true
+  if (audience === "admins" || audience === "appAdmins") return isAppAdmin === true
   if (Array.isArray(audience)) {
     const me = norm(upn)
     return me !== "" && audience.some((a) => norm(a) === me)
@@ -84,7 +84,6 @@ export function audienceAllows(audience, { upn, inAdminGroup, isAppAdmin } = {})
  * gelen bir yönetici cevap gelmeden sayfadan atılırdı. UPN listesi eşzamanlı
  * okunuyor, orada bekleme hiç olmuyor.
  */
-export function audiencePending(audience, { inAdminGroup, isAppAdmin } = {}) {
-  if (audience === "appAdmins") return isAppAdmin === undefined
-  return audience === "admins" && inAdminGroup === undefined
+export function audiencePending(audience, { isAppAdmin } = {}) {
+  return (audience === "admins" || audience === "appAdmins") && isAppAdmin === undefined
 }

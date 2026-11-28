@@ -3,6 +3,7 @@ import Beach02Icon from "@hugeicons/core-free-icons/Beach02Icon"
 import News01Icon from "@hugeicons/core-free-icons/News01Icon"
 import Exchange01Icon from "@hugeicons/core-free-icons/Exchange01Icon"
 import MoneyExchange02Icon from "@hugeicons/core-free-icons/MoneyExchange02Icon"
+import Bus01Icon from "@hugeicons/core-free-icons/Bus01Icon"
 import TranslationIcon from "@hugeicons/core-free-icons/TranslationIcon"
 import CloudLittleRainIcon from "@hugeicons/core-free-icons/CloudLittleRainIcon"
 import FileSearchIcon from "@hugeicons/core-free-icons/FileSearchIcon"
@@ -24,6 +25,7 @@ import DiscAlbumIcon from "@hugeicons/core-free-icons/DiscAlbumIcon"
 import CheckmarkBadge03Icon from "@hugeicons/core-free-icons/CheckmarkBadge03Icon"
 import SunglassesIcon from "@hugeicons/core-free-icons/SunglassesIcon"
 import SunCloud02Icon from "@hugeicons/core-free-icons/SunCloud02Icon"
+import Clock01Icon from "@hugeicons/core-free-icons/Clock01Icon"
 import MilestoneIcon from "@hugeicons/core-free-icons/MilestoneIcon"
 import NotebookTabsIcon from "@hugeicons/core-free-icons/NotebookTabsIcon"
 import StickyNote02Icon from "@hugeicons/core-free-icons/StickyNote02Icon"
@@ -56,8 +58,10 @@ export const WIDGET_ICON = {
   "report-day": News01Icon,
   trader: Exchange01Icon,
   "tyro-fx": MoneyExchange02Icon,
+  "tyro-iett": Bus01Icon,
   "tyro-translate": TranslationIcon,
   "tyro-welcome": SunCloud02Icon,
+  "tyro-kadran": Clock01Icon,
   "region-weather": CloudLittleRainIcon,
   "saved-search": FileSearchIcon,
   onenote: NotebookTabsIcon,

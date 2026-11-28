@@ -10,15 +10,18 @@ const RING =
 /**
  * Pencere başlığının ikon kutusu ve çevresinde doluluk halkası: zorunlu alanlar doldukça marka
  * tonunda dolar, hepsi dolunca yeşile döner ve köşede ✓ belirir. Kutu 48 px kalır, halka dışına
- * taşar (başlığın düzeni değişmez). Süs: kalan alanları alt şerit yazıyla söylüyor.
+ * taşar (başlığın düzeni değişmez). Süs: kalan alanları alt şerit yazıyla söylüyor. `small`:
+ * telefon çekmecesinin adının yanında 40 px (adla aynı ağırlıkta, göz forma insin).
  */
-export function ProgressTile({ icon, progress }) {
+export function ProgressTile({ icon, progress, small = false }) {
   const reduced = useReducedMotion()
   const total = progress?.total ?? 0
   const ratio = total ? Math.min(1, progress.done / total) : 0
   const complete = total > 0 && progress.done >= total
   return (
-    <span className="relative grid size-12 shrink-0 place-items-center">
+    <span
+      className={cn("relative grid shrink-0 place-items-center", small ? "size-10" : "size-12")}
+    >
       {total > 0 && (
         <svg
           aria-hidden="true"
@@ -44,11 +47,16 @@ export function ProgressTile({ icon, progress }) {
           />
         </svg>
       )}
-      <span className="grid size-12 place-items-center rounded-[0.9rem] bg-brand-fill-deep text-brand-on-brand shadow-[inset_0_1px_0_rgb(255_255_255/0.2),0_6px_14px_-6px_rgb(0_0_0/0.35)]">
+      <span
+        className={cn(
+          "grid place-items-center bg-brand-fill-deep text-brand-on-brand shadow-[inset_0_1px_0_rgb(255_255_255/0.2),0_6px_14px_-6px_rgb(0_0_0/0.35)]",
+          small ? "size-10 rounded-[0.75rem]" : "size-12 rounded-[0.9rem]",
+        )}
+      >
         <HugeiconsIcon
           icon={icon}
           aria-hidden="true"
-          className="size-[1.375rem]"
+          className={small ? "size-5" : "size-[1.375rem]"}
           strokeWidth={1.8}
         />
       </span>

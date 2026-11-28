@@ -49,7 +49,7 @@ export const strings = {
   "insight.tip.awayValue": "İzinli (Outlook)",
   "insight.tip.sources": "Kaynak: {list}. Yalnız sen görürsün.",
   "insight.tip.src.calendar": "takvimin",
-  "insight.tip.src.todo": "To-Do",
+  "insight.tip.src.todo": "Görevler",
   "insight.tip.src.holidays": "resmî tatil takvimi",
   "insight.why": "Bu cümle nereden?",
   "insight.live": "Canlı",
@@ -103,7 +103,7 @@ export const strings = {
   "insight.act.undoFailed": "Odak bloğu kaldırılamadı; takviminden silebilirsin.",
   "insight.act.plan": "İşlerini planla",
   "insight.act.planWhy":
-    "TYRO'ya bugünkü toplantıların ve To-Do işlerinle bir gün planı sorar; cevap sohbette açılır.",
+    "TYRO'ya bugünkü toplantıların ve görevlerinle bir gün planı sorar; cevap sohbette açılır.",
   "insight.act.leave": "İzin talebi aç",
   "insight.act.leaveWhy":
     "Self Servis'te {date} için izin formunu açar; göndermeden önce her şeyi gözden geçirirsin.",

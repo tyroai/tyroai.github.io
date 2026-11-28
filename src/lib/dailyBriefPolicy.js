@@ -41,18 +41,17 @@ export const DAILY_BRIEF = {
   /**
    * Kimde çalışsın: `"*"` · `"admins"` · `["upn", …]`.
    *
-   * ⚠️ **İLK SÜRÜM BİLEREK DAR** (karar: 2026-09-19). Her tetikleme,
-   * kullanıcı başına ve pencere başına bir GERÇEK ağır tur demek — düğmeye
-   * bassa da basmasa da M365'e gidiyor. Ölçülecek tek sayı devralma oranı;
-   * tyrotrade emsali kötü (27 ısıtma turunun yalnız 1'i devralınmıştı ve
-   * `maxAgents` o ölçümle 1'e indirilmişti). Bir hafta sonra `"*"`.
+   * Herkese açık. İlk sürüm yöneticilerle sınırlıydı; ısıtma turu zaten herkes
+   * için harcandığından özet ona binen bir dönüşüm, yeni tur değil. Fark: tur
+   * posta ve takvimi okuduğu için daha ağır ve düğmeye basılmasa da gider.
+   * Daraltmak: `"admins"` (uygulama yöneticileri) ya da UPN listesi.
    *
    * ⚠️ Liste MSAL `username`i ile, yani UPN ile eşleşir — MAİL ADRESİYLE
    * DEĞİL (`warmStartPolicy.js`ın aynı uyarısı: TYRO'de ikisi aynı şey
    * değil ve mail ile eşleşen bir liste yabancı iştirakleri sessizce
    * kapıda bırakır).
    */
-  audience: "admins",
+  audience: "*",
 
   /**
    * Pencereler. Yarı açık aralık: `from <= h && h < to`.

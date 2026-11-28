@@ -4,11 +4,9 @@ import Moon02Icon from "@hugeicons/core-free-icons/Moon02Icon"
 import ViewOffSlashIcon from "@hugeicons/core-free-icons/ViewOffSlashIcon"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { useLocale } from "@/hooks/useLocale"
-import { useTheme } from "@/hooks/useTheme"
 import { FOCUS_DEFAULT, setFocusMode, useFocusMode } from "@/lib/focusMode"
 import { getDateTimeFormat } from "@/lib/intl-cache"
 import { setPresentMode, usePresentMode } from "@/lib/presentMode"
-import { AppearanceGlyph } from "../ControlGlyph"
 import { TileShell } from "./TileShell"
 
 const TIME = { hour: "2-digit", minute: "2-digit" }
@@ -99,37 +97,6 @@ export function PresentTile(shell) {
         on={on}
         onToggle={() => setPresentMode(!on)}
       />
-    </TileShell>
-  )
-}
-
-/**
- * Koyu görünüm (varsayılan tek hücre, yarısı dolu daire): açıkken yuva dolu. Küçükken ad ipucu
- * balonunda ve ekran okuyucuda (CSS gizler), ortada adı da görünür.
- */
-export function ThemeTile(shell) {
-  const { t } = useLocale()
-  const { theme, toggle } = useTheme()
-  const dark = theme === "dark"
-  const label = t("control.theme.title")
-  return (
-    <TileShell id="toggle:theme" on={dark} {...shell}>
-      <Tooltip>
-        <TooltipTrigger asChild>
-          <button type="button" className="cc-hit" aria-pressed={dark} onClick={toggle}>
-            <span className="cc-ic">
-              <AppearanceGlyph />
-            </span>
-            <span className="cc-text">
-              <span className="cc-label">{label}</span>
-            </span>
-          </button>
-        </TooltipTrigger>
-        <TooltipContent className="flex-col items-start gap-0.5">
-          <span className="font-semibold">{label}</span>
-          <span>{t("control.theme.hint")}</span>
-        </TooltipContent>
-      </Tooltip>
     </TileShell>
   )
 }

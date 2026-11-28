@@ -1,26 +1,37 @@
 import { useMemo } from "react"
 import { useLocale } from "@/hooks/useLocale"
+import { openDelegations } from "@/lib/selfServiceDelegations"
 import { inYear } from "@/lib/selfServiceModel"
-import { TABS } from "../kinds"
+import { isPanelTab, SHEET_TABS } from "../kinds"
 import { usePhone } from "../layout/phone"
 import { TextTabs } from "./TextTabs"
 
 /**
- * Sekmeler: İzinler · Masraflar · İş avansları — altı çizili sade metin, yanında seçili dönemdeki
- * kayıt sayısı soluk. WAI-ARIA sekme kalıbı (`TextTabs` › `tabs`): yalnız seçili sekme sekme
- * durağı, oklar · Home · End sekmeyi değiştirir. Telefonda kısa adlar, eşit en.
+ * Sekmeler: İzinler · Masraflar · İş avansları · Temsilciler — altı çizili sade metin, yanında
+ * seçili dönemdeki kayıt sayısı soluk (Temsilciler'de yıla bağlı olmayan yürürlükteki ve
+ * başlayacak atama sayısı). WAI-ARIA sekme kalıbı (`TextTabs` › `tabs`): yalnız seçili sekme sekme
+ * durağı, oklar · Home · End sekmeyi değiştirir. Telefonda kısa adlar, sığmazsa şerit kayar.
  */
 export function RecordTabs({ data, tab, year, onTab }) {
   const { t } = useLocale()
   const phone = usePhone()
   const options = useMemo(
     () =>
-      TABS.map((it) => ({
-        value: it.id,
-        label: t(`selfService.tab.${it.id}`),
-        short: t(`selfService.tabShort.${it.id}`),
-        count: data?.[it.data] ? inYear(data[it.data], year).length : null,
-      })),
+      SHEET_TABS.map((it) => {
+        const rows = data?.[it.data]
+        const count = !rows
+          ? null
+          : isPanelTab(it.id)
+            ? openDelegations(rows)
+            : inYear(rows, year).length
+        return {
+          value: it.id,
+          label: t(`selfService.tab.${it.id}`),
+          // Telefonda tekil kısa ad ("Masraf"): dört sekme bir satıra sığsın.
+          short: t(`selfService.tabMini.${it.id}`),
+          count,
+        }
+      }),
     [data, year, t],
   )
   return (
@@ -33,9 +44,10 @@ export function RecordTabs({ data, tab, year, onTab }) {
       idPrefix="ss-tab"
       controls="ss-panel"
       rail
-      fill={phone}
-      // Masaüstünde sayfanın ana gezinmesi biraz iri; telefonda üç eşit sekme tam en, olağan boy.
+      // Masaüstünde sayfanın ana gezinmesi biraz iri. Telefonda olağan boy, kısa adlar, sıkı
+      // aralık: dört sekme eşit ende sığmıyordu (ad kesilirdi); sığmayan dilde şerit kayar.
       size={phone ? "md" : "lg"}
+      className={phone ? "gap-4" : undefined}
     />
   )
 }

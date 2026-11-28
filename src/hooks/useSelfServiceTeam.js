@@ -15,7 +15,8 @@ import { worstTeam } from "@/dev/worstCase/team"
  * ve kimlikleri GRAPH'TAN — `useMyTeam` (yönetici, aynı yöneticiye bağlılar, bana bağlılar; her
  * üyede `relation`); fotoğraf ve varlık bileşende (`usePeoplePhotos`, `usePresence`). ERP'den
  * YALNIZ izin bakiyesi (yalnız bana bağlılar) ve izinler (`fetchTeamLeave`; bana bağlı olmayanın
- * izni türsüz), kişinin kendi oturumuyla; ekibin masrafı ve avansı okunmaz. Yalnız Ekibim
+ * izni türsüz) — görevli kullanılan kişide görevliden, ötekinde kişinin kendi oturumuyla; ekibin
+ * masrafı ve avansı okunmaz. Yöneticinin test görünümü (`asUpn`) doğrudan yolda. Yalnız Ekibim
  * açıkken çalışır.
  *
  * Dönüş: `{ status, people, failed, leave, busy, refresh, connect }` — `status` Graph listesinin
@@ -39,12 +40,12 @@ export function clearSelfServiceTeamCache() {
   cache.clear()
 }
 
-function load(key, people, { force = false, interactive = false } = {}) {
+function load(key, people, { force = false, interactive = false, direct = false } = {}) {
   if (!force && cache.has(key)) return Promise.resolve(cache.get(key))
   return cache.dedupe(
     key,
     (commit) =>
-      fetchTeamLeave(people, { interactive })
+      fetchTeamLeave(people, { interactive, direct })
         .then((res) => ({ ...res, updatedAt: Date.now() }))
         .catch((err) => ({
           status: err?.kind === "denied" ? "denied" : "error",
@@ -86,24 +87,24 @@ export function useSelfServiceTeam(enabled = true, requestedAs = null) {
   useEffect(() => {
     if (!enabled || !key) return undefined
     let alive = true
-    load(key, input).then((value) => alive && setState({ key, value }))
+    load(key, input, { direct: Boolean(asUpn) }).then((value) => alive && setState({ key, value }))
     return () => {
       alive = false
     }
-  }, [enabled, key, input])
+  }, [enabled, key, input, asUpn])
 
   // Yenile ve Bağlan: kullanıcının eylemi (ilk yükleme `leave.status` "loading" ile görünür).
   const run = useCallback(
     (opts) => {
       if (!key) return
       setBusy(true)
-      load(key, input, opts).then((value) => {
+      load(key, input, { ...opts, direct: Boolean(asUpn) }).then((value) => {
         // Bu arada ekip değiştiyse (okunamayan parça geldi) yeni ekibin cevabı ezilmez.
         setState((prev) => (prev && prev.key !== key ? prev : { key, value }))
         setBusy(false)
       })
     },
-    [key, input],
+    [key, input, asUpn],
   )
 
   // DEV: `?data=worst` en kötü veri (src/dev/worstCase); üretimde ölü kod.

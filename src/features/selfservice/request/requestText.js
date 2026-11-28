@@ -1,6 +1,7 @@
 import { locationLabel } from "@/lib/advanceLocations"
 import { formatMoney, parseAmount } from "@/lib/amountParse"
 import { onBehalfText } from "@/features/selfservice/lib/expenseHeadView"
+import { withHalf } from "@/lib/leaveDays"
 import { leaveWorkdays } from "@/lib/requestForm"
 import { expenseSummary } from "@/features/selfservice/lib/requestFormItems"
 import { countText, money, moneyShort, number, range } from "../kinds"
@@ -64,7 +65,7 @@ export function discardSummary(t, locale, kind, form) {
   const v = form.values
   if (kind === "leave") {
     if (!v.start) return null
-    const days = leaveWorkdays(v.start, v.end)
+    const days = withHalf(leaveWorkdays(v.start, v.end), v.half)
     return join([
       range(v.start, v.end ?? v.start, locale),
       days != null && `${number(days, locale)} ${t("selfService.form.workdays")}`,

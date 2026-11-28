@@ -1,7 +1,9 @@
+import { useEffect } from "react"
 import { useLocale } from "@/hooks/useLocale"
 import { notify } from "@/lib/notify"
 import { parseBoardCommand } from "../lib/boardCommand"
 import { HomeCommand } from "./HomeCommand"
+import { setBoardCommand } from "./commandBus"
 import { revealCard } from "./revealCard"
 
 const UNDO_MS = 8000
@@ -12,7 +14,7 @@ const UNDO_MS = 8000
  * parlar: `revealCard`), "postaları çıkar" kaldırır (ikisi de "Geri al"lı bildirimle); komut değilse
  * cümle sohbete gider. Katalog bilgisi (`nameOf`, `zoneOf`) dışarıdan gelir.
  */
-export default function BoardCommand({ env, layout, nameOf, zoneOf, editing }) {
+export default function BoardCommand({ env, layout, nameOf, zoneOf, editing, bind = false }) {
   const { t } = useLocale()
   const undo = (message, prev) =>
     notify.info(message, {
@@ -38,6 +40,9 @@ export default function BoardCommand({ env, layout, nameOf, zoneOf, editing }) {
     undo(t("widgets.say.removed", { name: nameOf(cmd.id) }), layout.remove(slot.id, cmd.id))
     return true
   }
+  // Kadran: çubuk kartın içinde; burada yalnız komut işleyicisi kaydedilir (`commandBus`).
+  useEffect(() => (bind ? setBoardCommand(onCommand) : undefined))
+  if (bind) return null
   return (
     <HomeCommand
       briefCta={env.briefCta}

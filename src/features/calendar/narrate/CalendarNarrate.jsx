@@ -3,10 +3,11 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react"
 import { HugeiconsIcon } from "@hugeicons/react"
 import Alert02Icon from "@hugeicons/core-free-icons/Alert02Icon"
 import { IconTile } from "@/features/selfservice/request/field/IconTile"
-import { NarrateField } from "@/features/selfservice/narrate/NarrateField"
+import { NarrateField } from "@/components/narrate/NarrateField"
 import { useLocale } from "@/hooks/useLocale"
 import { useToday } from "@/hooks/useToday"
 import { KIND_LOOK, chipsOf } from "./narrateLook"
+import "../dialogBase.css"
 import "./calendarNarrate.css"
 
 /**
@@ -14,7 +15,7 @@ import "./calendarNarrate.css"
  * ardından her parça kendi simgesiyle bir çip; altında uyarılar. Anlaşılmadıysa örnekli tek satır.
  * Yeni anlaşılan çip kısa bir kayışla gelir (hareketi azaltmada yalnız solma).
  */
-function Chips({ result }) {
+export function CalendarChips({ result }) {
   const { t, locale } = useLocale()
   const today = useToday()
   const reduced = useReducedMotion()
@@ -67,7 +68,7 @@ function Chips({ result }) {
  * düğmesi doğru formu dolu açar (`onOpen(sonuç)`), hiçbir şey kendiliğinden kaydedilmez.
  * `nar`: `useCalendarNarrate`. `onDown`: boş kutuda aşağı ok (menünün seçeneklerine iner).
  */
-export function CalendarNarrate({ nar, onOpen, onDown }) {
+export function CalendarNarrate({ nar, onOpen, onDown, autoFocus = false }) {
   const { t } = useLocale()
   // Temizle düğmesi odağı kutuya geri verir (kutu boşalınca düğme kalkar, odak sayfa başına düşmesin).
   const inputRef = useRef(null)
@@ -76,6 +77,7 @@ export function CalendarNarrate({ nar, onOpen, onDown }) {
     <div className="cal-nar">
       <NarrateField
         inputRef={inputRef}
+        autoFocus={autoFocus}
         label={t("calendar.narrate.label")}
         text={nar.text}
         setText={nar.setText}
@@ -94,7 +96,7 @@ export function CalendarNarrate({ nar, onOpen, onDown }) {
         }}
         className="cal-nar-field"
       />
-      {nar.typing && nar.result && <Chips result={nar.result} />}
+      {nar.typing && nar.result && <CalendarChips result={nar.result} />}
     </div>
   )
 }

@@ -39,6 +39,16 @@
     aspect-ratio: auto;
   }
 }
+/* Telefon (tek sütun, < 34rem): tam enle tasarım oranında kart ekranın yarısını alıyordu (390'da
+   358 × 394). Daha kısa oran (1,31: yatay düzen eşiği 1,32 altında, `layoutFor`): tasarım boydan
+   ölçeklenip ortalanır, görsel kartı doldurur. Boy
+   oranla verilir (`cqh` çözülsün, yukarıdaki uyarı). */
+@container myspace not (min-width: 34rem) {
+  .stage[data-variant="card"] {
+    height: auto;
+    aspect-ratio: 360 / 275;
+  }
+}
 .stage-card {
   --u: min(calc(100cqw / 360), calc(100cqh / 396));
   /* Tasarımın merkezine göre yer: kart tasarımdan uzunsa içerik dikeyde ortalanır. */
@@ -219,6 +229,15 @@
 }
 .stage-orb[aria-hidden] {
   pointer-events: none;
+}
+/* Dokunmatikte istasyon küresinin görünmez dokunma payı (küçük sahnede küre 17 px'e iner). */
+@media (pointer: coarse) {
+  .stage-orb::after {
+    position: absolute;
+    inset: -0.875rem;
+    border-radius: 50%;
+    content: "";
+  }
 }
 .stage-orb:focus-visible {
   outline: calc(2.5 * var(--u)) solid rgb(255 255 255 / 0.85);

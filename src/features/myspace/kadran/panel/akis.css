@@ -1,0 +1,150 @@
+/* Akış görünümü (gün paneli): geçmiş düğmesi, Şimdi çizgisi, boş durum. Satırlar `panel.css`te. */
+.kd-akis {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+}
+/* Akış'ın kaydırıcısı: ince, açık, yuvarlak çubuk (premium); satırın düğmelerine binmesin diye
+   kendi oluğu ve sağda küçük pay. Çubuk üstüne gelince bir tık belirginleşir. */
+.kd-akis .kd-rail {
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding-inline: 6px;
+  margin-inline: -6px;
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in oklch, var(--foreground) 14%, transparent) transparent;
+}
+.kd-akis .kd-rail::-webkit-scrollbar {
+  width: 6px;
+}
+.kd-akis .kd-rail::-webkit-scrollbar-track {
+  background: transparent;
+}
+.kd-akis .kd-rail::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: color-mix(in oklch, var(--foreground) 14%, transparent);
+}
+.kd-akis .kd-rail::-webkit-scrollbar-thumb:hover {
+  background: color-mix(in oklch, var(--foreground) 26%, transparent);
+}
+.kd-past-b {
+  height: 28px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 999px;
+  font: 500 12px var(--font-sans, inherit);
+  /* Tonlu zeminde AA için bir tık koyu (arayüz temeli). */
+  color: color-mix(in oklab, var(--kd-muted) 76%, var(--kd-ink));
+  background: var(--kd-fill);
+  cursor: pointer;
+}
+.kd-nowline {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 4px 0;
+  font-size: 11px;
+  font-weight: 600;
+  /* 11 px kırmızı yazı beyazda AA tutsun diye ön plana doğru koyulur; çizgi aynı tonda kalır. */
+  color: color-mix(in oklab, var(--kd-danger) 78%, var(--kd-ink));
+}
+.kd-nowline::after {
+  content: "";
+  flex: 1;
+  height: 1.5px;
+  background: color-mix(in srgb, var(--kd-danger) 55%, transparent);
+}
+.kd-empty {
+  padding: 12px 0;
+  font-size: 13px;
+  color: var(--kd-muted);
+}
+
+/* Akış'ın türleri (prototip "Sekme + çip"): Özet · Akış ile aynı cam şeritte; seçili beyaz hap. */
+/* Akış'a geçince türler Akış sekmesinin altından soldan sağa açılır (sekmeye bağlı his; 260 ms). */
+.kd-fchips {
+  position: relative;
+  animation: kd-fchips-in 260ms cubic-bezier(0.23, 1, 0.32, 1) both;
+  display: inline-flex;
+  align-self: flex-start;
+  flex: none;
+  gap: 2px;
+  max-width: 100%;
+  padding: 3px;
+  border-radius: 999px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  background: var(--kd-strip-bg);
+  box-shadow: var(--kd-seg-sh);
+}
+.kd-fchip {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 5px;
+  height: 28px;
+  padding: 0 9px;
+  border: 0;
+  border-radius: 999px;
+  font: 500 12px var(--font-sans, inherit);
+  color: var(--kd-muted);
+  background: none;
+  cursor: pointer;
+  transition: color 160ms ease;
+}
+.kd-fchip-n {
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--kd-muted);
+  opacity: 0.75;
+}
+.kd-fchip {
+  position: relative;
+  z-index: 1;
+}
+.kd-fchip[aria-pressed="true"] {
+  font-weight: 600;
+  color: var(--kd-ink);
+}
+.kd-fchips-thumb {
+  position: absolute;
+  top: 3px;
+  left: 0;
+  height: 28px;
+  border-radius: 999px;
+  background: var(--kd-thumb-bg);
+  box-shadow: var(--kd-thumb-sh);
+  pointer-events: none;
+  transition:
+    transform 260ms cubic-bezier(0.23, 1, 0.32, 1),
+    width 260ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+@keyframes kd-fchips-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+    clip-path: inset(0 100% 0 0 round 999px);
+  }
+  to {
+    clip-path: inset(0 0 0 0 round 999px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kd-fchips {
+    animation-name: kd-fchips-fade;
+  }
+  .kd-fchips-thumb {
+    transition: none;
+  }
+  @keyframes kd-fchips-fade {
+    from {
+      opacity: 0;
+    }
+  }
+}
+.kd-fchip[aria-pressed="true"] .kd-fchip-n {
+  opacity: 1;
+}

@@ -1,6 +1,7 @@
 import AiArtIcon from "@hugeicons/core-free-icons/AiArtIcon"
 import AiChat02Icon from "@hugeicons/core-free-icons/AiChat02Icon"
 import Calendar03Icon from "@hugeicons/core-free-icons/Calendar03Icon"
+import TaskDaily01Icon from "@hugeicons/core-free-icons/TaskDaily01Icon"
 import DashboardSquare01Icon from "@hugeicons/core-free-icons/DashboardSquare01Icon"
 import InformationCircleIcon from "@hugeicons/core-free-icons/InformationCircleIcon"
 import LayoutGridIcon from "@hugeicons/core-free-icons/LayoutGridIcon"
@@ -19,7 +20,7 @@ const q = (n, to) => ({ n, to })
  * ikonlarıyla aynı. Metinler sözlükte: `help.pages.<id>.{title,what,open}`,
  * `help.fn.<id>.<işlev>.{title,body}`, `help.faq.q|aN`.
  * - `to`: sayfanın adresi (yoksa düz blok); kapalı sayfanın bloğu gösterilmez (`canOpen`).
- * - `gate: "adminGroup"`: yalnız yönetici grubuna (Profilim'in Katalog kapısı).
+ * - `gate: "appAdmin"`: yalnız uygulama yöneticilerine (Profilim'in Katalog kapısı).
  * - işlev `to`: işlevin yaşadığı tam yer (rota + `?tab=`/`?view=`); `anchor`: bu sayfadaki bölüm.
  * - soru `to`: cevabın yönlendirdiği yer; yoksa sayfanın adresi. Soru numaraları KALICI
  *   (`#faq-qN` paylaşılmış olabilir): yeni soru sona eklenir, eskisi silinse numara boş kalır.
@@ -78,8 +79,8 @@ export const PAGES = [
       { id: "customize", to: "/feed" },
       { id: "stories", to: "/feed" },
       { id: "forYou", to: "/feed?sec=important" },
-      { id: "files", to: "/feed?sec=docs" },
-      { id: "attachments", to: "/feed?sec=docs&fsrc=mail" },
+      { id: "files", to: "/find" },
+      { id: "attachments", to: "/find?fsrc=mail" },
     ],
     faq: [
       q(13),
@@ -87,23 +88,23 @@ export const PAGES = [
       q(26),
       q(49),
       q(48, "/feed?sec=important"),
-      q(27, "/feed?sec=docs&fsrc=mail"),
-      q(53, "/feed?sec=docs&fsrc=people"),
-      q(54, "/feed?sec=docs&fsrc=offices"),
-      q(55, "/feed?sec=docs&fsrc=people"),
+      q(27, "/find?fsrc=mail"),
+      q(53, "/find?fsrc=people"),
+      q(54, "/find?fsrc=offices"),
+      q(55, "/find?fsrc=people"),
     ],
   },
   {
-    id: "calendar",
-    icon: Calendar03Icon,
-    to: "/calendar",
+    id: "plan",
+    icon: TaskDaily01Icon,
+    to: "/plan",
     functions: [
-      { id: "views", to: "/calendar" },
-      { id: "new", to: "/calendar" },
-      { id: "narrate", to: "/calendar" },
-      { id: "summary", to: "/calendar" },
-      { id: "shared", to: "/calendar" },
-      { id: "leave", to: "/calendar" },
+      { id: "views", to: "/plan" },
+      { id: "new", to: "/plan" },
+      { id: "narrate", to: "/plan" },
+      { id: "summary", to: "/plan" },
+      { id: "leave", to: "/plan" },
+      { id: "search", to: "/plan" },
     ],
     faq: [q(56), q(57)],
   },
@@ -148,7 +149,7 @@ export const PAGES = [
       { id: "search", anchor: SHORTCUTS },
       { id: "menu", to: "/profile?tab=preferences" },
     ],
-    faq: [q(4), q(33), q(5), q(34), q(35, "/feed?sec=docs"), q(52)],
+    faq: [q(4), q(33), q(5), q(34), q(35, "/find"), q(52)],
   },
   {
     id: "profile",
@@ -211,7 +212,7 @@ export const PAGES = [
     id: "catalog",
     icon: Settings01Icon,
     to: "/profile?tab=catalog",
-    gate: "adminGroup",
+    gate: "appAdmin",
     functions: [
       { id: "edit", to: "/profile?tab=catalog" },
       { id: "add", to: "/profile?tab=catalog" },

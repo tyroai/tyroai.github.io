@@ -32,13 +32,13 @@ function factLine(t, locale, kind, plan) {
     return [plan.person.name, range(plan.start, plan.end, locale)].join(" · ")
   if (kind === "advance")
     return [
-      formatMoney(plan.record.mserp_requestedamountcur, plan.record.mserp_currencycode, locale),
+      formatMoney(plan.record.amount, plan.record.currency, locale),
       t(`myspace.purpose.${plan.purpose}`),
     ].join(" · ")
   if (kind === "leave")
     return [
       typeNameOf(t, locale, plan),
-      range(dateOf(plan.record.mserp_startdate), dateOf(plan.record.mserp_enddate), locale),
+      range(dateOf(plan.record.start), dateOf(plan.record.end), locale),
     ].join(" · ")
   return [
     linesTotal(plan.lines, locale),

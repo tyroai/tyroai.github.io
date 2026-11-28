@@ -1,0 +1,204 @@
+/* Canlı çeviri paneli: cam pencere (yarı saydam yüzey, güçlü bulanıklık, ince ışık kenarı, yumuşak
+   gölge; açılan pencerenin zemini saydam, yüzeyi panel kendisi çizer), akan altyazı (çeviri büyük,
+   söylenen küçük ve gri), altta tek ana eylem (Başlat/Durdur, marka) ve zeminsiz simge düğmeleri.
+   Camın içinde sürekli hareket yok (başarım kuralı): dinleme noktası sabit. */
+
+.lt {
+  --lt-glass: rgb(255 255 255 / 0.74);
+  --lt-rim: rgb(255 255 255 / 0.85);
+  --lt-line: rgb(15 20 30 / 0.07);
+  --lt-well: rgb(255 255 255 / 0.62);
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  width: min(26rem, calc(100vw - 2rem));
+  padding: 1rem;
+  border-radius: 1.75rem;
+  background: var(--lt-glass);
+  -webkit-backdrop-filter: blur(28px) saturate(180%);
+  backdrop-filter: blur(28px) saturate(180%);
+  box-shadow:
+    inset 0 1px 0 var(--lt-rim),
+    0 0 0 1px var(--lt-line);
+}
+.dark .lt {
+  --lt-glass: rgb(32 32 37 / 0.74);
+  --lt-rim: rgb(255 255 255 / 0.1);
+  --lt-line: rgb(255 255 255 / 0.08);
+  --lt-well: rgb(255 255 255 / 0.05);
+}
+/* Telefonda yüzey çekmecenin kendisi: cam yok, pay çekmecenin. */
+.lt[data-mobile] {
+  width: auto;
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: none;
+}
+.lt-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.lt-title {
+  margin: 0;
+  font-size: var(--text-headline, 0.9375rem);
+  font-weight: 600;
+}
+.lt-langs {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+.lt-lang select {
+  height: var(--spacing-control-sm, 2rem);
+  padding-inline: 0.625rem 1.5rem;
+  border: 0;
+  border-radius: 999px;
+  background-color: var(--lt-well);
+  box-shadow: 0 0 0 1px var(--lt-line);
+  color: var(--foreground);
+  font: inherit;
+  font-size: var(--text-footnote, 0.75rem);
+  font-weight: 500;
+  cursor: pointer;
+}
+.lt-swap,
+.lt-icon {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--muted-foreground);
+  cursor: pointer;
+}
+.lt-swap svg,
+.lt-icon svg {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+.lt-icon[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--foreground);
+}
+.lt-icon:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+@media (hover: hover) and (pointer: fine) {
+  :is(.lt-swap, .lt-icon):not(:disabled):hover {
+    background: var(--accent);
+    color: var(--foreground);
+  }
+}
+@media (pointer: coarse) {
+  :is(.lt-swap, .lt-icon) {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+  .lt-lang select {
+    height: 2.75rem;
+  }
+}
+
+.lt-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  height: min(42vh, 22rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0.75rem;
+  border-radius: 1.25rem;
+  background: var(--lt-well);
+  box-shadow: inset 0 0 0 1px var(--lt-line);
+}
+.lt-empty {
+  margin: auto;
+  max-width: 18rem;
+  text-align: center;
+  font-size: var(--text-callout, 0.8125rem);
+  color: var(--muted-foreground);
+}
+.lt-seg {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+}
+.lt-tr {
+  margin: 0;
+  font-size: 0.9375rem;
+  line-height: 1.45;
+  font-weight: 500;
+  color: var(--foreground);
+}
+.lt-src {
+  margin: 0;
+  font-size: var(--text-footnote, 0.75rem);
+  line-height: 1.4;
+  color: color-mix(in oklch, var(--muted-foreground) 80%, var(--foreground));
+}
+/* Süren cümle: çevirisi bir tık gri; söylendikçe değişir (okunurluk korunur, saydamlık yok). */
+.lt-seg[data-interim] .lt-tr {
+  color: color-mix(in oklch, var(--muted-foreground) 70%, var(--foreground));
+}
+.lt-status {
+  margin: 0;
+  font-size: var(--text-footnote, 0.75rem);
+  color: color-mix(in oklch, var(--muted-foreground) 80%, var(--foreground));
+}
+.lt-foot {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+.lt-mic {
+  position: relative;
+  margin-inline-end: auto;
+}
+/* Dinlerken: düğmenin köşesinde nabız gibi atan nokta (yalnız opaklık ve ölçek). */
+.lt-mic[data-on]::after {
+  content: "";
+  position: absolute;
+  top: -0.125rem;
+  right: -0.125rem;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 999px;
+  background: var(--destructive);
+  box-shadow: 0 0 0 2px var(--lt-glass);
+}
+.lt-note {
+  margin: 0;
+  font-size: 0.6875rem;
+  line-height: 1.35;
+  color: color-mix(in oklch, var(--muted-foreground) 80%, var(--foreground));
+}
+/* Saydamlığı azalt: düz, opak yüzey. */
+@media (prefers-reduced-transparency: reduce) {
+  .lt:not([data-mobile]) {
+    background: var(--popover);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+/* Masaüstü penceresi: Denetim Merkezi'nin düğmesinin altında, sağa hizalı (konum `LiveFloat`ta). */
+.lt-float {
+  position: fixed;
+  z-index: 60;
+  transform-origin: top right;
+  border-radius: 1.75rem;
+  box-shadow: 0 28px 70px -24px rgb(15 23 42 / 0.45);
+}
+.dark .lt-float {
+  box-shadow: 0 28px 70px -20px rgb(0 0 0 / 0.8);
+}

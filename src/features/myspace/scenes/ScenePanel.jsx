@@ -31,6 +31,9 @@ function Toggle({ on, name, note, onClick }) {
  * `board`: panonun verdiği parçalar (`HomeBoard`): `cards` (açık kartlar `{ id, slot }`), `shape`
  * (yuvalar: `{ id, wide }`), `hidden` (eklenebilir kimlikler), `others` (öteki sahnelerin kartları),
  * `nameOf`, `add`, `remove`, `openCatalog`.
+ *
+ * `kadran`: Kadran düzeninde harita yok (kadran kartının yerini göstermiyordu) ve "Katalogdan kart
+ * ekle" ile "Yerleşimi düzenle" listenin üstünde (ürün sahibi).
  */
 export function ScenePanel({
   scene,
@@ -43,6 +46,7 @@ export function ScenePanel({
   onArrange,
   onDelete,
   onClose,
+  kadran = false,
 }) {
   const { t } = useLocale()
   // Bu panelde kapatılanlar listede kalır: yanlış kapatılan kart tek dokunuşla geri açılır.
@@ -55,6 +59,28 @@ export function ScenePanel({
     const home = board.others.find((o) => o.ids.includes(id))
     if (home) off.push({ id, scene: home.id })
   }
+  const actions = (
+    <>
+      <button type="button" className="scp-row" onClick={board.openCatalog}>
+        <span aria-hidden="true" className="scp-tile">
+          <HugeiconsIcon icon={Add01Icon} strokeWidth={2.2} />
+        </span>
+        <span className="scp-name">
+          {t("homeLayout.scenes.addFromCatalog")}
+          <small>{t("homeLayout.scenes.catalogCount", { n: board.hidden.length })}</small>
+        </span>
+      </button>
+      <button type="button" className="scp-row" onClick={onArrange}>
+        <span aria-hidden="true" className="scp-tile">
+          <HugeiconsIcon icon={DragDropIcon} strokeWidth={2} />
+        </span>
+        <span className="scp-name">
+          {t("homeLayout.scenes.arrange")}
+          <small>{t("homeLayout.scenes.arrangeHint")}</small>
+        </span>
+      </button>
+    </>
+  )
   return (
     <>
       <div className="scp-head">
@@ -71,11 +97,15 @@ export function ScenePanel({
           </button>
         )}
       </div>
-      <div aria-hidden="true" className="scp-mini">
-        {board.shape.map((x) => (
-          <i key={x.id} data-size={SIZE[x.id] ?? (x.wide ? "wide" : undefined)} />
-        ))}
-      </div>
+      {kadran ? (
+        <div className="scp-acts">{actions}</div>
+      ) : (
+        <div aria-hidden="true" className="scp-mini">
+          {board.shape.map((x) => (
+            <i key={x.id} data-size={SIZE[x.id] ?? (x.wide ? "wide" : undefined)} />
+          ))}
+        </div>
+      )}
       <ul aria-label={t("homeLayout.scenes.cards")} className="scp-list">
         {board.cards.map((c) => (
           <li key={c.id}>
@@ -100,24 +130,7 @@ export function ScenePanel({
           </li>
         ))}
       </ul>
-      <button type="button" className="scp-row" onClick={board.openCatalog}>
-        <span aria-hidden="true" className="scp-tile">
-          <HugeiconsIcon icon={Add01Icon} strokeWidth={2.2} />
-        </span>
-        <span className="scp-name">
-          {t("homeLayout.scenes.addFromCatalog")}
-          <small>{t("homeLayout.scenes.catalogCount", { n: board.hidden.length })}</small>
-        </span>
-      </button>
-      <button type="button" className="scp-row" onClick={onArrange}>
-        <span aria-hidden="true" className="scp-tile">
-          <HugeiconsIcon icon={DragDropIcon} strokeWidth={2} />
-        </span>
-        <span className="scp-name">
-          {t("homeLayout.scenes.arrange")}
-          <small>{t("homeLayout.scenes.arrangeHint")}</small>
-        </span>
-      </button>
+      {!kadran && actions}
       <p className="scp-eyebrow scp-eyebrow--gap">{t("homeLayout.scenes.when")}</p>
       <div role="group" aria-label={t("homeLayout.scenes.when")} className="scp-chips">
         {rules.map((r) => (

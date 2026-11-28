@@ -1,12 +1,12 @@
-import { apiAll, dvApi } from "./dataverse"
 import { syncTradeAccess } from "./tradeAccessSync"
+import { adminDv, tyroCall } from "./tyroService"
 
 /**
  * ═══════════════════════════════════════════════════════════════════════
  *  YETKİ TABLOLARI — okuma katmanı
  * ═══════════════════════════════════════════════════════════════════════
  *
- * İki Dataverse tablosu (TYRO ortamı, `TYROAIPlatform` solution'ı):
+ * İki Dataverse tablosu (tyro ortamı, `TyroAI` çözümü):
  *
  *   tyro_authorizedapp   kullanıcı başına TEK satır — hangi app'leri
  *                        açabildiği ve yönetici olup olmadığı.
@@ -17,7 +17,7 @@ import { syncTradeAccess } from "./tradeAccessSync"
  *
  * ⚠️ **`tyro_useremail` GİRİŞ ADRESİDİR (UPN), posta adresi DEĞİL.**
  * Ölçüldü (2026-09-17, TYRO dizini): 801 aktif kullanıcının 237'sinde ikisi
- * farklı — giriş `@www.tyrotech.example` iken posta `@manar.net`,
+ * farklı — giriş `@tyrotech.example` iken posta `@tyrogroup.example`,
  * `@sunrisefoods.com`, `@yildiztohumculuk.com`… MSAL oturumdan
  * `account.username` olarak UPN veriyor, yani eşleşme ancak UPN ile tutar.
  * Posta adresine göre kurulmuş bir satır o kişiyi SESSİZCE yetkisiz yapar:
@@ -115,11 +115,11 @@ function isMissingNoteColumn(err) {
  */
 async function reqQuery(build) {
   try {
-    return await apiAll(build(reqSelect()))
+    return await adminDv(build(reqSelect()))
   } catch (err) {
     if (notesAvailable && isMissingNoteColumn(err)) {
       notesAvailable = false
-      return apiAll(build(reqSelect()))
+      return adminDv(build(reqSelect()))
     }
     throw err
   }
@@ -158,7 +158,7 @@ function toRequest(r) {
  * çalışması demek (alternate key onu 412 ile reddeder ve sebebi görünmez).
  */
 export async function fetchAuthorizations() {
-  const data = await apiAll(`/${AUTH_SET}?$select=${AUTH_SELECT}&$orderby=tyro_useremail asc`)
+  const data = await adminDv(`/${AUTH_SET}?$select=${AUTH_SELECT}&$orderby=tyro_useremail asc`)
   return (data?.value ?? []).map(toAuthorization)
 }
 
@@ -184,11 +184,20 @@ export async function fetchRequests() {
 export async function fetchAuthorizationFor(upn) {
   const key = odataQuote(upn)
   if (!key) return null
-  const data = await dvApi(
+  const data = await adminDv(
     `/${AUTH_SET}?$select=${AUTH_SELECT}&$filter=tyro_useremail eq '${key}'&$top=1`,
   )
   const row = (data?.value ?? [])[0]
   return row ? toAuthorization(row) : null
+}
+
+/**
+ * Oturumun KENDİ yetki satırı, görevliden (`api/tyro` › me): kişi kimlik belgesinden bulunur,
+ * tarayıcı yetki tablosuna kendi belirteciyle gitmez. Satır yoksa `null`.
+ */
+export async function fetchMyAuthorization() {
+  const out = await tyroCall("me")
+  return out?.row ? toAuthorization(out.row) : null
 }
 
 /**
@@ -260,7 +269,7 @@ export async function createAuthorization({ upn, apps = [], isAdmin = false }) {
   const key = String(upn ?? "").trim()
   if (!key) throw new Error("UPN bos olamaz")
   try {
-    const row = await dvApi(`/${AUTH_SET}`, {
+    const row = await adminDv(`/${AUTH_SET}`, {
       method: "POST",
       headers: { Prefer: "return=representation" },
       body: JSON.stringify({
@@ -291,7 +300,7 @@ export async function updateAuthorizationUpn(id, upn) {
   if (!key) throw new Error("UPN bos olamaz")
   const before = await readForSync(id)
   try {
-    await dvApi(`/${AUTH_SET}(${id})`, {
+    await adminDv(`/${AUTH_SET}(${id})`, {
       method: "PATCH",
       body: JSON.stringify({ tyro_useremail: key }),
     })
@@ -314,7 +323,7 @@ export async function updateAuthorizationUpn(id, upn) {
  */
 export async function deleteAuthorization(id) {
   const before = await readForSync(id)
-  await dvApi(`/${AUTH_SET}(${id})`, { method: "DELETE" })
+  await adminDv(`/${AUTH_SET}(${id})`, { method: "DELETE" })
   if (before) await syncTradeAccess(before, null)
 }
 
@@ -324,7 +333,7 @@ export async function deleteAuthorization(id) {
  * işi düşmez.
  */
 async function readForSync(id) {
-  const r = await dvApi(`/${AUTH_SET}(${id})?$select=tyro_useremail,tyro_apps`).catch(() => null)
+  const r = await adminDv(`/${AUTH_SET}(${id})?$select=tyro_useremail,tyro_apps`).catch(() => null)
   return r ? { upn: r.tyro_useremail ?? "", apps: parseApps(r.tyro_apps) } : null
 }
 
@@ -334,7 +343,7 @@ async function readForSync(id) {
 export async function updateAuthorizedApps(id, apps) {
   const value = apps.length ? apps.join(APP_SEPARATOR) : null
   const before = await readForSync(id)
-  await dvApi(`/${AUTH_SET}(${id})`, {
+  await adminDv(`/${AUTH_SET}(${id})`, {
     method: "PATCH",
     body: JSON.stringify({ tyro_apps: value }),
   })
@@ -352,7 +361,7 @@ export async function updateAuthorizedApps(id, apps) {
  */
 export async function setRequestAdminNote(id, note) {
   const value = String(note ?? "").trim()
-  await dvApi(`/${REQ_SET}(${id})`, {
+  await adminDv(`/${REQ_SET}(${id})`, {
     method: "PATCH",
     body: JSON.stringify({ tyro_adminnote: value || null }),
   })
@@ -360,7 +369,7 @@ export async function setRequestAdminNote(id, note) {
 
 /** Talebin tamamlandı bayrağı. */
 export async function setRequestCompleted(id, completed) {
-  await dvApi(`/${REQ_SET}(${id})`, {
+  await adminDv(`/${REQ_SET}(${id})`, {
     method: "PATCH",
     body: JSON.stringify({ tyro_iscompleted: Boolean(completed) }),
   })
@@ -374,62 +383,17 @@ export async function setRequestCompleted(id, completed) {
  * @returns {Promise<{created: boolean}>} `false` → zaten açık talebi vardı.
  */
 export async function createRequest(upn, app, userNote) {
-  const u = odataQuote(upn)
-  const a = odataQuote(app)
-  if (!u || !a) return { created: false, row: null }
-  // Var olan talebin TAM satırı çekiliyor, yalnız kimliği değil: çağıran
-  // "zaten açık talebin var" dediğinde kartın detay kutusu o talebin
-  // tarihini ve notlarını gösterebilmeli — yoksa ikinci bir tur gerekirdi.
-  const existing = await reqQuery(
-    (sel) =>
-      `/${REQ_SET}?$select=${sel}` +
-      `&$filter=tyro_useremail eq '${u}' and tyro_requestedapp eq '${a}' and tyro_iscompleted eq false` +
-      `&$top=1`,
-  )
-  const open = (existing?.value ?? [])[0]
-  if (open) return { created: false, row: toRequest(open) }
-
-  const note = String(userNote ?? "").trim()
-  const body = {
-    tyro_useremail: upn,
-    tyro_requestedapp: app,
-    tyro_iscompleted: false,
-  }
-  if (note && notesAvailable) body.tyro_usernote = note
-
-  // `return=representation` ile yazılan satır GERİ GELİYOR: aksi hâlde
-  // `createdon` damgasını istemcide uydurmak gerekirdi ve tarayıcı saati
-  // sunucununkiyle aynı olmak zorunda değil.
-  const post = (payload) =>
-    dvApi(`/${REQ_SET}`, {
-      method: "POST",
-      headers: { Prefer: "return=representation" },
-      body: JSON.stringify(payload),
-    })
-
-  let created
-  try {
-    created = await post(body)
-  } catch (err) {
-    // Not kolonu henüz açılmamışsa talep NOTSUZ yazılır. Talebin kendisi
-    // nota bağlı değil; notu yüzünden yazılmaması kullanıcıyı kilitli
-    // kartın karşısında bırakırdı.
-    if (notesAvailable && isMissingNoteColumn(err)) {
-      notesAvailable = false
-      delete body.tyro_usernote
-      created = await post(body)
-    } else {
-      throw err
-    }
-  }
-  return { created: true, row: created ? toRequest(created) : null }
+  if (!odataQuote(upn) || !odataQuote(app)) return { created: false, row: null }
+  // Görevli (`api/tyro`): talebi kimlik belgesindeki kişi adına açar; açık talep varsa onu döner.
+  const out = await tyroCall("request", { app, note: String(userNote ?? "").trim() })
+  return { created: out.created === true, row: out.row ? toRequest(out.row) : null }
 }
 
 /** Yöneticilik bayrağı. Kendi satırını kapatma kuralı ÇAĞIRANDA
  *  (`AuthorizationsPage`) — kural bir arayüz kararı, veri katmanının
  *  oturumdan haberi yok. */
 export async function setAuthorizationAdmin(id, isAdmin) {
-  await dvApi(`/${AUTH_SET}(${id})`, {
+  await adminDv(`/${AUTH_SET}(${id})`, {
     method: "PATCH",
     body: JSON.stringify({ tyro_isadmin: Boolean(isAdmin) }),
   })
@@ -455,7 +419,7 @@ export async function approveRequest({ upn, app, requestId }) {
       await updateAuthorizedApps(row.id, [...row.apps, app])
     }
   } else {
-    await dvApi(`/${AUTH_SET}`, {
+    await adminDv(`/${AUTH_SET}`, {
       method: "POST",
       body: JSON.stringify({
         tyro_useremail: upn,
@@ -471,7 +435,7 @@ export async function approveRequest({ upn, app, requestId }) {
 /** Talebi siler. Onaylamak ile silmek AYRI: onaylamak yetki verir ve izi
  *  bırakır, silmek yalnız kaydı kaldırır (yanlış ya da geçersiz talep). */
 export async function deleteRequest(id) {
-  await dvApi(`/${REQ_SET}(${id})`, { method: "DELETE" })
+  await adminDv(`/${REQ_SET}(${id})`, { method: "DELETE" })
 }
 
 /**
@@ -487,7 +451,7 @@ export async function countOpenRequests() {
   // 2026-09-17). `$top=1` sayıyı bozmuyor — `@odata.count` süzgecin
   // TAMAMINI sayar, sayfanın uzunluğunu değil — ve tek bir kimlik alanı
   // dönüyor. Tablo büyüdükçe bu sorgu aynı kalır.
-  const data = await dvApi(
+  const data = await adminDv(
     `/${REQ_SET}?$select=tyro_requestappid&$count=true&$top=1` +
       `&$filter=tyro_iscompleted eq false`,
   )
@@ -505,13 +469,8 @@ export async function countOpenRequests() {
  * genişletildi — satır sayısı kişi başına birkaç tane.
  */
 export async function fetchMyOpenRequests(upn) {
-  const u = odataQuote(upn)
-  if (!u) return []
-  const data = await reqQuery(
-    (sel) =>
-      `/${REQ_SET}?$select=${sel}` +
-      `&$filter=tyro_useremail eq '${u}' and tyro_iscompleted eq false` +
-      `&$orderby=createdon desc`,
-  )
+  if (!odataQuote(upn)) return []
+  // Görevli kişiyi kimlik belgesinden bulur; `upn` yalnız oturum yoksa erken dönmek için.
+  const data = await tyroCall("my-requests")
   return (data?.value ?? []).map(toRequest).filter((r) => r.app)
 }

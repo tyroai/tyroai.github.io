@@ -14,6 +14,13 @@ export const TABS = [
 export const tabOf = (id) => TABS.find((t) => t.id === id) ?? TABS[0]
 /** "Yeni"nin dördüncüsü (politikadaki kişide, `header/useNewKinds`): bir kayıt sekmesi değil. */
 export const DELEGATE_ITEM = { id: "delegate", cta: UserSwitchIcon }
+/**
+ * Kayıt listesi olmayan sekmeler: kendi panelini çizer (dönem, süzgeç, dışa aktarma yok).
+ * Temsilciler: kişinin verdiği ve ona verilen atamalar (`delegations/DelegationsPanel`).
+ */
+export const PANEL_TABS = [{ id: "delegate", data: "delegations", icon: UserSwitchIcon }]
+export const SHEET_TABS = [...TABS, ...PANEL_TABS]
+export const isPanelTab = (id) => PANEL_TABS.some((t) => t.id === id)
 
 /** Durum tonu → sınıflar. Anlamsal renkler (yeşil/kehribar/kırmızı) sayfadaki durum dilinde. */
 export const TONE_CLASS = {

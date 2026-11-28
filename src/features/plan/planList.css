@@ -1,0 +1,508 @@
+/* Planlama › liste. Gün = kart (köşe 20, ince çizgi); satır = karo (köşe 12, en az 52 px):
+   saat, 36 px simge kutusu, iki satır yazı, sonda kapsül eylemler. Üstüne gelince %5, basınca %8,5. */
+.pl-list {
+  margin-top: 1.5rem;
+}
+/* Günün başlığı: solda tarih rozeti (bugün palet dolgulu), gün adı ve tarih; sayfa kayarken üstte
+   yapışık (gözle gün seçilir). */
+.pl-list-head {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-inline: -0.25rem;
+  padding: 0.5rem 0.25rem;
+  background: color-mix(in oklab, var(--background) 90%, transparent);
+  backdrop-filter: blur(12px) saturate(160%);
+}
+.pl-date {
+  display: flex;
+  flex: none;
+  width: 2.75rem;
+  height: 2.75rem;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-tile);
+  background: var(--pl-soft);
+  line-height: 1;
+}
+.pl-date-n {
+  font-size: 1.0625rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.pl-date-m {
+  margin-top: 0.125rem;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  color: var(--pl-dim);
+}
+.pl-list-head[data-today] .pl-date {
+  /* Koyu temada rampa açılır; beyaz yazı için koyu dolgu (`--brand-solid`) gerekir. */
+  background: var(--brand-solid);
+  color: var(--brand-on-brand);
+  box-shadow: 0 6px 16px -8px color-mix(in oklab, var(--brand-text) 70%, transparent);
+}
+.pl-list-head[data-today] .pl-date-m {
+  color: inherit;
+  opacity: 0.85;
+}
+.pl-date[data-late] {
+  background: color-mix(in oklab, var(--tone-danger) 12%, transparent);
+  color: var(--tone-danger-ink);
+}
+.pl-list-name {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+}
+.pl-list-title {
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+.pl-list-title::first-letter {
+  text-transform: uppercase;
+}
+.pl-list-head[data-today] .pl-list-title {
+  color: var(--pl-accent);
+}
+.pl-list-sub {
+  font-size: 0.75rem;
+  color: var(--pl-dim);
+}
+.pl-list-count {
+  flex: none;
+  font-size: 0.75rem;
+  color: var(--pl-dim);
+}
+.pl-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  margin-top: 0.5rem;
+  padding: 0.375rem;
+  border: 1px solid var(--pl-line);
+  border-radius: var(--radius-card);
+  background: var(--card);
+}
+.pl-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.25rem;
+}
+.pl-time {
+  flex: 0 0 3.25rem;
+  padding: 1.0625rem 0 0 0.625rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.125rem;
+  font-variant-numeric: tabular-nums;
+}
+.pl-time-soft {
+  white-space: nowrap;
+  font-size: 0.6875rem;
+  font-weight: 500;
+  color: var(--pl-dim);
+}
+.pl-time-accent {
+  color: var(--pl-accent);
+}
+.pl-card {
+  display: flex;
+  min-width: 0;
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.375rem 0.75rem;
+  min-height: 3.25rem;
+  padding: 0.375rem 0.625rem 0.375rem 0.5rem;
+  border-radius: var(--radius-tile);
+  transition: background-color 120ms ease;
+}
+/* Satırın tıklanan gövdesi: zemin tonunu satırın tamamı alır. */
+.pl-open {
+  display: flex;
+  min-width: 0;
+  flex: 1 1 12rem;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 2.5rem;
+  border-radius: 0.5rem;
+  text-align: start;
+  outline: none;
+  /* Satır küçülmez: basış hissi zemin tonuyla. */
+  transform: none !important;
+}
+.pl-open:focus-visible {
+  box-shadow: 0 0 0 2px color-mix(in oklab, var(--brand-text) 45%, transparent);
+}
+@media (hover: hover) and (pointer: fine) {
+  .pl-card:has(.pl-open:hover) {
+    background: var(--pl-soft);
+  }
+}
+.pl-card:has(.pl-open:active) {
+  background: var(--pl-soft-hi);
+}
+.pl-ico {
+  display: grid;
+  flex: none;
+  width: 2.25rem;
+  height: 2.25rem;
+  place-items: center;
+  border-radius: var(--radius-tile);
+  background: var(--pl-tint);
+  color: var(--pl-accent);
+}
+.pl-ico svg {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+/* Simge kutusu kaydın türünü taşır (Takvim'in tonları). */
+.pl-row[data-kind="meeting"] .pl-ico {
+  background: var(--tone-meeting-bg);
+  color: var(--tone-meeting-ink);
+}
+.pl-row[data-kind="focus"] .pl-ico {
+  background: var(--tone-focus-bg);
+  color: var(--tone-focus-ink);
+}
+.pl-row[data-kind="teamLeave"] .pl-ico {
+  background: var(--tone-team-leave-bg);
+  color: var(--tone-team-leave-ink);
+}
+.pl-row[data-kind="celebration"] .pl-ico {
+  background: var(--tone-celebration-bg);
+  color: var(--tone-celebration-ink);
+}
+.pl-row[data-kind="holiday"] .pl-ico {
+  background: var(--tone-holiday-bg);
+  color: var(--tone-holiday-ink);
+}
+.pl-row[data-kind="holiday"] .pl-card {
+  background: color-mix(in oklab, var(--tone-holiday-bg) 55%, transparent);
+}
+.pl-row[data-kind="holiday"] .pl-title {
+  color: var(--tone-holiday-ink);
+}
+.pl-row[data-kind="allDay"] .pl-ico {
+  background: var(--pl-soft);
+  color: var(--pl-dim);
+}
+.pl-text {
+  display: flex;
+  min-width: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+}
+.pl-kind {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  color: var(--pl-accent);
+}
+.pl-title {
+  overflow: hidden;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.25rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pl-meta {
+  overflow: hidden;
+  font-size: 0.75rem;
+  line-height: 1.125rem;
+  color: var(--pl-dim);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pl-acts {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.375rem;
+}
+/* Toplantının kişileri: tek avatar grubu (düzenleyen ilk yüz, palet halkalı) + yanında adı. */
+.pl-people {
+  display: flex;
+  min-width: 0;
+  flex: 1 1 100%;
+  align-items: center;
+  gap: 0.625rem;
+  padding: 0 0 0.25rem 3rem;
+}
+.pl-avatar {
+  display: block;
+  width: 1.5rem;
+  height: 1.5rem;
+}
+.pl-stack {
+  display: flex;
+  flex: none;
+  align-items: center;
+  padding-inline-start: 0.375rem;
+}
+.pl-face {
+  position: relative;
+  display: grid;
+  width: 1.75rem;
+  height: 1.75rem;
+  margin-inline-start: -0.375rem;
+  place-items: center;
+  border-radius: 999px;
+  /* Halka kartın zemininde: yüzler birbirinden ayrışır. */
+  background: var(--card);
+  outline: none;
+}
+/* Düzenleyen: aynı boy ve bindirme; halkası paletten. */
+.pl-face[data-organizer] {
+  background: var(--pl-accent);
+}
+.pl-face-more {
+  width: auto;
+  min-width: 1.75rem;
+  padding-inline: 0.375rem;
+  background: var(--pl-tint);
+  box-shadow: 0 0 0 2px var(--card);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  color: var(--pl-accent);
+  font-variant-numeric: tabular-nums;
+}
+.pl-people-note {
+  overflow: hidden;
+  min-width: 0;
+  font-size: 0.75rem;
+  color: var(--pl-dim);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pl-people-note strong {
+  font-weight: 600;
+  color: var(--foreground);
+}
+.pl-face:focus-visible {
+  z-index: 1;
+  box-shadow: 0 0 0 2px color-mix(in oklab, var(--brand-text) 45%, transparent);
+}
+@media (hover: hover) and (pointer: fine) {
+  /* Üstüne gelinen yüz öne çıkar (komşusunun altında kalmasın). */
+  .pl-face:hover {
+    z-index: 1;
+  }
+  .pl-face-more:hover {
+    background: var(--pl-tint-hi);
+  }
+}
+@media (pointer: coarse) {
+  .pl-face::after {
+    position: absolute;
+    inset: -0.5rem 0;
+    content: "";
+  }
+}
+@container plan (max-width: 40rem) {
+  .pl-people {
+    padding-inline-start: 0;
+  }
+}
+
+/* TYRO önerisi: açık turuncu, kesik çizgili (henüz takvimde değil). */
+.pl-row[data-kind="suggest"] .pl-card {
+  background: var(--pl-sug-bg);
+  outline: 1px dashed var(--pl-sug-line);
+  outline-offset: -1px;
+}
+.pl-row[data-kind="suggest"] .pl-card:has(.pl-open:hover) {
+  background: var(--pl-sug-bg-hi);
+}
+.pl-row[data-kind="suggest"] .pl-ico {
+  background: var(--pl-sug-bg-hi);
+  color: var(--pl-sug);
+}
+.pl-row[data-kind="suggest"] .pl-kind,
+.pl-row[data-kind="suggest"] .pl-time {
+  color: var(--pl-sug);
+}
+.pl-row[data-kind="suggest"] .pl-meta {
+  white-space: normal;
+}
+/* İzin: çapraz çizgili yeşil. */
+.pl-row[data-kind="leave"] .pl-card,
+.pl-row[data-kind="leave"] .pl-card:has(.pl-open:hover) {
+  background: repeating-linear-gradient(135deg, var(--pl-ok-bg) 0 10px, var(--pl-ok-bg2) 10px 20px);
+}
+.pl-row[data-kind="leave"] .pl-ico {
+  background: var(--card);
+  color: var(--pl-ok);
+}
+.pl-row[data-kind="leave"] .pl-title,
+.pl-row[data-kind="leave"] .pl-meta {
+  color: var(--pl-ok);
+}
+/* Hazırlık notu: satırın altında, tam genişlikte palet tonlu şerit. */
+.pl-note {
+  display: flex;
+  flex: 1 1 100%;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem 0.75rem;
+  margin-inline-start: 3rem;
+  padding: 0.375rem 0.375rem 0.375rem 0.75rem;
+  border-radius: var(--radius-tile);
+  background: var(--pl-tint);
+  font-size: 0.75rem;
+}
+.pl-note strong {
+  font-weight: 600;
+  color: var(--pl-accent);
+}
+/* Görev kutucuğu: simge kutusunun yerinde, 36 px'lik alanın ortasında. */
+.pl-check {
+  position: relative;
+  box-sizing: border-box;
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0 0.5rem;
+  border: 1.5px solid var(--tone-task);
+  border-radius: 0.375rem;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease;
+}
+.pl-check::after {
+  position: absolute;
+  inset: -0.75rem;
+  content: "";
+}
+.pl-check:focus-visible {
+  outline: 2px solid color-mix(in oklab, var(--brand-text) 45%, transparent);
+  outline-offset: 2px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .pl-check:hover {
+    border-color: var(--tone-task);
+    background: var(--tone-task-bg);
+  }
+}
+/* Sürüklenen görevin üstünde durduğu gün. */
+.pl-list[data-over] .pl-rows,
+.pl-list[data-over] .pl-empty {
+  border-color: transparent;
+  background: var(--pl-wash);
+  box-shadow: 0 0 0 2px var(--pl-accent);
+}
+.pl-skel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  margin-top: 1.5rem;
+}
+.pl-skel span {
+  display: block;
+  height: 3.25rem;
+  border-radius: var(--radius-tile);
+}
+.pl-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  margin-top: 0.5rem;
+  padding: 1.75rem 1rem;
+  border: 1px solid var(--pl-line);
+  border-radius: var(--radius-card);
+  text-align: center;
+}
+.pl-empty-ico {
+  width: 1.5rem;
+  height: 1.5rem;
+  color: color-mix(in oklab, var(--foreground) 22%, transparent);
+}
+.pl-empty-title {
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+.pl-empty-body {
+  font-size: 0.75rem;
+  color: var(--pl-dim);
+}
+
+/* Ayrıntı penceresi: toplantıda ortak kart (kendi iç payıyla), görevde kısa kart. */
+.pd-window {
+  width: 23rem;
+  max-width: calc(100vw - 2rem);
+  gap: 0;
+  padding: 0;
+}
+.pd {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1.25rem;
+}
+.pd-kind {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--pl-dim, var(--muted-foreground));
+}
+.pd-title {
+  font-size: 1.0625rem;
+  font-weight: 600;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.pd-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  font-size: 0.8125rem;
+}
+.pd-rows > div {
+  display: grid;
+  grid-template-columns: 5.5rem minmax(0, 1fr);
+  gap: 0.75rem;
+}
+.pd-rows dt {
+  color: var(--muted-foreground);
+}
+.pd-rows dd {
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+.pd-acts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-top: 0.25rem;
+}
+@container plan (max-width: 40rem) {
+  .pl-time {
+    flex-basis: 2.75rem;
+    padding-inline-start: 0.375rem;
+  }
+  .pl-note {
+    margin-inline-start: 0;
+  }
+}
+@container plan (max-width: 40rem) {
+  /* Sayım dar ekranda başlığı kırıyordu: telefonda gün başlığı yalın (sayı satırlarda belli). */
+  .pl-list-count {
+    display: none;
+  }
+  /* Son satır sağ alttaki yüzen "+" düğmesinin altında kalmasın. */
+  .pl-list:last-child {
+    padding-bottom: 5rem;
+  }
+}

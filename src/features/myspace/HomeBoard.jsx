@@ -6,11 +6,12 @@ import { worstBoard, worstUpdateTask } from "@/dev/worstCase/calendarEvents"
 import { BoardEditBar } from "@/features/widgets/BoardEditBar"
 import { MainWidgets } from "@/features/widgets/MainWidgets"
 import { EditorSlot, WidgetEditor } from "@/features/widgets/WidgetEditor"
-import { BOARDS, CATALOG } from "@/features/widgets/layout"
+import { BOARDS, CATALOG, looksOf } from "@/features/widgets/layout"
 import { renderWidgetFor } from "@/features/widgets/renderWidget"
 import { useAvailableWidgets } from "@/features/widgets/useBoardData"
 import { useWidgetLayout } from "@/features/widgets/useWidgetLayout"
 import { BASE_SCENE, SCENE_SLOTS, sceneKey } from "./lib/scenes"
+import { fitKadran, kadranKey } from "./kadran/lib/kadranSlots"
 
 // Yüzen sohbet çubuğu (üç düzende aynı parça); soru kutusu kart olarak çizilmez.
 const BoardCommand = lazy(() => import("./shelf/BoardCommand"))
@@ -29,27 +30,47 @@ function sceneDefaults(id, from = BASE_SCENE) {
   return slots ? toLayout(slots) : BOARDS.home.defaults
 }
 
+/** Sahneler'deki sahnenin kartları: kişinin kaydı, yoksa varsayılanı. */
+function sceneItems(id, from) {
+  try {
+    const raw = JSON.parse(localStorage.getItem(sceneKey(id)) ?? "null")
+    if (Array.isArray(raw?.items) && raw.items.length) return raw.items
+  } catch {
+    // Bozuk kayıt: varsayılan kartlar.
+  }
+  return sceneDefaults(id, from)
+}
+
+/** Kadran'daki sahnenin varsayılanı: Sahneler'deki aynı sahnenin ilk ekrana sığan kartları. */
+const kadranDefaults = (id, from) => toLayout(fitKadran(sceneItems(id, from)))
+
 const sceneBoards = new Map()
-/** Sahnenin panosu (bir kez kurulur). `bar`: düzenleme çubuğunun adı, sahnelerin tembel sözlüğünden. */
-function sceneBoard(id, from, bar) {
-  let board = sceneBoards.get(id)
+/**
+ * Sahnenin panosu (bir kez kurulur). `bar`: düzenleme çubuğunun adı, sahnelerin tembel sözlüğünden.
+ * `kadran`: Kadran düzeninde sahnenin kendi kaydı ve varsayılanı (`kadran/lib/kadranSlots`).
+ */
+function sceneBoard(id, from, bar, kadran = false) {
+  const key = kadran ? kadranKey(id) : sceneKey(id)
+  let board = sceneBoards.get(key)
   if (!board) {
     board = {
       ...BOARDS.home,
-      key: sceneKey(id),
-      defaults: sceneDefaults(id, from),
+      key,
+      defaults: kadran ? kadranDefaults(id, from) : sceneDefaults(id, from),
       labels: { bar },
+      // Kadran'da kartın boyu Küçük · Orta · Büyük (Apple widget boyları).
+      sizes: kadran,
     }
-    sceneBoards.set(id, board)
+    sceneBoards.set(key, board)
   }
   return board
 }
 
 /** Bir sahnenin kartları (kayıtlı düzen, yoksa varsayılan) — panelde "X sahnesinde açık" notu için. */
-function membersOf(id, from) {
-  let items = sceneDefaults(id, from)
+function membersOf(id, from, kadran) {
+  let items = kadran ? kadranDefaults(id, from) : sceneDefaults(id, from)
   try {
-    const raw = JSON.parse(localStorage.getItem(sceneKey(id)) ?? "null")
+    const raw = JSON.parse(localStorage.getItem(kadran ? kadranKey(id) : sceneKey(id)) ?? "null")
     if (Array.isArray(raw?.items)) items = raw.items
   } catch {
     // Bozuk kayıt: varsayılan kartlar.
@@ -78,16 +99,38 @@ export function HomeBoard({
   scenes,
   panel = null,
   panelSide = false,
+  kadran = false,
 }) {
   const { t } = useLocale()
   // Sahne verilmişse o sahnenin panosu (kendi kaydı); yoksa Anasayfa'nın kendisi.
-  const boardDef = scene ? sceneBoard(scene, sceneFrom, sceneBar) : BOARDS.home
+  const boardDef = scene ? sceneBoard(scene, sceneFrom, sceneBar, kadran) : BOARDS.home
   const realBoard = useTodoBoard()
   // DEV: `?data=worst` en kötü veri (src/dev/worstCase); üretimde ölü kod.
   const worst = import.meta.env.DEV ? worstBoard() : null
   const board = worst ? { ...realBoard, ...worst, updateTask: worstUpdateTask } : realBoard
-  const available = useAvailableWidgets(env.ctx.pageAccess)
-  const layout = useWidgetLayout(available, boardDef)
+  const all = useAvailableWidgets(env.ctx.pageAccess)
+  // Kadran kartı yalnız Kadran düzeninin panosunda (katalogda da).
+  const available = useMemo(() => {
+    if (kadran) return all
+    const out = new Set(all)
+    for (const id of out) if (CATALOG[id]?.kadran) out.delete(id)
+    return out
+  }, [all, kadran])
+  const own = useWidgetLayout(available, boardDef)
+  // Kadran'da her kart beyaz cam: kişinin görünüm seçimi (Renkli, Koyu…) kayıtta kalır, burada
+  // çizilmez — Sahneler'e dönünce geri gelir.
+  const layout = useMemo(
+    () =>
+      kadran
+        ? {
+            ...own,
+            lookOf: (id) => (looksOf(id).includes("standard") ? "standard" : own.lookOf(id)),
+            // Görünüm seçimi Kadran'da etkisiz (hepsi beyaz cam): menüde ve şeritte gösterilmez.
+            fixedLook: true,
+          }
+        : own,
+    [kadran, own],
+  )
   const render = renderWidgetFor({ ...env, ctx: { ...env.ctx, board } })
   const editing = useBoardEditing()
   const nameOf = (id) => t(CATALOG[id].title)
@@ -98,13 +141,13 @@ export function HomeBoard({
       panel && scene
         ? (scenes ?? [])
             .filter((s) => s.id !== scene)
-            .map((s) => ({ id: s.id, ids: membersOf(s.id, s.from) }))
+            .map((s) => ({ id: s.id, ids: membersOf(s.id, s.from, kadran) }))
         : [],
-    [panel, scene, scenes],
+    [panel, scene, scenes, kadran],
   )
   return (
     <WidgetEditor layout={layout} render={render}>
-      <div className={scene ? "hs-scn" : "hs-home"}>
+      <div className={kadran ? "hs-scn hs-kdr" : scene ? "hs-scn" : "hs-home"}>
         <BoardEditBar />
         <div className="hs-split" data-shelf={panelSide ? "" : undefined}>
           <div className="hs-col">
@@ -117,7 +160,8 @@ export function HomeBoard({
               {layout.ambient && <div aria-hidden="true" className="board-ambient" />}
               <MainWidgets render={render} />
             </div>
-            {/* Soru kutusu kartın yerinde: sayfanın altında yüzen sohbet çubuğu. */}
+            {/* Soru kutusu kartın yerinde: sayfanın altında yüzen sohbet çubuğu. Kadran'da sohbet
+                kadran kartının içinde (tek giriş). */}
             <Suspense fallback={null}>
               <BoardCommand
                 env={env}
@@ -125,6 +169,7 @@ export function HomeBoard({
                 nameOf={nameOf}
                 zoneOf={zoneOf}
                 editing={editing}
+                bind={kadran}
               />
             </Suspense>
           </div>

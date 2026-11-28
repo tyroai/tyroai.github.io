@@ -1,15 +1,14 @@
 import { useEffect, useMemo, useState } from "react"
 import { useMsal } from "@azure/msal-react"
-import { ENTITY_SET as HR_VIEW } from "@/lib/celebrations"
 import { isMsalConfigured } from "@/lib/msal"
 import { createSessionCache } from "@/lib/sessionCache"
-import { list, token } from "@/lib/selfServiceHttp"
-import { teamDateParams, teamDatesFrom } from "@/lib/teamOccasions"
+import { readTeamDatesService } from "@/lib/hrService"
+import { teamDatesFrom } from "@/lib/teamOccasions"
 import { worstTeamDates } from "@/dev/worstCase/team"
 
 /**
  * Ekibin İK tarihleri (doğum gününün gün-ayı, kıdem tarihi) — Anasayfa'nın tebrikleriyle aynı İK
- * görünümü, yalnız ekibin adresleriyle (`teamDateParams`). Dönüş `{ [adres]: { birth, since } }`;
+ * görünümü, yalnız ekibin adresleriyle (görevli okur). Dönüş `{ [adres]: { birth, since } }`;
  * okunamazsa (yetki yok, ağ) boş nesne: ekranda doğum günü yok, hata da yok.
  *
  * ⚠️ Yalnız bellekte, hesap ve adres kümesiyle anahtarlı; çıkışta düşer
@@ -24,11 +23,10 @@ export function clearTeamDatesCache() {
 }
 
 async function fetchTeamDates(addresses) {
-  const auth = await token()
-  const parts = await Promise.all(
-    teamDateParams(addresses).map((params) => list(auth, HR_VIEW, params)),
-  )
-  return teamDatesFrom(parts.flat())
+  // Görevliden (doğum yılı orada silinir; tarayıcı ERP'ye gitmez). Görevli yoksa hata: boş nesne.
+  const srv = await readTeamDatesService(addresses)
+  if (!srv) throw new Error("görevli · unavailable")
+  return teamDatesFrom(srv)
 }
 
 function load(key, addresses) {

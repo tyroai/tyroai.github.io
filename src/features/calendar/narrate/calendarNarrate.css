@@ -2,7 +2,7 @@
  * Takvim Anlat'ı (Yeni menüsünün ilk satırı): Self Servis'in yazı kutusu (`NarrateField`) ve altında
  * "anladığım" çipleri. DÜZ CSS: Tailwind'e sınıf eklenmez (bütçe dolu). Renk ve çizgi değişkenleri ile
  * tür tonları (`--t-bg`, `--t-ink`) `.cal-pop` (popover) ve `.cal-sheet-body` (telefon çekmecesi)
- * kökünden gelir (`calendar.css`); yüzeyler portalda, sayfanın dışında.
+ * kökünden gelir (`dialogBase.css`); yüzeyler portalda, sayfanın dışında.
  */
 
 .cal-nar {

@@ -1,7 +1,7 @@
 /**
  * Sürükleme hareketinin saf matematiği (alt çekmece, hafta şeridi): parmak hızı, ivmeyle
  * varılacak yer, kenarda lastik direnci ve bırakınca kapanıp kapanmayacağı kararı. Kancalar
- * (`hooks/useSheetDrag`, `features/calendar/hooks/useStripSwipe`) yalnız DOM ve yay işini yapar.
+ * (`hooks/useSheetDrag`) yalnız DOM ve yay işini yapar.
  */
 
 /** Hız için bakılan son pencere (ms): daha eskisi bırakma hızını yanıltır. */

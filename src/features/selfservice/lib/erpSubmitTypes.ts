@@ -36,6 +36,8 @@ export interface ErpErrorSummary {
   kind: string
   message: string
   code: string | null
+  /** "busy": kaç ms sonra yeniden gönderilebilir (görevlinin söylediği); yoksa null. */
+  retryAfterMs?: number | null
 }
 
 /** Yazımın sonucu: türü ve (avans, masraf) ERP numarası; masrafta eklenemeyen fişler. */
@@ -92,5 +94,6 @@ export interface ErpErrorLike {
   kind?: string
   message?: string
   code?: string | null
+  retryAfterMs?: number | null
   partial?: ErpPartial | null
 }

@@ -140,7 +140,7 @@
   transform: translate(-50%, -50%);
   transition: transform 140ms ease-out;
 }
-.fx-swap::before {
+.fx-swap::after {
   content: "";
   position: absolute;
   inset: -0.25rem;
@@ -168,6 +168,17 @@
   padding-top: 0.5rem;
   font-size: 0.75rem;
   color: var(--muted-foreground);
+}
+
+/* Dokunmatikte 44 px: yuvanın görünmez seçicisi ve tutar alanı büyür (görünüş aynı). */
+@media (pointer: coarse) {
+  .fx-pick select {
+    inset: -0.4375rem -0.25rem;
+    height: auto;
+  }
+  .fx-num {
+    min-height: 2.75rem;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

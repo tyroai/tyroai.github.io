@@ -1,0 +1,67 @@
+/* Telefon çubuğunun yukarı açılan menüsü: kadran kartlarının beyaz camı, köşe 16 (menü), satır 44.
+   Tetiğin hizasından doğar: küre ortadan, pusula sağdan. */
+
+.kd-nav-menu {
+  position: absolute;
+  bottom: calc(100% + 10px);
+  min-width: 200px;
+  padding: 4px;
+  border-radius: var(--radius-menu, 16px);
+  background: var(--kd-pop-bg);
+  box-shadow: var(--kd-pop-sh);
+}
+.kd-nav-menu[data-align="center"] {
+  left: 50%;
+  translate: -50% 0;
+  transform-origin: bottom center;
+}
+.kd-nav-menu[data-align="end"] {
+  right: 6px;
+  transform-origin: bottom right;
+}
+.kd-nav-mi {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 12px 0 6px;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  font: 500 14px var(--font-sans, inherit);
+  color: var(--kd-ink);
+  text-align: start;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.kd-nav-mi:active {
+  background: color-mix(in oklch, var(--kd-ink) 8.5%, transparent);
+}
+.kd-nav-mi:focus-visible {
+  outline: 2px solid var(--kd-accent);
+  outline-offset: -2px;
+}
+.kd-nav-mi-ic {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  background: color-mix(in oklch, var(--kd-ink) 6%, transparent);
+  color: var(--kd-ink);
+}
+.kd-nav-mi-ic svg {
+  width: 18px;
+  height: 18px;
+}
+.kd-nav-mi[data-tone="tyro"] {
+  font-weight: 600;
+}
+.kd-nav-mi[data-tone="tyro"] .kd-nav-mi-ic {
+  background: color-mix(in oklch, var(--kd-accent) 14%, transparent);
+  color: var(--kd-accent-ink);
+}

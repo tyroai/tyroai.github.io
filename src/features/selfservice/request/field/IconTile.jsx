@@ -6,6 +6,11 @@ import { TONES } from "./tones"
 
 const SIZES = {
   md: { box: "size-9 rounded-[0.625rem]", icon: "size-[1.125rem]" },
+  // Alan karosunun kutusu: masaüstünde md, telefonda bir kademe küçük (karo 52 px).
+  field: {
+    box: "size-9 rounded-[0.625rem] pointer-coarse:size-8 pointer-coarse:rounded-[0.5rem]",
+    icon: "size-[1.125rem] pointer-coarse:size-4",
+  },
   sm: { box: "size-7 rounded-lg", icon: "size-4" },
   xs: { box: "size-5 rounded-md", icon: "size-3" },
 }

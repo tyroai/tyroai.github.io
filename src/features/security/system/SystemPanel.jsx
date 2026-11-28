@@ -5,10 +5,9 @@ import Alert02Icon from "@hugeicons/core-free-icons/Alert02Icon"
 import Copy01Icon from "@hugeicons/core-free-icons/Copy01Icon"
 import { ErrorCause } from "@/components/common/ErrorCause"
 import { useConfig } from "@/hooks/useConfig"
-import { UNKNOWN, useGroupFailure, useIsInGroup } from "@/hooks/useIsInGroup"
+import { UNKNOWN, useAppAdminFailure, useIsAppAdmin } from "@/hooks/useAuthorizations"
 import { useLocale } from "@/hooks/useLocale"
 import { useMe } from "@/hooks/useMe"
-import { ADMIN_GROUP_ID, IT_MANAGER_KEYS } from "@/lib/constants"
 import {
   COPILOT_STUDIO_SCOPE,
   DATAVERSE_URL,
@@ -79,15 +78,15 @@ function StatusSummary({ upn, reasons, copied, onCopy, catalogDetail }) {
  * Sistem sekmesi — oturumun erişim dökümü, SALT OKUNUR: politika kaynakta (grup `constants.js`,
  * kapsamlar `msal.js`, katalog Dataverse) ve değişiklik kod incelemesinden geçer. Her satır
  * ÇALIŞMA ANINDA okunur. Gruplama sisteme göre: Entra ID · Dataverse · Copilot Studio · bu
- * tarayıcı ("hangi sistemi açıp düzelteceğim"). Kapı Entra yönetici grubu (Kişiler ve
- * Talepler'in `tyro_isadmin` kapısından farklı küme — sebebi yazılır).
+ * tarayıcı ("hangi sistemi açıp düzelteceğim"). Kapı uygulama yöneticisi (`tyro_isadmin`), Güvenlik
+ * sayfasının kendi kapısıyla aynı.
  */
 export function SystemPanel() {
   const { t } = useLocale()
   const me = useMe()
   const { agents, allAgents, source, error } = useConfig()
-  const isAdmin = useIsInGroup(ADMIN_GROUP_ID)
-  const failure = useGroupFailure(ADMIN_GROUP_ID)
+  const isAdmin = useIsAppAdmin()
+  const failure = useAppAdminFailure()
   const [copied, setCopied] = useState(false)
 
   const session = useMemo(() => {
@@ -123,7 +122,6 @@ export function SystemPanel() {
   async function copy() {
     const lines = reportLines(t, {
       session,
-      groupId: ADMIN_GROUP_ID,
       isAdmin,
       scopes: loginRequest.scopes,
       source,
@@ -170,20 +168,6 @@ export function SystemPanel() {
         <InsetRow label={t("security.identity.tenant")}>
           {session.tenantId === "—" ? "—" : <CodeChip>{session.tenantId}</CodeChip>}
         </InsetRow>
-        <InsetRow label={t("security.admin.group")}>
-          <span className="inline-flex flex-wrap items-center justify-end gap-2">
-            <CodeChip>{ADMIN_GROUP_ID}</CodeChip>
-            <Verdict
-              value={isAdmin}
-              yes={t("security.yes")}
-              no={t("security.no")}
-              pending={t("security.pending")}
-            />
-          </span>
-        </InsetRow>
-        <InsetRow label={t("security.admin.unlocks")} stacked>
-          {t("security.admin.unlocks.value")}
-        </InsetRow>
         <InsetRow label={t("security.auth.login")} stacked>
           <Chips items={loginRequest.scopes} />
         </InsetRow>
@@ -194,9 +178,6 @@ export function SystemPanel() {
             no={t("security.auth.silentSso.off")}
             pending={t("security.pending")}
           />
-        </InsetRow>
-        <InsetRow label={t("security.admin.itChain")} stacked>
-          <Chips items={IT_MANAGER_KEYS} />
         </InsetRow>
       </InsetGroup>
 
@@ -214,6 +195,17 @@ export function SystemPanel() {
             no={source}
             pending={t("security.pending")}
           />
+        </InsetRow>
+        <InsetRow label={t("security.admin.app")}>
+          <Verdict
+            value={isAdmin}
+            yes={t("security.yes")}
+            no={t("security.no")}
+            pending={t("security.pending")}
+          />
+        </InsetRow>
+        <InsetRow label={t("security.admin.unlocks")} stacked>
+          {t("security.admin.unlocks.value")}
         </InsetRow>
         <InsetRow label={t("security.auth.dataverse")}>
           <CodeChip>{DATAVERSE_URL}</CodeChip>

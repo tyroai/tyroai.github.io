@@ -116,3 +116,18 @@
     scale: 1;
   }
 }
+
+/* Boy karoları (`SizeChoices`): görünüm karosunun aynısı, içinde boyun simgesi. */
+.lk-size-prev {
+  display: grid;
+  place-items: center;
+  color: color-mix(in oklab, var(--muted-foreground) 76%, var(--foreground));
+  background: color-mix(in oklab, var(--foreground) 5%, transparent);
+}
+.lk-size-prev svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+.lk-look[data-state="checked"] .lk-size-prev {
+  color: var(--brand-text);
+}

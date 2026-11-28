@@ -39,10 +39,14 @@ export const PERSONAL_STORAGE = Object.freeze({
   requestDrafts: { area: "local", key: "tyro-request-drafts-v1" },
   // Kaldırılan Ortak saat widget'ının eski kaydı (iş arkadaşlarının adresleri): çıkışta silinir.
   commonTime: { area: "local", key: "tyro-common-time-v1" },
+  // İETT widget'ının kayıtlı durakları (ev ve iş durağı konum bilgisidir) ve son bakışlar.
+  iett: { area: "local", key: "tyro-iett-v1" },
   // Kendi profil fotoğrafım, etiketi ve son bakış zamanı.
   myPhoto: { area: "local", prefix: "tyro-photo-" },
   // Fotoğrafı olmayan iş arkadaşları (adresin özeti, 7 gün).
   noPhoto: { area: "local", key: "tyro-nophoto-v1" },
+  // Self Servis kayıtlarının son okuması (izin, masraf, avans, bakiye): sekme kapanınca da gider.
+  selfService: { area: "session", key: "tyro-ss-last-v1" },
   // Self Servis'te kapatılan akıllı uyarılar (hesap başına).
   dismissedAlerts: { area: "session", prefix: "tyro-ss-alerts-dismissed" },
   // Sohbete park edilmiş soru (toplantı konusu, düzenleyen).
@@ -50,6 +54,14 @@ export const PERSONAL_STORAGE = Object.freeze({
   // Otomatik yanıt sorusu: "bu izin için sorma" denen izinlerin, TYRO'nun kurduğu yanıtların
   // özeti ve son soru günü.
   oofAsk: { area: "local", key: "tyro-oof-ask-v1" },
+  // Self Servis taleplerinin son görülen durumları (onay haberi ve onayda bekleme süresi için).
+  requestWatch: { area: "local", key: "tyro-ss-watch-v1" },
+  // Kadran notlarında "gördüm" denenler (konu anahtarı: talep, toplantı, hafta).
+  kadranSeen: { area: "local", key: "tyro-kadran-seen-v1" },
+  // Kadranda "istemiyorum" denen odak önerileri (bugünün boş aralıkları): başka hesaba kalmasın.
+  kadranFocusSkip: { area: "local", key: "tyro-kadran-focus-skip-v1" },
+  // İmzalı formu gönderilen izinlerin kimlikleri (İmzala & Mail ya da "Verdim").
+  leaveFormSent: { area: "local", key: "tyro-leave-form-sent-v1" },
   // Çanın bekleyen sorusu (otomatik yanıt): sorunun özeti — başka hesaba kalmasın.
   bellNotice: { area: "local", key: "tyro-oof-notice-v1" },
   // TYRO'dan seçilen Teams durumu ve bitişi: başka hesaba "senin seçimin" diye kalmasın.
@@ -121,7 +133,8 @@ export interface SessionCache<K, V> {
   has(key: K): boolean
   /** Taze değer ya da `undefined`; `stale: true` süresi geçmişi de verir (ilk çizim için). */
   get(key: K, opts?: { stale?: boolean }): V | undefined
-  set(key: K, value: V): void
+  /** `at`: değerin okunduğu an (ms; yoksa şimdi) — sekme deposundan geri yüklenen eski okuma. */
+  set(key: K, value: V, at?: number): void
   delete(key: K): void
   /** Uçuştaki okuma ya da `undefined`. */
   pending(key: K): Promise<unknown> | undefined
@@ -152,9 +165,9 @@ export function createSessionCache<K = string, V = unknown>({
       const hit = values.get(key)
       return hit && (stale || fresh(hit)) ? hit.value : undefined
     },
-    set(key, value) {
+    set(key, value, at = Date.now()) {
       values.delete(key)
-      values.set(key, { at: Date.now(), value })
+      values.set(key, { at, value })
       while (values.size > maxEntries) values.delete(values.keys().next().value as K)
     },
     delete(key) {

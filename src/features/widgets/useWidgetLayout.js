@@ -180,6 +180,8 @@ export function sanitizeLayout(list, board = BOARDS.pano) {
     if (!ids.length) continue
     const zone = board.zones.includes(x.zone) ? x.zone : board.addZone
     const base = { id: ids[0], zone, wide: Boolean(x.wide) }
+    // Büyük boy (iki sütun × iki sıra) yalnız geniş kartta anlamlı; Kadran'ın boy seçimi yazar.
+    if (x.wide && x.tall) base.tall = true
     out.push(
       ids.length > 1
         ? { ...base, stack: ids, at: Math.min(Math.max(0, Number(x.at) || 0), ids.length - 1) }
@@ -320,7 +322,21 @@ export function useWidgetLayout(available, board = BOARDS.pano) {
       return state
     },
     resize(slotId) {
-      commit(items.map((x) => (x.id === slotId ? { ...x, wide: !x.wide } : x)))
+      commit(items.map((x) => (x.id === slotId ? { ...x, wide: !x.wide, tall: undefined } : x)))
+    },
+    /** Panonun boy seçimi var mı (Kadran: Küçük · Orta · Büyük). */
+    sizes: Boolean(board.sizes),
+    /** Boy: "s" (dar) · "m" (geniş) · "l" (geniş ve iki sıra). */
+    setSize(slotId, size) {
+      commit(
+        items.map((x) => {
+          if (x.id !== slotId) return x
+          const next = { ...x, wide: size !== "s" }
+          if (size === "l") next.tall = true
+          else delete next.tall
+          return next
+        }),
+      )
     },
     /** İkizine çevirir (hava ↔ selamlamasız); yuvanın yeni kimliğini döndürür. */
     swap(slotId, from, to) {

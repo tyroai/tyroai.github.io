@@ -5,13 +5,12 @@ import ArrowUpRight01Icon from "@hugeicons/core-free-icons/ArrowUpRight01Icon"
 import Logout01Icon from "@hugeicons/core-free-icons/Logout01Icon"
 import { ErrorCause } from "@/components/common/ErrorCause"
 import { Button } from "@/components/ui/button"
-import { useIsInGroup, UNKNOWN } from "@/hooks/useIsInGroup"
+import { useIsAppAdmin, UNKNOWN } from "@/hooks/useAuthorizations"
 import { useLocale } from "@/hooks/useLocale"
 import { useMe } from "@/hooks/useMe"
 import { clearMyProfileCache, useMyProfileDetails } from "@/hooks/useMyProfileDetails"
 import { useMyManagerState } from "@/hooks/useMyManager"
 import { useSignOut } from "@/hooks/useSignOut"
-import { ADMIN_GROUP_ID } from "@/lib/constants"
 import { STATUS } from "@/lib/graph"
 import { isMsalConfigured } from "@/lib/msal"
 import { CopyButton, Group, Row, SkeletonRows, StatusChip } from "./rows"
@@ -69,7 +68,7 @@ function AccountBody({ onRetry }) {
   const { status, details, detail } = useMyProfileDetails()
   const signedIn = isMsalConfigured && accounts.length > 0
   const { manager } = useMyManagerState(signedIn)
-  const adminVerdict = useIsInGroup(ADMIN_GROUP_ID)
+  const adminVerdict = useIsAppAdmin()
   const signOut = useSignOut()
 
   const loading = signedIn && !details && status === STATUS.unauthenticated

@@ -1,0 +1,108 @@
+/* "TYRO'ya anlat" penceresi (`TellWindow`): pencere ve çekmece `FlowWindow`ın kabında; içerik
+   kart payıyla. Renk sayfadan: simge kutusu paletin rampası, eksikler durum sarısı. */
+.kd-tell {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 20px;
+}
+.kd-tell-h {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.kd-tell-ic {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
+  background: var(--brand-solid);
+  color: var(--brand-on-brand);
+}
+.kd-tell-ic svg {
+  width: 18px;
+  height: 18px;
+}
+.kd-tell-ht {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+}
+.kd-tell-ht b {
+  font-size: var(--text-section-title);
+  font-weight: 600;
+}
+.kd-tell-sub {
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: var(--text-footnote);
+}
+.kd-tell-ht span {
+  color: var(--muted-foreground);
+  font-size: var(--text-footnote);
+}
+.kd-tell-body {
+  display: flex;
+  min-height: 72px;
+  flex-direction: column;
+  gap: 10px;
+}
+.kd-tell-k {
+  color: var(--muted-foreground);
+  font-size: var(--text-eyebrow);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.kd-tell-ex {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.kd-tell-exl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.kd-tell-exb {
+  max-width: 100%;
+  font-weight: 500;
+}
+.kd-tell-exb > span,
+.kd-tell-exb {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* Formda tamamlanacaklar: engel değil, bilgi — durum sarısının açık zemini, yazı -ink tonunda. */
+.kd-tell-miss {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: color-mix(in oklab, var(--warning) 12%, transparent);
+  color: var(--warning-ink);
+  font-size: var(--text-footnote);
+  line-height: 1.4;
+}
+.kd-tell-miss svg {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  margin-top: 1px;
+}
+.kd-tell-a {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+@media (pointer: coarse) {
+  .kd-tell {
+    padding: 4px 16px 16px;
+  }
+}

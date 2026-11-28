@@ -1,6 +1,11 @@
 import { useRef, useState } from "react"
+import { useIsAppAdmin } from "@/hooks/useAuthorizations"
 import { DELEGATE } from "@/features/selfservice/lib/delegatePolicy"
 import { submitDelegate } from "@/features/selfservice/lib/delegateSubmit"
+import { createDelegate } from "@/lib/delegateService"
+import { ymd } from "@/lib/leaveDays"
+import { leaveServiceFor } from "@/lib/leaveServicePolicy"
+import { msalInstance } from "@/lib/msal"
 
 /**
  * Temsilci atamanın "ERP'ye gönder"i — `useErpSubmit` ile aynı sözleşme (`ErpConfirm` ikisini de
@@ -11,6 +16,12 @@ import { submitDelegate } from "@/features/selfservice/lib/delegateSubmit"
 export function useDelegateErp({ onDone } = {}) {
   const [state, setState] = useState(null)
   const running = useRef(false)
+  // Görevli kullanılan kişide temsilci ERP'ye (görevli → F&O OData); ötekinde politikanın kipi.
+  const isAppAdmin = useIsAppAdmin()
+  const account = msalInstance.getActiveAccount() ?? msalInstance.getAllAccounts()[0]
+  const viaService = leaveServiceFor(account?.username, isAppAdmin)
+  const chat = !viaService && DELEGATE.mode === "chat"
+  const demo = !viaService && DELEGATE.demo
 
   const run = async (plan) => {
     if (running.current) return
@@ -18,7 +29,15 @@ export function useDelegateErp({ onDone } = {}) {
     setState({ phase: "writing", plan, files: [], step: null })
     try {
       const result = await submitDelegate(plan, {
-        demo: DELEGATE.demo,
+        demo,
+        create: viaService
+          ? () =>
+              createDelegate({
+                delegate: plan.person.address,
+                start: ymd(plan.start),
+                end: ymd(plan.end),
+              })
+          : undefined,
         onStep: (name) => setState((s) => ({ ...s, step: { name } })),
       })
       setState((s) => ({ ...s, phase: "done", result }))
@@ -26,7 +45,12 @@ export function useDelegateErp({ onDone } = {}) {
       setState((s) => ({
         ...s,
         phase: "error",
-        error: { kind: e?.kind ?? "error", message: e?.message ?? "", code: e?.code ?? null },
+        error: {
+          kind: e?.kind ?? "error",
+          message: e?.message ?? "",
+          code: e?.code ?? null,
+          retryAfterMs: e?.retryAfterMs ?? null,
+        },
       }))
     } finally {
       running.current = false
@@ -45,5 +69,5 @@ export function useDelegateErp({ onDone } = {}) {
     setState(null)
     if (phase === "done") onDone?.(result)
   }
-  return { state, start, confirm, cancel }
+  return { state, start, confirm, cancel, chat, demo }
 }

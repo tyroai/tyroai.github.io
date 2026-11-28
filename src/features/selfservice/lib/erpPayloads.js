@@ -39,10 +39,10 @@ export const LEAVE_KIND_CODE = Object.freeze({
 export const LEAVE_NOTE = "İzin talep ediyorum."
 export const ADVANCE_NOTE = "İş avansı talep ediyorum."
 export const EXPENSE_WF_NOTE = "TYRO WF"
-// Masraf başlığının kaynak şirketi ve onay akışı kaydının şirketi: İK MCP'sinin yazdığı
-// kayıtlarda canlıda böyle (onay akışı satırlarının hepsi `dtrk`, ölçüldü).
+// Masraf HRMS'de oluşur (başlığın kaynak şirketi). Onay akışı masrafın kaynak şirketiyle başlar:
+// sabit `dtrk` DTRK'ya yetkisi olmayan çalışanda (TEMA…) onayı yetki hatasıyla düşürüyordu.
 const SOURCE_COMPANY = "HRMS"
-const WF_COMPANY = "dtrk"
+const WF_COMPANY = SOURCE_COMPANY.toLowerCase()
 
 // Dataverse'ün alan sınırları (karakter). Aşan değer ERP'ye gitmeden yakalanır.
 export const LIMITS = Object.freeze({
@@ -88,7 +88,7 @@ export function locationOf(title, given) {
   return given === "abroad" ? "abroad" : "domestic"
 }
 
-/** İzin talebi → `mserp_tryaiboraxallowancetransselfentities` kaydı. */
+/** İzin talebi → ERP'nin izin talebi kaydı (görevli yazar). */
 export function leavePayload({ values, email }) {
   const errors = []
   const code = LEAVE_KIND_CODE[values?.kind]
@@ -97,6 +97,9 @@ export function leavePayload({ values, email }) {
   if (!text(email)) errors.push(err("selfService.erp.err.noWorker"))
   if (!code) errors.push(err("selfService.erp.err.leaveKind"))
   if (!start || !end || start > end) errors.push(err("selfService.erp.err.dates"))
+  // Yarım gün (öğleden önce/sonra) yalnız tek günde; tam gün kayda hiç girmez (eski yazımla aynı).
+  const half = values?.half === "am" || values?.half === "pm" ? values.half : null
+  if (half && start && end && start !== end) errors.push(err("selfService.erp.err.halfRange"))
   if (errors.length) return { ok: false, errors }
   return {
     ok: true,
@@ -104,18 +107,19 @@ export function leavePayload({ values, email }) {
     // Formdaki seçim ("paternity"): ekranda kişinin seçtiği ad, ERP'nin adı ("Doğum İzni") yanında.
     kind: values.kind,
     record: {
-      mserp_allowancetypeid: code,
-      mserp_dataareaid: SOURCE_COMPANY,
-      mserp_description: LEAVE_NOTE,
-      mserp_email: text(email),
-      mserp_startdate: start,
-      mserp_enddate: end,
-      mserp_isworkflow: YES,
+      type: code,
+      dataArea: SOURCE_COMPANY,
+      note: LEAVE_NOTE,
+      email: text(email),
+      start: start,
+      end: end,
+      workflow: YES,
+      ...(half ? { half } : {}),
     },
   }
 }
 
-/** Bir masraf kalemi → satır kaydı (`mserp_expnumber` yazım sırasında eklenir). */
+/** Bir masraf kalemi → satır kaydı (`number` yazım sırasında eklenir). */
 export function expenseLine(values, locale, n) {
   const errors = []
   const costType = costTypeOf(values?.category)
@@ -128,6 +132,10 @@ export function expenseLine(values, locale, n) {
   if (!costType) errors.push(err("selfService.erp.err.category", { n }))
   if (!date) errors.push(err("selfService.erp.err.date", { n }))
   if (amount == null || amount <= 0) errors.push(err("selfService.erp.err.amount", { n }))
+  // ERP boş fiş no ya da firma adıyla kalemi açmıyor (cevap zaman aşımı, kayıt oluşmuyor): gitmeden
+  // hangi kalemde neyin eksik olduğu söylenir.
+  if (!receipt) errors.push(err("selfService.erp.err.receipt", { n }))
+  if (!firm) errors.push(err("selfService.erp.err.firm", { n }))
   if (len(note) > LIMITS.explanation)
     errors.push(err("selfService.erp.err.tooLong.note", { n, max: LIMITS.explanation }))
   if (len(firm) > LIMITS.firm)
@@ -141,17 +149,17 @@ export function expenseLine(values, locale, n) {
     ok: true,
     location,
     record: {
-      mserp_costtype: costType,
-      mserp_transdate: date,
-      mserp_amount: amount,
-      mserp_currency: currency,
-      mserp_trydocumentnumber: receipt,
-      mserp_trycostlocation: LOCATION_VALUE[location],
-      mserp_explanation: note,
-      // Firma girilmediyse boş: eski self servis akışı açıklamayı buraya da yazıyordu ve ERP'deki
-      // Firma Adı açıklamanın kopyası oluyordu (kullanıcı kararı; İK MCP'si de aynı).
-      mserp_companyname: firm,
-      mserp_numberofpeople: String(Number.isFinite(people) && people >= 1 ? people : 1),
+      costType: costType,
+      date: date,
+      amount: amount,
+      currency: currency,
+      receipt: receipt,
+      locationValue: LOCATION_VALUE[location],
+      explanation: note,
+      // Açıklama buraya kopyalanmaz: eski self servis akışı öyle yapıyordu ve ERP'deki Firma Adı
+      // açıklamanın kopyası oluyordu (kullanıcı kararı; İK MCP'si de aynı).
+      firm: firm,
+      people: String(Number.isFinite(people) && people >= 1 ? people : 1),
     },
   }
 }
@@ -185,23 +193,23 @@ export function expensePayloads({ rows, head, title, email, locale, today = new 
     company,
     lines,
     header: {
-      mserp_transdate: ymd(today),
-      mserp_workflowstatus: NOT_SUBMITTED,
-      mserp_explanation: desc,
-      mserp_email: owner,
-      mserp_sourcecompanyid: SOURCE_COMPANY,
-      mserp_targetcompanyid: company,
+      date: ymd(today),
+      status: NOT_SUBMITTED,
+      explanation: desc,
+      email: owner,
+      sourceCompany: SOURCE_COMPANY,
+      targetCompany: company,
     },
     workflow: (expNumber) => ({
-      mserp_expnumber: expNumber,
-      mserp_description: EXPENSE_WF_NOTE,
-      mserp_dataareaid: WF_COMPANY,
+      number: expNumber,
+      note: EXPENSE_WF_NOTE,
+      dataArea: WF_COMPANY,
     }),
   }
 }
 
 /**
- * İş avansı → `mserp_tryaitrvcashadvanceentities` kaydı. Onay akışını `mserp_isworkflow` (Yes)
+ * İş avansı → ERP'nin avans kaydı (görevli yazar). Onay akışını `workflow` (Yes)
  * başlatır — İK MCP'sinin `IsWorkflow: "Yes"`ı; ERP tarafı alanı Dataverse'te yazılabilir yaptı
  * (IsValidForCreate = true). Açıklama formda yok, MCP'nin varsayılanı gider. Plan, ekranda
  * gösterilecek seçimleri de taşır (`purpose` · `payment` · `document`).
@@ -228,18 +236,18 @@ export function advancePayload({ values, email, locale }) {
     payment,
     document,
     record: {
-      mserp_dataareaid: SOURCE_COMPANY,
-      mserp_email: text(email),
-      mserp_requesteddate: date,
-      mserp_requestedamountcur: amount,
-      mserp_currencycode: text(values?.currency || "TRY").toUpperCase(),
-      mserp_purpose: purpose,
-      mserp_destination: destination,
-      mserp_targetcompanyid: company,
-      mserp_trypaymentmode: PAYMENT_VALUE[payment],
-      mserp_notes: ADVANCE_NOTE,
-      mserp_tryundocumented: UNDOCUMENTED_VALUE[document],
-      mserp_isworkflow: YES,
+      dataArea: SOURCE_COMPANY,
+      email: text(email),
+      date: date,
+      amount: amount,
+      currency: text(values?.currency || "TRY").toUpperCase(),
+      purpose: purpose,
+      destination: destination,
+      targetCompany: company,
+      paymentMode: PAYMENT_VALUE[payment],
+      note: ADVANCE_NOTE,
+      undocumented: UNDOCUMENTED_VALUE[document],
+      workflow: YES,
     },
   }
 }

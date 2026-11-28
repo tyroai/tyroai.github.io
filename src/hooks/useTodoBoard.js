@@ -21,7 +21,7 @@ import {
   updateStep,
 } from "@/lib/todoBoard"
 import { notifyTodoChanged, onTodoChanged } from "@/lib/todoSync"
-import { useTodoChangeRefresh } from "@/hooks/useTodoChangeRefresh"
+import { useOwnTodoSource } from "@/hooks/useTodoChangeRefresh"
 import { accountOf, tempId } from "@/lib/todoIds"
 import { onSessionClear } from "@/lib/sessionCache"
 
@@ -56,7 +56,8 @@ export function clearTodoBoardCache() {
 onSessionClear(clearTodoBoardCache)
 
 // Akışım yazdıysa bu önbellek bayat — bir sonraki açılış yeniden okusun.
-onTodoChanged((source) => source !== "board" && cache && (cache = { ...cache, at: 0 }))
+// Başka bir pano örneğinin yazması önbelleği zaten günceller (`mutate`); öteki yüzeyler bayatlatır.
+onTodoChanged((s) => !String(s).startsWith("board") && cache && (cache = { ...cache, at: 0 }))
 
 export function useTodoBoard() {
   const { t } = useLocale()
@@ -153,7 +154,9 @@ export function useTodoBoard() {
   }, [key, nonce, instance])
 
   // Başka yüzey yazdıysa açık kart hemen yeniden okur (`useTodoChangeRefresh`).
-  useTodoChangeRefresh("board", bump, 800)
+  // Her pano örneği ayrı kaynak: sesli not (header) ya da başka bir yüzeyin panosu görev ekleyince
+  // ekrandaki pano (Kadran'ın Yarın'ı, To Do) hemen yeniden okur; yalnız kendi yazdığını yok sayar.
+  const self = useOwnTodoSource("board", bump, 800)
 
   // Sekmeye dönüşte bayatsa tazele.
   useEffect(() => {
@@ -191,7 +194,7 @@ export function useTodoBoard() {
   )
 
   const fail = useCallback((res) => failToast(t, res), [t])
-  const changed = useCallback(() => notifyTodoChanged("board"), [])
+  const changed = useCallback(() => notifyTodoChanged(self), [self])
 
   const patchTask = useCallback(
     (id, fields) =>

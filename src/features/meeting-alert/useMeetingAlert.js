@@ -1,8 +1,7 @@
 import { useEffect, useMemo, useState } from "react"
 import { useCalendarEvents } from "@/hooks/useCalendarEvents"
-import { useIsInGroup } from "@/hooks/useIsInGroup"
+import { useIsAppAdmin } from "@/hooks/useAuthorizations"
 import { defaultCalendarRange, startOfDay } from "@/lib/calendarRange"
-import { ADMIN_GROUP_ID } from "@/lib/constants"
 import {
   STARTED_GRACE_MS,
   alertKey,
@@ -35,7 +34,7 @@ export function useMeetingAlert() {
   const [people] = useState(readSharedCalendars)
   const cal = useCalendarEvents(rangeStart, rangeEnd, true, people)
 
-  const isAdmin = useIsInGroup(ADMIN_GROUP_ID) === true
+  const isAdmin = useIsAppAdmin() === true
   const [previewAt] = useState(readPreviewAt)
   const [now, setNow] = useState(() => Date.now())
   // Takvim okununca önizleme gerçek sıradaki toplantıyı kullanır.

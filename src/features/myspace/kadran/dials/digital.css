@@ -1,0 +1,79 @@
+/* Dijital kadran. Halka ve çentikler `classic.css`te (iki yüz ortak); ölçüler prototipin son
+   hesaplanan değerleri (viewBox birimi). */
+
+/* Halka tek parça okunsun: yaylarda yuvarlak uç yok. */
+.kd-dial[data-face="dijital"] .kd-svg .arc {
+  stroke-linecap: butt;
+}
+.kd-dial[data-face="dijital"] .kd-svg .dg-hl {
+  fill: var(--kd-muted);
+  font: 600 9px var(--font-sans, inherit);
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+.kd-dial[data-face="dijital"] .kd-svg .dg-date {
+  fill: var(--kd-muted);
+  font: 650 8.4px var(--font-sans, inherit);
+  letter-spacing: 0.16em;
+  text-anchor: middle;
+}
+.kd-dial[data-face="dijital"] .kd-svg .dg-time {
+  fill: var(--kd-ink);
+  font: 200 64px var(--font-sans, inherit);
+  font-feature-settings: "tnum";
+  letter-spacing: -0.035em;
+  text-anchor: middle;
+  dominant-baseline: alphabetic;
+}
+/* İki nokta saniyede bir söner: saatin canlı olduğu belli olsun (yalnız opaklık). */
+.kd-dial[data-face="dijital"] .kd-svg .dg-colon.blink {
+  animation: kd-d-blink 1s steps(1) infinite;
+}
+@keyframes kd-d-blink {
+  50% {
+    opacity: 0.25;
+  }
+}
+.kd-dial[data-face="dijital"] .kd-svg .dg-k {
+  fill: var(--kd-accent-ink);
+  font: 700 7.4px var(--font-sans, inherit);
+  letter-spacing: 0.16em;
+  text-anchor: middle;
+}
+.kd-dial[data-face="dijital"] .kd-svg .dg-v {
+  fill: var(--kd-ink);
+  font: 600 11.5px var(--font-sans, inherit);
+  text-anchor: middle;
+}
+.kd-dial[data-face="dijital"] .kd-svg .dg-w {
+  fill: var(--kd-muted);
+  font: 500 10px var(--font-sans, inherit);
+  font-variant-numeric: tabular-nums;
+  text-anchor: middle;
+}
+.kd-dial[data-face="dijital"] .kd-svg .dg-now {
+  stroke: var(--kd-accent);
+  stroke-width: 2;
+  stroke-linecap: round;
+  pointer-events: none;
+}
+.kd-dial[data-face="dijital"] .kd-svg .dg-now-h {
+  fill: var(--kd-accent);
+  stroke: white;
+  stroke-width: 2;
+  pointer-events: none;
+  filter: drop-shadow(0 0 4px color-mix(in srgb, var(--kd-accent) 60%, transparent));
+}
+.dark .kd-dial[data-face="dijital"] .kd-svg .dg-now-h {
+  stroke: rgb(28 28 32);
+}
+
+:lang(ar) .kd-dial[data-face="dijital"] .kd-svg :is(.dg-date, .dg-k) {
+  letter-spacing: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kd-dial[data-face="dijital"] .kd-svg .dg-colon.blink {
+    animation: none;
+  }
+}

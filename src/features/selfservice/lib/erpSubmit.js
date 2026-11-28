@@ -1,19 +1,21 @@
-import { createRecord, ErpWriteError } from "@/features/selfservice/lib/erpWrite"
+import { createViaService } from "@/features/selfservice/lib/erpLeaveService"
+import { ErpWriteError } from "@/features/selfservice/lib/erpWrite"
 
 /**
- * ERP'ye doğrudan yazmanın sırası — İK MCP'sinin yazma araçlarıyla aynı adımlar. `create`
- * enjekte edilir (testte sahte yazıcı). Bir adım düşerse SONRAKİLER YAPILMAZ ve o ana kadar
+ * ERP'ye yazmanın sırası (görevli üzerinden) — İK MCP'sinin yazma araçlarıyla aynı adımlar.
+ * `create` enjekte edilir (testte sahte yazıcı). Bir adım düşerse SONRAKİLER YAPILMAZ ve o ana kadar
  * oluşan kayıt sonuçta kalır: kişi yarım kalan masrafın numarasını görür, yeniden göndermez.
  * `onStep(ad, n, toplam)`: ekrandaki ilerleme ("Kalem 2 / 3").
  */
 
+// Yazım adımlarının adları (görevlinin uçları; ERP tablo adları yalnız görevlide).
 export const SETS = Object.freeze({
-  leave: "mserp_tryaiboraxallowancetransselfentities",
-  advance: "mserp_tryaitrvcashadvanceentities",
-  header: "mserp_tryaiemployeexpenseentities",
-  line: "mserp_tryaiemployeexpensetransentities",
-  workflow: "mserp_tryaiexpenseworkflowentities",
-  attachment: "mserp_tryaiemployeexpenseattachmentsentities",
+  leave: "leave",
+  advance: "advance",
+  header: "expense-header",
+  line: "expense-line",
+  workflow: "expense-workflow",
+  attachment: "expense-file",
 })
 
 // Ekin içeriği Dataverse'te en çok bu kadar karakter (base64).
@@ -21,20 +23,20 @@ export const ATTACHMENT_MAX_CHARS = 1_048_576
 const INTERNAL = 200000000
 const noop = () => {}
 
-/** İzin talebi: tek kayıt; onay akışını `mserp_isworkflow` başlatır. */
-export async function submitLeave(record, { create = createRecord, onStep = noop } = {}) {
+/** İzin talebi: tek kayıt; onay akışını `workflow` başlatır. */
+export async function submitLeave(record, { create = createViaService, onStep = noop } = {}) {
   onStep("leave", 1, 1)
   await create(SETS.leave, record)
   return { kind: "leave" }
 }
 
 /** İş avansı: tek kayıt, avans numarasıyla. */
-export async function submitAdvance(record, { create = createRecord, onStep = noop } = {}) {
+export async function submitAdvance(record, { create = createViaService, onStep = noop } = {}) {
   onStep("advance", 1, 1)
   const { record: back } = await create(SETS.advance, record, {
-    select: "mserp_cashadvancenumber",
+    select: "number",
   })
-  return { kind: "advance", number: back?.mserp_cashadvancenumber ?? null }
+  return { kind: "advance", number: back?.number ?? null }
 }
 
 /** "fis-1.jpg" → { stem: "fis-1", ext: "jpg" } */
@@ -47,15 +49,15 @@ export function splitName(name) {
 export function attachmentRecord(expNumber, { name, type, base64 }, uploader) {
   const { stem, ext } = splitName(name)
   return {
-    mserp_expnumber: expNumber,
-    mserp_dataareaid: "dat",
-    mserp_name: stem,
-    mserp_filename: stem,
-    mserp_filetype: ext,
-    mserp_typeid: String(type ?? "").startsWith("image/") ? "Resim" : "Dosya",
-    mserp_filecontents: base64,
-    mserp_notes: `tyro Self Servis'ten yüklendi · ${uploader || "bilinmiyor"}`,
-    mserp_restriction: INTERNAL,
+    number: expNumber,
+    dataArea: "dat",
+    name: stem,
+    fileName: stem,
+    fileType: ext,
+    fileKind: String(type ?? "").startsWith("image/") ? "Resim" : "Dosya",
+    base64: base64,
+    note: `tyro Self Servis'ten yüklendi · ${uploader || "bilinmiyor"}`,
+    restriction: INTERNAL,
   }
 }
 
@@ -67,7 +69,7 @@ export function attachmentRecord(expNumber, { name, type, base64 }, uploader) {
 export async function submitExpense(
   plan,
   files = [],
-  { create = createRecord, onStep = noop, uploader = "" } = {},
+  { create = createViaService, onStep = noop, uploader = "" } = {},
 ) {
   const total = plan.lines.length
   const done = { number: null, lines: 0, workflow: false }
@@ -78,13 +80,13 @@ export async function submitExpense(
   }
   try {
     onStep("header", 0, total)
-    const { record } = await create(SETS.header, plan.header, { select: "mserp_expnumber" })
-    done.number = record?.mserp_expnumber ?? null
+    const { record } = await create(SETS.header, plan.header, { select: "number" })
+    done.number = record?.number ?? null
     // Başlık açıldı ama numarası okunamadı: kalem eklenemez, kayıt yine de ERP'de var.
     if (!done.number) throw new ErpWriteError("noNumber", "no-number")
     for (const line of plan.lines) {
       onStep("line", done.lines + 1, total)
-      await create(SETS.line, { ...line.record, mserp_expnumber: done.number })
+      await create(SETS.line, { ...line.record, number: done.number })
       done.lines += 1
     }
     onStep("workflow", total, total)

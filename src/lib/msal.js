@@ -1,6 +1,6 @@
 import { PublicClientApplication, EventType, LogLevel } from "@azure/msal-browser"
-import { isInteractionRequired } from "./sessionExpiry"
-import { sessionRestored, suspectSession } from "./sessionHealth"
+import { signalsExpiry } from "./sessionExpiry"
+import { sessionRestored, suspectSession, watchSession } from "./sessionHealth"
 import { clearSessionCaches } from "./sessionCache"
 
 // Redirect URI is derived from window.location.origin + Vite's BASE_URL, so
@@ -24,6 +24,8 @@ function buildOrigin() {
 // allowed redirect URIs in Azure AD.
 const TENANT_ID = import.meta.env.VITE_MSAL_TENANT_ID || "25885179-367d-4764-87d3-468af9d700f1"
 const CLIENT_ID = import.meta.env.VITE_MSAL_CLIENT_ID || "8e97ab9d-c8b9-4257-8c4f-08337b56aae2"
+// OBO: görevli bu kapsamlı belgeyi ERP'ye kullanıcı adına çevirir (Expose an API > access_as_user).
+export const OBO_SCOPE = `api://${CLIENT_ID}/access_as_user`
 
 export const msalConfig = {
   auth: {
@@ -110,32 +112,15 @@ export const copilotStudioRequest = {
   scopes: [COPILOT_STUDIO_SCOPE],
 }
 
-// Dataverse Web API access. Requires the SPA app registration to have
-// "Dynamics CRM > user_impersonation" delegated permission (admin consented).
-// The scope is the Dataverse environment URL + /user_impersonation.
+// Dataverse ortamının adresi: yalnız Güvenlik › Sistem gösterir. Tarayıcı Dataverse belirteci
+// İSTEMEZ; tablolar görevliden (`api/tyro`, ADR 0016).
 // Sondaki "/" atılır: yönetim merkezi adresi "/" ile veriyor, yoksa ".com//api/..." olurdu.
+// tyro_ tabloları (katalog, yetkiler, talepler, sohbet dosyaları, tyroRM) tyro ortamında.
+// Değişkenin adı bilerek yeni: eski VITE_DATAVERSE_URL (TYRO'yu gösterir) okunmaz, böylece
+// geçiş GitHub değişkenine dokunmadan, bu kod yayına çıktığı anda olur (ADR 0015).
 export const DATAVERSE_URL = (
-  import.meta.env.VITE_DATAVERSE_URL || "https://demo.crm4.dynamics.com"
+  import.meta.env.VITE_TYRO_DATAVERSE_URL || "https://demo-hr.crm4.dynamics.com"
 ).replace(/\/+$/, "")
-export const dataverseRequest = {
-  scopes: [`${DATAVERSE_URL}/user_impersonation`],
-}
-
-/**
- * İK Dataverse'i — **AYRI BİR ORTAM**, ayrı kaynak, ayrı token.
- *
- * ⚠️ **`loginRequest`'E EKLENMEZ.** Giriş isteğine konan her kapsam girişin
- * KENDİSİNı riske atar: bir ortam için onay yoksa kullanıcı uygulamaya hiç
- * giremez. Bu kapsam yalnız Tebrikler kartı için, sessizce ve KULLANIM
- * ANINDA istenir; alınamazsa kart kendi boş durumunu çizer, uygulama açılır.
- * (Aynı karar tyroTrade'in freight ortamı için de yazılı.)
- */
-export const HR_DATAVERSE_URL = (
-  import.meta.env.VITE_HR_DATAVERSE_URL || "https://demo-hr.crm4.dynamics.com"
-).replace(/\/+$/, "")
-export const hrRequest = {
-  scopes: [`${HR_DATAVERSE_URL}/user_impersonation`],
-}
 
 export const isMsalConfigured = Boolean(CLIENT_ID)
 
@@ -171,8 +156,12 @@ msalInstance.addEventCallback((event) => {
       .catch(() => {})
   }
   // Bir token alınamadı: oturumun süresi dolmuş olabilir — sınanır, dolduysa her sayfada tek
-  // uyarı (`lib/sessionHealth`, `layout/SessionExpiredBanner`).
-  if (event.eventType === EventType.ACQUIRE_TOKEN_FAILURE && isInteractionRequired(event.error)) {
+  // uyarı (`lib/sessionHealth`, `layout/SessionExpiredBanner`). Sessiz yenilemenin zaman aşımı da
+  // sayılır (`signalsExpiry`): yalnız etkileşim kodu beklenirken şerit hiç açılmıyordu.
+  if (
+    event.eventType === EventType.ACQUIRE_TOKEN_FAILURE &&
+    signalsExpiry(event.error, event.interactionType)
+  ) {
     suspectSession(msalInstance, Date.now(), undefined, event.error)
   }
   if (event.eventType === EventType.LOGOUT_SUCCESS) {
@@ -185,3 +174,6 @@ msalInstance.addEventCallback((event) => {
     clearSessionCaches()
   }
 })
+
+// Uzun açık kalan sekmede (arka plan, uyku) dönüşte oturum yoklanır — yalnız olayla, zamanlayıcı yok.
+if (isMsalConfigured) watchSession(msalInstance)

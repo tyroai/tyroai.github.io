@@ -13,16 +13,3 @@ export function ControlGlyph({ className }) {
     </svg>
   )
 }
-
-/**
- * Görünüm (açık/koyu) simgesi: yarısı dolu daire, macOS'un Koyu Görünüm simgesi gibi. Ay Odak
- * modunun simgesi; ikisi karışmasın. Hugeicons'ın çizgi kalınlığında.
- */
-export function AppearanceGlyph({ className }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" className={className}>
-      <circle cx="12" cy="12" r="8.75" stroke="currentColor" strokeWidth="1.8" />
-      <path d="M12 3.25a8.75 8.75 0 0 0 0 17.5Z" fill="currentColor" />
-    </svg>
-  )
-}

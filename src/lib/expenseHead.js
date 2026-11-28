@@ -61,7 +61,7 @@ export const headChanged = (head, base = initialHead()) =>
   head.company !== base.company ||
   String(head.title ?? "").trim() !== ""
 
-/** "Kendim için" ya da "Kerem Aydın (timur.karaman@…) adına". */
+/** "Kendim için" ya da "Ali Veli (ali.veli@…) adına". */
 export function ownerPhrase(t, owner) {
   if (!owner || owner === SELF || !owner.email) return t("selfService.form.owner.self")
   return t("selfService.form.owner.other", { name: owner.name || owner.email, mail: owner.email })

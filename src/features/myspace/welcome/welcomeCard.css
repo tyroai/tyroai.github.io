@@ -325,3 +325,14 @@
     inset: -0.375rem 0;
   }
 }
+
+/* Doğum günü emojileri kendi renklerinde: başlığın yazı tonu (karışım/saydamlık) onlara bulaşmasın. */
+.welcome-cheer {
+  color: initial;
+  opacity: 1;
+  mix-blend-mode: normal;
+  -webkit-text-fill-color: initial;
+  background: none;
+  filter: none;
+  white-space: nowrap;
+}

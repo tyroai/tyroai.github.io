@@ -37,7 +37,7 @@ export function RequestSheet({
       title={
         icon ? (
           <span className="flex items-center gap-3">
-            <ProgressTile icon={icon} progress={progress} />
+            <ProgressTile icon={icon} progress={progress} small />
             {title}
           </span>
         ) : (

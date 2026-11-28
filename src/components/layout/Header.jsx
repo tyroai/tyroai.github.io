@@ -2,8 +2,6 @@ import { useState } from "react"
 import { HugeiconsIcon } from "@hugeicons/react"
 import Search01Icon from "@hugeicons/core-free-icons/Search01Icon"
 import SidebarLeftIcon from "@hugeicons/core-free-icons/SidebarLeftIcon"
-import Robot01Icon from "@hugeicons/core-free-icons/Robot01Icon"
-import { useAnimatedIcon } from "@/hooks/useAnimatedIcon"
 import { useSidebar } from "@/components/ui/sidebar"
 import { Button } from "@/components/ui/button"
 import {
@@ -15,18 +13,18 @@ import {
 } from "@/components/ui/breadcrumb"
 import { HeaderSearch } from "@/components/common/HeaderSearch"
 import { BoardEditToggle } from "./BoardEditToggle"
+import { DockToggle } from "./DockToggle"
 import { BellPopover } from "@/components/common/bell/BellPopover"
+import { LiveTranslateGate } from "@/components/layout/live-translate/LiveTranslateGate"
+import { VoiceNoteHost } from "@/components/voicenote/VoiceNoteHost"
 import { ControlCenterGate } from "./control/ControlCenterGate"
 import { DatasetSwitcher } from "@demo/ui/DatasetSwitcher"
 import { HeaderWidgetsGate } from "./headerWidgets/HeaderWidgetsGate"
 import { RadioFaceGate } from "./headerWidgets/RadioFaceGate"
 import { FocusTimerGate } from "@/features/widgets/focustimer/FocusTimerGate"
 import { useHeaderWidgets } from "./headerWidgets/headerStore"
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
-import { Robot01Icon as AnimatedRobotIcon } from "@/components/ui/robot-01"
 import { useLocale } from "@/hooks/useLocale"
-import { cn } from "@/lib/utils"
-import { BrandOrb } from "@/components/brand/BrandOrb"
+import { useIsMobile } from "@/hooks/use-mobile"
 
 function PremiumSidebarTrigger() {
   const { toggleSidebar } = useSidebar()
@@ -50,9 +48,10 @@ const PAGE_LABEL_KEY = {
   dashboard: "nav.dashboard",
   chat: "nav.chat",
   feed: "nav.feed",
+  find: "nav.find",
   myspace: "nav.myspace",
   todo: "nav.todo",
-  calendar: "nav.calendar",
+  plan: "nav.plan",
   selfservice: "nav.selfService",
   tibot: "nav.tibot",
   widgets: "nav.widgets",
@@ -72,10 +71,7 @@ export function Header({ activeId = "myspace", onOpenSearch, onToggleDock, dockO
      açıkken panelin soluna taşınır (`useNotchEdge`) — yani header panel açılınca değişmez: özel
      günler · TYRO. Saat ve tarih Anasayfa'nın kaşında. Ayrıntı: docs/features/sag-centik.md. */
   const { t } = useLocale()
-  const { icon: tyroIcon, hoverProps: tyroHover } = useAnimatedIcon({
-    icon: Robot01Icon,
-    animatedIcon: AnimatedRobotIcon,
-  })
+  const isMobile = useIsMobile()
   const pageLabelKey = PAGE_LABEL_KEY[activeId] ?? "nav.myspace"
   // Sayfa adıyla arama arasındaki boşluk: widget tepsisi buna bakıp sığıyor mu karar verir.
   const [free, setFree] = useState(null)
@@ -149,57 +145,17 @@ export function Header({ activeId = "myspace", onOpenSearch, onToggleDock, dockO
         {!radioInTray && <RadioFaceGate />}
         {/* Bildirim çanı (özel günler + Keşfet). Saat ve tarih header'da yok: Anasayfa'nın kaşında
             (ürün sahibi); çan her genişlikte yalnız ikon. */}
+        {/* Canlı çeviri (Denetim Merkezi'nin solunda): konuşmayı anında yazıya döküp çevirir. */}
+        <LiveTranslateGate />
+        <VoiceNoteHost />
         {/* Denetim Merkezi (macOS'taki gibi çanın solunda): araçlar ve modlar tek pencerede. */}
         <DatasetSwitcher />
         <ControlCenterGate />
         <BellPopover />
-        {/* Sohbeti sayfanın YANINDA açar. Sidebar'daki Sohbet girdisi hâlâ tam
-            sayfaya gider — iki farklı niyet: "bunu okurken asistanla çalış" ve
-            "konuşmaya git".
-
-            Satırın sonunda ve buradaki tek DOLU kontrol: header'ın birincil
-            eylemi. Dolgu palet token'larından, yani seçilen paleti takip
-            ediyor.
-
-            Hap her zaman marka renkli olduğu için "açık" durumu renkle
-            verilemiyor; onun yerine bir halka.
-
-            Yalnız ikon: adı `aria-label` ve ipucu balonu taşır; boyu yanındaki
-            36px'lik düğmelerden bilerek kısa (dolu daire, kontur glifden ağır okunur). */}
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <Button
-              type="button"
-              aria-label={t("chatDock.toggle")}
-              aria-pressed={dockOpen}
-              // Telefonda panel kapanınca odak buraya döner (açan öğe artık yoksa).
-              data-dock-toggle=""
-              data-tour="chat-dock"
-              onClick={onToggleDock}
-              {...tyroHover}
-              className={cn(
-                // Yanındaki 36px'lik ikon düğmelerinden bilerek kısa: dolu bir
-                // hap zaten kontur bir glife göre daha ağır okunuyor, aynı
-                // yüksekliğe çıkarınca satırın en gürültülü öğesi oluyordu.
-                // ⚠️ `max(2rem,28px)`: alçak pencerede kök yazı 12,8px'e iniyor
-                // (bkz. index.css yoğunluk bloğu) ve `h-8` o zaman 25,6px
-                // oluyor — dokunma hedefinin altı. Hap 28'de durur; 16px kökte
-                // boy birebir eskisi.
-                "size-9 shrink-0 rounded-full border-0 bg-transparent p-0 shadow-none [min-height:36px] [min-width:36px]",
-                "relative pointer-coarse:after:absolute pointer-coarse:after:-inset-1 transition hover:bg-transparent",
-                // Halka hapa DOĞRUDAN yaslanır: `ring-offset-1` araya
-                // `--background` renginde 1px koyuyor ve açık temada bu, hapı
-                // çevreleyen beyaz bir çizgi gibi okunuyor.
-                dockOpen && "ring-2 ring-brand/45",
-              )}
-            >
-              <span aria-hidden="true" inert className="pointer-events-none grid size-9 place-items-center">
-                <BrandOrb surface="dashboard" state="idle" mascotState="idle" size={22} reading />
-              </span>
-            </Button>
-          </TooltipTrigger>
-          <TooltipContent>{t("chatDock.toggle")}</TooltipContent>
-        </Tooltip>
+        {/* Sohbeti sayfanın YANINDA açar (kenar çubuğundaki Sohbet tam sayfaya gider). Düğme TYRO'nun
+            küresi: satırın sonunda, komşu simge düğmeleriyle aynı kutuda. */}
+        {/* Telefonda yok (ürün sahibi): sohbete Anasayfa çubuğundan ve menüden gidilir. */}
+        {!isMobile && <DockToggle open={dockOpen} onToggle={onToggleDock} />}
       </div>
     </header>
   )

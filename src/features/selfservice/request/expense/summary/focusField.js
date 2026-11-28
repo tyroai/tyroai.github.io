@@ -1,7 +1,7 @@
 import { formErrors } from "@/lib/requestForm"
 
 // Kartta "+ alan" ile, tabloda sütun değilse "Ayrıntı"da duran alanlar.
-const DETAIL = new Set(["note", "receipt", "firm", "location", "people"])
+const DETAIL = new Set(["note", "location", "people"])
 const FIRST =
   "[data-row-start] button, [data-row-start] input, [data-cell] button, [data-cell] input"
 const FIRST_BUTTON = "[data-row-start] button, [data-cell] button"

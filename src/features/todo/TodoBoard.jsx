@@ -4,11 +4,12 @@ import ArrowDown01Icon from "@hugeicons/core-free-icons/ArrowDown01Icon"
 import { SearchField } from "@/components/common/SearchField"
 import { useLocale } from "@/hooks/useLocale"
 import { getDateTimeFormat } from "@/lib/intl-cache"
-import { SORTS, groupTasks, keyToDate, searchTasks, tasksForView } from "@/lib/todoInsights"
+import { groupTasks, keyToDate, searchTasks, tasksForView } from "@/lib/todoInsights"
 import { FIRST_DAY } from "@/lib/weekStart"
 import { cn } from "@/lib/utils"
 import { EmptyState, RowsSkeleton } from "./BoardStates"
 import { SelectionBar } from "./SelectionBar"
+import { TodoSortSelect } from "./TodoSortSelect"
 import { TaskRow } from "./TaskRow"
 import { TodoAddBar } from "./TodoAddBar"
 import { ChipStrip } from "./TodoChipStrip"
@@ -286,21 +287,7 @@ export function TodoBoard({
                 shortcut
                 className="flex-1 @[40rem]/board:w-60 @[40rem]/board:flex-none"
               />
-              {view !== "done" && (
-                <select
-                  aria-label={t("todo.sort.label")}
-                  value={sort}
-                  onChange={(e) => setSort(e.target.value)}
-                  // Araç çubuğu standardı: açılır seçim de gri kapsül (macOS açılır düğmesi).
-                  className="h-control max-w-[8.5rem] shrink-0 truncate rounded-full border-0 bg-muted px-3 text-callout text-foreground outline-none transition hover:bg-accent focus-visible:ring-2 focus-visible:ring-brand/40 @[40rem]/board:max-w-none"
-                >
-                  {SORTS.map((s) => (
-                    <option key={s} value={s}>
-                      {t(`todo.sort.${s}`)}
-                    </option>
-                  ))}
-                </select>
-              )}
+              {view !== "done" && <TodoSortSelect value={sort} onChange={setSort} />}
               <span className="hidden @[40rem]/board:contents">{tools}</span>
             </div>
           </div>

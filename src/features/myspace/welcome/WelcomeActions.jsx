@@ -2,38 +2,11 @@ import { useEffect, useRef, useState } from "react"
 import { AnimatePresence, motion } from "motion/react"
 import { HugeiconsIcon } from "@hugeicons/react"
 import AiChat02Icon from "@hugeicons/core-free-icons/AiChat02Icon"
-import Beach02Icon from "@hugeicons/core-free-icons/Beach02Icon"
-import CalendarAdd01Icon from "@hugeicons/core-free-icons/CalendarAdd01Icon"
-import Invoice03Icon from "@hugeicons/core-free-icons/Invoice03Icon"
-import MoneyReceive01Icon from "@hugeicons/core-free-icons/MoneyReceive01Icon"
 import PlusSignIcon from "@hugeicons/core-free-icons/PlusSignIcon"
-import TaskAdd01Icon from "@hugeicons/core-free-icons/TaskAdd01Icon"
 import { useLocale } from "@/hooks/useLocale"
+import { NEW_ITEMS } from "./newItems"
 import "./welcomeActions.css"
 
-// "Yeni"nin seçenekleri: Self Servis'in üç talebi, görev ve toplantı (Takvim'de açılır). Kısa adlar.
-const ITEMS = [
-  { kind: "leave", label: "insight.welcome.menu.leave", icon: Beach02Icon, need: "selfService" },
-  {
-    kind: "expense",
-    label: "insight.welcome.menu.expense",
-    icon: Invoice03Icon,
-    need: "selfService",
-  },
-  {
-    kind: "advance",
-    label: "insight.welcome.menu.advance",
-    icon: MoneyReceive01Icon,
-    need: "selfService",
-  },
-  { kind: "task", label: "insight.welcome.menu.task", icon: TaskAdd01Icon, need: "calendar" },
-  {
-    kind: "meeting",
-    label: "insight.welcome.menu.meeting",
-    icon: CalendarAdd01Icon,
-    need: "calendar",
-  },
-]
 // Seçim kartı düğmenin köşesinden yayla açılır, sekmez (kuvvet yok).
 const MENU = { type: "spring", bounce: 0, duration: 0.26 }
 
@@ -60,7 +33,7 @@ function Face({ icon, children }) {
  */
 export function WelcomeActions({ opacity, access, onNew, onAsk }) {
   const { t } = useLocale()
-  const items = ITEMS.filter((it) => access?.[it.need])
+  const items = NEW_ITEMS.filter((it) => access?.[it.need])
   const [menu, setMenu] = useState(false)
   const box = useRef(null)
   const first = useRef(null)

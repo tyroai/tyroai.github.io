@@ -9,14 +9,14 @@ const BASE_AGENTS = [
     name: "tyroOffice",
     type: "agent",
     description: "İzin, masraf, takvim ve günlük işlerin için kurumsal asistan.",
-    agentId: "crfc1_tyroOffice",
+    agentId: "demo_tyroOffice",
     icon: "Robot01Icon",
   },
   {
     name: "tyroSales",
     type: "agent",
     description: "Satış hedefi, fırsat ve müşteri sorularını yanıtlar.",
-    agentId: "crfc1_tyroSales",
+    agentId: "demo_tyroSales",
     icon: "Target02Icon",
   },
 ]

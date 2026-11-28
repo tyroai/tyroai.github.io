@@ -62,10 +62,10 @@ export function helpSpyIds({ pageIds, shortcuts }) {
 
 /**
  * Bir sayfa bu kişiye gösterilir mi: hedef sayfa kapalıysa (`canOpen`) ya da yönetici grubuna
- * bağlı bölümse (`gate: "adminGroup"`, Profilim'in Katalog kapısıyla aynı: kesin "evet") gösterilmez.
+ * bağlı bölümse (`gate: "appAdmin"`, Profilim'in Katalog kapısıyla aynı: kesin "evet") gösterilmez.
  */
-export const pageVisible = (page, { canOpen, inAdminGroup }) =>
-  (!page.to || canOpen(page.to)) && (page.gate !== "adminGroup" || inAdminGroup)
+export const pageVisible = (page, { canOpen, isAppAdmin }) =>
+  (!page.to || canOpen(page.to)) && (page.gate !== "appAdmin" || isAppAdmin)
 
 /**
  * Sayfanın altındaki bölümler (turlar, kısayollar, destek) ekrana yaklaşana dek yerleştirilip

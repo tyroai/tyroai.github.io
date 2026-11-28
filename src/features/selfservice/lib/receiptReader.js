@@ -16,7 +16,7 @@ import { parseReaderReply } from "./receiptReading"
  */
 
 /** Ajanın şema adı (Copilot Studio › Ayarlar › Gelişmiş › Meta veriler; sır değil). */
-export const READER_SCHEMA = import.meta.env.VITE_RECEIPT_READER_SCHEMA || "crfc1_tyroVoucherReader"
+export const READER_SCHEMA = import.meta.env.VITE_RECEIPT_READER_SCHEMA || "demo_tyroVoucherReader"
 const TIMEOUT_MS = 60_000
 
 /** İlk okuma beklemesin: SDK ve oturum belirteci önceden (sessiz, popup açmaz). */

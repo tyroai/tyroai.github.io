@@ -1,0 +1,144 @@
+/* Ay görünümü: hafta içi beş sütun; her gün bir karo (tarih, yük, ilk kayıtlar). */
+.pm {
+  margin-top: 1rem;
+  overflow: hidden;
+  border: 1px solid var(--pl-line);
+  border-radius: var(--radius-card);
+  background: var(--card);
+}
+.pm-head,
+.pm-body {
+  display: grid;
+  grid-template-columns: repeat(var(--pm-cols, 5), minmax(0, 1fr));
+}
+.pm-head span {
+  padding: 0.5rem 0.625rem;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--pl-dim);
+}
+.pm-cell {
+  display: flex;
+  min-width: 0;
+  min-height: 6.5rem;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.5rem;
+  border-top: 1px solid var(--pl-line);
+  border-inline-start: 1px solid var(--pl-line);
+  text-align: start;
+  outline: none;
+  transform: none !important;
+  transition: background-color 120ms ease;
+}
+.pm-cell:nth-child(5n + 1) {
+  border-inline-start: 0;
+}
+.pm-cell[data-blank] {
+  background: var(--pl-soft);
+}
+.pm-cell[data-off] {
+  background: var(--pl-ok-bg);
+}
+.pm-cell[data-over] {
+  background: var(--pl-wash);
+  box-shadow: inset 0 0 0 2px var(--pl-accent);
+}
+.pm-cell:focus-visible {
+  box-shadow: inset 0 0 0 2px color-mix(in oklab, var(--brand-text) 45%, transparent);
+}
+@media (hover: hover) and (pointer: fine) {
+  button.pm-cell:not([data-off]):hover {
+    background: var(--pl-soft);
+  }
+}
+button.pm-cell:not([data-off]):active {
+  background: var(--pl-soft-hi);
+}
+.pm-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.375rem;
+}
+.pm-num {
+  display: grid;
+  min-width: 1.5rem;
+  height: 1.5rem;
+  place-items: center;
+  border-radius: 999px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.pm-cell[data-today] .pm-num {
+  background: var(--pl-accent);
+  color: var(--brand-on-brand);
+}
+.pm-cell[data-past] .pm-num {
+  color: var(--pl-dim);
+}
+.pm-load {
+  overflow: hidden;
+  font-size: 0.6875rem;
+  color: var(--pl-dim);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.pm-cell[data-off] .pm-load {
+  font-weight: 600;
+  color: var(--pl-ok);
+}
+.pm-line {
+  overflow: hidden;
+  padding: 0.0625rem 0.375rem;
+  border-radius: 0.375rem;
+  background: var(--tone-meeting-bg);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  line-height: 1.125rem;
+  color: var(--tone-meeting-ink);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pm-line[data-kind="focus"] {
+  background: var(--tone-focus-bg);
+  color: var(--tone-focus-ink);
+}
+.pm-line[data-kind="task"] {
+  background: var(--tone-task-bg);
+  color: var(--tone-task-ink);
+}
+.pm-line[data-kind="teamLeave"] {
+  background: var(--tone-team-leave-bg);
+  color: var(--tone-team-leave-ink);
+}
+.pm-line[data-kind="celebration"] {
+  background: var(--tone-celebration-bg);
+  color: var(--tone-celebration-ink);
+}
+.pm-line[data-kind="holiday"] {
+  background: var(--tone-holiday-bg);
+  color: var(--tone-holiday-ink);
+}
+.pm-line[data-kind="allDay"] {
+  background: var(--pl-soft);
+  color: var(--foreground);
+}
+.pm-more {
+  font-size: 0.6875rem;
+  color: var(--pl-dim);
+}
+@container plan (max-width: 40rem) {
+  .pm-cell {
+    min-height: 4.5rem;
+    padding: 0.375rem 0.25rem;
+  }
+  .pm-line,
+  .pm-more {
+    display: none;
+  }
+}

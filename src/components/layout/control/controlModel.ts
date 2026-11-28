@@ -1,12 +1,18 @@
 /**
  * Denetim Merkezi'nin kutucukları (saf, testli): hangileri, hangi sırada, hangi boyda.
- * Kutucuk ya yerleşik (aç-kapa `toggle:*` — Odak, Sunum, koyu görünüm, çentik; araç `tool:*` —
+ * Kutucuk ya yerleşik (aç-kapa `toggle:*` — Odak, Sunum, Kadran, çentik; araç `tool:*` —
  * hızlı görev, kısayollar) ya da header'a girebilen bir widget (kendi kimliğiyle; yüzü ve
  * penceresi header'dakinin aynısı). Kayıt yalnız kimlik listesi; kişi hiç düzenlemediyse kayıt
  * yok, varsayılan geçerli.
  */
-export const TOGGLES = ["toggle:focus", "toggle:present", "toggle:theme", "toggle:notch"] as const
-export const TOOLS = ["tool:task", "tool:presence", "tool:oof", "tool:shortcuts"] as const
+export const TOGGLES = ["toggle:focus", "toggle:present", "toggle:notch"] as const
+export const TOOLS = [
+  "tool:task",
+  "tool:voice",
+  "tool:presence",
+  "tool:oof",
+  "tool:shortcuts",
+] as const
 export const BUILTINS: readonly string[] = [...TOGGLES, ...TOOLS]
 export type ToggleId = (typeof TOGGLES)[number]
 
@@ -16,7 +22,7 @@ export const PINNED_LAST = "tool:shortcuts"
 /**
  * Varsayılan (ürün sahibinin seçtiği araçlar; yerleri bizim): sol üstte Odak ve Sunum, sağ üstte
  * iki satırlık Tyrofy; sonra Teams durumu · otomatik yanıt, odak sayacı · hava, Piyasa ve
- * yanında küçük tema ile notlar (ikili küçük — ürün sahibinin seçimi), döviz çevirici · Çevir,
+ * yanında küçük Kadran (koyu görünümün yeri; Anasayfa'nın Kadran düzeni) ile notlar (ikili küçük — ürün sahibinin seçimi), döviz çevirici · Çevir,
  * dünya saati · Ticket; en altta tam genişlikte kısayollar (hızlı görev orada, "Görev"). Ticket'u
  * görmeyen kişide Ticket'un yerinde Sıradaki tatil (`DEFAULT_STANDIN`): iki düzen de boşluksuz.
  */
@@ -29,7 +35,7 @@ export const DEFAULT_TILES: readonly string[] = [
   "focus-timer",
   "weather",
   "market",
-  "toggle:theme",
+  "tool:voice",
   "sticky",
   "tyro-fx",
   "tyro-translate",
@@ -50,11 +56,11 @@ export const isBuiltin = (id: string): boolean => BUILTINS.includes(id)
 export const isToggle = (id: string): id is ToggleId => (TOGGLES as readonly string[]).includes(id)
 
 /**
- * Varsayılan boy: Tyrofy iki satır (şimdi çalıyor), kısayollar tam genişlik, notlar ve tema
+ * Varsayılan boy: Tyrofy iki satır (şimdi çalıyor), kısayollar tam genişlik, notlar ve Kadran
  * tek hücre, ötekiler iki hücre.
  */
 export type TileSize = "large" | "full" | "wide" | "small"
-const SMALL = new Set(["sticky", "toggle:theme"])
+const SMALL = new Set(["sticky", "tool:voice"])
 export const tileSize = (id: string): TileSize =>
   id === "radio" ? "large" : id === "tool:shortcuts" ? "full" : SMALL.has(id) ? "small" : "wide"
 

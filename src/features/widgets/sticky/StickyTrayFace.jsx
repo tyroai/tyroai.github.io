@@ -2,7 +2,7 @@ import { useEffect } from "react"
 import { useMsal } from "@azure/msal-react"
 import { currentStickyPeek, setStickyPeek } from "@/lib/stickyCount"
 import { readSnapshot } from "@/lib/snapshot"
-import { PEEK_SNAPSHOT } from "./stickyStore"
+import { PEEK_SNAPSHOT } from "@/lib/sticky/stickyStore"
 
 // Özet (sayı + renkler) bir hafta geçerli: not metni taşımaz, yalnız rozet ve deste için.
 const PEEK_MAX_AGE = 7 * 24 * 60 * 60 * 1000

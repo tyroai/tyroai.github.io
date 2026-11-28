@@ -24,8 +24,8 @@ import { useBodyDrop } from "./useBodyDrop"
  * masaüstünde tablo, telefonda ve dar pencerede kartlar) ve "Masraf özeti" (`SummaryPanel`).
  * Yerleşim formun genişliğine göre (`useSummarySide`): form ≥ 80rem ve tablo sığıyorsa iki
  * sütun — solda başlık ve kalemler, sağda yapışık özet (18rem); değilse özet başlıkla kalemlerin
- * arasında tam genişlik sıkı şerit. Telefonda özet gövdede yok (kalemlere yer kalsın): alt
- * şeritteki ayrıntı düğmesinde (`ExpenseDetails`). Özet DOM'da kalemlerden sonra: sekme sırası
+ * arasında tam genişlik sıkı şerit. Telefonda özet yok (ekran sade kalsın): toplam alt şeridin
+ * üstünde, eksikler ve uyarılar "Gözden geçir"de. Özet DOM'da kalemlerden sonra: sekme sırası
  * başlıktan doğrudan kalemlere iner, özet en sonda. Gövdenin herhangi bir yerine bırakılan ya da
  * yapıştırılan fişler masrafın başlığına eklenir (`useBodyDrop`; ERP'de de başlıkta durur).
  * Excel'den yapıştırılan satırlar kalem olur (`paste/usePasteRows`): ızgarada hücreden, fareli

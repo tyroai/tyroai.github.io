@@ -1,8 +1,7 @@
 import "@/lib/i18n/settings"
 import { useState } from "react"
-import { UNKNOWN, useGroupFailure, useIsInGroup } from "@/hooks/useIsInGroup"
+import { UNKNOWN, useAppAdminFailure, useIsAppAdmin } from "@/hooks/useAuthorizations"
 import { useLocale } from "@/hooks/useLocale"
-import { ADMIN_GROUP_ID } from "@/lib/constants"
 import { Catalog } from "./catalog/Catalog"
 import { NotAdmin, SkeletonRows } from "./catalog/CatalogStates"
 
@@ -12,8 +11,8 @@ import { NotAdmin, SkeletonRows } from "./catalog/CatalogStates"
  * önbelleğe yazılmadığı için yeniden sorar), `false` = yönetici değil.
  */
 function AdminGate({ onRetry }) {
-  const verdict = useIsInGroup(ADMIN_GROUP_ID)
-  const failure = useGroupFailure(ADMIN_GROUP_ID)
+  const verdict = useIsAppAdmin()
+  const failure = useAppAdminFailure()
   if (verdict === undefined) return <SkeletonRows />
   if (verdict === true) return <Catalog />
   return <NotAdmin unknown={verdict === UNKNOWN} onRetry={onRetry} detail={failure} />

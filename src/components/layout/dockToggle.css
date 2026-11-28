@@ -1,0 +1,46 @@
+/* Başlığın sohbet düğmesi (`DockToggle`): kutu komşu simge düğmeleriyle aynı (36 px, köşe 12),
+   içinde TYRO'nun küresi. Küre tuvali gövdesinden büyük; gövdenin merkezi tuvalin %43'ünde. */
+.dock-toggle {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  min-width: 28px;
+  min-height: 28px;
+  border-radius: 0.75rem;
+  outline: none;
+  transition: background-color 160ms ease;
+}
+.dock-toggle[aria-pressed="true"] {
+  background: color-mix(in oklab, var(--foreground) 7%, transparent);
+}
+.dock-toggle:focus-visible {
+  box-shadow: 0 0 0 2px color-mix(in oklab, var(--ring) 60%, transparent);
+}
+@media (hover: hover) {
+  .dock-toggle:hover {
+    background: color-mix(in oklab, var(--foreground) 5%, transparent);
+  }
+}
+/* Dokunmatikte görünmez pay: 36 px kutu 44 px'lik hedef olur, satır taşmaz. */
+@media (pointer: coarse) {
+  .dock-toggle::after {
+    position: absolute;
+    inset: -0.25rem;
+    content: "";
+  }
+}
+.dock-toggle-orb {
+  position: relative;
+  width: 1.625rem;
+  height: 1.625rem;
+  pointer-events: none;
+}
+.dock-toggle-orb > * {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  translate: -50% -43%;
+}

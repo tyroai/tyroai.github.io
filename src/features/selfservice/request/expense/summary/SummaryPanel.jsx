@@ -20,7 +20,7 @@ const DETAIL = [
 ]
 
 /**
- * MASRAF ÖZETİ (masaüstü ve tablet; telefonda gövdede yok: alt şeritte `ExpenseDetails`) — izin
+ * MASRAF ÖZETİ (masaüstü ve tablet; telefonda yok: toplam alt şeritte, uyarılar Gözden geçir'de) — izin
  * formunun etki kartının masraftaki karşılığı; canlı ve yalnız formdan hesaplanır
  * (`useExpenseSummary` › `features/selfservice/lib/expenseInsights`): toplam (para birimine göre), kalem ve fiş sayısı,
  * tarih aralığı; "Eksikler" (alana götüren düğmeler); ileri tarihli, aynı görünen ve ERP'de eşi

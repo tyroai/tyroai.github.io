@@ -42,6 +42,30 @@
     0 0 0 4px color-mix(in oklab, var(--brand-text) 12%, transparent),
     0 1px 2px rgb(0 0 0 / 0.05);
 }
+/*
+ * Telefon: karolar alt alta dizildiğinde her birinin gölgesi ve kırmızı çerçevesi ekranı
+ * kalabalıklaştırıyor. Gölge yok, çizgi bir tık açık; zorunlu boş alan dinlenirken nötr — eksikler
+ * ileri basınca (gönderme denemesi) net kırmızıyla söylenir ("error" aşağıda kalır). Odak halkası
+ * olduğu gibi.
+ */
+@media (pointer: coarse) {
+  .req-tile,
+  .req-tile[data-field="need"] {
+    border-color: color-mix(in oklab, var(--foreground) 9%, transparent);
+    box-shadow: none;
+  }
+  .req-tile[data-field="error"] {
+    border-color: color-mix(in oklab, var(--danger) 75%, transparent);
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--danger) 12%, transparent);
+  }
+  .req-tile:focus-visible,
+  .req-tile:has(:focus-visible),
+  .req-tile[data-open],
+  .req-tile[data-active] {
+    border-color: color-mix(in oklab, var(--brand-text) 55%, transparent);
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--brand-text) 12%, transparent);
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .req-tile {
     transition: none;

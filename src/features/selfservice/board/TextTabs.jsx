@@ -1,4 +1,4 @@
-import { useId, useRef } from "react"
+import { useEffect, useId, useRef } from "react"
 import { LayoutGroup, motion, useReducedMotion } from "motion/react"
 import { isRtl, rovingIndex } from "@/lib/rovingKeys"
 import { cn } from "@/lib/utils"
@@ -43,6 +43,26 @@ export function TextTabs({
     options.findIndex((o) => o.value === value),
   )
   const tabs = kind === "tabs"
+  // Şerit kayıyorsa (dar ekranda sığmayan sekmeler) seçili sekme görünür alana getirilir; sayfa
+  // dikeyde kaymaz (`scrollIntoView` değil).
+  useEffect(() => {
+    const reveal = () => {
+      const el = refs.current[at]
+      const box = el?.parentElement
+      if (!box || box.scrollWidth <= box.clientWidth) return
+      const b = box.getBoundingClientRect()
+      const r = el.getBoundingClientRect()
+      if (r.left < b.left) box.scrollLeft -= b.left - r.left + 16
+      else if (r.right > b.right) box.scrollLeft += r.right - b.right + 16
+    }
+    reveal()
+    // Yazı tipi inince sekmeler genişler: ölçü bir kez daha.
+    let alive = true
+    document.fonts?.ready.then(() => alive && reveal())
+    return () => {
+      alive = false
+    }
+  }, [at, options])
   const onKeyDown = (e) => {
     const next = rovingIndex(e.key, at, options.length, isRtl(e.currentTarget))
     if (next < 0) return

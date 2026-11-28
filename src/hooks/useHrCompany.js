@@ -1,11 +1,9 @@
 import { useEffect, useMemo, useState } from "react"
 import { useMsal } from "@azure/msal-react"
-import { ENTITY_SET as HR_VIEW } from "@/lib/celebrations"
-import { companyParams, pickCompany, toCompany } from "@/lib/hrCompany"
+import { pickCompany, toCompany } from "@/lib/hrCompany"
+import { readCompanyService } from "@/lib/hrService"
 import { isMsalConfigured } from "@/lib/msal"
-import { quote } from "@/lib/selfServiceOdata"
 import { createSessionCache } from "@/lib/sessionCache"
-import { list, token } from "@/lib/selfServiceHttp"
 
 /**
  * Kişinin şirketi İK görünümünden (`lib/hrCompany.js`: eşleşme kuralı ve ölçümü). Dönüş
@@ -21,37 +19,18 @@ export function clearHrCompanyCache() {
   cache.clear()
 }
 
-const WORKERS = "mserp_tryaiworkersentities"
-
-/** Adresin ERP personnel number'ı (Self Servis'in eşleşmesi: network alias → borax_oldemplid). */
-async function personnelOf(auth, address) {
-  if (!address) return ""
-  const rows = await list(auth, WORKERS, {
-    $select: "mserp_borax_oldemplid",
-    $filter: `mserp_userinfo_networkalias eq ${quote(address.toLowerCase())}`,
-  })
-  return rows.map((r) => String(r.mserp_borax_oldemplid ?? "").trim()).find(Boolean) ?? ""
-}
-
 /**
- * Kişinin şirketi. `personnel` biliniyorsa (Self Servis) yalnız görünüm sorulur; bilinmiyorsa ve
- * `resolve` açıksa (sohbetteki form) ilk adresin ERP numarası görünümle PARALEL sorulur. Fırlatır
- * (yetki, ağ) — çağıran yakalar.
+ * Kişinin şirketi — görevliden (numara ve adres görevlide bulunur; tarayıcı ERP'ye gitmez).
+ * `personnel` biliniyorsa (Self Servis) eşleşmede o kullanılır. Görevli yoksa ya da okuyamadıysa
+ * fırlatır — çağıran yakalar.
  */
-export async function fetchHrCompany({ personnel = "", addresses = [], resolve = false } = {}) {
-  const auth = await token()
-  const known = String(personnel ?? "").trim()
-  const [number, ...pages] = await Promise.all([
-    known || !resolve ? known : personnelOf(auth, addresses[0]).catch(() => ""),
-    ...companyParams({ personnel: known, addresses }).map((p) => list(auth, HR_VIEW, p)),
-  ])
-  let rows = pages.flat().map(toCompany)
-  // Numara sonradan çözüldüyse ve maille gelen satırlarda yoksa (adres görünümde başka) kendisiyle.
-  if (number && !known && !rows.some((r) => r?.personnel === number)) {
-    const [params] = companyParams({ personnel: number })
-    rows = rows.concat((await list(auth, HR_VIEW, params)).map(toCompany))
-  }
-  return pickCompany(rows, { personnel: number, addresses })
+export async function fetchHrCompany({ personnel = "", addresses = [] } = {}) {
+  const srv = await readCompanyService(addresses)
+  if (!srv) throw new Error("görevli · unavailable")
+  return pickCompany(srv.rows.map(toCompany), {
+    personnel: String(personnel ?? "").trim() || srv.personnel,
+    addresses,
+  })
 }
 
 function load(key, query) {

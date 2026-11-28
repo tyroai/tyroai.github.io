@@ -8,7 +8,7 @@ import {
 import { groupByMonth, inYear } from "@/lib/selfServiceModel"
 import { validFilters } from "@/features/selfservice/lib/selfServiceParams"
 import { summarize } from "@/lib/selfServiceReport"
-import { tabOf } from "./kinds"
+import { isPanelTab, PANEL_TABS, tabOf } from "./kinds"
 
 /**
  * "Bilgilerim" görünümünün türetilmiş verisi — hepsi bellekte tutulur (sıcak yol: yazarken
@@ -29,7 +29,9 @@ import { tabOf } from "./kinds"
  */
 export function useRecordsView({ data, sel, query }) {
   const { tab, year, status, facet, month } = sel
-  const all = data?.[tabOf(tab).data] ?? null
+  // Panel sekmesinin (Temsilciler) kayıt listesi yok: dönem, süzgeç ve dışa aktarma boş kalır.
+  const panel = isPanelTab(tab)
+  const all = panel ? null : (data?.[tabOf(tab).data] ?? null)
   const periodRecords = useMemo(() => (all ? inYear(all, year) : []), [all, year])
   const filters = useMemo(
     () => validFilters({ status, facet, month }, periodRecords, year),
@@ -59,7 +61,7 @@ export function useRecordsView({ data, sel, query }) {
     }
   }, [periodRecords, narrowed])
   const summary = useMemo(() => (data ? summarize(data, year) : null), [data, year])
-  const section = tabOf(tab).data
+  const section = panel ? PANEL_TABS.find((p) => p.id === tab).data : tabOf(tab).data
   const truncated = useMemo(() => {
     if (!data?.truncated?.includes(section)) return false
     const years = (all ?? []).map((r) => r.date?.getFullYear()).filter((y) => y != null)

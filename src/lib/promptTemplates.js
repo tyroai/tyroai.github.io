@@ -89,6 +89,15 @@ export const PROMPT_TEMPLATES = {
         default: "annual",
         optionKey: "myspace.leave.",
       },
+      // Yarım gün (öğleden önce/sonra): yalnız tek günlük izinde; boş = tam gün, cümleye girmez.
+      half: {
+        type: "choice",
+        options: ["am", "pm"],
+        optionKey: "myspace.half.",
+        addable: true,
+        addDefault: () => "pm",
+        clause: "myspace.clause.half",
+      },
     },
   },
   expense: {

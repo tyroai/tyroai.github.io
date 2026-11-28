@@ -177,6 +177,10 @@ export function BrandOrb({
   reading = false,
   // Maskotun yuvarlak gözlüğü (Anasayfa'nın okuyan sahnesi); küre görünümü yok sayar.
   glasses = false,
+  // Durağan: maskot sonsuz animasyonsuz çizilir (görünüm aynı, kıpırdamaz). Küçük kürelerde
+  // (14–19 px) hareket fark edilmiyor ama SVG içi animasyon her karede stil/yerleşim
+  // hesaplatıyordu (ölçüldü: PC'de boşta ~%9 işlemci, 4 küre). Küre görünümü yok sayar.
+  still = false,
   /**
    * Gözler imleci SAYFANIN her yerinde izler (`TyroMascot` › `"page"`), yalnız
    * kürenin üstündeyken değil. İlk kullanıcı Akışım'ın yardım kartı (istek,
@@ -271,8 +275,11 @@ export function BrandOrb({
         gloss={settings.gloss}
         speed={settings.speed}
         blink={settings.blink}
-        followPointer={reading ? false : settings.follow ? (trackPage ? "page" : true) : false}
-        reading={reading}
+        followPointer={
+          reading || still ? false : settings.follow ? (trackPage ? "page" : true) : false
+        }
+        reading={reading && !still}
+        motion={!still}
         glasses={glasses}
         size={size}
       />

@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from "react"
-import { useIsInGroup } from "@/hooks/useIsInGroup"
+import { useIsAppAdmin } from "@/hooks/useAuthorizations"
 import { usePageAccess } from "@/hooks/usePageAccess"
-import { ADMIN_GROUP_ID } from "@/lib/constants"
 import { hasPendingAsk } from "@/lib/chatBus"
 import { isReturningBrowser, readSeenId, writeSeenId } from "../entryText"
 // Karar DİZİNDEN (`changelogMeta`, ~3,5 KB): pencere her açılışta bağlanıyor ve çoğu zaman açılmıyor;
@@ -28,7 +27,7 @@ import {
  * Döner: `[shown, setShown]` — `shown` `{ mode: "new" | "catchup", items }` ya da `null`.
  */
 export function useWhatsNewDialog() {
-  const adminVerdict = useIsInGroup(ADMIN_GROUP_ID)
+  const adminVerdict = useIsAppAdmin()
   const isAdmin = adminVerdict === true
   const { canOpen } = usePageAccess()
   const [shown, setShown] = useState(null)

@@ -9,6 +9,7 @@ import {
   isCovered,
   nonWorkingEdgeHint,
   startOfDay,
+  withHalf,
   ymd,
 } from "@/lib/leaveDays"
 import {
@@ -36,7 +37,7 @@ const NO_DAYS = new Map()
  * `null`/boş döner, kart onu çizmez.
  */
 export function useLeaveImpact({ values, leaves, balance, teamEnabled, today }) {
-  const { kind, start, end } = values
+  const { kind, start, end, half } = values
   const annual = kind === "annual"
   const has = Boolean(start && end && end >= start)
   const sKey = start ? ymd(start) : ""
@@ -67,7 +68,7 @@ export function useLeaveImpact({ values, leaves, balance, teamEnabled, today }) 
 
   const range = useMemo(() => {
     if (!has) return null
-    const days = leaveWorkdays(start, end) ?? 0
+    const days = withHalf(leaveWorkdays(start, end), half) ?? 0
     const breakdown = dayBreakdown(start, end)
     return {
       days,
@@ -80,7 +81,7 @@ export function useLeaveImpact({ values, leaves, balance, teamEnabled, today }) 
     }
     // Tarihler gün anahtarıyla izlenir: aynı gün yeni Date nesnesiyle hesap yinelenmesin.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [has, sKey, eKey, annual, leaves, own])
+  }, [has, sKey, eKey, half, annual, leaves, own])
 
   const balanceInfo =
     annual && range

@@ -79,12 +79,14 @@ export function CardSymbol({ kind, night, style }) {
 /**
  * Kartın simgesi küçük boyda — saatlik şerit ve gün satırları. 36 px'lik çizim
  * OLDUĞU GİBİ ölçeklenir (`--k`); hareketi yok (`weatherDialog.css`). Renkleri
- * en yakın `.wxd-sky` atasından: her hücre kendi türünü ve gece/gündüzünü taşır.
+ * en yakın `.wxd-sky` atasından: her hücre kendi türünü ve gece/gündüzünü taşır. `live`: tek
+ * başına duran simgede kartın hareketi açık (güneş parlar, yağmur yağar).
  */
-export function MiniSymbol({ kind, night = false, size = 30 }) {
+export function MiniSymbol({ kind, night = false, size = 30, live = false }) {
   return (
     <span
       aria-hidden="true"
+      data-live={live ? "" : undefined}
       className="wxd-mini"
       style={{ width: size, "--s": `${size}px`, "--k": size / 36 }}
     >

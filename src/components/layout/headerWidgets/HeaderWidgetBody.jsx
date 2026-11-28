@@ -24,7 +24,13 @@ function useBase() {
   return { now, pageAccess, firstName: (me.name || "").split(" ")[0] }
 }
 
-const ctxOf = (b, more = {}) => ({ now: b.now, pageAccess: b.pageAccess, ...more })
+// `surface: "panel"`: pencere yalnız öğeye basınca çizilir (İETT bu tıklamayla bir kez yeniler).
+const ctxOf = (b, more = {}) => ({
+  now: b.now,
+  pageAccess: b.pageAccess,
+  surface: "panel",
+  ...more,
+})
 const show = (id, env) => renderWidgetFor(env)(RENDER_AS[id] ?? id, "h-full")
 
 function BaseBody({ id }) {

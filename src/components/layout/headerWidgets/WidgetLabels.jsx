@@ -20,6 +20,7 @@ import { TIBOT_FACES } from "@/components/tibot/tibotFaces"
 import { faceOf } from "./faceOptions"
 import { MarketLabel } from "./faces/MarketLabel"
 import { MailLabel, ReportLabel, TravelLabel } from "./faces/moreLabels"
+import { IettLabel } from "./faces/IettLabel"
 import { RollText } from "@/components/common/RollText"
 import { useClockIndicator } from "./faces/useAwayCity"
 import { useTrayCalendar } from "./faces/usePeeks"
@@ -61,6 +62,7 @@ export function LiveLabel({ id, face }) {
   if (id === "pending-mail") return <MailLabel show={f.show} />
   if (id === "travel") return <TravelLabel />
   if (id === "report-day") return <ReportLabel />
+  if (id === "tyro-iett") return <IettLabel />
   if (TIBOT_FACES.has(id))
     return (
       // Kişisel sayı: Sunum modunda rakamı gizlenir (`styles/private.css`).

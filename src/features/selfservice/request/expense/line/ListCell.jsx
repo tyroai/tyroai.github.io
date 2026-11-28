@@ -18,6 +18,7 @@ export function ListCell({ id, label, error, start, side, mark = null, className
       data-xl-cell=""
       data-row-start={start ? "" : undefined}
       className={cn(
+        // Sütunlar `lineList.css`te: tek sütunda etiket eni sabit (kutular aynı çizgiden başlar).
         "relative grid grid-cols-[auto_minmax(0,1fr)] items-start gap-x-3 py-1 pe-2 ps-4 has-[[data-morph-open]]:z-30",
         "before:pointer-events-none before:absolute before:end-0 before:start-4 before:top-0 before:h-px before:bg-black/[0.06] dark:before:bg-white/[0.08]",
         side && SIDE,
@@ -27,12 +28,11 @@ export function ListCell({ id, label, error, start, side, mark = null, className
       <label
         id={`${id}-label`}
         htmlFor={id}
-        className={cn(
-          LINE,
-          "min-w-0 gap-1.5 text-[0.875rem] font-medium pointer-coarse:text-[0.9375rem]",
-        )}
+        className={cn(LINE, "min-w-0 gap-1.5 text-[0.875rem] font-medium")}
       >
-        <span className="truncate">{label}</span>
+        <span data-xl-label="" className="truncate">
+          {label}
+        </span>
         {mark}
       </label>
       <div className={cn(LINE, "min-w-0 justify-end gap-1")}>{children}</div>

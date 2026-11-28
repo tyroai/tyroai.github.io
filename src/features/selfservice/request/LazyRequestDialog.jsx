@@ -1,12 +1,12 @@
 import { lazy, Suspense, useEffect, useState } from "react"
+import { loadRequestForm as load } from "@/lib/routeChunks"
 
-const load = () => import("./RequestDialog")
 const RequestDialog = lazy(() => load().then((m) => ({ default: m.RequestDialog })))
 
 /**
  * Talep formu ayrı parçada (`RequestDialog`: üç form, takvim, ızgara, yapıştırma, önizleme
  * araçları) — Self Servis sayfası onsuz açılır, telefonda da hızlı. Sayfa boştayken önceden
- * yüklenir: ilk "Yeni"de beklenmez. İlk açılıştan sonra hep çizilir (kapanış animasyonu, taslak).
+ * yüklenir: ilk "Yeni"de beklenmez (karşılama çekmecesi de önceden indirir, `lib/routeChunks`). İlk açılıştan sonra hep çizilir (kapanış animasyonu, taslak).
  */
 export function LazyRequestDialog(props) {
   const [used, setUsed] = useState(Boolean(props.request))

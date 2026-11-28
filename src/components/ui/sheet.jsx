@@ -2,6 +2,7 @@ import * as React from "react"
 import { Dialog as SheetPrimitive } from "radix-ui"
 
 import { cn } from "@/lib/utils"
+import { useLocale } from "@/hooks/useLocale"
 import { Button } from "@/components/ui/button"
 import { HugeiconsIcon } from "@hugeicons/react"
 import Cancel01Icon from "@hugeicons/core-free-icons/Cancel01Icon"
@@ -52,6 +53,7 @@ function SheetContent({
   overlayRef,
   ...props
 }) {
+  const { t } = useLocale()
   return (
     <SheetPortal>
       <SheetOverlay ref={overlayRef} />
@@ -66,9 +68,9 @@ function SheetContent({
         {children}
         {showCloseButton && (
           <SheetPrimitive.Close data-slot="sheet-close" asChild>
-            <Button variant="ghost" className="absolute top-4 right-4" size="icon-sm">
+            <Button variant="ghost" className="absolute top-4 right-4 pointer-coarse:size-11" size="icon-sm">
               <HugeiconsIcon icon={Cancel01Icon} strokeWidth={2} />
-              <span className="sr-only">Close</span>
+              <span className="sr-only">{t("sheet.close")}</span>
             </Button>
           </SheetPrimitive.Close>
         )}

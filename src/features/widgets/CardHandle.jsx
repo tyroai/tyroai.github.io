@@ -15,6 +15,7 @@ import { useLocale } from "@/hooks/useLocale"
 import { cn } from "@/lib/utils"
 import { InfoMenuItem } from "./InfoMenuItem"
 import { LookChoices } from "./LookChoices"
+import { SizeChoices } from "./SizeChoices"
 
 const ITEM = "gap-2.5 pointer-coarse:min-h-11 [&_svg]:size-4"
 
@@ -22,7 +23,7 @@ const ITEM = "gap-2.5 pointer-coarse:min-h-11 [&_svg]:size-4"
  * Kartın tutamağı — iPadOS'un pencere tutamağı (•••) gibi kartın üst kenarının ortasında; farede
  * üstüne gelince ya da odakta belirir, dokunmatikte hep sessizce durur. Menüsü kartın kendisiyle
  * ilgili: "Ne işe yarar?" (`info`: widget'ın açıklaması balonda) · kartın ayarı (`toggle`: havada
- * "Selamlama") · Görünüm (düzenleme kipine girmeden) · Header'a taşı · (header'da) Header'dan
+ * "Selamlama") · Boy (Kadran: Küçük · Orta · Büyük) · Görünüm (düzenleme kipine girmeden) · Header'a taşı · (header'da) Header'dan
  * kaldır. Verilmeyen satır menüde yok; hiç satır yoksa tutamak da yok. Büyüt ve Küçült kaldırıldı (ürün sahibinin
  * kararı, `docs/features/widgetlar.md`). `data-ctl="handle"`: kart yeniden kurulunca odak buraya döner.
  */
@@ -36,6 +37,7 @@ export function CardHandle({
   onRemove,
   removeLabel,
   toggle = null,
+  size = null,
   className,
 }) {
   const { t } = useLocale()
@@ -45,6 +47,8 @@ export function CardHandle({
   const label = t("widgets.handle", { name })
   // Gruplar arasında ayraç: yalnız var olanlar (boş grubun ayracı menünün başında kalırdı).
   const groups = [
+    // Boy (Kadran): `{ value, onSize }`.
+    size && <SizeChoices size={size.value} onSize={size.onSize} />,
     looks.length > 1 && <LookChoices looks={looks} look={look} onLook={onLook} />,
     toggle && (
       <DropdownMenuCheckboxItem

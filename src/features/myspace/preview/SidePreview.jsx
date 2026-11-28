@@ -37,12 +37,19 @@ function useDwell(fire) {
   return { onPointerEnter, onPointerLeave }
 }
 
-export function SidePreview({ kind, item, open, onOpenChange, mobile, children }) {
+export function SidePreview({
+  kind,
+  item,
+  open,
+  onOpenChange,
+  mobile,
+  sides = ["right", "left"],
+  children,
+}) {
   const conf = PREVIEW_KIND[kind]
   const [placed, setPlaced] = useState("right")
   const side = placed === "left" || placed === "right"
-  const place = (row) =>
-    setPlaced(roomiestSide(row.getBoundingClientRect(), conf.size, ["right", "left"]))
+  const place = (row) => setPlaced(roomiestSide(row.getBoundingClientRect(), conf.size, sides))
   // Durarak açılan kart kapanırken odağı satıra geri çekmez: öbür satırda açılan kartı kapatırdı.
   const byHover = useRef(false)
   const { onPointerEnter, onPointerLeave } = useDwell((row) => {

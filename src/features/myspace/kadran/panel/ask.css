@@ -1,0 +1,149 @@
+/* TYRO'ya sor çubuğu (gün paneli, telefonda Özet): prototipin sıvı camı — malzeme `styles/kadran-glass.css`. */
+.kd-ask {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 46px;
+  padding: 0 6px 0 12px;
+}
+/* Mikrofon varsa iki uç simetrik: mikrofon solda, gönder sağda, ikisi de kenardan 6 px. */
+.kd-ask:has(.kd-ask-mic) {
+  padding-left: 6px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: var(--kd-liquid-bg);
+  box-shadow: var(--kd-capsule-sh);
+  transition: box-shadow 180ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+/* Üstte ince ışık yansıması (prototipin sıvı camı). */
+.kd-ask::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: 2px;
+  left: 18px;
+  right: 18px;
+  height: 40%;
+  border-radius: 999px;
+  background: var(--kd-liquid-shine);
+  opacity: 0.7;
+  pointer-events: none;
+}
+.kd-ask:focus-within {
+  box-shadow: var(--kd-capsule-sh-focus);
+}
+/* Mikrofon: solda yuvarlak, zeminsiz; dinlerken kırmızı dolgu ve yavaş nabız (yalnız opacity/
+   transform). Dokunmatikte görünmez pay 44 px. */
+.kd-ask-mic {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--kd-muted);
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease;
+}
+/* Simge kutunun tam ortasında (gönderin okuyla aynı boy). */
+.kd-ask-mic svg {
+  display: block;
+  width: 17px;
+  height: 17px;
+}
+@media (hover: hover) {
+  .kd-ask-mic:hover {
+    background: color-mix(in srgb, var(--kd-ink) 6%, transparent);
+    color: var(--kd-ink);
+  }
+}
+.kd-ask-mic:focus-visible {
+  outline: 2px solid var(--kd-accent);
+  outline-offset: 1px;
+}
+.kd-ask-mic[aria-pressed="true"] {
+  background: var(--destructive);
+  color: white;
+}
+.kd-ask-mic[aria-pressed="true"]::before {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--destructive);
+  content: "";
+  animation: kd-mic-pulse 1.4s ease-out infinite;
+}
+@keyframes kd-mic-pulse {
+  from {
+    opacity: 0.4;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.6);
+  }
+}
+@media (pointer: coarse) {
+  .kd-ask-mic::after {
+    position: absolute;
+    inset: -2px;
+    content: "";
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kd-ask-mic[aria-pressed="true"]::before {
+    animation: none;
+  }
+}
+.kd-ask-in {
+  flex: 1;
+  align-self: stretch;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  background: none;
+  font: 400 14px var(--font-sans, inherit);
+  color: var(--kd-ink);
+}
+.kd-ask-in::placeholder {
+  color: var(--kd-muted);
+}
+.kd-send {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 999px;
+  color: var(--kd-primary-ink);
+  background: var(--kd-primary-bg);
+  box-shadow: var(--kd-primary-sh);
+  cursor: pointer;
+}
+.kd-send svg {
+  width: 16px;
+  height: 16px;
+}
+/* Boşken de siyah cam (prototip); basılmaz. */
+.kd-send:disabled {
+  cursor: default;
+}
+@media (pointer: coarse) {
+  .kd-ask {
+    height: 52px;
+  }
+  :is(.kd-send, .kd-ask-mic) {
+    width: 40px;
+    height: 40px;
+  }
+}

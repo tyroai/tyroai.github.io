@@ -1,0 +1,324 @@
+/* Planlama › takvim görünümü. Ferah ölçek: saat başına 72 px, yarım saat kesik çizgi; gün başlığı
+   sayfa kayarken yapışık kalır (`overflow: clip` kaydırma kabı kurmaz, `sticky` çalışır). */
+.pg {
+  margin-top: 1rem;
+  overflow: clip;
+  border: 1px solid var(--pl-line);
+  border-radius: var(--radius-card);
+  background: var(--card);
+}
+.pg-head,
+.pg-body {
+  display: grid;
+  grid-template-columns: 3.5rem repeat(var(--pg-cols, 5), minmax(0, 1fr));
+}
+.pg-head {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  border-bottom: 1px solid var(--pl-line);
+  background: color-mix(in oklab, var(--card) 92%, transparent);
+  backdrop-filter: blur(12px) saturate(160%);
+}
+.pg-day {
+  min-width: 0;
+  padding: 0.5rem 0.5rem 0.625rem;
+  border-inline-start: 1px solid var(--pl-line);
+}
+.pg-day-btn {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 0.375rem;
+  min-height: 2rem;
+  padding-inline: 0.25rem;
+  border-radius: 0.625rem;
+  transition: background-color 120ms ease;
+}
+.pg-day-btn:focus-visible,
+.pg-chip:focus-visible {
+  outline: 2px solid color-mix(in oklab, var(--brand-text) 45%, transparent);
+  outline-offset: 1px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .pg-day-btn:hover {
+    background: var(--pl-soft);
+  }
+}
+.pg-day-wd {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--pl-dim);
+}
+.pg-day-num {
+  display: grid;
+  min-width: 1.75rem;
+  height: 1.75rem;
+  place-items: center;
+  border-radius: 999px;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.pg-day-load {
+  overflow: hidden;
+  margin-inline-start: auto;
+  font-size: 0.6875rem;
+  color: var(--pl-dim);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.pg-day[data-today] .pg-day-num {
+  background: var(--pl-accent);
+  color: var(--brand-on-brand);
+}
+.pg-day[data-today] .pg-day-wd {
+  color: var(--pl-accent);
+}
+.pg-chips {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1875rem;
+  margin-top: 0.375rem;
+}
+.pg-chips:empty {
+  display: none;
+}
+.pg-chip {
+  display: block;
+  overflow: hidden;
+  width: 100%;
+  padding: 0.1875rem 0.5rem;
+  border-radius: 0.5rem;
+  background: var(--pl-soft);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  line-height: 1rem;
+  text-align: start;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transition: filter 120ms ease;
+}
+.pg-chip[data-kind="task"] {
+  background: var(--tone-task-bg);
+  color: var(--tone-task-ink);
+}
+.pg-chip[data-kind="leave"] {
+  background: var(--pl-ok-bg);
+  color: var(--pl-ok);
+}
+.pg-chip[data-kind="teamLeave"] {
+  background: var(--tone-team-leave-bg);
+  color: var(--tone-team-leave-ink);
+}
+.pg-chip[data-kind="celebration"] {
+  background: var(--tone-celebration-bg);
+  color: var(--tone-celebration-ink);
+}
+.pg-chip[data-kind="holiday"] {
+  background: var(--tone-holiday-bg);
+  color: var(--tone-holiday-ink);
+}
+.pg-chip:disabled {
+  cursor: default;
+}
+.pg-chip-more {
+  background: transparent;
+  font-weight: 500;
+  color: var(--pl-dim);
+}
+@media (hover: hover) and (pointer: fine) {
+  .pg-chip:not(:disabled):not(.pg-chip-more):hover {
+    filter: brightness(0.97) saturate(1.1);
+  }
+}
+.pg-hours {
+  position: relative;
+}
+.pg-hours span {
+  display: block;
+  box-sizing: border-box;
+  height: var(--pg-hour);
+  padding-inline-end: 0.625rem;
+  font-size: 0.6875rem;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--pl-dim);
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+  /* Saat yazısı çizginin ortasına oturur. */
+  translate: 0 -0.34em;
+}
+.pg-hours span:first-child {
+  translate: 0 0.25rem;
+}
+.pg-col {
+  position: relative;
+  min-width: 0;
+  border-inline-start: 1px solid var(--pl-line);
+  cursor: copy;
+}
+/* Saat çizgisi ve yarım saatin ince çizgisi: iki katman, her saatte tekrar. */
+.pg-col {
+  background-image:
+    linear-gradient(to bottom, var(--pl-line) 1px, transparent 1px),
+    linear-gradient(
+      to bottom,
+      transparent calc(var(--pg-hour) / 2),
+      color-mix(in oklab, var(--foreground) 4%, transparent) calc(var(--pg-hour) / 2),
+      color-mix(in oklab, var(--foreground) 4%, transparent) calc(var(--pg-hour) / 2 + 1px),
+      transparent calc(var(--pg-hour) / 2 + 1px)
+    );
+  background-size:
+    100% var(--pg-hour),
+    100% var(--pg-hour);
+  background-position: 0 0;
+  background-repeat: repeat;
+}
+.pg-col[data-today] {
+  background-color: color-mix(in oklab, var(--brand-text) 3%, transparent);
+}
+.pg-col[data-off] {
+  background-color: var(--pl-ok-bg);
+}
+.pg-col[data-over] {
+  background-color: var(--pl-wash);
+  box-shadow: inset 0 0 0 2px var(--pl-accent);
+}
+/* Boş saatin hayaleti: imlecin altındaki yarım saat (yeni toplantı). */
+.pg-ghost {
+  position: absolute;
+  inset-inline: 4px;
+  top: 0;
+  z-index: 0;
+  display: flex;
+  height: calc(var(--pg-hour) / 2 - 2px);
+  align-items: center;
+  padding-inline: 0.5rem;
+  border: 1px dashed color-mix(in oklab, var(--tone-meeting) 55%, transparent);
+  border-radius: 0.5rem;
+  background: color-mix(in oklab, var(--tone-meeting-bg) 60%, transparent);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  color: var(--tone-meeting-ink);
+  font-variant-numeric: tabular-nums;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 120ms ease;
+}
+.pg-ghost[data-on] {
+  opacity: 1;
+}
+@media (hover: none) {
+  .pg-ghost {
+    display: none;
+  }
+}
+.pg-now {
+  position: absolute;
+  inset-inline: 0;
+  z-index: 2;
+  height: 2px;
+  background: var(--tone-danger);
+  pointer-events: none;
+}
+.pg-now::before {
+  position: absolute;
+  top: -4px;
+  inset-inline-start: -5px;
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  background: var(--tone-danger);
+  content: "";
+}
+
+@container plan (max-width: 40rem) {
+  .pg-head,
+  .pg-body {
+    grid-template-columns: 2.5rem repeat(var(--pg-cols, 5), minmax(0, 1fr));
+  }
+  .pg-day {
+    padding-inline: 0.125rem;
+  }
+  .pg-day-btn {
+    flex-direction: column;
+    gap: 0;
+  }
+  .pg-day-load {
+    display: none;
+  }
+}
+
+/* Telefon: gün şeridi (hafta görünümünde tek sütunun üstünde). */
+.pg-strip {
+  display: grid;
+  /* Hafta sonu kaydı varsa yedi gün (`--pg-strip`, `PlanGrid`). */
+  grid-template-columns: repeat(var(--pg-strip, 5), minmax(0, 1fr));
+  gap: 0.25rem;
+  margin-top: 1rem;
+  padding: 0.25rem;
+  border-radius: var(--radius-card);
+  background: var(--pl-soft);
+}
+.pg-strip-day {
+  display: flex;
+  min-height: 3.5rem;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.125rem;
+  border-radius: 1rem;
+  outline: none;
+  transition: background-color 150ms ease;
+}
+.pg-strip-day[aria-pressed="true"] {
+  background: var(--card);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.08);
+}
+.pg-strip-day:focus-visible {
+  box-shadow: 0 0 0 2px color-mix(in oklab, var(--brand-text) 45%, transparent);
+}
+.pg-strip-wd {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--pl-dim);
+}
+.pg-strip-n {
+  font-size: 1.0625rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.pg-strip-day[data-today] .pg-strip-wd,
+.pg-strip-day[data-today] .pg-strip-n {
+  color: var(--pl-accent);
+}
+.pg-strip-dot {
+  width: 0.3125rem;
+  height: 0.3125rem;
+  border-radius: 999px;
+  background: transparent;
+}
+.pg-strip-dot[data-on] {
+  background: var(--tone-meeting);
+}
+.pg-strip-dot[data-off] {
+  background: var(--tone-leave);
+}
+.pg-strip-day[data-over] {
+  background: var(--pl-wash);
+  box-shadow: inset 0 0 0 2px var(--pl-accent);
+}
+
+/* Boş saat menüsünün görünmez çapası: menü basılan noktadan doğar. */
+.pg-slot-anchor {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
+}

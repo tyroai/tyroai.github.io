@@ -16,6 +16,8 @@ import Unlink03Icon from "@hugeicons/core-free-icons/Unlink03Icon"
 import { useLocale } from "@/hooks/useLocale"
 import { cn } from "@/lib/utils"
 import { LookMenu } from "./LookMenu"
+import { SizeGlyph } from "./SizeChoices"
+import { SIZES } from "./sizes"
 
 // Dokunmatikte 44px (HIG/WCAG 2.5.5); fare için 28px yeter (WCAG 2.5.8 ≥ 24).
 const CTL =
@@ -87,6 +89,8 @@ export function WidgetToolbar({
   onHeader,
   onRemove,
   toggle = null,
+  size = null,
+  onSize = null,
 }) {
   const { t } = useLocale()
   // Sekme durağı düğmenin kimliğiyle tutulur: bir düğme kalkınca (ör. header'a kopyalanınca
@@ -112,20 +116,32 @@ export function WidgetToolbar({
       run: () => onMove(1),
       icon: forwardIcon,
     },
-    canResize && {
-      ctl: "resize",
-      label: t(wide ? "widgets.ctl.narrow" : "widgets.ctl.wide", { name }),
-      run: onResize,
-      // Tek sütunda genişlik bir şey değiştirmez: düğme orada hiç çıkmaz.
-      className: "hidden @[34rem]/myspace:grid",
-      icon: (
-        <HugeiconsIcon
-          icon={wide ? ArrowShrink01Icon : ArrowExpand01Icon}
-          className={ICON}
-          strokeWidth={1.9}
-        />
-      ),
-    },
+    // Boy seçimi olan panoda (Kadran) genişlik düğmesi yerine üç boy: Küçük · Orta · Büyük.
+    ...(onSize
+      ? SIZES.map((v) => ({
+          ctl: `size-${v}`,
+          label: t("widgets.ctl.size", { name, size: t(`widgets.size.${v}`) }),
+          pressed: size === v,
+          run: () => size !== v && onSize(v),
+          className: "hidden @[34rem]/myspace:grid",
+          icon: <SizeGlyph size={v} className={ICON} />,
+        }))
+      : []),
+    canResize &&
+      !onSize && {
+        ctl: "resize",
+        label: t(wide ? "widgets.ctl.narrow" : "widgets.ctl.wide", { name }),
+        run: onResize,
+        // Tek sütunda genişlik bir şey değiştirmez: düğme orada hiç çıkmaz.
+        className: "hidden @[34rem]/myspace:grid",
+        icon: (
+          <HugeiconsIcon
+            icon={wide ? ArrowShrink01Icon : ArrowExpand01Icon}
+            className={ICON}
+            strokeWidth={1.9}
+          />
+        ),
+      },
     canStack && {
       ctl: "stack",
       label: t("widgets.ctl.stack", { name }),

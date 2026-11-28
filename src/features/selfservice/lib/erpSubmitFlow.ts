@@ -82,7 +82,14 @@ export function partialOf(error: unknown): ErpPartial | null {
 /** Ekranın hata özeti — iletinin kendisi ERP'nin; yoksa genel tür. */
 export const errorOf = (error: unknown): ErpErrorSummary => {
   const e = error as ErpErrorLike | null | undefined
-  return { kind: e?.kind ?? "error", message: e?.message ?? "", code: e?.code ?? null }
+  const summary: ErpErrorSummary = {
+    kind: e?.kind ?? "error",
+    message: e?.message ?? "",
+    code: e?.code ?? null,
+  }
+  // Yoğunlukta (429) kişiye kaç saniye sonra yeniden gönderebileceği söylenir.
+  if (e?.retryAfterMs) summary.retryAfterMs = e.retryAfterMs
+  return summary
 }
 
 // Türüne göre yazım sırası (`erpSubmit`); masrafta fişler önce base64'e çevrilir.

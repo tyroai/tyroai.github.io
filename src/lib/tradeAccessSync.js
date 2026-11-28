@@ -1,7 +1,7 @@
-import { dvApi } from "./dataverse"
+import { adminDv as dvApi } from "./tyroService"
 
 /**
- * tyro'nun yetki ekranı ↔ tyroTrade'in yetki tablosu (`tyro_TradeUserSecurity`, TYRO ortamı).
+ * tyro'nun yetki ekranı ↔ tyroTrade'in yetki tablosu (`tyro_TradeUserSecurity`, tyro).
  *
  * Kural: bir kişiye tyro'da **tyroTrade** app'i verildiğinde tyroTrade tablosuna BOŞ bir satır
  * açılır (her şey kapalı; ekranlarını tyroTrade'in Güvenlik sayfası seçer). App kaldırıldığında

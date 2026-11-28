@@ -1,0 +1,120 @@
+/* Hafta özeti tek kart: yük grafiği üstte, dönemin karoları altında iki sütun. */
+.ps-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  border-radius: var(--radius-card);
+  background: var(--pl-soft);
+}
+.ps-card .ps-chart {
+  background: none;
+}
+.psm {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.125rem;
+}
+.psm > li {
+  --psm-bg: var(--pl-soft-hi);
+  --psm-ink: var(--foreground);
+  min-width: 0;
+}
+.psm > li[data-tone="meeting"] {
+  --psm-bg: var(--tone-meeting-bg);
+  --psm-ink: var(--tone-meeting-ink);
+}
+.psm > li[data-tone="task"] {
+  --psm-bg: var(--tone-task-bg);
+  --psm-ink: var(--tone-task-ink);
+}
+.psm > li[data-tone="focus"] {
+  --psm-bg: var(--tone-focus-bg);
+  --psm-ink: var(--tone-focus-ink);
+}
+.psm > li[data-tone="leave"] {
+  --psm-bg: var(--tone-leave-bg);
+  --psm-ink: var(--tone-leave-ink);
+}
+.psm > li[data-tone="teamLeave"] {
+  --psm-bg: var(--tone-team-leave-bg);
+  --psm-ink: var(--tone-team-leave-ink);
+}
+.psm > li[data-tone="celebration"] {
+  --psm-bg: var(--tone-celebration-bg);
+  --psm-ink: var(--tone-celebration-ink);
+}
+.psm > li[data-tone="holiday"] {
+  --psm-bg: var(--tone-holiday-bg);
+  --psm-ink: var(--tone-holiday-ink);
+}
+.psm-btn {
+  display: flex;
+  width: 100%;
+  min-height: 2.75rem;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.375rem 0.5rem;
+  border-radius: var(--radius-tile);
+  text-align: start;
+  outline: none;
+  transition: background-color 120ms ease;
+}
+.psm-btn:focus-visible {
+  box-shadow: 0 0 0 2px color-mix(in oklab, var(--brand-text) 45%, transparent);
+}
+.psm-btn:active {
+  background: var(--pl-soft-hi);
+}
+@media (hover: hover) and (pointer: fine) {
+  .psm-btn:hover {
+    background: var(--pl-soft-hi);
+  }
+}
+.psm-ic {
+  display: grid;
+  flex: none;
+  width: 1.75rem;
+  height: 1.75rem;
+  place-items: center;
+  border-radius: 0.5rem;
+  background: var(--psm-bg);
+  color: var(--psm-ink);
+}
+.psm-ic svg {
+  width: 1rem;
+  height: 1rem;
+}
+.psm-text {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+}
+.psm-v {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.25rem;
+  font-variant-numeric: tabular-nums;
+}
+.psm-l {
+  overflow: hidden;
+  font-size: 0.75rem;
+  line-height: 1rem;
+  color: var(--pl-dim);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.psm-late {
+  color: var(--tone-danger-ink);
+}
+.psm-skel-tile {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.375rem 0.5rem;
+}
+.psm-skel {
+  width: 60%;
+  height: 0.75rem;
+  border-radius: 0.25rem;
+}

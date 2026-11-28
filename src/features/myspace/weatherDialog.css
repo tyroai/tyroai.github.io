@@ -290,7 +290,8 @@
   .wxd-mini .sky-weather__precipitation {
     height: 10px;
   }
-  .wxd-mini :is(*, *::before, *::after) {
+  /* Şeritte onlarca simge: hareketsiz. `data-live` (selamlamanın tek simgesi) kartınki gibi canlı. */
+  .wxd-mini:not([data-live]) :is(*, *::before, *::after) {
     animation: none !important;
   }
   .wxd-mini .sky-weather__precipitation i {

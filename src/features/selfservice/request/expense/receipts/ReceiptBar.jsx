@@ -10,7 +10,7 @@ import { MAX_RECEIPTS } from "../../useExpenseRows"
 import { useReceiptTake } from "../../useReceiptTake"
 import { refocus } from "../refocus"
 import { UndoStrip } from "../table/UndoStrip"
-import { receiptsAddId, receiptsId } from "./headReceipts"
+import { receiptsAddId, receiptsCameraId, receiptsId, receiptsPickId } from "./headReceipts"
 import { AddButton, DropOverlay, EmptyBar, TakeButtons } from "./ReceiptAdd"
 import { ReceiptRead } from "./ReceiptRead"
 import { ReceiptTrack } from "./ReceiptTrack"
@@ -32,8 +32,10 @@ const TIP = "relative -ms-0.5 size-6 pointer-coarse:after:absolute pointer-coars
  * ve sınıra takılan eklemenin notu etiketin yanında, tek satır. Dar şeritte (telefon) iki satır:
  * üstte etiket ve ekleme kareleri, altta küçük resimler; fiş yokken iki büyük düğme. Dolunca
  * ekleme kalkar, sınır yazar. `receipts`: akışın fiş nesnesi (`useExpenseFlow().receipts`).
+ * `footer` (telefon): ekleme düğmeleri alt şeritte (`ReceiptFoot`); fiş yokken şerit hiç çizilmez
+ * (yalnız gizli seçiciler), fiş varken yalnız küçük resimler.
  */
-export function ReceiptBar({ idBase, receipts, reading = null, className }) {
+export function ReceiptBar({ idBase, receipts, reading = null, footer = false, className }) {
   const { t, locale } = useLocale()
   const boxRef = useRef(null)
   const cameraRef = useRef(null)
@@ -66,6 +68,22 @@ export function ReceiptBar({ idBase, receipts, reading = null, className }) {
   const pick = () => pickRef.current?.click()
   const camera = () => cameraRef.current?.click()
   const empty = !n && !touch
+  const inputs = (
+    <ReceiptInputs
+      cameraRef={cameraRef}
+      pickRef={pickRef}
+      onChange={take}
+      ids={{ camera: receiptsCameraId(idBase), pick: receiptsPickId(idBase) }}
+    />
+  )
+  // Telefonda fiş yokken gövdede fiş kutusu yok (son fişin "Geri al"ı sürerken kalır).
+  if (footer && !n && !undo.last)
+    return (
+      <>
+        {inputs}
+        {preview.viewer}
+      </>
+    )
   const thumb = (f) => ({
     read: reading?.status[f.id]?.status ?? null,
     tab: preview.inTab(f),
@@ -80,7 +98,8 @@ export function ReceiptBar({ idBase, receipts, reading = null, className }) {
       id={id}
       ref={boxRef}
       role="group"
-      data-tour="req-receipts"
+      // Telefonda turun fiş adımı alt şeritteki düğmelerde (`ReceiptFoot`).
+      data-tour={footer ? undefined : "req-receipts"}
       aria-labelledby={`${id}-label`}
       aria-describedby={`${id}-hint`}
       data-drop-zone=""
@@ -165,7 +184,7 @@ export function ReceiptBar({ idBase, receipts, reading = null, className }) {
               >
                 {t("selfService.form.receiptFull", { n: max })}
               </span>
-            ) : touch ? (
+            ) : footer ? null : touch ? (
               <TakeButtons
                 add={addProps}
                 big={!n}
@@ -179,7 +198,7 @@ export function ReceiptBar({ idBase, receipts, reading = null, className }) {
           </div>
         </div>
       )}
-      <ReceiptInputs cameraRef={cameraRef} pickRef={pickRef} onChange={take} />
+      {inputs}
       {preview.viewer}
       {drop.over && (
         <DropOverlay

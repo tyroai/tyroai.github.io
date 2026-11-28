@@ -14,6 +14,7 @@ import {
   shiftRange,
   showMonth,
 } from "@/features/selfservice/lib/leaveCalendar"
+import { legendKinds } from "@/features/selfservice/lib/calendarLegend"
 import { dayInfo, sameDay, startOfDay, ymd } from "@/lib/leaveDays"
 import { firstDayOfWeek } from "@/lib/weekStart"
 import { cn } from "@/lib/utils"
@@ -124,17 +125,26 @@ export function RangeCalendar({ start, end, active, own, team, today, onChange }
   }
   const hideTip = (key) => setTip((v) => (v && (!key || v.key === key) ? null : v))
 
-  // "Ekip izinde" lejantı yalnız görünen aylarda işaret varsa.
-  const visibleTeam =
-    team?.size > 0 &&
-    Array.from({ length: months }, (_, m) => addMonths(first, m)).some((month) =>
-      monthCells(month, firstDay).some((d) => d && team.has(ymd(d))),
-    )
+  // Lejant yalnız görünen aylarda bulunan işaretleri anlatır (çoğu ayda bir ya da hiç).
+  const kinds = legendKinds(
+    Array.from({ length: months }, (_, m) => monthCells(addMonths(first, m), firstDay)).flat(),
+    own,
+    team,
+  )
 
   const nav = (n) => setFirst((f) => addMonths(f, n))
   return (
     <div ref={box} className="relative min-w-0">
-      <div className="mb-2 flex items-center gap-1">
+      <div className="mb-1 flex items-center gap-1">
+        {/* Tek ayda ay adı okların satırında (telefonda ayrı bir başlık satırı yer kaplamasın). */}
+        {!two && (
+          <p
+            aria-hidden="true"
+            className="me-auto ps-2 text-[0.9375rem] font-semibold capitalize tracking-[-0.01em]"
+          >
+            {fmtMonth.format(first)}
+          </p>
+        )}
         <button
           type="button"
           onClick={() => nav(-1)}
@@ -167,7 +177,10 @@ export function RangeCalendar({ start, end, active, own, team, today, onChange }
             setFirst(monthStart(today))
             setFocus(startOfDay(today))
           }}
-          className="ms-auto h-9 rounded-full px-3 text-[0.8125rem] font-semibold text-brand-ink transition hover:bg-brand/[0.06] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 pointer-coarse:h-11"
+          className={cn(
+            "h-9 rounded-full px-3 text-[0.8125rem] font-semibold text-brand-ink transition hover:bg-brand/[0.06] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 pointer-coarse:h-11",
+            two && "ms-auto",
+          )}
         >
           {t("selfService.leave.today")}
         </button>
@@ -185,7 +198,11 @@ export function RangeCalendar({ start, end, active, own, team, today, onChange }
           const title = fmtMonth.format(month)
           return (
             <div key={ymd(month)} className="min-w-0">
-              <p className="mb-1.5 text-center text-[0.875rem] font-semibold capitalize">{title}</p>
+              {two && (
+                <p className="mb-1.5 text-center text-[0.875rem] font-semibold capitalize">
+                  {title}
+                </p>
+              )}
               <div role="grid" aria-label={title}>
                 <div role="row" className="grid grid-cols-7">
                   {dows.map((d) => (
@@ -246,7 +263,7 @@ export function RangeCalendar({ start, end, active, own, team, today, onChange }
           )
         })}
       </div>
-      <CalendarLegend team={visibleTeam} />
+      <CalendarLegend kinds={kinds} />
       <TeamTip tip={tip} />
     </div>
   )

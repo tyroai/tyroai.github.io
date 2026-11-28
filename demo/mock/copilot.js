@@ -3,6 +3,7 @@
 // (spec: scratchpad/spec-dataverse.md §4). Ağ isteği yapmaz.
 import { fold } from "./graph-util.js"
 import { localizeDays } from "../time.js"
+import { EVERYONE } from "../org.js"
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 const uuid = () => (crypto?.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(16).slice(2)}`)
@@ -74,6 +75,42 @@ function agentPersona(ds, schemaName) {
 }
 
 /** Fiş okuyucu: yapılandırılmış tek JSON nesnesi döner (self-service masraf formu). */
+// Not okuyucu ajanı ("TYRO düzenlesin"): notu cümlelere böler, her cümle bir madde. Tarih yalnız notta
+// geçen bir sözden ("yarın", "cuma"…) çıkar ve kanıtı o sözdür; kişi kadrodaki adlardan.
+const DAY_WORDS = [
+  ["bugün", 0], ["yarın", 1], ["öbür gün", 2],
+  ["pazartesi", "1"], ["salı", "2"], ["çarşamba", "3"], ["perşembe", "4"], ["cuma", "5"],
+]
+function noteReply(text) {
+  const today = /BUGÜN: (\d{4})-(\d{2})-(\d{2})/.exec(text)
+  const base = today ? new Date(+today[1], +today[2] - 1, +today[3]) : new Date()
+  const note = text.split(/\nNOT:\n/)[1] ?? ""
+  const ymd = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`
+  const parts = note
+    .split(/(?<=[.!?])\s+|\n+|,\s*(?:sonra|bir de|ayrıca)\s+|\s+(?:ve sonra|bir de|ayrıca)\s+/i)
+    .map((x) => x.trim().replace(/[.!?]+$/, "").replace(/^(?:bir de|ayrıca|sonra|ve)\s+/i, ""))
+    .filter((x) => x.length > 3)
+  const items = parts.slice(0, 8).map((part) => {
+    const low = part.toLocaleLowerCase("tr")
+    let due = null
+    let dueEvidence = null
+    for (const [word, v] of DAY_WORDS) {
+      const at = low.indexOf(word)
+      if (at < 0) continue
+      const d = new Date(base)
+      if (typeof v === "number") d.setDate(d.getDate() + v)
+      else d.setDate(d.getDate() + (((+v - d.getDay() + 7) % 7) || 7))
+      due = ymd(d)
+      dueEvidence = part.slice(at, at + word.length)
+      break
+    }
+    const who = EVERYONE.find((p) => p.givenName && low.includes(p.givenName.toLocaleLowerCase("tr")))
+    const title = part.charAt(0).toLocaleUpperCase("tr") + part.slice(1)
+    return { title, due, dueEvidence, person: who?.displayName ?? null, evidence: part }
+  })
+  return JSON.stringify({ items, notes: items.length > 1 ? `${items.length} maddeye ayırdım.` : "" })
+}
+
 function receiptReply() {
   const d = new Date()
   d.setDate(d.getDate() - 1)
@@ -103,7 +140,7 @@ export class FakeCopilotClient {
   async *startConversationStreaming() {
     this.conversationId = `demo-${uuid()}`
     const persona = agentPersona(this.ds, this.settings?.schemaName)
-    if (/VoucherReader/i.test(this.settings?.schemaName ?? "")) return
+    if (/VoucherReader|NoteReader/i.test(this.settings?.schemaName ?? "")) return
     const greeting = persona.greeting ?? "Merhaba! Size nasıl yardımcı olabilirim?"
     await sleep(350)
     yield messageActivity(greeting, persona.chips, this.conversationId, { entities: streamInfo("final", 1) })
@@ -118,6 +155,11 @@ export class FakeCopilotClient {
     if (/VoucherReader/i.test(schema)) {
       await sleep(900)
       yield messageActivity(receiptReply(), [], id, { entities: streamInfo("final", 1) })
+      return
+    }
+    if (/NoteReader/i.test(schema)) {
+      await sleep(1100)
+      yield messageActivity(noteReply(text), [], id, { entities: streamInfo("final", 1) })
       return
     }
 

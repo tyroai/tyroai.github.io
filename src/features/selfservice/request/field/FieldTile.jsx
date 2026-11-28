@@ -36,13 +36,14 @@ export function FieldTile({
       data-active={active || undefined}
       data-open={open || undefined}
       className={cn(
-        "req-tile relative flex min-h-[3.75rem] w-full min-w-0 items-center gap-3 rounded-[0.875rem] px-3 py-2 text-start outline-none [-webkit-tap-highlight-color:transparent] pointer-coarse:min-h-16",
+        // Telefonda bir kademe sıkı: 52 px kutu, 32 px ikon, 14 px değer (göz kutuya değil değere gitsin).
+        "req-tile relative flex min-h-[3.75rem] w-full min-w-0 items-center gap-3 rounded-[0.875rem] px-3 py-2 text-start outline-none [-webkit-tap-highlight-color:transparent] pointer-coarse:min-h-[3.25rem] pointer-coarse:gap-2.5 pointer-coarse:rounded-tile pointer-coarse:py-1.5",
         button ? "cursor-pointer" : "cursor-text",
         className,
       )}
       {...rest}
     >
-      <IconTile icon={icon} tone={tone} state={state} swap={swap} />
+      <IconTile icon={icon} tone={tone} state={state} swap={swap} size="field" />
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
         <span id={labelId} className="truncate text-[0.75rem] leading-4 text-muted-foreground">
           {label}
@@ -51,7 +52,7 @@ export function FieldTile({
           <span
             id={valueId}
             className={cn(
-              "truncate text-[0.9375rem] leading-5",
+              "truncate text-[0.9375rem] leading-5 pointer-coarse:text-[0.875rem]",
               value ? "font-semibold tracking-[-0.005em] text-foreground" : "text-muted-foreground",
             )}
           >

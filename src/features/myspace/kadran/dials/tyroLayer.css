@@ -1,0 +1,359 @@
+/* Tyro kadranının HTML katmanı: maskot kutusu, küre dokunma alanı, konuşan balon, hızlı eylemler
+   (prototip › "Tyro v3" ve son yer ayarları: maskot %49, küre %47,9 · %31, balon %66, menü %70).
+   Malzeme `styles/kadran-glass.css`teki cam kapsül değişkenlerinden; bu dosyada degrade yok. */
+
+.kd-dial[data-face="insan"] .in-masc {
+  position: absolute;
+  left: 50%;
+  top: 49%;
+  z-index: 1;
+  width: 40%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  transition:
+    scale 220ms cubic-bezier(0.23, 1, 0.32, 1),
+    translate 220ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+/* Çipler açıkken küre yukarı kalkar ve küçülür: çipler ondan doğar, onlara yer açılır. */
+.kd-dial[data-face="insan"] .in-masc:has(~ .in-menu:not([hidden], [data-closing])) {
+  translate: 0 -14%;
+  scale: 0.86;
+}
+.kd-dial[data-face="insan"] .in-masc svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.kd-dial[data-face="insan"] .in-masc [data-look] {
+  transition: transform 350ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+/* Küre: görünmez dokunma alanı (maskotun üstünde); basınca maskot %97'ye iner. */
+.kd-dial[data-face="insan"] .in-orb-hit {
+  position: absolute;
+  left: 50%;
+  top: 47.9%;
+  z-index: 2;
+  width: 31%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+  /* Basılı tutma dikey kaydırmayla çekişmez: parmak kayarsa sayfa kayar, tutma iptal olur. */
+  touch-action: pan-y;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  user-select: none;
+}
+.kd-dial[data-face="insan"] .in-orb-hit:focus-visible {
+  outline: 2px solid var(--kd-accent);
+  outline-offset: 4px;
+}
+.kd-dial[data-face="insan"] .in-orb-hit:active ~ .in-masc {
+  scale: 0.97;
+}
+
+/* Balon: kürenin altında, okla ona bağlı. */
+.kd-dial[data-face="insan"] .in-bubble {
+  position: absolute;
+  left: 50%;
+  top: 66%;
+  z-index: 3;
+  min-width: 26%;
+  max-width: 50%;
+  padding: 7px 12px 8px;
+  border-radius: 16px;
+  transform: translateX(-50%);
+  color: var(--kd-ink);
+  background: var(--kd-pill-bg);
+  /* Cam kapsülün altı opak: balon halkadaki yayların üstüne biner. */
+  background-color: white;
+  box-shadow: var(--kd-pill-sh);
+  cursor: pointer;
+}
+.kd-dial[data-face="insan"] .in-bubble[hidden] {
+  display: none;
+}
+.kd-dial[data-face="insan"] .in-bubble::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: -6px;
+  width: 12px;
+  height: 12px;
+  margin-left: -6px;
+  border-radius: 2px;
+  transform: rotate(45deg);
+  /* Yalnız balonun dışında kalan üst yarı: alt yarı balonun ışıklı zeminini örtmesin. */
+  clip-path: polygon(-2px -2px, calc(100% + 2px) -2px, -2px calc(100% + 2px));
+  background: white;
+  box-shadow: -0.5px -0.5px 0 rgb(15 20 30 / 0.1);
+}
+.kd-dial[data-face="insan"] .ib-t {
+  position: relative;
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.38;
+  text-align: center;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.kd-dial[data-face="insan"] .in-bubble:is(:hover, :focus-within, [data-open]) .ib-t {
+  display: block;
+  -webkit-line-clamp: unset;
+}
+.kd-dial[data-face="insan"] .ib-ic {
+  display: inline-grid;
+  place-items: center;
+  width: 15px;
+  height: 15px;
+  margin-right: 4px;
+  vertical-align: -3px;
+  color: var(--tone, var(--kd-accent));
+}
+.kd-dial[data-face="insan"] .k-tyro {
+  --tone: var(--kd-tyro);
+}
+.kd-dial[data-face="insan"] .k-task {
+  --tone: var(--kd-task);
+}
+.kd-dial[data-face="insan"] .k-accent {
+  --tone: var(--kd-accent);
+}
+.kd-dial[data-face="insan"] .ib-a {
+  position: relative;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--kd-accent-ink);
+  font: 600 12px var(--font-sans, inherit);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.kd-dial[data-face="insan"] .ib-dots {
+  display: flex;
+  justify-content: center;
+  gap: 3px;
+  margin-top: 4px;
+}
+.kd-dial[data-face="insan"] .ib-dots i {
+  width: 4px;
+  height: 4px;
+  border-radius: 99px;
+  background: color-mix(in oklch, var(--kd-ink) 18%, transparent);
+}
+.kd-dial[data-face="insan"] .ib-dots i.on {
+  width: 10px;
+  background: var(--kd-accent);
+}
+
+/* Hızlı eylemler: balonun yerinde üç cam kapsül. */
+/* Kürenin menüsü: küreden doğan TYRO çipleri (ortak çerçeve yok). Her çip Kadran'ın sıvı cam
+   kapsülü; simgesi palet ışığıyla dolu küçük daire. "TYRO'ya sor" ana çip: kenarı ve simgesi
+   paletin rampası. Giriş: çipler küreden bulanıktan netleşerek sıra sıra akar (satır 55 ms, çip
+   12 ms; en çok ~360 ms), kapanış hepsi birlikte 140 ms. Yalnız transform/opacity/filter, bir kez. */
+.kd-dial[data-face="insan"] .in-menu {
+  position: absolute;
+  left: 50%;
+  top: 60%;
+  z-index: 3;
+  display: flex;
+  width: max-content;
+  max-width: calc(100vw - 24px);
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  transform: translateX(-50%);
+}
+.kd-dial[data-face="insan"] .in-menu[hidden] {
+  display: none;
+}
+.kd-dial[data-face="insan"] .im-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
+.kd-dial[data-face="insan"] .im-c {
+  --c: var(--kd-accent);
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 32px;
+  padding: 0 13px 0 4px;
+  /* Alttaki detay çubuğunun (Sıradaki) kabartmalı sıvı camı: ışık kenarlı opak beyaz, iç derinlik,
+     katmanlı gölge (`styles/kadran-glass.css`; koyu temada kendi değerleri). Menü açıkken arka
+     kadran zaten bulanık: çipte ayrıca arka bulanıklığı yok. */
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: var(--kd-next-bg);
+  box-shadow: var(--kd-capsule-sh);
+  color: var(--kd-ink);
+  font: 500 12.5px var(--font-sans, inherit);
+  letter-spacing: -0.005em;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transform-origin: 50% 0;
+  animation: kd-chip-in 280ms cubic-bezier(0.23, 1, 0.32, 1) both;
+  animation-delay: calc(var(--r, 0) * 55ms + var(--i, 0) * 12ms);
+  transition:
+    box-shadow 160ms ease,
+    transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.kd-dial[data-face="insan"] .im-c[data-tone="meeting"] {
+  --c: var(--tone-meeting);
+}
+.kd-dial[data-face="insan"] .im-c[data-tone="focus"] {
+  --c: var(--tone-focus);
+}
+.kd-dial[data-face="insan"] .im-c[data-tone="leave"] {
+  --c: var(--tone-leave);
+}
+.kd-dial[data-face="insan"] .im-c[data-tone="holiday"] {
+  --c: var(--tone-holiday);
+}
+.kd-dial[data-face="insan"] .im-c[data-tone="team-leave"] {
+  --c: var(--tone-team-leave);
+}
+.kd-dial[data-face="insan"] .im-c[data-tone="task"] {
+  --c: var(--tone-task);
+}
+.kd-dial[data-face="insan"] .im-c[data-tone="celebration"] {
+  --c: var(--tone-celebration);
+}
+@media (prefers-reduced-transparency: reduce) {
+  .kd-dial[data-face="insan"] .im-c:not([data-hero]) {
+    background: var(--card);
+  }
+}
+@keyframes kd-chip-in {
+  from {
+    opacity: 0;
+    filter: blur(4px);
+    transform: translateY(calc(-12px - var(--r, 0) * 10px)) scale(0.72);
+  }
+}
+.kd-dial[data-face="insan"] .in-menu[data-closing] .im-c {
+  animation: kd-chip-out 140ms cubic-bezier(0.23, 1, 0.32, 1) forwards;
+}
+@keyframes kd-chip-out {
+  to {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.9);
+  }
+}
+/* Simge: türün renginde dolu daire, beyaz çizgi (iOS Denetim Merkezi gibi); üstte ince ışık. */
+.kd-dial[data-face="insan"] .im-c-ic {
+  display: grid;
+  width: 24px;
+  height: 24px;
+  place-items: center;
+  border-radius: 999px;
+  background: var(--c);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.35),
+    0 2px 6px -2px color-mix(in oklab, var(--c) 70%, transparent);
+  color: white;
+}
+.kd-dial[data-face="insan"] .im-c-ic svg {
+  width: 13px;
+  height: 13px;
+}
+/* Ana çip: TYRO'ya sor — kenar ve simge paletin rampası (kadranın çemberiyle aynı aile). */
+.kd-dial[data-face="insan"] .im-c[data-hero] {
+  border: 1.5px solid transparent;
+  background:
+    var(--kd-glass-fill) padding-box,
+    var(--kd-wgrad) border-box;
+  font-weight: 600;
+}
+.kd-dial[data-face="insan"] .im-c[data-hero] .im-c-ic {
+  background: var(--kd-wgrad);
+  box-shadow: none;
+  color: white;
+}
+.kd-dial[data-face="insan"] .im-c:active {
+  transform: scale(0.96);
+}
+@media (hover: hover) {
+  /* Detay çubuğu ailesi: üstüne gelince kabartma bir tık koyulaşır (degrade yeniden boyanmaz). */
+  .kd-dial[data-face="insan"] .im-c:not([data-hero]):hover {
+    box-shadow: var(--kd-capsule-sh-hov);
+  }
+}
+.kd-dial[data-face="insan"] .im-c:focus-visible {
+  outline: 2px solid var(--kd-accent);
+  outline-offset: 2px;
+}
+.kd-dial[data-face="insan"] .ib-a:focus-visible {
+  outline: 2px solid var(--kd-accent);
+  outline-offset: 2px;
+}
+
+.dark .kd-dial[data-face="insan"] .in-bubble {
+  color: white;
+  background-color: rgb(35 35 40);
+}
+.dark .kd-dial[data-face="insan"] .in-bubble::before {
+  background: rgb(63 63 69);
+  box-shadow: -0.5px -0.5px 0 rgb(255 255 255 / 0.12);
+}
+
+/* Dokunmatik: kapsül 36 px görünür, dokunma payı 44 px. */
+@media (pointer: coarse) {
+  .kd-dial[data-face="insan"] .im-c {
+    height: 34px;
+  }
+  .kd-dial[data-face="insan"] .im-c::after {
+    content: "";
+    position: absolute;
+    inset: -6px;
+  }
+  /* Satır içi eylem kapalı balonda dokunulmaz (metne binerdi): ilk dokunuş balonu açar, eylem
+     altında kendi kapsülü olur. */
+  .kd-dial[data-face="insan"] .in-bubble:not([data-open]) .ib-a {
+    pointer-events: none;
+  }
+  .kd-dial[data-face="insan"] .in-bubble[data-open] .ib-a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 36px;
+    margin: 6px auto 0;
+    padding: 0 14px;
+    border-radius: 999px;
+    background: color-mix(in oklch, var(--kd-accent) 12%, transparent);
+  }
+  .kd-dial[data-face="insan"] .in-bubble[data-open] .ib-a::after {
+    content: "";
+    position: absolute;
+    inset: -4px;
+  }
+  .kd-dial[data-face="insan"] .in-bubble {
+    padding: 5px 10px 6px;
+  }
+  .kd-dial[data-face="insan"] :is(.ib-t, .ib-a) {
+    font-size: 11px;
+  }
+  .kd-dial[data-face="insan"] .ib-dots {
+    margin-top: 3px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kd-dial[data-face="insan"] :is(.im-c, .in-menu[data-closing] .im-c) {
+    animation: none;
+  }
+  .kd-dial[data-face="insan"] :is(.in-masc, .in-masc [data-look]) {
+    transition: none;
+  }
+}

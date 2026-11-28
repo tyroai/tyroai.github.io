@@ -1,4 +1,3 @@
-import { CALENDAR_PAGE } from "@/lib/calendarPolicy"
 import { FEED } from "@/lib/feedPolicy"
 import { MYSPACE } from "@/lib/myspacePolicy"
 import { TODO_PAGE } from "@/lib/todoPolicy"
@@ -6,6 +5,7 @@ import { TIBOT } from "@/lib/tibotPolicy"
 import { SELF_SERVICE_PAGE } from "@/lib/selfServicePolicy"
 import { SOLUTIONS_PAGE } from "@/lib/solutionsPolicy"
 import { HOME_EDIT, WIDGETS_PAGE } from "@/lib/widgetsPolicy"
+import { PLAN_PAGE } from "@/lib/planPolicy"
 import { audienceAllows, audiencePending } from "@/lib/audience"
 
 /**
@@ -40,10 +40,10 @@ export function pathOf(to) {
 }
 
 /**
- * Bu kişi için kararlar. `who` = `{ upn, inAdminGroup, isAppAdmin }` — `upn` MSAL
- * `username`i, `inAdminGroup` `useIsInGroup`un, `isAppAdmin` `useIsAppAdmin`in cevabı.
+ * Bu kişi için kararlar. `who` = `{ upn, isAppAdmin }` — `upn` MSAL `username`i, `isAppAdmin`
+ * `useIsAppAdmin`in cevabı.
  *
- * Dönen: `{ feed, myspace, todo, selfService, calendar, widgets, solutions, security, homeEdit, tibot, home, pending: {…}, canOpen(to) }`.
+ * Dönen: `{ feed, find, myspace, todo, selfService, plan, widgets, solutions, security, homeEdit, tibot, home, pending: {…}, canOpen(to) }`.
  * `home`: kapıda kalan kişinin düşeceği sayfa — kendisi kapalı olamaz (yönlendirme döngüsü).
  * `pending` yalnız `"admins"` kitlesinde ve cevap yoldayken doğru: rota o
  * arada yönlendirmez, hiçbir şey çizmez.
@@ -53,7 +53,7 @@ export function pageAccessFor(who) {
   const myspace = MYSPACE.enabled && audienceAllows(MYSPACE.audience, who)
   const todo = TODO_PAGE.enabled && audienceAllows(TODO_PAGE.audience, who)
   const selfService = SELF_SERVICE_PAGE.enabled && audienceAllows(SELF_SERVICE_PAGE.audience, who)
-  const calendar = CALENDAR_PAGE.enabled && audienceAllows(CALENDAR_PAGE.audience, who)
+  const plan = PLAN_PAGE.enabled && audienceAllows(PLAN_PAGE.audience, who)
   const widgets = WIDGETS_PAGE.enabled && audienceAllows(WIDGETS_PAGE.audience, who)
   const solutions = SOLUTIONS_PAGE.enabled && audienceAllows(SOLUTIONS_PAGE.audience, who)
   // Güvenlik: yalnız Yetkiler'deki yönetici işareti (fail-closed; cevap yoldayken bekler).
@@ -67,7 +67,7 @@ export function pageAccessFor(who) {
     myspace: MYSPACE.enabled && audiencePending(MYSPACE.audience, who),
     todo: TODO_PAGE.enabled && audiencePending(TODO_PAGE.audience, who),
     selfService: SELF_SERVICE_PAGE.enabled && audiencePending(SELF_SERVICE_PAGE.audience, who),
-    calendar: CALENDAR_PAGE.enabled && audiencePending(CALENDAR_PAGE.audience, who),
+    plan: PLAN_PAGE.enabled && audiencePending(PLAN_PAGE.audience, who),
     widgets: WIDGETS_PAGE.enabled && audiencePending(WIDGETS_PAGE.audience, who),
     solutions: SOLUTIONS_PAGE.enabled && audiencePending(SOLUTIONS_PAGE.audience, who),
     security: audiencePending("appAdmins", who),
@@ -75,11 +75,12 @@ export function pageAccessFor(who) {
   }
   const gated = new Map([
     ["/feed", feed],
+    ["/find", feed],
     ["/myspace", myspace],
     ["/todo", todo],
     ["/self-service", selfService],
     ["/tibot", tibot],
-    ["/calendar", calendar],
+    ["/plan", plan],
     ["/widgets", widgets],
     ["/dashboard", solutions],
     ["/security", security],
@@ -89,10 +90,12 @@ export function pageAccessFor(who) {
   const home = myspace ? "/myspace" : solutions ? "/dashboard" : "/help"
   return {
     feed,
+    // Bul (`/find`) Keşfet'in sekmesiydi: aynı kitle.
+    find: feed,
     myspace,
     todo,
     selfService,
-    calendar,
+    plan,
     widgets,
     solutions,
     security,

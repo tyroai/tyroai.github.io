@@ -97,6 +97,8 @@ export function useHelloStory({ weather, cal, focus, now, rangeStart, rangeEnd, 
   return {
     heading,
     hello,
+    // Kendi doğum gününde ünlemden sonra iki kutlama emojisi (pasta-mum, konfeti).
+    cheer: celebration?.birthday ? "🎂🎉" : null,
     date: getDateTimeFormat(locale, OPTS_DATE).format(new Date(now)),
     clock: time.format(new Date(now)),
     sky,

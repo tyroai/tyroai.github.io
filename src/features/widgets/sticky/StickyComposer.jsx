@@ -3,7 +3,7 @@ import { HugeiconsIcon } from "@hugeicons/react"
 import ArrowExpand01Icon from "@hugeicons/core-free-icons/ArrowExpand01Icon"
 import { ActionButton } from "@/components/common/ActionButton"
 import { useLocale } from "@/hooks/useLocale"
-import { NOTE_MAX, STICKY_COLORS } from "./lib/stickyNotes"
+import { NOTE_MAX, STICKY_COLORS } from "@/lib/sticky/stickyNotes"
 import { ColorDots } from "./ColorDots"
 import { StickyFocus } from "./StickyFocus"
 

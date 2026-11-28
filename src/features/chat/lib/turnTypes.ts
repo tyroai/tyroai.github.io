@@ -100,7 +100,7 @@ export interface TurnNotifier {
 export interface TurnEffects {
   isOffline(): boolean
   notifyOffline(): void
-  showFirstReplyToast(options: { t: Translate; inDock?: boolean; duration: number }): void
+  showFirstReplyNotice(options: { duration: number }): void
   /** Hatanın asistan balonu (`chatFailure`). */
   chatFailureMessage(t: Translate, err: unknown, agent: string): Promise<ChatMessage>
   /** Masraf fişi: dosyanın kopyası HR MCP'ye, kimliği mesaja (`chatFileStaging`). */

@@ -10,7 +10,7 @@ import { useNewKinds } from "./useNewKinds"
 import { BottomSheet } from "@/components/common/BottomSheet"
 import { Fab } from "@/components/common/Fab"
 import { NarrateChips } from "../narrate/NarrateChips"
-import { NarrateField } from "../narrate/NarrateField"
+import { NarrateField } from "@/components/narrate/NarrateField"
 import { useNarrate } from "../narrate/useNarrate"
 import { useDraftKinds } from "../request/useDraftKinds"
 

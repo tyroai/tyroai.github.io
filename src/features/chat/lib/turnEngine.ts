@@ -294,7 +294,7 @@ export function createTurnEngine(ctx: TurnContext) {
     const renderSchema = ctx.schemaName
     if (!refs.firstReplyNoticeRef.current && renderSchema && renderSchema !== "agent-id") {
       refs.firstReplyNoticeRef.current = true
-      effects.showFirstReplyToast({ t, inDock: ctx.inDock, duration: FIRST_REPLY_NOTICE_MS })
+      effects.showFirstReplyNotice({ duration: FIRST_REPLY_NOTICE_MS })
     }
 
     // KRİTİK: init (selamlama + otomatik tur) bitene kadar bekle; gen'i önce artırmak init'in

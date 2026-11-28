@@ -20,7 +20,16 @@ const trigger = () => document.querySelector("[data-bell-trigger]")
  * basılmışsa açık gelir, odak düğmede kalır. Açıkken görünen her şey okundu sayılır — panel
  * açıkken yüklenen kutlama da (`lib/bellSeen`).
  */
-export default function BellCenter({ badge, data, feed, feedOpen, notice, specialKeys }) {
+export default function BellCenter({
+  badge,
+  data,
+  feed,
+  feedOpen,
+  notice,
+  form,
+  asks,
+  specialKeys,
+}) {
   const { t } = useLocale()
   const mobile = useIsMobile()
   const [open, setOpen] = useState(() => bellHandoff.open)
@@ -33,8 +42,8 @@ export default function BellCenter({ badge, data, feed, feedOpen, notice, specia
   }, [refocus])
 
   useEffect(() => {
-    if (open) markBellSeen({ day: data.todayIso, specialKeys, notice, feedItems: feed.items })
-  }, [open, data.todayIso, specialKeys, notice, feed.items])
+    if (open) markBellSeen({ day: data.todayIso, specialKeys, notice: asks, feedItems: feed.items })
+  }, [open, data.todayIso, specialKeys, asks, feed.items])
 
   return (
     <TrayOverlay
@@ -52,6 +61,7 @@ export default function BellCenter({ badge, data, feed, feedOpen, notice, specia
         feed={feed}
         feedOpen={feedOpen}
         notice={notice}
+        form={form}
         onClose={() => setOpen(false)}
       />
     </TrayOverlay>

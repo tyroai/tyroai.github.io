@@ -1,0 +1,389 @@
+/* Gün paneli (kadran kartının sağı; prototipten ölçülen: köşe 20, pay 14/14/12, aralık 10;
+   cümle 15/1.75, satır 40, çip 30, soru çubuğu 46). */
+
+.kd-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  min-height: 0;
+  padding: 14px 14px 12px;
+  border-radius: 20px;
+  background: var(--card);
+  box-shadow:
+    0 0 0 1px color-mix(in oklch, var(--foreground) 6%, transparent),
+    0 1px 2px rgb(0 0 0 / 0.04);
+}
+.kd-panel-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.kd-panel-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+/* ── Sekmeler: cam şerit, seçilinin altında kayan beyaz başparmak (prototip) ── */
+.kd-seg {
+  position: relative;
+  display: inline-flex;
+  gap: 2px;
+  height: 36px;
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--kd-strip-bg);
+  box-shadow: var(--kd-seg-sh);
+}
+.kd-seg-thumb {
+  position: absolute;
+  top: 3px;
+  left: 0;
+  height: 30px;
+  border-radius: 999px;
+  background: var(--kd-thumb-bg);
+  box-shadow: var(--kd-thumb-sh);
+  pointer-events: none;
+  transition:
+    transform 240ms cubic-bezier(0.23, 1, 0.32, 1),
+    width 240ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.kd-seg-b {
+  position: relative;
+  height: 30px;
+  padding: 0 11px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  font: 500 13px var(--font-sans, inherit);
+  color: var(--kd-muted);
+  cursor: pointer;
+  transition: color 160ms ease;
+}
+.kd-seg-b[aria-selected="true"] {
+  font-weight: 600;
+  color: var(--kd-ink);
+}
+@media (hover: hover) and (pointer: fine) {
+  .kd-seg-b[aria-selected="false"]:hover {
+    color: var(--kd-ink);
+  }
+}
+.kd-panel-view {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+/* ── Özet ── */
+.kd-ozet {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 0;
+}
+.kd-ozet-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+  overflow: auto;
+  scrollbar-width: none;
+  padding-inline: 6px;
+  margin-inline: -6px;
+  /* Taşarsa altta yumuşak solma (prototip): devamı olduğu belli, satır sert kesilmez. */
+  padding-bottom: 14px;
+  mask-image: var(--kd-fade-bottom);
+}
+.kd-ozet-body::-webkit-scrollbar {
+  display: none;
+}
+.kd-say {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.75;
+  letter-spacing: -0.005em;
+  color: var(--kd-ink);
+  text-wrap: pretty;
+}
+.kd-say b {
+  font-weight: 600;
+}
+.kd-tok {
+  display: inline;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: 600;
+  line-height: inherit;
+  letter-spacing: inherit;
+  color: var(--kd-ink);
+  cursor: pointer;
+  text-underline-offset: 4px;
+}
+.kd-tok::before {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 0.32em;
+  border-radius: 99px;
+  vertical-align: 0.08em;
+  background: var(--tone);
+}
+.kd-tok-chev {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  margin-left: 0.18em;
+  vertical-align: -0.08em;
+  color: var(--kd-muted);
+  transition: transform 200ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.kd-tok[aria-expanded="true"] .kd-tok-chev {
+  transform: rotate(180deg);
+}
+@media (hover: hover) and (pointer: fine) {
+  .kd-tok:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 1.5px;
+    text-decoration-color: color-mix(in srgb, var(--tone) 55%, transparent);
+  }
+}
+.kd-tok:active {
+  opacity: 0.65;
+}
+.kd-eyebrow {
+  display: block;
+  margin-bottom: 2px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--kd-muted);
+}
+
+/* ── Satırlar (Sıradaki, Akış, öneri/not listeleri) ── */
+.kd-rail {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.kd-row,
+.kd-sl-row {
+  display: grid;
+  grid-template-columns: 40px 8px minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 10px;
+  position: relative;
+  isolation: isolate;
+  min-height: 40px;
+  padding: 3px 0;
+}
+/* Satırın zemini (üstüne gelme, seçili) satırın içinde kalır: iki yana 6 px taşar, üst ve alttan
+   1 px içeride — komşu satıra binmez, yazıya yapışmaz. Kaydırıcılar bu payı kesmesin diye
+   `.kd-ozet-body` ve Akış'ın raylarında aynı kadar iç pay var. */
+.kd-row::before,
+.kd-sl-row::before {
+  content: "";
+  position: absolute;
+  inset: 1px -6px;
+  z-index: -1;
+  border-radius: 10px;
+  pointer-events: none;
+  transition: background-color 120ms ease;
+}
+.kd-sl-row {
+  grid-template-columns: 40px minmax(0, 1fr) auto;
+}
+.kd-sl-row:has(.kd-dot) {
+  grid-template-columns: 8px minmax(0, 1fr) auto;
+}
+.kd-tm {
+  display: flex;
+  flex-direction: column;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 15px;
+}
+.kd-tm span {
+  font-weight: 500;
+  color: var(--kd-muted);
+}
+/* Yarının görev satırı: saat yerine "Teslim" (kısa etiket, saat sütununa sığar). */
+.kd-row[data-kind="task"] .kd-tm:not(.num) {
+  color: var(--kd-muted);
+  font-weight: 500;
+}
+.kd-up-more {
+  display: block;
+  margin: 2px 0 0 52px;
+  color: var(--kd-muted);
+  font-size: 12px;
+  font-weight: 500;
+}
+.kd-node,
+.kd-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 99px;
+  background: var(--tone);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--tone) 18%, transparent);
+}
+.kd-row:is([data-kind="invite"], [data-kind="prop"]) .kd-node {
+  background: none;
+  box-shadow: inset 0 0 0 1.5px var(--tone);
+}
+.kd-row[data-kind="invite"] .kd-node {
+  background: color-mix(in oklch, var(--tone) 42%, transparent);
+}
+.kd-main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+/* Takvim kaydının adı düğme: toplantı önizlemesini açar (görünüşü yazı). */
+.kd-main-b {
+  display: block;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-align: start;
+  cursor: pointer;
+  overflow: hidden;
+  /* Ad satıra sığmazsa üç nokta (içteki <b> satır içi: kesmeyi düğme yapar). */
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.kd-main-b:focus-visible {
+  outline: 2px solid var(--kd-accent);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .kd-main-b:hover b {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    text-decoration-color: color-mix(in oklch, var(--kd-ink) 30%, transparent);
+  }
+}
+.kd-row-act {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+/* Satırdaki × (odak önerisini istemiyorum): yanındaki cam düğmeyle aynı boy, yuvarlak. */
+.kd-row-act .kd-x-row {
+  width: 30px;
+  height: 30px;
+}
+.kd-row-act .kd-x-row svg {
+  width: 13px;
+  height: 13px;
+}
+.kd-row-act:empty {
+  display: none;
+}
+.kd-main b {
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.kd-main span {
+  overflow: hidden;
+  font-size: 12px;
+  color: var(--kd-muted);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.kd-row[data-picked]::before {
+  background: color-mix(in srgb, var(--tone) 7%, transparent);
+}
+/* Geçmiş satır soluk (geçti), eylemi değil: Özet / Tamamla bittikten sonra işe yarar, soluk
+   düğme basılamaz sanılır. */
+.kd-row[data-past] > :not(.kd-row-act) {
+  opacity: 0.55;
+}
+@media (hover: hover) and (pointer: fine) {
+  .kd-row:not([data-picked]):hover::before,
+  .kd-sl-row:hover::before {
+    background: var(--kd-hover);
+  }
+}
+.kd-hap-list {
+  overflow: hidden;
+  flex: none;
+}
+/* Tonlu zeminde ikincil yazı AA için bir tık koyu (arayüz temeli). */
+.kd-sugl .kd-main span {
+  color: color-mix(in oklch, var(--kd-muted) 76%, var(--kd-ink));
+}
+.kd-sugl {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 6px 10px;
+  border-radius: 14px;
+  list-style: none;
+  background: var(--kd-fill);
+}
+
+/* ── Çipler ve soru çubuğu ── */
+.kd-ozet-chat {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+/* Öneri çipleri: kaydırılabilir sıra. Kaydırıcı gölgeyi ve odak halkasını kesmesin diye içte pay,
+   dışta aynı kadar eksi pay (hiza değişmez); sığmayan çip sağda solarak devam eder. */
+.kd-chips {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 4px 24px 14px 4px;
+  margin: -4px -4px -14px;
+  mask-image: linear-gradient(to right, black calc(100% - 28px), transparent);
+}
+.kd-chip {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 12px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font: 500 12px var(--font-sans, inherit);
+  color: var(--kd-ink);
+  background: var(--kd-liquid-bg);
+  box-shadow: var(--kd-capsule-sh);
+  cursor: pointer;
+}
+.kd-chip svg {
+  width: 14px;
+  height: 14px;
+  color: var(--kd-tyro);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kd-seg-b,
+  .kd-tok-chev {
+    transition: none;
+  }
+}

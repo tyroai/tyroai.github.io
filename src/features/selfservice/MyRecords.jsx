@@ -10,7 +10,10 @@ import { RecordTabs } from "./board/RecordTabs"
 import { NewRequestFab } from "./header/NewRequestFab"
 import { NewRequestWand } from "./header/NewRequestWand"
 import { StickyBar } from "./board/StickyBar"
-import { tabOf } from "./kinds"
+import { DelegationsPanel } from "./delegations/DelegationsPanel"
+import { useNewKinds } from "./header/useNewKinds"
+import { isPanelTab, tabOf } from "./kinds"
+import { RefreshButton } from "@/components/common/RefreshButton"
 import { refreshAll } from "./lib/refreshAll"
 import { usePhone } from "./layout/phone"
 import { exportRecords } from "./period/exportRecords"
@@ -64,6 +67,9 @@ export function MyRecords({
   // Kartlar düzeninde liste düz satırlı ve yanında seçili kaydın paneli (`cards/RecordsPane`).
   const List = plain ? RecordsPane : RecordList
   const total = data?.[tabOf(tab).data]?.length ?? 0
+  // Temsilciler sekmesi kendi panelini çizer (araç çubuğu ve aylık liste yok).
+  const panel = isPanelTab(tab)
+  const canDelegate = useNewKinds().some((k) => k.id === "delegate")
   const filtered = Boolean(query || view.filters.status || view.filters.facet || view.filters.month)
 
   // Masaüstünde sekmelerin sağ ucunda "Yeni" düğmesi (izin · masraf · iş avansı); ray ikisinin
@@ -74,7 +80,14 @@ export function MyRecords({
         <RecordTabs data={data} tab={tab} year={year} onTab={(id) => update({ tab: id })} />
       </div>
       {onNew && !phone && !plain && (
-        <div className="shrink-0 pb-2">
+        // Yenile "Yeni"nin solunda da: kayıtlar 1 saat taze tutulur, güncel veri isteyen buradan çeker.
+        <div className="flex shrink-0 items-center gap-1 pb-2">
+          <RefreshButton
+            iconOnly
+            label={t("selfService.refresh")}
+            busy={busy}
+            onRefresh={() => refreshAll(onRefresh)}
+          />
           <NewRequestWand onNew={onNew} />
         </div>
       )}
@@ -133,26 +146,36 @@ export function MyRecords({
             transition={{ duration: 0.2, ease: "easeOut" }}
             className="min-w-0"
           >
-            {phone ? (
-              <PhoneToolbar {...filterProps} onFilters={(f) => update(f)} />
+            {panel ? (
+              <DelegationsPanel
+                data={data}
+                onNew={canDelegate ? onNew : null}
+                onChanged={onRefresh}
+              />
             ) : (
-              <BoardToolbar {...filterProps} onClear={clear} />
+              <>
+                {phone ? (
+                  <PhoneToolbar {...filterProps} onFilters={(f) => update(f)} />
+                ) : (
+                  <BoardToolbar {...filterProps} onClear={clear} />
+                )}
+                <List
+                  tab={tab}
+                  view={view}
+                  failed={view.failed}
+                  filtered={filtered}
+                  onOpen={onOpen}
+                  onAsk={onAsk}
+                  openId={openId}
+                  person={person}
+                  newKeys={newKeys}
+                  onNew={onNew}
+                  onClear={clear}
+                  onAllYears={year != null && total > 0 ? () => update({ year: null }) : null}
+                  pageKey={[tab, year, ...Object.values(view.filters), query].join("|")}
+                />
+              </>
             )}
-            <List
-              tab={tab}
-              view={view}
-              failed={view.failed}
-              filtered={filtered}
-              onOpen={onOpen}
-              onAsk={onAsk}
-              openId={openId}
-              person={person}
-              newKeys={newKeys}
-              onNew={onNew}
-              onClear={clear}
-              onAllYears={year != null && total > 0 ? () => update({ year: null }) : null}
-              pageKey={[tab, year, ...Object.values(view.filters), query].join("|")}
-            />
           </motion.div>
         </div>
       </section>

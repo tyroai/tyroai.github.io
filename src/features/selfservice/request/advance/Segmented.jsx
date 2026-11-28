@@ -43,7 +43,7 @@ export function Segmented({ idBase, field, value, onChange }) {
       data-seg=""
       data-field={fieldState({ filled: Boolean(value) }) ?? undefined}
       className={cn(
-        "req-tile flex w-full min-w-0 items-center gap-3 rounded-[0.875rem] px-3 py-1.5 pointer-coarse:min-h-16 pointer-coarse:py-[3px]",
+        "req-tile flex w-full min-w-0 items-center gap-3 rounded-[0.875rem] px-3 py-1.5 pointer-coarse:min-h-[3.25rem] pointer-coarse:gap-2.5 pointer-coarse:rounded-tile pointer-coarse:py-[3px]",
         TILE_H,
       )}
     >
@@ -51,6 +51,7 @@ export function Segmented({ idBase, field, value, onChange }) {
         icon={choiceIcon(value, options[0])}
         swap={value}
         state={fieldState({ filled: Boolean(value) })}
+        size="field"
       />
       <div
         data-seg-wrap=""

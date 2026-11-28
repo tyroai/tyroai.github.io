@@ -1,0 +1,98 @@
+/* Toplantının tarih ve saat seçicileri (açılır kartlar). */
+.mw-range {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+.mw-chip {
+  min-height: 1.75rem;
+  padding: 0 0.625rem;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--foreground) 5%, transparent);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  outline: none;
+  transition: background-color 120ms ease;
+}
+.mw-chip[data-state="open"] {
+  background: color-mix(in oklab, var(--brand-text) 14%, transparent);
+  color: var(--brand-text);
+}
+.mw-chip[aria-invalid="true"] {
+  box-shadow: inset 0 0 0 1.5px var(--destructive);
+}
+.mw-chip:focus-visible {
+  box-shadow: 0 0 0 2px color-mix(in oklab, var(--brand-text) 45%, transparent);
+}
+@media (hover: hover) and (pointer: fine) {
+  .mw-chip:not([data-state="open"]):hover {
+    background: color-mix(in oklab, var(--foreground) 9%, transparent);
+  }
+}
+.mw-dash {
+  color: var(--muted-foreground);
+}
+.mw-pop {
+  width: 13rem;
+  padding: 0.375rem;
+}
+.mw-date {
+  width: 18.5rem;
+  padding: 0.75rem;
+}
+.mw-times {
+  display: flex;
+  max-height: 16rem;
+  flex-direction: column;
+  gap: 0.125rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+.mw-time {
+  display: flex;
+  min-height: 2.25rem;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0 0.75rem;
+  border-radius: var(--radius-tile);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  text-align: start;
+  outline: none;
+  transform: none !important;
+  transition: background-color 100ms ease;
+}
+.mw-time-len {
+  font-size: 0.75rem;
+  color: var(--muted-foreground);
+}
+.mw-time[aria-selected="true"] {
+  background: var(--brand-text);
+  font-weight: 600;
+  color: var(--brand-on-brand);
+}
+.mw-time[aria-selected="true"] .mw-time-len {
+  color: inherit;
+  opacity: 0.85;
+}
+.mw-time:focus-visible:not([aria-selected="true"]) {
+  background: color-mix(in oklab, var(--foreground) 8%, transparent);
+}
+@media (hover: hover) and (pointer: fine) {
+  .mw-time:not([aria-selected="true"]):hover {
+    background: color-mix(in oklab, var(--foreground) 5%, transparent);
+  }
+}
+@media (pointer: coarse) {
+  .mw-time {
+    min-height: 2.75rem;
+  }
+  .mw-chip {
+    min-height: 2.75rem;
+  }
+}

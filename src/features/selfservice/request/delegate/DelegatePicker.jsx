@@ -2,15 +2,15 @@ import { useId, useMemo, useState } from "react"
 import { HugeiconsIcon } from "@hugeicons/react"
 import Cancel01Icon from "@hugeicons/core-free-icons/Cancel01Icon"
 import UserIcon from "@hugeicons/core-free-icons/UserIcon"
+import { useCompanyDirectory } from "@/hooks/useCompanyDirectory"
 import { useLocale } from "@/hooks/useLocale"
 import { usePeoplePhotos } from "@/hooks/usePeoplePhotos"
 import { usePeopleSearch, useRecentPeople } from "@/hooks/useRecentPeople"
-import { fold } from "@/lib/fold"
+import { STATUS } from "@/lib/graph"
+import { msalInstance } from "@/lib/msal"
 import { cn } from "@/lib/utils"
+import { delegateCandidates, typedCandidate } from "../../lib/delegateCandidates"
 import { FieldTile } from "../field/FieldTile"
-
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-const MAX = 5
 
 /** Baş harfler: ad soyad → iki harf, adres → ilk harf. */
 const initials = (name) =>
@@ -46,9 +46,10 @@ function Avatar({ photo, name, className }) {
 
 /**
  * Temsilcinin karosu: talep formunun alan karosu (`FieldTile`), içinde ad ya da e-posta yazılır,
- * altında öneriler (yazıştığın kişiler + şirket dizini, `UpnField` ile aynı iki kaynak). Seçilince
- * karo kişiyi gösterir (fotoğraf · ad · giriş adresi) ve sağında kaldırma düğmesi. Listede olmayan
- * biri için tam e-posta adresi yazmak yeter (Enter ya da alandan çıkış). Değer `{ name, address }`;
+ * altında öneriler — yalnız şirketin aktif çalışanları (şirket rehberi; yazıştıkların önce,
+ * `lib/delegateCandidates.js`). Seçilince
+ * karo kişiyi gösterir (fotoğraf · ad · giriş adresi) ve sağında kaldırma düğmesi. Tam e-posta
+ * adresi yazmak da seçer (Enter ya da alandan çıkış) — yalnız rehberdeki aktif çalışansa. Değer `{ name, address }`;
  * adres GİRİŞ adresidir (dizinde `upn` varsa o: ERP kullanıcısı onun @'ten önceki kısmı).
  * Liste akışta, karonun altında: pencerenin gövdesi kayar, yüzen liste kırpılırdı.
  */
@@ -60,25 +61,22 @@ export function DelegatePicker({ id, value, onChange, state, describedBy, initia
   const [open, setOpen] = useState(false)
   const [active, setActive] = useState(0)
   const recent = useRecentPeople(true)
-  const remote = usePeopleSearch(open ? text : "", true)
-
-  const matches = useMemo(() => {
-    const q = fold(text.trim())
-    if (q.length < 2) return []
-    const seen = new Set()
-    const out = []
-    for (const p of [...recent, ...remote]) {
-      const address = (p.upn || p.address || "").trim()
-      const key = address.toLowerCase()
-      if (!address || seen.has(key)) continue
-      if (!(fold(p.name).includes(q) || fold(p.address).includes(q) || fold(address).includes(q)))
-        continue
-      seen.add(key)
-      out.push({ name: p.name || address, address, mail: p.address })
-      if (out.length === MAX) break
-    }
-    return out
-  }, [text, recent, remote])
+  // Öneriler yalnız aktif çalışanlar: şirket rehberi (alan açılınca bir kez iner, sonra bellekte).
+  // Rehber okunamazsa Graph kişi araması yedektir, yalnız şirket adresleri (`delegateCandidates`).
+  const dir = useCompanyDirectory(open)
+  const ready = dir.status === STATUS.ready
+  const remote = usePeopleSearch(open && !ready ? text : "", true)
+  const me = (msalInstance.getActiveAccount() ?? msalInstance.getAllAccounts()[0])?.username
+  const sources = useMemo(
+    () => ({
+      me,
+      recent,
+      directory: ready ? { people: dir.people, index: dir.index, limited: dir.limited } : null,
+      remote,
+    }),
+    [me, recent, ready, dir.people, dir.index, dir.limited, remote],
+  )
+  const matches = useMemo(() => delegateCandidates({ ...sources, query: text }), [sources, text])
   const photos = usePeoplePhotos([...matches.map((p) => p.mail), value?.address].filter(Boolean))
   const photoOf = (a) => (a ? (photos.get(a.toLowerCase()) ?? null) : null)
 
@@ -89,8 +87,8 @@ export function DelegatePicker({ id, value, onChange, state, describedBy, initia
     setOpen(false)
   }
   const typed = () => {
-    const raw = text.trim()
-    if (EMAIL_RE.test(raw)) pick({ name: raw, address: raw })
+    const hit = typedCandidate(text, sources)
+    if (hit) pick(hit)
   }
 
   if (value)

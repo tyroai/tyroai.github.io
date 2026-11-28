@@ -1,6 +1,7 @@
 import AiChat02Icon from "@hugeicons/core-free-icons/AiChat02Icon"
 import AiArtIcon from "@hugeicons/core-free-icons/AiArtIcon"
-import Calendar03Icon from "@hugeicons/core-free-icons/Calendar03Icon"
+import ContactBookIcon from "@hugeicons/core-free-icons/ContactBookIcon"
+import TaskDaily01Icon from "@hugeicons/core-free-icons/TaskDaily01Icon"
 import DashboardSquare01Icon from "@hugeicons/core-free-icons/DashboardSquare01Icon"
 import TaskDone01Icon from "@hugeicons/core-free-icons/TaskDone01Icon"
 import Ticket01Icon from "@hugeicons/core-free-icons/Ticket01Icon"
@@ -69,8 +70,10 @@ const navMain = [
   // ⚠️ Kapalıyken satır HİÇ çizilmez — politika dosyasının "tek satır" sözü.
   // Kapısı çizimde (`visibleNav`): şalter + kitle, kişiye göre.
   { id: "feed", labelKey: "nav.feed", icon: AiArtIcon, ready: true, badge: "feed" },
-  // Takvim — To-Do'nun hemen üstü; kapalıyken satır çizilmez (`visibleNav`).
-  { id: "calendar", labelKey: "nav.calendar", icon: Calendar03Icon, ready: true },
+  // Bul — kişiler, ofisler, dosyalar; Keşfet'le aynı kitle (önce onun sekmesiydi).
+  { id: "find", labelKey: "nav.find", icon: ContactBookIcon, ready: true },
+  // Planlama — haftanın yükü ve günün işleri; kapalıyken satır çizilmez (`visibleNav`).
+  { id: "plan", labelKey: "nav.plan", icon: TaskDaily01Icon, ready: true },
   // To-Do (istek, 2026-09-30: *"sidebar'da To-Do ismiyle, İngilizce-Türkçe
   // aynı"*). Anasayfa'nın "Bugünün odağı" bu sayfanın BUGÜN görünümü.
   { id: "todo", labelKey: "nav.todo", icon: TaskDone01Icon, ready: true },
@@ -166,9 +169,10 @@ export function AppSidebar({
   const visibleNav = navMain.filter(
     (item) =>
       (item.id !== "feed" || access.feed) &&
+      (item.id !== "find" || access.find) &&
       (item.id !== "myspace" || access.myspace) &&
       (item.id !== "todo" || access.todo) &&
-      (item.id !== "calendar" || access.calendar) &&
+      (item.id !== "plan" || access.plan) &&
       (item.id !== "selfservice" || access.selfService) &&
       (item.id !== "tibot" || access.tibot),
   )

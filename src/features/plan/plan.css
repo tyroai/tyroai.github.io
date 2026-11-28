@@ -1,0 +1,353 @@
+/* Planlama sayfası. Arayüz temeli (`.claude/rules/ui-foundation.md`): beyaz yüzey, palet yalnız
+   ana eylemde ve simge kutusunda; satır köşesi 12, kart 20; yazı 11 · 12 · 13 · 14 · 15 · 17. */
+.pl-page,
+.pp {
+  --pl-dim: color-mix(in oklab, var(--muted-foreground) 76%, var(--foreground));
+  --pl-line: color-mix(in oklab, var(--foreground) 8%, transparent);
+  --pl-soft: color-mix(in oklab, var(--foreground) 5%, transparent);
+  --pl-soft-hi: color-mix(in oklab, var(--foreground) 8.5%, transparent);
+  --pl-accent: var(--brand-text);
+  --pl-tint: color-mix(in oklab, var(--brand-text) 10%, var(--card));
+  --pl-tint-hi: color-mix(in oklab, var(--brand-text) 16%, var(--card));
+  --pl-wash: color-mix(in oklab, var(--brand-text) 5%, var(--card));
+  /* Kayıt renkleri `--tone-*` (docs/design-tokens.md › Kayıt tonları); burada yalnız takma adlar. */
+  --pl-ok: var(--tone-leave-ink);
+  --pl-ok-bg: color-mix(in oklab, var(--tone-leave-bg) 60%, var(--card));
+  --pl-ok-bg2: var(--tone-leave-bg);
+  --pl-sug: var(--tone-suggest-ink);
+  --pl-sug-line: var(--tone-suggest);
+  --pl-sug-bg: var(--tone-suggest-bg);
+  --pl-sug-bg-hi: color-mix(in oklab, var(--tone-suggest) 22%, var(--card));
+}
+
+/* Araç çubuğu: hafta gezgini solda, "Oluştur" grubu sağda. TEK SATIR: kap daralınca (yan panel
+   açık, dar pencere) önce ikincil düğmeler yalnız simgeye iner, sonra aralık gizlenir; ikinci satıra yalnız telefonda inilir. */
+.pl-bar {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 0.75rem;
+  margin-top: 1rem;
+}
+.pl-bar-nav,
+.pl-bar-new {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+.pl-bar-nav {
+  min-width: 0;
+  gap: 0.25rem;
+}
+.pl-bar-new,
+.pl-bar-nav > :not(.pl-bar-range) {
+  flex: none;
+}
+.pl-bar-range {
+  overflow: hidden;
+  min-width: 0;
+  margin-inline-start: 0.5rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+@container plan (max-width: 62rem) {
+  .pl-new {
+    aspect-ratio: 1;
+    padding-inline: 0;
+  }
+  .pl-new-label {
+    display: none;
+  }
+}
+/* Aralık yazısı yarım görünmesin: sığmayacağı kapta hiç çizilmez. */
+@container plan (max-width: 56rem) {
+  .pl-bar-range {
+    display: none;
+  }
+}
+/* En dar masaüstü kabı (yan panel açık, ~490 px): dört oluşturma düğmesi tek "+" menüsüne
+   toplanır, "Bugün" yalnız simge olur, oklar daralır. */
+.pl-tight-ico,
+.pl-new-compact {
+  display: none;
+}
+.pl-new-anchor {
+  display: inline-flex;
+}
+@container plan (max-width: 46rem) {
+  .pl-bar {
+    gap: 0.25rem;
+  }
+  .pl-new-full {
+    display: none;
+  }
+  .pl-new-compact {
+    display: flex;
+  }
+  .pl-tight {
+    aspect-ratio: 1;
+    padding-inline: 0;
+  }
+  .pl-tight-label {
+    display: none;
+  }
+  /* Bugün yalnız simgeye inince Yenile de onunla aynı gri daire (yan yana uyumlu). */
+  .pl-refresh {
+    border-radius: 999px;
+    background: var(--muted);
+    color: var(--foreground);
+  }
+  .pl-tight-ico {
+    display: block;
+  }
+  .pl-arrow {
+    width: 1.75rem;
+  }
+}
+/* Dar okun dokunma payı görünmez: yanlara 8 px taşar, satır genişlemez. */
+@media (pointer: coarse) {
+  .pl-arrow {
+    position: relative;
+  }
+  .pl-arrow::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: -0.5rem;
+    right: -0.5rem;
+  }
+}
+
+/* TYRO düğmesi: hafif palet tonu (paneli açar). */
+.pl-tyro {
+  background: var(--pl-tint);
+  color: var(--pl-accent);
+}
+@media (hover: hover) and (pointer: fine) {
+  .pl-tyro:hover {
+    background: var(--pl-tint-hi);
+  }
+}
+
+/* Renk açıklaması. */
+.pl-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.875rem;
+  margin-top: 0.75rem;
+  font-size: 0.75rem;
+  color: var(--pl-dim);
+}
+.pl-legend li {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+}
+.pl-legend-key {
+  box-sizing: border-box;
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: 0.1875rem;
+  background: var(--tone-meeting);
+}
+.pl-legend-key[data-k="focus"] {
+  background: var(--tone-focus);
+}
+.pl-legend-key[data-k="task"] {
+  background: var(--tone-task);
+}
+.pl-legend-key[data-k="suggest"] {
+  border: 1px dashed var(--pl-sug-line);
+  background: var(--pl-sug-bg);
+}
+.pl-legend-key[data-k="leave"] {
+  background: var(--tone-leave);
+}
+.pl-legend-key[data-k="teamLeave"] {
+  background: var(--tone-team-leave);
+}
+.pl-legend-key[data-k="celebration"] {
+  background: var(--tone-celebration);
+}
+.pl-legend-key[data-k="holiday"] {
+  background: var(--tone-holiday);
+}
+
+/* Filtre çipleri: çerçevesiz gri kapsül (`control-sm`); seçili olan mürekkep dolgu. */
+/* Filtre çipleri solda, arama sağda; telefonda arama açılınca kendi satırında. */
+.pl-filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  margin-top: 1rem;
+}
+.pl-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  min-width: 0;
+}
+.pl-search {
+  flex: 0 1 17rem;
+  margin-inline-start: auto;
+}
+.pl-filter-row[data-phone] .pl-search {
+  flex: 1 0 100%;
+}
+/* Telefonda tek çip: panelden gelen etkin filtre, ✕ ile kalkar. */
+.pl-chip-on {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+}
+.pl-chip-on svg {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+.pl-chip {
+  height: var(--spacing-control-sm, 1.75rem);
+  padding: 0 0.75rem;
+  border-radius: 999px;
+  background: var(--pl-soft);
+  font-size: 0.75rem;
+  font-weight: 500;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease;
+}
+.pl-chip[aria-pressed="true"] {
+  background: var(--foreground);
+  font-weight: 600;
+  color: var(--background);
+}
+.pl-chip:focus-visible {
+  outline: 2px solid color-mix(in oklab, var(--brand-text) 45%, transparent);
+  outline-offset: 2px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .pl-chip:not([aria-pressed="true"]):hover {
+    background: var(--pl-soft-hi);
+  }
+}
+@media (pointer: coarse) {
+  .pl-chip {
+    height: 2.75rem;
+    padding: 0 1rem;
+  }
+}
+
+/* Dar kap: düğmeler başlığın sağında, aynı satırda (girişte ayrı bir düğme sırası yok; telefonda
+   görünüm seçici tek simge, TYRO simge). Filtreler tek satırda yana kayar (satır kırılıp ekranın
+   yarısını yemesin). */
+@container plan (max-width: 40rem) {
+  .pl-head {
+    flex-wrap: nowrap;
+    align-items: flex-start;
+  }
+  .pl-head > :last-child {
+    flex-wrap: nowrap;
+  }
+  /* Üç simge düğmesi (TYRO, ara, görünüm) kaşın değil başlığın hizasında: kaş tam enle tek satır
+     kalır, başlık ve tarih düğmelere değmesin diye sağdan pay alır. */
+  .pl-head-phone {
+    position: relative;
+  }
+  .pl-head-phone > :last-child {
+    position: absolute;
+    inset-inline-end: 0;
+    top: 1.375rem;
+  }
+  .pl-head-phone h1,
+  .pl-head-phone h1 + p {
+    padding-inline-end: calc(3 * var(--spacing-control) + 2 * var(--spacing-controls, 0.5rem));
+  }
+  .pl-filters {
+    flex: 1 1 100%;
+    flex-wrap: nowrap;
+    margin-inline: calc(var(--spacing-gutter) * -1);
+    padding-inline: var(--spacing-gutter);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .pl-filters::-webkit-scrollbar {
+    display: none;
+  }
+  .pl-chip {
+    flex: none;
+  }
+}
+/* Telefon (kap ≤ 432 px; masaüstünde en dar kap ~475): araç çubuğu iki satır — üstte gezgin,
+   altta oluştur düğmeleri (dokunmatikte 44 px, tek satıra sığmaz). */
+@container plan (max-width: 27rem) {
+  .pl-bar {
+    flex-wrap: wrap;
+    row-gap: 0.5rem;
+  }
+  .pl-new-full {
+    display: flex;
+    width: 100%;
+  }
+  .pl-new-compact {
+    display: none;
+  }
+}
+/* Dokunmatikte düğmeler 44 px: tablet yatayda kenar paneli açıkken (kap ~440) tek satıra sığmaz. */
+@media (pointer: coarse) {
+  @container plan (max-width: 30rem) {
+    .pl-bar {
+      flex-wrap: wrap;
+      row-gap: 0.5rem;
+    }
+    .pl-new-full {
+      display: flex;
+      width: 100%;
+    }
+    .pl-new-compact {
+      display: none;
+    }
+  }
+}
+
+/* Kutlama çipinde (takvim ve ay) tür simgeyle: dar sütunda yazı kesilse de pasta / madalya görünür. */
+.pg-chip-ico {
+  display: inline-block;
+  margin-inline-end: 0.25rem;
+  vertical-align: -0.125rem;
+}
+
+/* Yatay telefon: liste solda, TYRO paneli sağda (alt çekmeceye gerek kalmadan özet görünür). Panel
+   kendi içinde kayar; sayfa kaydırması listeye kalır. */
+.pl-split[data-on] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 20rem;
+  align-items: start;
+  gap: 1rem;
+}
+.pl-split-side {
+  position: sticky;
+  top: 0.5rem;
+  max-height: calc(100dvh - 5rem);
+  margin-top: 1rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-radius: var(--radius-card);
+  background: var(--card);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--foreground) 7%, transparent);
+}
+
+/* Telefonda (yatay dahil) Yenile, Bugün'le aynı gri daire. */
+.pl-refresh-fill {
+  border-radius: 999px;
+  background: var(--muted);
+  color: var(--foreground);
+}
+.pl-refresh-fill svg {
+  color: var(--foreground);
+}

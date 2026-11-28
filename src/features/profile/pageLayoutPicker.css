@@ -144,6 +144,39 @@
 .plp-stack > * {
   flex: 1;
 }
+/* Kadran: geniş kadran kartı (kadran + panel), yanda iki kart, altta 2+1+1. */
+.plp-kadran {
+  display: grid;
+  flex: 1;
+  grid-template-columns: repeat(4, 1fr);
+  grid-template-rows: 1fr 1fr 1.1fr;
+  gap: 0.25rem;
+  min-height: 0;
+}
+.plp-kd-hero {
+  display: flex;
+  grid-column: span 3;
+  grid-row: span 2;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.3125rem;
+}
+.plp-kd-dial {
+  flex: none;
+  height: 100%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 2px color-mix(in oklab, var(--brand-text) 55%, transparent);
+}
+.plp-kd-panel {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+.plp-kd-panel .plp-line {
+  flex: 0 0 0.25rem;
+}
 /* Sahneler: şeridin altında pano (geniş karşılama + kart, üçlü sıra) ve yanda panel. */
 .plp-stack {
   display: flex;

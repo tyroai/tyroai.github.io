@@ -1,13 +1,15 @@
 // Sahte İK / ERP (F&O sanal tabloları, `mserp_*`): izin, masraf, avans, kutlamalar. Tarihler "bugüne"
 // göre üretilir; sektör setinden bağımsızdır (aynı kişi, aynı İK kaydı).
 import { PERSONA } from "../persona.js"
-import { COLLEAGUES, EVERYONE, MANAGER, REPORTS, byMail } from "../org.js"
+import { COLLEAGUES, EVERYONE, MANAGER, REPORTS, byMail, reportsOf } from "../org.js"
 import { addDays, dvDate, isoWeekday, seeded, startOfDay, ymd } from "../time.js"
 
 export const FV = "@OData.Community.Display.V1.FormattedValue"
 export const MY_PN = "100245"
 
 const pnOf = (p) => (p.mail === PERSONA.mail ? MY_PN : String(100300 + (EVERYONE.indexOf(p) + 1) * 7))
+/** Kişinin sicil numarası (kurgusal). */
+export const personnelOf = pnOf
 const allCaps = (s) => s.toLocaleUpperCase("tr")
 
 export function workerRow(p = byMail(PERSONA.mail)) {
@@ -28,14 +30,23 @@ function nextWeekday(d, iso) {
   return x
 }
 
-function weekdaysBetween(start, end) {
+export function weekdaysBetween(start, end) {
   let n = 0
   for (let d = startOfDay(start); d <= end; d = addDays(d, 1)) if (isoWeekday(d) <= 5) n++
   return n
 }
 
 let leaveSeq = 1
-const leaveId = () => `00${(leaveSeq++).toString(16).padStart(6, "0")}3e-0000-0000-84de-085001000000`
+// Sanal tablo kimliği biçiminde (GUID): son sekiz bayt kaydın ERP numarası, little-endian
+// (uygulamanın `recIdOf`u iş akışı satırını bununla eşler).
+export function newLeaveId() {
+  const n = leaveSeq++
+  const rec = 5637725800 + n
+  let le = ""
+  for (let i = 0; i < 8; i++) le += (Math.floor(rec / 256 ** i) % 256).toString(16).padStart(2, "0")
+  return `3e${n.toString(16).padStart(6, "0")}-0000-4000-${le.slice(0, 4)}-${le.slice(4)}`
+}
+const leaveId = newLeaveId
 
 const STATUS = {
   completed: { value: 200000003, label: "Completed" },
@@ -129,6 +140,28 @@ export function teamLeaves(now = new Date()) {
       }
     }),
   )
+}
+
+/** Yöneticinin ve ekip arkadaşlarının izinleri (Ekibim; tür görünmez): kişi başına bir kayıt. */
+export function peerLeaves(now = new Date()) {
+  const today = startOfDay(now)
+  const people = [MANAGER, ...reportsOf(MANAGER).filter((p) => p.mail !== PERSONA.mail)]
+  return people.map((p, i) => {
+    const start = nextWeekday(addDays(today, 6 + i * 9), 1 + (i % 4))
+    const end = addDays(start, 1 + (i % 3))
+    const days = weekdaysBetween(start, end)
+    return {
+      mserp_boraxoldemplid: pnOf(p),
+      mserp_emplname: allCaps(p.displayName),
+      mserp_allowancetypeid: "TR01",
+      mserp_startdate: dvDate(start),
+      mserp_enddate: dvDate(end),
+      mserp_noofdays: days,
+      mserp_noofhours: days * 8,
+      mserp_status: STATUS.completed.value,
+      [`mserp_status${FV}`]: STATUS.completed.label,
+    }
+  })
 }
 
 /** Masraf satırları ve başlıkları (dört rapor). */

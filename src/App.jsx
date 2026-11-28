@@ -11,6 +11,7 @@ import { onCloseChat, onOpenChat, setPendingAsk } from "@/lib/chatBus"
 import { onBackStep } from "@/hooks/useBackToClose"
 import { usePageAccess } from "@/hooks/usePageAccess"
 import { ConfigProvider } from "@/providers/ConfigProvider"
+import { findRedirect } from "@/lib/findScope"
 import { prefetchOnIdle, ROUTE_CHUNKS } from "@/lib/routeChunks"
 import { MeetingSummaryHost } from "@/features/myspace/summary/MeetingSummaryHost"
 import { WeatherDetailHost } from "@/features/myspace/weather/WeatherDetailHost"
@@ -43,6 +44,7 @@ const SecurityPage = lazy(ROUTE_CHUNKS["security"])
 // giriş paketinde yeri olmayan bir yük — akışı hiç açmayan kullanıcı
 // indirmesin (ProfilePage ve SecurityPage'in aynı gerekçesi).
 const FeedPage = lazy(ROUTE_CHUNKS["feed"])
+const FindPage = lazy(ROUTE_CHUNKS["find"])
 
 // Akışım — kişinin çalışma alanı. Tembel: önizleme ekibinde ve sayfayı hiç
 // açmayan herkese kartlarını indirtmenin karşılığı yok. Kapı ROTADA (aşağıda),
@@ -61,21 +63,50 @@ registerWidgetSlot(
     import("@/features/myspace/welcome/WelcomeCard").then((m) => ({ default: m.WelcomeCard })),
   ),
 )
+// Kadran kartı (Anasayfa'nın Kadran düzeni): aynı yol, yalnız o düzen açıkken iner.
+registerWidgetSlot(
+  "tyro-kadran",
+  lazy(() =>
+    import("@/features/myspace/kadran/KadranCard").then((m) => ({ default: m.KadranCard })),
+  ),
+)
+// Takvim'in yeni toplantı ve yeni görev pencereleri: Planlama aynı pencereleri yuvadan açar.
+registerWidgetSlot(
+  "calendar-meeting-dialog",
+  lazy(() =>
+    import("@/features/calendar/LazyMeetingDialog").then((m) => ({ default: m.LazyMeetingDialog })),
+  ),
+)
+registerWidgetSlot(
+  "calendar-task-dialog",
+  lazy(() =>
+    import("@/features/calendar/LazyTaskDialog").then((m) => ({ default: m.LazyTaskDialog })),
+  ),
+)
+// Takvim'in Anlat'ı (yazı/dikte kutusu ve çipler): Planlama'nın "Anlat"ı aynı kutuyu yuvadan açar.
+registerWidgetSlot(
+  "calendar-narrate",
+  lazy(() =>
+    import("@/features/calendar/narrate/NarrateSlot").then((m) => ({ default: m.NarrateSlot })),
+  ),
+)
 // Ticket — Xurrent talepleri, salt okunur (kitle `lib/tibotPolicy`).
 const TibotPage = lazy(ROUTE_CHUNKS.tibot)
 // tyroRM bölümü (`/rm?view=…`): yetkisiz kişiye kendi kapısını gösterir.
 const RmSection = lazy(ROUTE_CHUNKS.rm)
 const WidgetsPage = lazy(ROUTE_CHUNKS["widgets"])
 // Takvim: Outlook, To Do, izinler ve kutlamalar tek sayfada; tembel, kapısı rotada.
-const CalendarPage = lazy(ROUTE_CHUNKS["calendar"])
+// Planlama: haftanın yükü ve günün işleri; tembel, kapısı rotada.
+const PlanPage = lazy(ROUTE_CHUNKS["plan"])
 
 const PATH_TO_ID = {
   "/dashboard": "dashboard",
   "/chat": "chat",
   "/feed": "feed",
+  "/find": "find",
   "/myspace": "myspace",
   "/todo": "todo",
-  "/calendar": "calendar",
+  "/plan": "plan",
   "/self-service": "selfservice",
   "/tibot": "tibot",
   "/widgets": "widgets",
@@ -90,9 +121,10 @@ const ID_TO_PATH = {
   dashboard: "/dashboard",
   chat: "/chat",
   feed: "/feed",
+  find: "/find",
   myspace: "/myspace",
   todo: "/todo",
-  calendar: "/calendar",
+  plan: "/plan",
   selfservice: "/self-service",
   tibot: "/tibot",
   widgets: "/widgets",
@@ -374,8 +406,29 @@ function App() {
               path="/feed"
               element={
                 access.feed ? (
+                  // Bul'un eski adresi (`?sec=docs…`) kendi sayfasına gider.
+                  findRedirect(location.search) != null ? (
+                    <Navigate
+                      to={{ pathname: "/find", search: findRedirect(location.search) }}
+                      replace
+                    />
+                  ) : (
+                    <Suspense fallback={null}>
+                      <FeedPage />
+                    </Suspense>
+                  )
+                ) : access.pending.feed ? null : (
+                  <Navigate to={access.home} replace />
+                )
+              }
+            />
+            {/* Bul — Keşfet'in sekmesiydi, kendi sayfası oldu: Keşfet'le aynı kapı. */}
+            <Route
+              path="/find"
+              element={
+                access.find ? (
                   <Suspense fallback={null}>
-                    <FeedPage />
+                    <FindPage />
                   </Suspense>
                 ) : access.pending.feed ? null : (
                   <Navigate to={access.home} replace />
@@ -395,18 +448,11 @@ function App() {
                 )
               }
             />
-            {/* Takvim — yalnız uygulama yöneticileri (`lib/calendarPolicy.js`). */}
+            {/* Takvim kaldırıldı, yerini Planlama aldı: eski bağlantılar ve yer imleri komutlarıyla
+                (`?new=meeting`, `?day=`) oraya gider. */}
             <Route
               path="/calendar"
-              element={
-                access.calendar ? (
-                  <Suspense fallback={null}>
-                    <CalendarPage />
-                  </Suspense>
-                ) : access.pending.calendar ? null : (
-                  <Navigate to={access.home} replace />
-                )
-              }
+              element={<Navigate to={{ pathname: "/plan", search: location.search }} replace />}
             />
             {/* To-Do — Akışım'la AYNI kitle (`TODO_PAGE.audience`). */}
             <Route
@@ -442,6 +488,18 @@ function App() {
                     <TibotPage />
                   </Suspense>
                 ) : access.pending.tibot ? null : (
+                  <Navigate to={access.home} replace />
+                )
+              }
+            />
+            <Route
+              path="/plan"
+              element={
+                access.plan ? (
+                  <Suspense fallback={null}>
+                    <PlanPage />
+                  </Suspense>
+                ) : access.pending.plan ? null : (
                   <Navigate to={access.home} replace />
                 )
               }

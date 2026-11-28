@@ -1,9 +1,9 @@
 import { cn } from "@/lib/utils"
 
 /**
- * Toast yüzeyi — sonuç/yenileme bildirimi (`DataRefreshToast`) ile "asistan çalışıyor"
- * bildirimi (`FirstReplyToast`) ortak kullanır. Bildirimler aynı köşede üst üste
- * çıkabiliyor; her biri kendi yüzeyini yazsaydı iki farklı üründen gelmiş gibi dururdu.
+ * Toast yüzeyi — sonuç/yenileme bildirimi (`DataRefreshToast`). Yeni bir bildirim aynı yüzeyi
+ * kullanır: her biri kendi yüzeyini yazsaydı farklı ürünlerden gelmiş gibi dururdu. ("Asistan
+ * çalışıyor" artık bildirim değil, sohbet başlığının altında şerit: `chat/FirstReplyStrip`.)
  */
 export const TOAST_SURFACE = cn(
   // 72px rozetle satır ortalanır: `items-start` metni tepede asılı bırakıyordu.

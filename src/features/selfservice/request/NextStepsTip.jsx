@@ -45,6 +45,7 @@ export function NextStepsTip({ className, iconOnly = false, via = "chat" }) {
           type="button"
           data-info-tip=""
           data-tour="req-next"
+          data-via={via}
           onPointerEnter={enter}
           onPointerLeave={leave}
           className={cn(

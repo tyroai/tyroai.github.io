@@ -93,15 +93,15 @@ function first(...candidates) {
 }
 
 /**
- * ERP istihdam satırları (`mserp_hcmemploymententities`) → `{ start, company, count }`. Kişi
+ * Görevlinin istihdam satırları (`company`, `start`) → `{ start, company, count }`. Kişi
  * şirket başına bir satır taşır (HRMS ve DTHY farklı tarihlerle); hizmet süresi ERP'nin
  * kendi başlığındaki gibi HRMS satırından, yoksa en eski başlangıçtan.
  */
 export function toEmployment(rows) {
   const list = (rows ?? [])
     .map((r) => ({
-      company: text(r.mserp_legalentityid).toUpperCase(),
-      start: hireDayOf(r.mserp_employmentstartdate),
+      company: text(r.company).toUpperCase(),
+      start: hireDayOf(r.start),
     }))
     .filter((r) => r.start)
     .sort((a, b) => a.start - b.start)

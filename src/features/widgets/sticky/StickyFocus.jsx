@@ -3,7 +3,7 @@ import { BottomSheet } from "@/components/common/BottomSheet"
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog"
 import { useIsMobile } from "@/hooks/use-mobile"
 import { useLocale } from "@/hooks/useLocale"
-import { NOTE_MAX } from "./lib/stickyNotes"
+import { NOTE_MAX } from "@/lib/sticky/stickyNotes"
 import { ColorDots } from "./ColorDots"
 
 /**

@@ -15,13 +15,26 @@
   pointer-events: auto;
 }
 
+/* Çekmecenin dışı bulanık: dikkat çekmecede, arkadaki sayfa karışmaz. Bulanıklık yarıçapı sabit;
+   görünürlüğü açıklıkla (`progress`, satır içi opacity) gelir ve gider — sürükleyip kapatırken
+   parmakla birlikte kalkar. Yarıçap canlandırılmaz (her karede yeniden hesap, performance.md). */
 .welcome-scrim {
   position: absolute;
   inset: 0;
-  background: rgb(0 0 0 / 0.26);
+  background: rgb(0 0 0 / 0.22);
+  -webkit-backdrop-filter: blur(10px) saturate(1.1);
+  backdrop-filter: blur(10px) saturate(1.1);
 }
 .dark .welcome-scrim {
-  background: rgb(0 0 0 / 0.5);
+  background: rgb(0 0 0 / 0.45);
+}
+/* Saydamlık azaltılmışsa bulanıklık yok, karartı biraz koyu. */
+@media (prefers-reduced-transparency: reduce) {
+  .welcome-scrim {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: rgb(0 0 0 / 0.4);
+  }
 }
 
 .welcome-sheet {

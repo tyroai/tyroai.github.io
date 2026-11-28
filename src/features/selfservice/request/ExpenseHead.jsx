@@ -41,7 +41,10 @@ export const ExpenseHead = memo(function ExpenseHead({
   const [open, setOpen] = useState(false)
   const id = (name) => `${idBase}-head-${name}`
   const { self, ownCompany, ownerOptions, companyOptions, ownerNote } = useHeadOptions(owners)
-  const strip = receipts && <ReceiptBar idBase={idBase} receipts={receipts} reading={reading} />
+  // Telefonda fişin ekleme düğmeleri alt şeritte (`ReceiptFoot`): burada yalnız küçük resimler.
+  const strip = receipts && (
+    <ReceiptBar idBase={idBase} receipts={receipts} reading={reading} footer={mobile} />
+  )
   if (!mobile) return strip && <div className="mb-4 shorter:mb-3">{strip}</div>
 
   const other = ownerOf(head, owners.owners)
@@ -51,7 +54,7 @@ export const ExpenseHead = memo(function ExpenseHead({
   const count = titleCount(t, locale, title)
 
   return (
-    <div className="@container/head mb-6 space-y-3">
+    <div className="@container/head mb-6 flex flex-col gap-3">
       <div role="group" aria-label={t("selfService.form.head.label")} className="min-w-0">
         <HeadToggle
           id={id("toggle")}

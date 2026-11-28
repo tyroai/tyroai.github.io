@@ -1,5 +1,3 @@
-import Calendar03Icon from "@hugeicons/core-free-icons/Calendar03Icon"
-import Clock01Icon from "@hugeicons/core-free-icons/Clock01Icon"
 import Edit02Icon from "@hugeicons/core-free-icons/Edit02Icon"
 import Location01Icon from "@hugeicons/core-free-icons/Location01Icon"
 import Note01Icon from "@hugeicons/core-free-icons/Note01Icon"
@@ -10,7 +8,7 @@ import { useLocale } from "@/hooks/useLocale"
 import { DEFAULT_MINUTES, DURATIONS, endAfter, toClock } from "@/features/calendar/lib/meeting"
 import { dayKey, minuteOf } from "@/features/calendar/lib/range"
 import { Attendees } from "./Attendees"
-import { useAvailability } from "./useAvailability"
+import { MeetingWhen } from "./MeetingWhen"
 
 /** Hata satırı: alanın altında, kısa; `id` alanın `aria-describedby`ı, görününce okunur. */
 function FieldError({ id, children }) {
@@ -27,10 +25,9 @@ function FieldError({ id, children }) {
  * Tarih ve saat tarayıcının kendi denetimi (klavye ve telefon seçicisi hazır). Alt şerit
  * (`MeetingFoot`) ve başlık pencerede.
  */
-export function MeetingFields({ form }) {
+export function MeetingFields({ form, avail }) {
   const { t } = useLocale()
-  const { v, set, setFrom, setLength, errors, attempted, idBase, minutes, me } = form
-  const avail = useAvailability(v, me)
+  const { v, set, setLength, errors, attempted, idBase, minutes } = form
   const titleError = attempted && Boolean(errors.title)
   const timeError = attempted && Boolean(errors.time)
   // Önerilen ilk ortak boşluk: gün ve saat oraya kayar, süre aynı kalır.
@@ -67,49 +64,7 @@ export function MeetingFields({ form }) {
         )}
       </div>
 
-      <div className="cal-meet-when">
-        <FieldTile as="label" icon={Calendar03Icon} label={t("calendar.meet.date")}>
-          <input
-            type="date"
-            className="cal-meet-input"
-            dir="ltr"
-            value={v.date}
-            // Boş değer (alan silindi) yok sayılır: geçerli bir gün hep kalır.
-            onChange={(e) => e.target.value && set({ date: e.target.value })}
-          />
-        </FieldTile>
-        {/* İki saat tek karoda: tarayıcının saat denetimi (12 saatlikte "PM" dahil) yan yana sığar. */}
-        <FieldTile
-          as="div"
-          icon={Clock01Icon}
-          label={`${t("calendar.meet.start")} – ${t("calendar.meet.end")}`}
-          state={timeError ? "error" : null}
-          onClick={(e) =>
-            e.target === e.currentTarget && e.currentTarget.querySelector("input")?.focus()
-          }
-        >
-          <span className="cal-meet-range" dir="ltr">
-            <input
-              type="time"
-              className="cal-meet-input"
-              aria-label={t("calendar.meet.start")}
-              value={v.from}
-              onChange={(e) => e.target.value && setFrom(e.target.value)}
-            />
-            <span aria-hidden="true">–</span>
-            <input
-              id={`${idBase}-to`}
-              type="time"
-              className="cal-meet-input"
-              aria-label={t("calendar.meet.end")}
-              value={v.to}
-              aria-invalid={timeError || undefined}
-              aria-describedby={timeError ? `${idBase}-time-err` : undefined}
-              onChange={(e) => e.target.value && set({ to: e.target.value })}
-            />
-          </span>
-        </FieldTile>
-      </div>
+      <MeetingWhen form={form} timeError={timeError} Tile={FieldTile} />
       {timeError && <FieldError id={`${idBase}-time-err`}>{t("calendar.meet.errTime")}</FieldError>}
       <div className="cal-meet-lens" role="group" aria-label={t("calendar.meet.length")}>
         {DURATIONS.map((n) => (

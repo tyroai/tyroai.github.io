@@ -1,0 +1,160 @@
+/* ── "Senin için" ve yer bekleyenler: sade satır (nokta · iki satır · yazı düğmesi) ─────────── */
+.pa {
+  display: flex;
+  flex-direction: column;
+}
+.pa-row {
+  --dot: color-mix(in oklab, var(--foreground) 28%, transparent);
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-height: 3rem;
+  padding: 0.25rem 0.25rem 0.25rem 0.375rem;
+  border-radius: var(--radius-tile);
+  transition: background-color 120ms ease;
+}
+.pa-row + .pa-row::before {
+  position: absolute;
+  top: 0;
+  inset-inline: 2.75rem 0.25rem;
+  height: 1px;
+  background: var(--pl-line);
+  content: "";
+}
+.pa-row[data-tone="meeting"] {
+  --dot: var(--tone-meeting);
+}
+.pa-row[data-tone="focus"] {
+  --dot: var(--tone-focus);
+}
+.pa-row[data-tone="leave"] {
+  --dot: var(--tone-leave);
+}
+.pa-row[data-tone="warn"] {
+  --dot: var(--tone-warn);
+}
+.pa-row[data-tone="suggest"] {
+  --dot: var(--pl-sug-line);
+}
+.pa-row[data-tone="late"] {
+  --dot: var(--tone-danger);
+}
+/* Simge kutusu: nötr zemin, simge türün renginde (göz satırı türüyle seçer). */
+.pa-ico {
+  display: grid;
+  flex: none;
+  width: 1.75rem;
+  height: 1.75rem;
+  place-items: center;
+  border-radius: 0.5rem;
+  background: color-mix(in oklab, var(--dot) 12%, transparent);
+  color: var(--dot);
+}
+.pa-ico svg {
+  width: 0.9375rem;
+  height: 0.9375rem;
+}
+.pa-main {
+  display: flex;
+  min-width: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+  align-items: flex-start;
+  border-radius: 0.5rem;
+  text-align: start;
+  outline: none;
+  transform: none !important;
+}
+.pa-title {
+  overflow: hidden;
+  max-width: 100%;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.25rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pa-meta {
+  overflow: hidden;
+  max-width: 100%;
+  font-size: 0.75rem;
+  line-height: 1.125rem;
+  color: var(--pl-dim);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pa-when {
+  border-radius: 0.25rem;
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+  cursor: pointer;
+  outline: none;
+}
+.pa-act {
+  flex: none;
+  min-height: 1.75rem;
+  padding: 0 0.625rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--pl-accent);
+  outline: none;
+  transition: background-color 120ms ease;
+}
+.pa-act:disabled {
+  opacity: 0.5;
+}
+.pa-x {
+  display: grid;
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
+  place-items: center;
+  border-radius: 999px;
+  color: var(--pl-dim);
+  opacity: 0;
+  outline: none;
+  transition:
+    opacity 120ms ease,
+    background-color 120ms ease;
+}
+.pa-x svg {
+  width: 0.75rem;
+  height: 0.75rem;
+}
+.pa-row:hover .pa-x,
+.pa-row:focus-within .pa-x {
+  opacity: 1;
+}
+.pa-main:focus-visible,
+.pa-act:focus-visible,
+.pa-x:focus-visible,
+.pa-when:focus-visible {
+  box-shadow: 0 0 0 2px color-mix(in oklab, var(--brand-text) 45%, transparent);
+}
+@media (hover: hover) and (pointer: fine) {
+  .pa-row:hover {
+    background: var(--pl-soft);
+  }
+  .pa-row:hover + .pa-row::before,
+  .pa-row:hover::before {
+    opacity: 0;
+  }
+  .pa-act:hover {
+    background: var(--pl-tint);
+  }
+  .pa-x:hover {
+    background: var(--pl-soft-hi);
+  }
+}
+@media (hover: none) {
+  .pa-x {
+    opacity: 1;
+  }
+}
+/* Sürüklenen kopyada satır sonundaki düğme gizli. */
+[data-drag-preview].pa-row .pa-act,
+[data-drag-preview].pa-row .pa-x {
+  display: none !important;
+}

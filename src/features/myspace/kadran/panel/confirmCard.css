@@ -1,0 +1,104 @@
+/* Eylem çipinin onay kartı (`ConfirmCard`; prototipin "pc-card"ı): sıvı camdan küçük kart, TYRO'nun
+   tonunda ince çizgi; alttan 6 px yükselerek gelir (220 ms). Malzeme `styles/kadran-glass.css`te. */
+.kd-pc {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px;
+  border: 1px solid transparent;
+  border-radius: 18px;
+  background: var(--kd-liquid-bg);
+  box-shadow: var(--kd-capsule-sh-hov);
+  transform-origin: 50% 100%;
+  animation: kd-pc-in 220ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+@keyframes kd-pc-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.98);
+  }
+}
+.kd-pc-h {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+.kd-pc-h b {
+  font-weight: 600;
+}
+.kd-pc-ic {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 8px;
+  color: var(--kd-tyro);
+  background: color-mix(in srgb, var(--kd-tyro) 12%, transparent);
+}
+.kd-pc-ic svg {
+  width: 14px;
+  height: 14px;
+}
+.kd-pc p {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--kd-muted-glass);
+}
+.kd-pc-a {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+}
+.kd-pc .kd-soft {
+  height: 28px;
+  padding: 0 12px;
+  font-weight: 600;
+  color: var(--kd-ink);
+  background: var(--kd-fill);
+  box-shadow: none;
+}
+.kd-pc .kd-primary {
+  height: 28px;
+  padding: 0 12px;
+  font-size: 12px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .kd-pc {
+    animation-name: kd-pc-fade;
+  }
+  @keyframes kd-pc-fade {
+    from {
+      opacity: 0;
+    }
+  }
+}
+@media (pointer: coarse) {
+  .kd-pc :is(.kd-soft, .kd-primary) {
+    height: 40px;
+    padding: 0 16px;
+  }
+}
+
+/* Kadranın öteki yerlerinden (balon, küre menüsü, Akış) gelen odak onayı: kartın altında yüzer. */
+.kd-card {
+  position: relative;
+}
+.kd-pc-float {
+  position: absolute;
+  inset-inline: 16px;
+  bottom: 16px;
+  z-index: 6;
+  max-width: 380px;
+  margin-inline: auto;
+}
+.kd-pc-float > .kd-pc {
+  background: var(--kd-pop-bg);
+  box-shadow: var(--kd-pop-sh);
+}
+.kd-home[data-phone] .kd-pc-float {
+  position: fixed;
+  bottom: calc(96px + env(safe-area-inset-bottom));
+  z-index: 41;
+}

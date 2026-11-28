@@ -14,7 +14,7 @@ export function healthReasons({ signedOutMarker, source, msalConfigured }) {
 
 /**
  * Kopyalanan döküm — harf harf okunabilsin diye düz metin (ekran görüntüsünde küçük-L / büyük-i
- * karışıyor). `f`: `{ session, groupId, isAdmin, scopes, source, dataverseUrl, openAgents,
+ * karışıyor). `f`: `{ session, isAdmin, scopes, source, dataverseUrl, openAgents,
  * totalAgents, copilotScope }`.
  */
 export function reportLines(t, f) {
@@ -24,7 +24,7 @@ export function reportLines(t, f) {
     `  ${t("security.identity.upn")}: ${f.session.upn}`,
     `  ${t("security.identity.name")}: ${f.session.name}`,
     `  ${t("security.identity.tenant")}: ${f.session.tenantId}`,
-    `  ${t("security.admin.group")}: ${f.groupId} (${yesNo})`,
+    `  ${t("security.admin.app")}: ${yesNo}`,
     `  ${t("security.auth.login")}: ${f.scopes.join(" ")}`,
     `  ${t("security.auth.silentSso")}: ${f.session.signedOutMarker ? t("security.auth.silentSso.off") : t("security.auth.silentSso.on")}`,
     t("security.sec.dataverse"),

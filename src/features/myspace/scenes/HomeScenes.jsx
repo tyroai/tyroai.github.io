@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalS
 import { AnimatePresence, MotionConfig, motion } from "motion/react"
 import { HugeiconsIcon } from "@hugeicons/react"
 import DashboardSquareEditIcon from "@hugeicons/core-free-icons/DashboardSquareEditIcon"
-import SparklesIcon from "@hugeicons/core-free-icons/SparklesIcon"
+import SlidersHorizontalIcon from "@hugeicons/core-free-icons/SlidersHorizontalIcon"
 import Tick02Icon from "@hugeicons/core-free-icons/Tick02Icon"
 import { ActionButton } from "@/components/common/ActionButton"
 import { BottomSheet } from "@/components/common/BottomSheet"
@@ -26,7 +26,6 @@ import {
   copyLayout,
   dropLayout,
   isBuiltIn,
-  noteOf,
   pickScene,
   readSceneState,
   removeScene,
@@ -35,7 +34,6 @@ import {
   sceneIds,
   setRule,
   subscribeScene,
-  undoAuto,
   writeSceneState,
 } from "../lib/scenes"
 import { ScenePanel } from "./ScenePanel"
@@ -66,8 +64,8 @@ function useWide(ref) {
 /**
  * SAHNELER — Anasayfa'nın üstünde sahne şeridi (Sabah · Gün içi · Akşam · Yolda, kişinin kurdukları
  * ve "+ Sahne"), altında açık sahnenin panosu (`HomeBoard`, sahnenin kendi kaydıyla; sahne
- * değişince pano baştan kurulur). TYRO sahneyi saate ve takvime göre açar ve söyler ("18:10 · TYRO
- * Akşam sahnesini açtı", yanında Geri al); elle seçim o dilim boyunca korunur (`lib/scenes`).
+ * değişince pano baştan kurulur). TYRO sahneyi saate ve takvime göre sessizce açar (not ve Geri al
+ * yok, ürün sahibi); elle seçim o dilim boyunca korunur (`lib/scenes`).
  * "Sahneyi düzenle" sahne panelini açar (`ScenePanel`): geniş ekranda panonun yanında sütun, dar
  * ekranda sağ panel, telefonda alt çekmece. Panel yalnız düzenlerken görünür: normal hâlde pano tam
  * genişliktir ve sayfa her açılışta panelsiz gelir (açık/kapalı saklanmaz).
@@ -75,7 +73,7 @@ function useWide(ref) {
 // Simge değişiminin yayı: Yedek düzendeki "Anasayfayı düzenle" düğmesiyle aynı.
 const SWAP = { type: "spring", stiffness: 420, damping: 28 }
 
-export function HomeScenes({ env }) {
+export function HomeScenes({ env, kadran = false, lead = null }) {
   const { t, locale } = useLocale()
   const state = useSyncExternalStore(subscribeScene, readSceneState, readSceneState)
   const { cal, now: nowMs } = env.ctx
@@ -104,7 +102,6 @@ export function HomeScenes({ env }) {
   const phone = useIsMobile()
   // Panel yalnız "Sahneyi düzenle"ye basınca açılır (geniş ekranda sütun, dar ekranda çekmece).
   const [open, setOpen] = useState(false)
-  const now = new Date(nowMs)
   const names = new Map(state.custom.map((x) => [x.id, x.name]))
   const nameOf = (id) => names.get(id) ?? t(`homeLayout.scenes.${id}`)
   const ruleText = (id) => {
@@ -113,7 +110,11 @@ export function HomeScenes({ env }) {
     const r = ruleOf(state, id)
     return r === "manual" ? null : t(`homeLayout.scenes.rule.${id}.${r}`)
   }
-  const variant = useSyncExternalStore(subscribeSceneStrip, readSceneStrip, readSceneStrip)
+  // Kadran'da şerit hep "Simgeler" (yalnız seçilinin adı) ve selamlamanın satırında (`lead`).
+  const stored = useSyncExternalStore(subscribeSceneStrip, readSceneStrip, readSceneStrip)
+  // Kadran'da düğme kısa ve ayar simgeli ("Düzenle", prototip).
+  const editKey = kadran ? "homeLayout.scenes.editShort" : "homeLayout.scenes.editScene"
+  const variant = kadran ? "icons" : stored
   // TYRO'nun sıradaki adımı (seçicide "Sonra ☾ Akşam 17:00"); takvim gelmeden tahmin edilmez.
   const upcoming = useMemo(
     () => (ready ? nextScene(state, signals, new Date(nowMs)) : null),
@@ -131,7 +132,6 @@ export function HomeScenes({ env }) {
   )
   const current = state.scene
   const builtIn = isBuiltIn(current)
-  const note = noteOf(state, now)
   const side = wide && open
   // Yan panel açıkken Escape düzenlemeyi bitirir (açık bir pencere ya da menü yoksa); odak düğmeye döner.
   useEffect(() => {
@@ -171,8 +171,10 @@ export function HomeScenes({ env }) {
       },
     })
   }
+  // Yerleşim düzenlemesinde sahne paneli kapanır (geniş ekranda da): sağ üstteki sahne düğmesi
+  // "Bitti"de kalıp düzenleme çubuğunun "Bitti"siyle üst üste gelmesin; ekranda tek "Bitti" olur.
   const arrange = () => {
-    if (!wide) setOpen(false)
+    setOpen(false)
     setBoardEditing(true)
   }
 
@@ -207,6 +209,7 @@ export function HomeScenes({ env }) {
         onArrange={arrange}
         onDelete={builtIn ? undefined : remove}
         onClose={close}
+        kadran={kadran}
       />
     )
     if (wide)
@@ -235,7 +238,8 @@ export function HomeScenes({ env }) {
 
   return (
     <>
-      <div ref={strip} className="scn" data-strip={variant}>
+      <div ref={strip} className={kadran ? "scn scn-kdr" : "scn"} data-strip={variant}>
+        {lead}
         <SceneStrip
           variant={variant}
           scenes={scenes.map(({ id }) => id)}
@@ -248,20 +252,6 @@ export function HomeScenes({ env }) {
             state.custom.length < MAX_CUSTOM && { phone, from: nameOf(current), onCreate: create }
           }
         />
-        {note && (
-          <span className="scn-auto">
-            <HugeiconsIcon icon={SparklesIcon} strokeWidth={1.9} aria-hidden="true" />
-            <span>
-              {t("homeLayout.scenes.auto", {
-                time: getDateTimeFormat(locale, TIME).format(new Date(note.at)),
-                scene: nameOf(note.scene),
-              })}
-            </span>
-            <button type="button" onClick={() => writeSceneState(undoAuto(state))}>
-              {t("widgets.undo")}
-            </button>
-          </span>
-        )}
         <span className="scn-gap" />
         {/* Düzenleme kipi bakışta okunsun (Yedek düzendeki yüzen düğmenin dili): açıkken düğme
             paletin dolgusuna döner, simge yay hareketiyle onay işaretine çevrilir, adı "Bitti" olur ve
@@ -274,7 +264,7 @@ export function HomeScenes({ env }) {
           data-tour="home-edit"
           data-editing={open ? "" : undefined}
           aria-expanded={open}
-          aria-label={t(open ? "widgets.done" : "homeLayout.scenes.editScene")}
+          aria-label={t(open ? "widgets.done" : editKey)}
           className="scn-edit"
           onClick={() => setOpen((v) => !v)}
         >
@@ -290,15 +280,15 @@ export function HomeScenes({ env }) {
                 className="scn-edit-ic"
               >
                 <HugeiconsIcon
-                  icon={open ? Tick02Icon : DashboardSquareEditIcon}
+                  icon={
+                    open ? Tick02Icon : kadran ? SlidersHorizontalIcon : DashboardSquareEditIcon
+                  }
                   strokeWidth={open ? 2.2 : 1.8}
                 />
               </motion.span>
             </AnimatePresence>
           </MotionConfig>
-          <span className="scn-edit-label">
-            {t(open ? "widgets.done" : "homeLayout.scenes.editScene")}
-          </span>
+          <span className="scn-edit-label">{t(open ? "widgets.done" : editKey)}</span>
         </ActionButton>
         <p role="status" aria-live="polite" className="sr-only">
           {t("homeLayout.scenes.opened", { scene: nameOf(current) })}
@@ -313,6 +303,7 @@ export function HomeScenes({ env }) {
         scenes={scenes}
         panel={panel}
         panelSide={side}
+        kadran={kadran}
       />
     </>
   )

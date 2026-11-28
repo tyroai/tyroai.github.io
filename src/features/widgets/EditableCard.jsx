@@ -76,6 +76,9 @@ export function EditableCard({
       onChange: () => actions.twin(item.id, ctl),
     }
   const zone = item.zone
+  // Boy (Kadran): Küçük (dar) · Orta (geniş) · Büyük (geniş, iki sıra). Kadran kartının kendi boyu var.
+  const size = item.wide ? (item.tall ? "l" : "m") : "s"
+  const sized = layout.sizes && zone !== "left" && !CATALOG[shown]?.kadran && !single
   const zones = layout.zones
   const z = zones.indexOf(zone)
   const inZone = layout.items.filter((x) => x.zone === zone)
@@ -107,6 +110,8 @@ export function EditableCard({
       }
       exit={reduce ? undefined : { opacity: 0, scale: 0.96 }}
       data-widget-slot={item.id}
+      data-wide={item.wide ? "" : undefined}
+      data-size={layout.sizes ? size : undefined}
       data-tour={layout.tour?.[shown]}
       className={cn("min-w-0", spanOf(zone, item.wide))}
     >
@@ -167,11 +172,12 @@ export function EditableCard({
           <CardHandle
             name={name(shown)}
             info={t(`widgets.info.${shown}`)}
-            looks={looksOf(shown)}
+            looks={layout.fixedLook ? [] : looksOf(shown)}
             look={look}
             onLook={(value) => actions.look(shown, value)}
             onHeader={toHeader ? () => actions.toHeader(item.id) : null}
             toggle={toggle("handle")}
+            size={sized ? { value: size, onSize: (v) => actions.size(item.id, v) } : null}
           />
         )}
         {list.length > 1 && !asked && (
@@ -209,7 +215,7 @@ export function EditableCard({
               canUnstack={list.length > 1}
               canHeader={toHeader}
               onHeader={() => actions.toHeader(item.id)}
-              looks={looksOf(shown)}
+              looks={layout.fixedLook ? [] : looksOf(shown)}
               look={look}
               onLook={(value) => actions.look(shown, value)}
               onMove={(step) => actions.step(item.id, step)}
@@ -218,6 +224,8 @@ export function EditableCard({
               onUnstack={() => actions.unstack(item.id)}
               onRemove={() => actions.remove(item.id)}
               toggle={toggle("twin")}
+              size={sized ? size : null}
+              onSize={sized ? (v) => actions.size(item.id, v) : null}
             />
           </div>
         )}

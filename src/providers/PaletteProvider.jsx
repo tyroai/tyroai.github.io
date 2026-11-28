@@ -10,6 +10,13 @@ import { isRmPath } from "@/lib/rm/paths"
 const RM_STORAGE_KEY = "tyro-rm-palette"
 export const RM_DEFAULT_PALETTE = "midnight"
 
+// Paletin türü (düz · degrade): degrade paletlerde bazı yüzeyler (Anasayfa'nın CANLI rozeti)
+// rampayı gösterir; düz palette tek renk kalır.
+function applyPalette(id) {
+  document.documentElement.setAttribute("data-palette", id)
+  document.documentElement.setAttribute("data-palette-group", getPalette(id).group)
+}
+
 /**
  * The login page always wears the app's default palette (Insta),
  * whatever palette the user picked inside the app.
@@ -57,28 +64,28 @@ export function PaletteProvider({ children }) {
   const pinned = pathname === LOGIN_PATH || isPublicPage(pathname) ? LOGIN_PALETTE : null
 
   useEffect(() => {
-    const id = pinned ?? palette
-    document.documentElement.setAttribute("data-palette", id)
-    // Paletin türü (düz · degrade): degrade paletlerde bazı yüzeyler (Anasayfa'nın CANLI rozeti)
-    // rampayı gösterir; düz palette tek renk kalır.
-    document.documentElement.setAttribute("data-palette-group", getPalette(id).group)
+    applyPalette(pinned ?? palette)
   }, [palette, pinned])
 
   // Yalnız kullanıcının seçimi yazılır (`lib/paletteStorage`): seçmemiş olan varsayılanı izler;
   // giriş sayfasının çivili paleti de hiç yazılmaz.
   const setPalette = useCallback(
     (id) => {
+      // Seçim anında uygulanır: renkleri JS'te okuyan (Kadran'ın SVG degradeleri) yeni çizimde
+      // yeni paleti görsün — efekt çocuklardan SONRA koşar, onlar eski renkleri okurdu.
       if (inRm) {
         const next = VALID.has(id) ? id : RM_DEFAULT_PALETTE
+        if (!pinned) applyPalette(next)
         setRmPalette(next)
         saveChoice(window.localStorage, RM_STORAGE_KEY, next)
       } else {
         const next = VALID.has(id) ? id : DEFAULT_PALETTE
+        if (!pinned) applyPalette(next)
         setAiPalette(next)
         saveChoice(window.localStorage, PALETTE_KEY, next)
       }
     },
-    [inRm],
+    [inRm, pinned],
   )
   const setWordColor = useCallback((id) => {
     const next = VALID.has(id) ? id : WORD_CORPORATE

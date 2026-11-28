@@ -1,9 +1,8 @@
 import { useEffect, useState } from "react"
 import { useMsal } from "@azure/msal-react"
 import { useAgentAccess } from "@/hooks/useAgentAccess"
-import { useIsInGroup } from "@/hooks/useIsInGroup"
+import { useIsAppAdmin } from "@/hooks/useAuthorizations"
 import { isMsalConfigured } from "@/lib/msal"
-import { ADMIN_GROUP_ID } from "@/lib/constants"
 import { loadChatSession } from "@/lib/chatSession"
 import { WARM_START } from "@/lib/warmStartPolicy"
 import {
@@ -70,7 +69,7 @@ export function WarmStart() {
   // değerli: `true` üye, `false` değil, `undefined` henüz çözülmedi. Kapı
   // KATI `=== true`: çözülmemiş bir cevabı "üye" saymak, ısıtmayı yetkisiz
   // kullanıcıda da başlatırdı (fail-closed).
-  const isAdmin = useIsInGroup(ADMIN_GROUP_ID)
+  const isAdmin = useIsAppAdmin()
   const upn = norm(accounts[0]?.username)
   const { locale } = useLocale()
 

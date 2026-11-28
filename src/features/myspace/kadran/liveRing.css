@@ -1,0 +1,46 @@
+/* Süren işin kalan süre halkası (`LiveRing`): alt çubukta simge kutusunun yerinde, aynı boy (32 px). Renk türün tonu; kalan oran
+   azaldıkça (`--left` 1 → 0) ton griye doğru solar. Dakikada bir adım, 600 ms yumuşak geçiş. */
+.kd-live {
+  --tone: var(--kd-meet);
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+}
+.kd-live[data-kind="focus"] {
+  --tone: var(--kd-focus);
+}
+.kd-live svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  rotate: -90deg;
+}
+.kd-live circle {
+  fill: none;
+  stroke-width: 2.6;
+}
+.kd-live-trk {
+  stroke: color-mix(in oklab, var(--kd-ink) 9%, transparent);
+}
+.kd-live-on {
+  stroke: color-mix(in oklab, var(--tone) calc(40% + var(--left, 1) * 60%), var(--kd-muted));
+  stroke-linecap: round;
+  transition:
+    stroke-dashoffset 600ms cubic-bezier(0.23, 1, 0.32, 1),
+    stroke 600ms ease;
+}
+.kd-live-n {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--kd-ink);
+}
+@media (prefers-reduced-motion: reduce) {
+  .kd-live-on {
+    transition: none;
+  }
+}

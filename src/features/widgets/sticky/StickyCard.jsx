@@ -22,7 +22,7 @@ import { useLocale } from "@/hooks/useLocale"
 import { formatAgo } from "@/lib/date"
 import { whatsAppText, whatsAppUrl } from "@/lib/onenote/onenoteWhatsApp"
 import { showResultToast } from "@/lib/refreshToast"
-import { noteBody, noteTitle, STICKY_SECTION, teamsShareUrl } from "./lib/stickyNotes"
+import { noteBody, noteTitle, STICKY_SECTION, teamsShareUrl } from "@/lib/sticky/stickyNotes"
 import { ColorDots } from "./ColorDots"
 
 const ITEM = "gap-2.5 pointer-coarse:min-h-11"

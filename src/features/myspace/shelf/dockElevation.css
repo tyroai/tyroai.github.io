@@ -1,0 +1,37 @@
+/* Sohbet çubuğunun kabarması (`homeCommand.css` › `.hcd`): üç hâl. Dinlenirken yalnız yakın gölge
+   (kabukta); üstüne gelince yüzen gölgenin bir kısmı; yazarken (odakta) ve dinlerken tamamı, çubuk
+   2 px yükselir ve paletin ince ışığı kenarı sarar. Derin gölge ayrı katmanda (`::after`) ve yalnız
+   saydamlığı değişir: bulanık camın kendisi her karede yeniden boyanmaz. */
+.hcd::after {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  box-shadow:
+    0 0 2rem -0.375rem rgb(24 16 48 / 0.2),
+    0 2px 5px rgb(0 0 0 / 0.07),
+    0 14px 30px -10px rgb(24 16 48 / 0.26),
+    0 36px 70px -26px rgb(24 16 48 / 0.46);
+  content: "";
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 220ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.dark .hcd::after {
+  box-shadow:
+    0 12px 26px -10px rgb(0 0 0 / 0.55),
+    0 34px 68px -22px rgb(0 0 0 / 0.85);
+}
+@media (hover: hover) {
+  .hcd:hover::after {
+    opacity: 0.45;
+  }
+}
+.hcd:focus-within::after,
+.hcd:has([data-listening])::after {
+  opacity: 1;
+}
+.hcd:focus-within,
+.hcd:has([data-listening]) {
+  transform: translateY(-2px);
+}

@@ -32,15 +32,15 @@ import { signedHtml, useSignedFormSend } from "./useSignedFormSend"
  * başkasını seçebilir. Alana bir kez dokunulunca yönetici bir daha
  * yazılmaz (`editedTo`): geç gelen cevap kişinin seçimini ezmesin.
  */
-export function SignFormDialog({ att, name, onClose, sign = true }) {
+export function SignFormDialog({ att, name, onClose, onSent, sign = true }) {
   return (
     <Dialog open={Boolean(att)} onOpenChange={(o) => !o && onClose()}>
-      {att && <Body att={att} name={name} onClose={onClose} sign={sign} />}
+      {att && <Body att={att} name={name} onClose={onClose} onSent={onSent} sign={sign} />}
     </Dialog>
   )
 }
 
-function Body({ att, name, onClose, sign }) {
+function Body({ att, name, onClose, onSent, sign }) {
   const { t } = useLocale()
   const suggestions = useRecentPeople(true)
   const manager = useMyManager(true)
@@ -64,7 +64,16 @@ function Body({ att, name, onClose, sign }) {
   )
   // Dosya adında sicil yerine ad soyad (PDF eki ve başlıktaki ad aynı).
   const fileName = personalFileName(name, me?.fullName || me?.name)
-  const { phase, error, send } = useSignedFormSend({ att, name: fileName, onDone: onClose, sign })
+  // Gönderim bitince: çağıran haber alır (izin formu "gönderildi" sayılır), pencere kapanır.
+  const { phase, error, send } = useSignedFormSend({
+    att,
+    name: fileName,
+    onDone: () => {
+      onSent?.()
+      onClose()
+    },
+    sign,
+  })
 
   // Önizleme: gidecek PDF'in kâğıt hâli; imza yoksa imzanın geleceği yer işaretli.
   const preview = useMemo(() => {

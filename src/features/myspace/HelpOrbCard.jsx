@@ -49,7 +49,12 @@ export function HelpOrbCard({ className, anchorRef, scene = null, ctx = null }) 
   const [live, setLive] = useState(false)
   const hostRef = useRef(null)
   const titleRef = useRef(null)
-  const label = t("myspace.help.title")
+  // Kişinin kendi doğum günü sahnesinde başlık kutlamayla açılır.
+  const label = t(
+    scene?.scene === "birthday" || scene?.scene === "both"
+      ? "myspace.help.titleBirthday"
+      : "myspace.help.title",
+  )
   // İlk açılışta küre dışarıdan zıplar (1,5 sn), ardından başlık harf harf yazılır.
   const intro = useIntroOnce("help-orb")
   const colleagues = useCircleCelebrations()

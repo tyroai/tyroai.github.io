@@ -59,6 +59,67 @@
   --text-eyebrow--letter-spacing: 0.12em;
 }
 
+:root {
+  --tone-meeting: #3b82f6;
+  --tone-meeting-bg: #dcebff;
+  --tone-meeting-ink: #1e4b8f;
+  --tone-focus: #6d5df5;
+  --tone-focus-bg: #e6e3ff;
+  --tone-focus-ink: #3d33a1;
+  --tone-task: #f59e0b;
+  --tone-task-bg: #ffe8cf;
+  --tone-task-ink: #8a4b0f;
+  --tone-leave: #10b981;
+  --tone-leave-bg: #d5f2e5;
+  --tone-leave-ink: #12603e;
+  --tone-team-leave: #14b8a6;
+  --tone-team-leave-bg: #ddf1ee;
+  --tone-team-leave-ink: #1e5a52;
+  --tone-celebration: #ec4899;
+  --tone-celebration-bg: #ffe1ec;
+  --tone-celebration-ink: #8c1d4a;
+  --tone-holiday: #8b5cf6;
+  --tone-holiday-bg: #eee5ff;
+  --tone-holiday-ink: #5b21b6;
+  --tone-trip: #eab308;
+  --tone-trip-bg: #fff2c6;
+  --tone-trip-ink: #6e5200;
+  --tone-suggest: #e3a257;
+  --tone-suggest-bg: #fff4e6;
+  --tone-suggest-ink: #8a4b0f;
+  --tone-warn: #d97706;
+  --tone-warn-bg: #fef3c7;
+  --tone-warn-ink: #92400e;
+  --tone-danger: #ef4444;
+  --tone-danger-bg: #fee2e2;
+  --tone-danger-ink: #b91c1c;
+}
+
+.dark {
+  --tone-meeting-bg: color-mix(in oklab, #3b82f6 22%, transparent);
+  --tone-meeting-ink: color-mix(in oklab, #3b82f6 30%, white);
+  --tone-focus-bg: color-mix(in oklab, #6d5df5 22%, transparent);
+  --tone-focus-ink: color-mix(in oklab, #6d5df5 30%, white);
+  --tone-task-bg: color-mix(in oklab, #f59e0b 22%, transparent);
+  --tone-task-ink: color-mix(in oklab, #f59e0b 30%, white);
+  --tone-leave-bg: color-mix(in oklab, #10b981 22%, transparent);
+  --tone-leave-ink: color-mix(in oklab, #10b981 30%, white);
+  --tone-team-leave-bg: color-mix(in oklab, #14b8a6 22%, transparent);
+  --tone-team-leave-ink: color-mix(in oklab, #14b8a6 30%, white);
+  --tone-celebration-bg: color-mix(in oklab, #ec4899 22%, transparent);
+  --tone-celebration-ink: color-mix(in oklab, #ec4899 30%, white);
+  --tone-holiday-bg: color-mix(in oklab, #8b5cf6 22%, transparent);
+  --tone-holiday-ink: color-mix(in oklab, #8b5cf6 30%, white);
+  --tone-trip-bg: color-mix(in oklab, #eab308 22%, transparent);
+  --tone-trip-ink: color-mix(in oklab, #eab308 30%, white);
+  --tone-suggest-bg: color-mix(in oklab, #e3a257 22%, transparent);
+  --tone-suggest-ink: color-mix(in oklab, #e3a257 30%, white);
+  --tone-warn-bg: color-mix(in oklab, #d97706 22%, transparent);
+  --tone-warn-ink: color-mix(in oklab, #d97706 30%, white);
+  --tone-danger-bg: color-mix(in oklab, #ef4444 22%, transparent);
+  --tone-danger-ink: color-mix(in oklab, #ef4444 30%, white);
+}
+
 @media (max-width: 1023px) {
   :root {
     --spacing-gutter: 1.5rem;

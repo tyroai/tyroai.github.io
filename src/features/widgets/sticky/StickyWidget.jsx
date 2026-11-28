@@ -22,7 +22,7 @@ import {
   loadStickyNotes,
   removeStickyNote,
   useStickyNotes,
-} from "./stickyStore"
+} from "@/lib/sticky/stickyStore"
 import "./sticky.css"
 
 /**

@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils"
 import { CoachTour } from "@/components/tour/CoachTour"
 import { countText } from "../kinds"
 import { NarrateChips } from "./NarrateChips"
-import { NarrateField } from "./NarrateField"
+import { NarrateField } from "@/components/narrate/NarrateField"
 import { useNarrate } from "./useNarrate"
 
 const KINDS = ["leave", "advance", "expense"]

@@ -61,7 +61,7 @@ import { KIND_ORDER, hasIdIn, latestIdIn, sinceIn, visibleIn } from "./changelog
  *   route     opsiyonel — kaydın ANLATTIĞI sayfa, bir bağlantı değil. Kayıt
  *             bir sayfayı anlatıyor ama götürecek bir yeri yoksa (`to`suz)
  *             bu alan onu o sayfanın kapısına bağlar.
- *   audience  "admins" → yalnız yöneticiler (ADMIN_GROUP_ID üyeleri)
+ *   audience  "admins" → yalnız uygulama yöneticileri (Güvenlik › Yetkiler)
  *
  * ⚠️ **PENCERE İLE SAYFANIN İŞ BÖLÜMÜ** (tyrotrade'den, 2026-09-17):
 pencere bir KESİNTİ, sayfa bir REFERANS. Kesintide yalnız manşet ve brief

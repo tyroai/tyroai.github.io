@@ -1,13 +1,10 @@
 /**
  * "KİMİN ADINA" — kişinin masraf girebileceği kişiler (saf). Kaynak İK MCP'sinin
- * `list_expense_owners`ıyla aynı tablo: `mserp_tryaiexpensedelegationentities`, `delegatedemail`
- * = kişinin e-postası, şirket `hrms`. Satır, yetkiyi VEREN kişiyi (`delegatingemail`) taşır.
- * Süresi dolmuş ya da henüz başlamamış yetki listeye girmez: ERP o kişi adına masrafı reddeder.
+ * `list_expense_owners`ıyla aynı tablo, görevli okur (`api/lib/selfServiceExpense.js`):
+ * `delegatedemail` = kişinin e-postası, şirket `hrms`. Satır, yetkiyi VEREN kişiyi
+ * (`delegatingemail`) taşır. Süresi dolmuş ya da henüz başlamamış yetki listeye girmez: ERP o kişi
+ * adına masrafı reddeder.
  */
-
-export const DELEGATION_SET = "mserp_tryaiexpensedelegationentities"
-export const DELEGATION_SELECT =
-  "mserp_delegatingemail,mserp_tryadusername,mserp_fromdateutc,mserp_todateutc"
 
 const lower = (s) =>
   String(s ?? "")
@@ -19,13 +16,13 @@ const OPEN_END = "1901"
 /** Yetki şu an geçerli mi (`from` ≤ şimdi ≤ `to`; bitişsiz yetki süresiz). */
 export function isActiveDelegation(row, now = new Date()) {
   const iso = now.toISOString()
-  const from = row?.mserp_fromdateutc
-  const to = row?.mserp_todateutc
+  const from = row?.from
+  const to = row?.to
   if (from && from > iso) return false
   return !to || to < OPEN_END || to >= iso
 }
 
-/** "timur.karaman" → "Kerem Aydın" — ad okunamazsa gösterilecek yedek. */
+/** "ali.veli" → "Ali Veli" — ad okunamazsa gösterilecek yedek. */
 export function nameFromAlias(alias) {
   return String(alias ?? "")
     .split("@")[0]
@@ -56,18 +53,11 @@ export function ownersFromDelegations(rows, { self = [], names = {}, now = new D
   const mine = new Set(self.map(lower))
   const seen = new Map()
   for (const r of rows ?? []) {
-    const email = String(r?.mserp_delegatingemail ?? "").trim()
+    const email = String(r?.delegator ?? "").trim()
     const key = lower(email)
     if (!key || mine.has(key) || seen.has(key) || !isActiveDelegation(r, now)) continue
-    const name = names[key] || nameFromAlias(r.mserp_tryadusername || email)
+    const name = names[key] || nameFromAlias(r.adUser || email)
     seen.set(key, { email: key, name })
   }
   return [...seen.values()].sort((a, b) => a.name.localeCompare(b.name, "tr"))
-}
-
-/** Yetki süzgeci: kişinin e-posta adlarından biri ve İK şirketi (`hrms`). */
-export function delegationFilter(aliases) {
-  const quote = (v) => `'${String(v).replace(/'/g, "''")}'`
-  const who = aliases.map((a) => `mserp_delegatedemail eq ${quote(a)}`).join(" or ")
-  return `(${who}) and mserp_dataareaid1 eq 'hrms'`
 }

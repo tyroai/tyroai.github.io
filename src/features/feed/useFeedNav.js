@@ -1,6 +1,5 @@
 import { useSearchParams } from "react-router-dom"
 import { useMsal } from "@azure/msal-react"
-import { restoreFilesParams, stashFilesParams } from "@/lib/filesNav"
 import { sourceForTag } from "@/lib/feedPolicy"
 import { markOpened } from "@/features/feed/lib/forYouSession"
 import { FEED_SECTIONS, PERSONAL } from "./feedSections"
@@ -61,11 +60,7 @@ export function useFeedNav() {
   }
   /** Bölüm adresten okunur, adrese yazılır; tanınmayan değer sessizce Popüler'e düşer. */
   function setSection(next) {
-    // Dosyalarım'ın f* parametreleri başka bölümde adreste durmaz; dönünce geri gelir
-    // (`lib/filesNav.js`, yalnız bellekte).
-    let p = new URLSearchParams(params)
-    if (section === "docs" && next !== "docs") p = stashFilesParams(p)
-    if (next === "docs" && section !== "docs") p = restoreFilesParams(p)
+    const p = new URLSearchParams(params)
     if (section === "important" && next !== "important") p.delete("mark")
     if (next === "agenda") p.delete("sec")
     else p.set("sec", next)

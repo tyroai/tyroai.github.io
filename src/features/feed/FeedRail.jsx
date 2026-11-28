@@ -269,7 +269,7 @@ export function CelebrationPeople({ kind, people }) {
             {/* ⚠️ SATIR ARTIK TIKLANIR — kişi kartını açar (2026-10-02). Eski
                 "açılacak bir şey yok, tıklanmaz" kuralının gerekçesi kalktı:
                 açılacak şey kişinin kendisi. Kart adresle (İK kütüğünün
-                `mserp_mail`i) dizine sorar ve kutlama düğmesi bağlamdan gelir. */}
+                `mail`i) dizine sorar ve kutlama düğmesi bağlamdan gelir. */}
             <PersonPopover
               person={{ name: person.name, address: person.mail, title: person.title }}
               side="left"

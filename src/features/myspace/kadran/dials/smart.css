@@ -1,0 +1,323 @@
+/* Akıllı (Jarvis) kadran. Yüzün kendi kutusu yok: kadran kartın zemininde durur. Renkler yüzün
+   değişkenlerinde (açık: mavi çizgiler; koyu: camgöbeği); kurallar bir kez yazılır. */
+.kd-dial[data-face="jarvis"] .kd-face {
+  display: none;
+}
+.kd-dial[data-face="jarvis"] {
+  --jv-a: rgb(47 111 214);
+  --jv-a-hi: rgb(47 111 214);
+  --jv-tk: rgb(47 111 214 / 0.22);
+  --jv-tk-m: rgb(47 111 214 / 0.38);
+  --jv-tk-h: rgb(30 80 170 / 0.72);
+  --jv-hl: rgb(40 80 150 / 0.85);
+  --jv-r1: rgb(47 111 214 / 0.28);
+  --jv-r2: rgb(47 111 214 / 0.38);
+  --jv-r3: rgb(47 111 214 / 0.34);
+  --jv-trk: rgb(47 111 214 / 0.07);
+  --jv-glow: drop-shadow(0 0 1.5px rgb(47 111 214 / 0.22));
+  --jv-now-glow: drop-shadow(0 0 2px rgb(47 111 214 / 0.5));
+  --jv-dot: rgb(47 111 214);
+  --jv-dot-line: white;
+  --jv-c0-fill: rgb(47 111 214 / 0.035);
+  --jv-c0-line: rgb(47 111 214 / 0.2);
+  --jv-c1-line: rgb(47 111 214 / 0.42);
+  --jv-ink: var(--kd-ink);
+  --jv-cap: rgb(38 94 190);
+  --jv-wave: rgb(47 111 214);
+  --jv-bead-line: white;
+  --jv-bead-w: 1.6;
+}
+.dark .kd-dial[data-face="jarvis"] {
+  --jv-a: rgb(108 201 255);
+  --jv-a-hi: rgb(159 224 255);
+  --jv-tk: rgb(108 201 255 / 0.26);
+  --jv-tk-m: rgb(108 201 255 / 0.45);
+  --jv-tk-h: rgb(150 220 255 / 0.85);
+  --jv-hl: rgb(160 215 255 / 0.72);
+  --jv-r1: rgb(108 201 255 / 0.32);
+  --jv-r2: rgb(108 201 255 / 0.5);
+  --jv-r3: rgb(108 201 255 / 0.45);
+  --jv-trk: rgb(108 201 255 / 0.08);
+  --jv-glow: drop-shadow(0 0 2px rgb(108 201 255 / 0.4));
+  --jv-now-glow: drop-shadow(0 0 2px rgb(108 201 255 / 0.6));
+  --jv-dot: white;
+  --jv-dot-line: transparent;
+  --jv-c0-fill: rgb(108 201 255 / 0.04);
+  --jv-c0-line: rgb(108 201 255 / 0.3);
+  --jv-c1-line: rgb(108 201 255 / 0.55);
+  --jv-ink: rgb(234 247 255);
+  --jv-cap: rgb(108 201 255 / 0.82);
+  --jv-wave: rgb(108 201 255);
+  --jv-bead-line: rgb(255 255 255 / 0.7);
+  --jv-bead-w: 1.2;
+}
+
+/* ── Çentikler, rakamlar, süs halkaları ── */
+.kd-dial[data-face="jarvis"] .jv-tk {
+  stroke: var(--jv-tk);
+  stroke-width: 0.9;
+}
+.kd-dial[data-face="jarvis"] .jv-tk.m {
+  stroke: var(--jv-tk-m);
+  stroke-width: 1.1;
+}
+.kd-dial[data-face="jarvis"] .jv-tk.h {
+  stroke: var(--jv-tk-h);
+  stroke-width: 1.6;
+}
+.kd-dial[data-face="jarvis"] .jv-hl {
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  fill: var(--jv-hl);
+  text-anchor: middle;
+  dominant-baseline: central;
+  font-variant-numeric: tabular-nums;
+}
+.kd-dial[data-face="jarvis"] .jv-rot {
+  fill: none;
+  transform-box: view-box;
+  transform-origin: 0 0;
+}
+.kd-dial[data-face="jarvis"] .jv-rot.r1 {
+  stroke: var(--jv-r1);
+  stroke-width: 0.8;
+  stroke-dasharray: 1 5;
+  animation: kd-jv-spin 140s linear infinite;
+}
+.kd-dial[data-face="jarvis"] .jv-rot.r2 {
+  animation: kd-jv-spin 100s linear infinite reverse;
+}
+.kd-dial[data-face="jarvis"] .jv-rot.r2 path {
+  fill: none;
+  stroke: var(--jv-r2);
+  stroke-width: 1.4;
+  stroke-linecap: round;
+}
+.kd-dial[data-face="jarvis"] .jv-rot.r3 {
+  stroke: var(--jv-r3);
+  stroke-width: 0.8;
+  stroke-dasharray: 1.5 3.5;
+  animation: kd-jv-spin 48s linear infinite;
+}
+.kd-dial[data-face="jarvis"] .jv-trk {
+  fill: none;
+  stroke: var(--jv-trk);
+}
+@keyframes kd-jv-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ── Gün: yaylar, noktalar, süpürge ── */
+.kd-dial[data-face="jarvis"] .jv-data .arc {
+  filter: var(--jv-glow);
+}
+.kd-dial[data-face="jarvis"] .bead-c {
+  stroke: var(--jv-bead-line);
+  stroke-width: var(--jv-bead-w);
+}
+.kd-dial[data-face="jarvis"] .now-ghost :is(line, circle) {
+  stroke: var(--jv-a-hi);
+  fill: var(--jv-a-hi);
+}
+.kd-dial[data-face="jarvis"] .now-ghost circle {
+  stroke: none;
+}
+/* Süpürge dakikada bir döner: geçişle akar, parmakla gezerken parmağı 1:1 izler. */
+.kd-dial[data-face="jarvis"] .jv-sweep {
+  transform-box: view-box;
+  transform-origin: 0 0;
+  transition: transform 900ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.kd-dial[data-face="jarvis"][data-dragging] .jv-sweep {
+  transition: none;
+}
+.kd-dial[data-face="jarvis"] .jv-sw {
+  fill: var(--jv-a);
+}
+.kd-dial[data-face="jarvis"] .jv-now {
+  stroke: var(--jv-a-hi);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  filter: var(--jv-now-glow);
+}
+.kd-dial[data-face="jarvis"] .jv-now-d {
+  fill: var(--jv-dot);
+  stroke: var(--jv-dot-line);
+  stroke-width: 1.6;
+  filter: var(--jv-now-glow);
+}
+
+/* ── Çekirdek ── */
+.kd-dial[data-face="jarvis"] .jv-c0 {
+  fill: var(--jv-c0-fill);
+  stroke: var(--jv-c0-line);
+  stroke-width: 7;
+  opacity: 0.5;
+  animation: kd-jv-pulse 6s ease-in-out infinite;
+}
+@keyframes kd-jv-pulse {
+  50% {
+    opacity: 1;
+  }
+}
+.kd-dial[data-face="jarvis"] .jv-c1 {
+  fill: url(#kd-jv-core);
+  stroke: var(--jv-c1-line);
+  stroke-width: 1.2;
+}
+.dark .kd-dial[data-face="jarvis"] .jv-c1 {
+  fill: rgb(10 18 30 / 0.75);
+}
+.kd-dial[data-face="jarvis"] .jv-nuc {
+  transform-box: view-box;
+  transform-origin: 0 0;
+  animation: kd-jv-nuc 4.5s ease-in-out infinite;
+}
+@keyframes kd-jv-nuc {
+  50% {
+    opacity: 0.65;
+    transform: scale(0.94);
+  }
+}
+.kd-dial[data-face="jarvis"] .jv-nuc-0 {
+  stop-color: rgb(47 111 214 / 0.22);
+}
+.kd-dial[data-face="jarvis"] .jv-nuc-1 {
+  stop-color: rgb(47 111 214 / 0.07);
+}
+.kd-dial[data-face="jarvis"] .jv-nuc-2 {
+  stop-color: rgb(47 111 214 / 0);
+}
+.dark .kd-dial[data-face="jarvis"] .jv-nuc-0 {
+  stop-color: rgb(108 201 255 / 0.42);
+}
+.dark .kd-dial[data-face="jarvis"] .jv-nuc-1 {
+  stop-color: rgb(108 201 255 / 0.12);
+}
+.dark .kd-dial[data-face="jarvis"] .jv-nuc-2 {
+  stop-color: rgb(108 201 255 / 0);
+}
+/* Işınsal dalga: çizgi başına 4,8 sn, halka 90 sn'de döner (yavaş: dinlenmiş, düşünen bir çekirdek). */
+.kd-dial[data-face="jarvis"] .jv-wave {
+  transform-box: view-box;
+  transform-origin: 0 0;
+  animation: kd-jv-spin 90s linear infinite;
+}
+.kd-dial[data-face="jarvis"] .jv-wave line {
+  stroke: var(--jv-wave);
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  opacity: 0.28;
+  animation: kd-jv-wave 4.8s ease-in-out infinite;
+  animation-delay: calc(var(--i) * -75ms);
+}
+@keyframes kd-jv-wave {
+  0%,
+  100% {
+    opacity: 0.22;
+  }
+  12% {
+    opacity: 1;
+  }
+  30% {
+    opacity: 0.35;
+  }
+}
+.kd-dial[data-face="jarvis"] .jv-time {
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  fill: var(--jv-ink);
+  text-anchor: middle;
+  dominant-baseline: central;
+  font-variant-numeric: tabular-nums;
+}
+.kd-dial[data-face="jarvis"] .jv-stat {
+  font-size: 5.6px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  fill: var(--jv-cap);
+  text-anchor: middle;
+}
+
+/* ── Köşe göstergeleri ── */
+.kd-dial[data-face="jarvis"] .jv-ro-l {
+  font-size: 7.6px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  fill: var(--jv-cap);
+}
+.kd-dial[data-face="jarvis"] .jv-ro-v {
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  fill: var(--jv-ink);
+  font-variant-numeric: tabular-nums;
+}
+/* Arapçada harf aralığı bağlantıyı koparır; harfler Latinden küçük görünür, bir tık büyük. */
+.kd-dial[data-face="jarvis"] :is(.jv-ro-l, .jv-stat):lang(ar) {
+  letter-spacing: 0;
+}
+.kd-dial[data-face="jarvis"] .jv-ro-l:lang(ar) {
+  font-size: 9.4px;
+  transform: translateY(-1.5px);
+}
+.kd-dial[data-face="jarvis"] .jv-stat:lang(ar) {
+  font-size: 7.2px;
+}
+.kd-dial[data-face="jarvis"] .jv-read {
+  pointer-events: none;
+}
+
+/* ── Koyu tema: rozetler koyu cam ── */
+.dark .kd-dial[data-face="jarvis"] :is(.badge-c, .night-bd rect, .night-mk circle) {
+  fill: rgb(11 24 38);
+}
+.dark .kd-dial[data-face="jarvis"] .badge-n {
+  fill: rgb(245 196 107);
+}
+.dark .kd-dial[data-face="jarvis"] .night-bd text {
+  fill: rgb(159 224 255);
+}
+
+/* ── Açılış: çentikler sırayla belirir, çekirdek hafifçe büyüyerek gelir (bir kez) ── */
+.kd-dial[data-face="jarvis"] .jv-tk {
+  animation: kd-jv-in 700ms cubic-bezier(0.23, 1, 0.32, 1) backwards;
+  animation-delay: calc(var(--i) * 4ms);
+}
+.kd-dial[data-face="jarvis"] :is(.jv-trk, .jv-data) {
+  animation: kd-jv-in 700ms cubic-bezier(0.23, 1, 0.32, 1) 250ms backwards;
+}
+.kd-dial[data-face="jarvis"] .jv-core {
+  transform-box: view-box;
+  transform-origin: 0 0;
+  animation: kd-jv-core-in 800ms cubic-bezier(0.23, 1, 0.32, 1) 150ms backwards;
+}
+@keyframes kd-jv-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes kd-jv-core-in {
+  from {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kd-dial[data-face="jarvis"]
+    :is(.jv-rot, .jv-c0, .jv-wave, .jv-nuc, .jv-tk, .jv-trk, .jv-data, .jv-core),
+  .kd-dial[data-face="jarvis"] .jv-wave line {
+    animation: none;
+  }
+  .kd-dial[data-face="jarvis"] .jv-wave line {
+    opacity: 0.5;
+  }
+  .kd-dial[data-face="jarvis"] .jv-sweep {
+    transition: none;
+  }
+}

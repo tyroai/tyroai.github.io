@@ -18,7 +18,5 @@ export function warningCount(info) {
 
 /**
  * Dikkat isteyen şeylerin sayısı: eksik alanlar (gönderimi engeller) ve uyarılar (engellemez).
- * Telefonun alt şeridindeki ayrıntı düğmesi sıfırsa ⓘ, değilse sarı uyarı simgesi ve bu sayıyı
- * gösterir (`ExpenseDetails`).
  */
 export const attentionCount = (info) => info.missing.length + warningCount(info)

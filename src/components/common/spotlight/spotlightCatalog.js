@@ -3,6 +3,7 @@ import "@/lib/i18n/selfService"
 import "@/lib/i18n/cmd"
 import AiArtIcon from "@hugeicons/core-free-icons/AiArtIcon"
 import AiChat02Icon from "@hugeicons/core-free-icons/AiChat02Icon"
+import ContactBookIcon from "@hugeicons/core-free-icons/ContactBookIcon"
 import Add01Icon from "@hugeicons/core-free-icons/Add01Icon"
 import CopilotIcon from "@hugeicons/core-free-icons/CopilotIcon"
 import DashboardCircleIcon from "@hugeicons/core-free-icons/DashboardCircleIcon"
@@ -28,6 +29,7 @@ import UserCircleIcon from "@hugeicons/core-free-icons/UserCircleIcon"
 import UserMultiple02Icon from "@hugeicons/core-free-icons/UserMultiple02Icon"
 import Wallet01Icon from "@hugeicons/core-free-icons/Wallet01Icon"
 import Calendar03Icon from "@hugeicons/core-free-icons/Calendar03Icon"
+import TaskDaily01Icon from "@hugeicons/core-free-icons/TaskDaily01Icon"
 import MoneyExchange01Icon from "@hugeicons/core-free-icons/MoneyExchange01Icon"
 
 /**
@@ -65,14 +67,21 @@ export const PAGES = [
     path: "/feed",
     labelKey: "nav.feed",
     icon: AiArtIcon,
-    keys: "bildirim akış duyuru bul dosya notification feed find files",
+    keys: "bildirim akış duyuru notification feed",
   },
   {
-    id: "calendar",
-    path: "/calendar",
-    labelKey: "nav.calendar",
-    icon: Calendar03Icon,
-    keys: "takvim toplantı izin tatil doğum günü calendar meeting leave holiday birthday",
+    id: "find",
+    path: "/find",
+    labelKey: "nav.find",
+    icon: ContactBookIcon,
+    keys: "bul ara kişi ofis dosya rehber find search people office files directory",
+  },
+  {
+    id: "plan",
+    path: "/plan",
+    labelKey: "nav.plan",
+    icon: TaskDaily01Icon,
+    keys: "planlama plan hafta gün yük boşluk takvim toplantı izin tatil doğum günü planning week agenda calendar meeting leave holiday birthday",
   },
   {
     id: "todo",
@@ -100,7 +109,7 @@ export const PAGES = [
 export const DEEP = [
   {
     id: "find-people",
-    path: "/feed?sec=docs&fsrc=people",
+    path: "/find?fsrc=people",
     page: "feed",
     labelKey: "myfiles.source.people",
     parentKeys: ["nav.feed", "feed.section.docs"],
@@ -109,7 +118,7 @@ export const DEEP = [
   },
   {
     id: "find-offices",
-    path: "/feed?sec=docs&fsrc=offices",
+    path: "/find?fsrc=offices",
     page: "feed",
     labelKey: "myfiles.source.offices",
     parentKeys: ["nav.feed", "feed.section.docs"],

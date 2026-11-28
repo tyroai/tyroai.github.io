@@ -25,7 +25,7 @@ export const companyText = (t, code) =>
 export function linesTotal(lines, locale) {
   const sums = {}
   for (const { record } of lines)
-    sums[record.mserp_currency] = (sums[record.mserp_currency] ?? 0) + record.mserp_amount
+    sums[record.currency] = (sums[record.currency] ?? 0) + record.amount
   return Object.entries(sums)
     .map(([cur, v]) => formatMoney(v, cur, locale))
     .join(" + ")
@@ -34,18 +34,15 @@ export function linesTotal(lines, locale) {
 /** Bir kalemin tek satırlık özeti. */
 export function lineText(t, locale, { record, location }) {
   const parts = [
-    categoryTitle(record.mserp_costtype),
-    dayText(record.mserp_transdate, locale),
-    formatMoney(record.mserp_amount, record.mserp_currency, locale),
+    categoryTitle(record.costType),
+    dayText(record.date, locale),
+    formatMoney(record.amount, record.currency, locale),
     t(`myspace.location.${location}`),
   ]
-  if (record.mserp_trydocumentnumber)
-    parts.push(t("selfService.erp.preview.receiptNo", { value: record.mserp_trydocumentnumber }))
-  if (record.mserp_companyname && record.mserp_companyname !== record.mserp_explanation)
-    parts.push(record.mserp_companyname)
-  if (record.mserp_explanation) parts.push(record.mserp_explanation)
-  if (record.mserp_numberofpeople !== "1")
-    parts.push(t("selfService.erp.preview.people", { n: record.mserp_numberofpeople }))
+  if (record.receipt) parts.push(t("selfService.erp.preview.receiptNo", { value: record.receipt }))
+  if (record.firm && record.firm !== record.explanation) parts.push(record.firm)
+  if (record.explanation) parts.push(record.explanation)
+  if (record.people !== "1") parts.push(t("selfService.erp.preview.people", { n: record.people }))
   return parts.join(" · ")
 }
 
@@ -53,14 +50,14 @@ export function lineText(t, locale, { record, location }) {
 export function advanceFacts(t, locale, plan) {
   const r = plan.record
   return [
-    [t("selfService.erp.preview.employee"), r.mserp_email],
-    [t("selfService.field.requested"), dayText(r.mserp_requesteddate, locale)],
+    [t("selfService.erp.preview.employee"), r.email],
+    [t("selfService.field.requested"), dayText(r.date, locale)],
     [t("selfService.field.purpose"), t(`myspace.purpose.${plan.purpose}`)],
-    [t("selfService.field.location"), r.mserp_destination],
-    [t("selfService.field.targetCompany"), companyText(t, r.mserp_targetcompanyid)],
+    [t("selfService.field.location"), r.destination],
+    [t("selfService.field.targetCompany"), companyText(t, r.targetCompany)],
     [t("selfService.field.paymentMode"), t(`selfService.value.${plan.payment}`)],
     [t("selfService.field.documented"), t(`selfService.value.${plan.document}`)],
-    [t("selfService.erp.preview.note"), r.mserp_notes],
+    [t("selfService.erp.preview.note"), r.note],
   ]
 }
 
@@ -74,7 +71,7 @@ export function erpPreview(t, locale, kind, plan, extra = {}) {
     return [
       {
         label: t("selfService.field.amount"),
-        value: formatMoney(r.mserp_requestedamountcur, r.mserp_currencycode, locale),
+        value: formatMoney(r.amount, r.currency, locale),
       },
       ...advanceFacts(t, locale, plan).map(([label, value]) => ({ label, value })),
       { label: t("selfService.erp.preview.after"), value: t("selfService.erp.preview.toApproval") },
@@ -83,16 +80,17 @@ export function erpPreview(t, locale, kind, plan, extra = {}) {
   if (kind === "leave") {
     const r = plan.record
     return [
-      { label: t("selfService.erp.preview.employee"), value: r.mserp_email },
+      { label: t("selfService.erp.preview.employee"), value: r.email },
       {
         label: t("selfService.erp.preview.leaveType"),
         value: `${t(`selfService.leaveType.${plan.code}`)} (${plan.code})`,
       },
       {
         label: t("selfService.erp.preview.dates"),
-        value: `${dayText(r.mserp_startdate, locale)} – ${dayText(r.mserp_enddate, locale)}`,
+        value: `${dayText(r.start, locale)} – ${dayText(r.end, locale)}`,
       },
-      { label: t("selfService.erp.preview.note"), value: r.mserp_description },
+      ...(r.half ? [{ label: t("myspace.slot.half"), value: t(`myspace.half.${r.half}`) }] : []),
+      { label: t("selfService.erp.preview.note"), value: r.note },
       { label: t("selfService.erp.preview.after"), value: t("selfService.erp.preview.toManager") },
     ]
   }
@@ -100,7 +98,7 @@ export function erpPreview(t, locale, kind, plan, extra = {}) {
   const rows = [
     { label: t("selfService.erp.preview.owner"), value: owner },
     { label: t("selfService.erp.preview.company"), value: companyText(t, plan.company) },
-    { label: t("selfService.erp.preview.title"), value: plan.header.mserp_explanation },
+    { label: t("selfService.erp.preview.title"), value: plan.header.explanation },
     {
       label: t("selfService.erp.preview.lines", { n: plan.lines.length }),
       items: plan.lines.map((l) => lineText(t, locale, l)),

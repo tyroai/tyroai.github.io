@@ -23,7 +23,7 @@ export const strings = {
   "security.copy": "Dökümü kopyala",
   "security.copied": "Kopyalandı",
   "security.gate.appTab":
-    "Bu döküm Entra yönetici grubu üyeliğiyle açılır. Yetki yöneticisi olman diğer sekmeleri açar ama bunu açmaz — ikisi ayrı kapı.",
+    "Bu döküm uygulama yöneticilerine açılır (Güvenlik › Yetkiler'de Yönetici işaretli kişiler).",
   "security.gate.pending": "Yetki kontrol ediliyor…",
   "security.tabs.users": "Kullanıcı yetkileri",
   "security.tabs.requests": "Yetki talepleri",
@@ -42,11 +42,11 @@ export const strings = {
   "security.identity.accounts": "Tarayıcıdaki hesap sayısı",
   "security.admin": "Yönetici yetkisi",
   "security.admin.hint": "Tek kaynak Entra grup üyeliği; kişiye özel istisna listesi yok.",
-  "security.admin.group": "Yönetici grubu",
   "security.admin.member": "Bu oturum üye mi",
   "security.admin.unlocks": "Neyi açıyor",
-  "security.admin.unlocks.value": "Profilim › Katalog bölümü · sohbetteki ısıtma rozeti · bu sayfa",
-  "security.admin.itChain": "BT zinciri (yalnızca saniye sayacı)",
+  "security.admin.unlocks.value":
+    "Profilim › Katalog ve Orb · Güvenlik sayfası · Çözümler ve Pano · sohbetteki ısıtma rozeti · Yenilikler'de yöneticiye özel kayıtlar",
+  "security.admin.app": "Uygulama yöneticisi",
   "security.agents": "Asistan erişimi",
   "security.agents.hint":
     "Yönetici hiyerarşisi kilidi kaldırıldı: katalogda açık olan her asistan herkese açık.",

@@ -7,7 +7,7 @@ import { fetchLeaveSummary } from "@/lib/selfServiceApi"
 import { createSessionCache } from "@/lib/sessionCache"
 
 /**
- * "İzin bakiyem" kartının verisi. Self Servis'in tam verisi tazeyse (sayfa 5 dk içinde açıldı) o
+ * "İzin bakiyem" kartının verisi. Self Servis'in tam verisi tazeyse (sayfa 1 saat içinde açıldı) o
  * okunur, ek istek yok; tam okuma o an uçuştaysa (ör. panoda Taleplerim de var) o beklenir;
  * değilse HAFİF okuma (`fetchLeaveSummary`: çalışan + bakiye + gelecek izinler). Durum `useSelfService`inkiyle aynı: loading · ready · notFound · denied · error ·
  * signedOut. Önbellek yalnız bellekte, hesap başına, 5 dk; çıkışta silinir

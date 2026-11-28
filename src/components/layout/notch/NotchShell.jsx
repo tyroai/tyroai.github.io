@@ -1,4 +1,4 @@
-import { useId } from "react"
+import { lazy, Suspense, useId } from "react"
 import { EDGE_NOTCH_DESIGN_ATTR } from "@/lib/edgeNotchDesign"
 import { NOTCH_BLEED_REM } from "@/lib/edgeNotchGeometry"
 import { cn } from "@/lib/utils"
@@ -12,6 +12,8 @@ import { cn } from "@/lib/utils"
  */
 const SILHOUETTE =
   "M90 0 C90 42 81 49 48 58 C15 67 0 80 0 116 L0 304 C0 340 15 353 48 362 C81 371 90 378 90 420 Z"
+// Kadran kabuğu tembel: ilk CSS'e girmez; inene dek silüet düz beyaz.
+const NotchKadranSkin = lazy(() => import("./NotchKadranSkin"))
 const SILHOUETTE_W = 90
 const SILHOUETTE_H = 420
 
@@ -46,6 +48,8 @@ const SILHOUETTE_UNIT = SILHOUETTE.replace(
  *                  (3) parıltı: ağır ağır kayan sheen, silüete kırpık
  *                  (4) kenar: silüetin 1px ışık çizgisi (`non-scaling-stroke`)
  *   glass-brand  → aynı + (2b) paletin gradyan tint'i
+ *   kadran       → Anasayfa Kadran'dayken (kişinin seçimi değil): Kadran kartlarının beyaz camı,
+ *                  ışık kenarı, üstüne gelince ışık ve paletli kenar parlaması (`NotchKadranSkin`)
  *
  * ⚠️ GÖLGE NEDEN AYRI KATMAN: `filter: drop-shadow` kırpılmış bir elemanda
  * kırpmadan ÖNCE uygulanır, yani gölge de kırpılır ve dışarı hiç çıkmaz;
@@ -58,16 +62,33 @@ const SILHOUETTE_UNIT = SILHOUETTE.replace(
 export function NotchShell({ design = "palette", cardVariant, className, children, ...props }) {
   const uid = useId()
   const clipId = `notch-clip-${uid.replace(/:/g, "")}`
-  const glass = design !== "palette"
+  const kadran = design === "kadran"
+  const glass = design !== "palette" && !kadran
   const layer = { top: `-${NOTCH_BLEED_REM}rem`, height: `calc(100% + ${NOTCH_BLEED_REM * 2}rem)` }
   return (
     <div
       className={cn("notch-skin relative isolate", className)}
-      data-design={EDGE_NOTCH_DESIGN_ATTR[design] ?? "palette"}
-      data-card={glass ? undefined : cardVariant}
+      data-design={kadran ? "kadran" : (EDGE_NOTCH_DESIGN_ATTR[design] ?? "palette")}
+      data-card={glass || kadran ? undefined : cardVariant}
       {...props}
     >
-      {glass ? (
+      {kadran ? (
+        <Suspense
+          fallback={
+            <svg
+              aria-hidden="true"
+              viewBox={`0 0 ${SILHOUETTE_W} ${SILHOUETTE_H}`}
+              preserveAspectRatio="none"
+              className="pointer-events-none absolute inset-x-0 -z-10 w-full"
+              style={layer}
+            >
+              <path d={SILHOUETTE} fill="var(--card)" />
+            </svg>
+          }
+        >
+          <NotchKadranSkin path={SILHOUETTE} layer={layer} />
+        </Suspense>
+      ) : glass ? (
         <>
           <svg aria-hidden="true" className="absolute size-0">
             <defs>

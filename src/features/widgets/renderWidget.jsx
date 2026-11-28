@@ -13,11 +13,13 @@ import { HorizonWidget } from "./horizon/HorizonWidget"
 import { LeaveBalanceWidget } from "./leave/LeaveBalanceWidget"
 import { MarketWidget } from "./MarketWidget"
 import { WelcomeGate } from "./WelcomeGate"
+import { KadranGate } from "./KadranGate"
 import { OutcomesWidget } from "./OutcomesWidget"
 import { ReportDayWidget } from "./reports/ReportDayWidget"
 import { TraderWidget } from "./trader/TraderWidget"
 import { FxGate } from "./fx/FxGate"
 import { TranslateGate } from "./translate/TranslateGate"
+import { IettGate } from "./iett/IettGate"
 import { PendingMailWidget } from "./PendingMailWidget"
 import { PlannerWidget } from "./PlannerWidget"
 import { RequestsWidget } from "./requests/RequestsWidget"
@@ -55,6 +57,8 @@ export function renderWidgetFor(env) {
         )
       case "weather-plain":
         return <WeatherWidget key={id} plain weather={weather} className={className} />
+      case "tyro-kadran":
+        return <KadranGate key={id} env={env} className={className} />
       case "tyro-welcome":
         return (
           <WelcomeGate
@@ -127,6 +131,8 @@ export function renderWidgetFor(env) {
         return <FxGate key={id} className={className} />
       case "tyro-translate":
         return <TranslateGate key={id} className={className} />
+      case "tyro-iett":
+        return <IettGate key={id} ctx={ctx} className={className} />
       case "region-weather":
         return <RegionWeatherGate key={id} className={className} />
       case "saved-search":

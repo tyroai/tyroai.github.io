@@ -1,6 +1,6 @@
 /* Sahne şeridinin üç biçimi (`SceneStrip`, Profil › Görünüm'den seçilir): seçici (D, varsayılan),
-   alt çizgili sekmeler (B), yalnız simgeler (E). Ölçüler onaylanan prototipten; düzenle düğmesi
-   B ve D'de zeminsiz, E'de yalnız simge (düzenlerken hepsinde paletin dolgusu, `scenes.css`). */
+   alt çizgili sekmeler (B), yalnız simgeler (E). Ölçüler onaylanan prototipten; seçici ve düzenle
+   düğmesi B ve D'de zeminsiz (üstüne gelince kart zemini ve hafif gölgeyle kabarır), E'de yalnız simge (düzenlerken hepsinde paletin dolgusu, `scenes.css`). */
 
 /* ---------- Ortak seçenek ---------- */
 .scs-track {
@@ -125,6 +125,18 @@
 }
 
 /* ---------- D · Seçici: tek düğme + menü ---------- */
+.scn {
+  --scs-raise:
+    0 0 0 1px color-mix(in oklab, var(--foreground) 6%, transparent),
+    0 1px 2px color-mix(in oklab, var(--foreground) 6%, transparent),
+    0 6px 16px -6px color-mix(in oklab, var(--foreground) 16%, transparent);
+}
+/* Koyu temada gölge siyah kalır (ön plan tonu orada beyaz hale olurdu). */
+.dark .scn {
+  --scs-raise:
+    0 0 0 1px color-mix(in oklab, var(--foreground) 9%, transparent),
+    0 6px 16px -6px rgb(0 0 0 / 0.6);
+}
 .scs-pick {
   display: inline-flex;
   flex: none;
@@ -133,23 +145,23 @@
   min-width: 0;
   max-width: 100%;
   height: calc(var(--spacing-control) + 0.25rem);
+  /* Zeminsiz: simge sayfanın kenarıyla hizalı başlar, pay yalnız kabaran yüzey için. */
+  margin-inline-start: -0.25rem;
   padding-inline: 0.25rem 0.875rem;
   border-radius: 999px;
   background: transparent;
-  box-shadow: none;
   outline: none;
   transition:
-    background-color 160ms ease,
-    box-shadow 160ms ease,
-    transform 160ms ease;
+    background-color 180ms ease,
+    box-shadow 220ms cubic-bezier(0.23, 1, 0.32, 1);
 }
 .scs-pick:focus-visible {
   box-shadow: 0 0 0 2px color-mix(in oklab, var(--ring) 60%, transparent);
 }
+/* Kabaran yüzey (üstüne gelince ve menü açıkken): kart zemini, ince çizgi, hafif gölge. */
 .scs-pick[data-state="open"] {
   background: var(--card);
-  box-shadow: 0 6px 20px rgb(0 0 0 / 0.09);
-  transform: translateY(-1px);
+  box-shadow: var(--scs-raise);
 }
 .scs-pick-ic {
   display: grid;
@@ -234,13 +246,9 @@
   font-size: var(--text-footnote);
   font-variant-numeric: tabular-nums;
 }
-/* TYRO'nun notu seçicinin yanında sade satır: kapsül yok. */
-.scn[data-strip="picker"] .scn-auto {
-  padding-inline: 0.25rem 0;
-  background: transparent;
-}
 
-/* ---------- Düzenle düğmesi dinlenirken (B zeminsiz palet yazısı; E yalnız simge) ---------- */
+/* ---------- Düzenle düğmesi dinlenirken (B ve D zeminsiz palet yazısı; E yalnız simge) ---------- */
+.scn[data-strip="picker"] .scn-edit:not([data-editing]),
 .scn[data-strip="tabs"] .scn-edit:not([data-editing]),
 .scn[data-strip="picker"] .scn-edit:not([data-editing]) {
   background: transparent;
@@ -259,10 +267,10 @@
   .scn[data-strip="tabs"] .scs-choice:hover {
     background: color-mix(in oklab, var(--foreground) 4%, transparent);
   }
-  .scs-pick:hover {
+  .scs-pick:hover,
+  .scn[data-strip="picker"] .scn-edit:not([data-editing]):hover {
     background: var(--card);
-    box-shadow: 0 6px 18px rgb(0 0 0 / 0.08);
-    transform: translateY(-1px);
+    box-shadow: var(--scs-raise);
   }
   .scn[data-strip="tabs"] .scn-edit:not([data-editing]):hover {
     background: color-mix(in oklab, var(--foreground) 6%, transparent);

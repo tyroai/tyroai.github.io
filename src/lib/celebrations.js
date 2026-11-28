@@ -1,5 +1,3 @@
-import { InteractionRequiredAuthError } from "@azure/msal-browser"
-import { msalInstance, hrRequest, HR_DATAVERSE_URL } from "./msal"
 import { STATUS } from "./graph"
 // Takvim günü metinden (UTC kayması yok); Ekibim de aynı ayrıştırıcıyı kullanır.
 import { parseIsoDate } from "./isoDate"
@@ -17,15 +15,8 @@ import { startOfDay } from "./leaveDays"
  * önbellek) · `features/feed/FeedRail` (çizim).
  *
  * ── KAYNAK ─────────────────────────────────────────────────────────────
- * İKnın kendi F&O görünümü, operations-tyro Dataverseinde sanal entity
- * olarak: `mserp_tryhcmemploymentdetaildomesticactiveviewentities`.
- * Filtre İKnın verdiği hâliyle: yurt içi (`mserp_boraxrank`) + aktif
- * (`mserp_workerstatus`) + kurumsal maili olanlar.
- *
- * ⚠️ **BU ORTAM UYGULAMANIN KENDİ ORTAMI DEĞİL.** Launcher kataloğu
- * `demo.crm4.dynamics.com`da; bu entity başka bir ortamda, yani AYRI bir
- * token gerekiyor (`hrRequest`). Kapsam `loginRequest`e konmadı — gerekçe
- * orada yazılı.
+ * İK'nın F&O çalışan görünümü, görevli üzerinden (`api/lib/selfServiceCelebrations.js`):
+ * yurt içi + aktif + kurumsal maili olanlar. Görünümün adı ve sorgu sunucuda.
  *
  * ⚠️ **HERKESİN YETKİSİ OLMAYABİLİR — ÖLÇÜLDÜ** (2026-09-22). Yetki
  * verilmeden önce rastgele 6 çalışanın kimliğiyle denendi, 6sı da
@@ -44,10 +35,6 @@ import { startOfDay } from "./leaveDays"
  * önbellek yalnız bellekte ve çıkışta düşüyor (posta/takvim panellerinin
  * kuralının aynısı).
  */
-
-const API_BASE = `${HR_DATAVERSE_URL}/api/data/v9.2`
-// Ekibim'in doğum günleri de bu görünümden okunur (`hooks/useTeamDates.js`).
-export const ENTITY_SET = "mserp_tryhcmemploymentdetaildomesticactiveviewentities"
 
 /** Doğum günü penceresi: bugün + bu kadar gün. Ölçüldü: 14 günde 25 kişi. */
 export const BIRTHDAY_DAYS = 14
@@ -79,16 +66,6 @@ export const ANNIVERSARY_DAYS = 14
  * Kayda 14+2 gün girer, ekrana 14 gün çıkar (`narrowToToday`).
  */
 export const WINDOW_SLACK_DAYS = 2
-
-async function getToken() {
-  const account = msalInstance.getActiveAccount()
-  if (!account) return null
-  // ⚠️ SESSİZ YA DA HİÇ. Etkileşimli bir tur AÇILMAZ: bu çağrı kullanıcı bir
-  // sekmeye bastığı için koşuyor, tam sayfa bir AAD yönlendirmesi onu işinin
-  // ortasında uygulamadan atardı (Graph panellerinin kuralı).
-  const result = await msalInstance.acquireTokenSilent({ ...hrRequest, account })
-  return result.accessToken
-}
 
 /**
  * ERP adları TÜMÜ BÜYÜK geliyor ("HALİL İBRAHİM ÜLKEBAŞ"). Bir tebrik
@@ -148,15 +125,15 @@ export function deriveCelebrations(rows, now = Date.now()) {
   const anniversaries = []
   const joiners = []
   for (const row of rows) {
-    const name = titleCaseName(row.mserp_name)
+    const name = titleCaseName(row.name)
     if (!name) continue
     const person = {
-      key: String(row.mserp_mail || name).toLowerCase(),
+      key: String(row.mail || name).toLowerCase(),
       name,
-      mail: row.mserp_mail || null,
-      title: row.mserp_positiondescription || null,
+      mail: row.mail || null,
+      title: row.title || null,
     }
-    const birth = parseIsoDate(row.mserp_birthdate)
+    const birth = parseIsoDate(row.birth)
     if (birth) {
       const when = nextAnniversary(today, birth)
       const inDays = when ? daysBetween(today, when) : null
@@ -165,7 +142,7 @@ export function deriveCelebrations(rows, now = Date.now()) {
         birthdays.push({ ...person, inDays, month: birth.m, day: birth.d })
       }
     }
-    const since = parseIsoDate(row.mserp_senioritydate)
+    const since = parseIsoDate(row.since)
     if (since) {
       // ⚠️ `since.y < bugünün yılı` YETMEZ: 12 Ocak 2026'da başlayan biri
       // 2026'nın aralığında "1. yılını doldurdu" sayılırdı. Ölçüt DOLAN
@@ -241,185 +218,27 @@ export function narrowToToday(data, now = Date.now()) {
 }
 
 /**
- * ═══════════════════════════════════════════════════════════════════════
- *  SORGU — pencereyi SUNUCUYA taşır
- * ═══════════════════════════════════════════════════════════════════════
- *
- * ⚠️ **ÖNCE TAM TARAMA YAPILIYORDU VE 12 SANİYE SÜRÜYORDU** (2026-09-22,
- * canlı ölçüm; pac'in ~2,5 sn açılışı düşülmedi, karşılaştırma kendi içinde):
- *
- *     530 satır, 5 kolon, ilk/soğuk ....... 173.803 ms
- *     530 satır, 5 kolon .................. 14.388 ms
- *     530 satır, 4 kolon .................. 14.841 ms
- *     530 satır, 2 kolon .................. 15.843 ms
- *     1.248 satır, 2 kolon (mail süzgeci YOK) 10.556 ms
- *     top 5, aynı süzgeç ................... 4.334 ms
- *
- * Üç şey okundu: (1) maliyet KOLON SAYISINA bağlı DEĞİL; (2) SATIR
- * TARAMASINA bağlı; (3) `contains(mail)` süzgeci DAHA AZ satır döndürdüğü
- * hâlde DAHA PAHALI (1.248 satır 10,5 sn, 530 satır 14,4 sn) — baştan
- * joker'li bir LIKE F&O'da tam tarama demek. `endswith` de kurtarmadı
- * (13,7 sn), o yüzden mail süzgeci İSTEMCİYE alındı.
- *
- * ── PENCEREYİ SUNUCUYA TAŞIMAK ─────────────────────────────────────────
- * "Doğum günü önümüzdeki 14 günde" bir AY-GÜN sorusu ve OData'da `month()`
- * yok. Ama aynı şey TARİH ARALIKLARININ BİRLEŞİMİ olarak yazılabilir: her
- * olası doğum yılı için o yılın 22 Eylül – 6 Ekim aralığı. Ölçüldü:
- *
- *     doğum günü, yıl aralıklarıyla ........ 5.556 ms →  47 satır
- *     yıl dönümü, yıl aralıklarıyla ........ 5.809 ms →  42 satır
- *     yeni katılan, tek tarih süzgeci ...... 4.551 ms →   8 satır
- *
- * Üçü PARALEL koştuğu için duvar saati ≈ en yavaşı, yani ~12 sn yerine
- * ~3,5 sn (net).
- *
- * ⚠️ **YIL ARALIĞI CÖMERT OLMAK ZORUNDA.** Dar bir aralık bir doğum gününü
- * SESSİZCE kaybeder — ekranda hiçbir iz bırakmaz. Bu yüzden 1945'ten
- * bugünün 14 yıl öncesine kadar: kimsenin kaçmayacağı bir aralık.
- *
- * ⚠️ **URL BÜTÇESİ ŞART.** 68 yıl × iki koşul tek adreste ~5 KB eder;
- * Dataverse uzun adreslerde 414 döndürüyor. Süzgeç 2.500 karakterlik
- * parçalara bölünür (tyroTrade'in `FILTER_BUDGET` ölçüsünün aynısı) ve
- * parçalar PARALEL gider — bölmek duvar saatini uzatmıyor.
- */
-
-/**
- * ⚠️ **BÜTÇE HAM SÜZGECE AİT, ADRESE DEĞİL.** `encodeURIComponent` boşlukları
- * `%20` yaptığı için adres ham metnin ~1,4 katına çıkıyor; 1.800 karakterlik
- * ham süzgeç ~2,5 KB'lık bir adres demek — tyroTrade'in ölçtüğü "çağrı başına
- * ~2,5 KB" sınırının aynısı. Parçalar PARALEL gittiği için bölmek duvar
- * saatini uzatmıyor.
- */
-const FILTER_BUDGET = 1800
-const BASE_FILTER = "mserp_boraxrank eq 200000001 and mserp_workerstatus eq 200000001"
-/** Kimsenin kaçmayacağı doğum yılı tabanı. */
-const OLDEST_BIRTH_YEAR = 1945
-/** Kıdem tabanı — ölçülen en kıdemli çalışan 21 yıl (2005). */
-const OLDEST_SENIORITY_YEAR = 1970
-
-function iso(d) {
-  const p = (n) => String(n).padStart(2, "0")
-  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`
-}
-
-/**
- * Bir alan için "her yılın şu 14 günü" aralıkları.
- *
- * ⚠️ Aralık YIL SINIRINI KENDİLİĞİNDEN AŞAR: 26 Aralık'ta pencere
- * 26.12.y – 09.01.(y+1) olur, çünkü bitiş tarihi başlangıçtan türetiliyor.
- * ⚠️ Bugün 29 Şubat ise o yılın 29 Şubat'ı yok — 1 Mart'tan başlanır.
- */
-function yearWindows(field, today, days, fromYear, toYear) {
-  const out = []
-  for (let y = fromYear; y <= toYear; y++) {
-    const leap = (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0
-    const feb29 = today.getMonth() === 1 && today.getDate() === 29 && !leap
-    const start = feb29 ? new Date(y, 2, 1) : new Date(y, today.getMonth(), today.getDate())
-    const end = new Date(start.getTime() + days * 86400000)
-    out.push(`(${field} ge ${iso(start)} and ${field} le ${iso(end)})`)
-  }
-  return out
-}
-
-/** `or` terimlerini URL bütçesine göre parçalara böler. */
-function chunkTerms(terms) {
-  const chunks = []
-  let cur = []
-  let len = 0
-  for (const term of terms) {
-    if (cur.length && len + term.length + 4 > FILTER_BUDGET) {
-      chunks.push(cur)
-      cur = []
-      len = 0
-    }
-    cur.push(term)
-    len += term.length + 4
-  }
-  if (cur.length) chunks.push(cur)
-  return chunks
-}
-
-async function runQuery(token, filter, select) {
-  const url = `${API_BASE}/${ENTITY_SET}?$select=${select}&$filter=${encodeURIComponent(filter)}`
-  const res = await fetch(url, {
-    headers: {
-      Authorization: `Bearer ${token}`,
-      Accept: "application/json",
-      "OData-MaxVersion": "4.0",
-      "OData-Version": "4.0",
-    },
-  })
-  if (!res.ok) {
-    const err = new Error(`HTTP ${res.status}`)
-    err.status = res.status
-    throw err
-  }
-  return (await res.json()).value ?? []
-}
-
-/**
- * İki soru, iki sorgu kümesi — PARALEL.
- *
- * ⚠️ **MAİL SÜZGECİ İSTEMCİDE** (ölçüm yukarıda). Sorgu `@www.tyrotech.example`
- * dışındaki adresleri de getiriyor, türetmeden ÖNCE eleniyor.
- *
- * Dönen şekil `{ status, birthdays, anniversaries, joiners }`; ASLA fırlatmaz.
+ * Tebrik listesi GÖREVLİDEN (`hrService` › `readCelebrationsService`, ADR 0014): İK'nın çalışan
+ * görünümünü görevli okur, doğum yılını sunucuda siler; tarayıcı ERP'ye gitmez (görünümün adı ve
+ * ortam adresi pakette yok). Dönen şekil `{ status, birthdays, anniversaries, joiners }`; ASLA
+ * fırlatmaz. Görevli yoksa ya da okuyamadıysa `error`/`denied`: çağıran postadan türetilen eski
+ * listeye düşer.
  */
 export async function fetchCelebrations(now = Date.now()) {
-  let token
+  // Tembel: görevli istemcisi Anasayfa'nın ilk paketine girmesin.
   try {
-    token = await getToken()
-  } catch (err) {
-    return { status: err instanceof InteractionRequiredAuthError ? STATUS.denied : STATUS.error }
-  }
-  if (!token) return { status: STATUS.unauthenticated }
-
-  const today = new Date(now)
-  const thisYear = today.getFullYear()
-  const bdaySelect = "mserp_name,mserp_mail,mserp_birthdate,mserp_positiondescription"
-  const senSelect = "mserp_name,mserp_mail,mserp_senioritydate,mserp_positiondescription"
-
-  const bdayChunks = chunkTerms(
-    yearWindows("mserp_birthdate", today, BIRTHDAY_DAYS, OLDEST_BIRTH_YEAR, thisYear - 14),
-  )
-  /* ⚠️ ÜST SINIR `thisYear - 1` DEĞİL `thisYear` — ve bu, BUGÜN BAŞLAYANI
-     BEDAVA getiren tek karakter. Pencere her yıl için `[bugün, bugün+14]`
-     kuruluyor; BU YILIN penceresi tam olarak "bugün ya da önümüzdeki iki
-     hafta içinde işe başlayan" demek, çünkü onların kıdem tarihi henüz
-     hiçbir yıl dönümü doldurmamış. Ayrı bir sorgu açmak gerekmiyordu:
-     terim sayısı 56'dan 57'ye çıkıyor, maliyet ise dönen SATIRDA değil
-     (ölçüm yukarıda). Yıl 0 olanlar `deriveCelebrations`ta yıl dönümü
-     listesinden AYRILIP `joiners`a gidiyor. */
-  const annChunks = chunkTerms(
-    yearWindows("mserp_senioritydate", today, ANNIVERSARY_DAYS, OLDEST_SENIORITY_YEAR, thisYear),
-  )
-  const jobs = [
-    ...bdayChunks.map((c) => [`${BASE_FILTER} and (${c.join(" or ")})`, bdaySelect]),
-    ...annChunks.map((c) => [`${BASE_FILTER} and (${c.join(" or ")})`, senSelect]),
-  ]
-
-  let results
-  try {
-    results = await Promise.all(jobs.map(([f, sel]) => runQuery(token, f, sel)))
-  } catch (err) {
-    // ⚠️ 400/401/403 AYNI ŞEYİ söylüyor: bu kullanıcı bu tabloyu okuyamıyor.
-    // (400, F&O'nun data entity yetkisi hatası.)
-    if (err.status === 400 || err.status === 401 || err.status === 403) {
-      return { status: STATUS.denied }
-    }
-    return { status: STATUS.error }
-  }
-
-  // ⚠️ AYNI KİŞİ BİRDEN FAZLA SORGUDAN GELEBİLİR (doğum günü + yıl dönümü);
-  // satırlar mail üzerinden BİRLEŞTİRİLİR, yoksa `deriveCelebrations` aynı
-  // kişiyi iki kez listelerdi.
-  const merged = new Map()
-  for (const rows of results) {
+    const { readCelebrationsService } = await import("@/lib/hrService")
+    const rows = await readCelebrationsService()
+    if (!rows) return { status: STATUS.error }
+    // Aynı kişi doğum günü ve yıl dönümü sorgusundan gelebilir: adresle birleştirilir.
+    const merged = new Map()
     for (const row of rows) {
-      const mail = String(row.mserp_mail ?? "").toLowerCase()
+      const mail = String(row.mail ?? "").toLowerCase()
       if (!mail.endsWith("@tyrotech.example")) continue
       merged.set(mail, { ...(merged.get(mail) ?? {}), ...row })
     }
+    return { status: STATUS.ready, ...deriveCelebrations([...merged.values()], now) }
+  } catch (err) {
+    return { status: err?.kind === "denied" ? STATUS.denied : STATUS.error }
   }
-  return { status: STATUS.ready, ...deriveCelebrations([...merged.values()], now) }
 }

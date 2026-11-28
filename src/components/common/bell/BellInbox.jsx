@@ -10,6 +10,7 @@ import { countdownLabel, parseIso } from "../special-days/dayMath"
 import { PeopleGroup } from "../special-days/PeopleGroup"
 import { KINDS, useAgendaPeople } from "../special-days/useAgendaPeople"
 import { BellSection } from "./BellSection"
+import { BellLeaveForm } from "./BellLeaveForm"
 import { FeedNotices } from "./FeedNotices"
 
 // Bekleyen soru (otomatik yanıt) satırı yalnız soru varken iner.
@@ -57,7 +58,7 @@ function HolidayRow({ entry, todayIso, fmtDayMonth, fmtWeekday, t, onOpen }) {
  * kutlamaları (doğum günü · iş yıl dönümü · aramıza katılan). Altta özel günler takvimine geçiş.
  * Kutlamalar yüklenirken üç satırlık iskelet; hiçbir şey yoksa sakin bir boş durum.
  */
-export function BellInbox({ mobile, data, feed, feedOpen, notice, onClose, onCalendar }) {
+export function BellInbox({ mobile, data, feed, feedOpen, notice, form, onClose, onCalendar }) {
   const { t, locale } = useLocale()
   const { today, todayIso, soon, people, peopleKnown, peopleLoading } = data
   const { groups, shown, photoOf } = useAgendaPeople({
@@ -69,7 +70,7 @@ export function BellInbox({ mobile, data, feed, feedOpen, notice, onClose, onCal
   const fmtDayMonth = getDateTimeFormat(locale, OPTS_DAY_MONTH)
   const fmtWeekday = getDateTimeFormat(locale, OPTS_WEEKDAY)
   const hasFeed = feedOpen && (feed.items?.length ?? 0) > 0
-  const empty = !notice && !hasFeed && !soon.length && !shown.length && !peopleLoading
+  const empty = !notice && !form && !hasFeed && !soon.length && !shown.length && !peopleLoading
 
   return (
     <>
@@ -85,6 +86,8 @@ export function BellInbox({ mobile, data, feed, feedOpen, notice, onClose, onCal
             <BellOof />
           </Suspense>
         )}
+
+        {form && <BellLeaveForm form={form} onClose={onClose} />}
 
         {feedOpen && <FeedNotices feed={feed} onNavigate={onClose} />}
 

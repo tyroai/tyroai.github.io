@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react"
 import { useMsal } from "@azure/msal-react"
 import {
   countOpenRequests,
-  fetchAuthorizationFor,
+  fetchMyAuthorization,
   fetchAuthorizations,
   fetchMyOpenRequests,
   fetchRequests,
@@ -18,12 +18,12 @@ import { onSessionClear } from "@/lib/sessionCache"
  *  YÖNETİCİ KAPISI — kaynağı `tyro_authorizedapp.tyro_isadmin`
  * ═══════════════════════════════════════════════════════════════════════
  *
- * ⚠️ **BU KAPI `useIsInGroup(ADMIN_GROUP_ID)` DEĞİL, ve bu bilinçli.**
- * `/security` sayfası Entra grubu "BT Tyrotech Business" üyeliğine bakar —
- * orada soru "BT ekibinden misin". Buradaki soru başka: "app yetkilerini
- * YÖNETEBİLİR misin". İki farklı kümeyi tek gruba bağlamak, yetki vermek
- * için Entra yöneticisine gitmeyi zorunlu kılardı; oysa bu listenin sahibi
- * işin kendisi ve kaynağı ekranda yönetilen tablonun ta kendisi.
+ * ⚠️ **UYGULAMANIN TEK YÖNETİCİ KAPISI.** Katalog, Orb, Güvenlik (Sistem dahil),
+ * Çözümler, Pano, yöneticiye özel Yenilikler kayıtları ve önizlemeler buna bakar.
+ * Entra grubu "BT Tyrotech Business" yalnız tyroRM düzenlemesinde kalır
+ * (`features/rm/lib/rmPolicy.js`). Neden tablo: yetki vermek için Entra
+ * yöneticisine gitmek gerekmez; listenin sahibi işin kendisi ve kaynağı ekranda
+ * yönetilen tablonun ta kendisi.
  *
  * ⚠️ **TEK DOĞRULUK KAYNAĞI.** Kapı yalnız tablodan okunur; grup üyeliği
  * BURAYA KARIŞTIRILMAZ. İki kaynağı `||` ile birleştirmek, birbirini
@@ -36,8 +36,7 @@ import { onSessionClear } from "@/lib/sessionCache"
  * bırakırdı — ayrıntı `lib/authorizations.js` başında.
  *
  * ⚠️ **FAIL-CLOSED.** Sorgu düşerse `"unknown"` döner, `true` DÖNMEZ.
- * Çağıranlar `=== true` ile kapı kurar (`useIsInGroup`in sözleşmesinin
- * aynısı), yani bir arıza kimseye yönetici yetkisi açmaz.
+ * Çağıranlar `=== true` ile kapı kurar, yani bir arıza kimseye yönetici yetkisi açmaz.
  *
  * Dönüş:
  *   true       → yönetici
@@ -62,10 +61,10 @@ const rowCache = new Map()
  */
 const inflight = new Map()
 
-function inflightRow(key, upn) {
+function inflightRow(key) {
   const existing = inflight.get(key)
   if (existing) return existing
-  const promise = fetchAuthorizationFor(upn).finally(() => inflight.delete(key))
+  const promise = fetchMyAuthorization().finally(() => inflight.delete(key))
   inflight.set(key, promise)
   return promise
 }
@@ -112,7 +111,7 @@ export function useMyAuthorizationRow() {
     ;(async () => {
       try {
         await ensureMsalInitialized()
-        const row = await inflightRow(key, upn)
+        const row = await inflightRow(key)
         rowCache.set(key, row ?? null) // null = satiri yok, gecerli bir cevap
         if (!cancelled) setResolved({ key, value: row ?? null })
       } catch (err) {
@@ -142,6 +141,12 @@ export function useIsAppAdmin() {
   if (state === "pending") return undefined
   if (state === "unknown") return UNKNOWN
   return row?.isAdmin === true
+}
+
+/** Yönetici sorusu sorulamadıysa nedenin kodu (`ErrorCause`); yoksa `null`. */
+export function useAppAdminFailure() {
+  const { state, detail } = useMyAuthorizationRow()
+  return state === "unknown" ? (detail ?? null) : null
 }
 
 /**

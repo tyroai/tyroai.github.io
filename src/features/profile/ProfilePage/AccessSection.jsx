@@ -5,12 +5,10 @@ import ArrowDown01Icon from "@hugeicons/core-free-icons/ArrowDown01Icon"
 import Copy01Icon from "@hugeicons/core-free-icons/Copy01Icon"
 import { IconOrLogo } from "@/components/common/IconOrLogo"
 import { Button } from "@/components/ui/button"
-import { useIsAppAdmin } from "@/hooks/useAuthorizations"
+import { UNKNOWN, useAppAdminFailure, useIsAppAdmin } from "@/hooks/useAuthorizations"
 import { ErrorCause } from "@/components/common/ErrorCause"
-import { useGroupFailure, useIsInGroup, UNKNOWN } from "@/hooks/useIsInGroup"
 import { useLocale } from "@/hooks/useLocale"
 import { useMe } from "@/hooks/useMe"
-import { ADMIN_GROUP_ID } from "@/lib/constants"
 import { isMsalConfigured } from "@/lib/msal"
 import { cn } from "@/lib/utils"
 import { Group, Row, StatusChip } from "./rows"
@@ -45,8 +43,8 @@ export function AccessSection() {
   const me = useMe()
   const { accounts } = useMsal()
   const appAdmin = useIsAppAdmin()
-  const adminVerdict = useIsInGroup(ADMIN_GROUP_ID)
-  const failure = useGroupFailure(ADMIN_GROUP_ID)
+  const adminVerdict = appAdmin
+  const failure = useAppAdminFailure()
   const [open, setOpen] = useState(false)
   const [copied, setCopied] = useState(false)
   const panelId = useId()

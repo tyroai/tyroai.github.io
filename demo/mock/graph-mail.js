@@ -100,6 +100,55 @@ function allOccurrences(gs, from, to) {
     .sort((a, b) => a.start - b.start)
 }
 
+/** Katılma linkinden etkinlik (`toGraphEvent` linki kimlikten kurar). */
+function meetingByJoin(gs, join) {
+  const want = decodeURIComponent(join)
+  return (
+    allOccurrences(gs, addDays(gs.now, -60), addDays(gs.now, 1)).find(
+      (o) => o.teams && decodeURIComponent(toGraphEvent(o).onlineMeeting?.joinUrl ?? "") === want,
+    ) ?? null
+  )
+}
+
+/** Biten toplantının Copilot özeti (kurgusal): başlık ve katılımcılardan üretilir, aynı toplantıda hep aynı. */
+function meetingInsight(o) {
+  const people = o.attendees.map((a) => a.name).filter((n) => n && n !== ME.displayName)
+  const who = (i) => people[i % Math.max(people.length, 1)] ?? ME.displayName
+  const topic = o.title.replace(/\s*[—–-]\s*.*/, "").trim() || o.title
+  return {
+    id: `ins-${o.id}`,
+    meetingNotes: [
+      {
+        title: "Durum ve öncelikler",
+        text: `${topic} kapsamında açık işler gözden geçirildi; bu haftanın önceliği teklif ve sözleşme adımlarının kapanması.`,
+        subpoints: [
+          { title: "Riskler", text: "İki müşteride fiyat onayı gecikiyor; iskonto sınırı yeniden konuşulacak." },
+          { title: "Fırsatlar", text: "Çeyrek sonu öncesi hızlandırılabilecek üç fırsat belirlendi." },
+        ],
+      },
+      {
+        title: "Kararlar",
+        text: "Teklif şablonu güncellenecek; müşteri sunumları ortak klasörde toplanacak.",
+        subpoints: [],
+      },
+    ],
+    actionItems: [
+      { title: "Güncel teklifi paylaş", text: "Revize fiyatlarla teklifi müşteriye gönder.", ownerDisplayName: ME.displayName },
+      { title: "CRM aşamalarını güncelle", text: "Toplantıda konuşulan fırsatların aşamalarını CRM'e işle.", ownerDisplayName: who(0) },
+      { title: "Takip toplantısı planla", text: "Gelecek hafta için 30 dk'lık takip ayarla.", ownerDisplayName: who(1) },
+    ],
+    viewpoint: {
+      mentionEvents: [
+        {
+          eventDateTime: new Date(o.start.getTime() + 12 * 60000).toISOString(),
+          speaker: { user: { displayName: who(0) } },
+          transcriptUtterance: `${ME.givenName ?? "Ömer"}, teklifin son hâlini bugün paylaşabilir misin?`,
+        },
+      ],
+    },
+  }
+}
+
 function findEvent(gs, id) {
   const made = gs.created.find((o) => o.id === id)
   if (made) return made
@@ -192,7 +241,21 @@ function handleCalendar({ url, method, body, path, headers, gs }) {
       return json({ value: [{ id: "AAMkADdemoCal", name: "Takvim", owner: { name: ME.displayName, address: ME.mail } }] })
     }
     if (path === "/me/calendar") return json({ id: "AAMkADdemoCal", name: "Takvim" })
-    if (path === "/me/onlineMeetings") return json({ value: [] })
+    if (path === "/me/onlineMeetings") {
+      const join = /JoinWebUrl eq '([^']+)'/i.exec(url.searchParams.get("$filter") ?? "")?.[1]
+      const o = join ? meetingByJoin(gs, join) : null
+      return json({ value: o ? [{ id: `MSo${o.id}`, joinWebUrl: join, subject: o.title, chatInfo: { threadId: null } }] : [] })
+    }
+    if ((m = path.match(/^\/copilot\/users\/[^/]+\/onlineMeetings\/MSo([^/]+)\/aiInsights(?:\/([^/]+))?$/))) {
+      const o = findEvent(gs, decode(m[1])) ?? allOccurrences(gs, addDays(gs.now, -60), addDays(gs.now, 1)).find((x) => x.id === decode(m[1]))
+      // Özet yalnız biten toplantıda; bitişten 20 dk sonra "hazır".
+      const ready = o && o.end.getTime() + 20 * 60000 <= gs.now.getTime()
+      if (!m[2]) {
+        const at = ready ? new Date(o.end.getTime() + 20 * 60000).toISOString() : null
+        return json({ value: ready ? [{ id: `ins-${o.id}`, createdDateTime: at, endDateTime: o.end.toISOString() }] : [] })
+      }
+      return ready ? json(meetingInsight(o)) : graphError(404, "NotFound", "Insight not found.")
+    }
     if (/^\/copilot\//.test(path)) return json({ value: [] })
     return null
   }

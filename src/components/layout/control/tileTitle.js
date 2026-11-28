@@ -3,7 +3,7 @@ import { headerTitleKey } from "../headerWidgets/headerStore"
 const OWN_TITLE = {
   "toggle:focus": "control.focus.title",
   "toggle:present": "control.present.title",
-  "toggle:theme": "control.theme.title",
+  "tool:voice": "voiceNote.open",
   "toggle:notch": "control.notch.title",
   "tool:task": "control.task.title",
   "tool:presence": "control.presence.title",

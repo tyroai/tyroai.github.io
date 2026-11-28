@@ -1,8 +1,10 @@
-import { useCallback, useEffect, useState } from "react"
+import { useCallback, useEffect, useRef, useState } from "react"
 import { useMsal } from "@azure/msal-react"
 import { isMsalConfigured } from "@/lib/msal"
 import { fetchSelfService } from "@/lib/selfServiceApi"
-import { createSessionCache } from "@/lib/sessionCache"
+import { fetchSelfServiceRecord, replaceRecord } from "@/lib/selfServiceRecord"
+import { createSessionCache, onSessionClear } from "@/lib/sessionCache"
+import { readSelfService, saveSelfService } from "@/lib/selfServiceStore"
 import { worstSelfService } from "@/dev/worstCase/selfService"
 
 /**
@@ -11,14 +13,30 @@ import { worstSelfService } from "@/dev/worstCase/selfService"
  * leaves, expenses, advances, failed, truncated }` (bölüm düşerse `null`); `updatedAt` son
  * başarılı okumanın zamanı (ms) — dönem çubuğundaki "Güncellendi 14:32".
  *
- * ⚠️ Önbellek YALNIZ BELLEKTE, hesap başına ve çıkışta silinir (`lib/sessionCache`): izin ve
- * masraf kayıtları kişisel veri. Çıkıştan sonra dönen cevap yazılmaz. 5 dakika taze; sayfaya
- * dönüşte beklemeden çizilir, "Yenile" zorlar.
+ * ⚠️ Önbellek bellekte ve SEKME DEPOSUNDA (`lib/selfServiceStore`: sekme kapanınca gider), hesap
+ * başına, çıkışta silinir (`lib/sessionCache`): izin ve masraf kayıtları kişisel veri. Çıkıştan
+ * sonra dönen cevap yazılmaz. 1 saat taze (ürün sahibinin kararı): sayfaya dönüşte ve sayfa
+ * yenilenince beklemeden çizilir, taze değilse arkada bir kez okunur; "Yenile" her an zorlar.
  *
  * `poll()`: arka plan yoklaması (yeni kayıt gözcüsü). Düşerse yüklü sayfa kalır, yalnız
  * `pollFailed` işaretlenir — kullanıcının bir şey yapmadığı istek sayfayı hata ekranına çevirmez.
  */
-const cache = createSessionCache({ ttlMs: 5 * 60 * 1000, maxEntries: 1, name: "selfService" })
+const TTL_MS = 60 * 60 * 1000
+const cache = createSessionCache({ ttlMs: TTL_MS, maxEntries: 1, name: "selfService" })
+
+// Sekme deposu sayfa yüklemesi başına, hesap başına bir kez okunur (sık çağrılan `peek` her
+// seferinde büyük kaydı ayrıştırmasın); çıkışta sıfırlanır.
+const hydrated = new Set()
+onSessionClear(() => hydrated.clear(), "selfServiceHydrate")
+
+/** Bellekte yoksa sekme deposundaki son okumayı (okunduğu anla) belleğe al. */
+function hydrate(key) {
+  if (!key || hydrated.has(key)) return
+  hydrated.add(key)
+  if (cache.get(key, { stale: true })) return
+  const hit = readSelfService(key)
+  if (hit?.value?.status === "ready") cache.set(key, hit.value, hit.at)
+}
 
 /**
  * Tam verinin tazesi (aynı hesap, 5 dk içinde) — başka kancalar ağa çıkmadan okusun. `stale`:
@@ -26,6 +44,7 @@ const cache = createSessionCache({ ttlMs: 5 * 60 * 1000, maxEntries: 1, name: "s
  */
 export function peekSelfService(account, { stale = false } = {}) {
   const key = account?.homeAccountId
+  hydrate(key)
   return key ? (cache.get(key, { stale }) ?? null) : null
 }
 
@@ -35,12 +54,22 @@ export function pendingSelfService(account) {
   return key ? (cache.pending(key) ?? null) : null
 }
 
+/**
+ * Kayıtları şimdiden iste — kullanıcı bir talep açmak üzere basınca (karşılama çekmecesinde "Yeni
+ * izin"): sayfa açılınca aynı uçuşu bekler (`dedupe`), ikinci istek gitmez; taze önbellek varsa
+ * hiç istek gitmez. Kendiliğinden (açılışta, aralıkla) çağrılmaz.
+ */
+export function prefetchSelfService(account) {
+  if (isMsalConfigured && account) load(account)
+}
+
 export function clearSelfServiceCache() {
   cache.clear()
 }
 
 function load(account, { force = false, interactive = false } = {}) {
   const key = account.homeAccountId
+  hydrate(key)
   if (!force && cache.has(key)) return Promise.resolve(cache.get(key))
   return cache.dedupe(
     key,
@@ -51,13 +80,16 @@ function load(account, { force = false, interactive = false } = {}) {
           const value = data.worker
             ? { status: "ready", data, updatedAt }
             : { status: "notFound", data: null, updatedAt }
-          commit(value)
+          if (commit(value) && value.status === "ready") saveSelfService(key, value, updatedAt)
           return value
         })
         .catch((err) => ({
           status: err?.kind === "denied" ? "denied" : "error",
           data: null,
           detail: err?.message,
+          // Yoğunluk (429): ekran eldeki kayıtları tutar ve bir kez kendiliğinden yeniden dener.
+          busy: err?.kind === "busy",
+          retryAfterMs: err?.retryAfterMs ?? null,
         })),
     { share: !interactive },
   )
@@ -70,10 +102,18 @@ export function useSelfService() {
   const key = signedIn ? account.homeAccountId : null
   // { key, value, pollFailed } — yalnız aynı hesabın durumu gösterilir.
   const [state, setState] = useState(() => {
+    hydrate(key)
     const last = key ? cache.get(key, { stale: true }) : undefined
     return last ? { key, value: last } : null
   })
   const [busy, setBusy] = useState(false)
+  // Yoğunlukta tek kendiliğinden yeniden deneme: başarı gelene kadar ikinci kez kurulmaz.
+  const retry = useRef({ timer: null, used: false })
+  const runRef = useRef(null)
+  useEffect(() => {
+    const r = retry.current
+    return () => clearTimeout(r.timer)
+  }, [])
 
   const run = useCallback(
     (opts = {}) => {
@@ -82,8 +122,10 @@ export function useSelfService() {
       setBusy(true)
       load(account, opts).then((value) => {
         setState((prev) => {
+          // Sessiz yoklama düşerse ya da istek sınırına takılırsa yüklü sayfa kalır: kişi
+          // elindeki kayıtları yoğunluk yüzünden kaybetmez.
           const keep =
-            opts.quiet &&
+            (opts.quiet || value.busy) &&
             value.status !== "ready" &&
             prev?.key === owner &&
             prev.value.status === "ready"
@@ -93,7 +135,48 @@ export function useSelfService() {
             : { key: owner, value }
         })
         setBusy(false)
+        // Yoğunluk: bütün okuma (görevlinin 429'u) ya da bir bölüm (Dataverse'ün 429'u) düştüyse.
+        const throttled =
+          value.busy ||
+          Object.values(value.data?.errors ?? {}).some((m) => /HTTP 429/.test(String(m)))
+        if (!throttled) retry.current.used = false
+        else if (!retry.current.used) {
+          retry.current.used = true
+          clearTimeout(retry.current.timer)
+          retry.current.timer = setTimeout(
+            () => runRef.current?.({ force: true, quiet: true }),
+            Math.min(value.retryAfterMs ?? 5_000, 60_000),
+          )
+        }
       })
+    },
+    [account, signedIn],
+  )
+  useEffect(() => {
+    runRef.current = run
+  }, [run])
+
+  // Açılan kaydın güncel hâli: yalnız o kayıt okunur, listedeki yerine konur (ayrıntı penceresi de
+  // listeden okuduğu için ikisi birlikte güncellenir). Düşerse sessiz: eldeki kayıt kalır.
+  const refreshRecord = useCallback(
+    async (kind, id) => {
+      if (!signedIn) return
+      const owner = account.homeAccountId
+      let fresh
+      try {
+        fresh = await fetchSelfServiceRecord(kind, id)
+      } catch {
+        return
+      }
+      const latest = cache.get(owner, { stale: true })
+      const data = latest?.status === "ready" ? replaceRecord(latest.data, kind, fresh) : null
+      if (!data) return
+      const value = { ...latest, data }
+      cache.set(owner, value, latest.updatedAt)
+      saveSelfService(owner, value, latest.updatedAt)
+      setState((prev) =>
+        prev?.key === owner && prev.value.status === "ready" ? { ...prev, value } : prev,
+      )
     },
     [account, signedIn],
   )
@@ -119,5 +202,6 @@ export function useSelfService() {
     refresh: () => run({ force: true }),
     poll: () => run({ force: true, quiet: true }),
     connect: () => run({ force: true, interactive: true }),
+    refreshRecord,
   }
 }

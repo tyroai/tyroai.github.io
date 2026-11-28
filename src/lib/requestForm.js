@@ -36,18 +36,30 @@ export function formFields(key, omit = []) {
 }
 
 /**
+ * Sohbet şablonunda isteğe bağlı ama Self Servis formunda zorunlu alanlar: masraf kaleminde fiş no,
+ * firma adı ve açıklama (ERP'de belge numarası, firma ve açıklama zorunlu — açıklamasız kalem
+ * gönderimde hata veriyordu; ürün sahibinin kararı). Sohbetin şablonu değişmez.
+ */
+export const FORM_REQUIRED = { expense: ["receipt", "firm", "note"] }
+
+/** Alan Self Servis formunda zorunlu mu (şablonda zorunlu ya da `FORM_REQUIRED`). */
+export const isFormRequired = (key, name) =>
+  Boolean(PROMPT_TEMPLATES[key]?.slots?.[name]?.required || FORM_REQUIRED[key]?.includes(name))
+
+/**
  * Alanların hataları: `required` (boş zorunlu), `amount` (geçersiz tutar), `order` (bitiş
- * başlangıçtan önce). Eklenmemiş eklenebilir alan denetlenmez.
+ * başlangıçtan önce). Eklenmemiş eklenebilir alan denetlenmez (formda zorunlu olan hariç).
  */
 export function formErrors(key, values) {
   const slots = PROMPT_TEMPLATES[key]?.slots ?? {}
   const out = {}
   for (const [name, slot] of Object.entries(slots)) {
     const value = values?.[name]
-    if (slot.addable && value === undefined) continue
+    const required = isFormRequired(key, name)
+    if (slot.addable && !required && value === undefined) continue
     const typed = String(value ?? "").trim() !== ""
     if (slot.type === "amount" && typed && !isValidAmount(value)) out[name] = "amount"
-    else if (slot.required && isSlotEmpty(slot, value)) out[name] = "required"
+    else if (required && isSlotEmpty(slot, value)) out[name] = "required"
     else if (slot.after && value && values[slot.after] && value < values[slot.after])
       out[name] = "order"
   }

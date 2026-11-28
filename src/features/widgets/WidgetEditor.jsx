@@ -215,6 +215,12 @@ export function WidgetEditor({ layout, render, children }) {
       layout.resize(id)
       setNotice(t(wide ? "widgets.say.wide" : "widgets.say.narrow", { name: name(id) }))
     },
+    size(id, size) {
+      layout.setSize(id, size)
+      setNotice(t("widgets.say.size", { name: name(id), size: t(`widgets.size.${size}`) }))
+      // Şeritte odak seçilen boyda kalır; menüden seçilince menü açık kalır, odağa dokunulmaz.
+      if (editing) focusNext.current = { id, ctl: `size-${size}` }
+    },
     remove(id) {
       const it = slot(id)
       if (!it) return

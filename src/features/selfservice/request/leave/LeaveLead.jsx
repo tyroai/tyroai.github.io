@@ -1,4 +1,5 @@
 import { useLocale } from "@/hooks/useLocale"
+import { withHalf } from "@/lib/leaveDays"
 import { leaveWorkdays } from "@/lib/requestForm"
 import { number } from "../../kinds"
 
@@ -8,7 +9,7 @@ import { number } from "../../kinds"
  */
 export function LeaveLead({ values, balance }) {
   const { t, locale } = useLocale()
-  const days = leaveWorkdays(values.start, values.end)
+  const days = withHalf(leaveWorkdays(values.start, values.end), values.half)
   const remain = values.kind === "annual" ? (balance?.remain ?? null) : null
   return (
     <p

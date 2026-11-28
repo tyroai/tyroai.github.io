@@ -1,8 +1,8 @@
 /**
  * SAYFA DÜZENİ — kişinin bir sayfa için seçtiği düzen (Profil › Görünüm › Sayfa düzeni). Her
  * sayfanın ilk seçeneği o sayfanın VARSAYILANIDIR (`DEFAULT_LAYOUTS`); ötekiler ayarda bu sırayla
- * sunulur. Anasayfa'nın varsayılanı Sahneler (ürün sahibinin kararı); ilk düzen ("standard")
- * "Yedek" adıyla ikinci sırada durur (Açık Raf kaldırıldı; kayıtlı `shelf` seçimi tanınmaz, varsayılana düşer). Seçim bu tarayıcıda saklanır (`tyro-page-layout-v1`, yalnız
+ * sunulur. Anasayfa'nın varsayılanı Kadran (ürün sahibinin kararı, 24 Kasım'dan beri; önce
+ * Sahneler'di), sonra Sahneler; ilk düzen ("standard") "Yedek" adıyla üçüncü sırada durur (Açık Raf kaldırıldı; kayıtlı `shelf` seçimi tanınmaz, varsayılana düşer). Seçim bu tarayıcıda saklanır (`tyro-page-layout-v1`, yalnız
  * kimlikler — kişisel veri değil) ve aynı sekmede özel olayla, öteki sekmelerde `storage` olayıyla
  * duyurulur.
  *
@@ -14,7 +14,9 @@ const KEY = "tyro-page-layout-v1"
 const EVENT = "tyro:page-layout"
 
 export const PAGE_LAYOUTS = {
-  home: ["scenes", "standard"],
+  // Anasayfa'nın tek düzeni Kadran (ürün sahibi: eski düzenlere gerek yok); kayıtlı "scenes" /
+  // "standard" seçimi tanınmaz, Kadran'a düşer.
+  home: ["kadran"],
   selfService: ["standard", "cards"],
 } as const
 
@@ -23,13 +25,13 @@ export type LayoutId<P extends LayoutPage = LayoutPage> = (typeof PAGE_LAYOUTS)[
 
 /** Sayfanın varsayılan düzeni (listesinin ilki). */
 export const DEFAULT_LAYOUTS: { [P in LayoutPage]: LayoutId<P> } = {
-  home: "scenes",
+  home: "kadran",
   selfService: "standard",
 }
 export const defaultLayout = <P extends LayoutPage>(page: P): LayoutId<P> => DEFAULT_LAYOUTS[page]
 
 /** Ayarda görünen sayfalar (Profil › Görünüm › Sayfa düzeni), bu sırayla. */
-export const LAYOUT_PAGES: LayoutPage[] = ["home", "selfService"]
+export const LAYOUT_PAGES: LayoutPage[] = ["selfService"]
 
 function readAll(): Record<string, unknown> {
   if (typeof window === "undefined") return {}

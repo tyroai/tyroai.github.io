@@ -98,8 +98,9 @@ const SECONDARY =
  * göndermez); `onBack`: gözden geçirmede "Geri" (Vazgeç'in yerinde; telefonda gönderin yanında).
  * Telefonda düğme sırası: ⓘ (yalnız simge) · Anlat (birincil düğmenin hemen solunda, her adımda
  * aşağıda) · birincil; Geri varken ⓘ yok, Anlat yalnız simge (`@container/foot`: dar şeritte
- * etiketi `FormNarrate` kendi gizler). `info`: ⓘ'nin yerine geçen düğme — masrafta ayrıntı
- * düğmesi (`ExpenseDetails`: eksik varsa sarı uyarı simgesi, yoksa ⓘ; "Ne olacak?" onun kartında).
+ * etiketi `FormNarrate` kendi gizler). `info`: ⓘ'nin yerine geçen düğmeler — masrafta Fotoğraf
+ * çek · Fiş ekle (`ReceiptFoot`). Masrafta telefonda Anlat yok: çok alanlı ekran sade kalsın,
+ * eksikler ve uyarılar "Gözden geçir"de.
  * Masaüstünde Anlat pencerenin başlığında. "Gönder" her formda aynı ad, akışı farklı: `erp`
  * (`{ onClick, busy }`, `features/selfservice/lib/erpDirectPolicy.js` — izin, masraf) verilmişse talebi ERP'ye yazar,
  * yoksa formu gönderir ve talep TYRO'ya (sohbete) gider. `tyro`: telefonda yöneticinin
@@ -217,13 +218,15 @@ export function RequestFooter({
             </button>
           )}
           {tyro}
-          <FormNarrate
-            kind={kind}
-            form={form}
-            placement="footer"
-            compact={Boolean(onBack)}
-            long={!submitLabel}
-          />
+          {!expense && (
+            <FormNarrate
+              kind={kind}
+              form={form}
+              placement="footer"
+              compact={Boolean(onBack)}
+              long={!submitLabel}
+            />
+          )}
           <div className="min-w-0 flex-1">{send}</div>
         </div>
       </div>

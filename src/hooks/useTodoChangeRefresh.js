@@ -1,4 +1,4 @@
-import { useEffect } from "react"
+import { useEffect, useId } from "react"
 import { onTodoChanged } from "@/lib/todoSync"
 
 /**
@@ -20,4 +20,14 @@ export function useTodoChangeRefresh(self, reload, delay) {
       off()
     }
   }, [self, reload, delay])
+}
+
+/**
+ * Aynı kancanın birden çok örneği varsa (To Do panosu: sayfa, Kadran, sesli not) her biri ayrı
+ * kaynak olur: biri yazınca öteki ekrandakiler de yeniden okur. Dönen: bu örneğin kaynak adı.
+ */
+export function useOwnTodoSource(prefix, reload, delay) {
+  const self = `${prefix}:${useId()}`
+  useTodoChangeRefresh(self, reload, delay)
+  return self
 }

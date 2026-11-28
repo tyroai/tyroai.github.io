@@ -1,0 +1,106 @@
+/* İETT mini haritası (`IettMap`, tembel parça; ön-önbelleğe girmez). Kutu köşesi kartın içinde
+   20 (radius-card); otobüs paletin rampasında, durak paletin okunur yazı renginde (açık tonlu
+   paletlerde de seçilir), beyaz halkalı. */
+.iett-map {
+  position: relative;
+  overflow: hidden;
+  border-radius: 1.25rem;
+  background: color-mix(in oklab, var(--foreground) 6%, transparent);
+  isolation: isolate;
+}
+.iett-map-canvas {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 220ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.iett-map[data-ready] .iett-map-canvas {
+  opacity: 1;
+}
+/* Kaynak yazısı haritanın üstünde okunur kalsın (AA): yarı saydam kart zemini üstünde. */
+.iett-map-attr {
+  position: absolute;
+  z-index: 2;
+  right: 0.375rem;
+  bottom: 0.3125rem;
+  padding: 0.0625rem 0.375rem;
+  border-radius: 0.375rem;
+  background: color-mix(in oklab, var(--card) 82%, transparent);
+  color: color-mix(in oklab, var(--muted-foreground) 76%, var(--foreground));
+  font-size: 0.6875rem;
+  pointer-events: none;
+}
+.iett-mk-stop {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: none;
+}
+.iett-mk-pin {
+  display: grid;
+  place-items: center;
+  width: 1.375rem;
+  height: 1.375rem;
+  border-radius: 999px;
+  background: var(--card);
+  box-shadow:
+    0 0 0 4px var(--brand-text),
+    0 6px 14px -4px rgb(0 0 0 / 0.35);
+}
+.iett-mk-pin::after {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 999px;
+  background: var(--brand-text);
+  content: "";
+}
+.iett-mk-name {
+  max-width: 11rem;
+  margin-top: 0.5rem;
+  padding: 0.25rem 0.5rem;
+  overflow: hidden;
+  border-radius: 0.5rem;
+  background: color-mix(in oklab, var(--card) 92%, transparent);
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.15);
+  color: var(--foreground);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.iett-mk-bus {
+  display: flex;
+  align-items: center;
+  gap: 0.3125rem;
+  height: 1.75rem;
+  padding: 0 0.5625rem 0 0.3125rem;
+  border-radius: 999px;
+  background: linear-gradient(135deg, var(--brand-from), var(--brand-via) 55%, var(--brand-to));
+  box-shadow:
+    0 0 0 2.5px #fff,
+    0 8px 18px -6px color-mix(in oklab, var(--brand-via) 70%, transparent);
+  color: #fff;
+  font-size: var(--text-callout);
+  font-weight: 700;
+  pointer-events: none;
+}
+.iett-mk-glyph {
+  display: grid;
+  place-items: center;
+  width: 1.25rem;
+  height: 1.25rem;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.22);
+}
+.iett-mk-glyph svg {
+  width: 0.8125rem;
+  height: 0.8125rem;
+}
+.maplibregl-ctrl-attrib {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .iett-map-canvas {
+    transition: none;
+  }
+}

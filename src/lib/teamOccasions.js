@@ -1,35 +1,23 @@
-import { COMPANY_SELECT, pickCompany, toCompany } from "@/lib/hrCompany"
+import { pickCompany, toCompany } from "@/lib/hrCompany"
 import { parseIsoDate } from "@/lib/isoDate"
 import { hireDayOf } from "@/lib/selfServiceProfile"
-import { anyOf, chunks } from "@/lib/selfServiceOdata"
 
 /**
  * Ekibim — ekibin yaklaşan doğum günleri ve iş yıl dönümleri (saf; istek `hooks/useTeamDates.js`te).
  *
  * Kaynaklar: iş yıl dönümü Graph `employeeHireDate`ten (ekip listesinde zaten var), boşsa İK
  * görünümünün kıdem tarihinden; doğum günü Anasayfa'nın tebrik kartıyla aynı İK görünümünden
- * (`lib/celebrations.js`), YALNIZ ekibin adresleriyle ve 20'lik `or` öbekleriyle. Doğum YILI
+ * (`lib/celebrations.js`), YALNIZ ekibin adresleriyle (görevli okur; satırda `mail`, `birth`, `since`). Doğum YILI
  * bellekte de tutulmaz: yalnız gün ve ay. Ay-gün herkese açık bilgi (Anasayfa'nın tebrikleri),
  * bu yüzden yönetici ve ekip arkadaşlarında da gösterilir; izin gizliliği değişmez.
  */
 
-// Şirket de aynı sorgudan (`hrCompany.js`): Ekibim üyesinin profil başlığında İK görünümünün şirketi.
-export const DATES_SELECT = `${COMPANY_SELECT},mserp_birthdate,mserp_senioritydate`
 const DAY = 86400000
 
 const lower = (s) =>
   String(s ?? "")
     .trim()
     .toLowerCase()
-
-/** Ekibin adresleri (posta ve UPN, tekil) → İK görünümü sorgu parametreleri. */
-export function teamDateParams(addresses) {
-  const list = [...new Set((addresses ?? []).map(lower))].filter(Boolean)
-  return chunks(list).map((part) => ({
-    $select: DATES_SELECT,
-    $filter: anyOf("mserp_mail", part),
-  }))
-}
 
 // F&O'nun boş tarihi 1900-01-01: herkes 1 Ocak'ta doğmuş görünmesin.
 const real = (p) => (p && p.y > 1900 && p.m >= 1 && p.m <= 12 && p.d >= 1 ? p : null)
@@ -42,10 +30,10 @@ const real = (p) => (p && p.y > 1900 && p.m >= 1 && p.m <= 12 && p.d >= 1 ? p : 
 export function teamDatesFrom(rows) {
   const out = {}
   for (const row of rows ?? []) {
-    const mail = lower(row?.mserp_mail)
+    const mail = lower(row?.mail)
     if (!mail) continue
-    const birth = real(parseIsoDate(row.mserp_birthdate))
-    const since = real(parseIsoDate(row.mserp_senioritydate))
+    const birth = real(parseIsoDate(row.birth))
+    const since = real(parseIsoDate(row.since))
     const prev = out[mail]
     out[mail] = {
       birth: prev?.birth ?? (birth ? { m: birth.m, d: birth.d } : null),

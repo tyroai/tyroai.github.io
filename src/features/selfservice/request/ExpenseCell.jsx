@@ -1,7 +1,8 @@
 import { useState } from "react"
 import { useLocale } from "@/hooks/useLocale"
+import { TEXT_MAX } from "@/features/selfservice/lib/expenseLine"
 import { PROMPT_TEMPLATES } from "@/lib/promptTemplates"
-import { asciiDigits } from "@/lib/requestForm"
+import { asciiDigits, isFormRequired } from "@/lib/requestForm"
 import { cn } from "@/lib/utils"
 import { CategorySelect } from "./expense/history/CategorySelect"
 import { AmountControl } from "./expense/table/AmountControl"
@@ -12,16 +13,17 @@ import { DateField } from "./PickerFields"
 import { SlotSelect } from "./SlotSelect"
 
 const SLOTS = PROMPT_TEMPLATES.expense.slots
-// Izgarada durumu gösterilen zorunlu hücreler (tarihin varsayılanı hep dolu).
-const NEED = new Set(["category", "amount"])
+// Izgarada durumu gösterilen zorunlu hücreler: formun zorunlu alanlarından (`isFormRequired` — fiş
+// no, firma, açıklama dahil); tarihin varsayılanı hep dolu.
+const need = (id) => id !== "date" && isFormRequired("expense", id)
 const SHORT_DATE = { day: "numeric", month: "short", year: "numeric" }
 // Seçicinin açılır liste genişliği ve hizası: kategori adları uzun, lokasyon dar.
 const PANEL = { category: [380, "start"], location: [190, "start"] }
 // Yazı alanları: tutar ve kişi sayısı rakam, ötekiler serbest metin.
 const TEXT = {
-  note: { maxLength: 160, spellCheck: true },
-  receipt: { maxLength: 40 },
-  firm: { maxLength: 120, spellCheck: true },
+  note: { maxLength: TEXT_MAX.note, spellCheck: true, autoCapitalize: "sentences" },
+  receipt: { maxLength: TEXT_MAX.receipt, autoCapitalize: "characters", autoCorrect: "off" },
+  firm: { maxLength: TEXT_MAX.firm, spellCheck: true, autoCapitalize: "words" },
   people: { maxLength: 3, numeric: true },
 }
 
@@ -55,7 +57,7 @@ export function ExpenseCell({
   const cellId = `${base}-${id}`
   // Izgarada zorunlu hücrenin durumu: boşsa hafif kırmızı çerçeve, hatada net kırmızı (`grid.css`).
   const state =
-    grid && NEED.has(id)
+    grid && need(id)
       ? fieldState({ filled: isFilled(values[id]), required: true, error: err })
       : null
   const common = { id: cellId, labelId: `${cellId}-label`, error: err, errorId: `${cellId}-error` }

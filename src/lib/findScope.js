@@ -38,7 +38,19 @@ export function withOrg(params, id) {
 }
 
 /** Uygulamanın her yerinden (kişi kartı) organizasyon görünümünün adresi. */
-export const orgPath = (id) => `/feed?sec=docs&fsrc=people&forg=${encodeURIComponent(id)}`
+export const orgPath = (id) => `/find?fsrc=people&forg=${encodeURIComponent(id)}`
+
+/**
+ * Bul Keşfet'in sekmesiyken adresi `/feed?sec=docs…` idi: yer imleri ve eski bağlantılar için
+ * `/find`in sorgusu (`sec` düşer); eski adres değilse `null`.
+ */
+export function findRedirect(search) {
+  const p = new URLSearchParams(search)
+  if (p.get("sec") !== "docs") return null
+  p.delete("sec")
+  const rest = p.toString()
+  return rest ? `?${rest}` : ""
+}
 
 /*
  * Kişiler'in filtresi (departman ya da ofis) — yalnız bellekte: sekmeden çıkıp dönene kalır,

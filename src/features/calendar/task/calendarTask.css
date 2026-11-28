@@ -2,7 +2,7 @@
  * Yeni görev penceresi (`TaskDialog`): kabuk, alan girdileri ve anahtar `meeting/calendarMeeting.css`ten
  * (aynı sınıflar); burada yalnız göreve özgü parçalar: liste seçimi, son tarih, adım satırları.
  * DÜZ CSS: Tailwind'e sınıf eklenmez (bütçe dolu). Renk ve çizgi değişkenleri `.cal-pop` ve
- * `.cal-sheet-body` kökünden gelir (`calendar.css`); pencere portalda, sayfanın dışında.
+ * `.cal-sheet-body` kökünden gelir (`dialogBase.css`); pencere portalda, sayfanın dışında.
  */
 
 /* Boy sabit (adım eklenince ortalı pencere kaymasın) ama toplantıdan alçak: alanlar daha az. */

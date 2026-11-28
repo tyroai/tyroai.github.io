@@ -24,14 +24,6 @@ import "./mobile/feedMobile.css"
  * altında; arama sekme satırının sonundaki büyüteçte (`mobile/PhoneSearch`), kanal çipleri onun içinde.
  * Ayrıntı ve kararların geçmişi: `docs/features/kesfet-bolumler.md`, `kesfet-mobil.md`.
  */
-/** Bul'un arama kutusu: görünür alana getirip odaklar (dokunuşun içinde — iOS klavyesi açılsın). */
-function focusFindSearch() {
-  const input = document.querySelector("[data-find-search]")
-  if (!input) return
-  input.focus({ preventScroll: true })
-  input.scrollIntoView({ block: "center", behavior: "smooth" })
-}
-
 export function FeedHeader({
   scrollerRef,
   section,
@@ -58,7 +50,7 @@ export function FeedHeader({
   const customize = section === "agenda" && Boolean(feedHidden)
   const phone = useIsMobile()
   const [searching, setSearching] = useState(false)
-  const phoneSearch = phone && section !== "docs"
+  const phoneSearch = phone
   // Adresle gelen kanal/gönderen süzgeci de açık aramada görünür: kaldırmanın yolu Vazgeç.
   const filtered = section === "agenda" && Boolean(tag || from)
   const searchOpen = phoneSearch && (searching || query !== "" || filtered)
@@ -141,13 +133,7 @@ export function FeedHeader({
             )
           })}
         </div>
-        {/* Bul'da da aynı yerde (sekme satırı her bölümde aynı kalsın): orada Bul'un kutusuna götürür. */}
-        {phone && !searchOpen && (
-          <PhoneSearchButton
-            onOpen={section === "docs" ? focusFindSearch : () => setSearching(true)}
-            label={section === "docs" ? t("myfiles.search.label") : undefined}
-          />
-        )}
+        {phone && !searchOpen && <PhoneSearchButton onOpen={() => setSearching(true)} />}
         {/* Geniş ekranın araçları: arama ve yenile yalnız akışı süzer/tazeler, Dosyalarım'da
             yok. Blok rayın genişliğinde. Darda aynı işler `NarrowTools`ta. */}
         <div
@@ -157,8 +143,6 @@ export function FeedHeader({
             showRail && "@[64rem]/feed:w-[17rem]",
             // "Özelleştir" yazılı düğme sabit genişliğe sığmıyor: blok içeriği kadar, arama en az 11rem.
             customize && "@[64rem]/feed:w-auto",
-            // Bul'da araçlar yok ama YERİ kalır: satır kısalınca sekmeler 10 px zıplıyordu.
-            section === "docs" && "invisible",
           )}
         >
           <SearchField

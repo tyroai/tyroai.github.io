@@ -1,8 +1,7 @@
 import { lazy, Suspense } from "react"
 import { ErrorCause } from "@/components/common/ErrorCause"
-import { UNKNOWN, useGroupFailure } from "@/hooks/useIsInGroup"
+import { UNKNOWN, useAppAdminFailure } from "@/hooks/useAuthorizations"
 import { useLocale } from "@/hooks/useLocale"
-import { ADMIN_GROUP_ID } from "@/lib/constants"
 import { LOADERS } from "./adminLoaders"
 import { Group, Row, SkeletonRows, StatusChip } from "./rows"
 
@@ -25,7 +24,7 @@ function Loading() {
  */
 export function AdminSection({ id, adminVerdict }) {
   const { t } = useLocale()
-  const failure = useGroupFailure(ADMIN_GROUP_ID)
+  const failure = useAppAdminFailure()
   if (adminVerdict === UNKNOWN) {
     return (
       <Group footer={t("profile.manage.unknownHint")}>

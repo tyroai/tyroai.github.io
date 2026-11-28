@@ -1,11 +1,14 @@
 import { useIsAppAdmin } from "@/hooks/useAuthorizations"
 import { delegateFor } from "@/features/selfservice/lib/delegatePolicy"
 import { ERP_DIRECT, erpDirectFor } from "@/features/selfservice/lib/erpDirectPolicy"
+import { createViaService } from "@/features/selfservice/lib/erpLeaveService"
+import { leaveServiceFor } from "@/lib/leaveServicePolicy"
 import { msalInstance } from "@/lib/msal"
 import { ErpConfirm } from "./ErpConfirm"
 import { useErpSubmit } from "./useErpSubmit"
 
 const noop = () => {}
+const VIA_SERVICE = new Set(["leave", "advance", "expense"])
 
 /**
  * Talep formunun "Gönder"inin ERP yolu, tek yerden: kişi ve form politikaya uyuyorsa birincil
@@ -19,7 +22,13 @@ const noop = () => {}
 export function useErpDirect({ kind, erp, form, flow, owners, tyro, bodyRef }) {
   const account = msalInstance.getActiveAccount() ?? msalInstance.getAllAccounts()[0]
   const isAppAdmin = useIsAppAdmin()
-  const on = Boolean(erp?.alias) && erpDirectFor(kind, account?.username, ERP_DIRECT, isAppAdmin)
+  // Görevli kullanılan kişide izin, avans ve masraf görevliden. Avansı Dataverse yazamıyor (numara
+  // alanı); görevli onu F&O'ya yazar — bu kişide avansın "Gönder"i de ERP yolunda.
+  const viaService = VIA_SERVICE.has(kind) && leaveServiceFor(account?.username, isAppAdmin)
+  const on =
+    Boolean(erp?.alias) &&
+    (erpDirectFor(kind, account?.username, ERP_DIRECT, isAppAdmin) ||
+      (kind === "advance" && viaService))
   const sub = useErpSubmit({
     kind,
     form,
@@ -32,7 +41,17 @@ export function useErpDirect({ kind, erp, form, flow, owners, tyro, bodyRef }) {
     onDone: erp?.onDone ?? noop,
     onDenied: () => tyro.submit(),
     bodyRef,
+    // İzin, avans ve masraf talebi Self Servis görevlisinden (ADR 0014); doğrudan yazım yok.
+    create: createViaService,
   })
+  // Kayıtlar yolda (form beklemeden açıldı): kişinin ERP bilgisi gelene dek gönder "hazırlanıyor" —
+  // erken basış talebi sohbete düşürmez; veri gelince düğme kendi yoluna geçer.
+  const waits =
+    !erp?.alias &&
+    erp?.pending &&
+    (erpDirectFor(kind, account?.username, ERP_DIRECT, isAppAdmin) ||
+      (kind === "advance" && viaService))
+  if (waits) return { footer: { onClick: noop, busy: true }, dialog: null, isAppAdmin }
   if (!on) return { footer: null, dialog: null, isAppAdmin }
   return {
     isAppAdmin,

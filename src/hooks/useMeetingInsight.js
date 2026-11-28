@@ -34,6 +34,24 @@ function cached(key, event) {
   return v
 }
 
+const keyOf = (event) =>
+  event?.joinUrl ? `${event.joinUrl}|${event.start?.getTime?.() ?? ""}` : null
+
+/**
+ * Kanca dışından önbellekli tek sorgu (birden çok toplantıyı birden soran yerler: Kadran'ın
+ * "toplantı özetin var"ı). Kancayla aynı önbellek; "soramadık" önbelleğe girmez.
+ */
+export async function loadMeetingInsight(instance, account, event) {
+  const key = keyOf(event)
+  if (!key) return { status: INSIGHT.none }
+  const hit = cached(key, event)
+  if (hit) return hit
+  const value = await fetchMeetingInsight(instance, account, event)
+  if (value.status === INSIGHT.ready || value.status === INSIGHT.none)
+    cache.set(key, { ...value, at: Date.now() })
+  return value
+}
+
 /**
  * Bir toplantının yapay zekâ özeti (`lib/meetingInsights`). `event` yoksa
  * istek atılmaz. "Soramadık" (izin, hata) önbelleğe girmez: izin verilince ya
@@ -42,7 +60,7 @@ function cached(key, event) {
 export function useMeetingInsight(event) {
   const { instance, accounts } = useMsal()
   const account = accounts[0] ?? null
-  const key = event?.joinUrl ? `${event.joinUrl}|${event.start?.getTime?.() ?? ""}` : null
+  const key = keyOf(event)
   const [loaded, setLoaded] = useState(null) // { key, value }
   const [nonce, setNonce] = useState(0)
 

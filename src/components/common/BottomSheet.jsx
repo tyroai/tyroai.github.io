@@ -11,11 +11,13 @@ import {
 import { useBackToClose } from "@/hooks/useBackToClose"
 import { useLocale } from "@/hooks/useLocale"
 import { useKeepFieldVisible } from "@/hooks/useKeepFieldVisible"
+import { useSheetKeyboard } from "@/hooks/useSheetKeyboard"
 import { useSheetDrag } from "@/hooks/useSheetDrag"
 import { useReturnFocus } from "@/hooks/useReturnFocus"
 import { useVisualViewport } from "@/hooks/useVisualViewport"
 import { sheetLift } from "@/lib/sheetLift"
 import { cn } from "@/lib/utils"
+import { KeyboardBar } from "./KeyboardBar"
 
 /**
  * Telefonun alttan açılan çekmecesi: sayfada yer kaplamayan ayrıntı (KPI'lar, süzgeçler)
@@ -30,6 +32,9 @@ import { cn } from "@/lib/utils"
  * (`hooks/useKeepFieldVisible`): ne yazıldığı klavyenin altında kalmaz.
  * Tutamak ve başlıktan aşağı sürüklenince çekmece parmağı 1:1 izler; bırakınca hız + mesafe
  * karar verir, yay bulunduğu yerden sürer, yay sürerken yeniden tutulabilir (`hooks/useSheetDrag`).
+ * Gövdede yazarken (`hooks/useSheetKeyboard`): kaydırınca ya da boş yere dokununca klavye iner;
+ * gövdede birden çok alan varsa alt şeridin yerine klavyenin üstünde ↑ ↓ · Bitti şeridi
+ * (`KeyboardBar`) durur — tek alanlı çekmecede alt şerit (ör. Kaydet) yerinde kalır.
  * `footer`: kaymayan alt şerit (formun gönder düğmesi), gövdenin altında. `closeOnBack`: Geri
  * tuşu çekmeceyi kapatır (`true`) ya da bu işlevi çağırır (`false` dönerse açık kalır).
  */
@@ -59,6 +64,8 @@ export function BottomSheet({
   const lift = sheetLift(viewport)
   const [body, setBody] = useState(null)
   useKeepFieldVisible(body, `${viewport.height}:${viewport.offsetTop}`)
+  const keys = useSheetKeyboard(body, viewport.keyboardUp)
+  const bar = keys.typing && keys.count > 1
   const { contentRef, overlayRef, grip } = useSheetDrag(() => onOpenChange(false))
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
@@ -110,7 +117,20 @@ export function BottomSheet({
         >
           {children}
         </div>
-        {footer && <div className="shrink-0 border-t border-border/60 px-5 pt-3">{footer}</div>}
+        {bar && (
+          <KeyboardBar
+            index={keys.index}
+            count={keys.count}
+            onMove={keys.move}
+            onDone={keys.done}
+          />
+        )}
+        {/* Yazarken gizli ama takılı: alt şeridin durumu (ör. açık ipucu) kaybolmaz. */}
+        {footer && (
+          <div hidden={bar} className="shrink-0 border-t border-border/60 px-5 pt-3">
+            {footer}
+          </div>
+        )}
       </SheetContent>
     </Sheet>
   )

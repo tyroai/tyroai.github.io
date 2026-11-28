@@ -226,7 +226,8 @@ export const strings = {
     "Oturumun süresi doldu; yeniden girişten sonra liste güncellenir.",
   "settings.catalog.error.retry": "Tekrar dene",
   "settings.catalog.notAdmin.title": "Yalnız uygulama yöneticileri",
-  "settings.catalog.notAdmin.body": "Katalog yönetimi TYRO yönetici grubundaki kişilere açık.",
+  "settings.catalog.notAdmin.body":
+    "Katalog yönetimi Güvenlik › Yetkiler'de Yönetici işaretli kişilere açık.",
   "settings.catalog.loading": "Katalog yükleniyor",
   "settings.catalog.form.groupIdentity": "Kimlik",
   "settings.catalog.form.groupConnection": "Bağlantı",
@@ -246,8 +247,7 @@ export const strings = {
   "settings.catalog.delete.drop": "Çözümler, sohbet ve sol menüden herkes için kalkar.",
   "settings.catalog.delete.keep": "Yalnız gizlemek için silme, kapat: kayıt ve ayarları kalır.",
   "settings.catalog.gate.unknownTitle": "Yetkin doğrulanamadı",
-  "settings.catalog.gate.unknownBody":
-    "Yönetici grubu üyeliğini Microsoft'a soramadık; bu bir ret değil.",
+  "settings.catalog.gate.unknownBody": "Yönetici bilgini okuyamadık; bu bir ret değil.",
   "settings.catalog.toast.hidden": "{name} katalogda gizlendi",
   "settings.catalog.toast.shown": "{name} katalogda gösteriliyor",
   "settings.catalog.toast.undo": "Geri al",

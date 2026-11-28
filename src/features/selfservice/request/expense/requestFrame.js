@@ -8,7 +8,8 @@ const SIDE_EXTRA = 24
 // İzin ve avans geniş: girişler yan yana dizilsin (tür · başlangıç · bitiş; amaç · yer · şirket),
 // form kısalsın ve ilk açılışta kaydırmadan görünsün.
 const WIDTH = {
-  leave: "sm:max-w-[min(72rem,calc(100vw-3rem))]",
+  // İzin bir tık daha geniş: tür · süre · başlangıç · bitiş tek satırda, "Öğleden sonra" sığsın.
+  leave: "sm:max-w-[min(78rem,calc(100vw-3rem))]",
   expense: "sm:max-w-[min(48rem,calc(100vw-2rem))]",
   advance: "sm:max-w-[min(72rem,calc(100vw-3rem))]",
 }

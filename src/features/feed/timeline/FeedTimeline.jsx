@@ -6,6 +6,7 @@ import { ErrorCause } from "@/components/common/ErrorCause"
 import { Skeleton } from "@/components/ui/skeleton"
 import { useLocale } from "@/hooks/useLocale"
 import { readFeedSeen, seenDividerIndex } from "@/lib/feedSeen"
+import { causeOf } from "@/lib/causeText"
 import { STATUS } from "@/lib/graph"
 import { cn } from "@/lib/utils"
 import { useFeedLayout } from "../feedLayout"
@@ -83,6 +84,8 @@ export function FeedTimeline({
     root: scrollerRef,
   })
   const divider = seenDividerIndex(posts, seenAtOpen)
+  // İzin yok mu, oturum mu yenilenemedi: başlık gerçek nedeni söyler (çare aynı: Bağlan).
+  const reauth = causeOf(detail ? String(detail) : "")?.kind === "reauth"
 
   return (
     <>
@@ -98,8 +101,8 @@ export function FeedTimeline({
       {status === STATUS.denied && (
         <FeedStateCard
           icon={Alert02Icon}
-          title={t("feed.denied")}
-          body={t("feed.deniedBody")}
+          title={reauth ? t("feed.reauth") : t("feed.denied")}
+          body={reauth ? null : t("feed.deniedBody")}
           cause={detail}
           action={t("feed.connect")}
           onAction={onConnect}

@@ -1,11 +1,6 @@
-import { peekSelfService } from "@/hooks/useSelfService"
-import { createSessionCache } from "@/lib/sessionCache"
-import { fetchLeaveSummary } from "@/lib/selfServiceApi"
+import { loadLeaveRecords } from "@/lib/leaveRecords"
 import { isAbsence } from "@/lib/selfServiceNames"
 import { COUNTED_IN_TOTALS, statusKind } from "@/lib/selfServiceStatus"
-
-// İzin tarihleri kişisel veri: yalnız bellekte, hesap başına, 6 saat; çıkışta silinir.
-const cache = createSessionCache({ ttlMs: 6 * 3600_000, maxEntries: 1, name: "oofLeaves" })
 
 /**
  * Onaylı (ya da onaysız işlenmiş) izin kayıtları → `{ start, end }`; evden çalışma, dış görev düşer.
@@ -24,28 +19,11 @@ export function approvedSpans(leaves) {
 }
 
 /**
- * Otomatik yanıt için onaylı izinler. Self Servis'in tam verisi tazeyse ondan (ek istek yok), yoksa
- * hafif okuma (çalışan + bakiye + bugün süren ve gelecek izinler, `fetchLeaveSummary`). Okunamazsa
- * `null` (önbelleğe girmez): soru sorulmaz — ERP'nin bir hatası "izin iptal" sanılıp kurulu yanıtın
- * kaldırılması önerilmesin; kutucuk elle kurmayı yine sunar.
+ * Otomatik yanıt için onaylı izinler — izin kayıtlarının ortak okumasından (`lib/leaveRecords`:
+ * Self Servis'in tazesi ya da hafif okuma; izin formu hatırlatmasıyla aynı istek). Okunamazsa
+ * `null`: soru sorulmaz — ERP'nin bir hatası "izin iptal" sanılıp kurulu yanıtın kaldırılması
+ * önerilmesin; kutucuk elle kurmayı yine sunar.
  */
 export function loadApprovedLeaves(account) {
-  const key = account?.homeAccountId
-  if (!key) return Promise.resolve(null)
-  if (cache.has(key)) return Promise.resolve(cache.get(key))
-  const full = peekSelfService(account)
-  const fromFull = full?.status === "ready" ? approvedSpans(full.data?.leaves) : null
-  if (fromFull) {
-    cache.set(key, fromFull)
-    return Promise.resolve(fromFull)
-  }
-  return cache.dedupe(key, (commit) =>
-    fetchLeaveSummary(account)
-      .then((data) => {
-        const spans = approvedSpans(data?.leaves)
-        if (spans) commit(spans)
-        return spans
-      })
-      .catch(() => null),
-  )
+  return loadLeaveRecords(account).then((leaves) => approvedSpans(leaves))
 }

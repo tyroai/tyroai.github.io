@@ -1,0 +1,17 @@
+/* Kendi iznim (Self Servis kaydı): liste satırı, ızgara çipi ve ay satırı. Onaydaki izin kesik
+   kenarlı: henüz kesinleşmedi (Takvim'deki "onayda" diliyle aynı). */
+.pl-row[data-kind="leave"][data-pending] .pl-card,
+.pl-row[data-kind="leave"][data-pending] .pl-card:has(.pl-open:hover) {
+  background: var(--pl-ok-bg);
+  outline: 1.5px dashed color-mix(in oklab, var(--tone-leave) 60%, transparent);
+  outline-offset: -1.5px;
+}
+.pg-chip[data-kind="leave"][data-pending],
+.pm-line[data-kind="leave"][data-pending] {
+  outline: 1px dashed color-mix(in oklab, var(--tone-leave) 60%, transparent);
+  outline-offset: -1px;
+}
+.pm-line[data-kind="leave"] {
+  background: var(--pl-ok-bg);
+  color: var(--pl-ok);
+}

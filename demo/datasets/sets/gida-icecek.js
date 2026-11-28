@@ -74,7 +74,7 @@ export default defineDataset({
       name: "tyroTrader",
       type: "agent",
       description: "Ham madde ve döviz piyasasını izler; maliyet ve parite sorularını yanıtlar.",
-      agentId: "crfc1_tyroTrader",
+      agentId: "demo_tyroTrader",
       icon: "ChartHistogramIcon",
     },
   ],

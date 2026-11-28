@@ -1,10 +1,6 @@
 import { useEffect } from "react"
 import { revealInScroller } from "@/lib/revealInScroller"
-
-// Yazı girilen öğeler: düğme, onay kutusu ve dosya seçici klavye açmaz.
-const ENTRY =
-  "input:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=submit]):not([type=file]):not([type=range]), textarea, [contenteditable=true]"
-const isEntry = (el) => Boolean(el?.matches?.(ENTRY))
+import { isEntry } from "@/lib/textEntry"
 
 /**
  * Ekran klavyesi açılınca alt çekmece görünen alana sığacak kadar küçülür (`lib/sheetLift`); o

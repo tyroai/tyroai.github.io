@@ -1,0 +1,286 @@
+/* KADRAN DÜZENİ — sayfanın başı, ızgara ve beyaz cam kartlar (`docs/features/anasayfa-kadran.md`).
+   Malzeme `styles/kadran-glass.css`; burada yalnız yerleşim ve malzemenin kartlara giydirilmesi. */
+
+/* ── Baş: selamlama solda, sahne simgeleri ve Düzenle sağda (tek satır; dar yerde alt alta) ── */
+.scn.scn-kdr {
+  align-items: center;
+  gap: 12px 16px;
+  margin-bottom: 20px;
+}
+.scn-kdr > .kd-greet {
+  flex: 1 1 260px;
+  min-width: 0;
+}
+.scn-kdr > .scn-gap {
+  display: none;
+}
+.scn-kdr > :is(.scs-track, .scs-choices, [data-tour="scenes"]) {
+  order: 2;
+}
+.scn-kdr > .scn-edit {
+  order: 3;
+  /* Satır kırılınca (telefon) şerit solda, Düzenle sağ kenarda: iki yan simetrik. */
+  margin-inline-start: auto;
+}
+/* Üçü bir satıra sığmıyorsa (dikey tablet, telefon) selamlama tam satır; şerit ve Düzenle altta
+   birlikte — Düzenle tek başına alt satıra düşmez. (Kök yazı 14 px: px yazılır.) */
+@container myspace (max-width: 620px) {
+  .scn-kdr > .kd-greet {
+    flex-basis: 100%;
+  }
+}
+.kd-greet-t {
+  margin: 0;
+  font-size: 1.625rem;
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: var(--kd-ink);
+}
+.kd-greet-s {
+  margin: 6px 0 0;
+  font-size: var(--text-callout, 0.8125rem);
+  color: var(--kd-muted);
+}
+.kd-greet-s:first-letter {
+  text-transform: uppercase;
+}
+/* Ad paletin düz renginde (mürekkep tonu, AA). */
+.kd-greet-name {
+  color: var(--brand-text);
+}
+/* Şehir ve hava: ayrıntı penceresini açan düğme; satırın yazısı gibi, üstüne gelince altı çizili. */
+.kd-greet-w {
+  position: relative;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  font: inherit;
+  color: inherit;
+  background: none;
+  cursor: pointer;
+  text-decoration: underline dotted color-mix(in oklch, currentColor 45%, transparent);
+  text-underline-offset: 3px;
+  transition: color 160ms ease;
+}
+/* Hava uyarısı ("şemsiyeni unutma"): satırın içinde bir tık belirgin, renk yok. */
+.kd-greet-tip {
+  font-weight: 500;
+  color: var(--kd-ink);
+}
+/* Havanın canlı simgesi durumun sonunda (hava kartlarının çizimi, 18 px). Satırda sakin:
+   güneşin dış parıltısı ve hâlesi yok, yalnız kendi rengi. */
+.kd-greet-wx {
+  display: inline-flex;
+  margin: -8px 0 -8px 4px;
+  vertical-align: middle;
+}
+.kd-greet-wx .sky-weather__sun {
+  box-shadow: inset 0 0 3px 1px rgb(255 245 189 / 0.6);
+}
+.kd-greet-wx .sky-weather__sun::before {
+  display: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .kd-greet-w:hover {
+    color: var(--kd-ink);
+    text-decoration-style: solid;
+  }
+}
+.kd-greet-w:focus-visible {
+  outline: 2px solid var(--kd-accent);
+  outline-offset: 2px;
+}
+@media (pointer: coarse) {
+  .kd-greet-w::after {
+    content: "";
+    position: absolute;
+    inset: -12px -4px;
+  }
+}
+
+/* Sahne şeridi ve Düzenle: prototipin cam şeridi (36 px, pay 3, ara 2), seçili sahne beyaz
+   başparmakta (simge + ad), ötekiler yalnız simge; Düzenle ayar simgeli cam kapsül (32 px). */
+.scn-kdr[data-strip="icons"] .scs-track {
+  padding: 0;
+  border-radius: 999px;
+  background: var(--kd-strip-bg);
+  box-shadow: var(--kd-strip-sh);
+}
+.scn-kdr[data-strip="icons"] .scs-choices {
+  gap: 2px;
+}
+.scn-kdr[data-strip="icons"] .scs-choice {
+  min-width: 36px;
+  height: 30px;
+  padding-inline: 10px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--kd-muted);
+  transition: color 200ms ease;
+}
+.scn-kdr[data-strip="icons"] .scs-choice[aria-pressed="true"] {
+  padding-inline: 12px;
+  font-weight: 600;
+  color: var(--kd-ink);
+}
+.scn-kdr[data-strip="icons"] .scs-mark {
+  background: var(--kd-thumb-bg);
+  box-shadow: var(--kd-thumb-sh);
+}
+/* Şeridin kaydırıcısı seçilinin gölgesini kesmesin: 3 px'lik pay izde değil kaydırıcının içinde. */
+.scn-kdr[data-strip="icons"] .scs-choices {
+  padding: 3px;
+}
+/* Yeni sahne: şeridin sonunda yalnız simge (seçeneklerle aynı boy). */
+.scn-kdr[data-strip="icons"] .scn-new {
+  min-width: 36px;
+  height: 30px;
+  margin: 3px 3px 3px 0;
+  color: var(--kd-muted);
+}
+@media (hover: hover) and (pointer: fine) {
+  .scn-kdr[data-strip="icons"] .scn-new:hover {
+    color: var(--kd-ink);
+    background: var(--kd-hover);
+  }
+}
+.scn-kdr .scn-edit:not([data-editing]) {
+  height: 32px;
+  padding-inline: 14px;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--kd-ink);
+  background: var(--kd-strip-bg);
+  box-shadow: var(--kd-strip-sh);
+}
+/* Düzenle adıyla; telefonda (dar şerit) yalnız simge — şerit ve Düzenle tek satırda kalır. */
+@container myspace (min-width: 34rem) {
+  .scn.scn-kdr[data-strip="icons"] .scn-edit-label {
+    display: inline;
+  }
+  .scn.scn-kdr[data-strip="icons"] .scn-edit:not([data-editing]) {
+    width: auto;
+    padding-inline: 14px;
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  .scn-kdr[data-strip="icons"] .scs-choice[aria-pressed="false"]:hover {
+    color: var(--kd-ink);
+  }
+  .scn-kdr .scn-edit:not([data-editing]):hover {
+    box-shadow: var(--kd-strip-sh), var(--kd-glass-hover);
+  }
+}
+
+/* Dokunmatikte şerit 44 px (seçim 38 + pay 3; görünmez pay dokunuşu 44'e tamamlar), Düzenle 44. */
+@media (pointer: coarse) {
+  .scn-kdr[data-strip="icons"] .scs-choice {
+    min-width: 44px;
+    height: 38px;
+  }
+  .scn-kdr[data-strip="icons"] .scs-choice::after {
+    content: "";
+    position: absolute;
+    inset: -3px 0;
+  }
+  .scn.scn-kdr[data-strip="icons"] .scn-edit:not([data-editing]) {
+    height: 44px;
+  }
+  .scn-kdr[data-strip="icons"] .scn-new {
+    position: relative;
+    min-width: 44px;
+    height: 38px;
+  }
+  .scn-kdr[data-strip="icons"] .scn-new::after {
+    content: "";
+    position: absolute;
+    inset: -3px 0;
+  }
+}
+
+/* ── Izgara: geniş panoda dört sütun; kadran kartı üç sütun × iki sıra, sağında iki kart ──
+   Bütün sıralar aynı boyda (ürün sahibi: alttaki kartlar sağdakilerle aynı yükseklikte): Apple'ın
+   widget ızgarası gibi tek sıra birimi. Kartın boyu (`data-size`): Küçük 1 × 1, Orta 2 × 1,
+   Büyük 2 × 2. Dar panoda (iki sütun) sıra en az bir birim, içerik isterse uzar. */
+@container myspace (min-width: 34rem) {
+  .hs-kdr .board-split {
+    grid-template-rows: none;
+    grid-auto-rows: minmax(calc(232px * var(--kd-z, 1)), auto);
+  }
+  .hs-kdr [data-widget-slot][data-size="l"] {
+    grid-row: span 2;
+  }
+}
+@container myspace (min-width: 46rem) {
+  .hs-kdr .board-split {
+    grid-template-rows: none;
+    grid-auto-rows: calc(232px * var(--kd-z, 1));
+  }
+  .hs-kdr [data-widget-slot="tyro-kadran"] {
+    grid-column: span 3;
+    grid-row: span 2;
+  }
+  .hs-kdr [data-widget-slot="tyro-kadran"][data-wide] {
+    grid-column: 1 / -1;
+  }
+}
+/* Üç sütunda (rıhtım açık, tablet) kadran tam en. */
+@container myspace (min-width: 46rem) and (max-width: 61.99rem) {
+  .hs-kdr [data-widget-slot="tyro-kadran"] {
+    grid-column: 1 / -1;
+  }
+}
+@container myspace (min-width: 34rem) and (max-width: 45.99rem) {
+  .hs-kdr [data-widget-slot="tyro-kadran"] {
+    grid-column: 1 / -1;
+    grid-row: auto;
+  }
+}
+
+/* ── Beyaz cam: Kadran'da her kart kadranın malzemesinde (görünüm seçimi kayıtta kalır) ──
+   Cam yalnız kartın kendisine (`.ms-surface`, köşesi yuvarlak) giydirilir: dıştaki görünüm
+   sarmalayıcısı (`[data-widget-look]`) köşesizdir, ona boyanınca kartın köşeleri sivri görünüyordu.
+   Malzeme, ışık kenarı ve üstüne gelme ışığı `styles/kadran-glass.css`te. */
+.kd-home .ms-surface {
+  color: var(--kd-ink);
+}
+.kd-card-pending {
+  min-height: 466px;
+}
+
+/* Kartların içindeki ikincil düğmeler ve kapsüller cam; tek ana eylem siyah cam. */
+.kd-home :is(.ms-surface, [data-widget-look]) .action-button.bg-muted {
+  background: var(--kd-pill-bg);
+  box-shadow: var(--kd-pill-sh);
+}
+.kd-home :is(.ms-surface, [data-widget-look]) .action-button--prominent {
+  background: var(--kd-primary-bg);
+  box-shadow: var(--kd-primary-sh);
+  color: var(--kd-primary-ink);
+}
+
+/* Basış hissi (prototip): cam düğme %96, 90 ms; bırakınca 220 ms. */
+.kd-home .kd-press {
+  transition: transform 220ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.kd-home .kd-press:active {
+  transform: scale(0.96);
+  transition-duration: 90ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  .kd-home .kd-press,
+  .kd-home .kd-press:active {
+    transition: none;
+    transform: none;
+  }
+}
+
+/* Alçak masaüstü ekranda uygulama kök yazıyla birlikte küçülür (`styles/theme.css`, yükseklik
+   < 930 px); kadran kartının ölçüleri px olduğundan aynı oranda (`--kd-z`, `useUiScale`) küçülür,
+   pano satırları da. Böylece %125 Windows ölçeklemesinde ya da kısa pencerede Kadran öteki
+   kartlarla ve sayfayla orantılı kalır. */
+.kd-home:not([data-phone]) .kd-card {
+  zoom: var(--kd-z, 1);
+}

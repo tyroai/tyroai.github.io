@@ -11,7 +11,7 @@ export const CELL = "relative min-w-0 has-[[data-morph-open]]:z-30"
 
 // Karoların ortak boyu: ödeme ve belge karosu dar sütunda iki satır (16 px etiket, 3 px, 28 px
 // düğmeler, 2 px çerçeve + rem iç boşluk) — öteki karolar da onunla aynı boyda. Düğmeler piksel:
-// alçak ekranda kök yazı küçülse de ≥ 24 px. Dokunmatikte karonun kendi 64 px'i.
+// alçak ekranda kök yazı küçülse de ≥ 24 px. Dokunmatikte karonun kendi 52 px'i.
 export const TILE_H = "min-h-[calc(0.75rem+49px)]"
 
 // ⓘ düğmesi dokunmatikte görünmez bir kenarla 44 px vuruş alanı alır (görünüşü aynı).

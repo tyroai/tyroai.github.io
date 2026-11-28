@@ -52,7 +52,6 @@ export function NarrowTools({
   useEffect(() => {
     if (searching) input.current?.focus()
   }, [searching])
-  if (section === "docs") return null
   const agenda = section === "agenda"
   const off = feedHidden ? hiddenCount(feedHidden.hidden, { rail: false }) : 0
   const close = () => {

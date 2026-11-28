@@ -8,6 +8,7 @@ import { neutralLeaves } from "@/lib/selfServiceTeamPrivacy"
 import { isTripEvent } from "@/lib/travel"
 import { firstName } from "@/lib/calendar/attendees"
 import { personLayer } from "@/lib/calendar/people"
+import { isFocusEvent } from "@/lib/focusEvent"
 import { dayKey, keyToDay } from "./range"
 
 /**
@@ -36,19 +37,7 @@ export const KINDS = [
   "trip",
 ]
 
-// Odak bloğunun konusu (`widgets.focusWindow.subject`, dört dil): bloğu yazanın dilinde durur,
-// o yüzden liste dil seçiminden bağımsız. Kategori yazılmıyor, konu tek ipucu.
-const FOCUS_SUBJECTS = new Set(["odak zamanı", "focus time", "время для фокуса", "وقت التركيز"])
-
-/** Toplantı değil odak bloğu: bu konulardan biri, davetlisiz, saatli. */
-export function isFocusEvent(e) {
-  if (e.isAllDay || (e.attendees?.length ?? 0) > 0) return false
-  return FOCUS_SUBJECTS.has(
-    String(e.subject ?? "")
-      .trim()
-      .toLocaleLowerCase("tr"),
-  )
-}
+export { isFocusEvent }
 
 /** Tüm gün aralığı: bitiş DIŞLAYICI (bir günlük etkinlik ertesi 00:00'da biter). */
 export function allDaySpan(start, end) {

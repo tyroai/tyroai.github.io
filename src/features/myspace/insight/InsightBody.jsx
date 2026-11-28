@@ -48,7 +48,7 @@ export default function InsightBody({ insight, events, tasks, now, onChanged, cl
   const routeOf = (key) =>
     key === "tasks"
       ? access.todo && "/todo"
-      : ["load", "gaps", "week"].includes(key) && access.calendar && "/calendar"
+      : ["load", "gaps", "week"].includes(key) && access.plan && "/plan"
   return (
     <div className="insight-body">
       {(f.meetings > 0 || f.windows.length > 0) && !f.away && (

@@ -1,0 +1,225 @@
+/*
+ * Toplantı ve görev pencerelerinin, Anlat kutusunun ortak temeli: çizgi ve soluk yazı tonları, kayıt
+ * türü renkleri, düğme ve bağlantı, açılır kabuk. Pencereler portalda (sayfanın dışında) çizilir:
+ * değişkenler her kökte (`.cal-pop` pencere, `.cal-sheet-body` çekmece, `.cal-nar` Anlat kutusu ve
+ * başka sayfada tek başına çizilen çipleri).
+ * DÜZ CSS: Tailwind'e sınıf eklenmez (ilk CSS bütçesi). Renkler `--tone-*`ten
+ * (`docs/design-tokens.md › Kayıt tonları`).
+ */
+:is(.cal-pop, .cal-sheet-body, .cal-nar, .cal-nar-chips) {
+  --cal-line: color-mix(in oklch, var(--foreground) 8%, transparent);
+  --cal-line-soft: color-mix(in oklch, var(--foreground) 4.5%, transparent);
+  --cal-edge: color-mix(in oklch, var(--foreground) 9%, transparent);
+  /* Tonlu yüzeyde de AA kalan soluk yazı (`--muted-foreground` gri zeminde 4,5:1'in altına iner). */
+  --cal-mute: color-mix(in oklch, var(--foreground) 58%, var(--card));
+  --cal-chip: max(1.75rem, 26px);
+  --cal-tap: max(1.75rem, 24px);
+}
+:is(.cal-pop, .cal-sheet-body, .cal-nar, .cal-nar-chips) [data-tone="meeting"] {
+  --t-dot: var(--tone-meeting);
+  --t-bg: var(--tone-meeting-bg);
+  --t-ink: var(--tone-meeting-ink);
+}
+:is(.cal-pop, .cal-sheet-body, .cal-nar, .cal-nar-chips) [data-tone="focus"] {
+  --t-dot: var(--tone-focus);
+  --t-bg: var(--tone-focus-bg);
+  --t-ink: var(--tone-focus-ink);
+}
+:is(.cal-pop, .cal-sheet-body, .cal-nar, .cal-nar-chips) [data-tone="task"] {
+  --t-dot: var(--tone-task);
+  --t-bg: var(--tone-task-bg);
+  --t-ink: var(--tone-task-ink);
+}
+:is(.cal-pop, .cal-sheet-body, .cal-nar, .cal-nar-chips) [data-tone="myLeave"] {
+  --t-dot: var(--tone-leave);
+  --t-bg: var(--tone-leave-bg);
+  --t-ink: var(--tone-leave-ink);
+}
+:is(.cal-pop, .cal-sheet-body, .cal-nar, .cal-nar-chips) [data-tone="teamLeave"] {
+  --t-dot: var(--tone-team-leave);
+  --t-bg: var(--tone-team-leave-bg);
+  --t-ink: var(--tone-team-leave-ink);
+}
+:is(.cal-pop, .cal-sheet-body, .cal-nar, .cal-nar-chips) [data-tone="celebration"] {
+  --t-dot: var(--tone-celebration);
+  --t-bg: var(--tone-celebration-bg);
+  --t-ink: var(--tone-celebration-ink);
+}
+:is(.cal-pop, .cal-sheet-body, .cal-nar, .cal-nar-chips) [data-tone="holiday"] {
+  --t-dot: var(--tone-holiday);
+  --t-bg: var(--tone-holiday-bg);
+  --t-ink: var(--tone-holiday-ink);
+}
+/* Durum tonları (paletten bağımsız): yeşil tamam, turuncu bekliyor, kırmızı ret, gri. */
+:is(.cal-pop, .cal-sheet-body, .cal-nar, .cal-nar-chips) [data-tone="ok"] {
+  --t-dot: var(--success);
+  --t-ink: var(--success-ink);
+}
+:is(.cal-pop, .cal-sheet-body, .cal-nar, .cal-nar-chips) [data-tone="warn"] {
+  --t-dot: var(--warning);
+  --t-ink: var(--warning-ink);
+}
+:is(.cal-pop, .cal-sheet-body, .cal-nar, .cal-nar-chips) [data-tone="bad"] {
+  --t-dot: var(--danger);
+  --t-ink: var(--danger-ink);
+}
+:is(.cal-pop, .cal-sheet-body, .cal-nar, .cal-nar-chips) [data-tone="mute"] {
+  --t-dot: var(--muted-foreground);
+  --t-ink: var(--muted-foreground);
+}
+
+/* ── Kabuk ─────────────────────────────────────────────────────────────────────────────────── */
+.cal-pop {
+  width: min(23.75rem, calc(100vw - 1.5rem));
+  max-height: min(var(--radix-popover-content-available-height), 36rem);
+  padding: 0;
+  gap: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  font-size: var(--text-callout);
+}
+.cal-sheet-body {
+  padding-bottom: 0.5rem;
+}
+.cal-d-ic {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: var(--radius-tile);
+  background: var(--t-bg);
+  color: var(--t-ink);
+}
+/* Görünmez ama ekran okuyucuya okunan metin. */
+.cal-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ── Düğme, simge düğmesi, bağlantı ────────────────────────────────────────────────────────── */
+.cal-ic {
+  width: 1rem;
+  height: 1rem;
+  flex: none;
+}
+.cal-btn,
+.cal-act {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  min-height: var(--spacing-control);
+  padding: 0 0.875rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--muted);
+  color: var(--foreground);
+  font: inherit;
+  font-size: var(--text-callout);
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 0.15s,
+    box-shadow 0.15s,
+    scale 0.11s ease-out;
+}
+@media (hover: hover) {
+  .cal-btn:hover,
+  .cal-act:hover {
+    background: var(--accent);
+  }
+}
+.cal-btn[data-primary],
+.cal-act[data-primary] {
+  background: var(--brand-fill-deep);
+  color: var(--brand-on-brand);
+  font-weight: 600;
+}
+@media (hover: hover) {
+  .cal-btn[data-primary]:hover,
+  .cal-act[data-primary]:hover {
+    background: var(--brand-fill-deep);
+    box-shadow: 0 6px 16px -8px var(--brand-fill-deep);
+  }
+}
+.cal-btn:disabled,
+.cal-act:disabled {
+  opacity: 0.5;
+  pointer-events: none;
+}
+.cal-btn:active,
+.cal-act:active {
+  scale: 0.97;
+}
+.cal-icon-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--cal-mute);
+  cursor: pointer;
+}
+@media (hover: hover) {
+  .cal-icon-btn:hover {
+    background: color-mix(in oklch, var(--foreground) 6%, transparent);
+    color: var(--foreground);
+  }
+}
+.cal-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--brand-ink);
+  font: inherit;
+  font-size: var(--text-callout);
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.cal-btn:focus-visible,
+.cal-act:focus-visible,
+.cal-icon-btn:focus-visible,
+.cal-link:focus-visible {
+  outline: 2px solid color-mix(in oklch, var(--brand-text) 70%, transparent);
+  outline-offset: 2px;
+}
+@media (pointer: coarse) {
+  .cal-btn,
+  .cal-act {
+    min-height: 2.75rem;
+  }
+  .cal-icon-btn {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+  .cal-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cal-btn,
+  .cal-act {
+    transition: none;
+  }
+  .cal-btn:active,
+  .cal-act:active {
+    scale: none;
+    opacity: 0.8;
+  }
+}

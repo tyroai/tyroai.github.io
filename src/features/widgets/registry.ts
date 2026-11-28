@@ -49,6 +49,8 @@ export interface WidgetDef {
   ownPalette?: boolean
   /** `pageAccess` alanı (tyroRM için `rm`). */
   access?: string
+  /** Yalnız Anasayfa'nın Kadran düzeninin panosunda. */
+  kadran?: boolean
   data?: WidgetData
   header?: false | WidgetHeader
 }
@@ -87,6 +89,14 @@ export const REGISTRY = {
     looks: ["palette", "light", "hybrid", "glass"],
     ownPalette: true,
     header: false,
+  },
+  // Kadran kartı: Anasayfa'nın Kadran düzeninin kahramanı (kadran + gün paneli); yalnız o düzende
+  // (`kadran: true`, öteki panolar kataloğunda yok). Kendi beyaz camını taşır: görünüm seçeneği yok.
+  "tyro-kadran": {
+    title: "widgets.kadran.title",
+    looks: false,
+    header: false,
+    kadran: true,
   },
   // Soru kutusunun yerine TYRO düğmesi zaten header'da.
   ask: { title: "widgets.ask.title", wide: true, header: false },
@@ -135,6 +145,12 @@ export const REGISTRY = {
   // Çevir: yapıştırılan metni TR · EN · RU · AR'ye çevirir — cihazda (tarayıcının çeviri modeli),
   // olmazsa TYRO sohbette. Metin kişisel: Sunum modunda rakamları gizli, hiçbir yere kaydedilmez.
   "tyro-translate": { title: "widgets.translate.title" },
+  // İETT: kayıtlı 1–3 durağa sıradaki otobüsler, tahmini varışla (herkese açık İETT verisi, ara
+  // servis `api/iett`). Veri yalnız tıklamayla gelir; başlıkta yüz sıradaki otobüse geri sayım.
+  "tyro-iett": {
+    title: "widgets.iett.title",
+    header: { shows: ["value", "icon"], width: 84 },
+  },
   // Bölge havası: üretim bölgelerinde yağış normale göre, toprak nemi ve tahmin (herkese açık veri).
   "region-weather": { title: "widgets.region.title" },
   // Kayıtlı arama: iğnelenen 1–2 dosya aramasının en yeni üç sonucu ve "Yeni" işareti.

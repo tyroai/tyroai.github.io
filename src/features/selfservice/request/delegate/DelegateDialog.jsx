@@ -8,7 +8,6 @@ import { Dialog, DialogContent } from "@/components/ui/dialog"
 import { useIsMobile } from "@/hooks/use-mobile"
 import { useLocale } from "@/hooks/useLocale"
 import { askDelegate } from "@/features/selfservice/lib/delegateAsk"
-import { DELEGATE } from "@/features/selfservice/lib/delegatePolicy"
 import { cn } from "@/lib/utils"
 import { ErpConfirm } from "../erp/ErpConfirm"
 import { useDelegateErp } from "../erp/useDelegateErp"
@@ -32,7 +31,7 @@ const PRIMARY =
  * (`features/selfservice/lib/delegateAsk.js`), sohbet açılır, pencere kapanır; `"erp"` izin/masraftaki yazım penceresiyle
  * (`ErpConfirm`, kind "delegate") Dataverse'e yazar. Yalnız politikadaki kişide açılır (çağıran bakar).
  */
-export function DelegateDialog({ open, onClose, from = null, initial = null }) {
+export function DelegateDialog({ open, onClose, onSaved = null, from = null, initial = null }) {
   const { t } = useLocale()
   const mobile = useIsMobile()
   const id = useId()
@@ -45,14 +44,20 @@ export function DelegateDialog({ open, onClose, from = null, initial = null }) {
     idBase: id,
     initial: { start: initial?.start, end: initial?.end, person: mail },
   })
-  const erp = useDelegateErp({ onDone: onClose })
+  // ERP'ye yazılınca Temsilciler sekmesi sessizce tazelenir (`onSaved`).
+  const erp = useDelegateErp({
+    onDone: () => {
+      onSaved?.()
+      onClose()
+    },
+  })
   const sent = useRef(false)
   const title = t("selfService.form.title.delegate")
   const description = t("selfService.new.desc.delegate")
   const context = t("selfService.erp.delegate.context")
   const busy = erp.state?.phase === "writing"
 
-  const chat = DELEGATE.mode === "chat"
+  const chat = erp.chat
   const submit = (e) => {
     e.preventDefault()
     const plan = form.build()
@@ -92,7 +97,7 @@ export function DelegateDialog({ open, onClose, from = null, initial = null }) {
       {t(
         chat
           ? "selfService.erp.delegate.hintChat"
-          : DELEGATE.demo
+          : erp.demo
             ? "selfService.erp.delegate.hintDemo"
             : "selfService.erp.delegate.hint",
       )}

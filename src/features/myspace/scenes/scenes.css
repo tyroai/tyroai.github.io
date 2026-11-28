@@ -36,48 +36,6 @@
   background: color-mix(in oklab, var(--foreground) 8%, transparent);
   color: var(--foreground);
 }
-/* TYRO'nun notu: hangi sahneyi ne zaman açtığı; sonunda Geri al. */
-.scn-auto {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  min-width: 0;
-  height: var(--spacing-control);
-  padding-inline: 0.875rem 0.25rem;
-  border-radius: 999px;
-  background: color-mix(in oklab, var(--brand-text) 9%, transparent);
-  color: var(--brand-text);
-  font-size: var(--text-callout);
-  font-weight: 500;
-  animation: scn-in 220ms cubic-bezier(0.23, 1, 0.32, 1) both;
-}
-.scn-auto svg {
-  flex: none;
-  width: 1rem;
-  height: 1rem;
-}
-.scn-auto > span {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.scn-auto button {
-  flex: none;
-  height: calc(var(--spacing-control) - 0.5rem);
-  min-height: 0;
-  padding-inline: 0.625rem;
-  border-radius: 999px;
-  background: color-mix(in oklab, var(--brand-text) 10%, transparent);
-  color: inherit;
-  font-size: var(--text-footnote);
-  font-weight: 600;
-  outline: none;
-  transition: background-color 160ms ease;
-}
-.scn-auto button:focus-visible {
-  box-shadow: 0 0 0 2px color-mix(in oklab, var(--ring) 60%, transparent);
-}
 .scn-gap {
   flex: 1;
 }
@@ -133,9 +91,6 @@
     background: color-mix(in oklab, var(--foreground) 8%, transparent);
     color: var(--foreground);
   }
-  .scn-auto button:hover {
-    background: color-mix(in oklab, var(--brand-text) 18%, transparent);
-  }
 }
 @media (pointer: coarse) {
   .scn-new {
@@ -143,27 +98,14 @@
     min-width: 2.75rem;
     height: 2.75rem;
   }
-  .scn-auto {
-    height: 2.75rem;
-  }
-  .scn-auto button {
-    height: 2.25rem;
-  }
 }
-/* Dar şerit (telefon): kapsül tam ende kayar, düzenle yalnız simge, not kendi satırında. */
+/* Dar şerit (telefon): kapsül tam ende kayar, düzenle yalnız simge. */
 @container myspace (max-width: 34rem) {
   .scn-gap {
     display: none;
   }
   .scn-edit-label {
     display: none;
-  }
-  .scn-auto {
-    order: 3;
-    flex: 1 1 100%;
-  }
-  .scn-auto > span {
-    flex: 1;
   }
   .scn-new span {
     display: none;
@@ -301,6 +243,13 @@
 .scp-mini i[data-size="wide"],
 .scp-mini i[data-size="hero"] {
   grid-column: span 2;
+}
+/* Kadran: eylemler listenin üstünde, haritanın yerinde. */
+.scp-acts {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+  margin-bottom: 0.625rem;
 }
 .scp-list {
   display: flex;
@@ -473,7 +422,6 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .scn-auto,
   .hs-split > .scp {
     animation: none;
   }

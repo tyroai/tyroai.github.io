@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react"
+import Mic01Icon from "@hugeicons/core-free-icons/Mic01Icon"
 import { HugeiconsIcon } from "@hugeicons/react"
 import Add01Icon from "@hugeicons/core-free-icons/Add01Icon"
 import Moon02Icon from "@hugeicons/core-free-icons/Moon02Icon"
@@ -12,7 +13,6 @@ import { useLocale } from "@/hooks/useLocale"
 import { HEADER_IDS, HEADER_SUGGESTED } from "../headerWidgets/headerStore"
 import { TrayGlyph } from "../headerWidgets/faces/TrayGlyph"
 import { addableTiles, isBuiltin, moveTile, withTile, withoutTile } from "./controlModel"
-import { AppearanceGlyph } from "./ControlGlyph"
 import { ControlGrid } from "./ControlGrid"
 import { tileTitleKey } from "./tileTitle"
 import { resetControlTiles, setControlLook, setControlTiles, useControlLook } from "./controlStore"
@@ -22,6 +22,7 @@ const BUILTIN_ICON = {
   "toggle:present": ViewOffSlashIcon,
   "toggle:notch": SidebarRightIcon,
   "tool:task": TaskAdd01Icon,
+  "tool:voice": Mic01Icon,
   "tool:presence": UserStatusIcon,
   "tool:oof": MailReply01Icon,
   "tool:shortcuts": Link04Icon,
@@ -85,9 +86,11 @@ export function ControlEdit({ tiles, available, onDone }) {
             {t("control.glass.title")}
             <span className="cc-badge">{t("control.glass.beta")}</span>
           </span>
+          {/* Dokunma hedefi satırın tamamı (label): anahtarın kendisi küçük kalabilir. */}
           <input
             type="checkbox"
             role="switch"
+            data-ux-exempt=""
             checked={look === "glass"}
             onChange={(e) => {
               setControlLook(e.target.checked ? "glass" : null)
@@ -109,9 +112,7 @@ export function ControlEdit({ tiles, available, onDone }) {
               onClick={() => add(id)}
             >
               <span className="cc-ic">
-                {id === "toggle:theme" ? (
-                  <AppearanceGlyph />
-                ) : isBuiltin(id) ? (
+                {isBuiltin(id) ? (
                   <HugeiconsIcon icon={BUILTIN_ICON[id]} strokeWidth={1.8} aria-hidden="true" />
                 ) : (
                   <TrayGlyph id={id} live={false} />
