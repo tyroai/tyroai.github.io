@@ -260,7 +260,7 @@ export const POST_PATCHES = [
     file: "src/components/layout/Sidebar.jsx",
     find: '        </a>\n      </SidebarHeader>',
     replace:
-      '        </a>\n        <span className="group-data-[collapsible=icon]:hidden">\n          <TyroAppSwitcher current={inRm ? "project" : "tyro"} navigate={navigate} />\n        </span>\n      </SidebarHeader>',
+      '        </a>\n        <span className="ml-auto pr-1 group-data-[collapsible=icon]:hidden">\n          <TyroAppSwitcher current={inRm ? "project" : "tyro"} navigate={navigate} />\n        </span>\n      </SidebarHeader>',
   },
   {
     file: "src/components/layout/Sidebar.jsx",

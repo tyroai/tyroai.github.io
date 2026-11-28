@@ -239,7 +239,7 @@ export function AppSidebar({
             <BrandText suffix={inRm ? "RM" : undefined} className="h-6" />
           </span>
         </a>
-        <span className="group-data-[collapsible=icon]:hidden">
+        <span className="ml-auto pr-1 group-data-[collapsible=icon]:hidden">
           <TyroAppSwitcher current={inRm ? "project" : "tyro"} navigate={navigate} />
         </span>
       </SidebarHeader>

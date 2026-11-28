@@ -11,7 +11,7 @@ import { openTyroApp } from "./tyroConnect.jsx"
  * `navigate`: uygulama içi yol (ana uygulamada tyro project) yönlendiriciyle açılsın diye.
  */
 const CSS = `
-.tys-btn{display:inline-grid;place-items:center;width:24px;height:24px;flex:none;border:0;border-radius:7px;background:transparent;
+.tys-btn{display:inline-grid;place-items:center;width:24px;height:24px;flex:none;margin-left:auto;border:0;border-radius:7px;background:transparent;
   color:rgba(11,11,18,.5);cursor:pointer;transition:background .15s,color .15s}
 .tys-btn:hover,.tys-btn[aria-expanded=true]{background:rgba(11,11,18,.06);color:#0b0b12}
 .tys-btn:focus-visible{outline:2px solid #7c5cff;outline-offset:2px}
