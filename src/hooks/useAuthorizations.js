@@ -20,7 +20,7 @@ import { onSessionClear } from "@/lib/sessionCache"
  *
  * ⚠️ **UYGULAMANIN TEK YÖNETİCİ KAPISI.** Katalog, Orb, Güvenlik (Sistem dahil),
  * Çözümler, Pano, yöneticiye özel Yenilikler kayıtları ve önizlemeler buna bakar.
- * Entra grubu "BT Tyrotech Business" yalnız tyroRM düzenlemesinde kalır
+ * Entra grubu "BT Tyrotech Business" yalnız tyroProject düzenlemesinde kalır
  * (`features/rm/lib/rmPolicy.js`). Neden tablo: yetki vermek için Entra
  * yöneticisine gitmek gerekmez; listenin sahibi işin kendisi ve kaynağı ekranda
  * yönetilen tablonun ta kendisi.

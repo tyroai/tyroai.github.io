@@ -58,7 +58,7 @@ export function KadranGreeting({ env }) {
     ? `${w.place?.name || t("myspace.weather.here")} ${Math.round(c.temp)}°, ${t(condKey(c.kind, c.night)).toLocaleLowerCase(locale)}`
     : null
   const sunLine = sun
-    ? t(sun.kind === "set" ? "kadran.sunset" : "kadran.sunrise", {
+    ? t(sun.kind === "set" ? "kadran.sunset" : "kadran.tyro-foods", {
         time: getDateTimeFormat(locale, OPTS_TIME).format(sun.at),
       })
     : null

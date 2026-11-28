@@ -115,7 +115,7 @@ export const copilotStudioRequest = {
 // Dataverse ortamının adresi: yalnız Güvenlik › Sistem gösterir. Tarayıcı Dataverse belirteci
 // İSTEMEZ; tablolar görevliden (`api/tyro`, ADR 0016).
 // Sondaki "/" atılır: yönetim merkezi adresi "/" ile veriyor, yoksa ".com//api/..." olurdu.
-// tyro_ tabloları (katalog, yetkiler, talepler, sohbet dosyaları, tyroRM) tyro ortamında.
+// tyro_ tabloları (katalog, yetkiler, talepler, sohbet dosyaları, tyroProject) tyro ortamında.
 // Değişkenin adı bilerek yeni: eski VITE_DATAVERSE_URL (TYRO'yu gösterir) okunmaz, böylece
 // geçiş GitHub değişkenine dokunmadan, bu kod yayına çıktığı anda olur (ADR 0015).
 export const DATAVERSE_URL = (

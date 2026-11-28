@@ -25,7 +25,7 @@ for (const w of (deny.words ?? []).filter((w) => w.prefix)) {
 const GUIDS = new Set(deny.guidHashes ?? [])
 const GUID_PREFIXES = new Set(deny.guidPrefixHashes ?? [])
 
-const SCAN = ["src", "public", "demo", "index.html", "README.md", "package.json", "scripts", ".github"]
+const SCAN = ["src", "public", "apps", "demo", "index.html", "README.md", "package.json", "scripts", ".github"]
 // Gitignore'daki bakımcı dosyası ve denetimin kendi veri dosyası taranmaz.
 const SKIP_FILES = new Set(["leak-denylist.json", "sync.private.mjs"])
 const TEXT = new Set([".js", ".jsx", ".ts", ".tsx", ".mjs", ".css", ".html", ".json", ".svg", ".md", ".txt", ".yml"])
@@ -96,7 +96,8 @@ function walk(p) {
   }
 }
 
-for (const p of SCAN) walk(join(ROOT, p))
+// Yol verilirse yalnız onlar (alt uygulama sync'i kendi klasörlerini denetler).
+for (const p of process.argv.length > 2 ? process.argv.slice(2) : SCAN) walk(join(ROOT, p))
 
 if (hits.length) {
   const byKind = {}

@@ -36,7 +36,7 @@ import { useUnreadChangelog } from "@/hooks/useUnreadChangelog"
 // ⚠️ SIRA: Anasayfa · Self Servis · Keşfet · Takvim · To-Do · Chat — komut paleti ve
 // header araması aynı sırayı izler. Çözümler (`/dashboard`) bu menüde değil,
 // profil menüsünde (`NavUser`, Profilim'in altı).
-// tyroRM menüsü bölümün paketinde: ana pakete girmez.
+// tyroProject menüsü bölümün paketinde: ana pakete girmez.
 const RmSidebarNav = lazy(() => import("@/features/rm/nav/RmSidebarNav"))
 
 const navMain = [
@@ -241,7 +241,7 @@ export function AppSidebar({
       </SidebarHeader>
       <SidebarContent>
         {inRm ? (
-          // tyroRM bölümü: menü bölümün sayfalarına döner (bölümle birlikte iner).
+          // tyroProject bölümü: menü bölümün sayfalarına döner (bölümle birlikte iner).
           <Suspense fallback={null}>
             <RmSidebarNav />
           </Suspense>

@@ -314,7 +314,7 @@ export const strings = {
   "kadran.note.kind.expense": "Masraf · {ref}",
   "kadran.note.kind.advance": "Avans · {ref}",
   "kadran.note.weekMeta": "{hours} sa · en yoğun gün {day}",
-  "kadran.sunrise": "Gün doğumu {time}",
+  "kadran.tyro-foods": "Gün doğumu {time}",
   "kadran.focusSkipped": "Tamam, bu odağı bir daha önermeyeceğim",
   "kadran.tell.title": "TYRO'ya anlat",
   "kadran.tell.sub": "Ne istediğini yaz ya da söyle, formu ben doldurayım.",

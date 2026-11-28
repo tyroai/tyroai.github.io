@@ -1,4 +1,4 @@
-// tyroRM belge deposu: Dataverse `tyro_rmdoc` tablosu. Plan tek satırda JSON durur (tür "plan");
+// tyroProject belge deposu: Dataverse `tyro_rmdoc` tablosu. Plan tek satırda JSON durur (tür "plan");
 // plan geçmişi aynı tabloda "snapshot" satırları. Yazma sürüm etiketiyle (ETag, If-Match):
 // başkası arada kaydettiyse 412 döner ve hiçbir şey ezilmez.
 import { tyroCall } from "@/lib/tyroService"
@@ -9,8 +9,8 @@ export const RM_CONFLICT = "conflict"
 export const RM_NOT_MODIFIED = "not-modified"
 
 /**
- * Görevliye (`api/tyro` › rm-*) tek istek: tarayıcı tyroRM tablosuna kendi Dataverse belirteciyle
- * gitmez (ADR 0016). Erişim kuralı görevlide de aynı: görme düzenleyici ∨ yönetici ∨ tyroRM yetkisi,
+ * Görevliye (`api/tyro` › rm-*) tek istek: tarayıcı tyroProject tablosuna kendi Dataverse belirteciyle
+ * gitmez (ADR 0016). Erişim kuralı görevlide de aynı: görme düzenleyici ∨ yönetici ∨ tyroProject yetkisi,
  * yazma yalnız düzenleyici. Hata eski sözleşmeyle: 412 çakışma, 401 oturum, 403 yetki.
  */
 async function call(op, body, query) {

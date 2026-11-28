@@ -23,7 +23,7 @@ import { epochDay, useClockRows } from "./useClockRows"
  */
 function WorldClockBody({ t, locale }) {
   const clock = useWorldClock()
-  // tyroRM'de liste proje ülkelerinden: başlık da ona göre.
+  // tyroProject'te liste proje ülkelerinden: başlık da ona göre.
   const inRm = isRmPath(useLocation().pathname)
   const [now, setNow] = useState(() => Date.now())
   useEffect(() => {
@@ -50,7 +50,7 @@ function WorldClockBody({ t, locale }) {
   const onPick = useCallback((i) => setPinned((p) => (p === i ? null : i)), [])
   const onRemove = clock.remove
   const onSetHome = clock.setHome
-  // Widget'ta göster (iğne): dolunca söylenir. tyroRM'in listesi widget'a gitmez (iğne yok).
+  // Widget'ta göster (iğne): dolunca söylenir. tyroProject'in listesi widget'a gitmez (iğne yok).
   const toggleShown = clock.toggleShown
   const onShow = useCallback(
     (id) => {

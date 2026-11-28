@@ -40,7 +40,7 @@ export function RmHead({ group, title, answer, insights, actions, stamp = true }
       eyebrow={
         // Üst etiket büyük harfle yazılır; marka adı kendi yazımıyla kalır.
         <>
-          <span className="normal-case tracking-normal">tyroRM</span>
+          <span className="normal-case tracking-normal">tyroProject</span>
           {group ? <span className="whitespace-nowrap">· {group}</span> : null}
         </>
       }

@@ -12,7 +12,7 @@
  * - `handle`: `false` = panoda üzerine gelince tutamak (•••) yok (ayarlar düzenleme kipinde).
  * - `board`: `false` = panoya girmez, yalnız header'da (kayıtlı düzende yerine geçen kart
  *   `layout.js` › `BOARD_RETIRED`).
- * - `access`: açılması için gereken sayfa erişimi (`pageAccess` alanı; tyroRM için `rm`).
+ * - `access`: açılması için gereken sayfa erişimi (`pageAccess` alanı; tyroProject için `rm`).
  * - `data`: header'da açılınca çağrılacak veri grubu (`HeaderWidgetBody`); yoksa veri kendisinin.
  * - `header`: `false` = header'a girmez. Nesne: `shows` yüz seçenekleri (ilki varsayılan),
  *   `labels` widget'a özel seçenek adı, `width` yüzün tahmini genişliği (px), `suggest` header
@@ -47,7 +47,7 @@ export interface WidgetDef {
   zone?: "left"
   looks?: false | WidgetLook[]
   ownPalette?: boolean
-  /** `pageAccess` alanı (tyroRM için `rm`). */
+  /** `pageAccess` alanı (tyroProject için `rm`). */
   access?: string
   /** Yalnız Anasayfa'nın Kadran düzeninin panosunda. */
   kadran?: boolean
@@ -169,7 +169,7 @@ export const REGISTRY = {
       desc: "headerWidgets.desc.sticky",
     },
   },
-  // tyroRM nabzı: ayın doluluğu, kapasite aşımı, takvim riski — yalnız tyroRM yetkisi olana.
+  // tyroProject nabzı: ayın doluluğu, kapasite aşımı, takvim riski — yalnız tyroProject yetkisi olana.
   "rm-pulse": { title: "widgets.rm.title", access: "rm" },
   // Ticket'un üç kartı (kimlikler eski adlarıyla, kayıtlı düzenler korunsun): Sıra sende (benden
   // hamle bekleyen deste), Pist (hedefler gün gün, geniş) ve Tempo (yılın halkası + hafta).

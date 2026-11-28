@@ -7,7 +7,7 @@ import PresentationBarChart01Icon from "@hugeicons/core-free-icons/PresentationB
 import Settings02Icon from "@hugeicons/core-free-icons/Settings02Icon"
 import { RETURN_KEY, RM_PATH } from "@/lib/rm/paths"
 
-// tyroRM sayfaları. Menüde yalnız hazır sayfa görünür; sıra işin akışı: bak, bul, dengele, götür.
+// tyroProject sayfaları. Menüde yalnız hazır sayfa görünür; sıra işin akışı: bak, bul, dengele, götür.
 // Portföy Genel Bakış'la açılır, projeler ve matris onu izler; kişiye bakanlar Ekip'te. Takip, Atama ve
 // Teslim Tahmini direktörün kararıyla arayüzde yok (veri planda durur).
 export const RM_VIEWS = [

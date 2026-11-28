@@ -63,11 +63,12 @@ export function bizAdd(d, n) {
   return x
 }
 
-/** Gelecek kayıtların çapası: bugün iş günüyse bugün, değilse sonraki pazartesi. */
+/**
+ * Gelecek kayıtların çapası: her zaman bugün. Demo hafta sonu açılsa da "bugün" dolu bir iş günü gibi
+ * görünür (Kadran boş kalmasın); sonraki kayıtlar `bizAdd` ile iş günlerine dağılır.
+ */
 export function forwardAnchor(now = new Date()) {
-  let x = startOfDay(now)
-  while (isWeekend(x)) x = addDays(x, 1)
-  return x
+  return startOfDay(now)
 }
 
 /** Geçmiş kayıtların çapası: bugün iş günüyse bugün, değilse önceki cuma. */

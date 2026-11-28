@@ -1,4 +1,4 @@
-// tyroRM plan motoru: şartnamedeki compute() (TyroRM HTML v6.7) ve iki yamasının birebir
+// tyroProject plan motoru: şartnamedeki compute() (TyroRM HTML v6.7) ve iki yamasının birebir
 // taşıması. Yalnız kurallar kipi: saatleri atama kuralları ve elle günler üretir, motor
 // kapasiteyi kısmaz (aşım uyarıdır). Otomatik dağıtım veride kullanılmadığı için alınmadı.
 // Davranış tests/unit/rmEngine.test.js'te şartname koduyla hücre hücre karşılaştırılır.

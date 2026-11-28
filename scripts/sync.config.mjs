@@ -174,6 +174,10 @@ const BRAND_RULES = [
 
 // "X'nin" → "TYRO'nin" gibi ünlü uyumu bozulan yaygın ekler
 const POST_FIXES = [
+  // Demoda RM ürününün adı "tyro Project" (yetki anahtarı, başlıklar, dosya adları birlikte).
+  [/tyroRM(['’])(in|de|i|deyken)\b/g, (_m, q, ek) => `tyroProject${q}${{ in: "in", de: "te", i: "i", deyken: "teyken" }[ek]}`],
+  [/tyroRM/g, "tyroProject"],
+  [/IT Resource Management/g, "Project Management"],
   [/(TYRO)(['’])nin\b/g, "$1$2nun"],
   [/(TYRO)(['’])yi\b/g, "$1$2yu"],
   // TYRA'yı → TYRO'yı gibi: "o" ile biten ada arka ünlü uyumu (ı → u)
@@ -245,6 +249,23 @@ export const POST_PATCHES = [
     file: "src/components/brand/tyroLogoPaths.js",
     find: /export const WORD =\s*"([^"]+)"/,
     replace: (_m, d) => `export const WORD =\n  "${tyroWord(d)}"`,
+  },
+  // Demo: AI çözümüne geçiş ekranı ("Connecting to tyro Forecast"), uygulamanın her dalında tek örnek.
+  {
+    file: "src/AuthGate.jsx",
+    find: '      <UpdatePrompt />\n    </>',
+    replace: '      <UpdatePrompt />\n      <SubAppConnect />\n    </>',
+  },
+  {
+    file: "src/AuthGate.jsx",
+    find: 'import { UpdatePrompt } from "@/components/common/UpdatePrompt"',
+    replace: 'import { UpdatePrompt } from "@/components/common/UpdatePrompt"\nimport { SubAppConnect } from "@/features/subapps/SubAppConnect"',
+  },
+  // tyroRM'in geliştirme kipindeki test planı (`tests/` demoya gelmez): demodaki anonim planın aynısı.
+  {
+    file: "src/features/rm/data/useRmData.js",
+    find: '"../../../../tests/fixtures/rm/plan-anon.json"',
+    replace: '"../../../../demo/rm/plan-base.json"',
   },
   // İETT widget'ı kaynakta bir sunucu fonksiyonuna (`api/iett`) dayanıyor; demoda yok, katalogda sunulmaz.
   {

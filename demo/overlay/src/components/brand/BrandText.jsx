@@ -4,7 +4,7 @@ import { useTheme } from "@/hooks/useTheme"
 import { useLogoOrb } from "@/lib/logoOrb"
 import { wordStops } from "@/lib/wordColor"
 import { cn } from "@/lib/utils"
-import { SUFFIX, WORD_RIGHT } from "./tyroLogoPaths"
+import { STROKE, productPath } from "./productWord"
 import { OrbGlyph } from "./TyroOrbGlyph"
 import { TYR, WORDMARK } from "./tyroWordmark"
 
@@ -23,24 +23,29 @@ export function BrandText({ className, suffix }) {
   const orbStyle = useLogoOrb()
   const uid = `tyro-word-${useId().replace(/:/g, "")}`
   const stops = useMemo(() => wordStops(wordColor, theme === "dark"), [wordColor, theme])
-  const extra = suffix ? SUFFIX[suffix] : null
-  const { box, scale, right, orb } = WORDMARK
-  const width = (extra ? right + (extra.right - WORD_RIGHT) * scale : right) - box.x
+  const { box, right, orb } = WORDMARK
+  // Bölüm adı logonun harf çiziminde, küçük harf ve paletin logo tonunda (alt uygulamalarla aynı).
+  // Demoda RM bölümünün adı "project".
+  const name = suffix === "RM" ? "project" : String(suffix ?? "").toLowerCase()
+  const extra = suffix ? productPath(name, orb.cx + orb.r + 58 + STROKE / 2) : null
+  const width = (extra ? extra.right + STROKE / 2 + 4 : right) - box.x
   // Yazı HER ZAMAN düz renk: degrade palet seçilse de orta durağı alınır (logo yazısı geçişli olmaz).
   const fill = !stops ? undefined : stops[Math.floor(stops.length / 2)]
   return (
     <svg
       viewBox={`${box.x} ${box.y} ${width} ${box.h}`}
       role="img"
-      aria-label={`tyro${suffix ?? ""}`}
+      aria-label={suffix ? `tyro ${suffix === "RM" ? "project" : suffix}` : "tyro"}
       className={cn("h-7 w-auto shrink-0 overflow-visible", className)}
       style={{ aspectRatio: `${width} / ${box.h}` }}
     >
       <path d={TYR} className={fill ? undefined : "fill-foreground"} fill={fill} />
       <OrbGlyph cx={orb.cx} cy={orb.cy} r={orb.r} id={uid} variant={orbStyle} />
       {extra ? (
-        <g transform={`translate(${right - WORD_RIGHT * scale} ${box.y + 30 * scale}) scale(${scale})`}>
-          <path d={extra.d} className="fill-brand" fillRule="evenodd" />
+        <g fill="none" stroke="var(--brand-logo-2, #7c5cff)" strokeWidth={STROKE} strokeLinecap="round" strokeLinejoin="round">
+          {extra.segs.map((seg, i) => (
+            <path key={i} d={seg.d} transform={`translate(${seg.x} 0)`} />
+          ))}
         </g>
       ) : null}
     </svg>

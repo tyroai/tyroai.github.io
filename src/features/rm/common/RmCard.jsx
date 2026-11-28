@@ -8,7 +8,7 @@ import { CardLevel } from "./cardLevel"
 import { ICON_INK } from "./iconInk"
 
 /**
- * tyroRM kartı: tonlu ikon kutusu (`icon`, `tone`), başlık, tek satır alt bilgi, istenirse "i"
+ * tyroProject kartı: tonlu ikon kutusu (`icon`, `tone`), başlık, tek satır alt bilgi, istenirse "i"
  * balonu (`info`); sağda sessiz bağlantı hapı (`action`). Sayfalar aynı kabuğu kullanır.
  * `bare`: kutu yok, ikon başlığın önünde yalnız tonun renginde (Genel Bakış).
  */

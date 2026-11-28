@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <!-- CSP: script-src'ten 'unsafe-inline' KALDIRILDI. Üretim çıktısında satır içi
+         betik yok (tek betik harici modül olarak yükleniyor), dolayısıyla bir şey
+         bozulmuyor; karşılığında imza HTML'ine nitelik enjeksiyonuyla sokulmuş satır içi
+         olay yakalayıcılar (onmouseover= vb.) tarayıcı tarafından ÇALIŞTIRILMAZ.
+         style-src'te 'unsafe-inline' KALMALI: uygulama stil enjekte ediyor ve her yerde
+         satır içi style niteliği kullanıyor. -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://fonts.googleapis.com https://fonts.gstatic.com; object-src 'none'; base-uri 'self'; form-action 'none';" />
+    <title>tyro Sign - Kurumsal Dijital İmza Stüdyosu</title>
+    <link rel="icon" type="image/svg+xml" href="icons/icon.svg" />
+    <link rel="manifest" href="manifest.json" />
+    <!-- Fontlar: eskiden iki ayrı yerde CSS @import ile yükleniyordu (globalCss.js ve
+         LoginSplash.jsx). @import, stil JS tarafından enjekte edilene kadar tarayıcı
+         tarafından keşfedilemiyor → font geç iniyor, yazı titriyordu (FOUT).
+         Tek link'e alındı; ağırlık kümesi iki eski @import'un BİRLEŞİMİ, yani hiçbir
+         ekran ağırlık kaybetmiyor (Baloo 2 ve Plus Jakarta Sans'ın ince ağırlıkları
+         giriş ekranı için gerekli). Fazla ağırlık bildirmek bedava: Google Fonts CSS
+         yalnızca @font-face tanımı döner, woff2 dosyaları sadece KULLANILAN ağırlıklar
+         için indirilir. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Baloo+2:wght@400;500;600;700;800&display=swap" />
+    <meta name="theme-color" content="#1d1b2e" />
+    <link rel="apple-touch-icon" href="icons/icon-192.png" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="tyro Sign" />
+  <style>
+    .export-btns button:not(:disabled):hover {
+      filter: brightness(1.12) saturate(1.1);
+      transform: scale(1.025);
+    }
+    .export-btns button:not(:disabled):active {
+      transform: scale(0.94) !important;
+      filter: brightness(0.88) !important;
+      transition: all 0.08s ease !important;
+    }
+  </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

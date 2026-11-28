@@ -1,0 +1,14 @@
+{
+  "name": "TYRA Forecast — Satış Tahmini",
+  "short_name": "TYRA Forecast",
+  "lang": "tr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f8f7f6",
+  "theme_color": "#f8f7f6",
+  "icons": [
+    { "src": "./apple-touch-icon.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "./favicon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}

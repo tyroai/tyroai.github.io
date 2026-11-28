@@ -3,6 +3,7 @@
 // sahtesinin aynı verisinden cevaplanır.
 import { ensure, handleDataverse } from "./dataverse.js"
 import { json, parseBody, uid } from "./util.js"
+import { demoPlan } from "../rm/plan.js"
 
 const DV_HOST = "demo.crm4.dynamics.com"
 
@@ -22,9 +23,29 @@ async function admin(req, input) {
   return json(body ?? { ok: true }, res.status === 201 ? 201 : res.status)
 }
 
+// tyroRM: oturumun başında tek plan belgesi (kurgusal BT ekibi ve projeleri, `demo/rm/plan.js`).
+function rmSeed(dv) {
+  if (dv.rmDocs) return dv.rmDocs
+  const now = new Date()
+  dv.rmDocs = [
+    {
+      "@odata.etag": 'W/"1"',
+      tyro_rmdocid: "6d0c1f3a-2b7e-4c51-9a3d-000000000001",
+      tyro_name: "plan",
+      tyro_kind: "plan",
+      tyro_note: "",
+      tyro_content: JSON.stringify({ format: "tyrorm", v: 1, source: { name: "tyro-rm-demo.json" }, plan: demoPlan(now) }),
+      modifiedon: new Date(now.getTime() - 3 * 3600_000).toISOString(),
+      "_modifiedby_value@OData.Community.Display.V1.FormattedValue": "Burak Yalçın",
+    },
+  ]
+  return dv.rmDocs
+}
+
 export async function handleTyro(req) {
   const { op, method, body, ctx } = req
   const dv = ensure(ctx)
+  if (op.startsWith("rm-")) rmSeed(dv)
   const input = parseBody(body)
   switch (op) {
     case "catalog":

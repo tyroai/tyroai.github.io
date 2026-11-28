@@ -108,7 +108,7 @@ export function unstack(items, slotId, memberId) {
 
 /**
  * Kişiye açık olanlar ve olmayanlar: yığın üye üye ayrılır — açık bir üye yüzünden yetkisi
- * olmayan kart (ör. tyroRM nabzı) yığında görünmesin. Açık olmayan üye düzende kendi
+ * olmayan kart (ör. tyroProject nabzı) yığında görünmesin. Açık olmayan üye düzende kendi
  * yuvasında kalır (`closed`), erişim gelince yeniden görünür.
  */
 export function splitOpen(items, isOpen) {

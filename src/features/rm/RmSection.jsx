@@ -33,7 +33,7 @@ const RmEditors = lazy(() => import("./edit/RmEditors"))
 const SettingsPage = lazy(() => import("./settings/SettingsPage"))
 
 /**
- * tyroRM bölümü (`/rm?view=…`): aynı kabuk, aynı header ve sohbet; sol menü bölümün sayfalarına
+ * tyroProject bölümü (`/rm?view=…`): aynı kabuk, aynı header ve sohbet; sol menü bölümün sayfalarına
  * döner. Kapı fail-closed: cevap gelene dek hiçbir şey çizilmez, yetkisiz "Erişim iste" görür.
  */
 export default function RmSection() {
@@ -62,7 +62,7 @@ function RmWorkspace({ edit }) {
     const grid = teamGrid(st, plan, from, to, "project")
     return { rows, grid, ov: overview(st, plan, today, rows, grid) }
   }, [st, plan, today])
-  // Dünya saati tyroRM'de açık projelerin ülkeleriyle açılır (çentikteki pencere okur).
+  // Dünya saati tyroProject'te açık projelerin ülkeleriyle açılır (çentikteki pencere okur).
   useEffect(() => {
     if (derived) setRmClockDefaults(projectClockCities(derived.rows, st?.lk?.countries))
   }, [derived, st])
@@ -78,7 +78,7 @@ function RmWorkspace({ edit }) {
   const label = rt(viewOf(view, edit)?.label ?? "rm.nav.overview")
   useEffect(() => {
     const prev = document.title
-    document.title = `${label} · tyroRM`
+    document.title = `${label} · tyroProject`
     return () => {
       document.title = prev
     }

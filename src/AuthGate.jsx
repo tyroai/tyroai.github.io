@@ -9,6 +9,7 @@ import { loadApp, loadLogin } from "@/lib/bootChunks"
 import { ABOUT_PATH, isPublicPage, publicPagePath } from "@/lib/publicPages"
 import { Toaster } from "@/components/ui/sonner"
 import { UpdatePrompt } from "@/components/common/UpdatePrompt"
+import { SubAppConnect } from "@/features/subapps/SubAppConnect"
 
 // Kapı küçük kalır: giriş ekranı ve girişten sonraki uygulama ayrı parçalar (lib/bootChunks).
 const App = lazy(loadApp)
@@ -94,6 +95,7 @@ export function AuthGate() {
       </Suspense>
       <Toaster richColors position="bottom-right" />
       <UpdatePrompt />
+      <SubAppConnect />
     </>
   )
 }

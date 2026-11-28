@@ -1,4 +1,4 @@
-// tyroRM sözlüğü (Türkçe, referans). Dört dilde aynı anahtarlar: `npm run check:i18n`.
+// tyroProject sözlüğü (Türkçe, referans). Dört dilde aynı anahtarlar: `npm run check:i18n`.
 export const strings = {
   "rm.nav.back": "TYRO",
   "rm.nav.switch": "tyro'ya geç",
@@ -20,7 +20,7 @@ export const strings = {
   "rm.action.close": "Kapat",
   "rm.action.cancel": "Vazgeç",
 
-  "rm.gate.title": "tyroRM yetkili kişilere açık",
+  "rm.gate.title": "tyroProject yetkili kişilere açık",
   "rm.gate.body":
     "Proje, kaynak ve kapasite planı IT'nin ve yetki verilen yöneticilerin bölümü. Erişim istersen talebin uygulama yöneticilerine gider.",
   "rm.gate.request": "Erişim iste",
@@ -462,7 +462,7 @@ export const strings = {
   "rm.import.pick": "Dosya seç",
   "rm.import.error.json": "{name} okunamadı: geçerli bir JSON değil.",
   "rm.import.error.shape":
-    "{name} bir tyroRM planı gibi görünmüyor (proje, kişi ve atama listesi yok).",
+    "{name} bir tyroProject planı gibi görünmüyor (proje, kişi ve atama listesi yok).",
   "rm.import.count.projects": "Proje",
   "rm.import.count.people": "Kişi",
   "rm.import.count.rules": "Atama",
@@ -472,7 +472,7 @@ export const strings = {
   "rm.import.count.hours": "Proje saati",
   "rm.import.warnings": "Veri uyarıları",
   "rm.import.warn.autoMode":
-    "Plan otomatik dağıtım kipinde; tyroRM yalnız atama kurallarını ve elle günleri hesaplar.",
+    "Plan otomatik dağıtım kipinde; tyroProject yalnız atama kurallarını ve elle günleri hesaplar.",
   "rm.import.warn.orphanRules":
     "{n} atama kuralı silinmiş bir projeye ya da kişiye bağlı; hesaba girmez.",
   "rm.import.warn.heavyDays": "{n} kişinin bazı günlerde 16 saati aşan yükü var: {list}.",

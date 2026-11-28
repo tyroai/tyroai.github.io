@@ -1,4 +1,4 @@
-// tyroRM sözlükleri bölümle birlikte iner: ana sözlük ilk paketin içinde ve bütçe dar.
+// tyroProject sözlükleri bölümle birlikte iner: ana sözlük ilk paketin içinde ve bütçe dar.
 // Türkçe bölüm paketinde, öteki diller seçiliyse iner; eksik anahtar Türkçeye düşer.
 import { strings as tr } from "@/data/rm/strings.tr"
 

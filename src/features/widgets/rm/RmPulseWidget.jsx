@@ -22,7 +22,7 @@ const PCT = { style: "percent", maximumFractionDigits: 0 }
 const NAMES = 2
 // Bu genişliğin altında (sağ sütunun en dar hâli) yalnız ay adı ve sayılar kalır.
 const TIGHT_PX = 128
-// tyroRM'in doluluk tonları: aşım kırmızı, yüksek kehribar, olağan marka.
+// tyroProject'in doluluk tonları: aşım kırmızı, yüksek kehribar, olağan marka.
 const BAR = { over: "bg-danger", high: "bg-warning", ok: "bg-brand", none: "bg-muted" }
 const TEXT = { over: "text-danger-ink", high: "text-warning-ink", ok: "text-foreground", none: "" }
 const ROW =
@@ -65,9 +65,9 @@ function Stat({ count, label, names, to, tight, num }) {
 }
 
 /**
- * tyroRM nabzı — yalnız tyroRM yetkisi olana (katalogda da): bu ayın proje doluluğu (çubuk,
- * tyroRM'in tonlarıyla) ve gelecek ay, kapasiteyi aşanlar ve takvim riskindeki projeler. Doluluk
- * Genel bakış'ı, satırlar Kapasite ve Projeler sayfalarını açar. Plan tyroRM'in veri katmanından
+ * tyroProject nabzı — yalnız tyroProject yetkisi olana (katalogda da): bu ayın proje doluluğu (çubuk,
+ * tyroProject'in tonlarıyla) ve gelecek ay, kapasiteyi aşanlar ve takvim riskindeki projeler. Doluluk
+ * Genel bakış'ı, satırlar Kapasite ve Projeler sayfalarını açar. Plan tyroProject'in veri katmanından
  * (bölümle aynı önbellek). Dar kartta başlık eylemi yok (doluluk zaten bağlantı), adlar gizli.
  */
 export default function RmPulseWidget({ className }) {

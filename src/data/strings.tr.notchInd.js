@@ -30,7 +30,7 @@ export const strings = {
   "notchInd.short.trader": "Trader",
   "notchInd.short.travel": "Seyahat",
   "notchInd.short.clock": "Saat",
-  "notchInd.short.rm": "tyroRM",
+  "notchInd.short.rm": "tyroProject",
   "notchInd.short.ask": "TYRO",
   "notchInd.short.notes": "Notlar",
   "notchInd.short.tibot": "Ticket",

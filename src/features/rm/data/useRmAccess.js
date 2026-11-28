@@ -4,7 +4,7 @@ import { useIsAppAdmin, useMyAuthorizationRow } from "@/hooks/useAuthorizations"
 import { readDevAuthBypass } from "@/lib/devAuth"
 import { readDevRmRole, RM_EDITOR_GROUP_ID, rmAccessFor } from "@/features/rm/lib/rmPolicy"
 
-/** Bu oturumun tyroRM kararı: { state, edit } (kural `features/rm/lib/rmPolicy.js`). */
+/** Bu oturumun tyroProject kararı: { state, edit } (kural `features/rm/lib/rmPolicy.js`). */
 export function useRmAccess() {
   const editor = useIsInGroup(RM_EDITOR_GROUP_ID)
   const appAdmin = useIsAppAdmin()

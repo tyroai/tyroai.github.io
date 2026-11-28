@@ -41,7 +41,7 @@ function Row({ icon, label, active, onClick }) {
 }
 
 /**
- * Bölümdeyken sol menü: en üstte "tyroAI'ye geç" hapı, altında tyroRM'in sayfaları (gruplu).
+ * Bölümdeyken sol menü: en üstte "tyroAI'ye geç" hapı, altında tyroProject'in sayfaları (gruplu).
  */
 export default function RmSidebarNav() {
   const { rt } = useRmText()
@@ -67,7 +67,7 @@ export default function RmSidebarNav() {
           <SidebarMenu>
             <SidebarMenuItem>
               {/* tyroAI'ye geçiş: TYRO'daki "Yeni sohbet" hapıyla aynı yer ve dil (kanal değiştirir gibi);
-                  renk tyroRM'in paleti. */}
+                  renk tyroProject'in paleti. */}
               <SidebarMenuButton
                 type="button"
                 tooltip={rt("rm.nav.switch")}

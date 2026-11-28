@@ -92,7 +92,7 @@ registerWidgetSlot(
 )
 // Ticket — Xurrent talepleri, salt okunur (kitle `lib/tibotPolicy`).
 const TibotPage = lazy(ROUTE_CHUNKS.tibot)
-// tyroRM bölümü (`/rm?view=…`): yetkisiz kişiye kendi kapısını gösterir.
+// tyroProject bölümü (`/rm?view=…`): yetkisiz kişiye kendi kapısını gösterir.
 const RmSection = lazy(ROUTE_CHUNKS.rm)
 const WidgetsPage = lazy(ROUTE_CHUNKS["widgets"])
 // Takvim: Outlook, To Do, izinler ve kutlamalar tek sayfada; tembel, kapısı rotada.

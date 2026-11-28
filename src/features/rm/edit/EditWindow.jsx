@@ -36,7 +36,7 @@ function RoundButton({ label, icon, onClick, ...rest }) {
 }
 
 /**
- * tyroRM düzenleme penceresi: başlık (ad, bağlam, araçlar), kayan gövde, yapışık alt şerit.
+ * tyroProject düzenleme penceresi: başlık (ad, bağlam, araçlar), kayan gövde, yapışık alt şerit.
  * Telefonda tam ekran; geniş pencerede (`size="xl"`) tam ekran düğmesi (`onToggleFull`).
  * `initialFocus`: açılışta odaklanacak alanın seçicisi.
  */

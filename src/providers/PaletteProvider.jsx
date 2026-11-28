@@ -6,7 +6,7 @@ import { PALETTE_KEY, readAiPalette, saveChoice } from "@/lib/paletteStorage"
 import { WORD_CORPORATE } from "@/lib/wordColor"
 import { isRmPath } from "@/lib/rm/paths"
 
-// tyroRM kendi paletini tutar (varsayılanı Midnight): orada seçilen palet tyroAI'nınkine dokunmaz.
+// tyroProject kendi paletini tutar (varsayılanı Midnight): orada seçilen palet tyroAI'nınkine dokunmaz.
 const RM_STORAGE_KEY = "tyro-rm-palette"
 export const RM_DEFAULT_PALETTE = "midnight"
 
@@ -38,7 +38,7 @@ export const LOGIN_PALETTE = DEFAULT_PALETTE
 const VALID = new Set(palettes.map((p) => p.id))
 
 // "tyro" yazısının rengi (Profil › Görünüm): kurumsal ya da bir paletin renkleri. Uygulama ve
-// tyroRM ortak; giriş ve tanıtım sayfaları kurumsal kalır.
+// tyroProject ortak; giriş ve tanıtım sayfaları kurumsal kalır.
 const WORD_STORAGE_KEY = "tyro-word-color"
 
 export const PaletteContext = createContext(null)

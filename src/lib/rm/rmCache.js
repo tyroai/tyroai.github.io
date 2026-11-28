@@ -1,5 +1,5 @@
 import { onSessionClear } from "@/lib/sessionCache"
-// tyroRM planının bellek içi kopyası (kişi adları ve kapasiteleri taşır): sayfa geçişlerinde
+// tyroProject planının bellek içi kopyası (kişi adları ve kapasiteleri taşır): sayfa geçişlerinde
 // yeniden indirilmesin diye modülde durur, çıkışta temizlenir (`lib/sessionCache`).
 let entry = null
 const listeners = new Set()

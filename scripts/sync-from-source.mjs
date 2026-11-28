@@ -202,6 +202,8 @@ try {
   const deps = Object.fromEntries(
     Object.entries(srcPkg.dependencies ?? {}).filter(([k]) => !DROP_DEPS.includes(k)),
   )
+  // Alt uygulamaların (`apps/*`) bağımlılıkları kaynakta yok: `tyroAppDeps`te durur, kaybolmasın.
+  Object.assign(deps, pkg.tyroAppDeps ?? {})
   pkg.dependencies = Object.fromEntries(Object.entries(deps).sort(([a], [b]) => a.localeCompare(b)))
   pkg.devDependencies = Object.fromEntries(
     KEEP_DEV_DEPS.filter((k) => srcPkg.devDependencies?.[k]).map((k) => [k, srcPkg.devDependencies[k]]),

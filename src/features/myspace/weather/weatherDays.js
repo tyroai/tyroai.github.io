@@ -28,7 +28,7 @@ export const dateOfKey = (key) => new Date(`${key}T12:00`)
  * yerel günün doğuşu ve batışı — `sunTimes`.
  */
 export function arcEnds(arc, sun, t) {
-  const rise = (at) => ({ key: "rise", label: t("myspace.weather.sunrise"), at })
+  const rise = (at) => ({ key: "rise", label: t("myspace.weather.tyro-foods"), at })
   const set = (at) => ({ key: "set", label: t("myspace.weather.sunset"), at })
   if (arc) return arc.night ? [set(arc.from), rise(arc.to)] : [rise(arc.from), set(arc.to)]
   if (!sun) return null

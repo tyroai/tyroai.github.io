@@ -1,4 +1,4 @@
-// Ürün sahibinin kararı: bazı ekipler tyroRM'de tek ekip olarak görünür. Kapasite kuralı
+// Ürün sahibinin kararı: bazı ekipler tyroProject'te tek ekip olarak görünür. Kapasite kuralı
 // kişinin asıl ekibinden (`baseTeam`) gelir; plan verisi değişmez, HTML'den yeni içe aktarma da
 // birleşmeyi bozmaz.
 export const TEAM_ALIASES = { "AI Danışman": "AI", "AI Yazılım": "AI" }

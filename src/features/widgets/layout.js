@@ -97,7 +97,7 @@ export const looksOf = (id) =>
 
 /**
  * Kişiye açık mı: kayıttaki `access` (Keşfet seçkisi Keşfet'e, To-Do özeti To-Do'ya, İzin
- * bakiyem ve Taleplerim Self Servis'e, tyroRM nabzı tyroRM yetkisi olana).
+ * bakiyem ve Taleplerim Self Servis'e, tyroProject nabzı tyroProject yetkisi olana).
  */
 export const widgetAvailable = (id, pageAccess) => {
   const need = REGISTRY[id]?.access

@@ -5,7 +5,7 @@ import { isRmPath } from "@/lib/rm/paths"
 import { rmClockDefaults, subscribeRmClock } from "@/lib/rm/rmClock"
 import { cityById, DEFAULT_STATE, MAX_SHOWN, STORAGE_KEY, parseStored } from "@/lib/worldClock"
 
-// tyroRM'in kendi listesi: varsayılan proje ülkelerinden gelir, kişi üstüne ekler ya da çıkarır.
+// tyroProject'in kendi listesi: varsayılan proje ülkelerinden gelir, kişi üstüne ekler ya da çıkarır.
 const RM_KEY = "tyro-rm-world-clock-v1"
 const RM_EMPTY = { home: HOME_CITY, added: [], removed: [] }
 const NO_SHOWN = []
@@ -52,7 +52,7 @@ const same = (prev, next) => (JSON.stringify(prev) === JSON.stringify(next) ? pr
 /**
  * Dünya saatinin şehirleri ve ana şehri. Kişinin tercihi, bu tarayıcıda
  * (`tyro-world-clock-v1`, kayıt defteri `data/appMeta.js`); depo kapalıysa
- * varsayılan ofis şehirleriyle çalışır, hata vermez. tyroRM'deyken liste ayrı
+ * varsayılan ofis şehirleriyle çalışır, hata vermez. tyroProject'teyken liste ayrı
  * (`tyro-rm-world-clock-v1`): varsayılanı açık projelerin ülkeleri, kişinin
  * ekledikleri üstüne gelir, çıkardıkları düşer.
  */
@@ -144,6 +144,6 @@ export function useWorldClock() {
   const cities = [...new Set([rm.home, ...defaults, ...rm.added])].filter(
     (id) => (id === rm.home || !rm.removed.includes(id)) && cityById(id),
   )
-  // tyroRM'in listesi widget'a gitmez: iğne yok.
+  // tyroProject'in listesi widget'a gitmez: iğne yok.
   return { home: rm.home, cities, shown: [], add, remove, setHome, reset, toggleShown: null }
 }

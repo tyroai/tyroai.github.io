@@ -141,5 +141,5 @@ export function directorPack({ st, plan, derived, rt, locale, people, meta, toda
 
 export function packFileName(today = todayDay()) {
   const d = new Date(today * 864e5).toISOString().slice(0, 10)
-  return `tyroRM_${d}.xlsx`
+  return `tyroProject_${d}.xlsx`
 }

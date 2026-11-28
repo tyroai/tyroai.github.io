@@ -1,0 +1,3771 @@
+{
+"version": 2,
+"settings": {
+"planStart": "2026-10-12",
+"dayHours": 8,
+"support": 2,
+"dev": 1,
+"maxParallel": 2,
+"split": 60,
+"closingDays": 5,
+"horizonMonths": 36
+},
+"holidays": [
+{
+"id": "j9n5js7",
+"date": "2026-10-28",
+"name": "Cumhuriyet Bayramı arifesi",
+"type": "Arife",
+"country": "TR"
+},
+{
+"id": "myh04jy",
+"date": "2026-10-29",
+"name": "Cumhuriyet Bayramı",
+"type": "Tatil",
+"country": "TR"
+},
+{
+"id": "rdz2bo4",
+"date": "2027-01-01",
+"name": "Yılbaşı",
+"type": "Tatil",
+"country": "TR"
+},
+{
+"id": "cknbqfd",
+"date": "2027-03-08",
+"name": "Ramazan Bayramı arifesi",
+"type": "Arife",
+"country": "TR"
+},
+{
+"id": "2pysbh2",
+"date": "2027-03-09",
+"name": "Ramazan Bayramı 1. gün",
+"type": "Tatil",
+"country": "TR"
+},
+{
+"id": "4y5k8jj",
+"date": "2027-03-10",
+"name": "Ramazan Bayramı 2. gün",
+"type": "Tatil",
+"country": "TR"
+},
+{
+"id": "j2njrnz",
+"date": "2027-03-11",
+"name": "Ramazan Bayramı 3. gün",
+"type": "Tatil",
+"country": "TR"
+},
+{
+"id": "9u5dagv",
+"date": "2027-04-23",
+"name": "Ulusal Egemenlik ve Çocuk Bayramı",
+"type": "Tatil",
+"country": "TR"
+},
+{
+"id": "vnqvwul",
+"date": "2027-05-01",
+"name": "Emek ve Dayanışma Günü",
+"type": "Tatil",
+"country": "TR"
+},
+{
+"id": "rmmun3i",
+"date": "2027-05-15",
+"name": "Kurban Bayramı arifesi",
+"type": "Arife",
+"country": "TR"
+},
+{
+"id": "bnk9bid",
+"date": "2027-05-16",
+"name": "Kurban Bayramı 1. gün",
+"type": "Tatil",
+"country": "TR"
+},
+{
+"id": "bxcrjgy",
+"date": "2027-05-17",
+"name": "Kurban Bayramı 2. gün",
+"type": "Tatil",
+"country": "TR"
+},
+{
+"id": "f2x1f3a",
+"date": "2027-05-18",
+"name": "Kurban Bayramı 3. gün",
+"type": "Tatil",
+"country": "TR"
+},
+{
+"id": "wsxt3qi",
+"date": "2027-05-19",
+"name": "Kurban Bayramı 4. gün / 19 Mayıs",
+"type": "Tatil",
+"country": "TR"
+},
+{
+"id": "mbvcx8r",
+"date": "2027-07-15",
+"name": "Demokrasi ve Millî Birlik Günü",
+"type": "Tatil",
+"country": "TR"
+},
+{
+"id": "9cc04eu",
+"date": "2027-08-30",
+"name": "Zafer Bayramı",
+"type": "Tatil",
+"country": "TR"
+},
+{
+"id": "87i0ohc",
+"date": "2027-10-28",
+"name": "Cumhuriyet Bayramı arifesi",
+"type": "Arife",
+"country": "TR"
+},
+{
+"id": "fl0te4k",
+"date": "2027-10-29",
+"name": "Cumhuriyet Bayramı",
+"type": "Tatil",
+"country": "TR"
+},
+{
+"id": "gs67ucs",
+"date": "2026-01-01",
+"name": "عيد رأس السنة الميلادية",
+"type": "Tatil",
+"country": "SY"
+},
+{
+"id": "06weubx",
+"date": "2026-03-18",
+"name": "عيد الثورة السورية",
+"type": "Tatil",
+"country": "SY"
+},
+{
+"id": "0fm5omm",
+"date": "2026-03-21",
+"name": "عيد النوروز",
+"type": "Tatil",
+"country": "SY"
+},
+{
+"id": "82q0yc6",
+"date": "2026-03-21",
+"name": "عيد الأم",
+"type": "Tatil",
+"country": "SY"
+},
+{
+"id": "f3wo8p9",
+"date": "2026-04-05",
+"name": "عيد الفصح غريغوري",
+"type": "Tatil",
+"country": "SY"
+},
+{
+"id": "6ikv7aa",
+"date": "2026-04-12",
+"name": "عيد الفصح اليوليوسي",
+"type": "Tatil",
+"country": "SY"
+},
+{
+"id": "rw46k01",
+"date": "2026-04-17",
+"name": "عيد الجلاء",
+"type": "Tatil",
+"country": "SY"
+},
+{
+"id": "0ujw8w6",
+"date": "2026-05-01",
+"name": "عيد العمال",
+"type": "Tatil",
+"country": "SY"
+},
+{
+"id": "6h4edcc",
+"date": "2026-12-08",
+"name": "يوم التحرير",
+"type": "Tatil",
+"country": "SY"
+},
+{
+"id": "uchmt4w",
+"date": "2026-12-25",
+"name": "عيد الميلاد المجيد",
+"type": "Tatil",
+"country": "SY"
+},
+{
+"id": "oesvoee",
+"date": "2027-01-01",
+"name": "عيد رأس السنة الميلادية",
+"type": "Tatil",
+"country": "SY"
+},
+{
+"id": "9j5c49e",
+"date": "2027-03-18",
+"name": "عيد الثورة السورية",
+"type": "Tatil",
+"country": "SY"
+},
+{
+"id": "0jxdukz",
+"date": "2027-03-21",
+"name": "عيد النوروز",
+"type": "Tatil",
+"country": "SY"
+},
+{
+"id": "628svy9",
+"date": "2027-03-21",
+"name": "عيد الأم",
+"type": "Tatil",
+"country": "SY"
+},
+{
+"id": "lnnmyym",
+"date": "2027-03-28",
+"name": "عيد الفصح غريغوري",
+"type": "Tatil",
+"country": "SY"
+},
+{
+"id": "rp9zryd",
+"date": "2027-04-17",
+"name": "عيد الجلاء",
+"type": "Tatil",
+"country": "SY"
+},
+{
+"id": "jjyuezc",
+"date": "2027-05-01",
+"name": "عيد العمال",
+"type": "Tatil",
+"country": "SY"
+},
+{
+"id": "gzkjj0k",
+"date": "2027-05-02",
+"name": "عيد الفصح اليوليوسي",
+"type": "Tatil",
+"country": "SY"
+},
+{
+"id": "wbj91n0",
+"date": "2027-12-08",
+"name": "يوم التحرير",
+"type": "Tatil",
+"country": "SY"
+},
+{
+"id": "aaogvvk",
+"date": "2027-12-25",
+"name": "عيد الميلاد المجيد",
+"type": "Tatil",
+"country": "SY"
+},
+{
+"id": "0dxy2pt",
+"date": "2026-01-01",
+"name": "New Year's Day",
+"type": "Tatil",
+"country": "IQ"
+},
+{
+"id": "gfvneat",
+"date": "2026-01-06",
+"name": "Army Day",
+"type": "Tatil",
+"country": "IQ"
+},
+{
+"id": "zlk21w6",
+"date": "2026-03-21",
+"name": "Nowruz",
+"type": "Tatil",
+"country": "IQ"
+},
+{
+"id": "ovvhq2h",
+"date": "2026-05-01",
+"name": "Labour Day",
+"type": "Tatil",
+"country": "IQ"
+},
+{
+"id": "4rrv8yg",
+"date": "2026-10-03",
+"name": "National Day",
+"type": "Tatil",
+"country": "IQ"
+},
+{
+"id": "g6qbqd7",
+"date": "2026-12-10",
+"name": "Victory Day",
+"type": "Tatil",
+"country": "IQ"
+},
+{
+"id": "mirsmgo",
+"date": "2026-12-25",
+"name": "Christmas Day",
+"type": "Tatil",
+"country": "IQ"
+},
+{
+"id": "qmv8i9g",
+"date": "2027-01-01",
+"name": "New Year's Day",
+"type": "Tatil",
+"country": "IQ"
+},
+{
+"id": "5hwb9yc",
+"date": "2027-01-06",
+"name": "Army Day",
+"type": "Tatil",
+"country": "IQ"
+},
+{
+"id": "yhq93jx",
+"date": "2027-03-21",
+"name": "Nowruz",
+"type": "Tatil",
+"country": "IQ"
+},
+{
+"id": "rhwybyn",
+"date": "2027-05-01",
+"name": "Labour Day",
+"type": "Tatil",
+"country": "IQ"
+},
+{
+"id": "oz04qrd",
+"date": "2027-10-03",
+"name": "National Day",
+"type": "Tatil",
+"country": "IQ"
+},
+{
+"id": "ptgq6ki",
+"date": "2027-12-10",
+"name": "Victory Day",
+"type": "Tatil",
+"country": "IQ"
+},
+{
+"id": "8tbnyzw",
+"date": "2027-12-25",
+"name": "Christmas Day",
+"type": "Tatil",
+"country": "IQ"
+},
+{
+"id": "8rjtrvh",
+"date": "2026-01-01",
+"name": "New Year's Day",
+"type": "Tatil",
+"country": "CA"
+},
+{
+"id": "tygbs2d",
+"date": "2026-04-03",
+"name": "Good Friday",
+"type": "Tatil",
+"country": "CA"
+},
+{
+"id": "gq8xv9b",
+"date": "2026-05-18",
+"name": "Victoria Day",
+"type": "Tatil",
+"country": "CA"
+},
+{
+"id": "ik25ftq",
+"date": "2026-07-01",
+"name": "Canada Day",
+"type": "Tatil",
+"country": "CA"
+},
+{
+"id": "bqzu0z5",
+"date": "2026-09-07",
+"name": "Labour Day",
+"type": "Tatil",
+"country": "CA"
+},
+{
+"id": "dr44n7l",
+"date": "2026-09-30",
+"name": "National Day for Truth and Reconciliation",
+"type": "Tatil",
+"country": "CA"
+},
+{
+"id": "hmo7btj",
+"date": "2026-10-12",
+"name": "Thanksgiving",
+"type": "Tatil",
+"country": "CA"
+},
+{
+"id": "l8ivkpu",
+"date": "2026-12-25",
+"name": "Christmas Day",
+"type": "Tatil",
+"country": "CA"
+},
+{
+"id": "3916xjm",
+"date": "2027-01-01",
+"name": "New Year's Day",
+"type": "Tatil",
+"country": "CA"
+},
+{
+"id": "6hxcm9v",
+"date": "2027-03-26",
+"name": "Good Friday",
+"type": "Tatil",
+"country": "CA"
+},
+{
+"id": "e89uh8s",
+"date": "2027-05-24",
+"name": "Victoria Day",
+"type": "Tatil",
+"country": "CA"
+},
+{
+"id": "2bxxuwb",
+"date": "2027-07-01",
+"name": "Canada Day",
+"type": "Tatil",
+"country": "CA"
+},
+{
+"id": "aqzmsci",
+"date": "2027-09-06",
+"name": "Labour Day",
+"type": "Tatil",
+"country": "CA"
+},
+{
+"id": "2u2001q",
+"date": "2027-09-30",
+"name": "National Day for Truth and Reconciliation",
+"type": "Tatil",
+"country": "CA"
+},
+{
+"id": "c83gpg6",
+"date": "2027-10-11",
+"name": "Thanksgiving",
+"type": "Tatil",
+"country": "CA"
+},
+{
+"id": "4tfybed",
+"date": "2027-12-25",
+"name": "Christmas Day",
+"type": "Tatil",
+"country": "CA"
+},
+{
+"id": "0h7zbur",
+"date": "2026-01-01",
+"name": "Día de Año Nuevo",
+"type": "Tatil",
+"country": "VE"
+},
+{
+"id": "xrvsy8w",
+"date": "2026-01-06",
+"name": "Día de Reyes",
+"type": "Tatil",
+"country": "VE"
+},
+{
+"id": "ndaodf8",
+"date": "2026-01-14",
+"name": "Día de la Divina Pastora",
+"type": "Tatil",
+"country": "VE"
+},
+{
+"id": "j89om8p",
+"date": "2026-01-15",
+"name": "Día del Maestro",
+"type": "Tatil",
+"country": "VE"
+},
+{
+"id": "ri8rwae",
+"date": "2026-02-12",
+"name": "Día de la Juventud",
+"type": "Tatil",
+"country": "VE"
+},
+{
+"id": "oq3moxc",
+"date": "2026-02-16",
+"name": "Carnaval",
+"type": "Tatil",
+"country": "VE"
+},
+{
+"id": "rup5a97",
+"date": "2026-02-17",
+"name": "Carnaval",
+"type": "Tatil",
+"country": "VE"
+},
+{
+"id": "47d7cou",
+"date": "2026-03-08",
+"name": "Dia Internacional de la Mujer",
+"type": "Tatil",
+"country": "VE"
+},
+{
+"id": "9pcq9xy",
+"date": "2026-03-19",
+"name": "Día de San José",
+"type": "Tatil",
+"country": "VE"
+},
+{
+"id": "nrt407i",
+"date": "2026-03-21",
+"name": "Día del abolición de la esclavitud",
+"type": "Tatil",
+"country": "VE"
+},
+{
+"id": "3bu11vd",
+"date": "2026-03-31",
+"name": "Aniversario del fundacion del San Cristóbal",
+"type": "Tatil",
+"country": "VE"
+},
+{
+"id": "58imd6f",
+"date": "2026-04-19",
+"name": "Proclamación de la Independencia",
+"type": "Tatil",
+"country": "VE"
+},
+{
+"id": "m18vxko",
+"date": "2026-05-01",
+"name": "Día del Trabajador",
+"type": "Tatil",
+"country": "VE"
+},
+{
+"id": "oqcxsxt",
+"date": "2026-05-03",
+"name": "Día del Cruz del Mayo",
+"type": "Tatil",
+"country": "VE"
+},
+{
+"id": "7uqex12",
+"date": "2026-05-10",
+"name": "Día de las Madres",
+"type": "Tatil",
+"country": "VE"
+},
+{
+"id": "7dngin9",
+"date": "2026-05-14",
+"name": "Día de la Ascención",
+"type": "Tatil",
+"country": "VE"
+},
+{
+"id": "693x1d7",
+"date": "2026-06-04",
+"name": "Corpus Christi",
+"type": "Tatil",
+"country": "VE"
+},
+{
+"id": "26fnb09",
+"date": "2026-06-21",
+"name": "Día de los Padres",
+"type": "Tatil",
+"country": "VE"
+},
+{
+"id": "2icwmlp",
+"date": "2026-06-24",
+"name": "Aniversario de la Batalla de Carabobo",
+"type": "Tatil",
+"country": "VE"
+},
+{
+"id": "psymrl7",
+"date": "2026-06-27",
+"name": "Día del Periodista y aniversario de la instauración del Decreto de Instrucción pública gratuita y obligatoria",
+"type": "Tatil",
+"country": "VE"
+},
+{
+"id": "eqymxiv",
+"date": "2026-07-05",
+"name": "Cinco de julio",
+"type": "Tatil",
+"country": "VE"
+},
+{
+"id": "bipckoa",
+"date": "2026-07-19",
+"name": "Dia del niño",
+"type": "Tatil",
+"country": "VE"
+},
+{
+"id": "vqztn4x",
+"date": "2026-07-24",
+"name": "Natalicio del Libertador Simón Bolívar",
+"type": "Tatil",
+"country": "VE"
+},
+{
+"id": "dtemr4d",
+"date": "2026-07-25",
+"name": "Aniversario del fundacion del Caracas",
+"type": "Tatil",
+"country": "VE"
+},
+{
+"id": "15rdpia",
+"date": "2026-08-03",
+"name": "Día de la Bandera",
+"type": "Tatil",
+"country": "VE"
+},
+{
+"id": "6puiqj6",
+"date": "2026-09-08",
+"name": "Día del Virgen del Valle",
+"type": "Tatil",
+"country": "VE"
+},
+{
+"id": "g9jepuh",
+"date": "2026-09-24",
+"name": "Día del Virgen de las Mercedes",
+"type": "Tatil",
+"country": "VE"
+},
+{
+"id": "80pib8g",
+"date": "2026-10-12",
+"name": "Día de la Resistencia Indígena",
+"type": "Tatil",
+"country": "VE"
+},
+{
+"id": "6dceryy",
+"date": "2026-11-01",
+"name": "Día de Todos los Santos",
+"type": "Tatil",
+"country": "VE"
+},
+{
+"id": "g3qqnb1",
+"date": "2026-11-02",
+"name": "Día de los fieles difuntos",
+"type": "Tatil",
+"country": "VE"
+},
+{
+"id": "y3qrzqa",
+"date": "2026-12-08",
+"name": "La Inmaculada Concepción",
+"type": "Tatil",
+"country": "VE"
+},
+{
+"id": "jfy37ql",
+"date": "2026-12-24",
+"name": "Nochebuena",
+"type": "Tatil",
+"country": "VE"
+},
+{
+"id": "wxjvw80",
+"date": "2026-12-25",
+"name": "Navidad",
+"type": "Tatil",
+"country": "VE"
+},
+{
+"id": "ada5bzt",
+"date": "2026-12-31",
+"name": "Nochevieja",
+"type": "Tatil",
+"country": "VE"
+},
+{
+"id": "tydpj6y",
+"date": "2027-01-01",
+"name": "Día de Año Nuevo",
+"type": "Tatil",
+"country": "VE"
+},
+{
+"id": "pu3yl2i",
+"date": "2027-01-06",
+"name": "Día de Reyes",
+"type": "Tatil",
+"country": "VE"
+},
+{
+"id": "znsuidv",
+"date": "2027-01-14",
+"name": "Día de la Divina Pastora",
+"type": "Tatil",
+"country": "VE"
+},
+{
+"id": "906owgr",
+"date": "2027-01-15",
+"name": "Día del Maestro",
+"type": "Tatil",
+"country": "VE"
+},
+{
+"id": "1tr7mj5",
+"date": "2027-02-08",
+"name": "Carnaval",
+"type": "Tatil",
+"country": "VE"
+},
+{
+"id": "n4fy1e4",
+"date": "2027-02-09",
+"name": "Carnaval",
+"type": "Tatil",
+"country": "VE"
+},
+{
+"id": "54tpikn",
+"date": "2027-02-12",
+"name": "Día de la Juventud",
+"type": "Tatil",
+"country": "VE"
+},
+{
+"id": "ojspoba",
+"date": "2027-03-08",
+"name": "Dia Internacional de la Mujer",
+"type": "Tatil",
+"country": "VE"
+},
+{
+"id": "qgg5z4v",
+"date": "2027-03-19",
+"name": "Día de San José",
+"type": "Tatil",
+"country": "VE"
+},
+{
+"id": "06ihzw6",
+"date": "2027-03-21",
+"name": "Día del abolición de la esclavitud",
+"type": "Tatil",
+"country": "VE"
+},
+{
+"id": "1qgv57f",
+"date": "2027-03-31",
+"name": "Aniversario del fundacion del San Cristóbal",
+"type": "Tatil",
+"country": "VE"
+},
+{
+"id": "el85cud",
+"date": "2027-04-19",
+"name": "Proclamación de la Independencia",
+"type": "Tatil",
+"country": "VE"
+},
+{
+"id": "vncj3gu",
+"date": "2027-05-01",
+"name": "Día del Trabajador",
+"type": "Tatil",
+"country": "VE"
+},
+{
+"id": "4pnp1z7",
+"date": "2027-05-03",
+"name": "Día del Cruz del Mayo",
+"type": "Tatil",
+"country": "VE"
+},
+{
+"id": "u0ne94o",
+"date": "2027-05-06",
+"name": "Día de la Ascención",
+"type": "Tatil",
+"country": "VE"
+},
+{
+"id": "r71kxfv",
+"date": "2027-05-09",
+"name": "Día de las Madres",
+"type": "Tatil",
+"country": "VE"
+},
+{
+"id": "8epn5qq",
+"date": "2027-05-27",
+"name": "Corpus Christi",
+"type": "Tatil",
+"country": "VE"
+},
+{
+"id": "t9p4ejj",
+"date": "2027-06-20",
+"name": "Día de los Padres",
+"type": "Tatil",
+"country": "VE"
+},
+{
+"id": "p3ulr3v",
+"date": "2027-06-24",
+"name": "Aniversario de la Batalla de Carabobo",
+"type": "Tatil",
+"country": "VE"
+},
+{
+"id": "syuwr1d",
+"date": "2027-06-27",
+"name": "Día del Periodista y aniversario de la instauración del Decreto de Instrucción pública gratuita y obligatoria",
+"type": "Tatil",
+"country": "VE"
+},
+{
+"id": "qrmerzl",
+"date": "2027-07-05",
+"name": "Cinco de julio",
+"type": "Tatil",
+"country": "VE"
+},
+{
+"id": "kannfmz",
+"date": "2027-07-18",
+"name": "Dia del niño",
+"type": "Tatil",
+"country": "VE"
+},
+{
+"id": "yicxcdy",
+"date": "2027-07-24",
+"name": "Natalicio del Libertador Simón Bolívar",
+"type": "Tatil",
+"country": "VE"
+},
+{
+"id": "7d630kz",
+"date": "2027-07-25",
+"name": "Aniversario del fundacion del Caracas",
+"type": "Tatil",
+"country": "VE"
+},
+{
+"id": "0ik2arr",
+"date": "2027-08-03",
+"name": "Día de la Bandera",
+"type": "Tatil",
+"country": "VE"
+},
+{
+"id": "r7syryg",
+"date": "2027-09-08",
+"name": "Día del Virgen del Valle",
+"type": "Tatil",
+"country": "VE"
+},
+{
+"id": "cxkynho",
+"date": "2027-09-24",
+"name": "Día del Virgen de las Mercedes",
+"type": "Tatil",
+"country": "VE"
+},
+{
+"id": "2is2pek",
+"date": "2027-10-12",
+"name": "Día de la Resistencia Indígena",
+"type": "Tatil",
+"country": "VE"
+},
+{
+"id": "573jqbt",
+"date": "2027-11-01",
+"name": "Día de Todos los Santos",
+"type": "Tatil",
+"country": "VE"
+},
+{
+"id": "1p0msd7",
+"date": "2027-11-02",
+"name": "Día de los fieles difuntos",
+"type": "Tatil",
+"country": "VE"
+},
+{
+"id": "4f65wmt",
+"date": "2027-12-08",
+"name": "La Inmaculada Concepción",
+"type": "Tatil",
+"country": "VE"
+},
+{
+"id": "3a30nqy",
+"date": "2027-12-24",
+"name": "Nochebuena",
+"type": "Tatil",
+"country": "VE"
+},
+{
+"id": "ovf5bxc",
+"date": "2027-12-25",
+"name": "Navidad",
+"type": "Tatil",
+"country": "VE"
+},
+{
+"id": "xe5dej3",
+"date": "2027-12-31",
+"name": "Nochevieja",
+"type": "Tatil",
+"country": "VE"
+}
+],
+"resources": [
+{
+"id": "r01",
+"name": "Kişi 01",
+"team": "FI",
+"role": "Yönetici",
+"closing": true
+},
+{
+"id": "r02",
+"name": "Kişi 02",
+"team": "FI",
+"role": "Yönetici",
+"closing": false
+},
+{
+"id": "r03",
+"name": "Kişi 03",
+"team": "FI",
+"role": "Uzman",
+"closing": false
+},
+{
+"id": "r04",
+"name": "Kişi 04",
+"team": "FI",
+"role": "Uzman",
+"closing": false
+},
+{
+"id": "r05",
+"name": "Kişi 05",
+"team": "FI",
+"role": "Uzman Yardımcısı",
+"closing": false,
+"sup": 6
+},
+{
+"id": "r06",
+"name": "Kişi 06",
+"team": "FI",
+"role": "PartTime",
+"closing": false,
+"dh": 6,
+"sup": 5,
+"dev": 0
+},
+{
+"id": "r07",
+"name": "Kişi 07",
+"team": "SCM",
+"role": "Yönetici",
+"closing": false
+},
+{
+"id": "r08",
+"name": "Kişi 08",
+"team": "SCM",
+"role": "Yönetici",
+"closing": false
+},
+{
+"id": "r09",
+"name": "Kişi 09",
+"team": "SCM",
+"role": "Uzman",
+"closing": false,
+"sup": 6
+},
+{
+"id": "r10",
+"name": "Kişi 10",
+"team": "SCM",
+"role": "Uzman",
+"closing": false,
+"sup": 6
+},
+{
+"id": "r11",
+"name": "Kişi 11",
+"team": "SCM",
+"role": "Uzman",
+"closing": false
+},
+{
+"id": "r12",
+"name": "Kişi 12",
+"team": "AI Danışman",
+"role": "Yönetici",
+"closing": false
+},
+{
+"id": "r13",
+"name": "Kişi 13",
+"team": "Oracle",
+"role": "Müdür",
+"closing": false
+},
+{
+"id": "r14",
+"name": "Kişi 14",
+"team": "Oracle",
+"role": "Müdür",
+"closing": false
+},
+{
+"id": "r15",
+"name": "Kişi 15",
+"team": "Yazılım",
+"role": "Yönetici",
+"closing": false
+},
+{
+"id": "r16",
+"name": "Kişi 16",
+"team": "Yazılım",
+"role": "Yönetici",
+"closing": false
+},
+{
+"id": "r17",
+"name": "Kişi 17",
+"team": "Yazılım",
+"role": "Uzman",
+"closing": false
+},
+{
+"id": "r18",
+"name": "Kişi 18",
+"team": "Yazılım",
+"role": "Uzman",
+"closing": false
+},
+{
+"id": "r19",
+"name": "Kişi 19",
+"team": "Yazılım",
+"role": "Uzman",
+"closing": false
+},
+{
+"id": "r20",
+"name": "Kişi 20",
+"team": "Yazılım",
+"role": "PartTime",
+"closing": false,
+"dh": 6
+},
+{
+"id": "r21",
+"name": "Kişi 21",
+"team": "AI Yazılım",
+"role": "Uzman Yardımcısı",
+"closing": false
+},
+{
+"id": "r22",
+"name": "Kişi 22",
+"team": "Power BI",
+"role": "Yönetici",
+"closing": false
+},
+{
+"id": "r23",
+"name": "Kişi 23",
+"team": "Power BI",
+"role": "Uzman",
+"closing": false
+},
+{
+"id": "r24",
+"name": "Kişi 24",
+"team": "PowerApps",
+"role": "Uzman",
+"closing": false
+},
+{
+"id": "r25",
+"name": "Kişi 25",
+"team": "PMO",
+"role": "Uzman",
+"closing": false
+},
+{
+"id": "r26",
+"name": "Kişi 26",
+"team": "PMO",
+"role": "Uzman",
+"closing": false
+},
+{
+"id": "r27",
+"name": "Kişi 27",
+"team": "PMO",
+"role": "Uzman Yardımcısı",
+"closing": false
+},
+{
+"id": "r28",
+"name": "Kişi 28",
+"team": "Yönetim",
+"role": "Müdür",
+"closing": false
+},
+{
+"id": "r29",
+"name": "Kişi 29",
+"team": "Yönetim",
+"role": "Müdür",
+"closing": false
+},
+{
+"id": "r30",
+"name": "Kişi 30",
+"team": "Yönetim",
+"role": "Müdür",
+"closing": false
+}
+],
+"projects": [
+{
+"id": "p01",
+"code": "P01",
+"name": "Proje 01",
+"country": "TR",
+"prio": "P1",
+"status": "Devam ediyor",
+"start": "2026-11-02",
+"end": "2027-06-30",
+"locked": false,
+"effort": 0,
+"weight": 3,
+"team": [
+{
+"rid": "r01",
+"start": "2026-11-02",
+"end": "2027-06-30",
+"share": 80
+},
+{
+"rid": "r02",
+"start": "2026-11-02",
+"end": "2027-06-30",
+"share": 80
+},
+{
+"rid": "r03",
+"start": "2026-11-02",
+"end": "2027-06-30",
+"share": 20
+},
+{
+"rid": "r07",
+"start": "2026-11-02",
+"end": "2027-06-30",
+"share": 80
+},
+{
+"rid": "r08",
+"start": "2026-11-02",
+"end": "2027-06-30",
+"share": 80
+},
+{
+"rid": "r09",
+"start": "2026-11-02",
+"end": "2027-06-30",
+"share": 20
+},
+{
+"rid": "r13",
+"start": "2026-11-02",
+"end": "2027-06-30",
+"share": 80
+},
+{
+"rid": "r14",
+"start": "2026-11-02",
+"end": "2027-06-30",
+"share": 80
+}
+],
+"cats": [
+"ERP Projesi"
+],
+"mgrs": [
+"r01",
+"r02",
+"r08",
+"r07",
+"r13",
+"r14"
+]
+},
+{
+"id": "p02",
+"code": "P02",
+"name": "Proje 02",
+"country": "VE",
+"prio": "P1",
+"status": "Devam ediyor",
+"start": "2026-10-12",
+"end": "2027-01-01",
+"locked": false,
+"effort": 0,
+"weight": 2,
+"team": [
+{
+"rid": "r01",
+"start": "2026-10-12",
+"end": "2027-01-01",
+"share": 80
+},
+{
+"rid": "r02",
+"start": "2026-10-12",
+"end": "2027-01-01",
+"share": 80
+},
+{
+"rid": "r03",
+"start": "2026-10-12",
+"end": "2027-01-01",
+"share": 20
+},
+{
+"rid": "r07",
+"start": "2026-10-12",
+"end": "2027-01-01",
+"share": 80
+},
+{
+"rid": "r08",
+"start": "2026-10-12",
+"end": "2027-01-01",
+"share": 80
+}
+],
+"cats": [
+"ERP Projesi"
+],
+"mgrs": [
+"r01",
+"r02",
+"r07",
+"r08"
+]
+},
+{
+"id": "p03",
+"code": "P03",
+"name": "Proje 03",
+"country": "SY",
+"prio": "P1",
+"status": "Devam ediyor",
+"start": "2026-10-12",
+"end": "2026-11-01",
+"locked": false,
+"effort": 0,
+"weight": 2.5,
+"team": [
+{
+"rid": "r01"
+},
+{
+"rid": "r02"
+},
+{
+"rid": "r03"
+},
+{
+"rid": "r07"
+},
+{
+"rid": "r08"
+}
+],
+"cats": [
+"ERP Projesi"
+],
+"mgrs": [
+"r01",
+"r08",
+"r02",
+"r07"
+]
+},
+{
+"id": "p04",
+"code": "P04",
+"name": "Proje 04",
+"country": "IQ",
+"prio": "P2",
+"status": "Devam ediyor",
+"start": "2026-12-01",
+"end": "2027-01-01",
+"locked": false,
+"effort": 0,
+"weight": 2,
+"team": [
+{
+"rid": "r01",
+"start": "2026-12-01",
+"end": "2027-01-01",
+"share": 80
+},
+{
+"rid": "r02",
+"start": "2026-12-01",
+"end": "2027-01-01",
+"share": 80
+},
+{
+"rid": "r03",
+"start": "2026-12-01",
+"end": "2027-01-01",
+"share": 20
+},
+{
+"rid": "r07",
+"start": "2026-12-01",
+"end": "2027-01-01",
+"share": 80
+},
+{
+"rid": "r08",
+"start": "2026-12-01",
+"end": "2027-01-01",
+"share": 80
+}
+],
+"cats": [
+"ERP Projesi"
+],
+"mgrs": [
+"r01",
+"r02",
+"r08",
+"r07"
+]
+},
+{
+"id": "p05",
+"code": "P05",
+"name": "Proje 05",
+"country": "TR",
+"prio": "P3",
+"status": "Takipte",
+"start": "2026-10-12",
+"end": "2026-12-31",
+"locked": false,
+"effort": 0,
+"weight": 2.5,
+"team": [
+{
+"rid": "r01",
+"start": "2026-10-12",
+"end": "2026-12-31",
+"share": 80
+}
+],
+"cats": [
+"ERP Projesi"
+],
+"mgrs": [
+"r01"
+]
+},
+{
+"id": "p06",
+"code": "P06",
+"name": "Proje 06",
+"country": "CA",
+"prio": "P2",
+"status": "Devam ediyor",
+"start": "2026-10-12",
+"end": "2026-12-31",
+"locked": false,
+"effort": 0,
+"weight": 1,
+"team": [
+{
+"rid": "r01"
+},
+{
+"rid": "r02"
+}
+],
+"cats": [
+"ERP Projesi"
+],
+"mgrs": [
+"r01",
+"r02"
+]
+},
+{
+"id": "p07",
+"code": "P07",
+"name": "Proje 07",
+"country": "TR",
+"prio": "P3",
+"status": "Devam ediyor",
+"start": "2026-10-12",
+"end": "2027-03-31",
+"locked": false,
+"effort": 0,
+"weight": 2,
+"team": [
+{
+"rid": "r03",
+"start": "2026-10-12",
+"end": "2027-03-31",
+"share": 80
+}
+],
+"cats": [
+"ERP Projesi",
+"Power BI Projesi"
+],
+"mgrs": [
+"r03"
+]
+},
+{
+"id": "p08",
+"code": "P08",
+"name": "Proje 08",
+"country": "TR",
+"prio": "P3",
+"status": "Takipte",
+"start": "2026-10-12",
+"end": "2027-03-31",
+"locked": false,
+"effort": 0,
+"weight": 2,
+"team": [
+{
+"rid": "r07",
+"start": "2026-10-12",
+"end": "2027-03-31",
+"share": 80
+},
+{
+"rid": "r11",
+"start": "2026-10-12",
+"end": "2027-03-31",
+"share": 20
+}
+],
+"cats": [
+"ERP Projesi"
+],
+"mgrs": [
+"r07"
+]
+},
+{
+"id": "p09",
+"code": "P09",
+"name": "Proje 09",
+"country": "TR",
+"prio": "P1",
+"status": "Başlatılmadı",
+"start": "2026-11-02",
+"end": "2026-12-25",
+"locked": false,
+"effort": 0,
+"weight": 2,
+"team": [
+{
+"rid": "r01",
+"start": "2026-11-02",
+"end": "2026-12-25",
+"share": 80
+},
+{
+"rid": "r02",
+"start": "2026-11-02",
+"end": "2026-12-25",
+"share": 80
+},
+{
+"rid": "r05",
+"start": "2026-11-02",
+"end": "2026-12-25",
+"share": 20
+}
+],
+"cats": [
+"ERP Projesi"
+],
+"mgrs": [
+"r01",
+"r02"
+]
+},
+{
+"id": "p10",
+"code": "P10",
+"name": "Proje 10",
+"country": "TR",
+"prio": "P1",
+"status": "Devam ediyor",
+"start": "2026-10-12",
+"end": "2026-10-23",
+"locked": false,
+"effort": 0,
+"weight": 3,
+"team": [
+{
+"rid": "r12",
+"start": "2026-10-12",
+"end": "2026-10-23",
+"share": 80
+},
+{
+"rid": "r21",
+"start": "2026-10-12",
+"end": "2026-10-23",
+"share": 20
+}
+],
+"cats": [
+"AI Projesi"
+],
+"mgrs": [
+"r12"
+]
+},
+{
+"id": "p11",
+"code": "P11",
+"name": "Proje 11",
+"country": "TR",
+"prio": "P1",
+"status": "Devam ediyor",
+"start": "2026-11-02",
+"end": "2026-12-25",
+"locked": false,
+"effort": 0,
+"weight": 2,
+"team": [
+{
+"rid": "r12",
+"start": "2026-11-02",
+"end": "2026-12-25",
+"share": 80
+},
+{
+"rid": "r21",
+"start": "2026-11-02",
+"end": "2026-12-25",
+"share": 20
+}
+],
+"cats": [
+"AI Projesi"
+],
+"mgrs": [
+"r12"
+]
+},
+{
+"id": "p12",
+"code": "P12",
+"name": "Proje 12",
+"country": "TR",
+"prio": "P1",
+"status": "Devam ediyor",
+"start": "2026-10-12",
+"end": "2027-03-31",
+"locked": false,
+"effort": 0,
+"weight": 3,
+"team": [
+{
+"rid": "r04",
+"start": "2026-10-12",
+"end": "2027-03-31",
+"share": 80
+},
+{
+"rid": "r08",
+"start": "2026-10-12",
+"end": "2027-03-31",
+"share": 20
+},
+{
+"rid": "r12",
+"start": "2026-10-12",
+"end": "2027-03-31",
+"share": 80
+},
+{
+"rid": "r21",
+"start": "2026-10-12",
+"end": "2027-03-31",
+"share": 20
+}
+],
+"cats": [
+"AI Projesi"
+],
+"mgrs": [
+"r04",
+"r12"
+]
+},
+{
+"id": "p13",
+"code": "P13",
+"name": "Proje 13",
+"country": "TR",
+"prio": "P2",
+"status": "Başlatılmadı",
+"start": "2026-10-12",
+"end": "2027-06-30",
+"locked": false,
+"effort": 0,
+"weight": 1,
+"team": [
+{
+"rid": "r12"
+},
+{
+"rid": "r21"
+}
+],
+"cats": [
+"AI Projesi"
+],
+"mgrs": [
+"r12"
+]
+},
+{
+"id": "p14",
+"code": "P14",
+"name": "Proje 14",
+"country": "TR",
+"prio": "P3",
+"status": "Başlatılmadı",
+"start": "2026-11-02",
+"end": "2027-03-31",
+"locked": false,
+"effort": 0,
+"weight": 1.5,
+"team": [
+{
+"rid": "r12",
+"start": "2026-11-02",
+"end": "2027-03-31",
+"share": 80
+},
+{
+"rid": "r21",
+"start": "2026-11-02",
+"end": "2027-03-31",
+"share": 20
+}
+],
+"cats": [
+"AI Projesi"
+],
+"mgrs": [
+"r12"
+]
+},
+{
+"id": "p15",
+"code": "P15",
+"name": "Proje 15",
+"country": "TR",
+"prio": "P2",
+"status": "Başlatılmadı",
+"start": "2026-11-02",
+"end": "2027-02-28",
+"locked": false,
+"effort": 0,
+"weight": 1.5,
+"team": [
+{
+"rid": "r12",
+"start": "2026-11-02",
+"end": "2027-02-28",
+"share": 80
+},
+{
+"rid": "r21",
+"start": "2026-11-02",
+"end": "2027-02-28",
+"share": 20
+}
+],
+"cats": [
+"AI Projesi"
+],
+"mgrs": [
+"r12"
+]
+},
+{
+"id": "p16",
+"code": "P16",
+"name": "Proje 16",
+"country": "TR",
+"prio": "P2",
+"status": "Devam ediyor",
+"start": "2026-10-12",
+"end": "2026-12-31",
+"locked": false,
+"effort": 0,
+"weight": 1.5,
+"team": [
+{
+"rid": "r11",
+"start": "2026-10-12",
+"end": "2026-12-31",
+"share": 80
+},
+{
+"rid": "r24",
+"start": "2026-10-12",
+"end": "2026-12-31",
+"share": 80
+}
+],
+"cats": [
+"Power Apps Projesi"
+],
+"mgrs": [
+"r11",
+"r24"
+]
+},
+{
+"id": "p17",
+"code": "P17",
+"name": "Proje 17",
+"country": "TR",
+"prio": "P2",
+"status": "Devam ediyor",
+"start": "2026-10-12",
+"end": "2026-12-31",
+"locked": false,
+"effort": 0,
+"weight": 1.5,
+"team": [
+{
+"rid": "r24"
+}
+],
+"cats": [
+"Power Apps Projesi"
+],
+"mgrs": [
+"r24"
+]
+},
+{
+"id": "p18",
+"code": "P18",
+"name": "Proje 18",
+"country": "TR",
+"prio": "P1",
+"status": "Başlatılmadı",
+"start": "2026-11-02",
+"end": "2026-12-02",
+"locked": false,
+"effort": 0,
+"weight": 2,
+"team": [
+{
+"rid": "r12"
+},
+{
+"rid": "r21"
+}
+],
+"cats": [
+"AI Projesi"
+],
+"mgrs": [
+"r12"
+]
+},
+{
+"id": "p19",
+"code": "P19",
+"name": "Proje 19",
+"country": "TR",
+"prio": "P2",
+"status": "Başlatılmadı",
+"start": "2026-11-02",
+"end": "2027-01-02",
+"locked": false,
+"effort": 0,
+"weight": 2,
+"team": [
+{
+"rid": "r12"
+},
+{
+"rid": "r21"
+}
+],
+"cats": [
+"AI Projesi"
+],
+"mgrs": []
+},
+{
+"id": "p20",
+"code": "P20",
+"name": "Proje 20",
+"country": "TR",
+"prio": "P1",
+"status": "Başlatılmadı",
+"start": "2026-11-02",
+"end": "2026-12-02",
+"locked": false,
+"effort": 0,
+"weight": 2,
+"team": [
+{
+"rid": "r12",
+"start": "2026-11-02",
+"end": "2026-12-02",
+"share": 20
+},
+{
+"rid": "r21",
+"start": "2026-11-02",
+"end": "2026-12-02",
+"share": 20
+}
+],
+"cats": [
+"AI Projesi"
+],
+"mgrs": []
+},
+{
+"id": "p21",
+"code": "P21",
+"name": "Proje 21",
+"country": "TR",
+"prio": "P2",
+"status": "Başlatılmadı",
+"start": "2026-11-02",
+"end": "2027-01-16",
+"locked": false,
+"effort": 0,
+"weight": 2,
+"team": [
+{
+"rid": "r12",
+"start": "2026-11-02",
+"end": "2027-01-16",
+"share": 20
+},
+{
+"rid": "r21",
+"start": "2026-11-02",
+"end": "2027-01-16",
+"share": 20
+}
+],
+"cats": [
+"AI Projesi"
+],
+"mgrs": []
+},
+{
+"id": "p22",
+"code": "P22",
+"name": "Proje 22",
+"country": "TR",
+"prio": "P2",
+"status": "Başlatılmadı",
+"start": "2026-11-02",
+"end": "2026-12-02",
+"locked": false,
+"effort": 0,
+"weight": 2,
+"team": [
+{
+"rid": "r12",
+"start": "2026-11-02",
+"end": "2026-12-02",
+"share": 20
+},
+{
+"rid": "r21",
+"start": "2026-11-02",
+"end": "2026-12-02",
+"share": 20
+}
+],
+"cats": [
+"AI Projesi"
+],
+"mgrs": []
+},
+{
+"id": "p23",
+"code": "P23",
+"name": "Proje 23",
+"country": "TR",
+"prio": "P2",
+"status": "Başlatılmadı",
+"start": "2026-11-02",
+"end": "2026-12-02",
+"locked": false,
+"effort": 0,
+"weight": 2,
+"team": [
+{
+"rid": "r12",
+"start": "2026-11-02",
+"end": "2026-12-02",
+"share": 20
+},
+{
+"rid": "r21",
+"start": "2026-11-02",
+"end": "2026-12-02",
+"share": 20
+}
+],
+"cats": [
+"AI Projesi"
+],
+"mgrs": []
+},
+{
+"id": "p24",
+"code": "P24",
+"name": "Proje 24",
+"country": "TR",
+"prio": "P2",
+"status": "Başlatılmadı",
+"start": "2026-11-02",
+"end": "2027-01-02",
+"locked": false,
+"effort": 0,
+"weight": 2,
+"team": [
+{
+"rid": "r12",
+"start": "2026-11-02",
+"end": "2027-01-02",
+"share": 20
+},
+{
+"rid": "r21",
+"start": "2026-11-02",
+"end": "2027-01-02",
+"share": 20
+}
+],
+"cats": [
+"AI Projesi"
+],
+"mgrs": []
+},
+{
+"id": "p25",
+"code": "P25",
+"name": "Proje 25",
+"country": "TR",
+"prio": "P2",
+"status": "Başlatılmadı",
+"start": "2026-11-02",
+"end": "2027-02-02",
+"locked": false,
+"effort": 0,
+"weight": 2,
+"team": [
+{
+"rid": "r12",
+"start": "2026-11-02",
+"end": "2027-02-02",
+"share": 20
+},
+{
+"rid": "r21",
+"start": "2026-11-02",
+"end": "2027-02-02",
+"share": 20
+}
+],
+"cats": [
+"AI Projesi"
+],
+"mgrs": []
+},
+{
+"id": "p26",
+"code": "P26",
+"name": "Proje 26",
+"country": "TR",
+"prio": "P2",
+"status": "Başlatılmadı",
+"start": "2026-11-02",
+"end": "2027-03-02",
+"locked": false,
+"effort": 0,
+"weight": 2,
+"team": [
+{
+"rid": "r12",
+"start": "2026-11-02",
+"end": "2027-03-02",
+"share": 20
+},
+{
+"rid": "r21",
+"start": "2026-11-02",
+"end": "2027-03-02",
+"share": 20
+}
+],
+"cats": [
+"AI Projesi"
+],
+"mgrs": []
+},
+{
+"id": "p27",
+"code": "P27",
+"name": "Proje 27",
+"country": "TR",
+"prio": "P2",
+"status": "Başlatılmadı",
+"start": "2026-10-05",
+"end": "2026-10-23",
+"locked": false,
+"effort": 0,
+"weight": 2,
+"team": [
+{
+"rid": "r12",
+"start": "2026-10-05",
+"end": "2026-10-23",
+"share": 20
+},
+{
+"rid": "r21",
+"start": "2026-10-05",
+"end": "2026-10-23",
+"share": 20
+}
+],
+"cats": [
+"AI Projesi"
+],
+"mgrs": []
+}
+],
+"asg": [
+{
+"id": "a01",
+"pid": "p12",
+"rid": "r04",
+"from": "2026-10-12",
+"to": "2027-03-31",
+"days": [
+0,
+1,
+2,
+3,
+4
+],
+"h": 4
+},
+{
+"id": "a02",
+"pid": "p16",
+"rid": "r11",
+"from": "2026-10-12",
+"to": "2026-12-31",
+"days": [
+0,
+1,
+2,
+3,
+4
+],
+"h": 4
+},
+{
+"id": "a03",
+"pid": "p16",
+"rid": "r24",
+"from": "2026-10-12",
+"to": "2026-12-31",
+"days": [
+0,
+1,
+2,
+3,
+4
+],
+"h": 6
+},
+{
+"id": "a04",
+"pid": "p05",
+"rid": "r01",
+"from": "2026-10-12",
+"to": "2026-10-14",
+"days": [
+0,
+1,
+2,
+3,
+4
+],
+"h": 1
+},
+{
+"id": "a05",
+"pid": "p07",
+"rid": "r03",
+"from": "2026-10-12",
+"to": "2027-03-31",
+"days": [
+0,
+1,
+2,
+3,
+4
+],
+"h": 2
+},
+{
+"id": "a06",
+"pid": "p08",
+"rid": "r07",
+"from": "2026-10-12",
+"to": "2027-03-31",
+"days": [
+0,
+1,
+2,
+3,
+4
+],
+"h": 1
+},
+{
+"id": "a07",
+"pid": "p08",
+"rid": "r11",
+"from": "2026-10-12",
+"to": "2027-03-31",
+"days": [
+0,
+1,
+2,
+3,
+4
+],
+"h": 1
+},
+{
+"id": "a08",
+"pid": "p12",
+"rid": "r12",
+"from": "2026-10-12",
+"to": "2027-03-31",
+"days": [
+0,
+1,
+2,
+3,
+4
+],
+"h": 1
+},
+{
+"id": "a09",
+"pid": "p12",
+"rid": "r21",
+"from": "2026-10-12",
+"to": "2027-03-31",
+"days": [
+0,
+1,
+2,
+3,
+4
+],
+"h": 1
+},
+{
+"id": "a10",
+"pid": "p12",
+"rid": "r08",
+"from": "2026-10-12",
+"to": "2027-03-31",
+"days": [
+0,
+1,
+2,
+3,
+4
+],
+"h": 2
+},
+{
+"id": "a11",
+"pid": "p13",
+"rid": "r12",
+"from": "2026-10-12",
+"to": "2027-06-30",
+"days": [
+0,
+1,
+2,
+3,
+4
+],
+"h": 1
+},
+{
+"id": "a12",
+"pid": "p13",
+"rid": "r21",
+"from": "2026-10-12",
+"to": "2027-06-30",
+"days": [
+0,
+1,
+2,
+3,
+4
+],
+"h": 1
+},
+{
+"id": "a13",
+"pid": "p17",
+"rid": "r24",
+"from": "2026-10-12",
+"to": "2026-12-31",
+"days": [
+0,
+1,
+2,
+3,
+4
+],
+"h": 3
+},
+{
+"id": "a14",
+"pid": "p03",
+"rid": "r01",
+"from": "2026-10-12",
+"to": "2026-11-01",
+"days": [
+0,
+1,
+2,
+3,
+4
+],
+"h": 5
+},
+{
+"id": "a15",
+"pid": "p03",
+"rid": "r02",
+"from": "2026-10-12",
+"to": "2026-11-01",
+"days": [
+0,
+1,
+2,
+3,
+4
+],
+"h": 5
+},
+{
+"id": "a16",
+"pid": "p03",
+"rid": "r03",
+"from": "2026-10-12",
+"to": "2026-11-01",
+"days": [
+0,
+1,
+2,
+3,
+4
+],
+"h": 10
+},
+{
+"id": "a17",
+"pid": "p03",
+"rid": "r07",
+"from": "2026-10-12",
+"to": "2026-11-01",
+"days": [
+0,
+1,
+2,
+3,
+4
+],
+"h": 5
+},
+{
+"id": "a18",
+"pid": "p03",
+"rid": "r08",
+"from": "2026-10-12",
+"to": "2026-11-01",
+"days": [
+0,
+1,
+2,
+3,
+4
+],
+"h": 5
+},
+{
+"id": "a19",
+"pid": "p01",
+"rid": "r01",
+"from": "2026-11-02",
+"to": "2027-06-30",
+"days": [
+0,
+1,
+2,
+3,
+4
+],
+"h": 2
+},
+{
+"id": "a20",
+"pid": "p01",
+"rid": "r02",
+"from": "2026-11-02",
+"to": "2027-06-30",
+"days": [
+0,
+1,
+2,
+3,
+4
+],
+"h": 3
+},
+{
+"id": "a21",
+"pid": "p01",
+"rid": "r03",
+"from": "2026-11-02",
+"to": "2027-06-30",
+"days": [
+0,
+1,
+2,
+3,
+4
+],
+"h": 3
+},
+{
+"id": "a22",
+"pid": "p01",
+"rid": "r07",
+"from": "2026-11-02",
+"to": "2027-06-30",
+"days": [
+0,
+1,
+2,
+3,
+4
+],
+"h": 3
+},
+{
+"id": "a23",
+"pid": "p01",
+"rid": "r08",
+"from": "2026-11-02",
+"to": "2027-06-30",
+"days": [
+0,
+1,
+2,
+3,
+4
+],
+"h": 3
+},
+{
+"id": "a24",
+"pid": "p01",
+"rid": "r13",
+"from": "2026-11-02",
+"to": "2027-06-30",
+"days": [
+0,
+1,
+2,
+3,
+4
+],
+"h": 7
+},
+{
+"id": "a25",
+"pid": "p01",
+"rid": "r14",
+"from": "2026-11-02",
+"to": "2027-06-30",
+"days": [
+0,
+1,
+2,
+3,
+4
+],
+"h": 7
+},
+{
+"id": "a26",
+"pid": "p02",
+"rid": "r01",
+"from": "2026-10-12",
+"to": "2027-01-01",
+"days": [
+0,
+1,
+2,
+3,
+4
+],
+"h": 3
+},
+{
+"id": "a27",
+"pid": "p02",
+"rid": "r02",
+"from": "2026-10-12",
+"to": "2027-01-01",
+"days": [
+0,
+1,
+2,
+3,
+4
+],
+"h": 4
+},
+{
+"id": "a28",
+"pid": "p02",
+"rid": "r03",
+"from": "2026-10-12",
+"to": "2027-01-01",
+"days": [
+0,
+1,
+2,
+3,
+4
+],
+"h": 4
+},
+{
+"id": "a29",
+"pid": "p02",
+"rid": "r07",
+"from": "2026-10-12",
+"to": "2027-01-01",
+"days": [
+0,
+1,
+2,
+3,
+4
+],
+"h": 2
+},
+{
+"id": "a30",
+"pid": "p02",
+"rid": "r08",
+"from": "2026-10-12",
+"to": "2027-01-01",
+"days": [
+0,
+1,
+2,
+3,
+4
+],
+"h": 2
+},
+{
+"id": "a31",
+"pid": "p04",
+"rid": "r01",
+"from": "2026-12-01",
+"to": "2027-01-01",
+"days": [
+0,
+1,
+2,
+3,
+4
+],
+"h": 2
+},
+{
+"id": "a32",
+"pid": "p04",
+"rid": "r02",
+"from": "2026-12-01",
+"to": "2027-01-01",
+"days": [
+0,
+1,
+2,
+3,
+4
+],
+"h": 2
+},
+{
+"id": "a33",
+"pid": "p04",
+"rid": "r03",
+"from": "2026-12-01",
+"to": "2027-01-01",
+"days": [
+0,
+1,
+2,
+3,
+4
+],
+"h": 2
+},
+{
+"id": "a34",
+"pid": "p04",
+"rid": "r07",
+"from": "2026-12-01",
+"to": "2027-01-01",
+"days": [
+0,
+1,
+2,
+3,
+4
+],
+"h": 4
+},
+{
+"id": "a35",
+"pid": "p04",
+"rid": "r08",
+"from": "2026-12-01",
+"to": "2027-01-01",
+"days": [
+0,
+1,
+2,
+3,
+4
+],
+"h": 4
+},
+{
+"id": "a36",
+"pid": "p06",
+"rid": "r02",
+"from": "2026-10-12",
+"to": "2026-12-31",
+"days": [
+4
+],
+"h": 1
+},
+{
+"id": "a37",
+"pid": "p06",
+"rid": "r01",
+"from": "2026-10-12",
+"to": "2026-12-31",
+"days": [
+4
+],
+"h": 1
+},
+{
+"id": "a38",
+"pid": "p09",
+"rid": "r01",
+"from": "2026-11-02",
+"to": "2026-12-25",
+"days": [
+0,
+1,
+2,
+3,
+4
+],
+"h": 1
+},
+{
+"id": "a39",
+"pid": "p09",
+"rid": "r02",
+"from": "2026-11-02",
+"to": "2026-12-25",
+"days": [
+0,
+1,
+2,
+3,
+4
+],
+"h": 1
+},
+{
+"id": "a40",
+"pid": "p09",
+"rid": "r05",
+"from": "2026-11-02",
+"to": "2026-12-25",
+"days": [
+0,
+1,
+2,
+3,
+4
+],
+"h": 1
+},
+{
+"id": "a41",
+"pid": "p11",
+"rid": "r12",
+"from": "2026-11-02",
+"to": "2026-12-25",
+"days": [
+0,
+1,
+2,
+3,
+4
+],
+"h": 5
+},
+{
+"id": "a42",
+"pid": "p11",
+"rid": "r21",
+"from": "2026-11-02",
+"to": "2026-12-25",
+"days": [
+0,
+1,
+2,
+3,
+4
+],
+"h": 5
+},
+{
+"id": "a43",
+"pid": "p14",
+"rid": "r12",
+"from": "2026-11-02",
+"to": "2027-03-31",
+"days": [
+0,
+1,
+2,
+3,
+4
+],
+"h": 1
+},
+{
+"id": "a44",
+"pid": "p14",
+"rid": "r21",
+"from": "2026-11-02",
+"to": "2027-03-31",
+"days": [
+0,
+1,
+2,
+3,
+4
+],
+"h": 1
+},
+{
+"id": "a45",
+"pid": "p15",
+"rid": "r12",
+"from": "2026-11-02",
+"to": "2027-02-28",
+"days": [
+0,
+1,
+2,
+3,
+4
+],
+"h": 1
+},
+{
+"id": "a46",
+"pid": "p15",
+"rid": "r21",
+"from": "2026-11-02",
+"to": "2027-02-28",
+"days": [
+0,
+1,
+2,
+3,
+4
+],
+"h": 1
+},
+{
+"id": "a47",
+"pid": "p18",
+"rid": "r12",
+"from": "2026-11-02",
+"to": "2026-12-02",
+"days": [
+0,
+1,
+2,
+3,
+4
+],
+"h": 2
+},
+{
+"id": "a48",
+"pid": "p18",
+"rid": "r21",
+"from": "2026-11-02",
+"to": "2026-12-02",
+"days": [
+0,
+1,
+2,
+3,
+4
+],
+"h": 2
+},
+{
+"id": "a49",
+"pid": "p19",
+"rid": "r12",
+"from": "2026-11-02",
+"to": "2027-01-02",
+"days": [
+0,
+1,
+2,
+3,
+4
+],
+"h": 2
+},
+{
+"id": "a50",
+"pid": "p19",
+"rid": "r21",
+"from": "2026-11-02",
+"to": "2027-01-02",
+"days": [
+0,
+1,
+2,
+3,
+4
+],
+"h": 2
+},
+{
+"id": "a51",
+"pid": "p20",
+"rid": "r21",
+"from": "2026-11-02",
+"to": "2026-12-02",
+"days": [
+0,
+1,
+2,
+3,
+4
+],
+"h": 2
+},
+{
+"id": "a52",
+"pid": "p20",
+"rid": "r12",
+"from": "2026-11-02",
+"to": "2026-12-02",
+"days": [
+0,
+1,
+2,
+3,
+4
+],
+"h": 2
+},
+{
+"id": "a53",
+"pid": "p21",
+"rid": "r21",
+"from": "2026-11-02",
+"to": "2027-01-16",
+"days": [
+0,
+1,
+2,
+3,
+4
+],
+"h": 2
+},
+{
+"id": "a54",
+"pid": "p21",
+"rid": "r12",
+"from": "2026-11-02",
+"to": "2027-01-16",
+"days": [
+0,
+1,
+2,
+3,
+4
+],
+"h": 2
+},
+{
+"id": "a55",
+"pid": "p22",
+"rid": "r12",
+"from": "2026-11-02",
+"to": "2026-12-02",
+"days": [
+0,
+1,
+2,
+3,
+4
+],
+"h": 2
+},
+{
+"id": "a56",
+"pid": "p22",
+"rid": "r21",
+"from": "2026-11-02",
+"to": "2026-12-02",
+"days": [
+0,
+1,
+2,
+3,
+4
+],
+"h": 2
+},
+{
+"id": "a57",
+"pid": "p23",
+"rid": "r12",
+"from": "2026-11-02",
+"to": "2026-12-02",
+"days": [
+0,
+1,
+2,
+3,
+4
+],
+"h": 2
+},
+{
+"id": "a58",
+"pid": "p23",
+"rid": "r21",
+"from": "2026-11-02",
+"to": "2026-12-02",
+"days": [
+0,
+1,
+2,
+3,
+4
+],
+"h": 2
+},
+{
+"id": "a59",
+"pid": "p24",
+"rid": "r12",
+"from": "2026-11-02",
+"to": "2027-01-02",
+"days": [
+0,
+1,
+2,
+3,
+4
+],
+"h": 2
+},
+{
+"id": "a60",
+"pid": "p24",
+"rid": "r21",
+"from": "2026-11-02",
+"to": "2027-01-02",
+"days": [
+0,
+1,
+2,
+3,
+4
+],
+"h": 2
+},
+{
+"id": "a61",
+"pid": "p25",
+"rid": "r12",
+"from": "2026-11-02",
+"to": "2027-02-02",
+"days": [
+0,
+1,
+2,
+3,
+4
+],
+"h": 2
+},
+{
+"id": "a62",
+"pid": "p25",
+"rid": "r21",
+"from": "2026-11-02",
+"to": "2027-02-02",
+"days": [
+0,
+1,
+2,
+3,
+4
+],
+"h": 2
+},
+{
+"id": "a63",
+"pid": "p26",
+"rid": "r12",
+"from": "2026-11-02",
+"to": "2027-03-02",
+"days": [
+0,
+1,
+2,
+3,
+4
+],
+"h": 2
+},
+{
+"id": "a64",
+"pid": "p26",
+"rid": "r21",
+"from": "2026-11-02",
+"to": "2027-03-02",
+"days": [
+0,
+1,
+2,
+3,
+4
+],
+"h": 2
+},
+{
+"id": "a65",
+"pid": "p10",
+"rid": "r21",
+"from": "2026-10-12",
+"to": "2026-10-23",
+"days": [
+0,
+1,
+2,
+3,
+4
+],
+"h": 5
+},
+{
+"id": "a66",
+"pid": "p10",
+"rid": "r12",
+"from": "2026-10-12",
+"to": "2026-10-23",
+"days": [
+0,
+1,
+2,
+3,
+4
+],
+"h": 5
+},
+{
+"id": "a67",
+"pid": "p27",
+"rid": "r12",
+"from": "2026-10-12",
+"to": "2026-10-23",
+"days": [
+0,
+1,
+2,
+3,
+4
+],
+"h": 3
+},
+{
+"id": "a68",
+"pid": "p27",
+"rid": "r21",
+"from": "2026-10-12",
+"to": "2026-10-23",
+"days": [
+0,
+1,
+2,
+3,
+4
+],
+"h": 3
+},
+{
+"id": "a69",
+"pid": "p01",
+"rid": "r09",
+"from": "2026-11-02",
+"to": "2027-06-30",
+"days": [
+0,
+1,
+2,
+3,
+4
+],
+"h": 1
+}
+],
+"ov": {},
+"planMode": "rules",
+"lk": {
+"teams": [
+{
+"name": "FI",
+"sys": "FI",
+"grp": "cons",
+"color": "#6A8FC4"
+},
+{
+"name": "SCM",
+"sys": "SCM",
+"grp": "cons",
+"color": "#78AE6E"
+},
+{
+"name": "AI Danışman",
+"sys": "AI Danışman",
+"grp": "cons",
+"color": "#8C79D0"
+},
+{
+"name": "Diğer",
+"sys": "Diğer",
+"grp": "cons",
+"color": "#9E9A8A"
+},
+{
+"name": "Yazılım",
+"sys": "Yazılım",
+"grp": "dev",
+"color": "#D9945E"
+},
+{
+"name": "AI Yazılım",
+"sys": "AI Yazılım",
+"grp": "dev",
+"color": "#C26FC0"
+},
+{
+"name": "Power BI",
+"sys": "Power BI",
+"grp": "dev",
+"color": "#4FA3A8"
+},
+{
+"name": "PowerApps",
+"sys": "PowerApps",
+"grp": "dev",
+"color": "#D9849A"
+},
+{
+"name": "PMO",
+"sys": "PMO",
+"grp": "pmo",
+"color": "#C4A13F"
+},
+{
+"name": "Oracle",
+"grp": "cons",
+"color": "#A8584D"
+},
+{
+"name": "Yönetim",
+"grp": "pmo",
+"color": "#5B6678"
+}
+],
+"titles": [
+{
+"name": "Müdür",
+"lvl": "L3"
+},
+{
+"name": "Yönetici",
+"lvl": "L3"
+},
+{
+"name": "Uzman",
+"lvl": "L2"
+},
+{
+"name": "Uzman Yardımcısı",
+"lvl": "L1"
+},
+{
+"name": "PartTime",
+"lvl": "L1"
+}
+],
+"prios": [
+{
+"name": "P1"
+},
+{
+"name": "P2"
+},
+{
+"name": "P3"
+}
+],
+"statuses": [
+{
+"name": "Başlatılmadı"
+},
+{
+"name": "Başlatma aşamasında"
+},
+{
+"name": "Devam ediyor"
+},
+{
+"name": "Takipte"
+},
+{
+"name": "Beklemede"
+},
+{
+"name": "Tamamlandı"
+}
+],
+"countries": [
+{
+"code": "TR",
+"name": "Türkiye",
+"en": "Türkiye",
+"tz": "Europe/Istanbul"
+},
+{
+"code": "VE",
+"name": "Venezuela",
+"en": "Venezuela",
+"tz": "America/Caracas"
+},
+{
+"code": "SY",
+"name": "Suriye",
+"en": "Syria",
+"tz": "Asia/Damascus"
+},
+{
+"code": "IQ",
+"name": "Irak",
+"en": "Iraq",
+"tz": "Asia/Baghdad"
+},
+{
+"code": "CA",
+"name": "Kanada",
+"en": "Canada",
+"tz": "America/Toronto"
+},
+{
+"code": "IT",
+"name": "İtalya",
+"en": "Italy",
+"tz": "Europe/Rome"
+},
+{
+"code": "KZ",
+"name": "Kazakistan",
+"en": "Kazakhstan",
+"tz": "Asia/Almaty"
+},
+{
+"code": "US",
+"name": "ABD",
+"en": "United States",
+"tz": "America/New_York"
+},
+{
+"code": "GB",
+"name": "Birleşik Krallık",
+"en": "United Kingdom",
+"tz": "Europe/London"
+},
+{
+"code": "DE",
+"name": "Almanya",
+"en": "Germany",
+"tz": "Europe/Berlin"
+},
+{
+"code": "NL",
+"name": "Hollanda",
+"en": "Netherlands",
+"tz": "Europe/Amsterdam"
+},
+{
+"code": "CH",
+"name": "İsviçre",
+"en": "Switzerland",
+"tz": "Europe/Zurich"
+},
+{
+"code": "AE",
+"name": "BAE",
+"en": "United Arab Emirates",
+"tz": "Asia/Dubai"
+},
+{
+"code": "SA",
+"name": "Suudi Arabistan",
+"en": "Saudi Arabia",
+"tz": "Asia/Riyadh"
+},
+{
+"code": "EG",
+"name": "Mısır",
+"en": "Egypt",
+"tz": "Africa/Cairo"
+},
+{
+"code": "UA",
+"name": "Ukrayna",
+"en": "Ukraine",
+"tz": "Europe/Kyiv"
+},
+{
+"code": "RU",
+"name": "Rusya",
+"en": "Russia",
+"tz": "Europe/Moscow"
+},
+{
+"code": "CN",
+"name": "Çin",
+"en": "China",
+"tz": "Asia/Shanghai"
+},
+{
+"code": "IN",
+"name": "Hindistan",
+"en": "India",
+"tz": "Asia/Kolkata"
+},
+{
+"code": "BR",
+"name": "Brezilya",
+"en": "Brazil",
+"tz": "America/Sao_Paulo"
+},
+{
+"code": "AR",
+"name": "Arjantin",
+"en": "Argentina",
+"tz": "America/Argentina/Buenos_Aires"
+},
+{
+"code": "MX",
+"name": "Meksika",
+"en": "Mexico",
+"tz": "America/Mexico_City"
+},
+{
+"code": "ES",
+"name": "İspanya",
+"en": "Spain",
+"tz": "Europe/Madrid"
+},
+{
+"code": "FR",
+"name": "Fransa",
+"en": "France",
+"tz": "Europe/Paris"
+},
+{
+"code": "PL",
+"name": "Polonya",
+"en": "Poland",
+"tz": "Europe/Warsaw"
+},
+{
+"code": "RO",
+"name": "Romanya",
+"en": "Romania",
+"tz": "Europe/Bucharest"
+},
+{
+"code": "AZ",
+"name": "Azerbaycan",
+"en": "Azerbaijan",
+"tz": "Asia/Baku"
+},
+{
+"code": "UZ",
+"name": "Özbekistan",
+"en": "Uzbekistan",
+"tz": "Asia/Tashkent"
+},
+{
+"code": "SG",
+"name": "Singapur",
+"en": "Singapore",
+"tz": "Asia/Singapore"
+},
+{
+"code": "AU",
+"name": "Avustralya",
+"en": "Australia",
+"tz": "Australia/Sydney"
+},
+{
+"code": "ZA",
+"name": "Güney Afrika",
+"en": "South Africa",
+"tz": "Africa/Johannesburg"
+},
+{
+"code": "NG",
+"name": "Nijerya",
+"en": "Nigeria",
+"tz": "Africa/Lagos"
+}
+]
+},
+"pcats": [
+{
+"name": "ERP Projesi",
+"color": "#A7C7F2",
+"teams": [
+"FI",
+"SCM",
+"Oracle"
+]
+},
+{
+"name": "Network Projesi",
+"color": "#9FE0D2",
+"teams": []
+},
+{
+"name": "Siber Güvenlik Projesi",
+"color": "#F9B4A6",
+"teams": []
+},
+{
+"name": "Power BI Projesi",
+"color": "#F7D98E",
+"teams": [
+"Power BI"
+]
+},
+{
+"name": "AI Projesi",
+"color": "#CDB8F5",
+"teams": [
+"AI Danışman",
+"AI Yazılım"
+]
+},
+{
+"name": "Power Apps Projesi",
+"color": "#F5B3DD",
+"teams": [
+"PowerApps"
+]
+},
+{
+"name": "Yazılım Projesi",
+"color": "#B9E59B",
+"teams": [
+"Yazılım"
+]
+}
+],
+"actions": [
+{
+"id": "ac01",
+"projectId": "",
+"prio": "Kritik",
+"topic": "Konu 01",
+"action": "Aksiyon 01 açıklaması",
+"owner": "Kişi 01",
+"follower": "",
+"status": "Açık",
+"due": "2026-10-10"
+},
+{
+"id": "ac02",
+"projectId": "p04",
+"prio": "Yüksek",
+"topic": "Konu 02",
+"action": "Aksiyon 02 açıklaması",
+"owner": "Kişi 03",
+"follower": "Kişi 07",
+"status": "Planlandı",
+"due": "2026-10-25"
+},
+{
+"id": "ac03",
+"projectId": "p07",
+"prio": "Orta",
+"topic": "Konu 03",
+"action": "Aksiyon 03 açıklaması",
+"owner": "Kişi 05",
+"follower": "Kişi 12",
+"status": "Devam ediyor",
+"due": "2026-11-15"
+},
+{
+"id": "ac04",
+"projectId": "p10",
+"prio": "Düşük",
+"topic": "Konu 04",
+"action": "Aksiyon 04 açıklaması",
+"owner": "Kişi 07",
+"follower": "",
+"status": "Beklemede",
+"due": "2026-09-30"
+},
+{
+"id": "ac05",
+"projectId": "",
+"prio": "Kritik",
+"topic": "Konu 05",
+"action": "Aksiyon 05 açıklaması",
+"owner": "Kişi 09",
+"follower": "Kişi 22",
+"status": "Kapandı",
+"due": "2026-12-01"
+},
+{
+"id": "ac06",
+"projectId": "p16",
+"prio": "Yüksek",
+"topic": "Konu 06",
+"action": "Aksiyon 06 açıklaması",
+"owner": "Kişi 11",
+"follower": "Kişi 27",
+"status": "Açık",
+"due": ""
+},
+{
+"id": "ac07",
+"projectId": "p19",
+"prio": "Orta",
+"topic": "Konu 07",
+"action": "Aksiyon 07 açıklaması",
+"owner": "Kişi 13",
+"follower": "",
+"status": "Planlandı",
+"due": "2026-10-18"
+},
+{
+"id": "ac08",
+"projectId": "p22",
+"prio": "Düşük",
+"topic": "Konu 08",
+"action": "Aksiyon 08 açıklaması",
+"owner": "Kişi 15",
+"follower": "Kişi 07",
+"status": "Devam ediyor",
+"due": "2026-11-02"
+},
+{
+"id": "ac09",
+"projectId": "",
+"prio": "Kritik",
+"topic": "Konu 09",
+"action": "Aksiyon 09 açıklaması",
+"owner": "Kişi 17",
+"follower": "Kişi 12",
+"status": "Beklemede",
+"due": "2026-10-10"
+},
+{
+"id": "ac10",
+"projectId": "p01",
+"prio": "Yüksek",
+"topic": "Konu 10",
+"action": "Aksiyon 10 açıklaması",
+"owner": "Kişi 19",
+"follower": "",
+"status": "Kapandı",
+"due": "2026-10-25"
+}
+],
+"risks": [
+{
+"id": "rk01",
+"risk": "Risk 01 tanımı",
+"impact": "Yüksek",
+"action": "Önlem 01",
+"owner": "Kişi 01"
+},
+{
+"id": "rk02",
+"risk": "Risk 02 tanımı",
+"impact": "Orta",
+"action": "",
+"owner": "Kişi 05"
+},
+{
+"id": "rk03",
+"risk": "Risk 03 tanımı",
+"impact": "Düşük",
+"action": "Önlem 03",
+"owner": "Kişi 09"
+},
+{
+"id": "rk04",
+"risk": "Risk 04 tanımı",
+"impact": "Yüksek",
+"action": "",
+"owner": "Kişi 13"
+},
+{
+"id": "rk05",
+"risk": "Risk 05 tanımı",
+"impact": "Orta",
+"action": "Önlem 05",
+"owner": "Kişi 17"
+}
+],
+"ops": [
+{
+"id": "op01",
+"task": "Görev 01",
+"box": "Kutu A",
+"assignee": "",
+"status": "Başlatılmadı",
+"link": "RUT"
+},
+{
+"id": "op02",
+"task": "Görev 02",
+"box": "Kutu B",
+"assignee": "Kişi 04",
+"status": "Başlatma aşamasında",
+"link": "p02"
+},
+{
+"id": "op03",
+"task": "Görev 03",
+"box": "Kutu C",
+"assignee": "Kişi 07",
+"status": "Devam ediyor",
+"link": "OUT"
+},
+{
+"id": "op04",
+"task": "Görev 04",
+"box": "",
+"assignee": "Kişi 10",
+"status": "Takipte",
+"link": "RUT"
+},
+{
+"id": "op05",
+"task": "Görev 05",
+"box": "Kutu A",
+"assignee": "Kişi 13",
+"status": "Beklemede",
+"link": "RUT"
+},
+{
+"id": "op06",
+"task": "Görev 06",
+"box": "Kutu B",
+"assignee": "",
+"status": "Tamamlandı",
+"link": "p06"
+},
+{
+"id": "op07",
+"task": "Görev 07",
+"box": "Kutu C",
+"assignee": "Kişi 19",
+"status": "Başlatılmadı",
+"link": "OUT"
+},
+{
+"id": "op08",
+"task": "Görev 08",
+"box": "",
+"assignee": "Kişi 22",
+"status": "Başlatma aşamasında",
+"link": "RUT"
+},
+{
+"id": "op09",
+"task": "Görev 09",
+"box": "Kutu A",
+"assignee": "Kişi 25",
+"status": "Devam ediyor",
+"link": "RUT"
+},
+{
+"id": "op10",
+"task": "Görev 10",
+"box": "Kutu B",
+"assignee": "Kişi 28",
+"status": "Takipte",
+"link": "p10"
+},
+{
+"id": "op11",
+"task": "Görev 11",
+"box": "Kutu C",
+"assignee": "",
+"status": "Beklemede",
+"link": "OUT"
+},
+{
+"id": "op12",
+"task": "Görev 12",
+"box": "",
+"assignee": "Kişi 04",
+"status": "Tamamlandı",
+"link": "RUT"
+}
+]
+}

@@ -37,15 +37,22 @@ function normalizeMeeting(m, i) {
   }
 }
 
+// Her veri setinde bugüne düşen kısa ekip işleri: Kadran'ın günü dolu görünsün (ekip her sette aynı).
+const TEAM_TODAY = [
+  { title: "Ekip 1:1 — Zeynep Acar", day: 0, time: "11:30", minutes: 30, where: "Microsoft Teams", organizer: "Ömer Gümüş", with: ["Zeynep Acar"], body: "Haftalık 1:1: açık teklifler, takıldığı müşteriler ve gelişim planı." },
+  { title: "Fiyat onayı — Finans", day: 0, time: "15:45", minutes: 15, where: "Microsoft Teams", organizer: "Can Yıldız", with: ["Ömer Gümüş", "Emre Şahin"], body: "Bekleyen iki teklifte iskonto sınırı ve ödeme vadesi onayı." },
+  { title: "Forecast güncellemesi", day: 0, time: "16:30", minutes: 30, where: "Microsoft Teams", organizer: "Selin Aydın", status: "notResponded", with: ["Ömer Gümüş", "Can Yıldız", "Kaan Özdemir"], body: "Çeyrek sonu tahmini: kapanacak fırsatlar, olasılıklar ve riskli hesaplar." },
+]
+
 export function meetingTemplates(meetings = []) {
-  return meetings.map(normalizeMeeting)
+  return [...meetings, ...TEAM_TODAY].map(normalizeMeeting)
 }
 
 // Tek seferlik kayıtlar İŞ GÜNÜ cinsinden verilir (day: 0 = bugün; hafta sonuysa sonraki pazartesi):
 // demo hangi gün açılırsa açılsın normal bir çalışma haftası gibi görünür.
 function dayMatches(t, d, anchor) {
   if (t.recur === "weekly") return isoWeekday(d) === t.weekday
-  if (t.recur === "daily") return isoWeekday(d) <= 5
+  if (t.recur === "daily") return isoWeekday(d) <= 5 || ymd(d) === ymd(anchor)
   if (t.recur === "monthly") return d.getDate() === t.dom
   const first = bizAdd(anchor, t.day)
   const last = addDays(first, t.allDay ? t.span - 1 : 0)

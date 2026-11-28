@@ -1,4 +1,4 @@
-// tyroRM sayı ve tarih biçimleri (Intl; dile göre "%86" / "86%", "30.06" / "06/30").
+// tyroProject sayı ve tarih biçimleri (Intl; dile göre "%86" / "86%", "30.06" / "06/30").
 import { dayToDate } from "@/lib/rm/engine/dates"
 
 const cache = new Map()

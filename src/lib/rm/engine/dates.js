@@ -1,4 +1,4 @@
-// tyroRM gün aritmetiği. Gün numarası = 1970-01-01'den UTC gün sayısı; hafta Pazartesi = 0.
+// tyroProject gün aritmetiği. Gün numarası = 1970-01-01'den UTC gün sayısı; hafta Pazartesi = 0.
 // Şartname (TyroRM HTML) aynı birimle hesaplar; saat dilimi kayması olmasın diye her şey UTC.
 const DAY_MS = 864e5
 

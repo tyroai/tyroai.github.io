@@ -8,7 +8,7 @@ import { fold, findStem, mask, stem, words } from "./text"
 /**
  * Anlat › iş avansı (saf): tutar ve para birimi ("15 bin TL", "€2.500", "on beş bin lira" —
  * birimi yazılan, yoksa en büyük sayı), amaç, gidilecek yer (ERP'nin 16 konumu; yurt dışı →
- * "Diğer"), ödeme, belge, şirket (kodu ya da adındaki marka kelimesi: "timeks", "giresunport";
+ * "Diğer"), ödeme, belge, şirket (kodu ya da adındaki marka kelimesi: "timeks", "tyro-liman";
  * "Trabzon", "Yıldız" gibi şehir ve soyadı olabilen kelimeler değil). Tarih okunmaz: avansın tarihi
  * talebin yapıldığı gündür (yazılmışsa uyarı; "10.11 tarihinde" de).
  */
@@ -32,7 +32,7 @@ const BRAND = new Set([
   "safoz",
   "egenut",
   "lonca",
-  "giresunport",
+  "tyro-liman",
   "mercurius",
   "agrynova",
   "orvital",

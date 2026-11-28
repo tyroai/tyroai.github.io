@@ -28,8 +28,8 @@ export function matrixSheet({ groups, cols, head, colLabel, total, name }) {
   return { name, rows, widths, freezeCols: 1 }
 }
 
-/** Dosya adı: tyroRM_Matris_2026-10-20.xlsx */
+/** Dosya adı: tyroProject_Matris_2026-10-20.xlsx */
 export function matrixFileName(today) {
   const d = new Date(today * 864e5).toISOString().slice(0, 10)
-  return `tyroRM_Matris_${d}.xlsx`
+  return `tyroProject_Matris_${d}.xlsx`
 }

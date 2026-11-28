@@ -1,5 +1,5 @@
-// tyroRM planının veri sözleşmesi: her düzenlemeden sonra doğru kalması gereken bağlar. Birim
-// testleri (CI), push öncesi tyroRM kapısı ve canlı veri denetimi aynı listeyi kullanır. Çıktıda
+// tyroProject planının veri sözleşmesi: her düzenlemeden sonra doğru kalması gereken bağlar. Birim
+// testleri (CI), push öncesi tyroProject kapısı ve canlı veri denetimi aynı listeyi kullanır. Çıktıda
 // ad yok: proje kodu ya da kayıt kimliği.
 import { toDay } from "./engine/dates"
 

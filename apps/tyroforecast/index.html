@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
+    <!-- Durum çubuğu uygulamanın üst zeminiyle aynı renk (sayfa zemini, açık) -->
+    <meta name="theme-color" content="#f8f7f6" />
+    <meta name="color-scheme" content="light" />
+    <!-- viewport-fit=cover: çentikli telefonlarda tam ekran, kenarlar safe-area ile korunuyor.
+         interactive-widget: klavye açılınca içerik yeniden boyutlanır (alttaki düğmeler kaybolmaz).
+         maximum-scale YOK — yakınlaştırma erişilebilirlik için açık kalır. -->
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="tyro Forecast" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <meta name="description" content="tyro Forecast — AI destekli satış tahmini ve senaryo simülasyon paneli (TYRO traders + Dataverse + MSAL)" />
+    <meta property="og:title" content="tyro Forecast" />
+    <meta property="og:description" content="AI destekli satış tahmini ve senaryo simülasyon paneli" />
+    <meta property="og:type" content="website" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <!-- Sessiz SSO tam sayfa yönlendirmesi yapıyor; bağlantıyı önden kurarak
+         gidiş-dönüşten DNS + TLS el sıkışmasını düşürüyoruz. -->
+    <link rel="preconnect" href="https://login.microsoftonline.com" crossorigin />
+    <!-- Yazı tipleri RENDER'I BLOKE ETMESİN: stylesheet'i print olarak indirip
+         yüklenince all'a çeviriyoruz. display=swap zaten yedek fontla çizip
+         sonra geçiş yapıyordu; buradaki kazanç isteğin ilk boyamayı
+         bekletmemesi — açılış sessiz SSO yüzünden iki kez yaşandığı için
+         bu gecikme iki kez ödeniyordu. -->
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Oswald:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+      media="print"
+      onload="this.media='all'"
+    />
+    <noscript>
+      <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Oswald:wght@400;500;600;700&display=swap"
+        rel="stylesheet"
+      />
+    </noscript>
+    <title>tyro Forecast — Satış Tahmini</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

@@ -1,9 +1,9 @@
-// tyroRM kapısı (fail-closed). Görme: düzenleyici ∨ uygulama yöneticisi ∨ Güvenlik › Yetkiler'de
-// "tyroRM". Düzenleme: BT'nin Entra grubu "BT Tyrotech Business" (TYRO'da gruba bakan tek yer). Cevap gelene
+// tyroProject kapısı (fail-closed). Görme: düzenleyici ∨ uygulama yöneticisi ∨ Güvenlik › Yetkiler'de
+// "tyroProject". Düzenleme: BT'nin Entra grubu "BT Tyrotech Business" (TYRO'da gruba bakan tek yer). Cevap gelene
 // dek "pending": hiçbir şey çizilmez; soru sorulamadıysa "unknown" (bu bir ret değildir).
 import { catalogNameKey } from "@/lib/agentName"
 
-export const RM_APP = "tyroRM"
+export const RM_APP = "tyroProject"
 // Dağıtıma göre değişebilir: VITE_RM_EDITOR_GROUP_ID (eski ad VITE_ADMIN_GROUP_ID da okunur).
 export const RM_EDITOR_GROUP_ID =
   import.meta.env.VITE_RM_EDITOR_GROUP_ID ||

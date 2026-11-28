@@ -31,7 +31,7 @@ function bandOf(width) {
 
 /**
  * Telefon düzeninde mi (doğru/yanlış) — Self Servis dışındaki sayfalar (Güvenlik, Takvim'in izin
- * tablosu, Yenilikler, katalog, tyroRM) bunu kullanır. Kartın kırılımı da gereken Self Servis
+ * tablosu, Yenilikler, katalog, tyroProject) bunu kullanır. Kartın kırılımı da gereken Self Servis
  * `usePageLayout`u kullanır.
  */
 export function usePhoneLayout(ref) {

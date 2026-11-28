@@ -1,4 +1,4 @@
-// tyroRM'de dünya saatinin varsayılanı açık projelerin ülkeleri (sahibin kararı): tyroAI'daki gibi
+// tyroProject'te dünya saatinin varsayılanı açık projelerin ülkeleri (sahibin kararı): tyroAI'daki gibi
 // bütün ofisler değil. Bölüm planı okuyunca yazar; çentikteki pencere (bölümün dışında) buradan
 // okur. Çıkışta temizlenir (`rmCache`).
 import { EXTRA_CITIES, HOME_CITY, OFFICE_CITIES } from "@/data/worldCities"

@@ -69,7 +69,7 @@ function InstallRow() {
   return (
     // Simge Yenilikler küresiyle aynı kolonda: yazılar alt alta hizalı başlar.
     <DropdownMenuItem textValue={t("pwa.menu.install")} onClick={run} className="gap-1">
-      {/* Kutusuz logo, bulunulan uygulamanın paletinde (tyroRM'de onunki); küreyle aynı kolon, bir tık küçük.
+      {/* Kutusuz logo, bulunulan uygulamanın paletinde (tyroProject'te onunki); küreyle aynı kolon, bir tık küçük.
           Boy sınıfı şart: menü öğesi sınıfsız her svg'yi 14 px'e indirir. */}
       <span
         aria-hidden="true"

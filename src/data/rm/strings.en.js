@@ -1,4 +1,4 @@
-// tyroRM sözlüğü (English) — anahtarlar strings.tr.js ile aynı.
+// tyroProject sözlüğü (English) — anahtarlar strings.tr.js ile aynı.
 export const strings = {
   "rm.nav.back": "TYRO",
   "rm.nav.switch": "Switch to tyro",
@@ -20,7 +20,7 @@ export const strings = {
   "rm.action.close": "Close",
   "rm.action.cancel": "Cancel",
 
-  "rm.gate.title": "tyroRM is open to authorised people",
+  "rm.gate.title": "tyroProject is open to authorised people",
   "rm.gate.body":
     "The project, resource and capacity plan is a section for IT and the managers who have been granted access. If you request access, your request goes to the app administrators.",
   "rm.gate.request": "Request access",
@@ -472,7 +472,7 @@ export const strings = {
   "rm.import.pick": "Choose file",
   "rm.import.error.json": "Could not read {name}: it is not valid JSON.",
   "rm.import.error.shape":
-    "{name} does not look like a tyroRM plan (no project, people or assignment lists).",
+    "{name} does not look like a tyroProject plan (no project, people or assignment lists).",
   "rm.import.count.projects": "Projects",
   "rm.import.count.people": "People",
   "rm.import.count.rules": "Rules",
@@ -482,7 +482,7 @@ export const strings = {
   "rm.import.count.hours": "Project hours",
   "rm.import.warnings": "Data warnings",
   "rm.import.warn.autoMode":
-    "The plan is in automatic distribution mode; tyroRM calculates only the assignment rules and manual days.",
+    "The plan is in automatic distribution mode; tyroProject calculates only the assignment rules and manual days.",
   "rm.import.warn.orphanRules":
     "Assignment rules linked to a deleted project or person ({n}) are left out of the calculation.",
   "rm.import.warn.heavyDays": "People with more than 16 hours of load on some days ({n}): {list}.",
