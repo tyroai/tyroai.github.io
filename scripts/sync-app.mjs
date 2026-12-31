@@ -49,7 +49,7 @@ const APP_TEXT_RULES = [
   [/\bTYRO[ -](Forecast|Stock|Sign|Trade|Project)\b/g, "tyro $1"],
   [/\bTyro[ -](Forecast|Stock|Sign|Trade|Project)\b/g, "tyro $1"],
 ]
-const appText = (t) => APP_TEXT_RULES.reduce((s, [re, to]) => s.replace(re, to), transformText(t))
+const appText = (t) => [...APP_TEXT_RULES, ...(app.textRules ?? [])].reduce((s, [re, to]) => s.replace(re, to), transformText(t))
 
 const rev = git("rev-parse", "HEAD")
 const committedAt = git("log", "-1", "--format=%cI")
@@ -87,6 +87,18 @@ try {
     }
   }
   console.log(`Dönüştürüldü: ${nText} metin, ${nBin} ikili dosya`)
+
+  // Uygulamaya özel küçük yamalar (dönüşmüş metne): dosyanın tamamını overlay'de dondurmadan demo davranışı.
+  // Çıpa bulunamazsa sync durur (kaynak değişmiş demektir).
+  const misses = []
+  for (const { file, find, replace } of app.patches ?? []) {
+    const f = join(out, file)
+    const text = existsSync(f) ? readFileSync(f, "utf8") : null
+    const hit = text != null && (typeof find === "string" ? text.includes(find) : find.test(text))
+    if (!hit) misses.push(`${file} › ${String(find).slice(0, 80)}`)
+    else writeFileSync(f, text.replace(find, typeof replace === "string" ? () => replace : replace))
+  }
+  if (misses.length) throw new Error(`Kaynak değişmiş olabilir, yama tutmadı:\n  ${misses.join("\n  ")}`)
 
   // Önce bütün alt uygulamaların ortak marka paketi, sonra uygulamanın kendi overlay'i.
   for (const dir of [join(ROOT, "demo/apps/_shared/overlay"), join(ROOT, "demo/apps", id, "overlay")]) {

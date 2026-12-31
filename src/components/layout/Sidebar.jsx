@@ -236,7 +236,7 @@ export function AppSidebar({
               kutunun altına taşıyor. */}
           <TyroLogo size={28} className="hidden size-7 shrink-0 group-data-[collapsible=icon]:block group-data-[collapsible=icon]:-translate-x-px" aria-hidden="true" />
           <span className="flex max-w-[12.5rem] overflow-x-clip opacity-100 transition-[opacity,max-width] duration-200 ease-linear group-data-[collapsible=icon]:max-w-0 group-data-[collapsible=icon]:opacity-0">
-            <BrandText suffix={inRm ? "RM" : undefined} className="h-6" />
+            <BrandText suffix={inRm ? "RM" : undefined} className="h-[18px]" />
           </span>
         </a>
         <span className="ml-auto pr-1 group-data-[collapsible=icon]:hidden">

@@ -263,6 +263,12 @@ export const POST_PATCHES = [
       '        </a>\n        <span className="ml-auto pr-1 group-data-[collapsible=icon]:hidden">\n          <TyroAppSwitcher current={inRm ? "project" : "tyro"} navigate={navigate} />\n        </span>\n      </SidebarHeader>',
   },
   {
+    // Uygulama adı kenar çubuğunda alt uygulamalarla aynı boyda (`BRAND_HEIGHT` = 18 px).
+    file: "src/components/layout/Sidebar.jsx",
+    find: '<BrandText suffix={inRm ? "RM" : undefined} className="h-6" />',
+    replace: '<BrandText suffix={inRm ? "RM" : undefined} className="h-[18px]" />',
+  },
+  {
     file: "src/components/layout/Sidebar.jsx",
     find: 'import { BrandText } from "@/components/brand/BrandText"',
     replace: 'import { BrandText } from "@/components/brand/BrandText"\nimport { TyroAppSwitcher } from "@/tyro-brand/TyroAppSwitcher"',

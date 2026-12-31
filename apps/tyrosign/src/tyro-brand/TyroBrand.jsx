@@ -1,28 +1,20 @@
 import { useId } from "react"
 import { OrbGlyph } from "./TyroOrbGlyph"
 import { TYR, WORDMARK } from "./tyroWordmark"
-import { STROKE, productPath } from "./productWord"
+import { PRODUCT_COLOR, PRODUCT_COLORS } from "./productColors"
+import { STROKE, WORD_GAP, productPath } from "./productWord"
 
 /**
  * Demo alt uygulamalarının ortak markası: ana uygulamanın "tyr + küre" yazı logosu (aynı çizim,
- * obsidyen küre) ve yanında ürün adı ("forecast", "stock"…) AYNI harf çiziminde, yalnız rengi farklı.
+ * obsidyen küre) ve yanında ürün adı ("forecast", "stock"…) aynı harf iskeletinde, ince çizgiyle ve
+ * uygulamanın tema renginde.
  * Uygulamaların kendi logo bileşenleri bunu çizer (her uygulamanın overlay'inde `TyroLogo`).
  */
 const { box, orb } = WORDMARK
-const WORD_GAP = 58 // küre ile ürün adı arası (orta çizgiye kadar)
-// Ürün adlı logo her uygulamada aynı boyda: ana uygulamanın giriş ekranındaki "tyro" logosu kadar
-// (kenar çubuğundaki "tyro", `h-6` = 24 px). Çağıranın verdiği yükseklik yalnız ürün adı olmayan küçük kullanımlarda geçerli.
-export const BRAND_HEIGHT = 24
-export const PRODUCT_COLOR = "#7c5cff"
-// Her uygulamanın KENDİ logo rengi (kaynak logolarından): ürün adı o renkte, "tyro" ve küre ortak.
-export const PRODUCT_COLORS = {
-  forecast: "#f07a23",
-  stock: "#0d6e4f",
-  project: "#6d5aa8",
-  sign: "#6c74b5",
-  trade: "#00b4d8",
-}
-export const PRODUCT_COLOR_DARK = "#b9a6ff"
+// Kenar çubuğundaki uygulama adı her uygulamada aynı boyda (ana uygulamanın kenar çubuğu da bu boyu kullanır).
+// Çağıranın verdiği yükseklik yalnız `fixed={false}` kullanımlarda geçerli.
+export const BRAND_HEIGHT = 18
+export { PRODUCT_COLOR, PRODUCT_COLORS }
 
 /** Yalnız küre (kare). */
 export function TyroOrbMark({ size = 28, className = "" }) {
@@ -35,6 +27,7 @@ export function TyroOrbMark({ size = 28, className = "" }) {
       height={size}
       className={`shrink-0 ${className}`}
       aria-hidden="true"
+      data-tyro-orb=""
     >
       <OrbGlyph cx={orb.cx} cy={orb.cy} r={orb.r} id={id} variant="obsidyen" />
     </svg>
@@ -47,6 +40,8 @@ export function TyroBrandWord({ height: asked = 20, product, onDark = false, col
   const height = product && fixed ? BRAND_HEIGHT : asked
   const id = `tb-${useId().replace(/:/g, "")}`
   const ink = onDark ? "#ffffff" : "currentColor"
+  const base = color ?? PRODUCT_COLORS[product] ?? PRODUCT_COLOR
+  const tone = onDark ? `color-mix(in srgb, ${base} 45%, #ffffff)` : base
   const word = product ? productPath(product, orb.cx + orb.r + WORD_GAP + STROKE / 2) : null
   const right = word ? word.right + STROKE / 2 + 4 : WORDMARK.right
   const width = right - box.x
@@ -58,13 +53,14 @@ export function TyroBrandWord({ height: asked = 20, product, onDark = false, col
       className={`block shrink-0 overflow-visible ${className}`}
       role="img"
       aria-label={product ? `tyro ${product}` : "tyro"}
+      data-tyro-word={product ?? "tyro"}
     >
       <path d={TYR} fill={ink} />
       <OrbGlyph cx={orb.cx} cy={orb.cy} r={orb.r} id={id} variant="obsidyen" />
       {word ? (
         <g
           fill="none"
-          stroke={color ?? PRODUCT_COLORS[product] ?? (onDark ? PRODUCT_COLOR_DARK : PRODUCT_COLOR)}
+          stroke={tone}
           strokeWidth={STROKE}
           strokeLinecap="round"
           strokeLinejoin="round"

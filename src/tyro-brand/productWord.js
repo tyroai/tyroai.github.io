@@ -1,8 +1,11 @@
-// Ürün adları ("forecast", "stock", "rm", "sign", "trade") logonun "tyr" harfleriyle AYNI çizimde: tek
-// kalınlıklı (28 birim), yuvarlak uçlu çizgi; x-yüksekliği 86→186, çıkıntı 40, iniş ~246 (logo kiti düzlemi,
-// `tyroWordmark.js` ile aynı). Harfler orta çizgi olarak tanımlı, `stroke` ile çizilir.
-export const STROKE = 28
-const GAP = 44 // harf orta çizgileri arası boşluk (kitteki "t"→"y" aralığı)
+// Ürün adları ("forecast", "stock", "project", "sign", "trade") logonun "tyr" harfleriyle AYNI iskelette ama
+// İNCE çizgiyle: "tyro" ana isim, ürün adı onun yanında sakin durur (aynı kalınlıkta ikisi yarışıyordu).
+// Düzlem logo kitiyle aynı (`tyroWordmark.js`): x-yüksekliği 86→186, çıkıntı 40, iniş ~246. Harfler orta
+// çizgi olarak tanımlı, `stroke` ile çizilir.
+export const STROKE = 16
+/** Küre ile ürün adı arası (kürenin kenarından ilk harfin dış kenarına). */
+export const WORD_GAP = 50
+const GAP = 40 // harf orta çizgileri arası boşluk
 
 /** Harf: orta çizgi yolu (0'dan başlar) ve genişlik. */
 const GLYPHS = {

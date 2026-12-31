@@ -1,0 +1,45 @@
+/* ═══ ÖLÇÜLER VE RENKLER — tyro web ve tyro care ile aynı. Yazı boyu yalnızca buradan: var(--fs-…) ═══
+   Ölçüler rem: alçak masaüstü penceresinde kök yazı kademeyle küçülür, her şey aynı oranda iner. Temaya bağlı renkler lib/prefs.js'ten gelir. */
+:root {
+  --fs-display: 2.125rem; --lh-display: 2.5rem;
+  --fs-page-title: 1.75rem; --lh-page-title: 2.125rem;
+  --fs-figure: 1.375rem; --lh-figure: 1.75rem;
+  --fs-section-title: 1.0625rem; --lh-section-title: 1.375rem;
+  --fs-card-title: 0.9375rem; --lh-card-title: 1.25rem;
+  --fs-body: 0.875rem; --lh-body: 1.25rem;
+  --fs-callout: 0.8125rem; --lh-callout: 1.125rem;
+  --fs-footnote: 0.75rem; --lh-footnote: 1rem;
+  --fs-eyebrow: 0.6875rem; --lh-eyebrow: 0.875rem;
+
+  --font: "Inter Variable", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  --ts-side: #fafafa; --ts-fg: #0a0a0a; --ts-muted: #636366; --ts-line: #e5e5e5; --ts-hover: #f1f1f2; --ts-page: #ffffff;
+  --hair: rgb(15 20 30 / 0.085); --hair-in: rgb(15 20 30 / 0.08); --ink: #17191d; --soft: #3f434b;
+  --card-sh: 0 0 0 1px var(--hair);
+  --sum-sh: 0 0 0 1px var(--hair), 0 10px 24px -18px rgb(15 23 42 / 0.28);
+  --pop-sh: 0 0 0 1px rgb(10 10 10 / 0.08), 0 20px 50px -18px rgb(15 23 42 / 0.4);
+  --c-h: 2.25rem; --c-h-sm: 1.75rem; --c-r: 8px; --c-line: rgb(15 20 30 / 0.12);
+  --c-sh: 0 0 0 1px var(--c-line), 0 1px 2px rgb(15 20 30 / 0.05);
+  --logo-word: #1e467b; --tip-bg: #14203a;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+@media (max-width: 639px) { :root { --fs-display: 1.75rem; --lh-display: 2.125rem; --fs-page-title: 1.5rem; --lh-page-title: 1.875rem; } }
+@media (pointer: fine) and (min-width: 64rem) and (max-height: 901px) { :root { font-size: 15px; } }
+@media (pointer: fine) and (min-width: 64rem) and (max-height: 843px) { :root { font-size: 14px; } }
+@media (pointer: fine) and (min-width: 64rem) and (max-height: 785px) { :root { font-size: 13px; } }
+@media (max-width: 899px), (pointer: coarse) { :root { --c-h: 2.75rem; --c-h-sm: 2.5rem; } }
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; font-family: var(--font); font-size: var(--fs-body); line-height: 1.45; color: var(--ts-fg); background: var(--ts-side); -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+:is(h1, h2, h3, h4, p, ul, ol, dl, dd, figure) { margin: 0; padding: 0; } ul, ol { list-style: none; }
+:is(b, strong) { font-weight: 600; } em { font-style: normal; } small { font-size: inherit; } hr { height: 0; border: 0; }
+button, input, select, textarea { margin: 0; font: inherit; color: inherit; letter-spacing: inherit; }
+button { padding: 0; border: 0; background: none; cursor: pointer; } button:disabled { cursor: default; }
+table { border-collapse: separate; border-spacing: 0; } a { color: var(--tc-accent-ink); }
+:is(td, th, dd, .num) { font-variant-numeric: tabular-nums; }
+:focus-visible { outline: 2px solid var(--tc-accent-ink); outline-offset: 2px; }
+[hidden] { display: none !important; }
+::selection { background: rgb(var(--tc-accent-rgb) / 0.2); }
+.tc-sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+* { scrollbar-width: thin; scrollbar-color: #d0d3d9 transparent; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }

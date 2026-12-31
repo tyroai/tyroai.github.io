@@ -10,5 +10,5 @@ const noSize = (c = "") =>
     .join(" ")
 
 export function BrandText({ className }) {
-  return <TyroBrandWord product="trade" className={cn("shrink-0", noSize(className))} />
+  return <TyroBrandWord product="trade" color="var(--brand-logo-3, #0077b6)" className={cn("shrink-0", noSize(className))} />
 }

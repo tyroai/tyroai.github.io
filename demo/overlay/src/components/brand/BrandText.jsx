@@ -4,7 +4,7 @@ import { useTheme } from "@/hooks/useTheme"
 import { useLogoOrb } from "@/lib/logoOrb"
 import { wordStops } from "@/lib/wordColor"
 import { cn } from "@/lib/utils"
-import { STROKE, productPath } from "./productWord"
+import { STROKE, WORD_GAP, productPath } from "@/tyro-brand/productWord"
 import { OrbGlyph } from "./TyroOrbGlyph"
 import { TYR, WORDMARK } from "./tyroWordmark"
 
@@ -24,10 +24,10 @@ export function BrandText({ className, suffix }) {
   const uid = `tyro-word-${useId().replace(/:/g, "")}`
   const stops = useMemo(() => wordStops(wordColor, theme === "dark"), [wordColor, theme])
   const { box, right, orb } = WORDMARK
-  // Bölüm adı logonun harf çiziminde, küçük harf ve paletin logo tonunda (alt uygulamalarla aynı).
+  // Bölüm adı logonun harf iskeletinde, ince çizgiyle ve paletin logo tonunda (alt uygulamalarla aynı).
   // Demoda RM bölümünün adı "project".
   const name = suffix === "RM" ? "project" : String(suffix ?? "").toLowerCase()
-  const extra = suffix ? productPath(name, orb.cx + orb.r + 58 + STROKE / 2) : null
+  const extra = suffix ? productPath(name, orb.cx + orb.r + WORD_GAP + STROKE / 2) : null
   const width = (extra ? extra.right + STROKE / 2 + 4 : right) - box.x
   // Yazı HER ZAMAN düz renk: degrade palet seçilse de orta durağı alınır (logo yazısı geçişli olmaz).
   const fill = !stops ? undefined : stops[Math.floor(stops.length / 2)]
@@ -38,6 +38,7 @@ export function BrandText({ className, suffix }) {
       aria-label={suffix ? `tyro ${suffix === "RM" ? "project" : suffix}` : "tyro"}
       className={cn("h-7 w-auto shrink-0 overflow-visible", className)}
       style={{ aspectRatio: `${width} / ${box.h}` }}
+      data-tyro-word={suffix ? name : "tyro"}
     >
       <path d={TYR} className={fill ? undefined : "fill-foreground"} fill={fill} />
       <OrbGlyph cx={orb.cx} cy={orb.cy} r={orb.r} id={uid} variant={orbStyle} />

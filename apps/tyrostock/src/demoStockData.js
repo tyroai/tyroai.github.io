@@ -3,7 +3,7 @@
 // her yüklemede aynı stok çıkar; tarihler "bugün"e göre kurulur.
 
 // ── Tohumlu rastgele ──
-function hashStr(s) {
+export function hashStr(s) {
   let h = 2166136261
   for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) }
   return h >>> 0
@@ -59,43 +59,41 @@ export const TRADERS = [
 const TRADER_BY_ID = new Map(TRADERS.map((t) => [t.traderid, t]))
 const ACTIVE_TRADERS = TRADERS.filter((t) => !t.traderid.startsWith('TRD-M'))
 
-// ── Müşteriler (satış tahmini varış noktaları) ──
-export const CUSTOMERS = [
-  'Ege Gıda Pazarlama A.Ş.', 'Marmara Bakliyat Ltd. Şti.', 'Karadeniz Un Sanayi A.Ş.', 'Akdeniz Market Zinciri',
-  'Gulf Foods Trading LLC', 'Atlas Grain SARL', 'Nile Valley Foods Co.', 'Tigris Food Supply Co.',
-  'Accra Commodities Ltd.', 'Danube Agro SRL', 'Anatolia Feed Mills', 'Levant Pulses Trading',
+// ── Ürün kataloğu: [kod, ad, L1, L2, L3, L4, L5, $/kg, menşeler] ──
+export const PRODUCTS = [
+  ['100110', 'Kırmızı Mercimek Futbol', 'Bakliyat', 'Mercimek', 'Kırmızı Mercimek', 'Futbol', 'Kabuksuz', 0.74, ['Kanada', 'Avustralya', 'Türkiye']],
+  ['100120', 'Kırmızı Mercimek Split', 'Bakliyat', 'Mercimek', 'Kırmızı Mercimek', 'Split', 'Kırık', 0.69, ['Kanada', 'Avustralya']],
+  ['100210', 'Yeşil Mercimek Laird', 'Bakliyat', 'Mercimek', 'Yeşil Mercimek', 'Laird', 'İri tane', 0.96, ['Kanada']],
+  ['100220', 'Yeşil Mercimek Eston', 'Bakliyat', 'Mercimek', 'Yeşil Mercimek', 'Eston', 'Küçük tane', 0.88, ['Kanada', 'ABD']],
+  ['100310', 'Nohut 9 mm Kabuli', 'Bakliyat', 'Nohut', 'Kabuli Nohut', '9 mm', 'Elenmiş', 1.06, ['Türkiye', 'Meksika', 'ABD']],
+  ['100320', 'Nohut 8 mm Kabuli', 'Bakliyat', 'Nohut', 'Kabuli Nohut', '8 mm', 'Elenmiş', 0.98, ['Türkiye', 'Rusya']],
+  ['100330', 'Desi Nohut', 'Bakliyat', 'Nohut', 'Desi Nohut', 'Standart', 'Bütün', 0.71, ['Avustralya']],
+  ['100410', 'Kuru Fasulye Dermason', 'Bakliyat', 'Fasulye', 'Kuru Fasulye', 'Dermason', 'Standart', 1.24, ['Türkiye', 'Kırgızistan']],
+  ['100420', 'Barbunya Fasulye', 'Bakliyat', 'Fasulye', 'Barbunya', 'Standart', 'Standart', 1.32, ['Türkiye', 'ABD']],
+  ['100510', 'Sarı Bezelye', 'Bakliyat', 'Bezelye', 'Sarı Bezelye', 'Bütün', 'Standart', 0.43, ['Kanada', 'Rusya']],
+  ['100520', 'Yeşil Bezelye', 'Bakliyat', 'Bezelye', 'Yeşil Bezelye', 'Bütün', 'Standart', 0.49, ['Kanada']],
+  ['200110', 'Durum Buğdayı', 'Hububat', 'Buğday', 'Durum Buğdayı', 'Makarnalık', 'Protein 13', 0.34, ['Türkiye', 'Kanada', 'Kazakistan']],
+  ['200120', 'Ekmeklik Buğday', 'Hububat', 'Buğday', 'Ekmeklik Buğday', 'Ekmeklik', 'Protein 12,5', 0.29, ['Rusya', 'Türkiye', 'Romanya']],
+  ['200210', 'Yemlik Arpa', 'Hububat', 'Arpa', 'Yemlik Arpa', 'Standart', 'Dökme', 0.24, ['Türkiye', 'Romanya']],
+  ['200310', 'Baldo Pirinç', 'Hububat', 'Pirinç', 'Baldo Pirinç', 'Kırıksız', '1. sınıf', 1.12, ['Türkiye']],
+  ['200320', 'Osmancık Pirinç', 'Hububat', 'Pirinç', 'Osmancık Pirinç', 'Kırıksız', '1. sınıf', 0.93, ['Türkiye']],
+  ['200410', 'Yemlik Mısır', 'Hububat', 'Mısır', 'Yemlik Mısır', 'Sarı', 'Dökme', 0.25, ['ABD', 'Romanya', 'Ukrayna']],
+  ['200510', 'Pilavlık Bulgur', 'Hububat', 'Bulgur', 'Pilavlık Bulgur', 'İri', 'Standart', 0.63, ['Türkiye']],
+  ['300110', 'Yağlık Ayçiçek Tohumu', 'Yağlı Tohum', 'Ayçiçek', 'Yağlık Ayçiçek', 'Standart', 'Dökme', 0.52, ['Romanya', 'Rusya', 'Türkiye']],
+  ['300120', 'Çerezlik Ayçiçek', 'Yağlı Tohum', 'Ayçiçek', 'Çerezlik Ayçiçek', 'İri tane', 'Elenmiş', 0.94, ['Türkiye', 'ABD']],
+  ['300210', 'Keten Tohumu', 'Yağlı Tohum', 'Keten', 'Keten Tohumu', 'Kahverengi', 'Standart', 0.78, ['Kanada', 'Kazakistan']],
+  ['300310', 'Kanola Tohumu', 'Yağlı Tohum', 'Kanola', 'Kanola', 'Standart', 'Dökme', 0.55, ['Kanada', 'Avustralya']],
+  ['300410', 'Soya Fasulyesi', 'Yağlı Tohum', 'Soya', 'Soya', "GDO'suz", 'Dökme', 0.47, ['ABD', 'Kanada']],
 ]
-
-// ── Ürün kataloğu: [kod, ad, L1, L2, L3, L4, $/kg, menşeler] ──
-const PRODUCTS = [
-  ['100110', 'Kırmızı Mercimek Futbol', 'Bakliyat', 'Kırmızı Mercimek', 'Futbol', 'Kabuksuz', 0.74, ['Kanada', 'Avustralya', 'Türkiye']],
-  ['100120', 'Kırmızı Mercimek Split', 'Bakliyat', 'Kırmızı Mercimek', 'Split', 'Kırık', 0.69, ['Kanada', 'Avustralya']],
-  ['100210', 'Yeşil Mercimek Laird', 'Bakliyat', 'Yeşil Mercimek', 'Laird', 'İri Tane', 0.96, ['Kanada']],
-  ['100220', 'Yeşil Mercimek Eston', 'Bakliyat', 'Yeşil Mercimek', 'Eston', 'Küçük Tane', 0.88, ['Kanada', 'ABD']],
-  ['100310', 'Nohut 9 mm Kabuli', 'Bakliyat', 'Nohut', 'Kabuli', '9 mm', 1.06, ['Türkiye', 'Meksika', 'ABD']],
-  ['100320', 'Nohut 8 mm Kabuli', 'Bakliyat', 'Nohut', 'Kabuli', '8 mm', 0.98, ['Türkiye', 'Rusya']],
-  ['100330', 'Desi Nohut', 'Bakliyat', 'Nohut', 'Desi', 'Standart', 0.71, ['Avustralya']],
-  ['100410', 'Kuru Fasulye Dermason', 'Bakliyat', 'Kuru Fasulye', 'Dermason', 'Standart', 1.24, ['Türkiye', 'Kırgızistan']],
-  ['100420', 'Barbunya Fasulye', 'Bakliyat', 'Kuru Fasulye', 'Barbunya', 'Standart', 1.32, ['Türkiye', 'ABD']],
-  ['100510', 'Sarı Bezelye', 'Bakliyat', 'Bezelye', 'Sarı', 'Bütün', 0.43, ['Kanada', 'Rusya']],
-  ['100520', 'Yeşil Bezelye', 'Bakliyat', 'Bezelye', 'Yeşil', 'Bütün', 0.49, ['Kanada']],
-  ['200110', 'Durum Buğdayı', 'Hububat', 'Buğday', 'Durum', 'Makarnalık', 0.34, ['Türkiye', 'Kanada', 'Kazakistan']],
-  ['200120', 'Ekmeklik Buğday', 'Hububat', 'Buğday', 'Ekmeklik', 'Protein 12,5', 0.29, ['Rusya', 'Türkiye', 'Romanya']],
-  ['200210', 'Yemlik Arpa', 'Hububat', 'Arpa', 'Yemlik', 'Standart', 0.24, ['Türkiye', 'Romanya']],
-  ['200310', 'Baldo Pirinç', 'Hububat', 'Pirinç', 'Baldo', 'Kırıksız', 1.12, ['Türkiye']],
-  ['200320', 'Osmancık Pirinç', 'Hububat', 'Pirinç', 'Osmancık', 'Kırıksız', 0.93, ['Türkiye']],
-  ['200410', 'Yemlik Mısır', 'Hububat', 'Mısır', 'Sarı Mısır', 'Standart', 0.25, ['ABD', 'Romanya', 'Ukrayna']],
-  ['200510', 'Pilavlık Bulgur', 'Hububat', 'Bulgur', 'Pilavlık', 'İri', 0.63, ['Türkiye']],
-  ['300110', 'Yağlık Ayçiçek Tohumu', 'Yağlı Tohum', 'Ayçiçek', 'Yağlık', 'Standart', 0.52, ['Romanya', 'Rusya', 'Türkiye']],
-  ['300120', 'Çerezlik Ayçiçek', 'Yağlı Tohum', 'Ayçiçek', 'Çerezlik', 'İri Tane', 0.94, ['Türkiye', 'ABD']],
-  ['300210', 'Keten Tohumu', 'Yağlı Tohum', 'Keten', 'Kahverengi', 'Standart', 0.78, ['Kanada', 'Kazakistan']],
-  ['300310', 'Kanola Tohumu', 'Yağlı Tohum', 'Kanola', 'Standart', 'Standart', 0.55, ['Kanada', 'Avustralya']],
-  ['300410', 'Soya Fasulyesi', 'Yağlı Tohum', 'Soya', 'GDO\'suz', 'Standart', 0.47, ['ABD', 'Kanada']],
+// Yaşlandırma hesabına girmeyen kalemler (yalnız ham veride ve Stok Durumu'nda): idari stok 8, tohumluk T ile başlar.
+export const NON_STOCK = [
+  ['800010', 'PP Çuval 50 kg', 'Sarf', 'Ambalaj', 'Ambalaj', 'Çuval', '50 kg', 0.11, ['Türkiye']],
+  ['800020', 'Big Bag 1000 kg', 'Sarf', 'Ambalaj', 'Ambalaj', 'Big Bag', '1000 kg', 3.4, ['Türkiye']],
 ]
-// Stok dışı kalemler (yalnız ham veride görünür; hesaplara girmez)
-const NON_STOCK = [
-  ['900010', 'PP Çuval 50 kg', 'Sarf', 'Ambalaj', 'Çuval', '50 kg', 0.11, ['Türkiye']],
-  ['900020', 'Big Bag 1000 kg', 'Sarf', 'Ambalaj', 'Big Bag', '1000 kg', 0.06, ['Türkiye']],
+export const SEEDS = [
+  ['T10110', 'Sertifikalı Buğday Tohumu', 'Tohumluk', 'Tohum', 'Buğday Tohumu', 'Sertifikalı', 'Orijinal', 0.61, ['Türkiye']],
+  ['T10210', 'Sertifikalı Nohut Tohumu', 'Tohumluk', 'Tohum', 'Nohut Tohumu', 'Sertifikalı', '1. döl', 1.48, ['Türkiye']],
+  ['T10310', 'Hibrit Ayçiçek Tohumu', 'Tohumluk', 'Tohum', 'Ayçiçek Tohumu', 'Hibrit', 'F1', 7.9, ['Türkiye', 'Romanya']],
 ]
 export const PRODUCT_NAMES = new Map(PRODUCTS.map((p) => [p[0], p[1]]))
 
@@ -114,7 +112,7 @@ const FACILITIES = [
   ['KON-FSN', 'Konya Fason Değirmen', 'TAND', 0.4, 1.1, [['KNF-01', 'Konya Fason Ambar']], ['Hububat']],
   ['ADN-LIS', 'Adana Lisanslı Depo', 'TAND', 0.7, 1.45, [['ADN-01', 'Adana Lisanslı Depo A'], ['ADN-02', 'Adana Lisanslı Depo B']], ['Hububat', 'Yağlı Tohum']],
   ['SMS-ANT', 'Samsun Antrepo', 'DNSG', 0.45, 1.25, [['SMS-01', 'Samsun Antrepo Ambarı']], ['Bakliyat', 'Hububat']],
-  ['DTC', 'Dış Ticaret Liman Stoku', 'SUHO', 0.9, 0.75, [['DTC-01', 'Ambarlı Liman Sahası'], ['DTC-TR', 'Dış Ticaret Transit']], ['Bakliyat', 'Hububat', 'Yağlı Tohum']],
+  ['DTC', 'Dış Ticaret Liman Stoku', 'TAND', 0.9, 0.75, [['DTC-01', 'Ambarlı Liman Sahası'], ['DTC-TR', 'Dış Ticaret Transit']], ['Bakliyat', 'Hububat', 'Yağlı Tohum']],
   ['NOLA5', 'New Orleans, LA - Gulf Grain Terminal', 'SRUS', 0.9, 0.8, [['NOL-01', 'Gulf Terminal Bay 1'], ['NOL-02', 'Gulf Terminal Bay 2']], ['Hububat', 'Yağlı Tohum']],
   ['LONGB', 'Long Beach, CA - Pacific Bulk Yard', 'SRUS', 0.5, 0.95, [['LGB-01', 'Pacific Bulk Yard']], ['Bakliyat', 'Yağlı Tohum']],
   ['VANC', 'Vancouver, BC - Westport Elevator', 'SRCA', 1.0, 0.7, [['VAN-01', 'Westport Elevator A'], ['VAN-02', 'Westport Elevator B']], ['Bakliyat', 'Yağlı Tohum']],
@@ -167,8 +165,8 @@ export function buildRawRecords() {
           const lifo = Math.max(1, Math.round(fifo * between(0.45, 0.85, key + ':l')))
           const weav = Math.round(((fifo + lifo) / 2) * 100) / 100
           const prodFifo = Math.max(1, Math.round(fifo * between(0.6, 0.95, key + ':pf')))
-          const usd = Math.round(p[6] * between(0.93, 1.08, key + ':p') * 10000) / 10000
-          const origin = pick(p[7], key + ':o')
+          const usd = Math.round(p[7] * between(0.93, 1.08, key + ':p') * 10000) / 10000
+          const origin = pick(p[8], key + ':o')
           const trader = pick(ACTIVE_TRADERS, key + ':t')
           const projid = `PRJ-${String(today.getFullYear()).slice(2)}-${String(100 + (hashStr(trader.traderid + p[0]) % 900)).padStart(3, '0')}`
           records.push(makeRecord({
@@ -179,15 +177,28 @@ export function buildRawRecords() {
       }
     }
   }
-  // Ambalaj sarf kalemleri (madde kodu 9 → panolara girmez)
+  // Ambalaj sarf kalemleri (madde kodu 8 → yaşlandırma panolarına girmez)
   for (const [site, siteName, comp, , , whs] of FACILITIES.slice(0, 6)) {
     for (const p of NON_STOCK) {
       const key = `${site}|${p[0]}`
       seq++
       records.push(makeRecord({
         comp, item: p, qty: Math.round(between(2, 18, key) * 1000), site, siteName, wh: whs[0][0], whName: whs[0][1],
-        fifo: Math.round(between(20, 140, key + ':f')), lifo: 10, weav: 40, prodFifo: 30, usd: p[6], origin: 'Türkiye',
+        fifo: Math.round(between(20, 140, key + ':f')), lifo: 10, weav: 40, prodFifo: 30, usd: p[7], origin: 'Türkiye',
         projid: '', trader: null, reportDate, seq, pack: '-', customs: 'Serbest Dolaşım',
+      }))
+    }
+  }
+  // Tohumluk (madde kodu T → yaşlandırma panolarına girmez)
+  for (const [site, siteName, comp, , , whs] of FACILITIES.filter((f) => ['YLD-TKD', 'YLD-KON'].includes(f[0]))) {
+    for (const p of SEEDS) {
+      const key = `${site}|${p[0]}`
+      const trader = pick(ACTIVE_TRADERS, key + ':t')
+      seq++
+      records.push(makeRecord({
+        comp, item: p, qty: Math.round(between(30, 160, key)) * 1000, site, siteName, wh: whs[0][0], whName: whs[0][1],
+        fifo: Math.round(between(15, 110, key + ':f')), lifo: 8, weav: 34, prodFifo: 24, usd: p[7], origin: pick(p[8], key + ':o'),
+        projid: `PRJ-${String(today.getFullYear()).slice(2)}-T${String(hashStr(key) % 90 + 10)}`, trader, reportDate, seq, pack: 'PP Çuval 50 kg', customs: 'Serbest Dolaşım',
       }))
     }
   }

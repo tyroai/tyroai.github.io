@@ -19,6 +19,7 @@ export function TyroLogo({ size = 36, themeColors, className, ...props }) {
       className={className}
       role="img"
       aria-label="tyro"
+      data-tyro-orb=""
       {...props}
     >
       <OrbGlyph cx={128} cy={128} r={122} id={uid} mono={Boolean(themeColors)} variant={orbStyle} />

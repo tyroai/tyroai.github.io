@@ -1,13 +1,14 @@
 import { useEffect, useRef, useState } from "react"
 import { createPortal } from "react-dom"
-import { TyroBrandWord, TyroOrbMark } from "./TyroBrand.jsx"
+import { TyroBrandWord } from "./TyroBrand.jsx"
 import { TYRO_APPS } from "./tyroApps.js"
-import { openTyroApp } from "./tyroConnect.jsx"
+import { openTyroApp, warmTyroApp } from "./tyroPassage.js"
 
 /**
  * Logonun sağındaki uygulama geçişi (tyraTrade'deki gibi): ok düğmesi, macOS menüsü gibi yarı saydam
- * bulanık panel; her satırda uygulamanın küresi, kendi logosu ve tek satır açıklaması, bulunulan
- * uygulamada onay işareti. Seçim tyro geçiş ekranıyla açar. Bağımsız stil: her uygulamada aynı görünür.
+ * bulanık panel; her satırda uygulamanın kendi logosu ve tek satır açıklaması, bulunulan uygulamada
+ * onay işareti. Küre zaten her logonun "o"su: solda ayrıca tekrarlanmaz.
+ * Seçim tyro geçişiyle açar (`tyroPassage`). Bağımsız stil: her uygulamada aynı görünür.
  * `navigate`: uygulama içi yol (ana uygulamada tyro project) yönlendiriciyle açılsın diye.
  */
 const CSS = `
@@ -15,19 +16,17 @@ const CSS = `
   color:inherit;opacity:.62;cursor:pointer;transition:background .15s,opacity .15s}
 .tys-btn:hover,.tys-btn[aria-expanded=true]{background:color-mix(in srgb,currentColor 12%,transparent);opacity:1}
 .tys-btn:focus-visible{outline:2px solid #7c5cff;outline-offset:2px}
-.tys-pop{position:fixed;z-index:2147482000;width:320px;padding:6px;border-radius:18px;
+.tys-pop{position:fixed;z-index:2147482000;width:272px;padding:6px;border-radius:16px;
   background:rgba(255,255,255,.82);backdrop-filter:blur(28px) saturate(1.6);-webkit-backdrop-filter:blur(28px) saturate(1.6);
   box-shadow:0 24px 60px -12px rgba(15,15,30,.28),0 0 0 1px rgba(15,15,30,.08);
   font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
   transform-origin:top left;animation:tys-in .18s cubic-bezier(.22,1,.36,1)}
-.tys-lbl{padding:8px 10px 4px;font-size:11px;font-weight:600;letter-spacing:.02em;color:rgba(11,11,18,.45)}
-.tys-row{display:flex;align-items:center;gap:12px;width:100%;padding:8px 10px;border:0;border-radius:12px;background:transparent;
+.tys-lbl{padding:8px 12px 4px;font-size:11px;font-weight:600;letter-spacing:.02em;color:rgba(11,11,18,.45)}
+.tys-row{display:flex;align-items:center;gap:12px;width:100%;padding:10px 12px;border:0;border-radius:11px;background:transparent;
   text-align:left;cursor:pointer;color:#0b0b12;transition:background .12s}
 .tys-row:hover,.tys-row:focus-visible{background:rgba(11,11,18,.05);outline:none}
 .tys-row[aria-current=true]{background:rgba(124,92,255,.09);box-shadow:inset 0 0 0 1px rgba(124,92,255,.28)}
-.tys-tile{display:grid;place-items:center;width:36px;height:36px;flex:none;border-radius:10px;background:#fff;
-  box-shadow:0 1px 2px rgba(15,15,30,.08),0 0 0 1px rgba(15,15,30,.06)}
-.tys-txt{display:grid;gap:3px;min-width:0;flex:1}
+.tys-txt{display:grid;gap:6px;min-width:0;flex:1}
 .tys-hint{font-size:12px;line-height:1.3;color:rgba(11,11,18,.55);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tys-tick{flex:none;color:#7c5cff}
 @keyframes tys-in{from{opacity:0;transform:scale(.96) translateY(-4px)}to{opacity:1;transform:none}}
@@ -70,7 +69,7 @@ export function TyroAppSwitcher({ current, navigate, className = "" }) {
     e.preventDefault()
     e.stopPropagation()
     const r = btn.current.getBoundingClientRect()
-    setAt({ x: Math.max(8, Math.min(r.left - 6, window.innerWidth - 328)), y: r.bottom + 8 })
+    setAt({ x: Math.max(8, Math.min(r.left - 6, window.innerWidth - 280)), y: r.bottom + 8 })
     setOpen((v) => !v)
   }
 
@@ -103,10 +102,7 @@ export function TyroAppSwitcher({ current, navigate, className = "" }) {
             {TYRO_APPS.map((app) => {
               const active = app.id === current
               return (
-                <button key={app.id} type="button" role="menuitem" className="tys-row" aria-current={active} onClick={() => pick(app)}>
-                  <span className="tys-tile">
-                    <TyroOrbMark size={22} />
-                  </span>
+                <button key={app.id} type="button" role="menuitem" className="tys-row" aria-current={active} onPointerEnter={() => active || warmTyroApp(app)} onFocus={() => active || warmTyroApp(app)} onClick={() => pick(app)}>
                   <span className="tys-txt">
                     <TyroBrandWord height={14} product={app.word ?? undefined} fixed={false} />
                     <span className="tys-hint">{app.hint}</span>

@@ -4,6 +4,7 @@ import react from "@vitejs/plugin-react"
 import tailwindcss from "@tailwindcss/vite"
 import { buildInfo } from "./scripts/vite/buildInfo.mjs"
 import { iconShards } from "./scripts/vite/iconShards.mjs"
+import { tyroPassage } from "./demo/apps/passagePlugin.mjs"
 
 const r = (p) => fileURLToPath(new URL(p, import.meta.url))
 
@@ -12,7 +13,7 @@ const r = (p) => fileURLToPath(new URL(p, import.meta.url))
 export default defineConfig({
   // tyroai.github.io kök adreste yayınlanır (kuruluş sitesi).
   base: "/",
-  plugins: [react(), tailwindcss(), buildInfo(), iconShards()],
+  plugins: [react(), tailwindcss(), buildInfo(), iconShards(), tyroPassage()],
   resolve: {
     alias: [
       // Giriş ve Graph/Dataverse katmanının sahte karşılıkları (demo/shims). Tam eşleşme: alt yollar
