@@ -14,11 +14,10 @@ import { Btn } from './ui';
 import { hasWords, words } from '../lib/text';
 
 const foldKey = (key) => `tyrostock.nav.open.${key}`;
-/** Alt menü: kapalı başlar, açılırsa hatırlanır; içindeki sayfaya başka yerden gidilince açılır. Dar çubukta satırlar düz dizilir */
 function SubMenu({ item, page, row }) {
   const inside = item.items.some((n) => n.id === page), [open, setOpen] = useState(() => { try { return inside || Boolean(localStorage.getItem(foldKey(item.key))); } catch { return inside; } });
   useEffect(() => { if (inside) setOpen(true); }, [page]);
-  const flip = () => { setOpen(!open); try { if (open) localStorage.removeItem(foldKey(item.key)); else localStorage.setItem(foldKey(item.key), '1'); } catch { /* depolama kapalı */ } };
+  const flip = () => { setOpen(!open); try { if (open) localStorage.removeItem(foldKey(item.key)); else localStorage.setItem(foldKey(item.key), '1'); } catch {   } };
   return (
     <>
       <button type="button" className="ts-row" aria-expanded={open} aria-controls={`ts-sub-${item.key}`} data-inside={inside && !open ? '' : undefined} onClick={flip}><Icon name={item.icon} size={19} /><span className="ts-label">{item.label}</span><span className="ts-fold"><Icon name="down" size={15} /></span></button>
@@ -27,7 +26,6 @@ function SubMenu({ item, page, row }) {
   );
 }
 
-// UYGULAMA KABUĞU: kenar çubuğu + header + sayfa başlığı. Ölçüler tyro web ve tyro care ile aynı.
 export function Sidebar({ page, go, rail, compact, open, close, user, onLogout }) {
   const ref = useRef(null);
   useEffect(() => { if (compact && open) ref.current?.querySelector('[aria-current="page"], .ts-row')?.focus({ preventScroll: true }); }, [compact, open]);
@@ -53,7 +51,6 @@ export function Sidebar({ page, go, rail, compact, open, close, user, onLogout }
   );
 }
 
-/** Ortak arama: bütün ekranları filtreler; öneriler filtre, sayfalar kısayoldur. Ctrl+K odaklar */
 function Search({ go }) {
   const { search, setSearch, options, setFilter, gRows } = useStock();
   const [open, setOpen] = useState(false), [at, setAt] = useState(-1);
@@ -82,7 +79,7 @@ function Search({ go }) {
     <div className="ts-searchbox" ref={box} role="search">
       <div className="ts-search" data-on={search ? '' : undefined}>
         <Icon name="search" size={16} />
-        <input ref={input} type="text" value={search} role="combobox" aria-expanded={open} aria-controls="ts-found" aria-keyshortcuts="Control+K" aria-label="Ara" placeholder="Ürün, tesis, trader ara" onFocus={() => setOpen(true)} onChange={(e) => { setSearch(e.target.value); setOpen(true); }} onKeyDown={onKey} />
+        <input ref={input} type="text" value={search} role="combobox" aria-expanded={open} aria-controls="ts-found" aria-keyshortcuts="Control+K" aria-label="Ara" placeholder="Ürün, tesis, sorumlu ara" onFocus={() => setOpen(true)} onChange={(e) => { setSearch(e.target.value); setOpen(true); }} onKeyDown={onKey} />
         {search ? <button type="button" className="tc-field-x" aria-label="Aramayı temizle" onClick={() => { setSearch(''); input.current?.focus(); }}><Icon name="close" size={14} /></button> : <kbd>Ctrl K</kbd>}
       </div>
       {open && (
@@ -116,7 +113,6 @@ export function Header({ page, go, rail, compact, open, onToggle }) {
   );
 }
 
-/** Sayfa başlığı: solda ad, sağda sayfanın kendi eylemleri + ortak filtre + veri yenileme */
 export function PageHead({ page, title, sub, children, onFilter, filtersOpen, bare }) {
   const { filterCount, incTransit, incFark, rows, erp, fetchErp, authEnabled } = useStock();
   const n = filterCount + (incTransit ? 1 : 0) + (incFark ? 1 : 0);

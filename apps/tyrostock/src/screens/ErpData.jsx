@@ -12,7 +12,6 @@ import { Age, Btn, Check, ColumnNote, Drawer, Empty, IconBtn, Pager, SearchField
 import { hasWords, words } from '../lib/text';
 import { searchCells } from '../lib/filters';
 
-// Kolonlar: HDR'deki sıra numarası ya da fiyatların yanındaki iki toplam. Excel içe aktarma kolon yerine baktığı için dosya her zaman HDR sırasıyla iner
 const SUM = { tl: ['Toplam Fiyat (Yerel)', '₺', 24, 1], usd: ['Toplam Fiyat (Raporlama)', '$', 25, 2] };
 const KEYS = HDR.flatMap((h, i) => (i === 25 ? [h, 'tl', 'usd'] : [h])), AT = Object.fromEntries(HDR.map((h, i) => [h, i]));
 const INIT = { madde: '', urun: '', qMin: '', qMax: '', dMin: '', dMax: '', risk: '' };
@@ -31,7 +30,6 @@ function EditRow({ row, onSave, onClose }) {
   );
 }
 
-// ERP VERİLER: stok satırlarının tamamı. Üstteki ortak filtre de uygulanır; buradaki ek filtre yalnız bu tabloyu daraltır.
 export function ErpData() {
   const { rows, setRows, rawRows, importFile } = useStock(), { pageSize } = usePrefs();
   const [q, setQ] = useState(''), [f, setF] = useState(INIT), [more, setMore] = useState(false), [sort, setSort] = useState({ k: 27, dir: -1 }), [page, setPage] = useState(0), [picked, setPicked] = useState(new Set()), [edit, setEdit] = useState(null), [ask, setAsk] = useState(false), cols = useColumns('erp', KEYS), lead = cols.order.find((k) => !SUM[k] && !NC.has(AT[k]));

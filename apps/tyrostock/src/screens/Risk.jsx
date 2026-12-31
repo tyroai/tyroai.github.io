@@ -7,7 +7,6 @@ import { Icon } from '../components/Icons';
 import { Age, AgingBar, Card, Drawer, Empty, Meter, Seg } from '../components/ui';
 
 export const Facts = ({ items }) => <dl className="sx-facts">{items.map(([l, v]) => <div key={l}><dt>{l}</dt><dd>{v}</dd></div>)}</dl>;
-/** Panel satırı: ad · alt bilgi · miktar / değer · yaş */
 export const Line = ({ x, sub, val = fmtTon(x.q), onClick, age = true }) => {
   const body = <><span className="sx-line-name"><b title={x.n}>{x.n}</b>{sub && <small>{sub}</small>}</span><span className="sx-line-val"><b>{val}</b>{age && <Age d={x.a} />}</span>{onClick && <Icon name="right" size={15} />}</>;
   return <li>{onClick ? <button type="button" className="sx-line" onClick={onClick}>{body}</button> : <div className="sx-line">{body}</div>}</li>;
@@ -59,7 +58,6 @@ function Ranking({ title, info, a, b, mode, onPick }) {
   );
 }
 
-// RİSK RADARI: tesislerin risk bandı · değerin yaşa göre dağılımı · ürün sıralamaları
 export function Risk() {
   const { gRows, D } = useStock();
   const R = useMemo(() => riskOf(gRows, D), [gRows, D]);

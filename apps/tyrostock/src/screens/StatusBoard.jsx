@@ -7,11 +7,8 @@ import { OFF_MAP, StockMap } from '../components/StockMap';
 import { TreeMap } from '../components/TreeMap';
 import { Card, Empty, IconBtn, Info, Meter, Seg } from '../components/ui';
 
-// STOK PANOSU: rapor gününün stoğu. Göstergeler · harita · ürün haritası · 12 aylık seyir · dağılım. İki gün arasındaki değişim Tarih Karşılaştırma sayfasındadır.
-// Her çubuk, yer ve ürün bir filtredir: basınca bütün pano o seçime iner, ikinci basış kaldırır.
 export const StatusBoard = () => <StatusFrame compare={false}><Board /></StatusFrame>;
 
-/** Yoğunluğun paydası: `keys` dışındaki filtrelerden kalan stok. Bir yere ya da ürüne basınca kendi grafiğindeki renkler değişmez */
 function useWhole(keys, only) {
   const { all, view, find } = useStatus();
   return useMemo(() => applyView(all, { ...view, f: Object.fromEntries(Object.entries(view.f).filter(([k]) => !keys.includes(k))) }, find).reduce((s, r) => (r.mass && r.q > 0 && (!only || only(r)) ? s + r.q : s), 0), [all, view.f, view.dep, view.seed, find, keys.join(), only]);
@@ -36,7 +33,7 @@ function Kpis({ s }) {
   const cells = [
     { k: 'i', l: 'Ürün', v: fN(s.items), n: 'stoğu olan', tip: 'Rapor gününde stoğu bulunan farklı madde sayısı.' },
     { k: 's', l: 'Tesis ve depo', v: `${fN(s.sites)} / ${fN(s.depots)}`, n: 'stoğu olan', tip: 'Stoğu bulunan farklı tesis ve depo sayısı.' },
-    { k: 't', l: 'Trader', v: fN(s.traders), n: 'projesi olan stokta', tip: 'Stoğun bağlı olduğu projelerin farklı trader sayısı.' },
+    { k: 't', l: 'Ürün sorumlusu', v: fN(s.traders), n: 'projesi olan stokta', tip: 'Stoğun bağlı olduğu projelerin farklı trader sayısı.' },
   ];
   return (
     <section className="cd-sum st-kpis" aria-label="Özet">
@@ -52,7 +49,6 @@ function Places({ rows }) {
   const whole = useWhole(PLACE, mode === 'turkey' ? AT_HOME : undefined), look = useMemo(() => ({ color: (p) => densityOf(p.q, whole).c, note: (p) => `${ton(p.q)}, payı ${pct(whole > 0 ? (Math.max(0, p.q) / whole) * 100 : 0)} · ${p.fc} tesis` }), [whole]);
   const pick = (v) => { const next = f[key] === v ? '' : v; setField(key, next); if (!next) { setField('siteName', ''); setField('depotName', ''); } };
   const flip = (m) => { setMode(m); ['country', 'city', 'siteName', 'depotName'].forEach((k) => setField(k, '')); };
-  // Yan liste: yer → tesis → depo
   const level = f.siteName ? 'depotName' : f[key] ? 'siteName' : key;
   const list = level === key ? places : groupBy(rows, level).filter((x) => x.q > 0).sort(byQty), max = list[0]?.q || 1;
   const back = f.depotName ? () => setField('depotName', '') : f.siteName ? () => setField('siteName', '') : () => setField(key, '');
@@ -87,7 +83,7 @@ function Trend() {
   const [first, last] = trend ? [trend[0], trend[trend.length - 1]] : [], avg = trend?.length ? trend.reduce((s, p) => s + p.q, 0) / trend.length : 0;
   return (
     <Card title="12 aylık seyir" note={big ? 'ay sonu stoğu, bin ton' : 'ay sonu stoğu, ton'} info="Her sütun o ay sonundaki stoktur, son sütun rapor günüdür. Renk, o günün stoğunu grafikteki sütunların ortalamasıyla karşılaştırır: mavi ortalamanın altı, turuncu üstüdür." right={<ScaleLegend scale={LEVEL} label="Renk: ortalamaya göre stok" />}>
-      {outside && <p className="sx-hint">Seyir yalnız şirket ve ürün filtrelerine uyar; yer, trader ve proje seçimi burada uygulanmaz.</p>}
+      {outside && <p className="sx-hint">Seyir yalnız şirket ve ürün filtrelerine uyar; yer, sorumlu ve proje seçimi burada uygulanmaz.</p>}
       {trend ? (
         <>
           <figure className="sx-cols st-trend" style={{ '--n': trend.length }} aria-label="Ay sonu stokları">
@@ -100,7 +96,7 @@ function Trend() {
   );
 }
 
-const SPLITS = [['l3', 'Kategori'], ['depotName', 'Depo'], ['mainName', 'Ana trader'], ['co', 'Şirket']];
+const SPLITS = [['l3', 'Kategori'], ['depotName', 'Depo'], ['mainName', 'Kategori müdürü'], ['co', 'Şirket']];
 function Split({ rows, total }) {
   const { toggle, view } = useStatus(), [by, setBy] = useState('l3'), whole = useWhole([by]);
   const all = useMemo(() => groupBy(rows, by).filter((x) => x.q > 0).sort(byQty), [rows, by]), list = all.slice(0, 9), max = list[0]?.q || 1, sum = total > 0 ? total : 1, top = all.slice(0, 3).reduce((s, x) => s + x.q, 0);

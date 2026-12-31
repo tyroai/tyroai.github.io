@@ -9,9 +9,8 @@ import { useColumns } from '../lib/useColumns';
 import { Btn, ColumnNote, Info, Seg, SortTh } from '../components/ui';
 import { num } from './StatusReport';
 
-// TARİH KARŞILAŞTIRMA: iki gün arasında stok nereden nereye geldi. Başlangıç + artan − azalan = bitiş.
 export const StatusCompare = () => <StatusFrame><Compare /></StatusFrame>;
-const DIMS = [['name', 'Ürün'], ['l3', 'Kategori'], ['siteName', 'Tesis'], ['depotName', 'Depo'], ['traderName', 'Trader'], ['co', 'Şirket']];
+const DIMS = [['name', 'Ürün'], ['l3', 'Kategori'], ['siteName', 'Tesis'], ['depotName', 'Depo'], ['traderName', 'Ürün sorumlusu'], ['co', 'Şirket']];
 const KINDS = [['all', 'Hepsi'], ['up', 'Artan'], ['dn', 'Azalan'], ['new', 'Yeni gelen'], ['out', 'Tükenen']];
 const live = (v) => Math.abs(v) >= 0.5;
 const kindOk = { all: () => true, up: (x) => x.d > 0, dn: (x) => x.d < 0, new: (x) => !live(x.q0) && live(x.q), out: (x) => live(x.q0) && !live(x.q) };

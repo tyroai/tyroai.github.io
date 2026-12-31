@@ -20,7 +20,6 @@ function GroupPanel({ title, sub, rows, onClose, onFac }) {
   );
 }
 
-// AI | İÇGÖRÜLER: bulgular ve öneriler (kurala dayalı) · eski stok · şirket × yaş · tesis ve ürün portföyü
 export function Insights() {
   const { gRows, D } = useStock();
   const I = useMemo(() => insightsOf(gRows, D), [gRows, D]);

@@ -8,10 +8,8 @@ import { useColumns } from '../lib/useColumns';
 import { Btn, ColumnNote, Pager, SearchField, SortTh } from '../components/ui';
 import { hasWords, words } from '../lib/text';
 
-// alan: [başlık, Excel genişliği, sayı biçimi]
 const COLS = { sk: ['Şirket Kodu', 14], sn: ['Şirket Adı', 34], tk: ['Tesis Kodu', 12], tn: ['Tesis Adı', 36], ak: ['Ambar Kodu', 12], an: ['Ambar Adı', 32], q: ['Toplam Miktar (kg)', 20, '#,##0'], v: ['Toplam Değer ($)', 20, '"$"#,##0'] }, KEYS = Object.keys(COLS), CODES = new Set(['sk', 'tk', 'ak']);
 
-// STOK RAPORU: şirket · tesis · ambar bazında toplam miktar ve değer
 export function StockReport() {
   const { gRows } = useStock(), { pageSize } = usePrefs();
   const [q, setQ] = useState(''), [sort, setSort] = useState({ k: 'q', dir: -1 }), [page, setPage] = useState(0), cols = useColumns('stok-raporu', KEYS), lead = cols.order.find((k) => !COLS[k][2]);

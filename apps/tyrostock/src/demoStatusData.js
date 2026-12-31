@@ -1,7 +1,8 @@
 // Demo: STOK DURUMU'nun kurgusal ERP'si. Aynı stoktan (demoStockData) herhangi bir günün miktarını üretir:
 // bugün yaşlandırma raporuyla aynı satırlar; geçmişte o gün elde olan partiler ve artık tükenmiş eski partiler.
 // Rastgelelik kod metninden türer: aynı gün hep aynı raporu verir. Ağ yok.
-import { COMPANIES, TRADERS, NON_STOCK, PRODUCTS, SEEDS, buildRawRecords, hashStr, rnd } from './demoStockData';
+import { TRADERS, NON_STOCK, PRODUCTS, SEEDS, batchCode, buildRawRecords, hashStr, rnd } from './demoStockData';
+import { COMPANY_LIST, TRY_PER_USD, currencyOf } from './demoWorld';
 
 const DAY = 86_400_000;
 const pad = (n, w) => String(n).padStart(w, '0');
@@ -12,34 +13,23 @@ const isoOf = (ms) => new Date(ms).toISOString().slice(0, 10);
 const localToday = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1, 2)}-${pad(d.getDate(), 2)}`; };
 const round = (v, k = 1000) => Math.round(v * k) / k;
 
-export const DEFAULT_COMPANIES = ['TAND', 'DNSG', 'SRCA', 'SRUS'];
+export const DEFAULT_COMPANIES = ['TYBO', 'TYYK', 'TYIT', 'TYPL'];
 /** Karşılaştırma günü: hazır günlerden en az bir hafta geride olan ilki (ayın ilk günlerinde "geçen ay sonu" dün olurdu) */
 export function comparisonDay(today, list) { return (list.find(([, v]) => utc(today) - utc(v) >= 7 * DAY) || list[0])[1]; }
 
-// ── Şirketler: seçim kutusundaki gruplarıyla ──
-const TAB = {
-  TAND: ['TYRO Anadolu', 'Türkiye'], DNSG: ['TYRO Anadolu', 'Türkiye'], TSHY: ['TYRO Anadolu', 'Türkiye'], TTEC: ['TYRO Hizmet', 'Türkiye'],
-  SUHO: ['TYRO Emerging Markets', 'International'], MESQ: ['TYRO Emerging Markets', 'International'], GANA: ['TYRO Emerging Markets', 'International'],
-  SRCA: ['TYRO Organics', 'Organic'], SRUS: ['TYRO Organics', 'Organic'],
-};
-const companies = () => Object.keys(TAB).map((id, i) => ({ id, name: COMPANIES[id], group: TAB[id][0], tab: TAB[id][1], order: i }));
-
-/** Şirketin para birimi ve dolar kuru (kurgusal, sabit) */
-const CURRENCY = { SRCA: ['CAD', 1.38], SRUS: ['USD', 1], SUHO: ['USD', 1], MESQ: ['IQD', 1310], GANA: ['GHS', 11.4] };
-const currencyOf = (co) => CURRENCY[co] || ['TRY', 41.6];
-
 // ── Satıcılar: menşeye göre ──
 const VENDORS = {
-  'Türkiye': [['V-10110', 'Bereket Hububat Tic. A.Ş.'], ['V-10124', 'Güneyova Tarım Ürünleri Ltd. Şti.'], ['V-10138', 'Yeşilhat Üretici Kooperatifi'], ['V-10152', 'Altınbaşak Çiftçi Birliği']],
-  Kanada: [['V-20210', 'Prairie Crest Pulses Ltd.'], ['V-20224', 'Northfield Grain Co-op'], ['V-20231', 'Maple Ridge Commodities Inc.']],
-  ABD: [['V-30110', 'Blue River Grain LLC'], ['V-30128', 'Midland Harvest Partners']],
-  Avustralya: [['V-40115', 'Southern Cross Pulse Pty Ltd.']], Rusya: [['V-50110', 'Volga Agro Trade']], Romanya: [['V-50218', 'Dunarea Cereale SRL']],
-  Kazakistan: [['V-50322', 'Steppe Grain Export LLP']], Ukrayna: [['V-50414', 'Dnipro Agro Export']], Meksika: [['V-60112', 'Granos del Pacífico S.A.']], 'Kırgızistan': [['V-50520', 'Talas Bean Growers Union']],
+  'Türkiye': [['T-1010', 'Beyazdere Mineral Ltd. Şti.'], ['T-1024', 'Kuzeyışık Kimya A.Ş.'], ['T-1038', 'Onyedi Reçine San. A.Ş.'], ['T-1052', 'Taşkıran Çimento Ürünleri A.Ş.']],
+  'İtalya': [['T-2010', 'Colorificio Montelume S.r.l.'], ['T-2024', 'Resine Vallechiara S.p.A.']],
+  'İspanya': [['T-2110', 'Minerales Valdeluna S.L.']], Almanya: [['T-2210', 'Rheinblick Feinchemie GmbH'], ['T-2224', 'Nordhafen Pigmente GmbH']],
+  Fransa: [['T-2310', 'Résines du Val Clair SAS']], Polonya: [['T-2410', 'Zielony Most Chemia Sp. z o.o.']], 'Güney Kore': [['T-3110', 'Hanbit Polymer Co.'], ['T-3124', 'Saebom Specialty Co.']],
+  'Çin': [['T-3210', 'Yunlan Pigment Co. Ltd.']], Japonya: [['T-3310', 'Shirakumo Kasei K.K.']], Hindistan: [['T-3410', 'Suryodaya Cellulose Pvt. Ltd.']], 'Mısır': [['T-4110', 'Wadi Abyad Cement Co.']],
+  Fas: [['T-4210', 'Atlas Blanc Mortiers SARL']], 'Özbekistan': [['T-4310', 'Zarkent Qurilish MChJ']],
 };
 const SUPPLIERS = Object.fromEntries(Object.values(VENDORS).flat());
 const TERMS = { FOB: 'FOB, gemi güvertesinde teslim', CIF: 'CIF, bedel, sigorta ve navlun dahil', CFR: 'CFR, bedel ve navlun dahil', DAP: 'DAP, belirtilen yerde teslim', EXW: 'EXW, işyerinde teslim' };
 const MODES = { SEA: 'Denizyolu', ROAD: 'Karayolu', RAIL: 'Demiryolu' };
-const SHIPS = ['MV Anatolia Breeze', 'MV Aegean Pearl', 'MV Northern Wheat', 'MV Golden Prairie', 'MV Bosphorus Dawn', 'MV Levant Spirit', 'MV Atlas Carrier'];
+const SHIPS = ['MV Lacivert', 'MV Boreal Lantern', 'MV Porto Chiaro', 'MV Kuzey Feneri', 'MV Silk Coral', 'MV Nordlys Bay', 'MV Ege Rüzgârı'];
 
 // ── Mal kartı: [ad, birim, l1..l5, emanet] ──
 const CARD = new Map([
@@ -48,9 +38,9 @@ const CARD = new Map([
 ]);
 /** Emanet mal: depoda durur ama bizim değil; yaşlandırma raporuna girmez */
 const HELD = [
-  ['290110', 'Emanet Ekmeklik Buğday', ['Hububat', 'Buğday', 'Ekmeklik Buğday', 'Emanet', 'Müşteri malı'], 'TAND', 'ADN-LIS', 'ADN-01', 1_480_000],
-  ['290210', 'Emanet Mısır', ['Hububat', 'Mısır', 'Yemlik Mısır', 'Emanet', 'Müşteri malı'], 'TAND', 'YLD-KON', 'KON-02', 960_000],
-  ['190110', 'Emanet Nohut', ['Bakliyat', 'Nohut', 'Kabuli Nohut', 'Emanet', 'Müşteri malı'], 'DNSG', 'TRY-CRM', 'CRM-01', 310_000],
+  ['290110', 'Emanet Seramik Karo 60×60', ['Yapı Kimyasalı', 'Emanet', 'Seramik Karo', '60×60', 'Müşteri malı'], 'TYLJ', 'TR07.D1', 'N1', 214_000],
+  ['290210', 'Emanet Taş Yünü Levha', ['Yapı Kimyasalı', 'Emanet', 'Yalıtım Levhası', '5 cm', 'Müşteri malı'], 'TYIZ', 'TR81.01', 'D2', 96_000],
+  ['390110', 'Emanet Beyaz Çimento', ['Hammadde', 'Emanet', 'Beyaz Çimento', '52,5 R', 'Müşteri malı'], 'TYYK', 'TR38.01', 'Y2', 380_000],
 ];
 HELD.forEach(([id, name, l]) => CARD.set(id, [name, 'KG', ...l, 1]));
 
@@ -66,15 +56,15 @@ function shelves() {
   }
   for (const [item, , , co, site, depot, q] of HELD) {
     const like = [...m.values()].find((x) => x.depot === depot), key = `${co}|${depot}|${item}`;
-    m.set(key, { key, co, item, site, siteName: like?.siteName || site, depot, depotName: like?.depotName || depot, price: 0.3, lots: [0.62, 0.38].map((k, i) => ({ batch: `EMN-${hashStr(key + i) % 90000 + 10000}`, origin: 'Türkiye', size: 'Serbest Dolaşım', pack: 'Dökme', proj: '', trader: '', q: Math.round(q * k), age: 20 + i * 46, price: 0.3 })) });
+    m.set(key, { key, co, item, site, siteName: like?.siteName || site, depot, depotName: like?.depotName || depot, price: 0.3, lots: [0.62, 0.38].map((k, i) => ({ batch: `EM-${hashStr(key + i) % 9000 + 1000}`, origin: 'Türkiye', size: 'Serbest Dolaşım', pack: 'Palet', proj: '', trader: '', q: Math.round(q * k), age: 20 + i * 46, price: 0.3 })) });
   }
   SHELVES = [...m.values()].map((s) => ({ ...s, now: s.lots.reduce((t, l) => t + l.q, 0) }));
   return SHELVES;
 }
 
-/** Hasada göre mevsim: hububat ve yağlı tohum yaz sonunda, bakliyat sonbaharda en dolu */
-const PEAK = { 1: 9.6, 2: 7.6, 3: 8.8 };
-const season = (item, ms) => { const d = new Date(ms), m = d.getUTCMonth() + d.getUTCDate() / 31; return 1 + 0.2 * Math.cos(((m - (PEAK[item[0]] || 8)) / 12) * 2 * Math.PI); };
+/** Yapı sezonu: mamul bahardan önce dolar, hammadde ondan bir ay önce */
+const PEAK = { 1: 3.4, 2: 4, 3: 2.3 };
+const season = (item, ms) => { const d = new Date(ms), m = d.getUTCMonth() + d.getUTCDate() / 31; return 1 + 0.2 * Math.cos(((m - (PEAK[item[0]] || 3)) / 12) * 2 * Math.PI); };
 /** Yumuşak dalga: rafın stoğu haftalar içinde dolup boşalır; bugün sıfırdır ki rakamlar yaşlandırma raporuyla tutsun */
 function wave(key, ago) { const x = ago / 38, i = Math.floor(x), t = x - i, k = t * t * (3 - 2 * t), v = (n) => rnd(`${key}:w${n}`) - 0.5; return (v(i) * (1 - k) + v(i + 1) * k) * Math.min(1, ago / 25); }
 
@@ -92,7 +82,7 @@ function lotsAt(s, ago, today) {
   for (let i = from; i <= to; i++) {
     const out = shift + i * period, w = (ago - out) / life; if (w <= 0) continue;
     const like = s.lots[(i + hashStr(s.key)) % s.lots.length];
-    old.push([{ ...like, batch: `PRT-${hashStr(`${s.key}#${i}`) % 90000 + 10000}`, age: Math.round(out + life), q: 0, past: true, proj: like.proj && like.proj.replace(/-(\w+)$/, (_, n) => `-${/^\d+$/.test(n) ? pad((Number(n) + i * 7) % 900 + 100, 3) : n}`) }, w]);
+    old.push([{ ...like, batch: batchCode(out + life, `${s.key}#${i}`), age: Math.round(out + life), q: 0, past: true, proj: like.proj && like.proj.replace(/-(\w+)$/, (_, n) => `-${/^\d+$/.test(n) ? pad((Number(n) + i * 7) % 900 + 100, 3) : n}`) }, w]);
   }
   const sum = old.reduce((t, [, w]) => t + w, 0);
   return sum > 0 ? [...held, ...old.map(([l, w]) => [l, (gap * w) / sum])] : held;
@@ -127,7 +117,7 @@ const vendors = ({ company, rows }) => ({
   company, suppliers: SUPPLIERS, terms: TERMS, modes: MODES,
   rows: rows.map(([, dim]) => {
     const d = DIMS.get(dim); if (!d) return 0;
-    const { l } = d, home = l.origin === 'Türkiye', list = VENDORS[l.origin] || VENDORS['Türkiye'], sea = !home && !['Romanya', 'Kazakistan', 'Kırgızistan'].includes(l.origin);
+    const { l } = d, home = l.origin === 'Türkiye', list = VENDORS[l.origin] || VENDORS['Türkiye'], sea = !home && !['Almanya', 'Fransa', 'Polonya', 'Özbekistan'].includes(l.origin);
     return [pick(list, `${dim}:v`)[0], home ? pick(['EXW', 'DAP'], `${dim}:t`) : pick(['CIF', 'CFR', 'FOB'], `${dim}:t`), home ? 'ROAD' : sea ? 'SEA' : pick(['RAIL', 'ROAD'], `${dim}:m`), rnd(`${dim}:n`) < 0.12 ? 1 : 0];
   }),
 });
@@ -135,7 +125,7 @@ const prices = ({ company, rows }) => {
   const [cur, rate] = currencyOf(company);
   return { company, currency: [cur, 'USD'], closing: null, rows: rows.map(([, dim]) => { const d = DIMS.get(dim); if (!d) return 0; const buy = d.l.price * between(0.9, 0.99, `${dim}:b`), cost = d.l.price * between(1, 1.06, `${dim}:c`); return [round(buy * rate, 1e4), round(buy, 1e4), round(cost * rate, 1e4), round(cost, 1e4)]; }) };
 };
-const chain = ({ company, rows }) => ({ company, rows: rows.map(([item, dim]) => { const d = DIMS.get(dim); if (!d) return 0; const usd = d.l.price * between(0.82, 0.93, `${dim}:f`); return item.startsWith('8') ? [round(usd * 41.6, 100), 'TRY', 'Adet'] : d.l.origin === 'Türkiye' ? [round(usd * 41.6, 100), 'TRY', 'KG'] : [round(usd * 1000, 1), 'USD', 'TON']; }) });
+const chain = ({ company, rows }) => ({ company, rows: rows.map(([item, dim]) => { const d = DIMS.get(dim); if (!d) return 0; const usd = d.l.price * between(0.82, 0.93, `${dim}:f`); return item.startsWith('8') ? [round(usd * TRY_PER_USD, 100), 'TRY', 'Adet'] : d.l.origin === 'Türkiye' ? [round(usd * TRY_PER_USD, 100), 'TRY', 'KG'] : [round(usd * 1000, 1), 'USD', 'TON']; }) });
 
 /** Son 12 ay sonu + rapor günü */
 function course({ company, date, mali, idari }) {
@@ -149,5 +139,5 @@ function course({ company, date, mali, idari }) {
   return { company, points, items, info };
 }
 
-const OPS = { sirketler: () => ({ companies: companies(), today: localToday() }), rapor: report, satici: vendors, fiyat: prices, zincir: chain, seyir: course };
+const OPS = { sirketler: () => ({ companies: COMPANY_LIST, today: localToday() }), rapor: report, satici: vendors, fiyat: prices, zincir: chain, seyir: course };
 export const answer = (op, args) => { if (!OPS[op]) throw new Error(`Bilinmeyen işlem: ${op}`); return OPS[op](args); };

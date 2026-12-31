@@ -10,7 +10,6 @@ import { Btn, Drawer, Empty, Info, Seg } from './ui';
 const day = (d) => { const m = String(d || '').match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? `${m[3]}.${m[2]}.${m[1]}` : '—'; };
 export const Delta = ({ v }) => (v == null ? <span className="sx-delta">—</span> : <span className="sx-delta"><Icon name={v >= 0 ? 'up' : 'dn'} size={13} w={2} />{pct(Math.abs(v))}</span>);
 
-/** GÖSTERGE EĞİLİMİ: ayların ilk haftasındaki rapor (son ay için en güncel). Filtre ve arama eğilime de uygulanır */
 export function TrendPanel({ metric, onClose, onPct }) {
   const { auth, filter, query, incTransit, incFark } = useStock();
   const [state, setState] = useState({ loading: true, error: '', raw: [] }), [mode, setMode] = useState('month'), [year, setYear] = useState(new Date().getFullYear()), [month, setMonth] = useState(null), [tick, setTick] = useState(0);
@@ -42,8 +41,8 @@ export function TrendPanel({ metric, onClose, onPct }) {
         {mode === 'month' && <label className="tc-field tc-select"><span className="tc-sr-only">Ay</span><select value={month ?? ''} onChange={(e) => setMonth(e.target.value === '' ? null : Number(e.target.value))}><option value="">Bütün aylar</option>{MONTHS_TR.map((m, i) => <option key={m} value={i}>{m}</option>)}</select><Icon name="down" size={15} /></label>}
         <Info>Her ay için ilk haftanın raporu alınır; son ay için en güncel rapor kullanılır. Veri Ocak 2025'te başlar.</Info>
       </div>
-      {query.trim() && <p className="sx-hint"><Icon name="alert" size={15} />Arama eğilime ERP'de uygulanır; trader, şirket grubu ya da proje kimliğiyle yapılan arama orada sonuç vermez.</p>}
-      {trader && <p className="sx-hint"><Icon name="alert" size={15} />Trader filtresi eğilime uygulanamıyor; aşağıdaki değerler bütün traderları kapsar.</p>}
+      {query.trim() && <p className="sx-hint"><Icon name="alert" size={15} />Arama eğilime ERP'de uygulanır; sorumlu, şirket grubu ya da proje kimliğiyle yapılan arama orada sonuç vermez.</p>}
+      {trader && <p className="sx-hint"><Icon name="alert" size={15} />Ürün sorumlusu filtresi eğilime uygulanamıyor; aşağıdaki değerler bütün traderları kapsar.</p>}
       {state.loading ? <div className="sx-loading" role="status"><i /><i /><i /><i /><i /><i /><span className="tc-sr-only">Eğilim yükleniyor</span></div>
         : state.error === 'signin' ? <Empty icon="user" title="Eğilim için giriş gerekir">Geçmiş raporlar ERP'den okunur; Microsoft hesabıyla girince burada görünür.</Empty>
           : state.error ? <Empty icon="alert" title="Eğilim alınamadı">{state.error}<br /><Btn size="sm" icon="refresh" onClick={() => setTick(tick + 1)}>Yeniden dene</Btn></Empty>

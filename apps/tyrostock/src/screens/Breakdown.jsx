@@ -9,7 +9,6 @@ import { Age, AgingBar, AgingLegend, Btn, Card, ColumnNote, SearchField, Seg, So
 import { hasWords, words } from '../lib/text';
 
 const BAND = Object.fromEntries(BK.map((b) => [b.k, b])), KEYS = ['total', 'totalVal', 'avg', ...BK.map((b) => b.k), 'bar', 'share'], HEAD = { total: 'Miktar (kg)', totalVal: 'Değer', avg: 'Ort. yaş' };
-// KIRILIM RAPORU: dokuz kırılım, sıralanabilir tablo, Excel / PDF ve ilk 10
 export function Breakdown() {
   const { gRows, D, filterCount, query } = useStock();
   const [id, setId] = useState('grp'), [sort, setSort] = useState({ k: 'total', dir: -1 }), [q, setQ] = useState(''), cols = useColumns('kirilim', KEYS);

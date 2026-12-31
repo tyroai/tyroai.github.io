@@ -3,8 +3,6 @@ import { PALETTES, paletteOf } from '../data/palettes';
 import { setPrefs, usePrefs } from '../lib/prefs';
 import { Icon } from './Icons';
 
-// AVATAR MENÜSÜ (tyro web ve tyro care ile aynı kalıp): başlık · Profilim, Ayarlar · Tema alt menüsü · çıkış.
-// Masaüstünde alt menü yana açılır; dar ekranda aynı kutunun içinde («‹ Tema»). Klavye: ↑ ↓ Home End gezinir · → açar · ← / Esc kapatır.
 const Check = ({ on }) => <span aria-hidden="true" className="ts-pop-check">{on && <Icon name="check" size={16} />}</span>;
 export const PaletteSwatch = ({ colors }) => <span className="ts-swatch" aria-hidden="true">{colors.map((c) => <i key={c} style={{ background: c }} />)}</span>;
 const Chev = () => <span aria-hidden="true" className="ts-pop-chev"><Icon name="down" size={14} /></span>;
@@ -24,7 +22,6 @@ function PaletteOptions() {
   );
 }
 
-/** Yana açılan alt menü: tetik satırının hizasında başlar, pencerenin altından taşacaksa yukarı kayar */
 function Flyout({ anchor, label, children }) {
   const ref = useRef(null);
   useLayoutEffect(() => {

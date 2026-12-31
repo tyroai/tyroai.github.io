@@ -10,7 +10,6 @@ import { StatusFrame } from '../components/StatusBits';
 import { useColumns } from '../lib/useColumns';
 import { Btn, ColumnNote, Meter, Pager, Seg, SortTh } from '../components/ui';
 
-// STOK DURUM RAPORU: ERP'deki "Stok Durum Raporu (Anlık)" ekranının karşılığı. Kırılımlı ağaç ya da ERP'deki gibi düz liste.
 export const StatusReport = () => <StatusFrame compare={false}><Report /></StatusFrame>;
 
 export const num = (v) => { const r = Math.round(v); return r < 0 ? `−${fN(-r)}` : fN(r); };
@@ -18,8 +17,7 @@ const PRICE = new Intl.NumberFormat('tr-TR', { minimumFractionDigits: 2, maximum
 const money = (v, type) => (type === 'unit' ? UNIT : PRICE).format(v).replace('-', '−');
 const PRODUCT = ['pid', 'name', 'item'], DEPOT = ['did', 'depotName', 'depot'], BATCH = ['batch', 'batch'];
 const LEVELS = { product: [PRODUCT, DEPOT, BATCH], depot: [['sid', 'siteName', 'site'], DEPOT, PRODUCT, BATCH], trader: [['trader', 'traderName', 'trader'], PRODUCT, BATCH], company: [['co', 'co'], PRODUCT, DEPOT, BATCH] };
-const VIEWS = [['product', 'Ürün'], ['depot', 'Depo'], ['trader', 'Trader'], ['company', 'Şirket'], ['flat', 'Düz liste']];
-// [alan, başlık, Excel genişliği, sayı türü]
+const VIEWS = [['product', 'Ürün'], ['depot', 'Depo'], ['trader', 'Ürün sorumlusu'], ['company', 'Şirket'], ['flat', 'Düz liste']];
 const COLS = [
   ['co', 'Şirket', 8], ['item', 'Madde kodu', 12], ['name', 'Ürün adı', 34], ['q', 'Miktar', 16, 'qty'], ['unit', 'Birim', 7],
   ['vend', 'Satıcı hesabı', 12], ['vendName', 'Satıcı adı', 36], ['term', 'Teslimat koşulu', 26], ['mode', 'Teslimat şekli', 14], ['traderName', 'Trader adı', 20],
@@ -27,7 +25,7 @@ const COLS = [
   ['freight', 'Tahmini Nakliye Birim Fiyatı (USD)', 18, 'usd'], ['insurance', 'Tahmini Sigorta Birim Fiyatı (USD)', 18, 'usd'],
   ['buy', 'Satınalma Birim Fiyat (şirket para birimi)', 18, 'unit'], ['buyR', 'Satınalma Birim Fiyat (raporlama para birimi)', 18, 'unit'], ['first', 'Grup içi satınalma birim fiyatı', 18, 'unit'], ['firstUnit', 'Grup içi fiyatın para birimi ve ölçüsü', 14],
   ['cost', 'Birim Maliyet (şirket para birimi)', 18, 'unit'], ['total', 'Toplam Maliyet (şirket para birimi)', 20, 'usd'], ['cur', 'Şirket para birimi', 10], ['costR', 'Birim Maliyet (raporlama para birimi)', 18, 'unit'], ['totalR', 'Toplam Maliyet (raporlama para birimi)', 20, 'usd'], ['curR', 'Raporlama para birimi', 10],
-  ['mainName', 'Ana trader', 20], ['l3', 'Seviye 3', 16], ['l4', 'Seviye 4', 16], ['l5', 'Seviye 5', 16], ['site', 'Tesis kodu', 11], ['depot', 'Ambar kodu', 12], ['entry', 'Parti girişi', 12], ['ship', 'Gemi', 18], ['decl', 'Beyanname', 14],
+  ['mainName', 'Kategori müdürü', 20], ['l3', 'Seviye 3', 16], ['l4', 'Seviye 4', 16], ['l5', 'Seviye 5', 16], ['site', 'Tesis kodu', 11], ['depot', 'Ambar kodu', 12], ['entry', 'Parti girişi', 12], ['ship', 'Gemi', 18], ['decl', 'Beyanname', 14],
 ];
 const KEYS = COLS.map((c) => c[0]), COL = Object.fromEntries(COLS.map((c) => [c[0], c]));
 const CODES = new Set(['co', 'item', 'vend', 'site', 'depot']);
@@ -36,7 +34,7 @@ const VENDORS = { wait: 'satıcılar okunuyor', fail: 'satıcı bilgisi alınama
 
 function Report() {
   const { rows: found, run, vendors, retryVendors, prices, retryPrices, extra } = useStatus(), { date, mali } = run.query, [by, setBy] = useState('product');
-  const cols = useColumns('durum', KEYS), shown = useMemo(() => cols.order.map((k) => COL[k]), [cols.order]);   // Excel de ekrandaki kolon sırasıyla iner
+  const cols = useColumns('durum', KEYS), shown = useMemo(() => cols.order.map((k) => COL[k]), [cols.order]);
   const rows = useMemo(() => found.filter(held), [found]), s = useMemo(() => summary(rows), [rows]);
   const waiting = vendors === 'wait' || prices === 'wait';
   const save = () => {
@@ -81,13 +79,11 @@ function Tree({ rows, levels, total, date }) {
   );
 }
 
-// Sonradan okunan kolonlar: bilgi gelene kadar hücrede "…" durur
 const LATER = Object.fromEntries(Object.entries({ vend: ['vend', 'vendName', 'term', 'mode'], price: ['buy', 'buyR', 'cost', 'costR', 'total', 'totalR', 'cur', 'curR'], first: ['first', 'firstUnit'] }).flatMap(([kind, keys]) => keys.map((k) => [k, kind])));
 const NO_VALUE = new Set([null, undefined, '']);
 function Flat({ rows, cols, shown, pending }) {
   const { pageSize } = usePrefs(), [sort, setSort] = useState({ k: 'q', dir: -1 }), [page, setPage] = useState(0);
   useEffect(() => { setPage(0); }, [rows]);
-  // Boş değer yönü ne olursa olsun sonda kalır
   const list = useMemo(() => { const v = (r) => (r[sort.k] === NONE || r[sort.k] === '' ? null : r[sort.k]); return [...rows].sort((a, b) => { const x = v(a), y = v(b); if (x == null || y == null) return (x == null) - (y == null); return (typeof x === 'number' ? x - y : String(x).localeCompare(String(y), 'tr')) * sort.dir; }); }, [rows, sort]);
   const later = (r, k) => (pending[LATER[k]] === 'wait' && NO_VALUE.has(r[k]) ? '…' : '');
   const pages = Math.ceil(list.length / pageSize), at = Math.min(page, Math.max(0, pages - 1));

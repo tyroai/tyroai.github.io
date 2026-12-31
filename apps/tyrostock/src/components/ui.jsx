@@ -5,7 +5,6 @@ import { dismiss, useNotices } from '../lib/notify';
 import { Icon } from './Icons';
 import { hasWords, words } from '../lib/text';
 
-// ORTAK BİLEŞENLER: düğme, sekme, kart, yaş gösterimi, yan panel, seçim kutusu. Ekranlar kendi düğmesini ya da kartını çizmez.
 const on = (v) => (v ? '' : undefined);
 
 export const Btn = ({ variant = 'ghost', size, icon, children, active, ...p }) => (
@@ -19,7 +18,6 @@ export const Seg = ({ options, value, onChange, label }) => (
   </div>
 );
 
-/** Uzun açıklama: «i» simgesi (lib/tips.js) */
 export function Info({ children, label = 'Açıklama' }) {
   const id = useId();
   return <span className="tc-tip"><button type="button" className="tc-i" aria-label={label} aria-describedby={id}><Icon name="info" size={15} /></button><span id={id} className="tc-tip-text" hidden>{children}</span></span>;
@@ -32,10 +30,8 @@ export const Card = ({ title, info, note, right, className = '', children, flush
   </section>
 );
 
-/** Yaş: renk noktası + gün. Renk tek başına anlam taşımaz, gün her zaman yazılır */
 export const Age = ({ d, unit = ' gün' }) => { const b = bandOf(d); return <span className="sx-age" data-band={b.k}><i style={{ background: b.c }} />{fN(d)}{unit}</span>; };
 
-/** Yaş dağılımı çubuğu: ag = { dilim: kg } */
 export function AgingBar({ ag, total, thin, onPick, unit = fmtTon }) {
   const sum = total || Object.values(ag).reduce((s, v) => s + v, 0);
   if (!sum) return <div className="sx-stack" data-thin={on(thin)} data-empty="" />;
@@ -50,12 +46,10 @@ export function AgingBar({ ag, total, thin, onPick, unit = fmtTon }) {
 }
 export const AgingLegend = () => <ul className="sx-legend">{BK.map((b) => <li key={b.k}><i style={{ background: b.c }} />{b.k}</li>)}</ul>;
 
-/** Oran çubuğu (tek seri) */
 export const Meter = ({ v, max, color, tip }) => <span className="sx-meter" data-tip={tip}><i style={{ width: `${max > 0 ? Math.max(1.5, (v / max) * 100) : 0}%`, background: color }} /></span>;
 
 export const Empty = ({ icon = 'package', title, children }) => <div className="sx-empty"><span><Icon name={icon} size={24} /></span><b>{title}</b>{children && <p>{children}</p>}</div>;
 
-/** Odağı kabın içinde tutar, Esc ile kapatır, kapanınca eski yerine döndürür */
 export function useDialog(onClose) {
   const ref = useRef(null), close = useRef(onClose);
   close.current = onClose;
@@ -76,7 +70,6 @@ export function useDialog(onClose) {
   return ref;
 }
 
-/** Sağdan açılan ayrıntı paneli */
 export function Drawer({ title, sub, onClose, onBack, wide, tools, children, foot }) {
   const ref = useDialog(onClose), id = useId();
   return (
@@ -95,7 +88,6 @@ export function Drawer({ title, sub, onClose, onBack, wide, tools, children, foo
   );
 }
 
-/** Aranabilir seçim kutusu: seçenek çoksa yazarak daraltılır */
 export function Combo({ label, value, options, onChange, all = 'Hepsi' }) {
   const [open, setOpen] = useState(false), [q, setQ] = useState(''), [at, setAt] = useState(0), id = useId(), box = useRef(null), input = useRef(null), list = useRef(null);
   const hits = useMemo(() => { const w = words(q); return w.length ? options.filter((o) => hasWords(o, w)) : options; }, [q, options]);
@@ -136,7 +128,6 @@ export const SearchField = ({ value, onChange, placeholder, label }) => (
 export const Check = ({ checked, onChange, label, children }) => <label className="tc-check"><input type="checkbox" checked={checked} aria-label={children ? undefined : label} onChange={(e) => onChange(e.target.checked)} /><span aria-hidden="true"><Icon name="check" size={12} w={2.6} /></span>{children}</label>;
 export const Switch = ({ checked, onChange, children, hint }) => <label className="tc-switchrow"><span><b>{children}</b>{hint && <small>{hint}</small>}</span><input type="checkbox" role="switch" checked={checked} onChange={(e) => onChange(e.target.checked)} /><i aria-hidden="true" /></label>;
 
-/** Kolon taşıma notu; sıra değiştiyse geri alma düğmesi */
 export const ColumnNote = ({ cols }) => (cols.moved ? <Btn size="sm" icon="refresh" onClick={cols.reset}>Kolonları varsayılana döndür</Btn> : <small className="cx-hint">Kolonu taşımak için başlığını sağa ya da sola sürükleyin.</small>);
 
 export function Pager({ page, pages, total, size, onPage, children }) {
@@ -155,7 +146,6 @@ export function Pager({ page, pages, total, size, onPage, children }) {
   );
 }
 
-/** Sıralanabilir sütun başlığı */
 export const SortTh = ({ k, sort, onSort, num, children, ...p }) => {
   const active = sort.k === k;
   return <th scope="col" data-num={on(num)} aria-sort={active ? (sort.dir > 0 ? 'ascending' : 'descending') : 'none'} {...p}><button type="button" onClick={() => onSort({ k, dir: active ? -sort.dir : num ? -1 : 1 })}>{children}<span aria-hidden="true" data-dir={active ? (sort.dir > 0 ? 'up' : 'down') : undefined}><Icon name={active ? 'down' : 'sort'} size={13} /></span></button></th>;

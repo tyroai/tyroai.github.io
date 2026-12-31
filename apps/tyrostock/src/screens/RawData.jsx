@@ -13,7 +13,6 @@ const SUMS = { mserp_qty: (v) => `${fN(v)} kg`, mserp_amountmst: (v) => `₺${fN
 const show = (v) => { const d = typeof v === 'string' && v.match(/^(\d{4})-(\d{2})-(\d{2})T00:00:00/); return d ? `${d[3]}.${d[2]}.${d[1]}` : String(v); };
 const cellText = (v) => (typeof v === 'number' ? `${v} ${fN(v)}` : v == null ? '' : `${v} ${show(v)}`);
 
-// HAM VERİLER: ERP'den gelen kayıtlar, dönüştürülmeden. Yalnız bu oturumda tutulur.
 export function RawData() {
   const { erp, fetchErp, auth } = useStock(), { pageSize } = usePrefs();
   const [q, setQ] = useState(''), [page, setPage] = useState(0), dq = useDeferredValue(q), cols = useColumns('ham', erp.fields);

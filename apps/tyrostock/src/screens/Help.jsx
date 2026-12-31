@@ -5,14 +5,13 @@ import { Icon } from '../components/Icons';
 import { Btn } from '../components/ui';
 import { Box, Row } from './Profile';
 
-// YARDIM: her ekranın ne işe yaradığı, kısaca. Ekran adları ve simgeleri menüden okunur; ekran eklenince buraya da bir satır yazılır (test/help.test.mjs bakar).
 export const SCREENS = {
   home: 'Toplam stok, ortalama yaş ve kritik stok tek bakışta. Sayıya basınca eğilimi, haritada bir yere basınca oradaki tesisler ve ürünler açılır.',
   risk: 'Tesislerin risk durumu, en yaşlı ve en büyük stoklar. Bir çubuğa ya da ürüne basınca ayrıntısı açılır.',
   insights: 'Veriden çıkan bulgular ve önerilen adımlar; şirketlerin stok yaşı.',
   erp: 'Yaşlandırma raporunun bütün satırları. Burada düzenlemek ya da silmek ERP\'yi değiştirmez.',
   raw: 'ERP\'den gelen kayıtlar, olduğu gibi. Kontrol etmek isteyenler için.',
-  breakdown: 'Stoğu şirket, ürün, trader gibi başlıklara göre yaş aralıklarına böler. Excel ve PDF olarak iner.',
+  breakdown: 'Stoğu şirket, ürün, sorumlu gibi başlıklara göre yaş aralıklarına böler. Excel ve PDF olarak iner.',
   stock: 'Şirket, tesis ve ambar bazında miktar ve değer. Excel olarak iner.',
   'stok-panosu': 'Seçtiğiniz günün genel resmi: harita, ürünler ve son 12 ay.',
   'stok-durumu': 'Aynı stok, satır satır: parti, depo, satıcı, birim fiyat ve maliyet. Bütün alanlar Düz liste\'dedir. Excel olarak iner.',

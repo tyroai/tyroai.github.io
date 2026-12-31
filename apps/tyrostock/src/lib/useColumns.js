@@ -2,8 +2,6 @@ import { useEffect, useMemo, useRef } from 'react';
 import { moveTo, orderOf } from './columns';
 import { getPrefs, setPrefs, usePrefs } from './prefs';
 
-// KOLON TAŞIMA: başlık fareyle sürüklenir ya da odaktayken Shift + sağ/sol okla taşınır. Sıra tablo başına bu tarayıcıda saklanır.
-//   <tr {...cols.row}><SortTh {...cols.th(k)} … /></tr>; sürüklerken tablo yeniden çizilmez, yalnız çizgi ve etiket gezer.
 const START = 6, EDGE = 56, SPEED = 18;
 
 export function useColumns(id, keys) {
@@ -22,7 +20,6 @@ export function useColumns(id, keys) {
       const end = () => { ac.abort(); cancelAnimationFrame(frame); line?.remove(); tag?.remove(); th.removeAttribute('data-drag'); document.documentElement.classList.remove('cx-on'); stop.current = null; };
       const draw = () => {
         const box = wrap.getBoundingClientRect(), all = [...row.children], heads = all.filter((h) => h.dataset.col), rects = heads.map((h) => h.getBoundingClientRect());
-        // Solda sabit duran kolonlar ötekilerin üstünü örter; kaydırma ve çizgi onların sağından başlar
         const left = all.reduce((m, h) => { const s = getComputedStyle(h); return s.position === 'sticky' && s.left !== 'auto' ? Math.max(m, h.getBoundingClientRect().right) : m; }, box.left);
         if (x > box.right - EDGE) wrap.scrollLeft += SPEED; else if (x < left + EDGE && x > box.left - EDGE) wrap.scrollLeft -= SPEED;
         at = rects.findIndex((r) => x < r.left + r.width / 2 && r.right > 0); if (at < 0) at = heads.length;
@@ -41,7 +38,6 @@ export function useColumns(id, keys) {
       window.addEventListener('keydown', (q) => { if (q.key === 'Escape' && line) { q.preventDefault(); q.stopPropagation(); end(); } }, { ...on, capture: true });
       stop.current = end;
     };
-    // Sürükleme bitince gelen tıklama sıralamayı değiştirmesin
     const onClickCapture = (e) => { if (quiet.current) { e.preventDefault(); e.stopPropagation(); } };
     const onKeyDown = (e) => {
       const k = e.target.closest('th[data-col]')?.dataset.col, step = { ArrowLeft: -1, ArrowRight: 1 }[e.key];

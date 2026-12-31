@@ -1,9 +1,6 @@
-// Eğilim noktaları: her ay için ilk haftanın anlık görüntüsü, son ay için en güncel olanı.
 export const MONTHS_TR=['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
 export const QUARTERS_TR=['Q1 (Oca-Mar)','Q2 (Nis-Haz)','Q3 (Tem-Eyl)','Q4 (Eki-Ara)'];
 
-// Trend helper: her ay için ilk haftanın (day<=7) en erken snapshot'ı.
-// İstisna: verideki en güncel ay için ilk hafta yerine en güncel reportdate kullanılır.
 export function getMonthlyPoints(trendRaw, year){
   let maxP=null;
   for(const d of trendRaw){if(!maxP||String(d.date)>String(maxP.date))maxP=d;}

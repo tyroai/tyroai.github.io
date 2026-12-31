@@ -1,10 +1,8 @@
 import { HDR } from './stock';
 
-// Excel okuma ve yazma. SheetJS yalnız gerektiğinde yüklenir.
 let loading = null;
 export const loadXlsx = () => (loading ||= import('xlsx'));
 
-/** aoa: satır dizisi; ilk satır başlık. cols: sütun genişlikleri (karakter) */
 export async function exportSheet({ file, sheet, aoa, cols }) {
   const X = await loadXlsx();
   const ws = X.utils.aoa_to_sheet(aoa);
@@ -16,7 +14,6 @@ export async function exportSheet({ file, sheet, aoa, cols }) {
 
 const S = (k) => (r) => String(r[k] || '');
 const N = (k, m = 1) => (r) => Math.round((Number(r[k]) || 0) * m) / m;
-// ERP'nin "stok yaşlandırma" Excel çıktısındaki sütun adları → satır sırası (HDR)
 const IMPORT = [S('Şirket hesapları kodu'), S('Şirket adı'), S('Madde kodu'), S('Ürün adı'), S('Menşe'), S('Proje no'), S('Ambalaj tipi'), S('Gümrük durumu'), N('Miktar'), S('Tesis'), S('Tesis adı'), S('Depo'), S('Ambar adı'), S('Parti numarası'),
   S('Seviye 1'), S('Seviye 1 Adı'), S('Seviye 2'), S('Seviye 2 Adı'), S('Seviye 3'), S('Seviye 3 Adı'), S('Seviye 4'), S('Seviye 4 Adı'), S('Seviye 5'), S('Seviye 5 Adı'),
   N('Birim fiyat (şirket para birimi)', 100), N('Birim fiyat (raporlama para birimi)', 10000), N('PurchWEAV', 100), N('PurchFIFO'), N('PurchLIFO'), N('ProdWEAV'), N('ProdFIFO'), N('ProdLIFO'), N('Sitting in site day')];

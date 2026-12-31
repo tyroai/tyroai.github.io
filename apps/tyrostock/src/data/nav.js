@@ -1,4 +1,3 @@
-// MENÜ: kenar çubuğu, arama ve sayfa başlıkları buradan okur. `items` taşıyan satır açılır kapanır alt menüdür; `short` alt menüdeki kısa addır.
 export const NAV = [
   { key: 'aging', label: 'Stok Yaşlandırma', items: [
     { id: 'home', label: 'Yaşlandırma', icon: 'home' },

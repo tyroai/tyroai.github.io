@@ -1,23 +1,19 @@
 import { useEffect, useRef } from 'react';
 import { A, B, BOX, DROP, H, NEW, W, bounce, clamp, colorsAt, crate, layout, outline, shadow } from '../lib/crates';
 
-// GİRİŞ GÖRSELİ: oynanabilir depo sahası (izometrik, tuvale çizilir). Süs amaçlıdır, gerçek veri göstermez.
-// Fare: altındaki istif seçilir ve aralanır, çevresi Aurora renginde yükselir. Tıklama: yukarıdan yeni kutular iner, yeniden tıklayınca kalkar. Sürükleme: sahada gezilir.
-// Kimse dokunmazken ışık kendi gezer, arada bir istife kendiliğinden kutu iner.
 const VIEW = 800, PAD = 180, REACH = 124, LIFT = 12, WAVE = { hiz: 480, en: 58, omur: 1.4, boy: 11 };
-const FILL = 1.05, DRAIN = 0.6, AUTO = 2.2, STAY = 5;   // saniye: inme, kalkma, kendiliğinden inme aralığı, kalma
+const FILL = 1.05, DRAIN = 0.6, AUTO = 2.2, STAY = 5;
 
 function start(canvas) {
   const g = canvas.getContext('2d'), calm = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const cam = { x: 0, y: 0, vx: 0, vy: 0 }, tilt = { x: 0, y: 0, tx: 0, ty: 0 }, eye = { x: 0, y: 0 };   // eye: ekrandaki merkez = saha konumu + fareyle hafif kayma
-  const light = { x: 0, y: 0, on: 0 }, touched = new Map();   // touched: seçilen ya da kutu eklenen istifler
+  const cam = { x: 0, y: 0, vx: 0, vy: 0 }, tilt = { x: 0, y: 0, tx: 0, ty: 0 }, eye = { x: 0, y: 0 };
+  const light = { x: 0, y: 0, on: 0 }, touched = new Map();
   let w = 0, h = 0, zoom = 1, k = 1, items = [], made = { x: 0, y: 0 }, waves = [], raf = 0, t0 = 0, last = 0, auto = 4;
   let pointer = null, drag = null, over = null;
 
   const mark = (key) => { let m = touched.get(key); if (!m) touched.set(key, m = { pick: 0, fill: 0, full: false, until: 0 }); return m; };
   const build = () => { items = layout(cam.x, cam.y, w, h, PAD); made = { x: cam.x, y: cam.y }; };
   const world = (p) => ({ x: p.x + eye.x, y: p.y + eye.y });
-  /** Noktanın altındaki en öndeki istif */
   const find = (p) => {
     for (let i = items.length - 1; i >= 0; i -= 1) { const it = items[i], dx = Math.abs(p.x - it.x), dy = p.y - it.y, edge = B * (1 - dx / A); if (it.h && dx < A && dy > -it.h - edge && dy < edge) return it; }
     return null;
@@ -29,7 +25,6 @@ function start(canvas) {
     if (Math.abs(cam.x - made.x) > PAD - 40 || Math.abs(cam.y - made.y) > PAD - 40) build();
     tilt.x += (tilt.tx - tilt.x) * ease(4); tilt.y += (tilt.ty - tilt.y) * ease(4); eye.x = cam.x + tilt.x; eye.y = cam.y + tilt.y;
 
-    // Seçim, ışık ve kendiliğinden inen kutular
     const at = pointer && world(pointer); over = at && !drag ? find(at) : null;
     canvas.style.cursor = drag?.moved ? 'grabbing' : over ? 'pointer' : 'grab';
     if (over) mark(over.key);
@@ -68,7 +63,7 @@ function start(canvas) {
       it.h = lift + it.count * (BOX + gap) - gap;
       if (!fill && pick > 0.02) outline(g, lift, it.h, pick);
       g.restore();
-      if (fill) for (let i = 0; i < NEW; i += 1) {   // sırayla iner, kalkarken birlikte yükselip silinir
+      if (fill) for (let i = 0; i < NEW; i += 1) {
         const p = clamp((fill * FILL - i * 0.3) / (FILL - 0.3)), z = t.full ? (1 - bounce(p)) * DROP : (1 - fill) ** 2 * DROP * 0.7, a = t.full ? clamp(p * 6) : fill;
         if (!a) continue;
         g.save(); g.translate(it.x, it.y); g.globalAlpha = a; crate(g, c[it.tints[it.count + i]], it.h + gap + z); g.restore();
@@ -82,7 +77,7 @@ function start(canvas) {
 
   const size = new ResizeObserver(() => {
     const r = canvas.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1);
-    if (!r.width || !r.height) { w = 0; return; }   // telefonda yatayken görsel gizli: çizim durur
+    if (!r.width || !r.height) { w = 0; return; }
     zoom = Math.max(0.72, Math.max(r.width, r.height) / VIEW);
     w = r.width / zoom; h = r.height / zoom; k = zoom * dpr; canvas.width = Math.round(r.width * dpr); canvas.height = Math.round(r.height * dpr);
     build(); if (!t0) { t0 = performance.now(); light.x = -w * 0.2; } wake();
@@ -100,7 +95,7 @@ function start(canvas) {
   };
   const up = (e) => {
     if (!drag || drag.id !== e.pointerId) return;
-    if (drag.moved) { if (performance.now() - drag.at > 90) { cam.vx = 0; cam.vy = 0; } }   // durup bırakınca kaymaz
+    if (drag.moved) { if (performance.now() - drag.at > 90) { cam.vx = 0; cam.vy = 0; } }
     else { const it = find(world(spot(e))); if (it) { const m = mark(it.key); m.full = !m.full; m.until = 0; if (m.full) waves = [...waves.slice(-2), { x: it.x, y: it.y, at: performance.now() + 620 }]; } }
     drag = null; if (e.pointerType !== 'mouse') pointer = null;
   };

@@ -1,9 +1,8 @@
 import { useSyncExternalStore } from 'react';
 import { DEFAULT_PALETTE, PALETTES, paletteOf } from '../data/palettes';
 
-// KULLANICI TERCİHLERİ (yalnız bu tarayıcıda) ve renk temasının belgeye uygulanması.
 const KEY = 'tyrostock.prefs.v1';
-const DEFAULTS = { accent: DEFAULT_PALETTE, sidebarHidden: false, pageSize: 100, columns: {} };   // columns: {tablo: [kolon sırası]}
+const DEFAULTS = { accent: DEFAULT_PALETTE, sidebarHidden: false, pageSize: 100, columns: {} };
 export const PAGE_SIZES = [25, 50, 100, 250, 500];
 
 const read = () => {
@@ -16,11 +15,10 @@ const read = () => {
   } catch { return { ...DEFAULTS }; }
 };
 let state = read();
-let pinned = false;   // giriş ekranı kişinin temasını değil her zaman Aurora'yı giyer (ailedeki ortak kural)
+let pinned = false;
 const subs = new Set();
 
 const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)).join(' ');
-// Logodaki "stock" yazısı temanın geçişini giyer; beyazda okunmayacak kadar açık tonlar temanın kendi içinde koyulaşır (orta ton → koyu ton, uçlar → orta ton)
 const light = (c) => { const [r, g, b] = c.map((v) => (v / 255 <= 0.03928 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4)); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
 const readable = (h, toward) => {
   const a = rgb(h).split(' ').map(Number), d = Array.isArray(toward) ? toward : rgb(toward).split(' ').map(Number); let c = a;
@@ -46,10 +44,9 @@ apply();
 export const getPrefs = () => state;
 export function setPrefs(patch) {
   state = { ...state, ...patch };
-  try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { /* depolama kapalı */ }
+  try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {   }
   apply(); subs.forEach((f) => f());
 }
 const subscribe = (f) => { subs.add(f); return () => subs.delete(f); };
 export const usePrefs = () => useSyncExternalStore(subscribe, getPrefs);
-/** Giriş ekranında renk temasını sabitler */
 export function pinPalette(on) { if (on === pinned) return; pinned = on; apply(); }

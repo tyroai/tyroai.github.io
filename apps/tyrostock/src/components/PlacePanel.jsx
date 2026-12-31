@@ -4,7 +4,6 @@ import { fN, fmt, fmtTon, pct } from '../lib/format';
 import { Age, AgingBar, IconBtn, Meter, Seg } from './ui';
 import { OFF_MAP } from './StockMap';
 
-// HARİTA YANI: ülke / şehir sıralaması → tesis ya da depo → Seviye 2 → ürün. Bütün basamaklar ekrandaki filtreyle aynı satırları kullanır.
 const group = (rows, get) => {
   const m = new Map();
   rows.forEach((r) => { const n = get(r) || 'Diğer', o = m.get(n) || { n, q: 0, v: 0, d: 0 }; o.q += r[8]; o.v += r[8] * r[25]; o.d += r[8] * r[27]; m.set(n, o); });

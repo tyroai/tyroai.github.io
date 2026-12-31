@@ -5,10 +5,8 @@ import { isSlow, percentOf } from '../lib/progress';
 import { CrateStack } from './CrateStack';
 import { Icon } from './Icons';
 
-// YÜKLEME EKRANI: büyük yüzde, dolan palet, biten işlerin gerçek sonucu ve ekranı öğreten kısa ipuçları.
 const TIP_MS = 4500, SHOWN = 8;
 
-/** Yumuşak ilerleyen yüzde. `done` olunca kalan bölümü yarım saniyede tamamlar, sonra `onEnd` */
 export function useProgress(jobs, done, onEnd) {
   const first = useRef(null); if (first.current == null) first.current = percentOf(jobs, Date.now());
   const live = useRef({ pct: first.current, done }), input = useRef(null), [pct, setPct] = useState(Math.floor(first.current)), [slow, setSlow] = useState(false);
@@ -24,7 +22,6 @@ export function useProgress(jobs, done, onEnd) {
       raf = requestAnimationFrame(step);
     };
     raf = requestAnimationFrame(step);
-    // Arka plandaki sekmede çizim durur: iş bitmişse beklemeden kapanır
     const hidden = setInterval(() => { if (document.hidden && input.current.done) input.current.onEnd?.(); }, 1000);
     return () => { cancelAnimationFrame(raf); clearInterval(hidden); };
   }, []);
@@ -32,7 +29,6 @@ export function useProgress(jobs, done, onEnd) {
 }
 
 const RANK = { busy: 0, ok: 1, fail: 1, wait: 2 };
-/** jobs: [{ key, label, state, at, want, note }] · action: { label, onClick } */
 export function LoadStage({ title, jobs, done, onEnd, tips, action, unit = 'adım' }) {
   const { pct, slow, live } = useProgress(jobs, done, onEnd), [tip, setTip] = useState(0);
   useEffect(() => { const t = setInterval(() => setTip((n) => n + 1), TIP_MS); return () => clearInterval(t); }, []);
@@ -57,10 +53,8 @@ export function LoadStage({ title, jobs, done, onEnd, tips, action, unit = 'adı
   );
 }
 
-/** İnce şerit: ekranda zaten rakam varken (şirket ekleme, "Gelenleri göster") */
 export function LoadBar({ jobs }) {
   const { pct } = useProgress(jobs, false), busy = jobs.filter((j) => j.state === 'busy').map((j) => j.label);
   return <div className="ld-bar" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} aria-label="Kalan şirketler okunuyor"><b>%{pct}</b><span>{busy.length ? `${busy.slice(0, 3).join(', ')} okunuyor` : 'Bağlanılıyor'}. Toplamlar okunan şirketleri kapsar.</span><i><i style={{ scale: `${pct / 100} 1` }} /></i></div>;
 }
-/** Küçük yüzde: arka planda süren güncelleme (düğme ve üst çubuk) */
 export const LoadPct = ({ jobs }) => <>%{useProgress(jobs, false).pct}</>;

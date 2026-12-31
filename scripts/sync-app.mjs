@@ -15,6 +15,7 @@ import { dirname, extname, join, relative, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
 import { APPS } from "./apps.config.mjs"
 import { DROP_DEPS, TEXT_EXT, transformPath, transformText } from "./sync.config.mjs"
+import { stripComments } from "./strip-comments.mjs"
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..")
 const id = process.argv[2]
@@ -87,6 +88,24 @@ try {
     }
   }
   console.log(`Dönüştürüldü: ${nText} metin, ${nBin} ikili dosya`)
+
+  if (app.stripComments) {
+    let n = 0
+    const skipped = []
+    for (const rel of listFiles(out)) {
+      if (!/\.(m?js|jsx|ts|tsx)$/.test(rel)) continue
+      const f = join(out, rel)
+      const text = readFileSync(f, "utf8")
+      const clean = stripComments(rel, text)
+      if (clean == null) skipped.push(rel)
+      else if (clean !== text) {
+        writeFileSync(f, clean)
+        n++
+      }
+    }
+    if (skipped.length) throw new Error(`Yorumlar ayıklanamadı (dosya çözümlenemedi):\n  ${skipped.join("\n  ")}`)
+    console.log(`Yorumlar ayıklandı: ${n} dosya`)
+  }
 
   // Uygulamaya özel küçük yamalar (dönüşmüş metne): dosyanın tamamını overlay'de dondurmadan demo davranışı.
   // Çıpa bulunamazsa sync durur (kaynak değişmiş demektir).

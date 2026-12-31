@@ -72,7 +72,7 @@ export async function fetchErpData(_account, onStatus, onStep) {
   await Promise.all([
     step('records', 'Stok kayıtları okunuyor...', 1500, rawRecords.length),
     step('projects', 'Projeler okunuyor...', 820, traderMap.size),
-    step('names', 'Traderlar okunuyor...', 560, TRADERS.length),
+    step('names', 'Sorumlular okunuyor...', 560, TRADERS.length),
   ]);
   return { rows: rows.map((r) => [...r]), reportDate, recordCount: rawRecords.length, rawRecords, traderMapSize: traderMap.size, traderNameMapSize: TRADERS.length };
 }

@@ -6,35 +6,30 @@ import { FILTER_INIT, calcFilter, matchFilter, facetsOf, searchRows } from './fi
 import { readStockFile } from './xlsx';
 import { notify } from './notify';
 
-// UYGULAMA DURUMU: satırlar, ortak filtre, ERP bağlantısı ve oturum. Ekranlar yalnız buradan okur.
-//   rows: bütün satırlar · calcRows: hesaba girenler · gRows: hesaba girenler + arama + filtre · rawRows: bütün satırlar + arama + filtre
-// Depolama anahtarları (tyrostock.v10.*) eski sürümle aynıdır: kayıtlı veri ve seçimler korunur.
 const Ctx = createContext(null);
 export const useStock = () => useContext(Ctx);
 
 const load = (key, ok, fallback) => { try { const v = JSON.parse(localStorage.getItem(key)); return ok(v) ? v : fallback; } catch { return fallback; } };
 const save = (key, value) => { try { if (value === null) localStorage.removeItem(key); else localStorage.setItem(key, value); return true; } catch { return false; } };
 
-// Ham Veriler ekranında gösterilen alanlar (onaylı liste)
-/** Yaşlandırma güncellemesinin adımları: ad, birim, ilk seferde beklenen süre (ms) */
-const STEPS = [['date', 'Rapor günü', '', 1500], ['records', 'Stok kayıtları', '', 5500], ['projects', 'Projeler', '', 2000], ['names', 'Traderlar', '', 1200]];
+const STEPS = [['date', 'Rapor günü', '', 1500], ['records', 'Stok kayıtları', '', 5500], ['projects', 'Projeler', '', 2000], ['names', 'Sorumlular', '', 1200]];
 const ERP_KEEP = new Set(['mserp_inventcolorid', 'mserp_closingpricemst', 'mserp_purchlifo', 'mserp_purchpricemst', 'mserp_amountmst', 'mserp_qty', 'mserp_itemname', 'mserp_headerreportdate', 'mserp_companyid', 'mserp_etgproductlevel03name', 'mserp_sfilotid', 'mserp_purchweav', 'mserp_amountsec', 'mserp_itemid', 'mserp_inventsizeid', 'mserp_inventdimension1', 'mserp_etgproductlevel02name', 'mserp_inventlocationid', 'mserp_prodweav', 'mserp_purchfifo', 'mserp_purchpricesec', 'mserp_prodfifo', 'mserp_prodlifo', 'mserp_vesselassignmentid', 'mserp_etgproductlevel01name', 'mserp_inventsiteid', 'mserp_inventsitename', 'mserp_pricesec', 'mserp_companyname', 'mserp_product', 'mserp_closingpricesec', 'mserp_pricemst', 'mserp_etgproductlevel04name', 'mserp_inventbatchid', 'mserp_inventdimension2', 'versionnumber', 'mserp_inventlocationname', 'mserp_traderid', 'mserp_maintraderid', 'mserp_tradername', 'mserp_maintradername']);
 
 export function StockProvider({ children }) {
   const [rows, setRows] = useState(() => demoSnapshot().rows);
   const [search, setSearch] = useState('');
-  const [filter, setFilter] = useState(() => ({ ...FILTER_INIT, ...load('tyrostock.v10.gfilter', (v) => v && typeof v === 'object', {}) }));
-  const [incTransit, setIncTransit] = useState(() => localStorage.getItem('tyrostock.v10.inc_transit') === '1');
-  const [incFark, setIncFark] = useState(() => localStorage.getItem('tyrostock.v10.inc_fark') === '1');
+  const [filter, setFilter] = useState(() => ({ ...FILTER_INIT, ...load('tyrostock.v11.gfilter', (v) => v && typeof v === 'object', {}) }));
+  const [incTransit, setIncTransit] = useState(() => localStorage.getItem('tyrostock.v11.inc_transit') === '1');
+  const [incFark, setIncFark] = useState(() => localStorage.getItem('tyrostock.v11.inc_fark') === '1');
   const query = useDeferredValue(search);
 
   useEffect(() => {
-    if (!save('tyrostock.v10.rows', rows.length ? JSON.stringify(rows) : null)) notify('warn', 'Veri tarayıcıya kaydedilemedi (yer yok). Sayfa yenilenirse yeniden çekmeniz gerekir.');
+    if (!save('tyrostock.v11.rows', rows.length ? JSON.stringify(rows) : null)) notify('warn', 'Veri tarayıcıya kaydedilemedi (yer yok). Sayfa yenilenirse yeniden çekmeniz gerekir.');
   }, [rows]);
-  useEffect(() => { save('tyrostock.v10.gfilter', JSON.stringify(filter)); }, [filter]);
-  useEffect(() => { save('tyrostock.v10.gemini_key', null); }, []);   // kaldırılan sohbetten kalan anahtar tarayıcıda durmasın
-  useEffect(() => { save('tyrostock.v10.inc_transit', incTransit ? '1' : '0'); }, [incTransit]);
-  useEffect(() => { save('tyrostock.v10.inc_fark', incFark ? '1' : '0'); }, [incFark]);
+  useEffect(() => { save('tyrostock.v11.gfilter', JSON.stringify(filter)); }, [filter]);
+  useEffect(() => { save('tyrostock.v11.gemini_key', null); }, []);
+  useEffect(() => { save('tyrostock.v11.inc_transit', incTransit ? '1' : '0'); }, [incTransit]);
+  useEffect(() => { save('tyrostock.v11.inc_fark', incFark ? '1' : '0'); }, [incFark]);
 
   const filterCount = useMemo(() => Object.values(filter).filter(Boolean).length, [filter]);
   const calcRows = useMemo(() => calcFilter(rows, incTransit, incFark), [rows, incTransit, incFark]);
@@ -46,7 +41,6 @@ export function StockProvider({ children }) {
   const DW = useMemo(() => buildDWorld(gRows), [gRows]);
   const resetFilters = useCallback(() => { setFilter(FILTER_INIT); setSearch(''); }, []);
 
-  // ── Oturum ──
   const [auth, setAuth] = useState({ ready: true, account: DEMO_ACCOUNT, busy: false, error: '' });
   useEffect(() => {
     if (!MSAL_ENABLED) return undefined;
@@ -59,9 +53,8 @@ export function StockProvider({ children }) {
     setAuth((a) => ({ ...a, busy: true, error: '' }));
     try { await loginRedirect(); } catch (e) { setAuth((a) => ({ ...a, busy: false, error: e.errorCode === 'user_cancelled' ? '' : 'Giriş tamamlanamadı. Yeniden deneyin.' })); }
   }, []);
-  const signOut = useCallback(async () => { try { await logout(auth.account); } catch { /* yönlendirme sürüyor */ } setAuth((a) => ({ ...a, account: null })); }, [auth.account]);
+  const signOut = useCallback(async () => { try { await logout(auth.account); } catch {   } setAuth((a) => ({ ...a, account: null })); }, [auth.account]);
 
-  // ── ERP ──
   const [erp, setErp] = useState(() => { const { rawRecords: raw, reportDate: date } = demoSnapshot(); return { steps: {}, stage: false, loading: false, status: '', error: '', raw, fields: Object.keys(raw[0]).filter((k) => ERP_KEEP.has(k)), date }; });
   const fetchErp = useCallback(async () => {
     if (!auth.account) { notify('warn', 'ERP verisi çekmek için Microsoft hesabıyla giriş gerekir.'); return; }

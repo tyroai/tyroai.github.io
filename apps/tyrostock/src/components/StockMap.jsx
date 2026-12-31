@@ -4,18 +4,15 @@ import 'maplibre-gl/dist/maplibre-gl.css';
 import { feature } from 'topojson-client';
 import world from '../data/world-110m.json';
 import provinces from '../data/turkey-provinces.json';
+import { COUNTRY_EN } from '../demoWorld';
 import { bandOf } from '../lib/aging';
 import { shortTon } from '../lib/format';
 import { Icon } from './Icons';
 
-// STOK HARİTASI (tyroTrade gemi haritasıyla aynı altlık ve denetimler): ülke ya da il, ortalama stok yaşına (ya da `look`a) göre boyanır; daire miktarla büyür.
-// Altlık haritası alınamazsa (ağ kısıtı) aynı görünüm kendi sınır verimizle çizilir: harita hiçbir zaman boş kalmaz.
 const BASE = 'https://basemaps.cartocdn.com/gl/positron-gl-style/style.json';
-const COUNTRY_EN = { 'Türkiye': 'Turkey', ABD: 'United States of America', Kanada: 'Canada', 'Belçika': 'Belgium', Romanya: 'Romania', Irak: 'Iraq', Gana: 'Ghana', Sudan: 'Sudan' };
-const PROVINCE = { 'Bandırma': 'Balıkesir', 'Adapazarı': 'Sakarya', 'İskenderun': 'Hatay' };   // ilçe adıyla gelen tesis şehirleri
-const VIEW = { world: [[-122, -8], [62, 60]], turkey: [[25.6, 35.6], [45, 42.4]] };
+const PROVINCE = {};
+const VIEW = { world: [[-14, 24], [76, 57]], turkey: [[25.6, 35.6], [45, 42.4]] };
 const LOCALE = { 'CooperativeGesturesHandler.WindowsHelpText': 'Yakınlaştırmak için Ctrl tuşuyla kaydırın', 'CooperativeGesturesHandler.MacHelpText': 'Yakınlaştırmak için ⌘ tuşuyla kaydırın', 'CooperativeGesturesHandler.MobileHelpText': 'Haritayı iki parmakla gezdirin', 'AttributionControl.ToggleAttribution': 'Harita kaynağı' };
-// Tarih çizgisini aşan sınırlar (Rusya, Fiji) harita boyunca uzamasın diye tek yana açılır; Antarktika çizilmez
 const unwrap = (ring) => { const x = ring.map((p) => p[0]); return Math.max(...x) - Math.min(...x) > 180 ? ring.map(([a, b]) => [a < 0 ? a + 360 : a, b]) : ring; };
 const all = feature(world, world.objects.countries);
 const countries = { ...all, features: all.features.filter((f) => f.properties.name !== 'Antarctica').map((f) => ({ ...f, geometry: { ...f.geometry, coordinates: f.geometry.type === 'Polygon' ? f.geometry.coordinates.map(unwrap) : f.geometry.coordinates.map((p) => p.map(unwrap)) } })) };
@@ -24,10 +21,8 @@ const LOCAL_STYLE = {
   sources: { land: { type: 'geojson', data: countries } },
   layers: [{ id: 'sea', type: 'background', paint: { 'background-color': '#e3e8ec' } }, { id: 'land', type: 'fill', source: 'land', paint: { 'fill-color': '#fafaf8' } }, { id: 'land-line', type: 'line', source: 'land', paint: { 'line-color': '#d5d9de', 'line-width': 0.7 } }],
 };
-/** Haritada yeri olmayan toplamlar (gemi, sistem kodu, yurt dışı) yalnız listede durur */
 export const OFF_MAP = new Set(['Diğer', 'Yurtdışı']);
 
-/** Varsayılan görünüm yaşlandırmadır; `look` verilen ekran rengi ve ipucunu kendisi belirler: { color(yer), note(yer) } */
 const AGE = { color: (p) => bandOf(p.a).c, note: (p) => `${shortTon(p.q)} · ort. ${p.a} gün · ${p.fc} tesis` };
 function areasOf(mode, places, look) {
   const acc = {};
@@ -43,7 +38,6 @@ export function StockMap({ mode, places, selected, onSelect, look = AGE }) {
   const areas = useMemo(() => areasOf(mode, shown, look), [mode, shown, look]);
   const latest = useRef(areas); latest.current = areas;
 
-  // Çakışan adlar gizlenir: büyük stok önce yazılır, ötekinin adı üzerine gelince açılır
   const declutter = () => {
     const taken = [];
     pins.current.forEach(({ el }) => { delete el.dataset.compact; });
@@ -67,12 +61,12 @@ export function StockMap({ mode, places, selected, onSelect, look = AGE }) {
     m.on('style.load', () => {
       clearTimeout(slow);
       const layers = m.getStyle().layers, first = layers.find((l) => l.type === 'symbol')?.id;
-      layers.forEach((l) => { if (/^place_(country|continent|state|city|capital|town)/.test(l.id)) m.setLayoutProperty(l.id, 'visibility', 'none'); });   // yer adını kendi etiketimiz yazar
+      layers.forEach((l) => { if (/^place_(country|continent|state|city|capital|town)/.test(l.id)) m.setLayoutProperty(l.id, 'visibility', 'none'); });
       m.addSource('areas', { type: 'geojson', data: latest.current });
       m.addLayer({ id: 'areas-fill', type: 'fill', source: 'areas', paint: { 'fill-color': ['get', 'color'], 'fill-opacity': ['case', ['==', ['get', 'place'], ''], 0, 0.26] } }, first);
       m.addLayer({ id: 'areas-line', type: 'line', source: 'areas', paint: { 'line-color': ['case', ['==', ['get', 'place'], ''], '#c9ced6', ['get', 'color']], 'line-width': ['case', ['==', ['get', 'place'], ''], 0.5, 1], 'line-opacity': 0.7 } }, first);
       m.addLayer({ id: 'areas-on', type: 'line', source: 'areas', filter: ['==', ['get', 'place'], '—'], paint: { 'line-color': ['get', 'color'], 'line-width': 2.2 } }, first);
-      m.once('idle', () => box.current?.querySelector('.maplibregl-ctrl-attrib')?.classList.remove('maplibregl-compact-show'));   // kaynak bilgisi «i» düğmesinde durur
+      m.once('idle', () => box.current?.querySelector('.maplibregl-ctrl-attrib')?.classList.remove('maplibregl-compact-show'));
       setReady((n) => n + 1);
     });
     m.on('click', 'areas-fill', (e) => { const p = e.features?.[0]?.properties.place; if (p) pick.current(p); });

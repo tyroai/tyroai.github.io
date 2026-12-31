@@ -1,9 +1,3 @@
-// ═══════════════════════════════════════════════════════════════════════════
-// RENK TEMALARI: "Aurora" (tyro Stock'un kendi rengi, varsayılan) + tyro care'in yeşili + tyro web'in paletleri (adlar, sıra ve renkler aynı).
-//   swatch : seçicideki noktalar        from · via · to : renk geçişi (avatar, selamlama)
-//   ink : yazı, bağlantı (beyazda ≥ 4,5:1)   deep : büyük sayılar   chart : çubuk dolgusu   logo : işaretin üç tonu (ana · gölge · kıvrım)
-//   accent · btn · create · text : yalnızca ötekilerden ayrılan paletlerde yazılır
-// ═══════════════════════════════════════════════════════════════════════════
 export const DEFAULT_PALETTE = "aurora";
 export const PALETTES = [
   { id: "aurora", name: "Aurora", swatch: ["#2dd4a0", "#3b82f6", "#8b5cf6"], from: "#12a880", via: "#3b82f6", to: "#8b5cf6", deep: "#1f2a6b", ink: "#4649d1", btn: "#4f52e0", accent: "#6366f1", chart: "#4f7df3",

@@ -21,11 +21,10 @@ import { StatusReport } from './screens/StatusReport';
 import { StockReport } from './screens/StockReport';
 import { StatusProvider } from './lib/statusStore';
 
-const Home = lazy(() => import('./screens/Home').then((m) => ({ default: m.Home })));   // harita bileşeni ayrı pakette
+const Home = lazy(() => import('./screens/Home').then((m) => ({ default: m.Home })));
 const StatusBoard = lazy(() => import('./screens/StatusBoard').then((m) => ({ default: m.StatusBoard })));
-const FILL = new Set(['erp', 'raw', 'stock', 'stok-durumu', 'stok-karsilastirma']);   // tablo sayfaları: tablo kendi içinde kayar
+const FILL = new Set(['erp', 'raw', 'stock', 'stok-durumu', 'stok-karsilastirma']);
 
-/** Adres: ?sayfa=risk&bolum=… Geri / ileri düğmesi çalışır; giriş dönüşü (#code=…) bozulmaz */
 const readUrl = () => { const p = new URLSearchParams(window.location.search); return { id: pageOf(p.get('sayfa')).id, section: p.get('bolum') || '' }; };
 function useRoute() {
   const [at, setAt] = useState(readUrl);
@@ -57,8 +56,7 @@ function NoData({ go }) {
   );
 }
 
-const TIPS = ['Ctrl+K ile ürün, tesis ya da trader arayabilirsiniz.', 'Haritada ülkeden şehre, oradan depoya inebilirsiniz.', 'Kırılım Raporu Excel ve PDF olarak iner.', 'Risk Radarı en eski ve en büyük stokları öne çıkarır.'];
-/** Yaşlandırma verisi çekilirken sayfanın üstünü kaplar; istenirse arka plana alınır */
+const TIPS = ['Ctrl+K ile ürün, tesis ya da sorumlu arayabilirsiniz.', 'Haritada ülkeden şehre, oradan depoya inebilirsiniz.', 'Kırılım Raporu Excel ve PDF olarak iner.', 'Risk Radarı en eski ve en büyük stokları öne çıkarır.'];
 function ErpStage() {
   const { erp, jobs, hideStage } = useStock(), box = useRef(null);
   useEffect(() => { box.current?.focus({ preventScroll: true }); return () => document.getElementById('ts-main')?.focus({ preventScroll: true }); }, []);
@@ -76,7 +74,7 @@ function Shell() {
     if (at.id === 'profile') return <Profile section={at.section} go={(x) => go('profile', x)} />;
     if (at.id === 'yardim') return <Help section={at.section} go={(x) => go('yardim', x)} open={go} />;
     if (at.id === 'raw') return <RawData />;
-    if (page.area === 'status') return { 'stok-panosu': <StatusBoard />, 'stok-durumu': <StatusReport />, 'stok-karsilastirma': <StatusCompare /> }[at.id];   // kendi sorgusu var, yaşlandırma verisini kullanmaz
+    if (page.area === 'status') return { 'stok-panosu': <StatusBoard />, 'stok-durumu': <StatusReport />, 'stok-karsilastirma': <StatusCompare /> }[at.id];
     if (!s.rows.length) return <NoData go={go} />;
     if (at.id === 'erp') return <ErpData />;
     if (none) return <Empty icon="filter" title="Bu seçimle eşleşen stok yok">Aramayı ya da filtreyi gevşetin.<span className="sx-empty-acts"><Btn onClick={s.resetFilters}>Seçimleri temizle</Btn></span></Empty>;

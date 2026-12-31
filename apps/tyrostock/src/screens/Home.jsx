@@ -7,7 +7,6 @@ import { StockMap } from '../components/StockMap';
 import { Delta, TrendPanel } from '../components/TrendPanel';
 import { AgingBar, AgingLegend, Card, Info, Meter, Seg } from '../components/ui';
 
-// YAŞLANDIRMA PANOSU (açılış sayfası): tek özet kartı (her gösterge eğilimini açar) · harita ve yer paneli · yaş dağılımı ve tesis türleri
 export function Home() {
   const { D, DW, gRows } = useStock();
   const [mode, setMode] = useState('world'), [place, setPlace] = useState(null), [metric, setMetric] = useState(null);

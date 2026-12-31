@@ -6,7 +6,6 @@ const MicrosoftLogo = () => <svg width="20" height="20" viewBox="0 0 21 21" aria
 export const Lockup = () => <div className="lg-brand"><BrandWord height={30} /></div>;
 export const Copyright = () => <footer className="lg-foot"><p translate="no">© {new Date().getFullYear()} Powered by TYRO Tech · tyro Stock</p></footer>;
 
-// GİRİŞ EKRANI: solda başlık ve tek Microsoft düğmesi (yazılar tyro ailesiyle aynı), sağda fareye tepki veren depo sahası
 export function Login({ busy, error, ready, onEnter }) {
   return (
     <div className="lg lg-split">

@@ -4,7 +4,6 @@ import { fN } from '../lib/format';
 import { useStock } from '../lib/store';
 import { Btn, Combo, Drawer, Switch } from './ui';
 
-// ORTAK SÜZGEÇ: bütün ekranlara uygulanır ve tarayıcıda hatırlanır. ERP Veriler'de seçenekler bütün satırlardan gelir.
 export function FilterPanel({ allRows, onClose }) {
   const { rows, calcRows, gRows, rawRows, query, filter, setFilter, filterCount, resetFilters, incTransit, setIncTransit, incFark, setIncFark } = useStock();
   const opts = useMemo(() => facetsOf(searchRows(allRows ? rows : calcRows, query), filter), [allRows, rows, calcRows, query, filter]);

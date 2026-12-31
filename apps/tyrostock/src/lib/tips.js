@@ -1,6 +1,3 @@
-// İPUCU KATMANI: uzun açıklama sayfada yer kaplamaz, «i» simgesinin (ui.jsx `Info`) kutusunda çıkar.
-//   Metin sayfada gizli durur (ekran okuyucu aria-describedby ile okur); burada kopyası tek kutuda gösterilir. Aynı kutu `data-tip` taşıyan öğelerin kısa ipucunu da gösterir.
-//   Açılış: üzerine gelmek · klavye odağı · dokunmak (sabitler). Kapanış: uzaklaşmak · dışarı tıklamak · kaydırmak · Esc.
 const GAP = 8, EDGE = 12;
 
 export function installTips(doc = document) {
@@ -13,9 +10,9 @@ export function installTips(doc = document) {
   const place = () => {
     const r = el.getBoundingClientRect(), w = box.offsetWidth, h = box.offsetHeight, vw = doc.documentElement.clientWidth, vh = window.innerHeight;
     let left, top;
-    if (el.hasAttribute('data-tip')) {                                  // grafik işareti: tam üstünde, ortalı
+    if (el.hasAttribute('data-tip')) {
       left = r.left + r.width / 2 - w / 2; top = r.top - GAP - h; if (top < EDGE) top = r.bottom + GAP;
-    } else {                                                            // «i»: önce yanda, yer yoksa altında ya da üstünde
+    } else {
       const side = r.right + GAP, fits = side + w <= vw - EDGE;
       left = fits ? side : r.left - 10; top = fits ? r.top - 10 : r.bottom + GAP + h <= vh - EDGE ? r.bottom + GAP : r.top - GAP - h;
     }
@@ -49,7 +46,6 @@ export function installTips(doc = document) {
   doc.documentElement.addEventListener('pointerleave', () => { if (!pinned) close(); });
   doc.addEventListener('focusin', (e) => { const b = info(e.target) || e.target.closest?.('[data-tip]'); if (b && e.target.matches(':focus-visible')) open(b); });
   doc.addEventListener('focusout', () => { if (!pinned) close(); });
-  // Yakalama aşamasında: «i» bir düğmenin ya da kartın içindeyse onu tetiklemez
   window.addEventListener('click', (e) => {
     const b = info(e.target);
     if (b) { e.preventDefault(); e.stopPropagation(); if (el === b && pinned) close(); else open(b, true); } else if (el && !box.contains(e.target)) close();

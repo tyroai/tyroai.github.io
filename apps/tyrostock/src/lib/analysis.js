@@ -2,7 +2,6 @@ import { BANDS, BK, FACILITY_TYPES, bucketOf } from './aging';
 import { fmt, fmtTon, fN, pct } from './format';
 import { gGrp } from './stock';
 
-// EKRAN HESAPLARI: Risk Radarı ve İçgörüler. Miktar kg, değer = miktar × birim fiyat $, yaş = miktar ağırlıklı PurchFIFO.
 export const emptyAg = () => Object.fromEntries(BK.map((b) => [b.k, 0]));
 export function groupRows(rows, get) {
   const m = new Map();
@@ -41,7 +40,6 @@ export function insightsOf(rows, D) {
   const byAge = [...D.f].sort((a, b) => b.a - a.a), worst = byAge[0], best = byAge[byAge.length - 1];
   const oldGrp = [...named].sort((a, b) => b.a - a.a)[0], oldComp = [...comps].sort((a, b) => b.a - a.a)[0];
 
-  // tone: critical · warn · info · ok
   const findings = [];
   const say = (tone, icon, t, d) => findings.push({ tone, icon, t, d });
   if (critPct > 5) say('critical', 'alert', 'Kritik yaşlanma', `Toplam stoğun ${pct(critPct)} kadarı 365 günden eski. Değeri $${fmt(critVal)}; acil değerlendirme gerekir.`);
