@@ -59,6 +59,13 @@ export function arrange({ by, tight }, D = now()) {
   }
   return { rows: [...rows, ...last], groups }
 }
+/** Sıralı yerleri en az `gap` arayla, olabildiğince az oynatarak dizer: dar satırlarda adlar üst üste binmez */
+export function spread(ys, gap) {
+  const heaps = [], out = []
+  ys.forEach((y, i) => { let b = { z: y - i * gap, n: 1 }; while (heaps.length && heaps.at(-1).z / heaps.at(-1).n > b.z / b.n) { const a = heaps.pop(); b = { z: a.z + b.z, n: a.n + b.n } } heaps.push(b) })
+  for (const b of heaps) for (let k = 0; k < b.n; k++) out.push(b.z / b.n + out.length * gap)
+  return out
+}
 /** Dizilişi yüksekliğe yay → { unit, y: Map(satır → merkez), height } */
 export function place(rows, { top, bottom, min, max }) {
   const total = rows.reduce((s, r) => s + r.size + r.gap, 0) || 1, unit = Math.min(max, Math.max(min, (bottom - top) / total)), height = total * unit

@@ -38,8 +38,10 @@ const ROPE = [-2, 13]
 export function ropeLayout(w, h, D) {
   const tight = w < 620, ids = [...new Set(D.bulges().map((b) => b.p))].slice(0, 4), calm = ids.length === 0
   if (calm) ids.push(...[...D.people()].sort((a, b) => b.occupancy - a.occupancy).slice(0, 3).map((p) => p.id))
-  const x = linear(ROPE, [tight ? 58 : 150, w - (tight ? 14 : 60)]), top = h * (tight ? 0.22 : 0.25), bot = h - (tight ? 175 : 150), gap = (bot - top) / ids.length
-  return { ids, calm, x, y: (i) => top + gap * (i + 0.5), half: Math.min(gap * 0.23, 44), orb: { x: x(NOW), y: top + gap * (ids.length > 1 ? Math.ceil(ids.length / 2) : 0.98) } }
+  // Kısa ekranda ipler incelir, araları açılır: yüzde üstteki ipe değmez
+  const low = !tight && h < 700
+  const x = linear(ROPE, [tight ? 58 : 150, w - (tight ? 14 : 60)]), top = h * (tight ? 0.22 : low ? 0.23 : 0.25), bot = h - (tight ? 175 : low ? 138 : 150), gap = (bot - top) / ids.length
+  return { ids, calm, x, y: (i) => top + gap * (i + 0.5), half: Math.min(gap * (low || tight ? 0.195 : 0.23), 44), row: gap, orb: { x: x(NOW), y: top + gap * (ids.length > 1 ? Math.ceil(ids.length / 2) : 0.98) } }
 }
 export function paintRopes(g, w, h, P, q, D) {
   const L = ropeLayout(w, h, D), { x, half } = L, a = x(ROPE[0]) - 60, b = w + 10, X0 = x(NOW), y0 = L.y(0) - half * 1.5, y1 = L.y(L.ids.length - 1) + half * 1.5, ray = g.createLinearGradient(0, y0, 0, y1)

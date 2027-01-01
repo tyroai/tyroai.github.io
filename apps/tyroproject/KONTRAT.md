@@ -34,18 +34,32 @@ Sabit: `TEAM` / `MEMBER.get(id)` `{ id, i, name, first, role, dept, unit:"BT"|"�
 | `D.budget(pr)` | `{ cap, spent, ahead, eac, over, ratio, used, buys:[{w,v,name}], weeks:[{w, plan, spent|null, ahead|null}] }` (birikimli ₺) |
 | `D.risk(pr)` | `{ v 0..1, tone, parts:[{ id, label, weight, x, v, text, people? }] }` |
 | `D.gap(pr)` | sahipsiz iş: `{ skill, w0, w1, pct, need, room:[…], short, ratio, best (hafta), pool }` ya da null · `D.gapFix(pr)` yeni durum |
-| `D.stone(id)` / `D.stones()` | ham taş + `{ w, first, slips, slipDays, done, p50, p80, late, tone, before/after:[{id,lag,room}] }`; room eksi = çakışma |
+| `D.stone(id)` / `D.stones()` | ham taş + `{ w, first, slips, slipDays, done, p50, p80, late, risk, tone, before/after:[{id,lag,room}] }`; room eksi = çakışma |
+| `D.atRisk()` | **kayabilecek taşlar**: önündeki `SOON` (45) günde ve yetişmeme olasılığı yarıdan çok (`risk`). Büyük rakam, süzgeç, kırmızı halka, kırmızı bayrak, menü sayısı, Sor ve Excel yalnız bu kümeyi okur |
 | `D.impact(id,d)` | taş d'ye konsa oynayanlar `[{ id, from, to }]`, ilki kendisi; ~1 ms, sürüklerken çağır |
 | `D.bonds()` · `D.chain(pr)` · `D.downstream(pr)` · `D.slipLog()` | bağlar, bitişi belirleyen taş zinciri, bekleyen projeler, kayma geçmişi |
 | `D.sim().get(taşId)` | taşın deneme günleri (240, sıralı): Taşlar'ın dağılımı ve merceği buradan okur, imza değişmesin |
 | `D.broken()` | izinle kopan yol `[{ leave, p, pr, k, segs, w0, w1, share, days, waits:[{pr,stone,days}] }]` |
-| `D.totals()` | başlık rakamları `{ active, waiting, done, people, occupancy, squeezed, bulges, overWeeks, freeHours, late, risky, cap, spent, eac, stones30, slipped, open }` |
+| `D.totals()` | başlık rakamları `{ active, waiting, done, people, occupancy, squeezed, bulges, overWeeks, freeHours, late, risky, cap, spent, eac, atRisk, slipped, open }` |
 
 Kayma (`slips`, `slipDays`, `slipLog`) yalnız ileri giden kararı sayar (`slipsOf`); aynı gün içindeki ardışık taşımalar tek karardır, ilk tarihe dönülürse iz kalmaz. Proje ve taşta geç kalma tonu: 0,5 üstü `bad`, 0,3 üstü `warn`. Bütçe aşımı her yerde `budget.bust` (tavanın binde beş üstü).
 tone: `good` `warn` `bad` `off`. Yakın ufuk her yerde `NEAR` = 12 hafta.
 `signals(D.s)` → TYRO bulguları `[{ id, kind:"sikisan"|"kopan"|"kapasite"|"kayan", tone, page, light, text, brief:[ad, olgu], p?, pr?, stone?, w0?, w1?, fix:{ label, done, apply(durum), moves? }|null }]`. Sunum'un kararları da buradan. `brief` Sunum'da görünen iki kısa satırdır, `text` ipucunda kalır.
 
 Sıkışmanın rengi her ekranda aynı kordur: Tezgâh `loom/ember.js`, Ekip `motif/spool.js`, Sunum `Deck.paint.js` içindeki `ember`. Açılış da ortaktır: ışık küreden yürür, sahne önünden geçtikçe görünür (`ember.js` → `dawn`, `Milestones.paint.js` → `dawn`), 1,4 saniyeyi aşmaz. Sunum 2 `Deck.cloth.js`: şeridin eni kişinin payı, atkının sıklığı doluluk, aradan geçen ışık boş kapasite.
+
+## Ekranların ortak kuralları
+- **Büyük rakam** kitteki `Hero` ve `.ty-big` ile yazılır: sayfa değişince ne yeri ne boyu oynar. Yer sıkışıksa enstrüman itilir, rakam küçülmez (Tezgâh'ın ekseni ve Ekip'in hafta cetveli yerini rakamın boyundan hesaplar).
+- **Taşlar**: bayraklar önce kayabilecek taşlara gider, yer kalırsa en çok kayan ve sıradaki taşlara (`Milestones.flags.js` → `hoist`: direk ve yazı çakışmaz, rakamın bölgesine girmez). Kırmızı halkanın dolan kısmı kayma olasılığı (`paintRisk`); geçmişe sarınca ve Sunum'da halka yoktur. Süzgeç `hepsi | risk | kaydi`.
+- **Sunum'un taş sahnesi**: çizim başlıktaki taşı anlatır (`River star`): öteki projeler soluklaşır, bayraklar o taşın eski sözleri ve bugünkü sözüdür, rakam iki direğin arasındaki ölçü çizgisine yazılır.
+- **Sor**: ekranda yazan her sayının kendi sorusu ve çizimi vardır (sıkışan, geç kalabilecek, doluluk, kişi, kayabilecek taş); soru dönem ya da beceri taşıyorsa sayı ona göre hesaplanır. Yeni bir büyük rakam eklenirse `ask.jsx` de onu bilmelidir.
+- **Ekip** (`motif/racks.js`): herkes her zaman raftadır. Ad sığmıyorsa önce aralık daralır, sonra bir raf daha açılır (bir hafta 13 pikselin altına inmeden), en son ad gizlenir, yüz kalır. Mercek açılınca kimse raf değiştirmez, yalnız sıklaşır.
+- **Tezgâh adları**: dar satırlarda adlar `spread` ile en az 13,5 piksel (telefonda 12) açılır. Ad sütununa parmakla dokunmak en yakın üç kişiyi büyüteçte açar (`Loupe.jsx`): kaydır, bırak ya da büyüyen ada dokun. Satırlar zaten 30 pikselden aralıklıysa kişi doğrudan açılır. Fare ve klavyede adın düğmesi doğrudan açar. Sahipsiz bir kişi değildir, büyüteci açmaz; basılı tutunca ipucu söyler.
+- **Dar duvar** (Projeler, dikey tablet ve yan tutulan telefon): 800 pikselin altında (`data-slim`) zaman ekseni büyük rakamın altına çekilir, kilimler açılır. Biten kilim, altındakinin adına en az 62 piksel yer kalıyorsa onun üstüne asılır.
+- **Alçak pencere** (kitin 560 piksel sınırı): Tezgâh'ta tekerlek ve parmak önce kumaşı, kumaş bitince sayfayı kaydırır; rıhtıma hep ulaşılır. Ekip'te raf sayısını pencerenin boyu değil adlar belirler, sayfa kayar.
+- **Önizleme**: işi verenin adı koyu, devralanın adı ışık renginde; devralanın adından ipliğin konacağı yere ışıktan bir çizgi yürür. Büyük rakam uygulanınca kalacak sayıyı da yazar (4 → 3), tek kişilik öneride de. Telefonda rıhtım tek el değişiminde "Kerem → Defne" yazar, çoksa yalnız sayıyı.
+- **Bitiş tarağı** (`motif/Comb.jsx`): üç nokta `p50` Yarı yarıya, `p80` Olası bitiş, `p90` Onda dokuz. "En geç" denmez, hesap öyle bir söz vermiyor. Proje merceğinde risk sayı değil, üç telli işaret ve tek sözcük (Yolunda, Dikkat, Riskli); yüzdesi dökümde.
+- **Tur** (`state/tour.jsx` → `tourOf(sayfa, D, telefon)`): her sayfa kendini anlatır, en çok 4 adım, sen diliyle. Sahnede karşılığı olmayan adım (kabarma ya da riskli taş yoksa) düşer.
 
 ## Eylemler (hepsi kaydeder, bildirim + "Geri al" verir; geri alma işlevi döndürür, değişiklik yoksa null)
 ```js
@@ -70,7 +84,7 @@ Renk: `yarn(pr)` CSS/SVG, `ink(pr, tema)` tuval `{ base, hi, lo, rgb }`. Renk = 
 Sayfa bileşenleri varsayılan dışa aktarım; `pick` (açık öğe) ve Sunum'da `at` (1-6) alır. Mercekler `{ id, onClose }` alır ve `<Lens open …>` döndürür. Taş merceği gerekiyorsa `Milestones` kendi içinde açar. `tezgah` ve `sunum` tam boy (`fit`): kayacaksa içeride `height:100%; overflow:auto`. Geri alma (⌘Z, ⌘⇧Z) `App.jsx`'te tek yerden bağlıdır, sayfalar ayrıca bağlamaz; ⌘K ve T kabuktadır. Excel her yerden `actions.excel()` ile iner.
 
 ## Işık hedefleri (`data-light` ya da `lightTarget`)
-Tezgâh: `tezgah, bugun, dengele, kisi-<id>, kabarma-<id>` (kabaran haftalar), `proje-<id>` (ipliğin görünen kısmı) · Projeler: `proje-<id>` · Ekip: `kisi-<id>` · Taşlar: `tas-<id>`. Satır ekran dışındaysa hedef işlevi önce satırı görünür kılar.
+Tezgâh: `tezgah, bugun, kabarma, dengele, kisi-<id>, kabarma-<id>` (kabaran haftalar), `proje-<id>` (ipliğin görünen kısmı) · Projeler: `proje-<id>` · Ekip: `kisi-<id>, haftalar, doluluk` · Taşlar: `tas-<id>, irmak` (kendine bağlı taşı olan ilk taş), `gun` (küre) · Sunum: `kumanda`. Satır ekran dışındaysa hedef işlevi önce satırı görünür kılar.
 
 ## Dosya sahipliği ve CSS öneki
 | Paket | Dosyalar | Önek |

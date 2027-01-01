@@ -7,9 +7,9 @@ import FolderLibraryIcon from "@hugeicons/core-free-icons/FolderLibraryIcon"
 import LayerAddIcon from "@hugeicons/core-free-icons/LayerAddIcon"
 import RefreshIcon from "@hugeicons/core-free-icons/RefreshIcon"
 import UndoIcon from "@hugeicons/core-free-icons/UndoIcon"
-import { Face, go, money, pct, startOver, toast } from "@tyro/ui"
-import { LAST, MEMBER, PORTFOLIO, SKILLS, TEAM, actions, addLeave, derive, focusProject, now, openPerson, openProject, openStone, parse, plan, scene, shiftProject, view, when } from "./index.js"
-import { Cloths, Finish, Free, Hot, Risk, Spend, Stretch } from "../loom/Answers.jsx"
+import { Face, Num, go, money, pct, startOver, toast } from "@tyro/ui"
+import { LAST, MEMBER, NEAR, PORTFOLIO, SKILLS, SOON, TEAM, actions, addLeave, derive, focusProject, now, openPerson, openProject, openStone, parse, plan, scene, shiftProject, view, when } from "./index.js"
+import { Cloths, Crowd, Finish, Free, Hot, Reel, Rings, Risk, Spend, Stretch } from "../loom/Answers.jsx"
 import { offer } from "../loom/offer.js"
 
 const COUNT = { bir: 1, iki: 2, uc: 3, dort: 4, bes: 5, alti: 6, sekiz: 8 }
@@ -18,6 +18,8 @@ const lengthOf = (f) => { const m = f.match(/(\d+|bir|iki|uc|dort|bes|alti|sekiz
 const lit = (pr) => () => { if (scene.get().pr !== pr) focusProject(pr) }
 const balanceIt = () => { go("tezgah"); setTimeout(() => offer(), 60) }
 const first = (p) => MEMBER.get(p).first
+/** Cümle içinde beceri: "React bilen", "arka uç bilen" */
+const knows = (k) => `${/^[A-Z]{2}|^React/.test(SKILLS[k]) ? SKILLS[k] : SKILLS[k].toLocaleLowerCase("tr")} bilen`
 
 /** İzne çıkarsa: kim beklemeye başlar */
 function away(D, x) {
@@ -46,13 +48,31 @@ function finish(D, x) {
   return {
     visual: <Finish D={D} pr={x.pr} />,
     text: f.done ? `${p.name} ${when(f.end)} günü bitti.` : `Büyük olasılıkla ${when(f.p50)} ile ${when(f.p90)} arası; geç kalma ${pct(f.late)}.`,
-    light: [{ before: () => { go("tezgah"); lit(p.id)() }, at: `proje-${p.id}`, text: f.done ? `${p.name} burada dokundu.` : `${p.name}: söz ${when(f.end)}.` }],
+    light: [{ before: () => { go("tezgah"); lit(p.id)() }, at: `proje-${p.id}`, text: f.done ? `${p.name} burada bitti.` : `${p.name}: söz ${when(f.end)}.` }],
     actions: [{ label: "Projeyi aç", run: () => openProject(p.id) }],
   }
 }
 function risky(D) {
   const top = [...D.live()].sort((a, b) => b.risk.v - a.risk.v).slice(0, 5)
   return top[0] && { visual: <Risk rows={top} />, text: `En riskli proje ${top[0].name}: geç kalma olasılığı ${pct(top[0].finish.late)}.`, light: [{ before: () => { go("tezgah"); lit(top[0].id)() }, at: `proje-${top[0].id}`, text: `${top[0].name}, söz ${when(top[0].finish.end)}.` }], actions: [{ label: "Projeyi aç", run: () => openProject(top[0].id) }] }
+}
+/** Doluluk: Ekip sayfasındaki büyük rakam; dönem ya da beceri söylendiyse onun */
+function fullness(D, x) {
+  if (x.period?.out) return free(D, x)
+  const { a, b } = x.period ?? { a: 0, b: NEAR - 1 }, label = x.period ? `${x.period.label}${x.period.date ? " ayında" : ""}` : "On iki haftada", ids = x.skill ? TEAM.filter((m) => m.skills[x.skill]).map((m) => m.id) : null, who = x.skill ? `${knows(x.skill)}ler` : "ekip", v = D.occupancy(a, b, ids)
+  const wide = b - a < 5 ? { a: Math.max(0, a - 3), b: Math.min(LAST, b + 3) } : { a, b }, ws = Array.from({ length: b - a + 1 }, (_, i) => a + i), top = ws.reduce((m, w) => (D.occupancy(w, w, ids) > D.occupancy(m, m, ids) + 1e-4 ? w : m), a)
+  return {
+    visual: <div className="pl-full"><Num className="ty-big" v={v} kind="pct" still /><Reel D={D} {...wide} ids={ids} mark={top} /></div>,
+    text: b > a ? `${label} ${who} ${pct(v)} dolu; en dolu hafta ${when(top * 7)}, ${pct(D.occupancy(top, top, ids))}.` : `${label} ${who} ${pct(v)} dolu.`,
+    light: [{ before: () => go("ekip"), at: "doluluk", text: `On iki haftada ${pct(D.totals().occupancy)}; her makaranın kalınlığı bir kişinin doluluğu.` }],
+    actions: [{ label: "Ekibi aç", run: () => go("ekip") }],
+  }
+}
+/** Kayabilecek taşlar: Taşlar'daki büyük rakamın saydıkları */
+function shaky(D) {
+  const rows = D.atRisk(), t = [...rows].sort((a, b) => b.late - a.late)[0]
+  if (!t) return { visual: null, text: `${SOON} günde kayabilecek taş yok.` }
+  return { visual: <Rings rows={rows.slice(0, 5)} />, text: `${SOON} günde ${rows.length} taş kayabilir; en olası ${t.name}, ${pct(t.late)}.`, light: [{ before: () => go("taslar"), at: `tas-${t.id}`, text: `${t.name}: ${when(t.d)}, kayma ihtimali ${pct(t.late)}.` }], actions: [{ label: "Taşı aç", run: () => openStone(t.id) }] }
 }
 function squeezed(D) {
   const m = new Map(); for (const b of D.bulges()) if (!m.has(b.p)) m.set(b.p, b)
@@ -62,14 +82,14 @@ function squeezed(D) {
 }
 function free(D, x) {
   if (x.period?.out) return { visual: null, text: `Plan ${when(LAST * 7)} haftasında bitiyor; ${x.period.label} için atama yok.` }
-  const { a, b } = x.period ?? { a: 0, b: 3 }, label = x.period ? `${x.period.label} için` : "Dört haftada", rows = D.whoIsFree({ skill: x.skill, a, b, min: 15 }).slice(0, 5), know = x.skill ? `${SKILLS[x.skill]} bilen ` : ""
+  const { a, b } = x.period ?? { a: 0, b: 3 }, label = x.period ? `${x.period.label} için` : "Dört haftada", rows = D.whoIsFree({ skill: x.skill, a, b, min: 15 }).slice(0, 5), know = x.skill ? `${knows(x.skill)} ` : ""
   if (!rows.length) return { visual: null, text: `${label}: ${know}boş kimse yok.` }
   return { visual: <Free D={D} rows={rows} a={a} b={b} />, text: `${label} ${know}en boş kişi ${first(rows[0].p)}.`, light: [{ before: () => go("tezgah"), at: `kisi-${rows[0].p}`, text: `${first(rows[0].p)} burada boş.` }], actions: [{ label: "Kişiyi aç", run: () => openPerson(rows[0].p) }] }
 }
 function slipped(D) {
   const t = D.stones().filter((q) => !q.done && q.slips > 0).sort((a, b) => b.slipDays - a.slipDays), seen = new Set(), rows = t.filter((q) => !seen.has(q.pr) && seen.add(q.pr)).slice(0, 5)
   if (!rows.length) return { visual: null, text: "Kayan taş yok." }
-  return { visual: <Stretch rows={rows.map((q) => ({ id: q.pr, from: q.first, to: q.d }))} />, text: `En çok kayan taş ${PORTFOLIO.find((p) => p.id === rows[0].pr).name}, ${rows[0].name}: ${rows[0].slipDays} gün.`, light: [{ before: () => go("taslar"), at: `tas-${rows[0].id}`, text: `${rows[0].name} ${rows[0].slips} kez kaydı.` }], actions: [{ label: "Taşı aç", run: () => openStone(rows[0].id) }] }
+  return { visual: <Stretch rows={rows.map((q) => ({ id: q.pr, from: q.first, to: q.d }))} />, text: `${t.length} taş kaydı; en çok ${rows[0].name}, ${rows[0].slipDays} gün.`, light: [{ before: () => go("taslar"), at: `tas-${rows[0].id}`, text: `${rows[0].name} ${rows[0].slips} kez kaydı.` }], actions: [{ label: "Taşı aç", run: () => openStone(rows[0].id) }] }
 }
 /** Bütçe: proje sorulduysa o, yoksa tavana en yakın beşi */
 function spend(D, x) {
@@ -96,6 +116,12 @@ function late(D) {
   return { visual: <Stretch rows={rows.slice(0, 5).map((q) => ({ id: q.id, from: q.finish.end, to: q.finish.p80 }))} />, text: `${rows.length} proje geç kalabilir; en olası ${p.name}, ${pct(p.finish.late)}.`, light: [{ before: () => { go("tezgah"); lit(p.id)() }, at: `proje-${p.id}`, text: `${p.name}: söz ${when(p.finish.end)}, olası ${when(p.finish.p80)}.` }], actions: [{ label: "Projeyi aç", run: () => openProject(p.id) }] }
 }
 function count(D) { const t = D.totals(); return { visual: <Cloths rows={D.live()} />, text: `${t.active} proje sürüyor, ${t.waiting} proje sırada, ${t.done} proje bitti.`, actions: [{ label: "Projeleri aç", run: () => go("projeler") }] } }
+/** Ekip kaç kişi: yan çubuktaki sayı, bölüm bölüm */
+function people() {
+  const m = new Map(); for (const t of TEAM) m.set(t.unit, [...(m.get(t.unit) ?? []), t])
+  const teams = [...m].sort((a, b) => b[1].length - a[1].length)
+  return { visual: <Crowd teams={teams} />, text: `Ekip ${TEAM.length} kişi; en kalabalık bölüm ${teams[0][0]}.`, actions: [{ label: "Ekibi aç", run: () => go("ekip") }] }
+}
 function person(D, x) {
   const q = D.person(x.p), b = q.bulges?.[0]
   return { visual: <Free D={D} rows={[{ p: x.p, text: pct(q.occupancy) }]} a={0} b={11} />, text: b ? `${first(x.p)} ${when(b.w0 * 7)} haftasında ${pct(b.peak)} dolu.` : `${first(x.p)} on iki haftada ortalama ${pct(q.occupancy)} dolu.`, light: [{ before: () => go("tezgah"), at: `kisi-${x.p}`, text: `${first(x.p)} bu satırda.` }], actions: [{ label: "Kişiyi aç", run: () => openPerson(x.p) }] }
@@ -108,13 +134,16 @@ function answer(q) {
   if (x.pr && /\bkim(ler|de|in)?\b|ekip/.test(f)) return crew(D, x)
   if (x.pr) { const n = /kay|ertele|otele|gecik/.test(f) && (lengthOf(f) ?? (/(s[ae])\b|(s[ae])( |$)/.test(f) ? 2 : 0)); return n && !D.finish(x.pr).done ? slide(D, x, n) : finish(D, x) }
   if (x.away && !x.p) return leaves(D, x)
-  if (/\bkac (proje|is)\b/.test(f)) return count(D)
   if (/gecik|gec kal|yetis/.test(f) && !x.p) return late(D)
+  if (/\bkay(abil|acak)|\btas.*(risk|tehlike)|(risk|tehlike).*\btas/.test(f) && !x.p) return shaky(D)
   if (/risk|tehlike|sorunlu/.test(f)) return risky(D)
+  if (/\bkac (proje|is)\b/.test(f)) return count(D)
+  if (/dolulu[kg]|(kac|kadar|yuzde) dolu|yuzde kac|\bdolu (mu|muyuz)/.test(f) && !x.p) return fullness(D, x)
   if (/sikis|yogun|kabar|denge|dolu|asiri/.test(f) && !x.p) return squeezed(D)
   if (/\bkay(an|di|iyor|ma)|\btas(lar|i)?\b/.test(f) && !x.p) return slipped(D)
   if (x.p) return person(D, x)
   if (x.free || x.skill || x.period) return free(D, x)
+  if (/\bkac kisi|\bekip(te|imizde)? (kim|kac)/.test(f)) return people()
   return null
 }
 

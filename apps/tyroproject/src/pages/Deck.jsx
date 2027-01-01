@@ -42,7 +42,7 @@ export default function Deck({ at }) {
     <section ref={box} className={`pz-deck ${full ? "ty ty-float" : ""}`} data-full={full || undefined} aria-roledescription="sunum" aria-label={SCENES[i].name} {...touch}>
       <Scene key={SCENES[i].id} i={i} D={D} waiting={waiting} onOrb={setOrb} />
       {orb && <span className="pz-guide" style={{ transform: `translate(${orb.x}px, ${orb.y}px) scale(${orb.s / 168})` }}><Orb size={168} shadow mood={i === N - 1 && !waiting ? "happy" : "idle"} /></span>}
-      <div className="ty-dock pz-remote" role="toolbar" aria-label="Sunum">
+      <div className="ty-dock pz-remote" data-light="kumanda" role="toolbar" aria-label="Sunum">
         <Button kind="ghost" icon={ArrowLeft01Icon} tip="Önceki" tipKey="←" disabled={at === 1} onClick={() => to(at - 1)} />
         <span className="pz-dots">{SCENES.map((s, k) => <button key={s.id} type="button" aria-current={k === i ? "step" : undefined} aria-label={s.name} data-tip={s.name} onClick={() => to(k + 1)}><i /></button>)}</span>
         <Button kind="ghost" icon={ArrowRight01Icon} tip="Sonraki" tipKey="→" disabled={at === N} onClick={() => to(at + 1)} />

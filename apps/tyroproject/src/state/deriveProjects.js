@@ -107,7 +107,7 @@ export function projectSide(D, { memo, lazy }) {
       active: live.filter((p) => p.state === "suruyor").length, waiting: live.filter((p) => p.state === "sirada").length, done: D.projects().length - live.length, people: TEAM.length,
       occupancy: D.occupancy(0, NEAR - 1), squeezed: new Set(b.map((x) => x.p)).size, bulges: b.length, overWeeks: sum(b, (x) => x.w1 - Math.max(0, x.w0) + 1), freeHours: sum(TEAM, (t) => D.room(t.id, 0, NEAR - 1).avg) * NEAR * 0.4,
       late: live.filter((p) => p.finish.late > 0.5).length, risky: live.filter((p) => p.tone === "bad").length, cap: sum(live, (p) => p.budget.cap), spent: sum(live, (p) => p.budget.spent), eac: sum(live, (p) => p.budget.eac),
-      stones30: next.filter((t) => t.d <= TODAY_D + 30).length, slipped: next.filter((t) => t.slips > 0).length, open: D.openSegs().filter((x) => endOf(x) >= 0).length,
+      atRisk: D.atRisk().length, slipped: next.filter((t) => t.slips > 0).length, open: D.openSegs().filter((x) => endOf(x) >= 0).length,
     }
   })
   D.span = [FIRST, LAST]

@@ -33,6 +33,7 @@
 .pz-peak { position: absolute; z-index: 2; display: grid; justify-items: center; gap: 0.25rem; translate: -50% -100%; }
 .pz-peak b { font-size: clamp(1.25rem, 2vw, 2rem); font-weight: 380; line-height: 1; letter-spacing: -0.045em; }
 .pz-peak em { display: flex; gap: 0.1875rem; }
+@media (max-width: 760px), (max-height: 560px) { .pz-peak { grid-auto-flow: column; align-items: center; gap: 0.375rem; } } /* dar ya da alçak ekranda satır arası kısa: noktalar rakamın yanında */
 .pz-peak i { width: 0.4375rem; height: 0.4375rem; border-radius: 99px; box-shadow: 0.5px 1px 1.5px rgb(var(--ty-shade) / 0.3); }
 /* 5 Bütçe */
 .pz-cash { position: absolute; z-index: 2; display: grid; font-size: 0.8125rem; line-height: 1.25; color: var(--ty-ink-3); white-space: nowrap; font-variant-numeric: tabular-nums; }
@@ -76,12 +77,12 @@
 }
 .pz-print :is(.ty-face, .pz-peak i) { box-shadow: none; }
 .pz-print .ty-face { color: oklch(0.34 0.055 var(--hue)); background: radial-gradient(circle at 32% 24%, oklch(0.975 0.012 var(--hue)), oklch(0.88 0.035 var(--hue)) 52%, oklch(0.76 0.05 var(--hue))); }
-:is(.pz-deck[data-full], .pz-print) { --drop: 3.25rem; }
+:is(.pz-deck[data-full], .pz-print) { --drop: 3.25rem; --cash: 4rem; }
 /* Uzaktan okunur: tam ekran ve kâğıtta yazılar büyür */
 :is(.pz-deck[data-full], .pz-print) :is(.pz-end, .pz-cash, .pz-who) { font-size: 1.0625rem; }
 :is(.pz-deck[data-full], .pz-print) .pz-end em { font-size: 1rem; }
 :is(.pz-deck[data-full], .pz-print) :is(.pz-month, .pz-tag, .pz-down) { font-size: 0.875rem; }
-:is(.pz-deck[data-full], .pz-print) .pz-tag b { font-size: 1rem; }
+:is(.pz-deck[data-full], .pz-print) :is(.pz-tag b, .pz-gap) { font-size: 1rem; }
 :is(.pz-deck[data-full], .pz-print) .pz-cash b { font-size: 1.5rem; }
-@media (max-width: 760px) { .pz-deck[data-full] { --drop: 2.5rem; } .pz-deck[data-full] :is(.pz-end, .pz-cash, .pz-who, .pz-tag, .pz-month, .pz-end em, .pz-tag b) { font-size: 0.6875rem; } .pz-deck[data-full] .ty-dock { bottom: 1.25rem; } }
+@media (max-width: 760px) { .pz-deck[data-full] { --drop: 2.5rem; } .pz-deck[data-full] :is(.pz-end, .pz-cash, .pz-who, .pz-tag, .pz-month, .pz-end em, .pz-tag b, .pz-gap) { font-size: 0.6875rem; } .pz-deck[data-full] .ty-dock { bottom: 1.25rem; } }
 

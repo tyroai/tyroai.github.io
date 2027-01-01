@@ -54,7 +54,7 @@ export function Comb({ p, onLook }) {
     <div ref={ref} className="pp-comb" style={{ height: H }}>
       <canvas ref={cv} style={{ width: "100%", height: H }} aria-hidden="true" />
       {W > 0 && ticks.map((d) => <span key={d} className="pp-tick" style={{ left: x(d) }}>{when(d)}</span>)}
-      {W > 0 && [["Yarı yarıya", f.p50], ["Olası bitiş", f.p80], ["En geç", f.p90]].map(([t, d]) => <i key={t} className="pp-mark" data-main={t === "Olası bitiş" || undefined} style={{ left: x(Math.min(d, win[1])) }} data-tip={`${t} ${when(d)}`} />)}
+      {W > 0 && [["Yarı yarıya", f.p50], ["Olası bitiş", f.p80], ["Onda dokuz", f.p90]].map(([t, d]) => <i key={t} className="pp-mark" data-main={t === "Olası bitiş" || undefined} style={{ left: x(Math.min(d, win[1])) }} data-tip={`${t} ${when(d)}`} />)}
       {W > 0 && (
         <button type="button" role="slider" className="pp-oath" data-on={to != null || undefined} style={{ left: x(end) }} aria-label="Söz verilen gün" aria-valuemin={win[0]} aria-valuemax={win[1]} aria-valuenow={end} aria-valuetext={`${when(end)}, geç kalma yüzde ${Math.round(lateAt(p, end) * 100)}`} data-tip={to == null ? "Sözü sürükle" : undefined}
           onPointerDown={(e) => { const b = ref.current.getBoundingClientRect(); drag.current = e.clientX - b.left - x(end); look(end); e.currentTarget.setPointerCapture(e.pointerId) }} onPointerMove={(e) => { if (drag.current != null && e.buttons) look(at(e)) }}

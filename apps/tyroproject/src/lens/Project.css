@@ -5,6 +5,13 @@
 .pp-when small, .pp-part header > span { font-size: 0.75rem; color: var(--ty-ink-3); }
 .pp-when [data-look] .ty-num { color: var(--ty-light-ink); }
 
+.pp-risk { display: inline-flex; align-items: center; gap: 0.4375rem; font-size: 0.75rem; font-weight: 540; white-space: nowrap; color: var(--tone); }
+.pp-risk[data-tone="good"] { --tone: var(--ty-good); }
+.pp-risk[data-tone="warn"] { --tone: var(--ty-warn); }
+.pp-risk[data-tone="bad"] { --tone: var(--ty-bad); }
+.pp-risk svg { flex: none; overflow: visible; fill: none; stroke: var(--ty-ink-4); stroke-width: 1.75; stroke-linecap: round; filter: drop-shadow(0.5px 1px 0.5px rgb(var(--ty-shade) / 0.22)); }
+.pp-risk [data-on] { stroke: var(--tone); stroke-width: 2.25; }
+
 .pp-comb { position: relative; margin: -0.25rem -1.125rem 0 -1.125rem; touch-action: pan-y; }
 .pp-comb > canvas { display: block; }
 .pp-tick { position: absolute; bottom: 0; transform: translateX(-50%); font-size: 0.6875rem; color: var(--ty-ink-3); white-space: nowrap; }

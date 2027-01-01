@@ -6,7 +6,8 @@ import { cloth } from "./weave.js"
 export function Swatch({ id, size = 34, cell = 2 }) {
   const ref = useRef(null), [theme] = useTheme()
   useLayoutEffect(() => {
-    const c = ref.current, dpr = Math.min(2, window.devicePixelRatio || 1), s = Math.round(size * dpr), g = c.getContext("2d"), t = Math.max(3, Math.round(size / 10)) * dpr, n = Math.round((s - t) / t), u = (s - t) / n
+    // Her ekranda iki kat çizilir: bu kadar ince dokuma tek katta kararıyor
+    const c = ref.current, dpr = 2, s = Math.round(size * dpr), g = c.getContext("2d"), t = Math.max(3, Math.round(size / 10)) * dpr, n = Math.round((s - t) / t), u = (s - t) / n
     c.width = c.height = s
     // Zikzak makas
     g.beginPath(); g.moveTo(t / 2, t / 2)

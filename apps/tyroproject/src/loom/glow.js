@@ -1,5 +1,5 @@
 // Dokumanın üstündeki ışık: parlayan proje, önizleme, uçan ve elde tutulan iplik, imleç, eksen, bitiş tahmini.
-import { NOW, PROJECT, at } from "../state/index.js"
+import { FIRST, NOW, PROJECT, at } from "../state/index.js"
 import { fade } from "./tones.js"
 import { dye } from "./paint.js"
 import { strand, threads, yOf } from "./yarn.js"
@@ -77,6 +77,8 @@ function labels(e, a, b) {
     const text = PROJECT.get(s.pr).name, tw = g.measureText(text).width + 12, from = Math.max(e.x(s.w), e.x(NOW) + 14, e.box.left), to = Math.min(e.x(s.w + s.n), e.w - 50)
     if (to - from < tw + 12) continue
     const x = from + Math.min((to - from - tw) / 2, near ? 26 : 60), j = Math.min(s.n - 1, Math.max(0, Math.floor(e.weekf(x + tw / 2)) - s.w)), y = yOf(e, s, j), hh = Math.min(7.5, Math.max(6, h / 2 - 1))
+    // Kaydırılan listede etiket, kumaşın söndüğü kenarda asılı kalmaz
+    if (y > e.h - e.box.bottom - (e.syMax ? 14 : -8) || (e.sy > 0 && y < e.box.top + 8)) continue
     if (put.some((q) => Math.abs(q[1] - y) < 13 && x < q[2] + 6 && x + tw > q[0] - 6)) continue
     seen.add(key); put.push([x, y, x + tw])
     g.globalAlpha = e.dim.get(s.pr) * e.A.get(s.row)
@@ -93,6 +95,16 @@ function beat(e, { x, v }, top, low) {
   for (const [y, hh, al] of [[top, 14, 0.35], [top + 14, low - top - 40, 1], [low - 26, 14, 0.35]]) { g.globalAlpha = al; g.fillRect(x - 190, y, 206, hh) }
   g.restore()
 }
+/** Devralanın satırı: adından ipliğin konacağı yere yürüyen ince ışık. Kabarma satırı itse de göz adı kaybetmez */
+function lead(e, row, w1, y1) {
+  const { g, pal } = e, w0 = Math.max(FIRST, Math.ceil(e.cam.t0)), ys = []
+  for (let w = w0; w < w1; w++) ys.push(e.yc(row, at(w)))
+  if (!ys.length) return
+  const x0 = e.box.left, x1 = e.x(w1), l = g.createLinearGradient(x0, 0, x1, 0), p = spine(e, [...ys, y1], w0)
+  l.addColorStop(0, fade(pal.core, 0.95)); l.addColorStop(0.5, fade(pal.core, 0.5)); l.addColorStop(1, fade(pal.core, 0.85))
+  halo(e, p, 11, 0.5)
+  g.save(); g.beginPath(); g.rect(x0, 0, Math.max(0, x1 - x0), e.h); g.clip(); g.lineWidth = 1.5; g.strokeStyle = l; g.stroke(p); g.restore()
+}
 /** Dengele önizlemesi: ipliğin gideceği yer ışıktan, yolu noktalı */
 function preview(e, pv) {
   const { g, pal } = e
@@ -103,6 +115,7 @@ function preview(e, pv) {
     if (src) { halo(e, spine(e, ya, i0), m.pct * e.k + 10, 0.55); const st = bundle(e, { ys: ya, wx: i0, pct: m.pct }); g.globalAlpha = 0.95; dye(g, e.yarns.get(m.pr), st); g.globalAlpha = 1 }
     const y0 = src ? ya[ya.length >> 1] : yb[0], y1 = yb[yb.length >> 1], x0 = e.x(i0 + m.n / 2), x1 = e.x(m.w1 + m.n / 2), bow = Math.min(64, 18 + Math.abs(y1 - y0) * 0.16)
     g.save(); g.lineCap = "round"; g.setLineDash([0.5, 5.5]); g.lineDashOffset = -e.clock * 0.012; g.lineWidth = 2.4; g.strokeStyle = fade(pal.core, 0.9); g.beginPath(); g.moveTo(x0, y0); g.bezierCurveTo(x0 + bow, y0 + (y1 - y0) * 0.25, x1 + bow, y1 - (y1 - y0) * 0.25, x1, y1); g.stroke(); g.restore()
+    if (m.row1 !== m.row0) lead(e, m.row1, m.w1, yb[0])
     const sp = spine(e, yb, m.w1), gh = bundle(e, { ys: yb, wx: m.w1, pct: m.pct })
     halo(e, sp, m.pct * e.k + 12, 0.7)
     g.save(); g.globalAlpha = 0.5; dye(g, e.yarns.get(m.pr), gh, { hi: 0.6 }); g.restore()

@@ -9,6 +9,8 @@ export const TODAY_D = daysBetween(MONDAY, TODAY)
 export const REST = Math.max(0, 5 - TODAY_D) / 5
 /** Kürenin yatay yeri, hafta biriminde (0..1) */
 export const NOW = TODAY_D / 7
+/** Kayma riskine bugünden kaç gün ileriye bakılır */
+export const SOON = 45
 
 export const at = (w) => w - FIRST
 export const dateAt = (d) => addDays(MONDAY, d)

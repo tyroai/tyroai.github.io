@@ -1,5 +1,5 @@
 /* Projeler duvarı. Işık bugünden aşağı, geleceğe düşer. */
-.pp-wall { height: calc(100dvh - 4.4rem); min-height: 36rem; overflow: hidden; user-select: none; }
+.pp-wall { --post: 11rem; height: calc(100dvh - 4.4rem); min-height: 36rem; overflow: hidden; user-select: none; }
 .pp-rail { position: absolute; z-index: 1; inset: 0; isolation: isolate; }
 /* seçim varken ötekiler tülün arkasında kalır */
 .pp-veil { position: absolute; z-index: 45; inset: 0; pointer-events: none; opacity: 0; background: color-mix(in oklab, var(--ty-paper) 74%, transparent); transition: opacity 320ms; }
@@ -19,21 +19,21 @@
 .pp-kilim[data-flip] .pp-tag { display: flex; gap: 0.5rem; max-width: none !important; padding: 0; transform: none; background: none; font-size: 0.75rem; }
 
 /* zaman */
-.pp-axis { position: absolute; z-index: 2; pointer-events: none; left: 0; top: 0; width: 11rem; height: 100%; font-size: 0.71875rem; color: var(--ty-ink-3); }
+.pp-axis { position: absolute; z-index: 2; pointer-events: none; left: 0; top: 0; width: var(--post); height: 100%; font-size: 0.71875rem; color: var(--ty-ink-3); }
 .pp-axis > span, .pp-axis > b { position: absolute; right: 0; transform: translateY(-50%); font-variant-numeric: tabular-nums; }
 .pp-axis > span[data-year] { color: var(--ty-ink); font-weight: 600; }
+.pp-axis > span { transition: opacity 160ms; }
 .pp-axis > span[data-near] { opacity: 0; }
 .pp-axis > b { right: -0.25rem; padding: 0.125rem 0.375rem; border-radius: 99px; font-weight: 560; color: var(--ty-paper); background: var(--ty-ink); }
 .pp-window { position: absolute; right: -0.875rem; width: 0.25rem; border-radius: 9px; background: var(--ty-light); box-shadow: 0 0 14px 2px var(--ty-light-hi); }
 .pp-now { position: absolute; left: 0; right: 0; bottom: 0; pointer-events: none; }
-.pp-now::before { content: ""; position: absolute; inset: 0; background: radial-gradient(46rem 15rem at 11rem 0, color-mix(in oklab, var(--ty-light-hi) 46%, transparent), transparent), linear-gradient(180deg, color-mix(in oklab, var(--ty-light-hi) 24%, transparent), color-mix(in oklab, var(--ty-light-hi) 8%, transparent) 12rem, transparent 26rem); mask: linear-gradient(90deg, transparent 5rem, #000 14rem); }
-.pp-now::after { content: ""; position: absolute; left: 11rem; right: 0; top: 0; height: 1px; background: linear-gradient(90deg, var(--ty-light), color-mix(in oklab, var(--ty-light) 30%, transparent)); }
-[data-ty-theme="dark"] .pp-now::before { background: radial-gradient(52rem 19rem at 11rem 0, color-mix(in oklab, var(--ty-light) 46%, transparent), transparent), linear-gradient(180deg, color-mix(in oklab, var(--ty-light) 26%, transparent), color-mix(in oklab, var(--ty-light) 7%, transparent) 14rem, transparent 28rem); }
+.pp-now::before { content: ""; position: absolute; inset: 0; background: radial-gradient(46rem 15rem at var(--post) 0, color-mix(in oklab, var(--ty-light-hi) 46%, transparent), transparent), linear-gradient(180deg, color-mix(in oklab, var(--ty-light-hi) 24%, transparent), color-mix(in oklab, var(--ty-light-hi) 8%, transparent) 12rem, transparent 26rem); mask: linear-gradient(90deg, transparent calc(var(--post) - 6rem), #000 calc(var(--post) + 3rem)); }
+.pp-now::after { content: ""; position: absolute; left: var(--post); right: 0; top: 0; height: 1px; background: linear-gradient(90deg, var(--ty-light), color-mix(in oklab, var(--ty-light) 30%, transparent)); }
+[data-ty-theme="dark"] .pp-now::before { background: radial-gradient(52rem 19rem at var(--post) 0, color-mix(in oklab, var(--ty-light) 46%, transparent), transparent), linear-gradient(180deg, color-mix(in oklab, var(--ty-light) 26%, transparent), color-mix(in oklab, var(--ty-light) 7%, transparent) 14rem, transparent 28rem); }
 [data-ty-theme="dark"] .pp-now::after { background: linear-gradient(90deg, var(--ty-light-hi), color-mix(in oklab, var(--ty-light-hi) 36%, transparent)); box-shadow: 0 0 14px 1px color-mix(in oklab, var(--ty-light) 70%, transparent); }
-.pp-late .ty-num small { font-size: 0.9375rem; letter-spacing: -0.01em; margin-left: 0.25rem; }
 @keyframes pp-sun { from { opacity: 0; transform: scaleY(0.2); } }
 .pp-now::before { transform-origin: top; animation: pp-sun 1100ms var(--ty-ease); }
-.pp-orb { position: absolute; z-index: 3; left: 11rem; display: grid; transform: translate(-50%, -50%); }
+.pp-orb { position: absolute; z-index: 3; left: var(--post, 11rem); display: grid; transform: translate(-50%, -50%); }
 
 .pp-late { border-radius: 0.75rem; cursor: pointer; }
 .pp-late[aria-pressed="true"] { color: var(--ty-light-ink); }
@@ -44,7 +44,10 @@
 .pp-yarn:hover { transform: scale(1.14); }
 .pp-yarn[aria-pressed="true"] { background: var(--ty-press); }
 
+.pp-wall[data-slim] { --post: 5.625rem; }
 .pp-wall[data-phone] { height: auto; min-height: 0; }
+/* Tur ve klavye bir kilimi görünür kılarken alttaki çubukların üstünde durur */
+.pp-wall[data-phone] .pp-hit { scroll-margin: 6rem 0 14rem; }
 .pp-wall[data-phone] .pp-rail { top: 8.75rem; }
 .pp-wall[data-phone] .pp-axis { top: 7rem; width: 100%; height: 1.25rem; }
 .pp-wall[data-phone] .pp-axis > span { right: auto; transform: translateX(-50%); }

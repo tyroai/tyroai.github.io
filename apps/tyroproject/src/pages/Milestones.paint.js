@@ -162,6 +162,19 @@ export function paintStone(g, P, s) {
   g.fillStyle = `rgba(255,255,255,${s.done ? 0.26 : 0.62})`; g.beginPath(); g.ellipse(x - r * 0.33, u - r * 0.42, r * 0.27, r * 0.13, -0.6, 0, 7); g.fill()
   g.restore()
 }
+/** Kor halka: kayabilecek taşın çevresi. Halkanın dolu kısmı olasılık kadardır (late 0..1), tepeden saat yönünde. q: açılış */
+export const collar = (r) => r * 1.2 + 4.5
+export function paintRisk(g, P, s, flip, q = 1) {
+  const R = collar(s.r), u = s.u - (s.lift ?? 0) * 5, from = flip ? Math.PI : -Math.PI / 2, turn = (flip ? -1 : 1) * Math.PI * 2, arc = (k) => { const p = new Path2D(); p.arc(s.x, u, R, from, from + turn * k, flip); return p }, full = new Path2D(), late = arc(Math.min(0.9999, s.late * q))
+  full.arc(s.x, u, R, 0, 7)
+  g.save(); g.globalAlpha = (s.on ?? 1) * q; g.lineCap = "round"
+  const glow = g.createRadialGradient(s.x, u, s.r * 0.8, s.x, u, R * 1.9); glow.addColorStop(0, rgba(P.bad, P.dark ? 0.5 : 0.36)); glow.addColorStop(0.45, rgba(P.bad, P.dark ? 0.2 : 0.15)); glow.addColorStop(1, rgba(P.bad, 0))
+  g.save(); if (P.dark) g.globalCompositeOperation = "lighter"; g.fillStyle = glow; g.beginPath(); g.arc(s.x, u, R * 1.9, 0, 7); g.fill(); g.restore()
+  g.strokeStyle = rgba(P.paper, P.dark ? 0.72 : 0.9); g.lineWidth = 4.6; g.stroke(full)
+  g.strokeStyle = rgba(P.bad, 0.26); g.lineWidth = 2; g.stroke(full)
+  g.save(); g.shadowColor = P.dark ? "rgba(0,0,0,.8)" : "rgba(60,10,20,.4)"; g.shadowBlur = 2.5 * g.dpr; g.shadowOffsetX = 0.6 * g.dpr; g.shadowOffsetY = 1.4 * g.dpr; g.strokeStyle = rgba(P.bad); g.lineWidth = 2.5; g.stroke(late); g.restore()
+  g.restore()
+}
 /** Halka: itilen taştan suya yayılan dalga (q: 0..1) */
 export function paintRing(g, P, s, q) { for (const o of [0, 0.28]) { const t = q - o; if (t <= 0 || t >= 1) continue; g.strokeStyle = rgba(P.dark ? P["light-hi"] : P.light, 0.6 * (1 - t) ** 1.4); g.lineWidth = 1.6 * (1 - t) + 0.4; g.beginPath(); g.ellipse(s.x, s.u + 1, s.r * (1.1 + t * 2), s.r * (0.95 + t * 1.6), 0, 0, 7); g.stroke() } }
 /** Bağ: iki taş arasında gerilen ip. room: aradaki fazla gün; azaldıkça gerilir */

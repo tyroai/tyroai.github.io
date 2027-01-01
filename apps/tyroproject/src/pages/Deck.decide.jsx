@@ -36,12 +36,12 @@ function Knot({ kind, on }) {
   )
 }
 export function Decisions({ w, h, still }) {
-  const { all, undo, waiting } = useDecisions(), tight = w < 620, o = decideOrb(w, h), y = lanes(all.length, h, tight), left = tight ? 20 : w * 0.38, id = useId().replace(/[^a-z0-9]/gi, ""), knot = tight ? 76 : Math.min(184, Math.max(120, w * 0.13)), cx = left + knot / 2, e = tight ? 24 : Math.min(54, (h * 0.11))
+  const { all, undo, waiting } = useDecisions(), tight = w < 620, slim = !tight && w < 860, o = decideOrb(w, h), y = lanes(all.length, h, tight), left = tight ? 20 : w * (slim ? 0.33 : 0.38), id = useId().replace(/[^a-z0-9]/gi, ""), knot = tight ? 76 : slim ? 92 : Math.min(184, Math.max(120, w * 0.13)), cx = left + knot / 2, e = tight ? 24 : Math.min(54, (h * 0.11))
   return (
     <>
       <svg className="pz-beams" width={w} height={h} aria-hidden="true">
         <defs>
-          <radialGradient id={id} gradientUnits="userSpaceOnUse" cx={o.x} cy={o.y} r={tight ? h * 0.62 : (cx - o.x) * 1.06}><stop offset=".1" stopOpacity=".9" /><stop offset=".5" stopOpacity=".4" /><stop offset=".94" stopOpacity="0" /></radialGradient>
+          <radialGradient id={id} gradientUnits="userSpaceOnUse" cx={o.x} cy={o.y} r={tight ? h * 0.62 : Math.hypot(cx - o.x, y(0) - o.y) * 1.02}><stop offset=".1" stopOpacity=".9" /><stop offset=".5" stopOpacity=".4" /><stop offset=".94" stopOpacity="0" /></radialGradient>
           <radialGradient id={`${id}p`}><stop offset="0" stopOpacity=".95" /><stop offset=".5" stopOpacity=".5" /><stop offset="1" stopOpacity="0" /></radialGradient>
           <filter id={`${id}f`} x="-10%" y="-20%" width="120%" height="140%"><feGaussianBlur stdDeviation="5" /></filter>
         </defs>
@@ -52,14 +52,14 @@ export function Decisions({ w, h, still }) {
         </g>)}
       </svg>
       {all.map((x, i) => (
-        <div key={x.id} className="pz-call" data-done={undo[x.id] ? "" : undefined} style={{ left, right: tight ? 16 : Math.max(40, w * 0.07), top: y(i), "--knot": `${knot}px` }}>
+        <div key={x.id} className="pz-call" data-done={undo[x.id] ? "" : undefined} style={{ left, right: tight ? 16 : slim ? 28 : Math.max(40, w * 0.07), top: y(i), "--knot": `${knot}px` }}>
           <Knot kind={x.kind} on={!!undo[x.id]} />
           <p data-tip={x.text}>{undo[x.id] ? <b>{x.fix.done}</b> : <><b>{x.brief[0]}</b><span>{x.brief[1]}</span></>}</p>
           {!still && (undo[x.id] ? <Button kind="ghost" onClick={() => revert(x)}>Geri al</Button> : <Button kind="light" onClick={() => apply(x)}>{x.fix.label}</Button>)}
           {still && !undo[x.id] && <strong>{x.fix.label}</strong>}
         </div>
       ))}
-      {!still && waiting > 1 && <div className="pz-allcalls" style={{ right: tight ? 16 : Math.max(40, w * 0.07) }}><Button kind="ink" onClick={() => { for (const x of all) if (!undo[x.id]) apply(x) }}>Hepsini uygula</Button></div>}
+      {!still && waiting > 1 && <div className="pz-allcalls" style={{ right: tight ? 16 : slim ? 28 : Math.max(40, w * 0.07) }}><Button kind="ink" onClick={() => { for (const x of all) if (!undo[x.id]) apply(x) }}>Hepsini uygula</Button></div>}
     </>
   )
 }

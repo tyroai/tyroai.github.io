@@ -5,7 +5,7 @@ import ArrowUpRight01Icon from "@hugeicons/core-free-icons/ArrowUpRight01Icon"
 import Cancel01Icon from "@hugeicons/core-free-icons/Cancel01Icon"
 import Fire02Icon from "@hugeicons/core-free-icons/Fire02Icon"
 import SortByDown02Icon from "@hugeicons/core-free-icons/SortByDown02Icon"
-import { Button, Dock, Empty, Icon, Menu, Num, Segmented, Stage, Why, pct, toast, useKeys, useLight, usePhone } from "@tyro/ui"
+import { Button, Dock, Empty, Hero, Icon, Menu, Num, Segmented, Stage, Why, pct, toast, useKeys, useLight, usePhone } from "@tyro/ui"
 import { MEMBER, PROJECT, actions, focusProject, openProject, plan, scene, usePlan, view, when, yarn } from "../state/index.js"
 import { Weave } from "../loom/Weave.jsx"
 import { arrange } from "../loom/layout.js"
@@ -21,6 +21,11 @@ export default function LoomPage({ pick }) {
   const hot = useMemo(() => { const m = new Map(); for (const b of bulges) if (!m.has(b.p)) m.set(b.p, b); return [...m.values()] }, [bulges])
   const rows = useMemo(() => arrange(look), [look.by, look.tight]) // eslint-disable-line -- diziliş seçilince kurulur; iplik taşınınca satırlar kaçmaz
   const finish = useMemo(() => { if (!pr) return null; const p = D.project(pr); return { ...p.finish, name: p.name, stones: p.stones.filter((t) => t.d > -60) } }, [pr, D])
+
+  // Telefonda tek bir el değişimi varsa kimden kime olduğu yazılır, çoksa yalnız sayısı
+  const moves = preview?.moves ?? [], named = phone ? (new Set(moves.map((m) => `${m.from}>${m.to}`)).size === 1 ? moves.slice(0, 1) : []) : moves.slice(0, 5)
+  // Uygulanınca kaç kişi kalır: tek kişilik öneride ötekiler olduğu gibi sayılır
+  const left = preview && new Set([...(preview.only ? D.bulges().filter((b) => b.p !== preview.only) : []), ...preview.left].map((b) => b.p)).size, then = preview && (!preview.only || left < hot.length) ? left : null
 
   // TYRO'nun gösterdiği, ışıkla birlikte söner
   useEffect(() => { if (!shining && scene.get().quiet) scene.set({ pr: null, preview: null, quiet: false }) }, [shining])
@@ -45,11 +50,10 @@ export default function LoomPage({ pick }) {
   return (
     <Stage height="100%" className="pl" data-lens={pick ? "" : undefined} data-light="tezgah" onPointerDownCapture={busy ? () => loom.current.skip() : undefined}>
       <Weave ref={loom} D={D} rows={rows} bulges={bulges} look={look} pr={pr} solo={solo} finish={finish} preview={drawn} busy={busy} onPick={(id) => { if (id) focusProject(id); else if (preview) close(); else scene.set({ pr: null }) }} onPreview={show} onStep={setMid} onLive={setLive} />
-      <div className="pl-hero">
-        <Why label="Kim?" source="Pay aşılınca satır kabarır" rows={hot.length ? hot.map((b) => ({ label: `${MEMBER.get(b.p).first}, ${when(b.w0 * 7)}`, v: b.peak - 1, text: pct(b.peak), tone: b.peak >= 1.2 ? "var(--ty-bad)" : "var(--ty-warn)" })) : [{ label: "Herkes payında", text: pct(D.totals().occupancy) }]}><Num className="ty-big" v={hot.length} /></Why>
-        {preview && !preview.only && <><Icon of={ArrowRight02Icon} size={26} /><Num className="ty-big pl-after" v={new Set(preview.left.map((x) => x.p)).size} /></>}
-        <span>sıkışan kişi</span>
-      </div>
+      <Hero><div className="pl-hero">
+        <Why label="Kim?" source="Pay aşılınca satır kabarır" rows={hot.length ? hot.map((b) => ({ label: `${MEMBER.get(b.p).first}, ${when(b.w0 * 7)}`, v: b.peak - 1, text: pct(b.peak), tone: b.peak >= 1.2 ? "var(--ty-bad)" : "var(--ty-warn)" })) : [{ label: "Herkes payında", text: pct(D.totals().occupancy) }]}><Num className="ty-big" v={hot.length} unit={then == null ? "sıkışan kişi" : undefined} /></Why>
+        {then != null && <><Icon of={ArrowRight02Icon} size={26} /><Num className="ty-big pl-after" v={then} unit="sıkışan kişi" /></>}
+      </div></Hero>
       {finish && !preview && pick !== pr && (
         <div className="pl-focus" style={{ "--yarn": yarn(pr) }}>
           <button type="button" data-tip="Projeyi aç" onClick={() => openProject(pr)}><i /><b>{finish.name}</b><span>{finish.done ? `${when(finish.end)} bitti` : `${when(finish.p50)} – ${when(finish.p90)}`}</span>{!finish.done && <em data-tone={finish.late > 0.5 ? "bad" : finish.late > 0.3 ? "warn" : "good"} data-tip="Geç kalma olasılığı">{pct(finish.late)} geç</em>}<Icon of={ArrowUpRight01Icon} size={15} /></button>
@@ -61,8 +65,8 @@ export default function LoomPage({ pick }) {
         {preview ? (
           <>
             <Button kind="ghost" onClick={close}>Vazgeç</Button><hr />
-            {!phone && preview.moves.slice(0, 5).map((m, i) => <span key={i} className="pl-move" style={{ "--yarn": yarn(m.pr) }} data-tip={`${PROJECT.get(m.pr).name}, ${m.part[1] - m.part[0] + 1} hafta, %${m.pct}`}>{MEMBER.get(m.from).first}<Icon of={ArrowRight02Icon} size={13} />{m.to === m.from ? `${Math.abs(m.by)} hafta` : MEMBER.get(m.to).first}</span>)}
-            {(phone || preview.moves.length > 5) && <span className="pl-move">{preview.moves.length} iplik</span>}
+            {named.map((m, i) => <span key={i} className="pl-move" style={{ "--yarn": yarn(m.pr) }} data-tip={`${PROJECT.get(m.pr).name}, ${m.part[1] - m.part[0] + 1} hafta, %${m.pct}`}>{MEMBER.get(m.from).first}<Icon of={ArrowRight02Icon} size={13} />{m.to === m.from ? `${Math.abs(m.by)} hafta` : MEMBER.get(m.to).first}</span>)}
+            {(phone ? !named.length : moves.length > 5) && <span className="pl-move">{moves.length} iplik</span>}
             <Button kind="light" onClick={apply} autoFocus>Uygula</Button>
           </>
         ) : (

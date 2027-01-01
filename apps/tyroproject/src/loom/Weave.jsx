@@ -1,20 +1,21 @@
 // Dokuma: motoru React'e bağlar. İşaretçi, klavye, adlar, kabarma etiketleri ve ışık hedefleri burada.
 import { forwardRef, useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState } from "react"
-import { Orb, hideTip, isCalm, lightTarget, showTip, tipBox, usePhone, useSize, useTheme } from "@tyro/ui"
+import { Orb, clamp, hideTip, isCalm, lightTarget, showTip, tipBox, usePhone, useSize, useTheme } from "@tyro/ui"
 import { MEMBER, NOW, PHASES, PORTFOLIO, PROJECT, SKILLS, TEAM, WEEKS, at, derive, now, openPerson, view, when, yarn } from "../state/index.js"
 import { Body, puff } from "./body.js"
 import { dance, ghostsOf } from "./dance.js"
 import { Loom } from "./engine.js"
 import { Hold, grabPart } from "./hold.js"
-import { OPEN, personOf, rowOf } from "./layout.js"
+import { OPEN, personOf, rowOf, spread } from "./layout.js"
+import { Loupe, useLoupe } from "./Loupe.jsx"
 import { useTouch } from "./useTouch.js"
 
 const pc = (v) => `%${Math.round(v * 100)}`
 const span = (w, n) => `${when(w * 7)} – ${when((w + n - 1) * 7 + 4)}`
-const Name = ({ id, hot, set, onOver }) => { const t = MEMBER.get(id); return <button ref={set} type="button" className="pl-name" data-hot={hot || undefined} aria-label={t.name} onClick={() => openPerson(id)} onPointerEnter={() => onOver(t.i)} onPointerLeave={() => onOver(null)}>{t.first}</button> }
+const Name = ({ id, hot, end, set, onOpen, onOver }) => { const t = MEMBER.get(id); return <button ref={set} type="button" className="pl-name" data-hot={hot || undefined} data-in={end} aria-label={t.name} onClick={() => onOpen(id)} onPointerEnter={(e) => e.pointerType !== "touch" && onOver(t.i)} onPointerLeave={(e) => e.pointerType !== "touch" && onOver(null)}>{t.first}</button> }
 
 export const Weave = forwardRef(function Weave({ D, rows, bulges, look, pr, solo, finish, preview, onPick, onPreview, onStep, onLive, busy }, api) {
-  const [box, { w, h }] = useSize(), cv = useRef(null), eng = useRef(null), orb = useRef(null), els = useRef(new Map()), tags = useRef(new Map()), heads = useRef(new Map()), note = useRef(null), hold = useRef(null), show = useRef(null), down = useRef(null)
+  const [box, { w, h }] = useSize(), cv = useRef(null), eng = useRef(null), orb = useRef(null), els = useRef(new Map()), tags = useRef(new Map()), heads = useRef(new Map()), names = useRef(new Map()), note = useRef(null), hold = useRef(null), show = useRef(null), down = useRef(null)
   const [theme] = useTheme(), phone = usePhone(), [hint, setHint] = useState(null), [far, setFar] = useState(0)
   const tell = useCallback((h) => { setHint(h); onLive(h?.D ?? null) }, []) // eslint-disable-line -- elde tutulan planın kabarmaları sayfaya da gider
 
@@ -24,9 +25,15 @@ export const Weave = forwardRef(function Weave({ D, rows, bulges, look, pr, solo
       step: (_, ms) => { const a = hold.current?.tick(ms), b = show.current?.tick(ms); return a || b },
       frame: (q) => {
         const i = Math.max(0, Math.min(at(0) - 2, at(Math.ceil(q.cam.t0))))
-        const put = (el, r, dy) => { const y = q.yc(r, i) - q.body.U[r * WEEKS + i] * q.k + dy; el.style.visibility = !q.Y.has(r) || y < q.box.top - 22 || y > q.h - q.box.bottom + 24 ? "hidden" : "visible"; el.style.transform = `translateY(${y.toFixed(1)}px) translateY(-50%)`; el.style.opacity = q.A.get(r) ?? 0 }
-        for (const [r, el] of els.current) put(el, r, 0)
-        for (const { el, g } of heads.current.values()) put(el, g.row, -q.pitch(g.row) / 2 - 8)
+        // Adlar ve öbek başlıkları satırının hizasında; satırlar sıkışınca hepsi birlikte aralanır
+        const rest = (r) => q.yc(r, i) - q.body.U[r * WEEKS + i] * q.k, line = [], slots = new Map(), tops = new Map()
+        for (const r of q.body.order) if (q.Y.has(r)) line.push([rest(r), slots, r])
+        for (const { g } of heads.current.values()) if (q.Y.has(g.row)) line.push([rest(g.row) - q.pitch(g.row) / 2 - 8, tops, g.row])
+        line.sort((m, n) => m[0] - n[0]); spread(line.map((m) => m[0]), q.view?.slim ? 12 : 13.5).forEach((y, j) => line[j][1].set(line[j][2], y))
+        names.current = slots
+        const put = (el, r, set) => { const y = set.get(r) ?? 0; el.style.visibility = !q.Y.has(r) || y < q.box.top - 22 || y > q.h - q.box.bottom + 24 ? "hidden" : "visible"; el.style.transform = `translateY(${y.toFixed(1)}px) translateY(-50%)`; el.style.opacity = q.A.get(r) ?? 0 }
+        for (const [r, el] of els.current) put(el, r, slots)
+        for (const { el, g } of heads.current.values()) put(el, g.row, tops)
         q.tags = []
         for (const { el, b } of tags.current.values()) { const r = rowOf(b.p), x = q.x(b.peakW + 0.5), j = at(b.peakW), on = q.Y.has(r) && x > q.box.left + 8 && x < q.w - 24; el.style.visibility = on ? "visible" : "hidden"; if (!on) continue; const v = q.body.V[r * WEEKS + j]; el.style.opacity = q.reveal < 1 ? Math.max(0, Math.min(1, (q.front - x - 60) / 90)) : v > 1.02 ? "" : Math.max(0, Math.min(1, q.body.H[r * WEEKS + j] / 30)); const y = q.yc(r, j) - (b.peak * MEMBER.get(b.p).base * puff(b.peak) * q.k) / 2 - 12; q.tags.push([x - 24, y, x + 24]); el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, -50%)` }
         const o = q.mark.orb, nx = q.x(NOW), x = o?.x ?? Math.max(q.box.left, Math.min(q.w - 24, nx)), y = o?.y ?? q.box.top - 30
@@ -41,7 +48,8 @@ export const Weave = forwardRef(function Weave({ D, rows, bulges, look, pr, solo
   useEffect(() => {
     if (!w) return
     const e = eng.current
-    e.resize(w, h, phone ? { left: 66, top: 112, bottom: 142 } : { left: 128, top: 122, bottom: 70 })
+    // Eksen, büyük rakamın hemen altında: rakamın boyu kitteki .ty-big ile aynı
+    e.resize(w, h, phone ? { left: 66, top: 112, bottom: 142 } : { left: 128, top: Math.round(70 + Math.min(76, Math.max(46, innerWidth * 0.054))), bottom: 70 })
     e.look({ zoom: look.zoom, plan: rows, slim: phone }, !e.view)
     if (!e.body.D) e.weave(D, { snap: true })
   }, [w, h, phone, rows, look.zoom]) // eslint-disable-line
@@ -52,6 +60,8 @@ export const Weave = forwardRef(function Weave({ D, rows, bulges, look, pr, solo
     if (hold.current) { hold.current = null; tell(null); e.set({ held: null }) }
     e.weave(D, { from: e.landing }); e.landing = null
   }, [D])
+  // Önizlemede işi veren ve devralan satırlar
+  const ends = useMemo(() => { const m = new Map(); for (const x of preview?.moves ?? []) { if (!m.has(x.from)) m.set(x.from, "from"); if (x.to !== x.from) m.set(x.to, "to") } return m }, [preview])
   const ghosts = useMemo(() => { if (!preview) return null; const b = new Body(); b.weave(derive(preview.state), { snap: true, order: rows.rows.map((r) => r.row) }); return ghostsOf(preview.moves, b) }, [preview, rows])
   useEffect(() => { eng.current.set({ preview: ghosts && { ghosts } }) }, [ghosts])
   useEffect(() => { eng.current.set({ pr, finish }) }, [pr, finish])
@@ -83,6 +93,7 @@ export const Weave = forwardRef(function Weave({ D, rows, bulges, look, pr, solo
   }, []) // eslint-disable-line
 
   // ── İşaretçi
+  const view = () => box.current.closest(".ty-view") // alçak pencerede kayan sayfa
   const local = (ev) => { const b = box.current.getBoundingClientRect(); return [ev.clientX - b.left, ev.clientY - b.top] }
   const place = (x, y) => { if (note.current) note.current.style.transform = `translate(${Math.min(x, (eng.current.w ?? 999) - 210)}px, ${y}px)` }
   const lift = useCallback((seg, x, y, wk, whole) => {
@@ -93,20 +104,26 @@ export const Weave = forwardRef(function Weave({ D, rows, bulges, look, pr, solo
   }, [])
   const drop = (keep) => { const k = hold.current; if (!k) return; hold.current = null; tell(null); if (keep) k.drop(); else k.cancel() }
   const touch = useTouch({ eng, hold, lift, place })
+  const loupe = useLoupe({ eng, names, off: () => eng.current.set({ row: solo ? rowOf(solo) : null }) })
   const onDown = (ev) => {
-    if (ev.button || busy || ev.target.closest("button")) return
-    const [x, y] = local(ev), hit = eng.current.pick(x, y, ev.pointerType === "touch" ? 14 : 3.5), seg = hit?.seg && D.seg(hit.seg.id)
+    if (ev.button || busy || ev.target.closest(".pl-loupe")) return
+    const [x, y] = local(ev)
+    if (loupe.down(ev, x, y)) { box.current.setPointerCapture(ev.pointerId); return }
+    if (ev.target.closest("button")) return
+    const hit = eng.current.pick(x, y, ev.pointerType === "touch" ? 14 : 3.5), seg = hit?.seg && D.seg(hit.seg.id)
     box.current.setPointerCapture(ev.pointerId); hideTip()
-    down.current = { x, y, hit, seg, t0: eng.current.cam.gt, sy: eng.current.sy, moved: false, shift: ev.shiftKey, touch: ev.pointerType === "touch" }
+    down.current = { x, y, hit, seg, t0: eng.current.cam.gt, sy: eng.current.sy, cy: ev.clientY, top: view()?.scrollTop, moved: false, shift: ev.shiftKey, touch: ev.pointerType === "touch" }
     if (down.current.touch && seg && hit.w >= 0 && !preview) touch.arm(down.current)
   }
   const onMove = (ev) => {
     const e = eng.current, [x, y] = local(ev), d = down.current
+    if (loupe.move(y)) return
     if (hold.current) { hold.current.move(x, y); place(x + 18, y + 20); return }
     if (d) {
       if (!d.moved && Math.hypot(x - d.x, y - d.y) < 5) return
       if (!d.moved) { d.moved = true; touch.disarm(); if (d.seg && d.hit.w >= 0 && !d.touch && !preview && lift(d.seg, d.x, d.y, d.hit.w, d.shift)) return }
-      e.pan(d.t0 - (x - d.x) / e.px, true); if (e.syMax) e.scroll(d.sy - (y - d.y)); return
+      const want = d.sy - (ev.clientY - d.cy), sy = clamp(want, 0, e.syMax)
+      e.pan(d.t0 - (x - d.x) / e.px, true); if (e.syMax) e.scroll(sy); if (d.touch && want !== sy && view()) view().scrollTop = d.top + want - sy; return // kumaş bitince sayfa kayar
     }
     if (ev.pointerType === "touch" || busy) return
     const hit = ev.target.closest("button") ? null : e.pick(x, y), s = hit?.seg
@@ -116,13 +133,14 @@ export const Weave = forwardRef(function Weave({ D, rows, bulges, look, pr, solo
     else if (hit && hit.row !== OPEN && hit.w >= 0) { const c = D.cell(personOf(hit.row), hit.w); showTip(ev.clientX, ev.clientY, tipBox(`${MEMBER.get(personOf(hit.row)).first}, ${when(hit.w * 7)}`, [[c.away ? "İzinli" : c.over ? "Dolu" : "Boş", c.away ? pc(c.away / c.base) : c.over ? pc(c.v) : `%${Math.round(c.room)}`]])) } else hideTip()
   }
   const onUp = (ev) => {
+    if (loupe.up(ev)) return
     const d = down.current; down.current = null; touch.disarm()
     if (hold.current) { drop(ev.type !== "pointercancel"); return }
     if (d && !d.moved) { if (d.seg) onPick(d.seg.pr); else onPick(null) }
   }
-  const leave = () => { hideTip(); if (!hold.current) eng.current.set({ hover: null }) }
+  const leave = (ev) => { if (ev.pointerType !== "touch") hideTip(); if (!hold.current) eng.current.set({ hover: null }) } // parmak kalkınca açılan ipucu kalsın
   useEffect(() => {
-    const el = box.current, f = (ev) => { const e = eng.current; ev.preventDefault(); hideTip(); if (Math.abs(ev.deltaX) > Math.abs(ev.deltaY) || !e.syMax) e.pan(e.cam.gt + (ev.deltaX + (e.syMax ? 0 : ev.deltaY)) / e.px, true); else e.scroll(e.sy + ev.deltaY) }
+    const el = box.current, f = (ev) => { const e = eng.current, v = view(), down = ev.deltaY > 0, flat = Math.abs(ev.deltaX) > Math.abs(ev.deltaY); hideTip(); if (!flat && v && (down ? v.scrollTop < v.scrollHeight - v.clientHeight - 1 : v.scrollTop > 1) && (!e.syMax || (down ? e.sy > e.syMax - 1 : e.sy < 1))) return; ev.preventDefault(); if (flat || !e.syMax) e.pan(e.cam.gt + (ev.deltaX + (e.syMax ? 0 : ev.deltaY)) / e.px, true); else e.scroll(e.sy + ev.deltaY) }
     el.addEventListener("wheel", f, { passive: false })
     return () => el.removeEventListener("wheel", f)
   }, [])
@@ -149,14 +167,15 @@ export const Weave = forwardRef(function Weave({ D, rows, bulges, look, pr, solo
   const lone = (i) => { if (!hold.current && !busy) eng.current.set({ row: i ?? (solo ? rowOf(solo) : null) }) }
 
   return (
-    <div ref={box} className="pl-weave" tabIndex={0} role="application" aria-roledescription="dokuma tezgâhı" aria-label="Kim, ne zaman, ne üzerinde" data-held={hint && !hint.key ? "" : undefined} data-hint={hint ? "" : undefined}
+    <div ref={box} className="pl-weave" tabIndex={0} role="application" aria-roledescription="dokuma tezgâhı" aria-label="Kim, ne zaman, ne üzerinde" data-held={hint && !hint.key ? "" : undefined} data-hint={hint ? "" : undefined} data-preview={preview ? "" : undefined}
       onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp} onPointerLeave={leave} onKeyDown={keys} onBlur={() => { if (!hold.current) { eng.current.set({ cursor: null }); tell(null) } }}>
-      <canvas ref={cv} />
-      {TEAM.map((t) => <Name key={t.id} id={t.id} hot={bulges.some((b) => b.p === t.id)} set={(el) => (el ? els.current.set(t.i, el) : els.current.delete(t.i))} onOver={lone} />)}
+      <canvas ref={cv} aria-hidden="true" />
+      {TEAM.map((t) => <Name key={t.id} id={t.id} hot={bulges.some((b) => b.p === t.id)} end={ends.get(t.id)} onOpen={loupe.open} set={(el) => (el ? els.current.set(t.i, el) : els.current.delete(t.i))} onOver={lone} />)}
       <span ref={(el) => (el ? els.current.set(OPEN, el) : els.current.delete(OPEN))} className="pl-name" data-open data-tip="Henüz kimseye verilmeyen iş">Sahipsiz</span>
       {rows.groups.map((g) => <span key={g.id} ref={(el) => (el ? heads.current.set(g.id, { el, g }) : heads.current.delete(g.id))} className="pl-group" style={g.color ? { "--yarn": g.color } : undefined}>{g.label}</span>)}
       {bulges.map((b) => <button key={b.id} ref={(el) => (el ? tags.current.set(b.id, { el, b }) : tags.current.delete(b.id))} type="button" className="pl-tag" data-mild={b.peak < 1.2 || undefined} data-off={(pr && !b.segs.some((x) => x.pr === pr)) || undefined} tabIndex={-1} data-tip={`${MEMBER.get(b.p).first}: yalnız bunu dengele`} onClick={() => onPreview(b.p)}>{pc(b.peak)}</button>)}
       <button ref={orb} type="button" className="pl-orb" aria-label="Bugüne dön" data-tip={far ? "Bugüne dön" : `Bugün, ${when(Math.round(NOW * 7))}`} onClick={() => { const e = eng.current; e.pan(NOW - e.cam.gs * (phone ? 0.2 : 0.26)) }}><Orb size={phone ? 26 : 31} shadow mood={busy ? "happy" : "idle"} /></button>
+      {loupe.at && <Loupe {...loupe} D={D} h={h} box={eng.current.box} />}
       <div ref={note} className="pl-note" data-on={hint ? "" : undefined} aria-live="polite">{hint && <Hint h={hint} />}</div>
     </div>
   )

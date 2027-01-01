@@ -1,7 +1,7 @@
 // D'nin zaman yüzü: kilometre taşları, bağlar, kopan yollar, zincir.
 import { sum } from "@tyro/ui"
 import { BONDS } from "./build.js"
-import { TODAY_D, weekOfD } from "./calendar.js"
+import { SOON, TODAY_D, weekOfD } from "./calendar.js"
 import { quantile, simulate } from "./forecast.js"
 import { moveStone } from "./moves.js"
 
@@ -12,6 +12,7 @@ export function stoneSide(D, { memo, lazy }) {
   const { s } = D, raw = new Map(s.stones.map((t) => [t.id, t]))
   /**
    * Taş özeti: { id, pr, k, name, d, first (ilk söz), slips (kaç kez kaydı), slipDays, trail, done, p50, p80, late, tone,
+   *   risk: kayabilir (önündeki 45 günde ve yetişmeme olasılığı yarıdan çok),
    *   before: [{ id, lag, room }], after: [...] } room: arada kalan fazla gün (eksi ise çakışma)
    */
   D.stone = memo((id) => {
@@ -22,9 +23,11 @@ export function stoneSide(D, { memo, lazy }) {
     if (a) for (const x of a) if (x > t.d) n++
     const link = (b, other, sign) => ({ id: other, lag: b.lag, room: sign * (raw.get(other).d - t.d) - b.lag })
     const late = a ? n / a.length : 0
-    return { ...t, w: weekOfD(t.d), first: t.trail[0].d, slips, slipDays: t.d - t.trail[0].d, done, p50: a ? quantile(a, 0.5) : t.d, p80, late, tone: done ? "off" : late > 0.5 ? "bad" : late > 0.3 || slips > 1 ? "warn" : "good", before: BONDS.filter((b) => b.to === id).map((b) => link(b, b.from, -1)), after: BONDS.filter((b) => b.from === id).map((b) => link(b, b.to, 1)) }
+    return { ...t, w: weekOfD(t.d), first: t.trail[0].d, slips, slipDays: t.d - t.trail[0].d, done, p50: a ? quantile(a, 0.5) : t.d, p80, late, risk: !done && late > 0.5 && t.d <= TODAY_D + SOON, tone: done ? "off" : late > 0.5 ? "bad" : late > 0.3 || slips > 1 ? "warn" : "good", before: BONDS.filter((b) => b.to === id).map((b) => link(b, b.from, -1)), after: BONDS.filter((b) => b.from === id).map((b) => link(b, b.to, 1)) }
   })
   D.stones = lazy(() => s.stones.map((t) => D.stone(t.id)).sort((a, b) => a.d - b.d))
+  /** Kayabilecek taşlar: rakam, süzgeç, bayrak, halka, menü ve Sor hep bu kümeyi okur */
+  D.atRisk = lazy(() => D.stones().filter((t) => t.risk))
   D.bonds = lazy(() => BONDS.map((b) => ({ ...b, a: raw.get(b.from).d, b: raw.get(b.to).d, room: raw.get(b.to).d - raw.get(b.from).d - b.lag })))
   const bond = (b) => ({ ...b, room: raw.get(b.to).d - raw.get(b.from).d - b.lag })
   D.bondsTo = (pr) => BONDS.filter((b) => raw.get(b.to).pr === pr).map((b) => ({ ...bond(b), pr: raw.get(b.from).pr }))

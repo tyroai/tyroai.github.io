@@ -7,6 +7,9 @@ import { fringe, weekAt } from "./measure.js"
 
 export const CELL = 2.8
 const weeks = (n) => `${n > 0 ? "+" : "−"}${Math.abs(n)} hafta`
+// Tıklayınca duvar merceğe yer açar ve imlecin altına başka kilim gelir: imleç kıpırdamadan o kilim öne çıkmaz
+let rest = null
+const still = (e) => rest && Math.hypot(e.screenX - rest[0], e.screenY - rest[1]) < 4
 
 export const Kilim = memo(function Kilim({ it, pos, wk, size, theme, flip, dim, front, tag, note, onOpen, onHover, onStep, enter }) {
   const { m, w, x } = it, { p } = m, cv = useRef(null), tagEl = useRef(null), st = useRef({ sway: 0, v: 0, on: 0, off: 0, rv: 1, x: 0, y: 0 }), drag = useRef(null), raf = useRef(0)
@@ -49,6 +52,7 @@ export const Kilim = memo(function Kilim({ it, pos, wk, size, theme, flip, dim, 
   const down = (e) => { delete e.currentTarget.dataset.dragged; if (e.button || p.state === "bitti") return; if (e.pointerType !== "touch") e.currentTarget.setPointerCapture(e.pointerId); drag.current = { t: flip ? e.clientX : e.clientY, by: 0, id: e.pointerId, base: now().bulges().length } }
   const move = (e) => {
     const s = st.current, q = local(e), d = drag.current
+    if (rest && !d) { if (still(e)) return; tipOn(e) }
     if (e.pointerType !== "touch") { s.v += clamp((q.x - (s.px ?? q.x)) * 0.16, -2, 2); s.px = q.x; s.x = q.x; s.y = q.y; s.hover = true; wake() }
     if (!d) return
     const raw = (flip ? e.clientX : e.clientY) - d.t
@@ -78,7 +82,7 @@ export const Kilim = memo(function Kilim({ it, pos, wk, size, theme, flip, dim, 
     e.preventDefault()
     if (e.shiftKey) { if (p.state !== "bitti") actions.shiftProject(p.id, Math.max(step, -m.first)) } else onStep(p.id, step)
   }
-  const tipOn = (e) => { if (drag.current || e.pointerType === "touch") return; const b = e.currentTarget.getBoundingClientRect(); onHover(p.id); showTip(b.left + b.width / 2, b.top - (tagEl.current?.offsetHeight ?? 0) + (flip ? 0 : 2), tipBox(p.name, p.state === "bitti" ? [["Bitti", when(p.end)], ["Sorumlu", MEMBER.get(p.lead).name]] : [["Olası bitiş", when(p.finish.p80)], ["Söz", when(p.end)], ["Geç kalma", `%${Math.round(p.finish.late * 100)}`, "var(--ty-light)"], ["İlerleme", `%${Math.round(p.progress * 100)}`]])) }
+  const tipOn = (e) => { if (drag.current || e.pointerType === "touch" || still(e)) return; rest = null; const b = e.currentTarget.getBoundingClientRect(); onHover(p.id); showTip(b.left + b.width / 2, b.top - (tagEl.current?.offsetHeight ?? 0) + (flip ? 0 : 2), tipBox(p.name, p.state === "bitti" ? [["Bitti", when(p.end)], ["Sorumlu", MEMBER.get(p.lead).name]] : [["Olası bitiş", when(p.finish.p80)], ["Söz", when(p.end)], ["Geç kalma", `%${Math.round(p.finish.late * 100)}`, "var(--ty-light)"], ["İlerleme", `%${Math.round(p.progress * 100)}`]])) }
   const a = pos(m.a), b = pos(p.state === "bitti" ? m.end : Math.max(m.end, weekAt(p.finish.p90))) + 8, long = b - a + 6
   const hit = flip ? { left: a - 3, top: PAD, width: long, height: w } : { left: PAD, top: a - 3, width: w, height: long }
   return (
@@ -87,7 +91,7 @@ export const Kilim = memo(function Kilim({ it, pos, wk, size, theme, flip, dim, 
       <span ref={tagEl} className="pp-tag" aria-hidden="true" data-tone={note?.tone} data-dim={dim || undefined} data-end={(flip && a > size * 0.55) || undefined} style={flip ? (a > size * 0.55 ? { right: size - Math.min(size - 16, b), top: PAD - 21 } : { left: Math.max(16, a), top: PAD - 21 }) : { left: PAD + w / 2, top: a - 9, maxWidth: clamp(w + 22, 58, 130) }}>{tag}{note && <b>{note.text}</b>}</span>
       <button type="button" className="pp-hit" data-id={p.id} data-light={`proje-${p.id}`} style={hit} aria-label={`${p.name}, ${p.state === "bitti" ? "bitti" : `olası bitiş ${when(p.finish.p80)}, geç kalma yüzde ${Math.round(p.finish.late * 100)}`}`}
         onPointerEnter={tipOn} onPointerDown={down} onPointerMove={move} onPointerUp={() => drop(true)} onPointerCancel={() => drop(false)} onPointerLeave={leave} onKeyDown={key} onFocus={(e) => e.currentTarget.matches(":focus-visible") && onHover(p.id)} onBlur={() => onHover(null)}
-        onClick={(e) => { if ("dragged" in e.currentTarget.dataset) { delete e.currentTarget.dataset.dragged; return } hideTip(); onOpen(p.id) }} />
+        onClick={(e) => { if ("dragged" in e.currentTarget.dataset) { delete e.currentTarget.dataset.dragged; return } rest = [e.screenX, e.screenY]; hideTip(); onOpen(p.id) }} />
     </div>
   )
 })

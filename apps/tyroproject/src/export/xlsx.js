@@ -1,6 +1,6 @@
 // Dışa aktarma. exportPlan(D): planın tamamı tek dosyada; rakamlar ekranlarla aynı D'den gelir, tarih ve para gerçek hücre.
 import { downloadXlsx, iso } from "@tyro/ui"
-import { FULL, LAST, MEMBER, PHASES, PROJECT, SKILLS, TODAY, TODAY_D, dateAt, signals, when } from "../state/index.js"
+import { FULL, LAST, MEMBER, PHASES, PROJECT, SKILLS, SOON, TODAY, TODAY_D, dateAt, signals, when } from "../state/index.js"
 
 /** Gün sırası → Excel tarihi (saat dilimi karışmaz) */
 const serial = (d) => { const t = dateAt(Math.round(d)); return Date.UTC(t.getFullYear(), t.getMonth(), t.getDate()) / 864e5 + 25569 }
@@ -12,7 +12,7 @@ const STATE = { suruyor: "Sürüyor", sirada: "Sırada", bitti: "Bitti" }, name 
 export function sheetsOf(D) {
   const t = D.totals(), weeks = Array.from({ length: LAST + 1 }, (_, w) => w)
   return [
-    { name: "Özet", columns: [c("k", "Gösterge", 28), c("v", "Değer", 16)], rows: [["Tarih", iso(TODAY)], ["Süren proje", t.active], ["Sıradaki proje", t.waiting], ["Biten proje", t.done], ["Kişi", t.people], ["Doluluk, 12 hafta (%)", Math.round(t.occupancy * 1000) / 10], ["Sıkışan kişi", t.squeezed], ["Geç kalabilecek proje", t.late], ["Kaymış taş", t.slipped], ["Sahipsiz iplik", t.open], ["Bütçe tavanı (₺)", Math.round(t.cap)], ["Harcanan (₺)", Math.round(t.spent)], ["Beklenen (₺)", Math.round(t.eac)]].map(([k, v]) => ({ k, v })) },
+    { name: "Özet", columns: [c("k", "Gösterge", 28), c("v", "Değer", 16)], rows: [["Tarih", iso(TODAY)], ["Süren proje", t.active], ["Sıradaki proje", t.waiting], ["Biten proje", t.done], ["Kişi", t.people], ["Doluluk, 12 hafta (%)", Math.round(t.occupancy * 1000) / 10], ["Sıkışan kişi", t.squeezed], ["Geç kalabilecek proje", t.late], [`Kayabilecek taş, ${SOON} gün`, t.atRisk], ["Kaymış taş", t.slipped], ["Sahipsiz iplik", t.open], ["Bütçe tavanı (₺)", Math.round(t.cap)], ["Harcanan (₺)", Math.round(t.spent)], ["Beklenen (₺)", Math.round(t.eac)]].map(([k, v]) => ({ k, v })) },
     { name: "Projeler", columns: [c("name", "Proje", 28), c("state", "Durum"), c("area", "Konu", 18), c("owner", "Sahibi", 18), c("lead", "Yürüten", 18), date("a", "Başlangıç"), date("end", "Söz"), date("p50", "Olası bitiş"), date("p80", "%80 bitiş"), date("p90", "%90 bitiş"), pct("late", "Geç kalma"), pct("progress", "İlerleme"), c("hours", "Saat", 10, "#,##0"), lira("cap", "Tavan"), lira("spent", "Harcanan"), lira("eac", "Beklenen"), lira("over", "Fark"), pct("risk", "Risk")],
       rows: D.projects().map((p) => ({ name: p.name, state: STATE[p.state], area: p.areaName, owner: who(p.owner), lead: who(p.lead), a: serial(p.start), end: serial(p.end), p50: serial(p.finish.p50), p80: serial(p.finish.p80), p90: serial(p.finish.p90), late: p.finish.late, progress: p.progress, hours: Math.round(p.hours), cap: p.budget.cap, spent: Math.round(p.budget.spent), eac: Math.round(p.budget.eac), over: Math.round(p.budget.over), risk: p.risk.v })) },
     { name: "Taşlar", columns: [c("pr", "Proje", 28), c("name", "Taş", 24), c("k", "Aşama"), date("first", "İlk söz"), date("d", "Bugünkü söz"), c("slips", "Kayma", 8), c("days", "Kayan gün", 10), date("p50", "Olası"), date("p80", "%80"), pct("late", "Kayma olasılığı", 15), c("done", "Bitti", 8), c("wait", "Beklediği", 34)],

@@ -19,26 +19,27 @@ const NOTE = {
 export default function Projects({ pick }) {
   const D = usePlan(), t = D.totals(), sort = view.use((v) => v.sort), phone = usePhone(), [theme] = useTheme()
   const [ref, { w: W, h: H }] = useSize(), [hover, setHover] = useState(null), [area, setArea] = useState(null), [late, setLate] = useState(false), first = useRef(true)
+  const slim = !phone && W > 0 && W < 800, left = slim ? 118 : 202 // dar duvar (dikey tablet, yan telefon): eksen rakamın altına çekilir, kilimler açılır
   const L = useMemo(() => {
     if (!W) return null
-    const box = phone ? { along: W, head: 18, foot: 14, left: 34, right: 0, across: 0, phone } : { along: H, head: 66, foot: 84, left: 202, right: 34, across: W - 202 - 40, squeeze: pick ? W - LENS - 202 : null }
+    const box = phone ? { along: W, head: 18, foot: 14, left: 34, right: 0, across: 0, phone } : { along: H, head: 66, foot: 84, left, right: 34, across: W - left - 40, squeeze: pick ? W - LENS - left : null }
     return layout(D, sort, box)
-  }, [D, sort, W, H, phone, pick])
+  }, [D, sort, W, H, phone, pick, left])
   useEffect(() => { if (L) { const id = setTimeout(() => { first.current = false }, 1800); return () => clearTimeout(id) } return undefined }, [!!L]) // eslint-disable-line
   const order = useMemo(() => L && [...L.items].sort((a, b) => a.x - b.x || a.m.a - b.m.a), [L])
   const onStep = useCallback((id, d) => { const i = order.findIndex((x) => x.m.p.id === id), n = order[(i + d + order.length) % order.length]; ref.current.querySelector(`[data-id="${n.m.p.id}"]`)?.focus() }, [order]) // eslint-disable-line
   const lit = (p) => (!area || p.area === area) && (!late || (p.state !== "bitti" && p.finish.late > 0.5))
-  const veil = !!(pick || area || late), seen = hover ?? pick, eye = seen && D.project(seen), at = L?.pos(NOW)
+  const veil = !!(pick || area || late), seen = hover ?? pick, eye = seen && D.project(seen), at = L?.pos(NOW), vow = L && eye && !phone ? L.pos(weekAt(eye.end)) : null
   const months = useMemo(() => (L ? MONTHS.filter((m) => m.w > L.span.from + 0.5 && m.w < L.span.to - 0.5) : []), [L])
   return (
-    <Stage ref={ref} className="pp-wall" data-phone={phone || undefined} style={phone && L ? { height: L.size + 300 } : undefined}>
+    <Stage ref={ref} className="pp-wall" data-phone={phone || undefined} data-slim={slim || undefined} style={phone && L ? { height: L.size + 300 } : undefined}>
       {L && (
         <>
           <div className="pp-now" style={phone ? { left: at } : { top: at }} />
           <div className="pp-axis" aria-hidden="true">
-            {months.map((m) => { const y = L.pos(m.w), jan = m.date.getMonth() === 0; return <span key={+m.date} data-year={jan || undefined} data-near={Math.abs(y - at) < 16 || undefined} style={phone ? { left: y } : { top: y }}>{jan ? m.date.getFullYear() : phone && m.date.getMonth() % 2 ? "" : month(m.date)}</span> })}
+            {months.map((m) => { const y = L.pos(m.w), jan = m.date.getMonth() === 0; return <span key={+m.date} data-year={jan || undefined} data-near={Math.abs(y - at) < 16 || (slim && y < 128) || (vow != null && Math.abs(y - vow) < 16) || undefined} style={phone ? { left: y } : { top: y }}>{jan ? m.date.getFullYear() : phone && m.date.getMonth() % 2 ? "" : month(m.date)}</span> })}
             {eye && eye.state !== "bitti" && !phone && <i className="pp-window" style={{ top: L.pos(weekAt(eye.finish.p50)), height: Math.max(3, L.pos(weekAt(eye.finish.p90)) - L.pos(weekAt(eye.finish.p50))) }} />}
-            {eye && !phone && <b style={{ top: L.pos(weekAt(eye.end)) }}>{when(eye.end)}</b>}
+            {vow != null && <b style={{ top: vow }}>{when(eye.end)}</b>}
           </div>
           <span className="pp-orb" style={phone ? { left: at } : { top: at }} data-tip={`Bugün ${when(NOW * 7)}`}><Orb size={phone ? 22 : 30} shadow look={phone ? { x: 0.6, y: 0.4 } : { x: 0.7, y: 0.6 }} /></span>
           <div className="pp-rail" role="group" aria-label="Projeler">
