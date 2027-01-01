@@ -5,6 +5,10 @@
  */
 import { dayMs, tradeWorld } from "./demoTrade"
 import { buildFinance } from "./demoFinance"
+import { savedDecisions } from "./fleet"
+import { buildShips, worldLegs } from "@tyro/trade-home/state/core.js"
+import { rankNeeds } from "@tyro/trade-home/state/needs.js"
+import { DAY, fmtTime, wall } from "@tyro/trade-home/state/time.js"
 import { ACCOUNTS, DEFAULT_CATEGORIES, subsidiaryAccount } from "./world"
 
 const TODAY = dayMs(0)
@@ -19,13 +23,53 @@ const fmtDay = (ms) => new Date(ms).toLocaleDateString(locale(), { day: "numeric
 const prettyUsd = (text) => String(text).replace(/(\d+(?:\.\d+)?) USD/g, (_, n) => fmtUsd(Number(n)))
 
 const chip = {
+  needs: () => say("Hangi gemi şimdi beni istiyor?", "Which ship needs me now?"),
   voyages: () => say("Yoldaki seferler", "Voyages under way"),
   period: () => say("Dönem performansı", "Period performance"),
   centers: () => say("Bütçeyi aşan merkezler", "Centers over budget"),
   demurrage: () => say("Demuraj durumu", "Demurrage status"),
 }
 
-function voyagesAnswer(metas) {
+/**
+ * Anasayfanın sorusu: hangi gemi şimdi beni istiyor ve bana ne kaybettiriyor? Gemiler, sıra ve para anasayfayla aynı
+ * hesaptan (`home/state/core.js`) gelir; verilen kararlar cevaba yansısın diye her soruluşta yeniden kurulur.
+ */
+function needsAnswer() {
+  const text = () => {
+    const now = wall(), ships = buildShips(worldLegs(), savedDecisions() ?? {}, now)
+    const byId = new Map(ships.map((s) => [s.id, s]))
+    const needs = rankNeeds(ships)
+    const live = ships.filter((s) => s.stage !== "done")
+    const total = live.reduce((a, s) => a + s.risk.total, 0), soFar = live.reduce((a, s) => a + s.risk.soFar, 0)
+    if (!needs.length) return say("Şu an seni bekleyen gemi yok.", "No ship is waiting for you right now.")
+    const first = byId.get(needs[0].ship)
+    const why = (n, s) => {
+      const days = (t) => Math.abs(Math.round((t / DAY) * 10) / 10)
+      if (n.kind === "demurrage") return say(`${days(now - n.by)} gündür demurajda, günü ${fmtUsd(n.perDay)}`, `on demurrage for ${days(now - n.by)} days at ${fmtUsd(n.perDay)} a day`)
+      if (n.kind === "clock") return say(`süresi ${Math.round(s.clock.leftH)} saat sonra doluyor`, `laytime runs out in ${Math.round(s.clock.leftH)} hours`)
+      if (n.kind === "laycan") return say(`${fmtDay(n.by)} laycan'ını kaçırıyor`, `misses her ${fmtDay(n.by)} laycan`)
+      if (n.kind === "eta") return say(`varışı ${s.report.days} gün kaydı, onay bekliyor`, `ETA slipped ${s.report.days} days, waiting for your yes`)
+      if (n.kind === "vessel") return say(`gemisi yok, laycan ${fmtDay(n.by)}`, `no vessel yet, laycan ${fmtDay(n.by)}`)
+      return say("belgesi taslakta", "a document is still in draft")
+    }
+    const list = needs.slice(0, 6).map((n) => { const s = byId.get(n.ship); return `- **${s.label}**${s.stage === "open" ? "" : ` (${s.to})`}: ${why(n, s)}${s.risk.total ? ` · ${fmtUsd(s.risk.total)}` : ""}` }).join("\n")
+    const hold = first.hold ? say(`Bekleme nedeni: ${first.hold.text}. `, `Reason: ${first.hold.text.toLowerCase()}. `) : ""
+    return say(
+      `Önce **${first.label}**. ${hold}Bütün filoda risk **${fmtUsd(total)}**: bugüne kadar ${fmtUsd(soFar)}, kalanı bu rıhtım planıyla gelecek.\n\n${list}\n\nSaat ${fmtTime(now).slice(-5)} itibarıyla; anasayfadaki rakamlarla aynı.`,
+      `**${first.label}** first. ${hold}**${fmtUsd(total)}** is at risk across the fleet: ${fmtUsd(soFar)} so far, the rest still to come under the current berth plan.\n\n${list}\n\nAs of ${fmtTime(now).slice(-5)}, the same figures as your home page.`,
+    )
+  }
+  return {
+    match: "which (of my )?(ship|vessel)|needs? me|needs? (my )?attention|hangi gemi|ilgi bekle|bekleyen gemi|beni bekl|waiting|bekleme|at risk|risk",
+    steps: say(["Gemiler ve süreler okunuyor…", "Demuraj saati hesaplanıyor…"], ["Reading ships and laytime…", "Running the demurrage clock…"]),
+    get text() { return text() },
+    chips: [chip.demurrage(), chip.voyages(), chip.period()],
+  }
+}
+
+function voyagesAnswer(allMetas) {
+  // İki partiyle giden gemi tek satır; varış Vessel Operations'taki varış
+  const metas = allMetas.filter((m) => !m.call?.parcel).map((m) => (m.call ? { ...m, qtyT: m.shipT, eta: m.arrival } : m))
   const sailing = metas.filter((m) => m.blDate <= TODAY && m.arrival > TODAY)
   const port = metas.filter((m) => m.arrival <= TODAY && m.dischEnd > TODAY)
   const loading = metas.filter((m) => m.ld <= TODAY && m.blDate > TODAY)
@@ -55,7 +99,7 @@ function demurrageAnswer(metas, rows) {
     .map((r) => `- **${r.mserp_vesselname}** (${r.mserp_tryprojectsegment}): ${prettyUsd(r.mserp_trydischargedemurragedesc)}`)
     .join("\n")
   return {
-    match: "demuraj|demurrage|detention|bekleme|waiting",
+    match: "demuraj|demurrage|detention",
     steps: [say("Tahliye notları taranıyor…", "Scanning the discharge notes…")],
     text: dem.length
       ? say(
@@ -144,7 +188,7 @@ function fixedCostAnswer() {
 }
 
 function freightAnswer(metas) {
-  const sea = metas.filter((m) => m.term !== "FOB")
+  const sea = metas.filter((m) => m.term !== "FOB" && m.vessel && !m.call?.parcel)
   const avg = sea.reduce((a, m) => a + m.freight, 0) / Math.max(1, sea.length)
   const top = [...sea]
     .sort((a, b) => b.freight - a.freight)
@@ -173,12 +217,12 @@ export function demoAssistant() {
         "Merhaba Ömer! Seferler, dönem performansı ve sabit giderler hakkında sorabilirsin.",
         "Hello Ömer! Ask me about voyages, period performance or fixed costs.",
       ),
-      chips: [chip.voyages(), chip.period(), chip.centers()],
+      chips: [chip.needs(), chip.voyages(), chip.period(), chip.centers()],
     }
     return {
       office: greeting,
       sales: greeting,
-      answers: [voyagesAnswer(metas), demurrageAnswer(metas, rows), fixedCostAnswer(), periodAnswer(), freightAnswer(metas)],
+      answers: [needsAnswer(), voyagesAnswer(metas), demurrageAnswer(metas, rows), fixedCostAnswer(), periodAnswer(), freightAnswer(metas)],
       fallback: say(
         "Bu demoda seferler, demuraj, dönem performansı, navlun ve sabit giderler hakkında cevap verebiliyorum. Örneğin \"yoldaki seferler\" yazabilirsin.",
         "In this demo I can answer about voyages, demurrage, period performance, freight and fixed costs. Try \"voyages under way\".",

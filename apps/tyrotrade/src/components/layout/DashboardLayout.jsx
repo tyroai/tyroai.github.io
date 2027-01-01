@@ -125,7 +125,6 @@ export function DashboardLayout({
         activeId={activeId}
         onSelectActiveId={onActiveIdChange}
         onNewChat={onNewChat}
-        onOpenSearch={() => setSearchOpen(true)}
       />
       <SidebarInset
         className={cn(

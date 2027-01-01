@@ -6,9 +6,10 @@
  * Tarihler bugüne göre: bir kısmı tamamlanmış, bir kısmı yolda, bir kısmı yüklemede, bir kısmı planda.
  */
 import {
-  BUDGET_SEGMENTS, BUYERS, COMPANIES, EXPENSES, FX_DIRECT, FX_INVERTED, OWNERS, PORTS, PRODUCTS, SELLERS, SPLIT_BUYERS, VOYAGES, WAITING,
+  BUDGET_SEGMENTS, BUYERS, COMPANIES, EXPENSES, FX_DIRECT, FX_INVERTED, OWNERS, PORTS, PRODUCTS, SELLERS,
   recordNo, voyageNo,
 } from "./world"
+import { SPLIT_BUYERS, VOYAGES, laytime, rowBase, rowPatch, savedDecisions } from "./fleet"
 
 const FV = "@OData.Community.Display.V1.FormattedValue"
 const DAY = 86400000
@@ -95,63 +96,76 @@ function fictionalImo() {
 /* ── Seferleri kur ── */
 function buildVoyages() {
   const out = []
+  const decided = savedDecisions()
   VOYAGES.forEach((v, i) => {
-    const [vessel, segment, product, from, to, kmt, ldOffset, transit, term, bi, si, company] = v
+    const [vessel, segment, product, from, to, kmt, ldOffset, transit, term, bi, si, company, call] = v
+    // Bir gemi iki partiyle gidiyorsa (ikinci satırında `parcel`) tarihler geminin toplam yüküne göre
+    const lead = call?.parcel ? i - 1 : i
+    const shipKmt = VOYAGES.reduce((a, o, k) => a + (k === lead || (k === lead + 1 && o[12]?.parcel) ? o[5] : 0), 0)
     const p = PRODUCTS[product]
     const projid = voyageNo(i)
     const qtyT = Math.round(kmt * 1000 + between(-400, 400))
+    const shipT = call ? shipKmt * 1000 : qtyT
     const fob = round(between(p.fob[0], p.fob[1]))
     const freight = round((8 + transit * 1.05) * between(0.92, 1.08) * (kmt < 10 ? 1.7 : 1))
     // Küçük bedelli yükte marj da küçük: bedelin payı kadar, en az 2,4 USD/t
-    const margin = round(Math.max(between(2.4, 3.2), fob * between(0.042, 0.07)))
+    const margin = call?.margin ?? round(Math.max(between(2.4, 3.2), fob * between(0.042, 0.07)))
     const cfr = round(fob + (term === "FOB" ? 0 : freight) + margin)
     const ld = dayMs(ldOffset)
-    const loadDays = Math.max(2, Math.round(qtyT / 9000))
+    const loadDays = Math.max(2, Math.round(shipT / 9000))
     const loadEnd = ld + loadDays * DAY
     const blDate = loadEnd + DAY
     const eta = blDate + transit * DAY
-    const arrival = eta + Math.round(between(-1, 2)) * DAY
-    const dischDays = Math.max(3, Math.round(qtyT / 6500))
-    const waiting = WAITING[vessel]
-    const dischStart = waiting ? dayMs(waiting.berth) : arrival + 2 * DAY
+    const jitter = Math.round(between(-1, 2)) * DAY
+    const arrival = call ? (call.arr == null ? eta : dayMs(call.arr)) : eta + jitter
+    const dischDays = Math.max(3, Math.round(shipT / 6500))
+    const dischStart = call?.berth == null ? arrival + 2 * DAY : dayMs(call.berth)
+    const waiting = arrival <= TODAY && dischStart > TODAY
     const dischEnd = dischStart + dischDays * DAY
     const contract = Math.min(ld - Math.round(between(35, 70)) * DAY, TODAY - (4 + (i % 9)) * DAY)
     const exec = monthEnd(dischEnd)
+    const notice = arrival + (call?.hour ?? 0) * 3600000
+    // Süre hesabı gemiye aittir: bölünen yükte ikinci partiye yazılmaz
+    const clock = call && !call.parcel ? { notice, tons: shipT, perDay: call.perDay, except: call.except ?? 0, rate: call.rate } : null
+    const overUsd = clock && arrival <= TODAY ? laytime(clock, Math.min(TODAY, dischEnd)).usd : 0
     const done = (ms) => (ms <= TODAY ? ms : null)
 
     // Durum
     let status
-    if (dischEnd < TODAY - 75 * DAY) status = [OPT + 4, "Closed", "Discharge process completed."]
+    if (!vessel) status = [OPT, "To be nominated", ""]
+    else if (dischEnd < TODAY - 75 * DAY) status = [OPT + 4, "Closed", "Discharge process completed."]
     else if (dischEnd < TODAY) status = [OPT + 3, "Completed", "Discharge process completed."]
     else if (dischStart <= TODAY) status = [OPT + 2, "Commenced", "Discharge process started."]
     else if (arrival <= TODAY) status = [OPT + 2, "Commenced", "Vessel at anchorage, awaiting berth."]
     else if (blDate <= TODAY) status = [OPT + 2, "Commenced", "Vessel sailing to discharge port."]
     else if (ld <= TODAY) status = [OPT + 2, "Commenced", "Loading in progress."]
-    else if (ld <= TODAY + 30 * DAY) status = [OPT + 1, "Nominated", "Vessel nominated, awaiting laycan."]
+    else if (call || ld <= TODAY + 30 * DAY) status = [OPT + 1, "Nominated", "Vessel nominated, awaiting laycan."]
     else status = [OPT, "To be nominated", ""]
     const closed = status[1] === "Closed"
 
     const outturn = dischEnd < TODAY ? round(qtyT * between(0.996, 1.002) , 2) : 0
-    const buyer = BUYERS[bi]
+    const buyer = call?.parcel ?? BUYERS[bi]
     const seller = SELLERS[si]
-    const vesselRec = 7400 + i * 3
-    const imo = fictionalImo()
+    const vesselRec = vessel ? 7400 + lead * 3 : 0
+    const ownImo = fictionalImo()
+    const imo = call?.parcel ? out[lead].meta.imo : vessel ? ownImo : ""
     const monthName = new Date(exec).toLocaleString("en-US", { month: "short", timeZone: "UTC" }).toUpperCase()
-    const projname = `${product} · ${kmt.toLocaleString("en-US", { maximumFractionDigits: 1 })} kt · ${buyer.split(" ")[0]} · ${monthName} · MV ${vessel}`
+    const projname = `${product} · ${kmt.toLocaleString("en-US", { maximumFractionDigits: 1 })} kt · ${buyer.split(" ")[0]} · ${monthName}${vessel ? ` · MV ${vessel}` : ""}`
 
     // Demuraj notları
     let demLoad = ""
     let demDisch = ""
     if (dischEnd < TODAY) {
       const r = R()
-      if (i % 7 === 3) demDisch = `Detention ${Math.round(between(22, 46)) * 1000} USD`
+      if (call) demDisch = overUsd ? `${overUsd.toFixed(2)} USD` : "no demm"
+      else if (i % 7 === 3) demDisch = `Detention ${Math.round(between(22, 46)) * 1000} USD`
       else if (r < 0.3) demDisch = `${fvNum(round(between(16000, 96000)), 2).replace(/,/g, "")} USD`
       else if (r < 0.5) demLoad = `LP Despatch: ${Math.round(between(8000, 42000))} USD`
       else demDisch = "no demm"
     }
 
-    if (waiting) demDisch = `${(Math.round((TODAY - arrival) / DAY) * waiting.perDay).toFixed(2)} USD`
-    const unpaid = waiting?.unpaid ?? between(0.08, 0.3)
+    if (call && dischEnd >= TODAY && overUsd) demDisch = `${overUsd.toFixed(2)} USD`
+    const unpaid = call?.unpaid ?? between(0.08, 0.3)
 
     const row = {
       mserp_tryaivoyageentityid: `00012be9-0000-4000-8000-${pad(i + 1, 12)}`,
@@ -183,7 +197,7 @@ function buildVoyages() {
       mserp_dischargecountryregionid: PORTS[to][0],
       mserp_trybuyer: buyer,
       mserp_tryseller: seller,
-      mserp_charterepartyname: OWNERS[i % OWNERS.length],
+      mserp_charterepartyname: vessel ? OWNERS[lead % OWNERS.length] : "",
       mserp_charterer: "",
       mserp_paymtermid: i % 3 === 0 ? "CAD" : "LC90",
       mserp_paymentsched: i % 3 === 0 ? "100% at sight" : "30% advance, 70% on B/L",
@@ -199,7 +213,7 @@ function buildVoyages() {
         dischEnd < TODAY
           ? "Discharged and paid in full."
           : waiting
-            ? "At anchorage: waiting for a berth and the open balance."
+            ? `At anchorage off ${to}. ${call?.hold?.[1] ?? "Waiting for a berth"}.`
             : arrival <= TODAY
               ? `Alongside at ${to}, discharging.`
               : blDate <= TODAY
@@ -236,7 +250,7 @@ function buildVoyages() {
       mserp_sellerrec: 0,
       mserp_sellerrec_bigint: 0,
       mserp_purchqty: 0,
-      mserp_laycanfrom: null,
+      mserp_laycanfrom: call?.laycan ? isoAt(dayMs(call.laycan[0])) : null,
       mserp_bookingdate: null,
     }
     delete row.mserp_paymentstatus
@@ -258,10 +272,11 @@ function buildVoyages() {
     putDate(row, "mserp_tryestimatedtimeofdeparture", blDate > TODAY ? blDate : null)
     // Kilometre taşları (ERP formu): LP-ETA = tryestimatedtimeofarrival, LP-NOR = trynoraccepteddate,
     // DP-ETA = arrivaldate (planlı da olur), DP-NOR = tryarrivalconfirmdate
-    putDate(row, "mserp_tryestimatedtimeofarrival", ld - 2 * DAY)
+    putDate(row, "mserp_tryestimatedtimeofarrival", call?.loadEta == null ? ld - 2 * DAY : dayMs(call.loadEta))
     putDate(row, "mserp_trynoraccepteddate", done(ld - DAY))
-    putDate(row, "mserp_arrivaldate", arrival <= TODAY ? arrival : eta, true)
-    putDate(row, "mserp_tryarrivalconfirmdate", done(waiting ? dischStart : arrival + DAY), true)
+    putDate(row, "mserp_arrivaldate", arrival <= TODAY || call ? arrival : eta, true)
+    // Boşaltma bitene kadar boş: dolu olunca ekranlar gemiyi limandan ayrılmış sayıyor
+    putDate(row, "mserp_tryarrivalconfirmdate", dischEnd <= TODAY ? arrival + DAY : null, true)
     putDate(row, "mserp_trydischargestartdate", done(dischStart), true)
     putDate(row, "mserp_trydischargeenddate", done(dischEnd), true)
     putNum(row, "mserp_cargoquantity", blDate <= TODAY ? round(qtyT * between(0.995, 1.005), 2) : qtyT)
@@ -274,9 +289,12 @@ function buildVoyages() {
     putNum(row, "mserp_transfertime", Math.round((dischEnd - contract) / DAY), 0)
     putNum(row, "mserp_trylinenum", 1, 10)
 
+    const base = rowBase(row)
+    Object.assign(row, rowPatch(call?.parcel ? out[lead].meta.projid : projid, decided))
     out.push({
       row,
-      meta: { i, projid, vessel, imo, segment, product, p, from, to, qtyT, fob, cfr, freight, term, company, buyer, seller, ld, loadEnd, blDate, eta, arrival, dischStart, dischEnd, exec, projname, status: status[1] },
+      base,
+      meta: { i, ship: call?.parcel ? out[lead].meta.projid : projid, call, clock, overUsd, owner: vessel ? OWNERS[lead % OWNERS.length] : "", shipT, loadDays, dischDays, transit, notice, freightNow: round(freight + (decided?.vessel?.[projid]?.delta ?? 0)), projid, vessel, imo, segment, product, p, from, to, qtyT, fob, cfr, freight, term, company, buyer, seller, ld, loadEnd, blDate, eta, arrival, dischStart, dischEnd, exec, projname, status: status[1] },
     })
   })
   return out
@@ -387,7 +405,7 @@ function estimates(vs) {
   let n = 0
   for (const { meta: m } of vs) {
     const items = [
-      ["freight", m.term === "FOB" ? 0 : m.freight],
+      ["freight", m.term === "FOB" ? 0 : m.freightNow],
       ["loadSurvey", round(between(0.22, 0.4))],
       ["dischargeSurvey", round(between(0.25, 0.45))],
       ["insurance", round(m.cfr * 0.0012)],
@@ -510,7 +528,9 @@ function realizedExpenses(vs) {
     if (m.dischEnd <= TODAY) {
       items.push(["dischargeSurvey", m.qtyT * between(0.22, 0.42), m.dischEnd, "Discharge supervision", 200000003, recordNo.supplier(1301)])
       items.push(["interest", m.qtyT * m.fob * between(0.0055, 0.011), m.dischEnd + 5 * DAY, `Supplier interest, MV ${m.vessel}`, 200000003, recordNo.supplier(1301)])
-      if (R() < 0.35) items.push(["demurrage", between(16000, 84000), m.dischEnd + 9 * DAY, `Demurrage at ${m.to}, MV ${m.vessel}`, 200000001, recordNo.customer(2300)])
+      if (m.call) {
+        if (m.overUsd) items.push(["demurrage", m.overUsd, m.dischEnd + 9 * DAY, `Demurrage at ${m.to}, MV ${m.vessel}`, 200000001, recordNo.customer(2300)])
+      } else if (R() < 0.35) items.push(["demurrage", between(16000, 84000), m.dischEnd + 9 * DAY, `Demurrage at ${m.to}, MV ${m.vessel}`, 200000001, recordNo.customer(2300)])
       else if (R() < 0.4) items.push(["despatch", -between(8000, 40000), m.dischEnd + 9 * DAY, `Despatch at ${m.from}, MV ${m.vessel}`, 200000001, recordNo.customer(2300)])
     }
     for (const [k, amount, when, desc, accType, acc] of items) {
@@ -695,7 +715,7 @@ export function buildTrade() {
       r.mserp_etgtryprojecttableentityid = r.mserp_tryaivoyageentityid
       return r
     }),
-    mserp_tryvlxvesseltableentities: voyages.map((v, i) => ({
+    mserp_tryvlxvesseltableentities: voyages.filter((v) => v.meta.vessel && !v.meta.call?.parcel).map((v, i) => ({
       mserp_tryvlxvesseltableentityid: `000121bb-0000-4000-8000-${pad(i + 1, 12)}`,
       mserp_vesseltable_recid: v.row.mserp_vessel,
       mserp_vesselname: v.row.mserp_vesselname,

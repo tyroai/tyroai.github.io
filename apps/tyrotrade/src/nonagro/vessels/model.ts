@@ -156,12 +156,12 @@ export function riskOf(v: Voyage, today: string): Risk {
   let s = 0;
   const dd = (v.exposure?.demUsd ?? 0) + (v.exposure?.detUsd ?? 0);
   if (dd > 0) {
-    s += Math.min(40, dd / 50_000);
+    s += 24 + Math.min(16, dd / 5_000);
     reasons.push({ key: "dem", usd: dd });
   }
   const w = waitDays(v, today);
   if (w > 0) {
-    s += Math.min(30, w / 3);
+    s += Math.min(30, w);
     reasons.push({ key: "wait", days: w });
   }
   const unpaid = v.exposure?.payUsd ?? 0;

@@ -50,10 +50,12 @@ export function autoRefreshIfStale(t: Translate, now: number = Date.now()): Prom
   return runMirrorRefresh(t);
 }
 
-export function runMirrorRefresh(t: Translate): Promise<void> {
+export function runMirrorRefresh(t: Translate, quiet = false): Promise<void> {
   if (running) return running;
 
-  const refreshToast = startRefreshToast({ title: t("freight.autoRefresh.loading") });
+  const refreshToast = quiet
+    ? (new Proxy({}, { get: () => () => undefined }) as ReturnType<typeof startRefreshToast>)
+    : startRefreshToast({ title: t("freight.autoRefresh.loading") });
 
   running = (async () => {
     const { refreshMirror } = await import("@/freight/lib/dataverse/v2/refreshV2");

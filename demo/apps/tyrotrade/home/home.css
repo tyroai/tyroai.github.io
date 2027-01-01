@@ -1,1 +1,17 @@
-.th-home { min-height: 100%; padding: 2rem; }
+/* tyro Trade anasayfası. Her sınıf `.th-` ile başlar. Sahibi: watch paketi. */
+.th-home { height: 100%; min-height: 0; background: var(--ty-paper); }
+/* Kabuğun yüksekliği kadar: sahne esner, şerit altta kalır */
+.th-paper { position: relative; display: flex; flex-direction: column; height: 100%; min-height: 0; overflow: hidden auto; }
+.th-stage { flex: 1 0 auto; min-height: max(26rem, calc(100% - 7rem)); }
+/* Sağ kenarda Trade'in posta ve takvim çentiği yüzüyor */
+.th-side { right: 4.5rem; }
+.th-time { width: 11rem; }
+.th-quiet { position: absolute; inset: 0; display: grid; place-items: center; }
+/* Yer tutucular: paketler kendi düzenini yazınca silinir */
+.th-watch { padding: 9rem 1.875rem 5rem; }
+.th-row { display: grid; grid-template-columns: 11rem 16rem 1fr 6rem; gap: 1rem; width: 100%; padding: 0.3125rem 0.5rem; border-radius: 0.5rem; text-align: left; }
+.th-row:hover, .th-row[aria-pressed="true"] { background: var(--ty-well); }
+.th-days { flex: none; display: flex; gap: 0.5rem; padding: 0.5rem 1.875rem 1rem; overflow: auto hidden; }
+.th-event { flex: none; display: grid; padding: 0.5rem 0.75rem; text-align: left; }
+.th-facts { display: grid; grid-template-columns: auto 1fr; gap: 0.5rem 1rem; }
+@media (max-width: 760px) { .th-side { right: 3.5rem; } .th-watch { padding: 8.5rem 1rem 9rem; } .th-row { grid-template-columns: 1fr auto; } .th-time { width: 8rem; } }

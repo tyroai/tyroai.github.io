@@ -48,7 +48,7 @@ export function FreightAutoRefresh() {
     }
     markRan()
 
-    void runMirrorRefresh(t)
+    void runMirrorRefresh(t, true)
   }, [isAuthenticated, t])
 
   return null

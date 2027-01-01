@@ -153,6 +153,19 @@ export const APPS = {
         find: /content="tyro Trade - [^"]*operasyon platformu\."/,
         replace: 'content="tyro Trade - TYRO Tech\'in Emerging Markets operasyon platformu (demo, kurgusal veri)."',
       },
+      // Demodaki tutarlar kaynağın ölçeğinden küçük: demurajdaki gemi ilgi listesine girsin (anasayfayla aynı iki gemi)
+      { file: "src/nonagro/vessels/model.ts", find: "s += Math.min(40, dd / 50_000);", replace: "s += 24 + Math.min(16, dd / 5_000);" },
+      { file: "src/nonagro/vessels/model.ts", find: "s += Math.min(30, w / 3);", replace: "s += Math.min(30, w);" },
+      // Açılıştaki kendiliğinden yenileme sessiz (bildirim anasayfanın alt şeridini kapatıyordu); elle yenileme bildirir
+      { file: "src/freight/components/FreightAutoRefresh.tsx", find: "void runMirrorRefresh(t)", replace: "void runMirrorRefresh(t, true)" },
+      { file: "src/freight/lib/mirrorRefresh.ts", find: "export function runMirrorRefresh(t: Translate): Promise<void> {", replace: "export function runMirrorRefresh(t: Translate, quiet = false): Promise<void> {" },
+      {
+        file: "src/freight/lib/mirrorRefresh.ts",
+        find: 'const refreshToast = startRefreshToast({ title: t("freight.autoRefresh.loading") });',
+        replace: 'const refreshToast = quiet\n    ? (new Proxy({}, { get: () => () => undefined }) as ReturnType<typeof startRefreshToast>)\n    : startRefreshToast({ title: t("freight.autoRefresh.loading") });',
+      },
+      // Kenar çubuğu bu özelliği kullanmadan DOM'a geçiriyordu (konsol uyarısı)
+      { file: "src/components/layout/DashboardLayout.jsx", find: /(onNewChat=\{onNewChat\}\n)\s+onOpenSearch=\{\(\) => setSearchOpen\(true\)\}\n(\s+\/>)/, replace: (_, a, b) => a + b },
       // Yetki satırındaki uygulama anahtarı ürün adı değil (ana uygulamanın `tyro_apps` değeriyle eşleşir).
       { file: "src/access/tyroAppSync.ts", find: '["tyro Trade", "tyroTrader"]', replace: '["tyroTrade", "tyroTrader"]' },
       // Sabit tablolar kurgusal dünyadan (`overlay/src/lib/fixtures/world.js`)

@@ -277,48 +277,7 @@ export const SELLERS = [
 ]
 export const OWNERS = ["ANCHORLINE SHIPPING B.V.", "MARINUS BULK CARRIERS LTD", "SEAGATE CHARTERING S.A.", "ORION BULK PTE LTD"]
 
-/**
- * Seferler: gemi, segment, ürün, yükleme → tahliye, miktar (bin ton), yükleme başlangıcı (bugünden gün),
- * seyir süresi (gün), teslim şekli, alıcı/satıcı sırası, şirket.
- */
-export const VOYAGES = [
-  ["AEGEAN LANTERN", "Philippines Cement", "CLINKER", "Hai Phong", "Manila", 48, -310, 4, "CFR", 1, 3, "TYPH"],
-  ["NORDIC TIDE", "Poland", "KAOLIN", "Savannah", "Gdańsk", 32, -280, 16, "CFR", 5, 1, "TYPL"],
-  ["CORAL MERIDIAN", "Thailand", "SODA ASH", "Derince", "Laem Chabang", 41, -255, 24, "CFR", 2, 0, "TYSG"],
-  ["BLUE ANATOLIA", "Namibia", "WHITE CEMENT", "Casablanca", "Walvis Bay", 18, -232, 14, "CIF", 3, 5, "TYNA"],
-  ["SILVER CRESCENT", "Home Plants", "ILMENITE", "Richards Bay", "Derince", 26, -214, 24, "FOB", 4, 2, "TYDZ"],
-  ["COPPER PARASOL", "South Africa", "BARITE", "Casablanca", "Cape Town", 21, -190, 16, "CFR", 11, 5, "TYNL"],
-  ["CELTIC DAWN", "UK & Ireland", "WOOD PELLETS", "Riga", "Liverpool", 14, -172, 6, "FOB", 6, 7, "TYUK"],
-  ["LEVANT STAR", "Malaysia", "BENTONITE", "Kandla", "Port Klang", 30, -150, 8, "CFR", 7, 6, "TYSG"],
-  ["GOLDEN ASTROLABE", "Philippines Cement", "CLINKER", "Hai Phong", "Cebu", 46, -131, 5, "CFR", 1, 3, "TYPH"],
-  ["IONIAN WIND", "Andes", "WHITE CEMENT", "Aalborg", "Callao", 27, -112, 25, "CFR", 8, 4, "TYNL"],
-  ["AMBER HORIZON", "Poland", "ILMENITE", "Richards Bay", "Gdańsk", 38, -98, 27, "CFR", 5, 2, "TYPL"],
-  ["CAPE OLIVINE", "Iberia", "ZIRCON SAND", "Bunbury", "Valencia", 8.5, -92, 26, "CIF", 9, 8, "TYNL"],
-  ["MISTRAL GRACE", "Thailand", "TALC", "Karachi", "Laem Chabang", 24, -62, 13, "CFR", 2, 6, "TYSG"],
-  ["EMERALD SEXTANT", "Philippines", "SODA ASH", "Derince", "Manila", 44, -78, 25, "CFR", 0, 0, "TYPH"],
-  ["BALTIC AMULET", "UK & Ireland", "WHITE CEMENT", "Aalborg", "Waterford", 17, -27, 5, "CFR", 10, 4, "TYUK"],
-  ["TAURUS VOYAGER", "Thailand", "SODA ASH", "Derince", "Laem Chabang", 58, -38, 24, "CFR", 2, 0, "TYSG"],
-  ["WESTERLY BREEZE", "Namibia", "WHITE CEMENT", "Casablanca", "Walvis Bay", 22, -11, 14, "CIF", 3, 5, "TYNA"],
-  ["SAFFRON SKY", "Iberia", "FELDSPAR", "İzmir", "Valencia", 19, -6, 6, "CFR", 9, 9, "TYDZ"],
-  ["AZURE HALYARD", "Philippines", "ILMENITE", "Richards Bay", "Manila", 47, -15, 21, "CFR", 0, 2, "TYPH"],
-  ["LYCIAN SPIRIT", "South Africa", "BENTONITE", "Kandla", "Cape Town", 34, -2, 17, "CFR", 11, 6, "TYNL"],
-  ["KESTREL BAY", "Malaysia", "TALC", "Karachi", "Port Klang", 18, 9, 10, "CFR", 7, 6, "TYSG"],
-  ["SEA MARMARA", "Philippines Cement", "CLINKER", "Hai Phong", "Manila", 50, 21, 4, "CFR", 1, 3, "TYPH"],
-  ["OPAL TRADER", "Poland", "KAOLIN", "Savannah", "Gdańsk", 36, 38, 16, "CFR", 5, 1, "TYPL"],
-  ["GRANITE CAPE", "Andes", "SODA ASH", "Derince", "Callao", 40, 55, 26, "CFR", 8, 0, "TYNL"],
-]
-/**
- * Limana varmış, rıhtım bekleyen sefer: kaç gün sonra yanaşacağı, günlük demuraj ve ödenmemiş pay.
- * Vessel Ops'un "dikkat isteyen" seferi buradan gelir.
- */
-export const WAITING = { "EMERALD SEXTANT": { berth: 6, perDay: 22000, unpaid: 0.7 } }
-
-/** Yükü iki alıcıya bölünen (bitmiş) seferler: ikinci partinin alıcısı. */
-export const SPLIT_BUYERS = {
-  "AEGEAN LANTERN": "MINDORO READY MIX CORP.",
-  "NORDIC TIDE": "VISTULA CERAMIKA SP. Z O.O.",
-  "CORAL MERIDIAN": "CHAO LAYAN FLOAT GLASS LTD",
-}
+/* Seferler ve liman çağrıları: `fleet.js` */
 
 /* ── Kur çiftleri: para birimi → tablo kimliği (TRY tersinden okunur) ── */
 export const FX_DIRECT = { EUR: 101, GBP: 102 }

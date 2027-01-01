@@ -46,12 +46,12 @@ function mails() {
   const ME = me()
   const subj = [
     [
-      say("Laycan teyidi · MV KESTREL BAY", "Laycan confirmed · MV KESTREL BAY"),
-      say("Laycan 3 gün öne çekildi; beklenen NOR tarihi güncellendi.", "The laycan moved 3 days earlier; the expected NOR date is updated."),
+      say("Yükleme limanına varış · MV KESTREL BAY", "Arrival at load port · MV KESTREL BAY"),
+      say("Karaçi'ye varış laycan'ın bitişinden bir gün sonra. Uzatma konuşalım mı?", "She reaches Karachi a day after the laycan closes. Shall we ask for an extension?"),
     ],
     [
       say("Rıhtım sırası · Manila", "Berth line-up · Manila"),
-      say("EMERALD SEXTANT için rıhtım 6 gün sonraya veriliyor.", "The berth for EMERALD SEXTANT is expected in 6 days."),
+      say("EMERALD SEXTANT'ın rıhtımı önceki rezervasyona verildi, sırada ikinci.", "EMERALD SEXTANT lost her berth to an earlier booking and is second in line."),
     ],
     [
       say("Navlun faturası onayı", "Freight invoice for approval"),

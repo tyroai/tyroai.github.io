@@ -1,22 +1,105 @@
-import { useEffect } from "react"
+// The Watch: tyro Trade'in anasayfası. Burası yalnız iskelet; çizim watch/, mercek lens/, şerit strip/ içinde.
+import { useCallback, useEffect } from "react"
+import { useSearchParams } from "react-router-dom"
 import "@tyro/ui/index.css"
-import { LightProvider, Num, Orb, setLocale, Tips, Toasts } from "@tyro/ui"
+import { Button, Dock, Empty, Hero, LightProvider, money, Num, Orb, Segmented, setLocale, Slider, Stage, Tips, Toasts, useKeys, useLight, Why } from "@tyro/ui"
 import { useTheme } from "@/hooks/useTheme"
+import { SurfaceContext } from "@/nonagro/surface"
+import { useWatch, useWatchSource, WatchProvider, whyRows } from "./state/model.js"
+import { useInsights } from "./state/insights.jsx"
+import { decisions } from "./state/decisions.js"
+import { mirror } from "./state/mirror.js"
+import { moment, view } from "./state/view.js"
+import { DAY, fmtDay, fmtTime, HOUR } from "./state/time.js"
+import { Watch } from "./watch/Watch.jsx"
+import { Voyage } from "./lens/Voyage.jsx"
+import { Days } from "./strip/Days.jsx"
 import "./home.css"
 
 setLocale("en")
+const usd = (v) => money(v, "USD")
 
 export default function Home() {
   const { theme } = useTheme()
   useEffect(() => { document.documentElement.dataset.tyTheme = theme }, [theme])
   return (
     <div className="ty th-home" data-ty-app="trade">
-      <LightProvider>
-        <Orb size={56} />
-        <Num v={1240000} kind="money" cur="USD" className="ty-big" />
-        <Toasts />
-        <Tips />
-      </LightProvider>
+      <SurfaceContext.Provider value="trade">
+        <LightProvider><Source /></LightProvider>
+      </SurfaceContext.Provider>
+      <Toasts />
+      <Tips />
     </div>
   )
+}
+
+function Source() {
+  const w = useWatchSource()
+  // Önbellek karardan önceki satırları taşıyorsa (başka sekme, yenileme) öteki sayfalar da karara uysun
+  useEffect(() => { if (w.state === "ready") mirror(decisions.get()) }, [w.state])
+  if (import.meta.env.DEV) window.__watch = w // denetim: konsoldan __watch.ships
+  return <WatchProvider value={w}><div className="th-paper"><Scene /></div></WatchProvider>
+}
+
+function Scene() {
+  const w = useWatch()
+  const [params, set] = useSearchParams()
+  const ship = w.byId[params.get("v")]
+  const open = useCallback((id) => set((p) => { const n = new URLSearchParams(p); if (id) n.set("v", id); else n.delete("v"); return n }, { replace: !id }), [set])
+  const close = useCallback(() => open(null), [open])
+  if (w.state !== "ready") return <Stage height="100%" className="th-stage"><Quiet /></Stage>
+  return (
+    <>
+      <Stage height="auto" className="th-stage" data-light="watch-stage">
+        <Hero sub={<span>at risk</span>}>
+          <span data-light="watch-hero"><Why rows={whyRows(w.money, usd)} source="Demurrage so far and still to come, under today's berth plan."><Num v={w.money.total} kind="money" cur="USD" className="ty-big" /></Why></span>
+        </Hero>
+        <div className="ty-hero-side th-side"><Tyro /></div>
+        <Watch open={ship?.id} onOpen={open} />
+        <Controls />
+      </Stage>
+      <Days onOpen={open} />
+      <Voyage ship={ship} onClose={close} />
+    </>
+  )
+}
+
+/** TYRO küresi ve T tuşu: içgörüleri sahnede aydınlatır */
+function Tyro() {
+  const { light, on } = useLight()
+  const steps = useInsights()
+  const shine = () => light(steps)
+  useKeys({ t: shine }, !on)
+  return (
+    <button type="button" className="ty-tyro" data-lit={steps.length || undefined} data-tip={`TYRO noticed ${steps.length}`} data-tip-k="T" aria-label={`TYRO, ${steps.length} insights`} onClick={shine}>
+      <Orb size={40} />
+      <span className="ty-tyro-dots">{steps.slice(0, 5).map((s, i, a) => <i key={s.id} style={{ "--a": `${-90 + (i - (a.length - 1) / 2) * 26}deg` }} />)}</span>
+    </button>
+  )
+}
+
+function Controls() {
+  const w = useWatch(), v = view.use(), at = moment.use((m) => m.at)
+  return (
+    <div data-light="watch-dock">
+      <Dock label="Watch controls">
+        <Segmented size="sm" label="Window" options={[{ id: 6, label: "6 weeks" }, { id: 14, label: "14 weeks" }]} value={v.weeks} onChange={(weeks) => view.set({ weeks })} />
+        <hr />
+        <Segmented size="sm" label="Order" options={[{ id: "vessel", label: "Vessel" }, { id: "port", label: "Port" }]} value={v.group} onChange={(group) => view.set({ group })} />
+        <hr />
+        <Button kind="ghost" size="sm" aria-pressed={v.risk} onClick={() => view.set({ risk: !v.risk })}>At risk</Button>
+        <hr />
+        <span className="th-time"><Slider label="Time" min={w.span.from} max={w.span.to} step={HOUR} value={at ?? w.now} mark={w.now} origin={w.now} format={fmtTime} onChange={(t) => moment.set({ at: Math.abs(t - w.now) < DAY / 3 ? null : t })} /></span>
+        <Button kind="ghost" size="sm" disabled={at == null} onClick={() => moment.set({ at: null })}>{at == null ? "Now" : fmtDay(at)}</Button>
+      </Dock>
+    </div>
+  )
+}
+
+/** Gemi yokken: hata, yetkisiz, boş ya da yükleniyor. Dönen çark yok. */
+function Quiet() {
+  const w = useWatch()
+  if (w.state === "loading") return <div className="th-quiet" aria-busy="true"><Orb size={68} /></div>
+  if (w.state === "error") return <div className="th-quiet"><Empty mood="think" action={<Button onClick={w.retry}>Try again</Button>}>Ships could not be read.</Empty></div>
+  return <div className="th-quiet"><Empty>{w.state === "locked" ? "No ships are shared with you." : "No ships in this window."}</Empty></div>
 }
