@@ -8,10 +8,6 @@ const PORSELEN_K = {
   deep: "#0d0f14", grid: "#171a21", shade: "#000000", land: ["#5b6376"], blue: "#1ea5f5", red: "#ff5347",
   pin: "#0c2236", way: "#62bdfb", plan: "#7c8c9d", burn: "#ff6a5e", wait: "#ffb648", body: "#c4d3e0", deck: "#7d92a5", mark: "#4db6f2", paper: "#f4f8fb", keel: "#d9604f", ink: "#e6eef5", halo: "#0f1116",
 }
-const HOLO = {
-  deep: "#03141c", grid: "#0a2b37", shade: "#16b7d4", trace: "#0e5564", land: ["#27cfe8"], blue: "#a6fbff", red: "#ff5b4d",
-  pin: "#0a5566", way: "#6ff3ff", plan: "#5d99a6", burn: "#ff6a5b", wait: "#ffc65c", body: "#b9f3fb", deck: "#5fb6c6", mark: "#6ff3ff", paper: "#ecfeff", keel: "#2f8da0", ink: "#d3fbff", halo: "#03141c",
-}
 const GECE = {
   deep: "#0b1a33", grid: "#10233f", s1: "#0c1c37", s2: "#0e213e", s3: "#122847", shade: "#060f20", cliff: "#152c50",
   land: ["#2a4b7c", "#355b92", "#4673b0", "#6c9ad6", "#a6c8f2", "#cfe2fb"],
@@ -27,12 +23,11 @@ const KLASIK_K = {
   land: ["#2b2e32", "#2b2e32", "#2b2e32", "#7c858f", "#26292c", "#2b2e32"],
   pin: "#1d3346", way: "#4db0ef", plan: "#66727e", burn: "#ef6a60", wait: "#e2a848", body: "#8ea3b6", deck: "#5c6d7d", mark: "#4db0ef", paper: "#e8edf2", keel: "#c25a4d", ink: "#c3ccd5", halo: "#14191f",
 }
-/** night: kartın kendisi de koyu (açık temada da) · holo: iğneler ışıktan */
+/** night: kartın kendisi de koyu (açık temada da) */
 export const STYLES = {
-  porselen: { kind: "igne", tr: "Porselen", en: "Porcelain", light: PORSELEN, dark: PORSELEN_K },
-  hologram: { kind: "igne", tr: "Hologram", en: "Hologram", light: HOLO, dark: HOLO, night: true, holo: true },
-  gece: { kind: "tas", tr: "Gece", en: "Night", light: GECE, dark: GECE, night: true },
   klasik: { kind: "sade", tr: "Klasik", en: "Classic", light: KLASIK, dark: KLASIK_K },
+  porselen: { kind: "igne", tr: "Porselen", en: "Porcelain", light: PORSELEN, dark: PORSELEN_K },
+  gece: { kind: "tas", tr: "Gece", en: "Night", light: GECE, dark: GECE, night: true },
 }
 /** SVG'nin ve açıklamanın okuduğu değişkenler */
 export const vars = (c) => ({ "--td-sea": c.way, "--td-plan": c.plan, "--td-burn": c.burn, "--td-wait": c.wait, "--td-hull": c.body, "--td-pin": c.pin, "--td-deep": c.deep, "--td-yazi": c.ink, "--td-hale": c.halo })

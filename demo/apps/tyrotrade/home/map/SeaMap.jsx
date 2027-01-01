@@ -83,7 +83,7 @@ export function SeaMap({ ships, open, onOpen, onPlace }) {
   // Hepsi tek bölgedeyse (yalnız tırlar gibi) harita oraya yaklaşır
   const home = useMemo(() => zoneOf(ships.map((s) => wayOf(s.from, s.to, s.mode))), [ships]), zone = asked ?? home, near = zone !== "dunya", small = phone && !near ? 0.7 : 1
   const flatten = view.use((m) => m.flat), [fail, setFail] = useState(() => !can3d()), solid = !flatten && !fail, [ready, setReady] = useState(false), scene = useRef(null), gl = useRef(null)
-  const saved = view.use((m) => m.stil), look = STYLES[saved] ? saved : "porselen", style = STYLES[look], dark = theme === "dark" || style.night, C = dark ? style.dark : style.light
+  const saved = view.use((m) => m.stil), look = STYLES[saved] ? saved : "klasik", style = STYLES[look], dark = theme === "dark" || style.night, C = dark ? style.dark : style.light
   const b = solid && !near && !phone ? WORLD : boxOf(zone), [x0, y0, x1, y1] = useSpring(b, { stiffness: 120, damping: 24 }), lean = style.kind === "igne" ? 0.74 : 0.62, v = useMemo(() => (solid ? tilted : over)([x0, y0, x1, y1], W || 1, H || 1, { tilt: lean }), [x0, y0, x1, y1, W, H, solid, lean])
   const high = (m, f) => (m.s.mode === "air" ? (climb(f) * LIFT) / v.k : 0) // uçağın yüksekliği, harita biriminde
   // Kabaran yerler: yükün durduğu liman ve sınırlar; para yakan kırmızı. Gün kaydırılınca o günün hâli

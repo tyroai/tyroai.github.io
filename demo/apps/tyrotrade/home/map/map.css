@@ -2,9 +2,9 @@
 [data-ty-app="trade"] { --td-sea: #1f86cb; --td-burn: #dc4b41; --td-wait: #dd9a24; --td-berth: #1d9479; --td-plan: #aab6c2; --td-load: #33475a; --td-hull: #20303f; }
 [data-ty-app="trade"]:is([data-ty-theme="dark"], .dark, .dark *) { --td-sea: #4db0ef; --td-burn: #ef6a60; --td-wait: #e2a848; --td-berth: #3fb798; --td-plan: #66727e; --td-load: #a9bccd; --td-hull: #7f95a8; }
 .td-harita { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; height: 40rem; }
-/* Gece ve Hologram: kartın alt şeridi de haritanın renginde; açık temada da koyu */
+/* Gece: kartın alt şeridi de haritanın renginde; açık temada da koyu */
 .td-harita[data-ty-theme] { background: var(--h0); color: var(--ty-ink); --ty-paper: var(--h1); --ty-line: var(--h2); --ty-line-2: var(--h3); --ty-well: var(--h4); --ty-knob: var(--h3); --ty-raise: var(--h1); --ty-sh-1: 0 0 0 1px var(--h3); --ty-sh-well: inset 0 0 0 1px var(--h2); }
-.td-harita[data-stil="gece"] { --h0: #0e1d38; --h1: #12284a; --h2: #1d355a; --h3: #2f4f82; --h4: #0a1730; } .td-harita[data-stil="hologram"] { --h0: #051a23; --h1: #08242f; --h2: #0e3440; --h3: #17515f; --h4: #031016; }
+.td-harita[data-stil="gece"] { --h0: #0e1d38; --h1: #12284a; --h2: #1d355a; --h3: #2f4f82; --h4: #0a1730; }
 .td-su { position: relative; min-height: 0; overflow: hidden; background: var(--td-deep); }
 .td-su > canvas, .td-su > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .td-3b { opacity: 0; } .td-3b[data-hazir] { opacity: 1; transition: opacity 420ms; } .td-bakis { position: absolute; top: var(--b3); right: var(--b3); display: flex; align-items: center; gap: .5rem; }
