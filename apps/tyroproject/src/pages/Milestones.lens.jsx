@@ -67,7 +67,7 @@ export function StoneLens({ id, onClose }) {
   const D = usePlan(), t = D.stone(id), P = PROJECT.get(t.pr), [q, setQ] = useState(80)
   const runs = t.done ? null : D.sim().get(id), at = (p) => (runs ? Math.round(runs[Math.min(runs.length - 1, Math.floor((runs.length * p) / 100))]) : t.d), aim = at(q)
   const crew = [...new Set(D.segsIn(t.pr).filter((x) => x.k === t.k && x.p).map((x) => x.p))].map((p) => MEMBER.get(p)), tasks = D.project(t.pr).tasks.filter((x) => x.k === t.k)
-  const hold = Math.round((1 - t.late) * 100)
+  const hold = 100 - Math.round(t.late * 100)
   return (
     <Lens open id={id} title={t.name} sub={P.name} mark={<Pebble id={id} pr={t.pr} off={t.done} size={34} />} onClose={onClose}
       foot={<>{!t.done && <Button kind="ink" disabled={aim === t.d} onClick={() => actions.moveStone(id, aim, "Tahmine göre")}>{aim === t.d ? "Söz yerinde" : `Tarih ${when(aim)}`}</Button>}<span className="ty-gap" /><Button onClick={() => openProject(t.pr)}>Projeyi aç</Button></>}>

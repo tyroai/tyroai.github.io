@@ -23,7 +23,7 @@ const peak = (D, p, a, b) => { const f = D.fill(p); let v = 0; for (let w = a; w
 export class Hold {
   constructor(eng, seg, part, x, y, onTell) {
     const s = plan.get()
-    Object.assign(this, { eng, seg, part, onTell, D0: now(), piece: cut(s, seg, part), grabW: eng.weekf(x), row: rowOf(seg.p), dw: 0, x, y, n: part[1] - part[0] + 1 })
+    Object.assign(this, { eng, seg, part, onTell, D0: now(), piece: cut(s, seg, part), grabW: eng.weekf(x), row: rowOf(seg.p), dw: 0, x, y, y0: y, rest: eng.body.Ut.slice(), n: part[1] - part[0] + 1 })
     const live = eng.body.strands.find((q) => q.id === seg.id)
     this.ys = Array.from({ length: this.n }, (_, j) => (live ? yOf(eng, live, part[0] + j - seg.w) : y)); this.vs = this.ys.map(() => 0); this.dy = this.ys[clamp(Math.floor(this.grabW) - part[0], 0, this.n - 1)] - y
     this.place()
@@ -33,7 +33,8 @@ export class Hold {
   /** İmleç oynadı; satır ya da hafta değiştiyse kumaş yeniden dokunur */
   move(x, y) {
     this.x = x; this.y = y
-    const f = this.eng.weekf(x) - this.grabW, dw = Math.abs(f) < 0.7 ? 0 : clamp(Math.round(f), -this.part[0], LAST - this.part[1]), row = this.eng.rowAt(y + this.dy * 0.4, Math.floor(this.eng.weekf(x))) ?? this.row
+    const f = this.eng.weekf(x) - this.grabW, dw = Math.abs(f) < 0.7 ? 0 : clamp(Math.round(f), -this.part[0], LAST - this.part[1]), row = this.eng.rowAt(y + this.dy * Math.max(0, 1 - Math.abs(y - this.y0) / 36), // kalkarken ipliğin kendi satırı, sonra imlecin tam altı
+       Math.floor(this.eng.weekf(x)), this.rest) ?? this.row
     if (dw !== this.dw || row !== this.row) { this.dw = dw; this.row = row; this.place() }
     this.eng.run()
   }

@@ -5,8 +5,22 @@ import ArrowRight01Icon from "@hugeicons/core-free-icons/ArrowRight01Icon"
 import { FIRST, LAST, MONTHS, NOW, PROJECT, TODAY_D, derive, moveStone, toWorkday, when } from "../state/index.js"
 import { flow, heft, layout, promiseAt } from "./Milestones.flow.js"
 import { motion } from "./Milestones.motion.js"
-import { paintBond, paintLane, paintRing, paintSpray, paintStone, paintTrail, paintWater, palette, prepare } from "./Milestones.paint.js"
+import { dawn, paintBond, paintLane, paintRing, paintSpray, paintStone, paintTrail, paintWater, palette, prepare } from "./Milestones.paint.js"
 
+/** Telefonda adın konacağı yer: taşların ve öteki adların en az üstüne gelen köşe. u sağa, x aşağı */
+function perch(el, t, seen, s, chips) {
+  el.box ??= [el.offsetWidth, el.offsetHeight]
+  const [w, h] = el.box, g = t.r + 7, spots = [[g, -h / 2, 0], [-g - w, -h / 2, 4], [g - 2, -h - 4, 5], [-g - w + 2, -h - 4, 8], [-w / 2, -g - h, 6], [g - 2, 4, 12], [-g - w + 2, 4, 14], [-w / 2, g, 24]]
+  let best = null
+  for (const [x, y, tax] of spots) {
+    const l = t.u + x, a = t.x + y, hit = (bl, bt, bw, bh) => Math.max(0, Math.min(l + w, bl + bw) - Math.max(l, bl)) * Math.max(0, Math.min(a + h, bt + bh) - Math.max(a, bt))
+    let cost = tax + (l < 42 || l + w > s.C - 6 ? 4000 : 0)
+    for (const o of seen.values()) if (o.id !== t.id) cost += hit(o.u - o.r - 2, o.x - o.r - 2, 2 * o.r + 4, 2 * o.r + 4) * 1.6
+    for (const c of chips) cost += hit(...c) * 4
+    if (!best || cost < best.cost) best = { x, y, w, h, cost }
+  }
+  return best
+}
 const pc = (v) => `%${Math.round(v * 100)}`
 const near = (d, dir) => { if (dir > 0) return toWorkday(d); let x = d; while (toWorkday(x) !== x) x--; return x }
 const DESK = { a: 0, b: 0, t: 132, b2: 116 }, HAND = { a: 112, b: 96, t: 44, b2: 14 }
@@ -30,13 +44,14 @@ export function River({ D, span, flip = false, only = null, bonds = true, pick =
 
   const frame = useCallback(() => {
     const s = now.current, a = m.current
-    if (!s.L || !s.C || !a.a) return
+    if (!s.L || !s.C || !a.a || !cv.current) return
     P.current ??= palette(box.current)
     const p = P.current, v = (V.current = layout(a.F.now, { L: s.L, C: s.C, span: [a.a.x, a.b.x], pad: s.pad })), g = prepare(cv.current, s.flip ? s.C : s.L, s.flip ? s.L : s.C, s.flip, s.still ? 2 : undefined)
     const focus = s.hold?.id ?? s.hover ?? s.pick, tied = focus && s.D.stone(focus), kin = tied && new Set([focus, ...tied.before.map((b) => b.id), ...tied.after.map((b) => b.id), ...(s.hold?.imp ?? []).map((x) => x.id)])
+    const sun = dawn(v, v.x(s.T === TODAY_D ? NOW : s.T / 7), a.reveal)
     const glow = tied ? new Set([...kin].map((id) => s.D.stone(id).pr)) : null, seen = new Map()
     for (const t of s.all) {
-      const d = a.pos.get(t.id).x, on = s.only && !s.only.has(t.id) && t.id !== focus ? 0.13 : glow && !glow.has(t.pr) ? 0.4 : 1, x = v.x(d / 7), done = d < s.T
+      const d = a.pos.get(t.id).x, x = v.x(d / 7), on = (s.only && !s.only.has(t.id) && t.id !== focus ? 0.13 : glow && !glow.has(t.pr) ? 0.4 : 1) * sun.seen(x), done = d < s.T
       const lift = s.hold?.id === t.id ? 1 : s.hover === t.id || s.pick === t.id ? 0.4 : 0, q = a.rings.get(t.id), shake = q !== undefined ? Math.sin(q * 46) * 2.4 * (1 - q) ** 2 : 0
       seen.set(t.id, { ...t, x: x + shake, u: v.at(t.pr, d / 7), d, r: s.unit * t.size * (t.last ? 1.16 : 1) * (done ? 0.62 : 1), done, on, lift })
     }
@@ -45,8 +60,8 @@ export function River({ D, span, flip = false, only = null, bonds = true, pick =
     const live = new Set([...a.moving, ...(s.hold ? [s.hold.id] : [])].map((id) => seen.get(id).pr)), rocks = show.filter((t) => t.on > 0.2), sim = s.hold?.after ?? s.D, day = s.T === TODAY_D ? NOW : s.T / 7
     const bed = (q, on, water) => {
       if (water) paintWater(q, a.F.now, v, p, { rocks, glow, now: day, reveal: a.reveal, skip: live }); else for (const pr of live) paintLane(q, a.F.now.by.get(pr), v, p, { rocks, glow, X0: v.x(day) })
-      q.save(); q.globalAlpha = Math.min(1, a.reveal * 1.4)
-      if (s.past == null) for (const t of rocks) if (!t.done && on(t)) { const runs = sim.sim().get(t.id); if (runs) paintSpray(q, p, t, runs, v, t.on * a.reveal) }
+      q.save()
+      if (s.past == null) for (const t of rocks) if (!t.done && on(t)) { const runs = sim.sim().get(t.id); if (runs) paintSpray(q, p, t, runs, v, t.on) }
       for (const t of show) if (on(t)) { const old = t.trail.filter((x) => x.at == null || x.at <= s.T).slice(0, s.hold && s.moved.has(t.id) ? undefined : -1); if (old.length) paintTrail(q, p, t.id, t.pr, [...old.map((x) => ({ x: v.x(x.d / 7), u: v.at(t.pr, x.d / 7) })), t], t.r, t.on * (t.done && !t.lift ? 0.55 : 1)) }
       q.restore()
     }
@@ -57,7 +72,7 @@ export function River({ D, span, flip = false, only = null, bonds = true, pick =
     }
     g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(k.c, 0, 0); g.restore()
     if (live.size) bed(g, (t) => live.has(t.pr), false)
-    g.save(); g.globalAlpha = Math.min(1, a.reveal * 1.4)
+    g.save()
     if (s.bonds && a.reveal > 0.9) for (const b of s.D.bonds()) {
       const from = seen.get(b.from), to = seen.get(b.to), hot = kin?.has(b.from) && kin.has(b.to)
       if (to.done || (s.only && !hot && !(s.only.has(b.from) && s.only.has(b.to)))) continue
@@ -73,10 +88,11 @@ export function River({ D, span, flip = false, only = null, bonds = true, pick =
   // Üstteki düğmeler, adlar ve aylar tuvalle aynı karede yerine geçer
   const place = (v, seen, s) => {
     const xy = (x, u) => (s.flip ? `translate(${u.toFixed(1)}px,${x.toFixed(1)}px)` : `translate(${x.toFixed(1)}px,${u.toFixed(1)}px)`)
+    const chips = []
     for (const el of layer.current.children) {
       const { stone, month: mw, tag } = el.dataset
       if (stone) { const t = seen.get(stone), r = Math.max(t.r + 3, s.flip ? 17 : 13), out = t.x < (s.flip ? s.pad.a - 8 : -20) || t.x > s.L + 20; el.style.transform = xy(t.x, t.u); el.style.setProperty("--r", `${r}px`); el.style.visibility = out ? "hidden" : ""; el.style.opacity = t.on < 0.2 ? 0 : 1; el.style.pointerEvents = t.on < 0.2 ? "none" : "" }
-      else if (tag) { const t = seen.get(tag), row = Number(el.dataset.row), ceil = Math.min(...[-3, 0, 3].map((k) => v.top(v.x.invert(t.x) + k))); el.style.transform = s.flip ? xy(t.x, t.u) : xy(t.x, ceil - 34 - row * 40); el.style.setProperty("--leg", `${t.u - t.r - ceil + 34 + row * 40}px`); el.style.opacity = t.x < 8 || t.x > s.L - 30 || s.past != null ? 0 : m.current.reveal > 0.9 ? 1 : 0 }
+      else if (tag) { const t = seen.get(tag), row = Number(el.dataset.row), ceil = Math.min(...[-3, 0, 3].map((k) => v.top(v.x.invert(t.x) + k))); if (s.flip) { if (!el.side || (!m.current.moving.size && !s.hold)) el.side = perch(el, t, seen, s, chips); const q = el.side; el.style.transform = `translate(${(t.u + q.x).toFixed(1)}px,${(t.x + q.y).toFixed(1)}px)`; chips.push([t.u + q.x, t.x + q.y, q.w, q.h]) } else el.style.transform = xy(t.x, ceil - 34 - row * 40); el.style.setProperty("--leg", `${t.u - t.r - ceil + 34 + row * 40}px`); el.style.opacity = t.x < 8 || t.x > s.L - 30 || s.past != null ? 0 : m.current.reveal > 0.9 ? 1 : 0 }
       else if (mw) { const x = v.x(Number(mw)); el.style.transform = s.flip ? `translate(8px,${x}px)` : `translate(${x}px,${s.C - s.pad.b2 + 34}px)`; el.style.visibility = x < (s.flip ? s.pad.a - 4 : 24) || x > s.L - 24 ? "hidden" : "" }
       else if (el === orb.current) el.style.transform = xy(v.x(s.T === TODAY_D ? NOW : s.T / 7), v.mid(NOW))
       else if (el.dataset.bubble) { const t = seen.get(el.dataset.bubble); el.style.transform = s.flip ? `translate(${clamp(t.u, 96, s.C - 96)}px,${t.x - t.r - 16}px)` : `translate(${clamp(t.x, 100, s.L - 100)}px,${t.u - t.r - 18}px)` }
@@ -172,7 +188,10 @@ export function River({ D, span, flip = false, only = null, bonds = true, pick =
   }, [span]) // eslint-disable-line
   useEffect(() => {
     if (quiet) return undefined
-    const off = all.map((t) => lightTarget(`tas-${t.id}`, () => { const el = layer.current?.querySelector(`[data-stone="${CSS.escape(t.id)}"]`); if (!el) return null; const b = el.getBoundingClientRect(); if (el.style.visibility === "hidden" || (flip && (b.top < 60 || b.bottom > innerHeight - 160))) { reveal(t.id); return null } return b }))
+    const spot = (t) => () => { const el = layer.current?.querySelector(`[data-stone="${CSS.escape(t.id)}"]`); if (!el) return null; const b = el.getBoundingClientRect(); if (el.style.visibility === "hidden" || (flip && (b.top < 60 || b.bottom > innerHeight - 160))) { reveal(t.id); return null } return b }, off = all.map((t) => lightTarget(`tas-${t.id}`, spot(t)))
+    // Turun gösterdiği taş: sıradakilerden, kendine bağlı taşı olan ilki
+    const lead = all.filter((t) => !t.done).sort((a, b) => a.d - b.d).find((t) => D.bonds().some((b) => b.from === t.id))
+    if (lead) off.push(lightTarget("irmak", spot(lead)))
     return () => off.forEach((f) => f())
   }, [all, reveal, quiet, flip])
   useEffect(() => { if (pick && w) reveal(pick, right) }, [pick, w > 0, right]) // eslint-disable-line
@@ -205,7 +224,7 @@ export function River({ D, span, flip = false, only = null, bonds = true, pick =
           <button key={t.id} type="button" className="pz-stone" data-stone={t.id} data-done={t.done || undefined} aria-pressed={pick === t.id} aria-label={`${t.name}, ${PROJECT.get(t.pr).name}, ${when(t.d)}${t.done ? ", bitti" : `, kayma olasılığı ${pc(t.late)}`}`}
             onPointerDown={(e) => down(e, t)} onPointerMove={move} onPointerUp={() => up(t)} onPointerCancel={() => drop(false)} onPointerEnter={(e) => e.pointerType !== "touch" && over(t)} onPointerLeave={out} onFocus={(e) => e.currentTarget.matches(":focus-visible") && (reveal(t.id), setHover(t.id))} onBlur={() => { out(); if (hold && !grab.current) drop(false) }} onKeyDown={(e) => keys(e, t)} onClick={(e) => e.detail === 0 && !hold && onPick?.(t.id)} />
         ))}
-        {tags.map(({ t, row }) => <span key={t.id} className="pz-tag" data-tag={t.id} data-row={row} data-tone={t.tone} data-off={hold ? "" : undefined} data-side={flip && V.current && V.current.at(t.pr, t.d / 7) > C * 0.5 ? "l" : undefined}><b>{t.name}</b>{when(t.d)}</span>)}
+        {tags.map(({ t, row }) => <span key={t.id} className="pz-tag" data-tag={t.id} data-row={row} data-tone={t.tone} data-off={hold ? "" : undefined}><b>{t.name}</b>{when(t.d)}</span>)}
         {!bare && <button ref={orb} type="button" className="pz-orb" tabIndex={quiet ? -1 : 0} aria-label="Zamanı geri sar" data-tip={quiet ? undefined : "Geri sar"} {...(quiet ? {} : rewind)}><Orb size={flip ? 34 : 42} shadow />{past != null && <span className="pz-then">{when(past)}</span>}</button>}
         {hold && (
           <div className="pz-bubble" data-bubble={hold.id} role="status">

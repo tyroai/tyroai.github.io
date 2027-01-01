@@ -31,8 +31,7 @@ export function paintWater(g, F, V, P, { rocks, glow, now = NOW, reveal = 1, ski
   const { x, span, L, C } = V, a = span[0] - 1, b = span[1] + 1, X0 = x(now), dark = P.dark
   const edge = (f) => { const out = []; for (let w = a; w <= b + 0.01; w += 0.75) out.push([x(w), f(w)]); return out }
   const T = edge(V.top), B = edge(V.bottom), top = curve(T), bottom = curve(B), body = new Path2D(`${top}L${curve([...B].reverse()).slice(1)}Z`)
-  const reach = (L - X0) * reveal, back = X0 * reveal
-  g.save(); g.beginPath(); g.rect(X0 - back - 4, 0, back + reach + 8, C); g.clip()
+  g.save()
   // Kıyı: kâğıdın katmanları, suya doğru iner
   for (const [o, q] of [[7, 0.1], [17, 0.06], [32, 0.035]]) {
     g.strokeStyle = rgba(P.ink, dark ? q * 1.1 : q); g.lineWidth = 1
@@ -61,6 +60,22 @@ export function paintWater(g, F, V, P, { rocks, glow, now = NOW, reveal = 1, ski
   g.stroke(new Path2D(curve(T.map(([p, q]) => [p, q - 2.5])))); g.restore()
   g.strokeStyle = dark ? "rgba(255,255,255,.17)" : "rgba(255,255,255,.95)"; g.lineWidth = 1.6; g.stroke(new Path2D(curve(B.map(([p, q]) => [p, q + 0.8]))))
   g.strokeStyle = rgba(P.ink, dark ? 0.34 : 0.2); g.lineWidth = 0.9; g.stroke(new Path2D(top)); g.strokeStyle = rgba(P.ink, 0.1); g.stroke(new Path2D(bottom))
+  g.restore()
+  if (reveal < 1) shroud(g, P, V, X0, reveal)
+}
+/** Açılışta ışığın ulaştığı iki uç. → { far, back, seen(x): 0..1 } */
+export const SOFT = 200
+export function dawn(V, X0, q) {
+  const far = X0 + (V.L - X0 + SOFT) * q, back = X0 - (X0 + SOFT) * q, c = (v) => Math.min(1, Math.max(0, v))
+  return { far, back, seen: (x) => (q >= 1 ? 1 : x >= X0 ? c((far - x) / SOFT) : c((x - back) / SOFT)) }
+}
+/** Cephenin ötesi karanlık: su, küreden yürüyen ışıkla görünür */
+function shroud(g, P, V, X0, q) {
+  const { L, C } = V, { far, back } = dawn(V, X0, q)
+  g.save(); g.globalCompositeOperation = "destination-out"
+  for (const [a, b, s] of [[far - SOFT, far, 1], [back + SOFT, back, -1]]) { const f = g.createLinearGradient(a, 0, b, 0); f.addColorStop(0, "rgba(0,0,0,0)"); f.addColorStop(1, "#000"); g.fillStyle = f; if (s > 0) g.fillRect(a, 0, Math.max(0, L - a + 40), C); else g.fillRect(-40, 0, Math.max(0, a + 40), C) }
+  g.globalCompositeOperation = "source-atop"
+  const v = (1 - q) * Math.min(1, q * 5), f = g.createLinearGradient(far - SOFT * 1.6, 0, far, 0); for (const [t, k] of [[0, 0], [0.55, 0.6], [1, 0]]) f.addColorStop(t, rgba(P.dark ? P["light-hi"] : P.light, k * v)); g.fillStyle = f; g.fillRect(far - SOFT * 1.6, 0, SOFT * 1.6, C)
   g.restore()
 }
 let spare

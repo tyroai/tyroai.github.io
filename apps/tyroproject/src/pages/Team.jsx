@@ -7,14 +7,14 @@ import { HEAD, Spool } from "../motif/Spool.jsx"
 import { racks } from "../motif/racks.js"
 import "./Team.css"
 
-const LENS = 424
+const LENS = 436
 const range = (a, b) => (a === b ? when(a * 7) : `${when(a * 7)} – ${when(b * 7 + 4)}`)
 const MON = MONTHS.filter((m) => m.w > -0.4 && m.w < NEAR - 0.6)
 
 export default function Team({ pick }) {
   const D = usePlan(), phone = usePhone(), [theme] = useTheme(), [ref, { w: W, h: H }] = useSize(), heard = scene.use((s) => s.find)
   const [q, setQ] = useState(""), [skill, setSkill] = useState(null), [span, setSpan] = useState(null), [pull, setPull] = useState(null), first = useRef(true), brush = useRef(null)
-  const ask = useCallback((text) => { const r = parse(text); setQ(text); setSkill(r.skill); setSpan(r.period && { ...r.period, b: Math.min(NEAR - 1, r.period.b), a: Math.min(NEAR - 1, r.period.a) }) }, [])
+  const ask = useCallback((text) => { const r = parse(text); setQ(text); setSkill(r.skill); setSpan(r.period && !r.period.out ? r.period : null) }, [])
   // Sor ya da başka sayfa aramayı buradan açar
   useEffect(() => { if (heard) { ask(heard); scene.set((s) => ({ ...s, find: "" })) } }, [heard, ask])
   useEffect(() => { const id = setTimeout(() => { first.current = false }, 1700); return () => clearTimeout(id) }, [])
@@ -64,12 +64,13 @@ export default function Team({ pick }) {
   const weekOf = (e) => Math.max(0, Math.min(NEAR - 1, Math.floor((e.clientY - e.currentTarget.getBoundingClientRect().top) / L.h)))
   const sweep = { onPointerDown: (e) => { const w = weekOf(e); brush.current = w; e.currentTarget.setPointerCapture(e.pointerId); setSpan({ a: w, b: w, label: range(w, w) }) }, onPointerMove: (e) => { if (brush.current == null) return; const w = weekOf(e), a = Math.min(w, brush.current), b = Math.max(w, brush.current); setSpan((s) => (s?.a === a && s?.b === b ? s : { a, b, label: range(a, b) })) }, onPointerUp: () => { brush.current = null }, onPointerCancel: () => { brush.current = null } }
   const later = free?.length === 0 && !pull ? (() => { for (let by = 1; by < 20; by++) { const a = want.a + by, b = Math.min(NEAR - 1, want.b + by); if (a > NEAR - 1) return null; const n = D.whoIsFree({ ...want, a, b: Math.max(a, b) }); if (n.length) return { a, b: Math.max(a, b), n: n.length } } return null })() : null
-  const glow = want && [want.a, want.b], t = D.totals(), searching = !!hits && !pull
+  const seen = want && want.a < NEAR, glow = seen ? [want.a, Math.min(NEAR - 1, want.b)] : null, // 12 haftadan sonrası sorulabilir ama makarada görünmez
+     t = D.totals(), searching = !!hits && !pull
   return (
     <Stage ref={ref} className="pp-team" data-phone={phone || undefined} data-tight={L?.tight || undefined} data-pull={pull ? "" : undefined} style={phone && L ? { height: L.height } : undefined}>
       {L && L.shelves.map((s, i) => (
         <div key={i} className="pp-shelf" style={{ top: s.y, height: HEAD + L.h * NEAR, "--now": `${HEAD + NOW * L.h}px` }}>
-          {(span || pull) && <i className="pp-band" style={{ top: HEAD + want.a * L.h, height: (want.b - want.a + 1) * L.h }} />}
+          {(span || pull) && seen && <i className="pp-band" style={{ top: HEAD + want.a * L.h, height: (glow[1] - glow[0] + 1) * L.h }} />}
           <div className="pp-weeks" style={{ top: HEAD, height: L.h * NEAR }} {...sweep} data-tip={i ? undefined : "Haftaları seç"}>
             {MON.map((m) => <span key={+m.date} data-near={Math.abs(m.w - NOW) * L.h < 15 || undefined} style={{ top: m.w * L.h }}>{month(m.date)}</span>)}
           </div>
@@ -77,7 +78,7 @@ export default function Team({ pick }) {
           <i className="pp-plank" style={{ top: HEAD + L.h * NEAR + 2 }} />
         </div>
       ))}
-      {L && TEAM.map((m, i) => { const hit = hits?.get(m.id), is = !hits || hits.has(m.id) || pull?.from === m.id; return <Spool key={m.id} m={m} D={D} box={L.at.get(m.id)} h={L.h} theme={theme} dim={!is} glow={hits?.has(m.id) && hit ? glow : null} room={searching && hit ? (hit.room / m.base) * 100 : null} on={pick === m.id} enter={first.current && !isCalm() ? 60 + i * 22 : null} onOpen={openPerson} onPull={onPull} onStep={onStep} handle={spools.current.get(m.id)} /> })}
+      {L && TEAM.map((m, i) => { const hit = hits?.get(m.id), is = !hits || hits.has(m.id) || pull?.from === m.id; return <Spool key={m.id} m={m} D={D} box={L.at.get(m.id)} h={L.h} theme={theme} dim={!is} glow={hits?.has(m.id) && hit ? glow : null} room={searching && hit ? (hit.room / m.base) * 100 : null} on={pick === m.id} enter={first.current && !isCalm() ? 40 + i * 12 : null} onOpen={openPerson} onPull={onPull} onStep={onStep} handle={spools.current.get(m.id)} /> })}
       {pull && <svg className="pp-pull" aria-hidden="true"><path ref={thread} fill="none" style={{ stroke: yarn(pull.pr) }} /><circle r="6" style={{ fill: yarn(pull.pr) }} cx="-20" cy="-20" /></svg>}
       <Hero sub={searching ? (want ? "kişide yer var" : "kişi") : "dolu, 12 hafta"}>{searching ? <Num className="ty-big" v={hits.size} /> : <Num className="ty-big" v={t.occupancy} kind="pct" />}</Hero>
       {searching && !hits.size && <div className="pp-none"><Empty action={later ? <Button kind="light" onClick={() => setSpan({ ...later, label: range(later.a, later.b) })}>{when(later.a * 7)} haftasında {later.n} kişi</Button> : <Button onClick={clear}>Temizle</Button>}>{want ? "Bu haftalarda yer yok" : "Kimse bulunamadı"}</Empty></div>}

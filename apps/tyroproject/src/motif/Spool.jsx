@@ -20,7 +20,7 @@ export const Spool = memo(function Spool({ m, D, box, h, theme, dim, glow, room,
     if (enter == null || isCalm()) return undefined
     let id, t0 = 0
     rv.current = 0; last.current()
-    const f = (t) => { t0 ||= t; const q = clamp((t - t0 - enter) / 900, 0, 1); rv.current = 1 - (1 - q) ** 3; if (t - t0 > enter) last.current(); if (q < 1) id = requestAnimationFrame(f) }
+    const f = (t) => { t0 ||= t; const q = clamp((t - t0 - enter) / 820, 0, 1); rv.current = 1 - (1 - q) ** 3; if (t - t0 > enter) last.current(); if (q < 1) id = requestAnimationFrame(f) }
     id = requestAnimationFrame(f)
     return () => { cancelAnimationFrame(id); rv.current = 1; last.current() }
   }, []) // eslint-disable-line

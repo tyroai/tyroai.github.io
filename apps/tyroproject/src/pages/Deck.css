@@ -20,9 +20,13 @@
 .pz-end { position: absolute; display: flex; align-items: baseline; gap: 0.4375rem; translate: 0 -50%; font-size: 0.8125rem; white-space: nowrap; }
 .pz-end b { font-weight: 480; }
 .pz-end em { font-style: normal; font-size: 0.75rem; font-weight: 560; font-variant-numeric: tabular-nums; }
-.pz-end[data-tight] { translate: 0 -165%; font-size: 0.6875rem; text-shadow: 0 0 4px var(--ty-paper), 0 0 8px var(--ty-paper); }
+.pz-end[data-tight] { translate: 0 -165%; font-size: 0.6875rem; text-shadow: 0 0 2px var(--ty-paper), 0 0 3px var(--ty-paper), 0 0 6px var(--ty-paper), 0 0 10px var(--ty-paper); }
 .pz-scene em[data-tone="bad"] { color: var(--ty-bad); }
 .pz-scene em[data-tone="warn"] { color: var(--ty-warn); }
+/* 2 Kumaş */
+.pz-down { position: absolute; translate: 0 -50%; font-size: 0.71875rem; color: var(--ty-ink-3); }
+.pz-col { position: absolute; z-index: 2; border-radius: 0.25rem; transition: background 200ms; }
+.pz-col:hover { background: linear-gradient(color-mix(in oklab, var(--ty-light-hi) 40%, transparent), transparent); }
 /* 3 Kabarmalar */
 .pz-who { position: absolute; z-index: 2; display: grid; justify-items: center; gap: 0.3125rem; translate: 0 -50%; font-size: 0.8125rem; }
 .pz-who b { font-weight: 520; position: absolute; top: 100%; margin-top: 0.25rem; }
@@ -37,14 +41,22 @@
 .pz-cash[data-tone="bad"] b { color: var(--ty-bad); }
 /* 6 Kararlar */
 .pz-beams { position: absolute; inset: 0; }
-.pz-call { position: absolute; z-index: 2; display: flex; align-items: center; gap: clamp(0.75rem, 2vw, 2rem); translate: 0 -50%; }
-.pz-call p { flex: 1; min-width: 0; margin: 0; font-size: clamp(0.9375rem, 1.35vw, 1.375rem); font-weight: 400; line-height: 1.3; letter-spacing: -0.02em; text-wrap: balance; transition: color 400ms; }
-.pz-call[data-done] p { color: var(--ty-ink-3); }
-.pz-call > b { font-size: 0.875rem; font-weight: 540; color: var(--ty-light-ink); }
-.pz-knot { flex: none; width: clamp(5rem, 9vw, 8.25rem); overflow: visible; filter: drop-shadow(1px 3px 3px rgb(var(--ty-shade) / 0.24)); }
-.pz-allcalls { position: absolute; z-index: 3; right: 2.5rem; bottom: 1.125rem; }
+.pz-beams stop { stop-color: var(--ty-light-hi); }
+[data-ty-theme="dark"] .pz-beams stop { stop-color: color-mix(in oklab, var(--ty-light) 62%, var(--ty-light-hi)); }
+.pz-beam { transition: opacity 700ms; }
+.pz-beam[data-done] { opacity: 0.18; }
+[data-ty-theme="dark"] .pz-beam { mix-blend-mode: plus-lighter; }
+[data-ty-theme="dark"] .pz-beam:not([data-done]) { opacity: 0.74; }
+.pz-call { position: absolute; z-index: 2; display: flex; align-items: center; gap: clamp(0.75rem, 2.4vw, 2.5rem); translate: 0 -50%; }
+.pz-call p { display: grid; gap: 0.125rem; flex: 1; min-width: 0; margin: 0; letter-spacing: -0.02em; }
+.pz-call b { font-size: clamp(1rem, 1.5vw, 1.5rem); font-weight: 440; line-height: 1.25; letter-spacing: -0.03em; transition: color 400ms; }
+.pz-call span { font-size: clamp(0.8125rem, 1vw, 1rem); color: var(--ty-ink-3); font-variant-numeric: tabular-nums; }
+.pz-call[data-done] b { color: var(--ty-ink-3); }
+.pz-call > strong { font-size: 0.875rem; font-weight: 540; color: var(--ty-light-ink); }
+.pz-knot { flex: none; width: var(--knot); overflow: visible; filter: drop-shadow(1px 3px 3px rgb(var(--ty-shade) / 0.24)); }
+.pz-allcalls { position: absolute; z-index: 3; bottom: 1.125rem; }
 @media (max-width: 760px) {
-  .pz-call { flex-wrap: wrap; gap: 0.25rem 0.75rem; } .pz-call .ty-btn { margin-left: auto; } .pz-knot { width: 3.5rem; } .pz-allcalls { right: 1rem; bottom: 8rem; }
+  .pz-call { gap: 0.75rem; } .pz-allcalls { bottom: 8rem; }
 }
 
 /* Yazdırma: altı sayfa, 16:9 */
@@ -64,11 +76,12 @@
 }
 .pz-print :is(.ty-face, .pz-peak i) { box-shadow: none; }
 .pz-print .ty-face { color: oklch(0.34 0.055 var(--hue)); background: radial-gradient(circle at 32% 24%, oklch(0.975 0.012 var(--hue)), oklch(0.88 0.035 var(--hue)) 52%, oklch(0.76 0.05 var(--hue))); }
+:is(.pz-deck[data-full], .pz-print) { --drop: 3.25rem; }
 /* Uzaktan okunur: tam ekran ve kâğıtta yazılar büyür */
 :is(.pz-deck[data-full], .pz-print) :is(.pz-end, .pz-cash, .pz-who) { font-size: 1.0625rem; }
 :is(.pz-deck[data-full], .pz-print) .pz-end em { font-size: 1rem; }
-:is(.pz-deck[data-full], .pz-print) :is(.pz-month, .pz-tag) { font-size: 0.875rem; }
+:is(.pz-deck[data-full], .pz-print) :is(.pz-month, .pz-tag, .pz-down) { font-size: 0.875rem; }
 :is(.pz-deck[data-full], .pz-print) .pz-tag b { font-size: 1rem; }
 :is(.pz-deck[data-full], .pz-print) .pz-cash b { font-size: 1.5rem; }
-@media (max-width: 760px) { .pz-deck[data-full] :is(.pz-end, .pz-cash, .pz-who, .pz-tag, .pz-month, .pz-end em, .pz-tag b) { font-size: 0.6875rem; } .pz-deck[data-full] .ty-dock { bottom: 1.25rem; } }
-@media (max-width: 760px) { .pz-cash { text-align: right; text-shadow: 0 0 3px var(--ty-paper), 0 0 8px var(--ty-paper), 0 0 12px var(--ty-paper); } }
+@media (max-width: 760px) { .pz-deck[data-full] { --drop: 2.5rem; } .pz-deck[data-full] :is(.pz-end, .pz-cash, .pz-who, .pz-tag, .pz-month, .pz-end em, .pz-tag b) { font-size: 0.6875rem; } .pz-deck[data-full] .ty-dock { bottom: 1.25rem; } }
+

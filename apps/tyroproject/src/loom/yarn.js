@@ -30,7 +30,7 @@ export function strand(e, s, a, b, loose, out = new Path2D()) {
   const yl = joinL && (yOf(e, joinL, joinL.n - 1) + ys[0]) / 2, yr = joinR && (yOf(e, joinR, 0) + ys[ys.length - 1]) / 2
   for (let t = 0; t < m; t++) {
     const f = (t + 0.5) / m - 0.5, y = (j) => { const w = s.w + j; return ys[j - j0] + f * full * s.puff[j] * (1 + slack(w) * 0.16) + wave(sd, t, w) * slack(w) * amp }
-    const frayL = joinL ? 0 : wave(sd, t, 7) * Math.min(3, px * 0.1), frayR = joinR ? 0 : wave(sd, t, 3) * Math.min(4, px * 0.14)
+    const frayL = joinL ? 0 : wave(sd, t, 7) * Math.min(loose ? 6 : 3, px * 0.16), frayR = joinR ? 0 : wave(sd, t, 3) * Math.min(loose ? 11 : 4, px * 0.3)
     let x = e.x(s.w + j0 + 0.5) + dx, yy = y(j0)
     out.moveTo(x - px / 2 + frayL, joinL ? yl + f * (full + joinL.h * e.k) / 2 : yy)
     if (joinL) out.bezierCurveTo(x - px * 0.25, yl + f * (full + joinL.h * e.k) / 2, x - px * 0.25, yy, x, yy); else out.lineTo(x, yy)
@@ -39,17 +39,17 @@ export function strand(e, s, a, b, loose, out = new Path2D()) {
   }
   return { path: out, width: loose ? (full / m) * 0.86 : full, m, h: full }
 }
-/** Satırdan satıra geçen iplik: noktalar [[x, y]…] */
+/** Parçanın x'teki yüksekliği: teller nasıl bükülüyorsa öyle */
+function yAt(e, s, x) {
+  const f = (x - e.x(s.w + 0.5)) / e.px, j = Math.min(s.n - 1, Math.max(0, Math.floor(f))), n = Math.min(s.n - 1, j + 1), t = Math.min(1, Math.max(0, f - j)), y = yOf(e, s, j)
+  return n === j ? y : y + (yOf(e, s, n) - y) * t * t * (3 - 2 * t)
+}
+/** Satırdan satıra geçen iplik: gevşek bir kavis. Uzağa giden daha erken kopar, daha geç katılır → noktalar [[x, y]…] */
 export function crossing(e, h) {
-  const { a, b, w } = h, i = Math.min(a.n - 1, Math.max(0, w - 1 - a.w)), j = Math.min(b.n - 1, Math.max(0, w - b.w))
-  const lane = (((h.q * 5) % 7) - 3) * Math.min(2.2, e.px * 0.07), wide = Math.min(e.px * 0.42, 13), xm = e.x(w) + lane, x0 = xm - wide, x1 = xm + wide
-  const y0 = yOf(e, a, i), y1 = yOf(e, b, j), dir = Math.sign(y1 - y0), r = Math.min(Math.abs(y1 - y0) / 2, wide), out = [[x0 - 3, y0], [x0, y0]]
-  // Yatay kopar, dik iner, yatay katılır: elle geçirilmiş iplik
-  for (let q = 1; q <= 5; q++) { const t = (q / 5) * (Math.PI / 2); out.push([x0 + wide * Math.sin(t), y0 + dir * r * (1 - Math.cos(t))]) }
-  const n = Math.max(2, Math.round((Math.abs(y1 - y0) - 2 * r) / 10))
-  for (let q = 1; q <= n; q++) { const t = q / n; out.push([xm + Math.sin(Math.PI * t) * lane * 0.4, y0 + dir * r + (y1 - y0 - 2 * dir * r) * t]) }
-  for (let q = 1; q <= 5; q++) { const t = (q / 5) * (Math.PI / 2); out.push([x1 - wide * Math.cos(t), y1 - dir * r * (1 - Math.sin(t))]) }
-  out.push([x1 + 3, y1])
+  const { a, b, w } = h, lane = (((h.q * 5) % 7) - 3) * Math.min(2.2, e.px * 0.07), xm = e.x(w) + lane, far = Math.abs(e.yc(a.row, at(w)) - e.yc(b.row, at(w)))
+  const wide = Math.min(e.px * 1.9, 15 + far * 0.2, 74), x0 = Math.max(xm - wide, Math.min(xm - 8, e.x(a.w) + 4)), x1 = Math.min(xm + wide, Math.max(xm + 8, e.x(b.w + b.n) - 4))
+  const y0 = yAt(e, a, x0), y1 = yAt(e, b, x1), n = Math.max(8, Math.min(44, Math.round(Math.abs(y1 - y0) / 9))), c = (x1 - x0) * 0.56, out = []
+  for (let q = 0; q <= n; q++) { const t = q / n, u = 1 - t, p = 3 * u * u * t, r = 3 * u * t * t; out.push([u * u * u * x0 + p * (x0 + c) + r * (x1 - c) + t * t * t * x1, y0 * (u * u * u + p) + y1 * (r + t * t * t)]) }
   return out
 }
 export function trace(pts, dy = 0, dx = 0, out = new Path2D()) {

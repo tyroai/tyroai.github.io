@@ -1,7 +1,7 @@
 // Duvardaki bir kilim: kendi tuvali, kendi yayı. Tutup zamanda kaydırılır; ipliklere dokununca aralanır.
 import { memo, useEffect, useLayoutEffect, useMemo, useRef } from "react"
 import { clamp, hideTip, isCalm, showTip, tipBox } from "@tyro/ui"
-import { MEMBER, actions, derive, now, plan, rgbOf, shiftProject, when } from "../state/index.js"
+import { MEMBER, NOW, actions, derive, now, plan, rgbOf, shiftProject, when } from "../state/index.js"
 import { PAD, paintKilim } from "./paint.js"
 import { fringe, weekAt } from "./measure.js"
 
@@ -11,7 +11,7 @@ const weeks = (n) => `${n > 0 ? "+" : "−"}${Math.abs(n)} hafta`
 export const Kilim = memo(function Kilim({ it, pos, wk, size, theme, flip, dim, front, tag, note, onOpen, onHover, onStep, enter }) {
   const { m, w, x } = it, { p } = m, cv = useRef(null), tagEl = useRef(null), st = useRef({ sway: 0, v: 0, on: 0, off: 0, rv: 1, x: 0, y: 0 }), drag = useRef(null), raf = useRef(0)
   const dpr = Math.min(2, window.devicePixelRatio || 1), geo = useMemo(() => ({
-    id: p.id, theme, w, state: p.state, top: pos(m.a), edge: pos(m.edge), end: pos(m.end), cell: CELL, dpr, light: rgbOf(theme === "dark" ? "var(--ty-light-hi)" : "var(--ty-light)"),
+    id: p.id, theme, w, state: p.state, sun: pos(NOW), top: pos(m.a), edge: pos(m.edge), end: pos(m.end), cell: CELL, dpr, light: rgbOf(theme === "dark" ? "var(--ty-light-hi)" : "var(--ty-light)"),
     marks: m.marks.map((q, i) => ({ y: pos(q.w), slips: q.slips, last: i === m.marks.length - 1 })), gap: m.open && [pos(m.open.w0), pos(m.open.w1), m.open.share], threads: fringe(p, Math.max(5, Math.floor(w / 2.9))).map((t) => ({ y: pos(t.w), late: t.late })),
   }), [m, w, pos, theme, dpr]) // eslint-disable-line
   const paint = () => {
@@ -39,7 +39,7 @@ export const Kilim = memo(function Kilim({ it, pos, wk, size, theme, flip, dim, 
     // İlk açılış: önce kumaş dokunur, sonra iplikler düşer
     let id, t0 = 0
     st.current.rv = 0
-    const f = (t) => { t0 ||= t; const q = clamp((t - t0 - enter) / 1300, 0, 1); st.current.rv = 1 - (1 - q) ** 3; last.current(); if (q < 1) id = requestAnimationFrame(f) }
+    const f = (t) => { t0 ||= t; const q = clamp((t - t0 - enter) / 950, 0, 1); st.current.rv = 1 - (1 - q) ** 3; last.current(); if (q < 1) id = requestAnimationFrame(f) }
     id = requestAnimationFrame(f)
     return () => { cancelAnimationFrame(id); st.current.rv = 1; last.current() }
   }, [size, flip, dpr]) // eslint-disable-line

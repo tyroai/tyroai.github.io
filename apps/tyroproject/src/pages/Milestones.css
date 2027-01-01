@@ -42,9 +42,8 @@
 
 /* Telefon: nehir aşağı akar */
 .pz-river[data-flip] .pz-month { margin: -0.5rem 0 0; width: auto; text-align: left; }
-.pz-river[data-flip] .pz-tag { margin: -0.9375rem 0 0 1rem; padding: 0; text-shadow: 0 0 3px var(--ty-paper), 0 0 6px var(--ty-paper), 0 0 10px var(--ty-paper); }
+.pz-river[data-flip] .pz-tag { margin: 0; padding: 0.1875rem 0.4375rem 0.25rem; border-radius: 0.5rem; line-height: 1.2; color: var(--ty-ink-2); background: color-mix(in oklab, var(--ty-paper) 80%, transparent); box-shadow: 0 0 0 0.5px color-mix(in oklab, var(--ty-ink) 10%, transparent), 1px 2px 6px -1px rgb(var(--ty-shade) / 0.2); }
 .pz-river[data-flip] .pz-tag::before { content: none; }
-.pz-river[data-flip] .pz-tag[data-side="l"] { translate: calc(-100% - 2rem) 0; text-align: right; }
 .pz-river[data-flip] > canvas { mask-image: linear-gradient(transparent 6rem, #000 9.5rem); -webkit-mask-image: linear-gradient(transparent 6rem, #000 9.5rem); }
 @media (max-width: 760px) { .pz-stage .ty-dock { position: fixed; } }
 
@@ -75,5 +74,5 @@
 .pz-task > i { display: grid; place-items: center; width: 1.0625rem; height: 1.0625rem; border-radius: 0.375rem; background: var(--ty-well); box-shadow: var(--ty-sh-well); flex: none; }
 .pz-task[aria-checked="true"] > i { background: var(--ty-ink); color: var(--ty-paper); box-shadow: var(--ty-sh-1); }
 .pz-task[aria-checked="true"] > span { color: var(--ty-ink-3); }
-/* Telefonda adlar suyun üstünde durur: tarih tam mürekkep, arkası kâğıt */
-@media (max-width: 760px) { .pz-tag, .pz-tag * { color: var(--ty-ink); text-shadow: 0 0 3px var(--ty-paper), 0 0 6px var(--ty-paper), 0 0 10px var(--ty-paper); } }
+/* Sunum'un telefondaki nehri yatay akar: adların arkası kâğıt */
+@media (max-width: 760px) { .pz-river:not([data-flip]) :is(.pz-tag, .pz-tag *) { color: var(--ty-ink); text-shadow: 0 0 3px var(--ty-paper), 0 0 6px var(--ty-paper), 0 0 10px var(--ty-paper); } }

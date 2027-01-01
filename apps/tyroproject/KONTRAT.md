@@ -37,11 +37,15 @@ Sabit: `TEAM` / `MEMBER.get(id)` `{ id, i, name, first, role, dept, unit:"BT"|"�
 | `D.stone(id)` / `D.stones()` | ham taş + `{ w, first, slips, slipDays, done, p50, p80, late, tone, before/after:[{id,lag,room}] }`; room eksi = çakışma |
 | `D.impact(id,d)` | taş d'ye konsa oynayanlar `[{ id, from, to }]`, ilki kendisi; ~1 ms, sürüklerken çağır |
 | `D.bonds()` · `D.chain(pr)` · `D.downstream(pr)` · `D.slipLog()` | bağlar, bitişi belirleyen taş zinciri, bekleyen projeler, kayma geçmişi |
+| `D.sim().get(taşId)` | taşın deneme günleri (240, sıralı): Taşlar'ın dağılımı ve merceği buradan okur, imza değişmesin |
 | `D.broken()` | izinle kopan yol `[{ leave, p, pr, k, segs, w0, w1, share, days, waits:[{pr,stone,days}] }]` |
 | `D.totals()` | başlık rakamları `{ active, waiting, done, people, occupancy, squeezed, bulges, overWeeks, freeHours, late, risky, cap, spent, eac, stones30, slipped, open }` |
 
+Kayma (`slips`, `slipDays`, `slipLog`) yalnız ileri giden kararı sayar (`slipsOf`); aynı gün içindeki ardışık taşımalar tek karardır, ilk tarihe dönülürse iz kalmaz. Proje ve taşta geç kalma tonu: 0,5 üstü `bad`, 0,3 üstü `warn`. Bütçe aşımı her yerde `budget.bust` (tavanın binde beş üstü).
 tone: `good` `warn` `bad` `off`. Yakın ufuk her yerde `NEAR` = 12 hafta.
-`signals(D.s)` → TYRO bulguları `[{ id, kind:"sikisan"|"kopan"|"kapasite"|"kayan", tone, page, light, text, p?, pr?, stone?, w0?, w1?, fix:{ label, done, apply(durum), moves? }|null }]`. Sunum'un kararları da buradan.
+`signals(D.s)` → TYRO bulguları `[{ id, kind:"sikisan"|"kopan"|"kapasite"|"kayan", tone, page, light, text, brief:[ad, olgu], p?, pr?, stone?, w0?, w1?, fix:{ label, done, apply(durum), moves? }|null }]`. Sunum'un kararları da buradan. `brief` Sunum'da görünen iki kısa satırdır, `text` ipucunda kalır.
+
+Sıkışmanın rengi her ekranda aynı kordur: Tezgâh `loom/ember.js`, Ekip `motif/spool.js`, Sunum `Deck.paint.js` içindeki `ember`. Açılış da ortaktır: ışık küreden yürür, sahne önünden geçtikçe görünür (`ember.js` → `dawn`, `Milestones.paint.js` → `dawn`), 1,4 saniyeyi aşmaz. Sunum 2 `Deck.cloth.js`: şeridin eni kişinin payı, atkının sıklığı doluluk, aradan geçen ışık boş kapasite.
 
 ## Eylemler (hepsi kaydeder, bildirim + "Geri al" verir; geri alma işlevi döndürür, değişiklik yoksa null)
 ```js
@@ -63,7 +67,7 @@ Renk: `yarn(pr)` CSS/SVG, `ink(pr, tema)` tuval `{ base, hi, lo, rgb }`. Renk = 
 
 ## Adresler
 `#/tezgah` · `#/projeler` · `#/projeler/<proje>` · `#/ekip` · `#/ekip/<kişi>` · `#/taslar` · `#/taslar/<taş>` · `#/sunum/<1-6>`. Başka sayfada mercek `?proje=` / `?kisi=`: sahne yerinde kalır. Yardımcılar `openProject, openPerson, openStone, closeLens`.
-Sayfa bileşenleri varsayılan dışa aktarım; `pick` (açık öğe) ve Sunum'da `at` (1-6) alır. Mercekler `{ id, onClose }` alır ve `<Lens open …>` döndürür. Taş merceği gerekiyorsa `Milestones` kendi içinde açar. `tezgah` ve `sunum` tam boy (`fit`): kayacaksa içeride `height:100%; overflow:auto`. Tezgâh'taki geri alma ve tüm sayfalarda ⌘K, T kabuktadır.
+Sayfa bileşenleri varsayılan dışa aktarım; `pick` (açık öğe) ve Sunum'da `at` (1-6) alır. Mercekler `{ id, onClose }` alır ve `<Lens open …>` döndürür. Taş merceği gerekiyorsa `Milestones` kendi içinde açar. `tezgah` ve `sunum` tam boy (`fit`): kayacaksa içeride `height:100%; overflow:auto`. Geri alma (⌘Z, ⌘⇧Z) `App.jsx`'te tek yerden bağlıdır, sayfalar ayrıca bağlamaz; ⌘K ve T kabuktadır. Excel her yerden `actions.excel()` ile iner.
 
 ## Işık hedefleri (`data-light` ya da `lightTarget`)
 Tezgâh: `tezgah, bugun, dengele, kisi-<id>, kabarma-<id>` (kabaran haftalar), `proje-<id>` (ipliğin görünen kısmı) · Projeler: `proje-<id>` · Ekip: `kisi-<id>` · Taşlar: `tas-<id>`. Satır ekran dışındaysa hedef işlevi önce satırı görünür kılar.
@@ -75,7 +79,7 @@ Tezgâh: `tezgah, bugun, dengele, kisi-<id>, kabarma-<id>` (kabaran haftalar), `
 | projeler-ekip | `src/pages/Projects.*`, `src/lens/Project.*`, `src/pages/Team.*`, `src/lens/Person.*`, `src/motif/*` | `pp-` |
 | zaman | `src/pages/Milestones.*`, `src/pages/Deck.*`, `src/export/*` (`exportPlan(D)` imzası kalsın, kişi menüsü çağırır) | `pz-` |
 
-Ortak (dokunma): `App.jsx`, `main.jsx`, `state/` içindeki diğer dosyalar, `pages/part.jsx` (yer tutucu listesi; en son silinir). Her ekran kendi CSS'ini kendi dosyasından alır. Paketler birbirinin dosyasını içe aktarmaz, ekip yüzü kitteki `Faces`.
+Ortak (dokunma): `App.jsx`, `main.jsx`, `state/` içindeki diğer dosyalar. Her ekran kendi CSS'ini kendi dosyasından alır. Paketler birbirinin dosyasını içe aktarmaz, ekip yüzü kitteki `Faces`.
 Veri şekli değişirse `build.js` içindeki `VERSION` artar.
 
 ## Veride duran hikâyeler (hangi gün açılırsa açılsın)

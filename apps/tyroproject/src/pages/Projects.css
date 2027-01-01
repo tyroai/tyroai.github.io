@@ -28,7 +28,11 @@
 .pp-now { position: absolute; left: 0; right: 0; bottom: 0; pointer-events: none; }
 .pp-now::before { content: ""; position: absolute; inset: 0; background: radial-gradient(46rem 15rem at 11rem 0, color-mix(in oklab, var(--ty-light-hi) 46%, transparent), transparent), linear-gradient(180deg, color-mix(in oklab, var(--ty-light-hi) 24%, transparent), color-mix(in oklab, var(--ty-light-hi) 8%, transparent) 12rem, transparent 26rem); mask: linear-gradient(90deg, transparent 5rem, #000 14rem); }
 .pp-now::after { content: ""; position: absolute; left: 11rem; right: 0; top: 0; height: 1px; background: linear-gradient(90deg, var(--ty-light), color-mix(in oklab, var(--ty-light) 30%, transparent)); }
-[data-ty-theme="dark"] .pp-now::before { opacity: 0.55; }
+[data-ty-theme="dark"] .pp-now::before { background: radial-gradient(52rem 19rem at 11rem 0, color-mix(in oklab, var(--ty-light) 46%, transparent), transparent), linear-gradient(180deg, color-mix(in oklab, var(--ty-light) 26%, transparent), color-mix(in oklab, var(--ty-light) 7%, transparent) 14rem, transparent 28rem); }
+[data-ty-theme="dark"] .pp-now::after { background: linear-gradient(90deg, var(--ty-light-hi), color-mix(in oklab, var(--ty-light-hi) 36%, transparent)); box-shadow: 0 0 14px 1px color-mix(in oklab, var(--ty-light) 70%, transparent); }
+.pp-late .ty-num small { font-size: 0.9375rem; letter-spacing: -0.01em; margin-left: 0.25rem; }
+@keyframes pp-sun { from { opacity: 0; transform: scaleY(0.2); } }
+.pp-now::before { transform-origin: top; animation: pp-sun 1100ms var(--ty-ease); }
 .pp-orb { position: absolute; z-index: 3; left: 11rem; display: grid; transform: translate(-50%, -50%); }
 
 .pp-late { border-radius: 0.75rem; cursor: pointer; }
@@ -45,7 +49,7 @@
 .pp-wall[data-phone] .pp-axis { top: 7rem; width: 100%; height: 1.25rem; }
 .pp-wall[data-phone] .pp-axis > span { right: auto; transform: translateX(-50%); }
 .pp-wall[data-phone] .pp-now { top: 7.75rem; }
-.pp-wall[data-phone] .pp-now::before { mask: none; background: linear-gradient(90deg, color-mix(in oklab, var(--ty-light-hi) 30%, transparent), transparent 12rem); }
+.pp-wall[data-phone] .pp-now::before { mask: none; animation: none; background: linear-gradient(90deg, color-mix(in oklab, var(--ty-light-hi) 30%, transparent), transparent 12rem); }
 .pp-wall[data-phone] .pp-now::after { left: 0; right: auto; width: 1px; height: 100%; background: linear-gradient(180deg, var(--ty-light), color-mix(in oklab, var(--ty-light) 30%, transparent)); }
 .pp-wall[data-phone] .pp-orb { top: 7.625rem; }
 .pp-wall[data-phone] > .ty-dock { position: fixed; }

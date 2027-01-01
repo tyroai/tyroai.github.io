@@ -13,7 +13,7 @@ const LENS = 424
 const NOTE = {
   tarih: (p) => p.finish.late > 0.5 && { text: when(p.finish.p80), tone: "warn" },
   risk: (p) => p.tone !== "good" && { text: `%${Math.round(p.risk.v * 100)}`, tone: p.tone },
-  butce: (p) => p.budget.ratio > 0.92 && { text: `%${Math.round(p.budget.ratio * 100)}`, tone: p.budget.ratio > 1.005 ? "bad" : null },
+  butce: (p) => p.budget.ratio > 0.92 && { text: `%${Math.round(p.budget.ratio * 100)}`, tone: p.budget.bust ? "bad" : null },
 }
 
 export default function Projects({ pick }) {
@@ -45,12 +45,12 @@ export default function Projects({ pick }) {
             <span className="pp-veil" data-on={veil || undefined} />
             {L.items.map((it, i) => {
               const p = it.m.p, front = seen === p.id, quiet = pick && !front && pick !== p.id
-              return <Kilim key={p.id} it={it} pos={L.pos} wk={L.wk} size={phone ? W : H} theme={theme} flip={phone} dim={veil && (!lit(p) || !!quiet)} front={front} tag={quiet && !phone ? null : p.name} note={quiet || p.state === "bitti" ? null : NOTE[sort](p) || null} onOpen={openProject} onHover={setHover} onStep={onStep} enter={first.current && !isCalm() ? i * 45 : null} />
+              return <Kilim key={p.id} it={it} pos={L.pos} wk={L.wk} size={phone ? W : H} theme={theme} flip={phone} dim={veil && (!lit(p) || !!quiet)} front={front} tag={quiet && !phone ? null : p.name} note={quiet || p.state === "bitti" ? null : NOTE[sort](p) || null} onOpen={openProject} onHover={setHover} onStep={onStep} enter={first.current && !isCalm() ? i * 20 : null} />
             })}
           </div>
         </>
       )}
-      <Hero sub="geç kalabilir"><button type="button" className="pp-late" aria-pressed={late} disabled={!t.late} data-tip={late ? "Hepsini göster" : "Yalnız bunlar"} onClick={() => setLate((v) => !v)}><Num className="ty-big" v={t.late} /></button></Hero>
+      <Hero sub={phone ? null : "geç kalabilir"}><button type="button" className="pp-late" aria-pressed={late} disabled={!t.late} data-tip={late ? "Hepsini göster" : "Yalnız bunlar"} onClick={() => setLate((v) => !v)}><Num className="ty-big" v={t.late} unit={phone ? "geç kalabilir" : undefined} /></button></Hero>
       <Dock>
         <Segmented size="sm" label="Sırala" options={SORT} value={sort} onChange={(s) => view.set({ sort: s })} />
         <hr />

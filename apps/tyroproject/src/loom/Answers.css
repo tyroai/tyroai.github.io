@@ -10,6 +10,7 @@
 .pl-strip { display: block; width: 100%; overflow: visible; }
 .pl-pull { position: relative; display: block; }
 .pl-pull i { position: absolute; top: 50%; width: 0.5625rem; height: 0.5625rem; margin: -0.28125rem; border-radius: 2px; rotate: 45deg; background: currentColor; }
+.pl-cloths { display: flex; flex-wrap: wrap; gap: 0.4375rem; }
 .pl-finish { position: relative; padding: 1.25rem 0; font-size: 0.75rem; font-variant-numeric: tabular-nums; }
 .pl-finish svg { display: block; width: 100%; height: 5.5rem; border-bottom: 1px solid var(--ty-line); }
 .pl-finish em, .pl-finish span { position: absolute; transform: translateX(-50%); white-space: nowrap; line-height: 1; }

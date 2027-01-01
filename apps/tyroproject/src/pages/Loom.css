@@ -12,7 +12,7 @@ button.pl-name:hover { color: var(--ty-ink); }
 .pl-name[data-open] { color: var(--ty-ink-4); }
 .pl-name:focus-visible { outline: 2px solid var(--ty-light); outline-offset: 0; border-radius: 0.375rem; }
 .pl-group { overflow: hidden; text-overflow: ellipsis; padding-right: 0.25rem; text-align: right; font-size: 0.65625rem; font-weight: 560; color: color-mix(in oklab, var(--yarn, var(--ty-ink-4)) 76%, var(--ty-ink)); pointer-events: none; }
-.pl-group:not([style]) { color: var(--ty-ink-3); }
+.pl-group:not([style]) { padding-top: 0.1875rem; border-top: 1px solid var(--ty-line-2); color: var(--ty-ink-3); }
 
 /* Kabarmanın etiketi: gergin ipliğin üstünde */
 .pl-tag {

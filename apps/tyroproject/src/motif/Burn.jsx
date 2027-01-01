@@ -22,7 +22,7 @@ export function Burn({ b }) {
             <path d={curve([[x(rows[0].w - 1), y(0)], ...rows.map((r) => [x(r.w), y(r.plan)])])} stroke="var(--ty-ink-4)" strokeWidth="1.25" strokeDasharray="1.5 4.5" />
             <path d={area(ahead, ahead.map(([a]) => [a, H]))} fill={`url(#${id}l)`} />
             <path d={curve(ahead)} stroke="var(--ty-light-hi)" strokeWidth="7" strokeOpacity=".34" /><path d={curve(ahead)} stroke="var(--ty-light)" strokeWidth="1.9" />
-            {b.over > 0 && <g clipPath={`url(#${id}o)`}><path d={curve(ahead)} stroke="var(--ty-bad)" strokeWidth="8" strokeOpacity=".2" /><path d={curve(ahead)} stroke="var(--ty-bad)" strokeWidth="2.2" /></g>}
+            {b.bust && <g clipPath={`url(#${id}o)`}><path d={curve(ahead)} stroke="var(--ty-bad)" strokeWidth="8" strokeOpacity=".2" /><path d={curve(ahead)} stroke="var(--ty-bad)" strokeWidth="2.2" /></g>}
             {past.length > 1 && <><path d={area(past, past.map(([a]) => [a, H]))} fill={`url(#${id}i)`} /><path d={curve(past)} stroke="var(--ty-ink)" strokeWidth="2" style={{ filter: "drop-shadow(1.5px 4px 3px rgb(15 15 28 / .28))" }} /></>}
           </g>
           <line x1="0" x2={W} y1={cap} y2={cap} stroke="var(--ty-ink)" strokeWidth="1" strokeOpacity=".55" /><text x="0" y={cap - 6} fontSize="11" fill="var(--ty-ink-3)">Tavan {money(b.cap)}</text>

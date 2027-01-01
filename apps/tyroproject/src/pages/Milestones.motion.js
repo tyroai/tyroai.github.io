@@ -14,7 +14,7 @@ export function motion() {
   m.step = (ms) => {
     const dt = Math.min(0.032, ms / 1000)
     let on = false
-    if (m.reveal < 1) { m.t += ms; m.reveal = 1 - (1 - Math.min(1, m.t / 1300)) ** 3; on = true }
+    if (m.reveal < 1) { m.t += ms; m.reveal = 1 - (1 - Math.min(1, m.t / 1200)) ** 3; on = true }
     // Taşlar, su yerleştikten sonra ilk sözlerinden bugünkü yerlerine kayar
     m.moving.clear()
     if (m.reveal > 0.72) for (const [id, s] of m.pos) if (spring(s, m.goal.get(id), dt, 90, 17, 0.02)) { on = true; m.moving.add(id) }

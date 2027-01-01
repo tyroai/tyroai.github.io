@@ -24,7 +24,7 @@ export default function LoomPage({ pick }) {
 
   // TYRO'nun gösterdiği, ışıkla birlikte söner
   useEffect(() => { if (!shining && scene.get().quiet) scene.set({ pr: null, preview: null, quiet: false }) }, [shining])
-  useEffect(() => () => { if (scene.get().preview) scene.set({ preview: null }) }, [])
+  useEffect(() => () => { if (scene.get().preview && !scene.get().quiet) scene.set({ preview: null }) }, [])
 
   const show = (only) => {
     if (offer(only)) loom.current.focus()

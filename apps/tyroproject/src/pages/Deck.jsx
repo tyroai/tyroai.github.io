@@ -19,7 +19,7 @@ export default function Deck({ at }) {
   const D = usePlan(), box = useRef(null), i = at - 1, { waiting } = useDecisions(), [orb, setOrb] = useState(null), [full, setFull] = useState(false), [paper, setPaper] = useState(false), swipe = useRef(null)
   const to = (n) => { if (n >= 1 && n <= N && n !== at) go(`sunum/${n}`, null, { replace: true }) }
   const wide = async () => { if (full) { setFull(false); if (document.fullscreenElement) await document.exitFullscreen().catch(() => {}) } else { setFull(true); await document.documentElement.requestFullscreen?.().catch(() => {}) } }
-  // Tuvaller önce fotoğrafa çevrilir: PDF on kat küçülür (⌘P doğrudan tuvali basar)
+  // Tuvaller önce fotoğrafa çevrilir: PDF on kat küçülür (⌘P de buradan geçer; menüden yazdırma doğrudan tuvali basar)
   const print = async () => {
     flushSync(() => setPaper(true))
     await Promise.all([...document.querySelectorAll(".pz-print canvas")].map(async (c) => {
@@ -29,7 +29,7 @@ export default function Deck({ at }) {
     }))
     window.print()
   }
-  useKeys({ arrowright: () => to(at + 1), arrowleft: () => to(at - 1), pagedown: () => to(at + 1), pageup: () => to(at - 1), " ": (e) => (e.target.closest?.("button") ? false : to(at + 1)), home: () => to(1), end: () => to(N), f: () => { wide() }, p: print, escape: () => { if (!full) return false; wide(); return true } })
+  useKeys({ arrowright: () => to(at + 1), arrowleft: () => to(at - 1), pagedown: () => to(at + 1), pageup: () => to(at - 1), " ": (e) => (e.target.closest?.("button") ? false : to(at + 1)), home: () => to(1), end: () => to(N), f: () => { wide() }, p: print, "mod+p": print, escape: () => { if (!full) return false; wide(); return true } })
   useEffect(() => { const f = () => { if (!document.fullscreenElement) setFull(false) }; document.addEventListener("fullscreenchange", f); return () => document.removeEventListener("fullscreenchange", f) }, [])
   // Yazdır ve ⌘P: altı sahne aydınlık kâğıtta, hepsi birden
   useEffect(() => {

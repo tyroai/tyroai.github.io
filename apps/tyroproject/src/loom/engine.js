@@ -36,7 +36,9 @@ export class Loom {
   /** Kumaş atkıyla toplanır: geçmiş, açık ipliklerden biraz dardır */
   gather(w) { return -0.055 * (1 - smooth((w - NOW + 0.3) / 2.6)) }
   /** Satırın o haftadaki merkezi (i: hafta dizisi) */
-  yc(row, i) { const y = this.Y.get(row) ?? 0, j = clamp(i, 0, WEEKS - 1); return y - this.sy + (y - this.mid) * this.gather(i + FIRST + 0.5) + this.body.U[row * WEEKS + j] * this.k }
+  yc(row, i, U = this.body.U) { const y = this.Y.get(row) ?? 0, j = clamp(i, 0, WEEKS - 1); return y - this.sy + (y - this.mid) * this.gather(i + FIRST + 0.5) + U[row * WEEKS + j] * this.k }
+  /** Açılışta ışığın ulaştığı yer */
+  get front() { const nx = this.x(NOW); return nx + (this.w - nx + 190) * (1 - (1 - this.reveal) ** 3) }
   pitch(row) { return (this.sizes.get(row) ?? 1) * this.unit }
 
   // ── Görünüm
@@ -108,7 +110,7 @@ export class Loom {
       const a = go(this.A.get(r) ?? 0, !on ? 0 : this.mark.row == null || this.mark.row === r ? 1 : 0.22, on ? 8 : 12, 0.01)
       this.A.set(r, a); if (!on && !a) { this.Y.delete(r); this.A.delete(r) }
     }
-    if (isCalm()) this.reveal = 1; else if (this.reveal < 1) { this.reveal = Math.min(1, this.reveal + ms / 1500); busy = true }
+    if (isCalm()) this.reveal = 1; else if (this.reveal < 1) { this.reveal = Math.min(1, this.reveal + ms / 1350); busy = true }
     const m = this.mark, solo = m.pr, faint = m.preview ? 0.3 : m.held ? 0.5 : 1
     for (const [pr, v] of this.dim) this.dim.set(pr, go(v, solo ? (pr === solo ? 1 : 0.13) : m.hover && m.hover.pr !== pr ? 0.62 * faint : faint, 11, 0.01))
     if (this.on.step?.(this, ms)) busy = true
@@ -136,7 +138,8 @@ export class Loom {
     for (const s of this.body.strands) if (s.row === row && w >= s.w && w < s.w + s.n && !s.held) { const j = w - s.w, d = Math.abs(this.yc(row, i) + s.off[j] * this.k - y) - (s.pct * this.k * s.puff[j]) / 2; if (d < near) { near = d; seg = s } }
     return { row, w, seg }
   }
-  rowAt(y, w) { let row = null, best = 1e9; for (const r of this.body.order) { const d = Math.abs(this.yc(r, clamp(at(w), 0, WEEKS - 1)) - y); if (d < best) { best = d; row = r } } return row }
+  /** U: satırların durduğu yer; sürüklerken tutuş anındaki (yoksa kabaran satır komşusunu iter, hedef kaçar) */
+  rowAt(y, w, U) { let row = null, best = 1e9; for (const r of this.body.order) { const d = Math.abs(this.yc(r, clamp(at(w), 0, WEEKS - 1), U) - y); if (d < best) { best = d; row = r } } return row }
   /** Tuval içinde bir satır parçasının dikdörtgeni */
   rect(row, w0, w1) {
     const a = clamp(this.x(w0), this.box.left, this.w), b = clamp(this.x(w1 + 1), this.box.left, this.w), i = clamp(at(Math.round((w0 + w1) / 2)), 0, WEEKS - 1), tall = Math.max(this.pitch(row), this.body.V[row * WEEKS + i] * 100 * this.k * 1.3)

@@ -40,7 +40,7 @@ export function projectSide(D, { memo, lazy }) {
   D.flow = flow
   /** Onaylanan tavan: her zaman ilk planın maliyetinden */
   D.cap = memo((pr) => (s === INITIAL ? Math.round((sum(flow(pr), (x) => x.plan) * PROJECT.get(pr).margin) / 25e3) * 25e3 : derive(INITIAL).cap(pr)))
-  /** { cap: tavan, spent, ahead, eac: bitişte beklenen, over: eac - cap, ratio: eac/cap, weeks: [{ w, plan, spent|null, ahead|null }] birikimli, buys } */
+  /** { cap: tavan, spent, ahead, eac: bitişte beklenen, over: eac - cap, bust: tavan aşıldı mı (binde beşe kadar fark sayılmaz), ratio: eac/cap, weeks: [{ w, plan, spent|null, ahead|null }] birikimli, buys } */
   D.budget = memo((pr) => {
     const P = PROJECT.get(pr), cap = D.cap(pr)
     const f = D.finish(pr), rows = flow(pr), debt = f.done ? 0 : P.debt
@@ -53,7 +53,7 @@ export function projectSide(D, { memo, lazy }) {
       spent += (x?.real ?? 0) * part; ahead += (x?.plan ?? 0) * (1 - part) * (1 + debt)
       weeks.push({ w, plan, spent: w <= 0 ? spent : null, ahead: w >= 0 ? spent + ahead : null })
     }
-    return { cap, spent, ahead, eac: spent + ahead, over: spent + ahead - cap, ratio: (spent + ahead) / cap, used: spent / cap, weeks, buys: buysOf(pr) }
+    return { cap, spent, ahead, eac: spent + ahead, over: spent + ahead - cap, bust: spent + ahead > cap * 1.005, ratio: (spent + ahead) / cap, used: spent / cap, weeks, buys: buysOf(pr) }
   })
 
   /**

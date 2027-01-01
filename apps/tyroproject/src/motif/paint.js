@@ -32,6 +32,9 @@ export function paintKilim(g, o) {
   const ty = Math.max(y0 + 2, y0 + 2 + (edge + shift - y0 - 2) * Math.min(1, rv * 1.35)), fall = Math.max(0, Math.min(1, (rv - 0.35) / 0.65))
   if (!done && o.threads.length) {
     const n = o.threads.length, step = (w - 4) / n, tint = mix(dark ? [150, 144, 158] : [168, 156, 146], dyes[0], 0.42), late = o.light, end = o.end + off
+    // Bugüne yakın çözgü kürenin ışığını alır, uzaklaştıkça karanlığa iner
+    const sunlit = g.createLinearGradient(0, o.sun + off, 0, o.sun + off + 260)
+    sunlit.addColorStop(0, rgb(mix(tint, dark ? [236, 228, 255] : o.light, dark ? 0.62 : 0.3), 0.95)); sunlit.addColorStop(0.5, rgb(mix(tint, dark ? [214, 204, 255] : o.light, dark ? 0.2 : 0.08), dark ? 0.72 : 0.88)); sunlit.addColorStop(1, rgb(tint, dark ? 0.56 : 0.84))
     g.lineCap = "round"
     // İpliklerin duvardaki gölgesi: bir bütün olarak
     g.save(); g.globalAlpha = dark ? 0.5 : 0.1; g.fillStyle = "#0d0820"; g.filter = `blur(${3 * dpr}px)`; g.fillRect(x0 + 5, ty + 6, w - 4, Math.max(0, (end - ty) * fall)); g.restore()
@@ -40,7 +43,7 @@ export function paintKilim(g, o) {
       const at = (y) => { let dx = (o.sway ?? 0) * ((y - ty) / len) ** 1.7 * (0.7 + ((i * 37) % 10) / 16); const q = o.touch; if (q?.on) { const u = bx - q.x, v = y - q.y; dx += (u < 0 ? -1 : 1) * 7 * q.on * Math.exp(-(u * u) / 170) * Math.exp(-(v * v) / 1500) } return bx + dx }
       const missing = o.gap && i / n < o.gap[2], cut = Math.min(stop, end)
       const line = (a, b) => { const k = 6; g.beginPath(); g.moveTo(at(a), a); for (let j = 1; j <= k; j++) { const y = a + ((b - a) * j) / k; g.lineTo(at(y), y) } g.stroke() }
-      g.lineWidth = 1.15; g.strokeStyle = rgb(tint, dark ? 0.72 : 0.86)
+      g.lineWidth = 1.15; g.strokeStyle = sunlit
       if (missing) { g.save(); const a = Math.max(ty, o.gap[0] + off), b = Math.min(cut, o.gap[1] + off); line(ty, a); g.setLineDash([1.2, 5]); g.globalAlpha = 0.6; line(a, b); g.setLineDash([]); g.globalAlpha = 1; if (b < cut) line(b, cut); g.restore() } else line(ty, cut)
       // Sözü aşan uç: ışık
       if (t.late && fall === 1) {

@@ -38,11 +38,12 @@ export default function Person({ id, onClose }) {
   }
   const add = () => { actions.addLeave(id, off[0], off[1], kind); setOff(null) }
   const show = () => { scene.set((s) => ({ ...s, pr: null })); go("tezgah", { kisi: id }) }
+  const here = /^#\/?(tezgah|$|\?)/.test(window.location.hash) // zaten tezgâhtaysa düğme gereksiz
   const first = (m) => MEMBER.get(m).first, move = fix?.moves[0]
   return (
     <Lens open id={id} title={p.name} sub={`${p.role} · ${p.city}`} mark={<Face name={p.name} photo={p.photo} size={42} tip={false} />} onClose={onClose} actions={<Tag tone={TONE[p.tone][0]}>{TONE[p.tone][1]}</Tag>}
       foot={off ? <><Segmented size="sm" label="İzin türü" options={KINDS} value={kind} onChange={setKind} /><span className="ty-gap" /><Button kind="ghost" onClick={() => setOff(null)}>Vazgeç</Button><Button kind="ink" onClick={add}>Ekle</Button></>
-        : <><Button icon={AirplaneTakeOff01Icon} onClick={start}>İzin ekle</Button><span className="ty-gap" /><Button kind="ghost" icon={FlowConnectionIcon} onClick={show}>Tezgâhta göster</Button></>}>
+        : <><Button icon={AirplaneTakeOff01Icon} onClick={start}>İzin ekle</Button><span className="ty-gap" />{!here && <Button kind="ghost" icon={FlowConnectionIcon} onClick={show}>Tezgâhta göster</Button>}</>}>
       <div className="pp-when">
         <div><Num className="ty-mid" v={P.occupancy(0, NEAR - 1, [id])} kind="pct" still={!!off} /><small>dolu</small></div>
         <div><Num className="ty-mid" v={P.room(id, 0, NEAR - 1).avg * 0.4} unit="sa" digits={0} still={!!off} /><small>haftada boş</small></div>

@@ -3,8 +3,9 @@
 .pp-team[data-phone] { height: auto; }
 .pp-shelf { position: absolute; left: 0; right: 0; }
 .pp-shelf::before { content: ""; position: absolute; inset: 1rem 0 0; top: var(--now); pointer-events: none; border-top: 1px solid color-mix(in oklab, var(--ty-light) 55%, transparent); background: radial-gradient(40rem 12rem at 11rem 0, color-mix(in oklab, var(--ty-light-hi) 44%, transparent), transparent), linear-gradient(180deg, color-mix(in oklab, var(--ty-light-hi) 16%, transparent), transparent 9rem); mask: linear-gradient(90deg, transparent 5rem, #000 14rem); }
-[data-ty-theme="dark"] .pp-shelf::before { opacity: 0.55; }
-.pp-team .ty-big { font-size: 3.75rem; }
+[data-ty-theme="dark"] .pp-shelf::before { border-top-color: color-mix(in oklab, var(--ty-light-hi) 62%, transparent); background: radial-gradient(44rem 14rem at 11rem 0, color-mix(in oklab, var(--ty-light) 44%, transparent), transparent), linear-gradient(180deg, color-mix(in oklab, var(--ty-light) 20%, transparent), transparent 11rem); }
+.pp-team .ty-big { font-size: 3.25rem; }
+.pp-team .ty-hero > * { pointer-events: none; } /* eksen rakamın altından da seçilir */
 .pp-plank { position: absolute; left: 12rem; right: 1.25rem; height: 0.3125rem; border-radius: 9px; background: linear-gradient(180deg, color-mix(in oklab, var(--ty-well) 50%, var(--ty-raise)), var(--ty-well)); box-shadow: 0 1px 0 var(--ty-edge) inset, 2px 7px 12px -2px rgb(var(--ty-shade) / 0.26), 0 0 0 0.5px var(--ty-line-2); }
 .pp-weeks { position: absolute; left: 7.5rem; width: 4.5rem; cursor: ns-resize; touch-action: none; font-size: 0.71875rem; color: var(--ty-ink-3); }
 .pp-weeks::after { content: ""; position: absolute; right: 0.9375rem; top: 0; bottom: 0; width: 0.375rem; background: repeating-linear-gradient(180deg, var(--ty-line-2) 0 1px, transparent 1px calc(100% / 12)); opacity: 0.9; }
@@ -41,3 +42,5 @@
 .pp-team[data-phone] .pp-shelf::before { mask: none; }
 .pp-team[data-phone] .pp-none { left: 0; }
 .pp-team[data-phone] > .ty-dock { position: fixed; }
+/* Telefonda raf alçak: ışık tavandan süzülür, rafı boyamaz */
+[data-ty-theme="dark"] .pp-team[data-phone] .pp-shelf::before { background: linear-gradient(180deg, color-mix(in oklab, var(--ty-light) 42%, transparent), color-mix(in oklab, var(--ty-light) 12%, transparent) 4.5rem, transparent 9rem); }

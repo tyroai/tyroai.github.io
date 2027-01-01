@@ -36,22 +36,30 @@ function Knot({ kind, on }) {
   )
 }
 export function Decisions({ w, h, still }) {
-  const { all, undo, waiting } = useDecisions(), tight = w < 620, o = decideOrb(w, h), y = lanes(all.length, h, tight), left = tight ? 16 : w * 0.34, id = useId().replace(/[^a-z0-9]/gi, ""), gap = all.length > 1 ? y(1) - y(0) : 120
+  const { all, undo, waiting } = useDecisions(), tight = w < 620, o = decideOrb(w, h), y = lanes(all.length, h, tight), left = tight ? 20 : w * 0.38, id = useId().replace(/[^a-z0-9]/gi, ""), knot = tight ? 76 : Math.min(184, Math.max(120, w * 0.13)), cx = left + knot / 2, e = tight ? 24 : Math.min(54, (h * 0.11))
   return (
     <>
       <svg className="pz-beams" width={w} height={h} aria-hidden="true">
-        <defs><linearGradient id={id} gradientUnits="userSpaceOnUse" x1={o.x} y1={o.y} x2={tight ? o.x : w * 0.86} y2={tight ? h * 0.7 : o.y}><stop offset="0" style={{ stopColor: "var(--ty-light-hi)" }} stopOpacity=".95" /><stop offset=".34" style={{ stopColor: "var(--ty-light-hi)" }} stopOpacity=".38" /><stop offset="1" style={{ stopColor: "var(--ty-light-hi)" }} stopOpacity="0" /></linearGradient><filter id={`${id}f`} x="-10%" y="-20%" width="120%" height="140%"><feGaussianBlur stdDeviation="7" /></filter></defs>
-        {all.map((x, i) => { const e = Math.min(gap * 0.4, 46); return <path key={x.id} d={tight ? `M${o.x} ${o.y}L20 ${y(i) - e}L20 ${y(i) + e}L${w - 20} ${y(i) + e}L${w - 20} ${y(i) - e}Z` : `M${o.x} ${o.y}L${left} ${y(i) - e}H${w * 0.86}V${y(i) + e}H${left}Z`} fill={`url(#${id})`} filter={`url(#${id}f)`} style={{ opacity: undo[x.id] ? 0.16 : tight ? 0.34 : 0.92, transition: "opacity 700ms" }} /> })}
+        <defs>
+          <radialGradient id={id} gradientUnits="userSpaceOnUse" cx={o.x} cy={o.y} r={tight ? h * 0.62 : (cx - o.x) * 1.06}><stop offset=".1" stopOpacity=".9" /><stop offset=".5" stopOpacity=".4" /><stop offset=".94" stopOpacity="0" /></radialGradient>
+          <radialGradient id={`${id}p`}><stop offset="0" stopOpacity=".95" /><stop offset=".5" stopOpacity=".5" /><stop offset="1" stopOpacity="0" /></radialGradient>
+          <filter id={`${id}f`} x="-10%" y="-20%" width="120%" height="140%"><feGaussianBlur stdDeviation="5" /></filter>
+        </defs>
+        {/* Işık küreden düğüme iner: konuyu aydınlatır, yazıyı değil */}
+        {all.map((x, i) => <g key={x.id} className="pz-beam" data-done={undo[x.id] ? "" : undefined}>
+          <path d={tight ? `M${o.x} ${o.y}L${cx - 20} ${y(i) - e}L${cx - 20} ${y(i) + e}Z` : `M${o.x} ${o.y}L${cx} ${y(i) - e}L${cx} ${y(i) + e}Z`} fill={`url(#${id})`} filter={`url(#${id}f)`} opacity={tight ? 0.6 : 1} />
+          <ellipse cx={cx} cy={y(i)} rx={knot * 0.86} ry={e * 1.25} fill={`url(#${id}p)`} />
+        </g>)}
       </svg>
       {all.map((x, i) => (
-        <div key={x.id} className="pz-call" data-done={undo[x.id] ? "" : undefined} style={{ left, right: tight ? 16 : 40, top: y(i) }}>
+        <div key={x.id} className="pz-call" data-done={undo[x.id] ? "" : undefined} style={{ left, right: tight ? 16 : Math.max(40, w * 0.07), top: y(i), "--knot": `${knot}px` }}>
           <Knot kind={x.kind} on={!!undo[x.id]} />
-          <p>{undo[x.id] ? x.fix.done : x.text}</p>
+          <p data-tip={x.text}>{undo[x.id] ? <b>{x.fix.done}</b> : <><b>{x.brief[0]}</b><span>{x.brief[1]}</span></>}</p>
           {!still && (undo[x.id] ? <Button kind="ghost" onClick={() => revert(x)}>Geri al</Button> : <Button kind="light" onClick={() => apply(x)}>{x.fix.label}</Button>)}
-          {still && !undo[x.id] && <b>{x.fix.label}</b>}
+          {still && !undo[x.id] && <strong>{x.fix.label}</strong>}
         </div>
       ))}
-      {!still && waiting > 1 && <div className="pz-allcalls"><Button kind="ink" onClick={() => { for (const x of all) if (!undo[x.id]) apply(x) }}>Hepsini uygula</Button></div>}
+      {!still && waiting > 1 && <div className="pz-allcalls" style={{ right: tight ? 16 : Math.max(40, w * 0.07) }}><Button kind="ink" onClick={() => { for (const x of all) if (!undo[x.id]) apply(x) }}>Hepsini uygula</Button></div>}
     </>
   )
 }

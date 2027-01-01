@@ -1,5 +1,6 @@
 // Sor'un çizimleri: cevap, tezgâhtan kesilmiş küçük bir kumaş parçasıdır. Hesap yapmaz, D'yi çizer.
-import { Face, pct } from "@tyro/ui"
+import { Face, money, pct } from "@tyro/ui"
+import { Swatch } from "../motif/Swatch.jsx"
 import { MEMBER, MONTHS, PROJECT, when, yarn } from "../state/index.js"
 import "./Answers.css"
 
@@ -63,6 +64,19 @@ export const Risk = ({ rows }) => (
     {rows.map((p) => <div key={p.id}><span>{p.name}</span><svg className="pl-strip" viewBox="0 0 100 26" preserveAspectRatio="none" style={{ height: 26 }} aria-hidden="true">{[0, 1, 2].map((i) => <L key={i} d={wavy(0.5, Math.max(6, p.risk.v * 100), 13 + (i - 1) * 2.6, p.risk.v ** 2 * 13, i * 2.1, 6.5)} stroke={i === 1 ? yarn(p.id) : `color-mix(in oklab, ${yarn(p.id)} 78%, ${i ? "black" : "white"})`} strokeWidth="2" strokeLinecap="round" />)}</svg><b>{pct(p.risk.v)}</b></div>)}
   </div>
 )
+/** Harcama: dolan ip, tavan çizgisi; aşan kısım kızarır */
+export function Spend({ rows }) {
+  const top = Math.max(...rows.map((p) => Math.max(p.budget.eac, p.budget.cap))), x = (v) => (v / top) * 100
+  return (
+    <div className="pl-rows pl-risk">
+      {rows.map(({ id, name, budget: b }) => <div key={id}><span>{name}</span><svg className="pl-strip" viewBox="0 0 100 26" preserveAspectRatio="none" style={{ height: 26 }} aria-hidden="true">
+        <L d={`M0.5 13H${x(Math.min(b.eac, b.cap))}`} stroke="var(--ty-light-hi)" strokeWidth="9" opacity="0.55" /><L d={`M0.5 13H${Math.max(1, x(b.spent))}`} stroke={yarn(id)} strokeWidth="9" />
+        {b.bust && <L d={`M${x(b.cap)} 13H${x(b.eac)}`} stroke="var(--ty-bad)" strokeWidth="9" />}<L d={`M${x(b.cap)} 3V23`} stroke="var(--ty-ink)" strokeWidth="1.5" /></svg><b data-tone={b.bust ? "bad" : undefined}>{money(b.eac)}</b></div>)}
+    </div>
+  )
+}
+/** Projeler numune olarak: kaç tane var */
+export const Cloths = ({ rows }) => <div className="pl-cloths">{rows.map((p) => <span key={p.id} data-tip={p.name}><Swatch id={p.id} size={34} cell={1.6} /></span>)}</div>
 /** Ya olursa: bitiş eski günden yeni güne uzar. rows: [{ id, from, to }] (gün) */
 export function Stretch({ rows }) {
   const lo = Math.min(...rows.map((r) => Math.min(r.from, r.to))) - 6, hi = Math.max(...rows.map((r) => Math.max(r.from, r.to))) + 6, x = (d) => ((d - lo) / (hi - lo)) * 100, months = MONTHS.filter((m) => m.w * 7 > lo && m.w * 7 < hi)

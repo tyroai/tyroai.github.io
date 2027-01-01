@@ -3,6 +3,7 @@ import { FIRST, LAST, NOW, TEAM, WEEKS, at } from "../state/index.js"
 import { fade, gapTile, weaveTile } from "./tones.js"
 import { bare, crossing, selvedge, strand, trace } from "./yarn.js"
 import { afterglow } from "./glow.js"
+import { bloom, dawn, heat } from "./ember.js"
 
 const BASE = 20 // satırın kendi teli başına yüzde
 const poly = (top, low) => { const p = trace(top); const back = [...low].reverse(); p.lineTo(back[0][0], back[0][1]); for (const [x, y] of back) p.lineTo(x, y); p.closePath(); return p }
@@ -28,13 +29,11 @@ export function paint(e) {
   g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h)
   const top = box.top - 14, low = h - box.bottom + 16
   light(e, nx, top, low, open)
-  heat(e, a, b, open)
+  heat(e, a, b)
   months(e, a, b, top, low)
 
   const alive = body.strands.filter((s) => !s.held && !s.fly && s.w < b && s.w + s.n > a && e.A.get(s.row) > 0.02), hops = e.hops.filter((x) => e.A.has(x.a.row) && e.A.has(x.b.row) && !x.a.fly && !x.b.fly && !x.a.held && !x.b.held && x.w > a - 1 && x.b.w < b + 1).map((x) => ({ ...x, pts: crossing(e, x) }))
-  // Perde: şimdiden dışa doğru bir kez açılır
-  const xl = box.left - 14, x0 = nx - (nx - xl) * open
-  g.save(); g.beginPath(); g.rect(Math.max(xl, x0), top - 60, nx + (w - nx) * open + 2 - Math.max(xl, x0), low - top + 100); g.clip()
+  g.save(); g.beginPath(); g.rect(box.left - 14, top - 60, w - box.left + 16, low - top + 100); g.clip()
   if (e.syMax) { g.beginPath(); g.rect(0, top, w, low - top); g.clip() }
 
   const cloth = nx > box.left - 14 && a <= 0 ? poly(selvedge(e, -1, a), selvedge(e, 1, a)) : null
@@ -66,8 +65,10 @@ export function paint(e) {
     g.restore()
   }
   for (const x of hops) over(e, x)
+  bloom(e, { a, b, nx, top, low, open })
   weft(e, nx, top, low, true)
   g.restore()
+  dawn(e, nx, top, low, open)
   afterglow(e, { a, b, nx, top, low, open })
 }
 
@@ -83,31 +84,6 @@ function light(e, nx, top, low, open) {
   // Üstte ve altta yumuşak kenar
   g.globalCompositeOperation = "destination-out"
   for (const [y0, y1] of [[top - 6, top + 70], [low + 40, low - 60]]) { const f = g.createLinearGradient(0, y0, 0, y1); f.addColorStop(0, "rgb(0 0 0 / 1)"); f.addColorStop(1, "rgb(0 0 0 / 0)"); g.fillStyle = f; g.fillRect(x0, Math.min(y0, y1), len, Math.abs(y1 - y0)) }
-  g.restore()
-}
-/** Kabarmanın ısısı: satır boyunca, gerilen tellerin arasından sızan kor */
-function heat(e, a, b, open) {
-  const { g, pal, body } = e
-  g.save(); if (pal.dark) g.globalCompositeOperation = "lighter"
-  g.lineCap = "round"; g.lineJoin = "round"
-  for (const r of body.order) {
-    let run = []
-    const flush = () => {
-      if (!run.length) return
-      const top = Math.max(...run.map((i) => body.H[r * WEEKS + i])), past = run[run.length - 1] + FIRST < 0, q = Math.min(1, 0.3 + top / 60) * (past ? 0.35 : 1) * (e.mark.pr ? 0.45 : 1) * open * (e.A.get(r) ?? 1), path = new Path2D(), y = (i) => e.yc(r, i)
-      let x = e.x(run[0] + FIRST + 0.5)
-      path.moveTo(x - e.px * 0.12, y(run[0])); path.lineTo(x, y(run[0]))
-      for (let n = 1; n < run.length; n++) { path.bezierCurveTo(x + e.px / 2, y(run[n - 1]), x + e.px / 2, y(run[n]), x + e.px, y(run[n])); x += e.px }
-      path.lineTo(x + e.px * 0.12, y(run[run.length - 1]))
-      const h = (100 + top) * e.k, far = 6000 // bulanık gölge: çizginin kendisi ekran dışında, yalnız ışığı düşer
-      g.strokeStyle = "#000"; g.shadowOffsetX = far * e.dpr
-      for (const [k, d, blur, al] of [[h > 46 ? 0.7 : 1, 12, Math.max(26, h * 0.6), 0.42], [h > 46 ? 0.7 : 0.92, 2, Math.max(9, h * 0.28), 0.5], [0.42, 0, Math.max(5, h * 0.12), 0.5]]) { g.lineWidth = h * k + d; g.shadowBlur = blur * e.dpr; g.shadowColor = fade(pal.heat, al * q * (pal.dark ? 0.52 : 0.85)); g.save(); g.translate(-far, 0); g.stroke(path); g.restore() }
-      g.shadowColor = "transparent"
-      run = []
-    }
-    for (let i = Math.max(0, at(a)); i < Math.min(WEEKS, at(b)); i++) { if (body.H[r * WEEKS + i] < 1) flush(); else run.push(i) }
-    flush()
-  }
   g.restore()
 }
 function months(e, a, b, top, low) {
@@ -161,10 +137,17 @@ function gaps(e, a, b) {
   }
   g.globalAlpha = 1
 }
+/** Uzun geçiş yolun ortasında derine iner: uçları parlak, ortası soluk */
+function deep(e, x) {
+  const c = e.yarns.get(x.pr), y0 = x.pts[0][1], y1 = x.pts[x.pts.length - 1][1], far = Math.abs(y1 - y0)
+  if (far < 70 || (e.mark.pr ?? e.mark.hover?.pr) === x.pr) return c
+  const low = 1 - Math.min(0.62, far / 420), dip = (rgb) => { const l = e.g.createLinearGradient(0, y0, 0, y1); for (const [t, v] of [[0, 1], [0.16, 0.85], [0.42, low], [0.58, low], [0.84, 0.85], [1, 1]]) l.addColorStop(t, fade(rgb, v)); return l }
+  return { base: dip(c.rgb), hi: dip(c.rgb.map((v) => v + (255 - v) * 0.34)), lo: dip(c.rgb.map((v) => v * 0.7)) }
+}
 const hopWidth = (e, x) => ((e.mark.pr ?? e.mark.hover?.pr) === x.pr ? 2.6 : 1.7)
 const tint = (e, x) => e.dim.get(x.pr) * Math.min(e.A.get(x.a.row), e.A.get(x.b.row))
 function rope(e, path, x, al) {
-  const { g, pal } = e, y = e.yarns.get(x.pr), wd = hopWidth(e, x)
+  const { g, pal } = e, y = (x.dye ??= deep(e, x)), wd = hopWidth(e, x)
   g.lineCap = "butt"; g.globalAlpha = al
   g.save(); g.translate(2, 3); g.strokeStyle = fade(pal.shade, pal.dark ? 0.4 : 0.13); g.lineWidth = wd + 1.6; g.stroke(path); g.restore()
   dye(g, y, { path, width: wd }); g.globalAlpha = 1

@@ -40,7 +40,13 @@ export function paintSpool(g, o) {
   steel.addColorStop(0, dark ? "#3c3c48" : "#4c4c58"); steel.addColorStop(0.3, dark ? "#7c7c8c" : "#8a8a98"); steel.addColorStop(0.55, "#1c1c24"); steel.addColorStop(1, "#050508")
   g.fillStyle = steel; g.fillRect(cx - rc, top, rc * 2, H)
   // Kabarma: aşan haftanın arkasındaki sıcaklık
-  weeks.forEach((k, w) => { if (k.v > 1.02) { const y = top + (w + 0.5) * h, s = Math.min(o.spill ?? 1e3, R * (1.5 + k.v)), q = g.createRadialGradient(cx, y, R * 0.6, cx, y, s); q.addColorStop(0, css(hot, dark ? 0.5 : 0.36)); q.addColorStop(1, css(hot, 0)); g.fillStyle = q; g.fillRect(cx - s, y - s, s * 2, s * 2) } })
+  weeks.forEach((k, w) => {
+    const on = rv < 1 ? smooth(Math.min(1, Math.max(0, rv * (n + 1.5) - w - 0.5))) : 1
+    if (k.v <= 1.02 || !on) return
+    const y = top + (w + 0.5) * h, s = Math.min(o.spill ?? 1e3, R * (1.5 + k.v)), q = g.createRadialGradient(cx, y, R * 0.5, cx, y, s), a = on * Math.min(1, 0.62 + (k.v - 1) * 0.7)
+    q.addColorStop(0, css([255, 132, 78], a * (dark ? 0.78 : 0.5))); q.addColorStop(0.42, css([255, 92, 60], a * (dark ? 0.42 : 0.28))); q.addColorStop(1, css([255, 92, 60], 0))
+    g.save(); if (dark) g.globalCompositeOperation = "lighter"; g.fillStyle = q; g.fillRect(cx - s, y - s, s * 2, s * 2); g.restore()
+  })
   // İplik: her sarım ayrı gölgelenir
   const pw = Math.round(W * dpr), ph = Math.round(H * dpr), im = g.createImageData(pw, ph), px = im.data, mid = pw / 2, pitch = 1.7 * dpr, edge = Math.min(0.3, 5 / h), colors = new Map()
   const col = (pr) => { if (!colors.has(pr)) colors.set(pr, ink(pr, theme).rgb); return colors.get(pr) }
@@ -71,7 +77,7 @@ export function paintSpool(g, o) {
   // İzin: makarayı saran kâğıt bant
   for (const l of o.leaves ?? []) {
     const y0 = top + Math.max(0, l.y0) * h, y1 = top + Math.min(n, l.y1) * h
-    if (y1 <= y0) continue
+    if (y1 <= y0 || rv < 1 && rv * n < l.y1) continue
     const q = g.createLinearGradient(left, 0, cx + R, 0)
     for (const [s, c] of dark ? [[0, "#8f8ba0"], [0.3, "#d8d4e4"], [1, "#5d5a6c"]] : [[0, "#e6e3ec"], [0.3, "#ffffff"], [1, "#c9c5d4"]]) q.addColorStop(s, c)
     g.save(); g.shadowColor = shade(0.35); g.shadowBlur = 5 * dpr; g.shadowOffsetY = 2 * dpr; g.fillStyle = q; g.beginPath(); g.rect(left - 0.5, y0, R * 2 + 1, y1 - y0); g.fill(); g.restore()
