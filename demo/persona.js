@@ -16,7 +16,7 @@ export const PERSONA = {
   companyName: "TYRO TECH YAZILIM DANIŞMANLIK HİZMETLERİ TİCARET ANONİM ŞİRKETİ",
   officeLocation: "İstanbul · Maslak",
   mobilePhone: "+90 555 010 20 30",
-  businessPhones: ["+90 212 555 01 20"],
+  businessPhones: ["+90 212 010 20 30"],
   preferredLanguage: "tr-TR",
   city: "İstanbul",
   country: "Türkiye",

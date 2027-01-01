@@ -10,13 +10,15 @@ export function Num({ v, kind = "num", cur = "TRY", unit, digits, full = false, 
   const en = locale() === "en-US"
   if (v == null || Number.isNaN(v)) return <span className={`ty-num ${className}`}>–</span>
   const p = kind === "pct" ? { n: v * 100, unit: "", digits: digits ?? 0 } : full ? { n: v, unit: "", digits: digits ?? 0 } : parts(v, digits)
-  const plus = sign && v > 0 ? "+" : ""
+  // Eksi işareti simgenin önünde durur (−₺58), sıfıra yuvarlanan değer işaretsizdir
+  const size = Math.abs(p.n), zero = Number(size.toFixed(p.digits)) === 0
+  const plus = zero ? "" : v < 0 ? "−" : sign ? "+" : ""
   const pre = kind === "pct" ? (en ? plus : `${plus}%`) : kind === "money" ? plus + symbol(cur) : plus
   const suf = kind === "pct" && en ? "%" : ""
   const u = [p.unit, unit].filter(Boolean).join(" ")
   return (
     <span className={`ty-num ${className}`}>
-      <NumberFlow value={p.n} locales={locale()} format={{ minimumFractionDigits: p.digits, maximumFractionDigits: p.digits }} prefix={pre} suffix={suf} animated={!still} willChange />
+      <NumberFlow value={size} locales={locale()} format={{ minimumFractionDigits: p.digits, maximumFractionDigits: p.digits }} prefix={pre} suffix={suf} animated={!still} willChange />
       {u && <small>{u}</small>}
     </span>
   )

@@ -53,9 +53,13 @@ export function Segmented({ options, value, onChange, size, label, className = "
 export function Slider({ value, min = 0, max = 100, step = 1, onChange, onCommit, mark, origin = min, label, format }) {
   const at = (v) => clamp((v - min) / (max - min || 1), 0, 1) * 100
   const a = at(origin), b = at(value)
+  // Yalnız gerçekten değişen değer işlenir (sekmeyle üstünden geçmek bir karar değildir)
+  const from = useRef(null)
+  const begin = () => { from.current ??= value }
+  const end = (e) => { const v = Number(e.currentTarget.value), f = from.current; from.current = null; if (f != null && v !== f) onCommit(v) }
   return (
     <span className="ty-slide">
-      <input type="range" min={min} max={max} step={step} value={value} aria-label={label} aria-valuetext={format?.(value)} onChange={(e) => onChange(Number(e.target.value))} onPointerUp={onCommit && ((e) => onCommit(Number(e.currentTarget.value)))} onKeyUp={onCommit && ((e) => onCommit(Number(e.currentTarget.value)))} />
+      <input type="range" min={min} max={max} step={step} value={value} aria-label={label} aria-valuetext={format?.(value)} onChange={(e) => onChange(Number(e.target.value))} onPointerDown={onCommit && begin} onKeyDown={onCommit && begin} onPointerUp={onCommit && end} onKeyUp={onCommit && end} />
       <span className="ty-slide-track"><span className="ty-slide-fill" style={{ left: `${Math.min(a, b)}%`, width: `${Math.abs(b - a)}%` }} /></span>
       {mark != null && <span className="ty-slide-mark" style={{ left: `${at(mark)}%` }} />}
       <span className="ty-slide-knob" style={{ left: `${b}%` }} />

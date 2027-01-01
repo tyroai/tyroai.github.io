@@ -10,7 +10,7 @@ const p = (name, title, dept, boss = null, city = "İstanbul", since = "2021-03"
   return { id: `k${n}`, name, first, last: rest.join(" "), role: title, dept, boss, city, since, mail: `${ascii(first)}.${ascii(rest.join(""))}@tyrotech.example`, phone: `+90 555 010 ${String(20 + n).slice(-2)} ${String(10 + n * 7).slice(-2)}`, ...extra }
 }
 /** Demo kullanıcısı */
-export const ME = p("Ömer Gümüş", "Satış Yöneticisi", "Satış", "Selin Aydın", "İstanbul", "2019-05", { photo, roleEn: "Sales Manager", phone: "+90 555 010 20 30", office: "+90 212 555 01 20" })
+export const ME = p("Ömer Gümüş", "Satış Yöneticisi", "Satış", "Selin Aydın", "İstanbul", "2019-05", { photo, roleEn: "Sales Manager", phone: "+90 555 010 20 30", office: "+90 212 010 20 30" })
 
 export const PEOPLE = [
   ME,

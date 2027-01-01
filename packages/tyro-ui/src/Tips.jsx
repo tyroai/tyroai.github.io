@@ -25,13 +25,19 @@ export function Tips() {
       off()
       if (!el || !el.dataset.tip) return
       cur = el
-      timer = setTimeout(() => { if (!el.isConnected || !el.dataset.tip) return; const r = el.getBoundingClientRect(); set({ x: r.left + r.width / 2, y: r.top, h: r.height, text: el.dataset.tip, k: el.dataset.tipK }) }, 260)
+      timer = setTimeout(() => { if (!el.isConnected || !el.dataset.tip) return; const r = el.getBoundingClientRect(); set({ el, left: r.left, x: r.left + r.width / 2, y: r.top, h: r.height, text: el.dataset.tip, k: el.dataset.tipK }) }, 260)
     }
     const focus = (e) => { const el = e.target.closest?.("[data-tip]"); if (el?.matches(":focus-visible")) { const r = el.getBoundingClientRect(); set({ x: r.left + r.width / 2, y: r.top, h: r.height, text: el.dataset.tip, k: el.dataset.tipK }) } }
     document.addEventListener("pointerover", over)
     // Sayfa değişirse ya da ipucunu açan öğe kalkarsa kutu asılı kalmaz
     const gone = () => { off(); set(null) }
-    const watch = setInterval(() => { if (cur && !cur.isConnected) off() }, 400)
+    const watch = setInterval(() => {
+      if (!cur) return
+      const r = cur.getBoundingClientRect(), text = cur.dataset.tip
+      if (!cur.isConnected || !text) return off()
+      // Açıkken öğe kayarsa kapanır, metni değişirse yenisi yazar
+      set((p) => (!p || p.rich || p.el !== cur ? p : Math.abs(r.left - p.left) + Math.abs(r.top - p.y) > 6 ? null : p.text === text ? p : { ...p, text }))
+    }, 300)
     document.addEventListener("pointerdown", off, true)
     window.addEventListener("hashchange", gone)
     window.addEventListener("popstate", gone)

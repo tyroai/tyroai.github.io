@@ -32,7 +32,7 @@ function person(n, displayName, jobTitle, department, extra = {}) {
     companyName: PERSONA.companyName,
     officeLocation: "İstanbul · Maslak",
     mobilePhone: `+90 555 010 ${String(20 + n).padStart(2, "0")} ${String(10 + n).padStart(2, "0")}`,
-    businessPhones: [`+90 212 555 01 ${String(20 + n).padStart(2, "0")}`],
+    businessPhones: [`+90 212 010 20 ${String(20 + n).padStart(2, "0")}`],
     initials: `${given[0]}${surname[0] ?? ""}`,
     tenantId: TENANT_ID,
     ...extra,

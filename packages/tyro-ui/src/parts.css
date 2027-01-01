@@ -158,6 +158,11 @@ body:has(.ty-dock) .ty-toasts { bottom: 4.75rem; }
   background: var(--ty-glass); backdrop-filter: blur(24px) saturate(1.6); -webkit-backdrop-filter: blur(24px) saturate(1.6); box-shadow: var(--ty-sh-3);
 }
 .ty-dock[data-flow] { position: sticky; bottom: 1.125rem; width: max-content; margin: 1rem auto 0; left: auto; transform: none; }
+/* Mercek açılınca rıhtım kalan alanın ortasına kayar (uygulama kendi ölçüsünü verirse o geçerli) */
+@media (min-width: 761px) {
+  .ty-dock { transition: left 420ms var(--ty-ease); }
+  :where(.ty-paper:has(> .ty-lens)) .ty-dock:not([data-flow]) { left: calc(50% - 13.125rem); }
+}
 .ty-dock > hr { width: 1px; height: 1.125rem; margin: 0 0.25rem; border: 0; background: var(--ty-line-2); }
 .ty-dock .ty-seg { background: transparent; box-shadow: none; padding: 0; }
 .ty-dock .ty-seg-thumb { top: 0; bottom: 0; }
@@ -182,7 +187,7 @@ body:has(.ty-dock) .ty-toasts { bottom: 4.75rem; }
 .ty-lens-title { display: grid; min-width: 0; flex: 1; line-height: 1.25; }
 .ty-lens-title b { font-size: 1rem; font-weight: 560; letter-spacing: -0.02em; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 .ty-lens-title span { font-size: 0.75rem; color: var(--ty-ink-3); }
-.ty-lens-body { flex: 1; min-height: 0; overflow: hidden auto; padding: 0.25rem 1.125rem 1.25rem; display: grid; gap: 1.25rem; align-content: start; }
+.ty-lens-body { flex: 1; min-height: 0; overflow: hidden auto; padding: 0.25rem 1.125rem 1.25rem; display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; align-content: start; }
 .ty-lens-foot { display: flex; align-items: center; gap: 0.5rem; padding: 0.75rem 1.125rem 0.875rem; box-shadow: inset 0 1px 0 var(--ty-line); flex: none; }
 .ty-lens-grip { display: none; }
 @media (max-width: 760px) {
