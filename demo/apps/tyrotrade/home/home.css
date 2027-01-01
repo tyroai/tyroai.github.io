@@ -5,8 +5,13 @@
 .th-stage { flex: 1 0 auto; min-height: max(41rem, calc(100% - 7rem)); overflow: hidden; }
 /* Sağ kenarda Trade'in posta ve takvim çentiği yüzüyor */
 .th-side { right: 4.5rem; }
+.th-stage .ty-hero .ty-num { gap: 0.02em; }
+.th-stage .ty-hero-sub { margin-top: -0.5rem; }
+.th-stage .ty-why::after { bottom: 0.4375rem; }
 .th-time { width: 11rem; }
 .th-quiet { position: absolute; inset: 0; display: grid; place-items: center; }
+.th-unlit { display: block; }
+.th-unlit > svg { position: absolute; left: calc(1.5rem + (100% - 6rem) * var(--t)); top: calc(max(150px, (100% - 7rem) * 0.19) - 42px); translate: -50% -50%; }
 /* Bildirim günler şeridini örtmez: dokun üstünde, sahnenin ortasında durur */
 @media (min-width: 761px) { body:has(.th-home .ty-dock):not(:has(.ty-lit-note)) .ty-toasts { bottom: 11.75rem; } }
 /* Mercek açılınca dok kalan alanın ortasına kayar */
@@ -15,7 +20,10 @@
   body:has(.ty-lens) .ty-toasts { bottom: calc(4.5rem + env(safe-area-inset-bottom)) !important; }
   .th-side { right: 0.875rem; }
   .th-stage { min-height: 0; }
+  .th-unlit > svg { left: calc(100% * var(--t)); top: 122px; scale: 0.77; }
   /* Dok Trade'in sekme çubuğunun üstünde; zamanı parmak sahnede kaydırır */
   .th-home .ty-dock { position: fixed; bottom: calc(5.5rem + env(safe-area-inset-bottom)); }
+  /* Dokun altında satır ve ad sızmaz: liste kâğıda karışarak biter */
+  .th-home .th-stage::after { content: ""; position: fixed; z-index: 3; inset: auto 0 0; height: calc(8.25rem + env(safe-area-inset-bottom)); pointer-events: none; background: linear-gradient(transparent, var(--ty-paper) 2.25rem); }
   .th-home .ty-dock .th-time, .th-home .ty-dock .th-time ~ :not(.th-help), .th-home .ty-dock hr:has(+ .th-time) { display: none; }
 }

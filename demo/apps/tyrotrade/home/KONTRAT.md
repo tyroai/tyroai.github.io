@@ -93,7 +93,23 @@ Her biri **geri alma işlevi** döndürür: `toast("Berth line changed", { undo 
 `nudge(ship, draft)` · `acceptEta(ship)` · `moveBerth(port, ids, ship)` · `markHandled(ship)` · `nameVessel(ship, offer)` · `extendLaycan(ship, days)` · `revert(key)` (kayıttan, yenilemeden sonra da; aynı yerde yenisi varsa null) · `decisionsOf(w.log, id)` → `[{ key, at, label, … }]`. `log.at` ve `nudged.at`, `handled` gerçek `Date.now()` değeridir; `fmtTime(wall(new Date(at)))` ile yaz.
 
 Görünüm (`state/view.js`): `view.use()` → `{ weeks:14|6, group:"vessel"|"port", risk }` kalıcı; `moment.use()` → `{ at:ms|null, hover:id|null }` geçici. Değiştir: `view.set({…})`, `moment.set({…})`. Çizim `at ?? now` anını gösterir.
-Sohbet: `askTyro(soru, bağlam)` (`state/ask.jsx`); merceği kapatıp öyle çağır, sohbet aynı kenarda açılır. Gemi adı geçen soruya `fixtures/demoAssistant.js` › `shipAnswers` o geminin durumu, parası ve önerisiyle cevap verir. Tur: `TOUR` (`state/tour.jsx`), doktaki soru işaretinden ya da içgörü kalmayınca küreden açılır. Excel: `lens/save.js`, "Why?" kutusundaki indirme düğmesi.
+Sohbet: `askTyro(soru, bağlam)` (`state/ask.jsx`); merceği kapatıp öyle çağır, sohbet aynı kenarda açılır. Gemi adı geçen soruya `fixtures/demoAssistant.js` › `shipAnswers` o geminin durumu, parası ve önerisiyle cevap verir. Tur: `tourOf(w)` (`state/tour.jsx`; yakan gemi varsa alevi de anlatır), doktaki soru işaretinden ya da içgörü kalmayınca küreden açılır. Excel: `lens/save.js`, "Why?" kutusundaki indirme düğmesi.
+
+## Çizim dili (`watch/`)
+
+Tek fikir: **seferler bir denizde akar, bekleyen gemi para yakar.** Işık yalnız "şimdi" küresinden gelir: solu söner, sağı aydınlanır.
+
+| | |
+|---|---|
+| **Alev** (`flame.js`) | Her tel 10 bin dolar (`COIN`). Serbest süre bittiği noktadan açılır; yanmış kısım kor, gelecek kısım saydam ipek. Ucu, son tonun belirsizliği kadar saçaklanır. `flameBox` çizmeden ölçer. |
+| **Tül** (`veil.js`) | Adların altında çizgiler suya gömülür; yazıya beyaz hale verilmez. |
+| **Su** (`depth.js`) | Gemi nerede beklerse orası derin. İki gemi arasındaki sığlık `flood` ile dolar. Satırlı düzende (telefon, liman) her satır kâğıda oyulmuş bir kanaldır (`mask`). Kürenin ışığı `lampOf`, bantlaşmasın diye titretilir. |
+| **Gemi** (`hull.js`) | Gecede koyu çelik, ay ışığı kenarı, yanan lombozlar. |
+| **Açılış** (`scene.js` › `dawn`) | Küreden tek ışık dalgası, `OPEN` = 1300 ms. Yüklenirken küre aynı yerde uyur (`.th-unlit`). |
+| **Günler** (`strip/`) | Her olay bir direk; yalnız seni isteyenin feneri yanar ve suya vurur. |
+| **"Why?"** (`lens/Risk.jsx`) | Her boncuk bir takvim günü, boyu o günün bedeli. Yanan günler kor, gelecek günler boş. |
+
+Safari tuvalinde `filter` yok: bulanıklığı üst üste ince biçimlerle ya da maskeyle yap.
 
 ## Işık hedefleri
 

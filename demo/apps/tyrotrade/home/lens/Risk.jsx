@@ -1,13 +1,13 @@
-// "Neden bu rakam?": her gemi kendi günleriyle bir iplik. Dolu kısım yanmış, içi boş kısım yanacak; gemiye basınca dosyası açılır.
+// "Neden bu rakam?": her tane bir gün, boyu günlük oran. Yanmış günler kor, yanacak olanlar boş; gemiye basınca dosyası açılır.
 import { useId, useRef, useState } from "react"
 import { Button, money, Num, Pop, toast } from "@tyro/ui"
 import DownloadIcon from "@hugeicons/core-free-icons/Download04Icon"
 import { useWatch } from "../state/model.js"
-import { DAY, fmtDay } from "../state/time.js"
+import { DAY, dayStart, fmtDay } from "../state/time.js"
 import { saveRisk } from "./save.js"
 import "./lens.css"
 
-const usd = (v) => money(v, "USD"), ROW = 46
+const usd = (v) => money(v, "USD"), ROW = 48, EMBER = ["#f2a02a", "#ee7a24", "#e5562a", "#cf3329"]
 
 /** Kahraman rakamın kendisi ve açılımı: <Risk onOpen={(id) => …} /> */
 export function Risk({ onOpen }) {
@@ -18,21 +18,24 @@ export function Risk({ onOpen }) {
   const x = (t) => ((t - t0) / (t1 - t0)) * W, top = Math.max(1, ...m.ships.map((s) => s.clock.rate)), now = x(today)
   return (
     <>
-      <button ref={ref} type="button" className="ty-why" aria-haspopup="dialog" aria-expanded={open} data-tip={open ? undefined : "Why?"} onClick={() => set((v) => !v)}><Num v={m.total} kind="money" cur="USD" className="ty-big" /></button>
+      <button ref={(n) => { ref.current = n?.closest(".ty-hero") ?? n }} type="button" className="ty-why" aria-haspopup="dialog" aria-expanded={open} data-tip={open ? undefined : "Why?"} onClick={() => set((v) => !v)}><Num v={m.total} kind="money" cur="USD" className="ty-big" /></button>
       <Pop anchor={ref} open={open} onClose={() => set(false)} pad label="Why?">
         <div className="th-risk" style={{ width: W }}>
+          <svg width="0" height="0" aria-hidden="true" style={{ position: "absolute" }}><defs>{EMBER.map((c, i) => [<radialGradient key={`b${i}`} id={`${id}b${i}`} cx=".36" cy=".28" r=".9"><stop offset="0" stopColor="#ffe3a0" /><stop offset=".4" stopColor={c} /><stop offset="1" stopColor={c} /></radialGradient>, <linearGradient key={`s${i}`} id={`${id}s${i}`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={c} stopOpacity=".05" /><stop offset="1" stopColor={c} stopOpacity=".24" /></linearGradient>])}</defs></svg>
           {!m.ships.length && <p className="ty-3">No ship is losing money.</p>}
           {m.ships.map((s) => {
-            // Kalınlık günlük oran, uzunluk gün: alanı paradır
-            const h = 6 + (s.clock.rate / top) * 10, a = x(s.clock.due), b = x(s.doneAt), cut = Math.min(b, Math.max(a, now))
+            const h = 7 + (s.clock.rate / top) * 10, days = []
+            // Taneler takvim günüdür: bugünün başlangıcı yanmışla yanacağı tam ayırır
+            for (let t = s.clock.due, q; t < s.doneAt - 1000; t = q) { q = Math.min(s.doneAt, dayStart(t) + DAY); days.push([t, q]) }
             return (
               <button key={s.id} type="button" className="th-risk-row" style={{ height: ROW }} onClick={() => { set(false); onOpen(s.id) }} data-tip={`${usd(s.clock.rate)} a day, ${fmtDay(s.clock.due)} to ${fmtDay(s.doneAt)}`}>
                 <span>{s.label}</span><b>{usd(s.risk.total)}</b>
-                <svg width={W} height="20" aria-hidden="true">
-                  <defs><linearGradient id={`${id}${s.id}`} gradientUnits="userSpaceOnUse" x1={a} x2={b} y1="0" y2="0"><stop offset="0" stopColor="#f2a02a" /><stop offset=".45" stopColor="#e5562a" /><stop offset="1" stopColor="#b52835" /></linearGradient></defs>
-                  <path d={`M0 10H${W}`} stroke="var(--ty-line)" />
-                  {cut > a && <rect x={a} y={10 - h / 2} width={cut - a} height={h} rx="2" fill={`url(#${id}${s.id})`} />}
-                  {b > cut && <rect x={cut + 0.5} y={10 - h / 2} width={b - cut - 0.5} height={h} rx="2" fill={`url(#${id}${s.id})`} fillOpacity=".2" stroke={`url(#${id}${s.id})`} strokeWidth="1" />}
+                <svg width={W} height="22" aria-hidden="true">
+                  <path d={`M0 11H${W}`} stroke="var(--ty-line)" /><path d={`M${now} 0V22`} stroke="var(--ty-ink-4)" strokeDasharray="1.500 2.500" />
+                  {days.map(([p, q], i) => {
+                    const wide = Math.max(1.500, x(q) - x(p) - 2), burnt = q <= today, k = Math.min(3, Math.floor(i / 3))
+                    return <rect key={p} className="th-ember" style={{ "--d": `${i * 16}ms` }} x={x(p) + 1} y={11 - h / 2} width={wide} height={h} rx={Math.min(wide / 2, 3.500)} fill={`url(#${id}${burnt ? "b" : "s"}${k})`} stroke={EMBER[k]} strokeWidth={burnt ? 0 : 1} />
+                  })}
                 </svg>
               </button>
             )

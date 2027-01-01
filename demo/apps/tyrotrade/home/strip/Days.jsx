@@ -1,4 +1,5 @@
-// Önümüzdeki günler bir gelgit: suyun yüksekliği o gün yanan para, üstündeki şamandıralar yanaşma, laycan, belge ve teklifler.
+// Önümüzdeki günler bir gelgit: suyun yüksekliği o gün yanan para, üstündeki direkler yanaşma, laycan, belge ve teklifler.
+// Seni isteyen olayın feneri yanar ve suya yansır; gerisi karanlık direk.
 import { useId, useMemo } from "react"
 import { hideTip, money, NowOrb, showTip, usePhone, useReveal, useSize, useSpring } from "@tyro/ui"
 import { daysAhead, useWatch } from "../state/model.js"
@@ -33,19 +34,20 @@ export function Days({ onOpen }) {
     for (const e of out.filter((q) => q.warn).sort((a, b) => WEIGHT[a.kind] - WEIGHT[b.kind])) if (named.every((q) => left(e) > left(q) + wide(q) || left(q) > left(e) + wide(e))) { e.name = w.byId[e.ship].label; named.push(e) }
     return out
   }, [w, width, n, phone]) // eslint-disable-line
-  const line = width > 0 ? surface(live, x, y, width) : ""
+  const line = width > 0 ? surface(live.filter((s, i, a) => !i || Math.abs(s.v - a[i - 1].v) > 1), x, y, width) : ""
   const tell = (e, day) => showTip(e.clientX, e.currentTarget.getBoundingClientRect().top + 38, <div><b>{fmtDayLong(day)}</b><dl><dt>Demurrage</dt><dd>{usd(spentOn(w.ships, day))}</dd></dl></div>)
   return (
     <section ref={box} className="th-tide" data-light="watch-days" aria-label="Next days" style={{ height: H }}>
       {width > 0 && <>
-        <svg width={width} height={H} aria-hidden="true">
+        <svg width={width} height={H} aria-hidden="true" style={p < 1 ? { maskImage: `linear-gradient(90deg, #000 ${p * 125 - 25}%, transparent ${p * 125}%)` } : undefined}>
           <defs>
             <linearGradient id={`${id}w`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="var(--ty-light-hi)" stopOpacity=".55" /><stop offset=".5" stopColor="var(--ty-light)" stopOpacity=".16" /><stop offset="1" stopColor="var(--ty-light)" stopOpacity=".03" /></linearGradient>
             <linearGradient id={`${id}h`} gradientUnits="userSpaceOnUse" x1="0" y1={y(top)} x2="0" y2={y(0)}><stop offset="0" stopColor="#e5482a" /><stop offset=".45" stopColor="#f0952c" /><stop offset="1" stopColor="#f0952c" stopOpacity="0" /></linearGradient>
-            <clipPath id={`${id}c`}><rect x="0" y="-20" width={width * p} height={H + 20} /></clipPath>
+            <clipPath id={`${id}c`}><path d={`${line}V${FLOOR}H0Z`} /></clipPath>
           </defs>
-          <g clipPath={`url(#${id}c)`}>
+          <g>
             <path d={`${line}V${FLOOR}H0Z`} fill={`url(#${id}w)`} />
+            <g clipPath={`url(#${id}c)`} fill="none" stroke="var(--ty-light)">{[5, 12, 21, 32].map((d, i) => <path key={d} d={line} transform={`translate(0 ${d})`} strokeOpacity={0.34 - i * 0.08} />)}</g>
             <path d={line} fill="none" stroke={`url(#${id}h)`} strokeWidth="7" opacity=".16" /><path d={line} fill="none" stroke="var(--ty-light)" strokeWidth="1.500" strokeOpacity=".55" /><path d={line} fill="none" stroke={`url(#${id}h)`} strokeWidth="2" />
           </g>
         </svg>
@@ -60,9 +62,9 @@ export function Days({ onOpen }) {
         })}
         <svg className="th-tide-now" width="20" height="26" style={{ left: x(w.now) - 10, top: levelAt(live, x, y, x(w.now)) - 10 }} aria-hidden="true"><NowOrb x={10} y={10} r={6} /></svg>
         <ul>
-          {events.map((e, i) => (
-            <li key={e.id} style={{ left: e.x, top: levelAt(live, x, y, e.x), "--d": `${i * 24}ms` }}>
-              <button type="button" className="th-buoy" data-warn={e.warn || undefined} data-on={hover === e.ship || undefined} data-dim={(hover && hover !== e.ship) || undefined}
+          {events.map((e) => (
+            <li key={e.id} data-lit={e.warn || undefined} data-dim={(hover && hover !== e.ship) || undefined} style={{ left: e.x, top: levelAt(live, x, y, e.x), "--d": `${Math.round((e.x / width) * 560)}ms` }}>
+              <button type="button" className="th-buoy" data-warn={e.warn || undefined} data-on={hover === e.ship || undefined}
                 data-tip={`${w.byId[e.ship].label}. ${e.text}, ${fmtTime(e.at)}`} aria-label={`${w.byId[e.ship].label}. ${e.text}, ${fmtTime(e.at)}`}
                 onPointerEnter={(ev) => ev.pointerType !== "touch" && moment.set({ hover: e.ship })} onPointerLeave={() => moment.set({ hover: null })} onFocus={() => moment.set({ hover: e.ship })} onBlur={() => moment.set({ hover: null })}
                 onClick={() => { hideTip(); onOpen(e.ship) }}><Glyph kind={e.kind} /></button>

@@ -50,8 +50,15 @@ function sea({ ships, top, bottom, per, wide, now, prev }) {
     const ok = !clash(spans, set, s.id, q, gap) && !(other && clash(spans, set, other.id, had, gap)), z = ok ? cost() : Infinity
     if (z < c - 1) c = z; else { set[s.id] = had; if (other) set[other.id] = q }
   }
+  // Şerit yetmezse: birbirine değen iki gemiden yolda olanı, bütün çizgisiyle birlikte biraz yana kayar
+  const push = {}
+  for (let pass = 0; pass < 6; pass++) for (const s of free) for (const o of here) {
+    if (o === s) continue
+    const d = at(s) + (push[s.id] ?? 0) - at(o) - (push[o.id] ?? 0), need = 19 - Math.abs(d)
+    if (need > 0) push[s.id] = Math.max(-9, Math.min(9, (push[s.id] ?? 0) + (d < 0 ? -need : need) * (free.includes(o) ? 0.5 : 1)))
+  }
   const lane = {}
-  for (const s of ships) { const yA = yPort[A.lane[s.id]]; lane[s.id] = { yL: y1 - dl * L.lane[s.id], yA, yB: yA + step, yE: yA + step, th: (thick * k) / most } }
+  for (const s of ships) { const yA = yPort[A.lane[s.id]] + (push[s.id] ?? 0); lane[s.id] = { yL: y1 - dl * L.lane[s.id] + (push[s.id] ?? 0), yA, yB: yA + step, yE: yA + step, th: (thick * k) / most } }
   return { lane, rows: null, keep: { load: L.lane, port: A.lane }, bands: [["Loading", top + dl * 0.3, y1 + dl * 0.3], ["At sea", y1 + dl * 0.5, y], ["In port", y, bottom]].map(([label, a, b]) => ({ label, a, b })), top, bottom }
 }
 
@@ -64,7 +71,7 @@ function rows({ groups, top, bottom, phone }) {
   groups.forEach((g, i) => {
     const h = size[i].u * k, n = size[i].A.n, head = phone ? 34 + (g.head ? HEAD : 0) : Math.min(15, h * 0.34), step = phone ? 12 : Math.min(9, h * 0.2), thick = Math.min(phone ? 22 : 26, h * 0.34), yL = y + head, yB = y + h - (phone ? 16 : Math.max(8, hot(g) * thick * 0.6 + 4)), rise = n > 1 ? (yB - step - yL) / n : 0
     for (const s of g.ships) { const yA = yB - step - rise * size[i].A.lane[s.id]; lane[s.id] = { yL, yA, yB: yA + step, yE: yA + step, th: thick / most } }
-    out.push({ key: g.key, label: g.label, ships: g.ships, top: y, bottom: y + h })
+    out.push({ key: g.key, label: g.label, ships: g.ships, top: y, bottom: y + h, lo: yL, hi: yB, pad: phone ? 15 : Math.min(13, (h - (yB - yL)) / 2 + 1) }) // lo…hi: kanalın dibi
     y += h
   })
   return { lane, rows: out, bands: [], top, bottom: groups.length ? y : bottom }

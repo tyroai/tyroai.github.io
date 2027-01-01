@@ -39,7 +39,7 @@ export function placesOf({ g, x, T, now, w, c, shapes, ships, byPort, phone, mov
   // Adın üstüne başka bir gövde düşüyorsa ad geminin soluna geçer; bitmiş geminin adı şimdiye değecekse çizgisinin üstüne
   const nowX = x(now), v0 = (p) => p.v
   for (const p of out) {
-    if (byPort && p.when === "on" && out.some((o) => o !== p && o.when === "before" && o.x > p.lx - o.size && o.x - o.size / 2 < p.lx + p.w && Math.abs(o.y - p.ly - 5) < 17)) { p.lx = p.x - p.size / 2 - 8 - p.w; p.ly = p.y + 10 }
+    if (p.when === "on" && out.some((o) => o !== p && o.when === "before" && o.x > p.lx - o.size && o.x - o.size / 2 < p.lx + p.w && Math.abs(o.y - p.ly - 5) < 17)) { p.lx = p.x - p.size / 2 - 8 - p.w; p.ly = p.y + (byPort ? 10 : -5) }
     if (p.when === "after" && burnedAt(v0(p), T, now) > 100) { p.lx = p.x - p.w - 6; p.ly = p.y - (v0(p)[AT.total] * v0(p)[AT.th]) / 2 - 10 }
     else if (p.when === "after" && ((p.x < nowX && p.lx + p.w > nowX - 24) || p.lx + p.w > w - right - 14)) { p.lx = Math.min(p.x, w - right - 14) - p.w; p.ly = p.y - 11; p.off = p.x > w - 10 }
   }
@@ -73,7 +73,7 @@ export function label({ g, c }, p, a, strong) {
   const far = Math.abs(p.ly - p.home) > 7 && p.when === "on"
   if (far) { g.strokeStyle = c.ink4; g.lineWidth = 1; g.beginPath(); g.moveTo(p.x + p.size / 2 + 1, p.y - 3); g.lineTo(p.lx - 3, p.ly); g.stroke() }
   let px = p.lx
-  const say = (t, font, tone) => { g.font = font; g.strokeStyle = alpha(c.paper, 0.82); g.lineWidth = 3.5; g.strokeText(t, px, p.ly); g.fillStyle = tone; g.fillText(t, px, p.ly); px += widthOf(g, font, t) }
+  const say = (t, font, tone) => { g.font = font; g.fillStyle = tone; g.fillText(t, px, p.ly); px += widthOf(g, font, t) }
   say(p.name, p.bold, p.need || strong ? c.ink : p.when === "after" ? c.ink3 : c.ink2)
   if (p.port) { px += 6; say(p.port, p.thin, c.ink3) }
   if (p.sign) { px += 8; say(p.sign[0], `600 ${11.5 * p.big}px ${c.font}`, c[p.sign[1]]) }
@@ -86,15 +86,14 @@ export function priceAt({ g, c, w }, end, text, size) {
 }
 export function price({ g, c }, q, a) {
   if (a < 0.02) return
-  g.save(); g.globalAlpha = a; g.textBaseline = "middle"; g.lineJoin = "round"; g.font = q.font
-  g.strokeStyle = alpha(c.paper, 0.85); g.lineWidth = 4; g.strokeText(q.text, q.x, q.y); g.fillStyle = c.bad; g.fillText(q.text, q.x, q.y); g.restore()
+  g.save(); g.globalAlpha = a; g.textBaseline = "middle"; g.font = q.font
+  g.fillStyle = c.bad; g.fillText(q.text, q.x, q.y); g.restore()
 }
 /** Kalan izinli süre: şimdiden fitilin bittiği ana kıskaç, rakamı gölgede kalan yanda */
 export function timeLeft({ g, x, c }, v, now, a) {
   const due = v[AT.due]
   if (due <= now || due - now > 6 * DAY || due > v[AT.done] || v[AT.notice] > now) return
   const t = fmtSpan(due - now), x0 = x(now), x1 = x(due), y = yAt(nodesOf(v), now) + 9
-  g.save(); g.globalAlpha = a; g.textAlign = "right"; g.textBaseline = "middle"; g.lineJoin = "round"; g.font = `600 11.5px ${c.font}`; g.strokeStyle = alpha(c.paper, 0.85); g.lineWidth = 3.5
-  g.strokeText(t, x0 - 6, y + 4); g.fillStyle = c.warn; g.fillText(t, x0 - 6, y + 4)
+  g.save(); g.globalAlpha = a; g.textAlign = "right"; g.textBaseline = "middle"; g.font = `600 11.5px ${c.font}`; g.fillStyle = c.warn; g.fillText(t, x0 - 6, y + 4)
   g.strokeStyle = c.warn; g.lineWidth = 1.5; g.beginPath(); g.moveTo(x0, y); g.lineTo(x1, y); g.lineTo(x1, y - 4); g.stroke(); g.restore()
 }

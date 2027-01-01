@@ -11,7 +11,7 @@ import { useInsights } from "./state/insights.jsx"
 import { decisions } from "./state/decisions.js"
 import { mirror } from "./state/mirror.js"
 import { moment, view } from "./state/view.js"
-import { TOUR } from "./state/tour.jsx"
+import { tourOf } from "./state/tour.jsx"
 import { fmtDay, fmtTime, HOUR } from "./state/time.js"
 import { Watch } from "./watch/Watch.jsx"
 import { Voyage } from "./lens/Voyage.jsx"
@@ -79,9 +79,9 @@ function useShine() {
 
 /** TYRO küresi ve T tuşu: içgörüleri sahnede aydınlatır */
 function Tyro() {
-  const [light, on] = useShine()
+  const w = useWatch(), [light, on] = useShine()
   const steps = useInsights(), n = steps.length
-  const shine = () => light(n ? steps : TOUR) // söyleyecek bir şey kalmadıysa sahneyi anlatır
+  const shine = () => light(n ? steps : tourOf(w)) // söyleyecek bir şey kalmadıysa sahneyi anlatır
   useKeys({ t: shine }, !on)
   return (
     <button type="button" className="ty-tyro" data-lit={n || undefined} data-tip={n ? `TYRO noticed ${n}` : "How to read this"} data-tip-k="T" aria-label={`TYRO, ${n} ${n === 1 ? "insight" : "insights"}`} onClick={shine}>
@@ -103,7 +103,7 @@ function Controls() {
       <hr />
       <span className="th-time"><Slider label="Time" min={w.span.from} max={w.span.to} step={HOUR * 12} value={at ?? w.now} mark={w.now} origin={w.now} format={fmtTime} onChange={(t) => moment.set({ at: Math.abs(t - w.now) < 6 * HOUR ? null : t })} /></span>
       <Button kind="ghost" size="sm" disabled={at == null} onClick={() => moment.set({ at: null })}>{at == null ? "Now" : fmtDay(at)}</Button>
-      <span className="th-help"><Button kind="ghost" size="sm" icon={HelpIcon} tip="How to read this" aria-label="How to read this" onClick={() => light(TOUR)} /></span>
+      <span className="th-help"><Button kind="ghost" size="sm" icon={HelpIcon} tip="How to read this" aria-label="How to read this" onClick={() => light(tourOf(w))} /></span>
     </Dock>
   )
 }
@@ -111,7 +111,8 @@ function Controls() {
 /** Gemi yokken: hata, yetkisiz, boş ya da yükleniyor. Dönen çark yok. */
 function Quiet() {
   const w = useWatch()
-  if (w.state === "loading") return <div className="th-quiet" aria-busy="true"><Orb size={68} /></div>
-  if (w.state === "error") return <div className="th-quiet"><Empty mood="think" action={<Button onClick={w.retry}>Try again</Button>}>Ships could not be read.</Empty></div>
+  // Işık yanmadan önce küre yerinde uyur: "şimdi"nin duracağı nokta
+  if (w.state === "loading") return <div className="th-quiet th-unlit" aria-busy="true" style={{ "--t": (w.now - w.span.from) / (w.span.to - w.span.from) }}><Orb size={44} mood="sleep" shadow /></div>
+  if (w.state === "error") return <div className="th-quiet"><Empty mood="idle" action={<Button onClick={w.retry}>Try again</Button>}>Ships could not be read.</Empty></div>
   return <div className="th-quiet"><Empty>{w.state === "locked" ? "No ships are shared with you." : "No ships in this window."}</Empty></div>
 }

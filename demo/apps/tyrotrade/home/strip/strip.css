@@ -2,24 +2,27 @@
 .th-tide { position: relative; flex: none; margin-right: 0; overflow: visible; }
 .th-tide > svg:first-child { position: absolute; inset: 0; overflow: visible; }
 .th-tide ul { position: absolute; inset: 0; pointer-events: none; }
-.th-tide li { position: absolute; width: 0; height: 0; transition: left 420ms var(--ty-ease); }
+.th-tide li { position: absolute; width: 0; height: 0; }
 .th-tide-now { position: absolute; z-index: 1; overflow: visible; pointer-events: none; }
 .th-day { position: absolute; top: 0; bottom: 0; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 0.3125rem !important; font-size: 0.71875rem; color: var(--ty-ink-3); font-variant-numeric: tabular-nums; border-radius: 0.5rem; }
 .th-day::before { content: ""; position: absolute; left: 0; bottom: 1.375rem; width: 1px; height: 0.4375rem; background: var(--ty-line-2); }
 .th-day[data-rest] { color: var(--ty-ink-4); }
 .th-day:hover { color: var(--ty-ink); }
 .th-day[data-on] { color: var(--ty-light-ink); font-weight: 560; background: linear-gradient(0deg, var(--ty-light-wash), transparent 80%); }
-/* şamandıra: suya oturur, direği dibe iner */
-.th-buoy { position: absolute; left: -14px; top: -27px; width: 28px; height: 28px; display: grid; place-items: center; pointer-events: auto; border-radius: 50%; color: var(--ty-ink-2); transition: transform 260ms var(--ty-spring), opacity 200ms, color 160ms, background 160ms, box-shadow 160ms; animation: th-float 620ms var(--ty-ease) var(--d) backwards; }
-.th-buoy::after { content: ""; position: absolute; left: 50%; top: calc(100% - 4px); width: 1px; height: 12px; background: linear-gradient(var(--ty-ink-3), transparent); }
-.th-buoy svg { width: 17px; height: 17px; }
-.th-buoy:hover, .th-buoy[data-on], .th-buoy:focus-visible { color: var(--ty-ink); background: radial-gradient(circle at 34% 26%, var(--ty-knob), color-mix(in oklab, var(--ty-knob) 90%, var(--ty-ink))); box-shadow: 0 0 0 1.5px var(--ty-light), var(--ty-sh-2); transform: translateY(-3px); }
-/* dikkat: ışıklı şamandıra ve altında gemisi */
-.th-buoy[data-warn] { color: #fff; background: radial-gradient(circle at 34% 26%, #ffb04a, #e2542b 75%); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.5), 0 0 14px rgb(232 100 44 / 0.45), 1px 3px 5px rgb(var(--ty-shade) / 0.28); }
-.th-buoy[data-warn] svg { width: 15px; height: 15px; }
-.th-buoy[data-dim] { opacity: 0.3; }
-.th-buoy-name { position: absolute; top: 8px; left: 0; translate: -50% 0; font-size: 0.6875rem; font-weight: 520; white-space: nowrap; color: var(--ty-ink); animation: ty-fade 500ms 500ms backwards; }
-.th-calm { position: absolute; left: 50%; top: 30%; translate: -50% 0; color: var(--ty-ink-3); }
+/* direk: suya oturur, ne olacağını tepesindeki işaret söyler */
+.th-tide li { transition: left 420ms var(--ty-ease), opacity 200ms; animation: th-float 560ms var(--ty-ease) var(--d) backwards; }
+.th-tide li[data-dim] { opacity: 0.28; }
+.th-buoy { position: absolute; left: -14px; top: -29px; width: 28px; height: 28px; display: grid; place-items: center; pointer-events: auto; border-radius: 50%; color: var(--ty-ink-3); transition: transform 260ms var(--ty-spring), color 160ms; }
+.th-buoy::after { content: ""; position: absolute; left: 50%; top: calc(100% - 4px); width: 1px; height: 9px; background: var(--ty-ink-4); }
+.th-buoy svg { width: 16px; height: 16px; }
+.th-buoy:hover, .th-buoy[data-on], .th-buoy:focus-visible { color: var(--ty-ink); transform: translateY(-3px) scale(1.12); }
+/* dikkat: direğin dibinde fener yanar, ışığı suda kırılır */
+.th-buoy[data-warn] { color: var(--ty-ink); } .th-buoy[data-warn] svg { width: 18px; height: 18px; }
+.th-tide li[data-lit]::before { content: ""; position: absolute; left: -4px; top: -4px; width: 8px; height: 8px; border-radius: 50%; background: radial-gradient(circle at 42% 36%, #fffbe8 12%, #ffc761 42%, #ee6a24 82%); box-shadow: 0 0 7px 2px rgb(244 128 40 / 0.55), 0 0 22px 7px rgb(244 128 40 / 0.24); }
+.th-tide li[data-lit]::after { content: ""; position: absolute; left: -7px; top: 6px; width: 14px; height: 32px; opacity: 0.8; filter: blur(0.5px); background: radial-gradient(ellipse 36% 8% at 50% 8%, #f0782c 60%, transparent), radial-gradient(ellipse 50% 6% at 44% 24%, #f0852c 50%, transparent), radial-gradient(ellipse 30% 5% at 60% 40%, rgb(240 133 44 / 0.8) 50%, transparent), radial-gradient(ellipse 38% 5% at 46% 56%, rgb(240 133 44 / 0.55) 50%, transparent), radial-gradient(ellipse 22% 4% at 56% 72%, rgb(240 133 44 / 0.4) 50%, transparent); }
+[data-ty-theme="dark"] .th-tide li[data-lit]::before { box-shadow: 0 0 9px 3px rgb(255 150 60 / 0.8), 0 0 34px 12px rgb(255 128 50 / 0.34); }
+.th-buoy-name { position: absolute; top: -42px; left: 0; translate: -50% 0; font-size: 0.6875rem; line-height: 1.2; font-weight: 560; white-space: nowrap; color: var(--ty-ink); }
+.th-calm { position: absolute; left: 50%; top: 12%; translate: -50% 0; color: var(--ty-ink-3); }
 .th-buoy-name[data-edge="start"] { translate: -14px 0; } .th-buoy-name[data-edge="end"] { translate: calc(-100% + 14px) 0; }
 @keyframes th-float { from { opacity: 0; transform: translateY(14px); } }
 @media (max-width: 760px) { .th-tide { margin-bottom: 3.5rem; scroll-margin-bottom: 4rem; } .th-buoy::before { content: ""; position: absolute; inset: -6px -2px; } }

@@ -97,7 +97,8 @@ button.th-lane:hover { background: var(--ty-hover); }
 .th-risk-row { display: grid !important; grid-template-columns: 1fr auto; align-content: center; gap: 0.1875rem 0.5rem; border-radius: 0.5rem !important; }
 .th-risk-row:hover { background: var(--ty-hover); box-shadow: 0 0 0 0.3125rem var(--ty-hover); }
 .th-risk-row b { font-weight: 540; font-variant-numeric: tabular-nums; } .th-risk-row svg { grid-column: 1 / -1; }
-.th-risk-now { position: absolute; top: 0; bottom: 1.25rem; width: 0; border-left: 1px dashed var(--ty-ink-4); pointer-events: none; }
+.th-risk-now { position: absolute; height: 1rem; bottom: 1.25rem; width: 0; pointer-events: none; }
+.th-ember { animation: ty-fade 260ms var(--d) backwards; }
 .th-risk-now i { position: absolute; bottom: 0; left: -0.28125rem; width: 0.5625rem; height: 0.5625rem; border-radius: 50%; background: radial-gradient(circle at 33% 27%, #7d7d8e, #2a2a33 32%, #000); box-shadow: 0 0 0 1px var(--ty-light-hi); }
 .th-risk footer { display: flex; gap: 0.625rem; margin-top: 1rem; font-size: 0.75rem; color: var(--ty-ink-3); }
 .th-risk footer span { white-space: nowrap; } .th-risk footer span:first-child { text-align: right; padding-right: 0.125rem; } .th-risk footer b { margin-right: 0.3125rem; font-weight: 560; color: var(--ty-ink); }
