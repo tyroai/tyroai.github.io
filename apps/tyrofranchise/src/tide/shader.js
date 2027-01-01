@@ -66,16 +66,16 @@ void main() {
     vec2 k1 = p * vec2(.045, .016), k2 = p * vec2(.17, .06) + 40.;     // rüzgârın ince izi
     g += vec2(noise(k1 + vec2(.08, 0)) - noise(k1 - vec2(.08, 0)), 0.) * .34 * smoothstep(0., 4., d) + vec2(noise(k2 + vec2(.1, 0)) - noise(k2 - vec2(.1, 0)), 0.) * .1;
     vec3 n = normalize(vec3(-g, 1.));
-    float lit = dot(n, L), spec = pow(max(dot(n, H), 0.), 130.), depth = smoothstep(0., 36., d), dyeC = clamp(c.dye * .86, 0., 1.);
+    float lit = dot(n, L), spec = pow(max(dot(n, H), 0.), 130.), dyeC = clamp(c.dye * .86, 0., 1.);
     if (uDark < .5) {
-      vec3 water = mix(mix(uPaper, vec3(.972, .953, .966), smoothstep(0., 2.5, d)), vec3(.893, .85, .89), depth);
+      vec3 water = mix(uPaper, vec3(.955, .964, .974), smoothstep(0., 1.5, d));
       float s = clamp((lit - L.z) * .95, -.55, .4);
-      col = s < 0. ? mix(water, vec3(.56, .43, .53), -s * (.5 + .5 * dyeC)) : mix(water, vec3(1.), s * 1.9);
+      col = s < 0. ? mix(water, vec3(.66, .70, .75), -s * (.32 + .5 * dyeC)) : mix(water, vec3(1.), s * 1.9);
       vec3 pig = mix(uLight, uLight * .5, clamp(-s * 1.7 + dyeC * .12, 0., 1.)); pig = mix(pig, uHi, clamp(s * 2.2 + (1. - dyeC) * .28, 0., .9));
       col = mix(col, pig, pow(dyeC, .98) * .96);
       col += vec3(1.) * spec * .55;
     } else {
-      vec3 water = mix(uPaper * .92, vec3(.064, .053, .078), smoothstep(-.2, 5., d)) + uLight * .085 * exp(-max(d, 0.) * .42);
+      vec3 water = mix(uPaper, vec3(.060, .063, .074), smoothstep(-.2, 2., d));
       float s = clamp((lit - L.z) * 1.1, -.5, .6);
       col = water + vec3(.34, .29, .36) * max(s, 0.) * (.62 + c.a) - .05 * max(-s, 0.);
       vec3 glow = mix(uLight * .42, uLight, smoothstep(.05, .7, dyeC)); glow = mix(glow, uHi, clamp(s * 1.7 + c.a * dyeC * .3, 0., .9));

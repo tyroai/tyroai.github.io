@@ -22,7 +22,7 @@
 @media (hover: hover) { .sgp-stack:not([data-split]) .sgp-bit:hover { z-index: 3; transform: translateY(-4px); } }
 /* Işık perdesi */
 .sgp-curtain { position: absolute; z-index: 5; top: -6px; bottom: -8px; width: 2.5rem; margin-left: -1.25rem; left: var(--x); cursor: ew-resize; touch-action: none; outline: 0; }
-.sgp-curtain::before { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: 1.5px; margin-left: -0.75px; background: var(--ty-light); box-shadow: 0 0 14px 2px var(--ty-light-hi); }
+.sgp-curtain::before { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: 1.5px; margin-left: -0.75px; background: var(--ty-light);  }
 .sgp-curtain > i { position: absolute; left: 50%; top: 49%; width: 1.375rem; height: 1.375rem; margin: -0.6875rem; border-radius: 50%; background: radial-gradient(circle at 33% 27%, #6a6a78, #22222a 30%, #050507); box-shadow: inset -1px -2px 4px color-mix(in oklab, var(--ty-light-hi) 85%, transparent), 0 0 0 2px var(--ty-paper), 2px 5px 10px -1px rgb(var(--ty-shade) / 0.5); transition: scale 200ms var(--ty-spring); }
 .sgp-curtain:hover > i, .sgp-curtain:focus-visible > i { scale: 1.16; }
 .sgp-curtain:focus-visible > i { box-shadow: 0 0 0 2px var(--ty-paper), 0 0 0 4px var(--ty-light); }

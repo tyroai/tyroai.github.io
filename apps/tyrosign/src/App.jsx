@@ -10,7 +10,7 @@ import SignatureIcon from "@hugeicons/core-free-icons/SignatureIcon"
 import SmartPhone01Icon from "@hugeicons/core-free-icons/SmartPhone01Icon"
 import UserGroupIcon from "@hugeicons/core-free-icons/UserGroupIcon"
 import { company, ME } from "@tyro/world"
-import { isCalm, LightProvider, sayUndo, Shell, startOver, Tips, toast, Toasts, useKeys, usePhone, useRoute, useTheme } from "@tyro/ui"
+import { LightProvider, sayUndo, Shell, startOver, Tips, toast, Toasts, useKeys, usePhone, useRoute, useTheme } from "@tyro/ui"
 import { campaign, campaigns, cardPath, counts, healthOf, identity, resetAll, SEEDS, surface, undoLast, useSign } from "./state/index.js"
 import { pal } from "./brand/index.js"
 import { PARTS } from "./signatures/list.js"
@@ -51,23 +51,16 @@ function Studio({ route }) {
   const me = identity(ME.id)
   return (
     <Shell app="sign" me={{ ...ME, name: me.name || ME.name, role: me.role, photo: me.photo }} nav={nav} page={page} onGo={go} crumbs={leaf ? [{ label: name, go: () => go(page) }, { label: leaf }] : undefined} tyro={tyro} tour={tour} ask={ask} menu={menu}>
-      <Suspense fallback={<Dusk me={me} desk={DESK.has(page)} />}><Page parts={parts} query={query} go={go} /><Dawn /></Suspense>
+      <Suspense fallback={<Dusk me={me} desk={DESK.has(page)} />}><Page parts={parts} query={query} go={go} /></Suspense>
     </Shell>
   )
 }
 /** Yatay yüzeyde çalışan sayfalar; kalanlar duvarda */
 const DESK = new Set(["masa", "imza", "kartvizit", "marka"])
-/** Lamba yanmadan önce: sayfanın kendi malzemesi loşta bekler, beyaz boşluk görünmez */
+/** Sayfa gelene kadar aynı zemin bekler, beyaz boşluk görünmez */
 function Dusk({ me, desk }) {
   const [theme] = useTheme(), p = pal(me.palette, theme === "dark")
-  return <div className={`sg-wait ${desk ? "sg-desk" : "sg-wall"}`} style={{ "--ground": p.ground, "--tint": p.tint, "--deep": p.ink }}>{!lit && <i />}</div>
-}
-/** Uygulama açılırken ışık bir kez yanar: sol üstten yayılır, 1 saniye, sonra katman kalkar */
-let lit = false
-function Dawn() {
-  const [on, set] = useState(() => !lit && !isCalm())
-  useEffect(() => { lit = true }, [])
-  return on ? <span className="sg-dawn" aria-hidden="true" onAnimationEnd={() => set(false)}><i /></span> : null
+  return <div className={`sg-wait ${desk ? "sg-desk" : "sg-wall"}`} style={{ "--ground": p.ground, "--tint": p.tint, "--deep": p.ink }} />
 }
 export function App() {
   const route = useRoute("masa")

@@ -40,16 +40,8 @@ export function paintWater(g, F, V, P, { rocks, glow, now = NOW, reveal = 1, ski
   // Yatağın dibi: solda kuru, sağda ışık
   g.save(); g.clip(body)
   g.fillStyle = rgba(P.ink, dark ? 0.075 : 0.045); g.fillRect(0, 0, L, C)
-  // Işık küreden yayılır: cephe yaydır, ilerledikçe dağılır
-  const y0 = V.mid(now), R = C * 1.5, front = g.createRadialGradient(X0 + R, y0, R - 74, X0 + R, y0, R + 6), wash = g.createLinearGradient(X0, 0, L, 0)
-  const wet = dark ? P.light : P["light-hi"]; wash.addColorStop(0, rgba(wet, dark ? 0.24 : 0.38)); wash.addColorStop(0.5, rgba(wet, dark ? 0.12 : 0.22)); wash.addColorStop(1, rgba(wet, dark ? 0.05 : 0.1))
-  veil(g, L, C, dark, (q) => {
-    q.fillStyle = wash; q.fillRect(0, 0, L, C)
-    const pool = q.createRadialGradient(X0, y0, 6, X0, y0, Math.max(300, Math.min(620, (L - X0) * 0.62)))
-    pool.addColorStop(0, rgba(P["light-hi"], dark ? 0.95 : 1)); pool.addColorStop(0.16, rgba(dark ? P.light : P["light-hi"], dark ? 0.6 : 0.62)); pool.addColorStop(0.5, rgba(dark ? P.light : P["light-hi"], dark ? 0.17 : 0.18)); pool.addColorStop(1, rgba(P["light-hi"], 0))
-    q.fillStyle = pool; q.fillRect(0, 0, L, C)
-    front.addColorStop(0, "#000"); front.addColorStop(1, "rgba(0,0,0,0)"); q.globalCompositeOperation = "destination-in"; q.fillStyle = front; q.fillRect(0, 0, L, C)
-  })
+  // Bugünden sonrası: tek düz ton
+  g.fillStyle = rgba(dark ? P.light : P["light-hi"], dark ? 0.1 : 0.14); g.fillRect(X0, 0, L - X0, C)
   // Akıntı telleri
   g.lineJoin = "round"; g.lineCap = "round"
   for (const lane of F.lanes) if (!skip?.has(lane.pr)) paintLane(g, lane, V, P, { rocks, glow, X0, a, b })
@@ -168,8 +160,6 @@ export function paintRisk(g, P, s, flip, q = 1) {
   const R = collar(s.r), u = s.u - (s.lift ?? 0) * 5, from = flip ? Math.PI : -Math.PI / 2, turn = (flip ? -1 : 1) * Math.PI * 2, arc = (k) => { const p = new Path2D(); p.arc(s.x, u, R, from, from + turn * k, flip); return p }, full = new Path2D(), late = arc(Math.min(0.9999, s.late * q))
   full.arc(s.x, u, R, 0, 7)
   g.save(); g.globalAlpha = (s.on ?? 1) * q; g.lineCap = "round"
-  const glow = g.createRadialGradient(s.x, u, s.r * 0.8, s.x, u, R * 1.9); glow.addColorStop(0, rgba(P.bad, P.dark ? 0.5 : 0.36)); glow.addColorStop(0.45, rgba(P.bad, P.dark ? 0.2 : 0.15)); glow.addColorStop(1, rgba(P.bad, 0))
-  g.save(); if (P.dark) g.globalCompositeOperation = "lighter"; g.fillStyle = glow; g.beginPath(); g.arc(s.x, u, R * 1.9, 0, 7); g.fill(); g.restore()
   g.strokeStyle = rgba(P.paper, P.dark ? 0.72 : 0.9); g.lineWidth = 4.6; g.stroke(full)
   g.strokeStyle = rgba(P.bad, 0.26); g.lineWidth = 2; g.stroke(full)
   g.save(); g.shadowColor = P.dark ? "rgba(0,0,0,.8)" : "rgba(60,10,20,.4)"; g.shadowBlur = 2.5 * g.dpr; g.shadowOffsetX = 0.6 * g.dpr; g.shadowOffsetY = 1.4 * g.dpr; g.strokeStyle = rgba(P.bad); g.lineWidth = 2.5; g.stroke(late); g.restore()

@@ -19,8 +19,6 @@ export function MiniHorizon({ past, run, other, at = N, actual, back = 26, ahead
     const a = past.slice(Math.max(0, at - back), at), top = Math.max(...a, ...run.hi.slice(0, end), ...(other?.hi.slice(0, end) ?? []), ...(actual ?? [])), low = Math.min(...a, ...run.lo.slice(0, end)) * from
     const x = linear([at - back, at + end], [0, w]), y = linear([low, top], [h - 1, 7]), ox = x(at), oy = y(soft(past, at - 1)), edge = ox + (w - ox) * p
     const light = dim ? c.ink4 : c.light, hi = dim ? c.ink4 : c.hi
-    // Işığın yeri
-    const R = Math.min(h * 0.42, w * 0.3, Math.max(14, h - oy + 6)), glow = g.createRadialGradient(ox, oy, 1, ox, oy, R); glow.addColorStop(0, alpha(hi, dim ? 0.12 : 0.62)); glow.addColorStop(1, alpha(hi, 0)); g.fillStyle = glow; g.fillRect(ox - R, oy - R, R * 2, R * 2)
     // Mürekkep
     const pts = a.map((_, i) => [x(at - a.length + i + 0.5), i === a.length - 1 ? oy : y(soft(past, at - a.length + i))]); pts.push([ox, oy])
     const line = curve(pts), wash = g.createLinearGradient(0, 0, ox, 0); wash.addColorStop(0, alpha(c.ink, dark ? 0.13 : 0.1)); wash.addColorStop(0.5, alpha(c.ink, dark ? 0.08 : 0.06)); wash.addColorStop(1, alpha(c.ink, 0)); g.fillStyle = wash; g.fill(new Path2D(`${line}L${ox} ${h}L${pts[0][0]} ${h}Z`))

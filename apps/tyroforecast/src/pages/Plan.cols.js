@@ -16,9 +16,6 @@ const pipe = (x, y, w, h, r) => { const p = new Path2D(); p.roundRect(x, y, w, M
  */
 export function paintCols(s, rows, haze, { dry, family, on, hover, was, grown }) {
   const { g, w, h, x, step, y, base, dark, c, reveal } = s, tw = Math.min(step * 0.64, 84), pad = (step - tw) / 2, grow = (i) => smooth(clamp(reveal * 1.9 - i * 0.075, 0, 1))
-  // Açık ayların masaya vuran ışığı
-  g.save(); g.globalAlpha = reveal
-  g.drawImage(light2d(w, h, (q) => rows.forEach((m, i) => { const k = 1 - dry[i]; if (k < 0.02) return; const cx = x(i) + step / 2, yy = y(m.value), r = step * 1.25, p = q.createRadialGradient(cx, yy, 2, cx, yy, r); p.addColorStop(0, alpha(c.hi, (dark ? 0.34 : 0.42) * k)); p.addColorStop(1, alpha(c.hi, 0)); q.fillStyle = p; q.fillRect(cx - r, yy - r, r * 2, r * 2) })), 0, 0, w, h); g.restore()
   g.strokeStyle = c.line2; g.lineWidth = 1; g.beginPath(); g.moveTo(x(0) - 6, base + 0.5); g.lineTo(x(12) + 6, base + 0.5); g.stroke()
   rows.forEach((m, i) => {
     const X = x(i) + pad, k = grow(i), H = (base - y(m.value)) * k, T = base - H, d = dry[i], body = pipe(X, T, tw, H, 2), focus = on === i || hover === i, seam = (v) => base - (base - y(v)) * k

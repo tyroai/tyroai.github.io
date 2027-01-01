@@ -29,7 +29,6 @@ function Work({ kind, me, dark, on, at, move, onOpen, children }) {
   const say = { title: draft?.title, sub: draft?.sub }, save = (k, v) => toast("Yazı değişti", { undo: setSocial(me.id, kind, { [k]: v || null }, "Yazı değişti") })
   return (
     <div className="sgs-work" data-kind={kind} data-on={on || undefined} style={{ left: x, top: y, width: w, height: h, transform: move }}>
-      <i className="sgs-halo" aria-hidden="true" />
       {children}
       <div className="sgs-panel" ref={setHost} tabIndex={on ? -1 : undefined} data-light={on ? "gorsel" : undefined}>
         <Surface identity={me} surface={kind} dark={dark} {...say} label={`${surface(kind).label}, ${w} × ${h}`} />

@@ -72,48 +72,21 @@ function contour({ F, nx, ny, CELL }, v) {
   return path
 }
 
-const LEVELS = [0.1, 0.2, 0.32, 0.46, 0.62, 0.8, 1], NARROW = [0.08, 0.3, 0.5, 0.72]
-/** Haritayı kendi tuvaline keser. Işık sol üstten: her katın üst kenarı gölge bırakır, alt kenarı parlar. Kürenin sağı ışıkta. */
+const LEVELS = [0.16, 0.42, 0.74], NARROW = [0.08, 0.4]
+/** Haritayı kendi tuvaline keser: her derinlik tek düz ton, kenarında kılcal eş derinlik çizgisi. Gölge, ışık ve renk geçişi yok. */
 export function cutWater({ w, h, dpr, shapes, x, orb, base, mask, heavy = 0.95, floor = h, narrow, dark, c, clear }) {
   const el = document.createElement("canvas"), k = Math.min(1.5, dpr)
   el.width = Math.round(w * k); el.height = Math.round(h * k)
   const g = el.getContext("2d"), field = fieldOf({ w, h, shapes, x, base, mask, heavy, clear })
   g.setTransform(k, 0, 0, k, 0, 0)
-  const past = dark ? ["#15171e", "#07080c"] : [c.paper, "#dbe0e9"], lit = dark ? ["#101b27", "#07466e"] : ["#f8fcff", "#b6e0f6"], levels = narrow ? NARROW : LEVELS, n = levels.length
+  const past = dark ? ["#14151a", "#0d0e12"] : [c.paper, "#f0f2f6"], lit = dark ? ["#12181f", "#0e2230"] : [c.paper, "#e8f3fa"], levels = narrow ? NARROW : LEVELS, n = levels.length
   levels.forEach((v, i) => {
     const path = contour(field, v), t = (i + 1) / n, p = blendHex(past[0], past[1], t), q = blendHex(lit[0], lit[1], t ** 0.9)
     const fill = g.createLinearGradient(orb.x - 1, 0, orb.x + 1, 0); fill.addColorStop(0, p); fill.addColorStop(1, q)
     g.save(); g.clip(path); g.fillStyle = fill; g.fillRect(0, 0, w, h)
-    // Oyuğun gölgesi: dışarıdaki kâğıt içeri düşer
-    const hole = new Path2D(); hole.rect(-60, -60, w + 120, h + 120); hole.addPath(path)
-    g.shadowColor = dark ? "rgba(0,0,0,.75)" : "rgba(28,52,86,.3)"; g.shadowBlur = 11 * k; g.shadowOffsetX = 2.5 * k; g.shadowOffsetY = 5 * k; g.fillStyle = "#000"; g.fill(hole, "evenodd")
     g.restore()
-    const rim = g.createLinearGradient(orb.x - 1, 0, orb.x + 1, 0); rim.addColorStop(0, dark ? "rgba(196,214,240,.15)" : "rgba(255,255,255,.95)"); rim.addColorStop(1, dark ? alpha(c.hi, 0.22) : "rgba(255,255,255,.95)")
-    g.strokeStyle = rim; g.lineWidth = 1; g.stroke(path)
+    const line = dark ? "rgba(196,214,240,.1)" : "rgba(40,70,110,.1)"
+    g.strokeStyle = line; g.lineWidth = 1; g.stroke(path)
   })
-  g.drawImage(lampOf({ w, h, orb, floor, dark, c }), 0, 0, w, h)
   return el
-}
-
-const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16))
-const along = (list, t) => { let i = 1; while (i < list.length - 1 && t > list[i][0]) i++; const [p, a] = list[i - 1], [q, b] = list[i]; return a + (b - a) * Math.min(1, Math.max(0, (t - p) / (q - p))) }
-/** Kürenin ışığı: sağa ve aşağı açılan yelpaze, suyun dibinde biter. Gecede çekirdeği parlak, yayıldıkça deniz mavisi. Yarım boyda, titretilerek: basamak basamak durmasın. */
-let lit = null, litKey = "" // ışık yalnız boyut, küre ya da tema değişince yeniden hesaplanır: tutamak sürüklenirken su her karede kesiliyor
-function lampOf({ w, h, orb, floor, dark, c }) {
-  const key = [w, h, orb.x, orb.y, floor, dark, c.hi, c.light].join()
-  if (key === litKey) return lit
-  const el = document.createElement("canvas"), W = (el.width = Math.ceil(w / 2)), H = (el.height = Math.ceil(h / 2)), g = el.getContext("2d"), img = g.createImageData(W, H), D = img.data
-  const R = Math.max(w - orb.x, 300) * 1.05, hi = rgb(c.hi), lo = rgb(dark ? c.light : c.hi), TAU = Math.PI * 2
-  const pool = dark ? [[0, 0.7], [0.07, 0.42], [0.26, 0.16], [1, 0]] : [[0, 0.72], [0.22, 0.24], [1, 0]], turn = [[0, 0.5], [0.12, 1], [0.25, 1], [0.2502, 0], [0.84, 0], [1, 0.5]]
-  for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
-    const x = i * 2 + 1 - orb.x, y = j * 2 + 1 - orb.y, t = Math.hypot(x, y) / R
-    if (t >= 1 || (x < 0 && y > 0)) continue
-    const a = along(pool, t) * along(turn, (Math.atan2(y, x) / TAU + 1) % 1) * smooth((floor - j * 2) / 50), m = Math.min(1, t / 0.07), k = (j * W + i) * 4
-    if (a <= 0) continue
-    for (let q = 0; q < 3; q++) D[k + q] = hi[q] + (lo[q] - hi[q]) * m
-    D[k + 3] = a * 255 + Math.random() - 0.5
-  }
-  g.putImageData(img, 0, 0)
-  litKey = key
-  return (lit = el)
 }

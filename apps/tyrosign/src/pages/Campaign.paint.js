@@ -13,14 +13,6 @@ const fit = (c, w, h) => {
 export function paintWall(c, s, dark) {
   const { w, h, vert, X, a, b, c0, c1, base } = s, g = fit(c, w, h), css = getComputedStyle(c), v = (n) => css.getPropertyValue(n).trim(), hi = v("--ty-light-hi"), now = X(0), end = vert ? h : w
   const P = (t, q) => (vert ? [q, t] : [t, q]), seg = (t0, q0, t1, q1) => { g.beginPath(); g.moveTo(...P(t0, q0)); g.lineTo(...P(t1, q1)); g.stroke() }
-  // Silindirin boyunca yanan ışık: dibinde yoğun, uzadıkça dağılır
-  const far = Math.max(260, (end - now) * 0.92), f = g.createLinearGradient(...P(now, 0), ...P(now + far, 0))
-  for (const [k, o] of [[0, dark ? 0.5 : 0.6], [0.06, dark ? 0.3 : 0.38], [0.24, dark ? 0.13 : 0.18], [1, 0]]) f.addColorStop(k, alpha(hi, o))
-  g.save(); g.fillStyle = f; const r = P(now, vert ? 0 : c0 - 20), z = vert ? [w, far] : [far, c1 - c0 + 50]; g.fillRect(...r, ...z)
-  // Işık iki uca doğru söner
-  g.globalCompositeOperation = "destination-in"; const m = g.createLinearGradient(...P(0, vert ? -60 : c0 - 20), ...P(0, vert ? w + 60 : c1 + 30)), e = 0.2
-  m.addColorStop(0, "rgba(0,0,0,0)"); m.addColorStop(e, "#000"); m.addColorStop(1 - e, "#000"); m.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = m; g.fillRect(0, 0, w, h); g.restore()
-  const o = P(now, vert ? c0 - 22 : c1 + 24), halo = g.createRadialGradient(...o, 4, ...o, 150); halo.addColorStop(0, alpha(hi, dark ? 0.55 : 0.6)); halo.addColorStop(1, alpha(hi, 0)); g.fillStyle = halo; g.fillRect(o[0] - 150, o[1] - 150, 300, 300)
   // Aylar kılcal, raylar oyuk: üstü gölge, altı parlama
   g.lineWidth = 1; g.strokeStyle = v("--ty-line")
   for (const x of months(a, b)) { const t = Math.round(X(x.k)) + 0.5; if (t > 4) seg(t, c0 - 14, t, c1 + 30) }

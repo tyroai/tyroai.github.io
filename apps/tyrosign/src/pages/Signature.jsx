@@ -39,7 +39,6 @@ export default function Signature({ parts, go }) {
       // Koni: göz bebeğinin iki kenarı ile hedefin köşelerinin dış zarfı; ışık hedefi tam kaplar, taşmaz
       const nx = -(cy - ey) / d, ny = (cx - ex) / d, R = e.width * 0.3, g7 = 7
       svg.querySelector("polygon").setAttribute("points", hull([[ex + nx * R, ey + ny * R], [ex - nx * R, ey - ny * R], [r.l - g7, r.t - g7], [r.l + r.w + g7, r.t - g7], [r.l - g7, r.t + r.h + g7], [r.l + r.w + g7, r.t + r.h + g7]]).map((a) => a.map((n) => n.toFixed(1)).join(",")).join(" "))
-      const g = svg.querySelector("linearGradient"); for (const [k, n] of Object.entries({ x1: ex, y1: ey, x2: cx, y2: cy })) g.setAttribute(k, n.toFixed(1))
       const spot = svg.querySelector("rect"), pad = 7; for (const [k, n] of Object.entries({ x: r.l - pad, y: r.t - pad, width: r.w + pad * 2, height: r.h + pad * 2 })) spot.setAttribute(k, n.toFixed(1))
       svg.style.opacity = 1
       setLook((l) => { const x = (cx - ex) / d, y = (cy - ey) / d; return Math.abs(l.x - x) + Math.abs(l.y - y) < 0.02 ? l : { x, y } })
@@ -86,12 +85,11 @@ export default function Signature({ parts, go }) {
   return (
     <>
       <section ref={(n) => { stage.current = n; box.current = n }} className="ty-stage sgi sg-desk" data-hot={hot ? "" : undefined} data-tall={tall || undefined} aria-label="İmza" style={{ "--ground": p.ground, "--tint": p.tint, "--deep": theme === "dark" ? "#000" : p.ink, "--ink": p.ink, "--zoom": zoom, "--unzoom": 1 / zoom }}>
-        <i className="sgi-pool" aria-hidden="true" />
         <div className="sgi-post" data-light="imza">
           <Eyeglass client={client} me={me} variant={variant} photo={photo} cut={cut} onCut={setCut} onPart={(x) => go(`imza/${x}`)} picked={parts[1]} />
         </div>
         {!phone && dock}
-        <svg ref={beam} className="sgi-beam" aria-hidden="true"><defs><linearGradient id="sgi-ray" gradientUnits="userSpaceOnUse"><stop offset="0" className="a" /><stop offset="1" className="b" /></linearGradient></defs><polygon fill="url(#sgi-ray)" /><rect rx="8" /></svg>
+        <svg ref={beam} className="sgi-beam" aria-hidden="true"><polygon /><rect rx="8" /></svg>
         <div className="sgi-side">
           <div data-light="saglik"><Eye checks={checks} at={at?.id} onAt={setHot} onPick={mend} look={look} /></div>
           <div className="sgi-read" aria-live="polite">{at ? <><b>{at.label}</b><span>{at.value}</span>{at.fix && <Button kind="light" size="sm" onPointerEnter={() => setHot(at.id)} onClick={() => mend(at)}>{at.fix.label}</Button>}</> : <><b>Her yerde sağlam</b>{me.changed.length > 0 && !me.missing.length && <Button kind="light" size="sm" tip={`${me.changed.length} değişikliği yayına al`} onClick={stamp}>Mühürle</Button>}</>}</div>

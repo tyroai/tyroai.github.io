@@ -62,21 +62,6 @@ export function ground({ g, w, orb, x, y, base, top, c, reveal, quiet, ahead }, 
   g.strokeStyle = stops(g.createLinearGradient(0, 0, w, 0), [[0, "transparent"], [0.08, c.line2], [0.94, c.line2], [1, "transparent"]])
   g.beginPath(); g.moveTo(0, by); g.lineTo(w, by); g.stroke()
 }
-/** Işık havuzu: küreden ileri açılan yumuşak koni ve kürenin çevresindeki hale */
-export function pool({ g, w, h, base, orb, dark, c, reveal, quiet }) {
-  // Yanış: ışık bir an parlar, sonra yerine oturur
-  const flare = 1 + 0.75 * Math.sin(Math.PI * Math.min(1, reveal)) ** 2, lit = (a) => Math.min(1, a * flare), R = Math.max(w - orb.x, 260) * 1.05, cone = light2d(w, h, (q) => {
-    const p = stops(q.createRadialGradient(orb.x, orb.y, 4, orb.x, orb.y, R), [[0, alpha(c.hi, lit(dark ? 0.36 : 0.62))], [0.3, alpha(c.hi, lit(dark ? 0.15 : 0.24))], [1, alpha(c.hi, dark ? 0.02 : 0.03)]])
-    q.fillStyle = p; q.fillRect(0, 0, w, h)
-    q.globalCompositeOperation = "destination-in"
-    q.fillStyle = stops(q.createConicGradient(-Math.PI, orb.x, orb.y), [[0, 0], [0.22, 0], [0.33, 0.55], [0.43, 1], [0.57, 1], [0.67, 0.55], [0.78, 0], [1, 0]].map(([t, v]) => [t, `rgba(0,0,0,${v})`]))
-    q.fillRect(0, 0, w, h)
-    q.fillStyle = stops(q.createLinearGradient(0, base - 90, 0, h - 12), [[0, "#000"], [1, "rgba(0,0,0,0)"]]); q.fillRect(0, 0, w, h)
-  })
-  g.save(); g.globalAlpha = reveal * (1 - 0.72 * quiet); g.drawImage(cone, 0, 0, w, h); g.globalAlpha = reveal
-  g.fillStyle = stops(g.createRadialGradient(orb.x, orb.y, 8, orb.x, orb.y, 150), [[0, alpha(c.hi, lit(dark ? 0.5 : 0.7))], [0.35, alpha(c.hi, lit(dark ? 0.16 : 0.22))], [1, alpha(c.hi, 0)]])
-  g.fillRect(orb.x - 150, orb.y - 150, 300, 300); g.restore()
-}
 /** Işık demeti: yüzlerce olası yol, ortasında en olası yolun çekirdeği. front: tayf dalgasının geldiği yer; onun solu artık demet değildir */
 export function beam(s, run, tone, { strong = true, front = 0, n = run.paths.length } = {}) {
   const { g, w, h, at, ahead, x, y, orb, dark, c, reveal } = s, edge = orb.x + (w - orb.x) * reveal + 2, end = Math.min(ahead + 2, run.mid.length), WAVE = 90
@@ -101,7 +86,6 @@ export function beam(s, run, tone, { strong = true, front = 0, n = run.paths.len
   }
   g.restore()
   const path = new Path2D(curve([[orb.x, orb.y], ...xs.map((xx, i) => { const m = Math.min(1, (i + 1) / 5); return [xx, orb.y * (1 - m) + y(soft(run.mid, i)) * m] })]))
-  if (strong) { g.save(); g.shadowColor = alpha(c.hi, 0.9); g.shadowBlur = 16; g.strokeStyle = grade((t, k) => alpha(c.hi, 0.7 * k)); g.lineWidth = 5; g.stroke(path); g.restore() }
   g.strokeStyle = grade((t, k) => alpha(tone[2], k)); g.lineWidth = strong ? 2 : 1.5; g.stroke(path)
   g.restore()
 }
@@ -157,8 +141,7 @@ export function truth({ g, w, h, x, y, at, ahead, orb, c, reveal }, v, dpr) {
 export function cast({ g, x, base, c, dark, reveal, quiet }, ev, yTop) {
   const a = x(ev.week), b = x(ev.week + ev.len), glow = ev.kind !== "takvim", tone = glow ? c.hi : c.ink, k = ev.on ? (glow ? (dark ? 0.42 : 0.75) : dark ? 0.24 : 0.17) : (1 - quiet) * (glow ? (dark ? 0.1 : 0.17) : dark ? 0.06 : 0.04)
   if (k < 0.002) return
-  const gr = stops(g.createLinearGradient(0, base, 0, yTop), [[0, alpha(tone, k)], [1, alpha(tone, 0)]])
-  g.save(); g.globalAlpha = reveal; g.fillStyle = gr; g.fillRect(a, yTop, Math.max(3, b - a), base - yTop); g.restore()
+  g.save(); g.globalAlpha = reveal; g.fillStyle = alpha(tone, k * 0.55); g.fillRect(a, yTop, Math.max(3, b - a), base - yTop); g.restore()
 }
 /** Kesit: o haftada olasılığın biçimi. Dönen değer kutunun yeri */
 export function section({ g, x, y, at, base, top, c }, run, hover) {

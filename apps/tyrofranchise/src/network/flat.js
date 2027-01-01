@@ -25,7 +25,6 @@ export class Flat {
       if (l.h < 0.004) continue
       const a = P(l.cx, l.cy, l.base), b = P(l.cx, l.cy, l.base + l.tall), r = Math.max(2, l.rad * cam.scale)
       g.globalAlpha = 1 - l.off * 0.9; g.lineCap = "round"; g.lineWidth = r * 2; g.strokeStyle = l.g > 0.05 ? c.light : c.ash; g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.stroke()
-      if (l.lit > 0.05) { const h = g.createRadialGradient(b.x, b.y, 0, b.x, b.y, 44); h.addColorStop(0, c.hot); h.addColorStop(1, `${c.hot}00`); g.globalAlpha = Math.min(0.7, l.lit * 0.6); g.fillStyle = h; g.fillRect(b.x - 44, b.y - 44, 88, 88); g.fillStyle = c.light }
     }
     g.globalAlpha = 1
   }

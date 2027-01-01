@@ -60,8 +60,6 @@ export function paint(cv, s) {
   for (const l of flow.lanes) { const q = g.createLinearGradient(0, l.v0, 0, l.v1); q.addColorStop(0, c.lineHi); q.addColorStop(1, c.line); g.fillStyle = q; g.globalAlpha = (dim(l) < 1 ? 0.35 : 1) * Math.max(0, Math.min(1, s.reveal * 2 - 0.6)); const u0 = Math.max(f.fan, at(l)); if (f.end > u0) g.fillRect(u0, l.v0, f.end - u0, l.v1 - l.v0) }
   g.restore()
   g.save(); g.beginPath(); g.rect(f.start - 10, -10, reach - f.start + 10, V + 20); g.clip(); g.lineCap = "round"; g.lineWidth = 0.95
-  // Işığın havuzu: kürenin önündeki hale
-  const halo = g.createRadialGradient(o.u + 8, o.v, 6, o.u + 8, o.v, 190); halo.addColorStop(0, c.a(c.hi, dark ? 0.5 : 0.75)); halo.addColorStop(0.4, c.a(c.hi, dark ? 0.14 : 0.2)); halo.addColorStop(1, c.a(c.hi, 0)); g.fillStyle = halo; g.fillRect(o.u - 190, o.v - 190, 380, 380)
   // Kesinti: ışığa dönmeden düşen teller
   const mid = (o.u + f.fan) / 2, sink = f.sink
   for (const l of flow.lanes) for (const kind of ["marka", "iade"]) {

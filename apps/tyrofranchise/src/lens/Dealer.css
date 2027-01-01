@@ -2,8 +2,6 @@
 .by-scene { position: relative; display: flex; align-items: flex-end; justify-content: center; height: 17.5rem; margin: -0.25rem -1.125rem 0; overflow: hidden; isolation: isolate; }
 /* kaldırım: dükkânın ışığı buraya düşer */
 .by-scene::before { content: ""; position: absolute; z-index: -1; inset: auto 0 0; height: 2.75rem; background: linear-gradient(180deg, rgb(var(--ty-shade) / 0.1), rgb(var(--ty-shade) / 0.02)); box-shadow: inset 0 1px 0 rgb(var(--ty-shade) / 0.08), inset 0 -1px 0 var(--ty-line); }
-.by-scene::after { content: ""; position: absolute; z-index: -2; inset: 0; background: radial-gradient(70% 60% at 50% 86%, color-mix(in oklab, var(--ty-light-hi) 26%, transparent), transparent); }
-.by-scene[data-mood="sonuyor"]::after { opacity: 0.15; }
 .by-score { position: absolute; z-index: 3; left: 1.125rem; top: 0; display: grid; justify-items: start; gap: 0.125rem; }
 .by-score .ty-big { font-size: 3.25rem; } .by-score .ty-big small { font-size: 0.8125rem; letter-spacing: -0.01em; }
 .by-hero-shop { position: relative; z-index: 2; flex: none; animation: by-rise 560ms var(--ty-ease); }

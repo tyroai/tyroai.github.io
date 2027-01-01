@@ -89,7 +89,7 @@ function Frame({ app, me, nav, page, onGo, crumbs, actions, tyro = [], tour, ask
   const orb = (size) => (
     <button type="button" className="ty-tyro" data-lit={fresh.length || undefined} data-tip={fresh.length ? tx(`TYRO ${fresh.length} şey gördü`, `TYRO noticed ${fresh.length}`) : "TYRO"} data-tip-k="T" aria-label={fresh.length ? tx(`TYRO, ${fresh.length} yeni içgörü`, `TYRO, ${fresh.length} new insights`) : "TYRO"} onClick={shine}>
       <Orb size={size} />
-      {fresh.length > 0 && <span className="ty-tyro-dots">{fresh.slice(0, 5).map((s, i, a) => <i key={s.id} style={{ "--a": `${-90 + (i - (a.length - 1) / 2) * 26}deg` }} />)}</span>}
+      {fresh.length > 0 && <span className="ty-tyro-dots"><i style={{ "--a": "-45deg" }} /></span>}
     </button>
   )
   const items = useMemo(() => {

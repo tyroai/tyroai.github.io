@@ -42,9 +42,8 @@ export function paintLand(g, m, rows, dealers, theme, light, dpr) {
   g.save(); g.translate(0.8, 0.9); g.strokeStyle = t.shine; g.lineWidth = 0.6; for (const r of rows) if (!r.empty) g.stroke(paths.get(r.plate)); g.restore()
   // Bayiler: yüzeydeki küçük ışıklar
   for (const d of dealers) {
-    const x = m.x(d.lon), y = m.y(d.lat), r = (1.6 + Math.sqrt(d.live) * 0.17) * Math.min(1.4, m.k / 72), R = r * 5.5, q = g.createRadialGradient(x, y, 0, x, y, R)
-    q.addColorStop(0, `rgba(${light.hi},${theme === "dark" ? 0.75 : 0.6})`); q.addColorStop(0.35, `rgba(${light.hi},.24)`); q.addColorStop(1, `rgba(${light.hi},0)`)
-    g.fillStyle = q; g.fillRect(x - R, y - R, 2 * R, 2 * R); g.fillStyle = theme === "dark" ? "#fff0f6" : `rgb(${light.core})`; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill()
+    const x = m.x(d.lon), y = m.y(d.lat), r = (1.6 + Math.sqrt(d.live) * 0.17) * Math.min(1.4, m.k / 72)
+    g.fillStyle = theme === "dark" ? "#fff0f6" : `rgb(${light.core})`; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill()
   }
   return paths
 }
@@ -53,10 +52,8 @@ export function paintGlow(g, m, paths, glow, light, dpr, theme) {
   g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, m.w, m.h)
   for (const [plate, v] of glow) {
     if (v <= 0.02) continue
-    const s = SHAPES.find((x) => x.plate === plate), [a, b, c, d] = s.box, cx = m.x((a + c) / 2), cy = m.y((b + d) / 2), r = Math.max(m.x(c) - m.x(a), m.y(b) - m.y(d)) * 0.62, q = g.createRadialGradient(cx, cy, 0, cx, cy, r)
-    if (v > 0.6) { q.addColorStop(0, `rgba(${light.hot},.96)`); q.addColorStop(0.5, `rgba(${light.hi},.92)`); q.addColorStop(1, `rgba(${light.core},.6)`) } else { q.addColorStop(0, `rgba(${light.hi},${v * 1.1})`); q.addColorStop(1, `rgba(${light.core},${v * 0.5})`) }
-    g.save(); g.clip(paths.get(plate)); g.fillStyle = q; g.fillRect(cx - r * 2, cy - r * 2, r * 4, r * 4); g.restore()
-    if (v > 0.6) { g.save(); g.globalCompositeOperation = theme === "dark" ? "lighter" : "multiply"; const h = g.createRadialGradient(cx, cy, 0, cx, cy, r * 2.2); h.addColorStop(0, `rgba(${light.hi},${0.4 * v})`); h.addColorStop(1, `rgba(${light.hi},0)`); g.fillStyle = h; g.fillRect(cx - r * 2.2, cy - r * 2.2, r * 4.4, r * 4.4); g.restore() }
+    const s = SHAPES.find((x) => x.plate === plate), [a, b, c, d] = s.box, cx = m.x((a + c) / 2), cy = m.y((b + d) / 2), r = Math.max(m.x(c) - m.x(a), m.y(b) - m.y(d)) * 0.62
+    g.save(); g.clip(paths.get(plate)); g.fillStyle = v > 0.6 ? `rgba(${light.hi},.95)` : `rgba(${light.hi},${v})`; g.fillRect(cx - r * 2, cy - r * 2, r * 4, r * 4); g.restore()
   }
 }
 export const rgb = (hex) => { const n = parseInt(hex.trim().slice(1), 16); return `${n >> 16},${(n >> 8) & 255},${n & 255}` }

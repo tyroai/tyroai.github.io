@@ -32,7 +32,6 @@ export function flame(s, v, ship, e, a = 1, strong) {
   const cut = Math.min(xd, Math.max(x0, x(T))), half = (from, to, fn) => { if (to <= from) return; g.save(); g.beginPath(); g.rect(from, 0, to - from, s.h); g.clip(); fn(); g.restore() }
 
   g.save(); g.lineJoin = "round"; g.lineCap = "round"; g.globalAlpha = k
-  if (!cold) { g.save(); g.shadowColor = alpha(c.heat[1], dark ? 0.95 : 0.5); g.shadowBlur = (dark ? 30 : 22) * (strong ? 1.5 : 1); g.shadowOffsetY = dark ? 0 : 8; g.fillStyle = hot(dark ? 0.24 : 0.3, 0, 0.1); g.fill(body); g.restore() }
   // Teller beş bantta çizilir: üsttekiler ışık alır, alttakiler gölgede kalır
   const count = Math.min(90, Math.max(5, Math.round(v[AT.total] / COIN))), bands = Array.from({ length: BANDS }, () => new Path2D())
   for (let j = 0; j < count; j++) {
@@ -53,8 +52,8 @@ export function flame(s, v, ship, e, a = 1, strong) {
     bands.forEach((p, i) => { g.lineWidth = 0.9; g.strokeStyle = i < 2 ? `rgba(255,246,214,${0.5 - i * 0.2})` : i === 2 ? alpha(c.heat[0], 0.4) : alpha(c.heat[2], 0.3 + (i - 3) * 0.25); g.stroke(p) })
   })
   if (!cold && cut > x0 + 2 && cut < xd) { // şu an yanan uç
-    const t = S[Math.round(((cut - x0) / (xd - x0)) * n)], r = t[2] + 13
-    g.globalCompositeOperation = dark ? "lighter" : "source-over"; g.fillStyle = stops(g.createRadialGradient(cut, t[1], 0, cut, t[1], r), [[0, dark ? "rgba(255,236,170,.85)" : "rgba(255,244,206,.95)"], [0.4, alpha(c.heat[0], 0.45)], [1, alpha(c.heat[0], 0)]]); g.fillRect(cut - r, t[1] - r, r * 2, r * 2)
+    const t = S[Math.round(((cut - x0) / (xd - x0)) * n)], r = t[2] + 3
+    g.fillStyle = dark ? "#ffeeb4" : "#fff"; g.beginPath(); g.roundRect(cut - 1.5, t[1] - r, 3, r * 2, 1.5); g.fill()
   }
   g.restore()
 }

@@ -18,9 +18,7 @@
 .th-buoy:hover, .th-buoy[data-on], .th-buoy:focus-visible { color: var(--ty-ink); transform: translateY(-3px) scale(1.12); }
 /* dikkat: direğin dibinde fener yanar, ışığı suda kırılır */
 .th-buoy[data-warn] { color: var(--ty-ink); } .th-buoy[data-warn] svg { width: 18px; height: 18px; }
-.th-tide li[data-lit]::before { content: ""; position: absolute; left: -4px; top: -4px; width: 8px; height: 8px; border-radius: 50%; background: radial-gradient(circle at 42% 36%, #fffbe8 12%, #ffc761 42%, #ee6a24 82%); box-shadow: 0 0 7px 2px rgb(244 128 40 / 0.55), 0 0 22px 7px rgb(244 128 40 / 0.24); }
-.th-tide li[data-lit]::after { content: ""; position: absolute; left: -7px; top: 6px; width: 14px; height: 32px; opacity: 0.8; filter: blur(0.5px); background: radial-gradient(ellipse 36% 8% at 50% 8%, #f0782c 60%, transparent), radial-gradient(ellipse 50% 6% at 44% 24%, #f0852c 50%, transparent), radial-gradient(ellipse 30% 5% at 60% 40%, rgb(240 133 44 / 0.8) 50%, transparent), radial-gradient(ellipse 38% 5% at 46% 56%, rgb(240 133 44 / 0.55) 50%, transparent), radial-gradient(ellipse 22% 4% at 56% 72%, rgb(240 133 44 / 0.4) 50%, transparent); }
-[data-ty-theme="dark"] .th-tide li[data-lit]::before { box-shadow: 0 0 9px 3px rgb(255 150 60 / 0.8), 0 0 34px 12px rgb(255 128 50 / 0.34); }
+.th-tide li[data-lit]::before { content: ""; position: absolute; left: -4px; top: -4px; width: 8px; height: 8px; border-radius: 50%; background: #ee6a24; box-shadow: 0 0 0 2px var(--ty-paper); }
 .th-buoy-name { position: absolute; top: -42px; left: 0; translate: -50% 0; font-size: 0.6875rem; line-height: 1.2; font-weight: 560; white-space: nowrap; color: var(--ty-ink); }
 .th-calm { position: absolute; left: 50%; top: 12%; translate: -50% 0; color: var(--ty-ink-3); }
 .th-buoy-name[data-edge="start"] { translate: -14px 0; } .th-buoy-name[data-edge="end"] { translate: calc(-100% + 14px) 0; }

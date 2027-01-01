@@ -7,11 +7,11 @@
   --ty-font: "Onest Variable", "Inter Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
 
   /* kâğıt ve mürekkep */
-  --ty-canvas: #f4f4f7;
+  --ty-canvas: #f5f7f9;
   --ty-paper: #ffffff;
   --ty-raise: #ffffff;
   --ty-knob: #ffffff;
-  --ty-well: #ececf0;
+  --ty-well: #eef1f5;
   --ty-ink: #0f0f16;
   --ty-ink-2: #484856;
   --ty-ink-3: #686876;
@@ -20,7 +20,7 @@
   --ty-line-2: rgb(15 15 22 / 0.17);
   --ty-hover: rgb(15 15 22 / 0.045);
   --ty-press: rgb(15 15 22 / 0.08);
-  --ty-shade: 15 15 28;
+  --ty-shade: 20 28 46;
 
   /* cam */
   --ty-glass: rgb(255 255 255 / 0.74);
@@ -47,6 +47,12 @@
   --ty-light: #6d4fd8;
   --ty-light-ink: #5a3fc0;
   --ty-light-hi: #b9a6ff;
+  /* grafik dolgusu: düz ve ferah; tint aynı rengin en açık hâli, wait bekleme/gecikme */
+  --ty-fill: #8b7bf0;
+  --ty-tint: color-mix(in oklab, var(--ty-fill) 14%, var(--ty-paper));
+  --ty-rest: #cfd6df;
+  --ty-rest-2: #e6eaef;
+  --ty-wait: #f59a23;
   --ty-light-wash: color-mix(in oklab, var(--ty-light) 9%, transparent);
   --ty-light-line: color-mix(in oklab, var(--ty-light) 34%, transparent);
 
@@ -69,12 +75,12 @@
   --ty-side: 15rem;
 }
 
-[data-ty-app="forecast"] { --ty-light: #bd6a00; --ty-light-ink: #925000; --ty-light-hi: #ffbf57; }
-[data-ty-app="sign"] { --ty-light: #d4401f; --ty-light-ink: #b3311a; --ty-light-hi: #ff9473; }
-[data-ty-app="project"] { --ty-light: #6552c9; --ty-light-ink: #5241b3; --ty-light-hi: #b3a2ff; }
-[data-ty-app="franchise"] { --ty-light: #b02a63; --ty-light-ink: #9a2155; --ty-light-hi: #ff93bd; }
-[data-ty-app="trade"] { --ty-light: #0077b6; --ty-light-ink: #00629a; --ty-light-hi: #6fd0ff; }
-[data-ty-app="stock"] { --ty-light: #0d8a6a; --ty-light-ink: #0a6f55; --ty-light-hi: #74e2bf; }
+[data-ty-app="forecast"] { --ty-light: #b45c00; --ty-light-ink: #964c00; --ty-light-hi: #ffc46b; --ty-fill: #f79b1e; }
+[data-ty-app="sign"] { --ty-light: #d6421f; --ty-light-ink: #b3341a; --ty-light-hi: #ff9f85; --ty-fill: #fb7350; }
+[data-ty-app="project"] { --ty-light: #5a5bd8; --ty-light-ink: #4849bd; --ty-light-hi: #a9abff; --ty-fill: #7b7ff2; }
+[data-ty-app="franchise"] { --ty-light: #c7286a; --ty-light-ink: #a81f58; --ty-light-hi: #ff9cc2; --ty-fill: #f0609c; }
+[data-ty-app="trade"] { --ty-light: #0a76bd; --ty-light-ink: #07609c; --ty-light-hi: #7cd0ff; --ty-fill: #33a3ea; }
+[data-ty-app="stock"] { --ty-light: #0d8a6a; --ty-light-ink: #0a6f55; --ty-light-hi: #74e2bf; --ty-fill: #2fc295; }
 
 [data-ty-app][data-ty-theme="dark"],
 [data-ty-app].dark,
@@ -109,6 +115,9 @@
   --ty-c4: #8674e6;
   --ty-c5: #1f9f79;
   --ty-c0: #6a6a78;
+  --ty-rest: #474c57;
+  --ty-rest-2: #2a2e37;
+  --ty-wait: #f0a33a;
   --ty-light: #a08bff;
   --ty-light-ink: #b9a9ff;
   --ty-light-hi: #cfc2ff;
@@ -119,9 +128,9 @@
   --ty-sh-well: inset 0.5px 1px 3px rgb(0 0 0 / 0.7), inset 0 0 0 1px rgb(255 255 255 / 0.03), 0 1px 0 rgb(255 255 255 / 0.05);
   --ty-sh-ink: inset 0 1px 0 rgb(255 255 255 / 0.9), 1px 3px 10px -1px rgb(0 0 0 / 0.6);
 }
-[data-ty-app="forecast"]:is([data-ty-theme="dark"], .dark, .dark *) { --ty-light: #eda23a; --ty-light-ink: #ffbb5c; --ty-light-hi: #ffd391; }
-[data-ty-app="sign"]:is([data-ty-theme="dark"], .dark, .dark *) { --ty-light: #ff6d4b; --ty-light-ink: #ff8a6d; --ty-light-hi: #ffb09b; }
-[data-ty-app="project"]:is([data-ty-theme="dark"], .dark, .dark *) { --ty-light: #9583ff; --ty-light-ink: #ae9fff; --ty-light-hi: #cabfff; }
-[data-ty-app="franchise"]:is([data-ty-theme="dark"], .dark, .dark *) { --ty-light: #ee6a9d; --ty-light-ink: #ff8bb6; --ty-light-hi: #ffb3cf; }
-[data-ty-app="trade"]:is([data-ty-theme="dark"], .dark, .dark *) { --ty-light: #3cb0ee; --ty-light-ink: #63c3f7; --ty-light-hi: #9adcff; }
-[data-ty-app="stock"]:is([data-ty-theme="dark"], .dark, .dark *) { --ty-light: #35c397; --ty-light-ink: #57d6ae; --ty-light-hi: #98ecd1; }
+[data-ty-app="forecast"]:is([data-ty-theme="dark"], .dark, .dark *) { --ty-light: #f2a93f; --ty-light-ink: #ffc06a; --ty-light-hi: #ffd69a; --ty-fill: #f2a93f; }
+[data-ty-app="sign"]:is([data-ty-theme="dark"], .dark, .dark *) { --ty-light: #ff7a5a; --ty-light-ink: #ff9679; --ty-light-hi: #ffb7a3; --ty-fill: #ff7a5a; }
+[data-ty-app="project"]:is([data-ty-theme="dark"], .dark, .dark *) { --ty-light: #9b9dff; --ty-light-ink: #b3b5ff; --ty-light-hi: #cdceff; --ty-fill: #8487f7; }
+[data-ty-app="franchise"]:is([data-ty-theme="dark"], .dark, .dark *) { --ty-light: #f277a8; --ty-light-ink: #ff96bf; --ty-light-hi: #ffbad5; --ty-fill: #ec6a9f; }
+[data-ty-app="trade"]:is([data-ty-theme="dark"], .dark, .dark *) { --ty-light: #4db6f2; --ty-light-ink: #74c8f9; --ty-light-hi: #a5e0ff; --ty-fill: #3aa6e8; }
+[data-ty-app="stock"]:is([data-ty-theme="dark"], .dark, .dark *) { --ty-light: #3cc89c; --ty-light-ink: #5fd9b3; --ty-light-hi: #9deed5; --ty-fill: #35c397; }

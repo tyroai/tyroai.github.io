@@ -6,7 +6,7 @@
 .uf-score, .uf-odds { display: inline-flex; align-items: center; gap: 0.375rem; font-weight: 540; color: var(--ty-ink); font-variant-numeric: tabular-nums; }
 .uf-score i { width: 0.875rem; height: 0.875rem; border-radius: 99px; background: conic-gradient(var(--ty-light) calc(var(--v) * 1turn), var(--ty-well) 0); -webkit-mask: radial-gradient(circle, transparent 38%, #000 42%); mask: radial-gradient(circle, transparent 38%, #000 42%); }
 .uf-spot { display: inline-flex; align-items: center; gap: 0.4375rem; color: var(--ty-ink-2); }
-.uf-spot i { width: 0.625rem; height: 0.625rem; border-radius: 99px; background: var(--tone); box-shadow: 0 0 10px var(--tone); }
+.uf-spot i { width: 0.625rem; height: 0.625rem; border-radius: 99px; background: var(--tone);  }
 .uf-spot b { font-weight: 560; color: var(--ty-ink); }
 .uf-tint { color: color-mix(in oklab, var(--tone, var(--ty-ink)) 82%, var(--ty-ink)); }
 

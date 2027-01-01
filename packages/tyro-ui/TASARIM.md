@@ -56,17 +56,17 @@ Kullanıcının (ürün sahibi) sözleri, tartışmasız kural:
   Sahne dikey kurulur, yatay kaydırma yok. İpuçları parmakla da açılır (rakamda dokunuş, düğmede basılı tutma).
 - Tablet ve alçak pencere: kenar çubuğu 64 px; açılınca cam olarak sayfanın üstüne gelir. Dar çubukta küre uygulama menüsünü açar.
 
-## 3. Derinlik ve malzeme (düz değil)
+## 3. Derinlik ve malzeme
 
-Ekran, küreden gelen tek bir ışıkla aydınlanan bir çalışma masasıdır. Işık her zaman **sol üstten** gelir; bütün gölgeler ve parlamalar buna uyar.
+Zemin düzdür: kenar çubuğu açık gri, sayfa beyaz (koyu temada düz koyu). Renk zeminde değil, yalnız verinin ve nesnenin üstündedir. Gölgeler **sol üstten** gelen tek ışığa uyar.
 
 | Malzeme | Nerede | Nasıl |
 |---|---|---|
-| Kâğıt | sayfa zemini | düz beyaz değil: sol üstte uygulama ışığının çok hafif yayılımı, üst kenarda 1 px parlama, altta temas + ortam gölgesi |
+| Kâğıt | sayfa zemini | düz beyaz (koyu temada düz koyu), renk geçişi yok; altta ince ortam gölgesi |
 | Cam | dok, mercek, menü, ipucu | bulanık arka plan, üst iç kenarda parlama, ince çizgi, katmanlı gölge |
 | Nesne | kart, imza, pul, kişi | kalınlığı var: üst kenar açık, alt kenar koyu, temas gölgesi; üstüne gelince 2-4 px kalkar, ışık yüzeyinde kayar |
 | Oyuk | kaydırıcı yolu, bölmeli seçici, arama | içe gölge; seçili parça oyuğun içinden kabarır |
-| Işık | tahmin, seçim, TYRO | gerçek ışık gibi: çekirdekte yoğun, uçta dağılan; açık temada çarpma, koyu temada ekleme karışımı |
+| Işık | tahmin, seçim, TYRO | düz renk: çizgi, dolgu ya da ince çerçeve. Hale, parıltı, ışık havuzu ve renk geçişli zemin YOK (Cenk, 1 Ocak 2027: "mesh renk dağılımını hepsinden kaldıralım") |
 | Küre | TYRO | camsı siyah, uygulamanın ışığını kenarında yansıtır, gözleri imleci izler |
 
 Enstrümanlar derinlikle çizilir: iplikler birbirinin altından üstünden geçer ve gölge bırakır, ışık demeti yüzlerce ince telden oluşur,

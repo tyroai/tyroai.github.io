@@ -5,7 +5,7 @@
 .gg-dune { position: absolute; inset: 0; user-select: none; -webkit-user-select: none; } .gg-dune > canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .gg-moon { position: absolute; bottom: 0; height: 2rem; padding: 0 !important; font-size: 0.71875rem; color: var(--ty-ink-3); white-space: nowrap; display: grid; place-items: center; overflow: visible; border-radius: 0.5rem !important; }
 .gg-moon::before { content: ""; position: absolute; left: 0; right: 0; bottom: 1.875rem; height: 3px; border-radius: 9px; background: transparent; transition: background 140ms; }
-.gg-moon:hover { color: var(--ty-ink); } .gg-moon:hover::before { background: var(--ty-line-2); } .gg-moon[aria-pressed="true"] { color: var(--ty-light-ink); font-weight: 560; } .gg-moon[aria-pressed="true"]::before { background: var(--ty-light); box-shadow: 0 0 10px var(--ty-light-hi); }
+.gg-moon:hover { color: var(--ty-ink); } .gg-moon:hover::before { background: var(--ty-line-2); } .gg-moon[aria-pressed="true"] { color: var(--ty-light-ink); font-weight: 560; } .gg-moon[aria-pressed="true"]::before { background: var(--ty-light);  }
 .gg-rider { position: absolute; left: 0; top: 0; z-index: 3; display: grid; cursor: grab; touch-action: none; border-radius: 99px; } .gg-rider:active { cursor: grabbing; }
 
 .gg-roll { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; padding: 0 1.875rem; font-size: 0.8125rem; position: relative; }
@@ -30,6 +30,6 @@
 .gg-slip-wrap[data-back] .ty-mid { text-decoration: line-through; text-decoration-thickness: 1.5px; text-decoration-color: #c2410c; }
 .gg-past { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0.125rem; } .gg-past button { display: grid; place-items: center; width: 2rem; height: 2rem; }
 .gg-past i { width: var(--r); height: var(--r); border-radius: 99px; background: radial-gradient(circle at 34% 28%, #9a9aa8, #2b2b34 36%, #0b0b10 88%); transition: scale 220ms var(--ty-spring); } .gg-past button:hover i { scale: 1.15; }
-.gg-past [data-state="iade"] i { background: radial-gradient(circle at 34% 28%, #ffe3dd, var(--ty-bad) 40%); } .gg-past [aria-pressed="true"] i { background: radial-gradient(circle at 34% 28%, #fff, var(--ty-light-hi) 36%, var(--ty-light) 88%); box-shadow: 0 0 14px var(--ty-light-hi); }
+.gg-past [data-state="iade"] i { background: radial-gradient(circle at 34% 28%, #ffe3dd, var(--ty-bad) 40%); } .gg-past [aria-pressed="true"] i { background: radial-gradient(circle at 34% 28%, #fff, var(--ty-light-hi) 36%, var(--ty-light) 88%);  }
 @media (max-width: 760px) { .gg-cash { height: calc(100dvh - 3.375rem - var(--gg-strip, 0rem)); } .gg-shore { --stage-h: 19rem; } .gg-roll { padding: 0 0.5rem; } }
 @media print { .gg-cash { display: none; } }

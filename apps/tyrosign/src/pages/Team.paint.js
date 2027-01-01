@@ -6,11 +6,9 @@ const make = (w, h) => { const c = document.createElement("canvas"); c.width = M
 /** Tema ya da kart boyu değişince yenilenen parçalar */
 export function sprites(el, cw, ch, dark) {
   const css = getComputedStyle(el), v = (n) => css.getPropertyValue(n).trim(), hi = v("--ty-light-hi"), light = v("--ty-light")
-  const glow = (stops) => { const [c, g] = make(160, 160), r = g.createRadialGradient(80, 80, 0, 80, 80, 80); stops.forEach(([o, s]) => r.addColorStop(o, s)); g.fillStyle = r; g.fillRect(0, 0, 160, 160); return c }
   const [shade, s] = make(cw + 60, ch + 60)
   s.shadowColor = dark ? "rgba(0,0,0,.95)" : "rgba(38,18,14,.55)"; s.shadowBlur = 12; s.shadowOffsetX = 2000; s.fillStyle = "#000"; s.beginPath(); s.roundRect(30 - 2000, 30, cw, ch, 4); s.fill()
-  return { hi, light, ink: v("--ty-ink"), ink3: v("--ty-ink-3"), ink4: v("--ty-ink-4"), line2: v("--ty-line-2"), dark, shade,
-    warm: glow([[0, alpha(hi, dark ? 0.5 : 0.62)], [0.45, alpha(hi, dark ? 0.24 : 0.34)], [1, alpha(hi, 0)]]), clear: glow([[0, "rgba(0,0,0,1)"], [0.5, "rgba(0,0,0,.6)"], [1, "rgba(0,0,0,0)"]]) }
+  return { hi, light, ink: v("--ty-ink"), ink3: v("--ty-ink-3"), ink4: v("--ty-ink-4"), line2: v("--ty-line-2"), dark, shade }
 }
 /**
  * s: { w, h, lay, lv: Map(kimlik → ışık), orb:{x,y}, carry 0..1, road:{x0,x1,y0,y1,pts,end}, scrub: sıra|null }
@@ -18,21 +16,9 @@ export function sprites(el, cw, ch, dark) {
 export function paint(c, p, s) {
   const { w, h, lay } = s, dpr = Math.min(2, devicePixelRatio || 1), W = Math.round(w * dpr), H = Math.round(h * dpr)
   if (c.width !== W || c.height !== H) { c.width = W; c.height = H }
-  const g = c.getContext("2d"), { cw, ch, rails, at } = lay, wall = rails[0] - 54, orb = s.orb
+  const g = c.getContext("2d"), { cw, ch, rails, at } = lay, orb = s.orb
   g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h)
-  // Duvar: ışıksızken serin ve sönük
-  const tone = g.createLinearGradient(0, wall, 0, wall + 130)
-  tone.addColorStop(0, "rgba(0,0,0,0)"); tone.addColorStop(1, p.dark ? "rgba(0,0,0,.42)" : "rgba(34,34,58,.11)")
-  g.fillStyle = tone; g.fillRect(0, wall, w, h - wall)
-  const gw = cw * 3.3, gh = ch * 2.5
   const each = (f) => { for (const [id, q] of at) f(q, s.lv.get(id) ?? 0) }
-  g.globalCompositeOperation = "destination-out"
-  each((q, l) => { if (l < 0.03) return; g.globalAlpha = l * 0.62; g.drawImage(p.clear, q.x + cw / 2 - gw / 2, q.y + ch / 2 - gh / 2, gw, gh) })
-  g.globalCompositeOperation = p.dark ? "lighter" : "source-over"
-  each((q, l) => { if (l < 0.03) return; g.globalAlpha = l * (p.dark ? 0.4 : 0.4); g.drawImage(p.warm, q.x + cw / 2 - gw / 2, q.y + ch / 2 - gh / 2, gw, gh) })
-  // Kürenin kendi ışığı: elde taşınırken duvara yaklaşır
-  const R = 150 + s.carry * 130; g.globalAlpha = 0.75 + s.carry * 0.25; g.drawImage(p.warm, orb.x - R, orb.y - R, R * 2, R * 2)
-  g.globalAlpha = 1; g.globalCompositeOperation = "source-over"
   // Raylar
   for (const y of rails) {
     g.save(); g.shadowColor = p.dark ? "rgba(0,0,0,.9)" : "rgba(20,14,24,.34)"; g.shadowBlur = 5; g.shadowOffsetX = 2 * dpr; g.shadowOffsetY = 6 * dpr

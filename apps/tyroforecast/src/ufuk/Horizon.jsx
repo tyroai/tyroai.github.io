@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react"
 import { Orb, clamp, compact, day, hideTip, isCalm, lightTarget, linear, month, monthYear, showTip, tipBox, useSize, useSpring, useTheme } from "@tyro/ui"
-import { beam, cast, drift, ground, ink, mix, paletteOf, pin, pool, section, smooth, target, timeOf, trace, truth } from "./paint.js"
+import { beam, cast, drift, ground, ink, mix, paletteOf, pin, section, smooth, target, timeOf, trace, truth } from "./paint.js"
 import { RAY, TONE, frontOf, glassOf, lanesOf, paintSpectrum } from "./spectrum.js"
 import { Prism, RayEnds, usePrismClock } from "./Prism.jsx"
 import { Stones } from "./Stones.jsx"
@@ -55,7 +55,7 @@ export function Horizon({ past, run, other, at, onAt, actual, back: backRaw = 60
     if (el.width !== W || el.height !== H) { el.width = W; el.height = H }
     const g = el.getContext("2d"), c = paletteOf(el, theme), scene = { g, w, h, at, back, ahead, x, y, base, top: pad.top, orb, dark, c, reveal, quiet: s }
     g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h)
-    ground(scene, [y0, y1], format, run, events.some((e) => (e.kind === "kampanya" || e.kind === "zam") && x(e.week) < w && x(e.week + Math.max(1, e.len)) > w - 60)); pool(scene)
+    ground(scene, [y0, y1], format, run, events.some((e) => (e.kind === "kampanya" || e.kind === "zam") && x(e.week) < w && x(e.week + Math.max(1, e.len)) > w - 60))
     for (const ev of events) if (ev.week + ev.len > at && !ev.past && !ev.off) cast(scene, { ...ev, on: held === ev.id || stones?.picked === ev.id }, mix(y(run.mid[clamp(Math.round(ev.week - at), 0, run.mid.length - 1)]) + 10, rays ? (rays.lanes.find((l) => l.key === RAY[ev.kind])?.y ?? roof) : roof, s))
     if (s < 1) {
       const dim = { ...scene, reveal: reveal * (1 - s) }

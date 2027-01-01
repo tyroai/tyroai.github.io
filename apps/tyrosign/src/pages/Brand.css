@@ -1,7 +1,5 @@
 /* Marka sayfası, önek sgb-. Kartela yelpazesi solda, masaya serilmiş kimlik ve eski/yeni perdesi sağda. */
 .sgb-stage { --stage-h: max(35rem, calc(100dvh - 7rem)); overflow: hidden; }
-.sgb-stage::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: radial-gradient(64rem 46rem at 20% 0%, color-mix(in oklab, var(--ground) 34%, white), transparent 74%), radial-gradient(96rem 74rem at 30% 20%, transparent 42%, color-mix(in oklab, var(--deep) 17%, transparent)); }
-[data-ty-theme="dark"] .sgb-stage::after { background: radial-gradient(60rem 44rem at 24% 20%, color-mix(in oklab, var(--tint) 76%, #ffcfb4), transparent 74%), radial-gradient(90rem 66rem at 32% 34%, transparent 26%, rgb(6 3 2 / 0.78)); opacity: 0.92; }
 /* Kanatların sırası yelpazenin içinde kalır: rıhtımı ve perdeyi örtmez. Yalnız eldeki işaret üste çıkar */
 .sgb-fan { position: absolute; inset: 0; isolation: isolate; pointer-events: none; }
 .sgb-fan:has([data-held]) { z-index: 4; }
@@ -59,7 +57,6 @@
 .sgb-sheet .sg-sign { width: 100%; }
 .sgb-line { position: absolute; z-index: 6; top: -1.25rem; bottom: -0.75rem; left: var(--at); width: 2.75rem; margin-left: -1.375rem; display: grid; place-items: end center; cursor: ew-resize; touch-action: none; }
 .sgb-line::before { content: ""; position: absolute; top: 0; bottom: 0; left: 50%; width: 1.5px; margin-left: -0.75px; background: linear-gradient(transparent, var(--ty-light) 8% 92%, transparent); }
-.sgb-line::after { content: ""; position: absolute; top: 4%; bottom: 4%; left: 50%; width: 3.5rem; background: linear-gradient(90deg, color-mix(in oklab, var(--ty-light-hi) 30%, transparent), transparent); -webkit-mask: linear-gradient(transparent, #000 22% 78%, transparent); mask: linear-gradient(transparent, #000 22% 78%, transparent); pointer-events: none; mix-blend-mode: multiply; }
 [data-ty-theme="dark"] .sgb-line::after { mix-blend-mode: screen; opacity: 0.5; }
 .sgb-line:focus-visible { outline: none; }
 .sgb-line:focus-visible .ty-orb { outline: 2px solid var(--ty-light); outline-offset: 3px; border-radius: 50%; }

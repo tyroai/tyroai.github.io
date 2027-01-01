@@ -2,7 +2,7 @@
 .pp-strip { position: relative; margin: -0.5rem -0.625rem; cursor: crosshair; touch-action: pan-y; }
 .pp-strip > canvas { display: block; }
 .pp-strip .pp-orb { position: absolute; left: auto; display: grid; transform: translate(-50%, -50%); pointer-events: none; }
-.pp-leave { position: absolute; border-radius: 0.4375rem; cursor: grab; touch-action: none; box-shadow: 0 0 0 1.5px var(--ty-light), 0 0 22px var(--ty-light-hi); }
+.pp-leave { position: absolute; border-radius: 0.4375rem; cursor: grab; touch-action: none; box-shadow: 0 0 0 1.5px var(--ty-light); }
 .pp-leave:active { cursor: grabbing; }
 .pp-leave:focus-visible { outline: 2px solid var(--ty-light); outline-offset: 3px; }
 .pp-leave i { position: absolute; top: 50%; width: 1.25rem; height: 2.5rem; margin-top: -1.25rem; cursor: ew-resize; }

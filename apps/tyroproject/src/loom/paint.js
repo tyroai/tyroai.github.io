@@ -3,7 +3,7 @@ import { FIRST, LAST, NOW, TEAM, WEEKS, at } from "../state/index.js"
 import { fade, gapTile, weaveTile } from "./tones.js"
 import { bare, crossing, selvedge, strand, trace } from "./yarn.js"
 import { afterglow } from "./glow.js"
-import { bloom, dawn, heat } from "./ember.js"
+import { dawn, heat } from "./ember.js"
 
 const BASE = 20 // satırın kendi teli başına yüzde
 const poly = (top, low) => { const p = trace(top); const back = [...low].reverse(); p.lineTo(back[0][0], back[0][1]); for (const [x, y] of back) p.lineTo(x, y); p.closePath(); return p }
@@ -28,7 +28,6 @@ export function paint(e) {
   const { g, w, h, dpr, pal, body, box } = e, [a, b] = vis(e), nx = e.x(NOW), rows = body.order, open = 1 - (1 - e.reveal) ** 3
   g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h)
   const top = box.top - 14, low = h - box.bottom + 16
-  light(e, nx, top, low, open)
   heat(e, a, b)
   months(e, a, b, top, low)
 
@@ -65,27 +64,12 @@ export function paint(e) {
     g.restore()
   }
   for (const x of hops) over(e, x)
-  bloom(e, { a, b, nx, top, low, open })
   weft(e, nx, top, low, true)
   g.restore()
   dawn(e, nx, top, low, open)
   afterglow(e, { a, b, nx, top, low, open })
 }
 
-/** Kürenin ışığı: bugünden geleceğe düşer, uçta dağılır */
-function light(e, nx, top, low, open) {
-  const { g, w, pal } = e, x0 = Math.max(nx, e.box.left - 60), len = Math.max(260, (w - nx) * 0.72)
-  if (nx > w) return
-  g.save(); g.globalAlpha = open
-  const l = g.createLinearGradient(x0, 0, x0 + len, 0)
-  for (const [t, v] of pal.dark ? [[0, 0.3], [0.12, 0.16], [0.4, 0.06], [1, 0]] : [[0, 0.5], [0.12, 0.3], [0.4, 0.12], [1, 0]]) l.addColorStop(t, fade(pal.hi, v))
-  g.beginPath(); g.rect(x0, top - 6, len, low - top + 46); g.clip()
-  g.fillStyle = l; g.fillRect(x0, top - 6, len, low - top + 46)
-  // Üstte ve altta yumuşak kenar
-  g.globalCompositeOperation = "destination-out"
-  for (const [y0, y1] of [[top - 6, top + 70], [low + 40, low - 60]]) { const f = g.createLinearGradient(0, y0, 0, y1); f.addColorStop(0, "rgb(0 0 0 / 1)"); f.addColorStop(1, "rgb(0 0 0 / 0)"); g.fillStyle = f; g.fillRect(x0, Math.min(y0, y1), len, Math.abs(y1 - y0)) }
-  g.restore()
-}
 function months(e, a, b, top, low) {
   const { g, pal, w } = e
   g.lineWidth = 1

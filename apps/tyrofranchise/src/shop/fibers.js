@@ -30,10 +30,6 @@ export function paintVitrine(g, b, tone, L, dark) {
   // Gölge: ışık sol üstten; cam olduğu için ortası açık, kenarı koyu
   g.save(); g.shadowColor = tone.cast; g.shadowBlur = 26 * b.dpr; g.shadowOffsetX = 9000 * b.dpr; g.shadowOffsetY = 0; g.fillStyle = "#000"
   poly(g, [[x + 8 - 9000, y + 3], [x + w + 4 - 9000, y + 3], [x + w + dx + 26 - 9000, y - dy + 6], [x + dx - 9000, y - dy]]); g.fill(); g.restore()
-  if (b.lit > 0.01 || dark || b.on) { // camdan masaya düşen ışık
-    const s = dark ? 0.16 + b.lit * 0.5 + b.on * 0.16 : b.lit * 0.5 + b.on * 0.16, cx = x + w / 2 + dx, R = w * 0.5 + 60
-    g.save(); g.translate(cx, y + 2); g.scale(1, 0.22); const q = g.createRadialGradient(0, 0, 0, 0, 0, R); q.addColorStop(0, `rgba(${L.hi},${s})`); q.addColorStop(1, `rgba(${L.hi},0)`); g.fillStyle = q; g.fillRect(-R, -R, R * 2, R * 2); g.restore()
-  }
   // Arka duvar ve dip
   poly(g, [[x + dx, y - dy], [x + w + dx, y - dy], [x + w + dx, top - dy], [x + dx, top - dy]]); g.fillStyle = down(g, top, y, ...tone.body); g.fill()
   g.strokeStyle = tone.back; g.lineWidth = 1; g.beginPath(); g.moveTo(x, y - WALL); g.lineTo(x + dx, y - dy - WALL); g.lineTo(x + dx, top - dy); g.moveTo(x + dx, y - dy - WALL); g.lineTo(x + w + dx, y - dy - WALL); g.stroke()

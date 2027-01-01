@@ -24,7 +24,7 @@ let opened = false
 export default function Desk({ parts, query, go }) {
   const me = useIdentity(), v = useView(), phone = usePhone(), [theme] = useTheme(), dark = theme === "dark"
   const history = parts[1] === "surumler", peek = history && query.no ? +query.no : null, shown = peek ? identityAt(me.id, peek) : me
-  const lamp = useMemo(createLamp, []), stage = useRef(null), sky = useRef(null), press = useRef(null), file = useRef(null), typing = useRef(null)
+  const lamp = useMemo(createLamp, []), stage = useRef(null), press = useRef(null), file = useRef(null), typing = useRef(null)
   const [box, size] = useSize(), [caret, setCaret] = useState(null)
   const u = phone ? size.w / 390 : clamp(Math.min(size.w / 1200, size.h / 800), 0.44, 1.75)
   const base = phone ? TALL : WIDE, spots = useMemo(() => Object.fromEntries(Object.entries(base).map(([k, s]) => [k, { ...s, ...(phone ? null : v.desk[k]) }])), [base, phone, v.desk])
@@ -32,7 +32,6 @@ export default function Desk({ parts, query, go }) {
 
   useLayoutEffect(() => { if (!opened) lamp.rise(); opened = true; lamp.mount(stage.current); if (size.w) lamp.resize(size.w, size.h, u) }, [lamp, size.w, size.h, u])
   useEffect(() => () => lamp.stop(), [lamp])
-  useEffect(() => lamp.listen((p, t, dt, lit) => { if (lit) { sky.current.style.setProperty("transform", `translate3d(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px,0)`); stage.current.querySelector(".sgm-night").style.transform = `translate3d(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px,0)` } return false }), [lamp])
   // Telefonda lamba ekranda durur, masa altından kayar: gölgeler kaydırdıkça döner
   useEffect(() => { const s = stage.current.closest(".ty-view"); if (!phone || !s) { lamp.home(dark ? 0.3 : 0.16, dark ? 0.02 : -0.12); return undefined } const f = () => lamp.home(0.12, (s.scrollTop - 40) / Math.max(1, stage.current.offsetHeight)); f(); s.addEventListener("scroll", f, { passive: true }); return () => s.removeEventListener("scroll", f) }, [phone, lamp, size.h, dark])
 
@@ -97,12 +96,11 @@ export default function Desk({ parts, query, go }) {
       <section ref={(n) => { stage.current = n; box.current = n }} className="ty-stage sgm" data-peek={peek || undefined} aria-label="Masa" style={{ fontSize: `${16 * u}px`, "--u": u, "--ground": p.ground, "--tint": p.tint, "--deep": dark ? "#000" : pal(shown.palette).ink, "--accent": p.accent, "--ink": p.ink }}
         onPointerMove={(e) => e.pointerType !== "touch" && lamp.point(e.clientX, e.clientY)} onPointerLeave={() => lamp.rest()}
         onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); photo(e.dataTransfer.files[0]) }}>
-        <div className="sgm-ground sg-desk"><i ref={sky} className="sgm-pool" /></div>
+        <div className="sgm-ground sg-desk" />
         {size.w > 0 && <div key={phone ? "tel" : "masa"} className="sgm-things">
           <Style spots={spots} />
           <MailThing /><Envelope seal={sealed} cracks={cracks} onCommit={commit} api={press} /><PhoneThing /><CardThing /><BadgeThing onPhoto={() => file.current.click()} /><Plate bind={bind} />
         </div>}
-        <div className="sgm-air"><i className="sgm-night" /></div>
         {!phone && dock}
         <input ref={file} type="file" accept="image/*" hidden onChange={(e) => { photo(e.target.files[0]); e.target.value = "" }} />
       </section>

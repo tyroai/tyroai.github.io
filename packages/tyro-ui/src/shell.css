@@ -3,7 +3,7 @@
   display: grid;
   grid-template-columns: 14.5rem minmax(0, 1fr);
   height: 100dvh;
-  background: radial-gradient(64rem 44rem at -8% -12%, color-mix(in oklab, var(--ty-light-hi) 26%, var(--ty-canvas)), transparent 74%), var(--ty-canvas);
+  background: var(--ty-canvas);
   transition: grid-template-columns 320ms var(--ty-ease);
 }
 .ty-app[data-rail] { grid-template-columns: 4rem minmax(0, 1fr); }
@@ -24,7 +24,7 @@
 .ty-nav-item b[data-lit] { color: var(--ty-light-ink); }
 .ty-app[data-rail] :is(.ty-nav-item span, .ty-nav-item b, .ty-nav-group, .ty-me-text, .ty-me .ty-i) { display: none; }
 .ty-app[data-rail] .ty-nav-item { justify-content: center; padding: 0 !important; }
-.ty-app[data-rail] .ty-nav-item b[data-lit] { display: block; position: absolute; right: 0.25rem; top: 0.3125rem; width: 0.3125rem; height: 0.3125rem; border-radius: 99px; font-size: 0; background: var(--ty-light); box-shadow: 0 0 6px var(--ty-light-hi); }
+.ty-app[data-rail] .ty-nav-item b[data-lit] { display: block; position: absolute; right: 0.25rem; top: 0.3125rem; width: 0.3125rem; height: 0.3125rem; border-radius: 99px; font-size: 0; background: var(--ty-light); }
 .ty-me { display: flex; align-items: center; gap: 0.5625rem; width: 100%; padding: 0.375rem 0.5rem 0.375rem 0.375rem !important; border-radius: 0.75rem; transition: background 140ms; flex: none; }
 .ty-me:hover, .ty-me[aria-expanded="true"] { background: var(--ty-hover); }
 .ty-me-text { display: grid; min-width: 0; flex: 1; line-height: 1.25; }
@@ -38,14 +38,14 @@
 .ty-app[data-snug] .ty-paper { grid-column: 2; }
 .ty-app[data-over] .ty-side {
   position: absolute; z-index: 50; inset: 0.5rem auto 0.5rem 0.5rem; width: 14.5rem; padding-top: 0; border-radius: 1.125rem; animation: ty-over 360ms var(--ty-ease);
-  background: radial-gradient(22rem 14rem at 0% -6%, color-mix(in oklab, var(--ty-light-hi) 20%, transparent), transparent 76%), var(--ty-glass-2); backdrop-filter: blur(34px) saturate(1.7); -webkit-backdrop-filter: blur(34px) saturate(1.7); box-shadow: var(--ty-sh-3);
+  background: var(--ty-glass-2); backdrop-filter: blur(34px) saturate(1.7); -webkit-backdrop-filter: blur(34px) saturate(1.7); box-shadow: var(--ty-sh-3);
 }
 .ty-veil { position: absolute; inset: 0; z-index: 49; background: rgb(12 12 20 / 0.22); animation: ty-fade 260ms ease-out; }
 @keyframes ty-over { from { opacity: 0; transform: translateX(-1.5rem); } }
 
 .ty-paper {
   position: relative; display: grid; grid-template-rows: 3.375rem minmax(0, 1fr); min-width: 0; margin: 0.5rem 0.5rem 0.5rem 0; border-radius: 0.875rem; overflow: hidden; isolation: isolate;
-  background: radial-gradient(56rem 30rem at 4% -14%, color-mix(in oklab, var(--ty-light-hi) 15%, transparent), transparent 74%), var(--ty-paper);
+  background: var(--ty-paper);
   box-shadow: var(--ty-sh-2);
 }
 .ty-app[data-rail] .ty-paper { margin-left: 0; }
@@ -63,8 +63,6 @@ body:has(.ty-lens[data-sheet]) .ty-bar { opacity: 0; pointer-events: none; trans
 .ty-help { margin-right: -0.25rem; color: var(--ty-ink-3) !important; }
 .ty-help:hover { color: var(--ty-ink) !important; }
 .ty-help[data-new] { color: var(--ty-light-ink) !important; }
-.ty-help[data-new]::before { content: ""; position: absolute; inset: -0.1875rem; border-radius: 99px; pointer-events: none; opacity: 0; background: radial-gradient(closest-side, color-mix(in oklab, var(--ty-light-hi) 78%, transparent), transparent); animation: ty-hint 2.6s ease-in-out 900ms 3; }
-@keyframes ty-hint { 50% { opacity: 0.85; } }
 .ty-askbar {
   display: flex; align-items: center; gap: 0.5rem; width: clamp(9rem, 17vw, 15rem); height: 2.125rem; padding: 0 0.375rem 0 0.75rem !important; border-radius: 99px;
   background: var(--ty-well); box-shadow: var(--ty-sh-well); color: var(--ty-ink-3); font-size: 0.8125rem; transition: color 140ms;
@@ -74,15 +72,13 @@ body:has(.ty-lens[data-sheet]) .ty-bar { opacity: 0; pointer-events: none; trans
 .ty-kbd { display: inline-grid; place-items: center; min-width: 1.25rem; height: 1.25rem; padding: 0 0.3125rem; border-radius: 0.375rem; background: var(--ty-knob); box-shadow: var(--ty-sh-1); font: 500 0.65625rem/1 var(--ty-font); color: color-mix(in oklab, var(--ty-ink-2) 42%, var(--ty-ink-3)); }
 .ty-askbar .ty-kbd { border-radius: 99px; height: 1.375rem; padding: 0 0.5rem; }
 
-/* TYRO düğmesi: bekleyen içgörü sayısı kadar ışık noktası */
+/* TYRO düğmesi: söyleyecek bir şeyi varsa tek nokta */
 .ty-tyro { position: relative; display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: 99px; transition: transform 240ms var(--ty-spring); }
 .ty-tyro:hover { transform: scale(1.08); }
 .ty-tyro:active { transform: scale(0.96); }
-.ty-tyro::before { content: ""; position: absolute; inset: -0.125rem; border-radius: 99px; background: radial-gradient(closest-side, color-mix(in oklab, var(--ty-light-hi) 80%, transparent), transparent); opacity: 0; transition: opacity 400ms; }
-.ty-tyro[data-lit]::before { opacity: 0.62; }
 .ty-tyro .ty-orb { position: relative; }
 .ty-tyro-dots { position: absolute; inset: 0; }
-.ty-tyro-dots i { position: absolute; left: 50%; top: 50%; width: 0.3125rem; height: 0.3125rem; margin: -0.15625rem; border-radius: 99px; background: var(--ty-light); box-shadow: 0 0 0 1.5px var(--ty-paper), 0 0 8px var(--ty-light-hi); transform: rotate(var(--a)) translateX(1.1875rem); }
+.ty-tyro-dots i { position: absolute; left: 50%; top: 50%; width: 0.3125rem; height: 0.3125rem; margin: -0.15625rem; border-radius: 99px; background: var(--ty-light); box-shadow: 0 0 0 2px var(--ty-paper); transform: rotate(var(--a)) translateX(1.1875rem); }
 
 /* Kaydırılıp getirilen öğe alttaki dok ve çubuğun üstünde durur */
 .ty-view { position: relative; min-width: 0; min-height: 0; overflow: hidden auto; overscroll-behavior: contain; scroll-padding: 1rem 0 calc(var(--ty-toast-bottom) + 0.5rem); }

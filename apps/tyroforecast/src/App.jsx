@@ -41,12 +41,12 @@ export function App() {
   const fixes = useMemo(() => (awake ? fixesOf(w).length : 0), [awake, w])
   const short = w.months().filter((m) => m.value < m.target * 0.97).length
   const nav = [
-    { id: "ufuk", label: "Ufuk", icon: SunriseIcon, bar: true },
+    { id: "ufuk", label: "Genel bakış", icon: SunriseIcon, bar: true },
     { id: "urunler", label: "Ürünler", icon: PaintBucketIcon, bar: true },
     { id: "mevsim", label: "Mevsim", icon: Flower01Icon },
     { id: "senaryolar", label: "Senaryolar", icon: GitCompareIcon, count: s.scenarios.length, group: "Plan", bar: true },
     { id: "plan", label: "Plan", icon: CheckListIcon, count: short, lit: short > 0, group: "Plan", bar: true },
-    { id: "isabet", label: "İsabet", icon: DartIcon, count: fixes, group: "Plan" },
+    { id: "isabet", label: "Doğruluk", icon: DartIcon, count: fixes, group: "Plan" },
   ]
   const menu = [
     { id: "xlsx", label: "Planı indir", icon: FileExportIcon, run: exportPlan },

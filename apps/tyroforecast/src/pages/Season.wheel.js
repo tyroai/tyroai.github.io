@@ -82,7 +82,7 @@ export function createWheel(canvas, { onTurn, onPlace }) {
     g.setTransform(S.k, 0, 0, S.k, 0, 0); g.clearRect(0, 0, w, h)
     const paths = [], sums = new Float32Array(52)
     for (let k = 0; k < n; k++) { const grow = smooth((age - 20 - k * 34) / 780); for (let i = 0; i < 52; i++) sums[i] += rings[k].cur[i]; const at2 = sums.slice(); paths.push(loop(G, (i) => G.r0 + at2[i] * scale, grow)) }
-    glow(g, G, cut); if (!G.phone) fan(g, G)
+    if (!G.phone) fan(g, G)
     // Çarkın kâğıda düşen gölgesi
     g.save(); g.shadowColor = dark ? "rgba(0,0,0,.8)" : "rgba(28,20,8,.34)"; g.shadowBlur = 44 * S.k; g.shadowOffsetX = 12 * S.k; g.shadowOffsetY = 24 * S.k; g.fillStyle = ramp(tone.past, 0.9); g.fill(paths[n - 1]); g.restore()
     const conic = (a, b) => { const q = g.createConicGradient(start, G.cx, G.cy), e = 0.012; if (cut <= 0.001) { q.addColorStop(0, b); q.addColorStop(1, b); return q } q.addColorStop(0, a); q.addColorStop(clamp(cut - e, 0, 1), a); if (cut < 0.999) { q.addColorStop(clamp(cut + e, 0, 1), b); q.addColorStop(1, b) } else q.addColorStop(1, a); return q }
@@ -105,8 +105,6 @@ export function createWheel(canvas, { onTurn, onPlace }) {
     onPlace({ orb: { x: ox, y: oy }, late: S.late, rows: S.rows, G, rowY, notch: (q, ring) => at(G, q, G.R + (G.phone ? 13 : 16) + ring * (G.phone ? 2.6 : 6.5)), month: (i) => at(G, (i + 0.5) / 12, G.R + (G.phone ? 38 : 44) + S.trail.x * (G.phone ? 6 : 15)), veil: (i) => (G.phone ? 1 : clamp((Math.abs(wrap((i + 0.5) / 12 - S.pos)) - 0.07) / 0.05, 0, 1)) })
   }
   const rowY = (G, i) => G.cy + (i - (S.count - 1) / 2) * Math.min(64, (S.h - 250) / S.count)
-  /** Dipteki ışık çevreye taşar */
-  function glow(g, G, cut) { const R = G.R * 1.5, q = g.createRadialGradient(G.cx, G.cy, G.R * 0.6, G.cx, G.cy, R); q.addColorStop(0, alpha(S.c.hi, (S.dark ? 0.3 : 0.34) * (1 - cut * 0.85))); q.addColorStop(1, alpha(S.c.hi, 0)); g.fillStyle = q; g.fillRect(G.cx - R, G.cy - R, R * 2, R * 2) }
   /** Dip: ışığın kaynağı, seçilen haftanın tarihi burada yazar */
   function well(g, G, tone) { const r = G.r0 * 0.96, next = S.ahead, q = g.createRadialGradient(G.cx - r * 0.2, G.cy - r * 0.24, r * 0.1, G.cx, G.cy, r); q.addColorStop(0, "#ffffff"); q.addColorStop(0.62, ramp(next ? tone.next : tone.past, 0.02)); q.addColorStop(1, ramp(next ? tone.next : tone.past, 0.16)); g.beginPath(); g.arc(G.cx, G.cy, r, 0, TAU); g.fillStyle = q; g.fill(); g.save(); g.clip(); g.translate(3, 4); for (const [lw, a] of [[20, 0.025], [14, 0.03], [9, 0.04], [5, 0.055], [2.5, 0.08]]) { g.strokeStyle = `rgba(92,46,0,${a * 1.2})`; g.lineWidth = lw; g.beginPath(); g.arc(G.cx, G.cy, r, 0, TAU); g.stroke() } g.restore() }
   /** Seçilen hafta: ışığın yardığı dilim */

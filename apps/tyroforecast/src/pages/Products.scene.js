@@ -103,7 +103,6 @@ export function createRange(canvas, { onPlace }) {
     // Kürenin yeri: iki sırtın arasında yürür; boştayken en arkadaki sırtın ardından doğar
     const z = clamp(S.z.x, 0, n), near = clamp(Math.floor(z), 0, n - 1), a = S.ridges.get(S.order[near]), b = S.ridges.get(S.order[Math.min(n - 1, near + 1)]), r0 = mix(20, 13.5, clamp(z / n, 0, 1)) * (w < 600 ? 0.86 : 1), ox = S.ox.x
     const orb = { x: ox, y: mix(top(a, ox), top(b, ox), clamp(z - near, 0, 1)) - r0 * mix(0.86, 0.62, S.sun.x), r: r0 * mix(1, 1.25, S.sun.x) }, list = [...S.ridges.values()].sort((p, q) => p.y.x - q.y.x)
-    sky(g, orb, X, sweep)
     for (const r of list) paint(g, r, X, edge, grown(r))
     // İki yanda sırtlar sise karışır: adlar ve rakamlar orada durur, kahraman rakamın gökyüzü açık kalır
     g.save(); g.globalCompositeOperation = "destination-out"
@@ -113,19 +112,9 @@ export function createRange(canvas, { onPlace }) {
     const veil = S.ridges.get(S.order[Math.ceil(z) - 1])
     g.save()
     if (veil) { g.beginPath(); g.moveTo(ox - 90, 0); for (let k = -90; k <= 90; k += 5) g.lineTo(ox + k, top(veil, ox + k)); g.lineTo(ox + 90, 0); g.closePath(); g.clip() }
-    if (S.sun.x < 0.9) { const R = orb.r * mix(4, 2.5, m), q = g.createRadialGradient(orb.x, orb.y, orb.r * 0.5, orb.x, orb.y, R); q.addColorStop(0, alpha(c.hi, mix(0.62, 0.34, m) * (1 - S.sun.x))); q.addColorStop(1, alpha(c.hi, 0)); g.fillStyle = q; g.fillRect(orb.x - R, orb.y - R, R * 2, R * 2) }
     ball(g, orb, c, S.look); g.restore()
     onPlace({ orb, rows: list })
   }
-  /** Doğan ışık: kürenin ardından geleceğe yayılır */
-  function sky(g, orb, X, sweep) {
-    const { w, c, dark, sun } = S, R = Math.max(260, (w - X.ox) * 0.86), k = mix(0.45, 1, sun.x) * sweep * (1 - 0.7 * S.face.x)
-    g.save(); g.translate(orb.x + R * 0.16, orb.y); g.scale(1, 0.56)
-    const p = g.createRadialGradient(-R * 0.16, 0, 4, 0, 0, R)
-    for (const [s, v] of dark ? [[0, 0.62], [0.16, 0.3], [0.45, 0.1], [1, 0]] : [[0, 0.95], [0.16, 0.55], [0.48, 0.2], [1, 0]]) p.addColorStop(s, alpha(c.hi, v * k))
-    g.fillStyle = p; g.fillRect(-R * 1.4, -R, R * 2.8, R * 2); g.restore()
-  }
-
   function paint(g, r, X, edge, grow) {
     const { c, dark } = S, m = S.face.x, d = depth(r.rank), lift = r.lift.x, u = unitOf(r.rank) * r.amp.x * grow, base = r.y.x
     const fog = clamp(mix(mix(dark ? 0.16 : 0.02, mix(dark ? 0.8 : 0.86, dark ? 0.42 : 0.38, m), d ** 0.66), 1, r.off.x * 0.82) * (1 - 0.9 * lift), 0, 0.97), y = (v) => base - u * v, x0 = S.pad.l * 0.4, x1 = S.w - S.right.x + 10

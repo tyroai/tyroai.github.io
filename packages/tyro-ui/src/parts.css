@@ -8,23 +8,17 @@ a.ty-btn { color: inherit; text-decoration: none; }
 .ty-btn:active:not(:disabled) { transform: scale(0.975); }
 .ty-btn[data-size="sm"] { --h: 1.75rem; padding: 0 0.6875rem !important; font-size: 0.75rem !important; }
 .ty-btn[data-size="lg"] { --h: 2.625rem; padding: 0 1.25rem !important; font-size: 0.875rem !important; }
-.ty-btn[data-kind="ink"] { background: linear-gradient(180deg, color-mix(in oklab, var(--ty-ink) 84%, white), var(--ty-ink) 62%); color: var(--ty-paper); box-shadow: var(--ty-sh-ink); }
-.ty-btn[data-kind="ink"]:hover:not(:disabled) { box-shadow: var(--ty-sh-ink), 0 6px 18px -6px rgb(var(--ty-shade) / 0.5); }
-.ty-btn[data-kind="soft"] { background: linear-gradient(180deg, var(--ty-raise), color-mix(in oklab, var(--ty-raise) 94%, var(--ty-ink))); box-shadow: var(--ty-sh-1); }
+.ty-btn[data-kind="ink"] { background: var(--ty-ink); color: var(--ty-paper); box-shadow: 0 1px 2px rgb(var(--ty-shade) / 0.2); }
+.ty-btn[data-kind="ink"]:hover:not(:disabled) { background: color-mix(in oklab, var(--ty-ink) 86%, var(--ty-paper)); }
+.ty-btn[data-kind="soft"] { background: var(--ty-raise); box-shadow: var(--ty-sh-1); }
 .ty-btn[data-kind="soft"]:hover:not(:disabled) { box-shadow: var(--ty-sh-2); }
 .ty-btn[data-kind="ghost"] { color: var(--ty-ink-2); }
 .ty-btn[data-kind="ghost"]:hover:not(:disabled), .ty-btn[data-kind="ghost"][aria-expanded="true"], .ty-btn[data-kind="ghost"][aria-pressed="true"] { background: var(--ty-hover); color: var(--ty-ink); }
 /* yalnız TYRO'nun önerisi: ışıkla dolu */
-.ty-btn[data-kind="light"] {
-  color: #fff; background: radial-gradient(130% 190% at 20% -86%, var(--ty-light-hi), var(--ty-light) 44%, var(--ty-light-ink) 88%);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.45), inset 0 -1px 0 rgb(0 0 0 / 0.16), 1px 4px 14px -3px color-mix(in oklab, var(--ty-light) 65%, transparent); text-shadow: 0 1px 1px rgb(0 0 0 / 0.16);
-}
+.ty-btn[data-kind="light"] { color: #fff; background: var(--ty-light); box-shadow: 0 1px 2px rgb(var(--ty-shade) / 0.16); }
 /* koyu temada ışık parlaktır: yazı koyu mürekkep olur */
-[data-ty-theme="dark"] .ty-btn[data-kind="light"], .dark .ty-btn[data-kind="light"] {
-  color: color-mix(in oklab, var(--ty-light) 12%, #0a0a0e); text-shadow: 0 1px 0 rgb(255 255 255 / 0.22);
-  background: radial-gradient(120% 180% at 22% -40%, color-mix(in oklab, var(--ty-light-hi) 82%, white), color-mix(in oklab, var(--ty-light) 86%, white) 52%, var(--ty-light));
-}
-.ty-btn[data-kind="light"]:hover:not(:disabled) { box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.5), 2px 8px 24px -4px color-mix(in oklab, var(--ty-light) 75%, transparent); }
+[data-ty-theme="dark"] .ty-btn[data-kind="light"], .dark .ty-btn[data-kind="light"] { color: color-mix(in oklab, var(--ty-light) 12%, #0a0a0e); }
+.ty-btn[data-kind="light"]:hover:not(:disabled) { background: color-mix(in oklab, var(--ty-light) 88%, var(--ty-ink)); }
 .ty-btn[data-kind="danger"] { color: var(--ty-bad); }
 .ty-btn[data-kind="danger"]:hover:not(:disabled) { background: var(--ty-bad-wash); }
 .ty-btn[data-icon] { width: var(--h); padding: 0 !important; }
@@ -43,12 +37,11 @@ a.ty-btn { color: inherit; text-decoration: none; }
 .ty-slide input { position: absolute; inset: 0; z-index: 2; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: grab; }
 .ty-slide input:active { cursor: grabbing; }
 .ty-slide-track { position: absolute; left: 0; right: 0; top: 50%; height: 0.4375rem; margin-top: -0.21875rem; border-radius: 99px; background: var(--ty-well); box-shadow: var(--ty-sh-well); overflow: hidden; }
-.ty-slide-fill { position: absolute; inset: 0 auto 0 0; border-radius: 99px; background: linear-gradient(90deg, color-mix(in oklab, var(--ty-light) 70%, transparent), var(--ty-light-hi)); box-shadow: 0 0 12px var(--ty-light-hi); }
+.ty-slide-fill { position: absolute; inset: 0 auto 0 0; border-radius: 99px; background: var(--ty-fill); }
 .ty-slide-mark { position: absolute; top: 50%; width: 2px; height: 0.875rem; margin: -0.4375rem 0 0 -1px; border-radius: 2px; background: var(--ty-ink-4); }
 .ty-slide-knob {
   position: absolute; top: 50%; width: 1.375rem; height: 1.375rem; margin: -0.6875rem 0 0 -0.6875rem; border-radius: 99px; pointer-events: none; transition: scale 200ms var(--ty-spring);
-  background: radial-gradient(circle at 34% 26%, #7b7b8c 0, #2b2b35 26%, #0d0d12 62%, #000), #000;
-  box-shadow: inset -1px -2px 4px color-mix(in oklab, var(--ty-light-hi) 85%, transparent), 0 0 0 1.5px var(--ty-paper), 2px 4px 9px -1px rgb(var(--ty-shade) / 0.5);
+  background: var(--ty-knob); box-shadow: 0 0 0 1px rgb(var(--ty-shade) / 0.1), 0 2px 6px rgb(var(--ty-shade) / 0.22);
 }
 .ty-slide:hover .ty-slide-knob { scale: 1.1; }
 .ty-slide input:active ~ .ty-slide-knob { scale: 1.2; }
@@ -57,8 +50,8 @@ a.ty-btn { color: inherit; text-decoration: none; }
 /* ── Anahtar ── */
 .ty-switch { position: relative; display: inline-flex; flex: none; width: 2.375rem; height: 1.375rem; border-radius: 99px; background: var(--ty-well); box-shadow: var(--ty-sh-well); transition: background 240ms; }
 .ty-switch::after { content: ""; position: absolute; top: 0.1875rem; left: 0.1875rem; width: 1rem; height: 1rem; border-radius: 99px; background: var(--ty-knob); box-shadow: var(--ty-sh-1), 1px 2px 4px rgb(var(--ty-shade) / 0.2); transition: transform 280ms var(--ty-spring), background 240ms; }
-.ty-switch[aria-checked="true"] { background: radial-gradient(90% 160% at 80% 50%, var(--ty-light-hi), var(--ty-light)); }
-.ty-switch[aria-checked="true"]::after { transform: translateX(1rem); background: radial-gradient(circle at 34% 26%, #7b7b8c, #17171d 45%, #000); }
+.ty-switch[aria-checked="true"] { background: var(--ty-light); }
+.ty-switch[aria-checked="true"]::after { transform: translateX(1rem); background: #fff; }
 
 /* ── Alanlar ── */
 .ty-field { display: grid; gap: 0.3125rem; min-width: 0; }
@@ -83,7 +76,7 @@ textarea.ty-input { height: auto; min-height: 4.5rem; padding: 0.5625rem 0.75rem
 
 /* ── Etiket, kişi, gösterge ── */
 .ty-tag { display: inline-flex; align-items: center; gap: 0.375rem; font-size: 0.75rem; font-weight: 480; color: var(--ty-ink-2); white-space: nowrap; }
-.ty-tag i { flex: none; width: 0.5rem; height: 0.5rem; border-radius: 99px; background: var(--tone, var(--ty-ink-4)); box-shadow: inset 0 1px 1px rgb(255 255 255 / 0.4), 0.5px 1px 1.5px rgb(var(--ty-shade) / 0.25); }
+.ty-tag i { flex: none; width: 0.5rem; height: 0.5rem; border-radius: 99px; background: var(--tone, var(--ty-ink-4)); }
 .ty-tag[data-tone="good"] { --tone: var(--ty-good); }
 .ty-tag[data-tone="warn"] { --tone: var(--ty-warn); }
 .ty-tag[data-tone="warn"] i { border-radius: 2px; rotate: 45deg; width: 0.4375rem; height: 0.4375rem; }
@@ -96,17 +89,15 @@ button.ty-chip:hover { background: var(--ty-press); color: var(--ty-ink); }
 .ty-chip[aria-pressed="true"] { background: var(--ty-light-wash); color: var(--ty-light-ink); box-shadow: inset 0 0 0 1px var(--ty-light-line); }
 .ty-face {
   --hue: 260; display: inline-grid; place-items: center; flex: none; width: var(--s, 1.75rem); height: var(--s, 1.75rem); border-radius: 99px; overflow: hidden; user-select: none;
-  font-size: calc(var(--s, 1.75rem) * 0.37); font-weight: 560; letter-spacing: -0.02em; color: oklch(0.34 0.055 var(--hue));
-  background: radial-gradient(circle at 32% 24%, oklch(0.975 0.012 var(--hue)), oklch(0.88 0.035 var(--hue)) 52%, oklch(0.76 0.05 var(--hue)));
-  box-shadow: inset 0 0 0 0.5px rgb(255 255 255 / 0.5), 0.5px 1px 2.5px rgb(var(--ty-shade) / 0.22);
+  font-size: calc(var(--s, 1.75rem) * 0.37); font-weight: 560; letter-spacing: -0.02em; color: oklch(0.34 0.055 var(--hue)); background: oklch(0.93 0.025 var(--hue));
 }
 .ty-face img { width: 100%; height: 100%; object-fit: cover; }
 .ty-faces { display: inline-flex; }
 .ty-faces .ty-face + .ty-face { margin-left: calc(var(--s, 1.75rem) * -0.2); }
 .ty-faces .ty-face { box-shadow: 0 0 0 2px var(--ty-paper), 0.5px 1px 2.5px rgb(var(--ty-shade) / 0.22); }
-[data-ty-theme="dark"] .ty-face, .dark .ty-face { color: oklch(0.94 0.025 var(--hue)); background: radial-gradient(circle at 32% 24%, oklch(0.62 0.05 var(--hue)), oklch(0.4 0.05 var(--hue)) 55%, oklch(0.28 0.045 var(--hue))); }
-.ty-meter { position: relative; display: block; height: 0.4375rem; border-radius: 99px; background: var(--ty-well); box-shadow: var(--ty-sh-well); overflow: hidden; }
-.ty-meter i { position: absolute; inset: 0 auto 0 0; border-radius: 99px; background: linear-gradient(180deg, color-mix(in oklab, var(--tone, var(--ty-ink)) 72%, white), var(--tone, var(--ty-ink)) 60%); transition: width 560ms var(--ty-ease); }
+[data-ty-theme="dark"] .ty-face, .dark .ty-face { color: oklch(0.94 0.025 var(--hue)); background: oklch(0.42 0.045 var(--hue)); }
+.ty-meter { position: relative; display: block; height: 0.5rem; border-radius: 99px; background: var(--ty-rest-2); overflow: hidden; }
+.ty-meter i { position: absolute; inset: 0 auto 0 0; border-radius: 99px; background: var(--tone, var(--ty-fill)); transition: width 560ms var(--ty-ease); }
 .ty-legend { display: flex; flex-wrap: wrap; gap: 0.25rem 0.875rem; font-size: 0.75rem; color: var(--ty-ink-2); }
 .ty-legend :is(span, button) { display: inline-flex; align-items: center; gap: 0.375rem; }
 .ty-legend button { color: inherit; transition: opacity 160ms; }
@@ -209,7 +200,7 @@ body:has(.ty-lit-note) .ty-toasts { bottom: auto; top: max(4.125rem, env(safe-ar
 /* ── Mercek ── */
 .ty-lens {
   position: absolute; z-index: 30; right: 0.75rem; top: 4.125rem; bottom: 0.75rem; display: flex; flex-direction: column; width: min(var(--lens-w, 25.5rem), calc(100% - 1.5rem)); border-radius: 1.125rem; overflow: hidden;
-  background: radial-gradient(26rem 14rem at 0% -6%, color-mix(in oklab, var(--ty-light) 10%, transparent), transparent 76%), var(--ty-glass-2); backdrop-filter: blur(34px) saturate(1.7); -webkit-backdrop-filter: blur(34px) saturate(1.7); box-shadow: var(--ty-sh-3);
+  background: var(--ty-glass-2); backdrop-filter: blur(34px) saturate(1.7); -webkit-backdrop-filter: blur(34px) saturate(1.7); box-shadow: var(--ty-sh-3);
   animation: ty-lens 420ms var(--ty-ease);
 }
 @keyframes ty-lens { from { opacity: 0; transform: translateX(1.75rem) scale(0.985); } }
@@ -231,13 +222,11 @@ body:has(.ty-lit-note) .ty-toasts { bottom: auto; top: max(4.125rem, env(safe-ar
 
 /* ── Nesne: eline alıp taşıyabileceğin şey ── */
 .ty-thing {
-  --mx: 30%; --my: 0%; position: relative; isolation: isolate; display: block; border-radius: var(--ty-r-3); background: linear-gradient(168deg, var(--ty-raise), color-mix(in oklab, var(--ty-raise) 95%, var(--ty-ink))); box-shadow: var(--ty-sh-2);
+  --mx: 30%; --my: 0%; position: relative; isolation: isolate; display: block; border-radius: var(--ty-r-3); background: var(--ty-raise); box-shadow: var(--ty-sh-2);
   transition: transform 320ms var(--ty-ease), box-shadow 320ms var(--ty-ease); overflow: clip;
 }
-.ty-thing::after { content: ""; position: absolute; z-index: -1; inset: 0; pointer-events: none; border-radius: inherit; opacity: 0; transition: opacity 300ms; background: radial-gradient(14rem circle at var(--mx) var(--my), color-mix(in oklab, var(--ty-light-hi) 26%, transparent), transparent 72%); }
 :is(button, a, [draggable="true"], [data-lift]).ty-thing:hover { transform: translateY(-3px); box-shadow: var(--ty-sh-3); }
-:is(button, a, [draggable="true"], [data-lift]).ty-thing:hover::after { opacity: 1; }
-.ty-thing[aria-pressed="true"], .ty-thing[data-on] { box-shadow: 0 0 0 1.5px var(--ty-light), 2px 10px 30px -8px color-mix(in oklab, var(--ty-light) 60%, transparent), var(--ty-sh-2); }
+.ty-thing[aria-pressed="true"], .ty-thing[data-on] { box-shadow: 0 0 0 1.5px var(--ty-light), var(--ty-sh-2); }
 
 /* ── Raf ── */
 .ty-shelf { position: relative; min-width: 0; }
@@ -262,7 +251,7 @@ body:has(.ty-lit-note) .ty-toasts { bottom: auto; top: max(4.125rem, env(safe-ar
 .ty-ledger tbody tr[tabindex] { cursor: pointer; }
 .ty-ledger tbody tr[tabindex]:hover { background: var(--ty-hover); }
 .ty-ledger tbody tr[tabindex]:focus-visible { outline-offset: -2px; border-radius: 0.5rem; }
-.ty-ledger tbody tr[aria-selected="true"] { background: linear-gradient(90deg, color-mix(in oklab, var(--ty-light) 14%, transparent), color-mix(in oklab, var(--ty-light) 3%, transparent)); }
+.ty-ledger tbody tr[aria-selected="true"] { background: var(--ty-light-wash); }
 .ty-ledger tbody tr[aria-selected="true"] td:first-child { box-shadow: inset 2px 0 0 var(--ty-light), inset 0 -1px 0 var(--ty-line); }
 .ty-ledger tfoot td { font-weight: 560; box-shadow: none; }
 .ty-ledger-group td { height: 2.125rem !important; font-size: 0.75rem; color: var(--ty-ink-3); }

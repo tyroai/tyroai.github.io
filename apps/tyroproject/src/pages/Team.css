@@ -2,8 +2,7 @@
 .pp-team { height: calc(100dvh - 4.4rem); min-height: 38rem; overflow: hidden; user-select: none; }
 .pp-team[data-phone] { height: auto; }
 .pp-shelf { position: absolute; left: 0; right: 0; }
-.pp-shelf::before { content: ""; position: absolute; inset: 1rem 0 0; top: var(--now); pointer-events: none; border-top: 1px solid color-mix(in oklab, var(--ty-light) 55%, transparent); background: radial-gradient(40rem 12rem at var(--rail) 0, color-mix(in oklab, var(--ty-light-hi) 44%, transparent), transparent), linear-gradient(180deg, color-mix(in oklab, var(--ty-light-hi) 16%, transparent), transparent 9rem); mask: linear-gradient(90deg, transparent calc(var(--rail) - 6rem), #000 calc(var(--rail) + 3rem)); }
-[data-ty-theme="dark"] .pp-shelf::before { border-top-color: color-mix(in oklab, var(--ty-light-hi) 62%, transparent); background: radial-gradient(44rem 14rem at var(--rail) 0, color-mix(in oklab, var(--ty-light) 44%, transparent), transparent), linear-gradient(180deg, color-mix(in oklab, var(--ty-light) 20%, transparent), transparent 11rem); }
+.pp-shelf::before { content: ""; position: absolute; left: var(--rail); right: 0; top: var(--now); pointer-events: none; border-top: 1px solid var(--ty-light); }
 .pp-team .ty-hero > * { pointer-events: none; } /* eksen rakamın altından da seçilir */
 .pp-plank { position: absolute; left: calc(var(--rail) + 1rem); right: 1.25rem; height: 0.3125rem; border-radius: 9px; background: linear-gradient(180deg, color-mix(in oklab, var(--ty-well) 50%, var(--ty-raise)), var(--ty-well)); box-shadow: 0 1px 0 var(--ty-edge) inset, 2px 7px 12px -2px rgb(var(--ty-shade) / 0.26), 0 0 0 0.5px var(--ty-line-2); }
 .pp-weeks { position: absolute; left: calc(var(--rail) - 2.5rem); width: 3.5rem; cursor: ns-resize; touch-action: none; font-size: 0.71875rem; color: var(--ty-ink-3); }

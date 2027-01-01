@@ -39,14 +39,6 @@ export function paintSpool(g, o) {
   const rc = Math.max(1.6, R * CORE), steel = g.createLinearGradient(cx - rc, 0, cx + rc, 0)
   steel.addColorStop(0, dark ? "#3c3c48" : "#4c4c58"); steel.addColorStop(0.3, dark ? "#7c7c8c" : "#8a8a98"); steel.addColorStop(0.55, "#1c1c24"); steel.addColorStop(1, "#050508")
   g.fillStyle = steel; g.fillRect(cx - rc, top, rc * 2, H)
-  // Kabarma: aşan haftanın arkasındaki sıcaklık
-  weeks.forEach((k, w) => {
-    const on = rv < 1 ? smooth(Math.min(1, Math.max(0, rv * (n + 1.5) - w - 0.5))) : 1
-    if (k.v <= 1.02 || !on) return
-    const y = top + (w + 0.5) * h, s = Math.min(o.spill ?? 1e3, R * (1.5 + k.v)), q = g.createRadialGradient(cx, y, R * 0.5, cx, y, s), a = on * Math.min(1, 0.62 + (k.v - 1) * 0.7)
-    q.addColorStop(0, css([255, 132, 78], a * (dark ? 0.78 : 0.5))); q.addColorStop(0.42, css([255, 92, 60], a * (dark ? 0.42 : 0.28))); q.addColorStop(1, css([255, 92, 60], 0))
-    g.save(); if (dark) g.globalCompositeOperation = "lighter"; g.fillStyle = q; g.fillRect(cx - s, y - s, s * 2, s * 2); g.restore()
-  })
   // İplik: her sarım ayrı gölgelenir
   const pw = Math.round(W * dpr), ph = Math.round(H * dpr), im = g.createImageData(pw, ph), px = im.data, mid = pw / 2, pitch = 1.7 * dpr, edge = Math.min(0.3, 5 / h), colors = new Map()
   const col = (pr) => { if (!colors.has(pr)) colors.set(pr, ink(pr, theme).rgb); return colors.get(pr) }

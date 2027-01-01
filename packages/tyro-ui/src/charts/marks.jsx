@@ -46,8 +46,7 @@ export function Spark({ data, ahead = [], height = 44, tone = "var(--ty-ink)", f
           </defs>
           <g clipPath={`url(#${id}c)`}>
             {fill && <path d={area(a, a.map(([px]) => [px, height]))} fill={`url(#${id}a)`} />}
-            {ahead.length > 0 && <path d={curve(b)} fill="none" stroke="var(--ty-light-hi)" strokeWidth="7" strokeOpacity=".35" strokeLinecap="round" />}
-            {ahead.length > 0 && <path d={curve(b)} fill="none" stroke="var(--ty-light)" strokeWidth="1.75" strokeLinecap="round" />}
+                        {ahead.length > 0 && <path d={curve(b)} fill="none" stroke="var(--ty-fill)" strokeWidth="2" strokeLinecap="round" />}
             <path d={curve(a)} fill="none" stroke={tone} strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
           </g>
           {orb && a.length > 0 && <NowOrb x={a[a.length - 1][0]} y={a[a.length - 1][1]} r={5} />}
@@ -58,7 +57,7 @@ export function Spark({ data, ahead = [], height = 44, tone = "var(--ty-ink)", f
   )
 }
 /** Işıklı sütunlar. data: [{ label, v, on, tip, ahead }]; onPick(i) */
-export function Bars({ data, height = 120, onPick, labels = true, tone = "var(--ty-ink)", format = (v) => num(v, v < 10 ? 1 : 0), label }) {
+export function Bars({ data, height = 120, onPick, labels = true, tone = "var(--ty-rest)", format = (v) => num(v, v < 10 ? 1 : 0), label }) {
   const [ref, { w }] = useSize()
   const p = useReveal(800, w > 0 ? 1 : 0)
   const id = useId().replace(/[^a-z0-9]/gi, "")
@@ -69,12 +68,12 @@ export function Bars({ data, height = 120, onPick, labels = true, tone = "var(--
         <svg width={w} height={height} role="img" aria-label={label} style={{ overflow: "visible" }}>
           <Lit id={id} />
           {data.map((d, i) => {
-            const h = Math.max(2, (height - foot - head) * (d.v / top) * p), x = step * i + (step - bw) / 2, y = height - foot - h, r = Math.min(4, bw / 2), color = d.color ?? (d.on ? "var(--ty-light)" : d.ahead ? "var(--ty-light-hi)" : tone)
+            const h = Math.max(2, (height - foot - head) * (d.v / top) * p), x = step * i + (step - bw) / 2, y = height - foot - h, r = Math.min(4, bw / 2), color = d.color ?? (d.on || d.ahead ? "var(--ty-fill)" : tone)
             const shape = `M${x} ${y + h}V${y + r}Q${x} ${y} ${x + r} ${y}H${x + bw - r}Q${x + bw} ${y} ${x + bw} ${y + r}V${y + h}Z`
             return (
               <g key={i} role={onPick ? "button" : undefined} tabIndex={onPick ? 0 : undefined} aria-label={`${d.label}: ${format(d.v)}`} style={{ cursor: onPick ? "pointer" : undefined }} data-tip={d.tip ?? `${d.label} · ${format(d.v)}`} data-light={d.light} onClick={onPick && (() => onPick(i))} onKeyDown={onPick && ((e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), onPick(i)))}>
                 <rect x={step * i} y={0} width={step} height={height} fill="transparent" />
-                <path d={shape} fill={color} opacity={d.dim ? 0.28 : 1} /><path d={shape} fill={`url(#${id}-bar)`} />
+                <path d={shape} fill={color} opacity={d.dim ? 0.28 : 1} />
                 {labels && <text x={x + bw / 2} y={height - 5} textAnchor="middle" fontSize="11" fill={d.on ? "var(--ty-ink)" : "var(--ty-ink-3)"} fontWeight={d.on ? 560 : 440}>{d.label}</text>}
                 {d.on && <text x={x + bw / 2} y={y - 6} textAnchor="middle" fontSize="11.5" fontWeight="560" fill="var(--ty-ink)">{format(d.v)}</text>}
               </g>
@@ -86,14 +85,13 @@ export function Bars({ data, height = 120, onPick, labels = true, tone = "var(--
   )
 }
 /** Halka gösterge: oyuk yol, ışıklı dolgu. children: ortasında */
-export function Ring({ v, max = 1, size = 92, width = 9, tone = "var(--ty-light)", children, label }) {
-  const p = useReveal(900), id = useId().replace(/[^a-z0-9]/gi, ""), r = (size - width) / 2 - 1, c = size / 2, t = Math.min(1, Math.max(0, v / (max || 1))) * p
+export function Ring({ v, max = 1, size = 92, width = 9, tone = "var(--ty-fill)", children, label }) {
+  const p = useReveal(900), r = (size - width) / 2 - 1, c = size / 2, t = Math.min(1, Math.max(0, v / (max || 1))) * p
   return (
     <span style={{ position: "relative", display: "inline-grid", placeItems: "center", width: size, height: size }} role="img" aria-label={label}>
       <svg width={size} height={size} style={{ position: "absolute", inset: 0, overflow: "visible" }}>
-        <defs><linearGradient id={id} x1="0" y1="0" x2="1" y2="1"><stop offset="0" style={{ stopColor: `color-mix(in oklab, ${tone} 62%, white)` }} /><stop offset="1" style={{ stopColor: tone }} /></linearGradient></defs>
-        <circle cx={c} cy={c} r={r} fill="none" stroke="var(--ty-well)" strokeWidth={width} /><circle cx={c} cy={c} r={r + width / 2} fill="none" stroke="var(--ty-line)" strokeWidth=".75" /><circle cx={c} cy={c} r={r - width / 2} fill="none" stroke="var(--ty-line)" strokeWidth=".75" />
-        {t > 0.002 && <path d={arc(c, c, r, 0, t)} fill="none" stroke={`url(#${id})`} strokeWidth={width} strokeLinecap="round" style={{ filter: "drop-shadow(1px 2px 3px rgb(15 15 28 / .22))" }} />}
+        <circle cx={c} cy={c} r={r} fill="none" stroke="var(--ty-rest-2)" strokeWidth={width} />
+        {t > 0.002 && <path d={arc(c, c, r, 0, t)} fill="none" stroke={tone} strokeWidth={width} strokeLinecap="round" />}
       </svg>
       <span style={{ position: "relative" }}>{children}</span>
     </span>
@@ -104,5 +102,5 @@ export const tipBox = (title, rows) => (<><div className="ty-b" style={{ marginB
 /** Yığılmış yatay şerit: parts [{ label, v, color, tip }] */
 export function Stack({ parts, height = 12, onPick }) {
   const total = useMemo(() => parts.reduce((s, p) => s + p.v, 0) || 1, [parts])
-  return <div style={{ display: "flex", gap: 2, height, borderRadius: 99, overflow: "hidden", boxShadow: "var(--ty-sh-well)", background: "var(--ty-well)" }}>{parts.filter((q) => q.v > 0).map((q) => <button key={q.id ?? q.label} type="button" aria-label={q.tip ?? q.label} data-tip={q.tip ?? q.label} onClick={onPick && (() => onPick(q))} style={{ flex: `${q.v / total} 1 0`, background: `linear-gradient(180deg, color-mix(in oklab, ${q.color} 76%, white), ${q.color} 58%)`, cursor: onPick ? "pointer" : "default", transition: "flex 500ms var(--ty-ease)" }} />)}</div>
+  return <div style={{ display: "flex", gap: 2, height, borderRadius: 99, overflow: "hidden", background: "var(--ty-rest-2)" }}>{parts.filter((q) => q.v > 0).map((q) => <button key={q.id ?? q.label} type="button" aria-label={q.tip ?? q.label} data-tip={q.tip ?? q.label} onClick={onPick && (() => onPick(q))} style={{ flex: `${q.v / total} 1 0`, background: q.color, cursor: onPick ? "pointer" : "default", transition: "flex 500ms var(--ty-ease)" }} />)}</div>
 }

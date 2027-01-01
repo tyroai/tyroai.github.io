@@ -4,9 +4,8 @@ import { FULL, NOW, PROJECT, at } from "../state/index.js"
 import { blend, rgba } from "./Milestones.paint.js"
 
 const ease = (q, i, n, len = 0.55) => { const t = clamp((q - (i / Math.max(1, n)) * (1 - len)) / len, 0, 1); return 1 - (1 - t) ** 3 }
-const halo = (g, P, x, y, r, a = 1) => { const f = g.createRadialGradient(x, y, 4, x, y, r); f.addColorStop(0, rgba(P["light-hi"], (P.dark ? 0.55 : 0.9) * a)); f.addColorStop(0.3, rgba(P.dark ? P.light : P["light-hi"], (P.dark ? 0.2 : 0.32) * a)); f.addColorStop(1, rgba(P["light-hi"], 0)); g.fillStyle = f; g.fillRect(x - r, y - r, r * 2, r * 2) }
 /** Sıkışmanın sıcaklığı: her ekranda aynı kor */
-const ember = (g, P, r, a) => { const f = g.createRadialGradient(0, 0, 0, 0, 0, r); for (const [t, v] of [[0, 1], [0.34, 0.66], [0.58, 0.28], [0.8, 0.07], [1, 0]]) f.addColorStop(t, rgba([255, 112 - 30 * t, 62], Math.min(1, v * a))); if (P.dark) g.globalCompositeOperation = "lighter"; g.fillStyle = f; g.fillRect(-r, -r, 2 * r, 2 * r) }
+const ember = (g, P, r, a) => { g.fillStyle = rgba([255, 92, 56], (P.dark ? 0.34 : 0.24) * a); g.beginPath(); g.arc(0, 0, r * 0.62, 0, 7); g.fill() } // taşan hafta: düz ton
 const lit = (g, P) => { if (P.dark) g.globalCompositeOperation = "lighter" }
 
 // ── 1. Durum: küreden projelerin olası bitişlerine açılan ışık
@@ -17,7 +16,6 @@ export function fanLayout(w, h, D) {
 }
 export function paintFan(g, w, h, P, q, D) {
   const L = fanLayout(w, h, D), { x, y, orb, list } = L
-  halo(g, P, orb.x, orb.y, Math.min(420, w * 0.4), q)
   list.forEach((p, i) => {
     const t = ease(q, i, list.length), c = P.pr[p.id].base, yy = y(i), runs = p.finish.all, r = rng(`isik:${p.id}`), n = runs.length
     g.save(); lit(g, P)
@@ -70,7 +68,6 @@ export function paintRopes(g, w, h, P, q, D) {
     if (body.length > 2) { const sh = g.createLinearGradient(0, yy - half * 1.5, 0, yy + half * 1.5); sh.addColorStop(0, "rgba(255,255,255,.34)"); sh.addColorStop(0.45, "rgba(255,255,255,0)"); sh.addColorStop(1, "rgba(0,0,0,.3)"); g.fillStyle = sh; g.fill(new Path2D(`${curve(body.map(([p, e]) => [p, yy - e]))}L${curve([...body].reverse().map(([p, e]) => [p, yy + e])).slice(1)}Z`)) }
   })
   g.strokeStyle = ray; g.lineWidth = 1.4; g.beginPath(); g.moveTo(X0, y0); g.lineTo(X0, y0 + (y1 - y0) * q); g.stroke()
-  halo(g, P, L.orb.x, L.orb.y, 90, q)
 }
 
 // ── 5. Bütçe: harcanan mürekkep, harcanacak ışık, üstünde tavan
@@ -88,7 +85,6 @@ export function moneyLayout(w, h, D) {
 }
 export function paintMoney(g, w, h, P, q, D) {
   const { x, y, t, stack, weeks, total, orb } = moneyLayout(w, h, D), base = y(0), end = x(CASH[1]), X0 = x(NOW), pts = (a) => weeks.map((wk, i) => [x(wk), y(a[i])])
-  halo(g, P, orb.x, orb.y, 260, q)
   g.save(); g.beginPath(); g.rect(X0 - X0 * q, 0, (end - X0) * q + X0 * q, h); g.clip()
   for (const { p, base: lo, top } of stack) {
     const c = P.pr[p.id].base, over = burst(p), f = g.createLinearGradient(0, 0, end, 0), n = X0 / end, body = new Path2D(`${curve(pts(top))}L${curve([...pts(lo)].reverse()).slice(1)}Z`), tone = over ? P.bad : c

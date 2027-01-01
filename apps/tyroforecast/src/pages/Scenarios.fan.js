@@ -58,16 +58,6 @@ const grad = (g, x0, y0, x1, y1, list) => { const q = g.createLinearGradient(x0,
 /** s: { g, w, h, x, y, wall, orb, top, base, dark, c, reveal } */
 export function paintFan(s, fan, focus, format, bump) {
   const { g, w, h, x, y, wall, orb, top, base, dark, c, reveal } = s, edge = orb.x + (wall - orb.x) * reveal, way = (v) => curve(Array.from(v, (q, i) => [x(i), y(q)]))
-  // Lamba: küreden duvara açılan ışık havuzu
-  const R = wall - orb.x, cone = light2d(w, h, (q) => {
-    const p = q.createRadialGradient(orb.x, orb.y, 4, orb.x, orb.y, R * 1.04); p.addColorStop(0, alpha(c.hi, dark ? 0.42 : 0.7)); p.addColorStop(0.35, alpha(c.hi, dark ? 0.13 : 0.25)); p.addColorStop(1, alpha(c.hi, dark ? 0.04 : 0.07))
-    q.fillStyle = p; q.fillRect(0, 0, wall, h); q.globalCompositeOperation = "destination-in"
-    const k = q.createConicGradient(-Math.PI, orb.x, orb.y); for (const [t, a] of [[0, 0], [0.3, 0], [0.4, 0.7], [0.5, 1], [0.6, 0.7], [0.7, 0], [1, 0]]) k.addColorStop(t, `rgba(0,0,0,${a})`)
-    q.fillStyle = k; q.fillRect(0, 0, w, h)
-    q.fillStyle = grad(q, 0, top - 56, 0, base + 40, [[0, "rgba(0,0,0,0)"], [0.12, "rgba(0,0,0,.25)"], [0.42, "#000"], [0.6, "#000"], [0.88, "rgba(0,0,0,.25)"], [1, "rgba(0,0,0,0)"]]); q.fillRect(0, 0, w, h)
-  })
-  g.save(); g.globalAlpha = reveal; g.drawImage(cone, 0, 0, w, h)
-  const halo = g.createRadialGradient(orb.x, orb.y, 6, orb.x, orb.y, 120); halo.addColorStop(0, alpha(c.hi, dark ? 0.5 : 0.75)); halo.addColorStop(1, alpha(c.hi, 0)); g.fillStyle = halo; g.fillRect(orb.x - 120, orb.y - 120, 240, 240); g.restore()
   g.save(); g.beginPath(); g.rect(orb.x - 30, 0, edge - orb.x + 30, h); g.clip(); g.lineJoin = "round"; g.lineCap = "round"
   const lit = fan.beams.find((b) => b.id === focus), line = (d, tone, width, dash = []) => { g.setLineDash(dash); g.strokeStyle = tone; g.lineWidth = width; g.stroke(new Path2D(d)); g.setLineDash([]) }
   for (const b of fan.beams) if (b !== lit) { for (let j = 0; j < 160; j += 4) line(way(b.paths[j]), alpha(c.ink3, dark ? 0.3 : 0.24), 0.9) }

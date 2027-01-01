@@ -30,8 +30,6 @@
 .pl-tag::before { content: ""; position: absolute; inset: -0.625rem -0.375rem -0.0625rem; }
 
 .pl-orb { position: absolute; left: 0; top: 0; display: grid; border-radius: 99px; z-index: 3; }
-.pl-orb::before { content: ""; position: absolute; inset: -1.5rem; border-radius: 99px; background: radial-gradient(closest-side, color-mix(in oklab, var(--ty-light-hi) 62%, transparent), transparent); opacity: 0; transition: opacity 400ms; pointer-events: none; }
-.pl-orb[data-fly]::before { opacity: 1; }
 .pl-orb .ty-orb { position: relative; }
 
 /* Elde ya da klavyede: iplik nereye, kim ne kadar */

@@ -88,12 +88,6 @@ export class Painter {
     u = use("pin"); gl.uniform1f(u.uR, PITCH * 0.468); gl.bindVertexArray(mesh.vao); gl.bindBuffer(gl.ARRAY_BUFFER, this.pinLive); gl.bufferSubData(gl.ARRAY_BUFFER, 0, f.field.out)
     gl.drawElementsInstanced(gl.TRIANGLES, mesh.count, gl.UNSIGNED_SHORT, 0, this.pinN)
     const L = f.field.L, tall = L.filter((l) => l.h > 0.004)
-    // Hale lambanın arkasında: ışık yayılır, tüp keskin kalır
-    gl.enable(gl.BLEND); gl.disable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE); gl.depthMask(false)
-    use("halo"); gl.bindVertexArray(this.quadMesh.vao)
-    const k = fill(this.haloData, tall.filter((l) => l.lit > 0.02).map((l) => [l.cx, l.cy, l.base + l.tall, f.halo * (0.5 + 0.8 * l.h) * (1 + l.flash * 1.4), Math.min(1, l.lit * (this.dark ? 0.55 : 0.62)), 0]))
-    if (k) gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, k)
-    gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST); gl.enable(gl.CULL_FACE); gl.depthMask(true)
     u = use("lamp"); gl.bindVertexArray(this.lampMesh.vao)
     const n = fill(this.lampData, tall.map((l) => [l.cx, l.cy, l.base - 0.02, l.tall, l.rad, l.g + l.flash, Math.max(l.dim, l.off), l.hot]))
     if (n) gl.drawElementsInstanced(gl.TRIANGLES, this.lampMesh.count, gl.UNSIGNED_SHORT, 0, n)

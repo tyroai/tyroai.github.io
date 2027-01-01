@@ -37,10 +37,8 @@ export function PriceHill({ w, sel, onApply }) {
             <defs>
               <linearGradient id={`${id}a`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="var(--ty-ink)" stopOpacity=".3" /><stop offset=".55" stopColor="var(--ty-ink)" stopOpacity=".1" /><stop offset="1" stopColor="var(--ty-ink)" stopOpacity="0" /></linearGradient>
               <linearGradient id={`${id}b`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="var(--ty-light)" stopOpacity=".95" /><stop offset=".6" stopColor="var(--ty-light-hi)" stopOpacity=".5" /><stop offset="1" stopColor="var(--ty-light-hi)" stopOpacity="0" /></linearGradient>
-              <radialGradient id={`${id}c`}><stop offset="0" stopColor="var(--ty-light-hi)" stopOpacity=".8" /><stop offset="1" stopColor="var(--ty-light-hi)" stopOpacity="0" /></radialGradient>
               <clipPath id={id}><rect x={x(span[0])} width={Math.max(0, x(span[1]) - x(span[0]))} height={HIGH} /></clipPath>
             </defs>
-            <circle cx={x(best)} cy={y(at(best)[by])} r="46" fill={`url(#${id}c)`} opacity={0.35 + 0.65 * clamp(1 - Math.abs(p - best) / 0.12, 0, 1)} />
             <path d={`${ridge}L${W - 12} ${base}L12 ${base}Z`} fill={`url(#${id}a)`} />
             <path d={`${ridge}L${W - 12} ${base}L12 ${base}Z`} fill={`url(#${id}b)`} clipPath={`url(#${id})`} />
             <path d={ridge} fill="none" stroke="var(--ty-ink)" strokeWidth="1.6" strokeLinecap="round" /><path d={ridge} fill="none" stroke="var(--ty-light)" strokeWidth="2.4" clipPath={`url(#${id})`} />

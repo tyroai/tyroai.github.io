@@ -75,7 +75,6 @@ export default function Card({ parts, query, go }) {
   const keys = (e) => { const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key]; if (d) { e.preventDefault(); api.current?.nudge(...d) } if (e.key === "Enter" || e.key === " ") { e.preventDefault(); flip() } }
   return (
     <Stage className="sgk-stage sg-desk" height="100%" style={{ "--ground": tone.ground, "--tint": tone.tint, "--deep": dark ? "#000" : tone.ink }} data-near={near || undefined} data-lens={lens ? "" : undefined}>
-      <div className="sgk-pool" aria-hidden="true" />
       {ok
         ? <canvas key={calm ? "sakin" : "canli"} ref={canvas} className="sgk-canvas" data-light="kart" data-hot={hot ?? undefined} tabIndex={0} role="button" aria-label={`Kartvizit, ${side === "back" ? "arka" : "ön"} yüz. Çevirmek için Enter`} data-tip={hot === "deck" ? `${deck.left} basılı kart` : undefined} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onPointerLeave={() => api.current?.leave()} onKeyDown={keys} />
         : <button type="button" className="sgk-flat" data-light="kart" data-side={side} aria-label="Kartı çevir" onClick={flip}><CardFace identity={me} /><CardFace identity={me} side="back" /></button>}

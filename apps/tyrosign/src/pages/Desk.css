@@ -1,13 +1,6 @@
 /* Masa sayfası, önek sgm-. Ölçü em: 1em = 16 px × masanın boyu. Işık yönü nesnede --lx, --ly (lambaya doğru, −1..1). */
-.sgm { --stage-h: calc(100dvh - 4.375rem); overflow: clip; background: var(--tint); user-select: none; -webkit-user-select: none; }
-.sgm-ground, .sgm-air { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
-.sgm-pool { position: absolute; left: -62em; top: -62em; width: 124em; height: 124em; background: radial-gradient(closest-side, #fff, color-mix(in oklab, var(--ground) 80%, transparent) 30%, transparent 78%); opacity: 0.86; will-change: transform; }
-.sgm-night { --n: max(130em, 130vmax); position: absolute; left: calc(var(--n) * -1); top: calc(var(--n) * -1); width: calc(var(--n) * 2); height: calc(var(--n) * 2); will-change: transform; mix-blend-mode: multiply; background: radial-gradient(130em circle, transparent 10%, color-mix(in oklab, var(--deep) 15%, transparent) 44%, color-mix(in oklab, var(--deep) 27%, transparent)); }
-.sgm-air { z-index: 5; }
-[data-ty-theme="dark"] .sgm-pool { background: radial-gradient(closest-side, color-mix(in oklab, var(--accent) 9%, color-mix(in oklab, var(--tint) 86%, white)), color-mix(in oklab, var(--tint) 72%, transparent) 34%, transparent 76%); opacity: 0.95; }
-/* Gece karanlık masanın üstünde, nesnelerin altında: ekranlar kendi ışığını verir, kâğıdı .sgm-shade karartır */
-[data-ty-theme="dark"] .sgm-night { background: radial-gradient(130em circle, transparent 5%, rgb(8 4 3 / 0.3) 17%, rgb(8 4 3 / 0.66) 36%, rgb(6 3 2 / 0.86) 66%); }
-[data-ty-theme="dark"] .sgm-air { z-index: 1; }
+.sgm { --stage-h: calc(100dvh - 4.375rem); overflow: clip; background: var(--ty-well); user-select: none; -webkit-user-select: none; }
+.sgm-ground { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
 .sgm-shade { position: absolute; inset: -1px; border-radius: var(--rr); pointer-events: none; will-change: opacity; background: linear-gradient(var(--la, 120deg), rgb(14 6 4 / 0.55), rgb(10 5 4) 88%); }
 .sgm-env .sgm-shade { clip-path: inset(0 round 0.5em); }
 .sgm > .ty-dock { z-index: 9; font-size: 0.84375rem; }
@@ -26,7 +19,7 @@
 .sgm-gloss { position: absolute; inset: 0; overflow: hidden; border-radius: var(--rr); pointer-events: none; }
 .sgm-gloss i { position: absolute; left: 0; top: 0; width: calc(600px * var(--u)); height: calc(600px * var(--u)); background: radial-gradient(closest-side, rgb(255 255 255 / var(--sheen, 0.3)), transparent 74%); will-change: transform; }
 .sgm-item:focus-visible > .sgm-body::after { content: ""; position: absolute; inset: -0.4em; border-radius: calc(var(--rr) + 0.4em); border: 2px solid var(--ty-light); }
-.sgm-echo { position: absolute; left: 0; top: 0; width: max(1.5px, 0.12em); margin-left: -0.5px; border-radius: 2px; background: var(--ty-light); box-shadow: 0 0 0.6em var(--ty-light-hi); animation: sgm-blink 1.06s steps(1) infinite; pointer-events: none; }
+.sgm-echo { position: absolute; left: 0; top: 0; width: max(1.5px, 0.12em); margin-left: -0.5px; border-radius: 2px; background: var(--ty-light);  animation: sgm-blink 1.06s steps(1) infinite; pointer-events: none; }
 .sgm-echo[hidden] { display: none; }
 @keyframes sgm-blink { 0%, 55% { opacity: 1; } 56%, 100% { opacity: 0; } }
 .sgm-go { position: absolute; z-index: 3; left: 50%; bottom: -2.4rem; display: flex; align-items: center; gap: 0.25rem; height: 1.625rem; padding: 0 0.625rem !important; border-radius: 99px; font-size: 0.75rem !important; font-weight: 520; white-space: nowrap; color: var(--ty-ink); background: var(--ty-glass-2); box-shadow: var(--ty-sh-2); opacity: 0; transform: translate(-50%, -0.5rem); transition: opacity 200ms, transform 300ms var(--ty-ease); }
@@ -106,10 +99,9 @@
 [data-ty-theme="dark"] .sgm-bar, [data-ty-theme="dark"] :is(.sgm-head .sgm-avatar, .sgm-blank) { background: #35333a; }
 [data-ty-theme="dark"] .sgm-who span { color: #b9b3b1; } [data-ty-theme="dark"] .sgm-who small { color: #8b8583; } [data-ty-theme="dark"] .sgm-cover + .sgm-avatar { box-shadow: 0 0 0 0.2em #19181b; }
 [data-ty-theme="dark"] .sgm-pills i { background: #f1eeec; } [data-ty-theme="dark"] .sgm-pills i + i { background: none; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.26); } [data-ty-theme="dark"] .sgm-pills[data-small] i { background: #35333a; box-shadow: none; }
-[data-ty-theme="dark"] :is(.sgm-tab, .sgm-phone) .sgm-body { background: linear-gradient(160deg, #4b4a52, #0c0b0e 24%, #151418); box-shadow: 0 0.14em 0 #504e57, 0 0.24em 0 #1d1c21, 0 0 2.2em rgb(255 236 226 / 0.1), 0 0.6em 9em 1.4em color-mix(in oklab, var(--accent) 34%, transparent); }
+[data-ty-theme="dark"] :is(.sgm-tab, .sgm-phone) .sgm-body { background: linear-gradient(160deg, #4b4a52, #0c0b0e 24%, #151418); box-shadow: 0 0.14em 0 #504e57, 0 0.24em 0 #1d1c21; }
 [data-ty-theme="dark"] :is(.sgm-tab, .sgm-phone) .sgm-gloss { opacity: 0.35; }
 [data-ty-theme="dark"] .sgm-strap { filter: brightness(0.62) saturate(1.1); } [data-ty-theme="dark"] .sgm-clip { filter: brightness(0.6); }
-[data-ty-theme="dark"] .sgm-orb .ty-orb { filter: drop-shadow(0 0 1.1em color-mix(in oklab, var(--accent) 46%, transparent)); }
 
 /* ── kartvizit: kalın kâğıt, dönen iki yüz ── */
 .sgm-card { --rr: 0.34em; --sheen: 0.34; width: 18.6em; }
@@ -151,9 +143,9 @@
 .sgm-orb { --rr: 50%; width: 5.4em; height: 5.4em; }
 .sgm-orb .sgm-rim { display: none; } .sgm-orb .sgm-body, .sgm-orb .ty-orb { width: 100%; height: 100%; }
 .sgm-orb[data-busy] { pointer-events: none; }
-.sgm-drop { position: absolute; z-index: 9999; left: -0.85em; top: -0.85em; width: 1.7em; height: 1.7em; border-radius: 50%; opacity: 0; pointer-events: none; background: radial-gradient(circle at 34% 26%, #fff, color-mix(in oklab, var(--tone) 60%, #ffb070) 18%, var(--tone) 62%); box-shadow: 0 0 1.4em color-mix(in oklab, var(--tone) 60%, transparent); }
+.sgm-drop { position: absolute; z-index: 9999; left: -0.85em; top: -0.85em; width: 1.7em; height: 1.7em; border-radius: 50%; opacity: 0; pointer-events: none; background: radial-gradient(circle at 34% 26%, #fff, color-mix(in oklab, var(--tone) 60%, #ffb070) 18%, var(--tone) 62%);  }
 /* mühür anı: lamba mühre toplanır (delikli karanlık), basınca delik ışık dalgası olarak büyür */
-.sgm-ring { position: absolute; z-index: 9990; left: calc(var(--x, 0) - 125em); top: calc(var(--y, 0) - 125em); width: 250em; height: 250em; opacity: 0; pointer-events: none; will-change: transform, opacity; background: radial-gradient(circle closest-side, transparent 4.4%, color-mix(in oklab, var(--ground) 34%, transparent) 5.6%, color-mix(in oklab, var(--deep) 26%, transparent) 7.2%, color-mix(in oklab, var(--deep) 58%, transparent) 14%, color-mix(in oklab, var(--deep) 66%, transparent)); }
+.sgm-ring { position: absolute; z-index: 9990; left: calc(var(--x, 0) - 125em); top: calc(var(--y, 0) - 125em); width: 250em; height: 250em; opacity: 0; pointer-events: none; will-change: transform, opacity; background: radial-gradient(circle closest-side, transparent 4.9%, rgb(20 22 30 / 0.22) 5%); }
 
 /* ── dok: palet damlaları ── */
 .sgm-drops { display: flex; align-items: center; gap: 0.1875rem; padding: 0 0.25rem; }
@@ -196,6 +188,6 @@ html[data-sgm-flood="ileri"]::view-transition-new(sg-masa) { animation: sgm-next
 .sgm-line span > :is(b, small) { display: block; } .sgm-line b { font-weight: 540; letter-spacing: -0.01em; } .sgm-line small { font-size: 0.75rem; color: var(--ty-ink-3); }
 .sgm-line em { font-style: normal; font-size: 1.75rem; font-weight: 340; letter-spacing: -0.05em; color: var(--ty-ink-4); font-variant-numeric: tabular-nums; } .sgm-line [aria-pressed="true"] em { color: var(--ty-ink); }
 .sgm-line [data-draft] { display: grid; grid-template-columns: 7rem minmax(0, 1fr); align-items: center; padding: 0.5rem 0.75rem 0.75rem 0; }
-.sgm-wet { position: relative; justify-self: center; width: 3.75rem; height: 3.5rem; border-radius: 52% 48% 47% 53% / 54% 50% 50% 46%; background: radial-gradient(circle at 32% 24%, #fff, transparent 20%), radial-gradient(circle at 40% 34%, color-mix(in oklab, var(--tone) 52%, #ffb070), color-mix(in oklab, var(--tone) 84%, #ff7a30) 60%, var(--tone)); box-shadow: 1px 3px 6px rgb(20 6 2 / 0.34), 0 0 26px color-mix(in oklab, var(--tone) 45%, transparent); }
+.sgm-wet { position: relative; justify-self: center; width: 3.75rem; height: 3.5rem; border-radius: 52% 48% 47% 53% / 54% 50% 50% 46%; background: radial-gradient(circle at 32% 24%, #fff, transparent 20%), radial-gradient(circle at 40% 34%, color-mix(in oklab, var(--tone) 52%, #ffb070), color-mix(in oklab, var(--tone) 84%, #ff7a30) 60%, var(--tone)); box-shadow: 1px 3px 6px rgb(20 6 2 / 0.34); }
 .sgm-line ul { display: grid; gap: 0.1875rem; margin-top: 0.3125rem; font-size: 0.75rem; } .sgm-line ul li { display: flex; justify-content: space-between; gap: 0.75rem; color: var(--ty-ink-3); } .sgm-line ul b { color: var(--ty-ink); display: inline-flex; gap: 0.1875rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sgm-tone { width: 0.8125rem; height: 0.8125rem; border-radius: 50%; box-shadow: inset 0 1px 1px rgb(255 255 255 / 0.5); }

@@ -5,7 +5,7 @@
 .th-watch[data-drag] .th-sea { cursor: ew-resize; }
 .th-now, .th-when, .th-knob { position: absolute; left: 0; top: 0; z-index: 1; will-change: transform; }
 .th-now { pointer-events: none; }
-.th-now > svg { transform: translate(-50%, -50%); filter: drop-shadow(0 0 14px color-mix(in oklab, var(--ty-light-hi) 80%, transparent)); }
+.th-now > svg { transform: translate(-50%, -50%); }
 /* Bakılan an: cetvelin üstünde, basınca şimdiye döner */
 .th-when { width: 6.5rem; height: 1.625rem; margin: 0.125rem -3.25rem; border-radius: 99px; text-align: center; font-size: 0.75rem; font-weight: 560; font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--ty-paper); background: var(--ty-ink); box-shadow: var(--ty-sh-ink); }
 .th-when[hidden] { display: none; }

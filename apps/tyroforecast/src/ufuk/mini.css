@@ -7,7 +7,7 @@
 .uf-hands .ty-face { border-radius: 99px; box-shadow: 0 0 0 2px var(--ty-raise), 0 0 0 3.5px var(--ty-line-2); }
 .uf-hands li[data-at="in"] .ty-face { box-shadow: 0 0 0 2px var(--ty-raise), 0 0 0 3.5px var(--ty-ink); }
 .uf-hands li[data-at="now"] { color: var(--ty-ink); font-weight: 560; }
-.uf-hands li[data-at="now"] .ty-face { box-shadow: 0 0 0 2px var(--ty-raise), 0 0 0 4px var(--ty-light), 0 0 22px 4px color-mix(in oklab, var(--ty-light-hi) 60%, transparent); }
+.uf-hands li[data-at="now"] .ty-face { box-shadow: 0 0 0 2px var(--ty-raise), 0 0 0 4px var(--ty-light); }
 .uf-hands li[data-at="next"] .ty-face { opacity: 0.55; }
 /* Kahraman rakamın adı: iki üç sözcük, hiç bölünmez */
 .uf-name { white-space: nowrap; }

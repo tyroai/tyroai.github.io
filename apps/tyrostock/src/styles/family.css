@@ -3,7 +3,7 @@
    koyu temada değerlerini buradan alırlar. Tonlar kitle aynı: `packages/tyro-ui/src/tokens.css`. */
 :root {
   color-scheme: light;
-  --ts-side: #f4f4f7; --ts-fg: #0f0f16; --ts-hover: rgb(15 15 22 / 0.05); --ts-line: rgb(15 15 22 / 0.09); --ts-page: #ffffff;
+  --ts-side: #f5f7f9; --ts-fg: #0f0f16; --ts-hover: rgb(15 15 22 / 0.05); --ts-line: rgb(15 15 22 / 0.09); --ts-page: #ffffff;
   --row: #484856; --raise: #ffffff; --raise-sh: inset 0 1px 0 rgb(255 255 255 / 0.95), 0 0 0 1px rgb(15 15 28 / 0.06), 0.5px 1px 2px rgb(15 15 28 / 0.08);
   --paper-sh: inset 0 1px 0 rgb(255 255 255 / 0.95), 0 0 0 1px rgb(15 15 28 / 0.055), 1px 2px 3px rgb(15 15 28 / 0.06), 5px 14px 28px -10px rgb(15 15 28 / 0.17);
   --tip-bg: linear-gradient(180deg, rgb(52 52 64 / 0.97), rgb(18 18 25 / 0.97));
@@ -13,9 +13,9 @@
 @media (pointer: fine) and (min-width: 64rem) and (max-height: 785px) { :root { font-size: 14px; } }
 
 /* Masa ve kâğıt: ışık sol üstten, uygulamanın renginde */
-.ts-root { background: radial-gradient(64rem 44rem at -8% -12%, color-mix(in oklab, var(--tc-glow) 26%, var(--ts-side)), transparent 74%), var(--ts-side); }
+.ts-root { background: var(--ts-side); }
 .ts-side:not([data-drawer]) { background: none; }
-.ts-inset { background: radial-gradient(56rem 30rem at 4% -14%, color-mix(in oklab, var(--tc-glow) 15%, transparent), transparent 74%), var(--ts-page); box-shadow: var(--paper-sh); }
+.ts-inset { background: var(--ts-page); box-shadow: var(--paper-sh); }
 .ts-header { background: none; }
 
 /* Kenar çubuğu satırları kitin yazısıyla; seçili satır renkli şerit yerine kâğıttan kalkar */
@@ -110,7 +110,7 @@
 
     .ld-cover { background: rgb(12 12 16 / 0.62); } .ld-bar { background: var(--d-tint); } .ld-bar > i { background: rgb(255 255 255 / 0.1); }
 
-    .lg, .lg-boot { background: radial-gradient(64rem 44rem at -8% -12%, color-mix(in oklab, var(--tc-glow) 16%, #08080b), transparent 74%), #08080b; }
+    .lg, .lg-boot { background: #08080b; }
     .lg-title { color: var(--ts-fg); } .lg-title em { background: linear-gradient(95deg, #98ecd1, #35c397); -webkit-background-clip: text; background-clip: text; }
     .lg-sub { color: #bdbdc9; } .lg-foot { color: #9090a0; } .lg-cta { color: #0f0f16; background: #f3f3f7; } .lg-cta:hover { background: #ffffff; }
     .lg-error { color: #ffb3ad; background: #3a1f22; }
