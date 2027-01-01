@@ -8,6 +8,10 @@ const ENTRY = fileURLToPath(new URL("./_shared/overlay/src/tyro-brand/tyroPassag
 const VIRTUAL = "\0tyro-varis"
 let code = null
 
+// Pages'te yenilenen alt rota önce 404.html'den geçer (`scripts/postbuild.mjs`): istenen adres paket inmeden yerine konur.
+const RESTORE =
+  'try{var y=sessionStorage.getItem("tyro-yol");if(y){sessionStorage.removeItem("tyro-yol");if(location.pathname.length>1&&y.indexOf(location.pathname)===0)history.replaceState(null,"",y)}}catch(e){}'
+
 async function bundle() {
   const b = await rolldown({
     input: VIRTUAL,
@@ -33,7 +37,7 @@ export function tyroPassage() {
     },
     async transformIndexHtml(html) {
       if (!code || dev) code = await bundle()
-      const tag = `\n    <script>${code}</script>`
+      const tag = `\n    <script>${RESTORE}</script>\n    <script>${code}</script>`
       // `<meta charset>`ten hemen sonra: stil dosyalarından önce ki onların inmesini beklemesin.
       return html.replace(/<meta charset=[^>]*>/i, (m) => m + tag)
     },

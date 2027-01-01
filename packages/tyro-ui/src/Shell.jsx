@@ -55,6 +55,9 @@ function Frame({ app, me, nav, page, onGo, crumbs, actions, tyro = [], tour, ask
   useKeys({ "mod+k": () => setAsking((v) => !v), "mod+b": toggle, t: () => shine() })
   const name = nav.find((n) => n.id === page)?.label
   const trail = crumbs ?? [{ label: name }]
+  // Sekme başlığı: bulunulan yer önce, uygulamanın adı sonra
+  const here = trail.at(-1)?.label
+  useEffect(() => { document.title = typeof here === "string" && here ? `${here} · ${APP_TITLE}` : APP_TITLE }, [here])
   const people = [
     { id: "tema", label: theme === "dark" ? tx("Aydınlık tema", "Light theme") : tx("Koyu tema", "Dark theme"), icon: theme === "dark" ? Sun03Icon : Moon02Icon, run: () => flip() },
     ...(tour?.length ? [{ id: "tur", label: tx("Nasıl okunur?", "How to read it"), icon: ViewIcon, run: () => route(tour) }] : []),
@@ -120,6 +123,9 @@ function Frame({ app, me, nav, page, onGo, crumbs, actions, tyro = [], tour, ask
     </div>
   )
 }
+/** index.html'deki başlık: "tyro Forecast" */
+const APP_TITLE = typeof document === "undefined" ? "" : document.title
+
 const freshStep = (s, live) => {
   const list = () => (Array.isArray(live.current) ? live.current : [])
   if (!s.id || !list().some((x) => x.id === s.id)) return null
