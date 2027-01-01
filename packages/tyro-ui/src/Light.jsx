@@ -126,9 +126,19 @@ export function LightProvider({ children }) {
     const list = [steps].flat().filter(Boolean)
     if (!list.length) return
     const el = [...document.querySelectorAll(".ty-tyro")].map((e) => e.getBoundingClientRect()).find((r) => r.width)
-    set({ steps: list, key: Date.now(), from: el ? { x: el.left + el.width / 2, y: el.top + el.height / 2 } : null, onEnd: opts.onEnd })
+    set({ steps: list, key: Date.now(), from: el ? { x: el.left + el.width / 2, y: el.top + el.height / 2 } : null, onEnd: opts.onEnd, back: document.activeElement })
   }, [])
-  const end = useCallback(() => set((p) => { p?.onEnd?.(); return null }), [])
+  // Işık kapanınca odak açan düğmeye, o artık yoksa TYRO'ya döner
+  const end = useCallback(() => set((p) => {
+    p?.onEnd?.()
+    const back = p?.back
+    if (p) requestAnimationFrame(() => {
+      if (document.activeElement && document.activeElement !== document.body) return
+      const el = back?.isConnected && back !== document.body ? back : document.querySelector(".ty-tyro")
+      el?.focus({ preventScroll: true })
+    })
+    return null
+  }), [])
   const v = useMemo(() => ({ light, on: !!s }), [light, s])
   return <Ctx.Provider value={v}>{children}{s && <Scene key={s.key} steps={s.steps} from={s.from} onEnd={end} />}</Ctx.Provider>
 }

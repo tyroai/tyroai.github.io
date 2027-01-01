@@ -68,9 +68,10 @@ function Frame({ app, me, nav, page, onGo, crumbs, actions, tyro = [], tour, ask
   )
   const items = useMemo(() => {
     const pages = nav.map((n) => ({ id: `git-${n.id}`, group: "Git", label: n.label, icon: n.icon, run: () => onGo(n.id) }))
+    if (tour?.length) pages.push({ id: "tur", group: tx("Yardım", "Help"), label: tx("Nasıl okunur?", "How to read it"), words: tx("tur yardım rehber ipucu nasıl kullanılır", "tour help guide"), icon: ViewIcon, deep: true, run: () => route(tour) })
     const more = typeof ask?.items === "function" ? ask.items : null
     return more ? (q) => [...more(q), ...pages] : [...(ask?.items ?? []), ...pages]
-  }, [nav, ask?.items, onGo])
+  }, [nav, ask?.items, onGo, tour, route])
   const bar = nav.filter((n) => n.bar).slice(0, 4)
   const mobile = bar.length ? bar : nav.slice(0, 4)
   // Telefonda alt çubuğa sığmayan sayfalar kişi menüsünün başında
