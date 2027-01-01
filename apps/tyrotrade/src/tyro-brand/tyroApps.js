@@ -1,3 +1,5 @@
+import { gateOf } from "./tyroYonetim.js"
+
 // tyro ekosistemi: ana çalışma alanı ve aynı sitedeki demo uygulamaları (uygulama menüsü ve geçiş ekranı).
 // `inside`: ana uygulamanın içindeki sayfa; oradan yönlendiriciyle, başka uygulamadan sayfa değiştirerek açılır.
 export const TYRO_APPS = [
@@ -11,7 +13,13 @@ export const TYRO_APPS = [
   { id: "trade", word: "trade", path: "/tyrotrade/", hint: "Seferler ve kâr zarar", en: "Voyages and margin" },
 ]
 
-export const tyroApp = (id) => TYRO_APPS.find((a) => a.id === id) ?? null
+/** Yönetim paneli: uygulama menüsünde değil, kişi menüsünde durur (kit `Shell`, ana uygulama, Stock ve Trade) */
+export const adminLabel = () => (pageEn() ? "Admin panel" : "Yönetim paneli")
+export const TYRO_ADMIN = { id: "admin", word: "admin", path: "/tyroadmin/", hint: "Kullanıcı, yetki, kayıt ve ayarlar", en: "People, access, logs and settings" }
+export const tyroApp = (id) => (id === TYRO_ADMIN.id ? TYRO_ADMIN : TYRO_APPS.find((a) => a.id === id) ?? null)
+/** Demo kullanıcısının açabildikleri (yönetim panelinden kapatılan menüde görünmez); bulunulan uygulama hep listede */
+export const canOpen = (a) => Boolean(a) && !gateOf(a.id)
+export const openApps = (current) => TYRO_APPS.filter((a) => a.id === current || !gateOf(a.id))
 
 /** Sayfa İngilizce mi: dil seçimi olan uygulamalar (ana uygulama, Trade) seçimi `<html lang>`e yazar. */
 export const pageEn = () => typeof document !== "undefined" && /^en/i.test(document.documentElement.lang)

@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { columnScale, fN, fmtTon, pct, splitUnit } from '../lib/format';
 import { applyView, byQty, densityOf, dmy, groupBy, growth, held, ITEM_FIELDS, LEVEL, levelOf, NONE, placesOf, summary } from '../lib/status';
 import { useStatus } from '../lib/statusStore';
+import { goTo } from '../lib/drill';
 import { ScaleLegend, StatusFrame, signed, ton } from '../components/StatusBits';
 import { OFF_MAP, StockMap } from '../components/StockMap';
 import { TreeMap } from '../components/TreeMap';
@@ -38,7 +39,7 @@ function Kpis({ s }) {
   return (
     <section className="cd-sum st-kpis" aria-label="Özet">
       <div className="cd-sum-main st-hero"><span>Toplam stok, {dmy(run.query.date)}</span><span className="cd-sum-total"><b>{num}</b><small>{unit}</small></span>{other.length > 0 && <small>ayrıca {other.map(([u, v]) => `${fN(v)} ${u || 'birimsiz'}`).join(', ')}</small>}</div>
-      <dl>{cells.map((c) => <div key={c.k}><dt>{c.l}<Info>{c.tip}</Info></dt><dd><b>{c.v}</b><small>{c.n}</small></dd></div>)}</dl>
+      <dl>{cells.map((c) => <div key={c.k} data-act=""><dt>{c.l}<Info>{c.tip}</Info></dt><dd><button type="button" aria-label={`${c.l} ${c.v}, listesini aç`} onClick={() => goTo('stok-durumu', { i: 'product', s: 'depot', t: 'trader' }[c.k])}><b>{c.v}</b></button><small>{c.n}</small></dd></div>)}</dl>
     </section>
   );
 }

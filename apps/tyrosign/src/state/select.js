@@ -25,13 +25,13 @@ export const identity = memo((s, id = ME.id) => {
   const missing = s.brand.required.filter((k) => !({ company: true, office: true }[k] ?? fields[k]))
   const now = { ...fields, ...design }
   const changed = seal ? [...FIELD_KEYS, ...DESIGN_KEYS].filter((k) => !same(now[k], seal.content[k])) : []
-  const behind = seal ? Math.max(0, s.brand.no - seal.brandNo) : 0
+  const behind = seal ? Math.max(0, s.brand.no - seal.brandNo) : 0, banner = bannerFor(id), late = expired(banner) && !design.hidden.includes("banner")
   return {
     id, slug: z.slug, isMe: id === ME.id, dept: z.person.dept, boss: z.person.boss, since: z.person.since,
     ...fields, first: first ?? "", last: rest.join(" "), photo: photoSrc(s, fields.photo), photoKey: fields.photo,
     company: c, companyName: c.short, legalName: c.name, web: c.web, office: o, city: o.city, address: o.address, officePhone: o.phone,
-    ...design, own, social, required: s.brand.required, banner: bannerFor(id), bannerMode: design.banner,
-    seal, missing, changed, behind, status: !seal || missing.length ? "eksik" : behind || changed.length ? "eski" : "guncel",
+    ...design, own, social, required: s.brand.required, banner, bannerMode: design.banner,
+    seal, missing, changed, behind, status: !seal || missing.length ? "eksik" : behind || changed.length || late ? "eski" : "guncel",
   }
 })
 /** Kayıttaki ham değer (mühür içeriği üretmek için) */
@@ -53,8 +53,16 @@ export const STATUS = { guncel: "Güncel", eski: "Eski", eksik: "Eksik" }
 export const darkOk = (i) => !!i.darkSafe || ["ters", "gecekart", "dijital"].includes(i.signature) || i.hidden.includes("mark")
 /** İmzasında biten afiş duruyor mu (gizlediyse durmuyor) */
 export const lateBanner = (i) => expired(i.banner) && !i.hidden.includes("banner")
-/** Neden bu durumda: [{ id, label }] */
-export const reasonsOf = (i) => [!i.seal && ["muhursuz", "Hiç yayınlanmadı"], i.missing.includes("phone") && ["telefon", "Cep numarası yok"], i.missing.some((k) => k !== "phone") && ["alan", "Eksik alan"], i.changed.includes("role") && ["unvan", "Unvan eski"], i.behind > 0 && ["marka", `${i.behind} sürüm geride`], i.changed.length > 0 && !i.changed.includes("role") && ["taslak", "Değişiklik bekliyor"], lateBanner(i) && ["afis", "Afiş bitti"], !darkOk(i) && ["koyu", "Koyuda kayıp"]].filter(Boolean).map(([id, label]) => ({ id, label }))
+/** Yayındaki hâlden farklı olan, günlük dille */
+const NEW = { role: "Yeni unvan", phone: "Yeni telefon", name: "Yeni ad", companyId: "Yeni şirket", officeId: "Yeni ofis", mail: "Yeni e-posta", ext: "Yeni dahili", linkedin: "Yeni LinkedIn", photo: "Yeni fotoğraf", lang: "Yeni dil", banner: "Yeni afiş" }
+/** Neden bu durumda, en önemlisi başta: [{ id, label, tip }] */
+export const reasonsOf = (i) => {
+  const fresh = [...new Set(i.changed.filter((k) => k !== "roleEn").map((k) => NEW[k] ?? "Yeni tasarım"))]
+  return [
+    !i.seal && ["muhursuz", "Hiç yayınlanmadı", "Bilgisi tamam, imzası hiç çıkmadı"], i.missing.includes("phone") && ["telefon", "Cep numarası yok", "Zorunlu alan boş"], i.missing.some((k) => k !== "phone") && ["alan", "Eksik alan", "Zorunlu alan boş"],
+    fresh.length > 0 && [i.changed.includes("role") ? "unvan" : "taslak", fresh[0], `Yayındaki imzada eskisi yazıyor: ${fresh.join(", ").toLocaleLowerCase("tr")}`], lateBanner(i) && ["afis", "Eski afiş", `${i.banner.title} bitti, imzasında duruyor`], i.behind > 0 && ["marka", "Eski marka", "Marka yenilendi, yayındaki imza eskisiyle çıkmış"], !darkOk(i) && ["koyu", "Koyuda kayıp", "İşaret koyu postada görünmüyor"],
+  ].filter(Boolean).map(([id, label, tip]) => ({ id, label, tip }))
+}
 export const team = memo(() => PEOPLE.map((p) => { const i = identity(p.id); return { ...i, reasons: reasonsOf(i) } }))
 /** { total, guncel, eski, eksik, rate } · ids verilirse o kapsamda ("k1,k2") */
 export const counts = memo((s, ids) => { const w = ids ? new Set(ids.split(",")) : null, l = team().filter((p) => !w || w.has(p.id)); const n = (k) => l.filter((p) => p.status === k).length; const guncel = n("guncel"); return { total: l.length, guncel, eski: n("eski"), eksik: n("eksik"), rate: l.length ? guncel / l.length : 0 } })
@@ -83,7 +91,7 @@ const PRINT_INFO = ["name", "role", "companyId", "officeId", "mail", "phone"]
 /** Basılı karttaki eskiyen alanlar; boşsa bilgi geçerli. Kartvizit, Sor ve kişi merceği bu tek ölçütü okur */
 export const stalePrint = memo((s, id = ME.id) => { const pr = PRINTS0.get(id), was = pr && sealsOf(id).find((x) => x.no === pr.sealNo)?.content, now = contentOf(id); return was ? PRINT_INFO.filter((k) => !same(now[k], was[k])) : [] })
 /** Kişinin beş yüzeyi ve durumu: [{ id, label, state, sealNo, at }]; kart basıldığı sürümde kalır, bilgisi geçerliyse günceldir */
-export const surfacesOf = memo((s, id) => { const i = identity(id), pr = PRINTS0.get(id); return ["signature", "cover", "background", "badge", "card-front"].map((k) => { const card = k === "card-front", x = card ? pr && { no: pr.sealNo, at: pr.at, brandNo: pr.brandNo } : i.seal; return { id: k, label: card ? "Kartvizit" : surface(k).label, sealNo: x?.no ?? null, at: x?.at ?? null, state: !x ? "eksik" : card ? (stalePrint(id).length ? "eski" : "guncel") : i.status } }) })
+export const surfacesOf = memo((s, id) => { const i = identity(id), pr = PRINTS0.get(id); return ["signature", "cover", "background", "badge", "card-front"].map((k) => { const card = k === "card-front", x = card ? pr && { no: pr.sealNo, at: pr.at, brandNo: pr.brandNo } : i.seal; return { id: k, label: card ? "Kartvizit" : surface(k).label, sealNo: x?.no ?? null, at: x?.at ?? null, state: !x ? "eksik" : card ? (stalePrint(id).length ? "eski" : "guncel") : k !== "signature" && i.status === "eski" && !i.behind && !i.changed.length ? "guncel" : i.status } }) })
 export const printOf = (id) => PRINTS0.get(id) ?? null
 /** Kart okutmaları, 26 hafta: [{ d, n, saved }] */
 export const scansOf = (id) => { const r = rng(`okutma:${id}`), base = id === ME.id ? 3.2 : r.between(0.2, 1.8); return Array.from({ length: 26 }, (_, k) => { const n = Math.max(0, Math.round(base * r.between(0.2, 1.5) + (id === ME.id && [6, 14, 21].includes(k) ? r.int(7, 12) : 0))); return { d: D(-7 * (25 - k)), n, saved: Math.min(n, Math.round(n * r.between(0.3, 0.7))) } }) }

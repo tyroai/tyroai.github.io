@@ -3,8 +3,11 @@ import { PALETTES, paletteOf } from '../data/palettes';
 import { setPrefs, usePrefs } from '../lib/prefs';
 import { setTheme, useTheme } from '../lib/theme';
 import { Avatar } from './Avatar';
+import { adminLabel } from '../tyro-brand/tyroApps.js';
+import { openTyroApp } from '../tyro-brand/tyroPassage.js';
 import { Icon } from './Icons';
 import { SetRows } from './SetSeat';
+import { guide } from './Tyro';
 
 const Check = ({ on }) => <span aria-hidden="true" className="ts-pop-check">{on && <Icon name="check" size={16} />}</span>;
 export const PaletteSwatch = ({ colors }) => <span className="ts-swatch" aria-hidden="true">{colors.map((c) => <i key={c} style={{ background: c }} />)}</span>;
@@ -83,8 +86,9 @@ export function UserMenu({ rail, compact, user, onProfile, onSettings, onLogout,
               <div className="ts-pop-head">{avatar}<div><b translate="no">{user.name}</b>{user.email && <small translate="no">{user.email}</small>}</div></div>
               <hr />
               {item('user', 'Profilim', onProfile)}
+              {item('shield', adminLabel(), () => openTyroApp('admin'))}
               {item('gear', 'Ayarlar', onSettings)}
-              {compact && <SetRows />}
+              {compact && <>{item('help', 'Nasıl okunur?', guide)}<SetRows /></>}
               <hr />
               {item(dark ? 'sun' : 'moon', dark ? 'Aydınlık tema' : 'Koyu tema', () => setTheme(dark ? 'light' : 'dark'))}
               <button type="button" role="menuitem" className="ts-pop-item" data-sub="" aria-haspopup="menu" aria-expanded={sub} onPointerEnter={compact ? undefined : (e) => openSub(e.currentTarget)} onClick={(e) => openSub(e.currentTarget, e.detail === 0)}>

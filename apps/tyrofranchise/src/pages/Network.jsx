@@ -2,9 +2,9 @@
 import { useCallback, useMemo, useState } from "react"
 import { Button, go, money, num, pct, Segmented, signedPct } from "@tyro/ui"
 import { REGIONS } from "@tyro/world"
-import { board, candidatesFor, dealers, flow, provinces, setQuery, useSel, view } from "@/state/index.js"
-import { Bar, Big, Card, Dealer, Export, finder, hitsOf, More, None, Page, Person, REGION_PICK, Silhouette, Stars, Up, useLook, useSift } from "@/look/parts.jsx"
-import { Bar as Fill, Trend } from "@/look/charts.jsx"
+import { board, candidatesFor, dealers, provinces, setQuery, useSel, view } from "@/state/index.js"
+import { Bar, Big, Card, Dealer, Export, finder, hitsOf, More, None, Page, Person, Pills, REGION_PICK, Silhouette, Stars, Up, useLook, useSift } from "@/look/parts.jsx"
+import { Bar as Fill } from "@/look/charts.jsx"
 import { RegionShape, shade, Turkey } from "@/look/Turkey.jsx"
 import { pinOf } from "./Overview.jsx"
 import { PinKey } from "./Dealers.jsx"
@@ -25,7 +25,7 @@ export function Network({ query }) {
   return (
     <Page name="Ağ" sub={`${num(places.reduce((s, p) => s + p.dealers.length, 0))} bayi, ${num(places.filter((p) => !p.empty).length)} il`} looks={own ? LOOKS.slice(0, 2) : LOOKS} look={look} onLook={setLook}
       acts={<Export file="İller" rows={places} columns={[{ title: "İl", key: "name", width: 20 }, { title: "Bölge", key: "region", width: 18 }, { title: "Bayi", get: (p) => p.dealers.length, key: "n" }, { title: "Abonelik", key: "live" }, { title: "Tahsilat, 30 gün", key: "ciro", format: "#,##0" }, { title: "Boş pazar", key: "gap" }, { title: "Boş pazarın yıllık değeri", key: "worth", format: "#,##0" }]} />}
-      bar={look === "kabartma" ? null : <Bar sift={sift} find="Bayi ya da il ara" hits={hitsOf(["il", "bayi"])} picks={own ? [] : [{ ...REGION_PICK }]}>{look !== "bolgeler" && <Segmented label="Ölçü" options={SHOW} value={show.id} onChange={(v) => setQuery({ olcu: v })} />}</Bar>}>
+      bar={look === "kabartma" ? null : <Bar sift={sift} find="Bayi ya da il ara" hits={hitsOf(["il", "bayi"])} picks={own || look === "harita" ? [] : [REGION_PICK]}>{look !== "bolgeler" && <Segmented label="Ölçü" options={SHOW} value={show.id} onChange={(v) => setQuery({ olcu: v })} />}</Bar>}>
       <View {...{ sift, show, places, plate, query, own }} />
     </Page>
   )
@@ -38,15 +38,14 @@ function Flat({ sift, show, places, plate, own }) {
   const fill = (p) => { const x = by.get(p), v = x[show.id]; if (show.id === "buyume") return v == null ? "var(--fr-m0)" : v >= 0 ? mix("var(--fv-pos)", v / 0.3) : mix("var(--fv-neg)", -v / 0.12); if (show.id === "kayip") return v ? mix("var(--fv-neg)", v / top) : "var(--fr-m0)"; if (show.id === "bosluk") return v ? mix("var(--fr-p1)", v / top) : "var(--fr-m0)"; return shade((v ?? 0) / top) }
   return (
     <div className="fw-iki" style={{ "--yan": "23rem" }}>
-      <Card light="ag-harita" className="ag-kutu"><div className="ag-sahne"><Turkey fill={fill} rise={rise} tags={tags} picked={own ? ds[0]?.plate : plate} region={sift.bolge} pins={pins} onProvince={own ? undefined : pick(plate)} onPin={(id) => go(`bayiler/${id}`)} onBack={() => setQuery({ il: null, bolge: null })} tip={(p) => { const x = by.get(p); return x.empty ? `${x.name}: bayi yok, ${num(x.gap)} işletme bekliyor` : `${x.name}: ${x[show.id] == null ? "yeni" : show.f(x[show.id])}, ${num(x.dealers.length)} bayi` }} legend={["abonelik", "ciro"].includes(show.id) ? ["Az", "Çok", 0] : undefined} />{pins.length > 0 && <PinKey />}</div>{!own && <RegionStrip {...{ sift, show, places }} />}</Card>
+      <Card light="ag-harita" className="ag-kutu"><div className="ag-sahne"><Turkey fill={fill} rise={rise} tags={tags} picked={own ? ds[0]?.plate : plate} region={sift.bolge} pins={pins} onProvince={own ? undefined : pick(plate)} onPin={(id) => go(`bayiler/${id}`)} onBack={() => setQuery({ il: null, bolge: null })} tip={(p) => { const x = by.get(p); return x.empty ? `${x.name}: bayi yok, ${num(x.gap)} işletme bekliyor` : `${x.name}: ${x[show.id] == null ? "yeni" : show.f(x[show.id])}, ${num(x.dealers.length)} bayi` }} legend={["abonelik", "ciro"].includes(show.id) ? ["Az", "Çok", 0] : undefined} />{pins.length > 0 && <PinKey />}</div>{!own && <RegionStrip {...{ sift, places }} />}</Card>
       <Side {...{ sift, show, places, plate, own }} />
     </div>
   )
 }
-/** Haritanın altında bölgeler: bir bakışta karşılaştır, basınca haritada yaklaş */
-function RegionStrip({ sift, show, places }) {
-  const list = REGIONS.map((r) => { const here = places.filter((p) => p.region === r), add = (f) => here.reduce((s, p) => s + (f(p) ?? 0), 0), was = add((p) => p.list.reduce((s, d) => s + d.was, 0)), growth = was ? add((p) => p.live) / was - 1 : null; return { r, growth, n: add((p) => p.list.length), v: show.id === "buyume" ? growth : add((p) => p[show.id]) } }), top = Math.max(1e-9, ...list.map((x) => Math.abs(x.v ?? 0))), bad = show.id === "kayip"
-  return <div className="ag-yedi" role="group" aria-label="Bölgeler" data-light="bolgeler">{list.map((x) => <button key={x.r} type="button" aria-pressed={sift.bolge === x.r} onClick={() => setQuery({ bolge: sift.bolge === x.r ? null : x.r, il: null })}><small>{x.r}</small><b>{x.v == null ? "–" : show.f(x.v)}</b><Fill v={Math.abs(x.v ?? 0) / top} tone={bad || x.v < 0 ? "var(--fv-neg)" : show.id === "buyume" ? "var(--fv-pos)" : show.id === "bosluk" ? "var(--fr-p1)" : undefined} /><span>{num(x.n)} bayi{show.id !== "buyume" && <Up v={x.growth} d={0} />}</span></button>)}</div>
+/** Haritanın altında bölge hapları: basınca harita yaklaşır, liste o bölgede kalır */
+function RegionStrip({ sift, places }) {
+  return <div className="ag-haplar" data-light="bolgeler"><Pills label="Bölge" value={sift.bolge} onPick={(v) => setQuery({ bolge: v, il: null })} items={REGIONS.map((r) => ({ id: r, label: r, tip: `${num(places.filter((p) => p.region === r).reduce((s, p) => s + p.list.length, 0))} bayi` }))} /></div>
 }
 /** Bütün ağ tek sahnede: il seçilince kartı sahnenin sağında açılır, levha sola yaklaşır */
 function Deep({ sift, show, places, plate, query, own }) {
@@ -84,18 +83,23 @@ function Regions({ sift, places }) {
   const rows = useSel(board, "bayi", 90), ds = useSel(dealers), by = new Map(ds.map((d) => [d.id, d])), ok = finder(sift.q)
   const list = REGIONS.filter((r) => !sift.bolge || r === sift.bolge).map((r) => { const xs = rows.filter((x) => by.get(x.id)?.region === r), here = places.filter((p) => p.region === r), sum = (k) => xs.reduce((s, x) => s + (x[k] ?? 0), 0), n = xs.reduce((s, x) => s + x.breathN, 0), best = [...xs].sort((a, b) => b.rev - a.rev)[0]; return { r, n: here.reduce((s, p) => s + p.dealers.length, 0), live: sum("live"), growth: sum("was") ? sum("live") / sum("was") - 1 : null, rev: sum("rev"), revGrowth: sum("revWas") ? sum("rev") / sum("revWas") - 1 : null, breath: n ? xs.reduce((s, x) => s + (x.breath ?? 0) * x.breathN, 0) / n : null, empty: here.filter((p) => p.empty).length, worth: here.reduce((s, p) => s + p.worth, 0), best: best && by.get(best.id), here } }).filter((x) => ok(x.r, ...x.here.map((p) => p.name))).sort((a, b) => b.rev - a.rev)
   const top = Math.max(1, ...places.map((p) => p.live))
-  return list.length ? <div className="ag-bolgeler">{list.map((x) => <RegionCard key={x.r} x={x} top={top} />)}</div> : <Card><None onClear={sift.clear} /></Card>
+  return list.length ? <div className="ag-bolgeler">{list.map((x) => <RegionCard key={x.r} x={x} top={top} />)}{!sift.bolge && !sift.q && <EmptyCard places={places} />}</div> : <Card><None onClear={sift.clear} /></Card>
 }
 function RegionCard({ x, top }) {
-  const fl = useSel(flow, { region: x.r }), by = new Map(x.here.map((p) => [p.plate, p]))
+  const by = new Map(x.here.map((p) => [p.plate, p]))
   return (
-    <Card light={`bolge-${x.r}`} className="ag-bolge" name={x.r} side={<More onClick={() => setQuery({ gorunum: "harita", bolge: x.r, il: null })}>Haritada aç</More>}>
+    <Card light={`bolge-${x.r}`} className="ag-bolge" name={x.r} side={<More onClick={() => setQuery({ gorunum: "harita", bolge: x.r, il: null })}>{num(x.n)} bayi</More>}>
       <div className="ag-bolge-ic">
         <RegionShape region={x.r} fill={(p) => shade(by.get(p).live / top)} tip={(p) => `${by.get(p).name}: ${by.get(p).empty ? "bayi yok" : `${num(by.get(p).live)} abonelik`}`} onPick={(p) => setQuery({ gorunum: "harita", il: p })} />
-        <div className="ag-uc"><div><label>Tahsilat, 90 gün</label><Big>{money(x.rev)}</Big><Up v={x.revGrowth} d={0} /></div><div><label>Abonelik</label><Big>{num(x.live)}</Big><Up v={x.growth} d={0} /></div><div><label>Yenileme</label><Big>{x.breath == null ? "–" : pct(x.breath)}</Big></div></div>
-        <div className="ag-seyir"><Trend data={fl.slice(-13).map((m) => m.live)} w={120} h={30} tone="var(--fv-cast)" fill /><span>{num(x.n)} bayi<small>{x.empty ? `${num(x.empty)} il boş, yıllık ${money(x.worth)}` : "boş il yok"}</small></span></div>
-        {x.best && <div className="ag-bayi"><Dealer d={x.best} sub="Bölgenin birincisi" /><em>{num(x.best.live)}<small>abonelik</small></em></div>}
+        <div className="ag-uc" style={{ gridTemplateColumns: "1fr 1fr" }}><div data-tip="Son 90 gün"><label>Tahsilat</label><Big>{money(x.rev)}</Big><Up v={x.revGrowth} d={0} /></div><div><label>Abonelik</label><Big>{num(x.live)}</Big><Up v={x.growth} d={0} /></div></div>
       </div>
     </Card>
   )
+}
+/** Sekizinci kart: bayi olmayan illerin en büyükleri */
+function EmptyCard({ places }) {
+  const xs = places.filter((p) => p.empty).sort((a, b) => b.gap - a.gap)
+  return xs.length > 0 && <Card light="bolge-bos" name="Boş iller" side={<More onClick={() => setQuery({ gorunum: "harita", olcu: "bosluk" })}>{num(xs.length)} il</More>}>
+    <div className="fw-govde"><ul className="fw-sira" style={{ "--k": "auto minmax(0,1fr) auto" }}>{xs.slice(0, 4).map((p) => <li key={p.plate}><button type="button" onClick={() => setQuery({ gorunum: "harita", il: p.plate })}><Silhouette plate={p.plate} s={32} tone="var(--fr-p1)" /><span>{p.name}</span><em data-tip="Alınmamış pazarın yıllık değeri">{money(p.worth)}</em></button></li>)}</ul></div>
+  </Card>
 }

@@ -373,6 +373,17 @@ export const POST_PATCHES = [
     find: 'import { BrandText } from "@/components/brand/BrandText"',
     replace: 'import { BrandText } from "@/components/brand/BrandText"\nimport { TyroAppSwitcher } from "@/tyro-brand/TyroAppSwitcher"',
   },
+  // Kişi menüsünde tyro admin: kullanıcı, yetki, kayıt ve ayarlar. Ailedeki bütün kişi menülerinde aynı satır.
+  {
+    file: "src/components/layout/user-menu/UserMenuContent.jsx",
+    find: 'import UserCircleIcon from "@hugeicons/core-free-icons/UserCircleIcon"\n',
+    replace: 'import UserCircleIcon from "@hugeicons/core-free-icons/UserCircleIcon"\nimport UserSettings01Icon from "@hugeicons/core-free-icons/UserSettings01Icon"\nimport { adminLabel } from "@/tyro-brand/tyroApps"\nimport { openTyroApp } from "@/tyro-brand/tyroPassage"\n',
+  },
+  {
+    file: "src/components/layout/user-menu/UserMenuContent.jsx",
+    find: '          {t("user.profile")}\n        </DropdownMenuItem>\n',
+    replace: '          {t("user.profile")}\n        </DropdownMenuItem>\n        <DropdownMenuItem className={ITEM} onClick={() => openTyroApp("admin")}>\n          <HugeiconsIcon icon={UserSettings01Icon} strokeWidth={1.8} />\n          {adminLabel()}\n        </DropdownMenuItem>\n',
+  },
   // Aramada tyro uygulamaları: adla da işle de bulunur ("imza", "gemi"), yanında uygulamanın canlı çizimi
   // (demo/overlay › spotlight/spotlightApps.js ve vitrin/Vitrin.jsx › VitrinTek).
   {

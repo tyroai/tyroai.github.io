@@ -12,9 +12,10 @@ const STEP = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDo
 /**
  * id: yer anahtarı · z: masadan yükseklik (px) · ax: yatay çıpa (0 sol, .5 orta) · open: { label, run } sayfasına kapı
  * paper: kâğıt ya da metal; gece kendi ışığı yok, lambaya uzaksa kararır
+ * what: ne olduğu; adıyla birlikte ipucunda okunur · more: { label, run } ikinci kapı (kartı çevir, sıradaki ekran)
  * onTap(olay, öğe): sürüklemeden bırakıldı · onDrop(): bırakıldı, true dönerse yerini kendisi yönetir
  */
-export function Item({ id, label, z = 12, ax = 0.5, open, onTap, onDrop, light, gloss, paper, className = "", children, ...rest }) {
+export function Item({ id, label, z = 12, ax = 0.5, what, open, more, onTap, onDrop, light, gloss, paper, className = "", children, ...rest }) {
   const { lamp, spots, save, edit, fields, dark } = useDesk(), el = useRef(null), body = useRef(null), cast = useRef(null), far = useRef(null), shine = useRef(null), shade = useRef(null), it = useRef(null), press = useRef(null)
   const spot = spots[id]
   useLayoutEffect(() => {
@@ -65,10 +66,10 @@ export function Item({ id, label, z = 12, ax = 0.5, open, onTap, onDrop, light, 
     if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onTap?.(e.target) }
   }
   return (
-    <div ref={el} className={`sgm-item ${className}`} data-id={id} data-light={light} tabIndex={0} role="group" aria-label={label} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onKeyDown={key} onLostPointerCapture={up} onDragStart={(e) => e.preventDefault()} {...rest}>
+    <div ref={el} className={`sgm-item ${className}`} data-id={id} data-light={light} tabIndex={0} role="group" aria-label={label} data-tip={what ? `${label}: ${what}` : undefined} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onKeyDown={key} onLostPointerCapture={up} onDragStart={(e) => e.preventDefault()} {...rest}>
       <i ref={far} className="sgm-far" /><i ref={cast} className="sgm-cast" />
       <div ref={body} className="sgm-body">{children}{gloss && <i className="sgm-gloss"><i ref={shine} /></i>}{paper && dark && <i ref={shade} className="sgm-shade" />}<i className="sgm-rim" /><i className="sgm-echo" hidden /></div>
-      {open && <button type="button" className="sgm-go" onClick={open.run}>{open.label}<Icon of={ArrowUpRight01Icon} size={14} /></button>}
+      {open && <span className="sgm-go" data-tip=""><button type="button" onClick={open.run}>{open.label}<Icon of={ArrowUpRight01Icon} size={14} /></button>{more && <button type="button" onClick={more.run}>{more.label}</button>}</span>}
     </div>
   )
 }

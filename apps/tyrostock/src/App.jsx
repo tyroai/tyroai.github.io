@@ -8,6 +8,8 @@ import { FilterPanel } from './components/FilterPanel';
 import { Header, PageHead, Sidebar } from './components/Shell';
 import { BrandMark } from './components/Brand';
 import { LoadStage } from './components/LoadStage';
+import { Drill } from './components/Drill';
+import { DayFact, LightProvider, PageHint, Toasts } from './components/Tyro';
 import { Btn, Empty, Notices } from './components/ui';
 import { Breakdown } from './screens/Breakdown';
 import { ErpData } from './screens/ErpData';
@@ -96,13 +98,15 @@ function Shell() {
         {cover && <ErpStage />}
         <div className="ts-scroll" ref={scroll} inert={cover ? true : undefined}>
           <div className="ts-page" data-fill={FILL.has(at.id) ? '' : undefined}>
-            <PageHead page={page} bare={at.id === 'profile' || at.id === 'yardim' || page.area === 'status'} filtersOpen={filters} onFilter={() => setFilters(true)} title={home ? (name ? <>{greeting()}, <b translate="no">{name}</b></> : greeting()) : undefined} sub={home ? 'Stok yaşlandırmanın bugünkü görünümü' : SUBS[at.id]} />
-            <main className="ts-main" id="ts-main" tabIndex={-1} key={at.id}><Suspense fallback={<div className="sx-loading" role="status"><i /><i /><i /><i /><i /><i /><span className="tc-sr-only">Yükleniyor</span></div>}>{body()}</Suspense></main>
+            <PageHead page={page} bare={at.id === 'profile' || at.id === 'yardim' || page.area === 'status'} filtersOpen={filters} onFilter={() => setFilters(true)} title={home ? (name ? <>{greeting()}, <b translate="no">{name}</b></> : greeting()) : undefined} sub={home ? s.rows.length > 0 && <DayFact /> : SUBS[at.id]} />
+            <main className="ts-main" id="ts-main" tabIndex={-1} key={at.id}><PageHint page={page} /><Suspense fallback={<div className="sx-loading" role="status"><i /><i /><i /><i /><i /><i /><span className="tc-sr-only">Yükleniyor</span></div>}>{body()}</Suspense></main>
           </div>
         </div>
       </div>
       {filters && <FilterPanel allRows={at.id === 'erp'} onClose={() => setFilters(false)} />}
       <Notices />
+      <Drill />
+      <Toasts />
     </div>
   );
 }
@@ -112,7 +116,7 @@ function Gate() {
   const out = authEnabled && !auth.account;
   pinPalette(out);
   if (out && !auth.ready) return <div className="lg-boot" role="status"><BrandMark size={44} /><span className="tc-sr-only">Açılıyor</span></div>;
-  return out ? <Login busy={auth.busy} error={auth.error} ready={auth.ready} onEnter={login} /> : <StatusProvider><Shell /></StatusProvider>;
+  return out ? <Login busy={auth.busy} error={auth.error} ready={auth.ready} onEnter={login} /> : <StatusProvider><LightProvider><Shell /></LightProvider></StatusProvider>;
 }
 
 export default function App() {

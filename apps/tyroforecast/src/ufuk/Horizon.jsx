@@ -23,7 +23,7 @@ export function Horizon({ past, run, other, at, onAt, actual, back: backRaw = 60
   // Tayfın saati: önce cam gelir (s), sonra renk dalgası sağa yürür (wave)
   const clock = usePrismClock(!!prism), s = smooth(clock / 0.36), wave = Math.max(0, (clock - 0.24) / 0.76), last = useRef(null)
   if (prism) last.current = prism
-  const px = clock > 0 ? last.current : null, small = w < 600, size = small ? 64 : w > 1500 ? 150 : 128, gap = s * (small ? 126 : w > 1500 ? 290 : 236), tail = s * (small ? 82 : 116)
+  const px = clock > 0 ? last.current : null, small = w < 600, size = small ? 64 : w > 1500 ? 150 : 128, gap = s * (small ? 126 : w > 1500 ? 290 : 236), tail = s * (small ? 96 : 136)
   const [open] = useSpring([openTo], { stiffness: 210, damping: 24 })
   useEffect(() => { if (!prism) setOpen(1) }, [!prism]) // eslint-disable-line
   const back = Math.round(mix(Math.round(backRaw), Math.max(small ? 7 : 12, backRaw * 0.4), s) * 4) / 4
@@ -45,7 +45,7 @@ export function Horizon({ past, run, other, at, onAt, actual, back: backRaw = 60
     return () => cancelAnimationFrame(id)
   }, [w > 0]) // eslint-disable-line
   const orb = { x: x.ox, y: y(past.v[at - 1] ?? run.mid[0]) }
-  const roof = small ? pad.top : Math.min(pad.top, 76), rays = useMemo(() => px && h > 0 && lanesOf(px.layers, px.was, Math.min(ahead, px.layers[0].v.length), roof, base, small ? { gap: 14, min: 32 } : undefined), [px?.layers, px?.was, ahead, roof, base, small, h]) // eslint-disable-line
+  const roof = small ? pad.top : Math.min(pad.top, 76), rays = useMemo(() => px && h > 0 && lanesOf(px.layers, px.was, Math.min(ahead, px.layers[0].v.length), roof, base, small ? { gap: 14, min: 38 } : { gap: 20, min: 44 }), [px?.layers, px?.was, ahead, roof, base, small, h]) // eslint-disable-line
   const glass = px && glassOf(orb, gap, size, open, roof, base), inside = hover != null && hover >= at && hover - at < Math.min(ahead, run.mid.length)
 
   useEffect(() => {
@@ -122,7 +122,7 @@ export function Horizon({ past, run, other, at, onAt, actual, back: backRaw = 60
       {months.map((m) => <span key={+m.d} className="uf-month" data-year={m.year || undefined} style={{ left: m.x, top: base + 27 }}>{m.year ? m.d.getFullYear() : month(m.d)}</span>)}
       {w > 0 && locks.map((m) => { const a = Math.max(x(m.a), x(at)), b = Math.min(x(m.b), w - tail); return b - a > 3 && <span key={m.key} className="uf-lock" data-tip={m.label} style={{ left: a, width: b - a, top: base }} /> })}
       {w > 0 && <Stones stones={events} x={x} base={base} w={w - tail} now={at} free={!!stones?.onMove} onHover={hold} {...stones} />}
-      {rays && s > 0 && <RayEnds lanes={rays.lanes} k={rays.k} totals={px.totals} format={px.format ?? format} show={smooth((wave - 0.55) / 0.4) * smooth(open * 1.4)} focus={px.focus} onFocus={px.onFocus} width={tail} tones={TONE} space={small ? 30 : 34} />}
+      {rays && s > 0 && <RayEnds lanes={rays.lanes} k={rays.k} totals={px.totals} format={px.format ?? format} show={smooth((wave - 0.55) / 0.4) * smooth(open * 1.4)} focus={px.focus} onFocus={px.onFocus} width={tail} tones={TONE} space={small ? 37 : 42} />}
       {w > 0 && (
         <button type="button" className="uf-orb" style={{ left: orb.x, top: orb.y }} aria-label={`Tahminin çıkış noktası: ${monthYear(past.weeks[Math.min(at, past.weeks.length) - 1])}`} data-tip={onAt && at === past.v.length ? "Geçmişe sürükle" : undefined}
           onPointerDown={onAt && ((e) => { e.preventDefault(); e.currentTarget.focus({ preventScroll: true }); hideTip(); drag.current = { x: e.clientX, at }; e.currentTarget.setPointerCapture(e.pointerId) })} onPointerMove={onAt && move} onPointerUp={drop} onPointerCancel={drop} onDoubleClick={() => onAt?.(past.v.length)}

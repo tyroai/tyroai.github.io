@@ -2,6 +2,7 @@ import { MEASURE } from '../demoSets';
 import { useMemo, useState } from 'react';
 import { fN } from '../lib/format';
 import { notify } from '../lib/notify';
+import { drill } from '../lib/drill';
 import { useStock } from '../lib/store';
 import { exportSheet, today } from '../lib/xlsx';
 import { usePrefs } from '../lib/prefs';
@@ -27,7 +28,7 @@ export function StockReport() {
       <header className="cd-tablebar"><div><h2>Şirket, tesis ve ambar</h2><span role="status">{fN(list.length)} kayıt{list.length !== all.length && ` / ${fN(all.length)}`}</span></div><div className="cd-tabletools"><SearchField value={q} onChange={(v) => { setQ(v); setPage(0); }} placeholder="Raporda ara" /><Btn icon="xls" disabled={!list.length} onClick={save}>Excel</Btn></div></header>
       <div className="sx-tablewrap" data-grow=""><table className="cd-table cx-pin">
         <thead><tr {...cols.row}>{cols.order.map((k) => <SortTh key={k} {...cols.th(k)} k={k} num={Boolean(COLS[k][2])} sort={sort} onSort={(s) => { setSort(s); setPage(0); }}>{COLS[k][0]}</SortTh>)}</tr></thead>
-        <tbody>{list.slice(at * pageSize, (at + 1) * pageSize).map((g) => <tr key={g.key}>{cols.order.map((k) => (k === 'q' ? <td key={k} data-num=""><b>{fN(g.q)}</b></td> : k === 'v' ? <td key={k} data-num="">${fN(g.v)}</td> : <td key={k} data-code={CODES.has(k) ? '' : undefined}>{g[k]}</td>))}</tr>)}{!list.length && <tr><td colSpan={8} className="cd-none">Aramayla eşleşen kayıt yok</td></tr>}</tbody>
+        <tbody>{list.slice(at * pageSize, (at + 1) * pageSize).map((g) => <tr key={g.key} data-go="" onClick={() => drill({ type: 'facility', id: g.tk })}>{cols.order.map((k) => (k === 'q' ? <td key={k} data-num=""><b>{fN(g.q)}</b></td> : k === 'v' ? <td key={k} data-num="">${fN(g.v)}</td> : <td key={k} data-code={CODES.has(k) ? '' : undefined}>{k === 'tn' ? <button type="button">{g[k]}</button> : g[k]}</td>))}</tr>)}{!list.length && <tr><td colSpan={8} className="cd-none">Aramayla eşleşen kayıt yok</td></tr>}</tbody>
         <tfoot><tr>{cols.order.map((k) => (k === 'q' ? <td key={k} data-num=""><b>{fN(tq)}</b></td> : k === 'v' ? <td key={k} data-num=""><b>${fN(tv)}</b></td> : <td key={k}>{k === lead ? 'Toplam' : ''}</td>))}</tr></tfoot>
       </table></div>
       <Pager page={at} pages={pages} total={list.length} size={pageSize} onPage={setPage}><ColumnNote cols={cols} /></Pager>

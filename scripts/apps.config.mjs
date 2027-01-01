@@ -2,7 +2,7 @@
 // `tyroai.github.io/<kimlik>/` yolunda yayınlanır. Elle yazılanlar `demo/apps/<kimlik>/overlay` altında.
 /** Kaynağı bu depoda olan uygulamalar: `apps/<kimlik>/src` elle yazılır, ortak kiti (`packages/tyro-ui`) ve
  *  kurgusal dünyayı (`packages/tyro-world`) kullanır. `sync:app` bunlara dokunmaz. */
-export const NATIVE_APPS = ["tyroforecast", "tyrosign", "tyroproject", "tyrofranchise"]
+export const NATIVE_APPS = ["tyroforecast", "tyrosign", "tyroproject", "tyrofranchise", "tyroadmin"]
 
 /**
  * tyro Trade: kaynağın sabit tablosu (yetki seçenekleri, segment ve gider kodları, limanlar, kur çiftleri)

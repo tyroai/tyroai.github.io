@@ -1,6 +1,6 @@
 // Hedef tahtası: sarılmış hasır, merkezde küre. Yatay: hep fazla mı hep eksik mi (düzelir). Dikey: dağınıklık (düzelmez), iyileşiyorsa yukarı.
 import { clamp } from "@tyro/ui"
-import { alpha, light2d, smooth } from "../ufuk/paint.js"
+import { alpha, smooth } from "../ufuk/paint.js"
 
 export const EDGE = 0.17
 const bow = (e) => Math.min(1, e / EDGE) ** 0.78
@@ -40,7 +40,7 @@ export function paintBoard({ g, w, h, cx, cy, R, dark, c, reveal }) {
   for (let r = 7, k = 0; r < R * 1.07; r += 4.6, k++) { const n = Math.max(8, Math.round((TAU * r) / 21)); for (let i = 0; i < n; i++) { const a = ((i + (k % 2) / 2) / n) * TAU, a2 = a + 3.2 / r; g.moveTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r); g.lineTo(cx + Math.cos(a2) * (r + 4.6), cy + Math.sin(a2) * (r + 4.6)) } } g.stroke(); g.restore()
   for (const e of [0.02, 0.05, 0.1, 0.15]) { g.strokeStyle = `rgba(${tone},${dark ? 0.24 : 0.3})`; g.lineWidth = e === 0.05 ? 1.6 : 1; disc(g, cx, cy, radiusOf(e) * R); g.stroke() }
   g.strokeStyle = dark ? "rgba(255,255,255,.16)" : "rgba(255,255,255,.95)"; g.lineWidth = 1.5; g.beginPath(); g.arc(cx, cy, R * 1.063, Math.PI * 0.95, Math.PI * 1.6); g.stroke()
-  g.save(); g.globalAlpha = reveal; g.font = `480 10.5px ${c.font}`; g.textAlign = "center"; g.fillStyle = dark ? "rgba(255,255,255,.5)" : "rgba(50,36,16,.6)"
+  g.save(); g.globalAlpha = reveal; g.font = `520 12px ${c.font}`; g.textAlign = "center"; g.fillStyle = dark ? "rgba(255,255,255,.5)" : "rgba(50,36,16,.6)"
   for (const e of [0.05, 0.1, 0.15]) g.fillText(`%${Math.round(e * 100)}`, cx + Math.cos(-0.785) * radiusOf(e) * R, cy + Math.sin(-0.785) * radiusOf(e) * R + 3)
   g.restore()
 }

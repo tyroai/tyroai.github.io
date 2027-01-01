@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react"
 import { clamp, isCalm } from "@tyro/ui"
 
 /** Tayfın saati: açılınca 0 → 1, kapanınca geri. Yarıda dönebilir; sakin harekette doğrudan sona gider */
-export function usePrismClock(on, up = 2100, down = 800) {
+export function usePrismClock(on, up = 1500, down = 800) {
   const t = useRef(0), [, force] = useState(0)
   useEffect(() => {
     if (isCalm()) { t.current = on ? 1 : 0; force((n) => n + 1); return undefined }
@@ -59,6 +59,8 @@ export function Prism({ glass, show, open, onOpen, onClose }) {
 export function RayEnds({ lanes, k, totals, format, show, focus, onFocus, width, tones, space }) {
   const at = [], n = lanes[0].v.length - 1
   lanes.forEach((l, i) => { const y = l.key === "duzey" ? l.y - (l.up * k) / 2 : l.y - (l.v[n] * k) / 2; at.push(i ? Math.min(y, at[i - 1] - space) : y) })
+  // Yukarı taşan dizi aşağı itilir: adlar birbirine değmez, kenara da yapışmaz
+  for (let i = at.length - 1, min = space / 2; i >= 0 && at[i] < min; i--) { at[i] = min; min += space }
   return lanes.map((l, i) => (
     <button key={l.key} type="button" className="uf-ray" aria-pressed={focus === l.key} data-quiet={(focus && focus !== l.key) || undefined} style={{ top: at[i], width, opacity: show * (focus && focus !== l.key ? 0.45 : 1), "--tone": tones[l.key], transitionDelay: `${i * 40}ms` }} onClick={() => onFocus(focus === l.key ? null : l.key)}>
       <span>{l.label}</span><b>{l.key !== "duzey" && totals[l.key] > 0 ? "+" : ""}{format(totals[l.key])}</b>

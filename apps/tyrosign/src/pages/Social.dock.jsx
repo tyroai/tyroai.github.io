@@ -1,17 +1,13 @@
-// Dok: sekiz sanat ailesi, palet damlaları ve zar. Zar yeni bir tohum atar; aynı tohum her zaman aynı eseri verir.
+// Dok: sekiz sanat ailesi ve zar. Zar yeni bir tohum atar; aynı tohum her zaman aynı eseri verir.
 import { useRef, useState } from "react"
 import { hash, useCalm } from "@tyro/ui"
 import { Art, ARTS } from "../art/index.jsx"
-import { PALETTES, pal } from "../brand/index.js"
 import { surface } from "../state/index.js"
 import { roving } from "./Card.rack.jsx"
 import { KINDS } from "./Social.world.js"
 
 export function Arts({ art, seed, palette, dark, onPick }) {
   return <div className="sgs-arts" role="radiogroup" aria-label="Sanat" data-light="sanatlar" onKeyDown={roving(ARTS.map((a) => a.id), art, onPick)}>{ARTS.map((a) => <button key={a.id} type="button" role="radio" aria-checked={art === a.id} aria-label={a.label} data-tip={a.label} tabIndex={art === a.id || (!art && a.id === ARTS[0].id) ? 0 : -1} onClick={() => onPick(a.id)}><Art kind={a.id} seed={seed} palette={palette} dark={dark} /></button>)}</div>
-}
-export function Drops({ palette, dark, onPick }) {
-  return <div className="sgs-drops" role="radiogroup" aria-label="Palet" onKeyDown={roving(PALETTES.map((p) => p.id), palette, onPick)}>{PALETTES.map((p) => { const c = pal(p.id, dark); return <button key={p.id} type="button" role="radio" aria-checked={palette === p.id} aria-label={p.label} data-tip={p.label} tabIndex={palette === p.id || (!palette && p.id === "muhur") ? 0 : -1} onClick={() => onPick(p.id)}><i style={{ "--c": c.accent, "--d": c.second }} /></button> })}</div>
 }
 const PIPS = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] }, TURN = { 1: [0, 0], 2: [0, -90], 3: [-90, 0], 4: [90, 0], 5: [0, 90], 6: [0, 180] }
 /** Zar: basınca yuvarlanır, tohumun yüzünde durur */

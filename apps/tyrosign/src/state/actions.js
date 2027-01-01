@@ -64,6 +64,14 @@ export function sealPeople(ids, reason = "Toplu yenileme") {
   const done = ids.filter((id) => !identity(id).missing.length), skipped = ids.filter((id) => !done.includes(id))
   return { done, skipped, undo: done.length ? change(`${done.length} kişi mühürlendi`, (s) => each(s, done, (a, id) => press(a, id, reason, contentOf(id)))) : null }
 }
+/** İmzayı güncel yap: süresi geçen afişi yenisine geçirir ve yeni hâlini yayına alır, tek adımda geri alınır. Zorunlu alanı boş olan atlanır → { done, skipped, undo } */
+export function refresh(ids) {
+  const done = ids.filter((id) => !identity(id).missing.length), from = store.get(), late = new Set(done.filter((id) => lateBanner(identity(id))))
+  if (!done.length) return { done, skipped: ids, undo: null }
+  store.set((s) => each(s, done, (a, id) => (late.has(id) ? put(a, id, "design", { banner: "auto" }) : a)))
+  const content = new Map(done.map((id) => [id, contentOf(id)]))
+  return { done, skipped: ids.filter((id) => !done.includes(id)), undo: change(`${done.length} imza güncellendi`, (s) => each(s, done, (a, id) => press(a, id, late.has(id) ? "Yeni afiş" : "Yeni sürüm", content.get(id))), from) }
+}
 const spread2 = (c) => [Object.fromEntries(FIELD_KEYS.map((k) => [k, c[k]])), Object.fromEntries(DESIGN_KEYS.map((k) => [k, c[k]]))]
 /** Eski mührün içeriğini yeni mühür olarak yayımla → { no, undo } */
 export function revertTo(id, no) {
@@ -103,9 +111,6 @@ export const remindedAt = (id) => store.get().reminded[id] ?? null
 
 // ── Kampanya ──
 export const setCampaign = (id, patch, label = "Afiş değişti") => change(label, (s) => ({ ...s, campaigns: { ...s.campaigns, [id]: { ...s.campaigns[id], ...patch } } }))
-/** Sürükleme sırasında (geçmişsiz); bırakınca setCampaign çağır, `from` = sürükleme başındaki store.get() */
-export const dragCampaign = (id, patch) => store.set((s) => ({ ...s, campaigns: { ...s.campaigns, [id]: { ...s.campaigns[id], ...patch } } }))
-export const dropCampaign = (id, patch, from) => change("Tarih değişti", (s) => ({ ...s, campaigns: { ...s.campaigns, [id]: { ...s.campaigns[id], ...patch } } }), from)
 /** → { id, undo } */
 export function addCampaign(c = {}) {
   const n = new Date(T), id = c.id ?? `afis-${Date.now().toString(36)}`, at = (k) => iso(new Date(n.getFullYear(), n.getMonth(), n.getDate() + k))

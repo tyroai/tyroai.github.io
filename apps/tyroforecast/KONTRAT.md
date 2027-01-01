@@ -13,16 +13,29 @@ Toplamlar hücrelerin (ürün × bölge) toplamıdır: ürünler, aileler, bölg
 | dünya | `state/{store,world,exam,stories,wheel,hooks,format,seek,index}.js`, `ufuk/{calendar,data,model}.js` | |
 | veri setleri | `src/sets/{sets,index}.js`; hangi setin açık olduğu `@tyro/world/datasets.js` | |
 
-Sayfa `export default` bileşen verir, CSS'ini kendisi içe aktarır, prop almaz. Her sayfa `<Page name looks look onLook acts bar>` ile kurulur: başlık, işler, **Görünüm** düğmesi (hep sağ üst), altında arama ve süzgeçler.
+Sayfa `export default` bileşen verir, CSS'ini kendisi içe aktarır, prop almaz. Her sayfa `<Page flow name looks look onLook acts bar hint>` ile kurulur: başlık, işler, **Görünüm** düğmesi (hep sağ üst), altında arama ve süzgeçler, TYRO önerisi.
+
+## Sayfanın kurulumu
+- Bütün görünümler **aşağı akar** (`flow`). İlk ekran soruyu cevaplar (rakam ve ana çizim), ayrıntı altta `<Section>` bölümlerindedir. Kartın içi kaymaz; yalnız on iki aylık tablolar (Defter, Isı tablosu, Nedenler › Tablo) dar ekranda yana kayar.
+- Uzun liste 5-8 kayıtla açılır, altındaki **Hepsi** kalanını getirir. Sayfada tek siyah düğme (`kind="ink"`) vardır.
+- `<Hint of={useHints("plan")} />`: küredeki ipuçlarından bu sayfaya düşen. Hangi sayfada hangisi: `insights.jsx` içindeki `HERE`. Aynı iş sayfada zaten listedeyse ipucu orada gösterilmez (Hedefe yol, Onay masası, Doğruluk › Tahmin ve gerçek, Denge). `see: true` olan öneri işi yapıp sonucun göründüğü görünüme götürür.
+- `hop("ufuk", "pano", "aylar", { ay })`: aynı sayfada başka görünüme tıklayarak geçiş; geri tuşu kalınan görünüme döner. Görünüm düğmesi adresi yerinde değiştirir.
+- `scopeOf(sel)`: seçimi adres parametresine çevirir, başka sayfaya süzgeçle geçerken kullan.
+- `<Table>` kitin tablosudur; sütuna `tel: "46%"` verilirse telefonda yalnız o sütunlar kalır ve tablo yana kaymaz.
+- `<Tens v={0.28} />` on parçalı ihtimal çubuğu · `<Line flag={{ at, text }} />` eksene bağlı küçük etiket · `inMonth(tarih)` ("Şubat'ta") · `.fv-tamam` yeşil "planda" etiketi.
+
+## Tıklama zinciri
+Özet rakamı → ilgili sayfa ya da süzülmüş liste → aile, ay, bölge → ürün merceği → tek ana iş. Bölge adı bölgenin ürünlerini açar. Aile satırı Genel bakış'ta süzgeç olur, Isı tablosu'nda ürünlerini açar.
+Mercek sırası: çizim, durum, rakam ve neden cümlesi; geçen yıl ve tahmin çizgisi; **Bölgeler, Fiyat, Mevsim, Neden** sekmeleri; takvimdekiler. Alttaki siyah düğme ürünün bugünkü işidir: sapan tahmin (`Tahmini düzelt`), belirsiz talep (`Temkinli al`), yoksa `Kampanya kur`; gerileme sapmadan büyükse önce kampanya.
 
 ## Adresler
 | Sayfa | `?gorunum=` | Kendi süzgeci |
 |---|---|---|
-| `#/ufuk` Genel bakış | `pano` · `aylar` · `yol` | |
+| `#/ufuk` Genel bakış | `pano` · `aylar` · `yol` | `?ay=2027-02` Ay ay'da açık ay |
 | `#/urunler` | `liste` · `raf` · `harita` | durum, sıralama |
 | `#/nedenler` | `tayf` · `aylar` · `tablo` | |
 | `#/mevsim` | `isi` · `saat` · `takvim` | zirve ayı |
-| `#/senaryolar` | `yan` · `deneme` · `cetvel` | `?sec=bahar` masaya o senaryoyu koyar |
+| `#/senaryolar` | `yan` · `deneme` · `cetvel` | `?sec=bahar`: Yan yana ve Cetvel'de nedeni açılan, masada denenen senaryo |
 | `#/plan` | `defter` · `kart` · `onay` | `?ay=2027-05`, `?goster=acik|elle` |
 | `#/isabet` Doğruluk | `tahta` · `karsi` · `denge` | `?sec=<kod>`, `?sapma=duzelt|fazla|eksik`, `?sinav=0…5` |
 
@@ -89,7 +102,7 @@ Durum: `store.use((s) => s.scenarios)`:
 Olay `{ id: "kampanya-bahar", kind, name: "Bahar cephesi", family: "Dış Cephe", date: "2027-04-05", len: 3, pct: 0.08, by }` · Senaryo `{ id: "bahar", name, levers: { fiyat: -0.02, kur: 0, buyume: 0.02, kampanya: 5 }, extra: [olay], by, made, ready }` · Hücre `cells["2027-04|Dış Cephe"] = { k: 0.95, why: "Rakip girdi", by: "Hakan Soylu", at }`
 
 ## Işık hedefleri (`data-light` ya da `lightTarget`; içgörüler bunları arar, koymak zorunlu)
-`ay` · `ay-<…>` · `ay-<…>-<…>` · `cark` · `defter` · `esneklik` · `gelecek` · `gorunum` · `harita` · `hazirlik` · `hedef` · `is-<…>` · `isik-<…>` · `isler` · `kollar` · `liste` · `neden-<…>` · `nedenler` · `olay-<…>` · `one-cikan` · `ozet` · `raf` · `rakam` · `senaryolar` · `sinavlar` · `siralama` · `tayf` · `ufuk` · `urun-<…>` · `yillar` · `zincir`
+`ay` · `ay-<…>` · `ay-<…>-<…>` · `cark` · `defter` · `esneklik` (merceğin Fiyat sekmesi açıkken) · `gelecek` · `gorunum` · `harita` · `hazirlik` · `hedef` · `is-<…>` · `isik-<…>` · `isler` · `kollar` · `liste` · `neden-<…>` · `nedenler` · `olay-<…>` · `one-cikan` · `ozet` · `raf` · `rakam` · `senaryolar` · `sinavlar` · `siralama` · `tayf` · `ufuk` · `urun-<…>` · `yillar` · `zincir`
 
 **Nasıl okunur?** `tourOf(sayfa, w, görünüm)`: her görünümün kendi turu vardır (`isabet.tahta`), sonuna ortak "Görünüm" adımı eklenir. Adım başına bir cümle, en çok 12 sözcük.
 
@@ -98,13 +111,14 @@ Olay `{ id: "kampanya-bahar", kind, name: "Bahar cephesi", family: "Dış Cephe"
 - **Önce anlaşılır**: eksenin adı ve birimi yazar, grafiğin yanında aynı veri sıralanan bir listede durur. Bir ekranda tek büyük çizim.
 - **Ürün çizimi** (`Pic`): şekli ürün grubundan, rengi aileden gelir; listede, haritada ve kartta aynıdır.
 - **Nedenler**: ışın bir nedendir, yukarı giden artırır. Neden seçilince yalnız onun ışını yanar; üstteki cümle sonucu tek satırda söyler.
-- **Isı tablosu**: renk satırın kendi ortalamasına göredir; çerçeveli hücre zirve aydır.
+- **Isı tablosu**: renk satırın kendi ortalamasına göredir; çerçeveli hücre zirve aydır. Rakam yalnız zirvede ve dipte yazar, ötekiler üstüne gelince.
+- **Neden bu sonuç?** (Senaryolar): plandan farkı ayar ayar toplar (`stepsOf`), yanında en çok etkilenen ürünler durur.
 - **Tahta**: ok bir ürün, sağ fazla sol eksik tahmin, orta gerçek. Turuncu ok kolay düzelir; ortaya çekilebilir ya da "Düzelt".
 - **Senaryo rengi** üç görünümde de aynıdır (`--sn-1…5`).
 - Zemin düz, hale ve renk dağılımı yok.
 
 ## Dar ekran
-- 1320 px: arama kısalır, tablo aralıkları daralır, "en iyi" yalnız işarettir. 1020 px: yan yana kartlar alt alta gelir, sayfa aşağı uzar. 760 px: Görünüm düğmesi tam satır, süzgeçler yana kayar, tabloların ilk sütunu sabit durur.
+- 1320 px: arama kısalır, tablo aralıkları daralır, "en iyi" yalnız işarettir. 1020 px: yan yana kartlar alt alta gelir, sayfa aşağı uzar. 760 px: Görünüm düğmesi tam satır, süzgeçler yana kayar, tablolar iki üç sütuna iner, işlerin düğmesi adın altına geçer; düğmeler en az 36 px.
 - Ay adları sığmazsa tek harfe iner. Telefonda veri seti menüdedir.
 - **Parmak**: çizime dokununca kutu açılır ve durur, ikinci dokunuş kapatır.
 
@@ -114,3 +128,5 @@ Olay `{ id: "kampanya-bahar", kind, name: "Bahar cephesi", family: "Dış Cephe"
 - Hedef, geçen yılın bayram takvimiyle dağıtıldı: Şubat'taki açık Ramazan'ın öne gelmesindendir, `followCalendar()` düzeltir.
 - Küre geçmişteyken kahraman rakam ve alt satırı sınava döner: `exam(...).sum.tahmin`, yanında `isabet`; `total()` aralığı ve geçen yıl farkı o sırada gösterilmez (yer tutucuda bu eksik, ufuk paketi yapar). `sum` yalnız gerçeği bilinen haftaları toplar.
 - Bildirimler üst üste gelirse her "Geri al" yalnız kendi işini geri alır.
+- Çizimdeki düğme açılan karta bağlanıyorsa (`Takvim`) çizim içinde bileşen tanımlama: her çizimde yeniden kurulur, kart yerini kaybeder.
+- Uygulamanın otomatik testi yok; bütün görünümler tarayıcıda gezilerek denetlenir.

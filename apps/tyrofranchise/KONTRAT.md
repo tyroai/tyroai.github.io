@@ -53,15 +53,20 @@ Her görünüm, süzgeç ve ayrıntı adresten açılır: `#/<sayfa>?gorunum=…
 | `hakedis` Hakediş | `tablo` · `adimlar` · `dokum` |
 | `tahsilat` Tahsilat | `liste` · `aylar` · `gunler` |
 
-Süzgeç anahtarları `look/parts.jsx` içindeki `KEYS` listesindedir; "Temizle" yalnız onları siler.
+Süzgeç anahtarları `state/route.js` içindeki listededir; "Temizle" yalnız onları siler. Takvimdeyken Yenileme şeridine basmak listeyi o süzgeçle açar.
 
 ## Işık hedefleri
 Ekrandaki `data-light` adları; tur (`state/tour.jsx`) ve öneriler (`state/insights.jsx`) bunları kullanır. Her görünümün hedefi kendi kartındadır (`liste`, `takvim`, `hakedis-dokum`, `tahsilat-ay`…), ortaklar `suzgec`, `gorunum`, `ozet`, `olculer`, `sekmeler`, satırlar `row-<id>`. Kabartma kendisi çizer: `ag-harita`, `ag-zaman`, `bayi-<id>`, `il-<plaka>`.
 
 ## Ekran kuralları
-- **İskelet ortak**: sayfa `Page` (ad, üç görünüm, işler, süzgeç) + `Card`; kit `@tyro/ui/look.jsx`, bu uygulamanın parçaları `look/parts.jsx`, iş masası parçaları (`Strip, Lanes, PickBar, usePicks`) `look/desk.jsx`, grafikler `look/charts.jsx`, harita `look/Turkey.jsx`. Canlı levha `network/Relief.jsx` iki yerde durur: Ağ'da sahne (`network/Kabartma.jsx`), Genel bakış'ta kart (`network/Inset.jsx`, `inset`: teker ve dikey parmak sayfanındır, ekrana gelmeden kurulmaz). Ortak veri ve bakış kutuları `network/shared.js`.
+- **İskelet ortak**: sayfa `Page` (ad, üç görünüm, işler, süzgeç, `hint`) + `Card`; akan sayfa `flow` + `Section`. Kit `@tyro/ui/look.jsx` ve `@tyro/ui/work.jsx`, bu uygulamanın parçaları `look/parts.jsx`, ortak tablolar `look/tables.jsx`, yapılacak işler `look/jobs.jsx`, düz harita `look/Turkey.jsx`. Canlı levha `network/Relief.jsx` iki yerde durur: Ağ'da sahne (`network/Kabartma.jsx`), Genel bakış'ta kart (`network/Inset.jsx`, `inset`: teker ve dikey parmak sayfanındır, ekrana gelmeden kurulmaz). Ortak veri ve bakış kutuları `network/shared.js`.
+- **Sayfada en çok**: 4 özet kutusu (Yenileme şeridi 5), 3 açık süzgeç (`Bar picks`; kalanı `more` ile "Daha fazla süzgeç" açılırında, seçilince satıra çıkar), 7 tablo kolonu, 1 öneri. Ayrıntı satırın merceğinde ya da sayfasındadır. En küçük yazı 12 piksel.
+- **Öneri**: `useHint("nabiz", "sozlesme")` → `[şerit, şeritteki işin id'si]`. Şeritteki iş aynı sayfanın listesinde yazılmaz; düğmesi `state/insights.jsx`'teki eylemi yapar ve geri alınır.
+- **Her rakam bir yere gider**: özet kutusu süzülmüş listeyi, aylık grafikte ay o ayın tahsilatını, ad kendi sayfasını açar. Ayrıntı sayfasında önce görsel, sonra en çok 5 ölçü, tek koyu düğme.
+- **Aynı rakam her yerde aynı**: menüdeki Yenileme = `late`, Hakediş = `payoutTotals().waiting` (şeritte "Onayını bekliyor", adımlarda "Onayında"); "N onayla" ise `payoutDesk().ready`, yani itirazı ve sıra dışı iadesi olmayanlar.
 - **Görünüm değişince süzgeç kalır.** Rakam şeridindeki kutu aynı zamanda süzgeçtir, ikinci basış kaldırır.
-- **Çok kayıt**: tablo kaydırdıkça gelir, kolon 14 kartla başlar ve "n kayıt daha" der, harita noktaları kümelenir. Dar ekranda sütun ezilmez: `Table min={rem}`.
+- **Çok kayıt**: tablo kaydırdıkça gelir, kolon en çok ilgi isteyen 5 kartla başlar ve "n kayıt daha" der, ok bütün listeyi açar; harita noktaları kümelenir. Yan listeler 5-10 satırdır, altında "hepsi" bağlantısı durur.
+- **Telefon**: tablo yana kaymaz; `Table tel={["name","net","status"]}` yazılan üç kolonu (ve seçim kutusunu) gösterir, gerisi satıra basınca. Masaüstünde sütun ezilmez: `min={rem}`. Basılan her şey en az 40 piksel.
 - **Her iş geri alınır**: eylem geri alma işlevi döndürür, bildirim onu taşır.
 - **Renk anlam taşır**: koyu pembe yenileme, açık pembe ilk satış, yeşil iyi, kırmızı kötü, sarı dikkat; ürün rengi yalnız ürüne aittir. Zemin düzdür.
 - **Hakediş** "N onayla" yalnız `ready`yi onaylar; itiraz ve sıra dışı iade tek tek karar ister.

@@ -10,6 +10,8 @@ import { pct, slug, tx } from "./lib/format.js"
 import { usePhone, useRoute } from "./lib/hooks.js"
 import "./look.css"
 
+export { Hint } from "./Hint.jsx"
+
 /**
  * Sayfanın görünümü: önce adres (?gorunum=), sonra en son seçilen, yoksa ilki. const useLook = lookOf(view, "ufuk")
  * view: { looks: { sayfa: görünüm } } tutan kalıcı depo. İlk görünüm tercih sayılmaz, yalnız seçilen hatırlanır.
@@ -43,19 +45,23 @@ export function Search({ value, onChange, hits, placeholder }) {
 }
 
 // ── Sayfa ──
-export function Page({ name, sub, looks, look, onLook, acts, bar, children, className = "" }) {
+/** flow: pano ve özet sayfaları aşağı akar (tek ekrana sıkıştırılmaz) · hint: TYRO'nun bu sayfadaki tek önerisi, <Hint of={…} /> */
+export function Page({ name, sub, looks, look, onLook, acts, bar, hint, flow, children, className = "" }) {
   return (
-    <div className={`fv-page ${className}`} data-yalin={bar ? undefined : ""}>
+    <div className={`fv-page ${className}`} data-akis={flow ? "" : undefined}>
       <header className="fv-head">
         <div><h2>{name}</h2>{sub && <p>{sub}</p>}</div>
         {acts && <div className="fv-acts">{acts}</div>}
         {looks && <div className="fv-view" data-light="gorunum"><span aria-hidden="true">{tx("Görünüm", "View")}</span><Segmented label={tx("Görünüm", "View")} value={look} onChange={onLook} options={looks} /></div>}
       </header>
       {bar}
+      {hint}
       <div className="fv-body">{children}</div>
     </div>
   )
 }
+/** Aşağı akan sayfada bölüm: ad, en çok bir kısa not, sağda en çok bir iş */
+export const Section = ({ name, note, side, children, light, className = "" }) => <section className={`fv-bolum ${className}`} data-light={light}><header><h3>{name}</h3>{note && <p>{note}</p>}{side && <div>{side}</div>}</header>{children}</section>
 /** Ekrandaki listeyi Excel'e verir */
 export const Export = ({ file, sheet, columns, rows }) => { const phone = usePhone(), run = async () => { await downloadXlsx(`${slug(file)}.xlsx`, [{ name: sheet ?? file.slice(0, 31), columns, rows }]); toast(tx("Liste indirildi", "List downloaded")) }; return phone ? <Button icon={FileExportIcon} tip={tx("Dışa aktar", "Export")} onClick={run} /> : <Button icon={FileExportIcon} onClick={run}>{tx("Dışa aktar", "Export")}</Button> }
 export const Card = ({ name, side, children, className = "", light, style }) => <section className={`fv-kart ${className}`} data-light={light} style={style}>{(name || side) && <header><h3>{name}</h3><div>{side}</div></header>}{children}</section>

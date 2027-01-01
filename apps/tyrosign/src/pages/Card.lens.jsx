@@ -26,7 +26,7 @@ function Burn({ deck }) {
       <path d={`${line}V${h - 30}H${pts[0][0]}Z`} fill="url(#sgkb-ink)" /><path d={line} fill="none" stroke="var(--ty-ink)" strokeWidth="2" strokeLinejoin="round" filter="url(#sgkb-soft)" />
       <path d={`M${now[0]} ${now[1]}L${x(end)} ${h - 30}`} stroke="var(--ty-light)" strokeWidth="2" strokeLinecap="round" strokeDasharray="1 6" />
       <path d={`M0 ${h - 30}H${w}`} stroke="var(--ty-line-2)" /><NowOrb x={now[0]} y={now[1]} r={8} />
-      <g fontSize="11.5" fill="var(--ty-ink-3)"><text x={pts[0][0]} y={h - 11}>{day(parseIso(deck.at))}</text><text x={pts[0][0] + 6} y={y(deck.qty) - 5}>{deck.qty}</text><text x={now[0]} y={now[1] - 15} textAnchor="middle" fill="var(--ty-ink)" fontWeight="560">{deck.left}</text><text x={w} y={h - 11} textAnchor="end" fill="var(--ty-light-ink)" fontWeight="560">{day(end)}</text></g>
+      <g fontSize="12" fill="var(--ty-ink-3)"><text x={pts[0][0]} y={h - 11}>{day(parseIso(deck.at))}</text><text x={pts[0][0] + 6} y={y(deck.qty) - 5}>{deck.qty}</text><text x={now[0]} y={now[1] - 15} textAnchor="middle" fill="var(--ty-ink)" fontWeight="560">{deck.left}</text><text x={w} y={h - 11} textAnchor="end" fill="var(--ty-light-ink)" fontWeight="560">{day(end)}</text></g>
     </svg>
   )
 }

@@ -72,7 +72,7 @@ export function pickDatasetId() {
 
 // Veri setine bağlı her şey (önbellekler, sohbet dökümü, favoriler) silinir; tercihler (tema, palet,
 // dil) ve alt uygulamaların kendi kayıtları (her set ayrı anahtarda) kalır. Set değişince sayfa baştan yüklenir: en sağlam yol.
-const KEEP = /^(tyro-(theme|palette|locale|locale-v2|word-color)|demo-|tyro(forecast|stock|sign|trade|project|franchise)\b)/
+const KEEP = /^(tyro-(theme|palette|locale|locale-v2|word-color)|demo-|tyro(forecast|stock|sign|trade|project|franchise|admin)\b)/
 
 export function switchDataset(id) {
   if (!valid(id)) return

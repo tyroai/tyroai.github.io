@@ -5,10 +5,12 @@ import ChartLineData01Icon from "@hugeicons/core-free-icons/ChartLineData01Icon"
 import DartIcon from "@hugeicons/core-free-icons/DartIcon"
 import Undo02Icon from "@hugeicons/core-free-icons/Undo02Icon"
 import WeightScaleIcon from "@hugeicons/core-free-icons/WeightScaleIcon"
-import { Button, Icon, Orb, Select, day, month, num, pct, sayUndo, toast, useKeys, usePhone, useRoute, useSize } from "@tyro/ui"
+import { Button, Icon, Select, day, month, num, pct, sayUndo, toast, useKeys, usePhone, useRoute, useSize } from "@tyro/ui"
+import { More } from "@tyro/ui/work.jsx"
 import { Pic, PicName } from "../look/Pic.jsx"
-import { Bar, Card, Export, KEY, Key, None, Page, Rows, State, Table, axis, bend, marks, useLook, useSift } from "../look/parts.jsx"
+import { Bar, Card, Export, Hint, KEY, Key, None, Page, Rows, Section, State, Table, axis, bend, marks, useLook, useSift } from "../look/parts.jsx"
 import { ALL, applyFix, applyFixes, bestFix, board, clearFix, fixesOf, fmt, lastYear, openProduct, score, store, usePlan, worldOf } from "../state/index.js"
+import { useHints } from "../state/insights.jsx"
 import { Board } from "./Accuracy.Board.jsx"
 import { radiusOf, rising } from "./Accuracy.board.js"
 import "./Accuracy.css"
@@ -26,7 +28,7 @@ const Gap = ({ v }) => <span className="s6-sap" data-t={side(v) === "dengede" ? 
 const Then = ({ f }) => <span className="s6-on"><b>{pct(f.before, 1)}</b><Icon of={ArrowRight01Icon} size={14} /><b data-y="">{pct(f.after, 1)}</b></span>
 
 export default function Accuracy() {
-  const w = usePlan(), fixed = store.use((s) => s.fixes), raw = useSift(), [look, setLook] = useLook("isabet", LOOKS), { query, go } = useRoute("ufuk"), put = (patch) => go("isabet", { ...query, ...patch }, { replace: true })
+  const w = usePlan(), fixed = store.use((s) => s.fixes), raw = useSift(), [look, setLook] = useLook("isabet", LOOKS), { query, go } = useRoute("ufuk"), put = (patch) => go("isabet", { ...query, ...patch }, { replace: true }), hints = useHints("isabet")
   const b = board(w), fixes = fixesOf(w), kind = KIND.some((k) => k.id === query.sapma) ? query.sapma : null, round = /^[0-5]$/.test(query.sinav ?? "") ? Number(query.sinav) : null, asked = query.sec ?? query.urun, on = b.rows.some((r) => r.code === asked) ? asked : null
   const sift = { ...raw, sel: { family: raw.sel.family }, clear: () => go("isabet", { gorunum: query.gorunum }, { replace: true }), dirty: !!(raw.q || raw.sel.family || kind || round != null) }
   const rows = b.rows.map((r) => { const s = score(w, { code: r.code }), q = round == null ? s : s.rounds[round], f = fixes.find((x) => x.code === r.code); return { ...r, isabet: q.isabet, sapma: q.sapma, rounds: s.rounds, can: f } })
@@ -42,20 +44,20 @@ export default function Accuracy() {
   const columns = [{ title: "Kod", key: "code" }, { title: "Ürün", key: "name", width: 34 }, { title: "Aile", key: "family", width: 18 }, { title: "İsabet", get: (r) => r.isabet, format: "0.0%" }, { title: "Sapma", get: (r) => r.sapma, format: "+0.0%;-0.0%" }, ...b.all.rounds.map((r, i) => ({ title: day(r.date), get: (x) => x.rounds[i].isabet, format: "0.0%" })).reverse()]
   const View = { tahta: Darts, karsi: Versus, denge: Scales }[look]
   return (
-    <Page name="Doğruluk" sub="Tahmin ne kadar tuttu?" looks={LOOKS} look={look} onLook={setLook} acts={<><Export file="Doğruluk" columns={columns} rows={list} />{fixes.length > 0 ? <Button kind="ink" onClick={act.all}>{fixes.length === 1 ? "Tahmini düzelt" : `${fixes.length} tahmini düzelt`}</Button> : used > 0 ? <Button icon={Undo02Icon} onClick={act.wipe}>Düzeltmeleri geri al</Button> : null}</>}
-      bar={<Bar sift={sift} show={["aile"]} months={false} unit={false} placeholder="Ürün adı ya da kod ara" onProduct={act.pick} extra={<><Select label="Sapma" all="Bütün sapmalar" options={KIND} value={kind} onChange={(v) => put({ sapma: v ?? undefined })} /><Select label="Sınav" all="Son 6 sınav" options={b.all.rounds.map((r, i) => ({ id: String(i), label: day(r.date), hint: pct(r.isabet, 1) }))} value={round == null ? null : String(round)} onChange={(v) => put({ sinav: v ?? undefined })} /></>} />}>
+    <Page flow name="Doğruluk" sub="Tahmin ne kadar tuttu?" looks={LOOKS} look={look} onLook={setLook} acts={<><Export file="Doğruluk" columns={columns} rows={list} />{fixes.length > 0 ? <Button kind="ink" onClick={act.all}>{fixes.length === 1 ? "Tahmini düzelt" : `${fixes.length} tahmini düzelt`}</Button> : used > 0 ? <Button icon={Undo02Icon} onClick={act.wipe}>Düzeltmeleri geri al</Button> : null}</>}
+      bar={<Bar sift={sift} show={["aile"]} months={false} unit={false} placeholder="Ürün adı ya da kod ara" onProduct={act.pick} extra={<><Select label="Sapma" all="Bütün sapmalar" options={KIND} value={kind} onChange={(v) => put({ sapma: v ?? undefined })} /><Select label="Sınav" all="Son 6 sınav" options={b.all.rounds.map((r, i) => ({ id: String(i), label: day(r.date), hint: pct(r.isabet, 1) }))} value={round == null ? null : String(round)} onChange={(v) => put({ sinav: v ?? undefined })} /></>} />} hint={look === "tahta" && <Hint of={hints} />}>
       <View {...{ w, b, rows, list, fixes, fixed, round, on, act, sift, exam, kind }} />
     </Page>
   )
 }
 const Fix = ({ r, act, size = "sm", kind }) => (r.can ? <Button size={size} kind={kind} onClick={(e) => { e.stopPropagation(); act.fix(r.code, r.can.push) }}>Düzelt</Button> : r.fix ? <Button size={size} kind="ghost" icon={Undo02Icon} tip="Düzeltmeyi geri al" onClick={(e) => { e.stopPropagation(); act.clear(r.code) }} /> : null)
-/** Altı sınavın boyu: en kötüsü de görünsün diye taban veriden gelir */
-const Six = ({ r, low }) => <span className="s6-alti" role="img" aria-label={`Altı sınav: ${[...r.series].reverse().map((v) => pct(v)).join(", ")}`}>{[...r.rounds].reverse().map((x) => <i key={x.at} data-tip={`${day(x.date)} · ${pct(x.isabet, 1)}`} style={{ height: `${4 + ((x.isabet - low) / (1 - low)) * 18}px`, background: `var(--ac-${grade(x.isabet)})`, boxShadow: `inset 0 2.5px 0 var(--ac-${grade(x.isabet)}i)` }} />)}</span>
-const lowest = (rows) => Math.min(...rows.flatMap((r) => r.series)) - 0.02
+/** Önce düzeltilebilenler, sonra isabeti en düşük olanlar; ilk n satır, kalanı "Hepsi" ile */
+const worstFirst = (list) => [...list].sort((a, c) => !!c.can - !!a.can || a.isabet - c.isabet)
+const Foot = ({ list, n, full, setFull }) => list.length > n && <div className="fv-foot"><span>{list.length} ürün</span><More onClick={() => setFull(!full)}>{full ? "Daha az" : "Hepsi"}</More></div>
 
 // ── Tahta ve liste ──
 function Darts({ w, rows, list, fixes, fixed, round, on, act, sift, exam, b }) {
-  const phone = usePhone(), [draft, setDraft] = useState(null), held = useRef(null), low = lowest(rows), shown = new Set(list.map((r) => r.code))
+  const phone = usePhone(), [draft, setDraft] = useState(null), held = useRef(null), [full, setFull] = useState(false), order = worstFirst(list), shown = new Set(list.map((r) => r.code))
   // Çekilen ok kendi sınavını yeniden verir: yeri gerçekten o düzeltmenin sonucudur
   const live = useMemo(() => (draft ? score(worldOf({ ...w.what, fixes: { ...fixed, [draft.code]: draft.push } }), { code: draft.code }) : null), [w, draft, fixed])
   const arrows = useMemo(() => rows.map((r) => { const q = live && draft.code === r.code ? live : r, up = rising(r.series), f = r.can; return { code: r.code, name: r.name, family: r.family, isabet: q.isabet, sapma: q.sapma, up, value: w.sums({ code: r.code }, "lira").mid, tone: f ? "isik" : r.fix ? "duzgun" : "sade", holes: r.rounds.map((x) => ({ isabet: x.isabet, sapma: x.sapma, up })), after: f && round == null ? { isabet: f.after, sapma: (1 + f.sapma) * Math.exp(f.push - r.fix) - 1, up } : undefined } }), [b, w, live, draft, round, fixes]) // eslint-disable-line
@@ -72,12 +74,12 @@ function Darts({ w, rows, list, fixes, fixed, round, on, act, sift, exam, b }) {
       <Card className="s6a-k" light="hedef">
         <div className="s6a-ust"><div><label>Genel isabet</label><strong>{pct(exam.isabet, 1)}</strong></div>{round == null && <div data-tip="Ürünlerin satışla ağırlıklı ortalaması"><label>Ürün bazında</label><strong>{pct(b.byProduct, 1)}</strong></div>}<Key items={[["Düzeltilebilir", "nokta", "var(--fv-cast)"], ["Diğer ürün", "nokta", "var(--ty-ink-4)"]]} /></div>
         <div className="s6a-th"><Board arrows={arrows} on={on} lit={shown.size < rows.length ? (a) => shown.has(a.code) : undefined} onPick={(code, keep) => act.pick(code && (keep || code !== on) ? code : null)} pull={pull} still={!!draft} phone={phone} notes={[]} round={round} /></div>
-        <div className="s6a-sec" aria-live="polite">{me ? <><Pic code={me.code} s={44} /><span><b>{me.name}</b><small>İsabet {pct(now.isabet, 1)}, {side(now.sapma) === "dengede" ? "dengede" : `${pct(Math.abs(now.sapma), 1)} ${side(now.sapma)}`}</small></span>{me.can ? <><Then f={me.can} /><Fix r={me} act={act} size={undefined} kind="light" /></> : me.fix ? <Button icon={Undo02Icon} onClick={() => act.clear(me.code)}>Düzeltmeyi geri al</Button> : best?.after - best?.before > 0.002 ? <><Then f={best} /><Button onClick={() => act.fix(me.code, best.push)}>Düzelt</Button></> : <State t="iyi">En iyi yerinde</State>}{!phone && <Button kind="ghost" onClick={() => openProduct(me.code)}>Ürünü aç</Button>}</>
-          : <><Orb size={32} /><span><b>{fixes.length ? `${fixes.length} tahmin kolayca düzelir` : "Düzeltilecek tahmin kalmadı"}</b><small>Her ok bir ürün, merkez gerçek satış</small></span>{fixes.length > 0 && <Button kind="light" onClick={act.all}>Hepsini düzelt</Button>}</>}</div>
+        <div className="s6a-sec" aria-live="polite" data-on={me ? "" : undefined}>{me ? <><Pic code={me.code} s={48} /><span><b>{me.name}</b><small>{me.can ? <Then f={me.can} /> : <>İsabet {pct(now.isabet, 1)}, {side(now.sapma) === "dengede" ? "dengede" : `${pct(Math.abs(now.sapma), 1)} ${side(now.sapma)}`}</>}</small></span>{!phone && <Button kind="ghost" size="sm" onClick={() => openProduct(me.code)}>Ürünü aç</Button>}{me.can ? <Fix r={me} act={act} size={undefined} kind="light" /> : me.fix ? <Button size="sm" icon={Undo02Icon} onClick={() => act.clear(me.code)}>Geri al</Button> : best?.after - best?.before > 0.002 ? <Button size="sm" onClick={() => act.fix(me.code, best.push)}>Düzelt</Button> : <State t="iyi">En iyi yerinde</State>}</>
+          : <p>Her ok bir ürün, merkez gerçek satış</p>}</div>
       </Card>
-      <Card name="Ürünler" light="sinavlar" side={<span className="ty-s ty-3">{list.length} ürün</span>}>{list.length ? <Table dense label="Ürünlerin isabeti" rows={list} id={(r) => r.code} picked={on} onPick={(r) => act.pick(r.code === on ? null : r.code)} sortBy={["isabet", 1]} columns={[
-        { key: "name", title: "Ürün", width: "41%", render: (r) => <PicName p={r} s={28} /> }, { key: "isabet", title: "İsabet", right: true, width: "13%", tip: "Yüzde yüz: tahmin bire bir tuttu", render: (r) => <b>{pct(r.isabet, 1)}</b> },
-        { key: "six", title: "Son 6 sınav", width: "20%", sort: false, tip: "Tahmin geçmişe dönüp yeniden denenir", render: (r) => <Six r={r} low={low} /> }, { key: "sapma", title: "Sapma", width: "26%", tip: "Gerçekten ne kadar fazla ya da eksik", render: (r) => <span className="s6-d"><Gap v={r.sapma} /><Fix r={r} act={act} /></span> }]} /> : <None onClear={sift.clear} />}</Card>
+      <Card name={fixes.length ? "Önce bunlar" : "Ürünler"} light="sinavlar">{list.length ? <><Table label="Ürünlerin isabeti" rows={full ? order : order.slice(0, 8)} id={(r) => r.code} picked={on} onPick={(r) => act.pick(r.code === on ? null : r.code)} columns={[
+        { key: "name", title: "Ürün", sort: false, width: "46%", tel: "50%", render: (r) => <PicName p={r} /> }, { key: "isabet", title: "İsabet", sort: false, right: true, width: "15%", tel: "21%", tip: "Yüzde yüz: tahmin bire bir tuttu", render: (r) => <b>{pct(r.isabet, 1)}</b> },
+        { key: "sapma", title: "Sapma", sort: false, width: "20%", tip: "Gerçekten ne kadar fazla ya da eksik", render: (r) => <Gap v={r.sapma} /> }, { key: "is", title: "", sort: false, right: true, width: "19%", tel: "29%", render: (r) => <Fix r={r} act={act} /> }]} /><Foot {...{ list, n: 8, full, setFull }} /></> : <None onClear={sift.clear} />}</Card>
     </div>
   )
 }
@@ -100,40 +102,37 @@ function Year({ w, code }) {
   )
 }
 function Versus({ w, rows, list, on, act, sift, round, b }) {
-  const pool = list.length ? list : rows, me = pool.find((r) => r.code === on) ?? [...pool].sort((a, c) => !!c.can - !!a.can || a.isabet - c.isabet)[0], year = lastYear(w, { code: me.code })
+  const pool = list.length ? list : rows, me = pool.find((r) => r.code === on) ?? worstFirst(pool)[0], year = lastYear(w, { code: me.code }), [full, setFull] = useState(false), top = useRef(null), order = [...list].sort((a, c) => a.isabet - c.isabet), pick = (r) => { act.pick(r.code); top.current?.scrollIntoView({ behavior: "smooth", block: "center" }) }
   return (
-    <div className="s6b">
-      <Card name={<span className="s3b-t"><Pic code={me.code} s={36} />{me.name}</span>} side={<Key items={[KEY.cast, KEY.past, ["Aradaki fark", "kutu", "var(--fv-band)"]]} />}>
+    <>
+      <div ref={top}><Card name={<span className="s6b-ad"><Pic code={me.code} s={40} />{me.name}</span>} side={<Key items={[KEY.cast, KEY.past, ["Aradaki fark", "kutu", "var(--fv-band)"]]} />}>
         <div className="s6b-c"><Year key={me.code} w={w} code={me.code} /><aside>
-          <div><label>Geçen yıl tahmin</label><strong>{lira(year.sum.tahmin)}</strong></div><div><label>Gerçekleşen</label><strong>{lira(year.sum.gercek)}</strong></div><div><label>Son 6 sınavda isabet</label><strong>{pct(score(w, { code: me.code }).isabet, 1)}</strong><small>{side(me.sapma) === "dengede" ? "dengede" : `${pct(Math.abs(me.sapma), 1)} ${side(me.sapma)}`}</small></div>
-          <div className="s6b-o">{me.can ? <><Orb size={26} /><span>Düzeltince {pct(me.can.after, 1)}</span></> : me.fix ? <State t="iyi">Düzeltildi</State> : null}</div>{me.can ? <Fix r={me} act={act} size={undefined} kind="light" /> : me.fix ? <Button icon={Undo02Icon} onClick={() => act.clear(me.code)}>Geri al</Button> : <Button onClick={() => openProduct(me.code)}>Ürünü aç</Button>}
+          <div><label>Geçen yıl tahmin</label><strong>{lira(year.sum.tahmin)}</strong></div><div><label>Gerçekleşen</label><strong>{lira(year.sum.gercek)}</strong></div><div><label>Son 6 sınavda isabet</label><strong>{pct(score(w, { code: me.code }).isabet, 1)}</strong><Gap v={me.sapma} /></div>
+          <div className="s6b-o">{me.can ? <><Fix r={me} act={act} size={undefined} kind="light" /><span>isabet {pct(me.can.after, 1)} olur</span></> : me.fix ? <><Button icon={Undo02Icon} onClick={() => act.clear(me.code)}>Geri al</Button><State t="iyi">Düzeltildi</State></> : <Button onClick={() => openProduct(me.code)}>Ürünü aç</Button>}</div>
         </aside></div>
-      </Card>
-      <Card name="Altı sınavda isabet" light="sinavlar" side={<Key items={[["İyi", "kutu", "var(--ac-3)"], ["Orta", "kutu", "var(--ac-1)"], ["Zayıf", "kutu", "var(--ac-0)"]]} />}>{list.length ? <Table dense label="Ürünlerin altı sınavı" rows={list} id={(r) => r.code} picked={me.code} onPick={(r) => act.pick(r.code)} sortBy={["isabet", 1]} columns={[
-        { key: "name", title: "Ürün", width: "27%", render: (r) => <PicName p={r} s={28} /> }, ...b.all.rounds.map((x, i) => ({ key: `r${i}`, title: day(x.date), width: "7.6%", get: (r) => r.rounds[i].isabet, render: (r) => <span className="s6-not" data-on={round === i || undefined} style={{ background: `var(--ac-${grade(r.rounds[i].isabet)})`, color: `var(--ac-${grade(r.rounds[i].isabet)}i)` }}>{num(r.rounds[i].isabet * 100)}</span> })).reverse(),
-        { key: "isabet", title: "İsabet", right: true, width: "10%", render: (r) => <b>{pct(r.isabet, 1)}</b> }, { key: "sapma", title: "Sapma", width: "17.4%", render: (r) => <Gap v={r.sapma} /> }]} /> : <None onClear={sift.clear} />}</Card>
-    </div>
+      </Card></div>
+      <Section name="Altı sınavda isabet" note="yüz üzerinden" light="sinavlar" side={<Key items={[["İyi", "kutu", "var(--ac-3)"], ["Orta", "kutu", "var(--ac-1)"], ["Zayıf", "kutu", "var(--ac-0)"]]} />}><Card>{list.length ? <><Table label="Ürünlerin altı sınavı" min={44} rows={full ? order : order.slice(0, 8)} id={(r) => r.code} picked={me.code} onPick={pick} columns={[
+        { key: "name", title: "Ürün", sort: false, width: "32%", render: (r) => <PicName p={r} /> }, ...b.all.rounds.map((x, i) => ({ key: `r${i}`, title: day(x.date), sort: false, width: "9.3%", render: (r) => <span className="s6-not" data-on={round === i || undefined} style={{ background: `var(--ac-${grade(r.rounds[i].isabet)})`, color: `var(--ac-${grade(r.rounds[i].isabet)}i)` }}>{num(r.rounds[i].isabet * 100)}</span> })).reverse(),
+        { key: "isabet", title: "İsabet", sort: false, right: true, width: "12.2%", render: (r) => <b>{pct(r.isabet, 1)}</b> }]} /><Foot {...{ list, n: 8, full, setFull }} /></> : <None onClear={sift.clear} />}</Card></Section>
+    </>
   )
 }
 
-// ── Denge: solda eksik, sağda fazla ──
+// ── Denge: solda eksik, sağda fazla; iki uçtan beşer ürün, aradakiler isteyince ──
 function Scales({ rows, list, fixes, act, sift, exam, b, round }) {
-  const reachOf = usePhone() ? 24 : 40, sorted = [...list].sort((a, c) => c.sapma - a.sapma), peak = Math.max(...rows.map((r) => Math.abs(r.sapma)), 0.01), floor = Math.min(0.9, ...fixes.map((f) => f.before)) - 0.06, at = (v) => `${Math.max(3, ((v - floor) / (1 - floor)) * 100)}%`, fixedRows = rows.filter((r) => r.fix)
+  const [full, setFull] = useState(false), reachOf = usePhone() ? 22 : 38, sorted = [...list].sort((a, c) => c.sapma - a.sapma), cut = !full && sorted.length > 12, peak = Math.max(...rows.map((r) => Math.abs(r.sapma)), 0.01), fixedRows = rows.filter((r) => r.fix)
+  const row = (r) => { const d = Math.abs(r.sapma) / peak; return <li key={r.code}><button type="button" aria-label={`${r.name}: ${side(r.sapma) === "dengede" ? "dengede" : `${pct(Math.abs(r.sapma), 1)} ${side(r.sapma)} tahmin`}, isabet ${pct(r.isabet, 1)}`} onClick={() => openProduct(r.code)}><Pic code={r.code} s={30} /><em>{r.name}</em><i data-t={r.sapma > 0 ? "+" : "-"}><u style={{ width: `${d * reachOf}%` }} /><b style={{ [r.sapma > 0 ? "left" : "right"]: `calc(50% + ${d * reachOf}% + .5rem)` }}>{pct(Math.abs(r.sapma), 1)}</b></i></button></li> }
   return (
-    <div className="s6c">
-      <Card name="Nerede yanılıyoruz?" light="siralama" side={<Key items={[["Eksik tahmin", "kutu", "var(--fv-less)"], ["Fazla tahmin", "kutu", "var(--fv-bar)"]]} />}>
-        {sorted.length ? <><div className="s6c-b"><span>Ürün</span><span><i>stok yetmez</i><i>stok artar</i></span><span>İsabet</span></div>
-          <ul className="s6c-l">{sorted.map((r) => { const d = Math.abs(r.sapma) / peak; return <li key={r.code} data-f={r.can ? "" : undefined}><button type="button" aria-label={`${r.name}: ${side(r.sapma) === "dengede" ? "dengede" : `${pct(Math.abs(r.sapma), 1)} ${side(r.sapma)} tahmin`}, isabet ${pct(r.isabet, 1)}`} onClick={() => openProduct(r.code)}><span><Pic code={r.code} s={24} /><em>{r.name}</em></span><i data-t={r.sapma > 0 ? "+" : "-"}><u style={{ width: `${d * reachOf}%` }} /><b style={{ [r.sapma > 0 ? "left" : "right"]: `calc(50% + ${d * reachOf}% + .5rem)` }}>{pct(Math.abs(r.sapma), 1)}</b></i><strong>{pct(r.isabet, 1)}</strong></button></li> })}</ul></> : <None onClear={sift.clear} />}
+    <div className="fv-altin s6c">
+      <Card name="Nerede yanılıyoruz?" light="siralama">
+        {sorted.length ? <><div className="s6c-b"><span><i style={{ background: "var(--fv-less)" }} />Eksik tahmin, stok yetmez</span><span>Fazla tahmin, stok artar<i style={{ background: "var(--fv-bar)" }} /></span></div>
+          <ul className="s6c-l">{(cut ? sorted.slice(0, 5) : sorted).map(row)}{cut && <li><button type="button" className="s6c-ara" onClick={() => setFull(true)}>Aradaki {sorted.length - 10} ürün</button></li>}{cut && sorted.slice(-5).map(row)}</ul>{full && <div className="fv-foot"><span>{sorted.length} ürün</span><More onClick={() => setFull(false)}>Daha az</More></div>}</> : <None onClear={sift.clear} />}
       </Card>
-      <div className="s6c-y">
-        <Card><div className="s6c-g"><div><label>Genel isabet</label><strong>{pct(exam.isabet, 1)}</strong></div>{round == null && <div data-tip="Ürünlerin satışla ağırlıklı ortalaması"><label>Ürün bazında</label><strong>{pct(b.byProduct, 1)}</strong></div>}</div></Card>
-        <Card className="s6c-f" light="isler" name={<span className="s1c-bas"><Orb size={26} />Düzeltme önerileri</span>} side={fixes.length > 0 && <span className="ty-s ty-3">{fixes.length}</span>}>
-          {fixes.map((f) => <article key={f.code}><header><Pic code={f.code} s={40} /><span><b>{f.name}</b><small><Gap v={f.sapma} /></small></span></header><div className="s6c-c"><i><u style={{ width: at(f.after) }} data-y="" /><u style={{ width: at(f.before) }} /></i></div><footer><Then f={f} /><Button size="sm" onClick={() => act.fix(f.code, f.push)}>Düzelt</Button></footer></article>)}
-          {fixedRows.map((r) => <article key={r.code} className="s6c-t"><header><Pic code={r.code} s={32} /><span><b>{r.name}</b><small>Düzeltildi, isabet {pct(r.isabet, 1)}</small></span><Fix r={r} act={act} /></header></article>)}
-          {!fixes.length && !fixedRows.length && <div className="fv-none"><span>Düzeltilecek tahmin yok</span></div>}
-          {fixes.length > 1 && <Button kind="light" size="lg" onClick={act.all}>Hepsini düzelt</Button>}
-        </Card>
-      </div>
+      <Card light="isler" name="Düzeltme önerileri">
+        <div className="s6a-ust s6c-g"><div><label>Genel isabet</label><strong>{pct(exam.isabet, 1)}</strong></div>{round == null && <div data-tip="Ürünlerin satışla ağırlıklı ortalaması"><label>Ürün bazında</label><strong>{pct(b.byProduct, 1)}</strong></div>}</div>
+        <ul className="s6c-f">{[...fixes.map((f) => ({ ...rows.find((r) => r.code === f.code), can: f })), ...fixedRows.filter((r) => !r.can)].map((r) => <li key={r.code}><button type="button" onClick={() => openProduct(r.code)}><Pic code={r.code} s={42} /><span><b>{r.name}</b>{r.can ? <Then f={r.can} /> : <small>düzeltildi, {pct(r.isabet, 1)}</small>}</span></button><Fix r={r} act={act} /></li>)}</ul>
+        {!fixes.length && !fixedRows.length && <div className="fv-none"><span>Düzeltilecek tahmin yok</span></div>}
+      </Card>
     </div>
   )
 }

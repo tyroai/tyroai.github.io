@@ -11,8 +11,8 @@ export const DEMO_CHANGELOG = [
     apps: ["forecast", "sign", "project", "franchise", "trade"],
     title: { tr: "tyro ailesi yenilendi", en: "The tyro family, redrawn" },
     body: {
-      tr: "Forecast, Sign ve Project baştan çizildi, Franchise aileye katıldı, Trade'de gemiler denizde.",
-      en: "Forecast, Sign and Project are redrawn, Franchise joins the family, and Trade's ships are at sea.",
+      tr: "Ekranlar ferahladı, Franchise aileye katıldı, Trade'in haritası üç boyutlu oldu. Yönetim paneli kişi menüsünde.",
+      en: "Screens got room to breathe, Franchise joined the family and Trade's map is now 3D. The admin panel lives in your account menu.",
     },
   },
   {

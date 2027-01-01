@@ -1,11 +1,10 @@
 // İmza: posta gözü. Küre imzaya bakar; bozuk yer varsa ışığını oraya tutar. Bıçağı çekince gece iner.
 // Düzenle açıkken imzanın her parçasına dokunulur, yanında balonu açılır; sağdaki form aynı alanların tamamıdır. Adres: #/imza · #/imza/duzenle[?sekme=renk|sira] · #/imza/<parça> · #/imza/yapistir
 import { useCallback, useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react"
+import ArrowDown01Icon from "@hugeicons/core-free-icons/ArrowDown01Icon"
 import MoreHorizontalIcon from "@hugeicons/core-free-icons/MoreHorizontalIcon"
-import Moon02Icon from "@hugeicons/core-free-icons/Moon02Icon"
 import PencilEdit02Icon from "@hugeicons/core-free-icons/PencilEdit02Icon"
-import Sun03Icon from "@hugeicons/core-free-icons/Sun03Icon"
-import { Button, Dock, isCalm, Menu, Segmented, toast, useKeys, useSize, usePhone, useTheme } from "@tyro/ui"
+import { Button, Dock, Icon, isCalm, Menu, Segmented, toast, useKeys, useSize, usePhone, useTheme } from "@tyro/ui"
 import { pal, portraitUrl } from "../brand/index.js"
 import { copySignature, downloadHtm, downloadTxt, readySignature } from "../export/clipboard.js"
 import { Bubble } from "../edit/Bubble.jsx"
@@ -87,27 +86,21 @@ export default function Signature({ parts, query, go }) {
   const save = async () => { downloadHtm(me, variant, ready.current ?? (await readySignature(me, variant))); toast(".htm indi") }
   useKeys({ c: copy, d: () => (edit ? leave() : start()), n: () => turn(), "+": () => cam.step(1), "=": () => cam.step(1), "-": () => cam.step(-1), 0: () => fit(), "[": () => step(-1), "]": () => step(1) })
 
-  // Dar yerde (telefon, mercek açıkken, küçük pencere) boy ve dil üç noktanın içine toplanır: Kopyala hep tam görünür
+  // Çubukta altı denetim: program, dil, renk, üç nokta, Düzenle, Kopyala. Boy, gece ve dosyalar üç noktada; dar yerde dil de oraya geçer
   const slim = phone || (size.w > 0 && size.w - (edge || (parts[1] === "yapistir" ? 424 : 0)) < 800), sizes = [["full", "Tam", "Tam imza"], ["reply", "Yanıt", "Yanıt imzası"]], langs = [["tr", "TR", "Türkçe"], ["en", "EN", "İngilizce"], ["both", "İkisi", "İki dilde"]]
   const dusk = (edit ? day : rest) < 0.5, turn = () => setCut(dusk ? 1 : 0), setSize = (x) => view.set((s) => ({ ...s, variant: x })), setLang = (lang) => lang !== me.lang && act(langs.find(([k]) => k === lang)[2], setDesign(me.id, { lang }))
-  const inside = slim ? [...sizes.map(([id, , label]) => ({ id, label, on: variant === id, run: () => setSize(id) })), "-", ...langs.map(([id, , label]) => ({ id, label, on: me.lang === id, run: () => setLang(id) })), "-", ...(phone ? [{ id: "gece", label: dusk ? "Yalnız gündüz" : "Yalnız gece", run: turn }, "-"] : [])] : []
+  const inside = [...sizes.map(([id, , label]) => ({ id, label, on: variant === id, run: () => setSize(id) })), "-", ...(slim ? [...langs.map(([id, , label]) => ({ id, label, on: me.lang === id, run: () => setLang(id) })), "-"] : []), { id: "gece", label: dusk ? "Gündüz göster" : "Gece göster", hint: phone ? undefined : "N", run: turn }, "-"]
   const say = (text, undo) => undo && !form && !phone && toast(text, { undo })
   const paint = <PaintDrop value={me.palette} dark={theme === "dark"} onTry={(id) => tryDesign(me.id, { palette: id })} onPick={(id, label) => act(`${label} paleti`, keepDesign(me.id, { palette: id }, `${label} paleti`))} side={phone ? "bottom" : "top"} />
   const editor = <Button kind={edit ? "ink" : "soft"} className="sgi-edit" icon={edit ? undefined : PencilEdit02Icon} aria-pressed={edit} tip={edit ? "Düzenlemeyi bitir" : "Her parçasını yerinde değiştir"} tipKey="D" onClick={edit ? leave : start}>{edit ? "Bitti" : "Düzenle"}</Button>
   const zoomer = <Zoomer className={phone ? "sgz-row" : ""} k={cam.k} onStep={cam.step} onFit={fit} />
   const dock = (
     <Dock flow={phone} label="İmza">
-      <Segmented size="sm" label="Posta gözü" value={client} options={CLIENTS} onChange={(c) => view.set((s) => ({ ...s, client: c }))} />
-      {!phone && <Button kind="ghost" icon={dusk ? Sun03Icon : Moon02Icon} tip={dusk ? "Gündüz" : "Gece"} tipKey="N" onClick={turn} />}
-      {!slim && <>
-        <hr />
-        <Segmented size="sm" label="Boy" value={variant} options={sizes.map(([id, label]) => ({ id, label }))} onChange={setSize} />
-        <hr />
-        <Segmented size="sm" label="Dil" value={me.lang} options={langs.map(([id, label]) => ({ id, label }))} onChange={setLang} />
-      </>}
+      <Menu side="top" align="start" label="Posta programı" items={CLIENTS.map((c) => ({ id: c.id, label: c.label, on: c.id === client, run: () => view.set((x) => ({ ...x, client: c.id })) }))}><Button kind="ghost" className="sgi-client" tip="Hangi posta programında görünsün">{CLIENTS.find((c) => c.id === client).label}<Icon of={ArrowDown01Icon} size={14} /></Button></Menu>
+      {!slim && <><hr /><Segmented size="sm" label="Dil" value={me.lang} options={langs.map(([id, label, tip]) => ({ id, label, tip }))} onChange={setLang} /></>}
       {!phone && <><hr />{paint}</>}
       <span className="sgi-send">
-        <Menu side="top" align="end" label={slim ? "Boy, dil ve biçim" : "Başka biçim"} items={[...inside, { id: "htm", label: ".htm indir", run: save }, { id: "txt", label: ".txt indir", run: () => { downloadTxt(me, variant); toast(".txt indi") } }, { id: "nasil", label: "Nasıl yapıştırılır", run: () => go("imza/yapistir") }]}><Button kind="ghost" icon={MoreHorizontalIcon} tip={slim ? "Boy, dil, biçim" : "Başka biçim"} /></Menu>
+        <Menu side="top" align="end" label="Öteki ayarlar" items={[...inside, { id: "htm", label: ".htm indir", run: save }, { id: "txt", label: ".txt indir", run: () => { downloadTxt(me, variant); toast(".txt indi") } }, { id: "nasil", label: "Nasıl yapıştırılır", run: () => go("imza/yapistir") }]}><Button kind="ghost" icon={MoreHorizontalIcon} tip="Tam ya da yanıt, gece, dosya indir" /></Menu>
         {!phone && !form && <span data-light="duzenle">{editor}</span>}
         <span data-light="kopyala"><Button kind="ink" data-copy="" tip="Panoya al" tipKey="C" onClick={copy}>Kopyala</Button></span>
       </span>

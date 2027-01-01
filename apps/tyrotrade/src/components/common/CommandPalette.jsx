@@ -31,7 +31,7 @@ import { canOpenRoute } from "@/access"
 import { searchPagesFor } from "@/components/layout/cbotNav"
 import { useTheme } from "@/hooks/useTheme"
 import { TyroBrandWord } from "@/tyro-brand/TyroBrand"
-import { TYRO_APPS, appHint, pageEn } from "@/tyro-brand/tyroApps"
+import { TYRO_ADMIN, appHint, openApps, pageEn } from "@/tyro-brand/tyroApps"
 import { openTyroApp } from "@/tyro-brand/tyroPassage"
 
 const PAGES = [
@@ -118,7 +118,7 @@ export function CommandPalette({ app = "trade", open, onOpenChange, onNavigate, 
         <CommandSeparator />
 
         <CommandGroup heading={pageEn() ? "Apps" : "Uygulamalar"}>
-          {TYRO_APPS.filter((a) => a.id !== "trade").map((a) => (
+          {[...openApps("trade"), TYRO_ADMIN].filter((a) => a.id !== "trade").map((a) => (
             <CommandItem key={a.id} value={`tyro ${a.word ?? "ai home"} ${a.hint} ${a.en}`} onSelect={() => { close(); openTyroApp(a.id) }}>
               <TyroBrandWord product={a.word ?? undefined} height={14} fixed={false} />
               <CommandShortcut className="truncate text-xs tracking-normal">{appHint(a)}</CommandShortcut>

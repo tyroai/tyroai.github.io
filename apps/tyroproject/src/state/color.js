@@ -9,18 +9,15 @@ export const yarn = (pr) => css(PROJECT.get(pr))
 const cache = new Map()
 let probe, dot
 /** Herhangi bir CSS rengini [r, g, b] yapar (tuval için) */
-export function rgbOf(color) {
+function rgbOf(color) {
   if (!probe) { probe = document.createElement("i"); probe.style.display = "none"; document.body.append(probe); dot = document.createElement("canvas").getContext("2d", { willReadFrequently: true }) }
   probe.style.color = color
   dot.clearRect(0, 0, 1, 1); dot.fillStyle = getComputedStyle(probe).color; dot.fillRect(0, 0, 1, 1)
   return [...dot.getImageData(0, 0, 1, 1).data].slice(0, 3)
 }
-/** Tuval renkleri: { base, hi (ışık alan üst), lo (gölgede kalan alt), rgb }. theme: useTheme()[0], değişince yeniden oku */
+/** Nakış tuvalinin rengi: { rgb }. theme: useTheme()[0], değişince yeniden oku */
 export function ink(pr, theme) {
   const k = `${pr}|${theme}`
-  if (!cache.has(k)) {
-    const c = yarn(pr), s = (x) => `rgb(${x.join(" ")})`, rgb = rgbOf(c)
-    cache.set(k, { rgb, base: s(rgb), hi: s(rgbOf(`color-mix(in oklab, ${c} 66%, white)`)), lo: s(rgbOf(`color-mix(in oklab, ${c} 72%, black)`)) })
-  }
+  if (!cache.has(k)) cache.set(k, { rgb: rgbOf(yarn(pr)) })
   return cache.get(k)
 }

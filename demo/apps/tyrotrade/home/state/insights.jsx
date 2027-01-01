@@ -1,7 +1,8 @@
 // TYRO içgörüleri: hepsi veriden hesaplanır, her biri tek gerçek eylem taşır ve geri alınır. Kararı verilen kendiliğinden düşer.
-import { useMemo } from "react"
+import { useMemo, useState } from "react"
 import { useSearchParams } from "react-router-dom"
-import { money } from "@tyro/ui"
+import { money, toast } from "@tyro/ui"
+import { Hint } from "@tyro/ui/look.jsx"
 import { bestBerth, useWatch } from "./model.js"
 import { acceptEta, extendLaycan, moveBerth, nameVessel, nudge } from "./decisions.js"
 import { draftFor } from "./drafts.js"
@@ -60,4 +61,18 @@ export function useInsights(look) {
       document.querySelector(".is-pano .p-harita")?.scrollIntoView({ block: "nearest" })
     } }))
   }, [w, drawn]) // eslint-disable-line
+}
+
+/** Çizelgede yalnız tarihle ilgili olan, panoda en değerlisi; listede satırın, akışta sahnenin kendi sözü var */
+const ABOUT = { pano: null, zaman: ["laycan", "eta", "drift"], gemiler: [], akis: [] }
+const shut = (id) => { try { return JSON.parse(localStorage.getItem("tyro-ipucu") ?? "{}")?.[id] === new Date().toISOString().slice(0, 10) } catch { return false } }
+/**
+ * Sayfanın tek önerisi: [içgörü ya da null, şerit]. Süzülmüş sevkiyatlardan biriyle ilgilidir ve bugün kapatılmamıştır.
+ * Düğme işi yapar, bildirimden ya da ⌘Z ile geri alınır. İçgörü dışarı da verilir: aynı iş listede ikinci kez durmasın.
+ */
+export function useTip(steps, look, rows) {
+  const [, again] = useState(0), ids = new Set(rows.map((s) => s.id)), only = ABOUT[look], x = steps.find((s) => ids.has(s.ship) && !shut(s.id) && (!only || only.includes(s.id.split(":")[0]))) ?? null
+  const run = () => toast(x.action.done, { undo: x.action.run() })
+  // Kit kapatmayı haber vermez: tıklamadan sonra yeniden bakılır
+  return [x, x && <div onClick={() => setTimeout(() => again((n) => n + 1))}><Hint key={x.id} of={{ ...x, action: { ...x.action, run } }} /></div>]
 }

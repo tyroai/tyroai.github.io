@@ -11,7 +11,7 @@ Gemi, konteyner, tır, demiryolu, hava (`ship box truck rail air`): 18 gemi + 17
 - Gemide süre tondan çıkar ve boşaltma bitene dek para yakar; ötekilerde süre ücretsiz gündür (`freeH`), yük **serbest kalınca** durur. Bedelin bittiği an `s.costEnd`'dir, `doneAt` değil.
 - Yük sınırda bekleyebilir: `s.at` beklenen yer (Kapıkule, Kars, Calais: `GATES`), `s.to` varış. Serbest kalınca oradan kapıya yürür.
 - Rıhtım sırası, despatch ve "Gemi akışı" yalnız gemide. Vessel Ops yalnız gemileri okur (yama: `useVesselOps.ts`, ikinci değişken `true` ise bütün türler); Projects ve Overview hepsini sayar.
-- İşaretler `marks.jsx`: `Deck` haritada kuşbakışı, `Mark` listede yandan, `ModeIcon` süzgeçte. Mercekte gemi `Hull`, ötekiler `Vehicle`; rota şeridi denizde `Route`, karada ve havada `LandRoute`.
+- İşaretler `marks.jsx`: `Deck` düz haritada kuşbakışı, `Mark` listede yandan, `ModeIcon` süzgeçte. Mercekte gemi `Hull`, ötekiler `Vehicle`; rota şeridi denizde `Route`, karada ve havada `LandRoute`.
 - Yeni kara yolu elle çizilir: `map/uret.mjs` › `LAND_WAYS`; çizilmemiş yol üretimi durdurur.
 
 ## Üç görünüm
@@ -20,13 +20,19 @@ Sağ üstteki **Görünüm** düğmesi (`views/parts.jsx` › `LOOKS`, `useLook`
 
 | `?view=` | Dosya | Ne gösterir |
 |---|---|---|
-| `pano` (ilk) | `views/Dash.jsx` + `map/SeaMap.jsx` | rakamlar, harita (süzülen yükler tek bölgedeyse oraya yaklaşır), bugün bekleyen işler, bekleme bedeli, 10 gün, pazar kârı, bekleme sırası, taşıyıcısız yük, yoldaki mal |
-| `gemiler` | `views/Ships.jsx` | durum düğmeleri, sıralanan tablo, satırda sıradaki adım |
-| `zaman` | `views/Time.jsx` | satır çizelgesi (duruma, türe, yere, pazara göre; 6 ya da 14 hafta) · "Gemi akışı" düğmesi eski sahneyi yalnız gemilerle açar (`views/Flow.jsx` → `watch/`) |
+| `pano` (ilk) | `views/Dash.jsx` + `map/SeaMap.jsx` | aşağı akar (`Page flow`): dört rakam, harita, bugün seni isteyenler (en çok 6) ve beklemenin bedeli, önümüzdeki 10 gün, para nerede |
+| `gemiler` | `views/Ships.jsx` | kartın başında tek satır: hızlı kümeler ve durum açılırı; 7 sütun, 56 px satır, son sütunda iş düğmesi ya da sakin bir söz |
+| `zaman` | `views/Time.jsx` | satır çizelgesi; tek satır kumanda (çizim, gruplama, 6 ya da 14 hafta) · "Gemi akışı" eski sahneyi yalnız gemilerle açar (`views/Flow.jsx` → `watch/`) |
 
-- Adres: `view, q, mode, market, cargo, port, stage`, mercek `v`. Süzme tek yerden: `useSift` ve `sifted`; akış da süzülmüş gemileri çizer (`WatchProvider value`).
-- Kabuk kittendir: `@tyro/ui/look.jsx` (Page, Card, Table) ve `@tyro/ui/work.jsx` (SiftBar, Pills, Kpi, Jobs). Trade'in renkleri `views/views.css` › `--fv-…`, haritanınkiler `map/map.css` › `--td-…`.
-- Harita kitaplığı yok: `map/geo.js` (Miller izdüşümü, `portAt`, `along`, `spot`), kıyı `land.json`, rotalar `routes.json`; ikisini `map/uret.mjs` üretir. Haritadaki bugünkü para `risk.soFar`'dır, öteki günler aradan hesaplanır.
+- Adres: `view, q, mode, market, cargo, port, stage`, mercek `v`, tablo sırası `sort` (`risk pl eta`). Süzme tek yerden: `useSift` ve `sifted`; akış da süzülmüş gemileri çizer (`WatchProvider value`).
+- `stage` bir aşama ya da küme olabilir (`inStage`): `canli` bitmemiş, `is` işi olan, `risk` para yakan ya da yakacak, `gec` varışı kayan. Listede kartın başında, öteki görünümlerde kapatılır etikette durur.
+- **Her rakam ve ad bir yere gider.** Panoda `jump({ stage, market, port… })` süzülmüş listeyi açar ve geçmişe yazar: geri tuşu panoya döner. Mercek de geçmişe yazılır; Esc açıldığı yere döner. Mercekteki "Benzer sevkiyatlar" süzgeci sıfırlayıp yalnız o yeri, pazarı ya da yükü gösterir (`BARE`).
+- **TYRO önerisi** (`state/insights.jsx` › `useTip`): sayfada tek şerit, kitin `Hint`'i. Panoda en değerli içgörü, çizelgede tarihle ilgili olan, listede ve akışta yok. Düğme işi yapar, bildirimden ya da ⌘Z ile geri alınır. Önerilen sevkiyat "Bugün seni isteyenler"de ikinci kez durmaz; öneri kapatılınca listeye döner.
+- **Haritada ad kuralı:** dünyada yalnız seni isteyenlerin adı ve riskteki parası yazar (en çok 7, telefonda 4; önce bugün yakan, sonra parası çok olan). Gerisi küçük işaret, adı üstüne gelince. Bölgeye yaklaşınca ya da 9'dan az sevkiyatta ötekiler ve liman adları da yer buldukça yazılır. Etiket işarete ya da başka etikete değmez; yer yoksa ince çizgiyle uzağa gider, o da yoksa yazılmaz. Liman noktasına basınca oradaki sevkiyatlar.
+- Kabuk kittendir: `@tyro/ui/look.jsx` (Page, Card, Table) ve `@tyro/ui/work.jsx` (SiftBar, Only, Kpi, Jobs). Trade'in renkleri `views/views.css` › `--fv-…`, haritanınkiler `map/map.css` › `--td-…`.
+- Harita kitaplığı yok: `map/geo.js` (Miller izdüşümü, `portAt`, `along`, `spot`), kıyı `land.json`, rotalar `routes.json`; ikisini `map/uret.mjs` üretir. Etiketteki para bugün `risk.total`'dır (listedekiyle aynı); gün kaydırılınca o güne dek yanandır.
+- İki bakış, sağ üstteki düğmeyle (`view.flat`, kalıcı): **3D** (ilk) ve **Düz**. Yer, ad, çakışma, tıklama ve klavye ikisinde de `SeaMap.jsx`te; bakış yalnız `look.js`teki `pt(x, y, z)` ve `ground(sx, sy, z)`. 3D çizim ayrı pakettir (three, sonradan iner): `scene.js` (levha, kara, yol, halka, gölge), `land3d.js` (kıyıdan gövde, dağlar, `onLand`), `models.js` (beş taşıtın parçaları). WebGL yoksa ya da düşerse harita kendiliğinden Düz'e geçer.
+- 3D'de limandaki gemi suda durur (`berth`), kara aracı karanın üstünde, uçak havada ve gölgesi yerde. Kalabalıkta itilen taşıt gerçek yerine ince çizgiyle bağlıdır. Yalnız bir şey değişince çizilir, boşta kare harcamaz.
 - Dışa aktar: `views/ExportShips.jsx` + `lens/save.js` › `saveShips`. Ekrandaki süzülmüş satırları yazar.
 - Yeni bağımlılık ve dönen çark yok. ⌘K Trade'indir, kullanma. CSS öneki: yeni ekranlar `.td-`, akış `.th-`.
 - Posta ve takvim çentiği yalnız sohbette ve telefonda durur; anasayfada üst şeritteki düğmelerdir.
@@ -39,7 +45,7 @@ Başlıktaki seçici (`overlay/…/layout/SetSeat.jsx`; telefonda kişi menüsü
 
 ```jsx
 <Watch open={id|undefined} onOpen={(id) => …} />   // watch/Watch.jsx: Stage içinde, Hero ve Dock'un arkasında
-<Voyage ship={ship|undefined} onClose={fn} />      // lens/Voyage.jsx: undefined iken kapalı
+<Voyage ship={ship|undefined} onClose={fn} onJump={({ port|market|cargo }) => …} />  // lens/Voyage.jsx: undefined iken kapalı
 <Days onOpen={(id) => …} />                        // strip/Days.jsx: sahnenin altındaki şerit
 <Risk onOpen={(id) => …} />                        // lens/Risk.jsx: kahraman rakam ve "Why?" açılımı
 ```
@@ -140,6 +146,7 @@ Safari tuvalinde `filter` yok: bulanıklığı üst üste ince biçimlerle ya da
 
 ## Işık hedefleri
 
+Görünümlerde: `gorunum suzgec turler rakam harita gun isler risk gunler para cizelge alet liste` (tur `state/tour.jsx` bunları gezer).
 `watch-hero`, `watch-stage` (Home) · `watch-days` (strip) · **`ship:<id>`** (watch; içgörüler bunu aydınlatır: tuvalde `lightTarget("ship:DZ-1219", getRect)`, öğede `data-light`) · `lens-facts` (lens).
 Listede ve satırlarda ışık tek gemiye düşer, haritada ve akışta limandaki komşularını da kapsar (`useInsights(look)`).
 İçgörü: `{ id, ship, at, text (≤12 sözcük), action:{ label, done, run } }`. Altısı hesaplanıyor: berth, drift, laycan, eta, vessel, despatch. Kararı verilen kendiliğinden düşer.

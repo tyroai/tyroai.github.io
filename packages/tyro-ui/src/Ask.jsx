@@ -5,7 +5,7 @@ import ArrowUpRight01Icon from "@hugeicons/core-free-icons/ArrowUpRight01Icon"
 import Cancel01Icon from "@hugeicons/core-free-icons/Cancel01Icon"
 import Search01Icon from "@hugeicons/core-free-icons/Search01Icon"
 import { TyroBrandWord } from "@tyro/brand/TyroBrand.jsx"
-import { TYRO_APPS } from "@tyro/brand/tyroApps.js"
+import { TYRO_ADMIN, adminLabel, openApps } from "@tyro/brand/tyroApps.js"
 import { openTyroApp } from "@tyro/brand/tyroPassage.js"
 import { Icon } from "./Icon.jsx"
 import { Button, Chip } from "./controls.jsx"
@@ -15,7 +15,7 @@ import { fold, tx } from "./lib/format.js"
 import { keepTab, keyText, noKeys, useBack } from "./lib/keys.js"
 
 /** Öteki tyro uygulamaları: adıyla ya da yaptığı işle bulunur, logosuyla yazılır, geçiş perdesiyle açılır. Yazmadan görünmez. */
-const appsFor = (app) => TYRO_APPS.filter((a) => a.id !== app).map((a) => ({ id: `tyro-${a.id}`, group: tx("Uygulamalar", "Apps"), label: a.word ? `tyro ${a.word}` : "tyro", logo: a.word ?? "", hint: tx(a.hint, a.en), words: `${a.word ?? "ana uygulama home"} ${a.hint} ${a.en} tyro uygulama app`, deep: true, run: () => openTyroApp(a.id) }))
+const appsFor = (app) => [...openApps(app), TYRO_ADMIN].filter((a) => a.id !== app).map((a) => ({ id: `tyro-${a.id}`, group: tx("Uygulamalar", "Apps"), label: a.word ? `tyro ${a.word}` : "tyro", logo: a.word ?? "", hint: tx(a.hint, a.en), words: `${a === TYRO_ADMIN ? `${adminLabel()} yönetim yetki hata oturum` : a.word ?? "ana uygulama home"} ${a.hint} ${a.en} tyro uygulama app`, deep: true, run: () => openTyroApp(a.id) }))
 
 /**
  * Sor: tek çubuk (⌘K). Gezinir, bulur, komut çalıştırır, soruyu cevaplar.

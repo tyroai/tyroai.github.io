@@ -80,7 +80,7 @@ export default function Card({ parts, query, go }) {
       {ok
         ? <canvas key={calm ? "sakin" : "canli"} ref={canvas} className="sgk-canvas" data-light="kart" data-hot={hot ?? undefined} tabIndex={0} role="button" aria-label={`Kartvizit, ${side === "back" ? "arka" : "ön"} yüz. Çevirmek için Enter`} data-tip={hot === "deck" ? `${deck.left} basılı kart` : undefined} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onPointerLeave={() => api.current?.leave()} onKeyDown={keys} />
         : <button type="button" className="sgk-flat" data-light="kart" data-side={side} aria-label="Kartı çevir" onClick={flip}><CardFace identity={me} /><CardFace identity={me} side="back" /></button>}
-      {deck && <Hero sub={deck.info.length ? <Tag tone="bad" tip={deck.info.map((x) => `${x.label}: ${x.from}`).join(" · ")}>{deck.info[0].label} eskidi</Tag> : <Tag tone="good" tip="Karttaki bilgi bugünküyle aynı">Bilgi geçerli</Tag>}>
+      {deck && <Hero sub={<span className="sgk-yap"><Button size="sm" tip="Baskı dosyasını hazırla" onClick={() => to("indir")}>Yeniden bastır</Button>{deck.info.length ? <Tag tone="bad" tip={deck.info.map((x) => `${x.label}: ${x.from}`).join(" · ")}>{deck.info[0].label} eskidi</Tag> : <Tag tone="good" tip="Karttaki bilgi bugünküyle aynı">Bilgi geçerli</Tag>}</span>}>
         <button type="button" className="sgk-left" data-light="kart-kalan" data-tip={`${day(parseIso(deck.end))} gibi biter`} onClick={() => to("deste")}><Num v={deck.left} className="ty-big" unit="kart kaldı" /></button>
       </Hero>}
       {ok && <Zoomer k={k} onStep={step} onFit={fit} className={phone ? "sgz-row sgz-corner" : ""} />}

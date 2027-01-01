@@ -29,7 +29,7 @@ a.ty-btn { color: inherit; text-decoration: none; }
 .ty-seg button { position: relative; z-index: 1; display: inline-flex; align-items: center; justify-content: center; gap: 0.375rem; height: 1.75rem; min-width: 1.75rem; padding: 0 0.75rem !important; border-radius: 99px; font-size: 0.78125rem !important; font-weight: 480; color: var(--ty-ink-3); white-space: nowrap; transition: color 160ms; }
 .ty-seg button:hover { color: var(--ty-ink); }
 .ty-seg button[aria-checked="true"] { color: var(--ty-ink); font-weight: 540; }
-.ty-seg[data-size="sm"] button { height: 1.5rem; padding: 0 0.5625rem !important; font-size: 0.71875rem !important; }
+.ty-seg[data-size="sm"] button { height: 1.625rem; padding: 0 0.625rem !important; font-size: 0.75rem !important; }
 .ty-seg-thumb { position: absolute; z-index: 0; top: 0.1875rem; bottom: 0.1875rem; left: 0; border-radius: 99px; background: var(--ty-knob); box-shadow: var(--ty-sh-1); transition: transform 320ms var(--ty-ease), width 320ms var(--ty-ease); }
 
 /* ── Kaydırıcı: yol oyuk, tutamak küre ── */
@@ -118,7 +118,7 @@ button.ty-chip:hover { background: var(--ty-press); color: var(--ty-ink); }
 .ty-opt .ty-i { color: var(--ty-ink-3); }
 .ty-opt[aria-checked="true"] { font-weight: 540; }
 .ty-opt[aria-checked="true"] > .ty-i:last-child { color: var(--ty-light-ink); }
-.ty-opt small { font-size: 0.71875rem; color: var(--ty-ink-3); }
+.ty-opt small { font-size: 0.75rem; color: var(--ty-ink-3); }
 .ty-opt[data-tone="bad"], .ty-opt[data-tone="bad"] .ty-i { color: var(--ty-bad); }
 .ty-pop hr { height: 1px; border: 0; margin: 0.3125rem 0.625rem; background: var(--ty-line); }
 
@@ -239,8 +239,8 @@ body:has(.ty-lit-note) .ty-toasts { bottom: auto; top: max(4.125rem, env(safe-ar
 /* ── Defter ── */
 .ty-ledger { min-width: 0; }
 .ty-ledger table { width: 100%; border-collapse: separate; border-spacing: 0; }
-.ty-ledger thead th { position: sticky; top: 0; z-index: 2; height: 2rem; padding: 0 0.75rem; font-size: 0.71875rem; font-weight: 480; color: var(--ty-ink-3); text-align: left; white-space: nowrap; background: color-mix(in oklab, var(--ty-paper) 88%, transparent); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); box-shadow: inset 0 -1px 0 var(--ty-line); }
-.ty-ledger thead button { display: inline-flex; align-items: center; gap: 0.25rem; color: inherit; font: inherit; }
+.ty-ledger thead th { position: sticky; top: 0; z-index: 2; height: 2rem; padding: 0 0.75rem; font-size: 0.75rem; font-weight: 480; color: var(--ty-ink-3); text-align: left; white-space: nowrap; background: color-mix(in oklab, var(--ty-paper) 88%, transparent); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); box-shadow: inset 0 -1px 0 var(--ty-line); }
+.ty-ledger thead button { display: inline-flex; align-items: center; gap: 0.25rem; min-height: 1.75rem; color: inherit; font: inherit; }
 .ty-ledger thead button:hover, .ty-ledger thead [aria-sort] button { color: var(--ty-ink); }
 .ty-ledger thead svg { width: 0.5rem; height: 0.5rem; }
 .ty-ledger tbody td, .ty-ledger tfoot td { height: 2.75rem; padding: 0.25rem 0.75rem; box-shadow: inset 0 -1px 0 var(--ty-line); white-space: nowrap; }
@@ -269,7 +269,7 @@ body:has(.ty-lit-note) .ty-toasts { bottom: auto; top: max(4.125rem, env(safe-ar
 .ty-why-rows > div > i { grid-column: 2 / -1; height: 0.25rem; border-radius: 9px; background: var(--ty-well); position: relative; overflow: hidden; }
 .ty-why-rows > div > i::after { content: ""; position: absolute; inset: 0 auto 0 var(--from, 0); width: var(--w); border-radius: 9px; background: var(--tone, var(--ty-ink-3)); }
 .ty-why-rows > div[data-total] { margin-top: 0.1875rem; padding-top: 0.5625rem; box-shadow: inset 0 1px 0 var(--ty-line); }
-.ty-why-src { margin-top: 0.75rem; font-size: 0.71875rem; color: var(--ty-ink-3); }
+.ty-why-src { margin-top: 0.75rem; font-size: 0.75rem; color: var(--ty-ink-3); }
 
 /* Veri seti seçici */
 .ty-set { display: inline-flex; align-items: center; gap: 0.4375rem; height: 2.125rem; padding: 0 0.625rem 0 0.6875rem; border-radius: 99px; box-shadow: 0 0 0 1px var(--ty-line-2); font-size: 0.8125rem; font-weight: 500; color: var(--ty-ink-2); white-space: nowrap; transition: background 120ms; }

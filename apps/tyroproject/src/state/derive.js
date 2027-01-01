@@ -70,19 +70,6 @@ function make(s) {
   /** Doluluk oranı: seçili kişiler, hafta aralığı */
   D.occupancy = (a = 0, b = NEAR - 1, ids = null) => { let u = 0, c = 0; for (const t of TEAM) if (!ids || ids.includes(t.id)) for (let w = a; w <= b; w++) { u += Math.min(t.base, load[t.i][at(w)] + away[t.i][at(w)]); c += t.base } return u / c }
 
-  // ── İpliğin yolu: her parça, projenin önceki parçasından gelir (dokuma buradan geçer)
-  D.hops = memo((pr) => {
-    const list = [...D.segsIn(pr)].filter((x) => x.p).sort((a, b) => a.w - b.w || b.pct - a.pct), out = []
-    list.forEach((x, i) => {
-      const prev = list.slice(0, i).filter((y) => y.w < x.w || y.pct >= x.pct)
-      if (!prev.length) return
-      const self = prev.find((y) => y.p === x.p && y.w + y.n === x.w)
-      const src = self ?? prev.sort((a, b) => Math.abs(a.w + a.n - x.w) - Math.abs(b.w + b.n - x.w) || b.pct - a.pct)[0]
-      out.push({ from: src.id, to: x.id, w: Math.min(Math.max(src.w + 1, x.w), src.w + src.n), p0: src.p, p1: x.p, pct: Math.min(src.pct, x.pct) })
-    })
-    return out
-  })
-
   // ── Kişi özeti
   D.person = memo((id) => {
     const t = MEMBER.get(id)

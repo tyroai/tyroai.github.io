@@ -52,16 +52,16 @@ function Studio({ route }) {
   const me = identity(ME.id)
   return (
     <Shell app="sign" me={{ ...ME, name: me.name || ME.name, role: me.role, photo: me.photo }} nav={nav} page={page} onGo={go} crumbs={leaf ? [{ label: name, go: () => go(page) }, { label: leaf }] : undefined} tyro={tyro} tour={tour} ask={ask} menu={menu} actions={<SetPicker />}>
-      <Suspense fallback={<Dusk me={me} desk={DESK.has(page)} />}><Page parts={parts} query={query} go={go} /></Suspense>
+      <Suspense fallback={<Dusk me={me} page={page} />}><Page parts={parts} query={query} go={go} /></Suspense>
     </Shell>
   )
 }
-/** Yatay yüzeyde çalışan sayfalar; kalanlar duvarda */
+/** Yatay yüzeyde çalışan sayfalar; Sosyal duvarda, Ekip ve Kampanya düz kâğıtta */
 const DESK = new Set(["masa", "imza", "kartvizit", "marka"])
 /** Sayfa gelene kadar aynı zemin bekler, beyaz boşluk görünmez */
-function Dusk({ me, desk }) {
+function Dusk({ me, page }) {
   const [theme] = useTheme(), p = pal(me.palette, theme === "dark")
-  return <div className={`sg-wait ${desk ? "sg-desk" : "sg-wall"}`} style={{ "--ground": p.ground, "--tint": p.tint, "--deep": p.ink }} />
+  return <div className={`sg-wait ${DESK.has(page) ? "sg-desk" : page === "sosyal" ? "sg-wall" : ""}`} style={{ "--ground": p.ground, "--tint": p.tint, "--deep": p.ink }} />
 }
 export function App() {
   const route = useRoute("masa")

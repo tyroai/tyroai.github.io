@@ -1,6 +1,6 @@
 /* Ufuk çizimi: uf- önekli. Işık sol üstten gelir. */
 .uf { position: absolute; inset: 0; overflow: hidden; touch-action: pan-y; }
-.uf-month { position: absolute; transform: translateX(-50%); font-size: 0.71875rem; line-height: 1; color: var(--ty-ink-3); pointer-events: none; white-space: nowrap; }
+.uf-month { position: absolute; transform: translateX(-50%); font-size: 0.75rem; line-height: 1; color: var(--ty-ink-3); pointer-events: none; white-space: nowrap; }
 .uf-month[data-year] { font-weight: 560; color: var(--ty-ink); }
 
 /* Kilitli ay: zemin çizgisi kurumuş mürekkep */
@@ -13,7 +13,7 @@
 .uf-orb:hover > svg { scale: 1.12; }
 .uf-orb:active { cursor: grabbing; }
 .uf-orb:active > svg { scale: 1.2; }
-.uf-when { position: absolute; left: 50%; top: calc(100% + 0.5rem); transform: translateX(-50%); padding: 0.1875rem 0.5rem; border-radius: 99px; font-size: 0.71875rem; font-weight: 540; line-height: 1.2; white-space: nowrap; color: var(--ty-paper); background: var(--ty-ink); }
+.uf-when { position: absolute; left: 50%; top: calc(100% + 0.5rem); transform: translateX(-50%); padding: 0.1875rem 0.5rem; border-radius: 99px; font-size: 0.75rem; font-weight: 540; line-height: 1.2; white-space: nowrap; color: var(--ty-paper); background: var(--ty-ink); }
 
 /* Taş yolu: çizginin üstünde taşlar, altında toprağa gömülü takvim */
 .uf-rail { position: absolute; left: 0; right: 0; height: 26px; z-index: 3; }
@@ -54,7 +54,7 @@
 
 /* Işınların ucu */
 .uf-ray { position: absolute; right: 0; z-index: 3; display: grid; gap: 0.0625rem; padding: 0.125rem 0.75rem 0.125rem 0.625rem !important; text-align: left; translate: 0 -50%; line-height: 1.2; border-radius: 0.625rem; transition: opacity 260ms; }
-.uf-ray span { font-size: 0.71875rem; color: var(--ty-ink-3); }
-.uf-ray b { font-size: 0.8125rem; font-weight: 560; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; white-space: nowrap; color: color-mix(in oklab, var(--tone) 86%, var(--ty-ink)); }
+.uf-ray span { font-size: 0.8125rem; color: var(--ty-ink-2); white-space: nowrap; }
+.uf-ray b { font-size: 0.9375rem; font-weight: 560; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; white-space: nowrap; color: color-mix(in oklab, var(--tone) 72%, var(--ty-ink)); }
 .uf-ray:hover span, .uf-ray[aria-pressed="true"] span { color: var(--ty-ink); }
-@media (max-width: 760px) { .uf-ray { padding: 0 0.5rem 0 0.375rem !important; } .uf-ray b { font-size: 0.71875rem; } .uf-ray span { font-size: 0.65625rem; } .uf-orb { width: 2.75rem; height: 2.75rem; margin: -1.375rem 0 0 -1.375rem; display: grid; place-items: center; } }
+@media (max-width: 760px) { .uf-ray { padding: 0 0.5rem 0 0.375rem !important; } .uf-ray b { font-size: 0.8125rem; } .uf-ray span { font-size: 0.75rem; } .uf-orb { width: 2.75rem; height: 2.75rem; margin: -1.375rem 0 0 -1.375rem; display: grid; place-items: center; } }

@@ -1,18 +1,38 @@
 // Project ekranlarının ortak parçaları: görünüm, süzgeç, proje ve kişi hücreleri, durum sözcükleri. İskelet kitten gelir (@tyro/ui/look.jsx, work.jsx).
-import { useMemo } from "react"
-import { Face, month, num, pct } from "@tyro/ui"
+import { useEffect, useMemo, useState } from "react"
+import ArrowLeft01Icon from "@hugeicons/core-free-icons/ArrowLeft01Icon"
+import ArrowRight01Icon from "@hugeicons/core-free-icons/ArrowRight01Icon"
+import { Button, Face, month, num, pct, usePhone } from "@tyro/ui"
 import { finder } from "@tyro/ui/lib/route.js"
 import { lookOf, State } from "@tyro/ui/look.jsx"
-import { AREAS, MEMBER, PHASES, PORTFOLIO, PROJECT, SKILLS, TEAM, now, openPerson, openProject, openStone, openTask, view, when, yarn } from "@/state/index.js"
+import { AREAS, LAST, MEMBER, PHASES, PORTFOLIO, PROJECT, SKILLS, TEAM, dateAt, now, openPerson, openProject, openStone, openTask, view, when, yarn } from "@/state/index.js"
 import { Swatch } from "@/motif/Swatch.jsx"
 import "./look.css"
 
 export { Detail, More, Pills, SiftBar as Bar, Bar as Fill, Trend, Columns, Bridge, Strip, Lanes, Check, Only, PickBar, pickColumn, usePicks } from "@tyro/ui/work.jsx"
-export { axis, bend, Big, Card, Export, Goal, Key, marks, None, Page, Rows, State, Table, Up } from "@tyro/ui/look.jsx"
+export { axis, bend, Big, Card, Export, Goal, Hint, Key, marks, None, Page, Rows, Section, State, Table, Up } from "@tyro/ui/look.jsx"
 export { finder, Swatch }
 export const useLook = lookOf(view, "genel")
 export const signed = (f) => (v) => `${v > 0 ? "+" : v < 0 ? "−" : ""}${f(Math.abs(v))}`
 export const days = (n) => `${n > 0 ? "+" : n < 0 ? "−" : ""}${num(Math.abs(Math.round(n)))} gün`
+
+// ── Uzun liste önce kısa gelir ──
+/** const [list, more] = useFew(rows, 6): ilk n satır ve "N kişi daha" düğmesi */
+export function useFew(rows, n, word = "kayıt") {
+  const [all, setAll] = useState(false), left = rows.length - n
+  return [all ? rows : rows.slice(0, n), left > 0 && <button type="button" className="fw-daha pj-daha" aria-expanded={all} onClick={() => setAll(!all)}>{all ? "Daha az göster" : `${num(left)} ${word} daha`}</button>]
+}
+// ── Hafta penceresi: ekranda 12 hafta (telefonda 6), okla ileri geri ──
+export function useWeeks(first = 0) {
+  const n = usePhone() ? 6 : 12, step = n / 2, [from, setFrom] = useState(0), max = LAST - n + 1, go = (by) => setFrom((f) => Math.max(0, Math.min(max, f + by)))
+  useEffect(() => { if (first < from || first >= from + n) setFrom(Math.max(0, Math.min(max, first - 1))) }, [first, n]) // eslint-disable-line
+  const nav = <span className="pj-okla" role="group" aria-label="Haftalar"><Button size="sm" kind="ghost" icon={ArrowLeft01Icon} tip="Önceki haftalar" aria-label="Önceki haftalar" disabled={from <= 0} onClick={() => go(-step)} /><span>{when(from * 7)} – {when((from + n - 1) * 7 + 4)}</span><Button size="sm" kind="ghost" icon={ArrowRight01Icon} tip="Sonraki haftalar" aria-label="Sonraki haftalar" disabled={from >= max} onClick={() => go(step)} /></span>
+  return { from, n, weeks: Array.from({ length: n }, (_, i) => from + i), nav }
+}
+/** Sıkıştığı hafta görünen aralıkta değilse onu söyler; yoksa kişi neden listede belli olmaz */
+export const squeezeOut = (p, ws) => (p.squeeze && !p.bulges.some((b) => b.w0 <= ws.at(-1) && b.w1 >= ws[0]) ? `${when(p.squeeze.w0 * 7)} haftası ${pct(p.squeeze.peak)}` : null)
+/** Hafta başlığı: ayın ilk haftasında ay adı */
+export const weekLabel = (w, i) => { const d = dateAt(w * 7); return [i === 0 || d.getDate() <= 7 ? month(d) : "", d.getDate()] }
 
 // ── Durum sözcükleri: renk, biçim ve sözcük birlikte ──
 const HEALTH = { good: ["iyi", "Yolunda"], warn: ["uyari", "Dikkat"], bad: ["kotu", "Riskli"] }

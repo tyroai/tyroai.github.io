@@ -5,6 +5,7 @@ import { notify } from '../lib/notify';
 import { usePrefs } from '../lib/prefs';
 import { NONE, dmy, held, summary, tree } from '../lib/status';
 import { useStatus } from '../lib/statusStore';
+import { sectionOf } from '../lib/drill';
 import { exportSheet } from '../lib/xlsx';
 import { Icon } from '../components/Icons';
 import { StatusFrame } from '../components/StatusBits';
@@ -34,7 +35,7 @@ const text = (r, k) => (k === 'entry' ? dmy(r.entry) : r[k] === NONE ? '' : k ==
 const VENDORS = { wait: 'satıcılar okunuyor', fail: 'satıcı bilgisi alınamadı' }, PRICES = { wait: 'fiyatlar okunuyor', fail: 'fiyatların bir bölümü alınamadı' };
 
 function Report() {
-  const { rows: found, run, vendors, retryVendors, prices, retryPrices, extra } = useStatus(), { date, mali } = run.query, [by, setBy] = useState('product');
+  const { rows: found, run, vendors, retryVendors, prices, retryPrices, extra } = useStatus(), { date, mali } = run.query, [by, setBy] = useState(() => sectionOf(VIEWS.map(([k]) => k), 'product'));
   const cols = useColumns('durum', KEYS), shown = useMemo(() => cols.order.map((k) => COL[k]), [cols.order]);
   const rows = useMemo(() => found.filter(held), [found]), s = useMemo(() => summary(rows), [rows]);
   const waiting = vendors === 'wait' || prices === 'wait';

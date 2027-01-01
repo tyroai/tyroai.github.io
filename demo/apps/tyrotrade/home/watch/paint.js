@@ -84,7 +84,7 @@ export function laycan({ g, x, now, c }, v, ship, a) {
 
 /** Zaman cetveli: aylar ve haftalar; 6 haftada günler */
 export function axis({ g, w, x, c }, y, weeks, phone, skip = -99) {
-  g.save(); g.font = `460 11px ${c.font}`; g.textAlign = "center"; g.lineWidth = 1
+  g.save(); g.font = `460 12px ${c.font}`; g.textAlign = "center"; g.lineWidth = 1
   const from = x.invert(0), to = x.invert(w)
   for (let t = Math.ceil(from / DAY) * DAY; t < to; t += DAY) {
     const d = new Date(t), px = Math.round(x(t)) + 0.5, month = d.getUTCDate() === 1, week = d.getUTCDay() === 1
@@ -101,7 +101,7 @@ export function names({ g, c }, layout, phone) {
   if (phone) return
   g.save(); g.textBaseline = "middle"; g.lineJoin = "round"
   const say = (t, px, y, font, tone) => { g.font = font; g.fillStyle = tone; g.fillText(t, px, y) }
-  for (const b of layout.bands) say(b.label, 30, (b.a + b.b) / 2, `460 11px ${c.font}`, c.ink3)
+  for (const b of layout.bands) say(b.label, 30, (b.a + b.b) / 2, `460 12px ${c.font}`, c.ink3)
   for (const r of layout.rows ?? []) say(r.label, 30, (r.lo + r.hi) / 2, `540 12.5px ${c.font}`, c.ink)
   g.restore()
 }

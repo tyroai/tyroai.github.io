@@ -26,7 +26,7 @@ export function Burn({ b, dol }) {
             {b.bust && <g clipPath={`url(#${id}o)`}><path d={curve(ahead)} stroke="var(--ty-bad)" strokeWidth="8" strokeOpacity=".2" /><path d={curve(ahead)} stroke="var(--ty-bad)" strokeWidth="2.2" /></g>}
             {past.length > 1 && <><path d={area(past, past.map(([a]) => [a, H]))} fill={`url(#${id}i)`} /><path d={curve(past)} stroke="var(--ty-ink)" strokeWidth="2" style={{ filter: "drop-shadow(1.5px 4px 3px rgb(15 15 28 / .28))" }} /></>}
           </g>
-          <line x1="0" x2={W} y1={cap} y2={cap} stroke="var(--ty-ink)" strokeWidth="1" strokeOpacity=".55" /><text x="0" y={cap - 6} fontSize="11" fill="var(--ty-ink-3)">Tavan {money(b.cap)}</text>
+          <line x1="0" x2={W} y1={cap} y2={cap} stroke="var(--ty-ink)" strokeWidth="1" strokeOpacity=".55" /><text x="0" y={cap - 6} fontSize="12" fill="var(--ty-ink-3)">Tavan {money(b.cap)}</text>
           {b.buys.map((q) => { const r = rows.find((z) => z.w === q.w); return r && <circle key={q.w} cx={x(q.w)} cy={y(q.w < 0 ? r.spent : r.ahead ?? r.spent)} r="3.2" fill="var(--ty-paper)" stroke={q.w < 0 ? "var(--ty-ink)" : "var(--ty-light)"} strokeWidth="1.6" opacity={p} /> })}
           {p === 1 && past.length > 1 && rows.at(-1).w >= 0 && <NowOrb x={x(now)} y={y(b.spent)} r={6} />}
           {on && <circle cx={on.x} cy={on.y} r="4" fill="var(--ty-ink)" stroke="var(--ty-paper)" strokeWidth="2" />}

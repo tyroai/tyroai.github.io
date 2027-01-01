@@ -50,10 +50,10 @@ export function App() {
     { id: "musteriler", label: "Müşteriler", icon: UserMultipleIcon, count: k.biz, bar: true, group: "Satış" },
     { id: "urunler", label: "Ürünler", icon: PackageIcon, group: "Satış" },
     { id: "adaylar", label: "Adaylar", icon: UserAdd01Icon, count: waiting, group: "Satış" },
-    { id: "yenileme", label: "Yenileme", icon: RefreshIcon, count: k.soon + k.late, lit: k.late > 0, bar: true, group: "Para" },
+    { id: "yenileme", label: "Yenileme", icon: RefreshIcon, count: k.late || undefined, lit: k.late > 0, bar: true, group: "Para" },
     { id: "hakedis", label: "Hakediş", icon: Coins01Icon, count: due.waiting, group: "Para" },
     { id: "tahsilat", label: "Tahsilat", icon: ReceiptTextIcon, group: "Para" },
-  ].filter((n) => !as || n.id !== "adaylar"), [k.dealers, k.biz, k.soon, k.late, due.waiting, waiting, as])
+  ].filter((n) => !as || n.id !== "adaylar"), [k.dealers, k.biz, k.late, due.waiting, waiting, as])
   const move = useCallback((id) => goTo(id), [])
   const look = view.use((v) => v.looks?.[at]), tyro = useInsights(), ask = useAsk(), tour = tourOf(at, query.gorunum ?? look)
   useKeys({ "mod+z": () => sayUndo(undo()) })

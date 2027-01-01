@@ -1,6 +1,6 @@
 import { Component } from "react"
 
-/** Tek bir yüzey çizilemezse duvar, mercek ve düzenleyici ayakta kalır; yerinde paletin rengi durur */
+/** Tek bir yüzey çizilemezse liste ve mercekler ayakta kalır; yerinde paletin rengi durur */
 export class Safe extends Component {
   state = { bad: false }
   static getDerivedStateFromError() { return { bad: true } }

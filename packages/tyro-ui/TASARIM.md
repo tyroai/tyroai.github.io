@@ -1,107 +1,124 @@
-# tyro tasarım dili: "Işık"
+# tyro tasarım dili
 
-tyro, yerli bir yapay zekâ SaaS ekosistemi. Uygulamaların ortak fikri tek cümle: **bir küre, yedi ışık.**
-Logodaki siyah küre TYRO'nun kendisi. Her uygulama aynı kürenin başka renkte ışığı altında açılır.
+tyro, yerli bir yapay zekâ SaaS ekosistemi. Uygulamaların ortak fikri: **bir küre, yedi ışık.** Logodaki siyah küre TYRO'nun kendisi;
+her uygulama aynı kürenin başka renkteki ışığı altında açılır.
 
-Kullanıcının (ürün sahibi) sözleri, tartışmasız kural:
-- "sakın yazı doldurma böyle"
-- "görsel olarak göstermeliyiz anlaşılır şekilde; yazılar yardımcı olarak ya da tooltip olarak ya da insight olarak,
-  tip ya da zarif ipuçları, mentörlükler için olabilir"
-- "sanatsal, cool, kullanıcı deneyimi yüksek, premium UI ve UX"
-- "eski tasarımlardan ya da mevcutlardan etkilenme"
-- "tasarım tarzı olarak tüm uygulamalar uyumlu olmalı"
-- "lütfen slop veya flat düşünmeden ilerleyelim": şablon gibi duran, her yerde görülen yapay zekâ işi arayüz olmayacak; düz, derinliksiz olmayacak.
+Ürün sahibinin sözleri, tartışmasız kural:
+- "ilk bakışta anlaşılabilir olmalı, tıklanabilir, zincirleme aksiyon ile detaylara ulaşılabilir olmalı ve detaylar görseller ile desteklenmeli"
+- "kimse kullanmazsa bu tasarımların önemi yok" · "adam wow demeli ama kullanmaya teşvik de olmalı"
+- "spacing, hizalama, boşluklar ferah olmalı; onlarca şeyi aynı küçük yere sıkıştırmamalıyız, kullanıcı sıkılır ve ekranı geçer"
+- "farklı ekranlar, farklı tasarımlar olabilir ama temel ortak kurallarımız olmalı ki geçiş yaptığımızda alakasız bir yere geçtik hissetmeyelim"
+- "sakın yazı doldurma böyle" · "mesh renk dağılımını hepsinden kaldıralım" · "çok sade bir örnek tasarım olmuş" (düz ve sıkıcı da istemiyor)
 
-## 1. İlkeler
+Sıra hep aynı: **önce anlaşılır, sonra kullanılır, en son şaşırtır.** İlk ikisini bozan hiçbir fikir kalmaz.
 
-1. **Görsel anlatır.** Her uygulamanın bir *enstrümanı* var: ana soruyu tek bakışta cevaplayan, dokunulabilen, canlı çizim.
-   Kart ızgarası, dört KPI kutusu, koyu gradyanlı karşılama bandı YOK.
-2. **Yazı yardımcıdır.** İlk ekranda (menü ve tablo hücreleri hariç) en çok **40 sözcük**. Etiket en çok 3 sözcük.
-   Başlık altına açıklama, bölüm altına alt yazı, "Burada şunları yapabilirsiniz" yok. Açıklama ipucunda, mercekte ya da
-   TYRO'nun ışığında; istenince.
-3. **Küre şimdidir.** Zaman ekseni olan her görselde bugünü küçük siyah küre gösterir. Kürenin sağı gelecek, ışık oraya düşer.
-4. **Işık anlam taşır.** Uygulamanın rengi yalnız üç şeyde: seçili olan, gelecek/tahmin olan, TYRO'nun gösterdiği. Süs için renk yok.
-   Gerisi mürekkep (siyah), kâğıt (beyaz) ve ince çizgi.
-5. **Kutu değil, çizgi.** Bölümleri boşluk ve ince çizgi ayırır. Kart yalnız eline alıp taşıyabileceğin *nesne* içindir
-   (bir imza, bir kartvizit, bir bayi, bir görev).
-6. **Rakam büyük ve hafif.** Kahraman rakam 56-84 px, ağırlık 300-360, sıkı aralık; birimi küçük ve soluk. Yanında cümle değil, küçük bir fark işareti.
-7. **Sahnede kal.** Tıklanan her şey sağdan *mercek* olarak açılır, sahne canlı kalır. Tam ekran modal ve sayfa sayfa gezdirme yok.
-8. **Her hareketin nedeni var.** Çizim şimdiden dışa doğru bir kez çizilir; rakam döner; mercek kayar. Sürekli dönen, yanıp sönen şey yok
-   (kürenin göz kırpması ve düşünürken kenarındaki ışığın soluk alması hariç). `prefers-reduced-motion` uyulur.
-9. **TYRO gösterir, anlatmaz.** Yapay zekâ bir metin kutusu değil: *ışık tutar*. Öneri = ilgili yeri aydınlat + tek satır (en çok 12 sözcük) + tek düğme + geri al.
-10. **Her rakam sorgulanabilir.** Rakama basınca "Neden?": formülü ve kaynağı küçük bir çizimle.
+## 1. On kural
 
-## 2. Sayfa anatomisi
+1. **Ekran tek soruya cevap verir.** Sayfayı açan kişi 5 saniyede "ne görüyorum, iyi mi kötü mü, ne yapayım" sorularını cevaplar.
+   En önemli rakam ya da çizim en büyük, en üstte ve tektir.
+2. **Az göster, derine indir.** İlk ekranda en çok: 4 özet rakam, 1 ana görsel, 1 liste, 1 TYRO önerisi. Gerisi aşağıda bölüm olarak akar ya da
+   tıklayınca açılır. Listede ilk 5-6 kayıt durur, "Hepsi" ile sayfasına gidilir. Aynı bilgi aynı ekranda iki kez yazmaz.
+3. **Her şey tıklanır ve zincir kopmaz.** Rakam → onu oluşturan liste → kayıt → ayrıntı → eylem. Satır, kart, çubuk, nokta, kişi ve ürün adı:
+   hepsi bir yere gider ve geri dönüş aynı yere getirir. Tıklanmayan şey tıklanır gibi durmaz.
+4. **Ayrıntı görselle başlar.** Açılan panelde önce küçük bir çizim ya da resim, sonra 3-4 rakam, sonra kısa liste, en altta tek ana düğme.
+5. **Yazı yardımcıdır.** Etiket en çok 3 sözcük, cümle en çok 12. Açıklama ipucunda. Başlık altına anlatım paragrafı yok.
+6. **Renk anlam taşır.** Uygulamanın rengi: seçili olan, tahmin, TYRO. Yeşil/turuncu/kırmızı yalnız durum ve hep simge ya da sözcükle.
+   Zemin düz beyaz ya da açık gri; renk geçişi, hale, parıltı yok.
+7. **TYRO gösterir, önerir, yapar.** Sayfada en çok bir öneri şeridi (bkz. 5). Her öneri tek cümle, tek düğme ve geri al.
+8. **Her uygulamanın bir imza görseli var** (ufuk, harita, nakış, mühür…). Yalnız konuyu anlattığı yerde ve yeterince büyük durur; süs olarak tekrarlanmaz.
+9. **Her hareketin nedeni var.** Bir kez çizilir, kayar, biter. Sürekli dönen ya da yanıp sönen yok. `prefers-reduced-motion` uyulur.
+10. **Günlük dil.** "Kilometre taşı", "görev", "sorumlu", "son gün" gibi işin kendi sözcükleri. Uydurma ad, mecaz, teknoloji adı, ünlem yok.
 
-```
-┌ kenar 232 ┐┌ kâğıt (8 px boşluk, 16 px köşe) ─────────────────────────┐
-│ tyro●ad  ⇄ ││ ◧  Uygulama › Sayfa                     ⌘K Sor   ?  ●  │ 54 px
-│ menü 34 px ││                                                        │
-│            ││  SAHNE: enstrüman, kutusuz, kâğıdın kenarına kadar     │
-│            ││  sol üstte kahraman rakam; altta ortada DOK (cam hap)  │
-│            ││                                              ● TYRO    │
-│            ││  RAF / DEFTER: altta nesneler ya da tablo              │
-│ kişi       ││                                            │ MERCEK    │
-└────────────┘└────────────────────────────────────────────┴───────────┘
-```
+## 2. Ferahlık: boşluk ve hizalama
 
-- **Sahne** (`Stage`): ilk görünümün %55-65'i. Üstünde başlık yok; ne olduğu görselden belli.
-- **Dok** (`Dock`): sahnenin altında yüzen cam hap: zaman aralığı, katman, görünüm. Filtreler burada, üstte form satırı yok.
-- **Mercek** (`Lens`): sağdan 400 px panel; mobilde alttan yaprak. Önce çizim, sonra rakam, en altta eylem.
-- **Raf** (`Shelf`): yatay nesne şeridi. **Defter** (`Ledger`): ince çizgili tablo.
-- **Işık** (`Spotlight`): TYRO bir ya da birkaç hedefi aydınlatır, gerisi söner; yanında tek satır ve düğme. İçgörüler, ilk kullanım turu ve
-  "Nasıl okunur?" aynı mekanizma.
-- **Sor** (`Ask`, ⌘K): tek çubuk: gezin, bul, komut ver, soru sor. Cevap önce çizim ya da rakam; "Göster" sahnede ışık tutar.
-- Mobil: altta 4 hedef + ortada küre, yalnız etkin hedefin adı yazar. Logonun altında sayfanın adı; basınca bütün sayfalar.
-  Sahne dikey kurulur, yatay kaydırma yok. İpuçları parmakla da açılır (rakamda dokunuş, düğmede basılı tutma).
-- Tablet ve alçak pencere: kenar çubuğu 64 px; açılınca cam olarak sayfanın üstüne gelir. Dar çubukta küre uygulama menüsünü açar.
+Boşluklar altın oranla büyüyen tek merdivenden seçilir; arada değer uydurulmaz (`packages/tyro-ui/src/tokens.css`):
 
-## 3. Derinlik ve malzeme
-
-Zemin düzdür: kenar çubuğu açık gri, sayfa beyaz (koyu temada düz koyu). Renk zeminde değil, yalnız verinin ve nesnenin üstündedir. Gölgeler **sol üstten** gelen tek ışığa uyar.
-
-| Malzeme | Nerede | Nasıl |
+| Değişken | px | Nerede |
 |---|---|---|
-| Kâğıt | sayfa zemini | düz beyaz (koyu temada düz koyu), renk geçişi yok; altta ince ortam gölgesi |
-| Cam | dok, mercek, menü, ipucu | bulanık arka plan, üst iç kenarda parlama, ince çizgi, katmanlı gölge |
-| Nesne | kart, imza, pul, kişi | kalınlığı var: üst kenar açık, alt kenar koyu, temas gölgesi; üstüne gelince 2-4 px kalkar, ışık yüzeyinde kayar |
-| Oyuk | kaydırıcı yolu, bölmeli seçici, arama | içe gölge; seçili parça oyuğun içinden kabarır |
-| Işık | tahmin, seçim, TYRO | düz renk: çizgi, dolgu ya da ince çerçeve. Hale, parıltı, ışık havuzu ve renk geçişli zemin YOK (Cenk, 1 Ocak 2027: "mesh renk dağılımını hepsinden kaldıralım") |
-| Küre | TYRO | camsı siyah, uygulamanın ışığını kenarında yansıtır, gözleri imleci izler |
+| `--b1` | 5 | simge ile yazı, rakam ile değişimi |
+| `--b2` | 8 | aynı satırdaki küçük öğeler |
+| `--b3` | 13 | satır içi kolonlar, eş özet kartlarının arası, başlık ile içeriği |
+| `--b4` | 21 | kartın iç boşluğu, kartların arası, sayfanın üst boşluğu |
+| `--b5` | 34 | sayfanın yan ve alt boşluğu, bölümlerin arası |
+| `--b6` | 55 | sunum ve boş durum |
 
-Enstrümanlar derinlikle çizilir: iplikler birbirinin altından üstünden geçer ve gölge bırakır, ışık demeti yüzlerce ince telden oluşur,
-harita kabartmadır, su yükselip alçalır. Derinlik süs değil: önem, yakınlık ve belirsizlik anlatır.
+- **İçeriden dışarıya büyür:** bir öğenin iç boşluğu, kardeşleriyle arasındakinden küçük olmaz; ilgili şeyler yakın, ilgisizler uzak.
+- **Hizalama:** sayfadaki bütün kartların sol kenarı başlığın sol kenarıyla aynı çizgide, sağ kenarı görünüm düğmesinin sağıyla aynı çizgide.
+  Kart içinde başlık, çizim, liste ve düğme aynı iç kenara yaslanır. Rakamlar sağa, yazılar sola. Yan yana kartların üstü ve altı hizalı.
+- **Izgara:** eş kolonlar (`.fv-izg`, `--n: 2|3|4`) ya da altın ikili (`.fv-altin`, 61,8 / 38,2). Bir satırda en çok 4 kart. Üç farklı enli kart yan yana gelmez.
+- **Akan sayfa:** pano, özet, ayrıntı gibi sayfalar aşağı akar (`<Page flow>` ve `<Section>`); ekrana sığsın diye küçültülmez, hiçbir kart yarım görünüp içeride kaymaz.
+  Yalnız uzun liste, harita, çizelge ve pano sütunları tam boydur ve içeride kayar; kaydıkları, son satırın kesilmesinden anlaşılır.
+- **Satır yüksekliği:** tablo 52, sık tablo 46, iş listesi en az 56. Tabloda en çok 7 kolon; fazlası satıra basınca.
+- **Kart içi:** en çok 3 kademe (başlık, ana değer, yardımcı). İki kenarlık iç içe girmez: kart içinde kart yerine ince çizgi ya da boşluk.
+- **Boş yer kusur değildir**, ama yarım ekranlık boş kart kusurdur: içeriği az olan kart kısalır ya da komşusuyla birleşir.
+- **Sözcük sayısı** (menü ve tablo hücresi hariç, 1440×900 ilk ekran): hedef 90, üst sınır 140. Ölçü: Tibot 138.
 
-**Slop denetimi** (biri varsa yeniden tasarla): başka bir ürünün ekran görüntüsüyle değiştirsen fark edilmiyorsa; ızgaraya dizilmiş eş kartlar;
-her kartın sol üstünde renkli simge kutusu; anlamı olmayan degrade; aynı bilgiyi iki kez söyleyen etiket; tıklanınca bir şey yapmayan öğe;
-gerçekçi olmayan yuvarlak rakamlar; "örnek", "test", "lorem"; her yerde aynı köşe yarıçapı ve aynı gölge.
+## 3. Her sayfada aynı iskelet
 
-## 4. Uygulamalar ve ışıkları
+```
+Başlık  kısa not                          Dışa aktar  [Ana düğme]  Görünüm ◐ ◑ ◒
+Ara…   süzgeç  süzgeç                                          dönem / birim
+● TYRO'nun tek cümlesi ............................................ [Düğme] ×
+içerik
+```
 
-| Uygulama | Işık | Enstrüman (ana soru) |
+- **Başlık satırı** (`Page`): ad, en çok 4 sözcük not, sağda en çok bir ikincil ve bir ana düğme, en sağda **Görünüm** (en çok 3).
+- **Süzgeç satırı** (`SiftBar`): solda arama, sonra en çok 3 süzgeç; fazlası "Daha fazla süzgeç" açılırında. Sağda dönem ya da birim.
+  Görünüm değişince arama ve süzgeç kalır. Süzgeç varken "Temizle" görünür.
+- **Kabuk** (`Shell`): kenar çubuğu 232, üst şerit 54 (kırıntı, veri seti, Sor ⌘K, ?, küre). Uygulama değişince bunların yeri ve boyu kıpırdamaz.
+- **Mercek** (`Lens`): sağdan 400-480 px panel, telefonda alttan yaprak. Esc ve dışarı basmak kapatır, adres paylaşılabilir.
+  Kaydın kendi sayfası varsa mercekte "Sayfasını aç".
+- **Ayrıntı sayfası** (`Detail`): geri, künye, en çok 5 ölçü, sekmeler.
+- **Ana düğme** siyah ve sayfada tektir. TYRO'nun düğmesi uygulama renginde. Satır içi düğmeler yumuşak.
+- **Seçili öğe** her uygulamada aynı: açık renk dolgu + koyu yazı. Üstüne gelme: ince çerçeve ya da açık gri. Kart 2 px'ten fazla kalkmaz.
+- **Köşe:** kart 18, iç kutu 13, düğme ve süzgeç hap. **Gölge** yalnız yüzen şeyde (mercek, menü, balon); kartta ince çerçeve.
+
+## 4. Yazı ve rakam
+
+- Yazı tipi **Onest**. Sayfa başlığı 26, bölüm 19, kart başlığı 15, gövde 14, tablo 13,5, yardımcı 13, en küçük **12**. Bundan küçük yazı yok (çizim içinde de).
+- Kahraman rakam 44-72 (ağırlık 300-400), özet rakam 32, satır içi 14. Birim küçük ve soluk.
+- Etiketler cümle düzeninde, BÜYÜK HARF yok. Üç noktayla kesilen ad ipucunda tam yazar; önemli ad kesilmez, kolon genişler.
+- `1.204.560` · `%12,4` · `₺48,6 Mn` · `14,8 bin ton` · `12 Oca`. Uzun tire yerine virgül ya da nokta.
+
+## 5. TYRO: yönlendirme ve öneri
+
+- **Öneri şeridi** (`<Hint of={içgörü} />`, `Page`in `hint` alanı): küre + ne oldu ve ne yapmalı (tek cümle, en çok 14 sözcük) + tek düğme + kapat.
+  Cümleye basınca konunun yeri aydınlanır, düğme işi yapar, "Geri al" bildirimi çıkar. İş bitince öneri kaybolur, sıradaki gelir.
+  Sayfayla ilgili değilse şerit hiç görünmez. Boş övgü ("Her şey yolunda!") yazmaz.
+- **Küre (sağ üst):** bütün önerileri sırayla ışıkla gezdirir. **?**: "Nasıl okunur?", sayfayı 3-5 adımda öğretir. **Sor (⌘K):** soru sorulur, cevap önce rakam ya da çizim.
+- **Yerinde zekâ:** çözülebilen sorun satırında tek düğme ("Eren devralsın", "Tarihi kaydır"). Düğme ne yapacağını söyler, "Uygula" ya da "Tamam" demez.
+- **Ön izleme:** para, tarih ya da kişi değiştiren işte önce → sonra gösterilir.
+
+## 6. İpucu, boş durum, erişilebilirlik
+
+- **İpucu** (`data-tip`): kısaltma, simge düğme, grafikteki nokta ve kesilen ad için. En çok 12 sözcük. Temel bilgi yalnız ipucunda durmaz.
+- **Grafikler:** eksende birim, gerekli yerde doğrudan etiket, üstüne gelince değer, basınca o dilimin listesi. Çift eksen, pasta, üst üste ok demeti yok.
+  Kategori renkleri (sıra sabit, renk körlüğü denetiminden geçti): açık `#0077b6 #c98500 #b02a63 #6552c9 #0d8a6a`, koyu `#2f93d6 #c08320 #d4568a #8674e6 #1f9f79`; 6. seri "Diğer".
+- **Boş durum:** bir satır neden + tek düğme. Yüklenirken iskelet, dönen çark yok.
+- **Erişilebilirlik:** yazıda karşıtlık en az 4,5, simge ve çizgide 3. Basılan yer en az 32×32, telefonda 40. Her denetimin adı var, sıra mantıklı, odak halkası görünür.
+  Sürükleyerek yapılan her iş düğmeyle ya da klavyeyle de yapılır. Anlam yalnız renkle verilmez. %200 büyütmede taşma yok.
+- **Telefon (390):** tek kolon, yatay kaydırma yalnız tabloda ve süzgeç satırında; alt çubuk içeriği örtmez; kolonlu pano tek tek kayar.
+
+## 7. Uygulamalar ve ışıkları
+
+| Uygulama | Işık | İmza görseli |
 |---|---|---|
 | tyro | leylak | Kadran: günüm nasıl geçecek |
-| tyro Trade | okyanus `#0077b6` | Seferler zamanda çizgi: gemilerim nerede bekliyor |
+| tyro Trade | okyanus `#0077b6` | Deniz ve kara haritası: sevkiyatlarım nerede |
 | tyro Stock | yeşil `#0d8a6a` | Harita ve yaş: stok nerede yaşlanıyor |
-| tyro Forecast | kehribar `#bd6a00` | Ufuk: kürenin ışığı olası gelecekler |
-| tyro Sign | mühür kırmızısı `#d4401f` | Masa: kimliğim her yüzeyde |
-| tyro Project | iris `#6552c9` | Tezgâh: kim neyi ne zaman dokuyor |
-| tyro Franchise | erguvan `#b02a63` | Ağ: bayi ağı nerede nefes alıyor |
+| tyro Forecast | kehribar `#bd6a00` | Tahmin çizgisi ve tayf: önümüzdeki aylar |
+| tyro Sign | mühür kırmızısı `#d4401f` | Gerçek boyda imza ve kart |
+| tyro Project | iris `#6552c9` | Nakış: projenin konusu kumaşa işlenir |
+| tyro Franchise | erguvan `#b02a63` | Kabartma Türkiye: bayi ağı |
+| tyro admin | arduvaz `#46566e` | Yetki tablosu: kim neyi açabiliyor |
 
-Kategori renkleri (sıra sabit, renk körlüğü denetiminden geçti):
-açık `#0077b6 #c98500 #b02a63 #6552c9 #0d8a6a`, koyu `#2f93d6 #c08320 #d4568a #8674e6 #1f9f79`.
-Koyu temada ışıklar açılır (`tyro-brand/productColors.js` ile aynı tonlar); ışık dolu düğmenin yazısı orada beyaz değil koyu mürekkeptir,
-bütün ışıklarda karşıtlık en az 4,5.
-Sıradaki 6. seri "Diğer" (gri) olur. Durum renkleri ayrı: iyi, dikkat, sorun; hep simge ya da etiketle birlikte.
+tyro admin bir ürün değil, ailenin ortak odasıdır: uygulama menüsünde değil, **her uygulamanın kişi menüsünde** "Yönetim paneli" satırıdır. Yetki, bakım ve
+TYRO önerisi ayarı `tyro-brand/tyroYonetim.js`'te durur; uygulama listesi çizen her yer `openApps()` / `canOpen()` kullanır, kapalı uygulama açılırsa `tyroKapi.js` karşılar.
 
-## 5. Yazı
+Koyu temada ışıklar açılır (`tyro-brand/productColors.js`); ışık dolu düğmenin yazısı orada koyu mürekkeptir.
 
-- Yazı tipi: **Onest** (y harfi logodaki y ile aynı kuruluşta; Türkçe ve ₺ tam). Rakamlar tablo hizalı.
-- Gövde 13.5 px, etiket 12 px, küçük 11 px; sayfa başlığı yok, kırıntı yeter. BÜYÜK HARFLİ etiket yok.
-- Dil: kısa, etken, günlük Türkçe. Sistem ve teknoloji adı, jargon, ünlem yok. Uzun tire yerine virgül ya da nokta.
-- Sayı biçimi: `1.204.560`, `%12,4`, `₺48,6 Mn`, `14,8 bin ton`; tarih `12 Oca`.
+## 8. Bitmeden önce bak
 
-## 6. Yasaklar
-
-Mor-mavi gradyan bant, cam üstüne cam, renkli kare içinde simge, her karta gölge, "Hoş geldiniz" başlığı, dört KPI kartı,
-pasta grafik, çift eksen, dönen yükleme, uzun form, tam ekran modal, "AI destekli" rozeti, emoji, dolgu metni.
+Şunlardan biri varsa iş bitmemiştir: ilk ekranda 140'tan çok sözcük · 12 px'ten küçük yazı · kenarı hizasız kart · içi yarım boş ya da yarım kesik kart ·
+basınca bir şey olmayan satır ya da rakam · aynı rakam iki yerde farklı · üç noktayla kesilmiş önemli ad · üst üste binen yazı · koyu temada okunmayan renk ·
+telefonda taşma · adı olmayan düğme · "örnek", "test", "lorem" · gerçeğe benzeyen firma, kişi ya da ürün adı.

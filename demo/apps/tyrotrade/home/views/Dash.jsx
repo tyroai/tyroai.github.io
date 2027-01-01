@@ -1,85 +1,143 @@
-// Pano: işin bütünü tek bakışta. Yükler nerede, para nerede yanıyor, bugün neye dokunmalı, önümüzdeki günlere ne düşüyor.
-import { useMemo } from "react"
+// Pano: aşağı akan dört bölüm. Yükler nerede, bugün seni isteyenler ve bedeli, önümüzdeki on gün, para nerede.
+// Her rakam ve ad süzülmüş listeye gider: jump({ stage, market, port… }).
+import { useMemo, useState } from "react"
+import ArrowRight01Icon from "@hugeicons/core-free-icons/ArrowRight01Icon"
 import { Button, hideTip, num, pct, showTip, tipBox, toast } from "@tyro/ui"
-import { Card, Key } from "@tyro/ui/look.jsx"
+import { Big, Card, Section } from "@tyro/ui/look.jsx"
 import { Jobs, Kpi, More } from "@tyro/ui/work.jsx"
-import { bestBerth, daysAhead, totals, useWatch } from "../state/model.js"
+import { daysAhead, totals, useWatch } from "../state/model.js"
 import { slipHistory } from "../state/core.js"
-import { moveBerth, nameVessel } from "../state/decisions.js"
-import { DAY, fmtClock, fmtDay, fmtDayLong, fmtTons } from "../state/time.js"
+import { nameVessel } from "../state/decisions.js"
+import { DAY, fmtClock, fmtDay, fmtDayLong, fmtDayShort, fmtTons } from "../state/time.js"
 import { modeOf, sails } from "../state/modes.js"
 import { tx, word } from "../state/words.js"
 import { cargoTone } from "../lens/Hull.jsx"
 import { SeaMap } from "../map/SeaMap.jsx"
 import { Glyph } from "../strip/glyphs.jsx"
-import { jobsOf, ShipMark, usd } from "./parts.jsx"
+import { calls, jobsOf, ShipMark, slipping, usd } from "./parts.jsx"
 
 const sum = (l, f) => l.reduce((a, x) => a + (f(x) ?? 0), 0)
-export function Dash({ rows, open, look, sift }) {
-  const w = useWatch(), live = rows.filter((s) => s.stage !== "done"), m = useMemo(() => totals(live), [live]), jobs = jobsOf(w, rows, open)
-  const pl = sum(live, (s) => s.pl?.est), slips = slipHistory(true), good = slips.filter((d) => d <= 1).length / (slips.length || 1), owing = live.filter((s) => s.unpaid > 0), goods = new Set(live.map((s) => s.cargo)).size
-  return (
-    <div className="td-pano">
-      <div className="fw-kpis" data-light="rakam">
-        <Kpi name={tx("Yoldaki iş", "Live shipments")} v={num(live.length)} note={tx(`${m.atSea} yolda, ${m.waiting} bekliyor`, `${m.atSea} on the way, ${m.waiting} waiting`)} onClick={() => look("gemiler")} />
-        <Kpi name={tx("Riskteki para", "Money at risk")} v={usd(m.total)} note={m.perDay ? tx(`bugün ${usd(m.perDay)} yanıyor`, `${usd(m.perDay)} burning today`) : tx("bugün yanan yok", "nothing burning today")} onClick={() => look("gemiler", { stage: "risk" })} />
-        <Kpi name={tx("Beklenen kâr", "Expected profit")} v={usd(pl)} note={tx(`bekleme sonrası ${usd(pl - m.total)}`, `${usd(pl - m.total)} after waiting`)} onClick={() => look("gemiler")} />
-        <Kpi name={tx("Alacak", "Owed by buyers")} v={usd(m.unpaid)} note={tx(`${owing.length} sevkiyatta`, `on ${owing.length} shipments`)} onClick={() => look("gemiler")} />
-        <Kpi name={tx("Taşınan yük", "Cargo on the move")} v={fmtTons(m.tons)} note={tx(`${goods} çeşit`, `${goods} kinds of cargo`)} onClick={() => look("zaman")} />
-        <Kpi name={tx("Zamanında varış", "Arrivals on time")} v={pct(good)} note={tx(`son ${slips.length} sevkiyat`, `last ${slips.length} shipments`)} onClick={() => look("zaman")} />
-      </div>
-      <Card className="p-harita" light="harita" name={tx("Yükler nerede?", "Where is everything?")} side={<More onClick={() => look("zaman")}>{tx("Zaman çizelgesi", "Timeline")}</More>}><SeaMap ships={rows} onOpen={open} /></Card>
-      <Card className="p-is" light="isler" name={tx("Bugün sana düşen", "Needs you today")} side={<span className="td-say">{num(jobs.filter((j) => !j.asked).length)}</span>}><div className="fw-govde"><Jobs list={jobs} /></div></Card>
-      <Card className="p-risk" light="risk" name={tx("Bekleme kime ne kaybettiriyor?", "What is waiting costing?")} side={<Key items={[[tx("Yandı", "Burnt"), "kutu", "var(--fv-neg)"], [tx("Yanacak", "To come"), "kutu", "var(--td-burn2)"]]} />}><div className="fw-govde"><Burn list={m.ships} open={open} /></div>{m.ships.length > 0 && <BurnDays list={m.ships} />}</Card>
-      <Card className="p-gun" light="gunler" name={tx("Önümüzdeki 10 gün", "Next 10 days")}><div className="fw-govde"><Agenda ships={rows} open={open} /></div></Card>
-      <Card className="p-kar" light="kar" name={tx("Hangi pazar kazandırıyor?", "Which market earns?")} side={<Key items={[[tx("Kâr", "Profit"), "kutu", "var(--fv-pos)"], [tx("Beklemeye giden", "Lost to waiting"), "kutu", "var(--td-burn2)"]]} />}><div className="fw-govde"><Markets ships={live} on={sift.market} pick={(k) => look("gemiler", { market: k })} /></div></Card>
-      <Card className="p-sira" light="sira" name={tx("Nerede sıra var?", "Who waits where?")}><div className="fw-govde"><Lines ships={live} open={open} /></div></Card>
-      <Card className="p-yuk" light="yukler" name={tx("Taşıyıcısını arayan yükler", "Cargo looking for a carrier")}><div className="fw-govde"><Offers ships={live.filter((s) => s.stage === "open")} open={open} /></div></Card>
-      <Card className="p-mal" light="mal" name={tx("Yolda ne var?", "What is on the way?")}><div className="fw-govde"><Goods ships={live} pick={(k) => look("gemiler", { cargo: k })} /></div></Card>
-    </div>
-  )
-}
+const ships = (n) => tx(`${n} sevkiyat`, `${n} ${n === 1 ? "shipment" : "shipments"}`)
+const Go = ({ children, onClick }) => <More icon={ArrowRight01Icon} onClick={onClick}>{children}</More>
 const Nothing = ({ children }) => <p className="fw-bos">{children}</p>
 
-function Burn({ list, open }) {
-  const top = Math.max(1, ...list.map((s) => s.risk.total))
-  return list.length ? <ul className="fw-sira" style={{ "--k": "minmax(0,1fr) minmax(4rem,42%) 4rem" }}>{list.map((s) => <li key={s.id}><button type="button" onClick={() => open(s.id)}><span className="td-iki"><b>{s.label}</b><small>{s.at}</small></span><span className="td-cift" data-tip={tx(`Yandı ${usd(s.risk.soFar)}, yanacak ${usd(s.risk.toCome)}`, `Burnt ${usd(s.risk.soFar)}, to come ${usd(s.risk.toCome)}`)}><i style={{ width: `${(s.risk.soFar / top) * 100}%` }} /><u style={{ width: `${(s.risk.toCome / top) * 100}%` }} /></span><em>{usd(s.risk.total)}</em></button></li>)}</ul> : <Nothing>{tx("Bekleme bedeli yok", "No waiting cost")}</Nothing>
+/** tip: üstteki öneri; onun işi listede ikinci kez durmaz */
+export function Dash({ rows, open, go, sift, tip }) {
+  const w = useWatch(), live = useMemo(() => rows.filter((s) => s.stage !== "done"), [rows]), m = useMemo(() => totals(live), [live]), jump = (more) => go("gemiler", more)
+  const jobs = jobsOf(w, rows, open), rest = jobs.filter((j) => j.id !== tip?.ship)
+  const pl = sum(live, (s) => s.pl?.est), slips = slipHistory(true), good = slips.filter((d) => d <= 1).length / (slips.length || 1), late = live.filter(slipping).length
+  return (
+    <>
+      <div className="fw-kpis" data-light="rakam">
+        <Kpi name={tx("Canlı sevkiyat", "Live shipments")} v={num(live.length)} note={tx(`${m.atSea} yolda, ${m.waiting} bekliyor`, `${m.atSea} on the way, ${m.waiting} waiting`)} onClick={() => jump({ stage: "canli" })} />
+        <Kpi name={tx("Riskteki para", "Money at risk")} v={usd(m.total)} note={m.perDay ? tx(`bugün ${usd(m.perDay)} yanıyor`, `${usd(m.perDay)} burning today`) : tx("bugün yanan yok", "nothing burning today")} onClick={() => jump({ stage: "risk", sort: "risk" })} />
+        <Kpi name={tx("Beklenen kâr", "Expected profit")} v={usd(pl)} note={tx(`bekleme sonrası ${usd(pl - m.total)}`, `${usd(pl - m.total)} after waiting`)} onClick={() => jump({ stage: "canli", sort: "pl" })} />
+        <Kpi name={tx("Zamanında varış", "Arrivals on time")} v={pct(good)} note={late ? tx(`şimdi ${late} geciken var`, `${late} running late now`) : tx("şimdi geciken yok", "none running late")} tip={tx(`Son ${slips.length} sevkiyat`, `Last ${slips.length} shipments`)} onClick={() => jump({ stage: late ? "gec" : "canli", sort: "eta" })} />
+      </div>
+      <Section className="p-harita" light="harita" name={tx("Yükler nerede?", "Where is everything?")} side={<Go onClick={() => go("zaman", {})}>{tx("Zaman çizelgesi", "Timeline")}</Go>}>
+        <Card><SeaMap ships={rows} onOpen={open} onPlace={(port) => jump({ port })} /></Card>
+      </Section>
+      <Section light="isler" name={tx("Bugün seni isteyenler", "Needs you today")} side={jobs.length > 0 && <Go onClick={() => jump({ stage: "is" })}>{tx(`${jobs.length} işin hepsi`, `All ${jobs.length}`)}</Go>}>
+        <div className="fv-altin">
+          <Card className="td-isler"><Jobs list={rest} n={6} big /></Card>
+          <Cost m={m} jump={jump} />
+        </div>
+      </Section>
+      <Section light="gunler" name={tx("Önümüzdeki 10 gün", "Next 10 days")}>
+        <Calendar ships={rows} open={open} />
+        <div className="fv-izg td-alt">
+          <Card name={tx("Kim nerede bekliyor?", "Who waits where?")}><Lines ships={live} open={open} jump={jump} /></Card>
+          <Card name={tx("Taşıyıcı arayan yükler", "Cargo looking for a carrier")}><Offers ships={live.filter((s) => s.stage === "open")} open={open} /></Card>
+        </div>
+      </Section>
+      <Section light="para" name={tx("Para nerede?", "Where is the money?")}>
+        <div className="fv-izg" style={{ "--n": 3 }}><Markets ships={live} v={pl - m.total} on={sift.market} jump={jump} /><Owed ships={live} v={m.unpaid} jump={jump} /><Goods ships={live} v={m.tons} jump={jump} /></div>
+      </Section>
+    </>
+  )
 }
 
-/** Gün gün yanan para: koyu geçen, açık gelecek günler */
-function BurnDays({ list }) {
-  const w = useWatch(), from = w.today - 9 * DAY, days = Array.from({ length: 24 }, (_, i) => { const t = from + i * DAY, parts = list.map((s) => [s.label, (Math.max(0, Math.min(t + DAY, s.costEnd) - Math.max(t, s.clock.due)) / DAY) * s.clock.rate]).filter((x) => x[1] > 0); return { t, parts, v: sum(parts, (x) => x[1]) } }), top = Math.max(1, ...days.map((d) => d.v))
-  return <div className="td-gunler" role="img" aria-label={tx("Gün gün bekleme bedeli", "Waiting cost day by day")}>{days.map((d, i) => <i key={d.t} data-once={d.t < w.today || undefined} data-bugun={d.t === w.today || undefined} onPointerEnter={(e) => { const r = e.currentTarget.getBoundingClientRect(); showTip(r.left + r.width / 2, r.top - 4, tipBox(d.t === w.today ? tx("Bugün", "Today") : fmtDayLong(d.t), d.parts.length ? d.parts.map(([n, v]) => [n, usd(v), "var(--ty-bad)"]) : [[tx("Yanan yok", "Nothing burning"), ""]])) }} onPointerLeave={hideTip}><u style={{ height: `${(d.v / top) * 100}%` }} />{(d.t === w.today || (i % 7 === 2 && i < 20)) && <small>{d.t === w.today ? tx("Bugün", "Today") : fmtDay(d.t)}</small>}</i>)}</div>
+/** Beklemenin bedeli: bugün yanan para, gün gün çubuklar, yanan ve yanacak toplam */
+function Cost({ m, jump }) {
+  const w = useWatch(), from = w.today - 4 * DAY
+  const days = Array.from({ length: 14 }, (_, i) => { const t = from + i * DAY, parts = m.ships.map((s) => [s.label, (Math.max(0, Math.min(t + DAY, s.costEnd) - Math.max(t, s.clock.due)) / DAY) * s.clock.rate]).filter((x) => x[1] > 0); return { t, parts, v: sum(parts, (x) => x[1]) } }), top = Math.max(1, ...days.map((d) => d.v)), name = (t) => (t === w.today ? tx("Bugün", "Today") : fmtDayLong(t))
+  const tell = (e, d) => { const r = e.currentTarget.getBoundingClientRect(); showTip(r.left + r.width / 2, r.top - 4, tipBox(name(d.t), d.parts.length ? d.parts.map(([n, v]) => [n, usd(v), "var(--ty-bad)"]) : [[tx("Yanan yok", "Nothing burning"), ""]])) }
+  const list = () => { hideTip(); jump({ stage: "risk", sort: "risk" }) }
+  return (
+    <Card className="td-bedel" name={tx("Beklemenin bedeli", "What waiting costs")} light="risk">
+      <p className="td-buyuk"><Big>{usd(m.perDay)}</Big><span>{tx("bugün yanıyor", "burning today")}</span></p>
+      <div className="td-gunler" role="group" aria-label={tx("Gün gün bekleme bedeli", "Waiting cost day by day")}>{days.map((d, i) => <button key={d.t} type="button" data-once={d.t < w.today || undefined} data-bugun={d.t === w.today || undefined} aria-label={`${name(d.t)}, ${usd(d.v)}`} onPointerEnter={(e) => tell(e, d)} onPointerLeave={hideTip} onClick={list}><u style={{ height: `${(d.v / top) * 100}%` }} />{(d.t === w.today || i === 0 || i === 13 || i === 9) && <small>{d.t === w.today ? name(d.t) : fmtDay(d.t)}</small>}</button>)}</div>
+      <dl className="td-pay"><div><dt><i style={{ "--r": "var(--fv-neg)" }} />{tx("Bugüne dek", "So far")}</dt><dd>{usd(m.soFar)}</dd></div><div><dt><i style={{ "--r": "var(--td-burn2)" }} />{tx("Yanacak", "To come")}</dt><dd>{usd(m.toCome)}</dd></div></dl>
+    </Card>
+  )
 }
 
-function Agenda({ ships, open }) {
-  const w = useWatch(), ids = new Set(ships.map((s) => s.id)), list = daysAhead(w, 10).filter((e) => ids.has(e.ship)), groups = []
-  for (const e of list) { const g = groups[groups.length - 1]; if (g?.day === e.day) g.list.push(e); else groups.push({ day: e.day, list: [e] }) }
-  const name = (d) => (d === w.today ? tx("Bugün", "Today") : d === w.today + DAY ? tx("Yarın", "Tomorrow") : fmtDayLong(d))
-  return groups.length ? <div className="td-ajanda">{groups.map((g) => <section key={g.day}><h4>{name(g.day)}</h4><ul>{g.list.map((e) => <li key={e.id}><button type="button" onClick={() => open(e.ship)} data-uyari={e.warn || undefined}><Glyph kind={e.kind} mode={w.byId[e.ship].mode} /><span><b>{w.byId[e.ship].label}</b><small>{e.text}</small></span><time>{["arrive", "demurrage", "offer"].includes(e.kind) ? fmtClock(e.at) : ""}</time></button></li>)}</ul></section>)}</div> : <Nothing>{tx("On gün boş", "Nothing in ten days")}</Nothing>
+const DAYS = 6
+/** On günlük takvim: güne basınca o günün varışları ve işleri altında açılır */
+function Calendar({ ships, open }) {
+  const w = useWatch(), ids = new Set(ships.map((s) => s.id)), list = daysAhead(w, 10).filter((e) => ids.has(e.ship)), days = Array.from({ length: 10 }, (_, i) => { const t = w.today + i * DAY; return { t, list: list.filter((e) => e.day === t).sort((a, b) => b.warn - a.warn || a.at - b.at) } })
+  const [pick, set] = useState(null), [all, setAll] = useState(false), on = days.find((d) => d.t === pick) ?? days.find((d) => d.list.some((e) => e.warn)) ?? days.find((d) => d.list.length) ?? days[0]
+  const name = (t) => (t === w.today ? tx("Bugün", "Today") : t === w.today + DAY ? tx("Yarın", "Tomorrow") : fmtDayLong(t))
+  return (
+    <Card className="td-takvim10">
+      <div className="td-on" role="tablist" aria-label={tx("Günler", "Days")}>{days.map((d) => { const more = d.list.length - 3; return (
+        <button key={d.t} type="button" role="tab" aria-selected={d === on} data-bos={!d.list.length || undefined} aria-label={`${fmtDayLong(d.t)}, ${d.list.length} ${tx("olay", d.list.length === 1 ? "event" : "events")}`} onClick={() => { set(d.t); setAll(false) }}>
+          <small>{d.t === w.today ? tx("Bugün", "Today") : fmtDayShort(d.t).replace(/\s?\d+\s?/, "")}</small><b>{new Date(d.t).getUTCDate()}</b>
+          <span>{d.list.slice(0, more === 1 ? 4 : 3).map((e) => <i key={e.id} data-uyari={e.warn || undefined}><Glyph kind={e.kind} mode={w.byId[e.ship].mode} /></i>)}{more > 1 && <em>+{more}</em>}</span>
+        </button>) })}</div>
+      <div className="td-ogun" role="tabpanel" aria-label={name(on.t)}>
+        <h4>{name(on.t)}</h4>
+        {on.list.length ? <ul>{(all ? on.list : on.list.slice(0, DAYS)).map((e) => <li key={e.id}><button type="button" onClick={() => open(e.ship)} data-uyari={e.warn || undefined}><ShipMark s={w.byId[e.ship]} /><span className="td-iki"><b>{w.byId[e.ship].label}</b><small>{e.text}{["arrive", "demurrage", "offer"].includes(e.kind) ? `, ${fmtClock(e.at)}` : ""}</small></span></button></li>)}</ul> : <p>{tx("Bu gün boş", "Nothing on this day")}</p>}
+        {on.list.length > DAYS && <button type="button" className="fv-more" aria-expanded={all} onClick={() => setAll((p) => !p)}>{all ? tx("Daha az", "Show less") : tx(`${on.list.length} olayın hepsi`, `All ${on.list.length}`)}</button>}
+      </div>
+    </Card>
+  )
 }
 
-function Markets({ ships, on, pick }) {
-  const by = new Map(); for (const s of ships) if (s.pl) { const g = by.get(s.segment) ?? { k: s.segment, pl: 0, burn: 0, n: 0 }; g.pl += s.pl.est; g.burn += s.risk.total; g.n += 1; by.set(s.segment, g) }
-  const list = [...by.values()].sort((a, b) => b.pl - b.burn - (a.pl - a.burn)), top = Math.max(1, ...list.map((g) => Math.max(g.pl, g.burn)))
-  return list.length ? <ul className="fw-sira" style={{ "--k": "minmax(0,1fr) minmax(4rem,42%) 4rem" }}>{list.map((g) => { const net = g.pl - g.burn; return <li key={g.k}><button type="button" aria-pressed={on === g.k} onClick={() => pick(g.k)}><span className="td-tek" data-tip={tx(`${g.n} sevkiyat`, `${g.n} ${g.n === 1 ? "shipment" : "shipments"}`)}>{g.k}</span><span className="td-cift" data-kar="" data-tip={tx(`Kâr ${usd(g.pl)}, beklemeye giden ${usd(g.burn)}`, `Profit ${usd(g.pl)}, lost to waiting ${usd(g.burn)}`)}><i style={{ width: `${(Math.max(0, net) / top) * 100}%` }} /><u style={{ width: `${(Math.min(g.burn, Math.max(g.pl, g.burn)) / top) * 100}%` }} /></span><em data-t={net < 0 ? "kotu" : undefined}>{usd(net)}</em></button></li> })}</ul> : <Nothing>{tx("Hesabı çıkan sevkiyat yok", "No shipment with a margin yet")}</Nothing>
-}
-
-function Lines({ ships, open }) {
+/** Yer yer bekleyenler, serbest kalma sırasıyla. Yere basınca oradaki bütün sevkiyatlar */
+function Lines({ ships, open, jump }) {
   const w = useWatch(), ports = new Map()
   for (const s of ships) if (s.stage === "wait" || (s.stage === "sea" && s.berthAt < w.today + 12 * DAY)) ports.set(s.at, [...(ports.get(s.at) ?? []), s])
-  const list = [...ports].map(([port, l]) => ({ port, l: l.sort((a, b) => a.berthAt - b.berthAt), best: l.filter(sails).map((s) => ({ s, b: bestBerth(w, s) })).filter((x) => x.b).sort((a, b) => b.b.saving - a.b.saving)[0] })).sort((a, b) => b.l.length - a.l.length || sum(b.l, (s) => s.risk.total) - sum(a.l, (s) => s.risk.total))
-  const swap = ({ s, b }) => toast(tx("Rıhtım sırası değişti", "Berth line changed"), { undo: moveBerth(s.to, b.ids, s) })
-  return list.length ? <div className="td-sira">{list.map((g) => <section key={g.port}><b>{g.port}</b><ol>{g.l.map((s, i) => <li key={s.id}><button type="button" onClick={() => open(s.id)} data-t={s.clock?.over ? "kotu" : s.stage}><span>{i + 1}</span><b>{s.label}</b><small>{fmtDay(s.berthAt)}</small></button></li>)}{g.best && <li><Button size="sm" kind="light" onClick={() => swap(g.best)} data-tip={tx(`${g.best.s.label} öne geçer`, `${g.best.s.label} moves up`)}>{tx(`Değiştir, ${usd(g.best.b.saving)} kurtar`, `Swap, save ${usd(g.best.b.saving)}`)}</Button></li>}</ol></section>)}</div> : <Nothing>{tx("Bekleyen yok", "Nobody is waiting")}</Nothing>
+  const risk = (l) => sum(l, (s) => s.risk.total), list = [...ports].map(([port, l]) => ({ port, l: l.sort((a, b) => a.berthAt - b.berthAt) })).sort((a, b) => risk(b.l) - risk(a.l) || b.l.length - a.l.length).slice(0, 5)
+  return list.length ? <ul className="td-sira">{list.map((g) => <li key={g.port}><button type="button" className="td-yer" onClick={() => jump({ port: g.port })}><b>{g.port}</b><small>{tx(`${calledAt(w, g.port)} sevkiyat`, `${calledAt(w, g.port)} in all`)}</small></button><ol>{g.l.slice(0, 3).map((s) => <li key={s.id}><button type="button" onClick={() => open(s.id)} data-t={s.clock?.over ? "kotu" : s.stage} data-tip={tx(`${s.label}, çıkış ${fmtDay(s.berthAt)}`, `${s.label}, released ${fmtDay(s.berthAt)}`)}><i /><b>{s.label}</b><small>{fmtDay(s.berthAt)}</small></button></li>)}</ol></li>)}</ul> : <Nothing>{tx("Bekleyen yok", "Nobody is waiting")}</Nothing>
 }
+const calledAt = (w, port) => w.ships.filter((s) => calls(s).includes(port)).length
 
+/** Taşıyıcısı olmayan yükler: en iyi teklif ve tek düğme */
 function Offers({ ships, open }) {
   const w = useWatch()
-  return ships.length ? <ul className="td-teklif">{ships.map((s) => { const o = s.offers.find((x) => x.best), left = Math.round((s.laycan.from - w.today) / DAY); return <li key={s.id}><button type="button" onClick={() => open(s.id)}><ShipMark s={s} /><span className="td-iki"><b>{word(s.cargo)}, {fmtTons(s.tons)}</b><small>{s.from} → {s.to}</small></span><time data-yakin={left < 12 || undefined}>{fmtDay(s.laycan.from)}</time></button>{o && <div><span className="td-iki"><b>{o.label}</b><small data-t={o.delta <= 0 ? "iyi" : undefined}>{o.delta === 0 ? tx("bütçe navlunuyla", "at budget freight") : tx(`navlun bütçeden ${usd(Math.abs(o.deltaUsd))} ${o.delta < 0 ? "ucuz" : "pahalı"}`, `${usd(Math.abs(o.deltaUsd))} ${o.delta < 0 ? "under" : "over"} freight budget`)}</small></span><Button size="sm" onClick={() => toast(tx(`${o.label} ile anlaşıldı`, `${o.label} ${sails(s) ? "named" : "booked"}`), { undo: nameVessel(s, o) })}>{modeOf(s).name}</Button></div>}</li> })}</ul> : <Nothing>{tx("Her yükün taşıyıcısı belli", "Every cargo has a carrier")}</Nothing>
+  return ships.length ? <ul className="td-teklif">{ships.map((s) => { const o = s.offers.find((x) => x.best), left = Math.round((s.laycan.from - w.today) / DAY); return <li key={s.id}>
+    <button type="button" onClick={() => open(s.id)}><ShipMark s={s} /><span className="td-iki"><b>{word(s.cargo)}, {fmtTons(s.tons)}</b><small>{s.from} → {s.to}</small></span></button>
+    <time data-yakin={left < 12 || undefined} data-tip={tx(`${modeOf(s).Window} açılışı`, `${modeOf(s).Window} opens`)}>{fmtDay(s.laycan.from)}</time>
+    {o ? <Button size="sm" data-tip={tx(`${o.label}, navlun bütçeden ${usd(Math.abs(o.deltaUsd))} ${o.delta <= 0 ? "ucuz" : "pahalı"}`, `${o.label}, ${usd(Math.abs(o.deltaUsd))} ${o.delta <= 0 ? "under" : "over"} freight budget`)} onClick={() => toast(tx(`${o.label} ile anlaşıldı`, `${o.label} ${sails(s) ? "named" : "booked"}`), { undo: nameVessel(s, o) })}>{modeOf(s).name}</Button> : <span />}
+  </li> })}</ul> : <Nothing>{tx("Her yükün taşıyıcısı belli", "Every cargo has a carrier")}</Nothing>
 }
 
-function Goods({ ships, pick }) {
-  const by = new Map(); for (const s of ships) { const g = by.get(s.cargo) ?? { k: s.cargo, t: 0, n: 0 }; g.t += s.tons; g.n += 1; by.set(s.cargo, g) }
-  const list = [...by.values()].sort((a, b) => b.t - a.t), top = list[0]?.t ?? 1
-  return list.length ? <ul className="fw-sira" style={{ "--k": "1.5rem minmax(0,1fr) minmax(3rem,34%) 4.75rem" }}>{list.map((g) => <li key={g.k}><button type="button" onClick={() => pick(g.k)}><i className="td-yigin" style={{ "--r": cargoTone(g.k) }} /><span className="td-tek">{word(g.k)}</span><span className="td-cift" data-mal="" data-tip={tx(`${g.n} sevkiyat`, `${g.n} ${g.n === 1 ? "shipment" : "shipments"}`)}><i style={{ width: `${(g.t / top) * 100}%` }} /></span><em>{fmtTons(g.t)}</em></button></li>)}</ul> : <Nothing>{tx("Yolda yük yok", "No cargo on the way")}</Nothing>
+// ── Para: üç sıralama. Satıra basınca o pazarın, alıcının ya da yükün sevkiyatları ──
+const FIRST = 5
+/** items: [{ k, label, mark, tone, a, b, text, tip, bad, on }] · a dolu, b açık çubuk · top: en uzun çubuk */
+function Ranks({ name, v, note, items, onPick, all, empty }) {
+  const [more, set] = useState(false), top = Math.max(1, ...items.map((x) => Math.max(0, x.a) + (x.b ?? 0)))
+  return (
+    <Card className="td-siralama" name={name}>
+      <p className="td-buyuk"><Big>{v}</Big><span>{note}</span></p>
+      {items.length ? <ul>{(more ? items : items.slice(0, FIRST)).map((x) => <li key={x.k}><button type="button" aria-pressed={x.on || undefined} data-tip={x.tip} onClick={() => onPick(x.k)}><span>{x.mark && <i style={{ "--r": x.mark }} />}<b>{x.label}</b></span><em data-t={x.bad ? "kotu" : undefined}>{x.text}</em><span className="td-cift" style={{ "--a": x.tone }}><i style={{ width: `${(Math.max(0, x.a) / top) * 100}%` }} /><u style={{ width: `${((x.b ?? 0) / top) * 100}%` }} /></span></button></li>)}</ul> : <Nothing>{empty}</Nothing>}
+      {items.length > FIRST && <footer><button type="button" className="fv-more" aria-expanded={more} onClick={() => set((p) => !p)}>{more ? tx("Daha az", "Show less") : all(items.length)}</button></footer>}
+    </Card>
+  )
+}
+const group = (list, key, add) => { const by = new Map(); for (const x of list) { const k = key(x); by.set(k, add(by.get(k), x)) } return [...by].map(([k, g]) => ({ k, ...g })) }
+
+function Markets({ ships: list, v, on, jump }) {
+  const items = group(list.filter((s) => s.pl), (s) => s.segment, (g = { pl: 0, burn: 0, n: 0 }, s) => ({ pl: g.pl + s.pl.est, burn: g.burn + s.risk.total, n: g.n + 1 })).sort((a, b) => b.pl - b.burn - (a.pl - a.burn))
+    .map((g) => ({ k: g.k, label: g.k, tone: "var(--fv-pos)", a: g.pl - g.burn, b: Math.min(g.burn, Math.max(g.pl, g.burn)), text: usd(g.pl - g.burn), bad: g.pl < g.burn, on: on === g.k, tip: tx(`${ships(g.n)}, beklemeye giden ${usd(g.burn)}`, `${ships(g.n)}, ${usd(g.burn)} lost to waiting`) }))
+  return <Ranks name={tx("Hangi pazar kazandırıyor?", "Which market earns?")} v={usd(v)} note={tx("bekleme sonrası kâr", "profit after waiting")} items={items} onPick={(market) => jump({ market, stage: "canli" })} all={(n) => tx(`${n} pazarın hepsi`, `All ${n} markets`)} empty={tx("Hesabı çıkan sevkiyat yok", "No shipment with a margin yet")} />
+}
+function Owed({ ships: list, v, jump }) {
+  const n = list.filter((s) => s.unpaid > 0).length, items = group(list.flatMap((s) => s.parcels).filter((p) => p.balance > 0), (p) => p.buyer, (g = { usd: 0, n: 0 }, p) => ({ usd: g.usd + p.balance, n: g.n + 1 })).sort((a, b) => b.usd - a.usd).map((g) => ({ k: g.k, label: g.k, tone: "var(--fv-bar)", a: g.usd, text: usd(g.usd), tip: ships(g.n) }))
+  return <Ranks name={tx("Kimde alacağın var?", "Who owes you?")} v={usd(v)} note={tx(`${n} sevkiyatta`, `on ${ships(n)}`)} items={items} onPick={(q) => jump({ q, stage: "canli" })} all={(k) => tx(`${k} alıcının hepsi`, `All ${k} buyers`)} empty={tx("Alacak yok", "Nothing owed")} />
+}
+function Goods({ ships: list, v, jump }) {
+  const items = group(list, (s) => s.cargo, (g = { t: 0, n: 0 }, s) => ({ t: g.t + s.tons, n: g.n + 1 })).sort((a, b) => b.t - a.t).map((g) => ({ k: g.k, label: word(g.k), mark: cargoTone(g.k), tone: "var(--fv-bar)", a: g.t, text: fmtTons(g.t), tip: ships(g.n) }))
+  return <Ranks name={tx("Yolda ne var?", "What is on the way?")} v={fmtTons(v)} note={tx(`${items.length} çeşit yük`, `${items.length} kinds of cargo`)} items={items} onPick={(cargo) => jump({ cargo, stage: "canli" })} all={(n) => tx(`${n} yükün hepsi`, `All ${n} cargoes`)} empty={tx("Yolda yük yok", "No cargo on the way")} />
 }

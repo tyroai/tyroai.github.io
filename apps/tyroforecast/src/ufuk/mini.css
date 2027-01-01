@@ -1,5 +1,4 @@
 /* Sor'un ve hapların küçük çizimleri: her sayfada açılabilir, bu yüzden Ufuk'un stilinden bağımsız */
-.uf-chance { flex: none; display: block; overflow: visible; }
 .uf-hands { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; margin: 0; padding: 0.875rem 0 0.25rem; list-style: none; }
 .uf-hands li { position: relative; display: grid; justify-items: center; gap: 0.4375rem; font-size: 0.75rem; color: var(--ty-ink-3); }
 .uf-hands li + li::before { content: ""; position: absolute; right: calc(50% + 1.75rem); left: calc(-50% + 1.75rem); top: 1.375rem; height: 2px; border-radius: 2px; background: var(--ty-line-2); }
@@ -10,4 +9,3 @@
 .uf-hands li[data-at="now"] .ty-face { box-shadow: 0 0 0 2px var(--ty-raise), 0 0 0 4px var(--ty-light); }
 .uf-hands li[data-at="next"] .ty-face { opacity: 0.55; }
 /* Kahraman rakamın adı: iki üç sözcük, hiç bölünmez */
-.uf-name { white-space: nowrap; }

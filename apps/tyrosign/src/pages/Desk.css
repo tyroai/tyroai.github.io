@@ -1,4 +1,5 @@
 /* Masa sayfası, önek sgm-. Ölçü em: 1em = 16 px × masanın boyu. Işık yönü nesnede --lx, --ly (lambaya doğru, −1..1). */
+.sg-oneri:not(:empty) + .sgm { --stage-h: calc(100dvh - 8.9375rem); }
 .sgm { --stage-h: calc(100dvh - 4.375rem); overflow: clip; background: var(--ty-well); user-select: none; -webkit-user-select: none; }
 .sgm-ground { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
 .sgm-shade { position: absolute; inset: -1px; border-radius: var(--rr); pointer-events: none; will-change: opacity; background: linear-gradient(var(--la, 120deg), rgb(14 6 4 / 0.55), rgb(10 5 4) 88%); }
@@ -22,8 +23,9 @@
 .sgm-echo { position: absolute; left: 0; top: 0; width: max(1.5px, 0.12em); margin-left: -0.5px; border-radius: 2px; background: var(--ty-light);  animation: sgm-blink 1.06s steps(1) infinite; pointer-events: none; }
 .sgm-echo[hidden] { display: none; }
 @keyframes sgm-blink { 0%, 55% { opacity: 1; } 56%, 100% { opacity: 0; } }
-.sgm-go { position: absolute; z-index: 3; left: 50%; bottom: -2.4rem; display: flex; align-items: center; gap: 0.25rem; height: 1.625rem; padding: 0 0.625rem !important; border-radius: 99px; font-size: 0.75rem !important; font-weight: 520; white-space: nowrap; color: var(--ty-ink); background: var(--ty-glass-2); box-shadow: var(--ty-sh-2); opacity: 0; transform: translate(-50%, -0.5rem); transition: opacity 200ms, transform 300ms var(--ty-ease); }
+.sgm-go { position: absolute; z-index: 3; left: 50%; bottom: -2.5rem; display: flex; height: 2rem; padding: 0 0.1875rem; border-radius: 99px; color: var(--ty-ink); background: var(--ty-glass-2); box-shadow: var(--ty-sh-2); opacity: 0; transform: translate(-50%, -0.5rem); transition: opacity 200ms, transform 300ms var(--ty-ease); }
 .sgm-go::before { content: ""; position: absolute; inset: -1rem 0 0; }
+.sgm-go button { position: relative; display: flex; align-items: center; gap: 0.25rem; padding: 0 0.625rem !important; border-radius: 99px; font-size: 0.8125rem !important; font-weight: 520; white-space: nowrap; } .sgm-go button:hover { color: var(--ty-light-ink); } .sgm-go button + button { color: var(--ty-ink-2); }
 .sgm-item:hover > .sgm-go, .sgm-item:focus-within > .sgm-go { opacity: 1; transform: translate(-50%, 0); }
 .sgm-item[data-held] > .sgm-go { opacity: 0; }
 
@@ -154,6 +156,8 @@
 .sgm-drops button:hover::before { transform: scale(1.2); }
 .sgm-drops button[aria-pressed="true"]::before { transform: scale(1.36); box-shadow: 0 0 0 2.5px var(--ty-raise), 0 0 0 4px var(--a), 1px 3px 6px rgb(0 0 0 / 0.3); }
 .sgm-set { min-width: 4.75rem; }
+/* Rıhtımdaki öbeğin adı */
+.sg-ad { flex: none; padding-left: 0.5rem; font-size: 0.75rem; color: var(--ty-ink-3); }
 
 body:has(.sgm) .ty-toasts { bottom: 4.75rem; }
 
@@ -170,8 +174,8 @@ html[data-sgm-flood="ileri"]::view-transition-new(sg-masa) { animation: sgm-next
 @keyframes sgm-prev { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
 
 @media (max-width: 760px) {
-  .sgm { --stage-h: 375vw; }
-  .sgm-go { opacity: 1; transform: translate(-50%, 0); bottom: -2rem; background: none; box-shadow: none; color: var(--ink); height: 1.75rem; }
+  .sgm, .sg-oneri:not(:empty) + .sgm { --stage-h: 375vw; }
+  .sgm-go { opacity: 1; transform: translate(-50%, 0); bottom: -2.125rem; background: none; box-shadow: none; color: var(--ink); } .sgm-go button + button { display: none; }
   .sgm + .ty-dock { justify-content: flex-start; margin: -8.25rem auto 5.25rem; }
   .sgm + .ty-dock > [data-light="muhurle"] { position: sticky; right: -0.3125rem; margin: -0.3125rem -0.3125rem -0.3125rem auto; padding: 0.3125rem 0.3125rem 0.3125rem 1.25rem; border-radius: 0 99px 99px 0; background: linear-gradient(90deg, transparent, color-mix(in oklab, var(--ty-raise) 88%, transparent) 1.125rem); }
   body:has(.sgm) .ty-toasts { bottom: calc(8.25rem + env(safe-area-inset-bottom)); }
@@ -191,3 +195,5 @@ html[data-sgm-flood="ileri"]::view-transition-new(sg-masa) { animation: sgm-next
 .sgm-wet { position: relative; justify-self: center; width: 3.75rem; height: 3.5rem; border-radius: 52% 48% 47% 53% / 54% 50% 50% 46%; background: radial-gradient(circle at 32% 24%, #fff, transparent 20%), radial-gradient(circle at 40% 34%, color-mix(in oklab, var(--tone) 52%, #ffb070), color-mix(in oklab, var(--tone) 84%, #ff7a30) 60%, var(--tone)); box-shadow: 1px 3px 6px rgb(20 6 2 / 0.34); }
 .sgm-line ul { display: grid; gap: 0.1875rem; margin-top: 0.3125rem; font-size: 0.75rem; } .sgm-line ul li { display: flex; justify-content: space-between; gap: 0.75rem; color: var(--ty-ink-3); } .sgm-line ul b { color: var(--ty-ink); display: inline-flex; gap: 0.1875rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sgm-tone { width: 0.8125rem; height: 0.8125rem; border-radius: 50%; box-shadow: inset 0 1px 1px rgb(255 255 255 / 0.5); }
+/* Kartvizit rıhtıma yakın durur: kapısı altında kalmasın, kartın üstüne gelir */
+@media (min-width: 761px) { .sgm-item[data-id="kart"] > .sgm-go { bottom: 0.5rem; } }

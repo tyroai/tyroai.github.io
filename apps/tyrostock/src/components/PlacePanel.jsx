@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { drill } from '../lib/drill';
 import { BK, FACILITY_TYPES, bucketOf } from '../lib/aging';
 import { fN, fmt, fmtTon, pct } from '../lib/format';
 import { Age, AgingBar, IconBtn, Meter, Seg } from './ui';
@@ -53,7 +54,7 @@ export function PlacePanel({ mode, places, data, rows, selected, onSelect }) {
         </div>
       )}
       <ul className="pp-list" ref={body}>
-        {l2 ? list.map((x) => <Row key={x.n} x={x} max={max} sub={`$${fmt(x.v)}`} />)
+        {l2 ? list.map((x) => <Row key={x.n} x={x} max={max} sub={`$${fmt(x.v)}`} onClick={() => drill({ type: 'product', name: x.n })} />)
           : unit ? list.map((x) => <Row key={x.n} x={x} max={max} sub={`$${fmt(x.v)}`} onClick={() => setL2(x.n)} />)
             : tab === 'f' ? list.map((x) => <Row key={x.id} x={x} max={max} dot={FACILITY_TYPES[x.type].color} sub={`${FACILITY_TYPES[x.type].label}, ${x.wc} depo`} onClick={() => setUnit({ n: x.n || x.id, fc: x.id })} />)
               : list.map((x) => <Row key={`${x.fc}|${x.id}`} x={{ ...x, n: x.n || x.id }} max={max} sub={facName[x.fc]} onClick={() => setUnit({ n: x.n || x.id, fc: x.fc, wh: x.id })} />)}

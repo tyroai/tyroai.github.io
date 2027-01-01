@@ -4,6 +4,7 @@ import { fN, pct } from '../lib/format';
 import { CGRP } from '../lib/stock';
 import { useStock } from '../lib/store';
 import { MONTHS_TR, getMonthlyPoints, getQuarterlyPoints, getYearlyPoints } from '../lib/trend';
+import { TrendFoot } from './Drill';
 import { Icon } from './Icons';
 import { Btn, Drawer, Empty, Info, Seg } from './ui';
 
@@ -34,7 +35,7 @@ export function TrendPanel({ metric, onClose, onPct }) {
   const trader = filter.trader || filter.mtrader;
 
   return (
-    <Drawer wide title={metric.label} sub={`${metric.sub} eğilimi`} onClose={onClose}>
+    <Drawer wide title={metric.label} sub={`${metric.sub} eğilimi`} onClose={onClose} foot={<TrendFoot k={metric.k} onClose={onClose} />}>
       <div className="sx-tools">
         <Seg label="Dönem" value={mode} onChange={setMode} options={[['month', 'Aylık'], ['quarter', 'Çeyreklik'], ['year', 'Yıllık']]} />
         {mode !== 'year' && years.length > 0 && <Seg label="Yıl" value={year} onChange={setYear} options={years.map((y) => [y, y])} />}

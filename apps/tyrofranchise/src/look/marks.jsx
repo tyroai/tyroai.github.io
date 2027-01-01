@@ -58,12 +58,12 @@ export const Shop = memo(function Shop({ m = "dengeli", front = 0, s = 34 }) {
 })
 /** Büyük dükkân: tabelada bayinin adı, vitrinde en çok sattığı üç ürün */
 export const Storefront = memo(function Storefront({ d, h = 128 }) {
-  const top = d.mix.map((n, i) => [n, i]).filter(([n]) => n).sort((a, b) => b[0] - a[0]).slice(0, 3).map(([, i]) => i), f = d.front % 4, right = d.front % 2, W = 250, doorX = right ? 34 : 190, winX = right ? 72 : 30, name = d.name
+  const top = d.mix.map((n, i) => [n, i]).filter(([n]) => n).sort((a, b) => b[0] - a[0]).slice(0, 3).map(([, i]) => i), f = d.front % 4, right = d.front % 2, W = 250, doorX = right ? 34 : 190, winX = right ? 72 : 30, name = d.name, font = Math.min(14, Math.max(11, 1550 / h), 126 / (name.length * 0.56)) // tabela 90 pikselden alçak çizimde boş kalır
   return (
     <svg className="fr-dukkan" data-m={d.mood} viewBox={`0 0 ${W} 128`} height={h} width="100%" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
       {f === 1 ? <path className="kat" d="M22 26 125 5l103 21Z" /> : f === 2 ? <><rect className="kat" x="52" y="5" width="146" height="24" rx="3" />{[70, 98, 126, 154].map((x) => <rect key={x} className="cam" x={x} y="11" width="18" height="12" rx="2" />)}</> : f === 3 ? <path className="kat" d="M24 26Q125-8 226 26Z" /> : <rect className="kat" x="19" y="15" width="212" height="11" rx="3" />}
       <rect className="duvar" x="22" y="24" width="206" height="96" rx="3" />
-      <rect className="tabela" x="58" y="30" width="134" height="17" rx="4" /><text className="tabelaad" x="125" y="42.300" textAnchor="middle" fontSize="11">{name}</text>
+      <rect className="tabela" x="58" y="30" width="134" height="17" rx="4" /><text className="tabelaad" x="125" y={38.5 + font * 0.35} textAnchor="middle" fontSize={font}>{h < 90 ? "" : name}</text>
       <rect className="cam" x={winX} y="66" width="148" height="44" rx="3" /><path className="isik" d={`M${winX + 12} 66h22l-26 44h-8v-26Z`} opacity=".8" />
       {top.map((i, k) => <g key={i} transform={`translate(${winX + 20 + k * 40} 79)`} style={{ "--tone": PACKAGES[i].tone }}><rect width="28" height="28" rx="7.500" fill="color-mix(in srgb, var(--tone) 16%, var(--ty-paper))" stroke="color-mix(in srgb, var(--tone) 30%, var(--ty-paper))" /><g style={{ color: "var(--tone)" }}><Icon of={MARKS[PACKAGES[i].icon]} size={17} x="5.500" y="5.500" /></g></g>)}
       <rect className="kapi" x={doorX} y="68" width="26" height="52" rx="3" /><circle cx={right ? doorX + 21 : doorX + 5} cy="95" r="1.700" fill="var(--ty-paper)" />

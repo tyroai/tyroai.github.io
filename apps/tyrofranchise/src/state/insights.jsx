@@ -1,5 +1,7 @@
 // TYRO'nun önerileri: findings.js'teki kanıtı yerinde gösterir ve tek işi geri alınabilir yapar. Metin en çok 12 sözcük.
-import { go, money, pct } from "@tyro/ui"
+import { useReducer } from "react"
+import { go, money, pct, toast } from "@tyro/ui"
+import { Hint } from "@tyro/ui/look.jsx"
 import { advance, bestGap, ending, fading, hold, LAST, monthKey, oddCut, openDealer, planVisit, remind, renewContract, riskCluster, STAGES, useSel } from "@/state/index.js"
 
 /** Satır listenin altında kalabilir: ışık aramadan önce görünür yere getir */
@@ -16,3 +18,12 @@ const build = () => {
 let last = [], sign = ""
 /** Kabuğun `tyro` listesi; metin değişmedikçe aynı dizi */
 export function useInsights() { const next = useSel(build), s = next.map((x) => x.id + x.text + x.action.label).join(); if (s !== sign) { sign = s; last = next } return last }
+/** Bugünlük kapatılan öneri (Hint'in defteri) */
+const shut = (id) => { try { return JSON.parse(localStorage.getItem("tyro-ipucu") ?? "{}")?.[id] === new Date().toISOString().slice(0, 10) } catch { return false } }
+/** Sayfanın önerisi: useHint("nabiz", "sozlesme") → [şerit, şeritteki iş]. Şeritteki iş aynı sayfanın listesinde ikinci kez yazılmaz, kapatılınca listeye döner */
+export function useHint(...kinds) {
+  const [, again] = useReducer((n) => n + 1, 0), all = useInsights(), x = kinds.map((k) => all.find((h) => h.id.startsWith(`${k}-`) && !shut(h.id))).find(Boolean)
+  if (!x) return [null, null]
+  const { run, done, label } = x.action
+  return [<div key={x.id} className="fr-ipucu" onClick={again}><Hint of={{ ...x, action: { label, done: false, run: () => { toast(done, { undo: run() }) } } }} /></div>, x.id.replace("kesinti-", "karar-")]
+}

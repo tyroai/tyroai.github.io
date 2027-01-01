@@ -4,7 +4,7 @@ import ArrowLeft01Icon from "@hugeicons/core-free-icons/ArrowLeft01Icon"
 import ArrowRight01Icon from "@hugeicons/core-free-icons/ArrowRight01Icon"
 import Delete02Icon from "@hugeicons/core-free-icons/Delete02Icon"
 import { Button, Input, Lens, Orb, iso, num, parseIso, pct } from "@tyro/ui"
-import { MEMBER, PHASES, TEAM, TODAY, TODAY_D, actions, dOf, dateAt, openPerson, openProject, openStone, openTask, usePlan, weekOfD, when, yarn } from "@/state/index.js"
+import { MEMBER, PHASES, TEAM, TODAY, TODAY_D, actions, dOf, dateAt, openPerson, openProject, goStone, openTask, usePlan, weekOfD, when, yarn } from "@/state/index.js"
 import { Fill, STEPS, StepTag, StoneTag, Swatch, Who } from "@/look/parts.jsx"
 import { Menu } from "@tyro/ui"
 import "./pages.css"
@@ -26,7 +26,7 @@ function adviceOf(D, t, checks, stone) {
     return { text: `${first} o hafta ${pct(c.v)} dolu.${free ? ` ${MEMBER.get(free.p).first} için ${pct(free.room / 100)} yer var.` : ""}`, ...(free ? { label: `${MEMBER.get(free.p).first} devralsın`, run: () => actions.editTasks([t.id], { p: free.p }) } : { label: `${first} ne yapıyor?`, run: () => openPerson(t.p) }) }
   }
   if (t.late) return { text: `Son günü ${num(TODAY_D - t.d)} gün önce geçti. ${first ? `${first} bu hafta ${pct(D.cell(t.p, 0).v)} dolu.` : ""}`, label: "1 hafta ertele", run: () => actions.editTasks([t.id], { by: 7 }) }
-  if (stone && !stone.done && stone.late > 0.5) return { text: `“${stone.name}” ${pct(stone.late)} olasılıkla gecikecek. Bu görev onu bekletiyor.`, label: "Nedenine bak", run: () => openStone(stone.id) }
+  if (stone && !stone.done && stone.late > 0.5) return { text: `“${stone.name}” ${pct(stone.late)} olasılıkla gecikecek. Bu görev onu bekletiyor.`, label: "Nedenine bak", run: () => goStone(stone.id) }
   return null
 }
 export function TaskLens({ id, onClose }) {
@@ -47,7 +47,7 @@ export function TaskLens({ id, onClose }) {
       </dl>
 
       <section className="pj-kisim"><h4>Projedeki yeri</h4><Phases p={p} t={t} />
-        {stone && <button type="button" className="pj-bagli" onClick={() => openStone(stone.id)}><i className="pj-tas" /><span className="pj-iki"><b>{stone.name}</b><small>Bu aşamanın kilometre taşı, {when(stone.d)}</small></span><StoneTag t={stone} /></button>}</section>
+        {stone && <button type="button" className="pj-bagli" onClick={() => goStone(stone.id)}><i className="pj-tas" /><span className="pj-iki"><b>{stone.name}</b><small>Bu aşamanın kilometre taşı, {when(stone.d)}</small></span><StoneTag t={stone} /></button>}</section>
 
       <section className="pj-kisim"><h4>Kontrol listesi<small>{num(ready)}/{num(checks.length)}</small></h4><Fill v={ready / checks.length} tone={yarn(t.pr)} /><ul className="pj-kontrol">{CHECK[t.k].map((name, i) => <li key={i}><label data-bitti={checks[i] || undefined}><input type="checkbox" className="fw-kutucuk" checked={checks[i]} onChange={() => actions.checkTask(t.id, i)} />{name}</label></li>)}</ul></section>
 

@@ -27,7 +27,7 @@ function Anatomy({ identity }) {
     draw(); const t = setTimeout(draw, 350); return () => clearTimeout(t)
   }, [id, w, req, phone])
   const flip = (k, label) => { const on = req.includes(k), undo = toggleRequired(k); if (undo) toast(on ? `${label} artık seçmeli` : `${label} artık zorunlu`, { undo }) }
-  const Pins = ({ list, side }) => <div className="sgb-pins" data-side={side}>{list.map(([k, label]) => { const on = req.includes(k), n = gaps(k); return <button key={k} type="button" data-pin={k} aria-pressed={on} aria-disabled={k === "name" || undefined} data-tip={k === "name" ? "Ad hep zorunlu" : n ? `${n} kişide boş` : on ? "Zorunlu" : "Seçmeli"} onClick={() => flip(k, label)}><span>{label}</span>{n > 0 && <em>{n}</em>}<i /></button> })}</div>
+  const Pins = ({ list, side }) => <div className="sgb-pins" data-side={side}>{list.map(([k, label]) => { const on = req.includes(k), n = gaps(k); return <button key={k} type="button" data-pin={k} aria-pressed={on} aria-disabled={k === "name" || undefined} data-tip={k === "name" ? "Ad hep zorunlu" : on ? "Dokun, seçmeli olsun" : "Dokun, zorunlu olsun"} onClick={() => flip(k, label)}><span>{label}<small data-bos={n > 0 || undefined}>{n ? `${n} kişide boş` : on ? "Zorunlu" : "Seçmeli"}</small></span><i /></button> })}</div>
   return (
     <div ref={(el) => { box.current = el; ref.current = el }} className="sgb-plate" data-light="zorunlu">
       <svg className="sgb-wires" aria-hidden="true">{Object.entries(d).map(([k, v]) => v && <path key={k} d={v} data-on={req.includes(k) || undefined} />)}</svg>
@@ -59,7 +59,7 @@ function Type({ text }) {
 
 export const Rules = ({ identity }) => (
   <div className="ty-page sgb-rules">
-    <section aria-label="Zorunlu alanlar"><h2>Zorunlu alanlar</h2><Anatomy identity={identity} /></section>
-    <section aria-label="Yazı"><h2>Yazı</h2><Type text={identity.companyName} /></section>
+    <section aria-label="Zorunlu alanlar"><header><h2>Zorunlu alanlar</h2><p>Kırmızı olanlar herkesin imzasında bulunmalı; dokun, değiştir</p></header><Anatomy identity={identity} /></section>
+    <section aria-label="Yazı"><header><h2>Yazı</h2><p>Harflerin üstünde sağa sola çek, kalınlığı değişsin</p></header><Type text={identity.companyName} /></section>
   </div>
 )

@@ -1,72 +1,31 @@
-/* Ekip duvarı */
-.sge { overflow: clip; }
-.sge .ty-dock { transition: left 420ms var(--ty-ease); }
-.sge[data-narrow] .ty-dock { left: calc(50% - 13.25rem); }
-/* Duvar sahneyi uzatır: sığmayan raylar kayarak gelir, rıhtım ekranın altında kalır */
-.sge-wall { position: relative; user-select: none; -webkit-user-select: none; }
-.sge-bar { position: sticky; z-index: 5; bottom: 0; height: 0; }
-.sge-wall > canvas { position: absolute; left: 0; top: 0; pointer-events: none; }
-.sge-probe { position: absolute; left: 0; top: 0; width: 1px; height: calc(100dvh - 4.4rem); visibility: hidden; }
-.sge-road { position: absolute; z-index: 1; cursor: crosshair; }
-.sge-start { position: absolute; font-size: 0.6875rem; color: var(--ty-ink-3); pointer-events: none; }
-.sge-states { display: inline-flex; gap: 0.25rem; margin-left: -0.5rem; }
-.sge-states button { display: inline-flex; align-items: center; gap: 0.375rem; height: 1.75rem; padding: 0 0.5625rem; border-radius: 99px; color: var(--ty-ink-2); transition: background 160ms, box-shadow 160ms; white-space: nowrap; }
-.sge-states button b { font-weight: 560; color: var(--ty-ink); }
-.sge-states button:hover { background: var(--ty-hover); }
-.sge-states button[aria-pressed="true"] { background: var(--ty-raise); box-shadow: var(--ty-sh-1); }
-.sge-n { margin-left: 0.4375rem; opacity: 0.62; }
+/* Ekip (önek sge-): kişi listesi, askıdaki yaka kartları, birimler */
+.sge-n { margin-left: .4375rem; opacity: .66; }
+.sge-yer { display: grid; line-height: 1.3; min-width: 0; } .sge-yer > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .sge-yer small { font-size: .75rem; color: var(--ty-ink-3); }
+.sge td .ty-btn { vertical-align: middle; }
+.sge-liste { padding: .25rem var(--b3) var(--b2); } .sge-liste li { display: flex; align-items: center; gap: .625rem; padding: .625rem 0; } .sge-liste li + li { border-top: 1px solid var(--ty-line); }
+.sge-liste li > button:first-child { display: flex; align-items: center; gap: .75rem; flex: 1; min-width: 0; text-align: left; } .sge-liste li > button:first-child > span:last-child { display: grid; min-width: 0; line-height: 1.35; }
+.sge-liste b { font-size: .875rem; font-weight: 560; } .sge-liste small { font-size: .75rem; color: var(--ty-ink-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .sge-hal { display: flex; align-items: center; gap: .4375rem; margin-top: .25rem; }
 
-.sge-card { position: absolute; left: 0; top: 0; z-index: 2; --l: 0; transition: transform 620ms var(--ty-ease), width 620ms var(--ty-ease), height 620ms var(--ty-ease); outline: 0; -webkit-touch-callout: none; scroll-margin: 1rem 0 5rem; }
-.sge-hang { position: absolute; inset: 0; transform-origin: 50% calc(var(--strap) * -1); transition: transform 320ms var(--ty-spring), opacity 260ms; }
-/* Askı: rayı sarar, kartın klipsine iner */
-.sge-strap { position: absolute; left: 50%; bottom: calc(100% - 3px); width: 13px; height: calc(var(--strap) + 5px); margin-left: -6.5px; clip-path: polygon(0 0, 100% 0, 66% 100%, 34% 100%); background: linear-gradient(90deg, color-mix(in oklab, var(--tone) 78%, black), var(--tone) 40%, color-mix(in oklab, var(--tone) 74%, white) 52%, var(--tone) 64%, color-mix(in oklab, var(--tone) 66%, black)); filter: grayscale(calc((1 - var(--l)) * 0.9)) opacity(calc(0.42 + var(--l) * 0.58)); transition: filter 500ms; }
-.sge-face { position: absolute; inset: 0; border-radius: 0.28rem; overflow: hidden; filter: grayscale(calc((1 - var(--l)) * 0.95)) contrast(calc(0.62 + var(--l) * 0.38)) brightness(calc(1.08 - var(--l) * 0.08)) opacity(calc(0.5 + var(--l) * 0.5)); transition: filter 500ms; }
-.sge-face::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.85), inset 1px 0 0 rgb(255 255 255 / 0.3), inset 0 -1.5px 0 rgb(40 20 14 / 0.2), inset -1px 0 0 rgb(40 20 14 / 0.08); }
-.sge-hang::after { content: ""; position: absolute; left: 50%; top: -3px; width: 8px; height: 6px; margin-left: -4px; border-radius: 2px; background: linear-gradient(180deg, #fff, #a5a2ad 60%, #716e7b); box-shadow: 0 1px 1.5px rgb(20 10 14 / 0.35); }
-[data-ty-theme="dark"] .sge-face { filter: grayscale(calc((1 - var(--l)) * 0.95)) brightness(calc(0.3 + var(--l) * 0.66)); }
-[data-ty-theme="dark"] .sge-face::after { box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.4), inset 0 -1.5px 0 rgb(0 0 0 / 0.35); }
-/* Yalnız bir durum gösterilirken ayırt etmeye gerek yok: kartlar okunacak kadar ışık alır */
-.sge[data-only] .sge-face { filter: grayscale(calc((1 - var(--l)) * 0.6)) opacity(calc(0.78 + var(--l) * 0.22)); }
-[data-ty-theme="dark"] .sge[data-only] .sge-face { filter: grayscale(calc((1 - var(--l)) * 0.5)) brightness(calc(0.66 + var(--l) * 0.3)); }
-.sge[data-only] .sge-card[data-gap="bos"] .sge-face { opacity: 0.34; }
-/* İmleç lamba gibi: dokunduğu kart yanar */
-@media (hover: hover) { .sge-card:hover .sge-face, [data-ty-theme="dark"] .sge-card:hover .sge-face { filter: none; } .sge-card[data-gap="bos"]:hover .sge-face { opacity: 0.5; } }
-/* Eksik: kart kesik. Mühürsüzde kart hiç yok, yeri kesik çizgi */
-.sge-cut { display: none; position: absolute; inset: 0; border-radius: 0.28rem; border: 1.25px dashed var(--ty-ink-3); pointer-events: none; }
-.sge-card[data-gap] .sge-cut { display: block; }
-.sge-card[data-gap="bos"] .sge-face { opacity: 0.16; }
-.sge-card[data-gap="kesik"] .sge-face { clip-path: polygon(0 0, 100% 0, 100% 52%, 0 74%); }
-.sge-card[data-gap="kesik"] .sge-cut { clip-path: polygon(-5% 76%, 105% 54%, 105% 105%, -5% 105%); }
-/* Mühürle'nin üstündeyken: sayıya girmeyen yırtık kartlar yerini ışıkla belli eder */
-.sge[data-torn] .sge-card { z-index: 1; }
-.sge[data-torn] .sge-card[data-gap="kesik"] { z-index: 6; }
-.sge[data-torn] .sge-card:not([data-gap="kesik"]) .sge-hang { opacity: 0.5; }
-.sge[data-torn] .sge-card[data-gap="kesik"] .sge-hang { transform: translateY(2px) scale(1.3); }
-.sge[data-torn] .sge-card[data-gap="kesik"] .sge-face, [data-ty-theme="dark"] .sge[data-torn] .sge-card[data-gap="kesik"] .sge-face { filter: none; }
-.sge[data-torn] .sge-card[data-gap="kesik"] .sge-cut { border-color: var(--ty-light); background: color-mix(in oklab, var(--ty-light-hi) 46%, transparent); }
-/* Eline al: kart rayından öne gelir */
-@media (hover: hover) { .sge-card:hover { z-index: 6; } .sge-card:hover .sge-hang { transform: translateY(2px) scale(var(--up, 1.5)); } .sge-card:hover .sge-face { box-shadow: 0 0 0 1px rgb(20 10 14 / 0.06), 8px 22px 34px -10px rgb(40 16 10 / 0.5); } }
-.sge-card:focus-visible { z-index: 6; }
-.sge-card:focus-visible .sge-face, .sge-card[data-sel] .sge-face, .sge-card[data-on] .sge-face { box-shadow: 0 0 0 2px var(--ty-paper), 0 0 0 4px var(--ty-light); }
-.sge-card[data-on] { z-index: 5; }
-.sge-card[data-sel] .sge-hang { transform: translateY(5px); }
-/* Mühür basıldı: kart sallanır, balmumu halkası açılır */
-.sge-card[data-fx] { z-index: 7; }
-.sge-card[data-fx] .sge-hang { animation: sge-sway 880ms ease-out; }
-.sge-card[data-fx="bas"]::before { content: ""; position: absolute; z-index: 3; left: 50%; top: 40%; width: 100%; aspect-ratio: 1; margin: -50% 0 0 -50%; border-radius: 50%; pointer-events: none; background: radial-gradient(circle, transparent 34%, var(--ty-light-hi) 52%, color-mix(in oklab, var(--ty-light) 60%, transparent) 60%, transparent 72%); animation: sge-ring 760ms var(--ty-ease) both; }
-.sge-card[data-fx="eksik"] .sge-hang { animation: sge-no 420ms ease-in-out; }
-@keyframes sge-sway { 0% { rotate: 0deg; } 18% { rotate: 7deg; } 42% { rotate: -5deg; } 64% { rotate: 2.6deg; } 84% { rotate: -1deg; } 100% { rotate: 0deg; } }
-@keyframes sge-no { 20%, 60% { rotate: 3deg; } 40%, 80% { rotate: -3deg; } }
-@keyframes sge-ring { from { scale: 0.3; opacity: 1; } to { scale: 2.1; opacity: 0; } }
+/* Askı: her satırın üstünde ray, kartlar ona asılı */
+.sge-aski { --ara: 1.5rem; display: grid; grid-template-columns: repeat(auto-fill, minmax(11.25rem, 1fr)); gap: var(--b4) var(--ara); overflow: clip; overflow-clip-margin: 2px; }
+.sge-kart { position: relative; display: grid; gap: .75rem; padding-top: 2.25rem; text-align: center; border-radius: .75rem; outline: 0; scroll-margin: 1rem; }
+.sge-kart::before { content: ""; position: absolute; left: calc(var(--ara) / -2 - 1px); right: calc(var(--ara) / -2 - 1px); top: .25rem; height: .3125rem; background: linear-gradient(180deg, #fbfbfd, #b9bac6 46%, #8d8e9b 78%, #c9cad4); box-shadow: 0 3px 5px -1px rgb(20 20 40 / .16); }
+.sge-govde { position: relative; display: block; width: min(100%, 11.25rem); margin: 0 auto; transform-origin: 50% -2rem; transition: transform 320ms var(--ty-spring); }
+.sge-ip { position: absolute; left: 50%; bottom: calc(100% - .375rem); width: 1.5rem; height: 2.375rem; margin-left: -.75rem; clip-path: polygon(0 0, 100% 0, 64% 100%, 36% 100%); background: linear-gradient(90deg, color-mix(in oklab, var(--tone) 78%, black), var(--tone) 40%, color-mix(in oklab, var(--tone) 74%, white) 52%, var(--tone) 64%, color-mix(in oklab, var(--tone) 66%, black)); }
+.sge-yuz { position: relative; display: block; border-radius: .75rem; overflow: hidden; box-shadow: 0 0 0 1px rgb(20 10 14 / .05), 0 2px 4px rgb(40 16 10 / .1), 0 14px 24px -12px rgb(40 16 10 / .34); transition: filter 500ms, box-shadow 200ms; }
+.sge-yuz::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 1px 0 rgb(255 255 255 / .8), inset 0 -1.5px 0 rgb(40 20 14 / .14); }
+.sge-alt { display: flex; align-items: center; justify-content: center; gap: .5rem; min-height: 1.5rem; } .sge-alt small { font-size: .8125rem; color: var(--ty-ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sge-kart[data-s="eski"] .sge-yuz { filter: saturate(.34) opacity(.82); } .sge-kart[data-s="eski"] .sge-ip { filter: saturate(.34) opacity(.7); }
+.sge-kart[data-s="eksik"] .sge-ip { filter: grayscale(1) opacity(.5); } .sge-kart[data-s="eksik"] .sge-yuz { filter: saturate(.2) opacity(.72); box-shadow: none; }
+[data-ty-theme="dark"] .sge-kart[data-s="eski"] .sge-yuz { filter: saturate(.4) brightness(.66); } [data-ty-theme="dark"] .sge-kart[data-s="eksik"] .sge-yuz { filter: saturate(.3) brightness(.5); }
+/* Eksik: kartın altı kesik; hiç yayınlanmamışta yalnız yeri durur */
+.sge-cut { display: none; position: absolute; inset: 0; border-radius: .75rem; border: 1.5px dashed var(--ty-ink-3); pointer-events: none; } .sge-kart[data-gap] .sge-cut { display: block; }
+.sge-kart[data-gap="bos"] .sge-yuz { opacity: .42; } .sge-kart[data-gap="kesik"] .sge-yuz { clip-path: polygon(0 0, 100% 0, 100% 72%, 0 86%); } .sge-kart[data-gap="kesik"] .sge-cut { clip-path: polygon(-5% 88%, 105% 74%, 105% 105%, -5% 105%); }
+@media (hover: hover) { .sge-kart:hover .sge-govde { transform: rotate(1.6deg); } .sge-kart:hover .sge-yuz { filter: none; } }
+.sge-kart:focus-visible .sge-yuz, .sge-kart[data-on] .sge-yuz { filter: none; box-shadow: 0 0 0 2px var(--ty-paper), 0 0 0 4px var(--ty-light); }
 
-.sge-peg { position: absolute; left: 0; top: 0; z-index: 3; font-size: 0.6875rem; font-weight: 500; color: var(--ty-ink-2); white-space: nowrap; margin-top: -1.125rem; }
-.sge-peg[data-mark] { display: grid; place-items: center; width: 1.125rem; height: 1.125rem; margin-top: -0.5625rem; border-radius: 50%; background: radial-gradient(circle at 32% 26%, var(--ty-knob), color-mix(in oklab, var(--ty-knob) 84%, var(--ty-ink))); box-shadow: var(--ty-sh-1), 2px 4px 6px -1px rgb(var(--ty-shade) / 0.3); }
-.sge-orb { position: absolute; left: -21px; top: -21px; z-index: 8; width: 42px; height: 42px; border-radius: 50%; cursor: grab; touch-action: none; filter: drop-shadow(3px 9px 9px rgb(var(--ty-shade) / 0.36)); }
-.sge-orb > svg { transition: scale 240ms var(--ty-spring); }
-.sge-orb:hover > svg { scale: 1.12; }
-.sge-orb:active { cursor: grabbing; }
-.sge-orb:active > svg { scale: 0.94; }
-.sge-lasso { display: none; position: absolute; left: 0; top: 0; z-index: 7; border-radius: 0.5rem; pointer-events: none; background: color-mix(in oklab, var(--ty-light-hi) 20%, transparent); box-shadow: inset 0 0 0 1px var(--ty-light-line); }
-.sge-none { position: absolute; inset: 11rem 0 5rem; display: grid; place-items: center; z-index: 3; }
-@media (max-width: 760px) { .sge .ty-dock { position: fixed; } .sge-card { scroll-margin: 0; } .sge-states { margin-left: -0.375rem; } .sge-states button { padding: 0 0.4375rem; } }
-@media (prefers-reduced-motion: reduce) { .sge-card, .sge-hang, .sge-face { transition: none; } }
+/* Birimler */
+.sge-birim b { font-weight: 540; font-size: .875rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .sge-birim li > button { min-height: 3.25rem; gap: var(--b4); } .sge-birim em { font-size: .9375rem; } .sge-birim small { font-size: .8125rem; color: var(--ty-ink-3); white-space: nowrap; }
+.sge-ulas { padding: 0 var(--b4) .5rem; font-size: .875rem; color: var(--ty-ink-2); } .sge-ulas b { font-size: 2rem; font-weight: 460; letter-spacing: -.04em; color: var(--ty-ink); } .sge-ulas span { display: block; font-size: .8125rem; color: var(--ty-ink-3); }
+@media (max-width: 760px) { .sge-aski { --ara: .875rem; grid-template-columns: repeat(2, minmax(0, 1fr)); } .sge-birim { --k: minmax(0, 1fr) 4.5rem 2.75rem !important; } .sge-birim small { grid-column: 1 / -1; margin-top: -.625rem; } .sge .fv-cizgi { min-height: 14rem; } }
+@media (prefers-reduced-motion: reduce) { .sge-govde, .sge-yuz { transition: none; } }

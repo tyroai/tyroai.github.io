@@ -1,12 +1,13 @@
 // Merceğin iki küçük aleti: yedi bölgenin tepeleri ve ürünün kendi mevsim kadranı.
 import { useMemo } from "react"
 import { Icon, day, go, month, pct, slug, useReveal, useSize, useTheme } from "@tyro/ui"
+import { Up } from "../look/parts.jsx"
 import { ALL, H, HERE, N, fmt, notches, seriesOf, signed } from "../state/index.js"
 import { iconOf } from "../ufuk/Stones.jsx"
 
 /** Yumuşak tepe */
 const hump = (t) => (Math.abs(t) >= 1 ? 0 : (1 - t * t) ** 2)
-const SHORT = { "Güneydoğu Anadolu": "Güneydoğu", "Doğu Anadolu": "Doğu", "İç Anadolu": "İç Anad." }
+const SHORT = { "Güneydoğu Anadolu": "G. Doğu", "Doğu Anadolu": "Doğu", "İç Anadolu": "İç And." }
 
 /** Bölgeler: ürünün satışı nerede. Yükseklik pay, ışık artan, mürekkep düşen */
 export function Places({ w, code, region, unit, months, onPick }) {
@@ -18,7 +19,7 @@ export function Places({ w, code, region, unit, months, onPick }) {
         <defs>{list.map((r, i) => { const k = Math.min(1, Math.abs(r.pulse) / 0.27) ** 0.85, tone = r.pulse >= 0 ? `color-mix(in oklab, var(--ty-light) ${Math.round(34 + 66 * k)}%, var(--ty-paper))` : `color-mix(in oklab, var(--ty-ink) ${Math.round(26 + 74 * k)}%, var(--ty-paper))`; return <linearGradient key={r.region} id={`le-${code}-${i}`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={tone} /><stop offset="1" stopColor={tone} stopOpacity=".12" /></linearGradient> })}</defs>
         {list.map((r, i) => <path key={r.region} d={shape(i, r.share / max)} fill={`url(#le-${code}-${i})`} opacity={region && region !== r.region ? 0.28 : 1} />)}
       </svg>}
-      <div>{list.map((r) => <button key={r.region} type="button" aria-pressed={region === r.region} aria-label={`${r.region}, ${pct(r.share)}`} data-tip={`${r.region} · ${f(r.value)} · son 13 hafta ${signed(r.pulse, 0)}`} onClick={() => onPick(r.region)}><b>{pct(r.share)}</b><span>{SHORT[r.region] ?? r.region}</span></button>)}</div>
+      <div>{list.map((r) => <button key={r.region} type="button" aria-pressed={region === r.region} aria-label={`${r.region}, ${pct(r.share)}`} data-tip={`${r.region} · ${f(r.value)} · son 13 hafta ${signed(r.pulse, 0)}`} onClick={() => onPick(r.region)}><b>{pct(r.share)}</b><span>{SHORT[r.region] ?? r.region}</span><Up v={r.pulse} d={0} /></button>)}</div>
     </section>
   )
 }

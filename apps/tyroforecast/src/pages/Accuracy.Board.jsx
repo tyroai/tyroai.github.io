@@ -10,7 +10,7 @@ const near = (px, py, a, L) => { const dx = -0.42 * L, dy = -0.72 * L, t = clamp
 /** arrows: [{ code, name, isabet, sapma, up, value, tone: "sade" | "isik" | "duzgun", after?: {isabet, sapma}, holes?: [{isabet, sapma}] }] */
 export function Board({ arrows, on, lit, onPick, onHover, pull, still, phone, notes, round }) {
   const [ref, { w, h }] = useSize(), base = useRef(null), top = useRef(null), [theme] = useTheme(), dark = theme === "dark", reveal = useReveal(900, w > 0 ? 1 : 0), [hover, setHover] = useState(null), drag = useRef(null), [, tick] = useState(0)
-  const R = Math.min(h * 0.415, w * 0.415), cx = w / 2, cy = h / 2 + R * 0.05, L = lengthOf(R), big = Math.max(...arrows.map((a) => a.value))
+  const R = Math.min(h * 0.39, w * 0.4), cx = w / 2, cy = h / 2 - R * 0.03, L = lengthOf(R), big = Math.max(...arrows.map((a) => a.value))
   const placed = useMemo(() => (R > 0 ? settle(arrows.map((a) => ({ ...a, u: spotOf(a) })), R, phone ? 11 : 15).map((a) => ({ ...a, px: cx + a.px, py: cy + a.py, size: Math.sqrt(a.value / big), lean: ([...a.code].reduce((t, c) => t + c.charCodeAt(0), 0) % 7) / 3.5 - 1 })) : []), [arrows, R, cx, cy, phone, big])
 
   // Uçuş: ilk gelişte sırayla saplanır, düzeltilince yeniden atılır, sınav değişince kayar

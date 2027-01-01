@@ -7,6 +7,7 @@ import react from "@vitejs/plugin-react"
 import tailwindcss from "@tailwindcss/vite"
 import { appFace } from "./facePlugin.mjs"
 import { realGlass } from "./glassPlugin.mjs"
+import { tyroKayit } from "./kayitPlugin.mjs"
 import { tyroPassage } from "./passagePlugin.mjs"
 
 const at = (rel) => fileURLToPath(new URL(`../../${rel}`, import.meta.url))
@@ -51,7 +52,7 @@ export function appConfig(id, { port, tailwind = true, extra = {} } = {}) {
   return defineConfig({
     root: at(`apps/${id}`),
     base: `/${id}/`,
-    plugins: [react(), ...(tailwind ? [tailwindcss()] : []), tyroPassage(), appFace(id), readableColors(), realGlass()],
+    plugins: [react(), ...(tailwind ? [tailwindcss()] : []), tyroPassage(), tyroKayit(id.replace(/^tyro/, "")), appFace(id), readableColors(), realGlass()],
     // `__TYRO_BUILD__`: her derlemede değişir, tarayıcıda kalan eski kayıt yeni yayında ayırt edilir
     define: { __APP_VERSION__: JSON.stringify("demo"), __TYRO_BUILD__: JSON.stringify(Date.now().toString(36)) },
     resolve: {

@@ -11,6 +11,7 @@ import { askTyro } from "../state/ask.jsx"
 import { DAY, fmtDay, fmtSpan, fmtTons, HOUR } from "../state/time.js"
 import { modeOf, sails, unitsOf } from "../state/modes.js"
 import { low, tx, word } from "../state/words.js"
+import { calls } from "../views/parts.jsx"
 import { berthPatch, closes, laycanPatch, offerLanes, planFor } from "./plan.js"
 import { Route } from "./Route.jsx"
 import { LandRoute } from "./LandRoute.jsx"
@@ -25,8 +26,8 @@ const usd = (v) => money(v, "USD")
 const fresh = (id) => ({ id, order: null, days: null, offer: null, letter: null, text: "", peek: false })
 const TONE = { demurrage: "bad", laycan: "bad", clock: "warn", eta: "warn", vessel: "warn", document: "warn" }
 
-/** ship: gemi ya da undefined (kapalı) */
-export function Voyage({ ship, onClose }) {
+/** ship: gemi ya da undefined (kapalı) · onJump({ port | market | cargo }): oradaki bütün sevkiyatların listesi */
+export function Voyage({ ship, onClose, onJump }) {
   const w = useWatch(), nav = useNavigate()
   const [raw, setRaw] = useState(() => fresh(ship?.id))
   const st = raw.id === ship?.id ? raw : fresh(ship?.id)
@@ -61,8 +62,15 @@ export function Voyage({ ship, onClose }) {
       {ship.pl && <Fall ship={shown} />}
       {ship.stage !== "open" && <Papers docs={ship.docs} onAsk={() => openLetter("document")} />}
       {log.length > 0 && <Log list={log} />}
+      <Kin {...{ w, ship, onJump }} />
     </Lens>
   )
+}
+
+/** Aynı yerdeki, pazardaki ve yükteki sevkiyatlar: ada basınca süzülmüş liste */
+function Kin({ w, ship, onJump }) {
+  const n = (f) => w.ships.filter(f).length, items = [["port", ship.at, ship.at, n((s) => calls(s).includes(ship.at))], ["market", ship.segment, ship.segment, n((s) => s.segment === ship.segment)], ["cargo", ship.cargo, word(ship.cargo), n((s) => s.cargo === ship.cargo)]]
+  return <section className="th-kin" data-light="lens-kin"><h3>{tx("Benzer sevkiyatlar", "More like this")}</h3><div>{items.filter((x) => x[1]).map(([key, id, name, k]) => <button key={key} type="button" onClick={() => onJump({ [key]: id })}>{name}<b>{k}</b></button>)}</div></section>
 }
 
 /** Sarmalın yanındaki dört beş ölçü */

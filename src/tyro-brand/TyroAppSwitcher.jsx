@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react"
 import { createPortal } from "react-dom"
 import { TyroBrandWord, TyroOrbMark } from "./TyroBrand.jsx"
 import { PRODUCT_COLOR, PRODUCT_COLOR_DARK, PRODUCT_COLORS, PRODUCT_COLORS_DARK } from "./productColors.js"
-import { TYRO_APPS, appHint, pageEn } from "./tyroApps.js"
+import { TYRO_APPS, appHint, openApps, pageEn } from "./tyroApps.js"
 import { openTyroApp, warmTyroApp } from "./tyroPassage.js"
 
 /**
@@ -146,7 +146,7 @@ export function TyroAppSwitcher({ current, navigate, className = "", mark = 0 })
         createPortal(
           <div ref={pop} className="tys-pop" role="menu" aria-label={pageEn() ? "tyro apps" : "tyro uygulamaları"} style={{ left: at.x, top: at.y, maxHeight: at.h }} onKeyDown={keys}>
             <div className="tys-lbl">{pageEn() ? "tyro apps" : "tyro uygulamaları"}</div>
-            {TYRO_APPS.map((app) => {
+            {openApps(current).map((app) => {
               const active = app.id === current
               return (
                 <button

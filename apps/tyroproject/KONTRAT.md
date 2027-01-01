@@ -24,7 +24,6 @@ Sabit: `TEAM` / `MEMBER.get(id)` `{ id, i, name, first, role, dept, unit:"BT"|"�
 | `D.cell(p,w)` | `{ load, away, base, v, room, over, segs }` |
 | `D.fill(p)` | Float32Array doluluk, sıra `at(w)` |
 | `D.segsOf(p)` · `D.segsIn(pr)` · `D.openSegs()` · `D.seg(id)` | iplik parçaları |
-| `D.hops(pr)` | ipliğin satırlar arası geçişleri `[{ from, to (parça), w, p0, p1, pct }]`; p0 = p1 ise aynı satırda sürer |
 | `D.bulges()` | bugünden sonraki kabarmalar, ağırdan hafife `[{ id, p, w0, w1, weeks, peak, peakW, over, segs }]`; geçmiş dahil kişi: `D.bulgesOf(p)`; toplam taşma `D.overTotal()` |
 | `D.room(p,a,b)` | `{ min, avg }` boş yüzde · `D.whoIsFree({ skill, a, b, min, except })` → `[{ p, room, min, level }]` · `D.occupancy(a,b,ids?)` 0..1 |
 | `D.person(id)` / `D.people()` | kişi + `{ now, near:[12 hafta v], occupancy, room, projects:[{pr,w0,w1,pct,hours}], past, bulges, squeeze, leaves, tasks, tone }` |
@@ -54,7 +53,7 @@ Her sayfada üç görünüm vardır; düğmesi sağ üstte, adresi `?gorunum=`. 
 | `genel` | `pano` · `yol` Yol haritası · `bugun` Bugün |
 | `projeler` | `liste` · `cizelge` Zaman çizelgesi · `kartlar` |
 | `gorevler` | `liste` · `pano` · `takvim` |
-| `ekip` | `doluluk` · `kisiler` · `tezgah` |
+| `ekip` | `doluluk` · `kisiler` · `tezgah` Atamalar (kişi çizelgesi; `atamalar` da açar) |
 | `taslar` | `takvim` · `liste` · `baglar` |
 | `butce` | `projeler` · `aylar` · `fark` Fark nereden? |
 | `sunum` | `slaytlar` · `ozet` Tek sayfa · `kararlar` |
@@ -66,7 +65,13 @@ Her sayfada üç görünüm vardır; düğmesi sağ üstte, adresi `?gorunum=`. 
 - Ekranda görünen dil proje yönetimi dilidir: kilometre taşı, planlanan tarih, erteleme, gecikme, atama. Taş, söz, kayma, iplik, kabarma, tezgâh yalnız kodda yaşar.
 - Aynı rakam her sayfada aynıdır: bütçe toplamları bütün projelerden (`D.totals()`), kayabilecek taş `D.atRisk()`'ten okunur.
 - Sunumda her slaytın tek sorusu ve tek okunur çizimi vardır; her kişi, proje ve tarih tıklanır. Yalnız ilk slayt tuvale çizilir (`Deck.paint.js`), ötekiler HTML ve SVG (`Deck.scenes.jsx`). Kürenin yeri sahnedeki `data-kure` noktasıdır.
-- Görev her yerden `openTask(id)` ile açılır: `?gorev=`, sağdan gelen ayrıntı (`pages/TaskLens.jsx`).
+- **Genel bakış** akan sayfadır, üç soruya cevap verir: "Projeler nerede?" (en riskli 6), "Bugün", "Ekip ve para". Listeler 5-6 satırdır, gerisi "Hepsi" ya da `useFew`.
+- **Atamalar** (`pages/Assign.jsx`): solda kişi, sağda 12 hafta (telefonda 6, `useWeeks`). Sıkışanlar üstte ve açık, ötekiler kapalı tek satır. Çubuğa basınca devir merceği (`?is=`), başka kişiye sürükleyince aynı iş; Dengele kendi merceğinde (`?denge=1`, `pages/Balance.jsx`).
+- **Bağlar**: her satır bir "önce → sonra", payı en az olan 5 bağ üstte; çizgiye basınca yalnız o zincir kalır.
+- **Mercekler** sağdan gelir, sorguda durur, sayfa altta kalır: `?gorev=` (`TaskLens`), `?tas=` (`StoneLens`), `?is=`, `?denge=`. Hepsi `openLens` ile açılır, `closeLens` ile kapanır: geçmişe tek adım eklenir, geri tuşu da Esc de alttaki sayfaya döner.
+- Görevin geçtiği her yer `openTask(id)`, kilometre taşının geçtiği her yer `openStone(id)` çağırır.
+- **TYRO önerisi**: `<Hint of={useInsights().filter(…)} />`, sayfada bir tane. Genel bakış ilk öneriyi, Ekip sıkışan ve izinle duran işi, Kilometre taşları kayan tarihi, proje ve kişi sayfası yalnız kendininkini gösterir. Başka düğmede aynı öneri tekrar edilmez.
+- Telefonda tablolar yalnız karar verdiren 3 sütunu gösterir, Görevler takvimi gün gün listedir, basılan yerler en az 40 piksel.
 - **Tur** (`state/tour.jsx` → `tourOf(sayfa, görünüm)`): her görünüm kendini anlatır, en çok 4 adım, adım başına en çok 12 sözcük.
 - **Sor**: ekranda yazan her sayının kendi sorusu ve çizimi vardır.
 
@@ -87,12 +92,12 @@ Son seçenek `{ say: "metin" | false }`. Özel dönüşüm: `act((s) => yeniDuru
 **Önizleme / sürükleme:** saf dönüşümler `moveSeg, setPct, addLeave, moveStone(s,id,d).state, shiftProject, movable(seg)`; `derive(moveSeg(plan.get(), id, o))`. Yük 0,2 ms; bitiş tahmini ~8-15 ms olduğundan sürüklerken yalnız yük okunur (`cell, fill, bulges, impact`), bırakınca gerisi.
 
 ## Görünüm
-`view` (kalıcı): `{ zoom, by, tight, sort }` Tezgâh ve çizelgelerin ayarı · `scene` (geçici): `{ pr: parlayan iplik, preview: Dengele hesabı }` · `focusProject(pr)` aç/kapa.
+`view` (kalıcı): `{ looks }`, sayfa başına seçili görünüm.
 `parse("React bilen ve martta boş olan")` → `{ skill, period:{a,b,label}, p, pr, free, away }`; Ekip araması ve Sor aynısını kullanır.
-Renk: `yarn(pr)` CSS/SVG, `ink(pr, tema)` tuval `{ base, hi, lo, rgb }`. Renk = konu (`AREAS`), ton = aynı konudaki proje.
+Renk: `yarn(pr)` CSS/SVG, `ink(pr, tema)` tuval `{ rgb }`. Renk = konu (`AREAS`), ton = aynı konudaki proje.
 
 ## Adresler
-Yardımcılar `openProject(id)`, `openPerson(id)`, `openStone(id)`, `openLoom()`; genel gezinme kitteki `go(sayfa, sorgu)`. Eski adresler yönlenir: `#/tezgah` → `ekip?gorunum=tezgah`, `projeler?proje=` → `projeler/<id>`, `ekip?kisi=` → `ekip/<id>`. Geri alma (⌘Z, ⌘⇧Z) `App.jsx`'te tek yerden bağlıdır; ⌘K ve T kabuktadır.
+Yardımcılar `openProject(id)`, `openPerson(id)`, `openStone(id)`, `openTask(id)` (açık sayfanın üstünde), `goStone(id)` (sayfadan ayrılıp listede, merceği açık), `openAssign({ kisi?, proje?, denge? })`; genel gezinme kitteki `go(sayfa, sorgu)`. Eski adresler yönlenir: `#/tezgah` → `ekip?gorunum=tezgah`, `projeler?proje=` → `projeler/<id>`, `ekip?kisi=` → `ekip/<id>` (Atamalar dışında), `ekip?gorunum=atamalar` → `tezgah`, `taslar?sec=` → `?tas=`. Geri alma (⌘Z, ⌘⇧Z) `App.jsx`'te tek yerden bağlıdır; ⌘K ve T kabuktadır.
 
 ## Işık hedefleri (`data-light`)
 Kartın `light` adı hedeftir: `rakam, projeler, isler, doluluk, dengele, taslar, butce, yol, cizelge, kartlar, liste, gorevler, takvim, baglar, aylar, kopru, kagit, kararlar, tezgah, bosluk`; tek öğe için `proje-<id>`, `kisi-<id>`, `tas-<id>`.

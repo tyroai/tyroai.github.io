@@ -10,7 +10,30 @@
 | `overlay/src/lib/nightMap.js` | Koyu harita altlığı |
 | `overlay/src/lib/keys.js` | `keys("K")` → Mac'te `⌘K`, ötekilerde `Ctrl K` |
 | `overlay/src/styles/family.css` | Ortak masa, kâğıt, kabuk ölçüleri ve koyu tema. Son yüklenir. |
+| `overlay/src/components/Tyro.jsx` | Kitin küresi, "?" turu, öneri şeridi, geri alınan bildirim, selamın altındaki gerçek |
+| `overlay/src/components/Drill.jsx`, `lib/drill.js` | Tek ayrıntı çekmecesi: `drill({ type, … })`, sayfaya gitmek için `goTo(id, bölüm)` |
+| `overlay/src/lib/sights.js` | TYRO'nun gördükleri (öneri ve ışık aynı listeden) ve sayfaların tur adımları |
+| `overlay/src/lib/melt.js` | Eritme listesi |
+| `overlay/src/screens/Insights.jsx` | İçgörüler'in görsel sürümü. Kaynaktaki dosyanın yerine geçer: kaynakta bu sayfa değişirse elle taşınır |
+| `overlay/src/styles/tyro.css` | Kit parçalarının piksel ölçüleri ve İçgörüler'in görselleri. Kitin stilinden sonra yüklenir |
 | `vite.config.mjs` | İlk boyama ve uygulamanın kendi önbelleği |
+
+## TYRO
+- Üst şerit ailedeki sırayla: rapor bilgisi, veri seti, arama, "?", küre. Telefonda veri seti ve "?" hesap menüsündedir. Dar masaüstünde rapor bilgisi "01.01.2027 · 616 satır"a, 1140 pikselden darda yalnız tarihe kısalır. `T` küreye basar.
+- Küre yalnız açık bölümün bulgularını gösterir (Stok Yaşlandırma ya da Stok Durumu). Görülenler `tyrostock.gordu.v1`, tur `tyrostock.tur.v1`.
+- Yeni bulgu `sights.js`'e eklenir: `{ page, id, text, action }`. Cümle en çok 14 sözcük, rakam ekrandaki hesaptan, birim `fmtTon`'dan. Şerit yalnız `home`, `risk` ve `stok-panosu` sayfalarında, sayfanın ilk bulgusunu gösterir.
+- Veri değiştiren iş geri alma işlevi döner; bildirimdeki "Geri al" onu çağırır.
+- Stock'un kök yazısı pencereyle küçülür, kit `rem` kullanır: kitten yeni parça alınınca ölçüsü `tyro.css`'te piksele sabitlenir. Katmanlar: çekmece 2000, ışık 2200, bildirim 3600.
+
+## Derine inme
+- Türler: `product`, `facility`, `group`, `bucket` (yaş sütunu), `old` (180 ya da 365), `band`, `kind`, `lots`, `melt`. Çekmeceler üst üste açılır, geri düğmesi bir öncekine döner, Esc ve tarayıcının geri tuşu kapatır.
+- Kritik stok `yaş >= 180`, bir yılı aşan `yaş > 365`. Yaş sütunundan açılan liste basılan rakamla aynı ölçüdedir (Risk Radarı'nda değer, ötekilerde miktar).
+- "Bütün sayfalarda süz" seçimi Filtreler'e yazar. Kırılım Raporu ve Stok Durum Raporu `&bolum=` ile istenen kırılımda açılır.
+- Basılan tablo satırı `data-go` taşır ve adı bir düğmedir: klavyeyle de açılır.
+- Eritme listesi yalnız ürün adını tutar (`setKey('tyrostock.v12.eritme')`); miktar ve değer her zaman güncel stoktan. Veri değişmez, ERP'ye bir şey yazılmaz.
+
+## Ferahlık
+En küçük yazı 12 piksel. Kart köşesi 18, iç boşluğu ve kart arası 21, sayfanın yanı 34 (`family.css`, 900 pikselden geniş pencerede). Basma yeri en az 24, telefonda 36; ince çubukların payı görünmez.
 
 ## Tema
 - Anahtar bütün tyro uygulamalarında ortak: `localStorage["tyro-theme"]` = `dark` ya da `light`, sayfada `html[data-ty-theme]`. Kişi menüsünden ve Profilim › Görünüm'den değişir; başka sekmede ya da uygulamada değişen seçim yerinde işlenir.
@@ -34,7 +57,7 @@ Varsayılan palet markanın yeşili (`stock`): açıkta `#0d8a6a`, yazıda `#0a6
 
 ## Veri setleri
 
-Yedi set ana uygulamayla ortaktır (`@tyro/world/datasets.js`, `?set=` ya da `demo-dataset`). Seçici başlığın sağ ucunda, telefonda hesap menüsündedir (`overlay/src/components/SetSeat.jsx`).
+Yedi set ana uygulamayla ortaktır (`@tyro/world/datasets.js`, `?set=` ya da `demo-dataset`). Seçici aramanın solunda, telefonda hesap menüsündedir (`overlay/src/components/SetSeat.jsx`).
 
 - Sektörlerin malzemesi `overlay/src/demoSets.js`'tedir. Ana setin verisi üretim dosyalarındaki `MAIN_*` sabitleridir ve sektör eklenince değişmez.
 - `SECTOR` ana sette `null`, sektörde ürün, tesis, ambar, ambalaj, sarf, numune, emanet mal, satıcı ve mevsimi taşır. Şirket ve tesis kodları bütün setlerde aynıdır.

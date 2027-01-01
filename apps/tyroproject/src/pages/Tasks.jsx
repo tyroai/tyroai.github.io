@@ -3,10 +3,11 @@ import { useMemo, useRef, useState } from "react"
 import Add01Icon from "@hugeicons/core-free-icons/Add01Icon"
 import ArrowLeft01Icon from "@hugeicons/core-free-icons/ArrowLeft01Icon"
 import ArrowRight01Icon from "@hugeicons/core-free-icons/ArrowRight01Icon"
-import { Button, Face, Field, Input, Menu, Pop, Select, groupBy, iso, num, parseIso, useRoute } from "@tyro/ui"
-import { MEMBER, PHASES, PORTFOLIO, TEAM, TODAY, TODAY_D, actions, dOf, dateAt, openProject, openTask, usePlan, HOME, when, yarn } from "@/state/index.js"
+import { Button, Face, Field, Input, Menu, Pop, Select, groupBy, iso, num, parseIso, usePhone, useRoute } from "@tyro/ui"
+import { MEMBER, PHASES, PORTFOLIO, TEAM, TODAY, TODAY_D, actions, dOf, dateAt, openStone, openTask, usePlan, HOME, when, yarn } from "@/state/index.js"
 import { Bar, Card, Dot, Export, Lanes, None, PERSON_PICK, PHASE_PICK, PROJECT_PICK, Page, PickBar, Pills, STEPS, StepTag, Table, Who, finder, pickColumn, useLook, usePicks } from "@/look/parts.jsx"
 import { useSift } from "@/state/route.js"
+import { Day } from "./Overview.jsx"
 import "./pages.css"
 
 const LOOKS = [{ id: "liste", label: "Liste" }, { id: "pano", label: "Pano" }, { id: "takvim", label: "Takvim" }]
@@ -44,32 +45,34 @@ const giveMenu = (ids) => TEAM.map((t) => ({ id: t.id, label: t.name, run: () =>
 export const StepPick = ({ t }) => <Menu label="Adım" items={stepMenu([t.id]).map((x) => ({ ...x, on: x.id === t.step }))}><button type="button" className="pj-adim" onClick={(e) => e.stopPropagation()}><StepTag t={t} /></button></Menu>
 
 export function List({ rows, project = true }) {
-  const [live, picks] = usePicks(rows), ids = live.map((t) => t.id), run = (patch) => { actions.editTasks(ids, patch); picks.clear() }
-  return <Card light="liste"><Table min={project ? 56 : 44} rows={rows} label="Görevler" sortBy={["gun", 1]} onPick={(t) => openTask(t.id)} picked={useRoute(HOME).query.gorev} columns={[
+  const phone = usePhone(), [live, picks] = usePicks(rows), ids = live.map((t) => t.id), run = (patch) => { actions.editTasks(ids, patch); picks.clear() }
+  return <Card light="liste"><Table min={phone ? 1 : project ? 56 : 44} rows={rows} label="Görevler" sortBy={["gun", 1]} onPick={(t) => openTask(t.id)} picked={useRoute(HOME).query.gorev} columns={[
     pickColumn(picks),
-    { key: "ad", title: "Görev", get: (t) => t.name, render: (t) => <b data-bitti={t.done || undefined}>{t.name}</b> },
+    { key: "ad", title: "Görev", get: (t) => t.name, render: (t) => phone && project ? <span className="pj-iki"><b data-bitti={t.done || undefined}>{t.name}</b><small>{t.prName}</small></span> : <b data-bitti={t.done || undefined}>{t.name}</b> },
     ...(project ? [{ key: "proje", title: "Proje", width: "21%", get: (t) => t.prName, render: (t) => <Dot pr={t.pr} link={false} /> }] : []),
     { key: "kisi", title: "Kişi", width: "19%", get: (t) => t.who, render: (t) => <Who id={t.p} s={26} sub={false} link={false} /> },
     { key: "asama", title: "Aşama", width: "11%", get: (t) => t.k, render: (t) => PHASES[t.k] },
     { key: "gun", title: "Son gün", width: "10%", get: (t) => t.d, render: (t) => <span data-t={t.late ? "kotu" : undefined} className="pj-tarih">{when(t.d)}{t.late && <small data-t="kotu">{TODAY_D - t.d} gün geçti</small>}</span> },
     { key: "adim", title: "Adım", width: "12%", get: (t) => STEPS.findIndex((s) => s.id === t.step), render: (t) => <StepPick t={t} /> },
-  ]} /><PickBar n={live.length} onClear={picks.clear}><Menu side="top" label="Adım" items={stepMenu(ids)}><button type="button">Adım</button></Menu><Menu side="top" label="Kişi" items={giveMenu(ids)}><button type="button">Devret</button></Menu><button type="button" onClick={() => run({ by: 7 })}>1 hafta ertele</button><button type="button" data-ana="" onClick={() => run({ step: "bitti" })}>Bitir</button></PickBar></Card>
+  ].filter((c) => !phone || !["proje", "kisi", "asama"].includes(c.key)).map((c) => (phone && c.key === "gun" ? { ...c, width: "22%" } : phone && c.key === "adim" ? { ...c, width: "31%" } : c))} /><PickBar n={live.length} onClear={picks.clear}><Menu side="top" label="Adım" items={stepMenu(ids)}><button type="button">Adım</button></Menu><Menu side="top" label="Kişi" items={giveMenu(ids)}><button type="button">Devret</button></Menu><button type="button" onClick={() => run({ by: 7 })}>1 hafta ertele</button><button type="button" data-ana="" onClick={() => run({ step: "bitti" })}>Bitir</button></PickBar></Card>
 }
-const Board = ({ rows }) => <Lanes label="Görev panosu" onDrop={(t, l) => actions.editTasks([t.id], { step: l.id })} lanes={STEPS.map((s) => { const items = rows.filter((t) => t.step === s.id), late = items.filter((t) => t.late).length; return { id: s.id, name: s.label, tone: s.tone, items: s.id === "bitti" ? [...items].reverse() : items, note: late ? <span data-t="kotu">{late} gecikti</span> : null } })} card={(t) => (
+const Board = ({ rows }) => <Lanes label="Görev panosu" step={5} onDrop={(t, l) => actions.editTasks([t.id], { step: l.id })} lanes={STEPS.map((s) => { const items = rows.filter((t) => t.step === s.id), late = items.filter((t) => t.late).length; return { id: s.id, name: s.label, tone: s.tone, items: s.id === "bitti" ? [...items].reverse() : items, note: late ? <span data-t="kotu">{late} gecikti</span> : null } })} card={(t) => (
   <div className="pj-gorevkart">
     <button type="button" className="pj-gorevkart-ad" data-bitti={t.done || undefined} onClick={() => openTask(t.id)}>{t.name}</button>
     <Dot pr={t.pr} link={false} />
-    <span className="fw-satir"><span className="pj-tarih" data-t={t.late ? "kotu" : undefined}>{when(t.d)}</span><Menu label="Kişi" items={giveMenu([t.id]).map((x) => ({ ...x, on: x.id === t.p }))}><button type="button" aria-label={`${t.who}, devret`}><Face name={t.who} photo={MEMBER.get(t.p)?.photo} size={26} /></button></Menu></span>
+    {!t.done && <span className="fw-satir"><span className="pj-tarih" data-t={t.late ? "kotu" : undefined}>{when(t.d)}</span><Menu label="Kişi" items={giveMenu([t.id]).map((x) => ({ ...x, on: x.id === t.p }))}><button type="button" aria-label={`${t.who}, devret`}><Face name={t.who} photo={MEMBER.get(t.p)?.photo} size={26} /></button></Menu></span>}
   </div>)} />
 
 function Month({ rows, D }) {
-  const [by, setBy] = useState(0), [over, setOver] = useState(null), held = useRef(null), first = new Date(TODAY.getFullYear(), TODAY.getMonth() + by, 1), lead = (first.getDay() + 6) % 7, n = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate(), d0 = dOf(first) - lead, weeks = Math.ceil((lead + n) / 7), map = useMemo(() => groupBy(rows, (t) => t.d), [rows]), ids = new Set(rows.map((t) => t.pr)), stones = groupBy(D.stones().filter((t) => ids.has(t.pr)), (t) => t.d)
+  const phone = usePhone(), [by, setBy] = useState(0), [over, setOver] = useState(null), [full, setFull] = useState(null), held = useRef(null), first = new Date(TODAY.getFullYear(), TODAY.getMonth() + by, 1), lead = (first.getDay() + 6) % 7, n = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate(), d0 = dOf(first) - lead, weeks = Math.ceil((lead + n) / 7), map = useMemo(() => groupBy(rows, (t) => t.d), [rows]), ids = new Set(rows.map((t) => t.pr)), stones = groupBy(D.stones().filter((t) => ids.has(t.pr)), (t) => t.d)
   return <Card light="takvim" name={first.toLocaleDateString("tr", { month: "long", year: "numeric" })} side={<><Button size="sm" kind="ghost" icon={ArrowLeft01Icon} tip="Önceki ay" onClick={() => setBy((v) => v - 1)} /><Button size="sm" onClick={() => setBy(0)}>Bu ay</Button><Button size="sm" kind="ghost" icon={ArrowRight01Icon} tip="Sonraki ay" onClick={() => setBy((v) => v + 1)} /></>}>
-    <div className="pj-ay" style={{ "--hafta": weeks }}>
+    {phone ? <ul className="pj-ajanda">{Array.from({ length: n }, (_, i) => d0 + lead + i).filter((d) => map[d] || stones[d]).map((d) => <li key={d} data-bugun={d === TODAY_D || undefined}><Day d={d} /><div>
+      {(stones[d] ?? []).map((t) => <button key={t.id} type="button" onClick={() => openStone(t.id)}><i className="pj-tas" /><span className="pj-iki"><b>{t.name}</b><small>{D.project(t.pr).name}, kilometre taşı</small></span></button>)}
+      {(map[d] ?? []).map((t) => <button key={t.id} type="button" onClick={() => openTask(t.id)}><i className="pj-benek" style={{ "--yarn": yarn(t.pr) }} /><span className="pj-iki"><b data-bitti={t.done || undefined} data-t={t.late ? "kotu" : undefined}>{t.name}</b><small>{t.prName}, {t.who}</small></span></button>)}</div></li>)}</ul> : <div className="pj-ay" style={{ "--hafta": weeks }}>
       {["Pzt", "Sal", "Çar", "Per", "Cum"].map((x) => <em key={x}>{x}</em>)}
       {Array.from({ length: weeks * 7 }, (_, i) => d0 + i).filter((d, i) => i % 7 < 5).map((d) => { const x = dateAt(d), list = map[d] ?? []; return <section key={d} data-dis={x.getMonth() !== first.getMonth() || undefined} data-bugun={d === TODAY_D || undefined} data-ust={over === d || undefined} onDragOver={(e) => { e.preventDefault(); setOver(d) }} onDragLeave={() => setOver(null)} onDrop={(e) => { e.preventDefault(); setOver(null); if (held.current && held.current.d !== d) actions.editTasks([held.current.id], { d }) }}>
-        <b>{x.getDate()}</b>{(stones[d] ?? []).map((t) => <button key={t.id} type="button" className="pj-ay-tas" onClick={() => openProject(t.pr, "tarihler")} data-tip={`${D.project(t.pr).name}: ${t.name}`}><i className="pj-tas" />{t.name}</button>)}
-        {list.slice(0, 3).map((t) => <button key={t.id} type="button" draggable onDragStart={(e) => { held.current = t; e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", t.id) }} data-bitti={t.done || undefined} data-t={t.late ? "kotu" : undefined} style={{ "--yarn": yarn(t.pr) }} data-tip={`${t.prName}, ${t.who}`} onClick={() => openTask(t.id)}>{t.name}</button>)}{list.length > 3 && <small>{list.length - 3} görev daha</small>}</section> })}
-    </div>
+        <b>{x.getDate()}</b>{(stones[d] ?? []).map((t) => <button key={t.id} type="button" className="pj-ay-tas" onClick={() => openStone(t.id)} data-tip={`${D.project(t.pr).name}: ${t.name}`}><i className="pj-tas" />{t.name}</button>)}
+        {list.slice(0, full === d ? 99 : 3).map((t) => <button key={t.id} type="button" draggable onDragStart={(e) => { held.current = t; e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", t.id) }} data-bitti={t.done || undefined} data-t={t.late ? "kotu" : undefined} style={{ "--yarn": yarn(t.pr) }} data-tip={`${t.prName}, ${t.who}`} onClick={() => openTask(t.id)}>{t.name}</button>)}{list.length > 3 && <button type="button" className="pj-ay-daha" aria-expanded={full === d} onClick={() => setFull(full === d ? null : d)}>{full === d ? "Daha az" : `${list.length - 3} görev daha`}</button>}</section> })}
+    </div>}
   </Card>
 }

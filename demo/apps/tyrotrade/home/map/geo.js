@@ -7,12 +7,11 @@ import ROUTES from "./routes.json"
 
 const RAD = Math.PI / 180
 const my = (lat) => -(1.25 * Math.log(Math.tan(Math.PI / 4 + 0.4 * lat * RAD))) / RAD
-const flat = ([x, y]) => [x, my(y)]
+export const flat = ([x, y]) => [x, my(y)]
 /** Tarih çizgisini geçen kıyı öbür yana atlamasın: boylam kesintisiz sürer */
 const unwrap = (ring) => { let d = 0; return ring.map(([x, y], i) => { const g = i ? x - ring[i - 1][0] : 0; if (g > 180) d -= 360; else if (g < -180) d += 360; return [x + d, y] }) }
 export const COAST = LAND.map((ring) => unwrap(ring).map(flat))
 export const portAt = (name) => (PORTS[name] ? flat(PORTS[name].slice(1)) : GATES[name] ? flat(GATES[name]) : null)
-export const countryOf = (name) => PORTS[name]?.[0] ?? ""
 
 const WAYS = new Map(Object.entries(ROUTES).map(([k, line]) => {
   const p = line.map(flat), len = [0]

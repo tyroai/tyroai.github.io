@@ -1,9 +1,8 @@
 // Masa: kimliğin yaşadığı yüzeyler tek lambanın altında. Adres: #/masa · #/masa/surumler?no=4
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react"
-import ArrowLeft01Icon from "@hugeicons/core-free-icons/ArrowLeft01Icon"
-import ArrowRight01Icon from "@hugeicons/core-free-icons/ArrowRight01Icon"
+import ArrowDown01Icon from "@hugeicons/core-free-icons/ArrowDown01Icon"
 import GridViewIcon from "@hugeicons/core-free-icons/GridViewIcon"
-import { Button, clamp, Dock, isCalm, Menu, Segmented, toast, useKeys, usePhone, useSize, useTheme } from "@tyro/ui"
+import { Button, clamp, Dock, Icon, isCalm, Menu, Segmented, toast, useKeys, usePhone, useSize, useTheme } from "@tyro/ui"
 import { PALETTES, pal } from "../brand/index.js"
 import { surfaceSvg } from "../cards/index.jsx"
 import { changesOf, commitField, contentOf, identityAt, keepDesign, KEY_LABEL, seal, setDesign, setPhoto, tryDesign, typeField, useIdentity, useView, view } from "../state/index.js"
@@ -15,6 +14,7 @@ import { BadgeThing, CardThing, MailThing, PhoneThing, Plate } from "../desk/Thi
 import { Envelope, wax, waxSpec } from "../desk/Envelope.jsx"
 import { flood, setAt, SETS, wear } from "../desk/sets.js"
 import { Seals } from "../desk/Seals.jsx"
+import { Tip } from "../look/parts.jsx"
 import "./Desk.css"
 
 // Yerler: masanın oranı, eğim (derece), boy katsayısı. side: ip kenardan girer
@@ -81,19 +81,20 @@ export default function Desk({ parts, query, go }) {
   const ctx = { me: shown, go, lamp, spots, save, edit, dark, fields: { name: shown.name, [shown.lang === "en" ? "roleEn" : "role"]: (shown.lang === "en" ? shown.roleEn : shown.role) || "\u0000" } }
   const dock = (
     <Dock flow={phone} label="Masa">
+      <span className="sg-ad">Renk</span>
       <span className="sgm-drops" data-light="paletler" role="group" aria-label="Palet">{PALETTES.map((x) => { const q = pal(x.id, dark); return <button key={x.id} type="button" data-drop aria-label={x.label} data-tip={x.label} aria-pressed={me.palette === x.id} style={{ "--a": pal(x.id).accent, "--b": q.second }} onPointerEnter={() => heat(x.id)} onClick={(e) => dye(x.id, e)} /> })}<OwnDrop value={me.palette} dark={dark} onTry={(id) => tryDesign(me.id, { palette: id })} onPick={(id, label) => toast(`${label} paleti`, { undo: keepDesign(me.id, { palette: id }, `${label} paleti`) })} /></span>
       <hr />
-      <Button kind="ghost" icon={ArrowLeft01Icon} tip="Önceki takım" tipKey="[" onClick={() => dress(-1)} />
-      <Menu side="top" align="center" label="Takım" items={SETS.map((s, i) => ({ id: s.id, label: s.label, on: i === at, run: () => i !== at && dress(i - at) }))}><Button kind="ghost" className="sgm-set">{SETS[at].label}</Button></Menu>
-      <Button kind="ghost" icon={ArrowRight01Icon} tip="Sonraki takım" tipKey="]" onClick={() => dress(1)} />
+      <span className="sg-ad">Takım</span>
+      <Menu side="top" align="center" label="Takım" items={SETS.map((s, i) => ({ id: s.id, label: s.label, on: i === at, run: () => i !== at && dress(i - at) }))}><Button kind="ghost" className="sgm-set" tip="İmza, kart ve görsel birlikte değişir" tipKey="]">{SETS[at].label}<Icon of={ArrowDown01Icon} size={14} /></Button></Menu>
       <hr />
-      <Segmented size="sm" label="Dil" value={me.lang} options={[{ id: "tr", label: "TR" }, { id: "en", label: "EN" }]} onChange={(lang) => change({ lang }, lang === "en" ? "İngilizce" : "Türkçe", { dir: lang === "en" ? 1 : -1 })} />
+      <Segmented size="sm" label="Dil" value={me.lang} options={[{ id: "tr", label: "TR", tip: "Türkçe" }, { id: "en", label: "EN", tip: "İngilizce" }]} onChange={(lang) => change({ lang }, lang === "en" ? "İngilizce" : "Türkçe", { dir: lang === "en" ? 1 : -1 })} />
       {moved && <Button kind="ghost" icon={GridViewIcon} tip="Masayı topla" onClick={() => { const old = v.desk; view.set((s) => ({ ...s, desk: {} })); toast("Masa toplandı", { undo: () => view.set((s) => ({ ...s, desk: old })) }) }} />}
       <span data-light="muhurle" onPointerEnter={() => wax(waxSpec(me.id, contentOf(me.id), (me.seal?.no ?? 0) + 1))}><Button kind="ink" tip={me.changed.length ? `${me.changed.length} değişikliği yayına al` : "Yeniden yayına al"} tipKey="M" onClick={stamp}>Mühürle</Button></span>
     </Dock>
   )
   return (
     <DeskCtx.Provider value={ctx}>
+      <div className="sg-oneri"><Tip page="masa" /></div>
       <section ref={(n) => { stage.current = n; box.current = n }} className="ty-stage sgm" data-peek={peek || undefined} aria-label="Masa" style={{ fontSize: `${16 * u}px`, "--u": u, "--ground": p.ground, "--tint": p.tint, "--deep": dark ? "#000" : pal(shown.palette).ink, "--accent": p.accent, "--ink": p.ink }}
         onPointerMove={(e) => e.pointerType !== "touch" && lamp.point(e.clientX, e.clientY)} onPointerLeave={() => lamp.rest()}
         onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); photo(e.dataTransfer.files[0]) }}>

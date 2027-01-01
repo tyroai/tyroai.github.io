@@ -1,19 +1,17 @@
 // Sosyal: dört görsel aynı duvarda, aynı ışıkta, aynı tohumdan. #/sosyal duvarın tamamı · #/sosyal/<cover|post|background|avatar> yaklaşır.
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react"
 import Download04Icon from "@hugeicons/core-free-icons/Download04Icon"
-import Moon02Icon from "@hugeicons/core-free-icons/Moon02Icon"
-import ViewIcon from "@hugeicons/core-free-icons/ViewIcon"
-import ViewOffIcon from "@hugeicons/core-free-icons/ViewOffIcon"
+import MoreHorizontalIcon from "@hugeicons/core-free-icons/MoreHorizontalIcon"
 import { ME, PEOPLE } from "@tyro/world"
-import { Button, Dock, Hero, Stage, toast, useKeys, usePhone, useSize, useTheme } from "@tyro/ui"
+import { Button, Dock, Hero, Menu, Stage, toast, useKeys, usePhone, useSize, useTheme } from "@tyro/ui"
 import { ARTS } from "../art/index.jsx"
 import { pal } from "../brand/index.js"
 import { Surface } from "../cards/index.jsx"
 import { savePng } from "../export/png.js"
 import { change, identity, setSocial, surface, useIdentity, useView, view } from "../state/index.js"
-import { OwnDrop } from "../edit/Colors.jsx"
+import { PaintDrop } from "../edit/Colors.jsx"
 import { stepZoom, useEscape, Zoomer } from "../zoom/Zoom.jsx"
-import { Arts, Dice, Drops, Plan } from "./Social.dock.jsx"
+import { Arts, Dice, Plan } from "./Social.dock.jsx"
 import { Env } from "./Social.env.jsx"
 import { Editable } from "./Social.text.jsx"
 import { frame, KINDS, layout, nearest, neighbour } from "./Social.world.js"
@@ -21,7 +19,7 @@ import "./Social.css"
 
 /** Bir ya da dört işe tek adımda: geri al da tek adımdır */
 const hang = (id, kinds, patch, label) => change(label, (s) => { const p = s.people[id] ?? {}; return { ...s, people: { ...s.people, [id]: { ...p, social: { ...p.social, ...Object.fromEntries(kinds.map((k) => [k, { ...p.social?.[k], ...patch }])) } } } } })
-/** Duvar künyesi: lambanın yanında tek sözcük, kamera nereye giderse gitsin 11 px */
+/** Duvar künyesi: lambanın yanında tek sözcük, kamera nereye giderse gitsin 13 px */
 const TAG = { cover: "LinkedIn", post: "Gönderi", background: "Toplantı", avatar: "Avatar" }
 const same = (l) => (l.every((x) => x === l[0]) ? l[0] : undefined)
 /** Biri öne çıkınca ötekiler kenara çekilir: künye ve ortam boş duvarda okunur */
@@ -60,6 +58,7 @@ export default function Social({ parts, query, go }) {
   const set = (patch, label) => toast(label, { undo: hang(me.id, scope, patch, label) })
   const pickArt = (id) => id !== art && set({ art: id }, ARTS.find((a) => a.id === id).label), pickPal = (id) => id !== palette && set({ palette: id }, `${pal(id).label} paleti`), roll = () => set({ seed: `${me.slug}-${Math.random().toString(36).slice(2, 7)}` }, "Yeni eser")
   const save = async () => { setBusy(true); try { toast(`${await savePng(me, at ?? KINDS, { dark })} indi`) } catch { toast("Görsel hazırlanamadı", { tone: "bad" }) } finally { setBusy(false) } }
+  const tone = (on) => on !== dark && go(parts.join("/"), { koyu: on ? 1 : undefined }, { replace: true })
   const step = (dx, dy) => () => { if (!at) return false; const n = neighbour(map, at, dx, dy); if (n) to(n); return undefined }
   useEscape(() => { if (!at) return false; back(); return true })
   useKeys({ "+": () => near(1), "=": () => near(1), "-": () => near(-1), 0: back, r: roll, arrowleft: step(-1, 0), arrowright: step(1, 0), arrowup: step(0, -1), arrowdown: step(0, 1) })
@@ -99,9 +98,8 @@ export default function Social({ parts, query, go }) {
       <Dock label="Görsel">
         <Arts art={art} seed={seed} palette={palette ?? me.palette} dark={dark} onPick={pickArt} />
         <Dice seed={seed} onRoll={roll} /><hr />
-        <Drops palette={palette} dark={dark} onPick={pickPal} /><OwnDrop value={palette} dark={dark} onPick={pickPal} /><hr />
-        <Button kind="ghost" icon={Moon02Icon} aria-pressed={dark} tip={dark ? "Açık ton" : "Koyu ton"} onClick={() => go(parts.join("/"), { koyu: dark ? undefined : 1 }, { replace: true })} />
-        {at && at !== "avatar" && <Button kind="ghost" icon={ortam ? ViewIcon : ViewOffIcon} aria-pressed={ortam} tip={ortam ? "Yalnız görsel" : "Yerinde gör"} onClick={() => view.set({ ortam: !ortam })} />}
+        <PaintDrop value={palette ?? me.palette} dark={dark} onPick={pickPal} />
+        <Menu side="top" align="end" label="Görünüş" items={[{ id: "acik", label: "Açık ton", on: !dark, run: () => tone(false) }, { id: "koyu", label: "Koyu ton", on: dark, run: () => tone(true) }, ...(at && at !== "avatar" ? ["-", { id: "yerinde", label: "Yerinde gör", on: ortam, run: () => view.set({ ortam: true }) }, { id: "yalniz", label: "Yalnız görsel", on: !ortam, run: () => view.set({ ortam: false }) }] : [])]}><Button kind="ghost" icon={MoreHorizontalIcon} tip="Açık ya da koyu ton" /></Menu>
         <span className="sgs-get" data-light="gorsel-indir"><Button kind="ink" size="sm" icon={Download04Icon} disabled={busy} tip={at ? "PNG" : "Dördü tek pakette"} onClick={save}>{at ? "İndir" : `${KINDS.length} indir`}</Button></span>
       </Dock>
     </Stage>

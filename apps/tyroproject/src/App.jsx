@@ -12,7 +12,7 @@ import Wallet01Icon from "@hugeicons/core-free-icons/Wallet01Icon"
 import { ME } from "@tyro/world"
 import { go as goTo, Shell, startOver, useKeys, usePhone, useRoute } from "@tyro/ui"
 import { SetPicker, setMenu } from "@tyro/ui/SetPicker.jsx"
-import { HOME, MEMBER, PROJECT, actions, setQuery, usePlan, view } from "@/state/index.js"
+import { HOME, MEMBER, PROJECT, actions, closeLens, usePlan, view } from "@/state/index.js"
 import { useAsk } from "@/state/ask.jsx"
 import { useInsights } from "@/state/insights.jsx"
 import { tourOf } from "@/state/tour.jsx"
@@ -29,17 +29,19 @@ const PAGES = {
   sunum: page(() => import("@/pages/Report.jsx"), "Report"),
 }
 const DETAIL = { projeler: page(() => import("@/pages/ProjectPage.jsx"), "ProjectPage"), ekip: page(() => import("@/pages/PersonPage.jsx"), "PersonPage") }
-const TaskLens = page(() => import("@/pages/TaskLens.jsx"), "TaskLens"), closeTask = () => setQuery({ gorev: null })
+const TaskLens = page(() => import("@/pages/TaskLens.jsx"), "TaskLens"), StoneLens = page(() => import("@/pages/StoneLens.jsx"), "StoneLens")
 const KNOWN = { projeler: PROJECT, ekip: MEMBER }
 
 export function App() {
   const { page: raw, parts, query, go } = useRoute(HOME), D = usePlan(), t = D.totals(), phone = usePhone(), at = PAGES[raw] ? raw : raw === "tezgah" ? "ekip" : HOME
-  // Eski adresler çalışmaya devam eder: #/tezgah ve mercekler (?proje=, ?kisi=)
+  // Eski adresler çalışmaya devam eder: #/tezgah, ?gorunum=atamalar ve mercekler (?proje=, ?kisi=, taslar?sec=)
   useEffect(() => {
     if (raw === "tezgah") go("ekip", { gorunum: "tezgah", ...query }, { replace: true })
     else if (raw === "projeler" && PROJECT.has(query.proje)) go(`projeler/${query.proje}`, null, { replace: true })
-    else if (raw === "ekip" && MEMBER.has(query.kisi) && query.gorunum !== "tezgah") go(`ekip/${query.kisi}`, null, { replace: true })
-  }, [raw, query.proje, query.kisi]) // eslint-disable-line
+    else if (raw === "ekip" && MEMBER.has(query.kisi) && !["tezgah", "atamalar"].includes(query.gorunum)) go(`ekip/${query.kisi}`, null, { replace: true })
+    else if (raw === "ekip" && query.gorunum === "atamalar") go("ekip", { ...query, gorunum: "tezgah" }, { replace: true })
+    else if (raw === "taslar" && query.sec) go("taslar", { ...query, sec: null, tas: query.sec }, { replace: true })
+  }, [raw, query.proje, query.kisi, query.gorunum, query.sec]) // eslint-disable-line
   const nav = useMemo(() => [
     { id: "genel", label: "Genel bakış", icon: DashboardSquare01Icon, bar: true },
     { id: "projeler", label: "Projeler", icon: FolderLibraryIcon, count: t.active + t.waiting, bar: true, group: "İş" },
@@ -58,8 +60,9 @@ export function App() {
   const menu = [{ id: "excel", label: "Planı Excel'e al", icon: Download04Icon, run: actions.excel }, { id: "sifirla", label: "Baştan başla", icon: RefreshIcon, run: () => startOver("project", actions.reset) }, ...(phone ? ["-", ...setMenu()] : [])]
   return (
     <Shell app="project" me={ME} nav={nav} page={at} onGo={move} crumbs={crumbs} tyro={tyro} tour={tour} ask={ask} menu={menu} actions={<SetPicker />}>
-      <Suspense fallback={null}>{Detail ? <Detail key={open} id={open} query={query} /> : <Page pick={query.kisi ?? query.proje} at={Math.min(6, Math.max(1, Number(parts[1]) || 1))} />}</Suspense>
-      {query.gorev && <Suspense fallback={null}><TaskLens key={query.gorev} id={query.gorev} onClose={closeTask} /></Suspense>}
+      <Suspense fallback={null}>{Detail ? <Detail key={open} id={open} query={query} /> : <Page at={Math.min(6, Math.max(1, Number(parts[1]) || 1))} />}</Suspense>
+      {query.gorev && <Suspense fallback={null}><TaskLens key={query.gorev} id={query.gorev} onClose={closeLens} /></Suspense>}
+      {query.tas && !query.gorev && <Suspense fallback={null}><StoneLens key={query.tas} id={query.tas} onClose={closeLens} /></Suspense>}
     </Shell>
   )
 }

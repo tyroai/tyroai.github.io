@@ -87,7 +87,8 @@ export const FAMILY = [
   { file: `${LAYOUT}/NavUser.jsx`, find: "            isAdmin={access.isAdmin}\n", replace: "" },
   { file: `${LAYOUT}/NavUser.jsx`, find: 'import UnfoldMoreIcon from "@hugeicons/core-free-icons/UnfoldMoreIcon"', replace: 'import MoreVerticalIcon from "@hugeicons/core-free-icons/MoreVerticalIcon"' },
   { file: `${LAYOUT}/NavUser.jsx`, find: "icon={UnfoldMoreIcon}", replace: "icon={MoreVerticalIcon}" },
-  { file: `${LAYOUT}/user-menu/UserMenuContent.jsx`, find: 'import ArrowRight01Icon from "@hugeicons/core-free-icons/ArrowRight01Icon"\n', replace: 'import ArrowRight01Icon from "@hugeicons/core-free-icons/ArrowRight01Icon"\nimport ArrowReloadHorizontalIcon from "@hugeicons/core-free-icons/ArrowReloadHorizontalIcon"\n' },
+  { file: `${LAYOUT}/user-menu/UserMenuContent.jsx`, find: 'import ArrowRight01Icon from "@hugeicons/core-free-icons/ArrowRight01Icon"\n', replace: 'import ArrowRight01Icon from "@hugeicons/core-free-icons/ArrowRight01Icon"\nimport ArrowReloadHorizontalIcon from "@hugeicons/core-free-icons/ArrowReloadHorizontalIcon"\nimport UserSettings01Icon from "@hugeicons/core-free-icons/UserSettings01Icon"\nimport { adminLabel } from "@/tyro-brand/tyroApps"\nimport { openTyroApp } from "@/tyro-brand/tyroPassage"\n' },
+  { file: `${LAYOUT}/user-menu/UserMenuContent.jsx`, find: '          {t("user.profile")}\n        </DropdownMenuItem>\n', replace: '          {t("user.profile")}\n        </DropdownMenuItem>\n        <DropdownMenuItem className={ITEM} onClick={() => openTyroApp("admin")}>\n          <HugeiconsIcon icon={UserSettings01Icon} strokeWidth={1.8} />\n          {adminLabel()}\n        </DropdownMenuItem>\n' },
   {
     file: `${LAYOUT}/user-menu/UserMenuContent.jsx`,
     find: /( *)<DropdownMenuItem className=\{ITEM\} onClick=\{onSignOut\}>/,
@@ -172,7 +173,7 @@ ${body}    return m;
     find: 'import { useTheme } from "@/hooks/useTheme"\n',
     replace: `import { useTheme } from "@/hooks/useTheme"
 import { TyroBrandWord } from "@/tyro-brand/TyroBrand"
-import { TYRO_APPS, appHint, pageEn } from "@/tyro-brand/tyroApps"
+import { TYRO_ADMIN, appHint, openApps, pageEn } from "@/tyro-brand/tyroApps"
 import { openTyroApp } from "@/tyro-brand/tyroPassage"
 `,
   },
@@ -185,7 +186,7 @@ import { openTyroApp } from "@/tyro-brand/tyroPassage"
         <CommandSeparator />
 
         <CommandGroup heading={pageEn() ? "Apps" : "Uygulamalar"}>
-          {TYRO_APPS.filter((a) => a.id !== "trade").map((a) => (
+          {[...openApps("trade"), TYRO_ADMIN].filter((a) => a.id !== "trade").map((a) => (
             <CommandItem key={a.id} value={\`tyro \${a.word ?? "ai home"} \${a.hint} \${a.en}\`} onSelect={() => { close(); openTyroApp(a.id) }}>
               <TyroBrandWord product={a.word ?? undefined} height={14} fixed={false} />
               <CommandShortcut className="truncate text-xs tracking-normal">{appHint(a)}</CommandShortcut>

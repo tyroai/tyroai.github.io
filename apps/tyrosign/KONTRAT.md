@@ -9,16 +9,16 @@ Tarayıcı konsolunda `sign.*` bütün seçici ve eylemlerdir (yalnız geliştir
 | koleksiyon | `src/brand/*` `src/art/*` `src/signatures/*` `src/cards/*` `src/pages/Brand.*` |
 | masa | `src/pages/Desk.*` `src/pages/Signature.*` `src/desk/*` `src/export/clipboard.*` `src/state/insights.jsx` `src/state/ask.jsx` `src/state/tour.jsx` |
 | kart-sosyal | `src/pages/Card.*` `src/pages/Social.*` `src/pages/DigitalCard.*` `src/export/pdf.*` `src/export/png.*` `src/export/vcf.*` |
-| ekip | `src/pages/Team.*` `src/pages/Campaign.*` `src/lens/Person.*` |
+| ekip | `src/pages/Team.*` `src/pages/Campaign.*` `src/lens/Person.*` `src/look/*` (ortak iskelet: `useLook` `useSift` `setQuery` `Status` `Phase` `Tip`; `--fv-*` renkleri) |
 
 Kendi adınla başlayan yeni dosya açabilirsin (`Desk.lamp.jsx` gibi). CSS öneki: masa `sgm-` · imza `sgi-` · kartvizit `sgk-` · sosyal `sgs-` · dijital kart `sgd-` · ekip `sge-` · kişi merceği `sgp-` · düzenleme ve renk seçici `sgy-` · yakınlık `sgz-` · kampanya `sgc-` · marka `sgb-` · ortak `sg-` (`sign.css`: `.sg-dot[data-status]`, `.sg-face`, `.sg-sign`).
 
 ## Sözcükler
-**Mühür** yalnız balmumu nesnedir ve onun eylemidir: Mühürle, mührün çatlağı, mühürlendi. **Sürüm** yayımlanan kayıttır: "Sürüm 6", "3. sürüme dönüldü", "Marka sürümü 14"; masada da ekipte de aynı ad. Renk **palet**, kalıp **tasarım**, durum **güncel / eski / eksik**. Ekrandaki adlar: `muhur` paleti "Kızıl" (kimlikler değişmez, kayıtlar bozulmaz). Eksik numara için "cep numarası eksik"; "cebi boş" yazma. Mühürle düğmesinin ipucu ne olacağını söyler: "2 değişikliği yayına al".
+**Mühür** yalnız balmumu nesnedir ve onun eylemidir: Mühürle, mührün çatlağı, mühürlendi. **Sürüm** yayımlanan kayıttır: "Sürüm 6", "3. sürüme dönüldü", "Marka sürümü 14"; masada da ekipte de aynı ad. Renk **palet**, kalıp **tasarım**, durum **güncel / eski / eksik**. Ekrandaki adlar: `muhur` paleti "Kızıl" (kimlikler değişmez, kayıtlar bozulmaz). Eksik numara için "cep numarası eksik"; "cebi boş" yazma. Mühürle düğmesinin ipucu ne olacağını söyler: "2 değişikliği yayına al". Kendi masanda **Mühürle**, başkasının imzasında (Ekip, kişi merceği, öneriler) **Güncelle**: aynı kayıt, günlük söz.
 
 ## Adresler
 Sayfa bileşeni `default export`, özellikleri `{ parts, query, go }`. Mercek adresten açılır, sayfanın kendi içinde çizilir.
-`#/masa` · `#/masa/surumler` · `#/imza` · `#/imza/duzenle` (`?sekme=renk|sira`) · `#/imza/<parça>` (düzenleme açık, o parçanın balonu da açık) · `#/imza/yapistir` · `#/kartvizit` · `#/kartvizit/<deste|indir|telefon>` (`?kisi=k12`) · `#/sosyal` (duvarın tamamı) · `#/sosyal/<cover|post|background|avatar>` (`?koyu=1`) · `#/ekip?durum=<guncel|eski|eksik>` · `#/ekip/<k12>` · `#/kampanya/<kimlik>` · `#/marka/<TYBO>` · `#/kart/<omer-gumus>?v=…` (`&yuz=arka` karekod; kabuksuz; `<div class="ty">` içinde, kendi kayar)
+`#/masa` · `#/masa/surumler` · `#/imza` · `#/imza/duzenle` (`?sekme=renk|sira`) · `#/imza/<parça>` (düzenleme açık, o parçanın balonu da açık) · `#/imza/yapistir` · `#/kartvizit` · `#/kartvizit/<deste|indir|telefon>` (`?kisi=k12`) · `#/sosyal` (duvarın tamamı) · `#/sosyal/<cover|post|background|avatar>` (`?koyu=1`) · `#/ekip?gorunum=<kisiler|kartlar|birimler>&durum=<guncel|eski|eksik>&sirket=&birim=&neden=<muhursuz|telefon|alan|unvan|marka|taslak|afis|koyu>` (Birimler'de `diz=sirket`) · `#/ekip/<k12>` · `#/kampanya?gorunum=<takvim|afisler|sonuclar>` (`aralik=ay|yil`) · `#/kampanya/<kimlik>` · `#/marka/<TYBO>` · `#/kart/<omer-gumus>?v=…` (`&yuz=arka` karekod; kabuksuz; `<div class="ty">` içinde, kendi kayar)
 Görünüm ayarı `query` ile taşınabilir; kırıntı kendiliğinden kurulur.
 
 ## Kimlik (her yüzeyin tek girdisi)
@@ -39,7 +39,7 @@ useSign(); const c = counts()   // kayıt değişince çizer, sonra seçiciler d
   social:{ cover:{art,seed,palette,title,sub} },  required:["name","role","company","phone","mail"],
   seal:{no:6,brandNo:14,at:"2026-12-16",by,reason,content} | null, missing:["phone"], changed:["role"], behind:0, status:"guncel"|"eski"|"eksik" }
 ```
-Durum: **eksik** = mühür yok ya da zorunlu alan boş · **eski** = marka mührünün gerisinde ya da son mühürden farklı · **guncel** = kalan. Üçünün toplamı hep 72.
+Durum: **eksik** = mühür yok ya da zorunlu alan boş · **eski** = marka mührünün gerisinde, son mühürden farklı ya da imzasında süresi biten afiş duruyor · **guncel** = kalan. Üçünün toplamı hep 72.
 
 ## Seçiciler
 | İmza | Döner |
@@ -47,8 +47,8 @@ Durum: **eksik** = mühür yok ya da zorunlu alan boş · **eski** = marka mühr
 | `sealsOf(id)` | eskiden yeniye `[{no,brandNo,at,by,reason,content}]` |
 | `identityAt(id, no)` | eski mühür, kimlik biçiminde (perde, sürüm önizlemesi) |
 | `changesOf(id)` | `[{key,label,from,to}]` son mühre göre |
-| `team()` | 72 kimlik + `reasons:[{id:"unvan",label:"Unvan eski"}]` (id: muhursuz telefon alan unvan marka taslak afis koyu) |
-| `counts()` · `counts("k1,k2")` | `{total:72,guncel:45,eski:20,eksik:7,rate:.625}` |
+| `team()` | 72 kimlik + `reasons:[{id:"unvan",label:"Yeni unvan",tip}]` (id: muhursuz telefon alan unvan marka taslak afis koyu) |
+| `counts()` · `counts("k1,k2")` | `{total:72,guncel:36,eski:29,eksik:7,rate:.5}` (gün ilerledikçe değişir) |
 | `spread()` | `[{d,n,share}]` son marka mührünü taşıyan kişi, günlük (güncelden büyüktür: unvanı değişen ve telefonu eksik olan da mührü taşır) |
 | `requests()` `pendingOf(id)` `myRequests()` | `{id:"t-k4",personId,from,to,by,approver,at,state:"pending"}`; Ömer'de 2 |
 | `surfacesOf(id)` | `[{id,label,state,sealNo,at}]` beş yüzey; kart baskıdaki mühürde kalır |
@@ -77,8 +77,8 @@ Dönen işlev yalnız o değişikliği geri alır: `toast("Palet değişti", { u
 - `setFields(id, {phone})` · `setDesign(id, {palette|signature|card|paper|art|seed|lang|darkSafe|banner|order|closing})` (null → marka) · `toggleHidden(id, parça)` · `moveOrder(id, parça, ±1)` · `setSocial(id, yüzey, {art,seed,palette,title,sub})` · `reseed(id, yüzey?)` · `await setPhoto(id, dosya, {cx,cy})` · `clearPhoto(id)`
 - **Mühür:** `seal(id?, neden?)` → `{no,undo}`, zorunlu alan eksikse null · `sealPeople(ids, neden?)` → `{done,skipped,undo}` · `revertTo(id,no)` → `{no,undo}` · `discardDraft(id)`
 - **Marka:** `setCompany("TYTC",{palette})` (kişilerin kendi seçimini de kaldırır, Masa değişir) · `toggleRequired(key)` · `sealBrand(neden?)` → `{no,undo}` (herkes bir geride kalır)
-- **Ekip:** `decide(talepId, true|false)` · `remind(ids)` → `{href,undo}` (href: hazır posta taslağı; "gönderildi" deme) · `remindedAt(id)` · `fillPhones(ids)` · `releaseBanners(ids?)` · `saveDark(ids)`
-- **Kampanya:** `setCampaign(id,{…})` · sürükleme: başta `from = store.get()`, sürerken `dragCampaign(id,{start,end})`, bırakınca `dropCampaign(id,{start,end},from)` · `addCampaign({…})` → `{id,undo}` · `removeCampaign(id)` · `makeHolidayCampaign()` → `{id,undo|null}`
+- **Ekip:** `decide(talepId, true|false)` · `remind(ids)` → `{href,undo}` (href: hazır posta taslağı; "gönderildi" deme) · `remindedAt(id)` · `refresh(ids)` → `{done,skipped,undo}` (biten afişi bırakır ve yayınlar, tek adım; zorunlu alanı eksik kişiyi atlar) · `fillPhones(ids)` · `releaseBanners(ids?)` · `saveDark(ids)`
+- **Kampanya:** `setCampaign(id,{…})` · sürükleme `Campaign.plan.jsx` içinde yerel durumdur, bırakınca `patch(id,{start,end})` tek adım yazar · `addCampaign({…})` → `{id,undo}` · `removeCampaign(id)` · `makeHolidayCampaign()` → `{id,undo|null}`
 - `view.set({client:"outlook",variant:"full",mailDark:false,side:"front",surface:"cover",cut:0.64,ortam:true,desk:{imza:{x,y}}})`: görünüm, geçmişe girmez. `cut` gecenin başladığı yer (0..1, `mailDark` ile birlikte değişir), `ortam` sosyal görseli yerinde göster.
 - `looks`: marka mühürlerinin o günkü görünüşü (`tyrosign.marka.v1`). `resetAll()` üç depoyu da ilk hâline alır, geri alma döndürür.
 
@@ -121,25 +121,28 @@ Kart kimlikleri: ufuk kolofon damga pencere dikey perde · kâğıt: mat kabartm
 Üst satırdaki seçici yedi setten birini açar (`demo-dataset`, bütün uygulamalarla ortak). `state/sets.js` üç üretim şirketinin adını, paletini ve kampanyalarını sektöre göre değiştirir, TYRO Boya'nın işareti `brand/shapes.js` `MAKER`dan gelir; kişiler aynıdır. Kimlik ve marka kayıtları sete özeldir (`setKey`), görünüm ortaktır. Kart adresi ana set dışında `?set=` taşır.
 
 ## Işık hedefleri (`data-light`)
-Masa: `ad` `imza` `kart` `telefon` `yaka` `paletler` `muhurle` `muhur` (zarf) · İmza: `imza` `saglik` `tasarimlar` `duzenle` `renk` `kopyala` · Yakınlık (üç sayfada): `yakinlik` · Kartvizit: `kart` (3B sahnede kartın kendi kutusu, `scene.box()`) `kart-rafi` `kart-kalan` `kart-indir` · Sosyal: `yuzeyler` `gorsel` `sanatlar` `zar` `gorsel-indir` · Ekip: `yayilim` `kure` `duvar` `kisi-<k12>` `ekip-muhurle` · Kişi merceği: `kisi-muhurle` `talep` · Kampanya: `cizgi` `afis-<kimlik>` `kopmayan-<kimlik>` `bayram` · Marka: `paletler` `isaret` (seçili şirket) `perde` `zorunlu` · Menü (kit): `menu-<sayfa>`. Bu adları koru: TYRO, Sor ve tur bunlara ışık tutar.
+Masa: `ad` `imza` `kart` `telefon` `yaka` `paletler` `muhurle` `muhur` (zarf) · İmza: `imza` `saglik` `tasarimlar` `duzenle` `renk` `kopyala` · Yakınlık (üç sayfada): `yakinlik` · Kartvizit: `kart` (3B sahnede kartın kendi kutusu, `scene.box()`) `kart-rafi` `kart-kalan` `kart-indir` · Sosyal: `yuzeyler` `gorsel` `sanatlar` `zar` `gorsel-indir` · Ekip: `ozet` `suzgec` `gorunum` (kit) `liste` `kisi-<k12>` `ekip-muhurle` `firma-<kimlik>` (Kartlar) `birimler` `yayilim` (Birimler) · Kişi merceği: `kisi-muhurle` `talep` · Kampanya: `cizgi` `afis-<kimlik>` `kopmayan-<kimlik>` `bayram` (Takvim) `sonuclar` `en-iyi` (Sonuçlar) · Marka: `paletler` `isaret` (seçili şirket) `perde` `zorunlu` · Menü (kit): `menu-<sayfa>`. Bu adları koru: TYRO, Sor ve tur bunlara ışık tutar.
 Telefonda hedef dokun ve alt çubuğun üstüne kayar (`sign.css` `scroll-padding-block`).
 
 ## Nasıl okunur? ve Sor
-- **Tur sayfanındır:** `state/tour.jsx` `tourOf(sayfa, telefon)`; sayfa başına en çok 4 ışık, adım en çok 12 sözcük. Yeni sayfa kendi adımlarıyla gelir, başka sayfaya atlamaz. Ekip'in ilk adımı duvarda yan yana duran güncel, eski ve eksik kartı kendi bulur.
+- **Tur sayfanındır:** `state/tour.jsx` `tourOf(sayfa, telefon)`; sayfa başına en çok 4 ışık, adım en çok 12 sözcük. Yeni sayfa kendi adımlarıyla gelir, başka sayfaya atlamaz. Bir görünüme bağlı adım `before` ile o görünümü açar (Ekip Kişiler'i, Kampanya Takvim'i).
+- **Öneri:** `state/insights.jsx` içgörüsü `before` ile doğru listeyi açar; `on.<sayfa>` aynı içgörünün o sayfadaki yeri, sözü ve işidir. Sayfada `<Tip page>` gösterir (Masa, Ekip, Kampanya); İmza'da aynı işi denetim halkası yapar, ikinci düğme koyma.
 - **Sor uygulamanın kendi sözcüklerini bilir:** sayfadaki her parça adı (LinkedIn kapağı, Gönderi, Toplantı arkası, Avatar), palet, tasarım, kampanya, alan ve kişi `deep` öğedir; "eksik", "hatırlat", "kartım kaç kaldı" çizimle cevap verir. Yeni bir ad ekrana giriyorsa `state/ask.jsx`'e de girer.
 
 ## Malzeme ve ışık
-- **Yatay yüzey masadır** (`.sg-desk`: Masa, İmza, Kartvizit, Marka): zemini bakılan paletten alır, `--ground --tint --deep` ver. **Dikey yüzey duvardır** (`.sg-wall`: Sosyal, Ekip, Kampanya): renksiz, üstündeki iş konuşur. Doku ikisinde de `--sg-grain`.
+- **Yatay yüzey masadır** (`.sg-desk`: Masa, İmza, Kartvizit, Marka): zemini bakılan paletten alır, `--ground --tint --deep` ver. **Dikey yüzey duvardır** (`.sg-wall`: Sosyal): renksiz, üstündeki iş konuşur. Ekip ve Kampanya iş sayfasıdır: düz kâğıt, ortak iskelet (`Page`), üç görünüm. Doku ikisinde de `--sg-grain`.
 - **Açılış:** `App.jsx` içinde `Dusk` (paket inerken alacakaranlık) ve `Dawn` (sol üstten yanan ışık, bir kez, 1,1 sn, tıklamayı kesmez; bitince kalkar, hareket azaltılmışsa hiç gelmez). Ekranlar öğelerini tek tek belirtmez; sahne hazır durur, ışık onu bulur.
 - **Yakınlık tek takımdır** (`zoom/Zoom.jsx`): İmza, Kartvizit ve Sosyal'de aynı düğmeler (− yüzde +), yakınlaşınca "Sığdır" belirir. Dönüş: Sığdır, yüzde, `0`, Esc ya da boşluğa dokunuş. Tasarım, pencere ya da sayfa değişince baştan bakılır. Esc sırası: balon → yakınlık → düzenleme.
 - **Düzenleme:** İmza'da Düzenle (D). Parçaya dokununca balon (`edit/Bubble.jsx`), sağda form (`edit/Form.jsx`); ikisi de `edit/fields.jsx` alanlarını kullanır. Satır ve parça birbirini ışıtır. İşaretler yalnız `.sgi-glass[data-edit]` stilidir: kopyalanan HTML'e hiçbir şey yazılmaz. Telefonda balon klavyenin üstünde durur, imza o yere yaklaşır.
-- **Renk:** `edit/Colors.jsx` `Colors` (dokuz palet, tyro ürün renkleri, kendi rengi), `OwnDrop` dok damlası. Kendi rengi `ozel-<hex>` kimliğidir ve `pal()` her yerde tanır; beyazda okunmuyorsa `gentle()` düzeltir ve seçici bunu gösterir.
+- **Renk:** `edit/Colors.jsx` `Colors` (dokuz palet, tyro ürün renkleri, kendi rengi), `PaintDrop` (İmza, Sosyal) bugünkü rengi gösterip seçiciyi açar, `OwnDrop` Masa'daki paletlerin sonunda durur. Kendi rengi `ozel-<hex>` kimliğidir ve `pal()` her yerde tanır; beyazda okunmuyorsa `gentle()` düzeltir ve seçici bunu gösterir.
 - **Kapanış** (`closing`, `CLOSINGS` ya da serbest söz) imzanın üstünde ayrı satırdır; boşken imza HTML'i eskisiyle birebir aynıdır.
-- **Dar yer:** mercek açılınca ya da pencere daralınca dok ikinci işlerini toplar, ana düğme hep tam durur: İmza'da boy ve dil üç noktaya girer, Kartvizit'te çevir, yakınlaş ve telefon çekilir. Merceğin ana düğmesi gövdede değil ayaktadır (`Lens foot`).
+- **Rıhtım sade:** İmza'da altı denetim (posta programı, dil, renk, üç nokta, Düzenle, Kopyala); boy, gece ve dosyalar üç noktada. Kartvizit'te kâğıt, Sosyal'de renk ve ton açılırdadır. Masa'da öbeklerin adı yazar.
+- **Dar yer:** mercek açılınca ya da pencere daralınca dok ikinci işlerini toplar, ana düğme hep tam durur: İmza'da dil de üç noktaya girer, Kartvizit'te çevir, yakınlaş ve telefon çekilir. Merceğin ana düğmesi gövdede değil ayaktadır (`Lens foot`).
 - **Bildirim denenen şeyi örtmez:** İmza'da sahnenin tepesine iner (tasarımlar peş peşe denenir), telefonda Kartvizit'te kart rafının üstüne çıkar.
 - **Yaka ipi durur:** `desk/Strap.jsx` kart durduktan 0,9 sn sonra ipi masaya oturtur ve döngüyü bitirir; boşta kare çizilmez.
-- **Masa:** `desk/Item.jsx` `paper` alanı kâğıt nesneyi söyler; gece kâğıt lambadan uzaklaştıkça söner (`lamp.js` `shade`), ekranlar kendi ışığını verir.
-- **Sosyal:** yanan tablo lambası, seçilen sanat ve paletin hangi işlere uygulanacağını söyler (duvarda dördü, yakında yalnız biri). Lambanın yanındaki tek sözcük parçanın adıdır (`.sgs-tag`, kamera ölçeği `--k` ne olursa olsun 11 px); düğme de sayıyı söyler: "4 indir", yakında "İndir".
-- **Ekip:** kartın ışığı `--l` mührün güncelliğidir; tek durum süzülünce (`data-only`) hepsi okunacak kadar aydınlanır. Kartlar tek ekrana sığana dek küçülür; okunmaz olacaksa rahat boyda kalır, duvar uzar ve sayfa kayar, dok `.sge-bar` ile altta durur. Mühürle'nin üstüne gelince sayıya girmeyen yırtık kartlar öne çıkar (`data-torn`).
-- **Kampanya, merdane:** siyah silindir bugündür. Sağında asılı afiş, solunda aynı afişin günlük tıklamayla kesilmiş hâli; yayındaki afiş silindirde yanar; kesilmemiş şerit, bitmiş afişi hâlâ taşıyan imzadır. Dosyalar: `Campaign.wall.jsx` (sürükleme, çizme), `Campaign.poster.jsx`, `Campaign.paint.js` (`paintWall`, `paintLoose`), `Campaign.model.js` (`pack(list, least)` ray dizer, `RANGES`). Telefonda silindir yatar, zaman aşağı akar. Büyük rakamın dönemi kendi biriminde yazar ("tık, 30 günde"); aralık düğmesi yalnız duvarın penceresidir.
+- **Masa:** `desk/Item.jsx` `what` nesnenin ne olduğunu söyler (ipucu), dokununca sayfası açılır, `more` ikinci iştir (Çevir, sıradaki ekran, Fotoğraf); adın ya da unvanın üstüne dokunmak yerinde yazdırır. `paper` alanı kâğıt nesneyi söyler; gece kâğıt lambadan uzaklaştıkça söner (`lamp.js` `shade`), ekranlar kendi ışığını verir.
+- **Sosyal:** yanan tablo lambası, seçilen sanat ve paletin hangi işlere uygulanacağını söyler (duvarda dördü, yakında yalnız biri). Lambanın yanındaki tek sözcük parçanın adıdır (`.sgs-tag`, kamera ölçeği `--k` ne olursa olsun 13 px); düğme de sayıyı söyler: "4 indir", yakında "İndir".
+- **Ekip:** soru "kimin imzası güncel, kiminki eski ya da eksik". Kişiler: satırda tek iş; bilgisi tamamsa Güncelle, değilse Hatırlat. Kartlar: askıda yaka kartları, şirkete göre; eski solgun, eksik kesik, hiç yayınlanmamış boş çerçeve. Birimler: en geride kalan üstte, basınca kişileri.
+- **Kişi merceği:** önce imzanın gerçek önizlemesi; ışık çizgisinin solu yayındaki, sağı yenisi. Öteki dört yüzey alttaki şeritten. En altta tek ana iş.
+- **Kampanya:** soru "hangi afiş, ne zamana kadar, kaç tık, sırada ne var". `Campaign.plan.jsx` takvim: ortadan kaydır, uçtan uzat (yayındakinin yalnız sonu oynar, biten yerinde durur); ok tuşu bütününü, Shift+ok sonunu bir gün oynatır. Doluluk satırı boş günü ve üst üste geleni yazar; boş güne basınca o aralık için taslak açılır. `Campaign.posters.jsx` kartlar, `Campaign.results.jsx` sıralı çubuk ve haftalık seyir, `Campaign.model.js` ölçüler (`cover` `weeks` `loose` `RANGES`).
 - **Marka:** yelpazenin kanatları kendi katmanında kalır (`isolation`), rıhtımı ve TYRO'yu örtmez; telefonda yelpaze rıhtımın üstünde biter (`--fan`, `--floor`).

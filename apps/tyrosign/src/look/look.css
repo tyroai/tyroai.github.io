@@ -1,0 +1,20 @@
+/* tyro Sign'ın çalışma sayfaları (Ekip, Kampanya): kitin --fv-… değişkenleri burada rengini alır. Sahneler (Masa, İmza, Kartvizit, Sosyal, Marka) kendi zemininde kalır. */
+[data-ty-app="sign"] {
+  --fv-past: #2b2b36; --fv-cast: #d6421f; --fv-band: #ffe1d8; --fv-bar: #ee8164; --fv-rest: #dfe1ea; --fv-track: #eeeff4; --fv-soft: #f7f7fa; --fv-warm: #fdf9f7;
+  --fv-wash: #fdeee9; --fv-wash-ink: #98290f; --fv-pos: #55ab8c; --fv-pos-wash: #e6f4ee; --fv-pos-ink: #0f6b4d; --fv-neg: #e4746d; --fv-neg-wash: #fdeae8; --fv-neg-ink: #ad2a23; --fv-warn: #e5a53b; --fv-warn-wash: #fff1d9; --fv-warn-ink: #8a4f00; --fv-on: #fff;
+  --fv-edge: 0 0 0 1px rgb(15 15 22 / .075), 0 1px 2px rgb(20 28 46 / .04);
+  --sg-plan-wash: #e9eefb; --sg-plan-ink: #33508f;
+}
+[data-ty-app="sign"][data-ty-theme="dark"] {
+  --fv-past: #d6d6e0; --fv-cast: #ff7a5a; --fv-band: #4a241a; --fv-bar: #c9583b; --fv-rest: #434552; --fv-track: #2b2c36; --fv-soft: #1a1a21; --fv-warm: #1b1817;
+  --fv-wash: #3a1f18; --fv-wash-ink: #ffb7a3; --fv-pos: #3f9f7f; --fv-pos-wash: #15302a; --fv-pos-ink: #7fd6b4; --fv-neg: #d8645d; --fv-neg-wash: #3a1d1e; --fv-neg-ink: #ff9f98; --fv-warn: #c98f2f; --fv-warn-wash: #33260f; --fv-warn-ink: #f5bf6b; --fv-on: #190d09;
+  --fv-edge: 0 0 0 1px rgb(255 255 255 / .09);
+  --sg-plan-wash: #1c2540; --sg-plan-ink: #a9bff5;
+}
+.fv-durum[data-t="yeni"] { background: var(--sg-plan-wash); color: var(--sg-plan-ink); }
+.fv-page { background: var(--ty-paper); }
+/* Bölüm başlığındaki sayı ve şirket işareti */
+.sg-bas { display: inline-flex; align-items: center; gap: .5rem; } .sg-bas svg { flex: none; }
+/* Sahnenin üstündeki öneri: kendi satırında durur, hiçbir nesneyi örtmez; sahne o kadar kısalır */
+.sg-oneri { padding: .625rem 1.25rem; background: var(--ty-paper); border-bottom: 1px solid var(--ty-line); }
+.sg-oneri:empty { display: none; }

@@ -3,6 +3,9 @@ import { useNavigate } from "react-router-dom"
 import { HugeiconsIcon } from "@hugeicons/react"
 import ArrowRight01Icon from "@hugeicons/core-free-icons/ArrowRight01Icon"
 import ArrowReloadHorizontalIcon from "@hugeicons/core-free-icons/ArrowReloadHorizontalIcon"
+import UserSettings01Icon from "@hugeicons/core-free-icons/UserSettings01Icon"
+import { adminLabel } from "@/tyro-brand/tyroApps"
+import { openTyroApp } from "@/tyro-brand/tyroPassage"
 import HelpCircleIcon from "@hugeicons/core-free-icons/HelpCircleIcon"
 import Logout01Icon from "@hugeicons/core-free-icons/Logout01Icon"
 import PaintBoardIcon from "@hugeicons/core-free-icons/PaintBoardIcon"
@@ -140,6 +143,10 @@ export function UserMenuContent({
         <DropdownMenuItem className={ITEM} onClick={() => navigate("/profile")}>
           <HugeiconsIcon icon={UserCircleIcon} strokeWidth={1.8} />
           {t("user.profile")}
+        </DropdownMenuItem>
+        <DropdownMenuItem className={ITEM} onClick={() => openTyroApp("admin")}>
+          <HugeiconsIcon icon={UserSettings01Icon} strokeWidth={1.8} />
+          {adminLabel()}
         </DropdownMenuItem>
         {showSecurity && (
           <DropdownMenuItem className={ITEM} onClick={() => navigate("/security")}>

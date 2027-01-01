@@ -89,7 +89,7 @@ export function Envelope({ seal, cracks, onCommit, api }) {
   const p = pal(me.palette)
   return (
     <>
-      <Item id="zarf" light="muhur" label={seal ? `Mühürlü zarf, sürüm ${seal.no}` : "Mühürsüz zarf"} z={11} paper className="sgm-env" data-draft={cracks > 0 || !seal || undefined} style={{ "--paper": p.tint, "--inner": p.accent, "--pen": p.ink, "--glow": `color-mix(in oklab, ${p.accent} 55%, #ff9a4a)` }} open={{ label: "Sürümler", run: () => go("masa/surumler") }} onTap={() => go("masa/surumler")}>
+      <Item id="zarf" light="muhur" label={seal ? `Mühürlü zarf, sürüm ${seal.no}` : "Mühürsüz zarf"} what="yayındaki ve eski hâllerin" z={11} paper className="sgm-env" data-draft={cracks > 0 || !seal || undefined} style={{ "--paper": p.tint, "--inner": p.accent, "--pen": p.ink, "--glow": `color-mix(in oklab, ${p.accent} 55%, #ff9a4a)` }} open={{ label: "Sürümler", run: () => go("masa/surumler") }} onTap={() => go("masa/surumler")}>
         <svg viewBox="0 0 300 200" aria-hidden="true">
           <path className="b" d="M0 8Q0 0 8 0H292Q300 0 300 8V192Q300 200 292 200H8Q0 200 0 192Z" /><path className="l" d="M2 6 118 104Q126 110 120 118L4 197Q0 194 0 190V8Z" /><path className="r" d="M298 6 182 104Q174 110 180 118L296 197Q300 194 300 190V8Z" /><path className="d" d="M5 198 136 104Q150 95 164 104L295 198Q292 200 290 200H10Q7 200 5 198Z" />
         </svg>
@@ -98,7 +98,7 @@ export function Envelope({ seal, cracks, onCommit, api }) {
         <div className="sgm-no">{seal && <><Num v={seal.no} /><span>{day(seal.at)}</span></>}</div>
       </Item>
       <span ref={ring} className="sgm-ring" aria-hidden="true" /><i ref={drop} className="sgm-drop" aria-hidden="true" />
-      <Item id="kure" label="Küre, mühürle" z={52} className="sgm-orb" data-busy={busy || undefined} onTap={() => go2()} onDrop={near}><Orb size="100%" mood={mood} /></Item>
+      <Item id="kure" label="Küre" what="dokun, yeni hâlin yayına çıksın" z={52} className="sgm-orb" data-busy={busy || undefined} onTap={() => go2()} onDrop={near}><Orb size="100%" mood={mood} /></Item>
     </>
   )
 }

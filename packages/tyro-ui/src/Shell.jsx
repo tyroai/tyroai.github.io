@@ -4,11 +4,14 @@ import HelpCircleIcon from "@hugeicons/core-free-icons/HelpCircleIcon"
 import Moon02Icon from "@hugeicons/core-free-icons/Moon02Icon"
 import MoreVerticalIcon from "@hugeicons/core-free-icons/MoreVerticalIcon"
 import Search01Icon from "@hugeicons/core-free-icons/Search01Icon"
+import UserSettings01Icon from "@hugeicons/core-free-icons/UserSettings01Icon"
 import SidebarLeft01Icon from "@hugeicons/core-free-icons/SidebarLeft01Icon"
 import Sun03Icon from "@hugeicons/core-free-icons/Sun03Icon"
 import ViewIcon from "@hugeicons/core-free-icons/ViewIcon"
 import { TyroBrandWord } from "@tyro/brand/TyroBrand.jsx"
 import { TyroAppSwitcher } from "@tyro/brand/TyroAppSwitcher.jsx"
+import { adminLabel } from "@tyro/brand/tyroApps.js"
+import { openTyroApp } from "@tyro/brand/tyroPassage.js"
 import { Icon } from "./Icon.jsx"
 import { Button, Face, Menu } from "./controls.jsx"
 import { Orb } from "./Orb.jsx"
@@ -21,6 +24,8 @@ import { keyText } from "./lib/keys.js"
 import { tx } from "./lib/format.js"
 
 const read = (k) => { try { return JSON.parse(localStorage.getItem(k) ?? "null") } catch { return null } }
+/** Menüdeki sayı: binlik ayırıcıyla (2.772) */
+const tally = (v) => (typeof v === "number" ? (v ? v.toLocaleString(tx("tr-TR", "en-US")) : undefined) : v || undefined)
 const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)) } catch { /* özel pencere */ } }
 
 /**
@@ -82,6 +87,7 @@ function Frame({ app, me, nav, page, onGo, crumbs, actions, tyro = [], tour, ask
   const here = trail.at(-1)?.label
   useEffect(() => { document.title = typeof here === "string" && here ? `${here} · ${APP_TITLE}` : APP_TITLE }, [here])
   const people = [
+    ...(app === "admin" ? [] : [{ id: "yonetim", label: adminLabel(), icon: UserSettings01Icon, run: () => openTyroApp("admin") }]),
     { id: "tema", label: theme === "dark" ? tx("Aydınlık tema", "Light theme") : tx("Koyu tema", "Dark theme"), icon: theme === "dark" ? Sun03Icon : Moon02Icon, run: () => flip() },
     ...(phone && tour?.length ? [{ id: "tur", label: tx("Nasıl okunur?", "How to read it"), icon: ViewIcon, run: guide }] : []),
     ...menu,
@@ -101,7 +107,7 @@ function Frame({ app, me, nav, page, onGo, crumbs, actions, tyro = [], tour, ask
   const bar = nav.filter((n) => n.bar).slice(0, 4)
   const mobile = bar.length ? bar : nav.slice(0, 4)
   // Telefonda sayfanın adı logonun altında durur ve bütün sayfaları açar: çubuğa sığmayanlar da burada
-  const places = nav.flatMap((n, i) => [...(i && n.group && n.group !== nav[i - 1].group ? ["-"] : []), { id: `sayfa-${n.id}`, label: n.label, icon: n.icon, hint: n.count || undefined, on: n.id === page, run: () => onGo(n.id) }])
+  const places = nav.flatMap((n, i) => [...(i && n.group && n.group !== nav[i - 1].group ? ["-"] : []), { id: `sayfa-${n.id}`, label: n.label, icon: n.icon, hint: tally(n.count), on: n.id === page, run: () => onGo(n.id) }])
   const tab = (n) => <button key={n.id} type="button" aria-current={n.id === page ? "page" : undefined} aria-label={n.label} data-tip={n.id === page ? undefined : n.label} onClick={() => onGo(n.id)}><Icon of={n.icon} size={21} /><span aria-hidden="true">{n.label}</span></button>
   const person = (
     <button type="button" className="ty-me" aria-label={me.name}>
@@ -122,7 +128,7 @@ function Frame({ app, me, nav, page, onGo, crumbs, actions, tyro = [], tour, ask
           {nav.map((n, i) => [
             n.group && n.group !== nav[i - 1]?.group ? <span key={`g${n.group}`} className="ty-nav-group">{n.group}</span> : null,
             <button key={n.id} type="button" className="ty-nav-item" aria-current={n.id === page ? "page" : undefined} data-light={`menu-${n.id}`} data-tip={rail ? n.label : undefined} onClick={() => onGo(n.id)}>
-              <Icon of={n.icon} size={17} /><span>{n.label}</span>{n.count != null && n.count !== 0 && <b data-lit={n.lit || undefined}>{n.count}</b>}
+              <Icon of={n.icon} size={17} /><span>{n.label}</span>{n.count != null && n.count !== 0 && <b data-lit={n.lit || undefined}>{tally(n.count)}</b>}
             </button>,
           ])}
         </nav>

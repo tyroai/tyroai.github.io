@@ -1,7 +1,7 @@
 // Altı slayt: her birinde tek soru, tek okunur çizim. Her şey tıklanır ve ayrıntısına gider. Küre slayttan slayta, o an bakılması gereken yere yürür (data-kure).
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react"
 import { Face, area, curve, linear, money, month, num, pct, sum, useReveal, useSize, useTheme } from "@tyro/ui"
-import { MEMBER, MONTHS, NOW, PROJECT, TEAM, TODAY_D, openPerson, openProject, openStone, when, yarn } from "../state/index.js"
+import { MEMBER, MONTHS, NOW, PROJECT, TEAM, TODAY_D, openPerson, openProject, goStone, when } from "../state/index.js"
 import { Key, StoneTag, Swatch, days } from "@/look/parts.jsx"
 import { Day } from "./Overview.jsx"
 import { fanLayout, paintFan, palette, prepare } from "./Deck.paint.js"
@@ -62,7 +62,7 @@ function Milestones({ D, w }) {
   const phone = w < 620, t = slipped(D), next = D.stones().filter((x) => !x.done && x.d >= TODAY_D).sort((a, b) => a.d - b.d).slice(0, phone ? 2 : 5), [box, { w: W, h: H }] = useSize()
   const hops = t ? t.trail.slice(-4) : [], guess = t && t.p80 > t.d + 2, a = hops[0]?.d ?? 0, z = Math.max(t ? (guess ? t.p80 : t.d) : 0, TODAY_D), pad = Math.max(8, (z - a) * 0.1), x = linear([a - pad, z + pad * 1.5], [0, W]), base = H - (phone ? 52 : 62), lift = Math.max(24, Math.min(base - 46, phone ? 100 : 190))
   return <div className="pz-govde pz-taslar">
-    {t && <button type="button" ref={box} className="pz-atla" onClick={() => openStone(t.id)} aria-label={`${t.name}: ${hops.map((q) => when(q.d)).join(", ")}`}>{W > 0 && <>
+    {t && <button type="button" ref={box} className="pz-atla" onClick={() => goStone(t.id)} aria-label={`${t.name}: ${hops.map((q) => when(q.d)).join(", ")}`}>{W > 0 && <>
       <svg width={W} height={H} aria-hidden="true"><line x1="0" x2={W} y1={base} y2={base} className="yol" />
         {hops.slice(1).map((q, i) => { const p = x(hops[i].d), r = x(q.d), top = base - lift * (0.62 + 0.38 * Math.min(1, (r - p) / (W * 0.4))); return <path key={i} className="zipla" d={`M${p} ${base - 12}C${p + (r - p) * 0.22} ${top - lift * 0.16} ${r - (r - p) * 0.22} ${top - lift * 0.16} ${r} ${base - 14}`} /> })}
         {guess && <path className="olasi" d={`M${x(t.d)} ${base}H${x(t.p80)}`} />}
@@ -72,7 +72,7 @@ function Milestones({ D, w }) {
       {hops.map((q, i) => <span key={i} className="pz-plan" data-son={i === hops.length - 1 || undefined} style={{ left: x(q.d), top: base + 16 }}><b>{when(q.d)}</b><small>{i === hops.length - 1 ? "Bugünkü plan" : i ? `${i + 1}. plan` : "İlk plan"}</small></span>)}
       {guess && x(t.p80) - x(t.d) > 84 && <span className="pz-plan" data-belki="" style={{ left: x(t.p80), top: base + 16 }}><b>{when(t.p80)}</b><small>Olası</small></span>}
       <Spot s={phone ? 24 : 34} style={{ left: x(TODAY_D), top: base }} /></>}</button>}
-    <section className="pz-sirada"><h3>Sıradaki kilometre taşları</h3><ul>{next.map((q) => <li key={q.id}><button type="button" onClick={() => openStone(q.id)}><Day d={q.d} /><span className="pj-iki"><b>{q.name}</b><small>{PROJECT.get(q.pr).name}</small></span><span className="pz-alt"><Swatch id={q.pr} size={30} /><StoneTag t={q} /></span></button></li>)}</ul></section>
+    <section className="pz-sirada"><h3>Sıradaki kilometre taşları</h3><ul>{next.map((q) => <li key={q.id}><button type="button" onClick={() => goStone(q.id)}><Day d={q.d} /><span className="pj-iki"><b>{q.name}</b><small>{PROJECT.get(q.pr).name}</small></span><span className="pz-alt"><Swatch id={q.pr} size={30} /><StoneTag t={q} /></span></button></li>)}</ul></section>
   </div>
 }
 

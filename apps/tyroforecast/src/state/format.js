@@ -29,6 +29,8 @@ export const readLever = (l, v) => (l.kind === "week" ? `${v} hafta` : v ? signe
 const TO = ["Ocak'a", "Şubat'a", "Mart'a", "Nisan'a", "Mayıs'a", "Haziran'a", "Temmuz'a", "Ağustos'a", "Eylül'e", "Ekim'e", "Kasım'a", "Aralık'a"]
 /** Ayın yönelme hâli: Haziran'a */
 export const toMonth = (d) => TO[d.getMonth()]
+/** Ayın bulunma hâli: Şubat'ta, Nisan'da */
+export const inMonth = (d) => { const t = TO[d.getMonth()].split("'")[0]; return `${t}'${"fstkçşhp".includes(t.at(-1)) ? "t" : "d"}${"eiöü".includes([...t].filter((c) => "aeıioöuü".includes(c)).pop()) ? "e" : "a"}` }
 /** Kimde: Selin'de, Can'da, Mert'te, Haluk'ta */
 export const inHand = (name) => { const s = name.toLocaleLowerCase("tr"), v = [...s].filter((c) => "aeıioöuü".includes(c)).pop(); return `${name}'${"fstkçşhp".includes(s.at(-1)) ? "t" : "d"}${"eiöü".includes(v) ? "e" : "a"}` }
 /** Hedefe fark, söz olarak: ₺28 Mn eksik · ₺21 Mn fazla */

@@ -10,6 +10,7 @@ import { BrandMark, BrandWord } from './Brand';
 import { Icon } from './Icons';
 import { LoadPct } from './LoadStage';
 import { SetSeat } from './SetSeat';
+import { TyroSeat } from './Tyro';
 import { UserMenu } from './UserMenu';
 import { TyroAppSwitcher } from '../tyro-brand/TyroAppSwitcher.jsx';
 import { Btn } from './ui';
@@ -104,14 +105,15 @@ export function Header({ page, go, rail, compact, open, onToggle }) {
       <span className="ts-vline" aria-hidden="true" />
       <div className="ts-crumbs"><button type="button" translate="no" className="ts-crumb-root" onClick={() => go('home')}>tyro Stock</button>{page.group && <><i aria-hidden="true">›</i><span className="ts-crumb-mid">{page.group}</span></>}{page.parent && <><i aria-hidden="true">›</i><span className="ts-crumb-mid">{page.parent}</span></>}<i aria-hidden="true">›</i><b>{page.label}</b></div>
       <span className="ts-grow" />
-      {status && run && !compact && <div className="ts-counter" title={run.at ? `ERP'den ${run.at.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })} saatinde okundu` : run.busy ? 'ERP okunuyor' : 'Rapor alınamadı'}><i data-live={run.busy ? 'busy' : Object.keys(run.errors).some((c) => run.state[c] === 'fail') ? 'error' : 'ok'} /><span>Rapor tarihi <b>{dmy(run.query.date)}</b></span>{run.at && <span>okundu <b>{run.at.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })}</b></span>}</div>}
+      {status && run && !compact && <div className="ts-counter" title={run.at ? `ERP'den ${run.at.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })} saatinde okundu` : run.busy ? 'ERP okunuyor' : 'Rapor alınamadı'}><i data-live={run.busy ? 'busy' : Object.keys(run.errors).some((c) => run.state[c] === 'fail') ? 'error' : 'ok'} /><span><em>Rapor tarihi </em><b>{dmy(run.query.date)}</b></span>{run.at && <span>okundu <b>{run.at.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })}</b></span>}</div>}
       {!status && rows.length > 0 && !compact && (
         <div className="ts-counter" title={erp.loading ? erp.status : 'Filtreden sonra kalan satır / bütün satırlar'}>
-          <i data-live={erp.loading ? 'busy' : erp.error ? 'error' : 'ok'} />{erp.loading ? <span>Güncelleniyor{!erp.stage && <> <b><LoadPct jobs={jobs} /></b></>}</span> : <>{erp.date && <span>Rapor tarihi <b>{fmtDate(erp.date)}</b></span>}<span><b>{fN(gRows.length)}</b> / {fN(rows.length)} satır</span></>}
+          <i data-live={erp.loading ? 'busy' : erp.error ? 'error' : 'ok'} />{erp.loading ? <span>Güncelleniyor{!erp.stage && <> <b><LoadPct jobs={jobs} /></b></>}</span> : <>{erp.date && <span><em>Rapor tarihi </em><b>{fmtDate(erp.date)}</b></span>}<span><b>{fN(gRows.length)}</b><em> / {fN(rows.length)}</em> satır</span></>}
         </div>
       )}
-      {!status && <Search go={go} />}
       {!compact && <SetSeat />}
+      {!status && <Search go={go} />}
+      <TyroSeat page={page} compact={compact} />
     </header>
   );
 }

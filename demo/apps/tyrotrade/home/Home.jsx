@@ -1,22 +1,23 @@
 // tyro Trade'in anasayfası: bütün ticaret (gemi, konteyner, tır, tren, hava) üç gözle. Pano (harita ve işler), Sevkiyatlar (liste), Zaman çizelgesi (satırlar ya da gemi akışı).
 // Görünümler views/, harita map/, gemi merceği lens/, akış çizimi watch/ ve strip/ içinde.
-import { useCallback, useEffect, useLayoutEffect, useMemo, useState } from "react"
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react"
 import { createPortal } from "react-dom"
-import { useSearchParams } from "react-router-dom"
+import { useLocation, useNavigate, useSearchParams } from "react-router-dom"
 import "@tyro/ui/index.css"
 import HelpIcon from "@hugeicons/core-free-icons/HelpCircleIcon"
 import { Button, Empty, LightProvider, Orb, setLocale, Stage, Tips, toast, Toasts, useKeys, usePhone } from "@tyro/ui"
 import { None, Page } from "@tyro/ui/look.jsx"
-import { SiftBar } from "@tyro/ui/work.jsx"
+import { Only, SiftBar } from "@tyro/ui/work.jsx"
 import { useLocale } from "@/hooks/useLocale"
 import { useTheme } from "@/hooks/useTheme"
 import { SurfaceContext } from "@/nonagro/surface"
 import { useWatch, useWatchSource, WatchProvider } from "./state/model.js"
-import { useInsights } from "./state/insights.jsx"
+import { useInsights, useTip } from "./state/insights.jsx"
 import { decisions } from "./state/decisions.js"
 import { mirror } from "./state/mirror.js"
 import { useShine } from "./state/shine.js"
 import { tourOf } from "./state/tour.jsx"
+import { view } from "./state/view.js"
 import { fmtDayLong } from "./state/time.js"
 import { tx } from "./state/words.js"
 import { takeSeat, useSeat } from "./seat.js"
@@ -24,7 +25,7 @@ import { Voyage } from "./lens/Voyage.jsx"
 import { Dash } from "./views/Dash.jsx"
 import { Ships } from "./views/Ships.jsx"
 import { Time } from "./views/Time.jsx"
-import { hitsOf, LOOKS, Modes, picksOf, sifted, useLook, useSift } from "./views/parts.jsx"
+import { BARE, hitsOf, LOOKS, Modes, picksOf, sifted, stageName, useLook, useSift } from "./views/parts.jsx"
 import { ExportShips } from "./views/ExportShips.jsx"
 import "./home.css"
 import "./views/views.css"
@@ -57,21 +58,25 @@ function Source() {
 function Scene() {
   const w = useWatch(), [params, set] = useSearchParams(), [look, setLook] = useLook(), sift = useSift(), [light] = useShine()
   const ship = w.byId[params.get("v")]
-  const open = useCallback((id) => set((p) => { const n = new URLSearchParams(p); if (id) n.set("v", id); else n.delete("v"); return n }, { replace: !id }), [set])
-  const close = useCallback(() => open(null), [open])
+  // Mercek geçmişe yazılır; kapanınca açıldığı yere dönülür, geri tuşu boşa basılmaz
+  const nav = useNavigate(), deep = useRef(0); deep.current = useLocation().state?.mercek ?? 0
+  const open = useCallback((id) => set((p) => { const n = new URLSearchParams(p); n.set("v", id); return n }, { state: { mercek: deep.current + 1 } }), [set])
+  const close = useCallback(() => (deep.current ? nav(-deep.current) : set((p) => { const n = new URLSearchParams(p); n.delete("v"); return n }, { replace: true })), [nav, set])
   const pool = useMemo(() => sifted(w.ships ?? [], sift, true), [w.ships, sift]), rows = useMemo(() => sifted(w.ships ?? [], sift), [w.ships, sift]), every = useMemo(() => sifted(w.ships ?? [], { ...sift, mode: null }), [w.ships, sift])
+  const steps = useInsights(look), flow = view.use((v) => v.kind === "flow"), [tip, hint] = useTip(steps, look === "zaman" && flow ? "akis" : look, rows), jump = (more) => setLook("gemiler", { ...BARE, v: null, ...more })
   if (w.state !== "ready") return <Stage height="100%" className="th-stage"><Quiet /></Stage>
   return (
     <>
       <Page
+        flow={look === "pano"} hint={hint}
         className={`td-sayfa is-${look}`} name={tx("Ticaret bugün", "Trade today")} sub={fmtDayLong(w.today)} looks={LOOKS()} look={look} onLook={(id) => setLook(id)}
         acts={<><Button kind="ghost" icon={HelpIcon} tip={tx("Nasıl okunur?", "How to read it")} aria-label={tx("Nasıl okunur?", "How to read it")} onClick={() => light(tourOf(w, look))} /><ExportShips rows={rows} /></>}
-        bar={<div className="td-cubuk"><SiftBar sift={sift} find={tx("Gemi, plaka, konteyner, yer ya da alıcı ara", "Search ship, plate, container, place or buyer")} hits={hitsOf(w, open, sift)} picks={picksOf(w.ships)} /><Modes ships={every} sift={sift} /></div>}
+        bar={<SiftBar sift={sift} find={tx("Gemi, yer ya da alıcı", "Ship, place or buyer")} hits={hitsOf(w, open, sift)} picks={picksOf(w.ships)} end={<Modes ships={every} sift={sift} />}>{sift.stage && look !== "gemiler" && <Only onClear={() => sift.set({ stage: null })}>{stageName(sift.stage)}</Only>}</SiftBar>}
       >
-        {look === "pano" ? (rows.length ? <Dash rows={rows} open={open} look={setLook} sift={sift} /> : <None onClear={sift.clear} />) : look === "gemiler" ? <Ships rows={rows} pool={pool} sift={sift} open={open} on={ship?.id} /> : <Time rows={rows} sift={sift} open={open} on={ship?.id} />}
+        {look === "pano" ? (rows.length ? <Dash rows={rows} open={open} go={setLook} sift={sift} tip={tip} /> : <None onClear={sift.clear} />) : look === "gemiler" ? <Ships rows={rows} pool={pool} sift={sift} sort={params.get("sort")} open={open} on={ship?.id} /> : <Time rows={rows} sift={sift} open={open} on={ship?.id} />}
       </Page>
-      <Tyro look={look} />
-      <Voyage ship={ship} onClose={close} />
+      <Tyro look={look} steps={steps} />
+      <Voyage ship={ship} onClose={close} onJump={jump} />
     </>
   )
 }
@@ -80,9 +85,9 @@ const SEEN = "tyrotrade.gordu.v1" // kitin anahtarıyla aynı: "Baştan başla" 
 const readSeen = () => { try { return JSON.parse(localStorage.getItem(SEEN) ?? "[]") ?? [] } catch { return [] } }
 
 /** TYRO küresi (üst şeritte, telefonda alt çubukta) ve T tuşu: yeni gördüklerini sahnede aydınlatır. ⌘Z son kararı geri alır. */
-function Tyro({ look }) {
+function Tyro({ look, steps }) {
   const w = useWatch(), [light, on] = useShine(), seat = useSeat(), phone = usePhone()
-  const steps = useInsights(look), [seen, setSeen] = useState(readSeen)
+  const [seen, setSeen] = useState(readSeen)
   useLayoutEffect(takeSeat, [])
   useEffect(() => { const f = (e) => e.detail.app === "trade" && setSeen(e.detail.ids); addEventListener("tyro:gordu", f); return () => removeEventListener("tyro:gordu", f) }, [])
   const fresh = steps.filter((s) => !seen.includes(s.id)), n = fresh.length

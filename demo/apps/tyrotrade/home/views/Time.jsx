@@ -1,8 +1,7 @@
 // Zaman çizelgesi: her satır bir sevkiyat; yükleme, yol, bekleme, teslim yan yana. "Gemi akışı" yalnız gemileri tek denizde çizer.
 import { useEffect, useMemo, useRef } from "react"
-import { hideTip, Segmented, showTip, tipBox } from "@tyro/ui"
+import { hideTip, Segmented, Select, showTip, tipBox } from "@tyro/ui"
 import { Card, Key, None } from "@tyro/ui/look.jsx"
-import { Pills } from "@tyro/ui/work.jsx"
 import { useWatch } from "../state/model.js"
 import { view } from "../state/view.js"
 import { DAY, fmtDay, fmtSpan, fmtTons } from "../state/time.js"
@@ -10,7 +9,7 @@ import { low, tx, word } from "../state/words.js"
 import { Deck } from "../marks.jsx"
 import { MODE_IDS, modeOf, sails } from "../state/modes.js"
 import { cargoTone } from "../lens/Hull.jsx"
-import { ShipMark, STAGES, stageOf, usd } from "./parts.jsx"
+import { legsOf, planned, ShipMark, STAGES, usd } from "./parts.jsx"
 import { Flow } from "./Flow.jsx"
 
 const NAME = (s) => { const W = modeOf(s); return { load: tx("Yükleme", "Loading"), sea: W.path, wait: W.wait, burn: W.burning, berth: W.out } }
@@ -25,19 +24,20 @@ export function Time({ rows, sift, open, on }) {
   return (
     <div className="td-zaman">
       <Tools v={v} group={group} can={hulls.length > 0} />
-      <Card light="cizelge" name={tx(`${list.length} sevkiyatın takvimi`, `The calendar of ${list.length} shipments`)} side={<Key items={[[tx("Yükleme", "Loading"), "kutu", "var(--td-load)"], [tx("Yolda", "On the way"), "", "var(--td-sea)"], [tx("Bekliyor", "Waiting"), "kutu", "var(--td-wait)"], [tx("Para yakıyor", "Costing money"), "kutu", "var(--td-burn)"], [tx("Boşaltma, teslim", "Unloading"), "kutu", "var(--td-berth)"]]} />}>
+      <Card light="cizelge">
         {list.length ? <Rows list={list} from={from} to={to} by={group} open={open} on={on} /> : <None onClear={sift.clear} />}
-        <footer className="fv-foot"><span>{tx("Çubuğa bas, sevkiyat yanda açılsın", "Press a bar to open the shipment")}</span><span>{tx("Kesik çerçeve yükleme penceresi", "Dashed frame: loading window")}</span></footer>
+        <footer className="fv-foot"><Key items={[[tx("Yükleme", "Loading"), "kutu", "var(--td-load)"], [tx("Yolda", "On the way"), "", "var(--td-sea)"], [tx("Bekliyor", "Waiting"), "kutu", "var(--td-wait)"], [tx("Para yakıyor", "Costing money"), "kutu", "var(--td-burn)"], [tx("Boşaltma, teslim", "Unloading"), "kutu", "var(--td-berth)"], [tx("Yükleme penceresi", "Loading window"), "cerceve", "var(--ty-ink-4)"]]} /><span>{tx(`${list.length} sevkiyat`, `${list.length} shipments`)}</span></footer>
       </Card>
     </div>
   )
 }
+/** Tek satır: çizim solda; gruplama ve aralık sağda */
 function Tools({ v, group, flow, can }) {
   return (
     <div className="td-alet" data-light="alet">
       {can && <Segmented label={tx("Çizim", "Drawing")} value={flow ? "flow" : "rows"} onChange={(kind) => view.set({ kind })} options={[{ id: "rows", label: tx("Satırlar", "Rows") }, { id: "flow", label: tx("Gemi akışı", "Ship flow") }]} />}
-      {!flow && <><Pills label={tx("Grupla", "Group by")} value={group} onPick={(by) => by && view.set({ by })} items={[{ id: "stage", label: tx("Duruma göre", "By status") }, { id: "mode", label: tx("Türe göre", "By transport") }, { id: "port", label: tx("Yere göre", "By place") }, { id: "market", label: tx("Pazara göre", "By market") }]} />
-        <Pills label={tx("Aralık", "Range")} value={String(v.weeks)} onPick={(k) => k && view.set({ weeks: Number(k) })} items={[{ id: "6", label: tx("6 hafta", "6 weeks") }, { id: "14", label: tx("14 hafta", "14 weeks") }]} /></>}
+      {!flow && <><Select label={tx("Grupla", "Group by")} value={group} onChange={(by) => view.set({ by })} align="end" options={[{ id: "stage", label: tx("Duruma göre", "By status") }, { id: "mode", label: tx("Türe göre", "By transport") }, { id: "port", label: tx("Yere göre", "By place") }, { id: "market", label: tx("Pazara göre", "By market") }]} />
+        <Segmented label={tx("Aralık", "Range")} value={v.weeks} onChange={(weeks) => view.set({ weeks })} options={[6, 14].map((id) => ({ id, label: tx(`${id} hafta`, `${id} weeks`) }))} /></>}
     </div>
   )
 }
@@ -60,7 +60,7 @@ function Rows({ list, from, to, by, open, on }) {
       <div className="td-t-tel" aria-hidden="true">{ticks.map((t) => <i key={t} style={{ left: `${x(t)}%` }} />)}<b style={{ left: `${x(w.now)}%` }} /></div>
       {groups.map((g) => <section key={g.k}>
         <h4>{g.name}<small>{g.l.length}</small>{g.burn > 0 && <em>{tx(`${usd(g.burn)} riskte`, `${usd(g.burn)} at risk`)}</em>}</h4>
-        {g.l.map((s) => { const due = s.clock?.due ?? Infinity, parts = [["load", s.loadEta, s.bl], ["sea", s.bl, s.notice], ["wait", s.notice, Math.min(s.berthAt, Math.max(s.notice, due))], ["burn", Math.max(s.notice, due), s.berthAt], ...(sails(s) ? [["berth", s.berthAt, Math.min(s.doneAt, Math.max(s.berthAt, due))], ["burn", Math.max(s.berthAt, due), s.doneAt]] : [["berth", s.berthAt, s.doneAt]])].filter(([, a, b]) => b > a && b > from && a < to), plan = s.stage === "open" || s.stage === "booked", sailing = s.stage === "sea", hide = clip(s.doneAt)
+        {g.l.map((s) => { const parts = legsOf(s).filter(([, a, b]) => b > from && a < to), plan = planned(s), sailing = s.stage === "sea", hide = clip(s.doneAt)
           return <div key={s.id} className="td-t-satir" data-on={on === s.id || undefined} data-plan={plan || undefined} data-light={`ship:${s.id}`}>
             <button type="button" className="fw-kim" onClick={() => open(s.id)}><ShipMark s={s} size={28} /><span><b>{s.label}</b><small>{s.from} → {s.to}</small></span></button>
             <div onClick={() => { hideTip(); open(s.id) }}>

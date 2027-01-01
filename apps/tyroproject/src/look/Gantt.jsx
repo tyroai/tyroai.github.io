@@ -2,7 +2,7 @@
 import { useMemo, useRef, useState } from "react"
 import { clamp, hideTip, month, pct, usePhone } from "@tyro/ui"
 import { MONTHS, TODAY_D, actions, openProject, when, yarn } from "@/state/index.js"
-import { Proj, Swatch, healthOf } from "./parts.jsx"
+import { Proj, healthOf } from "./parts.jsx"
 import { Cloth } from "./Cloth.jsx"
 
 const GROUP = (p) => p.areaName
@@ -35,7 +35,7 @@ export function Gantt({ rows, from, to, group, boy = "2.625rem", side = "13.5rem
                 </button>
                 {stones && p.stones.filter((s) => s.d + by > from && s.d + by < to).map((s) => <i key={s.id} className="pj-tas" data-t={s.d < TODAY_D ? "off" : undefined} style={{ left: `${x(s.d + by)}%` }} data-tip={`${s.name}, ${when(s.d + by)}`} />)}
                 {tail && <span className="pj-kuyruk" style={{ left: `${b}%`, width: `${edge - b}%` }} />}
-                {(p.end + by < to || by !== 0) && <span className="pj-g-gun" data-t={(by || tail) && t !== "iyi" ? t : undefined} data-sol={edge > 88 || undefined} style={{ left: `${edge > 88 ? a : edge}%` }}>{by ? `${by / 7 > 0 ? "+" : "−"}${Math.abs(by / 7)} hafta, yeni bitiş ${when(p.end + by)}` : tail ? `+${slip} gün` : when(p.end)}</span>}
+                {(p.end + by < to || by !== 0) && <span className="pj-g-gun" data-t={(by || tail) && t !== "iyi" ? t : undefined} data-sol={(edge > 88 && a > 12) || undefined} data-ust={(edge > 88 && a <= 12) || undefined} style={edge > 88 && a <= 12 ? undefined : { left: `${edge > 88 ? a : edge}%` }}>{by ? `${by / 7 > 0 ? "+" : "−"}${Math.abs(by / 7)} hafta, yeni bitiş ${when(p.end + by)}` : tail ? `+${slip} gün` : when(p.end)}</span>}
               </div>
             </div>)
         })}</div>)}

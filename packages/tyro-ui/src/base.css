@@ -38,7 +38,7 @@ html[data-ty-app] #root { height: 100dvh; }
 .ty-2 { color: var(--ty-ink-2); }
 .ty-3 { color: var(--ty-ink-3); }
 .ty-s { font-size: 0.75rem; }
-.ty-xs { font-size: 0.6875rem; }
+.ty-xs { font-size: 0.75rem; }
 .ty-b { font-weight: 560; }
 .ty-h { font-size: 0.875rem; font-weight: 560; letter-spacing: -0.012em; }
 .ty-cut { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }

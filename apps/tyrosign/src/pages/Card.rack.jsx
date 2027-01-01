@@ -1,5 +1,7 @@
-// Kartvizitlik: altı tasarım camın ardında ayakta durur, seçili olan yukarıda. Yanında üç kâğıt numunesi.
-import { useMemo } from "react"
+// Kartvizitlik: altı tasarım camın ardında ayakta durur, seçili olan yukarıda. Yanında kâğıt numunesi.
+import { useMemo, useRef, useState } from "react"
+import ArrowDown01Icon from "@hugeicons/core-free-icons/ArrowDown01Icon"
+import { Icon, Pop } from "@tyro/ui"
 import { Mark } from "../brand/index.js"
 import { mix, pal } from "../brand/index.js"
 import { CardFace, CARDS, PAPERS } from "../cards/index.jsx"
@@ -15,7 +17,7 @@ export function Rack({ me, onPick }) {
     </div>
   )
 }
-/** Numune: aynı işaret üç ayrı baskıyla. Adını ipucu söyler. */
+/** Numune: aynı işaret üç ayrı baskıyla */
 function Swatch({ me, paper }) {
   const p = pal(me.palette), id = `sgk-${paper}`
   return (
@@ -26,6 +28,11 @@ function Swatch({ me, paper }) {
     </span>
   )
 }
+/** Kâğıt: bugünkü numune düğmede durur, üçü açılırda adıyla yan yana */
 export function Papers({ me, onPick }) {
-  return <div className="sgk-papers" role="radiogroup" aria-label="Kâğıt" onKeyDown={roving(PAPERS.map((p) => p.id), me.paper, onPick)}>{PAPERS.map((p) => <button key={p.id} type="button" role="radio" aria-checked={me.paper === p.id} aria-label={p.label} data-tip={p.label} tabIndex={me.paper === p.id ? 0 : -1} onClick={() => onPick(p.id)}><Swatch me={me} paper={p.id} /></button>)}</div>
+  const ref = useRef(null), [open, set] = useState(false)
+  return <>
+    <button ref={ref} type="button" className="sgk-paper" aria-label={`Kâğıt, ${PAPERS.find((p) => p.id === me.paper)?.label}`} aria-expanded={open} data-tip="Kâğıt ve baskı" onClick={() => set((v) => !v)}><Swatch me={me} paper={me.paper} /><Icon of={ArrowDown01Icon} size={14} /></button>
+    <Pop anchor={ref} open={open} onClose={() => set(false)} side="top" align="center" pad label="Kâğıt"><div className="sgk-papers" role="radiogroup" aria-label="Kâğıt" onKeyDown={roving(PAPERS.map((p) => p.id), me.paper, onPick)}>{PAPERS.map((p) => <button key={p.id} type="button" role="radio" aria-checked={me.paper === p.id} aria-label={p.label} tabIndex={me.paper === p.id ? 0 : -1} onClick={() => onPick(p.id)}><Swatch me={me} paper={p.id} />{p.label}</button>)}</div></Pop>
+  </>
 }

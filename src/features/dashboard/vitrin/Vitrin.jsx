@@ -6,7 +6,7 @@ import FavouriteIcon from "@hugeicons/core-free-icons/FavouriteIcon"
 import { BrandText } from "@/components/brand/BrandText"
 import { useLocale } from "@/hooks/useLocale"
 import { openAppUrl, tyroAppOf } from "@/lib/appLink"
-import { TYRO_APPS, appHint } from "@/tyro-brand/tyroApps"
+import { TYRO_APPS, appHint, canOpen } from "@/tyro-brand/tyroApps"
 import { warmTyroApp } from "@/tyro-brand/tyroPassage"
 import { nodes } from "./cizim"
 import { ENSTRUMAN } from "./enstrumanlar"
@@ -187,13 +187,15 @@ function useSira(kimlik) {
  * girişte ışıklar soldan sağa birer kez uyanır; fareyle üzerine gelince, dokunmatikte ekranın ortasına gelince uyanır.
  */
 export function Vitrin({ title, apps, isFavorite, onToggleFavorite }) {
-  const { kagit, kayit } = useSira(apps.map((a) => a.id).join("|"))
+  const acik = apps.filter((a) => canOpen(tyroAppOf(a.url))) // yönetim panelinden kapatılan pencere durmaz
+  const { kagit, kayit } = useSira(acik.map((a) => a.id).join("|"))
 
+  if (!acik.length) return null
   return (
     <section className="vt">
       <h2 className="vt-baslik">{title}</h2>
-      <div className="vt-kagit" data-tam={apps.length === 7 || undefined} data-tek={apps.length % 2 === 1 || undefined} ref={kagit}>
-        {apps.map((app) => (
+      <div className="vt-kagit" data-tam={acik.length === 7 || undefined} data-tek={acik.length % 2 === 1 || undefined} ref={kagit}>
+        {acik.map((app) => (
           <Pencere key={app.id} app={app} urun={tyroAppOf(app.url)} favorite={isFavorite(app)} onToggleFavorite={() => onToggleFavorite(app)} kayit={kayit} />
         ))}
       </div>

@@ -11,6 +11,7 @@ export const PRODUCT_COLORS = {
   trade: "#0a76bd",
   franchise: "#c7286a",
   ticket: "#5c7a1f",
+  admin: "#46566e",
 }
 /** Koyu zeminde aynı ışığın açılmış tonu (kitin koyu temasındaki `--ty-light` ile aynı) */
 export const PRODUCT_COLOR_DARK = "#a08bff"
@@ -22,4 +23,5 @@ export const PRODUCT_COLORS_DARK = {
   trade: "#4db6f2",
   franchise: "#f277a8",
   ticket: "#a6c45a",
+  admin: "#a9bbd6",
 }

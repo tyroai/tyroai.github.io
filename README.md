@@ -34,9 +34,12 @@ Yedi uygulama, tek ışık: **[tyroai.github.io](https://tyroai.github.io)**
   </tr>
 </table>
 
+**[tyro admin](https://tyroai.github.io/tyroadmin/)**, bütün uygulamaların yönetim paneli: kullanıcı, yetki, oturum, hata, organizasyon ve
+ayarlar. Her uygulamada kişi menüsünden açılır; burada kapatılan uygulama gerçekten kapanır (yalnız bu tarayıcıda).
+
 ## Veri setleri
 
-Ana uygulamada başlıktaki veritabanı simgesi sektörü değiştirir; kişi ve şirket aynı kalır, müşteriler, ürünler, takvim
+Her uygulamada üst şeritteki veri seti düğmesi sektörü değiştirir, seçim ortaktır; kişi ve şirket aynı kalır, müşteriler, ürünler, takvim
 ve posta sektöre uyar.
 
 [karma](https://tyroai.github.io/?set=ana) ·
@@ -63,7 +66,7 @@ npm run scan                                         # sızıntı denetimi
 |---|---|
 | `packages/tyro-ui` | Ortak tasarım dili ve bileşenler ([TASARIM.md](packages/tyro-ui/TASARIM.md)) |
 | `packages/tyro-world` | Ortak kurgu dünya: kadro, ofisler, şirketler, ürünler |
-| `apps/tyroforecast`, `tyrosign`, `tyroproject`, `tyrofranchise` | Elle yazılmış uygulamalar; kuralları her birinin `KONTRAT.md`'sinde |
+| `apps/tyroforecast`, `tyrosign`, `tyroproject`, `tyrofranchise`, `tyroadmin` | Elle yazılmış uygulamalar; kuralları her birinin `KONTRAT.md`'sinde |
 | `demo/apps/tyrotrade/home` | tyro Trade'in elle yazılmış anasayfası |
 | `demo/` | Ana uygulamanın sahte girişi, sahte arka ucu, veri setleri ve kurgusal içeriği ([KONTRAT.md](demo/KONTRAT.md)) |
 | `src/`, `public/`, `index.html`, `apps/tyrotrade`, `apps/tyrostock` | **Üretilmiştir**, elle düzenlenmez (`npm run sync`, `npm run sync:app -- <ad>`) |

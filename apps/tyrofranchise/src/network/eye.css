@@ -10,13 +10,13 @@
 .ag-goz[data-on] { background: var(--fv-wash); }
 .ag-goz > span { display: grid; min-width: 0; line-height: 1.25; padding-bottom: 0.125rem; }
 .ag-goz b { font-size: 0.78125rem; font-weight: 530; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ag-goz small { font-size: 0.6875rem; color: var(--ty-ink-3); font-variant-numeric: tabular-nums; }
+.ag-goz small { font-size: 0.75rem; color: var(--ty-ink-3); font-variant-numeric: tabular-nums; }
 
 .ag-row { display: flex; align-items: flex-end; gap: 0.25rem; padding-top: 0.25rem; }
 .ag-row > span { flex: 1; min-width: 0; display: grid; justify-items: center; gap: 0.25rem; }
 .ag-row:has([data-on]) > span:not([data-on]) { opacity: 0.62; }
 .ag-row b { font-size: 0.75rem; font-weight: 540; white-space: nowrap; }
-.ag-row small { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.6875rem; color: var(--ty-ink-3); }
+.ag-row small { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.75rem; color: var(--ty-ink-3); }
 .ag-row > span[data-on] b { font-size: 0.9375rem; font-weight: 560; }
 .ag-row > span[data-on] small { color: var(--ty-ink); }
 .ag-pit-il { fill: color-mix(in oklab, var(--ty-well) 62%, var(--ty-ink) 18%); stroke: var(--ty-edge); stroke-width: 1; }

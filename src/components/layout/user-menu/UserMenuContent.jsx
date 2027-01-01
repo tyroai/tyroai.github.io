@@ -9,6 +9,9 @@ import PaintBoardIcon from "@hugeicons/core-free-icons/PaintBoardIcon"
 import SecurityCheckIcon from "@hugeicons/core-free-icons/SecurityCheckIcon"
 import TranslateIcon from "@hugeicons/core-free-icons/TranslateIcon"
 import UserCircleIcon from "@hugeicons/core-free-icons/UserCircleIcon"
+import UserSettings01Icon from "@hugeicons/core-free-icons/UserSettings01Icon"
+import { adminLabel } from "@/tyro-brand/tyroApps"
+import { openTyroApp } from "@/tyro-brand/tyroPassage"
 import { TyroLogo } from "@/components/brand/TyroLogo"
 import { UserAvatar } from "@/components/common/UserAvatar"
 import {
@@ -140,6 +143,10 @@ export function UserMenuContent({
         <DropdownMenuItem className={ITEM} onClick={() => navigate("/profile")}>
           <HugeiconsIcon icon={UserCircleIcon} strokeWidth={1.8} />
           {t("user.profile")}
+        </DropdownMenuItem>
+        <DropdownMenuItem className={ITEM} onClick={() => openTyroApp("admin")}>
+          <HugeiconsIcon icon={UserSettings01Icon} strokeWidth={1.8} />
+          {adminLabel()}
         </DropdownMenuItem>
         {securityTo && (
           <DropdownMenuItem className={ITEM} onClick={() => navigate(securityTo)}>

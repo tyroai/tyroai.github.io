@@ -6,6 +6,7 @@ import { buildInfo } from "./scripts/vite/buildInfo.mjs"
 import { iconShards } from "./scripts/vite/iconShards.mjs"
 import { mainFace } from "./demo/apps/facePlugin.mjs"
 import { realGlass } from "./demo/apps/glassPlugin.mjs"
+import { tyroKayit } from "./demo/apps/kayitPlugin.mjs"
 import { tyroPassage } from "./demo/apps/passagePlugin.mjs"
 import { bootScreen } from "./demo/vite/bootScreen.mjs"
 import { bundles, freshBundles } from "./demo/vite/bundles.mjs"
@@ -17,7 +18,7 @@ const r = (p) => fileURLToPath(new URL(p, import.meta.url))
 export default defineConfig({
   // tyroai.github.io kök adreste yayınlanır (kuruluş sitesi).
   base: "/",
-  plugins: [react(), tailwindcss(), buildInfo(), iconShards(), mainFace(), bootScreen(), tyroPassage(), realGlass(), freshBundles()],
+  plugins: [react(), tailwindcss(), buildInfo(), iconShards(), mainFace(), bootScreen(), tyroPassage(), tyroKayit("tyro"), realGlass(), freshBundles()],
   resolve: {
     alias: [
       // Ortak kurgu dünya (kadro, ofisler, şirketler): yalnız gereken dosya alınır
