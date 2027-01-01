@@ -3,8 +3,9 @@ import { useMemo } from "react"
 import { Icon, day, go, month, pct, slug, useReveal, useSize, useTheme } from "@tyro/ui"
 import { ALL, H, HERE, N, fmt, notches, seriesOf, signed } from "../state/index.js"
 import { iconOf } from "../ufuk/Stones.jsx"
-import { hump } from "../pages/Products.scene.js"
 
+/** Yumuşak tepe */
+const hump = (t) => (Math.abs(t) >= 1 ? 0 : (1 - t * t) ** 2)
 const SHORT = { "Güneydoğu Anadolu": "Güneydoğu", "Doğu Anadolu": "Doğu", "İç Anadolu": "İç Anad." }
 
 /** Bölgeler: ürünün satışı nerede. Yükseklik pay, ışık artan, mürekkep düşen */
@@ -32,10 +33,10 @@ export function Dial({ w, sel, family, unit }) {
     return { rays: rays.sort((a, b) => a.t - b.t), max: Math.max(...rays.flatMap((q) => [q.v, q.last])), peak, year, marks: notches(year), feasts: ["ramazan", "bayram", "kurban"].map((k) => w.holiday(k, sel, unit)).filter(Boolean) }
   }, [w, sel.code, sel.region, unit]) // eslint-disable-line
   const xy = (t, r) => [R + 12 + Math.sin(t * 2 * Math.PI) * r, R + 12 - Math.cos(t * 2 * Math.PI) * r], len = (v) => r0 + (R - r0) * (v / d.max) * up, worst = Math.max(...d.feasts.map((x) => Math.abs(x.pct)), 0.01)
-  const open = (t) => go("mevsim", { aile: slug(family), hafta: Math.min(51, Math.floor(t * 52)), yil: d.year, ...(sel.region && { bolge: slug(sel.region) }) })
+  const open = () => go("mevsim", { aile: slug(family), gorunum: "saat", ...(sel.region && { bolge: slug(sel.region) }) })
   return (
     <section className="le-season">
-      <button type="button" className="le-dial" aria-label="Mevsim çarkında aç" data-tip={`Zirve ${day(ALL[N + d.peak.i])} haftası, ${f(d.peak.v)}`} onClick={() => open(d.peak.t)}>
+      <button type="button" className="le-dial" aria-label="Mevsimde aç" data-tip={`Zirve ${day(ALL[N + d.peak.i])} haftası, ${f(d.peak.v)}`} onClick={open}>
         <svg width={R * 2 + 24} height={R * 2 + 24} aria-hidden="true">
           {d.marks.map((q) => { const [x, y] = xy(q.a, R + 6), [x2, y2] = xy(q.b, R + 6); return <path key={q.id} d={`M${x} ${y}A${R + 6} ${R + 6} 0 0 1 ${x2} ${y2}`} fill="none" stroke="var(--ty-ink-4)" strokeWidth="3.5" strokeLinecap="butt" /> })}
           {d.rays.map((q) => { const [x, y] = xy(q.t, r0), [x2, y2] = xy(q.t, len(q.v)); return <line key={q.i} x1={x} y1={y} x2={x2} y2={y2} stroke={q.i === d.peak.i ? "var(--ty-light)" : `color-mix(in oklab, var(--ty-light) ${Math.round(20 + 70 * (q.v / d.max) ** 3)}%, var(--ty-light-hi))`} strokeWidth={q.i === d.peak.i ? 5 : 3.4} strokeLinecap="round" /> })}

@@ -1,114 +1,133 @@
-// Mevsim: yıl bir çark, aileler halka. Tut ve çevir; seçilen haftanın ışığı o haftanın öne çıkan ürünlerine dağılır.
-import "./Ufuk.css"
+// Mevsim: hangi ürün ne zaman satılır? Isı tablosu, Yıl saati ve hazırlık takvimi.
+import { useMemo, useState } from "react"
+import ArrowRight01Icon from "@hugeicons/core-free-icons/ArrowRight01Icon"
+import CalendarRangeIcon from "@hugeicons/core-free-icons/CalendarRangeIcon"
+import Clock01Icon from "@hugeicons/core-free-icons/Clock01Icon"
+import PackageIcon from "@hugeicons/core-free-icons/PackageIcon"
+import Table01Icon from "@hugeicons/core-free-icons/Table01Icon"
+import Tick02Icon from "@hugeicons/core-free-icons/Tick02Icon"
+import { Button, Icon, Orb, Select, addDays, day, num, slug, today, toast, usePhone, useRoute, useSize } from "@tyro/ui"
+import { AddEvent, EventPop, eventIcon } from "../look/Event.jsx"
+import { Pic } from "../look/Pic.jsx"
+import { Bar, Card, DAYS, Export, Key, None, Page, monAt, monLong, monthPos, useLook, useSift, useUnit } from "../look/parts.jsx"
+import { FAMILIES, MONTHS, PRODUCTS, openProduct, touches, useDated, view } from "../state/index.js"
+import { QTY, SET } from "../sets/index.js"
 import "./Season.css"
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react"
-import Layers01Icon from "@hugeicons/core-free-icons/Layers01Icon"
-import PauseIcon from "@hugeicons/core-free-icons/PauseIcon"
-import PlayIcon from "@hugeicons/core-free-icons/PlayIcon"
-import { Button, Delta, Dock, Empty, Hero, Icon, Num, Segmented, Stage, clamp, day, hideTip, lightTarget, month, pct, showTip, tipBox, useKeys, usePhone, useRoute, useSize, useTheme } from "@tyro/ui"
-import { ALL, HERE, N, PRODUCTS, YEARS, fmt, notches, numOf, openProduct, rings, seriesOf, shortFamily, signed, slotWeek, usePlan, useScope, useSlim, useView, view } from "../state/index.js"
-import { paletteOf } from "../ufuk/paint.js"
-import { iconOf } from "../ufuk/Stones.jsx"
-import { Scope } from "./Ufuk.Scope.jsx"
-import { createWheel } from "./Season.wheel.js"
 
-const mean = (a) => a.reduce((s, x) => s + x, 0) / (a.length || 1)
-const lineOf = (w, sel, unit) => w.once(`cark${unit}${sel.code ?? ""}${sel.family ?? ""}${sel.region ?? ""}`, () => [...seriesOf(sel, unit).v, ...w.weekly(sel, unit)])
-/** Haftanın satışı ve yılın ortalama haftasına oranı */
-function weekOf(w, sel, unit, year, slot) { const i = slotWeek(year, slot); if (i === null) return null; const line = lineOf(w, sel, unit), own = Array.from({ length: 52 }, (_, s) => slotWeek(year, s)).filter((x) => x !== null).map((x) => line[x]); return { i, v: line[i], lift: line[i] / mean(own) - 1, ago: line[i - 52] } }
-/** Haftanın kendi ortalamasına göre yeri, söz olarak */
-const against = (lift) => `ortalama haftasının ${pct(Math.abs(lift), 0)} ${lift < 0 ? "altında" : "üstünde"}`
-/** En oynak aile en dışta: içteki halkalar yuvarlak kalır, biçimi mevsim verir. Sıra veriden bir kez bulunur. */
-let order
-const orderOf = (all) => (order ??= [...all].sort((a, b) => swing(a) - swing(b)).map((r) => r.family))
-const swing = (r) => { const v = r.byYear[HERE.year].filter((x) => x !== null), m = mean(v); return Math.sqrt(mean(v.map((x) => (x - m) ** 2))) / m }
+const LOOKS = [{ id: "isi", label: "Isı tablosu", icon: Table01Icon }, { id: "saat", label: "Yıl saati", icon: Clock01Icon }, { id: "takvim", label: "Takvim", icon: CalendarRangeIcon }]
+const mean = (a) => a.reduce((x, y) => x + y, 0) / a.length
+/** Bir satırın on iki ayı: değer, geçen yıl, ortalamaya oran, zirve ayı */
+const lineOf = (w, sel, unit) => w.once(`mevsim${unit}${JSON.stringify(sel)}`, () => { const ms = w.months(sel, unit), v = ms.map((x) => x.value), o = mean(v) || 1; return { v, last: ms.map((x) => x.last), idx: v.map((x) => x / o), peak: v.indexOf(Math.max(...v)) } })
+/** Isı rengi: düşük ay açık, yüksek ay koyu turuncu (temadan gelir) */
+const heat = (x) => { const t = Math.max(0, Math.min(1, (x - 0.5) / 0.92)), i = Math.min(2, Math.floor(t * 3)), k = Math.round((t * 3 - i) * 100); return `color-mix(in oklab, var(--s3-${i + 1}) ${k}%, var(--s3-${i}))` }
+const hot = (x) => (x - 0.5) / 0.92 > 0.84
+/** Stok, sezonun başından beş hafta önce hazır olmalı */
+const LEAD = 35, readyBy = (i) => addDays(MONTHS[i].date, -LEAD), due = (d) => (d < today() ? "hemen" : day(d))
+/** Ay hücresinin biçimi: bütün sütun aynı ölçekte okunur */
+function scaleOf(unit, top) { const k = unit === "lira" ? 1 : QTY.k, t = top * k, by = t >= 5e6 ? 1e6 : t >= 5e3 ? 1e3 : 1, word = unit === "lira" ? "₺" : QTY.name; return { text: (v) => num((v * k) / by, (v * k) / by < 10 && by > 1 ? 1 : 0), name: `${by === 1e6 ? "Mn " : by === 1e3 ? "bin " : ""}${word}` } }
+/** Yüksek sezonlar: ortalamanın üstüne çıkılan ve inilen an [[a, b]] (ay, kesirli) */
+const HIGH = 1.06
+const seasonsOf = (idx) => { const on = []; idx.forEach((v, i) => { if (v < HIGH) return; const s = on.at(-1); if (s && s.b === i - 1) s.b = i; else on.push({ a: i, b: i }) }); return on.map(({ a, b }) => { const p = idx[a - 1], n = idx[b + 1]; return [p === undefined ? 0 : a - 0.5 + (HIGH - p) / (idx[a] - p), n === undefined ? 12 : b + 0.5 + (idx[b] - HIGH) / (idx[b] - n)] }).map(([a, b]) => [a, Math.max(b, a + 0.7)]) }
+const dateAt = (x) => addDays(MONTHS[Math.min(11, Math.floor(x))].date, Math.round((x % 1) * 30))
+/** Hazırlık işareti: veri setine göre saklanır */
+const useReady = () => { const kept = view.use().ready ?? {}; return [(id) => !!kept[`${SET.id}/${id}`], (id, on) => view.set((v) => ({ ...v, ready: { ...v.ready, [`${SET.id}/${id}`]: on || undefined } }))] }
+const markReady = (set, id, on) => { set(id, on); toast(on ? `${id} stoğu hazır` : `${id} yeniden listede`, { undo: () => set(id, !on) }) }
 
 export default function Season() {
-  const w = usePlan(), [sel, setSel] = useScope(), { unit } = useView(), { query, go } = useRoute("ufuk"), phone = usePhone(), slim = useSlim(), [theme] = useTheme(), f = fmt(unit), { region, code } = sel, item = PRODUCTS.find((p) => p.code === code), family = sel.family ?? item?.family
-  const first = () => { const y = clamp(YEARS.findIndex((q) => q.year === Number(query.yil)), -1, 9), i = y < 0 ? YEARS.findIndex((q) => q.year === HERE.year) : y, s = query.hafta != null ? clamp(Math.round(Number(query.hafta)) || 0, 0, 51) : HERE.slot; return i + (s + 0.5) / 52 }
-  const [pos, setPos] = useState(first), yi = clamp(Math.floor(pos), 0, YEARS.length - 1), { year } = YEARS[yi], slot = clamp(Math.floor((pos - yi) * 52), 0, 51)
-  const [hover, setHover] = useState(null), [hot, setHot] = useState(null), [playing, play] = useState(false), [stack, setStack] = useState(query.ustuste != null)
-  const open = !slim && PRODUCTS.some((p) => p.code === query.mercek?.split(".")[0]), [ref, { w: W, h: H }] = useSize(), cv = useRef(null), wheel = useRef(null), dom = useRef(null), press = useRef(null), sent = useRef(0), shy = useRef({ r: 0, b: 0 }), born = useRef(false)
-  // Dar sahne: çark üstte, liste altta; ay adları ve satırlar üst üste binmez. Kısa ekranda çark küçülür, o da yetmezse sayfa kayar (tuval yalnız çarkın boyunda)
-  const tall = useMemo(() => window.innerHeight, [W]), R = slim && W ? Math.round(Math.min(W / 2 - 52, phone ? 168 : 250, Math.max(112, (tall - (phone ? 570 : 530)) / 2))) : 0, zone = R * 2 + 204 // eslint-disable-line
-
-  const all = useMemo(() => rings(w, unit, region ? { region } : {}), [w, unit, region]), names = orderOf(all), list = useMemo(() => names.map((n) => all.find((r) => r.family === n)), [all, names])
-  // Ölçülmemiş dilim (ufkun ötesi) bir önceki yılın biçimini tutar
-  const shape = useCallback((r, y) => r.byYear[y].map((v, s) => v ?? r.byYear[y - 1]?.[s] ?? r.mean), [])
-  const totals = useMemo(() => YEARS.map(({ year: y, ahead }) => { const sums = new Array(52).fill(0); list.forEach((r) => shape(r, y).forEach((v, s) => { sums[s] += v })); return { year: y, ahead: ahead && y >= HERE.year, v: sums } }), [list, shape]), max = useMemo(() => Math.max(...totals.flatMap((t) => t.v)), [totals])
-  const now = weekOf(w, { family, region, code }, unit, year, slot), ahead = now ? now.i >= N : true, count = slim ? 5 : 7
-  const top = useMemo(() => { const a = PRODUCTS.filter((p) => !family || p.family === family).map((p) => ({ ...p, ...weekOf(w, { code: p.code, region }, unit, year, slot) })).filter((p) => p.v != null).sort((x, y) => y.lift - x.lift).slice(0, count), big = Math.max(...a.map((p) => p.v)); return a.map((p) => ({ ...p, share: p.v / big })) }, [w, family, region, unit, year, slot, count])
-  const marks = useMemo(() => (stack ? YEARS.map((y, i) => [y.year, i]) : [[year, 0]]).flatMap(([y, i]) => notches(y).map((q) => ({ ...q, ring: stack ? i : 0, k: y === year ? 1 : 0.45, on: y === year }))), [stack, year]), focus = hover ?? (family ? names.indexOf(family) : null), listX = Math.round(W - (open ? 672 : 268))
-
-  useLayoutEffect(() => {
-    const s = createWheel(cv.current, {
-      onTurn: (P) => { const k = Math.floor(P * 52); if (k !== sent.current) { sent.current = k; setPos(P) } },
-      onPlace: ({ orb, rows, late, G, rowY, notch, month: mo, veil }) => {
-        const d = dom.current; if (!d) return
-        const put = (el, x, y) => { el.style.transform = `translate(${x}px, ${y}px)` }
-        put(d.querySelector(".me-orb"), orb.x - 20, orb.y - 20); put(d.querySelector(".me-hub"), G.cx, G.cy); d.style.setProperty("--hub", `${G.r0 * 1.7}px`)
-        d.querySelectorAll(".me-month").forEach((el, i) => { const [x, y] = mo(i), under = x < shy.current.r && y < shy.current.b; put(el, x, y); el.style.opacity = under ? 0 : veil(i); el.style.visibility = under ? "hidden" : "" }); d.querySelectorAll(".me-notch").forEach((el) => put(el, ...notch(Number(el.dataset.t), Number(el.dataset.ring)))); d.querySelector(".me-top").style.transform = G.phone ? "" : `translateY(${rowY(G, 0) - 50}px)`
-        if (!G.phone) d.querySelectorAll(".me-row").forEach((el) => { const r = rows.get(el.dataset.code); if (r) { el.style.transform = `translateY(${rowY(G, r.y.x)}px)`; el.style.opacity = r.a.x * late } })
-      },
-    })
-    wheel.current = s; born.current = false; sent.current = Math.floor(pos * 52)
-    const el = ref.current, spin = (e) => { if (!s.over(...xy(e))) return; e.preventDefault(); turnTo(s.pos() + clamp((e.deltaY || e.deltaX) / 2600, -0.06, 0.06), false) }
-    el.addEventListener("wheel", spin, { passive: false })
-    return () => { el.removeEventListener("wheel", spin); s.stop(); hideTip() }
-  }, []) // eslint-disable-line
-  const xy = (e) => { const b = ref.current.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top] }
-  const cut = year < HERE.year ? 1 : year > HERE.year ? 0 : HERE.at
-  useLayoutEffect(() => { wheel.current.set({ c: paletteOf(cv.current, theme), dark: theme === "dark", years: YEARS.length, ...(born.current ? null : { goal: pos }), max, count: top.length, right: open ? 420 : 0, listX, cut, ahead, here: HERE.at, now: year === HERE.year, focus, hot, notches: marks, ghosts: stack ? totals : [], rings: list.map((r) => ({ short: shortFamily(r.family), mean: r.mean, v: shape(r, year) })) }); born.current = true }, [theme, max, top.length, listX, cut, ahead, year, focus, hot, marks, stack, totals, list]) // eslint-disable-line
-  useLayoutEffect(() => { wheel.current.set({ rows: top }) }, [top])
-  // Ay adları kahraman rakamın altına girmez
-  useLayoutEffect(() => { const b = ref.current.getBoundingClientRect(), a = [...ref.current.querySelectorAll(".ty-hero *")].map((el) => el.getBoundingClientRect()).filter((r) => r.width && r.width < b.width * 0.6); shy.current = { r: Math.max(0, ...a.map((r) => r.right - b.left)) + 24, b: Math.max(0, ...a.map((r) => r.bottom - b.top)) + 12 } }, [sel.code, family, unit, W, year, slot])
-  useLayoutEffect(() => { if (W && H) wheel.current.size(W, slim ? zone : H, R) }, [W, H, slim, zone, R])
-  useEffect(() => lightTarget("cark", () => { const b = ref.current?.getBoundingClientRect(), G = wheel.current?.geo(); return b?.width ? { left: b.left + G.cx - G.R - 22, top: b.top + G.cy - G.R - 22, width: G.R * 2 + 44, height: G.R * 2 + 44 } : null }), []) // eslint-disable-line
-  useEffect(() => lightTarget("one-cikan", () => { const a = [...(dom.current?.querySelectorAll(".me-top, .me-row") ?? [])].map((el) => el.getBoundingClientRect()).filter((r) => r.width); if (!a.length) return null; const l = Math.min(...a.map((r) => r.left)), t = Math.min(...a.map((r) => r.top)); return { left: l - 8, top: t - 6, width: Math.max(...a.map((r) => r.right)) - l + 16, height: Math.max(...a.map((r) => r.bottom)) - t + 12 } }), [])
-
-  /** Haftaya dön; adres durunca yazılır */
-  const turnTo = (P, settle = true) => { const k = clamp(P, 0.002, YEARS.length - 0.002), to = settle ? (Math.floor(k * 52) + 0.5) / 52 : k; wheel.current.turn(to); return to }
-  useEffect(() => { const id = setTimeout(() => { if (wheel.current.held() || Math.abs(wheel.current.goal() - pos) > 0.02) return; const to = (Math.floor(pos * 52) + 0.5) / 52; wheel.current.turn(to); const home = year === HERE.year && slot === HERE.slot; if (String(slot) !== query.hafta || String(year) !== query.yil) go("mevsim", { ...query, hafta: home ? undefined : slot, yil: home ? undefined : year }, { replace: true }) }, 320); return () => clearTimeout(id) }, [pos]) // eslint-disable-line
-  useEffect(() => { const to = first(); if (Math.floor(to * 52) !== Math.floor(pos * 52)) turnTo(to) }, [query.hafta, query.yil]) // eslint-disable-line
-  const homeAt = YEARS.findIndex((q) => q.year === HERE.year) + (HERE.slot + 0.5) / 52, today = () => { play(false); turnTo(homeAt) }
-  const setYear = (i) => { const P = i + (pos - yi); wheel.current.set({ goal: P, pos: P }); sent.current = Math.floor(P * 52); setPos(P) }
-  useEffect(() => { if (!playing) return undefined; const end = YEARS.findIndex((q) => q.year === HERE.year), id = setTimeout(() => (yi >= end ? play(false) : setYear(yi + 1)), 1150); return () => clearTimeout(id) }, [playing, yi]) // eslint-disable-line
-  const start = () => { if (playing) { play(false); return } setStack(true); setYear(0); play(true) }
-
-  const over = (e) => { if (press.current) { if (press.current.grab) { const n = wheel.current.drag(...xy(e)); if (n > 0.004 && !press.current.moved) { press.current.moved = true; hideTip(); setHover(null) } } return } if (e.pointerType === "touch") return; const h = e.target === cv.current ? wheel.current.hit(...xy(e)) : null; setHover(h ? h.k : null); if (!h) { hideTip(); return } const q = weekOf(w, { family: names[h.k], region }, unit, year, h.slot); if (q) showTip(e.clientX, e.clientY - 4, tipBox(names[h.k], [[`${day(ALL[q.i])} haftası`, f(q.v), q.i < N ? "var(--ty-ink)" : "var(--ty-light)"], ["Ortalamaya göre", signed(q.lift, 0)], ["Zirvesi", day(ALL[slotWeek(year, peakOf(list[h.k], year))] ?? ALL[q.i])]])) }
-  const down = (e) => { if (e.button || e.target !== cv.current) return; const p = xy(e); press.current = { grab: wheel.current.over(...p), p }; if (press.current.grab) { play(false); wheel.current.grab(...p); e.currentTarget.setPointerCapture(e.pointerId) } }
-  const up = (e) => { const d = press.current; press.current = null; if (!d?.grab) return; const P = wheel.current.release(); turnTo(d.moved ? P : pos); if (!d.moved) { const h = wheel.current.hit(...xy(e)); if (h) setSel({ family: family === names[h.k] && !code ? undefined : names[h.k], code: undefined }) } }
-  const keys = { arrowright: () => turnTo(wheelGoal() + 1 / 52), arrowleft: () => turnTo(wheelGoal() - 1 / 52), pageup: () => turnTo(wheelGoal() - 4 / 52), pagedown: () => turnTo(wheelGoal() + 4 / 52), home: today, escape: () => { if (query.mercek) return false; if (playing) play(false); else if (code) setSel({ code: undefined }); else if (family) setSel({ family: undefined }); else if (stack) setStack(false); else if (Math.abs(pos - homeAt) > 0.01) today(); else return false; return undefined } }, wheelGoal = () => (Math.floor(wheel.current.goal() * 52) + 0.5) / 52
-  useKeys(Object.fromEntries(Object.entries(keys).map(([k, fn]) => [k, (e) => (k !== "escape" && e.target.closest?.(".ty-seg, .ty-lens, .ty-pop, .ty-ask, input") ? false : fn(e))])))
-  const from = ALL[slotWeek(year, slot)]
-
+  const w = useDated(), sift = useSift(), { sel } = sift, { unit, f } = useUnit(), [look, setLook] = useLook("mevsim", LOOKS), { query, go } = useRoute("ufuk"), peak = query.zirve != null ? Number(query.zirve) : null
+  const rows = useMemo(() => FAMILIES.map((x) => ({ id: x, family: x, ...lineOf(w, { family: x, region: sel.region }, unit) })).filter((r) => (!sel.family || r.family === sel.family) && (peak == null || r.peak === peak) && PRODUCTS.some((p) => p.family === r.family && sift.has(p))), [w, unit, peak, sift.q, JSON.stringify(sel)]) // eslint-disable-line
+  const put = (patch) => go("mevsim", { ...query, ...patch }, { replace: true }), clear = () => go("mevsim", { gorunum: query.gorunum }, { replace: true }), View = { isi: Heat, saat: Clock, takvim: Strip }[look]
+  const items = rows.flatMap((r) => [{ name: r.family, ...r }, ...PRODUCTS.filter((p) => p.family === r.family && sift.has(p)).map((p) => ({ name: p.name, ...lineOf(w, { code: p.code, region: sel.region }, unit) }))]), columns = [{ title: "Ürün", key: "name", width: 36 }, ...MONTHS.map((x, i) => ({ title: monAt(i), get: (r) => r.v[i], format: "#,##0" })), { title: "Zirve", get: (r) => monLong(r.peak), width: 12 }]
+  const scale = look === "isi" && <span className="s3-ol"><span>düşük</span><i /><span>yüksek</span></span>
   return (
-    <>
-      <Scope sel={sel} onSel={setSel} phone={phone} />
-      <Stage className="me-stage" data-lens={open || undefined} height={slim ? `max(calc(100dvh - ${phone ? 3.375 : 4.375}rem), calc(${zone + (phone ? 312 : 256)}px + env(safe-area-inset-bottom)))` : "max(35rem, calc(100dvh - 4.375rem))"} ref={ref} onPointerMove={over} onPointerDown={down} onPointerUp={up} onPointerCancel={() => { press.current = null; wheel.current.release() }} onPointerLeave={() => { setHover(null); hideTip() }}>
-        <canvas ref={cv} style={slim ? { height: zone } : undefined} tabIndex={0} role="slider" aria-label="Mevsim çarkı" aria-valuemin={1} aria-valuemax={52} aria-valuenow={slot + 1} aria-valuetext={from ? `${day(from)} ${year} haftası, ${now ? f(now.v) : ""}` : `${year}`} />
-        <div ref={dom} className="me-dom" data-ahead={ahead || undefined}>
-          {Array.from({ length: 12 }, (_, i) => <span key={i} className="me-month" data-on={from?.getMonth() === i || undefined}><button type="button" onClick={() => turnTo(yi + (i + 0.35) / 12)}>{month(new Date(2026, i, 1))}</button></span>)}
-          {marks.filter((q) => q.on && q.key !== "bayram").map((q) => <span key={q.id} className="me-notch" data-t={(q.a + q.b) / 2} data-ring={q.ring}><button type="button" aria-label={q.label} data-tip={`${q.label}, ${day(q.from)}`} onClick={() => turnTo(yi + (q.a + q.b) / 2)}><Icon of={iconOf({ stone: q })} size={12} weight={1.9} /></button></span>)}
-          <div className="me-hub" aria-hidden="true"><span>{from ? <><b>{from.getDate()}</b><em>{month(from, true)}</em></> : <b>–</b>}<small>{year}</small></span></div>
-          <button type="button" className="me-orb" data-off={year !== HERE.year || undefined} aria-label="Bugün" data-tip="Bugün" onClick={today} />
-          <div className="me-list" style={slim ? undefined : { left: listX }}>
-            <span className="me-top" id="me-top" data-tip="Kendi ortalamasına göre en güçlü ürünler">{top.length > 0 && "Öne çıkanlar"}</span>
-            <div role="group" aria-labelledby="me-top">{top.map((p) => <button key={p.code} type="button" className="me-row" data-code={p.code} data-on={code === p.code || undefined} data-tip={against(p.lift).replace(/^./, "O")} style={{ "--s": p.share }} onPointerEnter={() => setHot(p.code)} onPointerLeave={() => setHot(null)} onFocus={() => setHot(p.code)} onBlur={() => setHot(null)} onClick={() => openProduct(p.code, region)}><span>{p.name}</span><i>{f(p.v)}{p.ago > 0 && <Delta v={p.v / p.ago - 1} digits={0} />}</i></button>)}</div>
-            {!top.length && <Empty>Tahminin ötesi</Empty>}
-          </div>
-        </div>
-        <Hero sub={now && <>{now.ago > 0 && <><Delta v={now.v / now.ago - 1} /><span className="ty-tab" data-tip={`${year - 1}, aynı hafta`}>{year === HERE.year ? "geçen yıl" : "bir yıl önce"} {f(now.ago)}</span></>}</>}>{now && <span className="me-who" data-tip={`Yılın ${against(now.lift)}`}>{day(from)} haftası{family ? `, ${item?.name ?? shortFamily(family)}` : ""}</span>}<Num className="ty-big" v={now?.v} {...numOf(unit, now?.v)} still /></Hero>
-        <Dock>
-          <Button kind="ghost" icon={playing ? PauseIcon : PlayIcon} lit={playing} tip={playing ? "Durdur" : "Yılları oynat"} onClick={start} />
-          <Segmented label="Yıl" value={String(year)} onChange={(y) => { play(false); setYear(YEARS.findIndex((q) => q.year === Number(y))) }} options={YEARS.map((q) => ({ id: String(q.year), label: phone ? `’${String(q.year).slice(2)}` : String(q.year) }))} />
-          <hr />
-          <Button kind="ghost" icon={Layers01Icon} lit={stack} aria-pressed={stack} data-light="yillar" tip="Yılları üst üste" aria-label="Yılları üst üste" onClick={() => setStack((v) => !v)} />
-          <hr />
-          <Segmented label="Birim" value={unit} onChange={(u) => view.set({ unit: u })} options={[{ id: "lira", label: "₺" }, { id: "ton", label: "ton" }]} />
-        </Dock>
-      </Stage>
-    </>
+    <Page name="Mevsim" sub={MONTHS[0].date.getFullYear()} looks={LOOKS} look={look} onLook={setLook} acts={<><Export file="Mevsim" columns={columns} rows={items} /><AddEvent w={w} sel={sel} /></>}
+      bar={<Bar sift={{ ...sift, clear, dirty: sift.dirty || peak != null }} months={false} unit={look !== "takvim"} extra={<>{look !== "saat" && <Select label="Zirve ayı" all="Bütün zirve ayları" options={MONTHS.map((_, i) => ({ id: String(i), label: monLong(i) }))} value={peak == null ? null : String(peak)} onChange={(v) => put({ zirve: v ?? undefined })} />}{scale}</>} />}>
+      {rows.length ? <View {...{ w, sift, sel, unit, f, rows, put, clear, query, setLook }} /> : <Card><None onClear={clear} /></Card>}
+    </Page>
   )
 }
-const peakOf = (r, year) => { const v = r.byYear[year].map((x) => x ?? 0); return v.indexOf(Math.max(...v)) }
+
+// ── Isı tablosu: satır aile, sütun ay; aileye basınca ürünleri açılır ──
+function Heat({ w, sift, sel, unit, f, rows, setLook }) {
+  const [shut, setShut] = useState(null), auto = sel.family || sift.q || sel.code, isOpen = (x) => (shut?.[x] ?? (auto ? true : x === rows[0].family)), total = lineOf(w, { ...sel, ...(sel.code && { family: undefined }) }, unit), top = Math.max(...total.v), cell = scaleOf(unit, Math.max(...rows.flatMap((r) => r.v))), sum = scaleOf(unit, top)
+  const list = rows.flatMap((r) => [r, ...(isOpen(r.family) ? PRODUCTS.filter((p) => p.family === r.family && sift.has(p)).map((p) => ({ id: p.code, p, ...lineOf(w, { code: p.code, region: sel.region }, unit) })) : [])])
+  return (
+    <Card className="s3a" light="one-cikan"><div className="s3a-kay"><table style={{ "--satir": list.length }}>
+      <colgroup><col style={{ width: "15rem" }} />{MONTHS.map((x) => <col key={x.key} />)}<col style={{ width: "4.75rem" }} /><col style={{ width: "7.75rem" }} /></colgroup>
+      <thead>
+        <tr className="s3a-sil"><th scope="row">Toplam<small>{sum.name}</small></th>{total.v.map((v, i) => <th key={i} data-tip={`${monLong(i)} · ${f(v)}`}><span><b>{sum.text(v)}</b><i style={{ height: `${(v / top) * 3.25}rem`, background: heat(total.idx[i]) }} /></span></th>)}<th /><th /></tr>
+        <tr className="s3a-ay"><th style={{ textAlign: "left" }}>{cell.name !== sum.name && <small>{cell.name}</small>}</th>{MONTHS.map((x, i) => <th key={x.key} scope="col">{monAt(i)}</th>)}<th scope="col">Zirve</th><th scope="col">Stok için son gün</th></tr>
+      </thead>
+      <tbody>{list.map((r) => <tr key={r.id} data-alt={r.p ? "" : undefined}>
+        <th scope="row">{r.p ? <button type="button" className="s3a-ad" onClick={() => openProduct(r.p.code, sel.region)}><Pic code={r.p.code} s={24} /><span>{r.p.name}</span></button> : <button type="button" className="s3a-ad" aria-expanded={isOpen(r.family)} onClick={() => setShut((s) => ({ ...s, [r.family]: !isOpen(r.family) }))}><Icon of={ArrowRight01Icon} size={14} /><Pic family={r.family} s={28} /><span>{r.family}</span></button>}</th>
+        {r.v.map((v, i) => <td key={i} className="s3a-h" data-z={i === r.peak || undefined} data-tip={`${monLong(i)} · ${f(v)} · ortalamanın ${num(r.idx[i], 1)} katı`}><span style={{ background: heat(r.idx[i]), color: hot(r.idx[i]) ? "var(--s3-on)" : "var(--s3-ink)" }}>{cell.text(v)}</span></td>)}
+        <td><b>{monAt(r.peak)}</b></td><td>{!r.p && <button type="button" className="s3a-gun" data-tip="Yıl saatinde aç" onClick={() => setLook("saat", { aile: slug(r.family), ay: r.peak })}><Icon of={PackageIcon} size={14} />{due(readyBy(r.peak))}</button>}</td></tr>)}</tbody>
+      <tfoot><tr><td />{MONTHS.map((x, i) => { const g = DAYS.find((d) => d.key !== "bayram" && Math.floor(Math.max(0, d.a)) === i); return <td key={x.key}>{g && <span className="s3a-tat" style={{ left: `${(Math.max(0, g.a) - i) * 100}%`, width: `${Math.max(28, (g.b - g.a) * 100)}%` }}>{g.name.replace(" Bayramı", "")}</span>}</td> })}<td /><td /></tr></tfoot>
+    </table></div></Card>
+  )
+}
+
+// ── Yıl saati: bir aile, on iki ay, tek bakış ──
+const spot = (r, a) => [Math.cos(a) * r, Math.sin(a) * r]
+const slice = (r0, r1, a0, a1) => { const p = [spot(r0, a0), spot(r1, a0), spot(r1, a1), spot(r0, a1)].map((q) => q.map((v) => v.toFixed(1)).join(" ")); return `M${p[0]}L${p[1]}A${r1} ${r1} 0 0 1 ${p[2]}L${p[3]}A${r0} ${r0} 0 0 0 ${p[0]}Z` }
+const arc = (q, a, b) => { const [x0, y0] = spot(q, a), [x1, y1] = spot(q, b); return `M${x0} ${y0}A${q} ${q} 0 0 1 ${x1} ${y1}` }
+function Dial({ r, at, pick, unit, f }) {
+  const [ref, { w: g, h: y }] = useSize(), R = Math.min(g, y) / 2 - 38, r0 = R * 0.34, top = Math.max(...r.v, ...r.last), U = (v) => r0 + 8 + (v / top) * (R - r0 - 8), A = (i) => (i / 12) * Math.PI * 2 - Math.PI / 2, S = (Math.PI * 2) / 12, b = 0.032, cell = scaleOf(unit, top), now = at % 12
+  return (
+    <div ref={ref} className="fv-cizgi">{g > 0 && R > 40 && <svg width={g} height={y} role="group" aria-label="Yılın on iki ayında satış"><g transform={`translate(${g / 2} ${y / 2})`}>
+      {[1 / 3, 2 / 3, 1].map((k) => <circle key={k} r={U(top * k)} fill="none" className="fv-izgara" />)}
+      {r.v.map((v, i) => <g key={i} className="s3b-dil" role="button" tabIndex={0} aria-pressed={i === now} aria-label={`${monLong(i)}: ${f(v)}, geçen yıl ${f(r.last[i])}`} data-tip={`${monLong(i)} · ${f(v)} · geçen yıl ${f(r.last[i])}`} onClick={() => pick(i)} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(i) } }}>
+        <path d={slice(r0, R, A(i) + b, A(i) + S - b)} fill={i === now ? "var(--fv-wash)" : "var(--fv-soft)"} /><path d={slice(r0, U(v), A(i) + b, A(i) + S - b)} fill={heat(r.idx[i])} stroke={i === now ? "var(--ty-ink)" : "none"} strokeWidth="2" strokeLinejoin="round" />
+        <path d={arc(U(r.last[i]), A(i) + b * 2, A(i) + S - b * 2)} fill="none" stroke="var(--ty-ink)" strokeWidth="2" strokeLinecap="round" />
+        {(() => { const [x, q] = spot(R + 24, A(i) + S / 2), [x2, q2] = spot(r0 + 25, A(i) + S / 2); return <><text x={x} y={q + 5} textAnchor="middle" className="s3b-ay" data-on={i === now || undefined}>{monAt(i)}</text>{R > 130 && <text x={x2} y={q2 + 4.5} textAnchor="middle" className="s3b-v" style={{ fill: hot(r.idx[i]) ? "var(--s3-on)" : "var(--s3-ink)" }}>{cell.text(v)}</text>}</> })()}</g>)}
+      {DAYS.filter((d) => d.key !== "bayram").map((d) => <path key={`${d.key}${d.a}`} d={arc(R + 6, A(Math.max(0, d.a)), A(Math.max(d.b, d.a + 0.16)))} fill="none" stroke="var(--fv-moon-ink)" strokeWidth="5" strokeLinecap="round" />)}
+      <circle r={r0 - 6} fill="var(--ty-paper)" /><text y={-16} textAnchor="middle" className="s3b-o1">{monLong(now)}</text><text y={R < 170 ? 8 : 16} textAnchor="middle" className="s3b-o2" style={R < 170 ? { fontSize: 16 } : undefined}>{f(r.v[now])}</text>{r0 > 64 && R >= 170 && <text y={37} textAnchor="middle" className="s3b-o3">ortalamanın {num(r.idx[now], 1)} katı</text>}
+    </g></svg>}</div>
+  )
+}
+function Clock({ w, sel, unit, f, rows, put, query }) {
+  const all = FAMILIES.map((x) => ({ id: x, family: x, ...lineOf(w, { family: x, region: sel.region }, unit) })), r = all.find((x) => x.family === (sel.family ?? rows[0].family)), at = query.ay != null ? Math.min(11, Math.max(0, Number(query.ay) || 0)) : r.peak, [isReady, setReady] = useReady(), ready = isReady(r.family), phone = usePhone()
+  const list = PRODUCTS.map((p) => ({ ...p, ...lineOf(w, { code: p.code, region: sel.region }, unit) })).sort((a, b) => b.idx[at] - a.idx[at]), short = r.v[at] < r.v[r.peak]
+  return (
+    <div className="s3b">
+      <Card name="Aile seç"><ul className="s3b-l">{all.map((x) => { const top = Math.max(...x.v); return <li key={x.id}><button type="button" aria-pressed={x.family === r.family} onClick={() => put({ aile: undefined, ay: undefined, ara: undefined, ...(x.family && { aile: slug(x.family) }) })}><Pic family={x.family} s={32} /><span><b>{x.family}</b><small>zirve {monLong(x.peak)}</small></span><em aria-hidden="true">{x.v.map((v, i) => <i key={i} style={{ height: `${(v / top) * 22}px`, background: i === x.peak ? "var(--fv-cast)" : undefined }} />)}</em></button></li> })}</ul></Card>
+      <Card light="cark" name={<span className="s3b-t"><Pic family={r.family} s={34} />{r.family}</span>} side={<Key items={[["Tahmin", "kutu", "var(--fv-bar)"], ["Geçen yıl", "", "var(--ty-ink)"], ["Bayram", "kutu", "var(--fv-moon-ink)"]]} />}><div className="s3b-c"><Dial r={r} at={at} pick={(i) => put({ ay: i })} unit={unit} f={f} /></div></Card>
+      <Card className="s3b-s" light="one-cikan" name={`${monLong(at)} ayında öne çıkanlar`}>
+        <ul>{list.slice(0, phone ? 5 : 8).map((p) => <li key={p.code}><button type="button" onClick={() => openProduct(p.code, sel.region)}><Pic code={p.code} s={34} /><span><b>{p.name}</b><small>{f(p.v[at])}</small></span><strong data-tip="Ortalama aya göre">{num(p.idx[at], 1)}×</strong></button></li>)}</ul>
+        <div className="s3b-h"><Icon of={PackageIcon} size={20} /><span><small>{short ? "Zirve" : monLong(at)} stoğu için son gün</small><b>{due(readyBy(r.peak))}</b></span><Button size="sm" icon={ready ? Tick02Icon : undefined} aria-pressed={ready} onClick={() => markReady(setReady, r.family, !ready)}>{ready ? "Hazır" : "Hazır de"}</Button></div>
+      </Card>
+    </div>
+  )
+}
+
+// ── Takvim: sezonlar, hazırlık günleri, kampanya ve bayramlar tek şeritte ──
+function Band({ rows, events, pick, open, onFamily }) {
+  const [ref, { w: g, h: y }] = useSize(), tight = g < 620, L = tight ? 44 : 176, B = 8, T = 58, X = (v) => L + (v / 12) * (g - L - 10), h = (y - T - B) / rows.length, shared = events.filter((e) => !e.ev.family && !e.ev.code), now = Math.max(0.02, monthPos(today()))
+  const Camp = ({ e, top }) => <button type="button" className="s3c-k" data-kind={e.kind} data-light={`olay-${e.id}`} aria-pressed={open === e.id} style={{ left: X(Math.max(0, monthPos(new Date(e.ev.date)))), top, minWidth: Math.max(22, X(e.len / 4.345) - X(0)) }} data-tip={`${e.label} · ${day(e.ev.date)}${e.kind === "zam" ? "" : ` · ${e.len} hafta`}`} onClick={(q) => pick({ id: e.id, el: q.currentTarget })}><Icon of={eventIcon(e.kind)} size={12} />{!tight && e.label}</button>
+  return (
+    <div ref={ref} className="fv-cizgi">{g > 0 && h > 6 && <svg width={g} height={y} role="img" aria-label="Ailelerin yüksek sezonu, stok hazırlığı ve bayramlar">
+      {DAYS.filter((d) => d.key !== "bayram").map((d) => { const a = Math.max(0, d.a), wide = X(Math.max(d.b, a + 0.2)) - X(a); return <g key={`${d.key}${d.a}`}><rect x={X(a)} width={wide} y={T - 10} height={y - T - B + 10} fill="var(--fv-moon)" rx="4" opacity=".7" /><text x={X(a) + wide / 2} y={T - 18} textAnchor="middle" className="s3c-t">{d.name.replace(" Bayramı", "")}</text></g> })}
+      {MONTHS.map((x, i) => <g key={x.key}><line x1={X(i)} x2={X(i)} y1={T - 6} y2={y - B} className="fv-izgara" /><text x={X(i + 0.5)} y={15} textAnchor="middle" className="fv-eks">{tight ? monAt(i)[0] : monAt(i)}</text></g>)}
+      {rows.map((r, q) => { const mid = T + h * q + h / 2 + 4, on = seasonsOf(r.idx), H = Math.min(26, h * 0.5); return <g key={r.id}>
+        {q > 0 && <line x1={0} x2={g} y1={T + h * q} y2={T + h * q} className="fv-izgara" />}<line x1={X(0)} x2={X(12)} y1={mid} y2={mid} stroke="var(--fv-track)" strokeWidth="4" strokeLinecap="round" />
+        {on.map(([a, b]) => <g key={a}><rect x={X(a) + 2} width={Math.max(2, X(b) - X(a) - 4)} y={mid - H / 2} height={H} rx={H / 2} fill="var(--fv-band)" />{r.peak + 0.5 >= a && r.peak + 0.5 <= b && <g><rect x={X(r.peak) + 2} width={X(r.peak + 1) - X(r.peak) - 4} y={mid - H / 2} height={H} rx={H / 2} fill="var(--fv-cast)" />{!tight && <text x={X(r.peak + 0.5)} y={mid + 4.5} textAnchor="middle" className="s3c-z">zirve</text>}</g>}</g>)}
+        {on[0] && <foreignObject x={X(Math.max(0.2, on[0][0] - LEAD / 30.4)) - 12} y={mid - 12} width="24" height="24"><span className="s3c-st"><Icon of={PackageIcon} size={14} /></span></foreignObject>}</g> })}
+      <line x1={X(now)} x2={X(now)} y1={26} y2={y - B} stroke="var(--ty-ink)" strokeWidth="1.500" /><foreignObject x={X(now) - 11} y={22} width="22" height="22" style={{ overflow: "visible" }}><Orb size={22} look={{ x: 0.9, y: 0.3 }} /></foreignObject>
+    </svg>}
+      {g > 0 && h > 6 && rows.map((r, q) => <button key={r.id} type="button" className="s3c-ad" style={{ top: T + h * q, height: h, width: L - 8 }} onClick={() => onFamily(r)} data-tip="Yıl saatinde aç"><Pic family={r.family} s={Math.min(30, h * 0.8)} />{!tight && <span>{r.family}</span>}</button>)}
+      {g > 0 && h > 6 && rows.map((r, q) => events.filter((e) => (e.ev.family ?? PRODUCTS.find((p) => p.code === e.ev.code)?.family) === r.family).map((e) => <Camp key={e.id} e={e} top={T + h * q + h / 2 + 4 - Math.min(26, h * 0.5) / 2 - 15} />))}
+      {g > 0 && shared.map((e) => <Camp key={e.id} e={e} top={T - 12} />)}
+    </div>
+  )
+}
+function Strip({ w, sel, rows, setLook }) {
+  const [pick, setPick] = useState(null), [isReady, setReady] = useReady(), events = w.stones().filter((s) => s.kind !== "takvim" && !s.past && touches(s.ev, sel)), chosen = pick && events.find((e) => e.id === pick.id)
+  const jobs = rows.map((r) => { const s = seasonsOf(r.idx)[0], start = dateAt(s?.[0] ?? r.peak); return { family: r.family, start, by: addDays(start, -LEAD) } }).sort((a, b) => a.by - b.by), left = jobs.filter((j) => !isReady(j.family)).length
+  return (
+    <div className="s3c">
+      <Card light="yillar" name="Sezonlar ve kampanyalar" side={<Key items={[["Yüksek sezon", "kutu", "var(--fv-band)"], ["Stok hazır olmalı", "kutu", "var(--ty-ink)"], ["Kampanya", "kutu", "var(--fv-camp)"], ["Bayram", "kutu", "var(--fv-moon)"]]} />}><div className="s3c-c"><Band rows={rows} events={events} open={pick?.id} pick={(p) => setPick((o) => (o?.id === p.id ? null : p))} onFamily={(r) => setLook("saat", { aile: slug(r.family), ay: r.peak })} /></div></Card>
+      <Card name="Sıradaki hazırlıklar" light="hazirlik" side={<span className="ty-s ty-3">{left ? `${left} kaldı` : "hepsi hazır"}</span>}><ul className="s3c-l">{jobs.map((j) => { const ok = isReady(j.family), late = j.by < today(); return <li key={j.family} data-ok={ok || undefined}><button type="button" role="checkbox" aria-checked={ok} aria-label={`${j.family} stoğu hazır`} onClick={() => markReady(setReady, j.family, !ok)}><time data-late={(late && !ok) || undefined}>{late ? <b>Şimdi</b> : <><b>{j.by.getDate()}</b>{monAt(j.by.getMonth())}</>}</time><Pic family={j.family} s={32} /><span><b>{j.family}</b><small>sezon {day(j.start)}</small></span><i className="fv-kutu">{ok && <Icon of={Tick02Icon} size={12} weight={2.6} />}</i></button></li> })}</ul></Card>
+      {chosen && pick.el && <EventPop key={chosen.id} s={chosen} el={pick.el} w={w} onClose={() => setPick(null)} />}
+    </div>
+  )
+}

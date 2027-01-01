@@ -3,22 +3,21 @@ import { ME, person } from "@tyro/world"
 import { addDays, clamp, createStore, iso, today, weekStart } from "@tyro/ui"
 import { ALL, H, MONTHS, N, weekIndex } from "../ufuk/calendar.js"
 import { ZERO } from "../ufuk/model.js"
+import { SET } from "../sets/index.js"
 
 /** Ayın gününün en az `min` gün sonraki ilk tekrarı, haftasının pazartesisi */
 const soon = (m, d, min = 14) => { let t = new Date(today().getFullYear(), m - 1, d); while (t < addDays(today(), min)) t = new Date(t.getFullYear() + 1, m - 1, d); return iso(weekStart(t)) }
 /** Takvimde duran olağan olaylar: iki zam, üç kampanya */
 export const defaultEvents = () => [
   { id: "zam-subat", kind: "zam", name: "Şubat zammı", date: soon(2, 1), len: 1, pct: 0.045, by: "Can Yıldız" },
-  { id: "kampanya-bahar", kind: "kampanya", name: "Bahar cephesi", family: "Dış Cephe", date: soon(4, 8), len: 3, pct: 0.08, by: "Emre Şahin" },
   { id: "zam-temmuz", kind: "zam", name: "Temmuz zammı", date: soon(7, 1), len: 1, pct: 0.04, by: "Can Yıldız" },
-  { id: "kampanya-guz", kind: "kampanya", name: "Güz boyası", family: "İç Cephe", date: soon(9, 16), len: 3, pct: 0.1, by: "Emre Şahin" },
-  { id: "kampanya-kis", kind: "kampanya", name: "Usta haftaları", family: "Yapıştırıcı", date: soon(11, 11), len: 2, pct: 0.08, by: "Emre Şahin" },
+  ...SET.camps.map(([name, family, m, d, len, pct], i) => ({ id: `kampanya-${["bahar", "guz", "kis"][i]}`, kind: "kampanya", name, family, date: soon(m, d), len, pct, by: "Emre Şahin" })),
 ].sort((a, b) => (a.date < b.date ? -1 : 1))
 const seedCell = (i, family, k, why, by, ago) => [`${MONTHS[i].key}|${family}`, { k, why, by, at: iso(addDays(today(), -ago)) }]
 /** Tahminin dayandığı varsayım. Kilitli ay ve elle yazılan hücre konduğu andaki varsayımda durur: sonradan oynayan kol, olay ya da düzeltme onu kıpırdatmaz */
 export const basisOf = (levers, events, fixes = {}, guards = {}) => ({ levers, events, fixes, guards })
 const heldAt = (basis, keys) => Object.fromEntries(keys.map((k) => [k, basis])), here = (s) => basisOf(s.base, s.events, s.fixes, s.guards)
-const SEED = { events: defaultEvents(), cells: Object.fromEntries([seedCell(3, "Dış Cephe", 0.95, "Rakip girdi", "Hakan Soylu", 6), seedCell(5, "Su Yalıtımı", 1.09, "Proje siparişi", "Rıza Dinç", 4), seedCell(8, "Zemin", 1.05, "Bayi sözü", "Poyraz Eren", 9)]), locks: { [MONTHS[0].key]: true } }
+const SEED = { events: defaultEvents(), cells: Object.fromEntries(SET.cells.map((c) => seedCell(...c))), locks: { [MONTHS[0].key]: true } }
 const first = () => ({
   levers: ZERO, // Ufuk'ta denenen kollar
   base: ZERO, // plana alınmış kollar
@@ -33,15 +32,15 @@ const first = () => ({
   round: { step: 0, log: [] }, // was: son onaydan önceki kilitler
   scenarios: [
     { id: "temkinli", name: "Temkinli", levers: { fiyat: 0, kur: 0.12, buyume: -0.04, kampanya: 0 }, extra: [], by: "Can Yıldız", made: iso(addDays(today(), -12)), ready: true },
-    { id: "bahar", name: "Bahar atağı", levers: { fiyat: -0.02, kur: 0, buyume: 0.02, kampanya: 5 }, extra: [{ id: "ek-yalitim", kind: "kampanya", name: "Yalıtım baharı", family: "Su Yalıtımı", date: soon(4, 15), len: 3, pct: 0.08, by: "Emre Şahin" }], by: "Emre Şahin", made: iso(addDays(today(), -8)), ready: true },
+    { id: "bahar", name: SET.spring.name, levers: { fiyat: -0.02, kur: 0, buyume: 0.02, kampanya: 5 }, extra: [{ id: "ek-yalitim", kind: "kampanya", name: SET.spring.camp[0], family: SET.spring.camp[1], date: soon(SET.spring.camp[2], SET.spring.camp[3]), len: 3, pct: 0.08, by: "Emre Şahin" }], by: "Emre Şahin", made: iso(addDays(today(), -8)), ready: true },
     { id: "erken-zam", name: "Erken zam", levers: { fiyat: 0.05, kur: 0.04, buyume: 0, kampanya: 0 }, extra: [], by: ME.name, made: iso(addDays(today(), -3)), ready: true },
   ],
 })
-export const store = createStore(first(), { key: "tyroforecast.plan.v1" })
+export const store = createStore(first(), { key: SET.key("tyroforecast.plan.v1") })
 // Eski kayıtta çıpası olmayan kilit ve hücre bugünkü varsayımda durur
 { const s = store.get(), bare = [...Object.keys(s.locks), ...Object.keys(s.cells)].filter((k) => !s.held[k]); if (bare.length) store.set({ held: { ...s.held, ...heldAt(here(s), bare) } }) }
-/** Görünüm tercihi: { unit: "lira" | "ton", months: 3 | 6 | 12, prism: bool } */
-const LOOK = { unit: "lira", months: 12, prism: false }
+/** Görünüm tercihi: { unit: "lira" | "ton", months: 3 | 6 | 12, looks: { sayfa: görünüm } } (her sayfa en son bakılan görünümle açılır) */
+const LOOK = { unit: "lira", months: 12, looks: {} }
 export const view = createStore(LOOK, { key: "tyroforecast.view.v1" })
 /** Kaydetmeden deneme (sürüklerken): { levers?, event?: { id, date?, len?, pct? } | null } */
 export const draft = createStore({ levers: null, event: null })

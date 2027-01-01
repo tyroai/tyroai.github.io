@@ -1,31 +1,44 @@
 # tyro Forecast: sözleşme
 
 Her şey tek kapıdan: `import { usePlan, useView, fmt, … } from "../state/index.js"`. Rakam yalnız **dünya** (`w`) nesnesinden alınır; ekran kendi toplamını yapmaz.
-Toplamlar hücrelerin (ürün × bölge) toplamıdır: ürünler, aileler, bölgeler, kabartma ve plan defteri her zaman kahraman rakama eşittir. Hesaplar saklanır; `w.x()` çağrısını `useMemo`suz kullanabilirsin.
+Toplamlar hücrelerin (ürün × bölge) toplamıdır: ürünler, aileler, bölgeler, nedenler ve plan defteri her zaman kahraman rakama eşittir. Hesaplar saklanır; `w.x()` çağrısını `useMemo`suz kullanabilirsin.
 
 ## Dosya sahipliği
-| Paket | Dosyalar | CSS öneki |
+| Katman | Dosyalar | CSS öneki |
 |---|---|---|
-| ufuk | `src/ufuk/Horizon.jsx`, `src/ufuk/ufuk.css` ve yeni `src/ufuk/*`, `src/pages/Ufuk.*`, `src/state/insights.jsx`, `ask.jsx`, `tour.jsx` | `uf-` |
-| urunler | `src/pages/Products.*`, `src/pages/Season.*`, `src/lens/Product.*` | `ur-`, `me-`, `le-` |
-| plan | `src/pages/Scenarios.*`, `src/pages/Plan.*`, `src/pages/Accuracy.*`, `src/export/*` | `sn-`, `pl-`, `is-` |
-| temel (dokunma) | `App.jsx`, `main.jsx`, `app.css` (`fc-`), `ufuk/{calendar,data,model}.js`, `state/{store,world,exam,stories,wheel,hooks,format,commands,index}.js` | |
+| ortak sayfa iskeleti | `src/look/parts.jsx` (Page, Bar, Card, Table, Line, Goal, Key, State, Export…), `jobs.jsx` (bugünün işleri), `Event.jsx` (kampanya ekle/düzenle), `Pic.jsx` (ürün çizimleri), `look.css` | `fv-` |
+| sayfalar | `src/pages/Overview` (s1), `Products` (s2), `Season` (s3), `Scenarios` (s4), `Plan` (s5), `Accuracy` (s6), `Causes` (nd) | `s1a…s6c`, `nd-`; tahta `is-`, hücre kutusu `pl-` |
+| anlatım | `state/insights.jsx` (TYRO ipuçları), `state/tour.jsx` (Nasıl okunur?), `state/ask.jsx` (Sor), `state/views.js` (ilk görünümler) | |
+| ürün merceği | `src/lens/Product.*`, `src/ufuk/{Mini,Prism,spectrum,paint}` | `le-`, `uf-` |
+| dünya | `state/{store,world,exam,stories,wheel,hooks,format,seek,index}.js`, `ufuk/{calendar,data,model}.js` | |
+| veri setleri | `src/sets/{sets,index}.js`; hangi setin açık olduğu `@tyro/world/datasets.js` | |
 
-Sayfa dosyası `export default` bileşen verir, CSS'ini kendisi içe aktarır, prop almaz. Büyüyünce aynı önekle yanına dosya aç (`Products.Ridges.jsx`).
+Sayfa `export default` bileşen verir, CSS'ini kendisi içe aktarır, prop almaz. Her sayfa `<Page name looks look onLook acts bar>` ile kurulur: başlık, işler, **Görünüm** düğmesi (hep sağ üst), altında arama ve süzgeçler.
 
 ## Adresler
-`#/ufuk` · `#/urunler` (`?gorunum=kabartma`) · `#/mevsim` (`?hafta=18&yil=2027`) · `#/senaryolar` (`?sec=bahar,temkinli`) · `#/plan` (`?ay=2027-05`) · `#/isabet` (`?sinav=0`)
-- Süzgeç (her sayfada): `?aile=dis-cephe&bolge=ege&urun=120120` → `const [sel, setSel] = useScope()`; `setSel({ family: "Tavan" })`, kaldırmak için `undefined`.
-- Ürün merceği **her sayfada**: `openProduct("120120")` ya da `openProduct("120120", "Ege")` → `?mercek=120120.ege`. `#/urunler/120120` da açar. App `<ProductLens item region onClose />` verir.
-- Birim ve ufuk kalıcı: `const { unit, months, prism } = useView()`; `view.set({ unit: "ton" })` (`"lira" | "ton"`, `3 | 6 | 12`).
+| Sayfa | `?gorunum=` | Kendi süzgeci |
+|---|---|---|
+| `#/ufuk` Genel bakış | `aylar` · `pano` · `yol` | |
+| `#/urunler` | `liste` · `raf` · `harita` | durum, sıralama |
+| `#/nedenler` | `tayf` · `aylar` · `tablo` | |
+| `#/mevsim` | `isi` · `saat` · `takvim` | zirve ayı |
+| `#/senaryolar` | `yan` · `deneme` · `cetvel` | `?sec=bahar` masaya o senaryoyu koyar |
+| `#/plan` | `defter` · `kart` · `onay` | `?ay=2027-05`, `?goster=acik|elle` |
+| `#/isabet` Doğruluk | `tahta` · `karsi` · `denge` | `?sec=<kod>`, `?sapma=duzelt|fazla|eksik`, `?sinav=0…5` |
+
+- Görünüm değişince arama ve süzgeçler kalır; sayfa en son bakılan görünümle açılır (`view.looks`), ilk kez `SCREENS`.
+- Süzgeç (her sayfada): `?aile=dis-cephe&bolge=ege&urun=120120` → `useSift()` (`sel`, `setSel`, `clear`, `dirty`).
+- Ürün merceği **her sayfada**: `openProduct("120120")` ya da `openProduct("120120", "Ege")` → `?mercek=120120.ege`.
+- Birim ve ufuk kalıcı: `view.set({ unit: "ton" })` (`"lira" | "ton"`, `3 | 6 | 12`). `ton` o setin miktar birimidir; adı `QTY.name` (ton, adet, kutu).
 
 ## Zaman
-`N` = 209 geçmiş hafta. **Mutlak hafta**: 0…N−1 geçmiş, N ilk tahmin haftası (bu hafta), `ALL[i]` pazartesisi. `H` = 60 ileri hafta. `MONTHS` = bu ay + 11 ay. `aheadOf(m)`: m aylık ufkun hafta sayısı (Horizon `ahead`). `weekIndex(tarih)`.
+`N` = 209 geçmiş hafta. **Mutlak hafta**: 0…N−1 geçmiş, N ilk tahmin haftası (bu hafta), `ALL[i]` pazartesisi. `H` = 60 ileri hafta. `MONTHS` = bu ay + 11 ay. `aheadOf(m)`: m aylık ufkun hafta sayısı. `weekIndex(tarih)`.
 Kahraman rakam **takvim ayıdır**: bu ayın gerçekleşeni + tahmin. Ufuk ve Plan aynı toplamı verir.
 
 ## Hangi dünya
-- `usePlan()` → `w`: Ürünler, Mevsim, Senaryolar, Plan, İsabet, mercek, içgörü.
-- `useLive()` → `{ w, plan, trial, levers, dragging }`: yalnız Ufuk. Denenen kollar ve sürüklenen taş içinde; `trial` doğruysa `plan.run()` gümüş demettir.
+- `usePlan()` → `w`: bütün sayfalar, mercek, içgörü.
+- `useDated()` → `{ w, … }`: tarihi sürüklenen kampanya da içinde (Mevsim).
+- `useLive()` → `{ w, plan, trial, levers, dragging }`: yalnız Deneme masası. Denenen kollar ve sürüklenen taş içinde; `trial` doğruysa `plan.run()` gümüş demettir.
 - `scenarioWorld(senaryo)` → `w`. `worldOf({ ...w.what, shift: { kurban: 11 } })`: olmasaydı sorusu.
 
 ## Dünya: `sel` = `{ code?, family?, region?, group? }`, `unit` = `"lira" | "ton" | "kar"`, `m` = ay sayısı
@@ -36,8 +49,8 @@ Kahraman rakam **takvim ayıdır**: bu ayın gerçekleşeni + tahmin. Ufuk ve Pl
 | `measures(sel, m)` | `{ ton: 149980, lira, kar, marj: 0.288 }` |
 | `months(sel, unit)` | 12 × `{ key: "2027-05", date, i, value, sistem (düzeltmesiz), done (gerçekleşen), last, target, k }` |
 | `weekly(sel, unit)` | `number[60]`, bu haftadan ileri |
-| `run(sel, unit)` | Horizon'un `run`'ı: `{ at, weeks, mid, lo, hi, paths: Float64Array[160] }` |
-| `goal(sel, unit)` | `number[60]` hedef çizgisi (Horizon `goal`) |
+| `run(sel, unit)` | `{ at, weeks, mid, lo, hi, paths: Float64Array[160] }` |
+| `goal(sel, unit)` | `number[60]` hedef çizgisi |
 | `layers(sel, unit)` | Tayf: 7 × `{ key, label, v: number[60] }` (duzey, egilim, mevsim, takvim, fiyat, kampanya, duzeltme); `v` eksi olabilir, toplamı tam `weekly` |
 | `bridge(sel, unit, m)` | "Neden?": `[{ key: "gecen", label, v }, egilim (adı "Talep"), takvim, fiyat, kampanya, duzeltme?, diger, { key: "tahmin", v }]` |
 | `products(unit, m, bölge?)` | 21 × `{ code, name, family, value, share, pulse, esneklik, …total }` |
@@ -76,31 +89,24 @@ Durum: `store.use((s) => s.scenarios)`:
 Olay `{ id: "kampanya-bahar", kind, name: "Bahar cephesi", family: "Dış Cephe", date: "2027-04-05", len: 3, pct: 0.08, by }` · Senaryo `{ id: "bahar", name, levers: { fiyat: -0.02, kur: 0, buyume: 0.02, kampanya: 5 }, extra: [olay], by, made, ready }` · Hücre `cells["2027-04|Dış Cephe"] = { k: 0.95, why: "Rakip girdi", by: "Hakan Soylu", at }`
 
 ## Işık hedefleri (`data-light` ya da `lightTarget`; içgörüler bunları arar, koymak zorunlu)
-`rakam` (her sayfanın kahraman rakamı; App kaydeder) · `ufuk`, `bugun`, `gelecek`, `taslar`, `olay-<id>` (Horizon taşları; ör. `olay-kurban-2027`), `kollar`, `tayf`, `raf`, `aile-<slug>` · `urun-<kod>`, `siralama` · `hucre-<kod>-<bölge slug>` · `cark`, `one-cikan`, `yillar` · `esneklik` (mercek) · `isik-duvari`, `senaryo-<id>` · `ay-<2027-05>` (hapıyla birlikte), `ay-<2027-05>-<aile slug>`, `defter`, `zincir` · `hedef`, `ok-<kod>`, `sinavlar`
+`ay` · `ay-<…>` · `ay-<…>-<…>` · `cark` · `defter` · `esneklik` · `gelecek` · `gorunum` · `harita` · `hazirlik` · `hedef` · `is-<…>` · `isik-<…>` · `isler` · `kollar` · `liste` · `neden-<…>` · `nedenler` · `olay-<…>` · `one-cikan` · `ozet` · `raf` · `rakam` · `senaryolar` · `sinavlar` · `siralama` · `tayf` · `ufuk` · `urun-<…>` · `yillar` · `zincir`
 
-**Nasıl okunur?** `tourOf(sayfa, w)` (`state/tour.jsx`): her sayfa kendi çizimini anlatır, başka sayfaya götürmez. En az iki adım (sayaç görünsün), adım başına bir cümle, en çok 12 sözcük. Çizimin dili değişirse turu da değiştir.
+**Nasıl okunur?** `tourOf(sayfa, w, görünüm)`: her görünümün kendi turu vardır (`isabet.tahta`), sonuna ortak "Görünüm" adımı eklenir. Adım başına bir cümle, en çok 12 sözcük.
 
 ## Görsel diller (hepsi bir veriyi söyler)
-- **Kahraman rakamın adı vardır**: altında ya da üstünde iki üç sözcük ("12 ayda beklenen", "12 aylık plan", "4 Oca haftası", "toplamda"). Okun dayanağı ya yanındaki rakamdır ya da ipucundadır; kırmızı yalnız geçen yılın altına düşende. Denemede sıra aynıdır: önce fark, sonra dayanağı ("+₺153 Mn planda ₺7,46 Mr").
-- **İhtimal** (`Chance`, `ufuk/Mini.jsx`): "%28 ihtimal"in yanında küçük tepe; dik çizgi hedef, onu geçen pay ışıklı. Yüzdenin yanına halka koyma, "hedefin yüzde 28'i" okunur.
-- **Kilit Ufuk'ta**: kilitli ayın zemin çizgisi mürekkeptir (`Horizon locks`). Bütün aylar kilitliyse kol ve senaryo konsolunda "Hedefe götür"ün yerinde "Kilitleri aç" durur.
-- **Plan, açık**: hapın ipucu farkı lirayla söyler, dokununca açığı kapatan uçlar sütunda ve hücrelerde yanar; tek düğme "Açığı kapat". Tam hedefte hap işarete döner.
-- **Sor, ay**: soruda ay varsa cevap o ayındır, hedefiyle yan yana (`PlanBars`). Onay sorusunun cevabı zincirdir (`Hands`).
-- **Plan, kabartma kâğıt** (`Plan.Relief.jsx`): hücrenin kotu hedefe fark. Aşan kabarır ve ışır, altında kalan çöker; her eş çizgi %3. Sürüklerken 1x, durunca ekran çözünürlüğünde çizilir; hedef değişince 0,6 sn'de oturur.
-- **Plan, telefon**: aynı arazi rakamsız (`bare`) küçük harita olur; dokunulan sütun aşağıdaki ay listesini açar.
-- **Senaryolar**: demetin dikey aralığı küre kahraman rakamın altında kalacak kadar açılır (`domainOf(fan, room)`).
-- **Mevsim, yerleşim**: çark kahraman rakamın köşesine ve listeye değmeyecek kadar büyür (`geo()`, `HERO`). Dar sahnede çark üstte, liste altta; kısa ekranda çark küçülür, yetmezse sayfa kayar. Klavye adımı dönen açıya değil varılacak yere eklenir (`wheel.goal()`).
-- **Mevsim, üst üste yıllar**: yıl etiketi kendi çizgisinde durur, çakışırsa çizgi boyunca kayar; aile adları o sırada çekilir.
-- **Ürünler, kabartma** (`Products.scene.js`, `rise`, `pits`): parselin genişliği bölgenin satışı, tepe artan, çukur düşen (son 13 hafta). Küre en derin çukurda bekler. `grid().index` artık çizimde kullanılmaz.
-- **Gece**: çark fenerdir (ışık dipten kâğıt kenarlarına vurur), hedef tahtasında tek ışık küre (gölgeler ondan kaçar), sırtların kenarı ışır.
-- **Açılış**: her sahne ilk kareden sonra en çok 1,3 sn; ışığın ucu dik kesilmez, erir.
+- **Renk her yerde aynı**: koyu çizgi gerçekleşen, turuncu tahmin, açık turuncu olası aralık, kesikli çizgi hedef. Kırmızı hedefin altı, yeşil üstü; yanında daima işaret ya da yazı vardır.
+- **Önce anlaşılır**: eksenin adı ve birimi yazar, grafiğin yanında aynı veri sıralanan bir listede durur. Bir ekranda tek büyük çizim.
+- **Ürün çizimi** (`Pic`): şekli ürün grubundan, rengi aileden gelir; listede, haritada ve kartta aynıdır.
+- **Nedenler**: ışın bir nedendir, yukarı giden artırır. Neden seçilince yalnız onun ışını yanar; üstteki cümle sonucu tek satırda söyler.
+- **Isı tablosu**: renk satırın kendi ortalamasına göredir; çerçeveli hücre zirve aydır.
+- **Tahta**: ok bir ürün, sağ fazla sol eksik tahmin, orta gerçek. Turuncu ok kolay düzelir; ortaya çekilebilir ya da "Düzelt".
+- **Senaryo rengi** üç görünümde de aynıdır (`--sn-1…5`).
+- Zemin düz, hale ve renk dağılımı yok.
 
 ## Dar ekran
-- `useSlim()` (en çok 900 px; CSS karşılığı `@media (max-width: 900px)`): yan yana sığmayan parçalar telefon düzenine geçer. Aile rafı yana kayar, İsabet'te tahta ortalanır ve notlar çekilir, Mevsim'de liste çarkın altına iner. Dok ve alt çubuk `usePhone()` işidir (760 px).
-- **Bildirim işin sonucunu örtmez** (`app.css`): Senaryolar'da her genişlikte dok'un üstünde durur, TYRO notu açıkken yukarıda.
-- **Parmak**: Ufuk'ta ve Senaryolar'da çizime dokununca haftanın kutusu açılır ve durur; kayarken izler, aynı yere ikinci dokunuş, dışarısı ya da kaydırma kapatır.
-- **Sığmayan ad üst üste binmez**: Ürünler'de öndeki ad yerini alır, arkada sığmayan çekilir (`data-tight`); seçilen sırtın adı hep görünür.
-- Telefonda Ufuk: aile rafı ilk ekranda dok'un üstünde görünür; sahnenin yüksekliği buna göre verilir.
+- 1320 px: arama kısalır, tablo aralıkları daralır, "en iyi" yalnız işarettir. 1020 px: yan yana kartlar alt alta gelir, sayfa aşağı uzar. 760 px: Görünüm düğmesi tam satır, süzgeçler yana kayar, tabloların ilk sütunu sabit durur.
+- Ay adları sığmazsa tek harfe iner. Telefonda veri seti menüdedir.
+- **Parmak**: çizime dokununca kutu açılır ve durur, ikinci dokunuş kapatır.
 
 ## Dikkat
 - Kitin `sum(dizi, f)` işlevi sıra numarası vermez.

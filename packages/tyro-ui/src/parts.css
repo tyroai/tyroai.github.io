@@ -270,3 +270,14 @@ body:has(.ty-lit-note) .ty-toasts { bottom: auto; top: max(4.125rem, env(safe-ar
 .ty-why-rows > div > i::after { content: ""; position: absolute; inset: 0 auto 0 var(--from, 0); width: var(--w); border-radius: 9px; background: var(--tone, var(--ty-ink-3)); }
 .ty-why-rows > div[data-total] { margin-top: 0.1875rem; padding-top: 0.5625rem; box-shadow: inset 0 1px 0 var(--ty-line); }
 .ty-why-src { margin-top: 0.75rem; font-size: 0.71875rem; color: var(--ty-ink-3); }
+
+/* Veri seti seçici */
+.ty-set { display: inline-flex; align-items: center; gap: 0.4375rem; height: 2.125rem; padding: 0 0.625rem 0 0.6875rem; border-radius: 99px; box-shadow: 0 0 0 1px var(--ty-line-2); font-size: 0.8125rem; font-weight: 500; color: var(--ty-ink-2); white-space: nowrap; transition: background 120ms; }
+.ty-set:hover, .ty-set[aria-expanded="true"] { background: var(--ty-hover); color: var(--ty-ink); }
+.ty-set .ty-i:first-child { color: var(--ty-light-ink); }
+.ty-sets button { display: grid; grid-template-columns: 2.25rem minmax(0, 1fr) 1rem; align-items: center; gap: 0.6875rem; width: 100%; padding: 0.5rem 0.625rem; border-radius: 0.6875rem; text-align: left; }
+.ty-sets button:hover, .ty-sets button:focus-visible { background: var(--ty-hover); }
+.ty-sets button[aria-pressed="true"] { background: var(--ty-press); }
+.ty-sets i { display: grid; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: 0.625rem; background: var(--ty-tint); color: var(--ty-light-ink); }
+.ty-sets b { display: block; font-size: 0.84375rem; font-weight: 540; }
+.ty-sets small { display: block; font-size: 0.75rem; line-height: 1.35; color: var(--ty-ink-3); }

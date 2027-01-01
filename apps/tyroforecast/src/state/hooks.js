@@ -9,7 +9,9 @@ const whatOf = (s, levers = s.base, events = s.events) => ({ levers, events, fix
 /** Plan dünyası: Ürünler, Mevsim, Senaryolar, Plan, İsabet ve bütün içgörüler buna bakar */
 export const planWorld = (s = store.get()) => worldOf(whatOf(s))
 export const usePlan = () => planWorld(store.use())
-/** Ufuk'un dünyası: denenen kollar ve sürüklenen taş içinde. { w, plan, trial: plandan farklı mı, levers, dragging } */
+/** Plan dünyası, o an pencerede oynatılan kampanya ya da zamla birlikte */
+export function useDated() { const s = store.use(), d = draft.use(); return worldOf(whatOf(s, s.base, d.event ? s.events.map((e) => (e.id === d.event.id ? d.event : e)) : s.events)) }
+/** Deneme masasının dünyası: denenen kollar ve sürüklenen taş içinde. { w, plan, trial: plandan farklı mı, levers, dragging } */
 export function useLive() {
   const s = store.use(), d = draft.use(), levers = d.levers ?? s.levers, events = d.event ? s.events.map((e) => (e.id === d.event.id ? d.event : e)) : s.events
   const w = worldOf(whatOf(s, levers, events)), plan = planWorld(s), trial = Object.keys(levers).some((k) => levers[k] !== s.base[k])

@@ -1,6 +1,7 @@
 // Fiyat tepesi: yatay fiyat, yükseklik ciro ya da kâr. Küre bugünkü fiyatta durur; yürüt, tepe nerede gör, bırakınca plana koy.
 import { useEffect, useId, useMemo, useRef, useState } from "react"
 import { Button, Delta, NowOrb, Num, Segmented, clamp, curve as path, isCalm, lightTarget, linear, pct, signedPct, useReveal, useSize } from "@tyro/ui"
+import { QTY } from "../sets/index.js"
 import { numOf } from "../state/index.js"
 import { Signed } from "../ufuk/Mini.jsx"
 
@@ -51,7 +52,7 @@ export function PriceHill({ w, sel, onApply }) {
         {W > 0 && Math.abs(best - p) > 0.05 && <button type="button" tabIndex={-1} className="le-peak" style={{ left: clamp(x(best), 30, W - 30), top: y(at(best)[by]) - 36 }} onPointerDown={(e) => e.stopPropagation()} onClick={() => roll(best)}>Tepe</button>}
       </div>
       <div className="le-read">
-        {[["Ciro", "lira"], ["Kâr", "kar"], ["Ton", "ton"]].map(([label, k]) => <span key={k} data-on={k === by || undefined}><small>{label}</small>{moved ? <Signed plus v={here[k] - c.now[k]} {...numOf(k)} still /> : <Num v={c.now[k]} {...numOf(k)} still />}{moved && <Delta v={here[k] / c.now[k] - 1} digits={1} />}</span>)}
+        {[["Ciro", "lira"], ["Kâr", "kar"], [QTY.name.replace(/^./, (c) => c.toLocaleUpperCase("tr")), "ton"]].map(([label, k]) => <span key={k} data-on={k === by || undefined}><small>{label}</small>{moved ? <Signed plus v={here[k] - c.now[k]} {...numOf(k)} still /> : <Num v={c.now[k]} {...numOf(k)} still />}{moved && <Delta v={here[k] / c.now[k] - 1} digits={1} />}</span>)}
       </div>
     </section>
   )

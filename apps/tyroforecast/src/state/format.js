@@ -1,16 +1,18 @@
 // Birimle biçim ve sabit renk sırası: her ekranda aynı.
-import { FAMILIES } from "@tyro/world"
+import { FAMILIES, KIN, QTY } from "../sets/index.js"
 import { compact, money, signedPct } from "@tyro/ui"
 
 /** Milyar iki hane: aynı rakam her ekranda aynı okunur */
 const fine = (v) => (Math.abs(v ?? 0) >= 1e9 ? 2 : undefined)
-/** fmt("lira")(v) → ₺48,6 Mn, ₺7,46 Mr · fmt("ton")(v) → 14,8 bin ton */
-export const fmt = (unit) => (unit === "ton" ? (v, d) => `${compact(v, d)} ton` : (v, d = fine(v)) => money(v, "TRY", d))
+/** fmt("lira")(v) → ₺48,6 Mn, ₺7,46 Mr · fmt("ton")(v) → 14,8 bin ton (adetli sette 14,8 bin adet) */
+const lira = (v, d = fine(v)) => money(v, "TRY", d), ton = (v, d) => `${compact(v * QTY.k, d)} ${QTY.name}`
+lira.lira = ton.lira = lira
+lira.k = 1; ton.k = QTY.k
+export const fmt = (unit) => (unit === "ton" ? ton : lira)
 /** <Num {...numOf("lira", v)} v={v} /> için: money | num + birim */
-export const numOf = (unit, v) => (unit === "ton" ? { kind: "num", unit: "ton" } : { kind: "money", digits: fine(v) })
+export const numOf = (unit, v) => (unit === "ton" ? { kind: "num", unit: QTY.name } : { kind: "money", digits: fine(v) })
 /** Kısa aile adı (dar yer) */
-export const FAMILY_SHORT = { "Ahşap ve Metal": "Ahşap, metal", "Derz Dolgusu": "Derz", "Su Yalıtımı": "Su", "Isı Yalıtımı": "Isı", "İç Cephe": "İç cephe", "Dış Cephe": "Dış cephe" }
-export const shortFamily = (f) => FAMILY_SHORT[f] ?? f
+export const shortFamily = (f) => KIN[f]?.short ?? f
 /** Ailenin açısı (hedef tahtası, çark): 0…1, sıra her yerde aynı */
 export const familyTurn = (f) => FAMILIES.indexOf(f) / FAMILIES.length
 /** Kolların adı, birimi ve sınırı (Ufuk dok'u ve senaryo satırı) */

@@ -3,12 +3,13 @@
 import { sum } from "@tyro/ui"
 import { ALL, CAL, CAL_NAME, H, KURBAN, MONTHS, MONTH_AT, N, SPLIT, STONES, calendar, aheadOf, weekIndex, weeksOfMonth, yearBefore } from "../ufuk/calendar.js"
 import { CELLS, FAMILIES, ITEMS, NET, PRODUCTS, REGIONS, pick, selKey, seriesOf } from "../ufuk/data.js"
+import { KIN } from "../sets/index.js"
 import { L, PARTS, PATHS, ZERO, bend, learned, memo, noiseOf, pastParts, project, spread } from "../ufuk/model.js"
 import { basisOf, defaultEvents } from "./store.js"
 
 const F = FAMILIES.length, worlds = memo(18)
 /** Hedefin yıllık tahmine göre yüksekliği (aile) */
-const STRETCH = { "İç Cephe": 0.012, Tavan: -0.008, "Dış Cephe": 0.046, "Ahşap ve Metal": 0.018, Yapıştırıcı: 0.024, "Derz Dolgusu": 0.006, "Su Yalıtımı": -0.015, "Isı Yalıtımı": 0.031, Zemin: 0.009 }
+const STRETCH = Object.fromEntries(FAMILIES.map((f) => [f, KIN[f].stretch]))
 const sign = (b) => JSON.stringify(basisOf(b.levers, b.events, b.fixes, b.guards))
 const inFamily = (sel, family) => (!sel.family || sel.family === family) && (!sel.code || PRODUCTS.find((p) => p.code === sel.code).family === family)
 const logMean = (a, b) => (a <= 0 || b <= 0 ? 0 : Math.abs(a / b - 1) < 1e-9 ? a : (a - b) / Math.log(a / b))

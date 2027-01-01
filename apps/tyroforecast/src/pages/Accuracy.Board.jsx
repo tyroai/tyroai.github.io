@@ -10,8 +10,8 @@ const near = (px, py, a, L) => { const dx = -0.42 * L, dy = -0.72 * L, t = clamp
 /** arrows: [{ code, name, isabet, sapma, up, value, tone: "sade" | "isik" | "duzgun", after?: {isabet, sapma}, holes?: [{isabet, sapma}] }] */
 export function Board({ arrows, on, lit, onPick, onHover, pull, still, phone, notes, round }) {
   const [ref, { w, h }] = useSize(), base = useRef(null), top = useRef(null), [theme] = useTheme(), dark = theme === "dark", reveal = useReveal(900, w > 0 ? 1 : 0), [hover, setHover] = useState(null), drag = useRef(null), [, tick] = useState(0)
-  const R = phone ? Math.min(w * 0.4, h * 0.32) : Math.min(h * 0.415, w * 0.235), cx = phone ? w / 2 : w * 0.475, cy = phone ? h - R * 1.07 - 22 : h / 2 - 4, L = lengthOf(R), big = Math.max(...arrows.map((a) => a.value))
-  const placed = useMemo(() => (R > 0 ? settle(arrows.map((a) => ({ ...a, u: spotOf(a) })), R, phone ? 11 : 15).map((a) => ({ ...a, px: cx + a.px, py: cy + a.py, size: Math.sqrt(a.value / big), lean: ((parseInt(a.code, 10) / 10) % 7) / 3.5 - 1 })) : []), [arrows, R, cx, cy, phone, big])
+  const R = Math.min(h * 0.415, w * 0.415), cx = w / 2, cy = h / 2 + R * 0.05, L = lengthOf(R), big = Math.max(...arrows.map((a) => a.value))
+  const placed = useMemo(() => (R > 0 ? settle(arrows.map((a) => ({ ...a, u: spotOf(a) })), R, phone ? 11 : 15).map((a) => ({ ...a, px: cx + a.px, py: cy + a.py, size: Math.sqrt(a.value / big), lean: ([...a.code].reduce((t, c) => t + c.charCodeAt(0), 0) % 7) / 3.5 - 1 })) : []), [arrows, R, cx, cy, phone, big])
 
   // Uçuş: ilk gelişte sırayla saplanır, düzeltilince yeniden atılır, sınav değişince kayar
   const fly = useRef(new Map()), seen = useRef({ round, R })
@@ -40,7 +40,7 @@ export function Board({ arrows, on, lit, onPick, onHover, pull, still, phone, no
 
   const spot = (e) => { const r = ref.current.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top] }
   const find = (e) => { const [x, y] = spot(e); let best = null, d = e.pointerType === "touch" ? 24 : 13; for (const a of placed) { const q = near(x, y, a, L) + (a.code === on ? -3 : 0); if (q < d) { d = q; best = a } } return best }
-  const over = (a) => { if ((a?.code ?? null) === hover) return; setHover(a?.code ?? null); onHover?.(a?.code ?? null); if (!a || a.code === on) hideTip(); else { const r = ref.current.getBoundingClientRect(); showTip(r.left + a.px - 0.2 * L, r.top + a.py - 0.8 * L, tipBox(a.name, [["İsabet", pct(a.isabet, 1)], ["Yanlılık", signed(a.sapma)]])) } }
+  const over = (a) => { if ((a?.code ?? null) === hover) return; setHover(a?.code ?? null); onHover?.(a?.code ?? null); if (!a || a.code === on) hideTip(); else { const r = ref.current.getBoundingClientRect(); showTip(r.left + a.px - 0.2 * L, r.top + a.py - 0.8 * L, tipBox(a.name, [["İsabet", pct(a.isabet, 1)], ["Sapma", signed(a.sapma)]])) } }
   useEffect(() => () => hideTip(), [])
   const move = (e) => { const d = drag.current; if (!d) { if (e.pointerType !== "touch") over(find(e)); return } const [x] = spot(e); if (!d.go) { if (Math.abs(x - d.x) < 5 || !pull) return; d.go = true; hideTip(); pull.start(d.code) } pull.move(clamp((d.px + x - d.x - cx) / R, -1, 1)) }
   const up = (e) => { const d = drag.current; drag.current = null; if (!d) return; if (d.go) { if (e.type === "pointercancel") pull.cancel(); else pull.end() } else { hideTip(); onPick(d.code) } tick((n) => n + 1) }
@@ -49,8 +49,8 @@ export function Board({ arrows, on, lit, onPick, onHover, pull, still, phone, no
       onPointerDown={(e) => { if (e.button || e.target.closest("button:not(.is-ok)")) return; const a = find(e); if (!a) { if (on && e.target.tagName === "CANVAS") onPick(null); return } e.currentTarget.setPointerCapture(e.pointerId); drag.current = { code: a.code, x: spot(e)[0], px: a.px } }}>
       <canvas ref={base} data-light="hedef" /><canvas ref={top} />
       {R > 20 && <><span className="is-eye" style={{ left: cx, top: cy }}><Orb size={phone ? 22 : Math.round(R * 0.15)} shadow /></span>
-        {[["Eksik", -1, 0], ["Fazla", 1, 0], ["İyileşen", 0, -1], ["Kötüleşen", 0, 1]].map(([t, a, b]) => <span key={t} className="is-side" style={{ left: cx + a * R * (phone ? 0.9 : 0.988), top: cy + (phone && a ? 0.4 : b * 0.988) * R }}>{t}</span>)}</>}
-      {placed.map((a, i) => <button key={a.code} type="button" className="is-ok" style={{ left: a.px, top: a.py }} tabIndex={on ? (on === a.code ? 0 : -1) : i === 0 ? 0 : -1} aria-pressed={on === a.code} aria-label={`${a.name}, isabet ${pct(a.isabet, 1)}, yanlılık ${signed(a.sapma)}`}
+        {[["Eksik tahmin", -1, 0], ["Fazla tahmin", 1, 0], ["İyileşen", 0, -1], ["Kötüleşen", 0, 1]].map(([t, a, b]) => <span key={t} className="is-side" style={{ left: cx + a * R * (phone ? 0.84 : 0.9), top: cy + b * 0.988 * R }}>{t}</span>)}</>}
+      {placed.map((a, i) => <button key={a.code} type="button" className="is-ok" style={{ left: a.px, top: a.py }} tabIndex={on ? (on === a.code ? 0 : -1) : i === 0 ? 0 : -1} aria-pressed={on === a.code} aria-label={`${a.name}, isabet ${pct(a.isabet, 1)}, sapma ${signed(a.sapma)}`}
         onKeyDown={(e) => { const d = { ArrowDown: 1, ArrowUp: -1 }[e.key], s = { ArrowRight: 0.01, ArrowLeft: -0.01 }[e.key]; if (d) { e.preventDefault(); const n = placed[(i + d + placed.length) % placed.length]; onPick(n.code, true); ref.current.querySelectorAll(".is-ok")[placed.indexOf(n)].focus({ preventScroll: true }) } else if (s && pull) { e.preventDefault(); pull.nudge(a.code, s) } else if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onPick(a.code) } }} />)}
     </div>
   )

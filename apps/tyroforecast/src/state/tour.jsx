@@ -1,51 +1,31 @@
-// "Nasıl okunur?": her sayfa kendini anlatır. Adım başına bir cümle (en çok 12 sözcük), ışık çizimin elle tutulan yerinde.
-// at: data-light, lightTarget adı ya da dikdörtgen veren işlev (KONTRAT.md, Işık hedefleri)
-import { go } from "@tyro/ui"
+// "Nasıl okunur?": her görünüm kendini anlatır. Adım başına bir cümle (en çok 12 sözcük), ışık anlatılan yerde.
+// at: data-light ya da lightTarget adı (KONTRAT.md, Işık hedefleri)
 import { fixesOf } from "./exam.js"
-import { store, view } from "./store.js"
+import { SCREENS } from "./views.js"
 
-const phone = () => window.matchMedia("(max-width: 760px)").matches
-const bare = () => view.set({ prism: false })
-const box = (...list) => () => { const r = list.map((q) => document.querySelector(q)).find(Boolean)?.getBoundingClientRect(); return r?.width ? r : null }
-
+const VIEW = { at: "gorunum", text: "Aynı bilgi üç biçimde. İstediğini seç, süzgeçlerin aynı kalır." }
 const TOUR = {
-  ufuk: () => [
-    { at: "rakam", before: bare, text: `${view.get().months} ayda beklenen satış. Dokun, nereden geldiğini gör.` },
-    { at: "bugun", before: bare, text: "Küre bugün. Geçmişe sürükle, tahmini sına." },
-    { at: "gelecek", before: bare, text: "Işık olası gelecekler: sıklaştığı yer daha olası." },
-    { at: "taslar", before: bare, text: "Taşlar ışığı büker. Kampanyayı sürükle, uzat, dışarı at." },
-    { at: "kollar", before: bare, text: "Kolu oynat: yeni ışık yanar, eskisi gümüş kalır." },
-    { at: "tayf", before: () => view.set({ prism: true }), text: "Cam, ışığı nedenlerine ayırır. Sağa it, yine birleşsin." },
-    { at: "raf", before: bare, text: "Her aile kendi ufku. Dokun, ışık yalnız onda kalsın." },
-  ],
-  urunler: (w) => [
-    { at: `urun-${[...w.products("lira", 12)].sort((a, b) => b.value - a.value)[0].code}`, text: "Her sırt bir ürün: grisi geçen aylar, ışığı beklenen satış." },
-    { at: "siralama", text: "Büyüyeni, düşeni ya da en belirsizi öne getir." },
-  ],
-  mevsim: () => [
-    { at: "cark", text: "Halka yıl; dışa taştığı hafta çok satar. Tut, çevir." },
-    { at: "one-cikan", text: "Seçtiğin haftanın en güçlüleri, her biri kendi ortalamasına göre." },
-    { at: "yillar", text: "Yılları üst üste koy: her yıl bir yaş halkası." },
-  ],
-  senaryolar: () => [
-    { at: "isik-duvari", text: "Duvar ufkun sonu: ışıklı pay, hedefin tutma ihtimali." },
-    { at: box(".sn-strip[data-lit]", ".sn-strip"), text: "Kolu it, yelpaze oynasın. Beğenirsen plana al." },
-  ],
-  plan: (w) => {
-    const rows = w.ledger("lira"), { locks } = store.get(), low = rows.filter((m) => !locks[m.key]).sort((a, b) => a.gap / a.target - b.gap / b.target)[0] ?? rows[0]
-    return [
-      { at: `ay-${low.key}`, before: () => phone() && go("plan", { ay: low.key }, { replace: true }), text: low.gap < 0 ? "Çizgi hedef, sütun tahmin. Hap aradaki fark; dokun, kapat." : "Çizgi hedef, sütun tahmin; taşan pay hedefin üstü." },
-      { at: "defter", text: "Ayın içi. Hücreye yaz, plan uysun; kilitli ay hiç oynamaz." },
-      { at: "zincir", text: "Plan bu yüzlerden sırayla geçer; son imzada aylar kilitlenir." },
-    ]
-  },
-  isabet: (w) => {
-    const [fix] = fixesOf(w)
-    return [
-      { at: "hedef", text: "Ortaya yakın ok isabetli; sağa kaçan fazla, sola kaçan eksik." },
-      fix && { at: `ok-${fix.code}`, text: "Işıklı ok hep aynı yana kaçıyor. Çek ya da düzelt." },
-      { at: "sinavlar", text: "Geçmişte altı gün: ışık o günün tahmini, mürekkep gerçek." },
-    ]
-  },
+  "ufuk.aylar": () => [{ at: "gelecek", text: "Koyu çizgi gerçekleşen, turuncu tahmin, kesikli hedef. Aya dokun." }, { at: "ay", text: "Seçtiğin ayın açığı hangi aileden geliyor, burada." }, { at: "isler", text: "TYRO'nun önerdiği işler. Tek dokunuşla yapılır, geri alınır." }],
+  "ufuk.pano": () => [{ at: "rakam", text: "Yılın dört rakamı; ok geçen yıla göre." }, { at: "gelecek", text: "Koyu çizgi gerçekleşen, turuncu tahmin, kesikli hedef." }, { at: "raf", text: "Başlığa dokun, sırala. Satıra dokun, ayrıntısı açılsın." }],
+  "ufuk.yol": () => [{ at: "gelecek", text: "Geçen yıldan hedefe basamaklar: ne artırdı, ne azalttı." }, { at: "isler", text: "Kalan açığı kapatacak işler." }],
+  "urunler.liste": () => [{ at: "liste", text: "Başlığa dokun, sırala. Satıra dokun, ürün açılsın." }, { at: "ozet", text: "Seçtiğin ürünün kısa özeti." }],
+  "urunler.raf": (w) => [{ at: `urun-${[...w.products("lira", 12)].sort((a, b) => b.value - a.value)[0].code}`, text: "Her kart bir ürün: satış, yön ve hedefi." }],
+  "urunler.harita": () => [{ at: "harita", text: "Sağa giden büyüyor, yukarıdaki çok satıyor. Daire ürünün kendisi." }],
+  "nedenler.tayf": () => [{ at: "ufuk", text: "Cam, tahmini nedenlerine ayırır: her renk bir neden." }, { at: "nedenler", text: "Bir nedene dokun, yalnız onun ışığı kalsın." }],
+  "nedenler.aylar": () => [{ at: "ufuk", text: "Çizginin üstü artıran, altı azaltan nedenler. Aya dokun." }, { at: "nedenler", text: "Seçtiğin ayın nedenleri, büyükten küçüğe." }],
+  "nedenler.tablo": () => [{ at: "ufuk", text: "Her nedenin her aydaki payı. Koyu renk büyük etki." }],
+  "mevsim.isi": () => [{ at: "one-cikan", text: "Koyu kutu o ailenin güçlü ayı. Kutuya dokun, ayrıntısını gör." }],
+  "mevsim.saat": () => [{ at: "cark", text: "Yıl bir saat: dışa taşan ay çok satar." }, { at: "one-cikan", text: "Seçtiğin ayda öne çıkan ürünler." }],
+  "mevsim.takvim": () => [{ at: "yillar", text: "Sezonlar, bayramlar ve kampanyalar tek takvimde. Kampanyaya dokun, düzenle." }, { at: "hazirlik", text: "Sezondan önce yapılacaklar. Bitince işaretle." }],
+  "senaryolar.yan": () => [{ at: "senaryolar", text: "Her sütun bir senaryo. Yeşil işaret o satırın en iyisi." }],
+  "senaryolar.deneme": () => [{ at: "kollar", text: "Ayarı kaydır, sonuç sağda anında değişsin. Beğenirsen kaydet." }],
+  "senaryolar.cetvel": () => [{ at: "senaryolar", text: "Çubuk olası aralık, nokta beklenen, kesikli çizgi hedef." }],
+  "plan.defter": () => [{ at: "defter", text: "Hücreye bas ve yaz. Kırmızı hücre hedefin altında, kilitli ay oynamaz." }],
+  "plan.kart": () => [{ at: "ay", text: "Her kart bir ay; siyah çizgi hedefi. Dokun, içi sağda açılsın." }],
+  "plan.onay": () => [{ at: "zincir", text: "Plan bu kişilerden sırayla geçer; son onayda aylar kilitlenir." }],
+  "isabet.tahta": (w) => { const [fix] = fixesOf(w); return [{ at: "hedef", text: "Ortaya yakın ok isabetli; sağa kaçan fazla, sola kaçan eksik." }, fix && { at: `ok-${fix.code}`, text: "Turuncu ok hep aynı yana kaçıyor. Ortaya çek ya da düzelt." }, { at: "sinavlar", text: "Altı sınav: tahmin geçmişe dönüp yeniden denendi." }] },
+  "isabet.karsi": () => [{ at: "sinavlar", text: "Yüze yakın sayı iyi tahmin. Ürüne dokun, yılını gör." }],
+  "isabet.denge": () => [{ at: "siralama", text: "Sola uzayan eksik, sağa uzayan fazla tahmin edilen ürün." }, { at: "isler", text: "Düzeltilince en çok kazanacak ürünler." }],
 }
-export const tourOf = (page, w) => (TOUR[page]?.(w) ?? []).filter(Boolean)
+/** look: sayfanın açık görünümü */
+export const tourOf = (page, w, look) => [...(TOUR[`${page}.${look ?? SCREENS[page]}`]?.(w) ?? []), VIEW].filter(Boolean)

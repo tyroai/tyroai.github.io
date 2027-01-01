@@ -1,113 +1,125 @@
-// Plan: on iki ay on iki kalıp. Açık ay ışıkla doludur, kilitlenince mürekkep olur; tel hedeftir. Altındaki defter aynı sütunların içi.
-import "./Plan.css"
-import { useEffect, useMemo, useRef, useState } from "react"
-import CalendarSyncIcon from "@hugeicons/core-free-icons/Calendar03Icon"
+// Plan: Defter (tablo gibi doldurulur), On iki kart (ay ay) ve Onay masası (kimde, ne değişti, ne eksik).
+import { useMemo, useRef, useState } from "react"
+import Alert02Icon from "@hugeicons/core-free-icons/Alert02Icon"
+import ArrowTurnBackwardIcon from "@hugeicons/core-free-icons/ArrowTurnBackwardIcon"
+import Calendar03Icon from "@hugeicons/core-free-icons/Calendar03Icon"
+import CheckmarkBadge01Icon from "@hugeicons/core-free-icons/CheckmarkBadge01Icon"
 import FileExportIcon from "@hugeicons/core-free-icons/FileExportIcon"
+import GridViewIcon from "@hugeicons/core-free-icons/GridViewIcon"
+import PencilEdit02Icon from "@hugeicons/core-free-icons/PencilEdit02Icon"
+import SquareLock02Icon from "@hugeicons/core-free-icons/SquareLock02Icon"
+import SquareUnlock02Icon from "@hugeicons/core-free-icons/SquareUnlock02Icon"
+import Table01Icon from "@hugeicons/core-free-icons/Table01Icon"
 import Tick02Icon from "@hugeicons/core-free-icons/Tick02Icon"
-import { Button, Delta, Dock, Hero, Icon, Num, Orb, Pop, Segmented, Stage, Why, hideTip, isCalm, lightTarget, linear, month, showTip, slug, tipBox, sayUndo, toast, useKeys, usePhone, useReveal, useRoute, useSize, useSpring, useTheme } from "@tyro/ui"
-import { FAMILIES, WHY, clearCell, editCell, editCells, fillMonth, fmt, followCalendar, gapText, numOf, planWorld, refocus, shortFamily, store, toggleLock, tryCells, usePlan, useView, view } from "../state/index.js"
+import { Button, Face, Icon, Segmented, Select, day, pct, toast, usePhone, useRoute } from "@tyro/ui"
+import { Pic } from "../look/Pic.jsx"
+import { Bar, Card, Goal, KEY, Key, Line, None, Page, State, Table, Up, monAt, monLong, plus, useLook, useSift, useUnit } from "../look/parts.jsx"
+import { QTY } from "../sets/index.js"
 import { exportPlan } from "../state/commands.js"
-import { paletteOf, smooth } from "../ufuk/paint.js"
-import { hazeOf, paintCols } from "./Plan.cols.js"
-import { Book } from "./Plan.Book.jsx"
-import { Relief } from "./Plan.Relief.jsx"
-import { Chain } from "./Plan.Chain.jsx"
-import { EditPop, Edits } from "./Plan.Edit.jsx"
+import { CHAIN, FAMILIES, ITEMS, MONTHS, PRODUCTS, WHY, approveNext, clearCell, editCell, editCells, fillMonth, fixesOf, followCalendar, planWorld, recallPlan, refocus, shortFamily, store, toggleLock, tryCells, usePlan } from "../state/index.js"
+import { EditPop, cellText } from "./Plan.Edit.jsx"
+import "./Plan.css"
 
-/** Kilitler değişince mürekkep soldan sağa kurur (ya da çözülür) */
-function useDry(keys, locks) {
-  const goal = keys.map((k) => (locks[k] ? 1 : 0)), cur = useRef(goal), [, tick] = useState(0), id = goal.join("")
-  useEffect(() => {
-    if (isCalm()) { cur.current = goal; tick((n) => n + 1); return undefined }
-    const from = [...cur.current], turn = goal.map((g, i) => (g !== from[i] ? i : -1)).filter((i) => i >= 0), t0 = performance.now(); let raf
-    const f = (t) => { let on = false; cur.current = goal.map((g, i) => { const k = turn.indexOf(i); if (k < 0) return g; const p = Math.min(1, Math.max(0, (t - t0 - k * 85) / 620)); if (p < 1) on = true; return from[i] + (g - from[i]) * smooth(p) }); tick((n) => n + 1); if (on) raf = requestAnimationFrame(f) }
-    if (turn.length) raf = requestAnimationFrame(f)
-    return () => cancelAnimationFrame(raf)
-  }, [id]) // eslint-disable-line
-  return cur.current
-}
+const LOOKS = [{ id: "defter", label: "Defter", icon: Table01Icon }, { id: "kart", label: "On iki kart", icon: GridViewIcon }, { id: "onay", label: "Onay masası", icon: CheckmarkBadge01Icon }]
+const SHOW = [{ id: "acik", label: "Hedefin altında" }, { id: "elle", label: "Elle değişenler" }]
+const low = (x, t = 0.03) => x.value - x.target < -x.target * t, first = (p) => p.name.split(" ")[0]
 
 export default function Plan() {
-  const w = usePlan(), s = store.use(), { unit } = useView(), phone = usePhone(), { query, go } = useRoute("ufuk"), f = fmt(unit)
-  const [edit, setEdit] = useState(null), [gap, setGap] = useState(null), [hover, setHover] = useState([null, null]), last = useRef(WHY[0]), grabbed = useRef(null)
-  // Sürüklerken ve yazarken bütün sayfa taslak dünyayı gösterir: sütun, toplam ve defter birlikte oynar
-  const fill = useMemo(() => gap && fillMonth(w, gap.month, unit), [w, gap?.month, unit]) // eslint-disable-line
-  const live = useMemo(() => { if (fill) return tryCells(w, gap.month, fill); if (!edit?.value) return w; const had = w.ledger(unit).find((m) => m.key === edit.month).cells[edit.q]; return !had.edit && Math.abs(edit.value / had.value - 1) < 0.0006 ? w : tryCells(w, edit.month, { [edit.family]: w.factorFor(edit.month, edit.family, edit.value, unit) }) }, [w, fill, edit?.month, edit?.family, edit?.value, unit]) // eslint-disable-line
-  const rows = live.ledger(unit), t = live.sums({}, unit, 12), months = rows.map((m) => m.key), asked = months.includes(query.ay) ? query.ay : null, on = asked ?? (phone ? months.find((k) => !s.locks[k]) ?? months[0] : null)
-  const dry = useDry(months, s.locks), pick = (ay) => go("plan", { ...query, ay: ay ?? undefined }, { replace: true })
-  const over = (m, q) => setHover((h) => (h[0] === m && h[1] === q ? h : [m, q]))
-
-  // ── Hücre ──
-  const home = (m, q) => refocus(`.pl-cell[data-c="${m}|${q}"]`)
-  const closed = (key) => toast("Ay kilitli", { action: { label: "Kilidi aç", run: () => toast("Kilit açıldı", { undo: toggleLock(key) }) } })
-  const open = (m, q, el, typed) => { const key = months[m]; if (s.locks[key]) { closed(key); return } const c = w.ledger(unit)[m].cells[q]; setEdit({ m, q, month: key, family: FAMILIES[q], value: c.value, el: { current: el }, typed, pop: true, why: c.edit?.why ?? last.current }) }
-  const grab = {
-    start: (m, q) => { const c = w.ledger(unit)[m].cells[q]; grabbed.current = { m, q, month: months[m], family: FAMILIES[q], c, raf: 0 } },
-    move: (r) => { const g = grabbed.current; if (!g) return; const v = g.c.value + r * g.c.target, near = Math.abs(v / g.c.target - 1) < 0.005; g.value = near ? g.c.target : v; cancelAnimationFrame(g.raf); g.raf = requestAnimationFrame(() => setEdit({ m: g.m, q: g.q, month: g.month, family: g.family, value: g.value })) },
-    end: (el) => { const g = grabbed.current; grabbed.current = null; if (!g?.value) return; cancelAnimationFrame(g.raf); setEdit({ m: g.m, q: g.q, month: g.month, family: g.family, value: g.value, el: { current: el }, pop: true, why: g.c.edit?.why ?? last.current }) },
-    cancel: () => { grabbed.current = null; setEdit(null) },
+  const w = usePlan(), s = store.use(), sift = useSift(), { unit, f } = useUnit(), [look, setLook] = useLook("plan", LOOKS), { query, go } = useRoute("ufuk"), show = SHOW.some((o) => o.id === query.goster) ? query.goster : null, put = (patch) => go("plan", { ...query, ...patch }, { replace: true })
+  const [edit, setEdit] = useState(null), last = useRef(WHY[0]), base = w.ledger(unit)
+  // Yazarken bütün sayfa taslak dünyayı gösterir: hücre, toplam ve hedef farkı birlikte oynar
+  const live = useMemo(() => { if (!edit?.value) return w; const had = base[edit.i].cells[edit.q]; return !had.edit && Math.abs(edit.value / had.value - 1) < 0.0006 ? w : tryCells(w, edit.month, { [edit.family]: w.factorFor(edit.month, edit.family, edit.value, unit) }) }, [w, edit?.month, edit?.family, edit?.value, unit]) // eslint-disable-line
+  const ledger = live.ledger(unit), total = live.sums({}, unit, 12), home = (i, q) => refocus(`[data-c="${i}|${q}"]`)
+  const closed = (i) => toast(`${monLong(i)} kilitli`, { action: { label: "Kilidi aç", run: () => act.lock(i) } })
+  const act = {
+    lock: (i) => toast(s.locks[base[i].key] ? `${monLong(i)} açıldı` : `${monLong(i)} kilitlendi`, { undo: toggleLock(base[i].key) }),
+    open: (i, q, el, typed) => { if (s.locks[base[i].key]) { closed(i); return } const c = base[i].cells[q]; setEdit({ i, q, month: base[i].key, family: FAMILIES[q], value: c.value, el: { current: el }, typed, why: c.edit?.why ?? last.current }) },
+    fill: (i) => { const m = base[i]; if (s.locks[m.key]) { closed(i); return } const k = fillMonth(w, m.key, unit); if (!k) { toast(`${monLong(i)} açığı ${f(-m.gap)}, elle kapatılmalı`); return } toast(`${monLong(i)} hedefe ulaştı`, { undo: editCells(m.key, k, "Hedef açığı", "Açık kapatma") }) },
+    clear: (i, q) => { setEdit(null); home(i, q); toast("Sisteme döndü", { undo: clearCell(base[i].key, FAMILIES[q]) }) },
   }
-  const apply = (why) => { const e = edit; setEdit(null); if (!e) return; home(e.m, e.q); const c = w.ledger(unit)[e.m].cells[e.q]; if (!e.value || (Math.abs(e.value / c.value - 1) < 0.0006 && (c.edit?.why ?? why) === why)) return; last.current = why; const undo = editCell(e.month, e.family, w.factorFor(e.month, e.family, e.value, unit), why); if (undo) toast(`${month(rows[e.m].date)} ${shortFamily(e.family)}: ${f(planWorld().ledger(unit)[e.m].cells[e.q].value)}`, { undo }) } // yazılan değil, kaydedilen değer
-  // ── Açık ──
-  const short = (i, el) => { const m = w.ledger(unit)[i]; hideTip(); if (s.locks[m.key]) { closed(m.key); return } setEdit(null); setGap(gap?.m === i ? null : { m: i, month: m.key, text: gapText(m, f), el: { current: el } }) }
-  const close = () => { const g = gap; setGap(null); if (!g || !fill) return; const undo = editCells(g.month, fill, "Hedef açığı", "Açık kapatma"); if (undo) toast(`${month(rows[g.m].date, true)} hedefe ulaştı`, { undo }); refocus(`[data-c="${g.m}|0"]`) }
-  const clear = (m, q) => { const key = months[m]; if (!w.ledger(unit)[m].cells[q].edit) return; if (s.locks[key]) { closed(key); return } setEdit(null); home(m, q); toast("Sisteme döndü", { undo: clearCell(key, FAMILIES[q]) }) }
-  const lock = (key) => toast(s.locks[key] ? "Kilit açıldı" : "Ay kilitlendi", { undo: toggleLock(key) })
-  const find = (key, family) => { if (phone) pick(key); setTimeout(() => document.querySelector(`[data-light="ay-${key}-${slug(family)}"]`)?.focus(), 60) }
-  useKeys({
-    escape: () => { if (edit) { if (edit.pop) home(edit.m, edit.q); grab.cancel(); return undefined } if (!asked || query.mercek) return false; pick(null); return undefined },
-    "mod+z": (e) => { if (e.target.closest?.("input")) return false; sayUndo(store.undo()); return undefined },
-  })
-
-  const edited = edit?.pop && w.ledger(unit)[edit.m].cells[edit.q], why = [...live.families(unit, 12)].map((q) => ({ label: q.family, v: q.value, text: f(q.value), op: "+", tone: q.gap < 0 ? "var(--ty-ink-3)" : "var(--ty-light)" }))
+  const apply = (why) => { const e = edit; setEdit(null); if (!e) return; home(e.i, e.q); const c = base[e.i].cells[e.q]; if (!e.value || (Math.abs(e.value / c.value - 1) < 0.0006 && (c.edit?.why ?? why) === why)) return; last.current = why; const undo = editCell(e.month, e.family, w.factorFor(e.month, e.family, e.value, unit), why); if (undo) toast(`${monLong(e.i)}, ${shortFamily(e.family)}: ${f(planWorld().ledger(unit)[e.i].cells[e.q].value)}`, { undo }) }
+  const kin = FAMILIES.map((x, q) => ({ family: x, q })).filter(({ family, q }) => (!sift.sel.family || sift.sel.family === family) && PRODUCTS.some((p) => p.family === family && sift.has(p)) && (!show || look === "kart" || (show === "elle" ? base.some((m) => m.cells[q].edit) : base.some((m) => low(m.cells[q], 0.05) && !s.locks[m.key]))))
+  const { step } = s.round, done = step >= CHAIN.length, sign = () => { const undo = approveNext(); if (undo) toast(step === 0 ? "Onaya gönderildi" : step + 1 === CHAIN.length ? "Plan onaylandı, aylar kilitlendi" : `${first(CHAIN[step].person)} onayladı`, { undo }) }
+  const View = { defter: Book, kart: Cards, onay: Desk }[look], cell = edit && base[edit.i].cells[edit.q]
   return (
-    <div className="pl">
-      <Stage className="pl-stage" height={phone ? "19rem" : "max(19rem, calc(100dvh - 12.5rem - 9 * var(--pl-row)))"}>
-        <Columns rows={rows} was={fill && w.ledger(unit)} haze={hazeOf(w, unit)} dry={dry} on={on ? months.indexOf(on) : null} hover={gap ? gap.m : edit ? edit.m : hover[0]} family={edit ? edit.q : gap ? -1 : hover[1] ?? -1} gap={gap?.m} onPick={(i) => pick(months[i] === asked && !phone ? null : months[i])} onGap={short} onHover={over} format={f} phone={phone} still={!!(edit || gap)} />
-        <Hero sub={<><span>12 aylık plan</span><span className="pl-sum" data-tip={`Hedef ${f(t.target)}`}><b className="pl-gap" data-down={t.gap < 0 || undefined}>{t.gap > 0 ? "+" : ""}{f(t.gap)}</b> hedefe</span><Edits rows={rows} onFind={find} /></>}>
-          <Why rows={[...why, { label: "Plan", text: f(t.mid), total: true }]} source="12 ay · gerçekleşen, tahmin, düzeltme"><Num className="ty-big" v={t.mid} {...numOf(unit, t.mid)} still={!!(edit || gap)} /></Why>
-        </Hero>
-        {!phone && <div className="ty-hero-side"><Chain /></div>}
-      </Stage>
-      {phone && <div className="pl-map" onPointerDown={(e) => { const b = e.currentTarget.getBoundingClientRect(); pick(months[Math.min(11, Math.max(0, Math.floor(((e.clientX - b.left) / b.width) * 12)))]) }}><Relief bare draft={!!edit} gaps={FAMILIES.map((_, q) => rows.map((m) => m.cells[q].value / m.cells[q].target - 1))} dry={dry} /><i style={{ left: `${(months.indexOf(on) / 12) * 100}%` }} /></div>}
-      {phone && <div className="pl-chain-row"><Chain phone /></div>}
-      <div className="pl-sheet" data-light="defter"><Book rows={rows} unit={unit} locks={s.locks} dry={dry} on={on} live={edit ? [edit.m, [edit.family]] : fill ? [gap.m, Object.keys(fill), "fill"] : null} phone={phone} onMonth={pick} onLock={lock} onGap={short} onHover={over} grab={grab} open={open} onClear={clear} /></div>
-      <Dock flow>
-        <Segmented label="Birim" value={unit} onChange={(u) => { setEdit(null); setGap(null); view.set({ unit: u }) }} options={[{ id: "lira", label: "₺" }, { id: "ton", label: "ton" }]} /><hr />
-        {s.byCalendar ? <Button kind="ghost" icon={CalendarSyncIcon} lit aria-pressed tip="Hedef bu yılın bayramlarında" onClick={() => toast("Hedef eski takvimde", { undo: followCalendar(false) })}>{phone ? "Takvim" : "Takvime uydu"}</Button>
-          : <Button kind="light" size="sm" tip="Hedefi bu yılın bayramlarına dağıt" onClick={() => toast("Hedef takvime uydu", { undo: followCalendar() })}><Orb size={16} follow={false} />{phone ? "Takvim" : "Takvime uydur"}</Button>}<hr />
-        <Button kind="ghost" icon={FileExportIcon} tip={phone ? undefined : "Excel indir"} aria-label="Planı Excel olarak indir" onClick={exportPlan}>{!phone && "XLSX"}</Button>
-      </Dock>
-      {fill && <Pop anchor={gap.el} open onClose={() => { setGap(null); gap.el.current?.focus({ preventScroll: true }) }} side="top" align="center" label={`${month(rows[gap.m].date, true)} açığı`}>
-        <div className="pl-close"><b>{gap.text}</b><Button kind="ink" size="sm" autoFocus onClick={close}>Açığı kapat</Button></div>
-      </Pop>}
-      {edited && <EditPop key={`${edit.m}|${edit.q}`} el={edit.el} title={`${month(rows[edit.m].date, true)}, ${shortFamily(edit.family).toLocaleLowerCase("tr")}`} unit={unit} cell={edited} value={edit.value ?? edited.value} typed={edit.typed} why={edit.why} onValue={(value) => setEdit((e) => e && { ...e, value })} onApply={apply} onCancel={() => { setEdit(null); home(edit.m, edit.q) }} onReset={() => clear(edit.m, edit.q)} />}
+    <Page name="Plan" sub={MONTHS[0].date.getFullYear()} looks={LOOKS} look={look} onLook={setLook}
+      acts={<>{look === "onay" && step > 0 && <Button icon={ArrowTurnBackwardIcon} onClick={() => toast("Plan geri çekildi", { undo: recallPlan() })}>Geri çek</Button>}<Button icon={FileExportIcon} onClick={exportPlan}>Dışa aktar</Button>{done ? <span className="s4a-in"><Icon of={Tick02Icon} size={14} />Onaylandı</span> : look === "onay" ? <Button kind="ink" onClick={sign}>{step ? `${first(CHAIN[step].person)} olarak onayla` : "Onaya gönder"}</Button> : <Button kind="ink" onClick={() => setLook("onay")}>{step ? "Onay durumu" : "Onaya gönder"}</Button>}</>}
+      bar={<Bar sift={{ ...sift, clear: () => go("plan", { gorunum: query.gorunum }, { replace: true }), dirty: sift.dirty || !!show }} show={["aile"]} placeholder="Aile ya da ürün ara" months={false} extra={<>{look !== "onay" && <Select label="Göster" all="Hepsi" options={SHOW} value={show} onChange={(v) => put({ goster: v ?? undefined })} />}{!s.byCalendar && look !== "onay" && <Button size="sm" icon={Calendar03Icon} tip="Aylık hedefi bu yılın bayramlarına göre dağıt" onClick={() => toast("Hedef takvime uydu", { undo: followCalendar() })}>Hedefi takvime uydur</Button>}</>} />}>
+      <View {...{ w, s, unit, f, ledger, base, total, kin, act, edit, show, query, put, setLook, sift, step, done, sign }} />
+      {edit && <EditPop key={`${edit.i}|${edit.q}`} el={edit.el} title={`${monLong(edit.i)}, ${shortFamily(edit.family)}`} unit={unit} cell={cell} value={edit.value ?? cell.value} typed={edit.typed} why={edit.why} onValue={(value) => setEdit((e) => e && { ...e, value })} onApply={apply} onCancel={() => { const e = edit; setEdit(null); home(e.i, e.q) }} onReset={() => act.clear(edit.i, edit.q)} />}
+    </Page>
+  )
+}
+
+// ── Defter ──
+const KEYS = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }
+function Book({ s, unit, f, ledger, total, kin, act, edit, sift, put }) {
+  const [at, setAt] = useState([0, kin[0]?.q ?? 0]), box = useRef(null), L = ledger.map((m) => s.locks[m.key]), peak = Math.max(...ledger.map((m) => Math.abs(m.gap)), 1e-9), text = (v) => cellText(unit, v), sign = (v) => `${v > 0 ? "+" : "−"}${text(Math.abs(v))}`
+  const keys = (e) => { const c = e.target.dataset?.c; if (!c) return; const [i, q] = c.split("|").map(Number), d = KEYS[e.key]; if (d) { e.preventDefault(); const r = kin.findIndex((x) => x.q === q), n = [Math.min(11, Math.max(0, i + d[0])), kin[Math.min(kin.length - 1, Math.max(0, r + d[1]))].q]; setAt(n); box.current.querySelector(`[data-c="${n.join("|")}"]`)?.focus() } else if (/^\d$/.test(e.key) && !e.metaKey && !e.ctrlKey) { e.preventDefault(); act.open(i, q, e.target, e.key) } else if ((e.key === "Backspace" || e.key === "Delete") && ledger[i].cells[q].edit && !L[i]) { e.preventDefault(); act.clear(i, q) } }
+  const inside = kin.some((x) => x.q === at[1]) ? at : [at[0], kin[0]?.q]
+  if (!kin.length) return <Card><None onClear={() => { sift.clear(); put({ goster: undefined, ara: undefined, aile: undefined }) }} /></Card>
+  return (
+    <Card className="s5a" light="defter" name={<span className="ty-s ty-3">{unit === "ton" ? QTY.name : "milyon ₺"}, hücreye bas ve yaz</span>} side={<Key items={[["Hedefin altında", "kutu", "var(--fv-neg-wash)"], ["Elle değişti", "nokta", "var(--fv-cast)"], ["Kilitli", "kutu", "var(--fv-track)"]]} />}>
+      <div className="s5a-kay" ref={box} onKeyDown={keys}><table>
+        <colgroup><col style={{ width: "11rem" }} />{ledger.map((m) => <col key={m.key} />)}<col style={{ width: "5.25rem" }} /><col style={{ width: "5rem" }} /></colgroup>
+        <thead><tr><th scope="col">Aile</th>{ledger.map((m, i) => <th key={m.key} scope="col" data-k={L[i] || undefined}><button type="button" aria-pressed={!!L[i]} aria-label={`${monLong(i)}: ${L[i] ? "kilidi aç" : "kilitle"}`} data-tip={L[i] ? "Kilidi aç" : "Ayı kilitle"} onClick={() => act.lock(i)}>{monAt(i)}<Icon of={L[i] ? SquareLock02Icon : SquareUnlock02Icon} size={12} /></button></th>)}<th scope="col">Yıl</th><th scope="col">Hedefe</th></tr></thead>
+        <tbody>{kin.map(({ family, q }) => { const row = ledger.map((m) => m.cells[q]), v = row.reduce((a, x) => a + x.value, 0), t = row.reduce((a, x) => a + x.target, 0); return <tr key={family}><th scope="row"><span className="s3a-ad"><Pic family={family} s={28} /><span>{family}</span></span></th>
+          {row.map((x, i) => <td key={i} data-k={L[i] || undefined} data-a={low(x, 0.05) && !L[i] ? "" : undefined} data-e={x.edit ? "" : undefined} data-sec={edit?.i === i && edit?.q === q ? "" : undefined}><button type="button" data-c={`${i}|${q}`} data-light={`ay-${ledger[i].key}-${q}`} tabIndex={inside[0] === i && inside[1] === q ? 0 : -1} aria-label={`${monLong(i)}, ${family}: ${f(x.value)}, hedef ${f(x.target)}${x.edit ? `, ${x.edit.by}: ${x.edit.why}` : ""}`} data-tip={x.edit ? `${x.edit.why} · ${x.edit.by}` : `hedef ${f(x.target)}`} onFocus={() => setAt([i, q])} onClick={(e) => act.open(i, q, e.currentTarget)}>{text(x.value)}</button></td>)}
+          <td><b>{text(v)}</b></td><td className={v < t ? "s5-eksi" : "s5-arti"}>{sign(v - t)}</td></tr> })}</tbody>
+        <tfoot>
+          <tr><th scope="row">Toplam</th>{ledger.map((m, i) => <td key={m.key} data-k={L[i] || undefined}><b>{text(m.value)}</b></td>)}<td data-light="rakam"><b>{text(total.mid)}</b></td><td className={total.gap < 0 ? "s5-eksi" : "s5-arti"}>{sign(total.gap)}</td></tr>
+          <tr className="s5a-h"><th scope="row">Hedef</th>{ledger.map((m, i) => <td key={m.key} data-k={L[i] || undefined}>{text(m.target)}</td>)}<td>{text(total.target)}</td><td /></tr>
+          <tr className="s5a-c"><th scope="row">Hedefe göre</th>{ledger.map((m, i) => { const n = m.gap < 0, can = n && !L[i] && -m.gap > m.target * 0.002, body = <><i data-t={n ? "-" : "+"} style={{ height: `${Math.max(3, (Math.abs(m.gap) / peak) * 26)}px` }} /><span data-t={n ? "-" : "+"}>{sign(m.gap)}</span></>; return <td key={m.key} data-k={L[i] || undefined}>{can ? <button type="button" data-tip="Açığı kapat" aria-label={`${monLong(i)}: ${f(-m.gap)} eksik, açığı kapat`} onClick={() => act.fill(i)}>{body}</button> : body}</td> })}<td /><td /></tr>
+        </tfoot>
+      </table></div>
+    </Card>
+  )
+}
+
+// ── On iki kart ──
+function Cards({ s, f, ledger, kin, act, query, put, show }) {
+  const phone = usePhone(), L = (m) => s.locks[m.key], fits = (m) => !show || (show === "elle" ? m.cells.some((c) => c.edit) : low(m) && !L(m)), auto = ledger.findIndex((m) => !L(m) && low(m)), asked = ledger.findIndex((m) => m.key === query.ay), i = asked >= 0 ? asked : Math.max(0, auto), m = ledger[i], lock = L(m)
+  const part = (x) => (kin.length === FAMILIES.length ? x : kin.reduce((a, { q }) => ({ value: a.value + x.cells[q].value, target: a.target + x.cells[q].target }), { value: 0, target: 0 })), list = ledger.map((x, k) => ({ x, k, t: part(x) })).filter(({ x }) => fits(x)), cells = kin.map(({ q }) => ({ ...m.cells[q], q })).sort((a, b) => b.value - a.value), peak = Math.max(...cells.map((c) => Math.max(c.value, c.target)), 1e-9), now = part(m), edits = cells.filter((c) => c.edit)
+  return (
+    <div className="s5b">
+      {list.length ? <div className="s5b-i" data-light="ay">{list.map(({ x, k, t }) => { const gap = t.value - t.target, n = x.cells.filter((c) => c.edit).length, [tone, word] = L(x) ? ["bos", "Kilitli"] : low(t) ? ["kotu", plus(f)(gap)] : gap < -t.target * 0.01 ? ["uyari", plus(f)(gap)] : ["iyi", "Hedefte"]; return (
+        <button key={x.key} type="button" aria-pressed={k === i} data-k={L(x) || undefined} data-light={`ay-${x.key}`} onClick={() => put({ ay: x.key })}>
+          <header><b>{monLong(k)}</b>{L(x) ? <Icon of={SquareLock02Icon} size={16} /> : n ? <span className="s5b-e" data-tip={`${n} elle değişiklik`}><Icon of={PencilEdit02Icon} size={13} />{n}</span> : null}</header>
+          <strong>{f(t.value)}</strong><Goal v={t.value} h={t.target} full={1.12} bad={tone === "kotu"} /><p><span>hedef {f(t.target)}</span><State t={tone}>{word}</State></p></button>) })}</div> : <Card><None onClear={() => put({ goster: undefined })}>{show === "elle" ? "Elle değişen ay yok" : "Hedefin altında ay yok"}</None></Card>}
+      <Card className="s5b-y" name={`${monLong(i)} ${m.date.getFullYear()}`} side={<Button size="sm" icon={lock ? SquareLock02Icon : SquareUnlock02Icon} onClick={() => act.lock(i)}>{lock ? "Kilidi aç" : "Kilitle"}</Button>}>
+        <div className="s5b-t"><strong>{f(now.value)}</strong><span>hedef {f(now.target)}</span>{kin.length === FAMILIES.length && <Up v={m.value / m.last - 1} />}</div>
+        <ul>{cells.map((c) => <li key={c.family}><button type="button" data-c={`${i}|${c.q}`} aria-label={`${c.family}: ${f(c.value)}, hedef ${f(c.target)}, düzenle`} onClick={(e) => act.open(i, c.q, e.currentTarget)}><Pic family={c.family} s={28} /><span><b>{c.family}</b><i><u style={{ width: `${(c.value / peak) * 96}%` }} data-e={c.edit ? "" : undefined} /><s style={{ left: `${(c.target / peak) * 96}%` }} /></i></span><em><b>{f(c.value)}</b><small data-t={c.gap < 0 ? "-" : "+"}>{plus(f)(c.gap)}</small></em></button></li>)}</ul>
+        {edits[0] && <div className="s5b-n"><Face name={edits[0].edit.by} size={30} /><span><b>{shortFamily(edits[0].family)}, {edits[0].edit.why.toLocaleLowerCase("tr")}</b><small>{edits[0].edit.by}, sistem {f(edits[0].sistem)}</small></span>{!phone && <Button size="sm" kind="ghost" icon={PencilEdit02Icon} tip="Düzenle" onClick={(e) => act.open(i, edits[0].q, e.currentTarget)} />}</div>}
+        {!lock && m.gap < -m.target * 0.002 && <div className="s5b-k"><Button kind="light" onClick={() => act.fill(i)}>{f(-m.gap)} açığı kapat</Button></div>}
+      </Card>
     </div>
   )
 }
 
-/** Sütunlar: defterin sütunlarıyla aynı hizada. Hap hedefe farktır, tam hedefte işaret olur; açığı olan hapa dokununca (onGap) kapatan uçlar yanar (was: önceki defter) */
-function Columns({ rows: raw, was, haze, dry, on, hover, family, gap, onPick, onGap, onHover, format, phone, still }) {
-  const [ref, { w, h }] = useSize(), cv = useRef(null), [theme] = useTheme(), reveal = useReveal(1250, w > 0 ? 1 : 0), rem = 16, gut = phone ? 12 : 30 + 6.25 * rem, end = phone ? 12 : 30 + 5 * rem, step = (w - gut - end) / 12, base = h - (phone ? 26 : 2), top = phone ? 138 : 164
-  // Hedef değişince tel yerine yaylanır
-  const year = raw.reduce((a, m) => a + (m.target ?? 0), 0) || 1, wire = useSpring(raw.map((m) => (m.target ?? 0) / year), { stiffness: 150, damping: 20 }), rows = raw.map((m, i) => ({ ...m, aim: m.target == null ? null : wire[i] * year }))
-  const roof = Math.max(...rows.map((m) => Math.max(m.target ?? 0, m.value * 1.03))), held = useRef(roof); if (!still) held.current = roof
-  const y = linear([0, Math.max(held.current, roof)], [base, top]), x = (i) => gut + i * step
-  useEffect(() => {
-    const el = cv.current; if (!el || !w) return; const dpr = Math.min(2, devicePixelRatio || 1), W = Math.round(w * dpr), H = Math.round(h * dpr); if (el.width !== W || el.height !== H) { el.width = W; el.height = H }
-    const g = el.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h); paintCols({ g, w, h, x, step, y, base, top, dark: theme === "dark", c: paletteOf(el, theme), reveal }, rows, haze, { dry, family, on, hover, was: was?.[gap], grown: gap })
-  })
-  useEffect(() => hideTip, [])
-  const roofOf = (m) => y(Math.max(m.value, m.target)), box = (m, i) => { const r = ref.current.getBoundingClientRect(), wet = dry[i] < 0.5; showTip(r.left + x(i) + step / 2, r.top + roofOf(m) - 34, tipBox(month(m.date, true), [["Plan", format(m.value), wet ? "var(--ty-light)" : "var(--ty-ink)"], ["Hedef", format(m.target)], [m.gap < 0 ? "Eksik" : "Fazla", format(Math.abs(m.gap))], ["Geçen yıl", format(m.last)]])) }
-  useEffect(() => { const off = rows.map((m, i) => lightTarget(`ay-${m.key}`, () => { const r = ref.current?.getBoundingClientRect(); if (!r?.width) return null; const a = y(Math.max(m.value, m.target)) - 34; return { left: r.left + x(i) + 2, top: r.top + a, width: step - 4, height: base - a + (phone ? 20 : 46) } })); return () => off.forEach((q) => q()) })
+// ── Onay masası ──
+function Desk({ w, s, f, unit, ledger, total, kin, step, done, setLook }) {
+  const [tab, setTab] = useState("elle"), hit = (x) => kin.some((k) => k.family === x), edits = ledger.flatMap((m, i) => m.cells.map((c, q) => ({ ...c, i, q })).filter((c) => c.edit && hit(c.family))), events = (kind) => s.events.filter((e) => e.kind === kind && (kin.length === FAMILIES.length || hit(e.family ?? ITEMS.find((p) => p.code === e.code)?.family))), camps = events("kampanya"), hikes = events("zam"), fixes = fixesOf(w).length
+  const short = ledger.filter((m) => low(m) && !s.locks[m.key]), open = ledger.filter((m) => !s.locks[m.key]).length, worst = ledger.map((m, i) => ({ ...m, i })).filter((m) => m.gap < 0).sort((a, b) => a.gap - b.gap).slice(0, 4), floor = Math.min(...ledger.flatMap((m) => [m.value, m.target])) * 0.8, months = w.months({}, unit), [at, setAt] = useState(null), lira = f.lira
+  const checks = [
+    [!short.length, short.length ? `${short.length} ay hedefin %3 altında` : "Bütün aylar hedefe yakın", "Bak", () => setLook("kart", { goster: "acik" })],
+    [s.byCalendar, s.byCalendar ? "Hedef bu yılın bayramlarında" : "Hedef geçen yılın bayramlarında", "Uydur", () => toast("Hedef takvime uydu", { undo: followCalendar() })],
+    [!fixes, fixes ? `${fixes} ürünün tahmini düzeltilebilir` : "Bütün tahminler düzeltildi", "Bak", () => { window.location.hash = "#/isabet" }],
+    [true, open ? `${open} ay son onayda kilitlenir` : "Bütün aylar kilitli"],
+  ]
+  const scope = (e) => [e.code ? ITEMS.find((p) => p.code === e.code)?.name : e.family ?? "Bütün ürünler", e.region].filter(Boolean).join(", "), face = (name) => <span className="s5c-k"><Face name={name} size={24} />{name}</span>
   return (
-    <div ref={ref} className="pl-cols" onPointerLeave={() => onHover(null, null)}>
-      <canvas ref={cv} />
-      {w > 0 && rows.map((m, i) => { const g = m.value / m.target - 1, show = reveal > 0.9 && (gap === i || (gap == null && (phone ? on === i : Math.abs(g) > 0.03 || on === i || hover === i))), low = (was ? was[i].gap : m.gap) < 0; return (
-        <span key={m.key}>
-          <button type="button" className="pl-col" tabIndex={phone ? 0 : -1} aria-label={month(m.date, true)} aria-pressed={on === i} style={{ left: x(i), width: step, top: top - 24, height: h - top + 24 }} onClick={() => onPick(i)} onPointerEnter={(e) => { onHover(i, null); if (e.pointerType !== "touch" && !still) box(m, i) }} onPointerLeave={hideTip}>{phone && <span>{month(m.date).slice(0, 1)}</span>}</button>
-          <button type="button" className="pl-pill" data-show={show || undefined} tabIndex={show && low ? 0 : -1} aria-hidden={!show || undefined} aria-label={`${month(m.date, true)}: ${gapText(m, format)}${low && gap !== i ? ", açığı kapat" : ""}`} aria-expanded={low ? gap === i : undefined} data-tip={gap == null ? gapText(m, format) : undefined} style={{ left: x(i) + step / 2, bottom: h - roofOf(m) + 8 }} onPointerEnter={() => onHover(i, null)} onClick={(e) => (low ? onGap(i, e.currentTarget) : onPick(i))}>{Math.abs(g) < 5e-4 ? <i><Icon of={Tick02Icon} size={12} weight={2.6} /></i> : <Delta v={g} />}</button>
-        </span>) })}
+    <div className="s5c">
+      <Card className="s5c-z" light="zincir"><ol>{CHAIN.map(({ person: p, duty }, i) => { const ok = i < step, now = i === step; return <li key={p.name} data-at={ok ? "in" : now ? "on" : undefined} aria-current={now ? "step" : undefined}><span className="s5c-yuz"><Face name={p.name} size={52} tip={false} />{ok && <i><Icon of={Tick02Icon} size={12} weight={3} /></i>}</span><b>{p.name}</b><span>{duty}</span>{ok ? <em data-y="">{s.round.log[i] ? day(s.round.log[i].at) : "onayladı"}</em> : now ? <em>{i ? "şu an onda" : "şu an sende"}</em> : <em data-b="">bekliyor</em>}</li> })}</ol></Card>
+      <Card className="s5c-d" name="Ne değişti?" side={<Segmented size="sm" label="Değişiklik türü" value={tab} onChange={setTab} options={[{ id: "elle", label: `Elle ${edits.length}` }, { id: "kampanya", label: `Kampanya ${camps.length}` }, { id: "zam", label: `Zam ${hikes.length}` }]} />}>
+        {tab === "elle" ? <Table key="elle" label="Elle değişiklikler" rows={edits} id={(c) => `${c.i}|${c.q}`} sortBy={["month", 1]} empty="Elle değişiklik yok" onPick={(c) => { setLook("kart", { ay: ledger[c.i].key }) }} columns={[{ key: "month", title: "Nerede", width: "26%", get: (c) => c.i, render: (c) => <span className="fv-uad"><Pic family={c.family} s={32} /><span><b>{c.family}</b><small>{monLong(c.i)}</small></span></span> }, { key: "sistem", title: "Sistem", right: true, width: "14%", render: (c) => <span className="ty-3">{f(c.sistem)}</span> }, { key: "value", title: "Plan", right: true, width: "14%", render: (c) => <b>{f(c.value)}</b> }, { key: "rate", title: "Fark", right: true, width: "12%", get: (c) => c.value / c.sistem, render: (c) => <Up v={c.value / c.sistem - 1} /> }, { key: "why", title: "Sebep", width: "16%", get: (c) => c.edit.why, render: (c) => <span className="s5c-s">{c.edit.why}</span> }, { key: "by", title: "Kim", width: "18%", get: (c) => c.edit.by, render: (c) => face(c.edit.by) }]} />
+          : <Table key={tab} label={tab === "zam" ? "Zamlar" : "Kampanyalar"} rows={tab === "zam" ? hikes : camps} id={(e) => e.id} sortBy={["date", 1]} empty={tab === "zam" ? "Zam yok" : "Kampanya yok"} columns={[{ key: "name", title: "Ad", width: "26%", render: (e) => <b>{e.name}</b> }, { key: "scope", title: "Kapsam", width: "26%", get: scope }, { key: "date", title: "Başlangıç", width: "14%", get: (e) => +new Date(e.date), render: (e) => day(e.date) }, { key: "pct", title: tab === "zam" ? "Zam" : "İndirim", right: true, width: "12%", render: (e) => pct(e.pct, 1) }, { key: "fx", title: "Satışa etkisi", right: true, width: "22%", get: (e) => w.effect(e.id)?.lira ?? 0, render: (e) => { const x = w.effect(e.id); return x ? <b>{plus(lira)(x.lira)}</b> : "" } }]} />}
+        <div className="s5c-yl"><header><b>Planın yılı</b><Key items={[["Plan", "", "var(--fv-cast)"], KEY.goal]} /></header><Line months={months} past={false} floor={floor} days={false} f={f} at={at} onAt={setAt} label="Aylara göre plan ve hedef" card={(i) => <><h4>{monLong(i)}</h4><p className="ty-s">{f(months[i].value)}, hedef {f(months[i].target)}</p></>} /></div>
+      </Card>
+      <Card className="s5c-h" name={done ? "Onaylandı" : step ? "Onay sürerken" : "Göndermeden önce"}>
+        <div className="s5c-o"><div><label>Plan</label><b>{f(total.mid)}</b></div><div><label>Hedef</label><b>{f(total.target)}</b></div><div><label>{total.gap < 0 ? "Açık" : "Fazla"}</label><b className={total.gap < 0 ? "s5-eksi" : "s5-arti"}>{plus(f)(total.gap)}</b></div></div>
+        <ul>{checks.map(([ok, text, label, run]) => <li key={text} data-t={ok ? "+" : "!"}><i><Icon of={ok ? Tick02Icon : Alert02Icon} size={15} /></i><span>{text}</span>{!ok && label && <Button size="sm" onClick={run}>{label}</Button>}</li>)}</ul>
+        {worst.length > 0 && <><h4>En büyük açıklar</h4><ul className="s5c-a">{worst.map((m) => <li key={m.key}><button type="button" onClick={() => setLook("kart", { ay: m.key })}><span>{monLong(m.i)}</span><i><u style={{ width: `${(m.gap / worst[0].gap) * 100}%` }} /></i><b>{f(m.gap)}</b></button></li>)}</ul></>}
+      </Card>
     </div>
   )
 }

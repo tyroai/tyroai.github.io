@@ -20,7 +20,6 @@ export function settle(list, R, min = 15) {
   for (let r = 0; r < 24; r++) for (let i = 0; i < a.length; i++) for (let j = i + 1; j < a.length; j++) { const dx = a[j].px - a[i].px, dy = a[j].py - a[i].py, d = Math.hypot(dx, dy) || 1, k = (min - d) / 2; if (k > 0) { const ax = (dx / d) * k * 0.6, ay = (dy / d) * k * 0.6; a[i].px -= ax; a[i].py -= ay; a[j].px += ax; a[j].py += ay } }
   return a
 }
-const rad = (g, x, y, r0, r1, list) => { const q = g.createRadialGradient(x, y, r0, x, y, r1); for (const [t, c] of list) q.addColorStop(clamp(t, 0, 1), c); return q }
 /** Okun boyu */
 export const lengthOf = (R) => R * 0.31 + 8
 const TAU = Math.PI * 2, disc = (g, x, y, r) => { g.beginPath(); g.arc(x, y, r, 0, TAU) }
@@ -52,7 +51,7 @@ export function paintArrow({ g, R, cx, cy, dark, c }, { x, y, p = 1, size = 1, t
   // Gölge: gündüz ışık sol üstten; gece tek ışık merkezdeki küre, gölgeler ondan kaçar
   const ray = Math.hypot(x - cx, y - cy) || 1, reach = L * (0.5 + 0.55 * Math.min(1, ray / R)), sx = dark ? ((x - cx) / ray) * reach : L * 0.66, sy = dark ? ((y - cy) / ray) * reach : L * 0.4
   g.save(); if (dark) { disc(g, cx, cy, R * 1.07); g.clip() } g.filter = `blur(${1.6 + far * 9}px)`; g.strokeStyle = dark ? "rgba(0,0,0,.72)" : "rgba(52,34,10,.36)"; g.lineWidth = t * 1.15; g.beginPath(); g.moveTo(x + far * 40, y + far * 60); g.lineTo(x + sx + far * 40, y + sy + far * 60); g.stroke(); g.restore()
-  if (on) { g.fillStyle = rad(g, x, y, 1, 26, [[0, alpha(c.hi, 0.95)], [1, alpha(c.hi, 0)]]); disc(g, x, y, 26); g.fill() }
+  if (on) { g.strokeStyle = c.light; g.lineWidth = 2; disc(g, x, y, 9); g.stroke() }
   g.fillStyle = dark ? "rgba(0,0,0,.8)" : "rgba(40,26,8,.55)"; g.beginPath(); g.ellipse(x + 0.6, y + 0.8, t * 0.95, t * 0.7, 0, 0, TAU); g.globalAlpha *= q; g.fill(); g.globalAlpha = (dim ? 0.22 : 1) * Math.min(1, p * 5)
   const nx = -dy / L, ny = dx / L, body = g.createLinearGradient(X + nx * -t, Y + ny * -t, X + nx * t, Y + ny * t), A = dark ? ["#f6f6fa", "#b4b4c0", "#62626e"] : ["#5a5a68", "#1c1c24", "#000"]; body.addColorStop(0.25, A[0]); body.addColorStop(0.5, A[1]); body.addColorStop(0.78, A[2])
   g.fillStyle = body; g.beginPath(); g.moveTo(X + nx * t * 0.32, Y + ny * t * 0.32); g.lineTo(tx + nx * t * 0.62, ty + ny * t * 0.62); g.lineTo(tx - nx * t * 0.62, ty - ny * t * 0.62); g.lineTo(X - nx * t * 0.32, Y - ny * t * 0.32); g.fill()
