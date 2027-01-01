@@ -23,7 +23,7 @@ export const ops = createStore(EMPTY, { key: SET.key("tyrofranchise.ops.v1") })
 const day = new Date().toDateString()
 if (ops.get().day !== day) ops.set((s) => ({ ...s, day, paid: {}, grace: {}, gone: {}, remind: {}, assign: {} }))
 /** Görünüm: bayi gözü ve her sayfanın seçilen görünümü. Kalıcı, ama geçmişe yazılmaz */
-export const view = createStore({ dealer: null, looks: {} }, { key: SET.key("tyrofranchise.view.v2") })
+export const view = createStore({ dealer: null, looks: {} }, { key: SET.key("tyrofranchise.view.v3") })
 
 let rev = 0
 const subs = new Set()

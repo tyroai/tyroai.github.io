@@ -1,6 +1,6 @@
 // Franchise ekranlarının ortak parçaları: görünüm, süzgeç, ad hücreleri, durum, aktivite. İskelet kitten gelir (@tyro/ui/look.jsx).
 import { useMemo } from "react"
-import { day, Face, go, rel } from "@tyro/ui"
+import { day, Face, fold, go, rel } from "@tyro/ui"
 import { finder } from "@tyro/ui/lib/route.js"
 import { lookOf, State, Up as KitUp } from "@tyro/ui/look.jsx"
 import { REGIONS } from "@tyro/world"
@@ -28,7 +28,8 @@ export function hitsOf(kinds = ["bayi", "musteri", "urun", "il", "aday"]) {
     if (kinds.includes("musteri") && t.trim().length > 1) out.push(...cut(customers().filter((c) => ok(c.name, c.dealerName)), 4).map((c) => ({ id: c.id, label: c.name, kind: "müşteri", mark: <Avatar name={c.name} s={24} />, run: () => go(`musteriler/${c.id}`) })))
     if (kinds.includes("il")) out.push(...cut(provinces().filter((p) => ok(p.name)), 2).map((p) => ({ id: `il-${p.plate}`, label: p.name, kind: p.empty ? "il, bayi yok" : `il, ${p.dealers.length} bayi`, mark: <Silhouette plate={p.plate} s={24} />, run: () => go("ag", { il: p.plate }) })))
     if (kinds.includes("aday")) out.push(...cut(candidates().filter((c) => ok(c.name)), 3).map((c) => ({ id: c.id, label: c.name, kind: `aday, ${c.city}`, mark: <Face name={c.name} size={24} />, run: () => go(`adaylar/${c.id}`) })))
-    return cut(out, 9)
+    const q = fold(t.trim()), rank = (o) => { const n = fold(o.label); return n === q ? 0 : n.startsWith(q) ? 1 : 2 } // adı birebir tutan üste çıkar
+    return cut(out.sort((a, b) => rank(a) - rank(b)), 9)
   }
 }
 export const REGION_PICK = { key: "bolge", label: "Bölge", all: "Bütün bölgeler", options: REGIONS }

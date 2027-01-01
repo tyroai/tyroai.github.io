@@ -45,7 +45,7 @@ export function Search({ value, onChange, hits, placeholder }) {
 // ── Sayfa ──
 export function Page({ name, sub, looks, look, onLook, acts, bar, children, className = "" }) {
   return (
-    <div className={`fv-page ${className}`}>
+    <div className={`fv-page ${className}`} data-yalin={bar ? undefined : ""}>
       <header className="fv-head">
         <div><h2>{name}</h2>{sub && <p>{sub}</p>}</div>
         {acts && <div className="fv-acts">{acts}</div>}

@@ -43,7 +43,7 @@ Her görünüm, süzgeç ve ayrıntı adresten açılır: `#/<sayfa>?gorunum=…
 | Sayfa | Görünümler (`gorunum`) |
 |---|---|
 | `genel` Genel bakış | `pano` · `bugun` · `degisim` |
-| `ag` Ağ | `harita` · `kabartma` · `bolgeler` |
+| `ag` Ağ | `kabartma` (ekranda "Harita") · `harita` (ekranda "İller") · `bolgeler` |
 | `enler` Enler | `kursu` · `tablo` · `hareket` |
 | `bayiler` Bayiler | `liste` · `kartlar` · `harita` |
 | `musteriler` Müşteriler | `liste` · `sektorler` · `cihazlar` |

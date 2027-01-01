@@ -16,6 +16,7 @@
 
 /* Levhaya tutunan yazılar */
 .ag-hq, .ag-tag { position: absolute; left: 0; top: 0; pointer-events: none; will-change: transform; }
+:is(.ag-hq, .ag-tag):not([style*="transform"]) { visibility: hidden; } /* sahne yerini söyleyene dek */
 .ag-hq .ty-orb { position: absolute; translate: -50% -50%; max-width: none; filter: drop-shadow(3px 8px 8px rgb(var(--ty-shade) / 0.35)); }
 .ag-tag > i { position: absolute; left: 0; bottom: 0.5625rem; translate: -50% 0; font-style: normal; white-space: nowrap; font-size: 0.75rem; font-weight: 540; letter-spacing: -0.01em; color: var(--ty-ink); --halo: var(--ty-paper); text-shadow: 0 0 7px var(--halo), 0 0 4px var(--halo), 0 0 2px var(--halo), 0 0 1px var(--halo); }
 .ag-tag small { margin-left: 0.3125rem; font-size: 0.6875rem; font-weight: 480; color: var(--ty-ink-2); font-variant-numeric: tabular-nums; }
@@ -79,8 +80,14 @@
   .ag-stage { min-height: 24rem; }
 }
 
-/* Kart içindeki kabartma: rakam ve ayarlar dışarıda, zaman şeridi altta */
+/* Kart içindeki sahne: arama ve il kartı sağ üstte */
 .ag-stage.ag-kart { position: relative; flex: 1; min-height: 0; border-radius: inherit; }
-.ag-kart .ag-time { bottom: .5rem; }
-.ag-an { position: absolute; z-index: 4; left: 1rem; top: .875rem; display: flex; align-items: center; gap: .75rem; font-size: .8125rem; color: var(--ty-ink-2); } .ag-an b { margin-left: .5rem; font-weight: 560; color: var(--ty-ink); font-variant-numeric: tabular-nums; }
-@media (max-width: 1020px) { .ag-stage.ag-kart { min-height: 26rem; } }
+.ag-kart .ag-time { bottom: 4.25rem; height: 6rem; }
+.ag-ara { position: absolute; z-index: 4; right: 1rem; top: 1rem; } .ag-ara .fv-suz { display: none; }
+.ag-yan { position: absolute; z-index: 5; right: .8125rem; top: .8125rem; bottom: .8125rem; width: 23rem; display: grid; animation: ty-fade 260ms ease-out; } .ag-yan > .fv-kart { box-shadow: var(--fv-edge), 0 18px 40px -20px rgb(20 20 40 / .28); }
+.ag-kart[data-lens] .ag-time { right: 25rem; } .ag-kart[data-lens] .ty-dock { left: calc(50% - 12rem); max-width: calc(100% - 26rem); }
+@media (max-width: 1020px) { .ag-stage.ag-kart { min-height: 36rem; } }
+@media (max-width: 760px) {
+  .ag-stage.ag-kart { min-height: 38rem; } .ag-kart .ag-time { bottom: 4rem; height: 5rem; } .ag-ara, .ag-kart:has(> .ag-yan) .ty-hero { display: none; }
+  .ag-yan { left: .5rem; right: .5rem; bottom: .5rem; top: auto; width: auto; max-height: 55%; }
+}

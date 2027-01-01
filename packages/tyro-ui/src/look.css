@@ -2,6 +2,7 @@
 /* Sayfa: başlık ve görünüm düğmesi, süzgeç satırı, gövde */
 .fv-page { display: grid; grid-template-rows: auto auto minmax(0, 1fr); gap: .8125rem; height: max(100%, 43rem); padding: .875rem 1.375rem 1.25rem; animation: ty-fade 260ms ease-out; }
 .fv-page em { font-style: normal; }
+.fv-page:where([data-yalin]) { grid-template-rows: auto minmax(0, 1fr); }
 .fv-head { display: flex; align-items: center; gap: .5rem 1rem; min-height: 2.25rem; }
 .fv-head > div:first-child { display: flex; align-items: baseline; gap: .75rem; flex: 1; min-width: 0; }
 .fv-head h2 { font-size: 1.375rem; font-weight: 560; letter-spacing: -.028em; line-height: 1.2; white-space: nowrap; }

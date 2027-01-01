@@ -1,4 +1,4 @@
-// Ağ: bayiler nerede, neresi boş. Harita düz ve hızlı okunur, Kabartma üç boyutlu, Bölgeler yan yana karşılaştırır.
+// Ağ: bayiler nerede, neresi boş. Harita bütün ağı canlı gösterir, İller sıralar ve karşılaştırır, Bölgeler yan yana koyar.
 import { useCallback, useMemo, useState } from "react"
 import { Button, go, money, num, pct, Segmented, signedPct } from "@tyro/ui"
 import { REGIONS } from "@tyro/world"
@@ -11,7 +11,7 @@ import { PinKey } from "./Dealers.jsx"
 import { Kabartma } from "@/network/Kabartma.jsx"
 import "./Network.css"
 
-const LOOKS = [{ id: "harita", label: "Harita" }, { id: "kabartma", label: "Kabartma" }, { id: "bolgeler", label: "Bölgeler" }]
+const LOOKS = [{ id: "kabartma", label: "Harita" }, { id: "harita", label: "İller" }, { id: "bolgeler", label: "Bölgeler" }]
 const SHOW = [{ id: "abonelik", label: "Abonelik", f: num }, { id: "ciro", label: "Tahsilat", f: money, tip: "Son 30 gün" }, { id: "buyume", label: "Büyüme", f: (v) => signedPct(v), tip: "Üç ay öncesine göre" }, { id: "kayip", label: "Kaçan", f: num, tip: "Son 30 gün" }, { id: "bosluk", label: "Boş pazar", f: num, tip: "Alınmamış işletme" }]
 const mix = (c, k) => `color-mix(in srgb, ${c} ${Math.round(18 + Math.min(1, k) * 72)}%, var(--fr-m0))`
 
@@ -25,7 +25,7 @@ export function Network({ query }) {
   return (
     <Page name="Ağ" sub={`${num(places.reduce((s, p) => s + p.dealers.length, 0))} bayi, ${num(places.filter((p) => !p.empty).length)} il`} looks={own ? LOOKS.slice(0, 2) : LOOKS} look={look} onLook={setLook}
       acts={<Export file="İller" rows={places} columns={[{ title: "İl", key: "name", width: 20 }, { title: "Bölge", key: "region", width: 18 }, { title: "Bayi", get: (p) => p.dealers.length, key: "n" }, { title: "Abonelik", key: "live" }, { title: "Tahsilat, 30 gün", key: "ciro", format: "#,##0" }, { title: "Boş pazar", key: "gap" }, { title: "Boş pazarın yıllık değeri", key: "worth", format: "#,##0" }]} />}
-      bar={<Bar sift={sift} find="Bayi ya da il ara" hits={hitsOf(["il", "bayi"])} picks={own ? [] : [{ ...REGION_PICK }]}>{look !== "bolgeler" && <Segmented label="Ölçü" options={look === "kabartma" ? SHOW.slice(0, 4) : SHOW} value={show.id === "bosluk" && look === "kabartma" ? "abonelik" : show.id} onChange={(v) => setQuery({ olcu: v })} />}</Bar>}>
+      bar={look === "kabartma" ? null : <Bar sift={sift} find="Bayi ya da il ara" hits={hitsOf(["il", "bayi"])} picks={own ? [] : [{ ...REGION_PICK }]}>{look !== "bolgeler" && <Segmented label="Ölçü" options={SHOW} value={show.id} onChange={(v) => setQuery({ olcu: v })} />}</Bar>}>
       <View {...{ sift, show, places, plate, query, own }} />
     </Page>
   )
@@ -48,13 +48,10 @@ function RegionStrip({ sift, show, places }) {
   const list = REGIONS.map((r) => { const here = places.filter((p) => p.region === r), add = (f) => here.reduce((s, p) => s + (f(p) ?? 0), 0), was = add((p) => p.list.reduce((s, d) => s + d.was, 0)), growth = was ? add((p) => p.live) / was - 1 : null; return { r, growth, n: add((p) => p.list.length), v: show.id === "buyume" ? growth : add((p) => p[show.id]) } }), top = Math.max(1e-9, ...list.map((x) => Math.abs(x.v ?? 0))), bad = show.id === "kayip"
   return <div className="ag-yedi" role="group" aria-label="Bölgeler" data-light="bolgeler">{list.map((x) => <button key={x.r} type="button" aria-pressed={sift.bolge === x.r} onClick={() => setQuery({ bolge: sift.bolge === x.r ? null : x.r, il: null })}><small>{x.r}</small><b>{x.v == null ? "–" : show.f(x.v)}</b><Fill v={Math.abs(x.v ?? 0) / top} tone={bad || x.v < 0 ? "var(--fv-neg)" : show.id === "buyume" ? "var(--fv-pos)" : show.id === "bosluk" ? "var(--fr-p1)" : undefined} /><span>{num(x.n)} bayi{show.id !== "buyume" && <Up v={x.growth} d={0} />}</span></button>)}</div>
 }
+/** Bütün ağ tek sahnede: il seçilince kartı sahnenin sağında açılır, levha sola yaklaşır */
 function Deep({ sift, show, places, plate, query, own }) {
-  return (
-    <div className="fw-iki" style={{ "--yan": "23rem" }}>
-      <Card className="ag-kutu"><Kabartma metric={show.id === "bosluk" ? "abonelik" : show.id} region={sift.bolge && REGIONS.includes(sift.bolge) ? sift.bolge : null} plate={plate} query={query} /></Card>
-      <Side {...{ sift, show: show.id === "bosluk" ? SHOW[0] : show, places, plate, own }} />
-    </div>
-  )
+  const p = !own && plate && places.find((x) => x.plate === plate)
+  return <Card className="ag-kutu"><Kabartma metric={show.id === "bosluk" ? "abonelik" : show.id} region={!own && REGIONS.includes(sift.bolge) ? sift.bolge : null} plate={own ? null : plate} query={query}>{p ? <aside className="ag-yan"><Province p={p} /></aside> : <div className="ag-ara"><Bar sift={sift} find="Bayi ya da il ara" hits={hitsOf(["il", "bayi"])} picks={[]} /></div>}</Kabartma></Card>
 }
 /** Sağ liste: iller sıralı; il seçilince o ilin bayileri, pazarı ve adayları */
 function Side({ sift, show, places, plate, own }) {
