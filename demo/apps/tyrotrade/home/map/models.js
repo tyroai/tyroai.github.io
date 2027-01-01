@@ -1,91 +1,116 @@
-// Küçük 3B taşıtlar: gemi, konteyner gemisi, tır, tren, uçak. Her parça dışbükey bir kutu ya da prizma; yük kendi renginde.
-// Boy 10 birim, burun +x, yukarı +y. Aydınlık scene.js'teki gölgeleyicide; burada yalnız biçim ve renk.
-import { BufferGeometry, Float32BufferAttribute } from "three"
-
-const hex = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16) / 255)
-const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t)
-
-class Build {
-  pos = []; nor = []; col = []
-  /** Dışbükey parça: yüzler içeriden dışarıya bakar. tone(normal) → renk */
-  part(faces, c, top = c) {
-    const all = faces.flat(), mid = [0, 1, 2].map((i) => all.reduce((a, p) => a + p[i], 0) / all.length)
-    for (const f of faces) {
-      const u = f[1].map((v, i) => v - f[0][i]), w = f[2].map((v, i) => v - f[0][i])
-      let n = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]]
-      const l = Math.hypot(...n) || 1, to = [0, 1, 2].map((i) => f.reduce((a, p) => a + p[i], 0) / f.length - mid[i]), back = n[0] * to[0] + n[1] * to[1] + n[2] * to[2] < 0
-      n = n.map((v) => (back ? -v : v) / l)
-      const tone = n[1] > 0.9 ? top : c, q = back ? [...f].reverse() : f
-      for (let i = 1; i < q.length - 1; i++) for (const p of [q[0], q[i], q[i + 1]]) { this.pos.push(...p); this.nor.push(...n); this.col.push(...tone) }
-    }
-    return this
+// Beş taşıt: dökme yük gemisi, konteyner gemisi, tır, tren, uçak. Her biri TEK örgü: renk, parlaklık, metal ve yüzey dokusu köşe verisinde;
+// tek malzeme hepsine yeter, aynı türden yüz tane InstancedMesh ile tek çizimde gelir. x: burun, y: yukarı, su/yer y=0, boy 1 birim.
+// "@1": taşıtın kendi rengi (gövde, kabin, kuyruk), "@2": yükün rengi (ambar kapağı, şerit); ikisi örnek başına verilir (iA, iB).
+import * as T from "three"
+import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js"
+import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js"
+const V = (x, y, z) => new T.Vector3(x, y, z), lin = new Map(), rgb = (c) => { if (!lin.has(c)) lin.set(c, new T.Color(c[0] === "@" ? "#ffffff" : c)); return lin.get(c) }, own = (c) => (c[0] === "@" ? +c[1] : 0)
+// yüzey: r pürüz, m metal, k doku (1 konteyner oluğu, 2 branda şeridi, 3 kaporta çizgisi), e ışıma
+export const S = { boya: { r: 0.38 }, mat: { r: 0.75 }, cam: { r: 0.06, m: 0.35 }, metal: { r: 0.28, m: 0.85 }, lastik: { r: 0.92 }, kont: { r: 0.55, k: 1 }, branda: { r: 0.5, k: 2 }, sac: { r: 0.36, k: 5 }, ucak: { r: 0.3, k: 4 }, isik: { r: 0.3, e: 1.6 } }
+export class Kit {
+  g = []
+  constructor(lite) { this.lite = lite }
+  put(geo, c, s = S.boya, m) { let o = geo.index ? geo.toNonIndexed() : geo; if (m) o.applyMatrix4(m); o.deleteAttribute("uv"); const n = o.attributes.position.count, k = rgb(c), a = new Float32Array(n * 4).map((_, i) => [s.r ?? 0.5, s.m ?? 0, s.k ?? 0, s.e ?? 0][i % 4]); if (!o.attributes.color) { const q = new Float32Array(n * 3); for (let i = 0; i < n; i++) q.set([k.r, k.g, k.b], i * 3); o.setAttribute("color", new T.BufferAttribute(q, 3)) } if (!o.attributes.ton) o.setAttribute("ton", new T.BufferAttribute(new Float32Array(n).fill(own(c)), 1)); o.setAttribute("yuz", new T.BufferAttribute(a, 4)); this.g.push(o); return this }
+  box(c, s, w, h, d, x, y, z, r = 0, ry = 0, rz = 0) { const o = r && !this.lite ? new RoundedBoxGeometry(w, h, d, 2, Math.min(r, w / 2.01, h / 2.01, d / 2.01)) : new T.BoxGeometry(w, h, d); return this.put(o, c, s, new T.Matrix4().compose(V(x, y + h / 2, z), new T.Quaternion().setFromEuler(new T.Euler(0, ry, rz)), V(1, 1, 1))) }
+  cyl(c, s, r, h, x, y, z, r2 = r, n = 18) { return this.put(new T.CylinderGeometry(r2, r, h, n), c, s, new T.Matrix4().makeTranslation(x, y + h / 2, z)) }
+  rod(c, s, a, b, r, n = 5) { const A = V(...a), B = V(...b), d = B.clone().sub(A); if (this.lite && r < 0.02) return this; return this.put(new T.CylinderGeometry(r, r, d.length(), n, 1, true), c, s, new T.Matrix4().compose(A.add(B).multiplyScalar(0.5), new T.Quaternion().setFromUnitVectors(V(0, 1, 0), d.normalize()), V(1, 1, 1))) }
+  // kapalı kesitlerden gövde: kesit = [[x,y,z]...], renk(u, t) verilebilir
+  loft(c, s, secs, { paint, caps = true, smooth = true, open = false } = {}) {
+    const M = secs[0].length, pos = [], col = [], ton = [], idx = []; secs.forEach((q, i) => q.forEach((p, j) => { pos.push(...p); const n = paint ? paint(i / (secs.length - 1), j / M, p) : c, k = rgb(n); col.push(k.r, k.g, k.b); ton.push(own(n)) }))
+    for (let i = 0; i < secs.length - 1; i++) for (let j = 0; j < M - (open ? 1 : 0); j++) { const a = i * M + j, b = i * M + ((j + 1) % M), d = a + M, e = b + M; idx.push(a, d, b, b, d, e) }
+    let g = new T.BufferGeometry(); g.setAttribute("position", new T.Float32BufferAttribute(pos, 3)); g.setAttribute("color", new T.Float32BufferAttribute(col, 3)); g.setAttribute("ton", new T.Float32BufferAttribute(ton, 1)); g.setIndex(idx); if (!smooth) g = g.toNonIndexed(); g.computeVertexNormals(); this.put(g, c, s)
+    if (caps) for (const [q, f] of [[secs[0], 1], [secs[secs.length - 1], 0]]) { const m = q.reduce((a, p) => a.add(V(...p)), V(0, 0, 0)).divideScalar(M), P = []; q.forEach((p, j) => { const n = q[(j + 1) % M]; P.push(...m.toArray(), ...(f ? p : n), ...(f ? n : p)) }); const h = new T.BufferGeometry(); h.setAttribute("position", new T.Float32BufferAttribute(P, 3)); h.computeVertexNormals(); this.put(h, paint ? paint(f ? 0 : 1, 0, q[0]) : c, s) } return this
   }
-  /** Taban çizgisi (x, z) boyunca yükselen prizma; `in`: tabanın tepeye oranı · to: eksenleri değiştirir (kuyruk gibi dik parçalar) */
-  prism(line, y0, y1, c, top, low = 1, to = (p) => p) {
-    const a = line.map(([x, z]) => to([x * (low === 1 ? 1 : 0.5 + low / 2), y0, z * low])), b = line.map(([x, z]) => to([x, y1, z]))
-    return this.part([a, b, ...line.map((_, i) => { const j = (i + 1) % line.length; return [a[i], a[j], b[j], b[i]] })], c, top)
+  // yan profili çizilip genişliğe uzatılan gövde
+  side(c, s, pts, w, { b = 0.05, round = 0.08, seg = 3 } = {}) { const q = new T.Shape(), n = pts.length; pts.forEach((p, i) => { const a = new T.Vector2(...pts[(i + n - 1) % n]), o = new T.Vector2(...p), d = new T.Vector2(...pts[(i + 1) % n]), R = p[2] ?? round, A = o.clone().lerp(a, Math.min(0.5, R / o.distanceTo(a))), D = o.clone().lerp(d, Math.min(0.5, R / o.distanceTo(d))); i ? q.lineTo(A.x, A.y) : q.moveTo(A.x, A.y); q.quadraticCurveTo(o.x, o.y, D.x, D.y) }); q.closePath(); return this.put(new T.ExtrudeGeometry(q, { depth: w - b * 2, bevelEnabled: true, bevelSize: b, bevelThickness: b, bevelOffset: -b, bevelSegments: seg, curveSegments: 5 }), c, s, new T.Matrix4().makeTranslation(0, 0, -w / 2 + b)) }
+  done(L, y = 0) { if (this.lite) this.g = this.g.filter((o) => { o.computeBoundingBox(); const q = o.boundingBox.getSize(new T.Vector3()), d = [q.x, q.y, q.z].sort((a, b) => b - a); return d[1] > L * 0.0075 }); const g = mergeGeometries(this.g); g.translate(0, y, 0); g.scale(1 / L, 1 / L, 1 / L); g.computeBoundingSphere(); return g }
+}
+/** Hepsinin malzemesi. pull: derinlikte öne çekme (haritada dağ taşıtı örtmesin) */
+export function paintAll({ pull = 0, ghost = false } = {}) {
+  const m = new T.MeshPhysicalMaterial({ vertexColors: true, side: T.DoubleSide, clearcoat: 0.35, clearcoatRoughness: 0.22, ...(ghost ? { transparent: true, opacity: 0.5 } : {}) })
+  m.onBeforeCompile = (h) => {
+    h.vertexShader = h.vertexShader.replace("void main() {", "attribute vec4 yuz; attribute float ton; attribute vec3 iA, iB; varying vec4 vYuz; varying vec3 vO, vON; void main() { vYuz = yuz; vO = position; vON = normal;")
+      .replace("#include <color_vertex>", "#include <color_vertex>\n vColor.rgb = ton > 1.5 ? iB : ton > .5 ? iA : vColor.rgb;").replace("#include <project_vertex>", `#include <project_vertex>\n gl_Position.z -= ${pull.toFixed(4)} * gl_Position.w;`)
+    h.fragmentShader = h.fragmentShader.replace("void main() {", "varying vec4 vYuz; varying vec3 vO, vON; float gDet; void main() {")
+      .replace("#include <roughnessmap_fragment>", "float roughnessFactor = vYuz.x;").replace("#include <metalnessmap_fragment>", "float metalnessFactor = vYuz.y;")
+      .replace("#include <color_fragment>", `#include <color_fragment>
+        { float q = abs(vON.y) > .6 ? vO.x : (abs(vON.x) > .6 ? vO.z : vO.x), f = vYuz.z > 1.5 ? 90. : 620., w = fwidth(q * f); gDet = clamp(1.6 - w * .9, 0., 1.);
+          if (vYuz.z > .5 && vYuz.z < 1.5) diffuseColor.rgb *= 1. - .22 * gDet * smoothstep(-.2, .9, sin(q * f)); if (vYuz.z > 1.5 && vYuz.z < 2.5) diffuseColor.rgb *= 1. - .2 * gDet * smoothstep(.93, 1., sin(q * f));
+          if (vYuz.z > 4.5) { float y = vO.y * 15.; vec2 g = vec2(vO.x * 34., y * 4.2), a = abs(fract(g) - .5), u2 = fwidth(g) * 1.2; float ln = max(smoothstep(.5 - u2.x, .5, a.x), smoothstep(.5 - u2.y, .5, a.y)); float n = fract(sin(floor(vO.x * 190.) * 12.9898) * 43758.5453); diffuseColor.rgb *= 1. - .16 * ln * clamp(1.5 - u2.x * 3., 0., 1.); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.34, .17, .1), .13 * step(.92, n) * smoothstep(.1, .9, y) * clamp(1.3 - fwidth(vO.x * 190.), 0., 1.)); }
+          if (vYuz.z > 3.5 && vYuz.z < 4.5) { float R = .05, y = vO.y / R, x = vO.x; vec2 c = vec2(x * 72., (y - .28) / .2); float W = fwidth(c.x), row = step(-.34, x) * step(x, .385); vec2 a = abs(vec2(fract(c.x) - .5, c.y)); float win = (1. - smoothstep(.2, .2 + W, a.x)) * (1. - smoothstep(.5, .5 + fwidth(c.y), a.y)) * row * clamp(1.4 - W, 0., 1.); float up = y - (x - .41) * -9.; float cp = smoothstep(.404, .407, x - (y - .5) * .006) * (1. - smoothstep(.437, .44, x + (y - .3) * .03)) * smoothstep(.2, .25, y) * (1. - smoothstep(.62, .67, y)); cp *= 1. - .9 * (1. - smoothstep(.0006, .0012, abs(x - .421))); float dr = 0.; for (int i = 0; i < 3; i++) { float dx = abs(x - (i == 0 ? .393 : i == 1 ? .03 : -.352)) - .008, dy = abs(y - .12) - .42, e = max(dx, dy * R), we = fwidth(x) * 1.1; dr = max(dr, 1. - smoothstep(0., we, abs(e))); } diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.03, .05, .075), max(win, cp)); diffuseColor.rgb *= 1. - .3 * dr * (1. - win); } }`)
+      .replace("#include <lights_physical_fragment>", "#include <lights_physical_fragment>\n material.clearcoat *= 1. - smoothstep(.55, .85, vYuz.x); // beton, asfalt, çim: cila yok")
+      .replace("#include <emissivemap_fragment>", "totalEmissiveRadiance += vColor.rgb * vYuz.w;")
   }
-  box(x, y, z, lx, ly, lz, c, top) { const a = lx / 2, b = lz / 2; return this.prism([[x - a, z - b], [x + a, z - b], [x + a, z + b], [x - a, z + b]], y, y + ly, c, top) }
-  wheel(x, z, r, w) { const n = 8, line = Array.from({ length: n }, (_, i) => [x + Math.cos((i + 0.5) / n * 6.283) * r, r + Math.sin((i + 0.5) / n * 6.283) * r]); return this.prism(line, z - w / 2, z + w / 2, this.dark, this.dark, 1, ([u, h, v]) => [u, v, h]) }
-  done() {
-    const g = new BufferGeometry()
-    g.setAttribute("position", new Float32BufferAttribute(this.pos, 3)); g.setAttribute("normal", new Float32BufferAttribute(this.nor, 3)); g.setAttribute("color", new Float32BufferAttribute(this.col, 3))
-    return g
-  }
+  return m
 }
+const BOX = ["#1d5f98", "#c9482c", "#e0a52f", "#2c7d68", "#cfd5d9", "#7c2c38", "#26425f", "#8a949b", "#2f8fb5", "#b5622f"], rnd = (i) => { const v = Math.sin(i * 127.1 + 31.7) * 43758.5453; return v - Math.floor(v) }
 
-const HULL = [[-4.9, -0.95], [3, -1.15], [4.3, -0.72], [5, 0], [4.3, 0.72], [3, 1.15], [-4.9, 0.95]]
-const hull = (b, c, high) => b.prism(HULL, 0, 0.32, c.keel, c.keel, 0.9).prism(HULL, 0.32, high, c.body, c.deck)
-const DRAW = {
-  ship(b, c) {
-    hull(b, c, 1.25)
-    for (const x of [-2.15, -0.45, 1.25, 2.85]) b.box(x, 1.25, 0, 1.35, 0.5, 1.5, c.edge, c.load)
-    for (const x of [-1.3, 0.4, 2.05]) b.box(x, 1.25, 0, 0.16, 1.5, 0.16, c.mast)
-    b.box(-3.95, 1.25, 0, 1.15, 1.7, 1.8, c.white).box(-3.95, 2.3, 0, 1.2, 0.36, 1.86, c.glass).box(-4.35, 2.95, 0, 0.5, 0.65, 0.6, c.mark)
-  },
-  box(b, c) {
-    hull(b, c, 1.1)
-    const TALL = [[2, 3, 2], [3, 3, 2], [3, 2, 3], [2, 3, 3], [1, 2, 2]], tones = [c.load, c.edge, c.pale, c.load, c.mark]
-    TALL.forEach((row, i) => row.forEach((n, j) => { for (let t = 0; t < n; t++) { const k = tones[(i * 2 + j * 3 + t) % tones.length]; b.box(-2.35 + i * 1.3, 1.1 + t * 0.62, (j - 1) * 0.7, 1.2, 0.58, 0.64, k) } }))
-    b.box(-3.95, 1.1, 0, 0.95, 2.5, 1.9, c.white).box(-3.95, 2.9, 0, 1, 0.36, 1.96, c.glass).box(-4.55, 1.1, 0, 0.4, 2, 0.6, c.mark)
-  },
-  truck(b, c) {
-    b.box(-0.4, 0.75, 0, 8.6, 0.35, 1.7, c.dark)
-    b.box(-1.35, 1.1, 0, 7.1, 3, 2.5, c.load, c.load).box(-1.35, 1.1, 0, 7.16, 0.4, 2.56, c.edge)
-    b.box(3.35, 0.7, 0, 1.5, 2.9, 2.3, c.mark).prism([[4.1, -1.15], [4.95, -1.05], [4.95, 1.05], [4.1, 1.15]], 0.7, 2.1, c.mark).prism([[4.1, -1.1], [4.55, -1], [4.55, 1], [4.1, 1.1]], 2.1, 3.2, c.glass)
-    for (const x of [-4.2, -3, 0.9, 3.7]) for (const z of [-1, 1]) b.wheel(x, z, 0.62, 0.5)
-  },
-  rail(b, c) {
-    for (const x of [-3.55, -0.35]) { b.box(x, 0.6, 0, 2.95, 0.35, 1.8, c.dark).box(x, 0.95, 0, 2.8, 1.5, 1.9, c.edge, c.load); for (const q of [-0.9, 0.9]) for (const z of [-0.8, 0.8]) b.wheel(x + q, z, 0.42, 0.3) }
-    b.box(2.55, 0.6, 0, 2.5, 0.3, 1.8, c.dark).box(2.3, 0.9, 0, 2.3, 2.1, 1.95, c.mark).prism([[3.45, -0.97], [4.95, -0.6], [4.95, 0.6], [3.45, 0.97]], 0.75, 2, c.mark).prism([[3.45, -0.95], [4.3, -0.7], [4.3, 0.7], [3.45, 0.95]], 2, 2.9, c.glass).box(2.3, 1.55, 0, 2.34, 0.3, 2, c.white)
-    for (const x of [1.7, 3.3]) for (const z of [-0.8, 0.8]) b.wheel(x, z, 0.42, 0.3)
-  },
-  air(b, c) {
-    const R = [[-5, 0.1, 0.45], [-3.4, 0.46, 0.2], [-1.6, 0.66, 0], [2.8, 0.66, 0], [4.2, 0.46, -0.06], [5, 0.12, -0.14]], N = 8, ring = ([x, r, y]) => Array.from({ length: N }, (_, i) => [x, 1.1 + y + Math.sin((i + 0.5) / N * 6.283) * r, Math.cos((i + 0.5) / N * 6.283) * r])
-    for (let i = 0; i < R.length - 1; i++) { const p = ring(R[i]), q = ring(R[i + 1]); b.part([p, q, ...p.map((_, j) => { const n = (j + 1) % N; return [p[j], p[n], q[n], q[j]] })], i === 4 ? c.glass : c.white) }
-    for (const s of [-1, 1]) {
-      b.prism([[1.5, 0.4 * s], [-0.9, 4.6 * s], [-1.9, 4.6 * s], [-1, 0.4 * s]], 0.92, 1.1, c.edge, c.pale)
-      b.prism([[-3.5, 0.2 * s], [-4.5, 1.7 * s], [-5, 1.7 * s], [-4.6, 0.2 * s]], 1.35, 1.47, c.edge, c.pale)
-      b.box(0.55, 0.45, 1.75 * s, 1.2, 0.5, 0.55, c.load)
-    }
-    b.prism([[-3.1, 1.5], [-4.5, 3.3], [-5.2, 3.3], [-4.8, 1.5]], -0.09, 0.09, c.load, c.load, 1, ([u, h, v]) => [u, v, h])
-  },
+// ── gemiler ──
+function hull(K, { L, B, H, T0, top, bottom, deck, bulb = 1 }) { // T0: su çekimi
+  const N = K.lite ? 26 : 64, M = K.lite ? 12 : 26, plan = (u) => (u > 0.72 ? Math.max(0, 1 - ((u - 0.72) / 0.28) ** 2.3) : u < 0.16 ? 0.72 + 0.28 * Math.sin(((u / 0.16) * Math.PI) / 2) : 1), sheer = (u) => H + (u > 0.8 ? ((u - 0.8) / 0.2) ** 1.6 * H * 0.34 : 0) + (u < 0.08 ? 0.03 : 0)
+  const sec = (u) => { const q = [], b = (B / 2) * plan(u), h = sheer(u), fl = u > 0.74 ? (u - 0.74) / 0.26 : 0, st = u < 0.16 ? 1 - u / 0.16 : 0, base = st * st * T0 * 0.95, n = 0.28 + fl * 1.1 + st * 0.5; for (let j = 0; j <= M; j++) { const t = (j / M) * 2 - 1, a = Math.abs(t), th = (Math.min(1, a / 0.42) * Math.PI) / 2, low = a <= 0.42, z = low ? Math.sin(th) ** n : 1, y = low ? base + (T0 * 0.8 - base) * (1 - Math.cos(th) ** n) : T0 * 0.8 + ((a - 0.42) / 0.58) * (h - T0 * 0.8), v = y / h, nar = fl ? 1 - fl * 0.55 * Math.max(0, 1 - v) ** 1.3 : 1, rake = fl ** 1.5 * (v - 0.45) * L * 0.055; q.push([(u - 0.5) * L + rake, y, Math.sign(t) * b * z * nar]) } return q }
+  K.loft(top, S.sac, Array.from({ length: N + 1 }, (_, i) => sec(Math.min(0.9995, i / N))), { caps: false, open: true, paint: (u, t, p) => (p[1] < T0 + 0.005 ? bottom : p[1] < T0 + 0.075 ? "#eef1f3" : top) }); K.loft(top, S.boya, [sec(0), sec(0).map((p) => [p[0] - 0.001, p[1], p[2] * 0.999])])
+  const D = []; for (let i = 0; i < N; i++) { const a = sec(Math.min(0.999, i / N)), b = sec(Math.min(0.999, (i + 1) / N)), e = 0.11, A = [a[0], a[M]], C = [b[0], b[M]], f = (p) => [p[0], p[1] - e, p[2] * 0.985]; D.push(...f(A[0]), ...f(C[0]), ...f(A[1]), ...f(A[1]), ...f(C[0]), ...f(C[1])) } const d = new T.BufferGeometry(); d.setAttribute("position", new T.Float32BufferAttribute(D, 3)); d.computeVertexNormals(); K.put(d, deck, S.mat)
+  if (bulb) { const g = new T.SphereGeometry(1, 20, 14); g.scale(L * 0.035, T0 * 0.36, B * 0.1); K.put(g, bottom, S.boya, new T.Matrix4().makeTranslation(L * 0.475, T0 * 0.5, 0)) } return { deckAt: (u) => sheer(u) - 0.11, half: (u) => (B / 2) * plan(u) }
 }
-
-const made = new Map()
-/** tones: { body, deck, mark, paper, keel } (#rrggbb) · load: yükün rengi · ghost: aracı henüz belli değil, soluk durur */
-export function modelOf(mode, load, tones, ghost) {
-  const key = [mode, load, ghost, Object.values(tones).join()].join("|")
-  if (made.has(key)) return made.get(key)
-  const t = Object.fromEntries(Object.entries(tones).map(([k, v]) => [k, hex(v)])), l = hex(load), black = [0.05, 0.07, 0.1], white = [1, 1, 1]
-  let c = { ...t, load: mix(l, white, 0.06), edge: mix(l, black, 0.2), pale: mix(l, white, 0.55), dark: [0.16, 0.19, 0.23], white: [0.97, 0.98, 0.99], glass: [0.17, 0.25, 0.34], mast: [0.91, 0.7, 0.28] }
-  if (ghost) c = Object.fromEntries(Object.entries(c).map(([k, v]) => [k, mix(v, t.paper, 0.68)]))
-  const b = new Build()
-  b.dark = c.dark
-  DRAW[mode](b, c)
-  const g = b.done()
-  made.set(key, g)
-  return g
+function tower(K, x, y, B, { levels = 5, len = 1.05, wing = 1 } = {}) { // yaşam mahalli: pencere sıraları, kanatlı köprü üstü, direk
+  const W = "#f2f4f5", w = B * 0.78, h = 0.27, H = levels * h; K.box(W, S.boya, len, H, w, x, y, 0, 0.03)
+  for (let i = 0; i < levels; i++) { K.box("#d5dadd", S.boya, len + 0.16, 0.022, w + 0.16, x - 0.02, y + (i + 1) * h - 0.02, 0); const yy = y + i * h + 0.1; for (let k = 0; k < 8; k++) K.box("#17242f", S.cam, 0.012, 0.085, (w / 8) * 0.56, x + len / 2 + 0.002, yy, -w / 2 + (w / 8) * (k + 0.5)); for (const s of [1, -1]) for (let k = 0; k < 4; k++) K.box("#17242f", S.cam, 0.13, 0.085, 0.012, x - len / 2 + (len / 4) * (k + 0.5), yy, s * (w / 2 + 0.002)) }
+  const b = y + H, bw = wing ? B * 1.04 : w * 1.02; K.box(W, S.boya, 0.5, 0.07, bw, x + 0.2, b, 0, 0.02); K.side("#14212c", S.cam, [[x - 0.34, b + 0.06], [x + 0.5, b + 0.06], [x + 0.6, b + 0.25], [x - 0.34, b + 0.25]], w * 0.98, { b: 0.02, round: 0.02, seg: 1 }); for (let k = 0; k <= 9; k++) K.rod(W, S.boya, [x + 0.505, b + 0.06, -w / 2 + (w / 9) * k], [x + 0.605, b + 0.25, -w / 2 + (w / 9) * k], 0.009, 4); K.box(W, S.boya, 1.04, 0.07, w * 1.04, x + 0.12, b + 0.25, 0, 0.03)
+  if (wing) for (const s of [1, -1]) K.box(W, S.boya, 0.5, 0.17, 0.05, x + 0.2, b + 0.05, s * (bw / 2 - 0.02), 0.01)
+  const m = b + 0.32; K.rod(W, S.boya, [x - 0.1, m, 0], [x - 0.1, m + 0.62, 0], 0.035, 8); K.rod(W, S.boya, [x - 0.1, m + 0.42, -0.3], [x - 0.1, m + 0.42, 0.3], 0.014); K.box("#d9dee1", S.metal, 0.06, 0.05, 0.56, x - 0.02, m + 0.5, 0, 0.01); const dome = new T.SphereGeometry(0.1, 14, 10); for (const s of [1, -1]) K.put(dome.clone(), W, S.boya, new T.Matrix4().makeTranslation(x - 0.25, m + 0.09, s * 0.36)); return b
 }
-/** Taşıtın boyu (gemi 1): tır gemiden küçük durur ama seçilir */
-export const LONG = { ship: 1, box: 1.04, truck: 0.74, rail: 0.92, air: 0.9 }
+const rail = (K, a, b, h = 0.13) => { const n = Math.max(2, Math.round(Math.hypot(b[0] - a[0], b[2] - a[2]) / 0.34)); for (let i = 0; i <= n; i++) { const p = a.map((v, k) => v + ((b[k] - v) * i) / n); K.rod("#dfe4e7", S.boya, p, [p[0], p[1] + h, p[2]], 0.007, 3) } for (const k of [0.55, 1]) K.rod("#dfe4e7", S.boya, [a[0], a[1] + h * k, a[2]], [b[0], b[1] + h * k, b[2]], 0.007, 3) }
+function bulkGeo(lite, { hullC = "@1", hatch = "@2", deckC = "#7b3b30", crane = "#d9a441", belly = "#8a352c" } = {}) {
+  const K = new Kit(lite), L = 15, B = 2.45, H = 1.62, T0 = 0.52, h = hull(K, { L, B, H, T0, top: hullC, bottom: belly, deck: deckC }), y = H - 0.11
+  for (let i = 0; i < 5; i++) { const x = -3.15 + i * 2.06, w = i === 4 ? B * 0.52 : B * 0.6; K.box("#5d3029", S.boya, 1.5, 0.19, w, x, y, 0, 0.015); for (const s of [-1, 1]) { K.box(hatch, S.boya, 0.71, 0.085, w * 1.03, x + s * 0.365, y + 0.19, 0, 0.02); for (let k = 0; k < 3; k++) K.box(hatch, S.boya, 0.035, 0.045, w * 0.98, x + s * 0.365 - 0.22 + k * 0.22, y + 0.265, 0) } for (const s of [1, -1]) { K.rod("#c7a04a", S.boya, [x - 0.85, y + 0.14, s * (w / 2 + 0.16)], [x + 0.85, y + 0.14, s * (w / 2 + 0.16)], 0.014) } }
+  for (let i = 0; i < 4; i++) { const x = -2.12 + i * 2.06, Y = crane; K.cyl("#e9edef", S.boya, 0.15, 0.72, x, y, 0, 0.13); K.cyl(Y, S.boya, 0.19, 0.07, x, y + 0.72, 0); K.side(Y, S.boya, [[x - 0.2, y + 0.79], [x + 0.17, y + 0.79], [x + 0.17, y + 1.18], [x - 0.02, y + 1.46], [x - 0.2, y + 1.46]], 0.34, { b: 0.02, round: 0.05, seg: 1 }); K.box("#17242f", S.cam, 0.12, 0.16, 0.14, x + 0.18, y + 0.9, 0.16, 0.01)
+    const P = (t, s, q) => [x + 0.16 + t * 1.42, y + 0.92 + t * 0.12 + q * (0.1 * (1 - t * 0.5)), s * (0.11 - t * 0.05)]; for (const s of [1, -1]) for (const q of [0, 1]) K.rod(Y, S.boya, P(0, s, q), P(1, s, q), 0.014, 4); for (let t = 0; t < 8; t++) for (const s of [1, -1]) { K.rod(Y, S.boya, P(t / 8, s, t % 2), P((t + 1) / 8, s, (t + 1) % 2), 0.009, 3); K.rod(Y, S.boya, P(t / 8, 1, 1), P(t / 8, -1, 1), 0.008, 3) } for (const s of [0.05, -0.05]) K.rod("#2a343c", S.mat, [x - 0.02, y + 1.45, s], P(0.98, s * 12, 1), 0.006, 3); K.rod("#2a343c", S.mat, P(0.98, 0, 0), [x + 1.55, y + 0.5, 0], 0.006, 3) }
+  const tx = -5.55, b = tower(K, tx, y, B); K.side(hullC, S.boya, [[tx - 1.42, y], [tx - 0.72, y], [tx - 0.78, y + 1.62], [tx - 1.36, y + 1.62]], 0.7, { b: 0.05, round: 0.08 }); K.box("#18b6d9", S.boya, 0.63, 0.24, 0.72, tx - 1.07, y + 1.05, 0, 0.03); for (const z of [-0.12, 0.12]) K.cyl("#20292f", S.metal, 0.06, 0.24, tx - 1.1, y + 1.6, z, 0.06, 12)
+  const lb = new T.CapsuleGeometry(0.13, 0.42, 6, 12); K.put(lb, "#e8662a", S.boya, new T.Matrix4().compose(V(-7.02, y + 0.5, 0), new T.Quaternion().setFromEuler(new T.Euler(0, 0, Math.PI / 2 + 0.5)), V(1, 1, 1))); K.rod("#e9edef", S.boya, [-7.25, y + 0.28, 0.14], [-6.7, y + 0.6, 0.14], 0.02); K.rod("#e9edef", S.boya, [-7.25, y + 0.28, -0.14], [-6.7, y + 0.6, -0.14], 0.02)
+  K.cyl("#e9edef", S.boya, 0.05, 1.05, 6.45, h.deckAt(0.93), 0, 0.03, 10); for (const s of [1, -1]) { K.cyl("#4b545b", S.metal, 0.1, 0.2, 6.15, h.deckAt(0.91), s * 0.28, 0.1, 12); rail(K, [-4.6, y + 0.1, s * (B / 2 - 0.05)], [3.2, y + 0.1, s * (B / 2 - 0.05)]); K.box("#2a343c", S.metal, 0.2, 0.26, 0.05, 6.35, H * 0.9, s * 0.52, 0.02, s * 0.5) }
+  return K.done(L, -T0)
+}
+function boxshipGeo(lite, { hullC = "@1", belly = "#8a352c", seed = 5 } = {}) {
+  const K = new Kit(lite), L = 20, B = 2.9, H = 1.75, T0 = 0.6, h = hull(K, { L, B, H, T0, top: hullC, bottom: belly, deck: "#59646c" }), y = H - 0.02, bays = []; for (let i = 0; i < 17; i++) { const x = -8.3 + i * 0.99; if (i === 3 || i === 11) continue; bays.push(x) }
+  const cw = 0.268, ch = 0.262, cl = 0.9; bays.forEach((x, i) => { const u = x / L + 0.5, half = Math.min(5, Math.max(2, Math.floor((h.half(u + 0.02) * 0.985 - cw / 2) / cw))), tiers = x > 6 ? 3 : x < -7 ? 4 : 5 + (rnd(i + seed) > 0.55 ? 1 : 0), top = (j) => tiers - (rnd(i * 17 + j * 3 + seed) > 0.74 ? 1 : 0) - (rnd(i * 29 + j * 7 + seed) > 0.93 ? 1 : 0), hh = []; for (let j = -half; j <= half; j++) hh[j + half] = top(j)
+    for (let j = -half; j <= half; j++) for (let k = 0; k < hh[j + half]; k++) { const inner = k < hh[j + half] - 1 && Math.abs(j) < half && (hh[j + half - 1] ?? 0) > k && (hh[j + half + 1] ?? 0) > k; if (inner && k > 0) continue; K.box(rnd(i * 31 + j * 17 + k * 11 + seed) > 0.8 ? "@2" : BOX[Math.floor(rnd(i * 97 + j * 13 + k * 7 + seed) * BOX.length)], S.kont, cl, ch * 0.965, cw * 0.95, x, y + k * ch, j * cw) }
+    if (i < bays.length - 1) { const X = x + 0.495, z = half * cw + cw * 0.45; for (const s of [1, -1]) K.rod("#7f8a92", S.boya, [X, y, s * z], [X, y + ch * 3.4, s * z], 0.022, 4); for (const q of [1.05, 2.05, 3.05]) K.box("#7f8a92", S.boya, 0.05, 0.03, z * 2, X, y + ch * q, 0) } })
+  tower(K, 2.6, y, B, { levels: 7, len: 0.72 }); K.box("#f2f4f5", S.boya, 0.72, 1.5, B * 0.5, -5.32, y, 0, 0.04); K.side(hullC, S.boya, [[-5.72, y + 1.3], [-4.98, y + 1.3], [-5.04, y + 2.2], [-5.68, y + 2.2]], 0.86, { b: 0.05, round: 0.08 }); K.box("#18b6d9", S.boya, 0.68, 0.22, 0.88, -5.35, y + 1.78, 0, 0.03); for (const z of [-0.2, 0, 0.2]) K.cyl("#20292f", S.metal, 0.07, 0.2, -5.36, y + 2.18, z, 0.07, 12)
+  K.cyl("#e9edef", S.boya, 0.05, 1.0, 9.0, h.deckAt(0.95), 0, 0.03, 10); for (const s of [1, -1]) K.box("#2a343c", S.metal, 0.22, 0.28, 0.05, 8.75, H * 0.95, s * 0.55, 0.02, s * 0.5); return K.done(L, -T0)
+}
+// ── tır ──
+function wheel(K, x, z, r = 0.5, w = 0.3) { if (K.lite) return K.put(new T.CylinderGeometry(r, r, w, 12), "#171c20", S.lastik, new T.Matrix4().compose(V(x, r, z), new T.Quaternion().setFromEuler(new T.Euler(Math.PI / 2, 0, 0)), V(1, 1, 1))); const t = new T.TorusGeometry(r * 0.8, r * 0.235, 10, 26); t.scale(1, 1, w / (r * 0.47)); K.put(t, "#171c20", S.lastik, new T.Matrix4().makeTranslation(x, r, z)); const m = (q, l, c, s, dz = 0) => K.put(new T.CylinderGeometry(q, q, l, 20), c, s, new T.Matrix4().compose(V(x, r, z + dz), new T.Quaternion().setFromEuler(new T.Euler(Math.PI / 2, 0, 0)), V(1, 1, 1))); m(r * 0.62, w * 0.72, "#c4cbd0", S.metal); m(r * 0.26, w * 0.96, "#8d979e", S.metal) }
+function truckGeo(lite, { cab = "@1", body = "#f1f3f4", stripe = "@2" } = {}) {
+  const K = new Kit(lite), g = "#2b343b", x0 = 4.3
+  K.box(g, S.mat, 13.6, 0.24, 0.9, -1.3, 0.86, 0); K.side(cab, S.boya, [[x0, 0.55, 0.12], [x0 + 2.16, 0.5, 0.2], [x0 + 2.26, 1.75, 0.3], [x0 + 1.98, 3.02, 0.25], [x0 + 1.5, 3.72, 0.5], [x0 + 0.2, 4.0, 0.25], [x0, 3.9, 0.1]], 2.5, { b: 0.12, seg: 4 })
+  K.side("#101a22", S.cam, [[x0 + 2.13, 1.98], [x0 + 2.24, 1.98], [x0 + 2.02, 2.98], [x0 + 1.9, 2.98]], 2.28, { b: 0.03, round: 0.03, seg: 1 }); for (const s of [1, -1]) { K.side("#101a22", S.cam, [[x0 + 1.05, 2.02], [x0 + 1.98, 1.98], [x0 + 1.84, 2.82], [x0 + 1.05, 2.82]], 0.03, { b: 0.008, round: 0.1, seg: 1 }); K.g[K.g.length - 1].translate(0, 0, s * 1.245); K.box(g, S.mat, 0.16, 0.72, 0.24, x0 + 2.14, 2.05, s * 1.46, 0.05); K.rod(g, S.mat, [x0 + 1.95, 2.85, s * 1.2], [x0 + 2.12, 2.75, s * 1.44], 0.035); K.box("#fff3cf", S.isik, 0.05, 0.2, 0.46, x0 + 2.23, 0.86, s * 0.92, 0.02); K.box(g, S.mat, 1.5, 0.2, 0.08, x0 + 0.95, 0.62, s * 1.24, 0.02); K.box("#b9c1c7", S.metal, 1.25, 0.6, 0.5, 2.85, 0.56, s * 0.9, 0.16); K.box(g, S.mat, 5.2, 0.5, 0.06, -1.7, 0.72, s * 1.16, 0.02) }
+  K.box("#182229", S.mat, 0.06, 0.62, 1.5, x0 + 2.235, 1.18, 0, 0.02); for (let i = 0; i < 4; i++) K.box("#b9c1c7", S.metal, 0.08, 0.035, 1.5, x0 + 2.24, 1.24 + i * 0.14, 0); K.box("#232c33", S.mat, 0.16, 0.32, 2.5, x0 + 2.2, 0.42, 0, 0.05); K.box("#fff3cf", S.isik, 0.04, 0.05, 1.5, x0 + 1.66, 3.58, 0)
+  K.box(body, S.branda, 11.9, 2.72, 2.5, -2.1, 1.22, 0, 0.05); K.box("#cdd4d9", S.metal, 11.94, 0.14, 2.54, -2.1, 1.14, 0, 0.02); K.box("#e8ecee", S.boya, 11.94, 0.1, 2.54, -2.1, 3.88, 0, 0.02); K.box(stripe, S.boya, 11.92, 0.34, 2.515, -2.1, 1.42, 0); K.box("#cdd4d9", S.metal, 0.06, 2.5, 0.05, -8.07, 1.3, 0); for (const s of [1, -1]) { K.box("#e03a2c", S.isik, 0.04, 0.16, 0.34, -8.08, 0.98, s * 0.98); for (const x of [5.55, 2.0, 1.0 - 0.15]) wheel(K, x, s * 1.02); for (const x of [-4.4, -5.6, -6.8]) wheel(K, x, s * 1.02) } return K.done(14.6)
+}
+// ── tren ──
+function trainGeo(lite, { c = "@1", n = 3 } = {}) {
+  const K = new Kit(lite), dark = "#242d34", bogie = (x) => { K.box(dark, S.mat, 2.3, 0.42, 2.1, x, 0.5, 0, 0.1); for (const d of [-0.75, 0.75]) for (const s of [1, -1]) K.put(new T.CylinderGeometry(0.46, 0.46, 0.14, 22), "#7d878e", S.metal, new T.Matrix4().compose(V(x + d, 0.46, s * 0.8), new T.Quaternion().setFromEuler(new T.Euler(Math.PI / 2, 0, 0)), V(1, 1, 1))) }, X = 13
+  K.side(c, S.boya, [[X - 9, 0.95, 0.1], [X - 0.1, 0.95, 0.3], [X + 0.25, 1.9, 0.5], [X - 0.75, 3.65, 0.7], [X - 1.6, 3.95, 0.4], [X - 7.6, 3.95, 0.4], [X - 8.4, 3.65, 0.7], [X - 9.3, 1.9, 0.5]], 2.8, { b: 0.16, seg: 4 }); K.box("#f1f3f4", S.boya, 8.9, 0.3, 2.815, X - 4.55, 1.5, 0); for (const [a, b] of [[X + 0.06, X - 0.62]]) K.side("#101a22", S.cam, [[a - 0.02, 2.35], [a + 0.1, 2.35], [b + 0.08, 3.5], [b - 0.06, 3.5]], 2.3, { b: 0.03, round: 0.03, seg: 1 })
+  for (const s of [1, -1]) { K.box("#101a22", S.cam, 0.9, 0.66, 0.02, X - 1.75, 2.5, s * 1.402, 0.01); for (let i = 0; i < 3; i++) K.box("#9aa6ad", S.kont, 1.5, 0.62, 0.02, X - 3.5 - i * 1.75, 2.55, s * 1.402, 0.01); K.box("#101a22", S.boya, 0.03, 1.9, 0.02, X - 2.35, 1.5, s * 1.402); K.box("#e9b949", S.boya, 8.4, 0.09, 0.02, X - 4.6, 1.36, s * 1.404); K.box("#fff3cf", S.isik, 0.06, 0.2, 0.34, X + 0.14, 1.62, s * 0.86, 0.02) } K.box("#fff3cf", S.isik, 0.06, 0.14, 0.34, X - 0.93, 3.66, 0, 0.02); K.box("#7f8a92", S.metal, 4.6, 0.22, 1.4, X - 4.6, 3.94, 0, 0.04)
+  for (const s of [1, -1]) { K.rod("#3b464e", S.metal, [X - 6.6, 4.1, s * 0.4], [X - 5.7, 4.75, s * 0.3], 0.03); K.rod("#3b464e", S.metal, [X - 5.7, 4.75, s * 0.3], [X - 6.5, 5.3, s * 0.3], 0.03) } K.rod("#3b464e", S.metal, [X - 6.5, 5.3, -0.9], [X - 6.5, 5.3, 0.9], 0.04); bogie(X - 1.9); bogie(X - 7.1); K.box(dark, S.mat, 8.6, 0.24, 2.2, X - 4.55, 0.82, 0)
+  for (let i = 0; i < n; i++) { const x = X - 15.6 - i * 12; K.box(dark, S.mat, 11.4, 0.22, 2.2, x, 1.02, 0); K.box("#56616a", S.boya, 10.8, 0.28, 0.5, x, 0.76, 0); bogie(x - 4.1); bogie(x + 4.1); const two = i % 2; for (const d of two ? [-2.72, 2.72] : [0]) K.box(i === 0 || d > 0 ? "@2" : BOX[(i * 3 + 1) % BOX.length], S.kont, two ? 5.3 : 10.9, 2.55, 2.42, x + d, 1.25, 0, 0.03) } const w = 9.3 + 2.8 + n * 12, g = mergeGeometries(K.g); g.translate(w / 2 - X - 0.3, 0, 0); g.scale(1 / w, 1 / w, 1 / w); g.computeBoundingSphere(); return g
+}
+// ── uçak ──
+function planeGeo(lite, { tail = "@1", belly = "#c9d1d7" } = {}) {
+  const K = new Kit(lite), L = 62, R = 3.1, N = lite ? 34 : 96, M = lite ? 16 : 40, ease = (t) => Math.sqrt(Math.max(0, 1 - (1 - t) ** 2)), sec = (u) => { const f = u > 0.86 ? ease(1 - (u - 0.86) / 0.14) ** 1.12 : u < 0.36 ? 0.1 + 0.9 * Math.sin(((u / 0.36) * Math.PI) / 2) ** 0.95 : 1, c = u > 0.86 ? ((u - 0.86) / 0.14) ** 2 * R * -0.3 : u < 0.36 ? (1 - u / 0.36) ** 1.7 * R * 0.78 : 0; return Array.from({ length: M }, (_, j) => { const a = (j / M) * Math.PI * 2; return [(u - 0.5) * L, c + Math.cos(a) * R * f, Math.sin(a) * R * f] }) }
+  K.loft("#f6f8f9", S.ucak, Array.from({ length: N + 1 }, (_, i) => sec(Math.min(0.9996, 1 - (1 - i / N) ** 1.0))), { paint: (u, t, p) => { const a = t * 2 * Math.PI, d = Math.cos(a); return d < -0.55 ? belly : "#f6f8f9" } })
+  const foil = (x, y, z, ch, th, up = 0) => Array.from({ length: 20 }, (_, j) => { const a = (j / 20) * Math.PI * 2, c = (1 - Math.cos(a)) / 2, t = Math.sign(Math.sin(a)) * th * ch * 2.1 * (0.2969 * Math.sqrt(c) - 0.126 * c - 0.3516 * c * c + 0.2843 * c ** 3 - 0.1036 * c ** 4) * 2.2, n = up; return [x - c * ch, y + t * Math.cos(n), z + (t * Math.sin(n))] }), W = { r: 0.34 }
+  for (const s of [1, -1]) { const secs = [[11, -1.6, 2.2, 13, 0.12], [5.6, -1.1, 9.5, 8.2, 0.11], [-5.5, 0.7, 28.5, 3.1, 0.09], [-6.6, 1.2, 30.1, 2.4, 0.08]].map((q) => foil(q[0], q[1], s * q[2], q[3], q[4])); secs.push(foil(-8.6, 3.9, s * 31.1, 1.3, 0.07, s * 1.2)); K.loft("#e6ebee", W, s > 0 ? secs.slice().reverse() : secs, { paint: (u, t, p) => (Math.abs(p[2]) > 30.5 ? tail : "#e6ebee") })
+    const st = [[-22.5, 1.5, 0.8, 7.2, 0.1], [-29, 2.5, 11.2, 2.6, 0.08]].map((q) => foil(q[0], q[1], s * q[2], q[3], q[4])); K.loft("#e6ebee", W, s > 0 ? st.slice().reverse() : st)
+    const E = (pts, c, sf) => K.put(new T.LatheGeometry(pts.map((p) => new T.Vector2(...p)), 30), c, sf, new T.Matrix4().compose(V(5.4, -3.5, s * 9.8), new T.Quaternion().setFromEuler(new T.Euler(0, 0, -Math.PI / 2)), V(1, 1, 1))); E([[1.62, 3.5], [1.86, 3.3], [1.98, 2], [1.9, -1], [1.42, -3.4]], "#f0f3f5", { r: 0.3 }); E([[1.62, 3.5], [1.72, 3.56], [1.86, 3.3]], "#c9d0d5", S.metal); E([[1.6, 3.5], [1.55, 2.2], [0, 2.2]], "#1a2228", S.metal); E([[0, 3.2], [0.34, 2.5], [0.5, 2.2]], "#c9d0d5", S.metal); E([[1.3, -3.3], [0.95, -4.6], [0.4, -5.2]], "#59646c", S.metal); K.side("#e6ebee", W, [[8.2, -1.7], [1.2, -1.4], [0.8, -2.2], [6.6, -2.5]], 0.5, { b: 0.1, round: 0.2, seg: 1 }); K.g[K.g.length - 1].translate(0, 0, s * 9.6) }
+  const fin = [[-19, 2.4, 9.6, 0.1], [-27.6, 12.4, 3.4, 0.08]].map(([x, y, ch, th]) => foil(x, 0, 0, ch, th).map((p) => [p[0], y, p[1]])); K.loft(tail, W, fin); K.box(belly, W, 15, 1.6, 4.4, 3.5, -3.5, 0, 0.75); const g = K.done(L, 0); return g
+}
+const MAKE = { ship: bulkGeo, box: boxshipGeo, truck: truckGeo, rail: trainGeo, air: planeGeo }, made = new Map()
+/** Örgü bir kez kurulur. lite: uzaktan bakış, küçük parçalar yok */
+export function geoOf(mode, lite) { const k = `${mode}${lite ? "-" : ""}`; if (!made.has(k)) made.set(k, MAKE[mode](lite)); return made.get(k) }
+/** Taşıtın kendi rengi, kimliğinden: aynı gemi her yerde aynı renk */
+export const COATS = { ship: ["#16324c", "#1f4a3c", "#6e2430", "#3b4650"], box: ["#0f4c5c", "#27466b", "#5b2430", "#2f3a44"], truck: ["#d6452b", "#1b6fc2", "#12806f"], rail: ["#14596e", "#9c2f2a"], air: ["#1276c4", "#c23a34", "#14806a"] }
+export function studio(gl, k = 1) { // yumuşak kutu ışıklar: parlak yüzeyde temiz yansıma
+  const s = new T.Scene(), b = (c, i, w, h, x, y, z) => { const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ color: new T.Color(c).multiplyScalar(i), side: T.DoubleSide })); m.position.set(x, y, z); m.lookAt(0, 0, 0); s.add(m) }; s.background = new T.Color("#c3ced8").multiplyScalar(0.62 * k); b("#ffffff", 5 * k, 9, 5, -6, 8, 3); b("#eaf4ff", 2.6 * k, 5, 10, 9, 4, -5); b("#fff4e6", 2 * k, 12, 2, 0, 3.4, 11); b("#6f7f8c", 0.5, 40, 40, 0, -7, 0); const p = new T.PMREMGenerator(gl), t = p.fromScene(s, 0.03).texture; p.dispose(); return t
+}

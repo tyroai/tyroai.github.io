@@ -22,21 +22,19 @@ const Go = ({ children, onClick }) => <More icon={ArrowRight01Icon} onClick={onC
 const Nothing = ({ children }) => <p className="fw-bos">{children}</p>
 
 /** tip: üstteki öneri; onun işi listede ikinci kez durmaz */
-export function Dash({ rows, open, go, sift, tip }) {
+export function Dash({ rows, open, go, sift, tip, event, onEvent, lens }) {
   const w = useWatch(), live = useMemo(() => rows.filter((s) => s.stage !== "done"), [rows]), m = useMemo(() => totals(live), [live]), jump = (more) => go("gemiler", more)
   const jobs = jobsOf(w, rows, open), rest = jobs.filter((j) => j.id !== tip?.ship)
   const pl = sum(live, (s) => s.pl?.est), slips = slipHistory(true), good = slips.filter((d) => d <= 1).length / (slips.length || 1), late = live.filter(slipping).length
   return (
     <>
+      <Card className="p-harita" light="harita"><SeaMap ships={rows} onOpen={open} open={lens} event={event} onEvent={onEvent} onPlace={(port) => jump({ port })} /></Card>
       <div className="fw-kpis" data-light="rakam">
         <Kpi name={tx("Canlı sevkiyat", "Live shipments")} v={num(live.length)} note={tx(`${m.atSea} yolda, ${m.waiting} bekliyor`, `${m.atSea} on the way, ${m.waiting} waiting`)} onClick={() => jump({ stage: "canli" })} />
         <Kpi name={tx("Riskteki para", "Money at risk")} v={usd(m.total)} note={m.perDay ? tx(`bugün ${usd(m.perDay)} yanıyor`, `${usd(m.perDay)} burning today`) : tx("bugün yanan yok", "nothing burning today")} onClick={() => jump({ stage: "risk", sort: "risk" })} />
         <Kpi name={tx("Beklenen kâr", "Expected profit")} v={usd(pl)} note={tx(`bekleme sonrası ${usd(pl - m.total)}`, `${usd(pl - m.total)} after waiting`)} onClick={() => jump({ stage: "canli", sort: "pl" })} />
         <Kpi name={tx("Zamanında varış", "Arrivals on time")} v={pct(good)} note={late ? tx(`şimdi ${late} geciken var`, `${late} running late now`) : tx("şimdi geciken yok", "none running late")} tip={tx(`Son ${slips.length} sevkiyat`, `Last ${slips.length} shipments`)} onClick={() => jump({ stage: late ? "gec" : "canli", sort: "eta" })} />
       </div>
-      <Section className="p-harita" light="harita" name={tx("Yükler nerede?", "Where is everything?")} side={<Go onClick={() => go("zaman", {})}>{tx("Zaman çizelgesi", "Timeline")}</Go>}>
-        <Card><SeaMap ships={rows} onOpen={open} onPlace={(port) => jump({ port })} /></Card>
-      </Section>
       <Section light="isler" name={tx("Bugün seni isteyenler", "Needs you today")} side={jobs.length > 0 && <Go onClick={() => jump({ stage: "is" })}>{tx(`${jobs.length} işin hepsi`, `All ${jobs.length}`)}</Go>}>
         <div className="fv-altin">
           <Card className="td-isler"><Jobs list={rest} n={6} big /></Card>

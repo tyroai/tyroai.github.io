@@ -27,7 +27,7 @@ export const BARE = Object.fromEntries(KEYS.map((k) => [k, null]))
  */
 export function useLook() {
   const [p, set] = useSearchParams(), ids = ["pano", "gemiler", "zaman"], kept = view.use((v) => v.look), look = [p.get("view"), kept].find((x) => ids.includes(x)) ?? "pano"
-  const to = (id, more, replace) => set((q) => { const n = new URLSearchParams(q); n.set("view", id); n.delete("sort"); for (const [k, v] of Object.entries(more)) v ? n.set(k, v) : n.delete(k); return n }, { replace })
+  const to = (id, more, replace) => set((q) => { const n = new URLSearchParams(q); n.set("view", id); n.delete("sort"); n.delete("olay"); for (const [k, v] of Object.entries(more)) v ? n.set(k, v) : n.delete(k); return n }, { replace })
   return [look, (id, more) => {
     if (!more) { view.set({ look: id }); return to(id, {}, true) }
     if (!p.get("view")) to(look, {}, true) // geri dönünce hatırlanan değil, çıkılan görünüm açılsın

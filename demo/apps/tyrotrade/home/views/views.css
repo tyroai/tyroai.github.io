@@ -94,3 +94,6 @@
   .td-takvim { --ad: 11rem; max-height: none; } .td-t-satir .td-im { display: none; } .td-t-ic { min-width: 44rem; } .td-t-satir > button, .td-t-bas > span, .td-t-ic h4 { padding-left: var(--b3); } .td-zaman .fv-foot { flex-wrap: wrap; }
   .td-akis { box-shadow: none; border-radius: 0; margin: 0 -.875rem; overflow: visible; }
 }
+
+/* Pano haritayla açılır; rakamlar altında */
+.p-harita + .fw-kpis { margin-top: var(--b4); }

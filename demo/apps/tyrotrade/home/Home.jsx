@@ -62,6 +62,9 @@ function Scene() {
   const nav = useNavigate(), deep = useRef(0); deep.current = useLocation().state?.mercek ?? 0
   const open = useCallback((id) => set((p) => { const n = new URLSearchParams(p); n.set("v", id); return n }, { state: { mercek: deep.current + 1 } }), [set])
   const close = useCallback(() => (deep.current ? nav(-deep.current) : set((p) => { const n = new URLSearchParams(p); n.delete("v"); return n }, { replace: true })), [nav, set])
+  // Olay yeri de geçmişe yazılır: geri tuşu dünyaya döner; karardan karara geçiş yeni adım açmaz
+  const spot = params.get("olay"), event = look === "pano" ? w.byId[spot] : undefined, below = useLocation().state?.olay
+  const onEvent = useCallback((id) => { const put = (n) => { id ? n.set("olay", id) : n.delete("olay"); return n }; if (!id && below) nav(-1); else set((p) => put(new URLSearchParams(p)), id ? { state: { olay: spot ? below : 1 }, replace: Boolean(spot) } : { replace: true }) }, [nav, set, spot, below])
   const pool = useMemo(() => sifted(w.ships ?? [], sift, true), [w.ships, sift]), rows = useMemo(() => sifted(w.ships ?? [], sift), [w.ships, sift]), every = useMemo(() => sifted(w.ships ?? [], { ...sift, mode: null }), [w.ships, sift])
   const steps = useInsights(look), flow = view.use((v) => v.kind === "flow"), [tip, hint] = useTip(steps, look === "zaman" && flow ? "akis" : look, rows), jump = (more) => setLook("gemiler", { ...BARE, v: null, ...more })
   if (w.state !== "ready") return <Stage height="100%" className="th-stage"><Quiet /></Stage>
@@ -73,7 +76,7 @@ function Scene() {
         acts={<><Button kind="ghost" icon={HelpIcon} tip={tx("Nasıl okunur?", "How to read it")} aria-label={tx("Nasıl okunur?", "How to read it")} onClick={() => light(tourOf(w, look))} /><ExportShips rows={rows} /></>}
         bar={<SiftBar sift={sift} find={tx("Gemi, yer ya da alıcı", "Ship, place or buyer")} hits={hitsOf(w, open, sift)} picks={picksOf(w.ships)} end={<Modes ships={every} sift={sift} />}>{sift.stage && look !== "gemiler" && <Only onClear={() => sift.set({ stage: null })}>{stageName(sift.stage)}</Only>}</SiftBar>}
       >
-        {look === "pano" ? (rows.length ? <Dash rows={rows} open={open} go={setLook} sift={sift} tip={tip} /> : <None onClear={sift.clear} />) : look === "gemiler" ? <Ships rows={rows} pool={pool} sift={sift} sort={params.get("sort")} open={open} on={ship?.id} /> : <Time rows={rows} sift={sift} open={open} on={ship?.id} />}
+        {look === "pano" ? (rows.length ? <Dash rows={rows} open={open} go={setLook} sift={sift} tip={tip} event={event} onEvent={onEvent} lens={params.get("v")} /> : <None onClear={sift.clear} />) : look === "gemiler" ? <Ships rows={rows} pool={pool} sift={sift} sort={params.get("sort")} open={open} on={ship?.id} /> : <Time rows={rows} sift={sift} open={open} on={ship?.id} />}
       </Page>
       <Tyro look={look} steps={steps} />
       <Voyage ship={ship} onClose={close} onJump={jump} />

@@ -18,7 +18,7 @@ export const tourOf = (w, look = "pano") => {
   if (look === "zaman" && view.get().kind === "flow") return [...flowTour(w), LOOK()]
   if (look === "zaman") return [{ id: "rows", at: "cizelge", text: tx("Her satır bir sevkiyat; kırmızı, para yakan günler.", "Each row is a shipment. Red days burn money.") }, { id: "tools", at: "alet", text: tx("Grupla, aralığı değiştir ya da gemileri akış olarak gör.", "Group, change the range, or see the ships as a flow.") }, LOOK()]
   if (look === "gemiler") return [KIND(), SIFT(), { id: "list", at: "liste", text: tx("Satıra bas, sevkiyat yanda açılsın; düğme işi bitirir.", "Press a row to open the shipment. The button does the job.") }, LOOK()]
-  return [KIND(), { id: "map", at: "harita", text: tx("Her yük bugünkü yerinde. Kırmızı halka, yanan para.", "Every load where it is today. A red ring burns money.") }, { id: "day", at: "gun", text: tx("Günü sürükle, yükler o güne yürüsün.", "Drag the day. The loads move to it.") }, { id: "jobs", at: "isler", text: tx("Bugünün işleri; düğme işi burada bitirir.", "Today's jobs. The button finishes them here.") }, LOOK()]
+  return [KIND(), { id: "map", at: "harita", text: tx("Her yük bugünkü yerinde. Kırmızıya bas, yerine in, kararı orada ver.", "Every load where it is today. Press a red one to go there and decide.") }, { id: "day", at: "gun", text: tx("Günü sürükle, yükler o güne yürüsün.", "Drag the day. The loads move to it.") }, { id: "jobs", at: "isler", text: tx("Bugünün işleri; düğme işi burada bitirir.", "Today's jobs. The button finishes them here.") }, LOOK()]
 }
 
 /** Akış: en çok yakan gemi varsa alevin nasıl okunduğu da gösterilir */
