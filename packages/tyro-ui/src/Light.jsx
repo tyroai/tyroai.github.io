@@ -41,7 +41,12 @@ function Scene({ steps, onEnd, from }) {
   const [note, setNote] = useState(null)
   const box = useRef(null)
   const step = steps[i]
-  const move = (d) => (i + d >= steps.length ? onEnd() : setI(Math.max(0, i + d)))
+  const move = (d) => {
+    let k = i + d
+    while (k > 0 && k < steps.length && steps[k].gone?.()) k += d
+    if (k >= steps.length) onEnd()
+    else setI(Math.max(0, k))
+  }
   useEffect(() => {
     let dead = false, tries = 0, id
     step.before?.()
@@ -77,7 +82,7 @@ function Scene({ steps, onEnd, from }) {
     document.addEventListener("keydown", f, true)
     return () => document.removeEventListener("keydown", f, true)
   })
-  const act = () => { const a = step.action; const undo = a.run(); if (a.done !== false) toast(a.done ?? tx("Yapıldı", "Done"), { undo: a.undo ?? (typeof undo === "function" ? undo : undefined) }); if (a.end) onEnd(); else move(1) }
+  const act = () => { const a = step.action; const undo = a.run(); if (a.done !== false) toast(a.done ?? tx("Yapıldı", "Done"), { undo: a.undo ?? (typeof undo === "function" ? undo : undefined) }); if (a.end) onEnd(); else setTimeout(() => move(1), 60) }
   const orb = note && { x: note.x + 12 + 22, y: note.y + (box.current?.offsetHeight ?? 80) / 2 }
   const look = h && orb ? { x: clamp((h.x + h.w / 2 - orb.x) / 240, -1, 1), y: clamp((h.y + h.h / 2 - orb.y) / 160, -1, 1) } : undefined
   // Işık demeti: küreden hedefin iki kenarına açılır

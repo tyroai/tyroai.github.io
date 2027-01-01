@@ -4,16 +4,16 @@ import { fold, tx } from "./lib/format.js"
 /**
  * Defter: ince çizgili tablo. Uzun listeyi parça parça çizer.
  * columns: [{ key, title, get(row) → sıralama/arama değeri, render(row), right, width, total(rows), tip, sort: false, hide: "sm" }]
- * rows · id(row) · picked · onPick(row) · find (arama metni) · group(row) → başlık · sortBy: ["kolon", -1] · foot: alt toplam satırı
+ * rows · id(row) · picked · onPick(row) · find (arama metni) · search(row) → ekranda yazmayan ama aranacak sözler · group(row) → başlık · sortBy: ["kolon", -1] · foot: alt toplam satırı
  */
-export function Ledger({ columns, rows, id = (r) => r.id, picked, onPick, find = "", group, sortBy, dense, foot, height, empty = tx("Kayıt yok", "Nothing here"), label }) {
+export function Ledger({ columns, rows, id = (r) => r.id, picked, onPick, find = "", search, group, sortBy, dense, foot, height, empty = tx("Kayıt yok", "Nothing here"), label }) {
   const [sort, setSort] = useState(sortBy ?? null)
   const [n, setN] = useState(80)
   const end = useRef(null)
   const val = (c, r) => (c.get ? c.get(r) : r[c.key])
   const list = useMemo(() => {
     const q = fold(find).split(/\s+/).filter(Boolean)
-    let out = q.length ? rows.filter((r) => { const t = fold(columns.map((c) => val(c, r)).join(" ")); return q.every((w) => t.includes(w)) }) : rows
+    let out = q.length ? rows.filter((r) => { const t = fold(`${columns.map((c) => val(c, r)).join(" ")} ${search?.(r) ?? ""}`); return q.every((w) => t.includes(w)) }) : rows
     if (sort) {
       const c = columns.find((x) => x.key === sort[0])
       if (c) out = [...out].sort((a, b) => { const x = val(c, a), y = val(c, b); if (x == null) return 1; if (y == null) return -1; return (typeof x === "string" ? x.localeCompare(y, "tr") : x - y) * sort[1] })

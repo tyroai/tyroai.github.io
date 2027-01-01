@@ -41,7 +41,10 @@ function Frame({ app, me, nav, page, onGo, crumbs, actions, tyro = [], tour, ask
   // Işık adım adım sayfa değiştirebilir: karşılaştırma ışığın yandığı andaki değil, o anki sayfayla yapılır
   const now = useRef(page)
   useEffect(() => { now.current = page }, [page])
-  const route = useCallback((steps) => light(steps.map((s) => ({ ...s, before: s.page || s.before ? () => { if (s.page && s.page !== now.current) onGo(s.page); s.before?.() } : undefined }))), [light, onGo])
+  // Işık gezerken plan değişebilir: eylem basıldığı andaki öneriyle çalışır, kendiliğinden çözülen öneri atlanır
+  const live = useRef(tyro)
+  useEffect(() => { live.current = tyro }, [tyro])
+  const route = useCallback((steps) => light(steps.map((s) => ({ ...s, ...freshStep(s, live), before: s.page || s.before ? () => { if (s.page && s.page !== now.current) onGo(s.page); s.before?.() } : undefined }))), [light, onGo])
   const shine = useCallback(() => {
     const list = fresh.length ? fresh : tyro
     if (!list.length) return
@@ -116,6 +119,13 @@ function Frame({ app, me, nav, page, onGo, crumbs, actions, tyro = [], tour, ask
     </div>
   )
 }
+const freshStep = (s, live) => {
+  const list = () => (Array.isArray(live.current) ? live.current : [])
+  if (!s.id || !list().some((x) => x.id === s.id)) return null
+  const now = () => list().find((x) => x.id === s.id)
+  return { gone: () => !now(), action: s.action && { ...s.action, run: () => (now() ?? s).action?.run() } }
+}
+
 export function Shell(props) {
   useEffect(() => { document.documentElement.dataset.tyApp = props.app }, [props.app])
   return <LightProvider><Frame {...props} /></LightProvider>

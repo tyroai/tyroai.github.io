@@ -116,7 +116,7 @@ button.ty-chip:hover { background: var(--ty-press); color: var(--ty-ink); }
 .ty-pop[data-pad] { padding: 0.875rem 1rem; }
 .ty-opt { display: flex; align-items: center; gap: 0.5625rem; width: 100%; min-height: 2.0625rem; padding: 0.25rem 0.625rem !important; border-radius: 0.625rem; font-size: 0.8125rem; white-space: nowrap; }
 .ty-opt:hover, .ty-opt:focus-visible, .ty-opt[data-on] { background: var(--ty-hover); outline: none; }
-.ty-opt > span:first-of-type { flex: 1; overflow: hidden; text-overflow: ellipsis; }
+.ty-opt > span:first-of-type:not(.ty-face), .ty-opt > .ty-face + span { flex: 1; overflow: hidden; text-overflow: ellipsis; }
 .ty-opt .ty-i { color: var(--ty-ink-3); }
 .ty-opt[aria-checked="true"] { font-weight: 540; }
 .ty-opt[aria-checked="true"] > .ty-i:last-child { color: var(--ty-light-ink); }
