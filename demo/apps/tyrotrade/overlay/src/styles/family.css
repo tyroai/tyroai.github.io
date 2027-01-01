@@ -68,3 +68,6 @@ body { --background: var(--ty-paper); --sidebar: var(--ty-canvas); --sidebar-bor
   body:has(.ty-lens[data-sheet]) .fam-dock .ty-bar { transform: translateY(1rem); }
 }
 @media print { [data-slot="sidebar"], [data-slot="app-header"], .fam-dock { display: none !important; } }
+
+/* Arama satırları içlerindeki simgeleri küçültür; yazı logosu kendi boyunda kalır */
+[data-slot="command-item"] svg[data-tyro-word] { width: auto; height: 14px; }

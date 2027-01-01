@@ -154,6 +154,35 @@ ${body}    return m;
       :`,
   },
 
+  // ── Arama öteki tyro uygulamalarını da bulur: logosuyla yazılır, geçiş perdesiyle açılır ──
+  {
+    file: "src/components/common/CommandPalette.jsx",
+    find: 'import { useTheme } from "@/hooks/useTheme"\n',
+    replace: `import { useTheme } from "@/hooks/useTheme"
+import { TyroBrandWord } from "@/tyro-brand/TyroBrand"
+import { TYRO_APPS, appHint, pageEn } from "@/tyro-brand/tyroApps"
+import { openTyroApp } from "@/tyro-brand/tyroPassage"
+`,
+  },
+  { file: "src/components/common/CommandPalette.jsx", find: "  CommandSeparator,\n", replace: "  CommandSeparator,\n  CommandShortcut,\n" },
+  {
+    file: "src/components/common/CommandPalette.jsx",
+    find: "          </CommandItem>\n        </CommandGroup>\n      </CommandList>",
+    replace: `          </CommandItem>
+        </CommandGroup>
+        <CommandSeparator />
+
+        <CommandGroup heading={pageEn() ? "Apps" : "Uygulamalar"}>
+          {TYRO_APPS.filter((a) => a.id !== "trade").map((a) => (
+            <CommandItem key={a.id} value={\`tyro \${a.word ?? "ai home"} \${a.hint} \${a.en}\`} onSelect={() => { close(); openTyroApp(a.id) }}>
+              <TyroBrandWord product={a.word ?? undefined} height={14} fixed={false} />
+              <CommandShortcut className="truncate text-xs tracking-normal">{appHint(a)}</CommandShortcut>
+            </CommandItem>
+          ))}
+        </CommandGroup>
+      </CommandList>`,
+  },
+
   // ── Aynı sayfa her yerde aynı adla ──
   ...words("en", { "tabbar.vessels": "Vessel Ops", "tabbar.fixed-costs": "Fixed Costs" }),
   ...words("tr", { "nav.chat": "Sohbet", "nav.dashboard": "Anasayfa", "tabbar.dashboard": "Anasayfa", "tabbar.vessels": "Sefer Takibi", "tabbar.fixed-costs": "Sabit Giderler" }),

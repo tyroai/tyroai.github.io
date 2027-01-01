@@ -23,12 +23,16 @@ import {
   CommandItem,
   CommandList,
   CommandSeparator,
+  CommandShortcut,
 } from "@/components/ui/command"
 import { useLocale } from "@/hooks/useLocale"
 import { useAccess } from "@/hooks/useAccess"
 import { canOpenRoute } from "@/access"
 import { searchPagesFor } from "@/components/layout/cbotNav"
 import { useTheme } from "@/hooks/useTheme"
+import { TyroBrandWord } from "@/tyro-brand/TyroBrand"
+import { TYRO_APPS, appHint, pageEn } from "@/tyro-brand/tyroApps"
+import { openTyroApp } from "@/tyro-brand/tyroPassage"
 
 const PAGES = [
   { id: "dashboard", path: "/dashboard", labelKey: "nav.dashboard", icon: DashboardSquare01Icon },
@@ -110,6 +114,16 @@ export function CommandPalette({ app = "trade", open, onOpenChange, onNavigate, 
             <HugeiconsIcon icon={LanguageCircleIcon} size={16} strokeWidth={1.5} />
             {t("cmd.actionToggleLocale")}
           </CommandItem>
+        </CommandGroup>
+        <CommandSeparator />
+
+        <CommandGroup heading={pageEn() ? "Apps" : "Uygulamalar"}>
+          {TYRO_APPS.filter((a) => a.id !== "trade").map((a) => (
+            <CommandItem key={a.id} value={`tyro ${a.word ?? "ai home"} ${a.hint} ${a.en}`} onSelect={() => { close(); openTyroApp(a.id) }}>
+              <TyroBrandWord product={a.word ?? undefined} height={14} fixed={false} />
+              <CommandShortcut className="truncate text-xs tracking-normal">{appHint(a)}</CommandShortcut>
+            </CommandItem>
+          ))}
         </CommandGroup>
       </CommandList>
     </CommandDialog>
