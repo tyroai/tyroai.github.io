@@ -1,24 +1,26 @@
 // Sıradağ: 21 sırt, bir küre. İmleç ya da küre hangi sırttaysa öndekiler eğilir, o sırt ışığıyla öne çıkar.
 import { memo, useEffect, useLayoutEffect, useMemo, useRef } from "react"
-import { Icon, day, hideTip, lightTarget, month, pct, showTip, signedPct, slug, tipBox, useSize, useTheme } from "@tyro/ui"
-import { ALL, N, REGIONS, aheadOf, fmt, notches } from "../state/index.js"
+import { Icon, day, hideTip, lightTarget, month, pct, showTip, slug, tipBox, useSize, useTheme } from "@tyro/ui"
+import { ALL, N, REGIONS, aheadOf, fmt, notches, signed } from "../state/index.js"
 import { iconOf } from "../ufuk/Stones.jsx"
 import { paletteOf } from "../ufuk/paint.js"
 import { BACK, createRange, ridgeOf, rise } from "./Products.scene.js"
 
 export function Ridges({ w, rows, unit, months, region, cell, onCell, onOpen, onRegion, place, lens, sort, measure, phone }) {
   const [ref, { w: W, h: H }] = useSize(), cv = useRef(null), scene = useRef(null), list = useRef(null), knob = useRef(null), drag = useRef(null), [theme] = useTheme(), ahead = aheadOf(months), back = Math.min(44, Math.max(14, Math.round(ahead * (phone ? 0.64 : 0.62))))
-  const pad = useMemo(() => (phone ? { l: 112, r: 14, top: 196, bottom: 188 } : { l: 216, r: 92, top: 218, bottom: 116 }), [phone]), right = lens && !phone ? 420 : 0, f = fmt(unit), focus = cell?.code ?? null
+  const short = phone && H > 0 && H < 640, pad = useMemo(() => (phone ? { l: 112, r: 14, top: short ? 172 : 196, bottom: short ? 180 : 188 } : { l: 216, r: 92, top: 218, bottom: 116 }), [phone, short]), right = lens && !phone ? 420 : 0, f = fmt(unit), focus = cell?.code ?? null
   // Kabartma: kot son 13 haftanın farkı, parselin genişliği bölgenin satışı (dar ekranda dokunulacak kadar yer kalsın diye yumuşatılır)
   const ridges = useMemo(() => { const g = w.grid(unit, months), by = new Map(); for (const x of g) { if (!by.has(x.code)) by.set(x.code, []); by.get(x.code).push(x) } return rows.map((r) => { const parts = by.get(r.code), mean = parts.reduce((s, x) => s + x.value, 0) / parts.length; return { ...r, parts: parts.map((x) => ({ ...x, h: rise(x.pulse), share: x.value / mean / parts.length, off: region && region !== x.region })) } }) }, [w, rows, unit, months, region])
   const cols = useMemo(() => { const v = REGIONS.map((r) => w.sums({ region: r }, unit, months).mid), all = v.reduce((a, b) => a + b, 0), k = phone ? 0.3 : 0.55; return v.map((x) => (x / all) * k + (1 - k) / v.length) }, [w, unit, months, phone])
   const worstOf = (r) => r.parts.filter((x) => !x.off).reduce((a, b) => (b.pulse < a.pulse ? b : a)), rest = useMemo(() => { const all = ridges.filter((r) => !r.out).flatMap((r) => r.parts.filter((x) => !x.off)), x = all.reduce((a, b) => ((sort === "buyuyen" ? b.pulse > a.pulse : b.pulse < a.pulse) ? b : a), all[0]); return x && { code: x.code, region: x.region } }, [ridges, sort])
-  const live = useRef({}); live.current = { rows: ridges, unit, region, w, f, place }
+  const live = useRef({}); live.current = { rows: ridges, unit, region, w, f, place, focus, room: phone ? 10.8 : 12.6 }
 
   useLayoutEffect(() => {
     const s = createRange(cv.current, { onPlace({ orb, rows: rs }) {
       if (knob.current) knob.current.style.transform = `translate(${orb.x - 24}px, ${orb.y - 24}px)`
-      if (list.current) for (const r of rs) { const el = list.current.querySelector(`[data-code="${r.code}"]`); if (el) { el.style.transform = `translateY(${r.y.x}px)`; el.style.setProperty("--d", (rs.length > 1 ? r.rank / (rs.length - 1) : 0).toFixed(3)) } }
+      // Öndeki ad yerini alır, arkada sığmayan çekilir; seçili sırtın adı hep görünür, dibindekiler ona yer açar
+      const { room, focus: on } = live.current, at = rs.find((r) => r.code === on); let front = Infinity
+      if (list.current) for (const r of [...rs].sort((a, b) => a.rank - b.rank)) { const el = list.current.querySelector(`[data-code="${r.code}"]`), d = rs.length > 1 ? r.rank / (rs.length - 1) : 0, need = room - 1.7 * d, tight = r !== at && (front - r.y.x < need || (!!at && Math.abs(at.y.x - r.y.x) < need)); if (!tight) front = r.y.x; if (el) { el.style.transform = `translateY(${r.y.x}px)`; el.style.setProperty("--d", d.toFixed(3)); el.toggleAttribute("data-tight", tight) } }
     } })
     s.worst((code) => { const r = live.current.rows.find((x) => x.code === code); return r && worstOf(r).region }); scene.current = s
     return () => { s.stop(); hideTip() }
@@ -36,7 +38,7 @@ export function Ridges({ w, rows, unit, months, region, cell, onCell, onOpen, on
 
   const tip = (to, px) => {
     const { w: u, unit: k, region: z, f: q, rows: rs, place: p } = live.current, s = scene.current, j = s.weekAt(px), i = N - BACK + j, r = rs.find((x) => x.code === to?.code), b = ref.current.getBoundingClientRect()
-    if (p) { const c = r?.parts.find((x) => x.region === to.region); if (!c) { hideTip(); return } const at = s.spot(to.code, to.region); showTip(b.left + at.left + at.width / 2, b.top + at.top - 46, tipBox(`${r.name}, ${c.region}`, [["Son 13 hafta", signedPct(c.pulse, 0), c.pulse < 0 ? "var(--ty-ink)" : "var(--ty-light)"], ["Beklenen", q(c.value)], ["Ürün içinde", pct(c.share)]])); return }
+    if (p) { const c = r?.parts.find((x) => x.region === to.region); if (!c) { hideTip(); return } const at = s.spot(to.code, to.region); showTip(b.left + at.left + at.width / 2, b.top + at.top - 46, tipBox(`${r.name}, ${c.region}`, [["Son 13 hafta", signed(c.pulse, 0), c.pulse < 0 ? "var(--ty-ink)" : "var(--ty-light)"], ["Beklenen", q(c.value)], ["Ürün içinde", pct(c.share)]])); return }
     if (!r || i < N - back || i > N + ahead - 1 || px < pad.l * 0.7 || px > W - pad.r - right) { hideTip(); return }
     const d = ridgeOf(u, { code: r.code, region: z }, k), c = s.crest(r.code, s.xs().x(j))
     showTip(b.left + c.x, b.top + c.y - 6, tipBox(`${day(ALL[i])} haftası`, [[i < N ? "Satış" : "Beklenen", q(d.v[j] * d.mean), i < N ? "var(--ty-ink)" : "var(--ty-light)"], ...(i >= N ? [["Aralık", `${q(d.lo[j - BACK] * d.mean)} – ${q(d.hi[j - BACK] * d.mean)}`]] : []), ["Geçen yıl", q(d.last[j] * d.mean)]]))

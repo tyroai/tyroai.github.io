@@ -1,6 +1,7 @@
 // Tahta: altta bir kez çizilen hasır, üstte oklar. Ok tutulup yatayda çekilir; düzeltilen ok yerinden çıkar, yeniden atılır.
 import { useEffect, useMemo, useRef, useState } from "react"
-import { Orb, clamp, hideTip, isCalm, lightTarget, pct, showTip, signedPct, tipBox, useReveal, useSize, useTheme } from "@tyro/ui"
+import { Orb, clamp, hideTip, isCalm, lightTarget, pct, showTip, tipBox, useReveal, useSize, useTheme } from "@tyro/ui"
+import { signed } from "../state/index.js"
 import { paletteOf } from "../ufuk/paint.js"
 import { lengthOf, paintArrow, paintBoard, paintHoles, paintPath, settle, spotOf } from "./Accuracy.board.js"
 
@@ -39,7 +40,7 @@ export function Board({ arrows, on, lit, onPick, onHover, pull, still, phone, no
 
   const spot = (e) => { const r = ref.current.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top] }
   const find = (e) => { const [x, y] = spot(e); let best = null, d = e.pointerType === "touch" ? 24 : 13; for (const a of placed) { const q = near(x, y, a, L) + (a.code === on ? -3 : 0); if (q < d) { d = q; best = a } } return best }
-  const over = (a) => { if ((a?.code ?? null) === hover) return; setHover(a?.code ?? null); onHover?.(a?.code ?? null); if (!a || a.code === on) hideTip(); else { const r = ref.current.getBoundingClientRect(); showTip(r.left + a.px - 0.2 * L, r.top + a.py - 0.8 * L, tipBox(a.name, [["İsabet", pct(a.isabet, 1)], ["Yanlılık", signedPct(a.sapma)]])) } }
+  const over = (a) => { if ((a?.code ?? null) === hover) return; setHover(a?.code ?? null); onHover?.(a?.code ?? null); if (!a || a.code === on) hideTip(); else { const r = ref.current.getBoundingClientRect(); showTip(r.left + a.px - 0.2 * L, r.top + a.py - 0.8 * L, tipBox(a.name, [["İsabet", pct(a.isabet, 1)], ["Yanlılık", signed(a.sapma)]])) } }
   useEffect(() => () => hideTip(), [])
   const move = (e) => { const d = drag.current; if (!d) { if (e.pointerType !== "touch") over(find(e)); return } const [x] = spot(e); if (!d.go) { if (Math.abs(x - d.x) < 5 || !pull) return; d.go = true; hideTip(); pull.start(d.code) } pull.move(clamp((d.px + x - d.x - cx) / R, -1, 1)) }
   const up = (e) => { const d = drag.current; drag.current = null; if (!d) return; if (d.go) { if (e.type === "pointercancel") pull.cancel(); else pull.end() } else { hideTip(); onPick(d.code) } tick((n) => n + 1) }
@@ -49,7 +50,7 @@ export function Board({ arrows, on, lit, onPick, onHover, pull, still, phone, no
       <canvas ref={base} data-light="hedef" /><canvas ref={top} />
       {R > 20 && <><span className="is-eye" style={{ left: cx, top: cy }}><Orb size={phone ? 22 : Math.round(R * 0.15)} shadow /></span>
         {[["Eksik", -1, 0], ["Fazla", 1, 0], ["İyileşen", 0, -1], ["Kötüleşen", 0, 1]].map(([t, a, b]) => <span key={t} className="is-side" style={{ left: cx + a * R * (phone ? 0.9 : 0.988), top: cy + (phone && a ? 0.4 : b * 0.988) * R }}>{t}</span>)}</>}
-      {placed.map((a, i) => <button key={a.code} type="button" className="is-ok" style={{ left: a.px, top: a.py }} tabIndex={on ? (on === a.code ? 0 : -1) : i === 0 ? 0 : -1} aria-pressed={on === a.code} aria-label={`${a.name}, isabet ${pct(a.isabet, 1)}, yanlılık ${signedPct(a.sapma)}`}
+      {placed.map((a, i) => <button key={a.code} type="button" className="is-ok" style={{ left: a.px, top: a.py }} tabIndex={on ? (on === a.code ? 0 : -1) : i === 0 ? 0 : -1} aria-pressed={on === a.code} aria-label={`${a.name}, isabet ${pct(a.isabet, 1)}, yanlılık ${signed(a.sapma)}`}
         onKeyDown={(e) => { const d = { ArrowDown: 1, ArrowUp: -1 }[e.key], s = { ArrowRight: 0.01, ArrowLeft: -0.01 }[e.key]; if (d) { e.preventDefault(); const n = placed[(i + d + placed.length) % placed.length]; onPick(n.code, true); ref.current.querySelectorAll(".is-ok")[placed.indexOf(n)].focus({ preventScroll: true }) } else if (s && pull) { e.preventDefault(); pull.nudge(a.code, s) } else if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onPick(a.code) } }} />)}
     </div>
   )

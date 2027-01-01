@@ -2,10 +2,12 @@
 import "./Ufuk.css"
 import "./Scenarios.css"
 import { useEffect, useMemo, useRef, useState } from "react"
+import LockKeyholeIcon from "@hugeicons/core-free-icons/LockKeyholeIcon"
 import { Button, Delta, Dock, Empty, Hero, Num, Orb, Segmented, Stage, pct, toast, useKeys, usePhone, useRoute } from "@tyro/ui"
-import { LEVERS, adoptScenario, editScenario, fmt, numOf, refocus, removeScenario, saveScenario, scenarioWorld, store, usePlan, useScope, useView, view } from "../state/index.js"
+import { LEVERS, adoptScenario, allLocked, editScenario, fmt, numOf, readLever as read, recallPlan, refocus, removeScenario, saveScenario, scenarioWorld, store, usePlan, useScope, useView, view } from "../state/index.js"
+import { Chance } from "../ufuk/Mini.jsx"
 import { Scope } from "./Ufuk.Scope.jsx"
-import { Desk, read } from "./Scenarios.Desk.jsx"
+import { Desk } from "./Scenarios.Desk.jsx"
 import { Fan } from "./Scenarios.Fan.jsx"
 import { fanOf, seeker } from "./Scenarios.fan.js"
 
@@ -55,13 +57,13 @@ export default function Scenarios() {
       <Scope sel={sel} onSel={setSel} phone={phone} />
       <Stage className="sn-stage" height={phone ? "max(25rem, calc(100dvh - 21.25rem))" : "max(27rem, calc(100dvh - 17.75rem))"}>
         <Fan fan={fan} names={facts} focus={focus} onFocus={lift} pull={pull} direct={!!trial} format={f} full={full} phone={phone} />
-        <Hero sub={me ? <>{Math.abs(me.diff) >= 1 && <b className="sn-diff" data-down={me.diff < 0 || undefined}>{plus(me.diff)}{f(me.diff)}</b>}{me.odds != null && <span className="uf-odds" data-tip="Hedefi aşma olasılığı"><i style={{ "--v": me.odds }} />{pct(me.odds)} hedef</span>}</> : <Delta v={plan.yoy} />}>
+        <Hero sub={me ? <><span className="uf-name">{months} ayda</span>{Math.abs(me.diff) >= 1 && <b className="sn-diff" data-tip="Plana göre" data-down={me.diff < 0 || undefined}>{plus(me.diff)}{f(me.diff)}</b>}{me.odds != null && <span className="uf-odds" data-tip="Hedefin tutma ihtimali"><Chance v={me.odds} />{pct(me.odds)} ihtimal</span>}</> : <><span className="uf-name">{months} aylık plan</span><span data-tip="Geçen yıla göre"><Delta v={plan.yoy} /></span></>}>
           {me && <span className="sn-who">{me.name}</span>}<Num className="ty-big" v={me?.mid ?? plan.mid} {...numOf(unit, me?.mid ?? plan.mid)} still={!!trial} />
         </Hero>
         <Dock>
           <Segmented label="Ufuk" value={months} onChange={(m) => view.set({ months: m })} options={[3, 6, 12].map((id) => ({ id, label: phone ? String(id) : `${id} ay`, tip: phone ? `${id} ay` : undefined }))} /><hr />
           <Segmented label="Ölçü" value={unit} onChange={(u) => { if (u !== "kar") view.set({ unit: u }); put({ olcu: u === "kar" ? "kar" : undefined }) }} options={[{ id: "lira", label: "₺" }, { id: "ton", label: "ton" }, { id: "kar", label: "kâr" }]} />
-          {short && x && <><hr /><Button kind="light" size="sm" onClick={toGoal}><Orb size={16} follow={false} />Hedefe götür</Button></>}
+          {allLocked(s) ? <><hr /><Button size="sm" icon={LockKeyholeIcon} tip="Bütün aylar kilitli, senaryo oynatmaz" onClick={() => toast("Kilitler açıldı", { undo: recallPlan() })}>Kilitleri aç</Button></> : short && x && <><hr /><Button kind="light" size="sm" onClick={toGoal}><Orb size={16} follow={false} />Hedefe götür</Button></>}
         </Dock>
       </Stage>
       <div className="sn-under">

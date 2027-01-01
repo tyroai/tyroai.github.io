@@ -6,5 +6,7 @@
   .ty-toasts > .ty-toast:not(:last-child) { display: none; }
   body:has(.sn-desk) .ty-toasts { bottom: 23rem; }
 }
+/* Senaryolar'da konsol sahnenin dibinde: bildirim plana alınan şeridi örtmesin, dok'un üstünde dursun */
+@media (min-width: 761px) { body:has(.sn-desk) .ty-toasts { bottom: 17.875rem; } }
 body:has(.ty-lit-note) .ty-toasts { bottom: auto; top: 4.125rem; }
 @media (max-width: 760px) { body:is(:has(.ty-lit-note), :has(.uf-levers)) .ty-toasts { bottom: auto; top: calc(0.4375rem + env(safe-area-inset-top)); } }

@@ -12,9 +12,9 @@ const pipe = (x, y, w, h, r) => { const p = new Path2D(); p.roundRect(x, y, w, M
 
 /**
  * s: { g, w, h, x(i) sütunun solu, step, y, base, top, dark, c, reveal } · rows: w.ledger · haze · dry: ay başına 0 (ışık) … 1 (mürekkep)
- * family: vurgulanan aile sırası (ya da -1) · on: seçili ay · hover
+ * family: vurgulanan aile sırası (ya da -1) · on: seçili ay · hover · was, grown: açığı kapatılan ayın önceki hâli ve sırası (büyüyen uçlar yanar)
  */
-export function paintCols(s, rows, haze, { dry, family, on, hover }) {
+export function paintCols(s, rows, haze, { dry, family, on, hover, was, grown }) {
   const { g, w, h, x, step, y, base, dark, c, reveal } = s, tw = Math.min(step * 0.64, 84), pad = (step - tw) / 2, grow = (i) => smooth(clamp(reveal * 1.9 - i * 0.075, 0, 1))
   // Açık ayların masaya vuran ışığı
   g.save(); g.globalAlpha = reveal
@@ -49,6 +49,12 @@ export function paintCols(s, rows, haze, { dry, family, on, hover }) {
     m.cells.forEach((q, f) => { const a = seam(acc), b = seam(acc + q.value); acc += q.value
       if (family === f) { const veil = (y0, y1) => { g.fillStyle = alpha(c.paper, d > 0.5 ? 0.5 : 0.66); g.fillRect(X - 1, y0, tw + 2, Math.max(0, y1 - y0)) }; veil(T - 2, b); veil(a, base); g.save(); g.shadowColor = c.hi; g.shadowBlur = 14; g.strokeStyle = d > 0.5 ? c.light : dark ? "#fff0cf" : c.core; g.lineWidth = 1.6; g.beginPath(); g.moveTo(X, b); g.lineTo(X + tw, b); g.moveTo(X, a); g.lineTo(X + tw, a); g.stroke(); g.restore() }
       if (focus && family < 0 && f < 8 && a - b > 2.5) { g.strokeStyle = d > 0.5 ? (dark ? "rgba(0,0,0,.28)" : "rgba(255,255,255,.24)") : dark ? "rgba(20,10,0,.6)" : "rgba(255,255,255,.85)"; g.lineWidth = 1; g.beginPath(); g.moveTo(X + 1, Math.round(b) + 0.5); g.lineTo(X + tw - 1, Math.round(b) + 0.5); g.stroke() } })
+    // Açığı kapatan uçlar: her aile diliminin büyüyen ucu akkor
+    if (was && grown === i) {
+      let up = 0; g.save(); g.shadowColor = c.hi; g.shadowBlur = 14
+      m.cells.forEach((q, f) => { up += q.value; const more = q.value - was.cells[f].value; if (more <= 0) return; const a = seam(up), t = Math.max(2.5, seam(up - more) - a); g.fillStyle = grad(g, X, 0, X + tw, 0, [[0, c.light], [0.5, dark ? "#fff3d6" : "#fff7e6"], [1, c.light]]); for (let n = 0; n < 2; n++) g.fillRect(X - 3, a - t / 2, tw + 6, t) })
+      g.restore()
+    }
   })
   if (!rows[0].target) return
   // Hedef teli: her ayda düz durur, aralarda gerilir

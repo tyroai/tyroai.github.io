@@ -1,11 +1,11 @@
 // Ekranların kapısı: hangi dünyaya bakıyorum, hangi seçim, hangi mercek.
-import { useCallback } from "react"
+import { useCallback, useSyncExternalStore } from "react"
 import { go, slug, useRoute } from "@tyro/ui"
 import { FAMILIES, PRODUCTS, REGIONS } from "../ufuk/data.js"
 import { draft, store, view } from "./store.js"
 import { worldOf } from "./world.js"
 
-const whatOf = (s, levers = s.base, events = s.events) => ({ levers, events, fixes: s.fixes, guards: s.guards, cells: s.cells, byCalendar: s.byCalendar })
+const whatOf = (s, levers = s.base, events = s.events) => ({ levers, events, fixes: s.fixes, guards: s.guards, cells: s.cells, held: s.held, byCalendar: s.byCalendar })
 /** Plan dünyası: Ürünler, Mevsim, Senaryolar, Plan, İsabet ve bütün içgörüler buna bakar */
 export const planWorld = (s = store.get()) => worldOf(whatOf(s))
 export const usePlan = () => planWorld(store.use())
@@ -34,5 +34,8 @@ export function useProductLens() {
 export function openProduct(code, region) { const [p, q] = window.location.hash.replace(/^#\/?/, "").split("?"); go((p || "ufuk").split("/")[0], { ...Object.fromEntries(new URLSearchParams(q)), mercek: region ? `${code}.${slug(region)}` : code }) }
 /** Kapanan pencere ya da silinen öğe odağı düşürdüyse ilk bulunana ver */
 export const refocus = (...where) => setTimeout(() => { if (document.activeElement && document.activeElement !== document.body) return; where.map((q) => document.querySelector(q)).find(Boolean)?.focus({ preventScroll: true }) }, 90)
+/** Dar sahne (telefon ve dikey tablet): aile rafı ve isabet notları yan yana sığmaz, telefondaki düzene geçer. CSS karşılığı max-width: 900px */
+const SLIM = typeof matchMedia === "undefined" ? null : matchMedia("(max-width: 900px)")
+export const useSlim = () => useSyncExternalStore((f) => { SLIM?.addEventListener("change", f); return () => SLIM?.removeEventListener("change", f) }, () => !!SLIM?.matches)
 /** Birim ve ufuk (kalıcı): { unit, months, prism } */
 export const useView = () => view.use()

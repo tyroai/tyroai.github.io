@@ -47,13 +47,12 @@ button.sn-sign:hover { background: var(--ty-hover); }
 .sn-slot em { width: 1.5rem; height: 0.875rem; translate: -50% 50%; border-radius: 0.25rem; background: linear-gradient(180deg, transparent 44%, rgb(var(--ty-shade) / 0.55) 44% 56%, transparent 56%), linear-gradient(180deg, var(--ty-knob), color-mix(in oklab, var(--ty-knob) 74%, var(--ty-ink)) 50%, color-mix(in oklab, var(--ty-knob) 92%, var(--ty-ink))); box-shadow: inset 0 1px 0 var(--ty-edge), 0 0 0 1px rgb(var(--ty-shade) / 0.16), 1px 3px 5px rgb(var(--ty-shade) / 0.26); }
 .sn-strip[data-lit] .sn-slot em { background: linear-gradient(180deg, transparent 43%, var(--ty-light) 43% 57%, transparent 57%), linear-gradient(180deg, var(--ty-knob), color-mix(in oklab, var(--ty-knob) 80%, var(--ty-ink)) 50%, var(--ty-knob)); }
 .sn-slot:focus-visible em { outline: 2px solid var(--ty-light); outline-offset: 2px; }
-.sn-icon { color: var(--ty-ink-4); }
+.sn-icon { color: var(--ty-ink-3); }
 .sn-fader[data-set] .sn-icon { color: var(--ty-ink-2); }
 .sn-out { display: flex; flex-wrap: wrap; align-content: center; align-items: center; gap: 0.5rem 0.625rem; min-width: 0; }
 .sn-out > b { flex: 1 0 100%; font-size: 1.25rem; font-weight: 420; letter-spacing: -0.035em; white-space: nowrap; color: var(--ty-light-ink); font-variant-numeric: tabular-nums; }
 .sn-out > b[data-down] { color: var(--ty-ink-2); }
 .sn-odds { display: inline-flex; align-items: center; gap: 0.3125rem; font-size: 0.75rem; color: var(--ty-ink-2); font-variant-numeric: tabular-nums; }
-.sn-odds i { width: 0.8125rem; height: 0.8125rem; border-radius: 99px; background: conic-gradient(var(--ty-light) calc(var(--v) * 1turn), var(--ty-line-2) 0); -webkit-mask: radial-gradient(circle, transparent 36%, #000 40%); mask: radial-gradient(circle, transparent 36%, #000 40%); }
 .sn-stone { display: grid; place-items: center; width: 1.375rem; height: 1rem; border-radius: 99px; color: #fff; background: radial-gradient(150% 220% at 18% -50%, var(--ty-light-hi), var(--ty-light) 58%); }
 [data-ty-theme="dark"] .sn-stone { color: #241400; }
 .sn-out .ty-btn { margin-left: -0.0625rem; }

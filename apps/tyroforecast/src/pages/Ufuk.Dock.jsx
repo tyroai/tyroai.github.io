@@ -3,19 +3,20 @@ import { useMemo, useRef, useState } from "react"
 import { createPortal } from "react-dom"
 import BookmarkAdd01Icon from "@hugeicons/core-free-icons/BookmarkAdd01Icon"
 import Cancel01Icon from "@hugeicons/core-free-icons/Cancel01Icon"
+import LockKeyholeIcon from "@hugeicons/core-free-icons/LockKeyholeIcon"
 import MegaphoneIcon from "@hugeicons/core-free-icons/Megaphone01Icon"
 import PrismIcon from "@hugeicons/core-free-icons/PrismIcon"
 import SlidersHorizontalIcon from "@hugeicons/core-free-icons/SlidersHorizontalIcon"
 import Tick02Icon from "@hugeicons/core-free-icons/Tick02Icon"
 import UndoIcon from "@hugeicons/core-free-icons/Undo02Icon"
-import { Button, Dock, Input, Orb, Pop, Segmented, Slider, go, pct, signedPct, toast, useKeys } from "@tyro/ui"
-import { LEVERS, adoptTrial, bestWeek, commitLevers, dropTrial, fmt, refocus, saveScenario, store, tryLevers, view, worldOf } from "../state/index.js"
+import { Button, Dock, Input, Orb, Pop, Segmented, Slider, go, pct, toast, useKeys } from "@tyro/ui"
+import { LEVERS, adoptTrial, allLocked, bestWeek, commitLevers, dropTrial, fmt, readLever, recallPlan, refocus, saveScenario, store, tryLevers, view, worldOf } from "../state/index.js"
+import { Chance } from "../ufuk/Mini.jsx"
 import { reach } from "../ufuk/reach.js"
 
-const read = (l, v) => (l.kind === "week" ? `${v} hf` : v ? signedPct(v, 0) : "%0")
 const snap = (l, v) => (l.kind === "week" ? v : Math.round(v * 100) / 100)
 /** Senaryoya kendiliğinden ad: en çok oynayan iki kol */
-export const nameOf = (l) => LEVERS.filter((x) => l[x.id]).sort((a, b) => Math.abs(l[b.id]) / LEVERS.find((q) => q.id === b.id).max - Math.abs(l[a.id]) / a.max).slice(0, 2).map((x) => `${x.label} ${read(x, l[x.id])}`).join(", ") || "Yeni senaryo"
+export const nameOf = (l) => LEVERS.filter((x) => l[x.id]).sort((a, b) => Math.abs(l[b.id]) / LEVERS.find((q) => q.id === b.id).max - Math.abs(l[a.id]) / a.max).slice(0, 2).map((x) => `${x.label} ${readLever(x, l[x.id])}`).join(", ") || "Yeni senaryo"
 
 export function UfukDock({ w, sel, unit, months, levers, trial, prism, exam, desk, onDesk, onPrism, onAdd, onToday, phone }) {
   const [pop, setPop] = useState(null), kol = useRef(null), kayit = useRef(null), [name, setName] = useState("")
@@ -64,13 +65,14 @@ function Levers({ w, sel, unit, months, levers, trial, phone, onClose }) {
       {phone && <div className="uf-levers-x">{trial && still && <Button kind="ink" size="sm" onClick={() => { onClose(); toast("Plana alındı", { undo: adoptTrial() }) }}>Plana al</Button>}{back.length > 0 && <Button size="sm" icon={UndoIcon} aria-label="Geri al" onClick={() => { back[back.length - 1](); setBack((b) => b.slice(0, -1)) }} />}<Button size="sm" icon={Cancel01Icon} aria-label="Kapat" onClick={onClose} /></div>}
       {LEVERS.map((l) => { const v = levers[l.id], g = last.current[l.id]; return (
         <label key={l.id} className="uf-lever" data-on={v !== 0 || undefined}>
-          <span>{l.label}</span><b>{read(l, v)}</b>
-          <Slider value={v} min={l.min} max={l.max} step={l.step} origin={0} mark={s.base[l.id]} label={l.label} format={(q) => read(l, q)} onChange={(q) => tryLevers({ [l.id]: snap(l, q) })} onCommit={(q) => { const v = snap(l, q); if (v === s.levers[l.id]) tryLevers(null); else done(`${l.label} ${read(l, v)}`, commitLevers({ [l.id]: v })) }} />
+          <span>{l.label}</span><b>{readLever(l, v)}</b>
+          <Slider value={v} min={l.min} max={l.max} step={l.step} origin={0} mark={s.base[l.id]} label={l.label} format={(q) => readLever(l, q)} onChange={(q) => tryLevers({ [l.id]: snap(l, q) })} onCommit={(q) => { const v = snap(l, q); if (v === s.levers[l.id]) tryLevers(null); else done(`${l.label} ${readLever(l, v)}`, commitLevers({ [l.id]: v })) }} />
           <small data-down={g < 0 || undefined}>{v && g != null ? `${g > 0 ? "+" : ""}${f(g)}` : ""}</small>
         </label>) })}
       <footer>
-        <span className="uf-odds" data-tip="Hedefi aşma olasılığı"><i style={{ "--v": seen.current ?? 0 }} />{pct(seen.current ?? 0)} hedef</span>
-        <Button kind="light" size="sm" disabled={!find} onClick={() => done(`Yılda ${find.weeks} hafta kampanya`, commitLevers(find.levers))}><Orb size={16} follow={false} />Hedefe götür</Button>
+        <span className="uf-odds" data-tip="Hedefin tutma ihtimali"><Chance v={seen.current} />{pct(seen.current ?? 0)} ihtimal</span>
+        {allLocked(s) ? <Button size="sm" icon={LockKeyholeIcon} tip="Bütün aylar kilitli, kollar oynatmaz" onClick={() => toast("Kilitler açıldı", { undo: recallPlan() })}>Kilitleri aç</Button>
+          : <Button kind="light" size="sm" disabled={!find} onClick={() => done(`Yılda ${find.weeks} hafta kampanya`, commitLevers(find.levers))}><Orb size={16} follow={false} />Hedefe götür</Button>}
       </footer>
     </section>
   )

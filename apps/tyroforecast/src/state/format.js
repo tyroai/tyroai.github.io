@@ -1,6 +1,6 @@
 // Birimle biçim ve sabit renk sırası: her ekranda aynı.
 import { FAMILIES } from "@tyro/world"
-import { compact, money } from "@tyro/ui"
+import { compact, money, signedPct } from "@tyro/ui"
 
 /** Milyar iki hane: aynı rakam her ekranda aynı okunur */
 const fine = (v) => (Math.abs(v ?? 0) >= 1e9 ? 2 : undefined)
@@ -20,6 +20,14 @@ export const LEVERS = [
   { id: "buyume", label: "Büyüme", min: -0.1, max: 0.15, step: 0.01, kind: "pct" },
   { id: "kampanya", label: "Kampanya", min: 0, max: 12, step: 1, kind: "week" },
 ]
+/** İşaretli yüzde; sıfıra yuvarlanan değer işaretsizdir ("−%0" yazılmaz) */
+export const signed = (v, digits = 1) => signedPct(v != null && Math.abs(v) < 0.5 / 10 ** (digits + 2) ? 0 : v, digits)
+/** Kolun değeri: +%5 · 6 hafta */
+export const readLever = (l, v) => (l.kind === "week" ? `${v} hafta` : v ? signedPct(v, 0) : "%0")
 const TO = ["Ocak'a", "Şubat'a", "Mart'a", "Nisan'a", "Mayıs'a", "Haziran'a", "Temmuz'a", "Ağustos'a", "Eylül'e", "Ekim'e", "Kasım'a", "Aralık'a"]
 /** Ayın yönelme hâli: Haziran'a */
 export const toMonth = (d) => TO[d.getMonth()]
+/** Kimde: Selin'de, Can'da, Mert'te, Haluk'ta */
+export const inHand = (name) => { const s = name.toLocaleLowerCase("tr"), v = [...s].filter((c) => "aeıioöuü".includes(c)).pop(); return `${name}'${"fstkçşhp".includes(s.at(-1)) ? "t" : "d"}${"eiöü".includes(v) ? "e" : "a"}` }
+/** Hedefe fark, söz olarak: ₺28 Mn eksik · ₺21 Mn fazla */
+export const gapText = (m, f) => (Math.abs(m.gap) < m.target * 0.0005 ? "Tam hedefte" : `${f(Math.abs(m.gap))} ${m.gap < 0 ? "eksik" : "fazla"}`)

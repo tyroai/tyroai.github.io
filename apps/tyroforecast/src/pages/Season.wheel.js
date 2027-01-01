@@ -4,6 +4,8 @@ import { clamp, isCalm } from "@tyro/ui"
 import { alpha, mix, smooth } from "../ufuk/paint.js"
 import { ball, blend } from "./Products.ball.js"
 
+/** Kahraman rakamın sağ alt köşesi (sahneye göre) */
+const HERO = [288, 132]
 const TAU = Math.PI * 2, ink5 = ["#fbfbfc", "#d6d6dd", "#a3a3af", "#666673", "#2b2b36"]
 const TONES = { light: { past: ink5, next: ["#fffaf0", "#ffe6ba", "#ffc873", "#f2a33a", "#cf7f16"] }, dark: { past: ["#f0f0f5", "#b4b4c2", "#72727f", "#3c3c47", "#1e1e25"], next: ["#fff2d6", "#ffd28c", "#dd8f2c", "#87500f", "#3b250b"] } }
 const ramp = (list, t) => { const x = clamp(t, 0, 1) * (list.length - 1), i = Math.min(list.length - 2, Math.floor(x)); return blend(list[i], list[i + 1], x - i) }
@@ -11,12 +13,21 @@ const wrap = (d) => d - Math.round(d)
 function pull(s, to, dt, k = 150, d = 23) { s.v += (k * (to - s.x) - d * s.v) * dt; s.x += s.v * dt; if (Math.abs(to - s.x) < 2e-4 && Math.abs(s.v) < 2e-3) { s.x = to; s.v = 0; return true } return false }
 const spring = (x) => ({ x, v: 0 })
 
-/** onTurn(P): çark döndükçe sürekli konum (yıl sırası + yılın payı) · onPlace: küre ve ürün satırlarının yeri */
+/**
+ * onTurn(P): çark döndükçe sürekli konum (yıl sırası + yılın payı) · onPlace: küre ve ürün satırlarının yeri
+ * size(w, h, fit): fit verilirse telefon düzeni, çarkın yarıçapı odur · goal(): dönmekte olan çarkın varacağı yer (adım ona eklenir)
+ */
 export function createWheel(canvas, { onTurn, onPlace }) {
   const calm = isCalm(), S = { w: 0, h: 0, rings: [], year: 0, years: 1, pos: 0, goal: 0, vel: 0, held: false, edge: spring(1), focus: null, fade: spring(0), ghosts: [], trail: spring(0), side: null, listX: spring(0), rows: new Map(), born: 0, max: 1, late: 0 }
   let id = 0, last = 0
   const wake = () => { if (!id) { last = performance.now(); id = requestAnimationFrame(frame) } }
-  const geo = () => { const phone = S.w < 620, R = phone ? Math.min(S.w * 0.5 - 52, 168) : Math.min(S.h * 0.378, S.w * 0.28, 440, (S.w - (S.side?.x ?? 0) - 350) / 2), cx = phone ? S.w / 2 : Math.max(R + 60, (S.w - (S.side?.x ?? 0)) * 0.385), cy = phone ? 128 + R + 30 : S.h * 0.472; return { phone, R, r0: R * 0.27, cx, cy, face: phone ? Math.PI / 2 : 0 } }
+  /** Çarkın yeri. Geniş sahnede kahraman rakamın köşesine (HERO) ve ürün listesine değmeyecek kadar büyür */
+  const geo = () => {
+    const phone = S.fit > 0, room = S.w - (S.side?.x ?? 0), cy = phone ? 158 + S.fit : S.h * 0.472, place = (r) => Math.max(r + 60, Math.min(room * 0.4, S.listX.x - r - 96)), most = Math.min(S.h * 0.378, S.w * 0.28, 440, (room - 350) / 2)
+    let R = phone ? S.fit : most, cx = phone ? S.w / 2 : place(R)
+    if (!phone) for (let i = 0; i < 4; i++) { R = Math.max(24, Math.min(most, Math.hypot(Math.max(0, cx - HERO[0]), cy - HERO[1]) - 8)); cx = place(R) }
+    return { phone, R, r0: R * 0.27, cx, cy, face: phone ? Math.PI / 2 : 0 }
+  }
   const scaleOf = (G) => (G.R - G.r0) / S.max
   /** Haftanın payı → ekrandaki açı */
   const angle = (G, t) => G.face + TAU * (t - S.pos)
@@ -32,7 +43,7 @@ export function createWheel(canvas, { onTurn, onPlace }) {
     if (!S.born && S.rings.length) { S.born = calm ? -1e9 : performance.now(); S.edge.x = S.cut; S.pos = S.goal }
     wake()
   }
-  const size = (w, h) => { const k = Math.min(2, devicePixelRatio || 1); Object.assign(S, { w, h, k }); canvas.width = Math.round(w * k); canvas.height = Math.round(h * k); if (S.born) draw(performance.now()); wake() }
+  const size = (w, h, fit = 0) => { const k = Math.min(2, devicePixelRatio || 1); Object.assign(S, { w, h, k, fit }); canvas.width = Math.round(w * k); canvas.height = Math.round(h * k); if (S.born) draw(performance.now()); wake() }
   /** Haftaya dön (P: yıl sırası + pay); kısa yoldan, yaylanarak */
   const turn = (P) => { S.goal = P; wake() }
   const grab = (px, py) => { const G = geo(); S.held = { a: Math.atan2(py - G.cy, px - G.cx), P: S.pos, sum: 0, t: performance.now(), vel: 0 } }
@@ -140,5 +151,5 @@ export function createWheel(canvas, { onTurn, onPlace }) {
       g.beginPath(); g.moveTo(x0, y0); g.bezierCurveTo(m, y0, m, y - h1 / 2, x1, y - h1 / 2); g.lineTo(x1, y + h1 / 2); g.bezierCurveTo(m, y + h1 / 2, m, y0 + h0, x0, y0 + h0); g.closePath(); g.fill(); y0 += h0
     }
   }
-  return { set, size, turn, grab, drag, release, hit, over, geo, wake, pos: () => S.pos, held: () => !!S.held, stop: () => { cancelAnimationFrame(id); id = 0 } }
+  return { set, size, turn, grab, drag, release, hit, over, geo, wake, pos: () => S.pos, goal: () => S.goal, held: () => !!S.held, stop: () => { cancelAnimationFrame(id); id = 0 } }
 }

@@ -1,7 +1,7 @@
 // Merceğin iki küçük aleti: yedi bölgenin tepeleri ve ürünün kendi mevsim kadranı.
 import { useMemo } from "react"
-import { Icon, day, go, month, pct, signedPct, slug, useReveal, useSize, useTheme } from "@tyro/ui"
-import { ALL, H, HERE, N, fmt, notches, seriesOf } from "../state/index.js"
+import { Icon, day, go, month, pct, slug, useReveal, useSize, useTheme } from "@tyro/ui"
+import { ALL, H, HERE, N, fmt, notches, seriesOf, signed } from "../state/index.js"
 import { iconOf } from "../ufuk/Stones.jsx"
 import { hump } from "../pages/Products.scene.js"
 
@@ -17,7 +17,7 @@ export function Places({ w, code, region, unit, months, onPick }) {
         <defs>{list.map((r, i) => { const k = Math.min(1, Math.abs(r.pulse) / 0.27) ** 0.85, tone = r.pulse >= 0 ? `color-mix(in oklab, var(--ty-light) ${Math.round(34 + 66 * k)}%, var(--ty-paper))` : `color-mix(in oklab, var(--ty-ink) ${Math.round(26 + 74 * k)}%, var(--ty-paper))`; return <linearGradient key={r.region} id={`le-${code}-${i}`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={tone} /><stop offset="1" stopColor={tone} stopOpacity=".12" /></linearGradient> })}</defs>
         {list.map((r, i) => <path key={r.region} d={shape(i, r.share / max)} fill={`url(#le-${code}-${i})`} opacity={region && region !== r.region ? 0.28 : 1} />)}
       </svg>}
-      <div>{list.map((r) => <button key={r.region} type="button" aria-pressed={region === r.region} aria-label={`${r.region}, ${pct(r.share)}`} data-tip={`${r.region} · ${f(r.value)} · son 13 hafta ${signedPct(r.pulse, 0)}`} onClick={() => onPick(r.region)}><b>{pct(r.share)}</b><span>{SHORT[r.region] ?? r.region}</span></button>)}</div>
+      <div>{list.map((r) => <button key={r.region} type="button" aria-pressed={region === r.region} aria-label={`${r.region}, ${pct(r.share)}`} data-tip={`${r.region} · ${f(r.value)} · son 13 hafta ${signed(r.pulse, 0)}`} onClick={() => onPick(r.region)}><b>{pct(r.share)}</b><span>{SHORT[r.region] ?? r.region}</span></button>)}</div>
     </section>
   )
 }
@@ -43,7 +43,7 @@ export function Dial({ w, sel, family, unit }) {
         </svg>
         <span><b>{month(ALL[N + d.peak.i])}</b></span>
       </button>
-      <ul>{d.feasts.map((x) => <li key={x.key} data-tip={`${day(x.from)} – ${day(x.to)}, ${f(Math.abs(x.v))} ${x.v < 0 ? "eksik" : "fazla"}`}><Icon of={iconOf({ stone: x })} size={14} /><span>{x.label}</span><i><em style={{ width: `${(Math.abs(x.pct) / worst) * 100}%` }} /></i><b>{signedPct(x.pct, 0)}</b></li>)}</ul>
+      <ul>{d.feasts.map((x) => <li key={x.key} data-tip={`${day(x.from)} – ${day(x.to)}, ${f(Math.abs(x.v))} ${x.v < 0 ? "eksik" : "fazla"}`}><Icon of={iconOf({ stone: x })} size={14} /><span>{x.label}</span><i><em style={{ width: `${(Math.abs(x.pct) / worst) * 100}%` }} /></i><b>{signed(x.pct, 0)}</b></li>)}</ul>
     </section>
   )
 }

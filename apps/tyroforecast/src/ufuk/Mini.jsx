@@ -1,6 +1,7 @@
 // Küçük çizimler: aile rafı, taş penceresi ve Sor cevapları aynı malzemeyle (mürekkep, ışık, gümüş) konuşur.
+import "./mini.css"
 import { useEffect, useId, useMemo, useRef } from "react"
-import { NowOrb, Num, curve, area, linear, month, useReveal, useSize, useTheme } from "@tyro/ui"
+import { Face, NowOrb, Num, clamp, curve, area, linear, month, useReveal, useSize, useTheme } from "@tyro/ui"
 import { N, ALL } from "./calendar.js"
 import { alpha, paletteOf, soft } from "./paint.js"
 
@@ -97,6 +98,40 @@ export function Bridge({ rows, format, height = 118 }) {
             <rect x={x} y={total ? bot - hh : top} width={bw} height={hh} rx={3} fill={i === steps.length - 1 ? "var(--ty-light)" : total ? "var(--ty-ink)" : tones[s.key]} />
             {i < steps.length - 1 && <line x1={x + bw} x2={x + step} y1={y(total ? s.v : s.y1)} y2={y(total ? s.v : s.y1)} stroke="var(--ty-line-2)" />}
             <text x={x + bw / 2} y={height - 4} fontSize="10" textAnchor="middle" fill="var(--ty-ink-3)">{s.key === "diger" ? "Kalan" : s.label}</text>
+          </g>) })}
+      </svg>}
+    </div>
+  )
+}
+const HILL = Array.from({ length: 33 }, (_, i) => { const z = -3 + (6 * i) / 32; return [1 + ((z + 3) / 6) * 34, 15.5 - 13 * Math.exp(-0.5 * z * z)] }), HILL_LINE = curve(HILL), HILL_BODY = `${HILL_LINE}L35 15.5L1 15.5Z`
+/** Hedefin tutma ihtimali, rakamın yanına sığan tepe: dik çizgi hedef, onu geçen pay ışıklı (Odds'un küçüğü). v: 0…1 */
+export function Chance({ v, w = 36 }) {
+  const id = useId().replace(/[^a-z0-9]/gi, ""), p = clamp(v ?? 0, 0.004, 0.996), x = 1 + ((clamp(Math.log((1 - p) / p) / 1.702, -2.7, 2.7) + 3) / 6) * 34
+  return (
+    <svg className="uf-chance" width={w} height={w * 0.472} viewBox="0 0 36 17" aria-hidden="true">
+      <defs><clipPath id={id}><rect x={x} width={Math.max(0, 36 - x)} height="17" /></clipPath></defs>
+      <path d={HILL_BODY} fill="var(--ty-ink)" opacity=".13" /><path d={HILL_BODY} fill="var(--ty-light)" clipPath={`url(#${id})`} />
+      <path d={`M${x} 1V16`} stroke="var(--ty-ink)" strokeWidth="1.4" strokeLinecap="round" />
+    </svg>
+  )
+}
+/** Onay zincirinin küçüğü: imzalanan yere kadar mürekkep, plan kimdeyse ışık onda. chain: CHAIN, step: round.step */
+export const Hands = ({ chain, step }) => <ol className="uf-hands">{chain.map(({ person: p }, i) => <li key={p.name} data-at={i < step ? "in" : i === step ? "now" : "next"}><Face name={p.name} photo={p.photo} size={44} tip={false} /><span>{p.name.split(" ")[0]}</span></li>)}</ol>
+/** Ay sütunları, Plan'ın küçüğü: dolan ışık, çizgi hedef, kilitli ay mürekkep. rows: w.months(…), on: öndeki ay sırası, locks: { ay: true } */
+export function PlanBars({ rows, on, locks = {}, format, height = 124 }) {
+  const [ref, { w }] = useSize(), p = useReveal(800, w > 0 ? 1 : 0), id = useId().replace(/[^a-z0-9]/gi, ""), step = w / rows.length, bw = Math.min(28, step * 0.62), foot = height - 20, y = linear([0, Math.max(...rows.map((m) => Math.max(m.value, m.target ?? 0)))], [foot, 20])
+  return (
+    <div ref={ref} style={{ height, minWidth: 0 }}>
+      {w > 0 && <svg width={w} height={height} style={{ overflow: "visible" }}>
+        <defs><linearGradient id={id} x1="0" y1="0" x2="0" y2="1"><stop offset="0" style={{ stopColor: "var(--ty-light)" }} /><stop offset="1" style={{ stopColor: "var(--ty-light-hi)" }} stopOpacity=".55" /></linearGradient></defs>
+        {rows.map((m, i) => { const x = step * i + (step - bw) / 2, h = (foot - y(m.value)) * p, me = on === i; return (
+          <g key={m.key} data-tip={`${month(m.date, true)} · ${format(m.value)}`}>
+            <rect x={step * i} width={step} height={height} fill="transparent" />
+            {m.target > m.value && <rect x={x} y={y(m.target)} width={bw} height={y(m.value) - y(m.target)} rx="1.5" fill="var(--ty-ink)" opacity={me ? 0.16 : 0.07} />}
+            <rect x={x} y={foot - h} width={bw} height={h} rx="1.5" fill={locks[m.key] ? "var(--ty-ink)" : `url(#${id})`} opacity={on == null || me ? 1 : 0.42} />
+            {m.target != null && <path d={`M${x - 3} ${y(m.target)}H${x + bw + 3}`} stroke="var(--ty-ink)" strokeWidth={me ? 2 : 1.25} strokeLinecap="round" opacity={on == null || me ? 1 : 0.5} />}
+            {me && <text x={clamp(x + bw / 2, 26, w - 26)} y={y(Math.max(m.value, m.target ?? 0)) - 7} textAnchor="middle" fontSize="11.5" fontWeight="560" fill="var(--ty-ink)">{format(m.value)}</text>}
+            <text x={x + bw / 2} y={height - 5} textAnchor="middle" fontSize="11" fontWeight={me ? 560 : 440} fill={me ? "var(--ty-ink)" : "var(--ty-ink-3)"}>{step > 26 ? month(m.date) : month(m.date).slice(0, 1)}</text>
           </g>) })}
       </svg>}
     </div>

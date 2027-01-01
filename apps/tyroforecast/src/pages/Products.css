@@ -11,8 +11,10 @@
 }
 .ur-names button > :is(span, em) { position: relative; top: -0.625rem; flex: none; font-style: normal; line-height: 1.25rem; pointer-events: auto; cursor: pointer; text-shadow: 0 0 3px var(--ty-paper), 0 0 6px var(--ty-paper), 0 0 10px var(--ty-paper); }
 .ur-names span { max-width: calc(var(--l) - 1rem); overflow: clip; text-overflow: ellipsis; }
-.ur-names em { display: flex; align-items: center; justify-content: flex-end; font-variant-numeric: tabular-nums; margin-right: var(--r); transition: margin 420ms var(--ty-ease); }
+.ur-names em { display: flex; align-items: center; justify-content: flex-end; font-variant-numeric: tabular-nums; margin-right: var(--r); }
 .ur-names[data-focus] button:not([data-on]) { color: color-mix(in oklab, var(--ty-ink) calc(62% - 22% * var(--d)), var(--ty-paper)); }
+.ur-names button > :is(span, em) { transition: opacity 180ms, margin 420ms var(--ty-ease); }
+.ur-names button[data-tight]:not([data-on], :focus-visible) > :is(span, em) { opacity: 0; pointer-events: none; }
 .ur-names button[data-out] { opacity: 0.5; }
 .ur-names button[data-on] { color: var(--ty-ink); font-weight: 560; z-index: 1; }
 .ur-names button:focus-visible span { outline: 2px solid var(--ty-light); outline-offset: 3px; border-radius: 0.3rem; }

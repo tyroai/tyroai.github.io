@@ -34,12 +34,12 @@ export default function Products() {
       <Scope sel={sel} onSel={setSel} phone={phone} />
       <Stage className="ur-stage" data-lens={(!!lens && !phone) || undefined} height={phone ? "calc(100dvh - 3.375rem)" : "max(35rem, calc(100dvh - 4.375rem))"}>
         <Ridges {...{ w, rows, unit, months, region, cell, place, sort, measure, phone }} lens={!!lens} onCell={pick} onOpen={open} onRegion={(r) => setSel({ region: r === region ? undefined : r })} />
-        <Hero sub={<><Delta v={t.yoy} /><span className="ty-tab" data-tip="On olasılıktan sekizi bu arada">{f(t.lo)} – {f(t.hi)}</span>{row && <b className="ur-who">{row.name}{part && `, ${cell.region}`}</b>}</>}><Num className="ty-big" v={t.mid} {...numOf(unit)} digits={unit === "lira" && t.mid >= 1e9 ? 2 : undefined} still={!!spot} /></Hero>
+        <Hero sub={<><span className="uf-name">{months} ayda beklenen</span><span data-tip="Geçen yıla göre"><Delta v={t.yoy} /></span><span className="ty-tab" data-tip="On olasılıktan sekizi bu arada">{f(t.lo)} – {f(t.hi)}</span>{row && <b className="ur-who">{row.name}{part && `, ${cell.region}`}</b>}</>}><Num className="ty-big" v={t.mid} {...numOf(unit)} digits={unit === "lira" && t.mid >= 1e9 ? 2 : undefined} still={!!spot} /></Hero>
         <Dock>
           <Segmented label="Görünüm" value={place ? "kabartma" : "sirt"} onChange={(v) => put({ gorunum: v === "kabartma" ? v : undefined })} options={[{ id: "sirt", icon: MountainIcon, tip: "Zamanda" }, { id: "kabartma", icon: MapsIcon, tip: "Bölgelerde" }]} />
           <hr />
-          {phone ? <Select size="sm" label="Sırala" value={sort} onChange={(v) => put({ sira: v === "buyuk" ? undefined : v })} options={Object.entries(SORTS).map(([id, s]) => ({ id, label: s.label }))} />
-            : <Segmented label="Sırala" value={sort} onChange={(v) => put({ sira: v === "buyuk" ? undefined : v })} options={Object.entries(SORTS).map(([id, s]) => ({ id, label: s.label, tip: s.tip }))} />}
+          <span className="ur-sort" data-light="siralama">{phone ? <Select size="sm" label="Sırala" value={sort} onChange={(v) => put({ sira: v === "buyuk" ? undefined : v })} options={Object.entries(SORTS).map(([id, s]) => ({ id, label: s.label }))} />
+            : <Segmented label="Sırala" value={sort} onChange={(v) => put({ sira: v === "buyuk" ? undefined : v })} options={Object.entries(SORTS).map(([id, s]) => ({ id, label: s.label, tip: s.tip }))} />}</span>
           <hr />
           <Segmented label="Ufuk" value={months} onChange={(m) => view.set({ months: m })} options={[3, 6, 12].map((id) => ({ id, label: phone ? String(id) : `${id} ay`, tip: phone ? `${id} ay` : undefined }))} />
           <hr />

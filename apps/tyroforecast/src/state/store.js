@@ -15,17 +15,22 @@ export const defaultEvents = () => [
   { id: "kampanya-kis", kind: "kampanya", name: "Usta haftaları", family: "Yapıştırıcı", date: soon(11, 11), len: 2, pct: 0.08, by: "Emre Şahin" },
 ].sort((a, b) => (a.date < b.date ? -1 : 1))
 const seedCell = (i, family, k, why, by, ago) => [`${MONTHS[i].key}|${family}`, { k, why, by, at: iso(addDays(today(), -ago)) }]
+/** Tahminin dayandığı varsayım. Kilitli ay ve elle yazılan hücre konduğu andaki varsayımda durur: sonradan oynayan kol, olay ya da düzeltme onu kıpırdatmaz */
+export const basisOf = (levers, events, fixes = {}, guards = {}) => ({ levers, events, fixes, guards })
+const heldAt = (basis, keys) => Object.fromEntries(keys.map((k) => [k, basis])), here = (s) => basisOf(s.base, s.events, s.fixes, s.guards)
+const SEED = { events: defaultEvents(), cells: Object.fromEntries([seedCell(3, "Dış Cephe", 0.95, "Rakip girdi", "Hakan Soylu", 6), seedCell(5, "Su Yalıtımı", 1.09, "Proje siparişi", "Rıza Dinç", 4), seedCell(8, "Zemin", 1.05, "Bayi sözü", "Poyraz Eren", 9)]), locks: { [MONTHS[0].key]: true } }
 const first = () => ({
   levers: ZERO, // Ufuk'ta denenen kollar
   base: ZERO, // plana alınmış kollar
   adopted: null,
-  events: defaultEvents(),
+  events: SEED.events,
   fixes: {}, // kod → ln düzeltme (geçmiş sınava da uygulanır)
   guards: {}, // kod → ln pay (yalnız geleceğe)
   byCalendar: false, // hedef bu yılın takvimine uydu mu
-  cells: Object.fromEntries([seedCell(3, "Dış Cephe", 0.95, "Rakip girdi", "Hakan Soylu", 6), seedCell(5, "Su Yalıtımı", 1.09, "Proje siparişi", "Rıza Dinç", 4), seedCell(8, "Zemin", 1.05, "Bayi sözü", "Poyraz Eren", 9)]),
-  locks: { [MONTHS[0].key]: true },
-  round: { step: 0, log: [] },
+  cells: SEED.cells,
+  locks: SEED.locks,
+  held: heldAt(basisOf(ZERO, SEED.events), [...Object.keys(SEED.locks), ...Object.keys(SEED.cells)]), // "2027-01" ya da "2027-04|Dış Cephe" → konduğu andaki varsayım
+  round: { step: 0, log: [] }, // was: son onaydan önceki kilitler
   scenarios: [
     { id: "temkinli", name: "Temkinli", levers: { fiyat: 0, kur: 0.12, buyume: -0.04, kampanya: 0 }, extra: [], by: "Can Yıldız", made: iso(addDays(today(), -12)), ready: true },
     { id: "bahar", name: "Bahar atağı", levers: { fiyat: -0.02, kur: 0, buyume: 0.02, kampanya: 5 }, extra: [{ id: "ek-yalitim", kind: "kampanya", name: "Yalıtım baharı", family: "Su Yalıtımı", date: soon(4, 15), len: 3, pct: 0.08, by: "Emre Şahin" }], by: "Emre Şahin", made: iso(addDays(today(), -8)), ready: true },
@@ -33,8 +38,11 @@ const first = () => ({
   ],
 })
 export const store = createStore(first(), { key: "tyroforecast.plan.v1" })
+// Eski kayıtta çıpası olmayan kilit ve hücre bugünkü varsayımda durur
+{ const s = store.get(), bare = [...Object.keys(s.locks), ...Object.keys(s.cells)].filter((k) => !s.held[k]); if (bare.length) store.set({ held: { ...s.held, ...heldAt(here(s), bare) } }) }
 /** Görünüm tercihi: { unit: "lira" | "ton", months: 3 | 6 | 12, prism: bool } */
-export const view = createStore({ unit: "lira", months: 12, prism: false }, { key: "tyroforecast.view.v1" })
+const LOOK = { unit: "lira", months: 12, prism: false }
+export const view = createStore(LOOK, { key: "tyroforecast.view.v1" })
 /** Kaydetmeden deneme (sürüklerken): { levers?, event?: { id, date?, len?, pct? } | null } */
 export const draft = createStore({ levers: null, event: null })
 
@@ -45,7 +53,7 @@ function act(label, fn) {
 }
 const without = (o, k) => { const { [k]: _, ...rest } = o; return rest }
 /** Onaydan sonra değişen plan yeniden onay ister */
-const reopen = (s) => (s.round.step > 0 ? { round: { step: 0, log: s.round.log } } : {})
+const reopen = (s) => (s.round.step > 0 ? { round: { ...s.round, step: 0 } } : {})
 let serial = 0
 const uid = (p) => `${p}-${Date.now().toString(36)}${(serial++).toString(36)}`
 const inside = (date) => iso(ALL[clamp(weekIndex(date), N, N + H - 6)])
@@ -84,15 +92,27 @@ export const clearBase = () => act("Sisteme dönüş", (s) => ({ base: ZERO, lev
 
 // ── Plan ──
 export const WHY = ["Proje siparişi", "Rakip girdi", "Bayi sözü", "Stok yok", "Hava koşulu", "Kampanya payı"]
-/** Hücreyi düzelt. k: sistem tahmininin çarpanı (değerden bulmak için dünya.factorFor). Kilitli ayda null döner. */
-export const editCell = (month, family, k, why = WHY[0]) => (store.get().locks[month] || !Number.isFinite(k) ? null : act("Hücre", (s) => ({ cells: { ...s.cells, [`${month}|${family}`]: { k: clamp(k, 0.2, 3), why, by: ME.name, at: iso(today()) } }, ...reopen(s) })))
-export const clearCell = (month, family) => (store.get().locks[month] ? null : act("Sisteme dönüş", (s) => ({ cells: without(s.cells, `${month}|${family}`), ...reopen(s) })))
-export const toggleLock = (month) => act("Kilit", (s) => ({ locks: s.locks[month] ? without(s.locks, month) : { ...s.locks, [month]: true } }))
+/** Bir ayın hücrelerini tek eylemde düzelt. ks: { aile: k }, k sistem tahmininin çarpanı (değerden bulmak için dünya.factorFor; üst sınırı yok, alt sınırı o ayda gerçekleşen). Kilitli ayda null döner */
+export function editCells(month, ks, why = WHY[0], label = "Hücre") {
+  const list = Object.entries(ks).filter(([, k]) => Number.isFinite(k)), key = (f) => `${month}|${f}`
+  return store.get().locks[month] || !list.length ? null : act(label, (s) => ({ cells: { ...s.cells, ...Object.fromEntries(list.map(([f, k]) => [key(f), { k: Math.max(0, k), why, by: ME.name, at: iso(today()) }])) }, held: { ...s.held, ...heldAt(here(s), list.map(([f]) => key(f))) }, ...reopen(s) }))
+}
+export const editCell = (month, family, k, why) => editCells(month, { [family]: k }, why)
+export const clearCell = (month, family) => (store.get().locks[month] ? null : act("Sisteme dönüş", (s) => ({ cells: without(s.cells, `${month}|${family}`), held: without(s.held, `${month}|${family}`), ...reopen(s) })))
+export const toggleLock = (month) => act("Kilit", (s) => (s.locks[month] ? { locks: without(s.locks, month), held: without(s.held, month) } : { locks: { ...s.locks, [month]: true }, held: { ...s.held, ...heldAt(here(s), [month]) } }))
+/** Bütün aylar kilitli mi: kollar ve senaryolar artık bir şey oynatamaz */
+export const allLocked = (s) => MONTHS.every((m) => s.locks[m.key])
 /** Onay zinciri; ilk kişi planı hazırlar ve gönderir */
 export const CHAIN = [["Ömer Gümüş", "Hazırladı"], ["Selin Aydın", "Satış"], ["Can Yıldız", "Finans"], ["Mert Aksoy", "Operasyon"], ["Haluk Erim", "Son onay"]].map(([name, duty]) => ({ person: person(name), duty }))
 /** Sıradaki kişi onaylar (ilk basış: onaya gönder). Son onayda bütün aylar kilitlenir. */
-export const approveNext = () => act("Onay", (s) => { const { step } = s.round; if (step >= CHAIN.length) return {}; const done = step + 1 === CHAIN.length; return { round: { step: step + 1, log: [...(step ? s.round.log : []), { who: CHAIN[step].person.name, at: iso(today()) }] }, ...(done ? { locks: Object.fromEntries(MONTHS.map((m) => [m.key, true])) } : null) } })
-export const recallPlan = () => act("Geri çekme", () => ({ round: { step: 0, log: [] }, locks: { [MONTHS[0].key]: true } }))
+export const approveNext = () => act("Onay", (s) => {
+  const { step, log, was } = s.round; if (step >= CHAIN.length) return {}
+  const signed = { was, step: step + 1, log: [...(step ? log : []), { who: CHAIN[step].person.name, at: iso(today()) }] }; if (signed.step < CHAIN.length) return { round: signed }
+  const open = MONTHS.map((m) => m.key).filter((k) => !s.locks[k])
+  return { round: { ...signed, was: open.length ? s.locks : was }, locks: { ...s.locks, ...Object.fromEntries(open.map((k) => [k, true])) }, held: { ...s.held, ...heldAt(here(s), open) } }
+})
+/** Planı geri çek: onay baştan başlar, son onayın koyduğu kilitler açılır, elle konanlar durur */
+export const recallPlan = () => act("Geri çekme", (s) => { const locks = s.round.was ?? (allLocked(s) ? SEED.locks : s.locks); return { round: { step: 0, log: [] }, locks, held: Object.fromEntries(Object.entries(s.held).filter(([k]) => k.includes("|") || locks[k])) } })
 /** Hedefin aylara dağılımını bu yılın bayram takvimine uydur */
 export const followCalendar = (on = true) => act("Hedef takvimi", (s) => ({ byCalendar: on, ...reopen(s) }))
 
@@ -102,5 +122,5 @@ export const clearFix = (code) => act("Düzeltmeyi kaldırma", (s) => ({ fixes: 
 export const applyFixes = (map) => act("Düzeltmeler", (s) => ({ fixes: { ...s.fixes, ...map }, ...reopen(s) }))
 /** Belirsiz üründe temkinli pay: ln çarpan (ör. −0,08) */
 export const setGuard = (code, v) => act("Temkinli pay", (s) => ({ guards: v ? { ...s.guards, [code]: v } : without(s.guards, code), ...reopen(s) }))
-/** Demoyu başa al */
-export const resetAll = () => { draft.set({ levers: null, event: null }); return act("Sıfırlama", () => first()) }
+/** Demoyu başa al: plan, denemeler ve ekran ayarı ilk hâline döner */
+export const resetAll = () => { const was = view.get(), back = act("Sıfırlama", () => first()); draft.set({ levers: null, event: null }); view.set(LOOK); return () => { back?.(); view.set(was) } }

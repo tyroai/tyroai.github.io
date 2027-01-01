@@ -3,6 +3,7 @@
 .me-stage > canvas { cursor: grab; touch-action: none; outline: 0; }
 .me-stage > canvas:active { cursor: grabbing; }
 .me-stage > canvas:focus-visible { box-shadow: inset 0 0 0 2px var(--ty-light-line); border-radius: 0.875rem; }
+.me-who { margin-bottom: 0.125rem; font-size: 0.875rem; font-weight: 540; color: var(--ty-ink-2); white-space: nowrap; }
 .me-dom { position: absolute; inset: 0; pointer-events: none; }
 .me-dom button { pointer-events: auto; }
 .me-month, .me-notch { position: absolute; left: 0; top: 0; }
@@ -21,18 +22,26 @@
 .me-list { position: absolute; top: 0; right: 1.25rem; transition: left 420ms var(--ty-ease); }
 .me-stage[data-lens] .ty-dock { left: calc(50% - 13.125rem); }
 .me-stage .ty-dock { transition: left 420ms var(--ty-ease); }
+.me-top { position: absolute; left: 0; top: 0; pointer-events: auto; font-size: 0.75rem; font-weight: 480; color: var(--ty-ink-3); white-space: nowrap; }
 .me-row { position: absolute; left: 0; top: 0; display: grid; height: 2.75rem; margin-top: -1.375rem; align-content: center; text-align: left; line-height: 1.35; white-space: nowrap; outline: 0; }
 .me-row span { font-size: 0.875rem; font-weight: 520; letter-spacing: -0.015em; overflow: clip; text-overflow: ellipsis; max-width: 15rem; }
 .me-row i { display: flex; gap: 0.5rem; align-items: center; font-style: normal; font-size: 0.75rem; color: var(--ty-ink-3); font-variant-numeric: tabular-nums; }
 .me-row:is(:hover, :focus-visible, [data-on]) span { color: var(--ty-light-ink); }
-@media (max-width: 760px) {
-  .me-list { left: 1rem; right: 1rem; top: auto; bottom: calc(8.25rem + env(safe-area-inset-bottom)); display: grid; gap: 0.25rem; }
-  .me-row { position: relative; height: 1.75rem; margin: 0; display: flex; justify-content: space-between; align-items: center; padding-left: 0.5rem; }
+/* Dar sahne (useSlim): çark üstte, liste altta; çubuk haftanın satışı */
+@media (max-width: 900px) {
+  .me-list { left: 1.875rem; right: 1.875rem; top: auto; bottom: 4.75rem; }
+  .me-list > div { display: grid; gap: 0.25rem; }
+  .me-top { position: static; display: block; height: 1.5rem; padding-left: 0.5rem; }
+  .me-row { position: relative; height: 1.75rem; margin: 0; display: flex; justify-content: space-between; align-items: center; width: 100%; padding-left: 0.5rem; }
   .me-row::before { content: ""; position: absolute; inset: 0 auto 0 0; width: calc(4% + 92% * var(--s)); z-index: -1; border-radius: 0.5rem; background: linear-gradient(90deg, color-mix(in oklab, var(--ty-ink-4) 42%, transparent), color-mix(in oklab, var(--ty-ink-4) 8%, transparent)); transition: width 320ms var(--ty-ease); }
   .me-dom[data-ahead] .me-row::before { background: linear-gradient(90deg, color-mix(in oklab, var(--ty-light-hi) 82%, transparent), color-mix(in oklab, var(--ty-light-hi) 14%, transparent)); }
+  [data-ty-theme="dark"] .me-dom[data-ahead] .me-row::before { background: linear-gradient(90deg, color-mix(in oklab, var(--ty-light) 44%, transparent), color-mix(in oklab, var(--ty-light) 6%, transparent)); }
+}
+@media (max-width: 760px) {
+  .me-stage .ty-hero-sub { flex-wrap: wrap; gap: 0.125rem 0.625rem; max-width: calc(100vw - 2rem); }
+  .me-list { left: 1rem; right: 1rem; bottom: calc(8.25rem + env(safe-area-inset-bottom)); }
   .me-row span { font-size: 0.8125rem; max-width: 13rem; }
   .me-month button { font-size: 0.65625rem; padding: 0.125rem; }
   .me-notch button { width: 1rem; height: 1rem; }
   .me-notch svg { width: 10px; height: 10px; }
-  [data-ty-theme="dark"] .me-dom[data-ahead] .me-row::before { background: linear-gradient(90deg, color-mix(in oklab, var(--ty-light) 44%, transparent), color-mix(in oklab, var(--ty-light) 6%, transparent)); }
 }

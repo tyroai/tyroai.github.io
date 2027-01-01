@@ -42,18 +42,20 @@ export function light2d(w, h, paint) {
 }
 const stops = (gr, list) => { for (const [t, c] of list) gr.addColorStop(Math.min(1, Math.max(0, t)), c); return gr }
 
-/** Zemin çizgisi ve değer çizgileri: yalnız gelecekte, küreye doğru kaybolur */
-export function ground({ g, w, orb, x, y, base, top, c, reveal, quiet, ahead }, [y0, y1], format, run) {
+/** Zemin çizgisi ve değer çizgileri: yalnız gelecekte, küreye doğru kaybolur. corner: sağ köşede taş duruyor, en alttaki değer onun altında kalmasın */
+export function ground({ g, w, orb, x, y, base, top, c, reveal, quiet, ahead }, [y0, y1], format, run, corner) {
   const tail = Math.min(ahead, run.mid.length), n = Math.max(2, Math.ceil(74 / x.per)), up = y(Math.max(...run.hi.slice(tail - n, tail))) - 8, dn = y(Math.min(...run.lo.slice(tail - n, tail))) + 20
   g.lineWidth = 1
   const fade = stops(g.createLinearGradient(orb.x, 0, w, 0), [[0, "transparent"], [0.5, c.line], [1, c.line]])
   g.save(); g.globalAlpha = 1 - quiet
-  g.font = `440 10.5px ${c.font}`; g.textAlign = "right"; g.fillStyle = c.ink4
-  for (const t of ticks(y0, y1, 4)) {
+  g.font = `440 10.5px ${c.font}`; g.textAlign = "right"; g.fillStyle = c.ink3
+  // En üstteki değer ölçüyü de söyler: çizgi haftalıktır
+  let named = false
+  for (const t of ticks(y0, y1, 4).sort((a, b) => b - a)) {
     const yy = Math.round(y(t)) + 0.5
     if (yy > base - 14 || yy < top) continue
     g.strokeStyle = fade; g.beginPath(); g.moveTo(orb.x, yy); g.lineTo(w, yy); g.stroke()
-    if (format && (yy < up || yy > dn)) { g.globalAlpha = (1 - quiet) * reveal; g.fillText(format(t), w - 14, yy - 5); g.globalAlpha = 1 - quiet }
+    if (format && !(corner && yy > base - 34) && (yy < up || yy > dn)) { g.globalAlpha = (1 - quiet) * reveal; g.fillText(named ? format(t) : `${format(t)}/hafta`, w - 14, yy - 5); g.globalAlpha = 1 - quiet; named = true }
   }
   g.restore()
   const by = Math.round(base) + 0.5

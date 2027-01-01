@@ -13,10 +13,11 @@ export { alpha } from "./paint.js"
  *
  * past { weeks, v } · run (`at` haftasından başlar) · other (gümüş demet) · at (kürenin haftası) · actual: ışığın içinden geçen gerçek
  * back/ahead: iki yana kaç hafta · format(v) · goal: hedef çizgisi · hover/onHover: mutlak hafta (tip: false verilirse kutu çıkmaz)
+ * locks: kilitli aylar [{ key, label, a, b }] (mutlak hafta): zemin çizgisi orada mürekkeptir, kollar o ayı oynatmaz
  * events: takvim ve olay taşları (w.stones) · stones: { onMove, onDrop, onPick, onAdd, picked, tip } verilirse taşlar elle tutulur
  * prism: { layers, was (planın katmanları), totals: { key: ₺ }, format, focus, onFocus, onClose } verilirse tayf açılır
  */
-export function Horizon({ past, run, other, at, onAt, actual, back: backRaw = 60, ahead = 52, format = compact, events = [], stones, hover, onHover, tip = true, pad = { top: 88, bottom: 92, left: 0, right: 0 }, goal, prism }) {
+export function Horizon({ past, run, other, at, onAt, actual, back: backRaw = 60, ahead = 52, format = compact, events = [], stones, hover, onHover, tip = true, pad = { top: 88, bottom: 92, left: 0, right: 0 }, goal, locks = [], prism }) {
   const [ref, { w, h }] = useSize(), cv = useRef(null), drag = useRef(null), [theme] = useTheme(), dark = theme === "dark"
   const [reveal, setReveal] = useState(isCalm() ? 1 : 0), [held, hold] = useState(null), [openTo, setOpen] = useState(1)
   // Tayfın saati: önce cam gelir (s), sonra renk dalgası sağa yürür (wave)
@@ -54,7 +55,7 @@ export function Horizon({ past, run, other, at, onAt, actual, back: backRaw = 60
     if (el.width !== W || el.height !== H) { el.width = W; el.height = H }
     const g = el.getContext("2d"), c = paletteOf(el, theme), scene = { g, w, h, at, back, ahead, x, y, base, top: pad.top, orb, dark, c, reveal, quiet: s }
     g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h)
-    ground(scene, [y0, y1], format, run); pool(scene)
+    ground(scene, [y0, y1], format, run, events.some((e) => (e.kind === "kampanya" || e.kind === "zam") && x(e.week) < w && x(e.week + Math.max(1, e.len)) > w - 60)); pool(scene)
     for (const ev of events) if (ev.week + ev.len > at && !ev.past && !ev.off) cast(scene, { ...ev, on: held === ev.id || stones?.picked === ev.id }, mix(y(run.mid[clamp(Math.round(ev.week - at), 0, run.mid.length - 1)]) + 10, rays ? (rays.lanes.find((l) => l.key === RAY[ev.kind])?.y ?? roof) : roof, s))
     if (s < 1) {
       const dim = { ...scene, reveal: reveal * (1 - s) }
@@ -103,12 +104,23 @@ export function Horizon({ past, run, other, at, onAt, actual, back: backRaw = 60
     return out
   }, [x, at, back, ahead, w, past, run, inner.right, small])
   const weekAt = (e) => { const b = ref.current.getBoundingClientRect(), q = e.clientX - b.left, i = q > w - inner.right ? null : x.invert(q); return i == null ? null : Math.floor(i) }
+  // Parmak: dokunulan haftanın kutusu açılır, kayarken izler, kalkınca durur. Aynı haftaya ikinci dokunuş, dışarısı ya da kaydırma kapatır
+  const finger = useRef(null), touched = (e) => e.pointerType === "touch"
+  const down = (e) => { if (!touched(e) || !e.isPrimary || e.target.closest("button, .uf-rail, .uf-glass")) return; const i = weekAt(e); finger.current = { x: e.clientX, again: hover != null && i != null && Math.abs(i - hover) < 2 }; if (!finger.current.again) onHover?.(i) }
+  const lift = (e) => { const d = finger.current; finger.current = null; if (d?.again && Math.abs(e.clientX - d.x) < 8) onHover?.(null) }
+  useEffect(() => {
+    if (hover == null || !onHover) return undefined
+    const out = (e) => { if (e.pointerType === "touch" && !ref.current?.contains(e.target)) onHover(null) }, roll = () => { if (!finger.current) onHover(null) }
+    document.addEventListener("pointerdown", out, true); document.addEventListener("scroll", roll, true)
+    return () => { document.removeEventListener("pointerdown", out, true); document.removeEventListener("scroll", roll, true) }
+  }, [hover != null]) // eslint-disable-line
   const move = (e) => { const d = drag.current; if (d) onAt(clamp(Math.round(d.at + (e.clientX - d.x) / x.per), 90, past.v.length)) }
   const drop = () => { drag.current = null }
   return (
-    <div ref={ref} className="uf" onPointerMove={(e) => onHover?.(e.buttons && e.pointerType === "mouse" ? null : weekAt(e))} onPointerLeave={() => onHover?.(null)}>
+    <div ref={ref} className="uf" onPointerDown={down} onPointerUp={lift} onPointerCancel={(e) => { finger.current = null; if (touched(e)) onHover?.(null) }} onPointerMove={(e) => { if (!touched(e)) onHover?.(e.buttons && e.pointerType === "mouse" ? null : weekAt(e)); else if (finger.current && !(finger.current.again && Math.abs(e.clientX - finger.current.x) < 8)) onHover?.(weekAt(e)) }} onPointerLeave={(e) => { if (!touched(e)) onHover?.(null) }}>
       <canvas ref={cv} style={{ position: "absolute", inset: 0, width: "100%", height: "100%" }} />
       {months.map((m) => <span key={+m.d} className="uf-month" data-year={m.year || undefined} style={{ left: m.x, top: base + 27 }}>{m.year ? m.d.getFullYear() : month(m.d)}</span>)}
+      {w > 0 && locks.map((m) => { const a = Math.max(x(m.a), x(at)), b = Math.min(x(m.b), w - tail); return b - a > 3 && <span key={m.key} className="uf-lock" data-tip={m.label} style={{ left: a, width: b - a, top: base }} /> })}
       {w > 0 && <Stones stones={events} x={x} base={base} w={w - tail} now={at} free={!!stones?.onMove} onHover={hold} {...stones} />}
       {rays && s > 0 && <RayEnds lanes={rays.lanes} k={rays.k} totals={px.totals} format={px.format ?? format} show={smooth((wave - 0.55) / 0.4) * smooth(open * 1.4)} focus={px.focus} onFocus={px.onFocus} width={tail} tones={TONE} space={small ? 30 : 34} />}
       {w > 0 && (

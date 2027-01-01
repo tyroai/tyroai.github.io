@@ -22,10 +22,10 @@ export default function ProductLens({ item, region, onClose }) {
   const loosen = () => { const undo = setGuard(item.code, null); if (undo) toast("Temkin kalktı", { undo }); refocus(".ty-lens .le-events button", ".ty-lens footer .ty-btn", ".ty-lens button") }
 
   return (
-    <Lens open id={item.code} title={item.name} sub={[item.family, region].filter(Boolean).join(" · ")} onClose={onClose} width="26rem"
+    <Lens open id={item.code} title={item.name} sub={[item.family, region, `${months} ayda beklenen`].filter(Boolean).join(" · ")} onClose={onClose} width="26rem"
       foot={<><Button kind="ink" icon={Megaphone01Icon} tip={`En verimli hafta ${day(ALL[best])}`} onClick={() => campaign()}>Kampanya ekle</Button><span className="ty-gap" /><Button kind="ghost" onClick={() => go("ufuk", { urun: item.code, ...(region && { bolge: slug(region) }) })}>Ufukta aç<Icon of={ArrowRight01Icon} size={14} /></Button></>}>
       <section className="le-top">
-        <div className="le-sum"><Num className="ty-mid" v={t.mid} {...numOf(unit, t.mid)} /><Delta v={t.yoy} /><span className="ty-tab" data-tip="On olasılıktan sekizi bu arada">{f(t.lo)} – {f(t.hi)}</span><Button size="sm" kind="ghost" aria-expanded={why} lit={why} onClick={() => setWhy((v) => !v)}>Neden?</Button></div>
+        <div className="le-sum"><Num className="ty-mid" v={t.mid} {...numOf(unit, t.mid)} /><span data-tip="Geçen yıla göre"><Delta v={t.yoy} /></span><span className="ty-tab" data-tip="On olasılıktan sekizi bu arada">{f(t.lo)} – {f(t.hi)}</span><Button size="sm" kind="ghost" aria-expanded={why} lit={why} onClick={() => setWhy((v) => !v)}>Neden?</Button></div>
         {why ? <div className="le-why"><Bridge rows={w.bridge(sel, unit, months)} format={f} height={132} /></div> : <MiniHorizon past={seriesOf(sel, unit).v} run={w.run(sel, unit)} back={40} ahead={52} height={132} n={44} label={`${item.name} ufku`} />}
       </section>
       <Places w={w} code={item.code} region={region} unit={unit} months={months} onPick={(r) => openProduct(item.code, r === region ? undefined : r)} />

@@ -9,11 +9,11 @@ import MoneyExchange03Icon from "@hugeicons/core-free-icons/MoneyExchange03Icon"
 import MoreHorizontalIcon from "@hugeicons/core-free-icons/MoreHorizontalIcon"
 import Tag01Icon from "@hugeicons/core-free-icons/Tag01Icon"
 import Tick02Icon from "@hugeicons/core-free-icons/Tick02Icon"
-import { Button, Icon, Menu, clamp, pct, signedPct } from "@tyro/ui"
-import { LEVERS } from "../state/index.js"
+import { Button, Icon, Menu, clamp, pct } from "@tyro/ui"
+import { LEVERS, readLever as read } from "../state/index.js"
+import { Chance } from "../ufuk/Mini.jsx"
 
 const ICON = { fiyat: Tag01Icon, kur: MoneyExchange03Icon, buyume: ChartUpIcon, kampanya: Megaphone01Icon }
-export const read = (l, v) => (l.kind === "week" ? `${v} hf` : v ? signedPct(v, 0) : "%0")
 const snap = (l, v) => clamp(Math.round(v / l.step) * l.step, l.min, l.max)
 const round = (v) => Math.round(v * 100) / 100
 
@@ -49,7 +49,7 @@ function Strip({ x, n, on, lit, adopted, naming, onLamp, onFocus, onTry, onCommi
       <div className="sn-bank">{LEVERS.map((l) => <Fader key={l.id} l={l} v={x.levers[l.id]} who={x.name} onTry={(v) => onTry(v === null ? null : { [l.id]: v })} onCommit={(v) => onCommit({ [l.id]: v }, `${l.label} ${read(l, v)}`)} />)}</div>
       <div className="sn-out">
         <b data-down={n.diff < 0 || undefined}>{n.text}</b>
-        {n.odds != null && <span className="sn-odds" data-tip="Hedefi aşma olasılığı"><i style={{ "--v": n.odds }} />{pct(n.odds)}</span>}
+        {n.odds != null && <span className="sn-odds" data-tip="Hedefin tutma ihtimali"><Chance v={n.odds} w={28} />{pct(n.odds)}</span>}
         {x.extra.map((e) => <span key={e.id} className="sn-stone" data-tip={`${e.name}, ${e.len} hafta`}><Icon of={Megaphone01Icon} size={12} /></span>)}
         <Button size="sm" kind={adopted ? "ghost" : "soft"} icon={adopted ? Tick02Icon : undefined} disabled={adopted} onClick={onAdopt}>{adopted ? "Planda" : "Plana al"}</Button>
       </div>

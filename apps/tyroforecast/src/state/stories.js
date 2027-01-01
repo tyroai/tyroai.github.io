@@ -1,6 +1,6 @@
 // TYRO'nun gördükleri: hepsi dünyadan hesaplanır, hiçbiri yazılı değildir. Metin ve düğme insights.jsx'te.
 import { sum } from "@tyro/ui"
-import { ALL, KURBAN, MONTHS, N, aheadOf, weekIndex } from "../ufuk/calendar.js"
+import { ALL, KURBAN, MONTHS, N, SPLIT, aheadOf, weekIndex } from "../ufuk/calendar.js"
 import { PRODUCTS, seriesOf } from "../ufuk/data.js"
 import { worldOf } from "./world.js"
 
@@ -12,11 +12,12 @@ export const falling = (w) => w.once("dusen", () => {
 const kin = (code) => PRODUCTS.find((p) => p.code === code)?.family, clash = (a, b) => a && b && a !== b
 /** Olay seçimdeki satışa dokunuyor mu (ailesi, ürünü, bölgesi tutuyor mu) */
 export const touches = (e, sel) => !e || !(clash(e.region, sel.region) || clash(e.code, sel.code) || clash(e.family ?? kin(e.code), sel.family ?? kin(sel.code)))
-/** Kampanyanın en çok satış ekleyeceği boş başlangıç: önümüzdeki 26 hafta, seçime dokunan kampanyanın üstüne binmez (mutlak hafta) */
+const shut = (w, i) => SPLIT[N + i].every(([k]) => w.what.held?.[k])
+/** Kampanyanın en çok satış ekleyeceği boş başlangıç: önümüzdeki 26 hafta, seçime dokunan kampanyanın üstüne binmez, kilitli aya düşmez (mutlak hafta) */
 export function bestWeek(w, sel, len = 3) {
   const v = w.weekly(sel, "ton"), full = w.what.events.filter((e) => e.kind === "kampanya" && touches(e, sel)).map((e) => { const a = weekIndex(e.date) - N; return [a, a + e.len] })
   let best = 2, top = 0
-  for (let i = 2; i < 26; i++) { if (full.some(([a, b]) => i < b && i + len > a)) continue; const s = sum(v.slice(i, i + len)); if (s > top) { top = s; best = i } }
+  for (let i = 2; i < 26; i++) { if (full.some(([a, b]) => i < b && i + len > a) || shut(w, i)) continue; const s = sum(v.slice(i, i + len)); if (s > top) { top = s; best = i } }
   return N + best
 }
 /**
@@ -24,8 +25,8 @@ export function bestWeek(w, sel, len = 3) {
  * { next, prev, days (−11), week (mutlak), peak: { date, was, weeks }, months: [{ key, diff ₺ }], up, down, moved (yer değiştiren ₺) }
  */
 export const kurban = (w, sel = {}) => w.once(`kurban${JSON.stringify(sel)}`, () => {
-  const o = worldOf({ ...w.what, shift: { kurban: -KURBAN.days } }), a = w.months(sel), b = o.months(sel), months = a.map((m, i) => ({ key: m.key, date: m.date, diff: m.value - b[i].value }))
-  const top = (x) => { const v = x.weekly(sel), r = v.slice(1, 50).map((_, i) => v[i] + v[i + 1] + v[i + 2]); return N + r.indexOf(Math.max(...r)) + 1 }, p = top(w), q = top(o)
+  const free = { ...w.what, held: undefined }, n = worldOf(free), o = worldOf({ ...free, shift: { kurban: -KURBAN.days } }), a = n.months(sel), b = o.months(sel), months = a.map((m, i) => ({ key: m.key, date: m.date, diff: m.value - b[i].value }))
+  const top = (x) => { const v = x.weekly(sel), r = v.slice(1, 50).map((_, i) => v[i] + v[i + 1] + v[i + 2]); return N + r.indexOf(Math.max(...r)) + 1 }, p = top(n), q = top(o)
   return { ...KURBAN, week: w.stones(N).find((s) => s.stone?.key === "kurban")?.week, peak: { week: p, date: ALL[p], was: ALL[q], weeks: p - q }, months, up: months.reduce((x, y) => (y.diff > x.diff ? y : x)), down: months.reduce((x, y) => (y.diff < x.diff ? y : x)), moved: sum(months, (m) => Math.max(0, m.diff)) }
 })
 /** Zam fırsatı: fiyata en az duyarlı ürün; %5 zammın etkisi. { code, name, family, esneklik, pct, lira, kar, ton (fark) } */

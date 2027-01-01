@@ -8,14 +8,14 @@ import GitCompareIcon from "@hugeicons/core-free-icons/GitCompareIcon"
 import PaintBucketIcon from "@hugeicons/core-free-icons/PaintBucketIcon"
 import SunriseIcon from "@hugeicons/core-free-icons/SunriseIcon"
 import { ME } from "@tyro/world"
-import { Orb, Shell, startOver, useRoute } from "@tyro/ui"
+import { Orb, Shell, lightTarget, startOver, useRoute } from "@tyro/ui"
 import { store } from "./state/store.js"
 import { planWorld, useProductLens } from "./state/hooks.js"
 import { fixesOf } from "./state/exam.js"
 import { exportPlan, resetDemo } from "./state/commands.js"
 import { insightsOf } from "./state/insights.jsx"
 import { askOf } from "./state/ask.jsx"
-import { TOUR } from "./state/tour.jsx"
+import { tourOf } from "./state/tour.jsx"
 
 const PAGES = {
   ufuk: lazy(() => import("./pages/Ufuk.jsx")),
@@ -35,8 +35,9 @@ export function App() {
   const [awake, wake] = useState(false)
   useEffect(() => { const id = setTimeout(() => wake(true), 250); return () => clearTimeout(id) }, [])
   // Adımlar arasında sayfa değişir: her adım kendi sayfasına kendisi gider
-  const tyro = useMemo(() => (awake ? insightsOf(w).map((x) => ({ ...x, before: () => { if (x.page && !window.location.hash.startsWith(`#/${x.page}`)) go(x.page); x.before?.() } })) : []), [awake, w, go])
-  const ask = useMemo(() => askOf(w, go), [w, go])
+  const tyro = useMemo(() => (awake ? insightsOf(w, s.levers).map((x) => ({ ...x, before: () => { if (x.page && !window.location.hash.startsWith(`#/${x.page}`)) go(x.page); x.before?.() } })) : []), [awake, w, s.levers, go])
+  const ask = useMemo(() => askOf(w, go), [w, go]), tour = useMemo(() => tourOf(page, w), [page, w, s.locks]) // eslint-disable-line
+  useEffect(() => lightTarget("rakam", () => { const r = document.querySelector(".ty-hero")?.getBoundingClientRect(); return r?.width ? r : null }), [])
   const fixes = useMemo(() => (awake ? fixesOf(w).length : 0), [awake, w])
   const short = w.months().filter((m) => m.value < m.target * 0.97).length
   const nav = [
@@ -53,7 +54,7 @@ export function App() {
   ]
   const crumbs = [{ label: nav.find((n) => n.id === page).label, go: lens.close }, ...(lens.item ? [{ label: lens.item.name }] : [])]
   return (
-    <Shell app="forecast" me={ME} nav={nav} page={page} onGo={go} crumbs={crumbs} menu={menu} tyro={tyro} tour={TOUR} ask={ask}>
+    <Shell app="forecast" me={ME} nav={nav} page={page} onGo={go} crumbs={crumbs} menu={menu} tyro={tyro} tour={tour} ask={ask}>
       <Suspense fallback={Wait}><Page /></Suspense>
       {lens.item && <Suspense fallback={null}><ProductLens item={lens.item} region={lens.region} onClose={lens.close} /></Suspense>}
     </Shell>

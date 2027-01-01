@@ -46,40 +46,61 @@ Kahraman rakam **takvim ayıdır**: bu ayın gerçekleşeni + tahmin. Ufuk ve Pl
 | `pulse(sel)` | son 13 hafta, ton, geçen yıla göre: `-0.46` |
 | `curve({ code, region? })` | `{ esneklik: -0.26, price: 204, points: 51 × { p: -0.2…0.3, ton, lira, kar }, now, best: { lira, kar } }` (52 hafta) |
 | `stones(from, to)` | taşlar: `{ id: "kurban-2027", kind: "takvim" | "kampanya" | "zam", week, len, label, past, fixed?, ev?, stone? }`; `fixed` sürüklenmez |
-| `effect(olayId)` | olayın net etkisi `{ ton, lira, kar }` |
+| `effect(olayId)` | olayın net etkisi `{ ton, lira, kar }`; kilitler yok sayılır, olayın kendi gücünü söyler |
 | `holiday("ramazan" | "bayram" | "kurban", sel, unit)` | `{ label, v: -5.8e7, pct: -0.11, from, to, week, len }` |
 | `ledger(unit)` | 12 × `{ …ay, gap, cells: 9 × { family, value, sistem, done, target, gap, last, edit: { k, why, by, at } | null } }` |
 | `factorFor(ay, aile, değer, unit)` | yazılan değer → `editCell` çarpanı |
+| `tryCells(w, ay, { aile: k })` | o hücreler yazılsaydı: başka bir `w` (kaydetmez); önizleme ile kayıt aynı değeri verir |
+| `fillMonth(w, ay, unit)` | ayın hedef açığını kapatan hücreler `{ aile: k }` ya da `null`; elle yazılmış hücreye dokunmaz, hedefin altında kalanlara açıkları oranında dağıtır |
+
+**Söz: kilitli ay ve elle yazılan hücre oynamaz.** Kol, olay, düzeltme ya da temkinli pay sonradan değişse de o yerler kendi varsayımının haftalarında durur. Varsayım `held`'te saklanır (`"2027-01"` ya da `"2027-04|Dış Cephe"` → kilitlendiği ya da yazıldığı andaki `{ levers, events, fixes, guards }`), dünya bunu `w.what.held`'ten okur. Yeni bir eylem yazarken `cells` ya da `locks`'a doğrudan dokunma: `editCells`, `clearCell`, `toggleLock` ikisini birlikte yürütür.
 
 Geçmiş: `seriesOf(sel, unit)` → `{ weeks, v: number[209], next }`.
 İsabet: `board(w)` → `{ rows: 21 × { code, name, family, isabet: 0.88, sapma: 0.11 (+ fazla tahmin), kapsama, series[6], fix }, all, byProduct }` · `score(w, sel)` → `{ isabet, sapma, kapsama, rounds: exam[6] }` · `exam(w, sel, unit, at, h)` → `{ at, date, run, actual, sum: { tahmin, gercek }, isabet, sapma, kapsama }` (küre geçmişteyken de bu; `h`yi `aheadOf(months)` ver) · `fixesOf(w)` → en çok 3 × `{ …ürün, push, before, after, sapma }` · `lastYear(w, sel)`. Genel isabet için hep `board(w).all.isabet` (%96,4); düzeltmenin kazancı `byProduct`ta belirgindir (%94,1 → %95,0).
 Mevsim: `rings(w, unit, sel?)` → 9 × `{ family, byYear: { 2026: (number|null)[52] }, mean, peak: { slot, v } }` · `YEARS` · `HERE` `{ year, at: 0…1, slot }` · `notches(yıl)` → `{ key, label, a, b (0…1), from, to }` · `topOf(w, yıl, dilim, unit)` → `{ …ürün, value, lift, ahead }` · `slotDate(yıl, dilim)`.
 Hikâye: `falling(w)`, `rising(w)`, `kurban(w)`, `hike(w)`, `riskiest(w)`, `widestGap(w)`, `bestWeek(w, sel)` (seçime dokunan kampanyanın üstüne binmez), `touches(olay, sel)`. Kapanan pencere odağı düşürürse `refocus(seçici…)`.
-Biçim: `fmt(unit)(v)`, `<Num v {...numOf(unit, v)} />` (milyar iki hane), `shortFamily`, `familyTurn(aile)` (0…1 açı), `toMonth(tarih)` ("Haziran'a"), `LEVERS` (kol sınırları).
+Biçim: `fmt(unit)(v)`, `<Num v {...numOf(unit, v)} />` (milyar iki hane), `signed(v, hane)` (işaretli yüzde; sıfıra yuvarlanınca işaretsiz), `readLever(kol, v)` ("+%5", "6 hafta"), `gapText(ay, f)` ("₺28 Mn eksik"), `inHand(ad)` ("Selin'de"), `shortFamily`, `familyTurn(aile)` (0…1 açı), `toMonth(tarih)` ("Haziran'a"), `LEVERS` (kol sınırları).
 
 ## Eylemler
 Hepsi **geri alma işlevi** döndürür: `toast("Plana alındı", { undo: adoptScenario(id) })`. Yalnız kendi işini geri alır, sonrakilere dokunmaz; değişiklik yoksa `null`. Eylemin adı "… geri alındı" diye okunur, isim yaz. `addEvent` ve `saveScenario` `{ id, undo }` verir.
 - Kol: `tryLevers({ fiyat: 0.05 })` (kaydırırken) → `commitLevers({ fiyat: 0.05 })` (bırakınca) · `dropTrial()` · `adoptTrial()`. Kollar oran (`fiyat, kur, buyume`), `kampanya` yılda hafta.
 - Olay: `addEvent({ kind: "kampanya", code?, family?, region?, week | date, len: 3, pct: 0.08, name })` · sürüklerken `tryEvent(id, { weeks: 2 })` ya da `{ len }`, `{ pct }` → `commitEvent(id, aynı yama)`; vazgeçince `tryEvent(id, null)` · `removeEvent(id)`.
 - Senaryo: `saveScenario(ad, levers?)` · `editScenario(id, { name | levers })` · `removeScenario(id)` · `adoptScenario(id)` · `clearBase()`.
-- Plan: `editCell("2027-05", "Dış Cephe", k, WHY[1])` (kilitliyse `null`) · `clearCell` · `toggleLock(ay)` · `approveNext()` (ilk basış onaya gönderir, son onay ayları kilitler) · `recallPlan()` · `followCalendar()` · `CHAIN` (`{ person, duty }[5]`).
+- Plan: `editCell("2027-05", "Dış Cephe", k, WHY[1])` (kilitliyse `null`; yazılan değer aynen saklanır, üst sınır yok) · `editCells(ay, { aile: k }, neden, ad)` (birlikte, tek geri alma) · `clearCell` · `toggleLock(ay)` · `allLocked(s)` · `approveNext()` (ilk basış onaya gönderir, son onay ayları kilitler) · `recallPlan()` (planı geri çeker, onaydan önceki kilitlere döner) · `followCalendar()` · `CHAIN` (`{ person, duty }[5]`).
+- Onay zinciri: gönderen yalnız gönderir. Onay sıradaki kişinin **kendi yüzündedir** (ipucu "Selin olarak onayla"); düğmenin yerinde planın kimde olduğu yazar.
 - Düzeltme: `applyFix(kod, push)`, `applyFixes({ kod: push })`, `clearFix(kod)`, `setGuard(kod, -0.06)`.
+- Sıfırlama: `resetAll()` plan, denemeler ve ekran ayarı (`view`) için; menüdeki "Baştan başla" `resetDemo()`'dur, adresteki süzgeci de temizler. Geri alma hepsini geri koyar.
 
 Durum: `store.use((s) => s.scenarios)`:
-`{ levers, base, adopted, events, fixes, guards, byCalendar, cells, locks: { "2027-01": true }, round: { step: 0…5, log: [{ who, at }] }, scenarios }`
+`{ levers, base, adopted, events, fixes, guards, byCalendar, cells, locks: { "2027-01": true }, held: { "2027-01": varsayım }, round: { step: 0…5, log: [{ who, at }], was: onaydan önceki kilitler }, scenarios }`
 Olay `{ id: "kampanya-bahar", kind, name: "Bahar cephesi", family: "Dış Cephe", date: "2027-04-05", len: 3, pct: 0.08, by }` · Senaryo `{ id: "bahar", name, levers: { fiyat: -0.02, kur: 0, buyume: 0.02, kampanya: 5 }, extra: [olay], by, made, ready }` · Hücre `cells["2027-04|Dış Cephe"] = { k: 0.95, why: "Rakip girdi", by: "Hakan Soylu", at }`
 
 ## Işık hedefleri (`data-light` ya da `lightTarget`; içgörüler bunları arar, koymak zorunlu)
-`ufuk`, `bugun`, `gelecek`, `olay-<id>` (Horizon taşları; ör. `olay-kurban-2027`), `kollar`, `aile-<slug>` · `urun-<kod>` · `hucre-<kod>-<bölge slug>` · `cark` · `esneklik` (mercek) · `senaryo-<id>` · `ay-<2027-05>`, `ay-<2027-05>-<aile slug>` · `hedef`, `ok-<kod>`
+`rakam` (her sayfanın kahraman rakamı; App kaydeder) · `ufuk`, `bugun`, `gelecek`, `taslar`, `olay-<id>` (Horizon taşları; ör. `olay-kurban-2027`), `kollar`, `tayf`, `raf`, `aile-<slug>` · `urun-<kod>`, `siralama` · `hucre-<kod>-<bölge slug>` · `cark`, `one-cikan`, `yillar` · `esneklik` (mercek) · `isik-duvari`, `senaryo-<id>` · `ay-<2027-05>` (hapıyla birlikte), `ay-<2027-05>-<aile slug>`, `defter`, `zincir` · `hedef`, `ok-<kod>`, `sinavlar`
+
+**Nasıl okunur?** `tourOf(sayfa, w)` (`state/tour.jsx`): her sayfa kendi çizimini anlatır, başka sayfaya götürmez. En az iki adım (sayaç görünsün), adım başına bir cümle, en çok 12 sözcük. Çizimin dili değişirse turu da değiştir.
 
 ## Görsel diller (hepsi bir veriyi söyler)
+- **Kahraman rakamın adı vardır**: altında ya da üstünde iki üç sözcük ("12 ayda beklenen", "12 aylık plan", "4 Oca haftası", "toplamda"). Okun dayanağı ya yanındaki rakamdır ya da ipucundadır; kırmızı yalnız geçen yılın altına düşende. Denemede sıra aynıdır: önce fark, sonra dayanağı ("+₺153 Mn planda ₺7,46 Mr").
+- **İhtimal** (`Chance`, `ufuk/Mini.jsx`): "%28 ihtimal"in yanında küçük tepe; dik çizgi hedef, onu geçen pay ışıklı. Yüzdenin yanına halka koyma, "hedefin yüzde 28'i" okunur.
+- **Kilit Ufuk'ta**: kilitli ayın zemin çizgisi mürekkeptir (`Horizon locks`). Bütün aylar kilitliyse kol ve senaryo konsolunda "Hedefe götür"ün yerinde "Kilitleri aç" durur.
+- **Plan, açık**: hapın ipucu farkı lirayla söyler, dokununca açığı kapatan uçlar sütunda ve hücrelerde yanar; tek düğme "Açığı kapat". Tam hedefte hap işarete döner.
+- **Sor, ay**: soruda ay varsa cevap o ayındır, hedefiyle yan yana (`PlanBars`). Onay sorusunun cevabı zincirdir (`Hands`).
 - **Plan, kabartma kâğıt** (`Plan.Relief.jsx`): hücrenin kotu hedefe fark. Aşan kabarır ve ışır, altında kalan çöker; her eş çizgi %3. Sürüklerken 1x, durunca ekran çözünürlüğünde çizilir; hedef değişince 0,6 sn'de oturur.
 - **Plan, telefon**: aynı arazi rakamsız (`bare`) küçük harita olur; dokunulan sütun aşağıdaki ay listesini açar.
 - **Senaryolar**: demetin dikey aralığı küre kahraman rakamın altında kalacak kadar açılır (`domainOf(fan, room)`).
+- **Mevsim, yerleşim**: çark kahraman rakamın köşesine ve listeye değmeyecek kadar büyür (`geo()`, `HERO`). Dar sahnede çark üstte, liste altta; kısa ekranda çark küçülür, yetmezse sayfa kayar. Klavye adımı dönen açıya değil varılacak yere eklenir (`wheel.goal()`).
 - **Mevsim, üst üste yıllar**: yıl etiketi kendi çizgisinde durur, çakışırsa çizgi boyunca kayar; aile adları o sırada çekilir.
 - **Ürünler, kabartma** (`Products.scene.js`, `rise`, `pits`): parselin genişliği bölgenin satışı, tepe artan, çukur düşen (son 13 hafta). Küre en derin çukurda bekler. `grid().index` artık çizimde kullanılmaz.
 - **Gece**: çark fenerdir (ışık dipten kâğıt kenarlarına vurur), hedef tahtasında tek ışık küre (gölgeler ondan kaçar), sırtların kenarı ışır.
 - **Açılış**: her sahne ilk kareden sonra en çok 1,3 sn; ışığın ucu dik kesilmez, erir.
+
+## Dar ekran
+- `useSlim()` (en çok 900 px; CSS karşılığı `@media (max-width: 900px)`): yan yana sığmayan parçalar telefon düzenine geçer. Aile rafı yana kayar, İsabet'te tahta ortalanır ve notlar çekilir, Mevsim'de liste çarkın altına iner. Dok ve alt çubuk `usePhone()` işidir (760 px).
+- **Bildirim işin sonucunu örtmez** (`app.css`): Senaryolar'da her genişlikte dok'un üstünde durur, TYRO notu açıkken yukarıda.
+- **Parmak**: Ufuk'ta ve Senaryolar'da çizime dokununca haftanın kutusu açılır ve durur; kayarken izler, aynı yere ikinci dokunuş, dışarısı ya da kaydırma kapatır.
+- **Sığmayan ad üst üste binmez**: Ürünler'de öndeki ad yerini alır, arkada sığmayan çekilir (`data-tight`); seçilen sırtın adı hep görünür.
+- Telefonda Ufuk: aile rafı ilk ekranda dok'un üstünde görünür; sahnenin yüksekliği buna göre verilir.
 
 ## Dikkat
 - Kitin `sum(dizi, f)` işlevi sıra numarası vermez.

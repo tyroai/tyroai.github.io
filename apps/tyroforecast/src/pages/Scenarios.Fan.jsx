@@ -15,7 +15,7 @@ export function Fan({ fan, names, focus, onFocus, pull, direct, format, full, ph
     setT(0); id = requestAnimationFrame(step); return () => cancelAnimationFrame(id)
   }, [fan]) // eslint-disable-line
   const now = direct ? fan : blend(from.current, fan, t); seen.current = now
-  const left = phone ? 34 : clamp(w * 0.07, 60, 150), wall = w - (phone ? 128 : w > 1500 ? 320 : 262), top = phone ? 126 : 56, base = h - (phone ? 92 : 104), bump = phone ? 34 : w > 1500 ? 110 : 84
+  const left = phone ? 34 : clamp(w * 0.07, 60, 150), wall = w - (phone ? 128 : w > 1500 ? 320 : 262), top = phone ? 152 : 56, base = h - (phone ? 92 : 104), bump = phone ? 34 : w > 1500 ? 110 : 84
   const held = useRef(null), dom = domainOf(fan, (base - top) / Math.max(40, base - (phone ? 156 : 232))); if (drag.current) { held.current ??= dom; dom[0] = Math.min(dom[0], held.current[0]); dom[1] = Math.max(dom[1], held.current[1]) } else held.current = null
   const dm = useSpring(dom, { stiffness: 130, damping: 24 })
   const { x, y } = scaleOf(fan.h, dm, { left, wall, top, base }), rest = scaleOf(fan.h, dom, { left, wall, top, base }).y, orb = { x: left, y: y(0) }
@@ -29,7 +29,17 @@ export function Fan({ fan, names, focus, onFocus, pull, direct, format, full, ph
   })
   const months = useMemo(() => { const out = [], wide = ((wall - left) / fan.h) * 4.345, every = wide > 38 ? 1 : wide > 20 ? 2 : 3; for (let i = 0; i < fan.h; i++) { const d = ALL[N + i]; if (d.getDate() <= 7 && !(d.getMonth() % every) && x(i) > left + 12 && x(i) < wall - 10) out.push([x(i), d]) } return out }, [wall, left, fan.h]) // eslint-disable-line
   const signs = spread([...fan.beams.map((b) => ({ id: b.id, y: rest(b.end), ...names[b.id] })), { id: "plan", y: rest(0), name: "Plan", text: full(fan.plan), kind: "plan" }, ...(fan.goal ? [{ id: "hedef", y: rest(fan.goal[fan.h]), name: "Hedef", text: full(fan.plan + fan.goal[fan.h]), kind: "hedef" }] : [])], phone ? 33 : 36, top + 8, base - 8)
-  const move = (e) => { if (drag.current || e.pointerType === "touch") return; const r = ref.current.getBoundingClientRect(), i = Math.floor(x.invert(e.clientX - r.left)), yy = e.clientY - r.top; setHover(i >= 0 && i < fan.h && yy > top && yy < base ? i : null) }
+  const weekAt = (e) => { const r = ref.current.getBoundingClientRect(), i = Math.floor(x.invert(e.clientX - r.left)), yy = e.clientY - r.top; return i >= 0 && i < fan.h && yy > top && yy < base ? i : null }, finger = useRef(null)
+  const move = (e) => { if (drag.current) return; if (e.pointerType !== "touch") setHover(weekAt(e)); else if (finger.current && !(finger.current.again && Math.abs(e.clientX - finger.current.x) < 8)) setHover(weekAt(e)) }
+  // Parmak: dokunulan haftanın kutusu açılır ve durur; ikinci dokunuş, dışarısı ya da kaydırma kapatır
+  const down = (e) => { if (e.pointerType !== "touch" || !e.isPrimary || e.target.closest("button")) return; const i = weekAt(e); finger.current = { x: e.clientX, again: hover != null && i != null && Math.abs(i - hover) < 2 }; if (!finger.current.again) setHover(i) }
+  const up = (e) => { const d = finger.current; finger.current = null; if (d?.again && Math.abs(e.clientX - d.x) < 8) setHover(null) }
+  useEffect(() => {
+    if (hover == null) return undefined
+    const out = (e) => { if (e.pointerType === "touch" && !ref.current?.contains(e.target)) setHover(null) }, roll = () => { if (!finger.current) setHover(null) }
+    document.addEventListener("pointerdown", out, true); document.addEventListener("scroll", roll, true)
+    return () => { document.removeEventListener("pointerdown", out, true); document.removeEventListener("scroll", roll, true) }
+  }, [hover != null]) // eslint-disable-line
   useEffect(() => {
     if (hover == null || !w) { hideTip(); return }
     const r = ref.current.getBoundingClientRect(), d = ALL[N + hover], row = (v) => `${v > 0 ? "+" : ""}${format(v)}`
@@ -40,7 +50,7 @@ export function Fan({ fan, names, focus, onFocus, pull, direct, format, full, ph
 
   const lit = fan.beams.find((b) => b.id === focus), valueAt = (e) => y.invert(e.clientY - ref.current.getBoundingClientRect().top - drag.current)
   return (
-    <div ref={ref} className="sn-fan" onPointerMove={move} onPointerLeave={() => setHover(null)}>
+    <div ref={ref} className="sn-fan" onPointerDown={down} onPointerUp={up} onPointerCancel={(e) => { finger.current = null; if (e.pointerType === "touch") setHover(null) }} onPointerMove={move} onPointerLeave={(e) => { if (e.pointerType !== "touch") setHover(null) }}>
       <canvas ref={cv} />
       {months.map(([px, d]) => <span key={+d} className="sn-month" data-year={d.getMonth() === 0 || undefined} style={{ left: px, top: base + 10 }}>{d.getMonth() === 0 ? d.getFullYear() : month(d)}</span>)}
       {w > 0 && <span className="sn-orb" style={{ left: orb.x, top: orb.y }}><Orb size={phone ? 32 : 42} shadow /></span>}
