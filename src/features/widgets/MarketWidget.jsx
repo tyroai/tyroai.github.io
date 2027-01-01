@@ -19,6 +19,7 @@ import { WidgetOverlay } from "./WidgetOverlay"
 import { PageBody, Pager } from "./paging/Pager"
 import { usePager } from "./paging/usePager"
 import { useNarrow } from "./useNarrow"
+import { useCardRefresh } from "@/components/common/cardRefresh/cardRefresh"
 
 const MarketEditor = lazy(() => import("./market/MarketEditor"))
 
@@ -36,6 +37,7 @@ const OPTS_DAY = { day: "numeric", month: "short", timeZone: "UTC" }
 export function MarketWidget({ className }) {
   const { t, locale } = useLocale()
   const market = useMarketData()
+  useCardRefresh(market.refresh)
   const list = useMarketList()
   const [editing, setEditing] = useState(false)
   const indicative = useIndicative(editing || list.ids.some((id) => INDICATIVE_IDS.has(id)))

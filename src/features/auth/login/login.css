@@ -227,6 +227,13 @@
   }
 }
 
+/* 320 px telefonda en uzun metin (Arapça) tek satırda kalsın. */
+@media (max-width: 360px) {
+  .login-cta {
+    padding-inline: 1rem;
+  }
+}
+
 /* ── Telif: girişin satırı, sayfanın dibinde sakin ───────────────────────── */
 .login-foot {
   flex-shrink: 0;

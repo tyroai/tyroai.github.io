@@ -3,7 +3,7 @@ import { applySlot } from "@/lib/promptTemplates"
 import { newExpenseRow, valuesChanged } from "@/lib/requestForm"
 import { carryOver, insertAt } from "@/features/selfservice/lib/requestFormItems"
 
-export const MAX_ROWS = 20
+export const MAX_ROWS = 25
 /**
  * Bir masrafa en çok bu kadar fiş (hepsi masrafın başlığına eklenir): kalem sınırıyla aynı —
  * her kaleme bir fiş sığar; kalem sınırı değişirse fiş sınırı da onunla değişir.

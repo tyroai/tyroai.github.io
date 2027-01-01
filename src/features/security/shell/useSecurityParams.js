@@ -3,7 +3,7 @@ import { useSearchParams } from "react-router-dom"
 import { ROLES } from "@/features/security/lib/authzPeople"
 
 /** Sekmeler (URL `tab`); "app" = Sistem, eski bağlantılar ve `/authorizations` yönlendirmesi için. */
-export const TABS = ["users", "apps", "requests", "app"]
+export const TABS = ["users", "apps", "requests", "errors", "sessions", "app"]
 
 /**
  * Sayfanın URL durumu: sekme + Kişiler listesinin araması (`q`), rolü (`role`) ve uygulamaları

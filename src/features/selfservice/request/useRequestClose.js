@@ -8,7 +8,7 @@ import { useReturnFocus } from "@/hooks/useReturnFocus"
  * adımından girişlere döner, dolu formda sorar. Gönderildiyse odak tetiğe dönmez (sohbetin yazma
  * alanına bırakılır). `back`: açılış ve kapanışta odak yönetimi (`useReturnFocus`, açan öğe `from`).
  */
-export function useRequestClose({ open, onClose, from, form, sub, steps }) {
+export function useRequestClose({ open, onClose, from, form, sub, steps, dirty }) {
   const [confirm, setConfirm] = useState(false)
   const back = useReturnFocus(() => from)
 
@@ -17,7 +17,8 @@ export function useRequestClose({ open, onClose, from, form, sub, steps }) {
     setConfirm(false)
     onClose()
   }
-  const guarded = () => form.dirty && !sub.sent.current
+  // `dirty`: düzenlenen v2 taslağında "açıldığı hâlden farklı mı" (`useEditClose`).
+  const guarded = () => (dirty ?? form.dirty) && !sub.sent.current
   const requestClose = () => {
     if (sub.done) return
     if (guarded()) setConfirm(true)

@@ -23,7 +23,7 @@ export function Pager({ at, pages, label, onPage, prev, next }) {
             <span
               key={i}
               className={cn(
-                "h-1.5 rounded-full transition-all",
+                "h-1.5 rounded-full transition-[width,background-color]",
                 i === at ? "w-4 bg-brand" : "w-1.5 bg-foreground/20",
               )}
             />

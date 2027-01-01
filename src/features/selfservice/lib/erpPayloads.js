@@ -39,9 +39,9 @@ export const LEAVE_KIND_CODE = Object.freeze({
 export const LEAVE_NOTE = "İzin talep ediyorum."
 export const ADVANCE_NOTE = "İş avansı talep ediyorum."
 export const EXPENSE_WF_NOTE = "TYRO WF"
-// Masraf HRMS'de oluşur (başlığın kaynak şirketi). Onay akışı masrafın kaynak şirketiyle başlar:
-// sabit `dtrk` DTRK'ya yetkisi olmayan çalışanda (TEMA…) onayı yetki hatasıyla düşürüyordu.
-const SOURCE_COMPANY = "HRMS"
+// Masraf TYIK'de oluşur (başlığın kaynak şirketi). Onay akışı masrafın kaynak şirketiyle başlar:
+// sabit `dtrk` TYTR'ya yetkisi olmayan çalışanda (TYDC…) onayı yetki hatasıyla düşürüyordu.
+const SOURCE_COMPANY = "TYIK"
 const WF_COMPANY = SOURCE_COMPANY.toLowerCase()
 
 // Dataverse'ün alan sınırları (karakter). Aşan değer ERP'ye gitmeden yakalanır.
@@ -120,9 +120,11 @@ export function leavePayload({ values, email }) {
 }
 
 /** Bir masraf kalemi → satır kaydı (`number` yazım sırasında eklenir). */
-export function expenseLine(values, locale, n) {
+export function expenseLine(values, locale, n, categoryOf = null) {
   const errors = []
-  const costType = costTypeOf(values?.category)
+  // Self Servis v2: kategori ERP listesinden (`v2Categories.ts`); bugünkü yolda sabit eşleme.
+  const picked = categoryOf?.(values?.category) ?? null
+  const costType = picked ? picked.value : costTypeOf(values?.category)
   const date = dayOf(values?.date)
   const amount = parseAmount(values?.amount, locale)
   const currency = text(values?.currency || "TRY").toUpperCase()
@@ -144,7 +146,7 @@ export function expenseLine(values, locale, n) {
     errors.push(err("selfService.erp.err.tooLong.receipt", { n, max: LIMITS.receipt }))
   if (errors.length) return { ok: false, errors }
   const people = Number.parseInt(text(values?.people), 10)
-  const location = locationOf(values?.category, values?.location)
+  const location = picked?.location ?? locationOf(values?.category, values?.location)
   return {
     ok: true,
     location,
@@ -160,6 +162,9 @@ export function expenseLine(values, locale, n) {
       // açıklamanın kopyası oluyordu (kullanıcı kararı; İK MCP'si de aynı).
       firm: firm,
       people: String(Number.isFinite(people) && people >= 1 ? people : 1),
+      // Yalnız v2'de, kişi kendi merkezinden / departmanından farklısını seçtiyse: boşsa ERP doldurur.
+      ...(text(values?.costCenter) ? { costCenter: text(values.costCenter) } : {}),
+      ...(text(values?.department) ? { department: text(values.department) } : {}),
     },
   }
 }
@@ -169,7 +174,15 @@ export function expenseLine(values, locale, n) {
  * (kimin adına `owner`: `SELF` ya da e-posta; `company`: `OWN` ya da kod); `title`: gidecek
  * açıklama (boşsa formun varsayılanı, `titleOf`); `email`: kişinin ERP adresi (kendisi için).
  */
-export function expensePayloads({ rows, head, title, email, locale, today = new Date() }) {
+export function expensePayloads({
+  rows,
+  head,
+  title,
+  email,
+  locale,
+  today = new Date(),
+  categoryOf = null,
+}) {
   const errors = []
   const owner = !head?.owner || head.owner === SELF ? text(email) : text(head.owner)
   const company = !head?.company || head.company === OWN ? "" : text(head.company)
@@ -182,7 +195,7 @@ export function expensePayloads({ rows, head, title, email, locale, today = new 
   if (!rows?.length) errors.push(err("selfService.erp.err.noLines"))
   const lines = []
   ;(rows ?? []).forEach((r, i) => {
-    const line = expenseLine(r.values ?? r, locale, i + 1)
+    const line = expenseLine(r.values ?? r, locale, i + 1, categoryOf)
     if (line.ok) lines.push(line)
     else errors.push(...line.errors)
   })
@@ -190,6 +203,8 @@ export function expensePayloads({ rows, head, title, email, locale, today = new 
   return {
     ok: true,
     owner,
+    // Başkası adına: basılı form ve mail o kişinin bilgisiyle (`erpRecord` › `owner`).
+    onBehalf: Boolean(head?.owner && head.owner !== SELF),
     company,
     lines,
     header: {

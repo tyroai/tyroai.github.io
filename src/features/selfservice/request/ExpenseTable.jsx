@@ -53,7 +53,7 @@ export function ExpenseTable({ form, idBase, columns, paste }) {
       data-tour="req-lines"
       onKeyDown={api.onKeyDown}
       onPaste={api.onPaste}
-      className="min-w-0"
+      className="xg-box min-w-0"
       style={{ minWidth: `${columns.minRem}rem` }}
     >
       <div className="mb-2 flex items-center gap-2 ps-1">

@@ -66,6 +66,7 @@ function expenseRecord(plan, number) {
   return {
     kind: "expense",
     number: number ?? "",
+    owner: plan.onBehalf ? plan.owner : null,
     company: plan.company,
     date,
     lines,

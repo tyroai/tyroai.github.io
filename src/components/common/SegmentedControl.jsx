@@ -23,6 +23,7 @@ const FADE = 20
  *   `tip`: üstüne gelince açıklama balonu (ör. ölçünün hesabı); `title` yerine, ikisi birlikte verilmez.
  * @param {any} p.value seçili değer (`null` da bir değer olabilir: "Tümü")
  * @param {(value: any) => void} p.onChange
+ * @param {(value: any) => void} [p.onReselect] seçili seçeneğe yeniden basılınca (ör. takvimi açan "Tarih seç")
  * @param {string} p.label grubun adı (ekran okuyucu)
  * @param {string} [p.iconFrom] ikonun göründüğü kap genişliği sınıfı (ör. "@[30rem]/ss:block")
  * @param {string} [p.itemClassName] seçeneklerin ek sınıfı (dar kapta daha sıkı dolgu)
@@ -32,6 +33,7 @@ export function SegmentedControl({
   options,
   value,
   onChange,
+  onReselect,
   label,
   iconFrom,
   itemClassName,
@@ -107,7 +109,7 @@ export function SegmentedControl({
                 aria-pressed={on}
                 tabIndex={on ? 0 : -1}
                 title={o.title}
-                onClick={() => !on && onChange(o.value)}
+                onClick={() => (on ? onReselect : onChange)?.(o.value)}
                 onKeyDown={onKeyDown}
                 className={cn(
                   "relative inline-flex h-8 min-w-0 shrink-0 items-center justify-center gap-1.5 rounded-full px-3 text-[0.8125rem] font-semibold tabular-nums transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand/40 pointer-coarse:h-11 pointer-coarse:min-w-11",

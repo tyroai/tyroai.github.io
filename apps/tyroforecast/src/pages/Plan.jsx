@@ -55,7 +55,7 @@ export default function Plan() {
   const edited = edit?.pop && w.ledger(unit)[edit.m].cells[edit.q], why = [...live.families(unit, 12)].map((q) => ({ label: q.family, v: q.value, text: f(q.value), op: "+", tone: q.gap < 0 ? "var(--ty-ink-3)" : "var(--ty-light)" }))
   return (
     <div className="pl">
-      <Stage className="pl-stage" height={phone ? "19rem" : "max(19rem, calc(100dvh - 33.25rem))"}>
+      <Stage className="pl-stage" height={phone ? "19rem" : "max(19rem, calc(100dvh - 12.5rem - 9 * var(--pl-row)))"}>
         <Columns rows={rows} haze={hazeOf(w, unit)} dry={useDry(months, s.locks)} on={on ? months.indexOf(on) : null} hover={edit ? edit.m : hover[0]} family={edit ? edit.q : hover[1] ?? -1} onPick={(i) => pick(months[i] === asked && !phone ? null : months[i])} onHover={over} format={f} phone={phone} still={!!edit} />
         <Hero sub={<><b className="pl-gap" data-down={t.gap < 0 || undefined}>{t.gap > 0 ? "+" : ""}{f(t.gap)}</b><span>hedefe</span><Edits rows={rows} unit={unit} onFind={find} /></>}>
           <Why rows={[...why, { label: "Plan", text: f(t.mid, unit === "lira" ? 2 : undefined), total: true }]} source="Gerçekleşen, tahmin ve düzeltme"><Num className="ty-big" v={t.mid} {...numOf(unit)} digits={unit === "lira" ? 2 : undefined} still={!!edit} /></Why>

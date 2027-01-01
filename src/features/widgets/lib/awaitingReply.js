@@ -6,7 +6,7 @@ const enc = encodeURIComponent
 // Posta kutusu başına eşzamanlı istek sınırı 4: konuşmalar dörderli sorulur.
 const PARALLEL = 4
 /** Konuşmalar her açılışta yeniden sorulmasın: beş dakika. */
-export const AWAIT_TTL = 5 * 60_000
+export const AWAIT_TTL = 15 * 60_000
 /** Görünüm kapalıyken okunacak bir şey yok (kancanın sabit yükleyicisi). */
 export const idleAwaiting = async () => ({ status: STATUS.ready, data: { items: [] } })
 

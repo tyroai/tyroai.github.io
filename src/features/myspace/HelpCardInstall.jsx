@@ -9,6 +9,8 @@ import { useMediaQuery } from "@/hooks/useMediaQuery"
 import { promptInstall, setInstallGuide } from "@/lib/pwaInstall"
 
 import { BTN, BTN_FILL, FOCUS } from "./orb/heldButton"
+import { PaperClip } from "./orb/PaperClip"
+import { PaperPages } from "./orb/PaperPages"
 
 const KICKER = "text-[0.6875rem] font-semibold uppercase tracking-[0.12em] text-brand"
 
@@ -33,53 +35,59 @@ export function HelpCardInstall({ ios, onDismiss, next = null }) {
   return (
     <motion.div
       initial={reduce ? false : { opacity: 0, y: 16, scale: 0.96 }}
-      animate={{ opacity: 1, y: 0, rotate: reduce ? 0 : -1, scale: 1 }}
+      animate={{ opacity: 1, y: 0, rotate: 0, scale: 1 }}
       transition={{ type: "spring", duration: 0.35, bounce: 0.15 }}
       style={{ transformOrigin: "100% 100%" }}
-      className="pointer-events-auto relative rounded-[1.25rem] bg-popover p-4 text-popover-foreground shadow-[0_20px_40px_-20px_rgb(0_0_0/0.5)] ring-1 ring-black/5"
+      className="pointer-events-auto relative"
     >
-      <div className="flex items-center gap-3">
-        <TyroAppIcon className="size-11" />
-        <div className="min-w-0 flex-1">
-          <p lang={locale} className={KICKER}>
-            {t("pwa.promo.kicker")}
-          </p>
-          <p className="mt-0.5 text-[1.0625rem] font-semibold leading-snug tracking-[-0.01em]">
-            {t("pwa.menu.install")}
-          </p>
+      {/* Ataşın arka parçası, arkadaki sayfalar (deste), önde kağıt ve ataşın ön parçası. */}
+      <PaperClip part="back" />
+      <PaperPages />
+      <div className="relative rounded-[1.25rem] bg-popover p-4 text-popover-foreground shadow-[0_20px_40px_-20px_rgb(0_0_0/0.5)] ring-1 ring-black/5">
+        <div className="flex items-center gap-3">
+          <TyroAppIcon className="size-11" />
+          <div className="min-w-0 flex-1">
+            <p lang={locale} className={KICKER}>
+              {t("pwa.promo.kicker")}
+            </p>
+            <p className="mt-0.5 text-[1.0625rem] font-semibold leading-snug tracking-[-0.01em]">
+              {t("pwa.menu.install")}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={onDismiss}
+            aria-label={t("pwa.promo.later")}
+            title={t("pwa.promo.later")}
+            className={`-me-1.5 -mt-1.5 grid size-7 shrink-0 place-items-center self-start rounded-full text-muted-foreground transition hover:bg-accent hover:text-foreground pointer-coarse:size-11 ${FOCUS}`}
+          >
+            <HugeiconsIcon icon={Cancel01Icon} className="size-3.5" strokeWidth={2} />
+          </button>
         </div>
-        <button
-          type="button"
-          onClick={onDismiss}
-          aria-label={t("pwa.promo.later")}
-          title={t("pwa.promo.later")}
-          className={`-me-1.5 -mt-1.5 grid size-7 shrink-0 place-items-center self-start rounded-full text-muted-foreground transition hover:bg-accent hover:text-foreground pointer-coarse:size-11 ${FOCUS}`}
-        >
-          <HugeiconsIcon icon={Cancel01Icon} className="size-3.5" strokeWidth={2} />
-        </button>
+        <p className="mt-2 text-[0.75rem] leading-snug text-muted-foreground">
+          {t(ios ? "pwa.promo.bodyIos" : touch ? "pwa.promo.bodyPhone" : "pwa.promo.body")}
+        </p>
+        <div className="mt-3.5 flex items-center gap-1.5 pe-14">
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <button type="button" onClick={install} className={`${BTN} ${BTN_FILL}`}>
+                <HugeiconsIcon
+                  icon={Download01Icon}
+                  className="size-3.5"
+                  strokeWidth={2}
+                  aria-hidden="true"
+                />
+                {t(ios ? "pwa.promo.how" : "pwa.promo.install")}
+              </button>
+            </TooltipTrigger>
+            <TooltipContent side="top" className="text-[0.75rem]">
+              {t(ios ? "pwa.promo.tipIos" : "pwa.promo.tip")}
+            </TooltipContent>
+          </Tooltip>
+          {next}
+        </div>
       </div>
-      <p className="mt-2 text-[0.75rem] leading-snug text-muted-foreground">
-        {t(ios ? "pwa.promo.bodyIos" : touch ? "pwa.promo.bodyPhone" : "pwa.promo.body")}
-      </p>
-      <div className="mt-3.5 flex items-center gap-1.5 pe-14">
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <button type="button" onClick={install} className={`${BTN} ${BTN_FILL}`}>
-              <HugeiconsIcon
-                icon={Download01Icon}
-                className="size-3.5"
-                strokeWidth={2}
-                aria-hidden="true"
-              />
-              {t(ios ? "pwa.promo.how" : "pwa.promo.install")}
-            </button>
-          </TooltipTrigger>
-          <TooltipContent side="top" className="text-[0.75rem]">
-            {t(ios ? "pwa.promo.tipIos" : "pwa.promo.tip")}
-          </TooltipContent>
-        </Tooltip>
-        {next}
-      </div>
+      <PaperClip part="front" />
     </motion.div>
   )
 }

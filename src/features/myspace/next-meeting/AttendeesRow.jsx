@@ -10,6 +10,7 @@ import { useLocale } from "@/hooks/useLocale"
 import { usePeoplePhotos } from "@/hooks/usePeoplePhotos"
 import { uniqueAttendees } from "@/lib/calendarPeople"
 import { cn } from "@/lib/utils"
+import "./ticketButtons.css"
 
 // Fotoğraflar panel açılınca istenir (bileşen ancak o zaman bağlanır).
 function Panel({ people, organizerAddress }) {
@@ -24,7 +25,8 @@ function Panel({ people, organizerAddress }) {
   )
 }
 
-const ROW = "mt-1.5 flex h-7 w-full items-center gap-2 rounded-xl bg-muted/60 text-[0.75rem]"
+// Cam kapsül (`ticketButtons.css` › `.mt-att`): kartın Katıl · Hazırlan düğmeleriyle aynı malzeme.
+const ROW = "mt-att mt-1.5 flex h-8 w-full items-center gap-2 text-[0.75rem]"
 
 /**
  * Katılımcılar satırı: ilk üç kişinin yüzü (+n), "3 kişi katılıyor" ve ⌄ —
@@ -58,7 +60,7 @@ export function AttendeesRow({ event, active = true }) {
           aria-label={`${t("myspace.meeting.attendees")}: ${summary}`}
           className={cn(
             ROW,
-            "group/att @container ps-1 pe-2 transition hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 aria-expanded:bg-muted",
+            "group/att @container ps-1 pe-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40",
           )}
         >
           {/* Yüzler süs: ad yığını okunmaz, ad "N kişi katılıyor"dan gelir — görünen metin adın
@@ -70,19 +72,16 @@ export function AttendeesRow({ event, active = true }) {
                 key={a.address || a.name}
                 name={a.name}
                 photo={photos.get((a.address || "").toLowerCase())}
-                className={cn(
-                  "size-[1.375rem] rounded-full ring-2 ring-background",
-                  i > 0 && "-ms-1",
-                )}
+                className={cn("mt-att-face size-[1.375rem] rounded-full", i > 0 && "-ms-1")}
               />
             ))}
             {more > 0 && (
-              <span className="-ms-1 grid h-[1.375rem] min-w-[1.375rem] place-items-center rounded-full bg-background px-1 text-[0.6875rem] font-semibold tabular-nums text-foreground/75 ring-2 ring-background">
+              <span className="mt-att-more -ms-1 grid h-[1.375rem] min-w-[1.375rem] place-items-center rounded-full px-1 text-[0.6875rem] font-semibold tabular-nums">
                 +{more}
               </span>
             )}
           </span>
-          <span className="hidden min-w-0 flex-1 truncate text-start text-muted-foreground @[12.5rem]:block">
+          <span className="hidden min-w-0 flex-1 truncate text-start text-foreground/70 @[12.5rem]:block">
             {summary}
           </span>
           <span className="flex flex-1 justify-end @[12.5rem]:hidden">

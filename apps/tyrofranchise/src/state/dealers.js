@@ -59,7 +59,7 @@ const everyone = memo(() => {
   })
 }, ["paid", "grace", "gone", "tier", "target", "contract", "visits", "opened", "cand"])
 
-export const MOODS = { parlak: { label: "Parlak", tone: "good" }, dengeli: { label: "Dengeli", tone: "off" }, sonuyor: { label: "Sönüyor", tone: "bad" }, tomurcuk: { label: "Yeni", tone: "light" } }
+export const MOODS = { parlak: { label: "Parlak", tone: "good" }, dengeli: { label: "Dengeli", tone: "off" }, sonuyor: { label: "Sönük", tone: "bad" }, tomurcuk: { label: "Yeni", tone: "light" } }
 /** Kapsamdaki bütün bayiler (bayi gözünde yalnız o bayi) */
 export const dealers = memo(() => { const v = view.get().dealer; return v ? everyone().filter((d) => d.id === v) : everyone() })
 export const dealer = (id) => dealers().find((d) => d.id === id) ?? null

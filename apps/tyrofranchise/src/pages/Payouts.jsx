@@ -4,7 +4,7 @@ import CheckmarkCircle02Icon from "@hugeicons/core-free-icons/CheckmarkCircle02I
 import Download04Icon from "@hugeicons/core-free-icons/Download04Icon"
 import PrinterIcon from "@hugeicons/core-free-icons/PrinterIcon"
 import { Button, Delta, Dock, Empty, Find, Hero, Ledger, money, moneyFull, monthYear, Num, num, Stage, sum, Tag, toast, usePhone } from "@tyro/ui"
-import { approve, LAST, monthDate, monthFrom, monthKey, NOW, payouts, payoutSeries, payoutTotals, PAYOUT_STATES, STEPS, useSel } from "@/state/index.js"
+import { approve, LAST, monthDate, monthFrom, monthKey, NOW, payouts, payoutSeries, payoutTotals, PAYOUT_STATES, seek, STEPS, useSel } from "@/state/index.js"
 import { monthXlsx } from "@/export/payouts.js"
 import { Print } from "@/export/Print.jsx"
 import { Flow } from "@/tide/Flow.jsx"
@@ -28,6 +28,7 @@ export function Payouts({ parts, query, go }) {
   const to = (month, dealer) => go(["hakedis", monthKey(month), dealer].filter(Boolean).join("/"), query, { replace: !!dealer === !!parts[2] })
   const pass = (ids) => { const xs = rows.filter((r) => ids.includes(r.id)); toast(`${num(xs.length)} hakediş onaylandı, ${money(sum(xs, (r) => r.net))}`, { undo: approve(ids) }) }
   const cols = useMemo(() => (phone ? COLS.filter((c) => ["name", "step", "net"].includes(c.key)) : COLS), [phone]), wait = rows.filter((r) => r.status === "onay")
+  const seen = useMemo(() => seek(rows, q, (r) => [r.name, r.tier, r.region, PAYOUT_STATES[r.status].label]), [rows, q])
   const why = { rows: [{ label: "İlk satış payı", v: t.first, text: moneyFull(t.first) }, { label: "Yenileme payı", v: t.renew, text: moneyFull(t.renew), op: "+" }, { label: "Prim", v: t.bonus, text: moneyFull(t.bonus), op: "+", tone: "var(--ty-good)" }, { label: "Marka katkısı", v: t.brand, text: moneyFull(t.brand), op: "−" }, { label: "İade kesintisi", v: t.claw, text: moneyFull(t.claw), op: "−", tone: "var(--ty-bad)" }, ...(t.adjust ? [{ label: "Düzeltme", v: t.adjust, text: moneyFull(Math.abs(t.adjust)), op: t.adjust > 0 ? "+" : "−" }] : []), { label: "Net", text: moneyFull(t.net), total: true }], source: `${monthYear(monthDate(m))}, ${num(t.n)} bayi, KDV hariç` }
   return (
     <>
@@ -42,7 +43,7 @@ export function Payouts({ parts, query, go }) {
       </Stage>
       {rows.length > 0 && <div className="ty-page gg-pay-book">
         {rows.length > 6 && <div className="ty-row"><Find value={q} onChange={setQ} placeholder="Bayi" style={{ width: "13rem" }} /></div>}
-        <Ledger columns={cols} rows={rows} find={q} picked={p?.id} onPick={(r) => to(m, r.dealer)} foot={`${num(rows.length)} bayi`} label="Hakediş defteri" />
+        <Ledger columns={cols} rows={seen} empty="Böyle bir hakediş yok" picked={p?.id} onPick={(r) => to(m, r.dealer)} foot={`${num(seen.length)} bayi`} label="Hakediş defteri" />
       </div>}
       {p && <Payslip p={p} onClose={() => to(m)} onMonth={(n) => to(n, p.dealer)} onPrint={(x) => setPaper([x])} />}
       {paper && <Print rows={paper} onDone={() => setPaper(null)} />}

@@ -23,6 +23,7 @@ import {
   typesNeedClientFilter,
 } from "@/lib/filesQuery"
 import { onSessionClear } from "@/lib/sessionCache"
+import { useRefreshEdge } from "@/hooks/useRefreshEdge"
 
 /**
  * Keşfet › Dosyalarım'ın ARAMA kancası — `POST /search/query` (driveItem).
@@ -54,13 +55,13 @@ import { onSessionClear } from "@/lib/sessionCache"
  * Önceki hazır sonuç `stale` olarak ayrıca verilir — çağıran onu soluk
  * gösterip her tuşta iskelete düşmemeyi seçebilir.
  *
- * ⚠️ **ÖNBELLEK BELLEKTE**, hesap anahtarlı, 2 dk, en çok 40 sorgu; yalnız
+ * ⚠️ **ÖNBELLEK BELLEKTE**, hesap anahtarlı, 15 dk, en çok 40 sorgu; yalnız
  * hazır sonuç girer ve çıkışta düşer (`clearFilesSearchCache`, `lib/sessionCache`).
  * Dosya adları ve yolları başkalarının belgeleri — diske yazılmaz. Yolda
  * olan aynı sorgu paylaşılır (StrictMode'un çift efekti tek istekle öder).
  */
 
-const TTL_MS = 2 * 60 * 1000
+const TTL_MS = 15 * 60_000
 const MAX_ENTRIES = 40
 export const SEARCH_CAP = FILES_PAGE.maxResults
 const FILES = ["Files.Read.All"]
@@ -256,6 +257,7 @@ export function useFilesSearch(
   const account = accounts[0] ?? null
   const signedIn = isMsalConfigured && Boolean(account)
   const myDrive = useMyDrive({ nonce })
+  const refreshed = useRefreshEdge(nonce)
   // Parametreler KİMLİK olarak metin: her render'da yeni bir nesne gelse de
   // efekt yalnız sorgu gerçekten değişince koşar.
   const paramsJson = params ? JSON.stringify(params) : ""
@@ -287,11 +289,14 @@ export function useFilesSearch(
 
   useEffect(() => {
     if (!signedIn || !key) return
+    if (refreshed()) cache.delete(key)
     const hit = cache.get(key)
-    if (hit && Date.now() - hit.at < TTL_MS && hit.nonce === nonce) {
-      // Modül önbelleği harici bir depo; efektte okunuyor (useMailMessages'ın muafiyeti).
+    if (hit && Date.now() - hit.at < TTL_MS) {
+      // Modül önbelleği harici bir depo; efektte okunuyor (useMailMessages'ın muafiyeti). Değer bu
+      // örneğin sayacıyla verilir: "yenileme bitti mi" bakan çağıran beklemede kalmasın.
+      const value = hit.value.nonce === nonce ? hit.value : { ...hit.value, nonce }
       // eslint-disable-next-line react-hooks/set-state-in-effect
-      setState((s) => (s.key === key && s.value === hit.value ? s : { key, value: hit.value }))
+      setState((s) => (s.key === key && s.value === hit.value ? s : { key, value }))
       return
     }
     const mySeq = ++seq.current
@@ -327,7 +332,7 @@ export function useFilesSearch(
     return () => {
       alive = false
     }
-  }, [signedIn, key, paramsJson, nonce, instance, account, firstPage, waitDep])
+  }, [signedIn, key, paramsJson, nonce, refreshed, instance, account, firstPage, waitDep])
 
   const loadMore = useCallback(async () => {
     if (!current || current.status !== STATUS.ready || !current.moreAvailable || loadingMore) return

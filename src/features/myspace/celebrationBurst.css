@@ -1,0 +1,40 @@
+/* Bir kezlik kutlama konfetisi (`CelebrationBurst`): yalnız transform ve opacity. */
+.cel-burst {
+  position: absolute;
+  z-index: 30;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+.cel-burst i {
+  position: absolute;
+  left: -3px;
+  top: -5px;
+  width: 6px;
+  height: 10px;
+  border-radius: 2px;
+  opacity: 0;
+  animation: cel-burst 1.5s cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+.cel-burst i[data-round] {
+  height: 6px;
+  border-radius: 999px;
+}
+@keyframes cel-burst {
+  0% {
+    opacity: 1;
+    transform: translate(0, 0) rotate(0) scale(0.6);
+  }
+  60% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--dx), calc(var(--dy) + 46px)) rotate(var(--r)) scale(1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cel-burst {
+    display: none;
+  }
+}

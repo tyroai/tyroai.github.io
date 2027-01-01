@@ -64,6 +64,48 @@
   font-weight: 600;
 }
 
+/* ── Onay kimde (`WaitingOn`): süreçte şimdiki adımın altında, izinde kartın üstünde ─── */
+.rw-steps li:has(> .rw-wait) {
+  flex-wrap: wrap;
+  padding: 0.625rem 0;
+  row-gap: 0.5rem;
+}
+.rw-wait {
+  flex: 1 0 100%;
+  padding: 0.75rem 0.875rem;
+  border-radius: 0.75rem;
+  background: color-mix(in oklab, var(--warning) 10%, transparent);
+}
+.rw-wait ul {
+  display: grid;
+  gap: 0.625rem;
+  margin-top: 0.5rem;
+}
+.rw-steps .rw-wait-person,
+.rw-wait-person {
+  display: flex;
+  min-height: 0;
+  align-items: center;
+  gap: 0.625rem;
+  box-shadow: none;
+}
+.rw-wait-text {
+  display: grid;
+  min-width: 0;
+}
+.rw-wait-name {
+  overflow-wrap: anywhere;
+  font-size: var(--text-body);
+  font-weight: 600;
+  line-height: var(--text-body--line-height);
+}
+.rw-wait-note {
+  color: var(--muted-foreground);
+  font-size: var(--text-callout);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
 /* ── Masraf: iki sütun ─────────────────────────────────────────────────── */
 .rw-cols {
   display: grid;
@@ -100,7 +142,8 @@
   height: 1.625rem;
   padding: 0 0.75rem;
   border-radius: 0.375rem;
-  color: var(--muted-foreground);
+  /* Tonlu zeminde gri yazı AA için bir tık koyu (ui-foundation). */
+  color: color-mix(in oklab, var(--muted-foreground) 76%, var(--foreground));
   font-size: 0.75rem;
   font-weight: 500;
   transition:

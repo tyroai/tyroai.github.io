@@ -24,6 +24,7 @@ import { notifyTodoChanged, onTodoChanged } from "@/lib/todoSync"
 import { useOwnTodoSource } from "@/hooks/useTodoChangeRefresh"
 import { accountOf, tempId } from "@/lib/todoIds"
 import { onSessionClear } from "@/lib/sessionCache"
+import { onWake } from "@/lib/sleepMode"
 
 /**
  * To-Do sayfasının TEK veri kapısı — Microsoft To Do'nun tamamı.
@@ -31,7 +32,7 @@ import { onSessionClear } from "@/lib/sessionCache"
  * ⚠️ **ÖNBELLEK BELLEKTE, HESAP ANAHTARLI** ve çıkışta düşüyor
  * (`clearTodoBoardCache`, `lib/sessionCache`): görev başlıkları ve notları kişinin
  * kendi verisi, ortak bir tarayıcıda diske yazılmaz (`useFocusTasks`in
- * kuralı). 60 sn tazelik; sekmeye dönüşte bayatsa yeniden okunuyor — Outlook
+ * kuralı). 15 dk tazelik; sekmeye dönüşte bayatsa yeniden okunuyor — Outlook
  * ya da telefondan eklenen iş sayfaya öyle düşüyor.
  *
  * ⚠️ **DEĞİŞİKLİKLER İYİMSER.** Tıklama hemen görünür, To Do reddederse eski
@@ -43,11 +44,11 @@ import { onSessionClear } from "@/lib/sessionCache"
  * bunun önbelleğini.
  *
  * ⚠️ **KISMİ SONUÇ ÖNBELLEĞE GİRMEZ** (okunamayan liste varsa): bir sonraki
- * açılış eksik listeyi yeniden sorsun, 60 sn boyunca eksik kalmasın.
+ * açılış eksik listeyi yeniden sorsun, 15 dk boyunca eksik kalmasın.
  */
 
 let cache = null // { key, at, data }
-const FRESH_MS = 60_000
+const FRESH_MS = 15 * 60_000
 
 export function clearTodoBoardCache() {
   cache = null
@@ -165,8 +166,8 @@ export function useTodoBoard() {
       if (document.hidden) return
       if (!cache || cache.key !== key || Date.now() - cache.at > FRESH_MS) setNonce((n) => n + 1)
     }
-    document.addEventListener("visibilitychange", onVisible)
-    return () => document.removeEventListener("visibilitychange", onVisible)
+    // Uyanınca (sekmeye dönüş ya da 15 dk boşluktan sonra ilk dokunuş): `lib/sleepMode`.
+    return onWake(onVisible)
   }, [key])
 
   const current =

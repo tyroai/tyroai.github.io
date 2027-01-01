@@ -176,6 +176,11 @@ export const strings = {
   "settings.general.storage.sceneStrip": "Sahne şeridi",
   "settings.general.storage.snapshots":
     "Anasayfa'nın son hâli (takvim, posta başlıkları, görevler)",
+  "settings.general.storage.density": "Yoğunluk",
+  "settings.general.storage.densityDescription": "Arayüzün Rahat ya da Sıkı yoğunluk tercihi.",
+  "settings.general.storage.calmHome": "Mesai dışı Anasayfa",
+  "settings.general.storage.calmHomeDescription":
+    "İş saati dışında Anasayfa'nın sade mi tam mı açılacağı.",
   "settings.catalog.navLabel": "Katalog türleri",
   "settings.catalog.tab.agents": "Asistanlar",
   "settings.catalog.tab.aiApps": "AI ürünleri",
@@ -251,6 +256,10 @@ export const strings = {
   "settings.catalog.toast.hidden": "{name} katalogda gizlendi",
   "settings.catalog.toast.shown": "{name} katalogda gösteriliyor",
   "settings.catalog.toast.undo": "Geri al",
+  "settings.catalog.toast.grantsMoved": "Yetkiler yeni ada taşındı: {name} · {people} kişi",
+  "settings.catalog.toast.grantsError":
+    "Ad değişti ama yetkiler eski adda ({from}) kaldı; kişiler {to} uygulamasını açamayabilir",
+  "settings.catalog.toast.retry": "Yeniden dene",
   "settings.catalog.form.icon": "İkon",
   "settings.catalog.form.unsaved": "Kaydedilmemiş değişiklik var",
   "settings.catalog.results": "Sonuç: {n}",

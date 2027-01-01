@@ -95,6 +95,16 @@ function SummaryContent({ event, t, locale }) {
         {teamsLink}
       </StateCard>
     )
+  } else if (res.external) {
+    body = (
+      <StateCard
+        icon={InformationCircleIcon}
+        title={t("meetingSummary.external")}
+        hint={t("meetingSummary.externalHint")}
+      >
+        {teamsLink}
+      </StateCard>
+    )
   } else if (res.status === INSIGHT.none) {
     body = (
       <StateCard

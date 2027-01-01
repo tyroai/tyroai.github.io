@@ -24,7 +24,7 @@ const VIEW = {
  * başlar. Takvime geçince odak Geri düğmesine, dönünce takvimi açan satıra gider. Telefonda
  * çekmecenin kendisi yüzey: panel yalnız düzen, kaydırma çekmecenin gövdesinde.
  */
-export function BellPanel({ mobile, data, feed, feedOpen, notice, form, onClose }) {
+export function BellPanel({ mobile, data, feed, feedOpen, notice, form, approvals, onClose }) {
   const reduce = useReducedMotion()
   const [view, setView] = useState("inbox")
   const [day, setDay] = useState(null)
@@ -89,6 +89,7 @@ export function BellPanel({ mobile, data, feed, feedOpen, notice, form, onClose 
               feedOpen={feedOpen}
               notice={notice}
               form={form}
+              approvals={approvals}
               onClose={onClose}
               onCalendar={openCalendar}
             />

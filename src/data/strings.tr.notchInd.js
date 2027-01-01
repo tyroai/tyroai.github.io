@@ -2,7 +2,7 @@ export const strings = {
   "notchInd.temp": "{n} derece",
   "notchInd.playing": "Çalıyor",
   "notchInd.planner": "{n} açık iş",
-  "notchInd.requests": "Onay bekleyen talep: {n}",
+  "notchInd.requests": "İncelemede talep: {n}",
   "notchInd.meetingIn": "Sıradaki toplantı {n} dk sonra",
   "notchInd.meetingAt": "Sıradaki toplantı {time}",
   "notchInd.timer": "{time} kaldı",

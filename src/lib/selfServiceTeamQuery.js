@@ -14,8 +14,8 @@ import { isReport, relationOf } from "@/lib/teamCircle"
 const text = (s) => String(s ?? "").trim()
 const lower = (s) => text(s).toLowerCase()
 
-/** Ekip üyesinin anahtarı: Graph nesne kimliği, yoksa adresi. */
-export const memberKey = (person) => text(person?.id) || lower(person?.address)
+/** Ekip üyesinin anahtarı: ERP çemberinin verdiği (`key`), yoksa Graph kimliği, yoksa adresi. */
+export const memberKey = (person) => text(person?.key) || text(person?.id) || lower(person?.address)
 
 /**
  * Graph üyeleri (`memberFromGraph` + `relation`) ya da `{ key, addresses, relation }` → ERP
@@ -25,7 +25,7 @@ export const memberKey = (person) => text(person?.id) || lower(person?.address)
 export function teamPeople(people) {
   return (people ?? [])
     .map((p) => ({
-      key: p.key ?? memberKey(p),
+      key: memberKey(p),
       addresses: [...new Set([...(p.addresses ?? []), p.address, p.upn].map(lower))].filter(
         Boolean,
       ),

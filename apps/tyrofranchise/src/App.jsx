@@ -48,8 +48,8 @@ export function App() {
   useKeys({ "mod+z": () => { const was = undo(); toast(was ? `${was} geri alındı` : "Geri alınacak işlem yok") } })
 
   const open = asked === at ? parts[1] : null, lens = at === "bayiler" ? open : query.bayi, name = nav.find((n) => n.id === at)?.label
-  const leaf = lens ? nameOf(lens) : at === "adaylar" && open ? candidate(open)?.name : at === "paketler" && open ? packages().find((p) => p.id === open)?.name : null
-  const crumbs = leaf && leaf !== "–" ? [{ label: name, go: () => (lens ? closeDealer() : go(at)) }, { label: leaf }] : [{ label: name }]
+  const leaf = lens ? nameOf(lens) : at === "adaylar" && open ? candidate(open)?.name : at === "paketler" && open ? packages().find((p) => p.id === open)?.name : at === "hakedis" && parts[2] && asked === at ? nameOf(parts[2]) : null
+  const crumbs = leaf && leaf !== "–" ? [{ label: name, go: () => (lens ? closeDealer() : go(at === "hakedis" ? `hakedis/${parts[1]}` : at)) }, { label: leaf }] : [{ label: name }]
   const menu = [
     as ? { id: "merkez", label: "Merkeze dön", icon: NetworkIcon, run: () => lookAs(null) } : { id: "goz", label: "Bayi gözüyle bak", icon: EyeIcon, run: pickDealer },
     { id: "sifirla", label: "Demoyu sıfırla", icon: RefreshIcon, run: () => toast("Demo ilk hâlinde", { undo: restart() }) },

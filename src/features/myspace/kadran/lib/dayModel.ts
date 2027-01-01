@@ -87,6 +87,8 @@ export interface DayModel {
   tyro: TyroItem[]
   work: { start: number; end: number }
   night: number
+  /** Cumartesi ya da Pazar: mesai halkası, mesai cümleleri ve "Bugün teslim" yok; sıradaki iş günü anlatılır. */
+  weekend?: boolean
 }
 
 type Translate = (key: string, vars?: Record<string, string | number>) => string
@@ -286,7 +288,8 @@ export function buildDay({ events, tasks, day, t, focusWindow = null, now }: Bui
     x.late = x.kind === "meet" && x.start >= NIGHT
   }
   markOverlaps(items)
-  return { items, tyro, work: { ...WORK }, night: NIGHT }
+  const wd = day.getDay()
+  return { items, tyro, work: { ...WORK }, night: NIGHT, weekend: wd === 0 || wd === 6 }
 }
 
 // Aynı anda süren işlerin önceliği: kabul edilmiş toplantı, davet, öteki (odak, yolculuk).

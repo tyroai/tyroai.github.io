@@ -2,8 +2,7 @@ import { useEffect, useMemo, useState } from "react"
 import { useMsal } from "@azure/msal-react"
 import { useMe } from "@/hooks/useMe"
 import { useHrCompany } from "@/hooks/useHrCompany"
-import { useMyDirectReports } from "@/hooks/useMyDirectReports"
-import { useMyManagerState } from "@/hooks/useMyManager"
+import { useManagerState } from "@/hooks/useManager"
 import { useMyProfileDetails } from "@/hooks/useMyProfileDetails"
 import { useMyTeam } from "@/hooks/useMyTeam"
 import { STATUS } from "@/lib/graph"
@@ -17,8 +16,8 @@ import { worstTeamCounts } from "@/dev/worstCase/team"
 /**
  * Self Servis profil başlığının TEK kancası. KAYNAK KURALI: Graph birincil — `/me` kaydı
  * (`useMyProfileDetails`in önbelleği: unvan, departman, ofis, şirket, sicil, çalışan tipi,
- * işe giriş), yönetici (`useMyManager`), doğrudan bağlılar (`lib/directReports`), ekip
- * (`useMyTeam`: yönetici + aynı yöneticiye bağlılar + bana bağlılar), fotoğraf (`useMe`). ERP
+ * işe giriş), yönetici (`useManager`: ERP birincil, Entra yedek), ekip ve doğrudan bağlılar
+ * (`useMyTeam`: yönetici + aynı yöneticiye bağlılar + bana bağlılar; hiyerarşi ERP'den), fotoğraf (`useMe`). ERP
  * çalışan kaydı (`worker`, `useSelfService`ten) YALNIZ Graph'ta boş kalan alanı tamamlar; işe
  * giriş Graph'ta yoksa ERP istihdam satırı bir kez sorulur.
  *
@@ -80,8 +79,7 @@ export function useSelfServiceProfile(worker = null, { erpLoading = false } = {}
   const signedIn = isMsalConfigured && Boolean(account)
   const me = useMe()
   const { status: graphStatus, details } = useMyProfileDetails()
-  const mgr = useMyManagerState(signedIn)
-  const direct = useMyDirectReports(signedIn)
+  const mgr = useManagerState(signedIn)
   const team = useMyTeam(signedIn)
 
   // `useMyProfileDetails` istek uçuştayken de "unauthenticated" der: oturum varsa bu bekleme.
@@ -98,10 +96,12 @@ export function useSelfServiceProfile(worker = null, { erpLoading = false } = {}
   })
 
   const managerLoading = signedIn && mgr.status === "loading"
-  const reportsLoading = signedIn && direct.status === "loading"
-  const reports = direct.status === STATUS.ready ? direct.people.length : null
   const teamLoading = signedIn && team.status === "loading"
   const counts = team.counts
+  // Ekip okunamadı: "Ekibim" kaybolmaz, orada nedeni ve "Tekrar dene" var.
+  const teamFailed = signedIn && !teamLoading && team.failed.length > 0
+  const reportsKnown = team.status === STATUS.ready && !team.failed.includes("reports")
+  const reports = reportsKnown ? counts.reports : null
   const photo = me.photoUrl ?? null
 
   const real = useMemo(() => {
@@ -118,12 +118,13 @@ export function useSelfServiceProfile(worker = null, { erpLoading = false } = {}
     return {
       ...profile,
       team: counts,
+      teamFailed,
       status: graphLoading ? "loading" : "ready",
       pending: {
         hireDate:
           graphLoading || emp?.status === "loading" || (!graphHire && !worker && erpLoading),
         manager: managerLoading,
-        reports: reportsLoading,
+        reports: teamLoading,
         team: teamLoading,
       },
     }
@@ -140,8 +141,8 @@ export function useSelfServiceProfile(worker = null, { erpLoading = false } = {}
     photo,
     graphLoading,
     managerLoading,
-    reportsLoading,
     counts,
+    teamFailed,
     teamLoading,
     graphHire,
     erpLoading,

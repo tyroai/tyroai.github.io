@@ -19,6 +19,7 @@ import { stageLines, stageUpper, titleLineSize, titleSize } from "./stageModel"
 import { useStageLayout } from "./useStageLayout"
 import "../radio.css"
 import "./stage.css"
+import { useCardRefresh } from "@/components/common/cardRefresh/cardRefresh"
 
 /**
  * TYROFY SAHNESİ — header'daki Tyrofy'a basınca açılan kart (Spotify'ın "Daily Mix"
@@ -37,6 +38,7 @@ export default function RadioStage({ variant = "panel", className }) {
   const prefs = useRadioPrefs()
   const place = useRadioPlace(prefs.place)
   const data = useRadioStations(place.ready ? place.cc : "")
+  useCardRefresh(data.retry)
   const radio = useRadioPlayer()
   const list = useMemo(
     () => rankStations(data.stations, { place, favorites: prefs.favorites }),

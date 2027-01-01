@@ -11,6 +11,7 @@ import { Dialog, DialogClose, DialogContent, DialogTitle } from "@/components/ui
 import { afterBackSettles, useBackToClose } from "@/hooks/useBackToClose"
 import { useLocale } from "@/hooks/useLocale"
 import { cn } from "@/lib/utils"
+import { storyDateLine } from "../lib/storyDate"
 import { StoryActions } from "./StoryActions"
 import { STORY_ICON, storyCaption, storyContext, storyRing } from "./storyData"
 import { useStoryGestures } from "./useStoryGestures"
@@ -77,6 +78,7 @@ export function StoryViewer({
 
   const ctx = storyContext(t, locale, s)
   const chip = s.kind === "joiner" ? ctx?.text : storyCaption(t, s)
+  const date = storyDateLine(t, locale, s)
   const running = !(reduce || paused || hover || gestures.held)
   const advance = () => {
     // Menü ya da kişi kartı açıkken süre baştan başlar; kullanıcı onu okuyor.
@@ -138,6 +140,7 @@ export function StoryViewer({
               s.team && t("special.circle.team"),
               t(`person.ctx.${s.kind}`),
               chip,
+              date,
             ]
               .filter(Boolean)
               .join(" · ")}
@@ -272,6 +275,14 @@ export function StoryViewer({
                   </span>
                 )}
               </div>
+            )}
+            {date && (
+              <p
+                lang={locale}
+                className="mt-2 text-[0.8125rem] font-semibold text-foreground/90 shortest:mt-1"
+              >
+                {date}
+              </p>
             )}
           </div>
 

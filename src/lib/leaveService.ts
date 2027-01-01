@@ -4,7 +4,11 @@ import { onSessionClear } from "@/lib/sessionCache"
 import { flowOutcomes } from "@/lib/selfServiceLeaveFlow"
 import { SelfServiceError } from "@/lib/selfServiceError"
 import { toWorker } from "@/lib/selfServiceModel"
-import { gorevliIdToken } from "@/lib/gorevliId"
+import { flushAuthFailure, rememberAuthFailure } from "@/lib/authFailureLog"
+import { gorevliIdToken, idTokenFailure } from "@/lib/gorevliId"
+import { reportClientError } from "@/lib/clientErrors"
+import { watchSlow } from "@/lib/slowRequests"
+import { shouldRetryRead, waitBeforeRetry } from "@/lib/readRetry"
 
 /**
  * SELF SERVİS GÖREVLİSİ — tarayıcı tarafı (`api/selfservice`, karar ADR 0014). Kişi ERP'ye
@@ -73,6 +77,8 @@ export type LeaveServiceKind =
   | "auth"
   | "busy"
   | "network"
+  // ERP'de kişinin çalışan kaydı yok ya da ERP kullanıcısına bağlı değil: hata değil kurulum eksiği.
+  | "noWorker"
   // Görevli yazdı ama ERP cevap vermedi; yeniden okumada kayıt görünmedi (`selfServiceConfirm`).
   | "unknown"
   | "error"
@@ -102,10 +108,12 @@ export function retryAfterMsOf(body: ServiceBody | null, header: string | null):
 }
 
 /** Kimlik belgesi (MSAL'ın ID token'ı): görevli kiracıyı, uygulamayı ve süreyi doğrular. */
-async function idToken(force: boolean): Promise<string> {
+async function idToken(force: boolean, op: string): Promise<string> {
   const token = await gorevliIdToken(force)
-  if (!token) throw new LeaveServiceError("auth", "auth")
-  return token
+  if (token) return token
+  // Hesap yoksa (giriş sayfası, çıkış sonrası) oturum düşmesi değil: kayda yazılmaz.
+  if (idTokenFailure() !== "no_account") rememberAuthFailure(op, idTokenFailure())
+  throw new LeaveServiceError("auth", "auth")
 }
 
 // Görevli yok sayılır, bugünkü yol: deneme dışı · ERP hesabı kurulmamış · fonksiyon yok (404).
@@ -115,39 +123,93 @@ function unavailable(status: number, body: ServiceBody | null) {
   return status === 404 && body?.error !== "no-worker"
 }
 
+// Görevli işlemi, sorgusuz (sorguda tarih ve kayıt numarası var).
+const opOf = (path: string) => path.split("?")[0]
+
 const KIND: Record<number, LeaveServiceKind> = { 400: "bad", 401: "auth", 429: "busy" }
+
+// Çalışan kaydı eksiği oturumda bir kez kaydedilir: her sayfa açılışında aynı satır birikmesin.
+let noWorkerReported = false
 
 /** Görevliye tek istek; belge süresi dolmuşsa (401) bir kez tazelenip yeniden. */
 export async function call(
   path: string,
   init: RequestInit = {},
 ): Promise<{ status: number; body: ServiceBody }> {
-  const send = async (token: string) => {
-    try {
-      return await fetch(`${BASE}/${path}`, {
+  // 10 sn'yi geçerse kabukta "ERP yavaş" şeridi (`lib/slowRequests`); süre kesilmez.
+  const attempt = (token: string) =>
+    watchSlow(
+      fetch(`${BASE}/${path}`, {
         ...init,
         headers: { ...(init.headers ?? {}), "X-Tyro-Id": token },
         cache: "no-store",
         signal: AbortSignal.timeout(TIMEOUT_MS),
+      }),
+    )
+  const send = async (token: string) => {
+    const startedAt = Date.now()
+    try {
+      return await attempt(token)
+    } catch (first) {
+      // Okumada anlık kopma bir kez sessizce yeniden denenir (`lib/readRetry`); yazım asla.
+      let err = first
+      if (shouldRetryRead(init, err, startedAt)) {
+        await waitBeforeRetry()
+        try {
+          return await attempt(token)
+        } catch (second) {
+          err = second
+        }
+      }
+      // Hata kaydında zaman aşımı ayrı sayılır (kesme sürelerini ona göre ayarlamak için);
+      // ekran için ikisi de "bağlantı": yazımlar `v2Recover` ile önce listeye bakar.
+      const timeout = (err as Error | null)?.name === "TimeoutError"
+      reportClientError({
+        area: "selfservice",
+        kind: timeout ? "timeout" : "network",
+        op: opOf(path),
       })
-    } catch {
       throw new LeaveServiceError("network", "network")
     }
   }
-  let res = await send(await idToken(false))
-  if (res.status === 401) res = await send(await idToken(true))
+  let res = await send(await idToken(false, opOf(path)))
+  if (res.status === 401) res = await send(await idToken(true, opOf(path)))
   // JSON değilse görevli yok: yerel geliştirme ya da GitHub Pages kopyası sayfayı döndürüyor.
   if (!(res.headers.get("content-type") ?? "").includes("application/json"))
     throw new LeaveServiceError("unavailable", "unavailable")
   const body = ((await res.json().catch(() => null)) ?? {}) as ServiceBody
-  if (res.ok) return { status: res.status, body }
+  if (res.ok) {
+    flushAuthFailure()
+    return { status: res.status, body }
+  }
   if (unavailable(res.status, body)) throw new LeaveServiceError("unavailable", "unavailable")
+  if (res.status === 404 && body.error === "no-worker") {
+    if (!noWorkerReported)
+      reportClientError({
+        area: "selfservice",
+        kind: "noWorker",
+        op: opOf(path),
+        status: 404,
+        message: "no-worker",
+      })
+    noWorkerReported = true
+    throw new LeaveServiceError("noWorker", "no-worker", "HTTP 404 · no-worker")
+  }
   const kind: LeaveServiceKind =
     body.error === "erp"
       ? ((body.kind as LeaveServiceKind) ?? "error")
       : (KIND[res.status] ?? "error")
   const code = [`HTTP ${res.status}`, body.code, body.reason].filter(Boolean).join(" · ")
   const wait = res.status === 429 ? retryAfterMsOf(body, res.headers.get("Retry-After")) : null
+  if (kind === "auth") rememberAuthFailure(opOf(path), code)
+  else
+    reportClientError({
+      area: "selfservice",
+      kind,
+      op: opOf(path),
+      status: res.status,
+      message: body.message || code,
+    })
   throw new LeaveServiceError(kind, body.message || code, code, wait)
 }
 
@@ -189,8 +251,15 @@ export async function readLeaveService(
     worker,
     section: (name) => {
       const failed = body.failed?.[name]
-      if (failed)
+      if (failed) {
+        reportClientError({
+          area: "selfservice",
+          kind: failed.kind,
+          op: `leaves › ${name}`,
+          message: failed.code,
+        })
         return Promise.reject(new SelfServiceError(failed.kind, `görevli · ${failed.code}`))
+      }
       return Promise.resolve(body[name] ?? null)
     },
     flows: () => flowOutcomes(body.flows ?? []) as Map<number, string>,

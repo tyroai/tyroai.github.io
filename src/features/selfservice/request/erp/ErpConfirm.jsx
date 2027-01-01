@@ -15,6 +15,7 @@ import { ErpDoneActions, ErpResult } from "./ErpDone"
 import { ErpTaskList } from "./ErpSteps"
 import { useDelegateErp } from "./useDelegateErp"
 import { ErpSummary } from "./ErpSummary"
+import { SignInAgain } from "./SignInAgain"
 import { ERP_ICON } from "./erpIcon"
 
 // Talep penceresinin alt şeridindeki düğmelerle aynı: hap, 44 px (dokunmatikte 48).
@@ -109,13 +110,15 @@ function Problem({ state }) {
   return (
     <>
       <p className="text-[0.9375rem] leading-relaxed text-foreground/80">{text}</p>
-      <ErpMessage error={state.error} />
+      {/* ERP yavaşken ham zaman aşımı cümlesi ("aborted due to timeout") bir şey anlatmaz; oturum
+          düştüyse ERP zaten cevap vermedi. */}
+      {["slow", "auth"].includes(state.error?.kind) ? null : <ErpMessage error={state.error} />}
     </>
   )
 }
 
 /** Talep penceresinin başlığı: simge kutusu (yazımda doluluk halkası), ad, tek satır bağlam. */
-function Header({ phase, look, progress, context }) {
+function Header({ phase, look, progress, context, draft }) {
   const { t } = useLocale()
   return (
     <div className={cn("relative flex shrink-0 items-center gap-4 border-b px-7 pb-5 pt-7", RULE)}>
@@ -143,8 +146,9 @@ function Header({ phase, look, progress, context }) {
           <AlertDialog.Title className="text-[1.375rem] font-semibold leading-tight tracking-[-0.02em]">
             {t(look.title)}
           </AlertDialog.Title>
-          {/* Geri dönüşün ERP'den olduğu "i"de (talep penceresinin başlığındaki gibi). */}
-          {look.tone === "brand" && (
+          {/* Geri dönüşün ERP'den olduğu "i"de (talep penceresinin başlığındaki gibi). Taslak
+              onaya gitmez, düzenlenir: o not taslakta yok. */}
+          {look.tone === "brand" && !draft && (
             <InfoTip text={t("selfService.erp.confirm.note")} contentClassName="z-[70]" />
           )}
         </div>
@@ -172,7 +176,15 @@ function Header({ phase, look, progress, context }) {
  * "Gönder" `mode` "chat"te atamayı İK asistanına yollar ve pencereyi kapatır, `"erp"`de aynı pencere
  * temsilcinin yazımını ve sonucunu gösterir; kapanış izni de kapatır.
  */
-export function ErpConfirm({ erp: base, kind: baseKind, person = null, delegate = false }) {
+// `draft`: v2'de kayıt taslak kalır (Kaydet; izin ve avans hep): başlık ve sonuç onaya gitti demez.
+export function ErpConfirm({
+  erp: base,
+  kind: baseKind,
+  person = null,
+  delegate = false,
+  draft = false,
+  title = null,
+}) {
   const { t } = useLocale()
   const primary = useRef(null)
   const sub = useDelegateErp({ onDone: () => base.cancel() })
@@ -194,7 +206,9 @@ export function ErpConfirm({ erp: base, kind: baseKind, person = null, delegate 
   const look =
     done && kind === "delegate"
       ? { ...LOOK.done, title: "selfService.erp.done.titleDelegate" }
-      : (LOOK[phase] ?? LOOK.confirm)
+      : done && draft
+        ? { ...LOOK.done, title: "selfService.v2.savedTitle" }
+        : (LOOK[phase] ?? LOOK.confirm)
   // Temsilci formu hangi sonucun üstünde açıldı: yeni bir gönderimde kendiliğinden düşer.
   const [delegateOf, setDelegateOf] = useState(null)
   const delegating = done && delegateOf === state
@@ -203,12 +217,21 @@ export function ErpConfirm({ erp: base, kind: baseKind, person = null, delegate 
   const progress =
     state?.plan && (busy || done)
       ? erpProgress(
-          erpTasks(kind, { lines: state.plan.lines?.length, files: state.files?.length }),
+          erpTasks(kind, {
+            lines: state.plan.lines?.length,
+            files: state.files?.length,
+            draft,
+          }),
           state.step,
           done,
         )
       : null
-  const context = busy ? stepText(t, state.step) : t(`selfService.form.title.${kind}`)
+  // `title`: formun başlığı (taslak düzenlenirken "… taslağını düzenle"); temsilcide kendi adı.
+  const context = busy
+    ? stepText(t, state.step)
+    : kind !== baseKind || !title
+      ? t(`selfService.form.title.${kind}`)
+      : title
   // İşlenince sonuç kartı görünsün (en altta) ve odak şeridin Kapat'ına geçsin: yazım sürerken
   // basılan düğme devre dışıydı, klavye odağı boşta kalmasın.
   const resultRef = useRef(null)
@@ -264,7 +287,13 @@ export function ErpConfirm({ erp: base, kind: baseKind, person = null, delegate 
           )}
           {state && !delegating && (
             <>
-              <Header phase={phase} look={look} progress={progress} context={context} />
+              <Header
+                phase={phase}
+                look={look}
+                progress={progress}
+                context={context}
+                draft={draft}
+              />
               {!done && (
                 <AlertDialog.Description className="sr-only">
                   {t("selfService.erp.confirm.body")}
@@ -277,7 +306,9 @@ export function ErpConfirm({ erp: base, kind: baseKind, person = null, delegate 
                       <ErpTaskList progress={progress} live={context} />
                     )}
                     <ErpSummary kind={kind} state={state} dim={busy} />
-                    {done && <ErpResult kind={kind} state={state} cardRef={resultRef} />}
+                    {done && (
+                      <ErpResult kind={kind} state={state} cardRef={resultRef} draft={draft} />
+                    )}
                   </>
                 ) : (
                   <Problem state={state} />
@@ -298,6 +329,7 @@ export function ErpConfirm({ erp: base, kind: baseKind, person = null, delegate 
                     look={DONE_LOOK}
                     onDelegate={delegate && kind === "leave" ? () => setDelegateOf(state) : null}
                     onShow={kind !== "delegate" && erp.show ? erp.show : null}
+                    draft={draft}
                   />
                 ) : (
                   <>
@@ -316,6 +348,9 @@ export function ErpConfirm({ erp: base, kind: baseKind, person = null, delegate 
                         {t("selfService.erp.back")}
                       </AlertDialog.Cancel>
                     )}
+                    {phase === "error" && state.error.kind === "auth" && (
+                      <SignInAgain onDone={erp.cancel} className={cn(BUTTON, PRIMARY)} />
+                    )}
                     {asking && (
                       <button
                         ref={primary}
@@ -325,7 +360,13 @@ export function ErpConfirm({ erp: base, kind: baseKind, person = null, delegate 
                         aria-busy={busy || undefined}
                         className={cn(BUTTON, PRIMARY)}
                       >
-                        {t(busy ? "selfService.erp.sending" : "selfService.erp.confirm.action")}
+                        {t(
+                          busy
+                            ? "selfService.erp.sending"
+                            : draft
+                              ? "selfService.v2.save"
+                              : "selfService.erp.confirm.action",
+                        )}
                         <HugeiconsIcon
                           icon={busy ? Loading03Icon : ERP_ICON}
                           aria-hidden="true"

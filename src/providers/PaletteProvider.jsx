@@ -63,6 +63,14 @@ export function PaletteProvider({ children }) {
   // Tanıtım sayfaları (Hakkımızda · Ekibimiz) girişin uzantısı: aynı çivili palet.
   const pinned = pathname === LOGIN_PATH || isPublicPage(pathname) ? LOGIN_PALETTE : null
 
+  // Uygulama değişince (tyroProject ↔ tyro) palet çocuklar çizilmeden yazılır: renkleri çizimde JS'le
+  // okuyan (Kadran'ın mesai halkası) efekt gelene dek eski uygulamanın paletini okuyup saklıyordu.
+  // Yazmak eşitse dokunmaz; efekt de güvence olarak kalır.
+  if (typeof document !== "undefined") {
+    const shown = pinned ?? palette
+    if (document.documentElement.getAttribute("data-palette") !== shown) applyPalette(shown)
+  }
+
   useEffect(() => {
     applyPalette(pinned ?? palette)
   }, [palette, pinned])

@@ -4,6 +4,7 @@ import { useLocale } from "@/hooks/useLocale"
 import { useVoiceCapture } from "@/hooks/useVoiceCapture"
 import { showResultToast } from "@/lib/refreshToast"
 import { NOTE_MAX, taskNote, wholeNoteItem } from "@/lib/noteReader"
+import { isAgentAccessDenied } from "@/lib/agentAccess"
 import { readNote, warmNoteReader } from "@/lib/noteReaderAgent"
 import { addStickyNote } from "@/lib/sticky/stickyStore"
 import { stickyText } from "./stickyText"
@@ -58,8 +59,9 @@ export function useVoiceNote({ board, onDone }) {
       const got = await readNote(note, { today: new Date(), lang: locale })
       if (got) return show(got.items, got.notes)
       setFailed(true)
-    } catch {
-      setFailed(true)
+    } catch (err) {
+      // Ajan bu kişiye kapalıysa "yeniden dene" boşuna: ekran nedenini söyler.
+      setFailed(isAgentAccessDenied(err) ? "denied" : true)
     }
     setPhase("capture")
   }

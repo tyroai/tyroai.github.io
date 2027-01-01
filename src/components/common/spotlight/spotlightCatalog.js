@@ -24,6 +24,7 @@ import SecurityCheckIcon from "@hugeicons/core-free-icons/SecurityCheckIcon"
 import Settings01Icon from "@hugeicons/core-free-icons/Settings01Icon"
 import TaskDone01Icon from "@hugeicons/core-free-icons/TaskDone01Icon"
 import Ticket01Icon from "@hugeicons/core-free-icons/Ticket01Icon"
+import DocumentValidationIcon from "@hugeicons/core-free-icons/DocumentValidationIcon"
 import UserAccountIcon from "@hugeicons/core-free-icons/UserAccountIcon"
 import UserCircleIcon from "@hugeicons/core-free-icons/UserCircleIcon"
 import UserMultiple02Icon from "@hugeicons/core-free-icons/UserMultiple02Icon"
@@ -54,6 +55,13 @@ export const PAGES = [
     labelKey: "nav.selfService",
     icon: UserAccountIcon,
     keys: "izin masraf avans talep leave expense advance request",
+  },
+  {
+    id: "approvals",
+    path: "/approvals",
+    labelKey: "nav.approvals",
+    icon: DocumentValidationIcon,
+    keys: "onay onaylarım onayla reddet bana atanan iş akışı workflow approval approvals approve reject assigned",
   },
   {
     id: "tibot",
@@ -201,6 +209,41 @@ export const EXTERNAL = [
  * Hızlı eylemler: `run` adını Spotlight bağlar (yeni sohbet, mod, dil; Denetim Merkezi'nin
  * komutları `controlActions.js`).
  */
+/**
+ * "Bugün": günün işine tek adımda giden kısayollar (Planlama'nın adres komutları). Boş aramada
+ * son açılanlardan sonra ilk grup; aranınca sayfalarla birlikte çıkar. Planlama'yı açamayan görmez.
+ */
+export const TODAY = [
+  {
+    id: "today-plan",
+    path: "/plan",
+    labelKey: "spotlight.today.plan",
+    icon: Calendar03Icon,
+    keys: "bugün plan takvim ajanda today agenda schedule",
+  },
+  {
+    id: "today-late",
+    path: "/plan?filter=tasks",
+    labelKey: "spotlight.today.late",
+    icon: TaskDaily01Icon,
+    keys: "gecikmiş görev iş to do overdue late tasks",
+  },
+  {
+    id: "today-task",
+    path: "/plan?new=task",
+    labelKey: "spotlight.today.task",
+    icon: TaskDone01Icon,
+    keys: "yeni görev iş ekle to do new task add",
+  },
+  {
+    id: "today-meeting",
+    path: "/plan?new=meeting",
+    labelKey: "spotlight.today.meeting",
+    icon: UserMultiple02Icon,
+    keys: "yeni toplantı davet randevu new meeting invite",
+  },
+]
+
 export const ACTIONS = [
   { id: "new-chat", labelKey: "nav.quickAction", icon: Add01Icon, keys: "sohbet chat yeni new" },
   {

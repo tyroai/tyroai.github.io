@@ -50,7 +50,7 @@ import { onSessionClear } from "@/lib/sessionCache"
  */
 const cache = new Map()
 const inflight = new Map()
-const TTL_MS = 5 * 60 * 1000
+const TTL_MS = 15 * 60_000
 const SHOW = 3
 let orderedOk = true
 

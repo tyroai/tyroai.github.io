@@ -1,6 +1,6 @@
 /**
  * Kaydın onay adımları — durum KATEGORİSİNDEN türetilir (ERP adım saati vermez): Taslak →
- * Onayda → Onaylandı → Tamamlandı (avansta Ödendi). İade, ret ve iptal "Onayda" adımında durur;
+ * İncelemede → Onaylandı → Tamamlandı (avansta Ödendi). İade, ret ve iptal "İncelemede" adımında durur;
  * adın yerine durumun adı, tonu durumunkiyle. Kategori bilinmiyorsa (`other`, `none`) adım yok.
  *
  * @returns {null | { id: string, label: string, state: "done"|"current"|"stopped"|"upcoming" }[]}

@@ -7,12 +7,15 @@ import { cn } from "@/lib/utils"
 import { usePhone } from "../layout/phone"
 import { OCCASION_ICON } from "./occasionIcons"
 import { range } from "../kinds"
+import { countKinds, pickItems } from "../lib/timelineKinds"
 import { rowNav } from "./rowNav"
 import { leaveAmount, leaveLabel, occasionLabel, shortDay, shortRange } from "./teamText"
 import { SelfTag } from "./timelineRows"
 import { TimelineNav } from "./TimelineNav"
+import { UpcomingFilter } from "./UpcomingFilter"
 
 const FIRST = 5
+const NONE = []
 
 /** Satırın ikinci satırı ve sağdaki tarih: izin ya da doğum günü / iş yıl dönümü. */
 function Detail({ item }) {
@@ -48,6 +51,7 @@ function Detail({ item }) {
  * `timelineWindow`) — varsayılan dönemde başlıkta "6 hafta", gezinince tarih aralığı. `first`:
  * "Tümünü göster"den önce görünen satır sayısı (Kartlar düzeninin yan sütununda çizelgenin boyuna
  * göre); `onNav` yoksa gezinme düğmeleri çizilmez (dönemi çizelge yönetir).
+ * `picked`/`onPick`: tür filtresi (`UpcomingFilter`), seçim çizelgeyle ortak; `onPick` yoksa çizilmez.
  */
 export function TeamUpcoming({
   upcoming,
@@ -57,6 +61,8 @@ export function TeamUpcoming({
   photos,
   presence,
   onOpen,
+  picked = NONE,
+  onPick,
   className,
   first = FIRST,
 }) {
@@ -66,7 +72,8 @@ export function TeamUpcoming({
   const titleId = useId()
   const [all, setAll] = useState(false)
   const byKey = useMemo(() => new Map(rows.map((r) => [r.key, r])), [rows])
-  const list = upcoming.filter((it) => byKey.has(it.key))
+  const items = upcoming.filter((it) => byKey.has(it.key))
+  const list = pickItems(items, picked)
   const shown = all ? list : list.slice(0, first)
   // Varsayılan dönem (bugünden 6 hafta) değilse başlık ve boş durum tarih aralığını söyler.
   const home = !win || (win.home && win.weeks === 6)
@@ -101,6 +108,14 @@ export function TeamUpcoming({
         </h3>
         {win && onNav && <TimelineNav window={win} onNav={onNav} className="ms-auto -me-2" />}
       </div>
+      {onPick && (
+        <UpcomingFilter
+          counts={countKinds(items)}
+          picked={picked}
+          onPick={onPick}
+          className={phone ? "-ms-2.5 pb-1.5" : "px-1.5 pb-2"}
+        />
+      )}
       {list.length ? (
         <ul
           className={cn("divide-y divide-border/60", !phone && "border-t border-border/60")}
@@ -165,7 +180,13 @@ export function TeamUpcoming({
             !phone && "border-t border-border/60 px-4",
           )}
         >
-          {t(home ? "selfService.team.upcoming.empty" : "selfService.team.timeline.emptyronge")}
+          {t(
+            picked.length
+              ? "selfService.team.timeline.emptyKinds"
+              : home
+                ? "selfService.team.upcoming.empty"
+                : "selfService.team.timeline.emptyronge",
+          )}
         </p>
       )}
       {list.length > first && (

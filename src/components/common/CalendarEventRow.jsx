@@ -46,6 +46,12 @@ function railProps(event) {
   }
 }
 
+const NO_PEOPLE = []
+const isSameLocalDay = (d) => {
+  const at = d instanceof Date ? d : new Date(d)
+  return !Number.isNaN(at.getTime()) && at.toDateString() === new Date().toDateString()
+}
+
 export function CalendarEventRow({ event }) {
   const { locale, t } = useLocale()
   const timeFmt = getDateTimeFormat(locale, OPTS_TIME)
@@ -62,7 +68,14 @@ export function CalendarEventRow({ event }) {
     event.organizerAddress,
   ])
   const photoOf = (address) => photos.get((address || "").toLowerCase())
-  const presence = usePresence([...people.map((a) => a.address), event.organizerAddress])
+  // Çevrimiçi durum "şu an"ı anlatır: yalnız bugünkü, bitmemiş toplantıda ve satırda görünen ilk beş
+  // kişiyle düzenleyen için sorulur. Eskiden 14 günlük ajandanın her katılımcısı için ayrı istek
+  // gidiyordu (pencere her açılışta yüzlerce Graph çağrısı).
+  const presence = usePresence(
+    !ended && isSameLocalDay(event.start)
+      ? [...people.slice(0, 5).map((a) => a.address), event.organizerAddress]
+      : NO_PEOPLE,
+  )
   const presenceOf = (address) => presence.get((address || "").toLowerCase())
 
   return (

@@ -102,3 +102,21 @@
   bottom: calc(96px + env(safe-area-inset-bottom));
   z-index: 41;
 }
+
+/* Not satırında açılan onay kartı satırın tam genişliğinde, yazının altında. */
+.kd-sl-row > .kd-pc {
+  grid-column: 1 / -1;
+  margin-block: 4px 2px;
+}
+
+/* Notun ayrıntı ipucu (`NoteDetail`): başlık ve kısa satırlar; köşe ve gölge `floating.css`ten. */
+.kd-note-tip {
+  display: flex;
+  max-width: 280px;
+  flex-direction: column;
+  gap: 2px;
+  font-variant-numeric: tabular-nums;
+}
+.kd-note-tip b {
+  font-weight: 600;
+}

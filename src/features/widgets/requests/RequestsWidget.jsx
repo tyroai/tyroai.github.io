@@ -15,6 +15,7 @@ import { usePager } from "../paging/usePager"
 import { requestRow } from "./requestRow"
 import { useMyRequests } from "./useMyRequests"
 import "./requests.css"
+import { PAID_COOLDOWN_MS, useCardRefresh } from "@/components/common/cardRefresh/cardRefresh"
 
 // Self Servis soruları birincil asistana (İK araçları onda; Self Servis sayfasıyla aynı).
 const OFFICE = "tyroOffice"
@@ -90,7 +91,9 @@ function Row({ item }) {
  */
 export function RequestsWidget({ ctx, className }) {
   const { t } = useLocale()
-  const { status, items } = useMyRequests(ctx.now)
+  const { status, items, refresh } = useMyRequests(ctx.now)
+  // ••• › Yenile ERP görevlisini (yönetilen fonksiyon) çağırır: art arda basış bekletilir.
+  useCardRefresh(refresh, { cooldownMs: PAID_COOLDOWN_MS })
   const pager = usePager(items, 3)
   return (
     <WidgetFrame

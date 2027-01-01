@@ -1,0 +1,141 @@
+/* Bağlam satırı, dönemin cümlesi ve talep listesi. */
+.trp-context {
+  display: flex;
+  min-height: var(--spacing-control-sm);
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.875rem;
+  font-size: var(--text-callout);
+}
+.trp-context p {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.125rem 0.75rem;
+  margin-inline-end: 0.25rem;
+  color: var(--trp-soft);
+}
+.trp-context p b {
+  font-weight: 600;
+  color: var(--foreground);
+}
+.trp-context-row {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+.trp-context-row:empty {
+  display: none;
+}
+/* Telefonda çipler tek satırda yana kayar: rapor aşağı itilmesin. */
+@media (max-width: 640px) {
+  .trp-context-row,
+  .trp-context-row .trp-active {
+    flex-wrap: nowrap;
+  }
+  .trp-context-row {
+    width: calc(100% + 2rem);
+    margin-inline: -1rem;
+    padding-inline: 1rem;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+  .trp-context-row .trp-chip {
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+}
+/* Ad ile bağlı olduğu yer bitişik okunmasın. Isı tablosunda yer kendi satırında, ayraca gerek yok. */
+.trp-under::before {
+  content: "· ";
+}
+.trp-matrix .trp-under::before {
+  content: none;
+}
+.trp-verdict {
+  margin-bottom: 1.25rem;
+  font-size: var(--text-section-title);
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+.trp-verdict button {
+  border-radius: 6px;
+  text-align: start;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 0.25em;
+  transition: text-decoration-color 160ms ease-out;
+}
+.trp-verdict [data-tone="watch"] {
+  color: var(--tone-warn-ink);
+}
+.trp-verdict [data-tone="good"] {
+  color: var(--success-ink);
+}
+.trp-detail-unit {
+  align-self: flex-end;
+  padding-bottom: 0.25rem;
+  color: var(--trp-soft);
+}
+.trp-detail > .trp-detail-note {
+  margin-bottom: -0.75rem;
+}
+.trp-requests-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.trp-row-count[data-waits] {
+  color: var(--tone-warn-ink);
+}
+.trp-progress-all {
+  display: flex;
+  margin-inline-start: auto;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: var(--text-footnote);
+  color: var(--trp-soft);
+}
+/* Yıl aydan geniş: genişliği sayılmaz, ayın altında ortalı durur. */
+.trp-bar-month i {
+  display: flex;
+  width: 0;
+  justify-content: center;
+  margin-inline: auto;
+  font-size: var(--text-eyebrow);
+  font-style: normal;
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--trp-soft);
+}
+button.trp-open {
+  width: 100%;
+  text-align: start;
+}
+.trp-facts[data-count="3"] {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.trp-found {
+  margin-inline: -0.75rem;
+}
+.trp-chips + .trp-chips,
+.trp-chips + .trp-lists {
+  margin-top: 0.75rem;
+}
+@media (hover: hover) {
+  .trp-verdict button:hover {
+    text-decoration-color: currentColor;
+  }
+}
+@media (pointer: coarse) {
+  .trp-verdict button {
+    min-height: 44px;
+  }
+}

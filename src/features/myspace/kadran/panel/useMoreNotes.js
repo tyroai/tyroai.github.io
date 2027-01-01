@@ -2,7 +2,7 @@ import { useMemo, useSyncExternalStore } from "react"
 import { useMsal } from "@azure/msal-react"
 import { requestControl } from "@/components/layout/control/controlIntent"
 import { useLocale } from "@/hooks/useLocale"
-import { useMyManager } from "@/hooks/useMyManager"
+import { useManager } from "@/hooks/useManager"
 import { getDateTimeFormat, pluralKey } from "@/lib/intl-cache"
 import { clashInvites, followUp, importantMail, leavePrep, weekGlance } from "../lib/moreNotes"
 import { hhmm } from "../lib/dayModel"
@@ -26,7 +26,7 @@ export function useMoreNotes({ model, real, nowMs, env, leaves, actions, navigat
   const { t, locale } = useLocale()
   const { accounts } = useMsal()
   const me = accounts[0]?.username ?? ""
-  const manager = useMyManager()
+  const manager = useManager()
   const seenRaw = useSyncExternalStore(subscribeSeen, readSeenRaw, none)
   const watch = useRequestWatch(leaves, nowMs)
   const events = env?.ctx?.cal?.events

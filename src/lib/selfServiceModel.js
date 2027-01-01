@@ -288,7 +288,7 @@ export function matches(record, query) {
   return foldText(haystack(record).filter(Boolean).join(" \u0001 ")).includes(q)
 }
 
-/** Kaydın kalıcı anahtarı (`leave:…`, `expense:HRMS-062202`). */
+/** Kaydın kalıcı anahtarı (`leave:…`, `expense:TYIK-062202`). */
 export const recordKey = (r) => `${r.kind}:${r.id}`
 
 /**

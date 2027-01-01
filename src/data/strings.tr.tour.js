@@ -35,6 +35,12 @@ export const strings = {
     "TYRO brifingi toplantılarını, okunmamış postalarını, açık işlerini ve Keşfet'teki yenileri sayar.",
   "tour.home.start.item3":
     "Vurgulu bir ifadeye dokun ya da üstüne gel: ilk üç kayıt açılır, oradan takvimine, postana, listene ya da Keşfet'e geçersin.",
+  "tour.home.start.kadran1":
+    "Kadran günün saatlerini gösterir: toplantılar, odak ve teslimler halkada; kadranı çevirip günün başka saatine bakarsın.",
+  "tour.home.start.kadran2":
+    "Özet; toplantılarını, gecikmiş işlerini, okunmamış postalarını, Ticket kayıtlarını ve Keşfet'teki yenileri sayar.",
+  "tour.home.start.kadran3":
+    "Vurgulu bir ifadeye dokun: notlar ve öneriler açılır, her biri tek dokunuşla iş görür.",
   "tour.home.ask.title": "Sor, TYRO yapsın",
   "tour.home.ask.item1": "Sorunu yaz; cevap yandaki sohbette gelir, sayfadan ayrılmazsın.",
   "tour.home.ask.item2": "Günün özeti ve Haftalık özet, günü ve haftayı senin yerine toparlar.",
@@ -137,7 +143,7 @@ export const strings = {
   "tour.request-leave.impact.item1":
     "Tarih seçmeden önce Köprü fırsatları: tatile bitişik günü tek dokunuşla seç.",
   "tour.request-leave.impact.item2":
-    "Bakiyen onaydaki taleplerinle birlikte düşülür; Nasıl hesaplandı? gün gün döker.",
+    "Bakiyen incelemedeki taleplerinle birlikte düşülür; Nasıl hesaplandı? gün gün döker.",
   "tour.request-leave.impact.item3":
     "O günlerdeki toplantıların takviminden gelir: kime haber vereceğini bilirsin.",
   "tour.request-leave.send.title": "Göndermeden önce",
@@ -185,7 +191,7 @@ export const strings = {
     "Dışa aktar (indirme simgesi) filtrelediğin listeyi Excel'de açılan bir CSV olarak indirir.",
   "tour.selfservice.team.title": "Ekibim",
   "tour.selfservice.team.item1":
-    "Ekibinin izin çizelgesi: kim ne zaman izinde, hangi izin onayda; aynı düğme seni geri getirir.",
+    "Ekibinin izin çizelgesi: kim ne zaman izinde, hangi izin incelemede; aynı düğme seni geri getirir.",
   "tour.selfservice.team.item2":
     "İzin türünü ve bakiyesini yalnız sana bağlı çalışanlar için görürsün.",
   "tour.selfservice.new.title": "Yeni talep",

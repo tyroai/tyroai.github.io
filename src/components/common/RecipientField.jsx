@@ -17,6 +17,9 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
  * Öneriler iki kaynaktan: yazıştığın kişiler (`suggestions`) ve şirket
  * dizini (`usePeopleSearch`; `directory` kapalıysa hiç sorulmaz). Dizin izni
  * yoksa arama sessizce boş döner, yerel liste tek başına çalışır.
+ *
+ * `employees` (`useEmployeeRecipients().lookup`): yalnız çalışanlar — arama şirket rehberinde
+ * yapılır; rehber hazır değilse People API sonucu `accept` ile filtrelenir.
  */
 /** Çipin baş harfleri: ad soyad → iki harf, adres → ilk harf. */
 const initials = (name) =>
@@ -35,12 +38,21 @@ export function RecipientField({
   suggestions,
   placeholder,
   directory = true,
+  employees = null,
   inline = false,
   action = null,
 }) {
   const [text, setText] = useState("")
   const inputRef = useRef(null)
-  const remote = usePeopleSearch(text, directory)
+  const own = useMemo(
+    () => (employees && fold(text).length >= 2 ? employees.search(text) : null),
+    [employees, text],
+  )
+  const api = usePeopleSearch(text, directory && !own)
+  const remote = useMemo(
+    () => own ?? (employees ? api.filter(employees.accept) : api),
+    [own, api, employees],
+  )
   // Satır kipinde çipte kişinin gerçek fotoğrafı (yoksa baş harfler); kendi fotoğrafın oturumdan.
   const me = useMe()
   const photos = usePeoplePhotos(inline ? value.map((p) => p.address) : [])

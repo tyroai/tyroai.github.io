@@ -10,8 +10,8 @@ import { noteMedia } from "@/lib/tibot/tibotNotes"
 /**
  * Notun ekleri, talep penceresinde: görseller notun içinde; basınca uygulamanın görüntüleyicisi
  * (`ImageLightbox`: yakınlaştırma, oklar, Escape ya da dışarı basınca kapanır; yeni sekme açılmaz,
- * kurulu uygulamada sekme kapatılamıyordu). Satır içi olmayan dosyalar çip. Adres Xurrent'in süreli bağlantısı (detayla gelir); adresi
- * olmayan ya da yüklenemeyen görsel eski satıra düşer ("Görsel ek: n (Xurrent'te)").
+ * kurulu uygulamada sekme kapatılamıyordu). Satır içi olmayan dosyalar çip. Adres Ticket'ın süreli bağlantısı (detayla gelir); adresi
+ * olmayan ya da yüklenemeyen görsel eski satıra düşer ("Görsel ek: n (Ticket'ta)").
  * Boyut biliniyorsa (`width`/`height`) yer önceden ayrılır, görsel gelince pencere kaymaz.
  */
 export function NoteMedia({ refs, attachments }) {

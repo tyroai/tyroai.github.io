@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react"
 import { AnimatePresence, motion, useReducedMotion } from "motion/react"
 import { HugeiconsIcon } from "@hugeicons/react"
 import AiChat02Icon from "@hugeicons/core-free-icons/AiChat02Icon"
@@ -14,6 +15,7 @@ import { cn } from "@/lib/utils"
 import { FormNarrate } from "../narrate/FormNarrate"
 import { ProgressTile } from "./field/ProgressTile"
 import { NextStepsTip } from "./NextStepsTip"
+import { SaveDraftButton } from "./SaveDraftButton"
 import { summaryText } from "./requestText"
 
 /**
@@ -130,6 +132,43 @@ export function RequestFooter({
   // "Ne olacak?" ve ipucu formun yoluna göre: ERP (izin, masraf) ya da sohbet (avans, temsilci).
   const via = erp ? "erp" : "chat"
   const working = busy || (toErp && erp.busy)
+  // Masraf sahibinin ERP boyutu eksik (`useOwnerDimension`): uyarı formun başında, iki düğme kapalı.
+  const blocked = Boolean(erp?.blocked)
+  // v2 masrafı: birincil "Onaya gönder", yanında "Kaydet" (taslak kalır).
+  const save = toErp && erp.onSave ? erp.onSave : null
+  // Onaya gönder, taslağın Sil'i gibi iki basış ister: ilki "tekrar bas" (4 sn), ikincisi gönderir
+  // ve iş bitene dek "Gönderiliyor…" (`v2/DraftButtons.jsx` ile aynı dil).
+  const [armed, setArmed] = useState(false)
+  const [pressed, setPressed] = useState(null)
+  useEffect(() => {
+    if (!armed) return undefined
+    const id = setTimeout(() => setArmed(false), 4000)
+    return () => clearTimeout(id)
+  }, [armed])
+  const sending = working && pressed === "submit"
+  const onSend = !toErp
+    ? undefined
+    : !save
+      ? erp.onClick
+      : () => {
+          if (working) return
+          if (!armed) return setArmed(true)
+          setArmed(false)
+          setPressed("submit")
+          erp.onClick()
+        }
+  const saveButton = save && (
+    <SaveDraftButton
+      onClick={() => {
+        setArmed(false)
+        setPressed("save")
+        save()
+      }}
+      disabled={working || blocked}
+      saving={working && pressed === "save"}
+      mobile={mobile}
+    />
+  )
   const hint = (
     <p
       aria-live="polite"
@@ -157,14 +196,24 @@ export function RequestFooter({
     <button
       type={toErp ? "button" : "submit"}
       form={toErp ? undefined : formId}
-      onClick={toErp ? erp.onClick : undefined}
+      onClick={onSend}
+      disabled={blocked}
       aria-busy={working || undefined}
       className={cn(
-        "inline-flex h-11 items-center justify-center gap-2.5 rounded-full bg-brand-fill-deep px-5 text-[0.875rem] font-semibold text-brand-on-brand shadow-[inset_0_1px_0_rgb(255_255_255/0.18),0_8px_20px_-8px_rgb(0_0_0/0.45)] transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 focus-visible:ring-offset-2 focus-visible:ring-offset-background pointer-coarse:h-12",
+        "inline-flex h-11 items-center justify-center gap-2.5 rounded-full bg-brand-fill-deep px-5 text-[0.875rem] font-semibold text-brand-on-brand shadow-[inset_0_1px_0_rgb(255_255_255/0.18),0_8px_20px_-8px_rgb(0_0_0/0.45)] transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 focus-visible:ring-offset-2 focus-visible:ring-offset-background pointer-coarse:h-12 disabled:pointer-events-none disabled:opacity-50",
         mobile && "w-full px-4",
       )}
     >
-      {submitLabel ?? t("selfService.form.send")}
+      {submitLabel ??
+        t(
+          !save
+            ? "selfService.form.send"
+            : sending
+              ? "selfService.v2.submitting"
+              : armed
+                ? "selfService.v2.confirmSubmit"
+                : "selfService.v2.submit",
+        )}
       <HugeiconsIcon
         icon={working ? Loading03Icon : submitLabel ? ArrowRight01Icon : SentIcon}
         aria-hidden="true"
@@ -227,6 +276,7 @@ export function RequestFooter({
               long={!submitLabel}
             />
           )}
+          {saveButton}
           <div className="min-w-0 flex-1">{send}</div>
         </div>
       </div>
@@ -241,6 +291,7 @@ export function RequestFooter({
         <button type="button" onClick={onBack ?? onCancel} className={SECONDARY}>
           {t(onBack ? "selfService.expense.back" : "selfService.form.cancel")}
         </button>
+        {saveButton}
         {send}
       </div>
     </div>

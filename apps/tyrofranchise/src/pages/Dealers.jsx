@@ -59,4 +59,4 @@ export function Dealers({ parts, query }) {
     </div>
   )
 }
-const HINT = { parlak: "Işığı 74 ve üstü", dengeli: "Işığı 48 ile 74 arası", sonuyor: "Satışı ve yenilemesi birlikte düşüyor", tomurcuk: "İlk yenilemesi henüz gelmedi" }
+const HINT = { parlak: "Işığı 74 ve üstü", dengeli: "Işığı 48 ile 74 arası", sonuyor: "Işığı 48 altında ya da satışıyla yenilemesi düşüyor", tomurcuk: "İlk yenilemesi henüz gelmedi" }

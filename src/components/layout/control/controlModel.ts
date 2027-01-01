@@ -199,7 +199,7 @@ export const withTile = (list: readonly string[], id: string): string[] =>
 export const withoutTile = (list: readonly string[], id: string): string[] =>
   list.filter((x) => x !== id)
 
-// ── Kısayollar: kişinin kendi bağlantıları (ERP, Xurrent portalı …) ────────────────────────
+// ── Kısayollar: kişinin kendi bağlantıları (ERP, Ticket portalı …) ────────────────────────
 
 export interface LinkShortcut {
   id: string

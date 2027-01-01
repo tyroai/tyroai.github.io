@@ -21,7 +21,7 @@ export type BubbleAct =
 export interface BubbleItem {
   key: string
   text: string
-  icon?: "spark" | "clock" | "task"
+  icon?: "spark" | "clock" | "task" | "up"
   tone?: "tyro" | "accent" | "task"
   act?: BubbleAct
   label?: string
@@ -83,6 +83,9 @@ export function dur(m: number, t: Translate): string {
 const joinAct = (x: DayItem | null | undefined) =>
   x?.joinUrl ? { act: { type: "join" as const, item: x }, label: "kadran.tyro.join" } : {}
 
+/** Gece biter (dakika): bundan önce gün kapanmış sayılır; selamın gece aralığıyla aynı. */
+const NIGHT_END = 5 * 60
+
 /** Günün durumu → ruh hâli ve günün cümlesi (sırası önemli: ilk tutan söyler). */
 export function insanMood(
   model: DayModel,
@@ -119,7 +122,11 @@ export function insanMood(
     }
   const fo = items.find((x) => x.kind === "focus" && !x.prop && x.start <= now && now < x.end)
   if (fo) return { mood: "focus", text: t("kadran.tyro.focusing", { left: dur(fo.end - now, t) }) }
-  if (now >= model.work.end) {
+  // Hafta sonu mesai yok: "Takvim boş" ya da "Günü kapattın" yerine hafta sonu selamı.
+  if (model.weekend) return { mood: "happy", text: t("kadran.tyro.weekend") }
+  // Gece yarısından sonra (05:00'e kadar) gün kapanmış sayılır: "Takvim boş, nefes alabilirsin"
+  // gece söylenmez, alttaki "Bugünlük bu kadar" kapsülüyle aynı şeyi söyler.
+  if (now >= model.work.end || now < NIGHT_END) {
     const more = items.find((x) => x.after && x.start > now)
     return more
       ? {
@@ -195,6 +202,8 @@ export function bubItems(model: DayModel, now: number, line: MoodLine, t: Transl
       tone: "tyro",
       ...tyroAct(a),
     })
+  // Hafta sonu mesai ve "bugün teslim" cümleleri söylenmez.
+  if (model.weekend) return list
   const ws = workState(model, now)
   if (ws.before)
     list.push({
@@ -266,10 +275,12 @@ export function faceOptions(f: FaceInput) {
   }
 }
 
-/** Selam: günün saatine göre. */
+/** Selam: günün saatine göre; gece başlıktaki selamla (`lib/greeting`) aynı saatlerde. */
 export const greetKey = (now: number) =>
-  now < 11 * 60
-    ? "kadran.tyro.helloMorning"
-    : now < 18 * 60
-      ? "kadran.tyro.helloDay"
-      : "kadran.tyro.helloEvening"
+  now < NIGHT_END || now >= 22 * 60
+    ? "kadran.tyro.helloNight"
+    : now < 11 * 60
+      ? "kadran.tyro.helloMorning"
+      : now < 18 * 60
+        ? "kadran.tyro.helloDay"
+        : "kadran.tyro.helloEvening"

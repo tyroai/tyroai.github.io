@@ -4,7 +4,7 @@ import Download04Icon from "@hugeicons/core-free-icons/Download04Icon"
 import LeftToRightListBulletIcon from "@hugeicons/core-free-icons/LeftToRightListBulletIcon"
 import WavesIcon from "@hugeicons/core-free-icons/WavesIcon"
 import { Button, day, Dock, Empty, Face, Find, Hero, Ledger, money, moneyFull, Num, pct, Segmented, Slider, Stage, sum, Tag, useKeys, usePhone, Why } from "@tyro/ui"
-import { dateOf, dealers, HORIZON, kpis, lostOnes, renewals, rescued, riskWhy, setQuery, STATES, tide, useSel, view, why } from "@/state/index.js"
+import { dateOf, dealers, HORIZON, kpis, lostOnes, renewals, rescued, riskWhy, seek, setQuery, STATES, tide, useSel, view, why } from "@/state/index.js"
 import { renewalsXlsx } from "@/export/renewals.js"
 import { Catch } from "@/tide/Catch.jsx"
 import { along, coast, drained, swells } from "@/tide/field.js"
@@ -76,14 +76,14 @@ const COLS = [
   { key: "amount", title: "Tutar", right: true, get: (r) => r.amount, render: (r) => moneyFull(r.amount), total: (xs) => moneyFull(sum(xs, (r) => r.amount)), width: "8rem" },
 ]
 function Book({ items, hero, side, dock, threshold, picked, onPick }) {
-  const [q, setQ] = useState(""), phone = usePhone(), rows = useMemo(() => items.filter((r) => r.state === "kacti" ? !threshold : r.risk >= threshold), [items, threshold])
+  const [q, setQ] = useState(""), phone = usePhone(), rows = useMemo(() => seek(items.filter((r) => r.state === "kacti" ? !threshold : r.risk >= threshold), q, (r) => [r.biz, r.dealerName, r.pkgName, r.plan, r.region, STATES[r.state].label, r.owner?.name]), [items, threshold, q])
   const slim = picked.size > 0 && !phone
   const cols = useMemo(() => [{ key: "sec", title: "", sort: false, width: "2.25rem", render: (r) => <i className="gg-tickbox" data-on={picked.has(r.id) || undefined} /> }, ...(phone ? COLS.filter((c) => ["due", "biz", "amount"].includes(c.key)).map((c) => ({ ...c, width: { due: "3.75rem", amount: "5rem" }[c.key] })) : slim ? COLS.filter((c) => !["pkgName", "state"].includes(c.key)) : COLS)], [picked, phone, slim])
   return (
     <div className="ty-page gg-book" data-light="gelgit" data-lens={slim || undefined}>
       <div className="gg-book-top">{hero}{side}</div>
       <div className="ty-row gg-book-find"><Find value={q} onChange={setQ} placeholder="İşletme, bayi" /></div>
-      <Ledger columns={cols} rows={rows} find={q} onPick={onPick} picked={null} sortBy={phone ? ["amount", -1] : ["risk", -1]} foot="Toplam" label="Yenileme defteri" />
+      <Ledger columns={cols} rows={rows} empty="Eşleşen abonelik yok" onPick={onPick} picked={null} sortBy={phone ? ["amount", -1] : ["risk", -1]} foot="Toplam" label="Yenileme defteri" />
       {dock}
     </div>
   )

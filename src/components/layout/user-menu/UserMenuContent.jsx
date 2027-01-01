@@ -2,6 +2,7 @@ import { Suspense, lazy } from "react"
 import { useNavigate } from "react-router-dom"
 import { HugeiconsIcon } from "@hugeicons/react"
 import ArrowRight01Icon from "@hugeicons/core-free-icons/ArrowRight01Icon"
+import Database01Icon from "@hugeicons/core-free-icons/Database01Icon"
 import HelpCircleIcon from "@hugeicons/core-free-icons/HelpCircleIcon"
 import Logout01Icon from "@hugeicons/core-free-icons/Logout01Icon"
 import PaintBoardIcon from "@hugeicons/core-free-icons/PaintBoardIcon"
@@ -89,7 +90,7 @@ function InstallRow() {
 
 /**
  * Kullanıcı menüsü (kenar çubuğunun altındaki düğme açar): başlık [avatar · ad (+ Yönetici) ·
- * e-posta] · [Profil, Güvenlik, Yardım] · [Tema, Renk paleti, Dil] · [Yenilikler, TYRO'yu yükle] ·
+ * e-posta] · [Profil, Güvenlik, Yardım, Self Servis (DV)] · [Tema, Renk paleti, Dil] · [Yenilikler, TYRO'yu yükle] ·
  * [Çıkış]. Tema/palet/dil header'dan buraya taşındı (tek yer). "Yükle" yalnız kurulabilirken
  * (tarayıcı istedi ya da iPhone/iPad Safari) ve uygulama kurulu değilken görünür: seyrek iş,
  * header'da kalıcı yer kaplamaz (X, YouTube Music, Spotify web hesap menüsü kalıbı).
@@ -98,6 +99,7 @@ export function UserMenuContent({
   me,
   isAdmin,
   securityTo,
+  selfServiceDv = false,
   openRequests,
   unreadChangelog,
   navigate,
@@ -167,6 +169,12 @@ export function UserMenuContent({
           <HugeiconsIcon icon={HelpCircleIcon} strokeWidth={1.8} />
           {t("nav.help")}
         </DropdownMenuItem>
+        {selfServiceDv && (
+          <DropdownMenuItem className={ITEM} onClick={() => navigate("/self-service-v2")}>
+            <HugeiconsIcon icon={Database01Icon} strokeWidth={1.8} />
+            {t("nav.selfServiceV2")}
+          </DropdownMenuItem>
+        )}
       </DropdownMenuGroup>
       {/* Yönetici bölümü (Çözümler, Pano) menüde yok: sayfalar adresle açılır, kapıları
           aynı (`lib/pageAccess.js`). */}

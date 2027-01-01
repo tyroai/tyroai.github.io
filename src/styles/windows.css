@@ -30,6 +30,13 @@
     }
   }
 
+  /* Sık, klavyeyle açılan pencere (⌘K araması) hareketsiz açılıp kapanır: hareket kısayolu
+     gecikmiş hissettirir (Emil Kowalski, Raycast). Perde de onunla birlikte anında gelir. */
+  [data-slot="dialog-content"][data-instant][data-state],
+  [data-slot="dialog-overlay"][data-state]:has(+ [data-instant]) {
+    animation: none;
+  }
+
   /* Sağdan/soldan panel: kenardan kayar (iOS çekmece eğrisi), iç köşeleri panel köşesi. */
   :where([data-slot="sheet-content"]):where([data-side="right"], [data-side="left"]) {
     --sheet-from: 100% 0;

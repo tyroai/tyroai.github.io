@@ -17,6 +17,7 @@ import { WidgetFrame } from "./WidgetFrame"
 import { PageBody, Pager } from "./paging/Pager"
 import { usePager } from "./paging/usePager"
 import { useNarrow } from "./useNarrow"
+import { useCardRefresh } from "@/components/common/cardRefresh/cardRefresh"
 
 const DAY = 86_400_000
 const WINDOW_DAYS = 14
@@ -165,6 +166,11 @@ export function OutcomesWidget({ ctx, className }) {
     setStates({})
     setRound((n) => n + 1)
   }
+  // Yenile: yeni biten toplantılar için takvim ve özet durumları yeniden sorulur.
+  useCardRefresh(() => {
+    cal.refresh?.()
+    again()
+  })
 
   let empty = null
   if (!ready.length && cal.status !== "loading" && !any("loading")) {

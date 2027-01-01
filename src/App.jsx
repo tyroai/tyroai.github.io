@@ -15,10 +15,12 @@ import { findRedirect } from "@/lib/findScope"
 import { prefetchOnIdle, ROUTE_CHUNKS } from "@/lib/routeChunks"
 import { MeetingSummaryHost } from "@/features/myspace/summary/MeetingSummaryHost"
 import { WeatherDetailHost } from "@/features/myspace/weather/WeatherDetailHost"
-import { registerWidgetSlot } from "@/lib/widgetSlots"
+import "@/shellSlots"
 import { MeetingAlertHost } from "@/features/meeting-alert/MeetingAlertHost"
 import { DashboardLayout } from "@/components/layout/DashboardLayout"
+import { GatedRoute } from "@/components/layout/GatedRoute"
 import { ErrorBoundary } from "@/components/common/ErrorBoundary"
+import { trackAppPage } from "@/lib/appSession"
 
 // Sohbet ilk açılışta mount olur (PersistentChat): kodu da o an (ya da boşta önceden) iner.
 const ChatScreen = lazy(ROUTE_CHUNKS["chat"])
@@ -55,49 +57,29 @@ const MySpacePage = lazy(ROUTE_CHUNKS["myspace"])
 // maskotun panosu, grafikler ve ayrıntı paneli yalnız sayfayı açana iniyor.
 const TodoPage = lazy(ROUTE_CHUNKS["todo"])
 const SelfServicePage = lazy(ROUTE_CHUNKS["selfservice"])
-// Karşılama kartı Anasayfa'nın özelliğinde, panolar onu yuvadan çizer (`lib/widgetSlots`): kabuk
-// kaydeder, özellikler birbirine bağlanmaz. Tembel: Anasayfa açılınca iner.
-registerWidgetSlot(
-  "tyro-welcome",
-  lazy(() =>
-    import("@/features/myspace/welcome/WelcomeCard").then((m) => ({ default: m.WelcomeCard })),
-  ),
-)
-// Kadran kartı (Anasayfa'nın Kadran düzeni): aynı yol, yalnız o düzen açıkken iner.
-registerWidgetSlot(
-  "tyro-kadran",
-  lazy(() =>
-    import("@/features/myspace/kadran/KadranCard").then((m) => ({ default: m.KadranCard })),
-  ),
-)
-// Takvim'in yeni toplantı ve yeni görev pencereleri: Planlama aynı pencereleri yuvadan açar.
-registerWidgetSlot(
-  "calendar-meeting-dialog",
-  lazy(() =>
-    import("@/features/calendar/LazyMeetingDialog").then((m) => ({ default: m.LazyMeetingDialog })),
-  ),
-)
-registerWidgetSlot(
-  "calendar-task-dialog",
-  lazy(() =>
-    import("@/features/calendar/LazyTaskDialog").then((m) => ({ default: m.LazyTaskDialog })),
-  ),
-)
-// Takvim'in Anlat'ı (yazı/dikte kutusu ve çipler): Planlama'nın "Anlat"ı aynı kutuyu yuvadan açar.
-registerWidgetSlot(
-  "calendar-narrate",
-  lazy(() =>
-    import("@/features/calendar/narrate/NarrateSlot").then((m) => ({ default: m.NarrateSlot })),
-  ),
-)
-// Ticket — Xurrent talepleri, salt okunur (kitle `lib/tibotPolicy`).
+const SelfServiceV2Page = lazy(ROUTE_CHUNKS["selfservicev2"])
+// Ticket — Ticket talepleri, salt okunur (kitle `lib/tibotPolicy`).
 const TibotPage = lazy(ROUTE_CHUNKS.tibot)
-// tyroProject bölümü (`/rm?view=…`): yetkisiz kişiye kendi kapısını gösterir.
+// Onaylarım — ERP iş akışı görevleri (kitle `lib/approvalsPolicy`).
+const ApprovalsPage = lazy(ROUTE_CHUNKS.approvals)
+// Ayrı uygulama gibi duran bölümler (`lib/sections`): yetkisiz kişiye kendi kapılarını gösterirler.
 const RmSection = lazy(ROUTE_CHUNKS.rm)
+const TibotSection = lazy(ROUTE_CHUNKS.tyrotibot)
+const SECTION_PAGES = [
+  ["/rm", RmSection],
+  ["/tyro-ticket", TibotSection],
+]
 const WidgetsPage = lazy(ROUTE_CHUNKS["widgets"])
 // Takvim: Outlook, To Do, izinler ve kutlamalar tek sayfada; tembel, kapısı rotada.
 // Planlama: haftanın yükü ve günün işleri; tembel, kapısı rotada.
 const PlanPage = lazy(ROUTE_CHUNKS["plan"])
+
+// Yalnız kapısı olan sayfalar: adres, `pageAccess` anahtarı, bileşen.
+const GATED_PAGES = [
+  ["/tibot", "tibot", TibotPage],
+  ["/approvals", "approvals", ApprovalsPage],
+  ["/plan", "plan", PlanPage],
+]
 
 const PATH_TO_ID = {
   "/dashboard": "dashboard",
@@ -108,7 +90,10 @@ const PATH_TO_ID = {
   "/todo": "todo",
   "/plan": "plan",
   "/self-service": "selfservice",
+  "/self-service-v2": "selfservicev2",
   "/tibot": "tibot",
+  "/tyro-ticket": "tyrotibot",
+  "/approvals": "approvals",
   "/widgets": "widgets",
   "/help": "help",
   "/profile": "profile",
@@ -126,7 +111,10 @@ const ID_TO_PATH = {
   todo: "/todo",
   plan: "/plan",
   selfservice: "/self-service",
+  selfservicev2: "/self-service-v2",
   tibot: "/tibot",
+  tyrotibot: "/tyro-ticket",
+  approvals: "/approvals",
   widgets: "/widgets",
   help: "/help",
   profile: "/profile",
@@ -242,6 +230,11 @@ function App() {
   }, [location.pathname])
   // Sohbetteki talep kartından forma dönüş: rıhtım kapanır, form görünür.
   useEffect(() => onCloseChat(() => setDockOpen(false)), [])
+  // Oturum kaydı (Güvenlik › Oturumlar): açılış ve her sayfa değişimi.
+  useEffect(
+    () => trackAppPage(location.pathname, location.search),
+    [location.pathname, location.search],
+  )
   // Boşta sayfa parçalarını önceden indir; kapısı kapalı sayfa (yetki yok) istenmez.
   const accessRef = useRef(access)
   useEffect(() => {
@@ -336,13 +329,13 @@ function App() {
             <Route
               path="/dashboard"
               element={
-                access.solutions ? (
-                  <Suspense fallback={null}>
-                    <AppLauncher onOpenChat={handleOpenChatWithAgent} onNewChat={handleNewChat} />
-                  </Suspense>
-                ) : access.pending.solutions ? null : (
-                  <Navigate to={access.home} replace />
-                )
+                <GatedRoute
+                  allow={access.solutions}
+                  wait={access.pending.solutions}
+                  home={access.home}
+                >
+                  <AppLauncher onOpenChat={handleOpenChatWithAgent} onNewChat={handleNewChat} />
+                </GatedRoute>
               }
             />
             {/* Element is null: PersistentChat above owns the chat UI. The route
@@ -378,13 +371,13 @@ function App() {
             <Route
               path="/security"
               element={
-                access.security ? (
-                  <Suspense fallback={null}>
-                    <SecurityPage />
-                  </Suspense>
-                ) : access.pending.security ? null : (
-                  <Navigate to={access.home} replace />
-                )
+                <GatedRoute
+                  allow={access.security}
+                  wait={access.pending.security}
+                  home={access.home}
+                >
+                  <SecurityPage />
+                </GatedRoute>
               }
             />
             {/* ⚠️ YETKİLER ARTIK AYRI SAYFA DEĞİL (2026-09-17, istek üzerine):
@@ -426,26 +419,18 @@ function App() {
             <Route
               path="/find"
               element={
-                access.find ? (
-                  <Suspense fallback={null}>
-                    <FindPage />
-                  </Suspense>
-                ) : access.pending.feed ? null : (
-                  <Navigate to={access.home} replace />
-                )
+                <GatedRoute allow={access.find} wait={access.pending.feed} home={access.home}>
+                  <FindPage />
+                </GatedRoute>
               }
             />
             {/* Keşfet'le AYNI kapı ve aynı kitle (`MYSPACE.audience`). */}
             <Route
               path="/myspace"
               element={
-                access.myspace ? (
-                  <Suspense fallback={null}>
-                    <MySpacePage onOpenChat={handleOpenChatWithAgent} onNewChat={handleNewChat} />
-                  </Suspense>
-                ) : access.pending.myspace ? null : (
-                  <Navigate to={access.home} replace />
-                )
+                <GatedRoute allow={access.myspace} wait={access.pending.myspace} home={access.home}>
+                  <MySpacePage onOpenChat={handleOpenChatWithAgent} onNewChat={handleNewChat} />
+                </GatedRoute>
               }
             />
             {/* Takvim kaldırıldı, yerini Planlama aldı: eski bağlantılar ve yer imleri komutlarıyla
@@ -458,13 +443,9 @@ function App() {
             <Route
               path="/todo"
               element={
-                access.todo ? (
-                  <Suspense fallback={null}>
-                    <TodoPage />
-                  </Suspense>
-                ) : access.pending.todo ? null : (
-                  <Navigate to={access.home} replace />
-                )
+                <GatedRoute allow={access.todo} wait={access.pending.todo} home={access.home}>
+                  <TodoPage />
+                </GatedRoute>
               }
             />
             {/* Self Servis — izin, masraf ve iş avansı kayıtları (`SELF_SERVICE_PAGE.audience`). */}
@@ -473,58 +454,59 @@ function App() {
               element={
                 access.selfService ? (
                   <Suspense fallback={null}>
-                    <SelfServicePage />
+                    {/* Taslak akışı, F&O'ya doğrudan (`SELF_SERVICE_V2_PAGE`; kapatılırsa eski yol). */}
+                    {access.selfServiceV2 ? <SelfServiceV2Page /> : <SelfServicePage />}
                   </Suspense>
                 ) : access.pending.selfService ? null : (
                   <Navigate to={access.home} replace />
                 )
               }
             />
+            {/* Self Servis (DV) — aynı taslak akışı Dataverse sanal tablolarından, kıyas için
+                (`SELF_SERVICE_DV_PAGE.audience`, yöneticiler; kullanıcı menüsünden açılır). */}
             <Route
-              path="/tibot"
+              path="/self-service-v2"
               element={
-                access.tibot ? (
-                  <Suspense fallback={null}>
-                    <TibotPage />
-                  </Suspense>
-                ) : access.pending.tibot ? null : (
-                  <Navigate to={access.home} replace />
-                )
+                <GatedRoute
+                  allow={access.selfServiceDv}
+                  wait={access.pending.selfServiceDv}
+                  home={access.home}
+                >
+                  <SelfServiceV2Page via="dv" />
+                </GatedRoute>
               }
             />
-            <Route
-              path="/plan"
-              element={
-                access.plan ? (
-                  <Suspense fallback={null}>
-                    <PlanPage />
-                  </Suspense>
-                ) : access.pending.plan ? null : (
-                  <Navigate to={access.home} replace />
-                )
-              }
-            />
+            {GATED_PAGES.map(([path, key, Page]) => (
+              <Route
+                key={path}
+                path={path}
+                element={
+                  <GatedRoute allow={access[key]} wait={access.pending[key]} home={access.home}>
+                    <Page />
+                  </GatedRoute>
+                }
+              />
+            ))}
             {/* Pano (widget sayfası) — Anasayfa'nın deneme kopyası (`WIDGETS_PAGE.audience`). */}
             <Route
               path="/widgets"
               element={
-                access.widgets ? (
+                <GatedRoute allow={access.widgets} wait={access.pending.widgets} home={access.home}>
+                  <WidgetsPage onOpenChat={handleOpenChatWithAgent} onNewChat={handleNewChat} />
+                </GatedRoute>
+              }
+            />
+            {SECTION_PAGES.map(([path, Page]) => (
+              <Route
+                key={path}
+                path={path}
+                element={
                   <Suspense fallback={null}>
-                    <WidgetsPage onOpenChat={handleOpenChatWithAgent} onNewChat={handleNewChat} />
+                    <Page />
                   </Suspense>
-                ) : access.pending.widgets ? null : (
-                  <Navigate to={access.home} replace />
-                )
-              }
-            />
-            <Route
-              path="/rm"
-              element={
-                <Suspense fallback={null}>
-                  <RmSection />
-                </Suspense>
-              }
-            />
+                }
+              />
+            ))}
             <Route
               path="/whats-new"
               element={

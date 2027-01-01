@@ -38,7 +38,7 @@ function Fader({ l, v, onTry, onCommit, who }) {
 
 function Strip({ x, n, on, lit, adopted, naming, onLamp, onFocus, onTry, onCommit, onName, onAdopt, onCopy, onRemove }) {
   const [text, setText] = useState(null), undo = useRef(false)
-  const done = () => { if (text != null && !undo.current && text.trim() && text !== x.name) onName(text.trim()); undo.current = false; setText(null); e?.currentTarget?.scrollTo?.(0) }
+  const done = () => { if (text != null && !undo.current && text.trim() && text !== x.name) onName(text.trim()); undo.current = false; setText(null); }
   return (
     <section className="sn-strip" aria-label={x.name} data-on={on || undefined} data-lit={lit || undefined} data-light={`senaryo-${x.id}`} onClick={(e) => { if (!e.target.closest("button, input, .sn-slot, .ty-pop")) onFocus() }}>
       <header>

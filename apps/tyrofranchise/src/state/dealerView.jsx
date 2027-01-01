@@ -1,5 +1,5 @@
 // Bayi gözü: seçici ve üstteki ince şerit. Süzgecin kendisi facts.js'teki `mine`; burada yalnız görünüm var.
-import { useMemo, useState, useSyncExternalStore } from "react"
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react"
 import { Button, Empty, Find, fold, go, Lens, num } from "@tyro/ui"
 import { AGO, allDealers, dealer, lookAs, memo, nameOf, NOW, setQuery, useSel, view } from "@/state/index.js"
 import { cell, facts } from "@/state/facts.js"
@@ -42,6 +42,7 @@ export function DealerPicker() {
 }
 export function DealerStrip() {
   const as = view.use((v) => v.dealer), d = useSel(dealer, as ?? "")
+  useEffect(() => { if (as && !d) lookAs(null) }, [as, d]) // açılışı geri alınan bayinin gözünde kalma
   if (!as || !d) return null
   return (
     <div className="ag-serit" role="status">

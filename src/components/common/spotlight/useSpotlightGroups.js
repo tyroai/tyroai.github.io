@@ -11,7 +11,7 @@ import { STATUS } from "@/lib/graph"
 import { getNumberFormat } from "@/lib/intl-cache"
 import { searchOffices } from "@/lib/offices"
 import { searchPeople } from "@/lib/peopleIndex"
-import { ACTIONS, ADMIN_PAGES, DEEP, EXTERNAL, PAGES } from "./spotlightCatalog"
+import { ACTIONS, ADMIN_PAGES, DEEP, EXTERNAL, PAGES, TODAY } from "./spotlightCatalog"
 import { faqScore, itemScore, orderGroups, topScored } from "./spotlightMatch"
 import { recentItems } from "./spotlightRecent"
 import { useSpotlightFiles } from "./useSpotlightFiles"
@@ -55,6 +55,9 @@ export function useSpotlightGroups({ open, query, scope }) {
           : t(PAGES.find((p) => p.id === d.page).labelKey),
       }),
     )
+    const today = canOpen("/plan")
+      ? TODAY.map((d) => ({ ...page(d), key: `today:${d.id}`, parent: t("nav.plan") }))
+      : []
     const external = EXTERNAL.map((e) => ({
       key: `ext:${e.id}`,
       kind: "external",
@@ -71,7 +74,7 @@ export function useSpotlightGroups({ open, query, scope }) {
       icon: a.icon,
       keys: a.keys,
     }))
-    return { pages, admin, deep, external, actions }
+    return { pages, admin, deep, today, external, actions }
   }, [t, canOpen, isAuthzAdmin])
 
   const groups = useMemo(() => {
@@ -85,6 +88,7 @@ export function useSpotlightGroups({ open, query, scope }) {
           ...catalog.pages,
           ...catalog.admin,
           ...catalog.deep,
+          ...catalog.today,
           ...catalog.external,
           ...catalog.actions,
         ].map((it) => [it.key, it]),
@@ -101,6 +105,7 @@ export function useSpotlightGroups({ open, query, scope }) {
         // Aynı öğe sayfalarda da var: iki satır aynı değeri taşırsa ikisi birden seçili görünür.
         .map((it) => ({ ...it, key: `recent:${it.key}`, of: it.key }))
       if (recent.length) out.push({ id: "recent", items: recent })
+      if (catalog.today.length) out.push({ id: "today", items: catalog.today })
       out.push({ id: "pages", items: [...catalog.pages, ...catalog.admin] })
       out.push({ id: "actions", items: catalog.actions })
       out.push({ id: "external", items: catalog.external })
@@ -125,7 +130,13 @@ export function useSpotlightGroups({ open, query, scope }) {
       if (items.length) out.push({ id: "offices", items })
     }
     if (on("pages")) {
-      const all = [...catalog.pages, ...catalog.admin, ...catalog.deep, ...catalog.external]
+      const all = [
+        ...catalog.pages,
+        ...catalog.admin,
+        ...catalog.deep,
+        ...catalog.today,
+        ...catalog.external,
+      ]
       const items = topScored(all, (it) => itemScore(it.label, it.keys, q), limit.pages)
       if (items.length) out.push({ id: "pages", items })
       const acts = topScored(

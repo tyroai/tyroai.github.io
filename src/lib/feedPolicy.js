@@ -168,7 +168,7 @@ export const FEED = {
    * ⚠️ **TYRO'DA YENİDEN HERKESE AÇIK** (2026-10-04, istek: *"herkese aç
    * çünkü o sayfalar kişisel maile göre çalışıyor zaten. tyro da kapamıştık
    * ama tyro da açacağız"*). Tyro canlı site, Tyro UAT/dev; önizleme kapısı
-   * Tyro'da kalıyor. Daraltmak tek satır: `audience: PREVIEW_UPNS`
+   * Tyro'da kalıyor. Daraltmak: `audience: "admins"`
    * (`lib/audience.js`).
    */
   audience: "*",

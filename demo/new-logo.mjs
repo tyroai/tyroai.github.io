@@ -32,7 +32,7 @@ const OBSIDIAN_LABEL = { tr: "Obsidyen", en: "Obsidian", ar: "Obsidian", ru: "Ob
 
 /** `POST_PATCHES`e eklenir (aynı biçim: `find` eşleşmezse sync durur). */
 export const NEW_LOGO_PATCHES = [
-  // ── Kenar çubuğu: açıkken yalnız yazı (bir kademe küçük), kapalıyken yalnız küre. Kapalıyken
+  // ── Kenar çubuğu: açıkken yalnız yazı (boyu `sync.config.mjs`te), kapalıyken yalnız küre. Kapalıyken
   // gizli yazının aralığı küreyi 3 px sola itiyordu; aralık sıfırlanır, küre menü simgeleriyle hizalanır.
   {
     file: "src/components/layout/Sidebar.jsx",
@@ -45,11 +45,6 @@ export const NEW_LOGO_PATCHES = [
     find: '<TyroLogo size={28} className="size-7 shrink-0" aria-hidden="true" />',
     replace:
       '<TyroLogo size={28} className="hidden size-7 shrink-0 group-data-[collapsible=icon]:block group-data-[collapsible=icon]:-translate-x-px" aria-hidden="true" />',
-  },
-  {
-    file: "src/components/layout/Sidebar.jsx",
-    find: '<BrandText suffix={inRm ? "RM" : undefined} className="h-5" />',
-    replace: '<BrandText suffix={inRm ? "RM" : undefined} className="h-6" />',
   },
   // ── Profil › Görünüm: yazı rengi önizlemesinde işaret yok; altına "Logodaki küre" seçicisi.
   {

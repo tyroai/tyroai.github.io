@@ -1,0 +1,53 @@
+/* Ataş (`PaperClip`): kağıdın sağ üst köşesine çapraz geçirilmiş gümüş-beyaz tel, iki katman: arka
+   parça kağıttan önce çizilir (kağıt onu örter), ön parça sonra. Tepesi kartın üst kenarına değmez. */
+.orb-clip {
+  position: absolute;
+  top: -0.5625rem;
+  inset-inline-end: 1.375rem;
+  width: 1.375rem;
+  height: 3.0625rem;
+  overflow: visible;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+  transform-origin: 50% 20%;
+}
+[dir="rtl"] .orb-clip {
+  scale: -1 1;
+}
+.orb-clip-rim {
+  stroke: rgb(30 35 55 / 0.34);
+  stroke-width: 3.2;
+}
+.orb-clip-wire {
+  stroke-width: 2.2;
+}
+/* Telin üstünde ince ışık çizgisi (silindirin parlaması), sola-yukarı kaydırılmış. */
+.orb-clip-shine {
+  stroke: rgb(255 255 255 / 0.85);
+  stroke-width: 0.55;
+  translate: -0.45px -0.3px;
+}
+.dark .orb-clip-rim {
+  stroke: rgb(0 0 0 / 0.55);
+}
+/* Ön parça kağıdın üstünde; kağıda yakın, altına yumuşak gölge. Arka parça sırayla kağıdın altında
+   kalır (z-index yok, DOM'da kağıttan önce). */
+.orb-clip[data-part="front"] {
+  z-index: 3;
+  filter: drop-shadow(0 1.4px 1.2px rgb(20 25 40 / 0.3));
+}
+/* Arkadaki sayfalar (`PaperPages`): kağıtla aynı zemin ve köşe, alttan görünür; ön kağıdın gölgesi
+   üstlerine düşer. */
+.orb-page {
+  position: absolute;
+  inset: 0;
+  border-radius: 1.25rem;
+  background: var(--popover);
+  box-shadow:
+    0 0 0 1px color-mix(in oklab, var(--foreground) 6%, transparent),
+    0 8px 18px -12px rgb(0 0 0 / 0.35);
+  transform-origin: 50% 100%;
+  pointer-events: none;
+}

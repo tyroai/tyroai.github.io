@@ -5,7 +5,16 @@ import Cancel01Icon from "@hugeicons/core-free-icons/Cancel01Icon"
 import Search01Icon from "@hugeicons/core-free-icons/Search01Icon"
 import Tick02Icon from "@hugeicons/core-free-icons/Tick02Icon"
 import { BottomSheet } from "@/components/common/BottomSheet"
-import { filterSections, foldText, normalizeItems, realValue } from "@/lib/optionItems"
+import { OptionsNotice } from "@/components/common/OptionsNotice"
+import { useGrowingList } from "@/hooks/useGrowingList"
+import { useTapGuard } from "@/hooks/useTapGuard"
+import {
+  filterSections,
+  foldText,
+  normalizeItems,
+  realValue,
+  sliceSections,
+} from "@/lib/optionItems"
 import { cn } from "@/lib/utils"
 
 const DEFAULT_STRINGS = {
@@ -29,12 +38,14 @@ export function SheetSelect({
   items,
   value,
   onValueChange,
+  onReselect,
   placeholder = "Select",
   searchable = "auto",
   searchPlaceholder,
   invalid = false,
   describedBy,
   strings: stringsProp,
+  notice = null,
   className,
 }) {
   const strings = { ...DEFAULT_STRINGS, ...stringsProp }
@@ -49,13 +60,23 @@ export function SheetSelect({
   const touchRef = useRef(false)
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState("")
+  const tap = useTapGuard()
 
   const sections = useMemo(() => normalizeItems(items), [items])
   const all = useMemo(() => sections.flatMap((s) => s.options), [sections])
   const canSearch = searchable === "auto" ? all.length > 8 : searchable
   const selectedOption = value == null ? undefined : all.find((o) => o.value === value)
   const visible = useMemo(() => filterSections(sections, foldText(query.trim())), [sections, query])
-  const firstSelected = visible.flatMap((s) => s.options).find((o) => realValue(o) === value)
+  const flat = useMemo(() => visible.flatMap((s) => s.options), [visible])
+  const firstSelected = flat.find((o) => realValue(o) === value)
+  // Uzun liste kaydırdıkça parça parça; seçili satır açılışta ortada olacağından hep çizili.
+  const { limit, sentinel } = useGrowingList({
+    total: flat.length,
+    resetKey: `${open}:${query.trim()}`,
+    enabled: open,
+    need: flat.indexOf(firstSelected) + 20,
+  })
+  const shown = useMemo(() => sliceSections(visible, limit), [visible, limit])
 
   // Açılışta seçili satır görünür alanın ortasında.
   useEffect(() => {
@@ -74,6 +95,7 @@ export function SheetSelect({
     if (option.disabled) return
     const target = realValue(option)
     if (target !== value) onValueChange?.(target, option)
+    else onReselect?.(target, option)
     close(false)
   }
 
@@ -178,7 +200,7 @@ export function SheetSelect({
           </div>
         )}
         <div role="listbox" aria-labelledby={labelId} className="pb-3">
-          {visible.map((section) => (
+          {shown.map((section) => (
             <div
               key={section.key}
               role="group"
@@ -203,7 +225,8 @@ export function SheetSelect({
                     role="option"
                     aria-selected={chosen}
                     aria-disabled={o.disabled || undefined}
-                    onClick={() => pick(o)}
+                    onPointerDown={tap.onPointerDown}
+                    onClick={(e) => tap.isTap(e) && pick(o)}
                     className={cn(
                       "flex min-h-12 w-full items-center gap-3 rounded-xl px-3 py-2 text-start text-[0.9375rem] font-medium text-foreground/85 transition-colors active:bg-foreground/[0.06] focus-visible:ring-2 focus-visible:ring-brand/40 focus-visible:outline-none aria-disabled:opacity-60",
                       chosen && "bg-brand/[0.08] text-foreground",
@@ -237,11 +260,13 @@ export function SheetSelect({
               })}
             </div>
           ))}
-          {!visible.length && (
+          {!visible.length && !notice && (
             <p className="px-3 py-8 text-center text-[0.8125rem] text-muted-foreground">
               {strings.empty(query.trim())}
             </p>
           )}
+          <OptionsNotice notice={notice} roomy />
+          {sentinel}
         </div>
       </BottomSheet>
     </div>

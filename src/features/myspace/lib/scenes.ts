@@ -1,7 +1,8 @@
 /**
  * SAHNELER — Anasayfa'nın günün hâline göre kayıtlı düzenleri (Profil › Görünüm › Sayfa düzeni:
- * Sahneler). Her sahne kendi widget düzenini tutar: Sabah · Gün içi · Akşam · Yolda ve kişinin
- * kurduğu sahneler (en çok `MAX_CUSTOM`). "Gün içi" kişinin bugünkü Anasayfası'dır (aynı kayıt).
+ * Sahneler). Her sahne kendi widget düzenini tutar: Mesai · Akşam · Yolda ve kişinin kurduğu
+ * sahneler (en çok `MAX_CUSTOM`). Mesai (kimliği "day"; eski Sabah + Gün içi) kişinin bugünkü
+ * Anasayfası'dır (aynı kayıt).
  *
  * TYRO sahneyi saate ve takvime göre AÇAR ve bunu söyler (`autoStep`, not: `noteOf`); kişi elle
  * seçerse o dilim boyunca dokunmaz (`hold`), "Geri al" önceki sahneye döner. Her sahnenin "ne zaman
@@ -10,7 +11,8 @@
  * Kimlikler depolama değeridir (`tyro-home-scene-v1`, `tyro-home-scene-<kimlik>-v1`): yayından
  * sonra değiştirilmez. Yalnız kimlik, ad ve kural saklanır — kişisel veri değil.
  */
-export const BUILT_IN = ["morning", "day", "evening", "travel"] as const
+// Sabah ve Gün içi tek sahne: Mesai (kimliği "day" — kayıtlar değişmez; ürün sahibinin kararı).
+export const BUILT_IN = ["day", "evening", "travel"] as const
 export type BuiltIn = (typeof BUILT_IN)[number]
 
 /** Kişinin bugünkü Anasayfası bu sahnedir (ayrı kayıt açılmaz). */
@@ -21,7 +23,6 @@ export const NAME_MAX = 24
 /** time: saat dilimi · meeting: günün ilk/son toplantısına göre · trip: yolculuk günü · manual: elle. */
 export type Rule = "time" | "meeting" | "trip" | "manual"
 export const RULES: Record<BuiltIn, readonly Rule[]> = {
-  morning: ["time", "meeting", "manual"],
   day: ["time", "manual"],
   evening: ["time", "meeting", "manual"],
   travel: ["trip", "manual"],
@@ -56,8 +57,6 @@ export interface SceneSignals {
 const KEY = "tyro-home-scene-v1"
 const EVENT = "tyro:home-scene"
 const MORNING = 6 * 60
-const NOON = 12 * 60
-const DAY = 10 * 60
 const EVENING = 17 * 60
 const EARLY_EVENING = 15 * 60
 
@@ -82,26 +81,19 @@ export function ruleOf(state: SceneState, id: BuiltIn): Rule {
 }
 
 /**
- * Şu an hangi sahnenin sırası: yolculuk günü Yolda; sabah 06:00–10:00 (ya da ilk toplantıya
- * kadar, en geç öğlen); akşam 17:00'den sonra ve gece (ya da son toplantı bitince, en erken
- * 15:00); arası Gün içi. Kuralı "Elle" olan sahne hiç gelmez; sırası gelen yoksa `null`.
+ * Şu an hangi sahnenin sırası: yolculuk günü Yolda; akşam 17:00'den sonra ve gece (ya da son
+ * toplantı bitince, en erken 15:00); 06:00'dan akşama Mesai. Kuralı "Elle" olan sahne hiç gelmez; sırası gelen yoksa `null`.
  */
 export function dueScene(state: SceneState, signals: SceneSignals, now: Date): BuiltIn | null {
   const m = now.getHours() * 60 + now.getMinutes()
   if (ruleOf(state, "travel") === "trip" && signals.trip) return "travel"
-  const morning = ruleOf(state, "morning")
-  const until =
-    morning === "meeting" && signals.firstMeeting != null
-      ? Math.min(Math.max(signals.firstMeeting, MORNING), NOON)
-      : DAY
-  if (morning !== "manual" && m >= MORNING && m < until) return "morning"
   const evening = ruleOf(state, "evening")
   const from =
     evening === "meeting" && signals.lastMeetingEnd != null
       ? Math.max(signals.lastMeetingEnd, EARLY_EVENING)
       : EVENING
   if (evening !== "manual" && (m >= from || m < MORNING)) return "evening"
-  if (ruleOf(state, "day") === "time" && m >= DAY && m < EVENING) return "day"
+  if (ruleOf(state, "day") === "time" && m >= MORNING && m < EVENING) return "day"
   return null
 }
 
@@ -230,6 +222,12 @@ export function restoreLayout(id: string, raw: string | null): void {
   }
 }
 
+// Eski "Sabah" sahnesinden kurulmuş kişisel sahne Mesai'ye bağlanır (kaybolmaz).
+const migrateFrom = (v: unknown) =>
+  v && typeof v === "object" && (v as CustomScene).from === ("morning" as BuiltIn)
+    ? { ...(v as CustomScene), from: "day" as BuiltIn }
+    : v
+
 const isCustom = (v: unknown): v is CustomScene => {
   const x = v as CustomScene
   return (
@@ -247,7 +245,8 @@ function parse(raw: string | null): SceneState {
   if (!p || typeof p !== "object") return FRESH
   const seen = new Set<string>()
   const custom = (Array.isArray(p.custom) ? p.custom : [])
-    .filter((x) => isCustom(x) && !seen.has(x.id) && seen.add(x.id))
+    .map(migrateFrom)
+    .filter((x): x is CustomScene => isCustom(x) && !seen.has(x.id) && Boolean(seen.add(x.id)))
     .slice(0, MAX_CUSTOM)
     .map((x) => ({ id: x.id, name: clean(x.name), from: x.from }))
   const ids = new Set<string>([...BUILT_IN, ...custom.map((x) => x.id)])
@@ -323,15 +322,6 @@ type Slot = [id: string, zone: "left" | "main", wide?: boolean]
  * gerekenler.
  */
 export const SCENE_SLOTS: Record<Exclude<BuiltIn, "day">, Slot[]> = {
-  morning: [
-    ["tyro-welcome", "left"],
-    ["ask", "left"],
-    ["rhythm", "main"],
-    ["next-meeting", "main"],
-    ["brief", "main", true],
-    ["focus", "main"],
-    ["help", "main"],
-  ],
   evening: [
     ["tyro-welcome", "left"],
     ["ask", "left"],

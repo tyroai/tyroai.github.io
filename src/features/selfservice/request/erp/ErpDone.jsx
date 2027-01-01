@@ -97,7 +97,7 @@ function Tick({ calm }) {
  * işlendiği ve ne olacağı; altında deneme notu ve eklenemeyen fişler (kehribar). Hareket
  * azaltıldıysa durağan. `cardRef`: pencere sonucu görünür kılmak için kaydırır.
  */
-export function ErpResult({ kind, state, cardRef }) {
+export function ErpResult({ kind, state, cardRef, draft = false }) {
   const { t, locale } = useLocale()
   const calm = useReducedMotion()
   const number = state.result?.number ?? null
@@ -133,7 +133,9 @@ export function ErpResult({ kind, state, cardRef }) {
             {t(
               kind === "delegate"
                 ? "selfService.erp.done.bodyDelegate"
-                : "selfService.erp.done.body",
+                : draft
+                  ? "selfService.v2.savedBody"
+                  : "selfService.erp.done.body",
             )}
           </AlertDialog.Description>
         </div>
@@ -169,6 +171,7 @@ export function ErpDoneActions({
   look,
   onDelegate = null,
   onShow = null,
+  draft = false,
 }) {
   const { t, locale } = useLocale()
   const typeName = typeNameOf(t, locale, state.plan)
@@ -178,9 +181,11 @@ export function ErpDoneActions({
     [kind, state.plan, state.result, typeName],
   )
   const delegate = kind === "leave" && onDelegate
+  // Taslağın yazdırılacak ya da iletilecek formu yok: Yazdır · Mail gönder çıkmaz.
+  const forms = Boolean(record) && !draft
   return (
     <>
-      <AlertDialog.Cancel ref={okRef} className={record || onShow ? look.base : look.primary}>
+      <AlertDialog.Cancel ref={okRef} className={forms || onShow ? look.base : look.primary}>
         {t("selfService.close")}
       </AlertDialog.Cancel>
       <span className="hidden flex-1 min-[480px]:block" />
@@ -188,7 +193,7 @@ export function ErpDoneActions({
         <button
           type="button"
           onClick={() => onShow(record)}
-          className={record ? look.base : look.primary}
+          className={forms ? look.base : look.primary}
         >
           <HugeiconsIcon icon={ViewIcon} aria-hidden="true" strokeWidth={1.9} />
           {t("selfService.erp.done.show")}
@@ -200,7 +205,7 @@ export function ErpDoneActions({
           {t("selfService.erp.delegate.open")}
         </button>
       )}
-      {record && (
+      {forms && (
         <FormActions record={record} person={person} base={look.base} primary={look.primary} />
       )}
     </>

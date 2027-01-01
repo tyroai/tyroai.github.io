@@ -24,6 +24,7 @@ import {
   useStickyNotes,
 } from "@/lib/sticky/stickyStore"
 import "./sticky.css"
+import { useCardRefresh } from "@/components/common/cardRefresh/cardRefresh"
 
 /**
  * Yapışkan notlar — kişinin OneNote'undaki "TYRO Notlar" bölümü (`lib/stickySource`). Panoda kart,
@@ -56,6 +57,8 @@ export default function StickyWidget({ className }) {
   useEffect(() => {
     loadStickyNotes(ctx)
   }, [ctx])
+  // ••• › Yenile: notlar OneNote'tan bellek atlanarak.
+  useCardRefresh(() => loadStickyNotes(ctx, true))
 
   const report = (o) => {
     if (o.ok || o.status === "empty") return

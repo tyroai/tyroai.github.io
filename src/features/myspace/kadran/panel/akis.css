@@ -148,3 +148,13 @@
 .kd-fchip[aria-pressed="true"] .kd-fchip-n {
   opacity: 1;
 }
+
+/* TYRO'nun notları (saati yok): rayın başında kendi bölümü, altında saatli işler. Ayraç çizgisi yok,
+   boşluk ayırır. */
+.kd-akis-notes {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 14px;
+}

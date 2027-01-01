@@ -11,6 +11,20 @@ const SLOP = 6
 /** Yukarı çekişte lastiğin varabileceği en çok pay (px). */
 const RUBBER_MAX = 40
 
+/**
+ * Çekmecenin CSS açılışı (`sheet-in`, windows.css) sürüyorsa onu o anki konumda durdurur ve konumu
+ * satır içi `translate`a taşır; böylece açılırken tutulan çekmece sıçramadan parmağı izler.
+ * `cancel()` adı değiştirmediği için açılış yeniden başlamaz; kapanış (`sheet-out`) yine oynar.
+ */
+function grabOpening(el, paint) {
+  const runs = el?.getAnimations?.().filter((a) => a.animationName === "sheet-in") ?? []
+  if (!runs.length) return false
+  const y = parseFloat(getComputedStyle(el).translate.split(" ")[1]) || 0
+  for (const a of runs) a.cancel()
+  paint(y)
+  return true
+}
+
 const reduced = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
 
 /**
@@ -32,6 +46,7 @@ export function useSheetDrag(onDismiss) {
     samples: [],
     anim: null,
     running: false,
+    grabbed: false,
   })
   const dismiss = useRef(onDismiss)
   useEffect(() => {
@@ -108,15 +123,25 @@ export function useSheetDrag(onDismiss) {
     [paint, run],
   )
 
+  // Açılırken tutulup sürüklenmeden bırakılan çekmece yarıda kalmaz: yayla yerine oturur.
+  const release = (s) => {
+    if (!s.grabbed) return
+    s.grabbed = false
+    run(0, 0, SNAP)
+  }
+
   const grip = {
     // Dokunmatik ekran bu bölgede kaydırmayı tarayıcıya bırakmaz; yoksa pointercancel gelir.
     style: { touchAction: "none" },
     onPointerDown: (e) => {
       if (e.pointerType === "mouse" && e.button !== 0) return
       const s = state.current
+      // Sürükleme sürerken ikinci parmak yok sayılır: çekmece yeni parmağa zıplamaz.
+      if (s.on && s.id != null) return
       s.id = e.pointerId
       s.startY = e.clientY
       s.on = false
+      s.grabbed = false
       s.samples = []
       // Yay sürerken tutuldu: o anki konumdan devam (animasyon DURMADAN okunur).
       if (s.running) {
@@ -125,6 +150,10 @@ export function useSheetDrag(onDismiss) {
         s.on = true
         s.base = s.y
         e.currentTarget.setPointerCapture?.(e.pointerId)
+      } else if (grabOpening(content.current, paint)) {
+        // Açılış kayması sürerken tutuldu: çekmece o anki yerinde durur, sürüklenirse parmak oradan
+        // sürer. Yakalama ancak sürüklemede: içteki düğmenin tıklaması bozulmaz.
+        s.grabbed = true
       } else {
         s.base = 0
       }
@@ -136,6 +165,7 @@ export function useSheetDrag(onDismiss) {
       if (!s.on) {
         if (Math.abs(dy) < SLOP) return
         s.on = true
+        s.grabbed = false
         s.base = s.y
         if (content.current) content.current.style.transition = "none"
         e.currentTarget.setPointerCapture?.(e.pointerId)
@@ -149,7 +179,7 @@ export function useSheetDrag(onDismiss) {
       const s = state.current
       if (e.pointerId !== s.id) return
       s.id = null
-      if (!s.on) return
+      if (!s.on) return void release(s)
       s.on = false
       settle(releaseVelocity(s.samples, e.timeStamp))
     },
@@ -158,6 +188,7 @@ export function useSheetDrag(onDismiss) {
       if (e.pointerId !== s.id) return
       s.id = null
       if (s.on) settle(0)
+      else release(s)
       s.on = false
     },
   }

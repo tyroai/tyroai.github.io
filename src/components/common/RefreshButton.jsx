@@ -1,5 +1,7 @@
 import { useEffect, useRef } from "react"
 import RefreshIcon from "@hugeicons/core-free-icons/RefreshIcon"
+import { HugeiconsIcon } from "@hugeicons/react"
+import { DropdownMenuItem } from "@/components/ui/dropdown-menu"
 import { InlineAction } from "@/components/ui/inline-action"
 import { useLocale } from "@/hooks/useLocale"
 
@@ -52,5 +54,19 @@ export function RefreshButton({ onRefresh, busy = false, iconOnly = false, label
       onAction={run}
       className={className}
     />
+  )
+}
+
+/**
+ * Menüdeki Yenile satırı (widget kartının ••• menüsü): aynı simge ve etiket, menü öğesi olarak.
+ * Süren iş kartın kendisinde görünür (menü kapanır); `disabled` bekleme süresi için.
+ */
+export function RefreshMenuItem({ onSelect, disabled = false, className }) {
+  const { t } = useLocale()
+  return (
+    <DropdownMenuItem onSelect={onSelect} disabled={disabled} className={className}>
+      <HugeiconsIcon icon={RefreshIcon} strokeWidth={1.8} />
+      {t("toolbar.refresh")}
+    </DropdownMenuItem>
   )
 }

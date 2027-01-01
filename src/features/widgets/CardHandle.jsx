@@ -13,6 +13,8 @@ import {
 } from "@/components/ui/dropdown-menu"
 import { useLocale } from "@/hooks/useLocale"
 import { cn } from "@/lib/utils"
+import { useCardRefreshMenu } from "@/components/common/cardRefresh/cardRefresh"
+import { RefreshMenuItem } from "@/components/common/RefreshButton"
 import { InfoMenuItem } from "./InfoMenuItem"
 import { LookChoices } from "./LookChoices"
 import { SizeChoices } from "./SizeChoices"
@@ -22,7 +24,8 @@ const ITEM = "gap-2.5 pointer-coarse:min-h-11 [&_svg]:size-4"
 /**
  * Kartın tutamağı — iPadOS'un pencere tutamağı (•••) gibi kartın üst kenarının ortasında; farede
  * üstüne gelince ya da odakta belirir, dokunmatikte hep sessizce durur. Menüsü kartın kendisiyle
- * ilgili: "Ne işe yarar?" (`info`: widget'ın açıklaması balonda) · kartın ayarı (`toggle`: havada
+ * ilgili: Yenile (widget kendi kaynağını kaydettiyse: yalnız onun verisi, bellek atlanarak —
+ * `cardRefresh.jsx`) · "Ne işe yarar?" (`info`: widget'ın açıklaması balonda) · kartın ayarı (`toggle`: havada
  * "Selamlama") · Boy (Kadran: Küçük · Orta · Büyük) · Görünüm (düzenleme kipine girmeden) · Header'a taşı · (header'da) Header'dan
  * kaldır. Verilmeyen satır menüde yok; hiç satır yoksa tutamak da yok. Büyüt ve Küçült kaldırıldı (ürün sahibinin
  * kararı, `docs/features/widgetlar.md`). `data-ctl="handle"`: kart yeniden kurulunca odak buraya döner.
@@ -45,10 +48,15 @@ export function CardHandle({
   // ağırlaştırıyordu. Kurulduktan sonra kalır (kapanış animasyonu yerinde).
   const [used, setUsed] = useState(false)
   const label = t("widgets.handle", { name })
+  const refresh = useCardRefreshMenu()
   // Gruplar arasında ayraç: yalnız var olanlar (boş grubun ayracı menünün başında kalırdı).
   const groups = [
+    // Yenile en üstte: kartın verisiyle ilgili tek eylem; bekleme sürerken pasif (görevli/akış).
+    refresh?.ready && (
+      <RefreshMenuItem onSelect={refresh.run} disabled={refresh.cooling()} className={ITEM} />
+    ),
     // Boy (Kadran): `{ value, onSize }`.
-    size && <SizeChoices size={size.value} onSize={size.onSize} />,
+    size && <SizeChoices size={size.value} onSize={size.onSize} options={size.options} />,
     looks.length > 1 && <LookChoices looks={looks} look={look} onLook={onLook} />,
     toggle && (
       <DropdownMenuCheckboxItem

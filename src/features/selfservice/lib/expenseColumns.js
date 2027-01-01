@@ -28,11 +28,11 @@ export const EXPENSE_COLUMNS = [
 
 const BY_ID = new Map(EXPENSE_COLUMNS.map((c) => [c.id, c]))
 const NUMBER_TRACK = 2.5
-// Eylem sütunu: dört düğme en az 24 px (kök yazı küçülse de), dokunmatikte 44 px — genişliği
+// Eylem sütunu: dört eşit düğme 32 px (en az 28 px) (kök yazı küçülse de), dokunmatikte 44 px — genişliği
 // ızgaranın CSS değişkeni verir (`grid.css`); en dar genişlik hesabı küçülmüş kökü de karşılasın
 // diye bol, dokunmatikte o sütunun kendisi.
-const ACTIONS_TRACK = 6.75
-const ACTIONS_MIN = 8.25
+const ACTIONS_TRACK = 10
+const ACTIONS_MIN = 10
 const ACTIONS_COARSE = 12
 const GAP = 0.5
 const PAD = 1

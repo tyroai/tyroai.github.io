@@ -2,6 +2,8 @@ import { useId, useRef, useState } from "react"
 import { HugeiconsIcon } from "@hugeicons/react"
 import Add01Icon from "@hugeicons/core-free-icons/Add01Icon"
 import ArrowUp02Icon from "@hugeicons/core-free-icons/ArrowUp02Icon"
+import Mic01Icon from "@hugeicons/core-free-icons/Mic01Icon"
+import { requestVoiceNote } from "@/components/voicenote/voiceIntent"
 import { useLocale } from "@/hooks/useLocale"
 import { MAX_TITLE } from "@/lib/myspaceTasks"
 import { showResultToast } from "@/lib/refreshToast"
@@ -16,7 +18,8 @@ const linesOf = (text) =>
 /**
  * Ekleme alanı — kartın dibine sabit, hep açık (bir düğmenin arkasında değil). Enter ekler ve odak
  * alanda kalır (art arda yazılır); çok satırlı yapıştırma her satırı ayrı iş yapar. Gönder düğmesi
- * yalnız yazı varken. Yerel yedekte liste dolunca alanın yerinde sebebi yazılır.
+ * yalnız yazı varken; boşken yerinde mikrofon — Sesli not penceresi (konuş, TYRO maddelere ayırıp
+ * To Do'ya eklesin; Kadran'ın "Sesli not" çipiyle aynı akış). Yerel yedekte liste dolunca alanın yerinde sebebi yazılır.
  */
 export function TaskAdd({ focus }) {
   const { t } = useLocale()
@@ -66,9 +69,19 @@ export function TaskAdd({ focus }) {
         autoComplete="off"
         className="tasks-add-input no-ios-zoom"
       />
-      {draft.trim() && (
+      {draft.trim() ? (
         <button type="submit" className="tasks-add-go" aria-label={t("myspace.tasks.add")}>
           <HugeiconsIcon icon={ArrowUp02Icon} strokeWidth={2.4} />
+        </button>
+      ) : (
+        <button
+          type="button"
+          className="tasks-add-mic"
+          aria-label={t("myspace.tasks.voice")}
+          title={t("myspace.tasks.voice")}
+          onClick={requestVoiceNote}
+        >
+          <HugeiconsIcon icon={Mic01Icon} strokeWidth={1.9} />
         </button>
       )}
       <span id={`${id}-hint`} className="sr-only">

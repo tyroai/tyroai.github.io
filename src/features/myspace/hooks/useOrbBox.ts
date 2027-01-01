@@ -60,10 +60,10 @@ const ORB_BOX_H = { mascot: (470 / 440) * (440 / 342), sphere: 1.775 }
 /** Kutunun ALTTAN ne kadarı kartın dışında kalır — gözün hemen altı. */
 const ORB_HIDDEN = 0.4
 /**
- * Kişinin kendi günü: pasta ve plaket gözlerin altında; doğum gününde kutunun %20'si, yıl
- * dönümünde %21'i dışarıda. Şapkanın ve balonların tuvali aşan payı çapın %22'si.
+ * Kişinin kendi günü: maskot tuvalinin %26'sı dışarıda (gözler görünür, küre her günkünden büyük);
+ * şapkanın tuvali aşan payı çapın %22'si.
  */
-const SCENE_HIDDEN: Record<string, number> = { birthday: 0.2, both: 0.2, anniversary: 0.21 }
+const SCENE_HIDDEN = 0.26
 const SCENE_TOP = 76 / 342
 
 /** Başlık kipinde ve kutlamada kürenin çapı (öneri sahneleri kendi çapını `sceneLayout`tan alır). */
@@ -80,10 +80,10 @@ export function orbSizeFor(
   // kademe büyük (ürün sahibi): kartın dibinde yer var, düğmeler başta.
   if (takeover === "install") return Math.round(Math.min(128, box.w * 0.44))
   if (takeover) return Math.round(Math.min(108, box.w * 0.36))
-  const hidden = scene ? SCENE_HIDDEN[scene] : ORB_HIDDEN
+  const hidden = scene ? SCENE_HIDDEN : ORB_HIDDEN
   const topRoom = scene ? SCENE_TOP : 0
   const byWidth = box.w * (view === "mascot" ? 0.74 : 0.62)
   const byHeight = (box.h - box.textBottom - 14) / ((1 - hidden) * ORB_BOX_H[view] + topRoom)
-  const floor = scene ? 84 : 96
+  const floor = 96
   return Math.round(Math.max(floor, Math.min(220, byWidth, byHeight)))
 }

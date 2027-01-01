@@ -149,14 +149,20 @@ export function peekMarket() {
  * işaretlenir — "Yenile" tek bir kopuşta kartı iki dövizlik günlük yedeğe indirmesin; son veri de
  * yoksa (ya da üç günden eskiyse) yedek (Avrupa Merkez Bankası). Hiçbiri yoksa `null`.
  */
+// Birincil kaynak art arda düşerse yeniden deneme aralığı büyür (1 → 2 → 4 → … en çok 15 dk):
+// kesinti uzarsa açık her sekme dakikada bir sormasın.
+let misses = 0
+const retryTtl = () => Math.min(RETRY_TTL * 2 ** Math.max(0, misses - 1), 15 * 60_000)
+
 export function fetchMarket({ force = false } = {}) {
-  const ttl = cache && (cache.value.stale || cache.value.source === "ecb") ? RETRY_TTL : TTL
+  const ttl = cache && (cache.value.stale || cache.value.source === "ecb") ? retryTtl() : TTL
   if (!force && cache && Date.now() - cache.fetchedAt < ttl) return Promise.resolve(cache.value)
   if (inflight) return inflight
   inflight = (async () => {
     try {
       const primary = await readPrimary()
       if (primary) {
+        misses = 0
         saveLast(primary)
         cache = { value: primary, fetchedAt: Date.now() }
         return primary
@@ -164,6 +170,7 @@ export function fetchMarket({ force = false } = {}) {
       const last = cache?.value.source === "truncgil" ? cache.value : loadLast()
       const keep = last && Date.now() - last.okAt < KEEP_PRIMARY
       const backup = keep ? null : await readBackup()
+      misses += 1
       const value = backup ?? (last ? { ...last, stale: true } : null)
       if (value) cache = { value, fetchedAt: Date.now() }
       return value
@@ -176,6 +183,7 @@ export function fetchMarket({ force = false } = {}) {
 
 /** Testler için: önbelleği boşaltır. */
 export function resetMarketCache() {
+  misses = 0
   cache = null
   inflight = null
 }

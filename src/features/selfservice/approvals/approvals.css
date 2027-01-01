@@ -1,0 +1,427 @@
+/* Onaylarım. Satır, liste ve pencere Self Servis'ten; burada yalnız bu ekrana
+   özgü parçalar: yüz/seçim kutusu, bekleme hapı, karar kartı, zaman çizgisi, toplu işlem çubuğu. */
+
+/* ── Satır ───────────────────────────────────────────────────────────── */
+.ap-row {
+  position: relative;
+  display: grid;
+  grid-template-rows: 1fr;
+  transition:
+    grid-template-rows 260ms cubic-bezier(0.23, 1, 0.32, 1),
+    opacity 160ms cubic-bezier(0.23, 1, 0.32, 1),
+    transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+/* Ayraç içeriden başlar (yüzün hizasından); ilk satırda yok. */
+.ap-row:not(:first-child)::before {
+  content: "";
+  position: absolute;
+  inset-inline: 4.25rem 0.75rem;
+  top: 0;
+  height: 1px;
+  background: color-mix(in oklab, var(--border) 70%, transparent);
+  pointer-events: none;
+}
+.ap-row-inner {
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+}
+/* İşlenen satır solar, sonra boyu kapanır. */
+.ap-row[data-leaving] {
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transform: translateX(-0.5rem);
+  pointer-events: none;
+}
+
+/* Yüzün köşesinde belge türü: türün tonunda küçük daire. */
+.ap-kind-badge {
+  position: absolute;
+  inset-inline-end: -3px;
+  bottom: -3px;
+  display: grid;
+  width: 18px;
+  height: 18px;
+  place-items: center;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--tone) 18%, var(--card));
+  color: color-mix(in oklab, var(--tone) 70%, var(--foreground));
+  box-shadow: 0 0 0 2px var(--card);
+}
+.ap-kind-badge svg {
+  width: 11px;
+  height: 11px;
+}
+
+/* Seçim kutusu yüzün yerinde: masaüstünde üstüne gelince ya da seçim varken belirir. */
+.ap-check {
+  position: absolute;
+  inset-inline-start: 0.75rem;
+  top: 50%;
+  display: grid;
+  width: 2.5rem;
+  height: 2.5rem;
+  translate: 0 -50%;
+  place-items: center;
+  border-radius: 999px;
+  color: transparent;
+  opacity: 0;
+  transition:
+    opacity 150ms cubic-bezier(0.23, 1, 0.32, 1),
+    background-color 150ms cubic-bezier(0.23, 1, 0.32, 1),
+    color 150ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.ap-check::before {
+  content: "";
+  position: absolute;
+  inset: 0.5rem;
+  border-radius: 999px;
+  background: var(--card);
+  box-shadow: inset 0 0 0 1.5px color-mix(in oklab, var(--foreground) 28%, transparent);
+}
+.ap-check svg {
+  position: relative;
+  width: 14px;
+  height: 14px;
+}
+.ap-check[aria-checked="true"] {
+  color: var(--brand-on-brand);
+}
+.ap-check[aria-checked="true"]::before {
+  background: var(--brand-fill-deep);
+  box-shadow: none;
+}
+@media (hover: hover) {
+  .ap-row:hover .ap-check {
+    opacity: 1;
+  }
+}
+.ap-row[data-selecting] .ap-check,
+.ap-check:focus-visible {
+  opacity: 1;
+}
+.ap-face {
+  transition: opacity 150ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+@media (hover: hover) {
+  .ap-row:hover .ap-face {
+    opacity: 0;
+  }
+}
+.ap-row[data-selecting] .ap-face,
+.ap-row:has(.ap-check:focus-visible) .ap-face {
+  opacity: 0;
+}
+
+/* Bekleme hapı: Self Servis durum hapının ölçüsü; ton durumdan. */
+.ap-wait {
+  --tone: var(--muted-foreground);
+  display: inline-flex;
+  max-width: 100%;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 0.375rem;
+  border-radius: 999px;
+  padding: 0.125rem 0.625rem;
+  background: var(--muted);
+  color: color-mix(in oklab, var(--foreground) 72%, transparent);
+  font-size: var(--text-eyebrow);
+  font-weight: 600;
+  line-height: 1.25rem;
+}
+.ap-wait[data-tone="warning"] {
+  --tone: var(--warning);
+  background: color-mix(in oklab, var(--warning) 15%, transparent);
+  color: var(--warning-ink);
+}
+.ap-wait[data-tone="danger"] {
+  --tone: var(--danger);
+  background: color-mix(in oklab, var(--danger) 12%, transparent);
+  color: var(--danger-ink);
+}
+.ap-wait-dot {
+  width: 6px;
+  height: 6px;
+  flex-shrink: 0;
+  border-radius: 999px;
+  background: var(--tone);
+}
+.ap-wait svg {
+  width: 12px;
+  height: 12px;
+}
+.ap-spin {
+  animation: ap-spin 900ms linear infinite;
+}
+@keyframes ap-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Satırın Reddet · Onayla'sı (Self Servis satır eylemlerinin ölçüsü). */
+.ap-row-btn {
+  display: inline-flex;
+  height: 2rem;
+  align-items: center;
+  gap: 0.375rem;
+  border-radius: 999px;
+  padding-inline: 0.75rem;
+  font-size: var(--text-footnote);
+  transition:
+    background-color 150ms cubic-bezier(0.23, 1, 0.32, 1),
+    transform 150ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.ap-row-btn svg {
+  width: 14px;
+  height: 14px;
+}
+.ap-row-btn:active {
+  transform: scale(0.97);
+}
+.ap-row-btn--soft {
+  color: var(--danger-ink);
+  font-weight: 500;
+}
+.ap-row-btn--soft:hover {
+  background: color-mix(in oklab, var(--danger) 9%, transparent);
+}
+.ap-row-btn--primary {
+  background: var(--brand-fill-deep);
+  color: var(--brand-on-brand);
+  font-weight: 600;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.12);
+}
+
+/* ── Boş durum: ✓ bir kez yumuşakça belirir (nadir an) ────────────── */
+.ap-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 3.5rem 1rem 3rem;
+  text-align: center;
+}
+.ap-empty-icon {
+  display: grid;
+  width: 3.5rem;
+  height: 3.5rem;
+  margin-bottom: 0.75rem;
+  place-items: center;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--brand-text) 10%, transparent);
+  color: var(--brand-text);
+  animation: ap-pop 420ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+.ap-empty-icon svg {
+  width: 26px;
+  height: 26px;
+}
+@keyframes ap-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+}
+
+/* ── Örnek veri notu ───────────────────────────────────────────────── */
+.ap-mock {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 1rem;
+  border-radius: 0.875rem;
+  padding: 0.5rem 0.875rem;
+  background: color-mix(in oklab, var(--warning) 12%, transparent);
+  color: var(--warning-ink);
+  font-size: var(--text-footnote);
+  font-weight: 500;
+}
+.ap-mock svg {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+/* ── Pencere ───────────────────────────────────────────────────────── */
+@media (min-width: 640px) {
+  .ap-window {
+    max-width: min(37rem, calc(100vw - 2rem));
+  }
+}
+.ap-reject {
+  color: var(--danger-ink);
+}
+.ap-instruction {
+  display: flex;
+  gap: 0.75rem;
+  border-radius: var(--radius-tile);
+  padding: 0.875rem 1rem;
+  background: color-mix(in oklab, var(--foreground) 4%, transparent);
+}
+.ap-instruction > svg {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  color: var(--brand-text);
+}
+
+/* Başka onaycının kapattığı görev. */
+.ap-closed {
+  border-radius: var(--radius-tile);
+  padding: 0.75rem 0.875rem;
+  background: color-mix(in oklab, var(--warning) 10%, transparent);
+}
+
+/* ── Karar kartı ───────────────────────────────────────────────────── */
+.ap-compose-head {
+  --tone: var(--brand-text);
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1.25rem 1.25rem 0.75rem;
+}
+.ap-compose-head[data-action="Reject"],
+.ap-compose-head[data-action="Recall"] {
+  --tone: var(--danger);
+}
+.ap-compose-head[data-action="RequestChange"] {
+  --tone: var(--warning);
+}
+.ap-compose-icon {
+  display: grid;
+  width: 2.25rem;
+  height: 2.25rem;
+  flex-shrink: 0;
+  place-items: center;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--tone) 14%, transparent);
+  color: color-mix(in oklab, var(--tone) 80%, var(--foreground));
+}
+.ap-compose-icon svg {
+  width: 18px;
+  height: 18px;
+}
+.ap-compose {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding-bottom: 1rem;
+}
+.ap-compose-target {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 0.75rem;
+  border-radius: var(--radius-tile);
+  padding: 0.625rem 0.75rem;
+  background: color-mix(in oklab, var(--foreground) 4%, transparent);
+}
+.ap-compose-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+.ap-comment {
+  width: 100%;
+  min-height: 5.5rem;
+  resize: vertical;
+  border-radius: var(--radius-tile);
+  padding: 0.625rem 0.75rem;
+  background: color-mix(in oklab, var(--foreground) 4%, transparent);
+  color: var(--foreground);
+  font-size: var(--text-body);
+  outline: none;
+  transition:
+    background-color 150ms cubic-bezier(0.23, 1, 0.32, 1),
+    box-shadow 150ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.ap-comment::placeholder {
+  color: var(--muted-foreground);
+}
+.ap-comment:focus-visible {
+  background: var(--card);
+  box-shadow: 0 0 0 2px color-mix(in oklab, var(--brand-text) 40%, transparent);
+}
+.ap-comment[aria-invalid] {
+  box-shadow: 0 0 0 1.5px color-mix(in oklab, var(--danger) 60%, transparent);
+}
+.ap-compose-foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+@media (max-width: 639px) {
+  .ap-compose-foot > * {
+    flex: 1;
+  }
+}
+/* Reddetmenin ve iptalin onayı kırmızı dolgu: geri alınmayan işlem rengiyle söylenir. */
+.ap-confirm[data-action="Reject"],
+.ap-confirm[data-action="Recall"] {
+  background: var(--danger);
+  color: white;
+}
+@media (hover: hover) {
+  .ap-confirm[data-action="Reject"]:hover:not(:disabled),
+  .ap-confirm[data-action="Recall"]:hover:not(:disabled) {
+    background-color: color-mix(in oklch, var(--danger), black 8%);
+  }
+}
+
+/* ── Toplu işlem çubuğu: altta yüzen panel ─────────────────────────── */
+.ap-bulk {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 1.25rem;
+  z-index: 20;
+  display: flex;
+  width: min(34rem, calc(100% - 2rem));
+  align-items: center;
+  gap: 0.5rem;
+  margin-inline: auto;
+  border-radius: var(--radius-panel);
+  padding: 0.5rem 0.5rem 0.5rem 0.625rem;
+  background: var(--popover);
+  color: var(--popover-foreground);
+  box-shadow:
+    0 0 0 1px color-mix(in oklab, var(--foreground) 8%, transparent),
+    0 24px 48px -16px rgb(0 0 0 / 0.28),
+    0 2px 6px rgb(0 0 0 / 0.06);
+}
+.ap-bulk-clear {
+  display: grid;
+  width: 2.25rem;
+  height: 2.25rem;
+  flex-shrink: 0;
+  place-items: center;
+  border-radius: 999px;
+  color: var(--muted-foreground);
+  transition: background-color 150ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.ap-bulk-clear:hover {
+  background: color-mix(in oklab, var(--foreground) 6%, transparent);
+}
+.ap-bulk-clear svg {
+  width: 16px;
+  height: 16px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ap-row,
+  .ap-check,
+  .ap-face {
+    transition: opacity 120ms linear;
+  }
+  .ap-row[data-leaving] {
+    transform: none;
+  }
+  .ap-empty-icon {
+    animation: none;
+  }
+}
+
+/* İşlem sürerken onay düğmesi soluklaşmaz: dönen simge ve "…iyor" yazısı okunur kalır. */
+.ap-confirm[aria-busy="true"] {
+  opacity: 1;
+}

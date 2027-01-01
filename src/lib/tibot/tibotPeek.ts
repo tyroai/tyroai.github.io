@@ -6,7 +6,7 @@
 import { useSyncExternalStore } from "react"
 
 export interface TibotPeek {
-  /** Bana atanan açık talep sayısı (Xurrent'teki toplam). */
+  /** Bana atanan açık talep sayısı (Ticket'teki toplam). */
   assigned: number
   /** Bana atanan ve hedefi geçmiş (yüklenen sayfadan). */
   late: number

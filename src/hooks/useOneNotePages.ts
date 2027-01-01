@@ -11,10 +11,10 @@ import { fetchOneNotePages } from "@/lib/onenote/onenoteSource"
 import type { PagesResult } from "@/lib/onenote/onenoteSource"
 import { createSessionCache } from "@/lib/sessionCache"
 
-// Son sayfa listesi (kişisel içerik): 2 dk taze, hesap başına; çıkışta silinir (`createSessionCache`).
+// Son sayfa listesi (kişisel içerik): 15 dk taze, hesap başına; çıkışta silinir (`createSessionCache`).
 // YALNIZ tam liste önbelleğe girer: parça parça okunan listenin devamı kaynağın içinde (kapanış), saklanamaz.
 const cache = createSessionCache<string, OneNotePage[]>({
-  ttlMs: 2 * 60_000,
+  ttlMs: 15 * 60_000,
   maxEntries: 4,
   name: "onenotePages",
 })

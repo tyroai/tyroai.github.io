@@ -52,5 +52,23 @@ export function fitKadran(items: LayoutItem[]): Slot[] {
   return out
 }
 
-/** Kadran'daki sahnenin kayıt anahtarı (Sahneler'inkinden ayrı). v2: sahne kartlarından kurulur. */
-export const kadranKey = (scene: string): string => `tyro-kadran-scene-${scene}-v2`
+/**
+ * Mesai'nin (kimliği "day") Kadran varsayılanı — ürün sahibinin düzeni: kadran (üç sütun × iki
+ * sıra), sağında üstte sıradaki toplantı, altta yardım kartı; altında Toplantı ritmin ve Bugünün görevleri
+ * (ikişer sütun). TYRO brifingi yok: içeriği kadranın Özet'inde; isteyen katalogdan ekler.
+ */
+export const MESAI: Slot[] = [
+  ...HERO,
+  ["next-meeting", "main"],
+  ["help", "main"],
+  ["rhythm", "main", true],
+  ["focus", "main", true],
+]
+
+/**
+ * Kadran'daki sahnenin kayıt anahtarı (Sahneler'inkinden ayrı). v2: sahne kartlarından kurulur;
+ * Mesai v4: kendi varsayılanı (`MESAI`; v4'te sıradaki toplantı yardım kartının üstünde) herkese
+ * görünsün diye eski kayıtlar bırakıldı.
+ */
+export const kadranKey = (scene: string): string =>
+  scene === "day" ? "tyro-kadran-scene-day-v4" : `tyro-kadran-scene-${scene}-v2`

@@ -22,7 +22,7 @@
  * kendi metinleri (amaç · ödeme · alan etiketleri) dört sözlükte.
  *
  * ⚠️ **ŞİRKET KOD İLE GİDER.** MCP adı da kabul ediyor ama iki çift aynı unvanı
- * taşıyor (DANE/DTHY, EFES/LNUT): adla gönderim o çiftlerde "belirsiz" cevabı
+ * taşıyor (TYNJ/TYEN, TYEG/TYNT): adla gönderim o çiftlerde "belirsiz" cevabı
  * ve bir tur daha demekti. Kod her zaman tektir.
  */
 
@@ -92,7 +92,7 @@ export const EXPENSE_CATEGORY_PAIRS = [
 /** Kategori başlıkları — sohbet şablonunun seçicisi. */
 export const EXPENSE_CATEGORIES = EXPENSE_CATEGORY_PAIRS.map(([title]) => title)
 
-/** Yansıtma şirketleri — kod → ERP unvanı (DAT, HRMS ve DARA MCP'de de dışarıda). */
+/** Yansıtma şirketleri — kod → ERP unvanı (DAT, TYIK ve DARA MCP'de de dışarıda). */
 export const COMPANIES = {
   "TYAG": "TYRO TARIM ÜRÜNLERİ TİCARET ANONİM ŞİRKETİ",
   "TYEN": "TYRO ENERJİ ÜRETİM ANONİM ŞİRKETİ",

@@ -2,6 +2,7 @@ import { readTeamService } from "@/lib/leaveService"
 import { SelfServiceError } from "@/lib/selfServiceError"
 import { flowOutcomes } from "@/lib/selfServiceLeaveFlow"
 import { teamPeople, withBalances, withLeaves } from "@/lib/selfServiceTeamQuery"
+import { takeTeamLeave } from "@/lib/teamLeaveWarm"
 
 /**
  * Ekibim — ekibin İZİN bilgisi görevliden (`readTeamService`, ADR 0014; yalnız bakiye ve izinler).
@@ -36,15 +37,16 @@ function fromService(srv, input) {
  * relation? }]`. Dönüş `{ status, members, failed }` — `status`: "ready" ya da "empty" (ERP'de
  * kimse eşleşmedi ya da rol göstermedi); `members[key]` = `{ alias, personnel, relation, balance,
  * leaves }`; `failed`: düşen bölümler ("balance" · "leaves"; `errors`: bölümün kodu). Yetki reddi
- * `SelfServiceError("denied")`.
+ * `SelfServiceError("denied")`. `owner` (hesap kimliği): bu hesap için önceden başlatılmış okuma
+ * varsa o kullanılır (`teamLeaveWarm`).
  */
-export async function fetchTeamLeave(people, { direct = false } = {}) {
+export async function fetchTeamLeave(people, { direct = false, owner } = {}) {
   const input = teamPeople(people)
   // Görevli: ekibi kendisi bulur; sonuç istenen kişilerle kesişir — ekip dışı biri eklenemez,
   // tek kişi isteyen (1:1) yalnız onu alır. Tarayıcı ERP'ye gitmez. `direct` (yöneticinin
   // başkasının ekibine bakan deneme görünümü) görevlide yok: kodlu hata.
   if (direct) throw new SelfServiceError("error", "görevli · view-as")
-  const srv = await readTeamService()
+  const srv = await (takeTeamLeave(owner) ?? readTeamService())
   if (!srv) throw new SelfServiceError("error", "görevli · unavailable")
   return fromService(srv, input)
 }

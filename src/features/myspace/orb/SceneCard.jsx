@@ -5,8 +5,9 @@ import Calendar03Icon from "@hugeicons/core-free-icons/Calendar03Icon"
 import CheckListIcon from "@hugeicons/core-free-icons/CheckListIcon"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { BTN, BTN_FILL } from "./heldButton"
-import { ScenePin } from "./ScenePin"
 import { SceneVisual } from "./SceneVisual"
+import { PaperClip } from "./PaperClip"
+import { PaperPages } from "./PaperPages"
 
 const OUT = { duration: 0.12, ease: [0.4, 0, 1, 1] }
 const SPRING = (duration, bounce, delay) => ({ type: "spring", duration, bounce, delay })
@@ -79,11 +80,6 @@ function cardMotion(preset, kind, tilt, rtl, delay) {
   }
 }
 
-const GHOSTS = [
-  { x: 5, y: 5, rotate: 2.5, opacity: 0.72, delay: 0.08 },
-  { x: -4, y: 9, rotate: -3, opacity: 0.5, delay: 0.12 },
-]
-
 /**
  * Maskotun uzattığı sahne kartı: üst satır (kaş + ok), tek bakışlık başlık, alt satır, görsel
  * ve tek düğme. Boyu ölçülmez, sahnenin rem bütçesi (`sceneLayout`) satırları seçer. Kartın
@@ -148,30 +144,12 @@ export function SceneCard({
   const origin = { transformOrigin: card.origin }
 
   return (
-    <div
-      className={kind === "weekWrap" && !reduce ? "orb-card-wrap orb-wobble" : "orb-card-wrap"}
-      style={place}
-    >
-      {preset === "stack" &&
-        GHOSTS.map((g, i) => (
-          <motion.span
-            key={i}
-            aria-hidden="true"
-            className="orb-ghost"
-            initial={reduce ? false : { opacity: 0, y: 10, rotate: 0, scale: 0.96 }}
-            animate={{
-              opacity: g.opacity,
-              x: rtl ? -g.x : g.x,
-              y: g.y,
-              rotate: reduce ? 0 : rtl ? -g.rotate : g.rotate,
-              scale: 1,
-            }}
-            exit={{ opacity: 0, transition: reduce ? { duration: 0 } : OUT }}
-            transition={SPRING(0.32, 0.12, delay ?? g.delay)}
-          />
-        ))}
+    <div className="orb-card-wrap" style={place}>
+      {/* Ataşın arka parçası (kağıdın arkasında) ve arkadaki sayfalar (deste: kart birden çok
+          öneriyi sırayla gösterir); ataşın ön parçası kağıttan sonra. */}
+      <PaperClip part="back" after={m.transition.delay ?? 0} />
+      <PaperPages delay={delay} exit={{ opacity: 0, transition: reduce ? { duration: 0 } : OUT }} />
       <motion.div {...anim} style={origin} className="orb-card">
-        <ScenePin />
         <div>
           <div className="orb-kicker-row">
             <p aria-hidden="true" className="orb-kicker">
@@ -263,6 +241,7 @@ export function SceneCard({
           </svg>
         )}
       </motion.div>
+      <PaperClip part="front" after={m.transition.delay ?? 0} />
     </div>
   )
 }

@@ -10,7 +10,7 @@ import { fileURLToPath } from "node:url"
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..")
 const sha1 = (s) => createHash("sha1").update(s).digest("hex")
 // Ad/kimlik özetleri yalnız bakımcıda (gitignore'da); yoksa (ör. CI) yalnız genel kurallar çalışır.
-let deny = { words: [], guidHashes: [], guidPrefixHashes: [] }
+let deny = { words: [], codes: [], guidHashes: [], guidPrefixHashes: [] }
 try {
   deny = JSON.parse(readFileSync(join(ROOT, "scripts/leak-denylist.json"), "utf8"))
 } catch {
@@ -22,10 +22,13 @@ for (const w of (deny.words ?? []).filter((w) => w.prefix)) {
   if (!PREFIX.has(w.n)) PREFIX.set(w.n, new Set())
   PREFIX.get(w.n).add(w.h)
 }
+// Şirket, tesis ve hesap kodları: büyük harfli kısa belirteç, harf harf eşleşir
+const CODES = new Set(deny.codes ?? [])
+const CODE_RE = /(?<![\p{L}\p{N}_])[A-Z][A-Z0-9]{2,5}(?![\p{L}\p{N}_])/gu
 const GUIDS = new Set(deny.guidHashes ?? [])
 const GUID_PREFIXES = new Set(deny.guidPrefixHashes ?? [])
 
-const SCAN = ["src", "public", "apps", "demo", "index.html", "README.md", "package.json", "scripts", ".github"]
+const SCAN = ["src", "public", "apps", "demo", "packages", "index.html", "README.md", "package.json", "scripts", ".github"]
 // Gitignore'daki bakımcı dosyası ve denetimin kendi veri dosyası taranmaz.
 const SKIP_FILES = new Set(["leak-denylist.json", "sync.private.mjs"])
 const TEXT = new Set([".js", ".jsx", ".ts", ".tsx", ".mjs", ".css", ".html", ".json", ".svg", ".md", ".txt", ".yml"])
@@ -77,6 +80,8 @@ function scanFile(file) {
       if (GUIDS.has(sha1(m[0].toLowerCase()))) add(file, i + 1, "gerçek kimlik kodu", "<kod>")
     for (const m of ln.matchAll(/\b[0-9a-f]{8}\b/gi))
       if (GUID_PREFIXES.has(sha1(m[0].toLowerCase()))) add(file, i + 1, "gerçek kimlik kodu öneki", "<önek>")
+    if (CODES.size && ln.length < 200000)
+      for (const w of ln.matchAll(CODE_RE)) if (CODES.has(sha1(w[0]))) add(file, i + 1, "gerçek şirket/tesis kodu", "<kod>")
     if (ln.length < 6000)
       for (const w of ln.matchAll(/\p{L}{4,40}/gu))
         if (badToken(w[0])) add(file, i + 1, "yasaklı ad / kurum adı", "<belirteç>")

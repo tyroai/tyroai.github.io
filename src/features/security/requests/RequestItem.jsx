@@ -262,7 +262,7 @@ export function RequestItem({
                     type="button"
                     onClick={onApprove}
                     disabled={busy}
-                    className={cn(BTN, BTN_PRIMARY, "flex-1 bg-muted @[34rem]/inbox:flex-none")}
+                    className={cn(BTN, BTN_PRIMARY, "flex-1 @[34rem]/inbox:flex-none")}
                   >
                     <HugeiconsIcon icon={Tick02Icon} className="size-4" strokeWidth={2} />
                     {t("authz.req.approve")}

@@ -8,17 +8,20 @@ import { LateMenu } from "@/components/common/late/LateMenu"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { useFits } from "@/hooks/useFits"
 import { useLocale } from "@/hooks/useLocale"
+import { useMinuteNow } from "@/hooks/useMinuteNow"
 import { cn } from "@/lib/utils"
 import { useOneOnOnePrep } from "@/hooks/useOneOnOnePrep"
 import { prepareMeeting } from "../meetingUtils"
 import { physicalPlace } from "./meetingPlace"
+import "./ticketButtons.css"
 
 const BTN =
   "inline-flex h-8 items-center justify-center gap-1 whitespace-nowrap rounded-full px-2.5 text-[0.8125rem] font-semibold"
 const RING =
   "transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
-const PRIMARY = cn(BTN, RING, "min-w-0 flex-1 bg-brand-fill-deep text-brand-on-brand shadow-sm")
-const PREP_TONE = "border border-brand/25 bg-brand/[0.06] text-brand hover:bg-brand/10"
+// Cam kapsül (`ticketButtons.css`): birincil paletin dolgusunda, ikincil beyaz cam + siyah yazı.
+const PRIMARY = cn(BTN, RING, "mt-btn-primary min-w-0 flex-1")
+const PREP_TONE = "mt-btn-glass"
 // Yalnız ikon: görünüşte 32px, dokunmatikte basılan alan satır boyunca genişler.
 // İkincil eylem: ikon + "Özet" etiketi (yalnız ikon ne yaptığını söylemiyordu).
 const PREP_BTN = cn(
@@ -45,8 +48,9 @@ const GHOST = "pointer-events-none invisible absolute start-0 top-0 flex w-max g
  *   dar kartta yok (`late.css`).
  * Dar kartta birincil düğmenin ikonu düşer, etiketi kesilmez (`useFits`).
  */
-export function TicketActions({ event, join, live, late = false }) {
+export function TicketActions({ event, join, late = false }) {
   const { t } = useLocale()
+  const now = useMinuteNow()
   const row = useRef(null)
   const full = useRef(null)
   const fitsFull = useFits(row, full)
@@ -66,6 +70,10 @@ export function TicketActions({ event, join, live, late = false }) {
   // Doğrudan bağlınla 1:1'de bağlam toplanırken (birkaç saniye) düğme meşgul.
   const prep = useOneOnOnePrep(prepareMeeting)
   const prepare = () => prep.run(event)
+  // Düğme hazırlık yapar: toplantı bitmediyse "Hazırlan", bittiyse "Özet" (ürün sahibi).
+  const prepLabel = t(
+    event.end && event.end.getTime() <= now ? "calendar.summary" : "calendar.prepareShort",
+  )
 
   if (!primary)
     return (
@@ -93,17 +101,12 @@ export function TicketActions({ event, join, live, late = false }) {
         </span>
         <span className={cn(BTN, "gap-1.5")}>
           {prepIcon}
-          {t("calendar.summary")}
+          {prepLabel}
         </span>
         {late && <span className={LATE_BTN} />}
       </div>
       {primary === "join" ? (
-        <JoinButton
-          url={join.url}
-          pending={join.pending}
-          className={PRIMARY}
-          activeClassName={cn("hover:brightness-110", live && "shadow-md shadow-brand/30")}
-        >
+        <JoinButton url={join.url} pending={join.pending} className={PRIMARY}>
           {fitsFull && icon}
           <span className="truncate">{label}</span>
         </JoinButton>
@@ -114,7 +117,7 @@ export function TicketActions({ event, join, live, late = false }) {
           rel="noopener noreferrer"
           aria-label={`${label}: ${place}`}
           title={place}
-          className={cn(PRIMARY, "hover:brightness-110")}
+          className={PRIMARY}
         >
           {fitsFull && icon}
           <span className="truncate">{label}</span>
@@ -130,7 +133,7 @@ export function TicketActions({ event, join, live, late = false }) {
             className={PREP_BTN}
           >
             {prepIcon}
-            {t("calendar.summary")}
+            {prepLabel}
           </button>
         </TooltipTrigger>
         <TooltipContent>{t("calendar.prepare")}</TooltipContent>

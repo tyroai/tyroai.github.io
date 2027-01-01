@@ -17,6 +17,7 @@ import { FrameAction, WidgetFrame } from "../WidgetFrame"
 import { leaveFacts } from "./leaveFacts"
 import { LeaveRing } from "./LeaveRing"
 import "./leaveBalance.css"
+import { PAID_COOLDOWN_MS, useCardRefresh } from "@/components/common/cardRefresh/cardRefresh"
 
 const NUM = { maximumFractionDigits: 1 }
 
@@ -116,6 +117,8 @@ function Summary({ sum, size }) {
 export function LeaveBalanceWidget({ ctx, className }) {
   const { t } = useLocale()
   const res = useLeaveSummary()
+  // ••• › Yenile ERP görevlisini (yönetilen fonksiyon) çağırır: art arda basış bekletilir.
+  useCardRefresh(res.refresh, { cooldownMs: PAID_COOLDOWN_MS })
   const { details } = useMyProfileDetails()
   const size = useSlotSize()
   const hireTime = hireDayOf(details?.employeeHireDate)?.getTime() ?? null

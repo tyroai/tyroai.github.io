@@ -1,6 +1,6 @@
 import { useMemo } from "react"
 import { useCalendarEvents } from "@/hooks/useCalendarEvents"
-import { useMyManager } from "@/hooks/useMyManager"
+import { useManager } from "@/hooks/useManager"
 import { lastAdvance, openAdvances, tripFromEvents } from "@/features/selfservice/lib/advanceHints"
 import { addDays, startOfDay, ymd } from "@/lib/leaveDays"
 
@@ -27,6 +27,6 @@ export function useAdvanceHints({ advances, today, enabled = true }) {
     () => (enabled && cal.status === "ready" ? tripFromEvents(cal.events, span.from) : null),
     [enabled, cal.status, cal.events, span],
   )
-  const manager = useMyManager(enabled)
+  const manager = useManager(enabled)
   return { open, last, trip, manager }
 }

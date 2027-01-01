@@ -6,7 +6,9 @@
  * - `createSessionCache({ ttlMs, maxEntries, name })`: anahtarlı değer + uçuştaki istek. `dedupe`
  *   aynı anahtarın ikinci isteğini ilkine bağlar; `commit` yalnız çıkıştan önce başlamış okumayı
  *   yazar (çıkıştan sonra dönen cevap bir sonraki kullanıcıya kalmasın). Hata önbelleğe girmez:
- *   yalnız `commit` edilen yazılır.
+ *   yalnız `commit` edilen yazılır. Hata cevabı ayrıca kısa süre (`fail`, varsayılan 90 sn)
+ *   hatırlanabilir: servis düşükken her sayfa açılışı aynı isteği yeniden atmasın (`failure`;
+ *   Yenile `force`la geçer).
  * - `onSessionClear(fn)`: bu kalıba uymayan önbelleğin kendi silicisi.
  * - `PERSONAL_STORAGE`: kişisel veri taşıyan tarayıcı depo anahtarları. Depo sayfa yenilemesinden
  *   sağ çıkar, sahibi modül hiç yüklenmemiş olabilir — o yüzden burada yazılı ve hep silinir.
@@ -71,6 +73,10 @@ export const PERSONAL_STORAGE = Object.freeze({
   // Anasayfa kartlarının son görüntüsü (takvim, posta başlıkları, bugünün görevleri; gövde yok,
   // hesaba bağlı, yalnız aynı gün — `lib/snapshot`, ADR 0012).
   snapshots: { area: "local", prefix: "tyro-snap-" },
+  // Oturum kaydının sekmeler arası ortak durumu (gezilen sayfalar ve süreler, `lib/sessionTracker`).
+  appSession: { area: "local", key: "tyro-app-session-v2" },
+  // tyroTicket raporunun talepleri (açan kişilerin adları; hesaba bağlı, sıkıştırılmış).
+  tibotReport: { area: "local", key: "tyro-ticket-report-v1" },
 } satisfies Record<string, PersonalEntry>)
 
 function storeOf(area: StorageArea): Storage | null {
@@ -117,6 +123,9 @@ export function clearSessionCaches(): void {
   }
 }
 
+/** Hata cevabının hatırlanma süresi: kısa kesintiyi atlatacak kadar, düzeleni bekletmeyecek kadar. */
+export const FAIL_MS = 90_000
+
 export interface SessionCacheOptions {
   /** Taze sayılma süresi (ms); yoksa oturum boyu. */
   ttlMs?: number
@@ -136,6 +145,10 @@ export interface SessionCache<K, V> {
   /** `at`: değerin okunduğu an (ms; yoksa şimdi) — sekme deposundan geri yüklenen eski okuma. */
   set(key: K, value: V, at?: number): void
   delete(key: K): void
+  /** Son hata cevabı (`{ value }`, süresi içinde) ya da `undefined`. Yenile (`force`) buna bakmaz. */
+  failure(key: K): { value: unknown } | undefined
+  /** Hata cevabını kısa süre hatırla; başarılı `set` onu siler. */
+  fail(key: K, value: unknown, ms?: number): void
   /** Uçuştaki okuma ya da `undefined`. */
   pending(key: K): Promise<unknown> | undefined
   /** Aynı anahtarın uçuştaki okuması varsa (ve `share`) o döner; yoksa `load(commit)` başlar. */
@@ -154,6 +167,7 @@ export function createSessionCache<K = string, V = unknown>({
 }: SessionCacheOptions = {}): SessionCache<K, V> {
   const values = new Map<K, { at: number; value: V }>()
   const pending = new Map<K, Promise<unknown>>()
+  const failures = new Map<K, { until: number; value: unknown }>()
   // Çıkışta artar: önceki oturumda başlamış okuma dönünce yazılmaz.
   let generation = 0
   const fresh = (hit: { at: number } | undefined): boolean =>
@@ -166,12 +180,23 @@ export function createSessionCache<K = string, V = unknown>({
       return hit && (stale || fresh(hit)) ? hit.value : undefined
     },
     set(key, value, at = Date.now()) {
+      failures.delete(key)
       values.delete(key)
       values.set(key, { at, value })
       while (values.size > maxEntries) values.delete(values.keys().next().value as K)
     },
     delete(key) {
       values.delete(key)
+    },
+    failure(key) {
+      const hit = failures.get(key)
+      if (!hit) return undefined
+      if (Date.now() < hit.until) return { value: hit.value }
+      failures.delete(key)
+      return undefined
+    },
+    fail(key, value, ms = FAIL_MS) {
+      failures.set(key, { until: Date.now() + ms, value })
     },
     pending: (key) => pending.get(key),
     dedupe<R>(key: K, load: (commit: Commit<V>) => R | Promise<R>, { share = true } = {}) {
@@ -191,6 +216,7 @@ export function createSessionCache<K = string, V = unknown>({
     clear() {
       values.clear()
       pending.clear()
+      failures.clear()
       generation += 1
     },
   }

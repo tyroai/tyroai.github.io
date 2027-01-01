@@ -3,6 +3,7 @@ import { useMsal } from "@azure/msal-react"
 import { isMsalConfigured } from "@/lib/msal"
 import { findLeftovers } from "@/lib/todoFlagged"
 import { onSessionClear } from "@/lib/sessionCache"
+import { onWake } from "@/lib/sleepMode"
 
 /**
  * To-Do tablosundan, postası artık bayraklı olmayan işaretli e-posta
@@ -11,13 +12,13 @@ import { onSessionClear } from "@/lib/sessionCache"
  * siler (onay sayfada).
  *
  * ⚠️ Sonuç bellekte, hesap anahtarlı; çıkışta düşer (`lib/sessionCache`).
- * 60 sn tazelik ve sekmeye dönüşte bayatsa yeniden sorulur: Outlook'ta bayrağı
+ * 15 dk tazelik ve sekmeye dönüşte bayatsa yeniden sorulur: Outlook'ta bayrağı
  * kaldırıp geri gelen kişi farkı hemen görsün. To Do görevleri değişmediyse
  * bile sorulur — kopan eşitlemede görev listesi zaten değişmiyor.
  */
 
 let memo = null // { key, at, sig, ids }
-const FRESH_MS = 60_000
+const FRESH_MS = 15 * 60_000
 const EMPTY = []
 const listeners = new Set()
 
@@ -78,8 +79,8 @@ export function useFlaggedLeftovers(board) {
       if (document.hidden) return
       if (memo?.key !== key || Date.now() - memo.at > FRESH_MS) setNonce((n) => n + 1)
     }
-    document.addEventListener("visibilitychange", onVisible)
-    return () => document.removeEventListener("visibilitychange", onVisible)
+    // Uyanınca (sekmeye dönüş ya da 15 dk boşluktan sonra ilk dokunuş): `lib/sleepMode`.
+    return onWake(onVisible)
   }, [key, listId])
 
   const hidden = useMemo(() => new Set(snap?.key === key ? snap.ids : EMPTY), [snap, key])

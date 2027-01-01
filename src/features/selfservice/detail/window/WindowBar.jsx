@@ -6,16 +6,51 @@ import { RecordBar, RecordButton } from "@/components/record-window/RecordBar"
 import { useLocale } from "@/hooks/useLocale"
 import { RecordMoreMenu } from "../RecordMoreMenu"
 import { useRecordForm } from "../useRecordForm"
+import { DraftButtons } from "../../v2/DraftButtons"
+import { RecordCrumb } from "./RecordCrumb"
+import { useDraftActions } from "../../v2/useDraftActions"
+
+// Taslağın ikincil eylemi: PC'de yazılı; dokunmatik üst şeritte ve dar alt şeritte simge
+// (`recordWindow.css` › .rw-draft). Sil kırmızı yazıyla.
+function BarIcon({ icon, label, onClick, disabled, danger }) {
+  return (
+    <RecordButton
+      icon={icon}
+      className={danger ? "rw-draft rw-draft--danger" : "rw-draft"}
+      aria-label={label}
+      title={label}
+      onClick={onClick}
+      disabled={disabled}
+    >
+      <span className="rw-draft-label">{label}</span>
+    </RecordButton>
+  )
+}
+
+function BarPrimary({ icon, label, onClick, disabled, danger, busy }) {
+  return (
+    <RecordButton
+      icon={icon}
+      variant="primary"
+      className={danger ? "rw-btn--danger" : undefined}
+      onClick={onClick}
+      disabled={disabled}
+      aria-busy={busy || undefined}
+    >
+      {label}
+    </RecordButton>
+  )
+}
 
 /**
- * Pencerenin üst şeridi (macOS penceresi gibi): solda kapat ve kaydın türü, sağda eylemler
+ * Pencerenin üst şeridi (macOS penceresi gibi): solda kaydın yolu (`RecordCrumb`), sağda eylemler
  * (`RecordActions`). Telefonda şerit yok: aynı eylemler çekmecenin alt şeridinde (`RecordSheet`).
  */
 export function WindowBar({ record, person, onAsk, onClose }) {
   const { t } = useLocale()
   return (
     <RecordBar
-      title={t(`selfService.detail.kind.${record.kind}`)}
+      title={<RecordCrumb record={record} />}
       onClose={onClose}
       closeLabel={t("selfService.close")}
     >
@@ -33,14 +68,18 @@ export function WindowBar({ record, person, onAsk, onClose }) {
 export function RecordActions({ record, person, onAsk }) {
   const { t } = useLocale()
   const form = useRecordForm(record, person)
+  // Self Servis v2 taslağı: Düzenle · Sil · Onaya gönder, satırın şeridiyle aynı (`RowActions`).
+  const draft = useDraftActions(record)
   return (
     <>
+      {/* Taslağın ana eylemi (Onaya gönder) varsa TYRO simgeye iner: telefonda şerit taşmasın. */}
       <RecordButton
         icon={AiChat02Icon}
+        variant={draft?.submit ? "icon" : undefined}
         onClick={() => onAsk(record)}
         aria-label={t("selfService.askTyro")}
       >
-        {t("selfService.action.tyro")}
+        {draft?.submit ? null : t("selfService.action.tyro")}
       </RecordButton>
       <RecordMoreMenu
         record={record}
@@ -53,6 +92,7 @@ export function RecordActions({ record, person, onAsk }) {
           />
         }
       />
+      {draft && <DraftButtons actions={draft} Icon={BarIcon} Primary={BarPrimary} />}
       {form.available && (
         <RecordButton
           icon={form.sign ? QuillWrite02Icon : Mail01Icon}

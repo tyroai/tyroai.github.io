@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react"
 import { fetchMarket, peekMarket } from "@/features/widgets/lib/market"
+import { isAsleep, onWake } from "@/lib/sleepMode"
 
 // Dakikada bir yoklanır; ağa çıkıp çıkmamaya `fetchMarket`in önbellek süresi karar verir (taze
 // veride 5 dk, güncellenemeyen veride 1 dk).
@@ -42,18 +43,23 @@ export function useMarketData() {
       clearTimeout(timer)
       if (settled(data)) heal = 0
       else if (heal < HEAL_MS.length) {
-        timer = setTimeout(() => fetchMarket({ force: true }).then(land), HEAL_MS[heal++])
+        // Uykudaki uygulama sormaz (`lib/sleepMode`); uyanınca `onWake` sorar.
+        timer = setTimeout(
+          () => !isAsleep() && fetchMarket({ force: true }).then(land),
+          HEAL_MS[heal++],
+        )
       }
     }
-    const tick = () => !document.hidden && fetchMarket().then(land)
+    // Dakikalık yoklama yalnız uyanıkken: sekme gizli ya da 15 dk dokunulmadıysa sormaz.
+    const tick = () => !isAsleep() && fetchMarket().then(land)
     fetchMarket().then(land)
     const id = setInterval(tick, TICK_MS)
-    document.addEventListener("visibilitychange", tick)
+    const offWake = onWake(tick)
     return () => {
       gone = true
       clearInterval(id)
       clearTimeout(timer)
-      document.removeEventListener("visibilitychange", tick)
+      offWake()
     }
   }, [apply])
 

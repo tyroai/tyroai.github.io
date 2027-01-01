@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from "react"
+import { useEffect, useLayoutEffect, useRef, useState } from "react"
 import Beach02Icon from "@hugeicons/core-free-icons/Beach02Icon"
 import Calendar03Icon from "@hugeicons/core-free-icons/Calendar03Icon"
 import CalendarAdd01Icon from "@hugeicons/core-free-icons/CalendarAdd01Icon"
@@ -10,6 +10,7 @@ import SunsetIcon from "@hugeicons/core-free-icons/SunsetIcon"
 import { agentOpenByName, useAgentAccess } from "@/hooks/useAgentAccess"
 import { useConfig } from "@/hooks/useConfig"
 import { useLocale } from "@/hooks/useLocale"
+import { markChatIntent } from "@/lib/chatIntent"
 import { usePromptTemplate } from "@/hooks/usePromptTemplate"
 import { setPendingAsk, requestOpenChat } from "@/lib/chatBus"
 import { isTemplate } from "@/lib/promptTemplates"
@@ -64,6 +65,11 @@ export function useAskBox({ briefCta, onNewChat, onCommand = null }) {
   const formRef = useRef(null)
   const draft = usePromptTemplate(formRef)
   const { tpl, setTpl } = draft
+  // Soru yazılmaya ya da şablon seçilmeye başlandı: Copilot konuşması şimdiden ısınsın (lib/chatIntent).
+  const asking = prompt.trim().length >= 2 || !!tpl
+  useEffect(() => {
+    if (asking) markChatIntent()
+  }, [asking])
   const chipOpen = useChipAccess()
 
   useLayoutEffect(() => {

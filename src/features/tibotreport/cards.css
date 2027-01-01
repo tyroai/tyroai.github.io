@@ -1,0 +1,170 @@
+/* tyroTicket kartları: bekleyen iş, ilerleme, adımlar. Kap kırılımları report.css sonunda. */
+/* Bekleyen iş */
+.trp-big {
+  font-size: 2.5rem;
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.035em;
+}
+.trp-backlog-top {
+  display: grid;
+  margin: 0.25rem -0.5rem 0;
+  border-radius: var(--radius-tile);
+  padding: 0.5rem;
+  text-align: start;
+  width: calc(100% + 1rem);
+}
+.trp-ages {
+  display: flex;
+  gap: 2px;
+  height: 12px;
+  margin-block: 0.75rem;
+}
+.trp-ages span {
+  flex-basis: 0;
+  min-width: 6px;
+  border-radius: 4px;
+}
+.trp-ages [data-age="week"],
+.trp-legend [data-age="week"]::before {
+  background: color-mix(in oklab, var(--tone-warn) 30%, var(--card));
+}
+.trp-ages [data-age="month"],
+.trp-legend [data-age="month"]::before {
+  background: color-mix(in oklab, var(--tone-warn) 62%, var(--card));
+}
+.trp-ages [data-age="old"],
+.trp-legend [data-age="old"]::before {
+  background: var(--tone-warn);
+}
+.trp-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  font-size: var(--text-footnote);
+  color: var(--trp-soft);
+}
+.trp-legend span::before {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-inline-end: 0.375rem;
+  border-radius: 3px;
+  content: "";
+}
+.trp-legend b {
+  font-weight: 600;
+  color: var(--foreground);
+}
+
+/* İşe yaradı mı */
+.trp-progress {
+  display: grid;
+  gap: 1.125rem;
+  margin-top: 1rem;
+}
+.trp-progress button {
+  display: grid;
+  width: 100%;
+  text-align: start;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.375rem 0.75rem;
+  align-items: center;
+}
+.trp-progress-numbers {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  font-size: var(--text-body);
+  font-variant-numeric: tabular-nums;
+  color: var(--trp-soft);
+}
+.trp-progress-numbers b {
+  font-weight: 600;
+  color: var(--foreground);
+}
+.trp-progress-track {
+  display: grid;
+  grid-column: 1 / -1;
+  gap: 2px;
+}
+.trp-progress-track span {
+  height: 5px;
+  min-width: 4px;
+  border-radius: 0 4px 4px 0;
+  background: var(--trp-off);
+}
+.trp-progress-track span + span {
+  background: var(--trp-on);
+}
+
+/* Adımlar */
+.trp-steps {
+  display: grid;
+  gap: var(--spacing-cards);
+}
+.trp-step {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  flex-direction: column;
+  align-items: flex-start;
+  border-radius: var(--radius-card);
+  background: color-mix(in oklab, var(--foreground) 3.5%, var(--card));
+  padding: var(--spacing-card);
+  text-align: start;
+  transition: background-color 160ms ease-out;
+}
+@media (hover: hover) {
+  .trp-step:hover {
+    background: color-mix(in oklab, var(--foreground) 6%, var(--card));
+  }
+}
+.trp-step-icon {
+  background: color-mix(in oklab, var(--brand-solid) 12%, transparent);
+  color: var(--brand-text);
+}
+.trp-step-title {
+  margin-top: 1rem;
+  font-size: var(--text-section-title);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.trp-step-where {
+  margin-top: 0.125rem;
+  font-size: var(--text-callout);
+  line-height: 1.35;
+  color: var(--trp-soft);
+}
+.trp-step-number {
+  display: grid;
+  margin-top: auto;
+  padding-top: 1.25rem;
+  font-size: var(--text-footnote);
+  color: var(--trp-soft);
+}
+.trp-step-number b {
+  font-size: 1.625rem;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+  color: var(--foreground);
+}
+
+.trp-foot {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin-top: var(--spacing-section);
+  font-size: var(--text-footnote);
+  color: var(--trp-soft);
+}
+
+/* Dokunmatikte alt satırın "i" düğmesi parmak boyunda. */
+@media (pointer: coarse) {
+  .trp-foot [data-info-tip] {
+    width: 44px;
+    height: 44px;
+    margin: -12px;
+  }
+}

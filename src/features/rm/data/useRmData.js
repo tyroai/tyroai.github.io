@@ -19,13 +19,6 @@ import { useRmText } from "./useRmText"
 
 // Geliştirmede (`?devauth=1`) Dataverse yok: anonim test planı okunur. Üretimde blok ölü kod.
 async function sourceEntry() {
-  if (import.meta.env.DEV && readDevAuthBypass()) {
-    const mod = await import("../../../../tests/fixtures/rm/plan-anon.json")
-    return {
-      meta: { id: "dev", etag: null, modifiedOn: new Date().toISOString(), modifiedBy: "Dev" },
-      doc: { format: "tyrorm", v: 1, source: { name: "plan-anon.json" }, plan: mod.default },
-    }
-  }
   return readPlan()
 }
 
@@ -60,9 +53,12 @@ export function useRmData() {
     try {
       await fetchEntry()
       setStatus("ready")
+      return true
     } catch (err) {
       setError(err)
       setStatus(getRmEntry() ? "ready" : "error")
+      // Yenile düğmesi onay işareti göstermesin: okuma düştü, eldeki plan yerinde.
+      return false
     }
   }, [])
 

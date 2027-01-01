@@ -1,4 +1,4 @@
-import { memo, useState } from "react"
+import { memo, useEffect, useState } from "react"
 import Building03Icon from "@hugeicons/core-free-icons/Building03Icon"
 import Note01Icon from "@hugeicons/core-free-icons/Note01Icon"
 import User03Icon from "@hugeicons/core-free-icons/User03Icon"
@@ -7,6 +7,7 @@ import { useIsMobile } from "@/hooks/use-mobile"
 import { useLocale } from "@/hooks/useLocale"
 import { titleOf } from "@/lib/expenseHead"
 import { companyOf, onBehalfText, ownerOf } from "@/features/selfservice/lib/expenseHeadView"
+import { useSelfServiceV2 } from "@/features/selfservice/v2/useSelfServiceV2"
 import { SelectCell, TitleCell } from "./expense/head/HeadCells"
 import { TITLE_MAX, titleCount } from "./expense/head/headTitle"
 import { HeadToggle } from "./expense/head/HeadToggle"
@@ -41,6 +42,12 @@ export const ExpenseHead = memo(function ExpenseHead({
   const [open, setOpen] = useState(false)
   const id = (name) => `${idBase}-head-${name}`
   const { self, ownCompany, ownerOptions, companyOptions, ownerNote } = useHeadOptions(owners)
+  // Self Servis v2: kategoriler yansıtma şirketinin ERP listesi. Şirket "Kendi şirketim" kaldıysa
+  // (kişinin kodu listemizde yok ya da henüz gelmedi) "own": görevli bordro şirketini kendisi bulur.
+  // `ownCompany` ekranda görünen ad, ERP'ye gönderilmez.
+  const setV2Company = useSelfServiceV2()?.setCompany
+  const v2Company = companyOf(head.company)?.code ?? "own"
+  useEffect(() => setV2Company?.(v2Company), [setV2Company, v2Company])
   // Telefonda fişin ekleme düğmeleri alt şeritte (`ReceiptFoot`): burada yalnız küçük resimler.
   const strip = receipts && (
     <ReceiptBar idBase={idBase} receipts={receipts} reading={reading} footer={mobile} />

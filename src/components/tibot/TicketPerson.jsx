@@ -4,7 +4,7 @@ import { useLocale } from "@/hooks/useLocale"
 
 /*
  * Talepteki kişiler basınca kişi kartını açar (`PersonPopover`: sohbet, e-posta, arama, toplantı).
- * Xurrent kişide adres yok; kart adı şirket dizininde arar (`personDirectory`, oturum önbelleği).
+ * Ticket kişide adres yok; kart adı şirket dizininde arar (`personDirectory`, oturum önbelleği).
  * Bulamazsa kart adı ve nedenini yine gösterir.
  */
 

@@ -12,6 +12,7 @@ import { WidgetEmpty } from "./WidgetEmpty"
 import { WidgetFrame } from "./WidgetFrame"
 import { PageBody, Pager } from "./paging/Pager"
 import { usePager } from "./paging/usePager"
+import { useCardRefresh } from "@/components/common/cardRefresh/cardRefresh"
 
 /**
  * Planner işlerim — ekip panolarında bana atanmış, bitmemiş işler (teslimi en
@@ -22,7 +23,9 @@ export function PlannerWidget({ className }) {
   const { t } = useLocale()
   const { accounts } = useMsal()
   const tenant = accounts[0]?.tenantId ?? ""
-  const res = useWidgetData("planner", fetchPlannerTasks)
+  // 30 dk: Planner işleri gün içinde yavaş değişir; anlık için kartın Yenile'si.
+  const res = useWidgetData("planner", fetchPlannerTasks, 30 * 60_000)
+  useCardRefresh(res.refresh)
   const done = usePlannerDone()
   const tasks = useMemo(
     () => (res.data?.tasks ?? []).filter((x) => !done.gone.has(x.id)),

@@ -9,7 +9,7 @@
  *   "*"          → herkes
  *   "admins"     → yalnız uygulama yöneticileri (Güvenlik › Yetkiler'de Yönetici işaretli;
  *                  `"appAdmins"` ile aynı), KATI `=== true`. Entra grubuna bakmaz.
- *   [ "upn", … ] → yalnız bu kullanıcılar
+ *   [ "upn", … ] → yalnız bu kullanıcılar; listede "admins" de varsa yöneticiler + bu kullanıcılar
  *
  * ⚠️ **LİSTE UPN İLE EŞLEŞİR, POSTA ADRESİYLE DEĞİL.** MSAL `username`i
  * UPN'dir; TYRO'de ikisi aynı şey değil (801 aktif kullanıcının 237'sinde
@@ -23,39 +23,10 @@
  * yüklenirken TDZ ile düşerdi.
  */
 
-/**
- * ÖNİZLEME EKİBİ — yeni bir sayfayı herkese açmadan önce görenler.
- *
- * İstek (2026-09-28): *"keşfet ve akışım sayfasını sadece cenk, pınar ve
- * hüseyin görsün şimdilik"*.
- *
- * ⚠️ Adresler TAHMİN DEĞİL: tyrotrader'ın doğrulanmış kütüğünden
- * (`src/access/people.ts`, üçü de `verified: true` ve Entra oid'leriyle).
- * Bir harf hatası kişiyi sessizce kapıda bırakır ve ekranda hiçbir iz
- * bırakmaz — eklerken aynı kütükten ya da dizinden doğrulanmalı.
- *
- * Genişletmek: bu listeye bir UPN. Herkese açmak: ilgili politikada
- * `audience: "*"` — liste başka bir sayfanın önizlemesi için yerinde kalır.
+/*
+ * Kişi listesi (`[ "upn", … ]`) yalnız geçici önizleme için: liste pakete düz metin girer ve
+ * herkes indirebilir. Kalıcı daraltma "admins" (Güvenlik › Yetkiler) ile yapılır.
  */
-export const PREVIEW_UPNS = Object.freeze([
-  "omer.gumus@tyrotech.example", // Ömer Gümüş
-  "ayse.demir@tyrotech.example", // Ayşe Demir
-  "emre.sahin@tyrotech.example", // Emre Şahin
-])
-
-/**
- * AKIŞIM'IN KİTLESİ — önizleme ekibi + Akışım'a ÖZEL eklenenler.
- *
- * İstek (2026-09-29): *"Akışım sayfasına Mert Aksoy'e de yetki verelim"* —
- * YALNIZ Akışım; Keşfet'in kitlesi (`PREVIEW_UPNS`) değişmedi. Ortak listeye
- * eklemek onu Keşfet'e (ve Keşfet'teki Etik Hattı'na) da sokardı.
- * ⚠️ Adres tyrotrader'ın doğrulanmış kütüğünden (`ibrahim-Aksoy`,
- * `verified: true`, oid 9668bf37-5f15-4503-89b3-280e5a5cbeae).
- */
-export const MYSPACE_UPNS = Object.freeze([
-  ...PREVIEW_UPNS,
-  "mert.aksoy@tyrotech.example", // Mert Aksoy
-])
 
 const norm = (v) =>
   String(v ?? "")
@@ -72,11 +43,15 @@ export function audienceAllows(audience, { upn, isAppAdmin } = {}) {
   // Güvenlik › Yetkiler'de "Yönetici" işaretli kişi; sorulamadıysa kapalı (fail-closed).
   if (audience === "admins" || audience === "appAdmins") return isAppAdmin === true
   if (Array.isArray(audience)) {
+    if (listsAdmins(audience) && isAppAdmin === true) return true
     const me = norm(upn)
-    return me !== "" && audience.some((a) => norm(a) === me)
+    return me !== "" && audience.some((a) => !isAdminWord(a) && norm(a) === me)
   }
   return false
 }
+
+const isAdminWord = (a) => a === "admins" || a === "appAdmins"
+const listsAdmins = (list) => list.some(isAdminWord)
 
 /**
  * Cevap HENÜZ verilemiyor mu. Yalnız `"admins"` kitlesinde ve üyelik sorusu
@@ -84,6 +59,9 @@ export function audienceAllows(audience, { upn, isAppAdmin } = {}) {
  * gelen bir yönetici cevap gelmeden sayfadan atılırdı. UPN listesi eşzamanlı
  * okunuyor, orada bekleme hiç olmuyor.
  */
-export function audiencePending(audience, { isAppAdmin } = {}) {
-  return (audience === "admins" || audience === "appAdmins") && isAppAdmin === undefined
+export function audiencePending(audience, { upn, isAppAdmin } = {}) {
+  if (isAppAdmin !== undefined) return false
+  if (audience === "admins" || audience === "appAdmins") return true
+  // Karma listede adı geçen kişi beklemez; geçmeyen yönetici cevabını bekler.
+  return Array.isArray(audience) && listsAdmins(audience) && !audienceAllows(audience, { upn })
 }

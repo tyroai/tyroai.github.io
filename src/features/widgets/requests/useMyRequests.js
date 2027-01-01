@@ -28,5 +28,5 @@ export function useMyRequests(now) {
       .map((kind) => ({ kind, at: loadDraft(kind)?.at ?? null }))
     return requestItems(data, { now: new Date(day), dismissed, drafts })
   }, [data, dismissed, kinds, day])
-  return { status: ss.status, items }
+  return { status: ss.status, items, refresh: ss.refresh }
 }

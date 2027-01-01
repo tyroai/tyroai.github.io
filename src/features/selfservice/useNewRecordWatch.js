@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { markRequestFound } from "@/lib/requestStatus"
 import { arrivals, watchDelay } from "@/features/selfservice/lib/selfServiceWatch"
+import { recordKey } from "@/lib/selfServiceModel"
 
 const NO_KEYS = new Set()
 const hidden = () => typeof document !== "undefined" && document.visibilityState === "hidden"
@@ -13,10 +14,14 @@ const hidden = () => typeof document !== "undefined" && document.visibilityState
  * - `newKeys`: İLK düğmedeki yüklemede olmayan kayıtlar — "Yeni" rozeti, sayfada kaldıkça durur.
  * - `arrived`: SON düğmeden sonra gelen, o düğmenin türünden kayıt; gelince yoklama biter.
  * - `stop()`: satırı kapatır ve yoklamayı bitirir; rozetler kalır.
+ * - Gelen kayıt sonradan listeden düşerse (taslak silindi) satır kapanır: "bekleniyor"a dönüp
+ *   yoklamayı yeniden başlatmaz.
+ * - `holding`: talep formu açık. Karşılaştırma formun açıldığı anki veriyle yapılır: v2 taslağı
+ *   form kapanmadan listeye düşer, kapanış anındaki veri onu "eski" sayardı (rozet çıkmazdı).
  *
  * Önbellek ve çıkış kuralı `useSelfService`te; burada yalnız `refresh()` çağrılır.
  */
-export function useNewRecordWatch({ data, refresh }) {
+export function useNewRecordWatch({ data, refresh, holding = false }) {
   // { id, kind, first, last, step, off } — first: ilk düğmedeki veri, last: son düğmedeki.
   const [watch, setWatch] = useState(null)
   const refreshRef = useRef(refresh)
@@ -24,15 +29,22 @@ export function useNewRecordWatch({ data, refresh }) {
     refreshRef.current = refresh
   })
 
+  const base = useRef(null)
+  useEffect(() => {
+    if (!holding) base.current = null
+    else if (!base.current) base.current = data
+  }, [holding, data])
+
   const start = useCallback(
     (kind) => {
+      const from = base.current ?? data
       // Veri hazır değilse karşılaştırılacak bir başlangıç yok: yoklama anlamsız.
-      if (!data) return
+      if (!from) return
       setWatch((w) => ({
         id: (w?.id ?? 0) + 1,
         kind,
-        first: w?.first ?? data,
-        last: data,
+        first: w?.first ?? from,
+        last: from,
         step: 0,
         off: false,
       }))
@@ -50,6 +62,11 @@ export function useNewRecordWatch({ data, refresh }) {
     [watch, data],
   )
 
+  // Gelen kayıt hatırlanır (çizim sırasında, efektsiz); silinip listeden düşünce gözcü biter.
+  const gotKey = arrived ? recordKey(arrived) : null
+  if (gotKey && watch && !watch.off && watch.got !== gotKey) setWatch({ ...watch, got: gotKey })
+  const vanished = Boolean(watch?.got && !gotKey)
+
   // Sohbetteki talep kartı "ERP'ye işlendi"ye geçer (`lib/requestStatus`).
   const kind = watch?.kind
   useEffect(() => {
@@ -58,7 +75,7 @@ export function useNewRecordWatch({ data, refresh }) {
 
   const id = watch?.id
   const step = watch?.step
-  const live = Boolean(watch && !watch.off && !arrived)
+  const live = Boolean(watch && !watch.off && !arrived && !vanished)
   useEffect(() => {
     const delay = live ? watchDelay(step) : null
     if (delay == null) return
@@ -90,5 +107,5 @@ export function useNewRecordWatch({ data, refresh }) {
     }
   }, [id, step, live])
 
-  return { active: Boolean(watch && !watch.off), arrived, newKeys, start, stop }
+  return { active: Boolean(watch && !watch.off && !vanished), arrived, newKeys, start, stop }
 }

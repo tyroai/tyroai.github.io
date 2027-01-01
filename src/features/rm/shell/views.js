@@ -5,7 +5,7 @@ import GridTableIcon from "@hugeicons/core-free-icons/GridTableIcon"
 import UserGroupIcon from "@hugeicons/core-free-icons/UserGroupIcon"
 import PresentationBarChart01Icon from "@hugeicons/core-free-icons/PresentationBarChart01Icon"
 import Settings02Icon from "@hugeicons/core-free-icons/Settings02Icon"
-import { RETURN_KEY, RM_PATH } from "@/lib/rm/paths"
+import { RM_PATH } from "@/lib/rm/paths"
 
 // tyroProject sayfaları. Menüde yalnız hazır sayfa görünür; sıra işin akışı: bak, bul, dengele, götür.
 // Portföy Genel Bakış'la açılır, projeler ve matris onu izler; kişiye bakanlar Ekip'te. Takip, Atama ve
@@ -58,15 +58,5 @@ export function lastView() {
     return window.localStorage.getItem(LAST_VIEW_KEY)
   } catch {
     return null
-  }
-}
-
-/** "← TYRO": bölüme gelinen sayfa (oturumda), yoksa Anasayfa. */
-export function returnPath() {
-  try {
-    const p = window.sessionStorage.getItem(RETURN_KEY)
-    return p && !p.startsWith(RM_PATH) ? p : "/myspace"
-  } catch {
-    return "/myspace"
   }
 }

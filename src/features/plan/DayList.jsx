@@ -353,13 +353,20 @@ export function DayList({ data, filter, query, act, failed, now, slot, onOpen, o
           </span>
           {!s.late && <span className="pl-list-sub">{dayLong(s.date, locale)}</span>}
         </h2>
-        {s.rows.length > 0 && <span className="pl-list-count">{countText(t, s.rows)}</span>}
+        {/* Sayı görünenleri sayar: filtreli günde başlık ile boş mesajı çelişmesin. */}
+        {s.shown.length > 0 && <span className="pl-list-count">{countText(t, s.shown)}</span>}
       </div>
       {s.shown.length === 0 ? (
         <div className="pl-empty">
           <HugeiconsIcon icon={Calendar03Icon} className="pl-empty-ico" aria-hidden="true" />
-          <p className="pl-empty-title">{t("plan.list.empty.title")}</p>
-          <p className="pl-empty-body">{t("plan.list.empty.body")}</p>
+          {filter === "all" || s.rows.length === 0 ? (
+            <>
+              <p className="pl-empty-title">{t("plan.list.empty.title")}</p>
+              <p className="pl-empty-body">{t("plan.list.empty.body")}</p>
+            </>
+          ) : (
+            <p className="pl-empty-title">{t(`plan.list.empty.${filter}`)}</p>
+          )}
         </div>
       ) : (
         <ol className="pl-rows">

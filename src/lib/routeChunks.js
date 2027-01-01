@@ -11,7 +11,12 @@ export const ROUTE_CHUNKS = {
   plan: named(() => import("@/features/plan/PlanPage"), "PlanPage"),
   find: named(() => import("@/features/feed/find/FindPage"), "FindPage"),
   selfservice: named(() => import("@/features/selfservice/SelfServicePage"), "SelfServicePage"),
+  selfservicev2: named(
+    () => import("@/features/selfservice/v2/SelfServiceV2Page"),
+    "SelfServiceV2Page",
+  ),
   tibot: named(() => import("@/features/selfservice/tibot/TibotPage"), "TibotPage"),
+  approvals: named(() => import("@/features/selfservice/approvals/ApprovalsPage"), "ApprovalsPage"),
   widgets: named(() => import("@/features/widgets/WidgetsPage"), "WidgetsPage"),
   dashboard: named(() => import("@/features/dashboard/AppLauncher"), "AppLauncher"),
   // Öneri kataloğu sohbetle aynı anda: şerit boş çizilip sonra açılınca ekran zıplıyordu.
@@ -28,6 +33,7 @@ export const ROUTE_CHUNKS = {
   "whats-new": named(() => import("@/features/changelog/WhatsNewPage"), "WhatsNewPage"),
   security: named(() => import("@/features/security/SecurityPage"), "SecurityPage"),
   rm: () => import("@/features/rm/RmSection"),
+  tyrotibot: () => import("@/features/tibotreport/TibotSection"),
 }
 
 const requested = new Set()

@@ -50,12 +50,16 @@ export function TyroBrandWord({ height: asked = 20, product, onDark = false, col
       viewBox={`${box.x} ${box.y} ${width} ${box.h}`}
       height={height}
       width={(height * width) / box.h}
-      className={`block shrink-0 overflow-visible ${className}`}
+      // Satır içi: g, j ve p'nin kuyruğu harf kutusunun altına iner, Tailwind'siz uygulamalarda da kesilmesin
+      style={{ display: "block", flexShrink: 0, overflow: "visible" }}
+      className={className}
       role="img"
       aria-label={product ? `tyro ${product}` : "tyro"}
       data-tyro-word={product ?? "tyro"}
     >
       <path d={TYR} fill={ink} />
+      {/* Koyu zeminde kürenin kenarı: temayı bilen taraf `--tyro-ring: inline` verir */}
+      <circle cx={orb.cx} cy={orb.cy} r={orb.r + 1.5} fill="none" stroke="#fff" strokeOpacity="0.62" strokeWidth="6" style={{ display: "var(--tyro-ring, none)" }} />
       <OrbGlyph cx={orb.cx} cy={orb.cy} r={orb.r} id={id} variant="obsidyen" />
       {word ? (
         <g

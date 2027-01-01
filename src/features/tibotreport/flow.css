@@ -1,0 +1,98 @@
+/* Gelen ve kapanan: fark çubukları ve altında iki sayı. */
+.trp-flow td {
+  background: none;
+}
+.trp-flow thead th {
+  min-width: 2.75rem;
+  text-align: center;
+  vertical-align: top;
+}
+.trp-flow thead i {
+  display: block;
+  font-style: normal;
+}
+.trp-flow tbody th {
+  width: 6rem;
+  min-width: 5.5rem;
+  font-size: var(--text-callout);
+  text-align: start;
+}
+.trp-flow td button:not(:disabled) {
+  background: color-mix(in oklab, var(--foreground) 4%, transparent);
+}
+.trp-flow td button {
+  min-height: 2.25rem;
+}
+.trp-matrix td > .trp-net {
+  position: relative;
+  display: block;
+  height: 7rem;
+  margin-block: 1.25rem;
+  border-radius: 0;
+}
+/* Sıfır çizgisi: hücreler arası boşlukta kopmasın. */
+.trp-net::before {
+  content: "";
+  position: absolute;
+  inset-inline: -1px;
+  top: var(--trp-zero);
+  height: 1px;
+  background: color-mix(in oklab, var(--foreground) 18%, transparent);
+}
+.trp-net i {
+  position: absolute;
+  left: 50%;
+  width: min(1.5rem, 60%);
+  transform: translateX(-50%);
+}
+.trp-net b {
+  position: absolute;
+  left: 50%;
+  top: calc(var(--trp-zero) - 1.125rem);
+  transform: translateX(-50%);
+  font-weight: 600;
+  line-height: 1;
+}
+[data-net="up"] .trp-net i {
+  bottom: calc(100% - var(--trp-zero));
+  border-radius: 4px 4px 0 0;
+  background: var(--tone-warn);
+}
+[data-net="up"] .trp-net b {
+  top: calc(var(--trp-zero) + 0.375rem);
+  color: var(--tone-warn-ink);
+}
+[data-net="down"] .trp-net i {
+  top: var(--trp-zero);
+  border-radius: 0 0 4px 4px;
+  background: var(--success);
+}
+[data-net="down"] .trp-net b {
+  color: var(--success-ink);
+}
+.trp-facts button {
+  display: grid;
+  padding: 0.625rem 1rem;
+  background: color-mix(in oklab, var(--foreground) 4%, transparent);
+  font-size: var(--text-footnote);
+  text-align: start;
+  color: var(--trp-soft);
+}
+.trp-facts button b {
+  font-size: var(--text-section-title);
+  font-weight: 600;
+  color: var(--foreground);
+}
+.trp-card > .trp-facts {
+  margin-top: 1rem;
+}
+@media (hover: hover) {
+  .trp-facts button:hover {
+    background: color-mix(in oklab, var(--foreground) 8%, transparent);
+  }
+}
+@media (pointer: coarse) {
+  .trp-flow td button {
+    min-height: 44px;
+  }
+}

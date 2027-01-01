@@ -7,8 +7,8 @@ import { ApproverPerson } from "./approver/ApproverPerson"
 /**
  * Talep formlarının (izin, masraf, avans) onay veren satırı: "Onay veren · Yönetici" etiketi, bağlı
  * olunan kişinin düğmesi (foto ya da baş harfler · ad · unvan; basınca kişi kartı); "Onay akışını ERP
- * belirler." etiketin ⓘ'sinde — ilk onay yöneticide, akışın gerisini ERP belirler. Yönetici Entra'dan
- * (`useMyManager`); bilinmiyorsa ya da henüz gelmediyse satır yok.
+ * belirler." etiketin ⓘ'sinde — ilk onay yöneticide, akışın gerisini ERP belirler. Yönetici ERP'den
+ * (`useManager`); bilinmiyorsa ya da henüz gelmediyse satır yok.
  */
 export function ApproverRow({ manager, className }) {
   const { t } = useLocale()

@@ -78,7 +78,7 @@ export function BriefWidget({ ctx, className }) {
       ) : (
         <>
           <div className="ds-tones">
-            <p className="mt-1.5 truncate text-[1rem] font-semibold leading-snug tracking-[-0.01em]">
+            <p className="brief-headline mt-1.5 truncate text-[1rem] font-semibold leading-snug tracking-[-0.01em]">
               {shortHeadline === headline ? (
                 headline
               ) : (

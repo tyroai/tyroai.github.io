@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react"
 import { useLocale } from "@/hooks/useLocale"
-import { useIsAppAdmin } from "@/hooks/useAuthorizations"
+import { useAppLock, useIsAppAdmin } from "@/hooks/useAuthorizations"
+import { useConfig } from "@/hooks/useConfig"
 import { loadChatSession } from "@/lib/chatSession"
 import {
   DAILY_BRIEF,
@@ -86,4 +87,17 @@ export function useDailyBriefCta(briefAgent) {
     : t("dashboard.hero.cta")
   const ask = brief ? (brief.already ? { navigateOnly: true } : brief) : undefined
   return { brief, label, ask }
+}
+
+/**
+ * Özetin sorulacağı asistan = sohbetin AÇACAĞI asistan (kilitli olmayan ilki). Panolar ve kenar
+ * çubuğunun "Sohbete devam et" düğmesi aynı kararı okur: rozet hazır özeti sayıyorsa düğme onu açar.
+ */
+export function useAppBriefCta() {
+  const { agents } = useConfig()
+  const lock = useAppLock()
+  const briefAgent = lock.ready
+    ? (agents.find((a) => !lock.isLocked(a.name)) ?? null)
+    : (agents[0] ?? null)
+  return useDailyBriefCta(briefAgent)
 }

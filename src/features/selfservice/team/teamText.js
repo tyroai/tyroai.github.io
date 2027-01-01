@@ -133,3 +133,11 @@ export const occasionLine = (o, t, locale) =>
 
 /** Bölümün kişi sayısı ekiptir: kişinin kendi satırı ("Sen") sayılmaz. */
 export const others = (rows) => rows.filter((r) => r.relation !== "self").length
+
+/** Türün filtredeki adı: "İncelemedeki izin", "Doğum günü" (`lib/timelineKinds`). */
+export const kindLabel = (kind, t) =>
+  t(
+    kind === "birthday" || kind === "anniversary"
+      ? `selfService.team.soon.${kind}`
+      : `selfService.team.timeline.legend.${kind}`,
+  )

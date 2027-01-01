@@ -6,7 +6,7 @@ import { onSessionClear } from "@/lib/sessionCache"
 
 const MIN = 3
 const WAIT_MS = 350
-const TTL_MS = 2 * 60_000
+const TTL_MS = 15 * 60_000
 
 // sorgu → { at, value } — başkasının belge adları; yalnız bellekte, çıkışta silinir.
 const cache = new Map()

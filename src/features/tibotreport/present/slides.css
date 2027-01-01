@@ -1,0 +1,493 @@
+/* Slayt ve tek sayfa. Bütün ölçüler `em`: 1em, kabın eninin yüzde biri. Aynı slayt perdede, küçük
+   önizlemede ve kâğıtta aynı oranla çizilir. */
+.trs-frame {
+  display: block;
+  container-type: inline-size;
+  width: 100%;
+}
+.trs-slide {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  aspect-ratio: 16 / 9;
+  padding: 4.5em 6em 2.75em;
+  background: var(--background);
+  font-size: 1cqw;
+  line-height: 1.35;
+  color: var(--foreground);
+}
+.trs-slide > header p {
+  font-size: 1.5em;
+  font-weight: 500;
+  color: var(--trp-soft);
+}
+.trs-slide > header h2 {
+  margin-top: 0.15em;
+  font-size: 3.6em;
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+.trs-body {
+  display: flex;
+  padding-block: 2.5em 1.5em;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2.5em;
+}
+.trs-slide > footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 2em;
+  font-size: 1.15em;
+  color: var(--trp-soft);
+}
+.trs-slide > footer > span {
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+}
+.trs-scope {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.1em 0.5em;
+}
+.trs-scope span + span::before {
+  content: "· ";
+}
+.trs-frame .trp-under {
+  font-size: 0.8em;
+}
+.trs-slide b,
+.trs-sheet b {
+  font-weight: 600;
+}
+.trs-slide .trp-delta,
+.trs-sheet .trp-delta {
+  gap: 0.25em;
+  min-height: 0;
+  padding: 0.15em 0.6em;
+  font-size: 1.35em;
+}
+.trs-slide .trp-delta svg,
+.trs-sheet .trp-delta svg {
+  width: 0.9em;
+  height: 0.9em;
+}
+.trs-icon {
+  display: grid;
+  place-items: center;
+  width: 3.4em;
+  height: 3.4em;
+  border-radius: 1em;
+  background: color-mix(in oklab, var(--trp-hue, var(--trp-off)) 16%, transparent);
+  color: color-mix(in oklab, var(--trp-hue, var(--foreground)) 62%, var(--foreground));
+}
+.trs-icon svg {
+  width: 1.7em;
+  height: 1.7em;
+}
+
+/* Kapak */
+.trs-cover {
+  position: relative;
+  display: flex;
+  max-width: 46em;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+}
+.trs-cover h2 {
+  font-size: 7.2em;
+  font-weight: 600;
+  line-height: 1.02;
+  letter-spacing: -0.04em;
+}
+.trs-cover > p {
+  margin-top: 0.7em;
+  font-size: 2.6em;
+  font-weight: 500;
+}
+.trs-cover > .trs-scope {
+  margin-top: 0.9em;
+  font-size: 1.5em;
+  font-weight: 400;
+  color: var(--trp-soft);
+}
+.trs-sky {
+  position: absolute;
+  inset-block: 9em 0;
+  inset-inline: 48% 0;
+  display: flex;
+  align-items: flex-end;
+  gap: 0.6em;
+  padding-inline-end: 6em;
+}
+.trs-sky > div {
+  display: flex;
+  overflow: hidden;
+  flex: 1;
+  flex-direction: column-reverse;
+  gap: 2px;
+  border-radius: 0.6em 0.6em 0 0;
+}
+.trs-sky span {
+  background: var(--trp-hue);
+}
+
+/* Büyük sayı ve aylar */
+.trs-golden {
+  display: grid;
+  grid-template-columns: 1fr 1.618fr;
+  align-items: end;
+  gap: 4em;
+}
+.trs-lead > b {
+  display: block;
+  font-size: 11em;
+  line-height: 0.95;
+  letter-spacing: -0.05em;
+}
+.trs-lead > span {
+  font-size: 2em;
+  color: var(--trp-soft);
+}
+.trs-lead > p {
+  margin-top: 1em;
+  font-size: 2em;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.trs-lead [data-tone="watch"] {
+  color: var(--tone-warn-ink);
+}
+.trs-lead [data-tone="good"] {
+  color: var(--success-ink);
+}
+.trs-bars,
+.trs-flow {
+  display: flex;
+  gap: 0.4em;
+}
+.trs-bars > div,
+.trs-flow > div {
+  display: flex;
+  min-width: 0;
+  flex: 1 1 0;
+  flex-direction: column;
+  align-items: center;
+}
+.trs-bar-track {
+  display: flex;
+  width: 72%;
+  height: 26em;
+  align-items: flex-end;
+}
+.trs-bar-track > span {
+  position: relative;
+  width: 100%;
+  min-height: 2px;
+  border-radius: 0.4em 0.4em 0 0;
+  background: var(--trp-off);
+}
+.trs-bars [data-on] .trs-bar-track > span {
+  background: var(--trp-on);
+}
+.trs-bar-track b {
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  padding-bottom: 0.2em;
+  transform: translateX(-50%);
+  font-size: 1.35em;
+}
+.trs-month {
+  margin-top: 0.6em;
+  font-size: 1.15em;
+  line-height: 1.25;
+  color: var(--trp-soft);
+}
+.trs-month i {
+  display: flex;
+  width: 0;
+  justify-content: center;
+  margin-inline: auto;
+  font-style: normal;
+}
+.trs-bars [data-on] .trs-month {
+  font-weight: 600;
+  color: var(--foreground);
+}
+
+/* Göstergeler */
+.trs-figures {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 3.5em 3em;
+}
+.trs-figures li {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  column-gap: 1.75em;
+}
+.trs-figures .trs-icon {
+  grid-row: 1 / 4;
+  background: color-mix(in oklab, var(--foreground) 6%, transparent);
+  width: 5em;
+  height: 5em;
+}
+.trs-figures .trs-icon svg {
+  width: 2.4em;
+  height: 2.4em;
+}
+.trs-figures li > b {
+  font-size: 4.4em;
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+}
+.trs-figures li > span:not(.trs-icon) {
+  font-size: 1.7em;
+  font-weight: 500;
+}
+.trs-figures small {
+  font-size: 1.4em;
+  color: var(--trp-soft);
+}
+.trs-figures [data-tone="watch"] .trs-icon {
+  background: var(--tone-warn-bg);
+  color: var(--tone-warn-ink);
+}
+.trs-figures [data-tone="good"] .trs-icon {
+  background: color-mix(in oklab, var(--success) 14%, transparent);
+  color: var(--success-ink);
+}
+
+/* Sıralı listeler */
+.trs-ranks,
+.trs-progress {
+  display: grid;
+  gap: 1.7em;
+}
+.trs-ranks li {
+  display: grid;
+  grid-template-columns: 29em 1fr 5em 6.5em;
+  align-items: center;
+  gap: 1.75em;
+}
+.trs-ranks li[data-topic] {
+  grid-template-columns: auto 20em 1fr 5em 6.5em;
+}
+.trs-rank-name,
+.trs-rank-name .trp-row-name {
+  font-size: 1em;
+  line-height: 1.3;
+}
+.trs-rank-name {
+  font-size: 1.85em;
+  font-weight: 500;
+}
+.trs-ranks li > b {
+  font-size: 2.1em;
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+.trs-ranks li > .trp-delta {
+  justify-self: end;
+}
+.trs-ranks small {
+  font-size: 1.4em;
+  text-align: end;
+  color: var(--trp-soft);
+}
+.trs-track {
+  display: flex;
+  height: 1.3em;
+  gap: 2px;
+}
+.trs-track > span {
+  border-radius: 0 0.4em 0.4em 0;
+  background: var(--trp-hue, var(--trp-on));
+}
+[data-old] .trs-track > span {
+  background: color-mix(in oklab, var(--tone-warn) 30%, var(--background));
+}
+[data-old] .trs-track > span:first-child {
+  background: var(--tone-warn);
+}
+
+/* Fark, yaş, iki sayı */
+.trs-facts {
+  display: flex;
+  gap: 5em;
+}
+.trs-facts dt {
+  font-size: 1.6em;
+  color: var(--trp-soft);
+}
+.trs-facts dd {
+  font-size: 4.4em;
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.035em;
+}
+.trs-net {
+  position: relative;
+  display: block;
+  width: calc(100% + 0.4em);
+  height: 16em;
+  margin-block: 2em 1.5em;
+}
+.trs-net::before {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  top: var(--trs-zero);
+  height: 1px;
+  background: color-mix(in oklab, var(--foreground) 18%, transparent);
+}
+.trs-net i {
+  position: absolute;
+  left: 20%;
+  width: 60%;
+}
+.trs-net b {
+  position: absolute;
+  top: calc(var(--trs-zero) - 1.4em);
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 1.35em;
+  line-height: 1;
+}
+[data-net="up"] .trs-net i {
+  bottom: calc(100% - var(--trs-zero));
+  border-radius: 0.4em 0.4em 0 0;
+  background: var(--tone-warn);
+}
+[data-net="up"] .trs-net b {
+  top: calc(var(--trs-zero) + 0.4em);
+  color: var(--tone-warn-ink);
+}
+[data-net="down"] .trs-net i {
+  top: var(--trs-zero);
+  border-radius: 0 0 0.4em 0.4em;
+  background: var(--success);
+}
+[data-net="down"] .trs-net b {
+  color: var(--success-ink);
+}
+.trs-ages > div {
+  display: flex;
+  height: 2em;
+  gap: 2px;
+}
+.trs-ages > div span {
+  min-width: 0.6em;
+  border-radius: 0.4em;
+}
+.trs-ages p {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25em 2em;
+  margin-top: 0.8em;
+  font-size: 1.6em;
+}
+.trs-ages p span::before {
+  content: "";
+  display: inline-block;
+  width: 0.7em;
+  height: 0.7em;
+  margin-inline-end: 0.5em;
+  border-radius: 0.2em;
+}
+.trs-ages [data-age] {
+  --trs-age: var(--tone-warn);
+}
+.trs-ages [data-age="week"] {
+  --trs-age: color-mix(in oklab, var(--tone-warn) 30%, var(--background));
+}
+.trs-ages [data-age="month"] {
+  --trs-age: color-mix(in oklab, var(--tone-warn) 62%, var(--background));
+}
+.trs-ages > div span,
+.trs-ages p span::before {
+  background: var(--trs-age);
+}
+
+/* İşe yaradı mı */
+.trs-progress li {
+  display: grid;
+  grid-template-columns: 17em 1fr 13em 6.5em;
+  align-items: center;
+  gap: 1.75em;
+}
+.trs-pair {
+  display: grid;
+  gap: 2px;
+}
+.trs-pair span {
+  height: 0.9em;
+  border-radius: 0 0.3em 0.3em 0;
+  background: var(--trp-off);
+}
+.trs-pair span + span {
+  background: var(--trp-on);
+}
+[data-tone="good"] .trs-pair span + span {
+  background: var(--success);
+}
+[data-tone="watch"] .trs-pair span + span {
+  background: var(--tone-warn);
+}
+.trs-move {
+  font-size: 1.85em;
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+.trs-progress .trp-delta {
+  justify-self: end;
+}
+
+/* Adımlar */
+.trs-steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(18em, 1fr));
+  gap: 1.75em;
+}
+.trs-steps li {
+  display: flex;
+  min-height: 24em;
+  flex-direction: column;
+  border-radius: 2em;
+  background: color-mix(in oklab, var(--foreground) 4%, transparent);
+  padding: 2em;
+}
+.trs-steps .trs-icon {
+  margin-bottom: 1.25em;
+  background: color-mix(in oklab, var(--trp-on) 14%, transparent);
+  color: color-mix(in oklab, var(--trp-on) 62%, var(--foreground));
+}
+.trs-steps small {
+  font-size: 1.3em;
+  color: var(--trp-soft);
+}
+.trs-steps strong {
+  margin-top: 0.15em;
+  font-size: 1.9em;
+  font-weight: 600;
+  line-height: 1.25;
+}
+.trs-steps p {
+  margin-top: 0.6em;
+  font-size: 1.45em;
+  line-height: 1.4;
+}
+.trs-steps li > b {
+  margin-top: auto;
+  padding-top: 0.5em;
+  font-size: 2.2em;
+  letter-spacing: -0.02em;
+}

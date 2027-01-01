@@ -217,3 +217,16 @@ body:has(.kd-nav) [data-slot="meeting-pill"] {
     bottom: calc(68px + env(safe-area-inset-bottom));
   }
 }
+
+/* Kürenin halka menüsü açıkken çubuk aşağı çekilir: yatay telefonda halkanın alt dilimini (TYRO'ya
+   anlat) örtmesin. */
+.kd-nav {
+  transition:
+    opacity 180ms cubic-bezier(0.23, 1, 0.32, 1),
+    translate 180ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+body:has(.kd-dial .in-ring:not([hidden], [data-closing])) .kd-nav {
+  opacity: 0;
+  translate: 0 16px;
+  pointer-events: none;
+}

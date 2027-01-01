@@ -10,7 +10,7 @@ export interface NavGroup {
 export const NAV_GROUPS: readonly NavGroup[] = [
   // Bul Keşfet'in altında (önce Keşfet'in sekmesiydi); İK ve talepler ikinci grup.
   { key: "nav.groupMain", ids: ["myspace", "feed", "find", "chat"] },
-  { key: "nav.groupHr", ids: ["selfservice", "tibot"] },
+  { key: "nav.groupHr", ids: ["selfservice", "approvals", "tibot"] },
   { key: "nav.groupPlan", ids: ["plan", "todo"] },
 ]
 

@@ -1,26 +1,22 @@
 import { HugeiconsIcon } from "@hugeicons/react"
 import BubbleChatSparkIcon from "@hugeicons/core-free-icons/BubbleChatSparkIcon"
 import Mic01Icon from "@hugeicons/core-free-icons/Mic01Icon"
-import PartyIcon from "@hugeicons/core-free-icons/PartyIcon"
 import Target02Icon from "@hugeicons/core-free-icons/Target02Icon"
 import TaskDaily01Icon from "@hugeicons/core-free-icons/TaskDaily01Icon"
 import { useRef, useState } from "react"
 import { LazyVoiceNote } from "@/components/voicenote/LazyVoiceNote"
 import { useLocale } from "@/hooks/useLocale"
-import { celebrateMessage, firstName, teamsChat } from "@/lib/celebrate"
-import { useCircleCelebrations } from "../../hooks/useCircleCelebrations"
 import { hhmm } from "../lib/dayModel"
 import { ConfirmCard } from "./ConfirmCard"
 
 /**
  * Hızlı eylem çipleri (TYRO'ya sor çubuğunun üstünde, cam kapsül): yalnız uygulamanın gerçekten
  * yaptığı işler — boş pencereye odak bloğu, sıradaki kalabalık toplantıya hazırlık, ekipten bugünkü
- * kutlama (Teams), günün özeti. İş yapan çip önce sorar (vizyon prototipinin varsayılanı "Önce
+ * günün özeti. İş yapan çip önce sorar (vizyon prototipinin varsayılanı "Önce
  * sor"): yerinde onay kartı açılır (`ConfirmCard`); sohbete giden çip doğrudan sohbete gider.
  */
 export function SuggestChips({ model, actions, env }) {
   const { t } = useLocale()
-  const colleagues = useCircleCelebrations()
   const [asking, setAsking] = useState(null)
   const [voice, setVoice] = useState(false)
   const row = useRef(null)
@@ -48,28 +44,6 @@ export function SuggestChips({ model, actions, env }) {
         label: t("kadran.chip.prep"),
         run: () => actions.ask(x.act.prompt),
       })
-  }
-  // Ekipten bugün doğum günü ya da iş yılı olan: Teams'te hazır tebrik mesajıyla sohbet (kişi
-  // kartının "Kutla"sıyla aynı mesaj).
-  const p = colleagues[0]
-  if (p?.mail) {
-    const name = firstName(p.name)
-    chips.push({
-      id: `cel:${p.mail}`,
-      icon: PartyIcon,
-      label: t("kadran.chip.celebrate", { name }),
-      confirm: {
-        title: t("kadran.chip.celebrate", { name }),
-        desc: t("kadran.confirm.cel.desc", { name }),
-        ok: t("kadran.confirm.cel.ok"),
-      },
-      run: () =>
-        window.open(
-          teamsChat(p.mail, celebrateMessage(t, { kind: p.kind, name, years: p.years })),
-          "_blank",
-          "noopener,noreferrer",
-        ),
-    })
   }
   // Hazır günlük özet bir soru metni değil, özet kaydıdır: sohbete Anasayfa çipiyle aynı yoldan
   // (`onNewChat`) gider; düz soru gibi bırakılırsa sohbet boş açılır.

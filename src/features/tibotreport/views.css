@@ -1,0 +1,101 @@
+/* Kayıtlı görünümler: araç düğmesi, pencere ve satırlar. */
+.trp-app {
+  letter-spacing: 0;
+  text-transform: none;
+}
+/* Başlık bölünmez: sığmazsa araçlar alt satıra iner. */
+@media (min-width: 641px) {
+  .trp-head > :first-child {
+    min-width: max-content;
+  }
+}
+.trp-views-button[data-on] svg path {
+  fill: currentColor;
+}
+.trp-views-box {
+  width: 21rem;
+}
+.trp-views {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+}
+.trp-view-what {
+  margin-bottom: 0.5rem;
+  font-size: var(--text-callout);
+  color: var(--trp-soft);
+  overflow-wrap: anywhere;
+}
+.trp-view-now {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: var(--text-body);
+  font-weight: 500;
+}
+.trp-view-now svg {
+  width: 1.125rem;
+  height: 1.125rem;
+  flex-shrink: 0;
+  color: var(--success-ink);
+}
+.trp-view-form {
+  display: flex;
+  width: 100%;
+  gap: 0.5rem;
+}
+.trp-view-form .trp-view-input {
+  height: var(--spacing-control);
+  min-width: 0;
+  flex: 1;
+  border-radius: var(--radius-tile);
+  padding-inline: 0.75rem;
+}
+.trp-view-note {
+  margin-top: 0.5rem;
+  font-size: var(--text-footnote);
+  color: var(--trp-soft);
+}
+.trp-views ul {
+  max-height: 19rem;
+  margin-inline: -0.5rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.trp-views li {
+  display: flex;
+  min-height: 3.25rem;
+  align-items: center;
+  border-radius: var(--radius-tile);
+  padding-inline: 0.5rem 0.25rem;
+}
+.trp-view-open {
+  display: grid;
+  min-width: 0;
+  min-height: 3.25rem;
+  flex: 1;
+  align-content: center;
+  text-align: start;
+}
+.trp-view-open b,
+.trp-view-open span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.trp-view-open b {
+  font-size: var(--text-body);
+  font-weight: 500;
+}
+.trp-view-open span {
+  font-size: var(--text-footnote);
+  color: var(--trp-soft);
+}
+.trp-views li[data-on] b {
+  font-weight: 600;
+}
+@media (hover: hover) {
+  .trp-views li:hover {
+    background: color-mix(in oklab, var(--foreground) 5%, transparent);
+  }
+}

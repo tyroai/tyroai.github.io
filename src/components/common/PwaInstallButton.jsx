@@ -28,7 +28,7 @@ export function PwaInstallButton({ className }) {
         exit={{ opacity: 0, y: 8 }}
         transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
         className={cn(
-          "group flex items-center justify-between gap-3 rounded-2xl border border-border bg-card p-5 text-left transition-all duration-200 hover:border-brand/40 hover:shadow-lg",
+          "group flex items-center justify-between gap-3 rounded-2xl border border-border bg-card p-5 text-left transition duration-200 hover:border-brand/40 hover:shadow-lg",
           className,
         )}
       >

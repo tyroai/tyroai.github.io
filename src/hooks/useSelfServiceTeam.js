@@ -8,12 +8,13 @@ import { isMsalConfigured } from "@/lib/msal"
 import { fetchTeamLeave } from "@/lib/selfServiceTeamApi"
 import { teamPeople } from "@/lib/selfServiceTeamQuery"
 import { createSessionCache } from "@/lib/sessionCache"
+import { warmTeamLeave } from "@/lib/teamLeaveWarm"
 import { worstTeam } from "@/dev/worstCase/team"
 
 /**
- * Ekibim'in TEK kancası (tarayıcı denemesinde bütünüyle sahtelenir). KAYNAK KURALI: ekip üyeleri
- * ve kimlikleri GRAPH'TAN — `useMyTeam` (yönetici, aynı yöneticiye bağlılar, bana bağlılar; her
- * üyede `relation`); fotoğraf ve varlık bileşende (`usePeoplePhotos`, `usePresence`). ERP'den
+ * Ekibim'in TEK kancası (tarayıcı denemesinde bütünüyle sahtelenir). KAYNAK KURALI: ekipte kimin
+ * olduğu ERP'den, kimlik bilgileri Graph'tan — `useMyTeam` (yönetici, aynı yöneticiye bağlılar,
+ * bana bağlılar; her üyede `relation`); fotoğraf ve varlık bileşende (`usePeoplePhotos`, `usePresence`). ERP'den
  * YALNIZ izin bakiyesi (yalnız bana bağlılar) ve izinler (`fetchTeamLeave`; bana bağlı olmayanın
  * izni türsüz) — görevli kullanılan kişide görevliden, ötekinde kişinin kendi oturumuyla; ekibin
  * masrafı ve avansı okunmaz. Yöneticinin test görünümü (`asUpn`) doğrudan yolda. Yalnız Ekibim
@@ -27,11 +28,12 @@ import { worstTeam } from "@/dev/worstCase/team"
  * "none" (ekip yok); `detail`/`errors` düşenin neden kodu. `refresh` okunamayan Graph parçasını da yeniden sorar; `connect` belirteci
  * tıklamaya bağlı onayla ister.
  *
- * ⚠️ ERP cevabı YALNIZ BELLEKTE (5 dk taze) ve çıkışta düşer (`lib/sessionCache`): iş
+ * ⚠️ ERP cevabı YALNIZ BELLEKTE (60 dk taze) ve çıkışta düşer (`lib/sessionCache`): iş
  * arkadaşlarının izinleri kişisel veri. Anahtar üyelerin ilişkisini
  * de taşır: ilişki değişirse (ör. ekip arkadaşı bana bağlandı) cevap yeniden sorulur.
  */
-const cache = createSessionCache({ ttlMs: 5 * 60 * 1000, name: "selfServiceTeam" })
+// 60 dk (kendi kayıtlarınla aynı): ekip izinleri ERP görevlisinden; anlık için Yenile.
+const cache = createSessionCache({ ttlMs: 60 * 60 * 1000, name: "selfServiceTeam" })
 
 const LOADING = { status: "loading", members: {}, failed: [] }
 const NONE = { status: "none", members: {}, failed: [] }
@@ -40,12 +42,12 @@ export function clearSelfServiceTeamCache() {
   cache.clear()
 }
 
-function load(key, people, { force = false, interactive = false, direct = false } = {}) {
+function load(key, people, { force = false, interactive = false, direct = false, owner } = {}) {
   if (!force && cache.has(key)) return Promise.resolve(cache.get(key))
   return cache.dedupe(
     key,
     (commit) =>
-      fetchTeamLeave(people, { interactive, direct })
+      fetchTeamLeave(people, { interactive, direct, owner: force ? undefined : owner })
         .then((res) => ({ ...res, updatedAt: Date.now() }))
         .catch((err) => ({
           status: err?.kind === "denied" ? "denied" : "error",
@@ -84,14 +86,23 @@ export function useSelfServiceTeam(enabled = true, requestedAs = null) {
   const [state, setState] = useState(null) // { key, value }
   const [busy, setBusy] = useState(false)
 
+  // Ekip listesi yoldayken izinler de istenir; liste gelince `load` aynı cevabı kullanır.
+  const owner = account?.homeAccountId
+  const waiting = enabled && signedIn && !requestedAs && team.status === "loading"
+  useEffect(() => {
+    if (waiting) warmTeamLeave(owner)
+  }, [waiting, owner])
+
   useEffect(() => {
     if (!enabled || !key) return undefined
     let alive = true
-    load(key, input, { direct: Boolean(asUpn) }).then((value) => alive && setState({ key, value }))
+    load(key, input, { direct: Boolean(asUpn), owner }).then(
+      (value) => alive && setState({ key, value }),
+    )
     return () => {
       alive = false
     }
-  }, [enabled, key, input, asUpn])
+  }, [enabled, key, input, asUpn, owner])
 
   // Yenile ve Bağlan: kullanıcının eylemi (ilk yükleme `leave.status` "loading" ile görünür).
   const run = useCallback(

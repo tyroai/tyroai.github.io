@@ -19,6 +19,7 @@ import { WeekSelect } from "./RhythmWeek"
 import { rhythmWeeks } from "./lib/rhythmWeeks"
 import { compactHours, formatHM } from "./rhythmFormat"
 import { useRhythmTips } from "./hooks/useRhythmTips"
+import { useFitLevel } from "./hooks/useFitLevel"
 import "./rhythm.css"
 
 /* ─── Toplantı ritmin ───────────────────────────────────────────────── */
@@ -94,6 +95,8 @@ function RhythmFull({ cal, load, now, className }) {
   const weekdayLong = getDateTimeFormat(locale, OPTS_WEEKDAY_LONG)
   const todayKey = new Date(now).toDateString()
   const ready = cal.status === STATUS.ready
+  // Kısa kartta (ekran yüksekliği, yazı tipi) gövde kademe kademe sıkılaşır: rhythm.css.
+  const fitRef = useFitLevel(4)
 
   return (
     <Card
@@ -207,8 +210,11 @@ function RhythmFull({ cal, load, now, className }) {
         // ⚠️ Eşik 19rem (kartın İÇ genişliği): 1440px'te iki sütunluk kart
         // ~357px; daha büyük bir eşik onu alt alta düzene düşürür ve sayı ile
         // çubuklar arasında ~120px'lik boşluk açılır.
-        <div className="rhythm-body mt-3 grid flex-1 gap-5 @[19rem]/rhythm:grid-cols-[auto_minmax(0,1fr)] @[19rem]/rhythm:gap-7">
-          <div className="flex flex-col">
+        <div
+          ref={fitRef}
+          className="rhythm-body mt-3 grid min-h-0 flex-1 gap-5 @[19rem]/rhythm:grid-cols-[auto_minmax(0,1fr)] @[19rem]/rhythm:gap-7"
+        >
+          <div data-fit-box className="rhythm-left flex min-h-0 flex-col overflow-hidden">
             <div className="flex items-baseline gap-1 tabular-nums">
               <span className="rhythm-num text-[2.25rem] font-medium leading-none tracking-[-0.03em]">
                 {h}
@@ -224,20 +230,20 @@ function RhythmFull({ cal, load, now, className }) {
               </span>
             </div>
             {/* Gelecek hafta HENÜZ geçmedi: "toplantıda geçti" yerine "planlandı". */}
-            <p className="mt-1.5 text-[0.75rem] text-muted-foreground">
+            <p className="rhythm-cap mt-1.5 text-[0.75rem] text-muted-foreground">
               {t(effWeek === "next" ? "myspace.rhythm.captionNext" : "myspace.rhythm.caption")}
             </p>
-            <p className="mt-1 text-[0.75rem] tabular-nums text-muted-foreground">
+            <p className="rhythm-stats mt-1 text-[0.75rem] tabular-nums text-muted-foreground">
               {countText(stats.count)}
               {stats.focusMinutes != null && (
-                <span className="block">
+                <span className="rhythm-stat block">
                   {t("myspace.rhythm.focusFree", {
                     time: compactHours(stats.focusMinutes, t, locale),
                   })}
                 </span>
               )}
               {stats.afterHours > 0 && (
-                <span className="block text-amber-700 dark:text-amber-400">
+                <span className="rhythm-stat block text-amber-700 dark:text-amber-400">
                   {t("myspace.rhythm.afterHours", { n: stats.afterHours })}
                 </span>
               )}
@@ -246,9 +252,9 @@ function RhythmFull({ cal, load, now, className }) {
               <div className="rhythm-busiest mt-auto flex items-center gap-2.5 pt-4">
                 <span
                   aria-hidden="true"
-                  className="h-8 w-1 shrink-0 rounded-full bg-gradient-to-b from-brand-from via-brand-via to-brand-to"
+                  className="rhythm-busiest-bar h-8 w-1 shrink-0 rounded-full bg-gradient-to-b from-brand-from via-brand-via to-brand-to"
                 />
-                <div className="min-w-0">
+                <div className="rhythm-busiest-text min-w-0">
                   <p className="text-[0.8125rem] font-medium leading-tight">
                     {t("myspace.rhythm.busiest")}
                   </p>

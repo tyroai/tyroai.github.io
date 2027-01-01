@@ -1,13 +1,12 @@
 import { useId, useRef, useState } from "react"
 import { LayoutGroup, motion, useReducedMotion } from "motion/react"
 import { HugeiconsIcon } from "@hugeicons/react"
+import Briefcase01Icon from "@hugeicons/core-free-icons/Briefcase01Icon"
 import AirplaneTakeOff01Icon from "@hugeicons/core-free-icons/AirplaneTakeOff01Icon"
 import Add01Icon from "@hugeicons/core-free-icons/Add01Icon"
 import ArrowDown01Icon from "@hugeicons/core-free-icons/ArrowDown01Icon"
-import Calendar03Icon from "@hugeicons/core-free-icons/Calendar03Icon"
 import Layers01Icon from "@hugeicons/core-free-icons/Layers01Icon"
 import Moon02Icon from "@hugeicons/core-free-icons/Moon02Icon"
-import Sun03Icon from "@hugeicons/core-free-icons/Sun03Icon"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -24,8 +23,7 @@ import { SceneNew } from "./SceneNew"
 import "./sceneStrip.css"
 
 const ICONS = {
-  morning: Sun03Icon,
-  day: Calendar03Icon,
+  day: Briefcase01Icon,
   evening: Moon02Icon,
   travel: AirplaneTakeOff01Icon,
 }

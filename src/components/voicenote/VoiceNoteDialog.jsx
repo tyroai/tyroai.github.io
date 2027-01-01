@@ -94,11 +94,13 @@ function Body({ flow, idBase }) {
       <NoteCapture flow={flow} idBase={idBase} />
       {flow.failed && (
         <div className="vn-alert" role="alert">
-          <span>{t("voiceNote.failed")}</span>
+          <span>{t(flow.failed === "denied" ? "voiceNote.denied" : "voiceNote.failed")}</span>
           <span className="vn-alert-acts">
-            <button type="button" className="vn-link" onClick={flow.read}>
-              {t("voiceNote.retry")}
-            </button>
+            {flow.failed !== "denied" && (
+              <button type="button" className="vn-link" onClick={flow.read}>
+                {t("voiceNote.retry")}
+              </button>
+            )}
             <button type="button" className="vn-link" onClick={flow.asWhole}>
               {t("voiceNote.asWhole")}
             </button>

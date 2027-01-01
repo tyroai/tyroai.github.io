@@ -3,6 +3,7 @@ import { HugeiconsIcon } from "@hugeicons/react"
 import { motion, useReducedMotion } from "motion/react"
 import { useLocale } from "@/hooks/useLocale"
 import { cn } from "@/lib/utils"
+import { CardRefreshScope } from "@/components/common/cardRefresh/CardRefreshScope"
 import { HeaderCardHandle } from "./HeaderCardHandle"
 import { headerLookOf, headerTitleKey } from "./headerStore"
 import { setStackTop, useStackTop } from "./stackTop"
@@ -104,8 +105,10 @@ export function StackPanel({ items, looks, className }) {
           transition={{ duration: 0.22, ease: [0.2, 0, 0, 1] }}
           className="group/stack relative"
         >
-          <WidgetPanel id={id} look={headerLookOf(looks, id)} />
-          <HeaderCardHandle id={id} look={headerLookOf(looks, id)} />
+          <CardRefreshScope>
+            <WidgetPanel id={id} look={headerLookOf(looks, id)} />
+            <HeaderCardHandle id={id} look={headerLookOf(looks, id)} />
+          </CardRefreshScope>
         </motion.div>
       </div>
     </div>

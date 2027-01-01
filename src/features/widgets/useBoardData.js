@@ -1,8 +1,6 @@
 import { useMemo } from "react"
 import { useRmAccess } from "@/features/rm/data/useRmAccess"
-import { useAppLock } from "@/hooks/useAuthorizations"
-import { useConfig } from "@/hooks/useConfig"
-import { useDailyBriefCta } from "@/hooks/useDailyBriefCta"
+import { useAppBriefCta } from "@/hooks/useDailyBriefCta"
 import { CATALOG, widgetAvailable } from "./layout"
 
 /**
@@ -11,15 +9,8 @@ import { CATALOG, widgetAvailable } from "./layout"
  * dosyanın asistan ve yetki kancalarını paketine çekmesin).
  */
 
-/** Özetin sorulacağı asistan = sohbetin AÇACAĞI asistan (kilitli olmayan ilki). */
-export function useBoardBriefCta() {
-  const { agents } = useConfig()
-  const lock = useAppLock()
-  const briefAgent = lock.ready
-    ? (agents.find((a) => !lock.isLocked(a.name)) ?? null)
-    : (agents[0] ?? null)
-  return useDailyBriefCta(briefAgent)
-}
+/** Özetin sorulacağı asistan: kenar çubuğuyla ortak karar (`hooks/useDailyBriefCta`). */
+export const useBoardBriefCta = useAppBriefCta
 
 /** Kişiye açık widget kimlikleri (katalogdan, `widgetAvailable`). */
 export function useAvailableWidgets(pageAccess) {

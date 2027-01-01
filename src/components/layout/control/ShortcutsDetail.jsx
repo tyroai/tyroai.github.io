@@ -20,7 +20,7 @@ const hostOf = (url) => {
 
 /**
  * Kısayolların ayrıntısı: şeride sığmayanlar (varsa, dokununca çalışır) ve kişinin kendi
- * bağlantıları (en çok dört; ERP, Xurrent portalı …) — listede kaldır, altta ad + adresle ekle.
+ * bağlantıları (en çok dört; ERP, Ticket portalı …) — listede kaldır, altta ad + adresle ekle.
  * Yalnız https; adres doğrulanır, hata alanın altında. Bu tarayıcıda saklanır (`tyro-control-v1`).
  */
 export function ShortcutsDetail() {

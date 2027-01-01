@@ -88,7 +88,7 @@ export function LauncherCard({
           // Telefonda kalp HEP görünür ve sağ üst köşede; kısa kartta ortalı
           // oka biniyordu (ölçüldü, 390px). Ok onun sütunundan çekilir.
           !locked && onToggleFavorite && "max-md:pr-11",
-          "transition-all duration-200",
+          "transition duration-200",
           // Kilitli kart SİLİK, renksiz değil: marka rengi app'in kimliği,
           // onu düşürmek kartı tanınmaz yapıyordu. Tek kademe opaklık +
           // kesikli kenarlık farkı zaten anlatıyor.

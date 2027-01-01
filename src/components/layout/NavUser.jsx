@@ -14,6 +14,7 @@ import { useIsAppAdmin, useOpenRequestCount } from "@/hooks/useAuthorizations"
 import { useLocale } from "@/hooks/useLocale"
 import { useMe } from "@/hooks/useMe"
 import { useMyProfileDetails } from "@/hooks/useMyProfileDetails"
+import { usePageAccess } from "@/hooks/usePageAccess"
 import { useSignOut } from "@/hooks/useSignOut"
 import { cn } from "@/lib/utils"
 import { UserButtonText } from "./user-menu/UserButtonText"
@@ -46,6 +47,8 @@ export function NavUser({ unreadChangelog = 0 }) {
       ? "/security?tab=requests"
       : "/security"
     : null
+  // Self Servis (DV): Dataverse yolunun kıyas sayfası, yalnız yöneticilere (menüde, sidebar'da değil).
+  const selfServiceDv = usePageAccess().selfServiceDv === true
   const navigateTo = useNavigate()
   // Telefonda çekmece de kapanır; aynı sayfa seçilince rota değişmez, Sidebar'ın kuralı tetiklenmez.
   const navigate = (to) => {
@@ -109,6 +112,7 @@ export function NavUser({ unreadChangelog = 0 }) {
             me={me}
             isAdmin={isAdmin}
             securityTo={securityTo}
+            selfServiceDv={selfServiceDv}
             openRequests={openRequests}
             unreadChangelog={unreadChangelog}
             navigate={navigate}

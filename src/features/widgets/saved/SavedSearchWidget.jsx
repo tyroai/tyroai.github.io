@@ -25,6 +25,7 @@ import { WidgetOverlay } from "../WidgetOverlay"
 import { SavedEditor } from "./SavedEditor"
 import { SavedPinForm } from "./SavedPinForm"
 import { useSavedSearches } from "./useSavedSearches"
+import { useCardRefresh } from "@/components/common/cardRefresh/cardRefresh"
 
 const FILES_TAB = "/find"
 
@@ -95,8 +96,12 @@ export default function SavedSearchWidget({ className }) {
   const since = (s) => (s ? (visit.get(s.id) ?? s.seen) : 0)
   const activeSince = since(active)
   const otherSince = since(other)
-  const res = useFilesSearch(active ? searchParams(active.q) : null, { firstPage: SEARCH_PAGE })
-  const otherRes = useFilesSearch(other ? searchParams(other.q) : null, { firstPage: SEARCH_PAGE })
+  // ••• › Yenile: iki kayıtlı arama bellek atlanarak yeniden sorulur (sayaç `useFilesSearch`e).
+  const [nonce, setNonce] = useState(0)
+  useCardRefresh(() => setNonce((n) => n + 1))
+  const opts = { firstPage: SEARCH_PAGE, nonce }
+  const res = useFilesSearch(active ? searchParams(active.q) : null, opts)
+  const otherRes = useFilesSearch(other ? searchParams(other.q) : null, opts)
   const ready = res.status === STATUS.ready
   const rows = useMemo(
     () => (ready ? savedRows(res.items, { seen: activeSince, me }) : []),

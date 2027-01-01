@@ -1,0 +1,355 @@
+/* tyroTicket — tek renk (palet) + nötr; iyi yeşil, dikkat turuncu. Düzen kap enine göre. */
+.trp-root {
+  container: trp / inline-size;
+  --trp-on: var(--brand-solid);
+  --trp-off: color-mix(in oklab, var(--foreground) 13%, transparent);
+  --trp-line: color-mix(in oklab, var(--foreground) 8%, transparent);
+  --trp-soft: color-mix(in oklab, var(--muted-foreground) 76%, var(--foreground));
+  --trp-ease: cubic-bezier(0.23, 1, 0.32, 1);
+}
+.trp-root button:focus-visible,
+.trp-bar:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px color-mix(in oklab, var(--brand-text) 45%, transparent);
+}
+
+/* Bölüm */
+.trp-section {
+  margin-top: calc(var(--spacing-section) * 1.5);
+}
+.trp-view > .trp-section:first-child {
+  margin-top: calc(var(--spacing-header) * 1.5);
+}
+.trp-section > header {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+.trp-ring {
+  position: relative;
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 4rem;
+  height: 4rem;
+}
+.trp-ring svg {
+  position: absolute;
+  inset: 0;
+  transform: rotate(-90deg);
+}
+.trp-ring circle {
+  fill: none;
+  stroke: var(--trp-line);
+  stroke-width: 3.5;
+}
+.trp-ring circle + circle {
+  stroke: var(--trp-on);
+  stroke-linecap: round;
+  transition: stroke-dasharray 280ms var(--trp-ease);
+}
+.trp-ring[data-tone="watch"] circle + circle {
+  stroke: var(--tone-warn);
+}
+.trp-ring[data-size="large"] {
+  width: 7rem;
+  height: 7rem;
+  margin-bottom: 1rem;
+}
+.trp-ring[data-size="large"] circle {
+  stroke-width: 2.5;
+}
+.trp-ring svg {
+  width: 100%;
+  height: 100%;
+}
+.trp-ring b svg {
+  position: static;
+  width: 2rem;
+  height: 2rem;
+  transform: none;
+  color: var(--trp-on);
+}
+.trp-ring b {
+  font-size: var(--text-callout);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.trp-section h2 {
+  font-size: 1.375rem;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+}
+.trp-section > header p {
+  margin-top: 0.125rem;
+  line-height: 1.35;
+  font-size: var(--text-callout);
+  color: var(--trp-soft);
+}
+.trp-pair {
+  display: grid;
+  gap: var(--spacing-cards);
+}
+.trp-pair > :only-child {
+  grid-column: 1 / -1;
+}
+.trp-card {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  border-radius: var(--radius-card);
+  background: var(--card);
+  box-shadow: inset 0 0 0 1px var(--trp-line);
+  padding: var(--spacing-card);
+}
+.trp-card-title {
+  font-size: var(--text-card-title);
+  font-weight: 600;
+  letter-spacing: -0.005em;
+}
+
+/* Satırlar */
+.trp-rows {
+  margin: 0.5rem -0.5rem 0;
+}
+.trp-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 3rem;
+  border-radius: var(--radius-tile);
+  padding: 0.375rem 0.5rem;
+  text-align: start;
+}
+.trp-row-main {
+  display: grid;
+  min-width: 0;
+  flex: 1;
+  gap: 0.375rem;
+}
+.trp-row-name {
+  overflow-wrap: anywhere;
+  font-size: var(--text-body);
+  font-weight: 500;
+  line-height: 1.3;
+}
+.trp-under {
+  font-size: var(--text-footnote);
+  font-weight: 400;
+  color: var(--trp-soft);
+}
+/* Dar satır başlığında yer adı ortadan bölünmesin: alt satırda. */
+.trp-matrix .trp-under {
+  display: block;
+}
+.trp-row-track {
+  display: block;
+  height: 6px;
+}
+.trp-row-track span {
+  display: block;
+  height: 100%;
+  min-width: 4px;
+  border-radius: 0 4px 4px 0;
+  background: var(--trp-on);
+  transition: width 220ms var(--trp-ease);
+}
+.trp-row-count {
+  font-size: var(--text-body);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.trp-row-delta {
+  display: flex;
+  justify-content: flex-end;
+  width: 4rem;
+}
+/* Karşılaştırma yoksa sayı sağ kenara oturur. */
+.trp-row-delta:empty {
+  display: none;
+}
+.trp-delta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.125rem;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--foreground) 6%, transparent);
+  padding: 0.125rem 0.5rem;
+  font-size: var(--text-footnote);
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--trp-soft);
+  white-space: nowrap;
+}
+.trp-delta svg {
+  width: 0.75rem;
+  height: 0.75rem;
+}
+.trp-delta[data-tone="good"] {
+  background: color-mix(in oklab, var(--success) 14%, transparent);
+  color: var(--success-ink);
+}
+.trp-delta[data-tone="watch"] {
+  background: var(--tone-warn-bg);
+  color: var(--tone-warn-ink);
+}
+.trp-more {
+  align-self: flex-start;
+  margin-inline-start: -0.75rem;
+  margin-top: 0.5rem;
+}
+
+/* Ayrıntı */
+.trp-sheet-title {
+  flex-shrink: 0;
+  padding: 1.25rem 4rem 0.75rem 1.5rem;
+  font-size: var(--text-section-title);
+  font-weight: 600;
+  line-height: 1.3;
+}
+.trp-sheet-body {
+  min-height: 0;
+  flex: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0 1.5rem 2rem;
+}
+.trp-back {
+  margin-bottom: 0.75rem;
+}
+.trp-back svg:dir(rtl) {
+  transform: scaleX(-1);
+}
+.trp-detail {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem;
+}
+.trp-detail-lead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+.trp-detail-note {
+  font-size: var(--text-callout);
+  line-height: 1.45;
+  color: var(--trp-soft);
+}
+.trp-detail .trp-bar-track {
+  height: 6.5rem;
+}
+.trp-facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1px;
+  overflow: hidden;
+  border-radius: var(--radius-card);
+}
+.trp-facts div {
+  background: color-mix(in oklab, var(--foreground) 4%, transparent);
+  padding: 0.75rem 1rem;
+}
+.trp-facts dt {
+  font-size: var(--text-footnote);
+  color: var(--trp-soft);
+}
+.trp-facts dd {
+  font-size: var(--text-section-title);
+  font-weight: 600;
+}
+
+/* Veri henüz yok */
+.trp-empty {
+  display: grid;
+  justify-items: center;
+  gap: 0.5rem;
+  padding-block: 6rem;
+  text-align: center;
+}
+.trp-empty h2 {
+  font-size: var(--text-card-title);
+  font-weight: 600;
+}
+.trp-empty p {
+  margin-bottom: 0.5rem;
+  font-size: var(--text-footnote);
+  color: var(--trp-soft);
+}
+
+@container trp (min-width: 30rem) {
+  .trp-figures {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .trp-steps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .trp-steps > :last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}
+@container trp (min-width: 52rem) {
+  .trp-stage-top {
+    grid-template-columns: minmax(16rem, 0.8fr) 2fr;
+    align-items: end;
+  }
+  .trp-hero {
+    padding-bottom: 1.75rem;
+  }
+  .trp-pair {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@container trp (min-width: 64rem) {
+  .trp-figures {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .trp-steps {
+    grid-template-columns: repeat(var(--trp-steps), minmax(0, 1fr));
+  }
+  .trp-steps > :last-child:nth-child(odd) {
+    grid-column: auto;
+  }
+}
+@container trp (max-width: 26rem) {
+  .trp-detail .trp-bar:nth-last-child(n + 13) {
+    display: none;
+  }
+}
+@container trp (max-width: 44rem) {
+  /* Başlığın araç kabı içeriği kadar genişler, yüzde ona göre taşar: ölçü sayfanın eni. */
+  .trp-tools {
+    width: 100cqw;
+  }
+  .trp-period {
+    flex: 1;
+  }
+}
+@container trp (max-width: 33.49rem) {
+  .trp-stage {
+    margin-inline: -0.25rem;
+    padding: 1.25rem;
+  }
+  .trp-hero-number {
+    font-size: 3.75rem;
+  }
+  /* Dar kapta son on iki ay: çubuk parmakla seçilir kalsın. */
+  @media not (pointer: coarse) {
+    .trp-stage .trp-bar:nth-last-child(n + 13) {
+      display: none;
+    }
+  }
+  .trp-bar-track {
+    height: 7.5rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .trp-bar-fill,
+  .trp-row-track span,
+  .trp-ring circle + circle {
+    transition: none;
+  }
+}

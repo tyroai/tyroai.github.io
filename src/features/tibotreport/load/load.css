@@ -1,0 +1,221 @@
+/* tyroTicket yükleme sahnesi: iki temada da gece; renkler paletten ve konu renklerinden. */
+.trl {
+  --foreground: white;
+  --card: color-mix(in oklab, var(--brand-fill-deep) 26%, black);
+  --trl-soft: rgb(255 255 255 / 0.76);
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  min-height: clamp(26rem, 62vh, 36rem);
+  margin-top: var(--spacing-header);
+  overflow: hidden;
+  border-radius: var(--radius-panel);
+  background: color-mix(in oklab, var(--brand-fill-deep) 34%, black);
+  color: white;
+  animation: trl-in 260ms var(--trp-ease);
+}
+.trl[data-done] {
+  animation: trl-out 260ms 1000ms ease-in forwards;
+}
+.trl-booth {
+  color: color-mix(in oklab, var(--brand-fill-deep) 58%, color-mix(in oklab, white 26%, black));
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: pan-y;
+}
+.trl-text {
+  display: flex;
+  width: min(46%, 32rem);
+  flex-direction: column;
+  padding: clamp(1.5rem, 4cqw, 2.75rem);
+  pointer-events: none;
+}
+.trl-text button {
+  pointer-events: auto;
+}
+.trl-title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: var(--text-callout);
+  font-weight: 500;
+  color: var(--trl-soft);
+}
+.trl-title i {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--tone-leave);
+  animation: trl-ping 1.6s ease-out infinite;
+}
+.trl-number {
+  width: max-content;
+  margin: auto 0 0 -0.04em;
+  padding-inline-end: 0.08em;
+  font-size: clamp(4.5rem, 12cqw, 8.5rem);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.05;
+  letter-spacing: -0.06em;
+}
+.trl-now {
+  margin-top: 0.25rem;
+  font-size: var(--text-section-title);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+.trl-jobs {
+  display: flex;
+  min-height: 4.5rem;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: 0.5rem;
+  margin-block: 1.25rem auto;
+}
+.trl-jobs li {
+  display: flex;
+  height: 2rem;
+  align-items: center;
+  gap: 0.375rem;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.09);
+  padding-inline: 0.625rem 0.75rem;
+  font-size: var(--text-callout);
+  font-variant-numeric: tabular-nums;
+  color: var(--trl-soft);
+}
+.trl-jobs li[data-state="busy"] {
+  background: rgb(255 255 255 / 0.17);
+  color: white;
+}
+.trl-jobs li[data-state="done"] {
+  background: color-mix(in oklab, var(--tone-leave) 24%, transparent);
+}
+.trl-jobs b {
+  font-weight: 600;
+  color: white;
+}
+.trl-dot {
+  display: grid;
+  width: 1rem;
+  height: 1rem;
+  place-items: center;
+  border-radius: 999px;
+}
+.trl-dot svg {
+  width: 0.625rem;
+  height: 0.625rem;
+}
+[data-state="busy"] .trl-dot {
+  border: 2px solid rgb(255 255 255 / 0.3);
+  border-top-color: white;
+  animation: trl-spin 900ms linear infinite;
+}
+[data-state="done"] .trl-dot {
+  background: var(--tone-leave);
+  color: black;
+}
+.trl-tip {
+  display: flex;
+  min-height: 2.5rem;
+  align-items: flex-start;
+  gap: 0.5rem;
+  margin-top: 1.25rem;
+  font-size: var(--text-callout);
+  line-height: 1.45;
+  color: var(--trl-soft);
+  animation: trl-in 260ms var(--trp-ease);
+}
+.trl-tip svg {
+  width: 1rem;
+  height: 1rem;
+  flex-shrink: 0;
+  margin-top: 0.125rem;
+}
+.trl-start {
+  align-items: flex-start;
+  justify-content: center;
+  gap: 0.5rem;
+}
+.trl-start h2 {
+  font-size: 2rem;
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+}
+.trl-start p {
+  margin-bottom: 1rem;
+  font-size: var(--text-body);
+  line-height: 1.45;
+  color: var(--trl-soft);
+}
+/* Gece sahnesinde ana düğme beyaz: koyu palet rengi zeminde kayboluyordu. */
+.trl-start button {
+  background: white;
+  color: black;
+}
+.trl-line {
+  position: absolute;
+  inset: auto 0 0;
+  height: 4px;
+  background: rgb(255 255 255 / 0.1);
+}
+.trl-line i {
+  display: block;
+  height: 100%;
+  background: var(--tone-leave);
+  transform-origin: left;
+}
+.trl-line i:dir(rtl) {
+  transform-origin: right;
+}
+@keyframes trl-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@keyframes trl-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes trl-spin {
+  to {
+    rotate: 1turn;
+  }
+}
+@keyframes trl-ping {
+  from {
+    box-shadow: 0 0 0 0 color-mix(in oklab, var(--tone-leave) 60%, transparent);
+  }
+  to {
+    box-shadow: 0 0 0 9px transparent;
+  }
+}
+@container trp (max-width: 43.99rem) {
+  .trl {
+    min-height: 0;
+  }
+  .trl-booth {
+    position: relative;
+    inset: auto;
+    height: 18rem;
+  }
+  .trl-text {
+    width: 100%;
+    padding: 0 1.25rem 1.75rem;
+  }
+  .trl-number {
+    margin-top: 0.75rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .trl,
+  .trl * {
+    animation: none !important;
+  }
+}

@@ -17,6 +17,16 @@ export const localStorageRegistry = [
     descriptionKey: "settings.general.storage.themeDescription",
   },
   {
+    key: "tyro-density-v1",
+    labelKey: "settings.general.storage.density",
+    descriptionKey: "settings.general.storage.densityDescription",
+  },
+  {
+    key: "tyro-calm-home-v1",
+    labelKey: "settings.general.storage.calmHome",
+    descriptionKey: "settings.general.storage.calmHomeDescription",
+  },
+  {
     key: "tyro-palette",
     labelKey: "settings.general.storage.palette",
     descriptionKey: "settings.general.storage.paletteDescription",

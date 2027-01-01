@@ -74,14 +74,9 @@ function MapArt() {
   )
 }
 
-/** Çevrim içi toplantının zemini: paletin tonlarında yumuşak degrade. */
+/** Çevrim içi toplantının zemini: sakin, düz nötr ton (renkli yüzey Anasayfa'da tek: yardım kartı). */
 function OnlineArt() {
-  return (
-    <span
-      aria-hidden="true"
-      className="absolute inset-0 bg-gradient-to-br from-brand-from/20 via-brand-via/10 to-brand-to/25 dark:from-brand-from/25 dark:via-brand-via/10 dark:to-brand-to/25"
-    />
-  )
+  return <span aria-hidden="true" className="absolute inset-0 bg-foreground/[0.04]" />
 }
 
 // Rozetten yayılan halkalar (px): dışa doğru silikleşir, bant kenarında kırpılır.

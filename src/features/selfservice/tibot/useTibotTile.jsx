@@ -13,7 +13,7 @@ const TAB = Object.freeze({ id: "tibot", icon: Ticket01Icon })
  * Ticket sayfasının yıl kutusu (yalnız kitlede, `pageAccess.tibot`): seçili
  * dönemde KAPATTIĞIN talepler (BT çalışanı) ya da kapattığın yoksa AÇTIĞINDAN KAPANAN (talep eden,
  * ör. satınalmacı). Alt satır atanan ve açtığın; ayrıntı kartı hepsini oranlarıyla verir
- * (`TibotTileBody`). Veri akışın `year` işlemi (5 dk bellek, sayfanın Yenile'si tazeler). `period`:
+ * (`TibotTileBody`). Veri akışın `year` işlemi (1 saat bellek, sayfanın Yenile'si tazeler). `period`:
  * kutu adındaki dönem ("2026" · "Tüm yıllar"), `year`: sayı ya da `null`.
  */
 export function useTibotTile(year, period) {
@@ -34,7 +34,7 @@ export function useTibotTile(year, period) {
   useEffect(() => {
     if (!allowed) return undefined
     let live = true
-    // Ayrıntıdaki "şu an bende bekleyen" satırı için liste de (5 dk bellek; header yüzüyle ortak).
+    // Ayrıntıdaki "şu an bende bekleyen" satırı için liste de (1 saat bellek; header yüzüyle ortak).
     loadTickets().catch(() => {})
     loadYear(year ?? null)
       .then((d) => live && setState({ key, data: d }))

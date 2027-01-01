@@ -1,4 +1,5 @@
 import { graphGet, requestGraphScopes, STATUS } from "@/lib/graph"
+import { isExternalMeeting } from "@/lib/meetingTenant"
 
 /**
  * Teams toplantısının yapay zekâ özeti — Microsoft 365 Copilot'un "Meeting AI
@@ -148,6 +149,10 @@ function limited(task) {
   })
 }
 
+// 403 bir cevap: Copilot lisansı yok, yönetici izni yok ya da toplantı kanal/canlı etkinlik.
+// Ekran onu "erişilemedi" diye gösteriyor; hata kaydına yazılmaz.
+const EXPECTED = [403]
+
 async function runOnce(instance, account, event) {
   const me = await myId(instance, account)
   if (me.status !== STATUS.ready) return { status: me.status }
@@ -156,13 +161,19 @@ async function runOnce(instance, account, event) {
     path: `/me/onlineMeetings?$filter=${filter}`,
     scopes: SCOPES,
     retry: 1,
+    expect: EXPECTED,
   })
   if (om.status !== STATUS.ready) return { status: om.status, httpStatus: om.httpStatus }
   const meeting = om.data?.value?.[0]
   if (!meeting) return { status: INSIGHT.none }
   const threadId = meeting.chatInfo?.threadId ?? null
   const base = `/copilot/users/${encodeURIComponent(me.data.id)}/onlineMeetings/${encodeURIComponent(meeting.id)}/aiInsights`
-  const list = await graphGet(instance, account, { path: base, scopes: SCOPES, retry: 1 })
+  const list = await graphGet(instance, account, {
+    path: base,
+    scopes: SCOPES,
+    retry: 1,
+    expect: EXPECTED,
+  })
   if (list.status !== STATUS.ready)
     return { status: list.status, httpStatus: list.httpStatus, threadId }
   const picked = pickInsight(list.data?.value, event.start, event.end)
@@ -171,6 +182,7 @@ async function runOnce(instance, account, event) {
     path: `${base}/${encodeURIComponent(picked.id)}`,
     scopes: SCOPES,
     retry: 1,
+    expect: EXPECTED,
   })
   if (detail.status !== STATUS.ready)
     return { status: detail.status, httpStatus: detail.httpStatus, threadId }
@@ -188,6 +200,8 @@ async function runOnce(instance, account, event) {
  */
 export async function fetchMeetingInsight(instance, account, event) {
   if (!event?.joinUrl) return { status: INSIGHT.none }
+  if (isExternalMeeting(event.joinUrl, account?.tenantId))
+    return { status: INSIGHT.none, external: true }
   const res = await limited(() => runOnce(instance, account, event))
   return res.status === STATUS.denied && !res.httpStatus ? { ...res, needsConsent: true } : res
 }

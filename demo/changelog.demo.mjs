@@ -2,6 +2,76 @@
 
 export const DEMO_CHANGELOG = [
   {
+    id: "2027-01-01-onaylarim",
+    date: "2027-01-01",
+    kind: "feature",
+    audience: "all",
+    route: "/approvals",
+    title: { tr: "Onaylarım", en: "My approvals" },
+    body: {
+      tr: "Ekibinin izin, masraf, avans ve rol talepleri tek sayfada. Onayla, reddet, başkasına yönlendir ya da birkaçını birlikte onayla.",
+      en: "Your team's leave, expense, advance and role requests on one page. Approve, reject, delegate, or approve several at once.",
+    },
+    points: [
+      {
+        tr: "Süresi geçenler ve en uzun bekleyenler öne çıkar",
+        en: "Overdue and longest-waiting requests stand out",
+      },
+      {
+        tr: "Her talebin kimden geçtiği adım adım görünür",
+        en: "See step by step who has handled each request",
+      },
+    ],
+  },
+  {
+    id: "2027-01-01-ticket-raporu",
+    date: "2027-01-01",
+    kind: "feature",
+    audience: "all",
+    route: "/tyro-ticket",
+    title: { tr: "BT talep raporu", en: "IT ticket report" },
+    body: {
+      tr: "BT taleplerinin özeti, dönem karşılaştırması, konuları, departmanları, ekipleri ve kök nedenleri. Sunumu başlat düğmesi raporu slaytlara çevirir.",
+      en: "Overview, period comparison, topics, departments, teams and root causes of IT requests. Start presentation turns the report into slides.",
+    },
+  },
+  {
+    id: "2027-01-01-self-servis-taslak",
+    date: "2027-01-01",
+    kind: "improvement",
+    audience: "all",
+    route: "/self-service",
+    title: { tr: "Self Servis taslakları", en: "Self-service drafts" },
+    body: {
+      tr: "İzin, masraf ve avansı önce kaydet, hazır olunca gönder. Kayıtta talebin kimde beklediği ve geçmişi görünür.",
+      en: "Save leave, expenses and advances first, submit when ready. Each record shows who it is waiting on and its history.",
+    },
+  },
+  {
+    id: "2026-11-28-ai-cozumleri",
+    date: "2026-11-28",
+    kind: "feature",
+    audience: "all",
+    route: "/myspace",
+    title: { tr: "AI çözümleri", en: "AI solutions" },
+    body: {
+      tr: "tyro Forecast, Stock, Sign, Trade ve Project aynı adreste. Logonun sağındaki düğmeyle uygulamalar arasında geçilir.",
+      en: "tyro Forecast, Stock, Sign, Trade and Project live at the same address. Use the button next to the logo to move between them.",
+    },
+  },
+  {
+    id: "2026-11-28-kadran-planlama",
+    date: "2026-11-28",
+    kind: "feature",
+    audience: "all",
+    route: "/plan",
+    title: { tr: "Kadran ve Planlama", en: "Dial and planning" },
+    body: {
+      tr: "Anasayfa günü bir saat kadranında gösterir; Planlama toplantıları, görevleri ve TYRO önerilerini haftaya yerleştirir.",
+      en: "The home page shows your day on a clock dial; Planning places meetings, tasks and TYRO suggestions into the week.",
+    },
+  },
+  {
     id: "2026-11-08-demo-yayinda",
     date: "2026-11-08",
     kind: "feature",

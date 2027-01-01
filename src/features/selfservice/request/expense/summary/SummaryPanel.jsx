@@ -2,7 +2,7 @@ import { useRef, useState } from "react"
 import { AnimatePresence, motion } from "motion/react"
 import { useLocale } from "@/hooks/useLocale"
 import { cn } from "@/lib/utils"
-import { useRequestData } from "../../requestData"
+import { useExpenseHistory } from "../history/useExpenseHistory"
 import { StatusToggle } from "./StatusToggle"
 import { SummaryHero } from "./SummaryHero"
 import { SummaryParts } from "./SummaryParts"
@@ -24,7 +24,7 @@ const DETAIL = [
  * formunun etki kartının masraftaki karşılığı; canlı ve yalnız formdan hesaplanır
  * (`useExpenseSummary` › `features/selfservice/lib/expenseInsights`): toplam (para birimine göre), kalem ve fiş sayısı,
  * tarih aralığı; "Eksikler" (alana götüren düğmeler); ileri tarihli, aynı görünen ve ERP'de eşi
- * olabilecek kalemler (kişinin masraf kayıtlarıyla, `useRequestData`); masrafın fişleri (kalemin
+ * olabilecek kalemler (kişinin masraf kayıtlarıyla, `useExpenseHistory`: düzenlenen masraf hariç); masrafın fişleri (kalemin
  * değil: ERP'de başlığa eklenir); kategori dağılımı ve yönetici (`SummaryParts`; "Ne olacak?"
  * panelde değil: formun alt şeridindeki bilgi düğmesinde).
  * `side`: kalemlerin yanında 18rem kart — hepsi alt alta, yapışık, uzunsa kendi içinde kayar.
@@ -37,7 +37,7 @@ export function SummaryPanel({ form, side, idBase, onBehalf, className }) {
   const ref = useRef(null)
   useScrollRoom(ref, side)
   const [more, setMore] = useState(false)
-  const { expenses: history } = useRequestData() ?? {}
+  const history = useExpenseHistory()
   const summary = useExpenseSummary({ form, idBase, history })
   const { info, tried, errors } = summary
   const detailsId = `${idBase}-summary-details`

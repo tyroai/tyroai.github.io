@@ -14,11 +14,11 @@ import { onSessionClear } from "@/lib/sessionCache"
  * paylaşır (tek okuma). Ayar bu tarayıcıda: yalnız liste kimlikleri (`tyro-horizon-v1`), görev
  * içeriği diske yazılmaz. Görevler bellekte, hesap anahtarlı; çıkışta düşer
  * (`lib/sessionCache`,
- * `clearHorizonCache`). Liste başına önbellek: bir liste eklemek yalnız onu sorar. 5 dk tazelik;
+ * `clearHorizonCache`). Liste başına önbellek: bir liste eklemek yalnız onu sorar. 15 dk tazelik;
  * To Do başka yüzeyden değişince bayat sayılır, bir sonraki açılışta ya da sekmeye dönüşte okunur.
  */
 const KEY = "tyro-horizon-v1"
-export const FRESH_MS = 5 * 60_000
+export const FRESH_MS = 15 * 60_000
 const POOL = 2
 
 function readSettings() {
@@ -85,6 +85,10 @@ onTodoChanged((source) => {
 })
 
 const stale = (at, now) => now - at > FRESH_MS
+// Okunamayan liste ya da hiç okunamayan To Do 2 dk sonra yeniden sorulur: açık her yüzey (kart, header
+// penceresi, kısa bilgi) ve her sekme dönüşü aynı hatayı yeniden istemesin.
+const FAILED_RETRY_MS = 2 * 60_000
+const failedAt = (now) => now - FRESH_MS + FAILED_RETRY_MS
 
 function needsList(id, now, force) {
   const entry = data.byList[id]
@@ -101,6 +105,8 @@ export function loadHorizon(instance, account, { force = false } = {}) {
   }
   if (busy) return busy.then(() => (force ? undefined : loadHorizon(instance, account)))
   const now = Date.now()
+  if (!force && !data.lists && data.failedAt && now - data.failedAt < FAILED_RETRY_MS)
+    return Promise.resolve()
   const listsDue = force || !data.lists || stale(data.listsAt, now)
   if (!listsDue && !settings.lists.some((id) => needsList(id, now, false))) return Promise.resolve()
   const run = (async () => {
@@ -116,7 +122,7 @@ export function loadHorizon(instance, account, { force = false } = {}) {
         // Elde veri varsa kart onunla kalır; yoksa izin yok ya da ulaşılamıyor.
         if (!data.lists) {
           const status = res.status === STATUS.error ? "error" : "denied"
-          data = { ...data, status, detail: res.detail ?? "" }
+          data = { ...data, status, detail: res.detail ?? "", failedAt: Date.now() }
           emit()
         }
         return
@@ -134,7 +140,7 @@ export function loadHorizon(instance, account, { force = false } = {}) {
     results.forEach((r, i) => {
       const id = due[i].id
       byList[id] = r.failed
-        ? { at: 0, failed: true, tasks: byList[id]?.tasks ?? [] }
+        ? { at: failedAt(Date.now()), failed: true, tasks: byList[id]?.tasks ?? [] }
         : { at: Date.now(), withDone, tasks: r.tasks }
     })
     data = { ...data, status: "ready", detail: "", byList }

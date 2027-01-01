@@ -13,6 +13,11 @@ import { isLive } from "@/lib/selfServiceStatus"
 
 const extra = (r, key) => r?.extra?.find((x) => x.key === key)?.value ?? null
 const counted = (advances) => (advances ?? []).filter((r) => r && isLive(r))
+// ERP kodları küçük harfle ya da boşlukla gelebiliyor ("usd", "ttec "): liste değeriyle kıyaslanır.
+const codeOf = (v) =>
+  String(v ?? "")
+    .trim()
+    .toUpperCase()
 const newestFirst = (a, b) => (b.date?.getTime() ?? 0) - (a.date?.getTime() ?? 0)
 
 /** Mahsup edilmemiş kalanı olan avanslar, en yeni önce: `{ id, number, location, balance, currency }`. */
@@ -34,7 +39,7 @@ export const lastAdvance = (advances) => counted(advances).sort(newestFirst)[0] 
 
 /** Son avansın şirket kodu, listede varsa. */
 export function lastCompany(last) {
-  const code = extra(last, "targetCompany")
+  const code = codeOf(extra(last, "targetCompany"))
   return code && COMPANY_CODES.includes(code) ? code : null
 }
 
@@ -75,7 +80,8 @@ export function advancePatch(record, locale = "tr") {
   if (!record) return {}
   const patch = {}
   if (record.amount > 0) patch.amount = formatAmount(record.amount, locale)
-  if (CURRENCIES.includes(record.currency)) patch.currency = record.currency
+  const currency = codeOf(record.currency)
+  if (CURRENCIES.includes(currency)) patch.currency = currency
   if (PURPOSES.includes(record.purposeKey)) patch.purpose = record.purposeKey
   const where = matchLocation(record.location)
   if (where) patch.destination = where

@@ -8,13 +8,13 @@ import { setTibotPeek } from "./tibotPeek"
  * Ticket Talepler'in veri hattı: Power Automate akışı `tyroXurrentTickets` (TYRO ortamı). Akış
  * yalnız TYRO jetonuyla çağrılır (tetikleyici "kiracımdaki kullanıcılar"); kişiyi Power
  * Platform'un jetondan yazdığı `x-ms-user-email`den tanır — tarayıcı başkası adına soramaz.
- * Xurrent anahtarı akışta, tarayıcıya hiç gelmez. Adres sır değil (jetonsuz çağrı 401).
+ * Ticket anahtarı akışta, tarayıcıya hiç gelmez. Adres sır değil (jetonsuz çağrı 401).
  *
  * Üç işlem: `list` (açtıklarım · bana atanan · ekibim, her biri en yeni 50 + imleç), `more` (bir
  * kovanın sonraki 50'si — yalnız kişi "Daha fazla"ya basınca) ve `detail` (tek talep + notlar; akış
  * kişinin o talebi görebildiğini kendisi denetler, göremiyorsa 404). Süzgeç akışta: tarayıcı
  * yalnız kova adını ve imleci verir. Yeniden deneme yok (akışta da): her istek kişinin bir eylemi.
- * Liste açılışta ve "Yenile"de gider; arada 5 dakika bellekte, çıkışta silinir.
+ * Liste açılışta ve "Yenile"de gider; arada 1 saat bellekte, çıkışta silinir.
  */
 const FLOW_URL =
   import.meta.env.VITE_TIBOT_FLOW_URL ||
@@ -23,7 +23,9 @@ const FLOW_URL =
 /** Akışın tetikleyicisinin istediği hedef (sondaki çift eğik çizgi dahil — Microsoft Flow Service). */
 export const tibotRequest = { scopes: ["https://service.flow.microsoft.com//User"] }
 
-const TTL = 5 * 60 * 1000
+// Ürün sahibinin kararı: 1 saat (Self Servis gibi); taze veri "Yenile"yle. Eklerin imzalı
+// adresleri 1–2 gün geçerli, bellekten çizilmeleri sorun değil.
+const TTL = 60 * 60 * 1000
 
 export interface Person {
   name: string
@@ -48,13 +50,13 @@ export interface TicketRow {
 export interface Bucket {
   totalCount: number
   nodes: TicketRow[]
-  /** Xurrent'in imleci: sonraki 50 (`loadMorePage`). */
+  /** Ticket'ın imleci: sonraki 50 (`loadMorePage`). */
   pageInfo?: { hasNextPage: boolean; endCursor: string | null }
 }
 /** Akışın kova adları (açtıklarım iki kaynaktan: açtığım + adıma açılan). */
 export type SourceKey = "by" | "for" | "assigned" | "team"
 export interface TicketList {
-  /** Xurrent'te kaydı olmayan kişide `null`: widget ve sekme sessizce boş durumunu çizer. */
+  /** Ticket'ta kaydı olmayan kişide `null`: widget ve sekme sessizce boş durumunu çizer. */
   person: { id: number; name: string } | null
   teams?: string[]
   by?: Bucket
@@ -141,15 +143,30 @@ const details = createSessionCache<string, TicketDetail>({
 })
 
 /** Bellekteki liste (süresi geçmiş olsa da — ilk çizim için). */
-export const peekTickets = (): TicketList | undefined => lists.get("me", { stale: true })
-export const ticketsFresh = (): boolean => lists.has("me")
+// Bellek anahtarı oturumdaki hesap: başka hesaba (çıkışsız hesap değişimi) önceki kişinin listesi
+// görünmesin. Hesap yoksa istek de yok (`token` düşer).
+const who = (): string =>
+  (msalInstance.getActiveAccount() ?? msalInstance.getAllAccounts()[0])?.homeAccountId ?? "-"
+
+export const peekTickets = (): TicketList | undefined => lists.get(who(), { stale: true })
+export const ticketsFresh = (): boolean => lists.has(who())
 
 /** Liste: taze ise bellekten; `force` (Yenile) akışa sorar. Aynı anda iki istek tek uçuşa iner. */
 export function loadTickets({ force = false } = {}): Promise<TicketList> {
-  const hit = force ? undefined : lists.get("me")
+  const key = who()
+  const hit = force ? undefined : lists.get(key)
   if (hit) return Promise.resolve(hit)
-  return lists.dedupe("me", async (commit) => {
-    const value = await call<TicketList>({ op: "list" })
+  // Akış az önce hata verdiyse her açılış yeni bir akış çalıştırması harcamasın (Yenile geçer).
+  const failed = force ? undefined : lists.failure(key)
+  if (failed) return Promise.reject(failed.value)
+  return lists.dedupe(key, async (commit) => {
+    let value: TicketList
+    try {
+      value = await call<TicketList>({ op: "list" })
+    } catch (err) {
+      lists.fail(key, err)
+      throw err
+    }
     // Header yüzü, çentik, brifing ve karşılama: bende bekleyen ve beklediğim sayıları.
     if (commit(value)) setTibotPeek(value.person ? peekOf(value) : null)
     return value
@@ -182,7 +199,7 @@ const years = createSessionCache<string, TibotYear>({
 export const peekYear = (year: number | null): TibotYear | undefined =>
   years.get(String(year ?? "all"), { stale: true })
 
-/** Yılın sayıları (`null` = tüm yıllar); 5 dk bellek, aynı anda tek istek. */
+/** Yılın sayıları (`null` = tüm yıllar); 1 saat bellek, aynı anda tek istek. */
 export function loadYear(year: number | null): Promise<TibotYear> {
   const key = String(year ?? "all")
   const hit = years.get(key)
@@ -210,7 +227,7 @@ export function loadTicket(id: string, { force = false } = {}): Promise<TicketDe
 
 /** Yenile: liste ve açılmış detayların hepsi bir sonraki okumada akıştan gelsin. */
 export function forgetTickets(): void {
-  lists.delete("me")
+  lists.delete(who())
   details.clear()
   years.clear()
 }

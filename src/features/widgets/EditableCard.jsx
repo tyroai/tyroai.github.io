@@ -6,6 +6,7 @@ import { useLocale } from "@/hooks/useLocale"
 import { WIDGET_DRAG_TYPE } from "@/lib/boardEdit"
 import { cn } from "@/lib/utils"
 import { CardHandle } from "./CardHandle"
+import { CardRefreshScope } from "@/components/common/cardRefresh/CardRefreshScope"
 import { WidgetBoundary } from "./WidgetBoundary"
 import { useMountWhenNear } from "./lazyCards"
 import { useLookProps } from "./lookProps"
@@ -17,6 +18,7 @@ import { SlotChoices } from "./SlotChoices"
 import { SlotSizeContext, slotSize } from "./slotSize"
 import { StackNav } from "./StackNav"
 import { useWidgetEditor } from "./widgetEditorContext"
+import { KADRAN_SIZES } from "./sizes"
 import { WidgetToolbar } from "./WidgetToolbar"
 import "./widgetLooks.css"
 
@@ -79,6 +81,18 @@ export function EditableCard({
   // Boy (Kadran): Küçük (dar) · Orta (geniş) · Büyük (geniş, iki sıra). Kadran kartının kendi boyu var.
   const size = item.wide ? (item.tall ? "l" : "m") : "s"
   const sized = layout.sizes && zone !== "left" && !CATALOG[shown]?.kadran && !single
+  // Kadran kartı: Büyük (şimdiki) · Tam satır; küçülmez. Seçim genişliği değiştirir.
+  const kadranSized = layout.sizes && CATALOG[shown]?.kadran && !single
+  const kSize = item.wide ? "k4" : "k3"
+  const sizeCtl = sized
+    ? { value: size, onSize: (v) => actions.size(item.id, v) }
+    : kadranSized
+      ? {
+          value: kSize,
+          onSize: (v) => v !== kSize && actions.resize(item.id),
+          options: KADRAN_SIZES,
+        }
+      : null
   const zones = layout.zones
   const z = zones.indexOf(zone)
   const inZone = layout.items.filter((x) => x.zone === zone)
@@ -115,122 +129,125 @@ export function EditableCard({
       data-tour={layout.tour?.[shown]}
       className={cn("min-w-0", spanOf(zone, item.wide))}
     >
-      <div
-        draggable={(editing && !asked) || undefined}
-        onDragStart={(e) => {
-          setDrag(item.id)
-          e.dataTransfer.effectAllowed = "move"
-          // Header'daki tepsi bu türü tanır (karta header'a bırakılabilir); Firefox da ister.
-          e.dataTransfer.setData(WIDGET_DRAG_TYPE, item.id)
-        }}
-        onDragOver={(e) => {
-          if (drag == null || drag === item.id) return
-          e.preventDefault()
-          e.stopPropagation()
-          setOver(item.id)
-        }}
-        onDragLeave={() => setOver((o) => (o === item.id ? null : o))}
-        onDrop={(e) => {
-          e.preventDefault()
-          e.stopPropagation()
-          if (drag != null) actions.drop(drag, item.id)
-          end()
-        }}
-        onDragEnd={end}
-        className={cn(
-          "group/stack relative h-full",
-          editing && "cursor-grab active:cursor-grabbing",
-          drag === item.id && "opacity-40",
-        )}
-      >
+      <CardRefreshScope>
         <div
-          className={cn("h-full", editing && "pointer-events-none select-none")}
-          inert={editing || asked || undefined}
-        >
-          {/* Yığında geçiş: yeni widget geldiği yönden kısa bir kaymayla girer. Tek sütunda
-              satır kartın boyunda: yer tutucu ortalama kart boyu. */}
-          {!mounted ? (
-            <div ref={lazyRef} className="h-full" style={single ? PLACEHOLDER : undefined} />
-          ) : (
-            <motion.div
-              key={shown}
-              initial={
-                list.length > 1
-                  ? { opacity: 0, x: dir * (document.dir === "rtl" ? -24 : 24) }
-                  : false
-              }
-              animate={{ opacity: 1, x: 0 }}
-              {...lookProps}
-            >
-              <SlotSizeContext.Provider value={slotSize(zone, item.wide, single)}>
-                <WidgetBoundary id={shown}>{card}</WidgetBoundary>
-              </SlotSizeContext.Provider>
-            </motion.div>
+          draggable={(editing && !asked) || undefined}
+          onDragStart={(e) => {
+            setDrag(item.id)
+            e.dataTransfer.effectAllowed = "move"
+            // Header'daki tepsi bu türü tanır (karta header'a bırakılabilir); Firefox da ister.
+            e.dataTransfer.setData(WIDGET_DRAG_TYPE, item.id)
+          }}
+          onDragOver={(e) => {
+            if (drag == null || drag === item.id) return
+            e.preventDefault()
+            e.stopPropagation()
+            setOver(item.id)
+          }}
+          onDragLeave={() => setOver((o) => (o === item.id ? null : o))}
+          onDrop={(e) => {
+            e.preventDefault()
+            e.stopPropagation()
+            if (drag != null) actions.drop(drag, item.id)
+            end()
+          }}
+          onDragEnd={end}
+          className={cn(
+            "group/stack relative h-full",
+            editing && "cursor-grab active:cursor-grabbing",
+            drag === item.id && "opacity-40",
           )}
-        </div>
-        {!editing && !asked && !phone && REGISTRY[shown]?.handle !== false && (
-          <CardHandle
-            name={name(shown)}
-            info={t(`widgets.info.${shown}`)}
-            looks={layout.fixedLook ? [] : looksOf(shown)}
-            look={look}
-            onLook={(value) => actions.look(shown, value)}
-            onHeader={toHeader ? () => actions.toHeader(item.id) : null}
-            toggle={toggle("handle")}
-            size={sized ? { value: size, onSize: (v) => actions.size(item.id, v) } : null}
-          />
-        )}
-        {list.length > 1 && !asked && (
-          <StackNav
-            names={list.map(name)}
-            at={at}
-            onGo={(i, d) => {
-              setDir(d)
-              actions.show(item.id, i)
-            }}
-          />
-        )}
-        {editing && (
+        >
           <div
-            inert={asked || undefined}
-            className={cn(
-              "absolute inset-0 rounded-[1.75rem] outline-2 -outline-offset-2 outline-dashed transition",
-              asked && "invisible",
-              target ? "bg-brand/[0.06] outline-brand" : "outline-brand/35",
-            )}
+            className={cn("h-full", editing && "pointer-events-none select-none")}
+            inert={editing || asked || undefined}
           >
-            <WidgetToolbar
+            {/* Yığında geçiş: yeni widget geldiği yönden kısa bir kaymayla girer. Tek sütunda
+              satır kartın boyunda: yer tutucu ortalama kart boyu. */}
+            {!mounted ? (
+              <div ref={lazyRef} className="h-full" style={single ? PLACEHOLDER : undefined} />
+            ) : (
+              <motion.div
+                key={shown}
+                initial={
+                  list.length > 1
+                    ? { opacity: 0, x: dir * (document.dir === "rtl" ? -24 : 24) }
+                    : false
+                }
+                animate={{ opacity: 1, x: 0 }}
+                {...lookProps}
+              >
+                <SlotSizeContext.Provider value={slotSize(zone, item.wide, single)}>
+                  <WidgetBoundary id={shown}>{card}</WidgetBoundary>
+                </SlotSizeContext.Provider>
+              </motion.div>
+            )}
+          </div>
+          {!editing && !asked && !phone && REGISTRY[shown]?.handle !== false && (
+            <CardHandle
               name={name(shown)}
-              wide={item.wide}
-              first={first}
-              last={last}
-              crossBack={zi === 0 && z > 0 ? t(`widgets.zoneTo.${zones[z - 1]}`) : null}
-              crossForward={
-                zi === inZone.length - 1 && z < zones.length - 1
-                  ? t(`widgets.zoneTo.${zones[z + 1]}`)
-                  : null
-              }
-              canResize={zone !== "left"}
-              canStack={zone !== "more" && zi > 0}
-              canUnstack={list.length > 1}
-              canHeader={toHeader}
-              onHeader={() => actions.toHeader(item.id)}
+              info={t(`widgets.info.${shown}`)}
               looks={layout.fixedLook ? [] : looksOf(shown)}
               look={look}
               onLook={(value) => actions.look(shown, value)}
-              onMove={(step) => actions.step(item.id, step)}
-              onResize={() => actions.resize(item.id)}
-              onStack={() => actions.stack(item.id)}
-              onUnstack={() => actions.unstack(item.id)}
-              onRemove={() => actions.remove(item.id)}
-              toggle={toggle("twin")}
-              size={sized ? size : null}
-              onSize={sized ? (v) => actions.size(item.id, v) : null}
+              onHeader={toHeader ? () => actions.toHeader(item.id) : null}
+              toggle={toggle("handle")}
+              size={sizeCtl}
             />
-          </div>
-        )}
-        <SlotChoices item={item} name={name} />
-      </div>
+          )}
+          {list.length > 1 && !asked && (
+            <StackNav
+              names={list.map(name)}
+              at={at}
+              onGo={(i, d) => {
+                setDir(d)
+                actions.show(item.id, i)
+              }}
+            />
+          )}
+          {editing && (
+            <div
+              inert={asked || undefined}
+              className={cn(
+                "absolute inset-0 rounded-[1.75rem] outline-2 -outline-offset-2 outline-dashed transition",
+                asked && "invisible",
+                target ? "bg-brand/[0.06] outline-brand" : "outline-brand/35",
+              )}
+            >
+              <WidgetToolbar
+                name={name(shown)}
+                wide={item.wide}
+                first={first}
+                last={last}
+                crossBack={zi === 0 && z > 0 ? t(`widgets.zoneTo.${zones[z - 1]}`) : null}
+                crossForward={
+                  zi === inZone.length - 1 && z < zones.length - 1
+                    ? t(`widgets.zoneTo.${zones[z + 1]}`)
+                    : null
+                }
+                canResize={zone !== "left"}
+                canStack={zone !== "more" && zi > 0}
+                canUnstack={list.length > 1}
+                canHeader={toHeader}
+                onHeader={() => actions.toHeader(item.id)}
+                looks={layout.fixedLook ? [] : looksOf(shown)}
+                look={look}
+                onLook={(value) => actions.look(shown, value)}
+                onMove={(step) => actions.step(item.id, step)}
+                onResize={() => actions.resize(item.id)}
+                onStack={() => actions.stack(item.id)}
+                onUnstack={() => actions.unstack(item.id)}
+                onRemove={() => actions.remove(item.id)}
+                toggle={toggle("twin")}
+                size={sizeCtl?.value ?? null}
+                onSize={sizeCtl?.onSize ?? null}
+                sizeOptions={sizeCtl?.options ?? null}
+              />
+            </div>
+          )}
+          <SlotChoices item={item} name={name} />
+        </div>
+      </CardRefreshScope>
     </motion.div>
   )
 }

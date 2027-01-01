@@ -1,0 +1,71 @@
+/* "Yeni" rozeti — kayıt az önce düştü: paletin dolgu renginde kapsül + parıltı simgesi.
+   Nadir an: rozet küçük bir canlanmayla girer, çevresinde iki kez yumuşak bir halka açılır. */
+.ss-fresh {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 3px;
+  height: 18px;
+  padding: 0 7px 0 5px;
+  border-radius: 999px;
+  background: var(--brand-fill-deep);
+  color: var(--brand-on-brand);
+  font-size: var(--text-eyebrow);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  box-shadow: 0 1px 2px color-mix(in oklab, var(--brand-fill-deep) 30%, transparent);
+  animation: ss-fresh-in 280ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+.ss-fresh svg {
+  width: 11px;
+  height: 11px;
+  flex-shrink: 0;
+}
+.ss-fresh::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  border: 1.5px solid var(--brand-fill-deep);
+  opacity: 0;
+  pointer-events: none;
+  animation: ss-fresh-halo 1100ms cubic-bezier(0.23, 1, 0.32, 1) 280ms 2;
+}
+
+@keyframes ss-fresh-in {
+  from {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@keyframes ss-fresh-halo {
+  from {
+    opacity: 0.55;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.45, 1.8);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ss-fresh {
+    animation-name: ss-fresh-fade;
+  }
+  .ss-fresh::after {
+    animation: none;
+  }
+}
+@keyframes ss-fresh-fade {
+  from {
+    opacity: 0;
+  }
+}

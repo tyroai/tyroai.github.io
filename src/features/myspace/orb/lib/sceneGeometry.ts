@@ -110,21 +110,21 @@ const MASCOT_CY = 0.4702
 /** Küre görünümünün kare kutusu (hale + dalga) / çap — PastelVoiceOrb. */
 export const SPHERE_BOX = 1.78
 /**
- * Hazır konumların kart eğimi (derece), dönme noktası (%) ve oyuncu ailesi. Her kart kurulum
- * kartı gibi küreye doğru 1° eğik (ürün sahibi: "yükle önerisindeki gibi"); aynalı sahnelerde ters.
+ * Hazır konumların kart eğimi (derece), dönme noktası (%) ve oyuncu ailesi. Kartlar düz (0°): kurumsal
+ * sakin görünüm (Anasayfa denetimi B-11; eskiden küreye doğru 1° eğikti — geri almak için ±1).
  */
 type PresetSpec = { tilt: number; origin: [number, number]; family: Family }
 // prettier-ignore
 const PRESETS: Record<Preset, PresetSpec> = {
-  hand: { tilt: -1, origin: [100, 100], family: "corner" },
-  mirror: { tilt: 1, origin: [0, 100], family: "corner" },
-  mirrorUp: { tilt: 1, origin: [0, 100], family: "corner" },
-  side: { tilt: -1, origin: [100, 50], family: "side" },
-  float: { tilt: -1, origin: [50, 100], family: "float" },
-  carry: { tilt: -1, origin: [50, 100], family: "rise" },
-  tuck: { tilt: -1, origin: [50, 100], family: "rise" },
-  speak: { tilt: -1, origin: [50, 100], family: "rise" },
-  stack: { tilt: -1, origin: [100, 100], family: "stack" },
+  hand: { tilt: 0, origin: [100, 100], family: "corner" },
+  mirror: { tilt: 0, origin: [0, 100], family: "corner" },
+  mirrorUp: { tilt: 0, origin: [0, 100], family: "corner" },
+  side: { tilt: 0, origin: [100, 50], family: "side" },
+  float: { tilt: 0, origin: [50, 100], family: "float" },
+  carry: { tilt: 0, origin: [50, 100], family: "rise" },
+  tuck: { tilt: 0, origin: [50, 100], family: "rise" },
+  speak: { tilt: 0, origin: [50, 100], family: "rise" },
+  stack: { tilt: 0, origin: [100, 100], family: "stack" },
 }
 
 const clamp = (lo: number, x: number, hi: number) => Math.max(lo, Math.min(hi, x))

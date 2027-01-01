@@ -23,6 +23,7 @@ import { OneNoteReader } from "@/components/onenote/OneNoteReader"
 import { OneNoteRow } from "./OneNoteRow"
 import { filterPages, notebooksOf } from "@/lib/onenote/onenotePages"
 import "./onenote.css"
+import { useCardRefresh } from "@/components/common/cardRefresh/cardRefresh"
 
 // Gövde bu genişliğin altındaysa yalnız liste; üstünde solda son sayfanın kâğıdı (geniş kart).
 const HERO_PX = 352
@@ -56,6 +57,7 @@ function Loading({ listOnly }) {
 export default function OneNoteWidget({ className }) {
   const { t } = useLocale()
   const res = useOneNotePages()
+  useCardRefresh(res.refresh)
   const [notebook, setNotebook] = useState(null)
   const [menuOpen, setMenuOpen] = useState(false)
   const [reading, setReading] = useState(null)

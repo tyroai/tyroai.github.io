@@ -3,6 +3,9 @@ import { useLocale } from "@/hooks/useLocale"
 import { erpPreview } from "@/features/selfservice/lib/erpPreview"
 import { closeStep, erpPlan, errorOf, sendErp } from "@/features/selfservice/lib/erpSubmitFlow"
 import { clearDraft } from "@/lib/requestDrafts"
+import { useSelfServiceV2 } from "@/features/selfservice/v2/useSelfServiceV2"
+import { readV2Dimension } from "@/features/selfservice/v2/lib/v2Api"
+import { dimensionOwner } from "./useOwnerDimension"
 
 /**
  * "Gönder"in ERP yolu (izin, masraf) — kararlar `features/selfservice/lib/erpSubmitFlow.ts`te, bu kanca yalnız durumu
@@ -31,6 +34,9 @@ export function useErpSubmit({
   create = undefined,
 }) {
   const { t, locale } = useLocale()
+  // Self Servis v2: kategori ERP listesinden (bağlam yoksa bugünkü sabit eşleme).
+  const v2 = useSelfServiceV2()
+  const categoryOf = v2?.categoryOf ?? null
   const [state, setState] = useState(null)
   const [preparing, setPreparing] = useState(false)
   const running = useRef(false)
@@ -53,10 +59,27 @@ export function useErpSubmit({
         setPreparing(false)
       }
     }
-    const plan = erpPlan(kind, form, { email: alias, locale })
+    const plan = erpPlan(kind, form, { email: alias, locale, categoryOf })
     if (!plan.ok) {
       setState({ phase: "invalid", problems: plan.errors })
       return
+    }
+    // Self Servis v2 masrafı: sahibin ERP istihdamında departman / maliyet merkezi yoksa masraf
+    // boş merkezle açılır ve düzeltmesi zordur — yazmadan durur, ne yapılacağını söyler. Okuma
+    // düşerse engellenmez (görevli başlığı yazarken aynı denetimi yine yapar).
+    if (v2 && kind === "expense") {
+      const owner = dimensionOwner(form, alias)
+      setPreparing(true)
+      const dim = await readV2Dimension(owner)
+        .catch(() => null)
+        .finally(() => setPreparing(false))
+      if (dim?.missing) {
+        const key = owner
+          ? "selfService.erp.err.noDimensionOther"
+          : "selfService.erp.err.noDimension"
+        setState({ phase: "invalid", problems: [{ key, vars: { company: dim.company || "—" } }] })
+        return
+      }
     }
     const files = out?.files ?? []
     const ownerName = owners?.find((o) => o.email === form.head?.owner)?.name ?? null

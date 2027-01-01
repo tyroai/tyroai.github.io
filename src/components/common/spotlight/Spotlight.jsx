@@ -138,6 +138,8 @@ export function Spotlight({ open, onOpenChange, onNavigate, onNewChat }) {
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
         showCloseButton={false}
+        // ⌘K günde defalarca açılır: açılış ve kapanış hareketsiz (windows.css › data-instant).
+        data-instant=""
         // Kart açıkken Esc listeye döner, pencereyi kapatmaz.
         onEscapeKeyDown={(e) => {
           if (!pane) return

@@ -27,6 +27,7 @@ export default function BellCenter({
   feedOpen,
   notice,
   form,
+  approvals,
   asks,
   specialKeys,
 }) {
@@ -62,6 +63,7 @@ export default function BellCenter({
         feedOpen={feedOpen}
         notice={notice}
         form={form}
+        approvals={approvals}
         onClose={() => setOpen(false)}
       />
     </TrayOverlay>

@@ -6,10 +6,11 @@ import { getDateTimeFormat } from "@/lib/intl-cache"
 import { groupOf } from "@/lib/selfServiceTeam"
 import { cn } from "@/lib/utils"
 import { range } from "../kinds"
+import { pickOccasions, pickSegments, segmentKind } from "../lib/timelineKinds"
 import { rowNav } from "./rowNav"
 import { others, shortDay } from "./teamText"
 import { TimelineNav } from "./TimelineNav"
-import { Legend } from "./timelineParts"
+import { TimelineLegend } from "./TimelineLegend"
 import { cols, ROW } from "./columns"
 import { GroupRow, Row } from "./timelineRows"
 
@@ -22,7 +23,8 @@ const DAY_NUMBERS_UPTO = 42
  * `TimelineNav`), gün sütunları; her
  * satır bir kişi, izin aralıkları marka tonunda çubuk (bana bağlılarda tür adıyla; çalışılan
  * kayıtlar kesikli, saatlik kayıtlar nokta — yönetici ve ekip arkadaşında yalnız türsüz
- * "İzinde"); doğum günü ve iş yıl dönümü günün sütununda küçük rozet (`Marker`). İki bölüm varsa
+ * "İzinde"); doğum günü ve iş yıl dönümü günün sütununda küçük rozet (`Marker`). Alttaki gösterge
+ * tür süzgecidir (`TimelineLegend`); satırlar süzülmez, çizelge zıplamasın. İki bölüm varsa
  * bölüm satırlarıyla ayrılır. Hafta sonları soluk, bugünün sütunu vurgulu. Anlamı bir tablo: satır
  * başlığı kişi (basınca kişi bölmesi; ↑/↓ ile satırlar arası), hücresi izinlerin ve günlerin okunur
  * listesi; çubuk ve rozetler süs (`aria-hidden`), ayrıntı ipucunda.
@@ -38,6 +40,8 @@ export function TeamTimeline({
   photos,
   presence,
   onOpen,
+  picked,
+  onPick,
   className,
 }) {
   const { t, locale } = useLocale()
@@ -54,13 +58,15 @@ export function TeamTimeline({
   const full = !groups || groups.some((g) => g.id === "reports")
   const sizeOf = new Map((groups ?? []).map((g) => [g.id, others(g.rows)]))
   const dense = n > DAY_NUMBERS_UPTO
-  // Göstergede yalnız pencerede işareti olan gün türleri.
-  const kinds = ["birthday", "anniversary"].filter((kind) =>
-    [...marks.values()].some((list) => list.some((o) => o.kind === kind && o.date <= last)),
-  )
+  // Pencerede kaydı olan türler: göstergede düğmesi hep çıkar (kendi saatlik kaydım dahil).
+  const kinds = new Set([
+    ...timeline.rows.flatMap((r) => r.segments.map(segmentKind)),
+    ...[...marks.values()].flat().flatMap((o) => (o.date <= last ? [o.kind] : [])),
+  ])
   // Satırlar bölüm sırasıyla gelir (`teamOverview`); bölüm değişince başlık satırı.
   const body = []
   let lastGroup = null
+  let bars = 0
   for (const tr of timeline.rows) {
     const row = byKey.get(tr.key)
     if (!row) continue
@@ -68,12 +74,18 @@ export function TeamTimeline({
     if (split && group !== lastGroup)
       body.push(<GroupRow key={`group-${group}`} id={group} count={sizeOf.get(group) ?? 0} />)
     lastGroup = group
+    const segments = pickSegments(tr.segments, picked)
+    const occasions = pickOccasions(marks.get(row.key), picked)
+    bars += segments.length
+    if (picked.length)
+      bars += (occasions ?? []).filter((o) => o.date >= first && o.date <= last).length
     body.push(
       <Row
         key={tr.key}
         row={row}
-        occasions={marks.get(row.key)}
-        segments={tr.segments}
+        occasions={occasions}
+        segments={segments}
+        filtered={picked.length > 0}
         n={n}
         first={first}
         last={last}
@@ -188,16 +200,24 @@ export function TeamTimeline({
           {body}
         </div>
       </div>
-      {!timeline.rows.some((r) => r.segments.length) && (
+      {!bars && (
         <p className="border-t border-border/60 px-4 py-2.5 text-[0.75rem] text-muted-foreground">
-          {t(win.home ? "selfService.team.upcoming.empty" : "selfService.team.timeline.emptyronge")}
+          {t(
+            picked.length
+              ? "selfService.team.timeline.emptyKinds"
+              : win.home
+                ? "selfService.team.upcoming.empty"
+                : "selfService.team.timeline.emptyronge",
+          )}
         </p>
       )}
-      <Legend
+      <TimelineLegend
         id={legendId}
         full={full}
         kinds={kinds}
-        className="border-t border-border/60 px-4 py-2.5"
+        picked={picked}
+        onPick={onPick}
+        className="border-t border-border/60 px-2 py-1.5"
       />
     </section>
   )

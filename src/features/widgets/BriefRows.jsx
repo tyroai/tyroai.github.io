@@ -14,6 +14,7 @@ import { cn } from "@/lib/utils"
 import { BRIEF_ICON } from "./briefIcons"
 import { useNarrow } from "./useNarrow"
 import { TIBOT_PATH } from "@/lib/tibotPolicy"
+import { RollText } from "@/components/common/RollText"
 
 const TONE = {
   invites: "bg-brand/10 text-brand",
@@ -141,8 +142,10 @@ export function BriefRows({ shown, rest, tips: TIP, todoOpen, fresh, oof }) {
                   </span>
                 )}
               </span>
-              <span className="text-end text-[0.9375rem] font-semibold tabular-nums underline decoration-current/30 decoration-dotted decoration-2 underline-offset-[0.22em]">
-                {formatCount(locale, item.n)}
+              {/* Yeni veri gelince kart yeniden girmez: yalnız değişen rakam yerinde kayar. Sayının
+                  altçizgisi yok: tıklanan satırın tamamı (Anasayfa denetimi B-13). */}
+              <span className="text-end text-[0.9375rem] font-semibold tabular-nums">
+                <RollText text={formatCount(locale, item.n)} />
               </span>
             </button>
           </InsightTip>

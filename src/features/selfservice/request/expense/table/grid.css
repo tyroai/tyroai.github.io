@@ -8,7 +8,7 @@
  * (dinlenme → satır üstü → yazılan satır → hücre üstü → odak → hata → zorunlu boş).
  */
 .xg {
-  --xg-actions: max(6.75rem, 106px);
+  --xg-actions: max(10rem, 148px);
   --xg-line: color-mix(in oklab, var(--foreground) 8%, transparent);
   --xg-field: color-mix(in oklab, var(--foreground) 12%, transparent);
   --xg-hover: color-mix(in oklab, var(--foreground) 22%, transparent);
@@ -25,6 +25,32 @@
 /* Koyu temada kalkan satır kartın biraz üstünde (açık temada beyaz: soluk yazılar AA kalsın). */
 .dark .xg {
   --xg-lift: color-mix(in oklab, var(--foreground) 4%, var(--card));
+}
+/*
+ * Kalem düğmelerinin adı (Ekle · Detay · Kopyala · Sil): tabloda yer varsa simgenin sağında,
+ * sütun genişler; dar tabloda yalnız simge (ad balonda). Kap: bölüm (`ExpenseTable` › .xg-box).
+ */
+.xg-box {
+  container: xgbox / inline-size;
+}
+.xg-act-text {
+  display: none;
+}
+@media (pointer: fine) {
+  @container xgbox (min-width: 80rem) {
+    .xg {
+      --xg-actions: 17rem;
+    }
+    .xg [data-action]:not([data-action="details"]) {
+      padding-inline: 0.625rem;
+    }
+    .xg .xg-acts {
+      gap: 0.25rem;
+    }
+    .xg-act-text {
+      display: inline;
+    }
+  }
 }
 /* Dokunmatik büyük ekranda (tablet) eylem düğmeleri 44 px: sütun genişler. */
 @media (pointer: coarse) {

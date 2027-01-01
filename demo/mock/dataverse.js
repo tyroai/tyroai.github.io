@@ -1,5 +1,5 @@
 // Sahte Dataverse Web API: başlatıcı ortamı (`tyro_*`) ve İK/F&O ortamı (`mserp_*`).
-// Sözleşme `scratchpad/spec-dataverse.md`'ye göre: okumalar JSON `{value}`, yazmalar 201/204 saplaması.
+// Okumalar JSON `{value}`, yazmalar 201/204 saplaması.
 // Sunucu süzgeçleri uygulanmaz (uygulama kendi süzer); yalnız takım sorguları için takma adlar okunur.
 import { PERSONA } from "../persona.js"
 import { EVERYONE, byMail, MANAGER, REPORTS } from "../org.js"

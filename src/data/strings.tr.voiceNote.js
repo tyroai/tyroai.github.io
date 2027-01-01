@@ -34,4 +34,5 @@ export const strings = {
   "voiceNote.stickyDone": "Notlarda",
   "voiceNote.stickyAdded": "Notlarına eklendi",
   "voiceNote.stickyFail": "Not eklenemedi; OneNote'a ulaşılamadı.",
+  "voiceNote.denied": "TYRO not okuyucusu hesabına henüz açılmadı; BT'ye iletebilirsin.",
 }

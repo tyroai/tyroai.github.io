@@ -26,13 +26,15 @@ const BASE_BUSINESS = [
   { name: "Teams", type: "business", description: "Toplantı ve sohbet", url: "https://teams.microsoft.com", icon: "Office365Icon" },
 ]
 
-// AI çözümleri: her veri setinde aynı beş ürün. Her biri aynı sitede kendi yolunda çalışan demo
-// uygulaması (`apps/<kimlik>`; RM ana uygulamanın içinde). Kart "… bağlanılıyor" geçişiyle açar.
+// AI çözümleri: her veri setinde aynı yedi ürün. Her biri aynı sitede kendi yolunda çalışan demo
+// uygulaması (`apps/<kimlik>`; Project ve Ticket ana uygulamanın içinde). Kart "… bağlanılıyor" geçişiyle açar.
 const SITE = "https://tyroai.github.io"
 const AI_SOLUTIONS = [
   { name: "tyroForecast", type: "ai", description: "Trader bazlı satış tahmini, senaryo simülasyonu ve bütçe planı.", url: `${SITE}/tyroforecast/`, icon: "AnalyticsUpIcon" },
   { name: "tyroStock", type: "ai", description: "Stok yaşlandırma, depo devir hızı ve stok riski uyarıları.", url: `${SITE}/tyrostock/`, icon: "Package01Icon" },
-  { name: "tyroProject", type: "ai", description: "Proje portföyü: doluluk, ekip kapasitesi ve riskli projeler.", url: `${SITE}/rm`, icon: "UserGroupIcon" },
+  { name: "tyroProject", type: "ai", description: "Proje portföyü: doluluk, ekip kapasitesi ve riskli projeler.", url: `${SITE}/tyroproject/`, icon: "UserGroupIcon" },
+  { name: "tyroFranchise", type: "ai", description: "Bayi ağı: adaylar, yenilemeler, hakediş ve saha denetimi tek yerde.", url: `${SITE}/tyrofranchise/`, icon: "Store01Icon" },
+  { name: "tyroTicket", type: "ai", description: "BT destek taleplerinin yönetici raporu: yük, hız ve kök neden.", url: `${SITE}/tyro-ticket`, icon: "Ticket01Icon" },
   { name: "tyroSign", type: "ai", description: "Kurumsal e-posta imzası ve dijital kartvizit stüdyosu.", url: `${SITE}/tyrosign/`, icon: "SignatureIcon" },
   { name: "tyroTrade", type: "ai", description: "Uluslararası ticaret: sefer takibi, dönem performansı ve giderler.", url: `${SITE}/tyrotrade/`, icon: "ShippingTruck01Icon" },
 ]

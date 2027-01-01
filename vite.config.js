@@ -29,6 +29,8 @@ export default defineConfig({
         replacement: r("./demo/shims/copilot-client.js"),
       },
       { find: /^virtual:pwa-register\/react$/, replacement: r("./demo/shims/pwa-register-react.js") },
+      // Bütün ailede tek yazı tipi: Onest (bkz. packages/tyro-ui/src/inter.css)
+      { find: /^@fontsource-variable\/inter$/, replacement: r("./packages/tyro-ui/src/inter.css") },
       { find: "@demo", replacement: r("./demo") },
       { find: "@", replacement: r("./src") },
     ],

@@ -2,7 +2,7 @@ import { REGION_NORMALS } from "@/data/regionNormals"
 import { STATUS } from "@/lib/graph"
 import { parseTripForecast } from "@/features/widgets/lib/tripWeather"
 import { fetchForecast } from "@/lib/weather"
-import { cached } from "@/lib/widgetCache"
+import { cached, forgetWidget } from "@/lib/widgetCache"
 
 /**
  * Bölge havası — üretim bölgelerinde son 30 günün yağışı normale göre, kök bölgesi toprak nemi
@@ -15,7 +15,7 @@ const CACHE_KEY = "tyro-region-history-v1"
 const DAY = 86_400_000
 const FILL = -999
 const TIMEOUT_MS = 12_000
-const FORECAST_TTL = 60 * 60_000
+const FORECAST_TTL = 4 * 60 * 60_000
 export const WINDOW = 30
 export const AHEAD = 7
 /** Bu kadarın altındaki günlük yağış "yağmurlu gün" sayılmaz. */
@@ -179,6 +179,11 @@ export function fetchRegionHistory(region, now = Date.now()) {
 }
 
 /** Bölgenin günlük tahmini (bölgenin saat diliminde; saatte bir, bellekte) ya da `null`. */
+/** Yenile: bölgelerin tahmin belleği unutulur (geçmiş günde bir okunur, yenilenmez). */
+export function forgetRegionForecasts(ids) {
+  for (const id of ids) forgetWidget(`region-forecast:${id}`)
+}
+
 export async function fetchRegionForecast(region) {
   const res = await cached(`region-forecast:${region.id}`, FORECAST_TTL, async () => ({
     status: STATUS.ready,

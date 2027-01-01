@@ -20,6 +20,7 @@ import { useDiscBox } from "./useDiscBox"
 import { useSwipeStep } from "./useSwipeStep"
 import "../radio.css"
 import "./disc.css"
+import { useCardRefresh } from "@/components/common/cardRefresh/cardRefresh"
 
 /**
  * TYROFY DİSK — kompakt, hareketli radyo kartı. Çalarken istasyonun görseli kartın kenarından
@@ -35,6 +36,7 @@ export default function RadioDisc({ className }) {
   const prefs = useRadioPrefs()
   const place = useRadioPlace(prefs.place)
   const data = useRadioStations(place.ready ? place.cc : "")
+  useCardRefresh(data.retry)
   const radio = useRadioPlayer()
   const list = useMemo(
     () => rankStations(data.stations, { place, favorites: prefs.favorites }),

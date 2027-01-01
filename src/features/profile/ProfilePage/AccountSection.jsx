@@ -9,7 +9,7 @@ import { useIsAppAdmin, UNKNOWN } from "@/hooks/useAuthorizations"
 import { useLocale } from "@/hooks/useLocale"
 import { useMe } from "@/hooks/useMe"
 import { clearMyProfileCache, useMyProfileDetails } from "@/hooks/useMyProfileDetails"
-import { useMyManagerState } from "@/hooks/useMyManager"
+import { useManagerState } from "@/hooks/useManager"
 import { useSignOut } from "@/hooks/useSignOut"
 import { STATUS } from "@/lib/graph"
 import { isMsalConfigured } from "@/lib/msal"
@@ -67,7 +67,7 @@ function AccountBody({ onRetry }) {
   const { accounts } = useMsal()
   const { status, details, detail } = useMyProfileDetails()
   const signedIn = isMsalConfigured && accounts.length > 0
-  const { manager } = useMyManagerState(signedIn)
+  const { manager } = useManagerState(signedIn)
   const adminVerdict = useIsAppAdmin()
   const signOut = useSignOut()
 

@@ -23,6 +23,15 @@ export const atTime = (d, hhmm) => {
   return x
 }
 
+/**
+ * `n` gün öncesi (`n` ≤ 0), en erken bu yılın ilk günü: Self Servis yıla göre listeler, ocağın ilk
+ * haftalarında da açık kayıtlar (taslak, onayda) bu yılda görünür.
+ */
+export const thisYearDay = (today, n) => {
+  const d = addDays(today, n)
+  return d.getFullYear() < today.getFullYear() ? new Date(today.getFullYear(), 0, 1) : d
+}
+
 const p2 = (n) => String(n).padStart(2, "0")
 
 /** Yerel gün: "YYYY-MM-DD". */

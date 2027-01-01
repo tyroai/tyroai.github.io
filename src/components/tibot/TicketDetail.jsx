@@ -139,7 +139,7 @@ function infoRows(row, t, locale) {
  * numara, durum etiketleri, talep sahibi), hedef kartı, ayrıntılar ve notlar. Pencerede ve telefon
  * çekmecesinde aynı. `row` listeden anında, `notes` detay gelince.
  */
-export function TicketContent({ row, notes, status, mine = false }) {
+export function TicketContent({ row, notes, status, mine = false, tx = (s) => s }) {
   const { t, locale } = useLocale()
   const key = statusKey(row)
   const tone = RW_TONE[statusTone(key)]
@@ -148,7 +148,7 @@ export function TicketContent({ row, notes, status, mine = false }) {
       <RecordHeader
         icon={Ticket01Icon}
         tone={isOverdue(row) ? "danger" : tone}
-        title={row.subject}
+        title={tx(row.subject)}
         titleExtra={<TicketCode id={row.requestId} />}
         sub={row.serviceInstance?.service?.name ?? row.team?.name}
         tags={
@@ -171,14 +171,15 @@ export function TicketContent({ row, notes, status, mine = false }) {
       </RecordHeader>
       <TargetCard row={row} mine={mine} />
       <RecordInfoList title={t("tibot.window.details")} rows={infoRows(row, t, locale)} />
-      <TicketNotes notes={notes} status={status} />
+      <TicketNotes notes={notes} status={status} tx={tx} />
     </>
   )
 }
 
-function Note({ note }) {
+function Note({ note, tx }) {
   const { t, locale } = useLocale()
-  const { text, refs } = noteText(note.text)
+  const { text: raw, refs } = noteText(note.text)
+  const text = tx(raw)
   const name = note.person?.name ?? ""
   return (
     <li className="tb-note">
@@ -210,7 +211,7 @@ function Note({ note }) {
 }
 
 /** Notlar: en yenisi üstte (son durum ilk bakışta), iç notlar işaretli. */
-function TicketNotes({ notes, status }) {
+function TicketNotes({ notes, status, tx }) {
   const { t } = useLocale()
   return (
     <section className="rw-info" aria-busy={status === "loading" || undefined}>
@@ -232,7 +233,7 @@ function TicketNotes({ notes, status }) {
         (notes?.length ? (
           <ol className="tb-notes">
             {[...notes].reverse().map((n) => (
-              <Note key={n.id} note={n} />
+              <Note key={n.id} note={n} tx={tx} />
             ))}
           </ol>
         ) : (

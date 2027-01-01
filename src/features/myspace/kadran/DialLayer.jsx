@@ -15,8 +15,6 @@ export function DialLayer({ dialId, ctx, hoverId, dragging, actions, moment }) {
       onAsk={(prompt) => (prompt ? actions.ask(prompt) : actions.focusAsk())}
       onTell={actions.tell}
       onJoin={actions.join}
-      onPrepare={actions.prepare}
-      onSummary={actions.summary}
       onAddFocus={actions.addFocus}
       onTalk={actions.talk}
     />

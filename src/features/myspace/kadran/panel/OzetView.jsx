@@ -3,18 +3,17 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react"
 import { HugeiconsIcon } from "@hugeicons/react"
 import ArrowDown01Icon from "@hugeicons/core-free-icons/ArrowDown01Icon"
 import { useLocale } from "@/hooks/useLocale"
-import { useNavigate } from "react-router-dom"
-import { useLeaveForms } from "@/hooks/useLeaveForms"
 import { getDateTimeFormat, pluralKey } from "@/lib/intl-cache"
 import { hhmm } from "../lib/dayModel"
-import { clock, durText, tomorrowFirst, tomorrowTasks } from "../lib/kadranText"
-import { noteItems, ozetFacts } from "../lib/ozetFacts"
+import { durText, firstOn, tasksOn, workdayAhead } from "../lib/kadranText"
+import { ozetFacts } from "../lib/ozetFacts"
 import { FlowRow } from "./FlowRow"
 import { KadranAsk } from "./KadranAsk"
 import { NoteList, SugList } from "./OzetLists"
-import { useMeetingRecaps } from "./useMeetingRecaps"
-import { useMoreNotes } from "./useMoreNotes"
 import { SuggestChips } from "./SuggestChips"
+import { TeamCelebrations } from "./TeamCelebrations"
+import { TomorrowList } from "./TomorrowList"
+import { useKadranNotes } from "./useKadranNotes"
 
 const MARK = "\u0000"
 
@@ -25,7 +24,7 @@ const MARK = "\u0000"
  * başlar; biri açılınca öteki kapanır, açınca sayfa kaymaz). Altında "Sıradaki" iki satır (gün
  * bittiyse yarının ilkleri), öneri çipleri ve TYRO'ya sor.
  */
-const FORM_DAY = { day: "numeric", month: "short" }
+const WEEKDAY = { weekday: "long" }
 
 // Özetin ilk cümlesinde işin adı yazılmaz (ürün sahibi): türü noktalı hap olarak ("● 1 toplantın").
 const oneKind = (x) => (["focus", "trip", "task"].includes(x.kind) ? x.kind : "meet")
@@ -48,51 +47,14 @@ export function OzetView({
   const sugs = model.tyro
   const [open, setOpen] = useState(null)
   const count = (kind, n) => t(pluralKey(`kadran.count.${kind}`, locale, n), { n })
-  const forms = useLeaveForms()
-  const navigate = useNavigate()
-  const more = useMoreNotes({
+  const { notes, recaps, recapNotes, forms } = useKadranNotes({
     model,
-    real: ctx.real,
-    nowMs: env?.now ?? 0,
+    ctx,
     env,
-    leaves: forms.leaves,
     actions,
-    navigate,
+    overdue,
+    eventOf,
   })
-  // Bugün biten toplantılardan Copilot özeti gerçekten olanlar: "N toplantı özetin var", açılınca Özet.
-  const recaps = useMeetingRecaps(model, eventOf, ctx.real)
-  const recapNotes = recaps.map((x) => ({
-    id: `r:${x.id}`,
-    kind: "meet",
-    title: x.title,
-    meta: `${hhmm(x.start)}–${hhmm(x.end)}`,
-    ids: [x.id],
-    acts: [{ label: t("calendar.summary"), run: () => actions.summary(x) }],
-  }))
-  const notes = useMemo(() => {
-    const day = getDateTimeFormat(locale, FORM_DAY)
-    const formMeta = (f) =>
-      t("kadran.note.formMeta", {
-        range:
-          f.start.toDateString() === f.end.toDateString()
-            ? day.format(f.start)
-            : `${day.format(f.start)} – ${day.format(f.end)}`,
-      })
-    const base = noteItems(
-      model,
-      overdue,
-      (k, n) => t(pluralKey(`kadran.count.${k}`, locale, n), { n }),
-      ctx.real,
-      forms.due,
-      formMeta,
-      more.skipInvites,
-    )
-    // Sıra: zamana bağlı olanlar önce (izin öncesi, talep haberi, çakışma, davet), sonra takip ve
-    // posta, sonra form ve gecikenler; uzun onay ve haftanın özeti sonda.
-    const invite = base.filter((x) => x.id === "n:invite")
-    const rest = base.filter((x) => x.id !== "n:invite")
-    return [...more.top, ...invite, ...more.mid, ...rest, ...more.end]
-  }, [model, overdue, t, locale, ctx.real, forms.due, more])
   // Açık liste boşaldıysa (öneri yapıldı, not okundu) kapanır.
   const shown =
     open === "tyro" && !sugs.length
@@ -156,21 +118,36 @@ export function OzetView({
   }
 
   const n = f.n
-  const lead = scrubbing
-    ? say("kadran.say.scrub", { time: <b className="num">{hhmm(now)}</b> })
-    : f.eod
-      ? say("kadran.say.eod", { meets: <b>{count("meetDone", f.doneMeets.length)}</b> })
-      : !n
-        ? t("kadran.say.empty")
-        : n.kind !== "task" && n.start <= now
-          ? say("kadran.say.nowKind", {
-              tok: tok(oneKind(n), [n], t(`kadran.say.one.${oneKind(n)}`)),
-              dur: durText(t, n.end - now),
-            })
-          : say("kadran.say.nextKind", {
-              dur: <b>{durText(t, n.start - now)}</b>,
-              tok: tok(oneKind(n), [n], t(`kadran.say.one.${oneKind(n)}`)),
-            })
+  // Sıradaki iş günü (iş günlerinde yarın; Cuma akşamı ve hafta sonu Pazartesi).
+  const target = workdayAhead(ctx.date)
+  const nextEvents = firstOn(env.ctx.cal?.events, target) ?? []
+  const nextLabel =
+    target.getTime() - new Date(ctx.date).setHours(0, 0, 0, 0) <= 864e5
+      ? t("kadran.up.tomorrow")
+      : getDateTimeFormat(locale, WEEKDAY).format(target)
+  const weekendLead = model.weekend && !scrubbing
+  const lead = weekendLead
+    ? nextEvents.length
+      ? say("kadran.say.weekend", {
+          day: <b>{nextLabel}</b>,
+          meets: <b>{count("meet", nextEvents.length)}</b>,
+        })
+      : t("kadran.say.weekendFree", { day: nextLabel })
+    : scrubbing
+      ? say("kadran.say.scrub", { time: <b className="num">{hhmm(now)}</b> })
+      : f.eod
+        ? say("kadran.say.eod", { meets: <b>{count("meetDone", f.doneMeets.length)}</b> })
+        : !n
+          ? t("kadran.say.empty")
+          : n.kind !== "task" && n.start <= now
+            ? say("kadran.say.nowKind", {
+                tok: tok(oneKind(n), [n], t(`kadran.say.one.${oneKind(n)}`)),
+                dur: durText(t, n.end - now),
+              })
+            : say("kadran.say.nextKind", {
+                dur: <b>{durText(t, n.start - now)}</b>,
+                tok: tok(oneKind(n), [n], t(`kadran.say.one.${oneKind(n)}`)),
+              })
   // Cümlenin başındaki iş "Kalanında"ya bir daha sayılmaz.
   const later = (list) => list.filter((x) => x.id !== n?.id)
   const rest = [
@@ -196,10 +173,13 @@ export function OzetView({
         x.id === justDone?.id || (!x.done && x.end > now && !(x.kind === "task" && x.start < now)),
     )
     .slice(0, shown ? 1 : 2)
-  const tomorrow =
-    !up.length || f.eod ? (tomorrowFirst(env.ctx.cal?.events, ctx.date) ?? []).slice(0, 2) : null
-  // Yarına teslimli görevler de (sesli nottan ya da To Do'dan eklenen): toplantıların altında.
-  const dueTomorrow = tomorrow ? tomorrowTasks(env.ctx.board?.tasks, ctx.date) : []
+  const onlyTomorrow = !up.length || f.eod
+  // Sıradaki'de tek iş kaldıysa altta yarının ilk toplantısı: panelin boş kalan yeri bilgiyle dolar
+  // (Anasayfa denetimi B-15). Liste açıkken ya da gezinirken eklenmez.
+  const plusOne = !onlyTomorrow && up.length === 1 && !shown && !scrubbing
+  const tomorrow = onlyTomorrow || plusOne ? nextEvents.slice(0, plusOne ? 1 : 2) : null
+  // O güne teslimli görevler de (sesli nottan ya da To Do'dan eklenen): toplantıların altında.
+  const dueTomorrow = onlyTomorrow ? tasksOn(env.ctx.board?.tasks, target) : []
 
   return (
     <div className="kd-ozet">
@@ -266,43 +246,7 @@ export function OzetView({
             </motion.div>
           )}
         </AnimatePresence>
-        {tomorrow ? (
-          (tomorrow.length > 0 || dueTomorrow.length > 0) && (
-            <div className="kd-up">
-              <span className="kd-eyebrow">{t("kadran.up.tomorrow")}</span>
-              <ol className="kd-rail kd-rail-c">
-                {tomorrow.map((e) => (
-                  <li key={e.id} className="kd-row" data-kind="meet">
-                    <span className="kd-tm num">
-                      {clock(e.start)}
-                      <span>{clock(e.end)}</span>
-                    </span>
-                    <span className="kd-node" aria-hidden="true" />
-                    <span className="kd-main">
-                      <b data-private="">{e.subject}</b>
-                      <span>{e.location || (e.isOnlineMeeting ? "Teams" : "")}</span>
-                    </span>
-                  </li>
-                ))}
-                {dueTomorrow.slice(0, 3).map((x) => (
-                  <li key={x.id} className="kd-row" data-kind="task">
-                    <span className="kd-tm">{t("kadran.up.due")}</span>
-                    <span className="kd-node" aria-hidden="true" />
-                    <span className="kd-main">
-                      <b data-private="">{x.title}</b>
-                      <span>{t("kadran.up.todo")}</span>
-                    </span>
-                  </li>
-                ))}
-              </ol>
-              {dueTomorrow.length > 3 && (
-                <span className="kd-up-more">
-                  {t("kadran.up.more", { n: dueTomorrow.length - 3 })}
-                </span>
-              )}
-            </div>
-          )
-        ) : (
+        {!onlyTomorrow && (
           <div className="kd-up">
             <span className="kd-eyebrow">
               {t(scrubbing ? "kadran.up.after" : "kadran.up.next")}
@@ -324,6 +268,8 @@ export function OzetView({
             </ol>
           </div>
         )}
+        {!scrubbing && <TeamCelebrations />}
+        {tomorrow && <TomorrowList label={nextLabel} meetings={tomorrow} tasks={dueTomorrow} />}
       </div>
       <div className="kd-ozet-chat">
         <SuggestChips model={model} actions={actions} env={env} />

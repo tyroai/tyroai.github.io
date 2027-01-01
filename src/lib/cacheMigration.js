@@ -10,7 +10,14 @@ import { LEGACY_ORB_STYLE_KEY } from "@/lib/orbStyle"
  * sahnelerin v1 düzenleri de: varsayılanlar 2+1+1 kalıbına dizilince kayıt v2'ye geçti
  * (`myspace/lib/scenes` › `sceneKey`).
  */
-const LEGACY_SCENE_KEYS = ["morning", "evening", "travel"].map((id) => `tyro-home-scene-${id}-v1`)
+const LEGACY_SCENE_KEYS = [
+  ...["morning", "evening", "travel"].map((id) => `tyro-home-scene-${id}-v1`),
+  // Sabah sahnesi Mesai'ye katıldı; eski Gün içi Kadran kaydı yerini Mesai varsayılanına bıraktı.
+  "tyro-home-scene-morning-v2",
+  "tyro-kadran-scene-morning-v2",
+  "tyro-kadran-scene-day-v2",
+  "tyro-kadran-scene-day-v3",
+]
 // Kaldırılan Açık Raf düzeninin kaydı (TYRO'nun seçiminde sabitlenen ve kapatılan kartlar).
 const LEGACY_SHELF_KEY = "tyro-home-picks-v1"
 

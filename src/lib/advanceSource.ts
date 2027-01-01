@@ -1,6 +1,6 @@
 /**
- * Onaylanan avansın ERP'deki yansıtma kopyası (ör. TTEC) Self Servis'te ikinci kayıt olmasın:
- * avansın asıl yeri HRMS. HRMS dışı bir şirketteki satır yalnız aynı numaralı bir HRMS satırı
+ * Onaylanan avansın ERP'deki yansıtma kopyası (ör. TYTC) Self Servis'te ikinci kayıt olmasın:
+ * avansın asıl yeri TYIK. TYIK dışı bir şirketteki satır yalnız aynı numaralı bir TYIK satırı
  * varsa atılır; şirket alanı gelmeyen ya da tek kalan satır olduğu gibi kalır.
  */
 type AdvanceRow = { number?: string | null; company?: string | null }

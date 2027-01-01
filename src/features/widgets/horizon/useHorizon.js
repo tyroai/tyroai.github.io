@@ -18,6 +18,7 @@ import {
   setHorizonSettings,
   subscribeHorizon,
 } from "./horizonStore"
+import { onWake } from "@/lib/sleepMode"
 
 const NONE = []
 const UNDO_MS = 6000
@@ -50,8 +51,8 @@ export function useHorizon() {
     const onVisible = () => {
       if (!document.hidden) loadHorizon(instance, account)
     }
-    document.addEventListener("visibilitychange", onVisible)
-    return () => document.removeEventListener("visibilitychange", onVisible)
+    // Uyanınca (sekmeye dönüş ya da 15 dk boşluktan sonra ilk dokunuş): `lib/sleepMode`.
+    return onWake(onVisible)
   }, [instance, account])
 
   const mine = data.account === who

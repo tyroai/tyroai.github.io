@@ -12,7 +12,7 @@ export type NoteImage = { key: string; url: string; w?: number; h?: number; name
 export type NoteFile = { key: string; url: string; name: string; size?: number }
 
 /**
- * Ek adresi yalnız https ve Xurrent'in kendi deposundansa kullanılır (bugün
+ * Ek adresi yalnız https ve Ticket'ın kendi deposundansa kullanılır (bugün
  * `storage.4me.com`). Nottan ya da veriden gelen yabancı bir adres çizilmez, açılmaz.
  */
 export function safeAttachmentUrl(url: unknown): string | null {
@@ -30,7 +30,7 @@ export function safeAttachmentUrl(url: unknown): string | null {
 /**
  * Notun ekleri: metindeki görseller sırayla ve anahtarla eşlenmiş adresleriyle (`images`),
  * satır içi olmayan dosyalar (`files`) ve adresi bulunamayan görsel sayısı (`missing`: eski
- * "Görsel ek: n (Xurrent'te)" satırına düşer).
+ * "Görsel ek: n (Ticket'ta)" satırına düşer).
  */
 export function noteMedia(
   refs: NoteImageRef[],

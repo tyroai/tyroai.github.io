@@ -18,11 +18,11 @@
  * ⚠️ **TYRO'DA HERKESE AÇIK — VE AÇILIŞ SAYFASI** (2026-10-04, istek:
  * *"herkese aç çünkü o sayfalar kişisel maile göre çalışıyor zaten. tyro da
  * kapamıştık ama tyro da açacağız"*). Tyro canlı site; Tyro UAT/dev olarak
- * kalıyor ve orada kitle önizleme ekibiydi (`MYSPACE_UPNS`, `lib/audience.js`
+ * kalıyor ve orada kitle önizleme ekibiydi (kişi listesi, `lib/audience.js`
  * — liste yerinde duruyor). Ad da değişti: sidebar'da **Anasayfa**
  * (`nav.myspace`), rota ve kimlik (`myspace`) aynı. Karar tek yerden okunuyor
  * (`lib/pageAccess.js`); sidebar, arama, rota ve sayfanın Yenilikler kaydı
- * birlikte açılıp kapanıyor. Daraltmak tek satır: `audience: MYSPACE_UPNS`.
+ * birlikte açılıp kapanıyor. Daraltmak: `audience: "admins"` (Güvenlik › Yetkiler).
  */
 export const MYSPACE = {
   enabled: true,

@@ -50,3 +50,19 @@ export function filterSections(sections, needle) {
     .map((s) => ({ ...s, options: s.options.filter((o) => optionMatches(o, needle)) }))
     .filter((s) => s.options.length)
 }
+
+/**
+ * Bölümlerin ilk `limit` seçeneği (uzun liste parça parça çizilir, `hooks/useGrowingList`):
+ * yüzlerce satır bir anda DOM'a girmez. Kesilmeyen bölüm aynı nesne kalır.
+ */
+export function sliceSections(sections, limit) {
+  const out = []
+  let left = limit
+  for (const s of sections) {
+    if (left <= 0) break
+    if (s.options.length <= left) out.push(s)
+    else out.push({ ...s, options: s.options.slice(0, left) })
+    left -= s.options.length
+  }
+  return out
+}

@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils"
 import { TONE_CLASS, TONE_DOT } from "./kinds"
 
 /**
- * Kaydın durumu, tonuyla: TYRO'nun dört dildeki kategori adı ("Onayda", "Gönderilmedi"); ERP'nin
+ * Kaydın durumu, tonuyla: TYRO'nun dört dildeki kategori adı ("İncelemede", "Gönderilmedi"); ERP'nin
  * kendi etiketi ipucunda. Renk tek başına anlam taşımaz: ad yazılı.
  */
 export function StatusPill({ status, className }) {

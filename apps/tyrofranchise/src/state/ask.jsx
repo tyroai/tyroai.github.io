@@ -65,7 +65,7 @@ function monthIn(q) {
 function answer(q, plain) {
   const has = (...w) => w.some((x) => plain.includes(x)), own = !!view.get().dealer, region = own ? null : REGIONS.find((r) => new RegExp(`\\b${fold(r)}`).test(plain)) ?? null, m = monthIn(plain)
   if (!own && has("en iyi", "en guclu", "en parlak", "birinci")) return best(region)
-  if (!own && has("sonuyor", "en kotu", "zayif", "kuculen", "dusen")) return worst(region)
+  if (!own && has("sonuyor", "sonuk", "en kotu", "zayif", "kuculen", "dusen")) return worst(region)
   if (has("kaybed", "kacacak", "kacan", "risk", "kacabilir")) return losing()
   if (!own && has("nereye", "bos il", "bayi ac", "cukur", "bosluk")) return where()
   if (!own && has("kime git", "ziyaret", "once kim")) return visits()

@@ -3,7 +3,7 @@
 // `<ad>Label`). Satırlar hr.js'ten; kişi hep oturumdaki kurgusal çalışan. Talepler (izin, avans,
 // masraf, temsilci) oturum boyunca bellekte kalır: sonraki okumada görünür.
 import { PERSONA } from "../persona.js"
-import { MANAGER, REPORTS, byMail, reportsOf } from "../org.js"
+import { MANAGER, REPORTS, byMail, managerOf, reportsOf } from "../org.js"
 import { addDays, dvDate, seeded, startOfDay, ymd } from "../time.js"
 import {
   FV,
@@ -21,6 +21,8 @@ import {
   workerRow,
 } from "./hr.js"
 import { JSON_HEADERS, parseBody } from "./util.js"
+import { actOnApproval, readApprovalHistory, readApprovals, recordFlow, returnedFlow } from "./approvals.js"
+import { handleV2, seedDrafts } from "./selfserviceV2.js"
 
 // İşlem → yöntem (görevlinin işlem tablosu).
 const OPS = {
@@ -40,6 +42,33 @@ const OPS = {
   "expense-line": "POST",
   "expense-workflow": "POST",
   "expense-file": "POST",
+  // Çevrem, yöneticim, onayı kimde, kayıt geçmişi
+  circle: "GET",
+  manager: "GET",
+  waiting: "GET",
+  "record-history": "GET",
+  // Onaylarım
+  approvals: "GET",
+  "approvals-history": "GET",
+  "approvals-act": "POST",
+  // Taslaklı talepler (v2)
+  "v2-categories": "GET",
+  "v2-drafts": "GET",
+  "v2-units": "GET",
+  "v2-dimension": "GET",
+  "v2-leave": "POST",
+  "v2-leave-delete": "POST",
+  "v2-advance": "POST",
+  "v2-advance-update": "POST",
+  "v2-advance-delete": "POST",
+  "v2-expense": "POST",
+  "v2-expense-update": "POST",
+  "v2-expense-delete": "POST",
+  "v2-line": "POST",
+  "v2-line-update": "POST",
+  "v2-line-delete": "POST",
+  "v2-file": "POST",
+  "v2-submit": "POST",
 }
 
 // ───────── çeviri: hr.js'in ham satırı → bizim adlar ─────────
@@ -79,6 +108,10 @@ const MAPS = {
     company: "mserp_referencedataareaid",
     order: "mserp_employeexpensetrans_recid",
     vendor: "mserp_companyname",
+    receipt: "mserp_trydocumentnumber",
+    costLocation: "mserp_trycostlocation",
+    people: "mserp_numberofpeople",
+    amountMst: "mserp_amountmst",
   },
   expenseHeader: {
     number: "mserp_expnumber",
@@ -98,6 +131,8 @@ const MAPS = {
     note: "mserp_note",
     status: "mserp_cashadvancestatus",
     targetCompany: "mserp_targetcompanyid",
+    paymentMode: "mserp_trypaymentmode",
+    undocumented: "mserp_tryundocumented",
   },
   hrView: {
     mail: "mserp_mail",
@@ -132,23 +167,23 @@ function leaveOf(raw) {
 }
 
 // ───────── sabitler ─────────
-const STATUS_PENDING = { value: 200000001, label: "First manager approvement" }
+export const STATUS_PENDING = { value: 200000001, label: "First manager approvement" }
 const ENABLED_YES = 200000001
 const ENABLED_NO = 200000000
-const LEAVE_CODES = new Set(["TR01", "TR08", "TR09", "TR03", "TR04", "TR07", "TR13", "TR12"])
-const PURPOSES = new Set(["İş", "Fuar", "Kongre", "Müşteri Ziyareti", "Diğer"])
-const CHOICE = new Set([200000000, 200000001])
+export const LEAVE_CODES = new Set(["TR01", "TR08", "TR09", "TR03", "TR04", "TR07", "TR13", "TR12"])
+export const PURPOSES = new Set(["İş", "Fuar", "Kongre", "Müşteri Ziyareti", "Diğer"])
+export const CHOICE = new Set([200000000, 200000001])
 // Yarım günün saatleri (günün saniyesi): öğleden önce 08:30–12:30, sonra 13:00–17:00.
-const HALF_TIME = { am: [30600, 45000], pm: [46800, 61200] }
-const MAX_SPAN_DAYS = 366
+export const HALF_TIME = { am: [30600, 45000], pm: [46800, 61200] }
+export const MAX_SPAN_DAYS = 366
 const DAY_MS = 86_400_000
 const HISTORY_TOP = 500
-const COMPANY = "TYTC"
+export const COMPANY = "TYTC"
 
 const text = (v) => String(v ?? "").trim()
 const lower = (v) => text(v).toLowerCase()
 const userOf = (address) => lower(address).split("@")[0]
-const MY_ALIASES = [...new Set([PERSONA.userPrincipalName, PERSONA.mail].map(lower))]
+export const MY_ALIASES = [...new Set([PERSONA.userPrincipalName, PERSONA.mail].map(lower))]
 const ME_USER = userOf(PERSONA.mail)
 const GUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 const NUMBER = /^[A-Za-z0-9][A-Za-z0-9-]{0,39}$/
@@ -159,7 +194,7 @@ function guid() {
 }
 
 /** `YYYY-AA-GG` → yerel gün; geçersizse null. */
-function dayOf(value) {
+export function dayOf(value) {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(value ?? ""))
   if (!m) return null
   const d = new Date(+m[1], +m[2] - 1, +m[3])
@@ -167,7 +202,7 @@ function dayOf(value) {
 }
 
 /** İzin kimliği → ERP kayıt numarası (son sekiz bayt, little-endian). */
-function recIdOf(id) {
+export function recIdOf(id) {
   const hex = String(id ?? "").replace(/-/g, "").slice(16)
   if (!/^[0-9a-f]{16}$/i.test(hex)) return null
   let n = 0
@@ -242,8 +277,11 @@ function state(ctx) {
     employment: [{ personnel: MY_PN, company: COMPANY, start: since ?? "2022-03-14T00:00:00Z" }],
     tickets: new Map(),
     expenseOwner: new Map(),
-    seq: { advance: 431, expense: 62400, line: 0 },
+    // Bu oturumda onaya giden kayıtlar: kayıt → an.
+    sentAt: new Map(),
+    seq: { advance: 440, expense: 62400, line: 0 },
   }
+  seedDrafts(ctx.selfService, now)
   return ctx.selfService
 }
 
@@ -290,8 +328,8 @@ function readRecord(s, query) {
   const kind = query.get("kind")
   const key = text(query.get("key"))
   if (kind === "leave") {
-    if (!GUID.test(key)) return bad("key")
-    const rows = s.leaves.filter((r) => lower(r.id) === lower(key))
+    if (!GUID.test(key) && !/^\d{1,19}$/.test(key)) return bad("key")
+    const rows = s.leaves.filter((r) => lower(r.id) === lower(key) || String(recIdOf(r.id)) === key)
     return reply(200, { leaves: { rows, more: false }, flows: flowsOf(rows) })
   }
   if (kind === "expense") {
@@ -305,6 +343,73 @@ function readRecord(s, query) {
     return reply(200, { advances: { rows: s.advances.filter((r) => r.number === key), more: false } })
   }
   return bad("kind")
+}
+
+// Geri dönen kendi masrafım yeniden gönderilince (ya da geri çekilince) listemde de durumu değişir.
+const AFTER_RETURN = {
+  Resubmit: { status: 200000001, statusLabel: "Pending approval" },
+  Recall: { status: 200000000, statusLabel: "Not submitted" },
+}
+function actApproval(s, ctx, input) {
+  const out = actOnApproval(ctx, input)
+  const head = s.headers[out.documentId]
+  if (head && AFTER_RETURN[input.Action]) Object.assign(head, AFTER_RETURN[input.Action])
+  return out
+}
+
+/** Kaydın durumu ve tarihi: `waiting` ile `record-history` aynı akıştan okur. */
+function flowOf(s, query, ctx) {
+  const kind = query.get("kind")
+  const key = text(query.get("key"))
+  const dated = (v) => new Date(`${String(v ?? "").slice(0, 10)}T09:20:00`).getTime() || Date.now()
+  if (kind === "leave") {
+    const r = s.leaves.find((x) => lower(x.id) === lower(key) || String(recIdOf(x.id)) === key)
+    return r ? recordFlow(kind, r.statusLabel, dated(r.start) - 9 * DAY_MS, s.sentAt.get(r.id)) : null
+  }
+  if (kind === "advance") {
+    const r = s.advances.find((x) => x.number === key)
+    return r ? recordFlow(kind, r.statusLabel, dated(r.date), s.sentAt.get(key)) : null
+  }
+  const h = kind === "expense" ? s.headers[key] : null
+  const returned = h && returnedFlow(ctx, key)
+  if (returned) return returned
+  return h ? recordFlow(kind, h.statusLabel, dated(h.reportDate), s.sentAt.get(key)) : null
+}
+
+// Çevrem: bana bağlılar, yöneticim, yöneticimin öteki bağlıları.
+function readCircle() {
+  const person = (p, relation) => ({
+    key: p.id,
+    personnel: personnelOf(p),
+    address: lower(p.mail),
+    upn: lower(p.mail),
+    name: p.displayName.toLocaleUpperCase("tr"),
+    title: p.jobTitle,
+    company: p.companyName,
+    relation,
+  })
+  return reply(200, {
+    people: [
+      ...reportsOf(byMail(PERSONA.mail)).map((p) => person(p, "report")),
+      person(MANAGER, "manager"),
+      ...reportsOf(MANAGER)
+        .filter((p) => p.mail !== PERSONA.mail)
+        .map((p) => person(p, "peer")),
+    ],
+  })
+}
+
+function readManager(s, query) {
+  const email = lower(query.get("email"))
+  const mine = !email || MY_ALIASES.includes(email)
+  if (!mine && !s.owners.some((r) => activeOwner(r) && lower(r.delegator) === email)) return bad("owner", 403)
+  const p = byMail(mine ? PERSONA.mail : email)
+  const m = p ? managerOf(p) : null
+  return reply(200, {
+    manager: m
+      ? { name: m.displayName.toLocaleUpperCase("tr"), email: lower(m.mail), personnel: personnelOf(m), title: m.jobTitle }
+      : null,
+  })
 }
 
 /** Sorgunun alt sınırı: yılbaşı ya da bu haftanın Pazartesi'si, hangisi önceyse. */
@@ -429,7 +534,7 @@ function readCompany(s) {
 }
 
 // Yetki satırı geçerli mi: başlamış ve bitmemiş (boş bitiş 1900: süresiz).
-function activeOwner(row, now = new Date()) {
+export function activeOwner(row, now = new Date()) {
   const iso = now.toISOString()
   if (row.from && row.from > iso) return false
   return !row.to || row.to < "1901" || row.to >= iso
@@ -626,7 +731,26 @@ export async function handleSelfService({ url, method, headers, body, ctx, op })
   const input = OPS[op] === "POST" ? (parseBody(body) ?? {}) : {}
   if (typeof input !== "object") return bad("body")
   const via = headers?.get?.("X-Tyro-Obo") ? "obo" : "agent"
+  if (op.startsWith("v2-")) {
+    const out = handleV2(s, op, query, input)
+    return reply(out.status, out.body)
+  }
+  const send = (out) => reply(out.status, out.body)
   switch (op) {
+    case "circle":
+      return readCircle()
+    case "manager":
+      return readManager(s, query)
+    case "waiting":
+      return reply(200, { rows: flowOf(s, query, ctx)?.waiting ?? [] })
+    case "record-history":
+      return reply(200, { rows: flowOf(s, query, ctx)?.rows ?? [] })
+    case "approvals":
+      return send(readApprovals(ctx))
+    case "approvals-history":
+      return send(readApprovalHistory(ctx, query))
+    case "approvals-act":
+      return send(actApproval(s, ctx, input))
     case "leaves":
       return readLeaves(s, query)
     case "record":

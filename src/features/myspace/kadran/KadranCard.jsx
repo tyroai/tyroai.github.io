@@ -86,7 +86,8 @@ export function KadranCard({ env }) {
       date: day.day,
       t,
       locale,
-      workRing: true,
+      // Hafta sonu mesai halkası yok.
+      workRing: !day.model.weekend,
       pal,
       ring,
       sunset,

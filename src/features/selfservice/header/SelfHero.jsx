@@ -136,7 +136,7 @@ export function SelfHero({ profile, team, tray, people, showMeta = true, band = 
           </div>
           {showMeta && <MetaChips chips={chips} onHero grid={compact} className="ss-hero-chips" />}
           {/* Dar kartta kişi bilgileri tek cam şeritte eşit hücreler; genişte yan yana haplar.
-              `people`: sayfanın kendi şeridi (Ticket: Xurrent ekiplerin). */}
+              `people`: sayfanın kendi şeridi (Ticket: Ticket ekiplerin). */}
           {people ??
             (compact ? (
               <HeroStatsBar profile={profile} team={team} />

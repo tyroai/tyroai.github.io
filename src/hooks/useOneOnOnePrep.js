@@ -20,14 +20,20 @@ export function useOneOnOnePrep(prepare) {
       setBusy(true)
       let extra = null
       try {
-        const [{ cachedDirectReports, loadDirectReports }, oneOnOne, text] = await Promise.all([
-          import("@/lib/directReports"),
-          import("@/lib/oneOnOne"),
-          import("@/lib/oneOnOneText"),
-        ])
+        const [{ cachedDirectReports, loadDirectReports }, { loadErpReports }, oneOnOne, text] =
+          await Promise.all([
+            import("@/lib/directReports"),
+            import("@/lib/erpTeam"),
+            import("@/lib/oneOnOne"),
+            import("@/lib/oneOnOneText"),
+          ])
         const reports =
-          cachedDirectReports(account.homeAccountId) ?? (await loadDirectReports(instance, account))
-        const person = oneOnOne.oneOnOneReport(event, reports?.people, account.username)
+          (await loadErpReports(instance, account)) ??
+          (
+            cachedDirectReports(account.homeAccountId) ??
+            (await loadDirectReports(instance, account))
+          )?.people
+        const person = oneOnOne.oneOnOneReport(event, reports, account.username)
         if (person) {
           const data = await oneOnOne.gatherOneOnOne(instance, account, person)
           extra = text.oneOnOneContext(person, data, t, locale)

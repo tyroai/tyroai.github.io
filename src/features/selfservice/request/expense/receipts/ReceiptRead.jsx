@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils"
 import { countText, number } from "../../../kinds"
 import { ActionTip } from "../../field/ActionTip"
 
-const BAD = new Set(["failed", "unreadable", "not_receipt", "multiple"])
+const BAD = new Set(["failed", "unreadable", "not_receipt", "multiple", "denied"])
 
 /**
  * "Fişlerden doldur" (değnek): okunmamış fiş varken; okurken "Okunuyor 2/5" ve dönen simge. Dar
@@ -18,6 +18,8 @@ export function ReceiptRead({ reading, list }) {
   const { run, unread, start, status } = reading
   const ok = list.filter((r) => status[r.id]?.status === "done").length
   const bad = list.filter((r) => BAD.has(status[r.id]?.status)).length
+  // Fiş okuyucu kişiye kapalı: sayı yerine nedeni (alanları elle doldurur).
+  const denied = list.some((r) => status[r.id]?.status === "denied")
   const busy = Boolean(run)
   const label = busy
     ? t("selfService.expense.read.busy", {
@@ -40,7 +42,9 @@ export function ReceiptRead({ reading, list }) {
         {!busy && ok > 0 && bad > 0 && <span className="text-muted-foreground"> · </span>}
         {!busy && bad > 0 && (
           <span className="text-warning-ink">
-            {countText(t, locale, "selfService.expense.read.failed", bad)}
+            {denied
+              ? t("selfService.expense.read.denied")
+              : countText(t, locale, "selfService.expense.read.failed", bad)}
           </span>
         )}
       </p>

@@ -18,8 +18,8 @@ export const leaveKindLabel = (t, locale, kind) => label(t, locale, "leaveReques
 /**
  * Sohbetteki talep kartının özeti (gönderim anında, kişinin dilinde): iki satır ve fiş sayısı.
  * İzin: "Yıllık izin · 26–30 Eki 2026" / "3,5 iş günü · bakiye 11 → 7,5"; avans: "₺15.000,00 ·
- * Fuar · Hamburg" / "DTRK · Banka · Belgeli"; masraf: "3 kalem · ₺4.150,00" / "Ayşe
- * Demir · TTEC · T TECH BUSINESS… · Ekim 26 | TYRO Self Servis | Ayşe Demir" (`me.name`:
+ * Fuar · Hamburg" / "TYTR · Banka · Belgeli"; masraf: "3 kalem · ₺4.150,00" / "Ayşe
+ * Demir · TYTC · TYRO TECH… · Ekim 26 | TYRO Self Servis | Ayşe Demir" (`me.name`:
  * "Kendim" yerine ad; şirket listedeki seçimi). Kartla birlikte sohbet geçmişine yazılır: düz JSON.
  */
 export function requestCard(kind, { t, locale, form, owners = [], me = null, balance = null }) {

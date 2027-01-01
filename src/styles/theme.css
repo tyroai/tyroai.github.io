@@ -51,9 +51,40 @@
    tam ikili kesir: 16px kökte piksel-özdeş, alçak pencerede her şey aynı
    oranda iner. Piksel kalan tek yer DOKUNMA HEDEFİ TABANLARI ve blur
    (5 literal): hedef küçülmez, çevresi küçülür. */
-@media (pointer: fine) and (min-width: 64rem) and (max-height: 929px) {
+/* Kademeli, tam piksel: kök yükseklikle akınca (eski `clamp(12.8px, 16·100vh/930, 16px)`)
+   yazılar 13,94 / 14,94 gibi kesirli boylara düşüyor, 1x ekranda yumuşuyor ve token ölçüleri
+   tutmuyordu. Eşikler eski eğrinin yarım piksel noktaları: aynı pencere aynı yoğunluğu alır. */
+@media (pointer: fine) and (min-width: 64rem) and (max-height: 901px) {
   :root {
-    font-size: clamp(12.8px, calc(16 * 100vh / 930), 16px);
+    font-size: 15px;
+  }
+}
+@media (pointer: fine) and (min-width: 64rem) and (max-height: 843px) {
+  :root {
+    font-size: 14px;
+  }
+}
+@media (pointer: fine) and (min-width: 64rem) and (max-height: 785px) {
+  :root {
+    font-size: 13px;
+  }
+}
+
+/* Sıkı yoğunluk (Profil › Görünüm, `lib/density`): masaüstünde kök bir kademe aşağı; alçak
+   pencerede de kademesinin bir altı (en az 13 px). Dokunmatikte etkisiz: hedefler 44 px kalır. */
+@media (pointer: fine) {
+  :root[data-density="compact"] {
+    font-size: 15px;
+  }
+}
+@media (pointer: fine) and (min-width: 64rem) and (max-height: 901px) {
+  :root[data-density="compact"] {
+    font-size: 14px;
+  }
+}
+@media (pointer: fine) and (min-width: 64rem) and (max-height: 843px) {
+  :root[data-density="compact"] {
+    font-size: 13px;
   }
 }
 

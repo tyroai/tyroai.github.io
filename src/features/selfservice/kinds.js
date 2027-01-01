@@ -4,6 +4,7 @@ import Invoice03Icon from "@hugeicons/core-free-icons/Invoice03Icon"
 import MoneyReceive01Icon from "@hugeicons/core-free-icons/MoneyReceive01Icon"
 import UserSwitchIcon from "@hugeicons/core-free-icons/UserSwitchIcon"
 import { getDateTimeFormat, getNumberFormat, pluralKey } from "@/lib/intl-cache"
+import { moneyDisplay as display } from "@/lib/money"
 
 /** Sekmeler ve kayıt türleri — sıra ekrandaki sıra. Yeni talep formunun şablonu `lib/requestForm.js`te. */
 export const TABS = [
@@ -36,24 +37,7 @@ export const TONE_DOT = {
   neutral: "bg-muted-foreground/50",
 }
 
-// Türk lirası her dilde "₺" ("TRY 20,330" değil): dar kutuda yer kaplamasın. Öteki para
-// birimleri dilin simgesiyle kalır ("$" ile "CA$" karışmasın).
-const display = (currency) => (currency === "TRY" ? { currencyDisplay: "narrowSymbol" } : null)
-
-export function money(amount, currency, locale) {
-  if (amount == null) return "—"
-  try {
-    return getNumberFormat(locale, {
-      style: "currency",
-      currency,
-      ...display(currency),
-      maximumFractionDigits: 2,
-    }).format(amount)
-  } catch {
-    // ERP'nin para birimi kodu ISO değilse (ör. "TL"): sayı + kod.
-    return `${getNumberFormat(locale, { maximumFractionDigits: 2 }).format(amount)} ${currency}`
-  }
-}
+export { money } from "@/lib/money"
 
 /** Özet kutusunun tutar biçimi: kuruşsuz, milyondan sonra kısaltılmış — dar kutuya sığsın. */
 export function moneyShortOptions(amount, currency) {

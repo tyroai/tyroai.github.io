@@ -5,6 +5,7 @@ import AiChat02Icon from "@hugeicons/core-free-icons/AiChat02Icon"
 import PlusSignIcon from "@hugeicons/core-free-icons/PlusSignIcon"
 import { useLocale } from "@/hooks/useLocale"
 import { NEW_ITEMS } from "./newItems"
+import { CHAT_INTENT } from "@/lib/chatIntent"
 import "./welcomeActions.css"
 
 // Seçim kartı düğmenin köşesinden yayla açılır, sekmez (kuvvet yok).
@@ -114,6 +115,7 @@ export function WelcomeActions({ opacity, access, onNew, onAsk }) {
         type="button"
         className="welcome-action"
         aria-label={t("insight.welcome.ask")}
+        {...CHAT_INTENT}
         onClick={onAsk}
       >
         <Face icon={AiChat02Icon}>TYRO</Face>

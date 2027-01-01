@@ -1,3 +1,4 @@
+import { useState } from "react"
 import { HugeiconsIcon } from "@hugeicons/react"
 import Moon02Icon from "@hugeicons/core-free-icons/Moon02Icon"
 import Sun03Icon from "@hugeicons/core-free-icons/Sun03Icon"
@@ -7,6 +8,8 @@ import { LOCALES } from "@/providers/LocaleProvider"
 import { useLocale } from "@/hooks/useLocale"
 import { usePalette } from "@/hooks/usePalette"
 import { useTheme } from "@/hooks/useTheme"
+import { calmHomeOn, setCalmHome } from "@/lib/calmHome"
+import { readDensity, setDensity } from "@/lib/density"
 import { cn } from "@/lib/utils"
 import PanelRightIcon from "@hugeicons/core-free-icons/PanelRightIcon"
 import { NotchEditButton } from "@/components/layout/notch/NotchEdit"
@@ -20,6 +23,50 @@ import { swatchStyle } from "./swatchStyle"
 import { useRadioRoving } from "./useRadioRoving"
 import { LogoOrbPicker } from "./LogoOrbPicker"
 import { WordColorPicker } from "./WordColorPicker"
+
+/** Yoğunluk: Rahat · Sıkı (`lib/density`); masaüstünde yazı, boşluk ve kontroller birlikte iner. */
+function DensityRow() {
+  const { t } = useLocale()
+  const [density, set] = useState(readDensity)
+  return (
+    <Row label={t("profile.prefs.density")} hint={t("profile.prefs.densityHint")}>
+      <SegmentedControl
+        label={t("profile.prefs.density")}
+        value={density}
+        onChange={(v) => {
+          set(v)
+          setDensity(v)
+        }}
+        options={[
+          { value: "comfortable", label: t("profile.prefs.densityComfortable") },
+          { value: "compact", label: t("profile.prefs.densityCompact") },
+        ]}
+      />
+    </Row>
+  )
+}
+
+/** Sade Anasayfa (`lib/calmHome`): iş saati dışında yalnız brifing. Varsayılan kapalı. */
+function CalmRow() {
+  const { t } = useLocale()
+  const [on, set] = useState(calmHomeOn)
+  return (
+    <Row label={t("profile.prefs.calmHome")} hint={t("profile.prefs.calmHomeHint")}>
+      <SegmentedControl
+        label={t("profile.prefs.calmHome")}
+        value={on ? "on" : "off"}
+        onChange={(v) => {
+          set(v === "on")
+          setCalmHome(v === "on")
+        }}
+        options={[
+          { value: "off", label: t("profile.prefs.calmHomeOff") },
+          { value: "on", label: t("profile.prefs.calmHomeOn") },
+        ]}
+      />
+    </Row>
+  )
+}
 
 /** Seçmeli bölüm (orb, çentik): kendi kartları var, gövde zemini istemez. */
 function PickerBlock({ label, footer, children }) {
@@ -98,6 +145,8 @@ export function AppearanceSection({ onOpenSection }) {
             ]}
           />
         </Row>
+        <DensityRow />
+        <CalmRow />
       </Group>
 
       <Group footer={t("profile.prefs.paletteHint")}>

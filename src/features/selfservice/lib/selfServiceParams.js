@@ -11,7 +11,7 @@ import { foldText } from "@/lib/selfServiceStatus"
  *   status pending · draft · …              durum kategorisi
  *   f      TR01 · "y.içi konaklama" · fair   sekmeye göre tür: izin türü · masraf kategorisi · avans türü
  *   m      2026-03                           ay
- *   ref    HRMS-062202 · kayıt kimliği       açık kaydın ayrıntısı
+ *   ref    TYIK-062202 · kayıt kimliği       açık kaydın ayrıntısı
  *
  * Sıfırlama: sekme değişince `status`, `f`, `m` (ve `ref`); dönem değişince `m`. Geçersiz
  * değer (bu sekmede ve dönemde bulunmayan durum ya da tür, dönem dışı ay) "Tümü" sayılır.

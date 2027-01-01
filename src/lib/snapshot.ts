@@ -13,7 +13,8 @@
 const PREFIX = "tyro-snap-v1:"
 const MAX_CHARS = 200_000
 
-function fnv1a(text: string): string {
+/** Metnin kısa özeti: ham hesap kimliği depoya yazılmasın diye. */
+export function fnv1a(text: string): string {
   let h = 0x811c9dc5
   for (let i = 0; i < text.length; i += 1) {
     h ^= text.charCodeAt(i)

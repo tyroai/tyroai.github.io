@@ -2,6 +2,7 @@ import { useMsal } from "@azure/msal-react"
 import { useNavigate } from "react-router-dom"
 import { isMsalConfigured, MOCK_LOGGED_IN_KEY } from "@/lib/msal"
 import { markSignedOut } from "@/lib/silentSso"
+import { endAppSession } from "@/lib/appSession"
 
 /**
  * Oturumu kapatır. Kullanıcı menüsü ve katalog uyarı şeridi AYNI fonksiyonu
@@ -27,6 +28,7 @@ export function useSignOut() {
   return async function signOut() {
     if (isMsalConfigured) {
       const account = instance.getActiveAccount() ?? undefined
+      endAppSession()
       markSignedOut()
       await instance.logoutRedirect({ account }).catch(() => {
         instance.setActiveAccount(null)

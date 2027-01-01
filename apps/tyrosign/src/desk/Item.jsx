@@ -66,7 +66,7 @@ export function Item({ id, label, z = 12, ax = 0.5, open, onTap, onDrop, light, 
     if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onTap?.(e.target) }
   }
   return (
-    <div ref={el} className={`sgm-item ${className}`} data-id={id} data-light={light} tabIndex={0} role="group" aria-label={label} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onKeyDown={key} onLostPointerCapture={up} {...rest}>
+    <div ref={el} className={`sgm-item ${className}`} data-id={id} data-light={light} tabIndex={0} role="group" aria-label={label} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onKeyDown={key} onLostPointerCapture={up} onDragStart={(e) => e.preventDefault()} {...rest}>
       <i ref={far} className="sgm-far" /><i ref={cast} className="sgm-cast" />
       <div ref={body} className="sgm-body">{children}{gloss && <i className="sgm-gloss"><i ref={shine} /></i>}<i className="sgm-rim" /><i className="sgm-echo" hidden /></div>
       {open && <button type="button" className="sgm-go" onClick={open.run}>{open.label}<Icon of={ArrowUpRight01Icon} size={14} /></button>}

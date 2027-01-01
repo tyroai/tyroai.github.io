@@ -1,5 +1,8 @@
 import { useRef, useState } from "react"
 import { useSearchParams } from "react-router-dom"
+import { RefreshButton } from "@/components/common/RefreshButton"
+import { useIsMobile } from "@/hooks/use-mobile"
+import { useCompanyDirectory } from "@/hooks/useCompanyDirectory"
 import { useLocale } from "@/hooks/useLocale"
 import { lastQuery, rememberQuery } from "@/lib/filesNav"
 import { withScope } from "@/lib/findScope"
@@ -11,10 +14,14 @@ import { PeopleView } from "./PeopleView"
 /**
  * Bul › Kişiler ve Ofisler — dosya kaynaklarıyla aynı yerde aynı kutu ve şerit (Dosyalarım'ın
  * `FilesSearchBar` düzeni), altında kendi görünümü. Aranan metin kapsamlar arasında taşınır
- * (`filesNav` hafızası): "ayşe" yazıp Kişiler'den Tümü'ye geçen aynı aramayı görür.
+ * (`filesNav` hafızası): "ayşe" yazıp Kişiler'den Tümü'ye geçen aynı aramayı görür. Yenile şirket
+ * rehberini (kişiler ve ofisler aynı liste) Graph'tan yeniden okur; eldeki liste yenisi gelene dek kalır.
  */
 export function FindVertical({ vertical, now }) {
   const { t } = useLocale()
+  const phone = useIsMobile()
+  // Aynı rehber belleği (`lib/companyDirectory`): Bul açılınca zaten okunuyor, burada ek istek yok.
+  const dir = useCompanyDirectory()
   const [params, setParams] = useSearchParams()
   const [text, setText] = useState(() => lastQuery())
   // Organizasyonda bir kişiye geçmek aramayı boşaltır: ağaç kutunun altında görünsün.
@@ -42,6 +49,14 @@ export function FindVertical({ vertical, now }) {
             placeholder={t(`myfiles.search.placeholder.${vertical}`)}
             inputRef={inputRef}
           />
+          {dir.status === "ready" && (
+            <RefreshButton
+              iconOnly={phone}
+              label={t("myfiles.refresh")}
+              busy={dir.refreshing}
+              onRefresh={dir.retry}
+            />
+          )}
         </div>
         <SourceTrack
           value={vertical}

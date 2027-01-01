@@ -2,6 +2,7 @@ import "@/lib/i18n/kadran"
 import "@/styles/kadran-glass.css"
 import { useMemo, useRef, useState } from "react"
 import { useIsMobile } from "@/hooks/use-mobile"
+import { calmNow, revealCalm } from "@/lib/calmHome"
 import { HomeScenes } from "../scenes/HomeScenes"
 import { KadranGreeting } from "./KadranGreeting"
 import { KadranPhoneContext, PHONE_VIEWS } from "./phone/phoneView"
@@ -22,6 +23,8 @@ export function KadranHome({ env }) {
   useGlassHover(root, !mobile)
   useUiScale(root, !mobile)
   const [view, setView] = useState("kadran")
+  // Sade Anasayfa (isteğe bağlı): açılışta bir kez karar verilir, sayfa açıkken saat geçince değişmez.
+  const [calm, setCalm] = useState(() => calmNow())
   // Telefonda kadran seçicinin yeri: sahne şeridinin solu (kart oraya portal ile çizer).
   const [pickerSlot, setPickerSlot] = useState(null)
   // Yön (ileri sağdan, geri soldan) ve animasyonu yeniden başlatan çift/tek adı.
@@ -49,6 +52,7 @@ export function KadranHome({ env }) {
         ref={root}
         className="kd-root kd-home"
         data-phone={mobile ? "" : undefined}
+        data-calm={calm ? "" : undefined}
         data-view={mobile ? view : undefined}
         data-anim={mobile ? (turn.flip ? "a" : "b") : undefined}
         style={mobile ? { "--kd-dir": turn.dir } : undefined}
@@ -56,6 +60,16 @@ export function KadranHome({ env }) {
         <HomeScenes
           env={env}
           kadran
+          calm={
+            calm
+              ? {
+                  onReveal: () => {
+                    revealCalm()
+                    setCalm(false)
+                  },
+                }
+              : null
+          }
           lead={
             <>
               <KadranGreeting env={env} />

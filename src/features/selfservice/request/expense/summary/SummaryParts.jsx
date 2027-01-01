@@ -1,4 +1,4 @@
-import { useMyManager } from "@/hooks/useMyManager"
+import { useManager } from "@/hooks/useManager"
 import { ApproverRow } from "../../ApproverRow"
 import { CategoryBars } from "./CategoryBars"
 import { openHeadReceipts } from "../receipts/headReceipts"
@@ -13,7 +13,7 @@ import { ReceiptNotes } from "./ReceiptNotes"
  * önce çağrılır (telefonun ayrıntı kartı kapansın).
  */
 export function SummaryParts({ side, summary, idBase, onBehalf, cls, onJump }) {
-  const manager = useMyManager()
+  const manager = useManager()
   const { info, tried, errors, errorRows } = summary
   const go = (rowId, field) => {
     onJump?.()

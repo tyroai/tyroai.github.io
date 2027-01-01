@@ -168,6 +168,8 @@ async function live({ url, method, ctx }) {
   }
 }
 
+const DEAD_LOGOS = /^https:\/\/images\.keepone\.net\//
+
 export async function handleExternal(req) {
   const { url, ctx } = req
   const host = url.hostname
@@ -209,6 +211,13 @@ export async function handleExternal(req) {
     const real = await live(req)
     if (real) return real
     return json({ date: ymd(startOfDay()), try: { ngn: 33.4, ghs: 0.262, ves: 0.9 } })
+  }
+  // Radyo dizini canlı; logosu açılmayan sunucunun adresi silinir, kart yedek kapağa düşer.
+  if (host.endsWith(".api.radio-browser.info") && url.pathname === "/json/stations/search") {
+    const real = await live(req)
+    if (!real) return null
+    const rows = await real.json()
+    return json(rows.map((r) => (DEAD_LOGOS.test(r.favicon ?? "") ? { ...r, favicon: "" } : r)))
   }
   if (host === "publicreporting.cftc.gov") return (await live(req)) ?? json(cftc(url))
   return null

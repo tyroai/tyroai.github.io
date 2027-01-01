@@ -32,7 +32,12 @@ export function useRequestDialogs({ params, setParams }) {
         seq: ++seqRef.current,
         from: null,
         initial: edit.initial,
-        origin: { type: "edit", missing: edit.missing },
+        origin: {
+          type: "edit",
+          missing: edit.missing,
+          v2: edit.v2 === true,
+          target: edit.target ?? null,
+        },
       })
     }
     openEdit()

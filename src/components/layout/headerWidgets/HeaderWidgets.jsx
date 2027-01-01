@@ -9,6 +9,7 @@ import { useWeather } from "@/hooks/useWeather"
 import { cn } from "@/lib/utils"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { EditTray } from "./EditTray"
+import { CardRefreshScope } from "@/components/common/cardRefresh/CardRefreshScope"
 import { HeaderCardHandle } from "./HeaderCardHandle"
 import { useHeaderFlash } from "./headerFlash"
 import { useHeaderSay } from "./headerSay"
@@ -87,10 +88,12 @@ function WidgetButton({ id, look, chip, face, mobile }) {
         />
       }
     >
-      <div className="group/stack relative">
-        <WidgetPanel id={id} look={look} />
-        <HeaderCardHandle id={id} look={look} />
-      </div>
+      <CardRefreshScope>
+        <div className="group/stack relative">
+          <WidgetPanel id={id} look={look} />
+          <HeaderCardHandle id={id} look={look} />
+        </div>
+      </CardRefreshScope>
     </TrayOverlay>
   )
   if (id === "radio") return <RadioCapsule mobile={mobile}>{overlay}</RadioCapsule>

@@ -17,7 +17,9 @@ const DISPLAY_PREFIX = /^\s*[Tt][Yy][Rr][OoAa](?:\s+(?=\S)|(?=[A-Z0-9]))/
 
 // Anahtarda her bitişik yazım önektir: iki taraf aynı kuralla kırpıldığı için
 // "tyroSign" ile "tyroSign" yine eşleşir.
-const KEY_PREFIX = /^ty(?:ro|ra)(?=.)/
+// tyroTicket ayrı tutulur: katalogda "Ticket" (Ticket) adında başka bir uygulama var, birinin yetkisi
+// ötekini açmasın.
+const KEY_PREFIX = /^ty(?:ro|ra(?!tibot$))(?=.)/
 
 /** Açık menüdeki kısa ad: marka öneki olmadan ("tyroOffice" → "Office"). */
 export function agentDisplayName(name) {

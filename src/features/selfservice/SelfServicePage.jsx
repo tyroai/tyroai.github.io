@@ -20,6 +20,7 @@ import { ViewSwitch } from "./cards/ViewSwitch"
 import { RecordSheet } from "./detail/RecordSheet"
 import { HeroTray } from "./header/HeroTray"
 import { RequestWatchLine } from "./header/RequestWatchLine"
+import { StaleLine } from "./header/StaleLine"
 import { SelfHero } from "./header/SelfHero"
 import { PhoneContext, usePageLayout } from "./layout/phone"
 import { PageShell } from "@/components/layout/PageShell"
@@ -33,8 +34,14 @@ import { isPanelTab, tabOf } from "./kinds"
 import { byComposition } from "./team/teamText"
 import { TeamView } from "./team/TeamView"
 import { useNewRecordWatch } from "./useNewRecordWatch"
+import { yearChoices } from "./lib/yearChoices"
 import { useRecordsView } from "./useRecordsView"
 import { useRequestDialogs } from "./useRequestDialogs"
+import { useShowRecord } from "./useShowRecord"
+import { useRecordCloseRequest } from "./lib/recordClose"
+import { mergeV2Drafts } from "./v2/lib/v2Merge"
+import { useDraftsSettled } from "./v2/useDraftsSettled"
+import { useSelfServiceV2 } from "./v2/useSelfServiceV2"
 
 // Self Servis soruları birincil asistana (İK araçları onda; ayrı bir İK asistanı yok).
 const HR_AGENT = "tyroOffice"
@@ -53,7 +60,7 @@ function findRecord(data, tab, ref) {
 /**
  * SELF SERVİS — kişinin profil başlığı (Graph birincil: unvan, departman, sicil, hizmet süresi,
  * bağlı olduğu kişi, ekip) ve ERP'deki izin, izin bakiyesi, masraf ve iş avansı kayıtları;
- * sohbette oluşturulan talepler buraya bağlanır (`?tab=expense&ref=HRMS-…`). İki görünüm:
+ * sohbette oluşturulan talepler buraya bağlanır (`?tab=expense&ref=TYIK-…`). İki görünüm:
  * "Bilgilerim" (dönem · özet · sekmeler · tek kolon liste; rapor bölmede) ve ekibi olanlarda (yönetici, aynı
  * yöneticiye bağlılar, bana bağlılar) "Ekibim" (`view=team`). Seçimler adreste
  * (`features/selfservice/lib/selfServiceParams.js`). Telefonda (dar kap ya da yatay telefon) telefon düzeni
@@ -61,7 +68,8 @@ function findRecord(data, tab, ref) {
  * sekme şeridinin sağındaki "Yeni" düğmesinde (`NewRequestWand`).
  * Ayrıntı: docs/features/self-servis.md, docs/features/self-servis-ux.md.
  */
-export function SelfServicePage() {
+/** `title`: başlık anahtarı. v2 bağlamında (`useSelfServiceV2`) taslaklar listeye katılır. */
+export function SelfServicePage({ title = "selfService.board.title" } = {}) {
   const { t, locale } = useLocale()
   const box = useRef(null)
   const { phone, hero } = usePageLayout(box)
@@ -73,7 +81,26 @@ export function SelfServicePage() {
   useEffect(() => {
     if (params.get("tab") === "tickets") navigate(TIBOT_PATH, { replace: true })
   }, [params, navigate])
-  const raw = ss.status === "ready" ? ss.data : null
+  const v2 = useSelfServiceV2()
+  const settled = useDraftsSettled(v2)
+  const status = ss.status === "ready" && !settled ? "loading" : ss.status
+  const ready = status === "ready" ? ss.data : null
+  const drafts = v2?.draftData ?? null
+  const removed = v2?.removed
+  // v2 taslağı silinince ya da gönderilince sayfanın listesi de ERP'den sessizce tazelenir.
+  const changes = v2?.changes ?? 0
+  const poll = useRef(ss.poll)
+  useEffect(() => {
+    poll.current = ss.poll
+  })
+  useEffect(() => {
+    if (changes) poll.current()
+  }, [changes])
+  const sent = v2?.sent
+  const raw = useMemo(
+    () => mergeV2Drafts(ready, drafts, removed, sent),
+    [ready, drafts, removed, sent],
+  )
   // Dile bağlı adlar (izin türü, avans amacı, durum) bir kez: liste, arama ve özet bunları kullanır.
   const data = useMemo(() => (raw ? withNames(raw, t) : null), [raw, t])
   const years = useMemo(
@@ -81,6 +108,7 @@ export function SelfServicePage() {
     [data],
   )
   const sel = useMemo(() => readParams(params, { years, thisYear: THIS_YEAR }), [params, years])
+  const yearList = useMemo(() => yearChoices(years, sel.year, THIS_YEAR), [years, sel.year])
   // Seçimler geçmişi kirletmez (`replace`); yalnız kayıt açmak bir adım ekler (`push`): Geri
   // tuşu açık kaydı kapatır, sayfadan çıkarmaz.
   const update = useCallback(
@@ -94,7 +122,7 @@ export function SelfServicePage() {
   const setQuery = useCallback((q) => setSearch({ tab: sel.tab, q }), [sel.tab])
 
   const profile = useSelfServiceProfile(raw?.worker ?? null, {
-    erpLoading: ss.status === "loading",
+    erpLoading: status === "loading",
   })
   // İzin formu kalan bakiyeyi de basar (`leaveFormSheet`).
   const person = useMemo(
@@ -115,15 +143,14 @@ export function SelfServicePage() {
   const teamPending = Boolean(profile.pending?.team)
   const hasTeam = (team.size ?? 0) > 0
   // Ekip henüz gelmediyse `view=team` bağlantısı Bilgilerim'i bir an çizmesin.
-  const teamView = sel.view === "team" && (hasTeam || teamPending)
+  const showsTeam = hasTeam || teamPending || Boolean(profile.teamFailed)
+  const teamView = sel.view === "team" && showsTeam
   const view = useRecordsView({ data, sel, query })
   // Ekibim'de kişinin kendi satırı: kendi izinleri ve bakiyesi (ekip sorgusuna girmez).
   const me = useMemo(
     () => ({ profile, leaves: data?.leaves ?? null, balance: raw?.balance ?? null }),
     [profile, data, raw],
   )
-  // Gözcünün yoklaması sessiz: düşerse yüklü sayfa kalır (`ss.pollFailed`).
-  const watch = useNewRecordWatch({ data, refresh: ss.poll })
   const watchSlot = useRef(null)
   const open = findRecord(data, sel.tab, sel.ref)
 
@@ -148,6 +175,12 @@ export function SelfServicePage() {
     params,
     setParams,
   })
+  // Gözcünün yoklaması sessiz: düşerse yüklü sayfa kalır (`ss.pollFailed`).
+  const watch = useNewRecordWatch({ data, refresh: ss.poll, holding: Boolean(form) })
+  // v2: yalnız Düzenle ile açılan form taslağı günceller; form kapanınca ya da başkası açılınca düşer.
+  const editTarget = form?.origin?.v2 ? form.origin.target : null
+  const setTarget = v2?.setEditTarget
+  useEffect(() => setTarget?.(editTarget), [editTarget, setTarget])
   // Durum satırının cümlesi: talep sohbette mi ("TYRO'da") yoksa doğrudan ERP'de mi.
   const [watchVia, setWatchVia] = useState("chat")
   const onSubmitRequest = (kind, { text, files, card }) => {
@@ -158,35 +191,26 @@ export function SelfServicePage() {
     setWatchVia("chat")
     watch.start(kind)
   }
-  // "Kaydı göster" (ERP penceresinin ✓'sinde): ayrıntı HEMEN açılır — kaydın az önce yazılan hâliyle
-  // (`preview`, durum "Onayda"); kayıt listeye gelince ERP'deki hâline geçer. `number`: masrafın
-  // numarası (listede doğrudan aranır); izinde numara yok — gözcünün yakaladığı ilk yeni izin.
-  const [showNext, setShowNext] = useState(null)
   // "Gönder"in ERP yolu (`request/erp/`): kayıt ERP'de, sohbet açılmaz; liste hemen bir kez yoklanır
-  // (gözcünün ilk adımı 45 sn), odak durum satırının kabına.
+  // (gözcünün ilk adımı 45 sn), odak durum satırının kabına. v2 taslağı yazılır yazılmaz taslak
+  // listesiyle gelir: tam okuma (ERP'ye ~1 sn) boşa gitmesin.
   const onErpDone = (kind, result) => {
     setForm(null)
     setWatchVia("erp")
     watch.start(kind)
-    setTimeout(ss.poll, 1500)
-    if (result.show) {
-      const number = result.number ?? null
-      const preview = result.preview && {
-        ...result.preview,
-        id: number ?? `new-${kind}`,
-        number,
-        // İzin satırının durumu yok (ERP'de de boş); masraf onaya gitti.
-        ...(kind === "expense"
-          ? { status: t("selfService.status.pending"), statusKind: "pending" }
-          : { statusKind: "none" }),
-      }
-      setShowNext({ kind, number, preview })
-    }
+    if (!result.draft) setTimeout(ss.poll, 1500)
+    if (result.show) show.request(kind, result, t("selfService.status.pending"))
     if (result.partial)
       notify.warning(
         result.number
           ? t("selfService.erp.toast.partial", { number: result.number })
           : t("selfService.erp.partial.title"),
+      )
+    else if (result.draft)
+      notify.success(
+        result.number
+          ? t("selfService.v2.toast.saved", { number: result.number })
+          : t("selfService.v2.savedTitle"),
       )
     else if (result.number)
       notify.success(t("selfService.erp.toast.number", { number: result.number }))
@@ -194,27 +218,23 @@ export function SelfServicePage() {
     requestAnimationFrame(() => watchSlot.current?.focus({ preventScroll: true }))
   }
   // Kayıt açmak geçmişe adım ekler; kapatmak (×, Escape) o adımı geri alır. Sohbetten gelen
-  // bağlantıyla açılan kayıtta adım yok: adresten `ref` silinir.
+  // bağlantıyla açılan kayıtta adım yok: adresten `ref` silinir. Açılış sekmeyi değiştirdiyse
+  // ("Kaydı göster" İzinler'deyken masraf açar) Geri adımı eski sekmeye atardı: yalnız `ref` silinir.
   const pushed = useRef(null)
   useEffect(() => {
     if (!sel.ref) pushed.current = null
   }, [sel.ref])
   const openRecord = (r, extra) => {
-    pushed.current = r.id
+    pushed.current = r.kind === sel.tab ? r.id : null
     update({ ...extra, tab: r.kind, ref: r.id }, { push: true })
   }
-  const showTarget =
-    !showNext || !data
-      ? null
-      : ((showNext.number ? findRecord(data, showNext.kind, showNext.number) : null) ??
-        (watch.arrived?.kind === showNext.kind ? watch.arrived : null))
-  useEffect(() => {
-    if (!showTarget) return
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- bekleyen istek bir kez tüketilir
-    setShowNext(null)
-    openRecord(showTarget, { view: null })
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [showTarget])
+  // "Kaydı göster": az önce yazılan hâl hemen, listedeki kayıt gelince o (`useShowRecord`).
+  const show = useShowRecord({
+    data,
+    arrived: watch.arrived,
+    find: findRecord,
+    open: (r) => openRecord(r, { view: null }),
+  })
   // Kayıt açılınca (listeden, sohbet bağlantısından, "Kaydı göster"den) yalnız onun güncel hâli.
   // Yalnız açılan kayıt değişince: kancanın işlevi her çizimde yeni olabilir, okumayı yinelemesin.
   useEffect(() => {
@@ -232,22 +252,36 @@ export function SelfServicePage() {
     [update, navigate, sel.ref],
   )
 
-  const loading = ss.status === "loading"
+  // Açık taslak gönderilince ya da silinince kimliği listede kalmaz (ERP satırına döner): ayrıntı
+  // kapanır, adreste kayıp kayıt uyarısı kalmaz. Taslak kimliği yalnız sayfa içinden adrese girer.
+  const draftGone = sel.ref?.startsWith("v2-") && status === "ready" && !open
+  useEffect(() => {
+    if (draftGone) closeRecord(false)
+  }, [draftGone, closeRecord])
+
+  const onRecordOpenChange = (o) => {
+    // Önizleme kapatıldıysa kayıt gelince yeniden açılmasın.
+    if (!o) show.clear()
+    closeRecord(o)
+  }
+  // Pencerenin içinden kapatma (v2 taslağı silindi, Düzenle açılıyor) da aynı yoldan.
+  useRecordCloseRequest(() => onRecordOpenChange(false))
+
+  const loading = status === "loading"
   // Ekip sekmesi yok: bağlı olunan kişinin yanındaki düğmeyle gidilir, aynı düğme geri döner.
-  const teamToggle =
-    hasTeam || teamPending
-      ? {
-          active: teamView,
-          count: teamPending ? null : team.size,
-          onToggle: () => update({ view: teamView ? "me" : "team", ref: null }),
-        }
-      : null
+  const teamToggle = showsTeam
+    ? {
+        active: teamView,
+        count: hasTeam && !teamPending ? team.size : null,
+        onToggle: () => update({ view: teamView ? "me" : "team", ref: null }),
+      }
+    : null
   // Dönem ve özet kartın beyaz tepsisinde (geniş ekran; telefonda listenin üstünde). Ekibim'de de
   // durur: kart iki görünümde aynı boyda kalır, ekibe geçmek başka sayfaya geçmiş gibi olmaz.
   // Dar ve kısa kapta kart yalnız kişi (boyu To-Do'nunkiyle aynı): tepsi kartın hemen altında.
   // Kartlar düzeni (Profil › Görünüm): üst alan `CardsTop`; telefonda kart standart kalır.
   const cards = layout === "cards"
-  const showTray = !phone && !cards && (loading || ss.status === "ready")
+  const showTray = !phone && !cards && (loading || status === "ready")
   const trayInside = hero === "wide" || hero === "mid"
   const tray = showTray && (
     <HeroTray
@@ -255,7 +289,7 @@ export function SelfServicePage() {
       data={data}
       view={view}
       sel={sel}
-      years={years.length ? years : [THIS_YEAR]}
+      years={yearList}
       update={update}
       accrual={accrual}
       below={!trayInside}
@@ -280,7 +314,7 @@ export function SelfServicePage() {
               ) : (
                 <PageHeading
                   eyebrow={t("selfService.board.eyebrow")}
-                  title={t("selfService.board.title")}
+                  title={t(title)}
                   className="mb-6"
                 />
               )}
@@ -304,7 +338,7 @@ export function SelfServicePage() {
                   data={data}
                   view={view}
                   sel={sel}
-                  years={years.length ? years : [THIS_YEAR]}
+                  years={yearList}
                   update={update}
                   accrual={accrual}
                   onNew={onNew}
@@ -319,6 +353,14 @@ export function SelfServicePage() {
                 data-dock-return={watch.active ? "" : undefined}
                 className="outline-none"
               >
+                {!watch.active && ss.pollFailed && status === "ready" && (
+                  <StaleLine
+                    at={ss.updatedAt}
+                    detail={ss.pollDetail}
+                    busy={ss.busy}
+                    onRefresh={ss.refresh}
+                  />
+                )}
                 {watch.active && (
                   <RequestWatchLine
                     via={watchVia}
@@ -335,7 +377,7 @@ export function SelfServicePage() {
                   />
                 )}
               </div>
-              {sel.ref && ss.status === "ready" && !open && !teamView && (
+              {sel.ref && !draftGone && status === "ready" && !open && !teamView && (
                 <p
                   role="status"
                   className="mt-6 rounded-2xl bg-muted/50 px-4 py-3 text-[0.8125rem] text-foreground/80"
@@ -353,12 +395,12 @@ export function SelfServicePage() {
                 />
               ) : loading ? (
                 <BoardSkeleton />
-              ) : ss.status === "ready" ? (
+              ) : status === "ready" ? (
                 <MyRecords
                   data={data}
                   sel={sel}
                   view={view}
-                  years={years.length ? years : [THIS_YEAR]}
+                  years={yearList}
                   update={update}
                   query={query}
                   onQuery={setQuery}
@@ -376,7 +418,7 @@ export function SelfServicePage() {
                 />
               ) : (
                 <SelfServiceState
-                  status={ss.status}
+                  status={status}
                   detail={ss.detail}
                   onConnect={ss.connect}
                   onRetry={ss.refresh}
@@ -410,7 +452,7 @@ export function SelfServicePage() {
           me={{ name: profile.name, companyCode: profile.companyCode }}
           erp={{
             // Kayıtlar gelene dek ERP yolu "hazırlanıyor": gönder bekler, sohbete düşmez.
-            pending: ss.status === "loading",
+            pending: status === "loading",
             alias: raw?.worker?.alias ?? null,
             uploader: profile.name ?? raw?.worker?.name ?? "",
             onDone: onErpDone,
@@ -420,14 +462,10 @@ export function SelfServicePage() {
         <LazyDelegateDialog open={delegate} onClose={() => setDelegate(null)} onSaved={ss.poll} />
         {/* Önizleme → listedeki kayıt → adresteki kayıt: arada boş kare yok, pencere kapanıp yeniden açılmaz. */}
         <RecordSheet
-          record={teamView ? null : (open ?? showTarget ?? showNext?.preview ?? null)}
+          record={teamView ? null : (open ?? show.target ?? show.preview ?? null)}
           facet={view.filters.facet}
           person={person}
-          onOpenChange={(o) => {
-            // Önizleme kapatıldıysa kayıt gelince yeniden açılmasın.
-            if (!o) setShowNext(null)
-            closeRecord(o)
-          }}
+          onOpenChange={onRecordOpenChange}
           onAsk={askRecord}
         />
       </div>

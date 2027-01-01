@@ -1,0 +1,71 @@
+/* İş akışı geçmişi: dikey zaman çizgisi; en yeni adım marka renginde. */
+.wh-timeline {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.875rem;
+  padding-inline-start: 1.25rem;
+}
+.wh-timeline::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 0.3125rem;
+  top: 0.375rem;
+  bottom: 0.375rem;
+  width: 1.5px;
+  border-radius: 999px;
+  background: var(--border);
+}
+.wh-step {
+  position: relative;
+  min-width: 0;
+}
+.wh-step-dot {
+  position: absolute;
+  inset-inline-start: -1.25rem;
+  top: 0.3125rem;
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 999px;
+  background: var(--card);
+  box-shadow: inset 0 0 0 2px color-mix(in oklab, var(--foreground) 30%, transparent);
+}
+.wh-step--now .wh-step-dot {
+  background: var(--brand-fill-deep);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--brand-text) 18%, transparent);
+}
+.wh-step-quote {
+  margin-top: 0.375rem;
+  border-radius: var(--radius-tile);
+  padding: 0.5rem 0.75rem;
+  background: color-mix(in oklab, var(--foreground) 4%, transparent);
+  color: var(--foreground);
+  font-size: var(--text-footnote);
+}
+.wh-more {
+  margin-top: 0.75rem;
+  border-radius: var(--radius-tile);
+  padding: 0.375rem 0.625rem;
+  margin-inline-start: 0.625rem;
+  color: var(--brand-text);
+  font-size: var(--text-footnote);
+  font-weight: 600;
+  transition: background-color 120ms ease-out;
+}
+.wh-more:active {
+  background: color-mix(in oklab, var(--foreground) 8%, transparent);
+}
+.wh-more:focus-visible {
+  outline: 2px solid var(--brand-text);
+  outline-offset: 1px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .wh-more:hover {
+    background: color-mix(in oklab, var(--foreground) 5%, transparent);
+  }
+}
+@media (pointer: coarse) {
+  .wh-more {
+    min-height: 2.75rem;
+  }
+}

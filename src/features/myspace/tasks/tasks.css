@@ -120,6 +120,11 @@
     transparent
   );
 }
+/* Çubuk yalnız üstündeyken ya da içinde odak varken: devamı kenar solmasıyla belli (macOS'un
+   "her zaman göster" ayarında kartın içinde kalıcı çubuk durmasın). */
+.tasks-scroll:not(:hover, :focus-within) {
+  scrollbar-color: transparent transparent;
+}
 .tasks-rows,
 .tasks-suggest-list {
   position: relative;

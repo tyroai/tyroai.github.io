@@ -66,7 +66,7 @@ export function PersonAvatar({ name, photo, response, presence, presenceLabel, c
         // ya da yanındaki yazıdan gelir. Okunsaydı ad etiketle uyuşmuyordu (WCAG 2.5.3: "CŞ" ≠ ad).
         <span
           aria-hidden="true"
-          className="grid size-full place-items-center rounded-full text-[0.5625rem] font-semibold"
+          className="grid size-full place-items-center rounded-full text-[0.6875rem] font-semibold"
           style={personTone(name)}
         >
           {initialsOf(name)}

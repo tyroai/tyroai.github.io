@@ -1,12 +1,12 @@
-import AiChat02Icon from "@hugeicons/core-free-icons/AiChat02Icon"
 import AiArtIcon from "@hugeicons/core-free-icons/AiArtIcon"
 import ContactBookIcon from "@hugeicons/core-free-icons/ContactBookIcon"
 import TaskDaily01Icon from "@hugeicons/core-free-icons/TaskDaily01Icon"
 import DashboardSquare01Icon from "@hugeicons/core-free-icons/DashboardSquare01Icon"
+import DocumentValidationIcon from "@hugeicons/core-free-icons/DocumentValidationIcon"
 import TaskDone01Icon from "@hugeicons/core-free-icons/TaskDone01Icon"
 import Ticket01Icon from "@hugeicons/core-free-icons/Ticket01Icon"
 import UserAccountIcon from "@hugeicons/core-free-icons/UserAccountIcon"
-import { lazy, Suspense, useEffect } from "react"
+import { createElement, Suspense, useEffect } from "react"
 import { useLocation, useNavigate } from "react-router-dom"
 import { usePageAccess } from "@/hooks/usePageAccess"
 import { DashboardSquare01Icon as AnimatedDashboardIcon } from "@/components/ui/dashboard-square-01"
@@ -23,7 +23,8 @@ import {
 import { TyroLogo } from "@/components/brand/TyroLogo"
 import { BrandText } from "@/components/brand/BrandText"
 import { TyroAppSwitcher } from "@/tyro-brand/TyroAppSwitcher"
-import { isRmPath, RETURN_KEY } from "@/lib/rm/paths"
+import { rememberReturn, sectionOf } from "@/lib/sections"
+import { widgetSlot } from "@/lib/widgetSlots"
 import { NavMain } from "./NavMain"
 import { NavFavorites } from "./NavFavorites"
 import { NavUser } from "./NavUser"
@@ -37,8 +38,11 @@ import { useUnreadChangelog } from "@/hooks/useUnreadChangelog"
 // ⚠️ SIRA: Anasayfa · Self Servis · Keşfet · Takvim · To-Do · Chat — komut paleti ve
 // header araması aynı sırayı izler. Çözümler (`/dashboard`) bu menüde değil,
 // profil menüsünde (`NavUser`, Profilim'in altı).
-// tyroProject menüsü bölümün paketinde: ana pakete girmez.
-const RmSidebarNav = lazy(() => import("@/features/rm/nav/RmSidebarNav"))
+/** Bölümün kendi menüsü; bölümün paketinde durur, App yuvaya kaydeder (`section-nav:<bölüm>`). */
+function SectionMenu({ section }) {
+  const Menu = widgetSlot(`section-nav:${section}`)
+  return <Suspense fallback={null}>{Menu && createElement(Menu)}</Suspense>
+}
 
 const navMain = [
   // Anasayfa (eski adıyla Akışım) — açılış sayfası ve listenin başı.
@@ -57,7 +61,9 @@ const navMain = [
   },
   // Self Servis: izin, masraf ve iş avansı kayıtları (ERP) — Anasayfa'nın hemen altında.
   { id: "selfservice", labelKey: "nav.selfService", icon: UserAccountIcon, ready: true },
-  // Ticket: Xurrent talepleri, salt okunur; yalnız Ticket kitlesinde çizilir (`visibleNav`).
+  // Onaylarım: ERP iş akışında kişiye düşen onaylar, bekleyen sayısı rozette; kitle `lib/approvalsPolicy`.
+  { id: "approvals", labelKey: "nav.approvals", icon: DocumentValidationIcon, ready: true },
+  // Ticket: Ticket talepleri, salt okunur; yalnız Ticket kitlesinde çizilir (`visibleNav`).
   { id: "tibot", labelKey: "nav.tibot", icon: Ticket01Icon, ready: true },
   // Keşfet — Chat'ten ÖNCE (istek üzerine, 2026-09-20: önce "Chat'in altına",
   // aynı gün "Chat'ten önce gelsin"). Sıra bir niyet ifadesi: uygulamaya giren
@@ -78,8 +84,9 @@ const navMain = [
   // To-Do (istek, 2026-09-30: *"sidebar'da To-Do ismiyle, İngilizce-Türkçe
   // aynı"*). Anasayfa'nın "Bugünün odağı" bu sayfanın BUGÜN görünümü.
   { id: "todo", labelKey: "nav.todo", icon: TaskDone01Icon, ready: true },
-  { id: "chat", labelKey: "nav.chat", icon: AiChat02Icon, ready: true },
 ]
+// Sohbet menüde satır değil: üstteki "Yeni sohbet / Sohbete devam et" düğmesi aynı yere götürür
+// (ürün sahibi: tekrarlı). Sayfa, ⌘K ve bağlantılar yerinde.
 
 function showComingSoon(label, t) {
   placeToastStack()
@@ -144,16 +151,11 @@ export function AppSidebar({
   const unreadChangelog = useUnreadChangelog()
   const location = useLocation()
   const navigate = useNavigate()
-  const inRm = isRmPath(location.pathname)
-  // "← TYRO" bölüme gelinen sayfaya döner: bölüm dışındaki son adres oturumda tutulur.
+  // Ayrı uygulama gibi duran bölüm (tyroProject, tyroTicket): menü, logo ve logonun hedefi bölümünki olur.
+  const section = sectionOf(location.pathname)
   useEffect(() => {
-    if (inRm) return
-    try {
-      window.sessionStorage.setItem(RETURN_KEY, location.pathname + location.search)
-    } catch {
-      // Depolama kapalıysa dönüş Anasayfa'ya.
-    }
-  }, [inRm, location.pathname, location.search])
+    if (!section) rememberReturn(location.pathname + location.search)
+  }, [section, location.pathname, location.search])
 
   // Telefonda çekmece, sayfa değişince kapanır — menüden (profil menüsü, Yenilikler satırı…)
   // gelen her geçiş için tek kural; aksi hâlde sayfa arkada açılıyor, çekmece önde kalıyordu.
@@ -175,7 +177,8 @@ export function AppSidebar({
       (item.id !== "todo" || access.todo) &&
       (item.id !== "plan" || access.plan) &&
       (item.id !== "selfservice" || access.selfService) &&
-      (item.id !== "tibot" || access.tibot),
+      (item.id !== "tibot" || access.tibot) &&
+      (item.id !== "approvals" || access.approvals),
   )
 
   const handleSelect = (item) => {
@@ -226,7 +229,7 @@ export function AppSidebar({
           href="#"
           onClick={(e) => {
             e.preventDefault()
-            if (inRm) navigate("/rm?view=genel")
+            if (section) navigate(section.home)
             else onSelectActiveId?.("myspace")
             if (isMobile) setOpenMobile(false)
           }}
@@ -236,19 +239,16 @@ export function AppSidebar({
               kutunun altına taşıyor. */}
           <TyroLogo size={28} className="hidden size-7 shrink-0 group-data-[collapsible=icon]:block group-data-[collapsible=icon]:-translate-x-px" aria-hidden="true" />
           <span className="flex max-w-[12.5rem] overflow-x-clip opacity-100 transition-[opacity,max-width] duration-200 ease-linear group-data-[collapsible=icon]:max-w-0 group-data-[collapsible=icon]:opacity-0">
-            <BrandText suffix={inRm ? "RM" : undefined} className="h-[18px]" />
+            <BrandText suffix={section?.suffix} className="h-[18px]" />
           </span>
         </a>
         <span className="ml-auto pr-1 group-data-[collapsible=icon]:hidden">
-          <TyroAppSwitcher current={inRm ? "project" : "tyro"} navigate={navigate} />
+          <TyroAppSwitcher current={section ? (section.key === "rm" ? "project" : "ticket") : "tyro"} navigate={navigate} />
         </span>
       </SidebarHeader>
       <SidebarContent>
-        {inRm ? (
-          // tyroProject bölümü: menü bölümün sayfalarına döner (bölümle birlikte iner).
-          <Suspense fallback={null}>
-            <RmSidebarNav />
-          </Suspense>
+        {section ? (
+          <SectionMenu section={section.key} />
         ) : (
           <>
             <NavMain

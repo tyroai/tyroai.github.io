@@ -11,6 +11,8 @@ import { RegionPicker } from "./RegionPicker"
 import { RegionRow } from "./RegionRow"
 import { useRegions } from "./useRegions"
 import { useRegionWeather } from "./useRegionWeather"
+import { useCardRefresh } from "@/components/common/cardRefresh/cardRefresh"
+import { forgetRegionForecasts } from "../lib/regionWeather"
 
 /**
  * Bölge havası — seçilen üretim bölgelerinde (en çok üç) son 30 günün yağışı normale göre,
@@ -21,7 +23,13 @@ export default function RegionWeatherWidget({ className }) {
   const { t } = useLocale()
   const now = useMinuteNow()
   const { ids, toggle } = useRegions()
-  const rows = useRegionWeather(ids, now)
+  // ••• › Yenile: tahminler (MET) bellek atlanarak; yağış geçmişi günde bir okunur.
+  const [nonce, setNonce] = useState(0)
+  useCardRefresh(() => {
+    forgetRegionForecasts(ids)
+    setNonce((n) => n + 1)
+  })
+  const rows = useRegionWeather(ids, now, nonce)
   const [picking, setPicking] = useState(false)
   const list = useRef(null)
   // Sağ sütunun en dar hâli (1280–1366): satır iki katlı, değer adın altında.

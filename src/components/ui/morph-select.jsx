@@ -26,7 +26,10 @@ import ArrowDown01Icon from "@hugeicons/core-free-icons/ArrowDown01Icon"
 import Cancel01Icon from "@hugeicons/core-free-icons/Cancel01Icon"
 import Search01Icon from "@hugeicons/core-free-icons/Search01Icon"
 import Tick02Icon from "@hugeicons/core-free-icons/Tick02Icon"
-import { filterSections, foldText, normalizeItems, optionMatches, realValue } from "@/lib/optionItems"
+import { OptionsNotice } from "@/components/common/OptionsNotice"
+import { useGrowingList } from "@/hooks/useGrowingList"
+import { filterSections, foldText, normalizeItems, optionMatches, realValue, sliceSections } from "@/lib/optionItems"
+import { useTapGuard } from "@/hooks/useTapGuard"
 import { cn } from "@/lib/utils"
 
 const ENTER = [0.16, 1, 0.3, 1]
@@ -83,6 +86,8 @@ const DEFAULT_STRINGS = {
  * aramada gizler (sonuçlar iki kez görünmesin).
  * Etiket dışarıda çiziliyorsa `labelledBy`; tetiğin kimliği `id` (form etiketi ve hata odağı için).
  * Escape yalnız listeyi kapatır (yayılmaz; açıkken kök `data-morph-open` taşır).
+ * Uzun liste kaydırdıkça parça parça çizilir (`hooks/useGrowingList`); arama tüm listede.
+ * `notice`: listenin altında durum (`common/OptionsNotice`: seçenekler geliyor / gelemedi).
  */
 export function MorphSelect({
   id,
@@ -92,6 +97,7 @@ export function MorphSelect({
   value,
   defaultValue = null,
   onValueChange,
+  onReselect,
   placeholder = "Select",
   searchable = "auto",
   searchPlaceholder,
@@ -102,6 +108,7 @@ export function MorphSelect({
   invalid = false,
   describedBy,
   strings: stringsProp,
+  notice = null,
   className,
 }) {
   const strings = { ...DEFAULT_STRINGS, ...stringsProp }
@@ -144,6 +151,22 @@ export function MorphSelect({
   const current =
     active !== null && enabled.some((o) => o.value === active) ? active : (enabled[0]?.value ?? null)
   const resultCount = visible.reduce((n, s) => n + s.options.length, 0)
+  // Uzun liste kaydırdıkça parça parça çizilir; vurgulu satır (klavyeyle sona gidilse de) hep çizili.
+  const activeAt = useMemo(() => {
+    let i = 0
+    for (const s of visible) for (const o of s.options) {
+      if (o.value === current) return i
+      i += 1
+    }
+    return -1
+  }, [visible, current])
+  const { limit, sentinel } = useGrowingList({
+    total: resultCount,
+    resetKey: `${open}:${needle}`,
+    enabled: open,
+    need: activeAt + PAGE + 1,
+  })
+  const shown = useMemo(() => sliceSections(visible, limit), [visible, limit])
 
   /* Tek yüzey: genişlik, yükseklik ve köşe yayla tetikle açık liste arasında gider. */
   const shapeW = useMotionValue("100%")
@@ -306,6 +329,7 @@ export function MorphSelect({
   const hh = useMotionValue(0)
   const ho = useMotionValue(0)
   const scrollIntent = useRef(false)
+  const tap = useTapGuard()
   useLayoutEffect(() => {
     const node = open && current !== null ? optionRefs.current.get(current) : undefined
     if (!node) {
@@ -716,7 +740,7 @@ export function MorphSelect({
                   style={{ y: hy, height: hh, opacity: ho }}
                   className="pointer-events-none absolute inset-x-0 top-0 rounded-[0.625rem] bg-foreground/[0.065]"
                 />
-                {visible.map((section) => {
+                {shown.map((section) => {
                   const rows = section.options.map((o) => {
                     const index = indexOf.get(o.value) ?? 0
                     const isSelected = realValue(o) === selected
@@ -735,8 +759,16 @@ export function MorphSelect({
                         onPointerMove={(e) => {
                           if (e.pointerType === "mouse" && !o.disabled && o.value !== current) setActive(o.value)
                         }}
-                        onPointerDown={(e) => e.preventDefault()}
-                        onClick={(e) => commit(o, e.currentTarget)}
+                        onPointerDown={(e) => {
+                          e.preventDefault()
+                          tap.onPointerDown(e)
+                        }}
+                        onClick={(e) => {
+                          if (!tap.isTap(e)) return
+                          // Seçili olana yeniden basmak: çağıran isterse seçimi geri alır.
+                          if (realValue(o) === selected) onReselect?.(selected, o)
+                          commit(o, e.currentTarget)
+                        }}
                         className={cn(
                           "relative flex min-h-9 cursor-pointer items-center gap-2 rounded-[0.625rem] pe-2.5 ps-2 text-foreground/75 select-none transition-colors pointer-coarse:min-h-11",
                           "data-[active]:text-foreground aria-selected:text-foreground aria-disabled:cursor-not-allowed aria-disabled:opacity-60",
@@ -780,10 +812,12 @@ export function MorphSelect({
                     </div>
                   )
                 })}
-                {resultCount === 0 && (
+                {resultCount === 0 && !notice && (
                   <p className="px-2.5 pb-3.5 pt-3 text-[0.8125rem] text-muted-foreground">{strings.empty(query.trim())}</p>
                 )}
+                <OptionsNotice notice={notice} />
               </div>
+              {sentinel}
             </div>
           </motion.div>
         </motion.div>

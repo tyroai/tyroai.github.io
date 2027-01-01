@@ -1,0 +1,205 @@
+/* tyroTicket sahnesi: büyük rakam, ay çubukları, altı gösterge. Kap kırılımları report.css sonunda. */
+/* Sahne */
+.trp-stage {
+  margin-top: var(--spacing-header);
+  border-radius: var(--radius-panel);
+  background: color-mix(in oklab, var(--brand-solid) 5%, var(--card));
+  padding: 1.75rem;
+}
+.trp-stage-top {
+  display: grid;
+  gap: 1.75rem;
+}
+.trp-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  border-radius: var(--radius-card);
+  text-align: start;
+}
+.trp-hero-period {
+  font-size: var(--text-callout);
+  font-weight: 500;
+  color: var(--trp-soft);
+}
+.trp-hero-number {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  margin-block: 0.25rem 0.75rem;
+  font-size: 4.5rem;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.045em;
+}
+.trp-hero-number small {
+  font-size: var(--text-section-title);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--trp-soft);
+}
+.trp-hero-note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: var(--text-callout);
+  color: var(--trp-soft);
+}
+
+/* Ay çubukları */
+.trp-bars {
+  display: flex;
+  min-width: 0;
+  gap: 2px;
+}
+.trp-bar {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  border-radius: var(--radius-tile);
+  padding: 1.5rem 0 0.25rem;
+}
+.trp-bar-track {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  width: 100%;
+  height: 9.5rem;
+}
+.trp-bar-fill {
+  position: relative;
+  width: min(1.5rem, 72%);
+  min-height: 2px;
+  border-radius: 4px 4px 0 0;
+  background: var(--trp-off);
+  transition:
+    height 220ms var(--trp-ease),
+    background-color 160ms ease-out;
+}
+.trp-bar[data-on] .trp-bar-fill {
+  background: var(--trp-on);
+}
+.trp-bar-value {
+  position: absolute;
+  bottom: calc(100% + 4px);
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: var(--text-footnote);
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+}
+.trp-bar-month {
+  margin-top: 0.5rem;
+  font-size: var(--text-eyebrow);
+  line-height: 1.2;
+  color: var(--trp-soft);
+}
+.trp-bar[data-on] .trp-bar-month {
+  font-weight: 600;
+  color: var(--foreground);
+}
+@media (hover: hover) {
+  button.trp-bar:hover {
+    background: color-mix(in oklab, var(--foreground) 4%, transparent);
+  }
+}
+
+/* Dokunmatik: her ay parmak genişliğinde, şerit yana kayar. */
+@media (pointer: coarse) {
+  .trp-bars[data-pick] {
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    mask-image: linear-gradient(
+      to right,
+      transparent,
+      black var(--fade-start, 0px),
+      black calc(100% - var(--fade-end, 0px)),
+      transparent
+    );
+  }
+  .trp-bars[data-pick] .trp-bar {
+    flex: 1 0 44px;
+  }
+}
+
+/* Göstergeler */
+.trp-figures {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.25rem;
+  margin: 1.5rem -0.75rem -0.75rem;
+  border-top: 1px solid var(--trp-line);
+  padding-top: 0.75rem;
+}
+.trp-figure {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  align-content: start;
+  justify-items: start;
+  border-radius: var(--radius-card);
+  padding: 0.75rem;
+  text-align: start;
+}
+.trp-figure-icon,
+.trp-step-icon,
+.trp-row-icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: var(--radius-tile);
+  background: color-mix(in oklab, var(--foreground) 6%, transparent);
+  color: var(--trp-soft);
+}
+.trp-figure-icon svg,
+.trp-step-icon svg,
+.trp-row-icon svg {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+.trp-figure[data-tone="good"] .trp-figure-icon {
+  background: color-mix(in oklab, var(--success) 14%, transparent);
+  color: var(--success-ink);
+}
+.trp-figure[data-tone="watch"] .trp-figure-icon {
+  background: var(--tone-warn-bg);
+  color: var(--tone-warn-ink);
+}
+.trp-figure-value {
+  margin-top: 0.875rem;
+  font-size: 1.625rem;
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+}
+.trp-figure-name {
+  margin-top: 0.125rem;
+  font-size: var(--text-callout);
+  font-weight: 500;
+}
+.trp-figure-before {
+  font-size: var(--text-footnote);
+  color: var(--trp-soft);
+}
+@media (hover: hover) {
+  .trp-figure:hover,
+  .trp-backlog-top:hover,
+  button.trp-row:hover {
+    background: color-mix(in oklab, var(--foreground) 4%, transparent);
+  }
+}
+
+/* Dar ekranda aylar üst üste binmesin: basılmayan çubuklarda ay adı bir atlayarak, sonuncudan geriye. */
+@media (max-width: 640px) {
+  .trp-bars:not([data-pick]):not(.trp-weeks) .trp-bar:nth-last-child(even) .trp-bar-month {
+    visibility: hidden;
+  }
+}

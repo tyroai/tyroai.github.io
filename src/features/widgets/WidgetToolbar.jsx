@@ -91,6 +91,7 @@ export function WidgetToolbar({
   toggle = null,
   size = null,
   onSize = null,
+  sizeOptions = null,
 }) {
   const { t } = useLocale()
   // Sekme durağı düğmenin kimliğiyle tutulur: bir düğme kalkınca (ör. header'a kopyalanınca
@@ -118,7 +119,7 @@ export function WidgetToolbar({
     },
     // Boy seçimi olan panoda (Kadran) genişlik düğmesi yerine üç boy: Küçük · Orta · Büyük.
     ...(onSize
-      ? SIZES.map((v) => ({
+      ? (sizeOptions ?? SIZES).map((v) => ({
           ctl: `size-${v}`,
           label: t("widgets.ctl.size", { name, size: t(`widgets.size.${v}`) }),
           pressed: size === v,

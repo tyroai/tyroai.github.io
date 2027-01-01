@@ -162,7 +162,7 @@ const titleWord = (w) => {
 /**
  * Ekranda gösterilecek şirket adı. Bilinen şirkette elle yazılmış kısa ad (`COMPANY_SHORT_NAMES`),
  * değilse kural: kısa (`shortCompanyName`) ve tümü BÜYÜK harfliyse okunaklı
- * ("T TECH BUSINESS SOLUTIONS YAZILIM … ANONİM ŞİRKETİ" → "T Tech Business Solutions").
+ * ("TYRO TECH SOLUTIONS YAZILIM … ANONİM ŞİRKETİ" → "T Tech Business Solutions").
  */
 export function displayCompanyName(value) {
   const known = KNOWN.get(nameKey(value))
@@ -173,7 +173,7 @@ export function displayCompanyName(value) {
 }
 
 /**
- * Şirket kodu (`TTEC`, İK görünümünün `CompanyInfoDataArea`sı) + ad → ekrandaki kısa ad. Bilinen
+ * Şirket kodu (`TYTC`, İK görünümünün `CompanyInfoDataArea`sı) + ad → ekrandaki kısa ad. Bilinen
  * kod önce, sonra ad (`displayCompanyName`); ikisi de yoksa boş.
  */
 export function companyLabel(code, name) {

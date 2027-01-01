@@ -20,12 +20,13 @@ export function FormActions({ record, person, base, primary }) {
         type="button"
         aria-label={t("selfService.form.printAria")}
         onClick={form.print}
+        disabled={form.pending}
         className={base}
       >
         <HugeiconsIcon icon={PrinterIcon} strokeWidth={1.9} />
         {t("selfService.form.print")}
       </button>
-      <button type="button" onClick={form.send} className={primary}>
+      <button type="button" onClick={form.send} disabled={form.pending} className={primary}>
         <HugeiconsIcon icon={form.sign ? QuillWrite02Icon : Mail01Icon} strokeWidth={1.9} />
         {t(form.sign ? "selfService.form.sign" : "selfService.form.mail")}
       </button>

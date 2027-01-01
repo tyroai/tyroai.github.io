@@ -6,7 +6,7 @@
  *
  * EŞLEŞME ÖNCE PERSONNEL NUMBER, SONRA MAIL — ölçüldü (687 ERP kullanıcısı):
  * - Görünümde personnel number tekil (1.257 satır, 1.257 numara); mail değil — 3 kişi iki şirkette
- *   iki ayrı çalışan kaydıyla duruyor (ör. TEMA + EDGA) ve doğrusu kişinin ERP kaydındaki numara.
+ *   iki ayrı çalışan kaydıyla duruyor (ör. TYDC + TYGD) ve doğrusu kişinin ERP kaydındaki numara.
  * - Kişinin ERP numarasıyla (çalışan tablosu → `borax_oldemplid`) 588'i bulunuyor,
  *   yalnız maille 479'u: görünümde 536 adres `@tyroholding.onmicrosoft.com`.
  * - Numara yoksa ve aynı maille birden çok şirket dönerse ŞİRKET SEÇİLMEZ (null): uydurmaktansa

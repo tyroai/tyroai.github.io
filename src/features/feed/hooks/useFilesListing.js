@@ -11,6 +11,7 @@ import { rememberMeta } from "@/lib/filesNav"
 import { CHILD_ORDERBY, childrenPath, childrenTrials, sortItems } from "@/lib/filesQuery"
 import { trSort } from "@/lib/utils"
 import { onSessionClear } from "@/lib/sessionCache"
+import { useRefreshEdge } from "@/hooks/useRefreshEdge"
 
 /**
  * Keşfet › Dosyalarım'ın GEZİNME kancası — bir konumun içeriği.
@@ -48,8 +49,8 @@ const SITE_SEL = "id,displayName,name,webUrl"
 const FILES = ["Files.Read.All"]
 const SITES = ["Sites.Read.All"]
 const GROUPS = ["GroupMember.Read.All"]
-const TTL_MS = 2 * 60 * 1000
-const TEAMS_TTL_MS = 5 * 60 * 1000
+const TTL_MS = 15 * 60_000
+const TEAMS_TTL_MS = 15 * 60_000
 const FOLLOWED_MAX_NEXT = 3
 const TEAMS_MAX_NEXT = 5
 
@@ -170,7 +171,7 @@ async function getPaged(instance, account, path, scopes, maxNext) {
 async function cachedPart(account, name, ttl, nonce, fetcher) {
   const k = `${account.homeAccountId}::${name}`
   const hit = parts.get(k)
-  if (hit && Date.now() - hit.at < ttl && hit.nonce === nonce) return hit.value
+  if (hit && Date.now() - hit.at < ttl) return hit.value
   const startedAt = epoch
   const value = await fetcher()
   if (value.status === STATUS.ready && !value.incomplete && startedAt === epoch)
@@ -218,7 +219,7 @@ function isUnifiedGroup(g) {
  * Ekiplerin (§12.8): `/me/memberOf` → yalnız Microsoft 365 grupları
  * (`groupTypes` ∋ `Unified`), Türkçe sırayla. Kapsam `GroupMember.Read.All` —
  * zaten `loginRequest`te, yeni kapsam YOK. `$select` kiracıda ÖLÇÜLMEDİ (P8):
- * 400 alırsa basamak onu kapatıp tam nesneyle dener. 5 dk bellekte.
+ * 400 alırsa basamak onu kapatıp tam nesneyle dener. 15 dk bellekte.
  */
 function fetchTeams(instance, account, nonce) {
   return cachedPart(account, "teams", TEAMS_TTL_MS, nonce, async () => {
@@ -391,6 +392,7 @@ const LOADING = Object.freeze({ status: "loading", items: [], next: null })
  * @param {{ sort?: "name"|"modified"|"size", nonce?: number }} [opts]
  */
 export function useFilesListing(loc, { sort = "name", nonce = 0 } = {}) {
+  const refreshed = useRefreshEdge(nonce)
   const { instance, accounts } = useMsal()
   const account = accounts[0] ?? null
   const signedIn = isMsalConfigured && Boolean(account)
@@ -404,10 +406,17 @@ export function useFilesListing(loc, { sort = "name", nonce = 0 } = {}) {
     if (!signedIn || !key) return
     const parsed = JSON.parse(locJson)
     const ttl = parsed.kind === "teams" ? TEAMS_TTL_MS : TTL_MS
+    if (refreshed()) {
+      // Yenile: bu liste ve sitelerin parça önbelleği (kök, takip edilenler, ekipler) yeniden sorulur.
+      cache.delete(key)
+      for (const k of [...parts.keys()])
+        if (k.startsWith(`${account.homeAccountId}::`)) parts.delete(k)
+    }
     const hit = cache.get(key)
-    if (hit && Date.now() - hit.at < ttl && hit.nonce === nonce) {
+    if (hit && Date.now() - hit.at < ttl) {
+      const value = hit.value.nonce === nonce ? hit.value : { ...hit.value, nonce }
       // eslint-disable-next-line react-hooks/set-state-in-effect
-      setState((s) => (s.key === key && s.value === hit.value ? s : { key, value: hit.value }))
+      setState((s) => (s.key === key && s.value === hit.value ? s : { key, value }))
       return
     }
     const mySeq = ++seq.current
@@ -427,7 +436,7 @@ export function useFilesListing(loc, { sort = "name", nonce = 0 } = {}) {
         }))
         .then((result) => {
           const value = { ...result, nonce }
-          // Kısmi liste önbelleğe GİRMEZ: eksik kalan uç 2 dakika eksik kalmasın.
+          // Kısmi liste önbelleğe GİRMEZ: eksik kalan uç 15 dakika eksik kalmasın.
           if (value.status === STATUS.ready && !value.partial?.length && startedAt === epoch)
             cache.set(key, { at: Date.now(), nonce, value })
           return value
@@ -444,7 +453,7 @@ export function useFilesListing(loc, { sort = "name", nonce = 0 } = {}) {
     return () => {
       alive = false
     }
-  }, [signedIn, key, locJson, sort, nonce, instance, account])
+  }, [signedIn, key, locJson, sort, nonce, refreshed, instance, account])
 
   const current = state.key === key ? state.value : null
 

@@ -21,6 +21,7 @@ import { PageBody, Pager } from "./paging/Pager"
 import { usePager } from "./paging/usePager"
 import { formatCount } from "@/lib/intl-cache"
 import { isolate } from "@/lib/bidi"
+import { useCardRefresh } from "@/components/common/cardRefresh/cardRefresh"
 
 function Row({ m, locale, now }) {
   return (
@@ -77,12 +78,18 @@ export function PendingMailWidget({ className }) {
   const now = useMinuteNow()
   const [view, setView] = useState("inbox")
   const awaitingOn = view === "awaiting"
-  const res = useWidgetData("pending-mail", fetchPendingMail)
+  // 15 dk (işaretli postalarla aynı): yeni postayı kişi Outlook'ta da görüyor; anlık için Yenile.
+  const res = useWidgetData("pending-mail", fetchPendingMail, 15 * 60_000)
   const awaiting = useWidgetData(
     awaitingOn ? "awaiting-reply" : "awaiting-idle",
     awaitingOn ? fetchAwaitingReply : idleAwaiting,
     AWAIT_TTL,
   )
+  // Kartın ••• › Yenile: bayraklı postalar ve (açıksa) yanıt bekleyenler, bellek atlanarak.
+  useCardRefresh(() => {
+    res.refresh()
+    if (awaitingOn) awaiting.refresh()
+  })
   const inbox = useMemo(() => {
     const flagged = sortFlagged(res.data?.flagged ?? [])
     const unread = (res.data?.unread ?? []).filter((m) => !flagged.some((f) => f.id === m.id))

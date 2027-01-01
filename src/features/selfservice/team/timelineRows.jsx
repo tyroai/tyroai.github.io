@@ -52,7 +52,19 @@ function marksOf(occasions, segments, first, last) {
     })
 }
 
-export function Row({ row, occasions, segments, n, first, last, photo, presence, onOpen }) {
+/** `filtered`: tür süzgeci açık — boş satır "izin yok" demez, yalnız seçilen tür yoktur. */
+export function Row({
+  row,
+  occasions,
+  segments,
+  filtered = false,
+  n,
+  first,
+  last,
+  photo,
+  presence,
+  onOpen,
+}) {
   const { t, locale } = useLocale()
   const p = row.person
   const open = () => onOpen(row.key)
@@ -94,7 +106,9 @@ export function Row({ row, occasions, segments, n, first, last, photo, presence,
       </span>
       <span role="cell" className="min-w-0">
         <span className="sr-only">
-          {lines.length ? lines.join("; ") : t("selfService.team.timeline.none")}
+          {lines.length
+            ? lines.join("; ")
+            : t(`selfService.team.timeline.${filtered ? "noneKinds" : "none"}`)}
         </span>
         <span aria-hidden="true" className="grid h-full items-center" style={cols(n)}>
           {segments.map((s) => (

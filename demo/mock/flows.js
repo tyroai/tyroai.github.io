@@ -120,25 +120,30 @@ const NOTE_LINES = [
   "İşlem tamamlandı. Sorun devam ederse aynı talebe yazabilirsiniz.",
 ]
 
+/** Notlar açılışla son güncelleme arasına yayılır; sonuncusu son güncelleme anıdır. */
 function notesFor(r, staff) {
-  const n = 2 + (Number(r.requestId) % 3)
-  const names = [IT.cem.name, IT.elvan.name, IT.tolga.name, IT.gokhan.name]
+  const start = Date.parse(r.createdAt)
+  const span = Date.parse(r.updatedAt) - start
   const closed = r.status === "completed"
+  const names = [IT.cem.name, IT.elvan.name, IT.tolga.name, IT.gokhan.name]
+  // Hiç güncellenmemiş talepte yalnız karşılama notu olur; "tamamlandı" yalnız kapanmış talepte.
+  const n = span < HOUR ? 1 : Math.min(2 + (Number(r.requestId) % 3), closed ? 4 : 3)
+  const at = (share) => new Date(start + span * share).toISOString()
   const out = []
   for (let i = 0; i < n; i++) {
     out.push({
       id: `${r.requestId}-n${i + 1}`,
-      text: NOTE_LINES[Math.min(i, closed && i === n - 1 ? 3 : i)],
-      createdAt: ago((n - i) * 7 * HOUR + (Number(r.requestId) % 5) * HOUR),
+      text: NOTE_LINES[closed && i === n - 1 ? 3 : i],
+      createdAt: at(n > 1 ? i / (n - 1) : 0),
       internal: false,
       person: { name: i === 0 ? "Servis Masası" : names[(Number(r.requestId) + i) % names.length] },
     })
   }
-  if (staff) {
+  if (staff && n > 1) {
     out.push({
       id: `${r.requestId}-int`,
       text: "İç not: kullanıcı sürece hâkim, dönüş süresi hızlı.",
-      createdAt: ago(3 * HOUR),
+      createdAt: at(0.7),
       internal: true,
       person: { name: IT.cem.name },
     })

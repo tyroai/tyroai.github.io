@@ -1,7 +1,7 @@
 /**
  * Widget yuvaları — bir özelliğin kartı, onu çizen başka bir özelliğe doğrudan bağlanmadan kaydolur
  * (ADR 0009: paylaşılandan özelliğe bağımlılık ters yön; özellik kendisi kaydolur). Kayıt uygulama
- * kabuğunda (`App.jsx`), çizen yer adıyla sorar. İlk kullanıcı: Master kart (Anasayfa'nın kartı,
+ * kabuğunda (`shellSlots.js`), çizen yer adıyla sorar. İlk kullanıcı: Master kart (Anasayfa'nın kartı,
  * widget panolarında çizilir).
  */
 const slots = new Map()

@@ -12,7 +12,7 @@ import { optionLabel, PROMPT_TEMPLATES } from "@/lib/promptTemplates"
 import { cn } from "@/lib/utils"
 import { countText, money } from "../../kinds"
 import { capFirst } from "../formUi"
-import { useRequestData } from "../requestData"
+import { useExpenseHistory } from "./history/useExpenseHistory"
 import { ReceiptPane } from "./ReceiptPane"
 import { InfoGroup, InfoRow, ReviewLines } from "./ReviewLines"
 import { ReviewReceipts } from "./ReviewReceipts"
@@ -52,7 +52,7 @@ export function ExpenseReview({ form, owners, review, onEdit, via = "chat" }) {
     onBehalfText(t, head, owners.owners) ?? (owners.name || t("selfService.form.head.self"))
   const company = capFirst(optionLabel(t, COMPANY_SLOT, head.company), locale)
   const { totals } = expenseSummary(rows, locale)
-  const { expenses: history } = useRequestData() ?? {}
+  const history = useExpenseHistory()
   const warnings = useMemo(() => lineWarnings(rows, history, locale), [rows, history, locale])
 
   return (

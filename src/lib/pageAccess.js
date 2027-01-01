@@ -2,7 +2,9 @@ import { FEED } from "@/lib/feedPolicy"
 import { MYSPACE } from "@/lib/myspacePolicy"
 import { TODO_PAGE } from "@/lib/todoPolicy"
 import { TIBOT } from "@/lib/tibotPolicy"
+import { APPROVALS } from "@/lib/approvalsPolicy"
 import { SELF_SERVICE_PAGE } from "@/lib/selfServicePolicy"
+import { SELF_SERVICE_DV_PAGE, SELF_SERVICE_V2_PAGE } from "@/lib/selfServiceV2Policy"
 import { SOLUTIONS_PAGE } from "@/lib/solutionsPolicy"
 import { HOME_EDIT, WIDGETS_PAGE } from "@/lib/widgetsPolicy"
 import { PLAN_PAGE } from "@/lib/planPolicy"
@@ -43,7 +45,7 @@ export function pathOf(to) {
  * Bu kişi için kararlar. `who` = `{ upn, isAppAdmin }` — `upn` MSAL `username`i, `isAppAdmin`
  * `useIsAppAdmin`in cevabı.
  *
- * Dönen: `{ feed, find, myspace, todo, selfService, plan, widgets, solutions, security, homeEdit, tibot, home, pending: {…}, canOpen(to) }`.
+ * Dönen: `{ feed, find, myspace, todo, selfService, selfServiceV2, selfServiceDv, plan, widgets, solutions, security, homeEdit, tibot, approvals, home, pending: {…}, canOpen(to) }`.
  * `home`: kapıda kalan kişinin düşeceği sayfa — kendisi kapalı olamaz (yönlendirme döngüsü).
  * `pending` yalnız `"admins"` kitlesinde ve cevap yoldayken doğru: rota o
  * arada yönlendirmez, hiçbir şey çizmez.
@@ -53,6 +55,11 @@ export function pageAccessFor(who) {
   const myspace = MYSPACE.enabled && audienceAllows(MYSPACE.audience, who)
   const todo = TODO_PAGE.enabled && audienceAllows(TODO_PAGE.audience, who)
   const selfService = SELF_SERVICE_PAGE.enabled && audienceAllows(SELF_SERVICE_PAGE.audience, who)
+  // Self Servis'in taslak akışı (F&O'ya doğrudan) ve Dataverse kıyas sayfası (yöneticiler).
+  const selfServiceV2 =
+    SELF_SERVICE_V2_PAGE.enabled && audienceAllows(SELF_SERVICE_V2_PAGE.audience, who)
+  const selfServiceDv =
+    SELF_SERVICE_DV_PAGE.enabled && audienceAllows(SELF_SERVICE_DV_PAGE.audience, who)
   const plan = PLAN_PAGE.enabled && audienceAllows(PLAN_PAGE.audience, who)
   const widgets = WIDGETS_PAGE.enabled && audienceAllows(WIDGETS_PAGE.audience, who)
   const solutions = SOLUTIONS_PAGE.enabled && audienceAllows(SOLUTIONS_PAGE.audience, who)
@@ -60,6 +67,8 @@ export function pageAccessFor(who) {
   const security = audienceAllows("appAdmins", who)
   // Ticket sayfası (`/tibot`) ve Ticket widget'ları: aynı kitle.
   const tibot = TIBOT.enabled && audienceAllows(TIBOT.audience, who)
+  // Onaylarım (`/approvals`): herkes; her kişi yalnız kendi işlerini görür (`lib/approvalsPolicy`).
+  const approvals = APPROVALS.enabled && audienceAllows(APPROVALS.audience, who)
   // Sayfa değil, Anasayfa'nın düzenlenebilirliği: rota kapısı yok.
   const homeEdit = HOME_EDIT.enabled && audienceAllows(HOME_EDIT.audience, who)
   const pending = {
@@ -67,11 +76,14 @@ export function pageAccessFor(who) {
     myspace: MYSPACE.enabled && audiencePending(MYSPACE.audience, who),
     todo: TODO_PAGE.enabled && audiencePending(TODO_PAGE.audience, who),
     selfService: SELF_SERVICE_PAGE.enabled && audiencePending(SELF_SERVICE_PAGE.audience, who),
+    selfServiceDv:
+      SELF_SERVICE_DV_PAGE.enabled && audiencePending(SELF_SERVICE_DV_PAGE.audience, who),
     plan: PLAN_PAGE.enabled && audiencePending(PLAN_PAGE.audience, who),
     widgets: WIDGETS_PAGE.enabled && audiencePending(WIDGETS_PAGE.audience, who),
     solutions: SOLUTIONS_PAGE.enabled && audiencePending(SOLUTIONS_PAGE.audience, who),
     security: audiencePending("appAdmins", who),
     tibot: TIBOT.enabled && audiencePending(TIBOT.audience, who),
+    approvals: APPROVALS.enabled && audiencePending(APPROVALS.audience, who),
   }
   const gated = new Map([
     ["/feed", feed],
@@ -79,7 +91,9 @@ export function pageAccessFor(who) {
     ["/myspace", myspace],
     ["/todo", todo],
     ["/self-service", selfService],
+    ["/self-service-v2", selfServiceDv],
     ["/tibot", tibot],
+    ["/approvals", approvals],
     ["/plan", plan],
     ["/widgets", widgets],
     ["/dashboard", solutions],
@@ -95,12 +109,15 @@ export function pageAccessFor(who) {
     myspace,
     todo,
     selfService,
+    selfServiceV2,
+    selfServiceDv,
     plan,
     widgets,
     solutions,
     security,
     homeEdit,
     tibot,
+    approvals,
     home,
     pending,
     canOpen,

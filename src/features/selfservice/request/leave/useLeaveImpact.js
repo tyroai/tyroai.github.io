@@ -1,6 +1,6 @@
 import { useMemo } from "react"
 import { useCalendarEvents } from "@/hooks/useCalendarEvents"
-import { useMyManager } from "@/hooks/useMyManager"
+import { useManager } from "@/hooks/useManager"
 import { useSelfServiceTeam } from "@/hooks/useSelfServiceTeam"
 import { bridgeAround, upcomingBridges } from "@/lib/leaveBridges"
 import {
@@ -114,7 +114,7 @@ export function useLeaveImpact({ values, leaves, balance, teamEnabled, today }) 
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [teamEnabled, has, members, team.people, sKey, eKey],
   )
-  const manager = useMyManager()
+  const manager = useManager()
 
   return {
     annual,

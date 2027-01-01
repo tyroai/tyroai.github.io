@@ -50,7 +50,8 @@ const APP_TEXT_RULES = [
   [/\bTYRO[ -](Forecast|Stock|Sign|Trade|Project)\b/g, "tyro $1"],
   [/\bTyro[ -](Forecast|Stock|Sign|Trade|Project)\b/g, "tyro $1"],
 ]
-const appText = (t) => [...APP_TEXT_RULES, ...(app.textRules ?? [])].reduce((s, [re, to]) => s.replace(re, to), transformText(t))
+// Uygulamaya özel gerçek kayıt eşlemeleri (`sync.private.mjs`) önce, görünen ad kuralları sonra.
+const appText = (t) => [...(priv.APP_NAME_RULES?.[id] ?? []), ...APP_TEXT_RULES, ...(app.textRules ?? [])].reduce((s, [re, to]) => s.replace(re, to), transformText(t))
 
 const rev = git("rev-parse", "HEAD")
 const committedAt = git("log", "-1", "--format=%cI")

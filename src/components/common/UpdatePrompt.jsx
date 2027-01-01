@@ -4,6 +4,7 @@ import { useRegisterSW } from "virtual:pwa-register/react"
 import { toast } from "sonner"
 import { useLocale } from "@/hooks/useLocale"
 import { useReleaseNotes } from "./update/useReleaseNotes"
+import { isAsleep } from "@/lib/sleepMode"
 
 /**
  * Yeni sürüm hazır — servis çalışanını kaydeder, yeni sürümü yoklar ve kullanıcının kendi
@@ -90,7 +91,8 @@ export function UpdatePrompt() {
     document.addEventListener("pointerdown", onActivity, { capture: true, passive: true })
     document.addEventListener("keydown", onActivity, { capture: true, passive: true })
     document.addEventListener("visibilitychange", onVisible)
-    const id = setInterval(() => check(true), IDLE_CHECK_MS)
+    // Uykuda (`lib/sleepMode`) sürüm sorulmaz; uyanınca dokunuş ya da dönüş zaten soruyor.
+    const id = setInterval(() => !isAsleep() && check(true), IDLE_CHECK_MS)
 
     return () => {
       document.removeEventListener("pointerdown", onActivity, { capture: true })

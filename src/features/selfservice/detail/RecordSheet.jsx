@@ -11,6 +11,7 @@ import { recordKey } from "@/lib/selfServiceModel"
 import { cn } from "@/lib/utils"
 import { describe } from "../recordText"
 import { RecordContent, RecordWindow } from "./window/RecordWindow"
+import { RecordCrumb } from "./window/RecordCrumb"
 import { RecordActions } from "./window/WindowBar"
 
 /**
@@ -57,7 +58,7 @@ export function RecordSheet({ record, facet, person, onOpenChange, onAsk }) {
         onCloseAutoFocus={onCloseAutoFocus}
         onEscapeKeyDown={onEscapeKeyDown}
         className="max-h-[92dvh] data-[side=bottom]:h-[92dvh]"
-        title={record ? t(`selfService.detail.kind.${record.kind}`) : ""}
+        title={record ? <RecordCrumb record={record} /> : ""}
         description={record ? describe(record, t, locale).title : undefined}
         footer={
           record && (
@@ -86,6 +87,8 @@ export function RecordSheet({ record, facet, person, onOpenChange, onAsk }) {
         }}
         onEscapeKeyDown={onEscapeKeyDown}
         data-layout={wide ? "wide" : "narrow"}
+        // v2 taslağında şeritte yazılı Düzenle · Sil · Onaya gönder: dar pencere genişler.
+        data-draft={record?.draft ? "" : undefined}
         className={cn(
           "flex max-h-[88dvh] w-[calc(100vw-2rem)] max-w-none flex-col gap-0 overflow-hidden p-0 sm:max-h-[88dvh] sm:pb-0",
           "rw-window",

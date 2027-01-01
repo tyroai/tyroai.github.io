@@ -314,7 +314,7 @@
 }
 .kd-svg .badge-n {
   fill: color-mix(in oklch, var(--tone) 85%, black);
-  font: 700 9.5px var(--font-sans, inherit);
+  font: 700 11px var(--font-sans, inherit);
   text-anchor: middle;
   dominant-baseline: central;
   pointer-events: none;

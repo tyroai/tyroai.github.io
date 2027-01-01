@@ -93,6 +93,9 @@
   --tone-danger: #ef4444;
   --tone-danger-bg: #fee2e2;
   --tone-danger-ink: #b91c1c;
+  --tone-ticket: #06b6d4;
+  --tone-ticket-bg: #d4f3f8;
+  --tone-ticket-ink: #0e5566;
 }
 
 .dark {
@@ -118,6 +121,8 @@
   --tone-warn-ink: color-mix(in oklab, #d97706 30%, white);
   --tone-danger-bg: color-mix(in oklab, #ef4444 22%, transparent);
   --tone-danger-ink: color-mix(in oklab, #ef4444 30%, white);
+  --tone-ticket-bg: color-mix(in oklab, #06b6d4 22%, transparent);
+  --tone-ticket-ink: color-mix(in oklab, #06b6d4 30%, white);
 }
 
 @media (max-width: 1023px) {

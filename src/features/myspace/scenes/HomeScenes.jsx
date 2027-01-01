@@ -73,7 +73,7 @@ function useWide(ref) {
 // Simge değişiminin yayı: Yedek düzendeki "Anasayfayı düzenle" düğmesiyle aynı.
 const SWAP = { type: "spring", stiffness: 420, damping: 28 }
 
-export function HomeScenes({ env, kadran = false, lead = null }) {
+export function HomeScenes({ env, kadran = false, lead = null, calm = null }) {
   const { t, locale } = useLocale()
   const state = useSyncExternalStore(subscribeScene, readSceneState, readSceneState)
   const { cal, now: nowMs } = env.ctx
@@ -236,6 +236,22 @@ export function HomeScenes({ env, kadran = false, lead = null }) {
     )
   }
 
+  // Sade Anasayfa: selam satırı şeritsiz, pano yalnız brifing (`HomeBoard` › `calm`).
+  if (calm)
+    return (
+      <>
+        <div ref={strip} className="scn scn-kdr" data-strip={variant}>
+          {lead}
+        </div>
+        <HomeBoard
+          env={env}
+          scene={current}
+          sceneFrom={baseOf(state, current)}
+          kadran
+          calm={calm}
+        />
+      </>
+    )
   return (
     <>
       <div ref={strip} className={kadran ? "scn scn-kdr" : "scn"} data-strip={variant}>

@@ -12,6 +12,7 @@ import { FormNarrate } from "../narrate/FormNarrate"
 import { PastAdvances } from "./advance/PastAdvances"
 import { useAdvanceDesk } from "./advance/useAdvanceDesk"
 import { DiscardConfirm } from "./DiscardConfirm"
+import { useEditClose } from "./erp/useEditClose"
 import { useErpDirect } from "./erp/useErpDirect"
 import { ExpenseMeta } from "./expense/head/ExpenseMeta"
 import { focusFirstEmpty } from "./expense/summary/focusField"
@@ -166,7 +167,12 @@ function RequestPanel({
     bodyRef,
     steps,
   })
-  const flush = useDraftAutosave({ kind, form, active: open && !sub.done, sent: sub.sent })
+  // v2 taslağının Düzenle'si yeni kayıt açmaz: başlık da öyle söylemez.
+  const title = t(
+    origin?.v2 && (kind === "expense" || kind === "advance")
+      ? `selfService.form.editTitle.${kind}`
+      : `selfService.form.title.${kind}`,
+  )
   // "Gönder"in ERP yolu (izin, masraf — `features/selfservice/lib/erpDirectPolicy.js`). ERP "yetkin yok" derse talep
   // sessizce TYRO'ya gider: bildirim yok, kişi normal bir TYRO gönderimi görür.
   const direct = useErpDirect({
@@ -177,18 +183,27 @@ function RequestPanel({
     owners: owners.owners,
     tyro: sub,
     bodyRef,
+    title,
   })
+  // Düzenlenen v2 taslağı ERP'de: yerel taslak tutulmaz, kapanış ERP'ye kaydeder.
+  const editClose = useEditClose({ kind, form, open, footer: direct.footer })
+  const flush = useDraftAutosave({
+    kind,
+    form,
+    active: open && !sub.done && !editClose.edit,
+    sent: sub.sent,
+  })
+
   const keys = useFormKeys(bodyRef)
   // Geniş masraf penceresi tam ekrana alınabilir (imzala & gönder penceresi gibi).
   const [full, setFull] = useState(false)
   // İlk açılışta pencere içeriğin doğal boyuyla ortalanır (tam ekranda gerek yok).
   const fitRef = useFitHeight(open && !mobile && !(wide && full))
   const tab = tabOf(kind)
-  const title = t(`selfService.form.title.${kind}`)
   const description = t(`selfService.new.desc.${kind}`)
 
   const { back, confirm, setConfirm, close, requestClose, onOpenChange, onCloseAutoFocus } =
-    useRequestClose({ open, onClose, from, form, sub, steps })
+    useRequestClose({ open, onClose, from, form, sub, steps, dirty: editClose.changed })
   // Formun ilk alanı (masrafta açık kalemin ilk alanı; başlıktaki × ya da kopyala değil). Yedek:
   // görünen ilk düğme — CSS'le gizlenmiş bir düğme odağı yutmasın.
   const firstField = () =>
@@ -239,6 +254,7 @@ function RequestPanel({
       balance={balance}
       teamEnabled={teamEnabled}
       via={direct.footer ? "erp" : "chat"}
+      blocked={direct.blocked}
     />
   )
 
@@ -290,12 +306,14 @@ function RequestPanel({
     <DiscardConfirm
       open={open && confirm}
       onKeep={() => setConfirm(false)}
+      edit={editClose.edit}
       onKeepDraft={() => {
+        if (editClose.edit) return editClose.save?.()
         flush()
         close()
       }}
       onDiscard={() => {
-        clearDraft(kind)
+        if (!editClose.edit) clearDraft(kind)
         close()
       }}
       // Dokunuşla açılan onayda odak sayfadaydı: forma dönünce ilk alana.

@@ -2,7 +2,7 @@ import type { Bucket, SourceKey, TicketList, TicketRow } from "./tibotApi"
 
 /**
  * Ticket Talepler'in saf mantığı (testli): kova (açtıklarım · bana atanan · ekibim), durum tonu,
- * gecikme, Xurrent bağlantısı ve not metninin sadeleştirilmesi.
+ * gecikme, Ticket bağlantısı ve not metninin sadeleştirilmesi.
  */
 
 export type BucketId = "assigned" | "mine" | "team"
@@ -11,24 +11,24 @@ export const BUCKETS: BucketId[] = ["assigned", "mine", "team"]
 
 export interface BucketView {
   id: BucketId
-  /** Xurrent'teki toplam (yüklenen sayfalar daha az olabilir).*/
+  /** Ticket'teki toplam (yüklenen sayfalar daha az olabilir).*/
   count: number
   items: TicketRow[]
   overdue: number
-  /** Xurrent'te yüklenmemiş talep var. */
+  /** Ticket'ta yüklenmemiş talep var. */
   truncated: boolean
   /** Sonraki sayfası olan kaynaklar ve imleçleri (boşsa "Daha fazla" yok). */
   more: { key: SourceKey; after: string }[]
 }
 
-const XURRENT = "https://tyrotech-bt.xurrent.example"
+const XURRENT = "/tibot#"
 
 const time = (iso?: string | null): number => {
   const ms = iso ? Date.parse(iso) : NaN
   return Number.isNaN(ms) ? 0 : ms
 }
 
-/** Hedef tarih geçti mi: Xurrent tarih yerine "best_effort", "clock_stop" de yazabilir. */
+/** Hedef tarih geçti mi: Ticket tarih yerine "best_effort", "clock_stop" de yazabilir. */
 export function isOverdue(row: TicketRow, now: number = Date.now()): boolean {
   if (row.status === "waiting_for_customer") return false
   const at = time(row.nextTargetAt) || time(row.resolutionTargetAt)
@@ -41,7 +41,7 @@ export const targetDate = (row: TicketRow): string | null =>
 
 const byUpdated = (a: TicketRow, b: TicketRow) => time(b.updatedAt) - time(a.updatedAt)
 
-/** Kova başına en çok bu kadar talep yüklenir (10 sayfa); fazlası Xurrent'te. */
+/** Kova başına en çok bu kadar talep yüklenir (10 sayfa); fazlası Ticket'ta. */
 export const MAX_ITEMS = 500
 
 /** Kovanın akıştaki kaynakları: açtıklarım iki sorgudan (açtığım + adıma açılan). */
@@ -87,7 +87,7 @@ export function buckets(
       items,
       overdue: items.filter((r) => isOverdue(r, now)).length,
       truncated: more.length > 0,
-      // Kişi "Daha fazla"ya basınca istenecek sayfalar; sınıra varınca yok (tümü Xurrent'te).
+      // Kişi "Daha fazla"ya basınca istenecek sayfalar; sınıra varınca yok (tümü Ticket'ta).
       more: capped ? [] : more.map((m) => ({ key: keys[m.key], after: m.after })),
     }
   })
@@ -131,12 +131,12 @@ export const KNOWN_STATUS = [
   "completed",
 ]
 
-/** Xurrent'te talebin adresi: uzmana talep ekranı, talep edene self servis ekranı. */
+/** Ticket'ta talebin adresi: uzmana talep ekranı, talep edene self servis ekranı. */
 export function ticketUrl(id: string, staff: boolean): string {
   return `${XURRENT}${staff ? "" : "/self-service"}/requests/${encodeURIComponent(id)}`
 }
 
-/** Bütün listesi Xurrent'te (kovanın kendi görünümü). */
+/** Bütün listesi Ticket'ta (kovanın kendi görünümü). */
 export function bucketUrl(id: BucketId): string {
   return id === "mine" ? `${XURRENT}/self-service/requests` : `${XURRENT}/inbox`
 }
@@ -221,7 +221,7 @@ export function counterpart(row: TicketRow, bucket: BucketId): string {
 }
 
 /**
- * Satırın gösterilen durumu: ekibe atanmış ama kimse üstlenmemişse "unclaimed" (Xurrent'te ikisi de
+ * Satırın gösterilen durumu: ekibe atanmış ama kimse üstlenmemişse "unclaimed" (Ticket'ta ikisi de
  * `assigned`). Süzgeç ve ton bu anahtarla.
  */
 export function statusKey(row: Pick<TicketRow, "status" | "member">): string {
@@ -231,7 +231,7 @@ export function statusKey(row: Pick<TicketRow, "status" | "member">): string {
 /**
  * Durumun adı (`statusKey`): "müşteriden yanıt bekleniyor" bakış açısına göre — kendi açtığın
  * talepte (`mine`) "Senden", ekibine ya da sana gelen talepte "Talep sahibinden". Bilinmeyen
- * durum Xurrent'in ham değeri.
+ * durum Ticket'ın ham değeri.
  */
 export function statusLabel(t: (key: string) => string, key: string, mine = false): string {
   if (key === "waiting_for_customer")

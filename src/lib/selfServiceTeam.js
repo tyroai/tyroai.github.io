@@ -1,6 +1,6 @@
 import { addDays, dayDiff, isWeekend, startOfDay } from "@/lib/leaveDays"
 import { leaveReport } from "@/lib/selfServiceReport"
-import { isAbsence, leaveTypeName } from "@/lib/selfServiceNames"
+import { isAbsence, isPayrollRecord, leaveTypeName } from "@/lib/selfServiceNames"
 import { isLive } from "@/lib/selfServiceStatus"
 import { isPartial, visibleLeaves } from "@/lib/selfServiceTeamPrivacy"
 import { memberKey } from "@/lib/selfServiceTeamQuery"
@@ -11,11 +11,12 @@ import { isReport, isSelf, RELATION, relationOf, seesAll } from "@/lib/teamCircl
  * `fetchTeamLeave`in izinleri). "İzinde" yalnız tam günlük gerçek devamsızlık: Dış Görev, Kart
  * Unutuldu ve Evden Çalışma sayılmaz (`isAbsence`), saatlik kayıt (vizite gibi) da sayılmaz;
  * bana bağlılarda çizelgede ve yaklaşan izinlerde yine görünürler (`absence`, `partial`).
+ * Kısmi İstihdam bordro kaydıdır: hiçbir hesaba ve çizelgeye girmez (`isPayrollRecord`).
  * Yöneticinin ve ekip arkadaşlarının izinleri türsüz gelir (`neutral`).
  */
 
 const endOf = (r) => r.end ?? r.start
-const valid = (leaves) => (leaves ?? []).filter((r) => r.start && isLive(r))
+const valid = (leaves) => (leaves ?? []).filter((r) => r.start && isLive(r) && !isPayrollRecord(r))
 
 // Gün altı kayıt: çizelgede çubuk değil nokta, "izinde" sayılmaz (kural gizlilik modülünde).
 export { isPartial }

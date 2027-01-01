@@ -1,6 +1,7 @@
 // Kurumsal tyro logosunun izleri: PNG'den vektöre çevrildi, tam sayıya yuvarlandı. Koordinat
 // düzlemi logonun kendisi (2730 × 1099): işaret ve yazı aynı yükseklikte yan yana konunca logo
-// birebir kurulur. Ürün harfi "i" üreteçten; logoda olmayan "RM" eki Farringdon Italic'ten (OFL), yazının "t"si boyunda.
+// birebir kurulur. Ürün harfi "i" ve "tibot" üreteçten; logoda olmayan "RM" eki
+// Farringdon Italic'ten (OFL).
 
 /** İşaretin parçaları; renk rolleri `--brand-logo-*` sırasıyla (sol parça gradyan 1 → 2). */
 export const MARK = {
@@ -34,6 +35,12 @@ export const SUFFIX = {
   RM: {
     d: "M3327 793l-136 0-175-318-80 0-34 318-115 0 78-738 194 0c30 0 59 4 87 11 28 8 53 19 75 34 22 15 40 34 53 57 13 23 19 50 19 80 0 46-15 89-44 129-29 40-66 70-110 90zm-160-544c0-24-9-45-29-62-20-17-41-26-64-26l-104 0-23 212 78 0c37 0 69-11 96-31 26-20 42-49 46-86zm1000-194l-79 738-117 0 59-558-280 296-9 0-211-296-59 558-115 0 77-738 108 0 217 303 294-303z",
     right: 4169,
+  },
+  // Küçük harfle "tibot": üretecin harfleri, tyro trade ve tyro sign logolarındaki gibi; aralık "i" ile aynı.
+  // "b" resmî "d"nin çevrilmişinden kuruldu (üretecin türetilmiş "b"sinde yuvarlak gövdeye kopuk oturuyor).
+  Ticket: {
+    d: "M2913 318l-111 0 16-91 111 0 20-114 122-59-30 173 199 0-36 91-179 0-53 302c-2 11-2 22-2 33 6 67 88 55 133 41l-16 91c-24 7-50 12-75 12-76 1-142-42-153-120-2-16-3-35 0-51l54-308zM3296 791l-115 0 100-564 115 0-100 564zM3301 48c0-16 15-30 26-39 12-11 33-28 50-29 25 0 62 46 62 70 0 15-15 29-26 39-12 11-33 28-50 28-24 1-62-47-62-69zM3374 759l151-854 114 0-78 439c33-50 63-87 120-110 26-12 56-18 85-19 80-5 152 18 191 93 13 26 21 56 23 85 4 40-3 81-14 120-9 34-24 68-42 99-64 105-174 165-294 180-23 3-47 5-70 5-65-3-129-15-186-38zM3501 694c144 37 290-40 345-177 19-48 30-110 3-158-32-58-107-58-161-34-90 40-146 143-163 237l-24 132zM4018 558c-1-156 116-294 263-334 131-35 279 8 328 144 11 31 15 63 15 95-1 158-125 297-276 332-129 31-271-16-316-150-10-28-14-58-14-87zM4509 461c0-19-3-38-9-56-29-91-130-110-210-79-94 36-157 134-157 233 0 19 3 38 9 55 29 88 128 107 207 78 93-35 159-132 160-231zM4747 318l-111 0 16-91 111 0 20-114 122-59-30 173 199 0-36 91-179 0-53 302c-1 11-2 22-1 33 5 67 87 55 132 41l-16 91c-24 7-50 12-75 12-76 1-142-42-152-120-3-16-4-35-1-51l54-308z",
+    right: 5075,
   },
 }
 

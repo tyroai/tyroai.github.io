@@ -5,6 +5,7 @@ import CheckListIcon from "@hugeicons/core-free-icons/CheckListIcon"
 import FilterRemoveIcon from "@hugeicons/core-free-icons/FilterRemoveIcon"
 import ServerStack01Icon from "@hugeicons/core-free-icons/ServerStack01Icon"
 import UserIcon from "@hugeicons/core-free-icons/UserIcon"
+import { RefreshButton } from "@/components/common/RefreshButton"
 import { useLocale } from "@/hooks/useLocale"
 import { getDateTimeFormat } from "@/lib/intl-cache"
 import { BUCKET_COLOR } from "@/lib/tibot/bucketColor"
@@ -62,9 +63,19 @@ function BucketChips({ views, value, onChange }) {
  * Talepler'in araç çubuğu (Self Servis kayıt sekmelerinin düzeni, `BoardToolbar`): SOLDA kova
  * çipleri, SAĞDA Atanan (yalnız Ekibim: kimin üstünde, kimsede değil) · Durum · Servis · Açılış
  * ayı filtreleri, Temizle ve arama. Seçeneklerin sayısı öteki filtrelere ve aramaya uyanlardan
- * (`tibotModel.facetOptions`). Yenile özet kartındaki düğmede.
+ * (`tibotModel.facetOptions`). Filtrelerin solunda Yenile (Self Servis'te "Yeni"nin solundaki gibi;
+ * özet kartındakiyle aynı iş: liste ve yıl sayıları birlikte tazelenir).
  */
-export function TicketsToolbar({ views, bucket, onBucket, items, filters, onFilters }) {
+export function TicketsToolbar({
+  views,
+  bucket,
+  onBucket,
+  items,
+  filters,
+  onFilters,
+  onRefresh,
+  busy,
+}) {
   const { t, locale } = useLocale()
   const monthFmt = getDateTimeFormat(locale, MONTH)
   const set = (patch) => onFilters({ ...filters, ...patch })
@@ -91,6 +102,7 @@ export function TicketsToolbar({ views, bucket, onBucket, items, filters, onFilt
         <BucketChips views={views} value={bucket} onChange={onBucket} />
       </div>
       <div className="flex min-w-0 flex-1 basis-40 items-center justify-end gap-2">
+        {onRefresh && <RefreshButton onRefresh={onRefresh} busy={busy} iconOnly />}
         {member.length > 1 && (
           <FacetMenu
             icon={UserIcon}

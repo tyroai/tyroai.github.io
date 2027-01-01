@@ -158,6 +158,8 @@ export function KadranPanel({
                 actions={actions}
                 onHighlight={onHighlight}
                 eventOf={eventOf}
+                env={env}
+                overdue={overdue}
               />
             )}
           </motion.div>

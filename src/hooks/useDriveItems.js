@@ -4,6 +4,7 @@ import { isMsalConfigured } from "@/lib/msal"
 import { graphGet, graphPost, STATUS } from "@/lib/graph"
 import { normaliseDrive, normaliseDriveItem, normaliseSite } from "@/lib/driveItem"
 import { onSessionClear } from "@/lib/sessionCache"
+import { useRefreshEdge } from "@/hooks/useRefreshEdge"
 
 /**
  * SharePoint / OneDrive gezinmesi — header'daki dosya paneli.
@@ -29,7 +30,7 @@ export const FILES_SCOPES = ["Files.Read.All"]
 export const SITES_SCOPES = ["Sites.Read.All"]
 
 const cache = new Map()
-const TTL_MS = 2 * 60 * 1000
+const TTL_MS = 15 * 60_000
 
 export function clearDriveCache() {
   cache.clear()
@@ -228,6 +229,7 @@ function dedupe(rows) {
  *   söyleyebilmesi için.
  */
 export function useDriveItems(loc, nonce = 0) {
+  const refreshed = useRefreshEdge(nonce)
   const { instance, accounts } = useMsal()
   const account = accounts[0]
   const [state, setState] = useState({ status: "loading", items: [], next: [] })
@@ -254,8 +256,9 @@ export function useDriveItems(loc, nonce = 0) {
       setState({ status: STATUS.ready, items: [], next: [] })
       return
     }
+    if (refreshed()) cache.delete(ck)
     const hit = cache.get(ck)
-    if (hit && Date.now() - hit.at < TTL_MS && hit.nonce === nonce) {
+    if (hit && Date.now() - hit.at < TTL_MS) {
       // Modül önbelleği harici değişken bir depo; render sırasında okumak
       // saf olmayan bir okuma olurdu. useMailMessages ile aynı muafiyet.
       setState(hit.value)
@@ -302,7 +305,7 @@ export function useDriveItems(loc, nonce = 0) {
     }
     // `req` her render'da yeni bir nesne; bağımlılık `key` (konumun kimliği).
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [signedIn, key, nonce, account, instance, ck])
+  }, [signedIn, key, nonce, refreshed, account, instance, ck])
 
   const loadMore = useCallback(async () => {
     if (!signedIn || !req || loadingMore || state.next.length === 0) return

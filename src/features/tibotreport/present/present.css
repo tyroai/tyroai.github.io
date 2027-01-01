@@ -1,0 +1,229 @@
+/* Sunumun sahnesi, düğmeleri ve slayt seçicisi. */
+.trs-mode {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  background: var(--background);
+  outline: none;
+}
+.trs-mode[data-idle] {
+  cursor: none;
+}
+.trs-stage {
+  width: min(100vw, calc(100dvh * 16 / 9));
+  touch-action: pan-y;
+  user-select: none;
+}
+.trs-tools,
+.trs-nav {
+  position: fixed;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--card) 88%, transparent);
+  padding: 0.25rem;
+  box-shadow: var(--shadow-float, 0 4px 16px rgb(0 0 0 / 0.12));
+  transition: opacity 200ms ease-out;
+}
+.trs-nav[hidden] {
+  display: none;
+}
+.trs-tools {
+  top: calc(0.75rem + env(safe-area-inset-top, 0px));
+  inset-inline-end: 0.75rem;
+}
+.trs-nav {
+  bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px));
+}
+.trs-mode[data-idle] :is(.trs-tools, .trs-nav):not(:focus-within) {
+  opacity: 0;
+}
+.trs-dots {
+  display: flex;
+}
+.trs-dots button {
+  display: grid;
+  width: 1.25rem;
+  height: 2.25rem;
+  place-items: center;
+}
+.trs-dots button::before {
+  content: "";
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 999px;
+  background: var(--trp-off);
+  transition:
+    transform 160ms ease-out,
+    background-color 160ms ease-out;
+}
+.trs-dots [aria-current]::before {
+  transform: scale(1.35);
+  background: var(--trp-on);
+}
+
+/* Slayt gelirken: başlık yükselir, çubuklar büyür. */
+@media (prefers-reduced-motion: no-preference) {
+  .trs-live .trs-slide > * {
+    animation: trs-arrive 280ms var(--trp-ease) backwards;
+  }
+  .trs-live[data-back] .trs-slide > * {
+    --trs-from: -1.5em;
+  }
+  .trs-live .trs-grow {
+    transform-origin: bottom;
+    animation: trs-grow 520ms var(--trp-ease) calc(var(--i, 0) * 22ms + 80ms) backwards;
+  }
+  .trs-live [data-net="down"] .trs-grow {
+    transform-origin: top;
+  }
+  .trs-live .trs-slide-in {
+    transform-origin: left;
+    animation: trs-wide 520ms var(--trp-ease) calc(var(--i, 0) * 45ms + 80ms) backwards;
+  }
+  .trs-live .trs-slide-in:dir(rtl) {
+    transform-origin: right;
+  }
+  .trs-live :is(.trs-figures, .trs-steps) li {
+    animation: trs-arrive 320ms var(--trp-ease) calc(var(--i, 0) * 45ms + 60ms) backwards;
+  }
+}
+@keyframes trs-arrive {
+  from {
+    opacity: 0;
+    transform: translateX(var(--trs-from, 1.5em));
+  }
+}
+@keyframes trs-grow {
+  from {
+    transform: scaleY(0);
+  }
+}
+@keyframes trs-wide {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+/* Slaytlar */
+.trs-picker {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--background);
+  padding: calc(4.5rem + env(safe-area-inset-top, 0px)) clamp(1rem, 4vw, 4rem) 5rem;
+}
+.trs-picker > ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+  gap: 1.5rem;
+}
+.trs-thumb {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-tile);
+  box-shadow: 0 0 0 1px var(--trp-line);
+}
+.trs-thumb > button {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  border-radius: inherit;
+}
+.trs-thumb[data-current] {
+  box-shadow: 0 0 0 2px var(--trp-on);
+}
+.trs-picker [data-off] .trs-thumb {
+  opacity: 0.35;
+}
+.trs-picker .trp-option {
+  width: 100%;
+}
+
+/* Telefon dik: slayt perdeyi doldurur, yan yana duranlar alt alta gelir. */
+.trs-mode[data-tall] .trs-stage {
+  width: 100vw;
+  height: 100dvh;
+}
+.trs-mode[data-tall] .trs-stage .trs-frame {
+  height: 100%;
+}
+.trs-mode[data-tall] .trs-stage .trs-slide {
+  height: 100%;
+  aspect-ratio: auto;
+  padding: calc(4rem + env(safe-area-inset-top, 0px)) 3em
+    calc(4.5rem + env(safe-area-inset-bottom, 0px));
+  /* Kareye yakın pencerede boya göre küçülür: yalnız ene bakınca slaydın altı taşıyordu. */
+  font-size: min(2cqw, 1.15dvh);
+}
+.trs-mode[data-tall] .trs-stage {
+  & .trs-body {
+    justify-content: flex-start;
+    padding-top: 5em;
+  }
+  & .trs-golden {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  & .trs-bar-track {
+    height: 22em;
+  }
+  & .trs-bars > div:nth-last-child(n + 9),
+  & .trs-flow > div:nth-last-child(n + 9) {
+    display: none;
+  }
+  & .trs-figures {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 3em 1.5em;
+  }
+  & .trs-figures li {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: start;
+  }
+  & .trs-figures .trs-icon {
+    grid-row: auto;
+    margin-bottom: 0.75em;
+  }
+  & .trs-ranks li,
+  & .trs-ranks li[data-topic],
+  & .trs-progress li {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    gap: 0.4em 1.25em;
+  }
+  & .trs-ranks li .trs-icon {
+    display: none;
+  }
+  & :is(.trs-track, .trs-pair) {
+    grid-row: 2;
+    grid-column: 1 / -1;
+  }
+  & .trs-steps {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25em;
+  }
+  & .trs-steps li {
+    min-height: 0;
+    padding: 1.5em;
+  }
+  & .trs-steps :is(.trs-icon, p) {
+    display: none;
+  }
+  & .trs-sky {
+    inset-block: 55% 0;
+    inset-inline: 3em;
+    padding: 0;
+  }
+  & .trs-cover {
+    justify-content: flex-start;
+    padding-top: 6em;
+  }
+}
+@media (pointer: coarse) {
+  .trs-dots button {
+    height: 44px;
+  }
+}

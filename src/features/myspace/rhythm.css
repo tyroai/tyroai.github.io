@@ -42,3 +42,51 @@
     padding-inline: 0.5rem;
   }
 }
+
+/* Kısa kart (ekran yüksekliği az, yazı tipi büyük): sol sütun ve çubuklar kartın altına
+   taşıyordu. Bilgi aynı kalır, `useFitLevel` sığana kadar kademe artırır: 1 boşluklar ve çubuk
+   izinin alt sınırı küçülür, 2 sayı küçülür ve haftanın sayıları tek akışta " · " ile, 3 en yoğun
+   gün tek satır. İçerik boyunda büyüyen kartta (telefon) kademe 0 kalır. */
+.rhythm-body:not([data-fit="0"]) .rhythm-track {
+  min-height: 3rem;
+}
+.rhythm-body:not([data-fit="0"]) .rhythm-cap {
+  margin-top: 0.25rem;
+}
+.rhythm-body:not([data-fit="0"]) .rhythm-stats {
+  margin-top: 0.125rem;
+}
+.rhythm-body:not([data-fit="0"]) .rhythm-busiest {
+  padding-top: 0.5rem;
+}
+.rhythm-body:is([data-fit="2"], [data-fit="3"]) .rhythm-num {
+  font-size: 1.875rem;
+}
+.rhythm-body:is([data-fit="2"], [data-fit="3"], [data-fit="4"]) .rhythm-stat {
+  display: inline;
+}
+.rhythm-body:is([data-fit="2"], [data-fit="3"], [data-fit="4"]) .rhythm-stat::before {
+  content: " · ";
+}
+.rhythm-body:is([data-fit="3"], [data-fit="4"]) .rhythm-busiest-bar {
+  height: 1rem;
+}
+.rhythm-body:is([data-fit="3"], [data-fit="4"]) .rhythm-busiest-text {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 0.25rem;
+}
+.rhythm-body:is([data-fit="3"], [data-fit="4"]) .rhythm-busiest-text > p {
+  margin-top: 0;
+}
+.rhythm-body:is([data-fit="3"], [data-fit="4"]) .rhythm-busiest-text > p + p::before {
+  content: "· ";
+}
+/* 4: çok kısa kart (Windows yazı tipi, küçük pencere): sayı bir kademe daha küçülür, satırlar sıklaşır. */
+.rhythm-body[data-fit="4"] .rhythm-num {
+  font-size: 1.5rem;
+}
+.rhythm-body[data-fit="4"] :is(.rhythm-cap, .rhythm-stats, .rhythm-busiest-text > p) {
+  line-height: 1.25;
+}

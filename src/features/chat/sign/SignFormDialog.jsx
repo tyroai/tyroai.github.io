@@ -6,8 +6,8 @@ import { Dialog } from "@/components/ui/dialog"
 import { MailCompose } from "@/components/common/MailCompose"
 import { useLocale } from "@/hooks/useLocale"
 import { useMe } from "@/hooks/useMe"
-import { useMyManager } from "@/hooks/useMyManager"
-import { useRecentPeople } from "@/hooks/useRecentPeople"
+import { useManager } from "@/hooks/useManager"
+import { useEmployeeRecipients } from "@/hooks/useEmployeeRecipients"
 import { htmlDataUrl, htmlOf, printHtmlAttachment } from "@/lib/botFiles"
 import {
   formTitleOf,
@@ -28,34 +28,39 @@ import { signedHtml, useSignedFormSend } from "./useSignedFormSend"
  * Geniş ekranda pencere iki yarıdır: solda gidecek formun önizlemesi (imza atılınca imzanın
  * düştüğü yerle), sağda imza ve posta bilgileri. Dar ekranda yalnız sağ yarı.
  *
- * Alıcı, kişinin Entra'daki yöneticisiyle önceden dolu gelir; kişi silip
- * başkasını seçebilir. Alana bir kez dokunulunca yönetici bir daha
- * yazılmaz (`editedTo`): geç gelen cevap kişinin seçimini ezmesin.
+ * İmzalı formda (izin) alıcı kişinin Entra'daki yöneticisiyle önceden dolu gelir; kişi silip
+ * başkasını seçebilir. Alana bir kez dokunulunca yönetici bir daha yazılmaz (`editedTo`): geç
+ * gelen cevap kişinin seçimini ezmesin. İmzasız formda (masraf) alıcı boş: kişi arayıp seçer —
+ * başkası adına girilen masrafta kendi yöneticisinin dolması karışıklık çıkarıyordu.
+ * `sender`: konudaki ad (başkası adına girilen masrafta sahibin adı; yoksa oturumdaki kişi).
  */
-export function SignFormDialog({ att, name, onClose, onSent, sign = true }) {
+export function SignFormDialog({ att, name, onClose, onSent, sign = true, sender = null }) {
   return (
     <Dialog open={Boolean(att)} onOpenChange={(o) => !o && onClose()}>
-      {att && <Body att={att} name={name} onClose={onClose} onSent={onSent} sign={sign} />}
+      {att && (
+        <Body att={att} name={name} onClose={onClose} onSent={onSent} sign={sign} sender={sender} />
+      )}
     </Dialog>
   )
 }
 
-function Body({ att, name, onClose, onSent, sign }) {
+function Body({ att, name, onClose, onSent, sign, sender }) {
   const { t } = useLocale()
-  const suggestions = useRecentPeople(true)
-  const manager = useMyManager(true)
+  // Form yalnız çalışana gider: dış adres, bülten, ortak kutu önerilmez.
+  const { suggestions, lookup } = useEmployeeRecipients(true)
+  const manager = useManager(sign)
   const title = useMemo(() => formTitleOf(htmlOf(att)), [att])
 
   const [strokes, setStrokes] = useState([])
   const [editedTo, setEditedTo] = useState(null)
-  const to = editedTo ?? (manager ? [manager] : [])
+  const to = editedTo ?? (sign && manager ? [manager] : [])
   const [cc, setCc] = useState([])
   // Konu: formun türü + gönderenin adı soyadı ("Masraf Formu · Ad Soyad"). Formun kendi başlığı
   // masraf numarası taşıyabiliyor; numarayı alan kimse bilmez, ad tanınır.
   const me = useMe()
   const [subject, setSubject] = useState(() => {
     const kind = title.split(" · ")[0].trim()
-    const who = (me?.fullName || me?.name || "").trim()
+    const who = (sender || me?.fullName || me?.name || "").trim()
     const base = kind && who ? `${kind} · ${who}` : title || name
     return sign ? t("chat.sign.subject", { title: base }) : base
   })
@@ -128,10 +133,11 @@ function Body({ att, name, onClose, onSent, sign }) {
       }
       to={to}
       onTo={setEditedTo}
-      toHint={editedTo === null && manager ? t("chat.sign.managerHint") : null}
+      toHint={editedTo === null && sign && manager ? t("chat.sign.managerHint") : null}
       cc={cc}
       onCc={setCc}
       suggestions={suggestions}
+      employees={lookup}
       subject={subject}
       onSubject={setSubject}
       body={body}

@@ -38,7 +38,7 @@ export function alertSentence(alert, t, locale) {
   return t(`selfService.alert.${alert.id}.${n === 1 ? "one" : "other"}`, { n: number(n, locale) })
 }
 
-/** İK asistanına giden soru: uyarının kayıt numaralarıyla ("HRMS-062410 numaralı …"). */
+/** İK asistanına giden soru: uyarının kayıt numaralarıyla ("TYIK-062410 numaralı …"). */
 export function alertQuestion(alert, t) {
   const list = (alert.numbers ?? []).filter(Boolean)
   return t(`selfService.alert.ask.${alert.id}.${list.length === 1 ? "one" : "other"}`, {

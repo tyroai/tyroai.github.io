@@ -37,6 +37,7 @@ export const EXCLUDE = [
   "public/robots.txt",
   "public/notify-sw.js",
   "public/radio-logos", // üçüncü taraf logoları; eksikse sahne görsel koleksiyonuna düşer
+  "public/duyuru", // duyuru mailinin gerçek marka ve ekran görselleri
   "public/images", // gerçek kişi fotoğrafları (yerine demo/overlay avatarları)
   "public/tyra-market",
   // Avans akışının ERP lokasyon listesinden küçük yerleşimler (gerçek şirket yerleşkelerini ele verir): görselleri alınmaz
@@ -177,7 +178,15 @@ const POST_FIXES = [
   // Demoda RM ürününün adı "tyro Project" (yetki anahtarı, başlıklar, dosya adları birlikte).
   [/tyroRM(['’])(in|de|i|deyken)\b/g, (_m, q, ek) => `tyroProject${q}${{ in: "in", de: "te", i: "i", deyken: "teyken" }[ek]}`],
   [/tyroRM/g, "tyroProject"],
+  // BT talepleri raporu da kendi menüsü olan bir bölüm: demoda Tibot'un adı Ticket, uygulama "tyro Ticket".
+  [/tyroTibot/g, "tyroTicket"],
+  [/tyro-tibot/g, "tyro-ticket"],
   [/IT Resource Management/g, "Project Management"],
+  // Talep sisteminin gerçek adı görünmez; adres ve anahtarlar küçük harfli kalır.
+  [/\bXurrent(['’])te\b/g, "Ticket$1ta"],
+  [/\bXurrent(['’])ten\b/g, "Ticket$1tan"],
+  [/\bXurrent(['’])in\b/g, "Ticket$1ın"],
+  [/\bXurrent\b/g, "Ticket"],
   [/(TYRO)(['’])nin\b/g, "$1$2nun"],
   [/(TYRO)(['’])yi\b/g, "$1$2yu"],
   // TYRA'yı → TYRO'yı gibi: "o" ile biten ada arka ünlü uyumu (ı → u)
@@ -250,6 +259,48 @@ export const POST_PATCHES = [
     find: /export const WORD =\s*"([^"]+)"/,
     replace: (_m, d) => `export const WORD =\n  "${tyroWord(d)}"`,
   },
+  {
+    // Demo: tyro Ticket raporu son 3 ayla açılır (ayın ilk günlerinde boş görünmesin, her kart dolsun).
+    file: "src/features/tibotreport/lib/period.ts",
+    find: /export function openingPreset\([\s\S]*?\n\}\n/,
+    replace: () =>
+      'export function openingPreset(_base: string, _today: number, _days: ArrayLike<number>): Preset {\n  return "m3"\n}\n',
+  },
+  {
+    // demoAutoLoad: rapor düğme beklemeden yüklenir (veri tarayıcıda üretiliyor, birkaç saniye sürüyor).
+    file: "src/features/tibotreport/TyroTibotPage.jsx",
+    find: "  return (\n    <div className=\"relative flex min-h-0 flex-1 flex-col\">",
+    replace: "  const idle = opened && !doc && !jobs && !problem\n  useEffect(() => {\n    if (idle) refresh()\n  }, [idle, refresh])\n  return (\n    <div className=\"relative flex min-h-0 flex-1 flex-col\">",
+  },
+  {
+    file: "src/features/tibotreport/TyroTibotPage.jsx",
+    find: 'import "@/lib/i18n/tibotReport"\n',
+    replace: 'import "@/lib/i18n/tibotReport"\nimport { useEffect } from "react"\n',
+  },
+  {
+    // Demo: rapordaki talep dış sisteme değil, Ticket sayfasına gider.
+    file: "src/features/tibotreport/RequestList.jsx",
+    find: /const URL = "https:[^"]+"/,
+    replace: () => 'const URL = "/tibot#/requests/"',
+  },
+  {
+    // Demo: "Ticket'ta aç" var olmayan bir adrese değil, Ticket sayfasına gider.
+    file: "src/lib/tibot/tibotModel.ts",
+    find: /const XURRENT = "https:[^"]+"/,
+    replace: () => 'const XURRENT = "/tibot#"',
+  },
+  {
+    // Demo: tyro Project'in planı hep sahte sunucudan; geliştirici örneği (tests/) alınmıyor.
+    file: "src/features/rm/data/useRmData.js",
+    find: /  if \(import\.meta\.env\.DEV && readDevAuthBypass\(\)\) \{[\s\S]*?\n  \}\n/,
+    replace: "",
+  },
+  {
+    // Demo: tyro Project ayrı uygulama (`/tyroproject/`); ana uygulamada bölüm kabuğu yok, `/rm` oraya geçer.
+    file: "src/lib/sections.ts",
+    find: /^ {2}\{ key: "rm", .*\},\n/m,
+    replace: "",
+  },
   // Demo: logonun sağında tyro uygulama menüsü (tyro ↔ forecast ↔ stock ↔ project ↔ sign ↔ trade), ortak marka paketinden.
   {
     file: "src/components/layout/Sidebar.jsx",
@@ -260,13 +311,13 @@ export const POST_PATCHES = [
     file: "src/components/layout/Sidebar.jsx",
     find: '        </a>\n      </SidebarHeader>',
     replace:
-      '        </a>\n        <span className="ml-auto pr-1 group-data-[collapsible=icon]:hidden">\n          <TyroAppSwitcher current={inRm ? "project" : "tyro"} navigate={navigate} />\n        </span>\n      </SidebarHeader>',
+      '        </a>\n        <span className="ml-auto pr-1 group-data-[collapsible=icon]:hidden">\n          <TyroAppSwitcher current={section ? (section.key === "rm" ? "project" : "ticket") : "tyro"} navigate={navigate} />\n        </span>\n      </SidebarHeader>',
   },
   {
     // Uygulama adı kenar çubuğunda alt uygulamalarla aynı boyda (`BRAND_HEIGHT` = 18 px).
     file: "src/components/layout/Sidebar.jsx",
-    find: '<BrandText suffix={inRm ? "RM" : undefined} className="h-6" />',
-    replace: '<BrandText suffix={inRm ? "RM" : undefined} className="h-[18px]" />',
+    find: '<BrandText suffix={section?.suffix} className="h-5" />',
+    replace: '<BrandText suffix={section?.suffix} className="h-[18px]" />',
   },
   {
     file: "src/components/layout/Sidebar.jsx",

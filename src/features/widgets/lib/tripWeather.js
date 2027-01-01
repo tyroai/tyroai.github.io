@@ -12,7 +12,7 @@ import { cached } from "@/lib/widgetCache"
 /** Ayrıntıda en çok bu kadar gün; MET'in ufku ~9 gün, ötesi için tahmin yok. */
 export const TRIP_DAYS = 5
 export const FORECAST_HORIZON_DAYS = 9
-const TTL = 60 * 60_000
+const TTL = 4 * 60 * 60_000
 const DAY = 86_400_000
 
 const formats = new Map()

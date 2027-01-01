@@ -1,10 +1,9 @@
 import { useSyncExternalStore } from "react"
 import { HugeiconsIcon } from "@hugeicons/react"
-import PlusSignCircleIcon from "@hugeicons/core-free-icons/PlusSignCircleIcon"
 import ArrowUpRight01Icon from "@hugeicons/core-free-icons/ArrowUpRight01Icon"
 import { getUnreadCount, subscribeUnread } from "@/lib/chatBus"
 import { getPendingBriefCount, subscribeWarm } from "@/lib/warmStart"
-import { DAILY_BRIEF, resolveBriefWindow } from "@/lib/dailyBriefPolicy"
+import { DAILY_BRIEF, continueAsk, resolveBriefWindow } from "@/lib/dailyBriefPolicy"
 import {
   SidebarGroup,
   SidebarGroupContent,
@@ -16,10 +15,13 @@ import {
 import { useLocale } from "@/hooks/useLocale"
 import { useAnimatedIcon } from "@/hooks/useAnimatedIcon"
 import { useFeedUnread } from "@/hooks/useFeedUnread"
+import { useApprovalsCount } from "@/hooks/useApprovalsCount"
+import { useAppBriefCta } from "@/hooks/useDailyBriefCta"
 import { useFocusMode } from "@/lib/focusMode"
 import { cn } from "@/lib/utils"
 import { prefetchRoute } from "@/lib/routeChunks"
 import { NAV_GROUPS } from "@/lib/navGroups"
+import { NewChatButton } from "./NewChatButton"
 
 const GROUP_LABEL = "text-[0.6875rem] font-medium uppercase tracking-[0.14em] text-muted-foreground"
 
@@ -63,25 +65,29 @@ export function NavMain({ items, activeId, onSelect, onQuickAction }) {
   // satır. Sohbet sayacına eklemek, birini temizleyen okumanın ötekini de
   // sessizce temizlemesi demekti (gün özetinde ölçülmüş aynı hata).
   const feedUnread = useFeedUnread()
-  // Odak modunda Keşfet'in sayısı susar; sohbetin cevabı kişinin kendi isteği, sürer.
+  // Onaylarım: üstümde bekleyen iş sayısı (kapı kancada; sayfa işledikçe düşer).
+  const pendingApprovals = useApprovalsCount()
+  // Odak modunda Keşfet'in ve Onaylarım'ın sayısı susar; sohbetin cevabı kişinin kendi isteği, sürer.
   const quiet = useFocusMode().until != null
-  const badgeCount = { chat: unreadAnswers + pendingBriefs, feed: quiet ? 0 : feedUnread }
+  // Sohbette seni bekleyen bir şey (okunmamış cevap, hazır gün özeti) varsa üstteki düğme
+  // "Sohbete devam et" olur, sayısını taşır ve sohbeti sıfırlamadan açar; yoksa "Yeni sohbet".
+  const waiting = unreadAnswers + pendingBriefs
+  // Bekleyen yalnız hazır özetse düğme onu AÇAR: özet henüz dökümde değil, yalnız götürmek boş
+  // sohbet gösterip özeti çöpe atıyordu. Okunmamış cevap varsa döküm zaten onu taşıyor.
+  const briefAsk = useAppBriefCta().ask
+  const continueChat = (arg) =>
+    onQuickAction?.(continueAsk({ unread: unreadAnswers, briefs: pendingBriefs, briefAsk, arg }))
+  const badgeCount = {
+    feed: quiet ? 0 : feedUnread,
+    approvals: quiet ? 0 : pendingApprovals,
+  }
   return (
     <>
       <SidebarGroup>
         <SidebarGroupContent>
           <SidebarMenu>
             <SidebarMenuItem>
-              <SidebarMenuButton
-                type="button"
-                onClick={() => onQuickAction?.()}
-                data-tour="nav-new-chat"
-                tooltip={t("nav.quickAction", "Yeni sohbet")}
-                className="cursor-pointer bg-gradient-to-r from-brand-from via-brand-via to-brand-to text-brand-on-ramp shadow-sm duration-200 ease-linear hover:brightness-110 hover:text-brand-on-ramp active:text-brand-on-ramp"
-              >
-                <HugeiconsIcon icon={PlusSignCircleIcon} />
-                <span>{t("nav.quickAction", "Yeni sohbet")}</span>
-              </SidebarMenuButton>
+              <NewChatButton waiting={waiting} onClick={continueChat} />
             </SidebarMenuItem>
           </SidebarMenu>
         </SidebarGroupContent>

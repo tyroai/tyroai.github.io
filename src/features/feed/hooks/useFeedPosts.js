@@ -13,6 +13,7 @@ import { FEED, FEED_SOURCES, sourceForTag } from "@/lib/feedPolicy"
 import { clearForYouSession } from "@/features/feed/lib/forYouSession"
 import { worstFeedPosts } from "@/dev/worstCase/feedMessages"
 import { onSessionClear } from "@/lib/sessionCache"
+import { useRefreshEdge } from "@/hooks/useRefreshEdge"
 
 /**
  * ═══════════════════════════════════════════════════════════════════════
@@ -31,7 +32,7 @@ import { onSessionClear } from "@/lib/sessionCache"
  */
 
 const cache = new Map()
-const TTL_MS = 3 * 60 * 1000
+const TTL_MS = 15 * 60_000
 
 /**
  * Postanın DOSYA ekleri (satır içi görseller DEĞİL) — okuma penceresinin ek
@@ -70,6 +71,7 @@ export function useFeedPosts(tag = null) {
   const account = accounts[0]
   const [state, setState] = useState({ status: "loading", posts: [], nextLink: null, pages: 0 })
   const [nonce, setNonce] = useState(0)
+  const refreshed = useRefreshEdge(nonce)
   const [loadingMore, setLoadingMore] = useState(false)
   const [loadError, setLoadError] = useState(null)
   const [refreshing, setRefreshing] = useState(false)
@@ -99,8 +101,9 @@ export function useFeedPosts(tag = null) {
 
   useEffect(() => {
     if (!signedIn || !FEED.enabled) return
+    if (refreshed()) cache.delete(key)
     const hit = cache.get(key)
-    if (hit && Date.now() - hit.at < TTL_MS && hit.nonce === nonce) {
+    if (hit && Date.now() - hit.at < TTL_MS) {
       // Modül önbelleğinden doldurma — dışsal değişebilir bir depo; render
       // sırasında okumak saf olmayan bir okuma olurdu ve `useSyncExternalStore`
       // üç dakikalık bir TTL için ağır. `useMailMessages`in aynı muafiyeti.
@@ -155,7 +158,7 @@ export function useFeedPosts(tag = null) {
     return () => {
       cancelled = true
     }
-  }, [instance, account, signedIn, key, tag, nonce])
+  }, [instance, account, signedIn, key, tag, nonce, refreshed])
 
   const loadMore = useCallback(async () => {
     const current = cache.get(key)?.value ?? state
@@ -271,13 +274,13 @@ export function useFeedPostById(id, enabled) {
  *
  * ⚠️ `enabled` ŞART: sekme hiç açılmadıysa üç sorgu hiç atılmaz — Keşfet'in
  * her açılışı üç posta sorgusu daha demek olurdu.
- * ⚠️ Önbellek bellekte, hesap anahtarlı, 2 dk; `clearFeedCache` ile çıkışta
+ * ⚠️ Önbellek bellekte, hesap anahtarlı, 15 dk; `clearFeedCache` ile çıkışta
  * düşüyor — başkalarının konusu ve adı, Gündem'in aynı kuralı.
  * ⚠️ Yenileme `{ status, added, kept }` ile çözülen bir söz döndürüyor ve
  * düşerse ekrandaki liste SİLİNMİYOR (Gündem'in yenile dersi).
  */
 let importantCache = null // { key, at, value }
-const IMPORTANT_TTL_MS = 2 * 60 * 1000
+const IMPORTANT_TTL_MS = 15 * 60_000
 
 export function useImportantMail(enabled) {
   const { instance, accounts } = useMsal()

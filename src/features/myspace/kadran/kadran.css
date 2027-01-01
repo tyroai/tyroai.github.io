@@ -59,21 +59,49 @@
   color: inherit;
   background: none;
   cursor: pointer;
-  text-decoration: underline dotted color-mix(in oklch, currentColor 45%, transparent);
+  /* Durgunken çizgi yok (noktalı çizgi simgede kopuyordu); üstüne gelince koyulaşır ve altı çizilir. */
+  text-decoration: none;
   text-underline-offset: 3px;
   transition: color 160ms ease;
+  /* Satır kırılırsa hava bütün kalır: yer, derece ve simge ayrı satırlara dağılmaz. */
+  white-space: nowrap;
+}
+.kd-greet-place {
+  display: inline-block;
+  /* Satır içi blok üst öğenin altçizgisini almaz: kendisi taşır. */
+  text-decoration: inherit;
+  max-width: 14rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  vertical-align: bottom;
+}
+/* Tarih, uyarı ve güneş de kendi içinde kırılmaz: satır yalnız parçaların arasında kırılır. */
+:is(.kd-greet-date, .kd-greet-tip, .kd-greet-sun) {
+  white-space: nowrap;
 }
 /* Hava uyarısı ("şemsiyeni unutma"): satırın içinde bir tık belirgin, renk yok. */
 .kd-greet-tip {
   font-weight: 500;
   color: var(--kd-ink);
 }
-/* Havanın canlı simgesi durumun sonunda (hava kartlarının çizimi, 18 px). Satırda sakin:
-   güneşin dış parıltısı ve hâlesi yok, yalnız kendi rengi. */
+/* Uyarının simgesi sözün önünde (şemsiye, araba…), yazının renginde. */
+.kd-greet-tip-ic {
+  display: inline-block;
+  margin: 0 5px 0 0;
+  vertical-align: -2px;
+}
+/* Havanın canlı simgesi derecenin önünde (hava kartlarının çizimi, yazı boyunda 16 px). Satırda
+   sakin: güneşin dış parıltısı ve hâlesi yok, yalnız kendi rengi. */
 .kd-greet-wx {
   display: inline-flex;
-  margin: -8px 0 -8px 4px;
+  margin: -6px 5px -6px 0;
   vertical-align: middle;
+}
+/* Satırda ilk okunan bilgi: derece koyu ve kalın, rakamlar sabit genişlikte. */
+.kd-greet-temp {
+  font-weight: 600;
+  color: var(--kd-ink);
+  font-variant-numeric: tabular-nums;
 }
 .kd-greet-wx .sky-weather__sun {
   box-shadow: inset 0 0 3px 1px rgb(255 245 189 / 0.6);
@@ -84,7 +112,7 @@
 @media (hover: hover) and (pointer: fine) {
   .kd-greet-w:hover {
     color: var(--kd-ink);
-    text-decoration-style: solid;
+    text-decoration: underline color-mix(in oklch, currentColor 45%, transparent);
   }
 }
 .kd-greet-w:focus-visible {
@@ -225,6 +253,11 @@
   .hs-kdr [data-widget-slot="tyro-kadran"][data-wide] {
     grid-column: 1 / -1;
   }
+  /* Sıra sabit 232 px: yardım kartının kendi en az boyu (15rem = 240) hücreyi aşıp alt kenarı
+     komşularından taşıyordu. Kart hücreyi doldurur, sahne boyunu kartın ölçüsünden alır. */
+  .hs-kdr [data-tour="helporb"] {
+    min-height: 0;
+  }
 }
 /* Üç sütunda (rıhtım açık, tablet) kadran tam en. */
 @container myspace (min-width: 46rem) and (max-width: 61.99rem) {
@@ -283,4 +316,27 @@
    kartlarla ve sayfayla orantılı kalır. */
 .kd-home:not([data-phone]) .kd-card {
   zoom: var(--kd-z, 1);
+}
+
+/* Sade Anasayfa (iş saati dışı, `lib/calmHome`): selamın altında tek kart (brifing), okuma eninde
+   sola yaslı; altında "Tamamını göster". */
+.kd-calm {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+  max-width: 40rem;
+  margin-top: 24px;
+}
+.kd-calm-card {
+  width: 100%;
+}
+
+/* Tek odak (Anasayfa denetimi B-12): ekranın ana kartı Kadran kartı; öteki kartların başlıkları bir
+   kademe sakin — brifingin başlığı 16 → 14, yardım kartının başlığı 21 → 17 (panel başlığı). */
+.kd-home .brief-headline {
+  font-size: 14px;
+}
+.kd-home .help-orb-title {
+  font-size: 17px;
 }

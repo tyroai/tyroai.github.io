@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { useLocale } from "@/hooks/useLocale"
 import { useToday } from "@/hooks/useToday"
 import { readReceipt, warmReader } from "@/features/selfservice/lib/receiptReader"
+import { isAgentAccessDenied } from "@/lib/agentAccess"
 import {
   isFillableLine,
   mergeReading,
@@ -34,7 +35,7 @@ async function pool(list, n, fn) {
  * Fişlerden doldurma (tyroReader, düğmeyle): okunmamış her fiş paralel okunur, sonuç geldiği
  * anda kendi kalemine yazılır — önce boş kalemler (tutarı ve kategorisi yok) fişlerin sırasıyla,
  * artanlar yeni kalem (sıra korunur). Kişinin yazdığı ezilmez (`mergeReading`). `status`: fiş →
- * { status: "reading" | "done" | "unreadable" | "not_receipt" | "multiple" | "failed", rowId };
+ * { status: "reading" | "done" | "unreadable" | "not_receipt" | "multiple" | "failed" | "denied", rowId };
  * `marks`: kalem → okunan değerler (hücredeki "fişten okundu" işareti, değer değişince söner).
  * Fiş eklenince bağlantı önceden ısınır. Bağlantı hatası alan fiş yeniden okunabilir.
  */
@@ -80,8 +81,9 @@ export function useReceiptReading(expense) {
           locale,
           today,
         })
-      } catch {
-        line = { status: "failed" }
+      } catch (err) {
+        // Fiş okuyucu bu kişiye kapalı: "denied" yeniden okunmaz (düğme boşuna dönmez).
+        line = { status: isAgentAccessDenied(err) ? "denied" : "failed" }
       }
       if (!alive.current) return
       const kept = latest.current.receipts.some((x) => x.id === r.id)

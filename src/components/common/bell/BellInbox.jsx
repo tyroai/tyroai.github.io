@@ -9,6 +9,7 @@ import { getDateTimeFormat } from "@/lib/intl-cache"
 import { countdownLabel, parseIso } from "../special-days/dayMath"
 import { PeopleGroup } from "../special-days/PeopleGroup"
 import { KINDS, useAgendaPeople } from "../special-days/useAgendaPeople"
+import { ApprovalNotices } from "./ApprovalNotices"
 import { BellSection } from "./BellSection"
 import { BellLeaveForm } from "./BellLeaveForm"
 import { FeedNotices } from "./FeedNotices"
@@ -54,11 +55,21 @@ function HolidayRow({ entry, todayIso, fmtDayMonth, fmtWeekday, t, onOpen }) {
 
 /**
  * BİLDİRİMLER (panelin ilk görünümü): tek liste, önem sırasıyla — bekleyen soru (otomatik yanıt),
- * Keşfet'in yeni iş bildirimleri, yaklaşan resmî tatiller (bu ya da gelecek hafta) ve BUGÜNÜN
+ * onayını bekleyen işler, Keşfet'in yeni iş bildirimleri, yaklaşan resmî tatiller (bu ya da gelecek hafta) ve BUGÜNÜN
  * kutlamaları (doğum günü · iş yıl dönümü · aramıza katılan). Altta özel günler takvimine geçiş.
  * Kutlamalar yüklenirken üç satırlık iskelet; hiçbir şey yoksa sakin bir boş durum.
  */
-export function BellInbox({ mobile, data, feed, feedOpen, notice, form, onClose, onCalendar }) {
+export function BellInbox({
+  mobile,
+  data,
+  feed,
+  feedOpen,
+  notice,
+  form,
+  approvals,
+  onClose,
+  onCalendar,
+}) {
   const { t, locale } = useLocale()
   const { today, todayIso, soon, people, peopleKnown, peopleLoading } = data
   const { groups, shown, photoOf } = useAgendaPeople({
@@ -70,7 +81,9 @@ export function BellInbox({ mobile, data, feed, feedOpen, notice, form, onClose,
   const fmtDayMonth = getDateTimeFormat(locale, OPTS_DAY_MONTH)
   const fmtWeekday = getDateTimeFormat(locale, OPTS_WEEKDAY)
   const hasFeed = feedOpen && (feed.items?.length ?? 0) > 0
-  const empty = !notice && !form && !hasFeed && !soon.length && !shown.length && !peopleLoading
+  const hasApprovals = (approvals?.length ?? 0) > 0
+  const empty =
+    !notice && !form && !hasApprovals && !hasFeed && !soon.length && !shown.length && !peopleLoading
 
   return (
     <>
@@ -88,6 +101,8 @@ export function BellInbox({ mobile, data, feed, feedOpen, notice, form, onClose,
         )}
 
         {form && <BellLeaveForm form={form} onClose={onClose} />}
+
+        <ApprovalNotices items={approvals} onNavigate={onClose} />
 
         {feedOpen && <FeedNotices feed={feed} onNavigate={onClose} />}
 

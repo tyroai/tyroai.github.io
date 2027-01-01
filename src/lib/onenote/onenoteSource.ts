@@ -175,9 +175,9 @@ export interface PageContent {
   detail?: string
 }
 
-// Okunan son sayfalar (kişisel içerik): 10 dk taze, en çok 12 sayfa; çıkışta silinir.
+// Okunan son sayfalar (kişisel içerik): 15 dk taze, en çok 12 sayfa; çıkışta silinir.
 const contentCache = createSessionCache<string, PageContent>({
-  ttlMs: 10 * 60_000,
+  ttlMs: 15 * 60_000,
   maxEntries: 12,
   name: "onenoteContent",
 })

@@ -50,7 +50,7 @@ export function attachmentRecord(expNumber, { name, type, base64 }, uploader) {
   const { stem, ext } = splitName(name)
   return {
     number: expNumber,
-    dataArea: "dat",
+    dataArea: "hrms",
     name: stem,
     fileName: stem,
     fileType: ext,

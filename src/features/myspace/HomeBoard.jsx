@@ -11,7 +11,8 @@ import { renderWidgetFor } from "@/features/widgets/renderWidget"
 import { useAvailableWidgets } from "@/features/widgets/useBoardData"
 import { useWidgetLayout } from "@/features/widgets/useWidgetLayout"
 import { BASE_SCENE, SCENE_SLOTS, sceneKey } from "./lib/scenes"
-import { fitKadran, kadranKey } from "./kadran/lib/kadranSlots"
+import { MESAI, fitKadran, kadranKey } from "./kadran/lib/kadranSlots"
+import { CalmBoard } from "./kadran/CalmBoard"
 
 // Yüzen sohbet çubuğu (üç düzende aynı parça); soru kutusu kart olarak çizilmez.
 const BoardCommand = lazy(() => import("./shelf/BoardCommand"))
@@ -41,8 +42,12 @@ function sceneItems(id, from) {
   return sceneDefaults(id, from)
 }
 
-/** Kadran'daki sahnenin varsayılanı: Sahneler'deki aynı sahnenin ilk ekrana sığan kartları. */
-const kadranDefaults = (id, from) => toLayout(fitKadran(sceneItems(id, from)))
+/**
+ * Kadran'daki sahnenin varsayılanı: Mesai'nin kendi düzeni (`MESAI`); öteki sahnelerde Sahneler'deki
+ * aynı sahnenin ilk ekrana sığan kartları.
+ */
+const kadranDefaults = (id, from) =>
+  toLayout(id === BASE_SCENE ? MESAI : fitKadran(sceneItems(id, from)))
 
 const sceneBoards = new Map()
 /**
@@ -100,6 +105,7 @@ export function HomeBoard({
   panel = null,
   panelSide = false,
   kadran = false,
+  calm = null,
 }) {
   const { t } = useLocale()
   // Sahne verilmişse o sahnenin panosu (kendi kaydı); yoksa Anasayfa'nın kendisi.
@@ -145,6 +151,8 @@ export function HomeBoard({
         : [],
     [panel, scene, scenes, kadran],
   )
+  // Sade Anasayfa (iş saati dışı): yalnız brifing ve "Tamamını göster".
+  if (calm) return <CalmBoard render={render} onReveal={calm.onReveal} />
   return (
     <WidgetEditor layout={layout} render={render}>
       <div className={kadran ? "hs-scn hs-kdr" : scene ? "hs-scn" : "hs-home"}>

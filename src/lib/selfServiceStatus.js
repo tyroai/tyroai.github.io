@@ -137,13 +137,14 @@ export function statusTone(label) {
 
 /**
  * Kaydın formu (Yazdır · İmzala & Mail · masrafta Gönder) gösterilir mi: gönderilmemiş (taslak,
- * geri çekilmiş), reddedilmiş ve iptal edilmiş kayıtta HAYIR — ortada imzalanacak ya da iletilecek
- * bir talep yok (ürün sahibinin kararı; reddedilen masrafta "Mail gönder" kalktı). Satırın
+ * geri çekilmiş), iade edilmiş, reddedilmiş ve iptal edilmiş kayıtta HAYIR — ortada imzalanacak ya
+ * da iletilecek bir talep yok (ürün sahibinin kararı: reddedilen ve iade edilen masrafta "Mail
+ * gönder" yok). Satırın
  * düğmeleri, ayrıntı ve gönderim ekranı aynı kuralı kullanır.
  */
 export function formAllowed(value) {
   const kind = kindOf(value)
-  return kind !== "draft" && kind !== "rejected" && kind !== "cancelled"
+  return kind !== "draft" && kind !== "returned" && kind !== "rejected" && kind !== "cancelled"
 }
 
 /**

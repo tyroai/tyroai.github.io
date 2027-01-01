@@ -151,3 +151,36 @@
 .bn-more:active {
   transform: scale(0.97);
 }
+
+/* Onay görevi: türün tonu (izin, masraf, avans…) simge kutusunda; bekleme süresi gecikince
+   uyarı, süresi geçince tehlike tonunda. */
+.bn-lead[data-ap-tone] {
+  background: var(--bn-ap-bg);
+  color: var(--bn-ap-ink);
+}
+.bn-lead[data-ap-tone="leave"] {
+  --bn-ap-bg: var(--tone-leave-bg);
+  --bn-ap-ink: var(--tone-leave-ink);
+}
+.bn-lead[data-ap-tone="meeting"] {
+  --bn-ap-bg: var(--tone-meeting-bg);
+  --bn-ap-ink: var(--tone-meeting-ink);
+}
+.bn-lead[data-ap-tone="trip"] {
+  --bn-ap-bg: var(--tone-trip-bg);
+  --bn-ap-ink: var(--tone-trip-ink);
+}
+.bn-lead[data-ap-tone="focus"] {
+  --bn-ap-bg: var(--tone-focus-bg);
+  --bn-ap-ink: var(--tone-focus-ink);
+}
+.bn-lead[data-ap-tone="ticket"] {
+  --bn-ap-bg: var(--tone-ticket-bg);
+  --bn-ap-ink: var(--tone-ticket-ink);
+}
+.bn-meta[data-tone="warning"] {
+  color: var(--tone-warn-ink);
+}
+.bn-meta[data-tone="danger"] {
+  color: var(--tone-danger-ink);
+}

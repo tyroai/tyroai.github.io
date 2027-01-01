@@ -19,6 +19,7 @@ import { horizonTier, roadColumns } from "./horizonTier"
 import { MilestoneItem } from "./MilestoneItem"
 import { useHorizon } from "./useHorizon"
 import "./horizon.css"
+import { useCardRefresh } from "@/components/common/cardRefresh/cardRefresh"
 
 // Dikey telefon ve dar pencere. `useIsMobile` değil: o yatay telefonu da sayar, orada büyük kart
 // yol haritası göstermeli.
@@ -71,6 +72,7 @@ function Skeleton() {
 export function HorizonWidget({ ctx, className }) {
   const { t } = useLocale()
   const horizon = useHorizon()
+  useCardRefresh(horizon.retry)
   const body = useRef(null)
   const tier = useTier(body)
   const columns = roadColumns(tier)

@@ -13,6 +13,7 @@ import { WidgetFrame } from "./WidgetFrame"
 import { PageBody, Pager } from "./paging/Pager"
 import { usePager } from "./paging/usePager"
 import { useNarrow } from "./useNarrow"
+import { useCardRefresh } from "@/components/common/cardRefresh/cardRefresh"
 
 // İçerik bundan darsa tek sütun, sayfada 3 kişi: iki sütunda adlar "Meh…" diye kesiliyordu.
 const ONE_COLUMN_PX = 300
@@ -26,7 +27,9 @@ const ORDER = { available: 0, busy: 1, away: 2, offline: 3 }
  */
 export function TeamTodayWidget({ className }) {
   const { t } = useLocale()
-  const res = useWidgetData("team-today", fetchTeam, 5 * 60_000)
+  // 15 dk: izin ve otomatik yanıt gün içinde seyrek değişir; anlık için kartın Yenile'si.
+  const res = useWidgetData("team-today", fetchTeam, 15 * 60_000)
+  useCardRefresh(res.refresh)
   const people = res.data ?? []
   // Durum `fetchTeam`den (tek istek). Ofis dışındakiler en sonda; gerisi
   // müsait → meşgul → uzakta → çevrimdışı → bilinmiyor. Sayfa başına 6 kişi

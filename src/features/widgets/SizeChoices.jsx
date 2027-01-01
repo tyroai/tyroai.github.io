@@ -19,6 +19,21 @@ const CELLS = [
 
 /** Kartın boyunu çizen küçük simge (araç şeridi ve menü). */
 export function SizeGlyph({ size, className }) {
+  // Kadran'ın boyları: üç sütun (¾ dolu) ya da tam satır.
+  if (size === "k3" || size === "k4")
+    return (
+      <svg viewBox="0 0 16 16" aria-hidden="true" className={className}>
+        <rect x="1" y="1" width="14" height="14" rx="1.6" fill="currentColor" opacity="0.22" />
+        <rect
+          x="1"
+          y="1"
+          width={size === "k4" ? 14 : 10}
+          height="14"
+          rx="1.6"
+          fill="currentColor"
+        />
+      </svg>
+    )
   const on = FILLED[size] ?? FILLED.s
   return (
     <svg viewBox="0 0 16 16" aria-hidden="true" className={className}>
@@ -49,7 +64,7 @@ const keepOpen = (e) => e.preventDefault()
  * önizleme karoları (görünüm seçimiyle aynı dil, `lookMenu.css`). Yalnız boy seçimi olan panoda
  * (Kadran) ve çok sütunlu ızgarada.
  */
-export function SizeChoices({ size, onSize }) {
+export function SizeChoices({ size, onSize, options = SIZES }) {
   const { t } = useLocale()
   return (
     <>
@@ -59,7 +74,7 @@ export function SizeChoices({ size, onSize }) {
         onValueChange={(value) => value !== size && onSize(value)}
         className="lk-looks"
       >
-        {SIZES.map((value) => (
+        {options.map((value) => (
           <DropdownMenuRadioItem key={value} value={value} onSelect={keepOpen} className="lk-look">
             <span aria-hidden="true" className={cn("lk-look-prev lk-size-prev")}>
               <SizeGlyph size={value} />

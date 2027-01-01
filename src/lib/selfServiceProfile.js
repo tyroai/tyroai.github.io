@@ -94,8 +94,8 @@ function first(...candidates) {
 
 /**
  * Görevlinin istihdam satırları (`company`, `start`) → `{ start, company, count }`. Kişi
- * şirket başına bir satır taşır (HRMS ve DTHY farklı tarihlerle); hizmet süresi ERP'nin
- * kendi başlığındaki gibi HRMS satırından, yoksa en eski başlangıçtan.
+ * şirket başına bir satır taşır (TYIK ve TYEN farklı tarihlerle); hizmet süresi ERP'nin
+ * kendi başlığındaki gibi TYIK satırından, yoksa en eski başlangıçtan.
  */
 export function toEmployment(rows) {
   const list = (rows ?? [])
@@ -106,7 +106,7 @@ export function toEmployment(rows) {
     .filter((r) => r.start)
     .sort((a, b) => a.start - b.start)
   if (!list.length) return null
-  const main = list.find((r) => r.company === "HRMS") ?? list[0]
+  const main = list.find((r) => r.company === "TYIK") ?? list[0]
   return { start: main.start, company: main.company, count: list.length }
 }
 
@@ -182,7 +182,7 @@ export function buildProfile({
  * kısa adıyla yazılır (`companyLabel`: ünvan uzantısı yok); kısaldıysa kayıttaki hâli `raw`da.
  * `omit`: o yüzeyde çizilmeyen çipler (Self Servis kartında ofis yok); tekrar denetimine de girmez,
  * yoksa çizilmeyen bir çip görünen bir bilgiyi "tekrar" diye düşürürdü. `companyCode`: şirket
- * yerine kısa kodu ("HRMS") yazar, tam ad `full`da (telefonda ad karta sığmıyor).
+ * yerine kısa kodu ("TYIK") yazar, tam ad `full`da (telefonda ad karta sığmıyor).
  * @param {object} profile
  * @param {{ omit?: string[], companyCode?: boolean }} [options]
  * @returns {{ title: string, chips: { key: string, value: string, raw?: string, full?: string }[] }}

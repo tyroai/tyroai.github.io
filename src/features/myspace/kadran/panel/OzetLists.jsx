@@ -2,6 +2,8 @@ import { Link } from "react-router-dom"
 import { useLocale } from "@/hooks/useLocale"
 import { hhmm } from "../lib/dayModel"
 import { InviteAnswer } from "./InviteAnswer"
+import { NoteActs } from "./NoteActs"
+import { NoteDetail } from "./NoteDetail"
 import { rowAction } from "./rowAction"
 
 /** Özet'te açılan "TYRO'nun N önerisi": saat · öneri · tek eylem. */
@@ -22,14 +24,16 @@ export function SugList({ items, actions, onHighlight }) {
             <b>{x.title}</b>
             <span>{x.meta}</span>
           </span>
-          {rowAction(x, 0, actions, t)}
+          {/* Eylem(ler) tek hücrede: odak önerisinde × ile Ekle iki düğme; sarılmazsa ızgara ikincisini
+              yeni satıra düşürür (Akış'ın satırı da aynı kabı kullanır). */}
+          <span className="kd-row-act">{rowAction(x, 0, actions, t)}</span>
         </li>
       ))}
     </ul>
   )
 }
 
-/** Özet'te açılan "N notu": davet, geciken görev, mesai sonrası — her biri tek eylemle. */
+/** Özet'te açılan "N notu": davet, geciken görev, onay bekleyen talep… — her biri bir ya da iki eylemle. */
 export function NoteList({ items, onHighlight, onAnswer, onHanded }) {
   const { t } = useLocale()
   return (
@@ -43,31 +47,14 @@ export function NoteList({ items, onHighlight, onAnswer, onHanded }) {
           onPointerLeave={() => onHighlight(null)}
         >
           <span className="kd-dot" aria-hidden="true" />
-          <span className="kd-main">
-            <b>{x.title}</b>
-            <span data-private="">{x.meta}</span>
-          </span>
-          {x.acts ? (
-            // Ek notların eylemleri (bir ya da iki): bağlantı, dış adres ya da iş.
-            <span className="kd-sl-acts">
-              {x.acts.map((a) =>
-                a.href ? (
-                  <a
-                    key={a.label}
-                    href={a.href}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="kd-soft kd-press"
-                  >
-                    {a.label}
-                  </a>
-                ) : (
-                  <button key={a.label} type="button" className="kd-soft kd-press" onClick={a.run}>
-                    {a.label}
-                  </button>
-                ),
-              )}
+          <NoteDetail detail={x.detail}>
+            <span className="kd-main" tabIndex={x.detail ? 0 : undefined}>
+              <b>{x.title}</b>
+              <span data-private="">{x.meta}</span>
             </span>
+          </NoteDetail>
+          {x.acts ? (
+            <NoteActs x={x} />
           ) : x.invite ? (
             <InviteAnswer item={x.invite} onAnswer={onAnswer} />
           ) : x.to && x.handed ? (

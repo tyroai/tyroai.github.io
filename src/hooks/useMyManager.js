@@ -13,8 +13,8 @@ import { createSessionCache } from "@/lib/sessionCache"
 /**
  * Oturumdaki kişinin Entra'daki yöneticisi: `{ name, title, address }` ya da null.
  *
- * İmzalı formun alıcısını önceden doldurmak, Self Servis'in profil başlığındaki "Bağlı olduğum
- * kişi" ve Ekibim'in yönetici satırı için. Kapsam `User.Read.All` (kişi kartının ve "Çevrem"in
+ * Ekibim'in çemberi (yönetici satırı ve ekip arkadaşları) ve ERP'nin bilmediği yöneticinin yedeği.
+ * Ekranda "bağlı olduğun kişi" yazan yerler `useManager`ı okur (ERP birincil). Kapsam `User.Read.All` (kişi kartının ve "Çevrem"in
  * sessizce aldığı onaylı izin); yeni izin istenmez. Yönetici atanmamışsa (Graph 404) ya da izin
  * yoksa sonuç null ve alan boş kalır.
  *
@@ -120,8 +120,4 @@ export function useMyManagerState(enabled = true, attempt = 0) {
 
   if (!key) return { ...LOADING, status: STATUS.unauthenticated }
   return cache.get(key) ?? (state?.key === key ? state.value : null) ?? LOADING
-}
-
-export function useMyManager(enabled = true) {
-  return useMyManagerState(enabled).manager
 }

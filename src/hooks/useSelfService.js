@@ -71,6 +71,9 @@ function load(account, { force = false, interactive = false } = {}) {
   const key = account.homeAccountId
   hydrate(key)
   if (!force && cache.has(key)) return Promise.resolve(cache.get(key))
+  // Görevli az önce hata verdiyse (yoğunluk dışı) her açılış yeniden çağırmaz; Yenile geçer.
+  const failed = force ? undefined : cache.failure(key)
+  if (failed) return Promise.resolve(failed.value)
   return cache.dedupe(
     key,
     (commit) =>
@@ -83,14 +86,18 @@ function load(account, { force = false, interactive = false } = {}) {
           if (commit(value) && value.status === "ready") saveSelfService(key, value, updatedAt)
           return value
         })
-        .catch((err) => ({
-          status: err?.kind === "denied" ? "denied" : "error",
-          data: null,
-          detail: err?.message,
-          // Yoğunluk (429): ekran eldeki kayıtları tutar ve bir kez kendiliğinden yeniden dener.
-          busy: err?.kind === "busy",
-          retryAfterMs: err?.retryAfterMs ?? null,
-        })),
+        .catch((err) => {
+          const value = {
+            status: err?.kind === "denied" ? "denied" : "error",
+            data: null,
+            detail: err?.message,
+            // Yoğunluk (429): ekran eldeki kayıtları tutar ve bir kez kendiliğinden yeniden dener.
+            busy: err?.kind === "busy",
+            retryAfterMs: err?.retryAfterMs ?? null,
+          }
+          if (!value.busy) cache.fail(key, value)
+          return value
+        }),
     { share: !interactive },
   )
 }
@@ -120,12 +127,13 @@ export function useSelfService() {
       if (!signedIn) return
       const owner = account.homeAccountId
       setBusy(true)
-      load(account, opts).then((value) => {
+      // Söz, okumanın başarısını döndürür: Yenile düğmesi düşen denemede ✓ göstermez.
+      return load(account, opts).then((value) => {
         setState((prev) => {
-          // Sessiz yoklama düşerse ya da istek sınırına takılırsa yüklü sayfa kalır: kişi
-          // elindeki kayıtları yoğunluk yüzünden kaybetmez.
+          // Sessiz yoklama, yoğunluk ya da elle Yenile düşerse yüklü sayfa kalır: kişi elindeki
+          // kayıtları yavaş ERP yüzünden kaybetmez. Yetki reddi listeyi kaldırır.
           const keep =
-            (opts.quiet || value.busy) &&
+            (opts.quiet || value.busy || value.status === "error") &&
             value.status !== "ready" &&
             prev?.key === owner &&
             prev.value.status === "ready"
@@ -148,6 +156,7 @@ export function useSelfService() {
             Math.min(value.retryAfterMs ?? 5_000, 60_000),
           )
         }
+        return !value.busy && value.status !== "error" && value.status !== "denied"
       })
     },
     [account, signedIn],

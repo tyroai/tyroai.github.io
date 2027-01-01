@@ -66,15 +66,15 @@ function MonthGroups({ rows, bucket, openId, onOpen }) {
 }
 
 /**
- * Ticket › Açık Talepler: Xurrent'teki açık talepler üç görünümde — bana atanan · tarafımdan
+ * Ticket › Açık Talepler: Ticket'teki açık talepler üç görünümde — bana atanan · tarafımdan
  * açılanlar · ekibim. Kayıt sekmelerinin düzeni: çipler, filtreler (Ekibim'de atanan · durum ·
  * servis · açılış ayı), arama, açılış ayına göre gruplar; basınca ayrıntı + notlar
  * (`TicketSheet`). Her görünüm en yeni 50 ile açılır; fazlası kişi isteyince 50'şer ("Daha fazla",
- * aynı anda tek istek), kova başına en çok 500 — sonrası "Xurrent'te tümü" bağlantısıyla.
+ * aynı anda tek istek), kova başına en çok 500 — sonrası "Ticket'ta tümü" bağlantısıyla.
  */
 export default function TicketsPanel() {
   const { t } = useLocale()
-  const { status, data, pages, loadMore, more } = useTibotTickets(true)
+  const { status, data, pages, loadMore, more, refresh, busy } = useTibotTickets(true)
   const views = useMemo(() => buckets(data, undefined, pages), [data, pages])
   const [pick, setPick] = useState(null)
   const [filters, setFilters] = useState({})
@@ -96,6 +96,8 @@ export default function TicketsPanel() {
         items={view?.items ?? []}
         filters={filters}
         onFilters={setFilters}
+        onRefresh={refresh}
+        busy={busy}
       />
       {status === "loading" ? (
         <Skeleton />

@@ -5,6 +5,7 @@ import { RefreshButton } from "@/components/common/RefreshButton"
 import UserGroupIcon from "@hugeicons/core-free-icons/UserGroupIcon"
 import { useIsAppAdmin } from "@/hooks/useAuthorizations"
 import { useLocale } from "@/hooks/useLocale"
+import { ActionButton } from "@/components/common/ActionButton"
 import { usePeoplePhotos } from "@/hooks/usePeoplePhotos"
 import { usePresence } from "@/hooks/usePresence"
 import { useSelfServiceTeam } from "@/hooks/useSelfServiceTeam"
@@ -105,6 +106,8 @@ export function TeamView({ onAsk, me = null, cards = false, lead = null }) {
   const view = useTeamView(merged, dates, nav)
   const onNav = useCallback((start) => setNav((v) => ({ ...v, start })), [])
   const onWeeks = useCallback((weeks) => setNav((v) => ({ ...v, weeks })), [])
+  // Tür filtresi: çizelge ve Yaklaşanlar ortak (tablet dönünce, sekme değişince seçim kalır).
+  const [picked, setPicked] = useState([])
   const [openKey, setOpenKey] = useState(null)
   // Ekibim'in iki sekmesi: çizelge (telefonda yaklaşanlar) ya da üye listesi.
   const [pane, setPane] = useState("timeline")
@@ -131,6 +134,7 @@ export function TeamView({ onAsk, me = null, cards = false, lead = null }) {
   }
   const open = openKey ? (view.rows.find((r) => r.key === openKey) ?? null) : null
   const updated = updatedText(leave.updatedAt, locale)
+  const filter = { picked, onPick: setPicked }
   const shared = { rows: view.rows, photos, presence, onOpen: openMember }
   // Hazır sorular ekibin bileşimine göre: ekip arkadaşının izin türü ve bakiyesi sorulmaz.
   const askTab = byComposition(view.summary, ["team", "teammates", "mixed"])
@@ -164,6 +168,11 @@ export function TeamView({ onAsk, me = null, cards = false, lead = null }) {
             )}
           </p>
           <ErrorCause detail={team.detail} className="mx-auto" />
+          {missing && (
+            <ActionButton tone="soft" size="toolbar" className="mt-3" onClick={team.refresh}>
+              {t("selfService.state.retry")}
+            </ActionButton>
+          )}
         </div>
       </>
     )
@@ -218,7 +227,13 @@ export function TeamView({ onAsk, me = null, cards = false, lead = null }) {
           {status.leaves === "ready" &&
             (phone ? (
               // Telefonda (yatayda da) geniş çizelge yok: yaklaşanlar listesi.
-              <TeamUpcoming upcoming={view.soon} window={view.window} onNav={onNav} {...shared} />
+              <TeamUpcoming
+                upcoming={view.soon}
+                window={view.window}
+                onNav={onNav}
+                {...filter}
+                {...shared}
+              />
             ) : (
               <>
                 <TeamTimeline
@@ -230,6 +245,7 @@ export function TeamView({ onAsk, me = null, cards = false, lead = null }) {
                   groups={view.groups}
                   // Kartlar düzeninde çizelge sekmelerle aynı kartta: kendi çerçevesi yok.
                   className={cn("hidden @[48rem]/ss:block", cards && "rounded-none border-0")}
+                  {...filter}
                   {...shared}
                 />
                 <TeamUpcoming
@@ -237,6 +253,7 @@ export function TeamView({ onAsk, me = null, cards = false, lead = null }) {
                   window={view.window}
                   onNav={onNav}
                   className={cn("@[48rem]/ss:hidden", cards && "rounded-none border-0")}
+                  {...filter}
                   {...shared}
                 />
               </>

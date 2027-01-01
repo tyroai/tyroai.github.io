@@ -1,0 +1,143 @@
+/* tyroTicket renk dili. Ana renk: seçili dönem. Turuncu: dikkat. Yeşil: iyi. Kırmızı: yalnız en kötü dilim.
+   Konunun rengi her sekmede aynıdır; yanında hep adı yazar, renk tek başına bir şey söylemez.
+   Sıra, yan yana gelen renkler renk körlüğünde de ayrılsın diye ölçülerek seçildi. */
+[data-topic="0"] {
+  --trp-hue: color-mix(in oklab, var(--foreground) 42%, var(--card));
+}
+[data-topic="1"] {
+  --trp-hue: var(--tone-holiday);
+}
+[data-topic="2"] {
+  --trp-hue: var(--tone-ticket);
+}
+[data-topic="3"] {
+  --trp-hue: var(--tone-celebration);
+}
+[data-topic="4"] {
+  --trp-hue: var(--tone-meeting);
+}
+[data-topic="5"] {
+  --trp-hue: color-mix(in oklab, var(--tone-trip) 84%, var(--foreground));
+}
+[data-topic="6"] {
+  --trp-hue: var(--tone-focus);
+}
+[data-topic="7"] {
+  --trp-hue: var(--tone-leave);
+}
+[data-topic="8"] {
+  --trp-hue: color-mix(in oklab, var(--tone-meeting) 55%, var(--foreground));
+}
+[data-topic] .trp-row-track:not(.trp-aged) span {
+  background: var(--trp-hue);
+}
+[data-topic] .trp-row-icon {
+  background: color-mix(in oklab, var(--trp-hue) 16%, transparent);
+  color: color-mix(in oklab, var(--trp-hue) 62%, var(--foreground));
+}
+.trp-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  flex-shrink: 0;
+  border-radius: 3px;
+  background: var(--trp-hue, var(--trp-on));
+}
+.trp-dot[data-tone="watch"] {
+  background: var(--tone-warn);
+}
+.trp-dot[data-tone="good"] {
+  background: var(--success);
+}
+.trp-matrix td[data-topic] {
+  --trp-on: var(--trp-hue);
+}
+.trp-matrix th .trp-dot {
+  display: block;
+  margin: 0 auto 0.25rem;
+}
+.trp-matrix td[data-peak] {
+  background: color-mix(in oklab, var(--tone-warn) 42%, var(--card));
+  font-weight: 600;
+}
+
+/* Tabloda departman ve ekip çubuğu: turuncu uç, üç günü aşan kısım. */
+.trp-split {
+  display: flex;
+  gap: 2px;
+}
+.trp-row-track.trp-split span + span {
+  background: var(--tone-warn);
+}
+.trp-row-track.trp-split span:not(:last-child) {
+  border-radius: 0;
+}
+.trp-compare td[data-tone="watch"] {
+  font-weight: 600;
+  color: var(--tone-warn-ink);
+}
+.trp-compare td[data-tone="good"] {
+  font-weight: 600;
+  color: var(--success-ink);
+}
+.trp-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  margin-top: 0.75rem;
+  font-size: var(--text-footnote);
+  color: var(--trp-soft);
+}
+.trp-key-tone[data-tone="watch"] {
+  font-weight: 600;
+  color: var(--tone-warn-ink);
+}
+.trp-key-tone[data-tone="good"] {
+  font-weight: 600;
+  color: var(--success-ink);
+}
+.trp-key span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+/* Çubuklar: en yüksek ay ve olağan dışı hafta turuncu. */
+.trp-bar[data-peak] .trp-bar-fill {
+  background: var(--tone-warn);
+}
+.trp-spark[data-tone="good"] [data-on] {
+  background: var(--success);
+}
+.trp-spark[data-tone="watch"] [data-on] {
+  background: var(--tone-warn);
+}
+.trp-progress li[data-tone="good"] .trp-progress-track span + span {
+  background: var(--success);
+}
+.trp-progress li[data-tone="watch"] .trp-progress-track span + span {
+  background: var(--tone-warn);
+}
+.trp-ring[data-tone="good"] circle + circle {
+  stroke: var(--success);
+}
+
+/* Kapanma süresi: hızlıdan yavaşa yeşilden kırmızıya. */
+.trp-shares [data-level] .trp-row-track span {
+  background: var(--trp-level);
+}
+.trp-shares [data-level="0"] {
+  --trp-level: var(--success);
+}
+.trp-shares [data-level="1"] {
+  --trp-level: color-mix(in oklab, var(--success) 60%, var(--card));
+}
+.trp-shares [data-level="2"] {
+  --trp-level: color-mix(in oklab, var(--tone-warn) 55%, var(--card));
+}
+.trp-shares [data-level="3"] {
+  --trp-level: var(--tone-warn);
+}
+.trp-shares [data-level="4"] {
+  --trp-level: var(--tone-danger);
+}

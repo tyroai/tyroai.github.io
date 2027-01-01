@@ -1,6 +1,8 @@
 import { lazy, Suspense, useEffect, useMemo, useSyncExternalStore } from "react"
 import { useFeedFresh } from "@/hooks/useFeedUnread"
 import { usePageAccess } from "@/hooks/usePageAccess"
+import { useApprovalsList } from "@/hooks/useApprovalsCount"
+import { pendingFirst } from "@/lib/approvals/queue"
 import { useFocusMode } from "@/lib/focusMode"
 import {
   bellCounts,
@@ -40,7 +42,7 @@ function onClick() {
  * BİLDİRİM ÇANI — header'ın sağ üstü. Düğme ve rozet hemen çizilir; panel (`BellCenter`) ilk
  * niyette ya da boşta iner, açılış paketine girmez. Rozet GÖRÜLMEMİŞLERİN sayısı: paneli açınca
  * söner; özel günler yeni günde, Keşfet yeni bildirimde, bekleyen soru yeni soruda döner
- * (`lib/bellSeen.js`). Keşfet'i açamayan kişide Keşfet bölümü yok. Odak modunda sayı susar.
+ * onay bekleyen yeni işte döner (`lib/bellSeen.js`). Keşfet'i açamayan kişide Keşfet bölümü yok. Odak modunda sayı susar.
  * Kurallar: `docs/features/ozel-gunler.md` › Bildirim çanı.
  */
 export function BellPopover() {
@@ -55,7 +57,16 @@ export function BellPopover() {
   const specialKeys = useMemo(() => specialKeysOf(data.soon, data.people), [data.soon, data.people])
   // İkinci bekleyen soru: izne iki gün kala imzalı formu gönderilmemiş izin (okuma boşta).
   const form = useLeaveForms({ defer: true }).soon
-  const asks = useMemo(() => [notice, form && `lf:${form.id}`].filter(Boolean), [notice, form])
+  // Onayını bekleyen işler (Onaylarım'ın ortak listesi): her biri bir kez rozete sayılır.
+  const approvalList = useApprovalsList()
+  const approvals = useMemo(
+    () => (approvalList.allowed ? pendingFirst(approvalList.items ?? [], new Date()) : []),
+    [approvalList.allowed, approvalList.items],
+  )
+  const asks = useMemo(
+    () => [notice, form && `lf:${form.id}`, ...approvals.map((a) => `ap:${a.id}`)].filter(Boolean),
+    [notice, form, approvals],
+  )
   const counts = bellCounts({ day: data.todayIso, specialKeys, notice: asks, feed }, seen)
   const badge = quiet ? 0 : counts.total
 
@@ -88,6 +99,7 @@ export function BellPopover() {
         feedOpen={feedOpen}
         notice={notice}
         form={form}
+        approvals={approvals}
         asks={asks}
         specialKeys={specialKeys}
       />

@@ -20,10 +20,13 @@ import { PeopleWorkspace } from "./users/PeopleWorkspace"
 import { RequestsInbox } from "./requests/RequestsInbox"
 import { AppsDirectory } from "./apps/AppsDirectory"
 import { SystemPanel } from "./system/SystemPanel"
+import { ErrorsPanel } from "./errors/ErrorsPanel"
+import { SessionsPanel } from "./sessions/SessionsPanel"
 
 /**
  * GÜVENLİK (`/security`) — ~850 kişi × onlarca uygulamanın yönetim konsolu. Sayfa başı, sakin
- * özet şeridi (her sayı bir kısayol) ve dört sekme: Kişiler · Uygulamalar · Talepler · Sistem.
+ * özet şeridi (her sayı bir kısayol) ve sekmeler: Kişiler · Uygulamalar · Talepler · Hata kaydı ·
+ * Oturumlar · Sistem.
  * Kapı `tyro_isadmin` (`useIsAppAdmin`); Sistem sekmesinin kapısı ayrıca Entra yönetici grubu.
  * Sekme ve liste durumu URL'de (`useSecurityParams`). Ayrıntı: `docs/features/guvenlik.md`.
  */
@@ -124,6 +127,8 @@ export function SecurityPage() {
       count: counts.pending || null,
       alert: counts.pending > 0,
     },
+    { value: "errors", label: t("security.tab.errors") },
+    { value: "sessions", label: t("security.tab.sessions") },
     { value: "app", label: t("security.tab.system") },
   ]
   // Aramada bulunamayan kişi için yazılan metinle açılır; düğmeden gelen tıklama olayı adres değil.
@@ -139,7 +144,14 @@ export function SecurityPage() {
         phone ? "gap-4" : "gap-6",
       )}
     >
-      <PageHead ctx={ctx} phone={phone} onAdd={addPerson} showActions={allowed} />
+      <PageHead
+        ctx={ctx}
+        phone={phone}
+        onAdd={addPerson}
+        showActions={allowed}
+        // Sistem, Hata kaydı ve Oturumlar bu listeleri göstermez; son ikisinin kendi Yenile düğmesi var.
+        showRefresh={!["app", "errors", "sessions"].includes(view.tab)}
+      />
       {!allowed ? (
         // Sessizce başka yere atılmaz: yer imiyle gelen uygulamayı bozuk sanmasın.
         <div className="rounded-2xl bg-muted/40 px-4 py-10 text-center text-sm text-muted-foreground dark:bg-white/[0.04]">
@@ -196,6 +208,20 @@ export function SecurityPage() {
               />
             )}
             {view.tab === "requests" && <RequestsInbox ctx={ctx} />}
+            {view.tab === "errors" && (
+              <ErrorsPanel
+                onShowPerson={(email) =>
+                  view.update({ tab: "users", q: email, role: "all", apps: [] })
+                }
+              />
+            )}
+            {view.tab === "sessions" && (
+              <SessionsPanel
+                onShowPerson={(email) =>
+                  view.update({ tab: "users", q: email, role: "all", apps: [] })
+                }
+              />
+            )}
             {view.tab === "app" && <SystemPanel />}
           </div>
           <NewAuthorizationDialog ctx={ctx} />

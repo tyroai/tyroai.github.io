@@ -1,5 +1,6 @@
 import { HugeiconsIcon } from "@hugeicons/react"
 import Clock01Icon from "@hugeicons/core-free-icons/Clock01Icon"
+import { RefreshButton } from "@/components/common/RefreshButton"
 import { PageHeading } from "@/components/common/SectionHeading"
 import { stamp } from "@/features/rm/lib/format"
 import { useRmText } from "../data/useRmText"
@@ -30,11 +31,13 @@ export function DataStamp({ className }) {
 
 /**
  * Sayfa başı: üst etiket, başlık, altında sayfanın cevabı (tonlu göstergeler `insights` ya da tek
- * cümle `answer`); sağda damga ve tek birincil eylem. `stamp={false}`: veri damgası yok.
+ * cümle `answer`); sağda damga, Yenile ve tek birincil eylem. `stamp={false}`: veri damgası yok.
+ * Yenile planı Dataverse'ten (tyro fonksiyonu) bellek atlanarak okur; sayfa geçişindeki ucuz
+ * "değişti mi?" sorusu ayrıca sürer (`useRmData` › `checkFresh`).
  */
 export function RmHead({ group, title, answer, insights, actions, stamp = true }) {
   const { rt } = useRmText()
-  const { phone } = useRm()
+  const { phone, data } = useRm()
   const head = (
     <PageHeading
       eyebrow={
@@ -49,6 +52,11 @@ export function RmHead({ group, title, answer, insights, actions, stamp = true }
       actions={
         <div className="flex flex-wrap items-center gap-2">
           {stamp && !phone && <DataStamp />}
+          <RefreshButton
+            iconOnly={phone}
+            busy={data.status === "refreshing"}
+            onRefresh={data.reload}
+          />
           {actions}
         </div>
       }

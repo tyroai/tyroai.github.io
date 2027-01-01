@@ -129,7 +129,7 @@ export const strings = {
   "help.fn.selfservice.export.title": "Dışa aktarma ve yenileme",
   "help.fn.selfservice.export.body":
     "Dönem çubuğunda Dışa aktar filtrelenmiş listeyi CSV olarak indirir (telefonda Diğer işlemler menüsünde); Kayıtları yenile verileri yeniden okur, yanındaki saat son okumayı gösterir.",
-  "help.faq.q16": "Talebim neden “Onayda” görünüyor?",
+  "help.faq.q16": "Talebim neden “İncelemede” görünüyor?",
   "help.faq.a16":
     "ERP'deki onay adımlarından (yönetici, İK, güvenlik) biri sürüyor demektir. Durumu TYRO değil ERP belirler; listeyi Kayıtları yenile ile tazeleyebilirsin. Kaydın ayrıntısındaki Onay adımları süreci gösterir.",
   "help.faq.q17": "“İade edildi” ne demek?",
@@ -498,7 +498,7 @@ export const strings = {
     "Sağdaki panel haftanı özetler: en yoğun gün, en uzun boşluk, geciken görevler ve senin için önerdiği saatler. Bir maddeye basınca o güne ya da listeye gider.",
   "help.fn.plan.leave.title": "İzinler ve tatiller",
   "help.fn.plan.leave.body":
-    "Self Servis'teki izinlerin listede ve takvimde görünür, onaydakiler kesik çizgili; basınca ayrıntısı açılır. Ekibinin izinleri ve kutlamalar günün başında; resmî tatil mesai boyunca bant olarak çizilir.",
+    "Self Servis'teki izinlerin listede ve takvimde görünür, incelemedekiler kesik çizgili; basınca ayrıntısı açılır. Ekibinin izinleri ve kutlamalar günün başında; resmî tatil mesai boyunca bant olarak çizilir.",
   "help.fn.plan.search.title": "Arama",
   "help.fn.plan.search.body":
     "Listede / ile aramaya geç: toplantı, görev, kişi ya da yer yaz; görünen dönemin tamamında aranır.",

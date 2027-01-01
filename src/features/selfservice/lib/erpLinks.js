@@ -20,7 +20,7 @@ const MENU = Object.freeze({
   advance: "TrvCashAdvances",
 })
 
-// Self Servis talepleri İK şirketinde açılıyor (İK MCP'si ve "Gönder" `HRMS` yazıyor). Masraf
+// Self Servis talepleri İK şirketinde açılıyor (İK MCP'si ve "Gönder" `TYIK` yazıyor). Masraf
 // tablosu şirketten bağımsız; avans ve izin İK şirketinde. Kaydın `company`si (masraf satırının yansıtma
 // şirketi) bilinçli olarak kullanılmaz.
 const COMPANY = "hrms"

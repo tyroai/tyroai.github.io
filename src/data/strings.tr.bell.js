@@ -9,4 +9,5 @@ export const strings = {
   "bell.leaveForm.sub": "İzne az kaldı · imzalı form İK'ya",
   "bell.leaveForm.sign": "İmzala",
   "bell.leaveForm.handed": "Verdim, sorma",
+  "bell.approvals.all": "Onaylarım'da aç",
 }

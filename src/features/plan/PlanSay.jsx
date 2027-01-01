@@ -91,6 +91,12 @@ export function PlanSay({ data, free, now, scope, slot, act, go, onOpen }) {
   if (longest)
     lines.push(
       rich(t("plan.say.free"), {
+        // Boşluk seçili günün: hangi gün olduğunu söyler, yoksa yoğun gün cümlesine bağlanır.
+        day: data.isToday
+          ? t("plan.day.todayLong")
+          : scope === "month"
+            ? dayLong(longest.start, locale)
+            : cap(weekdayLong(longest.start, locale), locale),
         slot: (
           <SlotPicker {...slot} onPick={act.addFocus}>
             <Mark title={t("plan.stats.addFocus")}>

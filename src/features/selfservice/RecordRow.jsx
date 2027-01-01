@@ -1,6 +1,7 @@
-import { Fragment, useState } from "react"
+import { Fragment, useEffect, useRef, useState } from "react"
 import { HugeiconsIcon } from "@hugeicons/react"
 import ArrowRight01Icon from "@hugeicons/core-free-icons/ArrowRight01Icon"
+import SparklesIcon from "@hugeicons/core-free-icons/SparklesIcon"
 import { useLocale } from "@/hooks/useLocale"
 import { statusTone } from "@/lib/selfServiceModel"
 import { cn } from "@/lib/utils"
@@ -9,12 +10,16 @@ import { usePhone } from "./layout/phone"
 import { describe } from "./recordText"
 import { RowActions } from "./RowActions"
 import { StatusPill } from "./StatusPill"
+import { useSelfServiceV2 } from "./v2/useSelfServiceV2"
+import { LEAVE_MS } from "./v2/useV2Drafts"
+import "./freshBadge.css"
 
 /**
  * Listedeki tek kayıt — satırın tamamı ayrıntıyı açar. Rozet tonu durumdan. `isNew`: önceki
  * yüklemede olmayan kayıt (sohbette açılan talep ERP'ye yansıdı) — "Yeni" rozeti. Masaüstünde
  * fareyle üstüne gelince ya da klavye odağında tutar/durum sütununun yerinde eylemler
- * (`RowActions`); dokunmatikte yok — aynı eylemler satıra basınca açılan pencerede.
+ * (`RowActions`); dokunmatikte yok — aynı eylemler satıra basınca açılan pencerede. Self Servis
+ * v2'nin taslağında şeritte Düzenle · Sil · Onaya gönder (`RowActions`).
  */
 export function RecordRow({
   record,
@@ -39,9 +44,27 @@ export function RecordRow({
   const [busy, setBusy] = useState(false)
   const actions = !phone
   const shown = actions && (hover || focus || busy)
+  // v2 taslağı silindi: satır önce solar, sonra boyu kapanır; kayıt listeden ardından düşer.
+  const leaving = Boolean(useSelfServiceV2()?.leaving?.includes(record.id))
+  const li = useRef(null)
+  useEffect(() => {
+    const el = li.current
+    if (!leaving || !el) return
+    const h = `${el.offsetHeight}px`
+    el.style.overflow = "hidden"
+    el.animate(
+      [
+        { height: h, opacity: 1, transform: "none" },
+        { height: h, opacity: 0, transform: "translateX(-0.5rem)", offset: 0.45 },
+        { height: "0px", opacity: 0, transform: "translateX(-0.5rem)" },
+      ],
+      { duration: LEAVE_MS, easing: "cubic-bezier(0.23, 1, 0.32, 1)", fill: "forwards" },
+    )
+  }, [leaving])
   return (
     // Ayraç içeriden başlar (ikonun hizasından, Apple listelerindeki gibi); ilk satırda yok.
     <li
+      ref={li}
       onPointerEnter={actions ? (e) => e.pointerType !== "touch" && setHover(true) : undefined}
       onPointerLeave={actions ? () => setHover(false) : undefined}
       onFocus={actions ? (e) => setFocus(e.target.matches(":focus-visible")) : undefined}
@@ -94,7 +117,8 @@ export function RecordRow({
               {title}
             </span>
             {isNew && (
-              <span className="shrink-0 rounded-full bg-brand/[0.12] px-1.5 py-px text-[0.6875rem] font-bold uppercase tracking-[0.04em] text-brand-ink">
+              <span className="ss-fresh">
+                <HugeiconsIcon icon={SparklesIcon} aria-hidden="true" strokeWidth={2.2} />
                 {t("selfService.newBadge")}
               </span>
             )}

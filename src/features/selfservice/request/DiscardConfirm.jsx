@@ -21,7 +21,8 @@ const BUTTON =
  * istenince. Üç yol: taslak olarak saklayıp kapat (ilk odak burada: yıkıcı değil, bir sonraki
  * açılışta form kaldığı yerden döner), forma dön (Escape de), sil ve kapat. Formda ne olduğu tek
  * satırda (`summary`: "3 kalem · ₺4.150,00 · 2 fiş"; `icon`: talebin simgesi) ve açıklamaya
- * dahil, ekran okuyucu da duyurur. Kapatan iki yolda odak onayı açan öğeye dönmez (form verir).
+ * dahil, ekran okuyucu da duyurur. `edit`: düzenlenen v2 taslağı — "ERP'ye kaydet" ve
+ * "Değişiklikleri at" (taslak ERP'de eski hâliyle kalır). Kapatan iki yolda odak onayı açan öğeye dönmez (form verir).
  */
 export function DiscardConfirm({
   open,
@@ -31,6 +32,7 @@ export function DiscardConfirm({
   fallback,
   summary = null,
   icon = null,
+  edit = false,
 }) {
   const { t } = useLocale()
   const closing = useRef(false)
@@ -73,12 +75,12 @@ export function DiscardConfirm({
             <HugeiconsIcon icon={NoteEditIcon} className="size-[1.375rem]" strokeWidth={1.9} />
           </span>
           <AlertDialog.Title className="relative text-[1.125rem] font-semibold tracking-[-0.015em]">
-            {t("selfService.form.discard.title")}
+            {t(edit ? "selfService.v2.editClose.title" : "selfService.form.discard.title")}
           </AlertDialog.Title>
           <AlertDialog.Description asChild>
             <div className="relative mt-1.5">
               <p className="text-[0.875rem] leading-relaxed text-muted-foreground">
-                {t("selfService.form.discard.body")}
+                {t(edit ? "selfService.v2.editClose.body" : "selfService.form.discard.body")}
               </p>
               {shown && (
                 <div className="mt-4 flex items-center gap-3 rounded-2xl bg-muted/70 px-3.5 py-3 ring-1 ring-inset ring-black/[0.04] dark:ring-white/[0.06]">
@@ -112,7 +114,7 @@ export function DiscardConfirm({
               )}
             >
               <HugeiconsIcon icon={FloppyDiskIcon} aria-hidden="true" strokeWidth={2} />
-              {t("selfService.form.discard.keepDraft")}
+              {t(edit ? "selfService.v2.editClose.save" : "selfService.form.discard.keepDraft")}
             </AlertDialog.Action>
             <div className="flex flex-col-reverse gap-2.5 min-[400px]:flex-row min-[400px]:flex-wrap-reverse">
               <AlertDialog.Cancel
@@ -138,7 +140,7 @@ export function DiscardConfirm({
                 )}
               >
                 <HugeiconsIcon icon={Delete02Icon} aria-hidden="true" strokeWidth={2} />
-                {t("selfService.form.discard.confirm")}
+                {t(edit ? "selfService.v2.editClose.discard" : "selfService.form.discard.confirm")}
               </AlertDialog.Action>
             </div>
           </div>

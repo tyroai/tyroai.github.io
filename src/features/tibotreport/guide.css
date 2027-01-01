@@ -1,0 +1,155 @@
+/* Kök Neden: yol gösteren panel ve listelerin başlıkları. */
+.trp-card-lead {
+  margin-top: 0.25rem;
+  font-size: var(--text-callout);
+  line-height: 1.4;
+  color: var(--trp-soft);
+}
+.trp-signal-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 0.875rem;
+  padding-bottom: 0.375rem;
+  border-bottom: 1px solid var(--border);
+  font-size: var(--text-footnote);
+  color: var(--trp-soft);
+}
+.trp-guide-steps {
+  display: grid;
+  gap: 0.375rem;
+  margin: 0.75rem -0.5rem -0.5rem;
+}
+.trp-guide-steps button {
+  display: flex;
+  width: 100%;
+  align-items: flex-start;
+  gap: 0.75rem;
+  border-radius: var(--radius-tile);
+  padding: 0.75rem;
+  text-align: start;
+  transition: background-color 160ms ease-out;
+}
+.trp-guide-steps [aria-pressed="true"] {
+  background: var(--card);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.08);
+}
+.trp-guide-number {
+  display: grid;
+  width: 1.75rem;
+  height: 1.75rem;
+  flex-shrink: 0;
+  place-items: center;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--foreground) 8%, transparent);
+  font-size: var(--text-callout);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+[aria-pressed="true"] .trp-guide-number {
+  background: var(--trp-on);
+  color: var(--brand-on-brand);
+}
+.trp-guide-name {
+  font-size: var(--text-body);
+  font-weight: 600;
+  line-height: 1.3;
+}
+.trp-guide-effect {
+  display: block;
+  height: 4px;
+  margin-block: 0.375rem 0.125rem;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--foreground) 8%, transparent);
+}
+.trp-guide-effect span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--trp-on);
+}
+.trp-guide-talk {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  border-radius: var(--radius-card);
+  background: var(--card);
+  padding: 1.5rem;
+  scroll-margin-block: 6rem;
+  animation: trp-guide-in 200ms var(--trp-ease);
+}
+.trp-guide-talk header {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+}
+.trp-guide-talk h3 {
+  font-size: var(--text-section-title);
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+.trp-guide-orb {
+  display: grid;
+  width: 3.25rem;
+  height: 3.25rem;
+  flex-shrink: 0;
+  place-content: center;
+}
+.trp-guide-talk dl {
+  display: grid;
+  gap: 1.125rem;
+  margin-block: 1.25rem auto;
+  padding-bottom: 1.5rem;
+}
+.trp-guide-talk dt {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  margin-bottom: 0.25rem;
+  font-size: var(--text-callout);
+  font-weight: 600;
+  color: var(--trp-soft);
+}
+.trp-guide-talk dt svg {
+  width: 1rem;
+  height: 1rem;
+}
+.trp-guide-talk [data-part="act"] dt {
+  color: var(--trp-on);
+}
+.trp-guide-talk dd {
+  max-width: 62ch;
+  font-size: var(--text-body);
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+.trp-guide-talk dd + dd {
+  margin-top: 0.25rem;
+}
+.trp-trend > .trp-row-sub {
+  margin-top: 0.125rem;
+}
+.trp-trend > .trp-spark {
+  margin-top: auto;
+}
+.trp-trend-now {
+  flex-wrap: wrap;
+  margin-bottom: 0.75rem;
+}
+@media (hover: hover) {
+  .trp-guide-steps button:not([aria-pressed="true"]):hover {
+    background: color-mix(in oklab, var(--foreground) 5%, transparent);
+  }
+}
+@keyframes trp-guide-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .trp-guide-talk {
+    animation: none;
+  }
+}

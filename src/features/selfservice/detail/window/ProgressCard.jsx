@@ -49,7 +49,8 @@ function StepMark({ state }) {
  * satır (işaret · ad · sağda tarih ya da "Şimdi"). `model` (`progressModel`) yoksa yalnız başlık ve değer.
  * `labelOf(step)`, `metaOf(step)`: türün dilinde adım adı ve sağ sütun. `value` dizi olabilir (para
  * birimleri); `stacked`: değer başlığın altında (dar sütun, masraf). Kaydın durumu başlıkta değil
- * şimdiki adımda: `liveTitle` ERP'nin kendi etiketi (üstüne gelince), `liveNote` yanında ⓘ.
+ * şimdiki adımda: `liveTitle` ERP'nin kendi etiketi (üstüne gelince), `liveNote` yanında ⓘ; `waiting` adımın altında
+ * (`WaitingOn`: onay kimde).
  */
 export function ProgressCard({
   title,
@@ -63,6 +64,7 @@ export function ProgressCard({
   stacked = false,
   liveTitle,
   liveNote = null,
+  waiting = null,
 }) {
   const { t } = useLocale()
   const bar = model?.bar
@@ -96,6 +98,7 @@ export function ProgressCard({
                   </span>
                 </span>
                 {meta && <span className="rw-step-meta">{meta}</span>}
+                {s.state === "current" && waiting}
               </li>
             )
           })}

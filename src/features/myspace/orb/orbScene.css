@@ -41,14 +41,6 @@
     0 0 0 1px color-mix(in oklab, var(--foreground) 6%, transparent);
   pointer-events: none;
 }
-/* Yığının arkadaki iki yaprağı: önündeki kartla aynı zemin ve boy. */
-.orb-ghost {
-  position: absolute;
-  inset: 0;
-  border-radius: 1.25rem;
-  background: var(--popover);
-  box-shadow: 0 0 0 1px color-mix(in oklab, var(--foreground) 6%, transparent);
-}
 /* Konuşma kartının kuyruğu: kürenin tepesini gösterir. */
 .orb-tail {
   position: absolute;
@@ -155,17 +147,6 @@
   gap: 0.375rem;
   margin-top: auto;
   padding-top: 0.75rem;
-}
-/* Raptiye: kartın sağ üst köşesinde, tamamen beyaz kartın üstünde; kartla birlikte eğilir. */
-.orb-pin {
-  position: absolute;
-  top: 0.4rem;
-  inset-inline-end: 1rem;
-  z-index: 2;
-  width: 1rem;
-  height: 1.4375rem;
-  overflow: visible;
-  filter: drop-shadow(0 1px 0.5px rgb(0 0 0 / 0.22));
 }
 .orb-act[data-align="end"] {
   justify-content: flex-end;
@@ -294,10 +275,6 @@
     animation: orb-fade 200ms ease-out backwards;
     animation-delay: calc(300ms + var(--i, 0) * 40ms);
   }
-  .orb-wobble {
-    transform-origin: 50% 100%;
-    animation: orb-wobble 500ms ease-out 450ms;
-  }
 }
 @media (prefers-reduced-motion: reduce) {
   .orb-scene-pos,
@@ -318,10 +295,5 @@
 @keyframes orb-fade {
   from {
     opacity: 0;
-  }
-}
-@keyframes orb-wobble {
-  40% {
-    transform: rotate(-1.5deg);
   }
 }

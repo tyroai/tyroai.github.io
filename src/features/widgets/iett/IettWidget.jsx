@@ -16,6 +16,7 @@ import { IettPanel } from "./IettPanel"
 import { IettStopDialog } from "./IettStopDialog"
 import "./ie.css"
 import "./ieDialog.css"
+import { PAID_COOLDOWN_MS, useCardRefresh } from "@/components/common/cardRefresh/cardRefresh"
 
 /**
  * İETT — kayıtlı 1–3 durağa sıradaki otobüs: büyük geri sayım, durak şeridi, duyuru; başlık ve
@@ -35,6 +36,8 @@ export default function IettWidget({ className, ctx }) {
   const [dialog, setDialog] = useState({ open: false, editing: null, session: 0 })
   const opened = useRef(false)
   const busy = s.stops.some((x) => s.pending[x.code])
+  // ••• › Yenile duraklara bir kez sorar; art arda basış İETT servisini (yönetilen fonksiyon) yakmasın.
+  useCardRefresh(refreshAll, { cooldownMs: PAID_COOLDOWN_MS })
 
   // Başlık ve Denetim Merkezi penceresi yalnız öğeye basınca çizilir: o tıklamanın devamında bir kez.
   useEffect(() => {

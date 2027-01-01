@@ -8,8 +8,9 @@ import Moon02Icon from "@hugeicons/core-free-icons/Moon02Icon"
 import Target02Icon from "@hugeicons/core-free-icons/Target02Icon"
 import Video01Icon from "@hugeicons/core-free-icons/Video01Icon"
 import { useLocale } from "@/hooks/useLocale"
+import { getDateTimeFormat } from "@/lib/intl-cache"
 import { hhmm, nowGroup } from "./lib/dayModel"
-import { clock, durText, tomorrowFirst } from "./lib/kadranText"
+import { clock, durText, firstOn, workdayAhead } from "./lib/kadranText"
 import { itemAct } from "./lib/meetPhase"
 import { DoneMark } from "./panel/DoneMark"
 import { InviteAnswer } from "./panel/InviteAnswer"
@@ -17,6 +18,8 @@ import { LiveRing } from "./LiveRing"
 import { PillName, PillShell } from "./PillShell"
 import { SkipFocus } from "./SkipFocus"
 import { TyroPill } from "./TyroPill"
+
+const WEEKDAY = { weekday: "long" }
 
 const ICON = {
   meet: Video01Icon,
@@ -42,7 +45,7 @@ export function NextPill({
   onUnpick,
   eventOf,
 }) {
-  const { t } = useLocale()
+  const { t, locale } = useLocale()
   // Çakışan işlerde hangi sayfa (1/2…): grup değişince (yeni iş, saat ilerledi) başa döner.
   const [page, setPage] = useState({ key: "", i: 0 })
   // Kadranda üstüne gelinen ya da dokunulan iş: kapsül onu gösterir — saat aralığı, ad, eylem;
@@ -70,7 +73,8 @@ export function NextPill({
   const n = group[at] ?? null
   const turn = (step) => setPage({ key, i: (at + step + group.length) % group.length })
   // Saatli iş kalmadı ama bugün bitecek görev var: ilki, Tamamla ile.
-  const task = !n && model.items.find((x) => x.kind === "task" && !x.done)
+  // Hafta sonu "Bugün teslim" yok: kapsül sıradaki iş gününü söyler.
+  const task = !n && !model.weekend && model.items.find((x) => x.kind === "task" && !x.done)
   if (task)
     return (
       <PillShell x={task} data-kind="task">
@@ -95,18 +99,33 @@ export function NextPill({
       </PillShell>
     )
   if (!n) {
-    const first = tomorrowFirst(events, new Date())?.[0]
+    const today = new Date()
+    const target = workdayAhead(today)
+    const first = firstOn(events, target)?.[0]
+    // Yarın değilse (Cuma akşamı, hafta sonu) günün adı: "Pazartesi 09:00 · …".
+    const away = target.getTime() - new Date(today).setHours(0, 0, 0, 0) > 864e5
+    const dayName = away ? getDateTimeFormat(locale, WEEKDAY).format(target) : null
     return (
       <div className="kd-next" data-kind="done">
         <span className="kd-ibox" data-kind="done">
           <HugeiconsIcon icon={Moon02Icon} strokeWidth={1.8} aria-hidden="true" />
         </span>
         <span className="kd-next-t">
-          <span className="kd-next-k">{t("kadran.next.done")}</span>
+          <span className="kd-next-k">
+            {t(model.weekend ? "kadran.next.weekend" : "kadran.next.done")}
+          </span>
           <span className="kd-next-n">
             {first
-              ? t("kadran.next.tomorrow", { time: clock(first.start), title: first.subject })
-              : t("kadran.next.free")}
+              ? dayName
+                ? t("kadran.next.onDay", {
+                    day: dayName,
+                    time: clock(first.start),
+                    title: first.subject,
+                  })
+                : t("kadran.next.tomorrow", { time: clock(first.start), title: first.subject })
+              : dayName
+                ? t("kadran.next.freeOn", { day: dayName })
+                : t("kadran.next.free")}
           </span>
         </span>
         {/* Gün bitti: yarının ilk toplantısına bu akşamdan hazırlan (toplantı penceresinin yolu). */}

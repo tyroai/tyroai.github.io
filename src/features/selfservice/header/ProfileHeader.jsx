@@ -25,13 +25,18 @@ export function AvatarCard({ profile, address, className, children }) {
       {(trigger) => (
         <button
           {...trigger}
-          aria-label={t("selfService.profile.openCard", { name: profile?.name ?? "" })}
           className={cn(
             "shrink-0 rounded-full transition hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 focus-visible:ring-offset-2 focus-visible:ring-offset-background",
             className,
           )}
         >
-          {children}
+          {/* Ad içerikten: aria-label görünen baş harflerle çelişiyordu (axe label-content-name-mismatch). */}
+          <span className="sr-only">
+            {t("selfService.profile.openCard", { name: profile?.name ?? "" })}
+          </span>
+          <span aria-hidden="true" className="contents">
+            {children}
+          </span>
         </button>
       )}
     </PersonPopover>

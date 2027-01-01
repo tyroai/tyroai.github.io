@@ -1,19 +1,22 @@
-import { useCallback, useId, useMemo, useRef, useState } from "react"
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react"
 import { useNavigate } from "react-router-dom"
 import { usePageAccess } from "@/hooks/usePageAccess"
 import { newActions } from "../../welcome/newItems"
 import { angS } from "../lib/geometry"
-import { inviteJoins, meetAction } from "../lib/meetPhase"
 import { byId, nextItem } from "../lib/dayModel"
 import { bubItems, calmMood, dayLoad, faceOptions, hoverLine, insanMood } from "./tyroMood"
 import { useIdleStep, useTyroMoment } from "./useTyroMood"
+import { CelebrationBurst } from "../../CelebrationBurst"
 import { TyroFace } from "./TyroFace"
 import { TyroBubble } from "./TyroBubble"
-import { TyroMenu } from "./TyroMenu"
+import { TyroRing } from "./TyroRing"
 import "./tyroLayer.css"
 
 const HOLD_MS = 450
-
+// Açılış balonu ("Hızlı aksiyonlar için TYRO küresine tıkla"): uygulamanın her açılışında bir kez,
+// INTRO_MS sonra günün balonlarına geçer. Bellekte: sayfalar arası gezinmede tekrar çıkmaz.
+const INTRO_MS = 8000
+let introShown = false
 /**
  * Tyro kadranının HTML katmanı (`DialFrame`in çocuğu): ortada TYRO maskotu, altında konuşan
  * balon, küreye dokununca hızlı eylemler; basılı tutunca dinler, bırakınca `onTalk`. Maskotun
@@ -28,8 +31,6 @@ export function TyroLayer({
   onAsk,
   onTell,
   onJoin,
-  onPrepare,
-  onSummary,
   onAddFocus,
   onTalk,
 }) {
@@ -39,6 +40,7 @@ export function TyroLayer({
   const holdT = useRef(0)
   const held = useRef(false)
   const [menuOpen, setMenuOpen] = useState(false)
+  const [touch] = useState(() => window.matchMedia?.("(pointer: coarse)").matches ?? false)
   const tm = useTyroMoment(moment, real)
 
   const line = useMemo(() => insanMood(model, now, scrubbing, t), [model, now, scrubbing, t])
@@ -59,33 +61,34 @@ export function TyroLayer({
   })
   const mood = tm.moment ? tm.moment.state : tm.asleep ? "asleep" : line.mood
 
+  const [intro, setIntro] = useState(() => !introShown)
+  const endIntro = useCallback(() => {
+    introShown = true
+    setIntro(false)
+  }, [])
   const say = tm.moment && (tm.moment.say ?? (tm.moment.sayKey ? t(tm.moment.sayKey) : null))
+  // Süre yalnız balon ekrandayken işler: açılış selamı ya da üstüne gelinen kayıt önce konuşur.
+  const introOnScreen = intro && !say && !hovered && !scrubbing && !dragging && !menuOpen
+  useEffect(() => {
+    if (!introOnScreen) return
+    const id = window.setTimeout(endIntro, INTRO_MS)
+    return () => window.clearTimeout(id)
+  }, [introOnScreen, endIntro])
   const items = useMemo(() => {
     if (say) return [{ key: "moment", text: say }]
-    if (tm.asleep) return [{ key: "sleep", text: t("kadran.tyro.asleep") }]
     if (hovered) return [{ key: "hover", text: hoverLine(hovered) }]
-    return bubItems(model, now, line, t)
-  }, [say, tm.asleep, hovered, model, now, line, t])
-
-  // Menünün toplantı düğmesi evreye göre (uygulamanın toplantı penceresi gibi): sıradaki toplantı
-  // 15 dakikadan uzaksa Hazırlan, yakın ya da sürüyorsa Katıl; sıradaki yoksa son bir saatte biten
-  // Teams toplantısının Özet'i.
-  const meet = useMemo(() => {
-    if (next?.kind === "meet" && (!next.invite || inviteJoins(next, now))) {
-      const a = meetAction(next, now)
-      if (a === "join") return { kind: "join", run: () => onJoin?.(next) }
-      if (a === "prepare") return { kind: "prepare", run: () => onPrepare?.(next) }
+    if (intro) {
+      const text = t(touch ? "kadran.tyro.tapHintTouch" : "kadran.tyro.tapHint")
+      return [{ key: "intro", text, icon: "up", intro: true }]
     }
-    const done = model.items
-      .filter((x) => x.kind === "meet" && x.online && x.end <= now && now - x.end <= 60)
-      .sort((a, b) => b.end - a.end)[0]
-    return done ? { kind: "summary", run: () => onSummary?.(done) } : null
-  }, [next, now, model, onJoin, onPrepare, onSummary])
-  // Kürenin menüsünün ikinci sırası: "Yeni" kısayolları (izin, masraf, avans, toplantı, görev, not).
+    if (tm.asleep) return [{ key: "sleep", text: t("kadran.tyro.asleep") }]
+    return bubItems(model, now, line, t)
+  }, [say, tm.asleep, hovered, intro, touch, model, now, line, t])
+
+  // Kürenin halkasındaki dilimler: "Yeni" kısayolları (izin, masraf, avans, toplantı, görev, not).
   const access = usePageAccess()
   const navigate = useNavigate()
   const creates = useMemo(() => newActions(access, t, navigate), [access, t, navigate])
-  const canFocus = model.items.some((x) => x.prop && x.kind === "focus" && x.end > now)
   const aim = hovered
     ? angS("at" in hovered ? hovered.at : (hovered.start + hovered.end) / 2)
     : null
@@ -126,6 +129,7 @@ export function TyroLayer({
       held.current = false
       return
     }
+    if (intro) endIntro()
     setMenuOpen((o) => !o)
   }
 
@@ -146,20 +150,22 @@ export function TyroLayer({
         onContextMenu={(e) => e.preventDefault()}
       />
       <TyroFace face={face} mood={mood} aim={aim} rest={rest} reduce={reduce} />
+      {special && <CelebrationBurst style={{ left: "50%", top: "44%" }} />}
       <TyroBubble
         items={items}
         hidden={scrubbing || dragging || menuOpen}
         onAct={act}
+        onIntro={() => {
+          endIntro()
+          setMenuOpen(true)
+        }}
         t={t}
         reduce={reduce}
       />
-      <TyroMenu
+      <TyroRing
         id={menuId}
         open={menuOpen && !scrubbing}
         orbRef={orbRef}
-        meet={meet}
-        canFocus={canFocus}
-        onFocus={onAddFocus}
         onAsk={() => onAsk?.()}
         onTell={onTell}
         creates={creates}

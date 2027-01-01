@@ -36,6 +36,9 @@ import { dayLong } from "./lib/planText"
 import "@/lib/i18n/plan"
 import "./plan.css"
 import "./planList.css"
+import { useUrlCommand } from "@/hooks/useUrlCommand"
+
+const isPlanFilter = (v) => v === "tasks" || v === "meetings" || v === "suggestions"
 
 // Kabuğun kenar paneli bu genişlikten itibaren sayfayı ezmeden sığar (Güvenlik'le aynı eşik).
 const DOCK_QUERY = "(min-width: 1180px)"
@@ -61,12 +64,15 @@ export function PlanPage() {
   // Self Servis izin kayıtları (liste ve takvimde izin, imzalı form hatırlatması); yalnız yetkilide.
   const [leaves, setLeaves] = useState(NO_LEAVES)
   // Ekibin izinleri (Self Servis kapısı açıksa) ve kutlamalar: Takvim'in kaynakları.
-  const peopleDays = usePeopleDays({
+  const people = usePeopleDays({
     first: span[0],
     last: span[span.length - 1],
     today,
     team: Boolean(access.selfService),
   })
+  const peopleDays = people.days
+  // Sayfanın Yenile'si kendi izinlerini de (Self Servis) yeniden okusun: `PlanLeaves` bu sayaca bakar.
+  const [leaveTick, setLeaveTick] = useState(0)
   const actions = usePlanActions()
   const data = usePlanData({
     span,
@@ -94,12 +100,16 @@ export function PlanPage() {
   const { moveTask } = actions
   const drag = useTaskDrag(useCallback((id, key) => moveTask(board, id, key), [moveTask, board]))
 
+  // Planlama'nın ana verisi: takvim, görevler, kendi izinlerin ve ekibin izinleri (kutlamalar günlük).
   const refreshCal = data.refresh
   const refreshBoard = board.refresh
+  const refreshTeam = people.refresh
   const refreshAll = useCallback(() => {
     refreshCal?.()
     refreshBoard?.()
-  }, [refreshCal, refreshBoard])
+    refreshTeam()
+    setLeaveTick((n) => n + 1)
+  }, [refreshCal, refreshBoard, refreshTeam])
 
   // Yeni toplantı ve yeni görev: Takvim'in pencereleri, bu sayfanın üstünde.
   const { create, meeting, task, closeMeeting, closeTask } = usePlanCreate({
@@ -136,6 +146,8 @@ export function PlanPage() {
     }),
     [pickDay, setView],
   )
+  // `?filter=tasks|meetings|suggestions` (aramanın "Gecikmiş görevler"i): listeyi o filtreyle açar.
+  useUrlCommand("filter", isPlanFilter, go.filter)
   const closePanel = useCallback(() => setPanel(false), [])
   const label = t("plan.panel.label")
   const views = useMemo(
@@ -319,7 +331,7 @@ export function PlanPage() {
         </BottomSheet>
       )}
 
-      {access.selfService && <PlanLeaves onLeaves={setLeaves} />}
+      {access.selfService && <PlanLeaves onLeaves={setLeaves} refresh={leaveTick} />}
       {phone && <PlanFab create={create} slot={slot} />}
       <PlanDetail item={detail} phone={phone} now={now} act={act} onClose={closeDetail} />
 

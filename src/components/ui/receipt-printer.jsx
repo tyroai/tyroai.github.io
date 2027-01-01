@@ -100,7 +100,7 @@ const TEETH_BOTTOM =
   "0,0 5,10 10,0 15,10 20,0 25,10 30,0 35,10 40,0 45,10 50,0 55,10 60,0 65,10 70,0 75,10 80,0 85,10 90,0 95,10 100,0"
 
 const ACTION =
-  "rp-action flex cursor-pointer items-center gap-1.5 px-3 py-1.5 text-xs font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/50 focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-40"
+  "rp-action flex cursor-pointer items-center gap-1.5 px-3 py-1.5 text-xs font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/50 focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-40"
 
 function copyToClipboard(text) {
   if (typeof navigator !== "undefined" && navigator.clipboard && window.isSecureContext) {

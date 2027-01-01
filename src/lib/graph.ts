@@ -72,9 +72,9 @@ export interface GraphDateTime {
 export function graphGet<T = unknown>(
   instance: MsalInstance,
   account: MsalAccount,
-  { path, scopes, headers, retry, quiet }: Opts<"headers" | "retry" | "quiet">,
+  { path, scopes, headers, retry, quiet, expect }: Opts<"headers" | "retry" | "quiet" | "expect">,
 ): Promise<GraphResult<T>> {
-  return graphRequest<T>(instance, account, { path, scopes, headers, retry, quiet })
+  return graphRequest<T>(instance, account, { path, scopes, headers, retry, quiet, expect })
 }
 
 /**

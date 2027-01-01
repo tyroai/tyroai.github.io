@@ -12,52 +12,6 @@ const LEAVE_ICON = tabOf("leave").icon
 // Çubuğun içine tür adı ancak bu kadar gün sığar (dar sütunda yalnız ipucu).
 const LABEL_DAYS = 4
 
-// Gösterge çubuklarla aynı tarif: izin dolu marka, onaydaki izin kesik amber.
-const LEGEND = [
-  ["absence", "h-2.5 w-4 rounded-sm bg-brand/25 ring-1 ring-inset ring-brand/55"],
-  ["pending", "h-2.5 w-4 rounded-sm border border-dashed border-amber-500 bg-amber-400/25"],
-  ["working", "h-2.5 w-4 rounded-sm border border-dashed border-brand/50"],
-  ["partial", "size-2.5 rounded-full bg-brand"],
-]
-// Bana bağlı yokken (ekip arkadaşı) yalnız izin ve onaydaki izin anlatılır.
-const BASIC = 2
-
-/**
- * Gösterge; bana bağlı yoksa yalnız "İzin" (ekip arkadaşının çalışılan ve saatlik kaydı gelmez).
- * `kinds`: pencerede işareti olan günler ("birthday", "anniversary") — yalnız onlar anlatılır.
- */
-export function Legend({ id, full, kinds = [], className }) {
-  const { t } = useLocale()
-  const items = full ? LEGEND : LEGEND.slice(0, BASIC)
-  return (
-    <ul
-      id={id}
-      className={cn(
-        "flex flex-wrap items-center gap-x-3 gap-y-1 text-[0.6875rem] text-muted-foreground",
-        className,
-      )}
-    >
-      {items.map(([key, swatch]) => (
-        <li key={key} className="inline-flex items-center gap-1.5">
-          <span aria-hidden="true" className={swatch} />
-          {t(`selfService.team.timeline.legend.${key}`)}
-        </li>
-      ))}
-      {kinds.map((kind) => (
-        <li key={kind} className="inline-flex items-center gap-1.5">
-          <HugeiconsIcon
-            icon={OCCASION_ICON[kind]}
-            aria-hidden="true"
-            className="size-4 text-brand-ink"
-            strokeWidth={2}
-          />
-          {t(`selfService.team.soon.${kind}`)}
-        </li>
-      ))}
-    </ul>
-  )
-}
-
 /**
  * Çubuk ve işaretin ipucu: ilk parça kalın başlık ("Yıllık İzin"), kalanı altında ("12–16 Eki · 5 gün").
  * Tarayıcının `title`ı geç açılıyor ve tek satır; bu hemen açılır. Ekran okuyucu metni ayrı (tablo).

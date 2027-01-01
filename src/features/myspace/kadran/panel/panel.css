@@ -387,3 +387,20 @@
     transition: none;
   }
 }
+
+/* "Bugün ekipte" kutlamaları: kutlama tonunda küçük simge kutusu, satır Özet'in öneri satırı. */
+.kd-cel {
+  margin-top: 14px;
+}
+.kd-sl-row[data-kind="cel"] {
+  --tone: var(--tone-celebration);
+}
+.kd-cel-ic {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
+  color: var(--tone-celebration-ink);
+  background: var(--tone-celebration-bg);
+}

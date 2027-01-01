@@ -3,17 +3,17 @@ import { useMsal } from "@azure/msal-react"
 import { peekSelfService, pendingSelfService } from "@/hooks/useSelfService"
 import { errorCause } from "@/lib/errorCause"
 import { isMsalConfigured } from "@/lib/msal"
-import { fetchLeaveSummary } from "@/lib/selfServiceApi"
+import { loadLeaveSummaryData } from "@/lib/leaveRecords"
 import { createSessionCache } from "@/lib/sessionCache"
 
 /**
  * "İzin bakiyem" kartının verisi. Self Servis'in tam verisi tazeyse (sayfa 1 saat içinde açıldı) o
  * okunur, ek istek yok; tam okuma o an uçuştaysa (ör. panoda Taleplerim de var) o beklenir;
- * değilse HAFİF okuma (`fetchLeaveSummary`: çalışan + bakiye + gelecek izinler). Durum `useSelfService`inkiyle aynı: loading · ready · notFound · denied · error ·
- * signedOut. Önbellek yalnız bellekte, hesap başına, 5 dk; çıkışta silinir
+ * değilse HAFİF okuma (`loadLeaveSummaryData`, `fetchLeaveSummary`: çalışan + bakiye + gelecek izinler). Durum `useSelfService`inkiyle aynı: loading · ready · notFound · denied · error ·
+ * signedOut. Önbellek yalnız bellekte, hesap başına, 6 saat; çıkışta silinir
  * (`lib/sessionCache`) — izin kayıtları kişisel veri.
  */
-const cache = createSessionCache({ ttlMs: 5 * 60 * 1000, maxEntries: 1, name: "leaveSummary" })
+const cache = createSessionCache({ ttlMs: 6 * 60 * 60 * 1000, maxEntries: 1, name: "leaveSummary" })
 
 /** Bellekteki son hafif okuma (aynı hesap, taze) ya da `null`; istek atmaz. */
 export function peekLeaveSummary(account) {
@@ -31,11 +31,14 @@ export function loadLeaveSummary(account, { force = false, interactive = false }
   const full = peekSelfService(account)
   if (!force && full?.status === "ready") return Promise.resolve(full)
   if (!force && cache.has(key)) return Promise.resolve(cache.get(key))
+  const failed = force ? undefined : cache.failure(key)
+  if (failed) return Promise.resolve(failed.value)
   return cache.dedupe(
     key,
     (commit) => {
+      // Hafif okuma çan, otomatik yanıt ve Kadran'la ortak bellekte (`lib/leaveRecords`): tek istek.
       const light = () =>
-        fetchLeaveSummary(account, { interactive }).then((data) => {
+        loadLeaveSummaryData(account, { force: force || interactive }).then((data) => {
           const value = data.worker ? { status: "ready", data } : { status: "notFound", data: null }
           commit(value)
           return value
@@ -46,12 +49,17 @@ export function loadLeaveSummary(account, { force = false, interactive = false }
       return Promise.resolve()
         .then(() => (force || interactive ? null : pendingSelfService(account)))
         .then((shared) => shared ?? light())
-        .catch((err) => ({
-          status: err?.kind === "denied" ? "denied" : "error",
-          // Ekranda neden: ERP hatası kendi kodunu taşır, öteki hata (ağ, zaman aşımı) çözülür.
-          detail: err?.kind ? err.message : errorCause("erp", err),
-          data: null,
-        }))
+        .catch((err) => {
+          const value = {
+            status: err?.kind === "denied" ? "denied" : "error",
+            // Ekranda neden: ERP hatası kendi kodunu taşır, öteki hata (ağ, zaman aşımı) çözülür.
+            detail: err?.kind ? err.message : errorCause("erp", err),
+            data: null,
+          }
+          // Görevli düşükken her açılış yeniden çağırmasın (Yenile geçer).
+          cache.fail(key, value)
+          return value
+        })
     },
     { share: !interactive },
   )
@@ -81,5 +89,10 @@ export function useLeaveSummary() {
     key && state?.key === key
       ? state.value
       : { status: signedIn ? "loading" : "signedOut", data: null }
-  return { ...current, connect: () => run({ force: true, interactive: true }) }
+  return {
+    ...current,
+    connect: () => run({ force: true, interactive: true }),
+    // Kartın ••• › Yenile: belleği atlar, sessiz (izin penceresi açılmaz).
+    refresh: () => run({ force: true }),
+  }
 }

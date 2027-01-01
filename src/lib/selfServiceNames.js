@@ -24,9 +24,16 @@ export function leaveTypeCode(value) {
 
 /**
  * İzin tablosunda olup devamsızlık OLMAYAN türler: Dış Görev (TR02), Kart Unutuldu (TR15), Evden
- * Çalışma (TR17) — kişi çalışıyor. "İzinde" sayımları ve yaklaşan izin uyarısı bunları saymaz.
+ * Çalışma (TR17) — kişi çalışıyor; Kısmi İstihdam (TR19) — bordro kaydı (`isPayrollRecord`).
+ * "İzinde" sayımları ve yaklaşan izin uyarısı bunları saymaz.
  */
-export const NOT_ABSENCE_CODES = Object.freeze(["TR02", "TR15", "TR17"])
+export const NOT_ABSENCE_CODES = Object.freeze(["TR02", "TR15", "TR17", "TR19"])
+
+/**
+ * Bordro kaydı: Kısmi İstihdam (TR19). ERP yarı zamanlı çalışana hafta sonu dahil her güne ayrı,
+ * 0 günlük satır açıyor; izin değil, ekip görünümünde hiç çizilmez.
+ */
+export const isPayrollRecord = (record) => record?.typeCode === "TR19"
 
 /** Kayıt gerçek bir devamsızlık mı (izin); kodu bilinmeyen tür izin sayılır. */
 export const isAbsence = (record) => !NOT_ABSENCE_CODES.includes(record?.typeCode)

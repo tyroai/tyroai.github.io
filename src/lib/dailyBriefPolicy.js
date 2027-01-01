@@ -317,3 +317,11 @@ export function markBriefUsed(windowId) {
   const stamp = readStamp(windowId)
   writeStamp(windowId, { tries: Math.max(1, stamp?.tries ?? 1), used: true })
 }
+
+/**
+ * Düğmeye basınca kenar çubuğunun "Sohbete devam et" düğmesinden `handleNewChat`e ne gider. Bekleyen yalnız hazır gün özetiyse özetin sorusu
+ * (sohbet onu temiz konuşmada basar); okunmamış cevap varsa yalnız götürme, döküm onu taşıyor.
+ */
+export function continueAsk({ unread, briefs, briefAsk, arg }) {
+  return unread === 0 && briefs > 0 && briefAsk ? briefAsk : arg
+}

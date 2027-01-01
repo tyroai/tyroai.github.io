@@ -150,6 +150,12 @@ msalInstance.addEventCallback((event) => {
   if (event.eventType === EventType.LOGIN_SUCCESS && event.payload?.account) {
     msalInstance.setActiveAccount(event.payload.account)
     sessionRestored()
+    // Oturum kaydı: bu sekmenin sıradaki oturumu "yeni giriş" (`sessionTracker` › FRESH_LOGIN).
+    try {
+      sessionStorage.setItem("tyro-fresh-login", "1")
+    } catch {
+      // depo kapalı: oturum "kayıtlı oturum" görünür
+    }
     // Kendi profil fotoğrafım girişte yeniden sorulur (Office'te değişmiş olabilir).
     import("@/lib/myPhoto")
       .then((m) => m.markPhotoDue(localStorage, event.payload.account.homeAccountId))

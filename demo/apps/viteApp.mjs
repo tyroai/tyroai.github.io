@@ -20,6 +20,28 @@ export const SHARED = [
   { find: /^@tyro\/brand\//, replacement: `${at("demo/apps/_shared/overlay/src/tyro-brand")}/` },
 ]
 
+/**
+ * Derleyici renk değişkenlerini kısaltır (`#ffffff` → `#fff`, `rgb(15 15 22 / .08)` → `#0f0f1614`). Tuvaller bu
+ * değişkenleri okuyup çözdüğü için yayında da geliştirmedeki yazım kalır, yoksa beyaz maviye döner.
+ */
+const readableColors = () => ({
+  name: "tyro-readable-colors",
+  apply: "build",
+  enforce: "post",
+  generateBundle(_, bundle) {
+    for (const f of Object.values(bundle)) {
+      if (f.type !== "asset" || !f.fileName.endsWith(".css")) continue
+      f.source = String(f.source).replace(/(--[\w-]+:\s*)#([0-9a-f]{3,8})(?=\s*[;}])/gi, (all, key, hex) => {
+        const h = hex.length < 6 ? [...hex].map((c) => c + c).join("") : hex
+        if (h.length === 6) return `${key}#${h}`
+        if (h.length !== 8) return all
+        const n = [0, 2, 4, 6].map((i) => parseInt(h.slice(i, i + 2), 16))
+        return `${key}rgb(${n[0]} ${n[1]} ${n[2]} / ${Math.round((n[3] / 255) * 1000) / 1000})`
+      })
+    }
+  },
+})
+
 /** Yerli uygulama: kaynağı doğrudan bu depodaki `apps/<kimlik>/src` (eşitlenmez), ortak kitle yazılır. */
 export const nativeApp = (id, port) => appConfig(id, { port, tailwind: false, extra: { cacheDir: at(`node_modules/.vite-${id}`) } })
 
@@ -27,7 +49,7 @@ export function appConfig(id, { port, tailwind = true, extra = {} } = {}) {
   return defineConfig({
     root: at(`apps/${id}`),
     base: `/${id}/`,
-    plugins: [react(), ...(tailwind ? [tailwindcss()] : []), tyroPassage()],
+    plugins: [react(), ...(tailwind ? [tailwindcss()] : []), tyroPassage(), readableColors()],
     define: { __APP_VERSION__: JSON.stringify("demo") },
     resolve: {
       alias: [

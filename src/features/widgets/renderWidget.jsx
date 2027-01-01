@@ -1,3 +1,4 @@
+import { Fragment } from "react"
 import { cn } from "@/lib/utils"
 import { FocusCard } from "@/features/myspace/FocusCard"
 import { HelpOrbCard } from "@/features/myspace/HelpOrbCard"
@@ -13,6 +14,7 @@ import { HorizonWidget } from "./horizon/HorizonWidget"
 import { LeaveBalanceWidget } from "./leave/LeaveBalanceWidget"
 import { MarketWidget } from "./MarketWidget"
 import { WelcomeGate } from "./WelcomeGate"
+import { RefreshOn } from "@/components/common/cardRefresh/CardRefreshScope"
 import { KadranGate } from "./KadranGate"
 import { OutcomesWidget } from "./OutcomesWidget"
 import { ReportDayWidget } from "./reports/ReportDayWidget"
@@ -48,15 +50,18 @@ export function renderWidgetFor(env) {
     switch (id) {
       case "weather":
         return (
-          <WeatherWidget
-            key={id}
-            weather={weather}
-            celebration={celebration}
-            className={className}
-          />
+          <Fragment key={id}>
+            <RefreshOn run={weather?.retry} />
+            <WeatherWidget weather={weather} celebration={celebration} className={className} />
+          </Fragment>
         )
       case "weather-plain":
-        return <WeatherWidget key={id} plain weather={weather} className={className} />
+        return (
+          <Fragment key={id}>
+            <RefreshOn run={weather?.retry} />
+            <WeatherWidget plain weather={weather} className={className} />
+          </Fragment>
+        )
       case "tyro-kadran":
         return <KadranGate key={id} env={env} className={className} />
       case "tyro-welcome":
@@ -82,6 +87,7 @@ export function renderWidgetFor(env) {
             key={id}
             anchorRef={env.helpRef}
             scene={env.scene}
+            firstName={firstName}
             ctx={ctx}
             className={className}
           />
@@ -90,25 +96,30 @@ export function renderWidgetFor(env) {
         return <BriefWidget key={id} ctx={ctx} className={className} />
       case "next-meeting":
         return (
-          <NextMeetingCard
-            key={id}
-            cal={cal}
-            now={now}
-            className={cn("min-h-[12.5rem]", className)}
-          />
+          <Fragment key={id}>
+            <RefreshOn run={cal?.refresh} />
+            <NextMeetingCard cal={cal} now={now} className={cn("min-h-[12.5rem]", className)} />
+          </Fragment>
         )
       case "focus":
         return (
-          <FocusCard
-            key={id}
-            focus={focus}
-            board={board}
-            canOpenTodo={pageAccess.todo}
-            className={cn("min-h-[12.5rem]", className)}
-          />
+          <Fragment key={id}>
+            <RefreshOn run={focus?.retry} />
+            <FocusCard
+              focus={focus}
+              board={board}
+              canOpenTodo={pageAccess.todo}
+              className={cn("min-h-[12.5rem]", className)}
+            />
+          </Fragment>
         )
       case "rhythm":
-        return <MeetingRhythmCard key={id} cal={cal} load={load} now={now} className={className} />
+        return (
+          <Fragment key={id}>
+            <RefreshOn run={cal?.refresh} />
+            <MeetingRhythmCard cal={cal} load={load} now={now} className={className} />
+          </Fragment>
+        )
       case "market":
         return <MarketWidget key={id} className={className} />
       case "pending-mail":
@@ -116,7 +127,12 @@ export function renderWidgetFor(env) {
       case "planner":
         return <PlannerWidget key={id} className={className} />
       case "focus-window":
-        return <FocusWindowWidget key={id} ctx={ctx} className={className} />
+        return (
+          <Fragment key={id}>
+            <RefreshOn run={cal?.refresh} />
+            <FocusWindowWidget ctx={ctx} className={className} />
+          </Fragment>
+        )
       case "team-today":
         return <TeamTodayWidget key={id} className={className} />
       case "outcomes":
@@ -164,7 +180,12 @@ export function renderWidgetFor(env) {
       case "horizon":
         return <HorizonWidget key={id} ctx={ctx} className={className} />
       case "travel":
-        return <TravelWidget key={id} ctx={ctx} className={className} />
+        return (
+          <Fragment key={id}>
+            <RefreshOn run={cal?.refresh} />
+            <TravelWidget ctx={ctx} className={className} />
+          </Fragment>
+        )
       default:
         return null
     }

@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react"
+import { useEffect, useState, useSyncExternalStore } from "react"
+import { hasChatIntent, subscribeChatIntent, watchChatIntent } from "@/lib/chatIntent"
 import { useMsal } from "@azure/msal-react"
 import { useAgentAccess } from "@/hooks/useAgentAccess"
 import { useIsAppAdmin } from "@/hooks/useAuthorizations"
@@ -22,6 +23,7 @@ import {
   getWarmState,
   WARM_COLD,
 } from "@/lib/warmStart"
+import { claimWarmToday } from "@/lib/warmDayStamp"
 
 /**
  * Sohbeti kullanıcı açmadan ÖNCE ısıtır. Kendi çizmez.
@@ -98,6 +100,14 @@ export function WarmStart() {
       : WARM_START.audience === "admins"
         ? isAdmin === true
         : WARM_START.audience.map(norm).includes(upn))
+
+  // Düz ısıtma turu kişi sohbete yönelince (lib/chatIntent): açılışta herkese bir mesaj harcamak
+  // yerine yalnız sohbete uzanana. Gün özeti kendi penceresinde açılışta kalır.
+  const intent = useSyncExternalStore(subscribeChatIntent, hasChatIntent)
+  useEffect(() => {
+    if (!enabled || intent) return
+    return watchChatIntent()
+  }, [enabled, intent])
 
   useEffect(() => {
     if (!enabled) return
@@ -178,6 +188,9 @@ export function WarmStart() {
         continue
       }
 
+      // Düz ısıtma yalnız sohbete yönelen kişide ve günde bir kez: sohbeti hiç açmayana tur harcanmaz.
+      if (!intent) continue
+      if (!claimWarmToday(agent.agentId)) continue
       prewarmConversation(agent.agentId)
     }
 
@@ -213,7 +226,7 @@ export function WarmStart() {
         )
       }
     }
-  }, [enabled, lockReady, agents, briefAudienceOk, locale])
+  }, [enabled, lockReady, agents, briefAudienceOk, locale, intent])
 
   // Ölçüm dökümü (AŞAMA 0). Konsola YAZILIR, ekrana değil: bu bir teşhis
   // aracı ve kullanıcı arayüzünde yeri yok. Buradaki rakamlar "hangi saniye

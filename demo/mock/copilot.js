@@ -1,6 +1,6 @@
 // Sahte Copilot Studio asistanı: veri setindeki senaryodan (assistant.answers) yanıt üretir.
-// Gerçek akışı taklit eder: ara "bilgi" adımları → büyüyen metin parçaları → TEK nihai mesaj
-// (spec: scratchpad/spec-dataverse.md §4). Ağ isteği yapmaz.
+// Gerçek akışı taklit eder: ara "bilgi" adımları → büyüyen metin parçaları → TEK nihai mesaj.
+// Ağ isteği yapmaz.
 import { fold } from "./graph-util.js"
 import { localizeDays } from "../time.js"
 import { EVERYONE } from "../org.js"

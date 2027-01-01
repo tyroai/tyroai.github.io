@@ -31,7 +31,7 @@ function todayIn(tz, now) {
  * Seçilen bölgelerin yağışı, toprak nemi ve tahmini. Elde olan son okuma hemen (bu tarayıcıda),
  * bölge başına iki istek (POWER günde bir, MET saatte bir); biri okunamazsa öteki yine görünür.
  */
-export function useRegionWeather(ids, now) {
+export function useRegionWeather(ids, now, nonce = 0) {
   const key = ids.join(",")
   const [state, setState] = useState({})
   useEffect(() => {
@@ -48,7 +48,7 @@ export function useRegionWeather(ids, now) {
     return () => {
       live = false
     }
-  }, [key])
+  }, [key, nonce])
   return useMemo(
     () =>
       key.split(",").map((id) => {

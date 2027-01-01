@@ -12,6 +12,7 @@ import { errorCause } from "@/lib/errorCause"
 import { APP_LOCK } from "@/lib/appLockPolicy"
 import { catalogNameKey } from "@/lib/agentName"
 import { onSessionClear } from "@/lib/sessionCache"
+import { AUTHZ_MEMO, forget, recall, remember } from "./authzMemo"
 
 /**
  * ═══════════════════════════════════════════════════════════════════════
@@ -107,6 +108,12 @@ export function useMyAuthorizationRow() {
   useEffect(() => {
     if (!upn || !key) return
     if (rowCache.get(key) !== undefined) return
+    const failed = recall("rowFail", key, AUTHZ_MEMO.rowFail)
+    if (failed !== undefined) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setResolved({ key, value: UNKNOWN, detail: failed })
+      return
+    }
     let cancelled = false
     ;(async () => {
       try {
@@ -115,9 +122,11 @@ export function useMyAuthorizationRow() {
         rowCache.set(key, row ?? null) // null = satiri yok, gecerli bir cevap
         if (!cancelled) setResolved({ key, value: row ?? null })
       } catch (err) {
-        // Cache'LENMEZ: gecici bir hataysa bir sonraki mount yeniden denesin. Neden kodu
-        // ekranda okunsun diye taşınır (`ErrorCause`).
-        if (!cancelled) setResolved({ key, value: UNKNOWN, detail: errorCause("dataverse", err) })
+        // Kalıcı önbelleğe girmez: geçici bir hataysa 90 sn sonraki açılış yeniden denesin (öncesi
+        // her açılışta ayrı çağrı). Neden kodu ekranda okunsun diye taşınır (`ErrorCause`).
+        const detail = errorCause("dataverse", err)
+        remember("rowFail", key, detail)
+        if (!cancelled) setResolved({ key, value: UNKNOWN, detail })
       }
     })()
     return () => {
@@ -197,42 +206,60 @@ export function useAppLock() {
  * "Yenile" düğmesiyle tazeleniyor; ayrı kancalar iki ayrı yükleme durumu
  * ve ekranda iki ayrı iskelet demekti.
  *
- * Önbellek YOK: bu bir yönetim ekranı, gördüğü şey o anki hâl olmalı.
+ * Bellek 5 dk (`authzMemo`): sayfaya her giriş iki fonksiyon çağrısıydı. `reload` (Yenile, her
+ * onay/silme) belleği atlar — yönetim ekranı yazdığı şeyi hemen görür.
  */
 export function useAuthorizationData(enabled) {
-  const [state, setState] = useState({
-    status: "idle",
-    authorizations: [],
-    requests: [],
-    error: null,
-    fetchedAt: null,
+  const upn = activeUpn()
+  const [state, setState] = useState(() => {
+    const kept = recall("admin", upn, AUTHZ_MEMO.admin)
+    return kept
+      ? { status: "ready", ...kept, error: null }
+      : { status: "idle", authorizations: [], requests: [], error: null, fetchedAt: null }
   })
 
-  const load = useCallback(async () => {
-    setState((s) => ({ ...s, status: "loading", error: null }))
-    try {
-      await ensureMsalInitialized()
-      const [authorizations, requests] = await Promise.all([fetchAuthorizations(), fetchRequests()])
-      setState({
-        status: "ready",
-        authorizations,
-        requests,
-        error: null,
-        fetchedAt: Date.now(),
-      })
-    } catch (err) {
-      // Liste BOŞALTILMAZ: elde olan son hâl ekranda kalsın, üstünde hata
-      // şeridiyle. Boş bir tablo "yetki yok" diye okunurdu.
-      setState((s) => ({ ...s, status: "error", error: err }))
-    }
-  }, [])
+  const load = useCallback(
+    async ({ useMemo: fromMemo = false } = {}) => {
+      const kept = fromMemo ? recall("admin", upn, AUTHZ_MEMO.admin) : undefined
+      if (kept) {
+        setState((s) =>
+          s.fetchedAt === kept.fetchedAt ? s : { status: "ready", ...kept, error: null },
+        )
+        return
+      }
+      setState((s) => ({ ...s, status: "loading", error: null }))
+      try {
+        await ensureMsalInitialized()
+        const [authorizations, requests] = await Promise.all([
+          fetchAuthorizations(),
+          fetchRequests(),
+        ])
+        const fetchedAt = Date.now()
+        remember("admin", upn, { authorizations, requests, fetchedAt })
+        setState({
+          status: "ready",
+          authorizations,
+          requests,
+          error: null,
+          fetchedAt,
+        })
+      } catch (err) {
+        // Liste BOŞALTILMAZ: elde olan son hâl ekranda kalsın, üstünde hata
+        // şeridiyle. Boş bir tablo "yetki yok" diye okunurdu.
+        setState((s) => ({ ...s, status: "error", error: err }))
+      }
+    },
+    [upn],
+  )
 
   useEffect(() => {
     if (!enabled) return
-    load()
+    load({ useMemo: true })
   }, [enabled, load])
 
-  return { ...state, reload: load }
+  // Dışarıya zorlayan yol: düğmeler olay nesnesiyle çağırır, bellek hiç kullanılmasın.
+  const reload = useCallback(() => load(), [load])
+  return { ...state, reload }
 }
 
 /**
@@ -258,22 +285,32 @@ export function useMyPendingRequests(enabled) {
   const upn = activeUpn()
   const [state, setState] = useState({ key: null, rows: null })
 
-  const load = useCallback(async () => {
-    if (!enabled || !upn || !key) return
-    try {
-      await ensureMsalInitialized()
-      const list = await fetchMyOpenRequests(upn)
-      setState({ key, rows: list })
-    } catch {
-      setState({ key, rows: [] })
-    }
-  }, [enabled, upn, key])
+  const load = useCallback(
+    async ({ useMemo: fromMemo = false } = {}) => {
+      if (!enabled || !upn || !key) return
+      // 10 dk bellek (`authzMemo`): Çözümler ve Profil › Erişim her açılışta çağırıyordu.
+      const kept = fromMemo ? recall("mine", key, AUTHZ_MEMO.mine) : undefined
+      if (kept) {
+        setState((s) => (s.key === key && s.rows === kept ? s : { key, rows: kept }))
+        return
+      }
+      try {
+        await ensureMsalInitialized()
+        const list = await fetchMyOpenRequests(upn)
+        remember("mine", key, list)
+        setState({ key, rows: list })
+      } catch {
+        setState({ key, rows: [] })
+      }
+    },
+    [enabled, upn, key],
+  )
 
   useEffect(() => {
     let cancelled = false
     ;(async () => {
       if (cancelled) return
-      await load()
+      await load({ useMemo: true })
     })()
     return () => {
       cancelled = true
@@ -311,6 +348,8 @@ export function useMyPendingRequests(enabled) {
         userNote: "",
         adminNote: "",
       }
+      // Yeni talep: bellekteki liste eskidi, bir sonraki açılış sorsun.
+      forget("mine")
       setState((s) => {
         const next = (s.key === key ? (s.rows ?? []) : []).filter(
           (r) => catalogNameKey(r.app) !== catalogNameKey(app),
@@ -321,7 +360,8 @@ export function useMyPendingRequests(enabled) {
     [key, upn],
   )
 
-  return { isPending, getRequest, markPending, refresh: load }
+  const refresh = useCallback(() => load(), [load])
+  return { isPending, getRequest, markPending, refresh }
 }
 
 /**
@@ -368,11 +408,21 @@ export function useOpenRequestCount() {
 
   useEffect(() => {
     if (isAdmin !== true) return undefined
+    // Telefonda kenar çubuğu her açılışta yeniden kuruluyor: aynı sayı 60 sn içinde yeniden sorulmaz.
+    // Onay/silme sayacı artırır (`bumpRequestCount`), anahtar değişir, yeniden sorulur.
+    const memoKey = `${activeUpn()}|${nonce}`
+    const kept = recall("count", memoKey, AUTHZ_MEMO.count)
+    if (kept !== undefined) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setCount(kept)
+      return undefined
+    }
     let cancelled = false
     ;(async () => {
       try {
         await ensureMsalInitialized()
         const n = await countOpenRequests()
+        remember("count", memoKey, n)
         if (!cancelled) setCount(n)
       } catch {
         if (!cancelled) setCount(0)

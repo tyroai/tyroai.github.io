@@ -36,6 +36,7 @@ export function MailCompose({
   cc,
   onCc,
   suggestions,
+  employees = null,
   subject,
   onSubject,
   body,
@@ -142,6 +143,7 @@ export function MailCompose({
               value={to}
               onChange={onTo}
               suggestions={suggestions}
+              employees={employees}
               placeholder={t("files.mailToPlaceholder")}
               action={ccButton}
             />
@@ -160,6 +162,7 @@ export function MailCompose({
                 value={cc}
                 onChange={onCc}
                 suggestions={suggestions}
+                employees={employees}
                 placeholder={t("files.mailCcPlaceholder")}
               />
             </div>

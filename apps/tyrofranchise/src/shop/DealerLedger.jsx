@@ -1,8 +1,8 @@
 // Bayi defteri: aynı bayiler satır satır; Excel'e iner.
 import { useMemo, useState } from "react"
 import Download01Icon from "@hugeicons/core-free-icons/Download01Icon"
-import { Button, curve, day, Delta, downloadXlsx, Find, Ledger, Meter, num, pct, toast } from "@tyro/ui"
-import { dateOf, MOODS, openDealer, pulse, TIERS } from "@/state/index.js"
+import { Button, curve, day, Delta, downloadXlsx, Find, iso, Ledger, Meter, num, pct, toast } from "@tyro/ui"
+import { dateOf, MOODS, openDealer, pulse, seek, TIERS, TODAY } from "@/state/index.js"
 import { houseOf } from "./house.js"
 import { Shop, ShopDefs } from "./Shop.jsx"
 
@@ -20,14 +20,17 @@ const COLS = [
   { key: "seen", title: "Son ziyaret", right: true, render: (d) => (d.seen == null ? "–" : `${d.seen} gün`) },
   { key: "contract", title: "Sözleşme", right: true, render: (d) => <span className={d.contract <= 60 ? "by-soon" : undefined}>{day(dateOf(d.contract))} {String(dateOf(d.contract).getFullYear()).slice(2)}</span> },
 ]
+const LIRA = '#,##0 "₺"', PCT = "0.0%"
+const SHEET = [{ title: "Bayi", key: "name", width: 18 }, { title: "Şehir", key: "city", width: 14 }, { title: "Bölge", key: "region", width: 20 }, { title: "Kademe", key: "tier", width: 10 }, { title: "Işık", key: "score", width: 8 }, { title: "Canlı abonelik", key: "live", width: 15 }, { title: "Büyüme (90 gün)", key: "growth", width: 16, format: PCT }, { title: "Yenileme oranı", key: "breath", width: 15, format: PCT }, { title: "Yeni (90 gün)", key: "fresh90", width: 14 }, { title: "Hedef", key: "target", width: 8 }, { title: "Yıllık ciro", key: "arr", width: 14, format: LIRA }, { title: "Son ziyaret (gün)", key: "seen", width: 17 }, { title: "Sözleşme bitişi", get: (d) => iso(dateOf(d.contract)), width: 16 }, { title: "Temsilci", key: "repName", width: 18 }]
 export function DealerLedger({ list, hero, open, order }) {
   const [q, setQ] = useState(""), start = useMemo(() => ({ boy: ["live", -1], isik: ["score", -1], ziyaret: ["seen", -1], bolge: ["name", 1] })[order.id], [order])
-  const save = () => { downloadXlsx("bayiler", [{ name: "Bayiler", columns: [["name", "Bayi"], ["city", "Şehir"], ["region", "Bölge"], ["tier", "Kademe"], ["score", "Puan"], ["live", "Canlı abonelik"], ["growth", "Büyüme"], ["breath", "Yenileme oranı"], ["fresh90", "Yeni (90 gün)"], ["target", "Hedef"], ["arr", "Yıllık ciro"], ["seen", "Son ziyaret (gün)"], ["contract", "Sözleşme (gün)"], ["repName", "Temsilci"]].map(([key, title]) => ({ key, title })), rows: list }]); toast(`${list.length} bayi indirildi`) }
+  const rows = useMemo(() => seek(list, q, (d) => [d.name, d.city, d.district, d.region, d.owner, d.tier, d.repName, MOODS[d.mood].label]), [list, q])
+  const save = () => { downloadXlsx(`bayiler-${iso(TODAY)}`, [{ name: "Bayiler", columns: SHEET, rows }]); toast(`${rows.length} bayi indirildi`) }
   return (
     <div className="ty-page by-book">
       <ShopDefs />
       <div className="by-book-top">{hero}<span className="ty-gap" /><Find value={q} onChange={setQ} style={{ width: "12rem" }} /><Button kind="soft" icon={Download01Icon} tip="Excel indir" onClick={save} /></div>
-      <Ledger columns={COLS} rows={list} find={q} sortBy={start} picked={open} onPick={(d) => openDealer(d.id)} label="Bayi defteri" />
+      <Ledger columns={COLS} rows={rows} empty="Böyle bir bayi yok" sortBy={start} picked={open} onPick={(d) => openDealer(d.id)} label="Bayi defteri" />
     </div>
   )
 }

@@ -163,6 +163,7 @@ export const BOARDS = {
     // gösterir, `myspace/shelf/HomeCommand`).
     tour: {
       "tyro-welcome": "welcome",
+      "tyro-kadran": "kadran",
     },
   },
 }

@@ -16,26 +16,37 @@ const notify = () => {
   for (const fn of watchers) fn()
 }
 
+// Okunamayan cevap (izin yok, hata) bu kadar hatırlanır: kart her açılışta aynı hatayı yeniden
+// istemesin. Kartın Yenile'si yeni anahtarla (`useWidgetData` sayacı) bunu atlar.
+const FAIL_MS = 90_000
+
 export function cached(key, ttl, load) {
   const hit = cache.get(key)
   if (hit?.promise) return hit.promise
-  if (hit && Date.now() - hit.at < ttl) return Promise.resolve(hit.value)
+  if (hit?.failed && Date.now() - hit.at < FAIL_MS) return Promise.resolve(hit.value)
+  if (hit && !hit.failed && Date.now() - hit.at < ttl) return Promise.resolve(hit.value)
   const gen = generation
   const promise = load().then(
     (value) => {
       if (gen !== generation) return value
       if (value?.status === STATUS.ready) cache.set(key, { at: Date.now(), value })
-      else cache.delete(key)
+      else cache.set(key, { at: Date.now(), value, failed: true })
       notify()
       return value
     },
     () => {
-      if (gen === generation) cache.delete(key)
-      return { status: STATUS.error }
+      const value = { status: STATUS.error }
+      if (gen === generation) cache.set(key, { at: Date.now(), value, failed: true })
+      return value
     },
   )
   cache.set(key, { ...hit, promise })
   return promise
+}
+
+/** Yenile: bu anahtarın okuması (ve hatası) unutulur, bir sonraki `cached` kaynağa sorar. */
+export function forgetWidget(key) {
+  cache.delete(key)
 }
 
 export function clearWidgetCache() {
@@ -52,7 +63,8 @@ onSessionClear(clearWidgetCache)
 export function peekWidget(prefix) {
   let best = null
   for (const [key, hit] of cache) {
-    if (key.startsWith(prefix) && hit.value && (!best || hit.at > best.at)) best = hit
+    if (key.startsWith(prefix) && hit.value && !hit.failed && (!best || hit.at > best.at))
+      best = hit
   }
   return best?.value ?? null
 }
@@ -68,7 +80,8 @@ export function watchWidgetCache(fn) {
  */
 export function updateWidget(prefix, fn) {
   for (const [key, hit] of cache) {
-    if (key.startsWith(prefix) && hit.value) cache.set(key, { ...hit, value: fn(hit.value) })
+    if (key.startsWith(prefix) && hit.value && !hit.failed)
+      cache.set(key, { ...hit, value: fn(hit.value) })
   }
   notify()
 }

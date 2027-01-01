@@ -42,8 +42,9 @@ const activeAccount = () =>
   msalInstance.getActiveAccount() ?? msalInstance.getAllAccounts()[0] ?? null
 
 /**
- * MASRAF FORMU: kişi ve Entra yöneticisi tek Graph isteğinde — Self Servis'in kaynağı (profil
- * Graph'tan, yönetici `/me/manager`; burada form başkasınınki olabildiği için `/users/{upn}`).
+ * MASRAF FORMU: kişi ve Entra yöneticisi tek Graph isteğinde (form başkasınınki olabildiği için
+ * `/users/{upn}`). Formdaki yönetici ERP'den gelir; Entra'nınki yalnız aynı kişiyse tamamlar ya da
+ * ERP'de yönetici yoksa eklenir (`fillExpenseForm`).
  * `User.Read.All` sessiz (yeni izin yok); genişletilmiş seçim reddedilirse temel seçimle bir kez
  * daha. Sorulamazsa null: ERP'nin değerleri kalır.
  */
@@ -62,7 +63,6 @@ async function fetchFormPeople(account, upn) {
   return {
     employee: formPersonFromGraph(res.data),
     manager: formPersonFromGraph(res.data?.manager),
-    noManager: !res.data?.manager,
   }
 }
 

@@ -41,10 +41,16 @@ export const TOURS = {
   home: {
     version: 5,
     steps: [
+      // Kadran düzeninde karşılama kartı ve brifing yok: adım kadran kartını anlatır.
       {
         id: "start",
-        targets: ["welcome", ["brief", "widget:brief"]],
-        items: ["item1", "item2", "item3"],
+        targets: [
+          ["welcome", "kadran"],
+          ["brief", "widget:brief"],
+        ],
+        items: [1, 2, 3].map(
+          (n) => (shown) => (shown.includes("kadran") ? `kadran${n}` : `item${n}`),
+        ),
       },
       // Sahne seçicisi (Sahneler düzeni): turu görmüş olana yalnız bu adım bir kez daha.
       { id: "scenes", since: 5, targets: ["scenes"], items: ["item1", "item2", "item3"] },

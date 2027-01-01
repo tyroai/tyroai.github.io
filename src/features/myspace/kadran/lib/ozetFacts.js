@@ -13,7 +13,8 @@ export function ozetFacts(model, now, scrubbing) {
   const focus = fut.filter((x) => x.kind === "focus")
   const tasks = items.filter((x) => x.kind === "task" && !x.done)
   const night = items.filter((x) => x.after && x.start > now)
-  const eod = now >= model.work.end && !scrubbing
+  // Hafta sonu gün "bitmiş" sayılır: Özet sıradaki iş gününü anlatır.
+  const eod = (model.weekend || now >= model.work.end) && !scrubbing
   // Yanıtlanmamış davet "tamamladın"a sayılmaz.
   const doneMeets = items.filter((x) => x.kind === "meet" && !x.invite && x.end <= now)
   const arcs = items.filter((x) => x.kind !== "task" && !x.prop && x.end > now)

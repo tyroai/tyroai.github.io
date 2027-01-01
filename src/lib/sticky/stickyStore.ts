@@ -27,7 +27,7 @@ export interface StickyState {
 }
 
 const COLORS_KEY = "tyro-widgets-sticky-v1"
-const STALE_MS = 5 * 60_000
+const STALE_MS = 15 * 60_000
 
 let state: StickyState = { status: "idle", notes: [] }
 let loadedAt = 0
@@ -117,7 +117,7 @@ interface Ctx {
 }
 const isFake = (ctx: Ctx) => fake() && (!ctx.account || Boolean(worstMode()))
 
-/** Listeyi yükler; `force` olmadan 5 dk tazeyse dokunmaz. */
+/** Listeyi yükler; `force` olmadan 15 dk tazeyse dokunmaz. */
 export function loadStickyNotes(ctx: Ctx, force = false): Promise<void> {
   owner = ctx.account?.homeAccountId ?? null
   if (!force && state.status === STATUS.ready && Date.now() - loadedAt < STALE_MS)

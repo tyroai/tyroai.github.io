@@ -2,7 +2,7 @@
 // göre üretilir; sektör setinden bağımsızdır (aynı kişi, aynı İK kaydı).
 import { PERSONA } from "../persona.js"
 import { COLLEAGUES, EVERYONE, MANAGER, REPORTS, byMail, reportsOf } from "../org.js"
-import { addDays, dvDate, isoWeekday, seeded, startOfDay, ymd } from "../time.js"
+import { addDays, dvDate, isoWeekday, seeded, startOfDay, thisYearDay, ymd } from "../time.js"
 
 export const FV = "@OData.Community.Display.V1.FormattedValue"
 export const MY_PN = "100245"
@@ -164,26 +164,30 @@ export function peerLeaves(now = new Date()) {
   })
 }
 
-/** Masraf satırları ve başlıkları (dört rapor). */
+/** Masraf satırları ve başlıkları; HRMS-062338 Onaylarım'da "sana geri döndü" (`approvals.js`). */
 export function expenses(now = new Date()) {
   const today = startOfDay(now)
+  // Onay bekleyen kayıt hep bu yılda (`thisYearDay`).
+  const on = (no, n) => dvDate(no === "HRMS-062344" ? thisYearDay(today, n) : addDays(today, n))
   const lines = (no, d0, items) =>
-    items.map(([cost, amount, text], i) => ({
+    items.map(([cost, amount, text, vendor], i) => ({
       mserp_expnumber: no,
       mserp_employeexpensetrans_recid: 5637100000 + Number(no.slice(-4)) * 10 + i,
-      mserp_transdate: dvDate(addDays(today, d0 + i)),
+      mserp_transdate: on(no, d0 + i),
       mserp_costtype: cost,
       mserp_amount: amount,
       mserp_currency: "TRY",
       mserp_explanation: text,
       mserp_referencedataareaid: "TYTC",
-      mserp_companyname: PERSONA.companyName,
+      mserp_companyname: vendor,
+      mserp_trydocumentnumber: `F-${String(Number(no.slice(-4)) * 3 + i * 17).padStart(5, "0")}`,
+      mserp_numberofpeople: /yemek|Ağırlama/.test(cost) ? "4" : "1",
     }))
   const header = (no, d0, status, label, text) => ({
     mserp_expnumber: no,
     mserp_workflowstatus: status,
     [`mserp_workflowstatus${FV}`]: label,
-    mserp_transdate: dvDate(addDays(today, d0)),
+    mserp_transdate: on(no, d0),
     mserp_explanation: text,
     mserp_sourcecompanyid: "TYTC",
     mserp_targetcompanyid: "TYTC",
@@ -191,29 +195,33 @@ export function expenses(now = new Date()) {
   return {
     lines: [
       ...lines("HRMS-062187", -96, [
-        ["y.dışı konaklama", 9420, "Dubai bayi toplantısı, 3 gece konaklama"],
-        ["y.dışı ulaşım", 3150, "Uçak bileti (İstanbul–Dubai)"],
-        ["y.dışı yemek", 1860, "Müşteri akşam yemekleri"],
-        ["y.dışı götürü giderler", 1200, "Yurtdışı harcırah"],
+        ["y.dışı konaklama", 9420, "Dubai bayi toplantısı, 3 gece konaklama", "Marina Palm Otel"],
+        ["y.dışı ulaşım", 3150, "Uçak bileti (İstanbul–Dubai)", "Mavi Rota Havayolu"],
+        ["y.dışı yemek", 1860, "Müşteri akşam yemekleri", "Al Bahar Restoran"],
+        ["y.dışı götürü giderler", 1200, "Yurtdışı harcırah", ""],
       ]),
       ...lines("HRMS-062256", -58, [
-        ["y.içi konaklama", 3300, "İzmir müşteri eğitimi, 2 gece"],
-        ["y.içi ulaşım", 780, "Havalimanı ve şehir içi ulaşım"],
-        ["y.içi yemek", 920, "Eğitim günü yemekleri"],
+        ["y.içi konaklama", 3300, "İzmir müşteri eğitimi, 2 gece", "Kordon Palas Otel"],
+        ["y.içi ulaşım", 780, "Havalimanı ve şehir içi ulaşım", "Ege Transfer"],
+        ["y.içi yemek", 920, "Eğitim günü yemekleri", "Alsancak Sofrası"],
       ]),
       ...lines("HRMS-062301", -34, [
-        ["y.içi konaklama", 2850, "Ankara bayi toplantısı, 1 gece konaklama"],
-        ["y.içi ulaşım", 420, "Havalimanı transferi"],
-        ["y.içi yemek", 640, "Müşteri öğle yemeği"],
+        ["y.içi konaklama", 2850, "Ankara bayi toplantısı, 1 gece konaklama", "Başkent Konak Otel"],
+        ["y.içi ulaşım", 420, "Havalimanı transferi", "Başkent Transfer"],
+        ["y.içi yemek", 640, "Müşteri öğle yemeği", "Tunalı Lokantası"],
       ]),
       ...lines("HRMS-062318", -22, [
-        ["Ağırlama ve Konaklama Gid.", 2400, "Sektör fuarı müşteri ağırlama"],
-        ["Matbaa Giderleri", 1350, "Fuar broşür ve katalog baskısı"],
-        ["y.içi ulaşım", 560, "Fuar alanı ulaşım"],
+        ["Ağırlama ve Konaklama Gid.", 2400, "Sektör fuarı müşteri ağırlama", "Fuar Kafe"],
+        ["Matbaa Giderleri", 1350, "Fuar broşür ve katalog baskısı", "Renk Matbaa"],
+        ["y.içi ulaşım", 560, "Fuar alanı ulaşım", "Şehir Taksi"],
+      ]),
+      ...lines("HRMS-062338", -14, [
+        ["y.içi yemek", 860, "Ekip çalışması yemeği", "Kozahan Sofrası"],
+        ["y.içi ulaşım", 340, "Şehir içi ulaşım", "Bursa Taksi"],
       ]),
       ...lines("HRMS-062344", -9, [
-        ["y.içi yemek", 1180, "Kanal ortağı çalışma yemeği"],
-        ["Taşıt Akaryakıt Gid.", 760, "Müşteri ziyareti yakıt"],
+        ["y.içi yemek", 1180, "Kanal ortağı çalışma yemeği", "Kalamış Balıkçısı"],
+        ["Taşıt Akaryakıt Gid.", 760, "Müşteri ziyareti yakıt", "Yolüstü Akaryakıt"],
       ]),
     ],
     headers: [
@@ -221,6 +229,7 @@ export function expenses(now = new Date()) {
       header("HRMS-062256", -58, 200000003, "Approved", "İzmir müşteri eğitimi"),
       header("HRMS-062301", -33, 200000003, "Approved", "Ankara bayi ziyareti"),
       header("HRMS-062318", -22, 200000004, "Processed for payment", "Sektör fuarı"),
+      header("HRMS-062338", -14, 200000005, "Returned", "Bursa ekip çalışması"),
       header("HRMS-062344", -8, 200000001, "Pending approval", "Kanal ortağı görüşmeleri"),
     ],
   }
@@ -230,7 +239,7 @@ export function advances(now = new Date()) {
   const today = startOfDay(now)
   const adv = (no, d0, purpose, loc, amount, note, status, label) => ({
     mserp_cashadvancenumber: no,
-    mserp_requesteddate: dvDate(addDays(today, d0)),
+    mserp_requesteddate: dvDate(status === 200000001 ? thisYearDay(today, d0) : addDays(today, d0)),
     mserp_purpose: purpose,
     mserp_location: loc,
     mserp_requestedamount: amount,

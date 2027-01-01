@@ -24,12 +24,14 @@ import { onNotificationAction } from "@/lib/notify/browserNotify"
 import { requestOpenChat } from "@/lib/chatBus"
 import { startRestMode } from "@/lib/restMode"
 import { applyCacheMigration } from "@/lib/cacheMigration"
+import { applyDensity } from "@/lib/density"
 import { isMsalOwnedWindow, runMsalRedirectBridge } from "@/lib/msalRedirectBridge"
 import { ThemeProvider } from "@/providers/ThemeProvider"
 import { LocaleProvider } from "@/providers/LocaleProvider"
 import { PaletteProvider } from "@/providers/PaletteProvider"
 import { TooltipProvider } from "@/components/ui/tooltip"
 import { ErrorBoundary } from "@/components/common/ErrorBoundary"
+import { watchUncaughtErrors } from "@/lib/clientErrors"
 import { chosenLocale, loadDictionary } from "@/lib/i18nDictionaries"
 // Kurulum isteği açılışta bir kez gelir: erken yakalansın (menü sonra açılsa da).
 import "@/lib/pwaInstall"
@@ -58,6 +60,9 @@ if (isMsalOwnedWindow()) {
   // Copilot `bot` table fetch left in the config cache. See the module — the
   // fetch is gone, but its output would otherwise keep rendering from cache.
   applyCacheMigration()
+
+  // Yoğunluk (Profil › Görünüm) ilk çizimden önce: sayfa açılışta bir kademe zıplamasın.
+  applyDensity()
 
   // Answer-notification buttons. A service-worker notification has no default
   // click behaviour: notify-sw.js focuses this tab and posts the chosen action
@@ -90,6 +95,8 @@ if (isMsalOwnedWindow()) {
   // Tahmin edilen parça (uygulama ya da giriş) MSAL açılışıyla paralel inmeye başlar;
   // derlemede index.html'deki satır içi ipucu bunu HTML okunurken zaten başlatmış olur.
   warmBootChunk({ signedIn: readDevAuthBypass() })
+  // Yakalanmamış hatalar hata kaydına (Güvenlik › Hata kaydı).
+  watchUncaughtErrors()
   const start = () => dictionaryReady.then(renderApp)
 
   let rendered = false

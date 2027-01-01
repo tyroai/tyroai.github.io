@@ -1,10 +1,11 @@
 import { graphGet, STATUS } from "@/lib/graph"
+import { loadErpTeam } from "@/lib/erpTeam"
 import { readSnapshot, writeSnapshot } from "@/lib/snapshot"
 import { onSessionClear } from "@/lib/sessionCache"
 
 /**
  * "Çevrem": kişinin EKİBİ (yöneticisi, aynı yöneticiye bağlı olanlar, ona
- * bağlı olanlar) ve DEPARTMANI (dizindeki `department` alanı aynı olanlar).
+ * bağlı olanlar; ERP'den, `lib/erpTeam`) ve DEPARTMANI (dizindeki `department` alanı aynı olanlar).
  * Kutlamalarda yakın çevreyi öne çıkarmak için — Anasayfa'nın yardım kartı
  * ve özel günler paneli.
  *
@@ -49,8 +50,14 @@ const odataString = (s) => String(s).replace(/'/g, "''")
 const EMPTY = { status: STATUS.ready, users: [] }
 
 export async function fetchMyCircle(instance, account) {
-  const me = await graphGet(instance, account, { path: ME, scopes: SCOPES })
+  const [me, erp] = await Promise.all([
+    graphGet(instance, account, { path: ME, scopes: SCOPES }),
+    loadErpTeam(instance, account),
+  ])
   if (me.status !== STATUS.ready) return { status: me.status }
+  // ERP okunamadıysa vurgulama bugünlük yapılmaz (eski ekip vurgulanmasın), sonra yeniden sorulur.
+  if (erp.source === "erp" && erp.status !== STATUS.ready) return { status: erp.status }
+  const entra = erp.source === "none"
   const department = String(me.data?.department ?? "").trim() || null
   const manager = me.data?.manager ?? null
   const [dept, peers, reports] = await Promise.all([
@@ -63,14 +70,14 @@ export async function fetchMyCircle(instance, account) {
           { ConsistencyLevel: "eventual" },
         )
       : EMPTY,
-    manager?.id
+    entra && manager?.id
       ? collect(instance, account, `/users/${encodeURIComponent(manager.id)}/directReports?${ADDR}`)
       : EMPTY,
-    collect(instance, account, `/me/directReports?${ADDR}`),
+    entra ? collect(instance, account, `/me/directReports?${ADDR}`) : EMPTY,
   ])
   const self = new Set(addressesOf(me.data))
   const team = new Set([
-    ...addressesOf(manager),
+    ...(entra ? addressesOf(manager) : erp.people.flatMap((p) => [p.address, p.upn])),
     ...peers.users.flatMap(addressesOf),
     ...reports.users.flatMap(addressesOf),
   ])

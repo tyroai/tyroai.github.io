@@ -176,7 +176,7 @@ export default function PresentMode() {
                 aria-current={k === i ? "step" : undefined}
                 aria-label={rt(s.label)}
                 className={cn(
-                  "h-2 rounded-full transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40",
+                  "h-2 rounded-full transition-[width,background-color] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40",
                   k === i ? "w-6 bg-brand" : "w-2 bg-foreground/25 hover:bg-foreground/40",
                 )}
               />

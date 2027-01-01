@@ -12,6 +12,7 @@ import { causeNote } from "@/lib/causeText"
 import { notify } from "@/lib/notify"
 import { cn, safeExternalUrl } from "@/lib/utils"
 import { duplicateOf, filterItems, isShown, KIND, moveIds, statusCounts } from "./catalogLogic"
+import { isRename, moveAppGrants } from "./appRename"
 import { CatalogList } from "./CatalogList"
 import { CatalogToolbar } from "./CatalogToolbar"
 import { ListMessage, SkeletonRows } from "./CatalogStates"
@@ -67,10 +68,12 @@ export function CatalogKind({ kind, phone, inView = true }) {
   }
 
   async function save(saved) {
+    const before = saved.id ? items.find((x) => x.id === saved.id)?.name : null
     try {
       const stored = await config[def.upsert](saved)
       notify.success(t("settings.toast.saved").replace("{name}", saved.name))
       closePanel()
+      if (isRename(before, saved.name)) void carryGrants(before, saved.name)
       // Yeni kayıt sona düşer: bir an belirsin (kimlik sağlayıcının verdiği, sunucununki).
       if (!saved.id && stored?.id) {
         setFlashId(stored.id)
@@ -84,6 +87,19 @@ export function CatalogKind({ kind, phone, inView = true }) {
         description: causeNote(t, "dataverse", err),
       })
       return false
+    }
+  }
+
+  // Yetkiler uygulamayı adıyla tutar: ad değişince kişiler ve talepler yeni ada taşınır.
+  async function carryGrants(from, to) {
+    try {
+      const { people } = await moveAppGrants(from, to)
+      if (people) notify.success(t("settings.catalog.toast.grantsMoved", { name: to, people }))
+    } catch (err) {
+      notify.error(t("settings.catalog.toast.grantsError", { from, to }), {
+        description: causeNote(t, "dataverse", err),
+        action: { label: t("settings.catalog.toast.retry"), onClick: () => carryGrants(from, to) },
+      })
     }
   }
 

@@ -62,7 +62,7 @@ export function ErpTaskList({ progress, live }) {
                   task.status === "pending" && "text-muted-foreground",
                 )}
               >
-                {t(`selfService.erp.task.${task.id}`)}
+                {t(`selfService.erp.task.${task.label ?? task.id}`)}
               </span>
               {task.total > 1 && task.status === "active" && (
                 <span className="mt-1.5 block h-1 overflow-hidden rounded-full bg-foreground/10">

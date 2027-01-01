@@ -11,6 +11,7 @@ import {
   parseForecast,
 } from "@/lib/weather"
 import { onSessionClear } from "@/lib/sessionCache"
+import { isAsleep, onWake } from "@/lib/sleepMode"
 
 /**
  * Hava durumu — konum + tahmin (gerekçeler `lib/weather.js`te).
@@ -172,29 +173,29 @@ export function useWeather({ enabled = true } = {}) {
   }, [locale, nonce, on])
 
   // Sayfa açık ve GÖRÜNÜR kaldıkça "şimdi" ilerlesin: tahminin şimdisi bitince bir
-  // kez tazele (en geç bir saat). Gizli sekmede tetiklenmez — dönüşte aşağıdaki
-  // `visibilitychange` zaten soruyor. Uçuştaki tur paylaşıldığı için iki tüketici
+  // kez tazele (en geç bir saat). Uykuda tetiklenmez (`lib/sleepMode`: sekme gizli ya da 15 dk
+  // dokunulmadı) — uyanınca aşağıdaki `onWake` soruyor. Uçuştaki tur paylaşıldığı için iki tüketici
   // iki istek atmaz.
   const currentAt = state.status === "ready" ? state.forecast.current.at.getTime() : 0
   useEffect(() => {
     if (!on || !currentAt) return undefined
     const id = setTimeout(
       () => {
-        if (document.visibilityState === "visible" && !fresh(locale)) setNonce((n) => n + 1)
+        if (!isAsleep() && !fresh(locale)) setNonce((n) => n + 1)
       },
       Math.max(0, currentAt + HOUR - Date.now()) + 15_000,
     )
     return () => clearTimeout(id)
   }, [currentAt, locale, on])
 
-  // Sekmeye dönüşte bayatsa tazele (sayfa gün boyu açık kalabiliyor).
+  // Uyanınca bayatsa tazele (sayfa gün boyu açık kalabiliyor).
   useEffect(() => {
     if (!on) return undefined
     const onVisible = () => {
       if (document.visibilityState === "visible" && !fresh(locale)) setNonce((n) => n + 1)
     }
-    document.addEventListener("visibilitychange", onVisible)
-    return () => document.removeEventListener("visibilitychange", onVisible)
+    // Uyanınca (sekmeye dönüş ya da 15 dk boşluktan sonra ilk dokunuş): `lib/sleepMode`.
+    return onWake(onVisible)
   }, [locale, on])
 
   // Hava alınamadıysa kartın "Yeniden dene"si: aynı zincir baştan.

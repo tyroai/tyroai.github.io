@@ -3,14 +3,14 @@
  * tamamlar — saf, testli.
  *
  * HR MCP formu ERP'den basar (bölüm = masraf merkezinin adı, yönetici = ERP pozisyon
- * hiyerarşisi). Self Servis'in masraf formu ise kişiyi Graph profilinden, yöneticiyi Entra'dan
- * alır; iki ekran aynı kişiyi ve aynı yöneticiyi basmalı. Hücreler `data-f="emp-…"` /
+ * hiyerarşisi). Self Servis'in masraf formu da yöneticiyi ERP'den alır (`lib/erpManager`), kişi
+ * bilgisini Graph profilinden; iki ekran aynı kişiyi ve aynı yöneticiyi basmalı. Hücreler `data-f="emp-…"` /
  * `data-f="mgr-…"` ile işaretli (`expenseFormSheet.js` ve HR MCP `services/expense_form.py`
  * aynı biçimi basar; anahtarlar SÖZLEŞME).
  *
- * Kural: kişinin boş Graph değeri ERP'ninkini ezmez (aynı kişi). Yönetici ise Graph'ta başka
- * biri olabilir: o zaman ERP yöneticisinin değerleri onun yanında kalmasın diye bilinmeyen alan
- * "—" olur. Graph yönetici yok diyorsa (Self Servis'te kutu çizilmez) yönetici kutusu kalkar.
+ * Kural: kişinin boş Graph değeri ERP'ninkini ezmez (aynı kişi). Yöneticinin KİM olduğunu ERP
+ * söyler: Entra geç güncelleniyor, işten ayrılan yönetici orada kalabiliyor. Graph'taki yönetici
+ * aynı kişiyse yazımı ve bölümü tamamlanır, başka biriyse ERP'nin kutusuna dokunulmaz.
  * ERP'de yönetici yoksa HR MCP kutuyu hiç basmaz; Graph'ta yönetici varsa kutu Self Servis'teki
  * gibi eklenir (çalışan kutusunun aynı biçimi, başlığı "Bağlı Olduğu Kişi").
  */
@@ -26,8 +26,6 @@ export interface ExpenseFill {
   employee?: FormPerson | null
   /** Graph'ın yöneticisi; `null` = sorulamadı (ERP'ninki kalır). */
   manager?: FormPerson | null
-  /** Graph kesin olarak "yönetici yok" dedi. */
-  noManager?: boolean
 }
 
 const KEYS = ["name", "personnel", "department", "position"] as const
@@ -90,12 +88,8 @@ const fold = (v: string) =>
     .replace(/\s+/g, " ")
     .trim()
 
-// Yönetici kutusu: içinde `mgr-name` hücresi olan bölüm (bölümler iç içe değil).
+// Kişi kutusu (bölümler iç içe değil).
 const BOX_RE = /<section class="box"><h2>[^<]*<\/h2>(?:(?!<\/section>)[\s\S])*<\/section>/g
-
-function dropManagerBox(html: string): string {
-  return html.replace(BOX_RE, (box) => (box.includes('data-f="mgr-name"') ? "" : box))
-}
 
 // `expenseFormSheet.js` › `renderExpenseForm`: yönetici kutusunun başlığı.
 const MANAGER_HEADING = "Bağlı Olduğu Kişi"
@@ -130,16 +124,14 @@ export function fillExpenseForm(html: string, fill: ExpenseFill = {}): string {
     const value = text(employee[key])
     if (value) out = setCell(out, `emp-${key}`, value)
   }
-  if (fill.noManager) return dropManagerBox(out)
   const manager = fill.manager
   if (!manager || !text(manager.name)) return out
+  const known = expenseFormValue(out, "mgr-name")
+  if (known && fold(known) !== fold(text(manager.name))) return out
   out = addManagerBox(out)
-  if (!out.includes('data-f="mgr-name"')) return out
-  const same = fold(expenseFormValue(out, "mgr-name")) === fold(text(manager.name))
   for (const key of KEYS) {
     const value = text(manager[key])
     if (value) out = setCell(out, `mgr-${key}`, value)
-    else if (!same) out = setCell(out, `mgr-${key}`, DASH)
   }
   return out
 }

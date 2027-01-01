@@ -13,7 +13,9 @@ import { LinesPane } from "./LinesPane"
 import { ProgressCard } from "./ProgressCard"
 import { headOf, splitFacts } from "./headOf"
 import { RecordHead } from "./RecordHead"
+import { RecordHistory } from "./RecordHistory"
 import { leaveProgress, processProgress } from "./progressModel"
+import { WaitingOn } from "./WaitingOn"
 import { WindowBar } from "./WindowBar"
 import "./recordWindow.css"
 import "./recordWindowBody.css"
@@ -115,7 +117,7 @@ function infoRows(record, used, t, locale) {
 
 /**
  * Kaydın içi (pencerede ve telefon çekmecesinde aynı): başlık (simge, ad, etiketler, sahibi),
- * ilerleme kartı (izinde takvim, masraf ve avansta onay süreci) ve ayrıntılar. Masrafta iki sütun:
+ * ilerleme kartı (izinde takvim, masraf ve avansta onay süreci), ayrıntılar ve iş akışı geçmişi. Masrafta iki sütun:
  * solda süreç ve rapor bilgileri, sağda kalemler (`LinesPane`); dar ekranda alt alta.
  */
 export function RecordContent({ record, facet, person }) {
@@ -140,7 +142,19 @@ export function RecordContent({ record, facet, person }) {
     flow && record.status && statusText(record.status, t) !== record.status
       ? record.status
       : undefined
-  const progress = card && <ProgressCard {...card} liveTitle={erp} liveNote={flow ? note : null} />
+  // İncelemedeki kayıtta onay kimde: süreç kartında adımın altında, izinde (kart takvim) kartın üstünde.
+  const waiting = category === "pending" && record.id ? <WaitingOn record={record} /> : null
+  // Gönderilmemiş kaydın iş akışı yok.
+  const history =
+    category !== "draft" && record.id ? <RecordHistory key={record.id} record={record} /> : null
+  const progress = card && (
+    <ProgressCard
+      {...card}
+      liveTitle={erp}
+      liveNote={flow ? note : null}
+      waiting={flow ? waiting : null}
+    />
+  )
   return (
     <>
       <RecordHead
@@ -155,13 +169,16 @@ export function RecordContent({ record, facet, person }) {
           <div className="rw-col">
             {progress}
             {details}
+            {history}
           </div>
           <LinesPane record={record} facet={facet} />
         </div>
       ) : (
         <>
+          {!flow && waiting}
           {progress}
           {details}
+          {history}
         </>
       )}
     </>

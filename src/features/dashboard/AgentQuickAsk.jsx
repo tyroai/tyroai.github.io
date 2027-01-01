@@ -123,7 +123,7 @@ export function AgentQuickAsk({ agent, anchor, onClose }) {
         <div
           className={cn(
             "flex items-center gap-2 rounded-xl border border-border/50 bg-[color-mix(in_oklab,var(--muted)_80%,transparent)] px-3 py-2",
-            "transition-all duration-150 focus-within:border-brand-via/40 focus-within:shadow-[0_0_0_2px_color-mix(in_oklab,var(--brand-via)_10%,transparent)]",
+            "transition duration-150 focus-within:border-brand-via/40 focus-within:shadow-[0_0_0_2px_color-mix(in_oklab,var(--brand-via)_10%,transparent)]",
           )}
         >
           <input
@@ -146,7 +146,7 @@ export function AgentQuickAsk({ agent, anchor, onClose }) {
             disabled={!question.trim()}
             aria-label={t("chat.send")}
             className={cn(
-              "grid size-7 shrink-0 place-items-center rounded-lg text-brand-on-ramp shadow-sm transition-all",
+              "grid size-7 shrink-0 place-items-center rounded-lg text-brand-on-ramp shadow-sm transition",
               "bg-gradient-to-br from-brand-from via-brand-via to-brand-to",
               "hover:scale-105 active:scale-95 disabled:pointer-events-none disabled:opacity-30",
             )}

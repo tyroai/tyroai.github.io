@@ -35,6 +35,15 @@ export function requestEdit({ kind, form, formId, receipts = 0 }) {
   listeners.forEach((fn) => fn())
 }
 
+/**
+ * Formu hazır değerlerle düzenlemeye açtırır (Self Servis v2'de taslağın Düzenle'si): `initial`
+ * doğrudan formun başlangıcı (`{ values }` ya da `{ head, rows }`); `target` güncellenecek taslak.
+ */
+export function requestFormEdit({ kind, initial, target }) {
+  pending = { kind, initial, missing: 0, v2: true, target }
+  listeners.forEach((fn) => fn())
+}
+
 /** Bekleyen düzenleme isteği (bir kez alınır) ya da null. */
 export function takeEdit() {
   const out = pending

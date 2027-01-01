@@ -4,6 +4,7 @@ import { ExpenseBody } from "./expense/ExpenseBody"
 import { LeaveForm } from "./LeaveForm"
 import { RequestDataContext } from "./requestData"
 import { RequestNote } from "./RequestNote"
+import { DimensionNote } from "./erp/DimensionNote"
 
 /**
  * Talep formunun gövdesi (pencerede ve çekmecede aynı): başında taslak ya da düzenleme notu
@@ -34,6 +35,7 @@ export function RequestBody({
   balance,
   teamEnabled,
   via = "chat",
+  blocked = null,
 }) {
   return (
     <MotionConfig reducedMotion="user">
@@ -50,6 +52,7 @@ export function RequestBody({
           {step !== "summary" && (
             <RequestNote origin={origin} onRestart={origin?.type === "draft" ? onRestart : null} />
           )}
+          <DimensionNote blocked={blocked} />
           {kind === "expense" ? (
             <ExpenseBody
               form={form}

@@ -1,0 +1,491 @@
+/* tyroTicket sekmeleri. Tek ızgara: tam en · altın oran (1,618 : 1) · eş ikili · üçlü. Aynı sıradaki
+   kartlar aynı boyda. Kap kırılımları dosyanın sonunda. */
+.trp-stack,
+.trp-golden,
+.trp-thirds {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--spacing-cards);
+}
+.trp-stack > .trp-stage {
+  margin-top: 0;
+}
+.trp-card-head {
+  display: flex;
+  min-height: 1.5rem;
+  align-items: center;
+  gap: 0.25rem;
+}
+.trp-row-two {
+  gap: 0.125rem;
+}
+.trp-row-sub,
+.trp-none {
+  font-size: var(--text-footnote);
+  line-height: 1.35;
+  color: var(--trp-soft);
+}
+.trp-none {
+  margin-block: auto;
+  padding-block: 2rem;
+  text-align: center;
+}
+.trp-measures .trp-row {
+  min-height: 2.75rem;
+}
+.trp-progress-numbers[data-tone="good"] b {
+  color: var(--success-ink);
+}
+.trp-progress-numbers[data-tone="watch"] b {
+  color: var(--tone-warn-ink);
+}
+
+/* Karşılaştırma sahnesi */
+.trp-versus {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 1rem;
+}
+.trp-versus .trp-hero-number,
+.trp-open .trp-hero-number {
+  margin-block: 0.25rem 0;
+}
+.trp-versus [data-before] .trp-hero-number {
+  display: inline-flex;
+  margin-inline-end: 0.75rem;
+  font-size: 2.75rem;
+  color: var(--trp-soft);
+}
+.trp-versus p > span {
+  display: block;
+}
+.trp-versus p > .trp-delta {
+  display: inline-flex;
+  vertical-align: 0.5rem;
+}
+.trp-race {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+}
+.trp-race figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+  font-size: var(--text-callout);
+  color: var(--trp-soft);
+}
+.trp-race figcaption b {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--foreground);
+}
+.trp-race figcaption span:last-child {
+  margin-inline-start: auto;
+}
+.trp-race [data-line]::before {
+  display: inline-block;
+  width: 1rem;
+  height: 0;
+  margin-inline-end: 0.375rem;
+  border-top: 2.5px solid var(--trp-on);
+  vertical-align: 0.25em;
+  content: "";
+}
+.trp-race [data-line="before"]::before {
+  border-top: 2px dashed var(--trp-soft);
+}
+.trp-race-plot {
+  position: relative;
+  flex: 1;
+  min-height: 12rem;
+  margin-block: 0.75rem 0.5rem;
+  border-bottom: 1px solid var(--trp-line);
+  touch-action: pan-y;
+}
+.trp-race-plot svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.trp-race-plot svg:dir(rtl) {
+  transform: scaleX(-1);
+}
+.trp-race polyline {
+  fill: none;
+  stroke: var(--trp-on);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+.trp-race polyline[data-line="before"] {
+  stroke: var(--trp-soft);
+  stroke-width: 1.75;
+  stroke-dasharray: 5 5;
+}
+.trp-race-plot i {
+  position: absolute;
+  inset-block: 0;
+  width: 1px;
+  background: color-mix(in oklab, var(--foreground) 30%, transparent);
+}
+.trp-race-axis {
+  display: flex;
+  justify-content: space-between;
+  font-size: var(--text-eyebrow);
+  color: var(--trp-soft);
+}
+
+/* Haftalar */
+.trp-weeks {
+  flex: 1;
+  align-items: stretch;
+}
+.trp-weeks .trp-bar-track {
+  height: auto;
+  min-height: 9.5rem;
+  flex: 1;
+}
+.trp-bar[data-ahead] .trp-bar-fill {
+  background: color-mix(in oklab, var(--trp-on) 32%, var(--card));
+}
+.trp-bar[data-part] .trp-bar-fill {
+  background: color-mix(in oklab, var(--trp-on) 45%, var(--card));
+}
+.trp-weeks .trp-bar-month {
+  min-height: 1.2em;
+  white-space: nowrap;
+}
+
+/* Karşılaştırma tablosu */
+.trp-compare table {
+  width: calc(100% + 1rem);
+  margin-inline: -0.5rem;
+  border-collapse: collapse;
+}
+.trp-compare-pick {
+  display: none;
+}
+.trp-compare thead th {
+  padding: 0 0.5rem 0.5rem;
+  font-size: var(--text-footnote);
+  font-weight: 500;
+  text-align: end;
+  color: var(--trp-soft);
+}
+.trp-compare thead th:first-child {
+  padding-inline: 0.5rem;
+  font-size: var(--text-card-title);
+  font-weight: 600;
+  text-align: start;
+  color: var(--foreground);
+}
+.trp-compare thead button {
+  display: inline-flex;
+  min-height: var(--spacing-control-sm);
+  align-items: center;
+  gap: 0.25rem;
+  border-radius: var(--radius-tile);
+  text-align: end;
+}
+.trp-compare thead svg {
+  width: 0.75rem;
+  height: 0.75rem;
+  opacity: 0;
+  transition: transform 180ms var(--trp-ease);
+}
+.trp-compare thead th[aria-sort] {
+  color: var(--foreground);
+}
+.trp-compare thead th[aria-sort] button {
+  font-weight: 600;
+}
+.trp-compare thead th[aria-sort] svg {
+  opacity: 1;
+}
+.trp-compare thead th[aria-sort="ascending"] svg {
+  transform: rotate(180deg);
+}
+.trp-compare tbody tr {
+  cursor: pointer;
+}
+.trp-compare tbody tr + tr > * {
+  border-top: 1px solid var(--trp-line);
+}
+.trp-compare tbody th {
+  width: 38.2%;
+  padding: 0;
+  font-weight: inherit;
+}
+.trp-compare-name {
+  display: flex;
+  min-height: 3.5rem;
+  align-items: center;
+  gap: 0.75rem;
+  border-radius: var(--radius-tile);
+  padding: 0.5rem;
+  text-align: start;
+}
+.trp-compare td {
+  padding: 0.5rem;
+  font-size: var(--text-body);
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+  white-space: nowrap;
+  color: var(--trp-soft);
+}
+.trp-compare td .trp-delta {
+  min-width: 3.5rem;
+  justify-content: center;
+  margin-inline-start: 0.5rem;
+}
+.trp-compare td[data-col="count"] {
+  font-weight: 600;
+  color: var(--foreground);
+}
+@media (hover: hover) {
+  .trp-compare tbody tr:hover > * {
+    background: color-mix(in oklab, var(--foreground) 3.5%, transparent);
+  }
+  .trp-compare thead button:hover {
+    color: var(--foreground);
+  }
+}
+
+/* Isı tablosu */
+.trp-matrix {
+  margin-top: 0.75rem;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  border-radius: var(--radius-tile);
+  scrollbar-width: none;
+}
+.trp-matrix:focus-visible {
+  outline: 2px solid color-mix(in oklab, var(--brand-text) 45%, transparent);
+}
+.trp-matrix table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 2px;
+}
+.trp-matrix thead th {
+  min-width: 2.125rem;
+  padding: 0 0.125rem 0.375rem;
+  font-size: var(--text-eyebrow);
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: 0;
+  vertical-align: bottom;
+  color: var(--trp-soft);
+}
+/* Köşe de sabit: aylar kayarken adların üstüne binmesin. */
+.trp-matrix thead th:first-child {
+  position: sticky;
+  z-index: 2;
+  inset-inline-start: 0;
+  background: var(--card);
+}
+.trp-matrix tbody th {
+  position: sticky;
+  z-index: 1;
+  inset-inline-start: 0;
+  width: 8.5rem;
+  min-width: 7.5rem;
+  background: var(--card);
+  padding: 0;
+  font-weight: 500;
+}
+.trp-matrix tbody th button {
+  min-height: 2.5rem;
+  border-radius: var(--radius-tile);
+  padding-inline: 0 0.5rem;
+  font-size: var(--text-callout);
+  line-height: 1.25;
+  text-align: start;
+}
+.trp-matrix td {
+  border-radius: 6px;
+  background: color-mix(in oklab, var(--trp-on) var(--trp-heat), var(--card));
+  padding: 0;
+  font-size: var(--text-footnote);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+.trp-matrix td > * {
+  display: grid;
+  width: 100%;
+  min-height: 2.5rem;
+  place-items: center;
+  border-radius: 6px;
+}
+@media (hover: hover) {
+  .trp-matrix td button:hover {
+    box-shadow: inset 0 0 0 2px var(--trp-on);
+  }
+}
+
+/* Pay çubukları */
+.trp-shares {
+  display: grid;
+  flex: 1;
+  align-content: space-between;
+  margin: 0.5rem -0.5rem 0;
+}
+.trp-shares .trp-row {
+  display: grid;
+  min-height: 2.5rem;
+  grid-template-columns: minmax(6.5rem, 0.618fr) minmax(0, 1fr) 3rem;
+  font-size: var(--text-body);
+}
+.trp-shares .trp-row-track {
+  height: 8px;
+}
+.trp-shares .trp-row-track span {
+  background: color-mix(in oklab, var(--trp-on) 40%, var(--card));
+}
+.trp-shares [data-top] .trp-row-track span {
+  background: var(--trp-on);
+}
+.trp-shares b {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+
+/* Bekleyenler */
+.trp-open {
+  display: grid;
+  align-content: center;
+}
+.trp-open .trp-ages {
+  margin-top: 1.25rem;
+}
+.trp-row-track.trp-aged {
+  display: flex;
+  gap: 2px;
+}
+.trp-row-track.trp-aged span {
+  min-width: 0;
+  background: color-mix(in oklab, var(--tone-warn) 32%, var(--card));
+}
+.trp-row-track.trp-aged [data-age="old"] {
+  background: var(--tone-warn);
+}
+.trp-row-old {
+  width: 3.75rem;
+  font-size: var(--text-footnote);
+  text-align: end;
+  white-space: nowrap;
+  color: var(--trp-soft);
+}
+.trp-oldest {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  column-gap: 1.5rem;
+}
+.trp-oldest svg {
+  width: 0.875rem;
+  height: 0.875rem;
+  color: var(--trp-soft);
+}
+@media (hover: hover) {
+  a.trp-row:hover {
+    background: color-mix(in oklab, var(--foreground) 4%, transparent);
+  }
+}
+
+/* İzlenen başlıklar */
+.trp-trend {
+  width: 100%;
+  align-items: flex-start;
+  text-align: start;
+  transition: box-shadow 160ms ease-out;
+}
+.trp-trend-now {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 0.5rem;
+}
+.trp-spark {
+  display: flex;
+  width: 100%;
+  height: 2.75rem;
+  align-items: flex-end;
+  gap: 2px;
+  margin-top: 0.75rem;
+}
+.trp-spark span {
+  flex: 1;
+  min-height: 2px;
+  border-radius: 2px 2px 0 0;
+  background: var(--trp-off);
+}
+.trp-spark [data-on] {
+  background: var(--trp-on);
+}
+@media (hover: hover) {
+  .trp-trend:hover {
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--foreground) 22%, transparent);
+  }
+}
+/* Dokunmatikte kart başındaki "i" parmak boyunda. */
+@media (pointer: coarse) {
+  .trp-card-head [data-info-tip] {
+    width: 44px;
+    height: 44px;
+    margin: -12px;
+  }
+  .trp-compare thead button {
+    min-height: 44px;
+  }
+}
+
+@container trp (min-width: 30rem) {
+  .trp-thirds {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@container trp (min-width: 52rem) {
+  .trp-golden {
+    grid-template-columns: minmax(0, 1.618fr) minmax(0, 1fr);
+  }
+  .trp-golden[data-flip] {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.618fr);
+    column-gap: 2rem;
+  }
+  .trp-thirds {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .trp-oldest {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@container trp (max-width: 43.99rem) {
+  .trp-compare-pick {
+    display: flex;
+    margin-bottom: 0.75rem;
+  }
+  .trp-compare thead {
+    display: none;
+  }
+  .trp-compare tbody th {
+    width: auto;
+  }
+  .trp-compare td {
+    display: none;
+  }
+  .trp-compare[data-key="count"] td[data-col="count"],
+  .trp-compare[data-key="hours"] td[data-col="hours"],
+  .trp-compare[data-key="slow"] td[data-col="slow"],
+  .trp-compare[data-key="handed"] td[data-col="handed"],
+  .trp-compare[data-key="happy"] td[data-col="happy"] {
+    display: table-cell;
+    font-weight: 600;
+    color: var(--foreground);
+  }
+}

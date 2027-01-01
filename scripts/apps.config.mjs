@@ -1,47 +1,30 @@
 // Alt uygulamalar: her biri kaynağından (SALT OKUNUR) `apps/<kimlik>/` altına üretilir ve
 // `tyroai.github.io/<kimlik>/` yolunda yayınlanır. Elle yazılanlar `demo/apps/<kimlik>/overlay` altında.
+/** Kaynağı bu depoda olan uygulamalar: `apps/<kimlik>/src` elle yazılır, ortak kiti (`packages/tyro-ui`) ve
+ *  kurgusal dünyayı (`packages/tyro-world`) kullanır. `sync:app` bunlara dokunmaz. */
+export const NATIVE_APPS = ["tyroforecast", "tyrosign", "tyroproject", "tyrofranchise"]
+
+/**
+ * tyro Trade: kaynağın sabit tablosu (yetki seçenekleri, segment ve gider kodları, limanlar, kur çiftleri)
+ * uygulamanın kurgusal dünyasından okunur. Yama tabloya ADIYLA tutunur; içindeki değerler ne buraya ne yayına girer.
+ */
+const TRADE_WORLD = "@/lib/fixtures/world"
+const fromWorld = (file, name, source = name, expr = null) => ({
+  file,
+  find: new RegExp(`(export )?const ${name}\\b[^=]*=[^;]*;`),
+  replace: (_, exp = "") =>
+    expr
+      ? `import { ${source} } from "${TRADE_WORLD}";\n${exp}const ${name} = ${expr};`
+      : `import { ${source === name ? name : `${source} as ${name}`} } from "${TRADE_WORLD}";${exp ? `\nexport { ${name} };` : ""}`,
+})
+/** Tek tek kayıt istisnaları (proje, sipariş, gider numarası): demoda böyle kayıt yok, liste boş kalır. */
+const emptyList = (file, name) => ({
+  file,
+  find: new RegExp(`(const ${name}\\b[^=]*=\\s*(?:new Set(?:<string>)?\\()?\\[)[\\s\\S]*?(\\])`),
+  replace: (_, head, tail) => head + tail,
+})
+
 export const APPS = {
-  tyroforecast: {
-    title: "tyro Forecast",
-    // Kaynaktan alınan yollar; gerisi (Dataverse çözümü, belgeler, iş akışları) gelmez.
-    archive: ["src", "public", "index.html", "tsconfig.json", "tsconfig.app.json", "tsconfig.node.json"],
-    exclude: ["public/CNAME"],
-    // Kaynağın yorumları iş verisi ve kişi anlatıyor: yayına gitmez.
-    stripComments: true,
-    patches: [
-      // Kenar çubuğu: yazı logosu küreyi taşır (ayrı küre yalnız daraltılmışken); satırın sağ ucunda ortak tyro menüsü.
-      {
-        file: "src/components/Sidebar.tsx",
-        find: "import { TyroMark, TyroWordmark } from './TyroLogo'",
-        replace: "import { TyroMark, TyroWordmark } from './TyroLogo'\nimport { TyroAppSwitcher } from '../tyro-brand/TyroAppSwitcher.jsx'",
-      },
-      {
-        file: "src/components/Sidebar.tsx",
-        find: "      <button\n        type=\"button\"\n        onClick={() => onPageChange('home')}",
-        replace: "      <div className={`flex h-14 shrink-0 items-center gap-1 ${c ? 'justify-center' : ''}`}>\n      <button\n        type=\"button\"\n        onClick={() => onPageChange('home')}",
-      },
-      {
-        file: "src/components/Sidebar.tsx",
-        find: "`flex h-14 shrink-0 items-center gap-1.5 rounded-lg ${c ? 'justify-center px-0' : 'px-2'}`",
-        replace: "`flex items-center rounded-lg ${c ? 'justify-center px-0' : 'px-2'}`",
-      },
-      { file: "src/components/Sidebar.tsx", find: "<TyroMark size={26} />", replace: "{c && <TyroMark size={26} />}" },
-      { file: "src/components/Sidebar.tsx", find: "'max-w-[11rem] opacity-100'", replace: "'max-w-[12rem] opacity-100'" },
-      {
-        file: "src/components/Sidebar.tsx",
-        find: "          <TyroWordmark height={19} />\n        </span>\n      </button>",
-        replace: "          <TyroWordmark height={19} />\n        </span>\n      </button>\n      {!c && <TyroAppSwitcher current=\"forecast\" />}\n      </div>",
-      },
-      // Trader ayarları: kişiler ve teslim yerleri demonun kurgusal kadrosundan.
-      {
-        file: "src/lib/forecast/traderSettings.ts",
-        find: /export const DELIVERY_PLACES[\s\S]*?\n\]\n(?=\s*const norm)/,
-        replace: `export { DELIVERY_PLACES, TRADER_SETTINGS } from './demoTraders'\nimport { TRADER_SETTINGS } from './demoTraders'\n`,
-      },
-      // Mevsimsellik ilk açılışta boş seçimle değil, bir ürünle dolu gelir.
-      { file: "src/components/SeasonalityPage.tsx", find: "const [pid, setPid] = useState('')", replace: "const [pid, setPid] = useState('410110')" },
-    ],
-  },
   tyrostock: {
     title: "tyro Stock",
     // `public` alınmaz (alan adı ve kurum logosu), logo yolları da: marka ortak paketten (`tyro-brand`).
@@ -132,18 +115,21 @@ export const APPS = {
       { file: "src/lib/breakdown.js", find: /const LOGO = [\s\S]*?const logoSvg = `[\s\S]*?<\/svg>`;/, replace: "const logoSvg = tyroBrandSvg({ height: 26, product: 'stock', color: '#0d8a6a' });" },
     ],
   },
-  tyrosign: {
-    title: "tyro Sign",
-    archive: ["src", "public", "index.html"],
-    // Grup şirketlerinin gerçek logoları gelmez; demo kurgusal şirket logolarını overlay'den verir.
-    exclude: ["public/CNAME", "public/logos"],
-  },
   tyrotrade: {
     title: "tyro Trade",
     archive: ["src", "public", "index.html", "tsconfig.json", "tsconfig.app.json", "tsconfig.node.json"],
     // Ekip fotoğrafları gerçek kişilerin: gelmez (demo ekibi baş harfli avatarlarla).
     // CBOT modülü demoda kapalı: ihracat arşivi (indirilen büyük dosyalar) da gelmez.
-    exclude: ["public/CNAME", "public/images/team", "public/cbot-archive"],
+    // Kaynakta hiçbir ekranın kullanmadığı örnek veriler (kişi ve gemi adı taşıyor) ve ses dosyaları da gelmez.
+    exclude: [
+      "public/CNAME",
+      "public/images/team",
+      "public/cbot-archive",
+      "public/voiceassets",
+      "src/data/tableData.js",
+      "src/data/activities.js",
+      "src/components/dashboard/ActivityFeed.jsx",
+    ],
     // Kaynağın yorumları iş verisi anlatıyor (fiş, gemi, tutar): yayına gitmez.
     stripComments: true,
     textRules: [
@@ -153,8 +139,13 @@ export const APPS = {
       [/tyro Energy(['’])nun/g, "tyro Energy$1nin"],
       [/ad@sirket\.com/g, "ad@sirket.example"],
       [/name@company\.com/g, "name@company.example"],
+      // Sunum künyesi şirketi iki kez yazmasın ("© 2027 TYRO Tech · TYRO Tech · Emerging Markets").
+      [/("fc\.pres\.copyright": "© \{year\}) TYRO Tech"/g, '$1"'],
       // İlk sekiz hanesi yazılmış kimlik kodları
       [/\b[0-9a-f]{8}-…/g, "00000000-…"],
+      // Metinlerde anılan navlun kodları ve terminal segmenti (`world.js`)
+      [/\(\d{6} \/ \d{6}\)/g, "(FR10 / FR20)"],
+      [/\bTerminal-\p{L}+/gu, "Baltic Terminals"],
     ],
     patches: [
       {
@@ -164,11 +155,159 @@ export const APPS = {
       },
       // Yetki satırındaki uygulama anahtarı ürün adı değil (ana uygulamanın `tyro_apps` değeriyle eşleşir).
       { file: "src/access/tyroAppSync.ts", find: '["tyro Trade", "tyroTrader"]', replace: '["tyroTrade", "tyroTrader"]' },
-      // Seçenek listesindeki altıncı merkez demoda kurgusal merkez listesiyle aynı.
-      { file: "src/access/securityTable.ts", find: /"DJIBOUTI - OPERATIONS", "[^"]+",\n/, replace: '"DJIBOUTI - OPERATIONS", "ERITREA - OPERATIONS",\n' },
+      // Sabit tablolar kurgusal dünyadan (`overlay/src/lib/fixtures/world.js`)
+      ...["SEGMENT_OPTIONS", "COST_CENTER_OPTIONS", "PNL_SEGMENT_OPTIONS"].map((name) => fromWorld("src/access/securityTable.ts", name)),
+      fromWorld("src/freight/data/pnlSegmentMap.ts", "PNL_TO_ERP_SEGMENTS"),
+      fromWorld("src/freight/data/expenseCategoryLabels.ts", "DEFAULT_GROUPS", "DEFAULT_CATEGORIES"),
+      fromWorld("src/freight/data/expenseCategoryLabels.ts", "GROUPS", "MORE_CATEGORIES"),
+      fromWorld("src/freight/lib/segmentTree.ts", "VIEW_GROUP_EXTRAS"),
+      fromWorld("src/freight/lib/dataverse/segmentBudget.ts", "BUDGET_EXCLUDED_SEGMENTS", "GROUP_SEGMENT", "new Set([GROUP_SEGMENT])"),
+      fromWorld("src/freight/lib/filters/projectFilters.ts", "TERMINAL_SEGMENT"),
+      fromWorld("src/freight/lib/dataverse/refreshAll.ts", "SEGMENT_EXITS", "TERMINAL_SEGMENT", '{ [TERMINAL_SEGMENT]: "2026-07-01" }'),
+      fromWorld("src/freight/lib/dataverse/intercompanyPairs.ts", "GROUP_COMPANY_STEMS"),
+      fromWorld("src/freight/lib/dataverse/demurrage.ts", "DEMURRAGE_EXPENSE_IDS", "DEMURRAGE_CODES"),
+      fromWorld("src/freight/lib/dataverse/demurrage.ts", "DEMURRAGE_SHARED_EXPENSE_IDS", "SHARED_EXPENSE_CODES"),
+      fromWorld("src/freight/lib/dataverse/demurrage.ts", "DEMURRAGE_EXCLUDED_EXPENSE_IDS", "DEMURRAGE_EXCLUDED_CODES"),
+      fromWorld("src/freight/lib/dataverse/demurrage.ts", "DETENTION_EXPENSE_IDS", "DETENTION_CODES"),
+      fromWorld("src/freight/lib/selectors/voyageFigures.ts", "FREIGHT_EXPENSE_CODES"),
+      {
+        file: "src/freight/lib/expenseGrouping.ts",
+        find: /export const SHARED_EXPENSE_CODES[^\n]*\n/,
+        replace: `import { SHARED_EXPENSE_CODES as CODES } from "${TRADE_WORLD}"\nexport const SHARED_EXPENSE_CODES: ReadonlySet<string> = new Set(CODES)\n`,
+      },
+      ...["src/freight/lib/dataverse/actualExpenseRollup.ts", "src/freight/hooks/useProjectExpenseLines.ts"].flatMap((file) => [
+        fromWorld(file, "EXCLUDED_EXPENSE_IDS", "NON_VOYAGE_CODES", "new Set<string>(NON_VOYAGE_CODES)"),
+        // Navlun sabitleme kayıtlarının öneki
+        {
+          file,
+          find: /(function isFixingProject\(projectNo: string\): boolean \{\s*return projectNo\.startsWith\()"[^"]*"/,
+          replace: (_, head) => `${head}"FIX-"`,
+        },
+      ]),
+      emptyList("src/freight/lib/dataverse/actualExpenseRollup.ts", "EXCLUDED_EXPENSE_NUMS"),
+      emptyList("src/freight/lib/dataverse/expenseExemptions.ts", "EXCLUDED_ID_EXEMPT_NUMS"),
+      emptyList("src/freight/lib/dataverse/expenseExemptions.ts", "RETURNED_ALWAYS_NEGATIVE_PROJECTS"),
+      emptyList("src/freight/lib/dataverse/financingOrders.ts", "FINANCING_ORDER_EXCEPTIONS"),
+      emptyList("src/freight/lib/dataverse/intercompanyPairs.ts", "INTERCOMPANY_PURCHASE_EXCEPTIONS"),
+      emptyList("src/freight/lib/dataverse/refreshAll.ts", "PROJECT_ID_EXCEPTIONS"),
+      emptyList("src/freight/lib/dataverse/refreshAll.ts", "INTERCOMPANY_SALES_EXCEPTIONS"),
+      emptyList("src/freight/lib/dataverse/v2/accrualInvoices.ts", "ACCRUAL_INVOICES"),
+      { file: "src/freight/data/costCenterGroups.ts", find: /export const TRADING_CO = "[^"]*";\n/, replace: "" },
+      ...[["mserp_projgroupid", "Minerals"], ["mserp_projtradetypeid", "Trading"]].map(([field, value]) => ({
+        file: "src/freight/lib/dataverse/composeProjects.ts",
+        find: new RegExp(`(readString\\(parent, "${field}"\\) \\|\\| )"[^"]*"`),
+        replace: (_, head) => `${head}"${value}"`,
+      })),
+      { file: "src/freight/lib/dataverse/entities.ts", find: /projectGroup: [^;]*;/, replace: "projectGroup: string;" },
+      // Sefer özetinin bölge grupları
+      {
+        file: "src/freight/lib/selectors/overview.ts",
+        find: /^[\s\S]*$/,
+        replace: (text) => {
+          const [, first, second] = /type VesselGroup = "([^"]+)" \| "([^"]+)"/.exec(text)
+          return `import { SEGMENT_REGION } from "${TRADE_WORLD}";\n${text}`
+            .replace(/(export function classifySegmentGroup\([\s\S]*?\): VesselGroup \{)[\s\S]*?\n\}/, '$1\n  return (SEGMENT_REGION[(segment ?? "").trim()] as VesselGroup) ?? "International";\n}')
+            .replace(/label: "([^" ]+) Gru\p{L}*"/gu, 'label: "$1"')
+            .replaceAll(first, "Asia")
+            .replaceAll(second, "Europe")
+        },
+      },
+      // Harita: liman tablosu ve deniz yolları. Önceden çizilmiş rota yok, hepsi `searoute-ts` ile hesaplanır
+      // (koridor ve iç deniz yardımcıları overlay'de kısaltılmış hâliyle).
+      fromWorld("src/freight/lib/routing/portCoordinates.ts", "PORT_RECORDS"),
+      { file: "src/freight/data/seaRoutes.ts", find: /(const ROUTES\b[^=]*= \{)[^;]*(\};)/, replace: (_, head, tail) => head + tail },
+      {
+        file: "src/freight/lib/routing/riverAccess.ts",
+        find: /const RIVERS: River\[\] = \[[\s\S]*?\n\];/,
+        replace: `const RIVERS: River[] = [
+  { id: "kutch", path: [[70.22, 23.03], [70.0, 22.9], [69.6, 22.75], [69.2, 22.62], [68.85, 22.45], [68.6, 22.1]] },
+];`,
+      },
+      // Kurlar
+      fromWorld("src/freight/lib/finance/fetchFxRates.ts", "DIRECT_PAIRS", "FX_DIRECT"),
+      fromWorld("src/freight/lib/finance/fetchFxRates.ts", "INVERTED_PAIRS", "FX_INVERTED"),
+      fromWorld("src/freight/lib/finance/fxFreshness.ts", "FX_CODES"),
+      // Sektör simgeleri ve sözleri
+      { file: "src/components/about/companyIcons.js", find: /\bWheatIcon\b/g, replace: "CargoShipIcon" },
+      { file: "src/freight/icons.tsx", find: /\bWheatIcon\b/g, replace: "Package01Icon" },
+      ...[["en", "Energy operations"], ["tr", "Enerji operasyonları"]].map(([lang, text]) => ({
+        file: `src/data/strings.${lang}.js`,
+        find: /("app\.nonagro\.hint": )"[^"]*"/,
+        replace: (_, key) => `${key}"${text}"`,
+      })),
       // Sürüm kaynağın package.json'undan geliyordu; o dosya demoya gelmez.
       { file: "src/data/appMeta.js", find: 'import pkg from "../../package.json"\n', replace: "" },
       { file: "src/data/appMeta.js", find: 'version: pkg.version || "0.0.0"', replace: 'version: "demo"' },
+      // Tema bütün tyro uygulamalarında ortak (`tyro-theme`): birinde koyuya geçen ötekinde de koyu bulur
+      {
+        file: "src/providers/ThemeProvider.jsx",
+        find: 'useState(() => valid(readPref("theme", "trade")) ?? systemTheme())',
+        replace: 'useState(() => valid(sharedTheme()) ?? valid(readPref("theme", "trade")) ?? "light")',
+      },
+      {
+        file: "src/providers/ThemeProvider.jsx",
+        find: '    savePref("theme", "trade", tradeTheme)\n',
+        replace: '    savePref("theme", "trade", tradeTheme)\n    try {\n      localStorage.setItem("tyro-theme", tradeTheme)\n    } catch {\n      return\n    }\n',
+      },
+      {
+        file: "src/providers/ThemeProvider.jsx",
+        find: /function systemTheme\(\) \{[\s\S]*?\n\}\n/,
+        replace: 'function sharedTheme() {\n  try {\n    return localStorage.getItem("tyro-theme")\n  } catch {\n    return null\n  }\n}\n',
+      },
+      // Açılışta hiçbir pencere kendiliğinden açılmaz (bütçe aşımı uyarısı, "What's new"): ekranı kaplayıp
+      // uygulama menüsüne tıklamayı engelliyorlardı. Uyarılar Notifications'ta, yenilikler kendi sayfasında.
+      { file: "src/lib/startupModal.js", find: 'const ORDER = ["alerts", "whats-new"]', replace: "const ORDER = []" },
+      // Dışa aktarılan sunumlar (HTML/PDF, PowerPoint) kaynağın simge logosunu gömüyordu: tyro yazı logosu gelir
+      // (`overlay/src/freight/lib/export/tyroExportBrand.ts`).
+      {
+        file: "src/freight/lib/export/presentationExport.ts",
+        find: 'import type { GuardedBrand } from "@/freight/lib/export/brandInk";',
+        replace: 'import type { GuardedBrand } from "@/freight/lib/export/brandInk";\nimport { ORB_FAVICON, ORB_SYMBOL, WORD_SVG } from "@/freight/lib/export/tyroExportBrand";',
+      },
+      { file: "src/freight/lib/export/presentationExport.ts", find: /const P1 =[\s\S]*?<\/svg>`;\n/, replace: 'export const LOGO_FULL = "";\n' },
+      { file: "src/freight/lib/export/presentationExport.ts", find: /<symbol id="tyroMark"[\s\S]*?<\/symbol>/, replace: "${ORB_SYMBOL}" },
+      {
+        file: "src/freight/lib/export/presentationExport.ts",
+        find: /export const WORDMARK = `[^`]*`;/,
+        replace: 'export const WORDMARK = `<span class="wordmark" role="img" aria-label="tyro Trade">${WORD_SVG}</span>`;',
+      },
+      {
+        file: "src/freight/lib/export/presentationExport.ts",
+        find: /export function faviconDataUri\(b: GuardedBrand\): string \{[\s\S]*?\n\}\n/,
+        replace: "export function faviconDataUri(_brand: GuardedBrand): string {\n  return ORB_FAVICON;\n}\n",
+      },
+      { file: "src/freight/lib/export/presentationExport.ts", find: ".wordmark>span{color:var(--brand-ink)}", replace: ".wordmark svg{height:1.4em;width:auto;display:block;margin-bottom:.25em}" },
+      ...["src/freight/lib/export/presentationExport.ts", "src/freight/lib/export/pnlPresentationExport.ts"].map((file) => ({
+        file,
+        find: '<svg class="mark" aria-hidden="true"><use href="#tyroMark"/></svg>${WORDMARK}',
+        replace: "${WORDMARK}",
+      })),
+      {
+        file: "src/freight/lib/export/pptxExport.ts",
+        find: 'import type { GuardedBrand } from "@/freight/lib/export/brandInk";',
+        replace: 'import type { GuardedBrand } from "@/freight/lib/export/brandInk";\nimport { WORD_PNG_B64, WORD_PNG_RATIO } from "@/freight/lib/export/tyroExportBrand";',
+      },
+      { file: "src/freight/lib/export/pptxExport.ts", find: /const LOGO_PNG_B64 =[\s\S]*?";\n/, replace: "" },
+      { file: "src/freight/lib/export/pptxExport.ts", find: "b64ToBytes(LOGO_PNG_B64)", replace: "b64ToBytes(WORD_PNG_B64)" },
+      { file: "src/freight/lib/export/pptxExport.ts", find: /function wordmark\([\s\S]*?\n\}\n/, replace: "" },
+      {
+        file: "src/freight/lib/export/pptxExport.ts",
+        find: /w: Math\.round\(0\.42 \* EMU\),(\s*h: Math\.round\(0\.42 \* EMU\),\s*\}\),)\n\s*wordmark\(31,[^\n]*/,
+        replace: (_, rest) => `w: Math.round(0.42 * WORD_PNG_RATIO * EMU),${rest}`,
+      },
+      {
+        file: "src/freight/lib/export/pptxExport.ts",
+        find: /w: Math\.round\(0\.6 \* EMU\), (h: Math\.round\(0\.6 \* EMU\) \}\),)\n\s*wordmark\(31,[^\n]*/,
+        replace: (_, rest) => `w: Math.round(0.6 * WORD_PNG_RATIO * EMU), ${rest}`,
+      },
+      // Bütçe (Segment) sekmesi proje seçilmeden boş kalmasın: ilk projenin segmenti gelir.
+      {
+        file: "src/freight/pages/DataManagementPage.tsx",
+        find: "const budget = useSegmentBudget(selectedSegment);",
+        replace: `const budget = useSegmentBudget(
+    selectedSegment ?? (projects.rows[0]?.["mserp_tryprojectsegment"] as string | undefined) ?? null
+  );`,
+      },
       // tyro Energy'nin özet ve sefer ekranları demoda kapalı: yalnız Sabit Giderler (adresle açılır).
       { file: "src/nonagro/routes.ts", find: "export const ENERGY_OVERVIEW_ENABLED = true;", replace: "export const ENERGY_OVERVIEW_ENABLED = false;" },
       { file: "src/nonagro/routes.ts", find: ": [VESSELS_PAGE, FIXED_COSTS_PAGE];", replace: ": [FIXED_COSTS_PAGE];" },

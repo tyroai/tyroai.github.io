@@ -8,6 +8,8 @@ import { optionLabel } from "@/lib/promptTemplates"
 import { EXPENSE_ROW_OMIT, asciiDigits, formFields } from "@/lib/requestForm"
 import { withDefaults } from "@/features/selfservice/lib/requestFormItems"
 import { cn } from "@/lib/utils"
+import { UnitSelect } from "@/features/selfservice/v2/UnitSelect"
+import { useUnitFields } from "@/features/selfservice/v2/useUnitFields"
 import { capFirst, errorText } from "../../formUi"
 import { ListCell } from "./ListCell"
 import { enterNext } from "./lineFocus"
@@ -95,6 +97,7 @@ export function LineDetails({ row, n, base, errors, open, forced, onToggle, onSe
   const { t, locale } = useLocale()
   const shown = useMemo(() => withDefaults(FIELDS, row.values), [row.values])
   const filled = filledDetails(row.values)
+  const units = useUnitFields()
   const panelId = `${base}-details`
   // Açılış bitince taşma serbest (odak halkaları kesilmesin). transitionEnd'e güvenilmez: açılışta
   // sık sık uygulanmıyor. Kapanış bitince sıfırlanır, yeniden açılış yine kırpılarak büyür.
@@ -193,7 +196,7 @@ export function LineDetails({ row, n, base, errors, open, forced, onToggle, onSe
                         autoComplete="off"
                         spellCheck={text.spellCheck}
                         maxLength={text.maxLength}
-                        value={row.values[f.name] ?? ""}
+                        value={row.values[f.name] ?? (f.name === "people" ? "1" : "")}
                         // Boş alan çizgisiz: soluk tire (kişi sayısında varsayılanı), yazılacak
                         // yer belli olsun.
                         placeholder={f.name === "people" ? shown.people : "—"}
@@ -213,6 +216,23 @@ export function LineDetails({ row, n, base, errors, open, forced, onToggle, onSe
                         onChange={(o) => set("location", o)}
                       />
                     )}
+                  </ListCell>
+                )
+              })}
+              {units.map((name, j) => {
+                const id = `${base}-${name}`
+                const label = t(`selfService.v2.unit.${name}`)
+                return (
+                  <ListCell key={name} id={id} label={label} side={(FIELDS.length + j) % 2 === 1}>
+                    <UnitSelect
+                      id={id}
+                      labelId={`${id}-label`}
+                      label={label}
+                      name={name}
+                      value={row.values[name]}
+                      onSet={onSet}
+                      className="w-full max-w-[16rem]"
+                    />
                   </ListCell>
                 )
               })}

@@ -29,7 +29,12 @@ function Handle({ label, expanded, onClick }) {
     >
       <span
         aria-hidden="true"
-        className="h-[0.1875rem] w-8 rounded-full bg-[linear-gradient(to_right,var(--notch-hot-1),var(--notch-hot-2),var(--notch-hot-3))] shadow-[0_0_6px_color-mix(in_oklch,var(--notch-hot-2)_45%,transparent)]"
+        className="h-[0.1875rem] w-8 rounded-full"
+        // Tek renk (degrade yok): paletin yazı tonu, masaüstü çentiğinin tutamağıyla aynı.
+        style={{
+          background: "var(--brand-text)",
+          boxShadow: "0 0 6px color-mix(in oklch, var(--brand-text) 40%, transparent)",
+        }}
       />
     </button>
   )

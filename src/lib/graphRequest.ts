@@ -1,3 +1,4 @@
+import { reportGraphFailure } from "@/lib/clientErrors"
 import { kindOfStatus, kindOfSuccess, recordGraphOutcome } from "@/lib/serviceHealth"
 import type { AccountInfo, IPublicClientApplication } from "@azure/msal-browser"
 import { ensureMsalInitialized } from "@/lib/msal"
@@ -84,6 +85,8 @@ export interface GraphRequestOptions {
   read?: GraphRead
   /** Belirteç hatasını konsola yazma. */
   quiet?: boolean
+  /** Cevap sayılan HTTP kodları: çağıran ekranda karşılıyor, hata kaydına yazılmaz. */
+  expect?: number[]
 }
 
 /** MSAL örneği ve hesabı; ikisinden biri yoksa istek gitmez (`unauthenticated`). */
@@ -414,6 +417,10 @@ async function sendRequest<T>(
       ? MAILBOX_READ_TIMEOUT_MS
       : opts.timeoutMs
   let timeoutsLeft = todoRead || mailRead ? 1 : 0
+  // Posta kutusu okuması kısıtlamada (429) bir kez daha denenir: Exchange'in kutu başına 4 isteklik
+  // sınırı başka sekmeden de dolabilir ve `Retry-After` kadar beklemek çoğu kez yeter. Okuma
+  // tekrarı zararsız; yazma burada değil (çağıranın `retry`ı).
+  let throttlesLeft = todoRead || mailRead ? 1 : 0
   if (!instance || !account) return { status: STATUS.unauthenticated }
   // Mutlak adres yalnız Graph'ın kendisi olabilir (`@odata.nextLink`): token başka bir adrese
   // gitmesin (docs/deployment.md › Güvenlik başlıkları).
@@ -473,10 +480,17 @@ async function sendRequest<T>(
         }
         recordGraphOutcome(url, kindOfStatus(res.status))
         if (attempt < retry && policy.statuses.has(res.status)) return { again: res }
+        if (res.status === 429 && throttlesLeft > 0) {
+          throttlesLeft -= 1
+          return { again: res }
+        }
         // 401: belirteç bellekten geldi ama Microsoft reddetti (süre, iptal) — MSAL olayı çıkmaz,
         // oturum burada sınanır (her sayfadaki şerit, `lib/sessionHealth`).
         if (res.status === 401) suspectSession(instance).catch(() => {})
-        return { result: await httpFail(res, scopes) }
+        const failed = await httpFail(res, scopes)
+        if (!opts.expect?.includes(res.status))
+          reportGraphFailure(method, url, res.status, "code" in failed ? failed.code : undefined)
+        return { result: failed }
       } catch (err) {
         // İptal bizim sınırımızdan: ağ hatası gibi yeniden denenmez.
         if (timedOut) {

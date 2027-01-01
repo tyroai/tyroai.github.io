@@ -28,11 +28,21 @@ const readPreviewAt = () => {
  * Küçültme `{ key, phase }`: aşama değişince (son dakika, başladı) kart
  * kendiliğinden yeniden açılır.
  */
+const CALENDAR_KEEP_MS = 30 * 60_000
+
 export function useMeetingAlert() {
   const [today] = useState(() => startOfDay(new Date()))
   const { rangeStart, rangeEnd } = useMemo(() => defaultCalendarRange(today), [today])
   const [people] = useState(readSharedCalendars)
   const cal = useCalendarEvents(rangeStart, rangeEnd, true, people)
+  // Uykuda da süren tek okuma: takvim 30 dk'da bir — uyurken eklenen toplantı da uyarıya düşsün
+  // (`lib/sleepMode`, `docs/tazelik.md` › Sessiz uyku). Saatte en çok iki Graph isteği.
+  const refreshCal = cal.refresh
+  useEffect(() => {
+    if (!refreshCal) return undefined
+    const id = setInterval(refreshCal, CALENDAR_KEEP_MS)
+    return () => clearInterval(id)
+  }, [refreshCal])
 
   const isAdmin = useIsAppAdmin() === true
   const [previewAt] = useState(readPreviewAt)

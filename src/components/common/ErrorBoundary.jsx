@@ -3,6 +3,7 @@ import { HugeiconsIcon } from "@hugeicons/react"
 import Alert02Icon from "@hugeicons/core-free-icons/Alert02Icon"
 import { Button } from "@/components/ui/button"
 import { isChunkLoadError } from "@/lib/chunkError"
+import { reportClientError } from "@/lib/clientErrors"
 import { LocaleContext } from "@/providers/LocaleProvider"
 import { cn } from "@/lib/utils"
 
@@ -85,8 +86,8 @@ function reloadOnceForChunkError() {
 }
 
 /**
- * TELEMETRİ KANCASI — bugün yalnız konsol. Dış bir servis bağlanacaksa
- * değişecek TEK yer burası.
+ * TELEMETRİ KANCASI — konsol + hata kaydı (`lib/clientErrors`; bayat parça yazılmaz, sayfa
+ * zaten yenileniyor).
  * ⚠️ Senkron kalmalı (gerekirse `navigator.sendBeacon`): bayat parçada hemen
  * ardından sayfa yenileniyor ve bekleyen bir fetch onunla ölür.
  * Not: React 19 üretimde yakalanan hatayı zaten bir kez `console.error`
@@ -94,6 +95,14 @@ function reloadOnceForChunkError() {
  */
 function reportBoundaryError(error, context) {
   console.error(`[ErrorBoundary:${context.scope}]`, error, context)
+  if (context.kind === "chunk") return
+  reportClientError({
+    area: context.scope === "app" ? "app" : "page",
+    kind: "crash",
+    op: context.scope,
+    error,
+    extra: context.componentStack?.split("\n").slice(0, 6).join("\n"),
+  })
 }
 
 /** Yalnız mesaj satırı — yığın üretimde gösterilmez. Atılan şey Error olmayabilir. */

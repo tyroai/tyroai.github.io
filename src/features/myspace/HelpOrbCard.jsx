@@ -14,6 +14,8 @@ import { OrbNext } from "./OrbNext"
 import { useOrbDeck } from "./useOrbDeck"
 import { useOrbSuggestions } from "./useOrbSuggestions"
 import { requestOpenChat } from "@/lib/chatBus"
+import { helpTitle } from "./lib/helpTitle"
+import { CelebrationBurst } from "./CelebrationBurst"
 import { cn } from "@/lib/utils"
 import "./intro.css"
 
@@ -44,17 +46,13 @@ const CelebrationDecor = lazy(() =>
  *
  * `anchorRef`: Anasayfa sağ kenar çentiğini bu karta hizalıyor. `ctx`: panonun verisi.
  */
-export function HelpOrbCard({ className, anchorRef, scene = null, ctx = null }) {
-  const { t } = useLocale()
+export function HelpOrbCard({ className, anchorRef, scene = null, ctx = null, firstName = "" }) {
+  const { t, locale } = useLocale()
   const [live, setLive] = useState(false)
   const hostRef = useRef(null)
   const titleRef = useRef(null)
-  // Kişinin kendi doğum günü sahnesinde başlık kutlamayla açılır.
-  const label = t(
-    scene?.scene === "birthday" || scene?.scene === "both"
-      ? "myspace.help.titleBirthday"
-      : "myspace.help.title",
-  )
+  // Kişinin kendi gününde soru yerine kutlama yazısı (gün boyu).
+  const label = helpTitle(t, locale, scene, firstName)
   // İlk açılışta küre dışarıdan zıplar (1,5 sn), ardından başlık harf harf yazılır.
   const intro = useIntroOnce("help-orb")
   const colleagues = useCircleCelebrations()
@@ -124,7 +122,7 @@ export function HelpOrbCard({ className, anchorRef, scene = null, ctx = null }) 
       className={cn(
         "group relative isolate flex min-h-[15rem] min-w-0 flex-col overflow-hidden rounded-[1.75rem]",
         takeover ? "p-3" : "p-5",
-        "shadow-[0_18px_40px_-24px_var(--brand-via)] transition-transform duration-150 ease-out active:scale-[0.98]",
+        "shadow-[0_10px_24px_-18px_color-mix(in_oklab,var(--brand-via)_60%,transparent)] transition-transform duration-150 ease-out active:scale-[0.98]",
         className,
       )}
     >
@@ -155,7 +153,7 @@ export function HelpOrbCard({ className, anchorRef, scene = null, ctx = null }) 
         ) : mode === "title" ? (
           <p
             aria-hidden="true"
-            className="max-w-[11rem] text-[1.3125rem] font-semibold leading-[1.15] tracking-[-0.02em] text-brand-on-ramp [text-shadow:0_1px_2px_rgb(0_0_0/0.18)]"
+            className="help-orb-title max-w-[11rem] text-[1.3125rem] font-semibold leading-[1.15] tracking-[-0.02em] text-brand-on-ramp [text-shadow:0_1px_2px_rgb(0_0_0/0.18)]"
           >
             {/* Tam metin yer tutar (küre başlığın boyuna göre ölçülür), yazılan üstünde. */}
             <span className="relative block">
@@ -203,11 +201,9 @@ export function HelpOrbCard({ className, anchorRef, scene = null, ctx = null }) 
                 : "left-1/2 -translate-x-1/2",
               takeover
                 ? null
-                : !scene
-                  ? "translate-y-[40%] group-hover:translate-y-[35%]"
-                  : scene.scene === "anniversary"
-                    ? "translate-y-[21%] group-hover:translate-y-[17%]"
-                    : "translate-y-[20%] group-hover:translate-y-[16%]",
+                : scene
+                  ? "translate-y-[26%] group-hover:translate-y-[22%]"
+                  : "translate-y-[40%] group-hover:translate-y-[35%]",
             )}
           >
             <div className={intro && !deck.moved ? "ms-orb-enter" : undefined}>
@@ -215,6 +211,7 @@ export function HelpOrbCard({ className, anchorRef, scene = null, ctx = null }) 
                 // Kutlama günü: o günün sahnesi (tembel). Gözler sevinçten kısık, üstüne gelince dinler.
                 <Suspense fallback={null}>
                   <CelebrationOrb
+                    bare
                     size={orbSize}
                     scene={scene.scene}
                     years={scene.years}
@@ -238,6 +235,7 @@ export function HelpOrbCard({ className, anchorRef, scene = null, ctx = null }) 
         )}
       </AnimatePresence>
       {mode === "colleagues" && <OrbNext deck={deck} corner />}
+      {scene && <CelebrationBurst style={{ left: "50%", bottom: "30%" }} />}
       <button
         type="button"
         aria-label={label}

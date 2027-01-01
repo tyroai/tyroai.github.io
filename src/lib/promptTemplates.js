@@ -49,7 +49,8 @@ export { ADVANCE_LOCATIONS }
  *
  * ⚠️ Avansta `document` (belgeli / belgesiz, istek üzerine): ERP alanı
  * `TRYUndocumented` ("Belgesiz", Evet/Hayır); avansların ~%3'ü belgesiz
- * (ölçüldü: 21 / 701). Varsayılan belgeli = ERP'de "Belgesiz: Hayır". Bir tur
+ * (ölçüldü: 21 / 701). Form belgesiz açılır (ürün sahibinin kararı; ERP'de "Belgesiz: Evet"),
+ * kullanıcı belgeliye çevirir. Bir tur
  * "+ belgesiz" bas-kapat işareti olarak yapıldı ve geri alındı: seçim gibi
  * durmuyordu, kullanıcı iki seçeneği yan yana görmek istedi. Bir tur da
  * isteğe bağlı yapıldı; değil (istek): cümlenin sonunda "avans: belgeli ˅".
@@ -177,7 +178,7 @@ export const PROMPT_TEMPLATES = {
       document: {
         type: "choice",
         options: ["documented", "undocumented"],
-        default: "documented",
+        default: "undocumented",
         optionKey: "myspace.document.",
       },
     },

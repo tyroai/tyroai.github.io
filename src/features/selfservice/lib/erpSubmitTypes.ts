@@ -31,7 +31,7 @@ export interface ErpPartial {
   workflow: boolean
 }
 
-/** Ekranın hata özeti (`errorOf`). `kind`: "denied" · "rejected" · "network" · "noNumber" · "error". */
+/** Ekranın hata özeti (`errorOf`). `kind`: "denied" · "rejected" · "network" · "slow" · "auth" · "noNumber" · "error". */
 export interface ErpErrorSummary {
   kind: string
   message: string

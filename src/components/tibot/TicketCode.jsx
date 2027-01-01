@@ -5,7 +5,7 @@ import Tick02Icon from "@hugeicons/core-free-icons/Tick02Icon"
 import { useLocale } from "@/hooks/useLocale"
 
 /**
- * Talep numarası (başlığın yanında) — basınca numara panoya kopyalanır (Xurrent'te aramak ya da
+ * Talep numarası (başlığın yanında) — basınca numara panoya kopyalanır (Ticket'ta aramak ya da
  * iletmek için), kısa onay: tik + ekran okuyucuya duyuru. Self Servis'in `CopyNumber`ının eşi.
  */
 export function TicketCode({ id }) {

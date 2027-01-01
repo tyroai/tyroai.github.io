@@ -27,6 +27,7 @@ import { useTodoChangeRefresh } from "@/hooks/useTodoChangeRefresh"
 import { worstFocus } from "@/dev/worstCase/home"
 import { focusSnapshot, keepStale, saveFocusSnapshot } from "@/lib/homeSnapshots"
 import { onSessionClear } from "@/lib/sessionCache"
+import { onWake } from "@/lib/sleepMode"
 
 /**
  * "Bugünün görevleri"nin TEK kapısı — Microsoft To Do varsa o, yoksa bu tarayıcı.
@@ -51,7 +52,7 @@ import { onSessionClear } from "@/lib/sessionCache"
  *
  * ⚠️ **ÖNBELLEK BELLEKTE, HESAP + GÜN ANAHTARLI** ve çıkışta düşüyor
  * (`clearTodoCache`, `lib/sessionCache`): görev başlıkları kişinin kendi verisi, ortak bir
- * tarayıcıda diske yazılmaz. 60 sn tazelik; sekmeye dönüşte bayatsa yeniden
+ * tarayıcıda diske yazılmaz. 15 dk tazelik; sekmeye dönüşte bayatsa yeniden
  * çekilir — To Do'da Outlook'tan eklenen iş karta öyle düşüyor.
  *
  * ⚠️ **DEĞİŞİKLİKLER İYİMSER**: kart hemen değişir, To Do reddederse geri alınır
@@ -60,7 +61,7 @@ import { onSessionClear } from "@/lib/sessionCache"
 
 let cache = null // { key, day, tasks, defaultListId, at }
 let migrating = null
-const FRESH_MS = 60_000
+const FRESH_MS = 15 * 60_000
 // Header tepsisinin To-Do yüzü yalnız bellekteki son okumayı gösterir: değişince haber ver.
 const watchers = new Set()
 const tellWatchers = () => {
@@ -135,9 +136,33 @@ export function useFocusTasks() {
 
   useEffect(() => {
     if (!key) return undefined
+    const today = localDayKey()
+    // Açılışta bellek tazeyse ağa çıkılmaz (Anasayfa'ya dönüş, header penceresi): her açılış To Do'yu
+    // baştan tarıyordu. Yenile ve başka yüzeyin yazması `nonce`la geçer.
+    if (
+      nonce === 0 &&
+      cache?.key === key &&
+      cache.day === today &&
+      Date.now() - cache.at < FRESH_MS
+    ) {
+      const hit = cache
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setState((s) =>
+        s.key === key && s.status === "ready" && !s.stale
+          ? s
+          : {
+              key,
+              status: "ready",
+              tasks: hit.tasks,
+              defaultListId: hit.defaultListId,
+              skipped: hit.skipped,
+              detail: hit.detail,
+            },
+      )
+      return undefined
+    }
     let cancelled = false
     const account = accountOf(instance, key)
-    const today = localDayKey()
     fetchFocusTasks(instance, account, today).then(async (res) => {
       if (cancelled) return
       if (res.status !== STATUS.ready) {
@@ -154,7 +179,7 @@ export function useFocusTasks() {
       }
       const { tasks, defaultListId, skipped = 0, detail = "" } = res
       // Kısmi sonuç (okunamayan liste) önbelleğe GİRMEZ: bir sonraki açılış
-      // eksik listeyi yeniden sorsun, 60 sn boyunca eksik kalmasın.
+      // eksik listeyi yeniden sorsun, 15 dk boyunca eksik kalmasın.
       setCache(
         skipped ? null : { key, day: today, tasks, defaultListId, skipped, detail, at: Date.now() },
       )
@@ -177,8 +202,9 @@ export function useFocusTasks() {
     }
   }, [key, nonce, instance])
 
-  // Başka yüzey yazdıysa açık kart hemen yeniden okur (`useTodoChangeRefresh`).
-  useTodoChangeRefresh("focus", bump, 350)
+  // Başka yüzey yazdıysa açık kart yeniden okur (`useTodoChangeRefresh`). Panonun (800 ms) ARDINDAN:
+  // sığ tarama uçuştaki derin taramaya bağlanır (`lib/todoScan`), aynı yazma için iki tarama gitmez.
+  useTodoChangeRefresh("focus", bump, 850)
 
   // Sekmeye dönüşte bayatsa tazele (Outlook'tan eklenen iş karta düşsün).
   useEffect(() => {
@@ -194,8 +220,8 @@ export function useFocusTasks() {
         setNonce((n) => n + 1)
       }
     }
-    document.addEventListener("visibilitychange", onVisible)
-    return () => document.removeEventListener("visibilitychange", onVisible)
+    // Uyanınca (sekmeye dönüş ya da 15 dk boşluktan sonra ilk dokunuş): `lib/sleepMode`.
+    return onWake(onVisible)
   }, [key])
 
   const current =

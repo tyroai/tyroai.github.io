@@ -8,5 +8,5 @@ export const WEATHER = Object.freeze({
   /** Veri sağlayıcısı: MET Norway (ticari kullanıma açık, CC BY 4.0 atfı). */
   provider: "metno",
   /** Bellek önbelleğinin ömrü — MET de sık sormamayı istiyor. */
-  ttlMs: 30 * 60 * 1000,
+  ttlMs: 4 * 60 * 60 * 1000,
 })

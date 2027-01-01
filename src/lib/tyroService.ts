@@ -2,6 +2,8 @@ import { gorevliIdToken } from "@/lib/gorevliId"
 import { errorCause, httpCause } from "@/lib/errorCause"
 import { msalInstance } from "@/lib/msal"
 import { suspectSession } from "@/lib/sessionHealth"
+import { reportClientError } from "@/lib/clientErrors"
+import { shouldRetryRead, waitBeforeRetry } from "@/lib/readRetry"
 
 /**
  * tyro tablolarının görevlisi — tarayıcı tarafı (`api/tyro`, ADR 0016). Katalog, yetki satırım ve
@@ -35,14 +37,28 @@ export const TYRO_SESSION_EXPIRED = "session-expired"
 export const TYRO_FORBIDDEN = "forbidden"
 
 async function send(path: string, init: RequestInit, token: string): Promise<Response> {
-  try {
-    return await fetch(`${BASE}/${path}`, {
+  const attempt = () =>
+    fetch(`${BASE}/${path}`, {
       ...init,
       headers: { ...(init.headers ?? {}), "X-Tyro-Id": token },
       cache: "no-store",
       signal: AbortSignal.timeout(TIMEOUT_MS),
     })
-  } catch (err) {
+  const startedAt = Date.now()
+  try {
+    return await attempt()
+  } catch (first) {
+    // Okumada anlık kopma bir kez sessizce yeniden denenir (`lib/readRetry`).
+    let err = first
+    if (shouldRetryRead(init, err, startedAt)) {
+      await waitBeforeRetry()
+      try {
+        return await attempt()
+      } catch (second) {
+        err = second
+      }
+    }
+    reportClientError({ area: "tyro", kind: "network", op: path.split("?")[0] })
     throw new TyroServiceError(0, "network", null, errorCause("dataverse", err) ?? null)
   }
 }
@@ -77,6 +93,14 @@ export async function tyroCall(
       : status === 403
         ? TYRO_FORBIDDEN
         : ((json.kind as string) ?? null)
+  if (status !== 401)
+    reportClientError({
+      area: "tyro",
+      kind: status === 403 ? "denied" : status === 429 ? "busy" : (code ?? "error"),
+      op,
+      status,
+      message: String(json.message ?? json.error ?? "") || null,
+    })
   throw new TyroServiceError(
     status,
     `Dataverse ${status}: ${String(json.message ?? json.error ?? "")}`,

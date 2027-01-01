@@ -60,7 +60,11 @@ const noop = () => {}
 export function erpPlan(
   kind: RequestKind,
   form: RequestFormLike,
-  { email, locale }: { email: string; locale: string },
+  {
+    email,
+    locale,
+    categoryOf = null,
+  }: { email: string; locale: string; categoryOf?: ((title: unknown) => unknown) | null },
 ): ErpPlan {
   if (kind === "leave") return leavePayload({ values: form.values, email })
   if (kind === "advance") return advancePayload({ values: form.values, email, locale })
@@ -70,6 +74,8 @@ export function erpPlan(
     title: titleOf(form.head, form.defaultTitle),
     email,
     locale,
+    // JS dosyasının varsayılanı `null` diye çıkarılıyor; v2 çözücüsü aynı yere girer.
+    categoryOf: categoryOf as null,
   })
 }
 

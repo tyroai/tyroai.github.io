@@ -7,12 +7,15 @@ import { teamsLinkIn } from "@/lib/teamsJoin"
 import { worstEvents } from "@/dev/worstCase/calendarEvents"
 import { onSessionClear } from "@/lib/sessionCache"
 import { calendarSnapshot, keepStale, saveCalendarSnapshot } from "@/lib/homeSnapshots"
+import { useRefreshEdge } from "@/hooks/useRefreshEdge"
+import { onWake } from "@/lib/sleepMode"
 
 // Kept in memory, not localStorage: meeting subjects are other people's
 // business on a possibly shared browser, and an in-memory cache also avoids
 // the storage-registry obligation every `tyro-*` key carries.
 const cache = new Map()
-const TTL_MS = 5 * 60 * 1000
+// 10 dk: davete yanıt ve toplantı ekleme belleği zaten anında yeniler (`calendarChanged`).
+const TTL_MS = 10 * 60 * 1000
 // Geçici hatada (429 · 5xx · ağ) istek iki kez daha denenir (`graphGet` › retry).
 const RETRY = 2
 // Hata sonrası kendiliğinden toparlanma: sekmeye dönünce ve bu aralıkla, en çok
@@ -245,6 +248,7 @@ export function useCalendarEvents(
   )
   // Bump to force a refetch past the TTL (manual refresh, window focus).
   const [nonce, setNonce] = useState(0)
+  const refreshed = useRefreshEdge(nonce)
   const seq = useRef(0)
 
   const startIso = start?.toISOString()
@@ -260,11 +264,12 @@ export function useCalendarEvents(
     const to = new Date(endIso)
     const key = rangeKey(account.homeAccountId, from, to, people)
     const range = eventsRange(from, to)
+    if (refreshed()) cache.delete(key)
     const hit = cache.get(key)
-    if (hit && Date.now() - hit.at < TTL_MS && nonce === hit.nonce) {
+    if (hit && Date.now() - hit.at < TTL_MS) {
       // Hydrating from the module cache, which is an external mutable store —
       // reading it during render would be an impure read, and the alternative
-      // (useSyncExternalStore) is heavy for a two-minute TTL. Same exemption
+      // (useSyncExternalStore) is heavy for a short TTL. Same exemption
       // useIsInGroup takes for its membership cache.
       // eslint-disable-next-line react-hooks/set-state-in-effect
       setState(hit.value)
@@ -308,9 +313,20 @@ export function useCalendarEvents(
     return () => {
       cancelled = true
     }
-  }, [instance, account, signedIn, startIso, endIso, nonce, enabled, people, snapshot])
+  }, [instance, account, signedIn, startIso, endIso, nonce, refreshed, enabled, people, snapshot])
 
   const refresh = useCallback(() => setNonce((n) => n + 1), [])
+
+  // Uyanınca (`lib/sleepMode`: sekmeye dönüş ya da 15 dk boşluktan sonra ilk dokunuş) bellek
+  // bayatsa bir kez okunur; tazeyse (başka yüzey okudu) istek yok.
+  useEffect(() => {
+    if (!enabled || !signedIn || !startIso || !endIso) return undefined
+    return onWake(() => {
+      const key = rangeKey(account.homeAccountId, new Date(startIso), new Date(endIso), people)
+      const hit = cache.get(key)
+      if (!hit || Date.now() - hit.at >= TTL_MS) refresh()
+    })
+  }, [enabled, signedIn, startIso, endIso, account, people, refresh])
   useEffect(() => {
     listeners.add(refresh)
     return () => listeners.delete(refresh)

@@ -134,7 +134,7 @@ export function TextTabs({
                       ? "bg-brand-solid text-white"
                       : on
                         ? "bg-brand/12 text-brand-ink"
-                        : "bg-muted text-muted-foreground",
+                        : "bg-muted text-foreground/70",
                   )}
                 >
                   {o.count}

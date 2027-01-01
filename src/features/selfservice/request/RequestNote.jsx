@@ -60,7 +60,13 @@ export function RequestNote({ origin, onRestart }) {
       />
       <div className="min-w-0 flex-1">
         <p className="font-semibold">
-          {t(draft ? "selfService.draft.resumed" : "selfService.draft.editing")}
+          {t(
+            draft
+              ? "selfService.draft.resumed"
+              : origin.v2
+                ? "selfService.v2.editing"
+                : "selfService.draft.editing",
+          )}
           {draft && origin.at && (
             <span className="font-normal text-foreground/70">
               {" · "}
@@ -68,7 +74,9 @@ export function RequestNote({ origin, onRestart }) {
             </span>
           )}
         </p>
-        {!draft && <p className="mt-0.5 text-foreground/70">{t("selfService.draft.editHint")}</p>}
+        {!draft && !origin.v2 && (
+          <p className="mt-0.5 text-foreground/70">{t("selfService.draft.editHint")}</p>
+        )}
         {origin.missing > 0 && (
           <p className="mt-0.5 text-foreground/70">
             {countText(t, locale, "selfService.draft.missing", origin.missing)}

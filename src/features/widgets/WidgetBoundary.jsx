@@ -2,6 +2,7 @@ import { Component } from "react"
 import { HugeiconsIcon } from "@hugeicons/react"
 import Alert02Icon from "@hugeicons/core-free-icons/Alert02Icon"
 import { isChunkLoadError } from "@/lib/chunkError"
+import { reportClientError } from "@/lib/clientErrors"
 import { useLocale } from "@/hooks/useLocale"
 import { cn } from "@/lib/utils"
 
@@ -45,7 +46,9 @@ export class WidgetBoundary extends Component {
   }
 
   componentDidCatch(error) {
-    if (!isChunkLoadError(error)) console.error(`[ErrorBoundary:widget] ${this.props.id}`, error)
+    if (isChunkLoadError(error)) return
+    console.error(`[ErrorBoundary:widget] ${this.props.id}`, error)
+    reportClientError({ area: "widget", kind: "crash", op: this.props.id, error })
   }
 
   render() {

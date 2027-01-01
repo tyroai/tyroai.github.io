@@ -109,7 +109,8 @@ export function ExpenseCell({
         type="text"
         autoComplete="off"
         data-cell={id}
-        value={values[id] ?? ""}
+        // Kişi sayısı dokunulmadıysa gerçek "1" yazılı gelir (ERP'ye de 1 gider); silinirse yer tutucu.
+        value={values[id] ?? (id === "people" ? "1" : "")}
         onChange={(e) => set(opt.numeric ? asciiDigits(e.target.value) : e.target.value)}
         inputMode={opt.numeric ? "numeric" : undefined}
         maxLength={opt.maxLength}

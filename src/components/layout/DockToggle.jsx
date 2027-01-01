@@ -1,6 +1,7 @@
 import { BrandOrb } from "@/components/brand/BrandOrb"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { useLocale } from "@/hooks/useLocale"
+import { CHAT_INTENT } from "@/lib/chatIntent"
 import "./dockToggle.css"
 
 // Maskotun ölçüsü: görünen gövde ~1,27 katı (20 → ~26 px), komşu simgelerin (20 px) bir tık üstü.
@@ -23,6 +24,7 @@ export function DockToggle({ open, onToggle }) {
           // Telefonda panel kapanınca odak buraya döner (açan öğe artık yoksa).
           data-dock-toggle=""
           data-tour="chat-dock"
+          {...CHAT_INTENT}
           onClick={onToggle}
           className="dock-toggle"
         >

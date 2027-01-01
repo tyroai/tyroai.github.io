@@ -5,6 +5,7 @@ import { graphGet, STATUS } from "@/lib/graph"
 import { worstMail } from "@/dev/worstCase/home"
 import { onSessionClear } from "@/lib/sessionCache"
 import { keepStale, mailSnapshot, saveMailSnapshot } from "@/lib/homeSnapshots"
+import { useRefreshEdge } from "@/hooks/useRefreshEdge"
 
 function startOfTodayIso() {
   const d = new Date()
@@ -15,7 +16,8 @@ function startOfTodayIso() {
 // In memory only — mail subjects and senders are PII and this browser may be
 // shared. See useCalendarEvents for the same reasoning.
 const cache = new Map()
-const TTL_MS = 2 * 60 * 1000
+// 5 dk: çentiğin sayısı için yeterli; her sayfa geçişinde iki posta sorgusu atılmasın.
+const TTL_MS = 5 * 60 * 1000
 
 export function clearMailCache() {
   cache.clear()
@@ -47,6 +49,7 @@ export function useMailMessages(count = 10) {
       },
   )
   const [nonce, setNonce] = useState(0)
+  const refreshed = useRefreshEdge(nonce)
   const seq = useRef(0)
 
   // Derived, not stored — see useCalendarEvents.
@@ -55,11 +58,12 @@ export function useMailMessages(count = 10) {
   useEffect(() => {
     if (!signedIn) return
     const key = `${account.homeAccountId}::${count}`
+    if (refreshed()) cache.delete(key)
     const hit = cache.get(key)
-    if (hit && Date.now() - hit.at < TTL_MS && nonce === hit.nonce) {
+    if (hit && Date.now() - hit.at < TTL_MS) {
       // Hydrating from the module cache, which is an external mutable store —
       // reading it during render would be an impure read, and the alternative
-      // (useSyncExternalStore) is heavy for a two-minute TTL. Same exemption
+      // (useSyncExternalStore) is heavy for a short TTL. Same exemption
       // useIsInGroup takes for its membership cache.
       // eslint-disable-next-line react-hooks/set-state-in-effect
       setState(hit.value)
@@ -147,7 +151,7 @@ export function useMailMessages(count = 10) {
     return () => {
       cancelled = true
     }
-  }, [instance, account, signedIn, count, nonce])
+  }, [instance, account, signedIn, count, nonce, refreshed])
 
   const refresh = useCallback(() => setNonce((n) => n + 1), [])
   // DEV: `?data=worst` en kötü veri (src/dev/worstCase); üretimde ölü kod.

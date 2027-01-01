@@ -1,4 +1,4 @@
-import { ErpWriteError } from "@/features/selfservice/lib/erpWrite"
+import { ErpWriteError, isSessionLost } from "@/features/selfservice/lib/erpWrite"
 import { createExpenseHeader, createExpenseStep } from "@/lib/expenseService"
 import { createAdvance, createLeave, LeaveServiceError } from "@/lib/leaveService"
 
@@ -93,7 +93,10 @@ export async function createViaService(
     if (err instanceof ErpWriteError) throw err
     const e = err as LeaveServiceError
     const known = ["rejected", "network", "unknown"].includes(e?.kind)
-    const out = new ErpWriteError(known ? e.kind : "error", e?.message || "error")
+    const out = new ErpWriteError(
+      isSessionLost(e) ? "auth" : known ? e.kind : "error",
+      e?.message || "error",
+    )
     ;(out as { code: string | null }).code =
       e?.kind === "unavailable" ? "görevli · unavailable" : (e?.code ?? null)
     throw out

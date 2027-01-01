@@ -13,6 +13,7 @@ import { WidgetFrame } from "../WidgetFrame"
 import { TRY_ID, convert, fractionDigits, fxOptions, sanitizePair } from "./fxConvert"
 import { useFxPair } from "./useFxPair"
 import "./fx.css"
+import { useCardRefresh } from "@/components/common/cardRefresh/cardRefresh"
 
 /** Seçeneğin kısa kodu (yuvada) ve adı (altında): dövizde ISO kodu, TL ve madenlerde sözlükten. */
 function labelsOf(option, t, locale) {
@@ -67,6 +68,7 @@ export default function FxWidget({ className }) {
   const { t, locale } = useLocale()
   const uid = useId()
   const market = useMarketData()
+  useCardRefresh(market.refresh)
   const fx = useFxPair()
   const [turns, setTurns] = useState(0)
   const options = useMemo(() => fxOptions(market.data?.rows), [market.data])

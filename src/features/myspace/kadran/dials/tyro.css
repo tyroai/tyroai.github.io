@@ -12,7 +12,7 @@
   stroke: var(--kd-in-track);
 }
 .kd-dial[data-face="insan"] .in-hl {
-  font: 700 10.5px var(--font-sans, inherit);
+  font: 700 11px var(--font-sans, inherit);
   font-variant-numeric: tabular-nums;
   fill: var(--kd-ink);
   opacity: 0.62;

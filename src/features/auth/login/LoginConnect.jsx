@@ -13,7 +13,8 @@ function MicrosoftMark() {
 }
 
 /**
- * BAĞLAN — Atlas'ın siyah kapsülü: beyaz yazı, solda Microsoft işareti. Basınca maskot "giriş
+ * GİRİŞ DÜĞMESİ ("Microsoft ile giriş yap") — Atlas'ın siyah kapsülü: beyaz yazı, solda
+ * Microsoft işareti. Basınca maskot "giriş
  * yapıyor"a geçer, düğme "Bağlanıyor…" der ve kilitlenir. Hangi hesapla girileceği görünmez,
  * düğmenin açıklamasında (`login.ssoHint`, girişteki kural).
  */

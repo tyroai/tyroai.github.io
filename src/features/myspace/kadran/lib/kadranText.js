@@ -10,6 +10,36 @@ export function durText(t, minutes) {
 }
 
 /** Yarının ilk toplantısı (kendi takvimin, tüm gün ve reddedilenler hariç). */
+/** Bir sonraki iş günü (Cuma ve hafta sonu → Pazartesi), gece yarısında. */
+export function workdayAhead(day) {
+  const d = new Date(day)
+  d.setHours(0, 0, 0, 0)
+  do d.setDate(d.getDate() + 1)
+  while (d.getDay() === 0 || d.getDay() === 6)
+  return d
+}
+
+/** `target` günün toplantıları (sıralı); yoksa `null`. `tomorrowFirst`in herhangi bir gün için olanı. */
+export function firstOn(events, target) {
+  if (!events) return null
+  const from = new Date(target)
+  from.setHours(0, 0, 0, 0)
+  const to = new Date(from)
+  to.setDate(to.getDate() + 1)
+  const list = events.filter(
+    (e) =>
+      !e.owner && !e.isAllDay && e.myResponse !== "declined" && e.start >= from && e.start < to,
+  )
+  return list.length ? list.slice().sort((a, b) => a.start - b.start) : null
+}
+
+/** `target` güne teslimli görevler (önemli önce). */
+export function tasksOn(tasks, target) {
+  const d = new Date(target)
+  d.setDate(d.getDate() - 1)
+  return tomorrowTasks(tasks, d)
+}
+
 export function tomorrowFirst(events, day) {
   if (!events) return null
   const from = new Date(day)

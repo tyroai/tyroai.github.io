@@ -15,6 +15,7 @@ import { useNarrow } from "../useNarrow"
 import { WidgetBody } from "../WidgetBody"
 import { FrameAction, WidgetFrame } from "../WidgetFrame"
 import "@/components/common/fill.css"
+import { PAID_COOLDOWN_MS, useCardRefresh } from "@/components/common/cardRefresh/cardRefresh"
 
 const LONG = { month: "long" }
 const SHORT = { month: "short" }
@@ -73,6 +74,8 @@ function Stat({ count, label, names, to, tight, num }) {
 export default function RmPulseWidget({ className }) {
   const { t, locale } = useLocale()
   const data = useRmData()
+  // ••• › Yenile planı Dataverse'ten (tyro fonksiyonu) yeniden okur: art arda basış bekletilir.
+  useCardRefresh(data.reload, { cooldownMs: PAID_COOLDOWN_MS })
   const today = todayDay()
   const body = useRef(null)
   const tight = useNarrow(body, TIGHT_PX)

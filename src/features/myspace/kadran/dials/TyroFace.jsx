@@ -6,7 +6,8 @@ import { PaletteContext } from "@/providers/PaletteProvider"
 /** Kürenin merkezi kadranın %46,7'sinde (imlecin açısı buradan ölçülür). */
 const ORB_Y = 0.467
 
-const COSTUME = { birthday: { hat: "party" }, anniversary: { outfit: "medal" } }
+// Yardım kartının küresiyle aynı kostüm: doğum gününde parti şapkası, iş yılında silindir şapka.
+const COSTUME = { birthday: { hat: "party" }, anniversary: { hat: "tophat" } }
 
 /** Gözler bakılan yöne kayar (maskotun tuvalinde ±11 / ±8 birim; geçiş CSS'te). */
 function placeLook(node, angle) {
@@ -89,5 +90,7 @@ export function TyroFace({ face, mood, aim, rest, reduce }) {
     }
   }, [reduce])
 
-  return <div ref={box} className="in-masc" data-mood={mood} aria-hidden="true" />
+  return (
+    <div ref={box} className="in-masc" data-mood={mood} data-state={state} aria-hidden="true" />
+  )
 }
