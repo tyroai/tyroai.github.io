@@ -24,7 +24,7 @@ const TOUR = {
   ],
   imza: () => [
     { at: "saglik", text: "Yerinden çıkan dilim bozuk; dokun, yerine otursun." },
-    { at: "imza", text: "Solu gündüz, sağı gece. Bir satıra dokun, orada düzelt." },
+    { at: "duzenle", text: "Düzenle: imzada bir yere dokun, orada yaz." },
     { at: "tasarimlar", text: "Şeritlerden birini çek, pencereye bırak." },
     { at: "kopyala", text: "Kopyala, posta programına yapıştır." },
   ],

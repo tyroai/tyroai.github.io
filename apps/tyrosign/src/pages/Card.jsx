@@ -2,13 +2,13 @@
 import { useEffect, useMemo, useRef, useState } from "react"
 import Download04Icon from "@hugeicons/core-free-icons/Download04Icon"
 import FlipHorizontalIcon from "@hugeicons/core-free-icons/FlipHorizontalIcon"
-import SearchAddIcon from "@hugeicons/core-free-icons/SearchAddIcon"
 import SmartPhone01Icon from "@hugeicons/core-free-icons/SmartPhone01Icon"
 import { ME } from "@tyro/world"
 import { Button, day, Dock, Hero, lightTarget, Num, parseIso, Stage, Tag, toast, useCalm, useKeys, usePhone, useTheme } from "@tyro/ui"
 import { pal } from "../brand/index.js"
 import { CardFace, CARDS, PAPERS, surfaceSvg } from "../cards/index.jsx"
 import { cardPath, cardUrl, SEEDS, setDesign, useIdentity, useView, view } from "../state/index.js"
+import { stepZoom, useEscape, Zoomer } from "../zoom/Zoom.jsx"
 import { CardLens } from "./Card.lens.jsx"
 import { deckOf } from "./Card.model.js"
 import { edgeOf, faceMaps } from "./Card.paper.js"
@@ -53,24 +53,26 @@ function useCardScene(me, deck, { onSide, onHover }) {
 export default function Card({ parts, query, go }) {
   const id = SEEDS.has(query.kisi) ? query.kisi : ME.id, me = useIdentity(id), deck = useMemo(() => deckOf(id), [me, id]), side = useView().side, lens = parts[1] // eslint-disable-line
   const [theme] = useTheme(), dark = theme === "dark", phone = usePhone(), tone = pal(me.palette, dark)
-  const [hot, setHot] = useState(null), [near, setNear] = useState(false), to = (p) => go(`kartvizit${p ? `/${p}` : ""}`, query.kisi ? { kisi: query.kisi } : undefined)
+  const [hot, setHot] = useState(null), [k, setK] = useState(1), near = k > 1.05, to = (p) => go(`kartvizit${p ? `/${p}` : ""}`, query.kisi ? { kisi: query.kisi } : undefined)
   const [canvas, api, ok, calm] = useCardScene(me, deck, { onSide: (s) => view.set({ side: s }), onHover: setHot })
   const flip = () => { api.current?.flip(); if (!ok) view.set({ side: side === "front" ? "back" : "front" }) }
-  const loupe = () => { const n = !near; setNear(n); api.current?.zoom(n ? 2.6 : 1, null, null, true) }
+  const zoom = (n) => setK(api.current?.zoom(n, null, null, true) ?? 1), fit = () => zoom(1), step = (d) => zoom(stepZoom(k, d))
+  useEffect(() => { setK(api.current?.zoom(1, null, null, true) ?? 1) }, [me.card, id]) // eslint-disable-line
   useEffect(() => { api.current?.lens(lens ? 424 : 0) }, [lens, ok]) // eslint-disable-line
   useEffect(() => lightTarget("kart", () => { const b = api.current?.box(), r = canvas.current?.getBoundingClientRect(); return b && r ? { left: r.left + b.x, top: r.top + b.y, width: b.w, height: b.h } : null }), [api, canvas])
   const card = (c) => { if (c !== me.card) toast(`${CARDS.find((x) => x.id === c).label} kartı`, { undo: setDesign(id, { card: c }) }) }
   // Yaldız ve kabartma işarette yaşar: bakılan yüzde işaret yoksa kart öbür yüzüne döner
   const plated = (s) => surfaceSvg(me, `card-${s}`, { url: "." }).includes('data-ink="mark"')
   const paper = (p) => { if (p !== me.paper && p !== "mat" && !plated(side) && plated(side === "back" ? "front" : "back")) setTimeout(flip, 420); if (p !== me.paper) toast(`${PAPERS.find((x) => x.id === p).label} kâğıt`, { undo: setDesign(id, { paper: p }) }) }
-  useKeys({ f: flip, "+": () => { if (!near) loupe() }, "=": () => { if (!near) loupe() }, "-": () => { if (near) loupe() }, escape: () => { if (lens || !near) return false; loupe(); return undefined } })
+  useKeys({ f: flip, "+": () => step(1), "=": () => step(1), "-": () => step(-1), 0: fit })
+  useEscape(() => { if (lens || !near) return false; fit(); return true })
   // Dokunma: tek parmak çevirir, iki parmak yaklaştırır
   const touch = useRef(new Map()), pinch = useRef(0), at = (e) => { const r = canvas.current.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top] }
   const span = () => { const [a, b] = [...touch.current.values()]; return Math.hypot(a[0] - b[0], a[1] - b[1]) }
   const down = (e) => { if (e.button) return; e.currentTarget.setPointerCapture(e.pointerId); touch.current.set(e.pointerId, at(e)); if (touch.current.size === 2) { api.current?.up(); pinch.current = span() } else setHot(api.current?.down(...at(e))) }
-  const move = (e) => { if (touch.current.has(e.pointerId)) touch.current.set(e.pointerId, at(e)); if (touch.current.size === 2) { const s = span(); setNear(api.current?.zoom(s / (pinch.current || s), ...at(e)) > 1.05); pinch.current = s } else api.current?.move(...at(e)) }
-  const up = (e) => { if (!touch.current.delete(e.pointerId) || touch.current.size) return; pinch.current = 0; const what = api.current?.up(); if (what === "card") flip(); if (what === "deck") to("deste") }
-  useEffect(() => { const el = canvas.current, f = (e) => { e.preventDefault(); setNear(api.current?.zoom(Math.exp(-e.deltaY * 0.0022), ...at(e)) > 1.05) }; el?.addEventListener("wheel", f, { passive: false }); return () => el?.removeEventListener("wheel", f) }, [ok, calm]) // eslint-disable-line
+  const move = (e) => { if (touch.current.has(e.pointerId)) touch.current.set(e.pointerId, at(e)); if (touch.current.size === 2) { const s = span(); setK(api.current?.zoom(s / (pinch.current || s), ...at(e)) ?? 1); pinch.current = s } else api.current?.move(...at(e)) }
+  const up = (e) => { if (!touch.current.delete(e.pointerId) || touch.current.size) return; pinch.current = 0; const what = api.current?.up(); if (what === "card") flip(); if (what === "empty" && near) fit(); if (what === "deck") to("deste") }
+  useEffect(() => { const el = canvas.current, f = (e) => { e.preventDefault(); setK(api.current?.zoom(Math.exp(-e.deltaY * (e.ctrlKey && Math.abs(e.deltaY) < 40 ? 0.012 : 0.0022)), ...at(e)) ?? 1) }; el?.addEventListener("wheel", f, { passive: false }); return () => el?.removeEventListener("wheel", f) }, [ok, calm]) // eslint-disable-line
 
   const keys = (e) => { const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key]; if (d) { e.preventDefault(); api.current?.nudge(...d) } if (e.key === "Enter" || e.key === " ") { e.preventDefault(); flip() } }
   return (
@@ -81,6 +83,7 @@ export default function Card({ parts, query, go }) {
       {deck && <Hero sub={deck.info.length ? <Tag tone="bad" tip={deck.info.map((x) => `${x.label}: ${x.from}`).join(" · ")}>{deck.info[0].label} eskidi</Tag> : <Tag tone="good" tip="Karttaki bilgi bugünküyle aynı">Bilgi geçerli</Tag>}>
         <button type="button" className="sgk-left" data-light="kart-kalan" data-tip={`${day(parseIso(deck.end))} gibi biter`} onClick={() => to("deste")}><Num v={deck.left} className="ty-big" unit="kart kaldı" /></button>
       </Hero>}
+      {ok && <Zoomer k={k} onStep={step} onFit={fit} className={phone ? "sgz-row sgz-corner" : ""} />}
       <div className="sgk-foot">
         {phone && <Rack me={me} onPick={card} />}
         <Dock label="Kart">
@@ -88,7 +91,6 @@ export default function Card({ parts, query, go }) {
           <Papers me={me} onPick={paper} /><hr />
           <span className="sgk-tools">
           <Button kind="ghost" icon={FlipHorizontalIcon} tip={side === "back" ? "Ön yüz" : "Arka yüz"} tipKey="F" onClick={flip} />
-          <Button kind="ghost" icon={SearchAddIcon} aria-pressed={near} tip="Yakından bak" tipKey="+" onClick={loupe} />
           <Button kind="ghost" icon={SmartPhone01Icon} tip="Dijital kart" onClick={() => to("telefon")} /></span>
           <span data-light="kart-indir"><Button kind="ink" size="sm" icon={Download04Icon} onClick={() => to("indir")}>İndir</Button></span>
         </Dock>

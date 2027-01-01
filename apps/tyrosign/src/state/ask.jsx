@@ -3,8 +3,8 @@
 import { lazy, Suspense, useMemo } from "react"
 import { COMPANIES, ME, PEOPLE } from "@tyro/world"
 import { day, Face, fold, num, pct, toast } from "@tyro/ui"
-import { PALETTES } from "../brand/palettes.js"
-import { PARTS, SIGNATURES } from "../signatures/list.js"
+import { FAMILY, gentle, ownId, pal, PALETTES } from "../brand/palettes.js"
+import { CLOSINGS, PARTS, SIGNATURES } from "../signatures/list.js"
 import { campaigns, campaignTotals, cardPath, counts, darkOk, fillPhones, healthOf, identity, KEY_LABEL, makeHolidayCampaign, missingPhones, nextHoliday, PHASE, printOf, releaseBanners, remind, saveDark, scansOf, seal, setDesign, stalePrint, staleTitles, surface, team, useSign, view } from "./index.js"
 
 const Answer = lazy(() => import("../desk/Answers.jsx"))
@@ -37,6 +37,9 @@ export function useAsk(go) {
       { id: "surumler", group: "Yap", label: "Sürümler", words: "eski mühür geçmiş geri dön", run: () => go("masa/surumler") },
       late.length > 0 && { id: "hatirlat", group: "Yap", label: "Hatırlat", hint: `${late.length} kişi`, words: "hatırlatma uyar e-posta taslak ekip", deep: true, run: () => nudge(late) },
       { id: "gece", group: "Yap", label: "Gecede bak", words: "koyu tema karanlık posta", deep: true, run: night },
+      { id: "duzenle", group: "Yap", label: "İmzayı düzenle", words: "değiştir bilgi telefon unvan yaz form", run: () => go("imza/duzenle") },
+      { id: "kendi-renk", group: "Palet", label: "Kendi rengin", words: "renk özel seç kod hex çark", deep: true, run: () => go("imza/duzenle", { sekme: "renk" }) },
+      ...FAMILY.map((f) => ({ id: `palet-${f.id}`, group: "Palet", label: `tyro ${f.label} rengi`, words: "palet renk dene", deep: true, run: () => wear({ palette: f.id }, `${f.label} paleti`, "masa") })),
       { id: "nasil", group: "Yap", label: "Nasıl yapıştırılır", words: "outlook gmail yardım", deep: true, run: () => go("imza/yapistir") },
       ...Object.entries(VISUALS).map(([k, words]) => { const f = surface(k); return { id: `gorsel-${k}`, group: "Sosyal", label: f.label, hint: `${f.w} × ${f.h}`, words: `görsel indir ${words}`, deep: true, run: () => go(`sosyal/${k}`) } }),
       ...PALETTES.map((p) => ({ id: `palet-${p.id}`, group: "Palet", label: p.label, words: "palet renk dene", deep: true, run: () => wear({ palette: p.id }, `${p.label} paleti`, "masa") })),
@@ -50,6 +53,11 @@ export function useAsk(go) {
     const answer = (q, t) => {
       const lang = /iki dil|hem turkce|ikisi/.test(t) ? "both" : /ingilizce|english/.test(t) ? "en" : /turkce/.test(t) ? "tr" : null
       if (lang) return { visual: draw("imza", { me: { ...me, lang } }), text: me.lang === lang ? "İmzan zaten böyle." : LANG[lang][1], actions: me.lang === lang ? undefined : [{ label: "Uygula", run: () => wear({ lang }, LANG[lang][0], "imza") }] }
+      const hex = /#[0-9a-f]{6}\b/i.exec(q)?.[0], own = hex && ownId(hex)
+      if (own) return { visual: draw("palet", { me: { ...me, palette: own } }), text: gentle(hex).moved ? "Beyazda okunsun diye biraz koyulaştı." : "Kendi renginle böyle durur.", actions: [{ label: "Uygula", run: () => wear({ palette: own }, pal(own).label, "imza") }] }
+      const bye = /kapanis|saygilarimla|iyi calismalar|sevgiler|tesekkur/.test(t) && (CLOSINGS.find((c) => t.includes(fold(c.tr))) ?? CLOSINGS[0])
+      if (bye) return { visual: draw("imza", { me: { ...me, closing: bye.id } }), text: "Kapanış imzanın üstünde durur.", actions: [{ label: me.lang === "en" ? bye.en : bye.tr, run: () => wear({ closing: bye.id }, "Kapanış", "imza") }, { label: "Başkası", run: () => go("imza/closing") }] }
+      if (/duzenle|(bilgi|telefon|cep|numara|unvan|eposta|adres).*(degis|duzelt|guncelle)/.test(t)) return { visual: draw("imza", { me }), text: "İmzada değişecek yere dokun.", actions: [{ label: "Düzenle", run: () => go("imza/duzenle") }] }
       const p = PALETTES.find((x) => t.split(/\W+/).some((w) => w.startsWith(fold(x.label).split(" ")[0])))
       if (p && /palet|dene|renk|yap/.test(t)) return { visual: draw("palet", { me: { ...me, palette: p.id } }), text: `${p.label} paletinde böyle durur.`, actions: [{ label: "Dene", run: () => wear({ palette: p.id }, `${p.label} paleti`, "masa") }] }
       const k = visualOf(t)

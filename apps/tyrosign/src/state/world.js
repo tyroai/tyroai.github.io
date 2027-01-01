@@ -40,13 +40,13 @@ const BEHIND = new Map(rng("sign:geride").shuffle(PEOPLE.filter((p) => !special.
 
 /** Mühürde donan alanlar: içerik bunların hepsini taşır, fark bunlardan hesaplanır */
 export const FIELD_KEYS = ["name", "role", "roleEn", "companyId", "officeId", "mail", "phone", "ext", "linkedin", "photo"]
-export const DESIGN_KEYS = ["palette", "signature", "card", "paper", "art", "seed", "lang", "hidden", "order", "darkSafe", "banner"]
+export const DESIGN_KEYS = ["palette", "signature", "card", "paper", "art", "seed", "lang", "hidden", "order", "darkSafe", "banner", "closing"]
 export const ORDER0 = ["role", "company", "phone", "office", "mail", "web", "linkedin", "address"]
 
 function seed(p) {
   const r = rng(`sign:${p.id}`), companyId = firmOf(p), office = officeOf(p)
   const fields = { name: p.name, role: p.role, roleEn: p.roleEn ?? roleEn(p.role), companyId, officeId: office.id, mail: p.mail, phone: NO_PHONE.includes(p.name) ? "" : p.phone, ext: String(r.int(11, 98) * 10 + r.int(1, 9)), linkedin: `linkedin.example/in/${slug(p.name)}`, photo: p.photo ? "world" : "" }
-  const design = { palette: null, signature: null, card: null, paper: "mat", art: null, seed: slug(p.name), lang: "tr", hidden: [], order: ORDER0, darkSafe: !DARK_LOST.includes(p.name), banner: PINNED.includes(p.name) ? "on-siparis" : "auto" }
+  const design = { palette: null, signature: null, card: null, paper: "mat", art: null, seed: slug(p.name), lang: "tr", hidden: [], order: ORDER0, darkSafe: !DARK_LOST.includes(p.name), banner: PINNED.includes(p.name) ? "on-siparis" : "auto", closing: null }
   return { id: p.id, person: p, slug: slug(p.name), fields, design, seals: seals(p, r, fields, design) }
 }
 /** was: o mühürde bugünkünden farklı olan alanlar (içerik = bugünkü kayıt + was) */

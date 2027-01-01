@@ -18,13 +18,16 @@ const old = new RegExp(`"signature":"(${Object.keys(HEIR).join("|")})"`, "g")
 for (const x of [store, looks]) { const t = JSON.stringify(x.get()); if (t.search(old) >= 0) x.set(() => JSON.parse(t.replace(old, (_, k) => `"signature":"${HEIR[k]}"`))) }
 
 /** Geri alınabilir değişiklik: patch(durum) → yeni durum. from: yazarken ya da sürüklerken önizlenen işin başı. Dönen işlev yalnız bu değişikliği geri alır. */
-export const change = (label, patch, from) => store.commit(patch, label, from)
-/** Son eylemi geri al (⌘Z) → etiketi ya da null */
-export const undoLast = store.undo
+export const change = (label, patch, from) => { ahead = 0; const back = store.commit(patch, label, from); return () => { ahead = 0; return back() } }
+/** Son eylemi geri al (⌘Z) ve yinele (⇧⌘Z) → etiketi ya da null */
+let ahead = 0
+export const undoLast = () => { if (store.canUndo()) ahead++; return store.undo() }
+export const redoLast = () => { ahead = Math.max(0, ahead - 1); return store.redo() }
+export const canUndo = () => store.canUndo(), canRedo = () => ahead > 0
 export const campaignSeed = CAMPAIGNS0, requestSeed = REQUESTS0
 /** Her şey ilk hâline → geri alma işlevi */
 export function resetAll() {
-  const back = store.commit(() => FIRST, "Baştan başla"), was = [view, looks].map((x) => [x, x.get()])
+  ahead = 0; const back = store.commit(() => FIRST, "Baştan başla"), was = [view, looks].map((x) => [x, x.get()])
   view.set(() => VIEW); looks.set(() => ({}))
   return () => { back(); was.forEach(([x, v]) => x.set(() => v)) }
 }

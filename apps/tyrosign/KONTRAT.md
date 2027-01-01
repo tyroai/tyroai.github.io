@@ -11,14 +11,14 @@ Tarayıcı konsolunda `sign.*` bütün seçici ve eylemlerdir (yalnız geliştir
 | kart-sosyal | `src/pages/Card.*` `src/pages/Social.*` `src/pages/DigitalCard.*` `src/export/pdf.*` `src/export/png.*` `src/export/vcf.*` |
 | ekip | `src/pages/Team.*` `src/pages/Campaign.*` `src/lens/Person.*` |
 
-Kendi adınla başlayan yeni dosya açabilirsin (`Desk.lamp.jsx` gibi). CSS öneki: masa `sgm-` · imza `sgi-` · kartvizit `sgk-` · sosyal `sgs-` · dijital kart `sgd-` · ekip `sge-` · kişi merceği `sgp-` · kampanya `sgc-` · marka `sgb-` · ortak `sg-` (`sign.css`: `.sg-dot[data-status]`, `.sg-face`, `.sg-sign`).
+Kendi adınla başlayan yeni dosya açabilirsin (`Desk.lamp.jsx` gibi). CSS öneki: masa `sgm-` · imza `sgi-` · kartvizit `sgk-` · sosyal `sgs-` · dijital kart `sgd-` · ekip `sge-` · kişi merceği `sgp-` · düzenleme ve renk seçici `sgy-` · yakınlık `sgz-` · kampanya `sgc-` · marka `sgb-` · ortak `sg-` (`sign.css`: `.sg-dot[data-status]`, `.sg-face`, `.sg-sign`).
 
 ## Sözcükler
 **Mühür** yalnız balmumu nesnedir ve onun eylemidir: Mühürle, mührün çatlağı, mühürlendi. **Sürüm** yayımlanan kayıttır: "Sürüm 6", "3. sürüme dönüldü", "Marka sürümü 14"; masada da ekipte de aynı ad. Renk **palet**, kalıp **tasarım**, durum **güncel / eski / eksik**. Ekrandaki adlar: `muhur` paleti "Kızıl" (kimlikler değişmez, kayıtlar bozulmaz). Eksik numara için "cep numarası eksik"; "cebi boş" yazma. Mühürle düğmesinin ipucu ne olacağını söyler: "2 değişikliği yayına al".
 
 ## Adresler
 Sayfa bileşeni `default export`, özellikleri `{ parts, query, go }`. Mercek adresten açılır, sayfanın kendi içinde çizilir.
-`#/masa` · `#/masa/surumler` · `#/imza` · `#/imza/<parça>` · `#/imza/yapistir` · `#/kartvizit` · `#/kartvizit/<deste|indir|telefon>` (`?kisi=k12`) · `#/sosyal` (duvarın tamamı) · `#/sosyal/<cover|post|background|avatar>` (`?koyu=1`) · `#/ekip?durum=<guncel|eski|eksik>` · `#/ekip/<k12>` · `#/kampanya/<kimlik>` · `#/marka/<TYBO>` · `#/kart/<omer-gumus>?v=…` (`&yuz=arka` karekod; kabuksuz; `<div class="ty">` içinde, kendi kayar)
+`#/masa` · `#/masa/surumler` · `#/imza` · `#/imza/duzenle` (`?sekme=renk|sira`) · `#/imza/<parça>` (düzenleme açık, o parçanın balonu da açık) · `#/imza/yapistir` · `#/kartvizit` · `#/kartvizit/<deste|indir|telefon>` (`?kisi=k12`) · `#/sosyal` (duvarın tamamı) · `#/sosyal/<cover|post|background|avatar>` (`?koyu=1`) · `#/ekip?durum=<guncel|eski|eksik>` · `#/ekip/<k12>` · `#/kampanya/<kimlik>` · `#/marka/<TYBO>` · `#/kart/<omer-gumus>?v=…` (`&yuz=arka` karekod; kabuksuz; `<div class="ty">` içinde, kendi kayar)
 Görünüm ayarı `query` ile taşınabilir; kırıntı kendiliğinden kurulur.
 
 ## Kimlik (her yüzeyin tek girdisi)
@@ -71,8 +71,10 @@ Ofisin adresi, santrali ve kişinin şirketi tek yerden gelir: `@tyro/world` `of
 
 ## Eylemler
 Dönen işlev yalnız o değişikliği geri alır: `toast("Palet değişti", { undo: setDesign(me.id, { palette: "cini" }) })`. ⌘Z kabukta bağlı. Kaydırıcı sürerken eylem çağırma, bırakınca bir kez çağır.
-- **Yerinde yazma:** `typeField(id,"name",v)` her tuşta → `commitField(id,"name")` odak çıkınca (geri alma ya da null) → Esc `cancelField()`. Unvan yazılınca İngilizcesi de gelir.
-- `setFields(id, {phone})` · `setDesign(id, {palette|signature|card|paper|art|seed|lang|darkSafe|banner|order})` (null → marka) · `toggleHidden(id, parça)` · `moveOrder(id, parça, ±1)` · `setSocial(id, yüzey, {art,seed,palette,title,sub})` · `reseed(id, yüzey?)` · `await setPhoto(id, dosya, {cx,cy})` · `clearPhoto(id)`
+- **Yerinde yazma:** `typeField(id,"name",v)` her tuşta → `commitField(id,"name")` odak çıkınca (geri alma ya da null). Esc de Enter gibi bitirir ve yazılanı saklar; vazgeçmek için geri al. Unvan yazılınca İngilizcesi de gelir.
+- **Yazarken biçim:** `state/tidy.js` `live(key,v)` her tuşta, `tidy(key,v)` bırakınca (telefon aralığı, küçük harf e-posta, yalın LinkedIn). `hint(key,v,me)` nazik uyarı ve tek dokunuşluk düzeltme, `fullness(me)` `{rate,left}` doluluk, `SAMPLE` boş alan örneği.
+- **Canlı deneme:** sürerken `tryDesign(id,{palette})` (geçmişe girmez), bırakınca `keepDesign(id,{palette},etiket)` (tek adım, geri alma döner), vazgeçince `dropDesign()`. Geri al `undoLast()`, yinele `redoLast()` (⇧⌘Z), düğmeler için `canUndo()` `canRedo()`.
+- `setFields(id, {phone})` · `setDesign(id, {palette|signature|card|paper|art|seed|lang|darkSafe|banner|order|closing})` (null → marka) · `toggleHidden(id, parça)` · `moveOrder(id, parça, ±1)` · `setSocial(id, yüzey, {art,seed,palette,title,sub})` · `reseed(id, yüzey?)` · `await setPhoto(id, dosya, {cx,cy})` · `clearPhoto(id)`
 - **Mühür:** `seal(id?, neden?)` → `{no,undo}`, zorunlu alan eksikse null · `sealPeople(ids, neden?)` → `{done,skipped,undo}` · `revertTo(id,no)` → `{no,undo}` · `discardDraft(id)`
 - **Marka:** `setCompany("TYTC",{palette})` (kişilerin kendi seçimini de kaldırır, Masa değişir) · `toggleRequired(key)` · `sealBrand(neden?)` → `{no,undo}` (herkes bir geride kalır)
 - **Ekip:** `decide(talepId, true|false)` · `remind(ids)` → `{href,undo}` (href: hazır posta taslağı; "gönderildi" deme) · `remindedAt(id)` · `fillPhones(ids)` · `releaseBanners(ids?)` · `saveDark(ids)`
@@ -83,7 +85,7 @@ Dönen işlev yalnız o değişikliği geri alır: `toast("Palet değişti", { u
 ## Marka, sanat, yüzey API'si (koleksiyon içini doldurur, imzaları değişmez)
 **Palet** `import { PALETTES, pal, contrast, mix, rgba, cmyk, TONES, TONE_LABEL } from "../brand/index.js"`
 `pal("muhur", dark)` → `{id,label,dark,tones[5],ground,tint,second,accent,ink, accentInk,muted,line,onAccent}`. `accentInk` ve `muted` zeminde ≥ 4,5; `accent` ve `second` yalnız şekil ve büyük yazı. `PALETTES[i]` = `{id,label,light[5],dark[5]}`.
-Kimlikler: muhur cini safran zeytin lale bogaz kestane gece.
+Kimlikler: muhur cini safran zeytin lale bogaz kestane gece tyro; kişinin kendi rengi `ozel-<hex>`.
 
 **İşaret** `<Mark company="TYBO" size={32} color="currentColor" title?/>` · `<Lockup company size color ink/>` (işaret + ad) · `markInner(id, renk)` 64×64 kutuya iç çizim · `markSvg(id,{color,size,ground,pad})` bağımsız SVG · `MARKS` `[{companyId,name,company}]`. Tek renk, delikler gerçekten boş.
 **Portre** `portraitUrl(kimlik,{size,dark})` `<img src>` (fotoğraf ya da addan üretilen) · `portraitSvg(kimlik,{size,dark})`.
@@ -115,7 +117,7 @@ Kart kimlikleri: ufuk kolofon damga pencere dikey perde · kâğıt: mat kabartm
 **Görsele çevirme** `import { toCanvas, toBlob, toDataUrl, standalone, fontCss } from "../export/raster.js"`: `await toBlob(surfaceSvg(me,"cover"),1584,396,"image/png")` ölçü birebir, Onest ve fotoğraf gömülü; `toCanvas` gömülü yazı tipi gerçekten çizilene dek bekler, ilk görsel de yazılı çıkar. Karekod: `qr(metin)` → `{n,d,has(x,y)}` (`../export/qr.js`).
 
 ## Işık hedefleri (`data-light`)
-Masa: `ad` `imza` `kart` `telefon` `yaka` `paletler` `muhurle` `muhur` (zarf) · İmza: `imza` `saglik` `tasarimlar` `kopyala` · Kartvizit: `kart` (3B sahnede kartın kendi kutusu, `scene.box()`) `kart-rafi` `kart-kalan` `kart-indir` · Sosyal: `yuzeyler` `gorsel` `sanatlar` `zar` `gorsel-indir` · Ekip: `yayilim` `kure` `duvar` `kisi-<k12>` `ekip-muhurle` · Kişi merceği: `kisi-muhurle` `talep` · Kampanya: `cizgi` `afis-<kimlik>` `kopmayan-<kimlik>` `bayram` · Marka: `paletler` `isaret` (seçili şirket) `perde` `zorunlu` · Menü (kit): `menu-<sayfa>`. Bu adları koru: TYRO, Sor ve tur bunlara ışık tutar.
+Masa: `ad` `imza` `kart` `telefon` `yaka` `paletler` `muhurle` `muhur` (zarf) · İmza: `imza` `saglik` `tasarimlar` `duzenle` `renk` `kopyala` · Yakınlık (üç sayfada): `yakinlik` · Kartvizit: `kart` (3B sahnede kartın kendi kutusu, `scene.box()`) `kart-rafi` `kart-kalan` `kart-indir` · Sosyal: `yuzeyler` `gorsel` `sanatlar` `zar` `gorsel-indir` · Ekip: `yayilim` `kure` `duvar` `kisi-<k12>` `ekip-muhurle` · Kişi merceği: `kisi-muhurle` `talep` · Kampanya: `cizgi` `afis-<kimlik>` `kopmayan-<kimlik>` `bayram` · Marka: `paletler` `isaret` (seçili şirket) `perde` `zorunlu` · Menü (kit): `menu-<sayfa>`. Bu adları koru: TYRO, Sor ve tur bunlara ışık tutar.
 Telefonda hedef dokun ve alt çubuğun üstüne kayar (`sign.css` `scroll-padding-block`).
 
 ## Nasıl okunur? ve Sor
@@ -125,6 +127,10 @@ Telefonda hedef dokun ve alt çubuğun üstüne kayar (`sign.css` `scroll-paddin
 ## Malzeme ve ışık
 - **Yatay yüzey masadır** (`.sg-desk`: Masa, İmza, Kartvizit, Marka): zemini bakılan paletten alır, `--ground --tint --deep` ver. **Dikey yüzey duvardır** (`.sg-wall`: Sosyal, Ekip, Kampanya): renksiz, üstündeki iş konuşur. Doku ikisinde de `--sg-grain`.
 - **Açılış:** `App.jsx` içinde `Dusk` (paket inerken alacakaranlık) ve `Dawn` (sol üstten yanan ışık, bir kez, 1,1 sn, tıklamayı kesmez; bitince kalkar, hareket azaltılmışsa hiç gelmez). Ekranlar öğelerini tek tek belirtmez; sahne hazır durur, ışık onu bulur.
+- **Yakınlık tek takımdır** (`zoom/Zoom.jsx`): İmza, Kartvizit ve Sosyal'de aynı düğmeler (− yüzde +), yakınlaşınca "Sığdır" belirir. Dönüş: Sığdır, yüzde, `0`, Esc ya da boşluğa dokunuş. Tasarım, pencere ya da sayfa değişince baştan bakılır. Esc sırası: balon → yakınlık → düzenleme.
+- **Düzenleme:** İmza'da Düzenle (D). Parçaya dokununca balon (`edit/Bubble.jsx`), sağda form (`edit/Form.jsx`); ikisi de `edit/fields.jsx` alanlarını kullanır. Satır ve parça birbirini ışıtır. İşaretler yalnız `.sgi-glass[data-edit]` stilidir: kopyalanan HTML'e hiçbir şey yazılmaz. Telefonda balon klavyenin üstünde durur, imza o yere yaklaşır.
+- **Renk:** `edit/Colors.jsx` `Colors` (dokuz palet, tyro ürün renkleri, kendi rengi), `OwnDrop` dok damlası. Kendi rengi `ozel-<hex>` kimliğidir ve `pal()` her yerde tanır; beyazda okunmuyorsa `gentle()` düzeltir ve seçici bunu gösterir.
+- **Kapanış** (`closing`, `CLOSINGS` ya da serbest söz) imzanın üstünde ayrı satırdır; boşken imza HTML'i eskisiyle birebir aynıdır.
 - **Dar yer:** mercek açılınca ya da pencere daralınca dok ikinci işlerini toplar, ana düğme hep tam durur: İmza'da boy ve dil üç noktaya girer, Kartvizit'te çevir, yakınlaş ve telefon çekilir. Merceğin ana düğmesi gövdede değil ayaktadır (`Lens foot`).
 - **Bildirim denenen şeyi örtmez:** İmza'da sahnenin tepesine iner (tasarımlar peş peşe denenir), telefonda Kartvizit'te kart rafının üstüne çıkar.
 - **Yaka ipi durur:** `desk/Strap.jsx` kart durduktan 0,9 sn sonra ipi masaya oturtur ve döngüyü bitirir; boşta kare çizilmez.

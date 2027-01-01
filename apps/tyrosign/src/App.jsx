@@ -10,8 +10,8 @@ import SignatureIcon from "@hugeicons/core-free-icons/SignatureIcon"
 import SmartPhone01Icon from "@hugeicons/core-free-icons/SmartPhone01Icon"
 import UserGroupIcon from "@hugeicons/core-free-icons/UserGroupIcon"
 import { company, ME } from "@tyro/world"
-import { LightProvider, sayUndo, Shell, startOver, Tips, toast, Toasts, useKeys, usePhone, useRoute, useTheme } from "@tyro/ui"
-import { campaign, campaigns, cardPath, counts, healthOf, identity, resetAll, SEEDS, surface, undoLast, useSign } from "./state/index.js"
+import { LightProvider, sayRedo, sayUndo, Shell, startOver, Tips, toast, Toasts, useKeys, usePhone, useRoute, useTheme } from "@tyro/ui"
+import { campaign, campaigns, cardPath, counts, healthOf, identity, redoLast, resetAll, SEEDS, surface, undoLast, useSign } from "./state/index.js"
 import { pal } from "./brand/index.js"
 import { PARTS } from "./signatures/list.js"
 import { useInsights } from "./state/insights.jsx"
@@ -25,7 +25,7 @@ const PAGES = {
 const DigitalCard = lazy(() => import("./pages/DigitalCard.jsx"))
 /** Merceğin kırıntıdaki adı */
 const LEAF = {
-  masa: (x) => (x === "surumler" ? "Sürümler" : null), imza: (x) => (x === "yapistir" ? "Nasıl yapıştırılır" : PARTS[x]), kartvizit: (x) => ({ deste: "Basılı deste", indir: "İndir", telefon: "Dijital kart" })[x], sosyal: (x) => surface(x)?.label, ekip: (x) => (SEEDS.has(x) ? identity(x).name : null),
+  masa: (x) => (x === "surumler" ? "Sürümler" : null), imza: (x) => (({ yapistir: "Nasıl yapıştırılır", duzenle: "Düzenle" })[x] ?? PARTS[x]), kartvizit: (x) => ({ deste: "Basılı deste", indir: "İndir", telefon: "Dijital kart" })[x], sosyal: (x) => surface(x)?.label, ekip: (x) => (SEEDS.has(x) ? identity(x).name : null),
   kampanya: (x) => campaign(x)?.title, marka: (x) => (/^TY/.test(x) ? company(x).short : null),
 }
 const reset = () => startOver("sign", resetAll)
@@ -34,7 +34,7 @@ function Studio({ route }) {
   const s = useSign(), { parts, query, go } = route, page = PAGES[route.page] ? route.page : "masa", Page = PAGES[page]
   const c = counts(), sick = healthOf(identity(ME.id)).filter((x) => !x.ok).length, live = campaigns().filter((x) => x.phase === "live").length
   const tyro = useInsights(), ask = useAsk(go), phone = usePhone(), tour = useMemo(() => tourOf(page, phone), [page, phone, s]) // eslint-disable-line
-  useKeys({ "mod+z": (e) => { if (e.shiftKey || e.target.closest?.("input, textarea, [contenteditable=true]")) return false; sayUndo(undoLast()); return undefined } })
+  useKeys({ "mod+z": (e) => { if (e.target.closest?.("input, textarea, [contenteditable=true]")) return false; if (e.shiftKey) sayRedo(redoLast()); else sayUndo(undoLast()); return undefined } })
   const nav = [
     { id: "masa", label: "Masa", icon: DeskIcon, bar: true },
     { id: "imza", label: "İmza", icon: SignatureIcon, count: sick, lit: true, bar: true },

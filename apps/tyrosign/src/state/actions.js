@@ -2,6 +2,7 @@
 import { ME, person } from "@tyro/world"
 import { iso } from "@tyro/ui"
 import { change, store } from "./store.js"
+import { tidy } from "./tidy.js"
 import { DESIGN_KEYS, FIELD_KEYS, roleEn, seedOf, T } from "./world.js"
 import { campaign, campaigns, contentOf, identity, KEY_LABEL, lateBanner, nextHoliday, requests, sealsOf, team } from "./select.js"
 
@@ -19,14 +20,17 @@ export function typeField(id, key, value) {
 export function commitField(id, key) {
   const t = typing; typing = null
   if (!t || t.id !== id || t.key !== key) return null
-  const v = String(contentOf(id)[key] ?? "").trim(), old = t.from.people[id]?.fields?.[key] ?? seedOf(id).fields[key]
+  const v = tidy(key, contentOf(id)[key]).trim(), old = t.from.people[id]?.fields?.[key] ?? seedOf(id).fields[key]
   if (v === old || (key === "name" && !v)) { store.set(() => t.from); return null }
   return change(`${KEY_LABEL[key]} değişti`, (s) => put(s, id, "fields", { [key]: v }), t.from)
 }
-/** Vazgeç (Esc) */
-export function cancelField() { if (typing) store.set(() => typing.from); typing = null }
 /** Tek seferde alan yaz: setFields("k1", { phone: "…" }) */
 export const setFields = (id, patch, label) => change(label ?? `${Object.keys(patch).map((k) => KEY_LABEL[k]).join(", ")} değişti`, (s) => put(s, id, "fields", { ...(patch.role && !("roleEn" in patch) && roleEn(patch.role) ? { roleEn: roleEn(patch.role) } : null), ...patch }))
+/** Renk çarkını çevirirken: bütün yüzeyler canlı değişir, geçmişe yazılmaz. Bırakınca keepDesign tek adım yazar, dropDesign vazgeçer */
+let trying = null
+export function tryDesign(id, patch) { trying ??= store.get(); store.set((s) => put(s, id, "design", patch)) }
+export function keepDesign(id, patch, label) { const from = trying ?? store.get(); trying = null; return change(label, (s) => put(s, id, "design", patch), from) }
+export function dropDesign() { if (trying) store.set(() => trying); trying = null }
 /** palette · signature · card · paper · art · seed · lang · darkSafe · banner ("auto"|"none"|kampanya kimliği) · order. null → marka varsayılanı */
 export const setDesign = (id, patch, label) => change(label ?? `${KEY_LABEL[Object.keys(patch)[0]]} değişti`, (s) => put(s, id, "design", patch))
 /** Alanı gizle ya da göster (role, company, phone, office, mail, web, linkedin, address, photo, banner, mark) */

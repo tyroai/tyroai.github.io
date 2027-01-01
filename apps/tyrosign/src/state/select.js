@@ -16,8 +16,8 @@ const content0 = (id, seal) => { const z = seedOf(id), b = BRAND0.companies[z.fi
 /** Kişinin mühürleri, eskiden yeniye: [{ no, brandNo, at, by, reason, content }] */
 export const sealsOf = memo((s, id = ME.id) => [...seedOf(id).seals.map((x) => ({ ...x, content: content0(id, x) })), ...(s.people[id]?.seals ?? [])])
 
-const same = (a, b) => a === b || JSON.stringify(a) === JSON.stringify(b)
-export const KEY_LABEL = { name: "Ad", role: "Unvan", roleEn: "İngilizce unvan", companyId: "Şirket", officeId: "Ofis", mail: "E-posta", phone: "Cep", ext: "Dahili", linkedin: "LinkedIn", photo: "Fotoğraf", palette: "Palet", signature: "İmza", card: "Kart", paper: "Kâğıt", art: "Sanat", seed: "Tohum", lang: "Dil", hidden: "Gizlenen", order: "Sıra", darkSafe: "Koyu zemin", banner: "Afiş" }
+const same = (a, b) => (a ?? null) === (b ?? null) || JSON.stringify(a) === JSON.stringify(b)
+export const KEY_LABEL = { name: "Ad", role: "Unvan", roleEn: "İngilizce unvan", companyId: "Şirket", officeId: "Ofis", mail: "E-posta", phone: "Cep", ext: "Dahili", linkedin: "LinkedIn", photo: "Fotoğraf", palette: "Palet", signature: "İmza", card: "Kart", paper: "Kâğıt", art: "Sanat", seed: "Tohum", lang: "Dil", hidden: "Gizlenen", order: "Sıra", darkSafe: "Koyu zemin", banner: "Afiş", closing: "Kapanış" }
 /** Kişinin düz kimliği: bütün yüzeyler yalnız bunu okur */
 export const identity = memo((s, id = ME.id) => {
   const z = seedOf(id), { fields, design, own, social } = raw(s, id), c = company(fields.companyId), o = officeById(fields.officeId)

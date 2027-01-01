@@ -5,6 +5,7 @@
 
 /* ── pencere: iki kat (gündüz, gece), arada bıçak ── */
 .sgi-post { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; min-width: 0; min-height: 0; }
+.sgi-cam { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; width: 100%; height: 100%; min-width: 0; min-height: 0; transform-origin: 0 0; transition: transform 460ms var(--ty-ease); }
 .sgi-glass { --bar: #e4e4ea; --text: #17171c; --soft: #6c6c78; --hair: rgb(15 15 22 / 0.09); --page: #fff; --chrome: #f5f5f7; --r: 0.75rem; position: relative; zoom: var(--zoom); --in: var(--zoom); --out: var(--unzoom); display: flex; width: min(100%, 45rem); max-height: 100%; border-radius: var(--r); box-shadow: 0 1px 1px rgb(0 0 0 / 0.1), 0.75rem 1.125rem 1.75rem color-mix(in oklab, var(--deep) 17%, transparent), 1.5rem 3rem 5rem color-mix(in oklab, var(--deep) 21%, transparent); transition: width 480ms var(--ty-ease); }
 [data-ty-theme="dark"] .sgi-glass { box-shadow: 0 0 0 1px rgb(255 255 255 / 0.05), 0.75rem 1.125rem 1.75rem rgb(0 0 0 / 0.4), 1.5rem 3rem 5rem rgb(0 0 0 / 0.5); }
 .sgi-night { position: absolute; inset: 0; display: flex; clip-path: inset(0 0 0 var(--cut)); }
@@ -52,6 +53,12 @@
 .sgi-ios::before { content: ""; position: absolute; left: 50%; top: 0.875rem; width: 6.5rem; height: 1.75rem; margin-left: -3.25rem; border-radius: 99px; background: #0b0b0e; }
 [data-client="phone"] h2 { margin: 1.25rem 0 1rem; font-size: 1.375rem; font-weight: 700; } [data-client="phone"] .sgi-body { margin-bottom: 1.75rem; }
 
+/* ── düzenleme: parçalar usulca belli olur, üstüne gelinen ve seçilen öne çıkar. Yalnız ekranda; imzanın kendisine yazılmaz ── */
+.sgi-glass[data-edit] [data-part] { cursor: text; background-color: color-mix(in oklab, var(--ty-light) 5%, transparent); animation: sgi-wake 1s var(--ty-ease) backwards; }
+.sgi-glass[data-edit] img[data-part] { cursor: pointer; background: none; box-shadow: 0 0 0 1.5px color-mix(in oklab, var(--ty-light) 22%, transparent); }
+.sgi-glass[data-edit] .sgi-blade { display: none; }
+@keyframes sgi-wake { from { background-color: color-mix(in oklab, var(--ty-light) 26%, transparent); } }
+
 /* bıçak: ışığın bittiği yer */
 .sgi-blade { position: absolute; z-index: 3; top: -1.25rem; bottom: -1.25rem; left: var(--cut); width: 2.75rem; margin-left: -1.375rem; cursor: ew-resize; touch-action: none; outline: none; }
 .sgi-blade::before { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: 3px; margin-left: -1.5px; border-radius: 3px; background: linear-gradient(90deg, #fff, #c9c9d2 55%, #77777f); box-shadow: 1px 0 6px rgb(0 0 0 / 0.35); }
@@ -93,19 +100,6 @@
 .sgi-slip:focus-visible { box-shadow: 0 0 0 2px var(--ty-light), 5px 8px 16px color-mix(in oklab, var(--deep) 13%, transparent); } .sgi-slip[data-held] { transition: none; z-index: 20; cursor: grabbing; border-radius: 0.375rem !important; box-shadow: 1rem 1.5rem 2.5rem color-mix(in oklab, var(--deep) 34%, transparent); }
 .sgi-copy { position: fixed; z-index: 90; pointer-events: none; padding: 0.75rem; margin: -0.75rem; box-sizing: content-box; border-radius: 0.5rem; background: #fff; box-shadow: 0 1.5rem 3rem rgb(0 0 0 / 0.28); overflow: hidden; }
 
-
-
-/* ── mercek: büyüteç, sıra ── */
-.sgi-loupe { display: grid; place-items: center; padding: 0.5rem 0 0.25rem; }
-.sgi-loupe > div { position: relative; width: var(--d); height: var(--d); border-radius: 50%; overflow: hidden; box-shadow: 0 0 0 0.5rem #d9d9df, 0 0 0 0.5625rem #8f8f99, 0.5rem 1rem 1.75rem rgb(var(--ty-shade) / 0.28); background: #fff; }
-.sgi-lo-d, .sgi-lo-n { position: absolute; inset: 0; } .sgi-lo-n { clip-path: inset(0 0 0 50%); } .sgi-loupe .sg-sign { width: 100%; } .sgi-lo-d > div, .sgi-lo-n > div { position: absolute; left: 0; top: 0; transform-origin: 0 0; pointer-events: none; transition: transform 420ms var(--ty-ease); }
-.sgi-loupe > div > i { position: absolute; inset: 0; border-radius: 50%; box-shadow: inset 0.5rem 0.75rem 1.5rem rgb(0 0 0 / 0.16), inset -0.25rem -0.375rem 0.875rem rgb(255 255 255 / 0.5); background: radial-gradient(7rem 4rem at 32% 12%, rgb(255 255 255 / 0.55), transparent 70%), linear-gradient(90deg, transparent calc(50% - 1px), #b9b9c3 calc(50% - 1px) calc(50% + 1px), transparent calc(50% + 1px)); }
-.sgi-loupe[data-off] .sg-sign { opacity: 0.18; filter: grayscale(1); }
-.sgi-set { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 2.25rem; font-size: 0.875rem; margin: -0.375rem 0; }
-.sgi-order { display: grid; gap: 0.25rem; } .sgi-order > button { display: grid; grid-template-columns: 4.75rem minmax(0, 1fr); align-items: center; height: 2.25rem; padding: 0 0.75rem !important; text-align: left; border-radius: 0.625rem !important; background: var(--ty-raise) !important; box-shadow: var(--ty-sh-1); font-size: 0.8125rem; cursor: grab; touch-action: pan-y; transition: transform 220ms var(--ty-ease); }
-.sgi-order[data-still] > button { transition: none; } .sgi-order b { font-weight: 540; color: var(--ty-ink-2); } .sgi-order span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ty-ink-3); }
-.sgi-order > [aria-selected="true"] { box-shadow: 0 0 0 1.5px var(--ty-light), var(--ty-sh-1); } .sgi-order > [aria-selected="true"] b { color: var(--ty-ink); } .sgi-order > [data-off] { opacity: 0.45; } .sgi-order > [data-held] { z-index: 2; transition: none; box-shadow: var(--ty-sh-3); cursor: grabbing; }
-
 /* ── yapıştırma adımları ── */
 .sgi-steps { display: grid; gap: 1.5rem; margin: 0; padding: 0; list-style: none; } .sgi-steps li { position: relative; display: grid; gap: 0.75rem; } .sgi-steps li > b { position: absolute; z-index: 2; left: 0.75rem; top: 0.5rem; font-size: 1.75rem; font-weight: 300; letter-spacing: -0.04em; color: #2a2a33; }
 .sgi-steps p { display: flex; align-items: center; gap: 0.3125rem; margin: 0; font-size: 0.875rem; } .sgi-steps kbd { min-width: 1.5rem; padding: 0.125rem 0.4375rem; border-radius: 0.375rem; font: inherit; text-align: center; background: var(--ty-raise); box-shadow: var(--ty-sh-1), 0 1.5px 0 var(--ty-line-2); }
@@ -116,6 +110,13 @@
 .sgi-sc-b i:not([data-text]) { width: 72%; } .sgi-sc-b [data-text] { width: max-content; height: auto; margin: -0.125rem -0.5rem; padding: 0.1875rem 0.5rem; font-style: normal; font-size: 0.8125rem; font-weight: 540; background: rgb(15 15 22 / 0.06); } .sgi-sc-b [data-lit] { background: color-mix(in oklab, var(--ty-light-hi) 50%, #fff);  }
 .sgi-sc-c > span { left: 1rem; top: 3.125rem; width: 58%; } .sgi-sc-c em { position: absolute; right: 0.875rem; bottom: 0.875rem; padding: 0.3125rem 0.75rem; border-radius: 99px; font-style: normal; font-size: 0.75rem; font-weight: 560; background: color-mix(in oklab, var(--ty-light-hi) 55%, #fff);  } .sgi-sc-c header > i:first-child { width: 1.75rem; }
 .sgi-foot { font-size: 0.8125rem; color: var(--ty-ink-3); margin-right: auto; }
+
+/* ── yakınlaşınca ve düzenlerken çevre çekilir: yalnız imza kalır ── */
+.sgi-side, .sgi-rack { transition: opacity 260ms, transform 420ms var(--ty-ease), visibility 0s; }
+.sgi[data-near] .sgi-side, .sgi[data-near] .sgi-rack { opacity: 0; visibility: hidden; transition: opacity 200ms, transform 420ms var(--ty-ease), visibility 0s 200ms; } .sgi[data-near] .sgi-rack { transform: translateY(5rem); }
+.sgi[data-near] .sgi-post { cursor: grab; } .sgi-post[data-held], .sgi-post[data-held] * { cursor: grabbing !important; }
+.sgi[data-edit] { grid-template-columns: minmax(0, 1fr); padding-right: calc(2.5rem * var(--zoom) + var(--edge)); }
+.sgi-edit { font-weight: 560 !important; } .sgi-send > span { display: inline-flex; }
 
 /* dar pencere: göz imzanın altına iner */
 .sgi[data-tall] { grid-template: minmax(0, 1fr) auto auto / minmax(0, 1fr); } .sgi[data-tall] .sgi-side { padding-top: 1rem; } .sgi[data-tall] .sgi-eye { width: 15rem; }
@@ -129,6 +130,9 @@
   .sgi-tabs, .sgi-body .sgi-bar:last-child { display: none; } .sgi-win { min-height: 20rem; }
   .sgi-side { grid-template-columns: 8.75rem minmax(0, 1fr); align-items: center; justify-items: start; gap: 1.125rem; padding: 0 0.5rem; } .sgi-eye { width: 8.75rem; }
   .sgi-side .sgi-read { display: grid; justify-items: start; gap: 0.25rem; text-align: left; font-size: 1rem; } .sgi-side .sgi-read .ty-btn { margin-top: 0.5rem; height: 2.5rem; padding-inline: 1.125rem; }
+  .sgi-quick { display: flex; align-items: center; gap: 0.5rem; padding-bottom: 0.875rem; } .sgi-quick > i { flex: 1; } .sgi-quick .ty-btn { --h: 2.5rem; } .sgi-quick > span { display: inline-flex; } .sgi-quick .sgz-set .ty-btn { --h: 2.25rem; }
+  .sgi-post { touch-action: pan-y; } .sgi[data-near] .sgi-post { touch-action: none; overflow: clip; border-radius: 1rem; }
+  .sgi[data-edit] { padding-right: 0.875rem; } .sgi[data-edit] .sgi-rack { display: none; } .sgi[data-edit] .sgi-post { height: calc(100dvh - 20rem); min-height: 18rem; } .sgi[data-edit] .sgi-cam { align-items: start; }
   .sgi-rack { margin: 1.5rem -0.875rem 0; padding-inline: 0; } .sgi-rack > div { justify-content: flex-start; overflow: auto hidden; scrollbar-width: none; margin: -1.25rem 0 0; padding: 1.25rem 1.5rem 0; scroll-snap-type: x proximity; } .sgi-slip { flex: 0 0 9rem; scroll-snap-align: center; }
   .sgi + .ty-dock { justify-content: flex-start; margin: -8.5rem auto 5.25rem; } .sgi-send { position: sticky; right: -0.3125rem; margin: -0.3125rem -0.3125rem -0.3125rem auto; padding: 0.3125rem 0.3125rem 0.3125rem 1.25rem; background: linear-gradient(90deg, transparent, color-mix(in oklab, var(--ty-raise) 88%, transparent) 1.125rem); }
 }

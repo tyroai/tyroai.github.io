@@ -15,7 +15,7 @@ function shape(w, h, phone) {
 function spread(g, lit) { const gap = Array.from({ length: N - 1 }, (_, k) => (k === lit || k === lit - 1 ? 1.34 : 1)), sum = gap.reduce((a, b) => a + b, 0), out = [g.from]; gap.forEach((v) => out.push(out[out.length - 1] + ((g.to - g.from) * v) / sum)); return out }
 
 /**
- * Renk kartelası yelpazesi: sekiz kanat sekiz palet, ucunda onu giyen şirketlerin işareti.
+ * Renk kartelası yelpazesi: her kanat bir palet, ucunda onu giyen şirketlerin işareti.
  * İşareti başka kanada taşı (ya da kanada dokun): şirket renk değiştirir. onTry: taşırken önizleme
  */
 export function Fan({ companies, focus, onFocus, onWear, onTry }) {

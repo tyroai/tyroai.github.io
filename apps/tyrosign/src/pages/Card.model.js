@@ -4,12 +4,11 @@ import { qr } from "../export/qr.js"
 import { surfaceSvg } from "../cards/index.jsx"
 import { contrast, pal } from "../brand/index.js"
 import { cardUrl, identity, identityAt, KEY_LABEL, printOf, scansOf, stalePrint, T } from "../state/index.js"
-import { PALETTES } from "../brand/index.js"
 import { ARTS } from "../art/index.jsx"
 import { CARDS, PAPERS } from "../cards/index.jsx"
 
-const LOOK = ["palette", "card", "art"], NAMES = { palette: PALETTES, card: CARDS, art: ARTS, paper: PAPERS }
-const say = (i, k) => (NAMES[k] ? NAMES[k].find((x) => x.id === i[k])?.label : { companyId: i.companyName, officeId: i.city }[k] ?? i[k]) || "yok"
+const LOOK = ["palette", "card", "art"], NAMES = { card: CARDS, art: ARTS, paper: PAPERS }
+const say = (i, k) => (k === "palette" ? pal(i[k]).label : NAMES[k] ? NAMES[k].find((x) => x.id === i[k])?.label : { companyId: i.companyName, officeId: i.city }[k] ?? i[k]) || "yok"
 /** Basılı deste → { left, qty, used, at, old, info: [fark], look: [fark], burn: [{ d, left }], end, perWeek } ya da null */
 export function deckOf(id) {
   const p = printOf(id)

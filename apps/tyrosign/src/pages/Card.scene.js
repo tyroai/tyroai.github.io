@@ -127,13 +127,13 @@ export function createScene(canvas, { onSide, onHover, calm }) {
     up() {
       if (!drag) return null
       const d = drag; drag = null; S.lift.t = 0; S.ry.st = S.rx.st = 120; S.ry.d = S.rx.d = 17; S.rx.t = BASE.rx
-      if (d.moved <= 4) { wake(); return d.hit?.what ?? null }
+      if (d.moved <= 4) { wake(); return d.hit?.what ?? "empty" }
       if (d.hit?.what !== "deck") { const v = performance.now() - d.t > 90 ? 0 : d.v; S.ry.v = v; settle(Math.round((S.ry.x + v * 0.24 - BASE.ry) / Math.PI)) }
       return null
     },
     flip(to) { if (to && ((half % 2 !== 0) === (to === "back"))) return; settle(half + 1) },
     nudge(dx, dy) { S.ry.v += dx * 3; S.rx.v += dy * 3; wake() },
-    zoom(f, x, y, abs) { const hit = x == null ? null : cast(x, y); if (S.zoom.t < 1.05) focus.copy(hit?.at ?? base.hero); S.zoom.t = Math.max(1, Math.min(4, abs ? f : S.zoom.t * f)); wake(); return S.zoom.t },
+    zoom(f, x, y, abs) { const hit = x == null ? null : cast(x, y); if (S.zoom.t < 1.05 && (hit || base)) focus.copy(hit?.at ?? base.hero); S.zoom.t = Math.max(1, Math.min(4, abs ? f : S.zoom.t * f)); wake(); return S.zoom.t },
     lens(px) { S.lens.t = narrow ? 0 : px; wake() },
     leave() { S.px.t = S.py.t = 0; S.pick.t = 0; S.lx.t = -0.35; S.ly.t = 0.45; onHover(null); wake() },
     /** Ekrandaki yeri (ışık hedefi ve deneme için) */

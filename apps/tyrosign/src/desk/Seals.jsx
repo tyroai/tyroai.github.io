@@ -1,8 +1,8 @@
 // Sürümler: ipe dizili mühürler. Bir mühre dokununca masa o güne döner; "Bu hâle dön" onu yeniden yayımlar.
 import { useEffect, useRef } from "react"
 import { day, Button, Lens, monthYear, toast } from "@tyro/ui"
-import { PALETTES, pal } from "../brand/index.js"
-import { SIGNATURES } from "../signatures/list.js"
+import { pal } from "../brand/index.js"
+import { closingText, SIGNATURES } from "../signatures/list.js"
 import { changesOf, discardDraft, revertTo, sealsOf, useSign } from "../state/index.js"
 import { wax, waxSpec } from "./Envelope.jsx"
 
@@ -13,7 +13,7 @@ export function SealImage({ spec, size = 84, cracks = 0 }) {
   const move = (e) => { const r = e.currentTarget.getBoundingClientRect(); light.current((e.clientX - r.left) / r.width * 2.4 - 1.2, (e.clientY - r.top) / r.height * 2.4 - 1.2) }
   return <canvas ref={cv} className="sgm-seal" width={320} height={320} style={{ width: size, height: size }} onPointerMove={move} onPointerLeave={() => light.current(-0.6, -0.7)} />
 }
-const NAME = { palette: (v) => PALETTES.find((p) => p.id === v)?.label, signature: (v) => SIGNATURES.find((s) => s.id === v)?.label, lang: (v) => ({ tr: "Türkçe", en: "İngilizce", both: "İki dil" })[v], darkSafe: (v) => (v ? "Açık" : "Kapalı"), hidden: (v) => (v.length ? `${v.length} alan` : "Yok"), banner: (v) => ({ auto: "Yayındaki", none: "Yok" })[v] ?? "Sabit" }
+const NAME = { palette: (v) => (v ? pal(v).label : undefined), closing: (v) => closingText(v) || "Yok", signature: (v) => SIGNATURES.find((s) => s.id === v)?.label, lang: (v) => ({ tr: "Türkçe", en: "İngilizce", both: "İki dil" })[v], darkSafe: (v) => (v ? "Açık" : "Kapalı"), hidden: (v) => (v.length ? `${v.length} alan` : "Yok"), banner: (v) => ({ auto: "Yayındaki", none: "Yok" })[v] ?? "Sabit" }
 export const say = (key, v) => NAME[key]?.(v ?? "") ?? (Array.isArray(v) || ["photo", "seed", "card", "art", "paper", "companyId", "officeId"].includes(key) ? null : String(v ?? ""))
 /** Fark satırı: eski → yeni; palet ise iki damla */
 export const Diff = ({ c }) => <li><span>{c.label}</span>{c.key === "palette" ? <b><i className="sgm-tone" style={{ background: pal(c.from ?? "muhur").accent }} /><i className="sgm-tone" style={{ background: pal(c.to ?? "muhur").accent }} /></b> : <b>{say(c.key, c.to) ?? "Yeni"}</b>}</li>

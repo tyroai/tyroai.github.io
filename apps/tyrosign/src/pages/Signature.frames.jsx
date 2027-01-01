@@ -26,7 +26,8 @@ function Mail({ client, dark, me, variant, photo, onPart }) {
   )
 }
 /** Gündüz / gece bıçağı. cut: gecenin başladığı yer (0..1); sürüklenir, oklarla yürür */
-export function Eyeglass({ client, me, variant, photo, cut, onCut, onPart, picked }) {
+/** edit: parçalar usulca belli olur; işaretler yalnız bu pencerenin stilidir, imzanın HTML'ine hiçbir şey yazılmaz */
+export function Eyeglass({ client, me, variant, photo, cut, onCut, onPart, picked, edit }) {
   const box = useRef(null), at = useRef(cut), raf = useRef(0)
   const set = useCallback((v) => { at.current = v; box.current?.style.setProperty("--cut", `${(v * 100).toFixed(2)}%`) }, [])
   useEffect(() => { // dışarıdan gelen yer: bıçak kayarak gider
@@ -43,7 +44,7 @@ export function Eyeglass({ client, me, variant, photo, cut, onCut, onPart, picke
   }
   const key = (e) => { const d = { ArrowLeft: -0.05, ArrowRight: 0.05, Home: -1, End: 1 }[e.key]; if (d) { e.preventDefault(); onCut(clamp(cut + d, 0, 1)) } }
   return (
-    <div ref={box} className="sgi-glass" data-client={client} style={{ "--cut": `${at.current * 100}%` }}>
+    <div ref={box} className="sgi-glass" data-client={client} data-edit={edit || undefined} style={{ "--cut": `${at.current * 100}%` }}>
       <Mail {...{ client, me, variant, photo, onPart }} />
       <div className="sgi-night" aria-hidden="true"><Mail {...{ client, me, variant, photo, onPart }} dark /></div>
       {picked && <style>{`.sgi-glass [data-part="${CSS.escape(picked)}"]{outline:2px solid var(--ty-light);outline-offset:3px;border-radius:3px}`}</style>}

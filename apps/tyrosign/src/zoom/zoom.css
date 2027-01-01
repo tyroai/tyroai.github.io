@@ -1,0 +1,14 @@
+/* Yakınlık düğmeleri, önek sgz-. Masaüstünde sol kenarda dikey; telefonda yatay */
+.sgz { position: absolute; z-index: 8; left: 0.875rem; top: 50%; transform: translateY(-50%); display: grid; justify-items: start; gap: 0.5rem; }
+.sgz-set { display: grid; justify-items: center; gap: 0.125rem; padding: 0.25rem; border-radius: 99px; background: var(--ty-raise); box-shadow: var(--ty-sh-2); }
+.sgz-set .ty-btn { --h: 2rem; border-radius: 50%; } .sgz-set .ty-btn:disabled { opacity: 0.35; }
+.sgz-n { min-width: 2.5rem; height: 1.5rem; padding: 0 !important; text-align: center; font-size: 0.6875rem !important; font-weight: 560; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; color: var(--ty-ink-3); border-radius: 99px !important; }
+.sgz[data-away] .sgz-n { color: var(--ty-light-ink); } .sgz[data-away] .sgz-n:hover { background: var(--ty-light-wash); }
+.sgz-fit { display: flex !important; align-items: center; gap: 0.375rem; height: 2.125rem; padding: 0 0.875rem 0 0.6875rem !important; border-radius: 99px !important; font-size: 0.8125rem !important; font-weight: 560 !important; color: var(--ty-paper) !important; background: var(--ty-ink) !important; box-shadow: var(--ty-sh-2); animation: sgz-in 320ms var(--ty-spring); }
+.sgz-fit:hover { background: color-mix(in oklab, var(--ty-ink) 86%, var(--ty-paper)) !important; } .sgz-fit:active { scale: 0.97; }
+@keyframes sgz-in { from { opacity: 0; transform: translateX(-0.75rem) scale(0.9); } }
+.sgz-set > :focus-visible, .sgz-fit:focus-visible { outline: 2px solid var(--ty-light); outline-offset: 2px; }
+.sgz-row { position: static; transform: none; display: flex; flex-direction: row-reverse; align-items: center; } .sgz-row .sgz-set { display: flex; flex-direction: row-reverse; align-items: center; } .sgz-row .ty-btn { --h: 2.25rem; } .sgz-row .sgz-fit { height: 2.5rem; }
+@media (prefers-reduced-motion: reduce) { .sgz-fit { animation: none; } }
+/* telefonda sahnenin köşesinde */
+.sgz-corner { position: absolute; left: auto; right: 0.75rem; top: 0.875rem; } .sgz-low { position: absolute; left: 0.875rem; top: 5.25rem; flex-direction: row; }

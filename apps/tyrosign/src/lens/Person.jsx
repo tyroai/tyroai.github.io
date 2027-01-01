@@ -6,14 +6,14 @@ import Mail01Icon from "@hugeicons/core-free-icons/Mail01Icon"
 import SmartPhone01Icon from "@hugeicons/core-free-icons/SmartPhone01Icon"
 import { ME, PEOPLE, person } from "@tyro/world"
 import { Button, day, Face, Field, Input, Lens, toast } from "@tyro/ui"
-import { cancelField, cardPath, changesOf, commitField, decide, dress, identity, identityAt, KEY_LABEL, lateBanner, OFFICES, pendingOf, reasonsOf, releaseBanners, remind, remindedAt, revertTo, sealPeople, SEEDS, STATUS, typeField, useSign, fillPhones, roleEn } from "../state/index.js"
-import { PALETTES } from "../brand/index.js"
-import { SIGNATURES } from "../signatures/list.js"
+import { cardPath, changesOf, commitField, decide, dress, identity, identityAt, KEY_LABEL, lateBanner, OFFICES, pendingOf, reasonsOf, releaseBanners, remind, remindedAt, revertTo, sealPeople, SEEDS, STATUS, typeField, useSign, fillPhones, roleEn } from "../state/index.js"
+import { pal } from "../brand/index.js"
+import { closingText, SIGNATURES } from "../signatures/list.js"
 import { Stack } from "./Person.stack.jsx"
 import { Seals } from "./Person.seals.jsx"
 import "./Person.css"
 
-const named = { palette: (v) => PALETTES.find((p) => p.id === v)?.label, signature: (v) => SIGNATURES.find((p) => p.id === v)?.label, officeId: (v) => OFFICES.find((o) => o.id === v)?.city, banner: (v) => ({ auto: "Kendiliğinden", none: "Yok" })[v] ?? "Sabit", darkSafe: (v) => (v ? "Açık" : "Kapalı") }
+const named = { closing: (v) => closingText(v) || "Yok", palette: (v) => (v ? pal(v).label : undefined), signature: (v) => SIGNATURES.find((p) => p.id === v)?.label, officeId: (v) => OFFICES.find((o) => o.id === v)?.city, banner: (v) => ({ auto: "Kendiliğinden", none: "Yok" })[v] ?? "Sabit", darkSafe: (v) => (v ? "Açık" : "Kapalı") }
 const say = (k, v) => named[k]?.(v) ?? (typeof v === "string" || typeof v === "number" ? v || "Boş" : "Değişti")
 
 export function PersonLens({ id, onClose, go, query }) {
@@ -55,7 +55,7 @@ function Inside({ id, onClose, go, past, setPast, walk }) {
           : <div className="ty-row ty-3 ty-s"><Face name={req.approver} photo={boss?.photo} size={20} tip={false} />{req.approver} onaylayacak</div>}
       </section>}
       {!req && diff.length > 0 && !past && <section>{diff.map((c) => <p key={c.key} className="sgp-turn" data-tip={KEY_LABEL[c.key]}><s>{say(c.key, c.from)}</s><b>{say(c.key, c.to)}</b></p>)}</section>}
-      {(lost || typing) && <section className="sgp-fix"><Field label="Cep"><Input value={p.phone} inputMode="tel" placeholder="+90" onChange={(v) => typeField(id, "phone", v)} onFocus={() => setTyping(true)} onBlur={() => { setTyping(false); const undo = commitField(id, "phone"); if (undo) toast("Cep numarası yazıldı", { undo }) }} onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur(); if (e.key === "Escape") { e.stopPropagation(); e.preventDefault(); cancelField(); e.currentTarget.blur() } }} /></Field>{lost && person(id).phone && <Button size="sm" tip="Kadrodaki numara" onMouseDown={(e) => e.preventDefault()} onClick={() => toast("Cep numarası tamamlandı", { undo: fillPhones([id]) })}>{person(id).phone}</Button>}</section>}
+      {(lost || typing) && <section className="sgp-fix"><Field label="Cep"><Input value={p.phone} inputMode="tel" placeholder="+90" onChange={(v) => typeField(id, "phone", v)} onFocus={() => setTyping(true)} onBlur={() => { setTyping(false); const undo = commitField(id, "phone"); if (undo) toast("Cep numarası yazıldı", { undo }) }} onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur(); if (e.key === "Escape") { e.stopPropagation(); e.preventDefault(); e.currentTarget.blur() } }} /></Field>{lost && person(id).phone && <Button size="sm" tip="Kadrodaki numara" onMouseDown={(e) => e.preventDefault()} onClick={() => toast("Cep numarası tamamlandı", { undo: fillPhones([id]) })}>{person(id).phone}</Button>}</section>}
       {ended && <section className="ty-row"><span className="ty-cut ty-2">{p.banner.title} bitti</span><span className="ty-gap" /><Button size="sm" onClick={() => toast("Afiş yenilendi", { undo: releaseBanners([id]) })}>Yenisine geç</Button></section>}
       <Seals id={id} past={past} onPick={(no) => setPast(no === past || no === p.seal?.no ? null : no)} />
     </Lens>
