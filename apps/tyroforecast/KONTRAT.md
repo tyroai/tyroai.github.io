@@ -18,7 +18,7 @@ Sayfa `export default` bileşen verir, CSS'ini kendisi içe aktarır, prop almaz
 ## Adresler
 | Sayfa | `?gorunum=` | Kendi süzgeci |
 |---|---|---|
-| `#/ufuk` Genel bakış | `aylar` · `pano` · `yol` | |
+| `#/ufuk` Genel bakış | `pano` · `aylar` · `yol` | |
 | `#/urunler` | `liste` · `raf` · `harita` | durum, sıralama |
 | `#/nedenler` | `tayf` · `aylar` · `tablo` | |
 | `#/mevsim` | `isi` · `saat` · `takvim` | zirve ayı |
@@ -26,7 +26,7 @@ Sayfa `export default` bileşen verir, CSS'ini kendisi içe aktarır, prop almaz
 | `#/plan` | `defter` · `kart` · `onay` | `?ay=2027-05`, `?goster=acik|elle` |
 | `#/isabet` Doğruluk | `tahta` · `karsi` · `denge` | `?sec=<kod>`, `?sapma=duzelt|fazla|eksik`, `?sinav=0…5` |
 
-- Görünüm değişince arama ve süzgeçler kalır; sayfa en son bakılan görünümle açılır (`view.looks`), ilk kez `SCREENS`.
+- Görünüm değişince arama ve süzgeçler kalır; sayfa en son bakılan görünümle açılır (`view.looks`), ilk kez `SCREENS` (ilk görünüm tercih sayılmaz, yalnız seçilen hatırlanır).
 - Süzgeç (her sayfada): `?aile=dis-cephe&bolge=ege&urun=120120` → `useSift()` (`sel`, `setSel`, `clear`, `dirty`).
 - Ürün merceği **her sayfada**: `openProduct("120120")` ya da `openProduct("120120", "Ege")` → `?mercek=120120.ege`.
 - Birim ve ufuk kalıcı: `view.set({ unit: "ton" })` (`"lira" | "ton"`, `3 | 6 | 12`). `ton` o setin miktar birimidir; adı `QTY.name` (ton, adet, kutu).

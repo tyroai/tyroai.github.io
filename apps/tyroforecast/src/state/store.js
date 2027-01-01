@@ -41,7 +41,7 @@ export const store = createStore(first(), { key: SET.key("tyroforecast.plan.v1")
 { const s = store.get(), bare = [...Object.keys(s.locks), ...Object.keys(s.cells)].filter((k) => !s.held[k]); if (bare.length) store.set({ held: { ...s.held, ...heldAt(here(s), bare) } }) }
 /** Görünüm tercihi: { unit: "lira" | "ton", months: 3 | 6 | 12, looks: { sayfa: görünüm } } (her sayfa en son bakılan görünümle açılır) */
 const LOOK = { unit: "lira", months: 12, looks: {} }
-export const view = createStore(LOOK, { key: "tyroforecast.view.v1" })
+export const view = createStore(LOOK, { key: "tyroforecast.view.v2" })
 /** Kaydetmeden deneme (sürüklerken): { levers?, event?: { id, date?, len?, pct? } | null } */
 export const draft = createStore({ levers: null, event: null })
 

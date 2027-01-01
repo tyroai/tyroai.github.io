@@ -50,7 +50,7 @@ export function useSift() {
 /** Sayfanın görünümü: önce adres (?gorunum=), sonra en son bakılan, yoksa ilki */
 export function useLook(page, looks, first = looks[0].id) {
   const kept = view.use().looks?.[page], { query, parts, go } = useRoute("ufuk"), ok = (x) => looks.some((l) => l.id === x), look = ok(query.gorunum) ? query.gorunum : ok(kept) ? kept : first
-  useEffect(() => { if (look !== kept) view.set((v) => ({ ...v, looks: { ...v.looks, [page]: look } })) }, [look]) // eslint-disable-line
+  useEffect(() => { if (look !== kept && (kept || look !== first)) view.set((v) => ({ ...v, looks: { ...v.looks, [page]: look } })) }, [look]) // eslint-disable-line
   return [look, (id, more) => go(parts.join("/"), { ...query, ...more, gorunum: id }, { replace: true })]
 }
 

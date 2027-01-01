@@ -10,7 +10,7 @@ import { Bar, Big, Card, DAYS, Export, Goal, KEY, Key, Line, None, Page, Rows, S
 import { FAMILIES, MONTHS, PRODUCTS, REGIONS, editCells, fillMonth, followCalendar, kurban, openProduct, store, usePlan, weeksOfMonth } from "../state/index.js"
 import "./Overview.css"
 
-const LOOKS = [{ id: "aylar", label: "Ay ay", icon: Calendar03Icon }, { id: "pano", label: "Pano", icon: DashboardSquare01Icon }, { id: "yol", label: "Hedefe yol", icon: Stairs01Icon }]
+const LOOKS = [{ id: "pano", label: "Pano", icon: DashboardSquare01Icon }, { id: "aylar", label: "Ay ay", icon: Calendar03Icon }, { id: "yol", label: "Hedefe yol", icon: Stairs01Icon }]
 
 /** Süzgecin altındaki satırlar: aile seçiliyse ürünleri, değilse aileler */
 function useRows(w, sift, unit, m) {
