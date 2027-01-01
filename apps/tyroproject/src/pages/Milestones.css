@@ -1,0 +1,79 @@
+/* Taşlar: zaman nehri (pz-) */
+.pz-stage { height: 100%; min-height: 34rem; overflow: hidden; }
+.pz-river { position: absolute; inset: 0; overflow: hidden; user-select: none; -webkit-user-select: none; cursor: grab; }
+.pz-river:active { cursor: grabbing; }
+.pz-river:is([data-flip], [data-quiet]) { cursor: default; }
+.pz-river > canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.pz-over { position: absolute; inset: 0; pointer-events: none; }
+.pz-over > * { position: absolute; left: 0; top: 0; }
+
+.pz-stone { width: calc(var(--r) * 2); height: calc(var(--r) * 2); margin: calc(var(--r) * -1) 0 0 calc(var(--r) * -1) !important; border-radius: 50%; pointer-events: auto; cursor: grab; }
+.pz-stone:active { cursor: grabbing; }
+.pz-stone[data-done] { cursor: pointer; }
+.pz-stone:focus-visible { outline: 2px solid var(--ty-light); outline-offset: 3px; }
+.pz-stone[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--ty-paper), 0 0 0 4px var(--ty-light); }
+
+.pz-month { font-size: 0.71875rem; color: var(--ty-ink-3); margin-left: -1rem; width: 2rem; text-align: center; }
+.pz-month[data-year] { color: var(--ty-ink); font-weight: 560; }
+
+.pz-tag { display: grid; margin-left: -0.5px; padding-left: 0.5rem; font-size: 0.71875rem; line-height: 1.3; color: var(--ty-ink-3); white-space: nowrap; transition: opacity 260ms; font-variant-numeric: tabular-nums; }
+.pz-tag b { font-size: 0.78125rem; font-weight: 540; color: var(--ty-ink); letter-spacing: -0.01em; }
+.pz-tag::before { content: ""; position: absolute; left: 0; top: 0.125rem; width: 1px; height: var(--leg); background: linear-gradient(var(--ty-ink-3), color-mix(in oklab, var(--ty-ink-3) 40%, transparent)); }
+.pz-tag[data-off] { opacity: 0 !important; }
+
+.pz-orb { width: 2.625rem; height: 2.625rem; margin: -1.3125rem 0 0 -1.3125rem !important; border-radius: 50%; pointer-events: auto; cursor: ew-resize; touch-action: none; }
+.pz-river[data-quiet] .pz-orb { pointer-events: none; }
+.pz-orb::before { content: ""; position: absolute; inset: -0.75rem; border-radius: 50%; }
+.pz-then { position: absolute; left: 50%; top: -1.875rem; transform: translateX(-50%); padding: 0.1875rem 0.5625rem; border-radius: 99px; background: var(--ty-ink); color: var(--ty-paper); font-size: 0.75rem; font-weight: 540; white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+.pz-bubble { display: grid; grid-template-columns: auto auto; justify-content: center; align-items: baseline; gap: 0.0625rem 0.5rem; translate: -50% -100%; padding: 0.5rem 0.8125rem 0.5625rem; border-radius: 0.875rem; background: var(--ty-glass-2); backdrop-filter: blur(20px) saturate(1.5); -webkit-backdrop-filter: blur(20px) saturate(1.5); box-shadow: var(--ty-sh-3); white-space: nowrap; font-variant-numeric: tabular-nums; z-index: 5; }
+.pz-bubble b { font-size: 1.125rem; font-weight: 480; letter-spacing: -0.03em; }
+.pz-bubble > span { font-size: 0.75rem; font-weight: 540; }
+.pz-bubble > i { grid-column: 1 / -1; display: flex; align-items: center; justify-content: center; gap: 0.25rem; font-style: normal; font-size: 0.75rem; color: var(--ty-ink-3); }
+.pz-bubble em { font-style: normal; font-weight: 560; }
+.pz-bubble u { text-decoration: none; padding-left: 0.375rem; }
+.pz-bubble [data-tone="good"] { color: var(--ty-good); }
+.pz-bubble [data-tone="warn"] { color: var(--ty-warn); }
+.pz-bubble [data-tone="bad"] { color: var(--ty-bad); }
+
+.pz-hero { border-radius: 0.75rem; text-align: left; }
+.pz-hero .ty-num small { font-size: 0.9375rem; letter-spacing: -0.01em; margin-left: 0.25rem; }
+.pz-none { position: absolute; inset: 0; display: grid; place-items: center; }
+
+/* Telefon: nehir aşağı akar */
+.pz-river[data-flip] .pz-month { margin: -0.5rem 0 0; width: auto; text-align: left; }
+.pz-river[data-flip] .pz-tag { margin: -0.9375rem 0 0 1rem; padding: 0; text-shadow: 0 0 3px var(--ty-paper), 0 0 6px var(--ty-paper), 0 0 10px var(--ty-paper); }
+.pz-river[data-flip] .pz-tag::before { content: none; }
+.pz-river[data-flip] .pz-tag[data-side="l"] { translate: calc(-100% - 2rem) 0; text-align: right; }
+.pz-river[data-flip] > canvas { mask-image: linear-gradient(transparent 6rem, #000 9.5rem); -webkit-mask-image: linear-gradient(transparent 6rem, #000 9.5rem); }
+@media (max-width: 760px) { .pz-stage .ty-dock { position: fixed; } }
+
+/* Taş merceği */
+.pz-sec { display: grid; gap: 0.375rem; min-width: 0; }
+.pz-odds { display: flex; align-items: baseline; gap: 0.5rem; font-size: 0.8125rem; color: var(--ty-ink-3); }
+.pz-odds .ty-num { color: var(--ty-ink); }
+.pz-odds .ty-seg { align-self: center; }
+.pz-odds > .ty-i { align-self: center; color: var(--ty-good); }
+.pz-x { font-size: 11px; fill: var(--ty-ink-3); font-variant-numeric: tabular-nums; }
+.pz-x[data-on] { fill: var(--ty-light-ink); font-weight: 560; }
+.pz-tries circle { transition: fill 200ms, opacity 200ms; }
+.pz-aim { transition: transform 420ms var(--ty-ease); }
+
+.pz-slips { display: flex; gap: 0.75rem; }
+.pz-slips svg { flex: none; overflow: visible; }
+.pz-slips ol { list-style: none; margin: 0; padding: 0; min-width: 0; flex: 1; }
+.pz-slips li { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0; font-size: 0.78125rem; color: var(--ty-ink-3); transform: translateY(-3px); }
+.pz-slips b { flex: none; width: 2.875rem; font-weight: 540; color: var(--ty-ink); font-variant-numeric: tabular-nums; }
+
+.pz-bond, .pz-task { display: flex; align-items: center; gap: 0.5625rem; width: 100%; min-height: 2.125rem; padding: 0 0.5rem !important; margin: 0 -0.5rem !important; box-sizing: content-box; border-radius: 0.625rem; font-size: 0.8125rem; text-align: left; }
+.pz-bond:hover, .pz-task:hover { background: var(--ty-hover); }
+.pz-bond > .ty-i { color: var(--ty-ink-4); }
+.pz-bond > span, .pz-task > span { flex: 1; }
+.pz-bond small, .pz-task small { font-size: 0.75rem; color: var(--ty-ink-3); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pz-bond [data-tone="bad"], .pz-task [data-tone="bad"] { color: var(--ty-bad); }
+.pz-bond [data-tone="warn"] { color: var(--ty-warn); }
+.pz-task > i { display: grid; place-items: center; width: 1.0625rem; height: 1.0625rem; border-radius: 0.375rem; background: var(--ty-well); box-shadow: var(--ty-sh-well); flex: none; }
+.pz-task[aria-checked="true"] > i { background: var(--ty-ink); color: var(--ty-paper); box-shadow: var(--ty-sh-1); }
+.pz-task[aria-checked="true"] > span { color: var(--ty-ink-3); }
+/* Telefonda adlar suyun üstünde durur: tarih tam mürekkep, arkası kâğıt */
+@media (max-width: 760px) { .pz-tag, .pz-tag * { color: var(--ty-ink); text-shadow: 0 0 3px var(--ty-paper), 0 0 6px var(--ty-paper), 0 0 10px var(--ty-paper); } }

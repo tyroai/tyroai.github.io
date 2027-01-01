@@ -1,0 +1,33 @@
+// Bayi defteri: aynı bayiler satır satır; Excel'e iner.
+import { useMemo, useState } from "react"
+import Download01Icon from "@hugeicons/core-free-icons/Download01Icon"
+import { Button, curve, day, Delta, downloadXlsx, Find, Ledger, Meter, num, pct, toast } from "@tyro/ui"
+import { dateOf, MOODS, openDealer, pulse, TIERS } from "@/state/index.js"
+import { houseOf } from "./house.js"
+import { Shop, ShopDefs } from "./Shop.jsx"
+
+const rank = (d) => TIERS.findIndex((t) => t.id === d.tier)
+const Pulse = ({ id }) => { const v = pulse(id).map((p) => p.live), top = Math.max(...v, 1), pts = v.map((x, i) => [2 + i * 3, 21 - (x / top) * 18]); return <svg width="78" height="24" className="by-line" aria-hidden="true"><path d={curve(pts)} /><circle cx={pts[24][0]} cy={pts[24][1]} r="2.200" /></svg> }
+const COLS = [
+  { key: "name", title: "Bayi", width: "15rem", get: (d) => d.name, render: (d) => { const h = houseOf(d); return <span className="by-cell"><span className="by-mini"><Shop house={h} sign={false} /></span><span><b>{d.name}</b><small>{d.city}</small></span></span> } },
+  { key: "score", title: "Işık", right: true, render: (d) => <span className="by-meter"><Meter v={d.score} max={100} tone={d.mood === "sonuyor" ? "var(--ty-bad)" : "var(--ty-light)"} label={MOODS[d.mood].label} />{d.score}</span> },
+  { key: "pulse", title: "Nabız", tip: "24 ay, canlı abonelik", get: (d) => d.live, render: (d) => <Pulse id={d.id} />, sort: false },
+  { key: "live", title: "Canlı", right: true, render: (d) => num(d.live), total: (r) => num(r.reduce((s, d) => s + d.live, 0)) },
+  { key: "growth", title: "Büyüme", right: true, tip: "90 gün öncesine göre", render: (d) => (d.growth == null ? <span className="ty-3">yeni</span> : <Delta v={d.growth} />) },
+  { key: "breath", title: "Yenileme", right: true, tip: "Son bir yıl, yıllık abonelikler", render: (d) => pct(d.breath) },
+  { key: "goal", title: "Hedef", right: true, tip: "90 günde yeni abonelik", get: (d) => d.fresh90 / d.target, render: (d) => `${d.fresh90}/${d.target}` },
+  { key: "tier", title: "Kademe", get: rank, render: (d) => <span className="by-tier" data-n={rank(d) + 1}><i /><i /><i />{d.tier}</span> },
+  { key: "seen", title: "Son ziyaret", right: true, render: (d) => (d.seen == null ? "–" : `${d.seen} gün`) },
+  { key: "contract", title: "Sözleşme", right: true, render: (d) => <span className={d.contract <= 60 ? "by-soon" : undefined}>{day(dateOf(d.contract))} {String(dateOf(d.contract).getFullYear()).slice(2)}</span> },
+]
+export function DealerLedger({ list, hero, open, order }) {
+  const [q, setQ] = useState(""), start = useMemo(() => ({ boy: ["live", -1], isik: ["score", -1], ziyaret: ["seen", -1], bolge: ["name", 1] })[order.id], [order])
+  const save = () => { downloadXlsx("bayiler", [{ name: "Bayiler", columns: [["name", "Bayi"], ["city", "Şehir"], ["region", "Bölge"], ["tier", "Kademe"], ["score", "Puan"], ["live", "Canlı abonelik"], ["growth", "Büyüme"], ["breath", "Yenileme oranı"], ["fresh90", "Yeni (90 gün)"], ["target", "Hedef"], ["arr", "Yıllık ciro"], ["seen", "Son ziyaret (gün)"], ["contract", "Sözleşme (gün)"], ["repName", "Temsilci"]].map(([key, title]) => ({ key, title })), rows: list }]); toast(`${list.length} bayi indirildi`) }
+  return (
+    <div className="ty-page by-book">
+      <ShopDefs />
+      <div className="by-book-top">{hero}<span className="ty-gap" /><Find value={q} onChange={setQ} style={{ width: "12rem" }} /><Button kind="soft" icon={Download01Icon} tip="Excel indir" onClick={save} /></div>
+      <Ledger columns={COLS} rows={list} find={q} sortBy={start} picked={open} onPick={(d) => openDealer(d.id)} label="Bayi defteri" />
+    </div>
+  )
+}

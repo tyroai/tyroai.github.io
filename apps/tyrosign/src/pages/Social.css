@@ -1,0 +1,119 @@
+/* Sosyal sayfası, önek sgs-. Duvarın içi dosya pikseliyle ölçülür, kamera ölçekler. */
+.sgs-stage { height: 100%; min-height: 32rem; overflow: clip; touch-action: none; user-select: none; -webkit-user-select: none; background: linear-gradient(162deg, #fdfcfb 0%, #f3f0ed 46%, #e4dfda 100%) }
+.sgs-stage[data-dark] { background: linear-gradient(162deg, #211e1d 0%, #161413 46%, #0c0b0b 100%) }
+.sgs-stage:not([data-at="all"]) { cursor: grab }
+.sgs-stage:not([data-at="all"]):active { cursor: grabbing }
+.sgs-world { position: absolute; left: 0; top: 0; width: 1px; height: 1px; transform-origin: 0 0; transition: transform 980ms cubic-bezier(0.5, 0, 0.12, 1) }
+.sgs-spot { position: absolute; aspect-ratio: 1; translate: -56% -58%; border-radius: 50%; background: radial-gradient(circle, rgb(255 255 255 / 0.95), rgb(255 255 255 / 0) 66%); transition: left 980ms cubic-bezier(0.5, 0, 0.12, 1), top 980ms cubic-bezier(0.5, 0, 0.12, 1), width 980ms cubic-bezier(0.5, 0, 0.12, 1) }
+[data-dark] > * > .sgs-spot { background: radial-gradient(circle, rgb(255 226 206 / 0.2), rgb(255 226 206 / 0) 66%) }
+
+.sgs-work { position: absolute; transition: opacity 600ms, filter 600ms, transform 980ms cubic-bezier(0.5, 0, 0.12, 1) }
+.sgs-stage:not([data-at="all"]) .sgs-work:not([data-on]) { opacity: 0.5; filter: saturate(0.6) }
+.sgs-panel { position: absolute; inset: 0; border-radius: 3px; box-shadow: 0 -2px 0 rgb(255 255 255 / 0.9), 3px 5px 0 #c9c2bb, 10px 16px 18px rgb(40 22 12 / 0.2), 44px 74px 90px -16px rgb(40 22 12 / 0.36) }
+[data-dark] .sgs-panel { box-shadow: 0 -2px 0 rgb(255 255 255 / 0.25), 3px 5px 0 #0a0808, 10px 16px 22px rgb(0 0 0 / 0.6), 50px 84px 100px -16px rgb(0 0 0 / 0.95) }
+.sgs-panel > .sg-face { height: 100%; border-radius: inherit; pointer-events: none }
+.sgs-open { position: absolute; inset: 0; cursor: zoom-in }
+.sgs-panel { transition: transform 420ms var(--ty-ease) }
+.sgs-stage[data-at="all"] .sgs-work:hover .sgs-panel { transform: translate(-8px, -14px) }
+.sgs-open:focus-visible { outline: 12px solid var(--ty-light); outline-offset: 14px }
+
+/* yerinde yazma */
+.sgs-tap { position: absolute; cursor: text; border-radius: 10px }
+.sgs-tap:hover { background: rgb(255 255 255 / 0.14); box-shadow: 0 0 0 2px color-mix(in oklab, var(--ty-light) 65%, transparent) }
+.sgs-tap:focus-visible { outline: 4px solid var(--ty-light) }
+.sgs-type { position: absolute; z-index: 3; margin: 0; padding: 0; border: 0; outline: 0; resize: none; overflow: hidden; background: none; color: transparent; font-family: "Onest Variable", sans-serif; white-space: pre; box-shadow: 0 6px 0 -2px var(--ty-light) }
+.sgs-type::selection { background: color-mix(in oklab, var(--ty-light) 32%, transparent); color: transparent }
+
+/* ortam: yalnız yaklaşınca */
+.sgs-sheet, .sgs-meet { position: absolute; opacity: 0; transition: opacity 420ms; pointer-events: none }
+.sgs-stage[data-ortam] .sgs-work[data-on] > :is(.sgs-sheet, .sgs-meet) { opacity: 1; transition: opacity 620ms 380ms }
+.sgs-stage .sgs-work[data-kind="avatar"][data-on] > .sgs-sheet { opacity: 1 }
+.sgs-sheet { background: #fff; color: #17171c; border-radius: 28px; box-shadow: 0 0 0 1.5px rgb(30 18 10 / 0.07), 40px 80px 120px -40px rgb(40 22 12 / 0.34); font-size: 34px; line-height: 1.25 }
+[data-dark] .sgs-sheet { background: #1d1b1b; color: #f2eeeb; box-shadow: 0 0 0 1.5px rgb(255 255 255 / 0.08), 40px 80px 120px -40px #000 }
+.sgs-sheet b { font-weight: 580; letter-spacing: -0.025em }
+.sgs-sheet span { color: #75727a }
+[data-dark] .sgs-sheet span { color: #a29d9d }
+.sgs-round { display: block; flex: none; border-radius: 50%; overflow: hidden; line-height: 0 }
+.sgs-round img { width: 100%; height: 100%; object-fit: cover }
+.sgs-profile { left: 0; top: 330px; width: 1584px; height: 446px; padding: 178px 56px 0; display: grid; grid-template-columns: auto auto 1fr; gap: 0 20px; align-content: start }
+.sgs-profile .sgs-round { position: absolute; left: 48px; top: -170px; box-shadow: 0 0 0 10px #fff }
+[data-dark] .sgs-profile .sgs-round { box-shadow: 0 0 0 10px #1d1b1b }
+.sgs-profile b { grid-column: 1 / -1; font-size: 56px }
+.sgs-profile span:not(.sgs-round) { grid-column: 1 / -1; margin: 6px 0 34px }
+.sgs-profile i { width: 190px; height: 60px; border-radius: 99px; background: currentColor; opacity: 0.16 }
+.sgs-profile i + i { opacity: 0.08 }
+.sgs-profile > div { position: absolute; right: 56px; top: 186px; display: flex; align-items: center; gap: 22px; font-size: 32px; font-weight: 520; letter-spacing: -0.015em }
+/* kapakta profil fotoğrafı eserin üstüne biner: gerçek profildeki gibi */
+.sgs-stage[data-ortam] .sgs-work[data-kind="cover"][data-on] > .sgs-sheet { z-index: 2; background: linear-gradient(transparent 66px, #fff 66px); box-shadow: none }
+[data-dark][data-ortam] .sgs-work[data-kind="cover"][data-on] > .sgs-sheet { background: linear-gradient(transparent 66px, #1d1b1b 66px) }
+.sgs-feed { inset: -138px -28px -118px; padding: 26px 32px; display: flex; flex-direction: column; justify-content: space-between }
+.sgs-feed header, .sgs-feed footer { display: flex; align-items: center; gap: 22px }
+.sgs-feed header div { display: grid }
+.sgs-feed footer { justify-content: space-around; color: #6a6770 }
+.sgs-feed footer span { display: flex; align-items: center; gap: 16px; color: inherit }
+.sgs-feed footer i, .sgs-chat i, .sgs-chat u { display: block; height: 14px; width: 110px; border-radius: 9px; background: currentColor; opacity: 0.2 }
+.sgs-meet { inset: 0; z-index: 2; border-radius: 3px; overflow: hidden }
+.sgs-meet > svg { width: 100%; height: 100% }
+.sgs-meet > div { position: absolute; left: 50%; bottom: 34px; translate: -50% 0; display: flex; gap: 20px; padding: 16px 20px; border-radius: 99px; background: rgb(20 18 18 / 0.72); box-shadow: inset 0 1.5px 0 rgb(255 255 255 / 0.18), 10px 24px 50px -10px rgb(0 0 0 / 0.6) }
+.sgs-meet span { display: grid; place-items: center; width: 84px; height: 84px; border-radius: 50%; color: #fff; background: rgb(255 255 255 / 0.13) }
+.sgs-meet span[data-end] { width: 124px; border-radius: 99px; background: #d92d20 }
+.sgs-chat { left: 860px; top: 46px; width: 640px; padding: 18px 0; display: grid }
+.sgs-chat > div { display: flex; align-items: center; gap: 30px; padding: 24px 36px }
+.sgs-chat > div[data-me] { background: color-mix(in oklab, var(--ty-light) 9%, transparent) }
+.sgs-chat p { flex: 1; margin: 0; display: grid; gap: 18px; font-size: 40px }
+.sgs-chat i, .sgs-chat u { background: currentColor }
+.sgs-chat > div:not([data-me]) .sgs-round { filter: saturate(0.5); opacity: 0.75 }
+/* sohbet uygulaması kareyi yuvarlak keser */
+.sgs-work[data-kind="avatar"][data-on] .sgs-panel::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: radial-gradient(circle closest-side, transparent 99.4%, rgb(20 14 10 / 0.46) 100%); pointer-events: none }
+
+/* üst katman */
+.sgs-size { display: flex; align-items: baseline; font-size: clamp(2rem, 3.4vw, 3.1rem) }
+.sgs-size i { font-style: normal; font-size: 0.6em; margin: 0 0.28em; color: var(--ty-ink-3) }
+.sgs-stage .ty-hero b { font-weight: 520; color: var(--ty-ink-2) }
+.sgs-side { position: absolute; z-index: 3; right: 1.5rem; top: 1.375rem; transition: opacity 400ms }
+.sgs-stage[data-at="all"] .sgs-side { opacity: 0; pointer-events: none }
+.sgs-plan { position: relative; width: 7.5rem }
+.sgs-plan button { position: absolute; border-radius: 2px; background: color-mix(in oklab, var(--ty-ink) 16%, transparent); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--ty-ink) 12%, transparent); transition: background 200ms, box-shadow 200ms }
+.sgs-plan button:hover { background: color-mix(in oklab, var(--ty-ink) 34%, transparent) }
+.sgs-plan button[aria-checked="true"] { background: var(--ty-light); box-shadow: 0 0 14px color-mix(in oklab, var(--ty-light-hi) 70%, transparent) }
+
+.sgs-stage .ty-dock { gap: 0.375rem }
+.sgs-arts { display: flex; gap: 0.25rem; padding-left: 0.125rem }
+.sgs-arts button { width: 3.5rem; height: 2.375rem; padding: 0; border-radius: 0.375rem; overflow: hidden; box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.08), 1px 2px 4px -1px rgb(var(--ty-shade) / 0.3); transition: transform 260ms var(--ty-spring), box-shadow 200ms }
+.sgs-arts button:hover { transform: translateY(-3px) }
+.sgs-arts button[aria-checked="true"] { transform: translateY(-3px); box-shadow: 0 0 0 1.5px var(--ty-paper), 0 0 0 3.5px var(--ty-light), 2px 8px 14px -4px color-mix(in oklab, var(--ty-light) 60%, transparent) }
+.sgs-drops { display: flex }
+.sgs-drops button { display: grid; place-items: center; width: 1.625rem; height: 2rem; padding: 0; border-radius: 99px }
+.sgs-drops i { width: 1.125rem; height: 1.125rem; border-radius: 50%; background: radial-gradient(circle at 32% 26%, rgb(255 255 255 / 0.75), transparent 34%), radial-gradient(circle at 70% 82%, var(--d), transparent 58%), var(--c); box-shadow: inset 0 -1px 2px rgb(0 0 0 / 0.25), 1px 2px 4px -1px rgb(var(--ty-shade) / 0.45); transition: transform 220ms var(--ty-spring) }
+.sgs-drops button:hover i { transform: scale(1.18) }
+.sgs-drops button[aria-checked="true"] i { box-shadow: 0 0 0 2px var(--ty-paper), 0 0 0 3.5px var(--c) }
+
+/* zar */
+.sgs-dice { width: 2.75rem; height: 2.375rem; display: grid; place-items: center; perspective: 14rem; border-radius: var(--ty-r-1) }
+.sgs-dice > span { position: relative; width: 1.5rem; height: 1.5rem; transform-style: preserve-3d; transition: transform 1100ms cubic-bezier(0.2, 0.9, 0.24, 1.04) }
+.sgs-dice i { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(3, 1fr); padding: 0.1875rem; border-radius: 0.25rem; background: linear-gradient(145deg, #4c4c55, #15151a 70%); box-shadow: inset 0 0 0 0.5px rgb(255 255 255 / 0.22); backface-visibility: hidden }
+.sgs-dice u { width: 0.25rem; height: 0.25rem; margin: auto; border-radius: 50% }
+.sgs-dice u[data-on] { background: #fff }
+.sgs-dice i[data-f="1"] u[data-on] { background: var(--ty-light-hi); width: 0.375rem; height: 0.375rem }
+.sgs-dice i[data-f="1"] { transform: translateZ(0.75rem) }
+.sgs-dice i[data-f="2"] { transform: rotateY(90deg) translateZ(0.75rem) }
+.sgs-dice i[data-f="3"] { transform: rotateX(90deg) translateZ(0.75rem) }
+.sgs-dice i[data-f="4"] { transform: rotateX(-90deg) translateZ(0.75rem) }
+.sgs-dice i[data-f="5"] { transform: rotateY(-90deg) translateZ(0.75rem) }
+.sgs-dice i[data-f="6"] { transform: rotateY(180deg) translateZ(0.75rem) }
+
+@media (max-width: 1240px) { .sgs-arts button { width: 2.625rem } .sgs-drops button { width: 1.375rem } }
+@media (max-width: 760px) {
+  .sgs-plan { width: 2.375rem }
+  .sgs-side { right: 1rem; top: 0.875rem }
+  .sgs-arts button { width: 3rem; flex: none }
+  .sgs-arts, .sgs-drops, .sgs-dice { flex: none }
+  .sgs-stage .ty-dock .ty-btn[data-kind="ink"] { position: sticky; right: 0.25rem; z-index: 2; flex: none; box-shadow: 0 0 0 0.375rem var(--ty-paper), -1rem 0 1rem 0.25rem var(--ty-paper), 0.75rem 0 0 0.375rem var(--ty-paper) }
+  .sgs-drops button { width: 2rem; height: 2.5rem }
+  .sgs-size { font-size: 1.75rem }
+  .sgs-chat { left: 0; top: 880px; width: 800px }
+}
+@media (prefers-reduced-motion: reduce) { .sgs-world, .sgs-spot, .sgs-dice > span { transition: none } }
+/* bildirim dokun üstünde durur */
+body:has(.sgs-stage) .ty-toasts { bottom: 5.5rem }
+@media (max-width: 760px) { body:has(.sgs-stage) .ty-toasts { bottom: calc(9.25rem + env(safe-area-inset-bottom)) } }

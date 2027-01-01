@@ -1,0 +1,38 @@
+/* Bayi gözü ve Sor çizimleri: her sayfada gerektiği için levhanın CSS'inden ayrı */
+.ag-lamp { flex: none; overflow: visible; }
+.ag-serit { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 0.375rem; min-height: 2.5rem; flex: none; padding: 0 0.75rem 0 1rem; font-size: 0.8125rem; border-bottom: 1px solid var(--ty-line); background: linear-gradient(90deg, color-mix(in oklab, var(--ty-light-hi) 26%, var(--ty-paper)), color-mix(in oklab, var(--ty-light-hi) 7%, var(--ty-paper)) 60%); }
+.ag-serit b { font-weight: 560; }
+.ag-serit > span { color: var(--ty-ink-3); margin-right: auto; }
+.ag-gozler { display: grid; gap: 1.125rem; }
+.ag-gozler h3 { margin: 0 0 0.375rem; font-size: 0.75rem; font-weight: 500; color: var(--ty-ink-3); }
+.ag-gozler section > div { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.25rem; margin: 0 -0.375rem; }
+.ag-goz { display: flex; align-items: flex-end; gap: 0.375rem; padding: 0.5rem 0.375rem 0.4375rem !important; border-radius: 0.75rem; text-align: left; transition: background 140ms, transform 220ms var(--ty-spring); }
+.ag-goz:hover, .ag-goz:focus-visible { background: var(--ty-hover); transform: translateY(-2px); }
+.ag-goz[data-on] { background: color-mix(in oklab, var(--ty-light-hi) 24%, transparent); }
+.ag-goz > span { display: grid; min-width: 0; line-height: 1.25; padding-bottom: 0.125rem; }
+.ag-goz b { font-size: 0.78125rem; font-weight: 530; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ag-goz small { font-size: 0.6875rem; color: var(--ty-ink-3); font-variant-numeric: tabular-nums; }
+
+.ag-row { display: flex; align-items: flex-end; gap: 0.25rem; padding-top: 0.25rem; }
+.ag-row > span { flex: 1; min-width: 0; display: grid; justify-items: center; gap: 0.25rem; }
+.ag-row:has([data-on]) > span:not([data-on]) { opacity: 0.62; }
+.ag-row b { font-size: 0.75rem; font-weight: 540; white-space: nowrap; }
+.ag-row small { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.6875rem; color: var(--ty-ink-3); }
+.ag-row > span[data-on] b { font-size: 0.9375rem; font-weight: 560; }
+.ag-row > span[data-on] small { color: var(--ty-ink); }
+.ag-pit-il { fill: color-mix(in oklab, var(--ty-well) 62%, var(--ty-ink) 18%); stroke: var(--ty-edge); stroke-width: 1; }
+:root[data-ty-theme="dark"] .ag-pit-il { fill: #43404e; }
+.ag-pit-halo { fill: var(--ty-light-hi); opacity: 0.4; }
+.ag-pit-dot { fill: var(--ty-light); stroke: #fff; stroke-width: 1.25; }
+.ag-ash { display: flex; align-items: flex-end; gap: 3px; height: 3.5rem; margin-top: 0.5rem; border-bottom: 1px solid var(--ty-line-2); }
+.ag-ash i { flex: 1; border-radius: 3px 3px 0 0; background: linear-gradient(90deg, var(--ty-ink-2), color-mix(in oklab, var(--ty-ink-3) 80%, white) 40%, var(--ty-ink-2)); opacity: 0.75; }
+.ag-ash i[data-on] { opacity: 1; background: linear-gradient(90deg, var(--ty-light), var(--ty-light-hi) 45%, var(--ty-light)); }
+.ag-pay { display: grid; gap: 0.5rem; margin: 0.5rem 0 0.75rem; }
+.ag-pay > div { display: flex; gap: 2px; align-items: center; }
+.ag-pay i { min-width: 0; height: 2.25rem; padding: 0 0.625rem; display: flex; align-items: center; gap: 0.375rem; overflow: hidden; font-style: normal; font-size: 0.75rem; white-space: nowrap; color: #fff; background: linear-gradient(180deg, color-mix(in oklab, var(--ty-light) 82%, white), var(--ty-light)); }
+.ag-pay i[data-k="1"] { background: linear-gradient(180deg, color-mix(in oklab, var(--ty-light) 62%, #1c0912), color-mix(in oklab, var(--ty-light) 72%, #1c0912)); }
+.ag-pay i[data-k="2"] { background: var(--ty-ink); color: var(--ty-paper); }
+.ag-pay i:first-child { border-radius: 0.5rem 0 0 0.5rem; }
+.ag-pay i:last-of-type { border-radius: 0 0.5rem 0.5rem 0; }
+.ag-pay i[data-k="cut"] { height: 0.5rem; padding: 0; border-radius: 9px; background: var(--ty-ink-3); }
+.ag-pay small { opacity: 0.85; }

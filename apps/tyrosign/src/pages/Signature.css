@@ -1,0 +1,139 @@
+/* İmza sayfası, önek sgi-. Masanın aynı kâğıt dünyası: pencere havada, göz sağda, tasarımlar yuvada. */
+.sgi { --stage-h: max(35rem, calc(100dvh - 4.375rem)); display: grid; grid-template-columns: minmax(0, 1fr) calc(21rem * var(--zoom)); grid-template-rows: minmax(0, 1fr) auto; gap: 0 calc(1.5rem * var(--zoom)); height: var(--stage-h); padding: calc(1.5rem * var(--zoom)) calc(2.5rem * var(--zoom)) 4.875rem; overflow: clip; background: linear-gradient(155deg, color-mix(in oklab, var(--ground) 55%, var(--tint)), var(--tint) 58%, color-mix(in oklab, var(--tint) 88%, var(--deep))); user-select: none; -webkit-user-select: none; }
+[data-ty-theme="dark"] .sgi { background: linear-gradient(155deg, var(--tint), color-mix(in oklab, var(--ground) 70%, black)); }
+.sgi-pool { position: absolute; z-index: -1; inset: 0; pointer-events: none; background: radial-gradient(60rem 44rem at 26% 8%, color-mix(in oklab, var(--ground) 40%, white), transparent 72%), radial-gradient(90rem 70rem at 30% 20%, transparent 40%, color-mix(in oklab, var(--deep) 15%, transparent)); }
+[data-ty-theme="dark"] .sgi-pool { background: radial-gradient(56rem 42rem at 30% 14%, color-mix(in oklab, var(--tint) 84%, white), transparent 72%), radial-gradient(80rem 60rem at 34% 24%, transparent 30%, rgb(6 4 3 / 0.62)); opacity: 0.9; }
+.sgi > .ty-dock { z-index: 9; font-size: 0.84375rem; }
+.sgi-send { display: inline-flex; align-items: center; gap: 0.25rem; }
+
+/* ── pencere: iki kat (gündüz, gece), arada bıçak ── */
+.sgi-post { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; min-width: 0; min-height: 0; }
+.sgi-glass { --bar: #e4e4ea; --text: #17171c; --soft: #6c6c78; --hair: rgb(15 15 22 / 0.09); --page: #fff; --chrome: #f5f5f7; --r: 0.75rem; position: relative; zoom: var(--zoom); display: flex; width: min(100%, 45rem); max-height: 100%; border-radius: var(--r); box-shadow: 0 1px 1px rgb(0 0 0 / 0.1), 0.75rem 1.125rem 1.75rem color-mix(in oklab, var(--deep) 17%, transparent), 1.5rem 3rem 5rem color-mix(in oklab, var(--deep) 21%, transparent); transition: width 480ms var(--ty-ease); }
+[data-ty-theme="dark"] .sgi-glass { box-shadow: 0 0 0 1px rgb(255 255 255 / 0.05), 0.75rem 1.125rem 1.75rem rgb(0 0 0 / 0.4), 1.5rem 3rem 5rem rgb(0 0 0 / 0.5); }
+.sgi-night { position: absolute; inset: 0; display: flex; clip-path: inset(0 0 0 var(--cut)); }
+.sgi-win { display: flex; flex-direction: column; flex: 1; min-width: 0; min-height: 32.5rem; overflow: hidden; border-radius: var(--r); background: var(--page); color: var(--text); font-family: "Segoe UI", -apple-system, Helvetica, Arial, sans-serif; }
+.sgi-win[data-night] { --bar: #3a3a3e; --text: #ececf0; --soft: #9c9ca6; --hair: rgb(255 255 255 / 0.1); --page: #1f1f1f; --chrome: #292929; }
+.sgi-win i { display: block; flex: none; border-radius: 99px; background: var(--bar); }
+.sgi-win h3 { margin: 0; font: inherit; font-size: 1.25rem; font-weight: 600; letter-spacing: -0.01em; }
+.sgi-who { display: flex; align-items: center; gap: 0.75rem; min-width: 0; }
+.sgi-who img { width: 2.5rem; height: 2.5rem; border-radius: 50%; object-fit: cover; flex: none; }
+.sgi-who div { display: grid; line-height: 1.35; flex: 1; min-width: 0; }
+.sgi-who b { font-size: 0.875rem; font-weight: 600; } .sgi-who span, .sgi-who time { font-size: 0.75rem; color: var(--soft); }
+.sgi-body { display: grid; gap: 0.6875rem; flex: 0 1 auto; min-height: 0; overflow: hidden; } .sgi-win .sgi-bar { height: 0.5rem; }
+.sgi-win > * { flex-shrink: 0; } .sgi-win > .sgi-body { flex-shrink: 1; } .sgi-win > .sg-sign { width: auto; margin-top: auto; } .sgi-win > .sgi-body { margin-bottom: 1.75rem !important; }
+.sgi-win blockquote { display: grid; gap: 0.6875rem; margin: 1.25rem 0 0; padding: 0 0 0 1rem; border-left: 2px solid var(--hair); opacity: 0.6; }
+.sgi-ink { animation: sgi-ink 520ms var(--ty-ease); }
+@keyframes sgi-ink { from { clip-path: inset(0 100% 0 0); opacity: 0.2; } to { clip-path: inset(0 0 0 0); } }
+.sgi-glass [data-part] { transition: background 160ms; border-radius: 2px; }
+@media (hover: hover) { .sgi-glass [data-part]:hover { background-color: color-mix(in oklab, var(--ty-light-hi) 26%, transparent) !important; outline: 4px solid color-mix(in oklab, var(--ty-light-hi) 26%, transparent); } .sgi-glass img[data-part]:hover { outline: 2px solid var(--ty-light); outline-offset: 3px; } }
+
+/* Outlook: köşesiz, sekmeler ve şerit */
+.sgi-glass[data-client="outlook"] { --r: 0.1875rem; }
+[data-client="outlook"].sgi-win { padding-bottom: 1.5rem; } [data-client="outlook"].sgi-win > * { margin-inline: 1.75rem; } [data-client="outlook"].sgi-win > .sgi-tabs, [data-client="outlook"].sgi-win > .sgi-ribbon { margin-inline: 0; }
+.sgi-tabs { display: flex; gap: 1.25rem; align-items: center; height: 2.125rem; padding: 0 1.75rem; background: var(--chrome); }
+.sgi-tabs i { width: 2.5rem; height: 0.4375rem; } .sgi-tabs i:nth-child(2) { position: relative; background: #2f6fd0; } .sgi-tabs i:nth-child(2)::after { content: ""; position: absolute; inset: 1.0625rem 0 auto; height: 2px; background: #2f6fd0; }
+.sgi-ribbon { display: flex; gap: 1.125rem; align-items: center; height: 2.875rem; padding: 0 1.75rem; border-block: 1px solid var(--hair); background: var(--page); }
+.sgi-ribbon i { width: 1.125rem; height: 1.125rem; border-radius: 0.1875rem; } .sgi-ribbon i:nth-child(3n) { margin-right: 1.25rem; } .sgi-ribbon i:first-child { width: 4.5rem; background: #2f6fd0; }
+[data-client="outlook"] .sgi-who { margin-top: 1.25rem; } [data-client="outlook"] h3 { order: -0; margin-block: 1rem 1.25rem; font-size: 1.125rem; }
+/* Gmail: iri başlık, yuvarlak köşe, altta haplar */
+.sgi-glass[data-client="gmail"] { --r: 1.25rem; }
+[data-client="gmail"].sgi-win { --chrome: #f6f8fc; padding: 1.5rem 1.75rem 1.5rem; font-family: Roboto, Arial, sans-serif; } [data-client="gmail"].sgi-win[data-night] { --page: #131314; }
+[data-client="gmail"] h3 { display: flex; align-items: center; gap: 0.75rem; font-size: 1.375rem; font-weight: 400; margin-bottom: 1.25rem; } [data-client="gmail"] h3 i { width: 3.5rem; height: 1.125rem; border-radius: 0.25rem; }
+[data-client="gmail"] .sgi-body { margin: 1.5rem 0 1.25rem; padding-left: 0; }
+.sgi-pills { display: flex; gap: 0.625rem; margin-top: 1.5rem; } .sgi-win .sgi-pills i { width: 6.25rem; height: 2.25rem; background: none; box-shadow: inset 0 0 0 1px var(--bar); }
+/* Apple Posta: üç ışık, ince araç çubuğu */
+.sgi-glass[data-client="apple"] { --r: 0.875rem; }
+[data-client="apple"].sgi-win { padding: 0 2rem 1.75rem; font-family: -apple-system, "SF Pro Text", Helvetica, sans-serif; } [data-client="apple"].sgi-win[data-night] { --page: #1e1e20; }
+.sgi-mac { display: flex; align-items: center; gap: 0.5rem; height: 3.25rem; margin: 0 -2rem 1.25rem; padding: 0 1.25rem; box-shadow: inset 0 -1px var(--hair); }
+.sgi-mac > i { width: 0.75rem; height: 0.75rem; } .sgi-mac > i:nth-child(1) { background: #ff5f57; } .sgi-mac > i:nth-child(2) { background: #febc2e; } .sgi-mac > i:nth-child(3) { background: #28c840; }
+.sgi-mac span { display: flex; gap: 1.125rem; margin-left: auto; } .sgi-mac span i { width: 1rem; height: 1rem; border-radius: 0.25rem; }
+[data-client="apple"] h3 { margin: 1rem 0 1.25rem; padding-bottom: 1rem; font-size: 1.0625rem; box-shadow: inset 0 -1px var(--hair); }
+/* Telefon: gerçek 375 px; imza sığmak için küçülür */
+.sgi-glass[data-client="phone"] { --r: 3rem; width: 24.9375rem; box-shadow: 0 0 0 0.6875rem #15151a, 0 0 0 0.75rem #55555f, 1.5rem 2rem 2.5rem color-mix(in oklab, var(--deep) 26%, transparent), 2.5rem 4rem 6rem color-mix(in oklab, var(--deep) 30%, transparent); }
+[data-client="phone"].sgi-win { padding: 0 1rem 2rem; min-height: 35.5rem; font-family: -apple-system, "SF Pro Text", Helvetica, sans-serif; } [data-client="phone"].sgi-win[data-night] { --page: #000; }
+.sgi-ios { display: flex; justify-content: space-between; align-items: end; height: 5rem; padding: 0 0.25rem 1.25rem; } .sgi-ios > i { width: 0.6875rem; height: 0.6875rem; border-radius: 0 !important; background: none !important; border: solid #2f6fd0; border-width: 0 0 2.5px 2.5px; rotate: 45deg; margin-left: 0.25rem; } .sgi-ios span { display: flex; gap: 1.25rem; } .sgi-ios span i { width: 1.0625rem; height: 1.0625rem; }
+.sgi-ios::before { content: ""; position: absolute; left: 50%; top: 0.875rem; width: 6.5rem; height: 1.75rem; margin-left: -3.25rem; border-radius: 99px; background: #0b0b0e; }
+[data-client="phone"] h3 { margin: 1.25rem 0 1rem; font-size: 1.375rem; font-weight: 700; } [data-client="phone"] .sgi-body { margin-bottom: 1.75rem; }
+
+/* bıçak: ışığın bittiği yer */
+.sgi-blade { position: absolute; z-index: 3; top: -1.25rem; bottom: -1.25rem; left: var(--cut); width: 2.75rem; margin-left: -1.375rem; cursor: ew-resize; touch-action: none; outline: none; }
+.sgi-blade::before { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: 3px; margin-left: -1.5px; border-radius: 3px; background: linear-gradient(90deg, #fff, #c9c9d2 55%, #77777f); box-shadow: 1px 0 6px rgb(0 0 0 / 0.35); }
+.sgi-blade i { position: absolute; left: 50%; bottom: -0.25rem; width: 2.125rem; height: 2.125rem; margin-left: -1.0625rem; border-radius: 50%; background: linear-gradient(90deg, #ffd9a8 50%, #23232c 50%); box-shadow: 0 0 0 3px #f6f6f9, inset 0 0 0 0.5px rgb(0 0 0 / 0.2), 2px 4px 10px rgb(0 0 0 / 0.4); transition: scale 220ms var(--ty-spring); }
+.sgi-blade:hover i, .sgi-blade:active i { scale: 1.14; } .sgi-blade:focus-visible i { box-shadow: 0 0 0 3px #f6f6f9, 0 0 0 6px var(--ty-light); }
+
+/* ── ışık: gözden bozuk yere ── */
+.sgi-beam { position: absolute; z-index: 4; inset: 0; width: 100%; height: 100%; pointer-events: none; opacity: 0; transition: opacity 320ms; }
+.sgi-beam .a { stop-color: var(--ty-light-hi); stop-opacity: 0.58; } .sgi-beam .b { stop-color: var(--ty-light-hi); stop-opacity: 0.1; }
+.sgi[data-hot] .sgi-beam .a { stop-opacity: 0.72; } .sgi[data-hot] .sgi-beam .b { stop-opacity: 0.3; }
+.sgi-beam polygon { filter: blur(5px); } .sgi-beam rect { fill: color-mix(in oklab, var(--ty-light-hi) 6%, transparent); stroke: var(--ty-light); stroke-width: 1.5; }
+
+/* ── göz ── */
+.sgi-side { position: relative; display: grid; align-content: center; justify-items: center; gap: 1.25rem; zoom: var(--zoom); z-index: 5; }
+.sgi-eye { position: relative; width: 19rem; display: grid; place-items: center; }
+.sgi-eye > svg:first-child { width: 100%; overflow: visible; } .sgi-eye path, .sgi-well { fill: none; stroke-linecap: round; }
+.sgi-well { stroke: color-mix(in oklab, var(--tint) 80%, var(--deep)); opacity: 0.55; }
+.sgi-eye .a { stop-color: #fff; } .sgi-eye .b { stop-color: color-mix(in oklab, var(--ground) 30%, #f1eff0); } .sgi-eye .c { stop-color: color-mix(in oklab, var(--tint) 55%, #c9c6ca); }
+[data-ty-theme="dark"] .sgi-eye .a { stop-color: #8b8790; } [data-ty-theme="dark"] .sgi-eye .b { stop-color: #55525b; } [data-ty-theme="dark"] .sgi-eye .c { stop-color: #2f2d34; }
+.sgi-seg { cursor: pointer; outline: none; transition: transform 620ms var(--ty-spring); }
+.sgi-seg .shade { stroke: color-mix(in oklab, var(--deep) 55%, transparent); transform: translate(5px, 8px); filter: blur(5px); opacity: 0.4; transition: transform 300ms, opacity 300ms; }
+.sgi-seg .side { stroke: color-mix(in oklab, var(--tint) 45%, color-mix(in oklab, var(--deep) 45%, #8d8a90)); transform: translate(1.4px, 2.4px); }
+.sgi-seg .shine { stroke: #fff; stroke-width: 1.5; opacity: 0; }
+.sgi-seg[data-on] .side { stroke: var(--ty-light-ink); } .sgi-seg:focus-visible .face { stroke: var(--ty-light-hi); }
+.sgi-seg:not([data-ok]) { transform: translate(var(--dx), var(--dy)) rotate(var(--spin)); transform-box: fill-box; transform-origin: center; }
+.sgi-seg:not([data-ok]) .side { stroke: color-mix(in oklab, var(--ty-light) 60%, black); } .sgi-seg:not([data-ok]) .shade { stroke: var(--ty-light); opacity: 0.55; transform: translate(4px, 7px); filter: blur(8px); }
+.sgi-seg:hover .shade { transform: translate(7px, 12px); }
+.sgi-pupil { position: absolute; width: 38%; filter: drop-shadow(6px 10px 12px color-mix(in oklab, var(--deep) 42%, transparent)); pointer-events: none; }
+.sgi-read { display: flex; align-items: center; gap: 0.625rem; min-height: 2.25rem; font-size: 0.9375rem; color: var(--ink); white-space: nowrap; } .sgi-read b { font-weight: 600; } .sgi-read span { opacity: 0.7; }
+[data-ty-theme="dark"] .sgi-read { color: var(--ty-ink); }
+
+/* ── raf: yuvada duran şeritler ── */
+.sgi-rack { grid-column: 1 / -1; position: relative; z-index: 6; margin: 1rem calc(-2.5rem * var(--zoom)) 0; padding: 1.25rem calc(2.5rem * var(--zoom)) 0; overflow: clip visible; }
+.sgi-rack > div { display: flex; justify-content: center; gap: 0.625rem; clip-path: inset(-60rem -10rem 0.5rem -10rem); }
+.sgi-rack::after { content: ""; position: absolute; inset: auto 0 0; height: 1.125rem; background: linear-gradient(color-mix(in oklab, var(--tint) 84%, var(--deep)), color-mix(in oklab, var(--tint) 94%, white)); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.5), 0 -5px 10px -2px color-mix(in oklab, var(--deep) 32%, transparent); pointer-events: none; }
+[data-ty-theme="dark"] .sgi-rack::after { background: linear-gradient(color-mix(in oklab, var(--tint) 80%, white), color-mix(in oklab, var(--tint) 80%, black)); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.1), 0 -6px 12px rgb(0 0 0 / 0.5); }
+.sgi-slip { flex: 0 1 8.5rem; min-width: 0; display: flex !important; align-items: flex-start !important; height: 7rem; padding: 0.75rem 0.625rem 0 !important; border-radius: 0.375rem 0.375rem 0 0 !important; background: linear-gradient(150deg, #fff, #f4f2f1) !important; box-shadow: inset 0 1px 0 #fff, 2px 3px 5px color-mix(in oklab, var(--deep) 18%, transparent), 5px 8px 16px color-mix(in oklab, var(--deep) 13%, transparent); transform: translateY(1.75rem) rotate(var(--r)); transform-origin: 50% 120%; transition: transform 380ms var(--ty-spring), box-shadow 200ms; cursor: grab; outline: none !important; text-align: left; }
+[data-ty-theme="dark"] .sgi-slip { background: linear-gradient(150deg, #e7e3e1, #cfcac8) !important; }
+.sgi-slip > span { display: block; flex: 1; min-width: 0; height: 100%; overflow: hidden; pointer-events: none; } .sgi-slip > span > i { display: block; width: 188%; font-style: normal; }
+.sgi-slip:hover, .sgi-slip:focus-visible { transform: translateY(0.75rem) rotate(0deg); } .sgi-slip[aria-checked="true"] { transform: translateY(0) rotate(0deg); box-shadow: inset 0 0.1875rem 0 var(--ty-light), 2px 3px 5px color-mix(in oklab, var(--deep) 20%, transparent), 8px 14px 24px color-mix(in oklab, var(--deep) 22%, transparent); }
+.sgi-slip:focus-visible { box-shadow: 0 0 0 2px var(--ty-light), 5px 8px 16px color-mix(in oklab, var(--deep) 13%, transparent); } .sgi-slip[data-held] { transition: none; z-index: 20; cursor: grabbing; border-radius: 0.375rem !important; box-shadow: 1rem 1.5rem 2.5rem color-mix(in oklab, var(--deep) 34%, transparent); }
+.sgi-copy { position: fixed; z-index: 90; pointer-events: none; padding: 0.75rem; margin: -0.75rem; box-sizing: content-box; border-radius: 0.5rem; background: #fff; box-shadow: 0 1.5rem 3rem rgb(0 0 0 / 0.28); overflow: hidden; }
+
+@media (min-width: 761px) { .ty-paper:has(> .ty-lens) .sgi > .ty-dock { left: calc(50% - 11.5rem); } .sgi > .ty-dock { transition: left 420ms var(--ty-ease); } }
+
+/* ── mercek: büyüteç, sıra ── */
+.sgi-loupe { display: grid; place-items: center; padding: 0.5rem 0 0.25rem; }
+.sgi-loupe > div { position: relative; width: var(--d); height: var(--d); border-radius: 50%; overflow: hidden; box-shadow: 0 0 0 0.5rem #d9d9df, 0 0 0 0.5625rem #8f8f99, 0.5rem 1rem 1.75rem rgb(var(--ty-shade) / 0.28); background: #fff; }
+.sgi-lo-d, .sgi-lo-n { position: absolute; inset: 0; } .sgi-lo-n { clip-path: inset(0 0 0 50%); } .sgi-loupe .sg-sign { width: 100%; } .sgi-lo-d > div, .sgi-lo-n > div { position: absolute; left: 0; top: 0; transform-origin: 0 0; pointer-events: none; transition: transform 420ms var(--ty-ease); }
+.sgi-loupe > div > i { position: absolute; inset: 0; border-radius: 50%; box-shadow: inset 0.5rem 0.75rem 1.5rem rgb(0 0 0 / 0.16), inset -0.25rem -0.375rem 0.875rem rgb(255 255 255 / 0.5); background: radial-gradient(7rem 4rem at 32% 12%, rgb(255 255 255 / 0.55), transparent 70%), linear-gradient(90deg, transparent calc(50% - 1px), #b9b9c3 calc(50% - 1px) calc(50% + 1px), transparent calc(50% + 1px)); }
+.sgi-loupe[data-off] .sg-sign { opacity: 0.18; filter: grayscale(1); }
+.sgi-set { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 2.25rem; font-size: 0.875rem; margin: -0.375rem 0; }
+.sgi-order { display: grid; gap: 0.25rem; } .sgi-order > button { display: grid; grid-template-columns: 4.75rem minmax(0, 1fr); align-items: center; height: 2.25rem; padding: 0 0.75rem !important; text-align: left; border-radius: 0.625rem !important; background: var(--ty-raise) !important; box-shadow: var(--ty-sh-1); font-size: 0.8125rem; cursor: grab; touch-action: pan-y; transition: transform 220ms var(--ty-ease); }
+.sgi-order[data-still] > button { transition: none; } .sgi-order b { font-weight: 540; color: var(--ty-ink-2); } .sgi-order span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ty-ink-3); }
+.sgi-order > [aria-selected="true"] { box-shadow: 0 0 0 1.5px var(--ty-light), var(--ty-sh-1); } .sgi-order > [aria-selected="true"] b { color: var(--ty-ink); } .sgi-order > [data-off] { opacity: 0.45; } .sgi-order > [data-held] { z-index: 2; transition: none; box-shadow: var(--ty-sh-3); cursor: grabbing; }
+
+/* ── yapıştırma adımları ── */
+.sgi-steps { display: grid; gap: 1.5rem; margin: 0; padding: 0; list-style: none; } .sgi-steps li { position: relative; display: grid; gap: 0.75rem; } .sgi-steps li > b { position: absolute; z-index: 2; left: 0.75rem; top: 0.5rem; font-size: 1.75rem; font-weight: 300; letter-spacing: -0.04em; color: #2a2a33; }
+.sgi-steps p { display: flex; align-items: center; gap: 0.3125rem; margin: 0; font-size: 0.875rem; } .sgi-steps kbd { min-width: 1.5rem; padding: 0.125rem 0.4375rem; border-radius: 0.375rem; font: inherit; text-align: center; background: var(--ty-raise); box-shadow: var(--ty-sh-1), 0 1.5px 0 var(--ty-line-2); }
+.sgi-sc { position: relative; height: 9.25rem; overflow: hidden; border-radius: 0.875rem; background: linear-gradient(160deg, #fff, #f0eff2); box-shadow: var(--ty-sh-2); color: #2a2a33; } .sgi-sc i { display: block; height: 0.5rem; border-radius: 9px; background: #dedee5; } .sgi-sc > span { position: absolute; display: block; pointer-events: none; }
+.sgi-sc-a { background: linear-gradient(160deg, color-mix(in oklab, var(--ty-light) 12%, #fff), color-mix(in oklab, var(--ty-light) 24%, #f3f1f3)); } .sgi-sc-a > span { left: 24%; top: 1.5rem; width: 62%; padding: 0.875rem; rotate: -3deg; border-radius: 0.375rem; background: #fff; box-shadow: 0.25rem 0.5rem 1.25rem rgb(30 20 20 / 0.22); max-height: 7rem; overflow: hidden; }
+.sgi-sc header { display: flex; align-items: center; gap: 0.5rem; height: 2.25rem; padding: 0 0.875rem 0 3rem; box-shadow: inset 0 -1px rgb(15 15 22 / 0.08); } .sgi-sc header > i:first-child { width: 4rem; } .sgi-sc-b header { justify-content: space-between; } .sgi-sc-b u { display: grid; place-items: center; width: 1.75rem; height: 1.75rem; border-radius: 50%; text-decoration: none; background: color-mix(in oklab, var(--ty-light-hi) 55%, #fff); box-shadow: 0 0 1rem var(--ty-light-hi); }
+.sgi-sc-b .rail, .sgi-sc-b .list { position: absolute; top: 2.25rem; bottom: 0; display: grid; align-content: center; gap: 0.625rem; padding: 0 1rem; } .sgi-sc-b .rail { left: 0; width: 38%; box-shadow: inset -1px 0 rgb(15 15 22 / 0.08); } .sgi-sc-b .list { left: 38%; right: 0; }
+.sgi-sc-b i:not([data-text]) { width: 72%; } .sgi-sc-b [data-text] { width: max-content; height: auto; margin: -0.125rem -0.5rem; padding: 0.1875rem 0.5rem; font-style: normal; font-size: 0.8125rem; font-weight: 540; background: rgb(15 15 22 / 0.06); } .sgi-sc-b [data-lit] { background: color-mix(in oklab, var(--ty-light-hi) 50%, #fff); box-shadow: 0 0 1rem color-mix(in oklab, var(--ty-light-hi) 80%, transparent); }
+.sgi-sc-c > span { left: 1rem; top: 3.125rem; width: 58%; } .sgi-sc-c em { position: absolute; right: 0.875rem; bottom: 0.875rem; padding: 0.3125rem 0.75rem; border-radius: 99px; font-style: normal; font-size: 0.75rem; font-weight: 560; background: color-mix(in oklab, var(--ty-light-hi) 55%, #fff); box-shadow: 0 0 1.25rem var(--ty-light-hi); } .sgi-sc-c header > i:first-child { width: 1.75rem; }
+.sgi-foot { font-size: 0.8125rem; color: var(--ty-ink-3); margin-right: auto; }
+
+/* dar pencere: göz imzanın altına iner */
+.sgi[data-tall] { grid-template: minmax(0, 1fr) auto auto / minmax(0, 1fr); } .sgi[data-tall] .sgi-side { padding-top: 1rem; } .sgi[data-tall] .sgi-eye { width: 15rem; }
+.sgi[data-tall] > .ty-dock { max-width: calc(100% - 1.5rem); overflow: auto hidden; scrollbar-width: none; justify-content: flex-start; } .sgi[data-tall] .sgi-send { position: sticky; right: -0.3125rem; padding-left: 1rem; background: linear-gradient(90deg, transparent, var(--ty-raise) 1rem); }
+
+@media (max-width: 760px) {
+  .sgi { --stage-h: 0; display: block; height: auto; padding: 1.25rem 0.875rem 7.5rem; } .sgi-post { padding: 0.5rem 0 1.5rem; } .sgi-win { min-height: 24rem; }
+  .sgi-glass[data-client="phone"] { width: calc(100% - 2rem); } [data-client="phone"].sgi-win { min-height: 30rem; }
+  [data-client="outlook"].sgi-win > *, [data-client="gmail"].sgi-win { margin-inline: 1rem; } [data-client="gmail"].sgi-win, [data-client="apple"].sgi-win { margin: 0; padding-inline: 1rem; } .sgi-mac { margin-inline: -1rem; } .sgi-ribbon { padding-inline: 1rem; overflow: hidden; }
+  .sgi-side { padding: 1rem 0 0; } .sgi-eye { width: 15rem; }
+  .sgi-rack { margin: 1.5rem -0.875rem 0; padding-inline: 0; } .sgi-rack > div { justify-content: flex-start; overflow: auto hidden; scrollbar-width: none; margin: -1.25rem 0 0; padding: 1.25rem 1.5rem 0; scroll-snap-type: x proximity; } .sgi-slip { flex: 0 0 9rem; scroll-snap-align: center; }
+  .sgi + .ty-dock { justify-content: flex-start; margin: -8.5rem auto 5.25rem; } .sgi-send { position: sticky; right: -0.3125rem; margin: -0.3125rem -0.3125rem -0.3125rem auto; padding: 0.3125rem 0.3125rem 0.3125rem 1.25rem; background: linear-gradient(90deg, transparent, color-mix(in oklab, var(--ty-raise) 88%, transparent) 1.125rem); }
+}
+body:has(.sgi) .ty-toasts { bottom: 4.75rem; }
+@media (max-width: 760px) { body:has(.sgi) .ty-toasts { bottom: calc(8.25rem + env(safe-area-inset-bottom)); } }
+@media (prefers-reduced-motion: reduce) { .sgi-ink { animation: none; } .sgi-seg, .sgi-slip, .sgi-glass { transition: none; } }

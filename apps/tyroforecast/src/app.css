@@ -1,0 +1,2 @@
+/* Uygulama geneli: fc- önekli ortak parçalar. Ekranlar kendi önekini kendi CSS dosyasında kullanır. */
+.fc-wait { display: grid; place-items: center; min-height: 60vh; }

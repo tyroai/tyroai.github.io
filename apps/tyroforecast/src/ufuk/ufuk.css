@@ -1,0 +1,56 @@
+/* Ufuk çizimi: uf- önekli. Işık sol üstten gelir. */
+.uf { position: absolute; inset: 0; overflow: hidden; touch-action: pan-y; }
+.uf-month { position: absolute; transform: translateX(-50%); font-size: 0.71875rem; line-height: 1; color: var(--ty-ink-3); pointer-events: none; white-space: nowrap; }
+.uf-month[data-year] { font-weight: 560; color: var(--ty-ink); }
+
+/* Küre */
+.uf-orb { position: absolute; width: 2.5rem; height: 2.5rem; margin: -1.25rem 0 0 -1.25rem; border-radius: 99px; cursor: grab; touch-action: none; z-index: 4; }
+.uf-orb > svg { transition: scale 260ms var(--ty-spring); }
+.uf-orb:hover > svg { scale: 1.12; }
+.uf-orb:active { cursor: grabbing; }
+.uf-orb:active > svg { scale: 1.2; }
+.uf-when { position: absolute; left: 50%; top: calc(100% + 0.5rem); transform: translateX(-50%); padding: 0.1875rem 0.5rem; border-radius: 99px; font-size: 0.71875rem; font-weight: 540; line-height: 1.2; white-space: nowrap; color: var(--ty-paper); background: var(--ty-ink); }
+
+/* Taş yolu: çizginin üstünde taşlar, altında toprağa gömülü takvim */
+.uf-rail { position: absolute; left: 0; right: 0; height: 26px; z-index: 3; }
+.uf-stone { position: absolute; display: grid; place-items: center; height: 22px; border-radius: 99px; touch-action: none; color: var(--ty-ink-2); outline-offset: 3px; }
+.uf-stone:not([data-fixed]) {
+  cursor: pointer; background: linear-gradient(170deg, var(--ty-knob), color-mix(in oklab, var(--ty-knob) 86%, var(--ty-ink)));
+  box-shadow: var(--ty-sh-1), inset 0 -2px 3px rgb(var(--ty-shade) / 0.07), 2px 5px 8px -2px rgb(var(--ty-shade) / 0.32); transition: scale 200ms var(--ty-spring), box-shadow 200ms, background 200ms;
+}
+.uf-stone[data-free] { cursor: grab; }
+.uf-stone[data-free]:hover { scale: 1.07; z-index: 3; box-shadow: var(--ty-sh-1), 3px 9px 14px -4px rgb(var(--ty-shade) / 0.4); }
+.uf-stone[data-kind="kampanya"] { color: #fff; background: radial-gradient(150% 220% at 18% -50%, var(--ty-light-hi), var(--ty-light) 58%); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.5), inset 0 -2px 3px rgb(0 0 0 / 0.14), 2px 5px 10px -2px color-mix(in oklab, var(--ty-light) 60%, transparent); }
+:is([data-ty-theme="dark"]) .uf-stone[data-kind="kampanya"] { color: #241400; }
+.uf-stone[data-held] { cursor: grabbing; scale: 1.1; z-index: 5; }
+.uf-stone[data-away] { color: #fff; background: var(--ty-bad); box-shadow: var(--ty-sh-2); scale: 0.92; }
+.uf-stone[data-past] { opacity: 0.42; }
+.uf-stone[data-off] { opacity: 0.34; filter: grayscale(1); }
+.uf-stone[data-off]:is(:hover, :focus-visible, [data-held], [data-on]) { opacity: 1; filter: none; }
+.uf-stone[data-fixed] { top: calc(100% + 3px); height: 16px; cursor: pointer; color: var(--ty-ink-3); background: var(--ty-well); box-shadow: var(--ty-sh-well); transition: color 160ms; }
+.uf-stone[data-fixed]:hover, .uf-stone[data-fixed][data-on] { color: var(--ty-ink); }
+.uf-stone[data-on]:not([data-fixed]) { box-shadow: 0 0 0 1.5px var(--ty-paper), 0 0 0 3px var(--ty-light), 2px 6px 14px -2px color-mix(in oklab, var(--ty-light) 60%, transparent); }
+.uf-grip { position: absolute; right: 0; top: 0; bottom: 0; width: 10px; cursor: ew-resize; border-radius: 0 99px 99px 0; }
+.uf-grip::after { content: ""; position: absolute; right: 5px; top: 7px; bottom: 7px; width: 1.5px; border-radius: 2px; background: currentColor; opacity: 0.45; }
+.uf-ghost { position: absolute; bottom: 0; display: grid; place-items: center; height: 22px; border-radius: 99px; font-size: 0.875rem; line-height: 1; color: var(--ty-light-ink); background: var(--ty-light-wash); box-shadow: inset 0 0 0 1px var(--ty-light-line); pointer-events: none; animation: ty-fade 140ms; }
+.uf-rail:has(.uf-ghost) { cursor: copy; }
+
+/* Cam */
+.uf-glass { --gl-1: rgb(255 255 255 / 0.86); --gl-2: rgb(214 222 238 / 0.34); --gl-3: rgb(150 164 196 / 0.4); --gl-4: rgb(120 134 170 / 0.42); --gl-e: rgb(66 76 108 / 0.62); --gl-s: 0.34; --gl-d: rgb(var(--ty-shade));
+  position: absolute; translate: -50% calc(-50% + var(--rise)); z-index: 3; cursor: grab; touch-action: none; border-radius: 1rem; }
+[data-ty-theme="dark"] .uf-glass { --gl-1: rgb(255 255 255 / 0.3); --gl-2: rgb(150 164 200 / 0.1); --gl-3: rgb(190 204 240 / 0.2); --gl-4: rgb(210 220 250 / 0.2); --gl-e: rgb(226 232 255 / 0.62); --gl-s: 0.09; }
+.uf-glass > svg { width: 100%; height: 100%; overflow: visible; rotate: var(--turn); transition: scale 260ms var(--ty-spring); }
+.uf-glass:hover > svg { scale: 1.035; }
+.uf-glass:active { cursor: grabbing; }
+.uf-glass:focus-visible { outline: none; }
+.uf-glass:focus-visible .uf-glass-rim { stroke: var(--ty-light); stroke-width: 1.8; }
+.uf-glass-shade { opacity: 0.34; }
+.uf-glass-caustic { opacity: 0.85; mix-blend-mode: multiply; }
+[data-ty-theme="dark"] .uf-glass-caustic { mix-blend-mode: screen; opacity: 1; }
+
+/* Işınların ucu */
+.uf-ray { position: absolute; right: 0; z-index: 3; display: grid; gap: 0.0625rem; padding: 0.125rem 0.75rem 0.125rem 0.625rem !important; text-align: left; translate: 0 -50%; line-height: 1.2; border-radius: 0.625rem; transition: opacity 260ms; }
+.uf-ray span { font-size: 0.71875rem; color: var(--ty-ink-3); }
+.uf-ray b { font-size: 0.8125rem; font-weight: 560; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; white-space: nowrap; color: color-mix(in oklab, var(--tone) 86%, var(--ty-ink)); }
+.uf-ray:hover span, .uf-ray[aria-pressed="true"] span { color: var(--ty-ink); }
+@media (max-width: 760px) { .uf-ray { padding: 0 0.5rem 0 0.375rem !important; } .uf-ray b { font-size: 0.71875rem; } .uf-ray span { font-size: 0.65625rem; } .uf-orb { width: 2.75rem; height: 2.75rem; margin: -1.375rem 0 0 -1.375rem; display: grid; place-items: center; } }

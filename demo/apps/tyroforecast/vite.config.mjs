@@ -1,2 +1,2 @@
-import { appConfig } from "../viteApp.mjs"
-export default appConfig("tyroforecast", { port: 5174 })
+import { nativeApp } from "../viteApp.mjs"
+export default nativeApp("tyroforecast", 5181)

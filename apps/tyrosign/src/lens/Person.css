@@ -1,0 +1,42 @@
+/* Kişi merceği (önek sgp-) */
+.sgp-dot { margin: 0 0.125rem 0 0.25rem; }
+.sgp-stack { position: relative; min-width: 0; margin: 0 -0.25rem; padding: 0 0.25rem; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.sgp-pile { position: relative; padding-top: 91%; }
+.sgp-pile[data-old] { padding-top: calc((100% - 0.5rem) * 0.91); }
+.sgp-pile[data-old] { position: absolute; inset: 0 0.25rem; clip-path: inset(-10px calc(100% - var(--x)) -14px -10px); filter: grayscale(0.55) contrast(0.86); }
+.sgp-stack[data-split] .sgp-pile:not([data-old]) { clip-path: inset(-10px -10px -14px var(--x)); }
+.sgp-bit { position: absolute; margin: 0; overflow: hidden; border-radius: 0.375rem; transition: transform 320ms var(--ty-spring), filter 300ms; box-shadow: 0 0 0 1px rgb(20 10 14 / 0.05), 1px 2px 3px rgb(40 16 10 / 0.12), 6px 16px 26px -10px rgb(40 16 10 / 0.36); }
+.sgp-bit::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.7), inset 0 -1px 0 rgb(40 20 14 / 0.12); }
+.sgp-bit[data-state="eski"] { filter: grayscale(0.62) contrast(0.82) brightness(1.04); }
+.sgp-bit[data-state="eksik"] { filter: grayscale(1) contrast(0.55) brightness(1.22); }
+[data-ty-theme="dark"] .sgp-bit[data-state="eski"] { filter: grayscale(0.62) brightness(0.62); }
+[data-ty-theme="dark"] .sgp-bit[data-state="eksik"] { filter: grayscale(1) brightness(0.4); }
+.sgp-bit[data-k="card-front"], .sgp-bit[data-k="badge"] { z-index: 2; }
+.sgp-bit[data-k="background"] { left: 26%; right: 0; top: 0; }
+.sgp-bit[data-k="cover"] { left: 0; right: 9%; top: 0; margin-top: 43.5%; }
+.sgp-bit[data-k="signature"] { position: relative; min-width: 0; z-index: 1; margin-left: 5%; padding: 0.75rem 0.875rem; background: #fff; border-radius: 0.5rem; }
+.sgp-bit[data-k="card-front"] { right: 0; width: 52%; top: 0; margin-top: 60%; }
+.sgp-bit[data-k="badge"] { left: 5%; width: 31%; top: 0; margin-top: 10.6%; overflow: visible; border-radius: 0.45rem; }
+.sgp-bit[data-k="badge"] > .sg-face { border-radius: inherit; }
+.sgp-strap { position: absolute; left: 50%; bottom: calc(100% - 4px); width: 18px; height: 60px; margin-left: -9px; clip-path: polygon(0 0, 100% 0, 66% 100%, 34% 100%); background: linear-gradient(90deg, color-mix(in oklab, var(--ty-light) 70%, black), var(--ty-light) 45%, color-mix(in oklab, var(--ty-light) 74%, white) 54%, var(--ty-light)); }
+@media (hover: hover) { .sgp-stack:not([data-split]) .sgp-bit:hover { z-index: 3; transform: translateY(-4px); } }
+/* Işık perdesi */
+.sgp-curtain { position: absolute; z-index: 5; top: -6px; bottom: -8px; width: 2.5rem; margin-left: -1.25rem; left: var(--x); cursor: ew-resize; touch-action: none; outline: 0; }
+.sgp-curtain::before { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: 1.5px; margin-left: -0.75px; background: var(--ty-light); box-shadow: 0 0 14px 2px var(--ty-light-hi); }
+.sgp-curtain > i { position: absolute; left: 50%; top: 49%; width: 1.375rem; height: 1.375rem; margin: -0.6875rem; border-radius: 50%; background: radial-gradient(circle at 33% 27%, #6a6a78, #22222a 30%, #050507); box-shadow: inset -1px -2px 4px color-mix(in oklab, var(--ty-light-hi) 85%, transparent), 0 0 0 2px var(--ty-paper), 2px 5px 10px -1px rgb(var(--ty-shade) / 0.5); transition: scale 200ms var(--ty-spring); }
+.sgp-curtain:hover > i, .sgp-curtain:focus-visible > i { scale: 1.16; }
+.sgp-curtain:focus-visible > i { box-shadow: 0 0 0 2px var(--ty-paper), 0 0 0 4px var(--ty-light); }
+.sgp-curtain > span { position: absolute; bottom: -0.25rem; padding: 0.125rem 0.4375rem; border-radius: 99px; font-size: 0.6875rem; font-weight: 500; white-space: nowrap; color: var(--ty-ink); background: var(--ty-glass-2); box-shadow: var(--ty-sh-1); transition: opacity 180ms; pointer-events: none; }
+.sgp-curtain > span[data-side="l"] { right: 1.75rem; }
+.sgp-curtain > span[data-side="r"] { left: 1.75rem; }
+.sgp-turn { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.125rem 0.625rem; line-height: 1.4; }
+.sgp-turn s { color: var(--ty-ink-3); text-decoration-color: var(--ty-ink-4); }
+.sgp-turn b { font-weight: 560; }
+.sgp-ask { display: grid; gap: 0.75rem; }
+.sgp-ask .ty-row { gap: 0.4375rem; }
+.sgp-fix { display: grid; justify-items: start; gap: 0.5rem; }
+.sgp-fix > .ty-field { width: 100%; }
+.sgp-seals { margin-top: 0.125rem; }
+.sgp-seal { cursor: pointer; outline: 0; }
+.sgp-seal circle { transition: r 220ms var(--ty-spring); }
+.sgp-seal:focus-visible > circle:first-child { stroke: var(--ty-light); stroke-width: 2; }

@@ -1,0 +1,91 @@
+/* Paketler: füme kristaller, ışık yalnız denenen fiyatta (by-) */
+[data-ty-app] { --by-q0: rgb(252 251 254 / 0.94); --by-q1: rgb(214 211 223 / 0.92); --by-q2: rgb(146 142 162 / 0.94); --by-q3: #b5b1c4; --by-q4: #6f6b82; --by-q5: #ffffff; --by-q6: #dcd9e5; --by-q-line: rgb(255 255 255 / 0.95); --by-q-cut: rgb(52 46 76 / 0.17); --by-q-shadow: rgb(24 20 44 / 0.3); --by-q-ink: #17161e; }
+[data-ty-app][data-ty-theme="dark"] { --by-q0: rgb(92 89 108 / 0.9); --by-q1: rgb(52 50 63 / 0.94); --by-q2: rgb(26 25 32 / 0.97); --by-q3: #2e2c38; --by-q4: #121117; --by-q5: #7a778c; --by-q6: #45424f; --by-q-line: rgb(255 255 255 / 0.34); --by-q-cut: rgb(255 255 255 / 0.1); --by-q-shadow: rgb(0 0 0 / 0.75); --by-q-ink: #f6f4fa; }
+.by-packs { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; height: calc(100dvh - 4.5rem); min-height: 36rem; animation: ty-fade 260ms ease-out; user-select: none; }
+.by-packs[data-lens] > :not(.ty-lens, .by-defs) { margin-right: 26.5rem; }
+.by-packs[data-own] { height: calc(100dvh - 7.25rem); padding-bottom: 1rem; }
+.by-packs-hero.by-hero { height: auto; top: 1.125rem; gap: 0.25rem; }
+.by-sub { display: flex; gap: 0.5rem; align-items: center; font-size: 0.8125rem; }
+.by-packs-side { position: absolute; z-index: 30; left: 1.875rem; top: 8rem; }
+.by-crystals { position: relative; min-height: 0; }
+.by-floor { position: absolute; left: 0; right: 0; height: 3.5rem; pointer-events: none; background: linear-gradient(180deg, rgb(var(--ty-shade) / 0.07), transparent); box-shadow: inset 0 1px 0 rgb(var(--ty-shade) / 0.06); }
+.by-crystal { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; transition: opacity 240ms; }
+.by-q-cast { fill: var(--by-q-shadow); }
+.by-q-back { fill: none; stroke: var(--by-q-cut); stroke-width: 1; }
+.by-q-edge { fill: none; stroke: var(--by-q-line); stroke-width: 1.25; stroke-linejoin: round; }
+.by-q-glare { opacity: 0.5; mix-blend-mode: soft-light; }
+.by-cut { fill: none; stroke: var(--by-q-cut); stroke-width: 1; }
+.by-crystal[data-lit] .by-cut { stroke: rgb(255 255 255 / 0.28); }
+.by-crystal[data-on] .by-q-edge { stroke: var(--ty-light-hi); stroke-width: 1.75; filter: drop-shadow(0 0 6px var(--ty-light-hi)); }
+.by-room-top { fill: color-mix(in oklab, var(--by-warm) 22%, transparent); stroke: var(--ty-light); stroke-width: 1; stroke-dasharray: 4 3; }
+.by-room { transition: opacity 240ms; }
+.by-was { fill: none; stroke: var(--ty-ink-4); stroke-width: 1.25; stroke-dasharray: 4 4; }
+.by-slab { fill: var(--by-warm); opacity: 0.92; filter: drop-shadow(0 0 8px var(--by-warm)); }
+.by-body { position: absolute; z-index: 2; cursor: pointer; }
+.by-lid { position: absolute; z-index: 3; cursor: ns-resize; touch-action: none; border-radius: 0.5rem; }
+.by-lid:focus-visible { outline: none; }
+.by-lid:focus-visible i { outline: 2px solid var(--ty-light); outline-offset: 4px; }
+/* tutamak: üst yüzün ortasında küçük oluk */
+.by-lid i { position: absolute; left: 50%; top: 50%; width: min(2.25rem, 46%); height: 4px; margin: -0.5rem 0 0 0; transform: translateX(-50%) skewX(-34deg); border-radius: 9px; background: rgb(var(--ty-shade) / 0.24); box-shadow: 0 1px 0 rgb(255 255 255 / 0.7); transition: background 160ms, width 240ms var(--ty-spring); }
+[data-ty-theme="dark"] .by-lid i { background: rgb(0 0 0 / 0.5); box-shadow: 0 1px 0 rgb(255 255 255 / 0.2); }
+.by-lid:is(:hover, :active, :focus-visible) i { background: var(--ty-light); width: min(3.25rem, 62%); }
+.by-price { position: absolute; z-index: 2; display: flex; align-items: baseline; gap: 0.375rem; flex-wrap: wrap; padding: 0 0.625rem; pointer-events: none; font-size: 1.0625rem; letter-spacing: -0.025em; color: var(--by-q-ink); font-variant-numeric: tabular-nums; }
+.by-price b { font-weight: 440; }
+.by-price small { font-size: 0.75rem; letter-spacing: 0; }
+.by-price[data-slim] { padding: 0 0.25rem; font-size: 0.8125rem; }
+.by-price[data-slim] small { font-size: 0.6875rem; }
+.by-price[data-lit] { color: #3d0a20; }
+.by-effect { position: absolute; z-index: 4; transform: translateX(-50%); padding: 0.1875rem 0.5625rem; border-radius: 99px; font-size: 0.8125rem; font-weight: 560; white-space: nowrap; pointer-events: none; color: var(--ty-bad); background: var(--ty-glass-2); box-shadow: var(--ty-sh-2); font-variant-numeric: tabular-nums; }
+.by-effect[data-good] { color: var(--ty-good); }
+.by-name { position: absolute; transform: translateX(-50%); display: flex; gap: 0.375rem; align-items: baseline; font-size: 0.8125rem; white-space: nowrap; pointer-events: none; }
+.by-name b { font-weight: 540; }
+.by-name span { color: var(--ty-ink-3); font-size: 0.75rem; font-variant-numeric: tabular-nums; }
+
+.by-punch { position: relative; margin: 0.25rem 1.875rem 0; padding-bottom: 2rem; cursor: pointer; border-radius: 0.5rem; outline-offset: 6px; touch-action: pan-y; }
+.by-punch svg { display: block; }
+.by-row-name { font-size: 0.71875rem; fill: var(--ty-ink-3); }
+.by-bead { fill: var(--ty-ink); }
+.by-bead[data-none] { fill: var(--ty-ink-4); }
+.by-bead[data-gap] { fill: color-mix(in oklab, var(--ty-light-hi) 42%, transparent); stroke: var(--ty-light); stroke-width: 1.5; }
+[data-ty-theme="dark"] .by-bead:not([data-gap], [data-none]) { fill: color-mix(in oklab, var(--ty-ink) 62%, transparent); }
+[data-ty-theme="dark"] .by-bead[data-gap] { fill: var(--by-warm); stroke: var(--by-hot); filter: drop-shadow(0 0 4px var(--by-warm)); }
+.by-lane { fill: var(--ty-light-wash); }
+.by-col { fill: var(--ty-hover); stroke: var(--ty-line-2); }
+.by-who-is { position: absolute; bottom: 0.5rem; transform: translateX(-50%); font-size: 0.75rem; color: var(--ty-ink-2); white-space: nowrap; pointer-events: none; font-variant-numeric: tabular-nums; }
+.by-who-is b { font-weight: 560; color: var(--ty-ink); margin-right: 0.25rem; }
+.by-who-is em { font-style: normal; margin-left: 0.375rem; color: var(--ty-light-ink); font-weight: 540; }
+
+/* oyma: üst kenarı gölgede, alt kenarı ışıkta */
+.by-etch { position: absolute; z-index: 1; display: grid; place-items: center; pointer-events: none; color: rgb(60 54 84 / 0.5); filter: drop-shadow(0 1px 0 rgb(255 255 255 / 0.75)); }
+[data-ty-theme="dark"] .by-etch:not([data-lit]) { color: rgb(255 255 255 / 0.34); filter: drop-shadow(0 -1px 0 rgb(0 0 0 / 0.7)); }
+.by-etch[data-lit] { color: rgb(255 255 255 / 0.92); filter: drop-shadow(0 0 8px rgb(255 255 255 / 0.6)); }
+.by-row-sign { position: absolute; left: 0; color: var(--ty-ink-3); pointer-events: none; }
+
+/* mercek */
+.by-lens-top { display: grid; gap: 0.25rem; justify-items: start; }
+.by-lens-top > span { display: flex; gap: 0.375rem; align-items: baseline; font-size: 0.8125rem; font-variant-numeric: tabular-nums; }
+.by-lens-top > span b { font-weight: 540; }
+.by-curve { cursor: ew-resize; touch-action: none; border-radius: 0.75rem; }
+.by-curve svg { display: block; overflow: visible; }
+.by-hill { fill: color-mix(in oklab, var(--ty-ink) 6%, transparent); }
+.by-peak { fill: var(--ty-light-hi); stroke: var(--ty-light); stroke-width: 1.5; filter: drop-shadow(0 0 5px var(--ty-light-hi)); }
+.by-list-line { stroke: var(--ty-ink-4); stroke-dasharray: 2 3; }
+.by-minis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.5rem; }
+.by-minis button { display: grid; justify-items: center; gap: 0.0625rem; }
+.by-minis button > span { display: flex; align-items: flex-end; height: 4.5rem; transition: translate 240ms var(--ty-ease); }
+.by-minis button:hover > span { translate: 0 -3px; }
+.by-minis svg { height: 100%; max-width: 5rem; }
+.by-minis b { font-weight: 540; font-variant-numeric: tabular-nums; }
+.by-minis small { font-size: 0.6875rem; color: var(--ty-ink-3); }
+
+@media (max-width: 760px) {
+  .by-packs, .by-packs[data-own] { height: auto; grid-template-rows: auto auto auto; padding-bottom: 6rem; }
+  .by-packs-hero.by-hero { position: static; padding: 0.75rem 1rem 0; }
+  .by-packs-side { left: auto; right: 1rem; top: 1rem; }
+  .by-who-is { bottom: 0.125rem; padding: 0.375rem 0.75rem; border-radius: 99px; pointer-events: auto; background: var(--ty-knob); box-shadow: var(--ty-sh-2); }
+  .by-crystals { height: 27rem; }
+  .by-punch { margin: 0.75rem 1rem 0; }
+  .by-price { padding: 0 0.3125rem; font-size: 0.8125rem; }
+  .by-name { font-size: 0.75rem; }
+  .by-name span { display: none; }
+}

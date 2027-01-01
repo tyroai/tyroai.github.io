@@ -1,0 +1,11 @@
+/* Ortak parçalar (önek sg-). Her sayfanın kendi CSS dosyası ve kendi öneki var, bkz. KONTRAT.md */
+.sg-face { display: block; width: 100%; line-height: 0; overflow: hidden }
+.sg-face > svg { width: 100%; height: 100%; display: block }
+.sg-sign { width: 100%; line-height: normal; letter-spacing: normal }
+.sg-sign table { font-size: medium }
+.sg-sign[data-live] [data-part] { cursor: pointer }
+.sg-dot { width: 0.5rem; height: 0.5rem; border-radius: 50%; display: inline-block; flex: none; background: var(--ty-ink-4) }
+.sg-dot[data-status="guncel"] { background: var(--ty-light); box-shadow: 0 0 0 3px color-mix(in oklab, var(--ty-light-hi) 45%, transparent) }
+.sg-dot[data-status="eski"] { background: color-mix(in oklab, var(--ty-light) 34%, var(--ty-ink-4)) }
+.sg-dot[data-status="eksik"] { background: none; border: 1.5px dashed var(--ty-ink-3) }
+a.ty-btn { color: inherit; text-decoration: none }

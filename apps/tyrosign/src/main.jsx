@@ -1,12 +1,8 @@
-import React from 'react';
-import ReactDOM from 'react-dom/client';
-import App from './App.jsx';
-import ErrorBoundary from './components/ErrorBoundary.jsx';
+import "@tyro/ui/index.css"
+import "./sign.css"
+import { mount } from "@tyro/ui"
+import { App } from "./App.jsx"
+import * as sign from "./state/index.js"
 
-ReactDOM.createRoot(document.getElementById('root')).render(
-  <React.StrictMode>
-    <ErrorBoundary>
-      <App />
-    </ErrorBoundary>
-  </React.StrictMode>
-);
+if (import.meta.env.DEV) window.sign = sign // tarayıcıda seçicileri denemek için
+mount("sign", <App />)

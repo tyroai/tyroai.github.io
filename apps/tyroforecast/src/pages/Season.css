@@ -1,0 +1,38 @@
+/* Mevsim çarkı */
+.me-stage { overflow: clip; user-select: none; }
+.me-stage > canvas { cursor: grab; touch-action: none; outline: 0; }
+.me-stage > canvas:active { cursor: grabbing; }
+.me-stage > canvas:focus-visible { box-shadow: inset 0 0 0 2px var(--ty-light-line); border-radius: 0.875rem; }
+.me-dom { position: absolute; inset: 0; pointer-events: none; }
+.me-dom button { pointer-events: auto; }
+.me-month, .me-notch { position: absolute; left: 0; top: 0; }
+.me-month button { transform: translate(-50%, -50%); padding: 0.125rem 0.3125rem; border-radius: 99px; font-size: 0.71875rem; color: var(--ty-ink-3); transition: color 160ms; }
+.me-month button:hover { color: var(--ty-ink); }
+.me-month[data-on] button { color: var(--ty-ink); font-weight: 580; }
+.me-notch button { display: grid; place-items: center; width: 1.25rem; height: 1.25rem; border-radius: 99px; transform: translate(-50%, -50%); background: var(--ty-raise); box-shadow: var(--ty-sh-1); color: var(--ty-ink-2); }
+.me-hub { position: absolute; left: 0; top: 0; }
+.me-hub span { transform: translate(-50%, -50%); width: max-content; display: grid; justify-items: center; line-height: 1; color: #15130f; }
+.me-hub b { font-size: calc(var(--hub) * 0.37); font-weight: 340; letter-spacing: -0.05em; font-variant-numeric: tabular-nums; }
+.me-hub em { margin-top: 0.1875rem; font-style: normal; font-size: calc(var(--hub) * 0.1); font-weight: 520; }
+.me-hub small { margin-top: 0.1875rem; font-size: calc(var(--hub) * 0.078); color: #15130f99; font-variant-numeric: tabular-nums; }
+.me-orb { position: absolute; left: 0; top: 0; width: 40px; height: 40px; border-radius: 99px; }
+.me-orb[data-off] { visibility: hidden; }
+.me-orb:focus-visible { outline: 2px solid var(--ty-light); }
+.me-list { position: absolute; top: 0; right: 1.25rem; transition: left 420ms var(--ty-ease); }
+.me-stage[data-lens] .ty-dock { left: calc(50% - 13.125rem); }
+.me-stage .ty-dock { transition: left 420ms var(--ty-ease); }
+.me-row { position: absolute; left: 0; top: 0; display: grid; height: 2.75rem; margin-top: -1.375rem; align-content: center; text-align: left; line-height: 1.35; white-space: nowrap; outline: 0; }
+.me-row span { font-size: 0.875rem; font-weight: 520; letter-spacing: -0.015em; overflow: clip; text-overflow: ellipsis; max-width: 15rem; }
+.me-row i { display: flex; gap: 0.5rem; align-items: center; font-style: normal; font-size: 0.75rem; color: var(--ty-ink-3); font-variant-numeric: tabular-nums; }
+.me-row:is(:hover, :focus-visible) span { color: var(--ty-light-ink); }
+@media (max-width: 760px) {
+  .me-list { left: 1rem; right: 1rem; top: auto; bottom: calc(8.25rem + env(safe-area-inset-bottom)); display: grid; gap: 0.25rem; }
+  .me-row { position: relative; height: 1.75rem; margin: 0; display: flex; justify-content: space-between; align-items: center; padding-left: 0.5rem; }
+  .me-row::before { content: ""; position: absolute; inset: 0 auto 0 0; width: calc(4% + 92% * var(--s)); z-index: -1; border-radius: 0.5rem; background: linear-gradient(90deg, color-mix(in oklab, var(--ty-ink-4) 42%, transparent), color-mix(in oklab, var(--ty-ink-4) 8%, transparent)); transition: width 320ms var(--ty-ease); }
+  .me-dom[data-ahead] .me-row::before { background: linear-gradient(90deg, color-mix(in oklab, var(--ty-light-hi) 82%, transparent), color-mix(in oklab, var(--ty-light-hi) 14%, transparent)); }
+  .me-row span { font-size: 0.8125rem; max-width: 13rem; }
+  .me-month button { font-size: 0.65625rem; padding: 0.125rem; }
+  .me-notch button { width: 1rem; height: 1rem; }
+  .me-notch svg { width: 10px; height: 10px; }
+  [data-ty-theme="dark"] .me-dom[data-ahead] .me-row::before { background: linear-gradient(90deg, color-mix(in oklab, var(--ty-light) 44%, transparent), color-mix(in oklab, var(--ty-light) 6%, transparent)); }
+}

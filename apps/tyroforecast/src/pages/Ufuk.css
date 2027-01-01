@@ -1,0 +1,91 @@
+/* Ufuk sayfası: uf- önekli */
+.uf-stage .ty-hero .ty-why { cursor: help; }
+.uf-was { text-decoration: none; color: var(--ty-ink-4); font-variant-numeric: tabular-nums; }
+.uf-diff { font-weight: 560; color: var(--ty-light-ink); font-variant-numeric: tabular-nums; }
+.uf-diff[data-down] { color: var(--ty-ink-2); }
+.uf-score, .uf-odds { display: inline-flex; align-items: center; gap: 0.375rem; font-weight: 540; color: var(--ty-ink); font-variant-numeric: tabular-nums; }
+.uf-score i, .uf-odds i { width: 0.875rem; height: 0.875rem; border-radius: 99px; background: conic-gradient(var(--ty-light) calc(var(--v) * 1turn), var(--ty-well) 0); -webkit-mask: radial-gradient(circle, transparent 38%, #000 42%); mask: radial-gradient(circle, transparent 38%, #000 42%); }
+.uf-spot { display: inline-flex; align-items: center; gap: 0.4375rem; color: var(--ty-ink-2); }
+.uf-spot i { width: 0.625rem; height: 0.625rem; border-radius: 99px; background: var(--tone); box-shadow: 0 0 10px var(--tone); }
+.uf-spot b { font-weight: 560; color: var(--ty-ink); }
+.uf-tint { color: color-mix(in oklab, var(--tone, var(--ty-ink)) 82%, var(--ty-ink)); }
+
+/* Süzgeç: kırıntının devamı */
+.uf-scope { display: flex; align-items: center; margin-left: 0.25rem; }
+.uf-scope .ty-pick { color: var(--ty-ink-3); padding: 0 0.5rem !important; }
+.uf-scope .ty-pick[data-lit] { color: var(--ty-light-ink); }
+.uf-scope[data-phone] { justify-content: flex-end; }
+.uf-scope > span { position: relative; }
+.uf-scope > span > i { position: absolute; right: 0.125rem; top: 0.125rem; display: grid; place-items: center; min-width: 0.9375rem; height: 0.9375rem; border-radius: 99px; font-style: normal; font-size: 0.625rem; font-weight: 600; color: var(--ty-paper); background: var(--ty-light); }
+.uf-chips { display: flex; flex-wrap: wrap; gap: 0.375rem; }
+.ty-pop .uf-chips + hr { margin: 0.75rem 0; }
+
+/* Dok */
+.uf-stage .ty-btn[data-lit] { color: var(--ty-light-ink); }
+.uf-stage .ty-dock .ty-btn[aria-pressed="true"] { background: var(--ty-light-wash); color: var(--ty-light-ink); }
+.uf-trial { display: flex; align-items: center; gap: 0.25rem; animation: uf-in 380ms var(--ty-ease); }
+.uf-trial hr { width: 1px; height: 1.125rem; margin: 0 0.25rem; border: 0; background: var(--ty-line-2); }
+@keyframes uf-in { from { opacity: 0; transform: translateX(-0.5rem); } }
+.uf-save { display: flex; gap: 0.5rem; }
+.uf-save .ty-input { width: 14rem; }
+
+/* Kollar: dok'un üstünde konsol; ışığın önüne geçmez, sahne yer açar */
+.uf-levers {
+  position: absolute; z-index: 5; left: 50%; bottom: 4.5rem; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)) auto; gap: 1.375rem; width: min(55rem, calc(100% - 3rem)); padding: 0.625rem 1rem 0.5rem 1.25rem; border-radius: 1.375rem; translate: -50% 0;
+  background: var(--ty-glass-2); backdrop-filter: blur(26px) saturate(1.6); -webkit-backdrop-filter: blur(26px) saturate(1.6); box-shadow: var(--ty-sh-3); animation: uf-levers 420ms var(--ty-ease); transform-origin: 50% 100%;
+}
+@keyframes uf-levers { from { opacity: 0; transform: translateY(1rem) scale(0.97); } }
+.uf-lever { display: grid; grid-template-columns: 1fr auto; align-items: baseline; font-size: 0.75rem; min-width: 0; }
+.uf-lever > span:first-child { color: var(--ty-ink-3); }
+.uf-lever b { font-size: 0.8125rem; font-weight: 440; color: var(--ty-ink-3); font-variant-numeric: tabular-nums; }
+.uf-lever[data-on] b { font-weight: 580; color: var(--ty-ink); }
+.uf-lever .ty-slide { grid-column: 1 / -1; margin: -0.0625rem 0.25rem -0.1875rem; }
+.uf-lever small { grid-column: 1 / -1; height: 0.9375rem; font-size: 0.6875rem; line-height: 0.9375rem; white-space: nowrap; color: var(--ty-light-ink); font-variant-numeric: tabular-nums; }
+.uf-lever small[data-down] { color: var(--ty-ink-3); }
+.uf-levers footer { display: grid; align-content: center; justify-items: start; gap: 0.5rem; padding-left: 1.25rem; box-shadow: inset 1px 0 0 var(--ty-line); font-size: 0.75rem; }
+.uf-levers footer .ty-orb { margin-left: -0.25rem; }
+.uf-levers footer .ty-btn:disabled { opacity: 0.35; }
+
+/* Taş penceresi */
+.uf-pop { display: grid; gap: 0.625rem; }
+.uf-pop header { display: flex; align-items: center; gap: 0.5rem; min-width: 0; }
+.uf-pop header b, .uf-pop header input { flex: 1; min-width: 0; font-size: 0.9375rem; font-weight: 560; letter-spacing: -0.018em; }
+.uf-pop header input { height: 1.75rem; margin: 0 -0.375rem; padding: 0 0.375rem; border: 0; border-radius: 0.5rem; background: none; color: var(--ty-ink); outline: none; }
+.uf-pop header input:hover { background: var(--ty-hover); }
+.uf-pop header input:focus { background: var(--ty-well); box-shadow: var(--ty-sh-well); }
+.uf-pop header small { flex: none; font-size: 0.71875rem; color: var(--ty-ink-3); }
+.uf-pop-mark { display: grid; place-items: center; width: 1.625rem; height: 1.375rem; border-radius: 99px; color: var(--ty-ink-3); background: var(--ty-well); box-shadow: var(--ty-sh-well); }
+.uf-pop-mark[data-kind="kampanya"] { color: #fff; background: radial-gradient(150% 220% at 18% -50%, var(--ty-light-hi), var(--ty-light) 58%); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.5); }
+[data-ty-theme="dark"] .uf-pop-mark[data-kind="kampanya"] { color: #241400; }
+.uf-pop-mark[data-kind="zam"] { color: var(--ty-ink-2); background: linear-gradient(170deg, var(--ty-knob), color-mix(in oklab, var(--ty-knob) 86%, var(--ty-ink))); box-shadow: var(--ty-sh-1); }
+.uf-pop-num { display: flex; align-items: baseline; justify-content: space-between; gap: 0.75rem; }
+.uf-knob { display: grid; grid-template-columns: 3.25rem 1fr 2.75rem; align-items: center; gap: 0.625rem; font-size: 0.8125rem; color: var(--ty-ink-2); }
+.uf-knob b { text-align: right; font-weight: 560; color: var(--ty-ink); font-variant-numeric: tabular-nums; }
+.uf-pop footer { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; margin: 0 -0.375rem -0.25rem 0; }
+
+/* Aile rafı: tek zemin, dokuz ufuk; genişlik pay */
+.uf-under { padding: 0.5rem 1.875rem 1.25rem; }
+.uf-raf { display: flex; gap: 0.875rem; }
+.uf-raf > div { flex: var(--w) 1 0; min-width: 4.875rem; }
+.uf-raf button { display: grid; justify-items: start; width: 100%; text-align: left; cursor: pointer; border-radius: 0.5rem; transition: opacity 260ms; outline-offset: 4px; }
+.uf-raf button > div { width: 100%; border-bottom: 1px solid var(--ty-line-2); transition: transform 380ms var(--ty-ease), border-color 200ms; transform-origin: 50% 100%; }
+.uf-raf button:hover > div { transform: scaleY(1.09); }
+.uf-raf button > span:first-of-type { max-width: 100%; margin-top: 0.4375rem; font-size: 0.75rem; font-weight: 480; color: var(--ty-ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.uf-raf button .ty-delta { font-size: 0.6875rem; }
+.uf-raf button[aria-pressed="true"] > div { border-bottom: 2px solid var(--ty-light); }
+.uf-raf button[aria-pressed="true"] > span:first-of-type { color: var(--ty-ink); font-weight: 580; }
+.uf-raf [data-quiet] button { opacity: 0.62; }
+.uf-raf [data-quiet] button:hover { opacity: 1; }
+@media (max-width: 1080px) and (min-width: 761px) { .uf-levers { gap: 0.875rem; } .uf-levers footer { padding-left: 0.75rem; } }
+@media (max-width: 760px) {
+  .uf-raf { scroll-margin-bottom: 6.5rem; }
+  .uf-levers { position: fixed; z-index: 45; left: 0.5rem; right: 0.5rem; bottom: calc(0.5rem + env(safe-area-inset-bottom)); grid-template-columns: 1fr 1fr; gap: 0.625rem 1.5rem; width: auto; padding: 0.875rem 1.125rem 1rem; translate: none; }
+  .uf-levers footer { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; padding: 0.75rem 0 0; box-shadow: inset 0 1px 0 var(--ty-line); }
+  .uf-levers-x { position: absolute; right: 0.5rem; top: -2.375rem; display: flex; gap: 0.375rem; }
+  .uf-stage .ty-dock { gap: 0.125rem; }
+  .uf-stage .ty-dock .ty-seg button { min-width: 2.125rem; padding: 0 0.5rem !important; }
+  .uf-stage .ty-dock > hr { margin: 0 0.125rem; }
+  .uf-under { padding: 0.75rem 0 6.5rem; }
+  .uf-raf { overflow: auto hidden; scrollbar-width: none; padding: 0.25rem 1rem 0.5rem; scroll-snap-type: x proximity; }
+  .uf-raf > div { flex: 0 0 calc(6.5rem + var(--w) * 14rem); scroll-snap-align: center; }
+}

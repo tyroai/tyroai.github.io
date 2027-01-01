@@ -1,0 +1,13 @@
+/* Yazıcı dökümü (gg-print): ekranda yok, kâğıtta yalnız o var */
+.gg-print { display: none; }
+@media print {
+  @page { size: A4; margin: 16mm 15mm; }
+  html, body { background: #fff !important; height: auto !important; overflow: visible !important; }
+  body.gg-printing > *:not(.gg-print) { display: none !important; }
+  .gg-print { display: block; color: #0f0f16; font: 400 9.5pt/1.45 "Onest Variable", sans-serif; }
+  .gg-print header { display: flex; gap: 12pt; padding-bottom: 8pt; border-bottom: 1pt solid #0f0f16; } .gg-print header b { font-weight: 600; } .gg-print header span:last-child { margin-left: auto; }
+  .gg-print h1 { margin: 20pt 0 2pt; font-size: 24pt; font-weight: 350; letter-spacing: -0.04em; } .gg-print h2 { margin: 18pt 0 4pt; font-size: 10.5pt; font-weight: 560; } .gg-print p { margin: 0 0 12pt; color: #6d6d7b; }
+  .gg-print table { width: 100%; border-collapse: collapse; margin-top: 10pt; font-variant-numeric: tabular-nums; } .gg-print :is(td, th) { padding: 4pt 6pt 4pt 0; text-align: left; border-bottom: 0.5pt solid #d8d8de; font-weight: 400; } .gg-print th { font-size: 8pt; color: #6d6d7b; }
+  .gg-print :is(td, th):last-child { text-align: right; padding-right: 0; } .gg-print tr { break-inside: avoid; } .gg-print thead { display: table-header-group; } .gg-print tfoot { display: table-row-group; } .gg-print tfoot td { font-weight: 600; border-bottom: 1pt solid #0f0f16; }
+  .gg-print footer { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14pt; margin-top: 34pt; break-inside: avoid; } .gg-print footer div { display: grid; font-size: 8.5pt; } .gg-print footer i { height: 26pt; border-bottom: 0.5pt solid #a8a8b4; margin-bottom: 4pt; } .gg-print footer b { font-weight: 540; } .gg-print footer span { color: #6d6d7b; }
+}

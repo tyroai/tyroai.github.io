@@ -1,0 +1,50 @@
+/* Dijital kart (kabuksuz), önek sgd-. Kart kendi kabına göre ölçeklenir: 1em = genişliğin 1/24'ü (390 px'te 16 px) */
+.sgd { height: 100dvh; background: var(--t) }
+.sgd-none { min-height: 100dvh; display: grid; place-items: center }
+.sgd-box { position: relative; width: 100%; height: 100%; container-type: size; perspective: 1400px; touch-action: pan-y; overflow: hidden }
+.sgd-card { position: absolute; inset: 0; transform-style: preserve-3d; font-size: min(calc(100cqw / 24.375), calc(100cqh / 41)) }
+.sgd-face { position: absolute; inset: 0; display: flex; flex-direction: column; backface-visibility: hidden; -webkit-backface-visibility: hidden; background: var(--g); color: var(--i); overflow: hidden; user-select: none; -webkit-user-select: none }
+.sgd-back { transform: rotateY(180deg) }
+.sgd-face a, .sgd-face button { color: inherit; font: inherit; text-decoration: none; -webkit-tap-highlight-color: transparent }
+.sgd-art { position: absolute; inset: 0 0 auto; height: 50% }
+.sgd-face:not(.sgd-back) .sgd-art { -webkit-mask-image: linear-gradient(#000 62%, transparent); mask-image: linear-gradient(#000 62%, transparent) }
+.sgd-back .sgd-art { height: 100% }
+.sgd-face header { position: relative; display: flex; align-items: center; gap: 0.7em; padding: calc(1em + env(safe-area-inset-top)) 1.25em 0 }
+.sgd-lock { flex: 1; min-width: 0; font-size: 1em }
+.sgd-round { display: grid; place-items: center; width: 2.75em; height: 2.75em; border-radius: 50%; background: color-mix(in oklab, var(--g) 82%, transparent); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.55), 0 0 0 1px var(--l), 1px 3px 8px -2px rgb(0 0 0 / 0.25) }
+[data-dark] .sgd-round { box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.14), 0 0 0 1px var(--l), 1px 3px 8px -2px rgb(0 0 0 / 0.6) }
+
+.sgd-who { position: relative; margin-top: auto; padding: 0 1.5em; display: grid; justify-items: start }
+.sgd-pic { width: 8.75em; height: 8.75em; padding: 0.3em; border-radius: 50%; background: linear-gradient(150deg, #fff, var(--g) 45%, var(--t)); box-shadow: 0.1em 0.2em 0.3em rgb(0 0 0 / 0.12), 0.6em 1.3em 2.2em -0.6em rgb(0 0 0 / 0.42); margin-bottom: 1.1em }
+[data-dark] .sgd-pic { background: linear-gradient(150deg, var(--s), var(--t) 50%, var(--g)) }
+.sgd-pic img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: block }
+.sgd-who h1 { margin: 0; font-size: 3.55em; line-height: 0.95; font-weight: 600; letter-spacing: -0.055em }
+.sgd-who h1 span { font-weight: 300 }
+.sgd-who p { margin: 0.95em 0 0; line-height: 1.42; font-size: 1.0625em; color: var(--m) }
+.sgd-who p b { font-weight: 560; color: var(--ai) }
+
+.sgd-acts { position: relative; display: flex; justify-content: space-between; gap: 0.35em; padding: 1.35em 1.05em 0 }
+.sgd-acts a { display: grid; justify-items: center; gap: 0.5em; width: 4.7em; font-size: 0.8125em; color: var(--m); font-weight: 460 }
+.sgd-acts i { display: grid; place-items: center; width: 4.15em; height: 4.15em; border-radius: 50%; color: var(--i); background: linear-gradient(160deg, color-mix(in oklab, var(--g) 60%, #fff), var(--t)); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.85), inset 0 -1px 1px rgb(0 0 0 / 0.07), 1px 2px 3px rgb(0 0 0 / 0.1), 3px 8px 16px -7px rgb(0 0 0 / 0.38); transition: transform 180ms }
+[data-dark] .sgd-acts i { background: linear-gradient(160deg, color-mix(in oklab, var(--t) 80%, #fff 9%), var(--t)); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.14), 1px 2px 3px rgb(0 0 0 / 0.4), 3px 8px 16px -7px rgb(0 0 0 / 0.8) }
+.sgd-acts a:active i { transform: scale(0.94) }
+.sgd-face ul { position: relative; list-style: none; margin: 1.15em 1.5em 0; padding: 0; font-size: 0.9375em }
+.sgd-face li { border-top: 1px solid var(--l) }
+.sgd-face li a { display: flex; align-items: center; min-height: 2.85em; line-height: 1.3; font-variant-numeric: tabular-nums }
+.sgd-face footer { position: relative; padding: 0.6em 1.25em calc(1.25em + env(safe-area-inset-bottom)) }
+.sgd-main { display: flex; align-items: center; justify-content: center; gap: 0.6em; width: 100%; height: 3.4em; border-radius: 9em; font-size: 1.0625em; font-weight: 560; color: var(--on) !important; background: linear-gradient(180deg, color-mix(in oklab, var(--a) 86%, #fff), var(--a) 60%); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.4), 0.2em 0.7em 1.6em -0.5em var(--a) }
+.sgd-main:active { transform: scale(0.985) }
+
+.sgd-code { position: relative; margin: auto; width: 18.5em; padding: 1.1em 1.1em 1.25em; border-radius: 1.6em; background: linear-gradient(155deg, #fff, #faf7f3); color: #17120f !important; box-shadow: inset 0 1px 0 #fff, 0.1em 0.3em 0.5em rgb(0 0 0 / 0.14), 0.9em 2.2em 4em -0.8em rgb(0 0 0 / 0.55) }
+.sgd-code > svg { display: block; width: 100% }
+.sgd-code span { display: flex; align-items: center; justify-content: center; gap: 0.5em; font-size: 1.0625em; font-weight: 560; letter-spacing: -0.01em }
+.sgd-share { position: absolute; left: 0; right: 0; bottom: calc(1.5em + env(safe-area-inset-bottom)); display: flex; justify-content: center; gap: 0.6em }
+.sgd-share button { display: flex; align-items: center; gap: 0.5em; height: 2.9em; padding: 0 1.2em; border-radius: 9em; font-weight: 520; color: var(--i); background: color-mix(in oklab, var(--g) 84%, transparent); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); box-shadow: 0 0 0 1px var(--l), 1px 4px 14px -4px rgb(0 0 0 / 0.4) }
+.sgd-face :is(a, button):focus-visible { outline: 2px solid var(--a); outline-offset: 3px }
+
+/* Geniş ekran: kart masada duran bir nesne olur */
+@media (min-width: 640px) {
+  .sgd { display: grid; place-items: center; background: radial-gradient(60vw 70vh at 24% 12%, color-mix(in oklab, var(--g) 90%, #fff), transparent 70%), linear-gradient(140deg, var(--g), var(--t)) }
+  .sgd > .sgd-box { width: min(25.5rem, calc((100dvh - 4rem) * 0.5)); height: min(54rem, calc(100dvh - 4rem)); overflow: visible }
+  .sgd > .sgd-box .sgd-face { border-radius: 1.6em; box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.6), 0 0 0 1px rgb(0 0 0 / 0.05), 0.2em 0.6em 1em rgb(0 0 0 / 0.1), 2em 4em 6em -1.5em rgb(0 0 0 / 0.4) }
+}
