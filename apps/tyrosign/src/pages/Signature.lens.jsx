@@ -35,14 +35,15 @@ function Order({ me, part, go }) {
   const down = (e, id) => {
     if (e.button) return
     const el = e.currentTarget, rows = [...box.current.children], from = rows.indexOf(el), y0 = e.clientY, H = el.offsetHeight + 4; let to = from, far = false
-    const move = (x) => { const dy = x.clientY - y0; if (!far && Math.abs(dy) < 5) return; if (!far) { far = true; el.setPointerCapture(e.pointerId); el.dataset.held = "" } to = Math.max(0, Math.min(rows.length - 1, from + Math.round(dy / H))); el.style.transform = `translateY(${dy}px)`; rows.forEach((r, i) => { if (r !== el) r.style.transform = i > from && i <= to ? `translateY(${-H}px)` : i < from && i >= to ? `translateY(${H}px)` : "" }) }
+    const move = (x) => { const dy = x.clientY - y0; if (!far && Math.abs(dy) < 5) return; if (!far) { far = true; el.dataset.held = "" } to = Math.max(0, Math.min(rows.length - 1, from + Math.round(dy / H))); el.style.transform = `translateY(${dy}px)`; rows.forEach((r, i) => { if (r !== el) r.style.transform = i > from && i <= to ? `translateY(${-H}px)` : i < from && i >= to ? `translateY(${H}px)` : "" }) }
     const up = (x) => {
       el.removeEventListener("pointermove", move); el.removeEventListener("pointerup", up); el.removeEventListener("pointercancel", up); delete el.dataset.held
       box.current.dataset.still = ""; rows.forEach((r) => { r.style.transform = "" }); requestAnimationFrame(() => requestAnimationFrame(() => { if (box.current) delete box.current.dataset.still }))
       if (!far) return
-      el.addEventListener("click", (c) => c.stopPropagation(), { once: true, capture: true }); setTimeout(() => el.blur(), 0)
+      if (x.type === "pointerup") el.addEventListener("click", (c) => c.stopPropagation(), { once: true, capture: true }); setTimeout(() => el.blur(), 0)
       if (x.type === "pointerup" && to !== from) { const o = [...me.order]; o.splice(to, 0, o.splice(from, 1)[0]); toast(`${PARTS[id]} yer değişti`, { undo: setDesign(me.id, { order: o }, "Sıra değişti") }) }
     }
+    if (e.pointerType !== "touch") el.setPointerCapture(e.pointerId)
     el.addEventListener("pointermove", move); el.addEventListener("pointerup", up); el.addEventListener("pointercancel", up)
   }
   return <div ref={box} className="sgi-order" role="listbox" aria-label="Sıra">{me.order.map((id) => <button key={id} type="button" role="option" aria-selected={id === part} data-off={me.hidden.includes(id) || undefined} onPointerDown={(e) => down(e, id)} onClick={() => go(`imza/${id}`)} onKeyDown={(e) => { const d = { ArrowUp: -1, ArrowDown: 1 }[e.key]; if (d) { e.preventDefault(); shift(id, d) } }}><b>{PARTS[id]}</b><span>{text[id] ?? "Boş"}</span></button>)}</div>

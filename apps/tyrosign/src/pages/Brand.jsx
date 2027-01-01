@@ -1,6 +1,6 @@
 // Marka: renk kartelası yelpazesi. Adres: #/marka?sirket=TYBO&muhur=12 · mercek #/marka/<şirket kimliği>
 import { startTransition, useCallback, useMemo, useRef, useState } from "react"
-import { Button, day, Dock, parseIso, Segmented, Stage, toast } from "@tyro/ui"
+import { Button, day, Dock, parseIso, Segmented, Stage, toast, useTheme } from "@tyro/ui"
 import { company } from "@tyro/world"
 import { Lockup, MARKS, pal } from "../brand/index.js"
 import { brand, brandSeals, setCompany, useIdentity } from "../state/index.js"
@@ -21,12 +21,14 @@ export default function Brand({ parts, query, go }) {
   const dwell = useRef(0), preview = useCallback((t) => { clearTimeout(dwell.current); if (t) dwell.current = setTimeout(() => startTransition(() => setTrial(t)), 120); else setTrial(null) }, [])
   const look = trial && trial.id === focus ? { ...b.companies[focus], palette: trial.palette } : b.companies[focus]
   const now = useMemo(() => wear(focus, look), [focus, look.palette, look.signature, look.card, look.art, me]), was = useMemo(() => wear(focus, lookAt(pastNo, focus)), [focus, pastNo, me])
+  // Masa bakılan paleti giyer: kanada dokununca yalnız kâğıtlar değil zemin de döner
+  const [theme] = useTheme(), dark = theme === "dark", ton = pal(now.palette, dark)
   const put = (id, palette) => { if (b.companies[id].palette === palette) return; const undo = setCompany(id, { palette }, `${company(id).short} ${pal(palette).label}`); if (id !== focus) set({ sirket: id }); toast(`${company(id).short}: ${pal(palette).label}`, { undo }) }
   const pick = (id, again) => { if (lens) go(`marka/${id}`, query, { replace: true }); else if (again) go(`marka/${id}`, query); else set({ sirket: id }) }
   const stamp = () => { const r = sealLook(fresh.map((c) => company(c).short.replace("TYRO ", "")).join(", ")); set({ muhur: null }); toast(`Marka mührü ${r.no} basıldı`, { undo: r.undo }) }
   return (
     <>
-      <Stage className="sgb-stage" data-lens={lens ? "" : undefined}>
+      <Stage className="sgb-stage sg-desk" data-lens={lens ? "" : undefined} style={{ "--ground": ton.ground, "--tint": ton.tint, "--deep": dark ? "#000" : ton.ink }}>
         <Fan companies={b.companies} focus={focus} onFocus={pick} onWear={put} onTry={preview} />
         <button type="button" className="sgb-name" aria-label={`${company(focus).short} ayrıntısı`} data-tip="Çizimi, tonlar ve dosyalar" onClick={() => go(`marka/${focus}`, query)}><Lockup company={focus} size={40} color={pal(now.palette).accent} /></button>
         <Veil now={now} was={was} labels={[`Mühür ${pastNo}`, trial ? pal(trial.palette).label : fresh.length ? "Taslak" : `Mühür ${b.no}`]} />

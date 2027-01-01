@@ -1,31 +1,24 @@
-// Tezgâhın ölçüsü: bir eksen zaman, öteki 72 kişi. Afiş, hedeflediği kişilerin iplikleri kadar geniş, yayında kaldığı gün kadar uzun.
+// Afiş duvarının ölçüsü: bir eksen zaman, öteki raylar. Afiş yayında kaldığı gün kadar uzun, ulaştığı kişi kadar boylu.
 import { HOLIDAYS, PEOPLE } from "@tyro/world"
 import { addDays, daysBetween, iso, parseIso } from "@tyro/ui"
-import { audience, campaignDays, campaigns, D, expired, identity, setCampaign, T } from "../state/index.js"
+import { campaignDays, campaigns, D, identity, lateBanner, setCampaign, T } from "../state/index.js"
 
 export const n = (d) => daysBetween(T, parseIso(d))
-const FIRMS = ["TYLJ", "TYHL", "TYTC", "TYDZ", "TYEN", "TYBO", "TYYK", "TYIZ"]
-// Aynı afişi taşıyan komşu dursun: satışçılar şirketin öteki satışçılara bakan ucunda
-const sells = (p) => p.dept === "Satış" || p.dept === "Bayi Ağı", LATE = ["TYTC", "TYYK", "TYHL", "TYLJ"]
-const near = (p) => `${sells(p) === LATE.includes(p.companyId) ? 1 : 0}${p.dept}`
-/** 72 iplik: { ids, at: Map(kimlik → sıra), firms:[{ id, from, to }] } */
-export function threads() {
-  const ids = PEOPLE.map((p) => identity(p.id)).sort((a, b) => FIRMS.indexOf(a.companyId) - FIRMS.indexOf(b.companyId) || near(a).localeCompare(near(b), "tr")), firms = []
-  ids.forEach((p, i) => { const f = firms[firms.length - 1]; f?.id === p.companyId ? (f.to = i + 1) : firms.push({ id: p.companyId, name: p.companyName, from: i, to: i + 1 }) })
-  return { ids: ids.map((p) => p.id), at: new Map(ids.map((p, i) => [p.id, i])), firms }
+/** Raylara dizer: aynı anda yayında olan iki afiş hiç üst üste binmez. Her afiş en uzun süredir boş duran raya asılır.
+ *  box: araya girecek ek kutu (bayram yeri). Döner: { lanes, of: Map(kimlik → ray) } */
+export function pack(list, least = 3) {
+  const ends = Array(least).fill(-1e6), of = new Map()
+  for (const it of [...list].sort((x, y) => x.s - y.s || x.e - y.e)) {
+    let k = ends.reduce((m, e, i) => (e < ends[m] ? i : m), 0)
+    if (ends[k] + 1 >= it.s) { k = ends.length; ends.push(0) }
+    ends[k] = it.e; of.set(it.id, k)
+  }
+  return { lanes: ends.length, of }
 }
-/** Hedefin bitişik iplik öbekleri [[baş, son)] */
-export function runs(cid, at) {
-  const l = audience(cid).map((id) => at.get(id)).sort((a, b) => a - b), out = []
-  for (const i of l) { const r = out[out.length - 1]; r && r[1] === i ? (r[1] = i + 1) : out.push([i, i + 1]) }
-  return out
-}
-/** Boyacı sırası: önceliği yüksek, eşitse sonra başlayan üstte; gerçek yayın kuralının aynısı */
-export const layered = () => [...campaigns()].sort((a, b) => a.priority - b.priority || (a.start < b.start ? -1 : 1))
-/** Biten afişten kopmayan iplikler: [{ id, end, palette, people:[kimlik] }] */
+/** Biten afişi hâlâ taşıyan imzalar: [{ id, end, palette, people:[kimlik] }] */
 export function loose() {
   const m = new Map()
-  for (const p of PEOPLE) { const c = identity(p.id).banner; if (expired(c)) { if (!m.has(c.id)) m.set(c.id, { id: c.id, title: c.title, end: c.end, palette: c.palette, people: [] }); m.get(c.id).people.push(p.id) } }
+  for (const p of PEOPLE) { const i = identity(p.id), c = i.banner; if (lateBanner(i)) { if (!m.has(c.id)) m.set(c.id, { id: c.id, title: c.title, end: c.end, palette: c.palette, people: [] }); m.get(c.id).people.push(p.id) } }
   return [...m.values()]
 }
 /** Günlük tıklama, iki yana yumuşatılmış: hafta sonu çukuru gürültü yapmasın */
@@ -40,7 +33,7 @@ export function month30() {
   return { rows: now, v: t(now), was: t(old) }
 }
 /** phone: telefonda geçmiş kısa başlar, bugün ilk ekranda kalır */
-export const RANGES = [{ id: "ay", label: "Ay", a: -16, b: 26 }, { id: "ceyrek", label: "Mevsim", a: -52, b: 78, phone: -34 }, { id: "yil", label: "Yıl", a: -148, b: 196 }]
+export const RANGES = [{ id: "ay", label: "Ay", a: -13, b: 30 }, { id: "ceyrek", label: "Mevsim", a: -31, b: 64, phone: -24 }, { id: "yil", label: "Yıl", a: -148, b: 196, phone: -80 }]
 /** Penceredeki ay başları ve tatiller */
 export const months = (a, b) => { const out = []; for (let d = new Date(T.getFullYear(), T.getMonth() - 8, 1); daysBetween(T, d) <= b; d = new Date(d.getFullYear(), d.getMonth() + 1, 1)) { const k = daysBetween(T, d); if (k >= a) out.push({ k, d }) } return out }
 export const feasts = (a, b) => { const l = HOLIDAYS instanceof Map ? [...HOLIDAYS] : HOLIDAYS; return l.map(([d, name]) => ({ k: n(d), name })).filter((h) => h.k >= a && h.k <= b) }

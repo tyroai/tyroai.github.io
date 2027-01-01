@@ -8,7 +8,7 @@ const DEG = Math.PI / 180, N = PALETTES.length
 function shape(w, h, phone) {
   if (!w || !h) return null
   if (phone) { const L = Math.min(h - 62, (w / 2 - 10) / 0.79), B = L * 0.235; return { L, B, x: w / 2, y: h - 40, from: -44, to: 44, pin: 46 } }
-  const L = Math.min((h - 46) / 1.13, w * 0.515, 820), B = L * 0.212
+  const L = Math.min((h - 78) / 1.13, w * 0.515, 820), B = L * 0.212
   return { L, B, x: B * 0.5 + L * 0.055 + 16, y: h - B * 0.72, from: -3, to: 79, pin: B * 0.66 }
 }
 /** Seçili kanadın iki yanı biraz daha açılır */

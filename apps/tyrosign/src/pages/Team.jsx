@@ -28,7 +28,7 @@ export default function Team({ parts, query, go }) {
   const close = useCallback(() => go("ekip", query), [query]) // eslint-disable-line
   return (
     <>
-      <Stage className="sge" data-narrow={(!!id && !phone) || undefined} height="calc(100dvh - 4.4rem)">
+      <Stage className="sge sg-wall" data-only={state || undefined} data-narrow={(!!id && !phone) || undefined} height="calc(100dvh - 4.4rem)">
         <Wall ref={wall} people={people} by={by} spread={days} pickedId={id} sel={sel} setSel={setSel} onPick={open} onSeal={seal} phone={phone} narrow={!!id && !phone} head={phone ? 268 : 172} />
         <Hero sub={<span className="sge-states" role="group" aria-label="Süz">{Object.keys(STATUS).map((k) => <button key={k} type="button" aria-pressed={state === k} onClick={() => show({ durum: state === k ? null : k })}><i className="sg-dot" data-status={k} /><b className="ty-tab">{c[k]}</b> {lower(STATUS[k])}</button>)}</span>}>
           <Why source={`${c.guncel} / ${c.total} = ${pct(c.rate)}`} rows={[{ label: `${brand().no}. mührü taşıyan`, v: got, text: String(got), tone: "var(--ty-light)" }, { label: "Sonradan değişen", v: changed, text: String(changed), op: "−" }, { label: "Alanı eksik", v: miss, text: String(miss), op: "−" }, { label: "Güncel", v: c.guncel, text: String(c.guncel), total: true }]}><Num className="ty-big" v={c.rate} kind="pct" digits={0} /></Why>

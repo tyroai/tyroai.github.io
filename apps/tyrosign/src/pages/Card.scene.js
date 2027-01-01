@@ -24,7 +24,7 @@ function studio(renderer, dark) {
   // Dar ışık çubukları: kart kımıldadıkça yaldızın üstünden bant bant geçer
   for (let k = 0; k < 15; k++) { const a = (k / 15) * 6.283, r = 12; add(Math.sin(a) * r, 2 + Math.sin(k * 2.4) * 2.5, Math.cos(a) * r, 0.9 + (k % 3) * 0.5, 17, k % 4 ? "#fff6ec" : "#ffd6bd", 4.2 + (k % 3) * 1.6) }
   add(-8, 11, 8, 10, 6, "#fff4e6", dark ? 4 : 6); add(0, 13, 0, 14, 14, "#ffffff", dark ? 1.2 : 2.2); add(0, -9, 6, 24, 12, dark ? "#1b1614" : "#d9cfc6", 1)
-  const pm = new PMREMGenerator(renderer), t = pm.fromScene(s, 0.012).texture
+  const pm = new PMREMGenerator(renderer), t = pm.fromScene(s, 0.012)
   pm.dispose(); s.traverse((o) => { o.geometry?.dispose(); o.material?.dispose() })
   return t
 }
@@ -55,7 +55,7 @@ export function createScene(canvas, { onSide, onHover, calm }) {
   // Yayla süzülen değerler: x şimdi, v hız, t hedef
   const S = {}, spring = (k, x, st = 120, d = 17) => (S[k] = { x, v: 0, t: x, st, d })
   spring("rx", BASE.rx); spring("ry", BASE.ry); spring("lift", 0, 90, 15); spring("lx", -0.35, 60, 14); spring("ly", 0.45, 60, 14); spring("zoom", 1, 90, 18); spring("pick", 0, 160, 18); spring("px", 0, 70, 14); spring("py", 0, 70, 14); spring("lens", 0, 110, 19)
-  let env = null, lamp = 4; const turn = new Euler()
+  let env = null, room = null, lamp = 4; const turn = new Euler()
   let half = 0, raf = 0, last = 0, w = 1, h = 1, narrow = false, drag = null, focus = new Vector3(), base = null, swap = null, dead = false, topY = 0
   const ray = new Raycaster(), v2 = new Vector2(), aim = new Vector3(), eye = new Vector3(), nrm = new Vector3()
 
@@ -95,7 +95,7 @@ export function createScene(canvas, { onSide, onHover, calm }) {
   }
   return {
     size(nw, nh) { if (!nw || !nh) return; w = nw; h = nh; renderer.setPixelRatio(Math.min(2, devicePixelRatio || 1)); renderer.setSize(w, h, false); layout(); S.lift.t ||= 0; draw(); wake() },
-    theme(dark) { env?.dispose(); env = studio(renderer, dark); leaf.forEach((m) => lit(m.material, 1.15)); lit(hero.material[2], hero.material[2].metalness ? 1.1 : 0.12); fill.intensity = dark ? 0.8 : 1.15; lamp = dark ? 3.6 : 4.05; floor.material.opacity = dark ? 0.72 : 0.26; floor.material.color.set(dark ? "#050203" : "#4a2412"); pool.material.color.set(dark ? "#ffdccb" : "#ffffff"); pool.material.opacity = dark ? 0.17 : 0; wake() },
+    theme(dark) { room?.dispose(); room = studio(renderer, dark); env = room.texture; leaf.forEach((m) => lit(m.material, 1.15)); lit(hero.material[2], hero.material[2].metalness ? 1.1 : 0.12); fill.intensity = dark ? 0.8 : 1.15; lamp = dark ? 3.6 : 4.05; floor.material.opacity = dark ? 0.8 : 0.34; floor.material.color.set(dark ? "#050203" : "#4a2412"); pool.material.color.set(dark ? "#ffdccb" : "#ffffff"); pool.material.opacity = dark ? 0.13 : 0.34; wake() },
     /** maps: [ön, arka]; how: "spin" (tasarım değişti, kart dönerken yüz değişir) · "sweep" (kâğıt değişti, ışık üstünden geçer) */
     card(maps, edge, how) {
       const put = () => { dress(hero.material, maps, edge); leaf.forEach((m, k) => { const L = m.material, f = maps[k]; L.alphaMap?.dispose(); m.visible = !!f.metal; m.position.z = m.userData.side * (edge.thick / 2 + 0.002); if (f.metal) { L.color.set(f.foil ?? edge.foil); L.alphaMap = tex(f.metal, false, an); L.normalMap = hero.material[k].normalMap; L.normalScale.set(0.55, 0.55); lit(L, 1.15); L.needsUpdate = true } }); const g = hero.geometry; hero.geometry = body(edge.thick); g.dispose() }
@@ -136,6 +136,7 @@ export function createScene(canvas, { onSide, onHover, calm }) {
     leave() { S.px.t = S.py.t = 0; S.pick.t = 0; S.lx.t = -0.35; S.ly.t = 0.45; onHover(null); wake() },
     /** Ekrandaki yeri (ışık hedefi ve deneme için) */
     where(what) { const p = (what === "deck" ? deck.position.clone().setY(topY / 2) : base.hero.clone()).project(cam); return { x: ((p.x + 1) / 2) * w, y: ((1 - p.y) / 2) * h } },
-    dispose() { dead = true; cancelAnimationFrame(raf); scene.traverse((o) => { o.geometry?.dispose(); [o.material].flat().forEach((m) => { if (m) { ["map", "normalMap", "roughnessMap"].forEach((k) => m[k]?.dispose()); m.dispose() } }) }); env?.dispose(); renderer.dispose() },
+    // dfgLUT: three bu dokuyu sayfa boyunca saklar ve her sahneyi bellekte tutardı
+    dispose() { dead = true; cancelAnimationFrame(raf); scene.traverse((o) => { o.geometry?.dispose(); [o.material].flat().forEach((m) => { if (m) { renderer.properties.get(m).uniforms?.dfgLUT?.value?.dispose(); ["map", "normalMap", "roughnessMap", "alphaMap"].forEach((k) => m[k]?.dispose()); m.dispose() } }) }); room?.dispose(); sheets.dispose(); key.dispose(); scene.clear(); renderer.dispose(); setTimeout(() => { if (!canvas.isConnected) renderer.forceContextLoss() }) }, // sayfadan çıkınca bağlam hemen kapanır, yenileri birikmez
   }
 }

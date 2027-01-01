@@ -11,22 +11,21 @@ const STEP = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDo
 
 /**
  * id: yer anahtarı · z: masadan yükseklik (px) · ax: yatay çıpa (0 sol, .5 orta) · open: { label, run } sayfasına kapı
+ * paper: kâğıt ya da metal; gece kendi ışığı yok, lambaya uzaksa kararır
  * onTap(olay, öğe): sürüklemeden bırakıldı · onDrop(): bırakıldı, true dönerse yerini kendisi yönetir
  */
-export function Item({ id, label, z = 12, ax = 0.5, open, onTap, onDrop, light, gloss, className = "", children, ...rest }) {
-  const { lamp, spots, save, edit, fields, order } = useDesk(), el = useRef(null), body = useRef(null), cast = useRef(null), far = useRef(null), shine = useRef(null), it = useRef(null), press = useRef(null)
+export function Item({ id, label, z = 12, ax = 0.5, open, onTap, onDrop, light, gloss, paper, className = "", children, ...rest }) {
+  const { lamp, spots, save, edit, fields, dark } = useDesk(), el = useRef(null), body = useRef(null), cast = useRef(null), far = useRef(null), shine = useRef(null), shade = useRef(null), it = useRef(null), press = useRef(null)
   const spot = spots[id]
   useLayoutEffect(() => {
     const { w, h } = lamp.size, x = spot.x * w, y = spot.y * h
     const o = { id, z, ax, el: el.current, body: body.current, cast: cast.current, far: far.current, gloss: shine.current, w: el.current.offsetWidth, h: el.current.offsetHeight, x, y, gx: x, gy: y, rot: spot.rot, gr: spot.rot }
     it.current = o
     const off = lamp.add(o), ro = new ResizeObserver(() => { o.w = el.current?.offsetWidth ?? o.w; o.h = el.current?.offsetHeight ?? o.h; o.dirty = true; lamp.wake() })
-    // Açılış: nesneler masaya sırayla konur
-    if (order >= 0) { const k = Object.keys(spots).indexOf(id); o.lift = 0.9; o.y -= 26; el.current.style.opacity = 0; o.wait = performance.now() + 60 + k * 70; el.current.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, delay: 60 + k * 70, fill: "forwards" }) }
     ro.observe(el.current)
     return () => { off(); ro.disconnect() }
   }, []) // eslint-disable-line
-  useEffect(() => { const o = it.current; if (!o || o.held || o.busy) return; const { w, h } = lamp.size; if (!w) return; o.gx = spot.x * w; o.gy = spot.y * h; o.gr = spot.rot; if (o.fresh !== false) { o.x = o.gx; o.y = o.wait ? o.gy - 26 : o.gy; o.fresh = false } o.dirty = true; lamp.wake() })
+  useEffect(() => { const o = it.current; if (!o || o.held || o.busy) return; const { w, h } = lamp.size; if (!w) return; o.gx = spot.x * w; o.gy = spot.y * h; o.gr = spot.rot; if (o.fresh !== false) { o.x = o.gx; o.y = o.gy; o.fresh = false } o.shade = shade.current; o.dirty = true; lamp.wake() })
 
   const lift = () => { const o = it.current, p = press.current; o.held = true; o.up = 1; p.live = true; p.dx = o.x - p.x; p.dy = o.y - p.y; el.current.style.zIndex = ++top; el.current.dataset.held = ""; navigator.vibrate?.(8); lamp.wake() }
   const down = (e) => {
@@ -68,7 +67,7 @@ export function Item({ id, label, z = 12, ax = 0.5, open, onTap, onDrop, light, 
   return (
     <div ref={el} className={`sgm-item ${className}`} data-id={id} data-light={light} tabIndex={0} role="group" aria-label={label} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onKeyDown={key} onLostPointerCapture={up} onDragStart={(e) => e.preventDefault()} {...rest}>
       <i ref={far} className="sgm-far" /><i ref={cast} className="sgm-cast" />
-      <div ref={body} className="sgm-body">{children}{gloss && <i className="sgm-gloss"><i ref={shine} /></i>}<i className="sgm-rim" /><i className="sgm-echo" hidden /></div>
+      <div ref={body} className="sgm-body">{children}{gloss && <i className="sgm-gloss"><i ref={shine} /></i>}{paper && dark && <i ref={shade} className="sgm-shade" />}<i className="sgm-rim" /><i className="sgm-echo" hidden /></div>
       {open && <button type="button" className="sgm-go" onClick={open.run}>{open.label}<Icon of={ArrowUpRight01Icon} size={14} /></button>}
     </div>
   )

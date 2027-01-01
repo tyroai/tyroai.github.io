@@ -1,5 +1,5 @@
 // Seçiciler: bütün hesaplar burada. Her biri durum değişmedikçe aynı nesneyi döndürür.
-import { company, HOLIDAYS, holiday, ME, PEOPLE } from "@tyro/world"
+import { company, holiday, HOLIDAYS, ME, PEOPLE } from "@tyro/world"
 import { addDays, clamp, daysBetween, hash, iso, parseIso, rng } from "@tyro/ui"
 import { campaignSeed, requestSeed, store } from "./store.js"
 import { BRAND0, D, DESIGN_KEYS, FIELD_KEYS, officeById, PRINTS0, seedOf, SEEDS, T } from "./world.js"
@@ -49,8 +49,12 @@ export const changesOf = (id = ME.id) => { const i = identity(id), now = content
 
 // ── Ekip ──
 export const STATUS = { guncel: "Güncel", eski: "Eski", eksik: "Eksik" }
+/** İşaret koyu postada görünür mü: kendi zemininde, karonun içinde ya da zaten gizli */
+export const darkOk = (i) => !!i.darkSafe || i.signature === "ters" || i.hidden.includes("mark")
+/** İmzasında biten afiş duruyor mu (gizlediyse durmuyor) */
+export const lateBanner = (i) => expired(i.banner) && !i.hidden.includes("banner")
 /** Neden bu durumda: [{ id, label }] */
-export const reasonsOf = (i) => [!i.seal && ["muhursuz", "Mühürsüz"], i.missing.includes("phone") && ["telefon", "Telefon yok"], i.missing.some((k) => k !== "phone") && ["alan", "Eksik alan"], i.changed.includes("role") && ["unvan", "Unvan eski"], i.behind > 0 && ["marka", `${i.behind} mühür geride`], i.changed.length > 0 && !i.changed.includes("role") && ["taslak", "Mühürlenmemiş"], expired(i.banner) && ["afis", "Afiş bitti"], !i.darkSafe && ["koyu", "Koyuda kayıp"]].filter(Boolean).map(([id, label]) => ({ id, label }))
+export const reasonsOf = (i) => [!i.seal && ["muhursuz", "Mühürsüz"], i.missing.includes("phone") && ["telefon", "Telefon yok"], i.missing.some((k) => k !== "phone") && ["alan", "Eksik alan"], i.changed.includes("role") && ["unvan", "Unvan eski"], i.behind > 0 && ["marka", `${i.behind} mühür geride`], i.changed.length > 0 && !i.changed.includes("role") && ["taslak", "Mühürlenmemiş"], lateBanner(i) && ["afis", "Afiş bitti"], !darkOk(i) && ["koyu", "Koyuda kayıp"]].filter(Boolean).map(([id, label]) => ({ id, label }))
 export const team = memo(() => PEOPLE.map((p) => { const i = identity(p.id); return { ...i, reasons: reasonsOf(i) } }))
 /** { total, guncel, eski, eksik, rate } · ids verilirse o kapsamda ("k1,k2") */
 export const counts = memo((s, ids) => { const w = ids ? new Set(ids.split(",")) : null, l = team().filter((p) => !w || w.has(p.id)); const n = (k) => l.filter((p) => p.status === k).length; const guncel = n("guncel"); return { total: l.length, guncel, eski: n("eski"), eksik: n("eksik"), rate: l.length ? guncel / l.length : 0 } })
@@ -94,7 +98,7 @@ export const bannerFor = (id) => { const s = store.get(), mode = s.people[id]?.d
 /** Hedef kitle: kişi kimlikleri */
 export const audience = memo((s, cid) => { const c = campaign(cid); return c ? PEOPLE.filter((p) => hits(c, bare(s, p.id))).map((p) => p.id) : [] })
 /** Afişi şu an imzasında taşıyanlar */
-export const carriers = memo((s, cid) => PEOPLE.filter((p) => bannerFor(p.id)?.id === cid).map((p) => p.id))
+export const carriers = memo((s, cid) => PEOPLE.filter((p) => bannerFor(p.id)?.id === cid && !identity(p.id).hidden.includes("banner")).map((p) => p.id))
 /** Aynı kişide aynı güne düşen başka kampanyalar: [{ id, title, people, days }] */
 export const overlaps = memo((s, cid) => { const c = campaign(cid); return campaigns().filter((x) => x.id !== cid && !x.draft && x.start <= c.end && x.end >= c.start).map((x) => { const w = new Set(audience(x.id)), people = audience(cid).filter((q) => w.has(q)).length; return { id: x.id, title: x.title, people, days: daysBetween(parseIso(x.start > c.start ? x.start : c.start), parseIso(x.end < c.end ? x.end : c.end)) + 1 } }).filter((x) => x.people) })
 /** Günlük gönderim ve tıklama: [{ d, sent, clicks }] başlangıç → bugün ya da bitiş */

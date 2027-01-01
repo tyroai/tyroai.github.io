@@ -7,7 +7,7 @@ import { Button, Dock, isCalm, Menu, Segmented, toast, useKeys, useSize, usePhon
 import { pal, portraitUrl } from "../brand/index.js"
 import { copySignature, downloadHtm, downloadTxt, readySignature } from "../export/clipboard.js"
 import { SIGNATURES } from "../signatures/index.js"
-import { healthOf, setDesign, useIdentity, useView, view } from "../state/index.js"
+import { changesOf, healthOf, seal, setDesign, useIdentity, useView, view } from "../state/index.js"
 import { CLIENTS } from "./Signature.dark.js"
 import { Eye } from "./Signature.eye.jsx"
 import { Eyeglass } from "./Signature.frames.jsx"
@@ -51,6 +51,7 @@ export default function Signature({ parts, go }) {
   const act = (text, undo) => undo && toast(text, { undo })
   // Sağlam dilime dokununca ışık orada kalır (parmakla da okunur), bozuk olan onarılır
   const mend = (c) => { if (c.ok) { setHot(c.id); return } setHot(null); act(`${c.label} onarıldı`, c.fix.run()) }
+  const stamp = () => { const r = seal(me.id, changesOf(me.id).map((c) => c.label).slice(0, 2).join(", ")); if (r) act(`Mühür ${r.no} yayında`, r.undo) }
   const wear = (id) => id !== me.signature && act(`${SIGNATURES.find((x) => x.id === id).label} imzası`, setDesign(me.id, { signature: id }))
   const step = (d) => { const i = SIGNATURES.findIndex((x) => x.id === me.signature); wear(SIGNATURES[(i + d + SIGNATURES.length) % SIGNATURES.length].id) }
   const copy = async () => {
@@ -78,7 +79,7 @@ export default function Signature({ parts, go }) {
   )
   return (
     <>
-      <section ref={(n) => { stage.current = n; box.current = n }} className="ty-stage sgi" data-hot={hot ? "" : undefined} data-tall={tall || undefined} aria-label="İmza" style={{ "--ground": p.ground, "--tint": p.tint, "--deep": theme === "dark" ? "#000" : p.ink, "--ink": p.ink, "--zoom": zoom }}>
+      <section ref={(n) => { stage.current = n; box.current = n }} className="ty-stage sgi sg-desk" data-hot={hot ? "" : undefined} data-tall={tall || undefined} aria-label="İmza" style={{ "--ground": p.ground, "--tint": p.tint, "--deep": theme === "dark" ? "#000" : p.ink, "--ink": p.ink, "--zoom": zoom }}>
         <i className="sgi-pool" aria-hidden="true" />
         <div className="sgi-post" data-light="imza">
           <Eyeglass client={client} me={me} variant={variant} photo={photo} cut={cut} onCut={setCut} onPart={(x) => go(`imza/${x}`)} picked={parts[1]} />
@@ -86,7 +87,7 @@ export default function Signature({ parts, go }) {
         <svg ref={beam} className="sgi-beam" aria-hidden="true"><defs><linearGradient id="sgi-ray" gradientUnits="userSpaceOnUse"><stop offset="0" className="a" /><stop offset="1" className="b" /></linearGradient></defs><polygon fill="url(#sgi-ray)" /><rect rx="8" /></svg>
         <div className="sgi-side">
           <div data-light="saglik"><Eye checks={checks} at={at?.id} onAt={setHot} onPick={mend} look={look} /></div>
-          <div className="sgi-read" aria-live="polite">{at ? <><b>{at.label}</b><span>{at.value}</span>{at.fix && <Button kind="light" size="sm" onPointerEnter={() => setHot(at.id)} onClick={() => mend(at)}>{at.fix.label}</Button>}</> : <b>Her yerde sağlam</b>}</div>
+          <div className="sgi-read" aria-live="polite">{at ? <><b>{at.label}</b><span>{at.value}</span>{at.fix && <Button kind="light" size="sm" onPointerEnter={() => setHot(at.id)} onClick={() => mend(at)}>{at.fix.label}</Button>}</> : <><b>Her yerde sağlam</b>{me.changed.length > 0 && !me.missing.length && <Button kind="light" size="sm" tip={`${me.changed.length} fark yayına çıkar`} onClick={stamp}>Mühürle</Button>}</>}</div>
         </div>
         <Rack me={slow} now={me.signature} onPick={wear} />
         {!phone && dock}

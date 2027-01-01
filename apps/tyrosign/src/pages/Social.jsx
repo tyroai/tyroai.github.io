@@ -27,11 +27,13 @@ function Work({ kind, me, dark, on, at, move, onOpen, children }) {
   const say = { title: draft?.title, sub: draft?.sub }, save = (k, v) => toast("Yazı değişti", { undo: setSocial(me.id, kind, { [k]: v || null }, "Yazı değişti") })
   return (
     <div className="sgs-work" data-kind={kind} data-on={on || undefined} style={{ left: x, top: y, width: w, height: h, transform: move }}>
+      <i className="sgs-halo" aria-hidden="true" />
       {children}
-      <div className="sgs-panel" ref={setHost} data-light={on ? "gorsel" : undefined}>
+      <div className="sgs-panel" ref={setHost} tabIndex={on ? -1 : undefined} data-light={on ? "gorsel" : undefined}>
         <Surface identity={me} surface={kind} dark={dark} {...say} label={`${surface(kind).label}, ${w} × ${h}`} />
         {on ? kind !== "avatar" && <Editable host={host} me={me} kind={kind} dark={dark} svgKey={`${draft?.title}|${draft?.sub}|${own.title}|${own.sub}|${me.name}|${me.role}|${me.lang}|${own.art}|${own.palette}|${dark}`} onDraft={setDraft} onCommit={save} /> : <button type="button" className="sgs-open" aria-label={surface(kind).label} data-tip={surface(kind).label} onClick={onOpen} />}
       </div>
+      <i className="sgs-lamp" aria-hidden="true" />
     </div>
   )
 }
@@ -43,6 +45,8 @@ export default function Social({ parts, query, go }) {
   const to = (k) => go(`sosyal${k ? `/${k}` : ""}`, { koyu: dark ? 1 : undefined }), place = (dx = 0, dy = 0, live) => { const c = camRef.current, e = world.current; if (!e) return; e.style.transition = live ? "none" : ""; e.style.transform = `translate(${c.x + dx}px, ${c.y + dy}px) scale(${c.k})` }
   // İlk kadraj yerinde açılır; sonrakilere kamera kayar
   const seated = useRef(false); useLayoutEffect(() => { if (!w) return; place(0, 0, !seated.current); seated.current = true }, [cam.x, cam.y, cam.k]) // eslint-disable-line
+  // Klavye odağı kaybolmaz: öne çıkan işe, dönünce bırakılan işe gider
+  const was = useRef(at); useEffect(() => { const k = at ?? was.current; if (was.current !== at && document.activeElement === document.body) world.current?.querySelector(`[data-kind="${k}"] ${at ? ".sgs-panel" : ".sgs-open"}`)?.focus({ preventScroll: true }); was.current = at }, [at])
   // Tek iş seçiliyse yalnız ona, duvarın tamamında dördüne birden
   const scope = at ? [at] : KINDS, val = (key) => same(scope.map((k) => me.social[k]?.[key] ?? me[key])), art = val("art"), palette = val("palette"), seed = val("seed") ?? me.seed
   const set = (patch, label) => toast(label, { undo: hang(me.id, scope, patch, label) })
@@ -55,11 +59,10 @@ export default function Social({ parts, query, go }) {
   const move = (e) => { const g = drag.current; if (!g) return; const dx = e.clientX - g.x, dy = e.clientY - g.y, dt = Math.max(1, e.timeStamp - g.t); if (!g.on) { if (Math.hypot(dx, dy) < 6) return; g.on = true; e.currentTarget.setPointerCapture(e.pointerId) } g.vx = (dx - g.dx) / dt; g.vy = (dy - g.dy) / dt; Object.assign(g, { dx, dy, t: e.timeStamp }); place(dx, dy, true) }
   const up = (e) => { const g = drag.current; drag.current = null; if (!g?.on) return; const c = { ...cam, x: cam.x + g.dx + g.vx * 260, y: cam.y + g.dy + g.vy * 260 }, n = nearest(map, c, w / 2, h / 2); place(0, 0); if (n !== at) to(n); void e }
   useEffect(() => { const el = ref.current, f = (e) => { if (!e.ctrlKey && Math.abs(e.deltaY) < 24) return; if (at && e.deltaY > 0) { e.preventDefault(); to(null) } }; el?.addEventListener("wheel", f, { passive: false }); return () => el?.removeEventListener("wheel", f) }) // eslint-disable-line
-  const mates = useMemo(() => PEOPLE.filter((p) => p.id !== ME.id && identity(p.id).dept === me.dept).slice(0, 3).map((p) => p.id), [me.dept]), s = at && surface(at), focus = at ? map[at].at : map.all
+  const mates = useMemo(() => PEOPLE.filter((p) => p.id !== ME.id && identity(p.id).dept === me.dept).slice(0, 3).map((p) => p.id), [me.dept]), s = at && surface(at)
   return (
-    <Stage className="sgs-stage" height="100%" ref={ref} data-at={at ?? "all"} data-ortam={ortam || undefined} data-dark={theme === "dark" || undefined} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
+    <Stage className="sgs-stage sg-wall" height="100%" ref={ref} data-at={at ?? "all"} data-ortam={ortam || undefined} data-dark={theme === "dark" || undefined} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
       <div className="sgs-world" ref={world} data-light={at ? undefined : "yuzeyler"}>
-        <i className="sgs-spot" aria-hidden="true" style={{ left: focus[0] + focus[2] / 2, top: focus[1] + focus[3] / 2, width: Math.max(focus[2], focus[3]) * (at ? 2.3 : 1.5) }} />
         {w > 0 && KINDS.map((k) => <Work key={k} kind={k} me={me} dark={dark} on={at === k} at={map[k].at} move={aside(map, k, at, phone)} onOpen={() => to(k)}><Env kind={k} me={me} dark={dark} mates={mates} /></Work>)}
       </div>
       {s && <Hero sub={<><b>{s.label}</b></>}><span className="ty-big sgs-size">{s.w}<i>×</i>{s.h}</span></Hero>}

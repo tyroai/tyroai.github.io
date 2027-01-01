@@ -1,55 +1,43 @@
-// Tezgâhın arkası: zaman çizgileri, kürenin ışığı, afişten taşan tıklama ışığı. x: (gün, çapraz) → ekran noktası
-import { curve } from "@tyro/ui"
+// Afiş duvarının ışığı: merdaneden geleceğe düşer. Bir de kesilmemiş şeritler: biten afişi hâlâ taşıyan imzalar.
+// Eksenler: t zaman, q raylar; telefonda yer değiştirir (vert).
 import { pal } from "../brand/index.js"
 import { months } from "./Campaign.model.js"
 import { alpha } from "./Team.paint.js"
 
-let spare
-/** s: { w, h, vert, X(gün), a, b, c0, c1 (kumaş), k1 (ışığın ulaştığı uç), spills:[{ id, palette, pts:[{d,v}] }], top, on, grow } */
-export function paintBack(c, s, dark) {
-  const { w, h, vert, X, a, b, c0, c1, k1, spills, top, on, grow } = s, dpr = Math.min(2, devicePixelRatio || 1), W = Math.round(w * dpr), H = Math.round(h * dpr)
+const fit = (c, w, h) => {
+  const dpr = Math.min(2, devicePixelRatio || 1), W = Math.round(w * dpr), H = Math.round(h * dpr)
   if (c.width !== W || c.height !== H) { c.width = W; c.height = H }
-  const g = c.getContext("2d"), css = getComputedStyle(c), v = (n) => css.getPropertyValue(n).trim(), hi = v("--ty-light-hi"), P = (t, q) => (vert ? [q, t] : [t, q])
-  g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h)
-  const now = X(0), end = vert ? h : w, seg = (t0, q0, t1, q1) => { g.beginPath(); g.moveTo(...P(t0, q0)); g.lineTo(...P(t1, q1)); g.stroke() }, rect = (t0, q0, t1, q1) => { const [x0, y0] = P(t0, q0), [x1, y1] = P(t1, q1); g.fillRect(Math.min(x0, x1), Math.min(y0, y1), Math.abs(x1 - x0), Math.abs(y1 - y0)) }
-  // Kürenin ışığı geleceğe düşer
-  const o = P(now, c1), R = Math.max(320, (end - now) * 1.05), pool = g.createRadialGradient(...o, 6, ...o, R)
-  pool.addColorStop(0, alpha(hi, dark ? 0.44 : 0.62)); pool.addColorStop(0.28, alpha(hi, dark ? 0.17 : 0.26)); pool.addColorStop(1, alpha(hi, dark ? 0.02 : 0.05))
-  // Işık yalnız kumaşın boyunda: dışına yumuşayarak söner
-  spare ??= document.createElement("canvas"); const q = spare.getContext("2d"), k = 0.5; spare.width = Math.max(1, Math.round(w * k)); spare.height = Math.max(1, Math.round(h * k)); q.setTransform(k, 0, 0, k, 0, 0)
-  const [cx, cy] = P(now, 0), [ex, ey] = P(end, vert ? w : h), edge = (z) => Math.min(1, Math.max(0, z / (vert ? w : h))), fade = q.createLinearGradient(0, 0, vert ? w : 0, vert ? 0 : h)
-  fade.addColorStop(edge(c0 - 90), "rgba(0,0,0,0)"); fade.addColorStop(edge(c0 + 20), "#000"); fade.addColorStop(edge(k1 - 40), "#000"); fade.addColorStop(edge(k1 + 46), "rgba(0,0,0,0)")
-  q.fillStyle = pool; q.fillRect(cx, cy, ex - cx, ey - cy); q.globalCompositeOperation = "destination-in"; q.fillStyle = fade; q.fillRect(0, 0, w, h); g.drawImage(spare, 0, 0, w, h)
-  const halo = g.createRadialGradient(...o, 4, ...o, 130); halo.addColorStop(0, alpha(hi, dark ? 0.5 : 0.62)); halo.addColorStop(1, alpha(hi, 0)); g.fillStyle = halo; g.fillRect(o[0] - 130, o[1] - 130, 260, 260)
-  // Ay çizgileri
-  g.lineWidth = 1; g.strokeStyle = v("--ty-line")
-  for (const m of months(a, b)) { const t = Math.round(X(m.k)) + 0.5; seg(t, c0 - 8, t, k1 + 4) }
-  // Taşan ışık: her afişin altından tıklaması kadar
-  if (top) for (const q of [...spills].sort((x, y) => (x.id === on) - (y.id === on))) {
-    if (q.pts.length < 2) continue
-    const p = pal(q.palette, dark), dim = on && on !== q.id, D = (x) => c1 + 5 + (x.v / top) * (k1 - c1 - 12) * grow, line = q.pts.map((x) => [X(x.d + 0.5), D(x)])
-    line.unshift([X(q.pts[0].d), c1 + 5]); line.push([X(q.pts[q.pts.length - 1].d + 1), c1 + 5])
-    // Eğri zaman boyunca kurulur, dikeyde eksenler yer değiştirir
-    const d = curve(line), path = new Path2D(d), m = new DOMMatrix(vert ? [0, 1, 1, 0, 0, 0] : [1, 0, 0, 1, 0, 0]), shape = new Path2D(); shape.addPath(path, m)
-    const f = g.createLinearGradient(...P(0, c1), ...P(0, k1)); f.addColorStop(0, alpha(p.accent, dark ? 0.72 : 0.62)); f.addColorStop(1, alpha(p.accent, 0.06))
-    g.save(); g.globalAlpha = dim ? 0.22 : 1; if (dark) g.globalCompositeOperation = "lighter"; g.fillStyle = f; g.fill(shape); g.globalCompositeOperation = "source-over"
-    const l2 = new Path2D(); l2.addPath(new Path2D(curve(line.slice(1, -1))), m); g.strokeStyle = p.accent; g.lineWidth = 1.75; g.lineCap = "round"; g.shadowColor = alpha(p.accent, 0.5); g.shadowBlur = 8; g.stroke(l2); g.restore()
-  }
-  g.strokeStyle = v("--ty-line-2"); seg(X(a), c1 + 5.5, X(b), c1 + 5.5)
+  const g = c.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h); return g
 }
-/** Kopmayan iplikler: biten afişin rengiyle, yeni afişin üstünden geçip geleceğe saçılır */
+/** s: { w, h, vert, X(gün), a, b, t0, t1, c0, c1, base:[rayın tabanı] } */
+export function paintWall(c, s, dark) {
+  const { w, h, vert, X, a, b, c0, c1, base } = s, g = fit(c, w, h), css = getComputedStyle(c), v = (n) => css.getPropertyValue(n).trim(), hi = v("--ty-light-hi"), now = X(0), end = vert ? h : w
+  const P = (t, q) => (vert ? [q, t] : [t, q]), seg = (t0, q0, t1, q1) => { g.beginPath(); g.moveTo(...P(t0, q0)); g.lineTo(...P(t1, q1)); g.stroke() }
+  // Silindirin boyunca yanan ışık: dibinde yoğun, uzadıkça dağılır
+  const far = Math.max(260, (end - now) * 0.92), f = g.createLinearGradient(...P(now, 0), ...P(now + far, 0))
+  for (const [k, o] of [[0, dark ? 0.5 : 0.6], [0.06, dark ? 0.3 : 0.38], [0.24, dark ? 0.13 : 0.18], [1, 0]]) f.addColorStop(k, alpha(hi, o))
+  g.save(); g.fillStyle = f; const r = P(now, vert ? 0 : c0 - 20), z = vert ? [w, far] : [far, c1 - c0 + 50]; g.fillRect(...r, ...z)
+  // Işık iki uca doğru söner
+  g.globalCompositeOperation = "destination-in"; const m = g.createLinearGradient(...P(0, vert ? -60 : c0 - 20), ...P(0, vert ? w + 60 : c1 + 30)), e = 0.2
+  m.addColorStop(0, "rgba(0,0,0,0)"); m.addColorStop(e, "#000"); m.addColorStop(1 - e, "#000"); m.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = m; g.fillRect(0, 0, w, h); g.restore()
+  const o = P(now, vert ? c0 - 22 : c1 + 24), halo = g.createRadialGradient(...o, 4, ...o, 150); halo.addColorStop(0, alpha(hi, dark ? 0.55 : 0.6)); halo.addColorStop(1, alpha(hi, 0)); g.fillStyle = halo; g.fillRect(o[0] - 150, o[1] - 150, 300, 300)
+  // Aylar kılcal, raylar oyuk: üstü gölge, altı parlama
+  g.lineWidth = 1; g.strokeStyle = v("--ty-line")
+  for (const x of months(a, b)) { const t = Math.round(X(x.k)) + 0.5; if (t > 4) seg(t, c0 - 14, t, c1 + 30) }
+  for (const q0 of base) { const q = Math.round(q0) + 0.5; g.strokeStyle = dark ? "rgba(0,0,0,.7)" : "rgba(60,34,24,.26)"; seg(s.t0, q, end, q); g.strokeStyle = dark ? "rgba(255,255,255,.1)" : "rgba(255,255,255,.95)"; seg(s.t0, q + 1, end, q + 1) }
+}
+/** loose: [{ palette, endDay, people, q0, q1 }] kâğıt şeritler silindirin üstünden geçip geleceğe sarkar */
 export function paintLoose(c, s, dark) {
-  const { w, h, vert, X, c0, row, loose, at } = s, dpr = Math.min(2, devicePixelRatio || 1), W = Math.round(w * dpr), H = Math.round(h * dpr)
-  if (c.width !== W || c.height !== H) { c.width = W; c.height = H }
-  const g = c.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h)
-  const M = (t, q) => (vert ? g.moveTo(q, t) : g.moveTo(t, q)), L = (t, q) => (vert ? g.lineTo(q, t) : g.lineTo(t, q))
+  const { w, h, vert, X, loose } = s, g = fit(c, w, h), dpr = Math.min(2, devicePixelRatio || 1), at = (t, q) => (vert ? [q, t] : [t, q])
   for (const l of loose) {
-    const p = pal(l.palette, dark), t0 = X(l.endDay + 1) - 2, t1 = Math.max(t0 + 90, X(0) + 74)
-    l.people.forEach((id, j) => {
-      const q = c0 + (at.get(id) + 0.5) * row, len = t1 - (j * 37) % 34, y = (t) => { const u = (t - t0) / (len - t0); return q + Math.sin(u * 5 + j * 1.7) * u * u * 9 + u * u * u * (vert ? 5 : 12) }
-      const f = vert ? g.createLinearGradient(0, t0, 0, len) : g.createLinearGradient(t0, 0, len, 0); f.addColorStop(0, p.accent); f.addColorStop(0.7, p.accent); f.addColorStop(1, alpha(p.accent, 0))
-      g.save(); g.lineWidth = Math.max(2, row * 0.62); g.lineCap = "round"; g.strokeStyle = f; g.shadowColor = "rgba(20,8,4,.42)"; g.shadowBlur = 4; g.shadowOffsetX = dpr; g.shadowOffsetY = 3 * dpr
-      g.beginPath(); M(t0, y(t0)); for (let t = t0; t <= len; t += 5) L(t, y(t)); g.stroke(); g.restore()
-    })
+    const p = pal(l.palette, dark), n = l.people.length, t0 = X(l.endDay + 1) - 3, tip = X(0) + Math.min(vert ? 30 : 50, Math.max(24, (X(1) - X(0)) * 5)), pitch = (l.q1 - l.q0) / n, half = Math.min(4.5, pitch * 0.3)
+    for (let j = 0; j < n; j++) {
+      const q = l.q0 + (j + 0.5) * pitch, t1 = tip - ((j * 37) % 23), wave = (t) => { const u = Math.max(0, (t - t0) / (t1 - t0)); return q + Math.sin(u * 4.6 + j * 1.9) * u * u * Math.min(7, pitch * 0.5) }
+      const path = new Path2D(), pts = []; for (let t = t0; t < t1; t += 3) pts.push(t); pts.push(t1)
+      pts.forEach((t, i) => path[i ? "lineTo" : "moveTo"](...at(t, wave(t) - half))); path.lineTo(...at(t1 - half, wave(t1))); pts.reverse().forEach((t) => path.lineTo(...at(t, wave(t) + half))); path.closePath()
+      const f = g.createLinearGradient(...at(t0, 0), ...at(t1, 0)); f.addColorStop(0, p.accent); f.addColorStop(1, alpha(p.accent, 0.9))
+      g.save(); g.shadowColor = "rgba(20,8,4,.5)"; g.shadowBlur = 5 * dpr; g.shadowOffsetX = 2 * dpr; g.shadowOffsetY = 3 * dpr; g.fillStyle = f; g.fill(path); g.restore()
+      g.strokeStyle = "rgba(255,255,255,.55)"; g.lineWidth = 0.75; g.beginPath(); pts.reverse().forEach((t, i) => g[i ? "lineTo" : "moveTo"](...at(t, wave(t) - half + 0.5))); g.stroke()
+    }
   }
 }

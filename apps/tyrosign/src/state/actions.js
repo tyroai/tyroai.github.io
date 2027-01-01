@@ -3,7 +3,7 @@ import { ME, person } from "@tyro/world"
 import { iso } from "@tyro/ui"
 import { change, store } from "./store.js"
 import { DESIGN_KEYS, FIELD_KEYS, roleEn, seedOf, T } from "./world.js"
-import { bannerFor, campaign, campaigns, contentOf, expired, identity, KEY_LABEL, nextHoliday, requests, sealsOf, team } from "./select.js"
+import { campaign, campaigns, contentOf, identity, KEY_LABEL, lateBanner, nextHoliday, requests, sealsOf, team } from "./select.js"
 
 const put = (s, id, part, patch) => { const p = s.people[id] ?? {}; return { ...s, people: { ...s.people, [id]: { ...p, [part]: { ...p[part], ...patch } } } } }
 const each = (s, ids, f) => ids.reduce((a, id) => f(a, id), s)
@@ -130,7 +130,7 @@ function fix(ids, label, keys, patch) {
 /** Eksik cepleri ortak kadrodan tamamla */
 export const fillPhones = (ids) => fix(ids, "Telefonlar tamamlandı", ["phone"], (id) => ["fields", { phone: person(id).phone }])
 /** Süresi geçen sabit afişi bırak, yayındakine geç */
-export const releaseBanners = (ids = team().filter((p) => expired(bannerFor(p.id))).map((p) => p.id)) => fix(ids, "Afişler yenilendi", ["banner"], () => ["design", { banner: "auto" }])
+export const releaseBanners = (ids = team().filter(lateBanner).map((p) => p.id)) => fix(ids, "Afişler yenilendi", ["banner"], () => ["design", { banner: "auto" }])
 /** İşareti koyu postada kendi zeminine al */
 export const saveDark = (ids) => fix(ids, "Koyu tema onarıldı", ["darkSafe"], () => ["design", { darkSafe: true }])
 export { campaign, campaigns }

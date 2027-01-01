@@ -5,7 +5,7 @@ import { clamp, isCalm } from "@tyro/ui"
 const TALL = 640 // lambanın masadan yüksekliği, px
 export function createLamp() {
   const items = new Map(), ears = new Set(), tweens = new Set()
-  let stage = null, w = 0, h = 0, u = 1, raf = 0, last = 0, home = { x: 0.16, y: -0.12 }, held = false, aim = null
+  let stage = null, w = 0, h = 0, u = 1, raf = 0, last = 0, home = { x: 0.16, y: -0.12 }, held = false, aim = null, low = false
   const pos = { x: 0, y: 0 }, goal = { x: 0, y: 0 }
 
   const spring = (o, k, v, to, stiff, damp, dt) => { o[v] += (stiff * (to - o[k]) - damp * o[v]) * dt; o[k] += o[v] * dt; if (Math.abs(to - o[k]) < 0.02 && Math.abs(o[v]) < 0.4) { o[k] = to; o[v] = 0; return false } return true }
@@ -20,6 +20,8 @@ export function createLamp() {
     // Işık yönü nesnenin kendi eksenine çevrilir: kenar parlaması doğru kenara düşer
     it.el.style.setProperty("--lx", ((lx * Math.cos(a) - ly * Math.sin(a)) * s).toFixed(3)); it.el.style.setProperty("--ly", ((lx * Math.sin(a) + ly * Math.cos(a)) * s).toFixed(3))
     if (it.gloss) it.gloss.style.transform = `translate3d(${(-dx + it.w / 2 - 300 * u).toFixed(1)}px,${(-dy + it.h / 2 - 300 * u).toFixed(1)}px,0)`
+    // Gece kâğıdı yalnız lamba aydınlatır: uzaklaştıkça ve ters yüzünde kararır
+    if (it.shade) { it.shade.style.opacity = clamp((far / u - 260) / 1250, 0.04, 0.78).toFixed(3); it.shade.style.setProperty("--la", `${((Math.atan2(-ly, -lx) * 180) / Math.PI + 90 - it.rot).toFixed(1)}deg`) }
     it.after?.(it)
   }
   function tick(t) {
@@ -30,7 +32,6 @@ export function createLamp() {
     const gx = goal.x - pos.x, gy = goal.y - pos.y
     if (Math.abs(gx) + Math.abs(gy) > 0.4) { const e = isCalm() ? 1 : 1 - Math.exp(-span * (aim ? 6 : held ? 9 : 3.2)); pos.x += gx * e; pos.y += gy * e; busy = lit = true }
     for (const it of items.values()) {
-      if (it.wait > t) { busy = true; continue }
       let a, b, c, r, d
       for (let n = 0; n < steps; n++) {
       a = spring(it, "x", "vx", it.gx, it.held ? 620 : 210, it.held ? 40 : 25, dt); b = spring(it, "y", "vy", it.gy, it.held ? 620 : 210, it.held ? 40 : 25, dt); c = spring(it, "lift", "vl", it.up, 190, 19, dt); r = spring(it, "rot", "vr", it.gr + (it.held ? clamp(it.vx * 0.006, -7, 7) : 0), 120, 15, dt)
@@ -51,10 +52,12 @@ export function createLamp() {
     items, pos, wake,
     get u() { return u }, get size() { return { w, h } },
     mount(el) { stage = el }, stage: () => stage, stop() { cancelAnimationFrame(raf); raf = 0; tweens.clear(); items.clear(); ears.clear() },
-    resize(W, H, U) { const first = !w; w = W; h = H; u = U; if (!held) { goal.x = home.x * w; goal.y = home.y * h } if (first) { pos.x = goal.x; pos.y = goal.y } for (const it of items.values()) it.dirty = true; wake() },
+    resize(W, H, U) { const first = !w; w = W; h = H; u = U; if (!held) { goal.x = home.x * w; goal.y = home.y * h } if (first) { pos.x = low ? -0.5 * w : goal.x; pos.y = low ? -0.18 * h : goal.y; low = false } for (const it of items.values()) it.dirty = true; wake() },
     point(cx, cy) { const r = stage.getBoundingClientRect(); held = true; if (aim) return; goal.x = cx - r.left; goal.y = cy - r.top; wake() },
     /** Işığı bir yere topla (mühür anı); null bırakır */
     aim(p) { aim = p; if (p) { goal.x = p.x; goal.y = p.y; wake() } else rest() },
+    /** Açılış: lamba kenardan, alçaktan gelir; gölgeler uzun başlar, yerine varınca kısalır */
+    rise() { low = true },
     rest, home(x, y) { home = { x, y }; if (!held) rest() },
     /** f(konum, zaman, dt, ışıkKıpırdadı) → true dönerse döngü sürer */
     listen(f) { ears.add(f); wake(); return () => ears.delete(f) },

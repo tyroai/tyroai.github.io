@@ -1,6 +1,5 @@
 /* İmza sayfası, önek sgi-. Masanın aynı kâğıt dünyası: pencere havada, göz sağda, tasarımlar yuvada. */
-.sgi { --stage-h: max(35rem, calc(100dvh - 4.375rem)); display: grid; grid-template-columns: minmax(0, 1fr) calc(21rem * var(--zoom)); grid-template-rows: minmax(0, 1fr) auto; gap: 0 calc(1.5rem * var(--zoom)); height: var(--stage-h); padding: calc(1.5rem * var(--zoom)) calc(2.5rem * var(--zoom)) 4.875rem; overflow: clip; background: linear-gradient(155deg, color-mix(in oklab, var(--ground) 55%, var(--tint)), var(--tint) 58%, color-mix(in oklab, var(--tint) 88%, var(--deep))); user-select: none; -webkit-user-select: none; }
-[data-ty-theme="dark"] .sgi { background: linear-gradient(155deg, var(--tint), color-mix(in oklab, var(--ground) 70%, black)); }
+.sgi { --stage-h: max(35rem, calc(100dvh - 4.375rem)); display: grid; grid-template-columns: minmax(0, 1fr) calc(21rem * var(--zoom)); grid-template-rows: minmax(0, 1fr) auto; gap: 0 calc(1.5rem * var(--zoom)); height: var(--stage-h); padding: calc(1.5rem * var(--zoom)) calc(2.5rem * var(--zoom)) 4.875rem; overflow: clip; user-select: none; -webkit-user-select: none; }
 .sgi-pool { position: absolute; z-index: -1; inset: 0; pointer-events: none; background: radial-gradient(60rem 44rem at 26% 8%, color-mix(in oklab, var(--ground) 40%, white), transparent 72%), radial-gradient(90rem 70rem at 30% 20%, transparent 40%, color-mix(in oklab, var(--deep) 15%, transparent)); }
 [data-ty-theme="dark"] .sgi-pool { background: radial-gradient(56rem 42rem at 30% 14%, color-mix(in oklab, var(--tint) 84%, white), transparent 72%), radial-gradient(80rem 60rem at 34% 24%, transparent 30%, rgb(6 4 3 / 0.62)); opacity: 0.9; }
 .sgi > .ty-dock { z-index: 9; font-size: 0.84375rem; }
@@ -127,10 +126,13 @@
 .sgi[data-tall] > .ty-dock { max-width: calc(100% - 1.5rem); overflow: auto hidden; scrollbar-width: none; justify-content: flex-start; } .sgi[data-tall] .sgi-send { position: sticky; right: -0.3125rem; padding-left: 1rem; background: linear-gradient(90deg, transparent, var(--ty-raise) 1rem); }
 
 @media (max-width: 760px) {
-  .sgi { --stage-h: 0; display: block; height: auto; padding: 1.25rem 0.875rem 7.5rem; } .sgi-post { padding: 0.5rem 0 1.5rem; } .sgi-win { min-height: 24rem; }
+  .sgi { --stage-h: 0; display: block; height: auto; padding: 0.875rem 0.875rem 7.5rem; } .sgi-post { padding: 0.25rem 0 1.75rem; } .sgi-win { min-height: 24rem; }
   .sgi-glass[data-client="phone"] { width: calc(100% - 2rem); } [data-client="phone"].sgi-win { min-height: 30rem; }
   [data-client="outlook"].sgi-win > *, [data-client="gmail"].sgi-win { margin-inline: 1rem; } [data-client="gmail"].sgi-win, [data-client="apple"].sgi-win { margin: 0; padding-inline: 1rem; } .sgi-mac { margin-inline: -1rem; } .sgi-ribbon { padding-inline: 1rem; overflow: hidden; }
-  .sgi-side { padding: 1rem 0 0; } .sgi-eye { width: 15rem; }
+  /* Başparmak bölgesi: halka solda, bulgu ve düzeltmesi sağda, ikisi de alt çubuğun üstünde */
+  .sgi-tabs, .sgi-body .sgi-bar:last-child { display: none; } .sgi-win { min-height: 20rem; }
+  .sgi-side { grid-template-columns: 8.75rem minmax(0, 1fr); align-items: center; justify-items: start; gap: 1.125rem; padding: 0 0.5rem; } .sgi-eye { width: 8.75rem; }
+  .sgi-side .sgi-read { display: grid; justify-items: start; gap: 0.25rem; text-align: left; font-size: 1rem; } .sgi-side .sgi-read .ty-btn { margin-top: 0.5rem; height: 2.5rem; padding-inline: 1.125rem; }
   .sgi-rack { margin: 1.5rem -0.875rem 0; padding-inline: 0; } .sgi-rack > div { justify-content: flex-start; overflow: auto hidden; scrollbar-width: none; margin: -1.25rem 0 0; padding: 1.25rem 1.5rem 0; scroll-snap-type: x proximity; } .sgi-slip { flex: 0 0 9rem; scroll-snap-align: center; }
   .sgi + .ty-dock { justify-content: flex-start; margin: -8.5rem auto 5.25rem; } .sgi-send { position: sticky; right: -0.3125rem; margin: -0.3125rem -0.3125rem -0.3125rem auto; padding: 0.3125rem 0.3125rem 0.3125rem 1.25rem; background: linear-gradient(90deg, transparent, color-mix(in oklab, var(--ty-raise) 88%, transparent) 1.125rem); }
 }

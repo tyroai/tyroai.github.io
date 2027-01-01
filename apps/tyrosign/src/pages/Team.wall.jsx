@@ -27,7 +27,7 @@ export const Wall = forwardRef(function Wall({ people, by, spread, pickedId, sel
   const S = useRef({ lv: new Map(), goal: new Map(), orb: { x: 0, y: 0 }, to: null, carry: 0, end: isCalm() ? 1 : 0, scrub: null, hit: new Set(), raf: 0, hold: null })
   const st = S.current, now = useRef({})
   const rest = { x: road.x1, y: road.y0 - (spread[spread.length - 1]?.share ?? 0) * (road.y0 - road.y1) }
-  now.current = { lay, road, spread, people, rest, w: full, h: Math.max(h, lay ? head + lay.height + 90 : h) }
+  now.current = { lay, road, spread, people, rest, w: full, h: Math.max(h, lay ? head + lay.height + (phone ? 150 : 90) : h) }
   const byId = useMemo(() => new Map(people.map((p) => [p.id, p])), [people])
   const card = (id) => box.current?.querySelector(`[data-id="${id}"]`)
   const seal14 = useMemo(() => { const no = brand().no; return new Map(people.map((p) => [p.id, p.seal?.brandNo >= no ? p.seal.at : "9"])) }, [people])
@@ -47,9 +47,9 @@ export const Wall = forwardRef(function Wall({ people, by, spread, pickedId, sel
     if (st.raf) return
     let last = performance.now()
     const loop = (t) => {
-      const dt = Math.min(50, t - last), k = isCalm() ? 1 : 1 - Math.exp(-dt / 130), n = now.current; last = t
+      const dt = Math.min(90, t - last), k = isCalm() ? 1 : 1 - Math.exp(-dt / 110), n = now.current; last = t
       let busy = false
-      if (st.end < 1) { st.end = Math.min(1, st.end + dt / 1500); aim(); busy = true }
+      if (st.end < 1) { st.end = Math.min(1, st.end + dt / 1000); aim(); busy = true }
       for (const [id, g] of st.goal) { const a = st.lv.get(id) ?? 0, b = a + (g - a) * k; st.lv.set(id, Math.abs(g - b) < 0.004 ? g : b); if (Math.abs(g - b) >= 0.004) busy = true }
       const on = st.hold ? 1 : 0; st.carry += (on - st.carry) * k; if (Math.abs(on - st.carry) > 0.01) busy = true; else st.carry = on
       if (st.path) { st.path(t); busy = true }
@@ -124,7 +124,7 @@ export const Wall = forwardRef(function Wall({ people, by, spread, pickedId, sel
   }
   const first = people[0]?.id, tabId = byId.has(tab) ? tab : first
   return (
-    <div ref={ref} className="sge-wall" style={{ minHeight: lay ? head + lay.height + (phone ? 150 : 74) : undefined }} onPointerDown={wallDown} onPointerMove={wallMove} onPointerUp={wallUp} onPointerCancel={wallUp} onClick={click} onKeyDown={keys}>
+    <div ref={ref} className="sge-wall" style={{ minHeight: phone ? now.current.h : lay ? head + lay.height + 74 : undefined }} onPointerDown={wallDown} onPointerMove={wallMove} onPointerUp={wallUp} onPointerCancel={wallUp} onClick={click} onKeyDown={keys}>
       <i ref={probe} className="sge-probe" />
       <canvas ref={cv} style={{ width: "100%", height: now.current.h }} />
       <div className="sge-road" data-light="yayilim" style={{ left: road.x0 - 10, width: Math.max(0, road.x1 - road.x0 - 16), top: road.y1 - 14, height: road.y0 - road.y1 + 34 }} onPointerMove={scrub} onPointerLeave={leave} />

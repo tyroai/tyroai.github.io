@@ -10,7 +10,7 @@ import { Art, ARTS } from "../art/index.jsx"
 import { Mark, pal, PALETTES } from "../brand/index.js"
 import { Banner, bannerSvg, LAYOUTS } from "../cards/index.jsx"
 import { toBlob } from "../export/raster.js"
-import { addCampaign, audience, brand, campaign, campaignDays, campaignTotals, carriers, D, identity, overlaps, PHASE, removeCampaign, store, useSign } from "../state/index.js"
+import { addCampaign, audience, campaign, campaignDays, campaignTotals, carriers, D, identity, overlaps, PHASE, removeCampaign, store, useSign } from "../state/index.js"
 import { patch, whole } from "./Campaign.model.js"
 import { Safe } from "./Team.safe.jsx"
 

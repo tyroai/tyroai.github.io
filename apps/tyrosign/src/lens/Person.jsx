@@ -6,7 +6,7 @@ import Mail01Icon from "@hugeicons/core-free-icons/Mail01Icon"
 import SmartPhone01Icon from "@hugeicons/core-free-icons/SmartPhone01Icon"
 import { ME, PEOPLE, person } from "@tyro/world"
 import { Button, day, Face, Field, Input, Lens, toast } from "@tyro/ui"
-import { cancelField, cardPath, changesOf, commitField, decide, dress, identity, identityAt, KEY_LABEL, OFFICES, pendingOf, reasonsOf, releaseBanners, remind, remindedAt, revertTo, sealPeople, SEEDS, STATUS, typeField, useSign, fillPhones, roleEn } from "../state/index.js"
+import { cancelField, cardPath, changesOf, commitField, decide, dress, identity, identityAt, KEY_LABEL, lateBanner, OFFICES, pendingOf, reasonsOf, releaseBanners, remind, remindedAt, revertTo, sealPeople, SEEDS, STATUS, typeField, useSign, fillPhones, roleEn } from "../state/index.js"
 import { PALETTES } from "../brand/index.js"
 import { SIGNATURES } from "../signatures/list.js"
 import { Stack } from "./Person.stack.jsx"
@@ -37,7 +37,7 @@ function Inside({ id, onClose, go, past, setPast, walk }) {
   const nudge = () => { const r = remind([id]), a = document.createElement("a"); a.href = r.href; a.click(); toast("Taslak hazır", { undo: r.undo }) }
   const vote = (ok) => toast(ok ? "Onaylandı, mühür bekliyor" : "Reddedildi", { undo: decide(req.id, ok) })
   const back = () => { const r = revertTo(id, past); if (r) { setPast(null); toast(`${past}. mühre dönüldü`, { undo: r.undo }) } }
-  const lost = p.missing.includes("phone"), ended = p.banner?.phase === "ended", fresh = p.status === "guncel", asked0 = remindedAt(id)
+  const lost = p.missing.includes("phone"), ended = lateBanner(p), fresh = p.status === "guncel", asked0 = remindedAt(id)
   return (
     <Lens open id={id} title={p.name} sub={`${p.role} · ${p.companyName}`} onClose={onClose} mark={<i className="sg-dot sgp-dot" data-status={p.status} data-tip={reasonsOf(p).map((r) => r.label).join(", ") || STATUS[p.status]} />}
       actions={go && <><Button kind="ghost" icon={ArrowLeft01Icon} aria-label="Önceki kişi" onClick={() => walk(-1)} /><Button kind="ghost" icon={ArrowRight01Icon} aria-label="Sonraki kişi" onClick={() => walk(1)} /></>}

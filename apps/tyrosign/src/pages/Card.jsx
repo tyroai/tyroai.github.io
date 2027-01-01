@@ -6,6 +6,7 @@ import SearchAddIcon from "@hugeicons/core-free-icons/SearchAddIcon"
 import SmartPhone01Icon from "@hugeicons/core-free-icons/SmartPhone01Icon"
 import { ME } from "@tyro/world"
 import { Button, day, Dock, Hero, Num, parseIso, Stage, Tag, toast, useCalm, useKeys, usePhone, useTheme } from "@tyro/ui"
+import { pal } from "../brand/index.js"
 import { CardFace, CARDS, PAPERS, surfaceSvg } from "../cards/index.jsx"
 import { cardPath, cardUrl, SEEDS, setDesign, useIdentity, useView, view } from "../state/index.js"
 import { CardLens } from "./Card.lens.jsx"
@@ -46,13 +47,14 @@ function useCardScene(me, deck, { onSide, onHover }) {
     if (old) (async () => { const f = await faceMaps(oldKey, { ...old, paper: "mat" }, { w: 1020 }); if (on) api.current?.deck(deck.left, [f, f]) })()
     return () => { on = false }
   }, [oldKey, deck?.left, calm]) // eslint-disable-line
-  return [canvas, api, ok]
+  return [canvas, api, ok, calm]
 }
 
 export default function Card({ parts, query, go }) {
   const id = SEEDS.has(query.kisi) ? query.kisi : ME.id, me = useIdentity(id), deck = useMemo(() => deckOf(id), [me, id]), side = useView().side, lens = parts[1] // eslint-disable-line
+  const [theme] = useTheme(), dark = theme === "dark", phone = usePhone(), tone = pal(me.palette, dark)
   const [hot, setHot] = useState(null), [near, setNear] = useState(false), to = (p) => go(`kartvizit${p ? `/${p}` : ""}`, query.kisi ? { kisi: query.kisi } : undefined)
-  const [canvas, api, ok] = useCardScene(me, deck, { onSide: (s) => view.set({ side: s }), onHover: setHot })
+  const [canvas, api, ok, calm] = useCardScene(me, deck, { onSide: (s) => view.set({ side: s }), onHover: setHot })
   const flip = () => { api.current?.flip(); if (!ok) view.set({ side: side === "front" ? "back" : "front" }) }
   const loupe = () => { const n = !near; setNear(n); api.current?.zoom(n ? 2.6 : 1, null, null, true) }
   useEffect(() => { api.current?.lens(lens ? 424 : 0) }, [lens, ok]) // eslint-disable-line
@@ -67,22 +69,23 @@ export default function Card({ parts, query, go }) {
   const down = (e) => { if (e.button) return; e.currentTarget.setPointerCapture(e.pointerId); touch.current.set(e.pointerId, at(e)); if (touch.current.size === 2) { api.current?.up(); pinch.current = span() } else setHot(api.current?.down(...at(e))) }
   const move = (e) => { if (touch.current.has(e.pointerId)) touch.current.set(e.pointerId, at(e)); if (touch.current.size === 2) { const s = span(); setNear(api.current?.zoom(s / (pinch.current || s), ...at(e)) > 1.05); pinch.current = s } else api.current?.move(...at(e)) }
   const up = (e) => { if (!touch.current.delete(e.pointerId) || touch.current.size) return; pinch.current = 0; const what = api.current?.up(); if (what === "card") flip(); if (what === "deck") to("deste") }
-  useEffect(() => { const el = canvas.current, f = (e) => { e.preventDefault(); setNear(api.current?.zoom(Math.exp(-e.deltaY * 0.0022), ...at(e)) > 1.05) }; el?.addEventListener("wheel", f, { passive: false }); return () => el?.removeEventListener("wheel", f) }, [ok]) // eslint-disable-line
+  useEffect(() => { const el = canvas.current, f = (e) => { e.preventDefault(); setNear(api.current?.zoom(Math.exp(-e.deltaY * 0.0022), ...at(e)) > 1.05) }; el?.addEventListener("wheel", f, { passive: false }); return () => el?.removeEventListener("wheel", f) }, [ok, calm]) // eslint-disable-line
 
   const keys = (e) => { const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key]; if (d) { e.preventDefault(); api.current?.nudge(...d) } if (e.key === "Enter" || e.key === " ") { e.preventDefault(); flip() } }
   return (
-    <Stage className="sgk-stage" height="100%" data-near={near || undefined} data-lens={lens ? "" : undefined}>
+    <Stage className="sgk-stage sg-desk" height="100%" style={{ "--ground": tone.ground, "--tint": tone.tint, "--deep": dark ? "#000" : tone.ink }} data-near={near || undefined} data-lens={lens ? "" : undefined}>
       <div className="sgk-pool" aria-hidden="true" />
       {ok
-        ? <canvas ref={canvas} className="sgk-canvas" data-light="kart" data-hot={hot ?? undefined} tabIndex={0} role="button" aria-label={`Kartvizit, ${side === "back" ? "arka" : "ön"} yüz. Çevirmek için Enter`} data-tip={hot === "deck" ? `${deck.left} basılı kart` : undefined} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onPointerLeave={() => api.current?.leave()} onKeyDown={keys} />
+        ? <canvas key={calm ? "sakin" : "canli"} ref={canvas} className="sgk-canvas" data-light="kart" data-hot={hot ?? undefined} tabIndex={0} role="button" aria-label={`Kartvizit, ${side === "back" ? "arka" : "ön"} yüz. Çevirmek için Enter`} data-tip={hot === "deck" ? `${deck.left} basılı kart` : undefined} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onPointerLeave={() => api.current?.leave()} onKeyDown={keys} />
         : <button type="button" className="sgk-flat" data-light="kart" data-side={side} aria-label="Kartı çevir" onClick={flip}><CardFace identity={me} /><CardFace identity={me} side="back" /></button>}
       {deck && <Hero sub={deck.info.length ? <Tag tone="bad" tip={deck.info.map((x) => `${x.label}: ${x.from}`).join(" · ")}>{deck.info[0].label} eskidi</Tag> : <Tag tone="good" tip="Karttaki bilgi bugünküyle aynı">Bilgi geçerli</Tag>}>
         <button type="button" className="sgk-left" data-tip={`${day(parseIso(deck.end))} gibi biter`} onClick={() => to("deste")}><Num v={deck.left} className="ty-big" unit="kart kaldı" /></button>
       </Hero>}
       <div className="sgk-foot">
-        <Rack me={me} onPick={card} />
+        {phone && <Rack me={me} onPick={card} />}
         <Dock label="Kart">
-          <Papers me={me} onPick={paper} />
+          {!phone && <><Rack me={me} onPick={card} /><hr /></>}
+          <Papers me={me} onPick={paper} /><hr />
           <span className="sgk-tools">
           <Button kind="ghost" icon={FlipHorizontalIcon} tip={side === "back" ? "Ön yüz" : "Arka yüz"} tipKey="F" onClick={flip} />
           <Button kind="ghost" icon={SearchAddIcon} aria-pressed={near} tip="Yakından bak" tipKey="+" onClick={loupe} />

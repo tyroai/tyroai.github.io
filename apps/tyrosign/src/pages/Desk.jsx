@@ -25,16 +25,16 @@ export default function Desk({ parts, query, go }) {
   const me = useIdentity(), v = useView(), phone = usePhone(), [theme] = useTheme(), dark = theme === "dark"
   const history = parts[1] === "surumler", peek = history && query.no ? +query.no : null, shown = peek ? identityAt(me.id, peek) : me
   const lamp = useMemo(createLamp, []), stage = useRef(null), sky = useRef(null), press = useRef(null), file = useRef(null), typing = useRef(null)
-  const [box, size] = useSize(), [caret, setCaret] = useState(null), [order] = useState(opened ? -1 : 1)
+  const [box, size] = useSize(), [caret, setCaret] = useState(null)
   const u = phone ? size.w / 390 : clamp(Math.min(size.w / 1200, size.h / 800), 0.44, 1.75)
   const base = phone ? TALL : WIDE, spots = useMemo(() => Object.fromEntries(Object.entries(base).map(([k, s]) => [k, { ...s, ...(phone ? null : v.desk[k]) }])), [base, phone, v.desk])
   const moved = !phone && Object.keys(v.desk).length > 0
 
-  useLayoutEffect(() => { lamp.mount(stage.current); if (size.w) lamp.resize(size.w, size.h, u) }, [lamp, size.w, size.h, u])
-  useEffect(() => { opened = true; return () => lamp.stop() }, [lamp])
+  useLayoutEffect(() => { if (!opened) lamp.rise(); opened = true; lamp.mount(stage.current); if (size.w) lamp.resize(size.w, size.h, u) }, [lamp, size.w, size.h, u])
+  useEffect(() => () => lamp.stop(), [lamp])
   useEffect(() => lamp.listen((p, t, dt, lit) => { if (lit) { sky.current.style.setProperty("transform", `translate3d(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px,0)`); stage.current.querySelector(".sgm-night").style.transform = `translate3d(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px,0)` } return false }), [lamp])
   // Telefonda lamba ekranda durur, masa altından kayar: gölgeler kaydırdıkça döner
-  useEffect(() => { const s = stage.current.closest(".ty-view"); if (!phone || !s) { lamp.home(0.16, -0.12); return undefined } const f = () => lamp.home(0.12, (s.scrollTop - 40) / Math.max(1, stage.current.offsetHeight)); f(); s.addEventListener("scroll", f, { passive: true }); return () => s.removeEventListener("scroll", f) }, [phone, lamp, size.h])
+  useEffect(() => { const s = stage.current.closest(".ty-view"); if (!phone || !s) { lamp.home(dark ? 0.3 : 0.16, dark ? 0.02 : -0.12); return undefined } const f = () => lamp.home(0.12, (s.scrollTop - 40) / Math.max(1, stage.current.offsetHeight)); f(); s.addEventListener("scroll", f, { passive: true }); return () => s.removeEventListener("scroll", f) }, [phone, lamp, size.h, dark])
 
   const save = useCallback((id, at) => { if (id !== "kure") view.set((s) => ({ ...s, desk: { ...s.desk, [id]: at } })) }, [])
   const edit = useCallback((key, index) => { const i = stage.current.querySelector(`[data-k="${key}"] input`); if (!i) return; i.focus({ preventScroll: true }); i.setSelectionRange(index, index); setCaret({ key, index }) }, [])
@@ -78,7 +78,7 @@ export default function Desk({ parts, query, go }) {
   useKeys({ m: stamp, "[": () => dress(-1), "]": () => dress(1) })
 
   const p = pal(shown.palette, dark), cracks = peek ? 0 : Math.min(5, me.changed.length), sealed = peek ? shown.seal : me.seal
-  const ctx = { me: shown, go, lamp, spots, save, edit, order, fields: { name: shown.name, [shown.lang === "en" ? "roleEn" : "role"]: (shown.lang === "en" ? shown.roleEn : shown.role) || "\u0000" } }
+  const ctx = { me: shown, go, lamp, spots, save, edit, dark, fields: { name: shown.name, [shown.lang === "en" ? "roleEn" : "role"]: (shown.lang === "en" ? shown.roleEn : shown.role) || "\u0000" } }
   const dock = (
     <Dock flow={phone} label="Masa">
       <span className="sgm-drops" data-light="paletler" role="group" aria-label="Palet">{PALETTES.map((x) => { const q = pal(x.id, dark); return <button key={x.id} type="button" data-drop aria-label={x.label} data-tip={x.label} aria-pressed={me.palette === x.id} style={{ "--a": pal(x.id).accent, "--b": q.second }} onPointerEnter={() => heat(x.id)} onClick={(e) => dye(x.id, e)} /> })}</span>
@@ -97,7 +97,7 @@ export default function Desk({ parts, query, go }) {
       <section ref={(n) => { stage.current = n; box.current = n }} className="ty-stage sgm" data-peek={peek || undefined} aria-label="Masa" style={{ fontSize: `${16 * u}px`, "--u": u, "--ground": p.ground, "--tint": p.tint, "--deep": dark ? "#000" : pal(shown.palette).ink, "--accent": p.accent, "--ink": p.ink }}
         onPointerMove={(e) => e.pointerType !== "touch" && lamp.point(e.clientX, e.clientY)} onPointerLeave={() => lamp.rest()}
         onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); photo(e.dataTransfer.files[0]) }}>
-        <div className="sgm-ground"><i ref={sky} className="sgm-pool" /></div>
+        <div className="sgm-ground sg-desk"><i ref={sky} className="sgm-pool" /></div>
         {size.w > 0 && <div key={phone ? "tel" : "masa"} className="sgm-things">
           <Style spots={spots} />
           <MailThing /><Envelope seal={sealed} cracks={cracks} onCommit={commit} api={press} /><PhoneThing /><CardThing /><BadgeThing onPhoto={() => file.current.click()} /><Plate bind={bind} />

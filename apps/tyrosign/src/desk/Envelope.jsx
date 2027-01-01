@@ -23,7 +23,7 @@ function Wax({ spec, cracks, handle }) {
     const s = st.current, o = lamp.get("zarf"), c = cv.current
     if (!o || !c || !(lit || s.dirty || o.held || o.vr)) return false
     s.dirty = false
-    const a = (-o.rot * Math.PI) / 180, dx = pos.x - o.x, dy = pos.y - o.y, d = Math.hypot(dx, dy) || 1, k = Math.min(1.25, d / (300 * lamp.u)), lx = ((dx * Math.cos(a) - dy * Math.sin(a)) / d) * k, ly = ((dx * Math.sin(a) + dy * Math.cos(a)) / d) * k, g = c.getContext("2d")
+    const a = (-o.rot * Math.PI) / 180, dx = pos.x - o.x, dy = pos.y - o.y, d = Math.hypot(dx, dy) || 1, k = Math.min(1.25, Math.max(0.6, d / (300 * lamp.u))), lx = ((dx * Math.cos(a) - dy * Math.sin(a)) / d) * k, ly = ((dx * Math.sin(a) + dy * Math.cos(a)) / d) * k, g = c.getContext("2d")
     g.clearRect(0, 0, c.width, c.height)
     if (s.cur && s.cur !== s.next) { g.globalAlpha = s.next ? Math.max(0, 1 - s.melt * 1.15) : 1; g.drawImage(s.cur.paint({ lx, ly, cracks: s.cr }), 0, 0); g.globalAlpha = 1 }
     if (s.next) g.drawImage(s.next.paint({ lx, ly, melt: s.melt, press: s.press, hot: s.hot }), 0, 0)
@@ -63,18 +63,24 @@ export function Envelope({ seal, cracks, onCommit, api }) {
     o.gx = t.x - 74 * u; o.gy = t.y - 96 * u; o.up = 0.8
     d.style.setProperty("--tone", pal(me.palette).accent); d.style.opacity = 1
     await lamp.tween(460, (p) => { const q = 1 - (1 - p) ** 1.6, z = Math.sin(p * Math.PI); d.style.transform = `translate(${sx + (t.x - sx) * q}px,${sy + (t.y - sy) * q - z * 90 * u}px) scale(${(0.8 + z * 0.9).toFixed(3)}, ${(0.8 + z * 0.9 - p ** 6 * 0.5).toFixed(3)})` }, (p) => p)
+    if (!pad.current) return // törenin ortasında sayfadan çıkıldı; mühür ayrılırken basıldı
     d.style.opacity = 0
     const pouring = pad.current.pour(next)
     await wait(300)
     o.gx = t.x; o.gy = t.y; o.up = 1; setMood("idle")
     await pouring; await wait(90)
+    if (!pad.current) return
     o.x = t.x; o.y = t.y; o.air = 0
     await lamp.tween(170, (p) => { o.lift = 1 - p; o.up = 1 - p; o.vl = 0 }, inQ)
+    if (!pad.current) return
     o.up = 0; o.lift = 0; pad.current.press(); lamp.shock(t.x, t.y, 1, ["kure"]); navigator.vibrate?.([18, 30, 8]); pay()
     v.animate([{ opacity: 1, transform: "scale(1)" }, { opacity: 1, offset: 0.7 }, { opacity: 0, transform: "scale(15)" }], { duration: 1150, easing: "cubic-bezier(.3,.5,.4,1)", fill: "forwards" })
     await lamp.tween(360, (p) => { o.gr = Math.sin(p * Math.PI) * 9 }, (p) => p)
+    if (!pad.current) return
     pad.current.cool(); lamp.aim(null); setMood("happy"); o.up = 0.9; o.gy = t.y - 40 * u
-    await wait(280); home(); await wait(330); o.up = 0; o.busy = false; o.gr = 0; home(); lamp.wake()
+    await wait(280); home(); await wait(330)
+    if (!pad.current) return
+    o.up = 0; o.busy = false; o.gr = 0; home(); lamp.wake()
     run.current = false; run.pay = null; setBusy(false); setTimeout(() => setMood("idle"), 1500)
   }
   useImperativeHandle(api, () => go2)
@@ -83,7 +89,7 @@ export function Envelope({ seal, cracks, onCommit, api }) {
   const p = pal(me.palette)
   return (
     <>
-      <Item id="zarf" light="muhur" label={seal ? `Mühür ${seal.no}, sürümler` : "Mühürsüz"} z={11} className="sgm-env" data-draft={cracks > 0 || !seal || undefined} style={{ "--paper": p.tint, "--inner": p.accent, "--pen": p.ink, "--glow": `color-mix(in oklab, ${p.accent} 55%, #ff9a4a)` }} open={{ label: "Sürümler", run: () => go("masa/surumler") }} onTap={() => go("masa/surumler")}>
+      <Item id="zarf" light="muhur" label={seal ? `Mühür ${seal.no}, sürümler` : "Mühürsüz"} z={11} paper className="sgm-env" data-draft={cracks > 0 || !seal || undefined} style={{ "--paper": p.tint, "--inner": p.accent, "--pen": p.ink, "--glow": `color-mix(in oklab, ${p.accent} 55%, #ff9a4a)` }} open={{ label: "Sürümler", run: () => go("masa/surumler") }} onTap={() => go("masa/surumler")}>
         <svg viewBox="0 0 300 200" aria-hidden="true">
           <path className="b" d="M0 8Q0 0 8 0H292Q300 0 300 8V192Q300 200 292 200H8Q0 200 0 192Z" /><path className="l" d="M2 6 118 104Q126 110 120 118L4 197Q0 194 0 190V8Z" /><path className="r" d="M298 6 182 104Q174 110 180 118L296 197Q300 194 300 190V8Z" /><path className="d" d="M5 198 136 104Q150 95 164 104L295 198Q292 200 290 200H10Q7 200 5 198Z" />
         </svg>

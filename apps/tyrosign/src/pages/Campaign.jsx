@@ -1,4 +1,4 @@
-// Kampanya: hangi afiş, kimin imzasında, ne zaman. Yatay zaman, dikey 72 kişi, küre bugün. Adres: #/kampanya?aralik=ay · #/kampanya/<kimlik>
+// Kampanya: hangi afiş, ne zaman, ne işe yaradı. Küre bugün: sağı asılı afişler, solu sonuçları. Adres: #/kampanya?aralik=ay · #/kampanya/<kimlik>
 import { useCallback, useMemo } from "react"
 import Add01Icon from "@hugeicons/core-free-icons/Add01Icon"
 import MoonsetIcon from "@hugeicons/core-free-icons/MoonsetIcon"
@@ -6,8 +6,8 @@ import { Button, day, Delta, Dock, Empty, Hero, num, Num, Segmented, Stage, toas
 import { pal } from "../brand/index.js"
 import { addCampaign, campaign, campaigns, makeHolidayCampaign, nextHoliday, releaseBanners, useSign } from "../state/index.js"
 import { CampaignLens } from "./Campaign.lens.jsx"
-import { Loom } from "./Campaign.loom.jsx"
 import { month30, patch, RANGES } from "./Campaign.model.js"
+import { Wall } from "./Campaign.wall.jsx"
 import "./Campaign.css"
 
 export default function Campaign({ parts, query, go }) {
@@ -21,8 +21,8 @@ export default function Campaign({ parts, query, go }) {
   const cut = (l) => toast(`${l.people.length} imza yeni afişe geçti`, { undo: releaseBanners(l.people) })
   return (
     <>
-      <Stage className="sgc" data-narrow={(!!id && !phone) || undefined} height="calc(100dvh - 4.4rem)">
-        <Loom stamp={s} range={range} phone={phone} pickedId={id} narrow={!!id && !phone} onPick={open} onMove={move} onDraw={add} onCut={cut} onHoliday={holiday} feast={feast} top={156} bottom={104} />
+      <Stage className="sgc sg-wall" data-narrow={(!!id && !phone) || undefined} height="calc(100dvh - 4.4rem)">
+        <Wall stamp={s} range={range} phone={phone} pickedId={id} narrow={!!id && !phone} onPick={open} onMove={move} onDraw={add} onCut={cut} onHoliday={holiday} feast={feast} top={164} bottom={72} />
         <Hero sub={<>{sum.was > 0 && <Delta v={sum.v / sum.was - 1} />}<span>{live} yayında</span></>}>
           <Why source="Son 30 gün, imzadaki afişe basılan" rows={[...sum.rows.map(({ c, v }) => ({ label: c.title, v, text: num(v), op: "+", tone: pal(c.palette).accent })), { label: "Tıklama", v: sum.v, text: num(sum.v), total: true }]}><Num className="ty-big" v={sum.v} unit="tık" /></Why>
         </Hero>
@@ -30,7 +30,7 @@ export default function Campaign({ parts, query, go }) {
         <Dock label="Kampanya">
           <Segmented options={RANGES} value={range.id} onChange={(v) => go(id ? `kampanya/${id}` : "kampanya", { aralik: v === "ceyrek" ? null : v })} label="Aralık" />
           <hr />
-          {feast && !feast.campaign && <Button kind="ghost" size="sm" icon={MoonsetIcon} tip={`${feast.name}, ${feast.days} gün sonra`} onClick={holiday}>{phone ? null : "Bayram"}</Button>}
+          {feast && !feast.campaign && <span data-light="bayram"><Button kind="ghost" size="sm" icon={MoonsetIcon} tip={`${feast.name}, ${feast.days} gün sonra`} onClick={holiday}>{phone ? null : "Bayram"}</Button></span>}
           <Button kind="ink" size="sm" icon={Add01Icon} onClick={() => add()}>Yeni afiş</Button>
         </Dock>
       </Stage>
