@@ -18,18 +18,18 @@ const ERP_KEEP = new Set(['mserp_inventcolorid', 'mserp_closingpricemst', 'mserp
 export function StockProvider({ children }) {
   const [rows, setRows] = useState(() => demoSnapshot().rows);
   const [search, setSearch] = useState('');
-  const [filter, setFilter] = useState(() => ({ ...FILTER_INIT, ...load('tyrostock.v11.gfilter', (v) => v && typeof v === 'object', {}) }));
-  const [incTransit, setIncTransit] = useState(() => localStorage.getItem('tyrostock.v11.inc_transit') === '1');
-  const [incFark, setIncFark] = useState(() => localStorage.getItem('tyrostock.v11.inc_fark') === '1');
+  const [filter, setFilter] = useState(() => ({ ...FILTER_INIT, ...load('tyrostock.v12.gfilter', (v) => v && typeof v === 'object', {}) }));
+  const [incTransit, setIncTransit] = useState(() => localStorage.getItem('tyrostock.v12.inc_transit') === '1');
+  const [incFark, setIncFark] = useState(() => localStorage.getItem('tyrostock.v12.inc_fark') === '1');
   const query = useDeferredValue(search);
 
   useEffect(() => {
-    if (!save('tyrostock.v11.rows', rows.length ? JSON.stringify(rows) : null)) notify('warn', 'Veri tarayıcıya kaydedilemedi (yer yok). Sayfa yenilenirse yeniden çekmeniz gerekir.');
+    if (!save('tyrostock.v12.rows', rows.length ? JSON.stringify(rows) : null)) notify('warn', 'Veri tarayıcıya kaydedilemedi (yer yok). Sayfa yenilenirse yeniden çekmeniz gerekir.');
   }, [rows]);
-  useEffect(() => { save('tyrostock.v11.gfilter', JSON.stringify(filter)); }, [filter]);
-  useEffect(() => { save('tyrostock.v11.gemini_key', null); }, []);
-  useEffect(() => { save('tyrostock.v11.inc_transit', incTransit ? '1' : '0'); }, [incTransit]);
-  useEffect(() => { save('tyrostock.v11.inc_fark', incFark ? '1' : '0'); }, [incFark]);
+  useEffect(() => { save('tyrostock.v12.gfilter', JSON.stringify(filter)); }, [filter]);
+  useEffect(() => { for (const k of Object.keys(localStorage)) if (/^tyrostock\.v\d+\./.test(k) && !k.startsWith('tyrostock.v12.')) save(k, null); }, []);
+  useEffect(() => { save('tyrostock.v12.inc_transit', incTransit ? '1' : '0'); }, [incTransit]);
+  useEffect(() => { save('tyrostock.v12.inc_fark', incFark ? '1' : '0'); }, [incFark]);
 
   const filterCount = useMemo(() => Object.values(filter).filter(Boolean).length, [filter]);
   const calcRows = useMemo(() => calcFilter(rows, incTransit, incFark), [rows, incTransit, incFark]);
@@ -87,7 +87,7 @@ export function StockProvider({ children }) {
   const value = {
     rows, setRows, calcRows, gRows, rawRows, D, DW, search, setSearch, query, filter, setFilter, filterCount, resetFilters, options,
     incTransit, setIncTransit, incFark, setIncFark, auth, login, signOut, erp, jobs, hideStage, fetchErp, importFile,
-    user: { name: auth.account?.name || 'Yerel oturum', email: auth.account?.username || '', role: 'tyro Stock' }, authEnabled: MSAL_ENABLED,
+    user: { name: auth.account?.name || 'Yerel oturum', email: auth.account?.username || '', role: auth.account?.title || '', photo: auth.account?.photo }, authEnabled: MSAL_ENABLED,
   };
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

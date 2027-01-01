@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { pageOf } from '../data/nav';
 import { BANDS } from '../lib/aging';
+import { keys } from '../lib/keys';
 import { Icon } from '../components/Icons';
 import { Btn } from '../components/ui';
 import { Box, Row } from './Profile';
@@ -64,7 +65,7 @@ const Status = ({ open }) => (
 const Find = () => (
   <>
     <Notes title="Arama ve filtre" items={[
-      ['Yaşlandırma ekranları', 'Üstteki arama (Ctrl+K) ve Filtreler düğmesi bu bölümün ekranlarında ortaktır. Ham Veriler filtreden etkilenmez.'],
+      ['Yaşlandırma ekranları', `Üstteki arama (${keys('K')}) ve Filtreler düğmesi bu bölümün ekranlarında ortaktır. Ham Veriler filtreden etkilenmez.`],
       ['Stok Durumu ekranları', 'Kendi filtresi vardır ve üç ekranda ortaktır. Yaşlandırma filtresinden etkilenmez.'],
     ]} />
     <Notes title="Tablolar" items={[
@@ -72,7 +73,7 @@ const Find = () => (
       ['Kolon taşımak', 'Başlığı sağa ya da sola sürükleyin. Sıranız hatırlanır.'],
       ['Excel\'e almak', 'Tablonun sağ üstündeki Excel düğmesine basın. Raporlarda yalnız filtreden geçen satırlar iner; ERP Veriler ve Ham Veriler\'de hepsi iner.'],
     ]} />
-    <Notes title="Görünüm" items={[['Renk teması', 'Sol alttaki adınıza basıp Tema\'yı seçin.'], ['Sayfa başına satır', 'Profilim, Görünüm sekmesinden değişir.']]} />
+    <Notes title="Görünüm" items={[['Renk teması', 'Sol alttaki adınıza basıp Renk\'i seçin. Koyu tema da aynı menüde.'], ['Sayfa başına satır', 'Profilim, Görünüm sekmesinden değişir.']]} />
   </>
 );
 

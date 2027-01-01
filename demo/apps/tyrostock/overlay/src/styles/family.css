@@ -1,0 +1,119 @@
+/* tyro ailesi: ortak zemin ve kenar çubuğu, kişi yüzü, koyu tema. Son yüklenir.
+   Kaynağın renkleri `patches.mjs`te adlandırılır (`var(--d-ad, kaynağın rengi)`): açık temada adlar tanımsızdır,
+   koyu temada değerlerini buradan alırlar. Tonlar kitle aynı: `packages/tyro-ui/src/tokens.css`. */
+:root {
+  color-scheme: light;
+  --ts-side: #f4f4f7; --ts-fg: #0f0f16; --ts-hover: rgb(15 15 22 / 0.05); --ts-line: rgb(15 15 22 / 0.09); --ts-page: #ffffff;
+  --row: #484856; --raise: #ffffff; --raise-sh: inset 0 1px 0 rgb(255 255 255 / 0.95), 0 0 0 1px rgb(15 15 28 / 0.06), 0.5px 1px 2px rgb(15 15 28 / 0.08);
+  --paper-sh: inset 0 1px 0 rgb(255 255 255 / 0.95), 0 0 0 1px rgb(15 15 28 / 0.055), 1px 2px 3px rgb(15 15 28 / 0.06), 5px 14px 28px -10px rgb(15 15 28 / 0.17);
+  --tip-bg: linear-gradient(180deg, rgb(52 52 64 / 0.97), rgb(18 18 25 / 0.97));
+}
+
+/* Alçak pencerede yazı en çok bu kadar küçülür: dipnotlar 10 pikselin altına inmesin */
+@media (pointer: fine) and (min-width: 64rem) and (max-height: 785px) { :root { font-size: 14px; } }
+
+/* Masa ve kâğıt: ışık sol üstten, uygulamanın renginde */
+.ts-root { background: radial-gradient(64rem 44rem at -8% -12%, color-mix(in oklab, var(--tc-glow) 26%, var(--ts-side)), transparent 74%), var(--ts-side); }
+.ts-side:not([data-drawer]) { background: none; }
+.ts-inset { background: radial-gradient(56rem 30rem at 4% -14%, color-mix(in oklab, var(--tc-glow) 15%, transparent), transparent 74%), var(--ts-page); box-shadow: var(--paper-sh); }
+.ts-header { background: none; }
+
+/* Kenar çubuğu satırları kitin yazısıyla; seçili satır renkli şerit yerine kâğıttan kalkar */
+.ts-section { padding: 16px 10px 5px; font-weight: 480; letter-spacing: 0; text-transform: none; }
+.ts-row { border-radius: 9px; font-weight: 460; color: var(--row); } .ts-row:hover { color: var(--ts-fg); }
+.ts-row[data-inside] { font-weight: 540; color: var(--ts-fg); }
+.ts-row[aria-current="page"] { font-weight: 540; color: var(--ts-fg); background: var(--raise); box-shadow: var(--raise-sh); }
+.ts-row[aria-current="page"]::before { content: none; }
+.ts-pop-label { font-weight: 480; letter-spacing: 0; text-transform: none; }
+.ts-user-btn { border-radius: 12px; } .ts-user-text b { font-weight: 540; }
+
+/* Kabuk ölçüleri kitle aynı ve pencereyle küçülmez: uygulamadan uygulamaya geçince hiçbir şey yerinden oynamaz */
+@media (min-width: 900px) and (pointer: fine) {
+  .ts-side, .ts-header { --fs-body: 13px; --fs-callout: 12.5px; --fs-footnote: 11px; --fs-eyebrow: 11.5px; }
+  .ts-side { width: 232px; } .ts-side[data-collapsed] { width: 64px; }
+  .ts-brand { height: 63px; } .ts-brandrow { padding-inline-end: 15px; }
+  .ts-side :is(.ts-nav, .ts-helprow) .ts-row { height: 34px; min-height: 0; }
+  .ts-side .ts-row { padding-inline: 10px; }
+  .ts-side[data-collapsed] :is(.ts-nav, .ts-user, .ts-helprow) { padding-inline: 12px; } .ts-side[data-collapsed] .ts-row { padding: 0; }
+  .ts-user { padding-bottom: 11px; } .ts-user-btn { gap: 9px; height: 42px; padding: 0 8px 0 6px; } .ts-side[data-collapsed] .ts-user-btn { padding: 0; }
+  .ts-side .ts-avatar { width: 30px; height: 30px; }
+  .ts-header { min-height: 54px; }
+}
+
+.ts-avatar { overflow: hidden; } .ts-avatar img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%; }
+.ts-pagetitle h1 b { font-weight: inherit; } .ts-pagetitle h1 span { padding: 0; background: none; color: inherit; }
+.in-ico { --t: var(--tc-accent-ink); }
+.mp .maplibregl-canvas:focus-visible { outline-offset: -3px; }
+.ts-search input { text-overflow: ellipsis; }
+.st-cell > * { flex: none; white-space: nowrap; }
+/* Dar karede birim, dar başlıkta pay alt satıra iner ve gizlenir: yarım kesilen rakam yanlış okunur */
+.st-cell > span { height: 1.0625rem; overflow: hidden; white-space: normal; }
+.st-tree-h { flex-wrap: wrap; align-content: flex-start; }
+.mp-pin:is([data-at="below"], [data-at="above"]) span { translate: calc(-50% + var(--dx, 0px)) 0; }
+.mp-pin[data-at="above"] span { top: auto; bottom: calc(50% + var(--r) - 0.125rem); }
+.mp-pin:is([data-at="right"], [data-at="left"]) span { top: 50%; left: calc(50% + var(--r) + 0.25rem); translate: 0 -50%; }
+.mp-pin[data-at="left"] span { right: calc(50% + var(--r) + 0.25rem); left: auto; }
+/* Tablette üç sütuna inen rakamlarda ikinci satırın başı da birincisiyle aynı hizada */
+@media (min-width: 900px) and (max-width: 1099px) { .cd-sum:not(.cd-bands, .cd-strip) dl > div:nth-child(3n + 1) { border: 0; padding-inline-start: 6px; } }
+@media (min-width: 900px) and (max-width: 1279px) { .cd-strip dl > div:nth-child(3n + 1) { border: 0; padding-inline-start: 6px; } }
+/* Dar telefonda rakam birimiyle tek satırda kalsın */
+@media (max-width: 379px) { .cd-sum dl > div dd :is(b, button) { font-size: 1.1875rem; white-space: nowrap; } }
+@media (max-width: 899px) { .sx-cols span { font-size: 0.65625rem; letter-spacing: -0.045em; white-space: nowrap; } }
+
+@media (max-width: 899px) { .ts-inset { box-shadow: none; } }
+
+/* ── Koyu tema ── yalnız ekranda: kâğıda basılan sayfa her temada açık tonlarla çıkar */
+@media print { html { background: #ffffff !important; color-scheme: light !important; } }
+@media screen {
+  html[data-ty-theme="dark"] {
+    color-scheme: dark;
+    --ts-side: #08080b; --ts-page: #111116; --ts-fg: #f3f3f7; --ts-muted: #9a9aaa; --ts-line: rgb(255 255 255 / 0.09); --ts-hover: rgb(255 255 255 / 0.06);
+    --hair: rgb(255 255 255 / 0.075); --hair-in: rgb(255 255 255 / 0.075); --ink: #f3f3f7; --soft: #c0c0cc; --c-line: rgb(255 255 255 / 0.14);
+    --row: #c0c0cc; --raise: #1d1d25; --raise-sh: inset 0 1px 0 rgb(255 255 255 / 0.1), 0 0 0 1px rgb(255 255 255 / 0.05), 0.5px 1px 2px rgb(0 0 0 / 0.5);
+    --paper-sh: inset 0 1px 0 rgb(255 255 255 / 0.1), 0 0 0 1px rgb(255 255 255 / 0.05), 1px 2px 3px rgb(0 0 0 / 0.4), 5px 14px 28px -10px rgb(0 0 0 / 0.7);
+    --card-sh: inset 0 1px 0 rgb(255 255 255 / 0.045), 0 0 0 1px var(--hair);
+    --sum-sh: inset 0 1px 0 rgb(255 255 255 / 0.07), 0 0 0 1px var(--hair), 5px 14px 28px -12px rgb(0 0 0 / 0.8);
+    --pop-sh: inset 0 1px 0 rgb(255 255 255 / 0.13), 0 0 0 1px rgb(255 255 255 / 0.08), 2px 5px 10px -2px rgb(0 0 0 / 0.5), 12px 30px 64px -14px rgb(0 0 0 / 0.9);
+    --c-sh: inset 0 1px 0 rgb(255 255 255 / 0.05), 0 0 0 1px var(--c-line), 0 1px 2px rgb(0 0 0 / 0.4);
+    --tip-bg: linear-gradient(180deg, rgb(62 62 75 / 0.98), rgb(38 38 48 / 0.98));
+
+    --d-card: #17171d; --d-pop: #1f1f27; --d-drawer: #15151b; --d-field: #1c1c23; --d-knob: #363642; --d-seg: #0c0c10; --d-chip: #1f1f27; --d-tint: #1e1e26; --d-foot: #1c1c23;
+    --d-hover: #20202a; --d-track: #2a2a34; --d-depth-1: #141419; --d-depth-2: #111115; --d-depth-3: #0e0e12;
+    --d-line: 255 255 255; --d-line-2: rgb(255 255 255 / 0.16); --d-line-3: rgb(255 255 255 / 0.22); --d-line-4: #6a6a7a;
+    --d-ink: #f3f3f7; --d-ink-2: #c0c0cc; --d-ink-3: #9a9aaa; --d-ink-4: #6c6c7b; --d-on-ink: #111116;
+    --d-good: #3cc495; --d-bad: #ff7a70; --d-neg: #ff9b6b; --d-warn: #f0b04e; --d-accent: var(--tc-accent-ink);
+    --d-bad-wash: #3a1f22; --d-warn-wash: #33280f;
+    --d-glint-1: #1c1c23; --d-scrim: rgb(0 0 0 / 0.55); --d-thumb: #4a4a58; --d-rail: #1c1c23; --d-sea: #0b1114; --d-pin: rgb(8 8 11 / 0.9);
+
+    /* Yaş: soğuktan sıcağa aynı sıra; uçlar koyu zeminden ayrılsın diye açık */
+    --age-0: #1b95a1; --age-1: #46bdab; --age-2: #9bdcc7; --age-3: #f5c04a; --age-4: #f08a3c; --age-5: #ea5750; --age-6: #c7306a;
+    --band-0: #27ae98; --band-1: #e9bb35; --band-2: #f07a3c; --band-3: #dc3c62;
+    --site-own: #5d8cf2; --site-fason: #e070b5; --site-dis: #a283f0; --site-trade: #54b8e0;
+    /* Yoğunluk: ortası zemine yakın, uçlar parlak */
+    --dens-0: #ee7f35; --dens-1: #a2633b; --dens-2: #4d5360; --dens-3: #3f6ca6; --dens-4: #2f78e6;
+    --dens-ink-0: #1f0f03; --dens-ink-1: #ffffff; --dens-ink-2: #ffffff; --dens-ink-3: #ffffff; --dens-ink-4: #ffffff;
+
+    .ts-side[data-drawer] { box-shadow: 1px 0 0 rgb(255 255 255 / 0.08), 4px 0 40px rgb(0 0 0 / 0.7); }
+    .tc-switchrow > i { background: #3c3c48; }
+    .tc-switchrow input:checked + i { background: var(--tc-accent-btn); }
+    .tc-combo[data-set] .tc-field:not(:focus-within) { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tc-accent) 55%, transparent); background: color-mix(in srgb, var(--tc-accent) 10%, var(--d-field)); }
+    .tc-tipbox, .tc-notices > div { box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.14), 0 0 0 1px rgb(255 255 255 / 0.07), 0 14px 34px -8px rgb(0 0 0 / 0.8); }
+    .in-ico, .in-pri { background: color-mix(in srgb, var(--t) 17%, var(--d-card)); }
+    .cd-table tbody tr[data-on] > * { background: color-mix(in srgb, var(--tc-accent) 15%, var(--d-card)); }
+    .ts-skip { background: #2a2a34; }
+    button.st-cell:hover { filter: brightness(1.14); }
+
+    .mp-ctl { background: rgb(28 28 36 / 0.78); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.1), 0 0 0 1px rgb(255 255 255 / 0.08), 0 4px 12px -6px rgb(0 0 0 / 0.8); }
+    .mp-ctl button + button { border-color: rgb(255 255 255 / 0.1); } .mp-ctl button:hover { background: rgb(255 255 255 / 0.08); }
+    .mp .maplibregl-ctrl-attrib { color: #c0c0cc; background: rgb(28 28 36 / 0.86); } .mp .maplibregl-ctrl-attrib a { color: inherit; }
+    .mp .maplibregl-ctrl-attrib-button { filter: invert(1); opacity: 0.5; background-color: transparent; }
+
+    .ld-cover { background: rgb(12 12 16 / 0.62); } .ld-bar { background: var(--d-tint); } .ld-bar > i { background: rgb(255 255 255 / 0.1); }
+
+    .lg, .lg-boot { background: radial-gradient(64rem 44rem at -8% -12%, color-mix(in oklab, var(--tc-glow) 16%, #08080b), transparent 74%), #08080b; }
+    .lg-title { color: var(--ts-fg); } .lg-title em { background: linear-gradient(95deg, #98ecd1, #35c397); -webkit-background-clip: text; background-clip: text; }
+    .lg-sub { color: #bdbdc9; } .lg-foot { color: #9090a0; } .lg-cta { color: #0f0f16; background: #f3f3f7; } .lg-cta:hover { background: #ffffff; }
+    .lg-error { color: #ffb3ad; background: #3a1f22; }
+    .lg-card { background: #17171d; box-shadow: var(--pop-sh); } .lg-card p { color: #bdbdc9; } .lg-card code { background: #0c0c10; }
+  }
+}

@@ -33,7 +33,7 @@ function Kpis({ s }) {
   const cells = [
     { k: 'i', l: 'Ürün', v: fN(s.items), n: 'stoğu olan', tip: 'Rapor gününde stoğu bulunan farklı madde sayısı.' },
     { k: 's', l: 'Tesis ve depo', v: `${fN(s.sites)} / ${fN(s.depots)}`, n: 'stoğu olan', tip: 'Stoğu bulunan farklı tesis ve depo sayısı.' },
-    { k: 't', l: 'Ürün sorumlusu', v: fN(s.traders), n: 'projesi olan stokta', tip: 'Stoğun bağlı olduğu projelerin farklı trader sayısı.' },
+    { k: 't', l: 'Ürün sorumlusu', v: fN(s.traders), n: 'projesi olan stokta', tip: 'Stoğun bağlı olduğu projelerin farklı sorumlu sayısı.' },
   ];
   return (
     <section className="cd-sum st-kpis" aria-label="Özet">
@@ -89,7 +89,7 @@ function Trend() {
           <figure className="sx-cols st-trend" style={{ '--n': trend.length }} aria-label="Ay sonu stokları">
             {trend.map((p, i) => { const end = i === trend.length - 1; return <div key={p.date} data-now={end ? '' : undefined} data-tip={`${dmy(p.date)}\n${ton(p.q, fmtTon)}${avg > 0 ? ` · ortalamanın ${pct((Math.abs(p.q - avg) / avg) * 100)} ${p.q < avg ? 'altında' : 'üstünde'}` : ''}`}><span>{big ? bin(p.q) : fN(p.q / 1000)}</span><i style={{ height: `${max > 0 && p.q > 0 ? Math.max(1, (p.q / max) * 100) : 0}%`, background: levelOf(p.q, avg).c }} /><small>{end ? `${Number(p.date.slice(8))} ${MON[p.date.slice(5, 7) - 1]}` : MON[p.date.slice(5, 7) - 1]}</small></div>; })}
           </figure>
-          <p className="st-foot">Ortalama {ton(avg, fmtTon)}. {dmy(first.date)} gününden bu yana {signed(last.q - first.q, fmtTon)}{growth(last.q, first.q) != null && ` (${growth(last.q, first.q) >= 0 ? '+' : '−'}${pct(Math.abs(growth(last.q, first.q)))})`}</p>
+          <p className="st-foot">Ortalama {ton(avg, fmtTon)}. {dmy(first.date)} gününden bu yana {signed(last.q - first.q, fmtTon).replaceAll(' ', '\u00a0')}{growth(last.q, first.q) != null && ` (${growth(last.q, first.q) >= 0 ? '+' : '−'}${pct(Math.abs(growth(last.q, first.q)))})`}</p>
         </>
       ) : run.trendFail.length ? <Empty icon="alert" title="Seyir alınamadı">{run.trendFail.join(', ')} için ERP yanıt vermedi; öteki rakamlar etkilenmez.</Empty> : <div className="sx-loading" role="status"><i /><i /><i /><i /><i /><i /><span className="tc-sr-only">Seyir yükleniyor</span></div>}
     </Card>

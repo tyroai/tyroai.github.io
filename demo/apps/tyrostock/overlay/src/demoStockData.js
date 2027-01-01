@@ -1,6 +1,7 @@
 // tyro Stock demo veri seti — TAMAMEN KURGUSAL (dünyası: demoWorld.js).
 // Ürünler, tesisler, sorumlular ve rakamlar uydurmadır. Üretim tohumlu (deterministik):
 // her yüklemede aynı stok çıkar; tarihler "bugün"e göre kurulur.
+import { ME, person } from '@tyro/world/people.js'
 import { COMPANIES, TRY_PER_USD } from './demoWorld'
 
 // ── Tohumlu rastgele ──
@@ -22,31 +23,26 @@ const pick = (arr, key) => arr[Math.floor(rnd(key) * arr.length) % arr.length]
 const between = (a, b, key) => a + (b - a) * rnd(key)
 const iso = (d) => d.toISOString().slice(0, 10)
 
-// ── Oturum (Ömer Gümüş) ──
-export const DEMO_ACCOUNT = {
-  homeAccountId: 'demo-omer',
-  localAccountId: 'demo-omer',
-  name: 'Ömer Gümüş',
-  username: 'omer.gumus@tyrotech.example',
-}
+// ── Oturum: demo kullanıcısı ortak kadrodan ──
+export const DEMO_ACCOUNT = { homeAccountId: 'demo-omer', localAccountId: 'demo-omer', name: ME.name, username: ME.mail, title: ME.role, photo: ME.photo }
 
 // ── Şirketler ve kur ──
 export { COMPANIES };
 
-// ── Sorumlular (kişiler demo organizasyonundan): kategori müdürü → ürün sorumluları ──
+// ── Sorumlular: kategori müdürü → ürün sorumluları ──
+// Kişiler ortak kadrodan (`packages/tyro-world/src/people.js`), bağ oradakiyle aynı: Ömer'e ve Tuna'ya kendi satış
+// ekipleri, Mert'e kendi planlama ve satın alma uzmanları bağlı. Kod yalnız ERP alanlarında görünür; kişi değişse de
+// kod değişmez, rakamlar koddan türer.
+const TEAMS = [
+  ['KM-1', ME.name, ['US-11', 'Zeynep Acar'], ['US-12', 'Kaan Özdemir'], ['US-13', 'Derya Çelik']],
+  ['KM-2', 'Tuna Erdoğan', ['US-21', 'Umut Keskin'], ['US-22', 'Sinem Varol'], ['US-23', 'Ferit Gökçe']],
+  ['KM-3', 'Mert Aksoy', ['US-31', 'Seda Önal'], ['US-32', 'Tülin Erez']],
+]
+const inTeam = (traderid, name, maintraderid) => ({ traderid, name: person(name)?.name ?? name, maintraderid })
 export const TRADERS = [
-  { traderid: 'KM-1', name: 'Ömer Gümüş', maintraderid: 'KM-1' },
-  { traderid: 'KM-2', name: 'Tuna Erdoğan', maintraderid: 'KM-2' },
-  { traderid: 'KM-3', name: 'Selin Aydın', maintraderid: 'KM-3' },
-  { traderid: 'US-11', name: 'Zeynep Acar', maintraderid: 'KM-1' },
-  { traderid: 'US-12', name: 'Kaan Özdemir', maintraderid: 'KM-1' },
-  { traderid: 'US-13', name: 'Gizem Tunç', maintraderid: 'KM-1' },
-  { traderid: 'US-21', name: 'Derya Çelik', maintraderid: 'KM-2' },
-  { traderid: 'US-22', name: 'Onur Polat', maintraderid: 'KM-2' },
-  { traderid: 'US-23', name: 'Melis Sarıçam', maintraderid: 'KM-2' },
-  { traderid: 'US-31', name: 'Seda Önal', maintraderid: 'KM-3' },
-  { traderid: 'US-32', name: 'Defne Aras', maintraderid: 'KM-3' },
-];
+  ...TEAMS.map(([id, name]) => inTeam(id, name, id)),
+  ...TEAMS.flatMap(([id, , ...own]) => own.map(([k, name]) => inTeam(k, name, id))),
+]
 /** Ürün ailesi → sorumlusu */
 const OWNER = {
   'İç Cephe': 'US-11', Tavan: 'US-11', 'Dış Cephe': 'US-12', 'Ahşap ve Metal': 'US-13', 'Yapıştırıcı': 'US-21', 'Derz Dolgusu': 'US-21', 'Su Yalıtımı': 'US-22',

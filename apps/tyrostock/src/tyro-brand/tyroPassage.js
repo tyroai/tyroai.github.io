@@ -12,8 +12,8 @@
  */
 import { TYR, WORDMARK } from "./tyroWordmark.js"
 import { STROKE, WORD_GAP, productPath } from "./productWord.js"
-import { PRODUCT_COLORS } from "./productColors.js"
-import { tyroApp } from "./tyroApps.js"
+import { PRODUCT_COLORS, PRODUCT_COLORS_DARK } from "./productColors.js"
+import { pageEn, tyroApp } from "./tyroApps.js"
 
 const KEY = "tyro.gecis"
 const { box, orb } = WORDMARK
@@ -59,19 +59,19 @@ function isDarkPage() {
   return false
 }
 
-/** Obsidyen küre (gözsüz; gözler ayrı katman). İki ışık üst üste: logonun leylağı ve uygulamanın rengi. */
-function orbSvg(tone) {
+/** Obsidyen küre (gözsüz; gözler ayrı katman). İki ışık üst üste: logonun leylağı ve uygulamanın rengi. Koyuda logodaki halka. */
+function orbSvg(tone, dark) {
   const lit = (id) =>
     `<g class="tg-lit-${id}"><circle cx="100" cy="100" r="100" fill="url(#tg-${id})"/><circle cx="100" cy="100" r="98.8" fill="none" stroke="url(#tg-${id}r)" stroke-width="2.4"/></g>`
   const defs = (id, c) =>
     `<radialGradient id="tg-${id}" gradientUnits="userSpaceOnUse" cx="108" cy="184" r="66"><stop offset="0" stop-color="${c}" stop-opacity=".78"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient>` +
     `<linearGradient id="tg-${id}r" gradientUnits="userSpaceOnUse" x1="30" y1="20" x2="170" y2="180"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".3" stop-color="${c}" stop-opacity=".45"/><stop offset=".62" stop-color="${c}" stop-opacity=".6"/><stop offset="1" stop-color="${c}" stop-opacity=".95"/></linearGradient>`
-  return `<svg viewBox="0 0 200 200" aria-hidden="true"><defs><radialGradient id="tg-b" gradientUnits="userSpaceOnUse" cx="66" cy="58" r="172"><stop offset="0" stop-color="#4b4b58"/><stop offset=".26" stop-color="#23232a"/><stop offset=".6" stop-color="#0e0e12"/><stop offset="1" stop-color="#020203"/></radialGradient><radialGradient id="tg-s"><stop offset="0" stop-color="#fff" stop-opacity=".46"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>${defs("a", LILAC)}${defs("t", tone)}</defs><circle cx="100" cy="100" r="100" fill="url(#tg-b)"/>${lit("a")}${lit("t")}<ellipse cx="64" cy="44" rx="50" ry="25" transform="rotate(-28 64 44)" fill="url(#tg-s)"/></svg>`
+  return `<svg viewBox="0 0 200 200" aria-hidden="true"><defs><radialGradient id="tg-b" gradientUnits="userSpaceOnUse" cx="66" cy="58" r="172"><stop offset="0" stop-color="#4b4b58"/><stop offset=".26" stop-color="#23232a"/><stop offset=".6" stop-color="#0e0e12"/><stop offset="1" stop-color="#020203"/></radialGradient><radialGradient id="tg-s"><stop offset="0" stop-color="#fff" stop-opacity=".46"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>${defs("a", LILAC)}${defs("t", tone)}</defs>${dark ? '<circle cx="100" cy="100" r="102" fill="none" stroke="#fff" stroke-opacity=".62" stroke-width="8.1"/>' : ""}<circle cx="100" cy="100" r="100" fill="url(#tg-b)"/>${lit("a")}${lit("t")}<ellipse cx="64" cy="44" rx="50" ry="25" transform="rotate(-28 64 44)" fill="url(#tg-s)"/></svg>`
 }
 
 /** Sahne: son karesiyle kurulur (küre yerinde, ad yazılı). Kalkış bunun üzerine animasyon ekler. */
 function buildStage(app, dark) {
-  const tone = PRODUCT_COLORS[app.word] ?? "#7c5cff"
+  const tone = (dark ? PRODUCT_COLORS_DARK : PRODUCT_COLORS)[app.word] ?? "#7c5cff"
   const name = app.word ? productPath(app.word, orb.cx + orb.r + WORD_GAP + STROKE / 2) : null
   const unitsW = (name ? name.right + STROKE / 2 + 4 : WORDMARK.right) - box.x
   // Görünen mürekkebin sağ kenarı (kutunun sağındaki 4 birimlik pay ortalamaya girmez).
@@ -89,8 +89,9 @@ function buildStage(app, dark) {
   const el = document.createElement("div")
   el.className = "tg"
   el.setAttribute("role", "status")
-  el.setAttribute("aria-label", `tyro${app.word ? ` ${app.word}` : ""} açılıyor`)
-  el.style.cssText = `--tone:${dark ? `color-mix(in srgb,${tone} 55%,#fff)` : tone};--paper:${dark ? "#0c0c10" : "#fafafa"};--ink:${dark ? "#fff" : "#0b0b12"}`
+  const title = `tyro${app.word ? ` ${app.word}` : ""}`
+  el.setAttribute("aria-label", pageEn() ? `Opening ${title}` : `${title} açılıyor`)
+  el.style.cssText = `--tone:${dark && !app.word ? `color-mix(in srgb,${tone} 55%,#fff)` : tone};--paper:${dark ? "#0c0c10" : "#fafafa"};--ink:${dark ? "#fff" : "#0b0b12"}`
   // Yolun parçaları: t (gövde + çizgi), y (iki kol), r.
   const part = TYR.split(/(?=M)/)
   const letters = [part.slice(0, 2), part.slice(2, 4), part.slice(4)]
@@ -99,7 +100,7 @@ function buildStage(app, dark) {
   const strokes = name
     ? name.segs.flatMap((s) => s.d.split(/(?=M)/).map((d) => `<path d="${d}" transform="translate(${s.x} 0)"/>`)).join("")
     : ""
-  el.innerHTML = `<style>${CSS}</style><div class="tg-wash"></div><div class="tg-fly" style="left:${left}px;top:${top}px;width:${W}px;height:${H}px"><div class="tg-word"><svg viewBox="${box.x} ${box.y} ${unitsW} ${box.h}" width="${W}" height="${H}" aria-hidden="true">${letters}<g class="tg-ink" fill="none" stroke="var(--tone)" stroke-width="${STROKE}" stroke-linecap="round" stroke-linejoin="round">${strokes}</g></svg></div><div class="tg-x" style="transform:translateX(${at.x}px)"><div class="tg-y" style="transform:translateY(${at.y}px)"><div class="tg-shade"></div><div class="tg-orb" style="transform:scale(${at.k})">${orbSvg(tone)}<div class="tg-rim"></div><div class="tg-eyes"><i></i><i></i></div></div></div></div></div>`
+  el.innerHTML = `<style>${CSS}</style><div class="tg-wash"></div><div class="tg-fly" style="left:${left}px;top:${top}px;width:${W}px;height:${H}px"><div class="tg-word"><svg viewBox="${box.x} ${box.y} ${unitsW} ${box.h}" width="${W}" height="${H}" aria-hidden="true">${letters}<g class="tg-ink" fill="none" stroke="var(--tone)" stroke-width="${STROKE}" stroke-linecap="round" stroke-linejoin="round">${strokes}</g></svg></div><div class="tg-x" style="transform:translateX(${at.x}px)"><div class="tg-y" style="transform:translateY(${at.y}px)"><div class="tg-shade"></div><div class="tg-orb" style="transform:scale(${at.k})">${orbSvg(tone, dark)}<div class="tg-rim"></div><div class="tg-eyes"><i></i><i></i></div></div></div></div></div>`
   const $ = (q) => el.querySelector(q)
   $(".tg-lit-a").style.opacity = app.word ? 0 : 1
   $(".tg-lit-t").style.opacity = app.word ? 1 : 0

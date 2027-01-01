@@ -25,7 +25,7 @@ export function TreeMap({ groups, whole, selected, onPick, onGroup }) {
           {head > 0 && (g.mixed ? <span className="st-tree-h">{g.n}</span> : <button type="button" className="st-tree-h" onClick={() => onGroup(g.n)} title={`${g.n}: ${fmtTon(g.q)}`}>{g.n}<small>{pct((g.q / total) * 100)}</small></button>)}
           {list.map((x, i) => {
             const r = at[i], tone = densityOf(x.k ? x.q : 0, whole), w = r.w - 2, h = r.h - 2, label = w > 54 && h > 20, tip = `${x.n}\n${ton(x.q)} · ${pct((x.q / total) * 100)}`, style = { left: r.x, top: r.y, width: Math.max(0, w), height: Math.max(0, h), background: tone.c, color: tone.ink };
-            const text = label && <><b>{x.n}</b>{h > 38 && <span>{ton(x.q)}</span>}{h > 56 && w > 80 && <small>{pct((x.q / total) * 100)}</small>}</>;
+            const text = label && <><b>{x.n}</b>{h > 38 && <span>{ton(x.q).replace(' bin', '\u00a0bin')}</span>}{h > 56 && w > 80 && <small>{pct((x.q / total) * 100)}</small>}</>;
             return x.k ? <button key={x.k} type="button" className="st-cell" data-label={label ? '' : undefined} style={style} data-tip={tip} aria-label={tip.replace('\n', ': ')} aria-pressed={selected === x.k} onClick={() => onPick(x.k)}>{text}</button> : <div key="more" className="st-cell" data-label={label ? '' : undefined} style={style} data-tip={tip}>{text}</div>;
           })}
         </div>

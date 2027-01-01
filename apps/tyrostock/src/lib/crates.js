@@ -2,7 +2,7 @@ export const W = 46, H = 23, BOX = 25;
 export const A = W - 4, B = H - 2;
 export const NEW = 2, DROP = 190;
 const TT = 28, EE = 16, TINT = [0.93, 1, 1.07];
-const AURORA = [[45, 212, 160], [59, 130, 246], [139, 92, 246]], NIGHT = [24, 34, 92];
+const AURORA = [[152, 236, 209], [53, 195, 151], [13, 126, 108]], NIGHT = [8, 46, 40];
 export const clamp = (v) => Math.min(1, Math.max(0, v));
 const noise = (a, b) => { const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return v - Math.floor(v); };
 const mod = (a, n) => ((a % n) + n) % n;
@@ -40,7 +40,7 @@ export function crate(g, c, z) {
   quad(g, c.label, [A * 0.5, lo + B * 0.5 - 14, A * 0.82, lo + B * 0.18 - 14, A * 0.82, lo + B * 0.18 - 6, A * 0.5, lo + B * 0.5 - 6]);
 }
 
-export const shadow = (g, lift) => quad(g, `rgba(6,9,32,${0.36 - Math.min(0.16, lift * 0.006)})`, [5, -B - 1, A + 8, 3, 5, B + 6, -A - 1, 3]);
+export const shadow = (g, lift) => quad(g, `rgba(2,18,15,${0.36 - Math.min(0.16, lift * 0.006)})`, [5, -B - 1, A + 8, 3, 5, B + 6, -A - 1, 3]);
 
 export function outline(g, lo, hi, alpha) {
   g.save(); g.globalAlpha *= alpha; g.strokeStyle = '#fff'; g.lineWidth = 1.8; g.lineJoin = 'round';

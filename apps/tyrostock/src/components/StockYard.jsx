@@ -45,7 +45,7 @@ function start(canvas) {
     g.strokeStyle = 'rgba(255,255,255,0.06)'; g.lineWidth = 1; g.stroke();
     g.translate(-eye.x, -eye.y);
     g.save(); g.translate(light.x, light.y); g.scale(1, 0.5);
-    const pool = g.createRadialGradient(0, 0, 0, 0, 0, REACH * 2.4); pool.addColorStop(0, `rgba(120,150,255,${0.34 * light.on})`); pool.addColorStop(1, 'rgba(120,150,255,0)');
+    const pool = g.createRadialGradient(0, 0, 0, 0, 0, REACH * 2.4); pool.addColorStop(0, `rgba(96,222,180,${0.34 * light.on})`); pool.addColorStop(1, 'rgba(96,222,180,0)');
     g.fillStyle = pool; g.beginPath(); g.arc(0, 0, REACH * 2.4, 0, 7); g.fill(); g.restore();
 
     for (const it of items) {

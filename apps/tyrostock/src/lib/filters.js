@@ -5,7 +5,7 @@ import { fold, hasWords, words } from './text';
 const NAME_COLS = [1, 3, 4, 10, 12, 15, 17, 19, 21, 23, 34, 35, 36, 37];
 const CODE_COLS = [0, 2, 5, 9, 11, 13, 33], CODE_MIN = 3;
 
-export const traderLabel = (code, name) => { const c = String(code || '').trim(), n = String(name || '').trim(); if (!c && !n) return ''; return n ? (c ? `${c} — ${n}` : n) : c; };
+export const traderLabel = (code, name) => { const c = String(code || '').trim(), n = String(name || '').trim(); if (!c && !n) return ''; return n || c; };
 
 export const FILTERS = [
   { k: 'grp', l: 'Şirket grubu', get: (r) => gGrp(r[0]) },

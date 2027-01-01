@@ -1,6 +1,8 @@
-export const DEFAULT_PALETTE = "aurora";
+export const DEFAULT_PALETTE = "stock";
 export const PALETTES = [
-  { id: "aurora", name: "Aurora", swatch: ["#2dd4a0", "#3b82f6", "#8b5cf6"], from: "#12a880", via: "#3b82f6", to: "#8b5cf6", deep: "#1f2a6b", ink: "#4649d1", btn: "#4f52e0", accent: "#6366f1", chart: "#4f7df3",
+  { id: "stock", name: "Stock", swatch: ["#0d8a6a", "#35c397", "#98ecd1"], from: "#0d8a6a", via: "#0d8a6a", to: "#35c397", deep: "#0a4336", ink: "#0a6f55", btn: "#0b7a5e", accent: "#0d8a6a", chart: "#0d8a6a", glow: "#74e2bf",
+    create: "linear-gradient(90deg, #0a6f55, #0d8a6a 52%, #35c397)", logo: ["#0d8a6a", "#0a6f55", "#0a4336"], dark: { accent: "#35c397", ink: "#57d6ae", btn: "#0f7f62", chart: "#35c397", deep: "#e9fbf5", glow: "#98ecd1", word: "#35c397" } },
+  { id: "aurora", group: "gradient", name: "Aurora", swatch: ["#2dd4a0", "#3b82f6", "#8b5cf6"], from: "#12a880", via: "#3b82f6", to: "#8b5cf6", deep: "#1f2a6b", ink: "#4649d1", btn: "#4f52e0", accent: "#6366f1", chart: "#4f7df3",
     create: "linear-gradient(90deg, #0a8465 0%, #2b69de 52%, #7a4be6 100%)", text: "linear-gradient(95deg, #0a9a77, #2f74ec 48%, #8250ea)", logo: ["#4f63ee", "#17b496", "#7c3aed"] },
   { id: "black", group: "solid", name: "Black", swatch: ["#000000"], from: "#000000", via: "#000000", to: "#000000", deep: "#000000", ink: "#000000", chart: "#404040", logo: ["#000000", "#000000", "#000000"] },
   { id: "periwinkle", group: "solid", name: "Periwinkle", swatch: ["#6d74b5"], from: "#6970af", via: "#6970af", to: "#6970af", deep: "#575d92", ink: "#575d92", chart: "#6d74b5", logo: ["#6d74b5", "#4b507f", "#262944"] },

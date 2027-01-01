@@ -27,9 +27,9 @@ function start(canvas, get) {
     const R = 2 * Math.max(w, h), m = Math.ceil(R / (2 * W)) + N; g.beginPath();
     for (let i = -m; i <= m; i += 1) { const c = i * 2 * H + H * (N % 2 ? 1 : 0); g.moveTo(-R, c - R / 2); g.lineTo(R, c + R / 2); g.moveTo(-R, c + R / 2); g.lineTo(R, c - R / 2); }
     const fade = g.createRadialGradient(0, 0, 60, 0, 0, Math.max(w, h) * 0.6); fade.addColorStop(0, 'rgba(255,255,255,0.13)'); fade.addColorStop(1, 'rgba(255,255,255,0)'); g.strokeStyle = fade; g.lineWidth = 1; g.stroke();
-    g.save(); g.scale(1, 0.5); const glow = g.createRadialGradient(0, 0, 0, 0, 0, N * W * 1.75); glow.addColorStop(0, `rgba(96,132,255,${0.2 + 0.0032 * pct})`); glow.addColorStop(1, 'rgba(96,132,255,0)'); g.fillStyle = glow; g.beginPath(); g.arc(0, 0, N * W * 1.75, 0, 7); g.fill(); g.restore();
-    g.fillStyle = 'rgba(10,14,48,0.5)'; g.beginPath(); g.moveTo(0, -N * H); g.lineTo(N * W, 0); g.lineTo(0, N * H); g.lineTo(-N * W, 0); g.closePath(); g.fill();
-    g.strokeStyle = `rgba(190,205,255,${0.34 * (1 - pct / 130)})`; g.setLineDash([5, 6]); block(0, TALL); g.stroke(); g.beginPath(); g.moveTo(-N * W, -TALL); g.lineTo(0, -TALL + N * H); g.lineTo(N * W, -TALL); g.moveTo(0, -TALL + N * H); g.lineTo(0, N * H); g.stroke(); g.setLineDash([]);
+    g.save(); g.scale(1, 0.5); const glow = g.createRadialGradient(0, 0, 0, 0, 0, N * W * 1.75); glow.addColorStop(0, `rgba(72,210,165,${0.2 + 0.0032 * pct})`); glow.addColorStop(1, 'rgba(72,210,165,0)'); g.fillStyle = glow; g.beginPath(); g.arc(0, 0, N * W * 1.75, 0, 7); g.fill(); g.restore();
+    g.fillStyle = 'rgba(4,28,23,0.5)'; g.beginPath(); g.moveTo(0, -N * H); g.lineTo(N * W, 0); g.lineTo(0, N * H); g.lineTo(-N * W, 0); g.closePath(); g.fill();
+    g.strokeStyle = `rgba(190,245,225,${0.34 * (1 - pct / 130)})`; g.setLineDash([5, 6]); block(0, TALL); g.stroke(); g.beginPath(); g.moveTo(-N * W, -TALL); g.lineTo(0, -TALL + N * H); g.lineTo(N * W, -TALL); g.moveTo(0, -TALL + N * H); g.lineTo(0, N * H); g.stroke(); g.setLineDash([]);
 
     const cheer = full && !still ? (now - full) / 1000 : -1;
     for (let i = 0; i < at.length; i += 1) {

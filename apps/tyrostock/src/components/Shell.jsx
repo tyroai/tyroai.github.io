@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { HELP, NAV, PAGES } from '../data/nav';
 import { suggest } from '../lib/filters';
 import { fN } from '../lib/format';
+import { keys } from '../lib/keys';
 import { dmy } from '../lib/status';
 import { useStatus } from '../lib/statusStore';
 import { useStock } from '../lib/store';
@@ -76,11 +77,11 @@ function Search({ go }) {
   let n = -1;
   const row = (x, body) => { n += 1; const i = n; return <button key={`${x.k || 'p'}-${x.v || x.page}`} type="button" role="option" tabIndex={-1} aria-selected={at === i} data-at={at === i ? '' : undefined} className="ts-pop-item" onPointerEnter={() => setAt(i)} onClick={() => run(x)}>{body}</button>; };
   return (
-    <div className="ts-searchbox" ref={box} role="search">
+    <div className="ts-searchbox" ref={box} role="search" onBlur={(e) => { if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) setOpen(false); }}>
       <div className="ts-search" data-on={search ? '' : undefined}>
         <Icon name="search" size={16} />
-        <input ref={input} type="text" value={search} role="combobox" aria-expanded={open} aria-controls="ts-found" aria-keyshortcuts="Control+K" aria-label="Ara" placeholder="Ürün, tesis, sorumlu ara" onFocus={() => setOpen(true)} onChange={(e) => { setSearch(e.target.value); setOpen(true); }} onKeyDown={onKey} />
-        {search ? <button type="button" className="tc-field-x" aria-label="Aramayı temizle" onClick={() => { setSearch(''); input.current?.focus(); }}><Icon name="close" size={14} /></button> : <kbd>Ctrl K</kbd>}
+        <input ref={input} type="text" value={search} role="combobox" aria-expanded={open} aria-controls="ts-found" aria-keyshortcuts="Meta+K Control+K" aria-label="Ara" placeholder="Ürün, tesis, sorumlu ara" onFocus={() => setOpen(true)} onChange={(e) => { setSearch(e.target.value); setOpen(true); }} onKeyDown={onKey} />
+        {search ? <button type="button" className="tc-field-x" aria-label="Aramayı temizle" onClick={() => { setSearch(''); input.current?.focus(); }}><Icon name="close" size={14} /></button> : <kbd>{keys('K')}</kbd>}
       </div>
       {open && (
         <div className="ts-pop ts-found" id="ts-found" role="listbox" aria-label="Arama sonuçları">
@@ -98,7 +99,7 @@ export function Header({ page, go, rail, compact, open, onToggle }) {
   const { rows, gRows, erp, jobs } = useStock(), { run } = useStatus(), status = page.area === 'status';
   return (
     <header className="ts-header">
-      <button type="button" className="ts-iconbtn" aria-controls="ts-sidebar" aria-expanded={compact ? open : !rail} aria-label="Kenar çubuğunu aç ya da kapat" title="Kenar çubuğu" onClick={onToggle}><Icon name="sidebar" size={20} /></button>
+      <button type="button" className="ts-iconbtn" aria-controls="ts-sidebar" aria-expanded={compact ? open : !rail} aria-label="Kenar çubuğunu aç ya da kapat" aria-keyshortcuts="Meta+B Control+B" title={`Kenar çubuğu (${keys('B')})`} onClick={onToggle}><Icon name="sidebar" size={20} /></button>
       <span className="ts-vline" aria-hidden="true" />
       <div className="ts-crumbs"><button type="button" translate="no" className="ts-crumb-root" onClick={() => go('home')}>tyro Stock</button>{page.group && <><i aria-hidden="true">›</i><span className="ts-crumb-mid">{page.group}</span></>}{page.parent && <><i aria-hidden="true">›</i><span className="ts-crumb-mid">{page.parent}</span></>}<i aria-hidden="true">›</i><b>{page.label}</b></div>
       <span className="ts-grow" />

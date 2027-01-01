@@ -1,13 +1,16 @@
 import { useSyncExternalStore } from 'react';
 import { DEFAULT_PALETTE, PALETTES, paletteOf } from '../data/palettes';
+import { isDark, onTheme } from './theme';
+import { rgbOf, tones } from './tones';
 
-const KEY = 'tyrostock.prefs.v1';
+const KEY = 'tyrostock.prefs.v2', OLD = 'tyrostock.prefs.v1';
 const DEFAULTS = { accent: DEFAULT_PALETTE, sidebarHidden: false, pageSize: 100, columns: {} };
 export const PAGE_SIZES = [25, 50, 100, 250, 500];
 
 const read = () => {
   try {
-    const p = { ...DEFAULTS, ...JSON.parse(localStorage.getItem(KEY) || '{}') };
+    const { accent, ...old } = JSON.parse(localStorage.getItem(OLD) || '{}');
+    const p = { ...DEFAULTS, ...old, ...(accent && accent !== 'aurora' && { accent }), ...JSON.parse(localStorage.getItem(KEY) || '{}') };
     if (!PALETTES.some((x) => x.id === p.accent)) p.accent = DEFAULT_PALETTE;
     if (!PAGE_SIZES.includes(p.pageSize)) p.pageSize = DEFAULTS.pageSize;
     if (!p.columns || typeof p.columns !== 'object' || Array.isArray(p.columns)) p.columns = {};
@@ -18,28 +21,18 @@ let state = read();
 let pinned = false;
 const subs = new Set();
 
-const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)).join(' ');
-const light = (c) => { const [r, g, b] = c.map((v) => (v / 255 <= 0.03928 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4)); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
-const readable = (h, toward) => {
-  const a = rgb(h).split(' ').map(Number), d = Array.isArray(toward) ? toward : rgb(toward).split(' ').map(Number); let c = a;
-  for (let t = 0.05; 1.05 / (light(c) + 0.05) < 2.9 && t <= 1; t += 0.05) c = a.map((v, i) => Math.round(v + (d[i] - v) * t));
-  return c;
-};
 function applyPalette(id) {
-  const p = paletteOf(id), root = document.documentElement, accent = p.accent || p.ink, mid = readable(p.via, p.deep), css = (c) => `rgb(${c.join(' ')})`;
+  const p = paletteOf(id), root = document.documentElement, t = tones(p, isDark());
   root.dataset.palette = p.id;
   const set = {
-    '--tc-accent': accent, '--tc-accent-rgb': rgb(accent), '--tc-accent-ink': p.ink, '--tc-accent-btn': p.btn || p.ink, '--tc-chart': p.chart, '--tc-deep': p.deep,
-    '--ts-from': p.from, '--ts-via': p.via, '--ts-to': p.to,
-    '--tc-create': p.create || `linear-gradient(180deg, rgb(255 255 255 / 0.22) 0%, rgb(255 255 255 / 0.04) 46%, transparent 52%), linear-gradient(90deg, ${p.from}, ${p.via}, ${p.to})`,
-    '--tc-text-grad': p.text || `linear-gradient(95deg, ${p.deep}, ${p.ink})`,
-    '--logo-w1': css(readable(p.from, mid)), '--logo-w2': css(mid), '--logo-w3': css(readable(p.to, mid)),
-    '--logo-tone': p.logo[0], '--logo-deep': p.logo[1], '--logo-curve': p.logo[2],
+    '--tc-accent': t.accent, '--tc-accent-rgb': rgbOf(t.accent), '--tc-accent-ink': t.ink, '--tc-accent-btn': t.btn, '--tc-chart': t.chart, '--tc-deep': t.deep, '--tc-glow': t.glow,
+    '--ts-from': p.from, '--ts-via': p.via, '--ts-to': p.to, '--logo-w1': t.word,
   };
   for (const [k, v] of Object.entries(set)) root.style.setProperty(k, v);
 }
 const apply = () => applyPalette(pinned ? DEFAULT_PALETTE : state.accent);
 apply();
+onTheme(apply);
 
 export const getPrefs = () => state;
 export function setPrefs(patch) {

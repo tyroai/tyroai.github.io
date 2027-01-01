@@ -20,7 +20,7 @@ const LEVELS = { product: [PRODUCT, DEPOT, BATCH], depot: [['sid', 'siteName', '
 const VIEWS = [['product', 'Ürün'], ['depot', 'Depo'], ['trader', 'Ürün sorumlusu'], ['company', 'Şirket'], ['flat', 'Düz liste']];
 const COLS = [
   ['co', 'Şirket', 8], ['item', 'Madde kodu', 12], ['name', 'Ürün adı', 34], ['q', 'Miktar', 16, 'qty'], ['unit', 'Birim', 7],
-  ['vend', 'Satıcı hesabı', 12], ['vendName', 'Satıcı adı', 36], ['term', 'Teslimat koşulu', 26], ['mode', 'Teslimat şekli', 14], ['traderName', 'Trader adı', 20],
+  ['vend', 'Satıcı hesabı', 12], ['vendName', 'Satıcı adı', 36], ['term', 'Teslimat koşulu', 26], ['mode', 'Teslimat şekli', 14], ['traderName', 'Ürün sorumlusu', 20],
   ['color', 'Menşe', 8], ['pack', 'Ambalaj tipi', 14], ['size', 'Gümrük durumu', 14], ['siteName', 'Tesis adı', 26], ['depotName', 'Ambar adı', 30], ['batch', 'Parti', 22], ['proj', 'Proje', 14],
   ['freight', 'Tahmini Nakliye Birim Fiyatı (USD)', 18, 'usd'], ['insurance', 'Tahmini Sigorta Birim Fiyatı (USD)', 18, 'usd'],
   ['buy', 'Satınalma Birim Fiyat (şirket para birimi)', 18, 'unit'], ['buyR', 'Satınalma Birim Fiyat (raporlama para birimi)', 18, 'unit'], ['first', 'Grup içi satınalma birim fiyatı', 18, 'unit'], ['firstUnit', 'Grup içi fiyatın para birimi ve ölçüsü', 14],

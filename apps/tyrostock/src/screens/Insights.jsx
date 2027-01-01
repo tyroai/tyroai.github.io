@@ -38,14 +38,14 @@ export function Insights() {
       </div>
       <section className="cd-sum cd-strip" aria-label="Eski stok">
         <dl>
-          <div data-act=""><dt><i style={{ background: '#7c1530' }} />365 günden eski</dt><dd><button type="button" disabled={!I.critQty} onClick={() => show({ type: 'critical' })}><b>{fmtTon(I.critQty)}</b></button><small>${fmt(I.critVal)}, stoğun {pct(I.critPct)} kadarı</small></dd></div>
-          <div><dt><i style={{ background: '#cf3a3a' }} />180 günden eski</dt><dd><b>{fmtTon(I.qty180)}</b><small>stoğun {pct(I.pct180)} kadarı</small></dd></div>
+          <div data-act=""><dt><i style={{ background: 'var(--age-6, #7c1530)' }} />365 günden eski</dt><dd><button type="button" disabled={!I.critQty} onClick={() => show({ type: 'critical' })}><b>{fmtTon(I.critQty)}</b></button><small>${fmt(I.critVal)}, stoğun {pct(I.critPct)} kadarı</small></dd></div>
+          <div><dt><i style={{ background: 'var(--age-5, #cf3a3a)' }} />180 günden eski</dt><dd><b>{fmtTon(I.qty180)}</b><small>stoğun {pct(I.pct180)} kadarı</small></dd></div>
           {I.types.map((t) => <div key={t.k}><dt><i style={{ background: t.c }} />{t.l}</dt><dd><b>{fN(t.count)} tesis</b><small>{fmtTon(t.q)}, ort. {t.a} gün</small></dd></div>)}
         </dl>
       </section>
       <Card flush title="Şirketlerin stok yaşı" info="Koyu hücre, o yaş aralığında daha çok stok demektir. Bütün hücreler aynı ölçeği kullanır." note={`değere göre ilk ${heat.length} şirket`}>
         <div className="sx-tablewrap"><table className="cd-table in-heat"><thead><tr><th>Şirket</th>{BK.map((b) => <th key={b.k} data-mid=""><i style={{ background: b.c }} />{b.k}</th>)}<th data-num="">Toplam</th><th data-num="">Ort. yaş</th></tr></thead>
-          <tbody>{heat.map((c) => <tr key={c.n}><th scope="row"><button type="button" className="tc-link" title={c.n} onClick={() => show({ type: 'company', name: c.n })}>{c.n}</button></th>{BK.map((b) => { const v = c.ag[b.k], x = Math.sqrt(v / maxCell); return <td key={b.k} data-mid=""><span style={v ? { background: `color-mix(in srgb, var(--tc-chart) ${Math.round(8 + x * 44)}%, #fff)` } : undefined} data-tip={v ? `${c.n}\n${b.k} gün · ${fmtTon(v)} · ${pct((v / c.q) * 100)}` : undefined}>{v ? fmtTon(v) : '–'}</span></td>; })}<td data-num=""><b>{fmtTon(c.q)}</b></td><td data-num=""><Age d={c.a} /></td></tr>)}</tbody></table></div>
+          <tbody>{heat.map((c) => <tr key={c.n}><th scope="row"><button type="button" className="tc-link" title={c.n} onClick={() => show({ type: 'company', name: c.n })}>{c.n}</button></th>{BK.map((b) => { const v = c.ag[b.k], x = Math.sqrt(v / maxCell); return <td key={b.k} data-mid=""><span style={v ? { background: `color-mix(in srgb, var(--tc-chart) ${Math.round(8 + x * 44)}%, var(--d-card, #fff))` } : undefined} data-tip={v ? `${c.n}\n${b.k} gün · ${fmtTon(v)} · ${pct((v / c.q) * 100)}` : undefined}>{v ? fmtTon(v) : '–'}</span></td>; })}<td data-num=""><b>{fmtTon(c.q)}</b></td><td data-num=""><Age d={c.a} /></td></tr>)}</tbody></table></div>
       </Card>
       <div className="cd-grid">
         <Card title="Tesisler" note="değere göre ilk 12">

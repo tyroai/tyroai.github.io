@@ -1,6 +1,8 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { PALETTES, paletteOf } from '../data/palettes';
 import { setPrefs, usePrefs } from '../lib/prefs';
+import { setTheme, useTheme } from '../lib/theme';
+import { Avatar } from './Avatar';
 import { Icon } from './Icons';
 
 const Check = ({ on }) => <span aria-hidden="true" className="ts-pop-check">{on && <Icon name="check" size={16} />}</span>;
@@ -17,7 +19,7 @@ function PaletteOptions() {
   return (
     <div translate="no">
       {PALETTES.filter((p) => !p.group).map(row)}
-      {['solid', 'gradient'].map((g) => <div key={g} role="group" aria-label={g}><hr /><div lang="en" className="ts-pop-label">{g}</div>{PALETTES.filter((p) => p.group === g).map(row)}</div>)}
+      {[['solid', 'Düz'], ['gradient', 'Geçişli']].map(([g, l]) => <div key={g} role="group" aria-label={l}><hr /><div className="ts-pop-label">{l}</div>{PALETTES.filter((p) => p.group === g).map(row)}</div>)}
     </div>
   );
 }
@@ -32,11 +34,9 @@ function Flyout({ anchor, label, children }) {
   return <div ref={ref} role="menu" aria-label={label} className="ts-pop ts-pop-sub">{children}</div>;
 }
 
-export const initialsOf = (name) => (name || '').split(/\s+/).filter(Boolean).map((x) => x[0]).join('').slice(0, 2).toLocaleUpperCase('tr');
-
 export function UserMenu({ rail, compact, user, onProfile, onSettings, onLogout, closeNav }) {
   const [open, setOpen] = useState(false), [sub, setSub] = useState(false);
-  const palette = paletteOf(usePrefs().accent);
+  const palette = paletteOf(usePrefs().accent), dark = useTheme() === 'dark';
   const ref = useRef(null), button = useRef(null), row = useRef(null);
   const close = (focus) => { setOpen(false); setSub(false); if (focus) button.current?.focus(); };
   const closeSub = () => { setSub(false); requestAnimationFrame(() => ref.current?.querySelector('[data-sub]')?.focus()); };
@@ -62,21 +62,21 @@ export function UserMenu({ rail, compact, user, onProfile, onSettings, onLogout,
     items[e.key === 'Home' ? 0 : e.key === 'End' ? items.length - 1 : e.key === 'ArrowDown' ? (at + 1) % items.length : (at <= 0 ? items.length : at) - 1]?.focus();
   };
 
-  const avatar = <span className="ts-avatar" aria-hidden="true">{initialsOf(user.name)}</span>;
+  const avatar = <Avatar user={user} />;
   const item = (icon, label, fn) => <button type="button" role="menuitem" className="ts-pop-item" onPointerEnter={compact ? undefined : () => setSub(false)} onClick={() => { close(true); closeNav(); fn(); }}><Icon name={icon} size={16} /><span className="ts-label">{label}</span></button>;
 
   return (
     <div className="ts-user" ref={ref} onKeyDown={onKey}>
-      <button type="button" ref={button} className="ts-user-btn" aria-haspopup="menu" aria-expanded={open} aria-label={`${user.name} — hesap menüsü`} title={rail ? user.name : undefined}
+      <button type="button" ref={button} className="ts-user-btn" aria-haspopup="menu" aria-expanded={open} aria-label={`${user.name}, hesap menüsü`} title={rail ? user.name : undefined}
         onClick={(e) => { if (open) { close(false); return; } setOpen(true); if (e.detail === 0) focusFirst('.ts-pop-user'); }}>
         {avatar}
-        {!rail && <span className="ts-user-text"><b translate="no">{user.name}</b><small translate="no">{user.email || user.role}</small></span>}
+        {!rail && <span className="ts-user-text"><b translate="no">{user.name}</b><small>{user.role || user.email}</small></span>}
         {!rail && <svg className="ts-unfold" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M8 9l4-4 4 4M8 15l4 4 4-4" /></svg>}
       </button>
       {open && (
         <div className="ts-pop ts-pop-user" role="menu" aria-label="Hesap">
           {compact && sub ? (
-            <><button type="button" className="ts-pop-item ts-pop-back" onClick={closeSub}><Chev /><b className="ts-label">Tema</b></button><hr /><PaletteOptions /></>
+            <><button type="button" className="ts-pop-item ts-pop-back" onClick={closeSub}><Chev /><b className="ts-label">Renk</b></button><hr /><PaletteOptions /></>
           ) : (
             <>
               <div className="ts-pop-head">{avatar}<div><b translate="no">{user.name}</b>{user.email && <small translate="no">{user.email}</small>}</div></div>
@@ -84,13 +84,14 @@ export function UserMenu({ rail, compact, user, onProfile, onSettings, onLogout,
               {item('user', 'Profilim', onProfile)}
               {item('gear', 'Ayarlar', onSettings)}
               <hr />
+              {item(dark ? 'sun' : 'moon', dark ? 'Aydınlık tema' : 'Koyu tema', () => setTheme(dark ? 'light' : 'dark'))}
               <button type="button" role="menuitem" className="ts-pop-item" data-sub="" aria-haspopup="menu" aria-expanded={sub} onPointerEnter={compact ? undefined : (e) => openSub(e.currentTarget)} onClick={(e) => openSub(e.currentTarget, e.detail === 0)}>
-                <Icon name="palette" size={16} /><span className="ts-label">Tema</span><PaletteSwatch colors={palette.swatch} /><Chev />
+                <Icon name="palette" size={16} /><span className="ts-label">Renk</span><PaletteSwatch colors={palette.swatch} /><Chev />
               </button>
               {onLogout && <><hr />{item('logout', 'Çıkış yap', onLogout)}</>}
             </>
           )}
-          {!compact && sub && <Flyout anchor={row} label="Tema"><PaletteOptions /></Flyout>}
+          {!compact && sub && <Flyout anchor={row} label="Renk"><PaletteOptions /></Flyout>}
         </div>
       )}
     </div>

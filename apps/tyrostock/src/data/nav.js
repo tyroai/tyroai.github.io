@@ -2,7 +2,7 @@ export const NAV = [
   { key: 'aging', label: 'Stok Yaşlandırma', items: [
     { id: 'home', label: 'Yaşlandırma', icon: 'home' },
     { id: 'risk', label: 'Risk Radarı', icon: 'radar' },
-    { id: 'insights', label: 'AI | İçgörüler', icon: 'idea' },
+    { id: 'insights', label: 'İçgörüler', icon: 'idea' },
     { key: 'data', label: 'Veriler', icon: 'database', items: [
       { id: 'erp', label: 'ERP Veriler', short: 'ERP', icon: 'table' },
       { id: 'raw', label: 'Ham Veriler', short: 'Ham', icon: 'raw' },

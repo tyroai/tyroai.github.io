@@ -42,7 +42,7 @@ export function TrendPanel({ metric, onClose, onPct }) {
         <Info>Her ay için ilk haftanın raporu alınır; son ay için en güncel rapor kullanılır. Veri Ocak 2025'te başlar.</Info>
       </div>
       {query.trim() && <p className="sx-hint"><Icon name="alert" size={15} />Arama eğilime ERP'de uygulanır; sorumlu, şirket grubu ya da proje kimliğiyle yapılan arama orada sonuç vermez.</p>}
-      {trader && <p className="sx-hint"><Icon name="alert" size={15} />Ürün sorumlusu filtresi eğilime uygulanamıyor; aşağıdaki değerler bütün traderları kapsar.</p>}
+      {trader && <p className="sx-hint"><Icon name="alert" size={15} />Ürün sorumlusu filtresi eğilime uygulanamıyor; aşağıdaki değerler bütün sorumluları kapsar.</p>}
       {state.loading ? <div className="sx-loading" role="status"><i /><i /><i /><i /><i /><i /><span className="tc-sr-only">Eğilim yükleniyor</span></div>
         : state.error === 'signin' ? <Empty icon="user" title="Eğilim için giriş gerekir">Geçmiş raporlar ERP'den okunur; Microsoft hesabıyla girince burada görünür.</Empty>
           : state.error ? <Empty icon="alert" title="Eğilim alınamadı">{state.error}<br /><Btn size="sm" icon="refresh" onClick={() => setTick(tick + 1)}>Yeniden dene</Btn></Empty>

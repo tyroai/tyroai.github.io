@@ -8,6 +8,7 @@ import './styles/screens.css';
 import './styles/map.css';
 import './styles/status.css';
 import './styles/login.css';
+import './styles/family.css';
 import App from './App.jsx';
 import { Copyright, Lockup } from './screens/Login';
 

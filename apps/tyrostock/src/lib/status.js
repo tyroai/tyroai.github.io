@@ -67,8 +67,8 @@ export function summary(rows) {
 }
 
 export const DENSITY = [
-  { min: 0.2, l: '%20 ve üzeri', c: '#c2571a', ink: '#fff' }, { min: 0.1, l: '%10 – %20', c: '#f0b48a', ink: '#3b1d08' }, { min: 0.05, l: '%5 – %10', c: '#d3d8de', ink: '#17191d' },
-  { min: 0.01, l: '%1 – %5', c: '#8fb8ec', ink: '#10233f' }, { min: -Infinity, l: "%1'in altı", c: '#1f5fc4', ink: '#fff' },
+  { min: 0.2, l: '%20 ve üzeri', c: 'var(--dens-0, #c2571a)', ink: 'var(--dens-ink-0, #fff)' }, { min: 0.1, l: '%10 – %20', c: 'var(--dens-1, #f0b48a)', ink: 'var(--dens-ink-1, #3b1d08)' }, { min: 0.05, l: '%5 – %10', c: 'var(--dens-2, #d3d8de)', ink: 'var(--dens-ink-2, #17191d)' },
+  { min: 0.01, l: '%1 – %5', c: 'var(--dens-3, #8fb8ec)', ink: 'var(--dens-ink-3, #10233f)' }, { min: -Infinity, l: "%1'in altı", c: 'var(--dens-4, #1f5fc4)', ink: 'var(--dens-ink-4, #fff)' },
 ];
 export const densityOf = (q, total) => DENSITY.find((d) => (total > 0 ? q / total : 0) >= d.min);
 
