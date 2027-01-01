@@ -28,14 +28,9 @@ function studio(renderer, dark) {
   pm.dispose(); s.traverse((o) => { o.geometry?.dispose(); o.material?.dispose() })
   return t
 }
-/** Lambanın masadaki lekesi: renk hep tam beyaz, yalnız saydamlık değişir (tuvalde çizilen yarı saydam beyaz WebKit'te renkli beneğe dönüyor) */
 /** Alfa lekesi. Tuvalden okunmaz: Safari gizli pencerede tuval okumalarına parmak izi gürültüsü katar, saydam yerde renkli benek olur. */
 const stain = (w, h, c, f) => { const d = new Uint8Array(w * h * 4); for (let i = 0; i < w * h; i++) { d[i * 4] = d[i * 4 + 1] = d[i * 4 + 2] = c; d[i * 4 + 3] = Math.round(255 * f(i % w, Math.floor(i / w))) } const t = new DataTexture(d, w, h); t.magFilter = t.minFilter = LinearFilter; t.needsUpdate = true; return t }
 const glow = () => stain(256, 256, 255, (x, y) => (Math.cos(Math.min(1, Math.hypot(x - 127.5, y - 127.5) / 127.5) * Math.PI) + 1) / 2)
-  const n = 256, px = new Uint8Array(n * n * 4).fill(255), t = new DataTexture(px, n, n)
-  for (let k = 0; k < n * n; k++) { const d = Math.min(1, Math.hypot((k % n) + 0.5 - n / 2, Math.floor(k / n) + 0.5 - n / 2) / (n / 2)); px[k * 4 + 3] = Math.round(((Math.cos(d * Math.PI) + 1) / 2) * 255) }
-  t.magFilter = t.minFilter = LinearFilter; t.needsUpdate = true; return t
-}
 /** Destenin masaya değdiği yer: kenardan dışa sönen gölge */
 const contact = () => stain(252, 190, 0, (x, y) => { const d = Math.hypot(Math.max(0, Math.abs(x - 125.5) - 86), Math.max(0, Math.abs(y - 94.5) - 55)); return d >= 34 ? 0 : 1 - 0.9865 ** (28 * (1 - (d / 34) ** (1 / 1.5))) })
 /** Yaprağın kesim kenarı: altı gölgede, ortası aydınlık; yüz on sekiz ince çizgi böyle okunur */
