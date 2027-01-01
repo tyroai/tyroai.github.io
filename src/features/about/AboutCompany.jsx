@@ -67,7 +67,7 @@ export function AboutCompany({ company, isDark, textDir }) {
                   <dt className={cn("mt-1.5 text-[0.8125rem] leading-snug", sub)}>
                     {t(`about.fact.${f.id}`)}
                   </dt>
-                  <dd className="bg-gradient-to-r from-brand-from via-brand-via to-brand-to bg-clip-text text-[1.75rem] font-semibold leading-none tracking-[-0.02em] text-transparent">
+                  <dd className="bg-gradient-to-r from-brand-from via-brand-via to-brand-to dark:from-white dark:via-[#ded3ff] dark:to-[#b79cff] bg-clip-text text-[1.75rem] font-semibold leading-none tracking-[-0.02em] text-transparent">
                     {f.value}
                   </dd>
                 </div>

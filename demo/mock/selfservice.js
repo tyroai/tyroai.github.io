@@ -11,6 +11,7 @@ import {
   advances,
   allowanceRow,
   expenses,
+  hiredOn,
   newLeaveId,
   ownLeaves,
   peerLeaves,
@@ -274,7 +275,7 @@ function state(ctx) {
       { delegator: REPORTS[4].mail, adUser: userOf(REPORTS[4].mail), from: dvDate(day(-200)), to: dvDate(day(-30)) },
     ],
     roster: roster(now),
-    employment: [{ personnel: MY_PN, company: COMPANY, start: since ?? "2022-03-14T00:00:00Z" }],
+    employment: [{ personnel: MY_PN, company: COMPANY, start: since }],
     tickets: new Map(),
     expenseOwner: new Map(),
     // Bu oturumda onaya giden kayıtlar: kayıt → an.
@@ -347,7 +348,7 @@ function readRecord(s, query) {
 
 // Geri dönen kendi masrafım yeniden gönderilince (ya da geri çekilince) listemde de durumu değişir.
 const AFTER_RETURN = {
-  Resubmit: { status: 200000001, statusLabel: "Pending approval" },
+  Resubmit: { status: 200000001, statusLabel: "Onay bekliyor" },
   Recall: { status: 200000000, statusLabel: "Not submitted" },
 }
 function actApproval(s, ctx, input) {
@@ -466,16 +467,15 @@ function hrRowOf(p, now) {
   const rnd = seeded(`hr-${p.mail}`)
   const today = startOfDay(now)
   const birth = addDays(today, 40 + Math.floor(rnd() * 280))
-  const since = addDays(today, 30 + Math.floor(rnd() * 300))
   return {
     mserp_name: p.displayName.toLocaleUpperCase("tr"),
     mserp_mail: p.mail,
     mserp_personnelnumber: personnelOf(p),
-    mserp_companyinfodataarea: COMPANY,
+    mserp_companyinfodataarea: p.companyId ?? COMPANY,
     mserp_companyname: p.companyName,
     mserp_positiondescription: p.jobTitle,
     mserp_birthdate: `${1980 + Math.floor(rnd() * 16)}-${ymd(birth).slice(5)}T00:00:00Z`,
-    mserp_senioritydate: `${today.getFullYear() - 1 - Math.floor(rnd() * 8)}-${ymd(since).slice(5)}T00:00:00Z`,
+    mserp_senioritydate: `${hiredOn(p, now)}T00:00:00Z`,
   }
 }
 
@@ -604,7 +604,7 @@ function writeAdvance(s, body) {
     currency,
     note: "İş avansı talep ediyorum.",
     status: 200000001,
-    statusLabel: "Pending approval",
+    statusLabel: "Onay bekliyor",
     paymentMode: payment,
     paymentModeLabel: payment === 200000001 ? "Case" : "Bank",
     undocumented,
@@ -677,7 +677,7 @@ function writeExpenseStep(s, op, body, via) {
       })
   } else if (op === "expense-workflow") {
     const head = s.headers[number]
-    if (head) Object.assign(head, { status: 200000001, statusLabel: "Pending approval" })
+    if (head) Object.assign(head, { status: 200000001, statusLabel: "Onay bekliyor" })
   } else {
     const kind = text(body.kind)
     const base64 = String(body.base64 ?? "")

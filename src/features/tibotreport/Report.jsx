@@ -23,7 +23,7 @@ import { TopicsTab } from "./tabs/TopicsTab"
 import { ContextBar } from "./tools/ContextBar"
 import { FilterPanel } from "./tools/FilterPanel"
 import { PageTools } from "./tools/PageTools"
-import { APP, TAB_NAMES } from "./sections"
+import { APP_NAME, TAB_NAMES } from "./sections"
 import { useReportModel } from "./useReportModel"
 import { useReportView } from "./useReportView"
 
@@ -92,7 +92,7 @@ export function Report({ doc, refresh, problem }) {
   const title = t(`tibotReport.tab.${tab}`)
   useEffect(() => {
     const before = document.title
-    document.title = `${title} · ${APP}`
+    document.title = `${title} · ${APP_NAME}`
     return () => {
       document.title = before
     }
@@ -116,7 +116,7 @@ export function Report({ doc, refresh, problem }) {
         className="trp-head"
         eyebrow={
           <>
-            <span className="trp-app">{APP}</span>
+            <span className="trp-app">{APP_NAME}</span>
             <span>· {t("tibotReport.eyebrow")}</span>
           </>
         }

@@ -1,19 +1,20 @@
 // Uygulama kataloğu (Dataverse `tyro_launcherapps` karşılığı): asistanlar, AI uygulamaları, iş
 // uygulamaları. Asistanlar her sette aynı iki tanedir (+ sektör eklemeleri); uygulamalar sektöre göre gelir.
+import { tyroApp } from "../src/tyro-brand/tyroApps.js"
 import { PERSONA } from "./persona.js"
 
 export const TYPE = { agent: 100000000, ai: 100000001, business: 100000002 }
 
 const BASE_AGENTS = [
   {
-    name: "tyroOffice",
+    name: "tyro Office",
     type: "agent",
     description: "İzin, masraf, takvim ve günlük işlerin için kurumsal asistan.",
     agentId: "demo_tyroOffice",
     icon: "Robot01Icon",
   },
   {
-    name: "tyroSales",
+    name: "tyro Sales",
     type: "agent",
     description: "Satış hedefi, fırsat ve müşteri sorularını yanıtlar.",
     agentId: "demo_tyroSales",
@@ -26,18 +27,22 @@ const BASE_BUSINESS = [
   { name: "Teams", type: "business", description: "Toplantı ve sohbet", url: "https://teams.microsoft.com", icon: "Office365Icon" },
 ]
 
-// AI çözümleri: her veri setinde aynı yedi ürün. Her biri aynı sitede kendi yolunda çalışan demo
-// uygulaması (`apps/<kimlik>`; Project ve Ticket ana uygulamanın içinde). Kart "… bağlanılıyor" geçişiyle açar.
+// AI çözümleri: her veri setinde aynı yedi ürün. Her biri aynı sitede kendi yolunda çalışan demo uygulaması
+// (`apps/<kimlik>`; Ticket ana uygulamanın içinde). Adres ve ipucu tek kaynaktan: uygulama menüsünün listesi
+// (`tyro-brand/tyroApps.js`). Sıra, anasayfadaki vitrinin yerleşimidir (`features/dashboard/vitrin`).
 const SITE = "https://tyroai.github.io"
 const AI_SOLUTIONS = [
-  { name: "tyroForecast", type: "ai", description: "Trader bazlı satış tahmini, senaryo simülasyonu ve bütçe planı.", url: `${SITE}/tyroforecast/`, icon: "AnalyticsUpIcon" },
-  { name: "tyroStock", type: "ai", description: "Stok yaşlandırma, depo devir hızı ve stok riski uyarıları.", url: `${SITE}/tyrostock/`, icon: "Package01Icon" },
-  { name: "tyroProject", type: "ai", description: "Proje portföyü: doluluk, ekip kapasitesi ve riskli projeler.", url: `${SITE}/tyroproject/`, icon: "UserGroupIcon" },
-  { name: "tyroFranchise", type: "ai", description: "Bayi ağı: adaylar, yenilemeler, hakediş ve saha denetimi tek yerde.", url: `${SITE}/tyrofranchise/`, icon: "Store01Icon" },
-  { name: "tyroTicket", type: "ai", description: "BT destek taleplerinin yönetici raporu: yük, hız ve kök neden.", url: `${SITE}/tyro-ticket`, icon: "Ticket01Icon" },
-  { name: "tyroSign", type: "ai", description: "Kurumsal e-posta imzası ve dijital kartvizit stüdyosu.", url: `${SITE}/tyrosign/`, icon: "SignatureIcon" },
-  { name: "tyroTrade", type: "ai", description: "Uluslararası ticaret: sefer takibi, dönem performansı ve giderler.", url: `${SITE}/tyrotrade/`, icon: "ShippingTruck01Icon" },
-]
+  ["forecast", "tyro Forecast", "AnalyticsUpIcon"],
+  ["project", "tyro Project", "UserGroupIcon"],
+  ["sign", "tyro Sign", "SignatureIcon"],
+  ["trade", "tyro Trade", "CargoShipIcon"],
+  ["franchise", "tyro Franchise", "Store01Icon"],
+  ["stock", "tyro Stock", "Package01Icon"],
+  ["ticket", "tyro Ticket", "Ticket01Icon"],
+].map(([id, name, icon]) => {
+  const { path, hint } = tyroApp(id)
+  return { name, type: "ai", description: hint, url: SITE + path, icon }
+})
 
 /** Veri setinin kataloğu: sabit asistanlar + sektör asistanları + AI çözümleri + iş uygulamaları. */
 export function buildCatalog(dataset) {

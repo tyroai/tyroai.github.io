@@ -1,10 +1,10 @@
 export const strings = {
   "authz.title": "Yetkiler",
-  "authz.subtitle": "App yetkileri ve yetki talepleri — salt okunur.",
+  "authz.subtitle": "App yetkileri ve yetki talepleri, salt okunur.",
   "authz.gate.pending": "Yetki kontrol ediliyor…",
   "authz.gate.denied": "Bu sayfa yalnızca yöneticilere açık.",
   "authz.gate.unknown":
-    "Yetki sorulamadı — bu bir ret değil. Bağlantı ya da oturum sorunu olabilir; sayfayı yenilemeyi dene.",
+    "Yetki sorulamadı, bu bir ret değil. Bağlantı ya da oturum sorunu olabilir; sayfayı yenilemeyi dene.",
   "authz.reload": "Yenile",
   "authz.search.users": "Kullanıcı ya da uygulama ara",
   "authz.search.requests": "Talep ara",
@@ -33,7 +33,7 @@ export const strings = {
   "authz.col.apps": "Uygulamalar",
   "authz.col.admin": "Yönetici",
   "authz.apps.none": "App atanmamış",
-  "authz.apps.allAdmin": "Tüm uygulamalar — yönetici",
+  "authz.apps.allAdmin": "Tüm uygulamalar, yönetici",
   "authz.apps.adminNote":
     "Yönetici bütün uygulamaları açabilir; uygulama seçmeye gerek yok. Seçim, yöneticilik kaldırılırsa geçerli olur.",
   "authz.new.isAdmin.hint": "Yetkileri yönetir ve bütün uygulamaları açabilir.",
@@ -71,7 +71,7 @@ export const strings = {
   "authz.menu.upn": "Giriş adresini düzelt",
   "authz.admin.make": "Yönetici yap",
   "authz.admin.remove": "Yöneticiliği kaldır",
-  "authz.admin.self": "Kendi yöneticiliğini kaldıramazsın — sayfaya bir daha giremezdin.",
+  "authz.admin.self": "Kendi yöneticiliğini kaldıramazsın, sayfaya bir daha giremezdin.",
   "authz.col.actions": "İşlem",
   "authz.edit": "Düzenle",
   "authz.save": "Kaydet",
@@ -81,7 +81,7 @@ export const strings = {
   "authz.picker.clear": "Hepsini kaldır",
   "authz.picker.empty": "App seç",
   "authz.apps.unknown":
-    "Bu ad katalogda yok — uygulama yeniden adlandırılmış ya da yazım hatalı olabilir; bu hâliyle yetki vermiyor.",
+    "Bu ad katalogda yok, uygulama yeniden adlandırılmış ya da yazım hatalı olabilir; bu hâliyle yetki vermiyor.",
   "authz.req.complete": "Tamamlandı işaretle",
   "authz.req.reopen": "Geri al",
   "authz.req.title": "Yetki talepleri",
@@ -98,11 +98,11 @@ export const strings = {
   "authz.new.title": "Yeni yetki kaydı",
   "authz.new.body": "Bir kişiye, talep açmasını beklemeden peşin yetki verebilirsin.",
   "authz.new.upnHint":
-    "Kişinin GİRİŞ adresi (UPN) — posta adresi farklı olabilir. Yanlış adresle açılan kayıt hata vermez, kişi yalnızca hiçbir şey göremez.",
+    "Kişinin GİRİŞ adresi (UPN), posta adresi farklı olabilir. Yanlış adresle açılan kayıt hata vermez, kişi yalnızca hiçbir şey göremez.",
   "authz.new.duplicate":
     "Bu giriş adresinin zaten bir kaydı var. Yeni kayıt açmak yerine listeden o kaydı düzenle.",
   "authz.new.malformed":
-    "Bir giriş adresi gibi görünmüyor — tek bir @ ve iki yanında birer parça bekleniyor.",
+    "Bir giriş adresi gibi görünmüyor, tek bir @ ve iki yanında birer parça bekleniyor.",
   "authz.new.isAdmin": "Yetkileri yönetebilsin",
   "authz.new.placeholder": "Ad yaz ya da ad.soyad@tyrotech.example",
   "authz.new.hasRecord": "Kaydı var",
@@ -110,20 +110,20 @@ export const strings = {
   "authz.new.save": "Kaydı oluştur",
   "authz.upn.edit": "Giriş adresini düzelt",
   "authz.upn.self":
-    "Kendi giriş adresini değiştiremezsin — kayıt başkasına geçer ve bu sayfaya bir daha giremezsin.",
+    "Kendi giriş adresini değiştiremezsin, kayıt başkasına geçer ve bu sayfaya bir daha giremezsin.",
   "authz.upn.warning":
     "Bu alan kaydın kime ait olduğunu belirler; değiştirmek yetkiyi başka birine taşır.",
   "authz.delete.title": "Yetki kaydı silinsin mi?",
   "authz.delete.body.short": "Bu kaydı silmek geri alınamaz.",
   "authz.delete.lose.apps": "Atanmış uygulama yetkileri gider; kişi hiçbir uygulamayı açamaz.",
   "authz.delete.lose.admin": "Yöneticilik bayrağı da gider.",
-  "authz.delete.keep.requests": "Açtığı talepler kalır — onlar ayrı bir kayıt.",
+  "authz.delete.keep.requests": "Açtığı talepler kalır, onlar ayrı bir kayıt.",
   "authz.req.delete.body.short": "Bu talebi silmek geri alınamaz.",
   "authz.req.delete.lose": "Talep ve üzerindeki notlar tümüyle kaldırılır.",
   "authz.req.delete.approveInstead": "Yetki vermek istiyorsan Sil yerine Onayla kullan.",
   "authz.delete.body":
     "{user} kullanıcısının yetki kaydı ve yöneticilik bayrağı kalıcı olarak silinecek. Açtığı talepler durur; onlar ayrı bir kayıt.",
-  "authz.delete.self": "Kendi kaydını silemezsin — silsen bu sayfaya bir daha giremezsin.",
+  "authz.delete.self": "Kendi kaydını silemezsin, silsen bu sayfaya bir daha giremezsin.",
   "authz.error.duplicate":
     "Bu giriş adresinin zaten bir kaydı var. Yeni kayıt açmak yerine o kaydı düzenle.",
   "authz.req.approve": "Onayla",
@@ -153,7 +153,7 @@ export const strings = {
   "authz.inbox.deleted": "Talep silindi",
   "authz.inbox.noteSaved": "Not kaydedildi",
   "authz.inbox.failed": "İşlem tamamlanamadı",
-  "authz.tradeSync.failed": "tyro yetkisi yazıldı ama tyroTrade yetki tablosu güncellenemedi",
+  "authz.tradeSync.failed": "tyro yetkisi yazıldı ama tyro Trade yetki tablosu güncellenemedi",
   "authz.inbox.writeFailed": "Değişiklik kaydedilmedi. Biraz sonra tekrar dene.",
   "authz.inbox.loadFailed": "Liste yüklenemedi.",
   "authz.inbox.approveUndone": "Onay geri alındı; talep yeniden bekliyor",

@@ -8,6 +8,7 @@ import Tag01Icon from "@hugeicons/core-free-icons/Tag01Icon"
 import UserGroupIcon from "@hugeicons/core-free-icons/UserGroupIcon"
 
 export const APP = "tyroTicket"
+export const APP_NAME = "tyro Ticket"
 
 export const GROUPS = [
   {

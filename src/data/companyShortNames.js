@@ -1,34 +1,34 @@
 export const COMPANY_SHORT_NAMES = {
-  "TYAG": [
-    "TYRO Tarım",
-    "TYRO TARIM ÜRÜNLERİ TİCARET ANONİM ŞİRKETİ"
+  "TYTC": [
+    "TYRO Tech",
+    "TYRO TECH YAZILIM DANIŞMANLIK HİZMETLERİ TİCARET A.Ş."
   ],
-  "TYEN": [
-    "TYRO Enerji",
-    "TYRO ENERJİ ÜRETİM ANONİM ŞİRKETİ"
+  "TYBO": [
+    "TYRO Boya",
+    "TYRO BOYA SANAYİ A.Ş."
   ],
-  "TYHL": [
-    "TYRO Holding",
-    "TYRO HOLDING A.Ş."
+  "TYYK": [
+    "TYRO Yapı",
+    "TYRO YAPI KİMYASALLARI A.Ş."
   ],
-  "TYIN": [
-    "TYRO International",
-    "TYRO INTERNATIONAL FZE"
+  "TYIZ": [
+    "TYRO Yalıtım",
+    "TYRO YALITIM SİSTEMLERİ A.Ş."
   ],
   "TYLJ": [
     "TYRO Lojistik",
-    "TYRO LOJİSTİK VE DEPOLAMA HİZMETLERİ ANONİM ŞİRKETİ"
+    "TYRO LOJİSTİK VE DEPOLAMA A.Ş."
   ],
-  "TYOT": [
-    "TYRO Otomotiv",
-    "TYRO OTOMOTİV VE MAKİNE SANAYİ ANONİM ŞİRKETİ"
+  "TYDZ": [
+    "TYRO Denizcilik",
+    "TYRO DENİZCİLİK VE DIŞ TİCARET A.Ş."
   ],
-  "TYRT": [
-    "TYRO Perakende",
-    "TYRO PERAKENDE GIDA ÜRÜNLERİ SANAYİ VE TİCARET A.Ş."
+  "TYEN": [
+    "TYRO Enerji",
+    "TYRO ENERJİ ÜRETİM A.Ş."
   ],
-  "TYTC": [
-    "TYRO Tech",
-    "TYRO TECH YAZILIM DANIŞMANLIK HİZMETLERİ TİCARET ANONİM ŞİRKETİ"
+  "TYHL": [
+    "TYRO Holding",
+    "TYRO HOLDİNG A.Ş."
   ]
 }

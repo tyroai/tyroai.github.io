@@ -1,7 +1,7 @@
 export const strings = {
   "brand.name": "tyro",
   "brand.tag": "Internal",
-  "brand.fullName": "TYRO AI · TYRO Tech",
+  "brand.fullName": "tyro ai · TYRO Tech",
 
   "nav.dashboard": "Solutions",
   "nav.appsBusiness": "Business",
@@ -239,7 +239,7 @@ export const strings = {
   "authz.inbox.noteSaved": "Note saved",
   "authz.inbox.failed": "Couldn't complete that",
   "authz.tradeSync.failed":
-    "The tyro access was saved, but the tyroTrade access table could not be updated",
+    "The tyro access was saved, but the tyro Trade access table could not be updated",
   "authz.inbox.writeFailed": "The change wasn't saved. Try again in a moment.",
   "authz.inbox.loadFailed": "The list couldn't be loaded.",
   "authz.inbox.approveUndone": "Approval undone; the request is pending again",
@@ -820,7 +820,7 @@ export const strings = {
   "chat.notify.verify.yes": "It did",
   "chat.notify.verify.no": "It didn't",
   "chat.notify.help.ios":
-    "iPhone/iPad: Settings → Notifications → TYRO AI must be enabled, with Do Not Disturb off.",
+    "iPhone/iPad: Settings → Notifications → tyro ai must be enabled, with Do Not Disturb off.",
   "chat.notify.help.iosInstall":
     "On iPhone/iPad notifications only work in a Home Screen app: in Safari tap Share → Add to Home Screen, then open it from there.",
   "chat.notify.help.mac":
@@ -898,9 +898,9 @@ export const strings = {
   "chat.retry.confirm": "Send",
   "chat.retry.cancel": "Cancel",
 
-  "launcher.title": "TYRO AI Platform",
+  "launcher.title": "tyro ai",
   "launcher.subtitle": "Everything you need, accessible from one place.",
-  "dashboard.hero.eyebrow": "TYRO AI Platform",
+  "dashboard.hero.eyebrow": "tyro ai",
   "dashboard.hero.subtitle":
     "What would you like to do today? Start a chat with an assistant, open one of your apps, or kick off a new workflow.",
   "dashboard.hero.cta": "Start a new chat",
@@ -1503,7 +1503,7 @@ export const strings = {
   "help.tours.resetHint": "Tours and tips open again as on your first visit.",
   "help.tours.resetDone": "Tours reset",
   "pwa.install.cta": "Install →",
-  "pwa.menu.install": "Install TYRO",
+  "pwa.menu.install": "Install tyro",
   "pwa.menu.subDesktop": "Opens in its own window",
   "pwa.menu.subPhone": "One tap from your home screen",
   "pwa.promo.kicker": "App",
@@ -1513,9 +1513,9 @@ export const strings = {
   "pwa.promo.install": "Install",
   "pwa.promo.how": "Show me how",
   "pwa.promo.later": "Not now",
-  "pwa.promo.tip": "Installs TYRO on this device as an app that opens in its own window.",
-  "pwa.promo.tipIos": "Shows the two steps to add TYRO to your Home Screen.",
-  "pwa.ios.title": "Add TYRO to your Home Screen",
+  "pwa.promo.tip": "Installs tyro on this device as an app that opens in its own window.",
+  "pwa.promo.tipIos": "Shows the two steps to add tyro to your Home Screen.",
+  "pwa.ios.title": "Add tyro to your Home Screen",
   "pwa.ios.step1": "Tap Share",
   "pwa.ios.step1Hint": "In Safari's bottom bar — or in the ••• menu.",
   "pwa.ios.step2": "Choose Add to Home Screen",
@@ -1528,23 +1528,23 @@ export const strings = {
   "about.nav": "About us",
   "about.title": "About us",
   "about.lead":
-    "TYRO AI is the enterprise AI workspace of TYRO Tech, a fictional company. This site is a demo: every person, company and figure you see is made up.",
+    "tyro ai is the AI workspace of TYRO Tech, a fictional company. This site is a demo: every person, company and figure you see is made up.",
   "about.glance": "At a glance",
   "about.role.parent": "Parent company",
   "about.role.affiliate": "Technology affiliate",
   "about.role.product": "AI product",
   "about.tyro.desc":
-    "A fictional group of companies spanning retail, logistics, agriculture and energy. In this demo the group's name and structure exist only to make the screens look realistic.",
+    "A fictional group of companies, from paint and insulation to logistics and shipping. Its name, plants and figures exist only to bring the screens to life.",
   "about.tyro.quote": "Getting the right information to the right person at the right time.",
   "about.tyro.quoteLabel": "Vision",
   "about.tyrotech.desc":
-    "TYRO Tech is the group's technology company: it builds enterprise software, AI and sales technology that speeds up the daily work of sales, sourcing and operations teams (all fictional).",
+    "TYRO Tech is the group's software company: it designs and builds the tyro family, so sales, dealer, stock, project and trade teams work under the same light (all fictional).",
   "about.tyrotech.quote":
     "We build technology to make teams' work easier, not to show off.",
   "about.tyrotech.quoteLabel": "Approach",
   "about.fact.founded": "Founded",
-  "about.fact.facilities": "Cities with offices",
-  "about.fact.sourcing": "Partner countries",
+  "about.fact.facilities": "Plants and ports",
+  "about.fact.sourcing": "Sourcing countries",
   "about.fact.customers": "Countries with customers",
   "about.focusTitle": "Focus areas",
   "about.focus.digital": "Digital transformation",
@@ -1553,12 +1553,12 @@ export const strings = {
   "about.website": "Official page",
   "about.websiteAria": "{name} — official page (opens in a new tab)",
   "about.teamCta.title": "Meet our team",
-  "about.teamCta.desc": "The (fictional) team that designs and builds TYRO AI.",
+  "about.teamCta.desc": "The (fictional) team that designs and builds tyro.",
   "about.source": "All company details and figures are fictional:",
   "team.nav": "Our team",
   "team.title": "Our team",
   "team.subtitle":
-    "The fictional team at TYRO Tech that designs and builds TYRO AI.",
+    "The fictional team at TYRO Tech that designs and builds tyro.",
   "team.back": "Back to sign-in",
   "team.linkedin": "LinkedIn",
   "team.linkedinAria": "{name} — LinkedIn profile (opens in a new tab)",
@@ -4150,7 +4150,7 @@ export const strings = {
   "nav.find": "Find",
   "nav.continueChat": "Continue chat",
   "nav.selfServiceV2": "Self service (DV)",
-  "nav.tyroTicket": "tyroTicket",
+  "nav.tyroTicket": "tyro Ticket",
   "feed.section.important": "For you",
   "feed.important.pinned": "Pinned",
   "feed.important.flagged": "Flagged",
@@ -4556,7 +4556,7 @@ export const strings = {
   "person.retry": "Try again",
 
   "error.boundary.title": "This page couldn't be displayed",
-  "error.boundary.appTitle": "TYRO AI ran into a problem",
+  "error.boundary.appTitle": "tyro ai ran into a problem",
   "error.boundary.body": "Something unexpected went wrong. Reloading the page usually fixes it.",
   "error.boundary.chunkBody":
     "Part of the page couldn't be loaded. A new version may have been released, or your connection dropped.",
@@ -5105,7 +5105,7 @@ export const strings = {
   "widgets.info.saved-search":
     "Pin the file searches you repeat (CoA, bill of lading, certificate…): the three newest files of up to two searches, with a “New” tag for files that arrived since you last looked. No need to search again.",
   "widgets.info.rm-pulse":
-    "If you have tyroProject access: this and next month's project utilization, people over capacity and projects at risk; each row opens the matching tyroProject page. The pulse of the IT resource plan at a glance.",
+    "If you have tyro Project access: this and next month's project utilization, people over capacity and projects at risk; each row opens the matching tyro Project page. The pulse of the IT resource plan at a glance.",
   "widgets.info.leave-balance":
     "Your remaining annual leave from ERP in a ring, with requests in review deducted; below it your next leave, bridge-day opportunity and next accrual (estimated). Opens the leave form. Needs Self service access.",
   "widgets.info.requests":
@@ -5364,15 +5364,15 @@ export const strings = {
   "widgets.shared.allDay": "All day",
   "widgets.shared.remove": "Remove from list",
   "widgets.shared.freeTag": "shown as free",
-  "widgets.rm.title": "tyroProject pulse",
+  "widgets.rm.title": "tyro Project pulse",
   "widgets.rm.util": "{month} utilization",
   "widgets.rm.barAria": "{month} utilization: {pct}",
   "widgets.rm.over": "Over capacity",
   "widgets.rm.risk": "Projects at risk",
   "widgets.rm.more": "+{n}",
-  "widgets.rm.open": "Open tyroProject",
+  "widgets.rm.open": "Open tyro Project",
   "widgets.rm.error": "Couldn't load the plan.",
-  "widgets.rm.titleShort": "tyroProject",
+  "widgets.rm.titleShort": "tyro Project",
   "widgets.saved.title": "Saved search",
   "widgets.saved.titleShort": "Search",
   "widgets.saved.edit": "Edit searches",
@@ -7032,7 +7032,7 @@ export const strings = {
   "notchInd.short.trader": "Trader",
   "notchInd.short.travel": "Travel",
   "notchInd.short.clock": "Clock",
-  "notchInd.short.rm": "tyroProject",
+  "notchInd.short.rm": "tyro Project",
   "notchInd.short.ask": "TYRO",
   "notchInd.short.notes": "Notes",
   "notchInd.short.tibot": "Ticket",
@@ -7085,7 +7085,7 @@ export const strings = {
   "tibot.noNotes": "No notes yet.",
   "tibot.detailMissing": "You can't see this request, or it's no longer open.",
   "tibot.detailFailed": "Couldn't load the notes. Try again in a moment.",
-  "tibot.openInXurrent": "Open in Ticket",
+  "tibot.openInDesk": "Open in Ticket",
   "tibot.translate.action": "Translate",
   "tibot.translate.original": "Original",
   "tibot.translate.working": "Translating…",
@@ -8818,7 +8818,7 @@ export const strings = {
   "tibotReport.nav.summary": "Summary",
   "tibotReport.nav.detail": "Details",
   "tibotReport.nav.action": "Needs attention",
-  "tibotReport.gate.title": "tyroTicket is open to authorised people",
+  "tibotReport.gate.title": "tyro Ticket is open to authorised people",
   "tibotReport.gate.body": "Request access; it opens here once an administrator approves.",
   "tibotReport.gate.unknownTitle": "Your access could not be checked right now",
   "tibotReport.gate.unknownBody":
@@ -8841,7 +8841,7 @@ export const strings = {
   "tibotReport.views.removed": "{v} deleted",
   "tibotReport.views.undo": "Undo",
   "team.member.deniz.role": "Product Manager",
-  "team.member.deniz.bio": "Sets the product direction for TYRO AI, working with sales and operations teams.",
+  "team.member.deniz.bio": "Sets the product direction for tyro, working with sales and operations teams.",
   "team.member.elif.role": "AI Engineer",
-  "team.member.elif.bio": "Builds TYRO AI's assistants and AI services.",
+  "team.member.elif.bio": "Builds TYRO's assistants and AI services.",
 }

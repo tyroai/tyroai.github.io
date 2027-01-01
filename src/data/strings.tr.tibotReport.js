@@ -435,7 +435,7 @@ export const strings = {
   "tibotReport.nav.summary": "Özet",
   "tibotReport.nav.detail": "Ayrıntı",
   "tibotReport.nav.action": "Dikkat isteyen",
-  "tibotReport.gate.title": "tyroTicket yetkili kişilere açık",
+  "tibotReport.gate.title": "tyro Ticket yetkili kişilere açık",
   "tibotReport.gate.body": "Erişim iste, yöneticin onaylayınca buradan açılır.",
   "tibotReport.gate.unknownTitle": "Yetkin şu an okunamadı",
   "tibotReport.gate.unknownBody":

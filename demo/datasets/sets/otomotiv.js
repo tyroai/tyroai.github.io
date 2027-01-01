@@ -1,4 +1,4 @@
-// OTOMOTİV veri seti — TYRO Tech'in otomotiv yedek parça, lastik ve filo bakım ürünlerini sattığı
+// OTOMOTİV veri seti: TYRO Tech'in otomotiv yedek parça, lastik ve filo bakım ürünlerini sattığı
 // bir satış yöneticisi haftası: kış lastiği ve akü sezonu, periyodik bakım kampanyaları, yıl sonu filo
 // yenilemeleri. Tüm kişi, firma ve rakamlar KURGUSALDIR.
 import { defineDataset } from "../define.js"
@@ -58,14 +58,6 @@ export default defineDataset({
   // ───────────── katalog ─────────────
   salesAgentDescription: "Satış hedefi, parça ve filo fırsatları, stok ve servis ağı sorularını yanıtlar; haftalık özet hazırlar.",
   apps: [
-    { name: "tyroForecast", type: "ai", description: "Parça talep ve stok tahmini.", icon: "AnalyticsUpIcon" },
-    { name: "tyroSign", type: "ai", description: "Filo sözleşmeleri ve teklifler için e-imza akışı.", icon: "SignatureIcon" },
-    { name: "tyroPricing", type: "ai", description: "Bayi iskontosu ve fiyat simülasyonu.", icon: "Analytics01Icon" },
-    { name: "tyroInsight", type: "ai", description: "Servis ağı, müşteri ve iade (RMA) içgörüleri.", icon: "Telescope02Icon" },
-    { name: "tyroCatalog", type: "ai", description: "Parça–araç eşleştirme ve uyumluluk doğrulama.", icon: "DocumentValidationIcon" },
-    { name: "tyroFleet", type: "ai", description: "Filo yenileme takvimi, bakım periyodu ve sözleşme risk uyarıları.", icon: "ChartHistogramIcon" },
-    { name: "tyroRMA", type: "ai", description: "İade nedeni sınıflandırma ve tekrar eden arıza analizi.", icon: "AiBrain02Icon" },
-    { name: "tyroSupply", type: "ai", description: "Tedarik gecikmesi erken uyarısı ve alternatif parti önerisi.", icon: "Robot01Icon" },
     { name: "Servis Ağı Portalı", type: "business", description: "Yetkili servis siparişleri ve stok görünümü", url: "#", icon: "Package01Icon" },
     { name: "Sevkiyat Takip", type: "business", description: "Depo çıkışları ve teslimat durumu", url: "#", icon: "CargoShipIcon" },
     { name: "Filo Takip Paneli", type: "business", description: "Sözleşme, araç sayısı ve bakım takvimi görünümü", url: "#", icon: "ChartHistogramIcon" },
@@ -73,7 +65,7 @@ export default defineDataset({
     { name: "Depo Yönetim Sistemi", type: "business", description: "Raf adresi, stok sayımı ve sevkiyat çıkışı", url: "#", icon: "Package01Icon" },
   ],
 
-  weather: { now: "lightrain", base: 11, amp: 4, moods: ["lightrain", "rain", "cloudy", "fog", "cloudy", "lightrain", "partlycloudy", "rain", "cloudy", "fair"] },
+  weather: { now: "lightrain", diff: -1, amp: 4, moods: ["lightrain", "rain", "cloudy", "fog", "cloudy", "lightrain", "partlycloudy", "rain", "cloudy", "fair"] },
   market: { rates: { USD: 44.1, EUR: 51.2, GBP: 58.0, CHF: 54.6 }, bist: 11285 },
 
   // ───────────── takvim ─────────────
@@ -154,47 +146,47 @@ export default defineDataset({
       with: ["Ömer Gümüş", "Derya Çelik", "Elif Kaya", "Emre Şahin"],
       body: "Talep tahmini, stok kapsama günleri ve tedarik takvimi tek tabloda; kampanya takvimine göre yeniden sipariş noktaları güncellenir.",
     },
-    { title: `${BF} — filo bakım sözleşmesi müzakeresi`, day: 0, time: "14:00", minutes: 90, where: "Microsoft Teams", organizer: "Ömer Gümüş", with: [`Barış Tekin (${BF})`, "Zeynep Acar", "Can Yıldız"], body: "2.400 araçlık üç yıllık bakım sözleşmesinin fiyat güncelleme, parça teslim SLA'sı ve ödeme vadesi maddeleri." },
-    { title: "Kış lastiği tedarik gecikmesi — aksiyon toplantısı", day: 0, time: "16:30", minutes: 30, where: "Microsoft Teams", organizer: "Mert Aksoy", with: ["Ömer Gümüş", "Can Yıldız", "Derya Çelik"], body: "Ana tedarikçideki 12 günlük gecikme için alternatif parti ve müşteri öncelik sırası." },
-    { title: `${EY} — kış paketi teklif sunumu`, day: 1, time: "10:30", minutes: 60, where: "Maslak · Toplantı Odası 2", organizer: "Ömer Gümüş", with: [`Tolga Bayraktar (${EY})`, "Kaan Özdemir", "Deniz Arslan"], body: "140 servis noktası için lastik ve akü paketinin son sunumu: stok taahhüdü, teslim takvimi ve iade penceresi." },
+    { title: `${BF} · filo bakım sözleşmesi müzakeresi`, day: 0, time: "14:00", minutes: 90, where: "Microsoft Teams", organizer: "Ömer Gümüş", with: [`Barış Tekin (${BF})`, "Zeynep Acar", "Can Yıldız"], body: "2.400 araçlık üç yıllık bakım sözleşmesinin fiyat güncelleme, parça teslim SLA'sı ve ödeme vadesi maddeleri." },
+    { title: "Kış lastiği tedarik gecikmesi · aksiyon toplantısı", day: 0, time: "16:30", minutes: 30, where: "Microsoft Teams", organizer: "Mert Aksoy", with: ["Ömer Gümüş", "Can Yıldız", "Derya Çelik"], body: "Ana tedarikçideki 12 günlük gecikme için alternatif parti ve müşteri öncelik sırası." },
+    { title: `${EY} · kış paketi teklif sunumu`, day: 1, time: "10:30", minutes: 60, where: "Maslak · Toplantı Odası 2", organizer: "Ömer Gümüş", with: [`Tolga Bayraktar (${EY})`, "Kaan Özdemir", "Deniz Arslan"], body: "140 servis noktası için lastik ve akü paketinin son sunumu: stok taahhüdü, teslim takvimi ve iade penceresi." },
     { title: "Q4 hedef ve sezon değerlendirmesi", day: 2, time: "15:00", minutes: 60, where: "Maslak · Toplantı Odası 1", organizer: "Selin Aydın", with: ["Ömer Gümüş", "Can Yıldız", "Emre Şahin", "Mert Aksoy"], body: "Çeyrek sonu hedef gerçekleşme, kış sezonu stok riski ve son yedi haftanın aksiyon planı." },
     { title: "2027 kanal stratejisi çalıştayı (davet)", day: 3, time: "13:30", minutes: 120, where: "Microsoft Teams", organizer: "Selin Aydın", status: "notResponded", with: ["Ömer Gümüş", "Mert Aksoy", "Emre Şahin", "Deniz Arslan"], body: "Yetkili servis, toptancı ve e-ticaret kanallarında 2027 hedefleri ve iskonto yapısı. Katılımınızı bekliyoruz." },
-    { title: `${KY} — numune onayı ve kalite toplantısı`, day: 3, time: "11:00", minutes: 60, where: "Microsoft Teams", organizer: "Ömer Gümüş", with: [`Oğuz Aslantaş (${KY})`, "Deniz Arslan", "Mert Aksoy"], body: "Aydınlatma grubu numune test sonuçları ve düzeltme planı." },
-    { title: `${AP} — çerçeve anlaşma fiyat görüşmesi`, day: 4, time: "10:00", minutes: 60, where: "Microsoft Teams", organizer: "Ömer Gümüş", with: [`Sevgi Karaca (${AP})`, "Onur Polat"], body: "Yıllık fren ve filtre çerçeve anlaşması için kademeli bayi iskontosu." },
+    { title: `${KY} · numune onayı ve kalite toplantısı`, day: 3, time: "11:00", minutes: 60, where: "Microsoft Teams", organizer: "Ömer Gümüş", with: [`Oğuz Aslantaş (${KY})`, "Deniz Arslan", "Mert Aksoy"], body: "Aydınlatma grubu numune test sonuçları ve düzeltme planı." },
+    { title: `${AP} · çerçeve anlaşma fiyat görüşmesi`, day: 4, time: "10:00", minutes: 60, where: "Microsoft Teams", organizer: "Ömer Gümüş", with: [`Sevgi Karaca (${AP})`, "Onur Polat"], body: "Yıllık fren ve filtre çerçeve anlaşması için kademeli bayi iskontosu." },
     { title: "Teknik eğitim: parça eşleştirme ve garanti süreçleri", day: 5, time: "10:00", minutes: 180, where: "Maslak · Eğitim Salonu", organizer: "Ayşe Demir", with: ["Ömer Gümüş", "Zeynep Acar", "Kaan Özdemir", "Onur Polat", "Gizem Tunç"], body: "TYRO Eğitim: araç uyumluluğu, OEM/OES/aftermarket ayrımı ve garanti–iade süreçleri." },
-    { title: `${SD} — pazaryeri entegrasyonu görüşmesi`, day: 6, time: "16:00", minutes: 30, where: "Microsoft Teams", organizer: "Ömer Gümüş", with: [`Ceren Uysal (${SD})`, "Elif Kaya"], body: "Katalog verisi, araç uyumluluk alanları ve komisyon oranı taslağı." },
-    { title: `${HO} — ihracat sevkiyat planı`, day: 7, time: "11:30", minutes: 45, where: "Microsoft Teams", organizer: "Ömer Gümüş", with: [`Fuat Sezer (${HO})`, "Mert Aksoy"], body: "İlk ihracat konteynerinin içeriği, gümrük belgeleri ve sevkiyat tarihi." },
-    { title: "Ankara cross-dock merkezi ziyareti — iş gezisi", day: 9, allDay: true, span: 2, where: "Ankara", organizer: "Ömer Gümüş", with: ["Ömer Gümüş", "Kaan Özdemir", "Onur Polat"], body: "Ocak ayında açılacak cross-dock merkezinde saha turu; bölge servis ağı ve filo müşterileriyle görüşmeler." },
-    { title: "Bölge servis ziyareti — İzmir", day: 8, allDay: true, where: "İzmir", organizer: "Kaan Özdemir", with: ["Ömer Gümüş", "Kaan Özdemir"], body: "İzmir, Manisa ve Aydın'daki yetkili servis ziyaretleri." },
+    { title: `${SD} · pazaryeri entegrasyonu görüşmesi`, day: 6, time: "16:00", minutes: 30, where: "Microsoft Teams", organizer: "Ömer Gümüş", with: [`Ceren Uysal (${SD})`, "Elif Kaya"], body: "Katalog verisi, araç uyumluluk alanları ve komisyon oranı taslağı." },
+    { title: `${HO} · ihracat sevkiyat planı`, day: 7, time: "11:30", minutes: 45, where: "Microsoft Teams", organizer: "Ömer Gümüş", with: [`Fuat Sezer (${HO})`, "Mert Aksoy"], body: "İlk ihracat konteynerinin içeriği, gümrük belgeleri ve sevkiyat tarihi." },
+    { title: "Ankara cross-dock merkezi ziyareti · iş gezisi", day: 9, allDay: true, span: 2, where: "Ankara", organizer: "Ömer Gümüş", with: ["Ömer Gümüş", "Kaan Özdemir", "Onur Polat"], body: "Ocak ayında açılacak cross-dock merkezinde saha turu; bölge servis ağı ve filo müşterileriyle görüşmeler." },
+    { title: "Bölge servis ziyareti · İzmir", day: 8, allDay: true, where: "İzmir", organizer: "Kaan Özdemir", with: ["Ömer Gümüş", "Kaan Özdemir"], body: "İzmir, Manisa ve Aydın'daki yetkili servis ziyaretleri." },
     { title: "Yedek Parça Tedarik Zirvesi", day: 10, allDay: true, span: 2, where: "İstanbul", organizer: "Emre Şahin", with: ["Ömer Gümüş", "Emre Şahin", "Mert Aksoy"], body: "İki günlük sektör buluşması: tedarikçi görüşmeleri ve stant ziyaretleri." },
-    { title: "Ekip 1:1 — Kaan Özdemir", day: 1, time: "15:30", minutes: 30, where: "Maslak · Toplantı Odası 3", organizer: "Ömer Gümüş", with: ["Kaan Özdemir"], body: "İzmir bölge ziyareti hazırlığı, bölge hedefi ve servis noktası bazında açık fırsatlar." },
-    { title: `${GY} — mevsimsel lastik ve akü programı`, day: 2, time: "11:30", minutes: 45, where: "Microsoft Teams", organizer: "Ömer Gümüş", with: [`Esra Kılınç (${GY})`, "Zeynep Acar", "Mert Aksoy"], body: "1.850 araçlık uzun dönem kiralama filosunda mevsimsel lastik değişimi ve akü kontrol programı: bölge bazlı takvim, saha servis kapasitesi ve eski lastik saklama." },
-    { title: `${DS} — konsinye stok pilotu`, day: 3, time: "15:45", minutes: 45, where: "Microsoft Teams", organizer: "Ömer Gümüş", with: [`Hakan Soylu (${DS})`, "Onur Polat", "Mert Aksoy"], body: "54 servis noktasında akü ve filtre grubunda konsinye stok pilotu: ilk yükleme, sayım periyodu ve faturalama anı." },
-    { title: "Kocaeli deposu — stok ve servis seviyesi gözden geçirme", day: 4, time: "12:30", minutes: 45, where: "Maslak · Toplantı Odası 2", organizer: "Mert Aksoy", with: ["Ömer Gümüş", "Derya Çelik", "Elif Kaya"], body: "Bölge deposunda kritik kalemlerin kapsama günleri, yeniden sipariş noktaları ve talep tahmini sapmaları." },
-    { title: "Ekip 1:1 — Zeynep Acar", day: 4, time: "16:15", minutes: 30, where: "Maslak · Toplantı Odası 3", organizer: "Ömer Gümüş", with: ["Zeynep Acar"], body: "Boğaz Filo müzakeresi sonrası aksiyonlar, filo hesap planı ve gelişim hedefleri." },
-    { title: `${MK} — van filosu bakım paketi sunumu`, day: 5, time: "13:30", minutes: 45, where: "Microsoft Teams", organizer: "Ömer Gümüş", with: [`Pınar Okumuş (${MK})`, "Zeynep Acar", "Deniz Arslan"], body: "960 hafif ticari aracın bakım periyotları; balata ve filtre kalemlerinde sabit fiyatlı paket ve plaka bazlı raporlama." },
-    { title: "Tahsilat ve vade risk toplantısı", day: 6, time: "11:30", minutes: 30, where: "Microsoft Teams", organizer: "Can Yıldız", with: ["Ömer Gümüş", "Derya Çelik", "Zeynep Acar"], body: `Vadesi geçen ${KPI.overdue} M₺ alacağın müşteri bazlı dağılımı, tahsilat takvimi ve sevkiyat kısıtı gereken hesaplar.` },
+    { title: "Ekip 1:1 · Kaan Özdemir", day: 1, time: "15:30", minutes: 30, where: "Maslak · Toplantı Odası 3", organizer: "Ömer Gümüş", with: ["Kaan Özdemir"], body: "İzmir bölge ziyareti hazırlığı, bölge hedefi ve servis noktası bazında açık fırsatlar." },
+    { title: `${GY} · mevsimsel lastik ve akü programı`, day: 2, time: "11:30", minutes: 45, where: "Microsoft Teams", organizer: "Ömer Gümüş", with: [`Esra Kılınç (${GY})`, "Zeynep Acar", "Mert Aksoy"], body: "1.850 araçlık uzun dönem kiralama filosunda mevsimsel lastik değişimi ve akü kontrol programı: bölge bazlı takvim, saha servis kapasitesi ve eski lastik saklama." },
+    { title: `${DS} · konsinye stok pilotu`, day: 3, time: "15:45", minutes: 45, where: "Microsoft Teams", organizer: "Ömer Gümüş", with: [`Hakan Soylu (${DS})`, "Onur Polat", "Mert Aksoy"], body: "54 servis noktasında akü ve filtre grubunda konsinye stok pilotu: ilk yükleme, sayım periyodu ve faturalama anı." },
+    { title: "Kocaeli deposu · stok ve servis seviyesi gözden geçirme", day: 4, time: "12:30", minutes: 45, where: "Maslak · Toplantı Odası 2", organizer: "Mert Aksoy", with: ["Ömer Gümüş", "Derya Çelik", "Elif Kaya"], body: "Bölge deposunda kritik kalemlerin kapsama günleri, yeniden sipariş noktaları ve talep tahmini sapmaları." },
+    { title: "Ekip 1:1 · Zeynep Acar", day: 4, time: "16:15", minutes: 30, where: "Maslak · Toplantı Odası 3", organizer: "Ömer Gümüş", with: ["Zeynep Acar"], body: "Boğaz Filo müzakeresi sonrası aksiyonlar, filo hesap planı ve gelişim hedefleri." },
+    { title: `${MK} · van filosu bakım paketi sunumu`, day: 5, time: "13:30", minutes: 45, where: "Microsoft Teams", organizer: "Ömer Gümüş", with: [`Pınar Okumuş (${MK})`, "Zeynep Acar", "Deniz Arslan"], body: "960 hafif ticari aracın bakım periyotları; balata ve filtre kalemlerinde sabit fiyatlı paket ve plaka bazlı raporlama." },
+    { title: "Tahsilat ve vade risk toplantısı", day: 6, time: "11:30", minutes: 30, where: "Microsoft Teams", organizer: "Can Yıldız", with: ["Ömer Gümüş", "Derya Çelik", "Zeynep Acar"], body: `Vadesi geçen ₺${KPI.overdue} Mn alacağın müşteri bazlı dağılımı, tahsilat takvimi ve sevkiyat kısıtı gereken hesaplar.` },
     { title: "Servis ağı memnuniyet anketi sonuçları (davet)", day: 6, time: "15:15", minutes: 45, where: "Microsoft Teams", organizer: "Emre Şahin", status: "notResponded", with: ["Ömer Gümüş", "Kaan Özdemir", "Gizem Tunç", "Deniz Arslan"], body: "Yetkili servis ve toptancı anketinde 312 yanıt: teslim süresi, iade kolaylığı ve teknik destek başlıkları. Katılımınızı bekliyoruz." },
-    { title: `${CF} — fren balatası tahsisat görüşmesi`, day: 7, time: "10:00", minutes: 45, where: "Microsoft Teams", organizer: "Ömer Gümüş", with: [`Sibel Yurtsever (${CF})`, "Mert Aksoy", "Derya Çelik"], body: "2027 ilk çeyrek fren balatası ve disk tahsisatı, talep tahmininin paylaşımı ve teslim gecikmesi maddeleri." },
-    { title: `${LA} — silecek ve aksesuar sezon siparişi`, day: 7, time: "14:30", minutes: 30, where: "Microsoft Teams", organizer: "Ömer Gümüş", with: [`Murat Ekinci (${LA})`, "Onur Polat"], body: "Silecek, cam suyu ve buz çözücü gruplarında kış sezonu sipariş planı ve vitrin desteği." },
-    { title: `${YO} — ağır ticari lastik teklif sunumu`, day: 9, time: "10:30", minutes: 60, where: "Microsoft Teams", organizer: "Ömer Gümüş", with: [`Cemal Dinçer (${YO})`, "Kaan Özdemir", "Mert Aksoy"], body: "410 otobüslük şehirlerarası filo için 295/80 R22.5 ve 315/80 R22.5 ağır ticari lastik, kaplama seçeneği ve sezonluk koruyucu bakım paketi." },
-    { title: "Ekip 1:1 — Derya Çelik", day: 9, time: "16:30", minutes: 30, where: "Maslak · Toplantı Odası 3", organizer: "Ömer Gümüş", with: ["Derya Çelik"], body: "Pipeline veri kalitesi, raporlama otomasyonu ve Q4 kapanış desteği." },
-    { title: `${TS} — akü teslimat teyidi`, day: 11, time: "10:30", minutes: 30, where: "Microsoft Teams", organizer: "Ömer Gümüş", with: [`Melis Gündoğdu (${TS})`, "Onur Polat"], body: "86 servis noktasına yapılan akü teslimatlarının teyidi ve eski akü (hurda) iadesinin toplama takvimi." },
-    { title: "Ekip 1:1 — Onur Polat", day: 11, time: "14:30", minutes: 30, where: "Maslak · Toplantı Odası 3", organizer: "Ömer Gümüş", with: ["Onur Polat"], body: "Kanal eğitim planı, toptancı hesapları ve iskonto onay süreci." },
-    { title: "Talep tahmini ve stok planı bağlantısı — tyroForecast", day: 12, time: "11:30", minutes: 45, where: "Microsoft Teams", organizer: "Elif Kaya", with: ["Ömer Gümüş", "Mert Aksoy", "Derya Çelik"], body: `Kış lastiği ve akü haftalık talep tahmininin stok planına bağlanması; sapmayı %${KPI.forecastError}'ten %6'ya indirme hedefi.` },
+    { title: `${CF} · fren balatası tahsisat görüşmesi`, day: 7, time: "10:00", minutes: 45, where: "Microsoft Teams", organizer: "Ömer Gümüş", with: [`Sibel Yurtsever (${CF})`, "Mert Aksoy", "Derya Çelik"], body: "2027 ilk çeyrek fren balatası ve disk tahsisatı, talep tahmininin paylaşımı ve teslim gecikmesi maddeleri." },
+    { title: `${LA} · silecek ve aksesuar sezon siparişi`, day: 7, time: "14:30", minutes: 30, where: "Microsoft Teams", organizer: "Ömer Gümüş", with: [`Murat Ekinci (${LA})`, "Onur Polat"], body: "Silecek, cam suyu ve buz çözücü gruplarında kış sezonu sipariş planı ve vitrin desteği." },
+    { title: `${YO} · ağır ticari lastik teklif sunumu`, day: 9, time: "10:30", minutes: 60, where: "Microsoft Teams", organizer: "Ömer Gümüş", with: [`Cemal Dinçer (${YO})`, "Kaan Özdemir", "Mert Aksoy"], body: "410 otobüslük şehirlerarası filo için 295/80 R22.5 ve 315/80 R22.5 ağır ticari lastik, kaplama seçeneği ve sezonluk koruyucu bakım paketi." },
+    { title: "Ekip 1:1 · Derya Çelik", day: 9, time: "16:30", minutes: 30, where: "Maslak · Toplantı Odası 3", organizer: "Ömer Gümüş", with: ["Derya Çelik"], body: "Pipeline veri kalitesi, raporlama otomasyonu ve Q4 kapanış desteği." },
+    { title: `${TS} · akü teslimat teyidi`, day: 11, time: "10:30", minutes: 30, where: "Microsoft Teams", organizer: "Ömer Gümüş", with: [`Melis Gündoğdu (${TS})`, "Onur Polat"], body: "86 servis noktasına yapılan akü teslimatlarının teyidi ve eski akü (hurda) iadesinin toplama takvimi." },
+    { title: "Ekip 1:1 · Onur Polat", day: 11, time: "14:30", minutes: 30, where: "Maslak · Toplantı Odası 3", organizer: "Ömer Gümüş", with: ["Onur Polat"], body: "Kanal eğitim planı, toptancı hesapları ve iskonto onay süreci." },
+    { title: "Talep tahmini ve stok planı bağlantısı", day: 12, time: "11:30", minutes: 45, where: "Microsoft Teams", organizer: "Elif Kaya", with: ["Ömer Gümüş", "Mert Aksoy", "Derya Çelik"], body: `Kış lastiği ve akü haftalık talep tahmininin stok planına bağlanması; sapmayı %${KPI.forecastError}'ten %6'ya indirme hedefi.` },
     { title: "Ankara bölge bayi günü", day: 13, allDay: true, where: "Ankara", organizer: "Kaan Özdemir", with: ["Ömer Gümüş", "Kaan Özdemir", "Onur Polat"], body: "Ankara ve Konya'daki toptancı ve servis zinciri ziyaretleri; kış paketi stok taahhütleri ve iade pencereleri yerinde anlatılacak." },
-    { title: `${TL} — sözleşme yenileme teklifi sunumu`, day: 14, time: "14:30", minutes: 60, where: "Microsoft Teams", organizer: "Ömer Gümüş", with: [`Nalan Erdem (${TL})`, "Zeynep Acar", "Can Yıldız"], body: "620 araçlık filo için 15 Ocak'ta biten sözleşmenin yenileme teklifi: bakım bedeli, kış lastiği değişim paketi ve fiyat güncelleme formülü." },
+    { title: `${TL} · sözleşme yenileme teklifi sunumu`, day: 14, time: "14:30", minutes: 60, where: "Microsoft Teams", organizer: "Ömer Gümüş", with: [`Nalan Erdem (${TL})`, "Zeynep Acar", "Can Yıldız"], body: "620 araçlık filo için 15 Ocak'ta biten sözleşmenin yenileme teklifi: bakım bedeli, kış lastiği değişim paketi ve fiyat güncelleme formülü." },
     // geçmiş
-    { title: `${BF} — filo envanter çalışması`, day: -1, time: "13:30", minutes: 60, where: "Microsoft Teams", organizer: "Ömer Gümüş", with: [`Barış Tekin (${BF})`, "Zeynep Acar"], body: "2.400 aracın marka–model dağılımı ve bakım periyotlarının netleştirilmesi." },
-    { title: `${TL} — bakım planı toplantısı`, day: -2, time: "11:00", minutes: 45, where: "Microsoft Teams", organizer: "Ömer Gümüş", with: [`Nalan Erdem (${TL})`, "Deniz Arslan"], body: "620 araçlık filo için periyodik bakım ve kış lastiği değişim takvimi." },
-    { title: "Ekip 1:1 — Gizem Tunç", day: -3, time: "15:30", minutes: 30, where: "Maslak · Toplantı Odası 3", organizer: "Ömer Gümüş", with: ["Gizem Tunç"], body: "İade (RMA) süreçleri, müşteri şikâyetleri ve gelişim planı." },
-    { title: `${TS} — akü kampanyası başlangıcı`, day: -4, time: "10:00", minutes: 30, where: "Microsoft Teams", organizer: "Ömer Gümüş", with: [`Melis Gündoğdu (${TS})`, "Onur Polat"], body: "86 servis noktası için akü kampanyasının sipariş ve teslimat akışı." },
-    { title: `${DS} — akü siparişi değerlendirmesi`, day: -1, time: "11:15", minutes: 30, where: "Microsoft Teams", organizer: "Ömer Gümüş", with: [`Hakan Soylu (${DS})`, "Onur Polat"], body: "54 noktanın Ekim akü siparişi, teslim performansı ve konsinye stok pilotu için ilk beklentiler." },
-    { title: `${MK} — ihtiyaç analizi görüşmesi`, day: -2, time: "15:00", minutes: 45, where: "Microsoft Teams", organizer: "Ömer Gümüş", with: [`Pınar Okumuş (${MK})`, "Zeynep Acar"], body: "960 van ve kamyonet için mevcut bakım sağlayıcıları, arıza duruş süreleri ve lastik değişim maliyetleri." },
-    { title: `${YO} — ilk ihtiyaç görüşmesi`, day: -5, time: "14:00", minutes: 30, where: "Microsoft Teams", organizer: "Ömer Gümüş", with: [`Cemal Dinçer (${YO})`, "Kaan Özdemir"], body: "410 otobüs için lastik ömrü, kaplama uygulaması ve sezon öncesi bakım beklentileri." },
+    { title: `${BF} · filo envanter çalışması`, day: -1, time: "13:30", minutes: 60, where: "Microsoft Teams", organizer: "Ömer Gümüş", with: [`Barış Tekin (${BF})`, "Zeynep Acar"], body: "2.400 aracın marka–model dağılımı ve bakım periyotlarının netleştirilmesi." },
+    { title: `${TL} · bakım planı toplantısı`, day: -2, time: "11:00", minutes: 45, where: "Microsoft Teams", organizer: "Ömer Gümüş", with: [`Nalan Erdem (${TL})`, "Deniz Arslan"], body: "620 araçlık filo için periyodik bakım ve kış lastiği değişim takvimi." },
+    { title: "Ekip 1:1 · Gizem Tunç", day: -3, time: "15:30", minutes: 30, where: "Maslak · Toplantı Odası 3", organizer: "Ömer Gümüş", with: ["Gizem Tunç"], body: "İade (RMA) süreçleri, müşteri şikâyetleri ve gelişim planı." },
+    { title: `${TS} · akü kampanyası başlangıcı`, day: -4, time: "10:00", minutes: 30, where: "Microsoft Teams", organizer: "Ömer Gümüş", with: [`Melis Gündoğdu (${TS})`, "Onur Polat"], body: "86 servis noktası için akü kampanyasının sipariş ve teslimat akışı." },
+    { title: `${DS} · akü siparişi değerlendirmesi`, day: -1, time: "11:15", minutes: 30, where: "Microsoft Teams", organizer: "Ömer Gümüş", with: [`Hakan Soylu (${DS})`, "Onur Polat"], body: "54 noktanın Ekim akü siparişi, teslim performansı ve konsinye stok pilotu için ilk beklentiler." },
+    { title: `${MK} · ihtiyaç analizi görüşmesi`, day: -2, time: "15:00", minutes: 45, where: "Microsoft Teams", organizer: "Ömer Gümüş", with: [`Pınar Okumuş (${MK})`, "Zeynep Acar"], body: "960 van ve kamyonet için mevcut bakım sağlayıcıları, arıza duruş süreleri ve lastik değişim maliyetleri." },
+    { title: `${YO} · ilk ihtiyaç görüşmesi`, day: -5, time: "14:00", minutes: 30, where: "Microsoft Teams", organizer: "Ömer Gümüş", with: [`Cemal Dinçer (${YO})`, "Kaan Özdemir"], body: "410 otobüs için lastik ömrü, kaplama uygulaması ve sezon öncesi bakım beklentileri." },
     { title: "Yıl sonu filo yenileme planlama atölyesi", day: -6, time: "10:00", minutes: 60, where: "Maslak · Toplantı Odası 1", organizer: "Ömer Gümüş", with: ["Zeynep Acar", "Kaan Özdemir", "Can Yıldız"], body: `Yıl sonuna kadar biten ${KPI.renewals} sözleşme için araç sayıları, fiyat güncelleme formülü ve görüşme sırası.` },
-    { title: `${GY} — tanışma ve ihtiyaç toplantısı`, day: -8, time: "11:00", minutes: 45, where: "Microsoft Teams", organizer: "Ömer Gümüş", with: [`Esra Kılınç (${GY})`, "Zeynep Acar"], body: "Uzun dönem kiralama filosunun bölge dağılımı, mevcut lastik–akü tedarik modeli ve değişim dönemleri." },
-    { title: `${EY} — yıllık iş birliği değerlendirmesi`, day: -9, time: "13:00", minutes: 60, where: "Microsoft Teams", organizer: "Ömer Gümüş", with: [`Tolga Bayraktar (${EY})`, "Kaan Özdemir"], body: "140 servis noktasının yıllık sipariş, iade ve teslim süresi performansı; 2027 iş birliği çerçevesi." },
+    { title: `${GY} · tanışma ve ihtiyaç toplantısı`, day: -8, time: "11:00", minutes: 45, where: "Microsoft Teams", organizer: "Ömer Gümüş", with: [`Esra Kılınç (${GY})`, "Zeynep Acar"], body: "Uzun dönem kiralama filosunun bölge dağılımı, mevcut lastik–akü tedarik modeli ve değişim dönemleri." },
+    { title: `${EY} · yıllık iş birliği değerlendirmesi`, day: -9, time: "13:00", minutes: 60, where: "Microsoft Teams", organizer: "Ömer Gümüş", with: [`Tolga Bayraktar (${EY})`, "Kaan Özdemir"], body: "140 servis noktasının yıllık sipariş, iade ve teslim süresi performansı; 2027 iş birliği çerçevesi." },
   ],
 
   // ───────────── posta ─────────────
@@ -218,7 +210,7 @@ export default defineDataset({
       unread: true,
       body: [
         "Ömer merhaba,",
-        `Q4 değerlendirme toplantısı için kanal bazlı rakamları tek sayfada görmek istiyorum. Şu an hedefin %${KPI.achievedPct}'ındayız (${KPI.achieved} M₺ / ${KPI.quota} M₺, ${KPI.achievedOrders} / ${KPI.quotaOrders} sipariş); açık pipeline ${KPI.pipeline} M₺.`,
+        `Q4 değerlendirme toplantısı için kanal bazlı rakamları tek sayfada görmek istiyorum. Şu an hedefin %${KPI.achievedPct}'ındayız (₺${KPI.achieved} Mn / ₺${KPI.quota} Mn, ${KPI.achievedOrders} / ${KPI.quotaOrders} sipariş); açık pipeline ₺${KPI.pipeline} Mn.`,
         "Kış lastiği tedarik gecikmesinin hedefe etkisini ve riskli üç fırsatı da ekle lütfen.",
       ],
     },
@@ -234,7 +226,7 @@ export default defineDataset({
     },
     {
       from: "Can Yıldız",
-      subject: `${TL} — fatura onayı`,
+      subject: `${TL}: fatura onayı`,
       at: { days: 1, time: "11:10" },
       flagged: true,
       body: ["Merhaba Ömer,", "Trakya Lojistik Filosu'nun ilk dönem bakım faturası için satış onayı bekliyor. Talep edilen %4 ek filo iskontosunu teyit eder misin? Onay gelince faturayı hemen keseceğim."],
@@ -247,11 +239,11 @@ export default defineDataset({
     },
     {
       from: `Sevgi Karaca (${AP})`,
-      subject: "Yıllık çerçeve anlaşma — fren ve filtre kalemleri",
+      subject: "Yıllık çerçeve anlaşma: fren ve filtre kalemleri",
       at: { days: 2, time: "16:05" },
       body: [
         "Ömer Bey merhaba,",
-        "Fren balatası, disk ve filtre gruplarında bayi iskonto matrisini inceledik. Yıllık 3 M₺ üzeri alımda ek %2 olacak şekilde kademeli iskonto önerinizi kabul edebiliriz; karşılığında OES kalitesindeki ürünlerde 48 saatlik teslim süresi taahhüdü bekliyoruz.",
+        "Fren balatası, disk ve filtre gruplarında bayi iskonto matrisini inceledik. Yıllık ₺3 Mn üzeri alımda ek %2 olacak şekilde kademeli iskonto önerinizi kabul edebiliriz; karşılığında OES kalitesindeki ürünlerde 48 saatlik teslim süresi taahhüdü bekliyoruz.",
         "Hafta içinde kısa bir görüşme ayarlayabilir miyiz?",
       ],
     },
@@ -267,10 +259,10 @@ export default defineDataset({
     },
     {
       from: "Derya Çelik",
-      subject: "Haftalık satış raporu — 45. hafta",
+      subject: "Haftalık satış raporu, 45. hafta",
       at: { days: 3, time: "17:15" },
       flagged: true,
-      body: ["Merhaba Ömer Bey,", `Bu ay şimdiye kadar ${KPI.closedThisMonth} M₺ kapanış gerçekleşti; kazanma oranı %${KPI.winRate}, sipariş adedi ${KPI.achievedOrders}. Rapor ekte ve paylaşılan klasörde.`],
+      body: ["Merhaba Ömer Bey,", `Bu ay şimdiye kadar ₺${KPI.closedThisMonth} Mn kapanış gerçekleşti; kazanma oranı %${KPI.winRate}, sipariş adedi ${KPI.achievedOrders}. Rapor ekte ve paylaşılan klasörde.`],
     },
     {
       from: `Nalan Erdem (${TL})`,
@@ -315,7 +307,7 @@ export default defineDataset({
     // ───── ikinci dalga: yeni hesaplar, tahsilat, iade ve tedarik ─────
     {
       from: `Esra Kılınç (${GY})`,
-      subject: "Mevsimsel lastik ve akü değişim programı — teklif talebi",
+      subject: "Mevsimsel lastik ve akü değişim programı: teklif talebi",
       at: { minutesAgo: 40 },
       unread: true,
       important: true,
@@ -339,19 +331,19 @@ export default defineDataset({
     },
     {
       from: "Can Yıldız",
-      subject: "Vadesi geçen alacaklar — Kasım listesi",
+      subject: "Vadesi geçen alacaklar, Kasım listesi",
       at: { hoursAgo: 6 },
       unread: true,
       flagged: true,
       body: [
         "Merhaba Ömer,",
-        `Kasım başı itibarıyla ${KPI.overdueInvoices} faturada toplam ${KPI.overdue} M₺ vadesi geçmiş alacağımız var; ortalama tahsilat süremiz ${KPI.dso} gün (hedef ${KPI.dsoTarget}). En yüksek üç kalem Hazar Oto Dağıtım, Anka Parça ve Toros Servis Zinciri hesaplarında.`,
+        `Kasım başı itibarıyla ${KPI.overdueInvoices} faturada toplam ₺${KPI.overdue} Mn vadesi geçmiş alacağımız var; ortalama tahsilat süremiz ${KPI.dso} gün (hedef ${KPI.dsoTarget}). En yüksek üç kalem Hazar Oto Dağıtım, Anka Parça ve Toros Servis Zinciri hesaplarında.`,
         "Vadesi 30 günü aşan hesaplarda yeni sevkiyattan önce satış ekibinin müşteriyi aramasını istiyorum. Hesap bazlı liste ekte; tahsilat toplantısında müşteri sahiplerinden aksiyon bekliyorum.",
       ],
     },
     {
       from: `Hakan Soylu (${DS})`,
-      subject: "Konsinye stok pilotu — nokta listesi ve sayım periyodu",
+      subject: "Konsinye stok pilotu: nokta listesi ve sayım periyodu",
       at: { days: 1, time: "16:10" },
       unread: true,
       body: [
@@ -362,7 +354,7 @@ export default defineDataset({
     },
     {
       from: "Gizem Tunç",
-      subject: "Ekim iade (RMA) analizi — öne çıkan bulgular",
+      subject: "Ekim iade (RMA) analizi: öne çıkan bulgular",
       at: { days: 1, time: "13:50" },
       unread: true,
       body: [
@@ -379,7 +371,7 @@ export default defineDataset({
     },
     {
       from: `Pınar Okumuş (${MK})`,
-      subject: "Van filosu bakım paketi — teklif talebi",
+      subject: "Van filosu bakım paketi: teklif talebi",
       at: { days: 2, time: "10:05" },
       important: true,
       body: [
@@ -392,7 +384,7 @@ export default defineDataset({
       from: "Zeynep Acar",
       subject: "Güneyyol Kiralama teklif varsayımları",
       at: { days: 2, time: "17:20" },
-      body: ["Ömer Bey merhaba,", "Güneyyol için mevsimsel değişim, lastik saklama ve akü kontrol paketinin ilk fiyat taslağı hazır: 1.850 araç için araç başına yaklaşık 1.135 ₺, toplam 2,1 M₺. Saha servis maliyetini ve saklama kalemini ayrı satırlarda gösterdim; rakibin saklamayı ücretsiz sunduğunu düşünürsek paket içinde göstermek daha doğru olabilir. Toplantıdan önce on dakika konuşalım mı?"],
+      body: ["Ömer Bey merhaba,", "Güneyyol için mevsimsel değişim, lastik saklama ve akü kontrol paketinin ilk fiyat taslağı hazır: 1.850 araç için araç başına yaklaşık 1.135 ₺, toplam ₺2,1 Mn. Saha servis maliyetini ve saklama kalemini ayrı satırlarda gösterdim; rakibin saklamayı ücretsiz sunduğunu düşünürsek paket içinde göstermek daha doğru olabilir. Toplantıdan önce on dakika konuşalım mı?"],
     },
     {
       from: "Selin Aydın",
@@ -406,17 +398,17 @@ export default defineDataset({
     },
     {
       from: "Onur Polat",
-      subject: "Anka Parça iskonto matrisi — marj kontrolü",
+      subject: "Anka Parça iskonto matrisi: marj kontrolü",
       at: { days: 3, time: "09:35" },
       body: [
         "Ömer Bey merhaba,",
-        "Sevgi Hanım'ın önerdiği kademeli yapıyı Derya ile marj tablosunda denedik: yıllık 3 M₺ üzerinde ek %2 uygularsak toplam marj %9,6'ya iniyor, yani %9 alt sınırının üzerinde kalıyor. 5 M₺ üzerinde ek %3 ise sınıra yaklaşıyor; bunu pazarlıkta elde tutmayı öneriyorum.",
+        "Sevgi Hanım'ın önerdiği kademeli yapıyı Derya ile marj tablosunda denedik: yıllık ₺3 Mn üzerinde ek %2 uygularsak toplam marj %9,6'ya iniyor, yani %9 alt sınırının üzerinde kalıyor. ₺5 Mn üzerinde ek %3 ise sınıra yaklaşıyor; bunu pazarlıkta elde tutmayı öneriyorum.",
         "48 saatlik OES teslim taahhüdünü kabul edersek depo çıkış süresi için Mert'in teyidine ihtiyacımız var.",
       ],
     },
     {
       from: `Tolga Bayraktar (${EY})`,
-      subject: "Kış paketi — sezon sonu iade penceresi için hukuk ön görüşü",
+      subject: "Kış paketi: sezon sonu iade penceresi için hukuk ön görüşü",
       at: { days: 3, time: "14:05" },
       flagged: true,
       body: [
@@ -469,13 +461,13 @@ export default defineDataset({
       at: { days: 6, time: "11:40" },
       body: [
         "Merhaba,",
-        "Bayi ağımızdaki 38 mağaza için silecek takımı, cam suyu ve buz çözücü siparişimizi 1,0 M₺ civarında planlıyoruz. Kış paketiyle birlikte akü ve silecek gruplarını tek sevkiyatta alabilirsek mağazalar için çok daha kolay olur.",
+        "Bayi ağımızdaki 38 mağaza için silecek takımı, cam suyu ve buz çözücü siparişimizi ₺1,0 Mn civarında planlıyoruz. Kış paketiyle birlikte akü ve silecek gruplarını tek sevkiyatta alabilirsek mağazalar için çok daha kolay olur.",
         "Vitrin standı ve broşür desteğiniz olup olmadığını da öğrenmek isteriz.",
       ],
     },
     {
       from: `Aslı Tuncer (${NO})`,
-      subject: "Araç uyumluluk veri akışı — test sonuçları",
+      subject: "Araç uyumluluk veri akışı: test sonuçları",
       at: { days: 7, time: "12:15" },
       body: [
         "Merhaba Ömer Bey,",
@@ -485,7 +477,7 @@ export default defineDataset({
     },
     {
       from: "Emre Şahin",
-      subject: "Bayi webinarı: kış sezonu ürün bilgisi — konuşmacı daveti",
+      subject: "Bayi webinarı: kış sezonu ürün bilgisi, konuşmacı daveti",
       at: { days: 9, time: "10:40" },
       body: ["Ömer merhaba,", "Aralık başında 320 bayimize yönelik bir kış sezonu webinarı planlıyoruz. Lastik–akü paketi koşullarını ve iade penceresini anlatacak 10 dakikalık bir konuşma için seni düşündük; toplam süre 45 dakika olacak, ürün bilgisi bölümünü Deniz yapacak. Uygunsan bir tarih önerir misin?"],
     },
@@ -529,7 +521,7 @@ export default defineDataset({
     // ───── Keşfet akışı: ikinci dalga ─────
     { feed: "haberler", subject: "Ankara bölge cross-dock merkezi Ocak'ta açılıyor", at: { days: 7, time: "09:50" }, body: ["İç Anadolu'daki servis noktalarına hizmet verecek 6.500 m² cross-dock merkezimiz Ocak ayında açılıyor. Ankara ve çevre illere teslim süresi 36 saatten 24 saate inecek.", "Merkez, Kocaeli deposundan gelen sevkiyatları gün içinde ayrıştırarak dağıtıma verecek; ilk aşamada 40 çalışan görev alacak."] },
     { feed: "haberler", subject: "Piyasa bülteni: Ekim'de kış lastiği talebi geçen yıla göre %18 arttı", at: { days: 5, time: "11:30" }, body: ["Piyasa Analizi ekibimizin derlediği bültene göre Ekim ayında kış lastiği talebi geçen yılın aynı dönemine göre %18, akü talebi %11 arttı. Artışın ana nedenleri mevsim normallerinin altında seyreden sıcaklıklar ve filo müşterilerinin siparişlerini erkene çekmesi.", "Bültenin tamamı paylaşılan Raporlar klasöründe."] },
-    { feed: "haberler", subject: "tyroForecast kış sezonu tahmin modeli canlıya alındı", at: { days: 9, time: "14:00" }, body: [`Elif Kaya ve Deniz Arslan'ın geliştirdiği haftalık talep tahmin modeli kış lastiği ve akü kalemlerinde canlıya alındı. Son sekiz haftalık pilotta ortalama sapma %${KPI.forecastError} olarak ölçüldü.`, "Model, stok planlama ekibinin yeniden sipariş noktalarını otomatik önermesini sağlayacak."] },
+    { feed: "haberler", subject: "tyro Forecast kış sezonu tahmin modeli canlıya alındı", at: { days: 9, time: "14:00" }, body: [`Elif Kaya ve Deniz Arslan'ın geliştirdiği haftalık talep tahmin modeli kış lastiği ve akü kalemlerinde canlıya alındı. Son sekiz haftalık pilotta ortalama sapma %${KPI.forecastError} olarak ölçüldü.`, "Model, stok planlama ekibinin yeniden sipariş noktalarını otomatik önermesini sağlayacak."] },
     { feed: "duyuru", subject: "E-irsaliye şablonu 1 Aralık'ta değişiyor", at: { days: 3, time: "13:20" }, body: ["Finans ekibimiz yeni e-irsaliye şablonuna 1 Aralık'ta geçiyor. Bu tarihten sonra eski şablonla kesilen irsaliyeler müşteri sistemlerinde kabul edilmeyecek.", "Sevkiyat çıkışı yapan arkadaşlarımız için kısa bir kılavuz paylaşılan klasöre eklendi."] },
     { feed: "duyuru", subject: "Servis Ağı Portalı: iade (RMA) talepleri artık portaldan açılıyor", at: { days: 5, time: "09:15" }, body: ["Servis Ağı Portalı'nın yeni sürümünde iade (RMA) talebi fotoğraf ve plaka bilgisiyle doğrudan açılabiliyor; talep durumu müşteriye otomatik bildiriliyor.", "Yeni akış Kasım ayı içinde tüm yetkili servislere açılacak. Müşterilerinizden talep gelirse portala yönlendirebilirsiniz."] },
     { feed: "duyuru", subject: "Kocaeli deposunda yangın ve tahliye tatbikatı", at: { days: 8, time: "12:00" }, body: ["Kocaeli deposunda Kasım'ın son haftasında yangın ve tahliye tatbikatı yapılacak. Tatbikat yaklaşık 20 dakika sürecek; bu sürede sevkiyat çıkışı kısa süreli durdurulacak.", "Depoda bulunan çalışanların ve ziyaretçilerin toplanma alanını önceden öğrenmesi rica olunur."] },
@@ -553,7 +545,7 @@ export default defineDataset({
         default: true,
         tasks: [
           { title: `${BF} filo sözleşmesi karşı teklifini hazırla`, due: 0, importance: "high", steps: ["Araç başına bakım bedelini doğrula", "Fiyat güncelleme maddesini Can ile netleştir", "Hukuk onayını al"], note: "36 ay fiyat sabitleme talebine karşılık yılda iki kez güncelleme önerilecek." },
-          { title: `${EY} kış paketi teklifini revize et`, due: 1, importance: "high", steps: ["Ölçü bazlı stok taahhüdünü Mert'ten al", "İade (RMA) penceresini ekle", "Teklifi tyroSign ile gönder"] },
+          { title: `${EY} kış paketi teklifini revize et`, due: 1, importance: "high", steps: ["Ölçü bazlı stok taahhüdünü Mert'ten al", "İade (RMA) penceresini ekle", "Teklifi tyro Sign imzanla gönder"] },
           { title: "Q4 hedef sunumunu hazırla", due: 2, steps: ["Kanal bazlı hedef kırılımı", "Riskli fırsatlar slaytı", "Selin ile prova yap"] },
           { title: "Kış lastiği için alternatif tedarikçi listesini Mert'ten iste", due: 0, importance: "high" },
           { title: "Haftalık pipeline raporunu ekibe gönder", due: -1, status: "inProgress" },
@@ -571,9 +563,9 @@ export default defineDataset({
           { title: `${GY} mevsimsel lastik ve akü teklifini hazırla`, due: 2, importance: "high", steps: ["Bölge bazlı araç sayılarını Zeynep'ten al", "Saha servis kapasitesini Mert ile teyit et", "Eski lastik saklama kalemini fiyatla"], note: "1.850 araç için araç başına yaklaşık 1.135 ₺; değişimlerin 28 Kasım'a kadar bitmesi isteniyor." },
           { title: "Derya ile pipeline kayıtlarındaki geçmiş kapanış tarihlerini güncelle", due: -2, importance: "high" },
           { title: `${DS} konsinye stok pilotu nokta listesini onayla`, due: 3 },
-          { title: `${MK} van filosu bakım paketini fiyatlandır`, due: 4, steps: ["Plaka başı yıllık bedeli hesapla", "Lastik iskontosunu Can ile marj açısından kontrol et", "Teklifi tyroSign ile gönder"] },
+          { title: `${MK} van filosu bakım paketini fiyatlandır`, due: 4, steps: ["Plaka başı yıllık bedeli hesapla", "Lastik iskontosunu Can ile marj açısından kontrol et", "Teklifi tyro Sign imzanla gönder"] },
           { title: `${YO} ağır ticari lastik teklifini hazırla`, due: 6, steps: ["Yeni ve kaplamalı lastik seçeneklerini ayır", "Kilometre garantisi şartlarını gözden geçir"] },
-          { title: "2027 kanal iskonto basamakları için Selin'e görüş yaz", due: 3, steps: ["Kanal bazlı mevcut iskonto dağılımını çıkar", "Marj etkisini tyroPricing ile simüle et"] },
+          { title: "2027 kanal iskonto basamakları için Selin'e görüş yaz", due: 3, steps: ["Kanal bazlı mevcut iskonto dağılımını çıkar", "Marj etkisini tyro Forecast senaryosunda gör"] },
           { title: `${CF} fren balatası talep tahminini hazırla`, due: 8 },
           { title: "Kocaeli deposu ek sipariş önceliklerini Mert ile kesinleştir", completedDaysAgo: 2 },
           { title: "Bayi iskonto raporunu Selin'e gönder", completedDaysAgo: 4 },
@@ -622,31 +614,31 @@ export default defineDataset({
 
   // ───────────── dosyalar ─────────────
   files: [
-    { name: "Q4 Hedef ve Gerçekleşme — Kanal Bazlı.xlsx", folder: "Raporlar", by: "Derya Çelik", daysAgo: 0 },
-    { name: `${BF} — Filo Bakım Sözleşmesi Taslağı.docx`, folder: "Sözleşmeler", by: "Zeynep Acar", daysAgo: 1 },
-    { name: `${EY} — Kış Paketi Teklif v2.pptx`, folder: "Teklifler", by: "Ömer Gümüş", daysAgo: 1 },
-    { name: "Stok ve Servis Seviyesi — Haftalık.xlsx", folder: "Operasyon", by: "Mert Aksoy", daysAgo: 2 },
-    { name: "Pipeline Raporu — Kasım.xlsx", folder: "Raporlar", by: "Derya Çelik", daysAgo: 2 },
+    { name: "Q4 Hedef ve Gerçekleşme - Kanal Bazlı.xlsx", folder: "Raporlar", by: "Derya Çelik", daysAgo: 0 },
+    { name: `${BF} - Filo Bakım Sözleşmesi Taslağı.docx`, folder: "Sözleşmeler", by: "Zeynep Acar", daysAgo: 1 },
+    { name: `${EY} - Kış Paketi Teklif v2.pptx`, folder: "Teklifler", by: "Ömer Gümüş", daysAgo: 1 },
+    { name: "Stok ve Servis Seviyesi - Haftalık.xlsx", folder: "Operasyon", by: "Mert Aksoy", daysAgo: 2 },
+    { name: "Pipeline Raporu - Kasım.xlsx", folder: "Raporlar", by: "Derya Çelik", daysAgo: 2 },
     { name: "Bayi İskonto Matrisi.xlsx", folder: "Teklifler", by: "Derya Çelik", daysAgo: 3 },
     { name: "Haftalık Toplantı Notları.docx", folder: "Satış", by: "Ömer Gümüş", daysAgo: 3 },
     { name: "Parça Fiyat Listesi 2026-27.xlsx", folder: "Teklifler", by: "Emre Şahin", daysAgo: 4 },
     { name: "Kış Kampanyası Broşürü.pdf", folder: "Pazarlama", by: "Emre Şahin", daysAgo: 5 },
     { name: "İzmir Bölge Ziyaret Planı.xlsx", folder: "Satış", by: "Kaan Özdemir", daysAgo: 5 },
-    { name: "İade ve Garanti (RMA) Analizi — Ekim.csv", folder: "Raporlar", by: "Gizem Tunç", daysAgo: 6 },
+    { name: "İade ve Garanti (RMA) Analizi - Ekim.csv", folder: "Raporlar", by: "Gizem Tunç", daysAgo: 6 },
     { name: "Filo Sözleşme Takip Listesi.xlsx", folder: "Sözleşmeler", by: "Zeynep Acar", daysAgo: 7 },
-    { name: "Teknik Eğitim — Parça Eşleştirme.pptx", folder: "Eğitim", by: "Deniz Arslan", daysAgo: 8 },
-    { name: `${GY} — Mevsimsel Değişim ve Akü Kontrol Teklifi.pptx`, folder: "Teklifler", by: "Zeynep Acar", daysAgo: 1 },
-    { name: "Vadesi Geçen Alacaklar — Kasım.xlsx", folder: "Raporlar", by: "Can Yıldız", daysAgo: 1 },
+    { name: "Teknik Eğitim - Parça Eşleştirme.pptx", folder: "Eğitim", by: "Deniz Arslan", daysAgo: 8 },
+    { name: `${GY} - Mevsimsel Değişim ve Akü Kontrol Teklifi.pptx`, folder: "Teklifler", by: "Zeynep Acar", daysAgo: 1 },
+    { name: "Vadesi Geçen Alacaklar - Kasım.xlsx", folder: "Raporlar", by: "Can Yıldız", daysAgo: 1 },
     { name: "RMA Kapanış Süresi Takibi.xlsx", folder: "Operasyon", by: "Gizem Tunç", daysAgo: 2 },
-    { name: `${DS} — Konsinye Stok Pilotu Nokta Listesi.xlsx`, folder: "Operasyon", by: "Onur Polat", daysAgo: 2 },
+    { name: `${DS} - Konsinye Stok Pilotu Nokta Listesi.xlsx`, folder: "Operasyon", by: "Onur Polat", daysAgo: 2 },
     { name: "Alternatif Tedarikçi Maliyet Karşılaştırması.xlsx", folder: "Operasyon", by: "Mert Aksoy", daysAgo: 3 },
-    { name: "2027 Kanal İskonto Yapısı — Taslak.xlsx", folder: "Teklifler", by: "Ömer Gümüş", daysAgo: 3 },
-    { name: `${YO} — Ağır Ticari Lastik Teklifi.docx`, folder: "Teklifler", by: "Kaan Özdemir", daysAgo: 4 },
-    { name: "Talep Tahmini Modeli — Pilot Sonuçları.pdf", folder: "Raporlar", by: "Elif Kaya", daysAgo: 5 },
+    { name: "2027 Kanal İskonto Yapısı - Taslak.xlsx", folder: "Teklifler", by: "Ömer Gümüş", daysAgo: 3 },
+    { name: `${YO} - Ağır Ticari Lastik Teklifi.docx`, folder: "Teklifler", by: "Kaan Özdemir", daysAgo: 4 },
+    { name: "Talep Tahmini Modeli - Pilot Sonuçları.pdf", folder: "Raporlar", by: "Elif Kaya", daysAgo: 5 },
     { name: "Servis Noktası Performans Skor Kartı.xlsx", folder: "Raporlar", by: "Derya Çelik", daysAgo: 6 },
     { name: "Parça–Araç Eşleştirme Veri Güncellemesi.csv", folder: "Operasyon", by: "Deniz Arslan", daysAgo: 6 },
-    { name: `${MK} — Van Filosu Bakım Paketi.xlsx`, folder: "Teklifler", by: "Zeynep Acar", daysAgo: 7 },
-    { name: "Filo Yenileme Takvimi — 2027.xlsx", folder: "Sözleşmeler", by: "Zeynep Acar", daysAgo: 8 },
+    { name: `${MK} - Van Filosu Bakım Paketi.xlsx`, folder: "Teklifler", by: "Zeynep Acar", daysAgo: 7 },
+    { name: "Filo Yenileme Takvimi - 2027.xlsx", folder: "Sözleşmeler", by: "Zeynep Acar", daysAgo: 8 },
     { name: "Kocaeli Deposu Döngüsel Sayım Sonuçları.xlsx", folder: "Operasyon", by: "Mert Aksoy", daysAgo: 9 },
     { name: "Bayi Webinarı Sunum Taslağı.pptx", folder: "Pazarlama", by: "Emre Şahin", daysAgo: 11 },
   ],
@@ -654,25 +646,25 @@ export default defineDataset({
   // ───────────── OneNote ─────────────
   notes: [
     { title: `${BF} toplantı notları`, notebook: "Satış", section: "Müşteri Notları", daysAgo: 1, body: ["Karar vericiler: filo operasyon müdürü ve finans direktörü. Teknik değerlendirmeyi servis planlama ekibi yürütüyor.", "İstekler: araç başına aylık bakım bedelinin 36 ay sabitlenmesi, fiyat güncellemesinin yılda iki kez yapılması, 2.400 araç için 48 saat içinde parça teslimi taahhüdü.", "Sonraki adım: güncellenmiş sözleşme taslağı ve Can Yıldız ile birlikte fiyat güncelleme formülü."] },
-    { title: "Haftalık satış toplantısı — kararlar", notebook: "Satış", section: "Toplantı Notları", daysAgo: 3, body: ["Riskli üç fırsat için aksiyon sahipleri belirlendi: Kuzey Yan Sanayi (numune), Hazar Oto Dağıtım (ihracat belgeleri), Sepetpark (komisyon oranı).", "Kış kampanyası broşürü bu hafta onaylanacak; bayi iskonto matrisi Derya'da.", "Kış lastiği teslim gecikmesi için Mert ile ek sipariş planı çıkarılacak."] },
-    { title: "Kış sezonu stok planı", notebook: "Satış", section: "Planlama", daysAgo: 5, body: [`Hedef servis seviyesi %${KPI.serviceTarget}; mevcut %${KPI.serviceLevel}. Açık nokta: 205/55 R16 ve 195/65 R15 kış lastikleri ile 70 Ah akü.`, "Önlem: alternatif tedarikçiden 4.000 adetlik ek parti; sezon sonu iade penceresi 30 gün.", "Kritik tarih: 20 Kasım — ilk soğuk hava dalgası öncesi servis zincirlerine stok taahhüdü teyidi."] },
-    { title: "Müzakere hazırlığı — filo sözleşmesi", notebook: "Satış", section: "Toplantı Notları", daysAgo: 6, body: ["Açılış: toplam sahip olma maliyeti ve 2.400 araçta öngörülebilir bakım bütçesi.", "Esneklik alanları: ödeme vadesi (45 günden 60 güne), fiyat güncelleme periyodu.", "Sınır: bayi iskontosu dahil toplam marj %9'un altına inmez; parça teslim SLA'sı 48 saatten uzun olamaz."] },
+    { title: "Haftalık satış toplantısı · kararlar", notebook: "Satış", section: "Toplantı Notları", daysAgo: 3, body: ["Riskli üç fırsat için aksiyon sahipleri belirlendi: Kuzey Yan Sanayi (numune), Hazar Oto Dağıtım (ihracat belgeleri), Sepetpark (komisyon oranı).", "Kış kampanyası broşürü bu hafta onaylanacak; bayi iskonto matrisi Derya'da.", "Kış lastiği teslim gecikmesi için Mert ile ek sipariş planı çıkarılacak."] },
+    { title: "Kış sezonu stok planı", notebook: "Satış", section: "Planlama", daysAgo: 5, body: [`Hedef servis seviyesi %${KPI.serviceTarget}; mevcut %${KPI.serviceLevel}. Açık nokta: 205/55 R16 ve 195/65 R15 kış lastikleri ile 70 Ah akü.`, "Önlem: alternatif tedarikçiden 4.000 adetlik ek parti; sezon sonu iade penceresi 30 gün.", "Kritik tarih: 20 Kasım, ilk soğuk hava dalgası öncesi servis zincirlerine stok taahhüdü teyidi."] },
+    { title: "Müzakere hazırlığı · filo sözleşmesi", notebook: "Satış", section: "Toplantı Notları", daysAgo: 6, body: ["Açılış: toplam sahip olma maliyeti ve 2.400 araçta öngörülebilir bakım bütçesi.", "Esneklik alanları: ödeme vadesi (45 günden 60 güne), fiyat güncelleme periyodu.", "Sınır: bayi iskontosu dahil toplam marj %9'un altına inmez; parça teslim SLA'sı 48 saatten uzun olamaz."] },
     { title: `${GY} tanışma toplantısı notları`, notebook: "Satış", section: "Müşteri Notları", daysAgo: 10, body: ["Katılımcılar: filo operasyon sorumlusu Esra Kılınç ve satın alma ekibi. Güneyyol 1.850 araçlık uzun dönem kiralama filosunu üç bölgeden (İstanbul–Kocaeli, Ankara, İzmir) yönetiyor; lastik ve akü işleri şu an üç ayrı tedarikçiyle yürüyor.", "İhtiyaç: iki dönemli lastik değişimi, söküm sonrası lastik saklama, akü sağlık testi ve filo genelinde tek raporlama. Karar kriteri fiyat kadar değişim süresi: araç başına servis duruşu 90 dakikayı aşmamalı.", "Sonraki adım: bölge bazlı araç sayıları, saha servis kapasitesi ve saklama maliyetiyle ilk teklif taslağı. Mevcut tedarikçilerden biri saklamayı ücretsiz veriyor; saklama kalemini ayrı fiyatlamak yerine paket içinde göstermek gerekebilir."] },
     { title: "İade (RMA) süreci iyileştirme fikirleri", notebook: "Satış", section: "Planlama", daysAgo: 4, body: [`Ekim verisi: genel iade oranı %${KPI.rmaRate} (hedef %2'nin altı), ancak ${KPI.rmaOpen} açık kaydın ortalama kapanış süresi ${KPI.rmaDays} gün; hedef ${KPI.rmaDaysTarget} gün.`, "Kök nedenler: yanlış parça eşleştirmesi %38, ambalaj ve nakliye hasarı %21, yanlış ölçü veya seçim %17, kalan %24 üretim kusuru ve diğer. İlk iki neden TYRO'nun kontrolünde: çapraz referans düzeltmesi (Deniz) ve palet ambalaj standardı (Mert).", "Öneriler: portal üzerinden fotoğraflı RMA açılışı, 48 saatte ilk yanıt kuralı ve tekrar iade eden müşteriler için aylık gözden geçirme. Gizem ile kapanış süresi hedefini haftalık RMA toplantısında takip edeceğiz."] },
-    { title: "Tahsilat ve vade stratejisi", notebook: "Satış", section: "Planlama", daysAgo: 2, body: [`Kasım başı: ${KPI.overdueInvoices} faturada ${KPI.overdue} M₺ vadesi geçmiş; ortalama tahsilat süresi ${KPI.dso} gün, hedef ${KPI.dsoTarget}.`, "Yaklaşım: 30 günü aşan hesaplarda satış sahibi müşteriyi arar; 45. günde Can sevkiyat kısıtı uygular. İade mahsubu bekleyen hesaplar (örneğin Anka Parça) ayrı listelenir ki gecikme yanlış okunmasın.", "Kış kampanyasında vade uzatma talepleri 60 günü geçmeyecek; 60 gün isteyen müşteriye iskonto yerine peşin ödeme alternatifi sunulacak."] },
-    { title: "2027 kanal iskonto yapısı — ön düşünceler", notebook: "Satış", section: "Planlama", daysAgo: 3, body: ["Mevcut durum: yetkili servis, toptancı ve e-ticaret için ayrı iskonto tabloları var; basamak sayısı kanal başına 4–6 arasında değişiyor ve aynı hacimde farklı iskonto verilebiliyor.", "Öneri: hacim bazlı tek çerçeve (3 basamak) kurmak, kanal farkını yalnızca hizmet bedeliyle (stok taahhüdü, iade penceresi) yansıtmak. E-ticarette komisyon oranı ile bayi iskontosunun toplamı %14'ü geçmemeli.", "Risk: toptancı kanalı basamakların sadeleşmesini iskonto kaybı olarak okuyabilir; Anka Parça'nın kabul edebileceği kademeli yapıyla uyum önemli."] },
+    { title: "Tahsilat ve vade stratejisi", notebook: "Satış", section: "Planlama", daysAgo: 2, body: [`Kasım başı: ${KPI.overdueInvoices} faturada ₺${KPI.overdue} Mn vadesi geçmiş; ortalama tahsilat süresi ${KPI.dso} gün, hedef ${KPI.dsoTarget}.`, "Yaklaşım: 30 günü aşan hesaplarda satış sahibi müşteriyi arar; 45. günde Can sevkiyat kısıtı uygular. İade mahsubu bekleyen hesaplar (örneğin Anka Parça) ayrı listelenir ki gecikme yanlış okunmasın.", "Kış kampanyasında vade uzatma talepleri 60 günü geçmeyecek; 60 gün isteyen müşteriye iskonto yerine peşin ödeme alternatifi sunulacak."] },
+    { title: "2027 kanal iskonto yapısı · ön düşünceler", notebook: "Satış", section: "Planlama", daysAgo: 3, body: ["Mevcut durum: yetkili servis, toptancı ve e-ticaret için ayrı iskonto tabloları var; basamak sayısı kanal başına 4–6 arasında değişiyor ve aynı hacimde farklı iskonto verilebiliyor.", "Öneri: hacim bazlı tek çerçeve (3 basamak) kurmak, kanal farkını yalnızca hizmet bedeliyle (stok taahhüdü, iade penceresi) yansıtmak. E-ticarette komisyon oranı ile bayi iskontosunun toplamı %14'ü geçmemeli.", "Risk: toptancı kanalı basamakların sadeleşmesini iskonto kaybı olarak okuyabilir; Anka Parça'nın kabul edebileceği kademeli yapıyla uyum önemli."] },
     { title: `${YO} ihtiyaç notları`, notebook: "Satış", section: "Müşteri Notları", daysAgo: 7, body: ["Yeşilova 410 otobüsle şehirlerarası hatta çalışıyor; lastik gideri işletme maliyetinin yaklaşık %9'unu oluşturuyor. Filo operasyon müdürü Cemal Dinçer lastik ömrünü ve kaplama oranını temel ölçüt olarak görüyor.", "Talepler: 295/80 R22.5 ve 315/80 R22.5 ölçüleri, kaplamalı lastik seçeneği, kilometre garantisi ve sezon öncesi koruyucu bakım. Mevcut tedarikçinin teslim süresi 10 gün; 5 gün hedefi bizim için rekabet avantajı olur.", "Sonraki adım: yeni ve kaplamalı lastiği iki ayrı seçenek olarak sunan teklif; Mert'ten ağır ticari ölçüler için stok kapsama bilgisi."] },
-    { title: "Konsinye stok pilotu — tasarım notları", notebook: "Satış", section: "Servis Ağı", daysAgo: 5, body: ["Doruk Servis Merkezleri'nin 54 noktasından 12'sinde akü ve yağ filtresi gruplarında konsinye stok denenecek. Amaç servislerin sık kullanılan kalemlerde stoksuz kalmasını önlemek ve sipariş döngüsünü kısaltmak.", "Açık sorular: stok sigortası, sayım periyodu (ayda bir), faturalama anı (sayım sonrası, aylık) ve hurda akü iadesi. Finans faturalama anı konusunda çekimser; stok devri düşük noktalarda geri çekme hakkı istiyor.", "Başarı ölçütleri: pilot noktalarda servis seviyesi %97 üzeri, stok devir hızı yılda 8 ve üzeri, RMA oranı %2'nin altı. Pilot başarılı olursa Ege Yetkili ve Toros zincirine de önerilebilir."] },
+    { title: "Konsinye stok pilotu · tasarım notları", notebook: "Satış", section: "Servis Ağı", daysAgo: 5, body: ["Doruk Servis Merkezleri'nin 54 noktasından 12'sinde akü ve yağ filtresi gruplarında konsinye stok denenecek. Amaç servislerin sık kullanılan kalemlerde stoksuz kalmasını önlemek ve sipariş döngüsünü kısaltmak.", "Açık sorular: stok sigortası, sayım periyodu (ayda bir), faturalama anı (sayım sonrası, aylık) ve hurda akü iadesi. Finans faturalama anı konusunda çekimser; stok devri düşük noktalarda geri çekme hakkı istiyor.", "Başarı ölçütleri: pilot noktalarda servis seviyesi %97 üzeri, stok devir hızı yılda 8 ve üzeri, RMA oranı %2'nin altı. Pilot başarılı olursa Ege Yetkili ve Toros zincirine de önerilebilir."] },
   ],
 
   // ───────────── asistan ─────────────
   assistant: {
     office: {
-      greeting: "Merhaba Ömer! İzin, masraf, takvim ve günlük işlerinde yardımcı olabilirim. Ne yapmak istersin?",
+      greeting: "Merhaba Ömer. İzin, masraf, takvim ve günlük işlerinde yardımcı olabilirim. Ne yapmak istersin?",
       chips: ["İzin bakiyem nedir?", "Bu hafta toplantılarım neler?", "Masraf nasıl girerim?", "Bekleyen onaylarım var mı?"],
     },
     sales: {
-      greeting: "Merhaba Ömer! Satış hedefin, parça ve filo fırsatların, stok durumu ve servis ağın hakkında soru sorabilirsin.",
+      greeting: "Merhaba Ömer. Satış hedefin, parça ve filo fırsatların, stok durumu ve servis ağın hakkında soru sorabilirsin.",
       chips: ["Bu çeyrek hedef durumum nedir?", "Açık fırsatlarımı özetle", "Stok durumu nasıl?", "Filo sözleşmeleri ne durumda?", "Haftalık satış özeti hazırla", "Ekip performansı nasıl?", "Kış lastiği ve akü sezonu nasıl gidiyor?", "İade (RMA) durumu nedir?"],
     },
     answers: [
@@ -680,13 +672,13 @@ export default defineDataset({
       {
         match: "yeni müşteri|yeni hesap|güneyyol|doruk|meridyen|yeşilova|levent|nilüfer|çınar",
         steps: ["Yeni hesap kayıtları okunuyor…"],
-        text: `**Yeni hesaplar ve fırsatlar**\n\n| Müşteri | Çözüm | Tutar | Aşama | Olasılık |\n|---|---|---|---|---|\n| ${GY} | Mevsimsel değişim, saklama ve akü kontrol paketi (1.850 araç) | 2,1 M₺ | Teklif hazırlanıyor | %50 |\n| ${DS} | Konsinye stok pilotu (54 nokta) | 1,5 M₺ | Pilot kurgusu | %45 |\n| ${YO} | Ağır ticari lastik ve koruyucu bakım (410 otobüs) | 1,3 M₺ | İhtiyaç analizi | %40 |\n| ${MK} | Van filosu bakım paketi (960 araç) | 1,2 M₺ | Teklif | %45 |\n| ${LA} | Silecek ve aksesuar kış siparişi | 1,0 M₺ | Sipariş planı | %60 |\n| ${NO} | Pazaryeri listeleme ve uyumluluk verisi | 0,8 M₺ | Veri testi | %35 |\n\nAltı yeni fırsat toplam **${KPI.newPipeline} M₺**; açık pipeline'ın (${KPI.pipeline} M₺) yaklaşık beşte biri.\n\nTedarik tarafında ${CF} ile 2027 ilk çeyrek fren balatası tahsisatı görüşülüyor; talep tahmini 30 Kasım'a kadar iletilmeli.`,
+        text: `**Yeni hesaplar ve fırsatlar**\n\n| Müşteri | Çözüm | Tutar | Aşama | Olasılık |\n|---|---|---|---|---|\n| ${GY} | Mevsimsel değişim, saklama ve akü kontrol paketi (1.850 araç) | ₺2,1 Mn | Teklif hazırlanıyor | %50 |\n| ${DS} | Konsinye stok pilotu (54 nokta) | ₺1,5 Mn | Pilot kurgusu | %45 |\n| ${YO} | Ağır ticari lastik ve koruyucu bakım (410 otobüs) | ₺1,3 Mn | İhtiyaç analizi | %40 |\n| ${MK} | Van filosu bakım paketi (960 araç) | ₺1,2 Mn | Teklif | %45 |\n| ${LA} | Silecek ve aksesuar kış siparişi | ₺1,0 Mn | Sipariş planı | %60 |\n| ${NO} | Pazaryeri listeleme ve uyumluluk verisi | ₺0,8 Mn | Veri testi | %35 |\n\nAltı yeni fırsat toplam **₺${KPI.newPipeline} Mn**; açık pipeline'ın (₺${KPI.pipeline} Mn) yaklaşık beşte biri.\n\nTedarik tarafında ${CF} ile 2027 ilk çeyrek fren balatası tahsisatı görüşülüyor; talep tahmini 30 Kasım'a kadar iletilmeli.`,
         chips: ["Açık fırsatlarımı özetle", "Q4 kapanış senaryoları neler?"],
       },
       {
         match: "tahsilat|alacak|vade|geciken fatura",
         steps: ["Cari hesap kayıtları okunuyor…", "Vade analizi yapılıyor…"],
-        text: `**Tahsilat ve vade durumu**\n\nVadesi geçen alacak **${KPI.overdue} M₺** (${KPI.overdueInvoices} fatura). Ortalama tahsilat süresi **${KPI.dso} gün**, hedef ${KPI.dsoTarget}.\n\n| Hesap | Vadesi geçen | Gecikme | Not |\n|---|---|---|---|\n| ${HO} | 0,9 M₺ | 38 gün | İhracat belgeleri bekliyor |\n| ${AP} | 0,7 M₺ | 27 gün | İade mahsubu bekliyor |\n| ${TS} | 0,6 M₺ | 19 gün | Akü kampanyası faturaları |\n| Diğer hesaplar | 1,0 M₺ | 8–24 gün | Küçük tutarlı kalemler |\n\n- Can Yıldız, 30 günü aşan hesaplarda yeni sevkiyattan önce satış aramasını istiyor; 45. günde sevkiyat kısıtı uygulanıyor.\n- ${BF} ödeme vadesini 60 güne uzatmak istiyor; vade uzarsa tahsilat süresi hedefi zorlanır.\n- Kış kampanyasında vade uzatma taleplerine peşin ödemeli alternatif öneriliyor.`,
+        text: `**Tahsilat ve vade durumu**\n\nVadesi geçen alacak **₺${KPI.overdue} Mn** (${KPI.overdueInvoices} fatura). Ortalama tahsilat süresi **${KPI.dso} gün**, hedef ${KPI.dsoTarget}.\n\n| Hesap | Vadesi geçen | Gecikme | Not |\n|---|---|---|---|\n| ${HO} | ₺0,9 Mn | 38 gün | İhracat belgeleri bekliyor |\n| ${AP} | ₺0,7 Mn | 27 gün | İade mahsubu bekliyor |\n| ${TS} | ₺0,6 Mn | 19 gün | Akü kampanyası faturaları |\n| Diğer hesaplar | ₺1,0 Mn | 8–24 gün | Küçük tutarlı kalemler |\n\n- Can Yıldız, 30 günü aşan hesaplarda yeni sevkiyattan önce satış aramasını istiyor; 45. günde sevkiyat kısıtı uygulanıyor.\n- ${BF} ödeme vadesini 60 güne uzatmak istiyor; vade uzarsa tahsilat süresi hedefi zorlanır.\n- Kış kampanyasında vade uzatma taleplerine peşin ödemeli alternatif öneriliyor.`,
         chips: ["Açık fırsatlarımı özetle", "Bu çeyrek hedef durumum nedir?"],
       },
       {
@@ -698,31 +690,31 @@ export default defineDataset({
       {
         match: "oem|eşleştir|uyumluluk|katalog|çapraz referans|plaka",
         steps: ["Parça–araç eşleştirme verisi okunuyor…"],
-        text: `**Katalog ve OEM eşleştirme durumu**\n\nParça–araç eşleştirme veri tabanına bu ay 42.000 yeni kayıt eklendi; ağır ticari filtre grupları artık filo plaka listeleriyle otomatik eşleşiyor.\n\n- **Çapraz referans:** 318 kayıtta bir OEM koduna iki farklı aftermarket parça bağlı; düzeltme bu ay içinde bitecek.\n- **E-ticaret:** ${NO} test akışında 3.400 üründen 212'sinde araç uyumluluk alanı boş; ${SD} için 3.200 kalemlik uyumluluk verisi hazırlanıyor.\n- **İade etkisi:** İadelerin %38'i yanlış eşleştirmeden geliyor; düzeltme bitince genel RMA oranının %1,6'ya inmesi hedefleniyor.\n- **Filo teklifleri:** Plaka listesiyle doğrulanmadan teklif gönderilmemesini öneririm.\n\nDoğrulama için *tyroCatalog* uygulamasını açabilirsin.`,
+        text: `**Katalog ve OEM eşleştirme durumu**\n\nParça–araç eşleştirme veri tabanına bu ay 42.000 yeni kayıt eklendi; ağır ticari filtre grupları artık filo plaka listeleriyle otomatik eşleşiyor.\n\n- **Çapraz referans:** 318 kayıtta bir OEM koduna iki farklı aftermarket parça bağlı; düzeltme bu ay içinde bitecek.\n- **E-ticaret:** ${NO} test akışında 3.400 üründen 212'sinde araç uyumluluk alanı boş; ${SD} için 3.200 kalemlik uyumluluk verisi hazırlanıyor.\n- **İade etkisi:** İadelerin %38'i yanlış eşleştirmeden geliyor; düzeltme bitince genel RMA oranının %1,6'ya inmesi hedefleniyor.\n- **Filo teklifleri:** Plaka listesiyle doğrulanmadan teklif gönderilmemesini öneririm.\n\nStok tarafı için *tyro Stock*'a bakabilirsin.`,
         chips: ["İade (RMA) durumu nedir?", "Stok durumu nasıl?"],
       },
       {
         match: "yenileme|biten sözleşme|bitiş tarih",
         steps: ["Sözleşme bitiş tarihleri okunuyor…"],
-        text: `**Filo yenileme takvimi**\n\nYıl sonuna kadar **${KPI.renewals} sözleşme** yenilemeye geliyor (${KPI.renewalVehicles} araç); ${KPI.fleetContracts} aktif sözleşmenin (${KPI.fleetVehicles} araç) yaklaşık üçte ikisi.\n\n| Sıra | Müşteri | Araç | Bitiş | Aksiyon |\n|---|---|---|---|---|\n| 1 | ${BF} | 2.400 | 31 Aralık | Karşı teklif hazırlanıyor, müzakere sürüyor |\n| 2 | ${TL} | 620 | 15 Ocak | Yenileme teklifi sunumu planlandı |\n| 3–4 | Diğer iki sözleşme | 880 | Aralık | Fiyat güncelleme formülü hazır |\n\n- Sıralama araç sayısı ve bitiş tarihine göre; fiyat güncelleme yılda iki kez, marj alt sınırı %9.\n- Yenileme dışı yeni filo adayları: ${GY} (1.850 araç) ve ${MK} (960 van).\n- *tyroFleet* bitiş tarihlerine 90 gün kala uyarı üretiyor.`,
+        text: `**Filo yenileme takvimi**\n\nYıl sonuna kadar **${KPI.renewals} sözleşme** yenilemeye geliyor (${KPI.renewalVehicles} araç); ${KPI.fleetContracts} aktif sözleşmenin (${KPI.fleetVehicles} araç) yaklaşık üçte ikisi.\n\n| Sıra | Müşteri | Araç | Bitiş | Aksiyon |\n|---|---|---|---|---|\n| 1 | ${BF} | 2.400 | 31 Aralık | Karşı teklif hazırlanıyor, müzakere sürüyor |\n| 2 | ${TL} | 620 | 15 Ocak | Yenileme teklifi sunumu planlandı |\n| 3–4 | Diğer iki sözleşme | 880 | Aralık | Fiyat güncelleme formülü hazır |\n\n- Sıralama araç sayısı ve bitiş tarihine göre; fiyat güncelleme yılda iki kez, marj alt sınırı %9.\n- Yenileme dışı yeni filo adayları: ${GY} (1.850 araç) ve ${MK} (960 van).\n- TYRO bitiş tarihlerine 90 gün kala uyarıyor.`,
         chips: ["Filo sözleşmeleri ne durumda?", "Q4 kapanış senaryoları neler?"],
       },
       {
         match: "gecikme|alternatif tedarik|ek parti|tedarikçi",
         steps: ["Tedarik takvimi okunuyor…", "Alternatif parti maliyeti hesaplanıyor…"],
-        text: `**Tedarik gecikmesi — etki ve aksiyonlar**\n\nAna tedarikçideki **${KPI.delayDays} günlük** gecikme 205/55 R16 ve 195/65 R15 kış lastiği partilerini etkiliyor.\n\n| Seçenek | Miktar | Teslim | Maliyet etkisi |\n|---|---|---|---|\n| Ana tedarikçi (gecikmeli) | Mevcut sipariş | +${KPI.delayDays} gün | — |\n| Alternatif tedarikçi, ilk parti | 1.500 adet | 9 gün | +%5,5 |\n| Alternatif tedarikçi, ikinci parti | 2.500 adet | 16 gün | +%5,5 |\n\n- Toplam ek parti **${KPI.altBatch} adet**; ücretsiz sevkiyat koşulunu 500 adet üzerinde tutmak marjı koruyor.\n- İlk partide öncelik: ${EY} ve ${TL} ölçüleri.\n- Gecikme sürerse sezon ortasında servis seviyesi %90'ın altına inebilir.\n- Hedefe kayma riski yaklaşık **${KPI.delayImpact} M₺** (Q4 içinde teslim edilemeyen kış paketi siparişleri).`,
+        text: `**Tedarik gecikmesi: etki ve aksiyonlar**\n\nAna tedarikçideki **${KPI.delayDays} günlük** gecikme 205/55 R16 ve 195/65 R15 kış lastiği partilerini etkiliyor.\n\n| Seçenek | Miktar | Teslim | Maliyet etkisi |\n|---|---|---|---|\n| Ana tedarikçi (gecikmeli) | Mevcut sipariş | +${KPI.delayDays} gün | - |\n| Alternatif tedarikçi, ilk parti | 1.500 adet | 9 gün | +%5,5 |\n| Alternatif tedarikçi, ikinci parti | 2.500 adet | 16 gün | +%5,5 |\n\n- Toplam ek parti **${KPI.altBatch} adet**; ücretsiz sevkiyat koşulunu 500 adet üzerinde tutmak marjı koruyor.\n- İlk partide öncelik: ${EY} ve ${TL} ölçüleri.\n- Gecikme sürerse sezon ortasında servis seviyesi %90'ın altına inebilir.\n- Hedefe kayma riski yaklaşık **₺${KPI.delayImpact} Mn** (Q4 içinde teslim edilemeyen kış paketi siparişleri).`,
         chips: ["Kış lastiği ve akü sezonu nasıl gidiyor?", "Q4 kapanış senaryoları neler?"],
       },
       {
         match: "lasti[kg].*(sezon|satış|talep)|(akü|aku).*(sezon|talep)|sezon.*(durum|nasıl|gidiyor|performans)",
         steps: ["Sezon satış ve stok verileri okunuyor…"],
-        text: `**Kış lastiği ve akü sezonu**\n\nKış kampanyası 15 Aralık'a kadar sürüyor ve talep güçlü: Ekim'de kış lastiği %18, akü %11 arttı. Stok servis seviyesi %${KPI.serviceLevel} (hedef %${KPI.serviceTarget}).\n\n| Kalem | Stok kapsama | Talep artışı | Risk |\n|---|---|---|---|\n| Kış lastiği 205/55 R16 | 6 gün | %21 | Yüksek |\n| Kış lastiği 195/65 R15 | 11 gün | %16 | Orta |\n| Akü 70 Ah | 14 gün | %12 | Orta |\n| Silecek ve cam suyu | 33 gün | %9 | Düşük |\n\n- Ana tedarikçideki gecikme için alternatif tedarikçiden ${KPI.altBatch} adetlik ek parti planlanıyor.\n- 20 Kasım'daki ilk soğuk hava dalgasından önce servis zincirlerine stok taahhüdü teyidi gerekiyor.\n- Haftalık talep tahmini modeli (*tyroForecast*) ortalama %${KPI.forecastError} sapmayla çalışıyor.`,
+        text: `**Kış lastiği ve akü sezonu**\n\nKış kampanyası 15 Aralık'a kadar sürüyor ve talep güçlü: Ekim'de kış lastiği %18, akü %11 arttı. Stok servis seviyesi %${KPI.serviceLevel} (hedef %${KPI.serviceTarget}).\n\n| Kalem | Stok kapsama | Talep artışı | Risk |\n|---|---|---|---|\n| Kış lastiği 205/55 R16 | 6 gün | %21 | Yüksek |\n| Kış lastiği 195/65 R15 | 11 gün | %16 | Orta |\n| Akü 70 Ah | 14 gün | %12 | Orta |\n| Silecek ve cam suyu | 33 gün | %9 | Düşük |\n\n- Ana tedarikçideki gecikme için alternatif tedarikçiden ${KPI.altBatch} adetlik ek parti planlanıyor.\n- 20 Kasım'daki ilk soğuk hava dalgasından önce servis zincirlerine stok taahhüdü teyidi gerekiyor.\n- Haftalık talep tahmini modeli (*tyro Forecast*) ortalama %${KPI.forecastError} sapmayla çalışıyor.`,
         chips: ["Tedarik gecikmesinin etkisi nedir?", "Stok durumu nasıl?"],
       },
       {
         match: "senaryo|tutturabil|kapanış tahmini",
         steps: ["Pipeline olasılıkları okunuyor…", "Senaryolar hesaplanıyor…"],
-        text: `**Q4 kapanış senaryoları**\n\nHedef ${KPI.quota} M₺; gerçekleşen ${KPI.achieved} M₺, hedefe kalan ${KPI.gap} M₺.\n\n| Senaryo | Varsayım | Q4 sonu | Hedefe oran |\n|---|---|---|---|\n| Temkinli | ${BF} imzası Ocak'a kayar, kış lastiği gecikmesi sürer | 23,5 M₺ | %89 |\n| Beklenen | Kış paketi ve çerçeve anlaşma Aralık'ta kapanır | 25,9 M₺ | %98 |\n| İyimser | ${BF} ve ${GY} Aralık'ta imzalanır | 28,3 M₺ | %107 |\n\n- Tedarik gecikmesinin kayma riski yaklaşık ${KPI.delayImpact} M₺.\n- En kritik üç hamle: ${BF} sözleşmesi, ${EY} kış paketi ve alternatif lastik partisinin siparişi.\n- Kazanma oranı %${KPI.winRate}; açık pipeline ${KPI.pipeline} M₺ (${KPI.openDeals} fırsat).`,
+        text: `**Q4 kapanış senaryoları**\n\nHedef ₺${KPI.quota} Mn; gerçekleşen ₺${KPI.achieved} Mn, hedefe kalan ₺${KPI.gap} Mn.\n\n| Senaryo | Varsayım | Q4 sonu | Hedefe oran |\n|---|---|---|---|\n| Temkinli | ${BF} imzası Ocak'a kayar, kış lastiği gecikmesi sürer | ₺23,5 Mn | %89 |\n| Beklenen | Kış paketi ve çerçeve anlaşma Aralık'ta kapanır | ₺25,9 Mn | %98 |\n| İyimser | ${BF} ve ${GY} Aralık'ta imzalanır | ₺28,3 Mn | %107 |\n\n- Tedarik gecikmesinin kayma riski yaklaşık ₺${KPI.delayImpact} Mn.\n- En kritik üç hamle: ${BF} sözleşmesi, ${EY} kış paketi ve alternatif lastik partisinin siparişi.\n- Kazanma oranı %${KPI.winRate}; açık pipeline ₺${KPI.pipeline} Mn (${KPI.openDeals} fırsat).`,
         chips: ["Açık fırsatlarımı özetle", "Tedarik gecikmesinin etkisi nedir?"],
       },
       {
@@ -734,13 +726,13 @@ export default defineDataset({
       {
         match: "hedef|kota|gerçekleşme",
         steps: ["Satış verileri taranıyor…"],
-        text: `**Q4 hedef durumu**\n\nGerçekleşen: **${KPI.achieved} M₺** / hedef ${KPI.quota} M₺ (**%${KPI.achievedPct}**); ${KPI.achievedOrders} / ${KPI.quotaOrders} sipariş.\n\n- Hedefe kalan: ${KPI.gap} M₺\n- Açık pipeline: ${KPI.pipeline} M₺ (${KPI.openDeals} fırsat)\n- Kazanma oranı: %${KPI.winRate}\n- Bu ay kapanan: ${KPI.closedThisMonth} M₺\n- Stok servis seviyesi: %${KPI.serviceLevel} (hedef %${KPI.serviceTarget})\n\nAçığı kapatmak için en kritik fırsat Boğaz Filo Kiralama filo bakım sözleşmesi (8,6 M₺); kış paketi ve çerçeve anlaşmaların da Kasım–Aralık sezonunda kapanması gerekiyor.`,
+        text: `**Q4 hedef durumu**\n\nGerçekleşen: **₺${KPI.achieved} Mn** / hedef ₺${KPI.quota} Mn (**%${KPI.achievedPct}**); ${KPI.achievedOrders} / ${KPI.quotaOrders} sipariş.\n\n- Hedefe kalan: ₺${KPI.gap} Mn\n- Açık pipeline: ₺${KPI.pipeline} Mn (${KPI.openDeals} fırsat)\n- Kazanma oranı: %${KPI.winRate}\n- Bu ay kapanan: ₺${KPI.closedThisMonth} Mn\n- Stok servis seviyesi: %${KPI.serviceLevel} (hedef %${KPI.serviceTarget})\n\nAçığı kapatmak için en kritik fırsat Boğaz Filo Kiralama filo bakım sözleşmesi (₺8,6 Mn); kış paketi ve çerçeve anlaşmaların da Kasım–Aralık sezonunda kapanması gerekiyor.`,
         chips: ["Açık fırsatlarımı özetle", "Ekip performansı nasıl?"],
       },
       {
         match: "fırsat|pipeline|teklif",
         steps: ["Fırsat kayıtları okunuyor…"],
-        text: `**En büyük açık fırsatlar**\n\n| Müşteri | Çözüm | Tutar | Aşama | Olasılık |\n|---|---|---|---|---|\n| ${BF} | 3 yıllık filo bakım sözleşmesi (2.400 araç) | 8,6 M₺ | Müzakere | %65 |\n| ${EY} | Kış lastiği + akü paketi (140 servis) | 6,2 M₺ | Teklif | %60 |\n| ${AP} | Yıllık fren ve filtre çerçeve anlaşması | 5,1 M₺ | Teklif | %55 |\n| ${TL} | 620 araçlık periyodik bakım + lastik | 4,4 M₺ | Müzakere | %50 |\n| ${KY} | OEM aydınlatma grubu tedariki | 3,3 M₺ | Numune onayı | %35 |\n| ${SD} | Pazaryeri listeleme anlaşması | 2,2 M₺ | Teklif | %45 |\n\nToplam açık pipeline **${KPI.pipeline} M₺** (${KPI.openDeals} fırsat).`,
+        text: `**En büyük açık fırsatlar**\n\n| Müşteri | Çözüm | Tutar | Aşama | Olasılık |\n|---|---|---|---|---|\n| ${BF} | 3 yıllık filo bakım sözleşmesi (2.400 araç) | ₺8,6 Mn | Müzakere | %65 |\n| ${EY} | Kış lastiği + akü paketi (140 servis) | ₺6,2 Mn | Teklif | %60 |\n| ${AP} | Yıllık fren ve filtre çerçeve anlaşması | ₺5,1 Mn | Teklif | %55 |\n| ${TL} | 620 araçlık periyodik bakım + lastik | ₺4,4 Mn | Müzakere | %50 |\n| ${KY} | OEM aydınlatma grubu tedariki | ₺3,3 Mn | Numune onayı | %35 |\n| ${SD} | Pazaryeri listeleme anlaşması | ₺2,2 Mn | Teklif | %45 |\n\nToplam açık pipeline **₺${KPI.pipeline} Mn** (${KPI.openDeals} fırsat).`,
         chips: ["Bu çeyrek hedef durumum nedir?", "Filo sözleşmeleri ne durumda?"],
       },
       {
@@ -764,12 +756,12 @@ export default defineDataset({
       {
         match: "toplantı|takvim|program",
         steps: ["Takvim okunuyor…"],
-        text: `**Bugünkü programın**\n\n- 09:15 Sabah stok ve sevkiyat turu\n- 14:00 ${BF} — filo bakım sözleşmesi müzakeresi\n- 16:30 Kış lastiği tedarik gecikmesi — aksiyon toplantısı\n\nBu hafta ayrıca ${EY} kış paketi sunumu, Q4 hedef ve sezon değerlendirmesi, ${KY} numune toplantısı ve teknik eğitim var. 2027 kanal stratejisi çalıştayı daveti yanıtını bekliyor.`,
+        text: `**Bugünkü programın**\n\n- 09:15 Sabah stok ve sevkiyat turu\n- 14:00 ${BF} · filo bakım sözleşmesi müzakeresi\n- 16:30 Kış lastiği tedarik gecikmesi · aksiyon toplantısı\n\nBu hafta ayrıca ${EY} kış paketi sunumu, Q4 hedef ve sezon değerlendirmesi, ${KY} numune toplantısı ve teknik eğitim var. 2027 kanal stratejisi çalıştayı daveti yanıtını bekliyor.`,
       },
       {
         match: "haftalık|özet|rapor",
         steps: ["Takvim ve posta taranıyor…", "Haftalık özet derleniyor…"],
-        text: `**Haftalık satış özeti**\n\n- Bu ay ${KPI.closedThisMonth} M₺ kapanış gerçekleşti, kazanma oranı %${KPI.winRate}; sipariş adedi ${KPI.achievedOrders} / ${KPI.quotaOrders}.\n- Bugün ${BF} müzakeresi (14:00), yarın ${EY} kış paketi sunumu.\n- Q4 hedef değerlendirmesi: sunum hazır değil, görev listende.\n- Riskli konular: kış lastiği tedarik gecikmesi (12 gün), ${KY} aydınlatma numunesinde iki uygunsuz kalem.\n- Stok servis seviyesi %${KPI.serviceLevel}, hedefin %${KPI.serviceTarget} olduğu düşünülürse kritik kalemler izlenmeli.`,
+        text: `**Haftalık satış özeti**\n\n- Bu ay ₺${KPI.closedThisMonth} Mn kapanış gerçekleşti, kazanma oranı %${KPI.winRate}; sipariş adedi ${KPI.achievedOrders} / ${KPI.quotaOrders}.\n- Bugün ${BF} müzakeresi (14:00), yarın ${EY} kış paketi sunumu.\n- Q4 hedef değerlendirmesi: sunum hazır değil, görev listende.\n- Riskli konular: kış lastiği tedarik gecikmesi (12 gün), ${KY} aydınlatma numunesinde iki uygunsuz kalem.\n- Stok servis seviyesi %${KPI.serviceLevel}, hedefin %${KPI.serviceTarget} olduğu düşünülürse kritik kalemler izlenmeli.`,
         chips: ["Ekip performansı nasıl?", "Stok durumu nasıl?"],
       },
       {
@@ -781,7 +773,7 @@ export default defineDataset({
       {
         match: "kampanya|iskonto|fiyat",
         steps: ["Kampanya kuralları okunuyor…"],
-        text: "**Kış sezonu kampanyası**\n\n- Lastik ve akü paketlerinde **%7 ek bayi iskontosu**; 500 adet üzeri siparişlerde ücretsiz sevkiyat.\n- Şimdiye kadar 9 teklifte uygulandı; en büyüğü Ege Yetkili Servis Grubu (6,2 M₺).\n- Kampanya 15 Aralık'a kadar; toplam iskonto %12'yi aşarsa onay Selin Aydın'da.\n\nFiyat simülasyonu için *tyroPricing* uygulamasını açabilirsin.",
+        text: "**Kış sezonu kampanyası**\n\n- Lastik ve akü paketlerinde **%7 ek bayi iskontosu**; 500 adet üzeri siparişlerde ücretsiz sevkiyat.\n- Şimdiye kadar 9 teklifte uygulandı; en büyüğü Ege Yetkili Servis Grubu (₺6,2 Mn).\n- Kampanya 15 Aralık'a kadar; toplam iskonto %12'yi aşarsa onay Selin Aydın'da.\n\nSenaryoları yan yana görmek için *tyro Forecast*'ı açabilirsin.",
         chips: ["Açık fırsatlarımı özetle"],
       },
       {

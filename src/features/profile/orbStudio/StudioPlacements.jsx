@@ -9,7 +9,7 @@ export function LandingPreview({ t, mascotProps }) {
         className="overflow-hidden rounded-2xl border border-border bg-[radial-gradient(ellipse_at_50%_35%,var(--plane-0)_0%,var(--background)_68%)] px-5 pb-8 pt-5 text-center"
       >
         <div className="flex items-center justify-between text-[0.75rem] text-muted-foreground">
-          <b className="font-semibold text-foreground/80">tyroTrade</b>
+          <b className="font-semibold text-foreground/80">tyro Trade</b>
           <span>TR</span>
         </div>
 
@@ -52,7 +52,7 @@ export function DashboardPreview({ t, mascotProps }) {
         className="grid overflow-hidden rounded-2xl border border-border @[560px]/profile:grid-cols-[9rem_minmax(0,1fr)]"
       >
         <aside className="hidden flex-col gap-5 border-r border-border bg-sidebar px-4 py-6 text-[0.75rem] text-muted-foreground @[560px]/profile:flex">
-          <b className="font-semibold text-brand-deep">tyroTrade</b>
+          <b className="font-semibold text-brand-deep">tyro Trade</b>
           <span className="text-brand-text">＋ {t("nav.quickAction")}</span>
           <span>{t("nav.dashboard")}</span>
           <span>{t("nav.chat")}</span>
@@ -62,7 +62,7 @@ export function DashboardPreview({ t, mascotProps }) {
 
         <div className="bg-card px-5 py-6">
           <p className="text-[0.75rem] text-muted-foreground">
-            tyroTrade &nbsp;/&nbsp; {t("nav.dashboard")}
+            tyro Trade &nbsp;/&nbsp; {t("nav.dashboard")}
           </p>
 
           <div className="mt-3 flex flex-wrap items-center justify-center gap-3 @[560px]/profile:flex-nowrap @[560px]/profile:justify-start">

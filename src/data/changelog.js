@@ -2,6 +2,28 @@ import { KIND_ORDER, hasIdIn, latestIdIn, sinceIn, visibleIn } from "./changelog
 
 export const CHANGELOG = [
   {
+    "id": "2027-01-01-aile",
+    "date": "2027-01-01",
+    "kind": "feature",
+    "audience": "all",
+    "route": "/myspace",
+    "apps": [
+      "forecast",
+      "sign",
+      "project",
+      "franchise",
+      "trade"
+    ],
+    "title": {
+      "tr": "tyro ailesi yenilendi",
+      "en": "The tyro family, redrawn"
+    },
+    "body": {
+      "tr": "Forecast, Sign ve Project baştan çizildi, Franchise aileye katıldı, Trade'de gemiler denizde.",
+      "en": "Forecast, Sign and Project are redrawn, Franchise joins the family, and Trade's ships are at sea."
+    }
+  },
+  {
     "id": "2027-01-01-onaylarim",
     "date": "2027-01-01",
     "kind": "feature",
@@ -67,8 +89,8 @@ export const CHANGELOG = [
       "en": "AI solutions"
     },
     "body": {
-      "tr": "tyro Forecast, Stock, Sign, Trade ve Project aynı adreste. Logonun sağındaki düğmeyle uygulamalar arasında geçilir.",
-      "en": "tyro Forecast, Stock, Sign, Trade and Project live at the same address. Use the button next to the logo to move between them."
+      "tr": "tyro Forecast, Stock, Sign, Trade, Project ve Franchise aynı adreste. Logonun sağındaki düğmeyle uygulamalar arasında geçilir.",
+      "en": "tyro Forecast, Stock, Sign, Trade, Project and Franchise live at the same address. Use the button next to the logo to move between them."
     }
   },
   {
@@ -82,7 +104,7 @@ export const CHANGELOG = [
       "en": "Dial and planning"
     },
     "body": {
-      "tr": "Anasayfa günü bir saat kadranında gösterir; Planlama toplantıları, görevleri ve TYRO önerilerini haftaya yerleştirir.",
+      "tr": "Ana sayfa günü bir saat kadranında gösterir; Planlama toplantıları, görevleri ve TYRO önerilerini haftaya yerleştirir.",
       "en": "The home page shows your day on a clock dial; Planning places meetings, tasks and TYRO suggestions into the week."
     }
   },

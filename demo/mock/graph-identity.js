@@ -1,5 +1,6 @@
 // Graph: kimlik, organizasyon, rehber, fotoğraf, varlık (presence), gelen kutusu dışı posta ayarları.
 import { EVERYONE, ME, MANAGER, REPORTS, byId, byMail, graphUser, managerOf, reportsOf } from "../org.js"
+import { hiredOn } from "./hr.js"
 import { json, graphError } from "./util.js"
 import { CTX, decode, fold, paged } from "./graph-util.js"
 
@@ -7,8 +8,7 @@ const NOT_FOUND_PHOTO = () => graphError(404, "ImageNotFound", "The photo wasn't
 
 const EXTRA_ME = {
   employeeId: "100245",
-  employeeType: "Employee",
-  employeeHireDate: "2022-03-14T00:00:00Z",
+  employeeType: "Kadrolu",
   accountEnabled: true,
   city: "İstanbul",
   country: "Türkiye",
@@ -18,9 +18,9 @@ const asUser = (p, extra = {}) => ({
   ...graphUser(p),
   accountEnabled: true,
   employeeId: p.id === ME.id ? EXTRA_ME.employeeId : String(100300 + EVERYONE.indexOf(p) * 7),
-  employeeType: "Employee",
-  employeeHireDate: p.id === ME.id ? EXTRA_ME.employeeHireDate : "2021-06-01T00:00:00Z",
-  city: "İstanbul",
+  employeeType: "Kadrolu",
+  employeeHireDate: `${hiredOn(p)}T00:00:00Z`,
+  city: p.city,
   country: "Türkiye",
   ...extra,
 })

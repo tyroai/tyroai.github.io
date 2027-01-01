@@ -4,6 +4,7 @@
 import { fold } from "./graph-util.js"
 import { localizeDays } from "../time.js"
 import { EVERYONE } from "../org.js"
+import { allowanceRow } from "./hr.js"
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 const uuid = () => (crypto?.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(16).slice(2)}`)
@@ -11,7 +12,7 @@ const uuid = () => (crypto?.randomUUID ? crypto.randomUUID() : `${Date.now()}-${
 const GENERIC = [
   {
     match: "merhaba|selam|günaydın|iyi akşamlar|hello|hi\\b",
-    text: "Merhaba! Size nasıl yardımcı olabilirim?",
+    text: "Merhaba, nasıl yardımcı olayım?",
   },
   {
     match: "teşekkür|sağ ol|sagol|thanks",
@@ -38,6 +39,13 @@ function pickAnswer(ds, text) {
       ds.assistant?.fallback ??
       "Bunu tam anlayamadım ama yardımcı olmak isterim. Biraz daha ayrıntı verir misin?",
   }
+}
+
+/** İzin rakamları Self Servis'le aynı kayıttan okunur: setteki cümle yalnız yerini tutar. */
+function leaveFromRecord(text) {
+  const { mserp_allowanceyearlyclaimday: all, mserp_allowanceyearlyusedday: used, mserp_allowanceyearlyremainday: left } = allowanceRow()
+  const day = (n) => String(n).replace(".", ",")
+  return text.replace(/hakkın \d+ gün, kullandığın \d+ gün; \*\*kalan \d+ gün\*\*/, `hakkın ${day(all)} gün, kullandığın ${day(used)} gün; **kalan ${day(left)} gün**`)
 }
 
 const actionsOf = (chips = []) => chips.map((c) => ({ type: "imBack", title: c, value: c }))
@@ -141,7 +149,7 @@ export class FakeCopilotClient {
     this.conversationId = `demo-${uuid()}`
     const persona = agentPersona(this.ds, this.settings?.schemaName)
     if (/VoucherReader|NoteReader/i.test(this.settings?.schemaName ?? "")) return
-    const greeting = persona.greeting ?? "Merhaba! Size nasıl yardımcı olabilirim?"
+    const greeting = persona.greeting ?? "Merhaba, nasıl yardımcı olayım?"
     await sleep(350)
     yield messageActivity(greeting, persona.chips, this.conversationId, { entities: streamInfo("final", 1) })
   }
@@ -172,7 +180,7 @@ export class FakeCopilotClient {
       reply = pickAnswer(this.ds, text)
     }
 
-    reply = { ...reply, text: localizeDays(reply.text) }
+    reply = { ...reply, text: leaveFromRecord(localizeDays(reply.text)) }
 
     // 1) ara bilgi adımları
     let seq = 1

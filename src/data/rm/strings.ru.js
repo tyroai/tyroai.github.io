@@ -19,7 +19,7 @@ export const strings = {
   "rm.action.close": "Закрыть",
   "rm.action.cancel": "Отмена",
 
-  "rm.gate.title": "tyroProject открыт для пользователей с доступом",
+  "rm.gate.title": "tyro Project открыт для пользователей с доступом",
   "rm.gate.body":
     "План проектов, ресурсов и мощности — раздел для IT и руководителей, которым выдан доступ. Если вы запросите доступ, запрос получат администраторы приложения.",
   "rm.gate.request": "Запросить доступ",
@@ -471,7 +471,7 @@ export const strings = {
   "rm.import.pick": "Выбрать файл",
   "rm.import.error.json": "Не удалось прочитать {name}: это не корректный JSON.",
   "rm.import.error.shape":
-    "{name} не похож на план tyroProject (нет списков проектов, людей и назначений).",
+    "{name} не похож на план tyro Project (нет списков проектов, людей и назначений).",
   "rm.import.count.projects": "Проекты",
   "rm.import.count.people": "Люди",
   "rm.import.count.rules": "Правила",
@@ -481,7 +481,7 @@ export const strings = {
   "rm.import.count.hours": "Часы проектов",
   "rm.import.warnings": "Предупреждения по данным",
   "rm.import.warn.autoMode":
-    "План в режиме автоматического распределения; tyroProject считает только правила назначения и дни, заданные вручную.",
+    "План в режиме автоматического распределения; tyro Project считает только правила назначения и дни, заданные вручную.",
   "rm.import.warn.orphanRules":
     "Правила назначения, привязанные к удалённому проекту или сотруднику ({n}), в расчёт не входят.",
   "rm.import.warn.heavyDays": "Сотрудники с нагрузкой выше 16 часов в отдельные дни ({n}): {list}.",

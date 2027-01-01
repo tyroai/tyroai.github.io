@@ -1,7 +1,9 @@
 // Sahte Microsoft Graph yönlendiricisi. Uygulamanın bütün Graph çağrıları `graphRequest` üzerinden
 // gelir; burada alan alan modüllere dağıtılır. Bilinmeyen GET'ler boş koleksiyon döner ve geliştirmede
 // bir kez günlüğe yazılır (eksik ucu bulmak için).
-import { ME, ascii, byId, byMail } from "../org.js"
+import { photoOf } from "../../packages/tyro-world/src/faces.js"
+import { drawPortrait } from "../../packages/tyro-world/src/portrait.js"
+import { ME, byId, byMail } from "../org.js"
 import { attachmentMeta, buildState } from "../state.js"
 import { json, logUnhandled, noContent, parseBody } from "./util.js"
 import { decode } from "./graph-util.js"
@@ -12,15 +14,7 @@ import { handleFiles } from "./graph-files.js"
 
 const stripVersion = (p) => p.replace(/^\/(v1\.0|beta)/, "")
 
-// ───────────── Ömer'in fotoğrafı (yalnız o; başkalarında 404 → baş harfler) ─────────────
-
-async function myPhotoBytes(ctx) {
-  if (!ctx.photo) {
-    const res = await ctx.realFetch(`${import.meta.env.BASE_URL}images/omer-gumus.jpg`)
-    ctx.photo = await res.arrayBuffer()
-  }
-  return ctx.photo
-}
+// ───────────── kişi yüzleri: bütün tyro uygulamalarında aynı ─────────────
 
 function toBase64(buf) {
   const bytes = new Uint8Array(buf)
@@ -30,35 +24,26 @@ function toBase64(buf) {
 }
 
 const keyOf = (key) => decode(String(key)).toLowerCase()
-const isMe = (key) => {
-  const k = keyOf(key)
-  return k === ME.mail || k === ME.id.toLowerCase()
-}
 
 /**
- * Kadrodaki kişinin fotoğrafı: `public/images/people/<ad-soyad>.jpg` varsa o (örn. selin-aydin.jpg),
- * yoksa `null` (uygulama baş harflerle çizer). Dosya yoksa geliştirme sunucusu HTML döndürür; türüne bakılır.
+ * Kişinin yüzü ortak dünyadan (packages/tyro-world/src/faces.js): fotoğrafı varsa o, yoksa addan çizilen portre.
+ * Kadroda olmayan (müşteri, bayi) için `null`; uygulama baş harfleri gösterir.
  */
-const personPhotos = new Map()
-async function personPhoto(ctx, key) {
-  const person = byId(String(key)) ?? byMail(keyOf(key))
-  if (!person) return null
-  const slug = ascii(person.displayName).trim().replace(/\s+/g, "-")
-  if (!personPhotos.has(slug)) {
-    let bytes = null
-    try {
-      const res = await ctx.realFetch(`${import.meta.env.BASE_URL}images/people/${slug}.jpg`)
-      if (res.ok && /^image\//.test(res.headers.get("content-type") ?? "")) bytes = await res.arrayBuffer()
-    } catch {
-      /* ağ yok: baş harfler */
-    }
-    personPhotos.set(slug, bytes)
-  }
-  return personPhotos.get(slug)
-}
-
+const faces = new Map()
 async function photoFor(ctx, key) {
-  return isMe(key) ? myPhotoBytes(ctx) : personPhoto(ctx, decode(String(key)))
+  const person = ["me", ME.mail, ME.id.toLowerCase()].includes(keyOf(key)) ? ME : (byId(decode(String(key))) ?? byMail(keyOf(key)))
+  const name = person?.displayName
+  if (!name) return null
+  if (!faces.has(name)) {
+    const url = photoOf(name)
+    faces.set(
+      name,
+      url
+        ? ctx.realFetch(url).then(async (r) => ({ type: "image/jpeg", bytes: await r.arrayBuffer() })).catch(() => null)
+        : Promise.resolve({ type: "image/svg+xml", bytes: new TextEncoder().encode(drawPortrait({ name }, 320)).buffer }),
+    )
+  }
+  return faces.get(name)
 }
 
 const PHOTO_META = {
@@ -70,17 +55,17 @@ const PHOTO_META = {
   width: 320,
 }
 
-const jpeg = (bytes) =>
-  new Response(bytes, { headers: { "content-type": "image/jpeg", "cache-control": "private, max-age=300" } })
+const picture = (face) =>
+  new Response(face.bytes, { headers: { "content-type": face.type, "cache-control": "private, max-age=300" } })
 
 async function handlePhotos({ url, method, body, path, ctx }) {
   if (method === "GET") {
     if (path === "/me/photo") return json(PHOTO_META)
-    if (path === "/me/photo/$value" || /^\/me\/photos?\/[^/]+\/\$value$/.test(path)) return jpeg(await myPhotoBytes(ctx))
+    if (path === "/me/photo/$value" || /^\/me\/photos?\/[^/]+\/\$value$/.test(path)) return picture(await photoFor(ctx, "me"))
     const m = path.match(/^\/users\/([^/]+)\/photos?\/[^/]+\/\$value$/)
     if (m) {
-      const bytes = await photoFor(ctx, m[1])
-      return bytes ? jpeg(bytes) : null
+      const face = await photoFor(ctx, m[1])
+      return face ? picture(face) : null
     }
     return null
   }
@@ -89,10 +74,10 @@ async function handlePhotos({ url, method, body, path, ctx }) {
     const responses = []
     for (const r of requests) {
       const m = /^\/users\/([^/]+)\/photos?\//.exec(decode(r.url ?? ""))
-      const bytes = m ? await photoFor(ctx, m[1]) : null
+      const face = m ? await photoFor(ctx, m[1]) : null
       responses.push(
-        bytes
-          ? { id: r.id, status: 200, headers: { "Content-Type": "image/jpeg" }, body: toBase64(bytes) }
+        face
+          ? { id: r.id, status: 200, headers: { "Content-Type": face.type }, body: toBase64(face.bytes) }
           : {
               id: r.id,
               status: 404,

@@ -4,21 +4,24 @@
 
 const tr = {
   replace: {
+    "launcher.title": "tyro ai",
+    "dashboard.hero.eyebrow": "tyro ai",
+    "launcher.aiApps.subtitle": "Yapay zekâ destekli iş uygulamaları",
     "about.lead":
-      "TYRO AI, kurgusal bir şirket olan TYRO Tech'in kurumsal yapay zekâ çalışma alanı. Bu site bir demodur: görünen kişilerin, kurumların ve rakamların tamamı kurgusaldır.",
+      "tyro ai, kurgusal bir şirket olan TYRO Tech'in yapay zekâ çalışma alanı. Bu site bir demodur: görünen kişilerin, kurumların ve rakamların tamamı kurgusaldır.",
     "about.tyro.desc":
-      "Perakendeden lojistiğe, tarımdan enerjiye uzanan kurgusal bir şirketler grubu. Bu demoda grubun adı ve yapısı yalnızca ekranların gerçekçi görünmesi için uydurulmuştur.",
+      "Boyadan yalıtıma, lojistikten denizciliğe uzanan kurgusal bir şirketler grubu. Adı, tesisleri ve rakamları yalnızca ekranlar yaşasın diye uyduruldu.",
     "about.tyro.quote": "Doğru bilgiyi, doğru zamanda, doğru kişiye ulaştırmak.",
     "about.tyrotech.desc":
-      "TYRO Tech, grubun teknoloji şirketi: kurumsal yazılım, yapay zekâ ve satış teknolojileri geliştirir. Satış, tedarik ve operasyon ekiplerinin günlük işini hızlandıran ürünler tasarlar (hepsi kurgusal).",
+      "TYRO Tech, grubun yazılım şirketi: tyro ailesini tasarlar ve geliştirir. Satış, bayi, stok, proje ve ticaret ekipleri aynı ışığın altında çalışır (hepsi kurgusal).",
     "about.tyrotech.quote":
       "Teknolojiyi gösteriş için değil, ekiplerin işini kolaylaştırmak için kuruyoruz.",
-    "about.fact.facilities": "Şehirde ofis",
-    "about.fact.sourcing": "Ülkede iş ortağı",
+    "about.fact.facilities": "Tesis ve liman",
+    "about.fact.sourcing": "Ülkeden tedarik",
     "about.fact.customers": "Ülkede müşteri",
-    "about.teamCta.desc": "TYRO AI'yı tasarlayan ve geliştiren (kurgusal) ekip.",
+    "about.teamCta.desc": "tyro'yu tasarlayan ve geliştiren (kurgusal) ekip.",
     "about.source": "Tüm şirket bilgileri ve rakamlar kurgusaldır:",
-    "team.subtitle": "TYRO Tech'te TYRO AI'yı tasarlayan ve geliştiren kurgusal ekip.",
+    "team.subtitle": "TYRO Tech'te tyro'yu tasarlayan ve geliştiren kurgusal ekip.",
   },
   drop: [
     "team.member.cenk.role",
@@ -29,38 +32,40 @@ const tr = {
   add: {
     "team.member.deniz.role": "Ürün Yöneticisi",
     "team.member.deniz.bio":
-      "TYRO AI'nın ürün yönünü belirliyor; satış ve operasyon ekipleriyle birlikte çalışıyor.",
+      "tyro'nun ürün yönünü belirliyor; satış ve operasyon ekipleriyle birlikte çalışıyor.",
     "team.member.elif.role": "Yapay Zekâ Mühendisi",
     "team.member.elif.bio":
-      "TYRO AI'nın asistanlarını ve yapay zekâ servislerini geliştiriyor.",
+      "TYRO'nun asistanlarını ve yapay zekâ servislerini geliştiriyor.",
   },
 }
 
 const en = {
   replace: {
+    "launcher.title": "tyro ai",
+    "dashboard.hero.eyebrow": "tyro ai",
     "about.lead":
-      "TYRO AI is the enterprise AI workspace of TYRO Tech, a fictional company. This site is a demo: every person, company and figure you see is made up.",
+      "tyro ai is the AI workspace of TYRO Tech, a fictional company. This site is a demo: every person, company and figure you see is made up.",
     "about.tyro.desc":
-      "A fictional group of companies spanning retail, logistics, agriculture and energy. In this demo the group's name and structure exist only to make the screens look realistic.",
+      "A fictional group of companies, from paint and insulation to logistics and shipping. Its name, plants and figures exist only to bring the screens to life.",
     "about.tyro.quote": "Getting the right information to the right person at the right time.",
     "about.tyrotech.desc":
-      "TYRO Tech is the group's technology company: it builds enterprise software, AI and sales technology that speeds up the daily work of sales, sourcing and operations teams (all fictional).",
+      "TYRO Tech is the group's software company: it designs and builds the tyro family, so sales, dealer, stock, project and trade teams work under the same light (all fictional).",
     "about.tyrotech.quote":
       "We build technology to make teams' work easier, not to show off.",
-    "about.fact.facilities": "Cities with offices",
-    "about.fact.sourcing": "Partner countries",
+    "about.fact.facilities": "Plants and ports",
+    "about.fact.sourcing": "Sourcing countries",
     "about.fact.customers": "Countries with customers",
-    "about.teamCta.desc": "The (fictional) team that designs and builds TYRO AI.",
+    "about.teamCta.desc": "The (fictional) team that designs and builds tyro.",
     "about.source": "All company details and figures are fictional:",
-    "team.subtitle": "The fictional team at TYRO Tech that designs and builds TYRO AI.",
+    "team.subtitle": "The fictional team at TYRO Tech that designs and builds tyro.",
   },
   drop: tr.drop,
   add: {
     "team.member.deniz.role": "Product Manager",
     "team.member.deniz.bio":
-      "Sets the product direction for TYRO AI, working with sales and operations teams.",
+      "Sets the product direction for tyro, working with sales and operations teams.",
     "team.member.elif.role": "AI Engineer",
-    "team.member.elif.bio": "Builds TYRO AI's assistants and AI services.",
+    "team.member.elif.bio": "Builds TYRO's assistants and AI services.",
   },
 }
 

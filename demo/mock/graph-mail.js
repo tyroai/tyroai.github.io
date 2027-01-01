@@ -114,7 +114,7 @@ function meetingByJoin(gs, join) {
 function meetingInsight(o) {
   const people = o.attendees.map((a) => a.name).filter((n) => n && n !== ME.displayName)
   const who = (i) => people[i % Math.max(people.length, 1)] ?? ME.displayName
-  const topic = o.title.replace(/\s*[—–-]\s*.*/, "").trim() || o.title
+  const topic = o.title.replace(/\s*(?:[—–]|:\s|\s[·-]\s).*/, "").trim() || o.title
   return {
     id: `ins-${o.id}`,
     meetingNotes: [

@@ -195,7 +195,7 @@ export const strings = {
   "selfService.empty.advance": "Bu dönemde iş avansı kaydın yok",
   "selfService.empty.noMatch": "Eşleşen kayıt yok",
   "selfService.empty.filtered":
-    "Arama ya da filtre sonuç vermedi — filtreyi temizle ya da başka bir yıl seç.",
+    "Arama ya da filtre sonuç vermedi, filtreyi temizle ya da başka bir yıl seç.",
   "selfService.empty.start":
     "Formu doldur, TYRO sohbette işlesin; kayıt ERP'ye düşünce burada görünür.",
   "selfService.noDate": "Tarihsiz",
@@ -820,7 +820,7 @@ export const strings = {
   "selfService.profile.manager": "Bağlı olduğum kişi",
   "selfService.profile.managerShort": "Yöneticin",
   "selfService.profile.managerOf": "Bağlı olduğu kişi",
-  "selfService.profile.openCard": "{name} — kişi kartını aç",
+  "selfService.profile.openCard": "{name}, kişi kartını aç",
   "selfService.profile.department": "Departman",
   "selfService.profile.company": "Şirket",
   "selfService.profile.office": "Ofis",
@@ -945,9 +945,9 @@ export const strings = {
     "{numbers} numaralı iş avansım henüz kapatılmadı. Nasıl kapatabilirim?",
   "selfService.alert.ask.unsettledAdvance.other":
     "{numbers} numaralı iş avanslarım henüz kapatılmadı. Nasıl kapatabilirim?",
-  "selfService.alert.open": "{label} — kaydı aç",
+  "selfService.alert.open": "{label}, kaydı aç",
   "selfService.alert.more": "+{n}",
-  "selfService.alert.moreAria": "{n} kayıt daha — listede göster",
+  "selfService.alert.moreAria": "{n} kayıt daha, listede göster",
   "selfService.alert.dismiss": "Uyarıyı kapat: {text}",
   "selfService.alert.dismissHint": "Bu oturumda gösterme",
   "selfService.alert.moreChipsAria": "{n} uyarı daha göster",
@@ -957,7 +957,7 @@ export const strings = {
   "selfService.alert.short.nextLeave.one": "Sıradaki izin: yarın",
   "selfService.alert.short.nextLeave.other": "Sıradaki izin: {n} gün",
   "selfService.alert.short.yearEnd": "Kullanılmamış izin: {n} gün",
-  "selfService.detail.copyNumber": "{number} — numarayı kopyala",
+  "selfService.detail.copyNumber": "{number}, numarayı kopyala",
   "selfService.detail.numberCopied": "Numara kopyalandı",
   "selfService.detail.byCategory": "Kategorilere göre",
   "selfService.detail.showAll": "Tümünü göster ({n})",
@@ -1004,7 +1004,7 @@ export const strings = {
   "selfService.team.refresh": "Ekibin izin bilgilerini yenile",
   "selfService.team.source":
     "Ekip üyeleri, izinleri ve bakiyeleri ERP'den (Dynamics 365) okunur; ekibin masraf ve avansı gösterilmez.",
-  "selfService.team.open": "{name} — izin ayrıntısını aç",
+  "selfService.team.open": "{name}, izin ayrıntısını aç",
   "selfService.team.balance": "{remain} / {claim} gün",
   "selfService.team.away": "İzinde",
   "selfService.team.managerTag": "Yöneticim",

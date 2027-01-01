@@ -2,13 +2,14 @@
 // Okumalar JSON `{value}`, yazmalar 201/204 saplaması.
 // Sunucu süzgeçleri uygulanmaz (uygulama kendi süzer); yalnız takım sorguları için takma adlar okunur.
 import { PERSONA } from "../persona.js"
-import { EVERYONE, byMail, MANAGER, REPORTS } from "../org.js"
+import { EVERYONE, ME, byMail, MANAGER, REPORTS } from "../org.js"
 import { authorizedRow, catalogRows } from "../catalog.js"
 import {
   FV,
   advances,
   allowanceRow,
   expenses,
+  hiredOn,
   ownLeaves,
   roster,
   teamLeaves,
@@ -162,7 +163,7 @@ export async function handleDataverse({ url, method, headers, body, ctx }) {
       return list(host, dv.advances)
     case "mserp_hcmemploymententities":
       return list(host, [
-        { mserp_personnelnumber: workerRow().mserp_borax_oldemplid, mserp_legalentityid: "TYTC", mserp_employmentstartdate: "2022-03-14T00:00:00Z" },
+        { mserp_personnelnumber: workerRow().mserp_borax_oldemplid, mserp_legalentityid: "TYTC", mserp_employmentstartdate: `${hiredOn(ME)}T00:00:00Z` },
       ])
     case "mserp_tryhcmemploymentdetaildomesticactiveviewentities": {
       const mails = eqValues(url, "mserp_mail").map((x) => x.toLowerCase())

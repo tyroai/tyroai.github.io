@@ -8,6 +8,7 @@ import { useLocale } from "@/hooks/useLocale"
 import { cn } from "@/lib/utils"
 import { pick } from "./entryText"
 import { KindLabel } from "./KindBadge"
+import { VitrinSerit } from "@/features/dashboard/vitrin/Vitrin"
 
 export function EntryRow({ entry, unread, targeted, terms }) {
   const { t, locale } = useLocale()
@@ -46,6 +47,7 @@ export function EntryRow({ entry, unread, targeted, terms }) {
       <p className="mt-1 max-w-[62ch] text-sm leading-relaxed text-muted-foreground">
         <Highlight text={pick(entry.body, locale)} terms={terms} />
       </p>
+      {entry.apps && <VitrinSerit ids={entry.apps} />}
       {points.length > 0 && (
         <ul
           id={listId}

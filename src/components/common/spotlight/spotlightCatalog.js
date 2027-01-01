@@ -60,7 +60,7 @@ export const PAGES = [
     path: "/tibot",
     labelKey: "nav.tibot",
     icon: Ticket01Icon,
-    keys: "tibot xurrent bt destek talep ticket it support helpdesk",
+    keys: "tibot desk bt destek talep ticket it support helpdesk",
   },
   {
     id: "feed",

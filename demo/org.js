@@ -1,5 +1,9 @@
-// Kurgusal organizasyon: her veri setinde AYNI kişiler (ad ve unvan sabit); posta, toplantı ve görev
-// içeriği sektöre göre değişir. Tüm kişiler uydurmadır.
+// Kurgusal organizasyon: her veri setinde ve bütün tyro uygulamalarında AYNI kişiler. Ad, unvan, telefon, şehir ve yönetici
+// ortak kadrodan okunur (packages/tyro-world/src/roster.js); posta, toplantı ve görev içeriği sektöre göre değişir.
+// Tüm kişiler uydurmadır.
+import { firmOf, officeLine, officeOf } from "../packages/tyro-world/src/offices.js"
+import { person as kadro } from "../packages/tyro-world/src/roster.js"
+import { GROUP_COMPANIES } from "./fictional.mjs"
 import { PERSONA, TENANT_ID } from "./persona.js"
 
 const guid = (n) => `a7c1e0${String(n).padStart(2, "0")}-3b5d-4f60-9a1c-${String(1000 + n).padStart(12, "0")}`
@@ -16,26 +20,29 @@ export const ascii = (s) =>
 
 export const slug = (s) => ascii(s).replace(/[^a-z0-9]+/g, "")
 
-function person(n, displayName, jobTitle, department, extra = {}) {
-  const [given, ...rest] = displayName.split(" ")
-  const surname = rest.join(" ")
-  const mail = `${ascii(given)}.${ascii(surname)}@tyrotech.example`
+/** Ad, unvan, telefon, şehir ve yönetici ortak kadrodan; burada yalnız kişinin dizin kimliği verilir. */
+function person(n, displayName) {
+  const k = kadro(displayName)
+  const office = officeOf(k)
+  const firm = firmOf(k)
   return {
     id: guid(n),
     displayName,
-    givenName: given,
-    surname,
-    mail,
-    userPrincipalName: mail,
-    jobTitle,
-    department,
-    companyName: PERSONA.companyName,
-    officeLocation: "İstanbul · Maslak",
-    mobilePhone: `+90 555 010 ${String(20 + n).padStart(2, "0")} ${String(10 + n).padStart(2, "0")}`,
-    businessPhones: [`+90 212 010 20 ${String(20 + n).padStart(2, "0")}`],
-    initials: `${given[0]}${surname[0] ?? ""}`,
+    givenName: k.first,
+    surname: k.last,
+    mail: k.mail,
+    userPrincipalName: k.mail,
+    jobTitle: k.role,
+    department: k.dept,
+    companyId: firm,
+    companyName: GROUP_COMPANIES[firm],
+    officeLocation: officeLine(office),
+    city: k.city,
+    since: k.since,
+    mobilePhone: k.phone,
+    businessPhones: [office.phone],
+    initials: `${k.first[0]}${k.last[0] ?? ""}`,
     tenantId: TENANT_ID,
-    ...extra,
   }
 }
 
@@ -53,77 +60,59 @@ const me = {
   mobilePhone: PERSONA.mobilePhone,
   businessPhones: PERSONA.businessPhones,
   initials: PERSONA.initials,
+  companyId: "TYTC",
+  city: PERSONA.city,
+  since: kadro(PERSONA.displayName).since,
 }
 
 /** Ömer'in yöneticisi. */
-export const MANAGER = person(1, "Selin Aydın", "Satış Direktörü", "Satış")
+export const MANAGER = person(1, "Selin Aydın")
 
 /** Ömer'in doğrudan raporları (satış ekibi). */
 export const REPORTS = [
-  person(11, "Zeynep Acar", "Kurumsal Satış Uzmanı", "Satış"),
-  person(12, "Kaan Özdemir", "Bölge Satış Temsilcisi", "Satış"),
-  person(13, "Derya Çelik", "Satış Operasyon Uzmanı", "Satış"),
-  person(14, "Onur Polat", "Kanal Satış Uzmanı", "Satış"),
-  person(15, "Gizem Tunç", "Müşteri İlişkileri Uzmanı", "Satış"),
+  person(11, "Zeynep Acar"),
+  person(12, "Kaan Özdemir"),
+  person(13, "Derya Çelik"),
+  person(14, "Onur Polat"),
+  person(15, "Gizem Tunç"),
 ]
 
 /** Diğer bölümlerden iş arkadaşları. */
 export const COLLEAGUES = [
-  person(21, "Can Yıldız", "Finans Müdürü", "Finans"),
-  person(22, "Mert Aksoy", "Operasyon Müdürü", "Operasyon"),
-  person(23, "Emre Şahin", "Pazarlama Müdürü", "Pazarlama"),
-  person(24, "Ayşe Demir", "İnsan Kaynakları Uzmanı", "İnsan Kaynakları"),
-  person(25, "Deniz Arslan", "Ürün Yöneticisi", "Ürün"),
-  person(26, "Elif Kaya", "Yapay Zekâ Mühendisi", "Ürün"),
+  person(21, "Can Yıldız"),
+  person(22, "Mert Aksoy"),
+  person(23, "Emre Şahin"),
+  person(24, "Ayşe Demir"),
+  person(25, "Deniz Arslan"),
+  person(26, "Elif Kaya"),
 ]
 
 /** Genel müdür (Selin Aydın'ın yöneticisi; organizasyon şemasının tepesi). */
-export const EXEC = person(2, "Haluk Erim", "Genel Müdür", "Yönetim")
+export const EXEC = person(2, "Haluk Erim")
 
 /** Diğer bölümlerden ek kişiler (rehber, organizasyon şeması, BT destek kadrosu). */
 export const MORE = [
-  person(31, "Tuna Erdoğan", "Bölge Satış Müdürü", "Satış"),
-  person(32, "Melis Sarıçam", "Satış Analisti", "Satış"),
-  person(33, "Pelin Kocabaş", "Finans Uzmanı", "Finans"),
-  person(34, "Barış Taşkın", "Lojistik Uzmanı", "Operasyon"),
-  person(35, "Seda Önal", "Tedarik Planlama Uzmanı", "Operasyon"),
-  person(36, "Cansu Bilgin", "Dijital Pazarlama Uzmanı", "Pazarlama"),
-  person(37, "Yiğit Kaplan", "Marka Uzmanı", "Pazarlama"),
-  person(38, "Neslihan Duran", "İK İş Ortağı", "İnsan Kaynakları"),
-  person(39, "Alper Güler", "Hukuk Müşaviri", "Hukuk"),
-  person(40, "Tolga Ergin", "BT Altyapı Uzmanı", "BT"),
-  person(41, "Cem Sönmez", "BT Destek Uzmanı", "BT"),
-  person(42, "Elvan Gür", "BT Destek Uzmanı", "BT"),
-  person(43, "Gökhan Yurt", "BT Destek Uzmanı", "BT"),
-  person(44, "Defne Aras", "Veri Bilimci", "Ürün"),
+  person(31, "Tuna Erdoğan"),
+  person(32, "Melis Sarıçam"),
+  person(33, "Pelin Kocabaş"),
+  person(34, "Barış Taşkın"),
+  person(35, "Seda Önal"),
+  person(36, "Cansu Bilgin"),
+  person(37, "Yiğit Kaplan"),
+  person(38, "Neslihan Duran"),
+  person(39, "Alper Güler"),
+  person(40, "Tolga Ergin"),
+  person(41, "Cem Sönmez"),
+  person(42, "Elvan Gür"),
+  person(43, "Gökhan Yurt"),
+  person(44, "Defne Aras"),
 ]
 
 export const ME = me
 export const EVERYONE = [me, MANAGER, ...REPORTS, ...COLLEAGUES, EXEC, ...MORE]
 
-const nm = (name) => EVERYONE.find((p) => p.displayName === name)
-
 /** Kişinin yöneticisi (organizasyon şeması): genel müdür → direktör/müdürler → uzmanlar. */
-const MANAGER_OF = new Map([
-  [EXEC.id, null],
-  [MANAGER.id, EXEC],
-  [me.id, MANAGER],
-  ...REPORTS.map((r) => [r.id, me]),
-  ...["Can Yıldız", "Mert Aksoy", "Emre Şahin", "Neslihan Duran", "Alper Güler", "Tolga Ergin", "Deniz Arslan"].map((n) => [nm(n).id, EXEC]),
-  [nm("Pelin Kocabaş").id, nm("Can Yıldız")],
-  [nm("Barış Taşkın").id, nm("Mert Aksoy")],
-  [nm("Seda Önal").id, nm("Mert Aksoy")],
-  [nm("Cansu Bilgin").id, nm("Emre Şahin")],
-  [nm("Yiğit Kaplan").id, nm("Emre Şahin")],
-  [nm("Ayşe Demir").id, nm("Neslihan Duran")],
-  [nm("Cem Sönmez").id, nm("Tolga Ergin")],
-  [nm("Elvan Gür").id, nm("Tolga Ergin")],
-  [nm("Gökhan Yurt").id, nm("Tolga Ergin")],
-  [nm("Elif Kaya").id, nm("Deniz Arslan")],
-  [nm("Defne Aras").id, nm("Deniz Arslan")],
-  [nm("Tuna Erdoğan").id, MANAGER],
-  [nm("Melis Sarıçam").id, MANAGER],
-])
+const MANAGER_OF = new Map(EVERYONE.map((p) => [p.id, EVERYONE.find((x) => x.displayName === kadro(p.displayName).boss) ?? null]))
 
 export const managerOf = (p) => MANAGER_OF.get(p.id) ?? null
 export const reportsOf = (p) => EVERYONE.filter((x) => MANAGER_OF.get(x.id)?.id === p.id)

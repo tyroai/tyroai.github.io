@@ -13,7 +13,7 @@ export interface BucketView {
   more: { key: SourceKey; after: string }[]
 }
 
-const XURRENT = "/tibot#"
+const DESK = "/tibot#"
 
 const time = (iso?: string | null): number => {
   const ms = iso ? Date.parse(iso) : NaN
@@ -114,11 +114,11 @@ export const KNOWN_STATUS = [
 ]
 
 export function ticketUrl(id: string, staff: boolean): string {
-  return `${XURRENT}${staff ? "" : "/self-service"}/requests/${encodeURIComponent(id)}`
+  return `${DESK}${staff ? "" : "/self-service"}/requests/${encodeURIComponent(id)}`
 }
 
 export function bucketUrl(id: BucketId): string {
-  return id === "mine" ? `${XURRENT}/self-service/requests` : `${XURRENT}/inbox`
+  return id === "mine" ? `${DESK}/self-service/requests` : `${DESK}/inbox`
 }
 
 export type NoteImageRef = { key: string; w?: number; h?: number }

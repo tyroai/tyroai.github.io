@@ -2,6 +2,7 @@
 // (Kaynak uygulamanın main.jsx'i değişmeden çalışır.)
 import { loadDataset, pickDatasetId } from "./datasets/registry.js"
 import { installMocks } from "./mock/install.js"
+import { startCalmOrbs } from "./calmOrbs.js"
 
 const id = pickDatasetId()
 const dataset = await loadDataset(id)
@@ -38,4 +39,35 @@ try {
   /* depo yok: rozet sıfır kalır, turlar zaten açılmaz */
 }
 
+/**
+ * Açılış ekranı (demo/vite/bootScreen.mjs), uygulama kendi ekranını çizince erir. Boş kabuk sayılmaz: içerik
+ * alanında bir şey görünene kadar beklenir, ama kabuk çizildikten sonra en çok bir buçuk saniye.
+ */
+function leaveBootScreen() {
+  const screen = document.getElementById("tyro-acilis")
+  const root = document.getElementById("root")
+  if (!screen || !root) return
+  let shellAt = 0
+  const shown = (el) => {
+    const r = el.getBoundingClientRect()
+    return r.height > 20 && r.width > 120 && r.top < innerHeight
+  }
+  const ready = () => {
+    if (document.getElementById("tyro-boot-panel")) return true
+    if (!root.firstElementChild) return false
+    shellAt ||= performance.now()
+    if (performance.now() - shellAt > 1500) return true
+    const page = root.querySelector("main") ?? root
+    return [...page.querySelectorAll("h1, h2, form, section, article")].some(shown)
+  }
+  const go = () => {
+    screen.classList.add("git")
+    setTimeout(() => screen.remove(), 420)
+  }
+  const look = () => (ready() ? requestAnimationFrame(go) : setTimeout(look, 60))
+  look()
+}
+
+startCalmOrbs()
 await import("../src/main.jsx")
+leaveBootScreen()

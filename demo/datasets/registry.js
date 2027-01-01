@@ -1,5 +1,7 @@
 // Veri seti kayıt defteri: bir ANA set ve altı sektör seti. Ad, unvan ve şirket hepsinde aynıdır
 // (demo/persona.js); yalnız müşteriler, ürünler, takvim, posta, görevler ve akış değişir.
+import { tarihci } from "./tarihle.js"
+
 export const DATASETS = [
   {
     id: "ana",
@@ -73,7 +75,7 @@ const loaders = import.meta.glob("./sets/*.js")
 
 export async function loadDataset(id) {
   const load = loaders[`./sets/${id}.js`] ?? loaders[`./sets/${DEFAULT_ID}.js`]
-  return (await load()).default
+  return tarihci().gez((await load()).default)
 }
 
 // Veri setine bağlı her şey (önbellekler, sohbet dökümü, favoriler) silinir; tercihler (tema, palet,

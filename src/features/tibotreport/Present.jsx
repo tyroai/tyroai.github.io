@@ -2,7 +2,7 @@ import { lazy, Suspense } from "react"
 import { useReport } from "./ReportContext"
 import { BUCKETS, DIMENSIONS, isPerson } from "./lib/filters"
 import { periodOfDays } from "./lib/period"
-import { APP } from "./sections"
+import { APP_NAME } from "./sections"
 
 const PresentMode = lazy(() => import("./present/PresentMode"))
 const PrintLayer = lazy(() => import("./present/PrintLayer"))
@@ -44,7 +44,7 @@ export function Present({ model, period, filters, asOf, on, onClose, print, onPr
           model={model}
           scope={scope}
           asOf={asOf}
-          name={`${APP} ${scope[0]}`}
+          name={`${APP_NAME} ${scope[0]}`}
           onDone={() => onPrint(null)}
         />
       )}

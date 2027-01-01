@@ -1,6 +1,6 @@
 export const strings = {
   "security.title": "Güvenlik",
-  "security.subtitle": "Bu oturumda geçerli olan erişim modeli — salt okunur.",
+  "security.subtitle": "Bu oturumda geçerli olan erişim modeli, salt okunur.",
   "security.gate.denied":
     "Bu sayfa yalnız uygulama yöneticilerine açık; yöneticilik Güvenlik'teki yetki kaydından okunur.",
   "security.sec.entra": "Microsoft Entra ID",
@@ -17,9 +17,9 @@ export const strings = {
   "security.health.ok": "Erişim modeli beklendiği gibi çalışıyor.",
   "security.health.attention": "Dikkat edilmesi gereken bir şey var.",
   "security.health.pending": "Yetki kontrol ediliyor…",
-  "security.health.sso": "Sessiz giriş kapalı — bilinçli bir çıkış yapılmış.",
+  "security.health.sso": "Sessiz giriş kapalı, bilinçli bir çıkış yapılmış.",
   "security.health.catalog": "Katalog Dataverse'ten okunamadı; gömülü listeye düşüldü.",
-  "security.health.mock": "Kimlik yapılandırılmamış — önizleme oturumu.",
+  "security.health.mock": "Kimlik yapılandırılmamış, önizleme oturumu.",
   "security.copy": "Dökümü kopyala",
   "security.copied": "Kopyalandı",
   "security.gate.appTab":
@@ -133,9 +133,9 @@ export const strings = {
   "security.bulk.back": "Geri",
   "security.bulk.apply": "Uygula ({n})",
   "security.bulk.changes": "Kaydı değişecek kişi",
-  "security.bulk.alreadyHas": "Zaten açık — atlanır",
-  "security.bulk.alreadyNot": "Zaten kapalı — atlanır",
-  "security.bulk.admins": "Yönetici — etkilenmez, her uygulamayı açar",
+  "security.bulk.alreadyHas": "Zaten açık, atlanır",
+  "security.bulk.alreadyNot": "Zaten kapalı, atlanır",
+  "security.bulk.admins": "Yönetici, etkilenmez, her uygulamayı açar",
   "security.bulk.nothing": "Değişecek kayıt yok.",
   "security.bulk.progress": "{done} / {total} kayıt yazıldı",
   "security.bulk.stop": "Durdur",

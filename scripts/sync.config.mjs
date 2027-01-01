@@ -86,7 +86,7 @@ export const PATCHES = [
   {
     file: "index.html",
     find: "<title>TYRA AI - Kurumsal AI Platformu</title>",
-    replace: "<title>TYRO AI - Kurumsal AI Platformu (Demo)</title>",
+    replace: "<title>tyro ai · Yapay zekâ çalışma alanı</title>",
   },
   // Başlıktaki veri seti seçici (demo/ui/DatasetSwitcher.jsx)
   {
@@ -184,6 +184,8 @@ const BRAND_RULES = [
 
 // "X'nin" → "TYRO'nin" gibi ünlü uyumu bozulan yaygın ekler
 const POST_FIXES = [
+  // Ürünün adı "tyro ai", kısa yerde "tyro"; "TYRO" yalnız küredeki yapay zekânın adı.
+  [/TYRO AI/g, "tyro ai"],
   // Demoda RM ürününün adı "tyro Project" (yetki anahtarı, başlıklar, dosya adları birlikte).
   [/tyroRM(['’])(in|de|i|deyken)\b/g, (_m, q, ek) => `tyroProject${q}${{ in: "in", de: "te", i: "i", deyken: "teyken" }[ek]}`],
   [/tyroRM/g, "tyroProject"],
@@ -191,11 +193,8 @@ const POST_FIXES = [
   [/tyroTibot/g, "tyroTicket"],
   [/tyro-tibot/g, "tyro-ticket"],
   [/IT Resource Management/g, "Project Management"],
-  // Talep sisteminin gerçek adı görünmez; adres ve anahtarlar küçük harfli kalır.
-  [/\bXurrent(['’])te\b/g, "Ticket$1ta"],
-  [/\bXurrent(['’])ten\b/g, "Ticket$1tan"],
-  [/\bXurrent(['’])in\b/g, "Ticket$1ın"],
-  [/\bXurrent\b/g, "Ticket"],
+  // Talep sisteminin gerçek adı hiçbir yerde geçmez (metin, tanımlayıcı, adres); eşleşmesi özel modülde.
+  ...(priv.TICKET_RULES ?? []),
   [/(TYRO)(['’])nin\b/g, "$1$2nun"],
   [/(TYRO)(['’])yi\b/g, "$1$2yu"],
   // TYRA'yı → TYRO'yı gibi: "o" ile biten ada arka ünlü uyumu (ı → u)
@@ -235,8 +234,47 @@ export function transformPath(rel) {
 
 const js = (v) => JSON.stringify(v, null, 2)
 
+// Sözlüğün DEĞERLERİ (anahtarlar değil): ürün adları ayrı yazılır ("tyroProject" → "tyro Project"), Türkçede yazım ailenin
+// diliyle aynı olur ("yapay zekâ", "Ana sayfa"; ünlem yok).
+const FAMILY = /\btyro(Forecast|Sign|Project|Franchise|Trade|Stock|Ticket)\b/g
+const family = (v) => v.replace(FAMILY, "tyro $1")
+const plainTr = (v) =>
+  v
+    .replace(/([Yy])apay zeka(?![\p{L}])/gu, "$1apay zekâ")
+    .replace(/([Aa])nasayfa['’]?/g, (_m, a) => `${a === "A" ? "Ana" : "ana"} sayfa`)
+    .replace(/!(?=\s*$)/g, "")
+    .replace(/!(?=\s+\p{Lu})/gu, ".")
+    .replace(/!(?=\s)/g, "")
+    // Aile dilinde uzun tire yok; boş değer gösteren tek başına "—" kalır.
+    .replace(/(?<=\S)\s+—\s+(?=\S)/g, ", ")
+// Uygulamanın kendisinden söz eden başlıklar (ana ekrana ekleme): "TYRO" küredeki yapay zekâ, uygulama "tyro".
+const appItself = (v, key) => (/^pwa\./.test(key) ? v.replace(/TYRO(?! Tech)/g, "tyro") : v)
+// Baştaki boş yorum: değişecek değer kalmamış bir sözlükte sync "yama tutmadı" diye durmasın (yorumlar sonra silinir).
+const values = (fn) => ({
+  find: /[\s\S]+/,
+  replace: (all) => {
+    let last = ""
+    const out = all.replace(/"((?:[^"\\]|\\.)*)"(\s*:)?/g, (m, v, key) => {
+      if (key) {
+        last = v
+        return m
+      }
+      return `"${appItself(fn(v), last)}"`
+    })
+    return `//\n${out}`
+  },
+})
+const TR_DICTS = ["", ".approvals", ".authz", ".bell", ".cmd", ".control", ".help", ".homeLayout", ".insight", ".kadran", ".meet", ".notchInd", ".onenote", ".orb", ".plan", ".security", ".selfService", ".settings", ".tibot", ".tibotReport", ".tools", ".tour", ".voiceNote", ".widgetEdit"]
+const DICTIONARY_PATCHES = [
+  ...TR_DICTS.map((part) => ({ file: `src/data/strings.tr${part}.js`, ...values((v) => plainTr(family(v))) })),
+  ...["en", "ar", "ru"].map((lng) => ({ file: `src/data/strings.${lng}.js`, ...values(family) })),
+  { file: "src/data/rm/strings.tr.js", ...values((v) => plainTr(family(v))) },
+  ...["en", "ar", "ru"].map((lng) => ({ file: `src/data/rm/strings.${lng}.js`, ...values(family) })),
+]
+
 /** `find` en az bir kez eşleşmek zorunda; eşleşmezse sync durur. */
 export const POST_PATCHES = [
+  ...DICTIONARY_PATCHES,
   {
     file: "src/data/hrValues.js",
     find: /export const COMPANIES = \{[\s\S]*?\n\}\n/,
@@ -296,8 +334,8 @@ export const POST_PATCHES = [
   {
     // Demo: "Ticket'ta aç" var olmayan bir adrese değil, Ticket sayfasına gider.
     file: "src/lib/tibot/tibotModel.ts",
-    find: /const XURRENT = "https:[^"]+"/,
-    replace: () => 'const XURRENT = "/tibot#"',
+    find: /const DESK = "https:[^"]+"/,
+    replace: () => 'const DESK = "/tibot#"',
   },
   {
     // Demo: tyro Project'in planı hep sahte sunucudan; geliştirici örneği (tests/) alınmıyor.
@@ -348,7 +386,7 @@ export const POST_PATCHES = [
   },
   ...["tr", "en", "ar", "ru"].flatMap((lng) => [
     { file: `src/data/strings.${lng}.js`, find: /"brand\.name": "[^"]*"/, replace: '"brand.name": "tyro ai"' },
-    { file: `src/data/strings.${lng}.js`, find: /"brand\.fullName": "[^"]*"/, replace: '"brand.fullName": "TYRO AI · TYRO Tech"' },
+    { file: `src/data/strings.${lng}.js`, find: /"brand\.fullName": "[^"]*"/, replace: '"brand.fullName": "tyro ai · TYRO Tech"' },
   ]),
   // Avans akışının "gidilecek yer" listesi ERP'nin gerçek lokasyon listesi: küçük yerleşimler (Bandırma, Çorum, Giresun,
   // Merzifon) şirketin gerçek yerleşkelerini ele verir. Dünya saati listesinden zaten çıkarılmıştı; burada da çıkar.
@@ -416,8 +454,204 @@ export const POST_PATCHES = [
     find: /^ {2}\["(?:corum|bandirma|giresun|karacabey|mus|tekirdag|buffalo-mo|basra)",.*\n/gm,
     replace: "",
   },
+  // AI Çözümler: kart ızgarası yerine vitrin (`demo/overlay/src/features/dashboard/vitrin`). Çizimi olmayan ya da kilitli
+  // uygulama varsa kaynağın kartlarıyla devam eder.
+  {
+    file: "src/features/dashboard/LauncherCatalog.jsx",
+    find: /\{shownAiApps\.length > 0 && \(\n(\s*)<Section title=\{t\("launcher\.aiApps\.title"\)\}/,
+    replace: (_m, ws) =>
+      `{vitrin && (\n${ws}<Vitrin\n${ws}  title={t("launcher.aiApps.title")}\n${ws}  apps={shownAiApps}\n${ws}  isFavorite={(app) => isFavorite("aiApp", app)}\n${ws}  onToggleFavorite={(app) => toggle("aiApp", app)}\n${ws}/>\n        )}\n\n        {shownAiApps.length > 0 && !vitrin && (\n${ws}<Section title={t("launcher.aiApps.title")}`,
+  },
+  {
+    file: "src/features/dashboard/LauncherCatalog.jsx",
+    find: "  const nothingShown = ",
+    replace:
+      "  const vitrin = shownAiApps.length > 0 && shownAiApps.every((a) => vitrindeVar(a) && !lock.isLocked(a.name))\n  const nothingShown = ",
+  },
+  {
+    file: "src/features/dashboard/LauncherCatalog.jsx",
+    find: 'import { LauncherSection as Section } from "./LauncherSection"\n',
+    replace:
+      'import { LauncherSection as Section } from "./LauncherSection"\nimport { Vitrin, vitrindeVar } from "./vitrin/Vitrin"\n',
+  },
+  // Bildirim: alt uygulamalarla aynı hap (overlay `DataRefreshToast.jsx` + `styles/toasts.css`). Geniş ekranda üst ortada,
+  // telefonda alt çubuğun üstünde.
+  {
+    file: "src/lib/refreshToast.jsx",
+    find: 'const OPTS = { position: "bottom-right", unstyled: true, duration: Infinity }',
+    replace:
+      'const dar = () => typeof window !== "undefined" && window.matchMedia("(max-width: 767.98px)").matches\nconst OPTS = {\n  get position() {\n    return dar() ? "bottom-center" : "top-center"\n  },\n  unstyled: true,\n  duration: Infinity,\n}',
+  },
+  {
+    file: "src/AuthGate.jsx",
+    find: '<Toaster richColors position="bottom-right" />',
+    replace: '<Toaster richColors position="top-center" />',
+  },
+  // Açılıştaki otomatik yanıt teklifi: kısa iki parça; 20 yerine 9 saniye durur (teklif zilde ve Denetim Merkezi'nde de var).
+  {
+    file: "src/components/layout/control/OofWatch.jsx",
+    find: /t\("control\.oof\.askTitle", (\{[^}]*\})\),\n(\s*)\{\n(\s*)duration: 20_000,/,
+    replace: (_m, arg, a, b) => `t("control.oof.askShort", ${arg}),\n${a}{\n${b}description: t("control.oof.askSub"),\n${b}duration: 9000,`,
+  },
   // Yeni "tyro" yazı logosu: çağrı yerleri (bileşenler overlay'de; bkz. demo/new-logo.mjs).
   ...NEW_LOGO_PATCHES,
+  // Ürün adının görünen yüzü: kartın üst satırı, sekme başlığı, talep raporunun adı (yetki anahtarı `tyroTicket` kalır).
+  { file: "src/lib/agentName.js", find: 'export const AGENT_BRAND = "TYRO"', replace: 'export const AGENT_BRAND = "tyro"' },
+  {
+    file: "src/components/layout/Header.jsx",
+    find: 'import { useIsMobile } from "@/hooks/use-mobile"\n',
+    replace: 'import { useIsMobile } from "@/hooks/use-mobile"\nimport { usePageTitle } from "@/hooks/usePageTitle"\n',
+  },
+  {
+    file: "src/components/layout/Header.jsx",
+    find: '  const pageLabelKey = PAGE_LABEL_KEY[activeId] ?? "nav.myspace"\n',
+    replace: '  const pageLabelKey = PAGE_LABEL_KEY[activeId] ?? "nav.myspace"\n  usePageTitle(t(pageLabelKey))\n',
+  },
+  ...[
+    ["src/features/auth/LoginPage.jsx", "meet.pageTitle"],
+    ["src/features/about/AboutPage.jsx", "about.title"],
+    ["src/features/team/TeamPage.jsx", "team.title"],
+  ].map(([file, key]) => ({ file, find: `document.title = \`\${t("${key}")} · TYRO\``, replace: `document.title = \`\${t("${key}")} · tyro ai\`` })),
+  {
+    file: "src/features/tibotreport/sections.js",
+    find: 'export const APP = "tyroTicket"\n',
+    replace: 'export const APP = "tyroTicket"\nexport const APP_NAME = "tyro Ticket"\n',
+  },
+  { file: "src/features/tibotreport/Report.jsx", find: 'import { APP, TAB_NAMES } from "./sections"', replace: 'import { APP_NAME, TAB_NAMES } from "./sections"' },
+  { file: "src/features/tibotreport/Report.jsx", find: "document.title = `${title} · ${APP}`", replace: "document.title = `${title} · ${APP_NAME}`" },
+  { file: "src/features/tibotreport/Report.jsx", find: '<span className="trp-app">{APP}</span>', replace: '<span className="trp-app">{APP_NAME}</span>' },
+  { file: "src/features/tibotreport/TyroTibotPage.jsx", find: 'import { APP } from "./sections"', replace: 'import { APP_NAME } from "./sections"' },
+  { file: "src/features/tibotreport/TyroTibotPage.jsx", find: "title={APP} />", replace: "title={APP_NAME} />" },
+  { file: "src/features/tibotreport/Present.jsx", find: 'import { APP } from "./sections"', replace: 'import { APP_NAME } from "./sections"' },
+  { file: "src/features/tibotreport/Present.jsx", find: "name={`${APP} ${scope[0]}`}", replace: "name={`${APP_NAME} ${scope[0]}`}" },
+  ...[
+    ["src/features/profile/orbStudio/StudioPlacements.jsx", /(>\s*)tyroTrade(?=\s*(?:<|&nbsp;))/g, "$1tyro Trade"],
+    ["src/features/rm/present/PresentMode.jsx", /(\n\s*)tyroProject(?= · )/, "$1tyro Project"],
+    ["src/features/rm/present/deckA.jsx", /(\n\s*)tyroProject(?=\n)/, "$1tyro Project"],
+    ["src/features/rm/shell/RmHead.jsx", />tyroProject</, ">tyro Project<"],
+  ].map(([file, find, replace]) => ({ file, find, replace })),
+  // Yenilikler: aile kaydının altında uygulamaların çizimleri (AI Çözümler vitrininin küçük şeridi).
+  {
+    file: "src/features/changelog/EntryRow.jsx",
+    find: 'import { KindLabel } from "./KindBadge"\n',
+    replace: 'import { KindLabel } from "./KindBadge"\nimport { VitrinSerit } from "@/features/dashboard/vitrin/Vitrin"\n',
+  },
+  {
+    file: "src/features/changelog/EntryRow.jsx",
+    find: "      {points.length > 0 && (\n        <ul\n",
+    replace: "      {entry.apps && <VitrinSerit ids={entry.apps} />}\n      {points.length > 0 && (\n        <ul\n",
+  },
+  // Klavye odağının halkası (overlay `styles/focus.css`).
+  {
+    file: "src/index.css",
+    find: '@import "./styles/feel.css";\n',
+    replace: '@import "./styles/feel.css";\n@import "./styles/focus.css";\n',
+  },
+  // Tek tırnaklı üç hazır istek: yukarıdaki sözlük kuralı yalnız çift tırnağı dolaşır.
+  { file: "src/data/strings.tr.js", find: "taslağı hazırla — Gönderen:", replace: "taslağı hazırla. Gönderen:" },
+  { file: "src/data/strings.tr.js", find: /"\{name\}" — \{url\}/g, replace: '"{name}", {url}' },
+  // Oturum demoda `demo-signed-in` ile tutulur: içerideki kişi için giriş sayfası değil uygulama ön yüklensin.
+  {
+    file: "src/lib/bootHint.js",
+    find: 'if (/[?#&]code=/.test(window.location.href)) return "app"',
+    replace:
+      'if (/[?#&]code=/.test(window.location.href)) return "app"\n    if (window.localStorage.getItem("demo-signed-in") === "1") return "app"',
+  },
+  // Dokunulmayan ekran 25 saniyede dinlenmeye geçer (kaynakta bir dakika): sonsuz dönen canlandırmalar durur.
+  {
+    file: "src/lib/restMode.js",
+    find: "export const IDLE_MS = 60_000",
+    replace: "export const IDLE_MS = 25_000",
+  },
+  // Açılamadı / yükleniyor kutusunun koyu zemini uygulamanınkiyle aynı (lacivert değil).
+  {
+    file: "index.html",
+    find: 'var bg = dark ? "#0a1628" : "#ffffff"\n          var ink = dark ? "#e8eef7" : "#16202e"\n          var muted = dark ? "#8fa3bd" : "#5b6b80"',
+    replace: 'var bg = dark ? "#0a0a0a" : "#ffffff"\n          var ink = dark ? "#f4f4f6" : "#17151f"\n          var muted = dark ? "#a3a1ae" : "#6a6775"',
+  },
+  { file: "index.html", find: '(isDark() ? "#0a1628;color:#8fa3bd" : "#ffffff;color:#5b6b80")', replace: '(isDark() ? "#0a0a0a;color:#a3a1ae" : "#ffffff;color:#6a6775")' },
+  {
+    file: "index.html",
+    find: '<meta name="theme-color" content="#0a1628" media="(prefers-color-scheme: dark)" />',
+    replace: '<meta name="theme-color" content="#17151f" media="(prefers-color-scheme: dark)" />',
+  },
+  {
+    file: "index.html",
+    find: "tyro ai - TYRO Tech'in kurumsal AI platformu (demo). Tüm veriler kurgusaldır.",
+    replace: "TYRO Tech'in yapay zekâ çalışma alanı: satış, tahmin, stok, bayi ve ticaret tek yerde. Kurgusal veriyle çalışan demo.",
+  },
+  // Fotoğrafı olmayan kişinin çizilmiş portresi (ortak dünya) "baş harf görseli" sayılıp atılmasın.
+  {
+    file: "src/lib/initialsPhoto.js",
+    find: "  return (await looksLikeInitials(dataUrl)) ? null : dataUrl\n",
+    replace: '  return blob.type !== "image/svg+xml" && (await looksLikeInitials(dataUrl)) ? null : dataUrl\n',
+  },
+  // Hakkımızda ve Ekibimiz: ürün kutusunun adı; degrade yazılar koyuda açık leylağa döner (obsidyen
+  // paletinin dolgu geçişi orada zeminle aynı koyulukta).
+  {
+    file: "src/features/about/AboutGlance.jsx",
+    find: '{ id: "tyro", name: "TYRO", role: t("about.role.product") }',
+    replace: '{ id: "product", name: "tyro ai", role: t("about.role.product") }',
+  },
+  {
+    file: "src/features/about/AboutCompany.jsx",
+    find: '<dd className="bg-gradient-to-r from-brand-from via-brand-via to-brand-to bg-clip-text',
+    replace: '<dd className="bg-gradient-to-r from-brand-from via-brand-via to-brand-to dark:from-white dark:via-[#ded3ff] dark:to-[#b79cff] bg-clip-text',
+  },
+  {
+    file: "src/features/team/TeamCard.jsx",
+    find: '<p className="mt-0.5 bg-gradient-to-r from-brand-from via-brand-via to-brand-to bg-clip-text',
+    replace: '<p className="mt-0.5 bg-gradient-to-r from-brand-from via-brand-via to-brand-to dark:from-white dark:via-[#ded3ff] dark:to-[#b79cff] bg-clip-text',
+  },
+  // Selamlamada ünlem yok (aile dili).
+  {
+    file: "src/features/myspace/welcome/WelcomeCardLines.jsx",
+    find: /(`\$\{story\.heading\})!`|(\{hello\[1\]\})!|(\{firstName\})!/g,
+    replace: (_m, a, b, c) => (a ? `${a}\`` : (b ?? c)),
+  },
+  {
+    file: "src/features/myspace/welcome/WelcomeCard.jsx",
+    find: /(`\$\{story\.heading\})!`|(\{story\.hello\[1\]\})!|(\{firstName\})!/g,
+    replace: (_m, a, b, c) => (a ? `${a}\`` : (b ?? c)),
+  },
+  // Hafta sonu: demoda toplantılar hep bugüne yazılır (demo/time.js), gün de hep iş günü gibi anlatılır. Takvim, izin ve
+  // plan ızgarası gerçek günleri göstermeye devam eder.
+  {
+    file: "src/features/myspace/kadran/lib/dayModel.ts",
+    find: /  const wd = day\.getDay\(\)\n(  return \{ items, tyro, work: \{ \.\.\.WORK \}, night: NIGHT, )weekend: wd === 0 \|\| wd === 6 \}/,
+    replace: (_m, a) => `${a}weekend: false }`,
+  },
+  { file: "src/features/myspace/lib/orbSuggest.js", find: "  const weekend = isWeekend(date)\n", replace: "  const weekend = false\n" },
+  { file: "src/features/myspace/lib/orbSuggest.js", find: 'import { isWeekend } from "@/lib/brief"\n', replace: "" },
+  { file: "src/features/myspace/hello/useHelloChat.js", find: "weekend: now.getDay() === 0 || now.getDay() === 6,", replace: "weekend: false," },
+  {
+    file: "src/features/myspace/hello/useWelcomeOffer.js",
+    find: /    const weekday = now\.getDay\(\)\n([\s\S]{0,80}?)weekend: weekday === 0 \|\| weekday === 6,/,
+    replace: (_m, a) => `${a}weekend: false,`,
+  },
+  // Radyo logoları demoda yok (EXCLUDE): dosya hiç istenmez, sahne doğrudan kendi görseline düşer.
+  { file: "src/lib/radio.js", find: "favicon: own || https(raw.favicon),", replace: 'favicon: own ? "" : https(raw.favicon),' },
+  // Toplantı ritmi: bugün cumartesi de olsa iş günüdür, toplantıları "mesai dışı" sayılmaz, boşluğu odağa yazılır.
+  {
+    file: "src/features/myspace/lib/weekStats.js",
+    find: "const wkend = isWeekend(e.start)\n",
+    replace: "const wkend = isWeekend(e.start) && e.start.toDateString() !== today.toDateString()\n",
+  },
+  {
+    file: "src/features/myspace/lib/weekStats.js",
+    find: "if (isWeekend(d)) continue\n",
+    replace: "if (isWeekend(d) && d.toDateString() !== today.toDateString()) continue\n",
+  },
+  // Ofis listesi kişinin şehrini tanısın (packages/tyro-world/src/offices.js).
+  {
+    file: "src/data/worldCities.js",
+    find: '  ["gaziantep", "Europe/Istanbul", "TR", "Gaziantep"],\n',
+    replace:
+      '  ["gaziantep", "Europe/Istanbul", "TR", "Gaziantep"],\n' +
+      [["kocaeli", "Kocaeli"], ["kayseri", "Kayseri"], ["duzce", "Duzce", "Düzce"], ["manisa", "Manisa"], ["bursa", "Bursa"], ["antalya", "Antalya"], ["samsun", "Samsun"], ["adana", "Adana"]]
+        .map(([id, en, tr]) => `  ["${id}", "Europe/Istanbul", "TR", "${en}"${tr ? `, "${tr}"` : ""}],\n`)
+        .join(""),
+  },
 ]
 
 /** Tamamen üretilen dosyalar (dönüştürülmüş kaynağın üstüne yazılır). */

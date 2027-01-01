@@ -1,23 +1,20 @@
 /**
- * ŞİRKETLER — Hakkımızda (`/about`) ve Ekibimiz kartlarındaki şirket satırı. Demo için KURGUSAL:
- * grup, şirket adları ve rakamlar uydurmadır. Rol, tanıtım ve etiketler dört sözlükte (`about.*`).
+ * ŞİRKETLER: Hakkımızda (`/about`) ve Ekibimiz kartlarındaki şirket satırı. Demo için KURGUSAL; grubun adı ve
+ * rakamları ortak dünyadan okunur (packages/tyro-world/src/companies.js). Rol, tanıtım ve etiketler dört sözlükte (`about.*`).
  */
+import { GROUP, company } from "@tyro/world/companies.js"
+
 export const COMPANIES = [
   {
     id: "tyro",
-    name: "TYRO Group",
+    name: GROUP.name,
     role: "parent",
     url: "https://tyroai.github.io",
-    facts: [
-      { id: "founded", value: "2009" },
-      { id: "facilities", value: "12" },
-      { id: "sourcing", value: "30" },
-      { id: "customers", value: "100+" },
-    ],
+    facts: ["founded", "facilities", "sourcing", "customers"].map((id) => ({ id, value: GROUP[id] })),
   },
   {
     id: "tyrotech",
-    name: "TYRO Tech",
+    name: company("TYTC").short,
     role: "affiliate",
     parent: "tyro",
     url: "https://tyroai.github.io",

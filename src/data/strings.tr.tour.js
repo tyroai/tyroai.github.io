@@ -52,10 +52,10 @@ export const strings = {
   "tour.home.cards.rhythm":
     "Toplantı ritmin: haftanın toplantı yükü; bir günün ayrıntısı için çubuğuna dokun.",
   "tour.home.cards.focus":
-    "Bugünün görevleri: günün iş listen — ekle ve tamamla; Microsoft To Do ile eşitlenir.",
+    "Bugünün görevleri: günün iş listen, ekle ve tamamla; Microsoft To Do ile eşitlenir.",
   "tour.home.cards.helporb":
     "Küre anın önerisini getirir; dokununca asistanla sohbet sayfanın yanında açılır.",
-  "tour.home.edit.title": "Anasayfan senin",
+  "tour.home.edit.title": "Ana sayfan senin",
   "tour.home.edit.item1":
     "Bu düğmeyle düzenle: Widget ekle'de izin bakiyen, taleplerin, ortak saat, piyasa ve daha fazlası var.",
   "tour.home.edit.item2": "Kartları sürükle, genişlet; her kartın görünümünü ve rengini ayrı seç.",

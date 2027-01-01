@@ -19,7 +19,7 @@ export const strings = {
   "rm.action.close": "Kapat",
   "rm.action.cancel": "Vazgeç",
 
-  "rm.gate.title": "tyroProject yetkili kişilere açık",
+  "rm.gate.title": "tyro Project yetkili kişilere açık",
   "rm.gate.body":
     "Proje, kaynak ve kapasite planı IT'nin ve yetki verilen yöneticilerin bölümü. Erişim istersen talebin uygulama yöneticilerine gider.",
   "rm.gate.request": "Erişim iste",
@@ -149,8 +149,8 @@ export const strings = {
   "rm.team.card.page": "{from}–{to} / {n} ekip",
   "rm.team.card.prev": "Önceki ekipler",
   "rm.team.card.next": "Sonraki ekipler",
-  "rm.greet.title": "{greet}, {name}!",
-  "rm.greet.titleNoName": "{greet}!",
+  "rm.greet.title": "{greet}, {name}",
+  "rm.greet.titleNoName": "{greet}",
   "rm.answer.peak": "{team} {month} ayında {pct} dolu",
   "rm.answer.overNone": "Kapasite aşımı yok",
 
@@ -461,7 +461,7 @@ export const strings = {
   "rm.import.pick": "Dosya seç",
   "rm.import.error.json": "{name} okunamadı: geçerli bir JSON değil.",
   "rm.import.error.shape":
-    "{name} bir tyroProject planı gibi görünmüyor (proje, kişi ve atama listesi yok).",
+    "{name} bir tyro Project planı gibi görünmüyor (proje, kişi ve atama listesi yok).",
   "rm.import.count.projects": "Proje",
   "rm.import.count.people": "Kişi",
   "rm.import.count.rules": "Atama",
@@ -471,7 +471,7 @@ export const strings = {
   "rm.import.count.hours": "Proje saati",
   "rm.import.warnings": "Veri uyarıları",
   "rm.import.warn.autoMode":
-    "Plan otomatik dağıtım kipinde; tyroProject yalnız atama kurallarını ve elle günleri hesaplar.",
+    "Plan otomatik dağıtım kipinde; tyro Project yalnız atama kurallarını ve elle günleri hesaplar.",
   "rm.import.warn.orphanRules":
     "{n} atama kuralı silinmiş bir projeye ya da kişiye bağlı; hesaba girmez.",
   "rm.import.warn.heavyDays": "{n} kişinin bazı günlerde 16 saati aşan yükü var: {list}.",

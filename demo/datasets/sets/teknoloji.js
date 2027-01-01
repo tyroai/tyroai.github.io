@@ -1,4 +1,4 @@
-// TEKNOLOJİ veri seti — kurumsal BT satışı. TYRO Tech'in donanım (sunucu, depolama, ağ, cihaz filosu),
+// TEKNOLOJİ veri seti: kurumsal BT satışı. TYRO Tech'in donanım (sunucu, depolama, ağ, cihaz filosu),
 // yazılım lisansı, bulut aboneliği ve siber güvenlik paketlerini doğrudan kurumsal satış ve iş ortağı
 // (sistem entegratörü) kanalıyla sattığı bir satış yöneticisi haftası.
 // Tüm kişi, firma ve rakamlar KURGUSALDIR.
@@ -78,21 +78,13 @@ export default defineDataset({
   // ───────────── katalog ─────────────
   salesAgentDescription: "Satış hedefi, lisans yenileme, POC ve ihale durumu ile iş ortağı performansı sorularını yanıtlar.",
   apps: [
-    { name: "tyroForecast", type: "ai", description: "Lisans yenileme riski ve ARR tahmini.", icon: "AnalyticsUpIcon" },
-    { name: "tyroSign", type: "ai", description: "Teklif, sözleşme ve iş ortağı anlaşmaları için e-imza akışı.", icon: "SignatureIcon" },
-    { name: "tyroPricing", type: "ai", description: "Donanım, lisans ve abonelik için fiyat ve indirim simülasyonu.", icon: "Analytics01Icon" },
-    { name: "tyroInsight", type: "ai", description: "Müşteri kullanım içgörüleri ve hesap sağlığı skoru.", icon: "Telescope02Icon" },
-    { name: "tyroRFP", type: "ai", description: "İhale şartnamesi analizi ve teknik yanıt taslağı.", icon: "DocumentValidationIcon" },
     { name: "İş Ortağı Portalı", type: "business", description: "İş ortağı kayıtları, proje koruması ve kota takibi", url: "#", icon: "Package01Icon" },
-    { name: "tyroPOC", type: "ai", description: "POC planı, başarı ölçütü takibi ve sonuç raporu taslağı.", icon: "ChartHistogramIcon" },
-    { name: "tyroChannel", type: "ai", description: "İş ortağı kota kullanımı, proje kaydı çakışması ve MDF önerileri.", icon: "AiBrain02Icon" },
-    { name: "tyroAkademi", type: "ai", description: "Ürün ve satış eğitimi için soru-cevap koçu; teklif öncesi hızlı bilgi tazeleme.", icon: "AiBookIcon" },
     { name: "Teklif Konfigüratörü", type: "business", description: "Donanım, lisans ve abonelik teklifi hazırlama; iskonto onay akışı", url: "#", icon: "AddInvoiceIcon" },
     { name: "Sipariş ve Stok Takibi", type: "business", description: "Üretici siparişleri, depo stoğu ve sevkiyat durumu", url: "#", icon: "CargoShipIcon" },
     { name: "Self Servis", type: "business", description: "İzin, masraf ve onay işlemleri", url: "#", icon: "Office365Icon" },
   ],
 
-  weather: { now: "cloudy", base: 14, amp: 4, moods: ["cloudy", "partlycloudy", "lightrain", "cloudy", "fair", "rain", "partlycloudy", "fog", "cloudy", "fair"] },
+  weather: { now: "cloudy", diff: 1, amp: 4, moods: ["cloudy", "partlycloudy", "lightrain", "cloudy", "fair", "rain", "partlycloudy", "fog", "cloudy", "fair"] },
   market: { rates: { USD: 44.3, EUR: 51.4, GBP: 58.0, CHF: 54.8 }, bist: 11380 },
 
   // ───────────── takvim ─────────────
@@ -109,7 +101,7 @@ export default defineDataset({
       body: "Geçen haftanın kapanışları, forecast güncellemesi ve yenileme takvimi. Gündem toplantıdan önce paylaşılır.",
     },
     {
-      title: "Sabah turu — satış ekibi",
+      title: "Sabah turu · satış ekibi",
       recur: "daily",
       time: "09:15",
       minutes: 15,
@@ -140,22 +132,22 @@ export default defineDataset({
       with: ["Zeynep Acar", "Kaan Özdemir", "Derya Çelik", "Onur Polat", "Gizem Tunç"],
       body: "Açık fırsatların aşama ve olasılık kontrolü, 90 gün içinde biten lisans sözleşmeleri ve riskli hesaplar için aksiyon belirlenir.",
     },
-    { title: "RFP yanıt hazırlığı — Yeşilvadi Kurumu", day: 0, time: "11:00", minutes: 60, where: "Maslak · Toplantı Odası 2", organizer: "Ömer Gümüş", with: ["Zeynep Acar", "Deniz Arslan", "Can Yıldız", "Mert Aksoy"], body: "Ağ altyapısı yenileme ihalesinin teknik şartname soruları, teminat mektubu ve teslimat taahhüdü." },
-    { title: `${TT} — POC sonuç sunumu`, day: 0, time: "14:00", minutes: 90, where: "Microsoft Teams", organizer: "Ömer Gümüş", with: [BURCU, "Zeynep Acar", "Elif Kaya", "Deniz Arslan"], body: "Siber güvenlik paketi POC'unun sonuçları: tehdit tespit süresi, yanlış alarm oranı ve üç yıllık yönetilen hizmet (SOC) opsiyonu." },
-    { title: `${KF} — donanım yenileme fiyat müzakeresi`, day: 1, time: "10:30", minutes: 60, where: "Maslak · Toplantı Odası 1", organizer: "Ömer Gümüş", with: [TOLGA, "Zeynep Acar", "Can Yıldız"], body: "Sunucu ve depolama yenilemesinin teslimat süresi, destek bedeli ve iskonto maddeleri." },
-    { title: `${BE} — 2027 iş ortağı iş planı`, day: 1, time: "15:30", minutes: 60, where: "Microsoft Teams", organizer: "Onur Polat", with: ["Ömer Gümüş", GOKHAN, "Emre Şahin"], body: "2027 ciro hedefi, pazarlama fonu (MDF) payı ve ortak etkinlik takvimi." },
+    { title: "RFP yanıt hazırlığı · Yeşilvadi Kurumu", day: 0, time: "11:00", minutes: 60, where: "Maslak · Toplantı Odası 2", organizer: "Ömer Gümüş", with: ["Zeynep Acar", "Deniz Arslan", "Can Yıldız", "Mert Aksoy"], body: "Ağ altyapısı yenileme ihalesinin teknik şartname soruları, teminat mektubu ve teslimat taahhüdü." },
+    { title: `${TT} · POC sonuç sunumu`, day: 0, time: "14:00", minutes: 90, where: "Microsoft Teams", organizer: "Ömer Gümüş", with: [BURCU, "Zeynep Acar", "Elif Kaya", "Deniz Arslan"], body: "Siber güvenlik paketi POC'unun sonuçları: tehdit tespit süresi, yanlış alarm oranı ve üç yıllık yönetilen hizmet (SOC) opsiyonu." },
+    { title: `${KF} · donanım yenileme fiyat müzakeresi`, day: 1, time: "10:30", minutes: 60, where: "Maslak · Toplantı Odası 1", organizer: "Ömer Gümüş", with: [TOLGA, "Zeynep Acar", "Can Yıldız"], body: "Sunucu ve depolama yenilemesinin teslimat süresi, destek bedeli ve iskonto maddeleri." },
+    { title: `${BE} · 2027 iş ortağı iş planı`, day: 1, time: "15:30", minutes: 60, where: "Microsoft Teams", organizer: "Onur Polat", with: ["Ömer Gümüş", GOKHAN, "Emre Şahin"], body: "2027 ciro hedefi, pazarlama fonu (MDF) payı ve ortak etkinlik takvimi." },
     { title: "Q4 hedef ve forecast değerlendirmesi", day: 2, time: "15:00", minutes: 60, where: "Maslak · Toplantı Odası 1", organizer: "Selin Aydın", with: ["Ömer Gümüş", "Can Yıldız", "Emre Şahin"], body: "Çeyrek sonu hedef gerçekleşmesi, yenileme tahmini ve kalan haftaların aksiyon planı." },
     { title: "2027 iş ortağı programı çalıştayı (davet)", day: 3, time: "13:30", minutes: 120, where: "Microsoft Teams", organizer: "Selin Aydın", status: "notResponded", with: ["Ömer Gümüş", "Onur Polat", "Emre Şahin", "Deniz Arslan"], body: "Yeni seviye yapısı, proje kayıt koruması ve geri ödeme (rebate) oranlarının ele alınacağı çalıştay. Katılımınızı bekliyoruz." },
-    { title: `${FS} — lisans yenileme görüşmesi`, day: 3, time: "11:00", minutes: 60, where: "Microsoft Teams", organizer: "Ömer Gümüş", with: [SEVGI, "Gizem Tunç", "Deniz Arslan"], body: "Kullanım raporu, lisans adedi ve bulut dönüşümü kapsamının yenileme teklifine yansıması." },
-    { title: `${UM} — cihaz filosu teklif sunumu`, day: 4, time: "11:00", minutes: 60, where: "Microsoft Teams", organizer: "Ömer Gümüş", with: [CEM, "Zeynep Acar", "Mert Aksoy"], body: "310 mağaza için dizüstü ve el terminali yenilemesi, cihaz yönetimi aboneliği ve kurulum takvimi." },
+    { title: `${FS} · lisans yenileme görüşmesi`, day: 3, time: "11:00", minutes: 60, where: "Microsoft Teams", organizer: "Ömer Gümüş", with: [SEVGI, "Gizem Tunç", "Deniz Arslan"], body: "Kullanım raporu, lisans adedi ve bulut dönüşümü kapsamının yenileme teklifine yansıması." },
+    { title: `${UM} · cihaz filosu teklif sunumu`, day: 4, time: "11:00", minutes: 60, where: "Microsoft Teams", organizer: "Ömer Gümüş", with: [CEM, "Zeynep Acar", "Mert Aksoy"], body: "310 mağaza için dizüstü ve el terminali yenilemesi, cihaz yönetimi aboneliği ve kurulum takvimi." },
     { title: "Siber güvenlik çözümleri satış sertifikasyonu", day: 5, time: "10:00", minutes: 180, where: "Maslak · Eğitim Salonu", organizer: "Ayşe Demir", with: ["Ömer Gümüş", "Zeynep Acar", "Kaan Özdemir", "Gizem Tunç"], body: "TYRO Eğitim: güvenlik paketi satışı, POC yönetimi ve fiyatlandırma. Kontenjan 20 kişi." },
-    { title: `${CS} — ortak teklif çalışması`, day: 6, time: "16:00", minutes: 45, where: "Microsoft Teams", organizer: "Ömer Gümüş", with: [BARIS, "Onur Polat"], body: "Sağlık sektörü bulut dönüşümü projesi için uygulama ve devreye alma kapsamı." },
-    { title: "Partner konferansı — Frankfurt (iş gezisi)", day: 12, allDay: true, span: 3, where: "Frankfurt", organizer: "Ömer Gümüş", with: ["Ömer Gümüş", "Selin Aydın", "Deniz Arslan"], body: "Bulut Platformu 5.2 iş ortağı konferansı; ortak çözüm sunumları ve 2027 iş ortağı programı görüşmeleri. Uçuş ve otel ayarlandı." },
-    { title: "Kamu müşteri günü — Ankara", day: 8, allDay: true, where: "Ankara", organizer: "Kaan Özdemir", with: ["Ömer Gümüş", "Kaan Özdemir"], body: "Ankara'daki kamu kurumlarına yönelik ürün tanıtımı ve birebir görüşmeler." },
+    { title: `${CS} · ortak teklif çalışması`, day: 6, time: "16:00", minutes: 45, where: "Microsoft Teams", organizer: "Ömer Gümüş", with: [BARIS, "Onur Polat"], body: "Sağlık sektörü bulut dönüşümü projesi için uygulama ve devreye alma kapsamı." },
+    { title: "Partner konferansı · Frankfurt (iş gezisi)", day: 12, allDay: true, span: 3, where: "Frankfurt", organizer: "Ömer Gümüş", with: ["Ömer Gümüş", "Selin Aydın", "Deniz Arslan"], body: "Bulut Platformu 5.2 iş ortağı konferansı; ortak çözüm sunumları ve 2027 iş ortağı programı görüşmeleri. Uçuş ve otel ayarlandı." },
+    { title: "Kamu müşteri günü · Ankara", day: 8, allDay: true, where: "Ankara", organizer: "Kaan Özdemir", with: ["Ömer Gümüş", "Kaan Özdemir"], body: "Ankara'daki kamu kurumlarına yönelik ürün tanıtımı ve birebir görüşmeler." },
     // geçmiş
-    { title: `${YK} — şartname netleştirme toplantısı`, day: -1, time: "13:30", minutes: 60, where: "Microsoft Teams", organizer: "Ömer Gümüş", with: [ORHAN, "Zeynep Acar"], body: "İhale komisyonuyla teknik şartnamedeki belirsiz maddelerin gözden geçirilmesi." },
-    { title: `${VB} — Q4 kampanya planı`, day: -2, time: "11:00", minutes: 45, where: "Microsoft Teams", organizer: "Onur Polat", with: [PINAR, "Ömer Gümüş", "Emre Şahin"], body: "Çok yıllı sözleşme kampanyasının iş ortağı müşteri adaylarına uygulanması." },
-    { title: "Ekip 1:1 — Gizem Tunç", day: -3, time: "15:30", minutes: 30, where: "Maslak · Toplantı Odası 3", organizer: "Ömer Gümüş", with: ["Gizem Tunç"], body: "Yenileme hesapları, müşteri sağlık skorları ve gelişim planı." },
+    { title: `${YK} · şartname netleştirme toplantısı`, day: -1, time: "13:30", minutes: 60, where: "Microsoft Teams", organizer: "Ömer Gümüş", with: [ORHAN, "Zeynep Acar"], body: "İhale komisyonuyla teknik şartnamedeki belirsiz maddelerin gözden geçirilmesi." },
+    { title: `${VB} · Q4 kampanya planı`, day: -2, time: "11:00", minutes: 45, where: "Microsoft Teams", organizer: "Onur Polat", with: [PINAR, "Ömer Gümüş", "Emre Şahin"], body: "Çok yıllı sözleşme kampanyasının iş ortağı müşteri adaylarına uygulanması." },
+    { title: "Ekip 1:1 · Gizem Tunç", day: -3, time: "15:30", minutes: 30, where: "Maslak · Toplantı Odası 3", organizer: "Ömer Gümüş", with: ["Gizem Tunç"], body: "Yenileme hesapları, müşteri sağlık skorları ve gelişim planı." },
 
     // ───── tekrarlı toplantılar (ek) ─────
     {
@@ -194,27 +186,27 @@ export default defineDataset({
 
     // ───── gelecek (ek) ─────
     { title: "Fiyat ve iskonto onay komitesi", day: 1, time: "16:30", minutes: 45, where: "Maslak · Toplantı Odası 1", organizer: "Selin Aydın", with: ["Ömer Gümüş", "Can Yıldız", "Emre Şahin"], body: "Kızılırmak Finans teklifindeki toplam %16 iskonto ve Uludağ cihaz filosu teklifindeki %8 iskonto onay sınırlarına göre değerlendirilir; kampanya iskonto matrisi gözden geçirilir." },
-    { title: "Ekip 1:1 — Kaan Özdemir", day: 2, time: "11:30", minutes: 30, where: "Maslak · Toplantı Odası 3", organizer: "Ömer Gümüş", with: ["Kaan Özdemir"], body: "Bölge ziyaret planı, hedefin %77'sinde kalan portföy için aksiyonlar ve Ankara kamu müşteri günü hazırlığı." },
-    { title: `${EE} — trafo merkezi ağ güvenliği ön analiz görüşmesi`, day: 3, time: "10:00", minutes: 60, where: "Microsoft Teams", organizer: "Ömer Gümüş", with: [HULYA, "Zeynep Acar", "Deniz Arslan"], body: "11 trafo merkezinin ağ segmentasyonu, uç nokta koruma ve 7/24 izleme ihtiyaçları; RFP kapsamındaki belirsiz maddelerin ön değerlendirmesi." },
-    { title: `${KL} — el terminali ve depo yönetimi demosu`, day: 3, time: "16:00", minutes: 45, where: "Microsoft Teams", organizer: "Ömer Gümüş", with: [MURAT, "Kaan Özdemir", "Deniz Arslan"], body: "36 depo için dayanıklı el terminali, bulut tabanlı cihaz yönetimi ve vardiya bazlı lisanslama senaryosunun canlı gösterimi." },
-    { title: `${ZS} — yedekleme ve felaket kurtarma POC başlangıcı`, day: 4, time: "14:30", minutes: 60, where: "Microsoft Teams", organizer: "Ömer Gümüş", with: [ASLI, "Deniz Arslan", "Mert Aksoy"], body: "On iş günü sürecek POC'un kapsamı: 180 sanal sunucunun yedeklenmesi, 2 saatin altında geri dönüş hedefi ve test planı." },
-    { title: "Ekip 1:1 — Onur Polat", day: 4, time: "16:30", minutes: 30, where: "Maslak · Toplantı Odası 3", organizer: "Ömer Gümüş", with: ["Onur Polat"], body: "Kanal hedefinin %104'te kalmasını sürdürme planı, Meridyen Sistem değerlendirmesi ve 2027 MDF kurgusu." },
-    { title: `${MS} — iş ortağı değerlendirme görüşmesi`, day: 5, time: "16:30", minutes: 45, where: "Microsoft Teams", organizer: "Onur Polat", with: ["Ömer Gümüş", CEREN, "Emre Şahin"], body: "Aday iş ortağının sertifikalı mühendis sayısı, referans projeleri ve ilk iki çeyrek için proje kaydı beklentileri." },
-    { title: `${TT} — yönetilen SOC sözleşme ve fiyat görüşmesi`, day: 6, time: "11:00", minutes: 45, where: "Microsoft Teams", organizer: "Ömer Gümüş", with: [BURCU, "Zeynep Acar", "Can Yıldız"], body: "POC sonrası üç yıllık yönetilen SOC opsiyonu: hizmet seviyeleri, aylık sabit bedel ve mevcut güvenlik lisansı yenilemesinin yeni pakete dönüştürülmesi." },
+    { title: "Ekip 1:1 · Kaan Özdemir", day: 2, time: "11:30", minutes: 30, where: "Maslak · Toplantı Odası 3", organizer: "Ömer Gümüş", with: ["Kaan Özdemir"], body: "Bölge ziyaret planı, hedefin %77'sinde kalan portföy için aksiyonlar ve Ankara kamu müşteri günü hazırlığı." },
+    { title: `${EE} · trafo merkezi ağ güvenliği ön analiz görüşmesi`, day: 3, time: "10:00", minutes: 60, where: "Microsoft Teams", organizer: "Ömer Gümüş", with: [HULYA, "Zeynep Acar", "Deniz Arslan"], body: "11 trafo merkezinin ağ segmentasyonu, uç nokta koruma ve 7/24 izleme ihtiyaçları; RFP kapsamındaki belirsiz maddelerin ön değerlendirmesi." },
+    { title: `${KL} · el terminali ve depo yönetimi demosu`, day: 3, time: "16:00", minutes: 45, where: "Microsoft Teams", organizer: "Ömer Gümüş", with: [MURAT, "Kaan Özdemir", "Deniz Arslan"], body: "36 depo için dayanıklı el terminali, bulut tabanlı cihaz yönetimi ve vardiya bazlı lisanslama senaryosunun canlı gösterimi." },
+    { title: `${ZS} · yedekleme ve felaket kurtarma POC başlangıcı`, day: 4, time: "14:30", minutes: 60, where: "Microsoft Teams", organizer: "Ömer Gümüş", with: [ASLI, "Deniz Arslan", "Mert Aksoy"], body: "On iş günü sürecek POC'un kapsamı: 180 sanal sunucunun yedeklenmesi, 2 saatin altında geri dönüş hedefi ve test planı." },
+    { title: "Ekip 1:1 · Onur Polat", day: 4, time: "16:30", minutes: 30, where: "Maslak · Toplantı Odası 3", organizer: "Ömer Gümüş", with: ["Onur Polat"], body: "Kanal hedefinin %104'te kalmasını sürdürme planı, Meridyen Sistem değerlendirmesi ve 2027 MDF kurgusu." },
+    { title: `${MS} · iş ortağı değerlendirme görüşmesi`, day: 5, time: "16:30", minutes: 45, where: "Microsoft Teams", organizer: "Onur Polat", with: ["Ömer Gümüş", CEREN, "Emre Şahin"], body: "Aday iş ortağının sertifikalı mühendis sayısı, referans projeleri ve ilk iki çeyrek için proje kaydı beklentileri." },
+    { title: `${TT} · yönetilen SOC sözleşme ve fiyat görüşmesi`, day: 6, time: "11:00", minutes: 45, where: "Microsoft Teams", organizer: "Ömer Gümüş", with: [BURCU, "Zeynep Acar", "Can Yıldız"], body: "POC sonrası üç yıllık yönetilen SOC opsiyonu: hizmet seviyeleri, aylık sabit bedel ve mevcut güvenlik lisansı yenilemesinin yeni pakete dönüştürülmesi." },
     { title: "Güvenlik ürün yol haritası brifingi (davet)", day: 6, time: "14:00", minutes: 60, where: "Microsoft Teams", organizer: "Deniz Arslan", status: "notResponded", with: ["Ömer Gümüş", "Zeynep Acar", "Kaan Özdemir", "Gizem Tunç"], body: "Önümüzdeki iki çeyrekte yayımlanacak güvenlik paketi özellikleri, fiyatlandırma değişiklikleri ve müşteri sunumlarında kullanılabilecek mesajlar. Katılımınızı bekliyoruz." },
-    { title: `${EE} — RFP soru-cevap oturumu`, day: 7, time: "14:00", minutes: 60, where: "Microsoft Teams", organizer: "Ömer Gümüş", with: [HULYA, "Zeynep Acar", "Deniz Arslan"], body: "Yazılı soruların sözlü olarak netleştirilmesi, teknik değerlendirme ölçütleri ve son teklif tarihinin teyidi." },
-    { title: "Ekip 1:1 — Derya Çelik", day: 7, time: "10:30", minutes: 30, where: "Maslak · Toplantı Odası 3", organizer: "Ömer Gümüş", with: ["Derya Çelik"], body: "Yenileme radarındaki eksik kullanım verileri, hedefin %69'unda kalan portföy ve operasyon iş yükü dengesi." },
-    { title: `${FS} — hastane bulut dönüşümü POC kapanış değerlendirmesi`, day: 9, time: "11:00", minutes: 60, where: "Microsoft Teams", organizer: "Ömer Gümüş", with: [SEVGI, "Gizem Tunç", "Deniz Arslan", "Elif Kaya"], body: "Üç uygulamanın başarı kriterlerine göre sonuçları: yanıt süresi, kesinti süresi ve veri taşıma doğruluğu. Karar süreci ve yenileme teklifiyle birleşimi." },
-    { title: `${AE} — öğretmen cihazı ve sınıf ekranı keşif toplantısı`, day: 10, time: "10:30", minutes: 60, where: "Microsoft Teams", organizer: "Ömer Gümüş", with: [NILUFER, "Kaan Özdemir", "Mert Aksoy"], body: "12 kampüste ilk faz kapsamı, cihaz yönetimi aboneliği ve ders dönemi başlamadan teslimat takvimi." },
-    { title: `${KF} — sözleşme ve imza toplantısı`, day: 10, time: "14:00", minutes: 60, where: "Maslak · Toplantı Odası 1", organizer: "Ömer Gümüş", with: [TOLGA, "Can Yıldız", "Zeynep Acar"], body: "Fiyat müzakeresinden sonra sözleşme maddeleri, teslimat taahhüdü ve e-imza sürecinin tamamlanması." },
-    { title: `${AB} — iş ortağı sertifikasyonu ve proje kaydı eğitimi`, day: 11, time: "10:00", minutes: 90, where: "Maslak · Eğitim Salonu", organizer: "Onur Polat", with: ["Ömer Gümüş", SERKAN, "Deniz Arslan"], body: "Yeni iş ortağının satış ve teknik sertifikasyon yol haritası, proje kaydı koruma kuralları ve İş Ortağı Portalı kullanımı." },
+    { title: `${EE} · RFP soru-cevap oturumu`, day: 7, time: "14:00", minutes: 60, where: "Microsoft Teams", organizer: "Ömer Gümüş", with: [HULYA, "Zeynep Acar", "Deniz Arslan"], body: "Yazılı soruların sözlü olarak netleştirilmesi, teknik değerlendirme ölçütleri ve son teklif tarihinin teyidi." },
+    { title: "Ekip 1:1 · Derya Çelik", day: 7, time: "10:30", minutes: 30, where: "Maslak · Toplantı Odası 3", organizer: "Ömer Gümüş", with: ["Derya Çelik"], body: "Yenileme radarındaki eksik kullanım verileri, hedefin %69'unda kalan portföy ve operasyon iş yükü dengesi." },
+    { title: `${FS} · hastane bulut dönüşümü POC kapanış değerlendirmesi`, day: 9, time: "11:00", minutes: 60, where: "Microsoft Teams", organizer: "Ömer Gümüş", with: [SEVGI, "Gizem Tunç", "Deniz Arslan", "Elif Kaya"], body: "Üç uygulamanın başarı kriterlerine göre sonuçları: yanıt süresi, kesinti süresi ve veri taşıma doğruluğu. Karar süreci ve yenileme teklifiyle birleşimi." },
+    { title: `${AE} · öğretmen cihazı ve sınıf ekranı keşif toplantısı`, day: 10, time: "10:30", minutes: 60, where: "Microsoft Teams", organizer: "Ömer Gümüş", with: [NILUFER, "Kaan Özdemir", "Mert Aksoy"], body: "12 kampüste ilk faz kapsamı, cihaz yönetimi aboneliği ve ders dönemi başlamadan teslimat takvimi." },
+    { title: `${KF} · sözleşme ve imza toplantısı`, day: 10, time: "14:00", minutes: 60, where: "Maslak · Toplantı Odası 1", organizer: "Ömer Gümüş", with: [TOLGA, "Can Yıldız", "Zeynep Acar"], body: "Fiyat müzakeresinden sonra sözleşme maddeleri, teslimat taahhüdü ve e-imza sürecinin tamamlanması." },
+    { title: `${AB} · iş ortağı sertifikasyonu ve proje kaydı eğitimi`, day: 11, time: "10:00", minutes: 90, where: "Maslak · Eğitim Salonu", organizer: "Onur Polat", with: ["Ömer Gümüş", SERKAN, "Deniz Arslan"], body: "Yeni iş ortağının satış ve teknik sertifikasyon yol haritası, proje kaydı koruma kuralları ve İş Ortağı Portalı kullanımı." },
     { title: "Satış ekibi çeyrek planlama günü", day: 12, allDay: true, where: "Maslak · Konferans Salonu", organizer: "Selin Aydın", with: ["Ömer Gümüş", "Zeynep Acar", "Kaan Özdemir", "Derya Çelik", "Onur Polat", "Gizem Tunç"], body: "2027 hedeflerinin kırılımı, hesap planları ve iş ortağı kota dağıtımı için tam günlük çalıştay." },
 
     // ───── geçmiş (ek) ─────
-    { title: `${ZS} — yedekleme çözümü demo oturumu`, day: -1, time: "16:00", minutes: 45, where: "Microsoft Teams", organizer: "Ömer Gümüş", with: [ASLI, "Deniz Arslan"], body: "Yedekleme ve geri dönüş senaryolarının canlı gösterimi; müşteri iki haftalık bir POC talep etti." },
-    { title: `${FS} — POC ara değerlendirme`, day: -6, time: "14:00", minutes: 45, where: "Microsoft Teams", organizer: "Ömer Gümüş", with: [SEVGI, "Gizem Tunç", "Deniz Arslan"], body: "Üç hastane uygulamasından ikisinin buluta taşınması tamamlandı; performans ölçümleri ve kalan uygulamanın takvimi." },
-    { title: "Ekip 1:1 — Zeynep Acar", day: -4, time: "10:00", minutes: 30, where: "Maslak · Toplantı Odası 3", organizer: "Ömer Gümüş", with: ["Zeynep Acar"], body: "Kurumsal hesap portföyü (hedefin %92'si), ihale iş yükü ve gelişim hedefleri." },
-    { title: `${KL} — ilk tanışma görüşmesi`, day: -5, time: "11:30", minutes: 45, where: "Microsoft Teams", organizer: "Ömer Gümüş", with: [MURAT, "Kaan Özdemir"], body: "Depo ve sevkiyat operasyonlarındaki cihaz ihtiyaçlarının ilk keşfi; müşteri 36 depo için yenileme planlıyor." },
+    { title: `${ZS} · yedekleme çözümü demo oturumu`, day: -1, time: "16:00", minutes: 45, where: "Microsoft Teams", organizer: "Ömer Gümüş", with: [ASLI, "Deniz Arslan"], body: "Yedekleme ve geri dönüş senaryolarının canlı gösterimi; müşteri iki haftalık bir POC talep etti." },
+    { title: `${FS} · POC ara değerlendirme`, day: -6, time: "14:00", minutes: 45, where: "Microsoft Teams", organizer: "Ömer Gümüş", with: [SEVGI, "Gizem Tunç", "Deniz Arslan"], body: "Üç hastane uygulamasından ikisinin buluta taşınması tamamlandı; performans ölçümleri ve kalan uygulamanın takvimi." },
+    { title: "Ekip 1:1 · Zeynep Acar", day: -4, time: "10:00", minutes: 30, where: "Maslak · Toplantı Odası 3", organizer: "Ömer Gümüş", with: ["Zeynep Acar"], body: "Kurumsal hesap portföyü (hedefin %92'si), ihale iş yükü ve gelişim hedefleri." },
+    { title: `${KL} · ilk tanışma görüşmesi`, day: -5, time: "11:30", minutes: 45, where: "Microsoft Teams", organizer: "Ömer Gümüş", with: [MURAT, "Kaan Özdemir"], body: "Depo ve sevkiyat operasyonlarındaki cihaz ihtiyaçlarının ilk keşfi; müşteri 36 depo için yenileme planlıyor." },
   ],
 
   // ───────────── posta ─────────────
@@ -239,13 +231,13 @@ export default defineDataset({
       unread: true,
       body: [
         "Ömer merhaba,",
-        `Çeyrek değerlendirmesi için ekibin rakamlarını tek sayfada görmek istiyorum. Şu an hedefin %${KPI.achievedPct}'ündeyiz (${m(KPI.achieved)} M₺ / ${m(KPI.quota)} M₺); açık pipeline ${m(KPI.pipeline)} M₺, ağırlıklı tahminimiz ${m(KPI.forecast)} M₺.`,
+        `Çeyrek değerlendirmesi için ekibin rakamlarını tek sayfada görmek istiyorum. Şu an hedefin %${KPI.achievedPct}'ündeyiz (₺${m(KPI.achieved)} Mn / ₺${m(KPI.quota)} Mn); açık pipeline ₺${m(KPI.pipeline)} Mn, ağırlıklı tahminimiz ₺${m(KPI.forecast)} Mn.`,
         "Kapanışı en çok etkileyecek üç fırsatı (Kızılırmak donanım, Toroslar güvenlik paketi, Yeşilvadi ihalesi) ve benden istediğin yönetici desteğini ayrıca not düş lütfen.",
       ],
     },
     {
       from: BURCU,
-      subject: "POC sonuç sunumu — ek metrikler",
+      subject: "POC sonuç sunumu: ek metrikler",
       at: { hoursAgo: 3 },
       unread: true,
       body: [
@@ -256,27 +248,27 @@ export default defineDataset({
     },
     {
       from: "Zeynep Acar",
-      subject: "Yeşilvadi ihalesi — teknik şartname soruları",
+      subject: "Yeşilvadi ihalesi: teknik şartname soruları",
       at: { days: 1, time: "17:40" },
       unread: true,
       body: ["Ömer Bey merhaba,", "Şartnamede netleştirme sorusuna çevirdiğim 14 madde var; özellikle yerli üretim oranı ve 4 saatlik müdahale SLA'sı riskli görünüyor. Yarın 11:00'deki hazırlık toplantısından önce on dakika konuşabilir miyiz?"],
     },
     {
       from: "Can Yıldız",
-      subject: "Fırat Sağlık — yenileme iskontosu onayı",
+      subject: "Fırat Sağlık: yenileme iskontosu onayı",
       at: { days: 1, time: "11:10" },
       flagged: true,
-      body: ["Merhaba Ömer,", "Fırat Sağlık yenilemesinde müşteri %6 iskonto istiyor (yenileme bedeli 1,9 M₺). Marj %31'in altına inmediği için finans tarafında sorun görmüyorum; yalnızca senin satış onayını bekliyorum."],
+      body: ["Merhaba Ömer,", "Fırat Sağlık yenilemesinde müşteri %6 iskonto istiyor (yenileme bedeli ₺1,9 Mn). Marj %31'in altına inmediği için finans tarafında sorun görmüyorum; yalnızca senin satış onayını bekliyorum."],
     },
     {
       from: GOKHAN,
       subject: "2027 iş ortağı iş planı taslağı",
       at: { days: 1, time: "14:20" },
-      body: ["Merhaba,", "2027 için 12 M₺ ciro ve 6 yeni kurumsal müşteri hedefli iş planı taslağımızı ekledik. Görüşmede pazarlama fonu (MDF) payı ve ortak etkinlik takvimini konuşmak isteriz; eklemek istediğiniz başlık varsa iletin."],
+      body: ["Merhaba,", "2027 için ₺12 Mn ciro ve 6 yeni kurumsal müşteri hedefli iş planı taslağımızı ekledik. Görüşmede pazarlama fonu (MDF) payı ve ortak etkinlik takvimini konuşmak isteriz; eklemek istediğiniz başlık varsa iletin."],
     },
     {
       from: CEM,
-      subject: "Mağaza cihaz filosu — teknik şartname",
+      subject: "Mağaza cihaz filosu: teknik şartname",
       at: { days: 2, time: "16:05" },
       body: ["Ömer Bey,", "Yenileme kapsamı 42 ilde 310 mağaza için 1.240 dizüstü ve el terminali olarak netleşti. Cihaz yönetimi için bulut aboneliği de teklife dahil olsun; beş yıllık garanti ve kurulum hizmetini ayrı kalemler halinde görmek isteriz."],
     },
@@ -288,14 +280,14 @@ export default defineDataset({
     },
     {
       from: "Derya Çelik",
-      subject: "Haftalık satış raporu — 45. hafta",
+      subject: "Haftalık satış raporu, 45. hafta",
       at: { days: 3, time: "17:15" },
       flagged: true,
-      body: ["Merhaba Ömer Bey,", `Bu ay ${m(KPI.closedThisMonth)} M₺ kapanış gerçekleşti; kazanma oranı %${KPI.winRate}, yenileme oranı %${KPI.renewalRate}. Dokuz yenileme sözleşmesinin takvimi rapora eklendi, Fırat Sağlık kırmızı işaretli. Rapor ekte ve paylaşılan klasörde.`],
+      body: ["Merhaba Ömer Bey,", `Bu ay ₺${m(KPI.closedThisMonth)} Mn kapanış gerçekleşti; kazanma oranı %${KPI.winRate}, yenileme oranı %${KPI.renewalRate}. Dokuz yenileme sözleşmesinin takvimi rapora eklendi, Fırat Sağlık kırmızı işaretli. Rapor ekte ve paylaşılan klasörde.`],
     },
     {
       from: SEVGI,
-      subject: "Lisans yenileme — kullanım raporu",
+      subject: "Lisans yenileme: kullanım raporu",
       at: { days: 4, time: "09:50" },
       body: ["Merhaba Ömer Bey,", "Son altı aylık kullanım raporunu inceledik; lisansların yaklaşık %48'i aktif kullanılıyor. Yenilemede lisans adedini azaltıp bulut dönüşümü kapsamını genişletmeyi konuşmak isteriz. Başka bir üreticiden de teklif aldık; bunu şeffaf paylaşmak istedim."],
     },
@@ -333,7 +325,7 @@ export default defineDataset({
       body: [
         "Merhaba Ömer Bey,",
         "Ağ segmentasyonu, uç nokta koruma ve 7/24 izleme kapsamındaki RFP dosyamızı bu sabah davet ettiğimiz üç firmaya ilettik. Yazılı sorularınızı 6 iş günü içinde, tekliflerinizi ise 15 iş günü içinde bekliyoruz.",
-        "Kurum bütçemiz 3,2–3,8 M₺ aralığında. Yalnızca ürün listesini değil, devreye alma planını ve yönetilen izleme hizmetinin fiyatını da ayrı kalemler halinde görmek isteriz.",
+        "Kurum bütçemiz 3,2–₺3,8 Mn aralığında. Yalnızca ürün listesini değil, devreye alma planını ve yönetilen izleme hizmetinin fiyatını da ayrı kalemler halinde görmek isteriz.",
       ],
     },
     {
@@ -349,7 +341,7 @@ export default defineDataset({
     },
     {
       from: "Gizem Tunç",
-      subject: "Fırat Sağlık — kullanım iyileştirme planı taslağı",
+      subject: "Fırat Sağlık: kullanım iyileştirme planı taslağı",
       at: { days: 2, time: "14:40" },
       unread: true,
       body: [
@@ -360,7 +352,7 @@ export default defineDataset({
     },
     {
       from: MURAT,
-      subject: "Depo cihaz yenilemesi — ihtiyaç listemiz",
+      subject: "Depo cihaz yenilemesi: ihtiyaç listemiz",
       at: { days: 3, time: "10:10" },
       unread: true,
       body: [
@@ -371,18 +363,18 @@ export default defineDataset({
     },
     {
       from: NILUFER,
-      subject: "Öğretmen cihazı ve sınıf ekranı projesi — bütçe ve süreç",
+      subject: "Öğretmen cihazı ve sınıf ekranı projesi: bütçe ve süreç",
       at: { days: 4, time: "14:35" },
       unread: true,
       body: [
         "Merhaba Ömer Bey,",
-        "12 kampüsümüzde öğretmen dizüstüleri, sınıf ekranları ve cihaz yönetimi için ilk faz bütçemiz 2,3 M₺. Satın alma usulüne henüz karar verilmedi; ön bilgi talebimize (RFI) ay sonuna kadar yanıt vermenizi rica ederiz.",
+        "12 kampüsümüzde öğretmen dizüstüleri, sınıf ekranları ve cihaz yönetimi için ilk faz bütçemiz ₺2,3 Mn. Satın alma usulüne henüz karar verilmedi; ön bilgi talebimize (RFI) ay sonuna kadar yanıt vermenizi rica ederiz.",
         "Cihazların ders dönemi başlamadan teslim edilmesi bizim için kritik. Gerçekçi bir teslimat takvimi görmek isteriz.",
       ],
     },
     {
       from: "Can Yıldız",
-      subject: "Uludağ cihaz filosu teklifi — marj analizi",
+      subject: "Uludağ cihaz filosu teklifi: marj analizi",
       at: { days: 2, time: "12:05" },
       flagged: true,
       body: [
@@ -414,7 +406,7 @@ export default defineDataset({
     },
     {
       from: "Deniz Arslan",
-      subject: "Siber güvenlik paketleri — güncel fiyat sayfası ve lisanslama kuralları",
+      subject: "Siber güvenlik paketleri: güncel fiyat sayfası ve lisanslama kuralları",
       at: { days: 4, time: "09:10" },
       body: [
         "Ömer,",
@@ -438,7 +430,7 @@ export default defineDataset({
       at: { days: 5, time: "09:35" },
       body: [
         "Merhaba Ömer Bey,",
-        "TYRO iş ortağı programına başvuru dosyamızı ilettik: 4 sertifikalı mühendisimiz, tamamlanmış 3 kurumsal referans projemiz ve 2027 için 2,4 M₺ ciro hedefimiz var.",
+        "TYRO iş ortağı programına başvuru dosyamızı ilettik: 4 sertifikalı mühendisimiz, tamamlanmış 3 kurumsal referans projemiz ve 2027 için ₺2,4 Mn ciro hedefimiz var.",
         "Proje kaydı koruma süresi ve ilk dönem paket kotası hakkında bilgi alabilir miyiz? Sertifikasyon eğitimine tüm mühendislerimizle katılmak istiyoruz.",
       ],
     },
@@ -455,7 +447,7 @@ export default defineDataset({
     },
     {
       from: "Derya Çelik",
-      subject: "Yenileme radarı — eksik kullanım verileri",
+      subject: "Yenileme radarı: eksik kullanım verileri",
       at: { days: 6, time: "13:00" },
       body: [
         "Merhaba Ömer Bey,",
@@ -475,7 +467,7 @@ export default defineDataset({
     },
     {
       from: "Elif Kaya",
-      subject: "Yenileme riski modeli — Fırat Sağlık sonucu",
+      subject: "Yenileme riski modeli: Fırat Sağlık sonucu",
       at: { days: 7, time: "11:20" },
       important: true,
       body: [
@@ -486,7 +478,7 @@ export default defineDataset({
     },
     {
       from: "Kaan Özdemir",
-      subject: "Kamu müşteri günü — katılımcı listesi ve sunum planı",
+      subject: "Kamu müşteri günü: katılımcı listesi ve sunum planı",
       at: { days: 7, time: "17:05" },
       body: [
         "Ömer Bey,",
@@ -510,7 +502,7 @@ export default defineDataset({
       at: { days: 8, time: "11:50" },
       body: [
         "Merhaba Ömer Bey,",
-        "Mevcut güvenlik lisansımızın (3,1 M₺) yenileme tarihi yaklaşıyor. Satın alma ekibimiz yenilemeyi Gelişmiş paket ve yönetilen SOC opsiyonuyla tek sözleşmede birleştirmeye sıcak bakıyor.",
+        "Mevcut güvenlik lisansımızın (₺3,1 Mn) yenileme tarihi yaklaşıyor. Satın alma ekibimiz yenilemeyi Gelişmiş paket ve yönetilen SOC opsiyonuyla tek sözleşmede birleştirmeye sıcak bakıyor.",
         "Hukuk ekibimiz sözleşme taslağını inceleyebilmek için en az iki hafta önceden almak istiyor; takvimi buna göre kuralım.",
       ],
     },
@@ -537,7 +529,7 @@ export default defineDataset({
     },
     {
       from: SEVGI,
-      subject: "Hastane bulut dönüşümü POC'u — kapanış kriterleri",
+      subject: "Hastane bulut dönüşümü POC'u: kapanış kriterleri",
       at: { days: 11, time: "15:25" },
       body: [
         "Merhaba Ömer Bey,",
@@ -547,7 +539,7 @@ export default defineDataset({
     },
 
     // ───── Keşfet akışı: kurumsal kaynaklar ─────
-    { feed: "haberler", subject: "TYRO Tech 2026 üçüncü çeyrek sonuçları açıklandı", at: { days: 1, time: "09:05" }, body: [`Şirketimiz üçüncü çeyreği geçen yılın aynı dönemine göre %22 büyümeyle tamamladı; yıllık tekrarlayan gelirimiz (ARR) ${m(KPI.arr)} M₺'ye ulaştı.`, "Büyümenin ana kaynakları bulut abonelikleri, siber güvenlik paketleri ve iş ortağı kanalı oldu. Tüm ekiplerimize teşekkür ederiz."] },
+    { feed: "haberler", subject: "TYRO Tech 2026 üçüncü çeyrek sonuçları açıklandı", at: { days: 1, time: "09:05" }, body: [`Şirketimiz üçüncü çeyreği geçen yılın aynı dönemine göre %22 büyümeyle tamamladı; yıllık tekrarlayan gelirimiz (ARR) ₺${m(KPI.arr)} Mn'a ulaştı.`, "Büyümenin ana kaynakları bulut abonelikleri, siber güvenlik paketleri ve iş ortağı kanalı oldu. Tüm ekiplerimize teşekkür ederiz."] },
     { feed: "haberler", subject: "TYRO Bulut Platformu 5.2 sürümü yayında", at: { days: 4, time: "10:20" }, body: ["5.2 sürümüyle otomatik ölçekleme, güvenlik duvarı entegrasyonu ve yeni maliyet raporları kullanıma açıldı.", "Sürüm notları, demo ortamı ve satış sunumu Akademi'de; müşteri duyurusu bu hafta yapılacak."] },
     { feed: "haberler", subject: "İş ortağı programı 2027: yeni seviyeler ve geri ödeme yapısı", at: { days: 6, time: "11:00" }, body: ["2027 iş ortağı programı Stratejik, Gelişmiş ve Temel seviyeleriyle yeniden tasarlandı. Stratejik iş ortakları için proje kaydı koruması 120 güne çıkıyor.", "Geri ödeme oranını sertifikalı mühendis sayısı ve yenileme başarısı belirleyecek. Ayrıntılar İş Ortağı Portalı'nda."] },
     { feed: "haberler", subject: "Sunucu teslim süreleri 8 haftaya geriledi", at: { days: 8, time: "11:00" }, body: ["Üretici tahsislerinin artmasıyla sunucu teslim süreleri 11 haftadan 8 haftaya geriledi; depolama dizilerinde süre 10 hafta, ağ ve güvenlik cihazlarında 12 hafta.", "Güncel liste Operasyon ekibinin paylaşımında; teklif hazırlarken bu süreleri esas alın."] },
@@ -650,7 +642,7 @@ export default defineDataset({
           { title: "2027 iş ortağı programı çalıştayı davetine yanıt ver", due: 0 },
           { title: "Kanal çeyrek sonu görüşme takvimini onayla", due: -1, note: "Onur onayımı bekliyor; takvimleri sabitleyecek." },
           { title: "Çınar'dan Veribahar'a paket devrini Selin ile onaylat", due: 1, importance: "high" },
-          { title: "Bilgesis 2027 iş planına MDF payı önerisini hazırla", due: 2, importance: "high", steps: ["12 M₺ ciro hedefinin çeyrek kırılımını incele", "MDF payı için üç senaryo hazırla", "Onur ile gözden geçir"] },
+          { title: "Bilgesis 2027 iş planına MDF payı önerisini hazırla", due: 2, importance: "high", steps: ["₺12 Mn ciro hedefinin çeyrek kırılımını incele", "MDF payı için üç senaryo hazırla", "Onur ile gözden geçir"] },
           { title: "Altınoluk Bilişim iş ortağı sözleşmesini hukuka gönder", due: 4 },
           { title: "Meridyen Sistem referans projelerini incele", due: 4 },
           { title: "Çınar Sistem ortak çalıştay gündemini hazırla", due: 5, steps: ["Hedefin %60'ında kalma nedenlerini listele", "Üç hedef hesap belirle", "Takvim önerisini Onur'a ilet"] },
@@ -665,57 +657,57 @@ export default defineDataset({
   // ───────────── dosyalar ─────────────
   files: [
     { name: "Q4 Hedef-Gerçekleşme ve ARR Takibi.xlsx", folder: "Raporlar", by: "Derya Çelik", daysAgo: 0 },
-    { name: `${KF} — Donanım Yenileme Teklifi v4.pptx`, folder: "Teklifler", by: "Ömer Gümüş", daysAgo: 1 },
-    { name: `${TT} — POC Sonuç Raporu.pdf`, folder: "POC", by: "Elif Kaya", daysAgo: 1 },
-    { name: `${YK} — Şartname ve Teknik Cevaplar.docx`, folder: "İhaleler", by: "Zeynep Acar", daysAgo: 2 },
+    { name: `${KF} - Donanım Yenileme Teklifi v4.pptx`, folder: "Teklifler", by: "Ömer Gümüş", daysAgo: 1 },
+    { name: `${TT} - POC Sonuç Raporu.pdf`, folder: "POC", by: "Elif Kaya", daysAgo: 1 },
+    { name: `${YK} - Şartname ve Teknik Cevaplar.docx`, folder: "İhaleler", by: "Zeynep Acar", daysAgo: 2 },
     { name: "Lisans Yenileme Takvimi 2026-2027.xlsx", folder: "Raporlar", by: "Derya Çelik", daysAgo: 2 },
-    { name: "İş Ortağı Performans Raporu — Kasım.xlsx", folder: "Kanal", by: "Onur Polat", daysAgo: 3 },
-    { name: "Kurumsal Fiyat Listesi — Donanım ve Lisans.xlsx", folder: "Teklifler", by: "Emre Şahin", daysAgo: 4 },
-    { name: "Fırat Sağlık — Kullanım Analizi.csv", folder: "Müşteriler", by: "Gizem Tunç", daysAgo: 4 },
-    { name: `${BE} — İş Ortağı Sözleşmesi.docx`, folder: "Sözleşmeler", by: "Onur Polat", daysAgo: 5 },
+    { name: "İş Ortağı Performans Raporu - Kasım.xlsx", folder: "Kanal", by: "Onur Polat", daysAgo: 3 },
+    { name: "Kurumsal Fiyat Listesi - Donanım ve Lisans.xlsx", folder: "Teklifler", by: "Emre Şahin", daysAgo: 4 },
+    { name: "Fırat Sağlık - Kullanım Analizi.csv", folder: "Müşteriler", by: "Gizem Tunç", daysAgo: 4 },
+    { name: `${BE} - İş Ortağı Sözleşmesi.docx`, folder: "Sözleşmeler", by: "Onur Polat", daysAgo: 5 },
     { name: "Tedarik Süreleri ve Stok Durumu.xlsx", folder: "Operasyon", by: "Mert Aksoy", daysAgo: 5 },
-    { name: "Siber Güvenlik Paketi — Satış Sunumu.pptx", folder: "Satış", by: "Deniz Arslan", daysAgo: 6 },
-    { name: "Ekip Performans Özeti — Q4.xlsx", folder: "Raporlar", by: "Ömer Gümüş", daysAgo: 7 },
-    { name: "Referans Müşteri Kataloğu — Teknoloji.pdf", folder: "Teklifler", by: "Emre Şahin", daysAgo: 9 },
-    { name: `${EE} — RFP Şartnamesi ve Soru Listesi.docx`, folder: "İhaleler", by: "Zeynep Acar", daysAgo: 0 },
-    { name: `${ZS} — Yedekleme POC Planı.docx`, folder: "POC", by: "Deniz Arslan", daysAgo: 1 },
-    { name: `${TT} — Yönetilen SOC Sözleşme Taslağı.docx`, folder: "Sözleşmeler", by: "Zeynep Acar", daysAgo: 2 },
-    { name: "Fırat Sağlık — Kullanım İyileştirme Planı.pptx", folder: "Müşteriler", by: "Gizem Tunç", daysAgo: 2 },
+    { name: "Siber Güvenlik Paketi - Satış Sunumu.pptx", folder: "Satış", by: "Deniz Arslan", daysAgo: 6 },
+    { name: "Ekip Performans Özeti - Q4.xlsx", folder: "Raporlar", by: "Ömer Gümüş", daysAgo: 7 },
+    { name: "Referans Müşteri Kataloğu - Teknoloji.pdf", folder: "Teklifler", by: "Emre Şahin", daysAgo: 9 },
+    { name: `${EE} - RFP Şartnamesi ve Soru Listesi.docx`, folder: "İhaleler", by: "Zeynep Acar", daysAgo: 0 },
+    { name: `${ZS} - Yedekleme POC Planı.docx`, folder: "POC", by: "Deniz Arslan", daysAgo: 1 },
+    { name: `${TT} - Yönetilen SOC Sözleşme Taslağı.docx`, folder: "Sözleşmeler", by: "Zeynep Acar", daysAgo: 2 },
+    { name: "Fırat Sağlık - Kullanım İyileştirme Planı.pptx", folder: "Müşteriler", by: "Gizem Tunç", daysAgo: 2 },
     { name: "Bulut Tüketim Taahhüdü Takibi.xlsx", folder: "Raporlar", by: "Derya Çelik", daysAgo: 3 },
-    { name: `${KL} — El Terminali İhtiyaç Listesi.xlsx`, folder: "Müşteriler", by: "Kaan Özdemir", daysAgo: 3 },
+    { name: `${KL} - El Terminali İhtiyaç Listesi.xlsx`, folder: "Müşteriler", by: "Kaan Özdemir", daysAgo: 3 },
     { name: "Depo Stok Sayımı ve Rezerve Cihazlar.xlsx", folder: "Operasyon", by: "Mert Aksoy", daysAgo: 3 },
-    { name: "Siber Güvenlik Paketleri — Fiyat Sayfası.xlsx", folder: "Teklifler", by: "Deniz Arslan", daysAgo: 4 },
-    { name: `${AE} — RFI Yanıt Taslağı.docx`, folder: "İhaleler", by: "Kaan Özdemir", daysAgo: 4 },
+    { name: "Siber Güvenlik Paketleri - Fiyat Sayfası.xlsx", folder: "Teklifler", by: "Deniz Arslan", daysAgo: 4 },
+    { name: `${AE} - RFI Yanıt Taslağı.docx`, folder: "İhaleler", by: "Kaan Özdemir", daysAgo: 4 },
     { name: "İş Ortağı Kota Kullanım Tablosu.xlsx", folder: "Kanal", by: "Onur Polat", daysAgo: 5 },
-    { name: `${AB} — Başvuru Dosyası.pdf`, folder: "Kanal", by: "Onur Polat", daysAgo: 5 },
-    { name: `${MS} — Referans Proje Listesi.pdf`, folder: "Kanal", by: "Onur Polat", daysAgo: 6 },
-    { name: "İskonto Onay Matrisi — Q4 Kampanya.pdf", folder: "Satış", by: "Can Yıldız", daysAgo: 6 },
+    { name: `${AB} - Başvuru Dosyası.pdf`, folder: "Kanal", by: "Onur Polat", daysAgo: 5 },
+    { name: `${MS} - Referans Proje Listesi.pdf`, folder: "Kanal", by: "Onur Polat", daysAgo: 6 },
+    { name: "İskonto Onay Matrisi - Q4 Kampanya.pdf", folder: "Satış", by: "Can Yıldız", daysAgo: 6 },
     { name: "Yenileme Risk Skorları.csv", folder: "Raporlar", by: "Elif Kaya", daysAgo: 7 },
   ],
 
   // ───────────── OneNote ─────────────
   notes: [
-    { title: `${KF} — görüşme notları`, notebook: "Satış", section: "Müşteri Notları", daysAgo: 1, body: ["Karar vericiler: BT altyapı direktörü, bilgi güvenliği müdürü ve satın alma komitesi.", "Kapsam: üç veri merkezi için sunucu ve depolama yenilemesi, üç yıllık 7/24 destek. İstekler: teslimat süresini 10 haftadan 8 haftaya çekmek, destek bedelinde ek %7 iskonto.", "Sonraki adım: güncellenmiş teklif, teslimat taahhüdü ve bir referans müşteri ziyareti."] },
-    { title: `${TT} — POC başarı ölçütleri`, notebook: "Satış", section: "Müşteri Notları", daysAgo: 3, body: ["Başarı ölçütleri: ortalama tehdit tespit süresi 30 dakikanın altına inmeli, yanlış alarm oranı en az %50 düşmeli.", "Sonuç: tespit süresi 38 dakikadan 7 dakikaya indi, yanlış alarmlar %61 azaldı. Müşteri yönetim kurulu raporu için ek metrik istiyor.", "Ticari: üç yıllık yönetilen SOC hizmeti ayrı fiyatlandırılacak; mevcut güvenlik lisansı yenilemesi yeni pakete çevrilebilir."] },
-    { title: "Yeşilvadi ihalesi — kritik noktalar", notebook: "Satış", section: "Teklif ve İhale", daysAgo: 5, body: ["Son teklif tarihi 5 iş günü uzatıldı. Teminat mektubu teklif bedelinin %3'ü (yaklaşık 192 bin ₺).", "Riskli maddeler: yerli üretim oranı, 4 saatlik müdahale SLA'sı, beş yıllık yedek parça taahhüdü.", "Rakipler: iki yerli entegratör teklif verecek; fiyat yerine referans projeler ve devreye alma süresiyle ayrışmalıyız."] },
-    { title: "Haftalık satış toplantısı — kararlar", notebook: "Satış", section: "Toplantı Notları", daysAgo: 4, body: ["Fırat Sağlık yenilemesi için kullanım iyileştirme planı ve Gizem'in hesap sorumluluğu netleşti.", "Çınar Sistem için ortak çalıştay Onur'un takviminde; Veribahar kota talebi Can ile değerlendirilecek."] },
-    { title: `${EE} — RFP değerlendirme notları`, notebook: "Satış", section: "Teklif ve İhale", daysAgo: 0, body: ["Kapsam: 11 trafo merkezinde ağ segmentasyonu, uç nokta koruma ve 7/24 izleme. Bütçe aralığı 3,2–3,8 M₺; değerlendirme ölçütü %60 teknik, %40 fiyat.", "Yazılı sorular için 6, teklif için 15 iş günü var. Açık noktalar: sahadaki eski kontrol cihazlarının uyumluluğu, izleme hizmetinin saha dışından verilmesi ve devreye alma sırasında üretim kesintisi toleransı.", "Strateji: yönetilen izleme için Toroslar POC sonuçlarını referans olarak kullan. Deniz ile ağ segmentasyonu mimarisini ilk iş olarak çıkar; fiyatı ürün, devreye alma ve izleme olarak üç kaleme ayır."] },
-    { title: `${ZS} — yedekleme demo oturumu notları`, notebook: "Satış", section: "Müşteri Notları", daysAgo: 1, body: ["Katılımcılar: bilgi güvenliği müdürü, altyapı lideri ve risk komitesi temsilcisi. Müşteri 180 sanal sunucunun yedeklenmesini ve felaket kurtarma planının testini istiyor.", "Başarı ölçütleri: tam geri dönüşte hedef süre (RTO) 2 saatin altında, günlük yedek penceresi 4 saatin altında. İki haftalık POC üzerinde anlaşıldı.", `Ticari: ilk teklif üç yıllık abonelik. Mevcut bulut taahhüdü (1,1 M₺, tüketim %58) ile birleştirilirse tüketim eksiği kapanır. Karar süreci en az 4 hafta sürecek.`] },
-    { title: "Fırat Sağlık — yenileme stratejisi", notebook: "Satış", section: "Müşteri Notları", daysAgo: 2, body: ["Durum: lisans kullanımı %48, müşteri başka bir üreticiden teklif aldığını şeffaf biçimde paylaştı. Yenileme bedeli 1,9 M₺, kalan süre 45 gün; model risk skoru 82/100.", "Strateji: fiyat savaşına girmeden lisans adedini azalt, bulut dönüşümü kapsamını büyüt. Gizem'in kullanım iyileştirme planı (aktif kullanımı %65'e çıkarma) müşteriye bizzat sunulacak.", "İskonto: talep edilen %6 marjı %31'in altına indirmiyor, onay sende. Karşılığında iki yıllık sözleşme ve bulut dönüşümü POC'unun kapanışında karar şartı istenecek."] },
-    { title: "Kanal toplantısı — kota ve proje kaydı kararları", notebook: "Satış", section: "Toplantı Notları", daysAgo: 2, body: ["Veribahar'ın iki ek paket talebi için Çınar'ın boştaki iki paketinin 90 günlüğüne geçici devri değerlendirildi; karar Selin'in onayına sunulacak.", "Bilgesis'te çakışan iki proje kaydı çözüldü: kayıt tarihi erken olan iş ortağı korundu. Stratejik seviyede proje kaydı koruması 120 güne çıkıyor.", "Altınoluk Bilişim başvurusu uygun bulundu. Meridyen Sistem için sertifikalı mühendis sayısı 3'e çıkana kadar aday statüsü sürecek."] },
-    { title: "Yeni müşteri adayları — ilk görüşme notları", notebook: "Satış", section: "Müşteri Notları", daysAgo: 3, body: [`${KL}: 36 depo, 760 el terminali ve 120 araç üstü terminal planlanıyor. Karar verici operasyon direktörü; vardiya bazlı lisanslama ve sahada dayanıklılık önceliği taşıyor. Mevcut cihazlar beş yıllık.`, `${AE}: 12 kampüs, ilk faz bütçesi 2,3 M₺. Satın alma usulü belirsiz, RFI yanıtı ay sonuna kadar bekleniyor. Cihazların ders dönemi başlamadan teslimi kritik.`, "Ortak nokta: iki müşteri de cihaz yönetimi aboneliği istiyor. Abonelik gelirini ARR'ye eklemek için donanım ve abonelik tek paket teklifle sunulmalı."] },
-    { title: "Güvenlik paketi fiyatlandırma ve SOC maliyet modeli", notebook: "Satış", section: "Teklif ve İhale", daysAgo: 4, body: [`Paketler: Temel 640 ₺, Gelişmiş 1.450 ₺ (cihaz başına yıllık), Yönetilen pakette aylık 118 bin ₺ sabit hizmet bedeli. Güvenlik paketlerinin ARR'si ${m(KPI.arrSecurity)} M₺ (%${arrPct(KPI.arrSecurity)}).`, "SOC maliyeti: 24 kişilik operasyon merkezinde müşteri başına ortalama brüt marj %38; üç yıllık sözleşmede kampanya iskontosuyla marj %33'e iniyor.", "Toroslar için hesap: üç yıllık toplam yaklaşık 7,8 M₺ (lisans ve SOC). İskonto onayı Selin'de, hukuk taslağı müşteri tarafında inceleniyor."] },
-    { title: "Q4 kapanış planı — riskler ve aksiyonlar", notebook: "Satış", section: "Toplantı Notları", daysAgo: 3, body: [`Kalan ${gap} M₺ açık: Kızılırmak (9,6 M₺) belirleyici. Teslimat taahhüdü ve iskonto onayı iki ana engel; ikisi de bu ay çözülmeli.`, `Toroslar SOC sözleşmesi Q4'e girerse kapanış ${m(KPI.forecastHigh)} M₺'ye çıkıyor (%${pct(KPI.forecastHigh, KPI.quota)}). Hukuk sürecine en az 10 iş günü bırakılmalı.`, "Yeşilvadi ihalesi sonucu Q1'e kalacak; forecast'ta ağırlığı %35'in üzerine çıkarılmamalı."] },
+    { title: `${KF} · görüşme notları`, notebook: "Satış", section: "Müşteri Notları", daysAgo: 1, body: ["Karar vericiler: BT altyapı direktörü, bilgi güvenliği müdürü ve satın alma komitesi.", "Kapsam: üç veri merkezi için sunucu ve depolama yenilemesi, üç yıllık 7/24 destek. İstekler: teslimat süresini 10 haftadan 8 haftaya çekmek, destek bedelinde ek %7 iskonto.", "Sonraki adım: güncellenmiş teklif, teslimat taahhüdü ve bir referans müşteri ziyareti."] },
+    { title: `${TT} · POC başarı ölçütleri`, notebook: "Satış", section: "Müşteri Notları", daysAgo: 3, body: ["Başarı ölçütleri: ortalama tehdit tespit süresi 30 dakikanın altına inmeli, yanlış alarm oranı en az %50 düşmeli.", "Sonuç: tespit süresi 38 dakikadan 7 dakikaya indi, yanlış alarmlar %61 azaldı. Müşteri yönetim kurulu raporu için ek metrik istiyor.", "Ticari: üç yıllık yönetilen SOC hizmeti ayrı fiyatlandırılacak; mevcut güvenlik lisansı yenilemesi yeni pakete çevrilebilir."] },
+    { title: "Yeşilvadi ihalesi · kritik noktalar", notebook: "Satış", section: "Teklif ve İhale", daysAgo: 5, body: ["Son teklif tarihi 5 iş günü uzatıldı. Teminat mektubu teklif bedelinin %3'ü (yaklaşık 192 bin ₺).", "Riskli maddeler: yerli üretim oranı, 4 saatlik müdahale SLA'sı, beş yıllık yedek parça taahhüdü.", "Rakipler: iki yerli entegratör teklif verecek; fiyat yerine referans projeler ve devreye alma süresiyle ayrışmalıyız."] },
+    { title: "Haftalık satış toplantısı · kararlar", notebook: "Satış", section: "Toplantı Notları", daysAgo: 4, body: ["Fırat Sağlık yenilemesi için kullanım iyileştirme planı ve Gizem'in hesap sorumluluğu netleşti.", "Çınar Sistem için ortak çalıştay Onur'un takviminde; Veribahar kota talebi Can ile değerlendirilecek."] },
+    { title: `${EE} · RFP değerlendirme notları`, notebook: "Satış", section: "Teklif ve İhale", daysAgo: 0, body: ["Kapsam: 11 trafo merkezinde ağ segmentasyonu, uç nokta koruma ve 7/24 izleme. Bütçe aralığı 3,2–₺3,8 Mn; değerlendirme ölçütü %60 teknik, %40 fiyat.", "Yazılı sorular için 6, teklif için 15 iş günü var. Açık noktalar: sahadaki eski kontrol cihazlarının uyumluluğu, izleme hizmetinin saha dışından verilmesi ve devreye alma sırasında üretim kesintisi toleransı.", "Strateji: yönetilen izleme için Toroslar POC sonuçlarını referans olarak kullan. Deniz ile ağ segmentasyonu mimarisini ilk iş olarak çıkar; fiyatı ürün, devreye alma ve izleme olarak üç kaleme ayır."] },
+    { title: `${ZS} · yedekleme demo oturumu notları`, notebook: "Satış", section: "Müşteri Notları", daysAgo: 1, body: ["Katılımcılar: bilgi güvenliği müdürü, altyapı lideri ve risk komitesi temsilcisi. Müşteri 180 sanal sunucunun yedeklenmesini ve felaket kurtarma planının testini istiyor.", "Başarı ölçütleri: tam geri dönüşte hedef süre (RTO) 2 saatin altında, günlük yedek penceresi 4 saatin altında. İki haftalık POC üzerinde anlaşıldı.", `Ticari: ilk teklif üç yıllık abonelik. Mevcut bulut taahhüdü (₺1,1 Mn, tüketim %58) ile birleştirilirse tüketim eksiği kapanır. Karar süreci en az 4 hafta sürecek.`] },
+    { title: "Fırat Sağlık · yenileme stratejisi", notebook: "Satış", section: "Müşteri Notları", daysAgo: 2, body: ["Durum: lisans kullanımı %48, müşteri başka bir üreticiden teklif aldığını şeffaf biçimde paylaştı. Yenileme bedeli ₺1,9 Mn, kalan süre 45 gün; model risk skoru 82/100.", "Strateji: fiyat savaşına girmeden lisans adedini azalt, bulut dönüşümü kapsamını büyüt. Gizem'in kullanım iyileştirme planı (aktif kullanımı %65'e çıkarma) müşteriye bizzat sunulacak.", "İskonto: talep edilen %6 marjı %31'in altına indirmiyor, onay sende. Karşılığında iki yıllık sözleşme ve bulut dönüşümü POC'unun kapanışında karar şartı istenecek."] },
+    { title: "Kanal toplantısı · kota ve proje kaydı kararları", notebook: "Satış", section: "Toplantı Notları", daysAgo: 2, body: ["Veribahar'ın iki ek paket talebi için Çınar'ın boştaki iki paketinin 90 günlüğüne geçici devri değerlendirildi; karar Selin'in onayına sunulacak.", "Bilgesis'te çakışan iki proje kaydı çözüldü: kayıt tarihi erken olan iş ortağı korundu. Stratejik seviyede proje kaydı koruması 120 güne çıkıyor.", "Altınoluk Bilişim başvurusu uygun bulundu. Meridyen Sistem için sertifikalı mühendis sayısı 3'e çıkana kadar aday statüsü sürecek."] },
+    { title: "Yeni müşteri adayları · ilk görüşme notları", notebook: "Satış", section: "Müşteri Notları", daysAgo: 3, body: [`${KL}: 36 depo, 760 el terminali ve 120 araç üstü terminal planlanıyor. Karar verici operasyon direktörü; vardiya bazlı lisanslama ve sahada dayanıklılık önceliği taşıyor. Mevcut cihazlar beş yıllık.`, `${AE}: 12 kampüs, ilk faz bütçesi ₺2,3 Mn. Satın alma usulü belirsiz, RFI yanıtı ay sonuna kadar bekleniyor. Cihazların ders dönemi başlamadan teslimi kritik.`, "Ortak nokta: iki müşteri de cihaz yönetimi aboneliği istiyor. Abonelik gelirini ARR'ye eklemek için donanım ve abonelik tek paket teklifle sunulmalı."] },
+    { title: "Güvenlik paketi fiyatlandırma ve SOC maliyet modeli", notebook: "Satış", section: "Teklif ve İhale", daysAgo: 4, body: [`Paketler: Temel 640 ₺, Gelişmiş 1.450 ₺ (cihaz başına yıllık), Yönetilen pakette aylık 118 bin ₺ sabit hizmet bedeli. Güvenlik paketlerinin ARR'si ₺${m(KPI.arrSecurity)} Mn (%${arrPct(KPI.arrSecurity)}).`, "SOC maliyeti: 24 kişilik operasyon merkezinde müşteri başına ortalama brüt marj %38; üç yıllık sözleşmede kampanya iskontosuyla marj %33'e iniyor.", "Toroslar için hesap: üç yıllık toplam yaklaşık ₺7,8 Mn (lisans ve SOC). İskonto onayı Selin'de, hukuk taslağı müşteri tarafında inceleniyor."] },
+    { title: "Q4 kapanış planı · riskler ve aksiyonlar", notebook: "Satış", section: "Toplantı Notları", daysAgo: 3, body: [`Kalan ₺${gap} Mn açık: Kızılırmak (₺9,6 Mn) belirleyici. Teslimat taahhüdü ve iskonto onayı iki ana engel; ikisi de bu ay çözülmeli.`, `Toroslar SOC sözleşmesi Q4'e girerse kapanış ₺${m(KPI.forecastHigh)} Mn'a çıkıyor (%${pct(KPI.forecastHigh, KPI.quota)}). Hukuk sürecine en az 10 iş günü bırakılmalı.`, "Yeşilvadi ihalesi sonucu Q1'e kalacak; forecast'ta ağırlığı %35'in üzerine çıkarılmamalı."] },
   ],
 
   // ───────────── asistan ─────────────
   assistant: {
     office: {
-      greeting: "Merhaba Ömer! Takvim, izin, masraf ve onay işlerinde yanındayım. Bugün sana nasıl yardımcı olabilirim?",
+      greeting: "Merhaba Ömer. Takvim, izin, masraf ve onay işlerinde yanındayım. Bugün sana nasıl yardımcı olabilirim?",
       chips: ["İzin bakiyem kaç gün?", "Bu hafta toplantılarım neler?", "Masraf nasıl girerim?", "Onay bekleyen işlerim var mı?"],
     },
     sales: {
-      greeting: "Merhaba Ömer! Hedefin, pipeline'ın, lisans yenilemelerin ve iş ortağı performansı hakkında soru sorabilirsin.",
+      greeting: "Merhaba Ömer. Hedefin, pipeline'ın, lisans yenilemelerin ve iş ortağı performansı hakkında soru sorabilirsin.",
       chips: ["Bu çeyrek hedef durumum nedir?", "Açık fırsatlarımı özetle", "Lisans yenileme riskleri neler?", "İş ortağı performansı nasıl?", "Haftalık satış özeti hazırla"],
     },
     answers: [
@@ -723,7 +715,7 @@ export default defineDataset({
       {
         match: "iskonto onay|indirim onay|onay matris|onay sınır|bekleyen iskonto|marj",
         steps: ["Onay kuyruğu okunuyor…", "Marj ve onay sınırları hesaplanıyor…"],
-        text: `**İskonto onay kuyruğu**\n\n| Müşteri | Talep | Tutar | Onay makamı |\n|---|---|---|---|\n| ${FS} | %6 yenileme iskontosu | 1,9 M₺ | Sen (marj %31 üzerinde) |\n| ${UM} | %8 cihaz filosu iskontosu | 4,9 M₺ | Sen (birleşik marj %27) |\n| ${KF} | %16 toplam (%9 kampanya + %7 ek) | 9,6 M₺ | Selin Aydın |\n\nOnay sınırları: %12'ye kadar satış yöneticisi, %12–18 arası satış direktörü, %18 üzeri finans. Finans taban marjı %25; Uludağ teklifi bu eşiğin üzerinde kalıyor.\n\nFiyat ve iskonto onay komitesi bir sonraki iş günü 16:30'da toplanıyor. Simülasyon için *tyroPricing* uygulamasını açabilirsin.`,
+        text: `**İskonto onay kuyruğu**\n\n| Müşteri | Talep | Tutar | Onay makamı |\n|---|---|---|---|\n| ${FS} | %6 yenileme iskontosu | ₺1,9 Mn | Sen (marj %31 üzerinde) |\n| ${UM} | %8 cihaz filosu iskontosu | ₺4,9 Mn | Sen (birleşik marj %27) |\n| ${KF} | %16 toplam (%9 kampanya + %7 ek) | ₺9,6 Mn | Selin Aydın |\n\nOnay sınırları: %12'ye kadar satış yöneticisi, %12–18 arası satış direktörü, %18 üzeri finans. Finans taban marjı %25; Uludağ teklifi bu eşiğin üzerinde kalıyor.\n\nFiyat ve iskonto onay komitesi bir sonraki iş günü 16:30'da toplanıyor. Senaryoları yan yana görmek için *tyro Forecast*'ı açabilirsin.`,
         chips: ["Kampanya kuralları neler?", "Onay bekleyen işlerim var mı?"],
       },
       {
@@ -735,19 +727,19 @@ export default defineDataset({
       {
         match: "hesap sağlığı|hesap sağlık|sağlık skoru|müşteri sağlığı|risk skoru",
         steps: ["Kullanım ve destek verileri okunuyor…", "Risk skorları hesaplanıyor…"],
-        text: `**Hesap sağlığı ve yenileme risk skorları**\n\n| Müşteri | Risk skoru | Ana neden |\n|---|---|---|\n| ${FS} | **82 (yüksek)** | Lisans kullanımı %48, destek talepleri üç kat arttı, rakip teklif |\n| ${UM} | 54 (orta) | Son 30 günlük kullanım verisi eksik, abonelik 60 gün sonra bitiyor |\n| ${ZS} | 47 (orta) | Bulut tüketimi taahhüdün %58'inde |\n| ${EE} | 29 (düşük) | Tüketim taahhüde yakın (%93), RFP ile genişleme |\n| ${TT} | 21 (düşük) | POC başarılı, lisans yenilemesi pakete dönüşüyor |\n| ${KF} | 18 (düşük) | Depolama destek sözleşmesi 75 gün sonra, donanım yenilemesi müzakerede |\n\nSkorlar *tyroInsight* ve yenileme riski modeliyle hesaplanıyor. Aylık hesap sağlığı değerlendirmesinde ilk iki hesap için aksiyon listesi çıkarılıyor.`,
+        text: `**Hesap sağlığı ve yenileme risk skorları**\n\n| Müşteri | Risk skoru | Ana neden |\n|---|---|---|\n| ${FS} | **82 (yüksek)** | Lisans kullanımı %48, destek talepleri üç kat arttı, rakip teklif |\n| ${UM} | 54 (orta) | Son 30 günlük kullanım verisi eksik, abonelik 60 gün sonra bitiyor |\n| ${ZS} | 47 (orta) | Bulut tüketimi taahhüdün %58'inde |\n| ${EE} | 29 (düşük) | Tüketim taahhüde yakın (%93), RFP ile genişleme |\n| ${TT} | 21 (düşük) | POC başarılı, lisans yenilemesi pakete dönüşüyor |\n| ${KF} | 18 (düşük) | Depolama destek sözleşmesi 75 gün sonra, donanım yenilemesi müzakerede |\n\nSkorlar yenileme riski modeliyle hesaplanıyor. Aylık hesap sağlığı değerlendirmesinde ilk iki hesap için aksiyon listesi çıkarılıyor.`,
         chips: ["Lisans yenileme riskleri neler?", "ARR dağılımı nasıl?"],
       },
       {
         match: "arr dağılım|arr kırılım|arr kaç|arr ne kadar|arr büyüme|arr nasıl|churn|\\bnrr\\b|net gelir tutma|müşteri kaybı|gelir kaybı|riskteki arr",
         steps: ["Abonelik gelirleri okunuyor…", "ARR kırılımı ve risk hesaplanıyor…"],
-        text: `**ARR dağılımı ve yenileme riski**\n\nToplam ARR **${m(KPI.arr)} M₺** (aylık ${m(KPI.mrr)} M₺ MRR), net gelir tutma oranı **%${KPI.nrr}**.\n\n| Bileşen | ARR | Pay |\n|---|---|---|\n| Bulut abonelikleri | ${m(KPI.arrCloud)} M₺ | %${arrPct(KPI.arrCloud)} |\n| Güvenlik paketleri | ${m(KPI.arrSecurity)} M₺ | %${arrPct(KPI.arrSecurity)} |\n| Lisans bakım ve destek | ${m(KPI.arrSupport)} M₺ | %${arrPct(KPI.arrSupport)} |\n| Yönetilen hizmetler | ${m(KPI.arrManaged)} M₺ | %${arrPct(KPI.arrManaged)} |\n\nRiskteki ARR **${m(KPI.atRiskArr)} M₺** (toplamın %${arrPct(KPI.atRiskArr)}'i): ${FS} 1,9 M₺ (yüksek risk) ve ${UM} 2,2 M₺ (orta risk). Yenileme oranı %${KPI.renewalRate}, hedef %93; bu iki hesap kaybedilirse oran hedefin belirgin biçimde altında kalır.\n\nFırat'ta bulut kapsamını büyütmek ve Uludağ'da kullanım verisini tamamlamak en hızlı iki aksiyon.`,
+        text: `**ARR dağılımı ve yenileme riski**\n\nToplam ARR **₺${m(KPI.arr)} Mn** (aylık ₺${m(KPI.mrr)} Mn MRR), net gelir tutma oranı **%${KPI.nrr}**.\n\n| Bileşen | ARR | Pay |\n|---|---|---|\n| Bulut abonelikleri | ₺${m(KPI.arrCloud)} Mn | %${arrPct(KPI.arrCloud)} |\n| Güvenlik paketleri | ₺${m(KPI.arrSecurity)} Mn | %${arrPct(KPI.arrSecurity)} |\n| Lisans bakım ve destek | ₺${m(KPI.arrSupport)} Mn | %${arrPct(KPI.arrSupport)} |\n| Yönetilen hizmetler | ₺${m(KPI.arrManaged)} Mn | %${arrPct(KPI.arrManaged)} |\n\nRiskteki ARR **₺${m(KPI.atRiskArr)} Mn** (toplamın %${arrPct(KPI.atRiskArr)}'i): ${FS} ₺1,9 Mn (yüksek risk) ve ${UM} ₺2,2 Mn (orta risk). Yenileme oranı %${KPI.renewalRate}, hedef %93; bu iki hesap kaybedilirse oran hedefin belirgin biçimde altında kalır.\n\nFırat'ta bulut kapsamını büyütmek ve Uludağ'da kullanım verisini tamamlamak en hızlı iki aksiyon.`,
         chips: ["Hesap sağlığı skorları nasıl?", "Lisans yenileme riskleri neler?"],
       },
       {
         match: "açık ihale|ihale takvim|ihale listesi|tüm ihale|ihaleler|rfp durum|rfp listesi|rfp takvim|ege enerji|akdeniz eğitim|\\brfi\\b",
         steps: ["İhale ve RFP dosyaları okunuyor…", "Son tarihler hesaplanıyor…"],
-        text: `**Açık ihale ve RFP durumu**\n\n| Kurum | Kapsam | Tutar | Aşama | Sonraki adım |\n|---|---|---|---|---|\n| ${YK} | Ağ altyapısı yenileme (ihale) | 6,4 M₺ | Teknik cevaplar | Son teklif yaklaşık 12 iş günü sonra; teminat mektubu hazırlanıyor |\n| ${EE} | Trafo merkezi ağ segmentasyonu ve 7/24 izleme (RFP) | 3,6 M₺ | Yeni yayımlandı | Yazılı sorular 6, teklif 15 iş günü içinde |\n| ${AE} | Öğretmen cihazı ve sınıf ekranı (RFI) | 2,3 M₺ | Bilgi talebi | RFI yanıtı ay sonuna kadar |\n\nToplam ${KPI.rfpOpen} açık dosya, **${m(KPI.rfpValue)} M₺**. İki dosyaya aynı anda cevap yazmak için Zeynep Acar ve Deniz Arslan'ın takvimi sıkışık; *tyroRFP* ile uygunluk matrislerini ön doldurmak süreyi kısaltır.`,
+        text: `**Açık ihale ve RFP durumu**\n\n| Kurum | Kapsam | Tutar | Aşama | Sonraki adım |\n|---|---|---|---|---|\n| ${YK} | Ağ altyapısı yenileme (ihale) | ₺6,4 Mn | Teknik cevaplar | Son teklif yaklaşık 12 iş günü sonra; teminat mektubu hazırlanıyor |\n| ${EE} | Trafo merkezi ağ segmentasyonu ve 7/24 izleme (RFP) | ₺3,6 Mn | Yeni yayımlandı | Yazılı sorular 6, teklif 15 iş günü içinde |\n| ${AE} | Öğretmen cihazı ve sınıf ekranı (RFI) | ₺2,3 Mn | Bilgi talebi | RFI yanıtı ay sonuna kadar |\n\nToplam ${KPI.rfpOpen} açık dosya, **₺${m(KPI.rfpValue)} Mn**. İki dosyaya aynı anda cevap yazmak için Zeynep Acar ve Deniz Arslan'ın takvimi sıkışık; TYRO ile uygunluk matrislerini ön doldurmak süreyi kısaltır.`,
         chips: ["POC takvimi nasıl?", "Açık fırsatlarımı özetle"],
       },
       {
@@ -759,19 +751,19 @@ export default defineDataset({
       {
         match: "yeni iş ortağı|aday iş ortağı|altınoluk|meridyen|onboarding|iş ortağı başvuru|sertifikalı mühendis",
         steps: ["İş ortağı başvuruları okunuyor…"],
-        text: `**Yeni iş ortağı adayları**\n\n| Firma | Sertifikalı mühendis | Referans | 2027 hedefi | Durum |\n|---|---|---|---|---|\n| ${AB} | 4 | 3 kurumsal proje | 2,4 M₺ | Başvuru uygun; sertifikasyon eğitimi 11 iş günü sonra |\n| ${MS} | 2 | 3 proje (iki banka, bir üniversite) | — | Aday; değerlendirme görüşmesi 5 iş günü sonra |\n\nProgram kuralı gereği Temel seviyeye girmek için en az 3 sertifikalı mühendis gerekiyor. Altınoluk koşulu karşılıyor; Meridyen Sistem mühendis sayısını 3'e çıkarana kadar aday kalacak.\n\nİki firmanın Q4 cirosu henüz yok; kanal toplam cirosu (${m(KPI.channelTotal)} M₺) mevcut üç iş ortağından geliyor.`,
+        text: `**Yeni iş ortağı adayları**\n\n| Firma | Sertifikalı mühendis | Referans | 2027 hedefi | Durum |\n|---|---|---|---|---|\n| ${AB} | 4 | 3 kurumsal proje | ₺2,4 Mn | Başvuru uygun; sertifikasyon eğitimi 11 iş günü sonra |\n| ${MS} | 2 | 3 proje (iki banka, bir üniversite) | - | Aday; değerlendirme görüşmesi 5 iş günü sonra |\n\nProgram kuralı gereği Temel seviyeye girmek için en az 3 sertifikalı mühendis gerekiyor. Altınoluk koşulu karşılıyor; Meridyen Sistem mühendis sayısını 3'e çıkarana kadar aday kalacak.\n\nİki firmanın Q4 cirosu henüz yok; kanal toplam cirosu (₺${m(KPI.channelTotal)} Mn) mevcut üç iş ortağından geliyor.`,
         chips: ["İş ortağı kotası nasıl?", "İş ortağı performansı nasıl?"],
       },
       {
         match: "tüketim|bulut taahhüt|bulut harcama",
         steps: ["Bulut faturaları okunuyor…", "Taahhüt ve tüketim karşılaştırılıyor…"],
-        text: `**Bulut tüketimi (taahhüde göre)**\n\nToplam taahhüt **${m(KPI.cloudCommit)} M₺**, tüketilen **%${KPI.cloudUsedPct}**.\n\n| Müşteri | Taahhüt | Tüketim | Not |\n|---|---|---|---|\n| ${KF} | 3,0 M₺ | %84 | Sağlıklı |\n| ${TT} | 2,6 M₺ | %79 | Güvenlik paketiyle genişleyebilir |\n| ${UM} | 1,9 M₺ | %71 | Cihaz yönetimi kullanımı artıyor |\n| ${FS} | 1,2 M₺ | %52 | **Düşük**, yenileme riskini artırıyor |\n| ${EE} | 1,6 M₺ | %93 | Taahhüdü aşmak üzere, ek kapasite fırsatı |\n| ${ZS} | 1,1 M₺ | %58 | Yedekleme POC'u tüketimi artırabilir |\n\nFırat Sağlık'taki düşük tüketim, kullanım iyileştirme planının önceliğini artırıyor. Ege Enerji'de ek kapasite için yaklaşık 0,4 M₺'lik bir fırsat var.`,
+        text: `**Bulut tüketimi (taahhüde göre)**\n\nToplam taahhüt **₺${m(KPI.cloudCommit)} Mn**, tüketilen **%${KPI.cloudUsedPct}**.\n\n| Müşteri | Taahhüt | Tüketim | Not |\n|---|---|---|---|\n| ${KF} | ₺3,0 Mn | %84 | Sağlıklı |\n| ${TT} | ₺2,6 Mn | %79 | Güvenlik paketiyle genişleyebilir |\n| ${UM} | ₺1,9 Mn | %71 | Cihaz yönetimi kullanımı artıyor |\n| ${FS} | ₺1,2 Mn | %52 | **Düşük**, yenileme riskini artırıyor |\n| ${EE} | ₺1,6 Mn | %93 | Taahhüdü aşmak üzere, ek kapasite fırsatı |\n| ${ZS} | ₺1,1 Mn | %58 | Yedekleme POC'u tüketimi artırabilir |\n\nFırat Sağlık'taki düşük tüketim, kullanım iyileştirme planının önceliğini artırıyor. Ege Enerji'de ek kapasite için yaklaşık ₺0,4 Mn'luk bir fırsat var.`,
         chips: ["Hesap sağlığı skorları nasıl?", "Siber güvenlik paketleri neler?"],
       },
       {
         match: "güvenlik paket|güvenlik fiyat|soc fiyat|\\bedr\\b|yönetilen soc|yönetilen hizmet|paket fiyat",
         steps: ["Paket fiyat listesi okunuyor…", "Güvenlik fırsatları taranıyor…"],
-        text: `**Siber güvenlik paketleri**\n\n| Paket | Kapsam | Liste fiyatı |\n|---|---|---|\n| Temel | Uç nokta koruma ve e-posta güvenliği | 640 ₺ / cihaz / yıl |\n| Gelişmiş | Temel + uç nokta tespit ve müdahale (EDR), olay günlüğü analizi | 1.450 ₺ / cihaz / yıl |\n| Yönetilen (SOC) | Gelişmiş + 7/24 izleme ve müdahale | Gelişmiş lisans + aylık 118 bin ₺ hizmet bedeli |\n\nGüvenlik paketlerinin ARR'si **${m(KPI.arrSecurity)} M₺** (toplamın %${arrPct(KPI.arrSecurity)}'ü). En büyük fırsat Toroslar Telekom (7,8 M₺, Gelişmiş + yönetilen SOC); Ege Enerji RFP'si de izleme hizmeti içeriyor.\n\nÜç yıllık sözleşmelerde Q4 kampanyasının %9 iskontosu geçerli ve ilk yıl 7/24 destek bedelsiz. Satış sertifikasyonu atölyesi 5 iş günü sonra.`,
+        text: `**Siber güvenlik paketleri**\n\n| Paket | Kapsam | Liste fiyatı |\n|---|---|---|\n| Temel | Uç nokta koruma ve e-posta güvenliği | 640 ₺ / cihaz / yıl |\n| Gelişmiş | Temel + uç nokta tespit ve müdahale (EDR), olay günlüğü analizi | 1.450 ₺ / cihaz / yıl |\n| Yönetilen (SOC) | Gelişmiş + 7/24 izleme ve müdahale | Gelişmiş lisans + aylık 118 bin ₺ hizmet bedeli |\n\nGüvenlik paketlerinin ARR'si **₺${m(KPI.arrSecurity)} Mn** (toplamın %${arrPct(KPI.arrSecurity)}'ü). En büyük fırsat Toroslar Telekom (₺7,8 Mn, Gelişmiş + yönetilen SOC); Ege Enerji RFP'si de izleme hizmeti içeriyor.\n\nÜç yıllık sözleşmelerde Q4 kampanyasının %9 iskontosu geçerli ve ilk yıl 7/24 destek bedelsiz. Satış sertifikasyonu atölyesi 5 iş günü sonra.`,
         chips: ["Bulut tüketimi nasıl?", "Fiyat ve iskonto onay kuyruğu nedir?"],
       },
       {
@@ -783,7 +775,7 @@ export default defineDataset({
       {
         match: "forecast|senaryo|kapanış tahmin|kayma riski|\\bslip",
         steps: ["Fırsat olasılıkları okunuyor…", "Senaryolar hesaplanıyor…"],
-        text: `**Q4 kapanış senaryoları**\n\n| Senaryo | Varsayım | Q4 kapanış | Hedefe oran |\n|---|---|---|---|\n| Temkinli | Kızılırmak gelirinin bir kısmı teslimat nedeniyle Q1'e kayar | ${m(KPI.forecastLow)} M₺ | %${pct(KPI.forecastLow, KPI.quota)} |\n| Beklenen | Ağırlıklı tahmin | ${m(KPI.forecast)} M₺ | %${KPI.forecastPct} |\n| İyimser | Toroslar SOC sözleşmesi de Q4'te imzalanır | ${m(KPI.forecastHigh)} M₺ | %${pct(KPI.forecastHigh, KPI.quota)} |\n\nGerçekleşen ${m(KPI.achieved)} M₺; kalan ${gap} M₺ açığın büyük kısmı Kızılırmak ve Toroslar fırsatlarına bağlı. Toroslar için hukuk sürecine en az 10 iş günü bırakmak gerekiyor. Yeşilvadi ihale sonucu Q1'e kalacağı için senaryolara dahil değil.`,
+        text: `**Q4 kapanış senaryoları**\n\n| Senaryo | Varsayım | Q4 kapanış | Hedefe oran |\n|---|---|---|---|\n| Temkinli | Kızılırmak gelirinin bir kısmı teslimat nedeniyle Q1'e kayar | ₺${m(KPI.forecastLow)} Mn | %${pct(KPI.forecastLow, KPI.quota)} |\n| Beklenen | Ağırlıklı tahmin | ₺${m(KPI.forecast)} Mn | %${KPI.forecastPct} |\n| İyimser | Toroslar SOC sözleşmesi de Q4'te imzalanır | ₺${m(KPI.forecastHigh)} Mn | %${pct(KPI.forecastHigh, KPI.quota)} |\n\nGerçekleşen ₺${m(KPI.achieved)} Mn; kalan ₺${gap} Mn açığın büyük kısmı Kızılırmak ve Toroslar fırsatlarına bağlı. Toroslar için hukuk sürecine en az 10 iş günü bırakmak gerekiyor. Yeşilvadi ihale sonucu Q1'e kalacağı için senaryolara dahil değil.`,
         chips: ["Bu çeyrek hedef durumum nedir?", "Rakiplere karşı durumumuz nasıl?"],
       },
       {
@@ -796,37 +788,37 @@ export default defineDataset({
       {
         match: "hedef|kota|gerçekleşme",
         steps: ["Satış verileri taranıyor…", "ARR ve pipeline hesaplanıyor…"],
-        text: `**Q4 hedef durumu**\n\nGerçekleşen: **${m(KPI.achieved)} M₺** / hedef ${m(KPI.quota)} M₺ (**%${KPI.achievedPct}**). Ağırlıklı kapanış tahmini: **${m(KPI.forecast)} M₺** (%${KPI.forecastPct}).\n\n- ARR: ${m(KPI.arr)} M₺ (aylık ${m(KPI.mrr)} M₺ MRR)\n- Açık pipeline: ${m(KPI.pipeline)} M₺ (${KPI.openDeals} fırsat)\n- Kazanma oranı: %${KPI.winRate}\n- Yaklaşan lisans yenilemesi: ${KPI.renewals} sözleşme, ${m(KPI.renewalValue)} M₺\n\nKalan ${gap} M₺ için en kritik fırsat Kızılırmak Finans donanım yenilemesi (9,6 M₺).`,
+        text: `**Q4 hedef durumu**\n\nGerçekleşen: **₺${m(KPI.achieved)} Mn** / hedef ₺${m(KPI.quota)} Mn (**%${KPI.achievedPct}**). Ağırlıklı kapanış tahmini: **₺${m(KPI.forecast)} Mn** (%${KPI.forecastPct}).\n\n- ARR: ₺${m(KPI.arr)} Mn (aylık ₺${m(KPI.mrr)} Mn MRR)\n- Açık pipeline: ₺${m(KPI.pipeline)} Mn (${KPI.openDeals} fırsat)\n- Kazanma oranı: %${KPI.winRate}\n- Yaklaşan lisans yenilemesi: ${KPI.renewals} sözleşme, ₺${m(KPI.renewalValue)} Mn\n\nKalan ₺${gap} Mn için en kritik fırsat Kızılırmak Finans donanım yenilemesi (₺9,6 Mn).`,
         chips: ["Açık fırsatlarımı özetle", "Lisans yenileme riskleri neler?"],
       },
       {
         match: "lisans|yenileme|renewal|\\barr\\b|\\bmrr\\b|abonelik",
         steps: ["Sözleşme takvimi okunuyor…", "Kullanım ve risk skorları hesaplanıyor…"],
-        text: `**Lisans yenileme radarı (90 gün)**\n\n${KPI.renewals} sözleşme, toplam **${m(KPI.renewalValue)} M₺** yenileme bedeli. Yenileme oranı %${KPI.renewalRate} (hedef %93).\n\n| Müşteri | Ürün | Bedel | Kalan süre | Risk |\n|---|---|---|---|---|\n| ${TT} | Güvenlik lisansı | 3,1 M₺ | 30 gün | Düşük |\n| ${FS} | Bulut ve güvenlik aboneliği | 1,9 M₺ | 45 gün | **Yüksek** |\n| ${UM} | Cihaz yönetimi aboneliği | 2,2 M₺ | 60 gün | Orta |\n| ${KF} | Depolama destek sözleşmesi | 1,6 M₺ | 75 gün | Düşük |\n\nDiğer 5 sözleşme toplam 2,8 M₺. Fırat Sağlık'ta lisansların yalnızca %48'i kullanılıyor ve müşteri rakip teklif aldı; lisans adedini azaltıp bulut kapsamını büyütmek en güçlü karşı hamle görünüyor.`,
+        text: `**Lisans yenileme radarı (90 gün)**\n\n${KPI.renewals} sözleşme, toplam **₺${m(KPI.renewalValue)} Mn** yenileme bedeli. Yenileme oranı %${KPI.renewalRate} (hedef %93).\n\n| Müşteri | Ürün | Bedel | Kalan süre | Risk |\n|---|---|---|---|---|\n| ${TT} | Güvenlik lisansı | ₺3,1 Mn | 30 gün | Düşük |\n| ${FS} | Bulut ve güvenlik aboneliği | ₺1,9 Mn | 45 gün | **Yüksek** |\n| ${UM} | Cihaz yönetimi aboneliği | ₺2,2 Mn | 60 gün | Orta |\n| ${KF} | Depolama destek sözleşmesi | ₺1,6 Mn | 75 gün | Düşük |\n\nDiğer 5 sözleşme toplam ₺2,8 Mn. Fırat Sağlık'ta lisansların yalnızca %48'i kullanılıyor ve müşteri rakip teklif aldı; lisans adedini azaltıp bulut kapsamını büyütmek en güçlü karşı hamle görünüyor.`,
         chips: ["POC durumu nedir?", "Açık fırsatlarımı özetle"],
       },
       {
         match: "poc|kavram kanıt|pilot",
         steps: ["POC kayıtları okunuyor…"],
-        text: "**Aktif POC'lar**\n\n| Müşteri | Kapsam | Durum | Bitiş |\n|---|---|---|---|\n| Toroslar Telekom | Siber güvenlik paketi ve SOC | Tamamlandı, sonuç sunumu bugün 14:00 | — |\n| Fırat Sağlık Grubu | Hastane bulut dönüşümü (3 uygulama) | Devam ediyor, %60 | 8 gün |\n| Uludağ Mağazacılık Grubu | Mağaza cihaz yönetimi | Planlandı | Gelecek ay |\n\nToroslar sonuçları: ortalama tehdit tespit süresi **38 dakikadan 7 dakikaya** indi, yanlış alarmlar **%61** azaldı. Müşteri ek olarak üç yıllık yönetilen SOC fiyatını bekliyor.",
+        text: "**Aktif POC'lar**\n\n| Müşteri | Kapsam | Durum | Bitiş |\n|---|---|---|---|\n| Toroslar Telekom | Siber güvenlik paketi ve SOC | Tamamlandı, sonuç sunumu bugün 14:00 | - |\n| Fırat Sağlık Grubu | Hastane bulut dönüşümü (3 uygulama) | Devam ediyor, %60 | 8 gün |\n| Uludağ Mağazacılık Grubu | Mağaza cihaz yönetimi | Planlandı | Gelecek ay |\n\nToroslar sonuçları: ortalama tehdit tespit süresi **38 dakikadan 7 dakikaya** indi, yanlış alarmlar **%61** azaldı. Müşteri ek olarak üç yıllık yönetilen SOC fiyatını bekliyor.",
         chips: ["Açık fırsatlarımı özetle", "İhale durumu nedir?"],
       },
       {
         match: "ihale|rfp|\\brfi\\b|şartname|yeşilvadi",
         steps: ["İhale dosyası okunuyor…"],
-        text: "**Yeşilvadi Kurumu ağ altyapısı ihalesi (6,4 M₺)**\n\n- Komisyon son teklif tarihini 5 iş günü uzattı; kalan süre yaklaşık 12 iş günü.\n- Teminat mektubu teklif bedelinin %3'ü (yaklaşık 192 bin ₺); Can Yıldız bankayla yazışıyor.\n- Riskli maddeler: yerli üretim oranı, 4 saatlik müdahale SLA'sı, 5 yıllık yedek parça taahhüdü.\n- İki yerli entegratör rakip olarak bekleniyor.\n\nBugün 11:00'de RFP yanıt hazırlığı toplantısı var. Teknik uygunluk matrisini *tyroRFP* ile ön doldurabilirsin.",
+        text: "**Yeşilvadi Kurumu ağ altyapısı ihalesi (₺6,4 Mn)**\n\n- Komisyon son teklif tarihini 5 iş günü uzattı; kalan süre yaklaşık 12 iş günü.\n- Teminat mektubu teklif bedelinin %3'ü (yaklaşık 192 bin ₺); Can Yıldız bankayla yazışıyor.\n- Riskli maddeler: yerli üretim oranı, 4 saatlik müdahale SLA'sı, 5 yıllık yedek parça taahhüdü.\n- İki yerli entegratör rakip olarak bekleniyor.\n\nBugün 11:00'de RFP yanıt hazırlığı toplantısı var. Teknik uygunluk matrisini TYRO ile ön doldurabilirsin.",
         chips: ["Açık fırsatlarımı özetle", "Bu hafta toplantılarım neler?"],
       },
       {
         match: "fırsat|pipeline|teklif",
         steps: ["Fırsat kayıtları okunuyor…"],
-        text: `**En büyük açık fırsatlar**\n\n| Müşteri | Çözüm | Tutar | Aşama | Olasılık |\n|---|---|---|---|---|\n| ${KF} | Veri merkezi donanım yenileme | 9,6 M₺ | Müzakere | %65 |\n| ${TT} | Siber güvenlik paketi ve yönetilen SOC | 7,8 M₺ | POC | %50 |\n| ${YK} | Ağ altyapısı yenileme (ihale) | 6,4 M₺ | İhale | %35 |\n| ${UM} | Cihaz filosu ve bulut aboneliği | 4,9 M₺ | Teklif | %55 |\n| ${FS} | Hastane bulut dönüşümü | 4,2 M₺ | POC | %45 |\n\nToplam açık pipeline **${m(KPI.pipeline)} M₺** (${KPI.openDeals} fırsat).`,
+        text: `**En büyük açık fırsatlar**\n\n| Müşteri | Çözüm | Tutar | Aşama | Olasılık |\n|---|---|---|---|---|\n| ${KF} | Veri merkezi donanım yenileme | ₺9,6 Mn | Müzakere | %65 |\n| ${TT} | Siber güvenlik paketi ve yönetilen SOC | ₺7,8 Mn | POC | %50 |\n| ${YK} | Ağ altyapısı yenileme (ihale) | ₺6,4 Mn | İhale | %35 |\n| ${UM} | Cihaz filosu ve bulut aboneliği | ₺4,9 Mn | Teklif | %55 |\n| ${FS} | Hastane bulut dönüşümü | ₺4,2 Mn | POC | %45 |\n\nToplam açık pipeline **₺${m(KPI.pipeline)} Mn** (${KPI.openDeals} fırsat).`,
         chips: ["Bu çeyrek hedef durumum nedir?", "Haftalık satış özeti hazırla"],
       },
       {
         match: "iş ortağı|iş ortakları|kanal|entegratör|reseller|bayi",
         steps: ["İş ortağı portalı okunuyor…", "Kota kullanımı hesaplanıyor…"],
-        text: `**İş ortağı performansı (Q4)**\n\n| İş ortağı | Ciro | Hedef | Gerçekleşme |\n|---|---|---|---|\n| ${BE} | 4,6 M₺ | 4,5 M₺ | %102 |\n| ${VB} | 2,9 M₺ | 3,5 M₺ | %83 |\n| ${CS} | 1,2 M₺ | 2,0 M₺ | %60 |\n\nKanal toplam cirosu **${m(KPI.channelTotal)} M₺**; bu, toplam gerçekleşmenin %${KPI.channelShare}'i. Bilgesis hedefi aştı, Çınar Sistem geride; Onur Polat ortak bir çalıştay planlıyor.`,
+        text: `**İş ortağı performansı (Q4)**\n\n| İş ortağı | Ciro | Hedef | Gerçekleşme |\n|---|---|---|---|\n| ${BE} | ₺4,6 Mn | ₺4,5 Mn | %102 |\n| ${VB} | ₺2,9 Mn | ₺3,5 Mn | %83 |\n| ${CS} | ₺1,2 Mn | ₺2,0 Mn | %60 |\n\nKanal toplam cirosu **₺${m(KPI.channelTotal)} Mn**; bu, toplam gerçekleşmenin %${KPI.channelShare}'i. Bilgesis hedefi aştı, Çınar Sistem geride; Onur Polat ortak bir çalıştay planlıyor.`,
         chips: ["Ekip performansı nasıl?", "Bu çeyrek hedef durumum nedir?"],
       },
       {
@@ -838,12 +830,12 @@ export default defineDataset({
       {
         match: "toplantı|takvim|program",
         steps: ["Takvim okunuyor…"],
-        text: "**Bugünkü programın**\n\n- 09:15 Sabah turu — satış ekibi\n- 11:00 RFP yanıt hazırlığı — Yeşilvadi Kurumu\n- 14:00 Toroslar Telekom — POC sonuç sunumu\n\nYarın Kızılırmak Finans fiyat müzakeresi (10:30) ve Bilgesis iş planı görüşmesi (15:30) var. 2027 iş ortağı programı çalıştayı davetine henüz yanıt vermedin.",
+        text: "**Bugünkü programın**\n\n- 09:15 Sabah turu · satış ekibi\n- 11:00 RFP yanıt hazırlığı · Yeşilvadi Kurumu\n- 14:00 Toroslar Telekom · POC sonuç sunumu\n\nYarın Kızılırmak Finans fiyat müzakeresi (10:30) ve Bilgesis iş planı görüşmesi (15:30) var. 2027 iş ortağı programı çalıştayı davetine henüz yanıt vermedin.",
       },
       {
         match: "haftalık|özet|rapor",
         steps: ["Takvim ve posta taranıyor…", "Haftalık özet derleniyor…"],
-        text: `**Haftalık satış özeti**\n\n- Bu ay ${m(KPI.closedThisMonth)} M₺ kapanış gerçekleşti, kazanma oranı %${KPI.winRate}.\n- Bugün Toroslar POC sonuç sunumu (14:00), yarın Kızılırmak Finans fiyat müzakeresi.\n- Çeyrek değerlendirmesi için forecast sunumu henüz hazır değil; görev listende.\n- Riskli hesaplar: Fırat Sağlık yenilemesi (kullanım %48, rakip teklif) ve Yeşilvadi ihalesi (yerli üretim maddesi).`,
+        text: `**Haftalık satış özeti**\n\n- Bu ay ₺${m(KPI.closedThisMonth)} Mn kapanış gerçekleşti, kazanma oranı %${KPI.winRate}.\n- Bugün Toroslar POC sonuç sunumu (14:00), yarın Kızılırmak Finans fiyat müzakeresi.\n- Çeyrek değerlendirmesi için forecast sunumu henüz hazır değil; görev listende.\n- Riskli hesaplar: Fırat Sağlık yenilemesi (kullanım %48, rakip teklif) ve Yeşilvadi ihalesi (yerli üretim maddesi).`,
         chips: ["Ekip performansı nasıl?", "Açık fırsatlarımı özetle"],
       },
       {
@@ -855,7 +847,7 @@ export default defineDataset({
       {
         match: "kampanya|iskonto|indirim|fiyat",
         steps: ["Kampanya kuralları okunuyor…"],
-        text: "**Q4 çok yıllı sözleşme kampanyası**\n\n- Üç yıllık lisans ve abonelik sözleşmelerinde **%9 ek iskonto**; donanım ve güvenlik paketlerinde ilk yıl 7/24 destek bedelsiz.\n- Şimdiye kadar 7 teklifte uygulandı; en büyüğü Kızılırmak Finans (9,6 M₺).\n- Onay sınırı: %12'ye kadar sen, %12–18 arası Selin Aydın, %18 üzeri finans (Can Yıldız) onayı.\n- Kampanya 15 Aralık'a kadar.\n\nKızılırmak'ta kampanya iskontosu ve istenen ek %7 birlikte %16 ediyor; bu yüzden Selin'in onayı gerekiyor. Simülasyon için *tyroPricing* uygulamasını açabilirsin.",
+        text: "**Q4 çok yıllı sözleşme kampanyası**\n\n- Üç yıllık lisans ve abonelik sözleşmelerinde **%9 ek iskonto**; donanım ve güvenlik paketlerinde ilk yıl 7/24 destek bedelsiz.\n- Şimdiye kadar 7 teklifte uygulandı; en büyüğü Kızılırmak Finans (₺9,6 Mn).\n- Onay sınırı: %12'ye kadar sen, %12–18 arası Selin Aydın, %18 üzeri finans (Can Yıldız) onayı.\n- Kampanya 15 Aralık'a kadar.\n\nKızılırmak'ta kampanya iskontosu ve istenen ek %7 birlikte %16 ediyor; bu yüzden Selin'in onayı gerekiyor. Senaryoları yan yana görmek için *tyro Forecast*'ı açabilirsin.",
         chips: ["Açık fırsatlarımı özetle"],
       },
       {

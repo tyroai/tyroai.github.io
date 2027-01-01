@@ -19,7 +19,7 @@ export const strings = {
   "rm.action.close": "إغلاق",
   "rm.action.cancel": "إلغاء",
 
-  "rm.gate.title": "قسم tyroProject مفتوح للأشخاص المخوَّلين",
+  "rm.gate.title": "قسم tyro Project مفتوح للأشخاص المخوَّلين",
   "rm.gate.body":
     "خطة المشاريع والموارد والسعة قسم مخصص لفريق IT وللمديرين الذين مُنحوا الصلاحية. عند طلب الوصول يصل طلبك إلى مسؤولي التطبيق.",
   "rm.gate.request": "اطلب الوصول",
@@ -467,7 +467,7 @@ export const strings = {
   "rm.import.pick": "اختر ملفًا",
   "rm.import.error.json": "تعذّرت قراءة {name}: ليس JSON صالحًا.",
   "rm.import.error.shape":
-    "لا يبدو أن {name} خطة tyroProject (لا توجد قوائم للمشاريع والأشخاص والإسناد).",
+    "لا يبدو أن {name} خطة tyro Project (لا توجد قوائم للمشاريع والأشخاص والإسناد).",
   "rm.import.count.projects": "المشاريع",
   "rm.import.count.people": "الأشخاص",
   "rm.import.count.rules": "قواعد الإسناد",
@@ -477,7 +477,7 @@ export const strings = {
   "rm.import.count.hours": "ساعات المشاريع",
   "rm.import.warnings": "تحذيرات البيانات",
   "rm.import.warn.autoMode":
-    "الخطة في وضع التوزيع التلقائي؛ يحسب tyroProject قواعد الإسناد والأيام اليدوية فقط.",
+    "الخطة في وضع التوزيع التلقائي؛ يحسب tyro Project قواعد الإسناد والأيام اليدوية فقط.",
   "rm.import.warn.orphanRules":
     "قواعد الإسناد المرتبطة بمشروع أو شخص محذوف ({n}) لا تدخل في الحساب.",
   "rm.import.warn.heavyDays": "الأشخاص الذين يتجاوز عبء عملهم 16 ساعة في بعض الأيام ({n}): {list}.",

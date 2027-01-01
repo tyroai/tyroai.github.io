@@ -1,4 +1,4 @@
-// Sahte Power Automate / flow uçları: Ticket (eski adıyla Tibot; BT destek talepleri, Xurrent akışı).
+// Sahte Power Automate / flow uçları: Ticket (BT destek talepleri) akışı.
 // Dört kova da dolu: açtıklarım, adıma açılanlar, bana atananlar (yönetici onayları, bazıları gecikmiş)
 // ve ekibim. Her veri setinde aynıdır.
 import { PERSONA } from "../persona.js"

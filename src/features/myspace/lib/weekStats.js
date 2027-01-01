@@ -19,7 +19,7 @@ export function weekStats(events, now, offset = 0) {
     minutes += m
     const day = startOfDay(e.start)
     byDay.set(day.getTime(), (byDay.get(day.getTime()) ?? 0) + m)
-    const wkend = isWeekend(e.start)
+    const wkend = isWeekend(e.start) && e.start.toDateString() !== today.toDateString()
     const endH = e.end.getHours() + e.end.getMinutes() / 60
     const startH = e.start.getHours() + e.start.getMinutes() / 60
     if (wkend || startH < WORK_HOURS.from || endH > WORK_HOURS.to) afterHours += 1
@@ -30,7 +30,7 @@ export function weekStats(events, now, offset = 0) {
   if (offset < 0) return { minutes, count: mine.length, afterHours, busiest, focusMinutes: null }
   let focus = 0
   for (let d = new Date(offset > 0 ? monday : today); d < sunday; d.setDate(d.getDate() + 1)) {
-    if (isWeekend(d)) continue
+    if (isWeekend(d) && d.toDateString() !== today.toDateString()) continue
     const isToday = d.toDateString() === today.toDateString()
     for (const w of freeWindows(mine, d, isToday ? now : null)) focus += w.minutes
   }

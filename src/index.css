@@ -26,5 +26,6 @@
 @import "./styles/floating.css";
 @import "./styles/windows.css";
 @import "./styles/feel.css";
+@import "./styles/focus.css";
 @import "./styles/a11y-prefs.css";
 @import "./styles/private.css";

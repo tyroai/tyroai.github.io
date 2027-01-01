@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils"
 
 const TR = {
   "error.boundary.title": "Bu sayfa açılamadı",
-  "error.boundary.appTitle": "TYRO AI bir hatayla karşılaştı",
+  "error.boundary.appTitle": "tyro ai bir hatayla karşılaştı",
   "error.boundary.body": "Beklenmedik bir hata oluştu. Sayfayı yenilemek çoğu zaman sorunu çözer.",
   "error.boundary.chunkBody":
     "Sayfanın bir parçası yüklenemedi. Yeni bir sürüm yayımlanmış ya da bağlantın kesilmiş olabilir.",

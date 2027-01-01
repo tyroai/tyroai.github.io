@@ -109,17 +109,17 @@ export function WelcomeCard({
             data-long={firstName && firstName.length > 12 ? "" : undefined}
           >
             {!firstName ? (
-              `${story.heading}!`
+              `${story.heading}`
             ) : story.hello[1] ? (
               <>
                 {story.hello[0]}
                 <Mark>{firstName}</Mark>
-                {story.hello[1]}!
+                {story.hello[1]}
               </>
             ) : (
               <>
                 {story.hello[0]}
-                <Mark>{firstName}!</Mark>
+                <Mark>{firstName}</Mark>
               </>
             )}
             {story.cheer && (

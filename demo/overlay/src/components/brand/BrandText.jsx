@@ -20,8 +20,9 @@ const SECTION = { i: "", RM: "project", Tibot: "ticket", Ticket: "ticket" }
  * sağına ürünün kendi renginde yazılır.
  * Harf rengi Profil › Görünüm'deki seçim (`wordColor`), her zaman DÜZ renk (degrade palette orta
  * durak); seçim yoksa metin rengi (açıkta mürekkep, koyuda beyaz). Kürenin görünümü ayrı bir seçim (`useLogoOrb`: renkli ya da obsidyen).
+ * `anchor={false}`: sayfadaki süs kopyası (vitrin); uygulama geçişi kürenin yuvasını ararken bunu logo sanmasın.
  */
-export function BrandText({ className, suffix = "i" }) {
+export function BrandText({ className, suffix = "i", anchor = true }) {
   const { wordColor } = usePalette()
   const { theme } = useTheme()
   const orbStyle = useLogoOrb()
@@ -42,9 +43,13 @@ export function BrandText({ className, suffix = "i" }) {
       aria-label={name ? `tyro ${name}` : "tyro"}
       className={cn("h-7 w-auto shrink-0 overflow-visible", className)}
       style={{ aspectRatio: `${width} / ${box.h}` }}
-      data-tyro-word={name || "tyro"}
+      data-tyro-word={anchor ? name || "tyro" : undefined}
     >
       <path d={TYR} className={fill ? undefined : "fill-foreground"} fill={fill} />
+      {/* Koyu zeminde kürenin kenarı: yoksa "o" harfi kayboluyor (alt uygulamaların logosundaki halkayla aynı) */}
+      {theme === "dark" && (
+        <circle cx={orb.cx} cy={orb.cy} r={orb.r + 1.5} fill="none" stroke="#fff" strokeOpacity="0.62" strokeWidth="6" />
+      )}
       <OrbGlyph cx={orb.cx} cy={orb.cy} r={orb.r} id={uid} variant={orbStyle} />
       {extra ? (
         <g

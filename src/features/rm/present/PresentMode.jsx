@@ -65,7 +65,7 @@ export default function PresentMode() {
         })}
       </span>
       <span className="tabular-nums">
-        tyroProject · {k + 1} / {n}
+        tyro Project · {k + 1} / {n}
       </span>
     </>
   )

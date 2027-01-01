@@ -259,8 +259,7 @@ export function buildDay({ events, tasks, day, t, focusWindow = null, now }: Bui
     x.late = x.kind === "meet" && x.start >= NIGHT
   }
   markOverlaps(items)
-  const wd = day.getDay()
-  return { items, tyro, work: { ...WORK }, night: NIGHT, weekend: wd === 0 || wd === 6 }
+  return { items, tyro, work: { ...WORK }, night: NIGHT, weekend: false }
 }
 
 const nowRank = (x: DayItem) => (x.kind === "meet" ? (x.invite ? 1 : 0) : 2)

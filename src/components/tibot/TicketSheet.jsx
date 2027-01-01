@@ -16,7 +16,7 @@ import { TicketTranslate } from "./translate/TicketTranslate"
 import { useTicketTranslation } from "./translate/useTicketTranslation"
 import "./tibot.css"
 
-function useOpenInXurrent(row, ticket) {
+function useOpenInDesk(row, ticket) {
   const staff = ticket.data?.staff ?? row?.bucket !== "mine"
   return () => window.open(ticketUrl(row.requestId, staff), "_blank", "noopener,noreferrer")
 }
@@ -33,7 +33,7 @@ export function TicketSheet({ row, onOpenChange }) {
   const mobile = useIsMobile()
   const back = useReturnFocus()
   const ticket = useTicket(row)
-  const openXurrent = useOpenInXurrent(row, ticket)
+  const openDesk = useOpenInDesk(row, ticket)
   const open = Boolean(row)
   const head = ticket.data?.request ?? row
   const notes = ticket.data?.notes ?? null
@@ -52,10 +52,10 @@ export function TicketSheet({ row, onOpenChange }) {
       <RecordButton
         icon={LinkSquare02Icon}
         variant="primary"
-        onClick={openXurrent}
+        onClick={openDesk}
         className={className}
       >
-        {t("tibot.openInXurrent")}
+        {t("tibot.openInDesk")}
       </RecordButton>
     )
   if (mobile) {

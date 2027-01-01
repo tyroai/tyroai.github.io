@@ -41,7 +41,7 @@ export function LoginPage() {
 
   useEffect(() => {
     const previous = document.title
-    document.title = `${t("meet.pageTitle")} · TYRO`
+    document.title = `${t("meet.pageTitle")} · tyro ai`
     return () => {
       document.title = previous
     }

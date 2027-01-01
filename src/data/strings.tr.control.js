@@ -65,7 +65,7 @@ export const strings = {
   "control.sc.meeting": "Toplantı",
   "control.sc.meetingLong": "Yeni toplantı",
   "control.sc.home": "Düzenle",
-  "control.sc.homeLong": "Anasayfayı düzenle",
+  "control.sc.homeLong": "Ana sayfayı düzenle",
   "control.sc.link": "Bağlantı",
   "control.sc.manage": "Kendi bağlantılarını yönet",
   "control.sc.empty":

@@ -1,7 +1,7 @@
 export const strings = {
   "brand.name": "tyro",
   "brand.tag": "Внутренний",
-  "brand.fullName": "TYRO AI · TYRO Tech",
+  "brand.fullName": "tyro ai · TYRO Tech",
 
   "nav.dashboard": "Решения",
   "nav.appsBusiness": "Бизнес",
@@ -240,7 +240,7 @@ export const strings = {
   "authz.inbox.noteSaved": "Примечание сохранено",
   "authz.inbox.failed": "Не удалось выполнить действие",
   "authz.tradeSync.failed":
-    "Доступ в tyro сохранён, но таблицу доступа tyroTrade обновить не удалось",
+    "Доступ в tyro сохранён, но таблицу доступа tyro Trade обновить не удалось",
   "authz.inbox.writeFailed": "Изменение не сохранено. Повторите чуть позже.",
   "authz.inbox.loadFailed": "Не удалось загрузить список.",
   "authz.inbox.approveUndone": "Одобрение отменено; запрос снова ожидает",
@@ -822,7 +822,7 @@ export const strings = {
   "chat.notify.verify.yes": "Появилось",
   "chat.notify.verify.no": "Не появилось",
   "chat.notify.help.ios":
-    "iPhone/iPad: Настройки → Уведомления → TYRO AI должен быть включён, режим «Не беспокоить» выключен.",
+    "iPhone/iPad: Настройки → Уведомления → tyro ai должен быть включён, режим «Не беспокоить» выключен.",
   "chat.notify.help.iosInstall":
     "На iPhone/iPad уведомления работают только в приложении с домашнего экрана: в Safari нажмите «Поделиться» → «На экран «Домой»», затем откройте приложение оттуда.",
   "chat.notify.help.mac":
@@ -893,9 +893,9 @@ export const strings = {
   "chat.message.start.turnUnknown": "did not finish",
   "chat.message.shareFailed": "Не удалось поделиться",
 
-  "launcher.title": "Платформа TYRO AI",
+  "launcher.title": "tyro ai",
   "launcher.subtitle": "Всё необходимое в одном месте.",
-  "dashboard.hero.eyebrow": "Платформа TYRO AI",
+  "dashboard.hero.eyebrow": "tyro ai",
   "dashboard.hero.subtitle":
     "Чем займёмся сегодня? Пообщайтесь с ассистентом, откройте приложения или запустите новый рабочий процесс.",
   "dashboard.hero.cta": "Начать новый чат",
@@ -1495,7 +1495,7 @@ export const strings = {
   "help.tours.resetHint": "Туры и подсказки снова откроются, как при первом посещении.",
   "help.tours.resetDone": "Туры сброшены",
   "pwa.install.cta": "Установить →",
-  "pwa.menu.install": "Установить TYRO",
+  "pwa.menu.install": "Установить tyro",
   "pwa.menu.subDesktop": "Открывается в своём окне",
   "pwa.menu.subPhone": "Одно касание с главного экрана",
   "pwa.promo.kicker": "Приложение",
@@ -1505,9 +1505,9 @@ export const strings = {
   "pwa.promo.install": "Установить",
   "pwa.promo.how": "Как добавить?",
   "pwa.promo.later": "Не сейчас",
-  "pwa.promo.tip": "Устанавливает TYRO на это устройство как приложение в отдельном окне.",
-  "pwa.promo.tipIos": "Показывает два шага, чтобы добавить TYRO на экран «Домой».",
-  "pwa.ios.title": "Добавьте TYRO на экран «Домой»",
+  "pwa.promo.tip": "Устанавливает tyro на это устройство как приложение в отдельном окне.",
+  "pwa.promo.tipIos": "Показывает два шага, чтобы добавить tyro на экран «Домой».",
+  "pwa.ios.title": "Добавьте tyro на экран «Домой»",
   "pwa.ios.step1": "Нажмите «Поделиться»",
   "pwa.ios.step1Hint": "На нижней панели Safari или в меню •••.",
   "pwa.ios.step2": "Выберите «На экран „Домой“»",
@@ -1520,23 +1520,23 @@ export const strings = {
   "about.nav": "О нас",
   "about.title": "О нас",
   "about.lead":
-    "TYRO AI is the enterprise AI workspace of TYRO Tech, a fictional company. This site is a demo: every person, company and figure you see is made up.",
+    "tyro ai is the AI workspace of TYRO Tech, a fictional company. This site is a demo: every person, company and figure you see is made up.",
   "about.glance": "Коротко",
   "about.role.parent": "Материнская компания",
   "about.role.affiliate": "Технологическая дочерняя компания",
   "about.role.product": "AI-продукт",
   "about.tyro.desc":
-    "A fictional group of companies spanning retail, logistics, agriculture and energy. In this demo the group's name and structure exist only to make the screens look realistic.",
+    "A fictional group of companies, from paint and insulation to logistics and shipping. Its name, plants and figures exist only to bring the screens to life.",
   "about.tyro.quote": "Getting the right information to the right person at the right time.",
   "about.tyro.quoteLabel": "Видение",
   "about.tyrotech.desc":
-    "TYRO Tech is the group's technology company: it builds enterprise software, AI and sales technology that speeds up the daily work of sales, sourcing and operations teams (all fictional).",
+    "TYRO Tech is the group's software company: it designs and builds the tyro family, so sales, dealer, stock, project and trade teams work under the same light (all fictional).",
   "about.tyrotech.quote":
     "We build technology to make teams' work easier, not to show off.",
   "about.tyrotech.quoteLabel": "Подход",
   "about.fact.founded": "Год основания",
-  "about.fact.facilities": "Cities with offices",
-  "about.fact.sourcing": "Partner countries",
+  "about.fact.facilities": "Plants and ports",
+  "about.fact.sourcing": "Sourcing countries",
   "about.fact.customers": "Countries with customers",
   "about.focusTitle": "Направления",
   "about.focus.digital": "Цифровая трансформация",
@@ -1545,12 +1545,12 @@ export const strings = {
   "about.website": "Официальная страница",
   "about.websiteAria": "{name} — официальная страница (откроется в новой вкладке)",
   "about.teamCta.title": "Познакомьтесь с нашей командой",
-  "about.teamCta.desc": "The (fictional) team that designs and builds TYRO AI.",
+  "about.teamCta.desc": "The (fictional) team that designs and builds tyro.",
   "about.source": "All company details and figures are fictional:",
   "team.nav": "Команда",
   "team.title": "Наша команда",
   "team.subtitle":
-    "The fictional team at TYRO Tech that designs and builds TYRO AI.",
+    "The fictional team at TYRO Tech that designs and builds tyro.",
   "team.back": "Назад ко входу",
   "team.linkedin": "LinkedIn",
   "team.linkedinAria": "{name} — профиль в LinkedIn (откроется в новой вкладке)",
@@ -4152,7 +4152,7 @@ export const strings = {
   "nav.find": "Поиск",
   "nav.continueChat": "Продолжить чат",
   "nav.selfServiceV2": "Самообслуживание (DV)",
-  "nav.tyroTicket": "tyroTicket",
+  "nav.tyroTicket": "tyro Ticket",
   "feed.section.important": "Для вас",
   "feed.important.pinned": "Закреплённые",
   "feed.important.flagged": "С флажком",
@@ -4559,7 +4559,7 @@ export const strings = {
   "person.retry": "Повторить",
 
   "error.boundary.title": "Не удалось открыть эту страницу",
-  "error.boundary.appTitle": "В TYRO AI произошла ошибка",
+  "error.boundary.appTitle": "В tyro ai произошла ошибка",
   "error.boundary.body": "Произошла непредвиденная ошибка. Обычно помогает обновление страницы.",
   "error.boundary.chunkBody":
     "Не удалось загрузить часть страницы. Возможно, вышла новая версия или прервалось соединение.",
@@ -5109,7 +5109,7 @@ export const strings = {
   "widgets.info.saved-search":
     "Закрепите частые поиски файлов (CoA, Bill of lading, Certificate…): видны три новейших файла по каждому поиску (их до двух), а появившиеся после вашего последнего просмотра помечены «Новое». Повторять поиск не нужно.",
   "widgets.info.rm-pulse":
-    "Если у вас есть доступ к tyroProject: загрузка проектов в этом и следующем месяце, перегруженные сотрудники и проекты под риском; строка открывает нужную страницу tyroProject. Пульс плана ИТ-ресурсов с одного взгляда.",
+    "Если у вас есть доступ к tyro Project: загрузка проектов в этом и следующем месяце, перегруженные сотрудники и проекты под риском; строка открывает нужную страницу tyro Project. Пульс плана ИТ-ресурсов с одного взгляда.",
   "widgets.info.leave-balance":
     "Остаток ежегодного отпуска из ERP в кольце, с вычетом заявок на рассмотрении; ниже — ближайший отпуск, день-мостик и ожидаемая дата следующего начисления. Отсюда открывается форма отпуска. Нужен доступ к «Самообслуживанию».",
   "widgets.info.requests":
@@ -5368,15 +5368,15 @@ export const strings = {
   "widgets.shared.allDay": "Весь день",
   "widgets.shared.remove": "Убрать из списка",
   "widgets.shared.freeTag": "показано как свободное",
-  "widgets.rm.title": "Пульс tyroProject",
+  "widgets.rm.title": "Пульс tyro Project",
   "widgets.rm.util": "Загрузка за {month}",
   "widgets.rm.barAria": "Загрузка за {month}: {pct}",
   "widgets.rm.over": "Сверх нормы",
   "widgets.rm.risk": "Под риском",
   "widgets.rm.more": "+{n}",
-  "widgets.rm.open": "Открыть tyroProject",
+  "widgets.rm.open": "Открыть tyro Project",
   "widgets.rm.error": "Не удалось загрузить план.",
-  "widgets.rm.titleShort": "tyroProject",
+  "widgets.rm.titleShort": "tyro Project",
   "widgets.saved.title": "Сохранённый поиск",
   "widgets.saved.titleShort": "Поиск",
   "widgets.saved.edit": "Изменить поиски",
@@ -7026,7 +7026,7 @@ export const strings = {
   "notchInd.short.trader": "Трейдер",
   "notchInd.short.travel": "Поездка",
   "notchInd.short.clock": "Часы",
-  "notchInd.short.rm": "tyroProject",
+  "notchInd.short.rm": "tyro Project",
   "notchInd.short.ask": "TYRO",
   "notchInd.short.notes": "Заметки",
   "notchInd.short.tibot": "Ticket",
@@ -7079,7 +7079,7 @@ export const strings = {
   "tibot.noNotes": "Заметок пока нет.",
   "tibot.detailMissing": "Эта заявка вам недоступна или уже закрыта.",
   "tibot.detailFailed": "Не удалось загрузить заметки. Попробуйте чуть позже.",
-  "tibot.openInXurrent": "Открыть в Ticket",
+  "tibot.openInDesk": "Открыть в Ticket",
   "tibot.translate.action": "Перевести",
   "tibot.translate.original": "Оригинал",
   "tibot.translate.working": "Перевод…",
@@ -8799,7 +8799,7 @@ export const strings = {
   "tibotReport.nav.summary": "Сводка",
   "tibotReport.nav.detail": "Подробно",
   "tibotReport.nav.action": "Требует внимания",
-  "tibotReport.gate.title": "tyroTicket открыт для пользователей с доступом",
+  "tibotReport.gate.title": "tyro Ticket открыт для пользователей с доступом",
   "tibotReport.gate.body":
     "Запросите доступ: после одобрения администратора раздел откроется здесь.",
   "tibotReport.gate.unknownTitle": "Сейчас не удалось проверить ваш доступ",
@@ -8823,7 +8823,7 @@ export const strings = {
   "tibotReport.views.removed": "Удалено: {v}",
   "tibotReport.views.undo": "Отменить",
   "team.member.deniz.role": "Product Manager",
-  "team.member.deniz.bio": "Sets the product direction for TYRO AI, working with sales and operations teams.",
+  "team.member.deniz.bio": "Sets the product direction for tyro, working with sales and operations teams.",
   "team.member.elif.role": "AI Engineer",
-  "team.member.elif.bio": "Builds TYRO AI's assistants and AI services.",
+  "team.member.elif.bio": "Builds TYRO's assistants and AI services.",
 }

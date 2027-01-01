@@ -16,7 +16,7 @@ export function TeamPage() {
 
   useEffect(() => {
     const before = document.title
-    document.title = `${t("team.title")} · TYRO`
+    document.title = `${t("team.title")} · tyro ai`
     return () => {
       document.title = before
     }

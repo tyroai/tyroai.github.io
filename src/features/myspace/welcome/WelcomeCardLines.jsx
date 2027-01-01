@@ -125,17 +125,17 @@ export function WelcomeCardLines({
           <h2 id={titleId} className="welcome-hello">
             { }
             {!firstName ? (
-              `${story.heading}!`
+              `${story.heading}`
             ) : hello[1] ? (
               <>
                 {hello[0]}
                 <Mark>{firstName}</Mark>
-                {hello[1]}!
+                {hello[1]}
               </>
             ) : (
               <>
                 {hello[0]}
-                <Mark>{firstName}!</Mark>
+                <Mark>{firstName}</Mark>
               </>
             )}
             {story.cheer && (

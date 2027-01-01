@@ -70,7 +70,7 @@ export function CoverSlide({ ctx, foot }) {
         className="absolute -bottom-[20cqw] -start-[12cqw] size-[42cqw] rounded-full bg-black/10 blur-[4cqw]"
       />
       <p className="relative flex items-center gap-[0.8cqw] text-[1.5cqw] font-semibold">
-        tyroProject
+        tyro Project
         <span className="font-normal opacity-75">· Project Management</span>
       </p>
       <div className="relative mt-auto">

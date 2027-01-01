@@ -1,7 +1,7 @@
 import pkg from "../../package.json"
 
 export const appMeta = {
-  name: "TYRO AI",
+  name: "tyro ai",
   brand: "TYROAI · TYRO Tech Business Solutions",
   parent: "TYRO Tech",
   version: pkg.version || "0.0.0",

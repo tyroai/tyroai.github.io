@@ -6,17 +6,21 @@ import { buildInfo } from "./scripts/vite/buildInfo.mjs"
 import { iconShards } from "./scripts/vite/iconShards.mjs"
 import { realGlass } from "./demo/apps/glassPlugin.mjs"
 import { tyroPassage } from "./demo/apps/passagePlugin.mjs"
+import { bootScreen } from "./demo/vite/bootScreen.mjs"
+import { bundles, freshBundles } from "./demo/vite/bundles.mjs"
 
 const r = (p) => fileURLToPath(new URL(p, import.meta.url))
 
-// Demo yapılandırması. Kaynak uygulamanın PWA, ön yükleme ve parça gruplama eklentileri yok:
-// servis çalışanı Pages'te bayat sürüm riski taşır, ötekiler yalnız başarım eniyilemesi.
+// Demo yapılandırması. Kaynak uygulamanın PWA, ön yükleme ve parça gruplama eklentileri yok: servis çalışanı
+// Pages'te bayat sürüm riski taşır; açılış ekranı ve paketler demo/vite altında.
 export default defineConfig({
   // tyroai.github.io kök adreste yayınlanır (kuruluş sitesi).
   base: "/",
-  plugins: [react(), tailwindcss(), buildInfo(), iconShards(), tyroPassage(), realGlass()],
+  plugins: [react(), tailwindcss(), buildInfo(), iconShards(), bootScreen(), tyroPassage(), realGlass(), freshBundles()],
   resolve: {
     alias: [
+      // Ortak kurgu dünya (kadro, ofisler, şirketler): yalnız gereken dosya alınır
+      { find: /^@tyro\/world\/(.*)$/, replacement: r("./packages/tyro-world/src") + "/$1" },
       // Giriş ve Graph/Dataverse katmanının sahte karşılıkları (demo/shims). Tam eşleşme: alt yollar
       // (`/redirect-bridge`) ayrı eşlenir.
       {
@@ -37,7 +41,11 @@ export default defineConfig({
     ],
   },
   build: {
-    chunkSizeWarningLimit: 6000,
+    chunkSizeWarningLimit: 6500,
+    rolldownOptions: { output: { codeSplitting: bundles } },
   },
-  server: { port: 5173, strictPort: false },
+  // Bağımlılık taraması yalnız ana uygulamadan başlar; kitin vitrini ve alt uygulamalar kendi sunucularında.
+  optimizeDeps: { entries: ["index.html"] },
+  // Alt uygulamalar ve eşitlemenin geçici klasörü bu sunucuyu yeniden başlatmasın.
+  server: { port: 5173, strictPort: false, watch: { ignored: ["**/.sync-tmp/**", "**/apps/**"] } },
 })

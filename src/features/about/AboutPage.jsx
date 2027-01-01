@@ -26,7 +26,7 @@ export function AboutPage() {
 
   useEffect(() => {
     const before = document.title
-    document.title = `${t("about.title")} · TYRO`
+    document.title = `${t("about.title")} · tyro ai`
     return () => {
       document.title = before
     }

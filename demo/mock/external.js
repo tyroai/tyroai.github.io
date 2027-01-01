@@ -1,5 +1,5 @@
 // Microsoft dışı herkese açık servisler. Hava (MET Norway) ve yer adı (BigDataCloud) KURGUSALDIR (veri
-// setinin havası, hep İstanbul). Kurlar, altın, BIST ve CFTC raporu (Truncgil, Frankfurter, currency-api,
+// setinin havası, hep İstanbul; sıcaklık aya göre). Kurlar, altın, BIST ve CFTC raporu (Truncgil, Frankfurter, currency-api,
 // CFTC) önce CANLI açık kaynaktan gelir; ağ yoksa ya da servis yanıt vermezse aşağıdaki kurgusal
 // karşılıklara düşülür. Radyo dizini (Radio Browser) ve akışlar zaten gerçek ağa geçer (null = araya girme).
 import { json } from "./util.js"
@@ -11,10 +11,22 @@ const WITH_DAYNIGHT = new Set(["clearsky", "fair", "partlycloudy"])
 const MOODS_DEFAULT = ["partlycloudy", "cloudy", "lightrain", "fair", "partlycloudy", "clearsky", "cloudy", "rain", "fair", "partlycloudy"]
 const PRECIP = { lightrain: 0.4, rain: 1.4, heavyrain: 4, lightsnow: 0.5, snow: 1.6, fog: 0, cloudy: 0 }
 
+// İstanbul'un ay ortalamaları (yaklaşık, °C): sıcaklık tarihe uyar, günler arasında yumuşak geçer.
+// Veri setinin `diff`i bu eğriden farktır (kıyı, iç bölge, sıcak hafta).
+const MONTHLY = [6, 6.5, 8.5, 13, 18, 23, 25.5, 25.5, 21.5, 17, 12, 8]
+function seasonal(d) {
+  const x = d.getMonth() + (d.getDate() - 15) / 30
+  const i = Math.floor(x)
+  const at = (n) => MONTHLY[(n + 12) % 12]
+  return at(i) + (at(i + 1) - at(i)) * (x - i)
+}
+/** Kar yalnız soğukta yağar; ılık günde aynı gün yağmurlu geçer. */
+const inSeason = (mood, temp) => (temp > 4 && /snow$/.test(mood) ? mood.replace("snow", "rain") : mood)
+
 const symbol = (mood, day) => (WITH_DAYNIGHT.has(mood) ? `${mood}_${day ? "day" : "night"}` : mood)
 
 function metForecast(lat, lon, weather = {}) {
-  const base = weather.base ?? 15
+  const base = seasonal(new Date()) + (weather.diff ?? 0)
   const amp = weather.amp ?? 5
   const moods = weather.moods?.length ? weather.moods : MOODS_DEFAULT
   const first = weather.now ?? moods[0]
@@ -30,7 +42,7 @@ function metForecast(lat, lon, weather = {}) {
     const localHour = (t.getUTCHours() + 3) % 24 // İstanbul (UTC+3)
     const day = localHour >= 7 && localHour < 18
     const dayIndex = Math.floor(h / 24)
-    const mood = h < 12 ? first : moods[(dayIndex + (weather.offset ?? 0)) % moods.length]
+    const mood = inSeason(h < 12 ? first : moods[(dayIndex + (weather.offset ?? 0)) % moods.length], base)
     const temp = base + amp * Math.sin(((localHour - 9) / 24) * Math.PI * 2) - dayIndex * 0.25
     const data = {
       instant: {

@@ -1,12 +1,14 @@
+import { photoOf } from "@tyro/world/faces.js"
+
 /**
  * EKİBİMİZ — demo için KURGUSAL ekip (girişteki "Ekibimiz" sayfası, `/team`).
- * Kişiler, fotoğraflar (üretilmiş avatarlar) ve iletişim bilgileri uydurmadır.
+ * Kişiler ve iletişim bilgileri uydurma; yüzler bütün tyro uygulamalarındakiyle aynı (packages/tyro-world/src/faces.js).
  */
 export const TEAM = [
   {
     id: "deniz",
     name: "Deniz Arslan",
-    photo: "/images/team/deniz-arslan.svg",
+    photo: photoOf("Deniz Arslan"),
     company: "tyrotech",
     contacts: { email: "deniz.arslan@tyrotech.example" },
     skills: ["enterpriseAi", "aiAgents", "aiAutomation"],
@@ -14,7 +16,7 @@ export const TEAM = [
   {
     id: "elif",
     name: "Elif Kaya",
-    photo: "/images/team/elif-kaya.svg",
+    photo: photoOf("Elif Kaya"),
     company: "tyrotech",
     contacts: { email: "elif.kaya@tyrotech.example" },
     skills: ["aiSoftware", "computerEngineering"],

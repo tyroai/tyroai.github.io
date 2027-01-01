@@ -41,10 +41,9 @@ export function useWelcomeOffer(story, brief) {
       return { key, doneKey, text: t(`insight.offer.${key === "dayWrap" ? "day" : key}`), prompt }
     }
 
-    const weekday = now.getDay()
     const rhythm = rhythmOffer({
       now,
-      weekend: weekday === 0 || weekday === 6,
+      weekend: false,
       meeting,
       tomorrowFirst,
       done,

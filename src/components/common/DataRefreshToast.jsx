@@ -1,229 +1,68 @@
-import { Component, lazy, Suspense, useContext } from "react"
-import { MotionConfig, motion } from "motion/react"
+// Bildirim hapı: alt uygulamalardaki kısa bildirimle aynı nesne (obsidyen hap, üstten ışık, tek eylem).
+// Kaynaktaki büyük kutunun yerine geçer; çağrı biçimi (`state, title, detail, current/total, action…`) aynı.
+// Yeri `src/styles/toasts.css`te: geniş ekranda başlığın altında ortada, telefonda alt çubuğun üstünde.
+import { useContext } from "react"
 import { HugeiconsIcon } from "@hugeicons/react"
-import Alert02Icon from "@hugeicons/core-free-icons/Alert02Icon"
-import Cancel01Icon from "@hugeicons/core-free-icons/Cancel01Icon"
-import HelpCircleIcon from "@hugeicons/core-free-icons/HelpCircleIcon"
-import InformationCircleIcon from "@hugeicons/core-free-icons/InformationCircleIcon"
-import Tick02Icon from "@hugeicons/core-free-icons/Tick02Icon"
-import { cn } from "@/lib/utils"
 import { LocaleContext } from "@/providers/LocaleProvider"
-import { ArcSpinner } from "./ArcSpinner"
-import {
-  TOAST_BUTTON_GHOST,
-  TOAST_BUTTON_PRIMARY,
-  TOAST_CLOSE,
-  TOAST_GLYPH_BOX,
-  TOAST_GLYPH_GLOW,
-  TOAST_GLYPH_WRAP,
-  TOAST_SURFACE,
-} from "./toastSurface"
 
-
-const ThinkingOrb = lazy(() => import("thinking-orbs").then((m) => ({ default: m.ThinkingOrb })))
-const MascotOrb = lazy(() => import("@/components/brand/mascot/MascotOrb"))
-
-const TONE = {
-  brand: { glow: "bg-brand/25", ink: "text-brand" },
-  warning: { glow: "bg-amber-400/25", ink: "text-amber-400" },
-  error: { glow: "bg-destructive/30", ink: "text-destructive" },
-}
-const ICON = {
-  info: InformationCircleIcon,
-  warning: Alert02Icon,
-  error: Alert02Icon,
-  ask: HelpCircleIcon,
-}
-
-function rootScale() {
-  if (typeof window === "undefined") return 1
-  const px = parseFloat(window.getComputedStyle(document.documentElement).fontSize)
-  return px > 0 ? px / 16 : 1
-}
-
-class ArtBoundary extends Component {
-  state = { failed: false }
-  static getDerivedStateFromError() {
-    return { failed: true }
-  }
-  render() {
-    return this.state.failed ? this.props.fallback : this.props.children
-  }
-}
-
-function StateIcon({ icon }) {
+/** Hâlin küçük işareti: iş sürerken dolan halka, bitince çizilen tik, teklifte TYRO küresi. */
+function Im({ state, icon, label, pct }) {
+  if (state === "loading")
+    return (
+      <svg className="tyt-halka" viewBox="0 0 20 20" role="progressbar" aria-label={label} aria-valuenow={pct ?? undefined} data-belirsiz={pct == null || undefined}>
+        <circle cx="10" cy="10" r="7.5" />
+        <circle cx="10" cy="10" r="7.5" pathLength="100" style={{ strokeDasharray: `${Math.max(pct ?? 28, 4)} 100` }} />
+      </svg>
+    )
+  if (state === "success")
+    return (
+      <svg className="tyt-tik" viewBox="0 0 20 20" aria-hidden="true">
+        <path d="M4.5 10.6 8.4 14.4 15.6 6" pathLength="1" />
+      </svg>
+    )
+  if (icon) return <HugeiconsIcon icon={icon} className="tyt-simge" strokeWidth={2} aria-hidden="true" />
+  if (state === "error" || state === "warning") return <i className="tyt-nokta" aria-hidden="true" />
   return (
-    <motion.span
-      initial={{ scale: 0.5, opacity: 0 }}
-      animate={{ scale: 1, opacity: 1 }}
-      transition={{ type: "spring", stiffness: 420, damping: 18 }}
-      className="grid place-items-center"
-      aria-hidden="true"
-    >
-      <HugeiconsIcon icon={icon} className="size-8" strokeWidth={2} />
-    </motion.span>
+    <i className="tyt-kure" aria-hidden="true">
+      <i />
+      <i />
+    </i>
   )
 }
 
-function Spinner({ label, zoom }) {
+export function DataRefreshToast({ state = "loading", title, detail = "", current = 0, total = 0, action, secondary, icon, onClose }) {
+  const kapat = useContext(LocaleContext)?.t?.("toast.close") ?? "Kapat"
+  const suruyor = state === "loading"
+  const pct = suruyor && total > 0 ? Math.min(100, Math.round((current / total) * 100)) : null
   return (
-    <span role="progressbar" aria-label={label} className="grid place-items-center">
-      <ArtBoundary fallback={<ArcSpinner />}>
-        <Suspense fallback={<ArcSpinner />}>
-          <span className="grid place-items-center" style={{ zoom }}>
-            <ThinkingOrb state="solving" size={64} speed={1.15} theme="dark" aria-hidden="true" />
-          </span>
-        </Suspense>
-      </ArtBoundary>
-    </span>
-  )
-}
-
-function Mascot({ paletteId, zoom }) {
-  return (
-    <ArtBoundary fallback={<StateIcon icon={Tick02Icon} />}>
-      <Suspense fallback={<StateIcon icon={Tick02Icon} />}>
-        <span className="grid place-items-center" style={{ zoom }}>
-          <MascotOrb
-            paletteId={paletteId}
-            state="thumbs-up"
-            size={52}
-            followPointer={false}
-            decorative
-          />
+    <div className="tyt" data-hal={state}>
+      <Im state={state} icon={icon} label={title} pct={pct} />
+      <p>
+        <b>{title}</b>
+        {detail && <span className={state === "error" ? "select-text" : undefined}>{detail}</span>}
+      </p>
+      {pct != null && (
+        <span className="tyt-say">
+          {current}/{total}
         </span>
-      </Suspense>
-    </ArtBoundary>
-  )
-}
-
-function Glyph({ state, label, paletteId, icon }) {
-  const tone = TONE[state] ?? TONE.brand
-  const zoom = rootScale()
-  return (
-    <div className={TOAST_GLYPH_WRAP}>
-      <span aria-hidden="true" className={cn(TOAST_GLYPH_GLOW, tone.glow)} />
-      <span className={cn(TOAST_GLYPH_BOX, tone.ink)}>
-        {state === "loading" ? (
-          <Spinner label={label} zoom={zoom} />
-        ) : state === "success" ? (
-          <Mascot paletteId={paletteId} zoom={zoom} />
-        ) : (
-          <StateIcon key={state} icon={icon ?? ICON[state] ?? InformationCircleIcon} />
-        )}
-      </span>
+      )}
+      {action && !suruyor && (
+        <button type="button" className="tyt-eylem" onClick={action.onClick}>
+          {action.label}
+        </button>
+      )}
+      {secondary && !suruyor && (
+        <button type="button" className="tyt-eylem" data-sakin="" onClick={secondary.onClick}>
+          {secondary.label}
+        </button>
+      )}
+      {onClose && (
+        <button type="button" className="tyt-kapat" onClick={onClose} aria-label={kapat}>
+          <svg viewBox="0 0 12 12" aria-hidden="true">
+            <path d="M2.5 2.5l7 7M9.5 2.5l-7 7" />
+          </svg>
+        </button>
+      )}
     </div>
-  )
-}
-
-export function DataRefreshToast({
-  state = "loading",
-  title,
-  detail = "",
-  current = 0,
-  total = 0,
-  action,
-  secondary,
-  icon,
-  onClose,
-}) {
-  const ask = state === "ask"
-  const closeLabel = useContext(LocaleContext)?.t?.("toast.close") ?? "Kapat"
-  const pct = total > 0 ? Math.min(100, Math.round((current / total) * 100)) : 0
-  const showBar = state === "loading" && total > 0
-  const paletteId =
-    typeof document === "undefined" ? undefined : document.documentElement.dataset.palette
-
-  return (
-    <MotionConfig reducedMotion="user">
-      {
-}
-      <div data-palette={paletteId} className={cn(TOAST_SURFACE, "dark")}>
-        <Glyph state={state} label={title} paletteId={paletteId} icon={icon} />
-
-        <div className="min-w-0 flex-1">
-          { }
-          <div className={cn("flex items-baseline justify-between gap-3", onClose && "pe-6")}>
-            {
-}
-            <p className="min-w-0 text-[0.9375rem] leading-snug font-semibold tracking-tight text-white [overflow-wrap:anywhere]">
-              {title}
-            </p>
-            {showBar && (
-              <span className="shrink-0 text-[0.8125rem] font-semibold tabular-nums text-white/70">
-                {current}
-                <span className="text-white/50">/{total}</span>
-              </span>
-            )}
-          </div>
-
-          {
-}
-          {detail && (
-            <p
-              className={cn(
-                "mt-1 text-[0.8125rem] leading-snug [overflow-wrap:anywhere]",
-                state === "error" ? "select-text text-destructive" : "text-white/60",
-              )}
-            >
-              {detail}
-            </p>
-          )}
-
-          { }
-          { }
-          {action && state !== "loading" && (
-            <div className="mt-2.5 flex flex-wrap gap-2">
-              <button
-                type="button"
-                onClick={action.onClick}
-                className={ask ? TOAST_BUTTON_PRIMARY : TOAST_BUTTON_GHOST}
-              >
-                {action.label}
-              </button>
-              {secondary && (
-                <button type="button" onClick={secondary.onClick} className={TOAST_BUTTON_GHOST}>
-                  {secondary.label}
-                </button>
-              )}
-            </div>
-          )}
-
-          {showBar && (
-            <div
-              aria-hidden="true"
-              className="relative mt-3 h-[0.3125rem] overflow-hidden rounded-full bg-white/10"
-            >
-              <motion.div
-                className="relative h-full rounded-full bg-brand"
-                initial={{ width: 0 }}
-                animate={{ width: `${pct}%` }}
-                transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-              >
-                { }
-                <motion.span
-                  aria-hidden="true"
-                  className="absolute inset-y-0 w-1/3 bg-gradient-to-r from-transparent via-white/60 to-transparent"
-                  animate={{ x: ["-100%", "300%"] }}
-                  transition={{ duration: 1.4, ease: "easeInOut", repeat: Infinity }}
-                />
-              </motion.div>
-            </div>
-          )}
-        </div>
-
-        {onClose && (
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label={closeLabel}
-            title={closeLabel}
-            className={TOAST_CLOSE}
-          >
-            <HugeiconsIcon icon={Cancel01Icon} className="size-4" strokeWidth={2} />
-          </button>
-        )}
-      </div>
-    </MotionConfig>
   )
 }

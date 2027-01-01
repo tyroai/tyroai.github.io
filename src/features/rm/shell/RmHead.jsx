@@ -35,7 +35,7 @@ export function RmHead({ group, title, answer, insights, actions, stamp = true }
     <PageHeading
       eyebrow={
         <>
-          <span className="normal-case tracking-normal">tyroProject</span>
+          <span className="normal-case tracking-normal">tyro Project</span>
           {group ? <span className="whitespace-nowrap">· {group}</span> : null}
         </>
       }

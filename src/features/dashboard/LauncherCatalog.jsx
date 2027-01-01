@@ -26,6 +26,7 @@ import { isMsalConfigured, msalInstance } from "@/lib/msal"
 import { ConfigAlert } from "./ConfigAlert"
 import { LauncherCard } from "./LauncherCard"
 import { LauncherSection as Section } from "./LauncherSection"
+import { Vitrin, vitrindeVar } from "./vitrin/Vitrin"
 import { useNavigate } from "react-router-dom"
 import { openAppUrl } from "@/lib/appLink"
 
@@ -98,6 +99,7 @@ export function LauncherCatalog({ onOpenChat, onlyFavorites = false, id = "apps"
   const shownBusiness = onlyFavorites
     ? businessApps.filter((a) => isFavorite("businessApp", a))
     : businessApps
+  const vitrin = shownAiApps.length > 0 && shownAiApps.every((a) => vitrindeVar(a) && !lock.isLocked(a.name))
   const nothingShown = !shownAgents.length && !shownAiApps.length && !shownBusiness.length
 
   return (
@@ -144,7 +146,16 @@ export function LauncherCatalog({ onOpenChat, onlyFavorites = false, id = "apps"
           </Section>
         )}
 
-        {shownAiApps.length > 0 && (
+        {vitrin && (
+          <Vitrin
+            title={t("launcher.aiApps.title")}
+            apps={shownAiApps}
+            isFavorite={(app) => isFavorite("aiApp", app)}
+            onToggleFavorite={(app) => toggle("aiApp", app)}
+          />
+        )}
+
+        {shownAiApps.length > 0 && !vitrin && (
           <Section title={t("launcher.aiApps.title")} subtitle={t("launcher.aiApps.subtitle")}>
             {shownAiApps.map((app, i) => (
               <LauncherCard

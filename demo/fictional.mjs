@@ -1,33 +1,15 @@
 // Demo evreninin kurgusal sabitleri: sync betiği bunlarla gerçek kurum verisinin yerini doldurur.
 // Hepsi uydurmadır; gerçek bir şirket, kişi ya da sistemle ilgisi yoktur.
 
-/** Kurgusal şirketler grubu — ERP "yansıtma şirketleri" listesi (kod → unvan). */
-export const GROUP_COMPANIES = {
-  TYAG: "TYRO TARIM ÜRÜNLERİ TİCARET ANONİM ŞİRKETİ",
-  TYEN: "TYRO ENERJİ ÜRETİM ANONİM ŞİRKETİ",
-  TYHL: "TYRO HOLDING A.Ş.",
-  TYIN: "TYRO INTERNATIONAL FZE",
-  TYLJ: "TYRO LOJİSTİK VE DEPOLAMA HİZMETLERİ ANONİM ŞİRKETİ",
-  TYOT: "TYRO OTOMOTİV VE MAKİNE SANAYİ ANONİM ŞİRKETİ",
-  TYRT: "TYRO PERAKENDE GIDA ÜRÜNLERİ SANAYİ VE TİCARET A.Ş.",
-  TYTC: "TYRO TECH YAZILIM DANIŞMANLIK HİZMETLERİ TİCARET ANONİM ŞİRKETİ",
-}
+import { COMPANIES } from "../packages/tyro-world/src/companies.js"
 
-const SHORT = {
-  TYAG: "TYRO Tarım",
-  TYEN: "TYRO Enerji",
-  TYHL: "TYRO Holding",
-  TYIN: "TYRO International",
-  TYLJ: "TYRO Lojistik",
-  TYOT: "TYRO Otomotiv",
-  TYRT: "TYRO Perakende",
-  TYTC: "TYRO Tech",
-}
+const legal = (name) => name.toLocaleUpperCase("tr")
+
+/** Kurgusal şirketler grubu: ERP "yansıtma şirketleri" listesi (kod → unvan). Tek kaynak ortak dünya. */
+export const GROUP_COMPANIES = Object.fromEntries(COMPANIES.map((c) => [c.id, legal(c.name)]))
 
 /** Şirket KISA ADLARI: kod → [ekranda yazılan ad, ERP'deki tam ünvan]. */
-export const GROUP_SHORT_NAMES = Object.fromEntries(
-  Object.entries(GROUP_COMPANIES).map(([code, full]) => [code, [SHORT[code], full]]),
-)
+export const GROUP_SHORT_NAMES = Object.fromEntries(COMPANIES.map((c) => [c.id, [c.short, legal(c.name)]]))
 
 /** Dünya saati: kurgusal grubun "ofis" şehirleri (kaynaktaki gerçek konum listesinin yerine). */
 export const OFFICE_CITIES_JS = `export const OFFICE_CITIES = [

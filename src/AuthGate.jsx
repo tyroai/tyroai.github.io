@@ -74,7 +74,7 @@ export function AuthGate() {
       <Suspense fallback={null}>
         <GateContent />
       </Suspense>
-      <Toaster richColors position="bottom-right" />
+      <Toaster richColors position="top-center" />
       <UpdatePrompt />
     </>
   )

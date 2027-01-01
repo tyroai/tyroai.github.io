@@ -28,9 +28,10 @@ export function OofWatch() {
       return
     }
     notify.info(
-      t("control.oof.askTitle", { range: rangeText(locale, ask.leave.start, ask.leave.end) }),
+      t("control.oof.askShort", { range: rangeText(locale, ask.leave.start, ask.leave.end) }),
       {
-        duration: 20_000,
+        description: t("control.oof.askSub"),
+        duration: 9000,
         action: {
           label: t("control.oof.setUp"),
           onClick: () => setUpOof(oof, ask.leave, t, locale),

@@ -6,22 +6,22 @@ export const strings = {
   "help.sections.supportSubtitle": "Aradığını bulamadıysan bize ulaş",
   "help.faq.q1": "Bir asistan neden kilitli görünüyor?",
   "help.faq.a1":
-    "Asistanlar ve AI ürünleri, yöneticinin senin için tanımladığı uygulama listesine göre açılır; listende yoksa kilitli görünür. Anasayfa'da kartının Erişim iste düğmesine bas ve nedenini yaz; durumu Profilim › Erişim'de görürsün.",
+    "Asistanlar ve AI ürünleri, yöneticinin senin için tanımladığı uygulama listesine göre açılır; listende yoksa kilitli görünür. Ana sayfada kartının Erişim iste düğmesine bas ve nedenini yaz; durumu Profilim › Erişim'de görürsün.",
   "help.faq.q2": "Profilim'de Katalog bölümünü göremiyorum.",
   "help.faq.a2":
     "Katalog düzenleme (asistanlar, AI ürünleri, iş uygulamaları) uygulama yöneticilerine açıktır. Kendi durumunu Profilim › Erişim'de görebilirsin.",
   "help.faq.q3": "Tanımlar ve tercihlerim nerede saklanıyor?",
   "help.faq.a3":
-    "Asistan ve uygulama kataloğu Dataverse'te durur — herkes aynı listeyi görür. Mod, tema, dil ve favoriler yalnızca bu tarayıcıda (localStorage); dökümü Profilim › Bu tarayıcı bölümünde. Posta, takvim ve dosya içerikleri yalnızca bellekte tutulur ve çıkışta silinir.",
+    "Asistan ve uygulama kataloğu Dataverse'te durur, herkes aynı listeyi görür. Mod, tema, dil ve favoriler yalnızca bu tarayıcıda (localStorage); dökümü Profilim › Bu tarayıcı bölümünde. Posta, takvim ve dosya içerikleri yalnızca bellekte tutulur ve çıkışta silinir.",
   "help.faq.q4": "Takvim, posta veya dosyalar erişim onaylanmamış diyor.",
   "help.faq.a4":
-    "Paneller Microsoft Graph izinleriyle çalışır. İzin tenant'ta onaylandığı an panel kod değişmeden açılır — BT yöneticinden panelin adını verdiği izni (ör. Mail.Read) istemen yeterli. Kişi fotoğrafları ayrı bir izne bağlıdır; onaylı değilse baş harfler görünür.",
+    "Paneller Microsoft Graph izinleriyle çalışır. İzin tenant'ta onaylandığı an panel kod değişmeden açılır, BT yöneticinden panelin adını verdiği izni (ör. Mail.Read) istemen yeterli. Kişi fotoğrafları ayrı bir izne bağlıdır; onaylı değilse baş harfler görünür.",
   "help.faq.q5": "Klavye kısayolları var mı?",
   "help.faq.a5":
     "Ctrl/⌘+K aramayı açar: kişi, ofis, sayfa, dosya ve hızlı eylemler. Sohbette Enter gönderir, Shift+Enter yeni satır ekler; Esc yan paneli kapatır.",
   "help.faq.q6": "Favorilerimi nasıl eklerim, nereye yazılıyor?",
   "help.faq.a6":
-    "Kartın üzerine gelince beliren kalbe ya da soldaki uygulama menüsünün ikinci satırına bas. Liste bu tarayıcıya yazılır; adı değişen bir uygulama listede yeni adıyla görünür, kataloğdan kalkan ise listelenmez — ama favorin silinmez.",
+    "Kartın üzerine gelince beliren kalbe ya da soldaki uygulama menüsünün ikinci satırına bas. Liste bu tarayıcıya yazılır; adı değişen bir uygulama listede yeni adıyla görünür, kataloğdan kalkan ise listelenmez, ama favorin silinmez.",
   "help.faq.q7": "Uygulamayı telefonuma kurabilir miyim?",
   "help.faq.a7":
     "Evet. Kullanıcı menüsünde TYRO'yu yükle'ye bas (ya da aşağıdaki Yükle düğmesine); uygulama kendi penceresinde, telefonda ana ekrandan açılır. iPhone ve iPad'de aynı satır Safari'nin iki adımlık tarifini gösterir.",
@@ -33,7 +33,7 @@ export const strings = {
   "help.search.aria": "Yardım sayfasında ara",
   "help.search.empty": "Aradığın kelime bu sayfada geçmiyor.",
   "help.search.emptyHint":
-    "Başka bir kelime dene ya da aşağıdaki destek kişilerine yaz — sorunun cevabı burada yoksa yazılması gerekiyor demektir.",
+    "Başka bir kelime dene ya da aşağıdaki destek kişilerine yaz, sorunun cevabı burada yoksa yazılması gerekiyor demektir.",
   "help.search.hint": "Kılavuzlarda ve sık sorulanlarda arar. Kısayol: /",
   "help.search.clear": "Aramayı temizle",
   "help.popular": "Popüler",
@@ -44,7 +44,7 @@ export const strings = {
   "help.popular.5": "izin",
   "help.faq.q9": "Yanıt hazır olduğunda nasıl haber alırım?",
   "help.faq.a9":
-    "Profilim'de tarayıcı bildirimlerine izin ver; sekme arkadayken bile yanıt hazır olunca haber veririz. Aynı yerde bir Test bildirimi düğmesi var — bildirim görünmezse arıza tarayıcıda değil, işletim sisteminin bildirim ayarlarındadır. İzin vermezsen sekme başlığı ve rozetle haber veriyoruz.",
+    "Profilim'de tarayıcı bildirimlerine izin ver; sekme arkadayken bile yanıt hazır olunca haber veririz. Aynı yerde bir Test bildirimi düğmesi var, bildirim görünmezse arıza tarayıcıda değil, işletim sisteminin bildirim ayarlarındadır. İzin vermezsen sekme başlığı ve rozetle haber veriyoruz.",
   "help.nav.aria": "Yardım bölümleri",
   "help.nav.shortcuts": "Kısayollar",
   "help.nav.support": "Destek",
@@ -152,7 +152,7 @@ export const strings = {
   "help.pages.profile.open": "Profilim'i aç",
   "help.fn.profile.access.title": "Hangi asistanlar açık",
   "help.fn.profile.access.body":
-    "Erişim bölümü Açık · İnceleniyor · Kilitli sayılarını ve asistan, AI ürünü ve iş uygulaması listesini durum çipleriyle gösterir; kilitli olan için Anasayfa'daki kartından Erişim iste'ye basarsın. Beklediğin gibi değilse Teşhis bilgisi'ndeki Dökümü kopyala ile dökümü BT'ye gönder.",
+    "Erişim bölümü Açık · İnceleniyor · Kilitli sayılarını ve asistan, AI ürünü ve iş uygulaması listesini durum çipleriyle gösterir; kilitli olan için Ana sayfadaki kartından Erişim iste'ye basarsın. Beklediğin gibi değilse Teşhis bilgisi'ndeki Dökümü kopyala ile dökümü BT'ye gönder.",
   "help.fn.profile.appearance.title": "Dil, mod ve tema",
   "help.fn.profile.appearance.body":
     "Görünüm bölümünde dili, açık ya da koyu modu ve temayı seç; seçim anında uygulanır ve yalnız bu tarayıcıda saklanır. Aynı üç ayar kenar çubuğunun altındaki kullanıcı menüsünde de var.",
@@ -193,34 +193,34 @@ export const strings = {
   "help.faq.q40": "Giriş penceresi her yenilikte neden açılmıyor?",
   "help.faq.a40":
     "Pencere yalnız önemli işaretli yeniliklerde açılır; geri kalanı Yenilikler sayfasında durur. Avatarının üstündeki rozet, henüz görmediğin kayıtların sayısını söyler.",
-  "help.pages.home.title": "Anasayfa",
+  "help.pages.home.title": "Ana sayfa",
   "help.pages.home.what":
     "Günün özeti: sıradaki toplantın, günün brifingi, hava durumu ve kutlamalar. Asistana soru sorar, uygulamalarını buradan açarsın.",
-  "help.pages.home.open": "Anasayfa'yı aç",
+  "help.pages.home.open": "Ana sayfayı aç",
   "help.fn.home.ask.title": "Asistana soru sorma",
   "help.fn.home.ask.body":
     "Soru kutusuna yaz (Enter gönderir, Shift+Enter yeni satır) ya da hazır istemlerden birine bas. Günün özeti, Haftalık özet ve İzin bakiyem metni kutuya doldurur; İzin talebi, Masraf girişi ve İş avansı tarih, tür ve tutarı cümlenin içinden seçtirir. Soru yan sohbet panelinde cevaplanır; sayfan yerinde kalır.",
   "help.fn.home.focus.title": "Bugünün görevleri",
   "help.fn.home.focus.body":
-    "Bugünün görevleri Microsoft To Do'dan gelir: alana yaz, Enter ile bugüne ekle (birden çok satır yapıştırırsan her satır ayrı iş olur). Görevler'de aç tam sayfaya götürür. Kart varsayılanda yok; Anasayfayı düzenle ile eklenir.",
+    "Bugünün görevleri Microsoft To Do'dan gelir: alana yaz, Enter ile bugüne ekle (birden çok satır yapıştırırsan her satır ayrı iş olur). Görevler'de aç tam sayfaya götürür. Kart varsayılanda yok; Ana sayfayı düzenle ile eklenir.",
   "help.fn.home.apps.title": "Uygulamalar ve favoriler",
   "help.fn.home.apps.body":
     "Bugün neyle başlayalım? bölümü AI Asistanlar, AI Çözümler ve İş Uygulamaları'nı gösterir. Kartın kalbine basarak favorilerine ekle; Favorilerim düğmesi yalnız favori kartları gösterir, favoriler kenar çubuğunda da durur.",
   "help.fn.home.locked.title": "Kilitli asistan için erişim isteme",
   "help.fn.home.locked.body":
     "Kilitli kartta Erişim iste'ye bas, istersen nedenini yaz ve Talep gönder'i seç. Talebi yönetici görür; kartta İnceleniyor yazar, yöneticinin cevabını Erişim talebin ayrıntısında okursun.",
-  "help.fn.home.edit.title": "Anasayfayı düzenleme",
+  "help.fn.home.edit.title": "Ana sayfayı düzenleme",
   "help.fn.home.edit.body":
     "Sağ alttaki cam düğmeyle düzenleme açılır: kartları sürükle, Widget ekle ile katalogdan yeni kart seç, istemediğini kaldır, Geri al ya da Varsayılana dön. Bitti ile bitir; düzenin bu tarayıcıda kalır.",
-  "help.faq.q22": "Anasayfadaki kartların yerini ve görünürlüğünü nasıl değiştiririm?",
+  "help.faq.q22": "Ana sayfadaki kartların yerini ve görünürlüğünü nasıl değiştiririm?",
   "help.faq.a22":
-    "Sağ alttaki cam düğmeye (Anasayfayı düzenle) bas. Kartları sürükleyip bırak; Widget ekle ile Bugünün görevleri gibi eksik kartları kataloğdan getir, istemediğini kaldır, yanlışı Geri al ile düzelt ya da Varsayılana dön. Düzenin yalnız bu tarayıcıda saklanır.",
+    "Sağ alttaki cam düğmeye (Ana sayfayı düzenle) bas. Kartları sürükleyip bırak; Widget ekle ile Bugünün görevleri gibi eksik kartları kataloğdan getir, istemediğini kaldır, yanlışı Geri al ile düzelt ya da Varsayılana dön. Düzenin yalnız bu tarayıcıda saklanır.",
   "help.faq.q23": "Erişim talebimin durumunu nereden görürüm?",
   "help.faq.a23":
     "Kilitli kartta İnceleniyor yazar. Kartın Erişim talebin ayrıntısı talep tarihini, kendi notunu, durumu ve yönetici cevapladığında yönetici notunu gösterir. Aynı konunun genel durumu Profilim › Erişim'de.",
   "help.faq.q24": "Toplantı kartı boş ya da “Takvimin şu an okunamadı” diyor.",
   "help.faq.a24":
-    "Anasayfa takvimini Microsoft Graph izniyle okur. Takviminde yaklaşan toplantı yoksa kart bunu söyler; “okunamadı” görüyorsan izin onaylı değildir ya da bağlantı geçici olarak yoktur. İzin için Header araçları bölümündeki izin sorusuna bak.",
+    "Ana sayfa takvimini Microsoft Graph izniyle okur. Takviminde yaklaşan toplantı yoksa kart bunu söyler; “okunamadı” görüyorsan izin onaylı değildir ya da bağlantı geçici olarak yoktur. İzin için Header araçları bölümündeki izin sorusuna bak.",
   "help.pages.feed.title": "Keşfet",
   "help.pages.feed.what":
     "Sana özel iş bildirimlerin tek akışta; Outlook'ta işaretlediğin postalar ve dosyaların da aynı sayfada.",
@@ -272,7 +272,7 @@ export const strings = {
     "Evet. Toplantı doğrudan Outlook takvimine yazılır ve davetler gider; Teams açıksa katılım bağlantısı da eklenir. İlk seferde Microsoft bir kez takvim izni isteyebilir.",
   "help.pages.todo.title": "Görevler",
   "help.pages.todo.what":
-    "Microsoft To Do görevlerini TYRO'dan çıkmadan ekler, tamamlar, planlar ve ayrıntılandırırsın; Bugün görünümü Anasayfa'daki Bugünün görevleriyle aynı görevleri gösterir.",
+    "Microsoft To Do görevlerini TYRO'dan çıkmadan ekler, tamamlar, planlar ve ayrıntılandırırsın; Bugün görünümü Ana sayfadaki Bugünün görevleriyle aynı görevleri gösterir.",
   "help.pages.todo.open": "Görevler'i aç",
   "help.fn.todo.add.title": "Görev ekleme",
   "help.fn.todo.add.body":
@@ -303,7 +303,7 @@ export const strings = {
     "To Do'ya bağlan'a bas ve açılan pencerede izin ver; olmazsa izin için BT onayı gerekebilir. “Şu an ulaşılamıyor” kartında Tekrar dene'ye bas; sürerse karttaki teknik ayrıntı satırını BT'ye ilet.",
   "help.faq.q51": "Listeyi ya da görevi silersem ne olur?",
   "help.faq.a51":
-    "İkisi de Microsoft To Do'dan kalıcı silinir ve geri alınamaz; onay kutusu neyin gideceğini yazar (listede içindeki görevler de gider). Silme yalnız kendi listende ve görevin panelinde var. Anasayfa'daki × görevi silmez, yalnız bugünden çıkarır.",
+    "İkisi de Microsoft To Do'dan kalıcı silinir ve geri alınamaz; onay kutusu neyin gideceğini yazar (listede içindeki görevler de gider). Silme yalnız kendi listende ve görevin panelinde var. Ana sayfadaki × görevi silmez, yalnız bugünden çıkarır.",
   "help.pages.chat.title": "Sohbet",
   "help.pages.chat.what":
     "Asistana yazarak ya da hazır sorularla iş yaptırırsın; yan panel, sayfanı kaybetmeden aynı sohbeti yanında açar.",
@@ -313,7 +313,7 @@ export const strings = {
     "Header'ın sağ ucundaki TYRO küresi sohbeti sayfanın yanında açar; kenar çubuğundaki Chat ve Yeni sohbet tam sayfada açar. Panelde Tam ekranda aç, genişlik tutamağı ve Paneli kapat var; Esc kapatır. Yanıt akarken sayfa değiştirsen kesilmez.",
   "help.fn.chat.assistant.title": "Asistan seçme",
   "help.fn.chat.assistant.body":
-    "Yazı alanının altındaki asistan hapından asistanı seç; kilitli asistan soluktur ve seçilemez. Hiç açık asistanın yoksa ekranda Henüz açabileceğin bir asistan yok kartı çıkar; erişimi Anasayfa'daki kartından istersin.",
+    "Yazı alanının altındaki asistan hapından asistanı seç; kilitli asistan soluktur ve seçilemez. Hiç açık asistanın yoksa ekranda Henüz açabileceğin bir asistan yok kartı çıkar; erişimi Ana sayfadaki kartından istersin.",
   "help.fn.chat.starters.title": "Hazır sorular",
   "help.fn.chat.starters.body":
     "Boş sohbetteki Favoriler ve konu sekmelerinin hazır soruları gönderilmez, yazı alanına düşer; ilk [köşeli] alan seçili gelir, Tab alanlar arasında gezer. İzin talebi, Masraf oluştur ve Avans talebi tarih, tür ve tutarı cümlenin içinden seçtirir.",
@@ -343,7 +343,7 @@ export const strings = {
     "Posta, takvim, dünya saati, özel günler, arama ve komut paleti, sohbet paneli ve kullanıcı menüsü: sayfadan sayfaya seninle gelen araçlar.",
   "help.fn.header.notch.title": "Posta, Takvim ve yapışkan notlar nerede",
   "help.fn.header.notch.body":
-    "Sohbet paneli kapalıyken sağ kenardaki çentikte (küçük ekranda header'ın altındaki sekmede) durur; tutamakla daraltıp açarsın. Çentik Anasayfa, Keşfet ve Chat'te açık, öteki sayfalarda kapalı başlar. Üç yuvasına Posta, Takvim, Saatler ya da radyo, hava gibi widget'ları \"Anasayfayı düzenle\" › \"Çentiği düzenle\"den koyarsın (Profilim › Görünüm'de de var).",
+    "Sohbet paneli kapalıyken sağ kenardaki çentikte (küçük ekranda header'ın altındaki sekmede) durur; tutamakla daraltıp açarsın. Çentik Ana sayfa, Keşfet ve Chat'te açık, öteki sayfalarda kapalı başlar. Üç yuvasına Posta, Takvim, Saatler ya da radyo, hava gibi widget'ları \"Ana sayfayı düzenle\" › \"Çentiği düzenle\"den koyarsın (Profilim › Görünüm'de de var).",
   "help.fn.header.mail.title": "Posta",
   "help.fn.header.mail.body":
     "Posta bugünkü okunmamış sayısını gösterir ve son 12 postayı listeler. Satıra basınca okuma penceresi açılır; üstüne gelince TYRO ile Yanıtla taslağı asistana hazırlatır (göndermez). Yeni posta Outlook web'i yeni sekmede açar.",
@@ -364,7 +364,7 @@ export const strings = {
     "Kenar çubuğunun altındaki avatar düğmesinin menüsünde Profil, Yardım, Tema (Açık · Koyu), Renk paleti, Dil, Yenilikler ve Çıkış yap var; yöneticide Güvenlik de. Aynı ayarlar Profilim › Görünüm'de de.",
   "help.faq.q33": "Takvimime ya da postama header'dan neden ulaşamıyorum?",
   "help.faq.a33":
-    "Posta, Takvim ve Saatler sohbet paneli kapalıyken sağ kenardaki çentikte durur; telefonda header'ın altındaki küçük sekmeye dokun. Anasayfa'da çentik varsayılan kapalıdır: tutamağa (Çentiği aç) bas. Sohbet paneli açıkken üçü header'a döner.",
+    "Posta, Takvim ve Saatler sohbet paneli kapalıyken sağ kenardaki çentikte durur; telefonda header'ın altındaki küçük sekmeye dokun. Ana sayfada çentik varsayılan kapalıdır: tutamağa (Çentiği aç) bas. Sohbet paneli açıkken üçü header'a döner.",
   "help.faq.q34": "Ctrl/⌘+K ve üstteki arama ne arıyor?",
   "help.faq.a34":
     "Rehberdeki kişileri, ofisleri, sayfaları (Self Servis › İzinler gibi alt yerler dahil), Yardım cevaplarını ve dosya adlarını; hızlı eylemler de orada. Posta ve takvim içeriğini aramaz: toplantı için Takvim'deki Takvimde ara. Uyan bir şey yoksa son satır soruyu TYRO'ya sorar.",
@@ -388,7 +388,7 @@ export const strings = {
     "Tek sayfaya bağlı olmayanlar: uygulamayı kurma, oturum süresi, diller, verinin nerede durduğu ve kenar çubuğu.",
   "help.fn.general.install.title": "Uygulamayı kurma",
   "help.fn.general.install.body":
-    "Kullanıcı menüsündeki TYRO'yu yükle (tarayıcı kurulum verdiğinde görünür; Yardım › Destek kişileri'nde de var) TYRO'yu bilgisayara ya da ana ekrana ekler, uygulama kendi penceresinde açılır. Anasayfa'nın yardım kartı da bir kez önerir. iPhone ve iPad'de satır Safari'nin tarifini açar: Paylaş › Ana Ekrana Ekle.",
+    "Kullanıcı menüsündeki TYRO'yu yükle (tarayıcı kurulum verdiğinde görünür; Yardım › Destek kişileri'nde de var) TYRO'yu bilgisayara ya da ana ekrana ekler, uygulama kendi penceresinde açılır. Ana sayfanın yardım kartı da bir kez önerir. iPhone ve iPad'de satır Safari'nin tarifini açar: Paylaş › Ana Ekrana Ekle.",
   "help.fn.general.session.title": "Oturum süresi",
   "help.fn.general.session.body":
     "Oturumun süresi dolunca header'ın altında uyarı çıkar; Yeniden giriş yap'a bas. Microsoft oturumun yaşıyorsa şifresiz aynı sayfaya dönersin, yoksa giriş ekranı gelir.",
@@ -400,7 +400,7 @@ export const strings = {
     "Katalog, yetki listeleri ve erişim talepleri Dataverse'te durur (herkes aynısını görür); posta, takvim, dosyalar ve To Do canlı okunur, yalnız bellekte kalır ve çıkışta silinir; tema, palet, dil, favoriler ve düzenler yalnız bu tarayıcıdadır. Dökümü Profilim › Bu tarayıcı'da.",
   "help.fn.general.sidebar.title": "Kenar çubuğu",
   "help.fn.general.sidebar.body":
-    "Yeni sohbet, çalışma alanı sayfaları (Anasayfa, Self Servis, Keşfet, Görevler, Chat), favoriler ve uygulamalar; en altta kullanıcı menüsü. Yan paneli aç/kapat düğmesi ya da Ctrl/⌘+B daraltır; telefonda çekmece olarak açılır ve bir satıra basınca kapanır.",
+    "Yeni sohbet, çalışma alanı sayfaları (Ana sayfa, Self Servis, Keşfet, Görevler, Chat), favoriler ve uygulamalar; en altta kullanıcı menüsü. Yan paneli aç/kapat düğmesi ya da Ctrl/⌘+B daraltır; telefonda çekmece olarak açılır ve bir satıra basınca kapanır.",
   "help.faq.q41": "iPhone'da uygulamayı nasıl kurarım, bildirim neden gelmiyor?",
   "help.faq.a41":
     "Safari'de Paylaş › Ana Ekrana Ekle'yi kullan. iPhone ve iPad'de bildirimler yalnız ana ekrandan açılan uygulamada çalışır; bildirim izni de cihaz başınadır, bu yüzden telefonda ayrıca vermen gerekir (Profilim › Bildirimler).",
@@ -453,7 +453,7 @@ export const strings = {
     "Özel logo Dataverse'e yazılmaz; yalnız yükleyenin tarayıcısında görünür. Herkese görünen, formdaki İkon seçimidir.",
   "help.pages.widgets.title": "Pano",
   "help.pages.widgets.what":
-    "Anasayfa'nın deneme kopyası: yeni kartları önce burada dener, düzeni kendin kurarsın. Menüde yok, /widgets adresiyle açılır; yalnız uygulama yöneticilerine açıktır.",
+    "Ana sayfanın deneme kopyası: yeni kartları önce burada dener, düzeni kendin kurarsın. Menüde yok, /widgets adresiyle açılır; yalnız uygulama yöneticilerine açıktır.",
   "help.pages.widgets.open": "Pano'yu aç",
   "help.pages.plan.title": "Planlama",
   "help.pages.plan.what":

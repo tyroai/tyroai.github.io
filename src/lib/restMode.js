@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from "react"
 
-export const IDLE_MS = 60_000
+export const IDLE_MS = 25_000
 const CHECK_MS = 5_000
 const INPUT = ["pointermove", "pointerdown", "keydown", "wheel", "touchstart"]
 

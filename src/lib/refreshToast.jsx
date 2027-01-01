@@ -2,7 +2,14 @@ import { toast } from "sonner"
 import { DataRefreshToast } from "@/components/common/DataRefreshToast"
 import { placeToastStack } from "@/lib/toastAvoid"
 
-const OPTS = { position: "bottom-right", unstyled: true, duration: Infinity }
+const dar = () => typeof window !== "undefined" && window.matchMedia("(max-width: 767.98px)").matches
+const OPTS = {
+  get position() {
+    return dar() ? "bottom-center" : "top-center"
+  },
+  unstyled: true,
+  duration: Infinity,
+}
 
 export const RESULT_DURATION = { success: 5000, info: 5000, warning: 7000, error: 9000 }
 export const ASK_DURATION = 60000

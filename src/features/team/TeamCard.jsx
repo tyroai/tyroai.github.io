@@ -95,7 +95,7 @@ export function TeamCard({ member, index, isDark }) {
             >
               {member.name}
             </h2>
-            <p className="mt-0.5 bg-gradient-to-r from-brand-from via-brand-via to-brand-to bg-clip-text text-[0.875rem] font-semibold text-transparent">
+            <p className="mt-0.5 bg-gradient-to-r from-brand-from via-brand-via to-brand-to dark:from-white dark:via-[#ded3ff] dark:to-[#b79cff] bg-clip-text text-[0.875rem] font-semibold text-transparent">
               {t(`team.member.${member.id}.role`)}
             </p>
             {company && (

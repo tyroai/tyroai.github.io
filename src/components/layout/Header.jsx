@@ -25,6 +25,7 @@ import { FocusTimerGate } from "@/features/widgets/focustimer/FocusTimerGate"
 import { useHeaderWidgets } from "./headerWidgets/headerStore"
 import { useLocale } from "@/hooks/useLocale"
 import { useIsMobile } from "@/hooks/use-mobile"
+import { usePageTitle } from "@/hooks/usePageTitle"
 
 function PremiumSidebarTrigger() {
   const { toggleSidebar } = useSidebar()
@@ -70,6 +71,7 @@ export function Header({ activeId = "myspace", onOpenSearch, onToggleDock, dockO
   const { t } = useLocale()
   const isMobile = useIsMobile()
   const pageLabelKey = PAGE_LABEL_KEY[activeId] ?? "nav.myspace"
+  usePageTitle(t(pageLabelKey))
   const [free, setFree] = useState(null)
   const radioInTray = useHeaderWidgets().items.includes("radio")
 

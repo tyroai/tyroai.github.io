@@ -77,7 +77,7 @@ export function useHelloChat(story, brief, offer) {
     const ready = calReady && !brief.loading
     const all = situations({
       now,
-      weekend: now.getDay() === 0 || now.getDay() === 6,
+      weekend: false,
       meeting,
       day: !!day,
       dayKey: day ? (insight?.id ?? null) : null,

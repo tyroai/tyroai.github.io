@@ -1,0 +1,9 @@
+/* Klavye odağı. Halka gölgeyle çizilirken kendi gölgesi olan düğmelerde (cam yüzeyler, sohbet, Katıl, Hazırlan)
+   altta kalıp hiç görünmüyordu. Çerçeveyle çizilir: her düğmede aynı yerde, tyro-ui'deki ile aynı ölçüde. */
+:is(button, a, summary, [role="button"], [role="tab"], [role="switch"], [role="option"])[class*="focus-visible:ring"]:focus-visible,
+:is(.nc-glass, .scn-edit, .mt-att, .mt-btn-glass):focus-visible {
+  --tw-ring-shadow: 0 0 transparent;
+  --tw-ring-offset-shadow: 0 0 transparent;
+  outline: 2px solid var(--brand-ink, var(--brand));
+  outline-offset: 2px;
+}

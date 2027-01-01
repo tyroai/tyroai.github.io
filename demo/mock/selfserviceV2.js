@@ -21,7 +21,7 @@ import {
 } from "./selfservice.js"
 
 const DRAFT = { status: 200000000, statusLabel: "Not submitted" }
-const SENT = { status: 200000001, statusLabel: "Pending approval" }
+const SENT = { status: 200000001, statusLabel: "Onay bekliyor" }
 const ABROAD = 200000000
 const CASH = 200000001
 const DAY_MS = 86_400_000

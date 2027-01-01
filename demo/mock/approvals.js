@@ -232,7 +232,7 @@ export function recordFlow(kind, label, at, sentAt = null) {
   if (/not submitted/.test(s)) return { rows: [], waiting: [] }
   const now = Date.now()
   // Kaydın günü ileride olabilir (izin): gönderim bugünden önce kalır.
-  const pending = /first manager|pending|submitted/.test(s)
+  const pending = /first manager|pending|submitted|bekliyor/.test(s)
   const twoDaysAgo = addDays(startOfDay(), -2).getTime() + 10 * HOUR
   const recent = Math.max(at, twoDaysAgo)
   const waitingSince = recent <= now ? recent : kind === "leave" ? twoDaysAgo : now - 2 * HOUR

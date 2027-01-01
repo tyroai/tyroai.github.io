@@ -1,4 +1,6 @@
 // Demo kullanıcısı: her veri setinde AYNI kişi. Tamamen kurgusaldır.
+import { GROUP_COMPANIES } from "./fictional.mjs"
+
 export const TENANT_ID = "6f2b8c1d-3a4e-4f5b-8c9d-0e1f2a3b4c5d"
 
 export const PERSONA = {
@@ -13,7 +15,7 @@ export const PERSONA = {
   jobTitleEn: "Sales Manager",
   department: "Satış",
   // ERP şirket kısa adlarıyla eşleşir (data/companyShortNames.js)
-  companyName: "TYRO TECH YAZILIM DANIŞMANLIK HİZMETLERİ TİCARET ANONİM ŞİRKETİ",
+  companyName: GROUP_COMPANIES.TYTC,
   officeLocation: "İstanbul · Maslak",
   mobilePhone: "+90 555 010 20 30",
   businessPhones: ["+90 212 010 20 30"],

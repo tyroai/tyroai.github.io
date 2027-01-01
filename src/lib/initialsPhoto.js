@@ -64,5 +64,5 @@ function blobToDataUrl(blob) {
 export async function photoFromBlob(blob) {
   const dataUrl = await blobToDataUrl(blob)
   if (!dataUrl) return null
-  return (await looksLikeInitials(dataUrl)) ? null : dataUrl
+  return blob.type !== "image/svg+xml" && (await looksLikeInitials(dataUrl)) ? null : dataUrl
 }

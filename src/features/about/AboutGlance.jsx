@@ -18,7 +18,7 @@ export function AboutGlance({ isDark }) {
       role: t(`about.role.${c.role}`),
       icon: COMPANY_ICONS[c.id],
     })),
-    { id: "tyro", name: "TYRO", role: t("about.role.product") },
+    { id: "product", name: "tyro ai", role: t("about.role.product") },
   ]
   return (
     <motion.nav

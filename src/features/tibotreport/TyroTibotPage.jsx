@@ -5,7 +5,7 @@ import { PageShell } from "@/components/layout/PageShell"
 import { useLocale } from "@/hooks/useLocale"
 import { LoadStage } from "./load/LoadStage"
 import { Report } from "./Report"
-import { APP } from "./sections"
+import { APP_NAME } from "./sections"
 import { useTibotReport } from "./useTibotReport"
 import "./stage.css"
 import "./cards.css"
@@ -35,7 +35,7 @@ export function TyroTibotPage() {
             ) : (
               opened && (
                 <>
-                  <PageHeading eyebrow={t("tibotReport.eyebrow")} title={APP} />
+                  <PageHeading eyebrow={t("tibotReport.eyebrow")} title={APP_NAME} />
                   <LoadStage
                     jobs={jobs}
                     done={doc !== null}

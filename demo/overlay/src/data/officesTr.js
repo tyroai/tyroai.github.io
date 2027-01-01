@@ -1,55 +1,27 @@
-/** Türkiye'deki ofisler ve tesisler — KURGUSAL (alanlar `data/offices.js`te). */
-export const OFFICES_TR = [
-  {
-    id: "maslak",
-    kind: "hq",
-    name: "Maslak",
-    company: "TYRO Tech Yazılım Danışmanlık A.Ş.",
-    address: "Demo Plaza, Maslak Mah., 34398 Sarıyer/İstanbul",
-    city: "istanbul",
-    phone: "+90 212 010 01 00",
-    geo: [41.1085, 29.0185],
+/**
+ * Türkiye'deki ofisler ve tesisler: adres, santral ve yer ortak dünyadan (packages/tyro-world/src/offices.js), yani
+ * imzadaki ve kartvizittekiyle aynı. Burada yalnız arama sözcükleri eklenir (alanlar `data/offices.js`te).
+ */
+import { company } from "@tyro/world/companies.js"
+import { OFFICES } from "@tyro/world/offices.js"
+
+const CITY = { İstanbul: "istanbul", Kocaeli: "kocaeli", Kayseri: "kayseri", Düzce: "duzce", İzmir: "izmir", Ankara: "ankara", Manisa: "manisa", Bursa: "bursa", Antalya: "antalya", Samsun: "samsun", Gaziantep: "gaziantep", Adana: "adana" }
+const WORDS = {
+  maslak: "merkez ofis genel merkez genel müdürlük head office hq sarıyer",
+  gebze: "fabrika boya osb", korfez: "depo liman lojistik", kayseri: "fabrika yapı kimyasalları osb", duzce: "fabrika yalıtım osb",
+  alsancak: "denizcilik dış ticaret konak", sogutozu: "enerji çankaya", manisa: "fabrika üretim osb", antep: "depo dağıtım lojistik",
+}
+const cities = OFFICES.map((o) => o.city)
+
+export const OFFICES_TR = OFFICES.map((o) => {
+  const tek = cities.filter((c) => c === o.city).length === 1
+  return {
+    ...o,
+    company: company(o.company).name,
+    city: CITY[o.city],
     approx: true,
-    terms: "merkez ofis genel merkez genel müdürlük head office hq sarıyer maslak",
-    match: ["maslak", "genel mudurluk", "merkez ofis", "head office"],
-  },
-  {
-    id: "ankara",
-    kind: "office",
-    name: "Ankara Ofisi",
-    company: "TYRO Tech Yazılım Danışmanlık A.Ş.",
-    address: "Demo İş Merkezi, Çankaya/Ankara",
-    city: "ankara",
-    phone: "+90 312 010 01 10",
-    geo: [39.9208, 32.8541],
-    approx: true,
-    terms: "çankaya ankara",
-    match: ["ankara"],
-  },
-  {
-    id: "izmir",
-    kind: "office",
-    name: "İzmir Ofisi",
-    company: "TYRO Perakende Gıda A.Ş.",
-    address: "Demo Kule, Konak/İzmir",
-    city: "izmir",
-    phone: "+90 232 010 01 20",
-    geo: [38.4237, 27.1428],
-    approx: true,
-    terms: "konak izmir",
-    match: ["izmir"],
-  },
-  {
-    id: "gaziantep-dagitim",
-    kind: "facility",
-    name: "Gaziantep Dağıtım Merkezi",
-    company: "TYRO Lojistik ve Depolama A.Ş.",
-    address: "Demo Lojistik Sitesi, Şehitkamil/Gaziantep",
-    city: "gaziantep",
-    phone: "+90 342 010 01 30",
-    geo: [37.0662, 37.3833],
-    approx: true,
-    terms: "depo dağıtım lojistik gaziantep",
-    match: ["gaziantep"],
-  },
-]
+    terms: `${o.name} ${o.city} ${WORDS[o.id] ?? ""}`,
+    // Kişinin "İstanbul · Maslak" satırı bu sözcüklerle ofise bağlanır
+    match: [o.name, ...(tek ? [o.city] : []), ...(o.kind === "hq" ? ["genel müdürlük", "merkez ofis"] : [])],
+  }
+})

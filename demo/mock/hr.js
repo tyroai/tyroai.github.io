@@ -225,12 +225,12 @@ export function expenses(now = new Date()) {
       ]),
     ],
     headers: [
-      header("HRMS-062187", -96, 200000003, "Approved", "Dubai bayi toplantısı"),
-      header("HRMS-062256", -58, 200000003, "Approved", "İzmir müşteri eğitimi"),
-      header("HRMS-062301", -33, 200000003, "Approved", "Ankara bayi ziyareti"),
-      header("HRMS-062318", -22, 200000004, "Processed for payment", "Sektör fuarı"),
-      header("HRMS-062338", -14, 200000005, "Returned", "Bursa ekip çalışması"),
-      header("HRMS-062344", -8, 200000001, "Pending approval", "Kanal ortağı görüşmeleri"),
+      header("HRMS-062187", -96, 200000003, "Onaylandı", "Dubai bayi toplantısı"),
+      header("HRMS-062256", -58, 200000003, "Onaylandı", "İzmir müşteri eğitimi"),
+      header("HRMS-062301", -33, 200000003, "Onaylandı", "Ankara bayi ziyareti"),
+      header("HRMS-062318", -22, 200000004, "Ödeme için işlendi", "Sektör fuarı"),
+      header("HRMS-062338", -14, 200000005, "İade edildi", "Bursa ekip çalışması"),
+      header("HRMS-062344", -8, 200000001, "Onay bekliyor", "Kanal ortağı görüşmeleri"),
     ],
   }
 }
@@ -250,10 +250,47 @@ export function advances(now = new Date()) {
     mserp_targetcompanyid: "TYTC",
   })
   return [
-    adv("AVN-000412", -41, "Müşteri Ziyareti", "Ankara", 5000, "Bayi toplantıları için harcırah avansı", 200000004, "Processed for payment"),
-    adv("AVN-000398", -75, "Fuar", "İzmir", 8000, "Sektör fuarı katılım avansı", 200000004, "Processed for payment"),
-    adv("AVN-000431", -6, "Müşteri Ziyareti", "Bursa", 3500, "Bölge ziyaretleri için avans", 200000001, "Pending approval"),
+    adv("AVN-000412", -41, "Müşteri Ziyareti", "Ankara", 5000, "Bayi toplantıları için harcırah avansı", 200000004, "Ödeme için işlendi"),
+    adv("AVN-000398", -75, "Fuar", "İzmir", 8000, "Sektör fuarı katılım avansı", 200000004, "Ödeme için işlendi"),
+    adv("AVN-000431", -6, "Müşteri Ziyareti", "Bursa", 3500, "Bölge ziyaretleri için avans", 200000001, "Onay bekliyor"),
   ]
+}
+
+const cast = (name) => EVERYONE.find((p) => p.displayName === name)
+const SPOTS = [
+  // [kişi, doğum günü kaç gün sonra | null, kıdem günü kaç gün sonra | null]; yıl ortak kadrodan
+  [REPORTS[0], 0, null], // bugün doğum günü (bildirim paneli, Kutla)
+  [COLLEAGUES[0], 3, 3],
+  [COLLEAGUES[4], null, 4],
+  [COLLEAGUES[5], 6, null],
+  [COLLEAGUES[1], 9, null],
+  [REPORTS[3], null, 0], // bugün iş yıl dönümü
+  [REPORTS[4], 12, null],
+  [COLLEAGUES[3], null, 2],
+  [MANAGER, null, 7],
+  [cast("Tuna Erdoğan"), 2, null],
+  [cast("Melis Sarıçam"), null, 5],
+  [cast("Pelin Kocabaş"), 5, null],
+  [cast("Barış Taşkın"), null, 8],
+  [cast("Seda Önal"), 8, null],
+  [cast("Cansu Bilgin"), null, 11],
+  [cast("Yiğit Kaplan"), 10, null],
+  [cast("Neslihan Duran"), 13, 12],
+  [cast("Alper Güler"), null, 6],
+  [cast("Tolga Ergin"), 4, null],
+  [cast("Cem Sönmez"), null, 1],
+  [cast("Defne Aras"), 7, null],
+]
+/** Kişinin işe girdiği gün: yıl (ve kutlama penceresinde değilse ay) ortak kadrodan. Graph ve İK aynı tarihi verir. */
+export function hiredOn(p, now = new Date()) {
+  const spot = SPOTS.find(([x, , soon]) => x.id === p.id && soon != null)
+  const [y, m] = p.since.split("-")
+  if (spot) return `${Math.min(+y, now.getFullYear() - 1)}-${ymd(addDays(startOfDay(now), spot[2])).slice(5)}`
+  const ay = now.getMonth() + 1
+  const gun = String(3 + (p.displayName.length * 7) % 24).padStart(2, "0")
+  // Pencerede olmayanın ayı bu aya ya da sonrakine denk geliyorsa geriye çekilir: kutlama listesi dolup taşmasın
+  const uzak = [ay, (ay % 12) + 1].includes(+m) ? ((+m + 8) % 12) + 1 : +m
+  return `${y}-${String(uzak).padStart(2, "0")}-${gun}`
 }
 
 /**
@@ -263,39 +300,15 @@ export function advances(now = new Date()) {
 export function roster(now = new Date()) {
   const today = startOfDay(now)
   const year = today.getFullYear()
-  const cast = (name) => EVERYONE.find((p) => p.displayName === name)
-  const spots = [
-    // [kişi, doğum günü kaç gün sonra | null, kıdem günü: [kaç gün sonra, kaç yıl] | null]
-    [REPORTS[0], 0, null], // bugün doğum günü (bildirim paneli, Kutla)
-    [COLLEAGUES[0], 3, [3, 6]],
-    [COLLEAGUES[4], null, [4, 3]],
-    [COLLEAGUES[5], 6, null],
-    [COLLEAGUES[1], 9, null],
-    [REPORTS[3], null, [0, 5]], // bugün iş yıl dönümü
-    [REPORTS[4], 12, null],
-    [COLLEAGUES[3], null, [2, 0]], // yeni katılan
-    [MANAGER, null, [7, 9]],
-    [cast("Tuna Erdoğan"), 2, null],
-    [cast("Melis Sarıçam"), null, [5, 2]],
-    [cast("Pelin Kocabaş"), 5, null],
-    [cast("Barış Taşkın"), null, [8, 4]],
-    [cast("Seda Önal"), 8, null],
-    [cast("Cansu Bilgin"), null, [11, 1]],
-    [cast("Yiğit Kaplan"), 10, null],
-    [cast("Neslihan Duran"), 13, [12, 7]],
-    [cast("Alper Güler"), null, [6, 8]],
-    [cast("Tolga Ergin"), 4, null],
-    [cast("Cem Sönmez"), null, [1, 0]], // yeni katılan
-    [cast("Defne Aras"), 7, null],
-  ]
+  const spots = SPOTS
   const rnd = seeded("roster")
-  const rows = spots.map(([p, bd, sen]) => {
+  const rows = spots.map(([p, bd]) => {
     const born = 1979 + Math.floor(rnd() * 18)
     const row = {
       mserp_name: allCaps(p.displayName),
       mserp_mail: p.mail,
       mserp_personnelnumber: pnOf(p),
-      mserp_companyinfodataarea: "TYTC",
+      mserp_companyinfodataarea: p.companyId,
       mserp_companyname: p.companyName,
       mserp_positiondescription: p.jobTitle,
     }
@@ -306,14 +319,7 @@ export function roster(now = new Date()) {
       const d = addDays(today, 30 + Math.floor(rnd() * 200))
       row.mserp_birthdate = `${born}-${ymd(d).slice(5)}T00:00:00Z`
     }
-    if (sen) {
-      const [off, years] = sen
-      const d = addDays(today, off)
-      row.mserp_senioritydate = `${year - years}-${ymd(d).slice(5)}T00:00:00Z`
-    } else {
-      const d = addDays(today, 60 + Math.floor(rnd() * 200))
-      row.mserp_senioritydate = `${year - 2 - Math.floor(rnd() * 8)}-${ymd(d).slice(5)}T00:00:00Z`
-    }
+    row.mserp_senioritydate = `${hiredOn(p, now)}T00:00:00Z`
     return row
   })
   // Kendi kaydım da listede (şirket bilgisi aramaları için); doğum günü pencerenin dışında.
@@ -326,7 +332,7 @@ export function roster(now = new Date()) {
     mserp_companyname: PERSONA.companyName,
     mserp_positiondescription: PERSONA.jobTitle,
     mserp_birthdate: `1989-${ymd(meDate).slice(5)}T00:00:00Z`,
-    mserp_senioritydate: `${year - 4}-03-14T00:00:00Z`,
+    mserp_senioritydate: `${hiredOn(EVERYONE[0], now)}T00:00:00Z`,
   })
   return rows
 }

@@ -16,7 +16,7 @@ export function safeAttachmentUrl(url: unknown): string | null {
     const u = new URL(url)
     const host = u.hostname.toLowerCase()
     if (u.protocol !== "https:") return null
-    return host.endsWith(".4me.com") || host.endsWith(".xurrent.com") ? u.href : null
+    return host.endsWith(".desk.example") || host.endsWith(".ticket.example") ? u.href : null
   } catch {
     return null
   }

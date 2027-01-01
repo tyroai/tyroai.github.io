@@ -1,4 +1,4 @@
-// ANA veri seti — karma, genel B2B satış çalışma alanı. TYRO Tech'in kurumsal yazılım ve yapay zekâ
+// ANA veri seti: karma, genel B2B satış çalışma alanı. TYRO Tech'in kurumsal yazılım ve yapay zekâ
 // çözümlerini farklı sektörlerdeki müşterilere sattığı bir satış yöneticisi haftası.
 // Tüm kişi, firma ve rakamlar KURGUSALDIR. Sektör setleri bu dosyayı şablon alır.
 import { defineDataset } from "../define.js"
@@ -47,14 +47,6 @@ export default defineDataset({
   // ───────────── katalog ─────────────
   salesAgentDescription: "Satış hedefi, fırsat ve müşteri sorularını yanıtlar; haftalık özet hazırlar.",
   apps: [
-    { name: "tyroForecast", type: "ai", description: "Satış tahmini ve fırsat olasılıkları.", icon: "AnalyticsUpIcon" },
-    { name: "tyroSign", type: "ai", description: "Teklif ve sözleşmeler için e-imza akışı.", icon: "SignatureIcon" },
-    { name: "tyroPricing", type: "ai", description: "Fiyat ve iskonto simülasyonu.", icon: "Analytics01Icon" },
-    { name: "tyroInsight", type: "ai", description: "Müşteri içgörüleri ve hesap özetleri.", icon: "Telescope02Icon" },
-    { name: "tyroOffer", type: "ai", description: "Teklif ve sunum taslaklarını müşteri geçmişinden otomatik hazırlar.", icon: "DocumentValidationIcon" },
-    { name: "tyroVoice", type: "ai", description: "Müşteri görüşmelerinden özet, karar ve aksiyon maddeleri çıkarır.", icon: "AiBrain02Icon" },
-    { name: "tyroRadar", type: "ai", description: "Rakip hamlelerini ve pazar sinyallerini izler, satış ekibini uyarır.", icon: "ArtificialIntelligenceIcon" },
-    { name: "tyroRenew", type: "ai", description: "Yenileme riskini ve müşteri sağlık skorunu erken uyarıyla gösterir.", icon: "ChartHistogramIcon" },
     { name: "CRM", type: "business", description: "Müşteri ve fırsat kayıtları", url: "#", icon: "Target02Icon" },
     { name: "Teklif Portalı", type: "business", description: "Teklif şablonları, onay durumu ve sürüm geçmişi", url: "#", icon: "AddInvoiceIcon" },
     { name: "Sözleşme Arşivi", type: "business", description: "İmzalı sözleşmeler ve yenileme tarihleri", url: "#", icon: "DocumentValidationIcon" },
@@ -62,7 +54,7 @@ export default defineDataset({
     { name: "Sipariş Yönetimi", type: "business", description: "Sipariş, lisans aktivasyonu ve teslimat durumu", url: "#", icon: "Package01Icon" },
   ],
 
-  weather: { now: "partlycloudy", base: 16, amp: 5 },
+  weather: { now: "partlycloudy", diff: 0, amp: 5 },
   market: { rates: { USD: 44.2, EUR: 51.3, GBP: 58.1, CHF: 54.7 }, bist: 11340 },
 
   // ───────────── takvim ─────────────
@@ -99,19 +91,19 @@ export default defineDataset({
       with: ["Zeynep Acar", "Kaan Özdemir", "Derya Çelik", "Onur Polat"],
       body: "Açık fırsatların aşama, olasılık ve kapanış tarihi kontrolü. Riskli fırsatlar için aksiyon belirlenir.",
     },
-    { title: `${M} — teklif sunumu`, day: 0, time: "14:00", minutes: 90, where: "Microsoft Teams", organizer: "Ömer Gümüş", with: [`Hakan Öz (${M})`, "Zeynep Acar", "Deniz Arslan"], body: "Satın alma otomasyonu teklifinin son sunumu. Fiyat ve devreye alma takvimi konuşulacak." },
-    { title: `${AL} — sözleşme müzakeresi`, day: 1, time: "10:30", minutes: 60, where: "Maslak · Toplantı Odası 2", organizer: "Ömer Gümüş", with: [`Selma Arıkan (${AL})`, "Zeynep Acar", "Can Yıldız"], body: "Filo takip platformu sözleşmesinin ödeme ve SLA maddeleri." },
+    { title: `${M} · teklif sunumu`, day: 0, time: "14:00", minutes: 90, where: "Microsoft Teams", organizer: "Ömer Gümüş", with: [`Hakan Öz (${M})`, "Zeynep Acar", "Deniz Arslan"], body: "Satın alma otomasyonu teklifinin son sunumu. Fiyat ve devreye alma takvimi konuşulacak." },
+    { title: `${AL} · sözleşme müzakeresi`, day: 1, time: "10:30", minutes: 60, where: "Maslak · Toplantı Odası 2", organizer: "Ömer Gümüş", with: [`Selma Arıkan (${AL})`, "Zeynep Acar", "Can Yıldız"], body: "Filo takip platformu sözleşmesinin ödeme ve SLA maddeleri." },
     { title: "Q4 hedef değerlendirme", day: 2, time: "15:00", minutes: 60, where: "Maslak · Toplantı Odası 1", organizer: "Selin Aydın", with: ["Ömer Gümüş", "Can Yıldız", "Emre Şahin"], body: "Çeyrek sonu hedef gerçekleşme ve son altı haftanın aksiyon planı." },
     { title: "Strateji çalıştayı (davet)", day: 3, time: "13:30", minutes: 120, where: "Microsoft Teams", organizer: "Selin Aydın", status: "notResponded", with: ["Ömer Gümüş", "Mert Aksoy", "Emre Şahin", "Deniz Arslan"], body: "2027 satış stratejisi çalıştayı. Katılımınızı bekliyoruz." },
-    { title: `${ET} — ürün demosu`, day: 3, time: "11:00", minutes: 60, where: "Microsoft Teams", organizer: "Ömer Gümüş", with: [`Murat Kılınç (${ET})`, "Deniz Arslan", "Elif Kaya"], body: "Üretim planlama modülü canlı demo." },
+    { title: `${ET} · ürün demosu`, day: 3, time: "11:00", minutes: 60, where: "Microsoft Teams", organizer: "Ömer Gümüş", with: [`Murat Kılınç (${ET})`, "Deniz Arslan", "Elif Kaya"], body: "Üretim planlama modülü canlı demo." },
     { title: "Müzakere teknikleri atölyesi", day: 5, time: "10:00", minutes: 180, where: "Maslak · Eğitim Salonu", organizer: "Ayşe Demir", with: ["Ömer Gümüş", "Zeynep Acar", "Kaan Özdemir", "Onur Polat"], body: "TYRO Eğitim: satış ekipleri için müzakere teknikleri atölyesi." },
-    { title: `${KE} — referans görüşmesi`, day: 6, time: "16:00", minutes: 30, where: "Microsoft Teams", organizer: "Ömer Gümüş", with: [`Pelin Yazıcı (${KE})`], body: "Yeni müşteri adayına referans olması için kısa görüşme." },
-    { title: "İzmir bölge ofisi — iş gezisi", day: 10, allDay: true, span: 2, where: "İzmir", organizer: "Ömer Gümüş", with: ["Ömer Gümüş", "Selin Aydın", "Zeynep Acar"], body: "Uçuş: İstanbul → İzmir (sabah). Yeni bölge ofisinde kurulum toplantıları, bölge müşterileriyle yemek ve ofis alanı gezisi." },
-    { title: "Bölge müşteri günü — Ankara", day: 8, allDay: true, where: "Ankara", organizer: "Kaan Özdemir", with: ["Ömer Gümüş", "Kaan Özdemir"], body: "Ankara bölgesi müşteri ziyaretleri." },
+    { title: `${KE} · referans görüşmesi`, day: 6, time: "16:00", minutes: 30, where: "Microsoft Teams", organizer: "Ömer Gümüş", with: [`Pelin Yazıcı (${KE})`], body: "Yeni müşteri adayına referans olması için kısa görüşme." },
+    { title: "İzmir ofisi · iş gezisi", day: 10, allDay: true, span: 2, where: "İzmir", organizer: "Ömer Gümüş", with: ["Ömer Gümüş", "Selin Aydın", "Zeynep Acar"], body: "Uçuş: İstanbul → İzmir (sabah). Yeni katta kurulum toplantıları ve bölge müşterileriyle yemek." },
+    { title: "Bölge müşteri günü · Ankara", day: 8, allDay: true, where: "Ankara", organizer: "Kaan Özdemir", with: ["Ömer Gümüş", "Kaan Özdemir"], body: "Ankara bölgesi müşteri ziyaretleri." },
     // geçmiş
-    { title: `${KE} — başlangıç toplantısı`, day: -1, time: "13:30", minutes: 60, where: "Microsoft Teams", organizer: "Ömer Gümüş", with: [`Pelin Yazıcı (${KE})`, "Zeynep Acar"], body: "Proje başlangıcı ve sorumluluk dağılımı." },
-    { title: `${AP} — pilot kapsamı`, day: -2, time: "11:00", minutes: 45, where: "Microsoft Teams", organizer: "Ömer Gümüş", with: [`Nehir Sarı (${AP})`, "Deniz Arslan"], body: "Mağaza analitiği pilotunun kapsamı ve başarı ölçütleri." },
-    { title: "Ekip 1:1 — Onur Polat", day: -3, time: "15:30", minutes: 30, where: "Maslak · Toplantı Odası 3", organizer: "Ömer Gümüş", with: ["Onur Polat"], body: "Hedef, kanal pipeline'ı ve gelişim planı." },
+    { title: `${KE} · başlangıç toplantısı`, day: -1, time: "13:30", minutes: 60, where: "Microsoft Teams", organizer: "Ömer Gümüş", with: [`Pelin Yazıcı (${KE})`, "Zeynep Acar"], body: "Proje başlangıcı ve sorumluluk dağılımı." },
+    { title: `${AP} · pilot kapsamı`, day: -2, time: "11:00", minutes: 45, where: "Microsoft Teams", organizer: "Ömer Gümüş", with: [`Nehir Sarı (${AP})`, "Deniz Arslan"], body: "Mağaza analitiği pilotunun kapsamı ve başarı ölçütleri." },
+    { title: "Ekip 1:1 · Onur Polat", day: -3, time: "15:30", minutes: 30, where: "Maslak · Toplantı Odası 3", organizer: "Ömer Gümüş", with: ["Onur Polat"], body: "Hedef, kanal pipeline'ı ve gelişim planı." },
 
     // ───── ek tekrarlı toplantılar ─────
     {
@@ -171,24 +163,24 @@ export default defineDataset({
     },
 
     // ───── ek tek seferlik toplantılar: gelecek ─────
-    { title: `${TA} — ödeme planı görüşmesi`, day: 1, time: "15:30", minutes: 45, where: "Microsoft Teams", organizer: "Ömer Gümüş", with: [`Dilek Yaman (${TA})`, "Can Yıldız"], body: "Vadesi geçen 0,64 M₺'lik faturanın iki taksite bölünmesi talebi. Finans tarafından Can Yıldız da katılacak." },
-    { title: `${M} — devreye alma planı çalışması`, day: 2, time: "11:30", minutes: 60, where: "Microsoft Teams", organizer: "Ömer Gümüş", with: [`Hakan Öz (${M})`, "Mert Aksoy", "Zeynep Acar"], body: "Devreye alma süresinin 10 haftadan 8 haftaya çekilmesi için kaynak planı, pilot fabrika sırası ve kritik bağımlılıklar." },
-    { title: `${MM} — yenileme görüşmesi`, day: 3, time: "15:30", minutes: 60, where: "Microsoft Teams", organizer: "Ömer Gümüş", with: [`Barış Tekin (${MM})`, "Gizem Tunç"], body: "Yıllık lisans yenilemesi: kullanım raporu, çok yıllı sözleşme için indirim senaryosu ve destek paketi seçenekleri." },
-    { title: `${KZ} — fiyat müzakeresi`, day: 4, time: "14:30", minutes: 60, where: "Maslak · Toplantı Odası 2", organizer: "Ömer Gümüş", with: [`Ceren Tuncer (${KZ})`, "Zeynep Acar", "Deniz Arslan"], body: "Talep tahmini çözümünde yıllık lisans bedeli ve 36 aylık taahhüt koşulları. Müşteri ilk yıl için ek iyileştirme bekliyor." },
-    { title: "Ekip 1:1 — Zeynep Acar", day: 4, time: "09:45", minutes: 30, where: "Maslak · Toplantı Odası 3", organizer: "Ömer Gümüş", with: ["Zeynep Acar"], body: "Hedefi aşan portföyün korunması, büyük hesaplar ve gelecek yıl için gelişim hedefleri." },
-    { title: `${TY} — RFP sunumu`, day: 5, time: "15:00", minutes: 90, where: "Microsoft Teams", organizer: "Ömer Gümüş", with: [`Aylin Doğan (${TY})`, "Zeynep Acar", "Deniz Arslan"], body: "Satın alma otomasyonu RFP'sinin son sunumu: ERP entegrasyonu, devreye alma yaklaşımı ve fiyat tablosu. Rakip teklifler de değerlendirmede." },
-    { title: `${IA} — yapay zekâ asistanı keşif toplantısı`, day: 6, time: "10:00", minutes: 60, where: "Microsoft Teams", organizer: "Ömer Gümüş", with: [`Serkan Bozkurt (${IA})`, "Elif Kaya", "Deniz Arslan"], body: "Hasta iletişim merkezi için yapay zekâ asistanı pilotu: kapsam, veri güvenliği ve başarı ölçütleri." },
-    { title: "Ekip 1:1 — Derya Çelik", day: 7, time: "16:00", minutes: 30, where: "Maslak · Toplantı Odası 3", organizer: "Ömer Gümüş", with: ["Derya Çelik"], body: "Tahmin raporundaki tutarsızlıklar, CRM veri kalitesi ve rapor otomasyonu çalışması." },
+    { title: `${TA} · ödeme planı görüşmesi`, day: 1, time: "15:30", minutes: 45, where: "Microsoft Teams", organizer: "Ömer Gümüş", with: [`Dilek Yaman (${TA})`, "Can Yıldız"], body: "Vadesi geçen ₺0,64 Mn'luk faturanın iki taksite bölünmesi talebi. Finans tarafından Can Yıldız da katılacak." },
+    { title: `${M} · devreye alma planı çalışması`, day: 2, time: "11:30", minutes: 60, where: "Microsoft Teams", organizer: "Ömer Gümüş", with: [`Hakan Öz (${M})`, "Mert Aksoy", "Zeynep Acar"], body: "Devreye alma süresinin 10 haftadan 8 haftaya çekilmesi için kaynak planı, pilot fabrika sırası ve kritik bağımlılıklar." },
+    { title: `${MM} · yenileme görüşmesi`, day: 3, time: "15:30", minutes: 60, where: "Microsoft Teams", organizer: "Ömer Gümüş", with: [`Barış Tekin (${MM})`, "Gizem Tunç"], body: "Yıllık lisans yenilemesi: kullanım raporu, çok yıllı sözleşme için indirim senaryosu ve destek paketi seçenekleri." },
+    { title: `${KZ} · fiyat müzakeresi`, day: 4, time: "14:30", minutes: 60, where: "Maslak · Toplantı Odası 2", organizer: "Ömer Gümüş", with: [`Ceren Tuncer (${KZ})`, "Zeynep Acar", "Deniz Arslan"], body: "Talep tahmini çözümünde yıllık lisans bedeli ve 36 aylık taahhüt koşulları. Müşteri ilk yıl için ek iyileştirme bekliyor." },
+    { title: "Ekip 1:1 · Zeynep Acar", day: 4, time: "09:45", minutes: 30, where: "Maslak · Toplantı Odası 3", organizer: "Ömer Gümüş", with: ["Zeynep Acar"], body: "Hedefi aşan portföyün korunması, büyük hesaplar ve gelecek yıl için gelişim hedefleri." },
+    { title: `${TY} · RFP sunumu`, day: 5, time: "15:00", minutes: 90, where: "Microsoft Teams", organizer: "Ömer Gümüş", with: [`Aylin Doğan (${TY})`, "Zeynep Acar", "Deniz Arslan"], body: "Satın alma otomasyonu RFP'sinin son sunumu: ERP entegrasyonu, devreye alma yaklaşımı ve fiyat tablosu. Rakip teklifler de değerlendirmede." },
+    { title: `${IA} · yapay zekâ asistanı keşif toplantısı`, day: 6, time: "10:00", minutes: 60, where: "Microsoft Teams", organizer: "Ömer Gümüş", with: [`Serkan Bozkurt (${IA})`, "Elif Kaya", "Deniz Arslan"], body: "Hasta iletişim merkezi için yapay zekâ asistanı pilotu: kapsam, veri güvenliği ve başarı ölçütleri." },
+    { title: "Ekip 1:1 · Derya Çelik", day: 7, time: "16:00", minutes: 30, where: "Maslak · Toplantı Odası 3", organizer: "Ömer Gümüş", with: ["Derya Çelik"], body: "Tahmin raporundaki tutarsızlıklar, CRM veri kalitesi ve rapor otomasyonu çalışması." },
     { title: "Müşteri başarı hikâyesi çekimi (davet)", day: 9, time: "14:00", minutes: 60, where: "Maslak · Toplantı Odası 1", organizer: "Emre Şahin", status: "notResponded", with: ["Ömer Gümüş", "Gizem Tunç", `Pelin Yazıcı (${KE})`], body: "Karadeniz Enerji projesi için kısa video ve yazılı başarı hikâyesi çekimi. Katılımınızı bekliyoruz." },
     { title: "Yıl sonu satış planlama günü", day: 12, allDay: true, where: "Maslak · Eğitim Salonu", organizer: "Selin Aydın", with: ["Ömer Gümüş", "Zeynep Acar", "Kaan Özdemir", "Derya Çelik", "Onur Polat", "Gizem Tunç"], body: "Tüm gün: 2027 hesap planları, bölge dağılımı ve ekip hedeflerinin çalıştayı. Öğle yemeği ofiste." },
     { title: "2027 bütçe ve kota planı", day: 13, time: "10:00", minutes: 90, where: "Maslak · Toplantı Odası 1", organizer: "Selin Aydın", with: ["Ömer Gümüş", "Can Yıldız", "Emre Şahin"], body: "Gelir hedefi, kota dağılımı ve kampanya bütçesinin bir araya getirildiği yıllık planlama oturumu." },
 
     // ───── ek tek seferlik toplantılar: geçmiş ─────
-    { title: `${MM} — memnuniyet görüşmesi`, day: -1, time: "16:00", minutes: 30, where: "Microsoft Teams", organizer: "Gizem Tunç", with: [`Barış Tekin (${MM})`, "Ömer Gümüş"], body: "Yıllık kullanım değerlendirmesi ve destek süreçlerinden memnuniyet. Müşteri yenileme öncesi iki talep iletti." },
-    { title: `${KZ} — teknik değerlendirme`, day: -4, time: "14:00", minutes: 60, where: "Microsoft Teams", organizer: "Deniz Arslan", with: [`Ceren Tuncer (${KZ})`, "Elif Kaya", "Ömer Gümüş"], body: "Talep tahmini modelinin müşteri verisiyle ön sonuçları ve entegrasyon gereksinimleri." },
-    { title: `${VG} — çeyrek değerlendirmesi`, day: -5, time: "10:30", minutes: 45, where: "Microsoft Teams", organizer: "Ömer Gümüş", with: [`Tolga Erdem (${VG})`, "Gizem Tunç"], body: "Misafir analitiği kullanımı, üç otel için genişleme talebi ve açık fatura konusu." },
-    { title: "Ekip 1:1 — Gizem Tunç", day: -6, time: "14:30", minutes: 30, where: "Maslak · Toplantı Odası 3", organizer: "Ömer Gümüş", with: ["Gizem Tunç"], body: "Müşteri ilişkileri sunumu geri bildirimi ve yenileme portföyünün devri." },
-    { title: `${TA} — canlı kullanım değerlendirmesi`, day: -7, time: "11:00", minutes: 60, where: "Trakya · Çorlu tesisi", organizer: "Mert Aksoy", with: [`Dilek Yaman (${TA})`, "Ömer Gümüş"], body: "Üretim planlama modülünün pilot tesisteki sonuçları ve iki yeni tesise yayma planı." },
+    { title: `${MM} · memnuniyet görüşmesi`, day: -1, time: "16:00", minutes: 30, where: "Microsoft Teams", organizer: "Gizem Tunç", with: [`Barış Tekin (${MM})`, "Ömer Gümüş"], body: "Yıllık kullanım değerlendirmesi ve destek süreçlerinden memnuniyet. Müşteri yenileme öncesi iki talep iletti." },
+    { title: `${KZ} · teknik değerlendirme`, day: -4, time: "14:00", minutes: 60, where: "Microsoft Teams", organizer: "Deniz Arslan", with: [`Ceren Tuncer (${KZ})`, "Elif Kaya", "Ömer Gümüş"], body: "Talep tahmini modelinin müşteri verisiyle ön sonuçları ve entegrasyon gereksinimleri." },
+    { title: `${VG} · çeyrek değerlendirmesi`, day: -5, time: "10:30", minutes: 45, where: "Microsoft Teams", organizer: "Ömer Gümüş", with: [`Tolga Erdem (${VG})`, "Gizem Tunç"], body: "Misafir analitiği kullanımı, üç otel için genişleme talebi ve açık fatura konusu." },
+    { title: "Ekip 1:1 · Gizem Tunç", day: -6, time: "14:30", minutes: 30, where: "Maslak · Toplantı Odası 3", organizer: "Ömer Gümüş", with: ["Gizem Tunç"], body: "Müşteri ilişkileri sunumu geri bildirimi ve yenileme portföyünün devri." },
+    { title: `${TA} · canlı kullanım değerlendirmesi`, day: -7, time: "11:00", minutes: 60, where: "Trakya · Çorlu tesisi", organizer: "Mert Aksoy", with: [`Dilek Yaman (${TA})`, "Ömer Gümüş"], body: "Üretim planlama modülünün pilot tesisteki sonuçları ve iki yeni tesise yayma planı." },
     { title: "Kasım kampanyası lansman toplantısı", day: -9, time: "13:30", minutes: 45, where: "Maslak · Eğitim Salonu", organizer: "Emre Şahin", with: ["Ömer Gümüş", "Zeynep Acar", "Kaan Özdemir", "Derya Çelik", "Onur Polat", "Gizem Tunç"], body: "Kasım kampanyasının kuralları, hedef müşteri listesi ve iskonto onay akışı." },
   ],
 
@@ -214,7 +206,7 @@ export default defineDataset({
       unread: true,
       body: [
         "Ömer merhaba,",
-        `Yaklaşan değerlendirme toplantısı için ekibin rakamlarını tek sayfada görmek istiyorum. Şu an hedefin %${KPI.achievedPct}'indeyiz (${KPI.achieved} M₺ / ${KPI.quota} M₺); açık pipeline ${KPI.pipeline} M₺.`,
+        `Yaklaşan değerlendirme toplantısı için ekibin rakamlarını tek sayfada görmek istiyorum. Şu an hedefin %${KPI.achievedPct}'indeyiz (₺${KPI.achieved} Mn / ₺${KPI.quota} Mn); açık pipeline ₺${KPI.pipeline} Mn.`,
         "Riskli üç fırsatı ve gerekirse benden istediğin desteği not düş lütfen.",
       ],
     },
@@ -227,7 +219,7 @@ export default defineDataset({
     },
     {
       from: "Can Yıldız",
-      subject: `${KE} — fatura onayı`,
+      subject: `${KE}: fatura onayı`,
       at: { days: 1, time: "11:10" },
       flagged: true,
       body: ["Merhaba Ömer,", "Karadeniz Enerji ilk dönem faturası için satış onayı bekliyor. İskonto oranını teyit eder misin? Onay gelince faturayı hemen keseceğim."],
@@ -252,10 +244,10 @@ export default defineDataset({
     },
     {
       from: "Derya Çelik",
-      subject: "Haftalık satış raporu — 44. hafta",
+      subject: "Haftalık satış raporu, 44. hafta",
       at: { days: 3, time: "17:15" },
       flagged: true,
-      body: [`Merhaba Ömer Bey,`, `Bu hafta ${KPI.closedThisMonth} M₺ kapanış gerçekleşti; kazanma oranı %${KPI.winRate}. Rapor ekte ve paylaşılan klasörde.`],
+      body: [`Merhaba Ömer Bey,`, `Bu hafta ₺${KPI.closedThisMonth} Mn kapanış gerçekleşti; kazanma oranı %${KPI.winRate}. Rapor ekte ve paylaşılan klasörde.`],
     },
     {
       from: `Pelin Yazıcı (${KE})`,
@@ -265,7 +257,7 @@ export default defineDataset({
     },
     {
       from: "Mert Aksoy",
-      subject: "Teslimat takvimi — Aralık",
+      subject: "Teslimat takvimi, Aralık",
       at: { days: 5, time: "13:25" },
       body: ["Ömer,", "Aralık devreye alma planını güncelledim. İki proje aynı haftaya denk geliyor; öncelik sırasını satış tarafından netleştirebilir misin?"],
     },
@@ -283,26 +275,26 @@ export default defineDataset({
     // ───── ek müşteri ve iç yazışmalar ─────
     {
       from: `Ceren Tuncer (${KZ})`,
-      subject: "Talep tahmini teklifi — fiyat revizyonu talebi",
+      subject: "Talep tahmini teklifi: fiyat revizyonu talebi",
       at: { hoursAgo: 1 },
       unread: true,
       important: true,
       body: [
         "Merhaba Ömer Bey,",
-        "Teknik değerlendirme sonuçları ekibimizde olumlu karşılandı. Finans direktörümüz, toplam 1,9 M₺'lik teklifte yıllık lisans bedelinde %6 iyileştirme bekliyor; karşılığında 36 aylık taahhüt verebiliriz.",
+        "Teknik değerlendirme sonuçları ekibimizde olumlu karşılandı. Finans direktörümüz, toplam ₺1,9 Mn'luk teklifte yıllık lisans bedelinde %6 iyileştirme bekliyor; karşılığında 36 aylık taahhüt verebiliriz.",
         "Fiyat görüşmesinden önce kapsamdaki kullanıcı sayısını ve destek seviyesini netleştirmek isteriz. Uygun olduğunuzda rakamları birlikte gözden geçirelim.",
         "İyi çalışmalar.",
       ],
     },
     {
       from: "Can Yıldız",
-      subject: "Vadesi geçen alacaklar — satış desteği gerekiyor",
+      subject: "Vadesi geçen alacaklar için satış desteği gerekiyor",
       at: { minutesAgo: 40 },
       unread: true,
       flagged: true,
       body: [
         "Ömer,",
-        `Vadesi geçen toplam alacak ${KPI.overdue} M₺'ye çıktı; ${KPI.overdueCount} müşteri var: Trakya Ambalaj (0,64 M₺, 47 gün), Van Gölü Turizm (0,71 M₺, 35 gün), İç Anadolu Sağlık Grubu (0,52 M₺, 14 gün) ve Meriç Medikal (0,41 M₺, 21 gün).`,
+        `Vadesi geçen toplam alacak ₺${KPI.overdue} Mn'a çıktı; ${KPI.overdueCount} müşteri var: Trakya Ambalaj (₺0,64 Mn, 47 gün), Van Gölü Turizm (₺0,71 Mn, 35 gün), İç Anadolu Sağlık Grubu (₺0,52 Mn, 14 gün) ve Meriç Medikal (₺0,41 Mn, 21 gün).`,
         "İlk aramayı satış ekibinden yapabilirsek ödeme planı görüşmesini ben yürütürüm. Aylık tahsilat toplantısında tabloyu birlikte açalım.",
       ],
     },
@@ -313,7 +305,7 @@ export default defineDataset({
       unread: true,
       body: [
         "Merhaba Ömer Bey,",
-        "Tesis yatırımlarımız nedeniyle nakit akışımız bu ay sıkıştı. Vadesi geçen 0,64 M₺'lik faturayı iki eşit taksitte, ilk taksit ay sonunda olmak üzere ödemek istiyoruz.",
+        "Tesis yatırımlarımız nedeniyle nakit akışımız bu ay sıkıştı. Vadesi geçen ₺0,64 Mn'luk faturayı iki eşit taksitte, ilk taksit ay sonunda olmak üzere ödemek istiyoruz.",
         "Üretim planlama modülünü üç tesise yaymayı planladığımız için ilişkimizi bozmadan çözmek istiyoruz. Planlanan görüşmede bunu konuşabilir miyiz?",
       ],
     },
@@ -331,7 +323,7 @@ export default defineDataset({
     },
     {
       from: `Serkan Bozkurt (${IA})`,
-      subject: "Yapay zekâ asistanı — veri güvenliği ve KVKK soruları",
+      subject: "Yapay zekâ asistanı: veri güvenliği ve KVKK soruları",
       at: { days: 2, time: "11:20" },
       unread: true,
       body: [
@@ -342,17 +334,17 @@ export default defineDataset({
     },
     {
       from: `Barış Tekin (${MM})`,
-      subject: "Lisans yenileme — çok yıllı sözleşme koşulları",
+      subject: "Lisans yenileme: çok yıllı sözleşme koşulları",
       at: { days: 2, time: "09:35" },
       body: [
         "Ömer Bey merhaba,",
-        "Yıllık lisansımız (1,4 M₺) önümüzdeki iki ay içinde sona eriyor. İki ya da üç yıllık yenileme için ne tür bir indirim sunabileceğinizi öğrenmek isteriz.",
+        "Yıllık lisansımız (₺1,4 Mn) önümüzdeki iki ay içinde sona eriyor. İki ya da üç yıllık yenileme için ne tür bir indirim sunabileceğinizi öğrenmek isteriz.",
         "Ayrıca destek paketini 7/24 seviyesine çıkarmayı düşünüyoruz; fiyat farkını ayrı kalem olarak görebilirsek memnun oluruz.",
       ],
     },
     {
       from: "Selin Aydın",
-      subject: "2027 kota planı taslağı — geri bildirim",
+      subject: "2027 kota planı taslağı: geri bildirim",
       at: { days: 3, time: "16:45" },
       flagged: true,
       body: [
@@ -363,11 +355,11 @@ export default defineDataset({
     },
     {
       from: `Tolga Erdem (${VG})`,
-      subject: "Misafir analitiği — üç otel için genişleme",
+      subject: "Misafir analitiği: üç otel için genişleme",
       at: { days: 4, time: "16:20" },
       body: [
         "Merhaba Ömer Bey,",
-        "Üç yeni otelimizi de misafir analitiği kapsamına almak istiyoruz. Tahmini ek bütçemiz 0,9 M₺; teklifi ve devreye alma süresini öğrenebilir miyiz?",
+        "Üç yeni otelimizi de misafir analitiği kapsamına almak istiyoruz. Tahmini ek bütçemiz ₺0,9 Mn; teklifi ve devreye alma süresini öğrenebilir miyiz?",
         "Muhasebe ekibimiz açık faturayı bir sonraki ödeme çalışmasında kapatacağını bildirdi. Yaşanan gecikme için özür dileriz.",
       ],
     },
@@ -387,7 +379,7 @@ export default defineDataset({
       at: { days: 5, time: "11:40" },
       body: [
         "Ömer Bey,",
-        "Tahmin raporunu hazırlarken yedi fırsatın aşamasının 30 günden uzun süredir değişmediğini gördüm. Toplamları 3,1 M₺ ve tahmin doğruluğunu bozuyor.",
+        "Tahmin raporunu hazırlarken yedi fırsatın aşamasının 30 günden uzun süredir değişmediğini gördüm. Toplamları ₺3,1 Mn ve tahmin doğruluğunu bozuyor.",
         "Sahiplerinden güncelleme istedim. Kapanış tarihi geçmiş iki kayıt için senin kararına ihtiyacım var: kapatalım mı, yoksa yeni tarih mi verelim?",
       ],
     },
@@ -417,7 +409,7 @@ export default defineDataset({
       at: { days: 6, time: "17:10" },
       body: [
         "Ömer Bey,",
-        "İki günlük ziyaretten üç yeni fırsat çıktı: tekstil, gıda ve lojistik sektöründen, toplam 2,4 M₺. Notlar paylaşılan klasörde.",
+        "İki günlük ziyaretten üç yeni fırsat çıktı: tekstil, gıda ve lojistik sektöründen, toplam ₺2,4 Mn. Notlar paylaşılan klasörde.",
         "İzmir'de bir müşteri bölge ofisinin açılış tarihini sordu; resmi duyuru çıkınca yazılı bilgi vereceğimi söyledim.",
       ],
     },
@@ -449,7 +441,7 @@ export default defineDataset({
       flagged: true,
       body: [
         "Ömer,",
-        "Marmara Gıda'nın istediği 8 haftalık takvim için iki ek danışman gerekiyor; ek maliyet yaklaşık 0,18 M₺. Bunu fiyata yansıtmazsak projenin marjı düşecek.",
+        "Marmara Gıda'nın istediği 8 haftalık takvim için iki ek danışman gerekiyor; ek maliyet yaklaşık ₺0,18 Mn. Bunu fiyata yansıtmazsak projenin marjı düşecek.",
         "Kararını verirsen kaynak talebini hemen açacağım.",
       ],
     },
@@ -495,24 +487,24 @@ export default defineDataset({
     },
     {
       from: "Can Yıldız",
-      subject: "Yıl sonu fatura kesim takvimi — satışa notlar",
+      subject: "Yıl sonu fatura kesim takvimi: satışa notlar",
       at: { days: 13, time: "14:15" },
       body: [
         "Ömer,",
-        "Yıl sonu kapanışı nedeniyle fatura taleplerini 18 Aralık'a kadar almam gerekiyor. Sonrasında kesilen faturalar ocak ayına kayar ve çeyrek gerçekleşmesine yansımaz.",
+        "Yıl sonu kapanışı nedeniyle fatura taleplerini 18 Aralık'a kadar almam gerekiyor. Sonrasında kesilen faturalar sonraki aya kayar ve çeyrek gerçekleşmesine yansımaz.",
         "Kapanışı bu döneme düşen sözleşmelerin listesini ekibinle çıkarıp bana iletirsen takvime koyarım.",
       ],
     },
 
     // ───── Keşfet akışı: kurumsal kaynaklar ─────
-    { feed: "haberler", subject: "TYRO Tech 2026 üçüncü çeyrek sonuçları açıklandı", at: { days: 1, time: "09:05" }, body: ["Şirketimiz üçüncü çeyreği geçen yılın aynı dönemine göre %18 büyümeyle tamamladı.", "Büyümenin ana itici gücü kurumsal yapay zekâ çözümleri ve yenileme sözleşmeleri oldu. Tüm ekiplerimize teşekkür ederiz."] },
+    { feed: "haberler", subject: "TYRO Tech geçen çeyreğin sonuçlarını açıkladı", at: { days: 1, time: "09:05" }, body: ["Şirketimiz geçen çeyreği önceki yılın aynı dönemine göre %18 büyümeyle tamamladı.", "Büyümenin ana itici gücü kurumsal yapay zekâ çözümleri ve yenileme sözleşmeleri oldu. Tüm ekiplerimize teşekkür ederiz."] },
     { feed: "haberler", subject: "Karadeniz Enerji ile çok yıllı sözleşme imzalandı", at: { days: 4, time: "10:20" }, body: ["Karadeniz Enerji ile üç yıllık raporlama ve analitik sözleşmesi imzalandı. Proje ekibi bu hafta çalışmaya başladı."] },
-    { feed: "haberler", subject: "TYRO AI platformunun yeni sürümü yayında", at: { days: 8, time: "11:00" }, body: ["3.4 sürümüyle tahmin doğruluğu arttı, onay akışları sadeleşti. Sürüm notları ve eğitim videoları Akademi'de."] },
+    { feed: "haberler", subject: "tyro'nun yeni sürümü yayında", at: { days: 8, time: "11:00" }, body: ["3.4 sürümüyle tahmin doğruluğu arttı, onay akışları sadeleşti. Sürüm notları ve eğitim videoları Akademi'de."] },
     { feed: "duyuru", subject: "Hafta sonu planlı bakım: sistemler cumartesi 02:00–04:00 arası kapalı", at: { days: 2, time: "15:00" }, body: ["Cumartesi günü 02:00–04:00 arasında altyapı bakımı yapılacak. Bu sürede e-posta hariç iç sistemlere erişilemeyecek."] },
-    { feed: "duyuru", subject: "Kasım satış kampanyası başladı", at: { days: 6, time: "09:00" }, important: true, body: ["Kasım kampanyası bugün başladı: yıllık sözleşmelerde %8 ek iskonto, ilk üç ay ücretsiz destek. Detaylar ekteki broşürde."] },
+    { feed: "duyuru", subject: "Kasım satış kampanyası başladı", at: { days: 6, time: "09:00" }, important: true, body: ["Kasım kampanyası başladı: yıllık sözleşmelerde %8 ek iskonto, ilk üç ay ücretsiz destek. Detaylar ekteki broşürde."] },
     { feed: "duyuru", subject: "Ofis giriş kartı yenileme duyurusu", at: { days: 11, time: "14:30" }, body: ["Maslak ofisinde giriş kartları yenileniyor. Kartınızı İdari İşler'den 20 Kasım'a kadar teslim alabilirsiniz."] },
-    { feed: "ik", subject: "Aramıza katılan yeni arkadaşımız: Ayşe Demir", at: { days: 3, time: "09:30" }, body: ["İnsan Kaynakları ekibimize İK Uzmanı olarak katılan Ayşe Demir'e hoş geldin diyoruz. Kendisine başarılar dileriz."] },
-    { feed: "ik", subject: "Bu haftanın doğum günleri", at: { days: 1, time: "08:45" }, body: ["Bu hafta doğum günü olan arkadaşlarımıza iyi ki doğdunuz diyoruz. Nice mutlu yıllara!"] },
+    { feed: "ik", subject: "Yapay zekâ stajı: sekiz kişi aramıza katıldı", at: { days: 3, time: "09:30" }, body: ["Yapay zekâ stajının yeni dönemi başladı, sekiz mühendis adayı aramıza katıldı. Mentörleri Elif Kaya ve Defne Aras.", "Koridorda görürsen bir merhaba yeter."] },
+    { feed: "ik", subject: "Bu haftanın doğum günleri", at: { days: 1, time: "08:45" }, body: ["Bu hafta doğum günü olan arkadaşlarımıza iyi ki doğdunuz diyoruz. Nice mutlu yıllara."] },
     { feed: "ik", subject: "Yıllık izin planlama dönemi başladı", at: { days: 9, time: "10:00" }, body: ["2027 yıllık izin planlarınızı 30 Kasım'a kadar yöneticinizle birlikte girmenizi rica ederiz."] },
     { feed: "egitim", subject: "Satış becerileri atölyesi: Müzakere teknikleri", at: { days: 5, time: "11:15" }, body: ["Müzakere teknikleri atölyesi yaklaşan günlerde, sabah 10:00'da. Kontenjan sınırlıdır."] },
     { feed: "egitim", subject: "Siber güvenlik farkındalık eğitimi tamamlandı mı?", at: { days: 12, time: "09:20" }, body: ["Zorunlu siber güvenlik eğitimini bu ay sonuna kadar tamamlamanız gerekiyor."] },
@@ -521,21 +513,21 @@ export default defineDataset({
     { feed: "kulup", subject: "Gönüllülük günü: Kasım ayı kayıtları", at: { days: 10, time: "13:00" }, body: ["Kasım ayı gönüllülük günü için kayıtlar açıldı. Bu ay hayvan barınağı ziyareti var."] },
 
     // ───── Keşfet akışı: ek içerikler ─────
-    { feed: "haberler", subject: "tyroForecast, yapay zekâ çözümleri kategorisinde finalist oldu", at: { days: 2, time: "11:30" }, body: ["tyroForecast, Kurumsal Teknoloji Zirvesi'nin \"Yılın Yapay Zekâ Çözümü\" kategorisinde finale kaldı.", "Jüri, ürünün satış tahmini doğruluğunu ve kolay kurulumunu öne çıkardı. Ödüller aralık ayındaki törende açıklanacak."] },
+    { feed: "haberler", subject: "tyro Forecast yılın yapay zekâ çözümünde finalist", at: { days: 2, time: "11:30" }, body: ["tyro Forecast, Kurumsal Teknoloji Zirvesi'nin \"Yılın Yapay Zekâ Çözümü\" kategorisinde finale kaldı.", "Jüri, ürünün satış tahmini doğruluğunu ve kolay kurulumunu öne çıkardı. Ödüller gelecek ayki törende açıklanacak."] },
     { feed: "haberler", subject: "Trakya Ambalaj üretim planlama modülünü üç tesise yaydı", at: { days: 6, time: "10:40" }, body: ["Trakya Ambalaj, üretim planlama modülünü Çorlu'daki pilot tesisin ardından iki yeni tesisinde de kullanmaya başlıyor.", "Müşteri, pilot sürecinde plansız duruşlarda %14 azalma bildirdi. Proje ekibimizi tebrik ederiz."] },
-    { feed: "haberler", subject: "İzmir bölge ofisi 2027'nin ilk çeyreğinde açılıyor", at: { days: 10, time: "15:20" }, body: ["Ege bölgesindeki müşterilerimize daha yakın olmak için İzmir'de bölge ofisi açıyoruz. Ofis 2027'nin ilk çeyreğinde hizmete girecek.", "Satış ve müşteri başarı ekiplerinden dört arkadaşımız başlangıçta İzmir'de görev alacak; görevlendirmeler İK kanalından duyurulacak."] },
-    { feed: "duyuru", subject: "Yıl sonu fatura kesim takvimi açıklandı", at: { days: 3, time: "14:10" }, important: true, body: ["Yıl sonu kapanışı için son sipariş onayı ve fatura talepleri 18 Aralık'a kadar Finans'a iletilmelidir.", "Bu tarihten sonra kesilen faturalar ocak ayı gerçekleşmesine yazılır. Sorularınız için Can Yıldız ile iletişime geçebilirsiniz."] },
+    { feed: "haberler", subject: "İzmir ofisi bu çeyrekte büyüyor", at: { days: 10, time: "15:20" }, body: ["Ege bölgesindeki müşterilerimize daha yakın olmak için Alsancak'taki ofisimize bir kat daha ekliyoruz. Yeni kat bu çeyrekte açılıyor.", "Satış ve müşteri başarı ekiplerinden dört arkadaşımız İzmir'e geçiyor; görevlendirmeler İK kanalından duyurulacak."] },
+    { feed: "duyuru", subject: "Yıl sonu fatura kesim takvimi açıklandı", at: { days: 3, time: "14:10" }, important: true, body: ["Yıl sonu kapanışı için son sipariş onayı ve fatura talepleri 18 Aralık'a kadar Finans'a iletilmelidir.", "Bu tarihten sonra kesilen faturalar sonraki ayın gerçekleşmesine yazılır. Sorularınız için Can Yıldız ile iletişime geçebilirsiniz."] },
     { feed: "duyuru", subject: "Teklif ve sözleşme şablonu v4 yayında", at: { days: 7, time: "09:40" }, body: ["Hukuk onaylı yeni teklif ve sözleşme şablonu (v4) paylaşılan klasörde. Veri saklama ve cezai şart maddeleri güncellendi.", "Eski şablonlarla hazırlanan teklifler 15 Aralık'tan sonra kabul edilmeyecek."] },
     { feed: "duyuru", subject: "Çok faktörlü doğrulama yenileme sıklığı değişiyor", at: { days: 12, time: "16:00" }, body: ["Güvenlik politikası gereği ofis dışından erişimlerde çok faktörlü doğrulama her 14 günde bir yenilenecek.", "Doğrulama uygulamanızı güncellemek için BT Destek'ten yardım alabilirsiniz."] },
-    { feed: "ik", subject: "Aramıza katılan yeni arkadaşımız: Elif Kaya", at: { days: 5, time: "09:20" }, body: ["Ürün ekibimize Yapay Zekâ Mühendisi olarak katılan Elif Kaya'ya hoş geldin diyoruz.", "Elif, asistan ve satış tahmini modelleri üzerinde çalışacak. Kendisine yeni görevinde başarılar dileriz."] },
-    { feed: "ik", subject: "Kasım ayı doğum günleri", at: { days: 4, time: "08:50" }, body: ["Kasım ayında doğum günü olan arkadaşlarımıza iyi ki doğdunuz diyoruz: Zeynep Acar, Mert Aksoy ve Gizem Tunç.", "Nice mutlu yıllara! Doğum günü pastası ayın son haftasında ortak alanda ikram edilecek."] },
+    { feed: "ik", subject: "Yeni görevinde: Derya Çelik, Satış Operasyon Uzmanı", at: { days: 5, time: "09:20" }, body: ["Derya Çelik artık Satış Operasyon Uzmanı. Haftalık satış raporunun akışını ve tahmin verisini o yönetecek.", "Kartvizitini ve imzasını tyro Sign'da yenilemeyi unutma Derya."] },
+    { feed: "ik", subject: "Kasım ayı doğum günleri", at: { days: 4, time: "08:50" }, body: ["Kasım ayında doğum günü olan arkadaşlarımıza iyi ki doğdunuz diyoruz: Zeynep Acar, Mert Aksoy ve Gizem Tunç.", "Nice mutlu yıllara. Doğum günü pastası ayın son haftasında ortak alanda ikram edilecek."] },
     { feed: "ik", subject: "Tamamlayıcı sağlık sigortası yenileme dönemi", at: { days: 11, time: "11:10" }, body: ["2027 tamamlayıcı sağlık sigortası poliçeleri yenileniyor. Eş ve çocuk ekleme taleplerinizi 12 Aralık'a kadar İK'ya iletebilirsiniz.", "Mevcut teminatlar korunuyor; ek teminat seçenekleri için İK ile görüşebilirsiniz."] },
     { feed: "egitim", subject: "CRM veri kalitesi oturumu: fırsat kayıtları nasıl güncel tutulur?", at: { days: 4, time: "10:00" }, body: ["Satış ekipleri için 90 dakikalık çevrim içi oturum. Fırsat aşaması, kapanış tarihi ve olasılık alanlarının doğru kullanımı örneklerle anlatılacak.", "Katılım için takvim davetini kabul etmeniz yeterli."] },
     { feed: "egitim", subject: "Etkili sunum ve hikâye anlatımı atölyesi", at: { days: 8, time: "13:20" }, body: ["Müşteri ve yönetim sunumlarında mesajı netleştirmeyi anlatan iki saatlik atölye Maslak Eğitim Salonu'nda yapılacak. Kontenjan 20 kişidir.", "Kendi sunumunuzu getirirseniz atölyede birlikte iyileştirebiliriz."] },
     { feed: "egitim", subject: "Liderlik gelişim programı başvuruları açıldı", at: { days: 13, time: "09:30" }, body: ["Yönetici ve yönetici adayları için altı aylık liderlik gelişim programına başvurular 28 Kasım'a kadar sürüyor.", "Program; koçluk oturumları, vaka çalışmaları ve çapraz ekip projelerinden oluşuyor."] },
     { feed: "akademi", subject: "Yeni modül: Müşteri başarı ve yenileme yönetimi", at: { days: 3, time: "15:30" }, body: ["Akademi'de yeni bir modül yayında: yenileme riskini erken görmek, müşteri sağlık skorunu okumak ve yenileme görüşmesine hazırlanmak. 35 dakikalık video ve çalışma kâğıdı içerir."] },
-    { feed: "akademi", subject: "Yeni modül: tyroPricing ile teklif simülasyonu", at: { days: 6, time: "11:45" }, body: ["tyroPricing'de iskonto senaryolarını nasıl kurarsınız? Yeni modülde bir teklifin marj etkisini adım adım simüle ediyoruz. Süre: 20 dakika."] },
-    { feed: "akademi", subject: "Kurumsal Yapay Zekâ Uzmanı sertifika programının ilk grubu tamamlandı", at: { days: 9, time: "14:00" }, body: ["Kurumsal Yapay Zekâ Uzmanı sertifika programının ilk grubundan 42 çalışanımız sertifikasını aldı.", "Yeni dönem kayıtları ocak ayında açılacak; ön kayıt için Akademi sayfasını ziyaret edebilirsiniz."] },
+    { feed: "akademi", subject: "tyro Forecast'ta yeni: senaryolar yan yana", at: { days: 6, time: "11:45" }, body: ["tyro Forecast'ta iskonto senaryolarını yan yana nasıl kurarsınız? Yeni modülde bir kararın hedefe etkisini adım adım izliyoruz. Süre: 20 dakika."] },
+    { feed: "akademi", subject: "Kurumsal Yapay Zekâ Uzmanı sertifika programının ilk grubu tamamlandı", at: { days: 9, time: "14:00" }, body: ["Kurumsal Yapay Zekâ Uzmanı sertifika programının ilk grubundan 42 çalışanımız sertifikasını aldı.", "Yeni dönem kayıtları gelecek ay açılacak; ön kayıt için Akademi sayfasını ziyaret edebilirsiniz."] },
     { feed: "akademi", subject: "Webinar kaydı: Rakip analizi ve konumlandırma", at: { days: 12, time: "10:15" }, body: ["Satış ekipleri için hazırlanan rakip analizi webinarının kaydı yayında. 50 dakikalık oturumda fiyat itirazlarına nasıl yanıt verileceği örneklerle anlatılıyor."] },
     { feed: "kulup", subject: "Satranç turnuvası kayıtları açıldı", at: { days: 4, time: "12:00" }, body: ["Yıl sonu satranç turnuvası için kayıtlar açıldı. Maçlar öğle aralarında Maslak ofisinde oynanacak; kazanan kulüp kupasını alacak."] },
     { feed: "kulup", subject: "Koşu kulübü: Belgrad Ormanı'nda ay sonu koşusu", at: { days: 8, time: "16:45" }, body: ["Koşu kulübü ay sonunda Belgrad Ormanı'nda 8 km'lik hafif tempolu bir koşu düzenliyor. Her seviyeden katılımcı davetlidir; tarih ve buluşma noktası kulüp sayfasında."] },
@@ -600,10 +592,10 @@ export default defineDataset({
         name: "Müşteri Takibi",
         tasks: [
           { title: `${KE} ilk dönem fatura iskontosunu Can'a teyit et`, due: 0, importance: "high" },
-          { title: `${TA} vadesi geçen faturalar için ödeme planını netleştir`, due: 1, importance: "high", steps: ["Dilek Yaman ile görüş", "İki taksitlik planı Can'a ilet", "CRM'e not düş"], note: "Vadesi geçen tutar 0,64 M₺ (47 gün)." },
+          { title: `${TA} vadesi geçen faturalar için ödeme planını netleştir`, due: 1, importance: "high", steps: ["Dilek Yaman ile görüş", "İki taksitlik planı Can'a ilet", "CRM'e not düş"], note: "Vadesi geçen tutar ₺0,64 Mn (47 gün)." },
           { title: `${IA} veri güvenliği sorularını yanıtla`, due: 2, importance: "high", steps: ["KVKK maddelerini özetle", "Yurt içi barındırma seçeneğini yaz", "Güvenlik özetini Elif'ten al"] },
-          { title: `${VG} geciken fatura ve genişleme teklifini birlikte yönet`, due: 2, note: "Önce 0,71 M₺'lik açık fatura kapanacak; ardından üç otelli genişleme teklifi (0,9 M₺) gönderilecek." },
-          { title: `${MM} yenileme teklifini hazırla`, due: 3, steps: ["Kullanım raporunu çıkar", "Çok yıllı indirim senaryolarını hazırla", "Teklifi Selin ile onayla"], note: "Yıllık lisans 1,4 M₺; müşteri 7/24 destek paketi fiyat farkını da soruyor." },
+          { title: `${VG} geciken fatura ve genişleme teklifini birlikte yönet`, due: 2, note: "Önce ₺0,71 Mn'luk açık fatura kapanacak; ardından üç otelli genişleme teklifi (₺0,9 Mn) gönderilecek." },
+          { title: `${MM} yenileme teklifini hazırla`, due: 3, steps: ["Kullanım raporunu çıkar", "Çok yıllı indirim senaryolarını hazırla", "Teklifi Selin ile onayla"], note: "Yıllık lisans ₺1,4 Mn; müşteri 7/24 destek paketi fiyat farkını da soruyor." },
           { title: "Memnuniyet anketinde düşük puan veren üç müşteriyi ara", due: 3, importance: "high" },
           { title: "90 gün içinde biten 7 sözleşmeyi yenileme takvimine işle", due: -1, status: "inProgress" },
           { title: "Referans müşteri listesini güncelle", due: 6, importance: "low" },
@@ -616,37 +608,37 @@ export default defineDataset({
   // ───────────── dosyalar ─────────────
   files: [
     { name: "Q4 Satış Hedefleri ve Gerçekleşme.xlsx", folder: "Raporlar", by: "Derya Çelik", daysAgo: 0 },
-    { name: `${M} — Teklif v3.pptx`, folder: "Teklifler", by: "Ömer Gümüş", daysAgo: 1 },
+    { name: `${M} - Teklif v3.pptx`, folder: "Teklifler", by: "Ömer Gümüş", daysAgo: 1 },
     { name: `${AL} Sözleşme Taslağı.docx`, folder: "Sözleşmeler", by: "Zeynep Acar", daysAgo: 1 },
-    { name: "Pipeline Raporu — Kasım.xlsx", folder: "Raporlar", by: "Derya Çelik", daysAgo: 2 },
+    { name: "Pipeline Raporu - Kasım.xlsx", folder: "Raporlar", by: "Derya Çelik", daysAgo: 2 },
     { name: "Haftalık Toplantı Notları.docx", folder: "Satış", by: "Ömer Gümüş", daysAgo: 3 },
     { name: "Ürün Fiyat Listesi 2026.xlsx", folder: "Teklifler", by: "Emre Şahin", daysAgo: 4 },
     { name: "Bölge Ziyaret Planı Aralık.xlsx", folder: "Satış", by: "Kaan Özdemir", daysAgo: 5 },
     { name: "Müşteri Referans Kataloğu.pdf", folder: "Teklifler", by: "Emre Şahin", daysAgo: 6 },
     { name: "Ekip Performans Özeti.xlsx", folder: "Raporlar", by: "Ömer Gümüş", daysAgo: 7 },
-    { name: "Satış Eğitim Sunumu — Müzakere.pptx", folder: "Satış", by: "Ayşe Demir", daysAgo: 9 },
-    { name: `${KZ} — Talep Tahmini Teklifi v2.pptx`, folder: "Teklifler", by: "Ömer Gümüş", daysAgo: 1 },
-    { name: `${TY} — RFP Yanıt Dokümanı.docx`, folder: "Teklifler", by: "Zeynep Acar", daysAgo: 2 },
-    { name: `${MM} — Yenileme Teklifi.docx`, folder: "Teklifler", by: "Gizem Tunç", daysAgo: 3 },
-    { name: `${VG} — Misafir Analitiği Genişleme Teklifi.pptx`, folder: "Teklifler", by: "Ömer Gümüş", daysAgo: 5 },
-    { name: `${IA} — Veri Güvenliği Yanıtları.docx`, folder: "Teklifler", by: "Elif Kaya", daysAgo: 5 },
-    { name: "Rakip Karşılaştırma Kartı — Q4.pptx", folder: "Satış", by: "Deniz Arslan", daysAgo: 3 },
+    { name: "Satış Eğitim Sunumu - Müzakere.pptx", folder: "Satış", by: "Ayşe Demir", daysAgo: 9 },
+    { name: `${KZ} - Talep Tahmini Teklifi v2.pptx`, folder: "Teklifler", by: "Ömer Gümüş", daysAgo: 1 },
+    { name: `${TY} - RFP Yanıt Dokümanı.docx`, folder: "Teklifler", by: "Zeynep Acar", daysAgo: 2 },
+    { name: `${MM} - Yenileme Teklifi.docx`, folder: "Teklifler", by: "Gizem Tunç", daysAgo: 3 },
+    { name: `${VG} - Misafir Analitiği Genişleme Teklifi.pptx`, folder: "Teklifler", by: "Ömer Gümüş", daysAgo: 5 },
+    { name: `${IA} - Veri Güvenliği Yanıtları.docx`, folder: "Teklifler", by: "Elif Kaya", daysAgo: 5 },
+    { name: "Rakip Karşılaştırma Kartı - Q4.pptx", folder: "Satış", by: "Deniz Arslan", daysAgo: 3 },
     { name: "İzmir–Manisa Ziyaret Notları.docx", folder: "Satış", by: "Kaan Özdemir", daysAgo: 6 },
     { name: "Kasım Kampanyası Sonuç Özeti.pptx", folder: "Satış", by: "Emre Şahin", daysAgo: 8 },
     { name: "Sözleşme Şablonu v4.docx", folder: "Sözleşmeler", by: "Zeynep Acar", daysAgo: 6 },
     { name: "2027 Kota Planı Taslağı.xlsx", folder: "Raporlar", by: "Selin Aydın", daysAgo: 3 },
     { name: "Kanal İş Ortağı Performans Özeti.xlsx", folder: "Raporlar", by: "Onur Polat", daysAgo: 6 },
-    { name: "Vadesi Geçen Alacaklar — Kasım.xlsx", folder: "Finans", by: "Can Yıldız", daysAgo: 1 },
-    { name: `${TA} — Ödeme Planı Önerisi.xlsx`, folder: "Finans", by: "Can Yıldız", daysAgo: 2 },
+    { name: "Vadesi Geçen Alacaklar - Kasım.xlsx", folder: "Finans", by: "Can Yıldız", daysAgo: 1 },
+    { name: `${TA} - Ödeme Planı Önerisi.xlsx`, folder: "Finans", by: "Can Yıldız", daysAgo: 2 },
     { name: "Yenileme Takvimi 2027.xlsx", folder: "Müşteri Başarı", by: "Gizem Tunç", daysAgo: 4 },
     { name: "Müşteri Memnuniyet Anketi Sonuçları.pdf", folder: "Müşteri Başarı", by: "Gizem Tunç", daysAgo: 4 },
-    { name: `${M} — Devreye Alma Planı.xlsx`, folder: "Müşteri Başarı", by: "Mert Aksoy", daysAgo: 7 },
+    { name: `${M} - Devreye Alma Planı.xlsx`, folder: "Müşteri Başarı", by: "Mert Aksoy", daysAgo: 7 },
   ],
 
   // ───────────── OneNote ─────────────
   notes: [
     { title: `${M} toplantı notları`, notebook: "Satış", section: "Müşteri Notları", daysAgo: 1, body: ["Karar vericiler: satın alma direktörü ve fabrika müdürü.", "İstekler: devreye alma süresini 10 haftadan 8 haftaya çekmek, ikinci fabrika için opsiyonel lisans.", "Sonraki adım: güncellenmiş teklif ve referans görüşmesi."] },
-    { title: "Haftalık satış toplantısı — kararlar", notebook: "Satış", section: "Toplantı Notları", daysAgo: 3, body: ["Pipeline'daki üç riskli fırsat için aksiyon sahipleri belirlendi.", "Kasım kampanyası broşürü Cuma'ya kadar onaylanacak."] },
+    { title: "Haftalık satış toplantısı · kararlar", notebook: "Satış", section: "Toplantı Notları", daysAgo: 3, body: ["Pipeline'daki üç riskli fırsat için aksiyon sahipleri belirlendi.", "Kasım kampanyası broşürü Cuma'ya kadar onaylanacak."] },
     { title: "Müzakere hazırlığı", notebook: "Satış", section: "Toplantı Notları", daysAgo: 5, body: ["Açılış: değer önerisi, referanslar.", "Esneklik alanları: ödeme vadesi, devreye alma takvimi.", "Sınır: SLA cezaları %10'un altına inmez."] },
     {
       title: `${KZ} fiyat görüşmesi hazırlığı`,
@@ -655,9 +647,9 @@ export default defineDataset({
       daysAgo: 2,
       body: [
         "Karar vericiler: satın alma müdürü Ceren Tuncer, finans direktörü ve üretim planlama sorumlusu. Teknik ekip değerlendirmeden memnun; son söz finans direktöründe.",
-        "Müşterinin talebi: toplam 1,9 M₺'lik teklifte yıllık lisans bedelinde %6 iyileştirme. Karşılığında 36 aylık taahhüt ve ilk yıl ön ödeme verebileceklerini belirttiler.",
+        "Müşterinin talebi: toplam ₺1,9 Mn'luk teklifte yıllık lisans bedelinde %6 iyileştirme. Karşılığında 36 aylık taahhüt ve ilk yıl ön ödeme verebileceklerini belirttiler.",
         "Yaklaşım: doğrudan iskonto yerine ilk yıl destek paketi ya da kullanıcı sayısında esneklik önermek. Fiyat kararı Selin Aydın'ın onayından geçecek; kampanya iskontosu (%8) ile birleştirilmeyecek.",
-        "Sonraki adım: görüşme öncesi üç senaryoyu tyroPricing'de simüle et.",
+        "Sonraki adım: görüşme öncesi üç senaryoyu tyro Forecast'ta yan yana koy.",
       ],
     },
     {
@@ -672,7 +664,7 @@ export default defineDataset({
       ],
     },
     {
-      title: "Rakip analizi — Pusula Yazılım ve Kuzgun Teknoloji",
+      title: "Rakip analizi · Pusula Yazılım ve Kuzgun Teknoloji",
       notebook: "Satış",
       section: "Rakip Notları",
       daysAgo: 4,
@@ -683,29 +675,29 @@ export default defineDataset({
       ],
     },
     {
-      title: `Yenileme görüşmesi hazırlığı — ${MM}`,
+      title: `Yenileme görüşmesi hazırlığı · ${MM}`,
       notebook: "Satış",
       section: "Müşteri Notları",
       daysAgo: 2,
       body: [
-        "Yıllık lisans 1,4 M₺ ve bitişe yaklaşık 60 gün var. Kullanım oranı %82; destek kayıtlarında üç açık talep bulunuyor.",
+        "Yıllık lisans ₺1,4 Mn ve bitişe yaklaşık 60 gün var. Kullanım oranı %82; destek kayıtlarında üç açık talep bulunuyor.",
         "Müşteri iki ya da üç yıllık yenileme için indirim, ayrıca 7/24 destek paketi için fiyat farkı soruyor.",
         "Öneri: üç yıllık sözleşmede ilk iki yıl fiyat sabitleme, destek paketi fark bedeliyle. Açık üç talebi görüşme öncesinde kapat.",
       ],
     },
     {
-      title: "Tahsilat takibi — vadesi geçen faturalar",
+      title: "Tahsilat takibi · vadesi geçen faturalar",
       notebook: "Satış",
       section: "Finans",
       daysAgo: 1,
       body: [
-        `Toplam vadesi geçen alacak ${KPI.overdue} M₺: Van Gölü Turizm 0,71 (35 gün), Trakya Ambalaj 0,64 (47 gün), İç Anadolu Sağlık Grubu 0,52 (14 gün), Meriç Medikal 0,41 (21 gün).`,
+        `Toplam vadesi geçen alacak ₺${KPI.overdue} Mn: Van Gölü Turizm 0,71 (35 gün), Trakya Ambalaj 0,64 (47 gün), İç Anadolu Sağlık Grubu 0,52 (14 gün), Meriç Medikal 0,41 (21 gün).`,
         "Trakya Ambalaj iki taksit istiyor; Van Gölü sistemsel bir gecikme olduğunu söylüyor. Meriç Medikal yenileme öncesi ödemeyi hızlandıracağını belirtti.",
         "Kural: vadesi 30 günü geçen müşteriye yeni teklif sunmadan önce ödeme planı alınır. Van Gölü'nün genişleme teklifi bu kurala takılıyor.",
       ],
     },
     {
-      title: "Ekip 1:1 notları — Kasım",
+      title: "Ekip 1:1 notları · Kasım",
       notebook: "Satış",
       section: "Toplantı Notları",
       daysAgo: 5,
@@ -723,7 +715,7 @@ export default defineDataset({
       body: [
         "Hasta iletişim merkezi günde yaklaşık 1.800 çağrı alıyor; ilk hedef randevu ve sonuç sorgulama çağrılarını asistana devretmek.",
         "Bilgi güvenliği ekibi verinin yurt içinde barınmasını, kişisel verilerin maskelenmesini ve verilerin model eğitiminde kullanılmamasını istiyor. Üç madde yazılı olarak teyit edilecek.",
-        "Pilot kapsamı: üç ay, iki şube. Bütçe 1,1 M₺, olasılık %30; karar için yönetim onayı gerekiyor.",
+        "Pilot kapsamı: üç ay, iki şube. Bütçe ₺1,1 Mn, olasılık %30; karar için yönetim onayı gerekiyor.",
       ],
     },
   ],
@@ -731,11 +723,11 @@ export default defineDataset({
   // ───────────── asistan ─────────────
   assistant: {
     office: {
-      greeting: "Merhaba Ömer! İzin, masraf, takvim ve günlük işlerinde yardımcı olabilirim. Ne yapmak istersin?",
+      greeting: "Merhaba Ömer. İzin, masraf, takvim ve günlük işlerinde yardımcı olabilirim. Ne yapmak istersin?",
       chips: ["İzin bakiyem nedir?", "Bu hafta toplantılarım neler?", "Masraf nasıl girerim?", "Bekleyen onaylarım var mı?"],
     },
     sales: {
-      greeting: "Merhaba Ömer! Satış hedefin, fırsatların ve ekibin hakkında soru sorabilirsin.",
+      greeting: "Merhaba Ömer. Satış hedefin, fırsatların ve ekibin hakkında soru sorabilirsin.",
       chips: ["Bu çeyrek hedef durumum nedir?", "Açık fırsatlarımı özetle", "Haftalık satış özeti hazırla", "Ekip performansı nasıl?", "Riskli fırsatlarım hangileri?", "Vadesi geçen alacaklar neler?"],
     },
     answers: [
@@ -743,19 +735,19 @@ export default defineDataset({
       {
         match: "risk|kaybedebil|tehlike",
         steps: ["Fırsat kayıtları taranıyor…", "Risk sinyalleri değerlendiriliyor…"],
-        text: `**Riskli fırsatlar**\n\nToplam **${KPI.atRisk} M₺** tutarında üç fırsat risk altında (açık pipeline'ın %${KPI.atRiskPct}'i):\n\n| Müşteri | Tutar | Risk | Önerilen aksiyon |\n|---|---|---|---|\n| ${ET} | 2,6 M₺ | Proje sponsoru ayrıldı, karar verici değişti | Yeni yöneticiyle tanışma toplantısı |\n| ${KE} | 2,1 M₺ | Ek modül bütçesi yönetim kurulunda | Onay sonrası takvimi netleştir |\n| ${TY} | 1,8 M₺ | Rakip teklif %12 daha ucuz | Toplam sahip olma maliyeti ve referans |\n\nÜçü için de aksiyon sahipleri haftalık satış toplantısında belirlendi.`,
+        text: `**Riskli fırsatlar**\n\nToplam **₺${KPI.atRisk} Mn** tutarında üç fırsat risk altında (açık pipeline'ın %${KPI.atRiskPct}'i):\n\n| Müşteri | Tutar | Risk | Önerilen aksiyon |\n|---|---|---|---|\n| ${ET} | ₺2,6 Mn | Proje sponsoru ayrıldı, karar verici değişti | Yeni yöneticiyle tanışma toplantısı |\n| ${KE} | ₺2,1 Mn | Ek modül bütçesi yönetim kurulunda | Onay sonrası takvimi netleştir |\n| ${TY} | ₺1,8 Mn | Rakip teklif %12 daha ucuz | Toplam sahip olma maliyeti ve referans |\n\nÜçü için de aksiyon sahipleri haftalık satış toplantısında belirlendi.`,
         chips: ["Rakiplerle durumumuz nasıl?", "Vadesi geçen alacaklar neler?"],
       },
       {
         match: "rakip|rekabet|pusula|kuzgun",
         steps: ["Rakip kayıtları okunuyor…"],
-        text: `**Rekabet durumu**\n\nAçık ${KPI.openDeals} fırsatın 14'ünde rakip var (Pusula Yazılım 8, Kuzgun Teknoloji 6).\n\n| Rakip | Güçlü yanı | Zayıf yanı |\n|---|---|---|\n| Pusula Yazılım | Liste fiyatı yaklaşık %12 düşük | Entegrasyon ve yerel destek zayıf, devreye alma ~14 hafta |\n| Kuzgun Teknoloji | Güçlü analitik modülü | Tahmin gerekçesi görünmüyor, yapay zekâ kapalı kutu |\n\nRakipli fırsatlarda kazanma oranımız **%${KPI.winRateComp}**, rakipsizlerde **%${KPI.winRateSolo}** (genel %${KPI.winRate}).\n\nEn kritik karşılaşma ${TY} (Pusula teklifi daha ucuz). Güncel karşılaştırma kartı *Satış* klasöründe; *tyroRadar* rakip hamlelerini izliyor.`,
+        text: `**Rekabet durumu**\n\nAçık ${KPI.openDeals} fırsatın 14'ünde rakip var (Pusula Yazılım 8, Kuzgun Teknoloji 6).\n\n| Rakip | Güçlü yanı | Zayıf yanı |\n|---|---|---|\n| Pusula Yazılım | Liste fiyatı yaklaşık %12 düşük | Entegrasyon ve yerel destek zayıf, devreye alma ~14 hafta |\n| Kuzgun Teknoloji | Güçlü analitik modülü | Tahmin gerekçesi görünmüyor, yapay zekâ kapalı kutu |\n\nRakipli fırsatlarda kazanma oranımız **%${KPI.winRateComp}**, rakipsizlerde **%${KPI.winRateSolo}** (genel %${KPI.winRate}).\n\nEn kritik karşılaşma ${TY} (Pusula teklifi daha ucuz). Güncel karşılaştırma kartı *Satış* klasöründe.`,
         chips: ["Riskli fırsatlarım hangileri?", "Açık fırsatlarımı özetle"],
       },
       {
         match: "yenileme|renewal|churn|sözleşme bitiş",
         steps: ["Sözleşme takvimi okunuyor…", "Müşteri sağlık skorları değerlendiriliyor…"],
-        text: `**Yenileme görünümü**\n\nÖnümüzdeki 90 günde **${KPI.renewalCount} sözleşme** yenilemeye giriyor; toplam yıllık değer **${KPI.renewals} M₺**.\n\n| Müşteri | Yıllık değer | Kalan süre | Durum |\n|---|---|---|---|\n| ${MM} | 1,4 M₺ | ~60 gün | Çok yıllı sözleşme ve 7/24 destek soruyor |\n| ${TA} | 1,1 M₺ | ~45 gün | Vadesi geçen fatura var, ödeme planı bekliyor |\n| ${VG} | 0,8 M₺ | ~75 gün | Genişleme talebi var, açık fatura nedeniyle bekliyor |\n\nKalan dört sözleşme (toplam 1,9 M₺) düşük riskli. Yenilemesine 60 günden az kalan hesaplarda memnuniyet görüşmesi yapılması gerekiyor.`,
+        text: `**Yenileme görünümü**\n\nÖnümüzdeki 90 günde **${KPI.renewalCount} sözleşme** yenilemeye giriyor; toplam yıllık değer **₺${KPI.renewals} Mn**.\n\n| Müşteri | Yıllık değer | Kalan süre | Durum |\n|---|---|---|---|\n| ${MM} | ₺1,4 Mn | ~60 gün | Çok yıllı sözleşme ve 7/24 destek soruyor |\n| ${TA} | ₺1,1 Mn | ~45 gün | Vadesi geçen fatura var, ödeme planı bekliyor |\n| ${VG} | ₺0,8 Mn | ~75 gün | Genişleme talebi var, açık fatura nedeniyle bekliyor |\n\nKalan dört sözleşme (toplam ₺1,9 Mn) düşük riskli. Yenilemesine 60 günden az kalan hesaplarda memnuniyet görüşmesi yapılması gerekiyor.`,
         chips: ["Vadesi geçen alacaklar neler?", "Referans müşterilerim kimler?"],
       },
       {
@@ -767,31 +759,31 @@ export default defineDataset({
       {
         match: "tahsilat|\\balacak|\\bvade|geciken|ödeme|fatura",
         steps: ["Finans kayıtları okunuyor…"],
-        text: `**Tahsilat durumu**\n\nVadesi geçen toplam alacak **${KPI.overdue} M₺** (${KPI.overdueCount} müşteri):\n\n| Müşteri | Tutar | Gecikme | Durum |\n|---|---|---|---|\n| ${VG} | 0,71 M₺ | 35 gün | Sistemsel gecikme dendi, ödeme bekleniyor |\n| ${TA} | 0,64 M₺ | 47 gün | İki taksitlik plan istedi |\n| ${IA} | 0,52 M₺ | 14 gün | Onay sürecinde |\n| ${MM} | 0,41 M₺ | 21 gün | Yenileme öncesi ödeme sözü verdi |\n\n- ${KE} ilk dönem faturası satış onayı bekliyor (iskonto teyidi sende).\n- 30 günü geçen müşterilere yeni teklif sunmadan önce ödeme planı alınıyor.\n- Aylık satış–finans tahsilat toplantısında bu tablo Can Yıldız ile birlikte gözden geçirilir.`,
+        text: `**Tahsilat durumu**\n\nVadesi geçen toplam alacak **₺${KPI.overdue} Mn** (${KPI.overdueCount} müşteri):\n\n| Müşteri | Tutar | Gecikme | Durum |\n|---|---|---|---|\n| ${VG} | ₺0,71 Mn | 35 gün | Sistemsel gecikme dendi, ödeme bekleniyor |\n| ${TA} | ₺0,64 Mn | 47 gün | İki taksitlik plan istedi |\n| ${IA} | ₺0,52 Mn | 14 gün | Onay sürecinde |\n| ${MM} | ₺0,41 Mn | 21 gün | Yenileme öncesi ödeme sözü verdi |\n\n- ${KE} ilk dönem faturası satış onayı bekliyor (iskonto teyidi sende).\n- 30 günü geçen müşterilere yeni teklif sunmadan önce ödeme planı alınıyor.\n- Aylık satış–finans tahsilat toplantısında bu tablo Can Yıldız ile birlikte gözden geçirilir.`,
         chips: ["Yenileme görünümü nasıl?", "Müşteri özeti çıkar"],
       },
       {
         match: "hazırlan|hazırlık|brif|brief|konuşma noktası",
         steps: ["Takvim ve posta taranıyor…", "Hesap geçmişi okunuyor…"],
-        text: `**Toplantı hazırlığı — ${M} teklif sunumu**\n\n**Hedef:** teklifin son hâlini onaylatmak ve devreye alma süresini 10 haftadan 8 haftaya çekme talebine yanıt vermek.\n\n**Karar vericiler:** satın alma direktörü ve fabrika müdürü (ilk muhatabın Hakan Öz).\n\n**Konuşma noktaları**\n- Toplam değer 4,8 M₺; Kasım kampanyasından %8 ek iskonto\n- 8 haftalık takvim için iki ek danışman gerekiyor (yaklaşık 0,18 M₺); fiyatla birlikte konuş\n- İkinci fabrika için opsiyonel lisans ayrı kalem\n\n**Açık konular:** hukuk notları (veri saklama süresi, fikri mülkiyet, cezai şart tavanı).\n\nİstersen ${AL} ya da ${KZ} görüşmesi için de aynı özeti çıkarabilirim.`,
+        text: `**Toplantı hazırlığı: ${M} teklif sunumu**\n\n**Hedef:** teklifin son hâlini onaylatmak ve devreye alma süresini 10 haftadan 8 haftaya çekme talebine yanıt vermek.\n\n**Karar vericiler:** satın alma direktörü ve fabrika müdürü (ilk muhatabın Hakan Öz).\n\n**Konuşma noktaları**\n- Toplam değer ₺4,8 Mn; Kasım kampanyasından %8 ek iskonto\n- 8 haftalık takvim için iki ek danışman gerekiyor (yaklaşık ₺0,18 Mn); fiyatla birlikte konuş\n- İkinci fabrika için opsiyonel lisans ayrı kalem\n\n**Açık konular:** hukuk notları (veri saklama süresi, fikri mülkiyet, cezai şart tavanı).\n\nİstersen ${AL} ya da ${KZ} görüşmesi için de aynı özeti çıkarabilirim.`,
         chips: ["Açık fırsatlarımı özetle", "Riskli fırsatlarım hangileri?"],
       },
       {
         match: "müşteri özet|hesap özet|müşterilerimi özetle|müşteri durum|hesap durum|müşteri portföy",
         steps: ["Hesap kayıtları okunuyor…", "Son yazışmalar ve toplantılar taranıyor…"],
-        text: `**Müşteri özeti — öne çıkan hesaplar**\n\n| Müşteri | Çözüm | Tutar | Aşama | Sıradaki adım |\n|---|---|---|---|---|\n| ${M} | Satın alma otomasyonu | 4,8 M₺ | Teklif | Son sunum ve takvim kararı |\n| ${AL} | Filo takip platformu | 3,9 M₺ | Müzakere | Ödeme vadesi ve SLA maddeleri |\n| ${KZ} | Talep tahmini | 1,9 M₺ | Müzakere | Fiyat revizyonu için Selin'in onayı |\n| ${TY} | Satın alma otomasyonu | 1,8 M₺ | Teklif (rekabetli) | RFP yanıt dokümanı |\n| ${TA} | Üretim planlama genişleme | 1,3 M₺ | Sözleşme | Vadesi geçen fatura için ödeme planı |\n| ${IA} | Yapay zekâ asistanı pilotu | 1,1 M₺ | Keşif | Veri güvenliği yazılı yanıtı |\n| ${VG} | Misafir analitiği genişleme | 0,9 M₺ | Teklif | Açık fatura kapandıktan sonra |\n\nTek bir hesabın ayrıntısı için *tyroInsight* uygulamasından hesap özetini açabilirsin.`,
+        text: `**Müşteri özeti: öne çıkan hesaplar**\n\n| Müşteri | Çözüm | Tutar | Aşama | Sıradaki adım |\n|---|---|---|---|---|\n| ${M} | Satın alma otomasyonu | ₺4,8 Mn | Teklif | Son sunum ve takvim kararı |\n| ${AL} | Filo takip platformu | ₺3,9 Mn | Müzakere | Ödeme vadesi ve SLA maddeleri |\n| ${KZ} | Talep tahmini | ₺1,9 Mn | Müzakere | Fiyat revizyonu için Selin'in onayı |\n| ${TY} | Satın alma otomasyonu | ₺1,8 Mn | Teklif (rekabetli) | RFP yanıt dokümanı |\n| ${TA} | Üretim planlama genişleme | ₺1,3 Mn | Sözleşme | Vadesi geçen fatura için ödeme planı |\n| ${IA} | Yapay zekâ asistanı pilotu | ₺1,1 Mn | Keşif | Veri güvenliği yazılı yanıtı |\n| ${VG} | Misafir analitiği genişleme | ₺0,9 Mn | Teklif | Açık fatura kapandıktan sonra |\n\nTek bir hesabın ayrıntısı için *CRM*'den hesap özetini açabilirsin.`,
         chips: ["Riskli fırsatlarım hangileri?", "Tahsilat durumu nedir?"],
       },
       {
         match: "tahmin|forecast|öngör",
-        steps: ["tyroForecast modeli çalıştırılıyor…"],
-        text: `**Q4 kapanış tahmini**\n\ntyroForecast çeyrek sonu için üç senaryo üretiyor:\n\n| Senaryo | Ek kapanış | Toplam | Hedefe oranı |\n|---|---|---|---|\n| Taahhüt (commit) | ${KPI.commit} M₺ | 15,9 M₺ | %88 |\n| En olası | ${KPI.likely} M₺ | ${KPI.forecast} M₺ | %${KPI.forecastPct} |\n| En iyi | ${KPI.best} M₺ | 18,6 M₺ | %103 |\n\nŞu an gerçekleşen **${KPI.achieved} M₺**; hedefe **${KPI.gap} M₺** kaldı. En olası senaryoda açık kalan fark yaklaşık 0,7 M₺.\n\nFarkı kapatmanın en kısa yolu: ${AL}'de imza, ${KZ}'da fiyat onayı ve ${TA} sözleşmesi.`,
+        steps: ["tyro Forecast modeli çalıştırılıyor…"],
+        text: `**Q4 kapanış tahmini**\n\ntyro Forecast çeyrek sonu için üç senaryo üretiyor:\n\n| Senaryo | Ek kapanış | Toplam | Hedefe oranı |\n|---|---|---|---|\n| Taahhüt (commit) | ₺${KPI.commit} Mn | ₺15,9 Mn | %88 |\n| En olası | ₺${KPI.likely} Mn | ₺${KPI.forecast} Mn | %${KPI.forecastPct} |\n| En iyi | ₺${KPI.best} Mn | ₺18,6 Mn | %103 |\n\nŞu an gerçekleşen **₺${KPI.achieved} Mn**; hedefe **₺${KPI.gap} Mn** kaldı. En olası senaryoda açık kalan fark yaklaşık ₺0,7 Mn.\n\nFarkı kapatmanın en kısa yolu: ${AL}'de imza, ${KZ}'da fiyat onayı ve ${TA} sözleşmesi.`,
         chips: ["Riskli fırsatlarım hangileri?", "Bu çeyrek hedef durumum nedir?"],
       },
       {
         match: "iş ortağı|iş ortakları|kanal|entegratör|bayi",
         steps: ["Kanal kayıtları okunuyor…"],
-        text: "**İş ortağı (kanal) durumu**\n\nOnur Polat'ın yönettiği kanalda 4 aktif iş ortağı ve toplam **5,4 M₺** pipeline var.\n\n| İş ortağı | Pipeline | Durum |\n|---|---|---|\n| Altınova Entegrasyon | 2,1 M₺ | İki projede kayıt çakışması |\n| Çınar Bilişim Çözümleri | 1,6 M₺ | Sağlıklı, iki teklif aşamasında |\n| Dorukhan Teknoloji | 1,0 M₺ | Kota kullanımı düşük |\n| Eksen Sistem | 0,7 M₺ | Yeni anlaşma, eğitim bekliyor |\n\nÇakışan kayıtta kural gereği ilk açılan proje korumada; ikinci ortağın itirazı için karar bekleniyor.",
+        text: "**İş ortağı (kanal) durumu**\n\nOnur Polat'ın yönettiği kanalda 4 aktif iş ortağı ve toplam **₺5,4 Mn** pipeline var.\n\n| İş ortağı | Pipeline | Durum |\n|---|---|---|\n| Altınova Entegrasyon | ₺2,1 Mn | İki projede kayıt çakışması |\n| Çınar Bilişim Çözümleri | ₺1,6 Mn | Sağlıklı, iki teklif aşamasında |\n| Dorukhan Teknoloji | ₺1,0 Mn | Kota kullanımı düşük |\n| Eksen Sistem | ₺0,7 Mn | Yeni anlaşma, eğitim bekliyor |\n\nÇakışan kayıtta kural gereği ilk açılan proje korumada; ikinci ortağın itirazı için karar bekleniyor.",
         chips: ["Açık fırsatlarımı özetle", "Ekip performansı nasıl?"],
       },
 
@@ -799,24 +791,24 @@ export default defineDataset({
       {
         match: "hedef|kota|gerçekleşme",
         steps: ["Satış verileri taranıyor…"],
-        text: `**Q4 hedef durumu**\n\nGerçekleşen: **${KPI.achieved} M₺** / hedef ${KPI.quota} M₺ (**%${KPI.achievedPct}**).\n\n- Açık pipeline: ${KPI.pipeline} M₺ (${KPI.openDeals} fırsat)\n- Kazanma oranı: %${KPI.winRate}\n- Bu ay kapanan: ${KPI.closedThisMonth} M₺\n\nHedefi yakalamak için kalan süredeki en kritik fırsat Marmara Gıda (4,8 M₺).`,
+        text: `**Q4 hedef durumu**\n\nGerçekleşen: **₺${KPI.achieved} Mn** / hedef ₺${KPI.quota} Mn (**%${KPI.achievedPct}**).\n\n- Açık pipeline: ₺${KPI.pipeline} Mn (${KPI.openDeals} fırsat)\n- Kazanma oranı: %${KPI.winRate}\n- Bu ay kapanan: ₺${KPI.closedThisMonth} Mn\n\nHedefi yakalamak için kalan süredeki en kritik fırsat Marmara Gıda (₺4,8 Mn).`,
         chips: ["Açık fırsatlarımı özetle", "Ekip performansı nasıl?"],
       },
       {
         match: "fırsat|pipeline|teklif",
         steps: ["Fırsat kayıtları okunuyor…"],
-        text: `**En büyük açık fırsatlar**\n\n| Müşteri | Çözüm | Tutar | Aşama | Olasılık |\n|---|---|---|---|---|\n| ${M} | Satın alma otomasyonu | 4,8 M₺ | Teklif | %60 |\n| ${AL} | Filo takip platformu | 3,9 M₺ | Müzakere | %70 |\n| ${ET} | Üretim planlama modülü | 2,6 M₺ | Demo | %40 |\n| ${KE} | Raporlama paketi | 2,1 M₺ | Keşif | %25 |\n| ${AP} | Mağaza analitiği | 1,7 M₺ | Teklif | %55 |\n\nToplam açık pipeline **${KPI.pipeline} M₺**.`,
+        text: `**En büyük açık fırsatlar**\n\n| Müşteri | Çözüm | Tutar | Aşama | Olasılık |\n|---|---|---|---|---|\n| ${M} | Satın alma otomasyonu | ₺4,8 Mn | Teklif | %60 |\n| ${AL} | Filo takip platformu | ₺3,9 Mn | Müzakere | %70 |\n| ${ET} | Üretim planlama modülü | ₺2,6 Mn | Demo | %40 |\n| ${KE} | Raporlama paketi | ₺2,1 Mn | Keşif | %25 |\n| ${AP} | Mağaza analitiği | ₺1,7 Mn | Teklif | %55 |\n\nToplam açık pipeline **₺${KPI.pipeline} Mn**.`,
         chips: ["Bu çeyrek hedef durumum nedir?", "Haftalık satış özeti hazırla"],
       },
       {
         match: "toplantı|takvim|program",
         steps: ["Takvim okunuyor…"],
-        text: `**Bugünkü programın**\n\n- 09:15 Satış günlük 15 dk\n- 14:00 ${M} — teklif sunumu\n\nBu hafta ayrıca ${AL} müzakeresi, Ege Tekstil demosu ve Q4 hedef değerlendirmesi var.`,
+        text: `**Bugünkü programın**\n\n- 09:15 Satış günlük 15 dk\n- 14:00 ${M} · teklif sunumu\n\nBu hafta ayrıca ${AL} müzakeresi, Ege Tekstil demosu ve Q4 hedef değerlendirmesi var.`,
       },
       {
         match: "haftalık|özet|rapor",
         steps: ["Takvim ve posta taranıyor…", "Haftalık özet derleniyor…"],
-        text: `**Haftalık satış özeti**\n\n- Bu hafta ${KPI.closedThisMonth} M₺ kapanış gerçekleşti, kazanma oranı %${KPI.winRate}.\n- Bugün ${M} teklif sunumu (14:00), yarın ${AL} sözleşme müzakeresi.\n- Q4 hedef değerlendirmesi yaklaşıyor: sunum hazır değil, görev listende.\n- Riskli fırsatlar: ${ET} (karar verici değişti), ${KE} (bütçe onayı bekliyor).`,
+        text: `**Haftalık satış özeti**\n\n- Bu hafta ₺${KPI.closedThisMonth} Mn kapanış gerçekleşti, kazanma oranı %${KPI.winRate}.\n- Bugün ${M} teklif sunumu (14:00), yarın ${AL} sözleşme müzakeresi.\n- Q4 hedef değerlendirmesi yaklaşıyor: sunum hazır değil, görev listende.\n- Riskli fırsatlar: ${ET} (karar verici değişti), ${KE} (bütçe onayı bekliyor).`,
         chips: ["Ekip performansı nasıl?", "Açık fırsatlarımı özetle"],
       },
       {
@@ -828,7 +820,7 @@ export default defineDataset({
       {
         match: "kampanya|iskonto|fiyat",
         steps: ["Kampanya kuralları okunuyor…"],
-        text: "**Kasım kampanyası**\n\n- Yıllık sözleşmelerde **%8 ek iskonto**, ilk üç ay ücretsiz destek.\n- Şimdiye kadar 6 teklifte uygulandı; en büyüğü Marmara Gıda (4,8 M₺).\n- Kampanya 30 Kasım'a kadar; iskonto onayı Selin Aydın'da.\n\nFiyat simülasyonu için *tyroPricing* uygulamasını açabilirsin.",
+        text: "**Kasım kampanyası**\n\n- Yıllık sözleşmelerde **%8 ek iskonto**, ilk üç ay ücretsiz destek.\n- Şimdiye kadar 6 teklifte uygulandı; en büyüğü Marmara Gıda (₺4,8 Mn).\n- Kampanya 30 Kasım'a kadar; iskonto onayı Selin Aydın'da.\n\nSenaryoları yan yana görmek için *tyro Forecast*'ı açabilirsin.",
         chips: ["Açık fırsatlarımı özetle"],
       },
       {

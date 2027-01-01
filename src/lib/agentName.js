@@ -1,5 +1,5 @@
 
-export const AGENT_BRAND = "TYRO"
+export const AGENT_BRAND = "tyro"
 
 const DISPLAY_PREFIX = /^\s*[Tt][Yy][Rr][OoAa](?:\s+(?=\S)|(?=[A-Z0-9]))/
 

@@ -84,7 +84,7 @@ export function toStation(raw) {
     hls: Number(raw.hls) === 1 || /\.m3u8(\?|$)/i.test(url),
     codec: String(raw.codec ?? "").toUpperCase(),
     bitrate: Number(raw.bitrate) > 0 ? Number(raw.bitrate) : null,
-    favicon: own || https(raw.favicon),
+    favicon: own ? "" : https(raw.favicon),
     art: own ? "cover" : "contain",
     tags: String(raw.tags ?? "")
       .split(",")

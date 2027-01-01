@@ -1,4 +1,3 @@
-import { isWeekend } from "@/lib/brief"
 
 const H = 3_600_000
 export const ORB_MAX = 6
@@ -34,7 +33,7 @@ export function orbSuggestions({
     .filter((e) => e.joinUrl && e.end.getTime() <= now && now - e.end.getTime() <= 3 * H)
     .sort((a, b) => b.end - a.end)[0]
   if (ended) out.push({ kind: "recap", event: ended })
-  const weekend = isWeekend(date)
+  const weekend = false
   const day = date.getDay()
   const hour = date.getHours()
   if (trip) out.push({ kind: "trip", trip })
