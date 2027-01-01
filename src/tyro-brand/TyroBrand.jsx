@@ -3,7 +3,7 @@ import { OrbGlyph } from "./TyroOrbGlyph"
 import { TYR, WORDMARK } from "./tyroWordmark"
 import { PRODUCT_COLOR, PRODUCT_COLOR_DARK, PRODUCT_COLORS, PRODUCT_COLORS_DARK } from "./productColors"
 import { STROKE, WORD_GAP, productPath } from "./productWord"
-import { ORB_DARK, RING } from "./orbTone"
+import { ORB_DARK, RING, RING_PAD } from "./orbTone"
 
 /**
  * Demo alt uygulamalarının ortak markası: ana uygulamanın "tyr + küre" yazı logosu (aynı çizim,
@@ -58,7 +58,7 @@ export function TyroBrandWord({ height: asked = 20, product, onDark = false, col
   const own = !color && !onDark
   const tone = onDark ? `color-mix(in srgb, ${base} 45%, #ffffff)` : own ? `var(--tyro-tone, ${base})` : base
   const word = product ? productPath(product, orb.cx + orb.r + WORD_GAP + STROKE / 2) : null
-  const right = word ? word.right + STROKE / 2 + 4 : WORDMARK.right
+  const right = word ? word.right + STROKE / 2 + 4 : WORDMARK.right + RING_PAD
   const width = right - box.x
   return (
     <svg

@@ -5,7 +5,7 @@ import { useLogoOrb } from "@/lib/logoOrb"
 import { wordStops } from "@/lib/wordColor"
 import { cn } from "@/lib/utils"
 import { STROKE, WORD_GAP, productPath } from "@/tyro-brand/productWord"
-import { ORB_DARK, RING } from "@/tyro-brand/orbTone"
+import { ORB_DARK, RING, RING_PAD } from "@/tyro-brand/orbTone"
 import { PRODUCT_COLOR_DARK, PRODUCT_COLORS, PRODUCT_COLORS_DARK } from "@/tyro-brand/productColors"
 import { OrbGlyph } from "./TyroOrbGlyph"
 import { TYR, WORDMARK } from "./tyroWordmark"
@@ -34,7 +34,7 @@ export function BrandText({ className, suffix = "i", anchor = true }) {
   const name = SECTION[suffix] ?? String(suffix ?? "").toLowerCase()
   const tone = PRODUCT_COLORS[name] ?? "var(--brand-logo-2, #7c5cff)"
   const extra = name ? productPath(name, orb.cx + orb.r + WORD_GAP + STROKE / 2) : null
-  const width = (extra ? extra.right + STROKE / 2 + 4 : right) - box.x
+  const width = (extra ? extra.right + STROKE / 2 + 4 : right + RING_PAD) - box.x
   // Yazı HER ZAMAN düz renk: degrade palet seçilse de orta durağı alınır (logo yazısı geçişli olmaz).
   const fill = !stops ? undefined : stops[Math.floor(stops.length / 2)]
   return (
