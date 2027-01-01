@@ -5,6 +5,7 @@ import { derive } from "./derive.js"
 import { balance } from "./balance.js"
 import { when } from "./calendar.js"
 import * as mv from "./moves.js"
+import { freshView } from "./view.js"
 
 try { if (JSON.parse(localStorage.getItem(PLAN_KEY) ?? "null")?.v !== VERSION) localStorage.removeItem(PLAN_KEY) } catch { /* bozuk kayıt: baştan */ }
 export const plan = createStore(INITIAL, { key: PLAN_KEY })
@@ -57,5 +58,5 @@ export const actions = {
   undo: () => { const l = plan.undo(); if (l) toast(`Geri alındı: ${l}`); return l },
   redo: () => { const l = plan.redo(); if (l) toast(`Yinelendi: ${l}`); return l },
   excel: async () => { const { exportPlan } = await import("../export/xlsx.js"); await exportPlan(now()); toast("Excel hazır") },
-  reset: () => act(INITIAL, "Baştan başla", { say: false }),
+  reset: () => { const plan = act(INITIAL, "Baştan başla", { say: false }), look = freshView(); return () => { plan?.(); look() } },
 }

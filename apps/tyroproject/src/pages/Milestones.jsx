@@ -1,8 +1,8 @@
 // Taşlar: kilometre taşları zaman nehrinde. Oluk = kayma, zerreler = olası günler, ip = bağ. pick: adresteki taş ya da null
-import { useMemo, useState } from "react"
+import { useEffect, useMemo, useState } from "react"
 import Link02Icon from "@hugeicons/core-free-icons/Link02Icon"
-import { Button, Dock, Empty, Hero, Num, Segmented, Stage, createStore, usePhone } from "@tyro/ui"
-import { SOON, TODAY_D, actions, closeLens, openStone, usePlan, when } from "../state/index.js"
+import { Button, Dock, Empty, Hero, Num, Segmented, Stage, usePhone } from "@tyro/ui"
+import { SOON, TODAY_D, actions, closeLens, openStone, river, usePlan, when } from "../state/index.js"
 import { River } from "./Milestones.river.jsx"
 import { StoneLens } from "./Milestones.lens.jsx"
 import "./Milestones.css"
@@ -10,15 +10,14 @@ import "./Milestones.css"
 /** Büyük rakamın sol üstteki yeri: bayraklar oraya girmez */
 const HERO = [256, 146]
 const RANGE = { uc: [-5, 14], alti: [-8, 26], tum: [-26, 40] }
-/** show: hepsi | risk (büyük rakamın saydığı taşlar) | kaydi (sözü bir kez bile ileri atılanlar) */
-const look = createStore({ range: "alti", bonds: true, show: "hepsi" }, { key: "tyroproject.nehir.v2" })
-const set = (x) => look.set((s) => ({ ...s, ...x }))
+const set = (x) => river.set((s) => ({ ...s, ...x }))
 const SHOW = { risk: [(D) => D.atRisk(), "Kayabilecek taş yok"], kaydi: [(D) => D.stones().filter((t) => !t.done && t.slips > 0), "Kayan taş yok"] }
 
 export default function Milestones({ pick }) {
-  const D = usePlan(), phone = usePhone(), { range, bonds, show } = look.use()
+  const D = usePlan(), phone = usePhone(), { range, bonds, show } = river.use()
   const [span, setSpan] = useState(RANGE[range] ?? RANGE.alti), [if_, setIf] = useState(null), [past, setPast] = useState(null)
   const go = (r) => { set({ range: r }); setSpan(RANGE[r]) }
+  useEffect(() => setSpan(RANGE[range] ?? RANGE.alti), [range])
   const E = if_ ?? D, next = E.stones().find((t) => !t.done)
   const shown = useMemo(() => (SHOW[show] ? new Set(SHOW[show][0](D).map((t) => t.id)) : null), [D, show])
   const slips = past == null ? 0 : D.slipLog().filter((x) => x.at <= past).length

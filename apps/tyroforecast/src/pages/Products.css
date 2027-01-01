@@ -7,7 +7,7 @@
 .ur-names { position: absolute; inset: 0; pointer-events: none; }
 .ur-names button {
   --d: 0; position: absolute; left: 0; right: 0; top: 0; display: flex; justify-content: space-between; align-items: center; height: 0; padding: 0 1.25rem 0 1.875rem; pointer-events: none; text-align: left; will-change: transform;
-  font-size: calc(0.8125rem - 0.125rem * var(--d)); color: color-mix(in oklab, var(--ty-ink) calc(100% - 52% * var(--d)), var(--ty-paper)); letter-spacing: -0.01em; white-space: nowrap; outline: 0; transition: color 200ms;
+  font-size: calc(0.8125rem - 0.125rem * var(--d)); color: color-mix(in oklab, var(--ty-ink) calc(100% - 38% * var(--d)), var(--ty-paper)); letter-spacing: -0.01em; white-space: nowrap; outline: 0; transition: color 200ms;
 }
 .ur-names button > :is(span, em) { position: relative; top: -0.625rem; flex: none; font-style: normal; line-height: 1.25rem; pointer-events: auto; cursor: pointer; text-shadow: 0 0 3px var(--ty-paper), 0 0 6px var(--ty-paper), 0 0 10px var(--ty-paper); }
 .ur-names span { max-width: calc(var(--l) - 1rem); overflow: clip; text-overflow: ellipsis; }

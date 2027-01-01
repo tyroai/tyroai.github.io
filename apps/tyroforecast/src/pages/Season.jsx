@@ -94,7 +94,7 @@ export default function Season() {
           <button type="button" className="me-orb" data-off={year !== HERE.year || undefined} aria-label="Bugün" data-tip="Bugün" onClick={today} />
           <div className="me-list" style={slim ? undefined : { left: listX }}>
             <span className="me-top" id="me-top" data-tip="Kendi ortalamasına göre en güçlü ürünler">{top.length > 0 && "Öne çıkanlar"}</span>
-            <div role="list" aria-labelledby="me-top">{top.map((p) => <button key={p.code} type="button" role="listitem" className="me-row" data-code={p.code} data-on={code === p.code || undefined} data-tip={against(p.lift).replace(/^./, "O")} style={{ "--s": p.share }} onPointerEnter={() => setHot(p.code)} onPointerLeave={() => setHot(null)} onFocus={() => setHot(p.code)} onBlur={() => setHot(null)} onClick={() => openProduct(p.code, region)}><span>{p.name}</span><i>{f(p.v)}{p.ago > 0 && <Delta v={p.v / p.ago - 1} digits={0} />}</i></button>)}</div>
+            <div role="group" aria-labelledby="me-top">{top.map((p) => <button key={p.code} type="button" className="me-row" data-code={p.code} data-on={code === p.code || undefined} data-tip={against(p.lift).replace(/^./, "O")} style={{ "--s": p.share }} onPointerEnter={() => setHot(p.code)} onPointerLeave={() => setHot(null)} onFocus={() => setHot(p.code)} onBlur={() => setHot(null)} onClick={() => openProduct(p.code, region)}><span>{p.name}</span><i>{f(p.v)}{p.ago > 0 && <Delta v={p.v / p.ago - 1} digits={0} />}</i></button>)}</div>
             {!top.length && <Empty>Tahminin ötesi</Empty>}
           </div>
         </div>

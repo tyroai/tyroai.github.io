@@ -1,5 +1,5 @@
 import NumberFlow from "@number-flow/react"
-import { locale, parts, symbol, tx } from "./lib/format.js"
+import { isZero, locale, parts, symbol, tx } from "./lib/format.js"
 
 /**
  * Dönen rakam. kind: num · pct · money. Büyük sayılar kısalır (48,6 Mn), birim küçük ve soluk yazılır.
@@ -30,13 +30,13 @@ export function Num({ v, kind = "num", cur = "TRY", unit, digits, full = false, 
 /** Küçük fark işareti: yön oku + değer. good: artış iyi mi (yoksa ters) */
 export function Delta({ v, kind = "pct", digits = 1, good = true, unit = "", className = "" }) {
   if (v == null || Number.isNaN(v)) return null
-  const flat = Math.abs(v) < 0.0005
+  const shown = kind === "pct" ? v * 100 : v, flat = isZero(shown, digits)
   const tone = flat ? "flat" : (v > 0) === good ? "good" : "bad"
   const en = locale() === "en-US"
-  const n = new Intl.NumberFormat(locale(), { maximumFractionDigits: digits }).format(Math.abs(kind === "pct" ? v * 100 : v))
+  const n = new Intl.NumberFormat(locale(), { maximumFractionDigits: digits }).format(Math.abs(shown))
   return (
     <span className={`ty-delta ${className}`} data-tone={tone}>
-      <svg viewBox="0 0 10 10" aria-hidden="true"><path d={flat ? "M2 5h6" : v > 0 ? "M5 8V2M2.200 4.600 5 1.800l2.800 2.800" : "M5 2v6M2.200 5.400 5 8.200l2.800-2.800"} /></svg>
+      <svg viewBox="0 0 10 10" aria-hidden="true">{/* Değişmeyen değerin işareti nokta: çizgi eksi diye okunur */}<path strokeWidth={flat ? 3 : undefined} d={flat ? "M5 5h.01" : v > 0 ? "M5 8V2M2.200 4.600 5 1.800l2.800 2.800" : "M5 2v6M2.200 5.400 5 8.200l2.800-2.800"} /></svg>
       <span className="ty-sr">{flat ? tx("değişmedi", "unchanged") : v > 0 ? tx("arttı", "up") : tx("azaldı", "down")}</span>
       {kind === "pct" ? (en ? `${n}%` : `%${n}`) : n}{unit && ` ${unit}`}
     </span>

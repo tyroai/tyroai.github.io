@@ -83,9 +83,9 @@ const SHORT = { "Güneydoğu Anadolu": "Güneydoğu", "Doğu Anadolu": "Doğu" }
 const TIGHT = { "Tavan Boyası": "Tavan Boyası", "Kendinden Yayılan Şap": "Yayılan Şap", "Su Bazlı Ahşap Verniği": "Ahşap Verniği" }
 const shortName = (s) => TIGHT[s] ?? s.replace(/ (Boyası|Kaplaması|Dolgusu|Esaslı|Yalıtım)(?= |$)/g, "").replace(/(Seramik|Esnek|Fayans|Epoksi) Yapıştırıcı(sı)?/, "$1")
 const Names = memo(({ ref, rows, measure, focus, phone, onFocus, onOpen, onKey }) => (
-  <div ref={ref} className="ur-names" role="list" aria-label="Ürünler" data-focus={focus ? "" : undefined}>
+  <div ref={ref} className="ur-names" role="group" aria-label="Ürünler" data-focus={focus ? "" : undefined}>
     {rows.map((r) => (
-      <button key={r.code} type="button" role="listitem" data-code={r.code} data-on={focus === r.code || undefined} data-out={r.out || undefined} aria-label={r.name} onFocus={(e) => e.currentTarget.matches(":focus-visible") && onFocus(r.code)} onClick={() => onOpen(r.code)}
+      <button key={r.code} type="button" data-code={r.code} data-on={focus === r.code || undefined} data-out={r.out || undefined} aria-label={r.name} onFocus={(e) => e.currentTarget.matches(":focus-visible") && onFocus(r.code)} onClick={() => onOpen(r.code)}
         onKeyDown={(e) => { const d = { ArrowUp: 1, ArrowDown: -1 }[e.key]; if (d) { const next = rows[rows.findIndex((x) => x.code === r.code) + d]; e.preventDefault(); e.stopPropagation(); if (next) e.currentTarget.parentNode.querySelector(`[data-code="${next.code}"]`).focus() } else if (e.key !== "Enter" && e.key !== " " && e.key !== "Tab" && e.key !== "Escape") onKey(e) }}>
         <span>{phone ? shortName(r.name) : r.name}</span><em>{measure(r)}</em>
       </button>))}

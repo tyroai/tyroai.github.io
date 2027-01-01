@@ -13,16 +13,19 @@ function nf(o) {
 }
 /** 1204560 → "1.204.560" · digits: ondalık */
 export const num = (v, digits = 0) => (v == null || Number.isNaN(v) ? "–" : nf({ minimumFractionDigits: 0, maximumFractionDigits: digits }).format(v))
+/** Sıfıra yuvarlanan değer işaret taşımaz: "−%0" yazılmaz */
+export const isZero = (v, digits = 0) => Number(Math.abs(v).toFixed(digits)) === 0
+const minus = (v, digits) => (v < 0 && !isZero(v, digits) ? "−" : "")
+const plus = (v, digits) => (v > 0 && !isZero(v, digits) ? "+" : "")
 /** 0.124 → "%12,4" */
 export const pct = (v, digits = 0) => {
   if (v == null || Number.isNaN(v)) return "–"
-  const n = nf({ minimumFractionDigits: 0, maximumFractionDigits: digits }).format(Math.abs(v) * 100)
-  const s = v < 0 ? "−" : ""
+  const n = nf({ minimumFractionDigits: 0, maximumFractionDigits: digits }).format(Math.abs(v) * 100), s = minus(v * 100, digits)
   return L === "en" ? `${s}${n}%` : `${s}%${n}`
 }
 /** İşaretli fark: +%4,2 / −%1,8 */
-export const signedPct = (v, digits = 1) => (v == null ? "–" : `${v > 0 ? "+" : ""}${pct(v, digits)}`)
-export const signed = (v, digits = 0) => (v == null ? "–" : `${v > 0 ? "+" : v < 0 ? "−" : ""}${num(Math.abs(v), digits)}`)
+export const signedPct = (v, digits = 1) => (v == null ? "–" : `${plus(v * 100, digits)}${pct(v, digits)}`)
+export const signed = (v, digits = 0) => (v == null ? "–" : `${plus(v, digits)}${minus(v, digits)}${num(Math.abs(v), digits)}`)
 
 const STEPS = { tr: [[1e12, "Tn"], [1e9, "Mr"], [1e6, "Mn"], [1e4, "bin", 1e3]], en: [[1e12, "T"], [1e9, "B"], [1e6, "M"], [1e4, "K", 1e3]] }
 /** Büyük sayıyı parçala: 48600000 → { n: 48.6, unit: "Mn", digits: 1 } */
