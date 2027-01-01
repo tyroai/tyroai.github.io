@@ -1,6 +1,6 @@
 # The Watch: sözleşme
 
-tyro Trade'in anasayfası (`/tyrotrade/dashboard`). Kabuk Trade'indir; biz yalnız içini çizeriz. Arayüz İngilizce.
+tyro Trade'in anasayfası (`/tyrotrade/dashboard`). Kabuk Trade'indir, görünüşü ailenindir (aşağıda "Kabuk"). İngilizce açılır; kişi Türkçe seçerse sayfa da Türkçe olur.
 Soru: **hangi gemim şimdi beni istiyor ve bana ne kaybettiriyor?**
 
 ## Dosya sahipliği
@@ -13,7 +13,7 @@ Soru: **hangi gemim şimdi beni istiyor ve bana ne kaybettiriyor?**
 
 - CSS öneki `.th-`. `home.css` watch paketinindir; dosya paketi kendi `lens/lens.css` ve `strip/strip.css` dosyasını açıp kendi bileşeninden içe aktarır.
 - `home.css` içindeki `.th-home .th-paper .th-stage .th-side .th-time .th-quiet` iskeletindir (ayarlanabilir, silinmez).
-- Sağ kenarda Trade'in posta ve takvim çentiği yüzer (telefonda üst ortada): sağda 4.5rem boş bırak. ⌘K Trade'indir, kullanma. Telefonda dok sahnenin altında kalıyor, yerini watch paketi ayarlar; altta Trade'in sekme çubuğu var.
+- Sağ kenarda Trade'in posta ve takvim çentiği yüzer (telefonda üst ortada): sağda 4.5rem boş bırak. Mercek açılınca çentik gizlenir (`home.css`). ⌘K Trade'indir, kullanma. Telefonda dok sahnenin altında kalıyor, yerini watch paketi ayarlar; altta Trade'in sekme çubuğu var.
 - Harita kitaplığı, yeni bağımlılık ve dönen çark yok.
 
 ## Bileşenler
@@ -26,12 +26,16 @@ Soru: **hangi gemim şimdi beni istiyor ve bana ne kaybettiriyor?**
 ```
 
 Adres: `?v=DZ-1219` mercek (bölünen yükün iki numarası da aynı gemiyi açar), Esc kapatır. Trade'in dosyası: `voyageHref("/vessels", no)` (`@/nonagro/overview/voyageLink`) ile `useNavigate`.
-`T` TYRO. Hata, yetkisiz, boş ve yüklenme durumları `Home.jsx` › `Quiet` içinde; `Watch`, `Voyage` ve `Days` yalnız `state === "ready"` iken çizilir.
+`T` TYRO. Küre sahnede değil, ailedeki yerinde durur: üst şeridin sağı, telefonda alt çubuğun ortası (`seat.js` yeri verir, `Home.jsx` › `Tyro` doldurur; öteki sayfalarda aynı küre sohbeti açar). `⌘Z` son kararı geri alır, yenilemeden sonra da. Hata, yetkisiz, boş ve yüklenme durumları `Home.jsx` › `Quiet` içinde; `Watch`, `Voyage` ve `Days` yalnız `state === "ready"` iken çizilir.
 
 ## Zaman
 
 Bütün anlar **ms** ve "ziyaretçinin duvar saati, UTC olarak". `new Date(t).getHours()` ve kitin `day()` işlevi KULLANMA; `state/time.js`:
-`HOUR DAY · dayStart(t) · fmtDay(t)` 6 Jan `· fmtDayLong` Wed 6 Jan `· fmtTime` 6 Jan 14:00 `· fmtMonth` Jan `· fmtSpan(ms)` 41 h / 6.5 days `· fmtTons(t)` 44.2k t `· nice(s)`. Para: kitin `money(v, "USD")`.
+`HOUR DAY · dayStart(t) · fmtDay(t)` 6 Jan `· fmtDayLong` Wed 6 Jan `· fmtTime` 6 Jan 14:00 `· fmtMonth` Jan `· fmtSpan(ms)` 41 h / 6.5 days `· fmtTons(t)` 44.2k t `· nice(s)`. Hepsi seçili dilde yazar (6 Oca Çar, 41 sa, 44,2 bin t). Para: kitin `money(v, "USD")`.
+
+## Dil
+
+`state/words.js`: `tx(tr, en)` · `word(en)` verideki İngilizce adın Türkçesi · `days(n)` · `low(s)`. Görünen her söz buradan geçer; modül düzeyinde metin sabiti tutma, dil sonradan değişebilir (sahne dil değişince yeniden kurulur). Gemi, liman, şirket ve kişi adları çevrilmez. Acente ve armatöre giden mektuplar iki dilde de İngilizcedir (`inEnglish`), Türkçe ekranda yanlarında EN yazar.
 
 ## Veri: `useWatch()` (`state/model.js`)
 
@@ -90,6 +94,8 @@ Bütün anlar **ms** ve "ziyaretçinin duvar saati, UTC olarak". `new Date(t).ge
 
 Her biri **geri alma işlevi** döndürür: `toast("Berth line changed", { undo })`. Kalıcıdır (`tyrotrade.watch.v1`, o gün için); Vessel Ops ve Overview aynı anda değişir.
 
+**Baştan başla** (`state/startOver.js`, kişi menüsünde): kararlar, görünüm ve TYRO'nun gördükleri (`tyrotrade.gordu.v1`) ilk hâline döner; bildirimdeki Geri al hepsini geri koyar. Kitteki `startOver` ile aynı davranış.
+
 `nudge(ship, draft)` · `acceptEta(ship)` · `moveBerth(port, ids, ship)` · `markHandled(ship)` · `nameVessel(ship, offer)` · `extendLaycan(ship, days)` · `revert(key)` (kayıttan, yenilemeden sonra da; aynı yerde yenisi varsa null) · `decisionsOf(w.log, id)` → `[{ key, at, label, … }]`. `log.at` ve `nudged.at`, `handled` gerçek `Date.now()` değeridir; `fmtTime(wall(new Date(at)))` ile yaz.
 
 Görünüm (`state/view.js`): `view.use()` → `{ weeks:14|6, group:"vessel"|"port", risk }` kalıcı; `moment.use()` → `{ at:ms|null, hover:id|null }` geçici. Değiştir: `view.set({…})`, `moment.set({…})`. Çizim `at ?? now` anını gösterir.
@@ -102,7 +108,7 @@ Tek fikir: **seferler bir denizde akar, bekleyen gemi para yakar.** Işık yaln�
 | | |
 |---|---|
 | **Alev** (`flame.js`) | Her tel 10 bin dolar (`COIN`). Serbest süre bittiği noktadan açılır; yanmış kısım kor, gelecek kısım saydam ipek. Ucu, son tonun belirsizliği kadar saçaklanır. `flameBox` çizmeden ölçer. |
-| **Tül** (`veil.js`) | Adların altında çizgiler suya gömülür; yazıya beyaz hale verilmez. |
+| **Tül** (`veil.js`) | Adların altında çizgiler suya gömülür; yazıya beyaz hale verilmez. Her adın parçası bir kez kesilir, yeri ya da su değişince yenilenir. |
 | **Su** (`depth.js`) | Gemi nerede beklerse orası derin. İki gemi arasındaki sığlık `flood` ile dolar. Satırlı düzende (telefon, liman) her satır kâğıda oyulmuş bir kanaldır (`mask`). Kürenin ışığı `lampOf`, bantlaşmasın diye titretilir. |
 | **Gemi** (`hull.js`) | Gecede koyu çelik, ay ışığı kenarı, yanan lombozlar. |
 | **Açılış** (`scene.js` › `dawn`) | Küreden tek ışık dalgası, `OPEN` = 1300 ms. Yüklenirken küre aynı yerde uyur (`.th-unlit`). |
@@ -137,7 +143,41 @@ Safari tuvalinde `filter` yok: bulanıklığı üst üste ince biçimlerle ya da
 | Sabit gider | bu sayfada yok | Fixed Costs 3/16 merkez aşmış; sohbet de 3 merkez diyor |
 
 Kararlardan sonra da tutuyor: Azure Halyard varışı 14 Ocak ve Quillon Bay "Nominated" Vessel Ops'ta görüldü; geri alınınca ikisi de eski hâline döndü. Overview'un demuraj toplamı bitmiş seferleri de saydığı için 6 sefer gösterir.
-Vessel Ops'un "Needs attention 0" kutusu kendi puan eşiğindendir (40 puan), bu sayfanın sırasıyla karıştırma.
+Vessel Ops'un "Needs attention 2" kutusu kendi puan eşiğindendir (40 puan), bu sayfanın sırasıyla karıştırma.
+
+### Overview'un kâr tabloları
+
+İki tablo aynı seferleri sayar, yalnız aylara dağıtır: biri fatura ayına, öteki teslim ayına. **Bütün yıl görünümünde toplamları aynıdır** (1 Ocak 2027: bütçe $5.7M, gerçekleşen $2.5M, %43.8). Aylık ya da çeyreklik seçilince faturaya göre tablo o döneme daralır, Power BI tablosu hep bütün yılı gösterir (kaynağın davranışı). Kurgu seferler yaklaşık on ay geriye gider: geçen mali yılda tabloların ilk ayları boştur, üstteki kart ise bütün yılın özetini okur (açık iş).
+
+Toplamları tutan kurallar:
+
+- Bütçe tek yerden gelir: `fixtures/emBudget.js` › `hqBudget(ay)`. Başka yerde bütçe satırı üretme.
+- Yalnız teslim edilen sefer gerçekleşmiştir; yoldaki seferin faturası olsa da sayılmaz (yama: `useEmOverview.ts`).
+- EM Consolidated hiçbir yılda HQ'dan küçük olamaz (`demoFinance.js` › `consolidatedLift`).
+- Demuraj ve despatch tedarikçi kalemidir: demuraj maliyeti artırır, despatch azaltır.
+- İki alıcıya bölünen seferde ürün satırı partilere tonajı oranında yazılır (yama: `composeProjects.ts`).
+
+## Kabuk
+
+Kaynağın bileşenleri yamalarla aileye uyar; işlem sayfalarının düzenine dokunulmaz.
+
+| | |
+|---|---|
+| `patches.mjs` | bütün yamalar (kabuk, dil, açılış teması, kişi, kâr tabloları), nedenleriyle |
+| `overlay/src/styles/family.css` | kabuğun görünüşü; ölçüler `packages/tyro-ui/src/shell.css` ile aynı ve px: Trade kök yazıyı küçültür, kabuk oynamasın. Anasayfa kendi kökünü 16 px yapar |
+| `overlay/…/layout/TyroSeat.jsx` | TYRO'nun yeri ve öteki sayfalardaki küre |
+| `overlay/…/layout/PhoneTop.jsx`, `MobileTabBar.jsx` | telefonun üst şeridi (logo, uygulama menüsü, sayfa adı) ve ortası küre alt çubuk |
+| `overlay/…/layout/Later.jsx` | ekran yerine oturunca bağlanan parçalar (sohbetin ön ısıtması) |
+
+Kişi, yüzler ve şirket hikâyesi ortak dünyadan (`@tyro/world`): `fixtures/demoServices.js` fotoğrafı `photoOf` ile verir, `data/companies.js` ana şirketi TYRO Denizcilik ve Dış Ticaret, teknolojisini TYRO Tech yazar. Ana uygulamaya dönüş uygulama menüsündendir.
+
+## Açılış
+
+- İlk boyamadan önce `index.html` ortak temayı (`tyro-theme`) okur: koyu temada beyaz çakmaz. Giriş, Hakkımızda ve Ekip hep açık temadır.
+- `fixtures/boot.js` anasayfanın, tanımların ve veri yenilemenin dosyalarını baştan birlikte ister. Açılışın önüne yeni bir `await import(…)` zinciri koyma: yavaş bağlantıda her halka bir gidiş dönüş.
+- Finans tabloları ilk sorulduğunda kurulur (`demoData.js` › `FINANCE_TABLES`). Asistanın genel cevapları ilk soruda kurulur; gemi cevapları ve bekleyen işler her soruda, kararlar yansısın diye.
+- Binlerce satırda `toLocaleString` çağırma; biçimleyiciyi bir kez kur.
+- Ölçüm (hızlı 4G, işlemci 4 kat yavaş, aynı anda art arda): sahne 4,3 → 2,3 sn ve 3,1 → 1,9 sn; en uzun kilit 1,2 → 0,2 sn.
 
 ## Denetlenen
 

@@ -252,12 +252,15 @@ export function demoAssistant() {
       ),
       chips: [chip.needs(), chip.voyages(), chip.period(), chip.centers()],
     }
-    const general = [needsAnswer(), voyagesAnswer(metas), demurrageAnswer(metas, rows), fixedCostAnswer(), periodAnswer(), freightAnswer(metas)]
+    let general = null // ilk soruda kurulur: karşılama için bütün defteri okumak açılışı geciktiriyordu
     return {
       office: greeting,
       sales: greeting,
-      // Gemi adı geçen soru önce; kararlar yansısın diye her soruluşta yeniden kurulur
-      get answers() { return [...shipAnswers(), ...general] },
+      // Gemi adı geçen soru önce; kararlar yansısın diye gemiler ve bekleyen işler her soruluşta yeniden kurulur
+      get answers() {
+        general ??= [voyagesAnswer(metas), demurrageAnswer(metas, rows), fixedCostAnswer(), periodAnswer(), freightAnswer(metas)]
+        return [...shipAnswers(), needsAnswer(), ...general]
+      },
       fallback: say(
         "Bu demoda seferler, demuraj, dönem performansı, navlun ve sabit giderler hakkında cevap verebiliyorum. Örneğin \"yoldaki seferler\" yazabilirsin.",
         "In this demo I can answer about voyages, demurrage, period performance, freight and fixed costs. Try \"voyages under way\".",

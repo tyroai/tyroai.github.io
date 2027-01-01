@@ -1,7 +1,7 @@
 import { Suspense, lazy, useState } from "react"
 import { useNavigate } from "react-router-dom"
 import { HugeiconsIcon } from "@hugeicons/react"
-import UnfoldMoreIcon from "@hugeicons/core-free-icons/UnfoldMoreIcon"
+import MoreVerticalIcon from "@hugeicons/core-free-icons/MoreVerticalIcon"
 import { UserAvatar } from "@/components/common/UserAvatar"
 import { DropdownMenu, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import {
@@ -85,7 +85,7 @@ export function NavUser({ unreadChangelog = 0 }) {
                 menuOpen={menuOpen}
               />
               <HugeiconsIcon
-                icon={UnfoldMoreIcon}
+                icon={MoreVerticalIcon}
                 strokeWidth={1.8}
                 className="ms-auto size-4 shrink-0 text-muted-foreground group-data-[collapsible=icon]:hidden"
               />
@@ -93,7 +93,6 @@ export function NavUser({ unreadChangelog = 0 }) {
           </DropdownMenuTrigger>
           <UserMenuContent
             me={me}
-            isAdmin={access.isAdmin}
             showSecurity={canOpenRoute(access, "security")}
             showDefinitions={canOpenRoute(access, "definitions")}
             showWhatsNew={showWhatsNew}

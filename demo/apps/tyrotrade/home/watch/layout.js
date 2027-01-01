@@ -1,5 +1,6 @@
 // Sahnenin düzeni: hangi gemi hangi şeritte. Üst üste düşen bekleyişler yan yana demirler, kimse kimsenin üstüne binmez.
 import { DAY } from "../state/time.js"
+import { tx } from "../state/words.js"
 
 /** Aralıkları şeride dağıtır: önce gelen en alttaki boş şeride. items: [{ id, a, b }] → { lane: {id: 0…}, n } */
 function lanes(items, gap) {
@@ -59,7 +60,7 @@ function sea({ ships, top, bottom, per, wide, now, prev }) {
   }
   const lane = {}
   for (const s of ships) { const yA = yPort[A.lane[s.id]] + (push[s.id] ?? 0); lane[s.id] = { yL: y1 - dl * L.lane[s.id] + (push[s.id] ?? 0), yA, yB: yA + step, yE: yA + step, th: (thick * k) / most } }
-  return { lane, rows: null, keep: { load: L.lane, port: A.lane }, bands: [["Loading", top + dl * 0.3, y1 + dl * 0.3], ["At sea", y1 + dl * 0.5, y], ["In port", y, bottom]].map(([label, a, b]) => ({ label, a, b })), top, bottom }
+  return { lane, rows: null, keep: { load: L.lane, port: A.lane }, bands: [[tx("Yükleme", "Loading"), top + dl * 0.3, y1 + dl * 0.3], [tx("Denizde", "At sea"), y1 + dl * 0.5, y], [tx("Limanda", "In port"), y, bottom]].map(([label, a, b]) => ({ label, a, b })), top, bottom }
 }
 
 /** Satırlı düzen: her satır kendi küçük seferi. Limana göre (satır = liman) ve telefonda (satır = gemi). */
@@ -90,6 +91,6 @@ export function phoneGroups(groups, needs) {
 
 export function layoutOf({ groups, needs, w, h, span, now, phone, pad, wide, prev }) {
   const per = (w - pad.left - pad.right) / (span.to - span.from), ships = groups.flatMap((g) => g.ships), byPort = groups.some((g) => g.label)
-  const box = { top: phone ? 158 : Math.max(150, h * 0.19), bottom: h - (phone || h > 640 ? 112 : 98) }
+  const box = { top: phone ? 158 : Math.max(150, h * 0.19), bottom: h - 112 }
   return phone ? rows({ groups: phoneGroups(groups, needs), ...box, phone }) : byPort ? rows({ groups, ...box }) : sea({ ships, ...box, per, wide, now, prev })
 }

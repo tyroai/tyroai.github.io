@@ -15,7 +15,7 @@ import { cn } from "@/lib/utils"
 import { AboutCompany } from "./AboutCompany"
 import { AboutGlance } from "./AboutGlance"
 
-const SOURCE_URL = "https://www.tyrotech.example/"
+const SOURCE_URL = "https://tyroai.github.io"
 
 export function AboutPage() {
   const { t, locale } = useLocale()

@@ -436,6 +436,7 @@ export const strings = {
 
   "profile.tabs.catalog": "Assistants",
   "user.preferences": "Предпочтения",
+  "user.startOver": "Начать заново",
   "user.signout": "Выйти",
 
   "profile.title": "Мой профиль",

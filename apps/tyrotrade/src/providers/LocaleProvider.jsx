@@ -43,8 +43,7 @@ export function LocaleProvider({ children }) {
   useEffect(() => {
     document.documentElement.setAttribute("lang", locale)
     document.documentElement.setAttribute("dir", "ltr")
-    const tagline = (getDictionary(locale) ?? FALLBACK)["app.tagline"] ?? FALLBACK["app.tagline"]
-    document.title = `tyro Trade - ${tagline}`
+    if (!document.title.includes(" · ")) document.title = "tyro Trade"
   }, [locale])
 
   const t = useCallback(

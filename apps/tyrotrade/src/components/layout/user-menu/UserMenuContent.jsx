@@ -2,6 +2,7 @@ import { Suspense, lazy } from "react"
 import { useNavigate } from "react-router-dom"
 import { HugeiconsIcon } from "@hugeicons/react"
 import ArrowRight01Icon from "@hugeicons/core-free-icons/ArrowRight01Icon"
+import ArrowReloadHorizontalIcon from "@hugeicons/core-free-icons/ArrowReloadHorizontalIcon"
 import HelpCircleIcon from "@hugeicons/core-free-icons/HelpCircleIcon"
 import Logout01Icon from "@hugeicons/core-free-icons/Logout01Icon"
 import PaintBoardIcon from "@hugeicons/core-free-icons/PaintBoardIcon"
@@ -199,6 +200,16 @@ export function UserMenuContent({
       <DropdownMenuSeparator />
 
       { }
+      <DropdownMenuItem
+        className={ITEM}
+        onClick={() => {
+          navigate("/dashboard")
+          void import("@tyro/trade-home/state/startOver.js").then((m) => m.startAgain())
+        }}
+      >
+        <HugeiconsIcon icon={ArrowReloadHorizontalIcon} strokeWidth={1.8} />
+        {t("user.startOver")}
+      </DropdownMenuItem>
       <DropdownMenuItem className={ITEM} onClick={onSignOut}>
         <HugeiconsIcon icon={Logout01Icon} strokeWidth={1.8} />
         {t("user.signout")}

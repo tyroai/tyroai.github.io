@@ -13,7 +13,7 @@ function initialsFromName(name) {
 }
 
 function photoCacheKey(account) {
-  return `tyrotrade-photo-${account?.homeAccountId ?? "unknown"}`
+  return `tyrotrade-face-${account?.homeAccountId ?? "unknown"}`
 }
 
 function readCachedPhoto(account) {

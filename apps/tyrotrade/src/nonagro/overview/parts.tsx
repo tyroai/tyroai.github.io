@@ -54,10 +54,10 @@ export function Bullet({ m }: { m: EnergyOverviewViewModel }) {
           <i className="eo-dot" data-k="re" />
           {t("eo.bullet.realized")} <b>{scaled ? pct(b.realized, b.total) : m.usd(b.realized)}</b>
         </span>
-        <span>
+        {b.lastMonth && (<span>
           <i className="eo-tick" />
           {t("eo.bullet.ytd", { month: b.lastMonth })} <b>{m.usd(b.ytd)}</b>
-        </span>
+        </span>)}
         {forecast != null && (
           <span>
             <i className="eo-dot" data-k="fc" />

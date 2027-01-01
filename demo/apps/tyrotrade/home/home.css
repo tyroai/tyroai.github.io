@@ -2,9 +2,9 @@
 .th-home { height: 100%; min-height: 0; background: var(--ty-paper); }
 /* Kabuğun yüksekliği kadar: sahne esner, şerit altta kalır */
 .th-paper { position: relative; display: flex; flex-direction: column; height: 100%; min-height: 0; overflow: hidden auto; }
-.th-stage { flex: 1 0 auto; min-height: max(41rem, calc(100% - 7rem)); overflow: hidden; }
-/* Sağ kenarda Trade'in posta ve takvim çentiği yüzüyor */
-.th-side { right: 4.5rem; }
+.th-stage { flex: 1 0 auto; min-height: max(33rem, calc(100% - 7rem)); overflow: hidden; }
+/* Ailenin yazı ölçeği: Trade kök yazıyı alçak ekranda küçültür, kitin ölçüleri 16 px kökle kuruludur */
+html:has(.th-home) { font-size: 16px; }
 .th-stage .ty-hero .ty-num { gap: 0.02em; }
 .th-stage .ty-hero-sub { margin-top: -0.5rem; }
 .th-stage .ty-why::after { bottom: 0.4375rem; }
@@ -14,11 +14,12 @@
 .th-unlit > svg { position: absolute; left: calc(1.5rem + (100% - 6rem) * var(--t)); top: calc(max(150px, (100% - 7rem) * 0.19) - 42px); translate: -50% -50%; }
 /* Bildirim günler şeridini örtmez: dokun üstünde, sahnenin ortasında durur */
 @media (min-width: 761px) { body:has(.th-home .ty-dock):not(:has(.ty-lit-note)) .ty-toasts { bottom: 11.75rem; } }
+/* Mercek açıkken kenar çentiği çekilir: rakamların arkasında leke olmasın */
+body:has(.ty-lens) :is([data-slot="edge-notch"], [data-slot="mobile-notch"]) { visibility: hidden; opacity: 0 !important; pointer-events: none; }
 /* Mercek açılınca dok kalan alanın ortasına kayar */
 @media (min-width: 761px) { body:has(.ty-lens) .th-home .ty-dock { left: calc(50% - 13.125rem); } }
 @media (max-width: 760px) {
   body:has(.ty-lens) .ty-toasts { bottom: calc(4.5rem + env(safe-area-inset-bottom)) !important; }
-  .th-side { right: 0.875rem; }
   .th-stage { min-height: 0; }
   .th-unlit > svg { left: calc(100% * var(--t)); top: 122px; scale: 0.77; }
   /* Dok Trade'in sekme çubuğunun üstünde; zamanı parmak sahnede kaydırır */

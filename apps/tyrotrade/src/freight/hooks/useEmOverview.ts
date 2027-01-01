@@ -36,6 +36,10 @@ export const DASHBOARD_SHIP_PLAN_DEFAULT = true;
 const EM_DEFAULT_MAIN_TRADER = "TRD-OGM";
 const EM_DEFAULT_STATUS = "Open";
 
+const isDelivered = (p: Project) => p.vesselPlan?.vesselStatus === "Completed" || p.vesselPlan?.vesselStatus === "Closed";
+const realizedOnly = (p: Project): Project =>
+  isDelivered(p) ? p : { ...p, salesActualUsd: undefined, salesActualQtyTons: undefined, purchaseActualUsd: undefined };
+
 export type EmOverviewModel = ReturnType<typeof useEmOverview>;
 
 export function useEmOverview() {
@@ -70,7 +74,7 @@ export function useEmOverview() {
   const allProjects = useEmScopedProjects(rawProjects);
 
   const projects = React.useMemo(
-    () => applyProjectFilter(allProjects, filters, now),
+    () => applyProjectFilter(allProjects, filters, now).map(realizedOnly),
     [allProjects, filters]
   );
   const totalAvailable = allProjects.length;
@@ -130,12 +134,14 @@ export function useEmOverview() {
     : undefined;
 
   const realizedExpenseByProject = React.useMemo(() => {
+    const delivered = new Set(projects.filter(isDelivered).map((p) => p.projectNo));
     const m = new Map<string, number>();
     for (const r of rollup.rows) {
+      if (!delivered.has(r.projectNo)) continue;
       m.set(r.projectNo, (m.get(r.projectNo) ?? 0) + r.totalUsd);
     }
     return m;
-  }, [rollup.rows]);
+  }, [rollup.rows, projects]);
 
   const realizedAgg = React.useMemo(
     () => aggregateRealizedPL(projects, realizedExpenseByProject),

@@ -163,8 +163,10 @@ export function composeProjects(input: ComposeInput): ComposeResult {
     const entityId = sub ? subProjid : parentProjid;
 
     const ship = entityId ? shipByProjid.get(entityId) : undefined;
+    const loadedOf = (id: string) => num(shipByProjid.get(id)?.["mserp_cargoquantity"]);
+    const shipped = sub ? (subsByParent.get(parentProjid) ?? []).reduce((a, s) => a + loadedOf(readString(s, "mserp_subprojectid")), 0) : 0;
     const linesRaw = sub
-      ? []
+      ? (linesByProjid.get(parentProjid) ?? []).map((l) => ({ ...l, mserp_qty: shipped > 0 ? (num(l["mserp_qty"]) * loadedOf(subProjid)) / shipped : 0 }))
       : entityId
       ? linesByProjid.get(entityId) ?? []
       : [];

@@ -1,7 +1,9 @@
 <!doctype html>
-<html lang="tr">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <style>html { background: #f4f4f7 } html.dark { background: #08080b }</style>
+    <meta name="theme-color" content="#f4f4f6" />
     <script>
       (function () {
         try {
@@ -25,18 +27,17 @@
         try {
           var saved = null;
           var p = location.pathname;
-          if (/^\/(login|about|team)\/?$/.test(p)) return;
+          if (/\/(login|about|team)\/?$/.test(p)) return;
           if (p === "/cbot" || p.indexOf("/cbot/") === 0)
             saved = localStorage.getItem("tyrotrade-cbot-theme");
           else if (p === "/nonagro" || p.indexOf("/nonagro/") === 0)
             saved = localStorage.getItem("tyrotrade-nonagro-theme");
           if (saved !== "light" && saved !== "dark")
-            saved = localStorage.getItem("tyrotrade-theme");
-          var dark =
-            saved === "dark" ||
-            (saved !== "light" &&
-              window.matchMedia("(prefers-color-scheme: dark)").matches);
-          if (dark) document.documentElement.classList.add("dark");
+            saved = localStorage.getItem("tyro-theme") || localStorage.getItem("tyrotrade-theme");
+          if (saved === "dark") {
+            document.documentElement.classList.add("dark");
+            document.querySelector('meta[name="theme-color"]').content = "#08080b";
+          }
         } catch (_) {}
       })();
     </script>
@@ -170,18 +171,16 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="description" content="tyro Trade - TYRO Tech'in Emerging Markets operasyon platformu (demo, kurgusal veri)." />
-    <meta name="theme-color" content="#0077b6" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#0a1628" media="(prefers-color-scheme: dark)" />
+    <meta name="description" content="Vessels, waiting costs and margin in one view. Demo, all data is fictional." />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="tyro Trade" />
     <meta name="format-detection" content="telephone=no" />
     <meta name="robots" content="noindex, nofollow" />
-    <title>tyro Trade - Emerging Markets Operasyon Platformu</title>
+    <title>tyro Trade</title>
   </head>
-  <body>
+  <body data-ty-app="trade">
     <noscript>
       <div style="max-width:34rem;margin:12vh auto;padding:0 1.5rem;font:15px/1.6 system-ui,sans-serif;color:#1f2937">
         <h1 style="font-size:1.25rem;margin:0 0 .5rem">tyro Trade çalışmıyor</h1>

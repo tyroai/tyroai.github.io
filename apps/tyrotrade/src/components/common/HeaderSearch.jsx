@@ -73,8 +73,9 @@ export function HeaderSearch({ app = "trade", onNavigate, onNewChat }) {
         <button
           type="button"
           aria-label={t("header.searchAria")}
+          data-slot="header-search"
           className={cn(
-            "ml-auto hidden sm:flex items-center h-9 rounded-xl border border-input/80 bg-background/60 text-sm text-muted-foreground hover:bg-accent hover:text-foreground hover:border-input transition shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+            "fam-search ml-auto hidden sm:flex items-center h-9 rounded-xl border border-input/80 bg-background/60 text-sm text-muted-foreground hover:bg-accent hover:text-foreground hover:border-input transition shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
             compact
               ? cn("justify-center overflow-hidden transition-[width,background-color,border-color,color] duration-300 ease-out motion-reduce:transition-none", open ? "w-64 justify-start gap-2 px-3" : "w-9 px-0")
               : "gap-2 px-3 sm:w-56 lg:w-72",
@@ -82,6 +83,7 @@ export function HeaderSearch({ app = "trade", onNavigate, onNewChat }) {
         >
           <HugeiconsIcon icon={Search01Icon} className="size-5 shrink-0" />
           {compact && !open ? null : <span className="flex-1 text-left truncate">{t("header.search")}</span>}
+          {compact ? null : <kbd>{/Mac|iPhone|iPad/.test(navigator.platform) ? "⌘K" : "Ctrl K"}</kbd>}
         </button>
       </PopoverTrigger>
       <PopoverContent

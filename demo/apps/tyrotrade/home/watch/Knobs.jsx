@@ -2,6 +2,7 @@
 import { useRef } from "react"
 import { hideTip, money } from "@tyro/ui"
 import { fmtDay } from "../state/time.js"
+import { tx } from "../state/words.js"
 
 const usd = (v) => money(v, "USD"), cost = (ships, port) => ships.filter((s) => s.to === port && s.stage === "wait").reduce((a, s) => a + s.risk.total, 0)
 
@@ -20,13 +21,13 @@ export function Knobs({ ids, byId, shown, dom, scene, trial, onTry, onDone, phon
   return ids.map((id) => {
     const s = byId[id], now = hold.current?.s.id === id && trial, gain = now ? cost(Object.values(byId).filter((x, i, a) => a.indexOf(x) === i), s.to) - cost(shown.ships, s.to) : 0
     return (
-      <button key={id} ref={(el) => { dom.current[id] = el }} type="button" className="th-knob" data-first={s.line.pos === 1 || undefined} data-phone={phone || undefined} aria-label={`Berth slot of ${s.label}, ${s.line.pos} of ${s.line.of}, ${fmtDay(s.berthAt)}. Left and right arrows change it.`} data-tip={`Drag to change berth, ${s.line.pos} of ${s.line.of}`}
+      <button key={id} ref={(el) => { dom.current[id] = el }} type="button" className="th-knob" data-first={s.line.pos === 1 || undefined} data-phone={phone || undefined} aria-label={tx(`${s.label}, rıhtım sırası ${s.line.pos}/${s.line.of}, ${fmtDay(s.berthAt)}. Sol ve sağ ok değiştirir.`, `Berth slot of ${s.label}, ${s.line.pos} of ${s.line.of}, ${fmtDay(s.berthAt)}. Left and right arrows change it.`)} data-tip={tx(`Sırayı değiştirmek için çek, ${s.line.pos}/${s.line.of}`, `Drag to change berth, ${s.line.pos} of ${s.line.of}`)}
         onPointerDown={(e) => { e.preventDefault(); e.currentTarget.focus({ preventScroll: true }); e.currentTarget.setPointerCapture(e.pointerId); hideTip(); hold.current = { s, x: e.clientX, left: scene.current.xAt(s.berthAt), next: s.line.ids }; e.currentTarget.dataset.held = "" }}
         onPointerMove={(e) => { const h = hold.current; if (!h) return; const d = e.clientX - h.x, next = order(h.s, scene.current.timeAt(h.left + d)); const had = h.next; h.next = next; if (next.join() !== had.join() || !trial) onTry({ port: h.s.to, ids: next }) }}
         onPointerUp={(e) => end(e, true)} onPointerCancel={(e) => end(e, false)}
         onKeyDown={(e) => { if (e.key === "ArrowLeft") { e.preventDefault(); nudge(s, -1) } else if (e.key === "ArrowRight") { e.preventDefault(); nudge(s, 1) } else if (e.key === "Escape" && hold.current) { e.stopPropagation(); e.preventDefault(); end(e, false) } }}>
         <i />
-        {now && !same(s, hold.current.next) && <output data-tone={gain > 0 ? "good" : "bad"}>{gain > 0 ? `Saves ${usd(gain)}` : gain < 0 ? `Costs ${usd(-gain)}` : "No change"}</output>}
+        {now && !same(s, hold.current.next) && <output data-tone={gain > 0 ? "good" : "bad"}>{gain > 0 ? tx(`${usd(gain)} kurtarır`, `Saves ${usd(gain)}`) : gain < 0 ? tx(`${usd(-gain)} kaybettirir`, `Costs ${usd(-gain)}`) : tx("Fark yok", "No change")}</output>}
       </button>
     )
   })

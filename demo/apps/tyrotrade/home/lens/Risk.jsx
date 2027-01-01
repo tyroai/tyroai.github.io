@@ -4,6 +4,7 @@ import { Button, money, Num, Pop, toast } from "@tyro/ui"
 import DownloadIcon from "@hugeicons/core-free-icons/Download04Icon"
 import { useWatch } from "../state/model.js"
 import { DAY, dayStart, fmtDay } from "../state/time.js"
+import { tx } from "../state/words.js"
 import { saveRisk } from "./save.js"
 import "./lens.css"
 
@@ -18,17 +19,17 @@ export function Risk({ onOpen }) {
   const x = (t) => ((t - t0) / (t1 - t0)) * W, top = Math.max(1, ...m.ships.map((s) => s.clock.rate)), now = x(today)
   return (
     <>
-      <button ref={(n) => { ref.current = n?.closest(".ty-hero") ?? n }} type="button" className="ty-why" aria-haspopup="dialog" aria-expanded={open} data-tip={open ? undefined : "Why?"} onClick={() => set((v) => !v)}><Num v={m.total} kind="money" cur="USD" className="ty-big" /></button>
-      <Pop anchor={ref} open={open} onClose={() => set(false)} pad label="Why?">
+      <button ref={(n) => { ref.current = n?.closest(".ty-hero") ?? n }} type="button" className="ty-why" aria-label={tx(`Riskte ${usd(m.total)}. Neden?`, `${usd(m.total)} at risk. Why?`)} aria-haspopup="dialog" aria-expanded={open} data-tip={open ? undefined : tx("Neden?", "Why?")} onClick={() => set((v) => !v)}><Num v={m.total} kind="money" cur="USD" className="ty-big" /></button>
+      <Pop anchor={ref} open={open} onClose={() => set(false)} pad label={tx("Neden?", "Why?")}>
         <div className="th-risk" style={{ width: W }}>
           <svg width="0" height="0" aria-hidden="true" style={{ position: "absolute" }}><defs>{EMBER.map((c, i) => [<radialGradient key={`b${i}`} id={`${id}b${i}`} cx=".36" cy=".28" r=".9"><stop offset="0" stopColor="#ffe3a0" /><stop offset=".4" stopColor={c} /><stop offset="1" stopColor={c} /></radialGradient>, <linearGradient key={`s${i}`} id={`${id}s${i}`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={c} stopOpacity=".05" /><stop offset="1" stopColor={c} stopOpacity=".24" /></linearGradient>])}</defs></svg>
-          {!m.ships.length && <p className="ty-3">No ship is losing money.</p>}
+          {!m.ships.length && <p className="ty-3">{tx("Para kaybeden gemi yok.", "No ship is losing money.")}</p>}
           {m.ships.map((s) => {
             const h = 7 + (s.clock.rate / top) * 10, days = []
             // Taneler takvim günüdür: bugünün başlangıcı yanmışla yanacağı tam ayırır
             for (let t = s.clock.due, q; t < s.doneAt - 1000; t = q) { q = Math.min(s.doneAt, dayStart(t) + DAY); days.push([t, q]) }
             return (
-              <button key={s.id} type="button" className="th-risk-row" style={{ height: ROW }} onClick={() => { set(false); onOpen(s.id) }} data-tip={`${usd(s.clock.rate)} a day, ${fmtDay(s.clock.due)} to ${fmtDay(s.doneAt)}`}>
+              <button key={s.id} type="button" className="th-risk-row" style={{ height: ROW }} onClick={() => { set(false); onOpen(s.id) }} data-tip={tx(`Günde ${usd(s.clock.rate)}, ${fmtDay(s.clock.due)} → ${fmtDay(s.doneAt)}`, `${usd(s.clock.rate)} a day, ${fmtDay(s.clock.due)} to ${fmtDay(s.doneAt)}`)}>
                 <span>{s.label}</span><b>{usd(s.risk.total)}</b>
                 <svg width={W} height="22" aria-hidden="true">
                   <path d={`M0 11H${W}`} stroke="var(--ty-line)" /><path d={`M${now} 0V22`} stroke="var(--ty-ink-4)" strokeDasharray="1.500 2.500" />
@@ -41,8 +42,8 @@ export function Risk({ onOpen }) {
             )
           })}
           {m.ships.length > 0 && <div className="th-risk-now" style={{ left: now }}><i /></div>}
-          {m.ships.length > 0 && <footer><span style={{ width: Math.max(74, Math.min(W - 84, now)) }}><b>{usd(m.soFar)}</b>so far</span><span><b>{usd(m.toCome)}</b>to come</span></footer>}
-          <span className="th-risk-save"><Button kind="ghost" size="sm" icon={DownloadIcon} tip="Save as Excel" aria-label="Save as Excel" onClick={() => saveRisk(w).then(() => toast("Excel file saved"))} /></span>
+          {m.ships.length > 0 && <footer><span style={{ width: Math.max(74, Math.min(W - 84, now)) }}><b>{usd(m.soFar)}</b>{tx("bugüne dek", "so far")}</span><span><b>{usd(m.toCome)}</b>{tx("gelecek", "to come")}</span></footer>}
+          <span className="th-risk-save"><Button kind="ghost" size="sm" icon={DownloadIcon} tip={tx("Excel olarak kaydet", "Save as Excel")} aria-label={tx("Excel olarak kaydet", "Save as Excel")} onClick={() => saveRisk(w).then(() => toast(tx("Excel dosyası kaydedildi", "Excel file saved")))} /></span>
         </div>
       </Pop>
     </>

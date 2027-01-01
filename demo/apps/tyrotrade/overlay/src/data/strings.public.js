@@ -3,17 +3,17 @@ export const parts = {
   tr: {
     "about.title": "Hakkımızda",
     "about.lead":
-      "tyro Trade, TYRO Tech Labs'te geliştirilen kurumsal AI ürünü. Arkasında boya, cam ve seramik fabrikalarına ham madde taşıyan kurgusal bir şirket var.",
+      "tyro Trade, TYRO Tech'in geliştirdiği kurumsal AI ürünü. TYRO Denizcilik boya, cam ve seramik fabrikalarına ham maddeyi bununla taşıyor.",
     "about.glance": "Bir bakışta",
     "about.role.parent": "Ana şirket",
-    "about.role.affiliate": "Teknoloji birimi",
+    "about.role.affiliate": "Teknoloji şirketi",
     "about.role.product": "AI ürünü",
     "about.tyro.desc":
-      "Mineral, çimento ve biyokütle tedarik edip dünyanın farklı limanlarına taşıyan bir ticaret şirketi. Bu demodaki bütün şirket, kişi ve rakamlar kurgusaldır.",
+      "TYRO Holding'in denizcilik ve dış ticaret şirketi. Mineral, çimento ve biyokütle tedarik edip dünyanın farklı limanlarına taşıyor. Bu demodaki bütün şirket, kişi ve rakamlar kurgusaldır.",
     "about.tyro.quote": "Doğru ürün, doğru limanda, doğru zamanda.",
     "about.tyro.quoteLabel": "Vizyon",
     "about.tyrotech.desc":
-      "TYRO Tech'in teknoloji birimi; sefer takibi, dönem performansı ve sabit gider süreçlerini tek ekranda toplayan araçlar geliştiriyor. tyro Trade de burada tasarlanıyor.",
+      "TYRO Holding'in teknoloji şirketi. Sefer takibini, dönem performansını ve sabit giderleri tek ekranda toplayan araçlar geliştiriyor. tyro Trade de burada tasarlanıyor.",
     "about.tyrotech.quote": "Veriyi rapordan çıkarıp karar anına taşımak.",
     "about.tyrotech.quoteLabel": "Yaklaşım",
     "about.fact.founded": "Kuruluş",
@@ -30,7 +30,7 @@ export const parts = {
     "about.teamCta.desc": "tyro Trade'i tasarlayan ve geliştiren ekip.",
     "about.source": "Şirket bilgileri (kurgusal):",
     "team.title": "Ekibimiz",
-    "team.subtitle": "TYRO Tech Labs'te tyro Trade'i tasarlayan ve geliştiren ekip (kurgusal).",
+    "team.subtitle": "TYRO Tech'te tyro Trade'i tasarlayan ve geliştiren ekip (kurgusal).",
     "team.back": "Girişe dön",
     "team.linkedin": "LinkedIn",
     "team.linkedinAria": "{name} — LinkedIn profili (yeni sekmede açılır)",
@@ -49,17 +49,17 @@ export const parts = {
   en: {
     "about.title": "About us",
     "about.lead":
-      "tyro Trade is an enterprise AI product built at TYRO Tech Labs, backed by a fictional company shipping raw materials to paint, glass and ceramics plants.",
+      "tyro Trade is an enterprise AI product built at TYRO Tech. TYRO Denizcilik runs its voyages on it, carrying raw materials to paint, glass and ceramics plants.",
     "about.glance": "At a glance",
     "about.role.parent": "Parent company",
-    "about.role.affiliate": "Technology unit",
+    "about.role.affiliate": "Technology company",
     "about.role.product": "AI product",
     "about.tyro.desc":
-      "A trading company that sources minerals, cement and biomass and ships them to ports around the world. Every company, person and figure in this demo is fictional.",
+      "The shipping and foreign trade company of TYRO Holding. It sources minerals, cement and biomass and ships them to ports around the world. Every company, person and figure in this demo is fictional.",
     "about.tyro.quote": "The right product, at the right port, at the right time.",
     "about.tyro.quoteLabel": "Vision",
     "about.tyrotech.desc":
-      "TYRO Tech's technology unit, building tools that bring voyage tracking, period performance and fixed costs onto one screen. It is where tyro Trade is designed.",
+      "The technology company of TYRO Holding. It builds tools that bring voyage tracking, period performance and fixed costs onto one screen. tyro Trade is designed here.",
     "about.tyrotech.quote": "Taking data out of the report and into the moment of decision.",
     "about.tyrotech.quoteLabel": "Approach",
     "about.fact.founded": "Founded",
@@ -76,7 +76,7 @@ export const parts = {
     "about.teamCta.desc": "The team that designs and builds tyro Trade.",
     "about.source": "Company details (fictional):",
     "team.title": "Our team",
-    "team.subtitle": "The team that designs and builds tyro Trade at TYRO Tech Labs (fictional).",
+    "team.subtitle": "The team that designs and builds tyro Trade at TYRO Tech (fictional).",
     "team.back": "Back to sign-in",
     "team.linkedin": "LinkedIn",
     "team.linkedinAria": "{name} — LinkedIn profile (opens in a new tab)",

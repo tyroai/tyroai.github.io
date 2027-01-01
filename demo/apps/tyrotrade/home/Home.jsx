@@ -1,9 +1,11 @@
 // The Watch: tyro Trade'in anasayfası. Burası yalnız iskelet; çizim watch/, mercek lens/, şerit strip/ içinde.
-import { useCallback, useEffect, useRef } from "react"
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react"
+import { createPortal } from "react-dom"
 import { useSearchParams } from "react-router-dom"
 import "@tyro/ui/index.css"
 import HelpIcon from "@hugeicons/core-free-icons/HelpCircleIcon"
-import { Button, Dock, Empty, Hero, LightProvider, Orb, Segmented, setLocale, Slider, Stage, Tips, Toasts, useKeys, useLight } from "@tyro/ui"
+import { Button, Dock, Empty, Hero, LightProvider, Orb, Segmented, setLocale, Slider, Stage, Tips, toast, Toasts, useKeys, useLight, usePhone } from "@tyro/ui"
+import { useLocale } from "@/hooks/useLocale"
 import { useTheme } from "@/hooks/useTheme"
 import { SurfaceContext } from "@/nonagro/surface"
 import { useWatch, useWatchSource, WatchProvider } from "./state/model.js"
@@ -13,21 +15,24 @@ import { mirror } from "./state/mirror.js"
 import { moment, view } from "./state/view.js"
 import { tourOf } from "./state/tour.jsx"
 import { fmtDay, fmtTime, HOUR } from "./state/time.js"
+import { tx } from "./state/words.js"
+import { takeSeat, useSeat } from "./seat.js"
 import { Watch } from "./watch/Watch.jsx"
 import { Voyage } from "./lens/Voyage.jsx"
 import { Risk } from "./lens/Risk.jsx"
 import { Days } from "./strip/Days.jsx"
 import "./home.css"
 
-setLocale("en")
-
 export default function Home() {
-  const { theme } = useTheme()
+  const { theme } = useTheme(), { locale } = useLocale()
+  const lang = locale === "tr" ? "tr" : "en"
+  setLocale(lang) // kitin kendi sözleri ve sayı biçimi
   useEffect(() => { document.documentElement.dataset.tyTheme = theme }, [theme])
   return (
-    <div className="ty th-home" data-ty-app="trade">
+    <div className="ty th-home" data-ty-app="trade" lang={lang}>
       <SurfaceContext.Provider value="trade">
-        <LightProvider><Source /></LightProvider>
+        {/* Dil değişince sahne yeniden kurulur: çizimdeki adlar, aylar ve önbellekteki ölçüler de o dilde olsun */}
+        <LightProvider key={lang}><Source /></LightProvider>
       </SurfaceContext.Provider>
       <Toasts />
       <Tips />
@@ -53,14 +58,14 @@ function Scene() {
   return (
     <>
       <Stage height="auto" className="th-stage" data-light="watch-stage">
-        <Hero sub={<span>at risk</span>}>
+        <Hero sub={<span>{tx("riskte", "at risk")}</span>}>
           <span data-light="watch-hero"><Risk onOpen={open} /></span>
         </Hero>
-        <div className="ty-hero-side th-side"><Tyro /></div>
         <Watch open={ship?.id} onOpen={open} />
         <Controls />
       </Stage>
       <Days onOpen={open} />
+      <Tyro />
       <Voyage ship={ship} onClose={close} />
     </>
   )
@@ -77,33 +82,44 @@ function useShine() {
   return [(steps) => { light(steps); from.current = document.activeElement }, on]
 }
 
-/** TYRO küresi ve T tuşu: içgörüleri sahnede aydınlatır */
+const SEEN = "tyrotrade.gordu.v1" // kitin anahtarıyla aynı: "Baştan başla" ikisini birlikte sıfırlar
+const readSeen = () => { try { return JSON.parse(localStorage.getItem(SEEN) ?? "[]") ?? [] } catch { return [] } }
+
+/** TYRO küresi (üst şeritte, telefonda alt çubukta) ve T tuşu: yeni gördüklerini sahnede aydınlatır. ⌘Z son kararı geri alır. */
 function Tyro() {
-  const w = useWatch(), [light, on] = useShine()
-  const steps = useInsights(), n = steps.length
-  const shine = () => light(n ? steps : tourOf(w)) // söyleyecek bir şey kalmadıysa sahneyi anlatır
+  const w = useWatch(), [light, on] = useShine(), seat = useSeat(), phone = usePhone()
+  const steps = useInsights(), [seen, setSeen] = useState(readSeen)
+  useLayoutEffect(takeSeat, [])
+  useEffect(() => { const f = (e) => e.detail.app === "trade" && setSeen(e.detail.ids); addEventListener("tyro:gordu", f); return () => removeEventListener("tyro:gordu", f) }, [])
+  const fresh = steps.filter((s) => !seen.includes(s.id)), n = fresh.length
+  const shine = () => {
+    if (!steps.length) return light(tourOf(w)) // söyleyecek bir şey kalmadıysa sahneyi anlatır
+    const list = n ? fresh : steps, ids = [...new Set([...seen, ...list.map((s) => s.id)])]
+    light(list); setSeen(ids)
+    try { localStorage.setItem(SEEN, JSON.stringify(ids)) } catch { /* özel pencere */ }
+  }
   useKeys({ t: shine }, !on)
-  return (
-    <button type="button" className="ty-tyro" data-lit={n || undefined} data-tip={n ? `TYRO noticed ${n}` : "How to read this"} data-tip-k="T" aria-label={`TYRO, ${n} ${n === 1 ? "insight" : "insights"}`} onClick={shine}>
-      <Orb size={40} />
-      <span className="ty-tyro-dots">{steps.slice(0, 5).map((s, i, a) => <i key={s.id} style={{ "--a": `${-90 + (i - (a.length - 1) / 2) * 26}deg` }} />)}</span>
-    </button>
-  )
+  useKeys({ "mod+z": (e) => { const was = e.shiftKey ? decisions.redo() : decisions.undo(), what = was?.replace(/^(Undid|Geri alındı): /, ""); if (what) toast(e.shiftKey ? what : tx(`Geri alındı: ${what}`, `Undid: ${what}`)) } })
+  return seat && createPortal(
+    <button type="button" className="ty-tyro" data-lit={n || undefined} data-tip={n ? tx(`TYRO ${n} şey gördü`, `TYRO noticed ${n}`) : "TYRO"} data-tip-k="T" aria-label={tx(`TYRO, ${n} yeni içgörü`, `TYRO, ${n} new ${n === 1 ? "insight" : "insights"}`)} onClick={shine}>
+      <Orb size={phone ? 44 : 30} />
+      {n > 0 && <span className="ty-tyro-dots">{fresh.slice(0, 5).map((s, i, a) => <i key={s.id} style={{ "--a": `${-90 + (i - (a.length - 1) / 2) * 26}deg` }} />)}</span>}
+    </button>, seat)
 }
 
 function Controls() {
   const w = useWatch(), v = view.use(), at = moment.use((m) => m.at), [light] = useShine()
   return (
-    <Dock label="Watch controls">
-      <Segmented size="sm" label="Window" options={[{ id: 6, label: "6 weeks" }, { id: 14, label: "14 weeks" }]} value={v.weeks} onChange={(weeks) => view.set({ weeks })} />
+    <Dock label={tx("Sahne", "Watch controls")}>
+      <Segmented size="sm" label={tx("Pencere", "Window")} options={[6, 14].map((id) => ({ id, label: tx(`${id} hafta`, `${id} weeks`) }))} value={v.weeks} onChange={(weeks) => view.set({ weeks })} />
       <hr />
-      <Segmented size="sm" label="Order" options={[{ id: "vessel", label: "Vessel" }, { id: "port", label: "Port" }]} value={v.group} onChange={(group) => view.set({ group })} />
+      <Segmented size="sm" label={tx("Dizilim", "Order")} options={[{ id: "vessel", label: tx("Gemi", "Vessel") }, { id: "port", label: tx("Liman", "Port") }]} value={v.group} onChange={(group) => view.set({ group })} />
       <hr />
-      <Button kind="ghost" size="sm" aria-pressed={v.risk} onClick={() => view.set({ risk: !v.risk })}>At risk</Button>
+      <Button kind="ghost" size="sm" aria-pressed={v.risk} onClick={() => view.set({ risk: !v.risk })}>{tx("Riskte", "At risk")}</Button>
       <hr />
-      <span className="th-time"><Slider label="Time" min={w.span.from} max={w.span.to} step={HOUR * 12} value={at ?? w.now} mark={w.now} origin={w.now} format={fmtTime} onChange={(t) => moment.set({ at: Math.abs(t - w.now) < 6 * HOUR ? null : t })} /></span>
-      <Button kind="ghost" size="sm" disabled={at == null} onClick={() => moment.set({ at: null })}>{at == null ? "Now" : fmtDay(at)}</Button>
-      <span className="th-help"><Button kind="ghost" size="sm" icon={HelpIcon} tip="How to read this" aria-label="How to read this" onClick={() => light(tourOf(w))} /></span>
+      <span className="th-time"><Slider label={tx("Zaman", "Time")} min={w.span.from} max={w.span.to} step={HOUR * 12} value={at ?? w.now} mark={w.now} origin={w.now} format={fmtTime} onChange={(t) => moment.set({ at: Math.abs(t - w.now) < 6 * HOUR ? null : t })} /></span>
+      <Button kind="ghost" size="sm" disabled={at == null} onClick={() => moment.set({ at: null })}>{at == null ? tx("Şimdi", "Now") : fmtDay(at)}</Button>
+      <span className="th-help"><Button kind="ghost" size="sm" icon={HelpIcon} tip={tx("Nasıl okunur?", "How to read it")} aria-label={tx("Nasıl okunur?", "How to read it")} onClick={() => light(tourOf(w))} /></span>
     </Dock>
   )
 }
@@ -113,6 +129,6 @@ function Quiet() {
   const w = useWatch()
   // Işık yanmadan önce küre yerinde uyur: "şimdi"nin duracağı nokta
   if (w.state === "loading") return <div className="th-quiet th-unlit" aria-busy="true" style={{ "--t": (w.now - w.span.from) / (w.span.to - w.span.from) }}><Orb size={44} mood="sleep" shadow /></div>
-  if (w.state === "error") return <div className="th-quiet"><Empty mood="idle" action={<Button onClick={w.retry}>Try again</Button>}>Ships could not be read.</Empty></div>
-  return <div className="th-quiet"><Empty>{w.state === "locked" ? "No ships are shared with you." : "No ships in this window."}</Empty></div>
+  if (w.state === "error") return <div className="th-quiet"><Empty mood="idle" action={<Button onClick={w.retry}>{tx("Yeniden dene", "Try again")}</Button>}>{tx("Gemiler okunamadı.", "Ships could not be read.")}</Empty></div>
+  return <div className="th-quiet"><Empty>{w.state === "locked" ? tx("Seninle paylaşılan gemi yok.", "No ships are shared with you.") : tx("Bu pencerede gemi yok.", "No ships in this window.")}</Empty></div>
 }

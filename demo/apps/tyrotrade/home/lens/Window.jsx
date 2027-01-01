@@ -3,11 +3,12 @@ import { useRef } from "react"
 import { Icon, money, useSize } from "@tyro/ui"
 import Tick02Icon from "@hugeicons/core-free-icons/Tick02Icon"
 import { DAY, dayStart, fmtDay, fmtTime } from "../state/time.js"
+import { days as span, tx } from "../state/words.js"
 import { Hull } from "./Hull.jsx"
 
 const usd = (v) => money(v, "USD"), SHIP = 62
-const late = (at, to) => { const d = Math.ceil((at - dayStart(to)) / DAY); return `${d} ${d === 1 ? "day" : "days"} late` }
-const per = (v) => `${v < 0 ? "−" : "+"}$${Math.abs(v).toFixed(2)}`
+const late = (at, to) => { const d = Math.ceil((at - dayStart(to)) / DAY); return tx(`${d} gün geç`, `${span(d)} late`) }
+const per = (v) => `${v < 0 ? "−" : "+"}$${tx(Math.abs(v).toFixed(2).replace(".", ","), Math.abs(v).toFixed(2))}`
 
 /**
  * lanes: [{ id, label, at, delta, total, until, open }] · to: kayıtlı son gün (ms) · show: gösterilen son (deneme)
@@ -26,13 +27,13 @@ export function Window({ laycan, show, lanes, pick, onPick, onDrag, onDrop }) {
     <div ref={box} className="th-window" role={onPick ? "radiogroup" : undefined} aria-label="Laycan">
       {w > 0 && <>
         <div className="th-band" style={{ left: a, width: b - a }}><time>{fmtDay(laycan.from)}</time><time>{fmtDay(show)}</time></div>
-        {onDrag && <span className="th-band-grip" role="slider" tabIndex={0} aria-label="Laycan closes" aria-valuemin={0} aria-valuemax={14} aria-valuenow={Math.round((show - base) / DAY)} aria-valuetext={fmtDay(show)} style={{ left: b }} data-tip="Drag to extend"
+        {onDrag && <span className="th-band-grip" role="slider" tabIndex={0} aria-label={tx("Laycan kapanışı", "Laycan closes")} aria-valuemin={0} aria-valuemax={14} aria-valuenow={Math.round((show - base) / DAY)} aria-valuetext={fmtDay(show)} style={{ left: b }} data-tip={tx("Uzatmak için çek", "Drag to extend")}
           onPointerDown={(e) => { grab.current = true; e.currentTarget.setPointerCapture(e.pointerId) }} onPointerMove={(e) => grab.current && onDrag(days(e))} onPointerUp={() => { if (grab.current) { grab.current = null; onDrop() } }} onPointerCancel={() => { grab.current = null }} onKeyDown={key} />}
         {lanes.map((l) => {
           const fits = l.at <= show, px = Math.max(SHIP, x(l.at + DAY / 2) + SHIP / 2), on = pick === l.id, Tag = onPick ? "button" : "div"
           return (
             <Tag key={l.id} type={onPick && "button"} role={onPick && "radio"} aria-checked={onPick && on} disabled={onPick && !l.open} className="th-lane" data-fits={fits || undefined} data-on={on || undefined} onClick={onPick && (() => onPick(l.id))}
-              data-tip={onPick ? `${fits ? "Arrives" : "Misses, arrives"} ${fmtDay(l.at)}. ${l.open ? `Offer ends ${fmtTime(l.until)}` : "Offer ended"}` : undefined}>
+              data-tip={onPick ? tx(`${fits ? "Varış" : "Kaçırıyor, varış"} ${fmtDay(l.at)}. ${l.open ? `Teklif ${fmtTime(l.until)} biter` : "Teklif bitti"}`, `${fits ? "Arrives" : "Misses, arrives"} ${fmtDay(l.at)}. ${l.open ? `Offer ends ${fmtTime(l.until)}` : "Offer ended"}`) : undefined}>
               <svg width={W} height="58" aria-hidden="true">
                 <path d={`M0 44.500H${px - SHIP + 4}`} stroke={fits ? "var(--ty-light)" : "var(--ty-bad)"} strokeWidth="1.400" strokeDasharray={fits ? undefined : "3 3"} />
                 <path d={`M${px} 44.500H${W}`} stroke="var(--ty-line-2)" />
@@ -61,7 +62,7 @@ export function Slip({ ship, accepted }) {
       {w > 0 && (
         <svg width={w} height={h}>
           <defs><linearGradient id={`slip-${ship.id}`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="var(--ty-light-hi)" stopOpacity=".75" /><stop offset="1" stopColor="var(--ty-light-hi)" stopOpacity=".08" /></linearGradient></defs>
-          {r.n > 0 && r.late > r.early && <path data-tip={`Likely ${fmtDay(r.early)} to ${fmtDay(r.late)}, from ${r.n} past voyages`} d={`M${lo - 8} ${floor}C${lo + k} ${floor} ${peak - k} ${floor - 31} ${peak} ${floor - 31}C${peak + q} ${floor - 31} ${hi - q} ${floor} ${hi + 8} ${floor}Z`} fill={`url(#slip-${ship.id})`} stroke="var(--ty-light)" strokeOpacity=".5" />}
+          {r.n > 0 && r.late > r.early && <path data-tip={tx(`Olası varış ${fmtDay(r.early)} → ${fmtDay(r.late)}, ${r.n} geçmiş seferden`, `Likely ${fmtDay(r.early)} to ${fmtDay(r.late)}, from ${r.n} past voyages`)} d={`M${lo - 8} ${floor}C${lo + k} ${floor} ${peak - k} ${floor - 31} ${peak} ${floor - 31}C${peak + q} ${floor - 31} ${hi - q} ${floor} ${hi + 8} ${floor}Z`} fill={`url(#slip-${ship.id})`} stroke="var(--ty-light)" strokeOpacity=".5" />}
           <path d={`M0 ${h - 21.500}H${w}`} stroke="var(--ty-line-2)" />
           {days.map((t) => <g key={t}><path d={`M${x(t)} ${h - 21.500}v4`} stroke="var(--ty-ink-4)" /><text x={x(t)} y={h - 4} textAnchor="middle" className="th-stop">{fmtDay(t)}</text></g>)}
           {log.map((l, i) => {

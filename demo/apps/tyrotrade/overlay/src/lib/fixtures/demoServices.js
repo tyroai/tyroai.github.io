@@ -2,6 +2,7 @@
  * DEMO: Microsoft Graph, tyroTrade API (`/api/trade/*`) ve diğer servislerin sahte cevapları.
  * `null` dönerse istek gerçek ağa gider (yalnız uygulamanın kendi statik dosyaları için).
  */
+import { photoOf } from "@tyro/world/faces.js"
 import { DIRECTORY, bootstrapPayload, getTable } from "./demoData"
 import { emBiRealized, emBiMonthDetail, fabricExposure, fabricShipPlan, liveFxRates } from "./demoFinance"
 
@@ -108,6 +109,14 @@ function events() {
   })
 }
 
+/** Kişinin fotoğrafı ortak dünyadan: aynı kişi bütün tyro uygulamalarında aynı yüzle görünür. */
+async function face(path) {
+  const who = /^\/me\//.test(path) ? me().mail : decodeURIComponent(path.split("/")[2] ?? "").toLowerCase()
+  const name = who === me().mail ? me().displayName : (people().find((x) => x[1] === who)?.[0] ?? DIRECTORY.find((x) => x[0] === who)?.[1])
+  const src = name && photoOf(name)
+  return src ? fetch(src) : json({ error: { code: "ImageNotFound" } }, 404)
+}
+
 function graph(url, init) {
   const u = new URL(url)
   const p = u.pathname.replace(/^\/(v1\.0|beta)/, "")
@@ -116,7 +125,8 @@ function graph(url, init) {
     if (/checkMemberGroups|getMemberGroups/.test(p)) return json({ value: [] })
     return json(null, 202)
   }
-  if (/\/photo/.test(p) || /\/\$value$|\/content$|\/thumbnails/.test(p)) return json({ error: { code: "ImageNotFound" } }, 404)
+  if (/\/photos?\/.*\$value$/.test(p)) return face(p)
+  if (/\/photo|\/\$value$|\/content$|\/thumbnails/.test(p)) return json({ error: { code: "ImageNotFound" } }, 404)
   if (/\/presence$/.test(p)) return json({ availability: "Available", activity: "Available" })
   const PEOPLE = people()
   if (p === "/me") return json(me())

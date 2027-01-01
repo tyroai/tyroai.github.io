@@ -4,6 +4,7 @@ import { agentOf, laytime, wayOf } from "@/lib/fixtures/fleet"
 import { DAY, HOUR, dayStart, isoOf, ms, nice } from "./time.js"
 import { needsOf } from "./needs.js"
 import { docsOf, track } from "./track.js"
+import { tx, word } from "./words.js"
 
 /** Dikey duraklar: çizimin y ekseni (0…5) */
 export const STATIONS = ["load", "gate", "sea", "anchorage", "berth", "done"]
@@ -24,6 +25,8 @@ export function slipHistory() {
 const quantile = (list, q) => list[Math.round((list.length - 1) * q)] ?? 0
 
 const add = (list, f) => list.reduce((a, x) => a + (f(x) ?? 0), 0)
+const desk = (a) => ({ ...a, name: word(a.name) })
+const named = (way) => ({ ...way, gate: { ...way.gate, name: word(way.gate.name) }, sea: { ...way.sea, name: word(way.sea.name) } })
 
 /** Aynı geminin partilerini birleştirir ve adımlarını tek takvime koyar. */
 function shell(legs, d, today) {
@@ -37,14 +40,14 @@ function shell(legs, d, today) {
   const stage = !a.vessel ? "open" : ld > today ? "booked" : bl > today ? "load" : eta > today ? "sea" : !berthed ? "wait" : !finished ? "berth" : "done"
   const extra = d.laycan?.[id]?.days ?? 0
   return {
-    id, nos: legs.map((l) => l.no), name: a.vessel, label: a.vessel ? nice(a.vessel) : `${nice(a.product)} to ${a.to}`, stage,
+    id, nos: legs.map((l) => l.no), name: a.vessel, label: a.vessel ? nice(a.vessel) : tx(`${word(nice(a.product))} → ${a.to}`, `${nice(a.product)} to ${a.to}`), stage,
     from: a.from, to: a.to, segment: a.segment, cargo: nice(a.product), tons: add(legs, (l) => l.tons), seller: nice(m.seller), owner: nice(d.vessel?.[id]?.owner ?? m.owner) || null,
     parcels: legs.map((l) => ({ no: l.no, buyer: nice(metas().get(l.no).buyer), tons: l.tons, balance: l.payUsd ?? 0 })),
     loadEta, ld, loadEnd, bl, eta, berthed, finished, dischDays: m.dischDays, transit: m.transit,
     notice: eta + (call.hour ?? 0) * HOUR, hour: call.hour ?? 0,
-    hold: stage === "wait" && call.hold ? { kind: call.hold[0], text: call.hold[1] } : null,
+    hold: stage === "wait" && call.hold ? { kind: call.hold[0], text: word(call.hold[1]) } : null,
     laycan: call.laycan ? { from: dayMs(call.laycan[0]), to: dayMs(call.laycan[1] + extra) + DAY - HOUR, extended: extra } : null,
-    agent: agentOf(a.vessel && ld > today ? a.from : a.to), way: wayOf(a.from, a.to), meta: m, call, legs,
+    agent: desk(agentOf(a.vessel && ld > today ? a.from : a.to)), way: named(wayOf(a.from, a.to)), meta: m, call, legs,
   }
 }
 
@@ -116,9 +119,9 @@ function profit(s) {
 function etaNews(s, d, now) {
   const r = s.call.report, done = d.eta?.[s.id]
   const first = s.bl + s.transit * DAY, h = s.hour * HOUR
-  const log = s.stage === "open" ? [] : [{ on: Math.min(now, s.bl), eta: first + h, why: s.bl <= now ? "Bill of lading" : "Plan", by: "Plan" }]
-  const report = r && s.stage === "sea" ? { eta: dayMs(s.call.arr + r.days) + s.hour * HOUR, days: r.days, on: now - r.hoursAgo * HOUR, why: r.why, by: s.agent.name, accepted: !!done } : null
-  if (!report && s.eta !== first && s.bl <= now) log.push({ on: Math.min(now, Math.max(s.bl + DAY, s.eta - 3 * DAY)), eta: s.notice, why: "Weather and current", by: s.agent.name })
+  const log = s.stage === "open" ? [] : [{ on: Math.min(now, s.bl), eta: first + h, why: s.bl <= now ? word("Bill of lading") : "Plan", by: "Plan" }]
+  const report = r && s.stage === "sea" ? { eta: dayMs(s.call.arr + r.days) + s.hour * HOUR, days: r.days, on: now - r.hoursAgo * HOUR, why: word(r.why), by: s.agent.name, accepted: !!done } : null
+  if (!report && s.eta !== first && s.bl <= now) log.push({ on: Math.min(now, Math.max(s.bl + DAY, s.eta - 3 * DAY)), eta: s.notice, why: word("Weather and current"), by: s.agent.name })
   if (report) log.push({ on: report.on, eta: report.eta, why: report.why, by: report.by, pending: !done })
   return { report, etaLog: log, slip: Math.round((s.eta - first) / DAY) }
 }

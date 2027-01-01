@@ -1,5 +1,7 @@
 import { msalInstance } from "@/lib/msal"
 import { demoAssistant } from "./demoAssistant"
+import { matchDataverse, routeDataverse } from "./router"
+import { routeService } from "./demoServices"
 
 /**
  * DEMO: giriş yok, bütün veri kurgusal.
@@ -83,10 +85,8 @@ function patchFetch() {
   const real = window.fetch.bind(window)
   window.fetch = async (input, init) => {
     const url = typeof input === "string" ? input : input instanceof URL ? input.href : input.url
-    const { matchDataverse, routeDataverse } = await import("./router")
     const dv = matchDataverse(url)
     if (dv !== null) return routeDataverse(dv, init ?? {})
-    const { routeService } = await import("./demoServices")
     const res = await routeService(url, init ?? {})
     if (res) return res
     return real(input, init)
@@ -103,3 +103,10 @@ Object.defineProperty(window.__DEMO__, "dataset", {
 patchMsal()
 patchFetch()
 window.__TYRO_FIXTURES__ = true
+
+// Sıradaki dosyalar baştan birlikte istenir. Uygulama onları birbirini bekleyerek ister; yavaş bağlantıda her sıra
+// bir gidiş dönüş demek. Burada yalnız indirilirler, kullanan yine kendi zamanında ister.
+const soon = (load) => void load().catch(() => {})
+soon(() => import("@/freight/lib/definitions/definitionsLoader"))
+soon(() => import("@/freight/lib/dataverse/v2/refreshV2"))
+if (/^\/(dashboard\/?)?$/.test(location.pathname.slice(import.meta.env.BASE_URL.length - 1) || "/")) soon(() => import("@tyro/trade-home/Home.jsx"))

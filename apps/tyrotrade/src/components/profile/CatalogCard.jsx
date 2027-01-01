@@ -320,7 +320,7 @@ export function CatalogCard() {
           lastOne: t("settings.select.lastOne"),
         }}
       />
-      <SelectionSection
+      {config.allBusinessApps.length > 0 && (<SelectionSection
         kind="businessApp"
         headerIcon={Office365Icon}
         items={config.allBusinessApps}
@@ -339,7 +339,7 @@ export function CatalogCard() {
           empty: t("settings.businessApp.empty"),
           lastOne: t("settings.select.lastOne"),
         }}
-      />
+      />)}
     </div>
   )
 }

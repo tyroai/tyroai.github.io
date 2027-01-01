@@ -5,11 +5,12 @@ import { Button, Lens, money, Num, Orb, Tag, toast, Why } from "@tyro/ui"
 import TickIcon from "@hugeicons/core-free-icons/Tick02Icon"
 import { voyageHref } from "@/nonagro/overview/voyageLink"
 import { berthPreview, useWatch } from "../state/model.js"
-import { decisionsOf, extendLaycan, markHandled, moveBerth, nudge, revert } from "../state/decisions.js"
+import { decisionsOf, extendLaycan, markHandled, moveBerth, nudge, revert, sent } from "../state/decisions.js"
 import { draftFor } from "../state/drafts.js"
 import { askTyro } from "../state/ask.jsx"
 import { DAY, fmtDay, fmtSpan, fmtTons, HOUR } from "../state/time.js"
-import { berthPatch, laycanPatch, offerLanes, planFor } from "./plan.js"
+import { low, tx, word } from "../state/words.js"
+import { berthPatch, closes, laycanPatch, offerLanes, planFor } from "./plan.js"
 import { Route } from "./Route.jsx"
 import { Coil } from "./Coil.jsx"
 import { Fall } from "./Fall.jsx"
@@ -40,16 +41,16 @@ export function Voyage({ ship, onClose }) {
   const shown = patch ? world.find((s) => s.id === ship.id) ?? ship : ship
   const draft = st.letter && draftFor(ship, st.letter)
   const openLetter = (kind) => set({ letter: kind, text: draftFor(ship, kind).lines.join("\n"), peek: false })
-  const send = () => { const undo = nudge(ship, draft); set({ letter: null }); toast(`${draft.to} nudged`, { undo }) }
+  const send = () => { const undo = nudge(ship, draft); set({ letter: null }); toast(sent(draft), { undo }) }
   const act = () => { if (plan.letter) return openLetter(plan.letter); const undo = plan.run(); set({ peek: false, days: null, order: null }); if (undo) toast(plan.done, { undo }) }
   const handled = decisionsOf(w.log, ship.id).find((e) => e.slice === "handled")
-  const handle = () => { if (ship.handled && handled) { revert(handled.key); return } toast(`${ship.label} handled`, { undo: markHandled(ship) }) }
+  const handle = () => { if (ship.handled && handled) { revert(handled.key); return } toast(tx(`${ship.label} ele alındı`, `${ship.label} handled`), { undo: markHandled(ship) }) }
   const log = decisionsOf(w.log, ship.id)
 
   return (
-    <Lens open id={ship.id} title={ship.label} sub={`${fmtTons(ship.tons)} ${ship.cargo.toLowerCase()}${ship.parcels.length > 1 ? `, ${ship.parcels.length} buyers` : ""}`} onClose={onClose}
+    <Lens open id={ship.id} title={ship.label} sub={`${fmtTons(ship.tons)} ${low(word(ship.cargo))}${ship.parcels.length > 1 ? tx(`, ${ship.parcels.length} alıcı`, `, ${ship.parcels.length} buyers`) : ""}`} onClose={onClose}
       // Sohbet merceğin yerine açılır: ikisi aynı kenarda
-      actions={<button type="button" className="th-ask" aria-label="Ask TYRO" data-tip="Ask TYRO" onClick={() => { onClose(); askTyro(`What should I do about ${ship.label}?`, `Voyage ${ship.nos.join(", ")}`) }}><Orb size={24} /></button>}
+      actions={<button type="button" className="th-ask" aria-label={tx("TYRO'ya sor", "Ask TYRO")} data-tip={tx("TYRO'ya sor", "Ask TYRO")} onClick={() => { onClose(); askTyro(tx(`${ship.label} için ne yapmalıyım?`, `What should I do about ${ship.label}?`), `Voyage ${ship.nos.join(", ")}`) }}><Orb size={24} /></button>}
       foot={<Foot {...{ ship, st, set, plan, act, send, handle }} open={() => nav(voyageHref("/vessels", ship.nos[0]))} />}>
       <Route ship={shown} now={w.now} />
       {ship.clock && <div className="th-clock" data-light="lens-facts"><Coil ship={shown} base={ship} now={w.now} /><Facts ship={shown} /></div>}
@@ -69,13 +70,13 @@ function Facts({ ship }) {
   const past = (r.soFar / c.rate) * DAY, next = (r.toCome / c.rate) * DAY
   return (
     <dl className="th-facts-list">
-      {r.total > 0 && <div data-main><dt>At risk</dt><dd><Why align="end" source={`${usd(c.rate)} a day once her ${fmtSpan(c.allowedH * HOUR)} are used.`}
-        rows={[...(r.soFar ? [{ label: `So far, ${fmtSpan(past)}`, v: r.soFar, text: usd(r.soFar), tone: "var(--ty-bad)" }] : []), { op: r.soFar ? "+" : "", label: `To come, ${fmtSpan(next)}`, v: r.toCome, text: usd(r.toCome), tone: "var(--ty-warn)" }, { label: "At risk", v: r.total, text: usd(r.total), total: true }]}><Num v={r.total} kind="money" cur="USD" /></Why></dd></div>}
-      {row("Allowed", fmtSpan(c.allowedH * HOUR), `${fmtTons(c.tons)} at ${fmtTons(c.perDay)} a day`)}
-      {row("Rate", <>{usd(c.rate)}<small>/day</small></>)}
-      {row(ship.berthed ? "Berthed" : "Berths", fmtDay(ship.berthAt), ship.line && `${ship.line.pos} of ${ship.line.of} in ${ship.to}`)}
-      {row(done ? "Finished" : "Finishes", fmtDay(ship.doneAt))}
-      {ship.unpaid > 0 && row("Unpaid", usd(ship.unpaid), ship.payment.heldBy ? `Waiting for the ${ship.payment.heldBy.toLowerCase()}` : undefined)}
+      {r.total > 0 && <div data-main><dt>{tx("Riskte", "At risk")}</dt><dd><Why align="end" source={tx(`İzinli ${fmtSpan(c.allowedH * HOUR)} dolunca günde ${usd(c.rate)}.`, `${usd(c.rate)} a day once her ${fmtSpan(c.allowedH * HOUR)} are used.`)}
+        rows={[...(r.soFar ? [{ label: tx(`Bugüne dek, ${fmtSpan(past)}`, `So far, ${fmtSpan(past)}`), v: r.soFar, text: usd(r.soFar), tone: "var(--ty-bad)" }] : []), { op: r.soFar ? "+" : "", label: tx(`Gelecek, ${fmtSpan(next)}`, `To come, ${fmtSpan(next)}`), v: r.toCome, text: usd(r.toCome), tone: "var(--ty-warn)" }, { label: tx("Riskte", "At risk"), v: r.total, text: usd(r.total), total: true }]}><Num v={r.total} kind="money" cur="USD" /></Why></dd></div>}
+      {row(tx("İzinli süre", "Allowed"), fmtSpan(c.allowedH * HOUR), tx(`${fmtTons(c.tons)}, günde ${fmtTons(c.perDay)}`, `${fmtTons(c.tons)} at ${fmtTons(c.perDay)} a day`))}
+      {row(tx("Günlük", "Rate"), <>{usd(c.rate)}<small>{tx("", "/day")}</small></>)}
+      {row(ship.berthed ? tx("Yanaştı", "Berthed") : tx("Yanaşır", "Berths"), fmtDay(ship.berthAt), ship.line && tx(`${ship.to} sırasında ${ship.line.pos}/${ship.line.of}`, `${ship.line.pos} of ${ship.line.of} in ${ship.to}`))}
+      {row(done ? tx("Bitti", "Finished") : tx("Biter", "Finishes"), fmtDay(ship.doneAt))}
+      {ship.unpaid > 0 && row(tx("Ödenmemiş", "Unpaid"), usd(ship.unpaid), ship.payment.heldBy ? tx(`${ship.payment.heldBy} bekleniyor`, `Waiting for the ${low(ship.payment.heldBy)}`) : undefined)}
     </dl>
   )
 }
@@ -83,14 +84,14 @@ function Facts({ ship }) {
 /** Sıradaki karar: gemiye göre tek bir elle tutulur çizim */
 function Next({ w, ship, shown, world, st, set, offer }) {
   const need = shown.needs[0]
-  const settle = (ids) => { const undo = moveBerth(ship.to, ids, ship); set({ order: null, peek: false }); toast("Berth line changed", { undo }) }
+  const settle = (ids) => { const undo = moveBerth(ship.to, ids, ship); set({ order: null, peek: false }); toast(tx("Rıhtım sırası değişti", "Berth line changed"), { undo }) }
   let body = null, side = null
   if (ship.stage === "open") body = <Window laycan={ship.laycan} show={ship.laycan.to} lanes={offerLanes(ship)} pick={offer} onPick={(o) => set({ offer: o })} />
-  else if (ship.stage === "booked" && ship.laycan) body = <Window laycan={ship.laycan} show={shown.laycan.to} lanes={[{ id: ship.id, at: ship.loadEta }]} onDrag={(days) => set({ days })} onDrop={() => { const d = st.days; set({ days: null }); if (d != null && d !== ship.laycan.extended) toast(`Laycan closes ${fmtDay(ship.laycan.to + (d - ship.laycan.extended) * DAY)}`, { undo: extendLaycan(ship, d) }) }} />
+  else if (ship.stage === "booked" && ship.laycan) body = <Window laycan={ship.laycan} show={shown.laycan.to} lanes={[{ id: ship.id, at: ship.loadEta }]} onDrag={(days) => set({ days })} onDrop={() => { const d = st.days; set({ days: null }); if (d != null && d !== ship.laycan.extended) toast(closes(ship.laycan.to + (d - ship.laycan.extended) * DAY), { undo: extendLaycan(ship, d) }) }} />
   else if (ship.line?.of > 1) {
     const ids = st.order ?? (st.peek && world !== w.ships ? world.find((s) => s.id === ship.id).line.ids : null)
     const gain = ids && ids.join() !== ship.line.ids.join() ? berthPreview(w, ship.to, ids).saving : 0
-    side = gain ? <b className="th-gain" data-tone={gain > 0 ? "good" : "bad"}>{gain > 0 ? "Saves " : "Costs "}{usd(Math.abs(gain))}</b> : null
+    side = gain ? <b className="th-gain" data-tone={gain > 0 ? "good" : "bad"}>{gain > 0 ? tx(`${usd(gain)} kurtarır`, `Saves ${usd(gain)}`) : tx(`${usd(-gain)} kaybettirir`, `Costs ${usd(-gain)}`)}</b> : null
     body = <Queue line={ship.line} ships={world} me={ship.id} now={w.now} order={ids} onTry={(order) => set({ order })} onSettle={settle} />
   } else if (ship.stage === "sea" || ship.stage === "load") body = <Slip ship={ship} accepted={st.peek || ship.report?.accepted} />
   const why = ship.hold && !(ship.line?.of > 1) ? ship.hold.text : ship.report && !ship.report.accepted ? ship.report.why : null
@@ -98,8 +99,8 @@ function Next({ w, ship, shown, world, st, set, offer }) {
   return (
     <section className="th-next">
       <header>
-        {need ? <Tag tone={TONE[need.kind]}>{need.text}</Tag> : <Tag tone={ship.stage === "wait" ? "off" : "good"}>{ship.stage === "booked" ? "Inside laycan" : ship.stage === "wait" ? "Waiting to berth" : "On plan"}</Tag>}
-        {side ?? (ship.nudged && <span className="ty-3 ty-s ty-cut">{ship.nudged.to} nudged</span>)}
+        {need ? <Tag tone={TONE[need.kind]}>{need.text}</Tag> : <Tag tone={ship.stage === "wait" ? "off" : "good"}>{ship.stage === "booked" ? tx("Laycan içinde", "Inside laycan") : ship.stage === "wait" ? tx("Rıhtım bekliyor", "Waiting to berth") : tx("Planında", "On plan")}</Tag>}
+        {side ?? (ship.nudged && <span className="ty-3 ty-s ty-cut">{tx(`${ship.nudged.to} uyarıldı`, `${ship.nudged.to} nudged`)}</span>)}
       </header>
       {why && <p className="th-why-text">{why}</p>}
       {body}
@@ -109,13 +110,13 @@ function Next({ w, ship, shown, world, st, set, offer }) {
 
 function Foot({ ship, st, set, plan, act, send, handle, open }) {
   const peek = (v) => plan?.patch && ({ onPointerEnter: (e) => e.pointerType !== "touch" && set({ peek: v }), onPointerLeave: () => set({ peek: false }), onFocus: (e) => e.currentTarget.matches(":focus-visible") && set({ peek: v }), onBlur: () => set({ peek: false }) })
-  if (st.letter) return <><Button kind="ink" disabled={!st.text.trim()} onClick={send}>Send</Button><Button kind="ghost" onClick={() => set({ letter: null })}>Discard</Button></>
+  if (st.letter) return <><Button kind="ink" disabled={!st.text.trim()} onClick={send}>{tx("Gönder", "Send")}</Button><Button kind="ghost" onClick={() => set({ letter: null })}>{tx("Vazgeç", "Discard")}</Button></>
   return (
     <>
       {plan && <Button kind={plan.calm ? "soft" : "ink"} disabled={plan.off} tip={plan.tip} onClick={act} {...peek(true)}>{plan.label}</Button>}
-      {(ship.needs.length > 0 || ship.handled) && <Button kind="ghost" aria-pressed={!!ship.handled} icon={ship.handled ? TickIcon : undefined} onClick={handle}>Handled</Button>}
+      {(ship.needs.length > 0 || ship.handled) && <Button kind="ghost" aria-pressed={!!ship.handled} icon={ship.handled ? TickIcon : undefined} onClick={handle}>{tx("Ele alındı", "Handled")}</Button>}
       <span className="ty-gap" />
-      <Button kind="ghost" onClick={open} data-tip="Open the voyage file">Voyage file<LinkMark /></Button>
+      <Button kind="ghost" onClick={open} data-tip={tx("Sefer dosyasını aç", "Open the voyage file")}>{tx("Sefer dosyası", "Voyage file")}<LinkMark /></Button>
     </>
   )
 }

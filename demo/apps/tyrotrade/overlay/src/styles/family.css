@@ -1,0 +1,70 @@
+/* tyro Trade'in kabuğu ailenin kabuğudur: ölçüler ve yüzeyler packages/tyro-ui/src/shell.css ile aynı. Değerler px:
+   Trade kök yazıyı alçak ekranda küçültür, uygulamadan uygulamaya geçince kabuk yerinden oynamasın.
+   Sayfaların içine dokunmaz. Tailwind katmanlıdır, buradaki kurallar katmansız: sıra ve !important gerekmez. */
+body { --background: var(--ty-paper); --sidebar: var(--ty-canvas); --sidebar-border: var(--ty-line); background: var(--ty-canvas); }
+[data-slot="sidebar-wrapper"] { background: radial-gradient(1024px 704px at -8% -12%, color-mix(in oklab, var(--ty-light-hi) 26%, var(--ty-canvas)), transparent 74%), var(--ty-canvas); }
+[data-slot="sidebar-inner"] { background: none; }
+:is([data-slot="sidebar"], [data-slot="app-header"]) { font-family: var(--ty-font); letter-spacing: -0.006em; -webkit-font-smoothing: antialiased; }
+
+/* ── Kenar çubuğu (açıkken ve telefonun çekmecesinde) ── */
+[data-slot="sidebar"]:is([data-state="expanded"], [data-mobile]) {
+  [data-slot="sidebar-container"] { padding: 0 11px 11px 12px; }
+  [data-slot="sidebar-header"] { flex: none; height: 64px; padding: 3px 4px 0 6px; gap: 0; justify-content: center; }
+  [data-slot="sidebar-header"] > div { padding: 0; gap: 8px; }
+  [data-slot="sidebar-header"] a { padding: 0; }
+  [data-slot="sidebar-content"] { gap: 0; margin: 0 -8px; padding: 2px 8px; scrollbar-width: none; }
+  [data-slot="sidebar-content"] > .mt-auto { display: none; }
+  [data-slot="sidebar-group"] { padding: 0; }
+  [data-slot="sidebar-group-label"] { height: auto; margin: 18px 0 4px 10px; padding: 0; border-radius: 0; font-size: 11.5px; line-height: 1.45; font-weight: 480; letter-spacing: -0.006em; text-transform: none; color: var(--ty-ink-3); }
+  [data-slot="sidebar-menu"] { gap: 1px; }
+  [data-slot="sidebar-menu-button"]:not([data-size="lg"]) { height: 34px; padding: 0 10px; gap: 10px; border-radius: 9px; font-size: 13px; font-weight: 460; color: var(--ty-ink-2); transition: background 140ms, color 140ms, box-shadow 140ms; }
+  [data-slot="sidebar-menu-button"]:not([data-size="lg"]) svg { width: 17px; height: 17px; }
+  [data-slot="sidebar-menu-button"]:hover { background: var(--ty-hover); color: var(--ty-ink); }
+  [data-slot="sidebar-menu-button"][data-active="true"] { background: var(--ty-raise); box-shadow: var(--ty-sh-1); color: var(--ty-ink); font-weight: 540; }
+  [data-slot="sidebar-menu-button"][data-active="true"] svg { color: var(--ty-light-ink); }
+  /* Ailenin tek mürekkep düğmesi */
+  .fam-new[data-slot="sidebar-menu-button"] { margin-bottom: -4px; color: var(--ty-paper); font-weight: 520; background: linear-gradient(180deg, color-mix(in oklab, var(--ty-ink) 84%, white), var(--ty-ink) 62%); box-shadow: var(--ty-sh-ink); }
+  .fam-new[data-slot="sidebar-menu-button"]:hover { color: var(--ty-paper); box-shadow: var(--ty-sh-ink), 0 6px 18px -6px rgb(var(--ty-shade) / 0.5); }
+  /* Kişi */
+  [data-slot="sidebar-footer"] { padding: 0; }
+  [data-slot="sidebar-footer"] [data-size="lg"] { height: 42px; padding: 6px 8px 6px 6px; gap: 9px; border-radius: 12px; }
+  [data-slot="sidebar-footer"] [data-size="lg"]:is(:hover, [data-state="open"]) { background: var(--ty-hover); }
+  [data-slot="sidebar-footer"] [data-size="lg"] > div:first-child { width: 30px; height: 30px; margin: 0; }
+  [data-slot="sidebar-footer"] [data-size="lg"] > .grid { gap: 0; line-height: 1.25; }
+  [data-slot="sidebar-footer"] [data-size="lg"] > .grid span:first-child { font-size: 12.5px; font-weight: 540; color: var(--ty-ink); }
+  [data-slot="sidebar-footer"] [data-size="lg"] > .grid span:last-child { font-size: 11px; color: var(--ty-ink-3); }
+  [data-slot="sidebar-footer"] [data-size="lg"] > svg { width: 16px; height: 16px; color: var(--ty-ink-4); }
+}
+[data-slot="sidebar"][data-mobile] [data-slot="sidebar-header"] { padding-inline: 14px; }
+[data-slot="sidebar"][data-mobile] :is([data-slot="sidebar-content"], [data-slot="sidebar-footer"]) { margin-inline: 0; padding-inline: 12px; }
+[data-slot="sidebar"][data-mobile] { background: radial-gradient(352px 224px at 0% -6%, color-mix(in oklab, var(--ty-light-hi) 20%, transparent), transparent 76%), var(--ty-canvas); }
+[data-slot="sidebar"][data-mobile] [data-slot="sidebar-footer"] { padding-bottom: 12px; }
+/* Daraltılmış çubukta da tek mürekkep düğme ve beyaz kart */
+[data-slot="sidebar"][data-state="collapsed"] [data-slot="sidebar-menu-button"][data-active="true"] { background: var(--ty-raise); box-shadow: var(--ty-sh-1); color: var(--ty-light-ink); }
+[data-slot="sidebar"][data-state="collapsed"] .fam-new { color: var(--ty-paper); background: var(--ty-ink); box-shadow: var(--ty-sh-ink); }
+
+/* ── Kâğıt ve üst şerit ── */
+@media (min-width: 768px) {
+  main[data-slot="sidebar-inset"], [data-slot="sidebar-inset"] { margin: 8px 8px 8px 0; border-radius: 14px; box-shadow: var(--ty-sh-2); isolation: isolate;
+    background: radial-gradient(896px 480px at 4% -14%, color-mix(in oklab, var(--ty-light-hi) 15%, transparent), transparent 74%), var(--ty-paper); }
+}
+[data-slot="app-header"][data-slot] { height: 54px; border: 0; background: none; box-shadow: inset 0 -1px 0 var(--ty-line); }
+[data-slot="app-header"] > div { gap: 8px; padding: 0 12px 0 10px; }
+.fam-page { font-size: 13px; font-weight: 540; color: var(--ty-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fam-search[data-slot] { width: clamp(144px, 17vw, 240px); height: 34px; gap: 8px; padding: 0 6px 0 12px; border: 0; border-radius: 99px; font-size: 13px; color: var(--ty-ink-3); background: var(--ty-well); box-shadow: var(--ty-sh-well); }
+.fam-search[data-slot]:hover { color: var(--ty-ink); background: var(--ty-well); }
+.fam-search kbd { display: inline-grid; place-items: center; height: 22px; padding: 0 8px; border-radius: 99px; font: 500 10.5px/1 var(--ty-font); color: var(--ty-ink-3); background: var(--ty-knob); box-shadow: var(--ty-sh-1); }
+.fam-seat { display: grid; flex: none; line-height: 0; }
+[data-slot="app-header"] .fam-seat .ty-tyro { width: 40px; height: 40px; }
+
+/* ── Telefon ── */
+@media (max-width: 767px) {
+  [data-slot="app-header"] > div { gap: 6px; padding: 0 12px 0 14px; }
+  [data-slot="app-header"] .ty-top-word { margin-right: auto; }
+  /* Çubuk yerinde kalır (sayfa altına uzanmaz), görünüşü ailenin yüzen çubuğu */
+  .fam-dock { position: relative; z-index: 10; flex: none; margin-top: -24px; padding: 24px 12px calc(12px + env(safe-area-inset-bottom)); pointer-events: none; background: linear-gradient(to top, var(--ty-paper) 55%, transparent); }
+  .fam-dock .ty-bar { position: relative; left: auto; bottom: auto; width: max-content; margin: 0 auto; transform: none; pointer-events: auto; }
+  .fam-dock .ty-bar > button[aria-current] { width: auto; min-width: 55px; padding: 0 10px; }
+  body:has(.ty-lens[data-sheet]) .fam-dock .ty-bar { transform: translateY(1rem); }
+}
+@media print { [data-slot="sidebar"], [data-slot="app-header"], .fam-dock { display: none !important; } }

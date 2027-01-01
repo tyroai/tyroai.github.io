@@ -108,7 +108,7 @@ export function createScene(el, onPlace) {
     g.globalAlpha = 1 - 0.7 * dim; g.drawImage(lines, 0, 0, w, h); g.globalAlpha = 1
     // Öne çıkan gemi: çizgisi yeniden, güçlü
     for (const q of order) if (on(q) && dim > 0.02) wake(s, cur.get(q.id), q, { a: Math.min(1, dim * 1.6), strong: true })
-    if (!P.phone && water) veil(g, [...places.filter((p) => !p.off).map((p) => ({ x: p.lx - 8, y: p.ly - 10 * p.big, w: p.w + 16, h: 20 * p.big, a: 0.92 * shy(p) })), ...[...tails].filter(([k]) => !places.find((p) => p.id === k)?.inline).map(([, q]) => ({ x: q.x - 7, y: q.y - 12, w: q.w + 14, h: 24 }))], water, w, dpr, c.paper)
+    if (!P.phone && water) veil(g, [...places.filter((p) => !p.off).map((p) => ({ id: p.id, x: p.lx - 8, y: p.ly - 10 * p.big, w: p.w + 16, h: 20 * p.big, a: 0.92 * shy(p) })), ...[...tails].filter(([k]) => !places.find((p) => p.id === k)?.inline).map(([k, q]) => ({ id: k + "$", x: q.x - 7, y: q.y - 12, w: q.w + 14, h: 24 }))], water, w, dpr, c.paper)
     names(s, L, P.phone); axis(s, axisY, P.weeks, P.phone); if (P.phone) axis(s, L.top - 30, P.weeks, true, orb.x)
     beam(orb, axisY)
     for (const q of order) { const v = cur.get(q.id), a = on(q) ? 1 : weak; laycan(s, v, q, a); fuse(s, v, q, a); flame(s, v, q, ends.get(q.id), a, on(q)) }

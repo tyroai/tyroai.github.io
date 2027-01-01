@@ -4,7 +4,8 @@ import { useId, useMemo } from "react"
 import { hideTip, money, NowOrb, showTip, usePhone, useReveal, useSize, useSpring } from "@tyro/ui"
 import { daysAhead, useWatch } from "../state/model.js"
 import { moment } from "../state/view.js"
-import { DAY, fmtDay, fmtDayLong, fmtTime, HOUR } from "../state/time.js"
+import { DAY, fmtDay, fmtDayLong, fmtDayShort, fmtTime, HOUR } from "../state/time.js"
+import { tx } from "../state/words.js"
 import { Glyph } from "./glyphs.jsx"
 import { levelAt, spentOn, spread, surface, tideOf } from "./tide.js"
 import "./strip.css"
@@ -35,9 +36,9 @@ export function Days({ onOpen }) {
     return out
   }, [w, width, n, phone]) // eslint-disable-line
   const line = width > 0 ? surface(live.filter((s, i, a) => !i || Math.abs(s.v - a[i - 1].v) > 1), x, y, width) : ""
-  const tell = (e, day) => showTip(e.clientX, e.currentTarget.getBoundingClientRect().top + 38, <div><b>{fmtDayLong(day)}</b><dl><dt>Demurrage</dt><dd>{usd(spentOn(w.ships, day))}</dd></dl></div>)
+  const tell = (e, day) => showTip(e.clientX, e.currentTarget.getBoundingClientRect().top + 38, <div><b>{fmtDayLong(day)}</b><dl><dt>{tx("Demuraj", "Demurrage")}</dt><dd>{usd(spentOn(w.ships, day))}</dd></dl></div>)
   return (
-    <section ref={box} className="th-tide" data-light="watch-days" aria-label="Next days" style={{ height: H }}>
+    <section ref={box} className="th-tide" data-light="watch-days" aria-label={tx("Önümüzdeki günler", "Next days")} style={{ height: H }}>
       {width > 0 && <>
         <svg width={width} height={H} aria-hidden="true" style={p < 1 ? { maskImage: `linear-gradient(90deg, #000 ${p * 125 - 25}%, transparent ${p * 125}%)` } : undefined}>
           <defs>
@@ -54,9 +55,9 @@ export function Days({ onOpen }) {
         {Array.from({ length: n }, (_, i) => {
           const day = t0 + i * DAY, on = at != null && at >= day && at < day + DAY
           return (
-            <button key={i} type="button" className="th-day" data-on={on || undefined} data-rest={[0, 6].includes(new Date(day).getUTCDay()) || undefined} style={{ left: x(day), width: width / n }} aria-label={`${fmtDayLong(day)}, ${usd(spentOn(w.ships, day))} demurrage. Show this day.`}
+            <button key={i} type="button" className="th-day" data-on={on || undefined} data-rest={[0, 6].includes(new Date(day).getUTCDay()) || undefined} style={{ left: x(day), width: width / n }} aria-label={tx(`${fmtDayLong(day)}, ${usd(spentOn(w.ships, day))} demuraj. Bu günü göster.`, `${fmtDayLong(day)}, ${usd(spentOn(w.ships, day))} demurrage. Show this day.`)}
               onPointerMove={(e) => e.pointerType !== "touch" && tell(e, day)} onPointerLeave={hideTip} onClick={() => moment.set({ at: i === 0 || on ? null : day + 12 * HOUR })}>
-              <span>{i === 0 ? "Today" : phone ? fmtDay(day).split(" ")[0] : fmtDayLong(day).replace(/ \w+$/, "")}</span>
+              <span>{i === 0 ? tx("Bugün", "Today") : phone ? fmtDay(day).split(" ")[0] : fmtDayShort(day)}</span>
             </button>
           )
         })}
@@ -72,7 +73,7 @@ export function Days({ onOpen }) {
             </li>
           ))}
         </ul>
-        {!events.length && <p className="th-calm">Calm water</p>}
+        {!events.length && <p className="th-calm">{tx("Sular sakin", "Calm water")}</p>}
       </>}
     </section>
   )

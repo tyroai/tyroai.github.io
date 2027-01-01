@@ -1,5 +1,6 @@
 // Bir geminin yolu: çizilecek parçalar, belirsizlik yelpazesi ve "şu anda nerede" sorusu.
 import { DAY, HOUR } from "./time.js"
+import { tx, word } from "./words.js"
 
 /** Parçalar: kind queue·load·sail·canal·wait·discharge·burn·leave. `burn`: demuraj işleyen süre (working: boşaltırken). */
 function segments(s) {
@@ -13,15 +14,15 @@ function segments(s) {
   }
   put("queue", s.loadEta, s.ld, 0, 0, s.from)
   put("load", s.ld, s.bl, 0, 0, s.from)
-  const { gate, sea } = s.way, T = s.notice - s.bl
+  const { gate, sea } = s.way, T = s.notice - s.bl, leg = (a, b) => tx(`${a} → ${b}`, `${a} to ${b}`)
   const g0 = s.bl + gate.frac * T, g1 = g0 + gate.days * DAY, m0 = Math.max(g1 + HOUR, s.bl + sea.frac * T), m1 = m0 + sea.days * DAY
-  put("sail", s.bl, g0, 0, 1, `${s.from} to ${gate.name}`)
+  put("sail", s.bl, g0, 0, 1, leg(s.from, gate.name))
   put("canal", g0, g1, 1, 1, gate.name)
-  put("sail", g1, m0, 1, 2, `${gate.name} to ${sea.name}`)
+  put("sail", g1, m0, 1, 2, leg(gate.name, sea.name))
   put("canal", m0, m1, 2, 2, sea.name)
-  put("sail", m1, s.notice, 2, 3, `${sea.name} to ${s.to}`)
+  put("sail", m1, s.notice, 2, 3, leg(sea.name, s.to))
   const in0 = Math.max(s.notice, s.berthAt), in1 = in0 + 6 * HOUR
-  split("wait", s.notice, in0, 3, `${s.to} anchorage`, { hold: s.hold })
+  split("wait", s.notice, in0, 3, tx(`${s.to} demir yeri`, `${s.to} anchorage`), { hold: s.hold })
   put("berthing", in0, in1, 3, 4, s.to)
   split("discharge", in1, s.doneAt, 4, s.to)
   put("leave", s.doneAt, s.doneAt + 12 * HOUR, 4, 5, s.to)
@@ -56,11 +57,11 @@ export function posAt(segs, t, knots) {
 }
 
 const DOCS = ["Bill of lading", "Insurance", "Certificate of origin", "Quality certificate", "Weight certificate", "Discharge report"]
-/** Altı belge: durum approved·draft·missing·later, `at` onay ya da beklenen gün */
+/** Altı belge: durum approved·draft·missing·later, `at` onay ya da beklenen gün. name ekranda, en mektupta. */
 export function docsOf(s, now) {
   const due = [s.bl, s.bl, s.bl + 3 * DAY, s.bl + 3 * DAY, s.bl + 3 * DAY, s.doneAt + DAY]
-  return DOCS.map((name, i) => {
-    const fixed = s.stage === "done" ? null : s.call.docs?.[name]
-    return { name, status: due[i] > now ? "later" : fixed ?? "approved", at: due[i], blocks: s.hold?.kind === "Documents" && fixed === "missing" }
+  return DOCS.map((en, i) => {
+    const fixed = s.stage === "done" ? null : s.call.docs?.[en]
+    return { name: word(en), en, status: due[i] > now ? "later" : fixed ?? "approved", at: due[i], blocks: s.hold?.kind === "Documents" && fixed === "missing" }
   })
 }

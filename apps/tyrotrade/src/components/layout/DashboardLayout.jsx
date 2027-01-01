@@ -27,6 +27,7 @@ import { Header } from "./Header"
 import { EdgeNotch } from "./EdgeNotch"
 import { MobileNotch } from "./MobileNotch"
 import { MobileTabBar } from "./MobileTabBar"
+import { Later } from "./Later"
 import { TabletRail } from "./TabletRail"
 import { CommandPalette } from "@/components/common/CommandPalette"
 import { useHotkey } from "@/hooks/useHotkey"
@@ -105,7 +106,7 @@ export function DashboardLayout({
       className="bg-sidebar h-[100dvh] pwa:h-screen overflow-hidden"
       data-keyboard={keyboardState}
       style={{
-        "--sidebar-width": "15rem",
+        "--sidebar-width": "232px",
         "--sidebar-width-icon": "3rem",
         ...keyboardShell,
       }}
@@ -202,7 +203,7 @@ export function DashboardLayout({
         </Suspense>
         {
 }
-        {isTrade && <WarmStart />}
+        {isTrade && <Later><WarmStart /></Later>}
       </SidebarInset>
       <CommandPalette
         app={app}

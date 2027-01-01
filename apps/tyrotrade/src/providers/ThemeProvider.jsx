@@ -29,7 +29,10 @@ export function ThemeProvider({ children }) {
 
   const lightOnly = isLightOnlyPage(pathname)
   useEffect(() => {
-    document.documentElement.classList.toggle("dark", theme === "dark" && !lightOnly)
+    const dark = theme === "dark" && !lightOnly
+    document.documentElement.classList.toggle("dark", dark)
+    document.documentElement.dataset.tyTheme = dark ? "dark" : "light"
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", dark ? "#08080b" : "#f4f4f6")
   }, [theme, lightOnly])
 
   useEffect(() => {

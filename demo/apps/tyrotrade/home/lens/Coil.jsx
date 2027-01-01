@@ -5,6 +5,7 @@ import { useTheme } from "@/hooks/useTheme"
 import { laytime } from "@/lib/fixtures/fleet"
 import { moment } from "../state/view.js"
 import { fmtDay, fmtSpan, fmtTime, HOUR } from "../state/time.js"
+import { tx } from "../state/words.js"
 import { drawCoil, spiral } from "./coil.js"
 
 const SIZE = 224
@@ -16,13 +17,13 @@ const timeAt = (c, u) => c.start + (u > 0 ? u * c.allowedH + c.except : 0) * HOU
 /** Ortadaki tek rakam: yanan para, kalan saat ya da artan süre */
 function core(ship, t) {
   const c = ship.clock, set = t != null, l = set ? laytime(c, Math.min(t, ship.doneAt)) : null
-  const by = set ? `by ${fmtDay(t)}` : null
-  if (set ? l.overH > 0 : ship.risk.soFar > 0) return { v: set ? l.usd : ship.risk.soFar, cur: true, sub: by ?? "so far", tone: "bad" }
-  if (ship.stage === "done") return ship.risk.settled ? { v: ship.risk.settled, cur: true, sub: "settled", tone: "bad" } : { v: ship.despatch?.usd ?? 0, cur: true, sub: "earned", tone: "good" }
+  const by = set ? tx(`${fmtDay(t)} günü`, `by ${fmtDay(t)}`) : null
+  if (set ? l.overH > 0 : ship.risk.soFar > 0) return { v: set ? l.usd : ship.risk.soFar, cur: true, sub: by ?? tx("bugüne dek", "so far"), tone: "bad" }
+  if (ship.stage === "done") return ship.risk.settled ? { v: ship.risk.settled, cur: true, sub: tx("kapandı", "settled"), tone: "bad" } : { v: ship.despatch?.usd ?? 0, cur: true, sub: tx("kazanıldı", "earned"), tone: "good" }
   const arrived = ship.notice <= (t ?? c.notice + (ship.stage === "wait" || ship.stage === "berth" ? 0 : -1))
-  if (arrived && (set || ship.risk.toCome > 0)) return { text: fmtSpan((set ? c.due - Math.max(t, c.start) : c.leftH * HOUR)), sub: "left", tone: ship.risk.toCome > 0 ? "warn" : "ink" }
+  if (arrived && (set || ship.risk.toCome > 0)) return { text: fmtSpan((set ? c.due - Math.max(t, c.start) : c.leftH * HOUR)), sub: tx("kaldı", "left"), tone: ship.risk.toCome > 0 ? "warn" : "ink" }
   if (ship.stage === "berth" && ship.despatch) return { v: ship.despatch.usd, cur: true, sub: "despatch", tone: "good" }
-  return c.planSavedH > 0 ? { text: fmtSpan(c.planSavedH * HOUR), sub: "to spare", tone: "good" } : { v: ship.risk.total, cur: true, sub: "at risk", tone: "bad" }
+  return c.planSavedH > 0 ? { text: fmtSpan(c.planSavedH * HOUR), sub: tx("artıyor", "to spare"), tone: "good" } : { v: ship.risk.total, cur: true, sub: tx("riskte", "at risk"), tone: "bad" }
 }
 
 /** ship: gösterilen (deneme de olabilir) · base: denemeden önceki gemi */
@@ -82,11 +83,11 @@ export function Coil({ ship, base, now }) {
       <canvas ref={canvas} aria-hidden="true" />
       <svg viewBox={`0 0 ${SIZE} ${SIZE}`} className="th-coil-orb">
         {at != null && <circle cx={s.at(past)[0]} cy={s.at(past)[1]} r="4" fill="var(--ty-raise)" stroke="var(--ty-ink)" strokeWidth="1.5" />}
-        <g role="slider" tabIndex={0} aria-label="Laytime" aria-valuemin={0} aria-valuemax={Math.round(c.planUsedH)} aria-valuenow={Math.round(u * c.allowedH)} aria-valuetext={`${fmtTime(at ?? now)}, ${k.text ?? usd(k.v)} ${k.sub}`} onKeyDown={key}>
+        <g role="slider" tabIndex={0} aria-label={tx("İzinli süre", "Laytime")} aria-valuemin={0} aria-valuemax={Math.round(c.planUsedH)} aria-valuenow={Math.round(u * c.allowedH)} aria-valuetext={`${fmtTime(at ?? now)}, ${k.text ?? usd(k.v)} ${k.sub}`} onKeyDown={key}>
           <circle cx={ox} cy={oy} r="17" fill="transparent" /><NowOrb x={ox} y={oy} r={9.5} />
         </g>
       </svg>
-      <div className="th-core" data-tone={k.tone} data-tip={`One turn is her allowance, ${fmtSpan(c.allowedH * HOUR)}`}>
+      <div className="th-core" data-tone={k.tone} data-tip={tx(`Bir tur izinli süresidir, ${fmtSpan(c.allowedH * HOUR)}`, `One turn is her allowance, ${fmtSpan(c.allowedH * HOUR)}`)}>
         <b>{k.text ? <Span text={k.text} /> : <Num v={k.v} kind="money" cur="USD" still={at != null} />}</b>
         <span>{k.sub}</span>
       </div>

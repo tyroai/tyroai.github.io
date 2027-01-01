@@ -1,6 +1,7 @@
 // Adlar gemiye yapışır: o anda nerede ise adı orada. Çakışanlar birbirini iter, itilen ince çizgiyle gemisine bağlı kalır.
 import { money } from "@tyro/ui"
 import { DAY, fmtSpan, HOUR } from "../state/time.js"
+import { tx } from "../state/words.js"
 import { AT, burnedAt, nodesOf, yAt } from "./geo.js"
 import { alpha } from "./ink.js"
 import { hullSize } from "./hull.js"
@@ -16,7 +17,7 @@ function signOf(s, v, T, now, moved) {
   if (moved && T < v[AT.end] && s.stage !== "done") { const b = burnedAt(v, T, now); if (b > 500) return [usd(b), "bad"] }
   const n = s.handled ? null : s.needs[0]
   if (!n || moved) return null
-  return n.kind === "eta" ? [`+${s.report.days} d`, "warn"] : n.kind === "laycan" ? [`${Math.round((s.loadEta - s.laycan.to + 23 * HOUR) / DAY)} d late`, "bad"] : n.kind === "document" ? ["draft", "warn"] : null
+  return n.kind === "eta" ? [`+${s.report.days} ${tx("g", "d")}`, "warn"] : n.kind === "laycan" ? [`${Math.round((s.loadEta - s.laycan.to + 23 * HOUR) / DAY)} ${tx("g geç", "d late")}`, "bad"] : n.kind === "document" ? [tx("taslak", "draft"), "warn"] : null
 }
 
 /** Her geminin T anındaki yeri ve adının yeri */

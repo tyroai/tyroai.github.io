@@ -5,7 +5,7 @@
  * göre kurulur. Tablolar ilk istekte bir kez kurulur, yazmalar bellekte kalır.
  */
 import { buildTrade } from "./demoTrade"
-import { buildFinance } from "./demoFinance"
+import { FINANCE_TABLES, buildFinance } from "./demoFinance"
 import {
   ACCOUNTS, COMPANIES, COST_CENTERS, COST_CENTER_OPTIONS, MAIN_AREA, SEGMENT_OPTIONS, recordNo, subsidiaryAccount,
 } from "./world"
@@ -155,13 +155,12 @@ export const DIRECTORY = [
 /* ── Uygulama başlatıcı: demonun diğer uygulamaları ── */
 function launcher() {
   const apps = [
-    ["tyro ai", 100000000, "AiLaptopIcon", 0, "tyro_office", "Kurumsal Yapay Zeka", null],
+    ["tyro ai", 100000000, "AiLaptopIcon", 0, "tyro_office", "Enterprise AI", null],
     ["tyro Trader", 100000000, "CargoShipIcon", 10, "tyro_trader", "Emerging Markets Trader", null],
-    ["tyro Forecast", 100000001, "Telescope02Icon", 10, null, "Trade Satış Tahmin & Simülasyon", "/tyroforecast/"],
-    ["tyro Sign", 100000001, "SignatureIcon", 20, null, "Dijital İmza & Kartvizit", "/tyrosign/"],
-    ["tyro Stock", 100000001, "Package01Icon", 30, null, "Stok Takip & Yaşlandırma", "/tyrostock/"],
-    ["tyro Trade", 100000001, "ArtificialIntelligenceIcon", 0, null, "Emerging Markets - Operasyon", "/tyrotrade/"],
-    ["tyro ai Portal", 100000002, "Office365Icon", 0, null, "Kurumsal çalışma alanı", "/"],
+    ["tyro Forecast", 100000001, "Telescope02Icon", 10, null, "Sales horizon and scenarios", "/tyroforecast/"],
+    ["tyro Sign", 100000001, "SignatureIcon", 20, null, "Signatures, cards, social images", "/tyrosign/"],
+    ["tyro Stock", 100000001, "Package01Icon", 30, null, "Stock age and depot risk", "/tyrostock/"],
+    ["tyro Trade", 100000001, "ArtificialIntelligenceIcon", 0, null, "Voyages and margin", "/tyrotrade/"],
   ]
   return rowsWithIds(
     "launcher",
@@ -254,7 +253,9 @@ function build() {
     })),
     ...definitions(),
   }
-  Object.assign(w, buildTrade(), buildFinance())
+  Object.assign(w, buildTrade())
+  // Finans tabloları ilk sorulduğunda kurulur: anasayfa onlarsız açılır
+  for (const set of FINANCE_TABLES) Object.defineProperty(w, set, { enumerable: true, get: () => buildFinance()[set] })
   return w
 }
 

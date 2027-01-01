@@ -2,6 +2,8 @@
 import { useId } from "react"
 import { hideTip, money, showTip, useReveal, useSize, useSpring } from "@tyro/ui"
 
+import { tx, word } from "../state/words.js"
+
 const usd = (v) => money(v, "USD")
 const H = 188, TOP = 24, BOTTOM = H - 46
 const Box = ({ title, rows }) => <div><b>{title}</b><dl>{rows.map(([k, v]) => <div key={k} style={{ display: "contents" }}><dt>{k}</dt><dd>{v}</dd></div>)}</dl></div>
@@ -12,11 +14,11 @@ function steps(s) {
   const rest = p.costs.filter((c) => c.name !== "Freight"), other = margin - freight - p.est
   const soFar = s.risk.soFar + s.risk.settled, burn = soFar + s.risk.toCome, left = p.est - burn
   return [
-    { label: "Margin", v: margin, to: margin, rows: [["Sales", usd(p.sales)], ["Purchase", usd(-p.purchase)]] },
-    ...(freight > 0 ? [{ label: "Freight", v: -freight, to: margin - freight, rows: [["Per tonne", money(freight / s.tons, "USD", 2)]] }] : []), // navlun satıcıdaysa basamak yok
-    { label: "Other", v: -other, to: p.est, rows: rest.map((c) => [c.name, usd(c.usd)]) },
-    ...(burn > 0 ? [{ label: "Demurrage", v: -burn, to: left, mid: p.est - soFar, hot: true, rows: [["So far", usd(soFar)], ["Still to come", usd(s.risk.toCome)]] }] : []),
-    { label: left < 0 ? "Loss" : "Profit", v: left, to: left, end: true, rows: [["Per tonne", money(left / s.tons, "USD", 2)], ["Before demurrage", usd(p.est)]] },
+    { label: tx("Marj", "Margin"), v: margin, to: margin, rows: [[tx("Satış", "Sales"), usd(p.sales)], [tx("Alış", "Purchase"), usd(-p.purchase)]] },
+    ...(freight > 0 ? [{ label: word("Freight"), v: -freight, to: margin - freight, rows: [[tx("Ton başına", "Per tonne"), money(freight / s.tons, "USD", 2)]] }] : []), // navlun satıcıdaysa basamak yok
+    { label: tx("Diğer", "Other"), v: -other, to: p.est, rows: rest.map((c) => [word(c.name), usd(c.usd)]) },
+    ...(burn > 0 ? [{ label: word("Demurrage"), v: -burn, to: left, mid: p.est - soFar, hot: true, rows: [[tx("Bugüne dek", "So far"), usd(soFar)], [tx("Gelecek", "Still to come"), usd(s.risk.toCome)]] }] : []),
+    { label: left < 0 ? tx("Zarar", "Loss") : tx("Kâr", "Profit"), v: left, to: left, end: true, rows: [[tx("Ton başına", "Per tonne"), money(left / s.tons, "USD", 2)], [tx("Demuraj öncesi", "Before demurrage"), usd(p.est)]] },
   ]
 }
 

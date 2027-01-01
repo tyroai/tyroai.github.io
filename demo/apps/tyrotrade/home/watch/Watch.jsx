@@ -6,7 +6,8 @@ import { rowsOf, useWatch } from "../state/model.js"
 import { decisions, moveBerth } from "../state/decisions.js"
 import { moment, view } from "../state/view.js"
 import { posAt } from "../state/track.js"
-import { DAY, fmtDayLong, fmtSpan, fmtTime, HOUR } from "../state/time.js"
+import { DAY, fmtClock, fmtDayLong, fmtSpan, fmtTime, HOUR } from "../state/time.js"
+import { tx } from "../state/words.js"
 import { createScene } from "./scene.js"
 import { phoneGroups, phoneRow } from "./layout.js"
 import { Ships } from "./Ships.jsx"
@@ -51,11 +52,16 @@ export function Watch({ open, onOpen }) {
   const tell = useCallback((id, t, px, py) => {
     const s = shown.byId[id] ?? w.byId[id], b = box.current.getBoundingClientRect()
     if (!s) return
-    const p = posAt(s.segs, t, s.knots), c = s.clock, over = c && t > c.due && p.seg.t1 <= s.doneAt + HOUR && !p.after
-    const rows = [[fmtDayLong(t), fmtTime(t).slice(-5)], [p.place, p.knots ? `${p.knots} kn` : ""]]
-    if (c && s.stage !== "done" && !p.before && !p.after && t >= s.notice) rows.push(over ? ["Demurrage", usd(((t - c.due) / DAY) * c.rate), "var(--ty-bad)"] : ["Laytime left", fmtSpan(c.due - t), "var(--ty-warn)"])
-    // Süre işleri zaten o ana göre yazıldı; şimdiki hâli ikinci kez söylenmez
-    if (s.needs[0] && !s.handled && !(["demurrage", "clock"].includes(s.needs[0].kind) && rows.length > 2)) rows.push([s.needs[0].text, "", s.needs[0].kind === "demurrage" ? "var(--ty-bad)" : s.needs[0].kind === "clock" ? "var(--ty-warn)" : "var(--ty-light)"])
+    const p = posAt(s.segs, t, s.knots), c = s.clock, need = s.handled ? null : s.needs[0]
+    const rows = [[fmtDayLong(t), fmtClock(t)], [p.place, p.knots ? `${p.knots} kn` : ""]]
+    // Süre o ana göre yazılır: yanan para boşaltma bitince son hâlinde kalır, kalan süre yalnız gerçekten kaldıysa
+    if (c && s.stage !== "done" && t >= s.notice) {
+      const burnt = Math.min(t, s.doneAt) - c.due
+      if (burnt > 0) rows.push([tx("Demuraj", "Demurrage"), usd((burnt / DAY) * c.rate), "var(--ty-bad)"])
+      else if (t < s.doneAt) rows.push([tx("Kalan süre", "Laytime left"), fmtSpan(burnt), "var(--ty-warn)"])
+    }
+    // Süre işinin şimdiki hâli o anın yanına yazılmaz: aynı ipucunda iki ayrı an çelişir
+    if (need && !["demurrage", "clock"].includes(need.kind)) rows.push([need.text, "", "var(--ty-light)"])
     showTip(b.left + px, b.top + py, tipBox(s.label, rows))
   }, [shown, w])
 
@@ -86,15 +92,15 @@ export function Watch({ open, onOpen }) {
   const day = (n) => moment.set((m) => { const t = clamp((m.at ?? w.now) + n * DAY, w.span.from, w.span.to); return { ...m, at: Math.abs(t - w.now) < DAY / 3 ? null : t } })
   useKeys({ escape: () => { if (open || at == null || document.querySelector(".ty-lit, .ty-pop, .ty-ask")) return false; moment.set({ at: null }); return true } })
 
-  const swap = (s, ids) => { const undo = moveBerth(s.to, ids, s); toast(ids[0] === s.id ? `${s.label} berths first` : "Berth line changed", { undo }) }
+  const swap = (s, ids) => { const undo = moveBerth(s.to, ids, s); toast(ids[0] === s.id ? tx(`${s.label} ilk sırada`, `${s.label} berths first`) : tx("Rıhtım sırası değişti", "Berth line changed"), { undo }) }
   return (
     <div ref={box} className="th-watch" data-phone={phone || undefined} style={tall ? { height: tall } : undefined} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onPointerLeave={leave}>
       <canvas ref={cv} className="th-sea" aria-hidden="true" onDoubleClick={() => moment.set({ at: null })} />
       <span ref={(el) => { dom.current.orb = el }} className="th-now" aria-hidden="true"><Orb size={phone ? 34 : 44} shadow /></span>
-      <button ref={(el) => { dom.current.when = el }} type="button" className="th-when" hidden={at == null} data-tip="Back to now" data-tip-k="Esc" onClick={() => moment.set({ at: null })}>{at != null && fmtTime(at)}</button>
+      <button ref={(el) => { dom.current.when = el }} type="button" className="th-when" hidden={at == null} data-tip={tx("Şimdiye dön", "Back to now")} data-tip-k="Esc" onClick={() => moment.set({ at: null })}>{at != null && fmtTime(at)}</button>
       <Knobs ids={knobs} byId={w.byId} shown={shown} dom={dom} scene={scene} trial={trial} onTry={setTrial} onDone={swap} phone={phone} />
       <Ships list={list} groups={phone ? phoneGroups(groups, w.needs) : null} open={open} at={at ?? w.now} onOpen={onOpen} onDay={day} onFocus={(id) => { setRide(null); moment.set({ hover: id }) }} />
-      {!list.length && <div className="th-none"><Empty>Nothing at risk.</Empty></div>}
+      {!list.length && <div className="th-none"><Empty>{tx("Riskte gemi yok.", "Nothing at risk.")}</Empty></div>}
     </div>
   )
 }

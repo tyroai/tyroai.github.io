@@ -5,10 +5,8 @@
  * Adlar, kodlar ve segmentler `world.js`teki kurgusal dünyadan gelir; limanlar ve deniz yolları gerçektir.
  * Tarihler bugüne göre: bir kısmı tamamlanmış, bir kısmı yolda, bir kısmı yüklemede, bir kısmı planda.
  */
-import {
-  BUDGET_SEGMENTS, BUYERS, COMPANIES, EXPENSES, FX_DIRECT, FX_INVERTED, OWNERS, PORTS, PRODUCTS, SELLERS,
-  recordNo, voyageNo,
-} from "./world"
+import { BUYERS, COMPANIES, EXPENSES, FX_DIRECT, FX_INVERTED, OWNERS, PORTS, PRODUCTS, SELLERS, recordNo, voyageNo } from "./world"
+import { hqBudget, rng } from "./emBudget"
 import { SPLIT_BUYERS, VOYAGES, laytime, rowBase, rowPatch, savedDecisions } from "./fleet"
 
 const FV = "@OData.Community.Display.V1.FormattedValue"
@@ -19,17 +17,7 @@ const TODAY = (() => {
   return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())
 })()
 
-/* ── Tohumlu rastgele (mulberry32) ── */
-export function rng(seed) {
-  let a = seed >>> 0
-  return () => {
-    a = (a + 0x6d2b79f5) >>> 0
-    let t = a
-    t = Math.imul(t ^ (t >>> 15), t | 1)
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61)
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
-  }
-}
+export { rng }
 const R = rng(20261128)
 const between = (a, b) => a + (b - a) * R()
 const round = (v, d = 2) => Math.round(v * 10 ** d) / 10 ** d
@@ -41,6 +29,11 @@ export function monthEnd(ms) {
   const d = new Date(ms)
   return Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0)
 }
+/** Günün mali yılının ilk günü (yıl Temmuz'da başlar). */
+export const fiscalStart = (ms) => {
+  const d = new Date(ms)
+  return Date.UTC(d.getUTCFullYear() - (d.getUTCMonth() < 6 ? 1 : 0), 6, 1)
+}
 const fvDate = (ms) => {
   const d = new Date(ms)
   return `${d.getUTCMonth() + 1}/${d.getUTCDate()}/${d.getUTCFullYear()}`
@@ -51,8 +44,11 @@ const fvDateTime = (ms) => {
   const hh = h % 12 || 12
   return `${fvDate(ms)} ${hh}:${String(d.getUTCMinutes()).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`
 }
-const fvNum = (n, dec = 6) =>
-  Number(n).toLocaleString("en-US", { minimumFractionDigits: dec, maximumFractionDigits: dec })
+const formats = new Map()
+const fvNum = (n, dec = 6) => {
+  if (!formats.has(dec)) formats.set(dec, new Intl.NumberFormat("en-US", { minimumFractionDigits: dec, maximumFractionDigits: dec }))
+  return formats.get(dec).format(Number(n))
+}
 
 /** Tarih alanı + biçimli değer (null → null). */
 function putDate(row, field, ms, withTime = false) {
@@ -141,7 +137,6 @@ function buildVoyages() {
     else if (ld <= TODAY) status = [OPT + 2, "Commenced", "Loading in progress."]
     else if (call || ld <= TODAY + 30 * DAY) status = [OPT + 1, "Nominated", "Vessel nominated, awaiting laycan."]
     else status = [OPT, "To be nominated", ""]
-    const closed = status[1] === "Closed"
 
     const outturn = dischEnd < TODAY ? round(qtyT * between(0.996, 1.002) , 2) : 0
     const buyer = call?.parcel ?? BUYERS[bi]
@@ -255,9 +250,11 @@ function buildVoyages() {
     }
     delete row.mserp_paymentstatus
     delete row.mserp_vesselvoyage
-    putOpt(row, "mserp_status", closed ? OPT + 1 : OPT, closed ? "Closed" : "Open")
+    // Sefer kapansa da projenin hesabı mali yılı kapanana kadar açıktır: yılın tablosu bütün yılı görsün
+    const booked = exec < fiscalStart(fiscalStart(TODAY) - DAY)
+    putOpt(row, "mserp_status", booked ? OPT + 1 : OPT, booked ? "Closed" : "Open")
     putOpt(row, "mserp_voyagestatus", status[0], status[1])
-    const ept = term === "FOB" ? [OPT + 1, "Satınalma"] : [OPT + 2, "Satış"]
+    const ept = term === "FOB" ? [OPT + 1, "Purchase"] : [OPT + 2, "Sales"] // ERP seçenekleri hep İngilizce, öteki sütunlar gibi
     putOpt(row, "mserp_tryexpenseprojecttype", ept[0], ept[1])
     putOpt(row, "mserp_shiptryexpenseprojecttype", ept[0], ept[1])
     putOpt(row, "mserp_voyageouttype", OPT, "None")
@@ -466,6 +463,8 @@ function invoiceLines(vs) {
       mserp_linenum: 1,
     }
     putDate(common, "mserp_executionperiod", m.exec)
+    // Haziran'da yüklenip Temmuz'da biten sefer, kârının yazıldığı yılda faturalanır: yılın toplamı eksilmesin
+    const billed = Math.min(TODAY, Math.max(m.blDate, fiscalStart(m.exec)))
     // Satınalma (yükleme sonrası)
     n++
     const pAmt = round((qtyKg / 1000) * m.fob)
@@ -484,7 +483,7 @@ function invoiceLines(vs) {
       mserp_primaryfield: `${8100 + n} | 2`,
       mserp_dlvdate: null,
     }
-    putDate(pur, "mserp_invoicedate", m.blDate)
+    putDate(pur, "mserp_invoicedate", billed)
     out.push(pur)
     // Satış (konşimento + 2 gün)
     n++
@@ -504,7 +503,7 @@ function invoiceLines(vs) {
       mserp_primaryfield: `${8100 + n} | 1`,
     }
     // Alışla aynı ayda kalır: fatura ayına göre kâr tablosunda maliyet ve gelir ayrı aylara düşmesin.
-    const soldAt = Math.min(TODAY, m.blDate + 2 * DAY, monthEnd(m.blDate))
+    const soldAt = Math.min(TODAY, billed + 2 * DAY, monthEnd(billed))
     putDate(sal, "mserp_invoicedate", soldAt)
     putDate(sal, "mserp_dlvdate", soldAt)
     out.push(sal)
@@ -528,10 +527,11 @@ function realizedExpenses(vs) {
     if (m.dischEnd <= TODAY) {
       items.push(["dischargeSurvey", m.qtyT * between(0.22, 0.42), m.dischEnd, "Discharge supervision", 200000003, recordNo.supplier(1301)])
       items.push(["interest", m.qtyT * m.fob * between(0.0055, 0.011), m.dischEnd + 5 * DAY, `Supplier interest, MV ${m.vessel}`, 200000003, recordNo.supplier(1301)])
+      // Demuraj armatöre ödenir, erken bitirme primi ondan alınır: biri gideri artırır, öteki azaltır
       if (m.call) {
-        if (m.overUsd) items.push(["demurrage", m.overUsd, m.dischEnd + 9 * DAY, `Demurrage at ${m.to}, MV ${m.vessel}`, 200000001, recordNo.customer(2300)])
-      } else if (R() < 0.35) items.push(["demurrage", between(16000, 84000), m.dischEnd + 9 * DAY, `Demurrage at ${m.to}, MV ${m.vessel}`, 200000001, recordNo.customer(2300)])
-      else if (R() < 0.4) items.push(["despatch", -between(8000, 40000), m.dischEnd + 9 * DAY, `Despatch at ${m.from}, MV ${m.vessel}`, 200000001, recordNo.customer(2300)])
+        if (m.overUsd) items.push(["demurrage", m.overUsd, m.dischEnd + 9 * DAY, `Demurrage at ${m.to}, MV ${m.vessel}`, 200000003, recordNo.supplier(1353)])
+      } else if (R() < 0.35) items.push(["demurrage", between(16000, 84000), m.dischEnd + 9 * DAY, `Demurrage at ${m.to}, MV ${m.vessel}`, 200000003, recordNo.supplier(1353)])
+      else if (R() < 0.4) items.push(["despatch", -between(8000, 40000), m.dischEnd + 9 * DAY, `Despatch at ${m.from}, MV ${m.vessel}`, 200000003, recordNo.supplier(1353)])
     }
     for (const [k, amount, when, desc, accType, acc] of items) {
       if (when > TODAY) continue
@@ -587,38 +587,26 @@ function realizedExpenses(vs) {
 /* ── Segment bütçesi (aylık) ── */
 function budgetLines() {
   const out = []
-  const now = new Date(TODAY)
-  const fyStart = now.getUTCMonth() >= 6 ? now.getUTCFullYear() : now.getUTCFullYear() - 1
-  let n = 0
-  for (let fy = fyStart - 1; fy <= fyStart; fy++) {
-    for (let k = 0; k < 12; k++) {
-      const y = fy + (k >= 6 ? 1 : 0)
-      const mo = ((6 + k) % 12) + 1
-      const end = Date.UTC(y, mo, 0)
-      for (const [seg, [qty, price]] of Object.entries(BUDGET_SEGMENTS)) {
-        const season = 0.75 + 0.5 * Math.abs(Math.sin((k + seg.length) * 0.9))
-        const q = Math.round((qty * season) / 100) * 100
-        const revenue = round(q * price)
-        const cogs = round(revenue * between(0.905, 0.93))
-        const trade = round(revenue * between(0.02, 0.035))
-        const lines = [
-          ["Sales Budget", revenue, q],
-          ["Purchase Budget", cogs, q],
-          ["Trade costs", trade, 0],
-          ["Other Fixed Costs", round(between(9000, 26000)), 0],
-          ["Finance result", round(revenue * 0.006), 0],
-        ]
-        for (const [id, amount, qq] of lines) {
-          n++
-          out.push({
-            mserp_tryaiprojectbudgetlineentityid: `00012551-0000-4000-8000-${pad(n, 12)}`,
-            mserp_segment: seg,
-            mserp_year: isoAt(end),
-            mserp_projectexpenseid: id,
-            mserp_amount: amount,
-            mserp_qty: qq,
-          })
-        }
+  const start = new Date(fiscalStart(TODAY)).getUTCFullYear()
+  for (let k = 0; k < 24; k++) {
+    const end = Date.UTC(start - 1, 7 + k, 0)
+    for (const b of hqBudget(new Date(end).toISOString().slice(0, 7))) {
+      const lines = [
+        ["Sales Budget", b.sales, b.tons],
+        ["Purchase Budget", b.purchase, b.tons],
+        ["Trade costs", b.trade, 0],
+        ["Other Fixed Costs", b.fixed, 0],
+        ["Finance result", b.finance, 0],
+      ]
+      for (const [id, amount, qty] of lines) {
+        out.push({
+          mserp_tryaiprojectbudgetlineentityid: `00012551-0000-4000-8000-${pad(out.length + 1, 12)}`,
+          mserp_segment: b.segment,
+          mserp_year: isoAt(end),
+          mserp_projectexpenseid: id,
+          mserp_amount: amount,
+          mserp_qty: qty,
+        })
       }
     }
   }
@@ -693,13 +681,14 @@ export function tradeWorld() {
     const voyages = buildVoyages()
     const leaves = splitVoyages(voyages)
     const invoices = invoiceLines(leaves)
-    return { voyages, leaves, invoices, realized: realizedExpenses(leaves) }
+    const realized = realizedExpenses(leaves)
+    return { voyages, leaves, invoices, realized, estimated: estimates(leaves) }
   })()
   return cached
 }
 
 export function buildTrade() {
-  const { voyages, leaves, invoices, realized } = tradeWorld()
+  const { voyages, leaves, invoices, realized, estimated } = tradeWorld()
   const legacy = legacyInvoices(invoices)
   const subs = subProjects(leaves)
   return {
@@ -727,7 +716,7 @@ export function buildTrade() {
     mserp_tryaiprojsubprojectdetailentities: subs.details,
     mserp_trysubprojectentities: subs.rows,
     mserp_trysubprojectdetailsentities: subs.details,
-    mserp_tryaiprojestexpenseentities: estimates(leaves),
+    mserp_tryaiprojestexpenseentities: estimated,
     mserp_tryaiprojinvoicelineentities: invoices,
     mserp_tryaicustinvoicetransentities: legacy.cust,
     mserp_tryaivendinvoicetransentities: legacy.vend,

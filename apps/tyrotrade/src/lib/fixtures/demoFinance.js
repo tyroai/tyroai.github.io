@@ -2,7 +2,8 @@
  * DEMO: kurgusal finans verisi — sabit giderler (gerçekleşen, planlanan, bütçe), yönetim P&L'i
  * (aylık özet + tablo satırları) ve Power BI kaynaklı "gerçekleşen" özetin sahte karşılıkları.
  */
-import { buildTrade, dayMs, isoAt, rng, tradeWorld } from "./demoTrade"
+import { buildTrade, dayMs, isoAt, tradeWorld } from "./demoTrade"
+import { hqBudget, rng, seedOf, segmentMonth } from "./emBudget"
 import {
   ACCOUNTS, BUDGET_SEGMENTS, COMPANY_NAMES, ENERGY_AREA, ENERGY_CENTERS, FX_DIRECT, GROUP_CHILDREN, GROUP_SEGMENT, MAIN_AREA,
   PNL_SEGMENTS, SUBSIDIARY_CENTERS, TRADE_CENTERS, recordNo, subsidiaryAccount,
@@ -83,7 +84,9 @@ const CREATORS = ["pelin.kocabas", "can.yildiz", "baris.taskin", "seda.onal", "d
 const accountsFor = (category, subsidiary) =>
   ACCOUNTS.flatMap(([acc, , cat], i) => (cat === category ? [subsidiary ? subsidiaryAccount(i) : acc] : []))
 
-const monthName = (y, m) => new Date(Date.UTC(y, m - 1, 1)).toLocaleString("en-US", { month: "long", timeZone: "UTC" })
+// Ad bir kez yazılır: binlerce fiş satırında tek tek biçimlemek açılışta ekranı kilitliyordu.
+const MONTH_NAMES = Array.from({ length: 12 }, (_, k) => new Date(Date.UTC(2026, k, 1)).toLocaleString("en-US", { month: "long", timeZone: "UTC" }))
+const monthName = (_, m) => MONTH_NAMES[m - 1]
 
 /* ── Gerçekleşen sabit gider fiş satırları ── */
 function fixedCostLines(budget) {
@@ -284,27 +287,26 @@ function plansAndBudgets() {
 }
 
 /* ── Yönetim P&L'i ── */
-/** Metinden 32 bit tohum. Math.imul şart: düz çarpım 2^53'ü aşınca son karakterler (ay) kayboluyor. */
-const seedOf = (text) => {
-  let h = 7
-  for (const c of text) h = (Math.imul(h, 31) + c.charCodeAt(0)) | 0
-  return h >>> 0
+/**
+ * Gerçekleşen ay: masaların kendi sonucu. Yılın toplamı, içindeki HQ seferlerinin kârından küçük çıkamaz:
+ * küçük kalırsa fark ticaret kârına, masaların payı oranında eklenir.
+ */
+function realizedMonth(key, lift) {
+  const segs = PNL_SEGMENTS.map(([s, , w]) => ({ s, ...segmentMonth(s, w, key, "realized") }))
+  const sum = (f) => segs.reduce((a, x) => a + x[f], 0)
+  const more = ((lift - 1) * sum("net")) / sum("pl")
+  return segs.map((x) => {
+    const up = round(x.pl * more)
+    return { ...x, pl: round(x.pl + up), ebitda: round(x.ebitda + up), net: round(x.net + up) }
+  })
 }
 
-/** Segmentin ton başına bedeli: bütçesi olmayan masalar ortalama bir ham maddeyle hesaplanır. */
-const PRICE = Object.fromEntries(PNL_SEGMENTS.map(([seg, erp]) => [seg, BUDGET_SEGMENTS[erp[0]]?.[1] ?? 230]))
-
-function segmentMonth(seg, weight, key, kind) {
-  const r = rng(seedOf(`${seg}|${key}|${kind}`))
-  const hq = weight === 0
-  const qty = hq ? 0 : Math.round(weight * 9000 * (0.7 + 0.6 * r()))
-  const price = PRICE[seg] * (0.94 + 0.12 * r())
-  const revenue = hq ? 0 : round(qty * price)
-  const pl = hq ? 0 : round(revenue * (0.042 + 0.028 * r()) * (kind === "budget" ? 1.08 : 1))
-  const fix = -round((hq ? 98000 : 25000 * weight + 8000) * (0.85 + 0.3 * r()))
-  const ebitda = round(pl + fix + (hq ? 0 : 10000 * r()))
-  const net = round(ebitda - round(revenue * 0.004))
-  return { qty, revenue, pl, fix, ebitda, net }
+/** Yılın kapanan aylarında birleşik sonucun HQ'nun üstünde kalması için gereken kat (çoğu gün 1). */
+function consolidatedLift(fy) {
+  const keys = fyMonths(fy).map((x) => x.key)
+  const hq = voyageEconomics().reduce((a, e) => a + (e.realized && keys.includes(e.key) ? e.realPL : 0), 0)
+  const own = keys.filter(isClosedMonth).reduce((a, key) => a + realizedMonth(key, 1).reduce((t, x) => t + x.net, 0), 0)
+  return own > 0 ? Math.max(1, (hq * 1.03) / own) : 1
 }
 
 function pnlMonths() {
@@ -332,10 +334,11 @@ function pnlMonths() {
       tyro_tradebudgetusd: null,
       tyro_netplusd: null,
     })
+    const lift = consolidatedLift(fy)
     for (const kind of ["realized", "budget"]) {
       for (const { key } of fyMonths(fy)) {
         if (kind === "realized" && !isClosedMonth(key)) continue
-        const segs = PNL_SEGMENTS.map(([s, , w]) => ({ s, ...segmentMonth(s, w, key, kind) }))
+        const segs = kind === "realized" ? realizedMonth(key, lift) : PNL_SEGMENTS.map(([s, , w]) => ({ s, ...segmentMonth(s, w, key, kind) }))
         const sum = (f) => round(segs.reduce((a, x) => a + x[f], 0))
         const row = (segment, sort, v, hasSeg) => ({
           tyro_tradepnlmonthid: id(),
@@ -464,6 +467,11 @@ function statementLines() {
   return out
 }
 
+export const FINANCE_TABLES = [
+  "mserp_tryaifixedcostlineentities", "mserp_tryaifixedcostprojectentities", "mserp_tryaimonthlybudgetplanningtableentities",
+  "mserp_generaljournalaccountentrybientities", "mserp_generaljournalentrybientities", "tyro_tradepnlmonths", "tyro_tradepnlstatementlines",
+]
+
 let world = null
 export function buildFinance() {
   world ??= (() => {
@@ -484,47 +492,64 @@ export function buildFinance() {
 }
 
 /* ── Power BI özetlerinin sahte karşılıkları (/api/trade/emBi*) ── */
+let economics = null
+/**
+ * Sefer başına beklenen ve gerçekleşen kâr. Faturaya göre tablo uygulamada aynı fiş satırlarından toplanır;
+ * burada da onlardan: iki tablo aynı seferleri başka aylara yazar (fatura ayı, teslim ayı), toplamları aynıdır.
+ */
 function voyageEconomics() {
-  const { leaves } = tradeWorld()
-  return leaves.map(({ meta: m }) => {
-    const key = new Date(m.exec).toISOString().slice(0, 7)
-    const revenue = m.qtyT * m.cfr
-    const expected = revenue - m.qtyT * m.fob - (m.term === "FOB" ? 0 : m.qtyT * m.freight) - m.qtyT * (1.5 + m.fob * 0.01)
-    const realized = m.dischEnd < TODAY
-    return { m, key, revenue, expected, realized, realPL: expected * (0.92 + 0.14 * R()) }
-  })
+  economics ??= (() => {
+    const { leaves, invoices, realized, estimated } = tradeWorld()
+    const by = new Map(leaves.map(({ row, meta: m }) => [m.projid, { m, loaded: row.mserp_cargoquantity, sales: 0, purchase: 0, spent: 0, tons: 0, unit: 0 }]))
+    for (const r of invoices) {
+      const e = by.get(r.mserp_projid)
+      if (r.mserp_side === 1) {
+        e.sales += r.mserp_lineamount
+        e.tons += r.mserp_qty / 1000
+      } else e.purchase += r.mserp_lineamount
+    }
+    for (const r of realized) by.get(r.mserp_projid).spent += r.mserp_projamountcur
+    for (const r of estimated) by.get(r.mserp_projid).unit += r.mserp_expamountusdd
+    return [...by.values()].map(({ m, loaded, sales, purchase, spent, tons, unit }) => ({
+      m,
+      key: new Date(m.exec).toISOString().slice(0, 7),
+      revenue: m.qtyT * m.cfr,
+      expected: m.qtyT * (m.cfr - m.fob) - loaded * unit,
+      realized: m.dischEnd < TODAY,
+      realTons: tons,
+      realRevenue: sales,
+      realPL: sales - purchase - spent,
+    }))
+  })()
+  return economics
 }
 
 export function emBiRealized(fyRaw) {
   const fy = Number(fyRaw) || FY_START
   const econ = voyageEconomics()
-  const segmentNames = [...new Set(econ.map((e) => e.m.segment))].sort()
+  const segmentNames = [...new Set([...econ.map((e) => e.m.segment), ...Object.keys(BUDGET_SEGMENTS)])].sort()
   const months = []
   const segments = []
   for (const { key } of fyMonths(fy)) {
     const all = econ.filter((e) => e.key === key)
-    const figures = (here) => {
+    const budget = hqBudget(key)
+    const figures = (here, budgets) => {
       const sum = (f) => round(here.reduce((a, e) => a + f(e), 0))
       return {
         monthKey: key,
         projQtyTons: sum((e) => e.m.qtyT),
         projRevenueUsd: sum((e) => e.revenue),
         projPLUsd: sum((e) => e.expected),
-        realQtyTons: sum((e) => (e.realized ? e.m.qtyT : 0)),
-        realRevenueUsd: sum((e) => (e.realized ? e.revenue : 0)),
+        realQtyTons: sum((e) => (e.realized ? e.realTons : 0)),
+        realRevenueUsd: sum((e) => (e.realized ? e.realRevenue : 0)),
         realPLUsd: sum((e) => (e.realized ? e.realPL : 0)),
+        budgetUsd: round(budgets.reduce((a, b) => a + b.net, 0)),
       }
     }
-    const budgetRow = buildFinance().tyro_tradepnlmonths.find((r) => r.tyro_name === `budget|${fyLabel(fy)}|${key}|*`)
-    const budgetUsd = round(budgetRow?.tyro_netplusd ?? 0)
-    months.push({ ...figures(all), budgetUsd })
-    // Segment kırılımı: ayın bütçesi segmentlere sabit payla bölünür, toplamı ayın satırına eşittir
-    let left = budgetUsd
-    segmentNames.forEach((segment, i) => {
-      const share = i === segmentNames.length - 1 ? left : round(budgetUsd / segmentNames.length)
-      left = round(left - share)
-      segments.push({ segment, ...figures(all.filter((e) => e.m.segment === segment)), budgetUsd: share })
-    })
+    months.push(figures(all, budget))
+    for (const segment of segmentNames) {
+      segments.push({ segment, ...figures(all.filter((e) => e.m.segment === segment), budget.filter((b) => b.segment === segment)) })
+    }
   }
   return { fy, months, segments, etlDate: new Date(TODAY - 6 * 3600000).toISOString(), fetchedAt: new Date().toISOString() }
 }
@@ -542,8 +567,8 @@ export function emBiMonthDetail(month) {
         projQtyTons: e.m.qtyT,
         projRevenueUsd: round(e.revenue),
         projPLUsd: round(e.expected),
-        realQtyTons: e.realized ? e.m.qtyT : 0,
-        realRevenueUsd: e.realized ? round(e.revenue) : 0,
+        realQtyTons: e.realized ? e.realTons : 0,
+        realRevenueUsd: e.realized ? round(e.realRevenue) : 0,
         realPLUsd: e.realized ? round(e.realPL) : 0,
       }))
       .sort((a, b) => b.realPLUsd - a.realPLUsd),

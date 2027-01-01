@@ -1,13 +1,11 @@
-import { existsSync, readdirSync, rmSync } from "node:fs"
+import { readdirSync, rmSync } from "node:fs"
 import { join, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
 import { appConfig, SHARED } from "../viteApp.mjs"
 
 const at = (rel) => fileURLToPath(new URL(`../../../${rel}`, import.meta.url))
 
-// Yayına yalnız demonun kendi ekip görselleri girer (kaynağın public/images/team klasörü gerçek kişiler);
-// PWA kısayol görselleri de demoda kullanılmıyor.
-const TEAM_KEEP = new Set(["deniz-arslan.jpg", "elif-kaya.jpg"])
+// Kaynağın ekip fotoğrafları (gerçek kişiler) ve PWA kısayol görselleri yayına girmez; ekibin yüzleri ortak dünyadan.
 function prunePublic() {
   let out
   return {
@@ -17,8 +15,7 @@ function prunePublic() {
       out = resolve(c.root, c.build.outDir)
     },
     closeBundle() {
-      const team = join(out, "images/team")
-      if (existsSync(team)) for (const f of readdirSync(team)) if (!TEAM_KEEP.has(f)) rmSync(join(team, f))
+      rmSync(join(out, "images/team"), { recursive: true, force: true })
       for (const f of readdirSync(out)) if (/^shortcut-.*\.png$/.test(f)) rmSync(join(out, f))
     },
   }

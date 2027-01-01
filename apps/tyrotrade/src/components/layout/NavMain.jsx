@@ -12,7 +12,6 @@ import {
   SidebarMenuItem,
 } from "@/components/ui/sidebar"
 import { useLocale } from "@/hooks/useLocale"
-import { cn } from "@/lib/utils"
 import { useAnimatedIcon } from "@/hooks/useAnimatedIcon"
 
 const GROUP_LABEL = "text-[0.625rem] font-medium uppercase tracking-[0.14em] text-muted-foreground"
@@ -22,21 +21,12 @@ function NavItemRow({ item, active, unreadAnswers, onSelect, t }) {
 
   return (
     <SidebarMenuItem className="relative">
-      {active && (
-        <span
-          aria-hidden="true"
-          className="absolute -left-2 top-1/2 z-10 h-5 w-[0.1875rem] -translate-y-1/2 rounded-r-full bg-brand shadow-[1px_0_6px_-1px_color-mix(in_oklch,var(--brand-text),transparent_45%)]"
-        />
-      )}
       <SidebarMenuButton
         isActive={active}
         tooltip={t(item.tooltipKey ?? item.labelKey)}
         disabled={!!item.comingSoon}
         onClick={() => onSelect(item)}
         {...hoverProps}
-        className={cn(
-          active && "text-brand [&_svg]:text-brand font-semibold",
-        )}
       >
         {icon}
         {
@@ -83,7 +73,7 @@ export function NavMain({ items, activeId, onSelect, onQuickAction, labelKey = "
                 type="button"
                 onClick={() => onQuickAction?.()}
                 tooltip={t("nav.quickAction", "Yeni sohbet")}
-                className="cursor-pointer bg-gradient-to-r from-brand-from via-brand-via to-brand-to text-white shadow-sm duration-200 ease-linear hover:brightness-110 hover:text-white active:text-white"
+                className="fam-new cursor-pointer"
               >
                 <HugeiconsIcon icon={PlusSignCircleIcon} />
                 <span>{t("nav.quickAction", "Yeni sohbet")}</span>

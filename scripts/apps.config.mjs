@@ -46,7 +46,7 @@ export const APPS = {
       [/İdari stok/g, "Sarf stoğu"],
       [/\bTyro Care\b/g, "Emerald"],
       // Eski sürümün tarayıcıda kalan satır ve filtreleri yeni ekranları boş göstermesin.
-      [/tyrowms_/g, "tyrostock.v11."],
+      [/tyrowms_/g, "tyrostock.v12."],
       // React 19: `inert` artık mantıksal; boş metin "kapalı" sayılıyor.
       [/inert=\{([^}]*?) \? '' : undefined\}/g, "inert={$1 ? true : undefined}"],
     ],
@@ -77,7 +77,7 @@ export const APPS = {
       },
       {
         file: "src/lib/store.jsx",
-        find: "useState(() => load('tyrostock.v11.rows', (v) => Array.isArray(v) && v.length > 0, []))",
+        find: "useState(() => load('tyrostock.v12.rows', (v) => Array.isArray(v) && v.length > 0, []))",
         replace: "useState(() => demoSnapshot().rows)",
       },
       { file: "src/lib/store.jsx", find: "useState({ ready: !MSAL_ENABLED, account: null, busy: false, error: '' })", replace: "useState({ ready: true, account: DEMO_ACCOUNT, busy: false, error: '' })" },
@@ -113,6 +113,8 @@ export const APPS = {
       // Yazdırma penceresindeki logo.
       { file: "src/lib/breakdown.js", find: /import \{[^}]*\} from '\.\.\/data\/logo';/, replace: "import { tyroBrandSvg } from '../tyro-brand/brandSvg.js';" },
       { file: "src/lib/breakdown.js", find: /const LOGO = [\s\S]*?const logoSvg = `[\s\S]*?<\/svg>`;/, replace: "const logoSvg = tyroBrandSvg({ height: 26, product: 'stock', color: '#0d8a6a' });" },
+      // Aileye katılma: koyu tema, marka yeşili, ortak sayı dili ve kısayollar (demo/apps/tyrostock/KONTRAT.md).
+      ...(await import("../demo/apps/tyrostock/patches.mjs")).FAMILY,
     ],
   },
   tyrotrade: {
@@ -148,11 +150,6 @@ export const APPS = {
       [/\bTerminal-\p{L}+/gu, "Baltic Terminals"],
     ],
     patches: [
-      {
-        file: "index.html",
-        find: /content="tyro Trade - [^"]*operasyon platformu\."/,
-        replace: 'content="tyro Trade - TYRO Tech\'in Emerging Markets operasyon platformu (demo, kurgusal veri)."',
-      },
       // Demodaki tutarlar kaynağın ölçeğinden küçük: demurajdaki gemi ilgi listesine girsin (anasayfayla aynı iki gemi)
       { file: "src/nonagro/vessels/model.ts", find: "s += Math.min(40, dd / 50_000);", replace: "s += 24 + Math.min(16, dd / 5_000);" },
       { file: "src/nonagro/vessels/model.ts", find: "s += Math.min(30, w / 3);", replace: "s += Math.min(30, w);" },
@@ -347,6 +344,8 @@ export const APPS = {
       },
       { file: "src/components/layout/Sidebar.jsx", find: '<BrandText className="h-4" />', replace: "<BrandText />" },
       { file: "src/components/layout/Sidebar.jsx", find: "<AppSwitcher app={app} />", replace: '<TyroAppSwitcher current="trade" />' },
+      // Aileye katılma: kabuk, telefon, dil, açılış teması, kişi (demo/apps/tyrotrade/home/KONTRAT.md).
+      ...(await import("../demo/apps/tyrotrade/patches.mjs")).FAMILY,
     ],
   },
 }
