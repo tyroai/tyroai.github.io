@@ -52,7 +52,8 @@ export function appConfig(id, { port, tailwind = true, extra = {} } = {}) {
     root: at(`apps/${id}`),
     base: `/${id}/`,
     plugins: [react(), ...(tailwind ? [tailwindcss()] : []), tyroPassage(), appFace(id), readableColors(), realGlass()],
-    define: { __APP_VERSION__: JSON.stringify("demo") },
+    // `__TYRO_BUILD__`: her derlemede değişir, tarayıcıda kalan eski kayıt yeni yayında ayırt edilir
+    define: { __APP_VERSION__: JSON.stringify("demo"), __TYRO_BUILD__: JSON.stringify(Date.now().toString(36)) },
     resolve: {
       alias: [
         { find: /^@\//, replacement: `${at(`apps/${id}/src`)}/` },

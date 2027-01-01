@@ -41,7 +41,7 @@ export function FreightAutoRefresh() {
 
   React.useEffect(() => {
     if (!isMsalConfigured || !isAuthenticated) return
-    if (alreadyRanThisTab()) return
+    if (alreadyRanThisTab() && mirrorIsFresh()) return
     if (mirrorIsFresh()) {
       markRan()
       return
