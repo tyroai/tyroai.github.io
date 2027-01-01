@@ -68,7 +68,8 @@ export const day = (d) => df({ day: "numeric", month: "short" }).format(asDate(d
 export const dayLong = (d) => df({ day: "numeric", month: "long", year: "numeric" }).format(asDate(d))
 /** Oca · long: Ocak */
 export const month = (d, long) => df({ month: long ? "long" : "short" }).format(asDate(d))
-export const monthYear = (d) => df({ month: "short", year: "2-digit" }).format(asDate(d))
+/** Mar 2026: iki haneli yıl gün sanılıyordu. Dar eksende `month`, yılı yalnız ilk aya yaz. */
+export const monthYear = (d) => df({ month: "short", year: "numeric" }).format(asDate(d))
 export const weekday = (d, long) => df({ weekday: long ? "long" : "short" }).format(asDate(d))
 export const clock = (d) => df({ hour: "2-digit", minute: "2-digit" }).format(d)
 /** bugün · yarın · 5 gün sonra · 3 gün önce */

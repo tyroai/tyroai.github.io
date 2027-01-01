@@ -57,5 +57,5 @@ export const actions = {
   undo: () => { const l = plan.undo(); if (l) toast(`Geri alındı: ${l}`); return l },
   redo: () => { const l = plan.redo(); if (l) toast(`Yinelendi: ${l}`); return l },
   excel: async () => { const { exportPlan } = await import("../export/xlsx.js"); await exportPlan(now()); toast("Excel hazır") },
-  reset: () => act(INITIAL, "Plan ilk hâline döndü"),
+  reset: () => act(INITIAL, "Baştan başla", { say: false }),
 }

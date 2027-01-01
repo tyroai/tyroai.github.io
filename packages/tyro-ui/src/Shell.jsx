@@ -13,7 +13,7 @@ import { Orb } from "./Orb.jsx"
 import { Ask } from "./Ask.jsx"
 import { LightProvider, useLight } from "./Light.jsx"
 import { Tips } from "./Tips.jsx"
-import { Toasts } from "./Toast.jsx"
+import { toast, Toasts } from "./Toast.jsx"
 import { useKeys, usePhone, useTheme } from "./lib/hooks.js"
 import { tx } from "./lib/format.js"
 
@@ -34,8 +34,13 @@ function Frame({ app, me, nav, page, onGo, crumbs, actions, tyro = [], tour, ask
   const [theme, flip] = useTheme()
   const phone = usePhone()
   const { light } = useLight()
-  const seenKey = `tyro${app}.gordu.v1`
+  const seenKey = seenOf(app)
   const [seen, setSeen] = useState(() => read(seenKey) ?? [])
+  useEffect(() => {
+    const on = (e) => { if (e.detail.app === app) setSeen(e.detail.ids) }
+    addEventListener("tyro:gordu", on)
+    return () => removeEventListener("tyro:gordu", on)
+  }, [app])
   const fresh = tyro.filter((s) => !seen.includes(s.id))
   const toggle = () => setRail((v) => { write("tyro-rail", !v); return !v })
   // Işık adım adım sayfa değiştirebilir: karşılaştırma ışığın yandığı andaki değil, o anki sayfayla yapılır
@@ -123,6 +128,21 @@ function Frame({ app, me, nav, page, onGo, crumbs, actions, tyro = [], tour, ask
     </div>
   )
 }
+const seenOf = (app) => `tyro${app}.gordu.v1`
+/** Demo başa dönerken çağrılır: TYRO gördüklerini unutur, küre yeniden ışıldar. Dönen işlev eski listeyi geri koyar. */
+export function forgetLight(app) {
+  const was = read(seenOf(app)) ?? []
+  const put = (ids) => { write(seenOf(app), ids); dispatchEvent(new CustomEvent("tyro:gordu", { detail: { app, ids } })) }
+  put([])
+  return () => put(was)
+}
+
+/** "Baştan başla": bütün uygulamalarda aynı davranış. `reset` uygulamanın sıfırlaması; geri alma işlevini döner (yoksa `null`). */
+export function startOver(app, reset) {
+  const back = reset(), light = forgetLight(app)
+  toast(tx("Demo başa döndü", "Demo reset"), { undo: () => { back?.(); light() } })
+}
+
 /** index.html'deki başlık: "tyro Forecast" */
 const APP_TITLE = typeof document === "undefined" ? "" : document.title
 

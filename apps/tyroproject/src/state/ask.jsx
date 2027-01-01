@@ -7,7 +7,7 @@ import FolderLibraryIcon from "@hugeicons/core-free-icons/FolderLibraryIcon"
 import LayerAddIcon from "@hugeicons/core-free-icons/LayerAddIcon"
 import RefreshIcon from "@hugeicons/core-free-icons/RefreshIcon"
 import UndoIcon from "@hugeicons/core-free-icons/UndoIcon"
-import { Face, go, money, pct, toast } from "@tyro/ui"
+import { Face, go, money, pct, startOver, toast } from "@tyro/ui"
 import { LAST, MEMBER, PORTFOLIO, SKILLS, TEAM, actions, addLeave, derive, focusProject, now, openPerson, openProject, openStone, parse, plan, scene, shiftProject, view, when } from "./index.js"
 import { Cloths, Finish, Free, Hot, Risk, Spend, Stretch } from "../loom/Answers.jsx"
 import { offer } from "../loom/offer.js"
@@ -127,7 +127,7 @@ export function useAsk() {
       { id: "sikisan", group: "Yap", label: "Yalnız sıkışanlar", icon: Fire02Icon, run: () => { view.set({ tight: true }); go("tezgah") } },
       { id: "geri", group: "Yap", label: "Son değişikliği geri al", hint: "⌘Z", icon: UndoIcon, run: () => { if (!actions.undo()) toast("Geri alınacak bir şey yok") } },
       { id: "excel", group: "Yap", label: "Excel indir", words: "dışa aktar xlsx dosya rapor", icon: Download04Icon, run: actions.excel },
-      { id: "sifirla", group: "Yap", label: "Planı sıfırla", icon: RefreshIcon, deep: true, run: () => { if (!actions.reset()) toast("Plan zaten ilk hâlinde") } },
+      { id: "sifirla", group: "Yap", label: "Baştan başla", icon: RefreshIcon, deep: true, run: () => startOver("project", actions.reset) },
       ...PORTFOLIO.map((p) => ({ id: `p-${p.id}`, group: "Projeler", label: p.name, hint: p.areaName, icon: FolderLibraryIcon, deep: true, run: () => openProject(p.id) })),
       ...TEAM.map((t) => ({ id: `k-${t.id}`, group: "Kişiler", label: t.name, hint: t.role, words: Object.keys(t.skills).map((k) => SKILLS[k]).join(" "), mark: <Face name={t.name} photo={t.photo} size={22} tip={false} />, deep: true, run: () => openPerson(t.id) })),
       ...TEAM.map((t) => ({ id: `i-${t.id}`, group: "İzin ver", label: `${t.first} gelecek hafta izinli`, words: "izin", icon: CalendarRemove01Icon, deep: true, run: () => actions.addLeave(t.id, 7, 11) })),

@@ -7,7 +7,7 @@ import Presentation01Icon from "@hugeicons/core-free-icons/Presentation01Icon"
 import RefreshIcon from "@hugeicons/core-free-icons/RefreshIcon"
 import UserGroupIcon from "@hugeicons/core-free-icons/UserGroupIcon"
 import { ME } from "@tyro/world"
-import { Shell, toast, useKeys, useRoute } from "@tyro/ui"
+import { Shell, startOver, useKeys, useRoute } from "@tyro/ui"
 import { HOME, MEMBER, PROJECT, actions, closeLens, lensOf, usePlan } from "./state/index.js"
 import { useAsk } from "./state/ask.jsx"
 import { useInsights } from "./state/insights.jsx"
@@ -19,7 +19,7 @@ const LENS = { proje: lazy(() => import("./lens/Project.jsx")), kisi: lazy(() =>
 const FIT = new Set(["tezgah", "sunum"])
 const MENU = [
   { id: "excel", label: "Excel indir", icon: Download04Icon, run: actions.excel },
-  { id: "sifirla", label: "Planı sıfırla", icon: RefreshIcon, run: () => { if (!actions.reset()) toast("Plan zaten ilk hâlinde") } },
+  { id: "sifirla", label: "Baştan başla", icon: RefreshIcon, run: () => startOver("project", actions.reset) },
 ]
 
 export function App() {

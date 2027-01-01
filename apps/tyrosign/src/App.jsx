@@ -10,7 +10,7 @@ import SignatureIcon from "@hugeicons/core-free-icons/SignatureIcon"
 import SmartPhone01Icon from "@hugeicons/core-free-icons/SmartPhone01Icon"
 import UserGroupIcon from "@hugeicons/core-free-icons/UserGroupIcon"
 import { company, ME } from "@tyro/world"
-import { LightProvider, Shell, Tips, toast, Toasts, useKeys, useRoute, useTheme } from "@tyro/ui"
+import { LightProvider, Shell, startOver, Tips, toast, Toasts, useKeys, useRoute, useTheme } from "@tyro/ui"
 import { campaign, campaigns, cardPath, counts, healthOf, identity, resetAll, SEEDS, surface, undoLast, useSign } from "./state/index.js"
 import { pal } from "./brand/index.js"
 import { PARTS } from "./signatures/list.js"
@@ -28,7 +28,7 @@ const LEAF = {
   masa: (x) => (x === "surumler" ? "Sürümler" : null), imza: (x) => (x === "yapistir" ? "Nasıl yapıştırılır" : PARTS[x]), kartvizit: (x) => ({ deste: "Basılı deste", indir: "İndir", telefon: "Dijital kart" })[x], sosyal: (x) => surface(x)?.label, ekip: (x) => (SEEDS.has(x) ? identity(x).name : null),
   kampanya: (x) => campaign(x)?.title, marka: (x) => (/^TY/.test(x) ? company(x).short : null),
 }
-const reset = () => { const undo = resetAll(); toast("Her şey ilk hâlinde", { undo }) }
+const reset = () => startOver("sign", resetAll)
 
 function Studio({ route }) {
   useSign()

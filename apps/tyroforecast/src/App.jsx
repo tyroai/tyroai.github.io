@@ -8,7 +8,7 @@ import GitCompareIcon from "@hugeicons/core-free-icons/GitCompareIcon"
 import PaintBucketIcon from "@hugeicons/core-free-icons/PaintBucketIcon"
 import SunriseIcon from "@hugeicons/core-free-icons/SunriseIcon"
 import { ME } from "@tyro/world"
-import { Orb, Shell, toast, useRoute } from "@tyro/ui"
+import { Orb, Shell, startOver, useRoute } from "@tyro/ui"
 import { store } from "./state/store.js"
 import { planWorld, useProductLens } from "./state/hooks.js"
 import { fixesOf } from "./state/exam.js"
@@ -49,7 +49,7 @@ export function App() {
   ]
   const menu = [
     { id: "xlsx", label: "Planı indir", icon: FileExportIcon, run: exportPlan },
-    { id: "bas", label: "Baştan başla", icon: ArrowReloadHorizontalIcon, run: () => toast("Demo başa döndü", { undo: resetDemo() }) },
+    { id: "bas", label: "Baştan başla", icon: ArrowReloadHorizontalIcon, run: () => startOver("forecast", resetDemo) },
   ]
   const crumbs = [{ label: nav.find((n) => n.id === page).label, go: lens.close }, ...(lens.item ? [{ label: lens.item.name }] : [])]
   return (

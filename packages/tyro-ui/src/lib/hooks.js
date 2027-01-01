@@ -136,6 +136,7 @@ export const readTheme = () => { try { return (localStorage.getItem(THEME) ?? lo
 export function setTheme(t) {
   try { localStorage.setItem(THEME, t) } catch { /* özel pencere */ }
   document.documentElement.dataset.tyTheme = t
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", t === "dark" ? "#08080b" : "#f4f4f6")
   themeSubs.forEach((f) => f())
 }
 export function useTheme() {

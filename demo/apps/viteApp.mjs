@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url"
 import { defineConfig } from "vite"
 import react from "@vitejs/plugin-react"
 import tailwindcss from "@tailwindcss/vite"
+import { appFace } from "./facePlugin.mjs"
 import { realGlass } from "./glassPlugin.mjs"
 import { tyroPassage } from "./passagePlugin.mjs"
 
@@ -50,7 +51,7 @@ export function appConfig(id, { port, tailwind = true, extra = {} } = {}) {
   return defineConfig({
     root: at(`apps/${id}`),
     base: `/${id}/`,
-    plugins: [react(), ...(tailwind ? [tailwindcss()] : []), tyroPassage(), readableColors(), realGlass()],
+    plugins: [react(), ...(tailwind ? [tailwindcss()] : []), tyroPassage(), appFace(id), readableColors(), realGlass()],
     define: { __APP_VERSION__: JSON.stringify("demo") },
     resolve: {
       alias: [

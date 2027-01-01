@@ -9,7 +9,7 @@ import ReceiptTextIcon from "@hugeicons/core-free-icons/ReceiptTextIcon"
 import Store01Icon from "@hugeicons/core-free-icons/Store01Icon"
 import UserAdd01Icon from "@hugeicons/core-free-icons/UserAdd01Icon"
 import WavesIcon from "@hugeicons/core-free-icons/WavesIcon"
-import { Shell, toast, useKeys, useRoute } from "@tyro/ui"
+import { Shell, startOver, toast, useKeys, useRoute } from "@tyro/ui"
 import { ME } from "@tyro/world"
 import { candidate, candidates, closeDealer, kpis, LAST, lookAs, nameOf, packages, payoutTotals, restart, undo, useSel, view } from "@/state/index.js"
 import { useInsights } from "@/state/insights.jsx"
@@ -55,7 +55,7 @@ export function App() {
   const crumbs = leaf && leaf !== "–" ? [{ label: name, go: () => (lens ? closeDealer() : go(at === "hakedis" ? `hakedis/${parts[1]}` : at)) }, { label: leaf }] : [{ label: name }]
   const menu = [
     as ? { id: "merkez", label: "Merkeze dön", icon: NetworkIcon, run: () => lookAs(null) } : { id: "goz", label: "Bayi gözüyle bak", icon: EyeIcon, run: pickDealer },
-    { id: "sifirla", label: "Demoyu sıfırla", icon: RefreshIcon, run: () => toast("Demo ilk hâlinde", { undo: restart() }) },
+    { id: "sifirla", label: "Baştan başla", icon: RefreshIcon, run: () => startOver("franchise", restart) },
   ]
   const Page = PAGES[at]
   return (
