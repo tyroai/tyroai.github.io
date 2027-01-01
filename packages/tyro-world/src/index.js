@@ -1,4 +1,5 @@
 export * from "./people.js"
+export { faceOf, photoOf } from "./faces.js"
 export * from "./cities.js"
 export * from "./calendar.js"
 export * from "./products.js"

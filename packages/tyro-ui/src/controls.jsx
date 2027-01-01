@@ -188,8 +188,11 @@ export function Chip({ on, onClick, children, icon, tip }) {
   const In = onClick ? "button" : "span"
   return <In type={onClick ? "button" : undefined} className="ty-chip" aria-pressed={onClick ? !!on : undefined} data-tip={tip} onClick={onClick}>{icon && <Icon of={icon} size={14} />}{children}</In>
 }
-/** Kişi: fotoğraf ya da ışıklı taş üstünde baş harfler (renk addan, hep aynı) */
-export function Face({ name, photo, size = 28, tip = true, style }) {
+let faceOf = () => null
+/** Uygulamanın kişileri: addan yüz adresi dönen işlev. Bir kez verilir, bütün `Face`ler aynı yüzü gösterir. */
+export const giveFaces = (fn) => { faceOf = fn }
+/** Kişi: fotoğraf, yoksa kadrodaki yüzü; tanınmayan ada ışıklı taş üstünde baş harfler (renk addan, hep aynı) */
+export function Face({ name, photo = faceOf(name), size = 28, tip = true, style }) {
   return <span className="ty-face" style={{ "--s": `${size / 16}rem`, "--hue": hash(name ?? "") % 360, ...style }} data-tip={tip === true ? name : tip || undefined} role="img" aria-label={name}>{photo ? <img src={photo} alt="" /> : initials(name)}</span>
 }
 export function Faces({ people, max = 4, size = 26 }) {
