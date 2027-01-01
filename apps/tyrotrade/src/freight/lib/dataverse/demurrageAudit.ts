@@ -7,40 +7,6 @@ import {
   REFLECTION_TEXT_PATTERN,
 } from "./demurrage";
 
-/**
- * 🔍 TEK SEFERLİK DENETİM — "demurajı nereye ve nasıl yazmışlar?"
- *
- * `/em-overview?demurrageAudit=1` ile elle çalışır, sonucu KONSOLA yazar.
- * Ekranda hiçbir şey değişmez ve hiçbir önbelleğe dokunmaz.
- *
- * ── NEDEN VAR ──────────────────────────────────────────────────────────
- *
- * Kartın kuralı KOD + METİN: kod sunucuya giden taramayı sınırlıyor (hız),
- * metin hangi satırın demuraj olduğunu söylüyor (doğruluk). Bu ikilinin
- * BİLİNEN zayıf noktası kod listesidir — listede olmayan bir hesaba
- * yazılmış demuraj, metni ne derse desin görünmez. Ölçüldü (2026-09-16):
- * demuraj metinli satırların %92'si 19 adanmış hesapta, %8'i başka
- * hesaplarda; o %8'in büyük kısmı `720088/720089`da ama **~60 satır hâlâ
- * bilmediğimiz hesaplarda**.
- *
- * Bu betik o soruyu TAHMİNLE değil ÖLÇÜMLE kapatır. Çıktısıyla
- * `DEMURRAGE_SHARED_EXPENSE_IDS` tamamlanır; hesap planı değiştiğinde de
- * listenin bayatladığını yine bu söyler.
- *
- * ⚠️ **SONUÇ KENDİLİĞİNDEN KODA YAZILMAZ.** Hangi hesabın kapsama gireceği
- * bir İŞ kararı — betik yalnız listeyi ve rakamı verir. `expenseAccounts.ts`
- * kataloğunun dondurulma gerekçesinin aynısı.
- *
- * ── İKİ YOL, İYİDEN KÖTÜYE ─────────────────────────────────────────────
- *
- * 1. **Sunucu taraması** (`contains`). Ucuz ve eksiksiz. Dataverse'ün
- *    `contains`i büyük/küçük harfe duyarsız (`fixedCosts.ts`te ölçülü) ve
- *    demuraj köklerinde ı/i sorunu YOK — `DEMUR`/`DEMOR` harflerinin
- *    hiçbiri Türkçe'nin noktalı/noktasız çiftinde değil.
- * 2. **Tam tarama** (yedek). `contains` bu sanal entity'de desteklenmiyorsa
- *    gider satırı tablosunun TAMAMI çekilir. Pahalı — bu yüzden elle
- *    tetikleniyor ve ilerlemesi konsola yazılıyor.
- */
 
 const ENTITY = "mserp_tryaiexpenselineentities";
 const SELECT = [
@@ -50,7 +16,6 @@ const SELECT = [
   "mserp_amountcur",
 ].join(",");
 
-/** `contains` süzgeci için kökler — `DEMURRAGE_TEXT_PATTERN` ile AYNI küme. */
 const TEXT_ROOTS = ["DEMUR", "DEMOR"] as const;
 
 interface AuditRow {
@@ -67,8 +32,6 @@ function str(r: Record<string, unknown>, k: string): string {
   return typeof v === "string" ? v.trim() : v == null ? "" : String(v).trim();
 }
 
-/** Kökü TAŞIYAN kelimeyi çıkarır: "İTHALAT BULK - YURTDIŞI DEMORAJ" →
- *  "DEMORAJ". Yazım envanterini kelime kelime okumanın tek yolu. */
 function spellingOf(text: string): string | null {
   for (const w of text.toUpperCase().split(/[^A-ZÇĞİÖŞÜ'ÂÎÛ]+/)) {
     if (DEMURRAGE_TEXT_PATTERN.test(w)) return w;
@@ -94,7 +57,6 @@ export async function runDemurrageAudit(
     });
     rows = res.value;
   } catch (err) {
-    // ⚠️ Yedek yol GERÇEKTEN pahalı; sessizce düşmek yerine söylenir.
     log("contains desteklenmedi, TAM TARAMAYA düşülüyor (uzun sürer):", err);
     yol = "tam tarama (contains yok)";
     const res = await client.listAll<Record<string, unknown>>(
@@ -132,9 +94,6 @@ export async function runDemurrageAudit(
     };
     a.lines += 1;
     if (REFLECTION_TEXT_PATTERN.test(upper)) a.reflections += 1;
-    // ⚠️ Tutar SATIRIN KENDİ para biriminde; denetim BÜYÜKLÜK sırası için
-    // okunuyor, karta giren rakam değil (o, başlığın kuruyla USD'ye
-    // çevriliyor). Karıştırılmasın diye kolon adı "tutar (ham)".
     a.usd += Number(r.mserp_amountcur) || 0;
     byAccount.set(code, a);
     const sp = spellingOf(desc);

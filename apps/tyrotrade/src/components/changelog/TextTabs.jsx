@@ -6,14 +6,6 @@ import { isRtl, rovingIndex } from "./layoutKit"
 const GLIDE = { type: "spring", visualDuration: 0.36, bounce: 0.12 }
 const STILL = { duration: 0 }
 
-/**
- * Sade metin sekmeleri (tür süzgeci): altı çizili seçim, kutu ve hap yok; seçili sekmenin altındaki
- * çizgi kayar (hareketi azalt tercihinde atlar). Tek süzgeç: `group` + `aria-pressed`. Yalnız
- * seçili seçenek sekme durağı; oklar · Home · End seçimi değiştirir (sağdan sola dilde ters).
- * `fill`: seçenekler eşit en (telefon). `size`: "sm" · "md".
- *
- * @param {{ value: string, label: import("react").ReactNode }[]} p.options
- */
 export function TextTabs({ options, value, onChange, label, fill = false, size = "md", className }) {
   const group = useId()
   const reduce = useReducedMotion()
@@ -57,7 +49,6 @@ export function TextTabs({ options, value, onChange, label, fill = false, size =
               className={cn(
                 "relative inline-flex min-w-0 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap font-medium tabular-nums transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 [@media(pointer:coarse)]:min-h-11",
                 size === "sm" ? "h-8 text-[0.8125rem]" : "h-11 text-[0.875rem]",
-                // Seçili olmayan yazı da AA: soluk gri değil, yazı renginin %65'i.
                 on ? "text-foreground" : "text-foreground/65 hover:text-foreground",
                 fill && "flex-1 shrink px-1",
               )}

@@ -20,69 +20,8 @@ import { useLocale } from "@/hooks/useLocale"
 import { ALERTS } from "@/lib/alertsPolicy"
 import { markSeen, ownerHash, readAlertSnapshot, readSeen } from "@/lib/alertsStore"
 
-/**
- * ═══════════════════════════════════════════════════════════════════════
- *  BİLDİRİM AÇILIR PANELİ — header'daki zilin içeriği
- * ═══════════════════════════════════════════════════════════════════════
- *
- * ⚠️ **DÖRDÜNCÜ YÜZEY DEĞİL, ÜÇÜNCÜNÜN KISA HÂLİ.** Kaynak aynı anlık
- * görüntü (`tyrotrade-alerts-v1`), satırı çizen bileşen aynı `AlertRow`,
- * boş durumların metinleri sayfanınkilerle AYNI anahtarlar. İkinci bir
- * satır tasarımı yazmak, aynı rakamı yazan iki yüzeyin zamanla ayrışması
- * demekti — bu depoda en pahalı hata sınıfı bu (bkz. "ALTI yüzey aynı
- * kolon kümesini yazar").
- *
- * ⚠️ **AlertRow DAR KİPTE ÇİZİLİR ve bu bedava geldi.** Bileşen kendi
- * `@container/alertrow` eşiğini taşıyor (420px); panel 368px olduğu için
- * ad · rakam · figür şeridi kendiliğinden alt alta diziliyor. Panel için
- * ayrı bir "kompakt satır" yazılmadı.
- *
- * ⚠️ **ÇUBUK ÇİZİLİR** (`scaleMax`): aşımın büyüklüğü satırda bir bakışta
- * okunsun diye. Payda sayfadakiyle aynı (özetin en büyük aşımı); girişteki
- * pencerede çubuk hâlâ yok.
- *
- * ⚠️ **SIRA ÖZETİN SIRASIDIR, "önce okunmamışlar" DEĞİL.** Sayfa aşım
- * tutarına göre büyükten küçüğe diziyor (`alerts.list.sort`) ve iki yüzey
- * aynı listeyi farklı sırada gösterirse kullanıcı hangisinin doğru
- * olduğunu soramaz. Okunmamışlık RENKLE ve NOKTAYLA anlatılıyor.
- */
 
-/**
- * ⚠️ **SATIR TAVANI KALDIRILDI** (2026-09-17, istek üzerine: *"listede kaç
- * görüyorsak o kadar gönderebilelim"*). Panel bir tur ilk **5** satırı
- * çiziyordu (`MAX_ROWS`) ve gerekçesi "panel bir arşiv değil"di; postaya
- * hangi satırın gideceği SEÇİLEBİLİR olunca o tavan bir KAPIYA dönüştü —
- * görünmeyen satır işaretlenemiyor, yani yollanamıyordu da.
- *
- * ⚠️ **PENCERENİN `maxInModal`ı (3) HÂLÂ YERİNDE** ve bu ayrım bilinçli:
- * orası kullanıcının işini KESEN bir yüzey, burası kullanıcının kendi
- * açtığı bir liste. Panelin kendi kaydırıcısı ve yükseklik kapağı zaten
- * var (dört panelin ortak ölçü reçetesi), yani uzun liste paneli taşırmaz.
- *
- * ⚠️ **SANALLAŞTIRMA YOK ve gerekmiyor**: kapsam maliyet merkezi sayısıyla
- * sınırlı (bugün 21 kanonik merkez) ve `alerts.list` zaten `minAbsUsd` ile
- * eleniyor. Bütçe ağacında 444 satır ölçülmüştü; burası onun onda biri.
- */
 
-/**
- * ⚠️ **POSTAYA HANGİ SATIRIN GİDECEĞİNİ KİŞİ SEÇER** (2026-09-17, istek
- * üzerine: *"maile hangi bildirim satırı gidecek, onu seçebilelim bu
- * kutuda"*). Her satırın solunda bir onay kutusu var ve HEPSİ İŞARETLİ
- * BAŞLIYOR — dokunmayan kişi eskisi gibi tüm listeyi yollar.
- *
- * ⚠️ **DIŞLANANLAR TUTULUR, SEÇİLENLER DEĞİL.** Motor özeti tazeleyip yeni
- * bir merkez eklediğinde o satır KENDİLİĞİNDEN işaretli gelir; "seçilenler"
- * listesi tutulsaydı yeni gelen satır sessizce dışarıda kalırdı.
- *
- * ⚠️ **PANEL GÖRDÜĞÜNÜ YOLLAR ve ARTIK HEPSİNİ GÖRÜYOR.** Satır tavanı
- * 2026-09-17'de kalktı (aşağıda), yani "görünen" ile "tümü" aynı küme:
- * postaya giden satırlar GÖRÜNEN ve İŞARETLİ olanlar, düğmenin adı da kaç
- * satır gittiğini yazıyor — sayı hiçbir durumda ekrandakini yalanlamıyor.
- *
- * ⚠️ **KUTULAR YALNIZ GÖNDERİLECEK BİR TABLO VARKEN ÇİZİLİR** (`canSendMail`).
- * Beş boş durumun hiçbirinde ve yetkisiz kişide tek piksel değişmiyor —
- * affordans yalnızca bir işe yaradığı yerde çizilir.
- */
 
 function PanelState({ icon, tone = "muted", title, body }) {
   return (
@@ -118,8 +57,6 @@ export default function AlertsPanel({ identity, onClose, onSendMail }) {
   const owners = useCostCenterOwners()
   const [tick, force] = useState(0)
 
-  /** Sayfayla AYNI abonelik: motor özeti tazeleyince panel açıkken de
-   *  güncellensin. `storage` başka sekmeyi, özel olay aynı sekmeyi bildirir. */
   useEffect(() => {
     const onUpdate = () => force((n) => n + 1)
     window.addEventListener("tyrotrade:alerts", onUpdate)
@@ -132,10 +69,8 @@ export default function AlertsPanel({ identity, onClose, onSendMail }) {
 
   const snap = useMemo(
     () => (ALERTS.enabled ? readAlertSnapshot(ownerHash(identity)) : null),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
     [identity, tick],
   )
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   const seen = useMemo(() => readSeen(), [tick])
 
   const eligible = canOpenRoute(access, "fixed-costs")
@@ -147,22 +82,14 @@ export default function AlertsPanel({ identity, onClose, onSendMail }) {
       )
     : ""
 
-  /** ⚠️ Düğme YALNIZ gönderilecek bir şey varken çizilir: beş boş durumun
-   *  hiçbirinde tablo yok ve boş bir tabloyu postalamak anlamsız. */
   const canSendMail =
     Boolean(onSendMail) && eligible && snap?.status === "ok" && !snap?.budgetMissing && items.length > 0
 
-  // Postaya GİRMEYECEK satırların parmak izleri. Bkz. dosyanın başındaki
-  // "DIŞLANANLAR TUTULUR" kuralı — varsayılan her satırda İŞARETLİ.
   const [excluded, setExcluded] = useState(() => new Set())
-  // Tavan YOK: listede görünen her satır işaretlenebilir ve yollanabilir.
   const shown = items
   const picked = shown.filter((a) => !excluded.has(a.fingerprint))
-  // Çubukların ortak ölçeği: özetin en büyük aşımı (sayfayla aynı payda); tek kayıtta çubuk çizilmez.
   const scale = alertsScale(items)
-  // Özetin kaynak bağlantısı merkezlerin bölümüne: yalnız Energy merkezi varsa tyroEnergy.
   const links = useOverspentLinks(items, snap?.period)
-  // Düğmedeki sayı: seçili satırların tekil sorumluları (e-posta penceresinde "Kime" bunlarla dolu gelir).
   const ownerCount = new Set(picked.flatMap((a) => ownersOf(owners, a.subject).map((o) => o.upn))).size
   const toggle = (fp) =>
     setExcluded((prev) => {
@@ -192,9 +119,8 @@ export default function AlertsPanel({ identity, onClose, onSendMail }) {
       </div>
 
       <div className="min-h-0 overflow-y-auto overflow-x-hidden overscroll-contain [scrollbar-width:thin] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-foreground/15">
-        {/* ⚠️ SIRA SAYFANIN SIRASI: yetkisiz → hesaplanmadı → SORAMADIK →
-            bütçe yok → temiz. Beşi ayrı şeyler ve birini ötekinin yerine
-            göstermek bu özelliğin en pahalı hatası olurdu. */}
+        {
+}
         {!eligible ? (
           <PanelState
             icon={SquareLock02Icon}
@@ -234,7 +160,7 @@ export default function AlertsPanel({ identity, onClose, onSendMail }) {
           />
         ) : (
           <>
-            {/* Özet tek kutuda: toplam, merkez sayısı, hesabın yaşı; altında toplu seçim. */}
+            { }
             <AlertsSummary
               items={items}
               at={snap?.at}

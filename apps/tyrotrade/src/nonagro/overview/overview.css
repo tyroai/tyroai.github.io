@@ -1,4 +1,4 @@
-/* tyroEnergy Overview: iki görünümün (Widget · Keskin) ortak stilleri. Sayfanın tembel parçasıyla
+/* tyro Energy Overview: iki görünümün (Widget · Keskin) ortak stilleri. Sayfanın tembel parçasıyla
    iner; ilk yükleme stiline binmez. Renkler uygulama token'larından, ölçüler rem.
 
    Renk kuralı (60-30-10): %60 beyaz zemin ve kart; %30 NÖTR mürekkep (yazı, plan serisi: bütçe ve
@@ -191,6 +191,18 @@ button.eo-card:focus-visible, .eo-ins:focus-visible, .eo-vx:focus-visible, .eo-g
 .eo-tip b { display: block; margin-bottom: 0.25rem; }
 .eo-tip div { display: flex; justify-content: space-between; gap: 0.875rem; opacity: 0.78; }
 .eo-tip div span:last-child { font-variant-numeric: tabular-nums; }
+/* Geniş ipucu: sabit genişlik (rakam değiştikçe titremesin); eksenin üstünden yukarı büyür, kartın altına taşmaz. */
+.eo-tip[data-rich] { top: auto; bottom: 1.5rem; width: 15rem; }
+.eo-tip .h { opacity: 1; font-weight: 600; margin-top: 0.375rem; padding-top: 0.375rem; border-top: 1px solid color-mix(in oklab, var(--background) 22%, transparent); }
+.eo-tip .h > span:first-child { display: inline-flex; align-items: center; min-width: 0; }
+.eo-tip .eo-dot { flex: none; background: color-mix(in oklab, var(--background) 55%, transparent); }
+.eo-tip .eo-dot[data-k="re"] { background: var(--eo-accent); }
+.eo-tip .na { margin: 0.375rem 0 0; opacity: 0.6; }
+/* Boş mali yıl: grafiğin yerini tutar (kart zıplamasın), tek eylem sessiz hap düğme. */
+.eo-empty { display: flex; flex-direction: column; align-items: center; gap: 0.375rem; margin: auto 0; padding: 1.5rem 1rem; text-align: center; font-size: 0.78125rem; color: var(--eo-muted); }
+.eo-empty b { margin-top: 0.25rem; font-size: 0.875rem; color: var(--foreground); }
+.eo-empty p { margin: 0; max-width: 22rem; }
+.eo-empty .eo-ghost { margin-top: 0.5rem; color: var(--eo-accent); font-weight: 600; }
 .eo-legend { display: flex; flex-wrap: wrap; gap: 0.375rem 1rem; font-size: 0.75rem; color: var(--eo-muted); }
 .eo-legend b { color: var(--foreground); font-weight: 600; font-variant-numeric: tabular-nums; }
 
@@ -237,7 +249,8 @@ button.eo-card:focus-visible, .eo-ins:focus-visible, .eo-vx:focus-visible, .eo-g
 .eo-kpis > div + div::before { content: ""; position: absolute; inset-inline-start: 0; top: 14%; bottom: 14%; width: 1px; background: var(--eo-line); }
 .eo-kpis dt { font-size: 0.71875rem; font-weight: 500; color: var(--eo-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .eo-kpis dd { display: flex; align-items: baseline; gap: 0.375rem; margin: 0.3125rem 0 0; font-size: 1.375rem; font-weight: 600; letter-spacing: -0.025em; line-height: 1.15; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.eo-kpis dd small { font-size: 0.71875rem; font-weight: 500; letter-spacing: 0; color: var(--eo-muted); }
+.eo-kpis dd .v { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.eo-kpis dd small { flex-shrink: 0; font-size: 0.71875rem; font-weight: 500; letter-spacing: 0; color: var(--eo-muted); }
 @container (max-width: 30rem) {
   .eo-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 1rem; }
   .eo-kpis > div:nth-child(odd) { padding-inline-start: 0; }
@@ -305,7 +318,7 @@ html[data-eo-page] [data-slot="dialog-content"] .eo-scope { container-type: inli
 .eo-table tr.sub td { padding-block: 0.375rem; font-size: 0.78125rem; color: var(--eo-muted); background: color-mix(in oklab, var(--eo-accent) 3.5%, transparent); }
 .eo-table tr[data-open] td { font-weight: 600; background: var(--eo-accent-tint); }
 .eo-sec .eo-table tr.sub td:first-child { padding-inline-start: 2rem; font-weight: 500; }
-/* Ara toplam (Trading Co.): chevron segment adının hizasını korusun diye 1rem geri çekilir; çocuklar bir ray içeride. */
+/* Ara toplam (Regional Desks): chevron segment adının hizasını korusun diye 1rem geri çekilir; çocuklar bir ray içeride. */
 .eo-sec .eo-table tr.sub[data-group] { cursor: pointer; }
 .eo-sec .eo-table tr.sub[data-group] td:first-child { padding-inline-start: 1rem; font-weight: 600; color: var(--foreground); }
 .eo-sec .eo-table tr.sub.child td:first-child { padding-inline-start: 3.25rem; }

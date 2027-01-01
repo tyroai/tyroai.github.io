@@ -15,11 +15,6 @@ const BrandOrb = React.lazy(async () => {
 
 const NO_NUMBERS: ReadonlySet<string> = new Set();
 
-/**
- * Özet kartı (Vessel Ops'taki kartın proje karşılığı): açık proje sayısı, segment şeridi ve dört
- * gösterge. Şerit maddesi segment süzgeci, ilk üç gösterge mercektir; basınca tablo o projelere
- * iner. Dördüncüsü Alt projeler kümesini açar.
- */
 export function PjsSummary({
   s,
   strip,
@@ -104,10 +99,6 @@ export function PjsSummary({
   );
 }
 
-/**
- * Proje notu: görünen projelerden kuralla üretilir (dil modeli değil). Gemi planı olmayan açık
- * proje varsa sayısını ve sözleşmesi en eski olanı söyler; "Göster" o merceği açar.
- */
 export function PjsNote({ s, lens, onShow }: { s: Summary; lens: Lens | null; onShow: () => void }) {
   const { t } = usePjsLocale();
   const first = s.noShip[0];

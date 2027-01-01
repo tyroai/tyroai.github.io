@@ -11,30 +11,29 @@ import { accountLines, centerFeed, statusOf, visibleRows } from "./model";
 import { CenterCode, Signed, StatusTag, TyroSay, UsageBar } from "./parts";
 import { SpendChart } from "./SpendChart";
 import { useEfcLocale } from "./strings";
-import { TxList, TxMenu } from "./TxList";
+import { PlanList } from "./PlanList";
+import { TxList } from "./TxList";
+import { CellMenu } from "./CellMenu";
+import { PNL_FILTERABLE, TX_COLUMNS } from "./cells";
 
-/** Akışta gösterilen hareket sayısı; fazlası Gerçekleşen sekmesinde. */
 const FEED_LIMIT = 8;
 
-/**
- * Seçilen merkezin ayrıntısı: özet, dönem içi harcama, kategoriler (açılınca hesaplar, hesap açılınca
- * fişleri) ve son hareketler.
- */
 export function CenterPane({
   center,
   win,
   todayIso,
   scale,
   onOpenInActual,
+  onFilterByValue,
 }: {
   center: PnlCenterNode;
   win: BudgetWindow;
   todayIso: string;
   scale: number;
   onOpenInActual?: (costCenter: string) => void;
+  onFilterByValue?: (field: string, value: string) => void;
 }) {
   const { t } = useEfcLocale();
-  // Açık kategoriler ve hesaplar (hesap anahtarı kategori/hesap); hesap açılınca fişleri.
   const [open, setOpen] = React.useState<ReadonlySet<string>>(() => new Set());
   const flip = (key: string) => (prev: ReadonlySet<string>) => {
     const next = new Set(prev);
@@ -76,7 +75,14 @@ export function CenterPane({
   const feed = centerFeed(center);
   return (
     <div ref={box}>
-      <TxMenu scrollerRef={box} />
+      <CellMenu
+        scrollerRef={box}
+        columns={TX_COLUMNS}
+        filterable={PNL_FILTERABLE}
+        onFilterByValue={onFilterByValue}
+        onOpenInActual={onOpenInActual}
+        contextKey="fc.tab.pnl"
+      />
       {head}
       <dl className="efc-kpis">
         <div>
@@ -117,10 +123,11 @@ export function CenterPane({
           {center.categories.map((cat) => {
             const accounts = accountLines(visibleRows(cat));
             const expanded = open.has(cat.key);
+            const canOpen = accounts.length > 0 || cat.planRows.length > 0;
             const row = (
               <>
                 <span className="efc-chev">
-                  {accounts.length > 0 && <HugeiconsIcon icon={ArrowRight01Icon} size={14} strokeWidth={2} />}
+                  {canOpen && <HugeiconsIcon icon={ArrowRight01Icon} size={14} strokeWidth={2} />}
                 </span>
                 <b>{categoryLabel(cat.category)}</b>
                 <UsageBar amounts={cat} scale={scale} />
@@ -132,7 +139,7 @@ export function CenterPane({
             );
             return (
               <React.Fragment key={cat.key}>
-                {accounts.length > 0 ? (
+                {canOpen ? (
                   <button
                     type="button"
                     className="efc-cat"
@@ -144,6 +151,7 @@ export function CenterPane({
                 ) : (
                   <div className="efc-cat">{row}</div>
                 )}
+                {expanded && <PlanList rows={cat.planRows} />}
                 {expanded &&
                   accounts.map((a) => {
                     const key = `${cat.key}/${a.key}`;

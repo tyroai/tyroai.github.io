@@ -13,25 +13,19 @@ import { useEvoLocale } from "./strings";
 import { useFleetRoutes } from "./useFleetRoutes";
 import { collapseAttribution, DEFAULT_VIEW, MapControls } from "./MapControls";
 
-/** Dokunmatikte tek parmak sayfayı kaydırır, harita iki parmakla gezilir (sayfa kaydırması haritaya takılmasın). */
 const coarsePointer = () => typeof window !== "undefined" && window.matchMedia("(pointer: coarse)").matches;
 
 const CARTO_DARK = "https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json";
 
-/** Seçilen tarihteki ilerleme: Sefer Takibi haritasıyla aynı kural, yalnız "şimdi" o gün. */
 function progressAt(v: Voyage, date: string | null): number {
   const vp = v.project.vesselPlan;
   if (!date || !vp) return v.progress;
   return computeRouteProgress(vp.milestones, vp.vesselStatus, new Date(`${date}T12:00:00`));
 }
 
-/** Tema ve aşama tonları; palet ya da tema değişince yeniden okunur (MapLibre CSS değişkeni okuyamaz). */
 function useMapTheme(scope: React.RefObject<HTMLElement | null>) {
-  // Renk çözümü (stil hesaplaması + tuval okuması) pahalı: her çizimde değil, yalnız tema ya da
-  // palet değişince yapılır. Ölçüldü: telefonda sayfa geçişinin 519 ms'sinin 346'sı buydu.
   const cache = React.useRef<string | null>(null);
   const subscribe = React.useCallback((fn: () => void) => {
-    // Abonelikte bir kez daha okunur: ilk çizimde kap henüz bağlı değildi.
     cache.current = null;
     const mo = new MutationObserver(() => {
       cache.current = null;
@@ -60,12 +54,6 @@ function useMapTheme(scope: React.RefObject<HTMLElement | null>) {
 
 export type MapPadding = number | { top: number; bottom: number; left: number; right: number };
 
-/**
- * Filonun haritası: her seferin deniz rotası (Sefer Takibi'yle aynı hesap, `useFleetRoutes`), gemi
- * işareti rotanın üstünde ilerlemesine göre. Seçili sefer en üstte: gidilen yol dolu ve parlak,
- * kalan kesik, iki limanı adıyla ve gemisi ikon, ad ve yüzdeyle (`FocusRoute`). En riskli birkaç
- * sefer adıyla, ötekiler nokta (üzerine gelince ya da odakta adı açılır).
- */
 export function FleetMap({
   voyages,
   focus,
@@ -93,7 +81,6 @@ export function FleetMap({
   const lines = React.useMemo<FeatureCollection<LineString>>(
     () => ({
       type: "FeatureCollection",
-      // Seçili rota ayrı kaynakta, en üstte çizilir: ötekilerin altında kalıp kaybolmaz.
       features: drawn
         .filter(({ v }) => v.no !== focus)
         .map(({ v, g }) => ({
@@ -105,7 +92,6 @@ export function FleetMap({
     [drawn, focus, theme.colors],
   );
 
-  // Seçili sefer: bütün rota (kalan, kesik) ve gidilen kısım (dolu); ilerleme o günün tarihine göre.
   const focused = drawn.find((d) => d.v.no === focus);
   const focusP = focused ? progressAt(focused.v, date) : 0;
   const focusFull = React.useMemo<FeatureCollection<LineString>>(
@@ -119,7 +105,6 @@ export function FleetMap({
   }, [focused, focusP]);
 
   const padKey = JSON.stringify(padding);
-  // Seçili seferin rotasına sığdır: seçim değişince ve "varsayılan görünüm" düğmesinde.
   const fitFocused = React.useCallback(
     (duration: number) => {
       if (!focused) return false;
@@ -169,7 +154,7 @@ export function FleetMap({
             paint={{ "line-color": ["get", "color"], "line-width": 1.25, "line-opacity": focus ? 0.32 : 0.55, "line-dasharray": [2, 1.6] }}
           />
         </Source>
-        {/* Seçili rota: beyaz zemin (harita ve karadan ayrılsın), kalan kesik, gidilen dolu ve parlak. */}
+        { }
         <Source id="evo-focus" type="geojson" data={focusFull}>
           <Layer id="evo-focus-casing" type="line" paint={{ "line-color": theme.dark ? "#0b0f14" : "#ffffff", "line-width": 6.5, "line-opacity": 0.9 }} />
           <Layer

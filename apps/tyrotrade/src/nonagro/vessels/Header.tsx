@@ -20,7 +20,6 @@ const VIEWS: { id: EvoView; icon: typeof Radar01Icon }[] = [
   { id: "map", icon: MapsIcon },
 ];
 
-/** Kullanıcının yerel saati ve şehri (saat dilimi adından); beş saniyede bir tazelenir. */
 function useLocalClock(locale: string) {
   const tz = React.useMemo(() => Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC", []);
   const fmt = React.useMemo(
@@ -37,7 +36,6 @@ function useLocalClock(locale: string) {
   return { time, city: tz.split("/").pop()!.replace(/_/g, " ") };
 }
 
-/** Sayfa dar mı (kabın genişliği, pencere değil: sohbet paneli açılınca da daralır). */
 function useNarrow(target: React.RefObject<HTMLElement | null>, px: number) {
   const [narrow, setNarrow] = React.useState(false);
   React.useEffect(() => {
@@ -50,11 +48,6 @@ function useNarrow(target: React.RefObject<HTMLElement | null>, px: number) {
   return narrow;
 }
 
-/**
- * Başlık: ad ve canlı işareti (yanında kullanıcının yerel saati), sağda tazelik ve yenileme,
- * segment, gelişmiş süzgeç, sunum ve görünüm seçici. Üç görünümde aynıdır; görünüm değişince
- * başlık ve özet kartı yerinden oynamaz.
- */
 export function EvoHeader({
   ops,
   view,
@@ -69,7 +62,6 @@ export function EvoHeader({
   pres: Presentation;
 }) {
   const { t, locale } = useEvoLocale();
-  // Dar başlıkta tazelik kısa yazılır (bayatsa yalnız yaş, tazeyse yalnız saat); tam damga ipucunda.
   const narrow = useNarrow(root, 960);
   const accent = useBrandAccent();
   const clock = useLocalClock(locale);
@@ -95,7 +87,7 @@ export function EvoHeader({
             </span>
           )}
         </div>
-        {/* Etiket önce, sayı sonra ve kalın: sayıdan bağımsız kalıp, rakam göz atınca okunur. */}
+        { }
         <p className="evo-subline">
           <span>
             {t("evo.sub.voyages")} <b className="num">{ops.voyages.length}</b>
@@ -106,8 +98,8 @@ export function EvoHeader({
         </p>
       </div>
       <div className="evo-actions">
-        {/* Çark ayna bitince durur ("Veri güncellendi"); demuraj ve detention faturaları arkada
-            güncellenmeye devam eder (~12 sn) — onları beklemek düğmeyi bildirimden sonra da döndürüyordu. */}
+        {
+}
         <MirrorFreshness className="evo-fresh" compact={narrow} onAlsoRefresh={ops.refreshExposure} />
         <VesselSourceToggle variant="evo" />
         <div className="evo-seg-chip">

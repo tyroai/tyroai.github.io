@@ -68,17 +68,12 @@ export const palettes = [
   {
     id: "midnight",
     labelKey: "palette.midnight",
-    // Kaynak spec bir YÜZEY tarifiydi (arka plan, panel, kenarlık); bu
-    // uygulamada paletler yalnızca MARKA/vurgu token'ı verir, yüzeyler
-    // dark/light temasından gelir. Uyarlama: verilen navy → buz rampası
-    // marka rengi oldu. Kaşe üç rengi: derin gece · orta lacivert · buz.
     swatch: ["#17243C", "#425C87", "#B7C9E3"],
     group: "gradient",
   },
   {
     id: "cobalt-sky",
     labelKey: "palette.cobaltSky",
-    // Kaşe koyudan açığa (diğer degradelerle aynı sıra): beyaz yazı `from`/`via` üstünde durur.
     swatch: ["#2a58a4", "#3e6db8", "#8eb0e2"],
     group: "gradient",
   },
@@ -91,21 +86,17 @@ export const palettes = [
   {
     id: "periwinkle",
     labelKey: "palette.periwinkle",
-    // Tek renkli: bütün rampa durakları aynı ton (rozet ve mürekkep için ayrı kural gerekir).
     swatch: ["#6d74b5", "#6d74b5", "#6d74b5"],
     group: "solid",
   },
 ]
 
-// Varsayılan: Ocean Breeze (eski "v2" renkleri). Yalnız kayıtlı seçimi olmayan tarayıcıları etkiler.
 export const DEFAULT_PALETTE = "ocean-breeze"
 
 export function getPalette(id) {
   return palettes.find((p) => p.id === id) ?? palettes[0]
 }
 
-// Kaldırılan paletler: kayıtlı seçim varsayılana değil en yakın palete geçer. "ocean-breeze-v2"
-// asıl Ocean Breeze oldu (aynı renkler); turkuaz ilk Ocean Breeze kalktı.
 const RETIRED = {
   amber: "sunset-gradient",
   sky: "ocean-breeze",
@@ -114,7 +105,6 @@ const RETIRED = {
   "ocean-breeze-v2": "ocean-breeze",
 }
 
-/** Kayıtlı palet kimliği: geçerliyse kendisi, kaldırılmışsa yerine geçen, değilse null. */
 export function knownPaletteId(id) {
   const next = RETIRED[id] ?? id
   return palettes.some((p) => p.id === next) ? next : null

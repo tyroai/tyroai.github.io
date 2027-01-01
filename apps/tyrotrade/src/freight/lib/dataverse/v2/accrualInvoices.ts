@@ -1,18 +1,3 @@
-/**
- * Faturası projeye BAĞLANMAMIŞ tahakkuk — gerçekleşen giderde FATURASIYLA gösterilir.
- *
- * Tahakkuk projeye yazılıyor; faturası kesilince tahakkuk kapanıyor ama fatura satırının proje
- * alanı boş kalabiliyor, yani fatura hiçbir projede görünmüyor. Bu liste tahakkuku (masraf no)
- * kesilen faturaya bağlar: giderdeki satır tahakkukun projesini ve MASRAF KODUNU korur (aynı
- * kalemde durur), numarası · tarihi · metni · tutarı faturadan gelir, hesap tipi müşteridir.
- * Fatura okunamazsa tahakkuk OLDUĞU GİBİ kalır — tutarı aynı, gider eksik çıkmaz.
- *
- * Kayıtlar (her biri ölçülerek eklenir):
- * - `tmes` · TMESMSN000715 → TEM2026000000030, PRJ000002748 MV CELESTIAL. Tahakkuk: 710041
- *   SATIŞ FİYAT FARKLARI, 31.07.2026, −197.484,75. Fatura: SAMA'ya "PRICE DIFFERENCE INVOICE -
- *   CORN / MV CELESTIAL" (TMESSO000007476, 17.08.2026, 197.484,75 USD). Aynı numara SAMA'da
- *   alım tarafında da geçiyor (SAMAPO000009199) — sorgu şirketle daraltılır, yalnız satış satırı.
- */
 import type { DataverseClient } from "../client"
 import { ACCOUNT_TYPE_CUSTOMER } from "../actualExpenseRollup"
 import { V2, num, str } from "./core"
@@ -20,9 +5,7 @@ import { V2, num, str } from "./core"
 const FV = "@OData.Community.Display.V1.FormattedValue"
 const RETURNED_NO = 200000000
 
-export const ACCRUAL_INVOICES: ReadonlyArray<{ project: string; accrual: string; company: string; invoice: string }> = [
-  { project: "PRJ000002748", accrual: "TMESMSN000715", company: "tmes", invoice: "TEM2026000000030" },
-]
+export const ACCRUAL_INVOICES: ReadonlyArray<{ project: string; accrual: string; company: string; invoice: string }> = []
 
 export interface AccrualInvoice {
   invoice: string
@@ -31,7 +14,6 @@ export interface AccrualInvoice {
   amountUsd: number
 }
 
-/** İstenen projelerdeki tahakkukların faturaları, tahakkuk numarasıyla. Okunamazsa boş. */
 export async function fetchAccrualInvoices(
   client: DataverseClient,
   projids: readonly string[],
@@ -56,7 +38,6 @@ export async function fetchAccrualInvoices(
         str(r, "mserp_trydataareaid").toLowerCase() === l.company &&
         num(r.mserp_side) === 1,
     )
-    // Yalnız USD: kur bilgisi fatura satırında yok, uydurulmaz.
     if (mine.length === 0 || mine.some((r) => (str(r, "mserp_currencycode").toUpperCase() || "USD") !== "USD")) continue
     out.set(l.accrual, {
       invoice: l.invoice,
@@ -68,8 +49,6 @@ export async function fetchAccrualInvoices(
   return out
 }
 
-/** Ham gerçekleşen gider satırlarında (`enrichRealized`ten ÖNCE) tahakkukları faturalarıyla
- *  değiştirir. İşaret `enrichRealized`te müşteri kuralıyla kurulur: tutar giderden düşer. */
 export function swapAccrualInvoices(
   rows: Record<string, unknown>[],
   invoices: ReadonlyMap<string, AccrualInvoice>,

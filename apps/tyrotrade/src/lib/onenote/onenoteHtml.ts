@@ -1,18 +1,4 @@
-/**
- * OneNote sayfa içeriğini (`/pages/{id}/content`, HTML) okuyucunun kilitli çerçevesine
- * hazırlar. Saf: testli (`tests/unit/onenoteHtml.test.ts`).
- *
- * - OneNote her not kutusunu mutlak konumla (`position:absolute; left; top`) yazar: dar
- *   okuyucuda kutular üst üste biner. Konum sökülür, kutular akışa girer (OneNote'un mobil
- *   görünümü de böyle okur).
- * - Ek dosya (`<object>`), gömülü video (`<iframe>`) ve betik çerçevede çalışmaz: atılır.
- * - OneNote her satıra yazı tipini (Calibri 11pt), siyah rengi ve sıfır paragraf payını satır içi
- *   yazar: okuyucunun kendi yazı düzeni (`onenoteFrame`) ve koyu tema bunlarla ezilirdi. Bunlar
- *   sökülür; kullanıcının bilinçli seçimi (renkli yazı, vurgu, büyük punto, kod yazısı) kalır.
- * - Görseller: `onenoteImages`.
- */
 
-/** `<body>` içi; gövde yoksa belgenin kendisi. `<head>` (başlık, meta) düşer. */
 function bodyOf(html: string): string {
   const open = /<body\b[^>]*>/i.exec(html)
   if (!open) return html.replace(/<head\b[\s\S]*?<\/head>/i, "")
@@ -27,7 +13,6 @@ const MONO = /consolas|courier|mono|menlo/i
 const GREY_NAMES =
   /^(black|white|gr[ae]y|silver|dimgr[ae]y|darkgr[ae]y|lightgr[ae]y|gainsboro|whitesmoke|windowtext|window|automatic)$/i
 
-/** Gri tonlu renk mi (siyah, beyaz, gri): temanın mürekkebine bırakılır. */
 export function isNeutralColor(value: string): boolean {
   const v = value.trim().toLowerCase()
   if (GREY_NAMES.test(v)) return true
@@ -42,7 +27,6 @@ export function isNeutralColor(value: string): boolean {
   return rgb ? Math.max(...rgb) - Math.min(...rgb) <= 16 : false
 }
 
-/** Punto ya da piksel; gövde boyunda mı (≤ 12pt / 16px — OneNote'un varsayılanı 11pt). */
 const bodySize = (value: string) => {
   const m = /^([\d.]+)\s*(pt|px)$/i.exec(value.trim())
   if (!m) return false
@@ -50,7 +34,6 @@ const bodySize = (value: string) => {
   return m[2].toLowerCase() === "pt" ? n <= 12 : n <= 16
 }
 
-/** Satır içi stili okuyucuya uydurur (bkz. dosya başı); geri kalan stil korunur. */
 function tidyStyle(tag: string, style: string): string {
   const heading = /^h[1-6]$/.test(tag)
   const tabular = /^(table|tr|td|th|thead|tbody)$/.test(tag)
@@ -71,20 +54,17 @@ function tidyStyle(tag: string, style: string): string {
       if (prop === "color" && (heading || isNeutralColor(value))) return []
       if (/^background(-color)?$/.test(prop) && isNeutralColor(value)) return []
       if (tabular && /^border/.test(prop)) return []
-      // Not kutusunun OneNote'taki eni: akışta okuma enini daraltır ("görüş." tek başına alt satıra).
       if (tag === "div" && /^(width|height|min-width|min-height)$/.test(prop)) return []
       return [decl.trim()]
     })
     .join(";")
 }
 
-/** OneNote HTML'i → çerçeveye konacak gövde (konumsuz, eksiz, betiksiz). */
 export function flattenOneNoteHtml(html: unknown): string {
   if (typeof html !== "string" || !html) return ""
   return (
     bodyOf(html)
       .replace(/<script\b[\s\S]*?<\/script>/gi, "")
-      // Önce kendinden kapanan: tek bir `<object …/>` sonraki bir `</object>`a kadar içeriği yutmasın.
       .replace(/<(object|iframe|embed)\b[^>]*\/>/gi, "")
       .replace(/<(object|iframe|embed)\b[^>]*>[\s\S]*?<\/\1>/gi, "")
       .replace(/<\/?(object|iframe|embed)\b[^>]*>/gi, "")
@@ -108,11 +88,6 @@ const ENTITIES: Record<string, string> = {
   nbsp: " ",
 }
 
-/**
- * Kartın ön izlemesi: gövdenin düz metni, boşluklar tekleşmiş, `max` karakterde kesik. Bloklar
- * (başlık, paragraf, madde) " · " ile ayrılır: "Gündem Fiyat…" gibi bitişik okunmasın. `sep`:
- * blok ayracı — TYRO'ya giden metinde satır sonu (`onenoteAsk`).
- */
 export function textExcerpt(html: unknown, max = 220, sep = " · "): string {
   if (typeof html !== "string" || !html) return ""
   const text = bodyOf(html)

@@ -1,9 +1,3 @@
-/**
- * CBOT ürün kaydı — Faz 1 ürünleri: mısır, buğday, soya (+ küspe, yağ), şeker.
- *
- * `PRODUCT_COVERAGE` hangi veri setinin hangi ürünü yayınladığını söyler; kapsam dışı ürün
- * "veri yok" diye AÇIKÇA gösterilir (örn. şekerde Crop Progress yok), sıfır çizilmez.
- */
 export const PRODUCTS = ["corn", "wheat", "soybean", "soymeal", "soyoil", "sugar"]
 
 export const DEFAULT_PRODUCT = "corn"
@@ -17,12 +11,10 @@ export const PRODUCT_LABEL_KEY = {
   sugar: "cbot.product.sugar",
 }
 
-/** Ürün seçicideki gruplar; soya üç üyeli. */
 export const PRODUCT_GROUPS = [
-  { id: "corn", labelKey: "cbot.product.corn", members: ["corn"] },
-  { id: "wheat", labelKey: "cbot.product.wheat", members: ["wheat"] },
-  { id: "soy", labelKey: "cbot.product.group.soy", members: ["soybean", "soymeal", "soyoil"] },
-  { id: "sugar", labelKey: "cbot.product.sugar", members: ["sugar"] },
+  { id: "grains", labelKey: "cbot.product.group.grains", members: ["corn", "wheat"] },
+  { id: "oilseeds", labelKey: "cbot.product.group.oilseeds", members: ["soybean", "soymeal", "soyoil"] },
+  { id: "softs", labelKey: "cbot.product.group.softs", members: ["sugar"] },
 ]
 
 export const PRODUCT_COVERAGE = {

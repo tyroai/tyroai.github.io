@@ -15,14 +15,14 @@ import { useConfig } from "@/hooks/useConfig"
 
 export function AgentSelect({ value, onChange }) {
   const { t } = useLocale()
-  const { agents, getAgent } = useConfig()
+  const { agents, getAgent, loading, retryCatalog } = useConfig()
   const current = getAgent(value)
+  if (!current) return <AgentsUnavailable loading={loading} onRetry={retryCatalog} />
 
   return (
     <DropdownMenu>
-      {/* Nested Tooltip + DropdownMenu — both wrap the same Button via
-          asChild. Radix's focus management hides the tooltip the moment
-          the menu opens, so they don't double-render. */}
+      {
+}
       <Tooltip>
         <TooltipTrigger asChild>
           <DropdownMenuTrigger asChild>
@@ -30,8 +30,6 @@ export function AgentSelect({ value, onChange }) {
               variant="ghost"
               size="sm"
               aria-label={current?.name}
-              // Çerçevesiz hap (tyroAI ile aynı): "+" menüsü ek, referans ve laboratuvarı topladığı için
-              // satırda yer açıldı; ad telefonda da görünür, uzun ad 7,5rem'de kısalır.
               className="h-9 min-w-0 gap-1 rounded-full px-2.5 text-[0.8125rem] font-medium text-muted-foreground shadow-none hover:bg-muted data-[state=open]:bg-muted @max-3xl/chat:h-8"
             >
               <span className="grid size-4 shrink-0 place-items-center overflow-hidden rounded-sm">
@@ -40,10 +38,6 @@ export function AgentSelect({ value, onChange }) {
               <span className="max-w-[11.25rem] truncate max-sm:max-w-[7.5rem]">{current?.name}</span>
               <HugeiconsIcon
                 icon={ArrowDown01Icon}
-                // Chevron KALIR: adı gizlenmiş bir ikon, tek başına
-                // "bu bir seçici" demiyor — dokunmatikte tahmin ettirmek
-                // pahalı. 12px'lik bir ok, adın yerini tutmadan açılırlığı
-                // söyleyen en ucuz işaret.
                 className="size-3 shrink-0 text-muted-foreground/70 sm:size-3.5"
               />
             </Button>
@@ -80,5 +74,22 @@ export function AgentSelect({ value, onChange }) {
         ))}
       </DropdownMenuContent>
     </DropdownMenu>
+  )
+}
+
+function AgentsUnavailable({ loading, onRetry }) {
+  const { t } = useLocale()
+  return (
+    <Button
+      variant="ghost"
+      size="sm"
+      onClick={loading ? undefined : onRetry}
+      aria-busy={loading || undefined}
+      className="h-9 min-w-0 gap-1 rounded-full px-2.5 text-[0.8125rem] font-medium text-muted-foreground shadow-none hover:bg-muted @max-3xl/chat:h-8"
+    >
+      <span className="truncate">
+        {loading ? t("chat.agents.loading") : `${t("chat.agents.failed")} · ${t("chat.agents.retry")}`}
+      </span>
+    </Button>
   )
 }

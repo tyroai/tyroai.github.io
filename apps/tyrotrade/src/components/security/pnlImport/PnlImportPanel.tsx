@@ -22,10 +22,6 @@ import {
 } from "@/freight/lib/pnl/pnlImportRun";
 import { PnlImportPreview } from "./PnlImportPreview";
 
-/**
- * "İçe aktar" penceresinin gövdesi. Akış: dosya seç (bilgisayardan ya da SharePoint bağlantısıyla)
- * → tarayıcıda hesapla → önizleme → onay. Onaydan önce Dataverse'e HİÇBİR ŞEY yazılmaz.
- */
 
 type Phase =
   | { kind: "idle" }
@@ -34,7 +30,6 @@ type Phase =
   | { kind: "applying"; prep: PreparedImport; stage: ImportStage }
   | { kind: "error"; message: string; log: string };
 
-/** Graph'ın paylaşım kimliği: "u!" + bağlantının base64url hâli. */
 function shareId(link: string): string {
   const b64 = btoa(String.fromCharCode(...new TextEncoder().encode(link.trim())));
   return `u!${b64.replace(/=+$/, "").replace(/\//g, "_").replace(/\+/g, "-")}`;

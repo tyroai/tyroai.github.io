@@ -1,13 +1,6 @@
 import { msalInstance } from "@/lib/msal";
 import type { FixedCostsResult } from "@/freight/lib/dataverse/fixedCosts";
 
-/**
- * Sabit Giderler fiş satırlarının kişiye bağlı kalıcı kopyası (IndexedDB). F&O'daki satır tablosu
- * "soğuk" çalıştırmada 30-40 sn sürüyor (birkaç dakika sorulmayınca), hemen ardından 4-5 sn: sayfa
- * saklı kopyayla anında açılır, güncel satırlar arkadan gelir (`useFixedCosts`). Satırlar cari adı,
- * tutar ve fiş metni taşıdığı için kopya kişinin adresine bağlıdır ve ÇIKIŞTA silinir
- * (`src/lib/msal.js` LOGOUT zinciri). Kişi başına en çok `MAX_PER_USER` dönem.
- */
 
 const DB_NAME = "tyrotrade-fc-v1";
 const STORE = "lines";
@@ -46,7 +39,6 @@ function done<T>(req: IDBRequest<T>): Promise<T> {
   });
 }
 
-/** Bu kişinin o dönem için saklı satırları; yoksa `null` (depolama yoksa da). */
 export async function readFixedCosts(key: string): Promise<FixedCostsResult | null> {
   const upn = currentUpn();
   if (!upn) return null;
@@ -59,7 +51,6 @@ export async function readFixedCosts(key: string): Promise<FixedCostsResult | nu
   }
 }
 
-/** Satırları saklar; kişinin en eski dönemleri `MAX_PER_USER`'ı aşınca düşer. */
 export async function writeFixedCosts(key: string, result: FixedCostsResult): Promise<void> {
   const upn = currentUpn();
   if (!upn) return;
@@ -71,16 +62,13 @@ export async function writeFixedCosts(key: string, result: FixedCostsResult): Pr
     const mine = all.filter((e) => e.upn === upn).sort((a, b) => a.result.fetchedAt - b.result.fetchedAt);
     for (const old of mine.slice(0, Math.max(0, mine.length - MAX_PER_USER))) store.delete(`${upn}|${old.key}`);
   } catch {
-    /* kota / gizli kip: yalnız bellekte kalır */
   }
 }
 
-/** Çıkışta: bütün saklı satırlar silinir. */
 export async function clearFixedCosts(): Promise<void> {
   try {
     const db = await openDb();
     await done(db.transaction(STORE, "readwrite").objectStore(STORE).clear());
   } catch {
-    /* yok */
   }
 }

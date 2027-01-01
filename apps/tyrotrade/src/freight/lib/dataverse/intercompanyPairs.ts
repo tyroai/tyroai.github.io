@@ -1,21 +1,3 @@
-/**
- * Grup içi transferin İŞARETSİZ yarısı.
- *
- * Intercompany satırlar `mserp_intercompanyinventtransid` ile tanınır ve
- * düşer. ERP bu alanı bazen transferin yalnız TEK yarısına yazıyor: satış
- * yarısı işaretli düşer, alış yarısı işaretsiz kalır ve dış alım sayılır, yani
- * aynı kargonun maliyeti iki kez düşülür.
- *
- * Kural: işaretsiz bir sipariş, karşı tarafı grup şirketiyse VE aynı projede
- * öteki tarafta aynı para birimi ve aynı toplamla işaretli bir sipariş varsa,
- * transferin öteki yarısıdır ve o da düşer. İki şart birlikte aranır:
- * - yalnız tutar eşleşmesi dış tedarikçiyi de yakalıyor (back-to-back satışta
- *   grup içi fiyat dış alım fiyatına eşit olabiliyor),
- * - yalnız grup şirketi adı, ikiye bölünmüş seferleri bozuyor (satış bir
- *   projede, alış başka projede; proje kârları anlamsızlaşır).
- *
- * Ayrıntı ve ölçüm: docs/features/em-bakis.md.
- */
 
 export interface InvoiceSide {
   entitySet: string;
@@ -38,49 +20,17 @@ export const PURCHASE_SIDE: InvoiceSide = {
   nameField: "mserp_purchtable_purchname",
 };
 
-/** Grup içi işaretli ama gerçekleşen ALIŞA sayılan siparişler.
- *
- *  Grup içi alış normalde düşer: satan grup şirketinin satışıyla aynı hareketin
- *  iki yarısıdır. Buradaki siparişlerin satış yarısı projede YOK (satıcı grup
- *  şirketi zincirin dışında, ör. Türkiye'deki TYRO Tahıl), yani düşünce
- *  projenin tek alış maliyeti kayboluyor. Genel kural yapılmadı: aynı ölçüt eski
- *  projelerde karşılıklı alış-satışları da içeri alıyordu (docs/features/em-bakis.md).
- *  Sipariş bazlı, `FINANCING_ORDER_EXCEPTIONS` gibi; her okuma yolu sayar.
- *
- *  ⚠️ İKİ REPO BİRLİKTE: `tyro-project-mcp` → `INTERCOMPANY_PURCHASE_EXCEPTIONS`. */
-export const INTERCOMPANY_PURCHASE_EXCEPTIONS: ReadonlySet<string> = new Set([
-  "AFZTAS000004917", // PRJ000002796 — TYRO Tahıl'dan alış, fatura DIH2026000000369
-])
+export const INTERCOMPANY_PURCHASE_EXCEPTIONS: ReadonlySet<string> = new Set([])
 
-/** Alış tarafının grup içi filtresi (eski yol): düz kural, istisna siparişleri
- *  için `or mserp_purchid eq …` ile genişletilmiş. */
 export const PURCHASE_IC_FILTER =
   "(mserp_intercompanyinventtransid eq null or mserp_intercompanyinventtransid eq ''" +
   [...INTERCOMPANY_PURCHASE_EXCEPTIONS].map((id) => ` or mserp_purchid eq '${id}'`).join("") +
   ")";
 
-/** `NON_INTERCOMPANY_FILTER`ın tersi: alan dolu (boş dize de "yok" demek). */
 export const IC_FLAGGED_FILTER =
   "(mserp_intercompanyinventtransid ne null and mserp_intercompanyinventtransid ne '')";
 
-/** TRD-FTB zincirinde intercompany olarak görünen şirketlerin ad kökleri.
- *  Önekle eşleşir: ERP adı satırda kesiyor ("… - SAMSUN SERBEST") ve aynı
- *  şirketi farklı yazıyor ("SAN.VE" / "SAN. VE"). SAMA bilerek yok: ona yapılan
- *  satışı Power BI dış satış sayıyor. */
-const GROUP_COMPANY_STEMS = [
-  "ARASAFZE",
-  "ARASAGIDA",
-  "DANEMGIDA",
-  "KULLANILMAYACAKDARA",
-  "MESOPOTAMIAAGROGIDA",
-  "MESOPOTAMIAFZE",
-  "PAGODATRADING",
-  "SILLATRADING",
-  "TYROAGROGIDA",
-  "TYROEMTRADING",
-  "TYROGRAIN",
-  "TYROTAHILVEYEM",
-];
+import { GROUP_COMPANY_STEMS } from "@/lib/fixtures/world";
 
 const FOLD: Record<string, string> = {
   İ: "I", ı: "I", Ş: "S", ş: "S", Ğ: "G", ğ: "G",
@@ -114,7 +64,6 @@ interface OrderTotal {
   total: number;
 }
 
-/** Satırları (ya da groupby satırlarını) sipariş başına toplar. */
 function orderTotals(rows: readonly Row[], side: InvoiceSide, amountField: string) {
   const byId = new Map<string, OrderTotal>();
   for (const r of rows) {
@@ -134,9 +83,6 @@ function orderTotals(rows: readonly Row[], side: InvoiceSide, amountField: strin
   return byId;
 }
 
-/** İşaretli siparişlerin eşleşme anahtarları. `skipProjids`teki projeler
- *  eşleştirilmez (satış istisnası: orada işaretli satış gerçekleşen sayılıyor);
- *  gerçekleşene sayılan istisna alışları da eşleşmez. */
 export function flaggedOrderKeys(
   rows: readonly Row[],
   side: InvoiceSide,
@@ -152,7 +98,6 @@ export function flaggedOrderKeys(
   return keys;
 }
 
-/** İşaretsiz satırlar içinde transferin öteki yarısı olan siparişler. */
 export function internalHalfOrderIds(
   rows: readonly Row[],
   side: InvoiceSide,
@@ -168,8 +113,6 @@ export function internalHalfOrderIds(
   return ids;
 }
 
-/** (proje, para birimi, sipariş) groupby satırlarını (proje, para birimi)na
- *  toplar; `skip`teki siparişler (finansman, transferin öteki yarısı) düşer. */
 export function rollUpByProject(
   rows: readonly Row[],
   side: InvoiceSide,

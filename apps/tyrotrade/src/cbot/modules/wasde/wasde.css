@@ -5,12 +5,39 @@
    etikette durur: kabuk hücre dolgusunu katmansız yazdığından hücreye verilen dolgu ezilirdi. */
 .cbot-root .cbot-wasde-item { font-weight: 550; }
 .cbot-root .cbot-wasde-sub { padding-left: var(--s4); color: var(--l-2); }
+/* Birim ayrı sütun yerine kalemin altında, küçük ve soluk. */
+.cbot-root .cbot-wasde-unit { display: block; font-weight: 400; }
 
-/* Sütun başlığının ikinci satırı (dönem · bayrak · yayın günü). */
-.cbot-root .cbot-wasde-head-sub { display: block; font-weight: 400; }
+/* Sütun başlığının ikinci satırı (rapor no · sezon · bayrak · tarih); sarar, tek satırda tablo kartı taşırıyordu. */
+.cbot-root .cbot-wasde-head-sub { display: block; font-weight: 400; white-space: normal; max-width: 11rem; margin-inline-start: auto; }
 
 /* Çubuk ve nokta üstündeki değer: ikincil etiket rengi, çubuğun rengini almaz. */
-.cbot-root .cbot-wasde-value { fill: var(--l-2); font-size: 0.6875rem; font-variant-numeric: tabular-nums; }
+.cbot-root .cbot-wasde-value { fill: var(--l-2); font-size: 0.75rem; font-variant-numeric: tabular-nums; }
+
+/* Altlıktaki USDA dosyası bağlantıları: metin içinde, altı çizili; renk yalnız token. */
+.cbot-root .cbot-wasde-link { color: var(--brand-text); text-decoration: underline; text-underline-offset: 0.15em; }
+
+/* Sezon karşılaştırması: seçili sezon büyük ve koyu, ortalama ve uç değerler yanında. */
+.cbot-root .cbot-wasde-stats { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--s4); margin: 0; }
+@container cbotpage (max-width: 46rem) { .cbot-root .cbot-wasde-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.cbot-root .cbot-wasde-stats > div { display: grid; align-content: start; gap: var(--s1); min-width: 0; }
+.cbot-root .cbot-wasde-stats dt { color: var(--l-2); font-size: 0.8125rem; font-weight: 550; line-height: 1.25rem; }
+.cbot-root .cbot-wasde-stats dd { margin: 0; }
+.cbot-root .cbot-wasde-stat-fig { color: var(--l-2); font-size: 1.0625rem; line-height: 1.375rem; font-weight: 650; }
+.cbot-root .cbot-wasde-stat-fig[data-main] { color: var(--l-1); }
+.cbot-root .cbot-wasde-stat-cap { color: var(--l-2); font-size: 0.75rem; line-height: 1.0625rem; }
+
+/* Dünya bilançosu: bölge sütunu yatay kaydırmada sabit; kalem öbekleri ince dikey çizgiyle ayrılır;
+   toplam satırları (Dünya, öbekler) koyu. Sabit hücre opaktır, satır üstü vurgusu üstüne yeniden çizilir. */
+.cbot-root .cbot-wasde-sheet [data-slot="table-head"] { text-align: right; }
+.cbot-root .cbot-wasde-sheet [data-slot="table-head"]:first-child,
+.cbot-root .cbot-wasde-sheet .cbot-wasde-region { position: sticky; left: 0; z-index: 1; text-align: left; background-color: var(--c-surface); }
+.cbot-root .cbot-wasde-sheet [data-slot="table-head"]:first-child { background-image: linear-gradient(var(--c-fill-1), var(--c-fill-1)); }
+.cbot-root .cbot-wasde-sheet [data-slot="table-row"]:hover .cbot-wasde-region { background-image: linear-gradient(var(--c-fill-1), var(--c-fill-1)); }
+.cbot-root .cbot-wasde-sheet .cbot-wasde-group { text-align: center; color: var(--l-1); }
+.cbot-root .cbot-wasde-sheet [data-group-start] { box-shadow: inset 1px 0 0 var(--c-sep); }
+.cbot-root .cbot-wasde-sheet [data-aggregate] .cbot-wasde-region { font-weight: 600; }
+.cbot-root .cbot-wasde-sheet .cbot-wasde-region { white-space: nowrap; }
 
 /* Göstergeden gelen bağlantı grafiği görünüme kaydırır; yapışkan başlığın altında kalmasın. */
 .cbot-scroll-anchor { scroll-margin-top: 5rem; }

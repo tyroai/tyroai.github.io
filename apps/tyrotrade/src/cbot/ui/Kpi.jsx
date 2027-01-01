@@ -7,12 +7,6 @@ import { IconTile } from "./IconTile"
 import { Meter } from "./Meter"
 import { Spark } from "./Spark"
 
-/**
- * KPI kartı (Ember/Orelic): üstte simge + ad, içte büyük sayı + birim, altında tik ölçer ya da çizgi,
- * en altta değişim hapı. `to` verilirse kartın tamamı bağlantıdır (HIG: yön bulma, "nereye gider").
- *
- * `meter`: 0–100 oran (ilerleme gibi). `spark`: sayı dizisi. İkisi birlikte verilirse ölçer kazanır.
- */
 export function Kpi({ label, value, unit, delta, deltaDir, deltaLabel, meter, meterLabel, spark, sparkInfo, icon, domain, to }) {
   const Root = to ? Link : "div"
   return (
@@ -43,7 +37,6 @@ export function Kpi({ label, value, unit, delta, deltaDir, deltaLabel, meter, me
   )
 }
 
-/** KPI ızgarası: kapsayıcı genişliğine göre 1 · 2 · `cols` sütun (varsayılan 3). */
 export function KpiGrid({ children, cols = 3 }) {
   return (
     <div className="cbot-kpi-grid" style={{ "--cols": cols }}>

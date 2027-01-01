@@ -1,10 +1,8 @@
 export const strings = {
-  // Brand
   "brand.name": "tyro Trade",
   "brand.tag": "داخلي",
   "brand.fullName": "tyro Trade · TYRO Tech",
 
-  // Nav
   "nav.dashboard": "لوحة التحكم",
   "nav.apps": "التطبيقات",
   "nav.appsBusiness": "الأعمال",
@@ -26,7 +24,6 @@ export const strings = {
   "nav.showMore": "{count} أخرى",
   "nav.showLess": "عرض أقل",
 
-  // Header
   "header.search": "بحث…",
   "header.searchAria": "البحث في tyro Trade",
   "header.notifications": "الإشعارات",
@@ -57,12 +54,10 @@ export const strings = {
   "palette.group.gradient": "متدرج",
   "header.openMenu": "فتح القائمة",
 
-  // Hero
   "hero.welcome": "مرحباً",
   "hero.summary": "الوصول إلى {apps} تطبيق · {notifs} إشعار جديد",
   "hero.subtitle": "تابع من حيث توقفت مع tyro Trade.",
 
-  // Stats
   "stats.pendingApprovals": "موافقات معلقة",
   "stats.activeGoals": "أهداف نشطة",
   "stats.openShifts": "ورديات مفتوحة",
@@ -147,14 +142,12 @@ export const strings = {
   "sheet.save": "حفظ",
   "sheet.close": "إغلاق",
 
-  // Apps section
   "apps.title": "التطبيقات",
   "apps.filterAll": "الكل",
   "apps.lastUsedPrefix": "",
   "apps.openExternal": "فتح في تبويب جديد",
   "apps.bookmark": "إضافة إلى المرجعية",
 
-  // Activity
   "activity.title": "النشاط الأخير",
   "activities.approved": "وافق على {target}",
   "activities.goalUpdated": "تم تحديث {target}",
@@ -162,7 +155,6 @@ export const strings = {
   "activities.shiftAssigned": "{actor} {target}",
   "activities.alertResolved": "{target}",
 
-  // CommandPalette
   "cmd.placeholder": "ابحث عن تطبيقات أو نشاط أو إجراءات…",
   "cmd.empty": "لا توجد نتائج.",
   "cmd.groupApps": "التطبيقات",
@@ -174,7 +166,6 @@ export const strings = {
   "cmd.actionToggleLocale": "تغيير اللغة",
   "cmd.openShortcut": "فتح",
 
-  // Notifications
   "notif.title": "الإشعارات",
   "settings.general.storage.alerts": "Alert snapshot",
   "settings.general.storage.alertsDescription": "The last calculation of the over-budget alerts. Clearing it recalculates in the background.",
@@ -244,8 +235,8 @@ export const strings = {
   "alerts.teams.title": "Fixed Cost Budget Overrun",
   "alerts.teams.summaryIntro": "Hello **{name}**, below are all cost centers **over budget** for **{month}**. Each owner also gets their own card and email.",
   "alerts.teams.scopeAll": "All cost centers over budget",
-  "alerts.teams.tradingCoIntro": "Hello **{name}**, below are the **Trading Co.** cost centers **over budget** for **{month}** — the same as in the email you are copied on. Each owner also gets their own card and email.",
-  "alerts.teams.scopeTradingCo": "Trading Co. cost centers over budget",
+  "alerts.teams.tradingCoIntro": "Hello **{name}**, below are the **Regional Desks** cost centers **over budget** for **{month}** — the same as in the email you are copied on. Each owner also gets their own card and email.",
+  "alerts.teams.scopeTradingCo": "Regional Desks cost centers over budget",
   "alerts.mail.col.center": "Cost center",
   "alerts.mail.senderNote": "The email is sent from your own mailbox ({address}) and carries only the cost centers you are allowed to see.",
   "alerts.mail.senderNoteShared": "The email is sent from {address}; the table still covers only the cost centers you may see, and your name appears in the message.",
@@ -274,9 +265,7 @@ export const strings = {
   "construction.body": "ستتاح هذه الوحدة قريباً. العمل جارٍ حالياً.",
   "construction.dismiss": "حسناً",
 
-  // إشعارات الصلاحيات / الوصول
 
-  // صلاحيات الصفحات والصفوف (انظر src/access/securityTable.ts)
   "notfound.title": "هذه الصفحة غير موجودة",
   "notfound.body": "لم يتم العثور على العنوان المطلوب. قد يكون الرابط مكتوباً بشكل خاطئ أو تمت إزالة الصفحة.",
   "offline.banner": "أنت غير متصل",
@@ -330,7 +319,6 @@ export const strings = {
   "access.fixedCosts.scope.body":
     "أنت ترى سجلات مراكز التكلفة التالية فقط: {centers}. جميع المبالغ في البطاقات والجدول تعود إلى هذا النطاق.",
 
-  // User menu
   "user.profile": "الملف الشخصي",
   "whatsNew.title": "ما الجديد",
   "whatsNew.page.subtitle": "Everything added and fixed in the app, newest first.",
@@ -390,7 +378,6 @@ export const strings = {
   "settings.general.storage.edgeNotchDesign": "Right-edge notch look",
   "settings.general.storage.edgeNotchDesignDescription": "The shell you chose for the right-edge notch. Clearing it restores the default.",
 
-  // Orb görünümü + Orb oluşturucu (2026-09-13)
   "profile.tabs.orb": "Orb builder",
   "profile.prefs.orbStyle": "شكل الكرة",
   "profile.prefs.orbStyleHint": "الكرة التي تطفو في صفحة الدخول ولوحة المعلومات والمحادثة. كلاهما يتبع لوحة ألوانك.",
@@ -451,7 +438,6 @@ export const strings = {
   "user.preferences": "التفضيلات",
   "user.signout": "تسجيل الخروج",
 
-  // ملفي الشخصي (/profile) — حيث تنتهي بنود قائمة المستخدم الأربعة
   "profile.title": "ملفي الشخصي",
   "profile.subtitle": "حسابك وصلاحياتك وتفضيلات هذا المتصفح.",
   "profile.verified": "مُوثَّق في الدليل",
@@ -495,13 +481,11 @@ export const strings = {
   "profile.notify.scopeNote":
     "الإذن يتبع المتصفح: يُمنح مرة واحدة لكل جهاز ولكل متصفح. يظهر التنبيه عندما يصل الجواب وأنت في صفحة أو تبويب آخر.",
 
-  // Locale switcher
   "locale.tr": "Türkçe",
   "locale.en": "English",
   "locale.ru": "Русский",
   "locale.ar": "العربية",
 
-  // Chat
   "chat.greeting.morning": "صباح الخير",
   "chat.greeting.afternoon": "نهارك سعيد",
   "chat.greeting.evening": "مساء الخير",
@@ -559,7 +543,6 @@ export const strings = {
   "prompts.all": "الكل",
   "prompts.popular": "المفضلة",
 
-  /* MCP bağlantı onayı — sohbette asistan M365 verisine ilk eriştiğinde. */
   "chat.consent.title": "يلزم إذن الاتصال",
   "chat.consent.subtitle": "حساب Microsoft 365 الخاص بك",
   "chat.consent.body": "لكي يجيب المساعد على طلبك، يحتاج إلى الاتصال بحساب Microsoft 365 الخاص بك.",
@@ -569,7 +552,6 @@ export const strings = {
   "chat.consent.preparing": "جارٍ تجهيز الاتصالات",
   "chat.consent.preparingBody": "يتم منح الأذونات المطلوبة نيابةً عنك، يُرجى الانتظار…",
 
-  /* Hata sınırı — beklenmeyen render hatasının kullanıcıya söylenişi. */
   "errors.title": "حدث خطأ ما",
   "errors.body": "واجه هذا القسم خطأً غير متوقع. تم تسجيله؛ إعادة المحاولة تكفي غالبًا.",
   "errors.retry": "أعد المحاولة",
@@ -588,7 +570,6 @@ export const strings = {
   "prompts.topicPrompts": "اقتراحات {topic}",
   "prompts.noResultsHint": "جرّب كلمة أخرى أو امسح البحث.",
 
-  /* Referans seçici — bestecide "/" ile açılan liste. */
   "ref.button": "إضافة مرجع",
   "ref.search": "ابحث في {tab}",
   "ref.clearSearch": "مسح البحث",
@@ -615,7 +596,7 @@ export const strings = {
   "ref.scope.meetings": "الاجتماعات القريبة من تقويمك والتقاويم المشاركة معك.",
   "ref.scope.people": "أشخاص من اجتماعاتك وبريدك الوارد — وليس دليل الشركة.",
   "ref.scope.mail": "آخر ١٢ رسالة في البريد الوارد.",
-  "ref.scope.freight": "TRD-FTB desk, projects with a segment.",
+  "ref.scope.freight": "TRD-OGM desk, projects with a segment.",
   "ref.scope.accounts": "The Fixed Costs report's scope: 25 companies, 4 categories, 208 accounts.",
   "ref.empty": "لا توجد سجلات في هذه القائمة.",
   "ref.empty.meetings": "لا اجتماعات في هذه الفترة.",
@@ -686,7 +667,6 @@ export const strings = {
   "chat.activity.long": "استعلام واسع — يجري تجميع البيانات…",
   "chat.activity.received": "استلم الوكيل الطلب",
   "chat.activity.steps": "{count} خطوات",
-  // إشعارات الإجابة — تنبيه المستخدم عندما يكون في صفحة أو تبويب آخر
   "chat.notify.readyTitle": "إجابتك جاهزة",
   "chat.notify.failTitle": "تعذّر الحصول على إجابة",
   "chat.notify.failBody": "تعذّرت الإجابة عن السؤال. افتح المحادثة وحاول مرة أخرى.",
@@ -755,7 +735,6 @@ export const strings = {
   "chat.insights.mean": "المتوسط",
   "chat.insights.total": "الإجمالي",
 
-  // App Launcher (Dashboard)
   "launcher.title": "منصة tyro Trade",
   "launcher.subtitle": "كل ما تحتاجه في مكان واحد.",
   "dashboard.hero.eyebrow": "منصة tyro Trade",
@@ -781,7 +760,6 @@ export const strings = {
   "chat.error": "لم يصل أي رد. هل يمكنك إرسال السؤال نفسه مرة أخرى؟",
   "chat.notReady": "تعذّر بدء هذه المحادثة. ابدأ محادثة جديدة من أعلى اليمين وحاول مرة أخرى.",
 
-  // Settings — admin
   "settings.title": "الإعدادات",
   "settings.subtitle": "اختر المساعدين وتطبيقات الأعمال التي تظهر في tyro Trade. تتم إدارة السجلات نفسها في TYRO.",
   "settings.tabs.general": "عام",
@@ -838,7 +816,6 @@ export const strings = {
   "settings.action.reset": "إعادة إلى الافتراضي",
   "settings.deletePrompt.title": "هل أنت متأكد من الحذف؟",
   "settings.deletePrompt.body": "سيُحذف {name} نهائياً. لا يمكن التراجع (لكن يمكنك إعادته بالعودة إلى الافتراضي).",
-  // Help page
   "help.eyebrow": "مركز المساعدة",
   "help.title": "كيف يمكننا المساعدة؟",
   "help.subtitle": "أدلة وأسئلة شائعة وقنوات دعم لـ tyro Trade — تتبع الرحلات، تحليلات الفترة، مرآة البيانات ومساعدو الذكاء الاصطناعي.",
@@ -853,7 +830,7 @@ export const strings = {
   "help.guides.em.title": "نظرة E.M",
   "help.guides.em.body": "أداء الفترة في شاشة واحدة: بطاقات KPI و P&L الشهري الفعلي وتوزيع القطاعات.",
   "help.guides.data.title": "المشاريع",
-  "help.guides.data.body": "تُسحب البيانات من D365 F&O (مشاريع TRD-FTB فقط) وتُعكس في هذا المتصفح. زر التحديث يمنح تحكماً كاملاً؛ وتتحدث تلقائياً بعد الدخول.",
+  "help.guides.data.body": "تُسحب البيانات من D365 F&O (مشاريع TRD-OGM فقط) وتُعكس في هذا المتصفح. زر التحديث يمنح تحكماً كاملاً؛ وتتحدث تلقائياً بعد الدخول.",
   "help.guides.chat.title": "الدردشة واللوحة الجانبية",
   "help.guides.chat.body": "اختر المساعد من المُنشئ. تنفتح الدردشة أيضاً كلوحة يمنى بجانب الصفحات. الردود ذات الجداول الرقمية تُظهر زر الرسم البياني — مع تنزيل PNG.",
   "help.guides.panels.title": "التقويم والبريد",
@@ -922,7 +899,6 @@ export const strings = {
   "pwa.ios.step2Hint": "مرّر القائمة إن لزم، ثم اضغط إضافة.",
   "pwa.ios.done": "حسنًا",
 
-  // Login page
   "login.motto": "وصول فوري إلى أدوات وسير عمل العمليات التجارية",
   "login.mottoEnd": "بنقرة واحدة.",
   "app.tagline": "منصة عمليات الأسواق الناشئة",
@@ -944,7 +920,6 @@ export const strings = {
   "settings.toast.saveError": "تعذّر حفظ {name} — حاول مرة أخرى",
   "settings.toast.deleteError": "تعذّر حذف {name} — حاول مرة أخرى",
 
-  // Settings — General tab
   "settings.general.app.versionLabel": "الإصدار",
   "settings.general.app.releaseLabel": "سنة الإصدار",
   "settings.general.app.stackLabel": "التقنيات",
@@ -971,7 +946,6 @@ export const strings = {
   "settings.general.storage.sharedCalendarsDescription": "أسماء وعناوين من أضفتهم في لوحة التقويم. لا يُخزَّن محتوى المواعيد.",
   "settings.general.storage.configDescription": "تعريفات الوكلاء ومنتجات الذكاء الاصطناعي وتطبيقات الأعمال",
   "settings.general.storage.note": "تُحفظ البيانات في هذا المتصفح فقط. لرؤيتها على جهاز آخر يلزم إعادة التعريف. تُخزَّن الشعارات بصيغة base64 — لذلك يوجد حد 256 KB.",
-  // إعدادات الإشعارات
   "settings.notify.sectionTitle": "الإشعارات",
   "settings.notify.sectionSubtitle": "اعرف عند وصول الإجابة",
   "settings.notify.rowTitle": "إشعارات الإجابة",
@@ -990,11 +964,6 @@ export const strings = {
   "settings.general.toast.cleared": "تم مسح {key}",
   "settings.general.toast.clearedAll": "تم مسح جميع البيانات المحلية، جارٍ تحديث الصفحة…",
 
-  // ── Freight pages (Vessel Ops / Overview / Data Management) ─────────
-  // Ported verbatim from tyrofreight's translations.ts. RU and AR are not
-  // translated: this vocabulary is D365 F&O + shipping jargon (sefer, alt
-  // proje, tahmini gider) where machine translation reads as nonsense, so
-  // they intentionally fall through to English via LocaleProvider's t().
   "nav.vessels": "متابعة الرحلات",
   "nav.emOverview": "نظرة E.M",
   "nav.data": "المشاريع",
@@ -1152,7 +1121,6 @@ export const strings = {
   "mail.unreadTag": "غير مقروءة",
   "mail.hasAttachment": "يحتوي على مرفق",
 
-  /* ─── لوحة SharePoint / OneDrive ─── */
   "files.title": "الملفات",
   "files.secFolders": "المجلدات",
   "files.secFiles": "الملفات",

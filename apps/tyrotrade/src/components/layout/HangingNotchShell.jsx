@@ -2,21 +2,7 @@ import { useId } from "react"
 import { cn } from "@/lib/utils"
 import "./edgeNotch.css"
 
-/**
- * Header çizgisinden sarkan çentiğin kabuğu — yan rayın silüeti (`EdgeNotch` › SILHOUETTE)
- * 90° çevrilmiş hâli: iki yandaki omuzlar çizgiden yatay teğetle çıkıp aynı iki kübikle gövdeye
- * iner, gövdenin altı düz. Kutu gövdedir; omuzlar kutunun iki yanına `shoulder` px taşar.
- * Üç tasarım aynı `--notch-*` tokenlarıyla: palet dolu yol; camlar bulanıklık gövde dikdörtgeninde,
- * silüet (cam dolgusu) ayrı bir SVG yolu.
- *
- * ⚠️ **`backdrop-filter`li eleman `clip-path` ile KIRPILMAZ.** Sayfa ölçeği tam sayı olmayınca (tarayıcı
- * yakınlaştırması, panel ölçeklemesi) tarayıcı kırpmayı yok sayıp bulanık DİKDÖRTGENİ çiziyordu: omuzların
- * dışı da dolu görünüyordu. Bu yüzden bulanıklık, silüetin her yerinde içinde kalan gövde dikdörtgeninde
- * (kırpmasız); silüet dolgusu `fill` yoluyla çiziliyor, her ölçekte kusursuz. Omuz kamaları bulanıksız
- * yalnız cam rengini taşır.
- */
 
-// Yan rayın omuz eğrisi, omuz genişliği (116) ve gövde derinliği (90) birimine indirgenmiş.
 const CURVE = [
   [0.362, 0],
   [0.422, 0.1],
@@ -50,7 +36,6 @@ export function HangingNotchShell({
   const total = width + shoulder * 2
   const shape = silhouette(total, height, shoulder)
   const outline = silhouette(total, height, shoulder, { close: false })
-  // `objectBoundingBox` birimi (0..1): marka tint'i (bulanıklık yok) kutusuyla birlikte gerilen kırpma.
   const unit = silhouette(1, 1, shoulder / total, { digits: 4 })
   const glass = design !== "palette"
   const layer = { left: -shoulder, width: total, top: 0, height }
@@ -73,7 +58,7 @@ export function HangingNotchShell({
               </defs>
             </svg>
           )}
-          {/* gölge: silüetin bulanık, aşağı kaydırılmış kopyası (kırpılan katman gölge çizemez) */}
+          { }
           <svg
             aria-hidden="true"
             viewBox={view}
@@ -82,12 +67,12 @@ export function HangingNotchShell({
           >
             <path d={shape} className="fill-[var(--notch-glass-shadow)]" />
           </svg>
-          {/* bulanıklık: yalnız gövde dikdörtgeni, kırpmasız (üstteki uyarıya bak) */}
+          { }
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 -z-10 backdrop-blur-[22px] backdrop-saturate-[1.55]"
           />
-          {/* cam dolgusu: silüetin kendisi, bulanığın ÜSTÜNDE */}
+          { }
           <svg
             aria-hidden="true"
             viewBox={view}
@@ -103,7 +88,7 @@ export function HangingNotchShell({
               style={{ ...layer, clipPath: `url(#hang-${uid})` }}
             />
           )}
-          {/* kenar: header çizgisinin devamı — üst kenar çizilmez, çizgi zaten orada */}
+          { }
           <svg
             aria-hidden="true"
             viewBox={view}

@@ -21,9 +21,6 @@ import { setPendingAsk, requestOpenChat } from "@/lib/chatBus"
 import { getDateTimeFormat } from "@/lib/intl-cache"
 import { cn } from "@/lib/utils"
 
-// h23 is forced rather than left to the locale: en-US would render 02:00 PM,
-// and an operations screen reads schedules in 24-hour time regardless of UI
-// language. The date parts still follow the locale.
 const OPTS_TIME = { hour: "2-digit", minute: "2-digit", hourCycle: "h23" }
 const OPTS_DAY_FULL = { weekday: "long", day: "numeric", month: "long", year: "numeric" }
 
@@ -39,20 +36,12 @@ function duration(event, t) {
     .replace("{minutes}", String(rest))
 }
 
-/** Live now, or starting within the next 15 minutes. */
 function isImminent(event) {
   const now = Date.now()
   if (event.isAllDay) return false
   return now >= event.start.getTime() - 15 * 60000 && now < event.end.getTime()
 }
 
-/**
- * The rail is the RSVP, exactly as Outlook draws it: a solid bar means this
- * meeting is settled on my calendar (accepted, or mine), diagonal stripes mean
- * it is still waiting on me. The waiting colour is the app's one
- * palette-independent dark orange (--chart-4) so it reads as attention in
- * every palette without becoming an error red.
- */
 const ATTENTION = "var(--chart-4)"
 
 function railProps(event) {
@@ -71,8 +60,6 @@ function railProps(event) {
   }
 }
 
-/** Attendees with the organizer folded in and duplicates dropped — Graph
- *  repeats the organizer in the attendee list on some tenants. */
 function uniqueAttendees(event) {
   const seen = new Set()
   const out = []
@@ -93,8 +80,6 @@ export function CalendarEventRow({ event }) {
   const live = isImminent(event)
   const people = uniqueAttendees(event)
 
-  // Photos for what the ROW shows; the detail card asks for its own longer
-  // list when it opens. The module cache makes the overlap free.
   const photos = usePeoplePhotos([
     ...people.slice(0, 5).map((a) => a.address),
     event.organizerAddress,
@@ -144,9 +129,8 @@ export function CalendarEventRow({ event }) {
             >
               {event.subject || t("calendar.noSubject")}
             </p>
-            {/* Başkasının takviminden gelen etkinlik İŞARETLENİR. Kendi
-                etkinliklerinle aynı listede karışmaları, "bu toplantı benim
-                mi" sorusunu her satırda sordururdu. */}
+            {
+}
             {event.owner && (
               <p className="mt-0.5 truncate text-[0.65625rem] font-medium text-brand-deep">
                 {t("calendar.sharedOwner", { name: event.owner.name })}
@@ -185,9 +169,8 @@ export function CalendarEventRow({ event }) {
             )}
           </div>
 
-          {/* Join sits on the row itself so it's one click from the list.
-              Always visible while the meeting is live — that's when it matters
-              and hunting for a hover target is the wrong ask. */}
+          {
+}
           {event.joinUrl && (
             <a
               href={event.joinUrl}
@@ -214,14 +197,6 @@ export function CalendarEventRow({ event }) {
   )
 }
 
-/**
- * The macOS Outlook event card: title with the calendar glyph, when and
- * where, Join / Chat, prepare-with-the-assistant, who invited me and whether
- * I answered, the first lines of the body, and who accepted.
- *
- * A separate component so its photo fetch (every attendee, not just the
- * row's five) runs only while the card is actually open.
- */
 function EventDetailCard({ event, live }) {
   const { locale, t } = useLocale()
   const timeFmt = getDateTimeFormat(locale, OPTS_TIME)
@@ -229,7 +204,6 @@ function EventDetailCard({ event, live }) {
   const online = event.isOnlineMeeting
   const people = uniqueAttendees(event)
   const accepted = people.filter((a) => a.response === "accepted").length
-  // Yanıt gönderilince kart hemen değişir (takvim arkada yeniden okunur); etkinlik değişirse eski yanıt taşınmaz.
   const { busy, answer } = useRsvp()
   const [mine, setMine] = useState(null)
   const myResponse = (mine?.id === event.id ? mine.value : null) ?? event.myResponse
@@ -246,11 +220,6 @@ function EventDetailCard({ event, live }) {
   ])
   const presenceOf = (address) => presence.get((address || "").toLowerCase())
 
-  // Same state semantics as the rail, but rendered as a tinted chip: a
-  // striped background under a striped-coloured icon made the glyph merge
-  // into the pattern, and text-white on the muted grey was invisible in
-  // light mode. A soft tint + full-strength glyph carries the state without
-  // fighting it.
   const chip = event.isCancelled || myResponse === "declined"
     ? { className: "bg-muted text-muted-foreground" }
     : myResponse === "organizer" || myResponse === "accepted"
@@ -277,8 +246,6 @@ function EventDetailCard({ event, live }) {
           : t("calendar.respNone")
 
   function prepareWithAssistant() {
-    // t(key, vars), never a .replace() chain — meeting subjects are free
-    // text and String.replace expands $-patterns in its replacement.
     setPendingAsk({
       question: t("calendar.preparePrompt", {
         title: event.subject || t("calendar.noSubject"),
@@ -288,7 +255,6 @@ function EventDetailCard({ event, live }) {
           : `${timeFmt.format(event.start)} - ${timeFmt.format(event.end)}`,
         organizer: event.organizer || "—",
       }),
-      // Meeting prep is office work, same routing as the mail draft-reply.
       agent: "tyro office",
     })
     requestOpenChat({ focusComposer: true })
@@ -298,8 +264,8 @@ function EventDetailCard({ event, live }) {
     <div className="text-[0.75rem]">
       <div className="p-3.5 pb-3">
         <div className="flex items-start gap-2.5">
-          {/* The event's colour chip — same semantics as the rail beside the
-              row, so the card and the list never disagree about state. */}
+          {
+}
           <span
             aria-hidden="true"
             className={cn("mt-0.5 grid size-8 shrink-0 place-items-center rounded-full", chip.className)}
@@ -373,8 +339,6 @@ function EventDetailCard({ event, live }) {
               </a>
             )}
             {event.organizerAddress && !iOrganize && (
-              // Teams' own deeplink: a chat with the organizer, which is what
-              // Outlook's Sohbet button reaches for a meeting too.
               <a
                 href={`https://teams.microsoft.com/l/chat/0/0?users=${encodeURIComponent(event.organizerAddress)}`}
                 target="_blank"
@@ -388,9 +352,8 @@ function EventDetailCard({ event, live }) {
           </div>
         )}
 
-        {/* Outlook offers "Prepare with Copilot" here; ours hands the meeting
-            to the in-app assistant through the same pending-ask channel the
-            voyage quick-ask uses. */}
+        {
+}
         <button
           type="button"
           onClick={prepareWithAssistant}
@@ -442,8 +405,8 @@ function EventDetailCard({ event, live }) {
       {event.bodyPreview && (
         <>
           <Separator />
-          {/* Kırpma yerine kaydırma: üç satır çoğu davetin gündemini
-              kesiyordu ve devamını görmenin yolu yoktu. */}
+          {
+}
           <div className="max-h-[11.25rem] overflow-y-auto overscroll-contain p-3.5 py-3">
             <p className="whitespace-pre-line text-[0.71875rem] leading-relaxed text-muted-foreground">
               {event.bodyPreview}
@@ -496,11 +459,6 @@ function EventDetailCard({ event, live }) {
               )}
             </button>
             {showAll && (
-              // KENDİ İÇİNDE kayar. 188 katılımcılı bir toplantıda liste
-              // kartın altından taşıyordu ve dıştaki kutu o noktada
-              // kaydırmıyordu — kullanıcı ilk on beş kişiden ötesini hiç
-              // göremiyordu. Tavan 14rem: yaklaşık yedi satır, yani listenin
-              // devamı olduğu görünüyor ama kart da yutulmuyor.
               <ul className="mt-1.5 max-h-56 space-y-1.5 overflow-y-auto overscroll-contain pr-1 [scrollbar-width:thin] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-foreground/15">
                 {people.map((a) => (
                   <li key={a.address || a.name} className="flex items-center gap-2">

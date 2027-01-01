@@ -5,7 +5,6 @@ import { parseEditable } from "@/lib/onenote/onenoteEdit"
 import type { EditableDoc } from "@/lib/onenote/onenoteEdit"
 import { fetchEditableContent } from "@/lib/onenote/onenoteSource"
 
-/** DEV: sahte sayfaya OneNote'un ürettiği gibi öğe kimlikleri (`?data=…`). */
 
 interface State {
   key: string | null
@@ -13,11 +12,6 @@ interface State {
   doc: EditableDoc | null
 }
 
-/**
- * Düzenleyicinin modeli: sayfa kimlikli içerikle okunur (`includeIDs`), yazı öğeleri ve salt
- * okunur kutulara ayrılır (`lib/onenote/onenoteEdit`). Her açılışta taze okunur — önbellek yok:
- * düzenleme, sayfanın en son hâli üzerinden yapılmalı.
- */
 export function useEditablePage(id: string) {
   const { instance, accounts } = useMsal()
   const account = accounts[0] ?? null

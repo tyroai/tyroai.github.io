@@ -7,15 +7,9 @@ import {
   type PnlSummary,
 } from "@/freight/lib/selectors/fixedCostsPnl";
 
-/**
- * tyroEnergy Sabit Giderler görünümlerinin (Defter · Liste ve ayrıntı) saf türevleri. Rakam üretmez:
- * bütçe, gerçekleşen, planlanan ve fark `buildFixedCostsPnl`den gelir; burada yalnız o rakamların
- * çizime dönüşen oranları ve gruplamaları hesaplanır.
- */
 
 export type FcStatus = "idle" | "nobudget" | "over" | "ok";
 
-/** Satırın durumu. Aşım hükmü seçicinin kuralıyla aynıdır: fark negatifse aşım. */
 export function statusOf(a: PnlAmounts, hasActivity = false): FcStatus {
   if (!hasPeriodBudget(a.periodBudgetUsd)) {
     return a.actualUsd === 0 && a.projectedUsd === 0 && !hasActivity ? "idle" : "nobudget";
@@ -24,18 +18,14 @@ export function statusOf(a: PnlAmounts, hasActivity = false): FcStatus {
 }
 
 export interface BarParts {
-  /** Gerçekleşenin payı, 0-100. */
   actual: number;
-  /** Planlananın payı, gerçekleşenin bittiği yerden başlar. */
   projected: number;
   over: boolean;
-  /** Bütçe yok: zemin taralı, payda `scale`. */
   none: boolean;
 }
 
 const pct = (value: number, base: number) => (base > 0 ? Math.max(0, Math.min(100, (value / base) * 100)) : 0);
 
-/** Kullanım çubuğu: payda bütçe; bütçe yoksa `scale` (listedeki en büyük tutar). */
 export function barParts(a: PnlAmounts, scale = 0): BarParts {
   const over = a.varianceUsd < 0;
   if (!hasPeriodBudget(a.periodBudgetUsd)) {
@@ -45,7 +35,6 @@ export function barParts(a: PnlAmounts, scale = 0): BarParts {
   return { actual, projected: Math.min(100 - actual, pct(a.projectedUsd, a.periodBudgetUsd)), over, none: false };
 }
 
-/** Bütçesiz satırların çubuğu için ortak payda. */
 export function barScale(summary: PnlSummary): number {
   let max = summary.totals.periodBudgetUsd;
   for (const c of summary.centers) max = Math.max(max, c.periodBudgetUsd, c.actualUsd + c.projectedUsd);
@@ -55,12 +44,10 @@ export function barScale(summary: PnlSummary): number {
 const DAY = 86_400_000;
 const utc = (iso: string) => Date.parse(`${iso.slice(0, 10)}T00:00:00Z`);
 
-/** Pencerenin gün sayısı (iki uç dahil). */
 export function windowDays(from: string, to: string): number {
   return Math.max(1, Math.round((utc(to) - utc(from)) / DAY) + 1);
 }
 
-/** Bugün pencerenin yüzde kaçında; pencerenin dışındaysa `null`. */
 export function elapsedPct(from: string, to: string, todayIso: string): number | null {
   const day = Math.round((utc(todayIso) - utc(from)) / DAY) + 1;
   const days = windowDays(from, to);
@@ -68,9 +55,7 @@ export function elapsedPct(from: string, to: string, todayIso: string): number |
 }
 
 export interface Pace {
-  /** Bütçenin gerçekleşen payı, 0-100. */
   used: number;
-  /** Bütçenin planlanan payı, gerçekleşenin üstüne. */
   planned: number;
   elapsed: number | null;
 }
@@ -80,7 +65,6 @@ export function paceOf(totals: PnlAmounts, from: string, to: string, todayIso: s
   return { used: bar.actual, planned: bar.projected, elapsed: elapsedPct(from, to, todayIso) };
 }
 
-/** Kategorinin çizilen hareketleri: arama yalnız hareketi tuttuysa eşleşenler. */
 export const visibleRows = (cat: PnlCategoryNode): readonly FixedCostRow[] => cat.matchedRows ?? cat.rows;
 
 export interface AccountLine {
@@ -88,11 +72,9 @@ export interface AccountLine {
   name: string;
   actualUsd: number;
   count: number;
-  /** Hesabın fişleri, yeniden eskiye: hesap satırı açılınca listelenir. */
   rows: FixedCostRow[];
 }
 
-/** Hareketler hesaba göre toplanır (bütçe kategori düzeyindedir, hesap satırı yalnız gerçekleşen taşır). */
 export function accountLines(rows: readonly FixedCostRow[]): AccountLine[] {
   const map = new Map<string, AccountLine>();
   for (const r of rows) {
@@ -110,7 +92,6 @@ export function accountLines(rows: readonly FixedCostRow[]): AccountLine[] {
   return [...map.values()].sort((a, b) => b.actualUsd - a.actualUsd || a.name.localeCompare(b.name, "tr"));
 }
 
-/** En çok harcayan şirket ve toplamdaki payı (0-1); satır ya da pozitif toplam yoksa `null`. */
 export function topCompanyShare(rows: readonly FixedCostRow[]): { name: string; amount: number; share: number } | null {
   const byCompany = new Map<string, number>();
   let total = 0;
@@ -128,7 +109,6 @@ export interface FeedRow {
   category: string;
 }
 
-/** Merkezin hareketleri, yeniden eskiye. */
 export function centerFeed(center: PnlCenterNode): FeedRow[] {
   const out: FeedRow[] = [];
   for (const cat of center.categories) for (const row of visibleRows(cat)) out.push({ row, category: cat.category });
@@ -136,17 +116,13 @@ export function centerFeed(center: PnlCenterNode): FeedRow[] {
 }
 
 export interface DaySpend {
-  /** Pencere içindeki gün, 1'den başlar. */
   day: number;
   iso: string;
-  /** O günün hareketleri. */
   amount: number;
   count: number;
-  /** O günün sonuna kadar birikim. */
   cum: number;
 }
 
-/** Pencerenin her günü için harcama ve birikim; grafik hem çizgiyi hem imleç bilgisini buradan okur. */
 export function dailySpend(center: PnlCenterNode, from: string, to: string): DaySpend[] {
   const days = windowDays(from, to);
   const start = utc(from);
@@ -170,16 +146,12 @@ export function dailySpend(center: PnlCenterNode, from: string, to: string): Day
 }
 
 export interface SpendSeries {
-  /** Birikimli gerçekleşen: x pencere içindeki konum (0-1), y tutar. */
   points: { x: number; y: number }[];
-  /** Gerçekleşen çizgisinin bittiği yer: bugün ya da pencerenin sonu. */
   endX: number;
   todayX: number | null;
-  /** Dikey eksenin üstü. */
   max: number;
 }
 
-/** Dönem içinde harcamanın birikimi; aynı günün hareketleri tek basamak olur. */
 export function spendSeries(center: PnlCenterNode, from: string, to: string, todayIso: string): SpendSeries {
   const daily = dailySpend(center, from, to);
   const points = daily.filter((d) => d.count > 0).map((d) => ({ x: d.day / daily.length, y: d.cum }));
@@ -200,10 +172,6 @@ export interface LedgerNote {
   body: NotePart[];
 }
 
-/**
- * TYRO notu: dönemin tek cümlelik özeti ve en çok iki bulgu (bütçesini en çok aşan kategori,
- * bütçesi olmadan harcayan merkezler). Bütçe hiç yoksa karşılaştırma yapılamaz, not üretilmez.
- */
 export function ledgerNote(
   summary: PnlSummary,
   money: (value: number) => string,
@@ -245,7 +213,6 @@ export function ledgerNote(
   return { title, body };
 }
 
-/** Merkez adından iki harfli işaret: ilk iki kelimenin baş harfi ("VENEZ - NON-AGRO" → "VN"). */
 export function centerCode(name: string): string {
   const words = name.split(/[^\p{L}\p{N}]+/u).filter(Boolean);
   return ((words[0]?.[0] ?? "") + (words[1]?.[0] ?? words[0]?.[1] ?? "")).toLocaleUpperCase("en");

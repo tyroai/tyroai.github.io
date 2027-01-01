@@ -16,12 +16,6 @@ const HEAD_BUTTON = cn(
   RING,
 )
 
-/**
- * Detayın kabuğu (tyro'nun kişi kartı): başlıkta büyük kimlik işareti, ad, alt satır ve özet
- * rakamları, rozetler; sağda Kopyala ve Kapat. Başlık sabit, altındaki bloklar kendi içinde kayar:
- * uzun bir listeyi kaydıran kişi kimin profiline baktığını kaybetmez. Kopyala tek kaydın düz
- * metnini panoya yazar (bilete yapıştırılabilsin).
- */
 export function Shell({ icon, title, subtitle, badges, stats, copyText, toolbar, footer, children }) {
   const { t } = useLocale()
   const { onClose, avatar } = useContext(DetailFrameContext)
@@ -43,7 +37,7 @@ export function Shell({ icon, title, subtitle, badges, stats, copyText, toolbar,
         />
         <div className="min-w-0 flex-1">
           <h2 className="truncate text-lg font-semibold leading-tight tracking-tight">{title}</h2>
-          {/* Dizi verilirse her öğe kendi satırında (kişinin giriş adresleri). */}
+          { }
           {[subtitle].flat().filter(Boolean).map((line) => (
             <p key={line} className="mt-0.5 truncate text-xs text-muted-foreground" title={line}>
               {line}
@@ -107,7 +101,6 @@ export function Shell({ icon, title, subtitle, badges, stats, copyText, toolbar,
   )
 }
 
-/** Özetin tek rakamı: `10/10 sayfa`. Payda hep yazılır; birim bir kademe geride. */
 function StatInline({ stat }) {
   const { t, locale } = useLocale()
   return (
@@ -121,7 +114,6 @@ function StatInline({ stat }) {
   )
 }
 
-/** Detay bloğu: küçük büyük harfli başlık + sayaç, serbest gövde (çip, not, liste). */
 export function Block({ title, count, hint, children }) {
   return (
     <InsetGroup plain title={title} count={count} hint={hint}>
@@ -130,7 +122,6 @@ export function Block({ title, count, hint, children }) {
   )
 }
 
-/** Ayraçlı satır listesi (sayfa erişimi gibi): soluk yüzey, 44px+ satırlar. */
 export function RowList({ children }) {
   return (
     <ul className="divide-y divide-border/60 overflow-hidden rounded-2xl bg-muted/40 dark:bg-white/[0.04]">
@@ -139,7 +130,6 @@ export function RowList({ children }) {
   )
 }
 
-/** "Neden bu kadar kişi": kapıyı açan kurala göre kırılım; sıfır kova çizilmez. */
 export function ViaBreakdown({ counts, t }) {
   const parts = ["role", "centers", "admin", "open"]
     .filter((k) => counts[k] > 0)
@@ -148,7 +138,6 @@ export function ViaBreakdown({ counts, t }) {
   return <p className="px-1 text-[0.75rem] leading-relaxed text-muted-foreground">{parts.join(" · ")}</p>
 }
 
-/** Glif efsanesi: şekil renk körü denetçi için ayrışır, anlamını burada yazar. */
 export function Legend({ t, locale }) {
   const items = [
     { via: "role", key: "security.legend.role" },
@@ -172,7 +161,6 @@ export function Legend({ t, locale }) {
   )
 }
 
-/** Kişi çipleri: tıklayınca kişiye gider; dokunmatikte ok kalıcı (hover yok). */
 export function PeopleList({ people, onNavigate, t }) {
   if (people.length === 0) return <Muted text={t("security.detail.nobody")} />
   return (
@@ -205,7 +193,6 @@ export function PeopleList({ people, onNavigate, t }) {
   )
 }
 
-/** Erişimin kaynağı, RENKLE DEĞİL ŞEKİLLE: dolu = rol, yarım = merkez, halka = yönetici, kesik = herkese açık. */
 export function AccessGlyph({ via }) {
   if (via === "none") return <span aria-hidden="true" className="size-2.5 shrink-0 rounded-full border border-foreground/25" />
   if (via === "admin") return <span aria-hidden="true" className="size-2.5 shrink-0 rounded-full border-2 border-brand-via" />
@@ -241,7 +228,6 @@ export function Chip({ children, onClick }) {
   )
 }
 
-/** Satır içi değer plakası (izin dizesi gibi opak değerler). */
 export function ValueChip({ children }) {
   return (
     <span className="inline-block max-w-full rounded-md bg-foreground/[0.06] px-1.5 py-0.5 text-[0.75rem] tabular-nums tracking-[0.015em] text-foreground/85 [font-variant-ligatures:none] [overflow-wrap:anywhere]">

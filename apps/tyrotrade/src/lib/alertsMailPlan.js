@@ -1,11 +1,6 @@
-// Uyarı postasının alıcı ve teslimat planı: saf mantık, ekrandan ve Graph'tan bağımsız.
 
 const same = (a, b) => (a || "").toLowerCase() === (b || "").toLowerCase()
 
-/**
- * Seçili satırların sorumluları (tekil, ada göre) ve sorumlusu olmayan merkezler.
- * `ownersOfCenter(merkez)` → `[{ name, upn }]`.
- */
 export function ownerRecipients(items, ownersOfCenter) {
   const people = new Map()
   const unowned = []
@@ -17,10 +12,6 @@ export function ownerRecipients(items, ownersOfCenter) {
   return { recipients: [...people.values()], unowned }
 }
 
-/**
- * Gönderilecek e-postalar. "one": herkese tek e-posta, bütün satırlar. "separate": her alıcıya ayrı
- * e-posta; sorumlu yalnız kendi merkezlerini görür, sorumlu olmayan alıcı (elle eklenen) hepsini.
- */
 export function planDeliveries({ mode, to, items, ownersOfCenter }) {
   if (mode !== "separate" || to.length < 2) return [{ to, items }]
   return to.map((person) => {

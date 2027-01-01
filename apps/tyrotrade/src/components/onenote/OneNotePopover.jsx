@@ -25,18 +25,11 @@ import { OneNoteNewPage } from "./OneNoteNewPage"
 import { PanelBody, SearchBar } from "./OneNoteParts"
 import { OneNoteReader } from "./OneNoteReader"
 
-/**
- * Çentiğin OneNote paneli (`layout/OneNoteSlot` açar; `Popover` kökü ve düğme orada, bu parça tembel iner): son düzenlenen sayfalar (defter süzgeci, arama), sayfaya basınca uygulama
- * içi okuyucu (düzenle · paylaş), "Yeni sayfa". Veri panel ilk açılınca iner (`useOneNotePages`);
- * izin verilmediyse "Bağlan" düğmesi izni açılır pencereyle ister (giriş duvarı çıkmaz).
- * Okuyucu ve yeni sayfa panelden bağımsız sağ bölmelerdir: açılınca panel kapanır.
- */
 export function OneNotePanel({ side, align, open, onOpenChange }) {
   const { t, locale } = useLocale()
   const { instance, accounts } = useMsal()
   const res = useOneNotePages(open)
   const [notebook, setNotebook] = useState(null)
-  // `query`: kutudaki metin (yüklü notlar anında süzülür); `submitted`: Enter/"Ara" ile bütün notlarda aranan.
   const [query, setQuery] = useState("")
   const [submitted, setSubmitted] = useState("")
   const [reading, setReading] = useState(null)
@@ -45,7 +38,6 @@ export function OneNotePanel({ side, align, open, onOpenChange }) {
   const filter = useMemo(() => titleFilter(submitted), [submitted])
   const searching = filter !== ""
   const found = useOneNotePages(open && searching, filter)
-  // Gösterilen liste: son notlar ya da arama sonuçları.
   const view = searching ? found : res
   const canSearch = titleFilter(query) !== ""
 
@@ -58,7 +50,6 @@ export function OneNotePanel({ side, align, open, onOpenChange }) {
   }, [view.pages, notebook, query, searching])
   const current = notebooks.find((n) => n.id === notebook)
 
-  // Yazmak aramayı bırakır (yüklü notları süzer); Enter/"Ara" bütün notlarda arar.
   const edit = (value) => {
     setQuery(value)
     setSubmitted("")
@@ -99,7 +90,6 @@ export function OneNotePanel({ side, align, open, onOpenChange }) {
       <PopoverContent
           side={side}
           align={align}
-          /* Ölçü tarifi MailPopover.jsx'te yazılı — paneller aynı reçeteyi paylaşır. */
           size="lg"
           className="flex max-h-[min(26rem,calc(100dvh-8rem))] flex-col gap-0 overflow-hidden p-0 sm:max-h-[min(36rem,calc(100dvh-5rem))]"
         >

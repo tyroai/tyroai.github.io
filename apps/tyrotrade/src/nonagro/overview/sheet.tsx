@@ -1,17 +1,12 @@
 import * as React from "react";
 import { Link } from "react-router-dom";
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
-import { vesselRoute } from "@/freight/routes";
 import SparklesIcon from "@hugeicons/core-free-icons/SparklesIcon";
 import type { Insight } from "./model";
 import { Chevron, Icon } from "./parts";
 import { useEoLocale as useLocale } from "./strings";
+import { useVoyageHref } from "./voyageLink";
 
-/**
- * tyroEnergy Overview'daki HER sağ çekmecenin iskeleti ve parçaları. Dönem, ay ve grafik ayrıntısı
- * aynı sırayı izler: başlık (ad, alt satır, sağda eylemler) · isteğe bağlı araç çubuğu · özet paneli ·
- * bölümler. Yeni bir çekmece de buradan kurulur; kendi başlığını ya da özet kutusunu çizmez.
- */
 export function EoSheet({
   open,
   onOpenChange,
@@ -26,11 +21,8 @@ export function EoSheet({
   onOpenChange: (open: boolean) => void;
   title: string;
   subtitle?: string;
-  /** Başlığın sağındaki hap düğmeler (kapatma çarpısının solunda). */
   actions?: React.ReactNode;
-  /** Başlığın altında sabit duran satır (arama, sıralama). */
   toolbar?: React.ReactNode;
-  /** md: liste · lg: geniş liste · xl: çok kolonlu tablo. */
   size?: "md" | "lg" | "xl";
   children: React.ReactNode;
 }) {
@@ -54,15 +46,12 @@ export function EoSheet({
 export interface Kpi {
   label: string;
   value: string;
-  /** İşaret taşıyan rakamda artı yeşil, eksi kırmızı; sayfanın ana rakamı (gerçekleşen) vurgu rengi. */
   tone?: "pos" | "neg" | "accent";
-  /** Rakamın yanındaki küçük not (marj, oran). */
   sub?: string;
 }
 
 const TONE = { pos: "eo-pos", neg: "eo-neg", accent: "eo-accent" } as const;
 
-/** Özet şeridi: çerçevesiz; alanlar arasında kısa, ince ayraç. Pencere ve çekmecede aynı. */
 export function Kpis({ items }: { items: Kpi[] }) {
   return (
     <dl className="eo-kpis" style={{ ["--n" as string]: items.length }}>
@@ -70,7 +59,9 @@ export function Kpis({ items }: { items: Kpi[] }) {
         <div key={k.label}>
           <dt>{k.label}</dt>
           <dd className={k.tone ? TONE[k.tone] : undefined} title={k.value}>
-            {k.value}
+            {
+}
+            <span className="v">{k.value}</span>
             {k.sub && <small>{k.sub}</small>}
           </dd>
         </div>
@@ -79,7 +70,6 @@ export function Kpis({ items }: { items: Kpi[] }) {
   );
 }
 
-/** TYRO notu: dökümün başında, o ekrandaki rakamlardan üretilen bulgu. Pencerede ve çekmecede aynı. */
 export function TyroNote({ insights }: { insights: (Insight | null | undefined)[] }) {
   const { t } = useLocale();
   const list = insights.filter((x): x is Insight => !!x);
@@ -98,10 +88,6 @@ export function TyroNote({ insights }: { insights: (Insight | null | undefined)[
   );
 }
 
-/**
- * Bölüm: başlık, adet ve sağda toplam; altında içerik. `tone` başlığın önündeki işareti seçer ve
- * sayfadaki efsaneyle aynıdır: plan (bütçe, tahmin) taralı nötr, gerçekleşen vurgu rengi.
- */
 export function Section({
   title,
   count,
@@ -129,7 +115,6 @@ export function Section({
   );
 }
 
-/** Proje satırı: kod ve segment, ad, alt bilgi; sağda tutar. Sefer Takibi'ne açılır. */
 export function ProjectRow({
   projectNo,
   segment,
@@ -149,8 +134,9 @@ export function ProjectRow({
   tone?: "pos" | "neg";
   sub?: string;
 }) {
+  const voyageHref = useVoyageHref();
   return (
-    <Link to={vesselRoute(projectNo)} state={{ focusProjectNo: projectNo }} className="eo-rowlink eo-prj">
+    <Link to={voyageHref(projectNo)} className="eo-rowlink eo-prj">
       <div className="eo-sp">
         <span className="eo-sm eo-tags">
           {projectNo}
@@ -169,5 +155,4 @@ export function ProjectRow({
   );
 }
 
-/** Boş, bekleyen ya da hatalı durumun tek satırlık notu. */
 export const Note = ({ children }: { children: React.ReactNode }) => <p className="eo-note" style={{ marginTop: 0 }}>{children}</p>;

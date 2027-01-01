@@ -1,13 +1,6 @@
-/**
- * Canlı K&Z tablosunun Power BI (Fabric) sürümü: ara servisin `emBiRealized` cevabını canlı
- * tablonun satır şekline (`RealizedPLTableData`) çevirir, böylece AYNI `RealizedPLTable` çizer.
- * Rakamlar BI'ın kendi ölçüleri; yüzde canlı tabloyla aynı formülle (gerçekleşen ÷ bütçe).
- * Aya basınca açılan proje kırılımı ayrı istekle gelir (`emBiMonthDetail`, aşağıda); `projectCount` 0.
- */
 import type { RealizedPLMonthDetail, RealizedPLMonthRow, RealizedPLProjectRow, RealizedPLTableData } from "./realizedPLTable";
 import { fyMonthLabelFromKey } from "@/freight/lib/monthLabel";
 
-/** Ara servisin tek ay satırı (`api/lib/emBiRealized.js` › `toMonths`). */
 export interface EmBiMonth {
   monthKey: string;
   projQtyTons: number;
@@ -19,24 +12,49 @@ export interface EmBiMonth {
   realPLUsd: number;
 }
 
+export interface EmBiSegmentMonth extends EmBiMonth {
+  segment: string | null;
+}
+
 export interface EmBiRealized {
   fy: number;
   months: EmBiMonth[];
-  /** Modelin son yenilenme anı (BI'ın kendi damgası), yoksa null. */
+  segments?: EmBiSegmentMonth[];
   etlDate: string | null;
   fetchedAt: string;
 }
 
 const pct = (pl: number, budget: number) => (budget !== 0 ? (pl / budget) * 100 : null);
 const n = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v : 0);
+const MONTH_KEYS = ["projQtyTons", "projRevenueUsd", "projPLUsd", "budgetUsd", "realQtyTons", "realRevenueUsd", "realPLUsd"] as const;
+
+export function emBiSegments(data: EmBiRealized | null): string[] {
+  const names = new Set<string>();
+  for (const r of data?.segments ?? []) if (r.segment) names.add(r.segment);
+  return [...names].sort((a, b) => a.localeCompare(b, "tr"));
+}
+
+function monthsFor(data: EmBiRealized, selected?: ReadonlySet<string>): EmBiMonth[] {
+  if (!selected || selected.size === 0 || !data.segments) return data.months;
+  const byMonth = new Map<string, EmBiMonth>(
+    data.months.map((m) => [m.monthKey, { ...m, ...Object.fromEntries(MONTH_KEYS.map((k) => [k, 0])) }]),
+  );
+  for (const r of data.segments) {
+    if (!r.segment || !selected.has(r.segment)) continue;
+    const acc = byMonth.get(r.monthKey);
+    if (acc) for (const k of MONTH_KEYS) acc[k] += n(r[k]);
+  }
+  return [...byMonth.values()];
+}
 
 export function buildEmBiTable(
   data: EmBiRealized,
   totalLabel: string,
   now: Date = new Date(),
+  selected?: ReadonlySet<string>,
 ): RealizedPLTableData {
   const nowKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
-  const rows: RealizedPLMonthRow[] = data.months.map((m) => {
+  const rows: RealizedPLMonthRow[] = monthsFor(data, selected).map((m) => {
     const row = {
       monthKey: m.monthKey,
       monthLabel: fyMonthLabelFromKey(m.monthKey),
@@ -71,7 +89,6 @@ export function buildEmBiTable(
   return { rows, total };
 }
 
-/** Ara servisin ay ayrıntısındaki tek proje (`api/lib/emBiRealized.js` › `toProjects`). */
 export interface EmBiProject {
   projectNo: string;
   projectName: string;
@@ -91,16 +108,11 @@ export interface EmBiMonthDetailData {
   fetchedAt: string;
 }
 
-/**
- * Ay ayrıntısı → canlı tablonun ay dökümüyle AYNI şekil (`RealizedPLMonthDetail`), böylece aynı
- * paneller çizer. Tahmin listesi tahmini rakamı olan, gerçekleşen listesi gerçekleşeni olan
- * projeler; bütçe yuvası canlı dökümün kuralıyla (tahminde ayın bütçesi, gerçekleşende kendi K&Z'si).
- * Ayın bütçesi tablonun kendi satırından gelir — BI'da proje düzeyinde bütçe yok.
- */
 export function buildEmBiMonthDetail(
   data: EmBiMonthDetailData,
   monthLabel: string,
   monthBudgetUsd: number,
+  selected?: ReadonlySet<string>,
 ): RealizedPLMonthDetail {
   const base = (p: EmBiProject) => ({
     projectNo: p.projectNo,
@@ -111,6 +123,7 @@ export function buildEmBiMonthDetail(
   const projected: RealizedPLProjectRow[] = [];
   const realized: RealizedPLProjectRow[] = [];
   for (const p of data.projects) {
+    if (selected && selected.size > 0 && !(p.segment && selected.has(p.segment))) continue;
     if (n(p.projQtyTons) || n(p.projRevenueUsd) || n(p.projPLUsd)) {
       projected.push({ ...base(p), qtyTons: n(p.projQtyTons), revenueUsd: n(p.projRevenueUsd), plUsd: n(p.projPLUsd), budgetUsd: monthBudgetUsd });
     }

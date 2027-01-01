@@ -1,7 +1,6 @@
 import { formatDate } from "@/freight/lib/format"
 import { lastYearGaps, tableHasMissing } from "./cropData"
 
-/** Eyalet tablosunun dipnotları: Kondisyon'un sabit eksikleri ayrı anlatılır, "—" notu yalnız gerçek eksikte. */
 export function stateNotes(table, condition, t) {
   return [
     condition ? t("cbot.cropProgress.note.stateCondition") : null,
@@ -9,7 +8,12 @@ export function stateNotes(table, condition, t) {
   ].filter(Boolean)
 }
 
-/** Grafikte geçen yıl çizgisi kesikse nedeni: o haftalarda rapor yayınlanmamış. Boşluk yoksa not yok. */
+const BREAK_DAYS = 10
+
+export function seasonBreakNote(age, released, t) {
+  return age != null && age > BREAK_DAYS ? t("cbot.cropProgress.note.seasonBreak", { date: formatDate(released) }) : null
+}
+
 export function gapNote(season, year, t) {
   const gaps = lastYearGaps(season, year)
   if (!gaps.length) return null

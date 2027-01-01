@@ -14,18 +14,6 @@ import { useLocale } from "@/hooks/useLocale"
 import { cn } from "@/lib/utils"
 import { Group, Row, StatusChip } from "./rows"
 
-/**
- * Erişim — "Yetkilerim"in tyro diliyle hâli: önce cevap (üç sayı), sonra sayfalar, roller ve
- * maliyet merkezi kapsamı satır satır; en altta teşhis açılırı (ham UPN + kopyalanabilir döküm).
- *
- * Panelin var olma sebebi aynı: sistemin sessizce yanlış davranabileceği tek yer kimlik
- * eşleşmesi ve onu yalnız kişinin kendi oturumu doğrular. Kopyala DÜZ METİN üretir — ekran
- * görüntüsünde bir `l`/`I` karışıklığı ya da eksik harf (`cenk.sayi`) fark edilmez.
- *
- * Sahip olunMAYAN sayfalar da listelenir (soluk): yalnız açık olanlar "Sabit Giderler diye bir
- * sayfa var mı?" sorusunu cevapsız bırakırdı. Sefer Takibi'nin düzenleme izni ayrı satır değil,
- * o satırın SEVİYESİ.
- */
 const PAGE_ROWS = [
   {
     id: "em-overview",
@@ -49,7 +37,6 @@ const PAGE_ROWS = [
   { id: "data", labelKey: "nav.data", icon: ClipboardIcon, view: PERMISSIONS.DATA_VIEW },
 ]
 
-// Sayfa satırlarının kapsamadığı izinler (bugün boş): sözlük büyürse kaybolmasın.
 const COVERED = new Set(PAGE_ROWS.flatMap((r) => [r.view, r.edit]).filter(Boolean))
 const EXTRA_PERMISSIONS = ALL_PERMISSIONS.filter((p) => !COVERED.has(p))
 
@@ -64,7 +51,6 @@ const LEVEL_KEY = {
   none: "profile.pages.noAccess",
 }
 
-/** Ekrandakinin düz metni — Teams'e yapıştırılır, UPN harf harf okunur. */
 function asPlainText(profile, t) {
   const pages = PAGE_ROWS.map((row) => {
     const level = levelOf(profile, row)
@@ -113,7 +99,6 @@ export function AccessSection() {
       setCopied(true)
       window.setTimeout(() => setCopied(false), 2000)
     } catch {
-      // Pano izni yoksa sessiz: döküm ekranda okunur durumda.
     }
   }
 
@@ -125,7 +110,7 @@ export function AccessSection() {
 
   return (
     <div className="space-y-8">
-      {/* Önce cevap (Google Hesabım'ın durum özeti): üç sayı, tek bakış. */}
+      { }
       <div className="space-y-2">
         <div className="grid grid-cols-3 divide-x divide-border/60 rounded-2xl bg-muted/40 py-3 rtl:divide-x-reverse dark:bg-white/[0.04]">
           {summary.map((s) => (
@@ -135,7 +120,7 @@ export function AccessSection() {
             </div>
           ))}
         </div>
-        {/* Rolü olmayan yöneticide not Roller grubunda yazıyor; ikinci kez yazılmaz. */}
+        { }
         {profile.isAdmin && profile.roles.length > 0 ? (
           <p className="px-1 text-xs leading-relaxed text-muted-foreground">
             {t("access.my.admin")}
@@ -171,8 +156,8 @@ export function AccessSection() {
         })}
       </Group>
 
-      {/* Roller politikadaki ham kimlikleriyle: çevrilmiş bir ad, politikayı düzenleyen kişinin
-          aradığı satırla eşleşmezdi. Ne yaptıklarını yukarıdaki sayfa listesi söylüyor. */}
+      {
+}
       <Group label={t("profile.roles")} footer={t("profile.roles.hint")}>
         {profile.roles.length === 0 ? (
           <Row label={profile.isAdmin ? t("access.my.admin") : t("profile.roles.empty")} />
@@ -183,8 +168,8 @@ export function AccessSection() {
         )}
       </Group>
 
-      {/* Maliyet merkezi kapsamı YALNIZ Sabit Giderler'in satır süzgeci. Payda burada dürüst:
-          "1 / 36" kullanıcıya raporun tamamını görmediğini söyler. */}
+      {
+}
       <Group label={t("access.my.costCenters")}>
         <Row label={`${scopeCount} / ${total} ${t("profile.scope.unit")}`}>
           {allCenters ? <StatusChip tone="success">{t("access.my.allCenters")}</StatusChip> : null}

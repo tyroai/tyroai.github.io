@@ -2,11 +2,6 @@ import { Delta } from "./Delta"
 import { Meter } from "./Meter"
 import { Term } from "./Term"
 
-/**
- * Pay listesi (Orelic "Model Usage"): her satırda ad, değişim hapı, değer, tik ölçer ve alt açıklama.
- * `rows`: [{ key, label, share (0–100), text, sub?, delta?, deltaDir?, term? }]. `term` adı ipucuyla açıklar.
- * Ölçer ekran okuyucuya `meter` olarak okunur.
- */
 export function Breakdown({ rows }) {
   return (
     <ul className="cbot-breakdown">

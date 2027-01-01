@@ -6,11 +6,10 @@ import { useLocale } from "@/hooks/useLocale"
 import { METRIC_TERM } from "./salesTableModel"
 import "./exportSales.css"
 
-/** Bu hafta / geçen hafta / geçen yıl tablosu; hücreler `salesTableModel.js`ten hazır gelir. */
 export function SalesTable({ columns, groups }) {
   const { t } = useLocale()
   return (
-    <Table>
+    <Table className="cbot-fit">
       <caption className="sr-only">{t("cbot.exportSales.title.table")}</caption>
       <TableHeader>
         <TableRow>

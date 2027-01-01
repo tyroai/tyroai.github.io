@@ -12,7 +12,6 @@ export const METRIC_KEY = {
   nextOutstanding: "cbot.exportSales.metric.outstanding",
 }
 
-/** Gösterge → terim ipucu kimliği (`cbot.term.<id>`); gelecek yılın satırları aynı açıklamayı taşır. */
 export const METRIC_TERM = {
   netSales: "salesNetSales",
   exports: "salesExports",
@@ -25,7 +24,6 @@ export const METRIC_TERM = {
 const GROUP_KEY = { current: "cbot.exportSales.group.current", next: "cbot.exportSales.group.next" }
 const GROUP_TERM = { current: "salesMy", next: "salesNewCrop" }
 
-/** Tablo başlıkları; tarihli olanlar ekranda ikinci satırda tarihini, jargonlu olanlar `term` kimliğini taşır. */
 export function salesColumns(snapshot, t) {
   return [
     { key: "metric", label: t("cbot.exportSales.col.metric") },
@@ -34,12 +32,15 @@ export function salesColumns(snapshot, t) {
     { key: "lastYear", label: t("cbot.exportSales.col.lastYear"), date: snapshot.lastYearDate },
     { key: "vsWeek", label: t("cbot.exportSales.col.vsWeek") },
     { key: "vsYear", label: t("cbot.exportSales.col.vsYear") },
-    { key: "avg3", label: t("cbot.exportSales.col.avg3"), term: "salesAvg" },
     { key: "avg5", label: t("cbot.exportSales.col.avg5"), term: "salesAvg" },
+    { key: "avg10", label: t("cbot.exportSales.col.avg10", { n: histYears(snapshot) }), term: "salesRange" },
+    { key: "min10", label: t("cbot.exportSales.col.min10", { n: histYears(snapshot) }), term: "salesRange" },
+    { key: "max10", label: t("cbot.exportSales.col.max10", { n: histYears(snapshot) }), term: "salesRange" },
   ]
 }
 
-/** Ekran ve PNG aynı hücreleri kullanır: iki yüzeyin rakamı ayrışmasın. Satır: `{ id, cells }`. */
+export const histYears = (snapshot) => Math.max(0, ...(snapshot.metrics ?? []).map((m) => m.hist?.n ?? 0))
+
 export function salesGroups(snapshot, t) {
   const pct = (v) => fmtPct(v, t, "cbot.exportSales.pct")
   return ["current", "next"].map((group) => ({
@@ -57,14 +58,15 @@ export function salesGroups(snapshot, t) {
           fmtVol(m.lastYear),
           pct(pctChange(m.now, m.previous)),
           pct(pctChange(m.now, m.lastYear)),
-          fmtVol(m.avg3),
           fmtVol(m.avg5),
+          fmtVol(m.hist.avg),
+          fmtVol(m.hist.min),
+          fmtVol(m.hist.max),
         ],
       })),
   }))
 }
 
-/** PNG tablosu: grup başlığı satırın önüne eklenir (kanvasta birleşik hücre yok). */
 export function salesPngTable(columns, groups) {
   return {
     columns: columns.map((c, i) => ({ label: c.label, align: i ? "right" : undefined })),

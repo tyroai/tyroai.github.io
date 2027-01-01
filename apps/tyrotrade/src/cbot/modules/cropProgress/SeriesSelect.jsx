@@ -1,7 +1,6 @@
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { useFmt } from "./useFmt"
 
-/** Aşama (buğdayda ürün · aşama) seçici; boyu `skin.css`ten gelir. `Field` içinde kullanılır. */
 export function SeriesSelect({ items, value, onChange, withCrop, label }) {
   const { series } = useFmt()
   return (

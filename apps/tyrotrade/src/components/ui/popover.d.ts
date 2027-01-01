@@ -6,7 +6,6 @@ export declare function PopoverAnchor(props: { asChild?: boolean; children?: Rea
 export declare function PopoverContent(
   props: {
     align?: "start" | "center" | "end"
-    /** Genişlik ailesi: sm 18rem · md 23rem · lg 31rem (docs/design-system.md → Katmanlar). */
     size?: "sm" | "md" | "lg"
     side?: "top" | "right" | "bottom" | "left"
     sideOffset?: number

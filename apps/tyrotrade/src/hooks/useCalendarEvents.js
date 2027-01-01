@@ -3,13 +3,8 @@ import { useMsal } from "@azure/msal-react"
 import { isMsalConfigured } from "@/lib/msal"
 import { graphGet, STATUS, browserTimeZone, parseGraphDateTime } from "@/lib/graph"
 
-// Kept in memory, not localStorage: meeting subjects are other people's
-// business on a possibly shared browser, and an in-memory cache also avoids
-// the storage-registry obligation every `tyrotrade-*` key carries.
 const cache = new Map()
 
-// Takvimi değiştiren bir iş (davete yanıt) sonrası header, çentik ve panel aynı anda yeniden
-// okusun diye: önbellek boşalır, açık her kanca tazelenir.
 const listeners = new Set()
 export function calendarChanged() {
   cache.clear()
@@ -21,9 +16,6 @@ export function clearCalendarCache() {
   cache.clear()
 }
 
-// calendarView, not /me/events: only calendarView expands a recurring series
-// into its individual occurrences. /me/events would return one seriesMaster
-// and a recurrence pattern for us to expand by hand.
 const SELECT = [
   "id",
   "subject",
@@ -38,48 +30,28 @@ const SELECT = [
   "onlineMeetingProvider",
   "onlineMeeting",
   "webLink",
-  // For the Outlook-style detail card: my own RSVP state ("Yanıtlamadınız" +
-  // LCV), and the body's first lines under the divider.
   "responseStatus",
   "bodyPreview",
 ].join(",")
 
-/** Sabit referans: varsayılan `[]` her render'da yeni dizi olurdu. */
 const EMPTY_PEOPLE = []
 
 function rangeKey(accountId, start, end, people) {
-  // Kişiler anahtarın PARÇASI: aynı aralık için farklı kişi kümesi farklı
-  // sonuçtur ve tek anahtar paylaşsalardı biri diğerinin verisini gösterirdi.
   const who = people.map((p) => p.address.toLowerCase()).sort().join(",")
   return `${accountId}::${start.toISOString()}::${end.toISOString()}::${who}`
 }
 
-/**
- * Events between two dates for the signed-in user.
- *
- * Fetches on mount rather than on open: the header trigger shows today's
- * meeting count, and a badge that only appears once you open the panel tells
- * you nothing. `enabled` remains for callers that don't need that.
- *
- * Both bounds are sent as UTC instants (toISOString), which carry an explicit
- * offset — Graph interprets a bound WITHOUT one as UTC, so a bare local-looking
- * timestamp would silently shift the window by the local offset and drop early
- * morning events.
- */
 
 export function useCalendarEvents(start, end, enabled = true, people = EMPTY_PEOPLE) {
   const { instance, accounts } = useMsal()
   const account = accounts[0]
   const [state, setState] = useState({ status: "loading", events: [] })
-  // Bump to force a refetch past the TTL (manual refresh, window focus).
   const [nonce, setNonce] = useState(0)
   const seq = useRef(0)
 
   const startIso = start?.toISOString()
   const endIso = end?.toISOString()
 
-  // Derived, not stored: "no session" is a fact about the current render, and
-  // writing it into state from an effect just causes an extra render pass.
   const signedIn = isMsalConfigured && Boolean(account)
 
   useEffect(() => {
@@ -87,11 +59,6 @@ export function useCalendarEvents(start, end, enabled = true, people = EMPTY_PEO
     const key = rangeKey(account.homeAccountId, new Date(startIso), new Date(endIso), people)
     const hit = cache.get(key)
     if (hit && Date.now() - hit.at < TTL_MS && nonce === hit.nonce) {
-      // Hydrating from the module cache, which is an external mutable store —
-      // reading it during render would be an impure read, and the alternative
-      // (useSyncExternalStore) is heavy for a two-minute TTL. Same exemption
-      // useIsInGroup takes for its membership cache.
-      // eslint-disable-next-line react-hooks/set-state-in-effect
       setState(hit.value)
       return
     }
@@ -106,10 +73,6 @@ export function useCalendarEvents(start, end, enabled = true, people = EMPTY_PEO
         $select: SELECT,
         $top: "100",
       })
-      // Kendi takvimi + paylaşılmış takvimler AYNI ANDA. Başkasının takvimi
-      // `/users/{upn}/calendarView` ile okunur ve `Calendars.Read.Shared`
-      // ister; `Calendars.Read` orada 403 döner. Sıralı çekmek panelin
-      // açılışını kişi sayısı kadar geciktirirdi.
       const sources = [
         { person: null, path: `/me/calendarView?${params.toString()}`, scopes: ["Calendars.Read"] },
         ...people.map((p) => ({
@@ -123,7 +86,6 @@ export function useCalendarEvents(start, end, enabled = true, people = EMPTY_PEO
           graphGet(instance, account, {
             path: src.path,
             scopes: src.scopes,
-            // Ask for our own zone so `dateTime` comes back as local wall-clock.
             headers: { Prefer: `outlook.timezone="${browserTimeZone()}"` },
           }).then((res) => ({ ...src, res })),
         ),
@@ -134,16 +96,9 @@ export function useCalendarEvents(start, end, enabled = true, people = EMPTY_PEO
       if (mine.res.status !== STATUS.ready) {
         const value = { status: mine.res.status, events: [], error: mine.res.error, unreachable: [] }
         setState(value)
-        // Never cache a denial: an admin granting consent later must take
-        // effect on the next open, not after a page reload.
         return
       }
 
-      // Bir kişinin takvimi okunamazsa PANEL ÇÖKMEZ: kendi etkinliklerin ve
-      // okunabilen diğerleri gelir, okunamayan kişi ayrıca bildirilir.
-      // "Paylaşmamış" ile "iznimiz yok" farklı şeyler ama ikisi de 403 döner;
-      // kullanıcıya kimin görünmediğini söylemek, sessizce eksik göstermekten
-      // dürüst.
       const unreachable = results
         .slice(1)
         .filter((r) => r.res.status !== STATUS.ready)
@@ -156,8 +111,6 @@ export function useCalendarEvents(start, end, enabled = true, people = EMPTY_PEO
         .filter((e) => !e.isCancelled)
         .map((e) => ({
           id: e.id,
-          // Kimin takviminden geldiği. `null` = kendi takvimin; paneldeki
-          // ayrım buna bakıyor.
           owner: e.__owner ?? null,
           subject: e.subject?.trim() || "",
           start: parseGraphDateTime(e.start),
@@ -168,11 +121,7 @@ export function useCalendarEvents(start, end, enabled = true, people = EMPTY_PEO
           onlineMeetingProvider: e.onlineMeetingProvider ?? null,
           joinUrl: e.onlineMeeting?.joinUrl ?? null,
           organizer: e.organizer?.emailAddress?.name ?? "",
-          // The address is what the Teams chat deeplink and the photo fetch
-          // key on; the display name alone can't reach either.
           organizerAddress: e.organizer?.emailAddress?.address ?? "",
-          // My own copy's RSVP state: organizer | accepted |
-          // tentativelyAccepted | declined | notResponded | none.
           myResponse: e.responseStatus?.response ?? "none",
           bodyPreview: (e.bodyPreview ?? "").trim(),
           attendees: (e.attendees ?? [])
@@ -186,7 +135,6 @@ export function useCalendarEvents(start, end, enabled = true, people = EMPTY_PEO
           webLink: e.webLink ?? null,
         }))
         .filter((e) => e.start && e.end)
-        // Server ordering isn't guaranteed for calendarView, so sort here.
         .sort((a, b) => a.start - b.start)
 
       const value = { status: STATUS.ready, events, unreachable }
@@ -208,13 +156,6 @@ export function useCalendarEvents(start, end, enabled = true, people = EMPTY_PEO
   return { ...state, refresh }
 }
 
-/**
- * Groups events into day buckets, repeating an event on every day it covers.
- *
- * All-day events are midnight-to-midnight with an EXCLUSIVE end — a one-day
- * event ends at 00:00 the next morning — so the last covered day is stepped
- * back, otherwise every all-day event would also appear on the day after it.
- */
 export function groupEventsByDay(events, fromDay, dayCount) {
   const buckets = []
   for (let i = 0; i < dayCount; i++) {
@@ -236,7 +177,6 @@ export function groupEventsByDay(events, fromDay, dayCount) {
   return buckets
 }
 
-/** Day keys (yyyy-mm-dd) that carry at least one event — for the month dots. */
 export function daysWithEvents(events) {
   const set = new Set()
   for (const event of events) {

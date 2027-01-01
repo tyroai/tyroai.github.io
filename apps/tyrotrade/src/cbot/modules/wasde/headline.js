@@ -3,12 +3,6 @@ import { entriesOf, groupsFor, periodsAt, priorPeriod } from "./model"
 
 const HISTORY = 8
 
-/**
- * Dashboard özeti: ABD (yerel birim) bilançosundan bir kalem — son yayındaki en yeni pazarlama
- * yılı — ve önceki yayına göre değişimi. Önceki yayında o yıl yoksa değişim `null` ("—"), 0 değil.
- * `history`: SEÇİLİ pazarlama yılının son raporlardaki tahmini ({ value, date }, eskiden yeniye); kartın altındaki
- * "önceki yayına göre" farkıyla aynı hikâyeyi anlatır.
- */
 export function figureOf(index, product, id) {
   const group = groupsFor(index, product).find((g) => g.id === "United States|domestic")
   const entry = group && entriesOf(group, product).find((e) => e.id === id)
@@ -27,7 +21,6 @@ export function figureOf(index, product, id) {
     decimals: entry.decimals,
     change: diff(value, previous, entry.decimals),
     date: index.dates[i],
-    // Tooltip için: önceki yayındaki değer ve tarihi, geçen sezonun aynı yayındaki değeri.
     previous,
     previousDate: i > 0 ? index.dates[i - 1] : null,
     lastPeriod,
@@ -39,5 +32,4 @@ export function figureOf(index, product, id) {
   }
 }
 
-/** ABD sonuç stoku: Dashboard'un ana WASDE göstergesi. */
 export const endingStocksOf = (index, product) => figureOf(index, product, "ending")

@@ -6,39 +6,9 @@ import { usePalette } from "@/hooks/usePalette"
 import { DEFAULT_ORB_STYLE, ORB_STYLES, writeOrbStyle } from "@/lib/orbStyle"
 import { cn } from "@/lib/utils"
 
-/**
- * Tercihler → "Orb görünümü": iki seçenek, CANLI önizlemeyle.
- *
- * ⚠️ **ÖNİZLEME GERÇEK KÜREDİR, resmi değil** — `WhatsNewCardPicker`ın kararının
- * aynısı. Her seçenek kendi bileşenini seçili paletle çiziyor, yani kullanıcının
- * seçtiği şey tam olarak login/dashboard/sohbette göreceği şey. İkinci bir
- * "küçük resim" zamanla küreden ayrışırdı.
- *
- * ⚠️ **KÖK `<button>` DEĞİL — İÇ İÇE DÜĞME GEÇERSİZ HTML.** `PastelVoiceOrb`un
- * KÖKÜ her zaman bir `<button>`, yani seçeneği bir `<button>` ile sarmak
- * doğrudan `<button> cannot contain a nested <button>` üretiyordu (tarayıcı
- * konsolunda ölçüldü, React uyarısı). `inert` bunu ÇÖZMEZ: etkileşimi kapatır,
- * İÇ İÇELİĞİ değil.
- *
- * Çare bu depoda `MiniCard.jsx`te kullanılan GERİLMİŞ KAPLAMA deseni: kök bir
- * `div`, seçimi yapan düğme `absolute inset-0` ile kartın tamamını kaplıyor ve
- * adını `sr-only` metin veriyor; önizleme onun ALTINDA, `inert` +
- * `pointer-events-none` ile hem etkileşimsiz hem erişilebilirlik ağacının
- * dışında. Kaplama DOM'da önizlemeden SONRA gelmek zorunda, yoksa altta kalır.
- *
- * ⚠️ **ÖNİZLEMENİN DURUMU `idle`, YÜZEY VARSAYILANI DEĞİL.** Burada gösterilen
- * şey KİMLİK, bir ekranın anlık hâli değil; maskotu `orbiting` çizmek küreyle
- * yan yana "biri dönüyor, öteki durgun" diye okunurdu.
- *
- * ⚠️ **ÇERÇEVE YÜKSEKLİĞİ SABİT VE ÖLÇÜLÜ.** İki bileşenin kutusu farklı
- * (`PastelVoiceOrb` `size × 1,78`, maskot `size ÷ 0,777 × 1,068`), yani kendi
- * boylarına bırakılsalar hücreler eşitsiz olurdu. Küre 88px çapla çiziliyor →
- * kutusu 157px; maskotun kutusu 121px. Çerçeve ikisinin BÜYÜĞÜ + nefes.
- */
 const MascotOrb = lazy(() => import("@/components/brand/mascot/MascotOrb"))
 
 const PREVIEW_SIZE = 88
-/** `PastelVoiceOrb`un kutusu = çap × 1,78 (bkz. `wrapperSize`). */
 const FRAME_H = Math.round(PREVIEW_SIZE * 1.78)
 
 export function OrbStylePicker() {
@@ -97,13 +67,6 @@ export function OrbStylePicker() {
               <span
                 className={cn(
                   "text-[0.8125rem]",
-                  // ⚠️ SEÇİLİ ETİKET MARKA MÜREKKEBİNDE DEĞİL. `text-brand-deep`
-                  // (açık) ve `text-brand` (koyu) marka zemininin üstünde
-                  // PALETE GÖRE düşüyor — ölçüldü: Sunset açık temada 4,2,
-                  // Fiesta koyu temada 3,8. Seçili olduğunu zaten kenarlık,
-                  // zemin, `aria-checked` ve kalınlık söylüyor; renk buna
-                  // dördüncü kez gerek duymuyor ve 17 paletin hepsinde
-                  // güvenli olmak zorunda.
                   selected ? "font-semibold text-foreground" : "font-medium text-foreground/80",
                 )}
               >
@@ -116,8 +79,8 @@ export function OrbStylePicker() {
               )}
             </div>
 
-            {/* Gerilmiş kaplama: kartın tamamı tıklanabilir, tek sekme durağı.
-                DOM'da önizlemeden SONRA gelmek zorunda, yoksa altta kalır. */}
+            {
+}
             <button
               type="button"
               role="radio"

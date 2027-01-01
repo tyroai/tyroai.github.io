@@ -20,12 +20,10 @@ import { buildVoyages, isoDay, rank } from "./model";
 
 const NO_PROJECTS: Project[] = [];
 
-/** Maruziyeti izlenen trader: demuraj, detention ve ödeme bekleyen kartları yalnız onu kapsar. */
 function tracked(p: Project): boolean {
   return p.traderNo === DEMURRAGE_TRADER || p.mainTraderNo === DEMURRAGE_TRADER;
 }
 
-/** "Bugün" dakikada bir ilerler; sayfa gece yarısını geçerse ETA ve bekleme günleri tazelenir. */
 function useNow(): Date {
   const [now, setNow] = React.useState(() => new Date());
   React.useEffect(() => {
@@ -37,12 +35,7 @@ function useNow(): Date {
 
 export type ExposureState = "ready" | "loading" | "error";
 
-/**
- * tyroEnergy Vessel Ops'un verisi. Sefer kümesi Sefer Takibi'yle aynı yoldan gelir: ayna →
- * segment kapsamı → süzgeç (varsayılan açık seferler). Maruziyet E.M Bakış'ın toplu kaynaklarından
- * (ödeme bekleyen, demuraj, detention) sefer başına birleştirilir; sayfa açık kaldıkça tazelenir.
- */
-export function useVesselOps() {
+export function useVesselOps(restore?: (fallback: ProjectFilterState) => ProjectFilterState) {
   const { projects: allProjects, isEmpty } = useProjects();
   const access = useAccess();
   const scoped = React.useMemo(() => scopeProjectsBySegment(allProjects, access) as Project[], [allProjects, access]);
@@ -50,11 +43,13 @@ export function useVesselOps() {
   const today = isoDay(now);
   const live = useVesselsLive();
 
-  const [filters, setFilters] = React.useState<ProjectFilterState>(() => ({
-    ...makeEmptyFilters({ includeWithoutShipPlan: true, period: "all" }),
-    voyageStatuses: new Set<string>(VESSEL_OPS_DEFAULT_STATUSES),
-  }));
-  // Veri bağlı değilken (`useVesselsLive`) ekran boş sefer kümesiyle kurulur; seçiciler aynı.
+  const [filters, setFilters] = React.useState<ProjectFilterState>(() => {
+    const fallback = {
+      ...makeEmptyFilters({ includeWithoutShipPlan: true, period: "all" }),
+      voyageStatuses: new Set<string>(VESSEL_OPS_DEFAULT_STATUSES),
+    };
+    return restore ? restore(fallback) : fallback;
+  });
   const source = live ? scoped : NO_PROJECTS;
   const filtered = React.useMemo(() => applyProjectFilter(source, filters, now), [source, filters, now]);
   const segmentOptions = React.useMemo(
@@ -91,10 +86,8 @@ export function useVesselOps() {
   const segments = React.useMemo(() => new Set(voyages.map((v) => v.segment).filter(Boolean)).size, [voyages]);
 
   return {
-    // Boş ayna "veri yenile" ekranı ister; veri bağlı değilken ekran yine kendi biçimiyle görünür.
     isEmpty: live && isEmpty,
     blank: !live,
-    // Kişiye segment atanmamış: liste süzgeçten değil yetkiden boş ("soramadık ≠ veri yok").
     noScope: access.vesselSegments !== "all" && access.vesselSegments.size === 0,
     scoped,
     filters,
@@ -106,8 +99,6 @@ export function useVesselOps() {
     today,
     now,
     exposureState,
-    // Sürmekte olan hesap ikinci kez başlatılmaz: çark artık ayna bitince duruyor ve Yenile'ye
-    // yeniden basılabiliyor.
     refreshExposure: () => {
       if (!demurrage.isFetching) demurrage.refresh();
       if (!detention.billedFetching) detention.refresh();

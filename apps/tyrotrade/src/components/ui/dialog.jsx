@@ -50,7 +50,6 @@ function DialogOverlay({
   );
 }
 
-// Genişlik ailesi (docs/design-system.md → Katmanlar); elle max-w yazılmaz.
 const DIALOG_SIZES = {
   sm: "sm:max-w-sm",
   md: "sm:max-w-lg",
@@ -59,8 +58,6 @@ const DIALOG_SIZES = {
   full: "h-[min(92dvh,56rem)] w-[min(78rem,calc(100vw-2rem))] max-w-none sm:max-w-none",
 };
 
-// Telefonda büyük pencere tam ekran açılır (yerel uygulama gibi): kenar boşluğu ve köşe yok,
-// gövde kendi içinde kayar. Köşe ve giriş hareketi surfaces.css'te `data-size`a bağlı.
 const PHONE_FULL =
   "max-sm:inset-0 max-sm:h-dvh max-sm:max-h-dvh max-sm:w-full max-sm:max-w-none max-sm:translate-x-0 max-sm:translate-y-0 max-sm:pt-[max(env(safe-area-inset-top),1.25rem)]"
 const FULL_ON_PHONE = new Set(["lg", "xl", "full"])
@@ -73,7 +70,6 @@ function DialogContent({
   overlayClassName = "",
   ...props
 }) {
-  // Sağlayıcı dışında da çizilebilir (açılış ekranı); o zaman İngilizce kalır.
   const t = React.useContext(LocaleContext)?.t ?? (() => "Close")
   return (
     <DialogPortal>
@@ -83,24 +79,10 @@ function DialogContent({
         data-size={size}
         className={cn(
           "fixed top-1/2 left-1/2 z-50 grid w-full max-w-[calc(100%-1.5rem)] -translate-x-1/2 -translate-y-1/2 gap-4 bg-popover p-5 text-xs/relaxed text-popover-foreground outline-none",
-          // Keep the dialog within the viewport on mobile and let its body
-          // scroll when the keyboard opens, so the footer (Save / Cancel)
-          // stays reachable. pb-safe pushes the bottom padding past the
-          // home indicator.
           "max-h-[calc(100dvh-1rem)] overflow-y-auto overscroll-contain pb-[max(env(safe-area-inset-bottom),1.25rem)] sm:max-h-[85vh] sm:pb-5",
           DIALOG_SIZES[size] ?? DIALOG_SIZES.sm,
           FULL_ON_PHONE.has(size) && PHONE_FULL,
-          // Başlık kapatma çarpısının altına girmez (alt satır çarpıyla çakışıyordu).
           showCloseButton && "[&>[data-slot=dialog-header]]:pe-10 max-sm:[&>[data-slot=dialog-header]]:pe-12",
-          // `[&>*]:min-w-0`: bu kutu bir GRID ve grid öğeleri `min-width: auto`
-          // taşır — yani bir çocuk, içeriğinin min-content genişliğinin altına
-          // İNEMEZ. `truncate` (nowrap) taşıyan bir metin min-content'i tüm
-          // metnin genişliği yapıyor ve kolon kutuyu içeriden şişiriyor:
-          // ölçüldü (2026-08-19), 525px'lik bir diyalogda içerik 670px'e
-          // çıkıyor, sağdaki düğmeler 101px dışarıda kalıyor ve kapatma çarpısı
-          // erişilemez oluyordu. `min-width: 0` çocukların küçülmesine izin
-          // verir; kırpma yeniden çalışır. Tek diyalogda değil burada
-          // düzeltiliyor, çünkü tuzak `grid`in kendisinde.
           "[&>*]:min-w-0",
           className
         )}

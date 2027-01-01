@@ -6,11 +6,6 @@ import { formatNumber, formatCurrency } from "@/freight/lib/format";
 import { vesselRoute } from "@/freight/routes";
 import type { RealizedPLProjectRow } from "@/freight/lib/selectors/realizedPLTable";
 
-/* Bölüm tonları. Tahmini marka paletine biner (`grad`, markanın kendi
- * durakları — hangi palet açıksa başlık şeridi onun kimliğini taşır);
- * Gerçekleşen yeşil kalır ki iki bölüm her palette birbirinden ayrılsın.
- * Gerçekleşen rampası tema tokenlarına değil beyaz/siyaha karışır: koyu
- * temada derin ucu derin kalsın, başlıktaki beyaz yazı okunsun. */
 export const EST = {
   solid: "var(--series-projected)",
   grad: "linear-gradient(90deg, var(--accent-grad-1) 0%, var(--accent-grad-2) 60%, var(--accent-grad-3) 100%)",
@@ -23,7 +18,6 @@ export const REAL = {
   band: "color-mix(in oklab, var(--series-realized) 8%, transparent)",
   border: "color-mix(in oklab, var(--series-realized) 22%, transparent)",
 };
-/* İşaretli para: success/destructive değil, P&L tokenları. */
 export const POS = "var(--pl-pos)";
 export const NEG = "var(--pl-neg)";
 export const NEUTRAL = "var(--pl-neutral)";
@@ -44,16 +38,6 @@ export function sumRows(rows: RealizedPLProjectRow[]) {
 }
 
 
-/**
- * Bir ayın PROJE kırılımı: Tahmini ve Gerçekleşen bölümleri, her proje
- * okunaklı iki satırlık bir kart olarak.
- *
- * ⚠️ KENDİ DOSYASINDA, çünkü İKİ yüzey birden kullanıyor: fatura tarihli
- * tablonun ay panelinde (`RealizedPLDetailSheet`) ve BI sürümünün
- * panelindeki "Proje kırılımı" sekmesinde (`PowerBIPLDetailSheet`).
- * Kopyalansaydı iki panel zamanla ayrışır ve aynı ay iki farklı proje
- * listesi gösterirdi.
- */
 export function PLProjectSections({
   projected,
   realized,
@@ -61,7 +45,6 @@ export function PLProjectSections({
 }: {
   projected: RealizedPLProjectRow[];
   realized: RealizedPLProjectRow[];
-  /** Satıra basınca paneli kapatmak çağıranın işi. */
   onNavigate: () => void;
 }) {
   const { t } = useLocale();
@@ -86,7 +69,6 @@ export function PLProjectSections({
   );
 }
 
-/* ─────────── Building blocks ─────────── */
 
 export function SummaryStat({
   label,
@@ -135,7 +117,7 @@ function Section({
       className="rounded-2xl overflow-hidden border"
       style={{ borderColor: tone.border }}
     >
-      {/* Band header — brand-gradient strip (logo identity), white text */}
+      { }
       <div
         className="flex items-center justify-between gap-2 px-3.5 py-2.5 text-white"
         style={{ background: tone.grad }}
@@ -156,9 +138,9 @@ function Section({
           {usd(totals.pl)}
         </span>
       </div>
-      {/* Rows */}
+      { }
       <div className="divide-y divide-border/40">{children}</div>
-      {/* Footer totals */}
+      { }
       <div className="flex items-center justify-between gap-3 px-3.5 py-2 bg-foreground/[0.03] text-[0.6875rem]">
         <span className="font-bold uppercase tracking-wider text-muted-foreground">
           {t("dash.rpl.total")}
@@ -192,14 +174,12 @@ function ProjectRow({
       className="w-full text-left px-3.5 py-2.5 hover:bg-foreground/[0.03] transition-colors group flex items-start gap-3"
     >
       <div className="min-w-0 flex-1">
-        {/* Line 1 — code chip + segment */}
+        { }
         <div className="flex items-center gap-1.5 flex-wrap">
           <span
             className="text-[0.625rem] font-semibold px-1.5 py-px rounded"
             style={{
               color: tone,
-              // `${tone}14` hex-alpha no longer works now that `tone` is a
-              // CSS var expression.
               background: `color-mix(in oklab, ${tone} 12%, transparent)`,
             }}
           >
@@ -211,7 +191,7 @@ function ProjectRow({
             </span>
           )}
         </div>
-        {/* Line 2 — name + vessel */}
+        { }
         <div className="text-[0.78125rem] font-semibold text-foreground leading-snug mt-1">
           {row.projectName}
           {row.vesselName && (
@@ -221,7 +201,7 @@ function ProjectRow({
             </span>
           )}
         </div>
-        {/* Line 3 — qty + revenue stats */}
+        { }
         <div className="mt-1.5 flex items-center gap-4 text-[0.65625rem] text-muted-foreground tabular-nums">
           <span>
             <span className="text-foreground/55">{t("dash.rpl.qtyShort")}</span>{" "}
@@ -237,7 +217,7 @@ function ProjectRow({
           </span>
         </div>
       </div>
-      {/* Headline P&L */}
+      { }
       <div className="shrink-0 text-right flex items-center gap-1">
         <div>
           <div className="text-[0.5625rem] uppercase tracking-wider text-muted-foreground/70">

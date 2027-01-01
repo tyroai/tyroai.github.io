@@ -11,27 +11,12 @@ import { cn } from "@/lib/utils";
 import { useOverlayHost } from "@/freight/lib/overlayHost";
 
 export interface CellAskTarget {
-  /** Çevrilmiş kolon başlığı — "Maliyet Merkezi". */
   label: string;
-  /** Hücrenin EKRANDA görünen değeri (biçimlenmiş tarih/tutar dahil). */
   value: string;
-  /** Açılış noktası (tıklanan ikonun konumu). */
   x: number;
   y: number;
 }
 
-/**
- * Bir hücre hakkında asistana soru sorma kutusu.
- *
- * Sefer Takibi'ndeki `ProjectQuickAsk` ile aynı kurgu ve aynı görünüm; farkı
- * bağlamın proje numarası değil "kolon: değer" olması. Portal + `position:
- * fixed`: tablo `overflow-auto` bir kutunun içinde ve hücreler `truncate`
- * olduğu için akış içinde açılan bir kutu kırpılırdı.
- *
- * Soru buradan GÖNDERİLMEZ; otobüse park edilir (`setPendingAsk`) ve sohbet
- * ekranı görünür olduğunda onu alıp yollar — sohbet o an mount edilmemiş
- * olabilir ve olmayan bir dinleyiciye atılan olay kaybolur.
- */
 export function FixedCostCellAsk({
   target,
   onClose,
@@ -40,20 +25,7 @@ export function FixedCostCellAsk({
 }: {
   target: CellAskTarget;
   onClose: () => void;
-  /**
-   * Soru park edildikten SONRA, sohbet açılması istenmeden ÖNCE çağrılır.
-   * Var olma sebebi: bu kutu MODAL bir detay panelinin içinden de açılıyor
-   * ve sohbet SAĞDA, panelin tam altında açılıyor — panel kapanmazsa
-   * kullanıcı mesajın gittiğini görüyor ama sohbeti göremiyor (bildirilen
-   * hata). Panel kendi kapanışını buraya bağlar.
-   */
   onSent?: () => void;
-  /**
-   * Bağlamın ilk parçası — varsayılan "Sabit Giderler". Bütçe ve P&L
-   * sekmeleri kendi adlarını geçer; yoksa bir bütçe hücresi asistana
-   * `Sabit Giderler: Aylık Bütçe: 3.050 $` diye gider ve asistan bunu
-   * gerçekleşen sanar.
-   */
   contextPrefix?: string;
 }) {
   const { t } = useLocale();
@@ -82,24 +54,8 @@ export function FixedCostCellAsk({
     };
   }, [onClose]);
 
-  // Konum ortak: masaüstünde tıklanan noktada, dokunmatikte klavyenin
-  // ÜSTÜNDE (görünür alandan hesaplanır — bkz. `askPosition.ts`).
   const pos = useAskPosition(target, popoverRef);
 
-  /**
-   * Sohbette görünecek bağlam. ChatScreen mesajı `${context}: ${question}`
-   * diye kuruyor ve bunu baloncukta AYNEN gösteriyor — yani kullanıcı ne
-   * sorduğunu ve neyin üzerine sorduğunu okuyabiliyor:
-   *
-   *   Sabit Giderler: Maliyet Merkezi: HQ - FINANCE: soru metni
-   *
-   * Bağlam HÜCREYLE SINIRLIDIR: satırın fişi bilinçli olarak eklenmez. Soru
-   * "şu hücredeki değer" üzerinedir, tek bir kayıt üzerine değil.
-   */
-  /* BOŞ dize geçilirse ön ek HİÇ basılmaz (proje panelleri böyle
-     kullanıyor: orada `label` zaten satırın tam bağlamı ve önüne
-     "Sabit Giderler" yazmak yanlış ekranı işaret ederdi). `undefined`
-     ise varsayılan ön ek gelir — iki durum ayrı şeyler. */
   const context = React.useMemo(() => {
     const prefix = contextPrefix ?? t("fc.title");
     const tail = `${target.label}: ${target.value || "—"}`;
@@ -109,12 +65,7 @@ export function FixedCostCellAsk({
   function handleSubmit() {
     const q = question.trim();
     if (!q) return;
-    // Gider soruları ticaret ajanına gider. Ad ile eşleşir (id değil): katalog
-    // satırının GUID'i dev/prod Dataverse'te farklı.
     setPendingAsk({ question: q, context, agent: "tyro trader" });
-    // ÖNCE panel kapanır, SONRA sohbet istenir: modal açıkken body
-    // `pointer-events: none` taşıyor ve altta açılan sohbet etkileşimsiz
-    // kalırdı. Soru sessionStorage'a park edildiği için sıra güvenli.
     onSent?.();
     requestOpenChat({ focusComposer: true });
     onClose();
@@ -125,8 +76,6 @@ export function FixedCostCellAsk({
   return createPortal(
     <div
       ref={popoverRef}
-      /* Menüyle aynı sebep: modal bir panelin içinden açıldığında
-         `body`nin `pointer-events: none`u bu kutuyu da öldürüyordu. */
       data-ask-layer=""
       style={{ position: "fixed", left: pos.left, top: pos.top, zIndex: 9999 }}
       className={cn(
@@ -194,8 +143,8 @@ export function FixedCostCellAsk({
             <ArrowUp className="size-3.5" />
           </button>
         </div>
-        {/* Gönderilecek metnin tamamı — kullanıcı asistana tam olarak neyin
-            gideceğini görsün diye. */}
+        {
+}
         <p className="text-[0.6875rem] text-muted-foreground/60 mt-1.5 px-0.5 break-words line-clamp-2">
           {context}: {question.trim() || t("fc.ask.questionSlot")}
         </p>

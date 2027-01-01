@@ -15,7 +15,6 @@ const ExportSalesPage = page(() => import("@/cbot/pages/ExportSalesPage"), "Expo
 const ExportInspectionsPage = page(() => import("@/cbot/pages/ExportInspectionsPage"), "ExportInspectionsPage")
 const CotPage = page(() => import("@/cbot/pages/CotPage"), "CotPage")
 
-/** `/cbot/*` altındaki sayfalar. İzin kapısı `App.jsx`te dışarıda; stil kökü (`.cbot-root`) burada. */
 export function CbotRoutes() {
   return (
     <div className="cbot-root">

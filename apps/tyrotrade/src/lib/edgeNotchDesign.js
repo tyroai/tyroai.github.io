@@ -1,21 +1,9 @@
-/**
- * Sağ kenar çentiğinin KABUĞU — üç tasarım, Profilim › Tercihler'den seçilir.
- *
- *   palette    · paletin tonunda koyu kabuk (Yenilikler kartının zemini)
- *   glassLight · varsayılan — açık, buzlu cam; arkadaki sayfa bulanık geçer
- *   glassBrand · aynı cam, paletin üç durağıyla boyanmış
- *
- * Üçü de aynı düğmeleri, sayıları ve panelleri gösterir; değişen yalnız kabuk.
- * Kimlikler depolama değeridir, yayından sonra değiştirilmez. Varsayılan depoya
- * yazılmaz — "seçmedim" ile "seçtim" ayrımı kalsın.
- */
 const KEY = "tyrotrade-edge-notch-design-v1"
 const EVENT = "tyrotrade:edge-notch-design"
 
 export const EDGE_NOTCH_DESIGNS = ["palette", "glassLight", "glassBrand"]
 export const DEFAULT_EDGE_NOTCH_DESIGN = "glassLight"
 
-/** Depo kimliği → `data-design` değeri (CSS seçicileri bunu okur). */
 export const EDGE_NOTCH_DESIGN_ATTR = {
   palette: "palette",
   glassLight: "glass-light",
@@ -39,7 +27,6 @@ export function writeEdgeNotchDesign(id) {
   try {
     window.localStorage.setItem(KEY, id)
   } catch {
-    // Depo kapalı: seçim bu oturumda görünür, yenilemede varsayılana döner.
   }
   window.dispatchEvent(new Event(EVENT))
 }

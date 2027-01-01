@@ -14,7 +14,6 @@ function parsePercent(v) {
   return Number.isFinite(n) ? n : 0
 }
 
-// 5-bar waveform amplitude template (relative heights, center peak)
 const WAVE_BARS = [0.35, 0.7, 1, 0.7, 0.35]
 
 const PARTICLES = [
@@ -36,10 +35,6 @@ export function PastelVoiceOrb({
   onClick,
   className,
   showIcon = false,
-  // Kökü her zaman bir <button> ve adı bugüne kadar SABİT İNGİLİZCEYDİ
-  // ("Pastel voice assistant orb") — uygulama dört dilli. `BrandOrb` iki
-  // görünüme de AYNI adı verebilsin diye dışarıdan alınıyor; verilmezse
-  // eski metin aynen kalıyor, yani hiçbir çağrı yeri değişmek zorunda değil.
   ariaLabel,
 }) {
   const isListening = state === "listening"
@@ -51,20 +46,13 @@ export function PastelVoiceOrb({
   const motionBoost = isThinking ? 1.25 : isSpeaking ? 1.15 : isListening ? 1.05 : 0.9
   const wrapperSize = Math.round(size * 1.78)
   const auraSize = Math.round(size * 1.45)
-  // Aura blur scales linearly with size. Previous `max(22, size*0.13)` set a
-  // 22 px floor, which on a 32 px header orb meant the aura (46 px) was 48 %
-  // blurred — the colors smeared into a pale wash. Reduced floor to 6 px so
-  // small header orbs keep their saturation; the big login/dashboard orbs
-  // (size ≥ 170) hit the linear value (22+ px) so they're unaffected.
   const auraBlur = Math.max(6, Math.round(size * 0.13))
 
-  // Outer aura animation
   const auraAnim = isActive
     ? { scale: [1, 1.13, 1], opacity: [0.54, 0.86, 0.54] }
     : { scale: [1, 1.055, 1], opacity: [0.42, 0.7, 0.42] }
   const auraDuration = isActive ? 1.18 : 3.8
 
-  // Main orb scale
   let mainAnim
   let mainTransition = { duration: 3.8, repeat: Infinity, ease: "easeInOut" }
   if (isSpeaking) {
@@ -77,7 +65,6 @@ export function PastelVoiceOrb({
     mainAnim = { scale: [1, 1.018, 1] }
   }
 
-  // Conic undercurrent
   const conicAnim = isThinking
     ? { rotate: [0, 360], scale: [1.02, 1.1, 1.02] }
     : { rotate: [0, 90, 0], scale: [1.02, 1.1, 1.02] }
@@ -91,7 +78,6 @@ export function PastelVoiceOrb({
         scale: { duration: 5.5 / motionBoost, repeat: Infinity, ease: "easeInOut" },
       }
 
-  // Top lavender wave
   const topWaveAnim = isThinking
     ? {
         x: [0, 15, -10, 0],
@@ -109,7 +95,6 @@ export function PastelVoiceOrb({
       }
   const topWaveDuration = isThinking ? 3.7 : 5.8 / motionBoost
 
-  // Violet bloom upper-right
   const violetAnim = isThinking
     ? {
         x: [0, -17, 8, 0],
@@ -125,7 +110,6 @@ export function PastelVoiceOrb({
       }
   const violetDuration = isThinking ? 3.9 : 5.7 / motionBoost
 
-  // Lower-left warm glow
   const warmGlowAnim = isSpeaking
     ? {
         x: lvl * 16,
@@ -143,13 +127,11 @@ export function PastelVoiceOrb({
     ? { duration: 0.16, ease: "easeOut" }
     : { duration: 4.8 / motionBoost, repeat: Infinity, ease: "easeInOut" }
 
-  // Shimmer
   const shimmerAnim = isThinking
     ? { x: ["-38%", "38%", "-38%"], opacity: [0.08, 0.34, 0.08] }
     : { x: ["-28%", "24%", "-28%"], opacity: [0.06, 0.2, 0.06] }
   const shimmerDuration = isThinking ? 2.9 : 6.5 / motionBoost
 
-  // Bright bead
   const beadAnim = isSpeaking
     ? { scale: [1, 1 + lvl * 1.25, 1], opacity: [0.42, 0.95, 0.42], y: [0, -4, 0] }
     : { scale: [1, 1.75, 1], opacity: [0.42, 0.95, 0.42], y: [0, -4, 0] }
@@ -167,8 +149,6 @@ export function PastelVoiceOrb({
         "focus-visible:ring-2 focus-visible:ring-brand-via/40",
         className,
       )}
-      // Mobile defaults: kill iOS Safari's button background-fill and tap
-      // highlight that otherwise render as a visible square behind the orb.
       style={{
         width: wrapperSize,
         height: wrapperSize,
@@ -177,7 +157,7 @@ export function PastelVoiceOrb({
         background: "transparent",
       }}
     >
-      {/* 2. Outer Aura */}
+      { }
       <motion.span
         className="pointer-events-none absolute rounded-full"
         style={{
@@ -191,7 +171,7 @@ export function PastelVoiceOrb({
         transition={{ duration: auraDuration, repeat: Infinity, ease: "easeInOut" }}
       />
 
-      {/* 3. Listening Ripples */}
+      { }
       {isListening && (
         <>
           {[0, 1, 2].map((i) => (
@@ -207,16 +187,8 @@ export function PastelVoiceOrb({
         </>
       )}
 
-      {/* 4. Main Orb Container.
-          On iOS Safari, `overflow:hidden + border-radius:50%` fails to
-          clip children that use mix-blend-mode or filter (Layers C/D/F
-          use both) — the children "escape" through the corners and the
-          orb-base appears as a tinted square behind the visible round.
-          clip-path on the parent would fix the clip but ALSO clip the
-          outer box-shadow halo, killing the orb's glow.
-          The fix is structural: this outer span carries the bg + box-
-          shadow (halo paints freely outside the circle), and an inner
-          .clipped span holds the round mask + all the layers. */}
+      {
+}
       <motion.span
         className="relative rounded-full"
         style={{
@@ -235,14 +207,12 @@ export function PastelVoiceOrb({
             background: "rgba(255,255,255,0.32)",
             boxShadow:
               "inset 0 0 22px rgba(255,255,255,0.64), inset 0 0 54px rgba(255,255,255,0.34)",
-            // Belt-and-braces clip-path for iOS Safari which ignores the
-            // overflow+border-radius pair when children use mix-blend-mode.
             clipPath: "circle(50% at 50% 50%)",
             WebkitClipPath: "circle(50% at 50% 50%)",
             isolation: "isolate",
           }}
         >
-        {/* Layer A — Milky Base */}
+        { }
         <motion.span
           className="pointer-events-none absolute inset-0 rounded-full"
           style={{
@@ -253,7 +223,7 @@ export function PastelVoiceOrb({
           transition={{ duration: 4.2 / motionBoost, repeat: Infinity, ease: "easeInOut" }}
         />
 
-        {/* Layer B — Liquid Conic Undercurrent */}
+        { }
         <motion.span
           className="pointer-events-none absolute -inset-8 rounded-full"
           style={{
@@ -267,7 +237,7 @@ export function PastelVoiceOrb({
           transition={conicTransition}
         />
 
-        {/* Layer C — Top Lavender Wave */}
+        { }
         <motion.span
           className="pointer-events-none absolute"
           style={{
@@ -285,7 +255,7 @@ export function PastelVoiceOrb({
           transition={{ duration: topWaveDuration, repeat: Infinity, ease: "easeInOut" }}
         />
 
-        {/* Layer D — Secondary Lavender Ribbon */}
+        { }
         <motion.span
           className="pointer-events-none absolute"
           style={{
@@ -308,7 +278,7 @@ export function PastelVoiceOrb({
           transition={{ duration: 6.6 / motionBoost, repeat: Infinity, ease: "easeInOut" }}
         />
 
-        {/* Layer E — Lower-left Warm Glow */}
+        { }
         <motion.span
           className="pointer-events-none absolute rounded-full"
           style={{
@@ -325,7 +295,7 @@ export function PastelVoiceOrb({
           transition={warmGlowTransition}
         />
 
-        {/* Layer F — Lower-center Salmon Wash */}
+        { }
         <motion.span
           className="pointer-events-none absolute rounded-full"
           style={{
@@ -347,7 +317,7 @@ export function PastelVoiceOrb({
           transition={{ duration: 5.2 / motionBoost, repeat: Infinity, ease: "easeInOut" }}
         />
 
-        {/* Layer G — Upper-right Violet Bloom */}
+        { }
         <motion.span
           className="pointer-events-none absolute rounded-full"
           style={{
@@ -364,7 +334,7 @@ export function PastelVoiceOrb({
           transition={{ duration: violetDuration, repeat: Infinity, ease: "easeInOut" }}
         />
 
-        {/* Layer I — Glass Highlight */}
+        { }
         <motion.span
           className="pointer-events-none absolute rounded-full"
           style={{
@@ -385,7 +355,7 @@ export function PastelVoiceOrb({
           transition={{ duration: 6.8 / motionBoost, repeat: Infinity, ease: "easeInOut" }}
         />
 
-        {/* Layer J — Calm Shimmer */}
+        { }
         <motion.span
           className="pointer-events-none absolute -inset-x-20 inset-y-0 rounded-full"
           style={{
@@ -397,7 +367,7 @@ export function PastelVoiceOrb({
           transition={{ duration: shimmerDuration, repeat: Infinity, ease: "easeInOut" }}
         />
 
-        {/* Layer K — Soft Edge Overlay (radial) */}
+        { }
         <span
           className="pointer-events-none absolute inset-0 rounded-full"
           style={{
@@ -405,7 +375,7 @@ export function PastelVoiceOrb({
               "radial-gradient(circle at 50% 50%, rgba(255,255,255,0) 0%, rgba(255,255,255,0) 55%, rgba(255,255,255,0.12) 70%, rgba(255,255,255,0.48) 90%, rgba(255,255,255,0.68) 100%)",
           }}
         />
-        {/* Layer K — Soft Edge Overlay (inset shadow) */}
+        { }
         <span
           className="pointer-events-none absolute inset-0 rounded-full"
           style={{
@@ -414,7 +384,7 @@ export function PastelVoiceOrb({
           }}
         />
 
-        {/* Layer H — Bright Liquid Bead */}
+        { }
         <motion.span
           className="pointer-events-none absolute rounded-full"
           style={{
@@ -431,12 +401,11 @@ export function PastelVoiceOrb({
           transition={{ duration: 1.7, repeat: Infinity, ease: "easeInOut" }}
         />
 
-        {/* Layer L — Particles (listening/thinking: converge toward center) */}
+        { }
         {PARTICLES.map((p, idx) => {
           let particleAnim
           let particleDuration
           if (isThinking || isListening) {
-            // Convergence vector toward center (50%, 50%)
             const dx = ((50 - parsePercent(p.left)) * size) / 100
             const dy = ((50 - parsePercent(p.top)) * size) / 100
             particleAnim = {
@@ -485,7 +454,7 @@ export function PastelVoiceOrb({
           )
         })}
 
-        {/* Layer M — Listening focus ring (subtle, close to center) */}
+        { }
         {(isListening || isThinking) && (
           <motion.span
             aria-hidden="true"
@@ -499,7 +468,7 @@ export function PastelVoiceOrb({
           />
         )}
 
-        {/* Layer N — Center waveform (always on; pronounced in listening/speaking) */}
+        { }
         <span
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 flex items-center justify-center gap-[0.1875rem]"
@@ -534,7 +503,7 @@ export function PastelVoiceOrb({
           })}
         </span>
 
-        {/* Optional centered icon */}
+        { }
         {showIcon && (
           <span
             className="pointer-events-none absolute inset-0 grid place-items-center text-white"

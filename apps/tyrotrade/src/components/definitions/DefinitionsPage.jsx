@@ -4,21 +4,18 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react"
 import { HugeiconsIcon } from "@hugeicons/react"
 import Add01Icon from "@hugeicons/core-free-icons/Add01Icon"
 import { TextTabs } from "@/components/common/TextTabs"
-import { Eyebrow, RING, SearchInput, Segmented } from "@/components/security/primitives"
-import { categoryLabel } from "@/freight/data/expenseCategoryLabels"
+import { Eyebrow, RING, SearchInput } from "@/components/security/primitives"
 import { currentDefinitions, subscribeDefinitions } from "@/freight/lib/definitions/definitionsState"
 import { useLocale } from "@/hooks/useLocale"
 import { cn } from "@/lib/utils"
 import { AccountList, CenterList, CompanyList, RuleList } from "./DefinitionLists"
 import { DefinitionEditor } from "./DefinitionEditor"
 import { blankItem, KIND_OF_TAB } from "./definitionForms"
-import { accountCategories, TABS, tabCount } from "./definitionsModel"
+import { TABS, tabCount } from "./definitionsModel"
 
 const EDITABLE = "input, textarea, select, [contenteditable=''], [contenteditable='true']"
-// Emil Kowalski'nin önerdiği eğri: hızlı başlar, yumuşak oturur; geçiş kısa, kullanıcıyı bekletmez.
 const EASE_OUT = [0.23, 1, 0.32, 1]
 
-/** `/` arama kutusuna götürür (yazı alanındayken değil) — Güvenlik sayfasıyla aynı kısayol. */
 function useSlashFocus(boxRef) {
   useEffect(() => {
     const onKey = (e) => {
@@ -34,11 +31,6 @@ function useSlashFocus(boxRef) {
   }, [boxRef])
 }
 
-/**
- * Tanımlar (yalnız tam yönetici) — Sabit Giderler'in kapsamını oluşturan dört TYRO tablosu: liste,
- * arama, ekle / düzenle / sil (`DefinitionEditor`, yazma `definitionsWrite.ts`). Gösterilen, uygulamanın girişte yükleyip O AN hesapladığı liste (ikinci bir okuma
- * yok, iki kaynak ayrışmasın). Seçili sekme URL'de (`?tab=`): bağlantı aynı görünümü açar.
- */
 export function DefinitionsPage() {
   const { t } = useLocale()
   const reduce = useReducedMotion()
@@ -47,7 +39,6 @@ export function DefinitionsPage() {
   const tab = TABS.some((x) => x.id === params.get("tab")) ? params.get("tab") : "companies"
   const [query, setQuery] = useState("")
   const [category, setCategory] = useState("all")
-  // Düzenlenen satır (yeni satırda `id` yok); null = pencere kapalı.
   const [editing, setEditing] = useState(null)
   const boxRef = useRef(null)
   useSlashFocus(boxRef)
@@ -85,8 +76,8 @@ export function DefinitionsPage() {
         <p className="max-w-[62ch] text-[0.9375rem] leading-relaxed text-muted-foreground">{t("defs.lead")}</p>
       </header>
 
-      {/* Sekmeler solda, arama ve "Yeni" sağda; çizgi ikisinin altında boydan boya. Dar ekranda
-          arama alt satıra iner. */}
+      {
+}
       <div className="flex shrink-0 flex-wrap items-end justify-between gap-x-6 gap-y-3 shadow-[inset_0_-1px_0_var(--border)]">
         <TextTabs
           kind="tabs"
@@ -94,7 +85,6 @@ export function DefinitionsPage() {
           label={t("defs.tabs.aria")}
           idPrefix="defs-tab"
           controls="defs-panel"
-          // Dikey flex kapta yatay kayan şerit büzülüp sıfır boy alırdı.
           className="min-w-0 shrink [@media(pointer:coarse)]:[&>button]:min-w-11"
           options={TABS.map((x) => ({ value: x.id, label: t(x.labelKey), count: tabCount(defs, x.id) }))}
           value={tab}
@@ -111,19 +101,6 @@ export function DefinitionsPage() {
         </div>
       </div>
 
-      {tab === "accounts" && (
-        <Segmented
-          className="self-start"
-          label={t("defs.accounts.filter")}
-          value={category}
-          onChange={setCategory}
-          options={[
-            { value: "all", label: t("defs.accounts.all") },
-            ...accountCategories(defs).map((c) => ({ value: c, label: categoryLabel(c) })),
-          ]}
-        />
-      )}
-
       <AnimatePresence mode="wait" initial={false}>
         <motion.div
           key={tab}
@@ -136,7 +113,7 @@ export function DefinitionsPage() {
           transition={{ duration: 0.2, ease: EASE_OUT }}
           className="flex shrink-0 flex-col gap-6"
         >
-          <List defs={defs} query={query} category={category} onEdit={onEdit} />
+          <List defs={defs} query={query} category={category} onCategory={setCategory} onEdit={onEdit} />
         </motion.div>
       </AnimatePresence>
 

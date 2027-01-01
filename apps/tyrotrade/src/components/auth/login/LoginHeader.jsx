@@ -5,12 +5,6 @@ import { useLocale } from "@/hooks/useLocale"
 import { HeaderDivider, LoginLanguageMenu, LoginNavLinks } from "../LoginControls"
 import { reveal } from "./loginMotion"
 
-/**
- * Üst şerit — solda marka bloğu (tyroTrade işareti + "tyroTrade" yazısı, altında platform adı;
- * telefonda alt satır yok), sağda Hakkımızda | dil (tanıtım sayfalarıyla aynı bileşenler,
- * `LoginControls`; Ekibimiz buradan değil Hakkımızda'daki karttan açılır); açılışta yazılarla birlikte süzülür, Bağlan'da söner. Tema ve ses yok: sayfa
- * hep beyaz, karşılama sesi yok.
- */
 export function LoginHeader({ reduce, leaving, at }) {
   const { t, locale } = useLocale()
   return (

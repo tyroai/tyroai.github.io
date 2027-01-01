@@ -1,17 +1,18 @@
 import { Segmented } from "@/cbot/ui"
 import { useLocale } from "@/hooks/useLocale"
 
-/** Grafik ↔ tablo anahtarı. `value`: "chart" | "table". */
-export function ViewToggle({ value, onChange }) {
+export function ViewToggle({ value, onChange, visual = "chart", extra = [] }) {
   const { t } = useLocale()
+  const visualLabel = t(`cbot.view.${visual}`)
   return (
     <Segmented
       value={value}
       onChange={onChange}
-      label={`${t("cbot.view.chart")} / ${t("cbot.view.table")}`}
+      label={[t("cbot.view.table"), visualLabel, ...extra.map((v) => t(`cbot.view.${v}`))].join(" / ")}
       options={[
-        { value: "chart", label: t("cbot.view.chart") },
         { value: "table", label: t("cbot.view.table") },
+        { value: "chart", label: visualLabel },
+        ...extra.map((v) => ({ value: v, label: t(`cbot.view.${v}`) })),
       ]}
     />
   )

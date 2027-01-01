@@ -1,11 +1,6 @@
 import { useLocale } from "@/hooks/useLocale"
 import { cn } from "@/lib/utils"
 
-/**
- * LinkedIn'in KENDİ işareti (mavi kare, beyaz "in"; marka rengi #0A66C2).
- * ⚠️ Hugeicons'ın çizgi LinkedIn'i markanın logosu değil; marka işaretleri
- * (TyroLogo gibi) ikon kuralının dışında, kendi SVG'siyle.
- */
 function LinkedInMark({ className }) {
   return (
     <svg viewBox="0 0 24 24" aria-hidden="true" className={className}>
@@ -18,10 +13,6 @@ function LinkedInMark({ className }) {
   )
 }
 
-/**
- * İletişim satırı — ÇERÇEVESİZ LinkedIn düğmesi. Üstüne gelince yumuşak bir daire (yerinden
- * OYNAMAZ: hedef sabit kalmalı). E-posta ve telefon bilerek yok: sayfa herkese açık.
- */
 export function TeamContacts({ member }) {
   const { t } = useLocale()
   const linkedin = member.contacts?.linkedin
@@ -31,8 +22,6 @@ export function TeamContacts({ member }) {
     "text-[#1a1a1a]/65 hover:bg-black/[0.05] hover:text-[#1a1a1a]",
   )
   return (
-    // Dış kap: içerik uzunken de çizgiyle arasında en az 1.25rem kalsın (`mt-auto`
-    // kartın dibine iter, uzun içerikte payı sıfıra iner).
     <div data-tilt-off className="mt-auto pt-5">
       <div
         className={cn(

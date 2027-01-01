@@ -8,11 +8,6 @@ import { useEoLocale as useLocale } from "./strings";
 import { Bullet, Chevron, Icon } from "./parts";
 import type { EnergyOverviewViewModel } from "./useEnergyOverviewModel";
 
-/**
- * Aylık çizgi: dolu yeşil gerçekleşen (yalnız kapanmış aylar, sonda nokta), kesikli nötr tahmin.
- * Kapanmamış ayı sıfıra çekmez: çizgi son gerçekleşen ayda biter. Fareyle ayın üstüne gelince
- * kılavuz çizgi, noktalar ve o ayın rakamları görünür (dokunmatikte kartın kendisi dökümü açar).
- */
 function Spark({
   points,
   done,
@@ -95,13 +90,11 @@ function Spark({
   );
 }
 
-/** Widget görünümünün Dönem Performansı kartı: rakam, bütçe çubuğu, aylık çizgi, üç alt rakam. */
 export function PerfWidget({ vm, m, i }: { vm: EmOverviewModel; m: EnergyOverviewViewModel; i: number }) {
   const { t } = useLocale();
   if (!m.cards.period) return <LockedCard titleKey="dash.locked.period" />;
   const { perf, budget } = m;
   const diff = budget ? budget.realized - budget.ytd : null;
-  // Kapanmış ay sayısı grafikle aynı noktalardan; tahmin canlı tablonun aylık tahmini K&Z'si.
   const done = perf.usingExport ? m.points.filter((p) => p.realizedPl !== null).length : perf.sparkline.length;
   const byMonth = new Map(vm.realizedTableInvoice.rows.map((r) => [r.monthKey, r.projPLUsd]));
   const forecast = perf.usingExport ? perf.sparkline.map((p) => byMonth.get(p.monthKey) ?? null) : [];
@@ -123,7 +116,7 @@ export function PerfWidget({ vm, m, i }: { vm: EmOverviewModel; m: EnergyOvervie
           </div>
         </div>
         <span className="eo-sp" />
-        {budget && diff != null && budget.ytd > 0 && (
+        {budget && diff != null && budget.ytd !== 0 && (
           <span className="eo-chip" data-tone={diff < 0 ? "bad" : undefined} style={{ marginBottom: "0.375rem" }}>
             {t(diff < 0 ? "eo.ins.ytd.below" : "eo.ins.ytd.above", { month: budget.lastMonth, diff: m.usd(Math.abs(diff)) })}
           </span>

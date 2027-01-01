@@ -6,13 +6,8 @@ import { REPORT_COMPANIES, type FetchProgress } from "@/freight/lib/dataverse/fi
 import { getNumberLocale } from "@/lib/numberLocale";
 import { useEfcLocale } from "./strings";
 
-/** Küre tembel yüklenir: yalnız saniyeler boyunca görünür, giriş paketine girmesin. */
 const ThinkingOrb = React.lazy(() => import("thinking-orbs").then((m) => ({ default: m.ThinkingOrb })));
 
-/**
- * Fazların çubuktaki payı. `fetchFixedCosts`in bildirdiği oranla aynı sınırlar: tarama 0-0,7,
- * cari eşleştirme 0,7-0,9, hazırlık 0,9-1. Oran değişirse bu sınırlar da değişir.
- */
 const PHASES = [
   { id: "scan", from: 0, to: 0.7 },
   { id: "parties", from: 0.7, to: 0.9 },
@@ -28,17 +23,12 @@ function Segment({ value, from, to, wait }: { value: MotionValue<number>; from: 
   );
 }
 
-/**
- * Yükleme kartı: tempo şeridinin duracağı yerde, aynı kabukta. Küre, yüzde ve üç fazlı çubuk gerçek
- * ilerlemeyi anlatır; ölçülmüş bir dilim yokken yüzde yazılmaz (belirsiz ilerleme "%0" değildir).
- */
 export function EfcLoadingCard({ progress, from, to }: { progress: FetchProgress; from: string; to: string }) {
   const { t } = useEfcLocale();
   const reduceMotion = useReducedMotion();
   const ratio = Math.min(1, Math.max(0, progress.ratio));
   const indeterminate = progress.ratio <= 0 && progress.slicesDone === 0;
 
-  // Dilim bitişleri kesikli gelir; çubuk yayla süzülür. Yeni bir yükleme başladıysa (oran küçüldü) zıplar.
   const spring = useSpring(0, { stiffness: 70, damping: 22 });
   const prev = React.useRef(0);
   React.useEffect(() => {
@@ -57,7 +47,6 @@ export function EfcLoadingCard({ progress, from, to }: { progress: FetchProgress
   const phaseLabel = t(`fc.load.${progress.phase}`);
   const active = PHASES.findIndex((p) => p.id === progress.phase);
   const num = (n: number) => new Intl.NumberFormat(getNumberLocale()).format(n);
-  // Çubuğun üstündeki küçük satır: ölçülmüş dilim yokken kapsam, sonra canlı sayaç.
   const tally = indeterminate
     ? t("fc.load.scope.companies", { n: REPORT_COMPANIES.length })
     : [
@@ -69,8 +58,6 @@ export function EfcLoadingCard({ progress, from, to }: { progress: FetchProgress
         .filter(Boolean)
         .join(" · ");
 
-  // Yerleşim tempo şeridinin aynası: etiket, büyük rakam ve çubuk aynı yerde durur; yükleme bitince
-  // kart yerinden oynamadan gerçek rakamlara döner. Küre sol kolonun sağ ucunda, çubuğun bittiği hizada.
   return (
     <section className="efc-card efc-pace efc-load" aria-busy="true">
       <div>
@@ -132,7 +119,6 @@ export function EfcLoadingCard({ progress, from, to }: { progress: FetchProgress
 
 const WIDTHS = ["72%", "58%", "64%", "50%"];
 
-/** Tablonun iskeleti: içerik gelene kadar satırların yerini tutar, ekran zıplamaz. */
 export function EfcSkeleton({ rows = 4 }: { rows?: number }) {
   return (
     <div className="efc-skrows" aria-hidden="true">

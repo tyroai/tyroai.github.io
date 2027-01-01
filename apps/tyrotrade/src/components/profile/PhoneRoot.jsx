@@ -9,7 +9,6 @@ import { DrillRow, Group } from "./rows"
 import { GROUPS, SECTIONS } from "./sections"
 import { DRILL_STATE } from "./useProfileSection"
 
-/** Avatar: Graph fotoğrafı, yoksa markanın küresi + baş harfler. */
 export function Avatar({ me, className, textClassName }) {
   return (
     <div className={className}>
@@ -22,10 +21,6 @@ export function Avatar({ me, className, textClassName }) {
   )
 }
 
-/**
- * Telefon kökü (iOS Ayarlar): büyük başlık, dokununca Hesap'a inen profil başlığı ve gruplu
- * bölüm satırları. Her satır bir alt sayfaya iner (geçmişe adım).
- */
 export function PhoneRoot({ hrefFor }) {
   const { t, locale } = useLocale()
   const me = useMe()

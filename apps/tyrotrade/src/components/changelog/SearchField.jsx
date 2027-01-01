@@ -6,15 +6,10 @@ import { Kbd } from "@/components/ui/kbd"
 import { useLocale } from "@/hooks/useLocale"
 import { cn } from "@/lib/utils"
 
-/** Odak bir yazı alanındayken "/" yazıdır, kısayol değil. */
 const typing = (el) =>
   el instanceof Element &&
   Boolean(el.closest("input, textarea, select, [contenteditable=''], [contenteditable='true']"))
 
-/**
- * Arama kutusu. `/` kutuya atlar — `useHotkey` değil: o koşulsuz `preventDefault` eder, yandaki
- * sohbet rıhtımının bestecisine "/" yazılamazdı. Dolu kutuda Esc temizler ve rıhtıma kaçmaz.
- */
 export function SearchField({ query, onQuery, inputRef, className, autoFocus }) {
   const { t } = useLocale()
   useEffect(() => {
@@ -47,7 +42,6 @@ export function SearchField({ query, onQuery, inputRef, className, autoFocus }) 
             e.stopPropagation()
             onQuery("")
           }
-          // Dokunmatikte "Ara" tuşu klavyeyi kapatır: sonuçlar görünsün.
           if (e.key === "Enter" && window.matchMedia?.("(pointer: coarse)").matches)
             e.currentTarget.blur()
         }}
@@ -57,7 +51,6 @@ export function SearchField({ query, onQuery, inputRef, className, autoFocus }) 
         enterKeyHint="search"
         autoComplete="off"
         spellCheck={false}
-        // `no-ios-zoom`: dokunmatikte 16 px — Safari küçük yazılı alana odaklanınca yakınlaşır.
         className={cn(
           "no-ios-zoom h-10 w-full rounded-xl border border-transparent bg-foreground/[0.05] ps-9 text-sm outline-none transition [@media(pointer:coarse)]:h-11",
           "placeholder:text-muted-foreground/80 hover:bg-foreground/[0.07]",

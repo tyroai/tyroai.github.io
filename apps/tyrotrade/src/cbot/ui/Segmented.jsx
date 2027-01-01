@@ -1,10 +1,5 @@
 import { ToggleGroup } from "radix-ui"
 
-/**
- * macOS bölümlü kontrol: eşit genişlikte parçalar, seçili parçanın altında kayan beyaz parmak.
- * HIG: en çok 5–7 parça, nesne/isim etiketleri, metin ya da simge (ikisi karışmaz).
- * `options`: [{ value, label }].
- */
 export function Segmented({ value, onChange, options, size, label }) {
   const idx = Math.max(0, options.findIndex((o) => o.value === value))
   return (

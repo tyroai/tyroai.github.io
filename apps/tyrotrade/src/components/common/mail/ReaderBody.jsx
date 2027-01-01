@@ -3,15 +3,6 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { useLocale } from "@/hooks/useLocale"
 import { cn } from "@/lib/utils"
 
-/**
- * Okuyucunun gövdesi — Keşfet'in okuma bölmesi, çentiğin posta kartı ve büyük posta
- * okuyucusu: bekleme iskeleti, HTML çerçevesi (`useMailReader`), düz metin ya da "metin yok /
- * çok büyük / getirilemedi" kartı. Beyaz zemin yalnız ÇERÇEVEDE (postanın kendi tasarımı);
- * kabuk tema tokenlarında kalır, koyu temada kâğıt kenar boşluklu.
- * `fallback`: beklerken iskelet yerine çizilecek içerik (kart, elindeki özeti gösterir).
- * `className`: kabın ölçüsü (bölmede kalan yüksekliğin tamamı, kartta sabit boy).
- * `fit`: çerçeve içeriği kadar uzar (`FitFrame`) — telefon okuyucusu tek kaydırma ister.
- */
 export function ReaderBody({ post, body, html, waiting, failed, title, fallback, className, fit }) {
   const { t } = useLocale()
   return (
@@ -40,15 +31,12 @@ export function ReaderBody({ post, body, html, waiting, failed, title, fallback,
       {!waiting && html && !fit && (
         <iframe
           title={title}
-          /* ⚠️ `allow-popups` + `allow-popups-to-escape-sandbox`: bağlantılar
-             yeni sekmede açılsın. Script, form ve same-origin KAPALI —
-             gerekçe `lib/mailFrame.js`te. */
           sandbox="allow-popups allow-popups-to-escape-sandbox"
           className="size-full border-0 bg-white dark:rounded-xl"
           srcDoc={html}
         />
       )}
-      {/* Düz metin gövde de gösterilir: `useMailBody` HTML olmayan postayı `text`e yazar. */}
+      { }
       {!waiting && !html && body?.text && (
         <div className="h-full overflow-y-auto overscroll-contain px-5 py-5 sm:px-6">
           <p className="whitespace-pre-line text-[0.875rem] leading-relaxed text-foreground/85">

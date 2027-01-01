@@ -8,14 +8,9 @@ export interface VoyageDistance {
   totalNm: number;
   doneNm: number;
   leftNm: number;
-  /** Deniz ağı rotası mı; değilse koridor çizgisi (yaklaşık) ve hesap sürüyor. */
   sea: boolean;
 }
 
-/**
- * Seferin gidilen ve kalan yolu (deniz mili): haritadaki çizgiyle aynı rota (`useFleetRoutes`,
- * önbellek ortak) ve aynı ilerleme. Limanı tanımsız seferde null.
- */
 export function useVoyageDistance(v: Voyage, progress: number = v.progress): VoyageDistance | null {
   const one = React.useMemo(() => [v], [v]);
   const [r] = useFleetRoutes(one);

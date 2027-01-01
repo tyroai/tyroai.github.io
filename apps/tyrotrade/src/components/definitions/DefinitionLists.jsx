@@ -3,15 +3,10 @@ import ArrowRight01Icon from "@hugeicons/core-free-icons/ArrowRight01Icon"
 import { categoryLabel } from "@/freight/data/expenseCategoryLabels"
 import { useLocale } from "@/hooks/useLocale"
 import { cn } from "@/lib/utils"
-import { Badge, InsetGroup, RING } from "@/components/security/primitives"
-import { accountGroups, centerGroups, companyRows, ruleGroups } from "./definitionsModel"
+import { Badge, InsetGroup, RING, Segmented } from "@/components/security/primitives"
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
+import { accountCategories, accountGroups, centerGroups, companyRows, ruleGroups } from "./definitionsModel"
 
-/**
- * Dört tanım tablosunun listeleri — Apple'ın gruplu listesi (`InsetGroup`): satır en az 44 pt, solda
- * birincil metin ve altında ikincil satır, sağda yalnız anlamı olan rozet ve açılır işareti (›).
- * Satıra basınca düzenleme penceresi açılır (`onEdit`). Kodlar eş aralıklı yazıyla, sayılar tabular.
- * Satırlar tek tek canlandırılmaz: uzun listede hareket gürültüdür.
- */
 
 const CODE = "font-mono text-[0.8125rem] font-medium tabular-nums tracking-[-0.01em]"
 
@@ -43,8 +38,6 @@ function Empty() {
   return <p className="px-1 py-10 text-center text-sm text-muted-foreground">{t("defs.empty")}</p>
 }
 
-/** Şirketler bölümlerde: yalnız tyroEnergy'nin şirketleri, merkezi şirketten türetilen iştirakler
- *  (rozetle) ve satırın kendi merkezini kullananlar. Bölüm başlığı kuralı bir kez söyler. */
 export function CompanyList({ defs, query, onEdit }) {
   const { t } = useLocale()
   const rows = companyRows(defs, query)
@@ -84,7 +77,7 @@ export function CompanyList({ defs, query, onEdit }) {
       )}
       {own.length > 0 && (
         <InsetGroup title={t("defs.companies.ownCenter")} count={own.length} plain>
-          {/* Izgara sütunu satır içi: bu tek kullanımlık kural ortak stil dosyasını (giriş bütçesi) büyütmesin. */}
+          { }
           <ul className="grid gap-1.5" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(6.5rem, 1fr))" }}>
             {own.map((c) => (
               <li key={c.code}>
@@ -115,7 +108,6 @@ export function CompanyList({ defs, query, onEdit }) {
   )
 }
 
-/** Merkezler üst gruba göre; satır = tablodaki satır (ERP adı), ekrandaki adı farklıysa altında. */
 export function CenterList({ defs, query, onEdit }) {
   const { t } = useLocale()
   const groups = centerGroups(defs, query)
@@ -139,10 +131,77 @@ export function CenterList({ defs, query, onEdit }) {
   ))
 }
 
-export function AccountList({ defs, query, category, onEdit }) {
+function categoryOptions(defs, all, t) {
+  const count = (label) =>
+    all.filter((g) => label === "all" || categoryLabel(g.category) === label).reduce((n, g) => n + g.items.length, 0)
+  return [
+    { value: "all", label: t("defs.accounts.all"), count: count("all") },
+    ...accountCategories(defs).map((c) => ({ value: c.label, label: c.label, count: count(c.label), hint: c.raws.join(" · ") })),
+  ]
+}
+
+function CategoryNav({ options, value, onChange, label }) {
+  return (
+    <nav aria-label={label} className="sticky top-0 hidden max-h-[85vh] overflow-y-auto rounded-2xl bg-foreground/[0.03] p-1.5 md:block">
+      <ul className="flex flex-col gap-0.5">
+        {options.map((o) => {
+          const on = o.value === value
+          const button = (
+            <button
+              type="button"
+              aria-current={on ? "true" : undefined}
+              onClick={() => onChange(o.value)}
+              className={cn(
+                "flex h-9 w-full items-center justify-between gap-2 rounded-lg px-3 text-start text-[0.8125rem] transition-colors [@media(pointer:coarse)]:h-11",
+                RING,
+                on ? "bg-card font-semibold text-foreground shadow-sm" : "text-foreground/75 hover:bg-foreground/[0.04] hover:text-foreground",
+                o.count === 0 && !on && "opacity-50",
+              )}
+            >
+              <span className="truncate">{o.label}</span>
+              <span className="shrink-0 text-[0.75rem] tabular-nums text-muted-foreground">{o.count}</span>
+            </button>
+          )
+          return (
+            <li key={o.value}>
+              {o.hint ? (
+                <Tooltip>
+                  <TooltipTrigger asChild>{button}</TooltipTrigger>
+                  <TooltipContent side="right">{o.hint}</TooltipContent>
+                </Tooltip>
+              ) : (
+                button
+              )}
+            </li>
+          )
+        })}
+      </ul>
+    </nav>
+  )
+}
+
+export function AccountList({ defs, query, category, onCategory, onEdit }) {
   const { t } = useLocale()
-  const groups = accountGroups(defs, query, category)
-  if (!groups.length) return <Empty />
+  const all = accountGroups(defs, query, "all")
+  const groups = category === "all" ? all : all.filter((g) => categoryLabel(g.category) === category)
+  const options = categoryOptions(defs, all, t)
+  return (
+    <div className="grid gap-4 md:grid-cols-[15rem_minmax(0,1fr)] md:items-start md:gap-6">
+      <Segmented
+        className="self-start md:hidden"
+        label={t("defs.accounts.filter")}
+        value={category}
+        onChange={onCategory}
+        options={options}
+      />
+      <CategoryNav options={options} value={category} onChange={onCategory} label={t("defs.accounts.filter")} />
+      <div className="flex min-w-0 flex-col gap-6">{groups.length ? <AccountGroups groups={groups} onEdit={onEdit} /> : <Empty />}</div>
+    </div>
+  )
+}
+
+function AccountGroups({ groups, onEdit }) {
+  const { t } = useLocale()
   return groups.map((g) => (
     <InsetGroup key={g.category} title={`${categoryLabel(g.category)} · ${g.category}`} count={g.items.length}>
       {g.items.map((a) => (
@@ -175,11 +234,11 @@ export function RuleList({ defs, query, onEdit }) {
     >
       {g.items.map((r) => (
         <Row
-          key={`${r.type}|${r.company}|${r.voucher}|${r.category}`}
+          key={`${r.type}|${r.company}|${r.voucher}|${r.category}|${r.account ?? ""}`}
           mono
           title={r.voucher}
           detail={
-            [r.company && r.company.toUpperCase(), r.category && `${categoryLabel(r.category)} · ${r.category}`]
+            [r.company && r.company.toUpperCase(), r.category && `${categoryLabel(r.category)} · ${r.category}`, r.account]
               .filter(Boolean)
               .join(" · ") || null
           }

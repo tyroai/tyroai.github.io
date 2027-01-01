@@ -3,7 +3,7 @@ export const appMeta = {
   name: "tyro Trade",
   brand: "tyro Trade · TYRO Tech",
   parent: "TYRO Tech",
-  version: "demo", // demo: kaynağın package.json'u gelmez
+  version: "demo",
   releaseDate: "2026",
   stack: ["React 19", "Vite 8", "Tailwind v4", "shadcn/ui"],
   iconLibrary: "Hugeicons",
@@ -24,6 +24,11 @@ export const localStorageRegistry = [
     key: "tyrotrade-dv-via-api",
     labelKey: "settings.general.storage.dvViaApi",
     descriptionKey: "settings.general.storage.dvViaApiDescription",
+  },
+  {
+    key: "tyrotrade-app-session-v2",
+    labelKey: "settings.general.storage.appSession",
+    descriptionKey: "settings.general.storage.appSessionDescription",
   },
   {
     key: "tyrotrade-fixture-record",
@@ -116,6 +121,16 @@ export const localStorageRegistry = [
     descriptionKey: "settings.general.storage.fixedCostsKpiDescription",
   },
   {
+    key: "tyrotrade-fixedcosts-empty-centers-v1",
+    labelKey: "settings.general.storage.fixedCostsEmptyCenters",
+    descriptionKey: "settings.general.storage.fixedCostsEmptyCentersDescription",
+  },
+  {
+    key: "tyrotrade-nonagro-fc-empty-centers-v1",
+    labelKey: "settings.general.storage.energyFixedCostsEmptyCenters",
+    descriptionKey: "settings.general.storage.fixedCostsEmptyCentersDescription",
+  },
+  {
     key: "tyrotrade-nonagro-fc-view-v1",
     labelKey: "settings.general.storage.energyFixedCostsView",
     descriptionKey: "settings.general.storage.energyFixedCostsViewDescription",
@@ -139,6 +154,11 @@ export const localStorageRegistry = [
     key: "tyrotrade-trade-design-v1",
     labelKey: "settings.general.storage.tradeDesign",
     descriptionKey: "settings.general.storage.tradeDesignDescription",
+  },
+  {
+    key: "tyrotrade-projects-grouped-v1",
+    labelKey: "settings.general.storage.projectsGrouped",
+    descriptionKey: "settings.general.storage.projectsGroupedDescription",
   },
   {
     key: "tyrotrade-overview-cards-v1",
@@ -211,9 +231,6 @@ export const localStorageRegistry = [
     descriptionKey: "settings.general.storage.configDescription",
   },
   {
-    // IndexedDB, not localStorage: the freight pages mirror whole Dataverse
-    // entity sets here (see src/freight/lib/storage/entityCache.ts), which is
-    // far past what localStorage can hold.
     key: "tyrotrade-freight-cache",
     labelKey: "settings.general.storage.freight",
     descriptionKey: "settings.general.storage.freightDescription",

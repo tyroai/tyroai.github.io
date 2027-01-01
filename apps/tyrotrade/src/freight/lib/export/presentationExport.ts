@@ -5,91 +5,37 @@ import { variancePctOf } from "@/freight/lib/selectors/fixedCostsPnl";
 import { categoryLabel } from "@/freight/data/expenseCategoryLabels";
 import { groupByParent } from "@/freight/data/costCenterGroups";
 import type { GuardedBrand } from "@/freight/lib/export/brandInk";
+import { ORB_FAVICON, ORB_SYMBOL, WORD_SVG } from "@/freight/lib/export/tyroExportBrand";
 
-/**
- * SABİT GİDERLER — KURUMSAL SUNUM ÇIKTISI (tek dosya HTML).
- *
- * ─── NEDEN VAR ───────────────────────────────────────────────────────────
- *
- * Bu sunum elle hazırlanıyordu (`Aug & Sept Fixed Cost 28.08.26.pptx`):
- * PBI'dan rakam kopyala, PowerPoint'te tabloya yapıştır, her merkez için
- * slaydı çoğalt. Rakamların kaynağı zaten bu ekranda; çıktıyı buradan almak
- * kopyalama adımını ve onun hata payını kaldırıyor.
- *
- * Kaynak sunumun YAPISI korunuyor (kapak → tek sayfada tüm merkezler →
- * merkez başına bölüm), dili ise bir YILLIK RAPOR dilidir: beyaz kâğıt,
- * mürekkep hiyerarşisi, kutu değil ÇİZGİ, ve rakamların finansal tablo gibi
- * okunması.
- *
- * ⚠️ "PROJECTED" KOLONU YOK. Kaynakta dört kolon vardı (Monthly Budget ·
- * Actual Spend · Projected · Budget Variance); "Projected" elle girilen bir
- * TAHMİN ve veri katmanımızda karşılığı yok. Boş ya da sıfır bir kolon
- * basmak, doldurulmuş sanılan bir alan bırakırdı.
- *
- * ⚠️ ÇIKTI KENDİ KENDİNE YETER: dış CSS, font, betik, görsel YOK. Dosya
- * e-postayla dolaşıyor ve açan kişi çevrimdışı olabilir. Renkler export
- * ANINDA çözülüp gömülüyor; `oklch()` ve `color-mix()` kullanılmıyor —
- * eski bir görüntüleyicide sessizce boş kalırlardı.
- *
- * ⚠️ RENK SÖZLÜĞÜ KAPALI: yalnızca FARK boyanır (pos/neg). Renk körü bir
- * okuyucu için üç yedek işaret var ve üçü de kaldırılamaz — muhasebe
- * parantezi, ▲/▼ glifi ve künyedeki efsane.
- */
 
 export interface PresentationMeta {
-  /** Kullanıcının seçtiği ham aralık — aya yuvarlanmadan önceki. */
   rawFrom: string;
   rawTo: string;
   companies: number;
   categories: number;
-  /** Kullanıcının yetkili olduğu kanonik merkez sayısı (payda). */
   centerTotal: number;
-  /** Kısıtlı kullanıcıda yetkili merkezlerin adı, tam yetkilide null. */
   scopedCenters: string[] | null;
   query: string;
   scopeLabel: string;
   showEmptyCenters: boolean;
   fetchedAt: number | null;
-  /** `access.label` — GÖRÜNEN AD. Ham UPN bu dosyaya ASLA yazılmaz:
-   *  dosya e-postayla dolaşıyor ve kiracıdan çıkabilir. */
   preparedBy: string;
 }
 
 export interface PresentationInput {
   summary: PnlSummary;
-  /** Aya yuvarlanmış pencere — tabloların gerçek dönemi. */
   from: string;
   to: string;
   brand: GuardedBrand;
-  /**
-   * Pencere TEK takvim ayıysa bütçe kolonunun başlığı "Aylık Bütçe",
-   * değilse "Dönem Bütçesi" — EKRANDAKİ tablonun kuralının aynısı
-   * (`budgetWindow.singleMonth`). Burada `from`/`to`dan yeniden
-   * türetilmiyor: tek kaynak sayfanın penceresi, ikinci bir türetme
-   * yuvarlama kuralı değişince sunumu ekrandan sessizce ayrıştırırdı.
-   */
   singleMonth?: boolean;
   locale: string;
   t: (k: string, vars?: Record<string, string | number>) => string;
-  /** "FORECASTED" bölümünün satırları — boşsa bölüm hiç çizilmez. */
-  /**
-   * SONRAKİ AYIN ÖZETİ — künyeden hemen önceki bölüm.
-   *
-   * Eski "ÖNGÖRÜ" tablosu (kalan bütçe · plan · kalan) kaldırıldı
-   * (2026-09-04, istek üzerine): okuyan sonraki ayı da raporun kendi ÖZET
-   * sayfasının diliyle okuyor — aynı kolonlar, aynı gruplama, aynı fark
-   * kuralı. Boşsa bölüm hiç çizilmez.
-   */
   nextSummary?: PnlSummary | null;
-  /** Öngörünün ait olduğu ay — rapor ayının BİR SONRASI (`YYYY-MM-01`). */
   forecastMonth?: string;
   meta: PresentationMeta;
 }
 
-/* ─────────── Kaçış ve sayı ─────────── */
 
-/** ⚠️ Tek tırnak da kaçırılır: yeni işaretleme ERP metinlerini
- *  `aria-label` ve `title` içinde taşıyor. */
 export const esc = (s: string): string =>
   String(s)
     .replace(/&/g, "&amp;")
@@ -98,37 +44,11 @@ export const esc = (s: string): string =>
     .replace(/"/g, "&quot;")
     .replace(/'/g, "&#39;");
 
-/** Yüzde/oran genişlikleri — asla taşmasın. */
-/** Bir KATEGORİ altında sunuma basılan en fazla hareket.
- *
- *  Ekrandaki panelle aynı sayı (`PnlGroupTable.MAX_LINES`), ama buradaki
- *  gerekçe farklı: bu dosya E-POSTAYLA DOLAŞIYOR.
- *
- *  ÖLÇÜLDÜ (2026-09-01, canlı): sabit gider kapsamı dar — 25 şirket
- *  boyunca İKİ AYLIK pencerede toplam 296 hareket var (Consultancy 37,
- *  Travel 211, Marketing 5, Hosting 43). Bu hacimde belge ~305 KB ve sınır
- *  hiç devreye girmiyor. Yani 100 bir kısıtlama değil, EMNİYET SUPABI:
- *  biri iki yıllık aralık seçtiğinde belgeyi gönderilemez hâle getirmesin.
- *  (Ölçüm: 22.500 hareketlik patolojik fikstürde sınırsız çıktı 6,4 MB;
- *  hücre sınıfları kaldırılıp hizalama `nth-child`e taşınınca 3,8 MB.)
- *
- *  Kesilen satır sayısı SÖYLENİR — sessizce kırpmak, okuyucuya tam liste
- *  sanılan eksik bir liste bırakır. */
 const MAX_TX_LINES = 100;
 
 const clamp = (x: number): string => Math.max(0, Math.min(100, x)).toFixed(1);
 
-/* ─────────── Para ve yüzde — HTML DÖNDÜRÜRLER ─────────── */
 
-/**
- * ⚠️ Bu yardımcılar HTML üretir; çıktıları `esc()`ten GEÇİRİLMEZ ve
- * içlerine kullanıcı verisi enterpole EDİLMEZ. Yalnız sayı alırlar.
- *
- * Muhasebe biçimi: negatif parantezde. Pozitif satırlar GÖRÜNMEZ bir
- * "hayalet parantez" taşır ki hiza matematiksiz kalsın. Para birimi glifi
- * bir kademe sönük (`.u`) — birim, rakamla aynı ağırlıkta olmamalı ama
- * tek bir bölüm sayfası tek başına iletilebildiği için silinemez de.
- */
 function makeMoney(locale: string) {
   const loc = locale === "tr" ? "tr-TR" : "en-US";
   const fmt = new Intl.NumberFormat(loc, {
@@ -137,15 +57,6 @@ function makeMoney(locale: string) {
     maximumFractionDigits: 0,
   });
   const num = new Intl.NumberFormat(loc);
-  /**
-   * ⚠️ PARA BİRİMİ GLİFİ HÜCREDE BASILMAZ (istek üzerine, 2026-09-01).
-   *
-   * Her rakamın önünde tekrar eden bir "$" hiçbir satırı ötekinden ayırt
-   * ettirmiyor — kolonun tamamı, hatta belgenin tamamı tek para birimi.
-   * Birim ÜÇ yerde bir kez yazılıyor ve üçü de rakamın yanında duruyor:
-   * parametre kaydında, her tablonun altyazısında ve para kolonlarının
-   * başlığında. Uygulamanın kendi tablolarında verilen kararın aynısı.
-   */
   const moneyHtml = (v: number): string => {
     const n = Math.round(v);
     const neg = n < 0;
@@ -157,7 +68,6 @@ function makeMoney(locale: string) {
     const g = neg ? "" : " gh";
     return `<span class="pr${g}">(</span>${inner}<span class="pr${g}">)</span>`;
   };
-  /** Düz metin — dosya adı, aria etiketi ve cümle içi kullanım için. */
   const moneyText = (v: number): string => {
     const n = Math.round(v);
     return n < 0 ? `(${fmt.format(Math.abs(n))})` : fmt.format(n);
@@ -171,7 +81,6 @@ function makeMoney(locale: string) {
   return { fmt, num, moneyHtml, moneyText, pctHtml };
 }
 
-/** Tarih + saat damgası — "01.09.2026 · 14:32". */
 export function stamp(d: Date, locale: string): string {
   const time = new Intl.DateTimeFormat(locale === "tr" ? "tr-TR" : "en-GB", {
     hour: "2-digit",
@@ -180,20 +89,8 @@ export function stamp(d: Date, locale: string): string {
   return `${formatDate(d.toISOString().slice(0, 10))} · ${time}`;
 }
 
-/** Bölüm numarası — "01", "02". Belgenin sayfalaması budur. */
 export const p2 = (n: number): string => String(n).padStart(2, "0");
 
-/**
- * Belgenin DÖNEM ETİKETİ — "Aug'26 Actual & Sep'26 Forecast".
- *
- * ⚠️ TEK KAYNAK: hem dosya adı hem KAPAK BAŞLIĞI bunu kullanır. İki yerde
- * ayrı kurulsaydı, biri değiştiğinde e-postadaki dosya adı ile açılan
- * belgenin kapağı farklı dönem söylerdi — okuyan hangisine güveneceğini
- * bilemezdi.
- *
- * Kısaltma tırnaklı biçimde (Aug'26): kaynak sunumun kendi yazımı bu.
- * Sonraki ay verilmezse yalnız raporun kendi aralığı yazılır.
- */
 export function presentationSpanLabel(
   from: string,
   to: string,
@@ -214,29 +111,16 @@ export function presentationSpanLabel(
   const b = mon(to);
   if (!nextMonth) return a === b ? a : `${a} - ${b}`;
   return t("fc.pres.fileNameSpan", {
-    // Çok aylı raporda ARALIĞIN tamamı yazılır: belge onu kapsıyor,
-    // yalnız son ayı yazmak belgeyi dar gösterirdi.
     actual: a === b ? tick(b) : `${tick(a)} - ${tick(b)}`,
     forecast: tick(mon(nextMonth)),
   });
 }
 
-/**
- * DOSYA ADI — "Ağu 26 - Sabit Gider Raporu" (istek üzerine, 2026-09-01).
- *
- * Dönemi ADIYLA söyler: `2026-08-01_2026-08-31` gibi bir ad ekli dosyalar
- * arasında okunmuyordu. Tek ay ise tek ad, birden çok ayı kapsıyorsa
- * "Tem 26 – Ağu 26". Uygulamanın O ANKİ dili geçerli — sunumun kendisi de
- * o dilde.
- *
- * ⚠️ Dosya sistemi için tehlikeli karakterler ( / \ : * ? " < > | ) ayıklanır.
- */
 export function presentationFileName(
   from: string,
   to: string,
   locale: string,
   t: (k: string, vars?: Record<string, string | number>) => string,
-  /** Öngörü bölümünün ayı (`YYYY-MM-01`) — verilirse ad onu da söyler. */
   nextMonth?: string,
 ): string {
   return `${t("fc.pres.fileNameOrg")} ${presentationSpanLabel(from, to, locale, t, nextMonth)} ${t("fc.pres.fileName")}`
@@ -245,25 +129,8 @@ export function presentationFileName(
     .trim();
 }
 
-/* ─────────── Belge stili ─────────── */
 
-/*
- * ⚠️ KABUK PAYLAŞILIR (2026-09-29): E.M Bakış'ın P&L sunumu
- * (`pnlPresentationExport.ts`) aynı stil sayfasını, logoyu, ikonu ve kaçış
- * yardımcısını buradan alır. İkinci bir kopya iki raporun zamanla iki ayrı
- * belge diline dönüşmesi demekti. Buradaki bir değişiklik İKİ raporu birden
- * etkiler.
- */
 
-/**
- * ⚠️ `oklch()` ve `color-mix()` KULLANILMAZ. Dosya e-postayla dolaşıyor ve
- * eski bir görüntüleyicide bu fonksiyonlar sessizce çözülmez — renk kaybolur,
- * hata çıkmaz. Bütün değerler önceden hesaplanmış literaldir.
- *
- * ⚠️ FONT AĞIRLIKLARI 400/500/600/700. Sistem arayüz yazı tiplerinde 750/800
- * gibi ustalar yok; tarayıcı onları sentezliyor ve yazı otoriter değil KALIN
- * görünüyor — bu ekranın ilk hâlindeki sorun tam olarak buydu.
- */
 export function documentCss(b: GuardedBrand): string {
   return `
 :root{
@@ -301,7 +168,7 @@ body{margin:0;background:var(--ground);color:var(--ink);font:400 14px/1.5 var(--
 .brandbar{display:flex;align-items:center;gap:var(--s3);margin-bottom:var(--s7);flex-wrap:wrap}
 .logo{width:34px;height:34px;display:block;flex:none}
 .wordmark{font-size:19px;font-weight:600;letter-spacing:-.02em;line-height:1;color:var(--ink)}
-.wordmark>span{color:var(--brand-ink)}
+.wordmark svg{height:1.4em;width:auto;display:block;margin-bottom:.25em}
 .vrule{width:1px;height:16px;background:var(--rule-2);flex:none}
 .tagline{font-size:11.5px;line-height:1.3;color:var(--ink-3)}
 .org{margin:0 0 var(--s3);font-size:10.5px;font-weight:700;letter-spacing:.16em;
@@ -428,7 +295,7 @@ body{margin:0;background:var(--ground);color:var(--ink);font:400 14px/1.5 var(--
 .tbl tfoot th.name{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;
   color:var(--ink)}
 .tbl .pos{color:var(--pos)} .tbl .neg{color:var(--neg)}
-/* ── Üst merkez (TRADING CO) ve alt merkezleri ──────────────────────────
+/* ── Üst merkez (REGIONAL DESKS) ve alt merkezleri ──────────────────────────
    Kademeyi YENİ RENK değil ağırlık, harf aralığı ve girinti anlatır —
    belgenin geri kalanı da böyle. Grup satırı üstüne ince bir çizgi alır
    ki listede nerede başladığı bakışta görünsün; çocuklarının adı içeri
@@ -700,119 +567,43 @@ caption{caption-side:bottom;text-align:left;padding-top:10px;font-size:10.5px;li
 }`;
 }
 
-/* ─────────── Logo ─────────── */
 
-/**
- * ⚠️ `d` DİZELERİ `TyroLogo.jsx`TEN BİREBİR KOPYALANIR, asla yeniden
- * yazılmaz. Bir önceki sürüm iki yolu "sadeleştirmiş" bir taklit taşıyordu
- * ve ikinci yol gerçek bir tyro şekli bile değildi.
- *
- * ⚠️ `stop-color`, `stopColor` DEĞİL: burası ham SVG, JSX yazımı sessizce
- * yok sayılır ve gradyan siyah çizilir — konsola hiçbir şey düşmeden.
- */
-const P1 =
-  "M14.52,68.93v33.41s-.28,6.49,3.59,4.28c10.49-6.21,21.95-12.7,26.51-15.05,9.39-4.69,8.01-10.49,8.01-10.49V48.77c0-8.42-5.8-4.69-5.8-4.69l-28.16,16.15s-4.14,2.35-4.14,8.7Z";
-const P2 =
-  "M97.77,70.17v40.31s1.52,10.91-7.45,15.88l-25.68,15.19s-6.9,3.31-6.49-2.76l1.66-48.73,37.96-19.88Z";
-const P3 =
-  "M58.15,137.95V66.72s-1.52-13.67,18.5-24.99l54.94-31.61s5.8-3.59,5.8,4.69V47.12s1.52,5.8-8.01,10.49c-9.53,4.69-47.9,27.61-47.9,27.61,0,0-23.33,11.87-23.33,52.74Z";
-const P4 =
-  "M84.52,91.98s5.52-3.31,13.25-7.87v-8.28c-9.11,5.25-16.43,9.66-16.43,9.66,0,0-20.29,10.35-22.92,45.14v1.1c7.32-30.23,26.09-39.76,26.09-39.76Z";
+export const LOGO_FULL = "";
 
-/**
- * TAM RENKLİ marka — belgede TAM BİR KEZ (kapakta).
- *
- * ⚠️ `id="tyroGrad"` yalnızca bu teklik sayesinde güvenli. Markanın öteki
- * geçtiği her yer tek renkli `<symbol>` + `<use>` kullanır. İkinci bir
- * gradyan taşıyan `<svg>` EKLEME.
- */
-export const LOGO_FULL = `<svg class="logo" viewBox="0 0 150 150" role="img" aria-label="tyroTrade">
-  <defs><linearGradient id="tyroGrad" x1="61.29" y1="116.53" x2="14.04" y2="47.15"
-    gradientTransform="translate(0 150.55) scale(1 -1)" gradientUnits="userSpaceOnUse">
-    <stop offset="0" stop-color="var(--lg1)"/><stop offset="1" stop-color="var(--lg2)"/>
-  </linearGradient></defs>
-  <path fill="url(#tyroGrad)" d="${P1}"/>
-  <path fill="var(--lg3)" d="${P2}"/>
-  <path fill="var(--lg4)" d="${P3}"/>
-  <path fill="var(--lg5)" d="${P4}"/>
-</svg>`;
+export const LOGO_SYMBOL = `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="chev" viewBox="0 0 16 16"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M4 6.5 8 10.5 12 6.5"/></symbol>${ORB_SYMBOL}</svg>`;
 
-/** Tek renkli marka — `currentColor`, sayfa üstü ve künye için. */
-export const LOGO_SYMBOL = `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="chev" viewBox="0 0 16 16"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M4 6.5 8 10.5 12 6.5"/></symbol><symbol id="tyroMark" viewBox="0 0 150 150"><path fill="currentColor" d="${P1}"/><path fill="currentColor" d="${P2}"/><path fill="currentColor" d="${P3}"/><path fill="currentColor" d="${P4}"/></symbol></svg>`;
+export const WORDMARK = `<span class="wordmark" role="img" aria-label="tyro Trade">${WORD_SVG}</span>`;
 
-export const WORDMARK = `<span class="wordmark">tyro<span>Trade</span></span>`;
-
-/**
- * SEKME İKONU — gömülü `data:` URI (istek üzerine, 2026-09-01).
- *
- * Dosya tek başına dolaşıyor: bir `.ico` ya da harici `.svg` bağlantısı
- * çevrimdışı açan kişide kırık kalırdı. Bu yüzden ikon SVG'si belgeye
- * gömülüyor.
- *
- * ⚠️ RENKLER LİTERAL OLMAK ZORUNDA. `data:` URI'sindeki SVG kendi belgesi
- * olarak çözümleniyor — sayfanın `:root` değişkenlerini GÖRMEZ, yani
- * `var(--lg1)` orada hiçbir şeye çözülmez ve ikon siyah çıkardı. Bu yüzden
- * `guardBrand`ten gelen çözülmüş değerler basılıyor.
- *
- * ⚠️ `encodeURIComponent` ŞART: hex renkler `#` taşıyor ve kaçırılmazsa
- * tarayıcı `#` sonrasını fragment sanıp SVG'yi yarıda keser.
- */
-export function faviconDataUri(b: GuardedBrand): string {
-  const svg =
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 150 150">` +
-    `<defs><linearGradient id="g" x1="61.29" y1="116.53" x2="14.04" y2="47.15" ` +
-    `gradientTransform="translate(0 150.55) scale(1 -1)" gradientUnits="userSpaceOnUse">` +
-    `<stop offset="0" stop-color="${b.logo[0]}"/><stop offset="1" stop-color="${b.logo[1]}"/>` +
-    `</linearGradient></defs>` +
-    `<path fill="url(#g)" d="${P1}"/>` +
-    `<path fill="${b.logo[2]}" d="${P2}"/>` +
-    `<path fill="${b.logo[3]}" d="${P3}"/>` +
-    `<path fill="${b.logo[4]}" d="${P4}"/>` +
-    `</svg>`;
-  return `data:image/svg+xml,${encodeURIComponent(svg)}`;
+export function faviconDataUri(_brand: GuardedBrand): string {
+  return ORB_FAVICON;
 }
 
-/* ─────────── Belge ─────────── */
 
 export function buildPresentationHtml(input: PresentationInput): string {
   const { summary, from, to, brand, locale, t, meta, nextSummary = null, forecastMonth = "", singleMonth = false } = input;
-  /** Bütçe kolonunun başlığı — ekrandaki `budgetLabel` ile aynı kural. */
   const budgetLabel = t(singleMonth ? "fc.pnl.col.budgetMonth" : "fc.pnl.col.budgetPeriod");
   const { num, moneyHtml, moneyText, pctHtml } = makeMoney(locale);
   const centers = summary.centers;
   const tot = summary.totals;
 
   const period = `${formatDate(from)} – ${formatDate(to)}`;
-  /* Pencere aya YUVARLANDI mı — bütçe ay bazında planlandığı için. */
   const snapped = meta.rawFrom !== from || meta.rawTo !== to;
   const searchActive = meta.query.trim().length > 0;
-  /* "Aktif" merkez = bütçesi, harcaması VEYA PLANI olan. Payda hep bu:
-     kullanıcı "boş merkezleri göster"i açıp kapattığında sayının ANLAMI
-     değişmesin.
-     ⚠️ PLAN 2026-09-10'da eklendi: `overspendCount` (pay) `varianceUsd < 0`
-     sayıyor ve fark PLANI da içeriyor, yani yalnız planı olan bir merkez
-     PAYA giriyordu ama PAYDAYA girmiyordu. Ölçüldü: 1 gerçek aşım + 2
-     bütçesiz merkezde şerit "3 / 2" basıyordu — sayaç kendi paydasını
-     aşıyor. */
   const activeCount = centers.filter(
     (c) => c.hasBudget || c.hasActual || c.projectedUsd !== 0,
   ).length;
   const emptyCount = centers.length - activeCount;
-  /* Bütçe tarafı hiç yoksa oran hesaplanamaz — belge bunu SÖYLER, %100
-     altında kalındığını iddia etmez. */
   const noBase = tot.periodBudgetUsd <= 0;
 
-  const secNo = (i: number) => p2(i + 2); // 01 özet, merkezler 02'den başlar
+  const secNo = (i: number) => p2(i + 2);
   const toneOf = (v: number) => (v < 0 ? "neg" : v > 0 ? "pos" : "");
   const glyph = (v: number) => (v > 0 ? "▲" : v < 0 ? "▼" : "");
 
-  /* ── Ölçer: paydası olmayan çubuk ÇİZİLMEZ ── */
   const meter = (v: number, d: number) =>
     d > 0 && !noBase
       ? `<div class="meter" aria-hidden="true"><span style="width:${clamp((v / d) * 100)}%"></span></div>`
       : "";
 
-  /* ── Fark açıklaması ── */
   const varianceCaption = (v: number, pctV: number | null) => {
     if (noBase || pctV === null) return t("fc.pres.fig.noBudgetBase");
     if (v > 0) return t("fc.pres.fig.underBudget", { v: Math.round(pctV) });
@@ -820,11 +611,8 @@ export function buildPresentationHtml(input: PresentationInput): string {
     return t("fc.pres.fig.onBudget");
   };
 
-  /* ── Gösterge bandı ── */
   const figs = (opts: {
     budget: number;
-    /** Rapor ayının PLANI. Fark artık `bütçe − planlanan − gerçekleşen`,
-        yani plan olmadan bant kendi farkını açıklayamaz. */
     projected: number;
     actual: number;
     variance: number;
@@ -843,9 +631,6 @@ export function buildPresentationHtml(input: PresentationInput): string {
         ${meter(opts.budget, d)}
         ${opts.annual !== 0 ? `<p class="fig__c">${esc(t("fc.pres.fig.annualOf", { v: moneyText(opts.annual) }))}</p>` : ""}
       </div>`,
-      /* ⚠️ Planı OLMAYAN merkezde kart çizilmez: $0'lık bir "planlanan"
-         kutusu, planı olmayan bir merkezi "sıfır planlamış" gibi okutur —
-         oysa o merkez plana hiç girmemiştir. */
       opts.projected !== 0
         ? `<div class="fig">
         <p class="fig__l" lang="${esc(locale)}">${esc(t("fc.pnl.col.projected"))}<span class="u"> USD</span></p>
@@ -879,41 +664,20 @@ export function buildPresentationHtml(input: PresentationInput): string {
       .join("")}</div>`;
   };
 
-  /* ── Sayfa üstü — yalnız baskıda ── */
   const runhead = (no: string) =>
-    `<div class="runhead" aria-hidden="true"><svg class="mark"><use href="#tyroMark"/></svg><span>tyroTrade · ${esc(t("nav.fixedCosts"))} · ${esc(period)}</span><span class="runhead__c" lang="${esc(locale)}">${esc(t("fc.pres.confidential"))}</span><span class="runhead__no">${esc(no)}</span></div>`;
+    `<div class="runhead" aria-hidden="true"><svg class="mark"><use href="#tyroMark"/></svg><span>tyro Trade · ${esc(t("nav.fixedCosts"))} · ${esc(period)}</span><span class="runhead__c" lang="${esc(locale)}">${esc(t("fc.pres.confidential"))}</span><span class="runhead__no">${esc(no)}</span></div>`;
 
-  /* ── Parametre kaydı ── */
   const paramRow = (label: string, value: string, note?: string, cls = "") =>
     `<div${cls ? ` class="${cls}"` : ""}><dt lang="${esc(locale)}">${esc(label)}</dt><dd>${value}${
       note ? `<small>${esc(note)}</small>` : ""
     }</dd></div>`;
 
-  /* ⚠️ KAYIT SADE TUTULUR (istek üzerine, 2026-09-01): altı satır ve
-     hepsi rakamları OKUMAK için gerekli. Karşılaştırma temeli, kategori
-     ve şirket sayısı ile "oluşturulma" damgası kaldırıldı — ilk üçü
-     dönemden döneme değişmeyen sabitler, sonuncusu da veri tarihiyle aynı
-     soruyu iki kez soruyordu.
-
-     Koşullu UYARI satırları (kısıtlı görünüm · arama · hareketsiz merkez ·
-     bütçe yok) sayıya dahil değil ve KALDIRILAMAZ: onlar süs değil,
-     belgenin ne kadarını kapsadığını söyleyen tek yer. */
-  /* Sadeleştirildi (2026-09-03, istek üzerine): maliyet merkezi sayacı,
-     para birimi ve "veri anı" satırları KALKTI. Üçü de başka yerde
-     zaten yazıyor — para birimi başlıktaki "amounts in USD" ve her
-     tutar kolonunun `USD` kaşında, merkez sayısı içindekiler
-     listesinde, veri anı da künyede. Kalan iki satır (dönem · hareket)
-     belgenin kapsamını söyleyen tek yerdir. */
   const params: string[] = [
     paramRow(t("fc.pres.param.period"), esc(period), snapped ? t("fc.pres.param.periodSnapped") : undefined),
     paramRow(t("fc.pres.param.transactions"), esc(num.format(summary.transactionCount))),
   ];
   if (meta.preparedBy) params.push(paramRow(t("fc.pres.param.preparedBy"), esc(meta.preparedBy)));
 
-  /* ⚠️ Bu üç satır bir DOĞRULUK şartı: belge zaten yetkiye, aramaya ve
-     "boş merkezler" anahtarına göre süzülmüş bir dilim. Söylenmezse
-     kısıtlı bir kullanıcı kendi alt kümesini şirketin toplamı diye
-     iletirdi. */
   if (meta.scopedCenters && meta.scopedCenters.length) {
     const shown = meta.scopedCenters.slice(0, 6).join(" · ");
     const rest = meta.scopedCenters.length - 6;
@@ -950,33 +714,14 @@ export function buildPresentationHtml(input: PresentationInput): string {
     params.push(paramRow(t("fc.pres.param.budgetMissing"), esc(t("fc.pres.verdict.noBudget")), undefined, "flag w4"));
   }
 
-  /* Bölüm numarası merkezin `centers` içindeki ÖZGÜN sırasından gelir,
-     gruplanmış listedeki konumundan değil: `groupByParent` grubu ilk
-     üyesinin yerinde doğurup sonraki üyeleri oraya çektiği için görsel
-     sıra değişir, ama `#s07` bağlantısı 07. bölüme gitmeye devam
-     etmelidir. Hem içindekiler hem özet tablosu bunu kullanır. */
   const sectionNoOf = new Map(centers.map((c, i) => [c.costCenter, secNo(i)]));
 
-  /* Sonraki ay bölümünün numarası: merkezlerden HEMEN SONRA gelir.
-     ⚠️ İçindekilerde satırı var (istek üzerine, 2026-09-04), bu yüzden
-     numarası da OLMAK ZORUNDA: numarasız bir içindekiler satırı, komşu
-     satırların numaraları yanında yetim görünür ve "kaçıncı bölüm" diye
-     okunamaz — kapakta bir tur bunun aynısı yaşandı (bkz. "04 nerede"). */
   const monthLabelText = new Date(`${forecastMonth || from}T00:00:00`).toLocaleDateString(
     locale === "tr" ? "tr-TR" : "en-US",
     { month: "long", year: "numeric" },
   );
 
   const nextNo = secNo(centers.length);
-  /* ⚠️ ÖNGÖRÜ BÖLÜMÜ GERÇEK VERİ İSTER (2026-09-11, istek üzerine: "ekim
-     için forecast datası varsa getir, yoksa o bölümü getirme").
-     `centers.length > 0` YETMİYORDU: kullanıcı "boş merkezleri göster"i
-     açtığında seçici listeye her kanonik merkezi SIFIR satırı olarak
-     ekliyor (`emptyCenters`), yani sonraki ayda hiç bütçe/plan/hareket
-     olmasa bile bölüm çiziliyor ve sayfayı sıfır dolu bir tablo kaplıyordu.
-     Bir satırın "gerçek" olması için ya kategorisi ya da sıfırdan farklı
-     bir rakamı olmalı. (Sayfa ayrıca öngörü özetini `emptyCenters` VERMEDEN
-     kuruyor — iki kapı, aynı karar.) */
   const hasNextData =
     !!nextSummary &&
     nextSummary.centers.some(
@@ -989,21 +734,6 @@ export function buildPresentationHtml(input: PresentationInput): string {
   const hasNext = hasNextData;
 
 
-  /* ── İçindekiler — hikâyeyi de taşır ────────────────────────────────
-     Özet tablosu gibi ÜST MERKEZE göre kümelenir: TRADING CO tek başlık,
-     kendi merkezleri altında. Grup bir bölüm DEĞİL (kendi sayfası yok),
-     o yüzden numarası ve bağlantısı da yok — başlık, tıklanabilir bir
-     satır gibi görünüp hiçbir yere gitmemeli.
-
-     Grup TEK `<li>` içinde: liste üç kolona akıyor ve `break-inside`
-     yalnız `li`ye uygulanıyor, yani başlık ile çocukları ayrı kolonlara
-     düşemesin diye ikisi aynı öğede durmak zorunda. */
-  /* ⚠️ İÇİNDEKİLERDE RAKAM YOK (2026-09-03, istek üzerine): sağ uçtaki
-     fark tutarı kalktı. Aynı rakam bir sonraki sayfadaki özet tablosunda
-     zaten duruyor ve kapak bir GEZİNME listesidir — okuyan oradan sayfa
-     seçer, rapor okumaz. Numara KALIYOR: bölüm sayfalarının köşesinde o
-     numara var ve liste ona bağlanıyor (bir tur numarasız denenmiş,
-     "04 nerede" diye sorulmuştu). */
   const tocLine = (c: (typeof centers)[number]) => {
     const no = sectionNoOf.get(c.costCenter) ?? "";
     return `<li><a href="#s${no}"><span class="no">${no}</span><span class="nm">${esc(
@@ -1015,14 +745,6 @@ export function buildPresentationHtml(input: PresentationInput): string {
     `<li><a href="#s01"><span class="no">01</span><span class="nm">${esc(t("fc.pres.summary"))}</span></a></li>`,
     ...groupByParent(centers, (c) => c.costCenter).map((node) => {
       if (node.kind === "item") return tocLine(node.item);
-      /* ⚠️ ÜST MERKEZ TEK SATIR — çocukları içindekilerde SAYILMAZ
-         (2026-09-03, istek üzerine). Alt liste kapağı uzatıyordu.
-         ⚠️ Ama satır NUMARASIZ bırakılamaz: ilk çocuğun numarası
-         (TRADING CO'da 04) listeden düşünce "04 nerede" diye okunuyordu
-         (bildirilen hata). Satır İLK ÇOCUĞUN numarasını taşır ve onun
-         bölümüne bağlanır; yanındaki sayaç kaç merkezi topladığını
-         söyler, böylece kalan boşluklar (07 · 11 · 12) da açıklanmış
-         olur. */
       const firstNo = sectionNoOf.get(node.items[0]?.costCenter ?? "") ?? "";
       return `<li><a href="#s${firstNo}"><span class="no">${firstNo}</span><span class="nm">${esc(
         node.name,
@@ -1030,7 +752,6 @@ export function buildPresentationHtml(input: PresentationInput): string {
         t("fc.pres.tocGroupCount", { n: node.items.length }),
       )}</span></span></a></li>`;
     }),
-    /* Sonraki ay bölümü — çizilmiyorsa satırı da yok. */
     hasNext
       ? `<li><a href="#sfc"><span class="no">${nextNo}</span><span class="nm">${esc(
           t("fc.pres.next.title", { month: monthLabelText }),
@@ -1039,14 +760,6 @@ export function buildPresentationHtml(input: PresentationInput): string {
   ].join("");
 
 
-  /* ── Özet tablosu — ÜST MERKEZ başlıklı ──────────────────────────────
-     Ekrandaki tablo (PnlGroupTable) merkezleri TRADING CO altında
-     topluyor; özet sayfası bunu yapmıyordu ve aynı belge iki farklı
-     kırılım gösteriyordu. Grup satırı ÇOCUKLARINDAN hesaplanır, ayrı bir
-     sorgudan değil — kısıtlı yetkili bir kullanıcıda grup yalnız
-     görebildiği merkezlerin toplamını gösterir, ki doğrusu budur.
-
-     Bölüm numarası için bkz. `sectionNoOf` (yukarıda). */
   const summaryRow = (c: (typeof centers)[number], cls: string) => {
     const no = sectionNoOf.get(c.costCenter) ?? "";
     return `<tr${cls ? ` class="${cls}"` : ""}>
@@ -1064,8 +777,6 @@ export function buildPresentationHtml(input: PresentationInput): string {
   const summaryRows = groupByParent(centers, (c) => c.costCenter)
     .map((node) => {
       if (node.kind === "item") return summaryRow(node.item, "");
-      /* Grup toplamı — PnlGroupTable'daki indirgeyicinin birebir aynısı.
-         Fark % yeniden hesaplanır: yüzdelerin toplamı yüzde değildir. */
       const g = node.items.reduce(
         (acc, c) => ({
           annualBudgetUsd: acc.annualBudgetUsd + c.annualBudgetUsd,
@@ -1093,7 +804,6 @@ export function buildPresentationHtml(input: PresentationInput): string {
     })
     .join("");
 
-  /* Süzülmüş bir belge toplamı "TOPLAM" diye etiketleyemez. */
   const totalLabel = t(searchActive ? "fc.pnl.totalFiltered" : "fc.pnl.total");
 
   const takeaway = (() => {
@@ -1136,7 +846,7 @@ export function buildPresentationHtml(input: PresentationInput): string {
         <caption>${esc(t("fc.pres.tableNote"))}</caption>
         <colgroup><col style="width:42px"><col><col style="width:12%"><col style="width:12%"><col style="width:12%"><col style="width:12%"><col style="width:12%"><col style="width:9%"></colgroup>
         <thead>
-          <tr class="controw" aria-hidden="true"><th colspan="8">tyroTrade · ${esc(t("nav.fixedCosts"))} · ${esc(period)} · 01 · ${esc(t("fc.pres.confidential"))}</th></tr>
+          <tr class="controw" aria-hidden="true"><th colspan="8">tyro Trade · ${esc(t("nav.fixedCosts"))} · ${esc(period)} · 01 · ${esc(t("fc.pres.confidential"))}</th></tr>
           <tr>
             <th class="idx" scope="col"><span class="vh">#</span></th>
             <th class="name" scope="col" lang="${esc(locale)}">${esc(t("fc.pnl.col.label"))}</th>
@@ -1164,7 +874,6 @@ export function buildPresentationHtml(input: PresentationInput): string {
     <p class="fnote">† ${esc(t("fc.pres.note.annual"))}</p>
   </section>`;
 
-  /* ── Merkez bölümleri ── */
   const verdict = (c: (typeof centers)[number]) => {
     if (noBase || c.variancePct === null)
       return { cls: "", text: t("fc.pres.verdict.noBudget") };
@@ -1175,44 +884,8 @@ export function buildPresentationHtml(input: PresentationInput): string {
     return { cls: "", text: t("fc.pres.verdict.onBudget") };
   };
 
-  /* ── Kategorinin ALTINDAKİ fiş hareketleri ───────────────────────────
-     Merkez sayfası kategoride duruyordu: "bu 1.760 nereden geldi"
-     sorusunun cevabı belgede yoktu. Ekrandaki ağaç üç kademeli
-     (merkez → kategori → fiş) ve detay KATEGORİNİN ALTINDA açılıyor;
-     belge de artık aynı yerde açıyor.
-
-     NEDEN AYRI SATIR: `<details>` bir `<tr>`yi saramaz — tablo içi
-     düzende geçerli bir yerleşim yok. Bu yüzden her kategoriden SONRA
-     `colspan`lı bir satır geliyor ve açılır blok onun içinde duruyor.
-     Böylece ana tablonun kolon hizası bozulmadan detay kategorinin tam
-     altında açılıyor.
-
-     BETİK YOK: `<details>` tarayıcının kendi davranışı. Bu dosyanın
-     sözleşmesi "dış CSS/font/betik/görsel yok"; açılır panel için
-     JavaScript eklemek onu bozardı ve betiği engelleyen bir e-posta
-     istemcisinde blok sessizce ölü kalırdı. Kapalı başlar; yazdırmada
-     tarayıcı `open` durumunu izler, yani okuyucu neyi açtıysa o basılır. */
   let sortSeq = 0;
-  /* Ana satırın adının sağına konan aç/kapa oku. Gizli onay kutusu ve
-     etiket AYNI hücrede durur; detay satırı bir SONRAKİ kardeş satırdır
-     (CSS yukarıda). Her ok benzersiz bir id ister, yoksa bir oka basmak
-     bütün satırları birden açardı. */
   let expSeq = 0;
-  /**
-   * Aç/kapa hedefi ADIN KENDİSİDİR, yalnız ok değil (2026-09-04, istek
-   * üzerine): "ok aslında sadece detayı olduğunu ifade ediyor". Ad da
-   * etiketin içinde olduğu için metne tıklamak da açıyor ve imleç metnin
-   * üstünde de parmak.
-   *
-   * ⚠️ HİZA `vertical-align` İLE DEĞİL FLEX İLE. Ok bir dönem
-   * `inline-grid` + `vertical-align:-4px` ile konuluyordu ve metnin bir
-   * tık ALTINDA kalıyordu — sihirli sayı, yazı tipi metriklerine göre
-   * kayıyor. Ad ve ok aynı satır kutusunun içinde `align-items:center`
-   * ile hizalanınca sayı da gerekmiyor.
-   *
-   * Detayı olmayan satır düz metin basar: tıklanacak bir şey yokken
-   * parmak imleci ve hover zemini affordans yalanı olurdu.
-   */
   const expName = (id: string, text: string) =>
     id
       ? `<input class="expbox" type="checkbox" id="${id}" aria-label="${esc(
@@ -1222,23 +895,8 @@ export function buildPresentationHtml(input: PresentationInput): string {
         )}</span><svg class="chev" aria-hidden="true"><use href="#chev"/></svg></label>`
       : esc(text);
 
-  /* İÇ MARKUP AYRI: öngörü sayfası aynı `<tr class="det">` içine ÖNCE plan
-     kayıtlarını, sonra (varsa) hareketleri koyuyor. Sarmalayıcı ayrılmasaydı
-     iki ayrı `.det` satırı gerekirdi ve CSS'in açma kuralı BİTİŞİK kardeş
-     (`tr:has(…)+tr.det`) — ikincisi asla görünmezdi. */
   const txTable = (cat: PnlCategoryNode, label = "") => {
     if (cat.rows.length === 0) return "";
-    /* TUTAR AZALAN (2026-09-03, istek üzerine): kuyuyu açan kişinin
-       sorusu "bu tutar nereden geldi" ve cevabın ilk satırı en büyük
-       kalemdir. Belge BETİKSİZ (bkz. aşağıdaki not), yani ekrandaki gibi
-       başlığa tıklayıp sıralamak yok — sıra üretim anında verilir.
-
-       ⚠️ SIRALAMA KIRPMADAN ÖNCE. Kırpma önce olsaydı tarihe göre ilk 100
-       satır alınır, sonra onlar sıralanırdı: "… ve N tane daha" gizlediği
-       şey rastgele olurdu. Bu sırayla gizlenenler HER ZAMAN en küçükler.
-
-       ⚠️ `cat.rows` KOPYALANIR: aynı dizi Excel çıktısı ve ekrandaki ağaç
-       tarafından da okunuyor, yerinde sıralamak onları da değiştirirdi. */
     const shown = cat.rows
       .slice()
       .sort((x, y) => y.amountUsd - x.amountUsd)
@@ -1249,9 +907,6 @@ export function buildPresentationHtml(input: PresentationInput): string {
       `</td><td>${esc(r.voucher)}</td><td>${esc(r.accountName)}</td>` +
       `<td>${esc(r.party)}</td><td>${esc(r.description)}</td>` +
       `<td>${moneyHtml(r.amountUsd)}</td></tr>`;
-    /* Aynı satırlar iki kez basılır: azalan ve artan. Sıralamayı istemci
-       yapamıyor (betik yok), o yüzden iki sıra da üretim anında yazılır.
-       Satır sayısı `MAX_TX_LINES` ile zaten tavanlı. */
     const bodyDesc = shown.map(line).join("");
     const bodyAsc = shown.slice().reverse().map(line).join("");
     const sortId = `sx${(sortSeq += 1)}`;
@@ -1284,25 +939,6 @@ export function buildPresentationHtml(input: PresentationInput): string {
     return inner ? `<tr class="det"><td colspan="${cols}">${inner}</td></tr>` : "";
   };
 
-  /* ── PLAN KAYITLARI — öngörü sayfasının detayı (2026-09-11, istek üzerine:
-     "forecast bölümünde detaylarını getirirken AÇIKLAMA metnini de
-     getirelim").
-
-     Sonraki ayın tablosunu BÜTÇE ile PLAN taşıyor; gerçekleşen çoğu zaman
-     boş (ay yaşanmadı), yani kategoriyi açan kişi bugüne kadar hiçbir şey
-     göremiyordu — hareket kuyusu boş, ok bile çizilmiyordu. Açıklama
-     (`mserp_description`) planı GİREN kişinin notu ve "bu 14.000 nereden
-     geldi" sorusunun tek cevabı; ekranda Planlanan sekmesinin Açıklama
-     kolonunda duruyor, sunumda hiç yoktu.
-
-     ⚠️ SIRA TARİHE GÖRE, tutara göre DEĞİL — ve sıralama düğmesi YOK.
-     Hareket kuyusunda sıra "en büyük kalem önce" çünkü soru "bu tutar
-     nereden geldi"; burada birkaç satır var ve okunan şey AYIN AKIŞI.
-     (`planRows` seçicide zaten `dateIso` artan sıralı geliyor.)
-
-     ⚠️ TAM TARİH: aynı ayda birden fazla plan kaydı olabiliyor ve hepsinin
-     "Eki 26" yazması hangisinin hangisi olduğunu söylemiyordu — ekrandaki
-     yaprak satırının kuralının aynısı. */
   const planTable = (cat: PnlCategoryNode, label = "") => {
     if (cat.planRows.length === 0) return "";
     const body = cat.planRows
@@ -1326,63 +962,15 @@ export function buildPresentationHtml(input: PresentationInput): string {
         </table>`;
   };
 
-  /**
-   * Kategori detayı — PLANLANAN + GERÇEKLEŞEN, HER SAYFADA.
-   *
-   * 2026-09-11, istek üzerine: "her sayfada detayda actual'ı getirdiğimiz
-   * gibi projected'ı da ayrı bölmede getirelim kategori altında; bunu
-   * sadece forecast'te yapmıştık, hepsinde yapalım." Plan yoksa birincisi,
-   * hareket yoksa ikincisi düşer; ikisi de yoksa ok bile çizilmez.
-   *
-   * ⚠️ PLAN, O SAYFANIN AYINA AİTTİR — merkez sayfalarında SEÇİLİ ayın,
-   * öngörü bölümünde SONRAKİ ayın planı. İkisi aynı entity'den ama farklı
-   * pencerelerden geliyor (`handlePresentation` ikisini AYRI çekiyor);
-   * karıştırılırsa Ağustos raporu Eylül planını Ağustos farkına yazardı.
-   *
-   * Sıra PLAN → HAREKET, kolon sırasının kendisi ("BÜTÇE HER YERDE ÖNCE"
-   * kuralının devamı). Kaşlar olmadan iki tablo tek bir liste gibi
-   * okunuyordu.
-   */
   const detailRow = (cat: PnlCategoryNode, cols: number) => {
     const inner = planTable(cat, t("fc.pnl.col.projected")) + txTable(cat, t("fc.pnl.col.actual"));
     return inner ? `<tr class="det"><td colspan="${cols}">${inner}</td></tr>` : "";
   };
 
-  /* ── ÖNGÖRÜ BÖLÜMÜ — künyeden hemen önce ───────────────────────────
-     Satır kümesi PLANDAN gelir; boşsa bölüm hiç çizilmez (kullanıcı
-     Planlanan sekmesinde değilken veri de yok). Formül ve ölçümü
-     bölüm `nextSummary`den kurulur. */
-  /* Öngörü satırının altındaki PLAN KAYITLARI ─────────────────────────
-     "Bu 14.000 nereden geldi" sorusu ekranda Planlanan sekmesinin ay
-     yaprağıyla cevaplanıyor (tarih · açıklama · tutar); sunumun öngörü
-     sayfası kategoride duruyordu (istek üzerine açıldı, 2026-09-03).
-     Kurgu merkez sayfalarındaki `txRow` ile BİREBİR aynı: `<details>`
-     bir `<tr>`yi saramaz, o yüzden her satırdan SONRA `colspan`lı bir
-     satır gelir ve blok onun içinde açılır. Betik yok — açılır davranış
-     tarayıcının kendi `<details>`i (bkz. `txRow`). */
-  /* ── SONRAKİ AYIN ÖZETİ — künyeden hemen önce ──────────────────────
-     Raporun ÖZET sayfasının birebir aynısı: aynı kolonlar, aynı üst-merkez
-     gruplaması, aynı fark kuralı. Okuyan Ağustos'ta hangi tabloyu okuduysa
-     Eylül'de de onu okuyor.
-
-     Bölüm numarası YOK (nokta glifi): merkez sayfaları seçili aya ait ve
-     içindekiler onlara bağlanıyor; sonraki ayın kendi sayfaları olmadığı
-     için buraya numara vermek olmayan bir bölüme işaret ederdi.
-
-     KIRILIM: her merkez satırının altında, açılır bir blokta o merkezin
-     KATEGORİLERİ (istek üzerine). Aynı `<details>` kurgusu, betiksiz —
-     merkez sayfalarındaki hareket kuyusuyla aynı dil. */
   const nextCatRow = (c: PnlSummary["centers"][number], cols: number) => {
     if (c.categories.length === 0) return "";
-    /* Kategori kırılımı — ve kategorinin ALTINDA actual kırılımı (istek
-       üzerine). İç tabloda da aynı kurgu: ok kategori satırının adının
-       sağında, detay bir SONRAKİ kardeş satırda. İç içe seçici çakışması
-       yok, çünkü kural doğrudan-çocuk yolunu kullanıyor (bkz. CSS). */
     const body = c.categories
       .map((cat) => {
-        /* Ok, plan kaydı VARSA da çizilir (merkez sayfalarındaki kuralın
-           aynısı): sonraki ayda gerçekleşen genelde boş ve eski gate
-           (`cat.rows.length > 0`) detayı tümden gizliyordu. */
         const id = cat.rows.length > 0 || cat.planRows.length > 0 ? `e${(expSeq += 1)}` : "";
         return `<tr><td class="name">${expName(id, categoryLabel(cat.category))}</td>` +
           `<td>${moneyHtml(cat.periodBudgetUsd)}</td>` +
@@ -1506,15 +1094,9 @@ export function buildPresentationHtml(input: PresentationInput): string {
     .map((c, i) => {
       const no = secNo(i);
       const vd = verdict(c);
-      /* Hiç bütçesi, hiç harcaması ve hiç kategorisi olmayan merkezde
-         gösterge bandı ÇİZİLMEZ: üç tane $0, veri kılığında üç yalandır. */
       const dead = !c.hasBudget && !c.hasActual && c.categories.length === 0;
       const rows = c.categories
         .map((cat) => {
-          /* Ok YALNIZ detay VARSA çizilir: açıldığında boş kalan bir ok
-             affordans yalanıdır (aynı kural ekrandaki ağaçta da yazılı).
-             Detay = plan kayıtları + hareketler (bkz. `detailRow`), yani
-             yalnız planı olan bir kategori de açılır. */
           const id = cat.rows.length > 0 || cat.planRows.length > 0 ? `e${(expSeq += 1)}` : "";
           return `<tr>
             <th class="name" scope="row">${expName(id, categoryLabel(cat.category))}</th>
@@ -1572,7 +1154,6 @@ export function buildPresentationHtml(input: PresentationInput): string {
     .join("");
 
   const year = new Date().getFullYear();
-  /* Kapak başlığı ve sekme adı: dosya adının kendisiyle AYNI kaynak. */
   const coverSpan = presentationSpanLabel(from, to, locale, t, hasNext ? forecastMonth : undefined);
   const docName = presentationFileName(from, to, locale, t, hasNext ? forecastMonth : undefined);
 
@@ -1637,7 +1218,7 @@ ${LOGO_SYMBOL}
       <!-- Marka ve ad TEK SATIRDA (istek üzerine): üst üste dizildiğinde
            künye üç satır yer yiyordu ve ikisi zaten tek bir kimliktir. -->
       <p class="colophon__brand">
-        <svg class="mark" aria-hidden="true"><use href="#tyroMark"/></svg>${WORDMARK}
+        ${WORDMARK}
       </p>
       <p>${esc(t("fc.pres.copyright", { year }))} · ${esc(t("fc.pres.org"))}</p>
       <p lang="${esc(locale)}">${esc(t("fc.pres.confidential"))}</p>
@@ -1648,7 +1229,6 @@ ${LOGO_SYMBOL}
 </html>`;
 }
 
-/** Dosyayı indirir. */
 export function downloadPresentation(html: string, fileNameBase: string): void {
   const blob = new Blob([html], { type: "text/html;charset=utf-8" });
   const url = URL.createObjectURL(blob);
@@ -1658,6 +1238,5 @@ export function downloadPresentation(html: string, fileNameBase: string): void {
   document.body.appendChild(a);
   a.click();
   a.remove();
-  // Blob URL'ini tutmak belleği sızdırır.
   setTimeout(() => URL.revokeObjectURL(url), 0);
 }

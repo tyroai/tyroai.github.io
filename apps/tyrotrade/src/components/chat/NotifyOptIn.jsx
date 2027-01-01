@@ -16,33 +16,12 @@ import { cn } from "@/lib/utils"
 
 const DISMISS_KEY = "tyrotrade-notify-optin-dismissed"
 
-/**
- * Composer'ın üstündeki tek satırlık bildirim akışı — üç adımlı.
- *
- * ZAMANLAMA: sayfa açılışında izin istemek bir origin'i kalıcı olarak
- * engelletmenin en hızlı yolu, Safari de kullanıcı jesti olmadan prompt'u
- * tümden reddediyor. İlk soru gönderildikten sonra sormak ise kullanıcının tam
- * o an hissettiği ihtiyaca cevap veriyor ve tıklamanın kendisi gereken jest
- * oluyor.
- *
- * DOĞRULAMA: asıl mesele izin vermek değil, iznin İŞE YARADIĞINI bilmek. Site
- * izni ile işletim sisteminin tarayıcıya verdiği izin ayrı şeyler; macOS'te
- * Chrome "granted" görünürken Sistem Ayarları her bildirimi sessizce yutabilir
- * ve bunu JS'ten anlamak mümkün değil. O yüzden izin verilir verilmez GERÇEK
- * bir bildirim gönderip "geldi mi?" diye soruyoruz: kullanıcı hâlâ ekrana
- * bakıyorken, saatler sonra sessizliği fark etmek yerine. Gelmediyse doğru
- * panele tek tıkla götürüyoruz.
- *
- * Reddetmek ücretsiz: izin gerektirmeyen ipuçları (sekme başlığı, favicon,
- * kenar çubuğu rozeti, dönüşte toast) her hâlükârda çalışıyor.
- */
 export function NotifyOptIn({ visible }) {
   const { t } = useLocale()
   const [dismissed, setDismissed] = useState(
     () => typeof window !== "undefined" && !!localStorage.getItem(DISMISS_KEY),
   )
   const [permission, setPermission] = useState(getPermission)
-  // "offer" → "verify" (test bildirimi yolda) → "help" (gelmedi, tarif göster)
   const [step, setStep] = useState("offer")
 
   const os = osNotificationSettings()
@@ -51,7 +30,6 @@ export function NotifyOptIn({ visible }) {
     try {
       localStorage.setItem(DISMISS_KEY, "1")
     } catch {
-      // gizli sekme — en kötü ihtimalle gelecek oturumda tekrar sorarız
     }
     setDismissed(true)
   }
@@ -64,10 +42,8 @@ export function NotifyOptIn({ visible }) {
       toast.message(t("chat.notify.blocked", "Tarayıcı bildirimleri engelledi."))
       return
     }
-    if (result !== "granted") return // kullanıcı prompt'u kapattı — teklif dursun
+    if (result !== "granted") return
 
-    // Hemen gerçek bir bildirim: kullanıcı şu an bakıyor, çalışıp çalışmadığını
-    // şimdi öğrensin.
     const shown = await showNotification({
       title: t("chat.notify.confirmTitle", "Bildirimler açıldı"),
       body: t("chat.notify.confirmBody", "Yanıtınız hazır olduğunda böyle haber vereceğiz."),
@@ -77,8 +53,6 @@ export function NotifyOptIn({ visible }) {
   }
 
   const eligible = visible && !dismissed && notificationsSupported()
-  // İzin verildikten sonra da görünmeye devam ediyor: doğrulama adımı bitene
-  // kadar şerit kapanmamalı.
   const shouldShow = eligible && (permission === "default" || step !== "offer")
   if (!shouldShow) return null
 
@@ -156,9 +130,6 @@ export function NotifyOptIn({ visible }) {
           </p>
           <div className="flex flex-wrap items-center gap-2">
             {os.url && (
-              // Şema resmî olarak belgelenmiş değil ve tarayıcı bir onay
-              // penceresi gösterir — bu yüzden yukarıdaki yazılı tarif her zaman
-              // duruyor, düğme tek yol değil.
               <a
                 href={os.url}
                 className={cn(

@@ -2,19 +2,6 @@ import * as React from "react";
 import { useResolvedBrandAccent } from "@/freight/hooks/useBrandAccent";
 import { cn } from "@/lib/utils";
 
-/**
- * Küçük segment düğmesi — freight'in "iki/üç seçenek arasında geçiş" dili.
- *
- * `PnlExportChart`'ta yerel olarak doğdu (Grafik/Detay ve Gerçekleşen/Bütçe
- * seçicileri); Sabit Giderler'in üç sekmesi de aynı görünmek zorunda olduğu
- * için ortak dosyaya taşındı. Kopyalansaydı iki segment iki farklı
- * yükseklikte yaşamaya başlardı.
- *
- * ARIA taşımaz: düz `<button>`lerdir. Sekme olarak kullanan taraf onu
- * `role="tablist"` kabuğuna sarar ve `itemProps` ile `role="tab"` /
- * `aria-selected` / roving `tabIndex` verir — böylece grafik seçicisinin
- * mevcut kullanımı (bir sekme DEĞİL, bir seçenek) değişmeden kalır.
- */
 export function Segmented({
   options,
   value,

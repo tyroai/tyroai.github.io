@@ -6,15 +6,10 @@ import { DataTable } from "./DataTable"
 import { stateNotes } from "./notes"
 import { pngSource, pngTable, stateTable } from "./tables"
 
-/**
- * Eyalet tablosu: son raporun aşama tablosu, her zaman açık kart.
- * Aşama son raporda yoksa tablo yerine nedeni söylenir: eyalet değerleri yalnız son raporda tutulur.
- * `active`/`onActive` haritadaki üzerine gelinen eyaletle satırı eşler.
- */
-export function StateSection({ table, selected, fmt, pngTitle, pngName, active, onActive }) {
+export function StateSection({ table, released, selected, fmt, pngTitle, pngName, active, onActive }) {
   const { t } = fmt
   const built = table ? stateTable(table, fmt) : null
-  const subtitle = table ? t("cbot.cropProgress.states.subtitle", { date: formatDate(table.period) }) : undefined
+  const subtitle = table ? t("cbot.cropProgress.states.subtitle", { week: fmt.week(table.period, released) }) : undefined
   const notes = table ? stateNotes(table, selected.stage === "condition", t) : []
   const png = built ? (
     <ExportPngButton

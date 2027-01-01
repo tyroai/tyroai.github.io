@@ -4,10 +4,6 @@ import { fixedCostsOverspentPath, overspentLinks } from "@/lib/fixedCostsLink"
 
 const ROUTE = { trade: "fixed-costs", energy: "nonagro-fixed-costs" }
 
-/**
- * Uyarıların Sabit Giderler bağlantıları (`overspentLinks`), yalnız kişinin açabildiği bölümler. Uyarı
- * yokken (boş durumlar) kişinin açabildiği ilk bölüme tek bağlantı, Trade önce.
- */
 export function useOverspentLinks(items, period) {
   const access = useAccess()
   const canOpen = (section) => canOpenRoute(access, ROUTE[section])

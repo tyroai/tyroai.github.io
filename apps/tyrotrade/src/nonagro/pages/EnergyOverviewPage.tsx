@@ -13,26 +13,17 @@ import { useEnergyOverviewModel } from "@/nonagro/overview/useEnergyOverviewMode
 import { SharpView, WidgetView } from "@/nonagro/overview/views";
 import "@/nonagro/overview/overview.css";
 
-/** Kartın merkezi, pencere merkezine göre: Widget'ta döküm o yönden büyüyerek açılır. */
 function originOf(el: HTMLElement): Origin {
   const r = el.getBoundingClientRect();
   return { x: r.left + r.width / 2 - window.innerWidth / 2, y: r.top + r.height / 2 - window.innerHeight / 2 };
 }
 
-/**
- * tyroEnergy Overview: E.M Bakış'ın verisi (`useEmOverview`), iki görünümle (Widget · Keskin;
- * Profil › Görünüm'den seçilir). Rakam kancadan gelir ve Trade'deki ekranla aynı kalır; burada
- * değişen yalnız yerleşimdir (bkz. docs/features/energy.md).
- */
 export function EnergyOverviewPage() {
-  // Veri bağlı değilken aynı ekran boş modelle çizilir (`overview/blank.ts`).
   const vm = useOverviewData(useEmOverview());
   const live = useOverviewLive();
   const m = useEnergyOverviewModel(vm);
   const style = useEnergyOverviewStyle();
   const [detail, setDetail] = React.useState<DetailState | null>(null);
-  // Pencereler gövdeye taşınır; sayfa açıkken kökte duran işaret onlara da bu sayfanın renk
-  // değişkenlerini ve küçük pencere kurallarını verir (overview.css).
   React.useEffect(() => {
     document.documentElement.setAttribute("data-eo-page", "");
     return () => document.documentElement.removeAttribute("data-eo-page");

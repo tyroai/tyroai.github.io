@@ -2,22 +2,24 @@ import { toast } from "sonner"
 import { HugeiconsIcon } from "@hugeicons/react"
 import Download04Icon from "@hugeicons/core-free-icons/Download04Icon"
 import { Button } from "@/components/ui/button"
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { cbotFilename, exportChartPng, exportTablePng } from "@/cbot/lib/pngExport"
+import { downloadXlsx } from "@/cbot/lib/excelExport"
+import { useRegisterSheet } from "@/cbot/export/registry"
 import { useLocale } from "@/hooks/useLocale"
 
-/**
- * Logolu PNG indirme: çerçevesiz indirme simgesi (kart başlığında sessiz durur); adı `aria-label` ve
- * ipucunda.
- *
- * Grafik/harita: `containerRef` içindeki `svg[data-png]` (yoksa Recharts yüzeyi) çizilir.
- * Tablo: `table = { columns: [{ label, align? }], rows: string[][] }` kanvasa elle çizilir.
- * `legend`: [{ label, cssVar? , color? }] — grafiğin altına anahtar olarak eklenir.
- */
 export function ExportPngButton({ kind = "chart", containerRef, table, legend, title, subtitle, source, name }) {
-  const { t } = useLocale()
+  const { t, locale } = useLocale()
+  const sheet = table ? { name: title, title, subtitle: table.subtitle ?? subtitle, source, columns: table.columns, rows: table.rows, strong: table.strong } : null
+  useRegisterSheet(sheet)
 
-  async function run() {
+  async function png() {
     try {
       const filename = cbotFilename(name ?? title)
       if (kind === "table") {
@@ -33,14 +35,30 @@ export function ExportPngButton({ kind = "chart", containerRef, table, legend, t
     }
   }
 
+  async function excel() {
+    try {
+      await downloadXlsx(cbotFilename(name ?? title).replace(/\.png$/, ".xlsx"), [sheet], locale)
+    } catch {
+      toast.error(t("cbot.excel.failed"))
+    }
+  }
+
   return (
-    <Tooltip>
-      <TooltipTrigger asChild>
-        <Button type="button" variant="ghost" size="icon" onClick={run} aria-label={t("cbot.png")} className="cbot-png-btn">
-          <HugeiconsIcon icon={Download04Icon} strokeWidth={1.75} />
-        </Button>
-      </TooltipTrigger>
-      <TooltipContent>{t("cbot.png")}</TooltipContent>
-    </Tooltip>
+    <DropdownMenu>
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <DropdownMenuTrigger asChild>
+            <Button type="button" variant="ghost" size="icon" aria-label={t("cbot.download")} className="cbot-png-btn">
+              <HugeiconsIcon icon={Download04Icon} strokeWidth={1.75} />
+            </Button>
+          </DropdownMenuTrigger>
+        </TooltipTrigger>
+        <TooltipContent>{t("cbot.download")}</TooltipContent>
+      </Tooltip>
+      <DropdownMenuContent align="end">
+        <DropdownMenuItem onSelect={png}>{t("cbot.png")}</DropdownMenuItem>
+        {sheet ? <DropdownMenuItem onSelect={excel}>{t("cbot.excel")}</DropdownMenuItem> : null}
+      </DropdownMenuContent>
+    </DropdownMenu>
   )
 }

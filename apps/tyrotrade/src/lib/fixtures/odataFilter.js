@@ -1,12 +1,3 @@
-/**
- * Örnek veri modu için küçük bir OData `$filter` değerlendiricisi.
- *
- * Uygulamanın gerçekten kullandığı kalıpları kapsar: `eq ne gt ge lt le`,
- * `and or not`, parantez, `contains/startswith/endswith`, `null`,
- * `Microsoft.Dynamics.CRM.In(PropertyName='f',PropertyValues=[...])`.
- * Tanımadığı bir şeyde `UnsupportedFilter` atar; çağıran o zaman satırları
- * süzmeden döner ve uyarı yazar. Belge: docs/testing.md → "Örnek veri modu".
- */
 
 export class UnsupportedFilter extends Error {}
 
@@ -52,11 +43,9 @@ function literal(word) {
   if (word === "true") return true
   if (word === "false") return false
   if (/^-?\d+(\.\d+)?$/.test(word)) return Number(word)
-  // Tırnaksız tarih, tarih-saat ve GUID olduğu gibi metin kalır.
   return word
 }
 
-/** `$filter` metnini satır → boolean işlevine çevirir. */
 export function compileFilter(src) {
   const tokens = tokenize(src)
   let p = 0

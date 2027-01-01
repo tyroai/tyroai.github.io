@@ -7,7 +7,6 @@ import { VIEWS } from "./securityModel"
 
 const EDITABLE = "input, textarea, select, [contenteditable=''], [contenteditable='true']"
 
-/** `/` sayfa aramasını odaklar: yazı alanında değilken ve değiştirici tuş yokken. */
 function useSlashFocus(boxRef) {
   useEffect(() => {
     const onKey = (e) => {
@@ -23,7 +22,6 @@ function useSlashFocus(boxRef) {
   }, [boxRef])
 }
 
-/** Dört mercek tyro'nun sekme şeridinde: altı çizili metin sekmeleri, sayı rozetiyle. */
 export function LensTabs({ audit, view, onView, compact = false }) {
   const { t } = useLocale()
   return (
@@ -42,7 +40,6 @@ export function LensTabs({ audit, view, onView, compact = false }) {
   )
 }
 
-/** Merceğin araç çubuğu (tyro'nun Kullanıcılar araç çubuğu): arama (`/`) + sıralama. */
 export function Toolbar({ view, query, onQuery, sort, onSort }) {
   const { t } = useLocale()
   const boxRef = useRef(null)

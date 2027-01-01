@@ -25,42 +25,18 @@ import { useAccess } from "@/hooks/useAccess";
 import { can, PERMISSIONS } from "@/access";
 import { cn } from "@/lib/utils";
 
-/** Width-toggle easing for the search ↔ segment expand/collapse. Short
- *  so any framer `layout` size interpolation reads as a snap-with-ease,
- *  not a slow morph. */
 const TOGGLE_TRANSITION = { duration: 0.22, ease: [0.22, 1, 0.36, 1] as const };
 
 interface ProjectListProps {
-  /** Already-filtered project list — Vessel Projects page applies the
-   *  unified `applyProjectFilter` upstream and passes the result here. */
   projects: Project[];
-  /** Total before filtering — used for the count badge "X / Y" */
   totalCount?: number;
   selectedId: string | null;
   onSelect: (id: string) => void;
-  /** Slot rendered to the right of the search input — Vessel Projects
-   *  passes the AdvancedFilter trigger here. Optional so other callers
-   *  can keep the header search-only. */
   filterTrigger?: React.ReactNode;
-  /** Slot rendered between the search input and `filterTrigger` —
-   *  Vessel Projects uses this for the segment quick-pick so the
-   *  most common filter dimension is one click away without
-   *  opening the full AdvancedFilter popover. When provided, the search
-   *  box + segment collapse into a mutually-exclusive expand/collapse
-   *  toggle (one expanded, the other an icon). */
   segmentTrigger?: React.ReactNode;
-  /** How many segments are currently selected — drives the active-value
-   *  dot on the segment's collapsed icon so the user sees a filter is
-   *  live even while it's collapsed. */
   segmentSelectedCount?: number;
 }
 
-/**
- * Stateless search + select list of projects. The categorical /
- * period filtering happens at the page level via the unified
- * `AdvancedFilter` + `PeriodFilter` components, so this component
- * only deals with the free-text search box and the card stack.
- */
 export function ProjectList({
   projects,
   totalCount,
@@ -72,19 +48,12 @@ export function ProjectList({
 }: ProjectListProps) {
   const accent = useBrandAccent();
   const { t } = useLocale();
-  // Telefonda kısa yer tutucu; tamamı kutunun adında.
   const phone = useMediaQuery("(max-width: 639.98px)");
   const [query, setQuery] = React.useState("");
-  // Which of the two quick-fields is expanded. Default "segment" — it's
-  // the primary slice for the weekly per-team triage; search starts as
-  // a collapsed icon to its left. Only relevant when `segmentTrigger`
-  // is supplied; search-only callers ignore it.
   const [activeField, setActiveField] = React.useState<"search" | "segment">(
     "segment"
   );
   const searchRef = React.useRef<HTMLInputElement>(null);
-  // Focus the input the moment search expands so the user can type
-  // immediately after clicking the collapsed search icon.
   React.useEffect(() => {
     if (activeField === "search") searchRef.current?.focus();
   }, [activeField]);
@@ -93,22 +62,9 @@ export function ProjectList({
     x: number;
     y: number;
   } | null>(null);
-  /**
-   * Düzenlenen projenin NUMARASI — nesnenin kendisi DEĞİL.
-   *
-   * Nesneyi saklamak, kaydettikten sonra "geri alamama"nın sebebiydi:
-   * `projects` önbellek güncellenince yeniden türetiliyor ama state'teki
-   * kopya eski değerde donuyordu. Kullanıcı Pending'e çevirip yeniden
-   * Düzenle dediğinde hâlâ Completed görüyor ve değeri geri alamıyordu.
-   * Numarayı saklayıp her render'da tazesini bulmak bunu yapısal olarak
-   * imkânsız kılıyor.
-   */
   const [editingNo, setEditingNo] = React.useState<string | null>(null);
   const access = useAccess();
   const canEdit = can(access, PERMISSIONS.VESSELS_EDIT);
-  // Yetki kaybı (rol listesinden çıkarılma, ikinci hesaba geçiş) açık bir
-  // diyaloğu kapatır: `editingNo`'yu koşullu okumak, diyalogu render eden
-  // koşulun tek yerde durmasını sağlıyor.
   const editing =
     canEdit && editingNo
       ? (projects.find((p) => p.projectNo === editingNo) ?? null)
@@ -119,13 +75,6 @@ export function ProjectList({
     y: number;
   } | null>(null);
 
-  // Sort already applied by ProjectsPage (segment ASC + projectNo
-  // ASC) so `projects[0]` there matches `visible[0]` here — the
-  // page-level auto-select effect depends on this parity. Here we
-  // only do free-text search narrowing; order is preserved.
-  // Aranacak metin BİR KEZ kurulur, tuş başına değil. Eskiden her harfte 850
-  // proje için on alan + satır ürün adları birleştirilip küçültülüyordu;
-  // liste değişmediği sürece o metin de değişmiyor.
   const haystacks = React.useMemo(
     () =>
       projects.map((p) =>
@@ -148,21 +97,16 @@ export function ProjectList({
     [projects],
   );
 
-  // Kutu canlı, süzme ertelenmiş — yazarken kart listesi kilitlenmesin.
   const deferredQuery = React.useDeferredValue(query);
 
   const visible = React.useMemo(() => {
     const q = deferredQuery.trim().toLowerCase();
     if (!q) return projects;
-    // SIRA korunur: sayfa seviyesindeki otomatik seçim `visible[0]` ile
-    // `projects[0]` eşliğine dayanıyor (yukarıdaki nota bakın).
     return projects.filter((_, i) => haystacks[i].includes(q));
   }, [projects, haystacks, deferredQuery]);
 
   const total = totalCount ?? projects.length;
 
-  // Expanded search field — shared by the toggle layout (segment present)
-  // and the plain full-width layout (search-only callers).
   const searchInput = (
     <div className="relative w-full min-w-0">
       <HugeiconsIcon
@@ -180,16 +124,12 @@ export function ProjectList({
         placeholder={t(phone ? "proj.list.searchShort" : "proj.list.searchPlaceholder")}
         aria-label={t("proj.list.searchPlaceholder")}
         className={cn(
-          // İkon 16px + yazı 14px (best-practice), pl-10 ile ikon↔metin
-          // arası ferah boşluk. Segment quick-pick ile aynı dil.
           "w-full h-9 pl-10 pr-7 rounded-full text-[0.875rem] outline-none",
           "bg-[color-mix(in_oklab,var(--card)_70%,transparent)] backdrop-blur-xl backdrop-saturate-150",
           "ring-1 ring-foreground/15 hover:ring-foreground/30 focus:ring-2 focus:ring-ring",
           "placeholder:text-muted-foreground/70 transition-shadow"
         )}
         style={{
-          // Drop shadow inverts with the theme; the inset top line is the
-          // glass specular edge, which index.css already themes.
           boxShadow:
             "0 4px 12px -4px color-mix(in oklab, var(--foreground) 18%, transparent), inset 0 1px 0 0 var(--spec-highlight)",
         }}
@@ -207,15 +147,6 @@ export function ProjectList({
     </div>
   );
 
-  /**
-   * Kart geri çağırımları SABİT tutulur.
-   *
-   * Üçü de satır içinde üretiliyordu, yani her render'da yeni birer fonksiyon —
-   * ve `ProjectCard`'ın `React.memo`'su prop'ları sığ karşılaştırdığı için bu
-   * tek başına memo'yu tamamen etkisiz kılardı. `setQuickAsk`/`setMenu` durum
-   * ayarlayıcılarıdır, kimlikleri zaten sabit; `onSelect` ise ProjectsPage'te
-   * `useCallback` ile sabitlenmiştir.
-   */
   const handleCardClick = React.useCallback(
     (project: Project) => onSelect(project.projectNo),
     [onSelect],
@@ -254,17 +185,11 @@ export function ProjectList({
               )}
             </span>
           </h2>
-          {/* Tazelik satırı LİSTE başlığında: operasyonun ana ekranı burası
-              ve "veri ne zaman çekildi" sorusunun cevabı — diğer üç freight
-              sayfasında olup burada yoktu. */}
+          {
+}
           <MirrorFreshness compact />
         </div>
         {segmentTrigger ? (
-          // Search ↔ Segment toggle: only ONE is expanded at a time, the
-          // other collapses to an icon. Click a collapsed icon to expand
-          // it (and collapse the sibling). Search sits left of segment;
-          // the AdvancedFilter trigger stays pinned right. framer `layout`
-          // animates the width hand-off.
           <div className="flex items-center gap-1.5">
             <motion.div
               layout
@@ -311,7 +236,6 @@ export function ProjectList({
             {filterTrigger}
           </div>
         ) : (
-          // Search-only callers: plain full-width search + optional filter.
           <div className="flex items-center gap-1.5">
             <div className="flex-1 min-w-0">{searchInput}</div>
             {filterTrigger}
@@ -348,42 +272,27 @@ export function ProjectList({
               label: t("proj.card.askInChat"),
               icon: Robot01Icon,
               accent: TYRO_CHAT_TONE.gradient,
-              // Menü kapanır ve soru baloncuğu tam AYNI noktada açılır —
-              // hover düğmesine basılmış gibi.
               onSelect: () =>
                 setQuickAsk({ project: menu.project, x: menu.x, y: menu.y }),
             },
             {
               key: "copy",
-              // Kopyalanan şey proje NUMARASI: D365'e, PBI'a ya da bir
-              // e-postaya yapıştırılan kimlik odur, adı değil.
               label: t("proj.menu.copyNo"), icon: Copy01Icon,
               done: t("fc.ask.copied"),
               onSelect: () => navigator.clipboard?.writeText(menu.project.projectNo),
             },
             {
-              // Düzenle'nin ÜSTÜNDE: önce "bana doğrusunu getir", sonra
-              // "değiştireyim". Ters sıra, kullanıcıyı eski veri üzerinde
-              // düzenlemeye davet ederdi.
               key: "refresh",
-              // Ayraç burada: üsttekiler okur/kopyalar, alttakiler kaydı
-              // TAZELER ya da DEĞİŞTİRİR. Gruplamak, yanlış satıra basma
-              // ihtimalini düşürüyor.
               separatorBefore: true,
               label: t("proj.menu.refresh"),
               icon: RefreshIcon,
               onSelect: () => {
                 const no = menu.project.projectNo;
-                // Veri yenileme bildiriminin AYNI yüzeyi: bu da bir
-                // yenileme ve kullanıcı için ikisi aynı olay. Sonner'ın
-                // stilli açık kartı sayfanın içinde kayboluyordu.
                 const toastRef = startRefreshToast({ title: t("proj.refresh.running", { no }) });
                 refreshProject(no)
                   .then((r) =>
                     toastRef.success({
                       title: t("proj.refresh.done", { no }),
-                      // Ne tazelendiğini yazar: sessiz bir "güncellendi",
-                      // gerçekten bir şey gelip gelmediğini söylemiyor.
                       detail: t("proj.refresh.doneBody", { ship: r.ship, lines: r.lines }),
                     }),
                   )
@@ -395,16 +304,6 @@ export function ProjectList({
                   );
               },
             },
-            // EN ALTTA: kaydı DEĞİŞTİREN tek seçenek bu. Üsttekiler
-            // okuma/kopyalama; sıralama, yanlışlıkla tıklanması en pahalı
-            // olanı en uzağa koyuyor.
-            //
-            // Yetkisi olmayanda öğe HİÇ ÇİZİLMEZ (devre dışı da değil):
-            // devre dışı bir "Düzenle", yetkisi olmayan kullanıcıya her
-            // sağ tıkta bir kapı gösterirdi. Sayfayı okuyabilen 39 kişinin
-            // yalnız 8'i düzenleyebiliyor, yani bu çoğunluğun hâli.
-            // Filtrenin `false`'ları düşürülüyor; `null` bırakmak
-            // CellContextMenu'ye boş bir satır çizdirirdi.
             ...(canEdit
               ? [
                   {
@@ -437,12 +336,6 @@ export function ProjectList({
   );
 }
 
-/**
- * Collapsed state of a quick-field (search or segment) — a circular icon
- * button matching the raised/glass aesthetic of the expanded fields.
- * Carries an accent-coloured active dot when the (hidden) field has a
- * live value so the user knows a filter is applied even while collapsed.
- */
 function CollapsedFieldButton({
   icon,
   label,

@@ -18,15 +18,10 @@ import { exportSecurityExcel } from "./securityExcel"
 import { foldSearch, VIEWS } from "./securityModel"
 import { useSecurityRows } from "./useSecurityRows"
 
-// Bu pencere genişliğinden itibaren ayrıntı kabuğun kenar panelinde (sohbet gibi); altında sağdan
-// açılan çekmece. Pencereye bakılır, listeye değil: panel açılınca liste daralır, kip dönmemeli.
 const DOCK_QUERY = "(min-width: 1180px)"
-// Liste bu genişlikten itibaren iki sütun (ad · çipler); altında alt alta.
 const WIDE_PX = 720
-// Telefonda dört sekme sayılarıyla sığmıyor: bir boy küçük ve sayısız (sayılar özet şeridinde).
 const COMPACT_PX = 560
 
-/** Kabın genişliği (boyamadan önce ölçülür: düzen bir kare bile yanlış çizilmez). */
 function useWidth(ref) {
   const [width, setWidth] = useState(0)
   useLayoutEffect(() => {
@@ -41,17 +36,6 @@ function useWidth(ref) {
   return width
 }
 
-/**
- * Güvenlik — yetki ekranı (yalnızca yönetici): yetki tablosunu (`tyro_TradeUserSecurity`) okur,
- * kişi ekler, siler ve kişinin bayraklarını/listelerini düzenler (ayrıntı panelindeki blok). Düzen tyro'nun Güvenlik
- * sayfasının aynısı: sayfa başı, özet şeridi, bulgular, sekme şeridi, araç çubuğu, kart listesi ve
- * satıra basınca kenar panelinde açılan ayrıntı.
- *
- * Yetki bir MATRİStir; ekran tek matrise DÖRT MERCEKten bakar (Kişiler · Sayfalar · Merkezler ·
- * Roller). Ayrıntıdaki her çapraz referans tıklanabilir: iki soru ("Özgür neleri görüyor" / "bu
- * merkezi kimler görüyor") arası mesafe tek tık. Durum URL'de (`?v=people&id=…`): yetki bir
- * bağlantı olarak paylaşılabilir ve bağlantı ayrıntıyı açık getirir.
- */
 export function SecurityPage() {
   const { t, locale } = useLocale()
   const security = useSecurityRows()
@@ -74,7 +58,6 @@ export function SecurityPage() {
 
   const view = VIEWS.some((v) => v.id === params.get("v")) ? params.get("v") : "people"
   const [query, setQuery] = useState("")
-  // Sıralama merceğin İÇİNDE bir tercih: "kapsam" her mercekte başka bir şeyi sayıyor.
   const [sort, setSort] = useState("natural")
   const listRef = useRef(null)
   const boxRef = useRef(null)
@@ -87,14 +70,10 @@ export function SecurityPage() {
   const visible = useMemo(() => {
     const found = q ? rows.filter((r) => foldSearch(r.haystack).includes(q)) : rows
     if (sort !== "coverage") return found
-    // Kopya üstünde sıralanır: `rows` memo'su paylaşılıyor.
     return [...found].sort((a, b) => b.count - a.count || a.title.localeCompare(b.title, "tr"))
   }, [rows, q, sort])
-  // Açık kayıt aramanın dışında kalsa da ayrıntı kapanmaz: `rows`tan bulunur, `visible`dan değil.
   const open = rows.find((r) => r.id === params.get("id")) ?? null
 
-  // Açık satır listede görünür kılınır (`nearest`: görünürse dokunmaz) — çapraz referans başka
-  // merceğe geçirince de.
   useEffect(() => {
     if (!open?.id) return
     listRef.current
@@ -104,7 +83,6 @@ export function SecurityPage() {
 
   const select = useCallback(
     (nextView, id) => {
-      // Mercek değişiyorsa arama sıfırlanır: başka merceğin listesinde aynı sorgu boş döner.
       if (nextView !== view) setQuery("")
       const next = new URLSearchParams()
       next.set("v", nextView)
@@ -116,13 +94,11 @@ export function SecurityPage() {
   const close = useCallback(() => {
     const id = open?.id
     select(view, null)
-    // Odak açan satıra döner (klavyeyle gezinme kopmasın).
     requestAnimationFrame(() =>
       id && listRef.current?.querySelector(`[data-row-id="${CSS.escape(id)}"]`)?.focus(),
     )
   }, [open?.id, select, view])
 
-  /** ↑/↓ satırlar arası odak; ayrıntı açıksa odaktaki satır açılır. */
   function onListKeyDown(e) {
     if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return
     const buttons = [...e.currentTarget.querySelectorAll("[data-row-id]")]
@@ -137,11 +113,9 @@ export function SecurityPage() {
   const { stats } = audit
   const ungranted = audit.centers.filter((c) => c.people.length === 0)
   const unverified = audit.people.filter((p) => !p.verified)
-  // AÇIK bulgu sayısı: ad çokluğu sayılmaz (bir not). Hüküm cümlesi ile şerit aynı sayıyı okur.
   const findingCount = ungranted.length + unverified.length
 
   const [copied, setCopied] = useState(false)
-  /** Raporu düz metin olarak panoya kopyalar; metin ekrandaki SIRAYI izler. */
   const copyReport = useCallback(() => {
     const lines = [
       t("security.title"),
@@ -196,7 +170,6 @@ export function SecurityPage() {
   ]
 
   return (
-    // Tek kaydırma: kayan sayfanın kendisi, liste akışta (tyro'nun Kullanıcılar listesi gibi).
     <div className="@container/sec mx-auto flex h-full w-full max-w-[87.5rem] flex-1 flex-col gap-4 overflow-y-auto overflow-x-hidden px-3 pt-4 pb-12 sm:px-4 sm:pt-5 lg:px-6">
       <PageHead
         stats={stats}
@@ -257,7 +230,6 @@ export function SecurityPage() {
   )
 }
 
-/** Tablo okunurken / okunamadıysa listenin üstündeki şerit — "soramadık" ile "boş" ayrı. */
 function LoadState({ status, error, onRetry, t }) {
   if (status === "loading") {
     return <p className="text-sm text-muted-foreground">{t("security.load.loading")}</p>

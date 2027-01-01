@@ -6,19 +6,6 @@ import { useLocale } from "@/hooks/useLocale"
 import { cn } from "@/lib/utils"
 import { InsightCard } from "./InsightCard"
 
-/**
- * İÇGÖRÜ KARUSELİ — bir cevaptaki bütün grafikler, tek kartta sayfalı.
- *
- * Referans tasarımdaki "Insights N ‹ ›" kabuğunun uyarlaması. Tek grafik
- * varsa kabuk ÇİZİLMEZ: bir sayfalık karusel, olmayan bir seçimi vaat eder.
- *
- * Kartın kendisi `MessageChart` — burada yeni bir grafik yok, yalnız
- * sayfalama. Sayfa değişimi ajan izinin `.agent-row` belirmesiyle gelir;
- * ikinci bir geçiş tanımı açmak aynı ekranda iki ritim demekti.
- *
- * Sayaç "1 / 3" — referanstaki çıplak sayı ("3") kaç grafik olduğunu
- * söylüyor ama hangisinde olduğunu söylemiyordu.
- */
 export function MessageInsights({ analyses }) {
   const { t } = useLocale()
   const [page, setPage] = useState(0)
@@ -35,8 +22,6 @@ export function MessageInsights({ analyses }) {
     "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
 
   return (
-    /* Genişlik MessageChart'ınkiyle AYNI ifade: başlık satırı kartın
-       kenarlarıyla hizalı dursun. */
     <div className="w-full max-w-[min(34rem,92cqw)]">
       <div className="mb-1.5 flex items-center justify-between px-0.5">
         <span className="flex items-baseline gap-1.5">
@@ -54,8 +39,8 @@ export function MessageInsights({ analyses }) {
           </button>
         </span>
       </div>
-      {/* `key`: sayfa değişince kart yeniden kurulur ve belirme animasyonu
-          bir kez daha oynar — grafik tipi seçimi de o sayfaya ait kalır. */}
+      {
+}
       <div key={index} className="agent-row">
         <InsightCard analysis={analyses[index]} />
       </div>

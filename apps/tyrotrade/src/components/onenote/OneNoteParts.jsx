@@ -11,16 +11,11 @@ import { failureKind } from "@/lib/onenote/onenoteErrors"
 import { crumbOf } from "@/lib/onenote/onenotePages"
 import { cn } from "@/lib/utils"
 
-/**
- * OneNote panelinin parçaları (`OneNotePopover` toplar): durum kartı, yükleme iskeleti, "uzun sürüyor" ipucu,
- * listenin sonu (sonsuz kaydırma), not listesi, arama kutusu ve hepsini duruma göre seçen `PanelBody`.
- */
 
 const OPTS_TIME = { hour: "2-digit", minute: "2-digit" }
 const OPTS_DAY = { day: "numeric", month: "short" }
 const OPTS_YEAR = { day: "numeric", month: "short", year: "numeric" }
 
-/** Bugün saat, bu yıl gün-ay, daha eskisi yıllı. */
 function stampOf(date, locale) {
   if (!date) return ""
   const now = new Date()
@@ -51,7 +46,6 @@ function State({ icon, title, body, detail, action, onAction }) {
   )
 }
 
-/** Yükleme uzayınca bir satır ipucu: iskelet tek başına "takıldı mı?" dedirtir. */
 function SlowHint({ delay = 4000 }) {
   const { t } = useLocale()
   const [late, setLate] = useState(false)
@@ -67,12 +61,6 @@ function SlowHint({ delay = 4000 }) {
   )
 }
 
-/**
- * Listenin sonu: büyük hesapta notlar PARÇA PARÇA gelir. Satır görünür olunca (kaydırınca, ya da liste paneli
- * doldurmuyorsa hemen) sıradaki parçayı ister; düğme klavye ve gözlemcisiz tarayıcı için aynı işi yapar.
- * Gözlemci her parçadan sonra yeniden kurulur (`count`): yeni parçadan sonra da görünür kalıyorsa gözlemci tek
- * başına bir daha tetiklenmezdi. Hata varsa kendiliğinden denenmez (istek yağmuru olmasın), düğme dener.
- */
 function MoreRow({ hasMore, loading, error, count, onMore }) {
   const { t } = useLocale()
   const ref = useRef(null)
@@ -153,11 +141,6 @@ function NoteList({ shown, locale, onOpen }) {
   )
 }
 
-/**
- * Arama kutusu: yazarken YÜKLÜ notlar anında süzülür (başlık + defter · bölüm); Enter ya da "Ara" bütün
- * notlarda başlık araması yapar (sunucuda; sayfa içindeki metin aranmaz). `submitted` doluysa sonuç başlığı ve
- * Temizle görünür.
- */
 export function SearchBar({ query, onQuery, onSubmit, canSubmit, submitted, onClear }) {
   const { t } = useLocale()
   return (
@@ -214,11 +197,6 @@ export function SearchBar({ query, onQuery, onSubmit, canSubmit, submitted, onCl
   )
 }
 
-/**
- * Panelin gövdesi: gösterilen liste (`view`: son notlar ya da arama sonuçları) duruma göre iskelet · izin ·
- * hata (neden ve kod) · boş · eşleşme yok · liste; parça parça geliyorsa altında listenin sonu satırı.
- * Arama sürerken (bölümler tek tek taranıyor, henüz eşleşen yok) "yok" denmez, iskelet kalır.
- */
 export function PanelBody({
   view,
   shown,
@@ -250,7 +228,6 @@ export function PanelBody({
       />
     )
   } else if (view.status !== STATUS.ready) {
-    // Neden belli: hesap büyük · OneDrive · yoğunluk; kod ekranda kalır (ekran görüntüsüyle iletilir).
     const kind = failureKind(view.detail)
     body = (
       <State
@@ -274,7 +251,6 @@ export function PanelBody({
         />
       )
   } else if (!shown.length) {
-    // Yüklü notlarda yok: bütün notlarda aramak tek dokunuş.
     body = (
       <State
         icon={Search01Icon}

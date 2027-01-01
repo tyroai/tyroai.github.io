@@ -36,11 +36,6 @@ import {
 import type { EmOverviewModel } from "@/freight/hooks/useEmOverview";
 import { useLocale } from "@/hooks/useLocale";
 
-/**
- * KPI kartına tıklanınca açılan çekmece: başlık + arama/sıralama çubuğu + karta ait döküm.
- * Durumu (`drawerKpi`, arama, sıralama) `useEmOverview` taşır; E.M Bakış ve tyroEnergy Overview
- * aynı çekmeceyi kullanır.
- */
 export function EmKpiDrawer({ vm }: { vm: EmOverviewModel }) {
   const { t } = useLocale();
   const {
@@ -165,18 +160,12 @@ export function EmKpiDrawer({ vm }: { vm: EmOverviewModel }) {
   );
 }
 
-/* ─────────── KPI metadata ─────────── */
 
 interface KpiMeta {
-  /** i18n key for the drawer header title. */
   titleKey: string;
-  /** i18n key for the subtitle template — holds a `{count}` placeholder
-   *  resolved against the filtered project count at render time. */
   subtitleKey?: string;
   icon: IconSvgElement;
   tone: IconBadgeTone;
-  /** Optional sort flip label keys — when omitted the toolbar's sort
-   *  toggle is hidden (Pipeline / Currency keep their canonical order). */
   sort?: { defaultKey: string; reverseKey: string };
 }
 
@@ -214,14 +203,12 @@ const KPI_META: Record<KpiId, KpiMeta> = {
     subtitleKey: "dash.kpi.pipeline.subtitle",
     icon: ContainerIcon,
     tone: TONE_SEA,
-    // Pipeline order is workflow-driven; no flip.
   },
   currency: {
     titleKey: "dash.kpi.currency.title",
     subtitleKey: "dash.kpi.currency.subtitle",
     icon: MoneyExchange01Icon,
     tone: TONE_CURRENCY,
-    // Currency order is canonical (USD → EUR → TRY); no flip.
   },
   corridor: {
     titleKey: "dash.kpi.corridor.title",

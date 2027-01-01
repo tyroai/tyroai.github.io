@@ -1,14 +1,9 @@
 import { CBOT_WORD } from "@/components/brand/tyroCbotLogoPaths"
 import { MARK, MARK_BOX, WORD, WORD_BOX, WORD_SHIFT } from "@/components/brand/tyroTradeLogoPaths"
 import { inlineStyles, readToken, toSrgb } from "@/lib/chartExport"
+import { deltaDir } from "./excelExport"
+import { drawWatermark } from "./watermark"
 
-/**
- * Grafik ve tabloyu kurumsal logolu PNG olarak indirir.
- *
- * İki gövde türü var: SVG (Recharts grafiği — renkler `inlineStyles` ile gömülür) ve tablo
- * (kanvasa elle çizilir; HTML'i rasterlamak için kütüphane eklemedik). Üst bantta logo ve
- * başlık, altta kaynak ve tarih durur: indirilen resim tek başına okunur ve kaynağı belli olur.
- */
 
 const PAD = 20
 const HEADER_H = 54
@@ -31,10 +26,6 @@ function tokens() {
   }
 }
 
-/**
- * Gösterge rengi: sayfa kökünde tanımlı belirteçler (alan rengi gibi) de çözülür; yalnız
- * documentElement'ten okumak sayfa kapsamlı değerleri görmezdi. `color` düz renk ya da `var(--x)` olabilir.
- */
 function legendColor(item) {
   const scope = document.querySelector(".cbot-page") ?? document.documentElement
   const read = (name) => getComputedStyle(scope).getPropertyValue(name).trim()
@@ -57,7 +48,6 @@ function drawLogo(ctx, c, x, y, size) {
   ctx.restore()
 }
 
-// Kenar çubuğundaki gibi: yazı işaretin ~%66'sı boyda, aynı izlenmiş harfler ve aynı taban çizgisi.
 function drawWordmark(ctx, c, x, y) {
   const k = 20 / WORD_BOX.height
   ctx.save()
@@ -124,7 +114,6 @@ function save(canvas, filename) {
   link.remove()
 }
 
-/** Dosya adı: `tyrocbot-<etiket>-<tarih>.png`. */
 export function cbotFilename(...parts) {
   const safe = parts
     .filter(Boolean)
@@ -139,7 +128,6 @@ export function cbotFilename(...parts) {
 
 const LEGEND_ROW_H = 18
 
-/** Göstergeyi satırlara böler: sığmayan öğe alt satıra geçer, uzun adlar kırpılmaz. */
 function legendRows(legend, measure, maxWidth) {
   const rows = [[]]
   let x = 0
@@ -155,7 +143,6 @@ function legendRows(legend, measure, maxWidth) {
   return rows
 }
 
-/** Recharts SVG'sini PNG'ye çevirir; `legend` [{ label, color }] isteğe bağlı. */
 export async function exportChartPng(svg, { filename, title, subtitle, source, legend = [] }) {
   const rect = svg.getBoundingClientRect()
   const w = Math.max(320, Math.round(rect.width))
@@ -184,6 +171,7 @@ export async function exportChartPng(svg, { filename, title, subtitle, source, l
     const c = tokens()
     const { canvas, ctx } = makeCanvas(width, height)
     drawFrame(ctx, c, width, height, { title, subtitle, source })
+    drawWatermark(ctx, { x: PAD, y: HEADER_H + PAD, w, h })
     ctx.drawImage(image, PAD, HEADER_H + PAD, w, h)
     ctx.font = `500 11px ${FONT}`
     rows.forEach((row, r) => {
@@ -201,45 +189,69 @@ export async function exportChartPng(svg, { filename, title, subtitle, source, l
   }
 }
 
-/** Tabloyu PNG'ye çizer. `columns`: [{ label, align?: "right" }], `rows`: string[][]. */
-export function exportTablePng({ columns, rows, filename, title, subtitle, source }) {
+function toneColor(dir) {
+  const color = legendColor({ cssVar: dir === "up" ? "--c-up" : "--c-down" })
+  if (color !== "#888888") return color
+  return dir === "up" ? "#15803d" : "#b91c1c"
+}
+
+const LINE_H = 14
+const lines = (text) => String(text ?? "").split("\n")
+
+export function exportTablePng({ columns, rows, strong = [], filename, title, subtitle, source }) {
   const c = tokens()
-  const ROW_H = 26
   const probe = makeCanvas(10, 10).ctx
+  const measure = (text, font) => {
+    probe.font = font
+    return Math.max(...lines(text).map((l) => probe.measureText(l).width))
+  }
   const widths = columns.map((col, i) => {
-    probe.font = `600 11px ${FONT}`
-    let max = probe.measureText(col.label).width
-    probe.font = `400 11px ${FONT}`
-    for (const r of rows) max = Math.max(max, probe.measureText(String(r[i] ?? "")).width)
-    return Math.ceil(max) + 24
+    let max = measure(col.label, `600 11px ${FONT}`)
+    rows.forEach((r, ri) => (max = Math.max(max, measure(r[i], `${strong.includes(ri) ? 600 : 400} 11px ${FONT}`))))
+    return Math.ceil(max) + 20
   })
+  const headH = 12 + LINE_H * Math.max(...columns.map((col) => lines(col.label).length))
+  const rowH = rows.map((r) => 12 + LINE_H * Math.max(1, ...r.map((v) => lines(v).length)))
   const bodyW = widths.reduce((a, b) => a + b, 0)
+  const bodyH = headH + rowH.reduce((a, b) => a + b, 0)
   const width = Math.max(bodyW + PAD * 2, 420)
-  const height = HEADER_H + PAD + ROW_H * (rows.length + 1) + FOOTER_H + PAD / 2
+  const height = HEADER_H + PAD + bodyH + FOOTER_H + PAD / 2
   const { canvas, ctx } = makeCanvas(width, height)
   drawFrame(ctx, c, width, height, { title, subtitle, source })
 
   const top = HEADER_H + PAD
   ctx.fillStyle = c.soft
-  ctx.fillRect(PAD, top, bodyW, ROW_H)
+  ctx.fillRect(PAD, top, bodyW, headH)
+  drawWatermark(ctx, { x: PAD, y: top, w: bodyW, h: bodyH })
   ctx.textBaseline = "middle"
-  const cell = (text, colIdx, y, bold) => {
+  const tone = { up: toneColor("up"), down: toneColor("down") }
+  const cell = (text, colIdx, y, h, head, bold = head) => {
     const x0 = PAD + widths.slice(0, colIdx).reduce((a, b) => a + b, 0)
-    const right = columns[colIdx].align === "right"
+    const col = columns[colIdx]
+    const right = col.align === "right"
+    const parts = lines(text)
+    const dir = !head && col.delta ? deltaDir(parts[0]) : null
     ctx.textAlign = right ? "right" : "left"
-    ctx.font = `${bold ? 600 : 400} 11px ${FONT}`
-    ctx.fillStyle = c.ink
-    ctx.fillText(String(text ?? ""), right ? x0 + widths[colIdx] - 12 : x0 + 12, y + ROW_H / 2)
+    const x = right ? x0 + widths[colIdx] - 10 : x0 + 10
+    const firstY = head ? y + h - 6 - LINE_H * (parts.length - 0.5) : y + h / 2 - (LINE_H * (parts.length - 1)) / 2
+    parts.forEach((line, k) => {
+      const sub = !head && k > 0
+      ctx.font = `${bold ? 600 : 400} ${sub ? 9.5 : 11}px ${FONT}`
+      ctx.fillStyle = sub || (head && k > 0) ? c.muted : dir ? tone[dir] : c.ink
+      ctx.fillText(line, x, firstY + LINE_H * k)
+    })
   }
-  columns.forEach((col, i) => cell(col.label, i, top, true))
+  columns.forEach((col, i) => cell(col.label, i, top, headH, true))
+  let y = top + headH
   rows.forEach((r, ri) => {
-    const y = top + ROW_H * (ri + 1)
     ctx.strokeStyle = c.line
     ctx.beginPath()
     ctx.moveTo(PAD, y)
     ctx.lineTo(PAD + bodyW, y)
     ctx.stroke()
-    columns.forEach((_, ci) => cell(r[ci], ci, y, false))
+    columns.forEach((_, ci) => cell(r[ci], ci, y, rowH[ri], false, strong.includes(ri)))
+    y += rowH[ri]
   })
   save(canvas, filename)
 }
+

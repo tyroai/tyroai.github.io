@@ -6,34 +6,6 @@ import { useLocale } from "@/hooks/useLocale"
 import { cn } from "@/lib/utils"
 import { kindText } from "./entryText"
 
-/**
- * ═══════════════════════════════════════════════════════════════════════
- *  KAYIT TÜRÜ — ikon + renk + KELİME
- * ═══════════════════════════════════════════════════════════════════════
- *
- * ⚠️ **KELİME HER ZAMAN YAZILIR.** Renk ve ikon tanımayı hızlandırır ama
- * tek başına anlam taşımaz: renk körü bir okuyucu için de, ikonu ilk kez
- * gören biri için de ayırt edilebilir kalmalı.
- *
- * ⚠️ **YENİ HUE YOK.** Üç ton da uygulamada zaten var:
- *   Yeni         `--brand`     (marka mürekkebi — bir yetenek eklendi)
- *   İyileştirme  `--pl-pos`    (yeşil — var olan bir şey iyileşti)
- *   Düzeltme     `--warning`   (amber — bir kusur giderildi)
- *
- * Düzeltme KIRMIZI değil: kırmızı bu uygulamada "bütçe aşımı / zarar"
- * demek ve bir hatanın DÜZELMİŞ olması kötü haber değil.
- *
- * ⚠️ İkonlar aynı ailenin çizgi ikonları ve üçü de tek kavram anlatıyor:
- * kıvılcım (yeni), yükselen grafik (iyileşme), anahtar (tamir). Dolgulu ya
- * da emoji ikon YOK — sayfanın geri kalanı çizgi ikon kullanıyor.
- *
- * `tone` yalnız rozetin kendi mürekkebi ve zeminini verir; `dot` ise
- * listedeki renkli ikon kutusu için aynı tonu ödünç alır, böylece kart ile
- * rozet aynı rengi söyler.
- */
-// ⚠️ İHRAÇ EDİLMEZ. Bir bileşen dosyasından sabit ihraç etmek fast
-// refresh'i bozuyor (react-refresh/only-export-components) — tüketiciler
-// `KindBadge`/`KindTile` bileşenlerini kullanır, tabloyu değil.
 const KIND_STYLE = {
   feature: {
     icon: SparklesIcon,
@@ -72,7 +44,6 @@ export function KindBadge({ kind }) {
   )
 }
 
-/** Sayfa satırının sessiz türü: tonlu ikon + soluk kelime (çip değil — satır başına bir çip gürültü). */
 export function KindLabel({ kind }) {
   const { t, locale } = useLocale()
   const spec = KIND_STYLE[kind] ?? KIND_STYLE.improvement
@@ -92,7 +63,6 @@ export function KindLabel({ kind }) {
   )
 }
 
-/** Kartın solundaki renkli ikon kutusu — rozetle aynı tonu taşır. */
 export function KindTile({ kind, className }) {
   const spec = KIND_STYLE[kind] ?? KIND_STYLE.improvement
   return (

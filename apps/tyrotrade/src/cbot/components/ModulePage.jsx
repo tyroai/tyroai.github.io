@@ -8,12 +8,7 @@ import { useEyebrow } from "@/cbot/useEyebrow"
 import { useProduct } from "@/cbot/useProduct"
 import { useLocale } from "@/hooks/useLocale"
 
-/**
- * Tek veri setinin sayfası: başlık (simge + ad + sade açıklama) + ürün seçici + özet (cümle ve
- * göstergeler) + modülün görünümü. Ürün bu veri setinde yayınlanmıyorsa görünüm ve özet çizilmez,
- * "yayınlanmıyor" notu çıkar. Başlık, açıklama ve alan rengi sayfa kaydından (`routes.ts`) gelir.
- */
-export function ModulePage({ pageId, coverage, View, useHeadline }) {
+export function ModulePage({ pageId, coverage, View, useHeadline, lead = null }) {
   const { t } = useLocale()
   const [product, setProduct] = useProduct()
   const meta = cbotPage(pageId)
@@ -29,11 +24,15 @@ export function ModulePage({ pageId, coverage, View, useHeadline }) {
     >
       {covered ? (
         <>
-          <HeadlineStrip pageId={pageId} coverage={coverage} product={product} useHeadline={useHeadline} />
+          <HeadlineStrip pageId={pageId} product={product} useHeadline={useHeadline} />
+          {lead}
           <View product={product} />
         </>
       ) : (
-        <DataState status="ready" empty emptyKey="cbot.product.na" emptyVars={{ data: t(meta.labelKey) }} />
+        <>
+          {lead}
+          <DataState status="ready" empty emptyKey="cbot.product.na" emptyVars={{ data: t(meta.labelKey) }} />
+        </>
       )}
     </CbotPage>
   )

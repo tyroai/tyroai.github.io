@@ -4,14 +4,10 @@ import { animate } from "motion/react"
 import type { AnimationPlaybackControls } from "motion/react"
 import { releaseVelocity, rubber, shouldDismiss } from "@/lib/gesture"
 
-/** Alt çekmeceyle aynı yaylar (`useSheetDrag`): geri oturuş ve kapanış. */
 const SNAP = { type: "spring", stiffness: 438, damping: 34, restDelta: 0.4, restSpeed: 8 } as const
 const FLING = { type: "spring", stiffness: 300, damping: 35, restDelta: 1, restSpeed: 30 } as const
-/** Parmak bu kadar (px) oynamadan sürükleme başlamaz. */
 const SLOP = 6
-/** Sola (açık yöne) çekişte lastiğin en çok payı (px). */
 const RUBBER_MAX = 24
-/** Sol kenardaki tutma şeridi (px): iOS'un geri kaydırma bölgesi kadar. */
 const EDGE = 20
 
 type Sample = { pos: number; t: number }
@@ -28,13 +24,6 @@ type State = {
 
 const reduced = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
 
-/**
- * Sağdan açılan tam ekran telefon paneli (To-Do ayrıntısı, posta okuyucu) için iOS'taki gibi sol
- * kenardan sağa kaydırıp kapatma. `useSheetDrag`in yatay eşi: panel parmağı 1:1 izler (DOM'a doğrudan
- * `translate`, yeniden çizim yok), bırakınca hız + mesafe karar verir, yay bulunduğu yerden sürer.
- * Ayrı dosya: alt çekmece ilk pakette, bu yalnız tembel panellerde yüklenir.
- * Dönüş: `contentRef` (SheetContent'e), `overlayRef` (karartıya), `edge` (sol kenar şeridinin özellikleri).
- */
 export function useEdgeSwipe(onDismiss: () => void) {
   const content = useRef<HTMLElement | null>(null)
   const overlay = useRef<HTMLElement | null>(null)
@@ -101,7 +90,6 @@ export function useEdgeSwipe(onDismiss: () => void) {
       return
     }
     const close = () => {
-      // Panel zaten dışarıda: Radix'in CSS çıkışı ikinci kez kaydırmasın.
       el.style.animationName = "none"
       if (overlay.current) overlay.current.style.animationName = "none"
       dismiss.current?.()
@@ -113,7 +101,6 @@ export function useEdgeSwipe(onDismiss: () => void) {
   const edge = {
     "aria-hidden": true as const,
     "data-edge-swipe": "",
-    // Fiziksel sol kenar: panel her dilde sağdan açılır. Dikey kaydırma bu şeritte yok, bilerek.
     style: {
       position: "absolute",
       insetBlock: 0,

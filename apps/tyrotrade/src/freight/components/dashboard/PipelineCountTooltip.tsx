@@ -9,15 +9,6 @@ import { selectVesselName } from "@/freight/lib/selectors/project";
 import { vesselRoute } from "@/freight/routes";
 import { cn } from "@/lib/utils";
 
-/**
- * Hoverable count + label that opens a premium tooltip listing the
- * underlying projects (projectNo + name + segment, capped to 12 rows).
- * Click a row → navigate to the Vessel Projects page with that project
- * pre-selected via `focusProjectNo` state. Used by the dashboard
- * greeting subtitle for `inTransit / loading / atDischarge` chips —
- * NOT applied to the FY label or the total project count, which are
- * top-level numbers without an actionable list behind them.
- */
 export function PipelineCountTooltip({
   count,
   label,
@@ -34,7 +25,6 @@ export function PipelineCountTooltip({
   projects: Project[];
   locale: string;
   t: (key: string) => string;
-  /** Tetikleyicinin içeriği; verilmezse cümle içi "sayı etiket". */
   children?: React.ReactNode;
   className?: string;
 }) {
@@ -45,9 +35,6 @@ export function PipelineCountTooltip({
   const visible = projects.slice(0, PREVIEW_CAP);
   const remainder = projects.length - visible.length;
 
-  // Etiketler cümle içinde geçtikleri için küçük harfle tutuluyor ("yolda",
-  // "in transit"); balonun başlığı olarak ilk harfi büyür. Türkçe için
-  // dile duyarlı: "i" → "İ".
   const title = label.charAt(0).toLocaleUpperCase(locale) + label.slice(1);
 
   return (
@@ -58,8 +45,6 @@ export function PipelineCountTooltip({
       side="bottom"
       align="start"
       width={360}
-      // Satır içi bir sayı; düğmeden hızlı açılmalı, çünkü kullanıcı
-      // cümleyi okurken üstünden geçiyor.
       delayDuration={120}
       body={
         <div className="max-h-[min(52vh,420px)] overflow-y-auto overscroll-contain border-t border-background/[0.12] py-1.5">
@@ -81,19 +66,14 @@ export function PipelineCountTooltip({
                 >
                   {p.projectNo}
                 </span>
-                {/* Proje adı balonun VAR OLMA sebebi: kırpılmaz, tam basılır
-                    ve sarar. Bu adlar uzun ("BTG - TYRO - SAMA // 55KMT
-                    BRAZIL SOYBEANS FH APRIL…") ve ayırt edici kısım çoğu
-                    zaman SONUNDA — kırpmak listeyi okunmaz kılar. Taşan
-                    yükseklik listenin kendi kaydırmasında karşılanır. */}
+                {
+}
                 <span className="min-w-0 flex-1 text-[0.75rem] font-medium leading-snug text-background/90 [overflow-wrap:anywhere]">
                   {p.projectName}
                 </span>
               </span>
-              {/* Segment ve GEMİ aynı satırda. Gemi adı proje adının içinde
-                  çoğu zaman geçiyor ("… // MV IRAQ") ama her zaman değil, ve
-                  yolda olan bir seferi soran kişinin ilk aradığı şey o. Ayrı
-                  bir satır açmıyoruz: ikisi de kısa etiket. */}
+              {
+}
               {(p.segment || selectVesselName(p)) && (
                 <span className="flex flex-wrap items-center gap-1.5">
                   {p.segment && (
@@ -124,8 +104,6 @@ export function PipelineCountTooltip({
           ))}
         </div>
       }
-      // "+N daha" listenin DIŞINDA: kaydırma kutusunun içindeyken katlamanın
-      // altında kalıyordu ve daha fazlası olduğunu ancak sona inen görüyordu.
       note={
         remainder > 0
           ? `+ ${remainder} ${t("dash.greeting.moreProjects")} · ${t("dash.greeting.tooltipHint")}`

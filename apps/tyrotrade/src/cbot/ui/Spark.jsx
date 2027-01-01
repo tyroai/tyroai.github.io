@@ -4,11 +4,6 @@ import { nearestIndex } from "@/cbot/lib/spark"
 const W = 120
 const H = 36
 
-/**
- * Çizgi + alan (en son nokta işaretli). Dizi en az iki değer ister; boş değer atlanır.
- * `info` = { labels, texts, note }: her noktanın dönemi ve biçimli değeri (aynı sıra) ile çizginin altındaki
- * açıklama. Verilirse imleç ya da ok tuşları çizgide gezer: nokta ve "dönem · değer" ipucu çıkar.
- */
 export function Spark({ data, label, info }) {
   const id = useId().replace(/:/g, "")
   const [hover, setHover] = useState(null)

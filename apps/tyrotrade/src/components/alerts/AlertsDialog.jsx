@@ -23,38 +23,7 @@ import { alertsScale } from "./alertsScale"
 import { useOverspentLinks } from "./useOverspentLinks"
 import "./alerts.css"
 
-/**
- * ═══════════════════════════════════════════════════════════════════════
- *  UYARI PENCERESİ — girişte, ağ beklemeden, yükleme başına en fazla bir
- * ═══════════════════════════════════════════════════════════════════════
- *
- * ⚠️ **KARAR DİSKTEKİ ÖZETTEN, SENKRON.** Uyarının verisi ~10-20 sn'lik
- * bir taramadan geliyor; pencere onu bekleseydi kullanıcı girişten
- * saniyeler SONRA kesilirdi. Motor arka planda tarar, özeti yazar.
- *
- * ⚠️ **GEÇ GELEN SONUÇ DA GÖSTERİLİR** (`tyrotrade:alerts` / `SLOT_FREED`),
- * yalnız `showAfterLoadMs` içindeyse. "Bir sonraki açılışa bırak" kararı
- * sahada ÇALIŞMADI: kullanıcı üç kez giriş yaptı, üçünde de göremedi.
- *
- * ⚠️ **KAPATMAK "GÖRDÜM" DEMEKTİR, "ÇÖZÜLDÜ" DEĞİL.** Uyarı sayfada
- * DURMAYA devam eder.
- *
- * ⚠️ **PARK EDİLMİŞ SORU VARSA AÇILMAZ** — kullanıcı bir hücreden
- * "TYRO'ya sor" ile geldiyse belirli bir iş yapmaya gelmiştir.
- */
 
-/**
- * Pencerenin TEK durum objesini kuran SAF yardımcı.
- *
- * ⚠️ **İKİ YOL DA BUNU ÇAĞIRIR** (ilk `useMemo` ve geç-gelen efekt). Ayrı
- * kurulsalardı geç gelen yolda `total` 0'a, `+N` eksiye düşerdi — bugünkü
- * yalandan beteri.
- *
- * ⚠️ **MANŞET RAKAM ÖZETİN TAMAMINI SAYAR, GÖRÜLMEMİŞLERİ DEĞİL.** Bir tur
- * başlık `unseenItems().length` diyordu: 5 aşımın 2'si görülmüşse pencere
- * "3" der, sayfa 5 listeler, alt şeritteki `+N` "0" yazardı — aynı ekranda
- * üç ayrı rakam.
- */
 function buildShown(identity) {
   if (!ALERTS.enabled || !ruleNotifies("fixed-costs-overspend")) return null
   const snap = readAlertSnapshot(ownerHash(identity))
@@ -77,13 +46,8 @@ export function AlertsDialog() {
   const { accounts } = useMsal()
   const identity = accounts?.[0]?.username ?? ""
   const [shown, setShown] = useState(null)
-  // ⚠️ Ref RENDER'DA yazılmaz (`react-hooks` kuralı) — efektte eşitlenir.
-  // Yarış zararsız: ikinci gösterimi `claimStartupModal` zaten reddeder.
   const shownRef = useRef(false)
-  // Açılışta odak pencerenin kendisine: çarpı ya da düğme odak halkasıyla açılmasın (dokunmatikte
-  // klavye yok); Tab yine düğmelere gider, Esc kapatır.
   const rootRef = useRef(null)
-  // Sabit Giderler'de açılmaz (kullanıcı zaten o sayfada); çıkınca `showAfterLoadMs` içindeyse gösterilir.
   const onFixedCosts = isFixedCostsPath(useLocation().pathname)
   const onFixedCostsRef = useRef(onFixedCosts)
   const deferredRef = useRef(false)
@@ -91,8 +55,6 @@ export function AlertsDialog() {
 
   const initial = useMemo(() => buildShown(identity), [identity])
 
-  // ⚠️ RENDER FAZINDA bildirilir (efektte değil): Yenilikler penceresinin
-  // efekti bunu her durumda görsün diye — bkz. startupModal.js.
   declareStartupCandidate("alerts", Boolean(initial) && !hasPendingAsk() && !onFixedCosts)
 
   useEffect(() => {
@@ -109,30 +71,14 @@ export function AlertsDialog() {
       deferredRef.current = true
       return
     }
-    // Sayfadan çok sonra çıkan kullanıcının önüne pencere düşmesin.
     if (deferredRef.current && performance.now() > ALERTS.showAfterLoadMs) return
     if (hasPendingAsk()) return
-    // ⚠️ Slot talebi gösterme kararının HEMEN ÖNÜNDE: kaybeden hiçbir şey
-    // yazmamalı (bkz. startupModal.js).
     if (!claimStartupModal("alerts")) return
     handledRef.current = true
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     setShown(initial)
-    // ⚠️ GÖRÜLMEMİŞLERİN TAMAMI işaretlenir, yalnız çizilen üçü değil:
-    // tavan 3 iken kalanları işaretlememek, 21 uyarısı olan kullanıcıyı
-    // yedi girişte yedi kez kesmek olurdu — pencereyi refleksle kapatmayı
-    // öğreten tam olarak o. Kalan sayısı alt şeritte (`+N`) ve manşette
-    // yazılı, kayıtlar sayfada duruyor.
     markSeen(initial.fresh.map((a) => a.fingerprint))
   }, [initial, onFixedCosts])
 
-  /**
-   * ⚠️ **GEÇ GELEN SONUÇ DA PENCEREYE ÇEVRİLİR.** Motor özeti yazınca
-   * (`tyrotrade:alerts`) ya da açık pencere kapanıp slot boşalınca
-   * (`SLOT_FREED`) yeniden bakılır. Süre sınırı ŞART: `performance.now()`
-   * sayfa yüklemesinden bu yana geçen süredir; sınırsız bırakılsaydı
-   * öğleden sonra çalışan kullanıcının önüne modal düşerdi.
-   */
   useEffect(() => {
     if (!ALERTS.enabled || !ruleNotifies("fixed-costs-overspend")) return undefined
     const tryLate = () => {
@@ -154,7 +100,6 @@ export function AlertsDialog() {
     }
   }, [identity])
 
-  // Energy merkezinin uyarısı tyroEnergy'ye gider; karışık listede iki bağlantı (`overspentLinks`).
   const links = useOverspentLinks(shown?.all ?? [], shown?.period)
 
   if (!shown) return null
@@ -175,7 +120,7 @@ export function AlertsDialog() {
   const num = new Intl.NumberFormat(locale || "tr", { maximumFractionDigits: 0 })
   return (
     <Dialog open onOpenChange={close}>
-      {/* Bildirim panelinin dili: başlık, özet kutusu, panelin satırı, sade alt şerit (alerts.css). */}
+      { }
       <DialogContent
         showCloseButton={false}
         size="lg"
@@ -198,7 +143,7 @@ export function AlertsDialog() {
                 </h2>
               </DialogTitle>
               <DialogDescription asChild>
-                {/* "5 merkez" ile 3 satırlık liste arasındaki fark açıklamasız kalmasın. */}
+                { }
                 <p>
                   {monthLabel}
                   {rest > 0 && ` · ${t("alerts.dialog.newCount").replace("{k}", String(items.length))}`}
@@ -210,7 +155,7 @@ export function AlertsDialog() {
             </button>
           </div>
 
-          {/* Toplam, merkez ve bütçesiz sayısı özetin TAMAMINDAN (panelle aynı); satırlar en büyük üç. */}
+          { }
           <AlertsSummary items={all} at={at} onOpenSource={links[0] ? () => go(links[0].path) : undefined} />
           <ul className="al-rows">
             {items.map((a) => (
@@ -231,11 +176,11 @@ export function AlertsDialog() {
             <span className="al-sp" />
             <button type="button" className="al-link" onClick={() => go("/notifications")}>
               {t("alerts.seeAll")}
-              {/* Kalan kayıt sayısı; nötr hap (kademe değil). */}
+              { }
               {rest > 0 && <span className="n al-num">+{rest}</span>}
             </button>
-            {/* Bölüm düğmeleri tek grupta: sığmazsa birlikte alt satıra iner, sağda kalır. İkinci bölüm
-                çerçeveli, ilk bölüm (Trade önce) ana düğme ve en sağda. */}
+            {
+}
             {links.length > 0 && (
               <span className="al-acts">
                 {links.slice(1).map((l) => (

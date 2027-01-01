@@ -42,8 +42,6 @@ function CommandDialog({
   showCloseButton = false,
   ...props
 }) {
-  // Programla açılınca (⌘K, başlıktaki arama) Radix'in döneceği tetikleyici yok: odak açılış
-  // anındaki öğeye geri verilir, sayfa gövdesine düşmez.
   const returnTo = React.useRef(null)
   React.useEffect(() => {
     if (props.open) returnTo.current = document.activeElement

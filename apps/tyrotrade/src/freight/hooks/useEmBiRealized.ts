@@ -7,8 +7,6 @@ import {
 } from "@/freight/lib/selectors/emBiRealizedTable";
 import type { RealizedPLMonthDetail, RealizedPLMonthRow } from "@/freight/lib/selectors/realizedPLTable";
 
-// Ara servis Power BI'ı 40 sn bekler (`api/lib/config.js` › PBI_TIMEOUT_MS), yönetilen fonksiyon
-// ~45 sn tanır. Tarayıcı daha erken keserse sunucu sonucu alıp saklasa da kart hata gösterir.
 const BI_TIMEOUT_MS = 45_000;
 
 export type EmBiErrorKind = "not-configured" | "forbidden" | "session" | "network" | "upstream";
@@ -29,11 +27,6 @@ function errorKind(err: unknown): EmBiErrorKind {
   return "upstream";
 }
 
-/**
- * Canlı K&Z tablosunun Power BI (Fabric) sürümü, ara servisten (`emBiRealized`). Yalnız `enabled`
- * iken (tam yönetici) istek gider; tarayıcı Fabric'e hiç gitmez. Yıl değişince yeniden sorar,
- * sunucu sonucu 30 dk bellekte tutar. `reload` elle tazeler.
- */
 export function useEmBiRealized(fyStartYear: number, enabled: boolean) {
   const [state, setState] = useState<State>({ key: null, data: null, error: null });
   const [nonce, setNonce] = useState(0);
@@ -59,18 +52,22 @@ export function useEmBiRealized(fyStartYear: number, enabled: boolean) {
   };
 }
 
+const NO_SEGMENTS: ReadonlySet<string> = new Set();
+
+export function useEmBiSegmentFilter(fyStartYear: number) {
+  const [state, setState] = useState<{ fy: number; set: Set<string> }>({ fy: fyStartYear, set: new Set() });
+  const selected = state.fy === fyStartYear ? state.set : (NO_SEGMENTS as Set<string>);
+  const setSelected = useCallback((next: Set<string>) => setState({ fy: fyStartYear, set: next }), [fyStartYear]);
+  return [selected, setSelected] as const;
+}
+
 interface DetailState {
   key: string | null;
   data: EmBiMonthDetailData | null;
   error: EmBiErrorKind | null;
 }
 
-/**
- * Power BI tablosunda bir aya basınca açılan proje kırılımı (`emBiMonthDetail`). Panel hemen açılır,
- * veri gelene kadar `isLoading`; ayın bütçesi tıklanan satırdan gelir (BI'da proje bütçesi yok).
- * Yalnız `enabled` iken (tam yönetici) istek gider. Sunucu sonucu 30 dk bellekte tutar.
- */
-export function useEmBiMonthDetail(enabled: boolean) {
+export function useEmBiMonthDetail(enabled: boolean, selected?: ReadonlySet<string>) {
   const [row, setRow] = useState<RealizedPLMonthRow | null>(null);
   const [nonce, setNonce] = useState(0);
   const [state, setState] = useState<DetailState>({ key: null, data: null, error: null });
@@ -90,8 +87,8 @@ export function useEmBiMonthDetail(enabled: boolean) {
   const current = key !== null && state.key === key;
   const data = current ? state.data : null;
   const detail = useMemo<RealizedPLMonthDetail | null>(
-    () => (row && data ? buildEmBiMonthDetail(data, row.monthLabel, row.budgetUsd) : null),
-    [row, data],
+    () => (row && data ? buildEmBiMonthDetail(data, row.monthLabel, row.budgetUsd, selected) : null),
+    [row, data, selected],
   );
   return {
     row,

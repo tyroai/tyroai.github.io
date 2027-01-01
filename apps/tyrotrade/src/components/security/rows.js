@@ -1,4 +1,3 @@
-/** Merceğe göre usta listesinin satırları ve küçük yardımcıları. */
 import Building03Icon from "@hugeicons/core-free-icons/Building03Icon"
 import File01Icon from "@hugeicons/core-free-icons/File01Icon"
 import ShieldKeyIcon from "@hugeicons/core-free-icons/ShieldKeyIcon"
@@ -10,14 +9,12 @@ export function countFor(audit, view) {
   return audit.roles.length
 }
 
-/** Satır sonundaki rakamın NEYİ saydığı; liste başlığı bunu yazar (aynı sütun mercekten mercekte değişir). */
 export function unitKeyFor(view) {
   if (view === "people") return "security.unit.pages"
   if (view === "roles") return "security.unit.members"
   return "security.unit.people"
 }
 
-/** Liste başlığının iki sütunu (tyro'nun "Kullanıcı · Uygulamalar" satırı): ad ve çip sütunu. */
 export const COLUMN_KEYS = {
   people: ["security.col.people", "security.view.routes"],
   routes: ["security.col.routes", "security.view.roles"],
@@ -25,10 +22,8 @@ export const COLUMN_KEYS = {
   roles: ["security.col.roles", "security.view.routes"],
 }
 
-/** Kişi dışındaki merceklerin satır ikonu (kişide baş harf dairesi var). */
 export const VIEW_ICON = { routes: File01Icon, centers: Building03Icon, roles: ShieldKeyIcon }
 
-/** Ad → baş harfler; ikiden fazla kelime alınmaz (dairede üç harf sığmaz). */
 export function initialsOf(name) {
   const parts = String(name ?? "").trim().split(/\s+/).filter(Boolean)
   if (parts.length === 0) return "?"
@@ -39,14 +34,9 @@ export function initialsOf(name) {
 
 const routeLabel = (audit, id, t) => t(audit.routes.find((r) => r.id === id)?.labelKey ?? id)
 
-/**
- * `haystack` aramanın samanlığı: ekranda GÖRÜNEN her metin buraya girer, yoksa kullanıcı gördüğü
- * bir kelimeyi arayıp bulamaz. `chips` ikinci sütun; boşsa `note` (simge + soluk cümle) yazılır.
- */
 export function buildRows(audit, view, t) {
   if (view === "people") {
     return audit.people.map((p) => {
-      // Herkese açık sayfalar her kişide aynı: sütunda yalnız yetkiyle açılanlar.
       const pages = p.routeAccess
         .filter((a) => a.via !== "none" && a.via !== "open")
         .map((a) => ({ id: a.routeId, label: routeLabel(audit, a.routeId, t) }))
@@ -54,7 +44,6 @@ export function buildRows(audit, view, t) {
         id: p.id,
         title: p.name,
         subtitle: p.upn,
-        // Ek adresler kişi detayında tam yazılır; satırda yalnız sayısı (dar sütunda iki adres kırpılırdı).
         subtitleMore: p.aliases.length,
         initials: initialsOf(p.name),
         tone: p.upn.split("@")[0],

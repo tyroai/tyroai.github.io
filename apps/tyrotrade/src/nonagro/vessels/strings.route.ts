@@ -1,7 +1,3 @@
-/**
- * Sefer dosyasının rota şeridi, kilometre taşları, döküm düğmeleri ve haritadaki seçili sefer
- * metinleri. `strings.ts` sözlüğüne eklenir (`EVO_STRINGS`); eşitliği aynı testte denetlenir.
- */
 export const ROUTE_TR: Record<string, string> = {
   "evo.det.plOpen": "K&Z dökümünü aç",
   "evo.m.expOpen": "Gider dökümünü aç",

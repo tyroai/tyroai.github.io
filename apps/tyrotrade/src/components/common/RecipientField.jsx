@@ -5,37 +5,13 @@ import { Label } from "@/components/ui/label"
 import { foldSearch } from "@/lib/foldSearch"
 import { usePeopleSearch } from "@/hooks/useRecentPeople"
 
-/**
- * Alıcı çipleri + serbest giriş — posta gönderen HER kutunun tek tarifi.
- *
- * ⚠️ **İKİ YERDE KOPYA DEĞİL, TEK TANIM.** Bir dönem yalnız
- * `FileMailDialog`in içinde yaşıyordu; uyarı postası ikinci bir kutu
- * açınca blok birebir kopyalanacaktı. `OverviewScrollHint` kararının
- * aynısı: aynı jesti çizen iki kopya zamanla iki farklı davranışa döner
- * (biri Backspace'i yutar, öteki yutmaz).
- *
- * ⚠️ **ADRESİ OLMAYAN GİRDİ KABUL EDİLİR AMA İŞARETLİ KALIR.** Kullanıcı
- * ad da yazabiliyor; gönderim yolunda `unresolvedRecipients` onları ayırıp
- * çağırana bildiriyor — Exchange'in çözemeyeceği bir adı yollamak, sessizce
- * yanlış kişiye ulaşmak demek.
- */
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 export function RecipientField({ id, label, value, onChange, suggestions, placeholder, directory = true, action, avatars = false }) {
   const [text, setText] = useState("")
   const inputRef = useRef(null)
-  // Şirket dizini — yerel listede olmayan kişiler için (People API). İzin
-  // yoksa sessizce boş döner ve yerel liste tek başına çalışır; ayrıntı
-  // `useRecentPeople.js`te.
   const remote = usePeopleSearch(text, directory)
 
-  // ⚠️ **KATLAMA `foldSearch`, DÜZ `toLowerCase()` DEĞİL** (2026-09-18,
-  // sahada bildirildi: *"pınar diye aratınca kimse çıkmıyor"*). Ölçüldü:
-  // `"Ayşe".toLowerCase()` → `"pınar"`, ama `"PINAR".toLowerCase()` →
-  // `"pinar"` (noktasız I varsayılan yerelde noktalı i'ye iner). Yani düz
-  // katlamayla "pinar" da "PINAR" da yazan kişi "Ayşe"ı BULAMIYORDU —
-  // yalnız noktasız ı ile yazan bulabiliyordu. Dizinin kendi kuralı
-  // (`securityModel.js`) zaten buydu, bu alan geride kalmıştı.
   const matches = useMemo(() => {
     const q = foldSearch(text)
     if (q.length < 2) return []
@@ -45,8 +21,6 @@ export function RecipientField({ id, label, value, onChange, suggestions, placeh
         !taken.has(p.address.toLowerCase()) &&
         (foldSearch(p.name).includes(q) || foldSearch(p.address).includes(q)),
     )
-    // Yerel eşleşmeler ÖNCE (yazıştığın kişi, dizindeki adaşından önce
-    // gelmeli), dizin sonuçları arkadan; adres küçük harfle tekilleşir.
     const seen = new Set(local.map((p) => p.address.toLowerCase()))
     const extra = remote.filter((p) => {
       const k = p.address.toLowerCase()
@@ -110,8 +84,6 @@ export function RecipientField({ id, label, value, onChange, suggestions, placeh
           value={text}
           onChange={(e) => setText(e.target.value)}
           onKeyDown={(e) => {
-            // Enter / virgül / noktalı virgül çipe çevirir; boşken geri silme
-            // son çipi alır — her posta istemcisinin davranışı.
             if (e.key === "Enter" || e.key === "," || e.key === ";") {
               e.preventDefault()
               add(matches[0] ?? text)
@@ -130,11 +102,6 @@ export function RecipientField({ id, label, value, onChange, suggestions, placeh
             <li key={p.address}>
               <button
                 type="button"
-                // `onMouseDown` + preventDefault ŞART: tıklama tamamlanmadan
-                // input blur oluyor, blur da yazılan ham metni ("pınar")
-                // çipe çeviriyordu — seçilen kişinin ADRESİ böyle kaybolup
-                // yerine çözümlenemez bir ad kalıyordu (sahada görüldü).
-                // Odak korununca blur hiç çalışmıyor ve seçim ayakta kalıyor.
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={() => add(p)}
                 className="flex w-full flex-col items-start rounded-md px-2 py-1 text-left hover:bg-accent/60"

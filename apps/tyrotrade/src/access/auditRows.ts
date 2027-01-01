@@ -9,7 +9,7 @@ import {
   ROUTE_PERMISSION,
   type Permission,
 } from "@/access/permissions";
-import { AUTOMATION_ROLE, FLAG_KEYS, type SecurityRow } from "@/access/securityTable";
+import { AUTOMATION_ROLE, FLAG_KEYS, PERSONNEL_ROLE, type SecurityRow } from "@/access/securityTable";
 import { REPORT_COST_CENTER_LIST } from "@/freight/lib/dataverse/costCenters";
 import { costCenterLabel } from "@/freight/data/costCenterLabels";
 import {
@@ -23,26 +23,15 @@ import {
   type RouteAccess,
 } from "@/access/auditShared";
 
-/**
- * Güvenlik sayfasının raporu — yetki TABLOSUNUN satırlarından (`tyro_TradeUserSecurity`).
- *
- * Şekil `audit.ts`in `AccessAudit`i ile aynı: sayfanın dört merceği, Excel çıktısı ve kopyala
- * metni değişmeden okur. Fark kaynakta: kişinin yetkisi `resolveAccessFromRow` ile, yani
- * uygulamanın kapısının KENDİ kuralıyla çözülür — rapor ile kapı ayrışamaz.
- *
- * "Roller" merceği burada beş satır: dört bayrak + ekran listesi (`screens`). Bir ekranı açan
- * şey ya tam yöneticilik, ya ekran yöneticiliği ya da listedeki seçim.
- */
 
-/** Ekran listesinin "rol" kimliği (bayraklarla aynı mercekte durur). */
 export const SCREEN_LIST_ROLE = "screens";
 
 type Translate = (key: string, fallback?: string) => string;
 
-/** Kişinin satırından, bayrakların ve listenin "rol" gibi okunduğu hâli. */
 function rolesOfRow(row: SecurityRow): string[] {
   const ids: string[] = FLAG_KEYS.filter((f) => row[f]);
   if (row.screens.length) ids.push(SCREEN_LIST_ROLE);
+  if (row.canViewPersonnel) ids.push(PERSONNEL_ROLE);
   if (row.isAutomationAdmin) ids.push(AUTOMATION_ROLE);
   return ids;
 }
@@ -68,10 +57,8 @@ export function buildAuditFromRows(
         }
         const permission = ROUTE_PERMISSION[routeId];
         if (permission === undefined) return { routeId, via: "open" };
-        // Ek izin isteyen rota (tyroEnergy sayfaları): o izin yoksa sayfa kapalı, bölüm izni olsa da.
         const also = ROUTE_ALSO[routeId];
         if (also !== undefined && !can(profile, also)) return { routeId, via: "none" };
-        // Hak edilmiş olan önce: listedeki seçim, sonra ekran yöneticiliği, en son tam yönetici.
         if (row.screens.includes(permission)) return { routeId, via: "role", roleId: SCREEN_LIST_ROLE };
         if (row.isFullAdmin && FULL_ADMIN_EXPLICIT.has(permission)) return { routeId, via: "admin" };
         if (EXPLICIT_ONLY_PERMISSIONS.has(permission)) return { routeId, via: "none" };
@@ -84,8 +71,6 @@ export function buildAuditFromRows(
         name: names.get(row.upn) ?? row.upn,
         upn: row.upn,
         aliases: [],
-        // "Doğrulandı" = tyro ortamında bu adresle bir kullanıcı var. Yoksa tabloyu okuyamaz,
-        // yani satırı olsa da uygulamaya giremez — denetimin en pahalı bulgusu.
         verified: names.has(row.upn),
         isAdmin: profile.isAdmin,
         roles,
@@ -103,7 +88,6 @@ export function buildAuditFromRows(
   const admins = people.filter((p) => p.isAdmin);
   const hasRole = (p: AuditPerson, id: string) => p.roles.some((r) => r.id === id);
 
-  /** Bir izni (listeden ya da yöneticilikten) verebilen "roller". */
   const grantersOf = (permission: Permission) => {
     const out = [{ id: SCREEN_LIST_ROLE, label: roleLabel(SCREEN_LIST_ROLE) }];
     if (!EXPLICIT_ONLY_PERMISSIONS.has(permission)) {
@@ -157,7 +141,6 @@ export function buildAuditFromRows(
   const ownerMap = buildOwnerMap(rows, names);
   const centers: AuditCenter[] = [...rawByLabel.entries()]
     .map(([label, rawNames]) => {
-      // Yalnız ADIYLA yetkili olanlar; tüm merkezleri görenler ayrı sayılır (detaydaki ikinci rakam).
       const listed = people.filter((p) => !p.allCenters && p.centers.includes(label));
       return {
         label,
@@ -170,7 +153,7 @@ export function buildAuditFromRows(
     })
     .sort((a, b) => a.label.localeCompare(b.label, "tr"));
 
-  const roleIds = [...FLAG_KEYS, SCREEN_LIST_ROLE, AUTOMATION_ROLE];
+  const roleIds = [...FLAG_KEYS, SCREEN_LIST_ROLE, PERSONNEL_ROLE, AUTOMATION_ROLE];
   const screenRoutes = (perms: readonly Permission[]) =>
     ROUTE_ORDER.filter((routeId) => {
       const p = ROUTE_PERMISSION[routeId];

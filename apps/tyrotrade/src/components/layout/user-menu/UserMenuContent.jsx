@@ -33,8 +33,6 @@ import { MenuSub } from "./MenuSub"
 import { ThemeSegment } from "./ThemeSegment"
 import { loadWhatsNewRow } from "./whatsNewRow"
 
-// Parça inemezse satır yine çizilir (kürenin yerinde sade yuva): menüde kaybolan satır
-// "Yenilikler nereye gitti?" sorusunu doğururdu.
 const WhatsNewMenuRow = lazy(() =>
   loadWhatsNewRow().catch(() => ({ default: WhatsNewRowFallback })),
 )
@@ -55,18 +53,12 @@ function WhatsNewRowFallback({ unread = 0 }) {
   )
 }
 
-/**
- * "tyroTrade'i yükle": Yenilikler satırının dilinde — solda uygulama logosu, altında tek satır
- * fayda. Tarayıcının kurulum penceresi; iPhone/iPad Safari'de iki adımlı tarif. Yalnız
- * kurulabilirken çizilir (çağıran sorar).
- */
 function InstallRow({ ios }) {
   const { t } = useLocale()
   const touch = useMediaQuery("(pointer: coarse)")
   return (
-    // Logo Yenilikler küresiyle aynı kolonda: yazılar alt alta hizalı başlar.
     <DropdownMenuItem textValue={t("pwa.menu.install")} onClick={startInstall} className="gap-1">
-      {/* Boy sınıfı şart: menü öğesi sınıfsız her svg'yi 14 px'e indirir. */}
+      { }
       <span aria-hidden="true" className="-my-1 -ms-2 -me-1 grid size-9 shrink-0 place-items-center">
         <TyroLogo size={28} className="size-7" />
       </span>
@@ -80,14 +72,6 @@ function InstallRow({ ios }) {
   )
 }
 
-/**
- * Kullanıcı menüsü — tyro'nun düzeni: başlık [avatar · ad (+ Yönetici) · e-posta] ·
- * [Profil, Güvenlik, Yardım] · [Tema, Renk paleti, Dil] · [Yenilikler, tyroTrade'i yükle] · [Çıkış].
- * Tema, palet ve dil header'dan buraya taşındı (tek yer); Yenilikler kenar çubuğundaki karttan.
- * "Yükle" yalnız kurulabilirken (tarayıcı istedi ya da iPhone/iPad Safari) ve uygulama kurulu
- * değilken görünür. Palet ve Dil masaüstünde yana açılan alt menü; telefonda (`onPaletteSheet`,
- * `onLanguageSheet` verilince) alttan çekmece: yana açılan liste dar ekrandan taşıyordu.
- */
 export function UserMenuContent({
   me,
   isAdmin,
@@ -129,7 +113,7 @@ export function UserMenuContent({
     >
       <DropdownMenuLabel className="p-0 font-normal">
         <div className="flex items-center gap-2.5 p-2">
-          {/* Ad hemen yanında: avatar süs (menünün çocuğu olarak "img" rolü taşımasın). */}
+          { }
           <div aria-hidden="true" className="size-[2.125rem] shrink-0">
             <UserAvatar photoUrl={me.photoUrl} label={me.fullName} />
           </div>
@@ -176,7 +160,6 @@ export function UserMenuContent({
 
       <ThemeSegment />
       {onPaletteSheet ? (
-        // Telefonda Tema alttan çekmecede (`PaletteSheet`, NavUser'da): menü kapanır, çekmece açılır.
         <DropdownMenuItem className={ITEM} onSelect={onPaletteSheet}>
           {paletteRow}
           <HugeiconsIcon icon={ArrowRight01Icon} strokeWidth={1.8} className="rtl:rotate-180" />
@@ -190,7 +173,6 @@ export function UserMenuContent({
         </MenuSub>
       )}
       {onLanguageSheet ? (
-        // Telefonda Dil de alttan çekmecede (`LanguageSheet`), Tema'yla aynı kalıp.
         <DropdownMenuItem className={ITEM} onSelect={onLanguageSheet}>
           {languageRow}
           <HugeiconsIcon icon={ArrowRight01Icon} strokeWidth={1.8} className="rtl:rotate-180" />
@@ -216,7 +198,7 @@ export function UserMenuContent({
       {showInstall && <InstallRow ios={pwa.ios} />}
       <DropdownMenuSeparator />
 
-      {/* Çıkış yıkıcı değil: öteki satırlar gibi nötr. */}
+      { }
       <DropdownMenuItem className={ITEM} onClick={onSignOut}>
         <HugeiconsIcon icon={Logout01Icon} strokeWidth={1.8} />
         {t("user.signout")}

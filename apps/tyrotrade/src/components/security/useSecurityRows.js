@@ -14,18 +14,6 @@ import { grantTyroTradeApps, revokeTyroTradeApps } from "@/access/tyroAppSync"
 import { syncTradeRoles } from "@/access/tradeRoleSync"
 import { useLocale } from "@/hooks/useLocale"
 
-/**
- * Güvenlik sayfasının verisi: yetki tablosunun bütün satırları + TYRO'daki kullanıcı adları.
- *
- * Yazmalar SUNUCUNUN yanıtıyla listeye işlenir (iyimser değil): satır Dataverse'in döndürdüğü
- * hâliyle çizilir, yani ekranda görünen her zaman kaydedilmiş olandır. Yönetici kendi satırını
- * değiştirirse oturum profili de hemen tazelenir (`replaceOwnRow`).
- *
- * `status`: loading · ready · error — "soramadık" ile "boş tablo" ayrı.
- *
- * Ekleme ve silme tyro'nun yetki tablosunu da günceller (`tyroAppSync.ts`). tyroTrade satırı
- * önce yazılır; tyro tarafı düşerse geri alınmaz, uyarı çıkar (yönetici elle tamamlar).
- */
 export function useSecurityRows() {
   const { t } = useLocale()
   const [rows, setRows] = useState([])
@@ -38,7 +26,6 @@ export function useSecurityRows() {
     let alive = true
     fetchSecurityRows()
       .then(async (list) => {
-        // Ad sorgusu düşerse liste yine çizilir (adresle); adlar bir süs, yetki değil.
         const found = await fetchUserNames(list.map((r) => r.upn)).catch(() => new Map())
         if (!alive) return
         setRows(list)
@@ -61,13 +48,11 @@ export function useSecurityRows() {
     setReloadKey((k) => k + 1)
   }, [])
 
-  // Sorumlu alanı da bu satırlarda; bildirimlerdeki adlar bir sonraki çizimde tazelensin.
   const syncOwn = (row) => {
     if (normalizeUpn(row?.upn) === getAccessState().upn) replaceOwnRow(row)
     invalidateCostCenterOwners()
   }
 
-  /** Yeni kişi: her şey kapalı başlar. Adı TYRO'dan çekilir (yoksa adresle görünür). */
   const tyroSync = useCallback(
     (work) =>
       work().catch((err) =>
@@ -78,7 +63,6 @@ export function useSecurityRows() {
     [t],
   )
 
-  // Dataverse rolü (tyro Trade User / Admin) tabloyla aynı kalsın; düşerse satır yazılmış kalır, uyarı çıkar.
   const roleSync = useCallback(
     (row, member) =>
       syncTradeRoles(row.upn, { member, admin: member && !!row.isFullAdmin })

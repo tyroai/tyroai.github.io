@@ -1,8 +1,3 @@
-/**
- * Yeni entity'lerin adları ve eski yola dönüş — bağımlılığı olmayan küçük
- * çekirdek. Sabit Giderler gibi freight aynasını hiç kullanmayan sayfalar
- * buradan okur; `core.ts`in yenileme yardımcılarını paketlerine çekmezler.
- */
 
 export const V2 = {
   voyage: "mserp_tryaivoyageentities",
@@ -15,29 +10,14 @@ export const V2 = {
   fixedCostLine: "mserp_tryaifixedcostlineentities",
 } as const
 
-/** Paralel başlatılan bir isteğin reddi, beklenmeden önce de "işlenmiş"
- *  sayılsın (yoksa tarayıcı yakalanmamış hata yazar); `await` yine fırlatır. */
 export function started<T>(p: Promise<T>): Promise<T> {
   p.catch(() => undefined)
   return p
 }
 
-/* ── Eski yola dönüş ── */
 
 const failed = new Set<string>()
 
-/**
- * Yeni entity'yi dener; düşerse aynı işi eski yoldan yapar ve oturum boyunca o
- * iş için yeni yolu bir daha denemez (her açılışta düşen bir isteği beklememek
- * için). Sessiz değil: konsola hangi işin neden eski yola döndüğü yazılır.
- *
- * `hedgeMs` verilirse yavaşlığa karşı da korur: yeni entity o süre içinde
- * cevap vermezse eski yol da başlar ve önce biten kazanır. F&O sanal
- * entity'lerinin cevap süresi aynı sorguda 4 sn ile 60 sn arasında oynayabiliyor
- * (ölçüldü). YALNIZ iki yolun AYNI sonucu verdiği işlerde kullanılır;
- * gerçekleşen gider gibi kuralı bilerek değişen işlerde kazananın sıraya
- * bağlı olması aynı ekranda iki farklı rakam demekti.
- */
 export function withLegacyFallback<T>(
   label: string,
   v2: () => Promise<T>,

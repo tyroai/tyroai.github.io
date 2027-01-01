@@ -8,13 +8,6 @@ import { useLocale } from "@/hooks/useLocale"
 import { STAGES, buildRows, countToday, cropsFor } from "./model"
 import { dayIndexOfDate } from "./windows"
 
-/**
- * Dashboard özeti: bugün ekim ve hasat penceresinde olan eyalet sayısı (başla–bitir, bitiş
- * dahil). Tarih çizim anında okunur; buğdayda kışlık ve yazlık ayrı sayılır, çünkü aynı
- * eyalet ikisinde de görünür ve toplamak çift saymak olurdu. `meter`: pencerede olanların oranı.
- * Ana kalem bugün pencerede en çok eyalet olandır (mevsim dışında hepsi 0'dır, ilk kalem kalır); kalemler
- * pencerede olana göre dizilir. Sona, ana kalemin en yoğun aralıktaki eyalet sayısı eklenir: şerit üçe tamamlanır.
- */
 export function useCalendarHeadline(product) {
   const { t, locale } = useLocale()
   const { status, data } = useCbotData("calendar")
@@ -26,7 +19,6 @@ export function useCalendarHeadline(product) {
       const cropLabel = crop.variant ? t(`cbot.calendar.variant.${crop.variant}`) : t(PRODUCT_LABEL_KEY[crop.product])
       return STAGES.map((stage) => ({ id: `${crop.id}-${stage}`, stage, cropLabel, ...countToday(rows, stage, today) }))
     })
-    // Ana kalemin cümlesi, yorumu ve tooltip'i. Kalın parça tek yer tutucudur (`ratio`).
     const states = (n) => t("cbot.tip.cal.states", { n })
     const primary = (x) => {
       const ratio = t("cbot.story.ratio", { inside: x.inside, total: x.total })

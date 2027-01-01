@@ -1,40 +1,17 @@
-/**
- * Country name → representative {lat, lon} lookup.
- *
- * Used as a *fallback* on the route map: when a project's loading or
- * discharge **port** can't be resolved to coordinates (so no route line
- * can be drawn — see `isPortDefined` in RouteMap), we still want to mark
- * roughly *where* the cargo is coming from / going to. The F&O ship row
- * carries `mserp_loadingcountryregionid` / `mserp_dischargecountryregionid`
- * as English country names ("Ukraine", "Turkey", "Iraq", …), so we map
- * those to a single representative point (capital city) per country.
- *
- * This is intentionally coarse — a country-level pin, not a port. It only
- * exists to give the operator *some* geographic anchor when precise port
- * data is missing. Matching is diacritic/case-insensitive and tolerates
- * common F&O / ISO naming variants via the alias list.
- */
 
 import { normalisePortKey } from "./portCoordinates";
 
 export interface CountryPoint {
-  /** Canonical display name. */
   name: string;
   lon: number;
   lat: number;
 }
 
 interface CountryRecord extends CountryPoint {
-  /** Extra spellings / ISO codes that map to this country. The canonical
-   *  name is indexed automatically; only add what differs. */
   aliases: string[];
 }
 
-/** Representative point per country — capital city coordinates. Covers the
- *  countries TYRO trades through (superset of `PORT_RECORDS` countries)
- *  plus common origins/destinations that may appear without a known port. */
 const COUNTRY_RECORDS: CountryRecord[] = [
-  // ── Türkiye + neighbours ─────────────────────────────────────────────
   { name: "Türkiye", lat: 39.93, lon: 32.85, aliases: ["turkey", "turkiye", "tur", "tr"] },
   { name: "Greece", lat: 37.98, lon: 23.73, aliases: ["yunanistan", "grc", "gr"] },
   { name: "Bulgaria", lat: 42.7, lon: 23.32, aliases: ["bulgaristan", "bgr", "bg"] },
@@ -42,12 +19,10 @@ const COUNTRY_RECORDS: CountryRecord[] = [
   { name: "Moldova", lat: 47.01, lon: 28.86, aliases: ["moldova", "mda", "md"] },
   { name: "Cyprus", lat: 35.19, lon: 33.38, aliases: ["kibris", "cyp", "cy"] },
 
-  // ── Black Sea / Caucasus ─────────────────────────────────────────────
   { name: "Ukraine", lat: 50.45, lon: 30.52, aliases: ["ukrayna", "ukr", "ua"] },
   { name: "Russia", lat: 55.75, lon: 37.62, aliases: ["rusya", "russianfederation", "rus", "ru"] },
   { name: "Georgia", lat: 41.72, lon: 44.78, aliases: ["gurcistan", "geo", "ge"] },
 
-  // ── Middle East / Gulf ───────────────────────────────────────────────
   { name: "Iraq", lat: 33.31, lon: 44.36, aliases: ["irak", "irq", "iq"] },
   { name: "Iran", lat: 35.69, lon: 51.39, aliases: ["iran", "iranislamicrepublicof", "irn", "ir"] },
   { name: "Saudi Arabia", lat: 24.71, lon: 46.68, aliases: ["suudiarabistan", "ksa", "sau", "sa"] },
@@ -62,7 +37,6 @@ const COUNTRY_RECORDS: CountryRecord[] = [
   { name: "Bahrain", lat: 26.23, lon: 50.59, aliases: ["bahreyn", "bhr", "bh"] },
   { name: "Yemen", lat: 15.37, lon: 44.19, aliases: ["yemen", "yem", "ye"] },
 
-  // ── Mediterranean / Europe ───────────────────────────────────────────
   { name: "Italy", lat: 41.9, lon: 12.5, aliases: ["italya", "ita", "it"] },
   { name: "Spain", lat: 40.42, lon: -3.7, aliases: ["ispanya", "esp", "es"] },
   { name: "France", lat: 48.85, lon: 2.35, aliases: ["fransa", "fra", "fr"] },
@@ -73,7 +47,6 @@ const COUNTRY_RECORDS: CountryRecord[] = [
   { name: "Montenegro", lat: 42.44, lon: 19.26, aliases: ["karadag", "mne", "me"] },
   { name: "Malta", lat: 35.9, lon: 14.51, aliases: ["malta", "mlt", "mt"] },
 
-  // ── Northern Europe ──────────────────────────────────────────────────
   { name: "Netherlands", lat: 52.37, lon: 4.9, aliases: ["hollanda", "holland", "nld", "nl"] },
   { name: "Belgium", lat: 50.85, lon: 4.35, aliases: ["belcika", "bel", "be"] },
   { name: "Germany", lat: 52.52, lon: 13.4, aliases: ["almanya", "deu", "de"] },
@@ -88,7 +61,6 @@ const COUNTRY_RECORDS: CountryRecord[] = [
   { name: "Sweden", lat: 59.33, lon: 18.07, aliases: ["isvec", "swe", "se"] },
   { name: "Finland", lat: 60.17, lon: 24.94, aliases: ["finlandiya", "fin", "fi"] },
 
-  // ── Africa ───────────────────────────────────────────────────────────
   { name: "Egypt", lat: 30.04, lon: 31.24, aliases: ["misir", "egyptarabrepublic", "egy", "eg"] },
   { name: "Libya", lat: 32.89, lon: 13.19, aliases: ["libya", "lby", "ly"] },
   { name: "Tunisia", lat: 36.81, lon: 10.18, aliases: ["tunus", "tun", "tn"] },
@@ -112,7 +84,6 @@ const COUNTRY_RECORDS: CountryRecord[] = [
   { name: "Côte d'Ivoire", lat: 6.83, lon: -5.29, aliases: ["cotedivoire", "ivorycoast", "fildisisahili", "civ", "ci"] },
   { name: "Senegal", lat: 14.72, lon: -17.47, aliases: ["senegal", "sen", "sn"] },
 
-  // ── Americas ─────────────────────────────────────────────────────────
   { name: "USA", lat: 38.9, lon: -77.04, aliases: ["unitedstates", "unitedstatesofamerica", "amerika", "abd", "usa", "us"] },
   { name: "Canada", lat: 45.42, lon: -75.7, aliases: ["kanada", "can", "ca"] },
   { name: "Mexico", lat: 19.43, lon: -99.13, aliases: ["meksika", "mex", "mx"] },
@@ -125,7 +96,6 @@ const COUNTRY_RECORDS: CountryRecord[] = [
   { name: "Peru", lat: -12.05, lon: -77.04, aliases: ["peru", "per", "pe"] },
   { name: "Chile", lat: -33.45, lon: -70.67, aliases: ["sili", "chl", "cl"] },
 
-  // ── South / East Asia + Oceania ──────────────────────────────────────
   { name: "India", lat: 28.61, lon: 77.21, aliases: ["hindistan", "ind", "in"] },
   { name: "Pakistan", lat: 33.69, lon: 73.06, aliases: ["pakistan", "pak", "pk"] },
   { name: "Bangladesh", lat: 23.81, lon: 90.41, aliases: ["banglades", "bgd", "bd"] },
@@ -143,7 +113,6 @@ const COUNTRY_RECORDS: CountryRecord[] = [
   { name: "New Zealand", lat: -41.29, lon: 174.78, aliases: ["yenizelanda", "nzl", "nz"] },
 ];
 
-// Build alias → record index once at module init.
 const COUNTRY_INDEX: Map<string, CountryPoint> = (() => {
   const m = new Map<string, CountryPoint>();
   for (const rec of COUNTRY_RECORDS) {
@@ -157,8 +126,6 @@ const COUNTRY_INDEX: Map<string, CountryPoint> = (() => {
   return m;
 })();
 
-/** Resolve a free-form country string to a representative point. Returns
- *  null when the string is empty, the "—" sentinel, or unknown. */
 export function lookupCountry(
   raw: string | null | undefined
 ): CountryPoint | null {

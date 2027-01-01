@@ -1,13 +1,3 @@
-/**
- * Fatura satırı entity'si (TRYAIProjInvoiceLineEntity) → eski satış ve alım
- * fatura satırları. Satış ve alım TEK entity'de (Side 1/2); sipariş başlığından
- * finansman (IsFinancing) ve grup içi (IsIntercompany) işaretli gelir.
- *
- * Kurallar değişmedi, yalnız girdisi değişti: grup içi satır düşer (satışta
- * istisna projeleri hariç), finansman siparişi düşer (istisna siparişleri
- * hariç), grup içi transferin
- * işaretsiz yarısı `intercompanyPairs.ts`in fonksiyonlarıyla bulunur.
- */
 import type { DataverseClient } from "../client"
 import { PURCHASE_COLUMNS, SALES_COLUMNS } from "../columnOrder"
 import {
@@ -51,17 +41,10 @@ const PURCHASE_RENAME: Readonly<Record<string, string>> = {
 }
 
 const isSales = (l: Record<string, unknown>) => num(l.mserp_side) === 1
-/** Eski filtrelerin tanımı (`NON_INTERCOMPANY_FILTER` / `IC_FLAGGED_FILTER`):
- *  grup içi satır, satırın kendi grup içi hareket kimliği dolu olandır. */
 const isIntercompany = (l: Record<string, unknown>) => str(l, "mserp_intercompanyinventtransid") !== ""
-/** Finansman siparişi düşer — `FINANCING_ORDER_EXCEPTIONS`teki siparişler hariç
- *  (işaretli ama gerçek geri alış / yeniden satış, bkz. `financingOrders.ts`). */
 const isFinancing = (l: Record<string, unknown>) =>
   num(l.mserp_isfinancing) === 1 && !FINANCING_ORDER_EXCEPTIONS.has(str(l, "mserp_orderid"))
 
-/** Grup içi satır yine de sayılır mı: satışta proje istisnası
- *  (`INTERCOMPANY_SALES_EXCEPTIONS`), alışta sipariş istisnası
- *  (`INTERCOMPANY_PURCHASE_EXCEPTIONS`). */
 const keepIntercompany = (l: Record<string, unknown>, wantSales: boolean) =>
   wantSales
     ? INTERCOMPANY_SALES_EXCEPTIONS.includes(str(l, "mserp_projid"))
@@ -76,16 +59,10 @@ function toLegacy(l: Record<string, unknown>): Record<string, unknown> {
 }
 
 export interface InvoiceSideRows {
-  /** Gerçekleşen sayılan satırlar (eski biçim). */
   rows: Record<string, unknown>[]
-  /** Finansman siparişleri (eski `financing*Ids` önbelleğinin içeriği). */
   financingIds: string[]
 }
 
-/**
- * Bir tarafın gerçekleşen satırları. Karşı tarafın İŞARETLİ siparişleri
- * transferin işaretsiz yarısını bulmak için kullanılır.
- */
 export function realizedSide(
   lines: Record<string, unknown>[],
   side: "sales" | "purchase",
@@ -114,8 +91,6 @@ export function realizedSide(
   }
 }
 
-/** `salesAggregateByProject` / `purchaseAggregateByProject` önbelleklerinin
- *  biçimi: (proje, para birimi) başına toplam, adet ve (satışta) miktar. */
 export function realizedAggregate(
   sideRows: Record<string, unknown>[],
   side: "sales" | "purchase",

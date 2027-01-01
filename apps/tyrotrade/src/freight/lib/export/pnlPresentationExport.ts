@@ -16,39 +16,6 @@ import {
   type PnlStatementSegment,
 } from "@/freight/data/pnlStatements";
 
-/**
- * E.M BAKIŞ — BÜTÇE × GERÇEKLEŞEN P&L SUNUMU (tek dosya HTML).
- *
- * ─── NEDEN VAR ───────────────────────────────────────────────────────────
- *
- * Departmanın aylık sunumundaki "COMBINED P&L / YTD <AY>" ve "DESK P&L YTD
- * <AY>" slaytlarının belge hâli (2026-09-29, istek üzerine): önce bütün
- * segmentlerin birleşik tablosu, sonra segment başına bir sayfa. Sabit
- * Giderler'in HTML raporuyla AYNI belge dili — kabuk (`documentCss`, logo,
- * künye) oradan paylaşılıyor; değişen ad, veri ve sayfalardaki görsel.
- *
- * Veri Dataverse'teki sunum tablosu (`usePnlData().archive`) — Kompakt sekmesinin okuduğu
- * okuyucunun (`scripts/build-pnl-statements.py`) aynısı, HER içe aktarılmış sunum için.
- *
- * ⚠️ TABLO SLAYTIN KENDİSİDİR: 18 satır, slaydın satır adları (ÇEVRİLMEZ),
- * rakamlar BİN USD, hacim ton, negatif parantezde, sıfır "–". Kolon sırası
- * slaydın sırası: Actual ay · Budget ay ‖ Actual YTD · Budget YTD ‖ Budget
- * FY ‖ Budget sonraki ay. "Forecast" kolonu YOK — sunumda tam P&L olarak
- * durmuyor, uydurulmadı (Kompakt'ın kuralı).
- *
- * ⚠️ FARK TABLOYA EKLENMEDİ: slaytta yok ve tabloyu slayttan ayırırdı.
- * Bütçeye göre durumu gösterge bandı ve başlıktaki hüküm cümlesi söyler;
- * ikisi de YTD kolonlarından AYNI aritmetikle türetiliyor.
- *
- * ⚠️ RENK YALNIZ YARGIDA: kâr kademelerinde (GP · CM · EBIT · EBITDA ·
- * EBT) negatif değer kırmızı — Kompakt'ın `JUDGE_LINES` kuralı; gider
- * satırları hep negatif, boyamak tabloyu sahte bir alarm panosuna çevirirdi.
- * Bütçe farkında artı yeşil, eksi kırmızı; üç yedek işaret (parantez · ▲▼ ·
- * künyedeki efsane) renk körü okuyucu için yerinde.
- *
- * ⚠️ BELGE KENDİ KENDİNE YETER: dış CSS, font, betik, görsel YOK (sabit
- * gider raporunun sözleşmesi). Grafik düz HTML + CSS, baskıda da çıkar.
- */
 
 type T = (k: string, vars?: Record<string, string | number>) => string;
 
@@ -57,13 +24,10 @@ export interface PnlPresentationInput {
   brand: GuardedBrand;
   locale: string;
   t: T;
-  /** `access.label` — GÖRÜNEN AD. Ham UPN bu dosyaya ASLA yazılmaz. */
   preparedBy: string;
-  /** Künyedeki üretim damgası; verilmezse şimdi. */
   now?: Date;
 }
 
-/* ─────────── Satır sınıfları — Kompakt'ın kümeleri ─────────── */
 
 const RESULT_LINES = new Set<PnlStatementLine>([
   "netRevenue",
@@ -86,19 +50,15 @@ const SUB_LINES = new Set<PnlStatementLine>([
   "holdingReflections",
   "depr",
 ]);
-/** Gösterge bandının dört kalemi — hepsi "büyüğü iyi" kademeler. */
 const FIG_LINES: PnlStatementLine[] = ["netRevenue", "contributionMargin", "ebitda", "ebt"];
 
-/** Değer dizisinin indeksleri (`PnlStatementValues`). */
 const I = { actM: 0, budM: 1, actY: 2, budY: 3, budNext: 4, budFy: 5 } as const;
 
 const COMBINED_ID = "EM Total";
 
-/* ─────────── Ay ve dönem etiketleri ─────────── */
 
 const intlLoc = (locale: string) => (locale === "tr" ? "tr-TR" : "en-US");
 
-/** "Aug'26" / "Ağu'26" — sunumun kendi kısaltma biçimi. */
 export function monthTick(monthKey: string, locale: string): string {
   const [y, m] = monthKey.split("-").map(Number);
   const name = new Intl.DateTimeFormat(intlLoc(locale), { month: "short" })
@@ -114,21 +74,12 @@ function monthLong(monthKey: string, locale: string): string {
   );
 }
 
-/** "26-27" → "FY'27" (slaydın yazımı: mali yıl BİTİŞ yılıyla anılır). */
 const fyTick = (fy: string) => `FY'${fy.slice(3)}`;
 
-/** Mali yılın ilk ayı — Temmuz. */
 function fyStartKey(fy: string): string {
   return `20${fy.slice(0, 2)}-07`;
 }
 
-/**
- * DOSYA ADI — "TYRO EM Aug'26 P&L".
- *
- * ⚠️ TEK KAYNAK: hem indirilen dosyanın adı hem belgenin `<title>`ı bunu
- * kullanır (sabit gider raporunun kuralı) — ayrışırlarsa e-postadaki ad ile
- * açılan belge farklı ay söylerdi.
- */
 export function pnlPresentationFileName(statement: PnlStatement, locale: string, t: T): string {
   return `${t("fc.pres.fileNameOrg")} ${monthTick(statement.monthKey, locale)} ${t("pnl.pres.fileName")}`
     .replace(/[\\/:*?"<>|]+/g, " ")
@@ -136,12 +87,7 @@ export function pnlPresentationFileName(statement: PnlStatement, locale: string,
     .trim();
 }
 
-/* ─────────── Belgeye özgü stil — paylaşılan kabuğun ÜSTÜNE ─────────── */
 
-/*
- * ⚠️ Bu blok bir ŞABLON LİTERALİ: yorumlarına TERS TIRNAK YAZILMAZ, dizeyi
- * bitirir ve TS1005 verir (CLAUDE.md'de altı kez kayıtlı tuzak).
- */
 const PNL_CSS = `
 /* Slayt tablosu: tek sayfalık 18 satır, kolon grupları arasında ince dikey çizgi. */
 .tbl.stmt{min-width:760px;font-size:12.5px}
@@ -245,7 +191,6 @@ const PNL_CSS = `
   .cb{padding:4px 0;font-size:10.5px}
 }}`;
 
-/* ─────────── Belge ─────────── */
 
 export function buildPnlPresentationHtml(input: PnlPresentationInput): string {
   const { statement: st, brand, locale, t, preparedBy, now = new Date() } = input;
@@ -257,37 +202,27 @@ export function buildPnlPresentationHtml(input: PnlPresentationInput): string {
   const ytdSpan = `${monthTick(fyStartKey(st.fy), locale)} – ${mTick}`;
   const lang = esc(locale);
 
-  /* ── Sayılar — HTML döndürür, içine kullanıcı verisi GİRMEZ ── */
 
-  /** Tabloda bir hücre: bin USD (hacim ton), parantez negatif, sıfır "–". */
   const cell = (line: PnlStatementLine, v: number | null): { html: string; neg: boolean } => {
     if (v === null) return { html: "", neg: false };
     const n = line === "volume" ? Math.round(v) : Math.round(v / 1000);
     if (n === 0) return { html: `<span class="dash">–</span>`, neg: false };
     const body = esc(nf.format(Math.abs(n)));
-    /* Pozitif hücre görünmez bir kapanış parantezi taşır ki hiza
-       matematiksiz kalsın (sabit gider raporunun "hayalet parantez"i). */
     return n < 0
       ? { html: `(${body})`, neg: true }
       : { html: `${body}<span class="gh">)</span>`, neg: false };
   };
 
-  /** Cümle içi bin USD — "4.565". */
   const kText = (v: number): string => {
     const n = Math.round(v / 1000);
     return n < 0 ? `(${nf.format(Math.abs(n))})` : nf.format(n);
   };
 
-  /** Grafikte bin USD — sıfır "–" (tablonun kuralı; "0" bütçesi olmayan
-   *  bir segmenti "sıfır bütçelemiş" gibi okuturdu). */
   const kCell = (v: number): string => (Math.round(v / 1000) === 0 ? "–" : kText(v));
 
-  /** (gerçekleşen − bütçe) ÷ |bütçe| — bütçe 0 ise oran YOK. */
   const pctOf = (a: number, b: number): number | null =>
     Math.round(b / 1000) === 0 ? null : ((a - b) / Math.abs(b)) * 100;
 
-  /** "▲ +%75" — işaret METİNDİR (ekran okuyucu da okur), glif ve renk onu
-   *  pekiştirir. Yüzde işaretinin yeri dile ait: TR önde, EN arkada. */
   const pctHtml = (a: number, b: number): string => {
     const p = pctOf(a, b);
     if (p === null) return "";
@@ -295,8 +230,6 @@ export function buildPnlPresentationHtml(input: PnlPresentationInput): string {
     if (r === 0) return `<span>${esc(t("pnl.pres.fig.level"))}</span>`;
     const cls = r > 0 ? "pos" : "neg";
     const g = r > 0 ? "▲" : "▼";
-    /* İşaret yüzde işaretinin DIŞINDA: TR "+%75", EN "+75%" — başlıktaki
-       hüküm cümlesinin yazımıyla aynı ("%+75" iki yüzeyde iki yazım olurdu). */
     const sign = r > 0 ? "+" : "−";
     return `<span class="${cls}"><span aria-hidden="true">${g} </span>${esc(
       t("pnl.pres.fig.pct", { sign, v: Math.abs(r) }),
@@ -306,7 +239,6 @@ export function buildPnlPresentationHtml(input: PnlPresentationInput): string {
   const lineLabel = (k: PnlStatementLine) =>
     PNL_STATEMENT_LINES.find((l) => l.key === k)?.label ?? k;
 
-  /* ── Segment kimlikleri ── */
 
   const segName = (s: PnlStatementSegment) =>
     s.id === COMBINED_ID ? t("dash.pnl.stmt.combined") : s.name;
@@ -315,10 +247,8 @@ export function buildPnlPresentationHtml(input: PnlPresentationInput): string {
   const parentName = (s: PnlStatementSegment) =>
     s.parent ? (segments.find((x) => x.id === s.parent)?.name ?? "") : "";
   const kids = (g: PnlStatementSegment) => segments.filter((s) => s.parent === g.id);
-  /** Bölüm numarası: 01 birleşik, segmentler verinin sırasıyla 02'den. */
   const noOf = new Map<string, string>(segments.map((s, i) => [s.id, p2(i + 2)]));
 
-  /* ── Kolonlar — slaydın sırası ── */
   type Col = { idx: number; kind: string; per: string; gs: boolean };
   const cols: Col[] = [
     { idx: I.actM, kind: t("dash.pnl.stmt.actual"), per: mTick, gs: false },
@@ -327,21 +257,17 @@ export function buildPnlPresentationHtml(input: PnlPresentationInput): string {
     { idx: I.budY, kind: t("pnl.pres.col.budgetYtd"), per: fyT, gs: false },
     { idx: I.budFy, kind: t("dash.pnl.stmt.budget"), per: fyT, gs: true },
   ];
-  /* Mali yılın son ayında sonraki ayın bütçesi başka bir yıla ait ve
-     veride `null` — kolon HİÇ çizilmez (Kompakt'ın kuralı). */
   if (st.nextMonthKey) {
     cols.push({ idx: I.budNext, kind: t("dash.pnl.stmt.budget"), per: nextTick, gs: true });
   }
 
-  /* ── Sayfa üstü — yalnız baskıda ── */
   const runhead = (no: string) =>
-    `<div class="runhead" aria-hidden="true"><svg class="mark"><use href="#tyroMark"/></svg><span>tyroTrade · ${esc(
+    `<div class="runhead" aria-hidden="true"><svg class="mark"><use href="#tyroMark"/></svg><span>tyro Trade · ${esc(
       t("nav.emOverview"),
     )} · P&amp;L · ${esc(mTick)}</span><span class="runhead__c" lang="${lang}">${esc(
       t("fc.pres.confidential"),
     )}</span><span class="runhead__no">${esc(no)}</span></div>`;
 
-  /* ── Başlıktaki hüküm — YTD vergi öncesi kâr, bütçeye göre ── */
   const verdict = (s: PnlStatementSegment): { cls: string; text: string } => {
     const a = s.values.ebt[I.actY];
     const b = s.values.ebt[I.budY];
@@ -359,16 +285,12 @@ export function buildPnlPresentationHtml(input: PnlPresentationInput): string {
       : { cls: "neg", text: t("pnl.pres.verdict.below", { amount: kText(Math.abs(diff)), pct }) };
   };
 
-  /* ── Gösterge bandı — dört kâr/gelir kademesi, YTD ── */
   const figs = (s: PnlStatementSegment) => {
     const cells = FIG_LINES.map((k) => {
       const a = s.values[k][I.actY];
       const b = s.values[k][I.budY];
       const c = cell(k, a);
       const bothZero = Math.round(a / 1000) === 0 && Math.round(b / 1000) === 0;
-      /* ⚠️ ÇUBUK YALNIZ İKİ DEĞER DE POZİTİFKEN: bir zararı uzunluğuyla
-         çizmek, eksi bir rakamı artı bir bütçenin yanında "neredeyse
-         tuttu" diye okuturdu. Paydası olmayan çubuk yalandır. */
       const bars =
         a > 0 && b > 0
           ? (() => {
@@ -394,9 +316,6 @@ export function buildPnlPresentationHtml(input: PnlPresentationInput): string {
     return `<div class="figs" role="group" aria-label="${esc(t("pnl.pres.figsLabel"))}">${cells.join("")}</div>`;
   };
 
-  /* ── Segment katkısı — YTD vergi öncesi kâr, gerçekleşen × bütçe ── */
-  /** `owner` grafiğin kimin kırılımı olduğunu söyler — baskıda grafik
-   *  tablonun ARKASINDAKİ sayfada durduğu için başlığı tek başına okunmalı. */
   const contrib = (rows: PnlStatementSegment[], owner: string) => {
     const title = `${owner} · ${t("pnl.pres.contribTitle")}`;
     const shown = rows.filter(
@@ -444,7 +363,6 @@ export function buildPnlPresentationHtml(input: PnlPresentationInput): string {
     </div>`;
   };
 
-  /* ── Slayt tablosu ── */
   const statementTable = (s: PnlStatementSegment, headId: string) => {
     const head2 = cols
       .map(
@@ -480,10 +398,6 @@ export function buildPnlPresentationHtml(input: PnlPresentationInput): string {
     </div>`;
   };
 
-  /* ── Bir sayfa ── */
-  /** `eyebrowHtml` HAZIR HTML: segment adı İngilizce bir özel ad ve kaş
-   *  büyük harfle basılıyor — Türkçe belgede "Trading" → "TRADİNG" olmasın
-   *  diye ad kendi `lang="en"` kutusunda. */
   const sheet = (s: PnlStatementSegment, no: string, eyebrowHtml: string, extra = "") => {
     const vd = verdict(s);
     const id = `s${no}`;
@@ -506,9 +420,6 @@ export function buildPnlPresentationHtml(input: PnlPresentationInput): string {
     </section>`;
   };
 
-  /* Birleşik sayfanın hükmü: bütçesi olan segmentlerden kaçı YTD vergi
-     öncesi kârda bütçenin üstünde. Ara toplam sayılmaz (çocukları zaten
-     sayılıyor); bütçesi 0 olan segment oranı olmadığı için dışarıda. */
   const leaves = segments.filter((s) => !s.group);
   const budgeted = leaves.filter((s) => Math.round(s.values.ebt[I.budY] / 1000) !== 0);
   const above = budgeted.filter((s) => s.values.ebt[I.actY] >= s.values.ebt[I.budY]).length;
@@ -516,9 +427,6 @@ export function buildPnlPresentationHtml(input: PnlPresentationInput): string {
     ? `<p class="takeaway">${esc(t("pnl.pres.takeaway", { above, total: budgeted.length }))}</p>`
     : "";
 
-  /* Birleşik sayfanın grafiği ÜST KADEMEYİ çizer: ara toplam tek satır,
-     çocukları onun kendi sayfasında. İkisini birlikte çizmek aynı parayı
-     iki çubukta gösterirdi. */
   const combinedSheet = combined
     ? sheet(
         combined,
@@ -546,12 +454,6 @@ export function buildPnlPresentationHtml(input: PnlPresentationInput): string {
     })
     .join("");
 
-  /* ── İçindekiler ──
-     ⚠️ ARA TOPLAM TEK SATIR, çocukları listelenmez — sabit gider
-     raporunun kararı (2026-09-03, istek üzerine: alt liste kapağı
-     uzatıyordu). Burada ara toplamın KENDİ sayfası var, satır ona bağlanır;
-     sayaç kaç segmenti topladığını söyler ve numara boşluğunu (09-14)
-     açıklar. */
   const tocLine = (s: PnlStatementSegment, extra = "") => {
     const no = s.id === COMBINED_ID ? "01" : (noOf.get(s.id) ?? "");
     return `<li><a href="#s${no}"><span class="no">${no}</span><span class="nm">${esc(segName(s))}${extra}</span></a></li>`;
@@ -567,7 +469,6 @@ export function buildPnlPresentationHtml(input: PnlPresentationInput): string {
       ),
   ].join("");
 
-  /* ── Parametre kaydı ── */
   const paramRow = (label: string, value: string, note?: string) =>
     `<div><dt lang="${lang}">${esc(label)}</dt><dd>${value}${note ? `<small>${esc(note)}</small>` : ""}</dd></div>`;
   const params = [
@@ -630,7 +531,7 @@ ${LOGO_SYMBOL}
     </div>
     <div class="colophon__sig">
       <p class="colophon__brand">
-        <svg class="mark" aria-hidden="true"><use href="#tyroMark"/></svg>${WORDMARK}
+        ${WORDMARK}
       </p>
       <p>${esc(t("fc.pres.copyright", { year }))} · ${esc(t("fc.pres.org"))}</p>
       <p lang="${lang}">${esc(t("fc.pres.confidential"))}</p>

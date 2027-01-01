@@ -1,10 +1,3 @@
-/**
- * WASDE kalem kataloğu. Sıra tablodaki görünüm sırasıdır (alan → arz → kullanım → stok → fiyat);
- * kaynak dosya kalemleri alfabetik tuttuğundan sıralama burada kurulur. `names`: kaynaktaki
- * yazımlar (küçük harf). `sub`: bir üst kalemin alt kırılımı (girintili çizilir). `product`: kalem
- * yalnız o üründe bu anlamdadır (şekerde "Food" teslimatın altındadır, buğdayda ayrı kullanımdır);
- * `label`: sözlük anahtarı, verilmezse `id`.
- */
 export const METRICS = [
   { id: "areaPlanted", names: ["area planted"] },
   { id: "areaHarvested", names: ["area harvested"] },
@@ -49,11 +42,7 @@ export const METRICS = [
 
 const BY_NAME = new Map(METRICS.flatMap((m, rank) => m.names.map((n) => [`${m.product ?? "*"}|${n}`, { ...m, rank }])))
 
-/** Kaynak adından katalog kaydı; katalogda olmayan kalem `null` (sona, ham adıyla eklenir). */
 export function metricOf(name, product) {
   const n = String(name).trim().toLowerCase()
   return BY_NAME.get(`${product}|${n}`) ?? BY_NAME.get(`*|${n}`) ?? null
 }
-
-/** Stok/kullanım türetimi: yerel birimli tablolarda toplam kullanım, metrik tablolarda iç kullanım. */
-export const STU_DENOMINATOR = { domestic: "useTotal", metric: "domestic" }

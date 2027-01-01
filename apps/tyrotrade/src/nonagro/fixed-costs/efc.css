@@ -1,4 +1,4 @@
-/* tyroEnergy Sabit Giderler: Defter ve Liste-ayrıntı görünümleri. Sayfanın tembel parçasıyla iner.
+/* tyro Energy Sabit Giderler: Defter ve Liste-ayrıntı görünümleri. Sayfanın tembel parçasıyla iner.
    Ölçüler onaylanan taslaktan (docs/prototypes/energy-fixed-costs.html) rem'e çevrildi; renkler
    uygulama token'larından türer, vurgu seçili paletin rengidir. Kırılımlar pencereye değil
    sayfanın kendi genişliğine bakar (sohbet paneli açılınca alan daralır). */
@@ -88,7 +88,7 @@
 .efc-search > div { max-width: none; min-width: 0; width: 100%; }
 .efc-search input { height: var(--efc-ctl); border-radius: 999px; border-color: var(--efc-line2); background: var(--card); }
 .efc-match { font-size: 0.75rem; color: var(--efc-muted); white-space: nowrap; }
-.efc-chipbtn { display: inline-flex; align-items: center; gap: 0.375rem; height: var(--efc-ctl); padding: 0 0.75rem; border-radius: 999px; background: var(--efc-fill); font-size: 0.78125rem; color: var(--efc-ink2); white-space: nowrap; cursor: pointer; }
+.efc-chipbtn { display: inline-flex; align-items: center; gap: 0.375rem; height: var(--efc-ctl); margin-left: auto; padding: 0 0.75rem; border-radius: 999px; background: var(--efc-fill); font-size: 0.78125rem; color: var(--efc-ink2); white-space: nowrap; cursor: pointer; }
 .efc-chipbtn[aria-pressed="true"] { background: var(--efc-tint); color: var(--efc-accent-ink); }
 @media (pointer: coarse) {
   .efc { --efc-ctl: 2.5rem; }
@@ -227,7 +227,7 @@
 .efc-table { width: 100%; border-collapse: collapse; font-size: 0.84375rem; }
 .efc-table th { padding: 0.625rem 0.75rem; border-bottom: 1px solid var(--efc-line2); text-align: right; font-size: 0.75rem; font-weight: 600; color: var(--efc-muted); white-space: nowrap; }
 .efc-table td { padding: 0.75rem; border-bottom: 1px solid var(--efc-line); text-align: right; white-space: nowrap; }
-.efc-table th:first-child, .efc-table td:first-child { padding-left: 1.25rem; text-align: left; }
+.efc-table th:first-child, .efc-table td:first-child { padding-left: calc(1.25rem + var(--efc-in, 0rem)); text-align: left; }
 .efc-table th:last-child, .efc-table td:last-child { padding-right: 1.25rem; }
 .efc-table th.efc-use { text-align: left; }
 .efc-table td.efc-use { width: 10.625rem; }
@@ -242,20 +242,23 @@
    kategori (gri bant, kalın ara başlık; oku merkezin işaretinin altında, adı merkezin adıyla aynı hizada), hesap (beyaz zemin, bir kademe
    içeride, soldaki çizgi onu kategorisine bağlar), fişler (hesabın adıyla aynı hizada gömük kutu). */
 .efc-table tr[data-l="cat"] td { border-top: 1px solid var(--efc-line2); background: var(--efc-sub); font-size: 0.8125rem; font-weight: 600; color: var(--foreground); }
-.efc-table tr[data-l="cat"] td:first-child { padding-left: 3.25rem; }
+.efc-table tr[data-l="cat"] td:first-child { padding-left: calc(3.25rem + var(--efc-in, 0rem)); }
 .efc-table tr[data-l="cat"][data-can] { cursor: pointer; }
 @media (hover: hover) { .efc-table tr[data-l="cat"][data-can]:hover td { background-color: var(--efc-fill); } }
 .efc-table tr[data-l="cat"] td:first-child .efc-mut { font-weight: 400; }
 .efc-table tr[data-l="acc"] td { background-color: var(--card); font-size: 0.8125rem; color: var(--efc-ink2); }
-.efc-table tr[data-l="acc"] td:first-child { padding-left: 4.75rem; }
+.efc-table tr[data-l="acc"] td:first-child { padding-left: calc(4.75rem + var(--efc-in, 0rem)); }
 .efc-table tr[data-l="acc"] td.efc-num { color: var(--foreground); }
 .efc-table tr[data-l="acc"] .efc-nm span span { color: var(--efc-muted); white-space: nowrap; }
 .efc-table tr[data-l="acc"] { cursor: pointer; }
 @media (hover: hover) { .efc-table tr[data-l="acc"]:hover td { background-color: var(--efc-fill); } }
 .efc-table tr[data-l="acc"] .efc-nm[aria-expanded="true"] { color: var(--foreground); font-weight: 500; }
-.efc-table tr[data-l="tx"] > td { padding: 0.125rem 1.25rem 0.875rem 6.25rem; background-color: var(--card); text-align: left; white-space: normal; }
+.efc-table tr[data-l="tx"] > td { padding: 0.125rem 1.25rem 0.875rem calc(6.25rem + var(--efc-in, 0rem)); background-color: var(--card); text-align: left; white-space: normal; }
 .efc-table tr[data-l="tx"] .efc-tx { background: var(--efc-sub); }
-.efc-table :is(tr[data-l="acc"] td:first-child, tr[data-l="tx"] > td) { background-image: linear-gradient(var(--efc-line2), var(--efc-line2)); background-size: 1px 100%; background-position: 4.25rem 0; background-repeat: no-repeat; }
+/* Plan kayıtları kategorinin altında, hesap adlarıyla aynı hizada. */
+.efc-table tr[data-l="plan"] > td { padding: 0.375rem 1.25rem 0.625rem calc(4.75rem + var(--efc-in, 0rem)); background-color: var(--card); text-align: left; white-space: normal; }
+.efc-table tr[data-l="plan"] .efc-tx { background: var(--efc-sub); }
+.efc-table :is(tr[data-l="acc"] td:first-child, tr[data-l="tx"] > td) { background-image: linear-gradient(var(--efc-line2), var(--efc-line2)); background-size: 1px 100%; background-position: calc(4.25rem + var(--efc-in, 0rem)) 0; background-repeat: no-repeat; }
 /* Odak halkası yalnız klavyeyle ve düğmenin kendi köşesiyle; fareyle basınca kutu çıkmaz. */
 .efc-nm:focus { outline: none; }
 .efc-nm:focus-visible { outline: 2px solid var(--ring); outline-offset: 0.25rem; border-radius: 0.5rem; }
@@ -371,10 +374,10 @@ button.efc-cat { cursor: pointer; }
   .efc-table tr[data-l="acc"] td { background-color: transparent; }
   .efc-table tr[data-l="acc"] { padding-left: 0.875rem; }
   .efc-table tr[data-l="acc"] .efc-nm, .efc-table tr[data-l="cat"] .efc-nm { grid-template-columns: 1rem minmax(0, 1fr); }
-  .efc-table tr[data-l="tx"] { display: block; padding: 0 0.25rem 0.75rem 0.875rem; background: var(--card); }
+  .efc-table tr:is([data-l="tx"], [data-l="plan"]) { display: block; padding: 0 0.25rem 0.75rem 0.875rem; background: var(--card); }
   .efc-table tr[data-l="cat"] td { border-top: 0; }
   .efc-table :is(tr[data-l="acc"] td:first-child, tr[data-l="tx"] > td) { background-image: none; }
-  .efc-table tr[data-l="tx"] > td { padding: 0; }
+  .efc-table tr:is([data-l="tx"], [data-l="plan"]) > td { padding: 0; }
   .efc-table tr[data-l="cat"] td:first-child, .efc-table tr[data-l="acc"] td:first-child { padding-left: 0; }
   .efc-table tfoot tr { margin-top: 0.5rem; padding: 0.75rem; border: 0; border-radius: 0.75rem; background: var(--efc-tint); }
   /* Başlık satırı: ok, işaret, ad (gerekirse sarar) ve sağ uçta durum; etiket alt satıra düşüp hizasız kalmaz. */
@@ -457,6 +460,10 @@ button.efc-cat { cursor: pointer; }
 .efc-tx .efc-txt td[data-col="party"], .efc-tx .efc-txt td[data-col="description"] { max-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--efc-ink2); }
 .efc-tx .efc-txt td[data-col="party"] { width: 35%; }
 .efc-tx .efc-txt td[data-col="description"] { width: 65%; }
+.efc-tx .efc-txt td:is([data-pc="party"], [data-pc="text"]) { max-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--efc-ink2); }
+.efc-tx .efc-txt td[data-pc="party"] { width: 35%; }
+.efc-tx .efc-txt td[data-pc="text"] { width: 65%; }
+.efc-tx .efc-txt td[data-pc="amount"] { color: var(--foreground); font-size: 0.75rem; font-weight: 600; }
 @container efc-tx (max-width: 52rem) {
   .efc-tx .efc-txt [data-col="createdDate"], .efc-tx .efc-txt [data-col="dayDiff"] { display: none; }
 }
@@ -474,6 +481,10 @@ button.efc-cat { cursor: pointer; }
   .efc-tx .efc-txt td[data-col="invoiceDate"] { grid-row: 2; grid-column: 1; }
   .efc-tx .efc-txt td[data-col="voucher"] { grid-row: 2; grid-column: 2; }
   .efc-tx .efc-txt td[data-col="party"] { grid-row: 2; grid-column: 3 / -1; width: auto; max-width: none; }
+  .efc-tx .efc-txt td[data-pc="text"] { grid-row: 1; grid-column: 1 / 4; width: auto; max-width: none; color: var(--foreground); font-size: 0.75rem; }
+  .efc-tx .efc-txt td[data-pc="amount"] { grid-row: 1; grid-column: 4; }
+  .efc-tx .efc-txt td[data-pc="date"] { grid-row: 2; grid-column: 1; }
+  .efc-tx .efc-txt td[data-pc="party"] { grid-row: 2; grid-column: 2 / -1; width: auto; max-width: none; }
 }
 
 /* Telefon: arama alanı ve yanındaki ikon düğmeleri Sefer Takibi ve Projeler ile aynı kalıpta: çizgisiz,

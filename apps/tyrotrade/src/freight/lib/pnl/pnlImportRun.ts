@@ -26,16 +26,6 @@ import {
 import { reloadPnlData } from "@/freight/lib/pnl/pnlStore";
 import type { SourceDir, WorkerCall, WorkerReply, WorkerRequest, WorkerSource } from "./pnlImport.worker";
 
-/**
- * İçe aktarma iki adımdır ve ilki HİÇBİR ŞEY YAZMAZ:
- *
- * 1. `preparePnlImport` — etkin kaynak dosyaların hepsi (Dataverse'te saklı) + yeni dosya tarayıcıda
- *    Python'a okutulur, çıkan rakamlar tablodakilerle karşılaştırılır. Aynı aya ait eski sunum ve
- *    aynı adlı dosya yerini yeniye bırakır. Sonuç bir önizleme: kaç satır eklenecek/değişecek/silinecek.
- * 2. `applyPnlImport` — onaydan sonra: dosya ETKİSİZ bir kayıt olarak saklanır, rakamlar yazılır,
- *    en son dosya etkinleşir ve eskisi düşer. Yarıda kalırsa bir sonraki içe aktarma kaldığı yeri
- *    düzeltir — her koşu bütün kaynaklardan baştan hesaplar.
- */
 
 export type ImportStage = "python" | "month" | "sources" | "build" | "compare" | "save" | "rows";
 
@@ -56,7 +46,6 @@ export interface PreparedImport {
   log: string;
   months: RowDiff<MonthRow>;
   lines: RowDiff<LineRow>;
-  /** Tablodaki satırların çeyreğinden fazlası silinecekse önizleme bunu ayrıca uyarır. */
   largeDelete: boolean;
 }
 

@@ -1,10 +1,6 @@
 import { formatComputedAt } from "@/lib/alertsMail"
 import { useLocale } from "@/hooks/useLocale"
 
-/**
- * Panelin kendi onay kutusu (ölçü ve renk taslaktan; ortak `Checkbox` değil). `checked`: true, false ya da
- * "mixed". Bir `<label>` içinde durur: satırın tamamı dokunma hedefidir.
- */
 export function PickBox({ checked, onChange, label }) {
   return (
     <button
@@ -25,11 +21,6 @@ export function PickBox({ checked, onChange, label }) {
   )
 }
 
-/**
- * Bildirim panelinin özeti: ayın toplam aşımı, kaç merkez, kaçının bütçesi yok, hesabın yaşı.
- * Rakamlar satırların toplamıdır (`overrunUsd`); ikinci bir hesap açılmaz. Altındaki satır postaya
- * girecek satırları topluca seçer (yalnız gönderilecek bir tablo varken çizilir).
- */
 export function AlertsSummary({ items, at, picked, onPickAll, onOpenSource }) {
   const { t, locale } = useLocale()
   const total = items.reduce((sum, a) => sum + (a.overrunUsd || 0), 0)

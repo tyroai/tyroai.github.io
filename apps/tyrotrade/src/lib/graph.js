@@ -1,29 +1,5 @@
 import { ensureMsalInitialized } from "@/lib/msal"
 
-/**
- * Microsoft Graph reads for the header panels.
- *
- * Two rules this module exists to enforce:
- *
- * 1. **Silent or nothing.** Tokens come from `acquireTokenSilent` and a
- *    failure is reported, never escalated. A header widget mounts on every
- *    route, so falling back to `acquireTokenRedirect` (as the freight data
- *    path does) would bounce people out of the app mid-task. The freight
- *    fallback is safe only because it fires from an explicit page fetch.
- *
- * 2. **"Couldn't ask" is not "no data".** Callers get a status, so a missing
- *    consent renders an explanation rather than an empty inbox. Collapsing
- *    the two is the exact bug that hid the settings admin tabs from everyone
- *    (see useIsInGroup's UNKNOWN sentinel).
- *
- * `Calendars.Read` and `Mail.Read` DO ride the login request (see msal.js) —
- * safe only because both are granted tenant-wide and neither needs admin
- * consent, so they add no prompt. That is what makes the silent path below
- * work at all: a scope the session never carried can only be renewed through
- * a hidden iframe, which third-party-cookie rules block. Any scope that is
- * NOT already granted must stay out of the login request, or sign-in turns
- * into an "Approval required" wall for everyone.
- */
 
 export const GRAPH_BASE = "https://graph.microsoft.com/v1.0"
 
@@ -34,12 +10,6 @@ export const STATUS = {
   unauthenticated: "unauthenticated",
 }
 
-/**
- * GET a Graph resource.
- *
- * @returns {Promise<{status: string, data?: object, httpStatus?: number, error?: string}>}
- *   never throws — every failure is a status.
- */
 export async function graphGet(instance, account, { path, scopes, headers = {} }) {
   if (!instance || !account) return { status: STATUS.unauthenticated }
 
@@ -50,13 +20,6 @@ export async function graphGet(instance, account, { path, scopes, headers = {} }
     token = resp.accessToken
   } catch (err) {
     const code = err?.errorCode ?? err?.name ?? "interaction_required"
-    // Logged, not swallowed: "denied" has two very different causes and the
-    // panel text can't tell them apart. `consent_required` means nobody has
-    // approved the permission. `interaction_required` / `login_required` /
-    // `invalid_grant` usually mean the permission IS approved but this
-    // browser's session predates it — the cached refresh token was issued
-    // without the scope, and silent renewal through a hidden iframe is
-    // blocked by third-party-cookie rules, so only a fresh sign-in fixes it.
     console.warn(
       `[graph] silent token for ${scopes.join(", ")} failed: ${code}`,
       err?.message ?? "",
@@ -66,8 +29,6 @@ export async function graphGet(instance, account, { path, scopes, headers = {} }
 
   let res
   try {
-    // `path` mutlak olabilir: `@odata.nextLink` tam URL döner ve onu tekrar
-    // GRAPH_BASE'e eklemek bozuk bir adres üretirdi.
     const url = path.startsWith("http") ? path : `${GRAPH_BASE}${path}`
     res = await fetch(url, {
       headers: { Authorization: `Bearer ${token}`, ...headers },
@@ -77,8 +38,6 @@ export async function graphGet(instance, account, { path, scopes, headers = {} }
   }
 
   if (res.status === 401 || res.status === 403) {
-    // A token was issued but Graph still refused — the scope is present on
-    // the token yet the resource is off limits. Same user-facing meaning.
     return { status: STATUS.denied, httpStatus: res.status }
   }
   if (!res.ok) {
@@ -92,10 +51,6 @@ export async function graphGet(instance, account, { path, scopes, headers = {} }
   }
 }
 
-/**
- * POST — yalnızca Graph'ın arama ucu için. `/search/query` GET kabul etmiyor,
- * sorgu gövdede gidiyor.
- */
 export async function graphPost(instance, account, { path, scopes, body }) {
   if (!instance || !account) return { status: STATUS.unauthenticated }
   let token
@@ -127,17 +82,6 @@ export async function graphPost(instance, account, { path, scopes, body }) {
   }
 }
 
-/**
- * Gövdesiz cevap bekleyen POST.
- *
- * `/me/sendMail` 202 Accepted döner ve gövdesi BOŞTUR; `graphPost` cevabı
- * JSON'a çevirmeye çalıştığı için başarılı bir gönderimi "parse hatası" diye
- * raporlardı. Ayrı fonksiyon, çünkü fark cevabın ŞEKLİNDE — ikisini
- * birleştirmek gerçek bir ayrıştırma hatasını da sessizce başarı sayardı.
- *
- * Hata gövdesi OLDUĞU GİBİ yüzeye çıkar: Graph'ın kendi cümlesi (izin yok,
- * alıcı çözülemedi, ek çok büyük) teşhis için tek kaynaktır.
- */
 export async function graphPostNoContent(instance, account, { path, scopes, body }) {
   if (!instance || !account) return { status: STATUS.unauthenticated }
   let token
@@ -167,14 +111,12 @@ export async function graphPostNoContent(instance, account, { path, scopes, body
       const j = await res.json()
       detail = j?.error?.message ?? ""
     } catch {
-      /* gövdesiz hata — kod tek başına kalır */
     }
     return { status: STATUS.error, httpStatus: res.status, error: detail }
   }
   return { status: STATUS.ready }
 }
 
-/** Dosyanın İKİLİ içeriği. JSON uçlarından ayrı: `res.json()` burada patlar. */
 export async function graphGetBinary(instance, account, { path, scopes }) {
   if (!instance || !account) return { status: STATUS.unauthenticated }
   let token
@@ -197,15 +139,6 @@ export async function graphGetBinary(instance, account, { path, scopes }) {
   }
 }
 
-/**
- * Ask for a scope interactively, from a click.
- *
- * Needed when a session predates a permission grant: silent acquisition for a
- * scope the session never carried is renewed through a hidden iframe, which
- * third-party-cookie rules block. A popup is user-initiated, so it is exempt —
- * and unlike acquireTokenRedirect it doesn't throw the user out of whatever
- * they were doing. Returns true if a token was obtained.
- */
 export async function requestGraphScopes(instance, account, scopes) {
   try {
     await ensureMsalInitialized()
@@ -213,21 +146,10 @@ export async function requestGraphScopes(instance, account, scopes) {
     return true
   } catch (err) {
     const code = err?.errorCode ?? ""
-    // Açılır pencere ENGELLENDİYSE yönlendirmeye düşülür. Bu, modülün
-    // "sessiz ya da hiç" kuralını ÇİĞNEMEZ: o kural otomatik yükseltmeyi
-    // yasaklar, çünkü header her rotada mount oluyor ve kullanıcıyı işinin
-    // ortasında atardı. Buradaki yönlendirme kullanıcının bastığı "Bağlan"
-    // düğmesinden geliyor — freight'in yönlendirmesini güvenli kılan koşulun
-    // aynısı. Telefonda gerekli: iOS'ta açılır pencere sıklıkla engelleniyor
-    // ve engellendiğinde düğme sessizce hiçbir şey yapmıyordu (ölçüldü
-    // 2026-08-19), yani kullanıcı için izin verilemez bir duvar oluyordu.
-    //
-    // `user_cancelled` HARİÇ: vazgeçen kullanıcıyı tam sayfa bir yönlendirmeye
-    // sokmak, vazgeçmesini yok saymak olurdu.
     if (code === "popup_window_error" || code === "empty_window_error") {
       try {
         await instance.acquireTokenRedirect({ scopes, account })
-        return false // buraya dönülmez; sayfa zaten ayrıldı
+        return false
       } catch (redirectErr) {
         console.warn("[graph] redirect consent failed:", redirectErr?.errorCode ?? redirectErr?.message)
         return false
@@ -238,11 +160,6 @@ export async function requestGraphScopes(instance, account, scopes) {
   }
 }
 
-/**
- * The browser's IANA zone, sent to Graph so event times come back as local
- * wall-clock. Without it Graph answers in UTC and all-day events land on the
- * wrong day — the classic bug in this feature.
- */
 export function browserTimeZone() {
   try {
     return Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC"
@@ -251,15 +168,6 @@ export function browserTimeZone() {
   }
 }
 
-/**
- * Turns Graph's dateTimeTimeZone into a real Date.
- *
- * `dateTime` has no offset and no trailing Z — it is wall-clock in the zone
- * named alongside it. If Graph honoured our Prefer header that zone is the
- * browser's, so plain parsing is correct; if it did not (some zone names are
- * rejected) the payload says UTC and we must say so explicitly, or every time
- * shifts by the local offset.
- */
 export function parseGraphDateTime(value) {
   if (!value?.dateTime) return null
   const raw = value.dateTime

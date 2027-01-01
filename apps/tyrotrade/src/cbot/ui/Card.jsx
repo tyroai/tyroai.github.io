@@ -1,7 +1,3 @@
-/**
- * Kart: başlık (Title 3), ikincil alt satır, sağda eylemler, gövde, isteğe bağlı altlık.
- * Tüm sayfalarda aynı iç boşluk ve aynı köşe; sayfa kendi boşluğunu yazmaz. Başlıkta simge yok.
- */
 export function Card({ title, subtitle, actions, footer, children, className, bare }) {
   const hasHead = title || subtitle || actions
   return (

@@ -2,8 +2,11 @@
  * DEMO: kurgusal finans verisi — sabit giderler (gerçekleşen, planlanan, bütçe), yönetim P&L'i
  * (aylık özet + tablo satırları) ve Power BI kaynaklı "gerçekleşen" özetin sahte karşılıkları.
  */
-import { COMPANY_NAMES, dayMs, isoAt, rng, tradeWorld } from "./demoTrade"
-import { ACCOUNTS, ACCOUNT_CATEGORIES } from "./demoData"
+import { buildTrade, dayMs, isoAt, rng, tradeWorld } from "./demoTrade"
+import {
+  ACCOUNTS, BUDGET_SEGMENTS, COMPANY_NAMES, ENERGY_AREA, ENERGY_CENTERS, FX_DIRECT, GROUP_CHILDREN, GROUP_SEGMENT, MAIN_AREA,
+  PNL_SEGMENTS, SUBSIDIARY_CENTERS, TRADE_CENTERS, recordNo, subsidiaryAccount,
+} from "./world"
 
 const DAY = 86400000
 const R = rng(77031)
@@ -28,91 +31,84 @@ const CURRENT_KEY = monthKey(NOW.getUTCFullYear(), NOW.getUTCMonth() + 1)
 const isClosedMonth = (key) => key < CURRENT_KEY
 
 /* ── Sabit gider merkezleri ve kalemleri ── */
-const TRADE_CENTERS = [
-  ["HQ - EXECUTIVE MANAGEMENT", 1.6],
-  ["HQ - FINANCE", 1.1],
-  ["HQ - EXECUTION / OPERATION", 1.3],
-  ["HQ - SHARED COSTS", 0.9],
-  ["BUSINESS DEVELOPMENT", 1.0],
-  ["CBOT/HEDGE", 0.5],
-  ["BRAZIL - PAPER TRADING", 0.4],
-  ["DJIBOUTI - OPERATIONS", 0.8],
-  ["ERITREA - OPERATIONS", 0.5],
-  ["IRAN - OPERATIONS", 0.7],
-  ["IRAQ - OPERATIONS", 1.2],
-  ["VENEZ - TRADING", 0.6],
-]
-const SUB_COMPANIES = [
-  ["gana", "GHANA - OPERATIONS", 0.6],
-  ["tnga", "NIGERIA - OPERATIONS", 0.7],
-]
-const ENERGY_CENTERS = [
-  ["CORPORATE", 1.2],
-  ["POWER", 0.9],
-  ["OILANDGAS", 0.8],
-  ["VENEZ - INDUSTRIAL TRADING", 0.6],
-  ["VENEZ - NON-AGRO BUSINESS", 0.5],
-  ["NEWBUSINESS", 0.4],
+/** Fişi yazan şirket, merkez, ağırlık, hesap planı bağlı şirketin mi */
+const LEDGERS = [
+  ...TRADE_CENTERS.map(([center, , w]) => [MAIN_AREA, center, w, false]),
+  ...SUBSIDIARY_CENTERS.map(([area, center, , w]) => [area, center, w, true]),
+  ...ENERGY_CENTERS.map(([center, , w]) => [ENERGY_AREA, center, w, false]),
 ]
 
-// Kategori → hesap kalemleri (ACCOUNTS dizinleri), metin, karşı taraflar
+// Kategori → aylık taban, metin, karşı taraflar
 const CAT_ITEMS = {
-  "SEYEHAT GİDERİ": {
+  "Business trips": {
     base: 5200,
     texts: ["Flight tickets", "Accommodation", "Per diem", "Airport transfer", "Visa fees"],
     parties: ["SKYLINE TRAVEL AGENCY", "GRANDVIEW HOTELS LLC", "BLUE ROUTE TOURISM", "METRO TRANSFER SERVICES"],
   },
-  "TEMSİL VE AĞIRLAMA G": {
+  "Guest relations": {
     base: 2600,
     texts: ["Client dinner", "Business lunch", "Corporate gifts", "Guest hosting"],
     parties: ["BOSPHORUS DINING CO.", "OLIVE & SALT RESTAURANT", "ARTISAN GIFT HOUSE", "HARBOR LOUNGE"],
   },
-  "DANISMANLIK/MÜŞAVİR": {
+  "Advisory fees": {
     base: 7400,
     texts: ["Legal advisory", "Audit fees", "Tax consultancy", "Inspection & analysis", "Management consulting"],
-    parties: ["LEXGATE LAW PARTNERS", "NUMERA AUDIT & TAX", "CLEARPOINT ADVISORY", "SURVEYTECH INSPECTION LTD"],
+    parties: ["LEXGATE LAW PARTNERS", "NUMERA AUDIT & TAX", "CLEARPOINT ADVISORY", "PLUMBLINE SURVEYORS LTD"],
   },
-  "TANITIM VE PAZARLAMA": {
+  "Events & promotion": {
     base: 3100,
     texts: ["Trade fair stand", "Sample shipment", "Market research", "Social media campaign", "Brochure design"],
-    parties: ["ATLAS FAIRS LTD", "BRIGHTPATH EVENTS", "INSIGHTLY RESEARCH", "PIXELCRAFT STUDIO"],
+    parties: ["ATLAS FAIRS LTD", "BRIGHTPATH EVENTS", "FIELDNOTE RESEARCH", "PIXELCRAFT STUDIO"],
   },
+}
+/* "Hepsini göster" açılınca görünen kategoriler. Kendi rastgele dizisinden üretilir: varsayılan dört
+   kategorinin rakamları bunlardan etkilenmez. `hq`: yalnız merkez ofislerde oluşan kalemler. */
+const MORE_ITEMS = {
+  "Payroll": { base: 21500, count: 1, texts: ["Payroll", "Overtime", "Quarterly bonus accrual"], parties: ["PAYROLL"] },
+  "Staff benefits": { base: 2900, count: 1, texts: ["Meal cards", "Health insurance", "Staff shuttle"], parties: ["MEALPOINT CARD SERVICES", "CAREWELL INSURANCE"] },
+  "Office leases": { base: 6400, count: 1, texts: ["Office rent", "Building service charge"], parties: ["MAPLE COURT REAL ESTATE", "HARBORVIEW PROPERTIES"] },
+  "Fuel & tolls": { base: 900, count: 2, texts: ["Fuel", "Highway tolls", "Vehicle service"], parties: ["PETROLINE FUEL CARDS", "CITY AUTO SERVICE"] },
+  "Fleet leases": { base: 1700, count: 1, texts: ["Fleet lease"], parties: ["NORTHWAY FLEET LEASING"] },
+  "Asset depreciation": { base: 1300, count: 1, texts: ["Depreciation · office equipment", "Depreciation · leasehold improvements"], parties: [""] },
+  "Stationery & supplies": { base: 420, count: 1, texts: ["Stationery", "Printer supplies"], parties: ["PAPERLINE OFFICE SUPPLY"] },
+  "Phone & data lines": { base: 680, count: 1, texts: ["Mobile lines", "Internet & data line"], parties: ["TELNOVA COMMUNICATIONS"] },
+  "Repairs & upkeep": { base: 540, count: 1, texts: ["Air conditioning maintenance", "Office repairs"], parties: ["FIXWELL FACILITY SERVICES"] },
+  "Duties & registry": { base: 610, count: 1, texts: ["Notary & registration fees", "Stamp duty"], parties: ["CITY TAX OFFICE"] },
+  "Insurance policies": { base: 730, count: 1, texts: ["Office insurance", "Liability insurance"], parties: ["SAFEHAVEN INSURANCE"] },
+  "Contracted services": { base: 2300, count: 1, texts: ["Software subscriptions", "Security services", "Cleaning services"], parties: ["CLOUDPEAK SOFTWARE", "GUARDLINE SECURITY"] },
+  "Power & heating": { base: 560, count: 1, texts: ["Electricity", "Heating"], parties: ["METRO ENERGY SUPPLY"] },
 }
 const CREATORS = ["pelin.kocabas", "can.yildiz", "baris.taskin", "seda.onal", "derya.celik", "mert.aksoy"]
 
-function accountsFor(category, subsidiary) {
-  const idx = ACCOUNT_CATEGORIES.indexOf(category)
-  const list = ACCOUNTS.map((a, i) => ({ a, i })).filter(({ a }) => a[2] === idx)
-  return list.map(({ a, i }) => (subsidiary ? `41${pad(10200 + i, 5)}` : a[0]))
-}
+const accountsFor = (category, subsidiary) =>
+  ACCOUNTS.flatMap(([acc, , cat], i) => (cat === category ? [subsidiary ? subsidiaryAccount(i) : acc] : []))
 
 const monthName = (y, m) => new Date(Date.UTC(y, m - 1, 1)).toLocaleString("en-US", { month: "long", timeZone: "UTC" })
 
 /* ── Gerçekleşen sabit gider fiş satırları ── */
-function fixedCostLines() {
+function fixedCostLines(budget) {
   const out = []
   let n = 0
-  let journal = 5645500000
+  let journal = 410000
   const months = [...fyMonths(FY_START - 1), ...fyMonths(FY_START)].filter((x) => x.key <= CURRENT_KEY)
   const emit = (company, center, weight, subsidiary) => {
-    for (const { y, m, key } of months) {
+    for (const { y, m } of months) {
       for (const [cat, info] of Object.entries(CAT_ITEMS)) {
         const count = 1 + Math.floor(R() * 3)
         const accs = accountsFor(cat, subsidiary)
         for (let k = 0; k < count; k++) {
-          const lastDay = key === CURRENT_KEY ? NOW.getUTCDate() : new Date(Date.UTC(y, m, 0)).getUTCDate()
-          const day = 1 + Math.floor(R() * Math.max(1, lastDay - 1))
-          const doc = Date.UTC(y, m - 1, day)
+          // Fiş ayın kendi gününde görünür: içinde bulunulan ayda henüz gelmemiş günler atlanır.
+          const doc = Date.UTC(y, m - 1, 1 + Math.floor(R() * new Date(Date.UTC(y, m, 0)).getUTCDate()))
           const created = Math.min(TODAY, doc + Math.floor(between(0, 9)) * DAY + 9 * 3600000 + Math.floor(R() * 8) * 3600000)
           const amount = round((info.base * weight * between(0.22, 0.62)) / count)
           n++
           journal += 3
-          out.push({
+          const line = {
             mserp_tryaifixedcostlineentityid: `00012bec-0000-4000-8000-${pad(n, 12)}`,
             mserp_company: company,
             mserp_companyname: COMPANY_NAMES[company.toUpperCase()] ?? company.toUpperCase(),
             mserp_mainaccountid: accs[Math.floor(R() * accs.length)],
-            mserp_voucher: `${company.toUpperCase()}-${pad(110000 + n, 6)}`,
+            mserp_voucher: recordNo.voucher(110000 + n),
             mserp_transactiontext: `${info.texts[Math.floor(R() * info.texts.length)]} · ${monthName(y, m)}`,
             mserp_documentdate: isoAt(doc),
             mserp_accountingdate: isoAt(doc),
@@ -120,45 +116,121 @@ function fixedCostLines() {
             mserp_vouchercreatedby: CREATORS[Math.floor(R() * CREATORS.length)],
             mserp_costcenter: center,
             mserp_partyname: info.parties[Math.floor(R() * info.parties.length)],
-            mserp_partycode: `SU${pad(200 + Math.floor(R() * 80), 4)}`,
+            mserp_partycode: recordNo.supplier(200 + Math.floor(R() * 80)),
             mserp_reportingcurrencyamount: amount,
             mserp_generaljournalentry_bigint: journal,
-          })
+          }
+          if (doc <= TODAY) out.push(line)
         }
       }
     }
   }
-  for (const [center, w] of TRADE_CENTERS) emit("dtrk", center, w, false)
-  for (const [company, center, w] of SUB_COMPANIES) emit(company, center, w, true)
-  for (const [center, w] of ENERGY_CENTERS) emit("tusa", center, w, false)
-  // Bu ay bütçeyi aşan birkaç merkez (uyarılar ve "bütçe aşımı" kartı için)
+  for (const ledger of LEDGERS) emit(...ledger)
+  // Bu ay bütçesini aşan üç merkez (Notifications ve sohbet): tek kalemde, ayın bütçesinin biraz üstünde
+  const overBudget = (center, times) => {
+    const month = budget.filter((b) => b.mserp_costcenter === center && b.mserp_fiscalperioddate.startsWith(CURRENT_KEY))
+    return Math.round((month.reduce((sum, b) => sum + b.mserp_annualbudgetamount, 0) * times) / 100) * 100
+  }
+  const [manilaArea, manila] = SUBSIDIARY_CENTERS[0]
   const spikes = [
-    ["dtrk", "IRAQ - OPERATIONS", "DANISMANLIK/MÜŞAVİR", 9800, "Port survey & legal advisory · Umm Qasr", "SURVEYTECH INSPECTION LTD", false],
-    ["dtrk", "HQ - EXECUTIVE MANAGEMENT", "SEYEHAT GİDERİ", 8400, "Board visit · Dubai & Muscat", "SKYLINE TRAVEL AGENCY", false],
-    ["gana", "GHANA - OPERATIONS", "TEMSİL VE AĞIRLAMA G", 3900, "Customer reception · Accra", "HARBOR LOUNGE", true],
+    [MAIN_AREA, "Gdańsk Office", "Advisory fees", overBudget("Gdańsk Office", 1.24), "Port survey & legal advice · Gdańsk", "PLUMBLINE SURVEYORS LTD", false],
+    [MAIN_AREA, "Management", "Business trips", overBudget("Management", 1.08), "Board visit · Manila & Bangkok", "SKYLINE TRAVEL AGENCY", false],
+    [manilaArea, manila, "Guest relations", overBudget(manila, 1.31), "Customer reception · Manila", "HARBOR LOUNGE", true],
   ]
   for (const [company, center, cat, amount, text, party, sub] of spikes) {
     const accs = accountsFor(cat, sub)
     n++
     journal += 3
-    const doc = TODAY - 6 * DAY
+    const doc = Math.max(TODAY - 6 * DAY, Date.UTC(NOW.getUTCFullYear(), NOW.getUTCMonth(), 1))
     out.push({
       mserp_tryaifixedcostlineentityid: `00012bec-0000-4000-8000-${pad(n, 12)}`,
       mserp_company: company,
       mserp_companyname: COMPANY_NAMES[company.toUpperCase()] ?? company.toUpperCase(),
       mserp_mainaccountid: accs[0],
-      mserp_voucher: `${company.toUpperCase()}-${pad(110000 + n, 6)}`,
+      mserp_voucher: recordNo.voucher(110000 + n),
       mserp_transactiontext: text,
       mserp_documentdate: isoAt(doc),
       mserp_accountingdate: isoAt(doc),
-      mserp_vouchercreateddatetime: isoAt(doc + DAY + 10 * 3600000),
+      mserp_vouchercreateddatetime: isoAt(Math.min(TODAY, doc + DAY) + 10 * 3600000),
       mserp_vouchercreatedby: "pelin.kocabas",
       mserp_costcenter: center,
       mserp_partyname: party,
-      mserp_partycode: `SU${pad(300 + n % 50, 4)}`,
+      mserp_partycode: recordNo.supplier(300 + (n % 50)),
       mserp_reportingcurrencyamount: amount,
       mserp_generaljournalentry_bigint: journal,
     })
+  }
+  return out
+}
+
+/** Varsayılan dört kategorinin dışındaki fişler (yalnız "Hepsini göster" ile görünür). */
+function moreFixedCostLines(startAt) {
+  const r = rng(40417)
+  const span = (a, b) => a + (b - a) * r()
+  const out = []
+  let n = startAt
+  const months = [...fyMonths(FY_START - 1), ...fyMonths(FY_START)].filter((x) => x.key <= CURRENT_KEY)
+  const emit = (company, center, weight, subsidiary) => {
+    for (const { y, m } of months) {
+      for (const [cat, info] of Object.entries(MORE_ITEMS)) {
+        const accs = accountsFor(cat, subsidiary)
+        for (let k = 0; k < info.count; k++) {
+          // Bu giderler ayın son günlerinde kaydedilir; içinde bulunulan ayda yalnız ilk günlerdekiler var.
+          const last = new Date(Date.UTC(y, m, 0)).getUTCDate()
+          const day = Math.floor(span(1, last + 1))
+          const doc = Date.UTC(y, m - 1, day)
+          if (doc > TODAY) continue
+          n++
+          out.push({
+            mserp_tryaifixedcostlineentityid: `00012bec-0000-4000-8000-${pad(n, 12)}`,
+            mserp_company: company,
+            mserp_companyname: COMPANY_NAMES[company.toUpperCase()] ?? company.toUpperCase(),
+            mserp_mainaccountid: accs[Math.floor(r() * accs.length)],
+            mserp_voucher: recordNo.voucher(110000 + n),
+            mserp_transactiontext: `${info.texts[Math.floor(r() * info.texts.length)]} · ${monthName(y, m)}`,
+            mserp_documentdate: isoAt(doc),
+            mserp_accountingdate: isoAt(doc),
+            mserp_vouchercreateddatetime: isoAt(Math.min(TODAY, doc + DAY) + 10 * 3600000),
+            mserp_vouchercreatedby: CREATORS[Math.floor(r() * CREATORS.length)],
+            mserp_costcenter: center,
+            mserp_partyname: info.parties[Math.floor(r() * info.parties.length)],
+            mserp_partycode: recordNo.supplier(300 + Math.floor(r() * 80)),
+            mserp_reportingcurrencyamount: round((info.base * weight * span(0.88, 1.12)) / info.count),
+            mserp_generaljournalentry_bigint: 510000 + n * 3,
+          })
+        }
+      }
+    }
+  }
+  for (const ledger of LEDGERS) emit(...ledger)
+  return out
+}
+
+/** O kategorilerin aylık bütçesi (planı yok). */
+function moreBudgets(startAt) {
+  const r = rng(40418)
+  const out = []
+  let b = startAt
+  const centers = LEDGERS.map(([, center, w]) => [center, w])
+  for (const fy of [FY_START - 1, FY_START]) {
+    for (const [center, w] of centers) {
+      for (const [cat, info] of Object.entries(MORE_ITEMS)) {
+        const monthly = round(info.base * w * (0.96 + 0.12 * r()))
+        for (const { y, m } of fyMonths(fy)) {
+          b++
+          out.push({
+            mserp_tryaimonthlybudgetplanningtableentityid: `00012b4a-0000-4000-8000-${pad(b, 12)}`,
+            mserp_trydataareaid: MAIN_AREA,
+            mserp_costcenter: center,
+            mserp_ledgercategory: cat,
+            mserp_fiscalperioddate: isoAt(Date.UTC(y, m - 1, 1)),
+            mserp_annualbudgetamount: monthly,
+            mserp_tryannualbudgetplanning_annualbudgetamount: round(monthly * 12),
+            mserp_tryannualbudgetplanning_fiscalperiod: `${fy}-${fy + 1}`,
+          })
+        }
+      }
+    }
   }
   return out
 }
@@ -169,7 +241,7 @@ function plansAndBudgets() {
   const budget = []
   let n = 0
   let b = 0
-  const centers = [...TRADE_CENTERS, ...ENERGY_CENTERS, ...SUB_COMPANIES.map(([, c, w]) => [c, w])]
+  const centers = LEDGERS.map(([, center, w]) => [center, w])
   for (const fy of [FY_START - 1, FY_START]) {
     const months = fyMonths(fy)
     for (const [center, w] of centers) {
@@ -180,7 +252,7 @@ function plansAndBudgets() {
           b++
           budget.push({
             mserp_tryaimonthlybudgetplanningtableentityid: `00012b4a-0000-4000-8000-${pad(b, 12)}`,
-            mserp_trydataareaid: "dtrk",
+            mserp_trydataareaid: MAIN_AREA,
             mserp_costcenter: center,
             mserp_ledgercategory: cat,
             mserp_fiscalperioddate: isoAt(Date.UTC(y, m - 1, 1)),
@@ -196,7 +268,7 @@ function plansAndBudgets() {
             const day = key === CURRENT_KEY ? Math.min(28, NOW.getUTCDate() + 1) : 5 + Math.floor(R() * 20)
             planned.push({
               mserp_tryaifixedcostprojectentityid: `00012b4c-0000-4000-8000-${pad(n, 12)}`,
-              mserp_trydataareaid: "dtrk",
+              mserp_trydataareaid: MAIN_AREA,
               mserp_costcenter: center,
               mserp_ledgercategory: cat,
               mserp_fiscalperioddate: isoAt(Date.UTC(y, m - 1, day)),
@@ -212,32 +284,25 @@ function plansAndBudgets() {
 }
 
 /* ── Yönetim P&L'i ── */
-const PNL_SEGMENTS = [
-  ["Iraq Wheat", ["Iraq Wheat"], 1.0],
-  ["Iraq (Excl. Wheat)", ["Iraq"], 0.9],
-  ["Iran", ["Iran"], 1.0],
-  ["Djibouti", ["Djibouti"], 0.45],
-  ["Eritrea", ["Eritrea"], 0.35],
-  ["Ghana", ["Ghana"], 0.4],
-  ["Nigeria", ["Nigeria"], 0.55],
-  ["Venezuela", ["Central America"], 0.5],
-  ["Papertrade", [], 0.15],
-  ["CBOT Hedge Desk", [], 0.12],
-  ["Trading Co.", ["International", "Wheat", "East Africa"], 0.6],
-  ["International HQ", [], 0],
-  ["Emerging Markets HQ", [], 0],
-]
-const GROUP_CHILDREN = ["Ghana", "Eritrea", "Djibouti", "CBOT Hedge Desk", "Papertrade", "Trading Co."]
+/** Metinden 32 bit tohum. Math.imul şart: düz çarpım 2^53'ü aşınca son karakterler (ay) kayboluyor. */
+const seedOf = (text) => {
+  let h = 7
+  for (const c of text) h = (Math.imul(h, 31) + c.charCodeAt(0)) | 0
+  return h >>> 0
+}
+
+/** Segmentin ton başına bedeli: bütçesi olmayan masalar ortalama bir ham maddeyle hesaplanır. */
+const PRICE = Object.fromEntries(PNL_SEGMENTS.map(([seg, erp]) => [seg, BUDGET_SEGMENTS[erp[0]]?.[1] ?? 230]))
 
 function segmentMonth(seg, weight, key, kind) {
-  const r = rng(`${seg}|${key}|${kind}`.split("").reduce((s, c) => s * 31 + c.charCodeAt(0), 7) >>> 0)
+  const r = rng(seedOf(`${seg}|${key}|${kind}`))
   const hq = weight === 0
-  const qty = hq ? 0 : Math.round(weight * 24000 * (0.7 + 0.6 * r()))
-  const price = 255 + 80 * r()
+  const qty = hq ? 0 : Math.round(weight * 9000 * (0.7 + 0.6 * r()))
+  const price = PRICE[seg] * (0.94 + 0.12 * r())
   const revenue = hq ? 0 : round(qty * price)
-  const pl = hq ? 0 : round(revenue * (0.035 + 0.025 * r()) * (kind === "budget" ? 1.08 : 1))
-  const fix = -round((hq ? 140000 : 40000 * weight + 12000) * (0.85 + 0.3 * r()))
-  const ebitda = round(pl + fix + (hq ? 0 : 20000 * r()))
+  const pl = hq ? 0 : round(revenue * (0.042 + 0.028 * r()) * (kind === "budget" ? 1.08 : 1))
+  const fix = -round((hq ? 98000 : 25000 * weight + 8000) * (0.85 + 0.3 * r()))
+  const ebitda = round(pl + fix + (hq ? 0 : 10000 * r()))
   const net = round(ebitda - round(revenue * 0.004))
   return { qty, revenue, pl, fix, ebitda, net }
 }
@@ -258,7 +323,7 @@ function pnlMonths() {
       tyro_sortorder: 0,
       tyro_hassegments: false,
       tyro_hasbudget: true,
-      tyro_segmentgroups: JSON.stringify([{ parent: "Trading Co.", children: GROUP_CHILDREN }]),
+      tyro_segmentgroups: JSON.stringify([{ parent: GROUP_SEGMENT, children: GROUP_CHILDREN }]),
       tyro_volumeton: null,
       tyro_revenueusd: null,
       tyro_plusd: null,
@@ -299,6 +364,7 @@ function pnlMonths() {
   return out
 }
 
+const GROUP_NODE = `${GROUP_SEGMENT}#group`
 const LINES = [
   "volume", "netRevenue", "cogs", "grossProfit", "variableCosts", "contributionMargin", "totalFixed",
   "fixedExpenses", "emReflections", "holdingReflections", "depr", "ebit", "depreciationPlus", "ebitda",
@@ -307,7 +373,7 @@ const LINES = [
 
 function statementValues(seg, w, key, budget) {
   const v = segmentMonth(seg, w, key, budget ? "budget" : "realized")
-  const r = rng((key + seg).length * 7919 + (budget ? 13 : 0))
+  const r = rng(seedOf(`${seg}|${key}|${budget ? "budget" : "realized"}|lines`))
   const volume = v.qty
   const netRevenue = v.revenue
   const grossProfit = round(netRevenue * (0.06 + 0.04 * r()))
@@ -323,8 +389,8 @@ function statementValues(seg, w, key, budget) {
   const depreciationPlus = round(-depr * 6)
   const ebitda = round(ebit + depreciationPlus)
   const financeIncome = -round(netRevenue * 0.012)
-  const fxGain = budget ? 0 : round((r() - 0.5) * 60000)
-  const otherIncome = budget ? 0 : round(r() * 40000)
+  const fxGain = budget ? 0 : round((r() - 0.5) * 24000)
+  const otherIncome = budget ? 0 : round(r() * 15000)
   const ebt = round(ebit + financeIncome + fxGain + otherIncome)
   return { volume, netRevenue, cogs, grossProfit, variableCosts, contributionMargin, totalFixed, fixedExpenses, emReflections, holdingReflections, depr, ebit, depreciationPlus, ebitda, financeIncome, fxGain, otherIncome, ebt }
 }
@@ -360,7 +426,7 @@ function statementLines() {
         budgetfy: acc(months.map((x) => x.key), true),
       }
     }
-    const segs = [["EM Total", null, false, null], ...PNL_SEGMENTS.map(([s, , w]) => [s, w, false, GROUP_CHILDREN.includes(s) ? "Trading Co.#group" : null]), ["Trading Co.#group", null, true, null]]
+    const segs = [["EM Total", null, false, null], ...PNL_SEGMENTS.map(([s, , w]) => [s, w, false, GROUP_CHILDREN.includes(s) ? GROUP_NODE : null]), [GROUP_NODE, null, true, null]]
     const totals = {}
     PNL_SEGMENTS.forEach(([s, , w]) => (totals[s] = seriesFor(s, w)))
     const sumOf = (names) => {
@@ -369,7 +435,7 @@ function statementLines() {
     }
     segs.forEach(([segId, , isGroup, parent], si) => {
       const vals = segId === "EM Total" ? sumOf(PNL_SEGMENTS.map((x) => x[0])) : isGroup ? sumOf(GROUP_CHILDREN) : totals[segId]
-      const name = isGroup ? "Trading Co." : segId
+      const name = isGroup ? GROUP_SEGMENT : segId
       LINES.forEach((line, li) => {
         n++
         out.push({
@@ -402,11 +468,14 @@ let world = null
 export function buildFinance() {
   world ??= (() => {
     const { planned, budget } = plansAndBudgets()
+    const lines = fixedCostLines(budget)
     return {
-      mserp_tryaifixedcostlineentities: fixedCostLines(),
+      mserp_tryaifixedcostlineentities: [...lines, ...moreFixedCostLines(20000)],
       mserp_tryaifixedcostprojectentities: planned,
-      mserp_tryaimonthlybudgetplanningtableentities: budget,
+      mserp_tryaimonthlybudgetplanningtableentities: [...budget, ...moreBudgets(budget.length)],
       mserp_generaljournalaccountentrybientities: [],
+      // Fiş başlıkları yalnız ikinci defter katmanı sorulurken okunur; demoda bütün fişler ana defterde.
+      mserp_generaljournalentrybientities: [],
       tyro_tradepnlmonths: pnlMonths(),
       tyro_tradepnlstatementlines: statementLines(),
     }
@@ -416,11 +485,11 @@ export function buildFinance() {
 
 /* ── Power BI özetlerinin sahte karşılıkları (/api/trade/emBi*) ── */
 function voyageEconomics() {
-  const { voyages } = tradeWorld()
-  return voyages.map(({ meta: m }) => {
+  const { leaves } = tradeWorld()
+  return leaves.map(({ meta: m }) => {
     const key = new Date(m.exec).toISOString().slice(0, 7)
     const revenue = m.qtyT * m.cfr
-    const expected = revenue - m.qtyT * m.fob - (m.term === "FOB" ? 0 : m.qtyT * m.freight) - m.qtyT * 4.2
+    const expected = revenue - m.qtyT * m.fob - (m.term === "FOB" ? 0 : m.qtyT * m.freight) - m.qtyT * (1.5 + m.fob * 0.01)
     const realized = m.dischEnd < TODAY
     return { m, key, revenue, expected, realized, realPL: expected * (0.92 + 0.14 * R()) }
   })
@@ -429,22 +498,35 @@ function voyageEconomics() {
 export function emBiRealized(fyRaw) {
   const fy = Number(fyRaw) || FY_START
   const econ = voyageEconomics()
-  const months = fyMonths(fy).map(({ key }) => {
-    const here = econ.filter((e) => e.key === key)
-    const sum = (f) => round(here.reduce((a, e) => a + f(e), 0))
-    const budgetRow = buildFinance().tyro_tradepnlmonths.find((r) => r.tyro_name === `budget|${fyLabel(fy)}|${key}|*`)
-    return {
-      monthKey: key,
-      projQtyTons: sum((e) => e.m.qtyT),
-      projRevenueUsd: sum((e) => e.revenue),
-      projPLUsd: sum((e) => e.expected),
-      budgetUsd: round((budgetRow?.tyro_netplusd ?? 0) * 0.6),
-      realQtyTons: sum((e) => (e.realized ? e.m.qtyT : 0)),
-      realRevenueUsd: sum((e) => (e.realized ? e.revenue : 0)),
-      realPLUsd: sum((e) => (e.realized ? e.realPL : 0)),
+  const segmentNames = [...new Set(econ.map((e) => e.m.segment))].sort()
+  const months = []
+  const segments = []
+  for (const { key } of fyMonths(fy)) {
+    const all = econ.filter((e) => e.key === key)
+    const figures = (here) => {
+      const sum = (f) => round(here.reduce((a, e) => a + f(e), 0))
+      return {
+        monthKey: key,
+        projQtyTons: sum((e) => e.m.qtyT),
+        projRevenueUsd: sum((e) => e.revenue),
+        projPLUsd: sum((e) => e.expected),
+        realQtyTons: sum((e) => (e.realized ? e.m.qtyT : 0)),
+        realRevenueUsd: sum((e) => (e.realized ? e.revenue : 0)),
+        realPLUsd: sum((e) => (e.realized ? e.realPL : 0)),
+      }
     }
-  })
-  return { fy, months, etlDate: new Date(TODAY - 6 * 3600000).toISOString(), fetchedAt: new Date().toISOString() }
+    const budgetRow = buildFinance().tyro_tradepnlmonths.find((r) => r.tyro_name === `budget|${fyLabel(fy)}|${key}|*`)
+    const budgetUsd = round(budgetRow?.tyro_netplusd ?? 0)
+    months.push({ ...figures(all), budgetUsd })
+    // Segment kırılımı: ayın bütçesi segmentlere sabit payla bölünür, toplamı ayın satırına eşittir
+    let left = budgetUsd
+    segmentNames.forEach((segment, i) => {
+      const share = i === segmentNames.length - 1 ? left : round(budgetUsd / segmentNames.length)
+      left = round(left - share)
+      segments.push({ segment, ...figures(all.filter((e) => e.m.segment === segment)), budgetUsd: share })
+    })
+  }
+  return { fy, months, segments, etlDate: new Date(TODAY - 6 * 3600000).toISOString(), fetchedAt: new Date().toISOString() }
 }
 
 export function emBiMonthDetail(month) {
@@ -470,14 +552,50 @@ export function emBiMonthDetail(month) {
 }
 
 export function fabricShipPlan() {
-  const { voyages } = tradeWorld()
+  const { leaves } = tradeWorld()
   return {
-    rows: voyages.map(({ row }) => {
-      const out = {}
-      for (const [k, v] of Object.entries(row)) if (!k.includes("@OData")) out[k] = v
-      return out
-    }),
+    // Durum etiketleri de gider: onlarsız her sefer "To be nominated" görünür.
+    rows: leaves.map(({ row }) => ({ ...row })),
     etlDate: new Date(TODAY - 4 * 3600000).toISOString(),
     fetchedAt: new Date().toISOString(),
   }
+}
+
+/** Demuraj ve detention faturaları (Power BI kaynağı): gerçekleşen giderlerden, fiş × proje. */
+export function fabricExposure() {
+  const { leaves, realized } = tradeWorld()
+  const line = (r) => ({
+    projectNo: r.mserp_projid,
+    expenseNum: r.mserp_expensenum,
+    documentNum: r.mserp_documentnum,
+    usd: r.mserp_projamountcur,
+    lines: 1,
+    date: r.mserp_transdate,
+  })
+  const demurrage = realized.filter((r) => /demur/i.test(r.mserp_description)).map(line)
+  const detention = leaves.flatMap(({ row, meta: m }, i) => {
+    const usd = Number(/Detention (\d+) USD/.exec(row.mserp_trydischargedemurragedesc ?? "")?.[1])
+    if (!usd) return []
+    return [{
+      projectNo: m.projid,
+      expenseNum: recordNo.expense(13000 + i),
+      documentNum: recordNo.document(860000 + i * 3),
+      usd,
+      lines: 1,
+      date: isoAt(Math.min(TODAY, m.dischEnd + 12 * DAY)),
+    }]
+  })
+  return { demurrage, detention, etlDate: new Date(TODAY - 4 * 3600000).toISOString(), fetchedAt: new Date().toISOString() }
+}
+
+/** Günlük kurlar (para birimi → tarih → USD çarpanı): kur tablosunun sunucudan okunan hâli. */
+export function liveFxRates() {
+  const direct = Object.fromEntries(Object.entries(FX_DIRECT).map(([code, id]) => [id, code]))
+  const rates = {}
+  for (const r of buildTrade().mserp_exchangeratebientities) {
+    const pair = r.mserp_exchangeratecurrencypair
+    const raw = r.mserp_exchangerate
+    ;(rates[direct[pair] ?? "TRY"] ??= {})[r.mserp_validfrom.slice(0, 10)] = direct[pair] ? raw / 100 : 100 / raw
+  }
+  return { rates }
 }

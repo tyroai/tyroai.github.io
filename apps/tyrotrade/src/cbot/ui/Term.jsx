@@ -1,10 +1,6 @@
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { useLocale } from "@/hooks/useLocale"
 
-/**
- * Terim ipucu: jargonu satır içinde açıklar (HIG: yardım etiketi kısa, fiille/özetle, ≤ 75 karakter
- * hedefi; burada terim açıklaması biraz daha uzun olabilir). Açıklama `cbot.term.<id>` anahtarından gelir.
- */
 export function Term({ id, children }) {
   const { t } = useLocale()
   const text = t(`cbot.term.${id}`, "")

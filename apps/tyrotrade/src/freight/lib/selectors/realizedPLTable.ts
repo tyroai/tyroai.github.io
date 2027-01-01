@@ -13,22 +13,6 @@ import {
 import type { RealizedByMonthMap } from "@/freight/lib/dataverse/realizedByMonth";
 import { fyMonthLabel } from "@/freight/lib/monthLabel";
 
-/**
- * "Live Realized × Projected P&L" table — the E.M Bakış BI replica.
- *
- * One row per financial-year month (Jul→Jun); projects bucket on their
- * operation/execution month (same key as the chart). Columns:
- *   Projected = tahmini  · Live Realized = gerçekleşen
- *   - Quantity  : projected = project-line tons · realized = invoiced tons
- *   - Revenue   : projected = est. sales (FX USD) · realized = salesActualUsd
- *   - P&L       : sales − purchase − expense (est vs realized)
- *   - Budget    : segment×month budgeted net P&L (distinct segments,
- *                 counted once) — shared by every month row
- *   - P&L→Budget%: realized P&L ÷ budget
- *
- * Realized P&L needs the expense rollup; until it covers the set
- * (`hasRealizedCoverage`) realized columns read 0.
- */
 
 const KNOWN = new Set(["USD", "EUR", "TRY", "RUB", "GBP"]);
 
@@ -41,16 +25,12 @@ export interface ProjectMetrics {
   realPLUsd: number;
 }
 
-/** Per-project projected + realized figures — shared by the month
- *  rollup and the drill-down detail so they always reconcile. */
 export function computeProjectMetrics(
   p: Project,
   realizedExpenseByProject: Map<string, number>
 ): ProjectMetrics {
   const pl = selectProjectPL(p);
   const cur = (pl.currency ?? "USD").toUpperCase();
-  // Kur SÖZLEŞME tarihine demirli (bkz. selectFxDate); aşağıdaki dönem
-  // kovalaması operasyon periyodunda kalıyor.
   const fxDate = selectFxDate(p);
   const toUsd = (v: number) => (KNOWN.has(cur) ? toUsdAtDate(v, cur, fxDate) : v);
 
@@ -61,12 +41,6 @@ export function computeProjectMetrics(
       ? projRevenueUsd - estPurchaseUsd - pl.expenseTotal
       : 0;
 
-  // A project counts as "realized" ONLY when BOTH sides actually posted —
-  // realized sales AND realized purchase. A half-done voyage (e.g. bought
-  // but not yet sold — PRJ000002646: purchase 20M, sales 0) would otherwise
-  // show a phantom −20M realized loss and drag the month/segment. When one
-  // side is missing, every realized figure reads 0 (the projected side is
-  // unaffected — it's still a valid forecast row).
   const rawRealRevenue = p.salesActualUsd ?? 0;
   const rawRealPurchase = p.purchaseActualUsd ?? 0;
   const hasBothRealizedSides = rawRealRevenue > 0 && rawRealPurchase > 0;
@@ -89,9 +63,7 @@ export function computeProjectMetrics(
 }
 
 export interface RealizedPLMonthRow {
-  /** "YYYY-MM" or "TOTAL" for the footer. */
   monthKey: string;
-  /** "Tem-25" style label, or the localized "Toplam". */
   monthLabel: string;
   projQtyTons: number;
   projRevenueUsd: number;
@@ -102,7 +74,6 @@ export interface RealizedPLMonthRow {
   realPLUsd: number;
   plToBudgetPct: number | null;
   isFuture: boolean;
-  /** Projects bucketed into this month (for the drill-down). */
   projectCount: number;
 }
 
@@ -115,9 +86,6 @@ function monthKeyOf(d: Date): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
 }
 
-/** Segments the budget should be summed over: the explicit segment
- *  filter when the user set one, otherwise every segment the budget
- *  entity knows about except the subtotal rows in `BUDGET_EXCLUDED_SEGMENTS`. */
 export function budgetScopeSegments(
   budgetMap: Map<string, Map<string, number>>,
   scopeSegments?: Set<string>
@@ -133,27 +101,10 @@ export function buildRealizedPLTable(
   now: Date = new Date(),
   fy: FinancialYear = getFinancialYear(now),
   totalLabel = "Toplam",
-  /** Explicit segment selection from the page filter. When non-empty the
-   *  budget sums only these segments; when empty it sums the FULL budget
-   *  segment set (all Emerging-Markets segments). */
   scopeSegments?: Set<string>,
-  /** Optional per-project × month realised (revenue/qty/purchase by
-   *  INVOICE date). When present, the realised columns bucket by invoice
-   *  month (the Power BI "Live Realized" axis) instead of the project's
-   *  single execution month; realised expense is allocated across a
-   *  project's revenue months proportional to that month's revenue.
-   *  Absent (not yet fetched) → legacy execution-month bucketing. */
   realizedByMonth?: RealizedByMonthMap
 ): RealizedPLTableData {
   const nowKey = monthKeyOf(now);
-  // "Project Budget" is a segment × month planned figure that exists
-  // INDEPENDENTLY of whether a project runs that month/trader — exactly
-  // like Power BI (which shows e.g. CBOT Hedge's 225,294 budget with zero
-  // P&L / no project). So the budget scope is the segment DIMENSION, NOT
-  // the filtered projects' segments: an explicit segment filter narrows
-  // it, otherwise ALL budget segments are summed. (Tying it to project
-  // segments dropped project-less segments like CBOT Hedge → 6,038,904
-  // instead of the true 6,264,198.)
   const segments = budgetScopeSegments(budgetMap, scopeSegments);
 
   const rows: RealizedPLMonthRow[] = [];
@@ -178,11 +129,7 @@ export function buildRealizedPLTable(
     });
   }
 
-  // When true, realised columns bucket by invoice month from the map;
-  // projected always buckets by the project's execution month.
   const useMonthly = !!realizedByMonth && realizedByMonth.size > 0;
-  // Distinct projects touching each month row (projected OR realised) —
-  // drives the drill-down badge count.
   const rowProjects: Set<string>[] = rows.map(() => new Set<string>());
 
   for (const p of projects) {
@@ -192,7 +139,6 @@ export function buildRealizedPLTable(
       : indexByKey.get(monthKeyOf(exec));
     const m = computeProjectMetrics(p, realizedExpenseByProject);
 
-    // ── Projected (always by execution month) ──
     if (execIdx !== undefined) {
       const row = rows[execIdx];
       row.projQtyTons += m.projQtyTons;
@@ -201,9 +147,6 @@ export function buildRealizedPLTable(
       rowProjects[execIdx].add(p.projectNo);
     }
 
-    // ── Realised ──
-    // Same both-sides gate as computeProjectMetrics: skip realised entirely
-    // for half-done voyages (realized sales OR purchase missing, e.g. 2646).
     const hasBothRealizedSides =
       (p.salesActualUsd ?? 0) > 0 && (p.purchaseActualUsd ?? 0) > 0;
     if (useMonthly && hasBothRealizedSides) {
@@ -212,19 +155,11 @@ export function buildRealizedPLTable(
       const totalRev = byMonth
         ? [...byMonth.values()].reduce((s, e) => s + e.revenueUsd, 0)
         : 0;
-      // Only allocate expense when the project has invoiced revenue in this
-      // view to anchor it (totalRev > 0). A project with realised expense
-      // but NO captured invoice revenue (e.g. 2106 — item-8 sale filtered
-      // out, so byMonth is empty) is NOT dumped anywhere — that phantom
-      // "-1,566,400 with Qty 0 / Revenue 0" was dragging the invoice-date
-      // month. No revenue anchor → no expense in the invoice-date view.
       if (byMonth && byMonth.size > 0 && totalRev > 0) {
         for (const [mk, e] of byMonth) {
           const idx = indexByKey.get(mk);
-          if (idx === undefined) continue; // invoice month outside this FY
+          if (idx === undefined) continue;
           const row = rows[idx];
-          // Allocate the project's realised expense across its revenue
-          // months proportional to each month's revenue share.
           const expAlloc = expenseTotal * (e.revenueUsd / totalRev);
           row.realQtyTons += e.qtyTons;
           row.realRevenueUsd += e.revenueUsd;
@@ -233,7 +168,6 @@ export function buildRealizedPLTable(
         }
       }
     } else if (execIdx !== undefined) {
-      // Legacy: whole-project realised in the execution month.
       const row = rows[execIdx];
       row.realQtyTons += m.realQtyTons;
       row.realRevenueUsd += m.realRevenueUsd;
@@ -276,7 +210,6 @@ function sum(rows: RealizedPLMonthRow[], key: keyof RealizedPLMonthRow): number 
   return s;
 }
 
-/* ─────────── Drill-down detail (one month) ─────────── */
 
 export interface RealizedPLProjectRow {
   projectNo: string;
@@ -286,8 +219,6 @@ export interface RealizedPLProjectRow {
   qtyTons: number;
   revenueUsd: number;
   plUsd: number;
-  /** Projected rows carry the month budget; realized rows mirror P&L
-   *  (matches the Power BI "Budget" measure on each side). */
   budgetUsd: number;
 }
 
@@ -299,12 +230,6 @@ export interface RealizedPLMonthDetail {
   realized: RealizedPLProjectRow[];
 }
 
-/**
- * Build the two per-project tables for a single month's drill-down.
- * `monthBudgetUsd` is the shared month budget (segment-level); each
- * projected row repeats it (BI behaviour), each realized row shows its
- * own realized P&L in the "Budget" slot.
- */
 export function buildMonthDetail(
   projects: Project[],
   monthKey: string,
@@ -312,21 +237,13 @@ export function buildMonthDetail(
   realizedExpenseByProject: Map<string, number>,
   budgetMap: Map<string, Map<string, number>>,
   scopeSegments?: Set<string>,
-  /** Same map as `buildRealizedPLTable`. When present, the realised
-   *  table lists projects INVOICED in this month (with that month's
-   *  revenue/qty/purchase + revenue-share-allocated expense) instead of
-   *  the projects whose execution month falls here. */
   realizedByMonth?: RealizedByMonthMap
 ): RealizedPLMonthDetail {
-  // Projected side: projects whose EXECUTION month is the clicked month.
   const inMonth = projects.filter((p) => {
     const exec = new Date(selectExecutionDate(p));
     return !Number.isNaN(exec.getTime()) && monthKeyOf(exec) === monthKey;
   });
 
-  // Budget MUST equal the clicked table row's "Project Budget" — same
-  // segment scope as buildRealizedPLTable (all budget segments, or the
-  // explicit segment filter). Jul-25 = 6,264,198.
   const monthBudgetUsd = budgetForMonth(
     budgetMap,
     budgetScopeSegments(budgetMap, scopeSegments),
@@ -356,14 +273,11 @@ export function buildMonthDetail(
 
   const realized: RealizedPLProjectRow[] = [];
   if (useMonthly) {
-    // Projects with realised invoices in this month → one row each with
-    // that month's slice (revenue/qty/purchase) and its share of expense.
     for (const [projectNo, byMonth] of realizedByMonth!) {
       const e = byMonth.get(monthKey);
       if (!e) continue;
       const p = byNo.get(projectNo);
-      if (!p) continue; // out of the current filtered set
-      // Both-sides gate — skip half-done voyages (2646: purchase only).
+      if (!p) continue;
       if (!((p.salesActualUsd ?? 0) > 0 && (p.purchaseActualUsd ?? 0) > 0))
         continue;
       const totalRev = [...byMonth.values()].reduce(
@@ -396,10 +310,8 @@ export function buildMonthDetail(
     }
   }
 
-  // Biggest projected P&L first.
   projected.sort((a, b) => b.plUsd - a.plUsd);
   if (!useMonthly) {
-    // Legacy: mirror the projected ordering onto the realised list.
     const order = new Map(projected.map((r, i) => [r.projectNo, i]));
     realized.sort(
       (a, b) => (order.get(a.projectNo) ?? 0) - (order.get(b.projectNo) ?? 0)
@@ -409,9 +321,7 @@ export function buildMonthDetail(
   return { monthKey, monthLabel, monthBudgetUsd, projected, realized };
 }
 
-/** Bir ayın SEGMENT kırılımı — proje satırlarından gruplanır. */
 export interface RealizedPLSegmentRow {
-  /** Projenin segmenti; boş olanlar tek bir kovada toplanır (`""`). */
   segment: string;
   projQtyTons: number;
   projRevenueUsd: number;
@@ -419,32 +329,9 @@ export interface RealizedPLSegmentRow {
   realQtyTons: number;
   realRevenueUsd: number;
   realPLUsd: number;
-  /** Bu segmentte ayın kaç AYRI projesi var (iki listenin birleşimi). */
   projectCount: number;
 }
 
-/**
- * Ayın proje satırlarını SEGMENTE göre toplar.
- *
- * NEDEN VAR: 2026-09-22'de aylık P&L tablosunun birincil kaynağı Power BI
- * aktarımından CANLI ERP'ye çevrildi (bkz. `DashboardPage`'deki
- * `USE_POWERBI_TABLE`). Aktarımın detay panelinde hazır bir segment matrisi
- * vardı (`PowerBIPLDetailSheet`); canlı tarafta o tablo YOKTU, yani geçiş
- * tek başına yapılsa ekranda bugün OKUNABİLEN bir kırılım sessizce
- * kaybolurdu. Veri zaten elde: her proje satırı kendi `segment`ini taşıyor.
- *
- * ⚠️ **BÜTÇE SEGMENTE TOPLANMAZ — ÖLÇÜLMÜŞ TUZAK.** `RealizedPLProjectRow`
- * içindeki `budgetUsd` projeye AİT DEĞİL: tahmini satırlarda AYIN TAMAMININ
- * bütçesi her projede tekrar ediyor (gerçekleşen satırlarda ise P&L'i
- * aynalıyor — bkz. o alanın kendi yorumu). Σ almak ayın bütçesini proje
- * sayısıyla ÇARPARDI, yani 6 projeli bir segmentte bütçe 6 katı çıkardı.
- * Bu yüzden segment satırında bütçe kolonu HİÇ YOK; bütçe ayın kendi
- * rakamıdır ve panelin özet şeridinde bir kez yazılır.
- *
- * ⚠️ Segment ADI ÇEVRİLMEZ (ERP'nin yazımı) ve boş segment kendi kovasında
- * kalır — gizlemek, o ayın gerçek bir projesini kırılımdan sessizce
- * düşürmek olurdu ve segment toplamları ayın satırını tutmazdı.
- */
 export function groupMonthDetailBySegment(
   detail: RealizedPLMonthDetail
 ): RealizedPLSegmentRow[] {
@@ -485,8 +372,6 @@ export function groupMonthDetailBySegment(
 
   return [...acc.values()]
     .map(({ nos, ...row }) => ({ ...row, projectCount: nos.size }))
-    // Gerçekleşen P&L büyükten küçüğe; gerçekleşeni olmayan segmentler
-    // tahminiyle sıralanır (ikisi de 0 ise ada göre, sıra kararlı kalsın).
     .sort(
       (a, b) =>
         b.realPLUsd - a.realPLUsd ||

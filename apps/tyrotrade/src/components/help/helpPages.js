@@ -12,15 +12,6 @@ import Search01Icon from "@hugeicons/core-free-icons/Search01Icon"
 import Shield01Icon from "@hugeicons/core-free-icons/Shield01Icon"
 import SquareLock02Icon from "@hugeicons/core-free-icons/SquareLock02Icon"
 
-/**
- * Yardım içeriği (VERİ): sayfalar sidebar'daki gruplamayla aynı sırada (operasyon · çalışma alanı ·
- * hesabım · yönetim). `to` + `routeId` olan sayfa bir BAĞLANTIDIR ve yetkiye göre gizlenir
- * (`canOpenRoute`, sidebar / arama / komut paletinin çağırdığı aynı kapı); `to`su olup `routeId`si
- * olmayan Profilim sekmeleri herkese açık. `to`suz sayfa bir davranışı anlatır.
- * Metin anahtarları: `titleKey` (ekran adı, menüdekiyle aynı), `help.guides.<id>.{body,keys}`.
- * `faq`: sözlükteki `help.faq.qN` numaraları; numara KALICI (derin bağlantı), `to` varsa sorunun
- * "Sayfayı aç" bağlantısı sorunun durduğu yerden değil o yere gider.
- */
 export const PAGES = [
   { id: "vessels", icon: CompassIcon, titleKey: "nav.vessels", to: "/vessels", routeId: "vessels", faq: [{ n: 1, to: "/data" }] },
   { id: "em", icon: Analytics01Icon, titleKey: "nav.emOverview", to: "/em-overview", routeId: "em-overview", faq: [] },

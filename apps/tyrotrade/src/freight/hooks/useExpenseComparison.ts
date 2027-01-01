@@ -4,36 +4,23 @@ import { SHARED_EXPENSE_CODES, realizedGroup } from "@/freight/lib/expenseGroupi
 import { useExpenseNames } from "@/freight/hooks/useExpenseNames";
 import type { Project } from "@/freight/lib/dataverse/entities";
 
-/** One underlying expense-line record behind a realized aggregate —
- *  surfaced when the user expands a realized item. */
 export interface RealizedRecord {
-  /** masraf no — `mserp_expensenum`. */
   expenseNum: string;
-  /** signed USD contribution (`mserp_amountcur_usd`). */
   usd: number;
-  /** native line amount (`mserp_amountcur`). */
   nativeAmount: number;
-  /** line currency (from the joined header). */
   currency: string;
-  /** USD exchange rate at txn date (from the header). */
   rate: number;
-  /** `mserp_accounttype` (Vendor / Customer / General accounting / Bank). */
   accountType: number | null;
-  /** free-text line description. */
   description: string;
-  /** İşlem tarihi (`mserp_transdate`, masraf BAŞLIĞINDAN) — satırda tarih
-   *  alanı yok, bu yüzden hook başlıktan iliştiriyor. Girilmemişse null. */
   transDate: string | null;
 }
 
 export interface RealizedItem {
-  /** Grup kimliği: masraf kodu, ortak kodlarda kod + açıklama. */
   key: string;
   code: string;
   name: string;
   totalUsd: number;
   rowCount: number;
-  /** The individual line records that compose this aggregate. */
   records: RealizedRecord[];
 }
 
@@ -45,13 +32,7 @@ export interface EstimateItem {
   totalUsd: number;
 }
 
-/**
- * Gider karşılaştırmasının kalemleri: tahmini (projenin tahmini gider satırları, adlarıyla) ve
- * gerçekleşen (gider satırları masraf koduna göre gruplu, en büyük katkı önce). Sefer Takibi'ndeki
- * Gider Karşılaştırması çekmecesi ve tyroEnergy sefer dosyasının gider dökümü aynı kancayı okur.
- */
 export function useExpenseComparison(project: Project, realizedRows: Record<string, unknown>[]) {
-  // Realized: group per expenseId — kalem = masraf kategorisi.
   const realizedItems = React.useMemo<RealizedItem[]>(() => {
     const byCode = new Map<string, RealizedItem>();
     for (const r of realizedRows) {
@@ -94,17 +75,11 @@ export function useExpenseComparison(project: Project, realizedRows: Record<stri
       }
     }
     const items = [...byCode.values()];
-    // Largest contribution first — both at the item level and within each
-    // item's record list, so the biggest driver is always on top.
     for (const it of items)
       it.records.sort((a, b) => Math.abs(b.usd) - Math.abs(a.usd));
     return items.sort((a, b) => Math.abs(b.totalUsd) - Math.abs(a.totalUsd));
   }, [realizedRows]);
 
-  // Masraf kodunun ADI ayrı bir tabloda (`mserp_paxexpensesetupentities`).
-  // Gerçekleşen satırlar adı kendileriyle birlikte getiriyor; tahmini
-  // satırlar yalnızca kodu taşıyor, o yüzden burada aranıyor. Şirket
-  // PROJEDEN geliyor — tahmini gider satırında şirket alanı yok.
   const company = project.vesselPlan?.companyId ?? "";
   const estimateCodeList = React.useMemo(
     () => (project.costEstimateLines ?? []).map((l) => (l.code ?? "").trim()).filter(Boolean),
@@ -112,12 +87,9 @@ export function useExpenseComparison(project: Project, realizedRows: Record<stri
   );
   const namesVersion = useExpenseNames(company, estimateCodeList);
 
-  // Tahmini: composer'ın costEstimateLines'ı + gerçekleşenden ad devri.
   const estimateItems = React.useMemo<EstimateItem[]>(() => {
     const nameByCode = new Map<string, string>();
     for (const r of realizedItems) {
-      // Ortak kodun grubu bir AÇIKLAMA taşıyor, kodun adı değil — tahmini
-      // kaleme devredilmez.
       if (r.code !== "—" && r.name !== r.code && !SHARED_EXPENSE_CODES.has(r.code))
         nameByCode.set(r.code, r.name);
     }
@@ -128,10 +100,6 @@ export function useExpenseComparison(project: Project, realizedRows: Record<stri
         const ownName = (l.name ?? "").trim();
         const hasRealName =
           ownName.length > 0 && ownName !== code && ownName !== "Diğer";
-        // Sıra: kendi adı → gerçekleşenden devralınan ad → masraf kodu
-        // tablosundan aranan ad → çıplak kod. Kod en sonda kalır ama HİÇ
-        // kaldırılmaz: ad bulunamadığında kullanıcının elindeki tek
-        // tanımlayıcıyı da almak olurdu.
         const looked = expenseLabel(company, code);
         return {
           code,
@@ -144,7 +112,6 @@ export function useExpenseComparison(project: Project, realizedRows: Record<stri
         };
       })
       .sort((a, b) => b.totalUsd - a.totalUsd);
-    // `namesVersion`: arama bittiğinde etiketler yeniden hesaplansın.
   }, [project.costEstimateLines, realizedItems, company, namesVersion]);
 
   const estimateCodes = React.useMemo(

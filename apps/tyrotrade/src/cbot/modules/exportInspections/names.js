@@ -1,5 +1,3 @@
-// FGIS hedef adları 12 karakterde kesilmiş büyük harf kısaltmalardır; yalnız açık olanlar açılır,
-// gerisi başlık biçimine çevrilir. Belirsiz kısaltmalar (ör. "NEW GUINEA") olduğu gibi bırakılır.
 const FULL = {
   "KOREA REP": "South Korea",
   "DOMINICN REP": "Dominican Republic",

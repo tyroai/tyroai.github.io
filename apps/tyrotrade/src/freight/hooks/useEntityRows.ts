@@ -21,7 +21,6 @@ interface EntityRowsState<T> {
   rows: T[];
   totalCount?: number;
   fetchedAt: string | null;
-  /** Live-progress count while pagination is in flight. */
   loaded: number | null;
   isFetching: boolean;
   isError: boolean;
@@ -29,30 +28,13 @@ interface EntityRowsState<T> {
 }
 
 export interface UseEntityRowsReturn<T> extends EntityRowsState<T> {
-  /** Manually trigger a fresh fetch (walks all pages, persists to localStorage).
-   *  Accepts an optional `queryOverride` — used by the Veri Yönetimi bulk
-   *  refresh to pass a project-IDs `In` filter to child entities once the
-   *  project list is known. When omitted, falls back to the hook's `query`. */
   refetch: (queryOverride?: ODataQuery) => Promise<void>;
 }
 
-/**
- * Manual-trigger read hook for the Data Inspector.
- *
- * - Hydrates initial state from `localStorage` (instant render on revisit)
- * - **Does NOT auto-fetch** — user clicks "Verileri Güncelle" → `refetch()`
- * - On refetch: uses `client.listAll()` to walk all pages (no `$top` cap),
- *   then writes the result to `localStorage` (overwrites prior cache)
- * - Reports `loaded` count during pagination so UI can show progress
- *
- * Custom state instead of TanStack Query because we need (a) manual trigger,
- * (b) localStorage hydration, and (c) progress callbacks during pagination.
- */
 export function useEntityRows<T = Record<string, unknown>>({
   entitySet,
   query,
 }: UseEntityRowsArgs): UseEntityRowsReturn<T> {
-  // Hydrate from localStorage on mount (or when entity changes)
   const [state, setState] = React.useState<EntityRowsState<T>>(() => {
     const cached = readCache<T>(entitySet);
     return {
@@ -66,7 +48,6 @@ export function useEntityRows<T = Record<string, unknown>>({
     };
   });
 
-  // Re-hydrate when entitySet changes (different tab)
   const lastEntityRef = React.useRef(entitySet);
   React.useEffect(() => {
     if (lastEntityRef.current !== entitySet) {
@@ -84,13 +65,6 @@ export function useEntityRows<T = Record<string, unknown>>({
     }
   }, [entitySet]);
 
-  // Cross-cutting cache writes (e.g. the chunked refresh helpers in
-  // `refreshAll.ts` invoked from `RefreshAllButton`) bypass `refetch()`
-  // entirely — they `writeCache(...)` directly, then dispatch
-  // `tyro:cache-updated`. Listen for that event so this hook's state
-  // stays in sync without forcing every refresh path to call our own
-  // refetch. Only updates when NOT mid-fetch (so an in-flight call's
-  // own writeCache dispatch doesn't race with its setState).
   React.useEffect(() => {
     const handler = (e: Event) => {
       const detail = (e as CustomEvent<CacheUpdatedDetail>).detail;
@@ -98,7 +72,7 @@ export function useEntityRows<T = Record<string, unknown>>({
       const cached = readCache<T>(entitySet);
       if (!cached) return;
       setState((s) => {
-        if (s.isFetching) return s; // own refetch will set state
+        if (s.isFetching) return s;
         return {
           ...s,
           rows: cached.value,
@@ -159,7 +133,6 @@ export function useEntityRows<T = Record<string, unknown>>({
         error: err instanceof Error ? err : new Error(String(err)),
       }));
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [entitySet, JSON.stringify(query ?? {})]);
 
   return { ...state, refetch };

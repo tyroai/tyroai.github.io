@@ -1,11 +1,3 @@
-/**
- * Trade sayfalarının tasarımı: E.M Bakış, Sefer Takibi ve Sabit Giderler yeni tasarımı (tyroEnergy'de
- * kurulan) ya da eski Trade ekranını çizer. Seçim Profil › Görünüm'de; eski tasarım karşılaştırma
- * için açık kalır. Veri, hesap ve yetki iki tasarımda aynıdır.
- *
- * Varsayılan depoya YAZILMAZ: "seçmedim" ile "seçtim" ayrı kalır. Durum React'in dışında durur
- * (`useTradeDesign`).
- */
 const STORAGE_KEY = "tyrotrade-trade-design-v1"
 const EVENT = "tyrotrade:trade-design"
 
@@ -29,9 +21,7 @@ export function writeTradeDesign(id) {
   try {
     window.localStorage.setItem(STORAGE_KEY, VALID.has(id) ? id : DEFAULT_TRADE_DESIGN)
   } catch {
-    // Depolama kapalı: seçim yenilemede varsayılana döner.
   }
-  // Aynı sekmedeki tüketici `storage` olayını görmez; uygulama içi olay şart.
   window.dispatchEvent(new Event(EVENT))
 }
 

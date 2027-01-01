@@ -8,11 +8,6 @@ import { useLocale } from "@/hooks/useLocale"
 import { cn } from "@/lib/utils"
 import { COMPANY_ICONS } from "./companyIcons"
 
-/**
- * BİR BAKIŞTA — ana şirket → teknoloji iştiraki → AI ürünü. "Kim kimin nesi" sorusunu
- * tek satırda cevaplar; şirket düğümleri aşağıdaki bölümüne kaydırır (odak da
- * oraya geçer). Telefonda alt alta, oklar aşağı döner.
- */
 export function AboutGlance() {
   const { t } = useLocale()
   const reduce = useReducedMotion()

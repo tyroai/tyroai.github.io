@@ -11,21 +11,14 @@ import {
   type EstimatedPnl,
 } from "@/freight/lib/selectors/voyageFigures";
 import { vesselFromProjectName } from "@/freight/lib/vesselLabel";
+import { erpStatusOf, type ErpStatus } from "./erpStatus";
 import type { VesselExposure } from "@/nonagro/overview/model";
 
-/**
- * tyroEnergy Vessel Ops'un saf modeli. Rakamlar Sefer Takibi'nin seçicilerinden gelir
- * (`voyageFigures`, `describeProgress`, `decodePaymentStatus`); burada yalnız sefer başına bir
- * görünüm nesnesi, dört aşama, risk sırası ve özet kartının toplamları kurulur.
- */
 
-/** Dört aşama: yükleme (yükleme limanına kadar), deniz, varış limanı, gemisi atanmamış. */
 export type Stage = "load" | "transit" | "disch" | "tbn";
 export const STAGES: readonly Stage[] = ["load", "transit", "disch", "tbn"];
-/** Özet çubuğunun sırası: en çok yol alandan en aza. */
 export const PROGRESS_ORDER: readonly Stage[] = ["disch", "transit", "load", "tbn"];
 
-/** Kilometre taşları, Sefer Takibi'ndeki sırayla. */
 export const STEPS = ["lpEta", "lpNorAccepted", "lpSd", "lpEd", "blDate", "dpEta", "dpNorAccepted", "dpSd", "dpEd"] as const;
 export const STEP_LABELS = ["LP-ETA", "LP-NOR", "LP-SD", "LP-ED", "BL", "DP-ETA", "DP-NOR", "DP-SD", "DP-ED"] as const;
 
@@ -39,7 +32,6 @@ export interface Exposure {
 export interface Voyage {
   no: string;
   project: Project;
-  /** Görünen gemi adı (gemi planı → proje adındaki "MV …"); yoksa null. */
   vessel: string | null;
   segment: string;
   title: string;
@@ -48,25 +40,21 @@ export interface Voyage {
   to: string;
   toCountry: string;
   stage: Stage;
-  /** 0..1, Sefer Takibi haritasıyla aynı (`describeProgress`). */
+  erp: ErpStatus;
   progress: number;
-  /** Dokuz kilometre taşı, yyyy-MM-dd. */
   dates: (string | null)[];
   eta: string | null;
   cargo: CommodityFigures;
   est: EstimatedPnl;
   payment: PaymentInfo;
   pending: boolean;
-  /** Demuraj, detention ve açık ödeme; yalnız izlenen trader'da (TRD-FTB). İzlenmiyorsa null. */
   exposure: Exposure | null;
 }
 
-/** Yerel takvimde yyyy-MM-dd. */
 export function isoDay(d: Date): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 }
 
-/** ERP tarihini (saatli ya da saatsiz) yyyy-MM-dd'ye indirir; okunamazsa null. */
 export function dayOf(iso: string | null | undefined): string | null {
   if (!iso) return null;
   if (/^\d{4}-\d{2}-\d{2}$/.test(iso)) return iso;
@@ -82,7 +70,6 @@ export function addDays(iso: string, n: number): string {
   return new Date(Date.parse(`${iso}T00:00:00Z`) + n * DAY_MS).toISOString().slice(0, 10);
 }
 
-/** Sefer Takibi'nin altı ilerleme adımı dört aşamaya iner; gemi atanmamışsa aşama "tbn". */
 export function stageOf(project: Pick<Project, "vesselPlan">, now: Date): { stage: Stage; progress: number } {
   const vp = project.vesselPlan;
   if (!vp || vp.vesselStatus === "To Be Nominated") return { stage: "tbn", progress: 0 };
@@ -96,10 +83,6 @@ export function vesselNameOf(project: Pick<Project, "vesselPlan" | "projectName"
   return selectVesselName(project) || vesselFromProjectName(project.projectName) || null;
 }
 
-/**
- * Seferlerin görünüm nesneleri. `tracked`: maruziyeti (demuraj, detention, ödeme) izlenen sefer mi;
- * izlenmeyende maruziyet "bilinmiyor"dur, sıfır değil.
- */
 export function buildVoyages(
   projects: readonly Project[],
   exposure: readonly VesselExposure[],
@@ -123,6 +106,7 @@ export function buildVoyages(
       to: vp?.dischargePort.name ?? "—",
       toCountry: vp?.dischargePort.country ?? "",
       stage,
+      erp: erpStatusOf(p),
       progress,
       dates: STEPS.map((k) => dayOf(vp?.milestones[k])),
       eta: dayOf(vp?.milestones.dpEta),
@@ -137,7 +121,6 @@ export function buildVoyages(
   });
 }
 
-/** Son tamamlanan kilometre taşının sırası; hiçbiri yoksa -1. */
 export function stepNow(v: Pick<Voyage, "dates">, today: string): number {
   let k = -1;
   v.dates.forEach((d, i) => {
@@ -146,7 +129,6 @@ export function stepNow(v: Pick<Voyage, "dates">, today: string): number {
   return k;
 }
 
-/** Varış limanında ETA'yı geçip tahliyeye başlamamış seferin beklediği gün. */
 export function waitDays(v: Pick<Voyage, "stage" | "eta" | "dates">, today: string): number {
   if (v.stage !== "disch" || !v.eta || v.eta >= today || v.dates[7]) return 0;
   return daysBetween(v.eta, today);
@@ -156,7 +138,6 @@ export function daysToEta(v: Pick<Voyage, "eta">, today: string): number | null 
   return v.eta ? daysBetween(today, v.eta) : null;
 }
 
-/* ─────────── Risk ─────────── */
 
 export type ReasonKey = "dem" | "wait" | "unpaid" | "pending" | "arrives" | "tbn";
 export interface Reason {
@@ -170,10 +151,6 @@ export interface Risk {
   reasons: Reason[];
 }
 
-/**
- * Risk puanı (0-99): demuraj ve detention, ETA'dan sonra bekleme, açık ödeme, bir hafta içinde
- * varış, atanmamış gemi. Her nedenin tavanı var; tek bir büyük tutar sırayı tek başına belirlemez.
- */
 export function riskOf(v: Voyage, today: string): Risk {
   const reasons: Reason[] = [];
   let s = 0;
@@ -219,14 +196,12 @@ export function rank(voyages: readonly Voyage[], today: string): Ranked[] {
     .sort((a, b) => b.score - a.score || (a.v.eta ?? "9").localeCompare(b.v.eta ?? "9"));
 }
 
-/** Risk tonu: 3 yüksek, 2 orta, 1 düşük. Renk tek başına anlam taşımaz; puan yazılıdır. */
 export function riskTone(score: number): 1 | 2 | 3 {
   return score >= 50 ? 3 : score >= 20 ? 2 : 1;
 }
 
 export const ATTENTION_SCORE = 40;
 
-/* ─────────── Mercekler ─────────── */
 
 export type Lens = "risk" | "arrivals" | "exposure" | "pl";
 
@@ -240,13 +215,11 @@ export function lensTest(lens: Lens, r: Ranked, today: string): boolean {
   return true;
 }
 
-/** Aşama ve mercekle süzülmüş, sıralı izleme listesi. K&Z merceği tahmini K&Z'ye göre dizer. */
 export function watchList(ranked: readonly Ranked[], stage: Stage | null, lens: Lens | null, today: string): Ranked[] {
   const out = ranked.filter((r) => (!stage || r.v.stage === stage) && (!lens || lensTest(lens, r, today)));
   return lens === "pl" ? [...out].sort((a, b) => b.v.est.pl - a.v.est.pl) : out;
 }
 
-/** Arama: gemi, proje numarası ve adı, limanlar, segment ve emtia; Türkçe harfler katlanır. */
 export function matches(v: Voyage, query: string): boolean {
   const q = foldTr(query.trim());
   if (!q) return true;

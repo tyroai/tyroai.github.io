@@ -6,18 +6,10 @@ import { useLocale } from "@/hooks/useLocale"
 import { cn } from "@/lib/utils"
 import { RING } from "./primitives"
 
-// Ayraç ilkinden sonra, yüzeyin üst ve alt payında.
 const TILE =
   "relative min-w-0 rounded-2xl px-4 py-3 text-start transition-colors [&:not(:first-child)]:before:absolute [&:not(:first-child)]:before:inset-y-3 [&:not(:first-child)]:before:start-0 [&:not(:first-child)]:before:w-px [&:not(:first-child)]:before:bg-border"
 const SURFACE = "rounded-2xl bg-foreground/[0.028] dark:bg-foreground/[0.05]"
 
-/**
- * Sakin özet şeridi: tek soluk yüzeyde beş ölçü, küçük büyük harfli ad, büyük değer, tek soluk
- * alt satır. Tıklanabilir olan ilgili merceğe götürür. Yalnız dikkat isteyen ölçü renk alır.
- * Telefonda tek satır özet düğmesi; dokununca aynı beş ölçü satır satır açılır.
- *
- * @param {{ key: string, label: string, value: string|number, hint: string, warn?: boolean, onClick?: () => void }[]} p.stats
- */
 export function KpiStrip({ stats }) {
   const { t, locale } = useLocale()
   const [open, setOpen] = useState(false)

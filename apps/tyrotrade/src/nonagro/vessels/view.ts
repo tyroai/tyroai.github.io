@@ -1,10 +1,5 @@
 import * as React from "react";
 
-/**
- * tyroEnergy Vessel Ops'un görünümü: Gözetleme (varsayılan) ya da Harita. Kişinin seçimi tarayıcıda
- * kalır ve sonraki açılışta aynı görünüm gelir; kaldırılan "Çalışma alanı" kayıtlıysa Gözetleme açılır.
- * Varsayılan depoya yazılmaz ("seçmedim" ile "seçtim" ayrı kalsın).
- */
 export type EvoView = "watch" | "map";
 
 const VIEW_KEY = "tyrotrade-nonagro-vessels-view-v1";
@@ -37,9 +32,7 @@ function usePersisted<T extends string>(key: string, allowed: readonly T[], fall
       try {
         window.localStorage.setItem(key, next);
       } catch {
-        // Depolama kapalı: seçim bu oturumda kalmaz, görünüm varsayılana döner.
       }
-      // Aynı sekmedeki tüketici `storage` olayını görmez; uygulama içi olay şart.
       window.dispatchEvent(new Event(EVENT));
     },
     [key],

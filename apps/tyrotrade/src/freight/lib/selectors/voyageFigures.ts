@@ -3,30 +3,19 @@ import { toUsdAtDate } from "@/freight/lib/finance/fxRates";
 import { selectPurchaseTotal, selectSalesTotal } from "@/freight/lib/selectors/profitLoss";
 import { selectEstimateTotal, selectFxDate } from "@/freight/lib/selectors/project";
 
-/**
- * Sefer Takibi'nin ayrıntı kartlarındaki rakamlar: kargo (Emtia ve Satış), tahmini ve gerçekleşen
- * K&Z (Bütçe ve Satış), gerçekleşen gider (Gider Karşılaştırması). Kartların içinde hesaplanıyorlardı;
- * tyroEnergy Vessel Ops aynı rakamı gösterdiği için buraya taşındı. Kartlar da buradan okur, iki
- * yüzey ayrışamaz.
- */
 
 type Row = Record<string, unknown>;
 
-/* ─────────── Kargo ─────────── */
 
-/** Navlun gider kodları: tahmini gider satırında birim navlun bunlardan okunur. */
-export const FREIGHT_EXPENSE_CODES = ["730026", "721024"] as const;
+import { FREIGHT_EXPENSE_CODES } from "@/lib/fixtures/world";
+export { FREIGHT_EXPENSE_CODES };
 
 export interface CommodityFigures {
   productName: string;
-  /** Sefer tonajı; yoksa satırların toplamı. */
   tons: number;
-  /** Ürün değeri (USD): net navlun tutarı, yoksa kargo değeri, yoksa satırların toplamı. */
   amountUsd: number;
   pricePerTon: number;
-  /** Tahmini gider satırındaki birim navlun; yoksa 0. */
   freightPerTon: number;
-  /** Birim navlunun okunduğu gider kodu; yoksa null. */
   freightCode: string | null;
 }
 
@@ -50,11 +39,9 @@ export function selectCommodityFigures(project: Pick<Project, "lines" | "vesselP
   };
 }
 
-/* ─────────── K&Z ─────────── */
 
 export interface Pnl {
   pl: number;
-  /** Satışa oran (%); satış yoksa null. */
   margin: number | null;
 }
 
@@ -69,12 +56,10 @@ export interface EstimatedPnl extends Pnl {
   expenseUsd: number;
 }
 
-/** Satır para birimi: ilk satırınki, yoksa projeninki. */
 export function selectLineCurrency(project: Pick<Project, "lines" | "currency">): string {
   return project.lines?.[0]?.currency ?? project.currency ?? "USD";
 }
 
-/** Tahmini K&Z: kur sözleşme tarihine demirli (`selectFxDate`). */
 export function selectEstimatedPnl(
   project: Pick<Project, "lines" | "currency" | "costEstimate" | "projectDate" | "operationPeriod">,
 ): EstimatedPnl {
@@ -86,7 +71,6 @@ export function selectEstimatedPnl(
   return { salesUsd, purchaseUsd, expenseUsd, ...pnlOf(salesUsd, purchaseUsd, expenseUsd) };
 }
 
-/* ─────────── Gerçekleşen satırlar ─────────── */
 
 export interface RealizedTradeLine {
   label: string;
@@ -98,7 +82,6 @@ export interface RealizedTradeLine {
   totalUsd: number;
 }
 
-/** Fatura ya da alım satırı: her satır kendi para birimi ve fatura tarihiyle USD'ye çevrilir. */
 function tradeLines(rows: readonly Row[], orderField: string): RealizedTradeLine[] {
   return rows
     .map((r) => {
@@ -121,12 +104,10 @@ function tradeLines(rows: readonly Row[], orderField: string): RealizedTradeLine
     .sort((a, b) => Math.abs(b.totalUsd) - Math.abs(a.totalUsd));
 }
 
-/** Satış faturaları (sipariş numarası `mserp_salesid`). */
 export function realizedSalesLines(invoices: readonly Row[]): RealizedTradeLine[] {
   return tradeLines(invoices, "mserp_salesid");
 }
 
-/** Alım faturaları (sipariş numarası `mserp_purchid`). */
 export function realizedPurchaseLines(rows: readonly Row[]): RealizedTradeLine[] {
   return tradeLines(rows, "mserp_purchid");
 }
@@ -136,15 +117,10 @@ export interface RealizedExpenseLine {
   expenseId: string;
   expensenum: string;
   refExpenseId: string;
-  /** İşaretli: eksi yansıtma (müşteri), artı gerçek gider (satıcı). */
   totalUsd: number;
   isReflection: boolean;
 }
 
-/**
- * Gerçekleşen gider satırları: `useProjectExpenseLines` zincirinin `mserp_amountcur_usd`
- * değeri, işaretiyle. Sıfır ve sayı olmayan satır düşer; en büyük tutar başta.
- */
 export function realizedExpenseLines(rows: readonly Row[]): RealizedExpenseLine[] {
   return rows
     .map((r) => {

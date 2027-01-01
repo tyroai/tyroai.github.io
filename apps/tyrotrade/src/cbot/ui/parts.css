@@ -107,6 +107,7 @@ a.cbot-kpi:hover .cbot-kpi-go { transform: translateX(2px); color: var(--hue); }
 .cbot-legend-key { display: inline-block; width: 0.625rem; height: 0.625rem; border-radius: 0.1875rem; background: var(--k, var(--hue)); }
 .cbot-legend-key[data-kind="line"] { height: 0.1875rem; width: 0.875rem; border-radius: 62rem; }
 .cbot-legend-key[data-kind="dash"] { height: 0; width: 0.875rem; border-top: 2px dotted var(--k, var(--l-3)); background: none; border-radius: 0; }
+.cbot-legend-key[data-kind="dash3"] { height: 0; width: 0.875rem; border-top: 2px dashed var(--k, var(--l-3)); background: none; border-radius: 0; }
 
 /* ── Durum noktası ve kaynak adı (veri kaynakları listesi) ─────────────────────────────────── */
 .cbot-status { display: inline-flex; align-items: center; gap: 0.4375rem; white-space: nowrap; color: var(--l-2); }

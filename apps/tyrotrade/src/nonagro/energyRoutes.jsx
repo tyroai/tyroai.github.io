@@ -4,13 +4,6 @@ import { EnergyIndex } from "@/nonagro/EnergyIndex"
 import { EnergyOverviewPage, EnergyVesselsPage } from "@/nonagro/pages/lazyPages"
 import { ENERGY_OVERVIEW_ENABLED } from "@/nonagro/routes"
 
-/**
- * tyroEnergy (eski tyroNonAgro) rotaları; `App.jsx`'in `<Routes>` içine dizi olarak girer.
- * Bölüm izni yalnız bölümü açar; her sayfayı Trade'deki aynı ekranın izni açar (`ROUTE_ALSO`:
- * Overview → E.M Bakış, Vessel Ops → Sefer Takibi, Sabit Giderler → Sabit Giderler). Kapalı
- * Overview'un ve eski `/nonagro` adresleri bölümün girişine, yani kişinin menüde açabildiği ilk
- * sayfaya yönlenir (`EnergyIndex`).
- */
 export function energyRoutes({ Guarded, FixedCostsPage }) {
   const page = (routeId, element) => {
     const screen = ROUTE_ALSO[routeId]

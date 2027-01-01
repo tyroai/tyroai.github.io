@@ -1,10 +1,8 @@
 export const strings = {
-  // Brand
   "brand.name": "tyro Trade",
   "brand.tag": "Внутренний",
   "brand.fullName": "tyro Trade · TYRO Tech",
 
-  // Nav
   "nav.dashboard": "Главная",
   "nav.apps": "Приложения",
   "nav.appsBusiness": "Бизнес",
@@ -26,7 +24,6 @@ export const strings = {
   "nav.showMore": "Ещё {count}",
   "nav.showLess": "Свернуть",
 
-  // Header
   "header.search": "Поиск…",
   "header.searchAria": "Поиск по tyro Trade",
   "header.notifications": "Уведомления",
@@ -57,12 +54,10 @@ export const strings = {
   "palette.group.gradient": "Градиент",
   "header.openMenu": "Открыть меню",
 
-  // Hero
   "hero.welcome": "Привет",
   "hero.summary": "Доступ к {apps} приложениям · {notifs} новых уведомлений",
   "hero.subtitle": "Продолжите работу с tyro Trade.",
 
-  // Stats
   "stats.pendingApprovals": "Ожидают одобрения",
   "stats.activeGoals": "Активные цели",
   "stats.openShifts": "Открытые смены",
@@ -147,14 +142,12 @@ export const strings = {
   "sheet.save": "Сохранить",
   "sheet.close": "Закрыть",
 
-  // Apps section
   "apps.title": "Приложения",
   "apps.filterAll": "Все",
   "apps.lastUsedPrefix": "",
   "apps.openExternal": "Открыть в новой вкладке",
   "apps.bookmark": "В закладки",
 
-  // Activity
   "activity.title": "Последняя активность",
   "activities.approved": "одобрил(а) {target}",
   "activities.goalUpdated": "{target} обновлено",
@@ -162,7 +155,6 @@ export const strings = {
   "activities.shiftAssigned": "{actor} {target}",
   "activities.alertResolved": "{target}",
 
-  // CommandPalette
   "cmd.placeholder": "Поиск приложений, активности или действий…",
   "cmd.empty": "Ничего не найдено.",
   "cmd.groupApps": "Приложения",
@@ -174,7 +166,6 @@ export const strings = {
   "cmd.actionToggleLocale": "Сменить язык",
   "cmd.openShortcut": "Открыть",
 
-  // Notifications
   "notif.title": "Уведомления",
   "settings.general.storage.alerts": "Alert snapshot",
   "settings.general.storage.alertsDescription": "The last calculation of the over-budget alerts. Clearing it recalculates in the background.",
@@ -244,8 +235,8 @@ export const strings = {
   "alerts.teams.title": "Fixed Cost Budget Overrun",
   "alerts.teams.summaryIntro": "Hello **{name}**, below are all cost centers **over budget** for **{month}**. Each owner also gets their own card and email.",
   "alerts.teams.scopeAll": "All cost centers over budget",
-  "alerts.teams.tradingCoIntro": "Hello **{name}**, below are the **Trading Co.** cost centers **over budget** for **{month}** — the same as in the email you are copied on. Each owner also gets their own card and email.",
-  "alerts.teams.scopeTradingCo": "Trading Co. cost centers over budget",
+  "alerts.teams.tradingCoIntro": "Hello **{name}**, below are the **Regional Desks** cost centers **over budget** for **{month}** — the same as in the email you are copied on. Each owner also gets their own card and email.",
+  "alerts.teams.scopeTradingCo": "Regional Desks cost centers over budget",
   "alerts.mail.col.center": "Cost center",
   "alerts.mail.senderNote": "The email is sent from your own mailbox ({address}) and carries only the cost centers you are allowed to see.",
   "alerts.mail.senderNoteShared": "The email is sent from {address}; the table still covers only the cost centers you may see, and your name appears in the message.",
@@ -274,9 +265,7 @@ export const strings = {
   "construction.body": "Этот раздел скоро будет доступен. Сейчас идёт разработка.",
   "construction.dismiss": "Понятно",
 
-  // Уведомления о доступе / правах
 
-  // Права на страницы и строки (см. src/access/securityTable.ts)
   "notfound.title": "Такой страницы нет",
   "notfound.body": "Запрошенный адрес не найден. Возможно, ссылка написана с ошибкой или страница удалена.",
   "offline.banner": "Нет подключения",
@@ -330,7 +319,6 @@ export const strings = {
   "access.fixedCosts.scope.body":
     "Вы видите записи только этих центров затрат: {centers}. Все суммы на карточках и в таблице относятся к этому объёму.",
 
-  // User menu
   "user.profile": "Профиль",
   "whatsNew.title": "Что нового",
   "whatsNew.page.subtitle": "Everything added and fixed in the app, newest first.",
@@ -390,7 +378,6 @@ export const strings = {
   "settings.general.storage.edgeNotchDesign": "Right-edge notch look",
   "settings.general.storage.edgeNotchDesignDescription": "The shell you chose for the right-edge notch. Clearing it restores the default.",
 
-  // Orb görünümü + Orb oluşturucu (2026-09-13)
   "profile.tabs.orb": "Orb builder",
   "profile.prefs.orbStyle": "Вид орба",
   "profile.prefs.orbStyleHint": "Орб, парящий на странице входа, на панели и в чате. Оба следуют вашей цветовой палитре.",
@@ -451,7 +438,6 @@ export const strings = {
   "user.preferences": "Предпочтения",
   "user.signout": "Выйти",
 
-  // Мой профиль (/profile) — куда ведут все четыре пункта меню пользователя
   "profile.title": "Мой профиль",
   "profile.subtitle": "Ваша учётная запись, доступ и настройки этого браузера.",
   "profile.verified": "Подтверждён в каталоге",
@@ -495,13 +481,11 @@ export const strings = {
   "profile.notify.scopeNote":
     "Разрешение принадлежит браузеру: оно выдаётся один раз для каждого устройства и браузера. Уведомление появляется, когда ответ приходит, а вы находитесь на другой странице или вкладке.",
 
-  // Locale switcher
   "locale.tr": "Türkçe",
   "locale.en": "English",
   "locale.ru": "Русский",
   "locale.ar": "العربية",
 
-  // Chat
   "chat.greeting.morning": "Доброе утро",
   "chat.greeting.afternoon": "Добрый день",
   "chat.greeting.evening": "Добрый вечер",
@@ -559,7 +543,6 @@ export const strings = {
   "prompts.all": "Все",
   "prompts.popular": "Избранное",
 
-  /* MCP bağlantı onayı — sohbette asistan M365 verisine ilk eriştiğinde. */
   "chat.consent.title": "Требуется разрешение на подключение",
   "chat.consent.subtitle": "Ваша учётная запись Microsoft 365",
   "chat.consent.body": "Чтобы ответить на ваш запрос, ассистенту нужно подключиться к вашей учётной записи Microsoft 365.",
@@ -569,7 +552,6 @@ export const strings = {
   "chat.consent.preparing": "Подготовка подключений",
   "chat.consent.preparingBody": "Выдаём необходимые разрешения от вашего имени, подождите…",
 
-  /* Hata sınırı — beklenmeyen render hatasının kullanıcıya söylenişi. */
   "errors.title": "Что-то пошло не так",
   "errors.body": "В этом разделе произошла непредвиденная ошибка. Она зафиксирована; повтор обычно помогает.",
   "errors.retry": "Повторить",
@@ -588,7 +570,6 @@ export const strings = {
   "prompts.topicPrompts": "Подсказки: {topic}",
   "prompts.noResultsHint": "Попробуйте другое слово или очистите поиск.",
 
-  /* Referans seçici — bestecide "/" ile açılan liste. */
   "ref.button": "Добавить ссылку",
   "ref.search": "Поиск в разделе {tab}",
   "ref.clearSearch": "Очистить поиск",
@@ -615,7 +596,7 @@ export const strings = {
   "ref.scope.meetings": "Ближайшие встречи из вашего календаря и календарей, которыми с вами поделились.",
   "ref.scope.people": "Участники встреч и отправители писем — не корпоративный справочник.",
   "ref.scope.mail": "Последние 12 писем во входящих.",
-  "ref.scope.freight": "TRD-FTB desk, projects with a segment.",
+  "ref.scope.freight": "TRD-OGM desk, projects with a segment.",
   "ref.scope.accounts": "The Fixed Costs report's scope: 25 companies, 4 categories, 208 accounts.",
   "ref.empty": "Список пуст.",
   "ref.empty.meetings": "Встреч в этом диапазоне нет.",
@@ -686,7 +667,6 @@ export const strings = {
   "chat.activity.long": "Объёмный запрос — данные собираются…",
   "chat.activity.received": "Агент принял запрос",
   "chat.activity.steps": "{count} шагов",
-  // Уведомления об ответе — когда пользователь на другой странице или вкладке
   "chat.notify.readyTitle": "Ваш ответ готов",
   "chat.notify.failTitle": "Не удалось получить ответ",
   "chat.notify.failBody": "На вопрос не удалось ответить. Откройте чат и попробуйте снова.",
@@ -755,7 +735,6 @@ export const strings = {
   "chat.insights.mean": "Среднее",
   "chat.insights.total": "Итого",
 
-  // App Launcher (Dashboard)
   "launcher.title": "Платформа tyro Trade",
   "launcher.subtitle": "Всё необходимое в одном месте.",
   "dashboard.hero.eyebrow": "Платформа tyro Trade",
@@ -781,7 +760,6 @@ export const strings = {
   "chat.error": "Ответ не получен. Отправьте тот же вопрос ещё раз.",
   "chat.notReady": "Этот чат не удалось запустить. Начните новый чат справа вверху и попробуйте снова.",
 
-  // Settings — admin
   "settings.title": "Настройки",
   "settings.subtitle": "Выберите, какие ассистенты и бизнес-приложения отображаются в tyro Trade. Сами записи ведутся в TYRO.",
   "settings.tabs.general": "Общие",
@@ -838,7 +816,6 @@ export const strings = {
   "settings.action.reset": "Сбросить к стандартным",
   "settings.deletePrompt.title": "Точно удалить?",
   "settings.deletePrompt.body": "{name} будет удалён безвозвратно. Это действие нельзя отменить (но можно сбросить к стандартным).",
-  // Help page
   "help.eyebrow": "Центр помощи",
   "help.title": "Чем мы можем помочь?",
   "help.subtitle": "Руководства, частые вопросы и каналы поддержки tyro Trade — рейсы, аналитика периода, зеркало данных и AI-ассистенты.",
@@ -853,7 +830,7 @@ export const strings = {
   "help.guides.em.title": "Overview",
   "help.guides.em.body": "Период на одном экране: KPI, месячный фактический P&L и разбивка по сегментам.",
   "help.guides.data.title": "Проекты",
-  "help.guides.data.body": "Данные тянутся из D365 F&O (только проекты TRD-FTB) и зеркалируются в этот браузер. Кнопка Refresh даёт полный контроль; после входа данные обновляются сами.",
+  "help.guides.data.body": "Данные тянутся из D365 F&O (только проекты TRD-OGM) и зеркалируются в этот браузер. Кнопка Refresh даёт полный контроль; после входа данные обновляются сами.",
   "help.guides.chat.title": "Чат и боковая панель",
   "help.guides.chat.body": "Ассистент выбирается в композере. Чат открывается и как правая панель рядом со страницами. У ответов с числовыми таблицами появляется кнопка графика — с выгрузкой в PNG.",
   "help.guides.panels.title": "Календарь и почта",
@@ -922,7 +899,6 @@ export const strings = {
   "pwa.ios.step2Hint": "При необходимости прокрутите список и нажмите «Добавить».",
   "pwa.ios.done": "Понятно",
 
-  // Login page
   "login.motto": "Получите мгновенный доступ к инструментам и процессам торговых операций",
   "login.mottoEnd": "одним нажатием.",
   "app.tagline": "Платформа операций на развивающихся рынках",
@@ -944,7 +920,6 @@ export const strings = {
   "settings.toast.saveError": "Не удалось сохранить {name} — попробуйте ещё раз",
   "settings.toast.deleteError": "Не удалось удалить {name} — попробуйте ещё раз",
 
-  // Settings — General tab
   "settings.general.app.versionLabel": "Версия",
   "settings.general.app.releaseLabel": "Год выпуска",
   "settings.general.app.stackLabel": "Технологии",
@@ -971,7 +946,6 @@ export const strings = {
   "settings.general.storage.sharedCalendarsDescription": "Имена и адреса добавленных вами людей. Содержимое встреч не сохраняется.",
   "settings.general.storage.configDescription": "Агенты, AI-продукты и бизнес-приложения",
   "settings.general.storage.note": "Данные сохраняются только в этом браузере. На другом устройстве потребуется заново определить элементы. Загруженные логотипы хранятся как base64 — отсюда лимит 256 КБ.",
-  // Настройки уведомлений
   "settings.notify.sectionTitle": "Уведомления",
   "settings.notify.sectionSubtitle": "Узнавайте, когда придёт ответ",
   "settings.notify.rowTitle": "Уведомления об ответе",
@@ -990,11 +964,6 @@ export const strings = {
   "settings.general.toast.cleared": "{key} очищено",
   "settings.general.toast.clearedAll": "Все локальные данные очищены, страница обновляется…",
 
-  // ── Freight pages (Vessel Ops / Overview / Data Management) ─────────
-  // Ported verbatim from tyrofreight's translations.ts. RU and AR are not
-  // translated: this vocabulary is D365 F&O + shipping jargon (sefer, alt
-  // proje, tahmini gider) where machine translation reads as nonsense, so
-  // they intentionally fall through to English via LocaleProvider's t().
   "nav.vessels": "Рейсы",
   "nav.emOverview": "Обзор E.M",
   "nav.data": "Проекты",
@@ -1152,7 +1121,6 @@ export const strings = {
   "mail.unreadTag": "Не прочитано",
   "mail.hasAttachment": "Есть вложение",
 
-  /* ─── Панель SharePoint / OneDrive ─── */
   "files.title": "Файлы",
   "files.secFolders": "Папки",
   "files.secFiles": "Файлы",

@@ -1,10 +1,5 @@
-/**
- * Yenilikler araması (saf). `toLowerCase()` Türkçede tek başına yetmez: "İ" küçülünce `i` + U+0307
- * kalır, "gorunum" yazan "görünüm"ü bulamaz. Katlama yalnız aramada; ekrandaki metin değişmez.
- */
 const TR_FOLD = { ı: "i", ş: "s", ğ: "g", ü: "u", ö: "o", ç: "c", â: "a", î: "i", û: "u" }
 
-// Birleşen işaret sınıfı kaçış dizisiyle yazılı (çıplak karakter editörde bozulur).
 const foldChunk = (value) =>
   value
     .toLowerCase()
@@ -12,27 +7,20 @@ const foldChunk = (value) =>
     .replace(/[̀-ͯ]/g, "")
     .replace(/[ışğüöçâîû]/g, (c) => TR_FOLD[c] ?? c)
 
-/** Aramalık biçim: küçük harf, işaretsiz, Türkçe harfler ASCII'ye katlı. */
 export function norm(value) {
   return foldChunk(value ?? "").trim()
 }
 
-/** Sorgunun kelimeleri (boşlukla ayrık, katlanmış). */
 export function queryTerms(query) {
   return norm(query).split(/\s+/).filter(Boolean)
 }
 
-/** Kelimelerin HEPSİ metinde geçiyor mu (AND: "kilitli asistan" daralır, genişlemez). */
 export function matchesAll(text, terms) {
   if (!terms.length) return true
   const folded = norm(text)
   return terms.every((term) => folded.includes(term))
 }
 
-/**
- * Katlanmış metin + her katlı karakterin özgün metindeki yeri. Katlama uzunluğu değiştirir
- * ("İ" → "i", birleşen işaret → hiç), vurgu özgün metinde doğru yeri bulmalı.
- */
 function foldWithMap(text) {
   let folded = ""
   const map = []
@@ -47,7 +35,6 @@ function foldWithMap(text) {
   return { folded, map }
 }
 
-/** Kelimelerin özgün metindeki yerleri: sıralı, birleşik `[başlangıç, bitiş)` aralıkları. */
 function highlightRanges(text, terms) {
   if (!text || !terms?.length) return []
   const { folded, map } = foldWithMap(text)
@@ -71,7 +58,6 @@ function highlightRanges(text, terms) {
   return merged
 }
 
-/** Metni vurgulu ve düz parçalara böler: `[{ text, hit }]`. */
 export function splitHighlight(text, terms) {
   const ranges = highlightRanges(text, terms)
   if (!ranges.length) return [{ text, hit: false }]

@@ -4,28 +4,6 @@ import { HugeiconsIcon } from "@hugeicons/react"
 import Alert02Icon from "@hugeicons/core-free-icons/Alert02Icon"
 import { useLocale } from "@/hooks/useLocale"
 
-/**
- * 404 — böyle bir sayfa yok.
- *
- * ─── NEDEN SESSİZ YÖNLENDİRME DEĞİL ──────────────────────────────────────
- *
- * Buranın yerinde `<Navigate to="/dashboard" replace />` duruyordu: yanlış
- * yazılmış ya da artık var olmayan bir adres (eski bir yer imi, bir sohbette
- * paylaşılmış kırık link, `/analytics` gibi kaldırılmış bir rota) kullanıcıyı
- * SESSİZCE ana sayfaya atıyordu. Kullanıcı için bu "bir şey oldu ama ne"
- * demek: tıkladığı bağlantının çalışmadığını hiç öğrenemiyor, uygulamayı
- * bozuk sanıyor ya da yanlış yere geldiğini fark etmiyor.
- *
- * ⚠️ ADRESİ YAZAR. Bu ekranın en olası sebebi bir yazım hatası ya da bayat
- * bir link; kişi kendi adresini okuyup iletebilmeli. `NotAuthorizedApp`in
- * oturum adresini `break-all` ile basmasıyla aynı gerekçe.
- *
- * Görsel dili `NoAccess` ile birebir aynı (aynı kart, aynı ölçü, aynı tek
- * aksiyon) — ikisi de "istediğin yere gidemedin" sahnesi; farkı SEBEP
- * taşıyor, çerçeve değil. Ayrım ikonda ve tonda: kilit yerine uyarı, marka
- * gradyanı yerine nötr mürekkep — yetkisizlik bir KARAR, bulunamama bir
- * KAZA ve alarm tonu hak etmiyor.
- */
 export function NotFound() {
   const { t } = useLocale()
   const navigate = useNavigate()
@@ -33,9 +11,6 @@ export function NotFound() {
   const reduceMotion = useReducedMotion()
 
   return (
-    /* `flex-1` + `overflow-auto`: kabuk sabit yükseklikte ve
-       `overflow-hidden`; `min-h-full` verilse kısa pencerede kart kesilir
-       ve kaydırılamazdı (NoAccess'teki ölçülmüş kararın aynısı). */
     <div className="flex flex-1 items-center justify-center overflow-auto p-4 sm:p-8">
       <motion.div
         initial={reduceMotion ? false : { opacity: 0, y: 12, scale: 0.98 }}

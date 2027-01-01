@@ -1,12 +1,3 @@
-/**
- * Sefer entity'si (TRYAIVoyageEntity) → eski proje, gemi planı ve gemi kartı
- * satırları. Proje başına tek satır: proje + gemi planı + gemi kartı.
- *
- * Gemi planının KAYDI eski entity'de kalır (`writeClient.ts`, yalnız PATCH):
- * yeni entity salt okunur ve kaydın kimliğini taşımaz. Düzenleme penceresi
- * kaydı bu kimlikle bulduğu için kimlikler eski entity'den tek istekle alınıp
- * gemi planı satırına eklenir.
- */
 import type { DataverseClient } from "../client"
 import { PROJECT_COLUMNS, SHIP_COLUMNS, VESSEL_TABLE_COLUMNS } from "../columnOrder"
 import { V2, num, pick, str } from "./core"
@@ -14,8 +5,6 @@ import { V2, num, pick, str } from "./core"
 const SHIP_ID = "mserp_tryaiprojectshiprelationentityid"
 const OLD_SHIP_SET = "mserp_tryaiprojectshiprelationentities"
 
-/** Sefer entity'sinde proje ile gemi planı aynı satırda; aynı adlı iki alan
- *  çakışmasın diye gemi planınınkiler `ship` önekiyle geliyor. */
 const SHIP_RENAME: Readonly<Record<string, string>> = {
   mserp_tryprojectsegment: "mserp_shiptryprojectsegment",
   mserp_tryexpenseprojecttype: "mserp_shiptryexpenseprojecttype",
@@ -29,8 +18,6 @@ export async function fetchVoyages(
   return res.value
 }
 
-/** Gemi planı kayıtlarının kimliği (düzenleme için). Düşerse boş döner: liste
- *  ve hesaplar çalışmaya devam eder, yalnız düzenleme kaydedemez. */
 export async function fetchShipRowIds(client: DataverseClient): Promise<Map<string, string>> {
   try {
     const res = await client.listAll<Record<string, unknown>>(OLD_SHIP_SET, {
@@ -52,7 +39,6 @@ export function toProjectRow(v: Record<string, unknown>): Record<string, unknown
   return pick(v, PROJECT_COLUMNS)
 }
 
-/** Gemi planı olmayan projede `null`. */
 export function toShipRow(
   v: Record<string, unknown>,
   ids: Map<string, string>,
@@ -67,7 +53,6 @@ export function toShipRow(
   return row
 }
 
-/** Gemi kartı aynası (Veri Yönetimi sekmesi): seferlerde geçen gemiler. */
 export function toVesselRows(voyages: Record<string, unknown>[]): Record<string, unknown>[] {
   const seen = new Map<number, Record<string, unknown>>()
   for (const v of voyages) {

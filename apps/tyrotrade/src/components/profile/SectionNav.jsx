@@ -6,10 +6,6 @@ import { cn } from "@/lib/utils"
 import { GROUPS, SECTIONS } from "./sections"
 import { GROUP_LABEL } from "./rows"
 
-/**
- * Masaüstü bölüm menüsü (solda dikey). Seçili satır kenar çubuğunun seçili diliyle: zemin +
- * marka mürekkebi + ince çizgi. Bağlantılar `replace`; yukarı/aşağı oklar odağı taşır.
- */
 export function SectionNav({ current, hrefFor }) {
   const { t, locale } = useLocale()
   const refs = useRef([])

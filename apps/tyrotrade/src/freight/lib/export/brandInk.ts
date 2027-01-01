@@ -1,27 +1,3 @@
-/**
- * SUNUM ÇIKTISININ MÜREKKEBİ — marka renklerini AÇIK ZEMİNDE okunur hâle
- * getirir.
- *
- * ─── NEDEN GEREKLİ ───────────────────────────────────────────────────────
- *
- * Üretilen dosya AÇIK TEMALIDIR (bir rapor kâğıda basılır ve beyaz zeminde
- * okunur), ama renkleri o an ekranda ne varsa oradan alıyoruz. Uygulamanın
- * bazı paletleri bu varsayımı kırıyor: `.dark[data-palette="black"]`
- * `--brand-deep` / `--brand-via` / `--brand-text` ve beş `--brand-logo-*`
- * token'ının HEPSİNİ `#ffffff` yapıyor (`src/index.css`). O paletteyken
- * çıktı alan kullanıcı beyaz zemine beyaz metin basardı — hata vermeden.
- *
- * İki savunma:
- *   1. `guardBrand` — dejenere bir rampayı (neredeyse beyaz) TOPTAN açık
- *      tema varsayılanıyla değiştirir. Yarım değiştirmek, logonun yarısı
- *      bir palet yarısı başka palet demek olurdu.
- *   2. `inkify` — METİN olarak kullanılan tonları, hue'yu koruyarak
- *      siyaha doğru karartıp beyaz üstünde WCAG AA (4.5:1) eşiğine
- *      çıkarır. Dolgu olarak kullanılan tonlara (gradyan durağı)
- *      uygulanmaz: orada kontrast şartı yok.
- *
- * DOM'a HİÇ dokunmaz — saf fonksiyonlar, izole olarak sınanabilir.
- */
 
 export type Rgb = [number, number, number];
 
@@ -48,7 +24,6 @@ const lin = (c: number) => {
 export const relLum = (rgb: Rgb): number =>
   0.2126 * lin(rgb[0]) + 0.7152 * lin(rgb[1]) + 0.0722 * lin(rgb[2]);
 
-/** Beyaz zemine karşı kontrast oranı. */
 export const contrastOnWhite = (rgb: Rgb): number => 1.05 / (relLum(rgb) + 0.05);
 
 const hex = (n: number) =>
@@ -56,7 +31,6 @@ const hex = (n: number) =>
     .toString(16)
     .padStart(2, "0");
 
-/** Hue'yu koruyarak siyaha doğru karartır; beyaz üstünde hedef kontrasta çıkar. */
 export function inkify(color: string, target = 4.5): string {
   const p = parseRgb(color);
   if (!p) return color;
@@ -65,7 +39,6 @@ export function inkify(color: string, target = 4.5): string {
   return `#${hex(p[0] * f)}${hex(p[1] * f)}${hex(p[2] * f)}`;
 }
 
-/** Açık tema varsayılanı — uygulamanın kendi Ocean Breeze ailesinden. */
 export const LIGHT_FALLBACK = {
   deep: "#03045e",
   via: "#0077b6",
@@ -80,23 +53,14 @@ export const LIGHT_FALLBACK = {
 };
 
 export interface GuardedBrand {
-  /** Bölüm numaraları, bölüm adı, içindekiler — METİN, mürekkeplendirilmiş. */
   brand: string;
-  /** Yalnız gradyanın ikinci durağı — dolgu, asla metin. */
   brand2: string;
-  /** Kelime markasındaki "Trade" — METİN, mürekkeplendirilmiş. */
   brandInk: string;
-  /** Gradyanın ilk durağı. */
   band1: string;
   logo: [string, string, string, string, string];
-  /** Rampa dejenereydi ve varsayılanla değiştirildi. */
   degenerate: boolean;
 }
 
-/**
- * ⚠️ `inkify`DEN ÖNCE ÇALIŞIR. `inkify("#ffffff")` ölü bir griye çözülür;
- * dejenere bir rampa TOPTAN değiştirilmek zorunda.
- */
 export function guardBrand(b: {
   deep: string;
   via: string;

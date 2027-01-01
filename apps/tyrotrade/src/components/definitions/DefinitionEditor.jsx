@@ -17,7 +17,6 @@ import { FIELDS, missingRequired, normalize } from "./definitionForms"
 const CONTROL =
   "no-ios-zoom h-10 w-full rounded-lg border border-border bg-background px-3 text-[0.8125rem] outline-none transition focus-visible:border-brand/40 focus-visible:ring-2 focus-visible:ring-brand/25 [@media(pointer:coarse)]:h-11"
 
-/** Dataverse'in yetki reddi (403) ayrı söylenir: "kaydedilemedi" değil, "yetkin yok". */
 function errorText(err, t) {
   const msg = String(err?.message ?? "")
   if (/403|Forbidden|0x80040220|privilege/i.test(msg)) return t("defs.edit.forbidden")
@@ -90,12 +89,6 @@ function Field({ field, item, defs, onChange }) {
   )
 }
 
-/**
- * Tanım satırını ekleyen / düzenleyen / silen pencere. Kayıttan ÖNCE değişiklik uygulanmış tanımlar
- * denetlenir (`changeProblems`); sorun varsa düğme kapalı ve sebep pencerede yazılı. Silme iki adım:
- * "Sil" → "Silmeyi onayla" (geri alınamaz, rakamı değiştirir). Her açılışta `key` ile yeniden kurulur:
- * durum (alanlar, hata, onay) bir önceki satırdan taşınmaz.
- */
 export function DefinitionEditor({ kind, initial, defs, onClose }) {
   const { t } = useLocale()
   const open = !!initial

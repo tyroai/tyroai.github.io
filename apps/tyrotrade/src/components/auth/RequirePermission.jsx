@@ -6,23 +6,6 @@ import { useAccess } from "@/hooks/useAccess"
 import { can, canOpenRoute } from "@/access"
 import { useLocale } from "@/hooks/useLocale"
 
-/**
- * Yetkisiz kullanıcının gördüğü sayfa.
- *
- * NEDEN SESSİZ YÖNLENDİRME DEĞİL: `/em-overview`'a yer imi koymuş ya da
- * bağlantıyı e-postayla almış bir kullanıcı `/dashboard`'a atılırsa
- * uygulamanın bozuk olduğunu düşünür ve BT'ye "sayfa açılmıyor" diye yazar.
- * Kapının kapalı OLDUĞUNU ve kimin oturumunda kapalı olduğunu söylemek, o
- * destek turunu baştan bitirir.
- *
- * Oturum kimliği bilinçli olarak yazılı: yetki listeleri UPN üzerinden
- * çalışıyor ve kullanıcı ikinci bir hesapla (konuk, kişisel) girmiş olabilir.
- * "Hangi kullanıcıyla bakıyorsun" sorusu bu satır olmadan telefonla
- * sorulmak zorunda.
- *
- * Dil `NotAuthorizedApp` ile aynı: kilit ikonu, marka gradyanlı kutu, tek
- * aksiyon. Kırmızı/destructive YOK — kullanıcı hata yapmadı.
- */
 export function NoAccess({ pageLabel }) {
   const { t } = useLocale()
   const navigate = useNavigate()
@@ -30,9 +13,6 @@ export function NoAccess({ pageLabel }) {
   const reduceMotion = useReducedMotion()
 
   return (
-    /* `flex-1` + `overflow-auto`: kabuk (DashboardLayout) sabit yükseklikte
-       ve `overflow-hidden`; `min-h-full` verilse kısa bir pencerede kart
-       kesilir ve kaydırılamazdı. */
     <div className="flex flex-1 items-center justify-center overflow-auto p-4 sm:p-8">
       <motion.div
         initial={reduceMotion ? false : { opacity: 0, y: 12, scale: 0.98 }}
@@ -66,45 +46,12 @@ export function NoAccess({ pageLabel }) {
   )
 }
 
-/**
- * Rota koruması. İzin yoksa çocuğu HİÇ MOUNT ETMEZ.
- *
- * Mount etmemek gizlemekten farklı ve burada fark önemli: freight sayfaları
- * mount olur olmaz Dataverse'e sorgu atıyor (`useFixedCosts`,
- * `useBudgetCosts`, ayna yenileme). CSS ile saklanan bir sayfa o sorguları
- * yine atar, yani veri yetkisiz kullanıcının tarayıcısına iner ve
- * IndexedDB aynasına yazılır. Ağ katmanı bu uygulamada bir kapı değil —
- * Dataverse istemcisi kullanıcının kendi token'ıyla konuşuyor — o yüzden
- * tek doğru davranış isteği hiç başlatmamaktır.
- */
 export function RequirePermission({ permission, pageLabel, children }) {
   const profile = useAccess()
   if (!can(profile, permission)) return <NoAccess pageLabel={pageLabel} />
   return children
 }
 
-/**
- * Yalnızca YÖNETİCİ kapısı — bugün tek kullanıcısı `/security`.
- *
- * Bir `Permission` uydurulmadı bilerek: hiçbir role verilmeyen sahte bir
- * izin, izin listesini okuyan kişiye "bu birine verilebilir" yalanını
- * söylerdi. Yetki denetimi bir rolün parçası değil, uygulamanın yönetimidir.
- *
- * Kapı `canOpenRoute` ile AYNI kaynaktan karar verir; gezinme yüzeyleri de
- * onu çağırıyor, yani menüde görünen ile açılabilen ayrışamaz.
- *
- * ⚠️ **ROTA ADI PROP'TUR, GÖMÜLÜ DEĞİL** (2026-09-10, sahada yakalandı).
- * Bileşen sabit `"settings"` soruyordu; `/settings` kaldırılınca o ad
- * `ADMIN_ONLY_ROUTES`tan da düştü ve `canOpenRoute` BİLİNMEYEN rotaya
- * `true` dönüyor (`permission === undefined ? true`). Sonuç: `/security` —
- * 54 kişinin UPN'i, rolleri ve maliyet merkezi kapsamı — giriş yapmış HER
- * kullanıcıya adresi yazarak açılır hâle geldi. Sidebar ve komut paleti
- * bağlantıyı doğru şekilde gizlediği için kusur GÖRÜNMÜYORDU; tek bir
- * paylaşılmış adrese kadar.
- *
- * Prop bu sınıftan bir sapmayı yapısal olarak imkânsız kılar: kapı artık
- * KORUDUĞU rotayı soruyor.
- */
 export function RequireAdmin({ routeId, pageLabel, children }) {
   const profile = useAccess()
   if (!canOpenRoute(profile, routeId)) return <NoAccess pageLabel={pageLabel} />

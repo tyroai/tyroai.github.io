@@ -6,17 +6,9 @@ import type { Port, Waypoint } from "@/freight/lib/dataverse/entities";
 const HEMISPHERE_THRESHOLD = 180;
 
 interface BuildOpts {
-  /** Number of points to interpolate per segment between consecutive nodes */
   pointsPerSegment?: number;
 }
 
-/**
- * Build a sea route LineString from origin → optional waypoints → destination.
- * Each segment is smoothed with great-circle interpolation. Waypoints should be
- * placed in straits, canals, and open-ocean inflection points so the resulting
- * polyline never crosses land. Real shipping-lane data (searoute-ts) can plug
- * into the same signature later.
- */
 export function buildSeaRoute(
   origin: Port,
   destination: Port,
@@ -31,7 +23,6 @@ export function buildSeaRoute(
   ];
 
   if (nodes.length === 2 && (!waypoints || waypoints.length === 0)) {
-    // No waypoints supplied — fall back to great-circle for a single arc
     return greatCircleLine(nodes[0], nodes[1], pointsPerSegment * 4);
   }
 
@@ -66,10 +57,6 @@ function greatCircleLine(a: Position, b: Position, npoints: number): Feature<Lin
   return route as Feature<LineString>;
 }
 
-/**
- * Bounding box [west, south, east, north] for the entire route (origin,
- * waypoints, destination), padded for visual breathing room.
- */
 export function routeBbox(
   origin: Port,
   destination: Port,

@@ -8,44 +8,25 @@ import { useBrandAccent } from "@/freight/hooks/useBrandAccent";
 import { useLocale } from "@/hooks/useLocale";
 import { cn } from "@/lib/utils";
 
-/* ─────────── Sort spec ─────────── */
 
 export interface KpiSortSpec {
-  /** Currently-applied sort direction. */
   value: "default" | "reverse";
-  /** Toggle between default ↔ reverse. */
   onChange: (next: "default" | "reverse") => void;
-  /** Tooltip text shown when sort is on its **default** orientation. */
   defaultLabel: string;
-  /** Tooltip text shown when sort has been **reversed**. */
   reverseLabel: string;
 }
 
 interface KpiDrawerToolbarProps {
   query: string;
   onQueryChange: (q: string) => void;
-  /** Number of rows currently visible after free-text filtering. */
   resultCount: number;
-  /** Total project pool feeding the drawer (denominator for the counter). */
   totalCount: number;
-  /** Optional sort flip — when omitted, the toggle is hidden. */
   sort?: KpiSortSpec;
-  /** Optional inline secondary toggle (e.g. supplier/buyer in CounterpartyBreakdown).
-   *  Sits to the left of the search input so the primary control rail stays familiar. */
   segmentSlot?: React.ReactNode;
-  /** Placeholder for the search input. */
   placeholder?: string;
   className?: string;
 }
 
-/**
- * Sticky search + sort bar that lives at the top of every KPI detail
- * drawer body. Mirrors the rounded-full search dialect from
- * `ProjectList` so the visual language is consistent across the app.
- *
- * The sort button only renders when a `sort` spec is supplied — drawers
- * with deterministic categorical order (Pipeline, Currency) opt out.
- */
 export function KpiDrawerToolbar({
   query,
   onQueryChange,
@@ -72,7 +53,7 @@ export function KpiDrawerToolbar({
       <div className="flex items-center gap-2">
         {segmentSlot}
 
-        {/* Search */}
+        { }
         <div className="relative flex-1 min-w-0">
           <HugeiconsIcon
             icon={Search01Icon}
@@ -94,9 +75,6 @@ export function KpiDrawerToolbar({
               "placeholder:text-muted-foreground/70 transition-shadow"
             )}
             style={{
-              // Same geometry as before; the specular lift is the shared
-              // --spec-highlight (a white scar in dark mode otherwise) and the
-              // drop shadow is mixed off --foreground so it inverts.
               boxShadow:
                 "inset 0 1px 0 0 var(--spec-highlight), 0 2px 6px -3px color-mix(in oklab, var(--foreground) 16%, transparent)",
             }}
@@ -113,7 +91,7 @@ export function KpiDrawerToolbar({
           )}
         </div>
 
-        {/* Sort flip */}
+        { }
         {sort && (
           <button
             type="button"
@@ -147,7 +125,7 @@ export function KpiDrawerToolbar({
         )}
       </div>
 
-      {/* Counter row */}
+      { }
       <div className="flex items-center justify-between mt-1.5 px-1">
         <span className="text-[0.65625rem] text-muted-foreground/85 truncate">
           {sort

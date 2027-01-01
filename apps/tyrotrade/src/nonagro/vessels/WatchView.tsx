@@ -8,16 +8,14 @@ import { FleetMap } from "./FleetMap";
 import { useProjectRealizedPnl } from "@/freight/hooks/useProjectRealizedPnl";
 import { day, dayY, tons, usdM, useMargin, useReasonText } from "./fmt";
 import { riskTone, type Lens, type Ranked, type Stage } from "./model";
-import { RiskScore, SearchBox, SegRoute, Shape, StageTag, VesselName } from "./parts";
+import { rowMenuProps, useOpenVoyageMenu } from "./menu";
+import { ProjLine, RiskScore, SearchBox, SegRoute, Shape, StatusTag, VesselName } from "./parts";
 import { River } from "./River";
 import { realizedCell } from "./realized";
 import { RouteProgress } from "./RouteStrip";
 import { useEvoLocale } from "./strings";
+import { RowMenuButton } from "./VoyageMenu";
 
-/**
- * Haritadaki kartın göstergeleri. Gerçekleşen K&Z sefer dosyasıyla aynı kancadan (önbellek ortak):
- * kart açılınca istenir, dosya açıldığında yeniden sorulmaz.
- */
 function IntelKpis({ r }: { r: Ranked }) {
   const { t } = useEvoLocale();
   const margin = useMargin();
@@ -45,7 +43,6 @@ function IntelKpis({ r }: { r: Ranked }) {
   );
 }
 
-/** Etkin süzgeçlerin etiketi: aşama ya da mercek, yanında kaldırma düğmesi. */
 export function FilterChips({
   stage,
   lens,
@@ -80,10 +77,6 @@ export function FilterChips({
   );
 }
 
-/**
- * Gözetleme: solda filonun haritası ve seçili seferin kartı, sağda riske göre sıralı izleme
- * listesi, altta zaman çizelgesi. Klavyeyle ↑ ↓ gezilir, Enter dosyayı açar (sayfa düzeyinde).
- */
 export function WatchView({
   list,
   selected,
@@ -107,7 +100,6 @@ export function WatchView({
   onClearStage: () => void;
   onClearLens: () => void;
   today: string;
-  /** Sayfanın ortak araması; `list` ona göre süzülmüş gelir. */
   q: string;
   onQ: (q: string) => void;
   total: number;
@@ -115,11 +107,10 @@ export function WatchView({
   const { t } = useEvoLocale();
   const live = useVesselsLive();
   const why = useReasonText();
+  const openMenu = useOpenVoyageMenu();
   const voyages = React.useMemo(() => list.map((r) => r.v), [list]);
   const named = React.useMemo(() => new Set([...list].sort((a, b) => b.score - a.score).slice(0, 3).map((r) => r.v.no)), [list]);
   const listRef = React.useRef<HTMLOListElement>(null);
-  // Seçili sefer kartı haritanın sol altında durur; harita onun payını bırakarak odaklanır. Dar
-  // haritada kart haritanın altına iner, pay kalkar.
   const mapRef = React.useRef<HTMLDivElement>(null);
   const [wideMap, setWideMap] = React.useState(true);
   React.useEffect(() => {
@@ -131,12 +122,10 @@ export function WatchView({
   }, []);
   const sel = selected?.v;
 
-  // Klavyeyle seçilen satır görünür kalsın (liste kendi içinde kayar, sayfa kaymaz).
   React.useEffect(() => {
     const ol = listRef.current;
     const row = ol?.querySelector<HTMLElement>(`[data-no="${CSS.escape(sel?.no ?? "")}"]`);
     if (!ol || !row) return;
-    // `scrollIntoView` sayfayı da kaydırırdı; yalnız listenin kendi kaydırması ayarlanır.
     const top = row.getBoundingClientRect().top - ol.getBoundingClientRect().top + ol.scrollTop;
     if (top < ol.scrollTop) ol.scrollTop = top;
     else if (top + row.offsetHeight > ol.scrollTop + ol.clientHeight) ol.scrollTop = top + row.offsetHeight - ol.clientHeight;
@@ -154,21 +143,23 @@ export function WatchView({
             padding={wideMap ? { top: 40, bottom: 40, left: 342, right: 40 } : 30}
           />
           {sel && selected && (
-            <section className="evo-card evo-intel" aria-label={t("evo.intel.aria")}>
+            <section className="evo-card evo-intel" aria-label={t("evo.intel.aria")} {...rowMenuProps(openMenu, sel.project)}>
               <div className="row1">
                 <Shape stage={sel.stage} />
                 <b className="v">
                   <VesselName v={sel} />
                 </b>
-                <StageTag stage={sel.stage} />
+                <StatusTag v={sel} />
+                <RowMenuButton project={sel.project} />
               </div>
+              <ProjLine v={sel} />
               <SegRoute v={sel} />
               <RouteProgress v={sel} today={today} />
               <div className="evo-mut meta">
                 {[sel.eta ? `ETA ${dayY(sel.eta)}` : null, `${sel.cargo.productName} ${tons(sel.cargo.tons)} t`].filter(Boolean).join(" · ")}
               </div>
               <IntelKpis r={selected} />
-              {/* Kartın birincil eylemi: marka tonunda dolgu, solda dosya ikonu, sağda yön oku. */}
+              { }
               <button type="button" className="evo-open" onClick={() => onOpen(sel.no)}>
                 <HugeiconsIcon icon={FolderOpenIcon} size={18} strokeWidth={1.9} aria-hidden="true" />
                 <span>{t("evo.open")}</span>
@@ -194,7 +185,7 @@ export function WatchView({
           {list.length ? (
             <ol ref={listRef}>
               {list.map((r) => (
-                <li key={r.v.no}>
+                <li key={r.v.no} className="evo-wl-li" data-act={openMenu ? "" : undefined} {...rowMenuProps(openMenu, r.v.project)}>
                   <button type="button" className="evo-wl" data-no={r.v.no} aria-current={r.v.no === sel?.no} onClick={() => (window.matchMedia("(pointer: coarse)").matches ? onOpen(r.v.no) : onPick(r.v.no))} onDoubleClick={() => onOpen(r.v.no)}>
                     <RiskScore score={r.score} />
                     <span className="body">
@@ -205,6 +196,7 @@ export function WatchView({
                         </b>
                         <span className="num evo-mut">{day(r.v.eta)}</span>
                       </span>
+                      <ProjLine v={r.v} />
                       <SegRoute v={r.v} />
                       <ul>
                         {(r.reasons.length ? r.reasons.slice(0, 2).map(why) : [t("evo.reason.ok")]).map((x) => (
@@ -213,6 +205,7 @@ export function WatchView({
                       </ul>
                     </span>
                   </button>
+                  <RowMenuButton project={r.v.project} />
                 </li>
               ))}
             </ol>

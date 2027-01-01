@@ -3,10 +3,6 @@ import { useLocale } from "@/hooks/useLocale"
 import { BASES, RANGES } from "./logic"
 import { BASIS_TERM } from "./terms"
 
-/**
- * Sözleşme (birden çoksa), rapor tabanı (Futures Only / Combined — hiç karıştırılmaz) ve grafik
- * aralığı. Seçicide tabanın kısa adı durur; uzun adı kartın bağlam satırında, açıklaması ipucundadır.
- */
 export function CotControls({ contracts, contract, onContract, basis, onBasis, range, onRange, showRange }) {
   const { t } = useLocale()
   return (

@@ -1,8 +1,9 @@
 import { useMemo, type CSSProperties } from "react";
 import Invoice03Icon from "@hugeicons/core-free-icons/Invoice03Icon";
 import type { EmOverviewModel } from "@/freight/hooks/useEmOverview";
-import { useEmBiMonthDetail, useEmBiRealized, type EmBiErrorKind } from "@/freight/hooks/useEmBiRealized";
-import { buildEmBiTable } from "@/freight/lib/selectors/emBiRealizedTable";
+import { EmBiSegmentPicker } from "@/freight/components/dashboard/EmBiSegmentPicker";
+import { useEmBiMonthDetail, useEmBiRealized, useEmBiSegmentFilter, type EmBiErrorKind } from "@/freight/hooks/useEmBiRealized";
+import { buildEmBiTable, emBiSegments } from "@/freight/lib/selectors/emBiRealizedTable";
 import { formatDate } from "@/freight/lib/format";
 import { useAccess } from "@/hooks/useAccess";
 import { useSurface } from "@/nonagro/surface";
@@ -19,12 +20,6 @@ const ERROR_KEY: Record<EmBiErrorKind, string> = {
   upstream: "dash.rplBi.upstream",
 };
 
-/**
- * Canlı K&Z tablosunun Power BI (Fabric) sürümü, yeni tasarımda tablonun altında. Yalnız Trade
- * yüzeyinde (kapsam TRD-FTB; tyroEnergy'de çizilmez) ve yalnız tam yöneticide. Kendi sarmalayıcısını
- * çizer ki görünmediğinde ızgarada boş satır kalmasın. Aya basınca canlı tablonun ay dökümüyle aynı
- * panel açılır, projeler Power BI'dan (`emBiMonthDetail`).
- */
 export function BiPnlTable({ vm, usd, i, className, style }: {
   vm: EmOverviewModel;
   usd: (v: number) => string;
@@ -35,9 +30,15 @@ export function BiPnlTable({ vm, usd, i, className, style }: {
   const { t } = useLocale();
   const { isAdmin } = useAccess();
   const enabled = useSurface() === "trade" && isAdmin;
-  const { data, error, isLoading, reload } = useEmBiRealized(vm.selectedFy?.startYear ?? 0, enabled);
-  const table = useMemo(() => (data ? buildEmBiTable(data, t("dash.rpl.total")) : null), [data, t]);
-  const month = useEmBiMonthDetail(enabled);
+  const fy = vm.selectedFy?.startYear ?? 0;
+  const { data, error, isLoading, reload } = useEmBiRealized(fy, enabled);
+  const [segments, setSegments] = useEmBiSegmentFilter(fy);
+  const segmentOptions = useMemo(() => emBiSegments(data), [data]);
+  const table = useMemo(
+    () => (data ? buildEmBiTable(data, t("dash.rpl.total"), undefined, segments) : null),
+    [data, t, segments],
+  );
+  const month = useEmBiMonthDetail(enabled, segments);
   if (!enabled) return null;
 
   const title = t("dash.rplBi.title");
@@ -52,7 +53,25 @@ export function BiPnlTable({ vm, usd, i, className, style }: {
   return (
     <div className={className} style={style}>
       {table ? (
-        <PnlTable vm={vm} usd={usd} i={i} source={{ data: table, title, subtitle, onOpen: month.open }} />
+        <PnlTable
+          vm={vm}
+          usd={usd}
+          i={i}
+          source={{
+            data: table,
+            title,
+            subtitle,
+            onOpen: month.open,
+            headerExtra: (
+              <EmBiSegmentPicker
+                options={segmentOptions}
+                selected={segments}
+                onChange={setSegments}
+                className="w-[13rem] max-w-[45%] shrink-0"
+              />
+            ),
+          }}
+        />
       ) : (
         <div className="eo-card eo-tile eo-rise" style={{ ["--i" as string]: i }}>
           <div className="eo-row eo-tile-head" style={{ marginBottom: "0.75rem" }}>

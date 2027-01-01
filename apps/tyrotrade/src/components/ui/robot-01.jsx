@@ -4,7 +4,6 @@ import { forwardRef } from 'react';
 import { useIconAnimation } from '@/lib/use-icon-animation';
 import { cn } from '@/lib/utils';
 
-// the antenna tunes in, the face tilts, and a segmented status display responds
 const robotHeadVariants = {
   normal: { rotate: 0, translateY: 0, transition: { type: 'spring', duration: 0.45, bounce: 0 } },
   animate: {

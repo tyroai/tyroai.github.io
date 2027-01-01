@@ -6,14 +6,8 @@ import { getNumberLocale } from "@/lib/numberLocale";
 import { dailySpend, elapsedPct, statusOf } from "./model";
 import { useEfcLocale } from "./strings";
 
-/** Kutunun yüksekliği 11rem (efc.css); iç ölçüler ondan türer, ekran yoğunluğuyla birlikte ölçeklenir. */
 const BOX_REM = 11;
 
-/**
- * Dönem içinde harcama: gerçekleşen basamaklı çizgi, bütçe temposu düz çizgi (dönem sonunda dönem
- * bütçesine varır), planlanan bugünden dönem sonuna kesik çizgi. Çizim kutunun gerçek pikseliyle
- * yapılır (yazı ölçeklenmez); imleç ya da ok tuşları bir günü seçer ve o günün rakamlarını gösterir.
- */
 export function SpendChart({ center, win, todayIso }: { center: PnlCenterNode; win: BudgetWindow; todayIso: string }) {
   const { t } = useEfcLocale();
   const [box, setBox] = React.useState<HTMLDivElement | null>(null);
@@ -52,7 +46,6 @@ export function SpendChart({ center, win, todayIso }: { center: PnlCenterNode; w
 
   const dayFmt = new Intl.DateTimeFormat(getNumberLocale(), { day: "numeric", month: "short", timeZone: "UTC" });
   const label = (iso: string) => dayFmt.format(new Date(`${iso}T00:00:00Z`));
-  // Dar kutuda beş etiket birbirine girer; üçe iner.
   const marks = (size.w < 26 * rem ? [0, 0.5, 1] : [0, 0.25, 0.5, 0.75, 1]).map((pos) => Math.max(1, Math.round(pos * days)));
   const hit = picked === null ? null : daily[picked - 1];
 

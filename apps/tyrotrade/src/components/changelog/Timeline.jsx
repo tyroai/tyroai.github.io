@@ -7,7 +7,6 @@ import { cn } from "@/lib/utils"
 import { EntryRow } from "./EntryRow"
 import { dayLabel } from "./changelogList"
 
-/** "Son ziyaretin" ayracı: okunmamışlar ile okunmuşlar arasında ince çizgi (sohbet uygulamalarındaki "yeni" çizgisi). */
 function SeenDivider() {
   const { t, locale } = useLocale()
   return (
@@ -43,11 +42,6 @@ function Empty({ onClear }) {
   )
 }
 
-/**
- * Zaman çizgisi: gün gün gruplar. Geniş kapta tarih SOLDA yapışkan bir sütun (gün uzadıkça görünür
- * kalır), dar kapta kayıtların üstünde başlık. Tek `<h2>` iki düzeni kurar — ikinci bir başlık ekran
- * okuyucuya aynı tarihi iki kez söyletirdi. Günler arası ince çizgi, kartsız.
- */
 export function Timeline({
   groups,
   unreadIds,
@@ -85,7 +79,6 @@ export function Timeline({
                     <li
                       className={cn(
                         "border-t border-border/50 pt-4 first:border-t-0 first:pt-0",
-                        // Ayracın hemen ardında ikinci bir çizgi çizilmez.
                         g.items[i - 1]?.id === divider && "border-t-0 pt-1",
                       )}
                     >

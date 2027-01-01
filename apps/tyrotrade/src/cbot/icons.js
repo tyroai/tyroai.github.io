@@ -12,7 +12,6 @@ import MapsIcon from "@hugeicons/core-free-icons/MapsIcon"
 import OilBarrelIcon from "@hugeicons/core-free-icons/OilBarrelIcon"
 import WheatIcon from "@hugeicons/core-free-icons/WheatIcon"
 
-/** Sayfa kimliği → simge. Kenar çubuğu, arama ve sayfa başlığı aynı simgeyi kullanır. */
 export const PAGE_ICON = {
   "cbot-dashboard": DashboardSquare01Icon,
   "cbot-products": CornIcon,
@@ -26,7 +25,6 @@ export const PAGE_ICON = {
 
 export const pageIcon = (id) => PAGE_ICON[id] ?? AnalyticsUpIcon
 
-/** Veri alanı → simge (KPI kartı ve Dashboard bölümleri için). */
 export const DOMAIN_ICON = {
   brand: DashboardSquare01Icon,
   wasde: BalanceScaleIcon,
@@ -37,7 +35,6 @@ export const DOMAIN_ICON = {
   cot: ChartCandleIcon,
 }
 
-/** Ürün → simge (şeker küpü, soya fasulyesi…). */
 export const PRODUCT_ICON = {
   corn: CornIcon,
   wheat: WheatIcon,
@@ -47,9 +44,6 @@ export const PRODUCT_ICON = {
   sugar: CubeIcon,
 }
 
-// Bu sayfaların göstergeleri doğrudan ürünün kendisini anlatır ("Mısır · Hasat", "Mısır: hasat penceresindeki
-// eyalet"): simge sayfanın değil ürünün simgesidir. Öteki sayfalarda gösterge alanı (WASDE, satış, COT…) anlatır.
 const PRODUCT_KPI_PAGES = new Set(["cbot-crop-map", "cbot-calendar"])
 
-/** Gösterge kartının simgesi: ürünü anlatan sayfada ürün simgesi, yoksa sayfanın simgesi. */
 export const kpiIcon = (pageId, product) => (PRODUCT_KPI_PAGES.has(pageId) && PRODUCT_ICON[product]) || pageIcon(pageId)

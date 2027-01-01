@@ -7,23 +7,19 @@ import { compactTips, datedLabel, makeTip } from "@/cbot/lib/tips"
 import { useProductName } from "@/cbot/useProductName"
 import { formatDate } from "@/freight/lib/format"
 import { useLocale } from "@/hooks/useLocale"
-import { DEFAULT_BASIS, buildSnapshot, chartRows, contractsFor, seriesFor } from "./logic"
+import { buildSnapshot, chartRows, contractsFor, seriesFor } from "./logic"
+import { useCotBasis } from "./useCotBasis"
 import { useCotFormat } from "./useCotFormat"
 
 const SPARK_WEEKS = 40
 const has = (v) => v !== null && v !== undefined
 
-/**
- * Dashboard özeti: Managed Money net pozisyonu ve haftalık değişimi (Futures Only), son 6 ayın çizgisi.
- * Buğdayda üç sözleşme olduğundan her biri ayrı öğedir (ilki ana kalem). Tek sözleşmeli ürünlerde şerit
- * üçe tamamlanır: üretici/tüccar net pozisyonu ve toplam açık pozisyon. Değişim önceki rapor tam 7 gün
- * önceyse vardır, yoksa hiç gösterilmez.
- */
 export function useCotHeadline(product) {
   const { t } = useLocale()
   const fmt = useCotFormat()
   const { nameLc } = useProductName(product)
   const { status, data } = useCbotData("cot")
+  const [basis] = useCotBasis()
   return useMemo(() => {
     if (status !== "ready") return { status, items: [] }
     const contracts = contractsFor(data, product)
@@ -33,7 +29,7 @@ export function useCotHeadline(product) {
       sparkProps(dates.map((d, i) => ({ value: values[i], label: formatDate(d), text: has(values[i]) ? `${fmt.int(values[i])} ${t("cbot.cot.unit")}` : undefined })), SPARK_WEEKS, weeks)
     const change = (v) => (has(v) ? { delta: fmt.signed(v), deltaDir: dirOf(v), deltaLabel: wow } : {})
     const items = contracts.flatMap((c, k) => {
-      const series = seriesFor(data, DEFAULT_BASIS, c.code)
+      const series = seriesFor(data, basis, c.code)
       const snap = buildSnapshot(series)
       const mm = snap?.groups.find((g) => g.id === "mm")
       if (!mm) return []
@@ -49,7 +45,6 @@ export function useCotHeadline(product) {
         ...change(mm.change),
       }
       if (has(mm.net)) {
-        // Kalın parçalar tek yer tutucudan çıkar (`side`, `value`, `change`); tooltip o metne göre aranır.
         const side = t(`cbot.story.cot.side.${mm.net < 0 ? "sell" : "buy"}`)
         const value = fmt.int(Math.abs(mm.net))
         const change = fmt.signed(mm.change)
@@ -90,7 +85,6 @@ export function useCotHeadline(product) {
         })
       }
       if (contracts.length > 1) return [item]
-      // Tek sözleşme: fonların karşı tarafı (üretici/tüccar) ve piyasanın büyüklüğü (açık pozisyon).
       const prod = snap.groups.find((g) => g.id === "prod")
       const extras = []
       if (prod && has(prod.net)) {
@@ -116,5 +110,5 @@ export function useCotHeadline(product) {
       return [item, ...extras]
     })
     return { status, items }
-  }, [status, data, product, t, fmt, nameLc])
+  }, [status, data, product, basis, t, fmt, nameLc])
 }

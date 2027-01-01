@@ -30,7 +30,6 @@ export function NavSecondary({ items, activeId, onSelect, ...props }) {
   )
 }
 
-/** One footer row — separate component so it can call `useAnimatedIcon`. */
 function NavSecondaryRow({ item, active, onSelect, t }) {
   const { icon, hoverProps } = useAnimatedIcon(item)
   return (
@@ -53,9 +52,8 @@ function NavSecondaryRow({ item, active, onSelect, t }) {
       >
         {icon}
         <span>{t(item.labelKey)}</span>
-        {/* Okunmamış sayacı — bugün yalnız Yenilikler kullanıyor. Daraltılmış
-            (icon) kipte rakam sığmıyor, orada ikonun köşesinde bir noktaya
-            iniyor: gösterge kaybolmasın ama satırı da taşırmasın. */}
+        {
+}
         {item.badge > 0 && (
           <>
             <span className="ml-auto min-w-4 rounded-full bg-brand px-1 text-center text-[0.65625rem] font-semibold leading-4 text-white group-data-[collapsible=icon]:hidden">

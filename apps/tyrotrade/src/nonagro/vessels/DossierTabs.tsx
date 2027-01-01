@@ -4,7 +4,7 @@ import ArrowRight01Icon from "@hugeicons/core-free-icons/ArrowRight01Icon";
 import type { ProjectRealizedPnl } from "@/freight/hooks/useProjectRealizedPnl";
 import { formatDate } from "@/freight/lib/format";
 import { pressable } from "./act";
-import { dayY, tons, usd, usdM, useMargin, usePct } from "./fmt";
+import { dayY, tons, usd, usdM, useErpLabel, useMargin, usePct } from "./fmt";
 import type { MoneySheet } from "./MoneySheets";
 import type { Voyage } from "./model";
 import { useEvoLocale } from "./strings";
@@ -12,7 +12,6 @@ import { useEvoLocale } from "./strings";
 type Tab = "money" | "cargo" | "parties" | "notes";
 const TABS: readonly Tab[] = ["money", "cargo", "parties", "notes"];
 
-/** Tahmini ile gerçekleşen yan yana: iki çubuk aynı ölçekte, sağda tutar. */
 function Compare({ rows }: { rows: { label: string; value: string; exact?: string; width: number; tone: string; muted?: boolean }[] }) {
   return (
     <div className="evo-cmp">
@@ -44,19 +43,15 @@ function Grid({ items }: { items: [string, React.ReactNode][] }) {
   );
 }
 
-/** Kutu başlığının sonundaki "döküm açılır" işareti. */
 function Go() {
   return <HugeiconsIcon className="evo-go" icon={ArrowRight01Icon} size={15} strokeWidth={2} aria-hidden="true" />;
 }
 
-/**
- * Dört sekme: Para · Yük · Taraflar · Notlar. Sefer Takibi'ndeki beş kartın bütün alanları burada;
- * Para'daki iki kutu, Sefer Takibi'ndeki kartlar gibi, dökümünü açar (`onSheet`).
- */
 export function DossierTabs({ v, real, onSheet }: { v: Voyage; real: ProjectRealizedPnl; onSheet: (s: MoneySheet) => void }) {
   const { t } = useEvoLocale();
   const pct = usePct();
   const margin = useMargin();
+  const erpLabel = useErpLabel();
   const [tab, setTab] = React.useState<Tab>("money");
   const ids = React.useId();
   const p = v.project;
@@ -168,6 +163,7 @@ export function DossierTabs({ v, real, onSheet }: { v: Voyage; real: ProjectReal
           [t("evo.p.company"), vp?.companyId || "—"],
           [t("evo.p.delivery"), vp?.deliveryTerm ?? p.incoterm ?? "—"],
           [t("evo.p.payment"), [vp?.paymentTerm, vp?.paymentSchedule].filter(Boolean).join(" – ") || "—"],
+          [t("evo.erp.title"), erpLabel(v.erp)],
           [t("evo.p.projDate"), formatDate(p.projectDate)],
           [t("evo.p.opDate"), formatDate(p.operationPeriod)],
         ]}

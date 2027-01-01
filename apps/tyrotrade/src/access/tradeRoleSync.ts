@@ -3,19 +3,6 @@ import { DATAVERSE_URL } from "@/lib/msal";
 import { normalizeUpn } from "@/access/securityTable";
 import { tradeCall } from "@/lib/tradeApi";
 
-/**
- * Güvenlik sayfası ↔ tyro'deki Trade rolleri. Yetki tablosunda satırı olan kişi "tyro Trade User"
- * alır (yoksa tabloyu okuyamaz, uygulamaya giremez); tam yönetici ayrıca "tyro Trade Admin" alır.
- * Satır silinince ikisi, tam yöneticilik kalkınca Admin geri alınır.
- *
- * Atamayı sayfayı kullanan yönetici yapar: "tyro Trade Admin" rolünde `prvAssignRole` var. Dataverse
- * yalnız kişinin kendi yetkilerini aşmayan rolü vermesine izin verir. Kişi tyro'de kullanıcı değilse
- * (ortamın güvenlik grubunda yok) rol verilemez; hata çağırana döner, sayfa uyarı gösterir.
- *
- * Canlıda iş ara serviste (`api/lib/securityOps.js` › `roleSync`, yönetici adına OBO): tarayıcı
- * paketi ve ağ Dataverse sistem tablosu adlarını taşımasın. Aşağıdaki doğrudan yol yalnız geliştirmede
- * (`npm run dev`, ara servis yok) çalışır; canlı derlemede ölü kod olarak düşer.
- */
 
 export const TRADE_USER_ROLE = "tyro Trade User";
 export const TRADE_ADMIN_ROLE = "tyro Trade Admin";
@@ -57,7 +44,6 @@ export interface RoleChange {
   on: boolean;
 }
 
-/** Rolü istenen duruma getirir; gerçekten değiştiyse değişikliği döner (sayfa bildirimi için). */
 async function setRole(uid: string, role: string, on: boolean): Promise<RoleChange | null> {
   const rid = await roleId(role);
   if ((await hasRole(uid, rid)) === on) return null;
@@ -72,11 +58,6 @@ async function setRole(uid: string, role: string, on: boolean): Promise<RoleChan
   return { role, on };
 }
 
-/**
- * Kişinin Trade rollerini yetki tablosundaki durumuna getirir. `member`: tabloda satırı var mı;
- * `admin`: tam yönetici mi. Kişi tyro'de yoksa: satır siliniyorsa yapılacak bir şey yok, değilse hata.
- * Döner: gerçekten değişen roller (değişmeyen boş liste).
- */
 export async function syncTradeRoles(
   upn: string,
   state: { member: boolean; admin: boolean },

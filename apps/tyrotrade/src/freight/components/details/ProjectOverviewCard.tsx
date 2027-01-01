@@ -23,48 +23,28 @@ interface Props {
   project: Project;
 }
 
-// Hero badge palette — distinct semantic color per voyage stage so a glance
-// at the image tells the operator where the cargo is in its lifecycle. Each
-// stage resolves to its `--status-*` token, the same variables the left-rail
-// dots read, so pill and dot can never drift apart.
 const STATUS_HERO_VAR: Record<string, string> = {
-  // Pre-loading — matches left-rail dot
   "To Be Nominated": "--status-tbn",
-  // Vessel assigned — matches left-rail dot
   Nominated: "--status-nominated",
-  // Active voyage — matches left-rail dot
   Commenced: "--status-commenced",
-  // Done
   Completed: "--status-completed",
   Closed: "--status-closed",
   Cancelled: "--status-cancelled",
-  // Project-level fallbacks (when ship row has no status)
   Open: "--status-nominated",
   Açık: "--status-nominated",
   Kapalı: "--status-closed",
 };
 
-/** Chrome shared by every hero status pill; the hue itself comes from
- *  `heroStatusStyle` since CSS variables can't ride in a utility class. */
 const HERO_STATUS_CLASS = "text-white border shadow-sm";
 
 function heroStatusStyle(status: string): React.CSSProperties {
   const v = STATUS_HERO_VAR[status] ?? "--status-tbn";
   return {
     backgroundColor: `var(${v})`,
-    // The pill floats on a photo with white text in both themes, so the rim
-    // is a lightened cut of the fill rather than a theme-relative border.
     borderColor: `color-mix(in oklab, var(${v}) 55%, white)`,
   };
 }
 
-/* ─────────── Tinted callout helpers ───────────
- * The source used Tailwind's 500/8 + 500/20 + 700 triple per callout. The
- * first two translate straight to a color-mix on the token; the third has no
- * Tailwind equivalent — a token like --warning is a FILL, far too light to
- * read as text on a white card. Mixing it toward --foreground reproduces the
- * "-700" shade in light mode and, because --foreground flips, a legible
- * "-300" shade in dark mode from the same expression. */
 function calloutBlock(v: string): React.CSSProperties {
   return {
     backgroundColor: `color-mix(in oklab, var(${v}) 10%, transparent)`,
@@ -81,22 +61,10 @@ export function ProjectOverviewCard({ project }: Props) {
   const sea = isSea(project);
   const Icon = sea ? Ship : Truck;
   const vp = project.vesselPlan;
-  // Hero image follows the voyage stage (Pending → Loading → In-transit
-  // → Completed). See `selectHeroImage` for the mapping.
   const url = selectHeroImage(project);
-  // Defensive guard: F&O `mserp_vessel` is a bare numeric RecID. If
-  // an upstream change ever lets it leak through composer's
-  // resolution chain (or the user is on a stale bundle), don't show
-  // a 10-digit number as a vessel name — surface the em-dash so the
-  // card remains semantically correct.
   const vesselName = selectVesselName(project) ?? "—";
-  // "Ödeme Durumu" serbest metin: durum yazısı ya da kalan bakiye tutarı.
-  // Tutar okunduysa para birimi gemi satırında YOK, o yüzden projeden
-  // türetilir (CommoditySalesCard ile aynı zincir).
   const paymentCurrency =
     project.lines[0]?.currency ?? project.currency ?? "USD";
-  // Show vessel voyage status when it's set; otherwise fall back to the
-  // project-level Open/Closed status — there's no "Pending" sentinel.
   const vesselStatus = vp?.vesselStatus ?? project.status;
 
   return (
@@ -110,8 +78,8 @@ export function ProjectOverviewCard({ project }: Props) {
         />
         <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/15 to-transparent" />
 
-        {/* Top-right Sefer pill — frosted glass overlay so it reads as
-            voyage metadata regardless of the underlying hero image. */}
+        {
+}
         {vp && (
           <span
             className="absolute top-2.5 right-2.5 shrink-0 inline-flex items-center gap-1 h-6 px-2 rounded-full bg-black/35 backdrop-blur-md text-[0.65625rem] font-medium tracking-tight border border-white/25 text-white shadow-sm"
@@ -130,9 +98,8 @@ export function ProjectOverviewCard({ project }: Props) {
         )}
 
         <div className="absolute inset-x-0 bottom-0 p-3 flex items-end gap-2.5 text-white">
-          {/* Hero vehicle icon — same gradient-pill shape as the page
-              header, but with a content-semantic tone (sea = ocean blue,
-              road = warm orange) so it tracks transport mode, not theme. */}
+          {
+}
           <AccentIconBadge tone={sea ? TONE_SEA : TONE_ROAD}>
             <Icon className="size-4" strokeWidth={2} />
           </AccentIconBadge>
@@ -151,8 +118,6 @@ export function ProjectOverviewCard({ project }: Props) {
             )}
             style={{
               ...heroStatusStyle(vesselStatus),
-              // Gloss + drop shadow stay image-relative (the pill sits on the
-              // photo scrim, not on a themed surface) so they are unchanged.
               boxShadow:
                 "inset 0 1px 0 0 rgba(255,255,255,0.3), 0 2px 6px -1px rgba(0,0,0,0.25)",
             }}
@@ -170,8 +135,6 @@ export function ProjectOverviewCard({ project }: Props) {
                 {project.projectNo}
               </span>
               {project.organic && (
-                /* Green signs a STATE here (certified organic), not money —
-                   hence --success rather than --pl-pos. */
                 <span
                   className="inline-flex items-center gap-0.5 text-[0.5625rem] uppercase tracking-wide bg-success/10 px-1.5 py-0.5 rounded"
                   style={calloutLabel("--success")}
@@ -187,11 +150,8 @@ export function ProjectOverviewCard({ project }: Props) {
           </div>
         </div>
 
-        {/* Project info — single 2-col grid covering operational +
-            contractual fields. Grouped semantically: parties first,
-            categorisation in the middle, contractual terms last. The
-            divider between groups keeps the card scannable without
-            adding vertical bulk. */}
+        {
+}
         <div className="grid grid-cols-2 gap-x-3 gap-y-1.5 text-[0.6875rem]">
           <Row icon={<User />} label={t("proj.overview.trader")} value={project.traderNo} />
           <Row
@@ -225,7 +185,6 @@ export function ProjectOverviewCard({ project }: Props) {
         />
 
         {vp?.operationStatus && (
-          /* Operational state = OK/live → --success. */
           <div
             className="mt-3 px-3 py-2 rounded-xl border"
             style={calloutBlock("--success")}
@@ -243,7 +202,6 @@ export function ProjectOverviewCard({ project }: Props) {
         )}
 
         {vp?.description && (
-          /* The source's sky-blue WAS its accent — this is the brand callout. */
           <div
             className="mt-2 px-3 py-2 rounded-xl border"
             style={calloutBlock("--brand-via")}
@@ -260,12 +218,6 @@ export function ProjectOverviewCard({ project }: Props) {
         {vp?.demurrage && <DemurrageNotes notes={vp.demurrage} />}
 
         {vp?.paymentStatus && (() => {
-          /* BEKLEYEN ödeme gül tonuna döner (--payment-pending): gri blok
-             "bilgi" diyordu, oysa Pending bir bekleyen iş — kart taranırken
-             gözün takılması gereken yer. Diğer her durum gri kalır
-             (--pl-neutral): ödenmişi de renklendirmek uyarıyı sıradanlaştırır.
-             Karar `isPaymentPending` ile — bekleyenler kartıyla AYNI kural,
-             iki yüzey aynı kaydı farklı okumasın. */
           const tone = isPaymentPending(vp.paymentStatus)
             ? "--payment-pending"
             : "--pl-neutral";
@@ -274,9 +226,8 @@ export function ProjectOverviewCard({ project }: Props) {
               className="mt-2 px-3 py-2 rounded-xl border"
               style={calloutBlock(tone)}
             >
-              {/* "ÖDEME BİLGİSİ" başlığı YOK: hemen altındaki ilk satır zaten
-                  "Ödeme Durumu" diyor ve ikisi üst üste aynı şeyi söylüyordu.
-                  Blok kendi kenarlığıyla zaten ayrışıyor. */}
+              {
+}
               <PaymentInfoRows
                 raw={vp.paymentStatus}
                 currency={paymentCurrency}
@@ -291,20 +242,6 @@ export function ProjectOverviewCard({ project }: Props) {
 }
 
 
-/**
- * Ödeme bilgisi — ERP'de tek metin, burada AYRIŞTIRILMIŞ üç satır.
- *
- * Eskiden burada `paymentStatusLabel` ile rakamlar metinden SÖKÜLÜYORDU.
- * Serbest metin döneminde ("Pending 50.000") bu işe yarıyordu ama yeni
- * yapılandırılmış biçimde ("Completed - $25.000 - 15.09.2026") geriye
- * "Completed - $" gibi sakat bir ifade kalıyor — kullanıcı bunu bozuk
- * görüyor, haklı olarak. Artık değer çözülüp her parça kendi satırında
- * etiketiyle duruyor.
- *
- * Çözülemeyen ESKİ metinler olduğu gibi tek satırda gösterilir: bozuk
- * Türkçeyle yazılmış 250 kayıt var ve onları anlamlandırmaya çalışmak
- * yanlış bilgi üretmek olurdu — okunur kalmaları yeterli.
- */
 function PaymentInfoRows({
   raw,
   currency,
@@ -364,8 +301,8 @@ function PaymentInfoRows({
           </span>
         </div>
       ))}
-      {/* Alanlara sığmayan bir kalıntı varsa gizlenmez — kullanıcı ERP'de
-          fazladan ne yazdığını görmeli. */}
+      {
+}
       {info.legacy && (
         <div className="border-t pt-1 text-[0.65625rem] leading-snug text-muted-foreground"
           style={{ borderColor: `color-mix(in oklab, var(${tone}) 20%, transparent)` }}>
@@ -376,12 +313,6 @@ function PaymentInfoRows({
   );
 }
 
-/** Single-line contractual metadata strip for company / Incoterm /
- *  payment term. Each pair is rendered inline (small-caps label + bold
- *  value) with a middle-dot separator between pairs. Empty fields are
- *  skipped, the divider drops with them. Total height ~22px — replaces
- *  the previous 3-row grid that ate ~60px for short values like
- *  "DTRK / FOB / CAD". */
 function ContractStrip({
   companyId,
   deliveryTerm,
@@ -397,8 +328,6 @@ function ContractStrip({
   const items: { label: string; value: string }[] = [];
   if (companyId) items.push({ label: t("proj.overview.company"), value: companyId });
   if (deliveryTerm) items.push({ label: t("proj.overview.delivery"), value: deliveryTerm });
-  // Payment combines term + schedule under one "Ödeme" label so the strip
-  // doesn't repeat the word: "ÖDEME CAD – 30/60/90".
   const paymentParts = [paymentTerm, paymentSchedule].filter(
     (p): p is string => !!p && p.trim().length > 0
   );
@@ -426,10 +355,6 @@ function ContractStrip({
   );
 }
 
-/** Bulleted list of demurrage reasons + descriptions for the loading and
- *  discharge ports. Only entries with a value render — operators frequently
- *  fill in just one side, so the block stays terse. Amber palette flags the
- *  cost / risk nature of the data. */
 function DemurrageNotes({
   notes,
 }: {
@@ -507,26 +432,6 @@ function Row({
   );
 }
 
-/**
- * Reject pure-numeric strings as a vessel name display value.
- * F&O sometimes leaks a `mserp_vessel` RecID (e.g. "5637588578") when
- * the composer's resolution chain can't find a real string. Showing
- * a 10-digit number as a vessel name reads as nonsense — surface
- * the em-dash placeholder instead.
- */
-/**
- * Render "<projectDate> / <operationPeriod>" with em-dash
- * placeholders for missing sides:
- *
- *   both set    → "21.04.2026 / 15.05.2026"
- *   only signing→ "21.04.2026 / —"
- *   only exec   → "— / 15.05.2026"
- *   neither     → "—"
- *
- * Compact enough to share the right-rail row with the icon + label,
- * scannable enough that operators see the operasyon periyodu next
- * to the signing date without expanding anything.
- */
 function formatProjectDates(p: Project): string {
   const proje = p.projectDate ? formatDate(p.projectDate) : "—";
   const operasyon = p.operationPeriod ? formatDate(p.operationPeriod) : "—";

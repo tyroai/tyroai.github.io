@@ -6,15 +6,8 @@ import { cn } from "@/lib/utils"
 import { AccessGlyph, Chip, Chips, Muted, Note } from "./DetailParts"
 import { InsetGroup, RING } from "./primitives"
 
-/** Segment kapsamının daralttığı sayfalar: Sefer Takibi, Projeler ve tyroEnergy Vessel Ops. */
 const SEGMENT_ROUTES = new Set(["vessels", "data", "nonagro-vessels"])
 
-/**
- * Kişinin erişimi, okunacak hâliyle (Güvenlik → kişi → Erişim). Yöneticinin ilk sorusu "bu kişi
- * ne görüyor?": önce rol, sonra AÇIK sayfalar ve her birinin NEREDEN açıldığı (satırda, gri),
- * sonra kapsam (segment, merkez). Herkese açık sayfalar tek satırda; kapalılar katlı — on dört
- * satırın altısı "kapalı" diye okunmak zorunda değil. Her ad tıklanabilir, mercek değiştirir.
- */
 export function PersonAccess({ audit, person, onNavigate }) {
   const { t } = useLocale()
   const [showClosed, setShowClosed] = useState(false)
@@ -31,7 +24,6 @@ export function PersonAccess({ audit, person, onNavigate }) {
         : a.via === "admin"
           ? t("security.via.admin")
           : t("security.via.centers", { n: person.centers.length })
-    // Segment kapsamı sayfayı açmaz, daraltır — kaynağın yanına yazılır.
     return SEGMENT_ROUTES.has(a.routeId) && person.vesselSegments.length > 0
       ? `${base} · ${t("security.via.segments", { s: person.vesselSegments.join(", ") })}`
       : base

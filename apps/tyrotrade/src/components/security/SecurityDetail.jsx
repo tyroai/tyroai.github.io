@@ -6,43 +6,7 @@ import { useLocale } from "@/hooks/useLocale"
 import { Block, Chip, Chips, Muted, Note, PeopleList, Shell, ValueChip, ViaBreakdown } from "./DetailParts"
 import { PersonDetail } from "./PersonDetail"
 
-/**
- * ⚠️ KABA İŞARETÇİ SINIFLARI LİTERAL YAZILIR, DEĞİŞKENDEN KURULMAZ.
- *
- * Tailwind kaynağı METİN olarak tarar: `${COARSE}:min-h-9` gibi bir
- * şablon ifadesi hiçbir sınıf üretmez ve kural SESSİZCE ÖLÜ kalır —
- * ölçüldü, `dist` içinde tek bir `pointer: coarse` bloğu bile çıkmadı
- * ve dokunma hedefleri olduğu gibi kaldı. `pointer-coarse:` varyantı
- * Tailwind v4'te YOK, o yüzden bu dosyadaki `[@media(pointer:coarse)]:`
- * önekleri elle ve tam olarak yazılıdır.
- */
 
-/**
- * Seçili varlığın tam profili.
- *
- * ─── ÇAPRAZ REFERANSLAR TIKLANABİLİR ─────────────────────────────────────
- * Detaydaki her ad bir BAĞLANTIdır: kişinin merkezine basmak merceği
- * merkeze çevirip onu seçer, merkezin kişisine basmak geri getirir. Matrisin
- * iki yönü arasındaki mesafe böylece tek tık olur — bu ekranın var oluş
- * sebebi de tam olarak o mesafeydi.
- *
- * 2026-08-29'da matrisin EKSİK İKİ KENARI eklendi: rol ↔ sayfa. Sayfa
- * kartı artık o sayfayı açan ROLLERİ ve sayfaya ait olup onu AÇMAYAN
- * izinleri (`vessels.edit` — 17 kişi, hiçbir mercekte görünmüyordu)
- * yazıyor; rol kartı da rolün AÇTIĞI sayfaları. Ham izin dizesi
- * (`vessels.view`) bir sayfa adı değildir ve okuyanın kafasında o çeviriyi
- * yapmasını beklemek, ekranın işini kullanıcıya devretmekti.
- *
- * ─── ÖNCE ÖZET, SONRA KANIT ──────────────────────────────────────────────
- * Başlığın altında 2–3 rakamlık bir özet şeridi var. Öncesinde "bu kişi ne
- * kadarını görüyor" sorusunu cevaplamak için üç bloğu birden okumak
- * gerekiyordu; özet cevabı verir, bloklar kanıtı.
- *
- * ─── ADMİN İSTİSNASI HER YERDE YAZILIR ───────────────────────────────────
- * Yönetici her sayfayı ve her merkezi görür. Bunu yalnızca kişi kartında
- * söylemek yetmez: merkez kartında "3 kişi" yazarken 12 yöneticinin de o
- * satırları gördüğünü okumayan bir denetçi eksik sayar.
- */
 export function SecurityDetail({ audit, view, row, onNavigate }) {
   const { t, locale } = useLocale()
 
@@ -92,12 +56,8 @@ export function SecurityDetail({ audit, view, row, onNavigate }) {
           )}
         </Block>
 
-        {/* ── Bu sayfayı açan ROLLER ──
-            "Kimler açıyor" sorusunun cevabı bir kişi listesidir, ama
-            yöneticinin gerçekten sorduğu "NEDEN bu kadar kişi" ve cevabı
-            roldür. Yönetici listede yok (bkz. `audit.ts`) — her satırda
-            tekrarlayan bir gerçek, blok altındaki tek satırda bir kez
-            yazılı. */}
+        {
+}
         {route.permission && (
           <Block icon={ShieldKeyIcon} title={t("security.detail.grantedBy")} count={route.roles.length}>
             {route.roles.length === 0 ? (
@@ -115,20 +75,14 @@ export function SecurityDetail({ audit, view, row, onNavigate }) {
         )}
 
         <Block icon={UserGroupIcon} title={t("security.detail.whoCanOpen")} count={route.people.length}>
-          {/* ⚠️ KIRILIM ŞART: Sabit Giderler'i 36 kişi açıyor ama sayfayı
-              açan rolün 7 üyesi var. Aradaki fark merkez tablosunun ÖRTÜK
-              izni (22) ve yönetici muafiyeti (7); kırılım olmadan rol
-              listesi ile kişi sayısı birbirini yalanlıyor gibi okunuyordu.
-              (Ölçüldü 2026-08-29: 7 + 22 + 7 = 36.) */}
+          {
+}
           <ViaBreakdown counts={route.viaCounts} t={t} />
           <PeopleList people={route.people} onNavigate={onNavigate} t={t} />
         </Block>
 
-        {/* ── Sayfaya ait olup onu AÇMAYAN izinler ──
-            `vessels.edit` hiçbir mercekte görünmüyordu: `ROUTE_PERMISSION`da
-            geçmiyor, yani Sayfalar listesine düşmüyor; Roller merceğinde ise
-            yalnız ham bir dize olarak duruyordu. "Sefer Takibi'ni kimler
-            DÜZENLEYEBİLİR" gerçek bir soru ve cevabı 17 kişi. */}
+        {
+}
         {route.extraPermissions.length > 0 && (
           <Block
             icon={ShieldKeyIcon}
@@ -176,10 +130,6 @@ export function SecurityDetail({ audit, view, row, onNavigate }) {
         ].filter(Boolean)}
         stats={[
           { value: center.people.length, unitKey: "security.unit.people", warn: center.people.length === 0 },
-          // İKİNCİ RAKAM ŞART: "0 kişi" tek başına "bu merkezin satırlarını
-          // kimse görmüyor" diye okunur, oysa 14 kişi tüm merkezleri
-          // görüyor. Ayrı bir etiket taşır — ilkiyle aynı birimi kullanmak
-          // ("kişi · yönetici") iki rakamı aynı kümeden sanma riski.
           { value: fullAccess.length, unitKey: "security.unit.fullAccess" },
         ]}
         copyText={[
@@ -227,9 +177,6 @@ export function SecurityDetail({ audit, view, row, onNavigate }) {
         { value: members.length, total: audit.people.length, unitKey: "security.unit.members" },
         { value: role.routeIds.length, total: audit.routes.length, unitKey: "security.unit.pages" },
         {
-          // "Tüm izinler" bir sayı değil ama SAYILABİLİR: sözlüğün tamamı.
-          // Kelimeyle ("tümü") yazmak, yanındaki iki rakamla aynı hizada
-          // duran bir metin bırakırdı; rakam kıyaslanabilir.
           value:
             role.grants === "all"
               ? Object.keys(audit.permissionLabelKey).length
@@ -260,11 +207,8 @@ export function SecurityDetail({ audit, view, row, onNavigate }) {
         )}
       </Block>
 
-      {/* ── Açtığı sayfalar ──
-          Yukarıdaki blok ham izin dizesini basıyor (`vessels.view`) ve o bir
-          SAYFA ADI değil: rolü okuyan kişi çeviriyi kafasında yapmak
-          zorundaydı. Bu blok aynı şeyi uygulamanın dilinde söyler ve her
-          satır Sayfalar merceğine gider. */}
+      {
+}
       <Block
         icon={File01Icon}
         title={t("security.detail.opensPages")}

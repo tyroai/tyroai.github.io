@@ -4,27 +4,32 @@ import type {
   RealizedPnlSegment,
 } from "@/freight/data/pnlExports";
 
-/**
- * Bütçe × Gerçekleşen detayının segment ağacı: ara toplam taşıyan segment
- * (bugün yalnız `Trading Co.`) altında üyeleri.
- *
- * - Ara toplam VERİDE DURMAZ, burada çocuklarından toplanır: `segments`
- *   yalnız yaprakları taşıyor ve ayın konsolidesi Σ(segments). Grup satırı
- *   bir görünüm; altındaki satırlarla çelişemez, genel toplamı değiştirmez.
- * - Üyelik KODDA YAZILI DEĞİL: aktarımın `segmentGroups` alanı, sunumun
- *   `Monthly P&L` kolon düzeninden ve `Budget!Segment` eşlemesinden
- *   türüyor, build script'inde ara toplamla sınanıyor (tutmazsa ÖLÜR).
- *   Bütçe ile gerçekleşen aynı listeyi kullanır; bir tabloda olmayan üye
- *   (gerçekleşende `EM Operations`) sessizce atlanır.
- * - Parent'ın kendi adı çocuk listesinde: sunumda son geçiş dağıtılmamış
- *   KALAN ve aynı adla altta çizilir.
- * - İki üyeden azsa grup çizilmez (olmayan bir kırılımı vaat etmesin).
- */
+
+import { VIEW_GROUP_EXTRAS } from "@/lib/fixtures/world";
+export { VIEW_GROUP_EXTRAS };
+
+export function viewChildren(g: PnlSegmentGroup): string[] {
+  const extra = (VIEW_GROUP_EXTRAS[g.parent] ?? []).filter((n) => !g.children.includes(n));
+  if (!extra.length) return [...g.children];
+  const own = g.children.indexOf(g.parent);
+  return own < 0 ? [...g.children, ...extra] : [...g.children.slice(0, own), ...extra, ...g.children.slice(own)];
+}
+
+export function viewExtrasUsed(
+  segLists: readonly (readonly { segment: string }[] | null | undefined)[],
+  groups: readonly PnlSegmentGroup[] | null | undefined,
+): { parent: string; extras: string[] }[] {
+  const out: { parent: string; extras: string[] }[] = [];
+  for (const g of groups ?? []) {
+    const extra = (VIEW_GROUP_EXTRAS[g.parent] ?? []).filter((n) => !g.children.includes(n));
+    const seen = extra.filter((n) => segLists.some((l) => l?.some((x) => x.segment === n)));
+    if (seen.length) out.push({ parent: g.parent, extras: seen });
+  }
+  return out;
+}
 export type SegNode<T> = {
   label: string;
-  /** Yaprakta kaydın kendisi, grupta çocukların toplamı. */
   value: T;
-  /** Grup değilse BOŞ — `length > 0` "bu bir grup" demektir. */
   children: readonly { label: string; value: T }[];
 };
 
@@ -42,14 +47,12 @@ export function buildSegTree<T extends { segment: string }>(
 
   const taken = new Set<string>();
   for (const g of groups) {
-    // ⚠️ Sıra SUNUMUN KOLON SIRASI (script'ten geliyor), alfabetik DEĞİL:
-    // raporu sayfayla yan yana koyan kişi soldan sağa karşılaştırıyor.
-    const members = g.children
+    const members = viewChildren(g)
       .map((name) => segs.find((sg) => sg.segment === name))
       .filter((sg): sg is T => sg !== undefined && !taken.has(sg.segment));
     if (members.length < 2) continue;
     const at = nodes.findIndex((n) => n.label === g.parent);
-    if (at < 0) continue; // kalan satırı o ayda yoksa grubun yeri de yok
+    if (at < 0) continue;
     for (const m of members) taken.add(m.segment);
     nodes[at] = {
       label: g.parent,
@@ -57,13 +60,9 @@ export function buildSegTree<T extends { segment: string }>(
       children: members.map((m) => ({ label: m.segment, value: m })),
     };
   }
-  // Üyeler ÜST kademeden düşer — grup satırı onların yerini aldı. Kalmaları
-  // aynı rakamı iki kademede birden basmak olurdu.
   return nodes.filter((n) => n.children.length > 0 || !taken.has(n.label));
 }
 
-/** Gerçekleşen grubun ara toplamı — ölçü ölçü toplanır; `segment` parent'ın
- *  adını taşır (grup satırının kimliği). */
 export function sumRealizedSegs(rows: readonly RealizedPnlSegment[]): RealizedPnlSegment {
   return rows.reduce(
     (a, r) => ({
@@ -83,9 +82,6 @@ export function sumRealizedSegs(rows: readonly RealizedPnlSegment[]): RealizedPn
   );
 }
 
-/** Bütçe grubunun ara toplamı — aynı kural, üç ölçü. Bütçe segmentleri de
- *  yaprak: Σ(segment) ayın konsolidesine eşit, yani grup ayın toplamını
- *  değiştirmez. */
 export function sumBudgetSegs(rows: readonly BudgetPnlSegment[]): BudgetPnlSegment {
   return rows.reduce(
     (a, r) => ({

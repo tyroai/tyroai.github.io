@@ -6,17 +6,13 @@ import { sparkProps } from "@/cbot/lib/spark"
 import { compactTips, datedLabel, makeTip } from "@/cbot/lib/tips"
 import { useProductName } from "@/cbot/useProductName"
 import { useLocale } from "@/hooks/useLocale"
-import { fmtPct, fmtVol, MISSING } from "../exportSales/format"
+import { fmtMmt, fmtPct, MISSING } from "../exportSales/format"
 import { pctChange } from "../exportSales/numeric"
 import { inspectionRows, nationalFigures, nationalSeries } from "./inspectionsLogic"
 
 const PCT = "cbot.exportInspections.pct"
 const WEEKS = 26
 
-/**
- * Dashboard özeti: son haftanın denetim hacmi (geçen yılın aynı haftasına göre) ve MY başından toplam
- * (önceki MY'ye göre). Her kalemin çizgisi bu pazarlama yılının haftalık ya da birikimli serisidir.
- */
 export function useExportInspectionsHeadline(product) {
   const { t } = useLocale()
   const { nameLc } = useProductName(product)
@@ -33,10 +29,10 @@ export function useExportInspectionsHeadline(product) {
         id,
         primary: id === "week",
         label,
-        value: fmtVol(value),
-        unit: "MT",
+        value: fmtMmt(value),
+        unit: "MMT",
         ...sparkProps(
-          nationalSeries(rows, mode).map((w) => ({ value: w.current, label: t("cbot.spark.week", { n: w.week }), text: `${fmtVol(w.current)} MT` })),
+          nationalSeries(rows, mode).map((w) => ({ value: w.current, label: t("cbot.spark.week", { n: w.week }), text: `${fmtMmt(w.current)} MMT` })),
           WEEKS,
           (n) => t("cbot.spark.lastWeeks", { n }),
         ),
@@ -48,22 +44,21 @@ export function useExportInspectionsHeadline(product) {
     if (week.value !== MISSING) {
       const change = pctChange(f.thisWeek, f.lastYearWeek)
       const n = absText(change, 1)
-      // Kalın parçalar tek yer tutucudan çıkar (`amount`, `n`); tooltip o metne göre aranır.
-      const amount = `${week.value} MT`
+      const amount = `${week.value} MMT`
       const pctText = n === null ? null : t(PCT, { v: n })
       week.story = t(storyKey("cbot.story.insp", change, 1), { productLc: nameLc, amount, n: pctText })
       if (change !== null) week.read = t(`cbot.read.insp.${readDir(change, 5)}`)
-      const mt = (v) => (v === null || v === undefined ? null : `${fmtVol(v)} MT`)
+      const mmt = (v) => (v === null || v === undefined ? null : `${fmtMmt(v)} MMT`)
       const pctOf = (base) => {
         const text = fmtPct(pctChange(f.thisWeek, base), t, PCT)
         return text === MISSING ? null : text
       }
       week.tips = compactTips({
         [amount]: makeTip(week.label, [
-          { label: datedLabel(t, "cbot.tip.thisWeek", "cbot.tip.thisWeekPlain", f.date), value: mt(f.thisWeek) },
-          { label: datedLabel(t, "cbot.tip.lastWeek", "cbot.tip.lastWeekPlain", f.lastWeekDate), value: mt(f.lastWeek) },
-          { label: datedLabel(t, "cbot.tip.lastYear", "cbot.tip.lastYearPlain", f.lastYearDate), value: mt(f.lastYearWeek) },
-          { label: t("cbot.tip.avg5"), value: mt(f.avg5) },
+          { label: datedLabel(t, "cbot.tip.thisWeek", "cbot.tip.thisWeekPlain", f.date), value: mmt(f.thisWeek) },
+          { label: datedLabel(t, "cbot.tip.lastWeek", "cbot.tip.lastWeekPlain", f.lastWeekDate), value: mmt(f.lastWeek) },
+          { label: datedLabel(t, "cbot.tip.lastYear", "cbot.tip.lastYearPlain", f.lastYearDate), value: mmt(f.lastYearWeek) },
+          { label: t("cbot.tip.avg5"), value: mmt(f.avg5) },
         ]),
         ...(pctText
           ? {
@@ -76,11 +71,10 @@ export function useExportInspectionsHeadline(product) {
           : {}),
       })
     }
-    // Üçüncü gösterge: aynı haftanın 5 yıl ortalaması; yoksa önceki hafta. Delta bu haftanın ona göre farkıdır.
     const weekly = nationalSeries(rows, "weekly")
     const weeksOf = (key) =>
       sparkProps(
-        weekly.map((w) => ({ value: w[key], label: t("cbot.spark.week", { n: w.week }), text: `${fmtVol(w[key])} MT` })),
+        weekly.map((w) => ({ value: w[key], label: t("cbot.spark.week", { n: w.week }), text: `${fmtMmt(w[key])} MMT` })),
         WEEKS,
         (n) => t("cbot.spark.lastWeeks", { n }),
       )
@@ -90,8 +84,8 @@ export function useExportInspectionsHeadline(product) {
       return {
         id,
         label,
-        value: fmtVol(base),
-        unit: "MT",
+        value: fmtMmt(base),
+        unit: "MMT",
         ...weeksOf(sparkKey),
         ...(delta === MISSING ? {} : { delta, deltaDir: dirOf(change, 1), deltaLabel: t(deltaKey) }),
       }

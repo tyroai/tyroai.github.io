@@ -1,27 +1,4 @@
-/**
- * Turn a GFM table in an agent reply into something chartable.
- *
- * The agent already answers numeric questions with markdown tables — the P&L
- * breakdown, milestone dates, cargo quantities — and react-markdown already
- * renders them. So charting a reply is not a generation step that needs a
- * server, a Python runtime or a round trip: the numbers are in the browser the
- * moment the answer lands. This file is the parsing half of that.
- *
- * Everything here is deliberately conservative. A wrong chart is worse than no
- * chart, so each step refuses rather than guesses: a table with no numeric
- * column is not chartable, cells that don't parse are dropped, and rows in a
- * different unit from the rest are excluded and counted so the UI can say so.
- */
 
-/**
- * Strip the markdown a cell or header is written in, keeping the words.
- *
- * The agent bolds its header row — `| **Tahmini** | **Gerçekleşen** |` — and
- * those headers become the series names, so the legend under the chart read
- * "**Tahmini**", asterisks and all. react-markdown renders the table so the
- * problem is invisible there; only the chart, which reads the raw source, sees
- * it. Link syntax collapses to its text for the same reason.
- */
 function cleanText(value) {
   return (value || "")
     .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
@@ -29,32 +6,19 @@ function cleanText(value) {
     .trim()
 }
 
-/** Cells that mean "nothing here" in the agent's tables. */
 const EMPTY_CELLS = new Set(["", "—", "-", "–", "n/a", "N/A", "null", "yok"])
 
-/**
- * Pull every GFM table out of a markdown string.
- *
- * Matches the shape react-markdown accepts: a header row, a delimiter row of
- * dashes, then body rows — all pipe-separated. Leading/trailing pipes are
- * optional, which is how the agent sometimes writes them.
- */
 export function extractTables(markdown) {
   if (typeof markdown !== "string" || !markdown.includes("|")) return []
 
   const lines = markdown.split("\n")
   const tables = []
   let i = 0
-  // Tablodan hemen önceki dolu satır: kartın açıklama cümlesi. Ajanın KENDİ
-  // cümlesi — kart neyi gösterdiğini ajanın sözüyle söylesin, bizim
-  // uydurduğumuz bir başlıkla değil. Tablonun bir parçası ya da başka bir
-  // tablonun satırıysa alınmaz.
   let lastProse = ""
 
   while (i < lines.length) {
     const header = splitRow(lines[i])
     const delimiter = lines[i + 1]
-    // A delimiter row is dashes and optional colons, nothing else.
     const isDelimiter =
       header.length >= 2 &&
       typeof delimiter === "string" &&
@@ -74,7 +38,6 @@ export function extractTables(markdown) {
     while (j < lines.length && lines[j].includes("|")) {
       const cells = splitRow(lines[j])
       if (cells.length === 0) break
-      // Pad or trim to the header width so ragged rows can't shift columns.
       rows.push(
         Array.from({ length: header.length }, (_, k) => (cells[k] ?? "").trim()),
       )
@@ -98,36 +61,16 @@ function splitRow(line) {
     .map((c) => c.trim())
 }
 
-/**
- * Read one cell as a number, and say what unit it was written in.
- *
- * The agent's figures come out of D365 in Turkish format — `+688.029 USD`,
- * `%82,6`, `3.312,76 MT` — where `.` groups thousands and `,` is the decimal
- * point, the opposite of the English convention. Guessing wrong turns 688
- * thousand into 688, so the separator is decided per value rather than assumed:
- *
- *   both separators present  → whichever comes LAST is the decimal point
- *   one separator, 3 digits after it → thousands (688.029 → 688029)
- *   one separator, otherwise → decimal (82,6 → 82.6)
- *
- * The 3-digit rule is the one place this can be wrong: an English "1.500"
- * meaning one and a half reads as fifteen hundred. That trade is deliberate —
- * the tables being parsed are written by a Turkish-locale agent over D365
- * data, where the thousands reading is right far more often.
- */
 export function parseCell(raw) {
   if (typeof raw !== "string") return null
   const text = raw.trim()
   if (EMPTY_CELLS.has(text) || EMPTY_CELLS.has(text.toLowerCase())) return null
 
-  // Strip markdown emphasis the agent puts around figures (**+568.529 USD**).
   const bare = text.replace(/[*_`]/g, "").trim()
 
   const isPercent = /%/.test(bare)
-  // Currency written as a symbol or a code after the number.
   const currency = bare.match(/(USD|EUR|TRY|TL|₺|\$|€)/i)?.[0] ?? null
 
-  // Keep only what can belong to a number.
   const numeric = bare
     .replace(/[%]/g, "")
     .replace(/(USD|EUR|TRY|TL|MT|KG|TON|₺|\$|€)/gi, "")
@@ -144,7 +87,6 @@ export function parseCell(raw) {
   let normalised
 
   if (lastDot >= 0 && lastComma >= 0) {
-    // Both present: the later one is the decimal point, the other groups.
     const decimalAt = Math.max(lastDot, lastComma)
     const groupChar = decimalAt === lastDot ? "," : "."
     normalised =
@@ -156,9 +98,6 @@ export function parseCell(raw) {
     const sep = digits[at]
     const tail = digits.slice(at + 1)
     const head = digits.slice(0, at)
-    // Appearing more than once settles it: only a grouping separator repeats
-    // (1.234.567). Otherwise a 3-digit tail reads as a group, anything else
-    // as a decimal fraction.
     const repeats = digits.split(sep).length - 1 > 1
     const isGrouping = repeats || (tail.length === 3 && head.length > 0)
     normalised = isGrouping ? digits.replace(/[.,]/g, "") : head + "." + tail
@@ -175,7 +114,6 @@ export function parseCell(raw) {
   }
 }
 
-/** A column counts as numeric when most of its filled cells parse. */
 function columnIsNumeric(rows, index) {
   let filled = 0
   let parsed = 0
@@ -188,18 +126,6 @@ function columnIsNumeric(rows, index) {
   return filled > 0 && parsed / filled >= 0.6
 }
 
-/**
- * Drop the words every label shares.
- *
- * "Gerçekleşen Satış / Gerçekleşen Gider / Gerçekleşen Net Kâr" carry one word
- * of information each and eleven characters of preamble, so truncating from
- * the front rendered all three as "Gerçekleşen…" — identical, and the axis
- * said nothing. The shared part is a property of the whole chart, not of any
- * one bar, so it moves to the header and the ticks keep what differs.
- *
- * Cut on word boundaries only, and never to nothing: a label must keep at
- * least three characters or the shared run is left alone.
- */
 function stripCommonAffixes(labels) {
   if (labels.length < 2) return { labels, prefix: "", suffix: "" }
 
@@ -231,20 +157,9 @@ function stripCommonAffixes(labels) {
   return { labels: trimmed, prefix: lead.join(" "), suffix: tail.join(" ") }
 }
 
-/** Category labels that read as a time axis get a line chart, not bars. */
 const TIME_LIKE =
   /^(\d{4}([-/.]\d{1,2})?|\d{1,2}[./-]\d{1,2}[./-]\d{2,4}|q[1-4]|[1-9]\d?\.\s*(ay|hafta)|(oca|şub|mar|nis|may|haz|tem|ağu|eyl|eki|kas|ara|jan|feb|apr|jun|jul|aug|sep|oct|nov|dec)\w*)$/i
 
-/**
- * Decide whether a table can be charted, and how.
- *
- * Returns null when it can't — no numeric column, or fewer than two rows left
- * once the unusable ones are dropped. Two counters come back so the UI can say
- * what it left out instead of quietly dropping it: `excludedRows` for totals
- * and rows in a foreign unit, `excludedSeries` for whole columns measuring
- * something else. Both exist because a margin in % or a receipt count charted
- * beside amounts in USD flattens the amounts into nothing.
- */
 export function analyseTable(table) {
   if (!table || table.headers.length < 2 || table.rows.length < 2) return null
 
@@ -258,10 +173,6 @@ export function analyseTable(table) {
   )
   if (labelCol === -1) return null
 
-  // Only columns measuring the same thing share an axis. A receipt count of 9
-  // plotted beside an amount of 4,500 USD makes the count invisible and the
-  // chart pointless, so the columns are grouped by unit and the group carrying
-  // the most weight wins — that is the measure the table is actually about.
   const chosen = dominantUnitGroup(table, numericCols)
   const { unit, cols } = chosen
   const excludedSeries = numericCols.length - cols.length
@@ -270,25 +181,14 @@ export function analyseTable(table) {
   const numericColsChosen = cols.length
   const data = []
   let excludedRows = 0
-  // Tablonun KENDİ toplam satırı. Grafiğe girmez (bkz. aşağı) ama kartın
-  // manşet rakamı olur: bir toplam yazacaksak ajanın yazdığı toplamı
-  // yazarız, kendi hesapladığımızı DEĞİL — bizim toplam, ajanın toplamıyla
-  // (dışlanan satırlar yüzünden) ayrışabilir ve aynı soruya iki rakam
-  // çıkardı.
   let totalRow = null
 
   for (const row of table.rows) {
     const label = cleanText(row[labelCol])
     if (!label || EMPTY_CELLS.has(label)) continue
-    // A total is the sum of the bars beside it. Charting it sets the axis to
-    // its own height and flattens everything the reader came to compare.
     if (TOTAL_ROW.test(label)) {
       excludedRows += 1
       if (!totalRow) {
-        // TÜM sayısal kolonlar, yalnız grafiğe seçilenler değil: "Fark"
-        // kolonu birimsiz yazıldığı için birim grubundan düşüyor ve
-        // grafikte yok, ama karşılaştırma kartının manşeti tam o kolonu
-        // okuyor. Anahtar: temizlenmiş başlık.
         const values = {}
         numericCols.forEach((col) => {
           values[cleanText(table.headers[col]) || `#${col + 1}`] = parseCell(row[col])?.value ?? null
@@ -299,11 +199,6 @@ export function analyseTable(table) {
     }
     const first = parseCell(row[cols[0]])
     if (!first) continue
-    // A row that declares a different unit from its own column: a margin in %
-    // sitting in a column of USD amounts. Charted, it would be a bar of 82
-    // next to bars of 688,000 — invisible, and wrong to compare anyway. The
-    // check only fires when the CELL names a unit; a bare number in a column
-    // whose unit came from its header is not a mismatch.
     if (first.unit && unit && first.unit !== unit) {
       excludedRows += 1
       continue
@@ -318,18 +213,12 @@ export function analyseTable(table) {
 
   if (data.length < 2) return null
 
-  // Shared wording comes off the ticks and goes into the header.
   const affixes = stripCommonAffixes(data.map((d) => d.label))
   affixes.labels.forEach((label, i) => {
     data[i].label = label
   })
 
   const timeAxis = data.every((d) => TIME_LIKE.test(d.label))
-  // Rank the categories when the axis has no order of its own. A spend
-  // breakdown is read to find the big one, and a sorted bar chart answers that
-  // in the first glance instead of the third. Never for a time axis, where the
-  // order IS the meaning, and never for multiple series, where sorting by one
-  // of them quietly misrepresents the others.
   const sortable = !timeAxis && numericColsChosen === 1
   if (sortable) {
     data.sort((a, b) => Math.abs(b[series[0]] ?? 0) - Math.abs(a[series[0]] ?? 0))
@@ -353,8 +242,6 @@ export function analyseTable(table) {
     caption: table.caption ? cleanText(table.caption).replace(/[:：]\s*$/, "") : "",
     ...insight,
     labelHeader: cleanText(table.headers[labelCol]),
-    // What every label had in common, for the card header — dropped from the
-    // ticks but not from the chart.
     labelAffix: [affixes.prefix, affixes.suffix].filter(Boolean).join(" … "),
     series,
     data,
@@ -362,28 +249,9 @@ export function analyseTable(table) {
     excludedRows,
     excludedSeries,
     totalRow,
-    // Kartın manşeti buna bakar: zaman ekseninde "son nokta + Δ önceki",
-    // kategoride tablonun toplam satırı, ikisi de yoksa manşet yok.
     timeAxis,
     defaultType: timeAxis ? "line" : "bar",
-    // Long names or a lot of them: lay the bars on their side so the labels
-    // read horizontally instead of being rotated, truncated or overlapped.
-    // This is why a spend-by-category chart belongs on its side and a
-    // month-by-month one does not.
     horizontal: !timeAxis && (longestLabel > 12 || data.length > 6),
-    // A pie only means anything for one non-negative series that adds to a
-    // whole; anything else and the slices are a lie. Capped at five slices
-    // with short names on top of that, because past there the key is longer
-    // than the chart and nobody can match a colour to a wedge — six long
-    // expense categories produced a legend that covered the plot.
-    //
-    // ⚠️ TAVAN 2026-09-09'da 8'e ÇIKARILDI VE AYNI TURDA GERİ ALINDI.
-    // Gerekçe artık efsane değil (o `ChartLegend`le normal akışa taşındı,
-    // hiçbir şeyin üstüne binemiyor) ama daha sertti: `SERIES_TOKENS` BEŞ
-    // renk taşıyor ve dilim rengi `i % 5`. Altıncı dilim birincinin rengini
-    // alır — iki dilim aynı renkte, efsane de aynı rengi iki kez yazar.
-    // Tavanı açmak, önce paletten türetilmiş altıncı/yedinci bir seri rengi
-    // eklemeyi gerektirir.
     canPie:
       singleSeries &&
       allPositive &&
@@ -393,37 +261,11 @@ export function analyseTable(table) {
   }
 }
 
-/* ── KART TÜRÜ — tablonun ŞEKLİNDEN, verisinden değil ────────────────────
- *
- * Referans tasarımdaki dört kart (karşılaştırma · anomali · pay · trend)
- * analitik iddia taşıyor; ajan bize markdown tablo gönderiyor, "anomali"
- * göndermiyor. Bu yüzden kart türü tablonun KOLON ROLLERİNDEN seçilir ve
- * gösterilen her rakam ya tablonun kendi hücresidir ya da onların basit bir
- * aritmetiğidir (pay = satır ÷ toplam, ortalama, fark). Yorum yok.
- *
- *   compare  Bütçe/Plan/Tahmin + Gerçekleşen (+ Fark) kolonları
- *   share    tek seri, kategori, hepsi pozitif, toplamı BİLİNEN
- *   peak     zaman ekseni, tek nokta ortalamadan belirgin sapıyor
- *   trend    zaman ekseni, gerisi
- *   plain    hiçbiri — düz grafik
- *
- * ⚠️ `share` için toplam ya tablonun kendi toplam satırıdır ya da HİÇBİR
- * satır dışlanmadığında satırların toplamı. Dışlanmış satır varken toplamak,
- * ajanın toplamıyla ayrışan bir payda üretir.
- *
- * ⚠️ `peak` bir ANOMALİ HÜKMÜ DEĞİL, bir görünüm seçimidir: hangi noktanın
- * en yüksek olduğu ve ortalamanın ne kadar üstünde durduğu aritmetiktir.
- * Eşik (ortalama + 1,5σ) yalnız bu görünümün ne zaman trend görünümünden
- * daha faydalı olduğuna karar verir; ekrana "anormal" yazılmaz.
- */
 const ROLE_BUDGET = /bütçe|butce|budget|plan|tahmin|forecast|hedef|target|öngör/i
 const ROLE_ACTUAL = /gerçekleşen|gerceklesen|actual|realized|realised|fiili|gerçek\b/i
 const ROLE_VARIANCE = /\bfark\b|variance|delta|sapma|difference|Δ/i
 
 function classifyInsight({ series, numericHeaders, data, totalRow, timeAxis, allPositive, excludedRows }) {
-  // Bütçe ve gerçekleşen GRAFİKTEKİ serilerden (aynı birimde olmaları şart —
-  // yan yana çizilecekler); fark ise TÜM sayısal başlıklardan, çünkü
-  // birimsiz yazıldığında grafikten düşüyor ama manşette yeri var.
   const roles = {
     budget: series.find((n) => ROLE_BUDGET.test(n) && !ROLE_VARIANCE.test(n)) ?? null,
     actual: series.find((n) => ROLE_ACTUAL.test(n) && !ROLE_VARIANCE.test(n)) ?? null,
@@ -470,9 +312,6 @@ function classifyInsight({ series, numericHeaders, data, totalRow, timeAxis, all
         peak: null,
         share: {
           total,
-          // Toplam TABLODAN geliyorsa payların toplamı %100'ü aşabilir ya da
-          // altında kalabilir (yuvarlama, ajanın kendi hesabı) — çubuk
-          // genişlikleri yine tablodaki toplama göre, bilerek.
           fromTable: typeof fromTable === "number",
           segments: data.map((d) => ({ label: d.label, value: d[key] ?? 0, pct: ((d[key] ?? 0) / total) * 100 })),
         },
@@ -483,21 +322,11 @@ function classifyInsight({ series, numericHeaders, data, totalRow, timeAxis, all
   return { kind: "plain", roles, share: null, peak: null }
 }
 
-/** Total / subtotal rows, in both languages the tables come in. */
 const TOTAL_ROW =
   /^(genel\s+)?(toplam|ara\s*toplam|total|subtotal|sum|grand\s+total)\s*:?$/i
 
-/** Headers that name a row counter rather than a measurement. */
 const INDEX_HEADER = /^(#|no|nr|sıra|sira|s\.?\s*no|index|idx)$/i
 
-/**
- * A row counter dressed as data.
- *
- * The agent numbers its table rows, and 1,2,3,4,5,6 parses as a perfectly good
- * numeric column — which is how the expense chart ended up with the row index
- * drawn as its own series. Caught either by the header or by the values being
- * a plain ascending run from 1.
- */
 function isIndexColumn(table, i) {
   if (INDEX_HEADER.test(cleanText(table.headers[i]))) return true
   const values = table.rows
@@ -507,13 +336,6 @@ function isIndexColumn(table, i) {
   return values.every((v, k) => v === k + 1)
 }
 
-/**
- * The unit a column is measured in, when the cells don't carry it.
- *
- * `Tutar (USD)` holds bare numbers — the unit is in the header. Without
- * reading it, an amount column and a receipt count both come back unitless,
- * land on one axis, and the count disappears against thousands of dollars.
- */
 function headerUnit(rawHeader) {
   const header = cleanText(rawHeader)
   const parenthesised = /\(([^)]{1,6})\)\s*$/.exec(header)
@@ -522,7 +344,6 @@ function headerUnit(rawHeader) {
   return bare ? bare[1].toUpperCase() : ""
 }
 
-/** Group the value columns by unit and return the heaviest group. */
 function dominantUnitGroup(table, numericCols) {
   const groups = new Map()
   for (const col of numericCols) {
@@ -542,19 +363,9 @@ function dominantUnitGroup(table, numericCols) {
     group.weight += weight
     groups.set(unit, group)
   }
-  // Heaviest total magnitude wins: an explicit unit (USD) beats a bare count
-  // without needing a list of which units are "important".
   return [...groups.values()].sort((a, b) => b.weight - a.weight)[0]
 }
 
-/**
- * Every chartable table in a reply, in document order.
- *
- * Bir dönem yalnız İLKİ çiziliyordu ("tek mesaj, tek grafik — düğme belirli
- * bir şeye işaret etsin"). Ajan sık sık iki-üç tablo döndürüyor (merkez
- * kırılımı + aylık seyir gibi) ve ikinci tablonun grafiği hiçbir yerden
- * ulaşılamıyordu. Artık hepsi çıkarılır, kart bir karuselle sayfalar.
- */
 export function allChartable(markdown) {
   const out = []
   for (const table of extractTables(markdown)) {
@@ -564,7 +375,6 @@ export function allChartable(markdown) {
   return out
 }
 
-/** First chartable table in a reply, or null. */
 export function firstChartable(markdown) {
   return allChartable(markdown)[0] ?? null
 }

@@ -6,28 +6,6 @@ import { GlassPanel } from "@/freight/components/glass/GlassPanel";
 import { useLocale } from "@/hooks/useLocale";
 import { cn } from "@/lib/utils";
 
-/**
- * KPI şeridinin TELEFON hâli: dört kart yerine tek 56px'lik çubuk.
- *
- * Ölçüldü (390×844, gerçek viewport): 2×2 ızgara 232px yiyordu ve ilk veri
- * satırına kadar olan kabuk 515px'ti — 844'lük bir ekranın %61'i. Üstelik
- * kart etiketleri o genişlikte kırpılıyordu ("HARCAMASI OLAN…", "CENTERS
- * OVER B…"): kartın etiket alanı (390−10)/2 − 32 − 36 = 122px, TR başlık
- * ~164px.
- *
- * Çubuk dönemin MANŞET rakamını taşır (sekmeye göre: toplam tutar / dönem
- * bütçesi / fark); kalan üç gösterge dokununca açılan çekmecede, tek
- * sütunda ve TAM etiketle basılır — kırpılma orada geometrik olarak
- * imkânsız (342px'lik satır).
- *
- * ⚠️ Manşet rakam ÇUBUKTA kalır, çekmecede değil: üç tablo da boş dönemde
- * mobil dala girmeden erken dönüyor, yani boş dönemde alt toplam şeridi
- * hiç çizilmiyor. Çubuk panelin DIŞINDA olduğu için rakam her durumda
- * ekranda kalır.
- *
- * Masaüstünde HİÇ mount edilmez (çağıran `md:hidden` ile sarar); ızgara
- * orada olduğu gibi durur.
- */
 export function KpiBar({
   label,
   value,
@@ -37,10 +15,8 @@ export function KpiBar({
 }: {
   label: string;
   value: React.ReactNode;
-  /** Manşet rakamın mürekkebi — yalnızca yönü olan değerlerde (fark). */
   valueClass?: string;
   moreCount: number;
-  /** Çekmecenin içeriği — çağıranın kartları, tek sütun. */
   children: React.ReactNode;
 }) {
   const { t, locale } = useLocale();
@@ -93,7 +69,7 @@ export function KpiBar({
           <SheetTitle className="px-4 pb-1 pt-4 text-[0.8125rem] font-semibold">
             {t("fc.kpi.open")}
           </SheetTitle>
-          {/* Tek sütun: etiketler burada 342px alan buluyor ve kırpılmıyor. */}
+          { }
           <div className="grid grid-cols-1 gap-2.5 overflow-y-auto overscroll-contain p-3">
             {open && children}
           </div>

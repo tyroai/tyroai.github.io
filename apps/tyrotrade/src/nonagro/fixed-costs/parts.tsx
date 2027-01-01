@@ -4,7 +4,6 @@ import type { PnlAmounts } from "@/freight/lib/selectors/fixedCostsPnl";
 import { barParts, centerCode, statusOf, type LedgerNote } from "./model";
 import { useEfcLocale } from "./strings";
 
-/** Kullanım çubuğu: dolu kısım gerçekleşen, taralı kısım planlanan; bütçe yoksa zemin taralı. */
 export function UsageBar({ amounts, scale }: { amounts: PnlAmounts; scale?: number }) {
   const b = barParts(amounts, scale);
   return (
@@ -33,7 +32,6 @@ export function CenterCode({ name }: { name: string }) {
   );
 }
 
-/** Fark: negatif muhasebe parantezinde ve kırmızı, pozitif yeşil. */
 export function Signed({ value, format = formatNumber }: { value: number; format?: (n: number) => string }) {
   return (
     <span className={`efc-num ${value < 0 ? "efc-neg" : value > 0 ? "efc-pos" : "efc-mut"}`}>
@@ -42,13 +40,11 @@ export function Signed({ value, format = formatNumber }: { value: number; format
   );
 }
 
-/** Uygulamanın kendi küresi (kullanıcının seçtiği görünümle); başlıktaki küreyle aynı tembel parça. */
 const BrandOrb = React.lazy(async () => {
   const mod = await import("@/components/brand/BrandOrb");
   return { default: mod.BrandOrb as React.ComponentType<{ surface: string; state: string; size: number }> };
 });
 
-/** TYRO notu: ekrandaki rakamlardan üretilen özet; başında TYRO'nun küresi durur. */
 export function TyroSay({ note, children }: { note?: LedgerNote | null; children?: React.ReactNode }) {
   const { t } = useEfcLocale();
   if (!note && !children) return null;

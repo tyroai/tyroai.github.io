@@ -4,7 +4,6 @@ import { Controls, Field, Segmented } from "@/cbot/ui"
 import { Input } from "@/components/ui/input"
 import { useLocale } from "@/hooks/useLocale"
 
-/** Buğday türü (yalnız birden çok tür varsa) ve eyalet araması. */
 export function CalendarControls({ crops, cropId, onCrop, query, onQuery }) {
   const { t } = useLocale()
   const pick = t("cbot.calendar.variant.pick")

@@ -8,15 +8,6 @@ import { Highlight } from "./Highlight"
 import { KindLabel } from "./KindBadge"
 import { pick } from "./entryText"
 
-/**
- * Tek kayıt: tür · başlık · brief · maddeler · "Göster". Kartsız, ayraçlı satır.
- *
- * `id` ÇAPADIR (`/whats-new#<id>`); `scroll-mt` kaydırma hedefi üstte kalmasın diye. Hedef halkası
- * hash değişene kadar durur — kaybolan bir vurgu geç bakan gözü ıskalar.
- *
- * Maddeler geniş kapta hep açık; dar kapta (telefon) "Ayrıntılar" düğmesinin arkasında: en az ile
- * en çok. Arama (maddeleri de tarar) ve hedef kayıt açık gelir — eşleşme gizli kalmasın.
- */
 export function EntryRow({ entry, unread, targeted, terms, onGo }) {
   const { t, locale } = useLocale()
   const listId = useId()
@@ -50,7 +41,7 @@ export function EntryRow({ entry, unread, targeted, terms, onGo }) {
       >
         <Highlight text={title} terms={terms} />
       </h3>
-      {/* Brief TEK BAŞINA anlamlı: giriş penceresinde yalnız bu çiziliyor, maddeler orada yok. */}
+      { }
       <p className="mt-1 max-w-[62ch] text-sm leading-relaxed text-muted-foreground">
         <Highlight text={pick(entry.body, locale)} terms={terms} />
       </p>
@@ -64,7 +55,7 @@ export function EntryRow({ entry, unread, targeted, terms, onGo }) {
         >
           {points.map((pt, i) => (
             <li key={i} className="flex gap-2.5 text-sm leading-relaxed text-foreground/80">
-              {/* Madde imi bir nokta, glif değil: ikon her satırda tekrar eden sıfır-bit bir işaret olurdu. */}
+              { }
               <span
                 aria-hidden="true"
                 className="mt-[0.5625rem] size-1 shrink-0 rounded-full bg-foreground/40"
@@ -76,7 +67,7 @@ export function EntryRow({ entry, unread, targeted, terms, onGo }) {
           ))}
         </ul>
       )}
-      {/* Telefonda "Ayrıntılar" solda, "Göster" başparmak tarafında (sonda); geniş kapta yalnız bağlantı, başta. */}
+      { }
       {(showToggle || entry.to) && (
         <div
           className={cn(

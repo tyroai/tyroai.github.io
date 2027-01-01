@@ -1,9 +1,5 @@
 import { Delta, Term } from "@/cbot/ui"
 
-/**
- * Karşılaştırma şeridi (`compareItems`): bu hafta büyük rakam, yanında geçen hafta / geçen yıl /
- * 5 yıl ortalamasından fark; her farkın altında karşılaştırılan değer yazılır. Eksik fark "—" kalır.
- */
 export function CompareStrip({ items, label }) {
   return (
     <dl className="cbot-compare" aria-label={label}>

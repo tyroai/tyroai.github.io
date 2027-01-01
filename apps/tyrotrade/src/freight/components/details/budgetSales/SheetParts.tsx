@@ -3,14 +3,6 @@ import { ChevronDown } from "@/freight/icons";
 import { cn } from "@/lib/utils";
 import type { Tone } from "./useBudgetSales";
 
-/**
- * Panelin özet şeridindeki kutu — kardeş panelin `SummaryStat`ıyla aynı
- * desen: renk kodlu sol çizgi, kaş etiket, tam rakam.
- *
- * ⚠️ Rakam KIRPILMAZ: burada kesilen şey bir para değeri ve "−$1.627.0…"
- * okuyan kişi rakamı öğrenemez. Sığmayan tutar alt satıra iner,
- * `tabular-nums` hizayı korur.
- */
 export function PLStat({
   label,
   value,
@@ -38,18 +30,6 @@ export function PLStat({
   );
 }
 
-/**
- * Panelin bölüm kutusu — satış · alım · gider.
- *
- * Eskiden üç bölüm TEK bir kutunun içinde art arda akıyordu ve aralarındaki
- * fark yalnız bir başlık satırıydı; kaydırırken hangi satırın hangi bölüme
- * ait olduğu kayboluyordu. Artık her bölüm kendi kenarlıklı kutusunda ve
- * başlığı bir renk bandı taşıyor — kardeş panelin `Section`ıyla aynı dil.
- *
- * ⚠️ Renk YENİ DEĞİL: satış `pl-pos`, alım `pl-neutral`, gider `pl-neg` —
- * üçü de ekranda zaten olan tonlar. Burada bir YARGI değil KİMLİK
- * taşıyorlar; yargı hâlâ yalnız tutarların işaretinde.
- */
 export function SheetSection({
   title,
   color,
@@ -79,11 +59,6 @@ export function SheetSection({
   );
 }
 
-/* ─────────── Expandable section row ───────────
- * Verbatim copy of ProfitLossCard's `ExpandableRow` so the two cards
- * stack with identical row chrome. Local rather than shared so each
- * card's behaviour can drift independently if needed (e.g. the
- * Realized side might surface FX hover later). */
 export function ExpandableRow({
   label,
   count,
@@ -102,12 +77,6 @@ export function ExpandableRow({
   sign: Tone;
   faded?: boolean;
   disabled?: boolean;
-  /** When true, hides the dollar value + count number and renders a
-   *  shimmer skeleton in their place. Used on the realized side while
-   *  the on-demand hooks are in flight so the user sees "yükleniyor"
-   *  instead of stale numbers from the previous project. Row is also
-   *  un-clickable in this state (the detail children would be empty
-   *  anyway). */
   loading?: boolean;
   children?: React.ReactNode;
 }) {
@@ -149,8 +118,6 @@ export function ExpandableRow({
           <div className="min-w-0 flex-1">
             <div className="font-medium text-foreground truncate">{label}</div>
             {loading ? (
-              // Skeleton sub-label — same height as the count line so
-              // the row doesn't shift when fetch completes.
               <div
                 className="h-[0.75rem] w-20 rounded bg-foreground/[0.08] mt-1 overflow-hidden relative"
                 aria-hidden
@@ -165,8 +132,6 @@ export function ExpandableRow({
           </div>
         </div>
         {loading ? (
-          // Skeleton value placeholder — same width band as a typical
-          // currency string so the right-aligned column doesn't jump.
           <div
             className="h-[1rem] w-24 rounded bg-foreground/[0.08] overflow-hidden relative justify-self-end"
             aria-hidden
@@ -190,11 +155,6 @@ export function ExpandableRow({
   );
 }
 
-/**
- * Detay satırı — bir fatura kalemi ya da bir masraf kaydı. Üç katman: kimlik (sipariş / masraf fişi
- * numarası, fatura görseli onunla istenir) · ad · ölçü ve tutar. Uzun ad iki satıra sarar, numara
- * kırpılmaz. `onContextMenu` satırı sağ tık menüsüne bağlar (TYRO'ya sor · kopyala · fatura görseli).
- */
 export function DetailLine({
   code,
   sub,
@@ -206,9 +166,7 @@ export function DetailLine({
 }: {
   code: string;
   sub: string;
-  /** Sipariş / fatura / masraf fişi numarası. */
   ident?: string;
-  /** Miktar metni ("33.000 t") — yoksa çizilmez. */
   qty?: string;
   total: string;
   sign: "positive" | "negative";

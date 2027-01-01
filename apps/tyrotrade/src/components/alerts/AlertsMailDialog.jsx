@@ -25,29 +25,6 @@ import {
 import { showResultToast } from "@/lib/refreshToast"
 import "@/components/alerts/alerts.css"
 
-/**
- * ═══════════════════════════════════════════════════════════════════════
- *  UYARIYI E-POSTA İLE GÖNDER — kutu
- * ═══════════════════════════════════════════════════════════════════════
- *
- * ⚠️ **POSTAYI BİR İNSAN GÖNDERİR.** Bu, otomatik bildirimin yerine geçen
- * bir şey değil, ondan ÖNCEKİ adım: Mail.Send bu uygulamada delegated,
- * yani posta oturumu açık olan kişinin kutusundan çıkar. Gerekçenin
- * tamamı `src/lib/alertsMail.js` başında yazılı.
- *
- * ⚠️ **ALICI BOŞ BAŞLAR** (2026-09-17, istek üzerine: *"to boş olsun,
- * kişi yazıp seçecek"*). Bir tur varsayılan olarak GÖNDERENİN KENDİSİ
- * yazılıydı ve gerekçesi "önce kendine dene"ydi; kullanıcı alıcıyı kendi
- * seçmek istedi. Boş alıcı gönder düğmesini KAPALI tutar (`canSend`), yani
- * yanlışlıkla kendine giden bir posta da olmaz.
- *
- * ⚠️ **KUTU GÖVDEYİ DÜZENLETMEZ, NOT EKLETİR.** Gövde ekrandaki tablonun
- * kendisi ve elle düzenlenebilir olsaydı gönderilen rakam ekrandakinden
- * ayrışabilirdi. Kullanıcının yazdığı şey tablonun ÜSTÜNDE duran bir not.
- *
- * ⚠️ **KAPSAM KUTUDA DA YAZILI.** Tablo gönderenin yetkili olduğu
- * merkezlerle sınırlı; gönderen bunu postayı yollamadan ÖNCE bilmeli.
- */
 export function AlertsMailDialog({ open, onClose, items, period, at }) {
   return (
     <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
@@ -66,12 +43,10 @@ function Body({ items, period, at, onClose }) {
   const suggestions = useRecentPeople(true)
   const mailFrom = ALERTS.mailFrom
   const ownersOfCenter = (center) => ownersOf(owners, center)
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   const suggested = useMemo(() => ownerRecipients(items, ownersOfCenter), [items, owners])
 
   const [sending, setSending] = useState(false)
   const [error, setError] = useState(null)
-  // "To" seçili merkezlerin sorumlularıyla dolu gelir; kişi dokunduktan sonra kendi listesi korunur.
   const [custom, setCustom] = useState(null)
   const to = custom ?? suggested.recipients
   const touched = custom !== null
@@ -103,9 +78,7 @@ function Body({ items, period, at, onClose }) {
       locale,
       t,
     })
-  // Önizleme gönderilecek HTML'in kendisidir (maskot eki hariç); ayrı teslimatta ilk alıcınınki.
   const preview = deliveries[0]
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   const previewHtml = useMemo(() => htmlFor(preview.items, false), [preview.items, note, owners, locale, period, at])
 
   async function send() {
@@ -155,13 +128,11 @@ function Body({ items, period, at, onClose }) {
           ? t("alerts.mail.denied")
           : failure.reason === "no-recipient"
             ? t("alerts.mail.needsAddress", { names: to.map((p) => p.name).join(", ") })
-            : // Graph'ın kendi cümlesi teşhis için tek kaynak: olduğu gibi.
+            :
               t("alerts.mail.failed", { detail: failure.detail || "" })
-    // Ayrı teslimatta bir kısmı gitmiş olabilir: kaçının gittiği söylenir, taslak yerinde kalır.
     setError(deliveries.length > 1 ? t("alerts.mail.sentPartial", { ok: done, total: deliveries.length, detail: reason }) : reason)
   }
 
-  // Posta 640 piksele göre dizilir; önizleme bölmesi daha darsa yatay kaydırma yerine küçültülür.
   const [frame, frameRef] = useState(null)
   const [scale, setScale] = useState(1)
   useEffect(() => {
@@ -273,7 +244,7 @@ function Body({ items, period, at, onClose }) {
           {error && <p role="alert" className="al-err">{error}</p>}
 
           <div className="al-ffoot">
-            {/* Kim gönderiyor ve tablo neyi kapsıyor: gönderilmeden ÖNCE okunmalı, hover'a bırakılmaz. */}
+            { }
             <div className="al-from">
               <HugeiconsIcon icon={Shield01Icon} strokeWidth={1.7} aria-hidden="true" />
               <span>{t(mailFrom ? "alerts.mail.senderNoteShared" : "alerts.mail.fromOwn", { address: mailFrom || account?.username || "—" })}</span>
@@ -292,7 +263,7 @@ function Body({ items, period, at, onClose }) {
             <span>{t("alerts.mail.preview")}</span>
             <span>{deliveries.length > 1 ? t("alerts.mail.previewFor", { name: preview.to[0]?.name ?? "" }) : t("alerts.mail.previewHint")}</span>
           </div>
-          {/* Gelen kutusundaki görünüm: konu ve alıcılar; altında postanın kendisi, betik çalıştırmayan çerçevede. */}
+          { }
           <div className="al-mail">
             <div className="hd">
               <b>{subject || "—"}</b>

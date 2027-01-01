@@ -3,7 +3,7 @@
  * `null` dönerse istek gerçek ağa gider (yalnız uygulamanın kendi statik dosyaları için).
  */
 import { DIRECTORY, bootstrapPayload, getTable } from "./demoData"
-import { emBiRealized, emBiMonthDetail, fabricShipPlan } from "./demoFinance"
+import { emBiRealized, emBiMonthDetail, fabricExposure, fabricShipPlan, liveFxRates } from "./demoFinance"
 
 const json = (body, status = 200) =>
   new Response(status === 204 ? null : JSON.stringify(body), {
@@ -11,15 +11,18 @@ const json = (body, status = 200) =>
     headers: { "Content-Type": "application/json" },
   })
 
-const ME = {
+/** Arayüz dili: kaynağın LocaleProvider'ı `<html lang>` olarak yazar. */
+const say = (tr, en) => (document.documentElement.lang === "tr" ? tr : en)
+
+const me = () => ({
   id: "0d3f9a52-6b1e-4c7a-9e21-5a8c3f1b7d01",
   displayName: "Ömer Gümüş",
   givenName: "Ömer",
   surname: "Gümüş",
   mail: "omer.gumus@tyrotech.example",
   userPrincipalName: "omer.gumus@tyrotech.example",
-  jobTitle: "Satış Yöneticisi",
-  department: "Satış",
+  jobTitle: say("Satış Yöneticisi", "Sales Manager"),
+  department: say("Satış", "Sales"),
   companyName: "TYRO Tech",
   officeLocation: "İstanbul · Maslak",
   mobilePhone: "+90 555 010 20 30",
@@ -27,23 +30,37 @@ const ME = {
   preferredLanguage: "tr-TR",
   city: "İstanbul",
   country: "Türkiye",
-}
+})
 
-const PEOPLE = [
-  ["Barış Taşkın", "baris.taskin@tyrotech.example", "Lojistik Uzmanı"],
-  ["Mert Aksoy", "mert.aksoy@tyrotech.example", "Operasyon Müdürü"],
-  ["Pelin Kocabaş", "pelin.kocabas@tyrotech.example", "Finans Uzmanı"],
-  ["Selin Aydın", "selin.aydin@tyrotech.example", "Satış Direktörü"],
+const people = () => [
+  ["Barış Taşkın", "baris.taskin@tyrotech.example", say("Lojistik Uzmanı", "Logistics Specialist")],
+  ["Mert Aksoy", "mert.aksoy@tyrotech.example", say("Operasyon Müdürü", "Operations Manager")],
+  ["Pelin Kocabaş", "pelin.kocabas@tyrotech.example", say("Finans Uzmanı", "Finance Specialist")],
+  ["Selin Aydın", "selin.aydin@tyrotech.example", say("Satış Direktörü", "Sales Director")],
 ]
 
 const iso = (d) => new Date(Date.now() + d * 86400000).toISOString().slice(0, 19)
 
 function mails() {
+  const PEOPLE = people()
+  const ME = me()
   const subj = [
-    ["Laycan teyidi — MV AEGEAN HARVEST", "Yükleme limanında laycan 3 gün öne çekildi, NOR beklenen tarih güncellendi."],
-    ["Umm Qasr tahliye raporu", "Günlük tahliye 6.200 ton; kalan miktar için tahmini bitiş cuma."],
-    ["Navlun faturası onayı", "Ekteki navlun faturasını onayınıza sunarız."],
-    ["Dönem kapanışı — sabit giderler", "Ay sonu sabit gider dağıtımı için merkez onaylarını bekliyoruz."],
+    [
+      say("Laycan teyidi · MV KESTREL BAY", "Laycan confirmed · MV KESTREL BAY"),
+      say("Laycan 3 gün öne çekildi; beklenen NOR tarihi güncellendi.", "The laycan moved 3 days earlier; the expected NOR date is updated."),
+    ],
+    [
+      say("Rıhtım sırası · Manila", "Berth line-up · Manila"),
+      say("EMERALD SEXTANT için rıhtım 6 gün sonraya veriliyor.", "The berth for EMERALD SEXTANT is expected in 6 days."),
+    ],
+    [
+      say("Navlun faturası onayı", "Freight invoice for approval"),
+      say("Ekteki navlun faturasını onayınıza sunarım.", "Please find the freight invoice attached for your approval."),
+    ],
+    [
+      say("Dönem kapanışı · sabit giderler", "Period close · fixed costs"),
+      say("Ay sonu dağıtımı için merkez onaylarını bekliyoruz.", "We are waiting for the cost center approvals to close the month."),
+    ],
   ]
   return subj.map(([s, p], i) => ({
     id: `demo-mail-${i}`,
@@ -64,10 +81,11 @@ function mails() {
 function events() {
   const base = new Date()
   base.setMinutes(0, 0, 0)
+  const PEOPLE = people()
   const ev = [
-    [1, 1, "Haftalık sefer durumu", "Teams"],
-    [3, 1, "Irak segmenti P&L gözden geçirme", "Toplantı Odası 4"],
-    [26, 1, "Navlun teklifi değerlendirme", "Teams"],
+    [1, 1, say("Haftalık sefer durumu", "Weekly voyage status"), "Teams"],
+    [3, 1, say("Filipinler P&L gözden geçirme", "Philippines P&L review"), say("Toplantı Odası 4", "Meeting Room 4")],
+    [26, 1, say("Navlun teklifi değerlendirme", "Freight offer review"), "Teams"],
   ]
   return ev.map(([h, dur, s, loc], i) => {
     const st = new Date(base.getTime() + h * 3600000)
@@ -100,12 +118,13 @@ function graph(url, init) {
   }
   if (/\/photo/.test(p) || /\/\$value$|\/content$|\/thumbnails/.test(p)) return json({ error: { code: "ImageNotFound" } }, 404)
   if (/\/presence$/.test(p)) return json({ availability: "Available", activity: "Available" })
-  if (p === "/me") return json(ME)
-  if (/^\/me\/manager/.test(p)) return json({ ...ME, displayName: "Selin Aydın", mail: PEOPLE[3][1], jobTitle: "Satış Direktörü", id: "m1" })
+  const PEOPLE = people()
+  if (p === "/me") return json(me())
+  if (/^\/me\/manager/.test(p)) return json({ ...me(), displayName: PEOPLE[3][0], mail: PEOPLE[3][1], jobTitle: PEOPLE[3][2], id: "m1" })
   if (/^\/users\/[^/]+$/.test(p)) {
     const who = decodeURIComponent(p.split("/")[2])
     const person = PEOPLE.find((x) => x[1] === who)
-    return json(person ? { id: who, displayName: person[0], mail: person[1], jobTitle: person[2] } : ME)
+    return json(person ? { id: who, displayName: person[0], mail: person[1], jobTitle: person[2] } : me())
   }
   if (/mailFolders\/inbox\/messages/.test(p) || /^\/me\/messages$/.test(p)) {
     const v = mails()
@@ -132,6 +151,8 @@ async function trade(op, url, init) {
   if (op === "emBiRealized") return json(emBiRealized(new URL(url, location.href).searchParams.get("fy")))
   if (op === "emBiMonthDetail") return json(emBiMonthDetail(new URL(url, location.href).searchParams.get("month")))
   if (op === "fabricShipPlan") return json(fabricShipPlan())
+  if (op === "fabricExposure") return json(fabricExposure())
+  if (op === "fxRates") return json(liveFxRates())
   if (op === "roleSync") return json({ ok: true })
   if (op === "health") return json({ ok: true })
   // Yazma işlemleri bellekte "başarılı" sayılır.

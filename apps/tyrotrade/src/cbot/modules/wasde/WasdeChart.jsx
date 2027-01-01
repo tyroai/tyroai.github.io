@@ -5,10 +5,8 @@ import { formatDate } from "@/freight/lib/format"
 import { useLocale } from "@/hooks/useLocale"
 import { useWasdeFormat } from "./format"
 
-// Eksen çizgisi ve işareti yok; ızgara, eksen yazısı ve ipucu imleci ortak grafik kabuğundan (charts.css) gelir.
 const AXIS = { tickLine: false, axisLine: false }
 
-/** Sezon etiketi: projeksiyon sezonunun altına kısa bayrak yazılır, çubuğu ayıran tek şey renk olmasın. */
 function SeasonTick({ x, y, payload, className, textAnchor, projected, flag }) {
   return (
     <text x={x} y={y} dy="0.71em" textAnchor={textAnchor} className={className}>
@@ -18,6 +16,21 @@ function SeasonTick({ x, y, payload, className, textAnchor, projected, flag }) {
           {flag}
         </tspan>
       ) : null}
+    </text>
+  )
+}
+
+function BarValue({ x, y, width, value, format, unit }) {
+  if (value === null || value === undefined) return null
+  const cx = x + width / 2
+  return (
+    <text x={cx} y={y} textAnchor="middle" className="cbot-wasde-value">
+      <tspan x={cx} dy="-1.7em">
+        {format(value)}
+      </tspan>
+      <tspan x={cx} dy="1.2em">
+        {unit}
+      </tspan>
     </text>
   )
 }
@@ -40,30 +53,21 @@ function WasdeTip({ active, payload, label, mode, format, name, actual, projecti
   )
 }
 
-/**
- * Seçili kalem: sezonlara göre çubuk (son görülen değer; projeksiyon ikinci seri rengi) ya da tek
- * sezonun yayından yayına tahmin geçmişi (çizgi). Eksik yıl/yayın hiç çizilmez, 0 değil.
- * `title` erişilebilir ad, `name` ipucundaki kalem adı; `legend` PNG ile aynı dizidir.
- */
-export function WasdeChart({ mode, data, unit, decimals, holderRef, legend, title, name }) {
+export function WasdeChart({ mode, data, unit, unitShort, decimals, holderRef, legend, title, name }) {
   const { t } = useLocale()
   const fmt = useWasdeFormat()
   const revisions = mode === "revisions"
   const full = (v) => `${fmt.num(v, decimals)} ${unit}`
-  // Sıkıştırılmış gösterim ("2,2 B") Türkçede "bin" ile "milyar"ı karıştırır; eksen tam sayı yazar.
-  // Çubukta eksen sıfırdan başlar, serinin en büyük değerine göre bir kez seçilen ondalık tutarlı kalır;
-  // revizyonda değerler dar bir aralığa sıkışır ("124" ×4 olmasın), bu yüzden serinin kendi ondalığı.
   const top = Math.max(...data.map((d) => Math.abs(d.value)))
   const tickDecimals = revisions ? decimals : decimals > 0 && top < 100 ? 1 : 0
   const tick = (v) => fmt.num(v, tickDecimals)
   const bars = data.map((d) => ({ ...d, fill: d.proj ? SERIES_TOKENS[1] : SERIES_TOKENS[0] }))
   const projected = new Set(data.filter((d) => d.proj).map((d) => d.label))
-  // Ekran okuyucu grafiği göremez: başlık ad, bütün değerler açıklama olur.
   const a11y = {
     "aria-label": title,
     desc: data.map((d) => `${revisions ? formatDate(d.label) : d.label}: ${full(d.value)}`).join("; "),
   }
-  const margin = { top: 18, right: 20, bottom: 0, left: 2 }
+  const margin = { top: revisions ? 18 : 34, right: 20, bottom: 0, left: 2 }
   const tooltip = (
     <WasdeTip mode={mode} format={full} name={name} actual={t("cbot.wasde.legend.actual")} projection={t("cbot.wasde.flag.proj")} />
   )
@@ -105,7 +109,7 @@ export function WasdeChart({ mode, data, unit, decimals, holderRef, legend, titl
               <YAxis tickFormatter={tick} width={56} {...AXIS} />
               <Tooltip content={tooltip} />
               <Bar dataKey="value" fill={SERIES_TOKENS[0]} maxBarSize={48} radius={[4, 4, 0, 0]} isAnimationActive={false}>
-                {values}
+                <LabelList dataKey="value" content={<BarValue format={(v) => fmt.num(v, decimals)} unit={unitShort} />} />
                 {bars.map((d) => (
                   <Cell key={d.label} fill={d.fill} />
                 ))}

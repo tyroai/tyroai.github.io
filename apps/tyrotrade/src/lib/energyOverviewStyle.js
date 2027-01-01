@@ -1,10 +1,3 @@
-/**
- * tyroEnergy Overview'un görünümü: kişinin Profil › Görünüm'de seçtiği yerleşim.
- * İki görünüm aynı veriyi çizer (`useEmOverview`); değişen yalnız düzendir.
- *
- * Varsayılan depoya YAZILMAZ: "seçmedim" ile "seçtim" ayrı kalır, varsayılan değişirse yalnız hiç
- * seçmemiş tarayıcı etkilenir. Durum React'in dışında durur (`useEnergyOverviewStyle`).
- */
 const STORAGE_KEY = "tyrotrade-nonagro-overview-style-v1"
 const EVENT = "tyrotrade:energy-overview-style"
 
@@ -28,9 +21,7 @@ export function writeEnergyOverviewStyle(id) {
   try {
     window.localStorage.setItem(STORAGE_KEY, VALID.has(id) ? id : DEFAULT_ENERGY_OVERVIEW_STYLE)
   } catch {
-    // Depolama kapalı: seçim bu oturumda görünür, yenilemede varsayılana döner.
   }
-  // Aynı sekmedeki tüketici `storage` olayını görmez; uygulama içi olay şart.
   window.dispatchEvent(new Event(EVENT))
 }
 

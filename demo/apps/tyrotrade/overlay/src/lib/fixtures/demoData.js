@@ -6,6 +6,9 @@
  */
 import { buildTrade } from "./demoTrade"
 import { buildFinance } from "./demoFinance"
+import {
+  ACCOUNTS, COMPANIES, COST_CENTERS, COST_CENTER_OPTIONS, MAIN_AREA, SEGMENT_OPTIONS, recordNo, subsidiaryAccount,
+} from "./world"
 
 const UPN = "omer.gumus@tyrotech.example"
 
@@ -24,83 +27,26 @@ function rowsWithIds(set, idField, rows) {
 }
 
 /* ── Tanımlar (şirketler, maliyet merkezleri, hesaplar, fiş kuralları) ── */
-const COMPANIES = [
-  ["dtrk", "", false], ["dmes", "IRAQ - OPERATIONS", false], ["tmes", "IRAQ - OPERATIONS", false],
-  ["afze", "", false], ["mfzc", "", false], ["tema", "", false], ["gana", "GHANA - OPERATIONS", false],
-  ["tnga", "NIGERIA - OPERATIONS", false], ["darg", "", false], ["pagd", "", false], ["tusa", "", true],
-]
-
-const COST_CENTERS = [
-  // ham ad, kanonik ad, üst grup, enerji
-  ["BUSINESS DEVELOPMENT", "BUSINESS DEVELOPMENT", "", false],
-  ["CBOT/HEDGE", "CBOT/HEDGE", "TRADING CO", false],
-  ["BRAZIL - PAPER TRADING", "BRAZIL - PAPER TRADING", "TRADING CO", false],
-  ["DJIBOUTI - OPERATIONS", "DJIBOUTI - OPERATIONS", "TRADING CO", false],
-  ["DJIBOUTI - INVESTMENT", "DJIBOUTI - INVESTMENT", "TRADING CO", false],
-  ["ERITREA - OPERATIONS", "ERITREA - OPERATIONS", "TRADING CO", false],
-  ["GHANA - OPERATIONS", "GHANA - OPERATIONS", "TRADING CO", false],
-  ["HQ - EXECUTION / OPERATION", "HQ - EXECUTION / OPERATION", "TRADING CO", false],
-  ["HQ - EXECUTIVE MANAGEMENT", "HQ - EXECUTIVE MANAGEMENT", "", false],
-  ["HQ - FINANCE", "HQ - FINANCE", "", false],
-  ["HQ - SHARED COSTS", "HQ - SHARED COSTS", "", false],
-  ["IRAN - OPERATIONS", "IRAN - OPERATIONS", "", false],
-  ["IRAQ - OPERATIONS", "IRAQ - OPERATIONS", "", false],
-  ["IRAQ - INVESTMENT", "IRAQ - INVESTMENT", "", false],
-  ["NIGERIA - OPERATIONS", "NIGERIA - OPERATIONS", "", false],
-  ["VENEZ - TRADING", "VENEZ - TRADING", "", false],
-  ["VENEZ - PRODUCTION", "VENEZ - PRODUCTION", "", false],
-  ["VENEZ - INDUSTRIAL TRADING", "VENEZ - INDUSTRIAL TRADING", "", true],
-  ["VENEZ - NON-AGRO BUSINESS", "VENEZ - NON-AGRO BUSINESS", "", true],
-  ["VENEZ - TRAVEL & HOSPITALITY", "VENEZ - TRAVEL & HOSPITALITY", "", true],
-  ["CORPORATE", "CORPORATE", "", true],
-  ["POWER", "POWER", "", true],
-  ["OILANDGAS", "OILANDGAS", "", true],
-  ["NEWBUSINESS", "NEWBUSINESS", "", true],
-]
-
-export const ACCOUNT_CATEGORIES = ["TANITIM VE PAZARLAMA", "SEYEHAT GİDERİ", "TEMSİL VE AĞIRLAMA G", "DANISMANLIK/MÜŞAVİR"]
-
-export const ACCOUNTS = [
-  ["760.121.001", "Reklam ve Promosyon Gid.", 0],
-  ["760.121.002", "Toplantı, Fuar ve Organizasyon Gid.", 0],
-  ["760.121.004", "Pazar Araştırma Giderleri", 0],
-  ["760.121.008", "Fuar ve Stand Giderleri", 0],
-  ["760.121.011", "Numune Giderleri", 0],
-  ["760.121.025", "Sosyal Medya", 0],
-  ["770.110.001", "Yurt İçi Seyahat - Ulaşım", 1],
-  ["770.110.002", "Yurt İçi Seyahat - Konaklama", 1],
-  ["770.110.003", "Yurt Dışı Seyahat - Ulaşım", 1],
-  ["770.110.004", "Yurt Dışı Seyahat - Konaklama", 1],
-  ["770.110.005", "Seyahat Harcırahları", 1],
-  ["770.120.001", "Temsil ve Ağırlama Giderleri", 2],
-  ["770.120.002", "Müşteri Ağırlama Giderleri", 2],
-  ["770.120.003", "Hediye Giderleri", 2],
-  ["770.130.001", "Hukuk Danışmanlığı", 3],
-  ["770.130.002", "Mali Müşavirlik", 3],
-  ["770.130.003", "Gözetim ve Analiz Danışmanlığı", 3],
-  ["770.130.004", "Yönetim Danışmanlığı", 3],
-  ["770.130.005", "Vergi Danışmanlığı", 3],
-]
-
 function definitions() {
   return {
     tyro_tradecompanies: rowsWithIds(
       "tradecomp",
       "tyro_tradecompanyid",
-      COMPANIES.map(([code, cc, energy], i) => ({
-        tyro_name: code,
+      COMPANIES.map(({ area, center, energy }, i) => ({
+        tyro_name: area,
         tyro_inreport: true,
-        tyro_defaultcostcenter: cc || null,
+        tyro_defaultcostcenter: center || null,
         tyro_energysection: energy || null,
+        tyro_nettransfers: area === MAIN_AREA,
         tyro_sortorder: i + 1,
       })),
     ),
     tyro_tradecostcenters: rowsWithIds(
       "tradecc",
       "tyro_tradecostcenterid",
-      COST_CENTERS.map(([raw, canonical, parent, energy], i) => ({
-        tyro_name: raw,
-        tyro_canonical: canonical,
+      COST_CENTERS.map(({ name, parent, energy }, i) => ({
+        tyro_name: name,
+        tyro_canonical: name,
         tyro_parentgroup: parent || null,
         tyro_retiredfrom: null,
         tyro_energysection: energy ? true : null,
@@ -110,21 +56,23 @@ function definitions() {
     tyro_tradeexpenseaccounts: rowsWithIds(
       "tradeacc",
       "tyro_tradeexpenseaccountid",
+      // Her hesap iki kez: merkezin hesap planı ve bağlı şirketlerinki
       [0, 1].flatMap((src) =>
-        ACCOUNTS.map(([acc, name, cat], i) => ({
-          // Bağlı şirketlerin hesap planı 7 haneli
-          tyro_name: src ? `41${String(10200 + i).padStart(5, "0")}` : acc,
+        ACCOUNTS.map(([acc, name, category], i) => ({
+          tyro_name: src ? subsidiaryAccount(i) : acc,
           tyro_accountname: name,
-          tyro_category: ACCOUNT_CATEGORIES[cat],
+          tyro_category: category,
           tyro_source: OPT + src,
         })),
       ).map((r, i) => ({ ...r, tyro_sortorder: i + 1 })),
     ),
     tyro_tradevoucherrules: rowsWithIds("tradevr", "tyro_tradevoucherruleid", [
-      { tyro_ruletype: OPT, tyro_company: "tema", tyro_voucher: "TEMA-110017002", tyro_category: "TEMSİL VE AĞIRLAMA G", tyro_costcenter: null, tyro_sortorder: 1 },
-      { tyro_ruletype: OPT, tyro_company: "tema", tyro_voucher: "TEMA-110017090", tyro_category: "DANISMANLIK/MÜŞAVİR", tyro_costcenter: null, tyro_sortorder: 2 },
-      { tyro_ruletype: OPT + 1, tyro_company: "gana", tyro_voucher: "GANAMGM000000114", tyro_category: null, tyro_costcenter: "GHANA - OPERATIONS", tyro_sortorder: 3 },
-      { tyro_ruletype: OPT + 2, tyro_company: null, tyro_voucher: "DMESMYF000001021", tyro_category: null, tyro_costcenter: null, tyro_sortorder: 4 },
+      { tyro_ruletype: OPT, tyro_company: "tynl", tyro_voucher: recordNo.voucher(302), tyro_category: "Guest relations", tyro_costcenter: null, tyro_sortorder: 1 },
+      { tyro_ruletype: OPT, tyro_company: "tynl", tyro_voucher: recordNo.voucher(390), tyro_category: "Advisory fees", tyro_costcenter: null, tyro_sortorder: 2 },
+      { tyro_ruletype: OPT + 1, tyro_company: "typh", tyro_voucher: recordNo.voucher(414), tyro_category: null, tyro_costcenter: "Manila Office", tyro_sortorder: 3 },
+      { tyro_ruletype: OPT + 2, tyro_company: null, tyro_voucher: recordNo.voucher(521), tyro_category: null, tyro_costcenter: null, tyro_sortorder: 4 },
+      // Hesaplı kural: şirketin bütün fişlerinde yalnız bu hesap rapora girmez
+      { tyro_ruletype: OPT, tyro_company: "tysg", tyro_voucher: "*", tyro_category: "Events & promotion", tyro_costcenter: null, tyro_mainaccount: subsidiaryAccount(1), tyro_sortorder: 5 },
     ]),
   }
 }
@@ -141,13 +89,15 @@ function security() {
       tyro_iscostcenteradmin: true,
       tyro_issegmentadmin: true,
       tyro_isautomationadmin: true,
-      // tyroCbot (5) demoda kapalı: verisi USDA/CFTC yayın hattından geliyor
+      // Personnel kategorisi hiçbir yöneticilikten gelmez; ayrı yetki
+      tyro_canviewpersonnel: true,
+      // tyroCbot (5) demoda kapalı: verisi dışarıdan indiriliyor
       tyro_screens: [0, 1, 2, 3, 4, 6].map((i) => OPT + i).join(","),
       tyro_segments: null,
       tyro_costcenters: null,
       tyro_emcards: null,
       tyro_pnlsegments: null,
-      tyro_ownedcostcenters: enc([CC_OPTIONS.indexOf("HQ - FINANCE"), CC_OPTIONS.indexOf("BUSINESS DEVELOPMENT")]),
+      tyro_ownedcostcenters: encOf(["Finance & Control", "Market Development"], COST_CENTER_OPTIONS),
       modifiedon: new Date(Date.now() - 6 * 86400000).toISOString().slice(0, 19) + "Z",
     },
     ...TEAM_ACCESS.map(([mail, flags, screens, segs, centers, owned], i) => ({
@@ -159,47 +109,34 @@ function security() {
       tyro_iscostcenteradmin: flags.includes("C"),
       tyro_issegmentadmin: flags.includes("G"),
       tyro_isautomationadmin: null,
+      tyro_canviewpersonnel: false,
       tyro_screens: enc(screens),
-      tyro_segments: enc(segs.map((s) => SEG_OPTIONS.indexOf(s))),
-      tyro_costcenters: enc(centers.map((c) => CC_OPTIONS.indexOf(c))),
+      tyro_segments: encOf(segs, SEGMENT_OPTIONS),
+      tyro_costcenters: encOf(centers, COST_CENTER_OPTIONS),
       tyro_emcards: null,
       tyro_pnlsegments: null,
-      tyro_ownedcostcenters: enc(owned.map((c) => CC_OPTIONS.indexOf(c))),
+      tyro_ownedcostcenters: encOf(owned, COST_CENTER_OPTIONS),
       modifiedon: new Date(Date.now() - (9 + i * 4) * 86400000).toISOString().slice(0, 19) + "Z",
     })),
   ]
 }
 
-// Seçenek listeleri (uygulamanın `securityTable.ts` sırasıyla aynı)
-const SEG_OPTIONS = [
-  "Arasa-Trabzon", "CF", "Central America", "DIGER", "Djibouti", "East Africa",
-  "Eritrea", "Ghana", "International", "Iran", "Iran payment", "Iraq", "Iraq Wheat",
-  "Nigeria", "Paper Trade", "SBPP", "Trading Co", "Wheat",
-]
-const CC_OPTIONS = [
-  "BRAZIL - PAPER TRADING", "BUSINESS DEVELOPMENT", "CBOT/HEDGE",
-  "DJIBOUTI - INVESTMENT", "DJIBOUTI - OPERATIONS", "ERITREA - OPERATIONS",
-  "GHANA - OPERATIONS", "HQ - EXECUTION / OPERATION", "HQ - EXECUTIVE MANAGEMENT",
-  "HQ - FINANCE", "HQ - SHARED COSTS", "IRAN - OPERATIONS", "IRAQ - INVESTMENT",
-  "IRAQ - OPERATIONS", "NIGERIA - OPERATIONS", "VENEZ - INDUSTRIAL TRADING",
-  "VENEZ - NON-AGRO BUSINESS", "VENEZ - PRODUCTION", "VENEZ - TRADING",
-  "VENEZ - TRAVEL & HOSPITALITY", "VENEZ - CAMPOS VALLE VERDE",
-]
 const enc = (idx) => {
   const v = idx.filter((i) => i >= 0)
   return v.length ? v.map((i) => OPT + i).join(",") : null
 }
+const encOf = (names, options) => enc(names.map((n) => options.indexOf(n)))
 // Ekran sırası: 0 E.M Bakış, 1 Sefer, 2 Sefer düzenleme, 3 Sabit Gider, 4 Projeler, 5 Cbot, 6 Energy
 const TEAM_ACCESS = [
-  ["selin.aydin@tyrotech.example", "S", [], [], ["BUSINESS DEVELOPMENT"], ["BUSINESS DEVELOPMENT"]],
-  ["mert.aksoy@tyrotech.example", "G", [0, 1, 2, 4], [], [], ["HQ - EXECUTION / OPERATION"]],
-  ["can.yildiz@tyrotech.example", "C", [0, 3], [], [], ["HQ - FINANCE", "HQ - SHARED COSTS"]],
-  ["pelin.kocabas@tyrotech.example", "", [3], [], ["HQ - FINANCE", "IRAQ - OPERATIONS", "IRAN - OPERATIONS"], []],
-  ["baris.taskin@tyrotech.example", "", [1, 2], ["Iraq", "Iraq Wheat", "Iran"], [], []],
-  ["tuna.erdogan@tyrotech.example", "", [0, 1], ["Djibouti", "Eritrea", "East Africa"], [], ["DJIBOUTI - OPERATIONS", "ERITREA - OPERATIONS"]],
-  ["seda.onal@tyrotech.example", "", [1, 4], ["Ghana", "Nigeria"], [], ["GHANA - OPERATIONS", "NIGERIA - OPERATIONS"]],
+  ["selin.aydin@tyrotech.example", "S", [], [], ["Market Development"], ["Market Development"]],
+  ["mert.aksoy@tyrotech.example", "G", [0, 1, 2, 4], [], [], ["Chartering & Operations"]],
+  ["can.yildiz@tyrotech.example", "C", [0, 3], [], [], ["Finance & Control", "Shared Services"]],
+  ["pelin.kocabas@tyrotech.example", "", [3], [], ["Finance & Control", "Gdańsk Office", "Liverpool Office"], []],
+  ["baris.taskin@tyrotech.example", "", [1, 2], ["Philippines", "Philippines Cement", "Thailand"], [], []],
+  ["tuna.erdogan@tyrotech.example", "", [0, 1], ["Namibia", "South Africa", "Malaysia"], [], ["Cape Town Office", "Walvis Bay Office"]],
+  ["seda.onal@tyrotech.example", "", [1, 4], ["Poland", "UK & Ireland"], [], ["Gdańsk Office", "Liverpool Office"]],
   ["melis.saricam@tyrotech.example", "", [0], [], [], []],
-  ["defne.aras@tyrotech.example", "", [3, 6], [], ["VENEZ - INDUSTRIAL TRADING", "VENEZ - NON-AGRO BUSINESS"], []],
+  ["defne.aras@tyrotech.example", "", [3, 6], [], ["Solar Parks", "Wind Services"], []],
 ]
 
 export const DIRECTORY = [

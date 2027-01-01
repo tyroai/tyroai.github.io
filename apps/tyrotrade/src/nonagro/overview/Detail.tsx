@@ -2,14 +2,13 @@ import { Link } from "react-router-dom";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import type { EmOverviewModel } from "@/freight/hooks/useEmOverview";
 import { formatDate } from "@/freight/lib/format";
-import { vesselRoute } from "@/freight/routes";
 import type { VesselExposure, VoyageAmount } from "./model";
 import { Chevron, usePct, type ListKind } from "./parts";
 import { EoSheet, Kpis, TyroNote } from "./sheet";
 import { useEoLocale as useLocale } from "./strings";
+import { useVoyageHref } from "./voyageLink";
 import type { EnergyOverviewViewModel, VoyageList } from "./useEnergyOverviewModel";
 
-/** Tıklanan kartın merkezi, pencere merkezine göre (px): pencere o yönden büyür. */
 export interface Origin {
   x: number;
   y: number;
@@ -22,9 +21,9 @@ const TEXT: Record<ListKind, { title: string; sub: string; loading: string; fail
   pay: { title: "ov.pending.title", sub: "ov.pending.subtitle", loading: "eo.list.loading", failed: "eo.list.error", empty: "ov.pending.empty", insight: "payTop" },
 };
 
-/** Sefer listesinin dökümü: özet, TYRO notu ve Sefer Takibi'ne açılan satırlar. */
 function ListDetail({ kind, list, m }: { kind: ListKind; list: VoyageList; m: EnergyOverviewViewModel }) {
   const { t } = useLocale();
+  const voyageHref = useVoyageHref();
   const pct = usePct();
   const text = TEXT[kind];
   const refresh = list.refresh && (
@@ -46,8 +45,6 @@ function ListDetail({ kind, list, m }: { kind: ListKind; list: VoyageList; m: En
   const top = rows.reduce((a, b) => (b.usd > a.usd ? b : a));
   const top3 = [...rows].sort((a, b) => b.usd - a.usd).slice(0, 3).reduce((s, r) => s + r.usd, 0);
   const insight = m.insights.find((x) => x.id === text.insight);
-  // Faturalı kısım — detention'da her satırda, demurajda yalnız gemi planı notundan tahmini tutar
-  // taşıyan satırda (tamamı faturalı demuraj satırı fiş sayısı ve tarihiyle kalır).
   const billedMeta = (r: VoyageAmount) =>
     (r.billedUsd ?? 0) >= r.usd ? t("ov.detention.billedAll") : r.billedUsd ? t("ov.detention.billedPart", { v: m.usd(r.billedUsd) }) : t("eo.detail.unbilled");
   const meta = (r: VoyageAmount) =>
@@ -70,7 +67,7 @@ function ListDetail({ kind, list, m }: { kind: ListKind; list: VoyageList; m: En
       />
       <TyroNote insights={[insight]} />
       {rows.map((r) => (
-        <Link key={r.projectNo} to={vesselRoute(r.projectNo)} state={{ focusProjectNo: r.projectNo }} className="eo-rowlink">
+        <Link key={r.projectNo} to={voyageHref(r.projectNo)} className="eo-rowlink">
           <div className="eo-sp">
             <b style={{ fontWeight: 600 }}>{r.label || t("ov.common.noVessel")}</b>
             <span className="eo-sm">{[r.projectNo, ...meta(r)].filter(Boolean).join(" · ")}</span>
@@ -91,6 +88,7 @@ function ListDetail({ kind, list, m }: { kind: ListKind; list: VoyageList; m: En
 
 function VesselDetail({ v, m }: { v: VesselExposure; m: EnergyOverviewViewModel }) {
   const { t } = useLocale();
+  const voyageHref = useVoyageHref();
   const cell = (key: string, usd: number) => ({ label: t(key), value: usd ? m.usd(usd) : "—" });
   return (
     <>
@@ -113,17 +111,13 @@ function VesselDetail({ v, m }: { v: VesselExposure; m: EnergyOverviewViewModel 
           <span>{t("ov.pending.docDays", { n: v.days })}</span>
         </div>
       )}
-      <Link to={vesselRoute(v.projectNo)} state={{ focusProjectNo: v.projectNo }} className="eo-ghost" style={{ marginTop: "0.875rem" }}>
+      <Link to={voyageHref(v.projectNo)} className="eo-ghost" style={{ marginTop: "0.875rem" }}>
         {t("eo.vessels.open")}
       </Link>
     </>
   );
 }
 
-/**
- * Kartın dökümü. Widget'ta ortada pencere olarak, tıklanan kartın yönünden büyüyerek açılır;
- * Keskin'de sağdan çekmece. İçerik aynıdır ve iç içe kart yoktur.
- */
 export function DetailPanel({
   detail,
   onClose,

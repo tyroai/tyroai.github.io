@@ -1,20 +1,8 @@
 import * as React from "react"
 import { Compass } from "@/freight/icons"
 
-/**
- * Keeps a map failure inside the map pane.
- *
- * MapLibre throws during initialisation when it cannot get a WebGL context —
- * hardware acceleration disabled, a blocked GPU driver, some remote-desktop
- * and VM setups, or an extension that stubs WebGL. Without a boundary that
- * throw unmounts the whole React tree, so Vessel Ops goes completely blank and
- * the failure reads as "the page is broken" rather than "the map can't draw
- * here". The list and the detail cards do not need WebGL and should stay
- * usable.
- */
 interface Props {
   children: React.ReactNode
-  /** Rendered instead of the children once a render has thrown. */
   message: string
   hint?: string
 }
@@ -35,8 +23,6 @@ export class MapErrorBoundary extends React.Component<Props, State> {
   }
 
   componentDidCatch(error: unknown) {
-    // Surfaced rather than swallowed: whoever reports "the map is blank" needs
-    // this line from the console to tell WebGL from a data problem.
     console.error("[map] render failed — falling back to a message:", error)
   }
 

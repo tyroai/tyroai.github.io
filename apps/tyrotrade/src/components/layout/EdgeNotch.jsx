@@ -27,25 +27,10 @@ import { OneNoteSlot } from "./OneNoteSlot"
 import { RailButton } from "./RailButton"
 import { useNotchCounts } from "./useNotchCounts"
 
-/**
- * SAĞ KENAR ÇENTİĞİ — tyro'nun çentiği: Posta · Takvim · Dosyalar · OneNote. Yalnız Panel ve Sohbet'te
- * (`DashboardLayout`) ve yalnız `lg`+; altında `MobileNotch`. Bu sayfalarda header'da posta,
- * takvim ve dosya düğmesi YOK, üçü burada; öteki sayfalarda ikisi de yok.
- *
- * Tıklama header'ın AYNI panellerini açar (`trigger` prop'u): panel rayın solunda açılır.
- *
- * Aç/kapa: sol kenardaki dikey tutamak; ray sağa kayar, yalnız şerit kalır. Tercih bu
- * tarayıcıda (`lib/edgeNotchState.js`), varsayılan AÇIK. Kayma `translateX`, `display`
- * değil: kapalıyken de mount kalır, sayılar hazır bekler.
- *
- * ⚠️ `position: fixed`: içerik kartı görüntü alanından 8px içeride bitiyor; `absolute` ray
- * kartın kenarına dayanır ve omuz duvara değil kart kenarına akardı.
- */
 export function EdgeNotch() {
   const { t } = useLocale()
   const open = useEdgeNotchOpen()
   const [panel, setPanel] = useState(null)
-  // Palet kabuğunun zemini Yenilikler kartının seçili görünümünü izler.
   const cardVariant = useWhatsNewCardStyle() === "speakinglight" ? "light" : "gravity"
   const design = useEdgeNotchDesign()
   const counts = useNotchCounts()
@@ -60,12 +45,11 @@ export function EdgeNotch() {
       animate={{ x: open ? "0%" : NOTCH_COLLAPSED_X, opacity: 1 }}
       transition={{ type: "spring", stiffness: 260, damping: 28, mass: 0.9 }}
       style={{ top: NOTCH_TOP }}
-      // Genişlik LİTERAL: Tailwind kaynağı metin olarak tarar, şablon ifadesinden sınıf üretmez.
       className="fixed right-0 z-30 hidden w-[5.625rem] lg:block"
     >
       <NotchShell design={design} cardVariant={cardVariant} className={cn(NOTCH_SHELL_CLASS, "w-full")}>
-        {/* Aç/kapa tutamağı: sol kenarın ortasında paletin renginde dikey çizgi; üstüne gelince
-            oka döner. Dokunma hedefi 16×64. */}
+        {
+}
         <button
           type="button"
           onClick={() => writeEdgeNotchOpen(!open)}
@@ -87,7 +71,7 @@ export function EdgeNotch() {
             strokeWidth={2.2}
           />
         </button>
-        {/* Kapalıyken raydaki düğmeler ekranın dışında: Tab onlara gitmesin (inert), yalnız tutamak. */}
+        { }
         <div className="contents" inert={!open}>
         <MailPopover
           side="left"

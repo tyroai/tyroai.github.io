@@ -1,35 +1,18 @@
-/**
- * Genel Bakış (Overview) selectors — pure, read-only derivations over the
- * composed `Project[]` for the vessel-group overview page.
- *
- * Grouping rule (user-confirmed):
- *   segment starts with "Organik" or "TYRO Foods" → Organik
- *   segment starts with "Tahıl" or "Danem"     → Anadolu
- *   everything else (incl. empty segment)      → International
- *
- * Matching is Turkish-locale case-insensitive ("TAHIL" → "tahıl" via
- * toLocaleLowerCase("tr-TR"); the plain-ASCII "tahil" spelling is also
- * accepted so a dotless-I data entry can't slip through).
- */
+import { SEGMENT_REGION } from "@/lib/fixtures/world";
 
 import type { Project } from "@/freight/lib/dataverse/entities";
 import { isAmountOnly, parsePaymentBalance, decodePaymentStatus } from "@/freight/lib/paymentStatus";
 import { buildVesselLabelLookup } from "@/freight/lib/vesselLabel";
 
-/* ─────────── Groups ─────────── */
 
-export type VesselGroup = "Anadolu" | "Organik" | "International";
+export type VesselGroup = "Asia" | "Europe" | "International";
 
 export const GROUP_ORDER: VesselGroup[] = [
-  "Anadolu",
-  "Organik",
+  "Asia",
+  "Europe",
   "International",
 ];
 
-/** Fixed semantic palette per group (theme-independent, mirrors the
- *  reference BI report: Anadolu blue · Organik green · International
- *  violet). Hex only — these also feed SVG strokes where OKLCH is not
- *  an option. */
 export const GROUP_META: Record<
   VesselGroup,
   {
@@ -40,22 +23,22 @@ export const GROUP_META: Record<
     tint: string;
   }
 > = {
-  Anadolu: {
-    label: "Anadolu Grubu",
+  Asia: {
+    label: "Asia",
     solid: "#0284c7",
     gradient: "linear-gradient(135deg, #38bdf8 0%, #0284c7 55%, #075985 100%)",
     ring: "rgba(2, 132, 199, 0.45)",
     tint: "rgba(2, 132, 199, 0.08)",
   },
-  Organik: {
-    label: "Organik Grup",
+  Europe: {
+    label: "Europe",
     solid: "#059669",
     gradient: "linear-gradient(135deg, #34d399 0%, #059669 55%, #065f46 100%)",
     ring: "rgba(5, 150, 105, 0.45)",
     tint: "rgba(5, 150, 105, 0.08)",
   },
   International: {
-    label: "International Grup",
+    label: "International",
     solid: "#7c3aed",
     gradient: "linear-gradient(135deg, #c084fc 0%, #8b5cf6 55%, #6d28d9 100%)",
     ring: "rgba(124, 58, 237, 0.45)",
@@ -63,35 +46,12 @@ export const GROUP_META: Record<
   },
 };
 
-/** Segment → group classification (the page's core rule).
- *
- *  tr-TR I-dotting trap: ASCII capital I lowercases to dotless ı under
- *  tr-TR ("ORGANIK" → "organık", "TAHIL" → "tahıl"), so EVERY prefix is
- *  checked in both its dotted and dotless spelling — otherwise all-caps
- *  data entries silently fall through to International. */
 export function classifySegmentGroup(
   segment: string | null | undefined
 ): VesselGroup {
-  const s = (segment ?? "").trim().toLocaleLowerCase("tr-TR");
-  // "TYRO Foods*" segments belong to the Organik group on this tenant
-  // (user-confirmed — the Organik book trades under the TYRO Foods name).
-  // "TYRO FOODS" → "sunrıse" under tr-TR I-dotting, hence the second check.
-  if (
-    s.startsWith("organik") ||
-    s.startsWith("organık") ||
-    s.startsWith("tyro-foods") ||
-    s.startsWith("sunrıse")
-  )
-    return "Organik";
-  if (s.startsWith("tahıl") || s.startsWith("tahil") || s.startsWith("danem"))
-    return "Anadolu";
-  return "International";
+  return (SEGMENT_REGION[(segment ?? "").trim()] as VesselGroup) ?? "International";
 }
 
-/** Distinct raw segment values (as they appear in the data) belonging
- *  to a group — the payload for "open Sefer Takibi filtered to this
- *  group" deep links, since the unified filter speaks segments, not
- *  groups. */
 export function segmentsForGroup(
   projects: Project[],
   group: VesselGroup
@@ -105,49 +65,34 @@ export function segmentsForGroup(
   return [...out];
 }
 
-/** Project-level open/closed read. F&O formatted status is "Açık" /
- *  "Kapalı" (or English fallbacks); anything not closed counts open. */
 export function isOpenStatus(status: string | null | undefined): boolean {
   const s = (status ?? "").toLocaleLowerCase("tr-TR");
   return !(s.includes("kapal") || s.includes("closed"));
 }
 
-/** True when a REAL vessel is attached to the plan — same guard
- *  ProjectCard / voyageDisplayLabel use: non-empty name that isn't the
- *  "—" placeholder or a numeric-only F&O RecID leak. This is the
- *  "gemi atanmış" signal the KPI cards report. */
 export function hasAssignedVessel(p: Project): boolean {
   const raw = (p.vesselPlan?.vesselName ?? "").trim();
   return raw !== "" && raw !== "—" && !/^\d[\d\s,.]*$/.test(raw);
 }
 
-/* ─────────── Group counts (KPI row + donut) ─────────── */
 
 export interface GroupCountRow {
   group: VesselGroup;
   count: number;
-  /** Share of total, 0-100 with one decimal of meaning. */
   pct: number;
-  /** Per-group executive stats — mirror of the hero card's mini-grid so
-   *  the three group cards carry the same informational weight. */
   openCount: number;
   commencedCount: number;
   waitingCount: number;
   tonnageMt: number;
-  /** Projects with a REAL vessel attached (hasAssignedVessel). */
   vesselAssignedCount: number;
 }
 
 export interface OverviewGroupAggregate {
   total: number;
   openCount: number;
-  /** Voyages currently underway (vesselStatus === "Commenced"). */
   commencedCount: number;
-  /** Voyages still waiting (To Be Nominated + Nominated). */
   waitingCount: number;
-  /** Σ vesselPlan.voyageTotalTonnage (MT) across the filtered set. */
   totalTonnageMt: number;
-  /** Projects with a REAL vessel attached (hasAssignedVessel). */
   vesselAssignedCount: number;
   rows: GroupCountRow[];
 }
@@ -170,8 +115,8 @@ export function aggregateGroups(projects: Project[]): OverviewGroupAggregate {
     vesselAssignedCount: 0,
   });
   const perGroup: Record<VesselGroup, Acc> = {
-    Anadolu: mk(),
-    Organik: mk(),
+    Asia: mk(),
+    Europe: mk(),
     International: mk(),
   };
   const grand = mk();
@@ -220,12 +165,7 @@ export function aggregateGroups(projects: Project[]): OverviewGroupAggregate {
   };
 }
 
-/* ─────────── Voyage-status distribution (donut) ─────────── */
 
-/** Canonical voyage-status order + fixed palette — same colour language
- *  the rest of the app uses for these statuses (ProjectCard dots, hero
- *  badges): TBN amber · Nominated sky · Commenced green · Completed
- *  teal · Closed slate · Cancelled rose. */
 export const VOYAGE_STATUS_META: Array<{ status: string; color: string }> = [
   { status: "To Be Nominated", color: "#f59e0b" },
   { status: "Nominated", color: "#0ea5e9" },
@@ -235,9 +175,6 @@ export const VOYAGE_STATUS_META: Array<{ status: string; color: string }> = [
   { status: "Cancelled", color: "#fb7185" },
 ];
 
-/** Catch-all bucket for ship plans whose status didn't normalise to a
- *  canonical value — informational only (no status filter exists for
- *  it, so the slice/legend isn't clickable). */
 export const OTHER_STATUS_KEY = "Diğer";
 const OTHER_STATUS_COLOR = "#64748b";
 
@@ -246,14 +183,11 @@ export interface VoyageStatusRow {
   color: string;
   count: number;
   pct: number;
-  /** False for the catch-all bucket (no deep-link target). */
   clickable: boolean;
 }
 
 export interface VoyageStatusAggregate {
   total: number;
-  /** Canonical statuses (count > 0) + optional "Diğer", in lifecycle
-   *  order. */
   rows: VoyageStatusRow[];
 }
 
@@ -293,7 +227,6 @@ export function aggregateVoyageStatuses(
   return { total, rows };
 }
 
-/* ─────────── Segment × Group matrix ─────────── */
 
 export interface SegmentMatrixRow {
   segment: string;
@@ -302,11 +235,8 @@ export interface SegmentMatrixRow {
 }
 
 export interface SegmentMatrix {
-  /** Top-N segments by total (desc). */
   rows: SegmentMatrixRow[];
-  /** Aggregate of everything below the top-N — null when nothing left. */
   other: SegmentMatrixRow | null;
-  /** Column totals across ALL segments (not just visible rows). */
   columnTotals: Record<VesselGroup, number>;
   grandTotal: number;
 }
@@ -317,8 +247,8 @@ export function buildSegmentMatrix(
 ): SegmentMatrix {
   const bySegment = new Map<string, SegmentMatrixRow>();
   const columnTotals: Record<VesselGroup, number> = {
-    Anadolu: 0,
-    Organik: 0,
+    Asia: 0,
+    Europe: 0,
     International: 0,
   };
   for (const p of projects) {
@@ -328,7 +258,7 @@ export function buildSegmentMatrix(
     if (!row) {
       row = {
         segment,
-        counts: { Anadolu: 0, Organik: 0, International: 0 },
+        counts: { Asia: 0, Europe: 0, International: 0 },
         total: 0,
       };
       bySegment.set(segment, row);
@@ -344,7 +274,7 @@ export function buildSegmentMatrix(
   if (rest.length > 0) {
     other = {
       segment: `Diğer (${rest.length})`,
-      counts: { Anadolu: 0, Organik: 0, International: 0 },
+      counts: { Asia: 0, Europe: 0, International: 0 },
       total: 0,
     };
     for (const r of rest) {
@@ -355,12 +285,10 @@ export function buildSegmentMatrix(
   return { rows, other, columnTotals, grandTotal: projects.length };
 }
 
-/* ─────────── Per-group segment columns ─────────── */
 
 export interface GroupSegmentColumn {
   group: VesselGroup;
   rows: Array<{ segment: string; count: number }>;
-  /** Count folded into "Diğer" beyond maxPerGroup — 0 when all shown. */
   otherCount: number;
   total: number;
 }
@@ -394,24 +322,13 @@ export function buildGroupSegmentColumns(
   });
 }
 
-/* ─────────── Longest-waiting vessels ─────────── */
 
-/** "En Uzun Bekleyen Gemi" kuralı (kullanıcı düzeltmesi): yalnızca GEMİ
- *  ATANMIŞ ama henüz yola çıkmamış seferler — yani "Nominated". "To Be
- *  Nominated" projelerde ortada bekleyen bir gemi YOK (atama bekleniyor),
- *  bu yüzden bu karta girmezler; onların sayısı KPI tooltip'lerindeki
- *  "atama bekleyen" satırında yaşar. Ek emniyet: gerçek bir gemi adı da
- *  aranır (hasAssignedVessel). */
 const WAITING_STATUSES = new Set(["Nominated"]);
 
 export interface WaitingVessel {
   project: Project;
-  /** Whole days since `sinceIso` (≥ 0). */
   days: number;
-  /** Anchor date the wait is measured from (project/contract date). */
   sinceIso: string;
-  /** Human reason — the ship plan's free-text operation status when
-   *  present, otherwise a Turkish label derived from the voyage status. */
   reason: string;
 }
 
@@ -423,8 +340,6 @@ export function selectWaitingVessels(
   for (const p of projects) {
     const status = p.vesselPlan?.vesselStatus;
     if (!status || !WAITING_STATUSES.has(status)) continue;
-    // Gemi atanmadan "bekleyen gemi" olmaz — RecID sızıntısı / boş ad
-    // taşıyan Nominated satırları da dışarıda kalır.
     if (!hasAssignedVessel(p)) continue;
     const sinceIso = p.projectDate;
     if (!sinceIso) continue;
@@ -447,63 +362,21 @@ export function selectWaitingVessels(
   return out;
 }
 
-/* ─────────── Payment-pending voyages ─────────── */
 
-/** True when the ship plan's payment status reads as pending
- *  ("Beklemede", "Pending", "Waiting"…). Empty / completed statuses are
- *  NOT pending.
- *
- *  ⚠️ Lowercase with the LOCALE-INVARIANT `toLowerCase()`, NOT
- *  `toLocaleLowerCase("tr-TR")`: the Turkish locale maps the ASCII "I" to
- *  the dotless "ı", so an all-caps "PENDING" became "pendıng" and silently
- *  failed the /pending/ test — a real "PENDING" voyage (PRJ000002267)
- *  dropped out of the alert, leaving 11 of 12. Invariant lowercase keeps
- *  "I" → "i" so every casing of the English keywords matches. Turkish
- *  "Beklemede" has no dotted-I, so it is unaffected either way. */
 export function isPaymentPending(status: string | null | undefined): boolean {
-  // SADECE rakam yazılmışsa ("50.000") bu tanımı gereği kalan bakiyedir,
-  // dolayısıyla ödeme bekliyordur; o satır kelime testine takılıp listeden
-  // düşmesin. Ama METİN İÇİNDEKİ rakam bunu söylemez: ayrıştırıcı artık
-  // "ÖDENDİ 120.000" gibi karışık girdilerden de tutar çıkarıyor ve orada
-  // kararı durum kelimesi vermeli — yoksa ödenmiş bir sefer "bekleyenler"
-  // kartına girerdi.
   if (isAmountOnly(status)) return true;
   const s = (status ?? "").toLowerCase();
   if (!s) return false;
-  // Kök "bekl", "bekle" DEĞİL. Ölçüldü (2026-08-19, alanın tamamı: 252 dolu
-  // kayıt, 48 farklı değer): "bekle" HİÇBİR kayıtta geçmiyor. Sahada yazılan
-  // kelime "BEKLİYOR" (17) ve "BEKLIYOR" (7), artı "%50 ÖDENDİ KALAN
-  // BEKLİYOR" ve "%2 LİK ÖDEME BEKLİYOR". Yani Türkçe kanadı hiç
-  // yakalamıyorduk ve kart yalnızca İngilizce yazılmış 3 kaydı gösteriyordu;
-  // 26 gerçek bekleyen ödeme uyarıya hiç girmiyordu. "bekl" beklemek fiilinin
-  // tüm çekimlerini alır ve o 48 değer içinde yanlış eşleşme üretmiyor.
   return /bekl|pending|waiting/.test(s);
 }
 
 export interface PendingPaymentRow {
-  /** Ship-plan project id (`mserp_tryshipprojid`) — row key + deep-link. */
   projectNo: string;
-  /** Gemi adı; yoksa BOŞ — kart "—" yazar (kural
-   *  `lib/vesselLabel.ts`, Demuraj kartıyla ortak). */
   label: string;
-  /** `mserp_netfreightamount` — F&O label "Ürün Bedeli ($)", i.e. the
-   *  voyage's CARGO VALUE in USD (not freight). 0 when not entered. */
   amountUsd: number;
-  /** Days since the voyage's most recent populated milestone (falls
-   *  back to the project date) — "how long has this been waiting". */
   days: number;
-  /** Kalan bakiye — "Ödeme Durumu" alanına durum yazısı yerine rakam
-   *  girildiyse o tutar, aksi halde null. Girilmiş olanlar listenin
-   *  başında ve tutara göre sıralanır. */
   balance: number | null;
-  /** Evrak tarihi (ISO) — yapılandırılmış ödeme metninin üçüncü alanı.
-   *  Girilmemişse null. */
   docDate: string | null;
-  /** Evrak tarihinden bu yana geçen tam gün. Tarih yoksa ya da henüz
-   *  gelmemişse null — "0 gün" yazmak "yeni" demek olurdu, oysa anlamı
-   *  "tarih ileride". Bekleme süresi ölçüsü olarak tek güvenilir kaynak bu:
-   *  eski `days` alanı kilometre taşından türüyor ve o çoğunlukla bir
-   *  TAHMİNİ varış tarihi (bkz. PendingPaymentsCard). */
   docDays: number | null;
 }
 
@@ -513,7 +386,6 @@ export interface PendingPayments {
   count: number;
 }
 
-/* Small readers so the raw-ship-row variant doesn't need composeProjects. */
 function readStr(r: Record<string, unknown>, k: string): string {
   const v = r[k];
   return typeof v === "string" ? v : v == null ? "" : String(v);
@@ -523,7 +395,6 @@ function annotatedOrRaw(r: Record<string, unknown>, k: string): string {
   if (typeof fv === "string" && fv.trim()) return fv;
   return readStr(r, k);
 }
-/** Newest of a list of ISO dates → days elapsed to `now` (0 when none). */
 function daysSinceLatest(
   isos: (string | null | undefined)[],
   now: Date
@@ -539,7 +410,6 @@ function daysSinceLatest(
     : Math.max(0, Math.floor((now.getTime() - bestT) / 86_400_000));
 }
 
-/** Ship-plan milestone date columns, newest-first priority. */
 const SHIP_MILESTONE_KEYS = [
   "mserp_trydischargeenddate",
   "mserp_trydischargestartdate",
@@ -552,20 +422,6 @@ const SHIP_MILESTONE_KEYS = [
   "mserp_tryestimatedtimeofarrival",
 ] as const;
 
-/**
- * Payment-pending voyages built DIRECTLY from raw ship-plan rows
- * (`mserp_tryaiprojectshiprelationentities`), NOT from composed projects.
- *
- * This is deliberate: the payment-pending card is a GLOBAL financial alert
- * that must list EVERY pending voyage regardless of (a) the page's filters,
- * (b) the segment scope that culls headerless projects, and (c) whether the
- * sub-project cache has been elevated yet (a voyage whose only record is a
- * sub-project ship row — e.g. ORGANIK01-71 — never reaches composeProjects
- * as its own Project, so a projects-based selector silently drops it). The
- * ship cache carries payment status, vessel name, freight amount and every
- * milestone, so it is a complete, filter-independent source on its own.
- */
-/** Evrak tarihi → geçen gün; tarih yok ya da ileride ise null. */
 function docAge(raw: string | null | undefined, now: Date): { docDate: string | null; docDays: number | null } {
   const docDate = decodePaymentStatus(raw).docDate;
   if (!docDate) return { docDate: null, docDays: null };
@@ -579,8 +435,6 @@ export function selectPendingPaymentsFromShips(
   shipRows: Record<string, unknown>[],
   now: Date,
   maxRows: number = 200,
-  /** Proje → ad (`buildProjectNameLookup`): gemi planında ad yoksa gemi
-   *  proje adındaki "MV …"dan çözülür. */
   projectNames: ReadonlyMap<string, string> = new Map()
 ): PendingPayments {
   const byProj = new Map<string, PendingPaymentRow>();
@@ -598,18 +452,11 @@ export function selectPendingPaymentsFromShips(
       SHIP_MILESTONE_KEYS.map((k) => readStr(s, k) || null),
       now
     );
-    // Bakiye HAM değerden okunur: FormattedValue yerel biçimli bir metin
-    // olabiliyor ("12.500,00") ve ayrıştırıcı ikisini de kabul etse de ham
-    // değer kullanıcının yazdığı şeydir.
     const statusRaw =
       readStr(s, "mserp_trypaymentstatus") ||
       annotatedOrRaw(s, "mserp_trypaymentstatus");
     const balance = parsePaymentBalance(statusRaw);
     const age = docAge(statusRaw, now);
-    // A project can carry more than one ship-plan row; keep the
-    // longest-waiting so the card shows one line per voyage project —
-    // ama tutarı GİRİLMİŞ bir satır, tutarsız daha eski bir satıra yenilir
-    // duruma düşmesin: rakam yazılmış olması bilinçli bir kayıttır.
     const prev = byProj.get(projectNo);
     const better =
       !prev ||
@@ -620,8 +467,6 @@ export function selectPendingPaymentsFromShips(
       byProj.set(projectNo, { projectNo, label, amountUsd, days, balance, ...age });
     }
   }
-  // Tutarı girilmiş seferler en üstte, tutara göre büyükten küçüğe; kalanlar
-  // altında eski davranışla (en uzun bekleyen önce).
   const rows = [...byProj.values()].sort((a, b) => {
     if (a.balance != null && b.balance != null) return b.balance - a.balance;
     if (a.balance != null) return -1;
@@ -635,7 +480,6 @@ export function selectPendingPaymentsFromShips(
   };
 }
 
-/** Most recent populated milestone date on the plan, newest-first. */
 function latestMilestoneIso(p: Project): string | null {
   const ms = p.vesselPlan?.milestones;
   if (!ms) return p.projectDate ?? null;
@@ -689,7 +533,6 @@ export function selectPendingPayments(
       ...docAge(p.vesselPlan?.paymentStatus, now),
     });
   }
-  // Ship-row ikizindeki sıralamanın aynısı — bkz. selectPendingPaymentsFromShips.
   all.sort((a, b) => {
     if (a.balance != null && b.balance != null) return b.balance - a.balance;
     if (a.balance != null) return -1;
@@ -703,11 +546,7 @@ export function selectPendingPayments(
   };
 }
 
-/* ─────────── Display label helper ─────────── */
 
-/** Compact display label for a voyage row: vessel name when real,
- *  otherwise the project name. (F&O sometimes leaks numeric RecIDs into
- *  the vessel-name column — same guard ProjectCard uses.) */
 export function voyageDisplayLabel(p: Project): string {
   const raw = (p.vesselPlan?.vesselName ?? "").trim();
   if (raw && raw !== "—" && !/^\d[\d\s,.]*$/.test(raw)) return raw;

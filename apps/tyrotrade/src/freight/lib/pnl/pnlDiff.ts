@@ -1,8 +1,3 @@
-/**
- * İçe aktarmanın "tamamen yenile" kuralı: istenen satır kümesi ile tablodaki küme anahtarla
- * (`tyro_name`) eşleştirilir. Yalnız tabloda olan SİLİNİR — yeni dosyada düşen bir segment
- * eskisinden kalıp ekranda yaşamaya devam etmesin. Değişmeyen satıra dokunulmaz.
- */
 
 export interface RowDiff<R> {
   create: R[];
@@ -11,7 +6,6 @@ export interface RowDiff<R> {
   unchanged: number;
 }
 
-/** Dataverse boş metni `null` döndürür; karşılaştırmada ikisi aynı sayılır. */
 function same(a: unknown, b: unknown): boolean {
   const x = a === "" ? null : (a ?? null);
   const y = b === "" ? null : (b ?? null);

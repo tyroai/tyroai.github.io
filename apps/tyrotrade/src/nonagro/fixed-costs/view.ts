@@ -1,10 +1,6 @@
 import * as React from "react";
 import { useTradeDesign } from "@/hooks/useTradeDesign";
 
-/**
- * tyroEnergy Sabit Giderler'in görünümü: Defter ya da Liste ve ayrıntı. Kişinin seçimi tarayıcıda
- * kalır; varsayılan depoya yazılmaz ("seçmedim" ile "seçtim" ayrı kalsın).
- */
 export type EfcView = "ledger" | "split";
 
 const STORAGE_KEY = "tyrotrade-nonagro-fc-view-v1";
@@ -28,10 +24,6 @@ function subscribe(callback: () => void) {
   };
 }
 
-/**
- * Yeni tasarım açık mı, hangi görünüm ve değiştirici. tyroEnergy'de her zaman açık; Trade'de
- * Profil › Görünüm'deki tasarım seçimine bağlı (`useTradeDesign`, eski tasarım karşılaştırma için).
- */
 export function useEfcView(energy: boolean): [boolean, EfcView, (next: EfcView) => void] {
   const on = useTradeDesign() === "new" || energy;
   const view = React.useSyncExternalStore(subscribe, read, () => DEFAULT);
@@ -39,9 +31,7 @@ export function useEfcView(energy: boolean): [boolean, EfcView, (next: EfcView) 
     try {
       window.localStorage.setItem(STORAGE_KEY, next);
     } catch {
-      // Depolama kapalı: seçim kalıcı olmaz, görünüm varsayılanda kalır.
     }
-    // Aynı sekmedeki tüketici `storage` olayını görmez; uygulama içi olay şart.
     window.dispatchEvent(new Event(EVENT));
   }, []);
   return [on, view, setView];

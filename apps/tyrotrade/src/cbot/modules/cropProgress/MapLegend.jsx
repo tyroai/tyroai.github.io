@@ -4,10 +4,6 @@ const BAR_W = 260
 const STEPS = Array.from({ length: 21 }, (_, i) => i * 5)
 const TICKS = [0, 20, 40, 60, 80, 100]
 
-/**
- * Sabit 0–100% skala çubuğu + ne ölçtüğünü söyleyen başlık + "veri yok" anahtarı. SVG'nin içinde
- * olduğu için PNG'ye de girer; yazı rengi kabın (`ChartBox`) ikincil etiket renginden gelir.
- */
 export function MapLegend({ id, x, y, fmt, noData, missing, caption }) {
   return (
     <g transform={`translate(${x} ${y})`}>

@@ -7,19 +7,12 @@ import { useLocale } from "@/hooks/useLocale"
 import { useMediaQuery } from "@/hooks/useMediaQuery"
 import { cn } from "@/lib/utils"
 
-/** Odak bir yazı alanındayken "/" yazıdır, kısayol değil. */
 const typing = (el) =>
   el instanceof Element &&
   Boolean(el.closest("input, textarea, select, [contenteditable=''], [contenteditable='true']"))
 
-/**
- * Büyük arama kutusu. `/` kutuya atlar — `useHotkey` değil: o kanca `preventDefault`ı koşulsuz
- * çağırır, yanda açık sohbet rıhtımının bestecisine "/" yazılamazdı. Dolu kutuda Esc temizler ve
- * rıhtıma kaçmaz; boşken Esc rıhtımı kapatabilsin diye karışmaz.
- */
 export function HelpSearchField({ query, onQuery, inputRef }) {
   const { t } = useLocale()
-  // Telefonda örnekli uzun ipucu kesilir; örnekler zaten POPÜLER çiplerinde.
   const wide = useMediaQuery("(min-width: 640px)")
 
   useEffect(() => {
@@ -52,7 +45,6 @@ export function HelpSearchField({ query, onQuery, inputRef }) {
             e.stopPropagation()
             onQuery("")
           }
-          // Dokunmatikte "Ara" tuşu klavyeyi kapatır: sonuçlar görünsün.
           if (e.key === "Enter" && window.matchMedia?.("(pointer: coarse)").matches)
             e.currentTarget.blur()
         }}
@@ -63,7 +55,6 @@ export function HelpSearchField({ query, onQuery, inputRef }) {
         enterKeyHint="search"
         autoComplete="off"
         spellCheck={false}
-        // `no-ios-zoom`: dokunmatikte 16 px — Safari küçük yazılı alana odaklanınca yakınlaşır.
         className={cn(
           "no-ios-zoom h-12 w-full rounded-2xl border border-transparent bg-foreground/[0.05] ps-11 text-[0.9375rem] outline-none transition @2xl/help:h-14",
           "placeholder:text-muted-foreground/80 hover:bg-foreground/[0.07]",
@@ -104,11 +95,9 @@ export function HelpSearchField({ query, onQuery, inputRef }) {
   )
 }
 
-/** Boş kutunun altında POPÜLER aramalar: "ne yazsam?" sorusunu tek dokunuşla cevaplar. */
 export function PopularChips({ terms, onPick }) {
   const { t, locale } = useLocale()
   return (
-    // Grup adı ekran okuyucuya da: "kısayol" düğmesi tek başına ne yaptığını söylemiyor.
     <div
       role="group"
       aria-labelledby="help-popular-label"

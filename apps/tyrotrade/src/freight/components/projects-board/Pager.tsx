@@ -4,10 +4,6 @@ import ArrowRight01Icon from "@hugeicons/core-free-icons/ArrowRight01Icon";
 import { PAGE_SIZES, pageButtons } from "./model";
 import { usePjsLocale } from "./strings";
 
-/**
- * Tablonun sayfalama çubuğu: solda gösterilen aralık, ortada sayfa düğmeleri, sağda sayfa boyu.
- * Dar ekranda sayfa düğmeleri "2 / 14" yazısına iner; önceki · sonraki her genişlikte durur.
- */
 export function Pager({
   page,
   pages,

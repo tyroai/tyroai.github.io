@@ -8,11 +8,6 @@ import { useEvoLocale } from "./strings";
 
 export const DEFAULT_VIEW = { longitude: 20, latitude: 15, zoom: 1.1 } as const;
 
-/**
- * Haritanın yakınlaştır · uzaklaştır · varsayılan görünüm düğmeleri (Apple Haritalar gibi tek kapsül,
- * aralarında kıl payı çizgi). Varsayılan görünüm seçili geminin rotasıdır; seçim yoksa dünya. Eski Sefer Takibi haritasında vardı; telefonda iki parmak hareketi
- * zorunlu olduğundan (cooperativeGestures) burada tek dokunuşla da yakınlaşılır.
- */
 export function MapControls({ map, onReset }: { map: React.RefObject<MapRef | null>; onReset?: () => void }) {
   const { t } = useEvoLocale();
   const items = [
@@ -22,7 +17,6 @@ export function MapControls({ map, onReset }: { map: React.RefObject<MapRef | nu
       key: "reset",
       icon: CenterFocusIcon,
       label: t("evo.map.reset"),
-      // Seçili gemi varsa onun rotası (haritanın sahibi verir), yoksa dünya görünümü.
       run: () => (onReset ? onReset() : map.current?.flyTo({ center: [DEFAULT_VIEW.longitude, DEFAULT_VIEW.latitude], zoom: DEFAULT_VIEW.zoom, duration: 400 })),
     },
   ];
@@ -37,7 +31,6 @@ export function MapControls({ map, onReset }: { map: React.RefObject<MapRef | nu
   );
 }
 
-/** Telif bilgisi açılışta kapalı (yalnız "i"): maplibre ilk boyamada açık gösteriyor. */
 export function collapseAttribution(map: React.RefObject<MapRef | null>) {
   const attrib = map.current?.getMap?.().getContainer().querySelector<HTMLElement>(".maplibregl-ctrl-attrib");
   attrib?.classList.remove("maplibregl-compact-show");

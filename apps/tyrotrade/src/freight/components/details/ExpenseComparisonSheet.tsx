@@ -24,25 +24,7 @@ import { useLocale } from "@/hooks/useLocale";
 import { useExpenseComparison, type RealizedItem, type RealizedRecord } from "@/freight/hooks/useExpenseComparison";
 import type { Project } from "@/freight/lib/dataverse/entities";
 
-/**
- * Gider Karşılaştırması detay paneli — kartın sağından kayan Sheet.
- *
- * İki bölme, her biri KENDİ renk-bantlı konteynerinde (göz başlıkları
- * tarayarak ayırabilsin): TAHMİNİ = marka bandı, GERÇEKLEŞEN = kâr (--pl-pos)
- * bandı. Satır tipografisi tamamen sans (mono YOK — kodlar yumuşak chip
- * olarak), 13px adlar + 11px alt satır, satırlar arası ince ayraç.
- *
- * İsim zenginleştirme: tahmini kalemlerin çoğunda metinsel ad yok
- * (yalnızca mserp_tryexpensetype kodu). Bu kod uzayı gerçekleşen
- * tarafın `mserp_expenseid`'siyle AYNI olduğundan, adı olmayan tahmini
- * kalem aynı koddaki gerçekleşen kalemin adını devralır. Eşleşen
- * kalemler iki yönde de ⇄ rozetiyle işaretlenir.
- */
 
-/* Bölme kimlikleri — iki bölme birbirinden ayrılabilir kalmalı: TAHMİNİ
- * (plan) uygulamanın marka aksanını, GERÇEKLEŞEN (kapanmış para) K&Z kâr
- * jetonunu taşır. `solid` metin rengi olarak da kullanıldığı için marka
- * tarafında --brand-text seçildi (koyu temada açık tona döner). */
 const EST = {
   solid: "var(--brand-text)",
   band: "color-mix(in oklab, var(--brand-via) 9%, transparent)",
@@ -65,15 +47,11 @@ export function ExpenseComparisonSheet({
   open: boolean;
   onOpenChange: (open: boolean) => void;
   project: Project;
-  /** Enriched rows from `useProjectExpenseLines` (signed `_usd` field). */
   realizedRows: Record<string, unknown>[];
   expectedUsd: number;
   realizedUsd: number;
 }) {
   const { t } = useLocale();
-  /* Gerçekleşen kayıt satırlarının sağ tık menüsü — TYRO'ya sor · kopyala ·
-     fatura görseli. Kardeş panelle (`BudgetSalesCard`) AYNI kanca ve aynı
-     üç eylem; iki panel aynı jesti konuşmak zorunda. */
   const rowMenu = useDetailRowMenu();
   const { realizedItems, estimateItems, estimateCodes, realizedCodes } = useExpenseComparison(project, realizedRows);
 
@@ -84,8 +62,6 @@ export function ExpenseComparisonSheet({
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent
         side="right"
-        // stopPropagation: emniyet kemeri — panel artık kartın dışında
-        // ama herhangi bir üst tıklanabilirin handler'ına köpürmesin.
         onClick={(e) => e.stopPropagation()}
         {...askLayerGuardProps}
         className="w-full sm:w-[28.75rem] sm:max-w-[28.75rem] p-0 flex flex-col gap-0"
@@ -109,7 +85,7 @@ export function ExpenseComparisonSheet({
                 </SheetDescription>
               </div>
             </div>
-            {/* Özet şerit — renk-kodlu sol çizgili istatistikler */}
+            { }
             <div className="grid grid-cols-3 gap-2 pt-4">
               <SummaryStat
                 label={t("proj.expenseSheet.estimated")}
@@ -135,7 +111,7 @@ export function ExpenseComparisonSheet({
 
           <ScrollArea className="flex-1 min-h-0">
             <div className="px-5 py-4 space-y-4 pb-8">
-              {/* ─── Tahmini kalemler ─── */}
+              { }
               <Section
                 tone={EST}
                 title={t("proj.expenseSheet.estimatedItems")}
@@ -163,7 +139,7 @@ export function ExpenseComparisonSheet({
                 ))}
               </Section>
 
-              {/* ─── Gerçekleşen kalemler ─── */}
+              { }
               <Section
                 tone={REAL}
                 title={t("proj.expenseSheet.realizedItems")}
@@ -183,10 +159,6 @@ export function ExpenseComparisonSheet({
                     matched={estimateCodes.has(item.code)}
                     matchNote={t("proj.expenseSheet.matchedInEstimate")}
                     t={t}
-                    /* Proje BURADA eklenir, `RecordRow`da değil: satır
-                       bileşeni projeyi bilmiyor ve ona yalnız bu ön ek için
-                       bir prop daha geçirmek, aynı bilgiyi iki kademede
-                       taşımak olurdu. */
                     onRowMenu={(e, row) =>
                       rowMenu.open(e, { ...row, project: project.projectNo || undefined })
                     }
@@ -208,7 +180,6 @@ export function ExpenseComparisonSheet({
   );
 }
 
-/* ─────────── Building blocks ─────────── */
 
 function SummaryStat({
   label,
@@ -227,15 +198,10 @@ function SummaryStat({
       <div className="text-[0.625rem] uppercase tracking-wider text-muted-foreground truncate">
         {label}
       </div>
-      {/* Kırpma YOK: burada kesilen şey bir PARA DEĞERİ ve "−$1.627.0…"
-          okuyan kişi rakamı öğrenemez — bir ada göre çok daha kötü bir
-          kayıp. Milyonluk fark tutarları üç hanenin sığmadığı yerde
-          bir alt satıra iner; `tabular-nums` hizayı korur. */}
-      {/* Ölçüldü: kutu 82px, "−$1.627.012" 13.5px'te 89px istiyordu ve
-          eksi işareti tek başına ilk satırda kalıyordu. Dolgu 12→10px ve
-          punto 13.5→12.5px ile yedi haneli işaretli tutar tek satıra
-          sığar; sarma yine de duruyor, çünkü kırpmaktansa alt satıra
-          inmek yeğdir. */}
+      {
+}
+      {
+}
       <div
         className="mt-1 text-[0.78125rem] font-bold leading-tight tabular-nums [overflow-wrap:anywhere]"
         style={{ color }}
@@ -247,8 +213,6 @@ function SummaryStat({
   );
 }
 
-/** Renk-bantlı bölme konteyneri — başlık şeridi bölmenin kimlik rengini
- *  taşır, gövde satırları ince ayraçlarla ayrılır. */
 function Section({
   tone,
   title,
@@ -261,7 +225,6 @@ function Section({
   tone: { solid: string; band: string; border: string };
   title: string;
   count: number;
-  /** Localized unit word shown after the count (e.g. "lines" / "kalem"). */
   countLabel: string;
   totalUsd: number;
   empty: string | null;
@@ -327,10 +290,8 @@ function ItemRow({
   return (
     <div className="flex items-start justify-between gap-3 px-3.5 py-2.5 transition-colors hover:bg-foreground/[0.025]">
       <div className="min-w-0 flex-1">
-        {/* Kırpma YOK. Bunlar ERP hareket açıklamaları ("İTHALAT BULK -
-            YÜKLEME GÖZETİM…") ve tek satıra sığmıyor; detay panelinde
-            okunacak asıl bilgi de bu. Rozet `inline-flex` olduğu için
-            metnin akışına girer, satır sarınca sonuna yapışır. */}
+        {
+}
         <div className="min-w-0">
           <span className="text-[0.8125rem] font-medium leading-snug text-foreground [overflow-wrap:anywhere]">
             {name}
@@ -361,7 +322,6 @@ function ItemRow({
   );
 }
 
-/** F&O `mserp_accounttype` → kısa etiket. Boş string bilinmeyen/null. */
 function acctLabel(at: number | null, t: (key: string) => string): string {
   switch (at) {
     case 200000003:
@@ -377,9 +337,6 @@ function acctLabel(at: number | null, t: (key: string) => string): string {
   }
 }
 
-/** Gerçekleşen kalem satırı — sol başında aç/kapa oku. Açılınca aggregate'i
- *  oluşturan satır-bazlı kayıtlar (masraf no + hesap tipi + ham tutar/kur +
- *  işaretli USD) alt blokta görünür. */
 function RealizedItemRow({
   item,
   matched,
@@ -434,8 +391,8 @@ function RealizedItemRow({
             </span>
           </div>
         </div>
-        {/* Negative = reflection: it REDUCES the cost, i.e. money back —
-            so it takes --pl-pos rather than --success. */}
+        {
+}
         <span
           className={cn(
             "text-[0.8125rem] font-bold tabular-nums shrink-0",
@@ -450,10 +407,8 @@ function RealizedItemRow({
       </button>
       {open && (
         <div className="bg-foreground/[0.025] border-t border-border/40">
-          {/* Realized-tone tree-rail + indentation tie the records to the
-              parent and align them under its expand control; recessed bg +
-              smaller muted type below make the child level read as clearly
-              nested. */}
+          {
+}
           <div
             className="ml-6 mr-2 my-1 border-l-2 pl-3 divide-y divide-border/30"
             style={{
@@ -477,21 +432,6 @@ function RealizedItemRow({
   );
 }
 
-/** Tek gerçekleşen kayıt — ana satırın altında, ikincil seviye olarak okunur:
- *  açıklama üstte, masraf no (kaydın kimliği) + tarih + hesap tipi + (USD
- *  değilse) ham tutar/kur altında. Tipografi küçük + soluk, değer hafif →
- *  üst kalemle karışmaz.
- *
- *  ⚠️ **AÇIKLAMA ÜST ADLA AYNI OLSA DA YAZILIR — ÖLÇÜLMÜŞ YANLIŞ OKUMA**
- *  (2026-09-16, sahada): kayıt, açıklaması grup başlığıyla birebir aynı
- *  olduğunda HİÇ metin basmıyordu. `PRJ000002695`te 198.000 USD'lik bir
- *  LOADING PORT DEMURRAGE satırı böylece adsız göründü ve "bu neyin
- *  gideri" sorusu cevapsız kaldı — kullanıcı onu demuraj saymadı, demuraj
- *  kartının rakamı yanlış sanıldı ve bir tur oraya harcandı.
- *
- *  Tekrar GÜRÜLTÜ değil, KANIT: okuyan her satırın ne olduğunu satırın
- *  kendisinden görmeli. Tekrarlayan metin bir kademe daha soluk basılır
- *  (`/55` yerine `/70`) — bilgi duruyor, vurgu farklı olana kalıyor. */
 function RecordRow({
   rec,
   parentName,
@@ -506,16 +446,13 @@ function RecordRow({
   const negative = rec.usd < 0;
   const acct = acctLabel(rec.accountType, t);
   const nonUsd = rec.currency !== "" && rec.currency !== "USD";
-  // Açıklama HER ZAMAN yazılır; üst adla aynıysa yalnız bir kademe daha
-  // soluk basılır (bkz. bileşenin başındaki gerekçe).
   const desc = rec.description || "";
   const echoesParent = desc !== "" && desc === parentName;
   const meta = (
     <div className="flex items-center gap-x-1.5 gap-y-0.5 flex-wrap">
       <CodeChip code={rec.expenseNum || "—"} />
-      {/* İşlem tarihi — kullanıcılar "bu masraf ne zaman gerçekleşti"yi
-          soruyordu. Masraf numarasının hemen yanında, çünkü ikisi birlikte
-          kaydı tanımlıyor. */}
+      {
+}
       {rec.transDate && (
         <span className="text-[0.625rem] text-muted-foreground tabular-nums">
           {formatDate(rec.transDate)}
@@ -538,9 +475,6 @@ function RecordRow({
         onRowMenu
           ? (e) =>
               onRowMenu(e, {
-                /* Bağlam kaydın KENDİSİ: kalem adı + masraf fişi numarası.
-                   Asistan neyi sorduğunu tam olarak biliyor ve fatura
-                   görselini numarayla isteyebiliyor. */
                 context: `${parentName}${rec.expenseNum ? ` · ${rec.expenseNum}` : ""}`,
                 value: formatCurrency(Math.abs(rec.usd), "USD", { maximumFractionDigits: 0 }),
                 voucher: rec.expenseNum || undefined,
@@ -583,7 +517,6 @@ function RecordRow({
   );
 }
 
-/** Masraf kodu — mono yerine yumuşak sans chip (göz yormasın). */
 function CodeChip({ code }: { code: string }) {
   return (
     <span className="inline-flex items-center h-[1.125rem] px-1.5 rounded-md bg-foreground/[0.05] text-[0.625rem] font-semibold tabular-nums text-foreground/65 shrink-0">
@@ -592,7 +525,6 @@ function CodeChip({ code }: { code: string }) {
   );
 }
 
-/** İki yönlü eşleşme rozeti — aynı masraf kodu diğer bölmede de var. */
 function MatchBadge({ note }: { note: string }) {
   return (
     <span

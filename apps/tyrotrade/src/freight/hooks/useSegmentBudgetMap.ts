@@ -12,12 +12,6 @@ import {
   type SegmentBudgetMonthRow,
 } from "@/freight/lib/dataverse/segmentBudget";
 
-/**
- * 🔒 Read-only — segment → (monthKey → net budget USD) map from the
- * `segmentBudgetByMonth` cache (written by the "Bütçe Toplamları" refresh
- * step). Same fingerprint-subscription pattern as `useRealProjects` so it
- * re-derives when a refresh lands. Empty map until the first refresh.
- */
 export function useSegmentBudgetMap(): Map<string, Map<string, number>> {
   const [fp, setFp] = React.useState(() =>
     cacheFingerprint(SEGMENT_BUDGET_BY_MONTH_CACHE)
@@ -46,6 +40,5 @@ export function useSegmentBudgetMap(): Map<string, Map<string, number>> {
       SEGMENT_BUDGET_BY_MONTH_CACHE
     );
     return buildSegmentBudgetMap(cached?.value ?? []);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [fp]);
 }

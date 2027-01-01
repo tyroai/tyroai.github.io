@@ -15,24 +15,13 @@ import {
 import { NOTCH_SHELL_CLASS } from "@/lib/edgeNotchGeometry"
 import { cn } from "@/lib/utils"
 
-/** Ray ≈ 298 + 104 taşma → 402 × ölçek (`scale-50`). */
 const FRAME_H = Math.round(402 * 0.5) + 8
 
-/**
- * Tercihler → "Sağ kenar çentiği": üç kabuk, tyro'nınki gibi CANLI önizlemeyle. Önizleme gerçek
- * kabuktur (`NotchShell` + `RailButton`), sayılar sabit örnek (2 · 5 · 0): %40 halka, tam halka,
- * boş halka. Arkada sayfayı temsil eden bir zemin var — cam kabuğun anlamı arkasını geçirmek.
- *
- * ⚠️ Kök `<button>` DEĞİL: `RailButton` zaten düğme, iç içe düğme geçersiz. Seçimi yapan düğme
- * gerilmiş kaplama; önizleme `inert`. Ölçek `scale-50` ile, inline `transform` ile değil —
- * Tailwind'in `translate` özelliğiyle toplanıp rayı çerçeveden çıkarıyordu.
- */
 export function EdgeNotchDesignPicker() {
   const { t } = useLocale()
   const chosen = useEdgeNotchDesign()
   const cardVariant = useWhatsNewCardStyle() === "speakinglight" ? "light" : "gravity"
   const refs = useRef([])
-  // Radyo grubu: tek sekme durağı, oklar seçimi değiştirir.
   const onKeyDown = (index) => (e) => {
     const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]
     if (!step) return
@@ -83,7 +72,7 @@ export function EdgeNotchDesignPicker() {
                 </NotchShell>
               </div>
             </div>
-            {/* Dar kapta üç küçük resim yan yana: ad kalır, tarif gizlenir. */}
+            { }
             <div className="flex flex-wrap items-start justify-between gap-x-2 gap-y-1 px-2.5 py-2 @[520px]/profile:flex-nowrap @[520px]/profile:px-3">
               <div className="min-w-0">
                 <p

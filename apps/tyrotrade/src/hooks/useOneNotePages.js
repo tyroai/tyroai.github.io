@@ -4,30 +4,16 @@ import { STATUS } from "@/lib/graph"
 import { createContentCache } from "@/lib/onenote/contentCache"
 import { fetchOneNotePages } from "@/lib/onenote/onenoteSource"
 
-// Son sayfa listesi (kişisel içerik): 2 dk taze, hesap başına; çıkışta silinir (`clearOneNoteCache`).
-// YALNIZ tam liste önbelleğe girer: parça parça okunan listenin devamı kaynağın içinde (kapanış), saklanamaz.
 const cache = createContentCache({ ttlMs: 2 * 60_000, maxEntries: 4 })
 const LOADING = { status: "loading", pages: [], hasMore: false, loadingMore: false, moreError: null }
 
-/**
- * OneNote sayfa listesi (son düzenlenen) ya da, `filter` verilirse, başlıkta arama sonuçları
- * (`onenotePages › titleFilter`; süzgeç değişince yeni istek, eski sonuç gösterilmez; arama sonuçları
- * önbelleğe girmez). `enabled` olana dek istek yok: panel kapalıyken Graph'a gidilmez.
- * `refresh` önbelleği atlar. Döner:
- * `{ status, pages, detail, hasMore, loadingMore, moreError, loadMore, refresh }`;
- * `status`: loading | ready | denied | error | unauthenticated; `detail`: başarısızlıkta kişisel veri içermeyen
- * neden ("400 20266"). Büyük hesapta liste PARÇA PARÇA gelir: `hasMore` iken `loadMore()` sıradaki parçayı ekler
- * (panel aşağı kaydırılınca çağırır); `moreError` o parçanın nedeni, `loadMore` yeniden dener.
- */
 export function useOneNotePages(enabled, filter = "") {
   const { instance, accounts } = useMsal()
   const account = accounts[0] ?? null
   const key = account?.homeAccountId ?? ""
-  // `nonce`: yenileme sayacı; sonuç hangi isteğe aitse onu taşır, bayat sonuç gösterilmez.
   const [state, setState] = useState({ nonce: -1, ...LOADING })
   const [nonce, setNonce] = useState(0)
   const cached = enabled && nonce === 0 && !filter ? cache.get(key) : undefined
-  // Parça kaynağı ve süren istek: durumdan ayrı, çünkü yenilemede ikisi de bırakılır.
   const sourceRef = useRef(null)
   const busyRef = useRef(false)
 
@@ -68,7 +54,6 @@ export function useOneNotePages(enabled, filter = "") {
     setState((s) => ({ ...s, loadingMore: true, moreError: null }))
     const r = await source.next()
     busyRef.current = false
-    // Yenileme sırasında geldiyse bayat: eski kaynağın parçası yeni listeye karışmaz.
     if (sourceRef.current !== source) return
     if (r.status === "ready") {
       if (r.done) sourceRef.current = null
@@ -82,7 +67,6 @@ export function useOneNotePages(enabled, filter = "") {
     }
   }, [])
 
-  // Yenilerken eski liste ekranda kalır; ama başka bir süzgecin (aramanın) sonucu hiç gösterilmez.
   const sameFilter = (state.filter ?? "") === filter
   let shown = !sameFilter ? LOADING : state.nonce === nonce ? state : state.status === STATUS.ready ? state : LOADING
   if (cached) shown = { ...LOADING, status: STATUS.ready, pages: cached }

@@ -40,26 +40,6 @@ import { erpDay, withErpDay } from "@/freight/lib/erpDate";
 import type { Project } from "@/freight/lib/dataverse/entities";
 import { cn } from "@/lib/utils";
 
-/**
- * Proje düzenleme.
- *
- * **Alanlar KİLİTLİ açılır.** Her satırın sonunda bir kalem var; basılmadan
- * alan yazılamaz ve — bu önemlisi — KAYDEDİLMEZ. Kaydetme koşulu iki
- * şartın birlikte sağlanmasıdır: alan açılmış OLACAK ve değeri değişmiş
- * OLACAK. Yalnızca "değer farklı" ölçütü yeterli değil, çünkü form ham
- * satırdan kuruluyor ve biçim farkı (ör. eski serbest metnin yeni biçime
- * çevrilmiş hâli) kullanıcı hiç dokunmadan "değişmiş" görünebilir. Kalem,
- * niyeti açık hâle getirir: dokunmadığın alan ERP'ye gitmez.
- *
- * Kilitli satır düz METİN gösterir, açık satır gerçek girdi. Açık satırlar
- * marka halkasıyla işaretlenir, yani "kaydedince ne gidecek" soruna
- * bakmadan cevap verilir.
- *
- * Ham satırdan okur, derlenmiş projeden değil: `composeProjects` tarihleri
- * `slice(0,10)` ile kırpıyor ve derlenmiş değeri geri yazmak F&O'daki saati
- * silerdi (test projesinde BL'de 21:00 duruyor). Yalnızca tarih kısmı
- * değişir, saat aynen geri yazılır.
- */
 
 interface Props {
   project: Project | null;
@@ -69,14 +49,6 @@ interface Props {
 
 const SHIP_ID_FIELD = "mserp_tryaiprojectshiprelationentityid";
 
-/**
- * Zaman çizelgesi — ham alan adlarıyla.
- *
- * İki isim SEZGİYE AYKIRI ve `composeProjects` bunu açıkça uyarıyor: DP-ETA
- * `mserp_arrivaldate`'tir (`tryestimatedtimeofarrival` DEĞİL), DP-NOR ise
- * `mserp_tryarrivalconfirmdate`'tir (`arrivaldate` DEĞİL). Karıştırmak
- * yükleme tarihlerini tahliye alanlarına yazmak demek.
- */
 const MILESTONES = [
   { field: "mserp_tryestimatedtimeofarrival", chip: "LP-ETA", key: "lpEta" },
   { field: "mserp_trynoraccepteddate", chip: "LP-NOR", key: "lpNor" },
@@ -89,9 +61,6 @@ const MILESTONES = [
   { field: "mserp_trydischargeenddate", chip: "DP-ED", key: "dpEd" },
 ];
 
-/** Operasyon durumunun kanonik listesi, sefer sırasına dizili. Alan serbest
- *  metin ve ölçüldü (2026-08-19): 17 farklı değer, aynı durum iki dilde ayrı
- *  satır. Liste dağılmayı durdurur; listede olmayan MEVCUT değer korunur. */
 const OPERATION_STATUSES = [
   "Nomination is pending.",
   "Waiting for loading.",
@@ -113,13 +82,10 @@ function readAmount(input: string): number | null {
   return Number.isFinite(n) && n > 0 ? n : null;
 }
 
-// İstanbul günü okunur, İstanbul günü yazılır (bkz. erpDate.ts): ilk on
-// karakteri kesmek BL/DP tarihini bir gün erken gösterip bir gün geç yazıyordu.
 function datePart(raw: unknown): string {
   return erpDay(raw) ?? "";
 }
 
-/* ─────────── Düzen parçaları ─────────── */
 
 function Section({
   icon,
@@ -138,17 +104,13 @@ function Section({
         </span>
         <h4 className="text-[0.6875rem] font-semibold uppercase tracking-wider text-foreground/75">{title}</h4>
       </header>
-      {/* `divide-y`: alanların gözle ayrışması için. Önceki hâlde hepsi aynı
-          boşlukta düz duruyordu ve satırı seçmek zordu. */}
+      {
+}
       <div className="divide-y divide-border/45">{children}</div>
     </section>
   );
 }
 
-/**
- * Tek alan satırı. Kilitliyken değeri METİN olarak gösterir ve sonda kalem
- * durur; açıkken gerçek girdiyi verir ve satır marka halkasıyla işaretlenir.
- */
 function EditRow({
   chip,
   label,
@@ -250,8 +212,6 @@ function EditForm({
   const [saving, setSaving] = React.useState(false);
 
   const isOpen = (k: string) => unlocked.has(k);
-  /** Kalem: açar. Çarpı: kapatır VE alanı ilk hâline döndürür — yarım kalmış
-   *  bir düzenlemenin sessizce kaydedilmesi diye bir şey olmasın. */
   function toggle(key: string, revert: () => void) {
     setUnlocked((prev) => {
       const next = new Set(prev);
@@ -271,8 +231,6 @@ function EditForm({
     docDate: docDate || null,
   });
 
-  // Ödeme üç girdiye bölünmüş ama ERP'de TEK alan: üçünden herhangi biri
-  // açık ve sonuç metni değiştiyse alan gider.
   const paymentKeys = ["pay.status", "pay.amount", "pay.date"];
   const paymentTouched = paymentKeys.some(isOpen) && encoded !== currentPayment.trim();
 
@@ -289,12 +247,6 @@ function EditForm({
 
   async function save() {
     if (changedCount === 0) return;
-    /* İKİNCİ SAVUNMA HATTI. Yetkisiz kullanıcı buraya normal yolla
-       gelemez — menü öğesi çizilmiyor, diyalog açılmıyor (ProjectList) —
-       ama bu fonksiyon ERP'ye PATCH atan tek yerdir ve tek yerde duran bir
-       kapının bir kez de burada sorulması bedava. Yetki, diyalog AÇIKKEN de
-       değişebilir (ikinci sekmede oturum değişimi, politika güncellemesi).
-       Sessizce dönmüyor: kullanıcı Kaydet'e bastı, bir cevap hak ediyor. */
     if (!canEdit) {
       showResultToast({
         state: "error",
@@ -315,7 +267,6 @@ function EditForm({
       onOpenChange(false);
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);
-      // F&O'nun cümlesi OLDUĞU GİBİ gösterilir — teşhis için tek kaynak o.
       showResultToast({ state: "error", title: t("proj.edit.saveFailed"), detail: msg });
       console.error("[project-edit] patch failed", err);
     } finally {
@@ -333,16 +284,15 @@ function EditForm({
       <DialogHeader className="">
         <DialogTitle className="sr-only">{t("proj.edit.title")}</DialogTitle>
         <DialogDescription className="sr-only">{project.projectNo}</DialogDescription>
-        {/* Başlık: kod bir rozet, ad ana satır, gemi altta. Öncekinde üçü tek
-            gri satırda birleşiyordu ve hangi projede olduğun okunmuyordu. */}
+        {
+}
         <div className="flex items-start gap-2.5 pr-6">
           <span className="mt-0.5 shrink-0 rounded-md bg-brand/12 px-1.5 py-1 text-[0.625rem] font-bold tracking-tight text-brand-deep">
             {project.projectNo}
           </span>
           <div className="min-w-0">
-            {/* KIRPILMIYOR. Proje adları uzun ve anlam sonda oluyor
-                ("… // MV MANASSA MIRA M"); üç noktayla kesmek hangi projede
-                olduğunu gizliyordu. Sarar, en fazla üç satır. */}
+            {
+}
             <div className="text-[0.875rem] font-semibold leading-snug [overflow-wrap:anywhere] line-clamp-3">
               {project.projectName}
             </div>
@@ -355,13 +305,10 @@ function EditForm({
         </div>
       </DialogHeader>
 
-      {/* Gövde KENDİ İÇİNDE kayar; diyalogun tamamı değil. Aksi hâlde
-          zaman çizelgesine indiğinde kapatma çarpısı yukarıda kalıyor ve
-          formu kapatmanın görünür bir yolu kalmıyordu. */}
-      {/* Telefonda ekranın kalanı, masaüstünde 60vh. Sabit 60vh telefonda
-          formu gereksiz yere kısıtlıyordu: üç bölüm ve dokuz tarih satırı
-          var, elde ekran varken küçük bir pencereden bakmanın anlamı yok.
-          Başlık ve alttaki düğmeler sabit kalır. */}
+      {
+}
+      {
+}
       <div className="max-h-[calc(100dvh-13rem)] space-y-3 overflow-y-auto overscroll-contain pr-0.5 sm:max-h-[min(60vh,32rem)]">
         <Section icon={Coins02Icon} title={t("proj.edit.paymentSection")}>
           <EditRow
@@ -416,8 +363,8 @@ function EditForm({
             <DateField value={docDate} onChange={setDocDate} />
           </EditRow>
 
-          {/* ERP'ye giden TEK metin gizlenmez — ödeme üç girdiye bölünmüş olsa
-              da orada tek alan olduğunu kullanıcı burada görür. */}
+          {
+}
           <div className="flex items-baseline gap-2 bg-foreground/[0.03] px-3 py-2">
             <span className="shrink-0 text-[0.59375rem] font-semibold uppercase tracking-wider text-muted-foreground">
               {t("proj.edit.preview")}
@@ -468,9 +415,8 @@ function EditForm({
           </EditRow>
         </Section>
 
-        {/* Zaman çizelgesi TEK sütun. İki sütunda dokuz tarih, dar diyalogda
-            etiketleri kırıyor ve alanlar birbirine giriyordu; satır düzeninde
-            kod solda rozet, ad ortada, değer ve kalem sağda — hepsi hizalı. */}
+        {
+}
         <Section icon={Calendar03Icon} title={t("proj.edit.timelineSection")}>
           {MILESTONES.map((m) => (
             <EditRow

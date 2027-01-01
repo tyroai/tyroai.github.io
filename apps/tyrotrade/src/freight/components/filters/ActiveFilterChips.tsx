@@ -9,7 +9,6 @@ type SetField = {
   [K in keyof ProjectFilterState]: ProjectFilterState[K] extends Set<string> ? K : never;
 }[keyof ProjectFilterState];
 
-/** Çipe dönüşen çoklu seçimler ve Filtre penceresindeki adları. */
 const FIELDS: Array<[SetField, string]> = [
   ["segments", "filter.segment"],
   ["voyageStatuses", "filter.voyageStatus"],
@@ -31,14 +30,9 @@ const FIELDS: Array<[SetField, string]> = [
 interface ActiveFilterChipsProps {
   filters: ProjectFilterState;
   onChange: (next: ProjectFilterState) => void;
-  /** Sayfanın varsayılan dönemi: ondan farklıysa dönem de çip olur. */
   periodDefault: PeriodKey;
 }
 
-/**
- * Etkin süzgeçler, Filtre'yi açmadan görünsün ve tek tıkla kalksın diye
- * çip olarak. Rozet yalnız "kaç süzgeç var" diyordu, neyin süzüldüğünü değil.
- */
 export function ActiveFilterChips({ filters, onChange, periodDefault }: ActiveFilterChipsProps) {
   const { t } = useLocale();
   const accent = useBrandAccent();

@@ -1,8 +1,3 @@
-/**
- * Dashboard "bu hafta" cümleleri: düz dilde, rakamlar **kalın**. Her cümlenin dört varyantı vardır
- * (`.up` `.down` `.flat` `.none`): karşılaştırma yönüne göre kurulur; karşılaştırma yoksa `.none`.
- * Sözlük dile göre cümle kurar, kod yalnız biçimli rakamları verir (ek ve sözdizimi dilde kalır).
- */
 export const story = {
   tr: {
     "cbot.story.wasde.up": "USDA'nın {period} sezonu sonu ABD {productLc} stoku tahmini **{amount}** — bir önceki tahminden **{delta}** fazla.",
@@ -25,10 +20,10 @@ export const story = {
     "cbot.story.insp.down": "Son haftada ABD'den **{amount}** {productLc} gemiye yüklendi — geçen yılın aynı haftasından **{n}** az.",
     "cbot.story.insp.flat": "Son haftada ABD'den **{amount}** {productLc} gemiye yüklendi — geçen yılın aynı haftasıyla aynı.",
     "cbot.story.insp.none": "Son haftada ABD'den **{amount}** {productLc} gemiye yüklendi.",
-    "cbot.story.cot.long": "Fonlar {name} vadelilerinde net **{side}** — **{value}** sözleşme.",
-    "cbot.story.cot.longWeek": "Fonlar {name} vadelilerinde net **{side}** — **{value}** sözleşme, haftalık değişim **{change}**.",
-    "cbot.story.cot.short": "Fonlar {name} vadelilerinde net **{side}** — **{value}** sözleşme.",
-    "cbot.story.cot.shortWeek": "Fonlar {name} vadelilerinde net **{side}** — **{value}** sözleşme, haftalık değişim **{change}**.",
+    "cbot.story.cot.long": "Fonlar {name} piyasasında net **{side}** — **{value}** sözleşme.",
+    "cbot.story.cot.longWeek": "Fonlar {name} piyasasında net **{side}** — **{value}** sözleşme, haftalık değişim **{change}**.",
+    "cbot.story.cot.short": "Fonlar {name} piyasasında net **{side}** — **{value}** sözleşme.",
+    "cbot.story.cot.shortWeek": "Fonlar {name} piyasasında net **{side}** — **{value}** sözleşme, haftalık değişim **{change}**.",
     "cbot.story.ratio": "{inside} / {total}",
     "cbot.story.cot.side.buy": "alıcı",
     "cbot.story.cot.side.sell": "satıcı",
@@ -56,10 +51,10 @@ export const story = {
     "cbot.story.insp.down": "In the latest week **{amount}** of US {productLc} was loaded for export — **{n}** less than the same week last year.",
     "cbot.story.insp.flat": "In the latest week **{amount}** of US {productLc} was loaded for export — in line with the same week last year.",
     "cbot.story.insp.none": "In the latest week **{amount}** of US {productLc} was loaded for export.",
-    "cbot.story.cot.long": "Funds are net **{side}** of {name} futures — **{value}** contracts.",
-    "cbot.story.cot.longWeek": "Funds are net **{side}** of {name} futures — **{value}** contracts, **{change}** on the week.",
-    "cbot.story.cot.short": "Funds are net **{side}** of {name} futures — **{value}** contracts.",
-    "cbot.story.cot.shortWeek": "Funds are net **{side}** of {name} futures — **{value}** contracts, **{change}** on the week.",
+    "cbot.story.cot.long": "Funds are net **{side}** in {name} — **{value}** contracts.",
+    "cbot.story.cot.longWeek": "Funds are net **{side}** in {name} — **{value}** contracts, **{change}** on the week.",
+    "cbot.story.cot.short": "Funds are net **{side}** in {name} — **{value}** contracts.",
+    "cbot.story.cot.shortWeek": "Funds are net **{side}** in {name} — **{value}** contracts, **{change}** on the week.",
     "cbot.story.ratio": "{inside} of {total}",
     "cbot.story.cot.side.buy": "buyers",
     "cbot.story.cot.side.sell": "sellers",

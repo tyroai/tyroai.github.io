@@ -7,6 +7,7 @@ import {
   type DetentionInvoiceRow,
 } from "@/freight/lib/dataverse/demurrage";
 import { parseDetention } from "@/freight/lib/detentionNotes";
+import { ExposureOverrideContext } from "@/freight/data/exposureSource";
 import {
   DEMURRAGE_TRADER,
   PROJECT_ENTITY_SET,
@@ -20,43 +21,25 @@ import {
   type VesselDemurrageRow,
 } from "@/freight/hooks/useVesselDemurrage";
 
-/** Faturalı detention'ın önbelleği — tek anahtar, TÜM ZAMANLAR (dönem
- *  kancada uygulanır, bkz. `fetchVesselDetentionInvoices`). Hesabın kapsamı
- *  ya da matematiği değişince etiket artırılır. */
 const INVOICE_CACHE = "vesselDetentionInvoices_v1";
 
-/** Not ile faturayı "aynı detention" saymanın toleransı (USD). */
 const MATCH_TOLERANCE_USD = 1;
 
 export interface VesselDetentionRow extends VesselDemurrageRow {
-  /** Satırın FATURALANMIŞ kısmı; kalanı gemi planı notundan. */
   billedUsd: number;
 }
 
 export interface VesselDetention {
-  /** Satır şekli demurajınkinin AYNISI — kart iki sekmeyi tek düzenle çizer. */
   rows: VesselDetentionRow[];
   totalUsd: number;
   count: number;
-  /** Gemi planı aynası hiç yüklenmediyse false — "yok" ile "bilmiyoruz" ayrı. */
   ready: boolean;
-  /** Faturalı kısmın son başarılı hesabı; hiç hesaplanmadıysa null. */
   billedFetchedAt: string | null;
   billedFetching: boolean;
   billedError: string | null;
   refresh: () => void;
 }
 
-/**
- * Notun ait olduğu LİMAN tarafı ve o tarafın tarih zinciri. İlk dolu alan
- * kazanır.
- *
- * ⚠️ **NOTUN DÖNEMİ LİMAN TARİHİNDEN GELİR.** Notun faturası yok, yani
- * fişteki gibi bir tarih de yok; en yakın karşılık, tutarın doğduğu
- * limandaki olayın tarihi. Tahliye tarafı tahliye bitişi → varış, yükleme
- * tarafı yükleme bitişi → konşimento tarihi. Faturalı kısım FİŞİN tarihine
- * düşer (demurajın kuralı).
- */
 const SIDES = [
   {
     field: "mserp_trydemurragereasondesc",
@@ -74,35 +57,6 @@ interface Item {
   billed: boolean;
 }
 
-/**
- * 🔒 Salt okunur kanca — "Gemi Demurajları" kartının DETENTION sekmesi.
- *
- * İKİ KAYNAK (2026-10-21, sahada bildirildi: 2646'nın 1.056.250 USD'lik
- * faturası — 0799351, SAMA'ya yansıtılmış — toplamda yoktu):
- *
- *   1. **Faturalı** — gider fişleri (`fetchVesselDetentionInvoices`), ağdan,
- *      6 saat önbellekte. Yansıtma elenir, iade eksi.
- *   2. **Faturasız** — gemi planının iki demuraj notu
- *      (`detentionNotes.ts`), freight aynasından, ağa çıkmadan.
- *
- * ⚠️ **AYNI DETENTION İKİ KEZ SAYILMAZ.** Operasyon notu fatura kesildikten
- * sonra da silmiyor. Ölçüldü (2026-10-21): `PRJ000002470` GENOA notu
- * "DETENTION: 1 657 287,50 USD", faturası DMESMSN003067 1.657.287,50;
- * `PRJ000002471` RHEA notu "Detention: 347,500.00 USD", faturası
- * TMESMSN000793 347.500. Toplamak 2.004.787,50 USD çift sayardı. Kural: notun
- * tutarı aynı projenin BİR faturasına ya da faturalarının TOPLAMINA
- * (±1 USD) eşitse not "faturalanmış" sayılır ve düşer; değilse faturasız
- * kalan kısım olarak eklenir (2646: not 875.000 + fatura 1.056.250).
- *
- * ⚠️ **EŞLEŞTİRME DÖNEMDEN ÖNCE.** Not liman tarihine, fatura fiş tarihine
- * düşüyor ve ikisi farklı dönemlerde olabilir; dönemle süzüp sonra
- * eşleştirmek, faturası önceki dönemde kesilmiş bir notu "faturasız" sanıp
- * ikinci kez sayardı. Faturalar bu yüzden TÜM ZAMANLAR çekilir.
- *
- * ⚠️ **KAPSAM DEMURAJ SEKMESİYLE AYNI: `TRD-FTB`**, aynı `buildTraderLookup`
- * ve aynı etiket kuralı. İki sekme aynı kartın içinde duruyor; ayrı
- * kapsamlar aynı ekranda iki farklı portföy anlatırdı.
- */
 export function useVesselDetention(
   period?: DemurrageWindow | null
 ): VesselDetention {
@@ -116,14 +70,16 @@ export function useVesselDetention(
   const [billedFetching, setBilledFetching] = React.useState(false);
   const [billedError, setBilledError] = React.useState<string | null>(null);
 
+  const override = React.useContext(ExposureOverrideContext);
+
   const invoiceSnapshot = React.useMemo(() => {
+    if (override) return { rows: override.detention, fetchedAt: override.fetchedAt };
     const cached = readCache<DetentionInvoiceRow>(INVOICE_CACHE);
     return {
       rows: cached?.value ?? [],
       fetchedAt: cached?.fetchedAt ?? null,
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [fpInvoices]);
+  }, [fpInvoices, override]);
 
   const runFetch = React.useCallback(async () => {
     setBilledFetching(true);
@@ -142,11 +98,9 @@ export function useVesselDetention(
     }
   }, []);
 
-  // Örnek başına EN FAZLA bir otomatik hesap, önbellek bayatsa —
-  // `useVesselDemurrage`ın deseni. Zamanlayıcı efekt gövdesinde durum
-  // yazılmasını önlüyor; işaret istekten HEMEN ÖNCE konur.
   const autoRanRef = React.useRef(false);
   React.useEffect(() => {
+    if (override) return;
     if (autoRanRef.current) return;
     const { fetchedAt } = invoiceSnapshot;
     const fresh =
@@ -158,13 +112,13 @@ export function useVesselDetention(
       void runFetch();
     }, 0);
     return () => window.clearTimeout(id);
-  }, [invoiceSnapshot, runFetch]);
+  }, [invoiceSnapshot, runFetch, override]);
 
   const model = React.useMemo(() => {
     const shipCache = readCache<Record<string, unknown>>(SHIP_ENTITY_SET);
     return {
       ...composeDetention({
-        shipRows: shipCache?.value ?? [],
+        shipRows: override?.shipRows ?? shipCache?.value ?? [],
         projectRows:
           readCache<Record<string, unknown>>(PROJECT_ENTITY_SET)?.value ?? [],
         subProjectRows:
@@ -174,24 +128,22 @@ export function useVesselDetention(
         from,
         to,
       }),
-      ready: shipCache != null,
+      ready: override != null || shipCache != null,
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [fpShip, fpProjects, fpSubProjects, invoiceSnapshot, from, to]);
+  }, [fpShip, fpProjects, fpSubProjects, invoiceSnapshot, from, to, override]);
 
   return {
     ...model,
     billedFetchedAt: invoiceSnapshot.fetchedAt,
-    billedFetching,
-    billedError,
-    refresh: React.useCallback(() => void runFetch(), [runFetch]),
+    billedFetching: override ? false : billedFetching,
+    billedError: override ? null : billedError,
+    refresh: React.useCallback(
+      () => (override ? override.reload() : void runFetch()),
+      [runFetch, override]
+    ),
   };
 }
 
-/**
- * Not + fatura → satırlar. Kancanın tüm hesabı; aynadan bağımsız SAF
- * fonksiyon, ki ölçüm ekranın çağırdığı kodun KENDİSİNİ çağırabilsin.
- */
 export function composeDetention(input: {
   shipRows: Record<string, unknown>[];
   projectRows: Record<string, unknown>[];
@@ -233,7 +185,6 @@ export function composeDetention(input: {
     }
   }
   if (skipped.length > 0) {
-    // USD dışı yazılmış detention SESSİZCE düşmez (bkz. detentionNotes.ts).
     console.warn("[detention] USD dışı tutar sayılmadı:", skipped);
   }
 
@@ -241,8 +192,6 @@ export function composeDetention(input: {
   for (const inv of invoices) {
     if (!inScope(inv.projectNo)) continue;
     const list = billedByProject.get(inv.projectNo) ?? [];
-    // Fiş tarihi tarih-saat alanı ve gece yarısı UTC yazılıyor; ilk on
-    // karakter fişin günüdür (demurajın sunucu süzgecinin okuduğu gün).
     list.push({
       usd: inv.usd,
       date: inv.date?.slice(0, 10) ?? null,
@@ -288,7 +237,6 @@ export function composeDetention(input: {
     });
   }
   if (matched.length > 0) {
-    // Teşhis: hangi not faturasıyla eşleşip düştü.
     console.info("[detention] faturalanmış not (sayılmadı):", matched);
   }
   rows.sort((a, b) => b.totalUsd - a.totalUsd);
@@ -299,12 +247,6 @@ export function composeDetention(input: {
   };
 }
 
-/**
- * Faturası kesilmiş notları düşürür. Önce tek tek: not, aynı projenin henüz
- * eşleşmemiş BİR faturasına eşitse ikisi eşleşir. Sonra toplam: kalan notun
- * tutarı kalan faturaların TOPLAMINA eşitse (detention parça parça
- * faturalanmış) o da düşer. İkisi de ±1 USD.
- */
 function dropBilledNotes(
   notes: Item[],
   billed: Item[],
@@ -334,12 +276,6 @@ function dropBilledNotes(
   });
 }
 
-/**
- * İlk dolu tarih alanını YEREL takvim gününe çevirir. D365 tarihleri UTC
- * olarak yerel gece yarısının üç saat gerisinde duruyor
- * (`2026-09-14T21:00:00Z` = 15 Eylül); ISO dizesinin ilk on karakterini
- * almak günü bir GERİ kaydırırdı.
- */
 function firstLocalDate(
   s: Record<string, unknown>,
   fields: readonly string[]
@@ -356,10 +292,6 @@ function firstLocalDate(
   return null;
 }
 
-/**
- * Tarihi olmayan kalem YALNIZ "tüm zamanlar"da görünür: hangi döneme ait
- * olduğunu bilmediğimiz bir tutarı bir döneme yazmak o dönemi yanlış yapardı.
- */
 function inWindow(
   date: string | null,
   from: string | null,

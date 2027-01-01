@@ -3,10 +3,8 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { useLocale } from "@/hooks/useLocale"
 import { tableColumns, tableRows } from "./tableData"
 
-// Sütun biçimi: eyalet kalın, aşama ikincil, tarihler sabit genişlikli rakamlı.
 const CELL_CLASS = ["t-head", "l2", "num", "num", "num"]
 
-/** Eyalet başına iki satır (ekim, hasat). Başlıktaki terimler ipucu açar. */
 export function CalendarTable({ rows }) {
   const { t, locale } = useLocale()
   const columns = tableColumns(t)

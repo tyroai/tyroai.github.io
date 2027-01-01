@@ -6,24 +6,6 @@ import {
 } from "@/freight/lib/storage/entityCache";
 import type { Project } from "@/freight/lib/dataverse/entities";
 
-/**
- * Sohbetteki referans seçicisinin okuduğu sefer verisi — MODÜL düzeyinde
- * memolanmış.
- *
- * Neden `useRealProjects` çağrılmıyor: o kancanın memo'su HOOK ÖRNEĞİ
- * başına. Referans paneli her kapanışta unmount oluyor, dolayısıyla her
- * "/" basışı `composeProjects`'i sıfırdan koşturuyordu — 850 proje, liman
- * çözümü, koridorlar ve kur tablosu. Menü açmak bir hesap turu kadar
- * pahalı olmamalı.
- *
- * Girdi kümesi `useRealProjects` ile BİREBİR aynı olmak zorunda; oradaki
- * satırlar değişirse burası da değişmeli. İkisi aynı önbelleği aynı
- * argümanlarla aynı fonksiyona veriyor, yani sonuç da aynı — ayrı bir
- * türetme DEĞİL, aynı türetmenin paylaşılan bir örneği.
- *
- * Anahtar önbelleğin kendi parmak izi: Projeler sayfasından yenileme
- * yapıldığı anda düşer ve bir sonraki açılışta yeniden hesaplanır.
- */
 
 export interface FreightReferenceData {
   projects: Project[];
@@ -83,9 +65,6 @@ export function freightReferenceData(): FreightReferenceData {
           fetchedAt,
         };
 
-  // Çözülemeyen liman uyarısı BİLİNÇLİ olarak burada loglanmaz:
-  // `useRealProjects` onu zaten bir kez yazıyor ve aynı listeyi ikinci bir
-  // yerden yazmak konsolu kirletirdi.
   memo = { key, value };
   return value;
 }

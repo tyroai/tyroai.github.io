@@ -1,6 +1,5 @@
 import { HugeiconsIcon } from "@hugeicons/react"
 
-/** Boş ya da erişilemeyen durum: ne olduğunu söyler, mümkünse sonraki adımı (HIG › Writing). */
 export function EmptyState({ icon, title, children, action }) {
   return (
     <div className="cbot-empty" role="status">

@@ -1,37 +1,3 @@
-/**
- * Hazır istem İÇERİĞİ. Mantık `src/data/prompts.js`'te.
- *
- * TR ve EN yazılır; RU/AR İngilizceye düşer (freight anahtarlarındaki kararın
- * aynısı — denizcilik/D365 jargonunda makine çevirisi anlamsız çıkıyor).
- *
- * Her istem, o asistanın GERÇEKTEN yapabileceği bir şey olmalı:
- *   • TYRO Office kiracıda lisanslı — posta, takvim, SharePoint dokümanı.
- *   • TYRO Trader'ın konusu freight sayfalarının verisi — sefer, proje,
- *     gider, bütçe, ödeme durumu.
- *   • Genel asistanın aracı yok; yazar, çevirir, açıklar, karşılaştırır.
- *
- * `[köşeli parantez]` doldurulacak yerdir; arayüz ilkini seçili bırakır.
- *
- * ⚠️ HIZ SÖZLEŞMESİ (2026-09-18, istek üzerine — "hızlıca yanıt alınabilecek
- * sorular olsun"). Bir kartın maliyeti isteğin sayısı DEĞİL, KONUŞMA TURUdur:
- * ölçüldü (canlı Copilot Studio) — araç çağıran tur medyan 19,6 sn, MCP
- * başlatması o tura düşerse 27,9 sn. Tool içinde 1 istek yerine 3 istek olması
- * saniyenin altında fark eder. Yani:
- *
- *   OKUMA istemi  →  tek soru · tek kaynak · sabit ve küçük kapsam · 0-1 yer
- *                    tutucu. Yasak: "ve" ile ikinci soru (bileşik cümle iki
- *                    tool'a sapar), kişi/öğe başına arama ("katılımcılarıyla",
- *                    "her biri için"), posta × takvim × doküman birleştirmesi,
- *                    açık uçlu pencere ("bu yıl", "son üç ay" — bu araçlarda
- *                    sunucu tarafı tarih filtresi YOK, istemci süzüyor).
- *
- *   YAZMA istemi  →  tool'un ZORUNLU alanlarının HEPSİ istemde olmalı; eksik
- *                    her alan asistanın soracağı bir tur, yani ~20 sn. Bu
- *                    yüzden yazma istemlerinde "en fazla iki yer tutucu"
- *                    kuralı GEÇERSİZ (bugün 3-4 taşıyorlar) — dolu bir kart,
- *                    dört turluk bir diyalogdan iyidir. Okuma istemlerinde
- *                    kural aynen duruyor.
- */
 export const PROMPT_CATALOGUE = {
   office: {
     starters: [
@@ -43,11 +9,6 @@ export const PROMPT_CATALOGUE = {
         textEn: "Give me my morning brief."
       },
       {
-        // İK konusundaki istemle BİREBİR aynı cümle — aynı kartın iki farklı
-        // hâli olmasın. ⚠️ Starter'da YAZMA istemi OLMASIN diye bir tur
-        // boşaltıldı, 2026-09-18'de İSTEK ÜZERİNE geri kondu: favori şeridi
-        // en sık yapılan İŞLERİ taşıyor, yalnız en hızlı soruları değil.
-        // Yazma kartları zorunlu alanlarını taşıdığı için tek turda gidiyor.
         iconHint: "people",
         titleTr: "İzin bakiyem",
         titleEn: "Leave balance",
@@ -241,11 +202,6 @@ export const PROMPT_CATALOGUE = {
       },
       {
         id: "yazisma",
-        // ⚠️ **YALNIZ LABORATUVARDA** (2026-09-14, istek üzerine: *"TYRO
-        // Office'den chatteki Doküman ve Yazışma grubunu kaldır, fazlalık;
-        // lab'da kalsın ama chat altında görmeye gerek yok"*). Şerit
-        // bestecinin hemen altında ve her açılışta göz önünde; katalogda
-        // kalması onu erişilemez yapmıyor, ampul düğmesi bir tık ötede.
         labOnly: true,
         iconHint: "note",
         labelTr: "Yazışma",
@@ -287,11 +243,6 @@ export const PROMPT_CATALOGUE = {
       },
       {
         id: "dokuman",
-        // ⚠️ **YALNIZ LABORATUVARDA** (2026-09-14, istek üzerine: *"TYRO
-        // Office'den chatteki Doküman ve Yazışma grubunu kaldır, fazlalık;
-        // lab'da kalsın ama chat altında görmeye gerek yok"*). Şerit
-        // bestecinin hemen altında ve her açılışta göz önünde; katalogda
-        // kalması onu erişilemez yapmıyor, ampul düğmesi bir tık ötede.
         labOnly: true,
         iconHint: "document",
         labelTr: "Doküman",
@@ -360,8 +311,8 @@ export const PROMPT_CATALOGUE = {
         iconHint: "file",
         titleTr: "Bu ayın giderleri",
         titleEn: "This month's costs",
-        textTr: "Bu ayın sabit giderlerini şirket ve kategori kırılımıyla özetle.",
-        textEn: "Summarise this month's fixed costs by company and category."
+        textTr: "Bu ayın sabit giderlerini kategori kırılımıyla ve bütçeyle karşılaştırarak özetle.",
+        textEn: "Summarise this month's fixed costs by category and against budget."
       }
     ],
     topics: [
@@ -496,8 +447,8 @@ export const PROMPT_CATALOGUE = {
           {
             titleTr: "Ayın toplamı",
             titleEn: "Month total",
-            textTr: "[ay] ayının sabit gider toplamı ne kadar, şirket bazında dağılımı nasıl?",
-            textEn: "What is the fixed-cost total for [month], and how does it split by company?"
+            textTr: "[ay] ayının sabit gider toplamı ne kadar, kategori dağılımı nasıl?",
+            textEn: "What is the fixed-cost total for [month], and how does it split by category?"
           },
           {
             titleTr: "Kategori kırılımı",
@@ -514,8 +465,8 @@ export const PROMPT_CATALOGUE = {
           {
             titleTr: "Maliyet merkezi",
             titleEn: "By cost center",
-            textTr: "[şirket] şirketinin [ay] ayındaki giderlerini maliyet merkezine göre grupla.",
-            textEn: "Group [company]'s spend in [month] by cost center."
+            textTr: "[ay] ayında maliyet merkezi bazında bütçe ve gerçekleşen gider ne?",
+            textEn: "What are budget and actual spend by cost center in [month]?"
           },
           {
             titleTr: "Aya göre değişim",
@@ -590,12 +541,6 @@ export const PROMPT_CATALOGUE = {
             titleEn: "Revenue and volume",
             textTr: "[mali yıl] döneminde aylık ciro ve miktarı ver, ton başına ciroyu da hesapla.",
             textEn: "Give monthly revenue and volume for [fiscal year], and work out revenue per ton."
-          },
-          {
-            titleTr: "EBITDA",
-            titleEn: "EBITDA",
-            textTr: "[mali yıl] için EBITDA'yı aylık göster ve sabit giderin P&L'i ne kadar aşındırdığını yaz.",
-            textEn: "Show monthly EBITDA for [fiscal year] and how much fixed cost ate into P&L."
           },
           {
             titleTr: "İki yılı karşılaştır",

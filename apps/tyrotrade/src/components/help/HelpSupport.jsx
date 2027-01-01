@@ -9,7 +9,6 @@ import { SUPPORT_ID } from "./helpContent"
 const ROW =
   "flex min-h-12 items-center gap-3 px-4 py-3 outline-none transition first:rounded-t-2xl last:rounded-b-2xl hover:bg-background/70 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand/40 dark:hover:bg-white/[0.04] [@media(pointer:coarse)]:min-h-14"
 
-/** Satır: ikon, ad, değer ve ok; `to` ise uygulama içi, `href` ise dış bağlantı. */
 function SupportRow({ icon, title, value, to, href, external }) {
   const inner = (
     <>
@@ -44,11 +43,6 @@ function SupportRow({ icon, title, value, to, href, external }) {
   )
 }
 
-/**
- * Destek merdiveni: kendin bul → asistana sor. (Destek e-postası ve Teams satırı istek üzerine
- * kaldırıldı.) Aramadan HİÇ etkilenmez: cevabı
- * bulamayanın gideceği yer filtrelenip gizlenemez. Kurulum kartı kendi kendini gizler.
- */
 export function HelpSupport() {
   const { t } = useLocale()
   return (

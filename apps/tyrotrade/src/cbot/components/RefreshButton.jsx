@@ -3,20 +3,37 @@ import { toast } from "sonner"
 import { HugeiconsIcon } from "@hugeicons/react"
 import RotateClockwiseIcon from "@hugeicons/core-free-icons/RotateClockwiseIcon"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
+import { fetchBehindNow } from "@/cbot/data/liveRefresh"
 import { loadCbotFile, refreshCbotData, useCbotData } from "@/cbot/data/useCbotData"
-import { formatStamp, latestFetch, refreshOutcome } from "@/cbot/lib/refresh"
+import { sourceRows } from "@/cbot/lib/schedule/status"
+import { formatStamp, latestFetch, liveOutcome, refreshOutcome, shortSourceName } from "@/cbot/lib/refresh"
 import { useLocale } from "@/hooks/useLocale"
 import { cn } from "@/lib/utils"
 
-/**
- * Başlıktaki "Verileri yenile": sitenin yayınladığı en son veriyi yeniden okur (açık duran sekme gece
- * yayınından habersiz kalır). Kaynaklara (USDA, CFTC) GİTMEZ: onları gece işi tarar. Sonucu toast söyler;
- * yeni alım yoksa "güncel" der ve kaynakların ne zaman tarandığını hatırlatır.
- */
 export function RefreshButton() {
   const { t } = useLocale()
   const manifest = useCbotData("manifest")
   const [busy, setBusy] = useState(false)
+
+  async function readLive() {
+    const published = await loadCbotFile("manifest").catch(() => null)
+    const behind = sourceRows(published, new Date()).filter((r) => r.behind)
+    if (!behind.length) return false
+    const name = (id) => shortSourceName(t(`cbot.dashboard.src.${id}`))
+    let results
+    try {
+      results = await fetchBehindNow()
+    } catch {
+      toast.error(t("cbot.refresh.live.failed"), { description: t("cbot.refresh.live.failedNote") })
+      return true
+    }
+    const { updated, notYet, failed } = liveOutcome(results)
+    const list = (ids) => ids.map(name).join(", ")
+    if (updated.length) toast.success(t("cbot.refresh.live.updated"), { description: list(updated) })
+    else if (failed.length) toast.error(t("cbot.refresh.live.failed"), { description: `${list(failed)}. ${t("cbot.refresh.live.failedNote")}` })
+    else toast(t("cbot.refresh.live.notYet"), { description: `${list(notYet)}: ${t("cbot.refresh.live.notYetNote")}` })
+    return true
+  }
 
   async function run() {
     if (busy) return
@@ -24,6 +41,7 @@ export function RefreshButton() {
     try {
       const before = latestFetch(manifest.data)
       const { failed } = await refreshCbotData()
+      if (!failed.length && (await readLive())) return
       const after = latestFetch(await loadCbotFile("manifest").catch(() => null))
       const outcome = refreshOutcome({ before, after, failed })
       const stamp = after ? t("cbot.refresh.stamp", { date: formatStamp(after) }) : undefined
@@ -39,8 +57,8 @@ export function RefreshButton() {
   return (
     <Tooltip>
       <TooltipTrigger asChild>
-        {/* Arama kutusuyla aynı yüzey (macOS araç çubuğu düğmesi): kenarlık, hafif zemin, basınca küçülür. Yüklenirken
-            soluklaşmaz (disabled yok): ok döner, imleç "bekle" olur. */}
+        {
+}
         <button
           type="button"
           onClick={run}
@@ -61,7 +79,7 @@ export function RefreshButton() {
         </button>
       </TooltipTrigger>
       <TooltipContent>
-        {/* TooltipContent esnek satırdır: iki satır tek blok altında durur. */}
+        { }
         <div className="grid gap-0.5">
           <span>{t("cbot.refresh.label")}</span>
           {last ? <span className="opacity-70">{t("cbot.refresh.stamp", { date: formatStamp(last) })}</span> : null}

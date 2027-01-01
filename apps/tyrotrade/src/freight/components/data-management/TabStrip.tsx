@@ -12,12 +12,7 @@ import { getNumberLocale } from "@/lib/numberLocale";
 export interface TabItem {
   key: string;
   label: string;
-  /**
-   * Sayaç. `null` = henüz sorulmadı (proje seçilmedi) ve "—" yazar; 0 yazmak
-   * "satır yok" demek olurdu. Verilmezse rozet çizilmez.
-   */
   count?: number | null;
-  /** Sayı yolda: rozette 0 yerine bekleme işareti. */
   pending?: boolean;
 }
 
@@ -25,7 +20,6 @@ function hasCount(x: TabItem): boolean {
   return x.pending === true || x.count !== undefined;
 }
 
-/** Rozetin içi: bekleme işareti, "—" ya da sayı. */
 function TabCount({ item }: { item: TabItem }) {
   const { t } = useLocale();
   if (item.pending) {
@@ -48,13 +42,6 @@ interface TabStripProps {
   className?: string;
 }
 
-/**
- * Theme-aware tab strip used across Data Management sections.
- *
- * Active tab uses `accent.tint` background + `accent.solid` text/underline,
- * tracking the live sidebar theme (light → sky, navy → gold, black → bright sky).
- * Replaces the previous hardcoded `bg-foreground / text-background` look.
- */
 export function TabStrip({ tabs, activeKey, onChange, className }: TabStripProps) {
   const accent = useBrandAccent();
   const { t } = useLocale();
@@ -63,18 +50,6 @@ export function TabStrip({ tabs, activeKey, onChange, className }: TabStripProps
   const active = tabs.find((x) => x.key === activeKey) ?? tabs[0];
 
   if (isMobile) {
-    // Telefonda ŞERİT YOK. Bu sayfada on veri kümesi var ve Türkçe adları
-    // uzun ("Gerçekleşen Gider Satırları" 27 karakter): şerit kabaca
-    // 2.200px eder. `flex-wrap` onu gizlemiyor ama sarıyor — sekmeler beş
-    // satıra yayılıp ekranın yarısını yiyor ve asıl veri aşağı itiliyor.
-    //
-    // Yerine TEK satırlık bir seçici: hangi kümede olduğunu sürekli söyler,
-    // dokununca hepsini sayılarıyla listeleyen bir panel açılır. İki küme
-    // arasında gidip gelmek iki dokunuş ve içerik ekranın tamamını alır.
-    //
-    // Değişiklik sayfada değil BURADA: aynı şerit sayfanın üç ayrı yerinde
-    // (iç içe sekmeler dahil) kullanılıyor, kontrolü düzeltmek üçünü birden
-    // düzeltiyor ve 1746 satırlık sayfaya hiç dokunmuyor.
     return (
       <>
         <button
@@ -135,9 +110,8 @@ export function TabStrip({ tabs, activeKey, onChange, className }: TabStripProps
                           <TabCount item={x} />
                         </span>
                       )}
-                      {/* Seçili olan onay işaretiyle söylenir: renk tek
-                          başına, sayının yanında yeterince ayırt edici
-                          değildi. */}
+                      {
+}
                       <HugeiconsIcon
                         icon={Tick02Icon}
                         className={cn("size-4 shrink-0", !isActive && "opacity-0")}
@@ -156,9 +130,6 @@ export function TabStrip({ tabs, activeKey, onChange, className }: TabStripProps
   }
 
   return (
-    // `flex-wrap`, kaydırma DEĞİL: `overflow-x-auto` dar bir kapta şeridi
-    // daraltıp altına gri bir kaydırma çubuğu koyuyordu ve son sekme
-    // ("Bütçe") hiç görünmüyordu. Sarmak, sekmeyi gizlemekten iyidir.
     <div className={cn("flex flex-wrap gap-1", className)}>
       {tabs.map((t) => {
         const isActiveTab = t.key === activeKey;
@@ -173,8 +144,6 @@ export function TabStrip({ tabs, activeKey, onChange, className }: TabStripProps
               "outline-none focus-visible:ring-2 focus-visible:ring-ring",
               !isActiveTab && "text-muted-foreground hover:text-foreground hover:bg-foreground/[0.05]"
             )}
-            // Aktif sekme yıkama + metin rengiyle söylenir; iç halka
-            // kaldırıldı — kutu görünümü şeridi ağırlaştırıyordu.
             style={isActiveTab ? { backgroundColor: accent.tint, color: accent.solid } : undefined}
           >
             {t.label}
@@ -185,11 +154,6 @@ export function TabStrip({ tabs, activeKey, onChange, className }: TabStripProps
                   "text-[0.625rem] font-bold tabular-nums leading-none",
                   isActiveTab ? "" : "bg-foreground/[0.08] text-muted-foreground"
                 )}
-                // Beyaz metin DEĞİL: `accent.solid` koyu temada açık bir
-                // camgöbeği ve beyaz rakam üstünde okunmuyordu (ölçüldü).
-                // Tonun kendi yıkaması + kendi rengi her iki temada da
-                // okunur, çünkü accent.solid zaten sayfa zeminine göre
-                // seçilmiş bir metin rengi.
                 style={
                   isActiveTab
                     ? {

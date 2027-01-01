@@ -1,14 +1,4 @@
-/**
- * Takvim çekme aralığının TEK formülü.
- *
- * Neden ayrı dosya: `useCalendarEvents`'in önbellek anahtarı tam ISO
- * aralığını içeriyor (`${homeAccountId}::${startISO}::${endISO}::${adresler}`).
- * İki tüketici aralığı bir milisaniye farklı hesaplarsa aynı veri ikinci kez
- * çekilir — header paneli açıkken sohbetteki referans seçici yeniden ağa
- * çıkardı. Formül burada yaşar, iki taraf da buradan çağırır.
- */
 
-/** Ajanda ızgaranın altında kaç günü listeler. */
 export const AGENDA_DAYS = 14
 
 export function startOfDay(d) {
@@ -17,14 +7,6 @@ export function startOfDay(d) {
   return x
 }
 
-/**
- * Görünen ay + seçili gün + bugünü kapsayan aralık.
- *
- * Izgara ile ajanda AYRI pencereler: kullanıcı Haziran'a geri sayfaladığında
- * ızgara Haziran'ı ister ama ajanda hâlâ bugünden başlar. İkisinin birleşimi
- * alınmazsa geri sayfalayan kullanıcıda ajanda boşalıyor ve header rozeti
- * sıfırlanıyordu (bileşen her rotada mount, yani sıfır kalıyordu).
- */
 export function calendarRange({ visibleMonth, selectedDay, today }) {
   const base = startOfDay(today ?? new Date())
   const month = visibleMonth ?? new Date(base.getFullYear(), base.getMonth(), 1)
@@ -40,14 +22,6 @@ export function calendarRange({ visibleMonth, selectedDay, today }) {
   return { rangeStart: startOfDay(start), rangeEnd: end }
 }
 
-/**
- * Panelin HİÇ açılmamış hâlindeki aralık — referans seçicinin kullandığı.
- *
- * Takvim paneli varsayılan durumdayken (bu ay, gün seçilmemiş) anahtar birebir
- * tutar ve seçici ağa hiç çıkmaz. Kullanıcı paneli açıp aya geri sayfaladıysa
- * anahtarlar ayrışır ve seçici kendi aralığını bir kez çeker; yanlış veri
- * göstermektense fazladan bir istek yapmak doğru olanı.
- */
 export function defaultCalendarRange(now = new Date()) {
   const today = startOfDay(now)
   return calendarRange({

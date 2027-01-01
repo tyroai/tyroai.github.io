@@ -8,32 +8,14 @@ interface TyroChatButtonProps {
   onClick: () => void;
   className?: string;
   active?: boolean;
-  /** Icon-only circular variant for tight toolbars (mobile topbar) —
-   *  drops the "TYRO Chat" label + min-width so it fits a phone header. */
   compact?: boolean;
-  /** Answers that arrived while the user was away — badged on the pill
-   *  until the chat is opened. */
   unread?: number;
 }
 
-/**
- * Chat CTA fill. The source used a fixed indigo→violet gradient to sit
- * apart from its three hardcoded sidebar accents; in tyroTrade the chat
- * pill is simply the app's primary action, so it rides the brand ramp and
- * follows the user's palette + theme instead of being a fourth fixed hue.
- * Values stay CSS expressions — every consumer drops them into `style`,
- * so the browser repaints on a palette switch with no React work.
- */
 const TYRO_CHAT_GRADIENT =
   "linear-gradient(135deg, var(--accent-grad-1) 0%, var(--accent-grad-2) 55%, var(--accent-grad-3) 100%)";
 const TYRO_CHAT_RING = "color-mix(in oklab, var(--brand-deep) 55%, transparent)";
 
-/**
- * "TYRO Chat" — opens the Copilot Studio agent drawer (iframe embed).
- * Mirrors AskAiButton's geometry (h-9, rounded-full, min-w-[6.875rem],
- * text-[0.8125rem]) so the two AI CTAs sit as identical-shaped siblings on
- * the topbar.
- */
 export function TyroChatButton({
   onClick,
   className,
@@ -43,14 +25,9 @@ export function TyroChatButton({
 }: TyroChatButtonProps) {
   const { t } = useLocale();
   return (
-    // Wrapper exists purely so the unread badge can hang outside the
-    // button's rounded edge — the button itself is `overflow-hidden` for
-    // the hover shimmer, which would clip a badge rendered inside it.
     <span className="relative inline-flex shrink-0">
     <button
       type="button"
-      // Marks this as the chat's own toggle so ChatHost's tap-outside
-      // handler doesn't close the panel a beat before this click reopens it.
       data-tyro-chat-trigger=""
       onClick={onClick}
       aria-label={
@@ -74,8 +51,6 @@ export function TyroChatButton({
       )}
       style={{
         background: TYRO_CHAT_GRADIENT,
-        // The inset white line is gloss on the coloured fill (not a
-        // surface), so it stays literal white in both themes.
         boxShadow: active
           ? `0 0 0 2px color-mix(in oklab, var(--brand-via) 50%, transparent), 0 4px 12px -4px ${TYRO_CHAT_RING}, inset 0 1px 0 0 rgba(255,255,255,0.2)`
           : `0 4px 12px -4px ${TYRO_CHAT_RING}, inset 0 1px 0 0 rgba(255,255,255,0.2)`,
@@ -91,11 +66,8 @@ export function TyroChatButton({
           "rotate-0"
         )}
       />
-      {/* 1px nudge down so the wordmark sits on the Robot icon's
-          visual baseline — the glyph has more weight at the bottom
-          (head + body) than the top (antenna), which makes the
-          geometrically-centered text read as floating high.
-          Hidden in compact (icon-only) mode for tight mobile topbars. */}
+      {
+}
       {!compact && (
         <span
           className="relative z-[1] tracking-tight"
@@ -122,8 +94,6 @@ export function TyroChatButton({
   );
 }
 
-/** Exported for the drawer header so its accent strip + icon pill use
- *  the same gradient + ring as the trigger button. */
 export const TYRO_CHAT_TONE = {
   gradient: TYRO_CHAT_GRADIENT,
   ring: TYRO_CHAT_RING,

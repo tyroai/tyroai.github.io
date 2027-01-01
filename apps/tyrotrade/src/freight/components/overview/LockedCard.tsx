@@ -3,10 +3,6 @@ import SquareLock02Icon from "@hugeicons/core-free-icons/SquareLock02Icon";
 import { useLocale } from "@/hooks/useLocale";
 import { cn } from "@/lib/utils";
 
-/**
- * E.M Bakış'ta kişiye kapalı kartın yeri (`tyro_emcards`). Kart gizlenmez, kilitli görünür:
- * sayfa düzeni aynı kalır ve kişi orada bir kart olduğunu, yetkisinin olmadığını okur.
- */
 export function LockedCard({ titleKey, className }: { titleKey: string; className?: string }) {
   const { t } = useLocale();
   return (

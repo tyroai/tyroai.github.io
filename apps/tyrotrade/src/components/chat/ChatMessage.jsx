@@ -33,28 +33,14 @@ import { AgentActivity, AgentActivitySummary } from "@/components/chat/AgentActi
 import { markdownToPlainText } from "@/lib/plainText"
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip"
 
-/**
- * İkisi de KOŞULLU çizilir ve ikisi de ağırdır: grafik recharts'ı (242 KB),
- * uyarlanabilir kart adaptivecards'ı (187 KB) getiriyor. Statik import
- * edildiklerinde bu 429 KB, hiç grafik görmeyecek kullanıcının giriş
- * paketinde duruyordu — sohbeti hiç açmasa bile. Tembel yüklenince maliyet,
- * gerçekten grafik ya da kart taşıyan İLK mesaja iner.
- *
- * `lazy` varsayılan dışa aktarım bekler; ikisi de adlandırılmış, o yüzden
- * söz burada sarmalanır.
- */
 const MessageInsights = lazy(() =>
   import("@/components/chat/MessageInsights").then((m) => ({ default: m.MessageInsights })),
 )
 const AdaptiveCardView = lazy(() =>
   import("./AdaptiveCardView").then((m) => ({ default: m.AdaptiveCardView })),
 )
-/* ⚠️ **KUTU TEMBEL, DÜĞME DEĞİL.** Düğme HER mesajda çiziliyor; kutu
-   `useRecentPeople` üzerinden Graph'a bağlı ve çoğu oturumda hiç
-   açılmıyor. Doğrudan import etmek onu sohbet parçasına çivilerdi. */
 const TeamsShareDialog = lazy(() => import("./TeamsShareDialog"))
 
-/** Yükleme yer tutucusu: yüksekliği kabaca tutar ki mesaj listesi zıplamasın. */
 function LazyBlock({ className }) {
   return <div className={cn("animate-pulse rounded-2xl bg-muted/40", className)} />
 }
@@ -69,23 +55,14 @@ import { useConfig } from "@/hooks/useConfig"
 
 const TIME_FORMAT_OPTIONS = { hour: "2-digit", minute: "2-digit" }
 
-// Kullanıcının gönderdiği dosya chip'inde gösterilen boyut etiketi.
 function formatFileSize(bytes) {
   if (bytes < 1024) return `${bytes} B`
   if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`
   return `${(bytes / 1024 / 1024).toFixed(2)} MB`
 }
 
-// Botun cevabındaki linkler YENİ SEKMEDE açılır.
-//
-// Bu bir SPA: varsayılan <a> davranışı sayfayı linkin üstüne götürüyor, yani
-// kullanıcı sohbetten çıkıyor ve geri döndüğünde konuşma gitmiş oluyor. Ajanın
-// verdiği linkler ise (fatura/belge görüntüleri) yanına dönülecek şeyler.
-// Copilot Studio'nun kendi arayüzü bunu zaten yeni sekmede açıyor; burada da
-// aynı davranış.
 const MARKDOWN_COMPONENTS = {
   a: (props) => {
-    // `node` is react-markdown's AST node; it is not a DOM attribute.
     const { node, ...rest } = props
     void node
     return <a {...rest} target="_blank" rel="noopener noreferrer" />
@@ -97,16 +74,6 @@ const MARKDOWN_COMPONENTS = {
   },
 }
 
-/**
- * Ajanın metnine gömdüğü görsel.
- *
- * Yüklenemezse HİÇBİR ŞEY çizilmez. Copilot Studio cevaplarında zaman zaman
- * kaynağı bizim sayfadan çekilemeyen bir görsel geliyor (oturuma bağlı bir
- * adres, ya da yalnızca ajanın kendi arayüzünde çözülen göreli bir yol) ve
- * tarayıcının kırık resim ikonu, cevabın ortasında bir hata varmış izlenimi
- * veriyordu — oysa metin eksiksiz. Sessizce düşürmek doğru: görselin taşıdığı
- * bilgi zaten yanındaki metinde.
- */
 function BotMarkdownImage({ src, alt, ...rest }) {
   const [failed, setFailed] = useState(false)
   if (failed || !src) return null
@@ -121,15 +88,6 @@ function BotMarkdownImage({ src, alt, ...rest }) {
   )
 }
 
-// Botun döndürdüğü GÖRSEL ekinden <img src> üretir; görsel değilse null.
-//
-// Bir MCP aracı görsel döndürdüğünde (ör. tyro-finance-mcp'nin
-// `show_attachment`'ı bir faturayı PNG olarak verir) bunun Copilot Studio'dan
-// hangi şekilde çıktığı belgelenmiş değil: contentUrl'de http(s) adresi, aynı
-// yerde bir data: URI, ya da content içinde çıplak base64 olabilir. Üçü de
-// karşılanıyor — biçimi yanlış tahmin etmek görselin sessizce kaybolması
-// demek, ki buraya kadarki durum tam olarak buydu: ek ulaşıyordu, onu çizen
-// bir dal olmadığı için hiç görünmüyordu.
 function attachmentImageSrc(att) {
   const type = att?.contentType || ""
   if (!type.startsWith("image/")) return null
@@ -144,9 +102,6 @@ function attachmentImageSrc(att) {
   return null
 }
 
-// Botun döndürdüğü görseli baloncuk genişliğinde gösterir; tıklayınca tam
-// boyutuyla yeni sekmede açılır — bunlar A4 belge taraması, küçük halde
-// okunmuyor.
 function BotImage({ src, name }) {
   return (
     <a href={src} target="_blank" rel="noopener noreferrer" className="block max-w-full">
@@ -159,9 +114,6 @@ function BotImage({ src, name }) {
   )
 }
 
-// Botun döndürdüğü dosya attachment'ından indirilebilir bir URL çıkarır.
-// Adaptive Card DEĞİL; data: URI ya da http(s) bağlantı olabilir; bazı bot
-// kartlarında dosya content içinde (downloadUrl/url) gelir.
 function attachmentDownloadUrl(att) {
   if (att?.contentUrl) return att.contentUrl
   const c = att?.content
@@ -169,7 +121,6 @@ function attachmentDownloadUrl(att) {
   return null
 }
 
-// Botun gönderdiği bir dosyayı indirilebilir chip olarak gösterir.
 function FileAttachment({ att }) {
   const { t } = useLocale()
   const url = attachmentDownloadUrl(att)
@@ -200,48 +151,8 @@ function formatTime(date, locale) {
   return getDateTimeFormat(locale, TIME_FORMAT_OPTIONS).format(date)
 }
 
-// Bubble width tokens — wider on phones (more reading room when the user
-// only sees one bubble at a time), narrower on tablet/desktop where two
-// columns of context fit. ch-based caps on md+ keep long replies readable
-// (max ~ 65 characters per line, the typographic comfort range).
 const BUBBLE_MAX_WIDTH = "max-w-[88%] sm:max-w-[78%] md:max-w-[65ch]"
 
-// Copy-to-clipboard button rendered next to the timestamp on assistant
-// messages. Always visible on touch (no hover-reveal trap). Shows a brief
-// "copied" tick on success.
-/**
- * BAŞLANGIÇ ROZETİ — "bu cevap hangi konuşmadan geldi?".
- *
- * Kopyala düğmesinin SOLUNDA, aynı satırda, aynı boyutta. Yalnızca o
- * konuşmanın İLK gerçek cevabında çizilir (`ChatScreen`, `startBadgeRef`):
- * konuşmanın nasıl kurulduğu tek bir olaydır, her cevaba basmak onu bir
- * mesaj özelliği gibi okuturdu.
- *
- * ÜÇ DURUM, çünkü hızlı bir cevabın İKİ ayrı sebebi var ve ekranda bugüne
- * kadar ayırt edilemiyordu:
- *
- *   warm     ısıtılmış konuşma devralındı — el sıkışma ve MCP başlatması
- *            kullanıcı sohbete basmadan ödendi
- *   resumed  son 24 saatin kayıtlı konuşması sürdürüldü — hiç ağ isteği yok
- *   cold     ikisi de olmadı, konuşma bu turda kuruldu
- *
- * ⚠️ 2026-09-09'da ısıtma turunun sohbette iki MESAJ olarak gösterilmesinin
- * yerine geldi. Konuşma dökümü kullanıcının kendi turlarından ibaret
- * olmalı; teşhis bilgisi mesajın DIŞINDA, işaret olarak durur.
- *
- * ⚠️ BALON HOVER'A BIRAKILMAZ. Bu ekranda tekrar tekrar öğrenilen kural:
- * `title`/hover dokunmatikte HİÇ açılmaz. Rozet bir DÜĞMEdir ve tıklamak
- * balonu açar; imleçli cihazda üstüne gelmek de açar.
- *
- * ⚠️ SÜRE YOKSA YAZILMAZ. Isıtma turu zaman aşımına uğradıysa `warmTurnMs`
- * null gelir: konuşma canlıdır ama MCP'lerin başlatıldığını BİLMİYORUZ.
- * "0,0s" basmak, araç izinde kaçındığımız yalanın aynısı olurdu. Aynı
- * dürüstlük `resumed` balonunda da yazılı: devam eden konuşmalarda MCP
- * başlatmasının bazen tekrarlandığı ÖLÇÜLDÜ (init 0 da görüldü 3-4 de).
- *
- * ⚠️ YENİ HUE YOK. Ateş, ekranda zaten bulunan amber'i (yarım kalan yanıt
- * uyarısı) kullanır; öteki ikisi kopyala/paylaşın sessiz mürekkebinde.
- */
 const START_KINDS = {
   warm: { icon: FireIcon, tone: "text-amber-600/80 hover:text-amber-600 dark:text-amber-400/80 dark:hover:text-amber-400" },
   resumed: { icon: ArchiveRestoreIcon, tone: "text-muted-foreground/60 hover:text-foreground" },
@@ -260,9 +171,8 @@ function StartBadge({ start }) {
   const row = (label, ms, unknown) => (
     <span className="flex w-full items-baseline justify-between gap-4">
       <span className="opacity-70">{label}</span>
-      {/* Birim çıplak "s" — sohbette saniye zaten öyle yazılıyor
-          (AgentActivity sayacı ve araç izi); ikinci bir birim yazımı aynı
-          ekranda iki dil demekti. */}
+      {
+}
       <span className="tabular-nums">{ms == null ? unknown : `${secs.format(ms / 1000)}s`}</span>
     </span>
   )
@@ -286,9 +196,8 @@ function StartBadge({ start }) {
         <TooltipContent side="top" sideOffset={6} className="max-w-[18rem] flex-col items-start gap-1 py-2">
           <span className="font-semibold">{t(`chat.message.start.${start.kind}.title`)}</span>
           <span className="opacity-80">{t(`chat.message.start.${start.kind}.body`)}</span>
-          {/* Kayıtlı oturumda ölçülecek bir şey YOK: `resumeConversation`
-              hiç ağ isteği yapmıyor, "0,0s" yazmak ölçüm gibi görünen bir
-              sıfır basmak olurdu. Gerekçe balonun gövdesinde yazılı. */}
+          {
+}
           {start.kind !== "resumed" && (
             <span className="mt-1 flex w-full flex-col gap-0.5">
               {row(t("chat.message.start.handshake"), start.handshakeMs, "—")}
@@ -336,82 +245,8 @@ function CopyButton({ content }) {
   )
 }
 
-/**
- * Paylaş — kopyala düğmesinin sağında, aynı boyutta.
- *
- * `navigator.share` sistemin KENDİ paylaşım sayfasını açar: hedefi (WhatsApp,
- * Mail, Mesajlar, Notlar…) kullanıcı seçer, kişi seçimini de sistem yapar.
- * Bu yüzden hedefe özel bir düğme dizisi çizilmedi — WhatsApp kurulu değilse
- * listede zaten çıkmaz ve kullanıcı başka bir kanal seçer.
- *
- * ⚠️ Metin MARKDOWN OLARAK GÖNDERİLMEZ. Ekranda `**` bir vurgu, WhatsApp'a
- * yapıştırıldığında iki yıldız. `markdownToPlainText` bunu sadeleştirir;
- * hedefin kendi söz dizimine ÇEVİRMEZ, çünkü hedefi bu düğmeye basarken
- * henüz kimse bilmiyor (bkz. plainText.js).
- *
- * ⚠️ `AbortError` HATA DEĞİLDİR: kullanıcı paylaşım sayfasını kapattığında
- * atılır ve ona "paylaşılamadı" demek yalan olurdu.
- *
- * Yedek yol: `navigator.share` yoksa (masaüstü Firefox, bazı Chrome
- * sürümleri) WhatsApp'ın kendi bağlantısı açılır — kullanıcı gönder'e basar.
- * Adres uzunluğu sınırlı olduğu için yalnız O YOLDA metin kırpılır.
- */
 const SHARE_URL_MAX = 3000
 
-/**
- * WHATSAPP — paylaş düğmesinin sağında, doğrudan kısayol.
- *
- * Genel paylaş düğmesi DURUYOR ve bu onun ikamesi değil: Mail, Notlar,
- * Teams'e gitmek isteyen onu kullanır. Bu düğmenin tek işi, baskın kanala
- * giden yolu iki dokunuştan bire indirmek — iPad'de `navigator.share`
- * sistem sayfasını açıyor ve WhatsApp'ı orada bir kez daha seçmek
- * gerekiyor. Genel paylaş ikonunun WhatsApp'a çıktığını kullanıcının
- * bilmesi de gerekmiyordu; WhatsApp glifi kendini tanıtıyor.
- *
- * ⚠️ **UZUN MESAJ SESSİZCE KESİLMEZ.** `wa.me` metni ADRESİN İÇİNE koyuyor
- * ve pratikte ~3000 karakterde tıkanıyor; tablo taşıyan bir cevap bunu
- * rahat aşar. Kırpıp `…` eklemek, kullanıcının yarısı kesilmiş bir raporu
- * farkına varmadan göndermesi demekti — ekranda kaçındığımız türden sessiz
- * bir yalan. Üç yol, iyiden kötüye:
- *
- *   1. Metin sığıyorsa → `wa.me/?text=…`, tek dokunuş, hazır metin.
- *   2. Sığmıyor ama `navigator.share` VARSA (iPad/iPhone) → sistem
- *      paylaşım sayfası. Uzunluk sınırı YOK ve metni kendisi taşıyor, yani
- *      kullanıcı yalnız WhatsApp'a dokunup kişiyi seçiyor — yapıştırma
- *      adımı hiç yok. Bir dokunuş fazla, ama hiçbir şey kaybolmuyor.
- *   3. Sığmıyor ve paylaşım sayfası da yoksa (masaüstü Firefox, bazı
- *      Chrome sürümleri) → tam metin panoya, WhatsApp boş açılır, toast
- *      yapıştırmayı söyler. Son çare; yalnız burada kullanıcıya iş düşer.
- *
- * ⚠️ 2. yol bir tur ATLANMIŞTI ve uzun mesajda herkes panoya düşüyordu —
- * elde daha iyi bir yol varken kullanıcıya yapıştırma yaptırmak.
- *
- * ⚠️ Panoya yazma TIKLAMA JESTİNİN İÇİNDE olmak zorunda: `await`ten sonra
- * `window.open` çağırmak, tarayıcının pencereyi "kullanıcı istemedi" sayıp
- * engellemesine yol açıyor. Bu yüzden önce pano sözü başlatılır, hemen
- * ardından pencere açılır.
- *
- * ⚠️ İkon MARKA YEŞİLİNDE DEĞİL, satırın sessiz mürekkebinde: kopyala ve
- * paylaş nötrken tek düğmeyi boyamak satırı dengesiz gösterir ve ekrana
- * yeni bir hue sokardı (CLAUDE.md kuralı). Glif zaten tanınıyor.
- */
-/**
- * WhatsApp'ın KENDİ markası, satır içi SVG.
- *
- * Hugeicons'ın `WhatsappIcon`u bu ailenin genel çizgi yorumu — 14 px'te
- * "baloncuğun içinde ahize"ye benziyor ve WhatsApp olduğu ancak bilerek
- * bakınca anlaşılıyor. Bir MARKA kısayolunun tek işi tanınmak; bu yüzden
- * resmî glif kullanılıyor.
- *
- * ⚠️ `currentColor` ile DOLU çizilir, marka yeşiliyle değil: eylem
- * satırında kopyala ve paylaş nötr mürekkepte ve tek düğmeyi boyamak hem
- * satırı dengesiz gösterir hem ekrana yeni bir hue sokardı (CLAUDE.md).
- * Glif zaten şekliyle tanınıyor.
- *
- * ⚠️ Uygulamanın TEK satır içi marka glifi bu; ikinci bir marka gerekirse
- * ortak bir dosya açılır. Bugün bir dosya açmak, tek tüketicisi olan bir
- * modül demek olurdu.
- */
 function WhatsAppGlyph({ className }) {
   return (
     <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" className={className}>
@@ -420,18 +255,6 @@ function WhatsAppGlyph({ className }) {
   )
 }
 
-/**
- * Teams'te gönder — WhatsApp düğmesinin kardeşi, ondan ÖNCE.
- *
- * ⚠️ **TEK FARK ALICININ NEREDE SEÇİLDİĞİ.** `wa.me/?text=` alıcısız
- * açılıp seçimi WhatsApp'a bırakıyor; Teams'in belgelenmiş karşılığı yok
- * (gerekçe `lib/teamsShare.js`te ölçümüyle yazılı), o yüzden kişi BURADA
- * seçiliyor. Sonuç kullanıcı için aynı: tek düğme, sonra bir kişi.
- *
- * ⚠️ Genel paylaş düğmesi DURUYOR ve bu onun ikamesi değil: sistem
- * paylaşım sayfası yalnız dokunmatik cihazlarda Teams'i listeliyor,
- * masaüstünde çoğu tarayıcıda hiç yok.
- */
 function TeamsButton({ content }) {
   const { t } = useLocale()
   const [open, setOpen] = useState(false)
@@ -451,9 +274,8 @@ function TeamsButton({ content }) {
           "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40",
         )}
       >
-        {/* 16 px: logo yatay ve alçak (24'lük kutunun ~20 birimi), WhatsApp
-            dairesi kutuyu tamamen dolduruyor — aynı boyda Teams bir kademe
-            küçük okunuyordu. */}
+        {
+}
         <TeamsGlyph className="size-4" />
       </button>
       {open && (
@@ -479,14 +301,10 @@ function WhatsAppButton({ content }) {
       try {
         await navigator.share({ text })
       } catch (err) {
-        // `AbortError` kullanıcının vazgeçmesidir, hata değil.
         if (err?.name !== "AbortError") toast.error(t("chat.message.shareFailed"))
       }
       return
     }
-    // Pano yazımını beklemeden pencereyi açıyoruz (bkz. yukarıdaki not);
-    // yazma başarısız olursa kullanıcı yine de kopyalayabilsin diye hata
-    // sessiz değil, toast ile söylenir.
     navigator.clipboard
       ?.writeText(text)
       .then(() => toast.success(t("chat.message.whatsapp.copied")))
@@ -547,10 +365,6 @@ function ShareButton({ content }) {
   )
 }
 
-// Yarıda kesilmiş yanıtlarda kopyala butonunun yanında görünür. Tıklayınca
-// onay popup'ı açar; onaylanınca aynı tur yeniden gönderilir (onRetry).
-// Sessiz otomatik retry yerine onaya bağladık: agent'lar yan etkili işlem
-// (mail/ticket) yapabildiği için aynı tur habersiz iki kez tetiklenmesin.
 function RetryButton({ message, onRetry }) {
   const { t } = useLocale()
   const [open, setOpen] = useState(false)
@@ -602,9 +416,6 @@ function ChatMessageInner({ message, onCardAction, onSuggestedAction, onRetry })
   const isUser = message.role === "user"
   const time = message.time instanceof Date ? message.time : new Date(message.time)
   const [showChart, setShowChart] = useState(false)
-  // Re-read only when the text changes, which during streaming is every chunk
-  // — cheap enough (a regex over the reply) and it means the button appears
-  // the moment the table finishes arriving rather than after the turn ends.
   const charts = useMemo(
     () => (isUser ? [] : allChartable(message.content)),
     [isUser, message.content],
@@ -619,18 +430,11 @@ function ChatMessageInner({ message, onCardAction, onSuggestedAction, onRetry })
         transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
         className="flex items-start justify-end gap-2"
       >
-        {/* `min-w-0`: flex öğesinin varsayılan `min-width:auto`'su, çocuğun
-            min-content genişliğinin ALTINA inmesini engelliyor. Kırılamayan
-            uzun bir belirteç (bir SharePoint bağlantısı) o min-content'i
-            balonun üst sınırından büyük yapıyor ve balon panelin dışına
-            taşıyordu — sağa hizalı olduğu için taşma SOLDAN oluyor ve metnin
-            başı kırpılıyordu (ölçüldü 2026-08-19: 492px'lik panelde balon
-            588px, 156px dışarıda). */}
+        {
+}
         <div className={cn("flex min-w-0 flex-col items-end gap-1.5", BUBBLE_MAX_WIDTH)}>
-          {/* `anywhere`, `break-word` DEĞİL: ikisi de uzun kelimeyi kırar ama
-              yalnızca `anywhere` min-content genişliğini de küçültür — kutunun
-              daralmasını sağlayan şey o. `break-word` ile metin kırılır, balon
-              yine taşardı. */}
+          {
+}
           {message.content && (
             <div className="rounded-2xl rounded-tr-md border border-brand-via/30 bg-brand-soft/40 px-4 py-2.5 text-sm leading-relaxed text-foreground [overflow-wrap:anywhere] @max-3xl/chat:px-3 @max-3xl/chat:py-2 @max-3xl/chat:text-[0.8125rem]">
               {message.content}
@@ -658,8 +462,8 @@ function ChatMessageInner({ message, onCardAction, onSuggestedAction, onRetry })
             {formatTime(time, locale)}
           </span>
         </div>
-        {/* User avatar — Microsoft Graph profile photo when available
-            (cached per account in localStorage), pastel orb fallback. */}
+        {
+}
         <UserAvatar photoUrl={me.photoUrl} label={me.fullName} className="size-7 shrink-0" />
       </motion.div>
     )
@@ -680,12 +484,8 @@ function ChatMessageInner({ message, onCardAction, onSuggestedAction, onRetry })
         <div className="mb-1 flex items-center gap-1.5">
           <span className="text-[0.6875rem] font-semibold text-foreground/80">{agent?.name}</span>
         </div>
-        {/* `w-full min-w-0`: ebeveyn `items-start` taşıyor, yani bu kutu
-            GERİLMİYOR ve içerik genişliğine göre boyutlanıyor — bir çocuğun
-            min-content genişliği alanı aşınca balon taşıyor ve mesaj listesi
-            yatayda kaydırılabilir hâle geliyordu (kullanıcı balonunda aynı
-            hata daha önce ölçülüp çözülmüş, bot tarafında bu kademe
-            atlanmıştı). */}
+        {
+}
         <div className="flex w-full min-w-0 flex-col gap-2">
           {message.content && <AgentActivitySummary steps={message.activity?.steps} />}
           {message.content && (
@@ -695,39 +495,19 @@ function ChatMessageInner({ message, onCardAction, onSuggestedAction, onRetry })
                 "text-sm leading-relaxed text-foreground @max-3xl/chat:text-[0.8125rem]",
                 "prose prose-sm max-w-none dark:prose-invert",
                 "prose-p:my-1 prose-headings:my-2 prose-ul:my-1 prose-ol:my-1 prose-li:my-0",
-                // Başlık ölçeği sohbete göre KISILIR. `prose-sm`in kendi ölçeği
-                // doküman için: h1 2.14em, yani 14px gövdenin yanında 30px
-                // (ölçüldü). Ajan cevabına `# Başlık` ile başladığında balonun
-                // yarısını tek satır kaplıyordu. Sohbette başlık gövdeden bir
-                // tık büyük olmalı, bir başlık sayfası gibi değil.
                 "prose-headings:font-semibold prose-headings:leading-snug",
                 "prose-h1:text-[1rem] prose-h2:text-[0.9375rem] prose-h3:text-[0.875rem] prose-h4:text-[0.8125rem]",
                 "prose-strong:font-semibold prose-code:rounded prose-code:bg-muted prose-code:px-1 prose-code:py-0.5",
                 "prose-hr:my-3 prose-blockquote:my-2",
                 "prose-a:text-brand-via prose-a:no-underline hover:prose-a:underline",
-                // Uzun bağlantılar balonu taşırmasın. Kapsam bilinçli olarak
-                // dar: tablolar `overflow-x-auto` ile KAYAR, hücrelerinde
-                // kırma açmak o kararı bozar; `pre` zaten kendi kaydırmasını
-                // yapar.
                 "prose-p:[overflow-wrap:anywhere] prose-li:[overflow-wrap:anywhere] prose-a:[overflow-wrap:anywhere]",
-                // GFM tabloları: yatay kaydırma + ince kenarlık + başlık vurgusu.
                 "prose-table:my-2 prose-table:block prose-table:w-full prose-table:overflow-x-auto",
                 "prose-th:border prose-th:border-border prose-th:bg-muted/60 prose-th:px-2 prose-th:py-1 prose-th:text-left prose-th:font-semibold",
                 "prose-td:border prose-td:border-border prose-td:px-2 prose-td:py-1 prose-td:align-top",
               )}
             >
-              {/* ⚠️ `remarkBreaks` ŞART. CommonMark'ta TEK satır sonu satır
-                  kırmaz, aynı paragrafa katılır — ajan alanları alt alta
-                  yazdığı hâlde ekranda yan yana çıkıyordu ("Hak edilen: 14
-                  gün ✅ Kullanılan: 10 gün 🟢 Kalan: 4 gün"). Model
-                  talimatı doğru izliyordu; birleştiren biz idik.
-
-                  Tutarlılık da bunu istiyor: `AdaptiveCardView` zaten
-                  markdown-it'i `breaks: true` ile kuruyor, yani AYNI metin
-                  kartta alt alta, baloncukta yan yana çiziliyordu.
-
-                  Sohbet metni ELLE sarılmış düzyazı değil, üretilmiş
-                  çıktıdır: oradaki her satır sonu kasıtlıdır. */}
+              {
+}
               <ReactMarkdown
                 remarkPlugins={[remarkGfm, remarkBreaks]}
                 components={MARKDOWN_COMPONENTS}
@@ -749,8 +529,6 @@ function ChatMessageInner({ message, onCardAction, onSuggestedAction, onRetry })
                 </Suspense>
               </div>
             ) : attachmentImageSrc(att) ? (
-              // İndirme çipinden ÖNCE: bir görselin contentUrl'i de vardır, o
-              // dala düşerse fatura resmi yerine dosya çipi görünür.
               <BotImage key={i} src={attachmentImageSrc(att)} name={att.name} />
             ) : attachmentDownloadUrl(att) ? (
               <FileAttachment key={i} att={att} />
@@ -761,21 +539,8 @@ function ChatMessageInner({ message, onCardAction, onSuggestedAction, onRetry })
               <AgentActivity activity={message.activity} />
             </div>
           )}
-          {/* ÖNERİLER — hap değil, LİSTE.
-              Bir dönem sarılabilen yuvarlak haplardı; menü tipi botlarda
-              ("İşlemler / D365 / TİBOT") idare ediyordu ama asıl kullanım
-              artık DEVAM SORULARI ve tam cümleler hapa sığmıyor: iki
-              satıra sarınca hap bir düğmeden çok bir metin bloğuna
-              dönüşüyor ve yan yana dizildiklerinde hangisinin nerede
-              bittiği okunmuyordu. Liste her öneriye kendi satırını verir,
-              uzunluğu ne olursa olsun.
-
-              Başlık "Öneriler" — "Devam soruları" DEĞİL: aynı yüzey menü
-              seçeneği de taşıyor ve onlara soru demek yanlış olurdu.
-
-              Belirme animasyonu ajan izinin `.agent-row`u: ikinci bir
-              stagger tanımı açmak, aynı ekranda iki farklı belirme ritmi
-              demekti. Azaltılmış hareket kipi orada zaten kapatılıyor. */}
+          {
+}
           {message.suggestedActions?.length > 0 && (
             <div className="mt-0.5 flex w-full min-w-0 flex-col">
               <p className="px-1.5 pb-0.5 text-[0.71875rem] font-medium text-muted-foreground">
@@ -787,9 +552,6 @@ function ChatMessageInner({ message, onCardAction, onSuggestedAction, onRetry })
                   type="button"
                   onClick={() => onSuggestedAction?.(action)}
                   className={cn(
-                    // `items-start`: iki satıra sarılan bir öneride ok
-                    // satırların ARASINA düşüyordu; ilk satırla hizalı
-                    // durması gerekiyor.
                     "agent-row -mx-1.5 flex items-start gap-2 rounded-lg border-b border-border/60",
                     "px-1.5 py-2 text-left text-[0.78125rem] text-foreground transition",
                     "last:border-b-0 hover:bg-accent/50",
@@ -808,8 +570,8 @@ function ChatMessageInner({ message, onCardAction, onSuggestedAction, onRetry })
             </div>
           )}
         </div>
-        {/* Timestamp + copy action row. Copy button always visible on touch
-            (no hover-reveal) — matches ChatGPT/Claude mobile pattern. */}
+        {
+}
         <div className="mt-0.5 flex items-center gap-1 text-muted-foreground/70">
           <span className="text-[0.625rem] tabular-nums">{formatTime(time, locale)}</span>
           {message.incomplete && (
@@ -823,10 +585,8 @@ function ChatMessageInner({ message, onCardAction, onSuggestedAction, onRetry })
           <ShareButton content={message.content} />
           <TeamsButton content={message.content} />
           <WhatsAppButton content={message.content} />
-          {/* Only rendered when the reply actually contains a table with
-              numbers in it. A "Visualise" button that is present on every
-              message and does nothing on most of them teaches people to stop
-              looking at it. */}
+          {
+}
           {chart && (
             <button
               type="button"
@@ -842,7 +602,7 @@ function ChatMessageInner({ message, onCardAction, onSuggestedAction, onRetry })
             >
               <HugeiconsIcon icon={ChartColumnIcon} className="size-3" strokeWidth={2} />
               {t(showChart ? "chat.chart.hide" : "chat.chart.show")}
-              {/* Birden çok grafik varsa sayısı: düğme neyi açacağını söylesin. */}
+              { }
               {!showChart && charts.length > 1 && (
                 <span className="ml-1 tabular-nums text-muted-foreground/60">· {charts.length}</span>
               )}
@@ -855,12 +615,6 @@ function ChatMessageInner({ message, onCardAction, onSuggestedAction, onRetry })
   )
 }
 
-// React.memo with shallow prop compare — message objects are immutable
-// (new objects on every append), so default referential equality is
-// enough to skip re-renders for older bubbles when a new message arrives.
-// Big win on long conversations: previously every assistant token-stream
-// update re-rendered the entire list (N motion.divs); now only the last
-// bubble re-renders.
 export const ChatMessage = memo(ChatMessageInner, (prev, next) =>
   prev.message === next.message &&
   prev.onCardAction === next.onCardAction &&

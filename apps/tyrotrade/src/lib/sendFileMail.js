@@ -1,40 +1,11 @@
 import { graphGetBinary, graphPostNoContent, STATUS } from "@/lib/graph"
 import { FILES_SCOPES } from "@/hooks/useDriveItems"
 
-/**
- * Dosyayı EK OLARAK e-postayla gönderir — asistana devretmeden, doğrudan.
- *
- * Panelin diğer yolu (`tyro office`) dosyanın adresini ajana verir ve gönderme
- * işini ona bırakır. Bu yol dosyanın kendisini alıcının kutusuna koyar:
- * dokümanı SharePoint'e erişimi olmayan birine (dış tedarikçi, acente,
- * denetçi) yollamak gerektiğinde bağlantı işe yaramaz, ek yarar.
- *
- * ÜÇ SINIR, üçü de Graph'ın kendi kuralları:
- *
- *   1. `Mail.Send` kapsamı gerekir. Kiracıda verildi ve `loginRequest`e
- *      eklendi; ama ondan ÖNCE açılmış bir oturum onu taşımıyor olabilir —
- *      o durumda çağıran `requestGraphScopes` ile tıklamaya bağlı bir onay
- *      açar (gizli iframe yenilemesi üçüncü taraf çerezlere takılıyor).
- *   2. Tek istekte gönderilen ek ~4 MB ile sınırlı ve base64 ham boyutu
- *      üçte bir şişiriyor. Bu yüzden ham dosya 3 MB'ı aşarsa gönderim
- *      DENENMEZ: yarıda kalan bir istek yerine net bir cevap verilir.
- *      (Daha büyüğü için yükleme oturumlu taslak gerekir; o ayrı bir iş.)
- *   3. Adres çözümlemesi Exchange'e aittir. Kullanıcı ad yazdıysa onu
- *      göndermeyiz — çözemeyeceğimiz bir şeyi göndermek, sessizce yanlış
- *      kişiye ulaşma riski. Ad yazılan satırlar çağırana geri bildirilir.
- */
 
-/** Graph'ın tek istek sınırı 4 MB; base64 şişmesi düşülünce kalan ham pay. */
 export const MAX_ATTACHMENT_BYTES = 3 * 1024 * 1024
 
 export const MAIL_SEND_SCOPES = ["Mail.Send"]
 
-/** ArrayBuffer → base64. Parça parça, çünkü tek seferde `String.fromCharCode`
- *  megabaytlık bir dizide çağrı yığınını taşırıyor.
- *
- *  ⚠️ İHRAÇ EDİLİR: uyarı postası da gömülü görselini base64'e çeviriyor
- *  (`alertsMail.js`). İkinci bir kopya, aynı yığın taşması tuzağını ikinci
- *  kez keşfetmek olurdu. */
 export function toBase64(buffer) {
   const bytes = new Uint8Array(buffer)
   const CHUNK = 0x8000
@@ -45,22 +16,16 @@ export function toBase64(buffer) {
   return btoa(binary)
 }
 
-/** `{name, address}` listesinden Graph alıcı listesi. Adresi olmayan düşer. */
 function toRecipients(list) {
   return list
     .filter((p) => p.address)
     .map((p) => ({ emailAddress: { address: p.address, name: p.name || undefined } }))
 }
 
-/** Adresi olmayan (yalnızca ad yazılmış) girdiler — çağıran uyarır. */
 export function unresolvedRecipients(list) {
   return list.filter((p) => !p.address).map((p) => p.name)
 }
 
-/**
- * @returns {Promise<{ok: true} | {ok: false, reason: string, detail?: string}>}
- *   `reason`: "too-large" | "no-recipient" | "no-file" | "denied" | "download" | "send"
- */
 export async function sendFileMail(instance, account, { item, to, cc, subject, body }) {
   const toList = toRecipients(to)
   if (toList.length === 0) return { ok: false, reason: "no-recipient" }
@@ -69,11 +34,6 @@ export async function sendFileMail(instance, account, { item, to, cc, subject, b
   }
 
   if (!item.itemId) return { ok: false, reason: "no-file" }
-  // `driveId` HER ZAMAN gelmiyor: "Son kullanılanlar" ve arama sonuçlarında
-  // `parentReference.driveId` boş olabiliyor (paylaşılan kitaplıklardaki
-  // öğeler). Boşken adres `/drives/null/...` olup 400 dönüyordu — kullanıcı
-  // için "çalışmıyor"un bir sebebi buydu. Sürücü bilinmiyorsa kullanıcının
-  // kendi sürücüsü denenir.
   const contentPath = item.driveId
     ? `/drives/${item.driveId}/items/${item.itemId}/content`
     : `/me/drive/items/${item.itemId}/content`
@@ -88,8 +48,6 @@ export async function sendFileMail(instance, account, { item, to, cc, subject, b
       detail: content.error ?? String(content.httpStatus ?? ""),
     }
   }
-  // Boyut alanı eksik gelebiliyor (arama sonuçları); indirdikten sonra
-  // gerçek boyut elimizde, sınır burada bir kez daha kontrol edilir.
   if (content.data.byteLength > MAX_ATTACHMENT_BYTES) return { ok: false, reason: "too-large" }
 
   const res = await graphPostNoContent(instance, account, {
@@ -98,8 +56,6 @@ export async function sendFileMail(instance, account, { item, to, cc, subject, b
     body: {
       message: {
         subject,
-        // Düz metin: gövdeyi kullanıcı yazıyor ve HTML'e çevirmek, yazdığı
-        // "<" işaretini yutmak ya da satır sonlarını kaybetmek demekti.
         body: { contentType: "Text", content: body },
         toRecipients: toList,
         ccRecipients: toRecipients(cc),

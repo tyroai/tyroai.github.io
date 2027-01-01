@@ -1,10 +1,5 @@
 import { Term } from "./Term"
 
-/**
- * Grafik göstergesi: üstte, grafiğin başlığının altında. `items`: [{ label, color, kind?, key? }]; `kind`:
- * "box" (varsayılan) · "line" · "dash". `term` verilirse ad `cbot.term.<term>` ipucuyla açıklanır;
- * `label` bir öğe ise `key` verilir.
- */
 export function Legend({ items }) {
   return (
     <div className="cbot-legend">

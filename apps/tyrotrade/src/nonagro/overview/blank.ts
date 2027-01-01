@@ -17,10 +17,6 @@ const noop = () => {};
 
 type PeriodPerformance = ReturnType<typeof usePeriodPerformance>;
 
-/**
- * Dönem Performansı, veri bağlı değilken. Kanca K&Z aktarımını kendi içinde okur, yani boş proje
- * kümesi gerçekleşen kutularını boşaltmaz; çıktı burada sıfırlanır. Çizgi aynı aylarla, sıfır değerle.
- */
 export function usePeriodData(live: PeriodPerformance): PeriodPerformance {
   const on = useOverviewLive();
   return React.useMemo(
@@ -45,12 +41,6 @@ export function usePeriodData(live: PeriodPerformance): PeriodPerformance {
   );
 }
 
-/**
- * Overview'un verisi bağlı değilken (`useOverviewLive` yanlış) ekranın modeli. E.M Bakış'ın
- * modeli boş proje kümesiyle yeniden kurulur: aynı seçiciler boş girdiyle çalıştığı için kartlar,
- * grafik ve tablo biçimini korur, rakam taşımaz. Projeden bağımsız kaynaklar (ödeme bekleyen,
- * demuraj, detention) boş ve "hazır" verilir; yenile düğmesi hiçbir şey çekmez.
- */
 export function useOverviewData(live: EmOverviewModel): EmOverviewModel {
   const on = useOverviewLive();
   const { now, selectedFy, filters, demurrage, detention, rollup, realizedMonthly } = live;

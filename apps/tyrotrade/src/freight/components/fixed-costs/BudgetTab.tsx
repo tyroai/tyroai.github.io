@@ -26,14 +26,6 @@ import { formatCompactCurrency, formatCurrency, formatNumber } from "@/freight/l
 import { getNumberLocale } from "@/lib/numberLocale";
 import { useLocale } from "@/hooks/useLocale";
 
-/**
- * Bütçe sekmesi — Gerçekleşen'in AYNASI: aynı düzen, aynı ritim, farklı
- * kaynak. Kullanıcı sekme değiştirince yeni bir sayfa öğrenmemeli.
- *
- * Üstteki tarih filtresi GÜN bazlıdır, bütçe ise AY bazında planlanır;
- * pencere aya yuvarlanır ve yuvarlanmış hâli bir şeritle SÖYLENİR. Yazmasak
- * 15–20 Temmuz seçen kullanıcı tam ayın bütçesini görür ve bunu bilmez.
- */
 export function BudgetTab({
   tree,
   stats,
@@ -54,14 +46,6 @@ export function BudgetTab({
 }: {
   tree: BudgetTree;
   stats: BudgetStats;
-  /**
-   * "kaç merkezden kaçı" oranının BÖLENİ.
-   *
-   * Varsayılan raporun tüm kapsamı (36 merkez), ama maliyet merkezi bazında
-   * kısıtlı bir kullanıcıda sayfa kendi kapsamının boyutunu geçirir: tek
-   * merkeze yetkili biri "1 / 36" okusaydı raporu eksik sanardı, oysa
-   * gördüğü şey kapsamının tamamı.
-   */
   centerTotal?: number;
   window: BudgetWindow;
   highlight: string[];
@@ -71,23 +55,13 @@ export function BudgetTab({
   searchQuery?: string;
   onClearSearch?: () => void;
   onPickLastMonth?: () => void;
-  /** Hücrenin sağ tık menüsündeki "Bu değere göre filtrele". */
   onFilterByValue?: (field: string, value: string) => void;
-  /** Masaüstündeki dört kart açık mı — tercih sayfada yaşar, üç sekmede ortak. */
   kpiVisible: boolean;
-  /** Etiketten sonraki kolonlar, kullanıcının sırasıyla. */
   columns: readonly GroupedColumn[];
   onReorder: (fields: string[]) => void;
-  /**
-   * Hangi sekme çiziyor. Bileşen İKİ sekmede birden kullanılıyor (Bütçe ve
-   * Planlanan) ve tutar manşetinin adı ikisinde AYNI olamaz: Planlanan'da
-   * "Dönem bütçesi" yazmak, bütçe olmayan bir tutarı bütçe diye okutur.
-   * Yalnız o manşet değişir — düzen, ritim ve geri kalan etiketler ortak.
-   */
   variant?: FcLabelVariant;
 }) {
   const { t, locale } = useLocale();
-  /** Bu sekmenin sözlüğünden çeviren `t` — bkz. plannedLabels.ts. */
   const tv = React.useCallback(
     (key: string) => t(variantKey(variant, key)),
     [t, variant],
@@ -100,12 +74,9 @@ export function BudgetTab({
         month: "2-digit",
         year: "numeric",
       }),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
     [locale],
   );
 
-  /* Dört KPI kartı TEK yerde: masaüstünde ızgarada, telefonda
-     çekmecede AYNI elemanlar. */
   const tiles = (
     <>
           <StatTile
@@ -219,8 +190,8 @@ export function BudgetTab({
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-3 max-md:flex-none">
-      {/* Telefonda dört kart yerine tek çubuk; manşet DÖNEM TOPLAMI
-          (Bütçe'de "Dönem bütçesi", Planlanan'da "Planlanan"). */}
+      {
+}
       <KpiBar
         label={tv("fc.budget.stat.total")}
         value={formatCurrency(stats.total)}
@@ -233,15 +204,6 @@ export function BudgetTab({
 
       <GlassPanel
         tone="default"
-        // `rounded-b-none`: toplam bandı KARE köşeyle sayfanın dibine
-        // yapışsın diye. Yuvarlak bir alt kenar, dikdörtgen bandı yayın
-        // içinde kırpıp köşelerde açık şeritler bırakıyordu.
-        // Telefonda panel SAYFAYLA birlikte uzar (`flex-none`) ve
-        // kendi içinde kaydırmaz; kaydırma sayfanındır.
-        // `max-md:overflow-visible` ŞART: `overflow-hidden` sticky'nin
-        // kapsayıcısını değiştiriyor ve alt toplam şeridi telefonda
-        // ekranın dibine yapışamıyordu (panel sayfadan uzun olduğu için
-        // toplam ancak listenin sonuna inince görünüyordu).
         className="fc-surface @container/budget glass-2xl flex min-h-0 flex-1 flex-col overflow-hidden rounded-b-none max-md:flex-none max-md:overflow-visible"
       >
         {error ? (
@@ -260,7 +222,7 @@ export function BudgetTab({
           </div>
         ) : (
           <div className="border-b border-foreground/[0.06] px-3.5 py-2 text-[0.75rem] text-muted-foreground">
-            {/* Yuvarlanmış pencere KULLANICIYA yazılır. */}
+            { }
             {tv("fc.budget.snapped")
               .replace("{from}", dateFmt.format(new Date(`${win.from}T00:00:00`)))
               .replace("{to}", dateFmt.format(new Date(`${win.to}T00:00:00`)))}
@@ -286,7 +248,6 @@ export function BudgetTab({
 
 export interface BudgetStats {
   total: number;
-  /** Tekilleştirilmiş yıllık bütçe — Σ DEĞİL. */
   annual: number;
   centers: number;
   categories: number;

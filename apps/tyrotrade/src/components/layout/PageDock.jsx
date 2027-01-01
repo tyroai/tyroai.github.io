@@ -3,13 +3,6 @@ import { createPortal } from "react-dom"
 import { cn } from "@/lib/utils"
 import { PageDockContext } from "./pageDockState"
 
-/**
- * SAYFA PANELİ — sohbet paneliyle aynı kenarda, aynı kabukta ikinci kolon. Bir sayfa (ör. Güvenlik'te
- * kullanıcı ayrıntısı) içeriğini `PageDockPortal` ile buraya taşır; React ağacı sayfada kalır (durum,
- * bağlamlar ve olaylar sayfanın), yalnız DOM kenar kolonunda çizilir. Kenar tek panel taşır: sohbet
- * ile sayfa paneli aynı anda açık olmaz, son açılan kazanır (`DashboardLayout`).
- */
-/** Sayfanın kenar paneli: `open` iken çocukları kabuğun sağ kolonuna taşır. */
 export function PageDockPortal({ open, onClose, label, children }) {
   const ctx = useContext(PageDockContext)
   const closeRef = useRef(onClose)
@@ -27,7 +20,6 @@ export function PageDockPortal({ open, onClose, label, children }) {
   return createPortal(children, ctx.target)
 }
 
-/** Kabuktaki kolon: yalnız bir sayfa paneli açıkken yer kaplar (sohbet paneliyle aynı kabuk). */
 export function PageDockColumn({ owner, setTarget, hidden = false }) {
   const open = Boolean(owner) && !hidden
   return (

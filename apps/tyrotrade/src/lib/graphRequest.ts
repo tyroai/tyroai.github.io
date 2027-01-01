@@ -1,14 +1,6 @@
 import type { AccountInfo, IPublicClientApplication } from "@azure/msal-browser"
 import { ensureMsalInitialized } from "@/lib/msal"
 
-/**
- * Graph isteğinin iskeleti (OneNote okuma/yazma için; `lib/graph.js` yalnız okur ve JSON bekler):
- * sessiz belirteç → fetch → hatayı duruma çevirme → geçici hatada yeniden deneme. Asla fırlatmaz:
- * her sonuç `{ status, … }` (`graph.js`taki "sessiz ya da hiç" kuralı aynen geçerli).
- *
- * tyroAI'daki `graphRequest`in sadeleşmişi: neden kodları (`errorCause`) ve döngü bekçisi yok;
- * `detail` Graph'ın kendi hata kodu ya da MSAL kodu, kişisel veri içermez.
- */
 
 export const GRAPH_BASE = "https://graph.microsoft.com/v1.0"
 
@@ -21,7 +13,6 @@ export const STATUS = {
 
 export type GraphStatus = (typeof STATUS)[keyof typeof STATUS]
 export type GraphMethod = "GET" | "POST" | "PATCH" | "DELETE"
-/** Başarılı gövdenin biçimi; varsayılan `json`. */
 export type GraphRead = "json" | "none" | "blob"
 
 export interface GraphReady<T> {
@@ -32,12 +23,9 @@ export interface GraphReady<T> {
 
 export interface GraphFailure {
   status: Exclude<GraphStatus, "ready">
-  /** `denied` + `httpStatus` yok: belirteç alınamadı (MSAL kodu). */
   httpStatus?: number
-  /** Graph'ın hata kodu. */
   code?: string
   error?: string
-  /** Kişisel veri içermeyen kısa neden (Graph kodu, HTTP durumu ya da MSAL kodu). */
   detail?: string
 }
 
@@ -45,31 +33,20 @@ export type GraphResult<T = unknown> = GraphReady<T> | GraphFailure
 
 export interface GraphRequestOptions {
   method?: GraphMethod
-  /** `GRAPH_BASE` altı yol ya da mutlak adres. */
   path: string
-  /** Yalnız SESSİZCE istenir. */
   scopes: string[]
   headers?: Record<string, string>
-  /** POST/PATCH gövdesi (JSON'a çevrilir; `contentType` verilirse dize olarak gider). */
   body?: unknown
   contentType?: string
-  /** Geçici hatada kaç kez yeniden denensin (varsayılan 0). */
   retry?: number
-  /**
-   * İstek başına süre sınırı (ms; yok = tarayıcının kendi sınırı, Safari'de dakikayı bulur). Aşılırsa
-   * `error` + `detail: "timeout"`; zaman aşımı YENİDEN DENENMEZ (aynı beklemeyi ikiye katlar).
-   */
   timeoutMs?: number
   read?: GraphRead
-  /** Belirteç hatasını konsola yazma. */
   quiet?: boolean
 }
 
 export type MsalInstance = IPublicClientApplication | null | undefined
 export type MsalAccount = AccountInfo | null | undefined
 
-// GET ve PATCH aynı gövdeyle tekrarlanınca aynı sonucu verir; POST yalnız kısıtlamada (429):
-// 503/504'te sunucu işi yapmış olabilir, tekrar aynı sayfayı iki kez oluşturur.
 const RETRY: Record<GraphMethod, Set<number>> = {
   GET: new Set([429, 502, 503, 504]),
   PATCH: new Set([429, 502, 503, 504]),
@@ -138,7 +115,6 @@ export async function graphRequest<T = unknown>(
   const timeout: GraphFailure = { status: STATUS.error, error: "timeout", detail: "timeout" }
 
   for (let attempt = 0; ; attempt++) {
-    // Süre sınırı gövdenin okunmasını da kapsar: başlık gelip gövde takılırsa da kesilir.
     const ctl = timeoutMs ? new AbortController() : null
     let timedOut = false
     const timer = ctl

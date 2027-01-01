@@ -26,43 +26,16 @@ import {
   NEUTRAL,
 } from "@/freight/components/dashboard/PLProjectSections";
 
-/* Section tones. Projected rides the brand palette (its `grad` is the
- * brand-stop gradient, so the header strip carries the app's identity in
- * whichever palette is active); realized stays green so the two sections
- * remain mutually distinguishable in every palette. `solid` is the readable
- * text/chip accent. The realized ramp mixes toward white/black rather than
- * toward theme tokens so its deep end stays deep in dark mode too, keeping
- * the header's white text legible. */
 
 interface Props {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   detail: RealizedPLMonthDetail | null;
-  /** Power BI sürümü: döküm gelene kadar başlıktaki ay adı. */
   monthLabel?: string;
-  /** Doluyken (yükleniyor, hata) özet şeridi ve içerik yerine bu yazılır. */
   notice?: React.ReactNode;
-  /** Alt başlığa eklenen kaynak ("Power BI"). */
   source?: string;
 }
 
-/**
- * Ayın SEGMENT kırılımı — proje bölümlerinin ÜSTÜNDE.
- *
- * 2026-09-22'de eklendi: aylık P&L tablosunun birincil kaynağı Power BI
- * aktarımından canlı ERP'ye geçti (`USE_POWERBI_TABLE`) ve aktarımın detay
- * panelindeki hazır segment matrisi ulaşılamaz oldu. Kırılım aynı ayın
- * PROJE satırlarından türetiliyor, yani ikinci bir kaynak açılmıyor —
- * segmentlerin toplamı ayın satırını TUTAR.
- *
- * ⚠️ BÜTÇE KOLONU YOK ve bu bilinçli: proje satırındaki `budgetUsd` ayın
- * TAMAMININ bütçesini her projede tekrar ediyor, Σ almak onu proje
- * sayısıyla çarpardı (bkz. `groupMonthDetailBySegment`). Bütçe ayın
- * rakamıdır ve yukarıdaki özet şeridinde bir kez yazılıyor.
- *
- * ⚠️ Yeni hue YOK: tahmini `EST.solid`, gerçekleşen `plColor()` — özet
- * şeridinin ve proje kartlarının kullandığı mürekkeplerin aynısı.
- */
 function SegmentBreakdown({ detail }: { detail: RealizedPLMonthDetail }) {
   const { t, locale } = useLocale();
   const rows = React.useMemo(() => groupMonthDetailBySegment(detail), [detail]);
@@ -81,8 +54,8 @@ function SegmentBreakdown({ detail }: { detail: RealizedPLMonthDetail }) {
           {rows.length}
         </span>
       </header>
-      {/* Dar alanda yatay kaydırma: ad + iki sayısal kolon telefonda
-          sığmıyor ve rakamı kırpmak okunamaz yapardı. */}
+      {
+}
       <div className="overflow-x-auto">
         <table className="w-full min-w-[24rem] text-[0.71875rem]">
           <thead>
@@ -131,13 +104,6 @@ function SegmentBreakdown({ detail }: { detail: RealizedPLMonthDetail }) {
 }
 
 
-/**
- * Month drill-down for the realized-vs-projected table. Follows the
- * Gider Karşılaştırması panel's dialect: a colour-coded summary strip up
- * top, then two banded sections (Tahmini = brand accent, Gerçekleşen = green)
- * listing each project as a readable two-line card — not a cramped
- * table. Rows deep-link to the Vessel Projects page.
- */
 export function RealizedPLDetailSheet({ open, onOpenChange, detail, monthLabel, notice, source }: Props) {
   const { t } = useLocale();
 
@@ -152,10 +118,6 @@ export function RealizedPLDetailSheet({ open, onOpenChange, detail, monthLabel, 
       <SheetContent
         side="right"
         onClick={(e) => e.stopPropagation()}
-        /* Ekranla ölçeklenir, üstten sınırlanır: dizüstünde sayfayı
-           tamamen kapatmaz, geniş ekranda satırlar okunaklı genişlikte
-           kalır. Sabit 760px yerine bu — 1440px'te 1040, 1180px'te ~1086
-           yerine 1040, 1100px'te ~1012. `sm` altında zaten tam ekran. */
         className="w-full sm:w-[92vw] sm:max-w-[65rem] p-0 flex flex-col gap-0"
       >
         <SheetHeader className="px-5 pt-5 pb-4 border-b border-border/40 text-left space-y-0">
@@ -182,7 +144,7 @@ export function RealizedPLDetailSheet({ open, onOpenChange, detail, monthLabel, 
               </SheetDescription>
             </div>
           </div>
-          {/* Summary strip — month headline figures, colour-coded */}
+          { }
           {!notice && (
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-4">
             <SummaryStat label={t("dash.rpl.budget")} value={usd(budget)} color={NEUTRAL} />

@@ -1,15 +1,3 @@
-/**
- * Yetkilendirmenin tek giriş noktası.
- *
- * Bileşenler `@/access` içinden okur. Sebep tek: hiçbir bileşen kişi listesi
- * görmesin. Bir
- * sayfa "Ceyda düzenleyebilir mi" diye değil "bu oturum
- * `vessels.edit` taşıyor mu" diye sorsun — o zaman politikayı bir Entra
- * grubuna taşımak hiçbir bileşene dokunmadan yapılabilir.
- *
- * ⚠️ Kapı yetki TABLOSUNDAN çalışıyor; kodda kişi ya da rol listesi yok (eski `people.ts` /
- * `policy.ts` silindi). Sohbet sunucuları da aynı tabloyu okur.
- */
 
 export {
   PERMISSIONS,

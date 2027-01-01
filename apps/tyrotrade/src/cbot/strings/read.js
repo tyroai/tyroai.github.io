@@ -1,8 +1,3 @@
-/**
- * Özet kartının yorum cümleleri: verinin ne anlama geldiğinin kısa dilde okunuşu. Fiyat tahmini ya da
- * işlem önerisi DEĞİL; arz, talep, tempo ve pozisyonu anlatır. Kurallı şablondur, her varyant karşılaştırma
- * yönüne göre seçilir (`cbot.read.<modül>.<varyant>`).
- */
 export const read = {
   tr: {
     "cbot.read.wasde.up": "Stoklar bir önceki tahmine göre arttı: arz tarafı rahatlıyor, piyasada ürün bolluğu artabilir.",

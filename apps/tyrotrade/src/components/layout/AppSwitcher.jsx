@@ -26,7 +26,6 @@ import { useTheme } from "@/hooks/useTheme"
 import { logoTonesFor } from "@/lib/paletteLogo"
 import { cn } from "@/lib/utils"
 
-// Satırdaki ad, kenar çubuğunun sol üstündeki yazının aynısı (izlenmiş harfler, uygulamanın kendi renkleri).
 const WORDMARK = { trade: BrandText, cbot: CbotBrandText, nonagro: EnergyBrandText }
 
 const APPS = [
@@ -35,11 +34,6 @@ const APPS = [
   { id: "nonagro", labelKey: "app.menu.nonagro", hintKey: "app.nonagro.hint", home: NONAGRO_HOME },
 ]
 
-/**
- * Uygulama geçişi: marka adının yanındaki ok düğmesi, açılan listeden tyroTrade ↔ tyroCbot ↔
- * tyroEnergy. CBOT'a yetkisi olmayan satırı görür ama geçemez, uyarı alır (kapı `cbot.view`).
- * tyroEnergy (pilot) yetkisi olmayana HİÇ görünmez (kapı `nonagro.view`).
- */
 export function AppSwitcher({ app, className }) {
   const { t, locale } = useLocale()
   const navigate = useNavigate()
@@ -72,7 +66,7 @@ export function AppSwitcher({ app, className }) {
           <HugeiconsIcon icon={ArrowLeftRightIcon} size={14} strokeWidth={2} />
         </button>
       </DropdownMenuTrigger>
-      {/* macOS menüsü gibi: yarı saydam bulanık zemin, geniş köşe, uygulama simgesi karosu + ad + tek satır açıklama. */}
+      { }
       <DropdownMenuContent
         align="start"
         sideOffset={8}
@@ -93,11 +87,10 @@ export function AppSwitcher({ app, className }) {
               onSelect={() => pick(item)}
               aria-disabled={locked || undefined}
               aria-current={active ? "true" : undefined}
-              // Seçili uygulama açıkça ayrışır: marka renginde zemin ve halka, kalın ad, onay işareti.
               className={cn("gap-3 rounded-xl px-2.5 py-2", active && "bg-brand/10 ring-1 ring-brand/30 focus:bg-brand/15")}
             >
               <span className={cn("grid size-9 shrink-0 place-items-center rounded-[0.625rem] bg-background shadow-sm ring-1 ring-border/60", active && "ring-brand/40")}>
-                {/* Her simge KENDİ uygulamasının temasını taşır (CBOT'ta tema değişince Trade'inki oynamaz). */}
+                { }
                 <TyroLogo
                   size={22}
                   className="size-[1.375rem]"
@@ -108,7 +101,6 @@ export function AppSwitcher({ app, className }) {
               <span className={cn("grid min-w-0 flex-1 gap-0.5 leading-tight", locked && "text-muted-foreground")}>
                 {(() => {
                   const Wordmark = WORDMARK[item.id]
-                  // Renkler simgeyle aynı: uygulamanın KENDİ paleti (bulunulan uygulamanınki değil).
                   return (
                     <span
                       className={cn("flex h-[0.9375rem] items-center", locked && "opacity-60")}

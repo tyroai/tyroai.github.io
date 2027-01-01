@@ -1,23 +1,18 @@
 import { dirOf } from "@/cbot/lib/headline"
 import { formatDate } from "@/freight/lib/format"
 import { stateRow } from "./cropData"
+import { categorySum } from "./season"
 
-/**
- * Tablo kurucuları: ekrandaki tablo ile PNG'ye çizilen tablo AYNI nesneden çıkar, rakam iki kez
- * hesaplanmaz. Hücreler biçimli metindir; eksik değer `fmt.pct`/`fmt.pts` içinde "—" olur.
- * `columns[i].sub` yalnız ekranda başlığın altına küçük yazılır. `term` (sütun başlığı ya da
- * satırın ilk hücresi) ekranda terim ipucu olur; PNG'ye girmez.
- */
 
 const text = (label, align, term) => (term ? { label, align, term } : { label, align })
 
-/**
- * ABD geneli karşılaştırma şeridi: bu hafta büyük rakam; geçen hafta, geçen yıl ve 5 yıl ortalamasından
- * puan farkı büyük rakam, karşılaştırılan değer altında. Eksik değer "—" ve "yayınlanmadı" olur, 0 yazılmaz.
- */
-export function compareItems(snap, condition, fmt) {
+export const CATEGORY_KEYS = ["vp", "p", "f", "g", "e"]
+
+export function compareItems(snap, opts, fmt) {
   const { t, pct, pts } = fmt
-  const year = Number(snap.period.slice(0, 4))
+  const { condition = false, cropYear = Number(snap.period.slice(0, 4)), avg5 = null } = opts ?? {}
+  const average = condition ? avg5 : snap.average
+  const vsAverage = condition ? (avg5 == null || snap.value == null ? null : snap.value - avg5) : snap.vsAverage
   const versus = (key, label, diff, ref, caption, term) => ({
     key,
     label,
@@ -26,35 +21,86 @@ export function compareItems(snap, condition, fmt) {
     dir: dirOf(diff),
     caption: ref == null ? t(condition && key === "avg" ? "cbot.cropProgress.cmp.noAverage" : "cbot.cropProgress.cmp.missing") : caption,
   })
+  const range = { from: cropYear - 5, to: cropYear - 1, v: pct(average == null ? null : Math.round(average)) }
   return [
     {
       key: "now",
       main: true,
       label: t("cbot.cropProgress.col.thisWeek"),
       value: pct(snap.value),
-      caption: t("cbot.cropProgress.tip.week", { date: formatDate(snap.period) }),
+      caption: fmt.week(snap.period, snap.released),
     },
     versus("prev", t("cbot.cropProgress.cmp.vsLastWeek"), snap.vsPrevious, snap.previous, t("cbot.cropProgress.cmp.lastWeek", { v: pct(snap.previous) })),
-    versus("year", t("cbot.cropProgress.cmp.vsLastYear"), snap.vsLastYear, snap.lastYear, t("cbot.cropProgress.cmp.lastYear", { year: year - 1, v: pct(snap.lastYear) })),
+    versus(
+      "year",
+      t("cbot.cropProgress.cmp.vsLastYear"),
+      snap.vsLastYear,
+      snap.lastYear,
+      t("cbot.cropProgress.cmp.lastYear", { year: fmt.cropYear(cropYear - 1), v: pct(snap.lastYear) }),
+    ),
     versus(
       "avg",
       t("cbot.cropProgress.cmp.vsAverage"),
-      snap.vsAverage,
-      snap.average,
-      t("cbot.cropProgress.cmp.average", { from: year - 5, to: year - 1, v: pct(snap.average) }),
+      vsAverage == null ? null : Math.round(vsAverage),
+      average,
+      t(condition ? "cbot.cropProgress.cmp.averageCalc" : "cbot.cropProgress.cmp.average", range),
       "cropAverage",
     ),
   ]
 }
 
-/** Haftalık mevsim tablosu, en yeni hafta üstte. */
+export function historyItems(stats, value, fmt) {
+  const { t, pct, pts } = fmt
+  if (!stats?.n) return []
+  const diff = value == null ? null : Math.round(value - stats.avg)
+  return [
+    {
+      key: "avg",
+      label: t("cbot.cropProgress.hist.vsAvg", { n: stats.n }),
+      value: diff == null ? "—" : pts(diff),
+      dir: dirOf(diff),
+      caption: t("cbot.cropProgress.hist.avg", { v: pct(Math.round(stats.avg)) }),
+    },
+    { key: "min", main: true, label: t("cbot.cropProgress.hist.min"), value: pct(stats.min.value), caption: fmt.cropYear(stats.min.year) },
+    { key: "max", main: true, label: t("cbot.cropProgress.hist.max"), value: pct(stats.max.value), caption: fmt.cropYear(stats.max.year) },
+  ]
+}
+
+export function historyHead(stats, t) {
+  if (!stats?.n) return t("cbot.cropProgress.hist.none")
+  const vars = { n: stats.n, from: stats.from, to: stats.to, span: stats.span }
+  return t(stats.n < stats.span ? "cbot.cropProgress.hist.headShort" : "cbot.cropProgress.hist.head", vars)
+}
+
+export function conditionTable(dist, snap, fmt) {
+  const { t, pct } = fmt
+  const cols = [dist.now, dist.previous, dist.lastYear]
+  const rows = CATEGORY_KEYS.map((k, i) => ({ key: k, cells: [t(`cbot.cropProgress.cat.${k}`), ...cols.map((c) => pct(c?.[i]))] }))
+  rows.push({ key: "total", cells: [t("cbot.cropProgress.condition.total"), ...cols.map((c) => pct(categorySum(c)))] })
+  rows.push({
+    key: "ge",
+    bold: true,
+    term: "cropGoodExcellent",
+    cells: [t("cbot.cropProgress.row.goodExcellent"), pct(snap.value), pct(snap.previous), pct(snap.lastYear)],
+  })
+  return {
+    columns: [
+      text(t("cbot.cropProgress.condition.rating"), "left"),
+      text(t("cbot.cropProgress.col.thisWeek"), "right"),
+      text(t("cbot.cropProgress.col.lastWeek"), "right"),
+      text(t("cbot.cropProgress.col.lastYear"), "right"),
+    ],
+    rows,
+  }
+}
+
 export function seasonTable(rows, year, fmt) {
   const { t, pct } = fmt
   return {
     columns: [
       text(t("cbot.cropProgress.col.weekEnding"), "left", "cropWeekEnding"),
-      text(String(year), "right"),
-      text(String(year - 1), "right"),
+      text(fmt.cropYear(year), "right", "cropYear"),
+      text(fmt.cropYear(year - 1), "right"),
       text(t("cbot.cropProgress.legend.average", { from: year - 5, to: year - 1 }), "right", "cropAverage"),
     ],
     rows: rows
@@ -64,9 +110,7 @@ export function seasonTable(rows, year, fmt) {
   }
 }
 
-const CATEGORY_KEYS = ["vp", "p", "f", "g", "e"]
 
-/** Son raporun eyalet tablosu: ulusal satır üstte, eyaletler raporun sırasıyla. */
 export function stateTable(table, fmt) {
   const { t, pct } = fmt
   const condition = table.stage === "condition"
@@ -101,7 +145,6 @@ export function stateTable(table, fmt) {
   return { columns, rows }
 }
 
-/** PNG tablosu: başlık altı yazıları etikete katılır. */
 export function pngTable(built) {
   return {
     columns: built.columns.map((c) => ({ label: c.sub ? `${c.label} ${c.sub}` : c.label, align: c.align })),
@@ -109,7 +152,6 @@ export function pngTable(built) {
   }
 }
 
-/** PNG altındaki kaynak satırı; tabloda "—" varsa ne demek olduğu da yazılır (resim tek başına okunur). */
 export function pngSource(built, source, t) {
   const dash = built.rows.some((r) => r.cells.includes("—"))
   return dash ? `${source} · ${t("cbot.cropProgress.png.missing")}` : source

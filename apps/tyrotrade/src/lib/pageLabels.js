@@ -1,15 +1,3 @@
-/**
- * Rota kimliği → sayfa adının metin anahtarı.
- *
- * `Header.jsx`'in içindeydi; iki tüketici olunca kendi dosyasına çıktı
- * (`DashboardLayout` da rota değişimini ekran okuyucuya duyururken aynı adı
- * söylemek zorunda). Kopyalamak, birinin güncellenip ötekinin sessizce eski
- * adı basması demekti — üstelik bir bileşen dosyasından sabit ihraç etmek
- * fast refresh'i de bozuyor (`react-refresh/only-export-components`).
- *
- * ⚠️ Yeni sayfa eklerken güncellenecek yerlerden BİRİ burasıdır (bkz.
- * CLAUDE.md'deki liste); eskiden `Header.jsx` diye geçiyordu.
- */
 import { CBOT_PAGES } from "@/cbot/routes"
 import { NONAGRO_PAGES } from "@/nonagro/routes"
 

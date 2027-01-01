@@ -1,22 +1,9 @@
 import { FRAME_CSP } from "@/lib/mailFrame"
 
-/**
- * OneNote okuyucusunun çerçeve belgesi — Apple Notlar / Mail okuma yüzeyi: sistem yazısı,
- * ~68 karakterlik satır, ferah paragraf ve başlık payı, yuvarlak köşeli görsel, ince çizgili
- * tablo. Postanın çerçevesinden (`lib/mailFrame`) ayrı: posta kendi tasarımını beyaz kâğıtta
- * taşır, not ise uygulamanın temasında okunur (koyu temada koyu).
- *
- * Güvenlik aynı: `FRAME_CSP` (görsel yalnız `data:`, betik yok), bağlantılar yeni sekmede.
- * Zemin SAYDAM: bölmenin kart rengi görünür. Bunun için çerçevenin `color-scheme`i dış
- * sayfadakiyle aynı olmalı (`onenoteReader.css` › `.on-reader-frame`), yoksa tarayıcı
- * opak zemin boyar.
- */
 
 export interface FrameOptions {
-  /** Dipnot (çağıran çevirir; çerçeveye `useLocale` ulaşmaz). */
   note?: string
   dark?: boolean
-  /** Bağlantı ve işaret rengi: paletin `brand-ink`i (çözülmüş renk). */
   link?: string | null
 }
 
@@ -41,7 +28,6 @@ const INK = {
   },
 }
 
-/** Dışarıdan gelen renk yalnız renk sözdizimiyse kullanılır (CSS'e sızma yok). */
 const safeColor = (value: string | null | undefined): string | null =>
   value &&
   /^(#[0-9a-f]{3,8}|(rgba?|hsla?|oklch|oklab|color)\([0-9a-z.,%/\s-]+\))$/i.test(value.trim())

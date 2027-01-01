@@ -3,51 +3,18 @@ import { useMsal } from "@azure/msal-react"
 import { isMsalConfigured } from "@/lib/msal"
 import { graphGet, STATUS } from "@/lib/graph"
 
-/**
- * Kullanıcının KENDİ dizin kaydı — görev, departman, ofis, telefon, mail.
- *
- * MSAL id-token'ı yalnızca ad ve UPN taşır (bkz. `useMe`); "Profilim"
- * sayfasının gösterdiği geri kalan her şey Graph'ın `/me` kaydından geliyor.
- *
- * ── ÜÇ KURAL ───────────────────────────────────────────────────────────
- *
- * **Sessiz ya da hiç.** Kapsam `User.Read` ve token `acquireTokenSilent`
- * ile alınıyor (`graphGet`); reddedilirse hook boş döner ve sayfa o
- * satırları hiç çizmez. `User.Read` giriş isteğinde zaten var — fotoğrafı
- * çeken `useMe` aynı kapsamı kullanıyor, yani bu hook yeni bir onay
- * penceresi açmıyor.
- *
- * **"Soramadım" ≠ "veri yok".** Durum dışarı veriliyor: alan boş olduğu
- * için gizlenen bir satır ile izin alınamadığı için gizlenen satır aynı
- * görünmesin. Sayfa bugün ikisinde de sessiz kalıyor ama karar sayfanın,
- * hook'un değil.
- *
- * **Kendi verisi, ama yine PII.** Kayıt bellekte, hesap kimliği başına
- * saklanıyor; aynı tarayıcıda başka biri giriş yaptığında miras almasın
- * diye çıkışta siliniyor (`clearMyProfileCache`, msal.js LOGOUT_SUCCESS).
- * localStorage'a YAZILMIYOR: fotoğrafın aksine (o bir kez indirilip
- * saklanmaya değer, yüz kilobayt), bunlar tek bir küçük istek.
- */
 
-// homeAccountId -> { status, details }
 const cache = new Map()
 const inflight = new Map()
 
-// homeAccountId -> yöneticinin adı ("" = atanmamış ya da sorulamadı)
 const managerCache = new Map()
 
-/** Çıkışta çağrılır (msal.js LOGOUT_SUCCESS). */
 export function clearMyProfileCache() {
   cache.clear()
   inflight.clear()
   managerCache.clear()
 }
 
-/**
- * Kişinin Entra'daki yöneticisinin adı (Profilim → Hesap'ın "Yönetici" satırı). Kapsam
- * `User.Read.All` (yönetici zincirini okuyan `useIsUnderManager`ın onaylı izni), yalnız
- * sessizce; yönetici atanmamışsa (404) ya da izin yoksa boş döner ve satır hiç çizilmez.
- */
 export function useMyManagerName() {
   const { instance, accounts } = useMsal()
   const account = accounts[0] ?? instance.getActiveAccount() ?? null
@@ -95,16 +62,10 @@ function toDetails(data) {
     officeLocation: data.officeLocation || "",
     mail: data.mail || "",
     upn: data.userPrincipalName || "",
-    // Cep varsa cep, yoksa ilk iş telefonu — sayfada tek satır var ve iki
-    // numarayı üst üste basmak bir profil kartını rehbere çevirir.
     phone: data.mobilePhone || data.businessPhones?.[0] || "",
   }
 }
 
-/**
- * @returns {{status: string, details: null | {displayName: string, jobTitle: string,
- *   department: string, officeLocation: string, mail: string, upn: string, phone: string}}}
- */
 export function useMyProfileDetails() {
   const { instance, accounts } = useMsal()
   const account = accounts[0] ?? instance.getActiveAccount() ?? null
@@ -114,7 +75,6 @@ export function useMyProfileDetails() {
 
   useEffect(() => {
     if (!isMsalConfigured || !account || !key) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect
       setState(EMPTY)
       return
     }
@@ -124,7 +84,6 @@ export function useMyProfileDetails() {
       return
     }
     let cancelled = false
-    // Aynı hesap için iki bileşen aynı anda mount olursa tek istek atılsın.
     let promise = inflight.get(key)
     if (!promise) {
       promise = graphGet(instance, account, {
@@ -146,7 +105,6 @@ export function useMyProfileDetails() {
         if (!cancelled) setState(next)
       })
       .catch(() => {
-        // `graphGet` reddetmez; buraya ancak beklenmeyen bir şey düşer.
         inflight.delete(key)
         if (!cancelled) setState({ status: STATUS.error, details: null })
       })

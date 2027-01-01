@@ -3,13 +3,14 @@ import AnchorIcon from "@hugeicons/core-free-icons/AnchorIcon";
 import ContainerIcon from "@hugeicons/core-free-icons/ContainerIcon";
 import Route01Icon from "@hugeicons/core-free-icons/Route01Icon";
 import { MirrorFreshness } from "@/freight/components/common/MirrorFreshness";
+import { VesselSourceToggle } from "@/freight/components/projects/VesselSourceToggle";
+import { useExposureSource } from "@/freight/data/exposureSource";
 import { PipelineCountTooltip } from "@/freight/components/dashboard/PipelineCountTooltip";
 import { PnlPresentationButton } from "@/freight/components/dashboard/PnlPresentationButton";
 import type { EmOverviewModel } from "@/freight/hooks/useEmOverview";
 import { PeriodPicker } from "./PeriodPicker";
 import { useEoLocale as useLocale } from "./strings";
 
-/** Dönem ve sefer durumu cümlesi; sayılar E.M Bakış'taki balonlarla açılır. */
 export function Summary({ vm }: { vm: EmOverviewModel }) {
   const { t, locale } = useLocale();
   const { periodScope, totalProjects, inTransit, loading, atDischarge, pipelineLists } = vm;
@@ -35,10 +36,6 @@ export function Summary({ vm }: { vm: EmOverviewModel }) {
   );
 }
 
-/**
- * Durum şeridi (Widget görünümünün karşılaması): projelerin aşaması bir şerit ve dört rakamla. Her
- * rakamın sağında aşamanın noktası ve adı durur; aşama rakamları E.M Bakış'taki proje balonunu açar.
- */
 export function Stages({ vm }: { vm: EmOverviewModel }) {
   const { t, locale } = useLocale();
   const { totalProjects, inTransit, loading, atDischarge, pipelineLists } = vm;
@@ -82,16 +79,12 @@ export function Stages({ vm }: { vm: EmOverviewModel }) {
   );
 }
 
-/**
- * Tazelik, dönem ve sunum: üçü aynı ölçüde hap (`.eo-ctl`). Tazelik ve sunum E.M Bakış'ın kendi
- * bileşenleridir, yalnız kabukları bu sayfanın düğme dilini giyer.
- */
 export function Controls({ vm }: { vm: EmOverviewModel }) {
-  // Telefonda tazelik yalnız "Yenile" düğmesi (damga ipucunda ve düğmenin adında), sunum adıyla yazar:
-  // ikon tek başına ne işe yaradığını söylemiyordu. Çok dar ekranda Yenile ikona iner, satır sarmaz.
   const isMobile = useIsMobile();
+  const exposureSource = useExposureSource();
   return (
     <div className="eo-ctl">
+      <VesselSourceToggle variant="classic" source={exposureSource} prefix="ov.source" />
       <MirrorFreshness
         buttonOnly={isMobile}
         onAlsoRefresh={vm.handleRealizedRefresh}

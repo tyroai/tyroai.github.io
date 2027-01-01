@@ -9,13 +9,8 @@ import { dayY, usd, usdM, usePct, useVoyageName } from "../fmt";
 import type { Voyage } from "../model";
 import { useEvoLocale } from "../strings";
 import { EvoSheet, FoldRow, RecLine, SecHead, ShareBar } from "./EvoSheet";
+import { downloadXlsx, excelFileName, expenseSheets } from "./moneyExcel";
 
-/**
- * Gider dökümü: gerçekleşen kalemler (masraf koduna göre gruplu, basınca fişleri) ve tahmini kalemler
- * (birim × ton). İki taraf kod kod eşleştirilmez: tahmini ve gerçekleşen çoğu zaman farklı kodla
- * yazılır (ör. ihracat ve ithalat navlunu); kodu öteki tarafta da geçen kalem işaretlenir. Kalemler
- * Sefer Takibi'ndeki çekmeceyle aynı kancadan (`useExpenseComparison`), toplamlar kartla aynı.
- */
 export function ExpenseSheet({ v, open, onOpenChange }: { v: Voyage; open: boolean; onOpenChange: (open: boolean) => void }) {
   const { t } = useEvoLocale();
   const pct = usePct();
@@ -30,7 +25,6 @@ export function ExpenseSheet({ v, open, onOpenChange }: { v: Voyage; open: boole
   const realMax = Math.max(1, ...realizedItems.map((r) => Math.abs(r.totalUsd)));
   const estMax = Math.max(1, ...estimateItems.map((e) => Math.abs(e.totalUsd)));
   const top = realizedItems[0];
-  // Pay, gider yönündeki kalemlerin toplamına göre: iadeler (eksi) toplamı daraltıp payı şişirmesin.
   const gross = realizedItems.reduce((sum, r) => sum + Math.max(0, r.totalUsd), 0);
   const signed = (x: number) => `${x > 0 ? "+" : x < 0 ? "−" : ""}${usdM(Math.abs(x))}`;
   const money = (x: number) => `${x < 0 ? "−" : ""}${usdM(Math.abs(x))}`;
@@ -55,6 +49,7 @@ export function ExpenseSheet({ v, open, onOpenChange }: { v: Voyage; open: boole
         { label: t("evo.xs.records"), value: String(realLines.length) },
       ]}
       note={note}
+      onExcel={() => downloadXlsx(excelFileName(t("evo.xs.title"), name(v), v.no), expenseSheets(t, realizedItems, estimateItems))}
     >
       {(menu) => (
         <>
@@ -73,7 +68,6 @@ export function ExpenseSheet({ v, open, onOpenChange }: { v: Voyage; open: boole
                 <RecLine
                   key={`${rec.expenseNum}-${i}`}
                   ident={rec.expenseNum || undefined}
-                  // Açıklama kalemin adını tekrar ediyorsa yazılmaz: satırda yalnız yeni bilgi kalır.
                   name={rec.description && rec.description.toLocaleUpperCase("tr") !== it.name.toLocaleUpperCase("tr") ? rec.description : undefined}
                   sub={[rec.transDate ? dayY(rec.transDate) : "", rec.currency !== "USD" ? formatCurrency(rec.nativeAmount, rec.currency) : ""].filter(Boolean).join(" · ")}
                   value={`${rec.usd < 0 ? "−" : ""}${usd(Math.abs(rec.usd))}`}

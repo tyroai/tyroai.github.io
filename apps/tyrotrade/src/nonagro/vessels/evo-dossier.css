@@ -1,4 +1,4 @@
-/* tyroEnergy Vessel Ops · sefer dosyası: kahraman, rota, kilometre taşları, göstergeler, dikkat
+/* tyro Energy Vessel Ops · sefer dosyası: kahraman, rota, kilometre taşları, göstergeler, dikkat
    satırları ve dört sekme. Çalışma alanı panelinde, harita kartında ve çekmecede aynı bileşen;
    dar yerde (`data-compact` ya da dar kap) göstergeler 2 × 2'ye, kilometre taşı adları üçe iner. */
 
@@ -147,6 +147,8 @@
   .evo-p-sub { font-size: 0.75rem; overflow: hidden; }
   /* Dar alanda her parça üç noktayla kısalabilir; yazı düğmenin altına girmez, ortadan kesilmez. */
   .evo-p-sub > * { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  /* ERP durumu dar başlığa sığmaz: Taraflar sekmesinde ve listenin satırında yazar. */
+  .evo-p-sub [data-erp] { display: none; }
   .evo-p-head .evo-btn, .evo-p-head .evo-x { width: 2.5rem; height: 2.5rem; padding: 0; border: 0; border-radius: 999px; background: var(--evo-fill); display: grid; place-items: center; }
   .evo-route-stats { grid-template-columns: minmax(0, 1fr) auto; row-gap: 0.25rem; }
   .evo-route-stats > span:last-child { grid-column: 1 / -1; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -162,4 +164,7 @@
   .evo-sheet .evo-sheet-body { padding: 0 1.25rem 2.5rem; }
   .evo-sheet .evo-p-head { margin: 0 -1.25rem; padding: 0.875rem 1.25rem 0.75rem; }
 }
-.evo-mp-card .evo-p-head { margin: -1.125rem -1.125rem 0; padding: 1rem 1.125rem 0.75rem; }
+/* Harita kartı kendi içinde kayar ve 1.125rem iç dolgusu var: yapışkan başlık `top: 0` ile dolgunun ALTINA
+   yapışıyordu ve kartın üst kenarıyla başlık arasındaki 18 px'lik şeritten kayan içerik görünüyordu
+   (sahada). Dolgu kadar yukarı yapışır. */
+.evo-mp-card .evo-p-head { top: -1.125rem; margin: -1.125rem -1.125rem 0; padding: 1rem 1.125rem 0.75rem; }

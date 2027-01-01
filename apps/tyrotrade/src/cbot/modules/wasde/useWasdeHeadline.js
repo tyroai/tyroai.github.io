@@ -11,8 +11,6 @@ import { useWasdeFormat } from "./format"
 import { figureOf } from "./headline"
 import { indexFile } from "./model"
 
-// Bilançonun üç ayağı: arz (üretim), talep (toplam kullanım), kalan (sezon sonu stoku; ana gösterge).
-// Bir ayak kaynakta yoksa (ör. şeker) sıradaki yedek kalem üçe tamamlar.
 const CORE = [
   { id: "production", metric: "production", labelKey: "cbot.wasde.headline.production" },
   { id: "use", metric: "useTotal", labelKey: "cbot.wasde.headline.use" },
@@ -25,7 +23,6 @@ const BACKUP = [
 ]
 const MIN_ITEMS = 3
 
-/** Dashboard için WASDE özeti: ABD üretimi, kullanımı ve sonuç stoku; önceki yayına göre değişim ve son yılların çizgisi. */
 export function useWasdeHeadline(product) {
   const { t } = useLocale()
   const fmt = useWasdeFormat()
@@ -44,7 +41,6 @@ export function useWasdeHeadline(product) {
         id: spec.id,
         primary: Boolean(spec.primary),
         label: t(spec.labelKey, { year: figure.period }),
-        // Karta tıklayınca WASDE grafiği bu kalemi seçer (`WasdeView` ?metric= okur).
         link: `metric=${spec.metric}`,
         value,
         unit,
@@ -62,7 +58,6 @@ export function useWasdeHeadline(product) {
           : {}),
       }
       if (spec.primary) {
-        // Kalın parçalar tek yer tutucudan çıkar (`amount`, `delta`); tooltip o metne göre aranır.
         const amount = `${value} ${unit}`
         const n = absText(figure.change, figure.decimals)
         const delta = n === null ? "" : `${n} ${unit}`
@@ -72,7 +67,6 @@ export function useWasdeHeadline(product) {
           amount,
           delta,
         })
-        // Stokun %1'inden küçük değişim yorumda "değişmedi" sayılır.
         if (hasChange && figure.value) item.read = t(`cbot.read.wasde.${readDir((figure.change / Math.abs(figure.value)) * 100, 1)}`)
         const show = (v) => (v === null || v === undefined ? null : `${fmt.num(v, figure.decimals)} ${unit}`)
         const nowRow = { label: t("cbot.tip.wasde.now", { date: formatDate(figure.date) }), value: show(figure.value) }

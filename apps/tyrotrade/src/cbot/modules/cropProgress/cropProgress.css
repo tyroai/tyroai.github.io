@@ -38,6 +38,14 @@
 .cbot-compare-fig[data-main] { color: var(--l-1); letter-spacing: -0.022em; }
 .cbot-compare-cap { color: var(--l-2); font-size: 0.8125rem; line-height: 1.25rem; text-wrap: pretty; }
 
+/* Geçmiş sezonlar şeridi: başlık (kaç sezon) + karşılaştırma şeridiyle aynı düzen. */
+.cbot-crop-hist { display: grid; gap: var(--s2); }
+.cbot-crop-histhead { margin: 0; color: var(--l-2); text-wrap: pretty; }
+
+/* Kondisyon çubukları: genişliğe göre ölçeklenir, ama okunur yazı boyunda kalsın diye fazla büyümez. */
+.cbot-crop-barbox { max-width: 48rem; }
+.cbot-crop-bars { display: block; width: 100%; height: auto; }
+
 /* Harita: okuma çubuğu ile harita aynı ortalanmış sütunda durur; çubuğun yüksekliği sabit, böylece
    metin uzayınca harita fare altından kaymaz. */
 .cbot-crop-readout, .cbot-crop-map { width: 100%; max-width: 56rem; margin-inline: auto; }

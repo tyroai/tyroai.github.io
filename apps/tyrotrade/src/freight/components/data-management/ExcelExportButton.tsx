@@ -10,25 +10,10 @@ import {
 } from "@/freight/lib/export/excelExport";
 import { useLocale } from "@/hooks/useLocale";
 
-/** Excel'in marka yeşili — tema accent'inden bilinçli olarak bağımsız:
- *  buton "bu bir Excel indirmesi" diye okunmalı (TONE_* sabitleri gibi
- *  semantik, tema-bağımsız bir ton).
- *  Bu yüzden --brand-* değil --success: palet değişse de "başarı/indirme"
- *  anlamı korunur, dark mode'da ise token kendi karşılığına döner. */
 const EXCEL_GRADIENT =
   "linear-gradient(135deg, color-mix(in oklab, var(--success) 72%, white) 0%, var(--success) 55%, color-mix(in oklab, var(--success) 62%, black) 100%)";
 const EXCEL_RING = "color-mix(in oklab, var(--success) 50%, transparent)";
 
-/**
- * "Excel" — Veri Yönetimi araç çubuğunda Güncelle'nin yanındaki indirme
- * butonu. Tıklanınca `sheets()` ile o anki master-cache satırları
- * toplanır ve çok sayfalı bir .xlsx olarak indirilir (Güncelle ile dolan
- * sekmeler; ilk sayfa Projeler — sıra çağıranın verdiği dizidir).
- *
- * `sheets` bir FONKSİYON: satırlar tıklama ANINDA okunur, böylece buton
- * mount edildikten sonra gelen bir Güncelle'nin taze verisi indirilir.
- * SheetJS lazy yüklenir (~400 KB) — basmayan kullanıcı bedelini ödemez.
- */
 export function ExcelExportButton({
   sheets,
   fileNameBase = "tyrotrade-veri-yonetimi",
@@ -38,12 +23,6 @@ export function ExcelExportButton({
   sheets: () => ExcelSheetSpec[];
   fileNameBase?: string;
   className?: string;
-  /**
-   * "brand" — Veri Yönetimi'ndeki yeşil gradyanlı hap (mevcut görünüm).
-   * "quiet" — Sabit Giderler'in sessiz hap ailesi: gradyan yok, Excel
-   * kimliğini yalnızca İKONUN yeşili taşır (küçük renkli işaret kimliği
-   * taşır, düğmenin kendisi değil).
-   */
   variant?: "brand" | "quiet";
 }) {
   const { t } = useLocale();
@@ -63,7 +42,6 @@ export function ExcelExportButton({
         );
       }
     } catch (err) {
-      // eslint-disable-next-line no-console
       console.warn("[ExcelExportButton] export failed:", err);
       toast.error(t("dm.excel.fail.toast"));
     } finally {
@@ -97,10 +75,8 @@ export function ExcelExportButton({
             className="text-[var(--success)]"
           />
         )}
-        {/* Etiket dar ekranda düşer, ikon kalır: bu düğme araç çubuğunda
-            beş kontrolden biri ve telefonda etiketleri toplamı satırı iki
-            kata çıkarıyordu. İşlev yerinde, yalnızca adı gizli — `title`
-            ve `aria-label` onu taşımaya devam ediyor. */}
+        {
+}
         <span className="hidden sm:inline">
           {busy ? t("dm.excel.preparing") : t("dm.excel.label")}
         </span>

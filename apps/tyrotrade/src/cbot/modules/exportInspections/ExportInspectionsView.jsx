@@ -7,7 +7,6 @@ import { inspectionDest, inspectionRows, nationalFigures } from "./inspectionsLo
 import { DestinationCard } from "./DestinationCard"
 import { NationalCard } from "./NationalCard"
 
-/** Export Inspections sayfası ve Ürün Sayfası kartı: ulusal haftalık yükleme ve hedef ülke sıralaması (MT). */
 export function ExportInspectionsView({ product }) {
   const { t } = useLocale()
   const inspections = useCbotData("export-inspections")
@@ -25,7 +24,6 @@ export function ExportInspectionsView({ product }) {
     <>
       <NationalCard
         rows={rows}
-        my={figures.my}
         product={product}
         productName={productName}
         stale={entry?.status === "error"}

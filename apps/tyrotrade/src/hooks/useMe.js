@@ -12,13 +12,6 @@ function initialsFromName(name) {
     .join("")
 }
 
-// Microsoft Graph profile-photo cache key (per MSAL account id).
-//
-// Two stored states:
-//   - data URL string  → user has a photo, render it directly
-//   - "none"           → confirmed no photo (e.g. 404 from Graph), don't
-//                        keep retrying every mount
-// Anything else (missing key) means we haven't tried yet.
 function photoCacheKey(account) {
   return `tyrotrade-photo-${account?.homeAccountId ?? "unknown"}`
 }
@@ -36,7 +29,6 @@ function writeCachedPhoto(account, value) {
   try {
     window.localStorage.setItem(photoCacheKey(account), value ?? "none")
   } catch {
-    // Quota errors are non-fatal — just skip the cache write.
   }
 }
 
@@ -49,8 +41,6 @@ async function fetchGraphPhoto(account, instance) {
   const res = await fetch("https://graph.microsoft.com/v1.0/me/photo/$value", {
     headers: { Authorization: `Bearer ${tokenResp.accessToken}` },
   })
-  // 404 = the user just doesn't have a profile photo set. Treat as "no
-  // photo" rather than an error so the fallback PastelOrb sticks.
   if (!res.ok) return null
   const blob = await res.blob()
   return new Promise((resolve, reject) => {
@@ -61,37 +51,21 @@ async function fetchGraphPhoto(account, instance) {
   })
 }
 
-/**
- * Returns the currently signed-in user in a shape matching `currentUser`:
- *   { name, fullName, initials, email, title, photoUrl }
- *
- * When MSAL is configured and a session is active, values come from the active
- * MSAL account claims and (if available) the Microsoft Graph profile photo.
- * Otherwise it falls back to the mock currentUser so the UI keeps working in
- * preview / no-auth mode. `photoUrl` is null when the user has no photo or
- * MSAL isn't configured.
- */
 export function useMe() {
   const { accounts, instance } = useMsal()
   const account = accounts[0]
 
-  // photoUrl is async: synchronous read from localStorage on first render
-  // gives an instant cached photo; the effect below refreshes from Graph if
-  // we've never tried (i.e. cache miss). `undefined` = haven't tried,
-  // `null` = confirmed no photo, string = data URL.
   const [photoUrl, setPhotoUrl] = useState(() =>
     isMsalConfigured && account ? readCachedPhoto(account) ?? null : null,
   )
 
   useEffect(() => {
     if (!isMsalConfigured || !account) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect
       setPhotoUrl(null)
       return
     }
     const cached = readCachedPhoto(account)
     if (cached !== undefined) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect
       setPhotoUrl(cached)
       return
     }
@@ -103,8 +77,6 @@ export function useMe() {
         setPhotoUrl(dataUrl)
       })
       .catch(() => {
-        // Network / token errors — leave photoUrl null but don't poison the
-        // cache (the next mount will retry).
         if (!cancelled) setPhotoUrl(null)
       })
     return () => {

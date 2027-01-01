@@ -1,22 +1,12 @@
-/**
- * tyroEnergy Overview'un saf mantığı: üç sefer listesini gemiye göre birleştirme ve ekrandaki
- * rakamlardan kural tabanlı bulgular. Yeni rakam HESAPLAMAZ; kancaların verdiği toplamları
- * karşılaştırır. Bulgular bir dil modeli çıktısı değildir: aynı veri aynı bulguyu üretir.
- */
 
 export interface VoyageAmount {
   projectNo: string;
-  /** Gemi adı; yoksa boş. */
   label: string;
   usd: number;
-  /** Ödeme bekleyenlerde evrak tarihinden bu yana geçen gün. */
   days?: number | null;
-  /** Demurajda fiş satırı sayısı ve son fişin tarihi (ISO). */
   lines?: number;
   date?: string | null;
-  /** Detention'da (ve tahmini tutar taşıyan demuraj satırında) tutarın faturalanmış kısmı. */
   billedUsd?: number;
-  /** Demurajda gemi planı notundan gelen, henüz faturalanmamış tutar. */
   estimatedUsd?: number;
 }
 
@@ -30,7 +20,6 @@ export interface VesselExposure {
   days: number | null;
 }
 
-/** Demuraj, detention ve ödeme bekleyen listelerini sefer bazında tek satıra toplar; en büyük önce. */
 export function buildVesselExposure(input: {
   dem: VoyageAmount[];
   det: VoyageAmount[];
@@ -65,30 +54,24 @@ type Vars = Record<string, string | number>;
 export interface Insight {
   id: "payTop" | "gap" | "ytd" | "concentration" | "detRatio" | "loss" | "month" | "drivers" | "remaining";
   tone: InsightTone;
-  /** Tıklanınca açılan döküm. */
   target: InsightTarget;
   title: { key: string; vars: Vars };
-  /** Art arda okunan cümleler; her biri ayrı bir sözlük anahtarı. */
   body: { key: string; vars: Vars }[];
-  /** Sağdaki kısa rakam. */
   chip: string;
 }
 
 export interface InsightInput {
-  /** Gerçekleşen ve bütçe: aynı kaynaktan (E.M sunumu). Yoksa `null`. */
   budget: { realized: number; total: number; ytd: number; lastMonth: string } | null;
   forecast: number | null;
   dem: { total: number; rows: VoyageAmount[] } | null;
   det: { total: number; rows: VoyageAmount[] } | null;
   pay: { total: number; rows: VoyageAmount[] } | null;
-  /** Projelerin gerçekleşen K&Z'si; hesap kapsamı tamamlanmadıysa `null`. */
   projects: { label: string; pl: number }[] | null;
 }
 
 const pct = (part: number, whole: number) => Math.round((part / whole) * 100);
 const name = (v: { label: string; projectNo?: string }) => v.label || v.projectNo || "—";
 
-/** Kurallar önem sırasıyla; koşulu sağlamayan bulgu hiç üretilmez. */
 export function buildInsights(input: InsightInput, usd: (v: number) => string): Insight[] {
   const out: Insight[] = [];
   const { budget, forecast, dem, det, pay, projects } = input;
@@ -125,7 +108,7 @@ export function buildInsights(input: InsightInput, usd: (v: number) => string): 
     });
   }
 
-  if (budget && budget.ytd > 0) {
+  if (budget && budget.ytd !== 0) {
     const diff = budget.realized - budget.ytd;
     out.push({
       id: "ytd",
@@ -201,16 +184,12 @@ export function buildInsights(input: InsightInput, usd: (v: number) => string): 
   return out;
 }
 
-/**
- * Ay dökümünün bulgusu: ay bütçenin neresinde ve en büyük katkı hangi segmentten. Gerçekleşmesi
- * olmayan ayda tahmini söyler; ikisi de yoksa bulgu üretmez.
- */
 export function monthInsight(
   input: { month: string; budget: number; forecast: number; realized: number; top?: { name: string; usd: number } | null },
   usd: (v: number) => string
 ): Insight | null {
   const { month, budget, forecast, realized, top } = input;
-  if (realized !== 0 && budget > 0) {
+  if (realized !== 0 && budget !== 0) {
     const diff = realized - budget;
     const body: Insight["body"] = [{ key: "eo.ins.month.body", vars: { realized: usd(realized), budget: usd(budget) } }];
     if (top && top.usd > 0) body.push({ key: "eo.ins.month.top", vars: { segment: top.name, amount: usd(top.usd) } });
@@ -236,10 +215,6 @@ export function monthInsight(
   return null;
 }
 
-/**
- * Bütçe çekmecesinin bulguları: karttaki özetin (yıl başından bugüne fark) ARDINDAN gelen ayrıntı.
- * Farkı hangi ay yarattı ve yıl bütçesine ulaşmak için kalan aylarda ne gerekiyor.
- */
 export function budgetDeepInsights(
   points: { monthLabel: string; budgetPl: number | null; realizedPl: number | null }[],
   usd: (v: number) => string

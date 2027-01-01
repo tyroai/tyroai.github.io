@@ -6,27 +6,11 @@ import { PersonAvatar } from "@/components/common/PersonAvatar"
 import { useLocale } from "@/hooks/useLocale"
 import { cn } from "@/lib/utils"
 
-// Okuma kartı (gövde çerçevesi, görsel çözümü) yalnız kart açılınca iner: ilk pakete girmez.
 const MailDetailCard = lazy(() =>
   import("./MailDetailCard").then((m) => ({ default: m.MailDetailCard })),
 )
 import { stamp } from "./mailFormat"
 
-/**
- * Liste satırı + üstüne gelince açılan OKUMA BÖLMESİ (`MailDetailCard`).
- *
- * ── KONUM: KART SATIRA DEĞİL, PANELİN ÜST KENARINA HİZALANIR ───────────
- * Eski hâl `align="start"`la satırın üstüne hizalanıyor, alttaki satırlarda
- * Radix kartı görüntü alanına sığdırmak için yukarı kaydırıyordu — kart her
- * satırda başka yerden başlıyor, panelle hizası rastgele görünüyordu ve
- * sahada bir kez altı ekrandan taştı (düğmeler yarım; ölçüldü: ~33px).
- * Şimdi kart bir okuma bölmesi gibi panelin YANINDA ve ÜSTÜYLE aynı
- * hizada açılır; hangi satıra gelinirse gelinsin yeri aynı. Hesap
- * `onOpenChange`te: panel üstü − satır üstü → `alignOffset`.
- *
- * ⚠️ Kancalar satır başına (`useState`/`useRef`), o yüzden `items.map`
- * içinde inline değil ayrı bileşen — bu deponun `NavSecondaryRow` kuralı.
- */
 export function MailRow({ m, photo, panelRef, onExpand }) {
   const { t, locale } = useLocale()
   const rowRef = useRef(null)
@@ -37,11 +21,6 @@ export function MailRow({ m, photo, panelRef, onExpand }) {
         openDelay={250}
         closeDelay={150}
         onOpenChange={(next) => {
-          // Kart AÇILIRKEN ölç: satırın üstü panelin üstünden ne kadar aşağıda?
-          // Negatif `alignOffset` kartı o kadar yukarı alır → üst kenarı
-          // panelin üst kenarıyla aynı hizada başlar (okuma bölmesi). Radix
-          // aynı render'da konumlar; state burada set edildiği için ilk
-          // konum doğru, sonradan zıplama yok.
           if (next && rowRef.current && panelRef?.current) {
             setOffset(
               Math.round(
@@ -53,10 +32,8 @@ export function MailRow({ m, photo, panelRef, onExpand }) {
         }}
       >
         <HoverCardTrigger asChild>
-          {/* Satır bir DÜĞME: tıklama geniş okuma penceresini açar, Outlook
-              yolu pencerenin altında. Bedeli: orta tuş / Cmd+tık ile "yeni
-              sekmede aç" yok — gidilecek yer bir sekme değil, aynı sayfadaki
-              pencere. */}
+          {
+}
           <button
             type="button"
             ref={rowRef}
@@ -67,9 +44,8 @@ export function MailRow({ m, photo, panelRef, onExpand }) {
               !m.isRead && "bg-accent/20",
             )}
           >
-            {/* Unread carries THREE cues (dot, bold, tinted
-                row) because any one alone disappears when the
-                list is skimmed at arm's length. */}
+            {
+}
             <span
               aria-hidden="true"
               className={cn(
@@ -121,25 +97,9 @@ export function MailRow({ m, photo, panelRef, onExpand }) {
           align="start"
           alignOffset={offset}
           sideOffset={10}
-          /* ⚠️ `sticky="always"`: Radix'in varsayılan `partial` kipi
-             (`limitShift`) kartı satıra "yapışık" tutmak için kaydırmayı
-             sınırlar — okuma bölmesi bilerek satırdan ayrılıyor, sınır
-             kalkmalı. `collisionPadding`: kart görüntü alanının kenarına
-             yaslanmaz, 12px nefes. `updatePositionStrategy="always"`:
-             gövde SONRADAN geliyor (önizleme → iframe, ~+250px) ve kart
-             büyüyor; ResizeObserver bunu genelde yakalıyor ama sahada
-             ~33px'lik bir artık taşma ölçüldü (düğmeler ekranın altında
-             kaldı). Her karede yeniden konumlamak, kart açıkken birkaç
-             getBoundingClientRect — bir hover kartı için ucuz, ve "asla
-             taşmaz" güvencesi ölçüldü. */
           sticky="always"
           collisionPadding={12}
           updatePositionStrategy="always"
-          /* SABİT 21,5rem'di; geniş ekranda gereksiz dar, dar ekranda taşma
-             riski. Artık ekranın payından alıyor. Yükseklik de tavanlı ve
-             kart bir flex sütun: gövde (iframe/metin) daralır, başlık ve
-             düğme satırı hiç daralmaz — kart görüntü alanına sığmasa bile
-             "Outlook'ta aç · TYRO ile yanıtla" hep görünür. */
           className="flex max-h-[calc(100dvh-1.5rem)] w-[min(26rem,calc(100vw-3rem))] flex-col overflow-hidden p-0"
         >
           <Suspense fallback={<div className="h-40" aria-hidden="true" />}>

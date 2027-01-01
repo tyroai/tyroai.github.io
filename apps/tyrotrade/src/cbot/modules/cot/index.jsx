@@ -11,31 +11,28 @@ import { CotChart } from "./CotChart"
 import { CotControls } from "./CotControls"
 import { CotFooter } from "./CotFooter"
 import { GroupBreakdown } from "./GroupBreakdown"
+import { HistoryCard } from "./HistoryCard"
 import { CotTable } from "./CotTable"
 import { contractParts } from "./contractName"
 import { chartKey, chartSummary } from "./chartModel"
-import { DEFAULT_BASIS, DEFAULT_RANGE, buildSnapshot, chartRows, contractsFor, releasedFor, seriesFor } from "./logic"
+import { DEFAULT_RANGE, buildSnapshot, chartRows, contractsFor, releasedFor, seriesFor } from "./logic"
 import { buildTable, pngTable } from "./tableModel"
 import { BASIS_TERM, COLUMN_TERM } from "./terms"
+import { useCotBasis } from "./useCotBasis"
 import { useCotFormat } from "./useCotFormat"
 
-// Dashboard görünümle aynı girişten alır; fast refresh yalnız bu satırda gevşer.
-// eslint-disable-next-line react-refresh/only-export-components
 export { useCotHeadline } from "./useCotHeadline"
+export { CotOverview } from "./CotOverview"
 
 const SOURCE = "CFTC · Disaggregated COT"
 
-/**
- * COT pozisyon görünümü (varsayılan grafik): sözleşme + rapor tabanı seçilir; grafik dört yatırımcı
- * grubunun net pozisyonunu zaman içinde, tablo son haftayı karşılaştırmalı gösterir.
- */
 export function CotView({ product }) {
   const { t } = useLocale()
   const fmt = useCotFormat()
   const cot = useCbotData("cot")
   const manifest = useCbotData("manifest")
-  const [view, setView] = useState("chart")
-  const [basis, setBasis] = useState(DEFAULT_BASIS)
+  const [view, setView] = useState("table")
+  const [basis, setBasis] = useCotBasis()
   const [range, setRange] = useState(DEFAULT_RANGE)
   const [picked, setPicked] = useState(null)
   const holderRef = useRef(null)
@@ -64,7 +61,7 @@ export function CotView({ product }) {
 
   return (
     <>
-      <GroupBreakdown snapshot={snapshot} fmt={fmt} />
+      <GroupBreakdown snapshot={snapshot} fmt={fmt} basisName={basisName} />
       <Card
         title={
           chartMode ? (
@@ -135,6 +132,7 @@ export function CotView({ product }) {
           <CotTable model={model} label={t("cbot.cot.tableTitle")} />
         )}
       </Card>
+      <HistoryCard series={series} basis={basis} scope={scope} name={`cot-${product}-${contract.code}-${basis}`} />
     </>
   )
 }

@@ -15,11 +15,6 @@ import { useLocale } from "@/hooks/useLocale";
 import { BUDGET_COLUMNS } from "@/freight/lib/dataverse/columnOrder";
 import { getNumberLocale } from "@/lib/numberLocale";
 
-/**
- * Projeler sayfasının (`DataManagementPage`) parçaları: Bütçe kümesinin paneli, önbellek şeridi
- * ve arama kutusu. Eski ve yeni tasarım aynı parçaları kullanır.
- */
-/* ─────────── Sub-views ─────────── */
 
 export function BudgetsMaster({
   query,
@@ -29,9 +24,6 @@ export function BudgetsMaster({
   selectedProjId,
   onClearFilter,
 }: {
-  /** Shape-compatible subset of the segment-budget on-demand hook
-   *  (`useSegmentBudget`) — only the fields the cache banner reads.
-   *  Loosely typed so a future hook refactor doesn't ripple here. */
   query: {
     rows: Record<string, unknown>[];
     isFetching: boolean;
@@ -39,20 +31,16 @@ export function BudgetsMaster({
     error: string | null;
     totalCount?: number;
   };
-  /** Already-filtered rows from page (matches the tab-badge count). */
   filteredRows: Record<string, unknown>[];
-  /** Selected project's segment — non-empty when filter is active. */
   filterSegment: string | null;
   selectedProjectName?: string | null;
   selectedProjId: string | null;
   onClearFilter: () => void;
 }) {
   const { t } = useLocale();
-  // Distinguish: filter active (segment non-empty) vs. project picked but segment blank
   const projectSelected = !!selectedProjId;
   const filterActive = projectSelected && !!filterSegment && filterSegment.length > 0;
 
-  // Default sort: mserp_year desc (newest budget periods first)
   const [budgetSort, setBudgetSort] = React.useState<SortState | null>({
     field: "mserp_year",
     direction: "desc",
@@ -67,10 +55,6 @@ export function BudgetsMaster({
       <CacheBanner
         fetchedAt={query.fetchedAt}
         isFetching={query.isFetching}
-        // useSegmentBudget doesn't surface a row-count-during-load
-        // counter (the entity is small enough that the toast just shows
-        // "Yükleniyor…"); pass null and CacheBanner will collapse the
-        // loaded-N badge.
         loaded={null}
         count={filteredRows.length}
         totalCount={
@@ -115,8 +99,6 @@ export function BudgetsMaster({
       <EntityRowsTable
         rows={sortedRows}
                 columnOrderId="budget"
-        // Explicit columns → hide cached itemid/accountnum/namealias/custname/
-        // primaryfield/entityid fields right away, even before re-fetching.
         columns={[...BUDGET_COLUMNS]}
         sort={budgetSort}
         onSortChange={setBudgetSort}
@@ -162,9 +144,6 @@ export function CacheBanner({
   if (!fetchedAt && !isFetching) return null;
   const ago = fetchedAt ? humanAgo(new Date(fetchedAt), t) : null;
   return (
-    // 10.5px soluk gri okunmuyordu (kullanıcı bildirdi). Sabit Giderler'in
-    // durum şeridiyle aynı ölçüye çıkıldı: 12px gövde, rakamlar mürekkep
-    // renginde ve yarım punto büyük — göz önce SAYIYI bulsun, etiketi sonra.
     <div className="flex flex-wrap items-center gap-x-2 gap-y-1 border-b border-foreground/[0.06] px-3.5 py-2.5 text-[0.75rem] text-muted-foreground">
       <span
         className={cn(
@@ -221,20 +200,6 @@ function humanAgo(d: Date, t: (key: string) => string): string {
   return d.toLocaleDateString("tr-TR");
 }
 
-/**
- * Free-text search input for the Veri Yönetimi top bar — sits to
- * the LEFT of the AdvancedFilter trigger and filters BOTH the
- * projects master table AND the ship-plan child rows by matching
- * the query against every column value (case-insensitive
- * substring). Composes with the AdvancedFilter chip-based narrowing
- * (filter narrows by dimension; search narrows by substring).
- *
- * Style mirrors the ProjectList search pill — rounded-full, accent
- * search icon on the left, X-clear on the right, soft drop shadow
- * + inset highlight for the glassy disc look. Capped at 280px so
- * the toolbar stays compact alongside the filter pill +
- * RefreshAllButton.
- */
 export function DataInspectorSearch({
   value,
   onChange,
@@ -246,8 +211,6 @@ export function DataInspectorSearch({
   const phone = useMediaQuery("(max-width: 639.98px)");
   const accent = useBrandAccent();
   return (
-    // Mobilde ESNER (`flex-1 min-w-0`): `shrink-0` + 280px tavanı, yanındaki
-    // üç düğmeyi 390px'te alt satıra itiyordu. Masaüstünde eski davranış.
     <div className="relative w-full min-w-0 flex-1 sm:max-w-[17.5rem] sm:shrink-0 sm:flex-none sm:min-w-[11.25rem]">
       <HugeiconsIcon
         icon={Search01Icon}

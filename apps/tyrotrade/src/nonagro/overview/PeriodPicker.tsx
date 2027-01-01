@@ -11,11 +11,6 @@ import { useEoLocale as useLocale } from "./strings";
 
 const PERIODS: PeriodKey[] = ["fy", "monthly", "quarterly", "yearly", "all"];
 
-/**
- * Dönem seçici. Bu sayfada kapsam sabittir (TRD-FTB portföyü, açık projeler) ve kişinin tek
- * düğmesi dönemdir; o yüzden gelişmiş süzgecin tamamı yerine yalnız dönem ve mali yıl sunulur.
- * Aynı süzgeç durumuna yazar (`vm.setFilters`): rakamlar E.M Bakış'la aynı kalır.
- */
 export function PeriodPicker({ vm }: { vm: EmOverviewModel }) {
   const { t } = useLocale();
   const [open, setOpen] = React.useState(false);

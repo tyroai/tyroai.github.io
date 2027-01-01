@@ -1,8 +1,5 @@
-// Export Sales karşılaştırma mantığı: saf fonksiyonlar, React bilmez (tests/unit/cbotExport.test.js).
-// Satır: [date, my, week, netSales, exports, outstanding, accumulated, nextOutstanding, nextNetSales].
-// `my` ve `week` kaynaktan hazır gelir; geçiş haftasında aynı tarih iki satırdır (eski MY'nin
-// 53./54. haftası ve yeni MY'nin 1. haftası) ve "güncel" olan yeni MY'dir.
 import { daysBetween, isNum, mean } from "./numeric"
+import { historyStats } from "./seasons"
 
 const COL = { netSales: 3, exports: 4, outstanding: 5, accumulated: 6, nextOutstanding: 7, nextNetSales: 8 }
 
@@ -16,7 +13,6 @@ export const SALES_METRICS = [
   { id: "nextOutstanding", group: "next" },
 ]
 
-/** Toplam taahhüt = birikmiş ihracat + açık satış; bileşenlerden biri eksikse null. */
 export function metricValue(row, id) {
   if (!row) return null
   if (id === "commitments") {
@@ -35,18 +31,12 @@ function indexRows(rows) {
   return { byKey, latest }
 }
 
-/** Önceki n pazarlama yılının AYNI haftasının hepsi varsa ortalama; biri bile yoksa null. */
 export function yearAverage(byKey, my, week, id, n) {
   const values = []
   for (let k = 1; k <= n; k++) values.push(metricValue(byKey.get(`${my - k}|${week}`), id))
   return values.every(isNum) ? mean(values) : null
 }
 
-/**
- * Son hafta: geçen hafta = AYNI MY'de bir önceki hafta ve tam 7 gün önce; geçen yıl = önceki MY'nin
- * aynı pazarlama haftası; 3 ve 5 yıllık ortalama = yalnız tüm yıllar varsa. MY'nin 1. haftasında
- * geçen hafta yoktur (null): önceki hafta başka bir pazarlama yılına aittir.
- */
 export function compareSales(rows) {
   if (!rows?.length) return null
   const { byKey, latest } = indexRows(rows)
@@ -67,11 +57,16 @@ export function compareSales(rows) {
       lastYear: metricValue(lastYear, m.id),
       avg3: yearAverage(byKey, my, week, m.id, 3),
       avg5: yearAverage(byKey, my, week, m.id, 5),
+      hist: historyStats((y, w) => metricValue(byKey.get(`${y}|${w}`), m.id), my, week),
     })),
   }
 }
 
-/** Güncel MY, geçen yıl ve 5 yıl ortalaması: pazarlama haftası başına tek gösterge (grafik). */
+export function salesReader(rows, id) {
+  const { byKey } = indexRows(rows ?? [])
+  return (my, week) => metricValue(byKey.get(`${my}|${week}`), id)
+}
+
 export function salesWeekSeries(rows, id) {
   if (!rows?.length) return []
   const { byKey, latest } = indexRows(rows)
@@ -85,5 +80,4 @@ export function salesWeekSeries(rows, id) {
   }))
 }
 
-/** Dosyadan ürünün satırları; ürün yoksa ya da boşsa null (boş ile hata ayrı durumlardır). */
 export const salesRows = (data, product) => (data?.products?.[product]?.length ? data.products[product] : null)

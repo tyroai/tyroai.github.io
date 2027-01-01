@@ -1,8 +1,3 @@
-/**
- * Kişinin sabit tonu (ada göre): aynı kişi her yerde aynı renkte (tyro'nun Güvenlik avatarlarıyla
- * aynı tarif). Palet markaya bağlı değil: palet değişince kişinin rengi değişseydi avatar kimlik
- * ipucu olmaktan çıkardı.
- */
 const PERSON_HUES = [230, 25, 145, 300, 340, 65, 190]
 
 export function personTone(name) {

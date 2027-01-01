@@ -8,7 +8,6 @@ import { daysBetween, STEP_LABELS, stepNow, type Voyage } from "./model";
 import { useEvoLocale } from "./strings";
 import { useVoyageDistance } from "./useVoyageDistance";
 
-/** "3 gün önce", "bugün", "12 gün sonra": tarihin bugüne uzaklığı. */
 function useRel() {
   const { t } = useEvoLocale();
   return (iso: string | null, today: string) => {
@@ -18,7 +17,6 @@ function useRel() {
   };
 }
 
-/** ETA'ya kalan ya da ETA'dan geçen gün; tahliye bittiyse varış. */
 function useEtaText() {
   const { t } = useEvoLocale();
   return (v: Voyage, today: string) => {
@@ -29,10 +27,6 @@ function useEtaText() {
   };
 }
 
-/**
- * Rota şeridi: iki liman, gidilen (dolu) ve kalan (kesik) yol, geminin yeri ve altında gidilen ve
- * kalan deniz mili. Mesafe haritadaki çizgiden (`useVoyageDistance`); gemi işareti bilgi balonu açar.
- */
 export function RouteStrip({ v, today }: { v: Voyage; today: string }) {
   const { t } = useEvoLocale();
   const pct = usePct();
@@ -84,7 +78,6 @@ export function RouteStrip({ v, today }: { v: Voyage; today: string }) {
   );
 }
 
-/** Kısa ilerleme satırı (İzleme'deki seçili sefer kartı): çubuk, yüzde, kalan mil ve ETA durumu. */
 export function RouteProgress({ v, today }: { v: Voyage; today: string }) {
   const { t } = useEvoLocale();
   const pct = usePct();
@@ -105,10 +98,6 @@ export function RouteProgress({ v, today }: { v: Voyage; today: string }) {
   );
 }
 
-/**
- * Dokuz kilometre taşı: her taş odaklanır ve üstüne gelince adı, tarihi, bugüne uzaklığı ve durumu
- * açılır. Dar yerde ad yalnız ilk, son ve şu anki taşta yazar; altındaki satır son adımı söyler.
- */
 export function Milestones({ v, today }: { v: Voyage; today: string }) {
   const { t } = useEvoLocale();
   const rel = useRel();

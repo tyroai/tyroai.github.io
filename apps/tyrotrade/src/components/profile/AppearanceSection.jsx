@@ -20,7 +20,6 @@ import { GROUP_LABEL, Group, Row } from "./rows"
 import { swatchStyle } from "./swatchStyle"
 import { useRadioRoving } from "./useRadioRoving"
 
-/** Seçmeli bölüm (orb, çentik): kendi kartları var, gövde zemini istemez. */
 function PickerBlock({ label, footer, children }) {
   const { locale } = useLocale()
   return (
@@ -36,7 +35,6 @@ function PickerBlock({ label, footer, children }) {
   )
 }
 
-/** Açık/koyu: iki seçenekli bölmeli düğme (tyro'nun mod anahtarının görünüşü). */
 function ModeSwitch({ value, onChange, label, options }) {
   return (
     <div role="group" aria-label={label} className="inline-flex rounded-full bg-foreground/[0.06] p-0.5">
@@ -64,11 +62,6 @@ function ModeSwitch({ value, onChange, label, options }) {
   )
 }
 
-/**
- * Görünüm — dil, mod, tema, orb, çentik. Avatar menüsündeki düğmelerle aynı sağlayıcılara yazar
- * (ikinci durum yok); seçim anında uygulanır, "Kaydet" yok: sonuç ekranın kendisi. Dil en üstte,
- * çünkü altındaki her etiket o dilde yeniden okunur.
- */
 export function AppearanceSection({ onOpenSection }) {
   const { t, locale, setLocale } = useLocale()
   const { theme, setTheme } = useTheme()
@@ -163,7 +156,7 @@ export function AppearanceSection({ onOpenSection }) {
         </div>
       </Group>
 
-      {/* Yalnız dört Trade ekranından birini açabilen görür. */}
+      { }
       {["em-overview", "vessels", "fixed-costs", "data"].some((id) => canOpenRoute(access, id)) ? <TradeDesignPicker /> : null}
 
       <PickerBlock label={t("profile.prefs.orbStyle")} footer={t("profile.prefs.orbStyleHint")}>
@@ -177,7 +170,7 @@ export function AppearanceSection({ onOpenSection }) {
         <EdgeNotchDesignPicker />
       </PickerBlock>
 
-      {/* Yalnız Overview'u (tyroEnergy ya da yeni tasarımlı E.M Bakış) açabilen görür: açamadığı sayfanın yerleşimi gürültü. */}
+      { }
       {(ENERGY_OVERVIEW_ENABLED && canOpenRoute(access, "nonagro-overview")) ||
       (tradeDesign === "new" && canOpenRoute(access, "em-overview")) ? (
         <EnergyOverviewPicker />

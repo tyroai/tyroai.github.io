@@ -1,7 +1,6 @@
 import { useLocale } from "@/hooks/useLocale"
 import { cn } from "@/lib/utils"
 
-/** Kaş: marka noktası + küçük büyük harf. Büyük harfle basıldığı için `lang` şart (Türkçe "i"). */
 function Eyebrow({ children }) {
   const { locale } = useLocale()
   return (
@@ -15,7 +14,6 @@ function Eyebrow({ children }) {
   )
 }
 
-/** Sayfa başlığı: kaş, `h1`, tek satır açıklama. */
 export function PageHeading({ eyebrow, title, description, className }) {
   return (
     <header className={cn("min-w-0", className)}>

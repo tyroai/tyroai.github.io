@@ -1,13 +1,4 @@
-/**
- * Projeler tablolarında GÖRÜNEN kolonların İngilizce adları.
- *
- * Türkçe sözlük (`fieldLabels.ts`) F&O'nun kayıt bilgisi ekranından geliyor;
- * arayüz İngilizceyken başlıklar Türkçe kalıyordu. Burada yalnız ekranda
- * gösterilen kolonlar var (`tests/unit/fieldLabels.test.ts` bunu denetler);
- * listede olmayan alan Türkçe sözlüğe düşer.
- */
 export const FIELD_LABELS_EN: Record<string, string> = {
-  /* Projeler */
   mserp_projid: "Project No",
   mserp_projname: "Project Name",
   mserp_projgroupid: "Project Group",
@@ -23,14 +14,12 @@ export const FIELD_LABELS_EN: Record<string, string> = {
   mserp_dlvterm: "Delivery Terms",
   mserp_vendaccount: "Vendor Account",
 
-  /* Proje satırları */
   mserp_itemid: "Item Code",
   mserp_qty: "Quantity",
   mserp_unitid: "Unit",
   mserp_unitprice: "Sales Unit Price",
   mserp_salesprice: "Purchase Unit Price",
 
-  /* Gemi planı */
   mserp_vesselname: "Vessel",
   mserp_imonumber: "IMO Number",
   mserp_assignmentid: "Fixture ID",
@@ -78,7 +67,6 @@ export const FIELD_LABELS_EN: Record<string, string> = {
   mserp_tryassignmentid: "TRY Assignment ID",
   mserp_paymentsched: "Payment Schedule",
 
-  /* Tahmini ve gerçekleşen gider */
   mserp_tryexpensetype: "Expense Type",
   mserp_expensename: "Expense Name",
   mserp_expamountusdd: "Estimated Unit Price USD",
@@ -89,7 +77,6 @@ export const FIELD_LABELS_EN: Record<string, string> = {
   mserp_refexpenseid: "Reference Expense No",
   mserp_defaultdimensiondisplayvalue: "Project Dimension",
 
-  /* Satış ve alım */
   mserp_etgtraderid: "Trader",
   mserp_invoiceid: "Invoice No",
   mserp_invoicedate: "Invoice Date",
@@ -104,7 +91,6 @@ export const FIELD_LABELS_EN: Record<string, string> = {
   mserp_purchtable_purchname: "Purchase Description",
   mserp_purchprice: "Purchase Unit Price",
 
-  /* Alt projeler ve bütçe */
   mserp_subprojectid: "Sub-project No",
   mserp_trylinenum: "Line No",
   mserp_startdate: "Start Date",

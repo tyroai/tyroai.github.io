@@ -3,11 +3,6 @@ import { localeToIntl } from "@/lib/numberLocale"
 export const DASH = "—"
 const missing = (v) => v === null || v === undefined || Number.isNaN(v)
 
-/**
- * Sayı biçimleyiciler dile bağlı. Eksik değer ASLA 0 yazılmaz: "—" döner.
- * Yüzde işareti sözlükte (TR `{sign}%{v}`, EN `{sign}{v}%`): kod yalnız işareti ve mutlak
- * değeri verir, böylece eksi işareti her dilde doğru yere düşer.
- */
 export function makeCotFormat(locale, t) {
   const intl = localeToIntl(locale)
   const plain = new Intl.NumberFormat(intl, { maximumFractionDigits: 0 })
@@ -17,10 +12,10 @@ export function makeCotFormat(locale, t) {
   return {
     int: (v) => (missing(v) ? DASH : plain.format(v)),
     signed: (v) => (missing(v) ? DASH : signed.format(v)),
+    one: (v) => (missing(v) ? DASH : one.format(v)),
     pct: (v) => {
       if (missing(v)) return DASH
       const abs = Math.abs(v)
-      // "-0,0%" yazılmasın: eksi yalnız gösterilen sayı sıfırdan farklıysa.
       const sign = v < 0 && Number(abs.toFixed(1)) > 0 ? "-" : ""
       return t("cbot.cot.pct", { sign, v: one.format(abs) })
     },

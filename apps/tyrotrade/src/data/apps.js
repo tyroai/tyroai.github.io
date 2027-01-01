@@ -10,7 +10,6 @@ import Target02Icon from "@hugeicons/core-free-icons/Target02Icon"
 import Telescope02Icon from "@hugeicons/core-free-icons/Telescope02Icon"
 
 export const apps = [
-  // ---------- AI Uygulamaları ----------
   {
     id: "tyrosign",
     name: "tyroSign",
@@ -43,7 +42,7 @@ export const apps = [
   },
   {
     id: "tyrotrade",
-    name: "tyroTrade",
+    name: "tyro Trade",
     group: "ai",
     category: "trade",
     description: { tr: "Vessel ve trade operasyonları", en: "Vessel and trade operations" },
@@ -72,7 +71,6 @@ export const apps = [
     lastUsedAt: "new",
   },
 
-  // ---------- İş Uygulamaları ----------
   {
     id: "d365-erp",
     name: "D365 ERP",

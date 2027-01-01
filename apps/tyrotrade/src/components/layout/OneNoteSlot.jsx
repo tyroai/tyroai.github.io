@@ -7,13 +7,6 @@ import { RailButton } from "./RailButton"
 const loadPanel = () => import("@/components/onenote/OneNotePopover")
 const OneNotePanel = lazy(() => loadPanel().then((m) => ({ default: m.OneNotePanel })))
 
-/**
- * Çentiğin dördüncü yuvası: OneNote. Okuyucu, düzenleyici ve yeni sayfa kodu AYRI parçada (ilk
- * pakete girmez): `Popover` kökü ve düğme hep burada, YERİNDE durur — parça inerken düğme yeniden
- * mount olsa, dokunmatikte basış (üstüne gelme → bırakma arası) yarıda kalırdı. Panel gövdesi
- * kişi üstüne gelince / odaklanınca / basınca iner; basış parça inerken kaybolmaz: `open` zaten
- * doğru, panel inince açılır.
- */
 export function OneNoteSlot({ side, align, open, onOpenChange, delay, className }) {
   const { t } = useLocale()
   const [wanted, setWanted] = useState(false)

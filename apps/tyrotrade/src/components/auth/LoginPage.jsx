@@ -14,10 +14,6 @@ import "./login/login.css"
 
 const HINT_ID = "login-sso-hint"
 
-/**
- * Maskotun çapı (px) ekranın boyuna göre: sahne (başlık → Bağlan → telif) ilk ekranı doldursun ama
- * taşmasın. Atlas'ta robot sahnenin en büyük öğesi; burada da öyle.
- */
 function useMascotSize() {
   const phone = useIsMobile()
   const tiny = useMediaQuery("(max-height: 520px)")
@@ -32,15 +28,6 @@ function useMascotSize() {
   return tall ? 300 : 260
 }
 
-/**
- * GİRİŞ EKRANI "TYRO ile tanış" (`/login`; tyroAI'dan uyarlandı) — WorkOS Atlas açılışının düzeni ve açılışı: beyaz
- * zemin (tema ne olursa olsun), sol üstte marka bloğu, sağ üstte gezinme, ortada iki satır başlık
- * ("TYRO" paletin renginde), alt yazı, maskot, Bağlan ve telif. Açılışta maskot ortada büyük
- * belirir, yerine çekilirken yazılar kelime kelime akar, düğmeler en son gelir (`loginMotion`).
- * Bağlan'da çerçeve söner, maskot ortada çöker, "CONNECTING TO TYRO" dizilir; zemin hep beyaz.
- * tyro Trade: işaret, ad, alt satır ve alt yazı (`login.motto`) ürünün kendisi; renk girişe çivili
- * paletten (`LOGIN_PALETTE`, Ocean Breeze). Ayrıntı: docs/features/giris.md.
- */
 export function LoginPage() {
   const { t, locale } = useLocale()
   const reduce = useReducedMotion()
@@ -49,7 +36,6 @@ export function LoginPage() {
   const { busy, connect, attempt } = useLoginConnect()
   const mood = useLoginMood(busy)
   const dir = locale === "ar" ? "rtl" : undefined
-  // Yeniden deneme açılışı tekrar oynatmaz: çerçeve hemen yerinde.
   const at = attempt > 0 ? 0 : INTRO.textAt
 
   useEffect(() => {
@@ -86,7 +72,7 @@ export function LoginPage() {
       <motion.footer className="login-foot" {...reveal(reduce, at + 0.75, busy)}>
         {t("login.copyright", { year: new Date().getFullYear() })}
       </motion.footer>
-      {/* Geçiş ekranda yalnız maskot ve yazı; ekran okuyucu bağlanıldığını duyar. */}
+      { }
       {busy && (
         <span className="sr-only" aria-live="polite">
           {t("login.connectingTitle")}

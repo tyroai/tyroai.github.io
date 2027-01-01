@@ -30,13 +30,6 @@ import { canOpenRoute } from "@/access"
 import { searchPagesFor } from "@/components/layout/cbotNav"
 import { useTheme } from "@/hooks/useTheme"
 
-// Pages mirror what the sidebar shows (navMain + navSecondary), PLUS
-// "Profilim" — that one is reached from the user menu rather than the
-// sidebar, and leaving it out of search would make the app's own account
-// page the only unsearchable route. External items live in their own group
-// below so Cmd+K still finds them but the visual grouping signals they
-// leave the SPA. Keep these in sync with src/components/layout/Sidebar.jsx
-// + HeaderSearch.jsx.
 const PAGES = [
   { id: "dashboard", path: "/dashboard", labelKey: "nav.dashboard", icon: DashboardSquare01Icon },
   { id: "chat", path: "/chat", labelKey: "nav.chat", icon: AiChat02Icon },
@@ -53,14 +46,6 @@ const PAGES = [
 ]
 
 
-/**
- * Yetkisiz sayfa aramada ve komut paletinde ÇIKMAZ.
- *
- * Bu iki yüzey en kolay atlanan yerlerdir: sidebar süzülse bile burada
- * kalan bir girdi, kullanıcıyı "yetkiniz yok" sayfasına götüren bir
- * kısayol olurdu — ve arama sonuçları, bir sayfanın var olduğunu menüden
- * daha yüksek sesle söyler. Süzgeç sidebar/launcher ile aynı fonksiyon.
- */
 export function CommandPalette({ app = "trade", open, onOpenChange, onNavigate, onNewChat }) {
   const { t, toggle: toggleLocale } = useLocale()
   const access = useAccess()

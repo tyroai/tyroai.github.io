@@ -2,6 +2,8 @@ import * as React from "react";
 import { HugeiconsIcon } from "@hugeicons/react";
 import ArrowDown01Icon from "@hugeicons/core-free-icons/ArrowDown01Icon";
 import Cancel01Icon from "@hugeicons/core-free-icons/Cancel01Icon";
+import Download01Icon from "@hugeicons/core-free-icons/Download01Icon";
+import { toast } from "sonner";
 import { Sheet, SheetClose, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
 import { askLayerGuardProps, DetailRowMenuHost, useDetailRowMenu } from "@/freight/components/details/DetailRowMenu";
 import { OverlayHostProvider } from "@/freight/lib/overlayHost";
@@ -16,11 +18,6 @@ export interface SheetKpi {
   tone?: "pos" | "neg" | "accent";
 }
 
-/**
- * Sefer dosyasından açılan dökümlerin iskeleti: başlık (işaret, ad, alt satır, kapatma) · özet
- * şeridi · not · gövde. Kaydırma gövdededir; başlık ve özet yerinde kalır. Kayıt satırlarının sağ tık
- * menüsü (TYRO'ya sor · kopyala · fatura görseli) Sefer Takibi'ndekiyle aynı kanca.
- */
 export function EvoSheet({
   open,
   onOpenChange,
@@ -29,6 +26,7 @@ export function EvoSheet({
   subtitle,
   kpis,
   note,
+  onExcel,
   children,
 }: {
   open: boolean;
@@ -38,10 +36,23 @@ export function EvoSheet({
   subtitle: string;
   kpis: SheetKpi[];
   note?: React.ReactNode;
+  onExcel?: () => Promise<void>;
   children: (menu: RowMenu) => React.ReactNode;
 }) {
   const { t } = useEvoLocale();
   const menu = useDetailRowMenu();
+  const [busy, setBusy] = React.useState(false);
+  const excel = async () => {
+    if (!onExcel || busy) return;
+    setBusy(true);
+    try {
+      await onExcel();
+    } catch {
+      toast.error(t("evo.xl.failed"));
+    } finally {
+      setBusy(false);
+    }
+  };
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent side="right" className="evo-sheet evo-xsheet" showCloseButton={false} onClick={(e) => e.stopPropagation()} {...askLayerGuardProps}>
@@ -54,6 +65,11 @@ export function EvoSheet({
               <SheetTitle>{title}</SheetTitle>
               <SheetDescription>{subtitle}</SheetDescription>
             </div>
+            {onExcel && (
+              <button type="button" className="evo-btn" data-icon="" aria-label={t("evo.xl.button")} title={t("evo.xl.button")} disabled={busy} aria-busy={busy || undefined} onClick={excel}>
+                <HugeiconsIcon icon={Download01Icon} size={16} strokeWidth={1.8} />
+              </button>
+            )}
             <SheetClose asChild>
               <button type="button" className="evo-btn" data-icon="" aria-label={t("evo.close")} title={t("evo.close")}>
                 <HugeiconsIcon icon={Cancel01Icon} size={16} strokeWidth={1.8} />
@@ -80,7 +96,6 @@ export function EvoSheet({
   );
 }
 
-/** Tahmini ile gerçekleşenin aynı ölçekte iki ince çubuğu (plan taralı nötr, gerçekleşen vurgu). */
 export function DualBar({ est, real, max, over }: { est: number; real: number; max: number; over?: boolean }) {
   const w = (v: number) => `${Math.max(0, Math.min(100, (Math.abs(v) / (max || 1)) * 100))}%`;
   return (
@@ -91,7 +106,6 @@ export function DualBar({ est, real, max, over }: { est: number; real: number; m
   );
 }
 
-/** Kalemin kendi tarafının en büyüğüne göre payı: tek ince çubuk (plan taralı, gerçekleşen vurgu). */
 export function ShareBar({ k, value, max }: { k: "est" | "real"; value: number; max: number }) {
   return (
     <span className="evo-dbar" aria-hidden="true">
@@ -100,10 +114,6 @@ export function ShareBar({ k, value, max }: { k: "est" | "real"; value: number; 
   );
 }
 
-/**
- * Bölüm başlığı: işaret (efsanedeki gibi), ad, adet ve sağda toplam; altında kolon adları. Kolonlar
- * satırlarla aynı ızgarada, tutarlar alt alta hizalı.
- */
 export function SecHead({ k, title, n, total, cols }: { k: "est" | "real"; title: string; n: number; total: string; cols: string[] }) {
   return (
     <>
@@ -122,10 +132,6 @@ export function SecHead({ k, title, n, total, cols }: { k: "est" | "real"; title
   );
 }
 
-/**
- * Açılır satır: başlıkta ad, alt satır, çift çubuk ve sağda tutarlar; basınca altında kayıtlar.
- * Kayıt yoksa satır açılmaz (ok çizilmez).
- */
 export function FoldRow({
   name,
   tag,
@@ -183,11 +189,6 @@ export function FoldRow({
   );
 }
 
-/**
- * Kayıt satırı (fiş, fatura, tahmini satır), açılan kalemin içinde girintili. Kimliği olan kayıtta
- * üst satır kimlik ve ölçü (tarih, döviz), alt satır açıklama; kimliksizde üstte ad, altta ölçü.
- * Tutar kalemin Tutar kolonunun tam altında durur (aynı ızgara).
- */
 export function RecLine({
   ident,
   name,

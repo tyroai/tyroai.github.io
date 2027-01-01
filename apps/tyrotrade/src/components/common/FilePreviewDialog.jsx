@@ -9,24 +9,6 @@ import { useDrivePreview } from "@/hooks/useDrivePreview"
 import { useDriveThumbnail } from "@/hooks/useDriveThumbnail"
 import { useLocale } from "@/hooks/useLocale"
 
-/**
- * Büyük önizleme — hover kartındaki büyütme düğmesinin açtığı pencere.
- *
- * Hover kartı bir KİMLİK doğrulamasıdır ("evet, aradığım dosya bu"); bu
- * pencere OKUMA içindir. O yüzden burada küçük resim değil, Office Online'ın
- * kendi görüntüleyicisi gömülür: sayfa çevirir, yakınlaştırır ve metni
- * gerçekten okunur boyutta gösterir.
- *
- * Panelin İÇİNDE değil, DIŞINDA yaşar (`FilesPopover`'da `Popover`'ın
- * kardeşi). Modal bir diyalog açılınca popover'ın kapanma ihtimali var ve
- * pencere popover'ın içinde olsaydı onunla birlikte sökülürdü — kullanıcı
- * büyüttüğü anda pencere kapanırdı.
- *
- * Önizleme oluşmazsa (arşiv, bilinmeyen tür, erişim sorunu) pencere BOŞ
- * kalmaz: elimizdeki küçük resim — hover'dan zaten önbellekte — büyütülerek
- * gösterilir ve "tarayıcıda aç" düğmesi kalır. Görselde ise bu zaten yeterli
- * bir önizlemedir.
- */
 export function FilePreviewDialog({ item, onClose }) {
   return (
     <Dialog open={Boolean(item)} onOpenChange={(o) => !o && onClose()}>
@@ -45,9 +27,6 @@ function Body({ item, onClose }) {
     <DialogContent
       showCloseButton={false}
       data-files-layer=""
-      // Taban diyalog `sm:max-w-sm` bir GRID ve içine 4 birim boşluk
-      // koyuyor — bir belge görüntüleyicisi için üçü de yanlış. Burada
-      // pencere ekranı doldurur, gövde kenardan kenara oturur.
       size="full"
       className="flex flex-col gap-0 overflow-hidden p-0 sm:max-h-none sm:pb-0"
     >
@@ -93,10 +72,6 @@ function Body({ item, onClose }) {
         )}
 
         {preview.status === "ready" && (
-          // Adres ÖNCEDEN kimlik doğrulanmış ve kısa ömürlü; belirteç
-          // taşınmıyor. `sandbox` VERİLMEZ: Office görüntüleyicisi kendi
-          // betiğini ve çerezini kullanıyor, kısıtlanmış bir çerçevede boş
-          // bir sayfa dönüyor.
           <iframe
             title={item.name}
             src={preview.url}

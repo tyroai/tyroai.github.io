@@ -14,12 +14,6 @@ function ScrollArea({
     <ScrollAreaPrimitive.Root data-slot="scroll-area" className={cn("relative", className)} {...props}>
       <ScrollAreaPrimitive.Viewport
         data-slot="scroll-area-viewport"
-        // Radix wraps children in a `display:table` div, which sizes to the
-        // natural content width. A wide child (the freight pages' min-w-max
-        // data tables) therefore stretches the whole scroll area sideways and
-        // pushes anything right-aligned — the Data Management toolbar's
-        // filter/Excel/refresh buttons — off screen. Forcing the wrapper back
-        // to `block` keeps the horizontal overflow inside the table.
         className="size-full rounded-[inherit] transition-[color,box-shadow] outline-none focus-visible:ring-[0.1875rem] focus-visible:ring-ring/50 focus-visible:outline-1 [&>div]:!block [&>div]:!min-w-0">
         {children}
       </ScrollAreaPrimitive.Viewport>

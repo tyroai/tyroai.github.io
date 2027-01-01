@@ -2,13 +2,8 @@ import { Term } from "@/cbot/ui"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { cn } from "@/lib/utils"
 
-// `term` olan başlık ve ilk hücre jargonu satır içinde açıklar (cbot.term.<kimlik>).
 const withTerm = (node, id) => (id ? <Term id={id}>{node}</Term> : node)
 
-/**
- * Hazır tablo nesnesini (`tables.js`) çizer. `active` satır anahtarı haritadaki üzerine gelinen
- * eyaletle eşleşir; fare/odak değişimi `onActive`e iletilir.
- */
 export function DataTable({ table, active, onActive }) {
   const { columns, rows } = table
   return (

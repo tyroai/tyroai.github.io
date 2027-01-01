@@ -4,31 +4,7 @@ import { cn } from "@/lib/utils"
 import { MessageChart } from "./MessageChart"
 import { SERIES_TOKENS, useCompact } from "./chartTokens"
 
-/**
- * İÇGÖRÜ KARTI — tablonun ŞEKLİNE göre dört görünüm.
- *
- * Referans tasarımın dört kartının uyarlaması. Kart türünü `analyseTable`
- * seçiyor (bkz. markdownTable.js › classifyInsight) ve buradaki HER RAKAM ya
- * tablonun kendi hücresi ya da o hücrelerin basit aritmetiği (pay, ortalama,
- * fark). Yorum yok: "anormal", "kötü performans" gibi bir cümle bu
- * bileşenden çıkmaz — tablonun üstünde ajanın KENDİ cümlesi duruyor
- * (`caption`), yargı oradadır.
- *
- *   compare  iki büyük rakam (bütçe · gerçekleşen) + fark
- *   share    manşet toplam · bölmeli çubuk · çipler · seçili dilim kutusu
- *   peak     zirve noktası · ortalamaya göre fark · ortalama çizgili grafik
- *   trend    son nokta · Δ önceki · grafik
- *   plain    yalnız grafik
- *
- * ⚠️ RENK YALNIZ FARK KOLONUNDA. Tablo bir "Fark" kolonu taşıyorsa o kolonun
- * işareti tablonun kendi yargısıdır ve Sabit Giderler'in kuralıyla boyanır
- * (pozitif = yeşil). Fark kolonu yoksa `gerçekleşen − bütçe` NÖTR mürekkeple
- * yazılır: gider tablosunda artış kötü, ciro tablosunda iyi — hangisi
- * olduğunu tablo söylemiyor, biz de söylemiyoruz. Zirve de kırmızı değil.
- */
 function heroSource(analysis) {
-  // Manşet rakamlarının satırı: tablonun toplam satırı, yoksa zaman
-  // ekseninde son nokta, yoksa YOK — kendi toplamımızı yazmıyoruz.
   if (analysis.totalRow) return { label: analysis.totalRow.label, values: analysis.totalRow.values }
   if (analysis.timeAxis && analysis.data.length) {
     const last = analysis.data[analysis.data.length - 1]
@@ -65,16 +41,10 @@ function KindPill({ kind }) {
   )
 }
 
-/* ── compare ─────────────────────────────────────────────────────────── */
 function CompareHero({ analysis, fmt }) {
   const { roles, series, unit } = analysis
   const src = heroSource(analysis)
   if (!src) return null
-  // ⚠️ FARK HESAPLANMAZ, yalnız tablonun KENDİ fark kolonu okunur. Bir tur
-  // `gerçekleşen − bütçe` hesaplandı ve tablo "+21.187" derken kart
-  // "−21.187" yazdı: Sabit Giderler'in kuralı `bütçe − gerçekleşen`, ajanın
-  // tablosu da öyle. İşaret sözleşmesini tablo söylemiyorsa fark yazılmaz —
-  // iki büyük rakam yan yana zaten karşılaştırmanın kendisi.
   const variance = roles.variance ? src.values[roles.variance] : null
   const tone = variance == null ? null : variance > 0 ? "text-pl-pos" : variance < 0 ? "text-pl-neg" : null
   const colorOf = (name) => SERIES_TOKENS[series.indexOf(name) % SERIES_TOKENS.length]
@@ -103,7 +73,6 @@ function CompareHero({ analysis, fmt }) {
   )
 }
 
-/* ── share ───────────────────────────────────────────────────────────── */
 function ShareHero({ analysis, fmt }) {
   const { t, locale } = useLocale()
   const { share, unit, totalRow } = analysis
@@ -117,7 +86,6 @@ function ShareHero({ analysis, fmt }) {
   const totalLabel = totalRow?.label ?? t("chat.insights.total")
   const color = (i) => SERIES_TOKENS[i % SERIES_TOKENS.length]
 
-  // En büyük dilim kartın "kahramanı": referansın harfli rozeti onun.
   let top = 0
   segments.forEach((seg, i) => {
     if (seg.value > segments[top].value) top = i
@@ -142,8 +110,8 @@ function ShareHero({ analysis, fmt }) {
         {unit && <span className="ml-1 text-[0.6875rem] font-medium text-muted-foreground">{unit}</span>}
       </span>
 
-      {/* Bölmeli çubuk: genişlik = pay. Çok küçük dilimler görünür kalsın
-          diye en az 2px; bir dilime basmak manşeti o dilime çevirir. */}
+      {
+}
       <div className="mt-3 flex h-9 gap-0.5 overflow-hidden rounded-full bg-muted/60 p-0.5" role="group">
         {segments.map((seg, i) => (
           <button
@@ -194,7 +162,6 @@ function ShareHero({ analysis, fmt }) {
   )
 }
 
-/* ── peak ────────────────────────────────────────────────────────────── */
 function PeakHero({ analysis, fmt }) {
   const { t } = useLocale()
   const { peak, unit } = analysis
@@ -221,7 +188,6 @@ function PeakHero({ analysis, fmt }) {
   )
 }
 
-/* ── trend ───────────────────────────────────────────────────────────── */
 function TrendHero({ analysis, fmt }) {
   const { series, data, unit } = analysis
   if (series.length > 3 || data.length < 2) return null
@@ -254,15 +220,7 @@ function TrendHero({ analysis, fmt }) {
 
 const HEROES = { compare: CompareHero, share: ShareHero, peak: PeakHero, trend: TrendHero }
 
-/**
- * Cümlede geçen ilk satır etiketini renkli noktayla çipler — referansın
- * "@Vanilla" varlık işareti. Etiket kart renkleriyle aynı sırayı taşır ki
- * cümledeki nokta çubuktaki dilimle eşleşsin. Eşleşme yoksa cümle düz kalır.
- */
 function Caption({ text, analysis }) {
-  // Zaman ekseninde çip yok: ay etiketleri ("Eyl") cümlede başka kelimenin
-  // içinde geçebiliyor ("Eylül") ve bir ayı varlık gibi işaretlemek zaten
-  // anlamsız — varlık, kategori satırıdır.
   if (analysis.timeAxis) return <>{text}</>
   const labels = analysis.kind === "share" ? analysis.share.segments.map((x) => x.label) : analysis.data.map((d) => d.label)
   const lower = text.toLowerCase()
@@ -272,7 +230,6 @@ function Caption({ text, analysis }) {
     if (!label || label.length < 3) return
     const needle = label.toLowerCase()
     let at = lower.indexOf(needle)
-    // TAM KELİME: önü ve arkası harf/rakam olmamalı; ilk tam eşleşme alınır.
     while (at >= 0 && (isWordChar(lower[at - 1]) || isWordChar(lower[at + needle.length]))) {
       at = lower.indexOf(needle, at + 1)
     }
@@ -299,8 +256,8 @@ export function InsightCard({ analysis }) {
 
   return (
     <div className="w-full max-w-[min(34rem,92cqw)]">
-      {/* Ajanın tablodan hemen önceki cümlesi — referanstaki "prose" satırı.
-          Bizim başlığımız değil, onun cümlesi; kısaysa tam, uzunsa kırpılır. */}
+      {
+}
       {(analysis.caption || analysis.kind !== "plain") && (
         <div className="mb-1.5 flex items-start justify-between gap-2 px-0.5">
           <p className="line-clamp-2 min-w-0 text-[0.78125rem] leading-relaxed text-muted-foreground">
@@ -309,14 +266,8 @@ export function InsightCard({ analysis }) {
           <KindPill kind={analysis.kind} />
         </div>
       )}
-      {/* ⚠️ PAY KARTI DA `MessageChart` KURAR (2026-09-09, istek üzerine).
-          Bir tur yalnız bölmeli çubuk çizildi — "ikinci bir çubuk grafiği
-          aynı şeyi iki kez söyler" diye. Bedeli ölçülmedi ve sahada
-          bildirildi: o kart karuseldeki TEK kart oluyordu ki İNDİRME
-          düğmesi ve grafik tipi seçicisi yok, yani aynı ekranda iki farklı
-          kart sözleşmesi vardı. Çubuk manşetin İÇİNDE (hero) kalır, altına
-          seçilebilir grafik girer ve açılışta PASTA gelir: aynı payın
-          ikinci bir okuması, çubuğun tekrarı değil. */}
+      {
+}
       <MessageChart
         analysis={analysis}
         snapshot

@@ -23,10 +23,6 @@ function formatSize(bytes) {
   return `${(bytes / 1024 / 1024).toFixed(2)} MB`
 }
 
-/**
- * Bu tarayıcı — `appMeta.js` envanterindeki her anahtar, ne tuttuğu ve boyutu; tek tek ya da
- * hepsi birden silinir. Satır dili profilin geri kalanıyla aynı (grup + ayraçlı satır).
- */
 export function StorageSection() {
   const { t, locale } = useLocale()
   const { theme } = useTheme()

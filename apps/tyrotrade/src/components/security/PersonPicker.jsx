@@ -11,16 +11,6 @@ import { Initials, RING } from "./primitives"
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
-/**
- * Kişi seçici (Güvenlik → Kişi ekle). Ad ya da adres yazılır, iki kaynaktan öneri gelir:
- * posta ve takvimden tanıdıklar (izni girişte) ve şirket dizini (People API; izin yoksa sessizce
- * yalnız tanıdıklar). Katlama `foldSearch`: "pinar", "PINAR" ve "pınar" aynı kişiyi bulur.
- * Tabloda satırı olan kişi "ekli" diye görünür, seçilemez. Listede olmayan kişi için tam adres
- * yazılır; o da tek satırlık bir seçenek olur. Öneriler oturumun alan adıyla sınırlı: posta
- * kutusundan dış yazışmalar da gelir, ama yetki tablosu şirket hesabı ister.
- *
- * Klavye: ↑/↓ satırda gezer, Enter seçer, Esc önce aramayı temizler.
- */
 export function PersonPicker({ value, onChange, existing, disabled, invalid }) {
   const { t } = useLocale()
   const listId = useId()
@@ -36,7 +26,6 @@ export function PersonPicker({ value, onChange, existing, disabled, invalid }) {
     if (q.length < 2) return []
     const seen = new Set()
     const out = []
-    // Yazıştığın kişi önce, dizindeki adaşı arkadan; adres küçük harfle tekilleşir.
     for (const p of [...local.filter((p) => foldSearch(p.name).includes(q) || foldSearch(p.address).includes(q)), ...remote]) {
       const address = p.address.toLowerCase()
       if (seen.has(address) || (domain && !address.endsWith(`@${domain}`))) continue
@@ -47,7 +36,6 @@ export function PersonPicker({ value, onChange, existing, disabled, invalid }) {
     if (EMAIL_RE.test(typed) && !seen.has(typed)) out.push({ name: typed, address: typed, added: existing.has(typed), typed: true })
     return out.slice(0, 7)
   }, [text, local, remote, existing, domain])
-  // Klavye vurgusu seçilebilir satırda durur: "ekli" satır atlanır.
   const free = (i) => options[i] && !options[i].added
   const current = free(active) ? active : options.findIndex((o) => !o.added)
 

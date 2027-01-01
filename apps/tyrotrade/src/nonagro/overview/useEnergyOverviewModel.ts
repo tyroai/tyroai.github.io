@@ -1,5 +1,6 @@
 import * as React from "react";
 import { buildPnlPoints, pnlTotals } from "@/freight/components/dashboard/pnlPoint";
+import { latestPnlYear } from "@/freight/components/dashboard/pnlYear";
 import { scopePnlExports } from "@/freight/data/pnlScope";
 import { useEmCard, usePnlSegmentScope } from "@/freight/hooks/useEmCard";
 import type { EmOverviewModel } from "@/freight/hooks/useEmOverview";
@@ -15,7 +16,6 @@ import { useOverviewLive } from "@/nonagro/surface";
 import { usePeriodData } from "./blank";
 import { buildInsights, buildVesselExposure, type VoyageAmount } from "./model";
 
-/** Sefer listesinin durumu: "hesaplanıyor", "hesaplanamadı" ve "hazır" ayrı durumlardır. */
 export type ListState = "loading" | "error" | "ready";
 
 export interface VoyageList {
@@ -23,18 +23,12 @@ export interface VoyageList {
   total: number;
   count: number;
   rows: VoyageAmount[];
-  /** Listeyi yeniden hesaplar; ödeme bekleyenler aynadan okunur, yenilemesi yoktur. */
   refresh?: () => void;
   busy?: boolean;
 }
 
 const usd = (v: number) => formatCompactCurrency(v);
 
-/**
- * tyroEnergy Overview'un görünüm modeli. Rakamları E.M Bakış'ın kancalarından ve seçicilerinden
- * ALIR (`useEmOverview`, `usePeriodPerformance`, `pnlTotals`); iki görünüm de bunu çizer. Kişiye
- * kapalı kartın (`tyro_emcards`) verisi bulgulara ve gemi özetine de girmez.
- */
 export function useEnergyOverviewModel(vm: EmOverviewModel) {
   const { locale } = useLocale();
   const cards = {
@@ -57,10 +51,8 @@ export function useEnergyOverviewModel(vm: EmOverviewModel) {
   });
   const perf = usePeriodData(perfLive);
 
-  // Bütçe ve gerçekleşen: sağdaki grafikle AYNI noktalar ve aynı toplam (segment kısıtı dahil).
   const pnl = usePnlData();
   const live = useOverviewLive();
-  // Veri bağlı değilken K&Z de boş; "bütçe yok" değil "bağlanmadı" yazılır (`overview/blank.ts`).
   const pnlData = live ? pnl.data : null;
   const pnlStatus = live ? pnl.status : ("blank" as const);
   const segments = usePnlSegmentScope();
@@ -70,9 +62,13 @@ export function useEnergyOverviewModel(vm: EmOverviewModel) {
     if (!all) return [];
     return buildPnlPoints((segments ? scopePnlExports(all, segments) : all)[fyLabel], locale);
   }, [pnlData, segments, fyLabel, locale]);
+  const pnlJumpTo = React.useMemo(
+    () => (pnlStatus === "ready" && points.length === 0 && pnlData ? latestPnlYear(pnlData.exports, fyLabel) : null),
+    [pnlStatus, points.length, pnlData, fyLabel],
+  );
   const budget = React.useMemo(() => {
+    if (!points.some((p) => p.budgetPl !== null)) return null;
     const totals = pnlTotals(points);
-    if (!(totals.budget > 0)) return null;
     const done = points.filter((p) => p.realizedPl !== null);
     const last = done[done.length - 1];
     const [y, m] = (last?.monthKey ?? "").split("-").map(Number);
@@ -171,7 +167,7 @@ export function useEnergyOverviewModel(vm: EmOverviewModel) {
   }, [cards.period, cards.pnl, cards.demurrage, cards.pending, realizedCoversFilter, projects, realizedExpenseByProject, budget, perf.estPL, dem, det, pay]);
 
   return {
-    cards, perf, points, pnlStatus, segments,
+    cards, perf, points, pnlStatus, pnlJumpTo, segments,
     budget: cards.pnl ? budget : null, dem, det, pay, exposure, insights, usd,
   };
 }

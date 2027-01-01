@@ -22,10 +22,8 @@ import { useIsMobile } from "@/hooks/use-mobile"
 import { PAGE_LABEL_KEY } from "@/lib/pageLabels"
 import { cn } from "@/lib/utils"
 
-// CBOT'a özel; yalnız /cbot/* içinde iner (ana pakete girmez, `initial-js` bütçesi dolu).
-// Küre giriş paketine girmez (bütçe sınırda): düğme hemen çizilir, yüzü parçası inince gelir.
 const BrandOrb = lazy(() => import("@/components/brand/BrandOrb").then((m) => ({ default: m.BrandOrb })))
-const CbotRefreshButton = lazy(() => import("@/cbot/components/RefreshButton").then((m) => ({ default: m.RefreshButton })))
+const CbotHeaderTools = lazy(() => import("@/cbot/components/HeaderTools").then((m) => ({ default: m.HeaderTools })))
 
 function PremiumSidebarTrigger() {
   const { toggleSidebar } = useSidebar()
@@ -44,15 +42,6 @@ function PremiumSidebarTrigger() {
   )
 }
 
-/**
- * Header — tyro'nun düzeni: kenar çubuğu · sayfa adı · arama · (posta · takvim · dosyalar) ·
- * bildirim zili · TYRO. Tema, renk paleti ve dil avatar menüsünde (`NavUser`).
- *
- * Posta · takvim · dosyalar YALNIZ Panel ve Sohbet'te ve oradaki çentikte (`EdgeNotch` /
- * `MobileNotch`). `showOfficePanels` yalnız o iki sayfada çentik ekranda DEĞİLKEN (sohbet
- * paneli açık) doğrudur: o zaman üçü header'a döner, yoksa hiçbir yerden açılamazlardı.
- * Öteki sayfalarda üçü de yok.
- */
 export function Header({
   activeId = "dashboard",
   app = "trade",
@@ -72,15 +61,15 @@ export function Header({
       data-slot="app-header"
       className="group-has-data-[collapsible=icon]/sidebar-wrapper:h-12 flex h-14 pwa:h-11 shrink-0 items-center gap-2 border-b transition-[width,height] ease-linear bg-background"
     >
-      {/* Dar ekranda boşluklar daralır: kontrol saklamak yerine aradaki boşluğu almak, hiçbir
-          işlevi gizlemeden yeri açıyor. */}
+      {
+}
       <div className="flex w-full items-center gap-1.5 px-3 pb-px sm:gap-3 sm:px-4 lg:px-6">
         <PremiumSidebarTrigger />
 
         <span className="h-5 w-px shrink-0 bg-border/70 rounded-full" aria-hidden="true" />
 
-        {/* `min-w-0` + `truncate`: daralan şey sayfa adı olmalı, dokunma hedefleri değil. Marka
-            yalnız geniş ekranda; logo kenar çubuğunda. */}
+        {
+}
         <Breadcrumb className="min-w-0">
           <BreadcrumbList className="min-w-0 flex-nowrap text-sm">
             <BreadcrumbItem className="hidden lg:flex items-center">
@@ -109,10 +98,10 @@ export function Header({
           <HugeiconsIcon icon={Search01Icon} className="size-5" />
         </button>
 
-        {/* "Verileri yenile": yayınlanmış veriyi yeniden okur, kaynaklara gitmez (docs/features/cbot.md). */}
+        { }
         {app === "cbot" && (
           <Suspense fallback={null}>
-            <CbotRefreshButton />
+            <CbotHeaderTools />
           </Suspense>
         )}
 
@@ -123,15 +112,10 @@ export function Header({
             <FilesPopover />
           </>
         )}
-        {/* Zil Graph değil, uygulamanın kendi uyarı özeti (Trade verisi): CBOT'ta yok, tyro Energy'da var. */}
+        { }
         {app !== "cbot" && <AlertsPopover />}
-        {/* Sohbeti sayfanın YANINDA açar; kenar çubuğundaki Sohbet tam sayfaya gider. Düğmenin yüzü
-            TYRO'nun küresi (kişinin seçtiği orb görünümü): asistan her yerde aynı yüzle tanınır.
-            Kutusu zille AYNI (2,25rem); küre zilin simgesiyle aynı görsel ağırlıkta (maskot kutusu ~31px)
-            ve dairenin tam ortasında durur, böylece "açık" halkası her yönde eşit kalır.
-            Yalnız görsel, adı `aria-label` ve ipucunda. Telefonda yan panel yok: düğme sohbet
-            ekranını açar (alt sekme çubuğunda sohbet yok, TYRO'ya buradan gidilir). "Açık" durumu
-            halkayla verilir. */}
+        {
+}
         {app !== "cbot" && (
         <Tooltip>
           <TooltipTrigger asChild>

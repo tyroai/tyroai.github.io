@@ -1,44 +1,69 @@
 /**
  * DEMO: sohbet asistanının (sahte Copilot Studio istemcisi, `demo/mock/copilot.js`) senaryosu.
  * İstemci `window.__DEMO__.dataset.assistant` altındaki cevapları okur; cevaplar kurgusal sefer
- * dünyasından (demoTrade.js) üretilir, yani ekrandaki rakamlarla tutarlıdır.
+ * dünyasından (demoTrade.js) üretilir, yani ekrandaki rakamlarla tutarlıdır. Dil arayüzü izler.
  */
 import { dayMs, tradeWorld } from "./demoTrade"
 import { buildFinance } from "./demoFinance"
+import { ACCOUNTS, DEFAULT_CATEGORIES, subsidiaryAccount } from "./world"
 
 const TODAY = dayMs(0)
-const fmtT = (n) => `${Math.round(n).toLocaleString("tr-TR")} t`
+const lang = () => (document.documentElement.lang === "tr" ? "tr" : "en")
+const say = (tr, en) => (lang() === "tr" ? tr : en)
+const locale = () => say("tr-TR", "en-US")
+
+const fmtT = (n) => `${Math.round(n).toLocaleString(locale())} t`
 const fmtUsd = (n) => `$${Math.round(n).toLocaleString("en-US")}`
-const fmtDay = (ms) => new Date(ms).toLocaleDateString("tr-TR", { day: "numeric", month: "long" })
+const fmtDay = (ms) => new Date(ms).toLocaleDateString(locale(), { day: "numeric", month: "long", timeZone: "UTC" })
+/** "Demurrage 1120000.00 USD" → "Demurrage $1,120,000" */
+const prettyUsd = (text) => String(text).replace(/(\d+(?:\.\d+)?) USD/g, (_, n) => fmtUsd(Number(n)))
+
+const chip = {
+  voyages: () => say("Yoldaki seferler", "Voyages under way"),
+  period: () => say("Dönem performansı", "Period performance"),
+  centers: () => say("Bütçeyi aşan merkezler", "Centers over budget"),
+  demurrage: () => say("Demuraj durumu", "Demurrage status"),
+}
 
 function voyagesAnswer(metas) {
   const sailing = metas.filter((m) => m.blDate <= TODAY && m.arrival > TODAY)
   const port = metas.filter((m) => m.arrival <= TODAY && m.dischEnd > TODAY)
   const loading = metas.filter((m) => m.ld <= TODAY && m.blDate > TODAY)
-  const line = (m) => `| ${m.vessel} | ${m.segment} | ${m.product} | ${m.p ? fmtT(m.qtyT) : ""} | ${fmtDay(m.eta)} |`
-  const rows = [...sailing, ...port, ...loading]
+  const line = (m) => `| ${m.vessel} | ${m.to} | ${m.product} | ${fmtT(m.qtyT)} | ${fmtDay(m.eta)} |`
+  const rows = [...sailing, ...port, ...loading].map(line).join("\n")
   return {
-    match: "yolda|seyir|sefer|voyage|transit|gemi|eta|vessel",
-    steps: ["Sefer planı okunuyor…", "ETA ve konşimento tarihleri karşılaştırılıyor…"],
-    text:
+    match: "yolda|seyir|sefer|voyage|transit|gemi|\\beta\\b|vessel|under way",
+    steps: say(
+      ["Sefer planı okunuyor…", "ETA ve konşimento tarihleri karşılaştırılıyor…"],
+      ["Reading the voyage plan…", "Comparing ETA and bill of lading dates…"],
+    ),
+    text: say(
       `Şu an **${sailing.length} gemi seyirde**, **${port.length} gemi tahliye limanında**, **${loading.length} gemi yüklemede**.\n\n` +
-      "| Gemi | Segment | Ürün | Miktar | ETA |\n|---|---|---|---|---|\n" +
-      rows.map(line).join("\n") +
-      "\n\nAyrıntı için Sefer Takibi'nde gemiye tıklayıp sefer dosyasını açabilirsin.",
-    chips: ["Demuraj durumu", "Dönem performansı", "Bütçeyi aşan merkezler"],
+        `| Gemi | Varış | Yük | Miktar | ETA |\n|---|---|---|---|---|\n${rows}` +
+        "\n\nAyrıntı için Sefer Takibi'nde gemiye tıklayıp sefer dosyasını açabilirsin.",
+      `Right now **${sailing.length} vessels are at sea**, **${port.length} are at the discharge port** and **${loading.length} ${loading.length === 1 ? "is" : "are"} loading**.\n\n` +
+        `| Vessel | Destination | Cargo | Quantity | ETA |\n|---|---|---|---|---|\n${rows}` +
+        "\n\nFor details, click a vessel in Vessel Operations to open its voyage file.",
+    ),
+    chips: [chip.demurrage(), chip.period(), chip.centers()],
   }
 }
 
 function demurrageAnswer(metas, rows) {
-  const dem = rows.filter((r) => r.mserp_trydischargedemurragedesc && /USD/.test(r.mserp_trydischargedemurragedesc))
-  const list = dem.map((r) => `- **${r.mserp_vesselname}** (${r.mserp_tryprojectsegment}): ${r.mserp_trydischargedemurragedesc}`)
+  const dem = rows.filter((r) => /USD/.test(r.mserp_trydischargedemurragedesc ?? ""))
+  const list = dem
+    .map((r) => `- **${r.mserp_vesselname}** (${r.mserp_tryprojectsegment}): ${prettyUsd(r.mserp_trydischargedemurragedesc)}`)
+    .join("\n")
   return {
-    match: "demuraj|demurrage|detention|bekleme",
-    steps: ["Tahliye notları taranıyor…"],
+    match: "demuraj|demurrage|detention|bekleme|waiting",
+    steps: [say("Tahliye notları taranıyor…", "Scanning the discharge notes…")],
     text: dem.length
-      ? `Tahliye tarafında not düşülmüş **${dem.length} sefer** var:\n\n${list.join("\n")}\n\nE.M Bakış'taki Demuraj kartı bu notlardan beslenir.`
-      : "Şu an not düşülmüş bir demuraj kaydı yok.",
-    chips: ["Yoldaki seferler", "Dönem performansı"],
+      ? say(
+          `Tahliye tarafında not düşülmüş **${dem.length} sefer** var:\n\n${list}\n\nE.M Bakış'taki Demuraj kartı bu notlardan beslenir.`,
+          `**${dem.length} voyages** carry a note on the discharge side:\n\n${list}\n\nThe Demurrage card on E.M Overview reads these notes.`,
+        )
+      : say("Şu an not düşülmüş bir demuraj kaydı yok.", "There is no demurrage note right now."),
+    chips: [chip.voyages(), chip.period()],
   }
 }
 
@@ -52,71 +77,113 @@ function periodAnswer() {
   const realNet = sum(real, "tyro_netplusd")
   const budNet = sum(bud.filter((r) => keys.has(r.tyro_month)), "tyro_netplusd")
   const diff = realNet - budNet
+  const gap = `${diff >= 0 ? "+" : "−"}${fmtUsd(Math.abs(diff))}`
+  const volume = fmtT(sum(real, "tyro_volumeton"))
+  const revenue = fmtUsd(sum(real, "tyro_revenueusd"))
   return {
-    match: "p&l|kar|kâr|performans|donem|dönem|budget|butce|bütçe|ebitda|period",
-    steps: ["Yönetim P&L'i okunuyor…", "Bütçeyle karşılaştırılıyor…"],
-    text:
+    match: "p&l|kar|kâr|performans|performance|donem|dönem|budget|butce|bütçe|ebitda|period",
+    steps: say(
+      ["Yönetim P&L'i okunuyor…", "Bütçeyle karşılaştırılıyor…"],
+      ["Reading the management P&L…", "Comparing it with the budget…"],
+    ),
+    text: say(
       `${fy} mali yılında kapanan **${real.length} ayda** gerçekleşen net P&L **${fmtUsd(realNet)}**; aynı ayların bütçesi **${fmtUsd(budNet)}**. ` +
-      `Fark **${diff >= 0 ? "+" : "−"}${fmtUsd(Math.abs(diff))}**.\n\n` +
-      `Hacim: ${fmtT(sum(real, "tyro_volumeton"))} · Ciro: ${fmtUsd(sum(real, "tyro_revenueusd"))}.\n\nAyrıntılı tablo E.M Bakış › Dönem Performansı'nda.`,
-    chips: ["Yoldaki seferler", "Bütçeyi aşan merkezler"],
+        `Fark **${gap}**.\n\nHacim: ${volume} · Ciro: ${revenue}.\n\nAyrıntılı tablo E.M Bakış › Dönem Performansı'nda.`,
+      `In fiscal year ${fy}, the **${real.length} closed months** made a net P&L of **${fmtUsd(realNet)}** against a budget of **${fmtUsd(budNet)}**. ` +
+        `The gap is **${gap}**.\n\nVolume: ${volume} · Revenue: ${revenue}.\n\nThe full table is in E.M Overview › Period Performance.`,
+    ),
+    chips: [chip.voyages(), chip.centers()],
   }
 }
 
+const CATEGORY_OF = new Map(ACCOUNTS.flatMap(([acc, , category], i) => [[acc, category], [subsidiaryAccount(i), category]]))
+
+/** Bu ay bütçesini aşan merkezler: Notifications ve Budget vs Actual ile aynı hesap (bütçesi olan dört kategori). */
 function fixedCostAnswer() {
   const { mserp_tryaifixedcostlineentities: lines, mserp_tryaimonthlybudgetplanningtableentities: budget } = buildFinance()
-  const key = new Date(TODAY).toISOString().slice(0, 7)
-  const actual = new Map()
-  for (const l of lines) if ((l.mserp_documentdate ?? "").startsWith(key)) actual.set(l.mserp_costcenter, (actual.get(l.mserp_costcenter) ?? 0) + l.mserp_reportingcurrencyamount)
-  const bud = new Map()
-  for (const b of budget) if (b.mserp_fiscalperioddate.startsWith(key)) bud.set(b.mserp_costcenter, (bud.get(b.mserp_costcenter) ?? 0) + b.mserp_annualbudgetamount)
-  const over = [...actual.entries()]
-    .map(([c, a]) => ({ c, a, b: bud.get(c) ?? 0 }))
-    .filter((x) => x.b > 0 && x.a > x.b)
-    .sort((x, y) => y.a - y.b - (x.a - x.b))
+  const month = new Date(TODAY).toISOString().slice(0, 7)
+  const label = new Map(DEFAULT_CATEGORIES)
+  const total = new Map()
+  const add = (center, category, field, usd) => {
+    if (!label.has(category)) return
+    const t = total.get(center) ?? { center, actual: 0, budget: 0, by: new Map() }
+    t[field] += usd
+    t.by.set(category, (t.by.get(category) ?? 0) + (field === "actual" ? usd : -usd))
+    total.set(center, t)
+  }
+  for (const l of lines) {
+    if ((l.mserp_documentdate ?? "").startsWith(month)) add(l.mserp_costcenter, CATEGORY_OF.get(l.mserp_mainaccountid), "actual", l.mserp_reportingcurrencyamount)
+  }
+  for (const b of budget) {
+    if (b.mserp_fiscalperioddate.startsWith(month)) add(b.mserp_costcenter, b.mserp_ledgercategory, "budget", b.mserp_annualbudgetamount)
+  }
+  const over = [...total.values()].filter((x) => x.budget > 0 && x.actual > x.budget).sort((x, y) => y.actual - y.budget - (x.actual - x.budget))
+  const rows = over
+    .map((x) => {
+      const main = label.get([...x.by].sort((p, q) => q[1] - p[1])[0][0])
+      return say(
+        `- **${x.center}**: gerçekleşen ${fmtUsd(x.actual)} / bütçe ${fmtUsd(x.budget)} · en çok ${main}`,
+        `- **${x.center}**: actual ${fmtUsd(x.actual)} / budget ${fmtUsd(x.budget)} · mostly ${main}`,
+      )
+    })
+    .join("\n")
   return {
-    match: "sabit gider|fixed cost|maliyet merkez|merkez|asan|aşan|over budget|gider",
-    steps: ["Fiş satırları toplanıyor…", "Aylık bütçeyle karşılaştırılıyor…"],
+    match: "sabit gider|fixed cost|maliyet merkez|merkez|center|asan|aşan|over budget|gider",
+    steps: say(
+      ["Fiş satırları toplanıyor…", "Aylık bütçeyle karşılaştırılıyor…"],
+      ["Adding up the voucher lines…", "Comparing them with the monthly budget…"],
+    ),
     text: over.length
-      ? `Bu ay bütçeyi aşan **${over.length} merkez** var:\n\n` +
-        over.map((x) => `- **${x.c}**: gerçekleşen ${fmtUsd(x.a)} / bütçe ${fmtUsd(x.b)} (${fmtUsd(x.a - x.b)} fazla)`).join("\n") +
-        "\n\nSabit Giderler › Bütçe ve Gerçekleşen görünümünde kalem kalem açabilirsin."
-      : "Bu ay bütçeyi aşan merkez yok.",
-    chips: ["Dönem performansı", "Yoldaki seferler"],
+      ? say(
+          `Bu ay bütçesini aşan **${over.length} merkez** var:\n\n${rows}\n\nSabit Giderler › Bütçe ve Gerçekleşen görünümünde fişlerini açabilirsin.`,
+          `**${over.length} ${over.length === 1 ? "center is" : "centers are"} over budget** this month:\n\n${rows}\n\nOpen Fixed Costs › Budget vs Actual to see the vouchers.`,
+        )
+      : say("Bu ay bütçesini aşan merkez yok.", "No center is over budget this month."),
+    chips: [chip.period(), chip.voyages()],
   }
 }
 
 function freightAnswer(metas) {
   const sea = metas.filter((m) => m.term !== "FOB")
   const avg = sea.reduce((a, m) => a + m.freight, 0) / Math.max(1, sea.length)
-  const top = [...sea].sort((a, b) => b.freight - a.freight).slice(0, 3)
+  const top = [...sea]
+    .sort((a, b) => b.freight - a.freight)
+    .slice(0, 3)
+    .map((m) => `- ${m.vessel} · ${m.from} → ${m.to}: ${m.freight.toFixed(1)} $/t`)
+    .join("\n")
   return {
-    match: "navlun|freight|fiyat|price|maliyet",
-    steps: ["Navlun tahminleri okunuyor…"],
-    text:
-      `CFR/CIF seferlerde ortalama tahmini navlun **${avg.toFixed(1)} $/t**. En yüksek üç:\n\n` +
-      top.map((m) => `- ${m.vessel} · ${m.loadPort ?? ""}${m.segment} — ${m.freight.toFixed(1)} $/t`).join("\n"),
-    chips: ["Yoldaki seferler", "Dönem performansı"],
+    match: "navlun|freight|fiyat|price|maliyet|cost per",
+    steps: [say("Navlun tahminleri okunuyor…", "Reading the freight estimates…")],
+    text: say(
+      `CFR/CIF seferlerde ortalama tahmini navlun **${avg.toFixed(1)} $/t**. En yüksek üç:\n\n${top}`,
+      `The average estimated freight on CFR/CIF voyages is **${avg.toFixed(1)} $/t**. The three highest:\n\n${top}`,
+    ),
+    chips: [chip.voyages(), chip.period()],
   }
 }
 
-let cached = null
+const cache = {}
 export function demoAssistant() {
-  cached ??= (() => {
+  cache[lang()] ??= (() => {
     const { voyages } = tradeWorld()
     const metas = voyages.map((v) => v.meta)
     const rows = voyages.map((v) => v.row)
     const greeting = {
-      greeting: "Merhaba Ömer! Seferler, dönem performansı ve sabit giderler hakkında sorabilirsin.",
-      chips: ["Yoldaki seferler", "Dönem performansı", "Bütçeyi aşan merkezler"],
+      greeting: say(
+        "Merhaba Ömer! Seferler, dönem performansı ve sabit giderler hakkında sorabilirsin.",
+        "Hello Ömer! Ask me about voyages, period performance or fixed costs.",
+      ),
+      chips: [chip.voyages(), chip.period(), chip.centers()],
     }
     return {
       office: greeting,
       sales: greeting,
       answers: [voyagesAnswer(metas), demurrageAnswer(metas, rows), fixedCostAnswer(), periodAnswer(), freightAnswer(metas)],
-      fallback:
+      fallback: say(
         "Bu demoda seferler, demuraj, dönem performansı, navlun ve sabit giderler hakkında cevap verebiliyorum. Örneğin \"yoldaki seferler\" yazabilirsin.",
+        "In this demo I can answer about voyages, demurrage, period performance, freight and fixed costs. Try \"voyages under way\".",
+      ),
     }
   })()
-  return cached
+  return cache[lang()]
 }

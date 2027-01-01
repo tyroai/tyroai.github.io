@@ -1,11 +1,10 @@
 import { useMemo } from "react"
 import { PRODUCT_LABEL_KEY } from "@/cbot/products"
-import { formatNumber } from "@/freight/lib/format"
+import { formatDate, formatNumber } from "@/freight/lib/format"
 import { useLocale } from "@/hooks/useLocale"
 
 const DASH = "—"
 
-/** Yüzde ve puan biçimleri; işaretin yeri dile aittir (sözlükte), kod çıplak sayı verir. Eksik = "—". */
 export function useFmt() {
   const { t } = useLocale()
   return useMemo(() => build(t), [t])
@@ -20,9 +19,12 @@ function build(t) {
   }
   const stage = (id) => t(`cbot.cropProgress.stage.${id}`, id)
   const crop = (id) => t(`cbot.cropProgress.crop.${id}`, id)
-  /** Tek ürünlü sayfada yalnız aşama; buğdayda "Kış buğdayı · Ekim". */
   const series = (s, withCrop) => (withCrop ? `${crop(s.crop)} · ${stage(s.stage)}` : stage(s.stage))
-  /** Başlık: tek ürünlü sayfada "Mısır · Hasat", buğdayda ürün adı zaten seride ("Kış buğdayı · Çıkış"). */
   const title = (product, s, withCrop) => (withCrop ? series(s, true) : `${t(PRODUCT_LABEL_KEY[product])} · ${stage(s.stage)}`)
-  return { t, pct, pts, stage, crop, series, title }
+  const cropYear = (year) => t("cbot.cropProgress.cropYear", { year })
+  const week = (period, released) =>
+    released
+      ? t("cbot.cropProgress.tip.weekReleased", { date: formatDate(period), released: formatDate(released) })
+      : t("cbot.cropProgress.tip.week", { date: formatDate(period) })
+  return { t, pct, pts, stage, crop, series, title, cropYear, week }
 }

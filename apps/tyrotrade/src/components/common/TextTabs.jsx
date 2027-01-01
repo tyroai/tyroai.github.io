@@ -6,20 +6,6 @@ import { cn } from "@/lib/utils"
 const GLIDE = { type: "spring", visualDuration: 0.36, bounce: 0.12 }
 const STILL = { duration: 0 }
 
-/**
- * Sade metin sekmeleri (tyro'nun sekme şeridi) — altı çizili seçim, yanında küçük sayı rozeti.
- * Kutu ve hap yok; seçili sekmenin altındaki çizgi kayar (hareketi azalt tercihinde atlar).
- *
- * | `kind` | rol | kullanım |
- * |---|---|---|
- * | `tabs`  | `tablist` / `tab` (`aria-selected`, `aria-controls`) | sayfa sekmeleri |
- * | `group` | `group` / düğme (`aria-pressed`) | görünüm anahtarı |
- *
- * Yalnız seçili seçenek sekme durağı; oklar · Home · End seçimi değiştirir (sağdan sola dilde
- * ters). `rail`: altta ince ray. `size`: "sm" · "md" · "lg".
- *
- * @param {{ value: any, label: string, count?: import("react").ReactNode }[]} p.options
- */
 export function TextTabs({
   options,
   value,
@@ -54,7 +40,6 @@ export function TextTabs({
       className={cn(
         "flex min-w-0 items-stretch overflow-x-auto [scrollbar-width:none]",
         size === "sm" ? "gap-4" : "gap-6",
-        // Ray gölgeyle (içe): kaydırılabilir kapta alttaki çizgi kesilmesin.
         rail && "shadow-[inset_0_-1px_0_var(--border)]",
         className,
       )}
@@ -84,13 +69,11 @@ export function TextTabs({
                   : size === "lg"
                     ? "h-12 text-[1rem]"
                     : "h-11 text-[0.875rem]",
-                // Seçili olmayan yazı da AA: soluk gri değil, yazı renginin %65'i.
                 on ? "text-foreground" : "text-foreground/65 hover:text-foreground",
               )}
             >
               <span className="truncate">{o.label}</span>
               {o.count != null && (
-                // Sayı rozeti: seçili sekmede marka tonunda, ötekilerde sakin gri.
                 <span
                   className={cn(
                     "inline-flex min-w-5 items-center justify-center rounded-full px-1.5 py-px font-semibold tabular-nums transition-colors",

@@ -10,41 +10,19 @@ import {
   type PendingPayments,
 } from "@/freight/lib/selectors/overview";
 import { buildProjectNameLookup } from "@/freight/lib/vesselLabel";
+import { ExposureOverrideContext } from "@/freight/data/exposureSource";
 
-/** Ship-plan entity — the sole source for the payment-pending card. */
 const SHIP_ENTITY_SET = "mserp_tryaiprojectshiprelationentities";
-/** Project header entity — carries `mserp_traderid` / `mserp_maintraderid`. */
 const PROJECT_ENTITY_SET = "mserp_etgtryprojecttableentities";
-/** Sub-project header entity — inherits trader from its parent (FK `mserp_projid`). */
 const SUBPROJECT_ENTITY_SET = "mserp_trysubprojectentities";
 
-/** Only Fatih TYROoğlu's (TRD-FTB) voyages surface in this alert — the
- *  rest of the book is tracked through a different payment process. */
-const PENDING_PAYMENTS_TRADER = "TRD-FTB";
+const PENDING_PAYMENTS_TRADER = "TRD-OGM";
 
-/**
- * 🔒 Read-only hook: the "Ödeme Bekleyen Gemiler" card, sourced DIRECTLY
- * from the cached ship-plan rows — NOT from the composed/filtered project
- * list. This is what makes the card a true global alert:
- *
- * - independent of every page filter (group / segment / status / period) —
- *   those live in page state and never touch this cache;
- * - independent of the segment scope that drops headerless projects;
- * - independent of sub-project elevation (a voyage whose only record is a
- *   sub-project ship row, e.g. ORGANIK01-71, is still counted here).
- *
- * The one deliberate scope restriction: only `PENDING_PAYMENTS_TRADER`
- * (TRD-FTB) voyages are included, joined in via the project header (and,
- * for elevated sub-projects, the parent project the sub-project inherits
- * its trader from) — ship-plan rows carry no trader column of their own.
- *
- * Re-derives only when the ship / project / sub-project cache fingerprints
- * change (same pattern as useRealProjects / useFreightPrices).
- */
 export function usePendingPayments(): PendingPayments {
   const fpShip = useCacheFingerprint(SHIP_ENTITY_SET);
   const fpProjects = useCacheFingerprint(PROJECT_ENTITY_SET);
   const fpSubProjects = useCacheFingerprint(SUBPROJECT_ENTITY_SET);
+  const override = React.useContext(ExposureOverrideContext);
   return React.useMemo(() => {
     const shipCache = readCache<Record<string, unknown>>(SHIP_ENTITY_SET);
     const projectCache = readCache<Record<string, unknown>>(PROJECT_ENTITY_SET);
@@ -55,7 +33,7 @@ export function usePendingPayments(): PendingPayments {
       projectCache?.value ?? [],
       subProjectCache?.value ?? []
     );
-    const shipRows = (shipCache?.value ?? []).filter((s) => {
+    const shipRows = (override?.shipRows ?? shipCache?.value ?? []).filter((s) => {
       const projectNo = readStr(s, "mserp_tryshipprojid").trim();
       const trader = traderByProjectId.get(projectNo);
       return (
@@ -72,8 +50,7 @@ export function usePendingPayments(): PendingPayments {
         subProjectCache?.value ?? []
       )
     );
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [fpShip, fpProjects, fpSubProjects]);
+  }, [fpShip, fpProjects, fpSubProjects, override]);
 }
 
 function readStr(r: Record<string, unknown>, k: string): string {
@@ -81,10 +58,6 @@ function readStr(r: Record<string, unknown>, k: string): string {
   return typeof v === "string" ? v : v == null ? "" : String(v);
 }
 
-/** Maps every project id (parent AND elevated sub-project) to its trader
- *  codes, so ship-plan rows — which carry no trader column — can be
- *  filtered by trader via their `mserp_tryshipprojid` FK. Sub-projects
- *  inherit the parent's trader (they don't own the column themselves). */
 function buildTraderLookup(
   projectRows: Record<string, unknown>[],
   subProjectRows: Record<string, unknown>[]
@@ -112,7 +85,6 @@ function buildTraderLookup(
   return lookup;
 }
 
-/* ─────────── Cache fingerprint (same pattern as sibling hooks) ─────────── */
 
 function useCacheFingerprint(entitySet: string): string {
   const [fp, setFp] = React.useState(() => cacheFingerprint(entitySet));
@@ -136,7 +108,6 @@ function useCacheFingerprint(entitySet: string): string {
       window.removeEventListener("storage", storageHandler);
       window.removeEventListener(CACHE_UPDATED_EVENT, cacheHandler);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [entitySet]);
   return fp;
 }

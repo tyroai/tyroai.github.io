@@ -6,7 +6,6 @@ import { localeToIntl } from "@/lib/numberLocale"
 export const DASH = "—"
 const missing = (v) => v === null || v === undefined || Number.isNaN(v)
 
-// Kaynak birim adı → sözlük anahtarı sonu. Bilinmeyen birim ham yazılır (uydurma çeviri yok).
 const UNIT_IDS = {
   "Million Acres": "acres",
   Bushels: "bushelsPerAcre",
@@ -22,7 +21,6 @@ const UNIT_IDS = {
   "%": "pct",
 }
 
-/** Sayı ve etiket biçimleyiciler; eksik değer ASLA 0 yazılmaz, "—" döner. */
 export function useWasdeFormat() {
   const { t, locale } = useLocale()
   return useMemo(() => {
@@ -43,8 +41,11 @@ export function useWasdeFormat() {
       return cache.get(key)
     }
     const month = new Intl.DateTimeFormat(intl, { month: "short", year: "2-digit", timeZone: "UTC" })
+    const monthFull = new Intl.DateTimeFormat(intl, { month: "long", year: "numeric", timeZone: "UTC" })
     return {
       monthYear: (iso) => month.format(new Date(`${iso}T00:00:00Z`)),
+      monthLong: (iso) => monthFull.format(new Date(`${iso}T00:00:00Z`)),
+      unitShort: (raw) => (UNIT_IDS[raw] ? t(`cbot.wasde.unitShort.${UNIT_IDS[raw]}`) : raw),
       num: (v, d = 0) => (missing(v) ? DASH : nf(d, false).format(v)),
       signed: (v, d = 0) => (missing(v) ? DASH : nf(d, true).format(v)),
       unit: (raw) => (UNIT_IDS[raw] ? t(`cbot.wasde.unit.${UNIT_IDS[raw]}`) : raw),

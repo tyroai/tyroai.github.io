@@ -3,23 +3,23 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import Copy01Icon from "@hugeicons/core-free-icons/Copy01Icon";
 import Tick02Icon from "@hugeicons/core-free-icons/Tick02Icon";
 import type { Point } from "@/freight/components/dashboard/pnlPoint";
+import { pnlRealizedSums } from "@/freight/components/dashboard/pnlYear";
 import { PnlStatementView } from "@/freight/components/dashboard/PnlStatementView";
 import type { EmOverviewModel } from "@/freight/hooks/useEmOverview";
 import { formatNumber } from "@/freight/lib/format";
 import { usePnlData } from "@/freight/lib/pnl/pnlStore";
-import { buildSegTree, sumBudgetSegs, sumRealizedSegs } from "@/freight/lib/segmentTree";
+import { buildSegTree, sumBudgetSegs, sumRealizedSegs, viewExtrasUsed } from "@/freight/lib/segmentTree";
 import { budgetDeepInsights } from "./model";
 import { Chevron, usePct } from "./parts";
+import { PnlEmpty } from "./PnlEmpty";
 import { EoSheet, Kpis, Note, Section, TyroNote } from "./sheet";
 import { useEoLocale as useLocale } from "./strings";
 import type { EnergyOverviewViewModel } from "./useEnergyOverviewModel";
 
 const num = (v: number) => formatNumber(Math.round(v));
 type Cells = (number | null)[];
-/** Segment satırı; `children` doluysa ara toplamdır (bugün yalnız `Trading Co.`). */
 type SegRow = { name: string; cells: Cells; children?: { name: string; cells: Cells }[] };
 
-/** Ayın satırı ve altında segmentleri; ilk hücredeki düğme segmentleri açar. */
 function MonthRows({
   id,
   label,
@@ -39,7 +39,6 @@ function MonthRows({
   onToggle: () => void;
   empty: string;
 }) {
-  // Açık grup (tek slot). Ay kapanınca sıfırlanmaz: yeniden açan kişi bıraktığı yerden devam eder.
   const [openGroup, setOpenGroup] = React.useState<string | null>(null);
   const td = (v: number | null, k: number) => (
     <td key={k} className={v != null && v < 0 ? "eo-neg" : undefined}>{v == null ? "—" : num(v)}</td>
@@ -66,7 +65,6 @@ function MonthRows({
                 <tr className="sub" data-group={isGroup ? "" : undefined} data-open={gOpen ? "" : undefined} onClick={isGroup ? toggleGroup : undefined}>
                   <td>
                     {isGroup ? (
-                      // stopPropagation ŞART: satırın kendi onClick'i ile çift tetiklenip hemen kapanırdı.
                       <button type="button" className="eo-rowbtn" aria-expanded={gOpen} onClick={(e) => { e.stopPropagation(); toggleGroup(); }}>
                         <Chevron />
                         {s.name}
@@ -96,10 +94,6 @@ function MonthRows({
   );
 }
 
-/**
- * Bütçe ve gerçekleşen ayrıntısı: özet, aylık bütçe ve gerçekleşen tabloları (aya tıklayınca
- * segmentleri), kompakt K&Z tablosu ve panoya kopyalama. Noktalar grafikle aynıdır (`m.points`).
- */
 export function BudgetSheet({
   vm,
   m,
@@ -110,7 +104,6 @@ export function BudgetSheet({
   vm: EmOverviewModel;
   m: EnergyOverviewViewModel;
   open: boolean;
-  /** Grafikte tıklanan ay; satırı açık ve görünür gelir. */
   month: string | null;
   onOpenChange: (open: boolean) => void;
 }) {
@@ -121,10 +114,7 @@ export function BudgetSheet({
   const [copied, setCopied] = React.useState(false);
   const body = React.useRef<HTMLDivElement>(null);
   const pnl = usePnlData();
-  // Kompakt tablo konsolide rakamdır; segmentle sınırlı kişiye gösterilmez.
   const statement = m.segments || m.pnlStatus === "blank" ? null : (pnl.data?.statements?.[vm.fyShortLabel] ?? null);
-  // Trading Co. ara toplamı: sunumda alt segmentler onun altında toplanıyor. Segmentle sınırlı kişide
-  // grup yok (eski tasarımdaki `scopePnlExports` kuralı). Üyelik veriden, toplam çocuklardan.
   const groups = m.segments ? null : (pnl.data?.exports?.[vm.fyShortLabel]?.segmentGroups ?? null);
 
   React.useEffect(() => {
@@ -139,6 +129,13 @@ export function BudgetSheet({
   const real = m.points.filter((p): p is Point & { realized: NonNullable<Point["realized"]> } => !!p.realized);
   const b = m.budget;
   const variance = b ? b.realized - b.ytd : null;
+  const sums = pnlRealizedSums(real.map((p) => p.realized));
+  const plLabel = sums.usesNet ? t("dash.pnl.realizedNetPl") : t("dash.pnl.pl");
+  const pending = (title: string, note: string) => (
+    <Note>
+      <b>{title}.</b> {note}
+    </Note>
+  );
   const sumOf = (rows: Cells[]) => rows.reduce<number[]>((acc, r) => r.map((v, i) => (acc[i] ?? 0) + (v ?? 0)), []);
   const bCells = (p: (typeof budget)[number]): Cells => [p.budget.budgetAmountUsd, p.budget.budgetQtyTons, p.budget.netPlUsd];
   const rCells = (p: (typeof real)[number]): Cells => {
@@ -152,6 +149,7 @@ export function BudgetSheet({
   const bHead = [t("eo.b.revenue"), t("eo.b.qty"), t("eo.b.pl")];
   const rHead = [t("eo.b.qty"), t("eo.b.revenue"), t("eo.b.realizedPl"), t("eo.b.fix"), "EBITDA", t("eo.b.net")];
   const toggle = (id: string) => setOpenRow((cur) => (cur === id ? null : id));
+  const extras = viewExtrasUsed([...budget.map((p) => p.budget.segments), ...real.map((p) => p.realized.segments)], groups);
 
   const copy = async () => {
     const line = (label: string, cells: Cells) => [label, ...cells.map((v) => (v == null ? "" : Math.round(v)))].join("\t");
@@ -167,7 +165,6 @@ export function BudgetSheet({
       setCopied(true);
       setTimeout(() => setCopied(false), 1600);
     } catch {
-      // Pano izni yok: düğme sessiz kalır, tablo ekranda duruyor.
     }
   };
 
@@ -226,7 +223,7 @@ export function BudgetSheet({
               ))}
             </div>
           )}
-          {/* Kopyalanınca ikon onaya döner, düğme yeşil tona geçer (aria-live ile duyurulur). */}
+          { }
           <button type="button" className="eo-ghost eo-copy" data-done={copied || undefined} onClick={copy} aria-live="polite">
             <HugeiconsIcon key={copied ? "ok" : "copy"} icon={copied ? Tick02Icon : Copy01Icon} size={16} strokeWidth={2} aria-hidden="true" />
             {t(copied ? "eo.b.copied" : "dash.pnl.copy")}
@@ -236,27 +233,49 @@ export function BudgetSheet({
     >
       <div ref={body}>
         {m.points.length === 0 ? (
-          <Note>{t(m.pnlStatus === "blank" ? "eo.blank" : m.pnlStatus === "loading" ? "eo.list.loading" : m.pnlStatus === "error" ? "eo.list.error" : "eo.band.noBudget")}</Note>
+          <PnlEmpty
+            status={m.pnlStatus}
+            fy={vm.fyShortLabel}
+            jumpTo={m.pnlJumpTo}
+            onJump={(fy) => vm.setFilters((f) => ({ ...f, period: "fy", fyKey: fy }))}
+          />
         ) : (
           <>
-            {b && variance != null && (
+            {b && variance != null ? (
               <Kpis
                 items={[
                   { label: t("dash.pnl.budgetYtd"), value: m.usd(b.ytd) },
-                  { label: t("dash.pnl.tabRealized"), value: m.usd(b.realized), tone: b.realized < 0 ? "neg" : "accent" },
+                  {
+                    label: sums.usesNet ? `${t("dash.pnl.tabRealized")} · ${plLabel}` : t("dash.pnl.tabRealized"),
+                    value: m.usd(b.realized),
+                    tone: b.realized < 0 ? "neg" : "accent",
+                  },
                   { label: t("dash.pnl.variance"), value: (variance > 0 ? "+" : "") + m.usd(variance), tone: variance < 0 ? "neg" : "pos" },
                   { label: t("dash.pnl.variancePct"), value: b.ytd > 0 ? (variance > 0 ? "+" : "") + pct(variance, b.ytd) : "—", tone: variance < 0 ? "neg" : "pos" },
                 ]}
               />
+            ) : (
+              real.length > 0 && (
+                <Kpis
+                  items={[
+                    { label: plLabel, value: m.usd(sums.pl), tone: sums.pl < 0 ? "neg" : "accent" },
+                    { label: t("dash.pnl.revenue"), value: m.usd(sums.revenue) },
+                    { label: t("dash.pnl.qty"), value: `${num(sums.qty)} t` },
+                    { label: t("dash.pnl.ebitda"), value: m.usd(sums.ebitda), tone: sums.ebitda < 0 ? "neg" : undefined },
+                  ]}
+                />
+              )
             )}
             <TyroNote insights={[...budgetDeepInsights(m.points, m.usd), m.insights.find((x) => x.id === "gap")]} />
             {view === "statement" && statement ? (
               <PnlStatementView statement={statement} />
             ) : (
               <>
-                {budget.length > 0 && (
-                  <Section title={t("dash.pnl.tabBudget")} count={budget.length} aside={b ? m.usd(b.total) : undefined} tone="plan">
-                    {table("b", bHead, budget.map((p) => ({
+                { }
+                <Section title={t("dash.pnl.tabBudget")} count={budget.length || undefined} aside={b ? m.usd(b.total) : undefined} tone="plan">
+                  {budget.length === 0
+                    ? pending(t("dash.pnl.pendingBudgetTitle", { fy: vm.fyShortLabel }), t("dash.pnl.pendingBudget"))
+                    : table("b", bHead, budget.map((p) => ({
                       p,
                       cells: bCells(p),
                       segs: p.budget.segments
@@ -267,10 +286,11 @@ export function BudgetSheet({
                           }))
                         : null,
                     })))}
-                  </Section>
-                )}
-                <Section title={t("dash.pnl.tabRealized")} count={real.length} aside={b ? m.usd(b.realized) : undefined} tone="real">
-                  {table("r", rHead, real.map((p) => ({
+                </Section>
+                <Section title={t("dash.pnl.tabRealized")} count={real.length || undefined} aside={real.length ? m.usd(sums.pl) : undefined} tone="real">
+                  {real.length === 0
+                    ? pending(t("dash.pnl.pendingYearTitle", { fy: vm.fyShortLabel }), t("dash.pnl.pendingYear"))
+                    : table("r", rHead, real.map((p) => ({
                     p,
                     cells: rCells(p),
                     segs: p.realized.segments
@@ -282,6 +302,9 @@ export function BudgetSheet({
                       : null,
                   })))}
                 </Section>
+                {extras.map((x) => (
+                  <Note key={x.parent}>{t("dash.pnl.viewExtras", { parent: x.parent, extras: x.extras.join(", ") })}</Note>
+                ))}
               </>
             )}
           </>

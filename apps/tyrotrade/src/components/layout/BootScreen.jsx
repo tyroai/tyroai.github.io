@@ -1,9 +1,5 @@
 import { useLocale } from "@/hooks/useLocale"
 
-/**
- * Uygulama kapısı yetki satırını ve tanımları beklerken görünen ekran. Bu bekleme ara servis soğukken
- * birkaç saniye sürebiliyor; boş sayfa "bozuldu" diye okunuyordu.
- */
 export default function BootScreen() {
   const { t } = useLocale()
   return (

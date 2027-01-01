@@ -1,11 +1,5 @@
-/**
- * Düzenleyiciye eklenen resim dosyası → OneNote'a gidecek `data:` adresi. Telefon fotoğrafı
- * (4000 px, 3–8 MB) en uzun kenarı 1600 px olacak biçimde küçültülür ve JPEG'e çevrilir: istek
- * hızlı kalır, sayfada net görünür. Küçük PNG/GIF olduğu gibi gider (saydamlık, animasyon kalsın).
- */
 
 const LONG_EDGE = 1600
-/** Gönderilecek tek resmin üst sınırı (base64 ile ~5.3 MB istek). */
 const MAX_BYTES = 4 * 1024 * 1024
 const KEEP_AS_IS = /^image\/(png|gif|webp)$/
 const KEEP_MAX = 1.5 * 1024 * 1024
@@ -22,7 +16,6 @@ const readAsDataUrl = (blob: Blob) =>
     r.readAsDataURL(blob)
   })
 
-/** Dosya adından görünür ad (uzantısız); ekran okuyucu ve OneNote `alt`ı için. */
 const altOf = (name: string) => name.replace(/\.[a-z0-9]+$/i, "").slice(0, 120)
 
 export async function prepareImage(file: File): Promise<PreparedImage> {
@@ -47,7 +40,6 @@ export async function prepareImage(file: File): Promise<PreparedImage> {
     canvas.height = h
     const ctx = canvas.getContext("2d")
     if (!ctx) return { ok: false, reason: "read" }
-    // JPEG'de saydam alan siyah olmasın.
     ctx.fillStyle = "#fff"
     ctx.fillRect(0, 0, w, h)
     ctx.drawImage(bitmap, 0, 0, w, h)
@@ -62,11 +54,9 @@ export async function prepareImage(file: File): Promise<PreparedImage> {
   }
 }
 
-/** Panodan ya da sürüklemeden gelen dosyalardan resimler. */
 export const imageFiles = (list: FileList | null | undefined): File[] =>
   Array.from(list ?? []).filter((f) => /^image\//.test(f.type))
 
-/** Yapıştırma: resim dosyası varsa resim olarak eklenir, yoksa düz yazı (biçim taşınmaz). */
 export function pasteInto(
   e: { preventDefault: () => void; clipboardData: DataTransfer },
   onImages: (files: File[], id: string | null) => void,

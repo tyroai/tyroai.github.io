@@ -27,12 +27,6 @@ import { effectiveFormat, useFormatBar } from "./useFormatBar"
 
 const RO_ICON = { image: Image01Icon, table: Table01Icon, file: Attachment01Icon }
 
-/**
- * Yazı öğesi: yerinde düzenlenir (`contentEditable`). İçerik bir kez yazılır, sonra React ona
- * dokunmaz (imleç kaymasın); kayıtta `innerHTML` okunur. Biçimi değişince (başlık, madde) öğe
- * yazının o anki hâliyle yeniden çizilir (`format.html`). Yapıştırma düz yazı, Enter satır sonu
- * (yeni öğe değil: Graph öğeyi kimliğiyle değiştirir).
- */
 const TextBlock = memo(function TextBlock({ block, format, register, onDirty, onImages }) {
   const { tag, list, dataTag } = effectiveFormat(block, format)
   const asItem = Boolean(list)
@@ -60,13 +54,6 @@ const TextBlock = memo(function TextBlock({ block, format, register, onDirty, on
   )
 })
 
-/**
- * OneNote sayfasını uygulama içinde düzenleme (okuyucunun Düzenle kipi; `Notes.ReadWrite`).
- * Başlık, paragraflar, başlıklar ve maddeler yerinde düzenlenir; görsel, tablo ve ek salt okunur
- * kutu ("OneNote'ta düzenlenir"); en altta sayfanın sonuna eklenecek not. Kayıt yalnız değişen
- * öğeleri gönderir (`lib/onenote/onenoteEdit` › `buildPatch`). Dışarıya `ref` ile `save()`;
- * durum (`dirty`, `busy`) `onState` ile okuyucunun düğmelerine gider. `onSaved`: kayıt bitti.
- */
 export function OneNoteEditor({ page, ref, onState, onSaved }) {
   const { t } = useLocale()
   const { instance, accounts } = useMsal()
@@ -94,7 +81,6 @@ export function OneNoteEditor({ page, ref, onState, onSaved }) {
   )
   const onRun = (key) => {
     if (key !== "image") return fmt.run(key)
-    // Dosya penceresi odağı alır: hedef (imlecin yeri) şimdi saklanır.
     pickFor.current = { where: fmt.state.where, id: fmt.state.id }
     picker.current?.click()
   }
@@ -132,7 +118,6 @@ export function OneNoteEditor({ page, ref, onState, onSaved }) {
       onSaved(true)
       return
     }
-    // Neden kodu (HTTP · Graph kodu) kişisel veri taşımaz: destek için uyarıda gösterilir.
     const detail = [...new Set(failed.map((f) => f.detail).filter(Boolean))].join(" · ")
     const what = [...new Set(failed.map((f) => t(`onenote.edit.kind.${commandKind(f.command)}`)))]
     if (!done) {
@@ -142,7 +127,6 @@ export function OneNoteEditor({ page, ref, onState, onSaved }) {
       })
       return
     }
-    // Bir kısmı yazıldı: öğe kimlikleri değişmiş olabilir, düzenleyici sayfanın yeni hâliyle açılmalı.
     notify.warning(t("onenote.edit.partial", { what: what.join(", ") }), { description: detail })
     onSaved(true)
   }
@@ -169,14 +153,12 @@ export function OneNoteEditor({ page, ref, onState, onSaved }) {
       ref={root}
       className="on-ed"
       onKeyDown={(e) => {
-        // Cmd/Ctrl+S kaydeder (tarayıcının "sayfayı kaydet"i yerine).
         if (!(e.metaKey || e.ctrlKey) || e.altKey) return
         const key = e.key.toLowerCase()
         if (key === "s") {
           e.preventDefault()
           save()
         }
-        // ⌘B/I/U yazıda biçimdir: kenar çubuğunun ⌘B kısayoluna (pencerede) ulaşmasın.
         const mark = { b: "bold", i: "italic", u: "underline" }[key]
         if (mark && e.target.closest?.("[data-ed]")) {
           e.preventDefault()
@@ -266,7 +248,6 @@ export function OneNoteEditor({ page, ref, onState, onSaved }) {
           onPaste={(e) => pasteInto(e, onImages, null)}
           onKeyDown={fmt.onAreaKey}
           onInput={(e) => {
-            // Boşaltılınca tarayıcının bıraktığı `<br>` gitsin: yer tutucu yeniden görünsün.
             const el = e.currentTarget
             if (!el.textContent && !el.querySelector("li,[data-tag],img")) el.innerHTML = ""
             markDirty()

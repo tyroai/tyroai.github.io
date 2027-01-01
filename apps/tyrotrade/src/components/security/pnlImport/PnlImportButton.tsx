@@ -8,11 +8,6 @@ import { cn } from "@/lib/utils";
 import { RING } from "../primitives";
 import { PnlImportPanel } from "./PnlImportPanel";
 
-/**
- * Güvenlik sayfası — "PnL içe aktar": ayın sunum Excel'inden E.M Bakış'ın K&Z verisini Dataverse'e
- * yazar (istek üzerine burada; veri yönetimi bir admin işi). YALNIZ tam yetkili adminlerde çizilir;
- * asıl kapı sunucuda (yazma "tyroTrade Security Admin" rolünde). Görünüşü "Kişi ekle"nin aynısı.
- */
 export function PnlImportButton() {
   const { t } = useLocale();
   const { isAdmin } = useAccess();

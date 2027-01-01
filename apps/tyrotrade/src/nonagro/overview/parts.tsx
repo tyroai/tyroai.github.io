@@ -6,6 +6,7 @@ import SparklesIcon from "@hugeicons/core-free-icons/SparklesIcon";
 import Wallet01Icon from "@hugeicons/core-free-icons/Wallet01Icon";
 import { AnimatedNumber } from "@/freight/components/dashboard/AnimatedNumber";
 import { requestOpenChat, setPendingAsk } from "@/lib/chatBus";
+import { useOverviewLive } from "@/nonagro/surface";
 import { useEoLocale as useLocale } from "./strings";
 import { getNumberLocale } from "@/lib/numberLocale";
 import type { Insight, InsightTarget, VesselExposure } from "./model";
@@ -27,32 +28,31 @@ export const Chevron = () => (
 
 const clamp = (v: number) => Math.max(0, Math.min(100, v));
 
-/** Yüzde metni sözlükten: TR `%18`, EN `18%`. */
 export function usePct() {
   const { t } = useLocale();
   const fmt = new Intl.NumberFormat(getNumberLocale(), { maximumFractionDigits: 1 });
   return (part: number, whole: number) => t("eo.pct", { v: fmt.format(whole > 0 ? (part / whole) * 100 : 0) });
 }
 
-/** Bütçe çubuğu: tam uzunluk yıllık bütçe; gerçekleşen, tahmin ve bugüne kadarki bütçe üstünde. */
 export function Bullet({ m }: { m: EnergyOverviewViewModel }) {
   const { t } = useLocale();
   const pct = usePct();
   const b = m.budget;
   if (!b) return null;
   const forecast = m.cards.period ? m.perf.estPL : null;
+  const scaled = b.total > 0;
   const w = (v: number) => `${clamp((v / b.total) * 100)}%`;
   return (
     <div>
-      <div className="eo-bt" role="img" aria-label={t("eo.bullet.aria", { pct: pct(b.realized, b.total) })}>
-        {forecast != null && <i className="fc" style={{ width: w(forecast) }} />}
-        <i className="re" style={{ width: w(b.realized) }} />
-        <u style={{ insetInlineStart: w(b.ytd) }} />
+      <div className="eo-bt" role="img" aria-label={scaled ? t("eo.bullet.aria", { pct: pct(b.realized, b.total) }) : t("eo.band.noScale")}>
+        {scaled && forecast != null && <i className="fc" style={{ width: w(forecast) }} />}
+        {scaled && <i className="re" style={{ width: w(b.realized) }} />}
+        {scaled && <u style={{ insetInlineStart: w(b.ytd) }} />}
       </div>
       <div className="eo-bl">
         <span>
           <i className="eo-dot" data-k="re" />
-          {t("eo.bullet.realized")} <b>{pct(b.realized, b.total)}</b>
+          {t("eo.bullet.realized")} <b>{scaled ? pct(b.realized, b.total) : m.usd(b.realized)}</b>
         </span>
         <span>
           <i className="eo-tick" />
@@ -80,7 +80,6 @@ const LIST_META: Record<ListKind, { icon: IconSvgElement; titleKey: string; tone
 
 export type OpenList = (kind: ListKind, from: HTMLElement) => void;
 
-/** Listenin paylarını gösteren ince çubuk: en büyük sefer en koyu. */
 function Share({ list, tone }: { list: VoyageList; tone?: "warn" }) {
   const rows = list.rows.filter((r) => r.usd > 0).slice(0, 6);
   return (
@@ -100,7 +99,6 @@ function listSummary(list: VoyageList, t: ReturnType<typeof useLocale>["t"], usd
   return t("eo.list.summary", { n: list.count, vessel: top.label || top.projectNo, amount: usd(top.usd) });
 }
 
-/** Dikkat kartı: demuraj, detention ya da ödeme bekleyen; iki görünümde de aynı bileşen. */
 export function Attention({
   kind,
   list,
@@ -135,7 +133,6 @@ export function Attention({
   );
 }
 
-/** Keskin görünümdeki sefer kartı: başlıkta toplam, altında ilk üç sefer. */
 export function ListCard({
   kind,
   list,
@@ -193,7 +190,6 @@ export function ListCard({
   );
 }
 
-/** Gemi bazında açık kalemler: üç listeyi sefere göre birleştirir. */
 export function Vessels({
   rows,
   usd,
@@ -238,7 +234,6 @@ export function Vessels({
 
 const ASK_KEYS = ["eo.ask.budget", "eo.ask.pending", "eo.ask.detention"] as const;
 
-/** TYRO bulguları: ekrandaki rakamlardan kural tabanlı; sorular TYRO Trader'a gider. */
 export function Tyro({
   insights,
   count,
@@ -253,6 +248,7 @@ export function Tyro({
   onOpen: (target: InsightTarget) => void;
 }) {
   const { t } = useLocale();
+  const live = useOverviewLive();
   const ask = (key: string) => {
     setPendingAsk({ question: t(key), agent: "tyro trader" });
     requestOpenChat({ focusComposer: true });
@@ -279,11 +275,13 @@ export function Tyro({
           <Chevron />
         </button>
       ))}
-      <div className="eo-ask">
-        {ASK_KEYS.map((k) => (
-          <button type="button" key={k} onClick={() => ask(k)}>{t(k)}</button>
-        ))}
-      </div>
+      {live && (
+        <div className="eo-ask">
+          {ASK_KEYS.map((k) => (
+            <button type="button" key={k} onClick={() => ask(k)}>{t(k)}</button>
+          ))}
+        </div>
+      )}
       <p className="eo-sm" style={{ marginTop: "0.5rem" }}>{t("eo.tyro.note")}</p>
     </div>
   );

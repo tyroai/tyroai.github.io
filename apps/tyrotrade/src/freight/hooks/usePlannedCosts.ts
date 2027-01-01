@@ -7,22 +7,6 @@ import {
 } from "@/freight/lib/dataverse/plannedCosts";
 import { futureMaxIso } from "@/freight/lib/dataverse/fixedCosts";
 
-/**
- * Seçili dönemin PLANLANAN gideri — `useBudgetCosts`'un aynası.
- *
- * Aynı önbellek deseni: BELLEKTE tutulur (kalıcı depoya yazılmaz, çünkü bu
- * sayfanın verisi mali plandır ve aynı tarayıcıyı kullanan başka birine
- * bırakılmaz), anahtar yuvarlanmış ay penceresidir.
- *
- * `enabled` sekme tembel çekimi içindir: `client.ts` imzasında `AbortSignal`
- * yok, yani uçmuş bir istek gerçekten iptal edilemiyor. Çözüm isteği hiç
- * başlatmamak — kullanıcı Planlanan sekmesine geçene kadar tek bir sorgu
- * bile gitmez.
- *
- * Önbellek Bütçe hook'unun önbelleğinden AYRI: aynı pencere anahtarı iki
- * farklı entity'yi adresliyor, tek harita paylaşılsaydı bir sekme diğerinin
- * satırlarını gösterirdi.
- */
 const cache = new Map<string, PlannedCostsResult>();
 const CACHE_LIMIT = 8;
 
@@ -38,7 +22,6 @@ function remember(key: string, result: PlannedCostsResult): void {
 
 export interface UsePlannedCostsState {
   rows: PlannedCostsResult["rows"];
-  /** Sorgunun kullandığı yuvarlanmış ay penceresi — arayüz bunu yazar. */
   window: PlannedWindow;
   fetchedAt: number | null;
   isLoading: boolean;
@@ -60,8 +43,6 @@ export function usePlannedCosts(
   options?: { enabled?: boolean },
 ): UsePlannedCostsState {
   const enabled = options?.enabled ?? true;
-  // Plan gelecek ayları da taşıyor (ölçüldü: kayıtlar 2026-07 ve 2027-07);
-  // pencere bugünde kesilmemeli.
   const win = React.useMemo(() => plannedMonthWindow(from, to, futureMaxIso()), [from, to]);
   const key = `${win.from}..${win.to}`;
 
@@ -88,8 +69,6 @@ export function usePlannedCosts(
       setState({ key, result: cached, fetching: false, error: null });
       return;
     }
-    // Yenile (aynı anahtar) eldeki sonucu KORUR; dönem değişimi düşürür —
-    // başka dönemin planı yeni tarihlerin altında bir an bile görünmemeli.
     setState((s) => ({
       key,
       result: s.key === key ? s.result : null,

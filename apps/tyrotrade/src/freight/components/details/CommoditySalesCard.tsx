@@ -14,34 +14,8 @@ interface Props {
   project: Project;
 }
 
-/** F&O `mserp_tryexpensetype` kodları — Navlun. Sağ paneldeki "Navlun/Miktar"
- *  kutusu, tahmini gider satırları arasında bu kodlardan hangisi varsa onun
- *  birim fiyatını (USD/ton) gösterir. İkisi aynı anda nadiren bulunur; ikisi
- *  de varsa öncelik listedeki ilk koda (730026) aittir. costEstimateLines.code
- *  bu raw koddur. */
-/**
- * Cargo info card for the project right panel.
- *
- * Shows:
- *   - Product name (with hover tooltip listing distinct invoice line
- *     items: code + Turkish name + tons)
- *   - Tahmini Miktar  ← `mserp_cargoquantity`     (vesselPlan.voyageTotalTonnage)
- *   - Tahmini Bedel   ← `mserp_netfreightamount`  (vesselPlan.netFreightAmount)
- *   - Tahmini Fiyat   = Bedel / Miktar (per-ton)
- *
- * The realised-sales × budget breakdown lives in `BudgetSalesCard`
- * (rendered below this in the right panel). Splitting them keeps each
- * card focused — operators reading cargo quantities aren't distracted
- * by invoice-period rollups.
- */
 export function CommoditySalesCard({ project }: Props) {
   const { t } = useLocale();
-  // Estimated stats sourced directly from the F&O Gemi Planı:
-  //   Tahmini Miktar  ← mserp_cargoquantity      (vesselPlan.voyageTotalTonnage)
-  //   Tahmini Bedel   ← mserp_netfreightamount   (vesselPlan.netFreightAmount)
-  //   Tahmini Fiyat   = Tahmini Bedel / Tahmini Miktar  (USD per ton)
-  // Falls back to summed project lines (kg → t, qty × unitPrice) only when
-  // there's no ship plan attached, so legacy land projects still render.
   const figures = selectCommodityFigures(project);
   const estimatedTons = figures.tons;
   const estimatedAmount = figures.amountUsd;
@@ -49,17 +23,9 @@ export function CommoditySalesCard({ project }: Props) {
   const freightUnitPriceUsd = figures.freightPerTon;
   const productName = figures.productName;
 
-  // Currency for the Tahmini Bedel/Fiyat stats — project lines carry the
-  // authoritative `mserp_currencycode`. Fall back to the project header
-  // currency when no lines exist (rare). USD/EUR/TRY supported.
   const valueCurrency =
     project.lines[0]?.currency ?? project.currency ?? "USD";
 
-  // Tooltip data — distinct (item code, Turkish name, total kg) tuples
-  // pulled from invoice rows. Invoices carry both `mserp_itemid` (code)
-  // and `mserp_name` (Turkish label) which is more descriptive than
-  // `vesselPlan.cargoProduct`. Fetched on-demand per project; the same
-  // hook is used by `BudgetSalesCard` so the cache write is shared.
   const { invoices } = useProjectInvoices(project.projectNo);
   const invoiceItems = React.useMemo(() => {
     if (invoices.length === 0) return null;
@@ -77,7 +43,6 @@ export function CommoditySalesCard({ project }: Props) {
         entry = { code, name, qtyKg: 0 };
         map.set(code, entry);
       }
-      // Take the first non-empty Turkish name we encounter for this code.
       if (!entry.name && name) entry.name = name;
       if (Number.isFinite(qty)) entry.qtyKg += qty;
     }
@@ -89,10 +54,8 @@ export function CommoditySalesCard({ project }: Props) {
   return (
     <GlassPanel tone="default" className="rounded-2xl">
       <div className="p-4">
-        {/* Two-row layout: product name on top (icon + label + name spanning
-            full width so long names wrap cleanly), 3-col stats grid below.
-            Removes the cramped inline-stat row that didn't fit in the
-            sidebar. */}
+        {
+}
         <div className="flex items-start gap-2.5 mb-3">
           <AccentIconBadge size="sm" tone={TONE_CARGO}>
             <Wheat className="size-4" strokeWidth={2} />
@@ -101,10 +64,8 @@ export function CommoditySalesCard({ project }: Props) {
             <div className="text-[0.625rem] uppercase tracking-wider text-muted-foreground">
               {t("proj.commodity.product")}
             </div>
-            {/* Bu balon da tersine dönmüş yüzeye `text-foreground` /
-                `text-muted-foreground` basıyordu — yani zemine eş renkte
-                yazı — ve `flex-col` vermediği için blokları yan yana
-                diziyordu. RichTooltip ikisini de sahiplenir. */}
+            {
+}
             <RichTooltip
               icon={PackageIcon}
               title={productName}
@@ -152,10 +113,8 @@ export function CommoditySalesCard({ project }: Props) {
           </div>
         </div>
 
-        {/* "Tahmini" tek bir zarif başlığa alındı (üstte, ince ayraç
-            çizgisiyle) — böylece kutu etiketleri "Tahmini"yi tekrar
-            etmeden kısa kalır: Miktar / Ürün Bedeli / Bedel/Miktar /
-            Navlun/Miktar. Dört kutu dar panele 2×2 yerleşir. */}
+        {
+}
         <div className="flex items-center gap-2 mb-2">
           <span className="text-[0.625rem] font-semibold uppercase tracking-[0.14em] text-muted-foreground shrink-0">
             {t("proj.commodity.estimated")}
@@ -170,10 +129,6 @@ export function CommoditySalesCard({ project }: Props) {
           />
           <CompactStat
             label={t("proj.commodity.productValue")}
-            // formatCompactCurrency already returns a string with the
-            // currency symbol baked in (e.g. "$13,9 Mn"). With the icon
-            // prefix this would duplicate the mark, so strip non-digit
-            // leading characters and keep only the magnitude.
             value={stripCurrencyMark(
               formatCompactCurrency(estimatedAmount, valueCurrency)
             )}
@@ -200,8 +155,6 @@ export function CommoditySalesCard({ project }: Props) {
           />
           <CompactStat
             label={t("proj.commodity.freightPerQty")}
-            // Tahmini giderdeki 730026 (Navlun) satırının birim fiyatı —
-            // expamountusdd USD cinsinden olduğu için para birimi sabit USD.
             value={
               freightUnitPriceUsd > 0
                 ? `${formatNumber(freightUnitPriceUsd, 0)} / t`
@@ -224,13 +177,7 @@ export function CommoditySalesCard({ project }: Props) {
   );
 }
 
-/* ─────────── Helpers ─────────── */
 
-/** Tight stat tile — label small-caps on top, value below. No min-width so
- *  the tiles pack into the ~360px right-panel (2×2 grid) comfortably.
- *  Optional `icon` renders inline before the value (e.g. currency mark
- *  for monetary stats). `title` attribute carries the un-truncated value
- *  for hover precision. */
 function CompactStat({
   label,
   value,
@@ -247,8 +194,8 @@ function CompactStat({
       className="px-2 py-1.5 rounded-xl bg-card/50 border border-border/40 min-w-0"
       title={title}
     >
-      {/* Tek satır — "Tahmini" başlığa taşındığı için etiketler kısa
-          (Miktar / Ürün Bedeli / Bedel/Miktar) ve tek satıra sığar. */}
+      {
+}
       <div className="text-[0.59375rem] uppercase tracking-wide text-muted-foreground truncate">
         {label}
       </div>
@@ -264,20 +211,11 @@ function CompactStat({
   );
 }
 
-/** Drop the currency symbol/code from a `formatCompactCurrency` output so
- *  the icon prefix doesn't double up. `Intl.NumberFormat` for tr-TR
- *  prepends `$`/`€` or appends `₺` / 3-letter codes — strip leading and
- *  trailing non-digit characters except commas/dots in the magnitude. */
 function stripCurrencyMark(formatted: string): string {
-  // Match the numeric core (digits, dots, commas, optional Mn/Bn suffix
-  // like "13,9 Mn" or "13,9 Mr.") and discard everything outside it.
   const match = formatted.match(/-?\d[\d.,]*(?:\s*(?:Mn|Bn|Mr\.?|B|M))?/);
   return match ? match[0].trim() : formatted;
 }
 
-/** Render the appropriate currency mark for USD / EUR / TRY. Uses lucide
- *  glyphs for $/€ and the Unicode TL symbol for TRY (no native icon).
- *  Sized to match the value text so the stat reads as a single unit. */
 function CurrencyIcon({ currency }: { currency: string }) {
   const { t } = useLocale();
   const cls = "size-3";

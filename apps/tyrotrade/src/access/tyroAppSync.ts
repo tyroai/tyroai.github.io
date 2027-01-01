@@ -1,23 +1,8 @@
 import { dvApi } from "@/lib/dataverse";
 import { normalizeUpn } from "@/access/securityTable";
 
-/**
- * tyroTrade Güvenlik sayfası ↔ tyroAI'nin yetki tablosu (`tyro_authorizedapp`, tyro ortamı).
- * Yetki iki taraflı: tyroTrade'e eklenen kişi tyroAI'de de tyroTrade app'ini ve Trader ajanını
- * almalı, yoksa launcher kartı ve ajan kapalı kalır.
- *
- *   ekle  satırı varsa listeye tyroTrade + tyroTrader eklenir; yoksa YALNIZ bu ikisiyle açılır
- *   sil   listeden ikisi çıkar; geriye başka app kalmazsa satır SİLİNİR (tyro yöneticisi olsa da —
- *         kullanıcı kararı), kalırsa kişi kalan yetkileriyle devam eder
- *
- * ⚠️ `tyro_isadmin` HİÇ yazılmaz: kolon Dataverse'te kilitli (column security), tyroTrade
- * yöneticisi kimseyi tyro yöneticisi yapamaz. Yazma izni tyro'deki tyro Trade Admin rolünde.
- * Ad eşleşmesi büyük/küçük harften bağımsız. Ters yön (tyroAI'den tyroTrade'e) tyroAI'daki
- * `tradeAccessSync.js`te.
- */
 
 const SET = "tyro_authorizedapps";
-/** Katalog adları (`tyro_launcherapp.tyro_name`): tyroTrade app'i ve Trader ajanı. */
 export const TRADE_APPS = ["tyroTrade", "tyroTrader"] as const;
 
 interface TyroRow {
@@ -41,7 +26,6 @@ async function findTyroRow(upn: string): Promise<TyroRow | null> {
   return { id: String(r.tyro_authorizedappid), apps };
 }
 
-/** tyroTrade'e eklenen kişiye tyroAI'de tyroTrade + Trader ajanı. */
 export async function grantTyroTradeApps(upn: string): Promise<void> {
   const row = await findTyroRow(upn);
   if (!row) {
@@ -59,7 +43,6 @@ export async function grantTyroTradeApps(upn: string): Promise<void> {
   });
 }
 
-/** tyroTrade'den silinen kişinin tyroAI'deki tyroTrade + Trader yetkisi; başka app yoksa satır gider. */
 export async function revokeTyroTradeApps(upn: string): Promise<void> {
   const row = await findTyroRow(upn);
   if (!row) return;

@@ -3,6 +3,7 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import LayoutTable01Icon from "@hugeicons/core-free-icons/LayoutTable01Icon";
 import SidebarLeftIcon from "@hugeicons/core-free-icons/SidebarLeftIcon";
 import SquareLock02Icon from "@hugeicons/core-free-icons/SquareLock02Icon";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { categoryLabel } from "@/freight/data/expenseCategoryLabels";
 import { formatCurrency } from "@/freight/lib/format";
@@ -17,17 +18,13 @@ import { Split } from "./Split";
 import { useEfcLocale } from "./strings";
 import type { EfcView } from "./view";
 import "./efc.css";
+import "./efcTree.css";
 
-/** Bugünün yerel tarihi (yyyy-MM-dd): "bugün" işareti kullanıcının takvimine göre durur. */
 function todayIso(): string {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 }
 
-/**
- * Başlık: sayfa adı, kapsam çipi, görünüm seçici ve eylemler. Kapsam bir filtre değil, seçilemez;
- * merkezlerin adı çipe basınca okunur. `view` verilmezse seçici çizilmez (öteki sekmelerde tek görünüm var).
- */
 export function EfcHeader({
   title,
   subline,
@@ -40,7 +37,6 @@ export function EfcHeader({
   title: string;
   subline: string;
   centers: readonly string[] | null;
-  /** Kapsam metni: tyroEnergy'nin merkezleri (`energy`) ya da Trade'de kişinin merkez yetkisi (`scope`). */
   scopeKey?: "energy" | "scope";
   view: EfcView | null;
   onView: (next: EfcView) => void;
@@ -95,10 +91,6 @@ export function EfcHeader({
   );
 }
 
-/**
- * Araç satırı: sekmeler, dönem, arama ve sekmeye özgü anahtar. Parçaları sayfa verir (Trade
- * paneliyle aynı elemanlar); bu satır yalnız yerleştirir ve taslağın ölçülerini giydirir.
- */
 export function EfcTools({
   tabs,
   date,
@@ -106,22 +98,24 @@ export function EfcTools({
   match,
   emptyShown,
   onEmptyShown,
+  allCategories = null,
+  onAllCategories,
 }: {
   tabs: React.ReactNode;
   date: React.ReactNode;
-  /** Liste ve ayrıntı görünümünde arama sol kolonda durur; burada `null` gelir. */
   search: React.ReactNode;
   match: React.ReactNode;
-  /** Boş merkezler anahtarı; `null` ise çizilmez (yalnız Bütçe vs Gerçekleşen'de anlamlı). */
   emptyShown: boolean | null;
   onEmptyShown: (next: boolean) => void;
+  allCategories?: boolean | null;
+  onAllCategories?: (next: boolean) => void;
 }) {
   const { t } = useEfcLocale();
   return (
     <div className="efc-tools">
       <div className="efc-tabs">{tabs}</div>
       <div className="efc-date">{date}</div>
-      {/* Arama yokken de kutu durur: masaüstünde sağdaki anahtarı kenara iter, telefonda satırı böler. */}
+      { }
       <div className="efc-search">{search}</div>
       <span className="efc-match">{match}</span>
       {emptyShown !== null && (
@@ -136,11 +130,21 @@ export function EfcTools({
           <span data-short="">{t("fc.pnl.showEmpty")}</span>
         </button>
       )}
+      {allCategories !== null && (
+        <label className="efc-chipbtn" title={t("efc.allCats.hint")}>
+          <Checkbox
+            className=""
+            checked={allCategories}
+            onCheckedChange={(v: boolean | "indeterminate") => onAllCategories?.(v === true)}
+          />
+          <span data-full="">{t("efc.allCats")}</span>
+          <span data-short="">{t("efc.allCats.short")}</span>
+        </label>
+      )}
     </div>
   );
 }
 
-/** Defter görünümünün üstü: tempo şeridi ve TYRO notu. */
 export function EfcLedgerTop({ summary, win }: { summary: PnlSummary; win: BudgetWindow }) {
   return (
     <>
@@ -150,10 +154,6 @@ export function EfcLedgerTop({ summary, win }: { summary: PnlSummary; win: Budge
   );
 }
 
-/**
- * Bütçe vs Gerçekleşen sekmesinin gövdesi: seçilen görünüm ve altındaki niteleme satırı. Hata,
- * "bütçe yok" ve boş sonuç ayrı durumlar olarak yazılır; süzülmüş liste süzüldüğünü söyler.
- */
 export function EfcPnl({
   view,
   summary,
@@ -164,6 +164,8 @@ export function EfcPnl({
   overspentOnly,
   onClearOverspentOnly,
   onOpenInActual,
+  onFilterByValue,
+  allCategories = false,
   search,
 }: {
   view: EfcView;
@@ -175,14 +177,15 @@ export function EfcPnl({
   overspentOnly?: boolean;
   onClearOverspentOnly?: () => void;
   onOpenInActual?: (costCenter: string) => void;
-  /** Liste ve ayrıntı görünümünde arama kutusu sol kolonda durur. */
+  onFilterByValue?: (field: string, value: string) => void;
+  allCategories?: boolean;
   search: React.ReactNode;
 }) {
   const { t } = useEfcLocale();
   const dateFmt = new Intl.DateTimeFormat(getNumberLocale(), { day: "2-digit", month: "2-digit", year: "numeric" });
   const day = (iso: string) => dateFmt.format(new Date(`${iso}T00:00:00`));
   const emptyText = t(overspentOnly ? "fc.pnl.overspentEmpty" : "fc.pnl.empty");
-  const flagged = error || searchActive || overspentOnly || summary.budgetMissing;
+  const flagged = error || searchActive || overspentOnly || summary.budgetMissing || allCategories;
 
   return (
     <>
@@ -196,6 +199,7 @@ export function EfcPnl({
           {searchActive && <span>{t("fc.pnl.searchNote")}</span>}
           {overspentOnly && <span>· {t("fc.pnl.overspentOnly")}</span>}
           {summary.budgetMissing && <span data-bad="">· {t("fc.pnl.budgetMissing")}</span>}
+          {allCategories && <span>· {t("efc.allCats.pnlNote")}</span>}
           {error ? (
             <button type="button" className="efc-chipbtn" onClick={onRetry}>
               {t("fc.retry")}
@@ -218,9 +222,18 @@ export function EfcPnl({
           search={search}
           emptyText={emptyText}
           onOpenInActual={onOpenInActual}
+          onFilterByValue={onFilterByValue}
+          searchActive={searchActive}
         />
       ) : (
-        <Ledger summary={summary} singleMonth={win.singleMonth} searchActive={searchActive} emptyText={emptyText} />
+        <Ledger
+          summary={summary}
+          singleMonth={win.singleMonth}
+          searchActive={searchActive}
+          emptyText={emptyText}
+          onFilterByValue={onFilterByValue}
+          onOpenInActual={onOpenInActual}
+        />
       )}
       <p className="efc-foot">
         {t("fc.pnl.window", { from: day(win.from), to: day(win.to) })} · {t("fc.pnl.mobileNote")}

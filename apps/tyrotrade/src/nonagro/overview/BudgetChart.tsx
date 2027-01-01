@@ -4,8 +4,11 @@ import { pnlTotals } from "@/freight/components/dashboard/pnlPoint";
 import { LockedCard } from "@/freight/components/overview/LockedCard";
 import type { EmOverviewModel } from "@/freight/hooks/useEmOverview";
 import { BudgetSheet } from "./BudgetSheet";
+import { chartScale } from "./chartScale";
+import { ChartTip } from "./ChartTip";
 import { monthInsight, type Insight } from "./model";
 import { Chevron, Icon } from "./parts";
+import { PnlEmpty } from "./PnlEmpty";
 import { TyroNote } from "./sheet";
 import { useEoLocale as useLocale } from "./strings";
 import type { EnergyOverviewViewModel } from "./useEnergyOverviewModel";
@@ -13,19 +16,6 @@ import type { EnergyOverviewViewModel } from "./useEnergyOverviewModel";
 const W = 640;
 const PAD = { left: 44, bottom: 22, top: 10 };
 
-/** Eksen üst sınırını "yuvarlak" bir adıma oturtur: 3 çizgi, 1-2-5 dizisinden adım. */
-function niceStep(max: number): number {
-  const raw = Math.max(max, 1) / 3;
-  const pow = 10 ** Math.floor(Math.log10(raw));
-  const unit = raw / pow;
-  return (unit <= 1 ? 1 : unit <= 2 ? 2 : unit <= 5 ? 5 : 10) * pow;
-}
-
-/**
- * Bütçe ve gerçekleşen, aylık çubuklarla. Noktalar ve toplam E.M Bakış'ın grafiğiyle aynı kaynaktan
- * (`buildPnlPoints`, `pnlTotals`); ayrıntısı `BudgetSheet`. Bütçe nötr, gerçekleşen
- * paletin vurgu rengi (eksi ay kırmızı): hangi palet seçilirse seçilsin iki seri karışmaz.
- */
 export function BudgetChart({ vm, m, i, height = 250 }: { vm: EmOverviewModel; m: EnergyOverviewViewModel; i: number; height?: number }) {
   const { t } = useLocale();
   const [hot, setHot] = React.useState<number | null>(null);
@@ -35,18 +25,20 @@ export function BudgetChart({ vm, m, i, height = 250 }: { vm: EmOverviewModel; m
   const points = m.points;
   const totals = pnlTotals(points);
   const hasBudget = points.some((p) => p.budgetPl !== null);
-  const values = points.flatMap((p) => [p.budgetPl ?? 0, p.realizedPl ?? 0]);
-  const step = niceStep(Math.max(...values, 0));
-  const max = step * 3;
-  // Eksi ay için sıfırın altına yalnız gerektiği kadar yer: yarım adım, etiketsiz.
-  const min = Math.min(...values, 0) < 0 ? -step / 2 : 0;
+  const { min, max, ticks } = chartScale(points.flatMap((p) => [p.budgetPl ?? 0, p.realizedPl ?? 0]));
   const H = height;
   const y = (v: number) => PAD.top + ((max - v) / (max - min)) * (H - PAD.top - PAD.bottom);
   const bw = (W - PAD.left) / Math.max(points.length, 1);
-  const ticks = [0, step, step * 2, max];
   const open = (month: string | null) => setDetail({ open: true, month });
+  const jump = (fy: string) => vm.setFilters((f) => ({ ...f, period: "fy", fyKey: fy }));
   const tip = hot != null ? points[hot] : null;
-  // TYRO notu: üstüne gelinen ayın bulgusu; hiçbir ay seçili değilken dönemin (yıl başından bugüne) bulgusu.
+  const pctX = (v: number) => (v / W) * 100;
+  const tipLeft =
+    hot == null
+      ? "0px"
+      : (hot + 0.5) * bw + PAD.left < (W + PAD.left) / 2
+        ? `calc(${pctX(PAD.left + (hot + 0.85) * bw)}% + 0.25rem)`
+        : `calc(${pctX(PAD.left + (hot + 0.15) * bw)}% - 15.25rem)`;
   const period = m.insights.find((x) => x.id === "ytd") ?? m.insights.find((x) => x.id === "gap");
   const note: Insight | null | undefined = !tip
     ? period
@@ -56,8 +48,6 @@ export function BudgetChart({ vm, m, i, height = 250 }: { vm: EmOverviewModel; m
         : null));
 
   return (
-    // Kartın tamamı ayrıntıyı açar (fareye kolaylık); klavye ve ekran okuyucu için başlıktaki ok
-    // gerçek düğmedir. Ay sütunu kendi ayını açar ve tıklamayı karta geçirmez.
     <div className="eo-card eo-tile eo-click eo-rise" style={{ ["--i" as string]: i }} onClick={() => open(null)}>
       <div className="eo-row" style={{ flexWrap: "wrap" }}>
         <Icon icon={ChartHistogramIcon} />
@@ -74,9 +64,7 @@ export function BudgetChart({ vm, m, i, height = 250 }: { vm: EmOverviewModel; m
         <span><i className="eo-dot" data-k="re" />{t("eo.bullet.realized")} <b>{m.usd(totals.realized)}</b></span>
       </div>
       {points.length === 0 ? (
-        <p className="eo-sub" style={{ margin: "auto 0" }}>
-          {t(m.pnlStatus === "blank" ? "eo.blank" : m.pnlStatus === "loading" ? "eo.list.loading" : m.pnlStatus === "error" ? "eo.list.error" : "eo.band.noBudget")}
-        </p>
+        <PnlEmpty status={m.pnlStatus} fy={vm.fyShortLabel} jumpTo={m.pnlJumpTo} onJump={jump} />
       ) : (
         <>
         <div className="eo-chartnote">{note && <TyroNote insights={[note]} />}</div>
@@ -117,8 +105,11 @@ export function BudgetChart({ vm, m, i, height = 250 }: { vm: EmOverviewModel; m
                   }}
                 >
                   <rect className="hit" x={x + 2} y={PAD.top - 4} width={bw - 4} height={H - PAD.top - PAD.bottom + 8} rx={8} />
-                  {b != null && b > 0 && (
+                  {b != null && b >= 0 && (
                     <rect className="bar b" style={{ ["--i" as string]: k }} x={x + bw * 0.18} y={y(b)} width={bw * 0.28} height={y(0) - y(b)} rx={3} />
+                  )}
+                  {b != null && b < 0 && (
+                    <rect className="bar b dn" style={{ ["--i" as string]: k }} x={x + bw * 0.18} y={y(0)} width={bw * 0.28} height={Math.max(y(b) - y(0), 2)} rx={2} />
                   )}
                   {r != null && r >= 0 && (
                     <rect className="bar r" style={{ ["--i" as string]: k }} x={x + bw * 0.54} y={y(r)} width={bw * 0.28} height={Math.max(y(0) - y(r), r > 0 ? 2 : 0)} rx={3} />
@@ -133,19 +124,11 @@ export function BudgetChart({ vm, m, i, height = 250 }: { vm: EmOverviewModel; m
           </svg>
           <div
             className="eo-tip"
+            data-rich=""
             data-show={tip ? "" : undefined}
-            style={{ left: `clamp(0px, calc(${hot != null ? ((PAD.left + (hot + 0.5) * bw) / W) * 100 : 0}% - 4.75rem), calc(100% - 9.5rem))` }}
+            style={{ left: `clamp(0px, ${tipLeft}, calc(100% - 15rem))` }}
           >
-            {tip && (
-              <>
-                <b>{tip.monthLabel}</b>
-                <div><span>{t("eo.bullet.budget")}</span><span>{tip.budgetPl == null ? "—" : m.usd(tip.budgetPl)}</span></div>
-                <div><span>{t("eo.bullet.realized")}</span><span>{tip.realizedPl == null ? "—" : m.usd(tip.realizedPl)}</span></div>
-                {tip.budgetPl != null && tip.realizedPl != null && (
-                  <div><span>{t("eo.chart.diff")}</span><span>{(tip.realizedPl - tip.budgetPl >= 0 ? "+" : "") + m.usd(tip.realizedPl - tip.budgetPl)}</span></div>
-                )}
-              </>
-            )}
+            {tip && <ChartTip p={tip} hasBudget={hasBudget} usd={m.usd} />}
           </div>
         </div>
         </>

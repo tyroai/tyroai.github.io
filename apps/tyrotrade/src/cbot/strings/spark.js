@@ -1,4 +1,3 @@
-/** Mini çizgi altyazıları ve ipucu etiketleri. Anahtar öneki: cbot.spark.* — TR ve EN aynı anahtarları taşır. */
 export const spark = {
   tr: {
     "cbot.spark.lastWeeks": "Son {n} hafta",

@@ -8,22 +8,7 @@ import { useLocale } from "@/hooks/useLocale";
 import { formatDocDate } from "@/freight/lib/paymentStatus";
 import { cn } from "@/lib/utils";
 
-/**
- * Tek tarih seçici.
- *
- * Yerini aldığı `<input type="date">` işi görüyordu ama işletim sisteminin
- * kutusuydu: her platformda başka türlü, temayı tanımıyor ve masaüstünde
- * küçük bir takvim ikonuna nişan almayı gerektiriyordu. Uygulamada zaten
- * `CalendarMonthGrid` var (header takvimi ve Sabit Giderler dönem seçici onu
- * kullanıyor); aynı ızgarayı burada da kullanmak hem tutarlı hem bakımsız.
- *
- * Tarih ISO `YYYY-MM-DD` olarak taşınır — depolama biçimi bu. Gösterim
- * `formatDocDate` ile `dd.MM.yyyy`, yani uygulamanın her dilde kullandığı
- * tek tarih düzeni (bkz. CLAUDE.md).
- */
 
-/** ISO → yerel Date (saat dilimi kaymadan). `new Date("2026-04-28")` UTC
- *  olarak ayrıştırılır ve negatif offsetlerde bir gün geri kayar. */
 function fromIso(iso: string): Date | null {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
   if (!m) return null;
@@ -69,8 +54,6 @@ export function DateField({
             {value ? formatDocDate(value) : (placeholder ?? t("proj.edit.pickDate"))}
           </span>
           {value && (
-            // Temizleme tetikleyicinin İÇİNDE: takvimi açıp ayrıca "temizle"
-            // aramak, boşaltmak isteyen için gereksiz bir adım.
             <span
               role="button"
               tabIndex={-1}
@@ -100,9 +83,6 @@ export function DateField({
           }}
           markedDays={undefined}
           collapsed={false}
-          // Bu iki alan JSX bileşeninde zorunlu ama tek tarih seçiminde
-          // karşılığı yok: katlanacak bir ajanda ve başlık eylemi burada
-          // gösterilmiyor.
           onToggleCollapsed={undefined}
           actions={null}
         />

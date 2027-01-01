@@ -17,11 +17,6 @@ import { useLocale } from "@/hooks/useLocale"
 import { cn } from "@/lib/utils"
 import { RING } from "./primitives"
 
-/**
- * Düzenleme ekranının yapı taşları (iOS Ayarlar dili): başlıklı gruplu kart, içinde ayraçlı
- * satırlar. Açık/kapalı bir seçim anahtar (switch), liste seçimi "Segmentler · 2 seçili ›" satırı.
- * Satır en az 44 px; açıklama satırın içinde ikinci satır, ayrı paragraf değil.
- */
 export function EditGroup({ title, note, info, children }) {
   const { t, locale } = useLocale()
   return (
@@ -48,7 +43,6 @@ export function EditGroup({ title, note, info, children }) {
   )
 }
 
-/** Anahtar: `role="switch"`, boşlukla ve tıkla değişir; geçiş 160 ms, ortak eğri. */
 export function Switch({ checked, disabled, onChange, label }) {
   return (
     <button
@@ -76,7 +70,6 @@ export function Switch({ checked, disabled, onChange, label }) {
   )
 }
 
-/** Anahtarlı satır: ad + açıklama solda, anahtar sağda; satırın tamamı tıklanabilir. */
 export function SwitchRow({ label, hint, checked, disabled, onChange }) {
   return (
     <label
@@ -94,10 +87,6 @@ export function SwitchRow({ label, hint, checked, disabled, onChange }) {
   )
 }
 
-/**
- * Liste seçimi satırı: "Segmentler · 2 / 18 ›". Basınca aranabilir liste açılır; seçilenler
- * satırın altında kaldırılabilir çip olarak durur.
- */
 export function PickRow({ label, options, value, onChange, disabled }) {
   const { t } = useLocale()
   const [open, setOpen] = useState(false)

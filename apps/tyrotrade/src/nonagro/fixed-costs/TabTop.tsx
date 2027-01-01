@@ -11,11 +11,6 @@ interface Mini {
   sub?: string;
 }
 
-/**
- * Sekmenin özet kartı: tempo şeridiyle aynı kabuk ve aynı ızgara (solda manşet rakam, çubuk ve
- * açıklama; sağda dört küçük gösterge). Sekme değişince kartın yeri, boyu ve hizası değişmez;
- * yalnız içindeki rakamlar değişir.
- */
 function StatCard({
   label,
   value,
@@ -28,9 +23,7 @@ function StatCard({
   label: string;
   value: string;
   of?: string;
-  /** Çubuğun üstündeki küçük satır (tempo şeridindeki "bugün" etiketinin yeri). */
   slot?: string;
-  /** Çubuğun dolu payı, 0-1; `null` ise ölçülecek bir pay yok, zemin taralı çizilir. */
   fraction: number | null;
   legend: { k: "actual" | "left"; label: string; value: string }[];
   minis: Mini[];
@@ -72,7 +65,6 @@ function StatCard({
   );
 }
 
-/** Bütçe ve Planlanan sekmesinin özeti; rakamlar sayfanın hesapladığı `BudgetStats`ten gelir. */
 export function EfcBudgetTop({
   stats,
   rowCount,
@@ -119,7 +111,6 @@ export interface ActualStats {
   avgPerRow: number;
 }
 
-/** Gerçekleşen sekmesinin özeti; çubuk en çok harcayan şirketin toplamdaki payını gösterir. */
 export function EfcActualTop({
   stats,
   rows,

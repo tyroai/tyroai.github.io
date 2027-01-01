@@ -2,11 +2,6 @@ import { cn } from "@/lib/utils";
 import { useBrandAccent } from "@/freight/hooks/useBrandAccent";
 import { statusTone } from "@/freight/lib/dataverse/cellFormat";
 
-/**
- * Durum değeri için noktalı sakin hap (Projeler tablosu ve ayrıntı başlığı).
- * Kapanmış iş soluk, açık iş marka tonunda; düz kalın metin bir bakışta
- * ayrılmıyordu.
- */
 export function StatusPill({ label, className }: { label: string; className?: string }) {
   const accent = useBrandAccent();
   const open = statusTone(label) === "open";
@@ -17,7 +12,6 @@ export function StatusPill({ label, className }: { label: string; className?: st
         !open && "bg-foreground/[0.06] text-muted-foreground",
         className
       )}
-      // Metin marka mürekkebiyle: açık tonun üstünde --brand-text 4,2:1 kalıyordu.
       style={open ? { backgroundColor: accent.tint, color: "var(--brand-ink)" } : undefined}
     >
       <span

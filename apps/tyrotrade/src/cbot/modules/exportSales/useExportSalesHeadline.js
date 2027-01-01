@@ -15,10 +15,6 @@ const ITEMS = ["netSales", "exports", "commitments"]
 const PCT = "cbot.exportSales.pct"
 const WEEKS = 26
 
-/**
- * Dashboard özeti: bu haftanın net satışı, ihracatı ve toplam taahhüdü (MT), geçen yılın aynı haftasına
- * göre; her biri için bu pazarlama yılının haftalık çizgisi. Net satış ana kalemdir (hikâye cümlesi onun).
- */
 export function useExportSalesHeadline(product) {
   const { t } = useLocale()
   const { nameLc } = useProductName(product)
@@ -50,7 +46,6 @@ export function useExportSalesHeadline(product) {
       }
       if (id === "netSales" && value !== MISSING) {
         const n = absText(change, 1)
-        // Kalın parçalar tek yer tutucudan çıkar (`amount`, `n`); tooltip o metne göre aranır.
         const amount = `${value} MT`
         const pctText = n === null ? null : t(PCT, { v: n })
         item.story = t(storyKey("cbot.story.sales", change, 1), { productLc: nameLc, amount, n: pctText })

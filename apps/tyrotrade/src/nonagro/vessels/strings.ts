@@ -1,12 +1,8 @@
 import { useLocale } from "@/hooks/useLocale";
 import { ROUTE_EN, ROUTE_TR } from "./strings.route";
 import { SHEETS_EN, SHEETS_TR } from "./strings.sheets";
+import { ACTIONS_EN, ACTIONS_TR } from "./strings.actions";
 
-/**
- * tyro Energy Vessel Ops metinleri. Genel sözlükte değil: sayfayı yalnız tyro Energy açar, metinler
- * sayfanın tembel parçasıyla iner. Anahtar eşitliği `tests/unit/energyVesselsStrings.test.js`te
- * denetlenir. RU/AR İngilizceye düşer.
- */
 const TR: Record<string, string> = {
   "evo.pct": "%{v}",
   "evo.live": "Canlı",
@@ -51,9 +47,9 @@ const TR: Record<string, string> = {
   "evo.mini.weekHint": "14 gün içinde varacak sefer: {n}",
   "evo.mini.exposure": "Maruziyet",
   "evo.mini.unpaid": "{usd} ödenmedi",
-  "evo.mini.exposureHint": "Demuraj ve detention {dem} · açık ödeme {pay}. TRD-FTB seferlerinde izlenir.",
+  "evo.mini.exposureHint": "Demuraj ve detention {dem} · açık ödeme {pay}. TRD-OGM seferlerinde izlenir.",
   "evo.mini.untracked": "İzlenmiyor",
-  "evo.mini.untrackedHint": "Görünen seferlerin hiçbiri maruziyeti izlenen trader'da (TRD-FTB) değil.",
+  "evo.mini.untrackedHint": "Görünen seferlerin hiçbiri maruziyeti izlenen trader'da (TRD-OGM) değil.",
   "evo.mini.pl": "Tahmini K&Z",
   "evo.mini.positive": "{n}/{total} sefer kârda",
   "evo.mini.plHint": "Listeyi tahmini K&Z'ye göre sırala",
@@ -216,9 +212,9 @@ const EN: Record<string, string> = {
   "evo.mini.weekHint": "Voyages arriving within 14 days: {n}",
   "evo.mini.exposure": "Exposure",
   "evo.mini.unpaid": "{usd} unpaid",
-  "evo.mini.exposureHint": "Demurrage and detention {dem} · unpaid {pay}. Tracked for TRD-FTB voyages.",
+  "evo.mini.exposureHint": "Demurrage and detention {dem} · unpaid {pay}. Tracked for TRD-OGM voyages.",
   "evo.mini.untracked": "Not tracked",
-  "evo.mini.untrackedHint": "None of the voyages shown belong to the tracked trader (TRD-FTB).",
+  "evo.mini.untrackedHint": "None of the voyages shown belong to the tracked trader (TRD-OGM).",
   "evo.mini.pl": "Est. P&L in flight",
   "evo.mini.positive": "{n} of {total} positive",
   "evo.mini.plHint": "Rank the list by estimated P&L",
@@ -337,11 +333,13 @@ const EN: Record<string, string> = {
   "evo.n.title": "Project title",
 };
 
-export const EVO_STRINGS = { tr: { ...TR, ...ROUTE_TR, ...SHEETS_TR }, en: { ...EN, ...ROUTE_EN, ...SHEETS_EN } };
+export const EVO_STRINGS = {
+  tr: { ...TR, ...ROUTE_TR, ...SHEETS_TR, ...ACTIONS_TR },
+  en: { ...EN, ...ROUTE_EN, ...SHEETS_EN, ...ACTIONS_EN },
+};
 
 type Vars = Record<string, string | number>;
 
-/** `useLocale` ile aynı `t`; önce bu sayfanın sözlüğüne, yoksa genel sözlüğe bakar. */
 export function useEvoLocale() {
   const base = useLocale();
   const local = base.locale === "tr" ? EVO_STRINGS.tr : EVO_STRINGS.en;

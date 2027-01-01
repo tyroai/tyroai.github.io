@@ -1,11 +1,3 @@
-/**
- * Sağ kenar çentiği AÇIK mı — kullanıcı tutamaktan daraltabiliyor ve tarayıcı
- * bunu hatırlıyor. Varsayılan AÇIK: çentik Panel ve Sohbet'te posta · takvim ·
- * dosyaların tek yolu, yeni kullanıcı onu görmeli.
- *
- * `orbStyle.js`in deseni: localStorage + aynı sekme için özel olay (`storage`
- * yalnız BAŞKA sekmeleri haberdar eder).
- */
 const KEY = "tyrotrade-edge-notch-v1"
 const EVENT = "tyrotrade:edge-notch"
 export const EDGE_NOTCH_FALLBACK = true
@@ -25,7 +17,6 @@ export function writeEdgeNotchOpen(open) {
   try {
     window.localStorage.setItem(KEY, open ? "open" : "closed")
   } catch {
-    // Depo kapalı: seçim bu oturumda görünür, yenilemede varsayılana döner.
   }
   window.dispatchEvent(new Event(EVENT))
 }

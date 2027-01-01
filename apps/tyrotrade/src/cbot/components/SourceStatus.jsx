@@ -1,16 +1,11 @@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { DataState } from "@/cbot/components/DataState"
-import { useCbotData } from "@/cbot/data/useCbotData"
+import { NextCell, PeriodCell, RemainingCell, StateChip, UpdatedCell } from "@/cbot/components/dataStatus/cells"
+import { useDataStatus } from "@/cbot/components/dataStatus/useDataStatus"
 import { COVERAGE_DOMAIN } from "@/cbot/domains"
 import { DOMAIN_ICON } from "@/cbot/icons"
-import { Card, IconTile, Status } from "@/cbot/ui"
-import { formatDate } from "@/freight/lib/format"
+import { Card, IconTile } from "@/cbot/ui"
 import { useLocale } from "@/hooks/useLocale"
-
-const SOURCE_IDS = ["wasde", "cropProgress", "calendar", "exportSales", "exportInspections", "cot"]
-
-// Canlı kaynağı olmayan sabit referans: "alındı" tarihi bir çekim değil, ilk kopyalama zamanıdır.
-const STATIC_SOURCES = new Set(["calendar"])
 
 function SourceName({ id }) {
   const { t } = useLocale()
@@ -26,51 +21,46 @@ function SourceName({ id }) {
   )
 }
 
-function StatusCell({ id, entry }) {
-  const { t } = useLocale()
-  if (!entry) return <Status tone="none">{t("cbot.dashboard.status.none")}</Status>
-  if (STATIC_SOURCES.has(id)) return <Status tone="static">{t("cbot.dashboard.status.static")}</Status>
-  if (entry.status === "error") return <Status tone="error">{t("cbot.dashboard.status.error")}</Status>
-  return <Status tone="ok">{t("cbot.dashboard.status.ok")}</Status>
-}
-
-/**
- * Altı veri setinin durumu. Üç tarih ayrı sütunlar: veri dönemi, resmî yayın günü, bizim alma
- * zamanımız. Hata ile "henüz veri yok" ayrı durumlar; hatalıda önceki veri gösterilmeye devam eder.
- */
 export function SourceStatus() {
   const { t } = useLocale()
-  const { status, data } = useCbotData("manifest")
-  const rows = SOURCE_IDS.map((id) => ({ id, entry: data?.sources?.[id] ?? null }))
+  const { status, rows } = useDataStatus()
 
   return (
     <Card title={t("cbot.dashboard.sources")} subtitle={t("cbot.dashboard.note")} bare>
-      {status !== "ready" ? (
+      {rows.length === 0 ? (
         <DataState status={status} />
       ) : (
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>{t("cbot.dashboard.col.source")}</TableHead>
-              <TableHead>{t("cbot.dashboard.col.period")}</TableHead>
-              <TableHead className="cbot-col-opt">{t("cbot.dashboard.col.released")}</TableHead>
-              <TableHead>{t("cbot.dashboard.col.fetched")}</TableHead>
-              <TableHead>{t("cbot.dashboard.col.status")}</TableHead>
+              <TableHead>{t("cbot.ds.col.source")}</TableHead>
+              <TableHead>{t("cbot.ds.col.period")}</TableHead>
+              <TableHead className="cbot-col-opt">{t("cbot.ds.col.updated")}</TableHead>
+              <TableHead>{t("cbot.ds.col.next")}</TableHead>
+              <TableHead className="cbot-col-opt">{t("cbot.ds.col.remaining")}</TableHead>
+              <TableHead>{t("cbot.ds.col.status")}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
-            {rows.map(({ id, entry }) => (
-              <TableRow key={id}>
+            {rows.map((row) => (
+              <TableRow key={row.id}>
                 <TableCell>
-                  <SourceName id={id} />
-                </TableCell>
-                <TableCell className="num">{entry?.period ? formatDate(entry.period) : "—"}</TableCell>
-                <TableCell className="num cbot-col-opt">{entry?.releasedAt ? formatDate(entry.releasedAt) : "—"}</TableCell>
-                <TableCell className="num">
-                  {entry?.fetchedAt && !STATIC_SOURCES.has(id) ? formatDate(entry.fetchedAt) : "—"}
+                  <SourceName id={row.id} />
                 </TableCell>
                 <TableCell>
-                  <StatusCell id={id} entry={entry} />
+                  <PeriodCell row={row} />
+                </TableCell>
+                <TableCell className="cbot-col-opt">
+                  <UpdatedCell row={row} />
+                </TableCell>
+                <TableCell>
+                  <NextCell row={row} />
+                </TableCell>
+                <TableCell className="cbot-col-opt">
+                  <RemainingCell row={row} />
+                </TableCell>
+                <TableCell>
+                  <StateChip row={row} />
                 </TableCell>
               </TableRow>
             ))}

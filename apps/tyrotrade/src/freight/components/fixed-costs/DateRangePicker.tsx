@@ -20,30 +20,11 @@ import { useLocale } from "@/hooks/useLocale";
 import { cn } from "@/lib/utils";
 import { getFinancialYear, makeFY } from "@/freight/lib/dashboard/financialPeriod";
 
-/**
- * Dönem seçici.
- *
- * Yerini aldığı iki `<input type="date">` işi görüyordu ama işletim
- * sisteminin kutusuydu: her platformda başka türlü, tema tanımıyor, ve bir
- * ARALIK seçmek için iki ayrı takvimle uğraştırıyordu. Burada tek bir
- * yüzey var — solda hazır dönemler, sağda aralığı iki tıkla kuran ızgara.
- *
- * Hazır dönemler ÖNCE gelir çünkü bu ekranın normal kullanımı "bu ay" ve
- * "geçen ay"; takvimle uğraşmak istisnadır. Seçili olan kalın onay
- * işaretiyle söylenir, hover ise hayalet bir yıkama — biri diğeriyle
- * yarışmaz.
- *
- * Sınırlar takvimin kendisinde uygulanır: defterdeki ilk fişten öncesi ve
- * bugünden sonrası tıklanamaz. Aralık dışı bir gün "kapalı" görünür, çünkü
- * seçilebilir gösterip sonra kırpmak kullanıcıya yalan söylemektir.
- */
 
 const OPTS_MONTH_YEAR = { month: "long", year: "numeric" } as const;
 const OPTS_NARROW = { weekday: "narrow" } as const;
 const OPTS_PILL = { day: "2-digit", month: "2-digit", year: "numeric" } as const;
 
-/** Haftanın ilk günü. `Intl.Locale#getWeekInfo` bunu doğru cevaplardı ama
- *  tarayıcı desteği evrensel değil — CalendarMonthGrid ile aynı gerekçe. */
 const FIRST_DAY: Record<string, number> = { en: 0, tr: 1, ru: 1, ar: 6 };
 
 function startOfDay(d: Date): Date {
@@ -53,8 +34,6 @@ function startOfDay(d: Date): Date {
 }
 
 function fromIso(iso: string): Date {
-  // `new Date("2026-08-01")` UTC gece yarısıdır ve negatif offset'li bir
-  // saat diliminde bir gün geriye düşer; parçalayarak kurmak yerel kalır.
   const [y, m, d] = iso.split("-").map(Number);
   return new Date(y, (m ?? 1) - 1, d ?? 1);
 }
@@ -68,10 +47,8 @@ export interface DateRange {
   to: string;
 }
 
-/** Hazır dönemler — hepsi `clampRange` ile sınırlara oturtulur. */
 export function presetRanges(
   now: Date = new Date(),
-  /** İleri tarihe izin veren sekmede "Gelecek ay" kısayolu da listelenir. */
   allowFuture = false,
 ): Array<{ key: string; labelKey: string; range: DateRange }> {
   const y = now.getFullYear();
@@ -93,12 +70,6 @@ export function presetRanges(
     { key: "thisMonth", labelKey: "fc.date.thisMonth", range: mk(new Date(y, m, 1), now) },
     { key: "lastMonth", labelKey: "fc.date.lastMonth", range: mk(new Date(y, m - 1, 1), new Date(y, m, 0)) },
     { key: "last3", labelKey: "fc.date.last3Months", range: mk(new Date(y, m - 2, 1), now) },
-    /* ⚠️ DÖNEM = MALİ YIL, takvim yılı DEĞİL (istek üzerine, 2026-08-31).
-       TYRO'nun mali yılı 1 Temmuz → 30 Haziran ve E.M Bakış'ın dönem
-       filtresi de bunu kullanıyor (`getFinancialYear`). "Bu yıl" 1 Ocak'tan
-       başlayan bir aralık veriyordu: aynı ekranda "dönem" diyen bütçe
-       karşılaştırmasıyla çakışan, iki farklı yıl tanımı. Artık tek tanım
-       var ve hesabı da o modül yapıyor — burada ikinci bir kopya yok. */
     {
       key: "thisFy",
       labelKey: "fc.date.thisPeriod",
@@ -121,33 +92,17 @@ export function DateRangePicker({
 }: {
   range: DateRange;
   onChange: (next: DateRange) => void;
-  /**
-   * Tarih süzgecinin neye baktığı. YALNIZCA Gerçekleşen sekmesi geçer:
-   * Bütçe ve karşılaştırma ayları fatura tarihine göre eşleşiyor, orada
-   * temeli değiştirmek bütçeyle gerçekleşeni farklı aylardan kıyaslardı.
-   * Verilmezse ikinci segment hiç çizilmez.
-   */
   basis?: DateBasis;
   onBasisChange?: (next: DateBasis) => void;
-  /**
-   * Takvimin üst sınırını gelecek ayın sonuna taşır ve "Gelecek ay"
-   * kısayolunu açar. Yalnız BÜTÇE sekmesi geçer: plan gelecek ayları
-   * taşıyor. Gerçekleşen tarafta gelecek ay fiş üretmez — sınırı orada
-   * açmak ay ay boş tarama demek olurdu.
-   */
   allowFuture?: boolean;
 }) {
   const { t, locale } = useLocale();
   const accent = useBrandAccent();
   const [open, setOpen] = React.useState(false);
-  // Yarım seçim: ilk tıklanan gün. null iken bir sonraki tıklama aralığı
-  // BAŞLATIR, doluyken TAMAMLAR — takvimin iki-tık sözleşmesi.
   const [anchor, setAnchor] = React.useState<Date | null>(null);
   const [hovered, setHovered] = React.useState<Date | null>(null);
   const [month, setMonth] = React.useState(() => fromIso(range.to));
 
-  // Panel her açılışta seçili dönemin ayına döner — bir önceki gezinme
-  // yarıda kalmışsa kullanıcı onu değil, kendi dönemini görmeli.
   React.useEffect(() => {
     if (open) {
       setMonth(fromIso(range.to));
@@ -156,9 +111,6 @@ export function DateRangePicker({
     }
   }, [open, range.to]);
 
-  // `open` is the dependency on purpose: computed once at mount, the presets
-  // would go stale across midnight (or a tab left open overnight).
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   const presets = React.useMemo(() => presetRanges(new Date(), allowFuture), [open, allowFuture]);
   const activePreset = presets.find((p) => p.range.from === range.from && p.range.to === range.to);
 
@@ -171,8 +123,6 @@ export function DateRangePicker({
   const numLocale = getNumberLocale();
   const pillFmt = React.useMemo(
     () => new Intl.DateTimeFormat(numLocale, OPTS_PILL),
-    // getNumberLocale modül kaydından okunur; dil değişiminde tazelensin.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
     [locale],
   );
 
@@ -197,15 +147,10 @@ export function DateRangePicker({
     setOpen(false);
   }
 
-  // Sürerken gösterilen aralık: yarım seçimde imlecin bulunduğu güne kadar.
   const previewFrom = anchor ? (hovered && hovered < anchor ? hovered : anchor) : selFrom;
   const previewTo = anchor ? (hovered && hovered > anchor ? hovered : anchor) : selTo;
 
   return (
-    // TEK HAP, İKİ DÜĞME. Temel seçici tarih düğmesinin İÇİNE konamaz —
-    // iç içe geçmiş iki tıklanabilir eleman geçersiz HTML'dir ve seçiciye
-    // basmak takvimi de açardı. Kenarlık ve yuvarlaklık sarmalayıcıda,
-    // düğmeler onun içinde: göz tek bir kontrol görür.
     <div
       className={cn(
         "inline-flex h-9 shrink-0 items-center overflow-hidden rounded-xl border transition-colors",
@@ -217,15 +162,8 @@ export function DateRangePicker({
       <PopoverTrigger asChild>
         <button
           type="button"
-          // Görsel tarihler telefonda gizli: aralık erişilebilir ADA
-          // taşınır, yoksa düğme yalnızca "Dönem seç" der ve hangi dönemde
-          // olduğu ekran okuyucuya hiç ulaşmaz.
           aria-label={`${t("fc.date.pick")} — ${pillFmt.format(selFrom)} – ${pillFmt.format(selTo)}`}
           className={cn(
-            // Telefonda İKON-ONLY: iki tarih + ayraç ~180px yiyordu ve
-            // filtre satırını üçe bölüyordu. Dönem ekrandan KAYBOLMUYOR —
-            // hemen altındaki bilgi şeridi "Dönem 01.08.2026 – 31.08.2026"
-            // diye yazıyor; hapın işi seçtirmek, söylemek değil.
             "inline-flex h-full shrink-0 items-center gap-2 px-3 text-[0.8125rem] transition-colors",
             "max-md:w-10 max-md:justify-center max-md:gap-0 max-md:px-0",
             "hover:bg-foreground/[0.04]",
@@ -249,10 +187,6 @@ export function DateRangePicker({
           </span>
           {activePreset && (
             <span
-              // Dar ekranda düşer: "Bu ay" rozeti ~85px yer kaplıyor ve
-              // satırı 390px'in hemen üstüne çıkarıp Excel/Yenile'yi alt
-              // satıra atıyordu (ölçüldü). Tarihlerin kendisi zaten aynı
-              // bilgiyi taşıyor; rozet yalnızca kısayolun adı.
               className="ml-0.5 hidden rounded-md px-1.5 py-0.5 text-[0.6875rem] font-medium md:inline"
               style={{ color: "var(--brand-ink)", background: accent.tint }}
             >
@@ -262,16 +196,16 @@ export function DateRangePicker({
         </button>
       </PopoverTrigger>
 
-            {/* 377px'lik sabit içerik 390px'lik bir ekrana sığmıyordu; ev ölçüsü
-          (takvim/posta/dosya panelleri) `min(23rem, 100vw − 1.5rem)`. */}
+            {
+}
       <PopoverContent
         align="start"
         sideOffset={8}
         className="w-[min(23rem,calc(100vw-1.5rem))] overflow-hidden p-0 md:w-auto"
       >
         <div className="flex">
-          {/* ── Hazır dönemler — satır listesi, ızgara değil: kimse "son 3 ay"
-              için takvimle güreşmek istemez. ── */}
+          {
+}
           <div className="flex w-[8.25rem] max-md:w-[7rem] flex-col gap-0.5 border-r border-foreground/[0.06] p-2">
             {presets.map((p) => {
               const active = activePreset?.key === p.key;
@@ -305,7 +239,7 @@ export function DateRangePicker({
             })}
           </div>
 
-          {/* ── Ay ızgarası ── */}
+          { }
           <div className="p-2.5">
             <MonthHeader month={month} onStep={(delta) => setMonth(new Date(month.getFullYear(), month.getMonth() + delta, 1))} />
             <MonthGrid
@@ -322,11 +256,8 @@ export function DateRangePicker({
             <p className="mt-2 px-1 text-[0.6875rem] leading-tight text-muted-foreground/70">
               {anchor ? t("fc.date.pickEnd") : t("fc.date.pickStart")}
             </p>
-            {/* TELEFONDA temel seçici BURADA. Hapın ikinci segmenti
-                masaüstünde çiziliyor (`hidden md:inline-flex`): 390px'te
-                filtre satırı zaten dolu ve "Oluşturma" etiketi hapı
-                aramanın üstüne itiyordu. Aynı bileşen, iki mount noktası —
-                aynı anda yalnız biri var. */}
+            {
+}
             {basis && onBasisChange && (
               <div className="mt-2 border-t border-foreground/[0.06] pt-2 md:hidden">
                 <p
@@ -358,8 +289,8 @@ export function DateRangePicker({
       </PopoverContent>
     </Popover>
 
-      {/* Masaüstünde ikinci segment: "Bu ay" rozetinin sağında, aynı hapın
-          içinde. Ayraç bir DÜĞME sınırıdır, süs değil. */}
+      {
+}
       {basis && onBasisChange && (
         <>
           <span aria-hidden className="h-5 w-px shrink-0 bg-foreground/[0.1]" />
@@ -370,7 +301,6 @@ export function DateRangePicker({
   );
 }
 
-/** Tarih temeli seçenekleri — sıra ve varsayılan TEK kaynaktan. */
 const BASIS_OPTIONS: readonly { value: DateBasis; labelKey: string; shortKey: string; hintKey: string }[] = [
   {
     value: "invoice",
@@ -386,13 +316,6 @@ const BASIS_OPTIONS: readonly { value: DateBasis; labelKey: string; shortKey: st
   },
 ];
 
-/**
- * "Fatura tarihi mi, oluşturulma tarihi mi" seçicisi.
- *
- * ⚠️ Bu bir GÖRÜNÜM ayarı değil: süzgeç fiş başlığı sorgusunda, SUNUCUDA
- * çalışıyor — temel değişince çekilen kayıt kümesi de değişir ve sayfa
- * yeniden yükler. Seçeneklerin altındaki cümle bunu söylemek için var.
- */
 function BasisSelect({
   basis,
   onChange,
@@ -412,8 +335,6 @@ function BasisSelect({
           type="button"
           aria-label={`${t("fc.date.basis")}: ${t(current.labelKey)}`}
           className={cn(
-            // Telefonda YOK: orada aynı seçenekler takvim panelinin
-            // dibinde duruyor (bkz. yukarıdaki `md:hidden` blok).
             "hidden h-full shrink-0 items-center gap-1 px-2.5 text-[0.75rem] transition-colors md:inline-flex",
             "hover:bg-foreground/[0.04]",
             "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand/40",
@@ -455,8 +376,8 @@ function BasisSelect({
             >
               <span className="min-w-0 flex-1">
                 <span className="block text-[0.78125rem] font-medium">{t(o.labelKey)}</span>
-                {/* Seçeneğin ne demek olduğu satırın kendisinde: iki tarih
-                    alanının farkı ERP bilmeyen için görünmez. */}
+                {
+}
                 <span className="mt-0.5 block text-[0.6875rem] leading-snug text-muted-foreground">
                   {t(o.hintKey)}
                 </span>
@@ -485,7 +406,6 @@ function MonthHeader({ month, onStep }: { month: Date; onStep: (delta: number) =
   const { t, locale } = useLocale();
   const fmt = React.useMemo(
     () => new Intl.DateTimeFormat(getNumberLocale(), OPTS_MONTH_YEAR),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
     [locale],
   );
   return (
@@ -540,7 +460,6 @@ function MonthGrid({
     const narrow = new Intl.DateTimeFormat(getNumberLocale(), OPTS_NARROW);
     const ls: string[] = [];
     for (let i = 0; i < 7; i++) {
-      // 2024-01-07 bir Pazar; +weekday her gün adına denk gelir.
       ls.push(narrow.format(new Date(2024, 0, 7 + ((firstDayOfWeek + i) % 7))));
     }
     const first = new Date(month.getFullYear(), month.getMonth(), 1);
@@ -554,7 +473,6 @@ function MonthGrid({
       out.push(d);
     }
     return { labels: ls, cells: out };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [month, firstDayOfWeek, locale]);
 
   const todayKey = dayKey(startOfDay(new Date()));
@@ -586,8 +504,6 @@ function MonthGrid({
             onClick={() => onPick(startOfDay(d))}
             className={cn(
               "relative grid h-7 place-items-center text-[0.71875rem] tabular-nums transition-colors",
-              // Aralığın gövdesi kare kalır, uçlar yuvarlanır — böylece
-              // seçim tek bir hap gibi okunur, 30 ayrı daire gibi değil.
               inRange && !isEdge && "rounded-none",
               isStart && "rounded-l-full",
               isEnd && "rounded-r-full",

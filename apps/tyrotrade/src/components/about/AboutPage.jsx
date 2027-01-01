@@ -17,18 +17,9 @@ import { AboutGlance } from "./AboutGlance"
 
 const SOURCE_URL = "https://www.tyrotech.example/"
 
-/**
- * HAKKIMIZDA (`/about`) — TYRO'nun arkasındaki iki şirket: ana şirket (TYRO Tech) ve
- * onun teknoloji iştiraki (TYRO Tech); TYRO bir AI ürünü. Girişin sağ üstünde,
- * Ekibimiz'in önünde; oturum gerektirmez, tema kişinin teması (istisna yalnız
- * Ekibimiz). Akış: başlık (Ekibimiz'le ortak) → bir bakışta yapı → iki şirket →
- * ekibe geçiş → rakamların kaynağı.
- */
 export function AboutPage() {
   const { t, locale } = useLocale()
   const sub = "text-[#1a1a1a]/65"
-  // Arapça paragraf Latin bir adla ("TYRO") başlayınca `auto` LTR seçip cümleyi
-  // karıştırıyordu: Arapçada yön açıkça rtl.
   const textDir = locale === "ar" ? "rtl" : "auto"
 
   useEffect(() => {

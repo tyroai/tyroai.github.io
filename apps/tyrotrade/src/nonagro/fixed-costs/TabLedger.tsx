@@ -4,26 +4,26 @@ import { ActualLedger } from "./ActualLedger";
 import { BudgetLedger } from "./BudgetLedger";
 import { useEfcLocale } from "./strings";
 
-/**
- * Bütçe, Planlanan ve Gerçekleşen sekmelerinin gövdesi (yeni tasarım): ilk sekmedeki defterle aynı
- * dil. Hata satırı ve "Yeniden dene" ilk sekmedeki bayrak şeridinin aynısı; arama notu da öyle.
- */
 export function EfcTabLedger({
   tab,
   budgetTree,
   plannedTree,
   actualRows,
+  actualTotal,
   error,
   onRetry,
   searchActive,
+  onFilterByValue,
 }: {
   tab: "budget" | "planned" | "actual";
   budgetTree: BudgetTree;
   plannedTree: BudgetTree;
   actualRows: readonly FixedCostRow[];
+  actualTotal: number;
   error: string | null;
   onRetry: () => void;
   searchActive: boolean;
+  onFilterByValue?: (field: string, value: string) => void;
 }) {
   const { t } = useEfcLocale();
   return (
@@ -44,13 +44,20 @@ export function EfcTabLedger({
         </div>
       )}
       {tab === "actual" ? (
-        <ActualLedger rows={actualRows} searchActive={searchActive} emptyText={t("fc.empty")} />
+        <ActualLedger
+          rows={actualRows}
+          totalRows={actualTotal}
+          searchActive={searchActive}
+          emptyText={t("fc.empty")}
+          onFilterByValue={onFilterByValue}
+        />
       ) : (
         <BudgetLedger
           tree={tab === "planned" ? plannedTree : budgetTree}
           planned={tab === "planned"}
           searchActive={searchActive}
           emptyText={t("fc.budget.empty")}
+          onFilterByValue={onFilterByValue}
         />
       )}
     </>

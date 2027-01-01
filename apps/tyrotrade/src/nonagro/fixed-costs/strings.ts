@@ -1,10 +1,5 @@
 import { useLocale } from "@/hooks/useLocale";
 
-/**
- * tyroEnergy Sabit Giderler görünümlerinin metinleri. Genel sözlükte değil: bu görünümü yalnız
- * tyroEnergy açar, metinler sayfanın tembel parçasıyla iner. Anahtar eşitliği
- * `tests/unit/energyFixedCostsStrings.test.js`te denetlenir. RU/AR İngilizceye düşer.
- */
 const TR: Record<string, string> = {
   "efc.pct": "%{v}",
   "efc.scope.chip": "{n} maliyet merkezi",
@@ -43,6 +38,7 @@ const TR: Record<string, string> = {
   "efc.actual.txHead": "Hareket",
   "efc.cat.accounts": "{n} hesap",
   "efc.acc.tx": "{n} hareket",
+  "efc.tx.showAll": "Tümünü göster ({n})",
   "efc.stat.categories": "Kategori",
   "efc.stat.accounts": "Hesap",
   "efc.stat.others": "Diğer şirketler",
@@ -50,6 +46,10 @@ const TR: Record<string, string> = {
   "efc.totalFiltered": "Toplam (süzülmüş)",
   "efc.empty.shown": "Boş merkezler görünür",
   "efc.empty.hidden": "Boş merkezler gizli",
+  "efc.allCats": "Hepsini göster",
+  "efc.allCats.short": "Hepsi",
+  "efc.allCats.hint": "Varsayılan dört kategorinin yanında katalogdaki tüm gider kategorilerini ve bütçelerini getirir. Plan yalnız dört kategoride var.",
+  "efc.allCats.pnlNote": "Tüm kategoriler: bütçesi girilmemiş kategoride fark harcamanın kendisi",
   "efc.load.title": "{period} hazırlanıyor",
   "efc.note.left": "Bütçeden {amount} kaldı",
   "efc.note.over": "Bütçe {amount} aşıldı",
@@ -116,6 +116,7 @@ const EN: Record<string, string> = {
   "efc.actual.txHead": "Transactions",
   "efc.cat.accounts": "accounts: {n}",
   "efc.acc.tx": "transactions: {n}",
+  "efc.tx.showAll": "Show all ({n})",
   "efc.stat.categories": "Categories",
   "efc.stat.accounts": "Accounts",
   "efc.stat.others": "Other companies",
@@ -123,6 +124,10 @@ const EN: Record<string, string> = {
   "efc.totalFiltered": "Total (filtered)",
   "efc.empty.shown": "Empty centers shown",
   "efc.empty.hidden": "Empty centers hidden",
+  "efc.allCats": "Show all",
+  "efc.allCats.short": "All",
+  "efc.allCats.hint": "Brings every expense category in the catalog and its budget, not only the default four. Plans exist only for the four.",
+  "efc.allCats.pnlNote": "All categories: where no budget was entered, the variance is the spend itself",
   "efc.load.title": "Preparing {period}",
   "efc.note.left": "{amount} left of the budget",
   "efc.note.over": "{amount} over the budget",
@@ -155,7 +160,6 @@ export const EFC_STRINGS = { tr: TR, en: EN };
 
 type Vars = Record<string, string | number>;
 
-/** `useLocale` ile aynı `t`; önce bu görünümün sözlüğüne, yoksa genel sözlüğe bakar. */
 export function useEfcLocale() {
   const base = useLocale();
   const local = base.locale === "tr" ? TR : EN;

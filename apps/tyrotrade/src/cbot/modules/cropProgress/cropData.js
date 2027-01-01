@@ -1,19 +1,13 @@
-/**
- * Crop Progress saf mantığı (React yok): seri seçimi, hafta hizalama, mevsim karşılaştırması.
- * Veri: `crop-progress.json` → `national[seri]` sütunlu haftalık geçmiş, `report.tables` son rapor.
- */
+import { cropYearOf, seasonStart, sundayOfSeason, weekOfSeason } from "./season"
 
-/** PNG alt satırı ve kaynak anlatımı için tek ad. */
 export const SOURCE_NAME = "USDA NASS · Crop Progress"
 
-/** Ürün → NASS ürünleri. Buğday iki ayrı seridir (kış/bahar); toplam buğday raporda yoktur. */
 export const PRODUCT_CROPS = {
   corn: ["corn"],
   wheat: ["winterWheat", "springWheat"],
   soybean: ["soybean"],
 }
 
-// Mahsul döngüsü sırası; Condition en sonda (seçicide ve varsayılan seçimde ayrı tutulur).
 const STAGE_ORDER = [
   "planted",
   "emerged",
@@ -43,26 +37,14 @@ export const yearOf = (iso) => Number(String(iso).slice(0, 4))
 
 const DAY = 86400000
 
-/** Hafta sonu (pazar) tarihleri yılın k'inci pazarıdır: ceil(yılınGünü / 7) iki yılda da aynı haftaya düşer. */
-export function seasonWeek(iso) {
-  const d = new Date(`${iso}T00:00:00Z`)
-  const doy = Math.floor((d.getTime() - Date.UTC(d.getUTCFullYear(), 0, 1)) / DAY) + 1
-  return Math.ceil(doy / 7)
-}
+export const seasonWeek = (iso) => weekOfSeason(iso, `${yearOf(iso)}-01-01`)
 
-/** Yılın `week`'inci pazarı (YYYY-MM-DD): geçmiş yılın hafta etiketini bu yıla taşımak için. */
-export function weekEndingDate(year, week) {
-  const jan1 = new Date(Date.UTC(year, 0, 1)).getUTCDay()
-  const firstSunday = jan1 === 0 ? 1 : 8 - jan1
-  return new Date(Date.UTC(year, 0, firstSunday + 7 * (week - 1))).toISOString().slice(0, 10)
-}
+export const weekEndingDate = (year, week) => sundayOfSeason(`${year}-01-01`, week)
 
 export const addDays = (iso, days) => new Date(Date.parse(iso) + days * DAY).toISOString().slice(0, 10)
 
-/** a − b; biri eksikse null (eksik 0 sayılmaz). */
 export const diff = (a, b) => (a == null || b == null ? null : a - b)
 
-/** Serinin en yeni haftası. */
 export function latestRow(series) {
   const i = series.period.length - 1
   if (i < 0) return null
@@ -72,10 +54,10 @@ export function latestRow(series) {
     previous: series.previous[i],
     lastYear: series.lastYear[i],
     average: series.average[i],
+    released: series.released?.[i] ?? null,
   }
 }
 
-/** Ürünün serileri (ürün sırası → aşama sırası); `inLatest`: son raporda hâlâ yayınlanıyor mu. */
 export function listSeries(data, product) {
   const crops = PRODUCT_CROPS[product] ?? []
   const inReport = new Set((data?.report?.tables ?? []).map((t) => t.key))
@@ -85,10 +67,6 @@ export function listSeries(data, product) {
     .sort((a, b) => crops.indexOf(a.crop) - crops.indexOf(b.crop) || stageRank(a.stage) - stageRank(b.stage))
 }
 
-/**
- * Varsayılan seri: son raporda yayınlanan en ileri aşama (Condition hariç; yalnız o varsa o).
- * Raporda hiçbiri yoksa (kapanış sonrası) en yeni dönemli seri.
- */
 export function pickDefault(list) {
   const live = list.filter((s) => s.inLatest)
   const pool = live.length ? live : list
@@ -103,21 +81,21 @@ export function pickDefault(list) {
   return pick?.key ?? null
 }
 
-/**
- * Mevsim karşılaştırması: bu yıl · geçen yıl · 5 yıl ort., hafta sırasına göre.
- * Geçen yıl: NASS'ın o satıra yazdığı değer; yoksa (NA) geçen yılın aynı haftadaki kendi satırı;
- * ikisi de yoksa null. Bu yılda henüz satırı olmayan haftalarda geçen yılın gerçek değeri gösterilir.
- * Aralıktaki hiç verisi olmayan haftalar da satır olarak kalır (değerleri null): zaman ekseni
- * sıkışmasın, rapor yayınlanmayan haftalar çizgide boşluk olarak görünsün.
- */
-export function buildSeason(series, year) {
+export const progressSeries = (list) => list.filter((s) => s.stage !== "condition")
+export const conditionSeries = (list) => list.filter((s) => s.stage === "condition")
+
+export const cropYearOfSeries = (s) => cropYearOf(s.crop, s.last.period)
+
+export function buildSeason(series, year, crop) {
   const cur = new Map()
   const prev = new Map()
+  const start = seasonStart(crop, year)
+  const prevStart = seasonStart(crop, year - 1)
   series.period.forEach((period, i) => {
     const row = { period, value: series.value[i], lastYear: series.lastYear[i], average: series.average[i] }
-    const y = yearOf(period)
-    if (y === year) cur.set(seasonWeek(period), row)
-    else if (y === year - 1) prev.set(seasonWeek(period), row)
+    const y = cropYearOf(crop, period)
+    if (y === year) cur.set(weekOfSeason(period, start), row)
+    else if (y === year - 1) prev.set(weekOfSeason(period, prevStart), row)
   })
   const weeks = [...cur.keys(), ...prev.keys()]
   if (!weeks.length) return []
@@ -127,7 +105,8 @@ export function buildSeason(series, year) {
     const p = prev.get(w)
     rows.push({
       week: w,
-      period: c?.period ?? weekEndingDate(year, w),
+      period: c?.period ?? sundayOfSeason(start, w),
+      prevPeriod: p?.period ?? sundayOfSeason(prevStart, w),
       thisYear: c?.value ?? null,
       lastYear: c ? (c.lastYear ?? p?.value ?? null) : (p?.value ?? null),
       average: c?.average ?? null,
@@ -136,11 +115,6 @@ export function buildSeason(series, year) {
   return rows
 }
 
-/**
- * Geçen yıl çizgisindeki iç boşluklar: geçen yılın değeri olan iki hafta arasında raporu yayınlanmamış
- * (ya da NA) haftalar. Mevsim başı ve sonundaki boşluk sayılmaz (o haftalarda rapor zaten çıkmaz).
- * Aralıklar geçen yılın hafta sonu tarihleriyle döner: [{ from, to, n }].
- */
 export function lastYearGaps(rows, year) {
   let first = -1
   let last = -1
@@ -151,20 +125,20 @@ export function lastYearGaps(rows, year) {
   })
   const gaps = []
   let open = null
+  const prevDate = (r) => r.prevPeriod ?? weekEndingDate(year - 1, r.week)
   for (let i = first; first >= 0 && i <= last; i++) {
     if (rows[i].lastYear == null) {
-      open = open ?? { from: rows[i].week, to: rows[i].week, n: 0 }
-      open.to = rows[i].week
+      open = open ?? { from: prevDate(rows[i]), to: null, n: 0 }
+      open.to = prevDate(rows[i])
       open.n += 1
     } else if (open) {
       gaps.push(open)
       open = null
     }
   }
-  return gaps.map((g) => ({ from: weekEndingDate(year - 1, g.from), to: weekEndingDate(year - 1, g.to), n: g.n }))
+  return gaps
 }
 
-/** Bu haftanın değeri ve karşılaştırmaları; farklar yüzde PUAN. */
 export function snapshotOf(last) {
   if (!last) return null
   return {
@@ -179,7 +153,6 @@ export function snapshotOf(last) {
   }
 }
 
-/** Eyalet tablosunda "—" çıkaran bir hücre var mı (Condition'ın sabit eksikleri ayrı notla anlatılır). */
 export function tableHasMissing(table) {
   if (!table || table.stage === "condition") return false
   const n = table.national
@@ -187,10 +160,8 @@ export function tableHasMissing(table) {
   return table.states.some((r) => r.slice(1, 5).some((v) => v == null))
 }
 
-/** Son rapordaki tablo (yoksa null). */
 export const reportTable = (data, key) => (data?.report?.tables ?? []).find((t) => t.key === key) ?? null
 
-/** Eyalet satırı dizisi → nesne. [ad, değer, geçen hafta, geçen yıl, ort., (kategoriler)] */
 export const stateRow = (r) => ({
   name: r[0],
   value: r[1],
@@ -200,7 +171,6 @@ export const stateRow = (r) => ({
   categories: r[5] ?? null,
 })
 
-/** Son rapor ile verinin yaşı (gün); sezon dışında yeni rapor beklenmediğini göstermek için. */
 export function ageInDays(period, now = new Date()) {
   if (!period) return null
   return Math.floor((now.getTime() - Date.parse(period)) / DAY)

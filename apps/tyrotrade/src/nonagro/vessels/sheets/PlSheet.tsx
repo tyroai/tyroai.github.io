@@ -1,20 +1,18 @@
 import type * as React from "react";
 import ChartBarLineIcon from "@hugeicons/core-free-icons/ChartBarLineIcon";
 import { identOf, subForRealizedLine, useBudgetSales } from "@/freight/components/details/budgetSales/useBudgetSales";
-import { expenseLabel } from "@/freight/lib/dataverse/expenseNames";
 import { formatCurrency, formatNumber } from "@/freight/lib/format";
 import { usd, usdM, useMargin, useVoyageName } from "../fmt";
 import type { Voyage } from "../model";
 import { useEvoLocale } from "../strings";
 import { DualBar, EvoSheet, FoldRow, RecLine, type RowMenu } from "./EvoSheet";
+import { downloadXlsx, estimateExpenseLabel, excelFileName, plSheets } from "./moneyExcel";
 
 const signed = (x: number) => `${x > 0 ? "+" : x < 0 ? "−" : ""}${usdM(Math.abs(x))}`;
 
-/** Bir taraf (tahmini ya da gerçekleşen) satırlarının başlığı ve listesi. */
 function Side({ k, title, n, loading, children }: { k: "est" | "real"; title: string; n: number; loading?: boolean; children: React.ReactNode }) {
   const { t } = useEvoLocale();
   return (
-    // Tutar kendi tarafının kolonunda: tahmini satır Tahmini, gerçekleşen satır Gerçekleşen altında.
     <div className="evo-side" data-k={k}>
       <h4>
         {title} <span className="num">{loading ? t("evo.ps.loading") : n || t("evo.ps.none")}</span>
@@ -24,11 +22,6 @@ function Side({ k, title, n, loading, children }: { k: "est" | "real"; title: st
   );
 }
 
-/**
- * K&Z dökümü: satış, alım ve gider; her biri tahmini ve gerçekleşen yan yana, aynı ölçekte çubukla.
- * Satıra basınca iki tarafın satırları açılır (fatura, alım faturası, masraf fişi; sağ tık menüsü).
- * Rakamlar Sefer Takibi'ndeki Gerçekleşen K&Z kartının kancasından (`useBudgetSales`).
- */
 export function PlSheet({ v, open, onOpenChange }: { v: Voyage; open: boolean; onOpenChange: (open: boolean) => void }) {
   const { t } = useEvoLocale();
   const margin = useMargin();
@@ -68,6 +61,7 @@ export function PlSheet({ v, open, onOpenChange }: { v: Voyage; open: boolean; o
             })}`
           : undefined
       }
+      onExcel={() => downloadXlsx(excelFileName(t("evo.ps.title"), name(v), v.no), plSheets(t, b))}
     >
       {(menu) => (
         <>
@@ -137,9 +131,7 @@ export function PlSheet({ v, open, onOpenChange }: { v: Voyage; open: boolean; o
             <Side k="est" title={t("evo.ps.estLines")} n={b.tahminiExpenseLines.length}>
               {b.tahminiExpenseLines.map((l, i) => {
                 const code = (l.code ?? "").trim();
-                const own = (l.name ?? "").trim();
-                const looked = expenseLabel(b.expenseCompany, code);
-                const label = own && own !== code && own !== "Diğer" ? own : looked !== code ? looked : own || code;
+                const label = estimateExpenseLabel(b.expenseCompany, l);
                 const unit = `${formatNumber(l.tons, 0)} t × ${formatCurrency(l.unitPriceUsd, "USD", { maximumFractionDigits: 2 })} / t`;
                 return <RecLine key={i} name={label} sub={code && code !== label ? `${code} · ${unit}` : unit} value={usd(l.totalUsd)} />;
               })}

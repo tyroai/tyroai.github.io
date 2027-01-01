@@ -8,14 +8,10 @@ import { cn } from "@/lib/utils"
 import { REFERENCE_TABS, tabsForAgent } from "./references/referenceSources"
 import { MeetingsTab, PeopleTab, MailTab, OneDriveTab, SharePointTab } from "./references/OfficeTabs"
 
-// Ticaret sekmeleri AYRI bir parçada: `composeProjects` zinciri (liman
-// koordinatları, koridorlar, kurlar) yalnızca gerçekten bir gemi/proje
-// listesi istendiğinde insin.
 const TraderTab = lazy(() =>
   import("./references/TraderTabs").then((m) => ({ default: m.TraderTab })),
 )
 
-/** Seçili sekme id'si — küme değişince ilkine düşer. */
 function activeIdOf(tabs, tabId) {
   return tabs.some((x) => x.id === tabId) ? tabId : (tabs[0]?.id ?? "")
 }
@@ -28,18 +24,6 @@ const OFFICE_BODIES = {
   sharepoint: SharePointTab,
 }
 
-/**
- * "/" ile açılan referans seçici.
- *
- * Neden PORTAL + `position: fixed`: bestecinin iç kabuğu `overflow-hidden` ve
- * dış kabuğa taşma verilemiyor (`.composer-beam::before` iki piksel dışarı
- * taşan bir çerçeve çiziyor). Akış içinde açılan bir liste kesilirdi.
- *
- * Odak textarea'da KALIR — satırlar odak almaz. Kullanıcı yazmaya devam
- * ediyor: "/" ile imleç arasındaki metin sorgudur. Bu yüzden textarea bir
- * combobox gibi etiketlenir ve seçili satır `aria-activedescendant` ile
- * duyurulur; programatik odak/blur dokunmatikte yumuşak klavyeyi kapatırdı.
- */
 export const ReferencePicker = forwardRef(function ReferencePicker(
   { anchorRef, agentName, query, onPick, onClose, autoFocusSearch, onActiveOptionChange },
   ref,
@@ -51,43 +35,23 @@ export const ReferencePicker = forwardRef(function ReferencePicker(
   const panelRef = useRef(null)
   const searchRef = useRef(null)
   const [pos, setPos] = useState(null)
-  // Panelin kendi arama kutusu. Bestecideki "/" sorgusuyla YARIŞMAZ: kutuya
-  // bir şey yazıldığı anda süzme onu izler, boşaltılınca "/" sorgusuna geri
-  // döner. İki ayrı kutuya aynı anda yazan kimse yok; ama fareyle gelen
-  // kullanıcı bestecide yazmak zorunda kalmasın diye ikisi de çalışıyor.
   const [panelQuery, setPanelQuery] = useState("")
   const effectiveQuery = panelQuery.trim() ? panelQuery : query
 
-  // Seçili satır BURADA tutulur ve sorgu/sekme değişince türetilerek sıfırlanır.
-  // Listenin içinde tutulduğunda iki şey bozuluyordu: ekran okuyucuya
-  // duyurulacak `aria-activedescendant` yukarı çıkamıyordu ve yeni sonuç
-  // kümesi tesadüfen aynı sayıda satır döndürdüğünde seçim eski satırda
-  // kalıp Enter yanlış kaydı ekliyordu.
   const selKey = `${activeIdOf(tabs, tabId)}::${effectiveQuery}`
   const [sel, setSel] = useState({ key: selKey, i: 0 })
   const index = sel.key === selKey ? sel.i : 0
 
-  // Asistan değişince sekme kümesi de değişiyor; seçili sekme artık kümede
-  // yoksa ilkine düşülür. Effect yerine türetme: effect zincirleme render
-  // üretirdi ve bu karar tamamen mevcut proplardan çıkarılabiliyor.
   const activeId = activeIdOf(tabs, tabId)
   const activeTab = tabs.find((x) => x.id === activeId) ?? tabs[0]
 
   const measure = useCallback(() => {
     const el = anchorRef?.current
     if (!el) return
-    // Besteci gizlendiyse (rota değişti, dock kapandı) panel de kapanır:
-    // portal document.body'de yaşıyor ve kendi başına ekranda asılı kalırdı.
     if (el.checkVisibility && !el.checkVisibility()) return onClose()
     const r = el.getBoundingClientRect()
     if (r.width === 0 && r.height === 0) return onClose()
-    // Sekmeler sarmalanıyor ve altında bir arama kutusu var: dar bir panel
-    // on sekmeyi iki satıra bile sığdırmıyordu. Genişlik bestecinin
-    // genişliğini AŞMAZ, çünkü panel onun altında/üstünde hizalı duruyor.
     const width = Math.min(r.width, 640)
-    // Yükseklik VARSAYILMAZ, ölçülür: sekme satır sayısı asistana göre
-    // değişiyor ve sabit bir tahmin, telefonda paneli ekranın dışına
-    // yerleştirip görünmeyen bir menünün tuşları yutmasına yol açıyordu.
     const height = panelRef.current?.offsetHeight || 320
     const above = r.top >= height + 12
     setPos({
@@ -98,27 +62,16 @@ export const ReferencePicker = forwardRef(function ReferencePicker(
   }, [anchorRef, onClose])
 
   useLayoutEffect(() => {
-    // Ölçüm bir effect'te yapılmak ZORUNDA: konum DOM'un yerleşmiş hâlinden
-    // okunuyor. Render sırasında okunsaydı besteci büyüdüğünde (mobilde 2,
-    // masaüstünde 6 satıra kadar) panel eski yerinde kalırdı.
     measure()
   }, [measure, query, panelQuery, activeId])
 
-  // Düğmeyle açıldıysa odak arama kutusuna gider: fareyle/dokunarak gelen
-  // kullanıcı bestecide "/" yazmadı, yazacağı ilk şey aramadır. Klavyeyle
-  // "/" yazan kullanıcıda odak besteciden ALINMAZ — cümlesini yazmaya devam
-  // ediyor ve sorgu zaten oradan geliyor.
   useEffect(() => {
     if (autoFocusSearch) searchRef.current?.focus()
   }, [autoFocusSearch])
 
   useEffect(() => {
-    // Ölçüm bir kareye BİR KEZ: kaydırma olayları saniyede onlarca kez
-    // geliyor ve her biri `getBoundingClientRect` ile zorunlu yerleşim
-    // tetikliyordu — 200 satırlık bir listede kaydırma takılıyordu.
     let frame = 0
     const onAny = (e) => {
-      // Panelin KENDİ listesi kaydırılıyorsa panelin yeri değişmiyor.
       if (e?.target?.nodeType === 1 && panelRef.current?.contains(e.target)) return
       if (frame) return
       frame = requestAnimationFrame(() => {
@@ -128,18 +81,8 @@ export const ReferencePicker = forwardRef(function ReferencePicker(
     }
     window.addEventListener("resize", onAny)
     window.addEventListener("scroll", onAny, true)
-    // Besteci `display:none` olduğunda (rota değişimi — sohbet ekranı
-    // unmount EDİLMİYOR, gizleniyor) hiçbir resize/scroll olayı gelmiyor ve
-    // panel portalda ekranda asılı kalıyordu. Gözlemci o anda 0×0 kutu
-    // bildiriyor, measure da kapatıyor.
     const ro = anchorRef?.current ? new ResizeObserver(() => onAny()) : null
     if (ro && anchorRef.current) ro.observe(anchorRef.current)
-    // Telefonda yumuşak klavye görünen alanı kısaltıyor ve panel klavyenin
-    // altında kalıyordu; `visualViewport` onu haber veren tek olay.
-    // `scroll` de ŞART: iOS klavye açarken düzen görüntü alanını KAYDIRIYOR
-    // (`offsetTop`) ve o hareket `resize` yayınlamıyor — panel kaydırılmış
-    // alanın dışında kalıyordu. `useVisualViewport` ve `askPosition` ikisini
-    // birden dinliyor; burası ayrışmıştı.
     window.visualViewport?.addEventListener("resize", onAny)
     window.visualViewport?.addEventListener("scroll", onAny)
     return () => {
@@ -152,9 +95,6 @@ export const ReferencePicker = forwardRef(function ReferencePicker(
     }
   }, [measure, anchorRef])
 
-  // Dışarı tıklama kapatır; panelin KENDİSİNE yapılan tıklama sayılmaz.
-  // Panel portalda yaşadığı için besteci ağacının dışında ve `contains`
-  // kontrolü olmadan her tıklama "dışarı" görünürdü.
   useEffect(() => {
     function onDown(e) {
       if (panelRef.current?.contains(e.target)) return
@@ -165,15 +105,12 @@ export const ReferencePicker = forwardRef(function ReferencePicker(
     return () => document.removeEventListener("pointerdown", onDown, true)
   }, [anchorRef, onClose])
 
-  // Seçili sekme şeridin dışında kalabiliyor (on sekme, dar panel): Alt+ok ile
-  // gezinirken ya da tıklamayla seçilen sekme görünür alana çekilir.
   useEffect(() => {
     panelRef.current
       ?.querySelector('[role="tab"][aria-selected="true"]')
       ?.scrollIntoView({ inline: "nearest", block: "nearest" })
   }, [activeId])
 
-  // Aktif satırın id'si besteciye çıkar (aria-activedescendant).
   useEffect(() => {
     onActiveOptionChange?.(index >= 0 ? `ref-list-${index}` : null)
     return () => onActiveOptionChange?.(null)
@@ -202,8 +139,6 @@ export const ReferencePicker = forwardRef(function ReferencePicker(
 
   if (!pos) return null
 
-  // Panel portalda: kapsayıcı sorguları burada eşleşmiyor, ölçü panelin
-  // kendi genişliği. 380 pikselin altında etiketler ve ikincil bilgi çekilir.
   const compact = pos.width < 380
   const Body = OFFICE_BODIES[activeId]
   const scopeNote = activeTab ? t(activeTab.scopeKey) : ""
@@ -211,8 +146,6 @@ export const ReferencePicker = forwardRef(function ReferencePicker(
   return createPortal(
     <div
       ref={panelRef}
-      // Dock mobilde z-50, arkasındaki perde z-40: menü ikisinin de üstünde.
-      // `data-ref-layer` panelin dışarı-tıklama muafiyeti için işaret.
       data-ref-layer=""
       style={{ position: "fixed", ...pos }}
       className="z-[60] overflow-hidden rounded-2xl border border-border/70 bg-popover shadow-xl"
@@ -220,16 +153,10 @@ export const ReferencePicker = forwardRef(function ReferencePicker(
       <div
         role="tablist"
         aria-label={t("ref.tabs")}
-        // SARMALANIR, kaydırılmaz: yatay şeritte onuncu sekme ekranın
-        // dışında kalıyordu ve orada bir şey olduğu hiç belli olmuyordu.
-        // İki satır, gizli bir sekmeden iyidir.
         className="flex flex-wrap gap-1 border-b border-border/60 p-2"
       >
         {tabs.map((tab, i) => {
           const active = tab.id === activeId
-          // İki küme birden gösterildiğinde (genel asistan) araya ince bir
-          // ayraç girer: on sekmelik bir yığında hangisinin ofis hangisinin
-          // ticaret olduğu ancak böyle görünüyor.
           const groupBreak = i > 0 && tabs[i - 1].group !== tab.group
           return (
             <Fragment key={tab.id}>
@@ -247,10 +174,8 @@ export const ReferencePicker = forwardRef(function ReferencePicker(
                   : "border-transparent text-muted-foreground hover:bg-accent/60 hover:text-foreground",
               )}
             >
-              {/* Dar panelde ikon düşer, ETİKET kalır: on sekme telefonda
-                  dört satıra yayılıyordu ve ikon o satırların yarısını
-                  yiyordu. Etiket olmadan hangi sekme olduğu anlaşılmıyor,
-                  ikon olmadan anlaşılıyor. */}
+              {
+}
               {!compact && (
                 <HugeiconsIcon icon={tab.icon} className="size-3.5 shrink-0" strokeWidth={1.8} />
               )}
@@ -261,10 +186,8 @@ export const ReferencePicker = forwardRef(function ReferencePicker(
         })}
       </div>
 
-      {/* Sekme altındaki arama: seçili sekmenin kayıtlarında metin arar.
-          Fareyle gelen kullanıcı bestecideki "/" sorgusunu bilmek zorunda
-          kalmasın diye var; klavye buradan da listeyi sürer (↑↓ ve Enter),
-          yani odak kutuya geçtiğinde seçim yeteneği kaybolmuyor. */}
+      {
+}
       <div className="border-b border-border/60 px-2 py-1.5">
         <div className="flex items-center gap-1.5 rounded-lg bg-foreground/[0.04] px-2 py-1.5">
           <HugeiconsIcon icon={Search01Icon} className="size-3.5 shrink-0 text-muted-foreground" strokeWidth={1.8} />
@@ -286,8 +209,6 @@ export const ReferencePicker = forwardRef(function ReferencePicker(
               }
               if (e.key === "Escape") {
                 e.preventDefault()
-                // Sohbet dock'u Escape'i window'da dinliyor: durdurulmazsa
-                // tek basış TÜM paneli kapatır.
                 e.stopPropagation()
                 onClose()
               }
@@ -323,12 +244,12 @@ export const ReferencePicker = forwardRef(function ReferencePicker(
         </Suspense>
       )}
 
-      {/* Kapsam altbilgisi: liste neyin tamamı DEĞİL onu söyler. Yazılmazsa
-          kullanıcı gördüğü listeyi "her şey" sanıyor. */}
+      {
+}
       <div className="flex items-center justify-between gap-3 border-t border-border/60 bg-muted/30 px-3 py-1.5">
         <p className="min-w-0 flex-1 text-[0.65625rem] leading-snug text-muted-foreground">{scopeNote}</p>
-        {/* Klavye ipucu yalnızca yer varken: dar panelde kapsam cümlesinin
-            önüne geçiyordu ve kapsam daha önemli. */}
+        {
+}
         {!compact && (
           <p className="shrink-0 text-[0.625rem] text-muted-foreground/70">{t("ref.keyHint")}</p>
         )}

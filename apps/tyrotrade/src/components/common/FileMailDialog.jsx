@@ -24,22 +24,6 @@ import { showResultToast } from "@/lib/refreshToast"
 import { useLocale } from "@/hooks/useLocale"
 import { cn } from "@/lib/utils"
 
-/**
- * Dosyayı e-posta ile gönderme kutusu.
- *
- * Posta KULLANICININ KENDİ kutusundan, doğrudan Graph ile gider ve dosya
- * gerçek bir ek olarak eklenir; Gönderilmiş Öğeler'de de durur.
- *
- * Bir süre ikinci bir yol vardı: görevi `tyro office` ajanına devretmek.
- * Kaldırıldı, çünkü ölçüldü — ajan üzerinden gönderim ~90 saniye, buradan
- * birkaç saniye sürüyor. İki yolun tek farkı hızdı ve yavaş olanı seçmek
- * için bir sebep kalmamıştı. Devir mantığı panelin diğer iki menü öğesinde
- * (özetle / üzerinde çalış) yaşamaya devam ediyor.
- *
- * Bunun iki bedeli var ve ikisi de görünür: ek en fazla ~3 MB olabilir
- * (Graph'ın tek istek sınırı) ve alıcının TAM ADRESİ gerekir — adı çözecek
- * bir ajan yok. Bkz. `src/lib/sendFileMail.js`.
- */
 
 export function FileMailDialog({ item, onClose }) {
   return (
@@ -58,20 +42,12 @@ function Body({ item, onClose }) {
   const [to, setTo] = useState([])
   const [cc, setCc] = useState([])
 
-  // Konu ve mesaj HAZIR gelir — "hızlı" olan bu. İkisi de düzenlenebilir,
-  // çünkü kullanıcı ajana ne gittiğini görmeli ve gerekirse tek kelimeyi
-  // değiştirebilmeli.
   const [subject, setSubject] = useState(() => item.name.replace(/\.[^.]+$/, ""))
   const [body, setBody] = useState(() => t("files.mailBodyDefault"))
 
   const canSend = to.length > 0 && subject.trim().length > 0 && !sending
   const tooLarge = item.size != null && item.size > MAX_ATTACHMENT_BYTES
 
-  /**
-   * Doğrudan gönderim — asistanı hiç karıştırmadan, dosyanın kendisini eke
-   * koyarak. Alıcı ADRESİ olmayan satırlar gönderilmez: Exchange'in
-   * çözemeyeceği bir adı yollamak, sessizce yanlış kişiye ulaşmak demektir.
-   */
   async function sendDirect() {
     const missing = unresolvedRecipients([...to, ...cc])
     if (missing.length) {
@@ -81,9 +57,6 @@ function Body({ item, onClose }) {
     setError(null)
     setSending(true)
     let res = await sendFileMail(instance, accounts[0], { item, to, cc, subject: subject.trim(), body })
-    // Kapsam giriş listesinde ama ondan ÖNCE açılmış bir oturum onu
-    // taşımıyor olabilir; sessiz yenileme gizli iframe'e düşüp çerez
-    // kurallarına takılıyor. Tıklamayla açılan onay bundan muaf.
     if (!res.ok && res.reason === "denied") {
       const granted = await requestGraphScopes(instance, accounts[0], MAIL_SEND_SCOPES)
       if (granted) {
@@ -105,7 +78,7 @@ function Body({ item, onClose }) {
             ? t("files.mailNeedsAddress", { names: to.map((p) => p.name).join(", ") })
             : res.reason === "no-file"
               ? t("files.mailNoFile")
-              : // Graph'ın kendi cümlesi teşhis için tek kaynak: olduğu gibi.
+              :
                 t("files.mailFailed", { detail: res.detail || "" }),
     )
   }
@@ -188,18 +161,14 @@ function Body({ item, onClose }) {
       )}
 
       <div className="flex flex-wrap items-center gap-2 border-t border-border/60 pt-3">
-        {/* Kim gönderiyor sorusunun cevabı burada yazılı: uygulama değil,
-            asistan. Kullanıcı düğmeye bastıktan sonra sohbetin açılıp görevin
-            kendiliğinden gitmesi sürpriz olmasın. */}
+        {
+}
         <p className="flex min-w-0 flex-1 items-center gap-1.5 text-[0.65625rem] leading-snug text-muted-foreground">
           <HugeiconsIcon icon={Mail01Icon} className="size-3.5 shrink-0" strokeWidth={1.8} />
           {t("files.mailHandoffNote")}
         </p>
-        {/* TEK yol: doğrudan gönderim. Bir süre ajana devreden ikinci bir
-            düğme de vardı ve kaldırıldı — ölçüldü: ajan üzerinden gönderim
-            ~90 saniye sürüyor, buradan gönderim birkaç saniye. Aynı işi iki
-            hızda yapan iki düğme, yavaş olanı seçen kullanıcı üretmekten
-            başka bir işe yaramıyordu. */}
+        {
+}
         <Button
           type="button"
           disabled={!canSend || tooLarge}

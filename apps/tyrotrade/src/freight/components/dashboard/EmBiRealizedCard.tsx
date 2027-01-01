@@ -4,8 +4,9 @@ import { BentoTile } from "./BentoTile";
 import { RealizedPLDetailSheet } from "./RealizedPLDetailSheet";
 import { RealizedPLTable } from "./RealizedPLTable";
 import { TONE_PL } from "@/freight/components/details/AccentIconBadge";
-import { useEmBiMonthDetail, useEmBiRealized, type EmBiErrorKind } from "@/freight/hooks/useEmBiRealized";
-import { buildEmBiTable } from "@/freight/lib/selectors/emBiRealizedTable";
+import { EmBiSegmentPicker } from "./EmBiSegmentPicker";
+import { useEmBiMonthDetail, useEmBiRealized, useEmBiSegmentFilter, type EmBiErrorKind } from "@/freight/hooks/useEmBiRealized";
+import { buildEmBiTable, emBiSegments } from "@/freight/lib/selectors/emBiRealizedTable";
 import { formatDate } from "@/freight/lib/format";
 import { useAccess } from "@/hooks/useAccess";
 import { useLocale } from "@/hooks/useLocale";
@@ -18,17 +19,17 @@ const ERROR_KEY: Record<EmBiErrorKind, string> = {
   upstream: "dash.rplBi.upstream",
 };
 
-/**
- * Canlı K&Z tablosunun Power BI (Fabric) sürümü: aynı kolonlar, BI'ın kendi ölçüleri. Yalnız tam
- * yönetici görür; veri ara servisten (`emBiRealized`), tarayıcı Fabric'e gitmez. Aya basınca canlı
- * tablonun ay dökümüyle aynı panel açılır, projeler Power BI'dan (`emBiMonthDetail`).
- */
 export function EmBiRealizedCard({ fyStartYear, fyLabel }: { fyStartYear: number; fyLabel: string }) {
   const { isAdmin } = useAccess();
   const { t } = useLocale();
   const { data, error, isLoading, reload } = useEmBiRealized(fyStartYear, isAdmin);
-  const table = useMemo(() => (data ? buildEmBiTable(data, t("dash.rpl.total")) : null), [data, t]);
-  const month = useEmBiMonthDetail(isAdmin);
+  const [segments, setSegments] = useEmBiSegmentFilter(fyStartYear);
+  const segmentOptions = useMemo(() => emBiSegments(data), [data]);
+  const table = useMemo(
+    () => (data ? buildEmBiTable(data, t("dash.rpl.total"), undefined, segments) : null),
+    [data, t, segments],
+  );
+  const month = useEmBiMonthDetail(isAdmin, segments);
 
   if (!isAdmin) return null;
   const title = t("dash.rplBi.title");
@@ -45,6 +46,9 @@ export function EmBiRealizedCard({ fyStartYear, fyLabel }: { fyStartYear: number
           title={title}
           subtitle={[fyLabel, t("dash.rplBi.subtitle"), asOf].filter(Boolean).join(" · ")}
           onSelectMonth={month.open}
+          headerExtra={
+            <EmBiSegmentPicker options={segmentOptions} selected={segments} onChange={setSegments} className="w-[13rem]" />
+          }
         />
         <RealizedPLDetailSheet
           open={month.row !== null}

@@ -5,11 +5,6 @@ import { useLocale } from "@/hooks/useLocale"
 import { cn } from "@/lib/utils"
 import { HeaderDivider, LoginLanguageMenu, LoginNavLinks } from "./LoginControls"
 
-/**
- * Tanıtım sayfalarının (Hakkımızda · Ekibimiz) ortak başlığı: solda girişe dönüş,
- * sağda girişteki küme — iki sayfa arasında girişe dönmeden geçilir, bulunulan
- * sayfa işaretli. 360 px altında dönüş yalnız ok (adı ekran okuyucuda).
- */
 export function PublicHeader() {
   const { t } = useLocale()
   return (

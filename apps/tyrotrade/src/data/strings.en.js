@@ -1,12 +1,10 @@
 import { cbotStringsEn } from "../cbot/strings/index.js"
 
 export const strings = {
-  // Brand
   "brand.name": "tyro Trade",
   "brand.tag": "Internal",
   "brand.fullName": "tyro Trade · TYRO Tech",
 
-  // Nav
   "nav.dashboard": "Home",
   "nav.apps": "Apps",
   "nav.appsBusiness": "Business",
@@ -41,7 +39,7 @@ export const strings = {
   "defs.accounts.filter": "Category",
   "defs.accounts.subsidiary": "Subsidiary chart",
   "defs.rules.exclude": "Voucher lines removed from the report",
-  "defs.rules.exclude.hint": "Only lines in the named category drop out.",
+  "defs.rules.exclude.hint": "Only lines in the named category drop out; with an account, only that account's. Voucher * means all of the company's vouchers.",
   "defs.rules.include": "Vouchers added to the report",
   "defs.rules.include.hint": "A voucher from an out-of-scope company; its lines go to the named center.",
   "defs.rules.virmanExempt": "Vouchers exempt from the transfer filter",
@@ -90,6 +88,8 @@ export const strings = {
   "defs.f.energy.hint": "tyro Energy's Fixed Costs shows only the centers marked here; Trade's report leaves them out.",
   "defs.f.companyEnergy": "Only in tyro Energy",
   "defs.f.companyEnergy.hint": "This company's transactions never appear in Trade; tyro Energy shows only those booked on an Energy center.",
+  "defs.f.netTransfers": "Net out transfers",
+  "defs.f.netTransfers.hint": "For a company that recharges its costs to subsidiaries: transfer and recharge lines are not excluded but net against the cost on the same center, leaving only what was not recharged.",
   "defs.f.accountCode": "Account code",
   "defs.f.accountName": "Account name",
   "defs.f.category": "Category",
@@ -98,6 +98,8 @@ export const strings = {
   "defs.source.subsidiary": "Subsidiary chart",
   "defs.f.ruleType": "Rule",
   "defs.f.voucher": "Voucher number",
+  "defs.f.ruleAccount": "Account (optional)",
+  "defs.f.ruleAccount.hint": "If set, only this main account's lines drop out. Enter * as the voucher for all of the company's vouchers; the account is then required.",
   "defs.f.company": "Company code",
   "defs.f.costCenter": "Book to center",
   "defs.ruleType.exclude": "Remove from report",
@@ -263,7 +265,7 @@ export const strings = {
   "security.edit.pnlSegments": "P&L segments",
   "security.edit.pnlSegmentsHint": "Empty: P&L cards show the consolidated figure; otherwise only the sum of the selected segments.",
   "security.edit.owned": "Owned cost centers",
-  "security.edit.ownedHint": "Not a permission: the name shown under the center in alerts and the recipient of the weekly overspend mail.",
+  "security.edit.ownedHint": "Owned cost centers are not a permission: the name shown under the center in alerts and the recipient of the weekly overspend mail.",
   "security.edit.ownedInfo.lead": "Cost centers this person owns. It does not decide who sees what; that is the “Cost centers” field above. A center can have one or two owners.",
   "security.edit.ownedInfo.whereLabel": "Where it shows",
   "security.edit.ownedInfo.where": "In alerts and on the Notifications page, this person's name appears under an over-budget center. The “Owner” column of the Security report's Excel export also comes from here.",
@@ -273,6 +275,8 @@ export const strings = {
   "security.edit.ownedInfo.access": "Ownership grants no access. To open the center in Fixed Costs, it must also be selected under “Cost centers”.",
   "security.edit.ownedUnseen": "Cannot see these centers: {list}. They get the mail but cannot open them in Fixed Costs.",
   "security.edit.infoAria": "What is this field for?",
+  "security.flag.canViewPersonnel": "Sees personnel expense",
+  "security.flag.canViewPersonnel.hint": "With Show all on, Fixed Costs includes the Personnel category and its amounts in totals. No admin role includes this.",
   "security.flag.isAutomationAdmin": "Automation admin",
   "security.flag.isAutomationAdmin.hint": "The weekly overspend mail is sent from this account. Grants no screen access.",
   "security.edit.automation": "Automation",
@@ -343,7 +347,6 @@ export const strings = {
   "nav.showMore": "{count} more",
   "nav.showLess": "Show less",
 
-  // Header
   "header.search": "Search…",
   "header.tools": "Tools",
   "header.more": "More options",
@@ -375,12 +378,10 @@ export const strings = {
   "palette.group.gradient": "Gradient",
   "header.openMenu": "Open menu",
 
-  // Hero
   "hero.welcome": "Hi",
   "hero.summary": "Access to {apps} apps · {notifs} new notifications",
   "hero.subtitle": "Pick up where you left off with tyro Trade.",
 
-  // Stats
   "stats.pendingApprovals": "Pending approval",
   "stats.activeGoals": "Active goals",
   "stats.openShifts": "Open shifts",
@@ -465,14 +466,12 @@ export const strings = {
   "sheet.save": "Save",
   "sheet.close": "Close",
 
-  // Apps section
   "apps.title": "Apps",
   "apps.filterAll": "All",
   "apps.lastUsedPrefix": "",
   "apps.openExternal": "Open in new tab",
   "apps.bookmark": "Bookmark",
 
-  // Activity
   "activity.title": "Recent activity",
   "activities.approved": "approved {target}",
   "activities.goalUpdated": "{target} was updated",
@@ -480,7 +479,6 @@ export const strings = {
   "activities.shiftAssigned": "{actor} was {target}",
   "activities.alertResolved": "{target}",
 
-  // CommandPalette
   "cmd.placeholder": "Search apps, activity or actions…",
   "cmd.empty": "No results.",
   "cmd.groupApps": "Apps",
@@ -492,7 +490,6 @@ export const strings = {
   "cmd.actionToggleLocale": "Switch language",
   "cmd.openShortcut": "Open",
 
-  // Notifications
   "notif.title": "Notifications",
   "settings.general.storage.alerts": "Alert snapshot",
   "settings.general.storage.alertsDescription": "The last calculation of the over-budget alerts. Clearing it recalculates in the background.",
@@ -598,8 +595,8 @@ export const strings = {
   "alerts.teams.title": "Fixed Cost Budget Overrun",
   "alerts.teams.summaryIntro": "Hello **{name}**, below are all cost centers **over budget** for **{month}**. Each owner also gets their own card and email.",
   "alerts.teams.scopeAll": "All cost centers over budget",
-  "alerts.teams.tradingCoIntro": "Hello **{name}**, below are the **Trading Co.** cost centers **over budget** for **{month}** — the same as in the email you are copied on. Each owner also gets their own card and email.",
-  "alerts.teams.scopeTradingCo": "Trading Co. cost centers over budget",
+  "alerts.teams.tradingCoIntro": "Hello **{name}**, below are the **Regional Desks** cost centers **over budget** for **{month}** — the same as in the email you are copied on. Each owner also gets their own card and email.",
+  "alerts.teams.scopeTradingCo": "Regional Desks cost centers over budget",
   "alerts.mail.col.center": "Cost center",
   "alerts.mail.senderNote": "The email is sent from your own mailbox ({address}) and carries only the cost centers you are allowed to see.",
   "alerts.mail.senderNoteShared": "The email is sent from {address}; the table still covers only the cost centers you may see, and your name appears in the message.",
@@ -629,9 +626,7 @@ export const strings = {
   "construction.body": "This module will be available soon. Development is in progress.",
   "construction.dismiss": "Got it",
 
-  // Access / permission notices
 
-  // Page and row permissions (see src/access/securityTable.ts)
   "notfound.title": "This page doesn't exist",
   "notfound.body": "The address you asked for was not found. The link may be mistyped, or the page may have been removed.",
   "offline.banner": "You're offline",
@@ -687,7 +682,6 @@ export const strings = {
   "access.fixedCosts.scope.body":
     "You are seeing records for these cost centers only: {centers}. Every figure on the cards and in the table belongs to that scope.",
 
-  // User menu
   "user.profile": "Profile",
   "vessels.source.aria": "Vessel plan source",
   "vessels.source.asOf": "Vessel plan from Power BI · data {date}",
@@ -756,7 +750,6 @@ export const strings = {
   "settings.general.storage.edgeNotchDesign": "Right-edge notch look",
   "settings.general.storage.edgeNotchDesignDescription": "The shell you chose for the right-edge notch. Clearing it restores the default.",
 
-  // Orb görünümü + Orb oluşturucu (2026-09-13)
   "profile.tabs.orb": "Orb builder",
   "profile.prefs.orbStyle": "Orb style",
   "profile.prefs.orbStyleHint": "The orb that floats on the sign-in page, on the dashboard and in chat. Both follow your colour palette.",
@@ -817,7 +810,6 @@ export const strings = {
   "user.preferences": "Preferences",
   "user.signout": "Sign out",
 
-  // My profile (/profile) — where all four user-menu items land
   "profile.title": "My profile",
   "profile.subtitle": "Your account, your access and this browser's preferences.",
   "profile.verified": "Verified in the live directory",
@@ -861,13 +853,11 @@ export const strings = {
   "profile.notify.scopeNote":
     "The permission belongs to the browser: it is granted once per device and per browser. A notification appears when the answer you asked for arrives while you are on another page or tab.",
 
-  // Locale switcher
   "locale.tr": "Türkçe",
   "locale.en": "English",
   "locale.ru": "Русский",
   "locale.ar": "العربية",
 
-  // Chat
   "chat.greeting.morning": "Good morning",
   "chat.greeting.afternoon": "Good afternoon",
   "chat.greeting.evening": "Good evening",
@@ -905,6 +895,9 @@ export const strings = {
   "chat.mic.error.unsupported": "Voice dictation isn't supported in this browser. Try Chrome, Edge, or Safari.",
   "chat.mic.error.unknown": "Couldn't start voice dictation.",
   "chat.agent.label": "Agent",
+  "chat.agents.loading": "Loading assistants…",
+  "chat.agents.failed": "Couldn't load assistants",
+  "chat.agents.retry": "Try again",
   "chat.agents.hr": "TYRO HR",
   "chat.agents.trader": "TYRO Trader",
   "chat.agents.project": "tyro Project",
@@ -926,7 +919,6 @@ export const strings = {
   "prompts.all": "All",
   "prompts.popular": "Favourites",
 
-  /* MCP bağlantı onayı — sohbette asistan M365 verisine ilk eriştiğinde. */
   "chat.consent.title": "Connection permission needed",
   "chat.consent.subtitle": "Your Microsoft 365 account",
   "chat.consent.body": "To answer your request, the assistant needs to connect to your Microsoft 365 account.",
@@ -936,7 +928,6 @@ export const strings = {
   "chat.consent.preparing": "Setting up connections",
   "chat.consent.preparingBody": "Granting the required permissions on your behalf, please wait…",
 
-  /* Hata sınırı — beklenmeyen render hatasının kullanıcıya söylenişi. */
   "errors.title": "Something went wrong",
   "errors.body": "This section hit an unexpected error. It has been recorded; trying again usually fixes it.",
   "errors.retry": "Try again",
@@ -955,7 +946,6 @@ export const strings = {
   "prompts.topicPrompts": "{topic} prompts",
   "prompts.noResultsHint": "Try another word, or clear the search.",
 
-  /* Referans seçici — bestecide "/" ile açılan liste. */
   "ref.button": "Add a reference",
   "ref.search": "Search in {tab}",
   "ref.clearSearch": "Clear search",
@@ -982,7 +972,7 @@ export const strings = {
   "ref.scope.meetings": "Recent meetings from your calendar and calendars shared with you.",
   "ref.scope.people": "People from your meetings and inbox — not the company directory.",
   "ref.scope.mail": "The last 12 messages in your inbox.",
-  "ref.scope.freight": "TRD-FTB desk, projects with a segment.",
+  "ref.scope.freight": "TRD-OGM desk, projects with a segment.",
   "ref.scope.accounts": "The Fixed Costs report's scope: 25 companies, 4 categories, 208 accounts.",
   "ref.empty": "Nothing in this list.",
   "ref.empty.meetings": "No meetings in this range.",
@@ -1053,7 +1043,6 @@ export const strings = {
   "chat.activity.long": "Broad query — still gathering data…",
   "chat.activity.received": "Agent received it",
   "chat.activity.steps": "{count} steps",
-  // Answer notifications — telling the user when they're on another page/tab
   "chat.notify.readyTitle": "Your answer is ready",
   "chat.notify.failTitle": "Couldn't get an answer",
   "chat.notify.failBody": "The question couldn't be answered. Open the chat and try again.",
@@ -1128,7 +1117,6 @@ export const strings = {
   "chat.retry.confirm": "Send",
   "chat.retry.cancel": "Cancel",
 
-  // App Launcher (Dashboard)
   "launcher.title": "tyro Trade Platform",
   "launcher.subtitle": "Your trade operations and the assistants that support them, in one place.",
   "dashboard.hero.eyebrow": "tyro Trade Platform",
@@ -1157,7 +1145,6 @@ export const strings = {
   "chat.error": "No reply came through. Could you send the same question again?",
   "chat.notReady": "This conversation could not be started. Start a new chat from the top right and try again.",
 
-  // Settings — admin
   "settings.title": "Settings",
   "settings.subtitle": "Choose which assistants and business apps appear in tyro Trade. The records themselves are managed in TYRO.",
   "settings.tabs.general": "General",
@@ -1214,7 +1201,6 @@ export const strings = {
   "settings.action.reset": "Reset to default",
   "settings.deletePrompt.title": "Delete this item?",
   "settings.deletePrompt.body": "{name} will be permanently removed. This can't be undone (but you can restore defaults).",
-  // Help page
   "help.eyebrow": "Help Center",
   "help.search.placeholder": "What are you looking for? e.g. fixed costs, presentation, empty table",
   "help.search.aria": "Search the help center",
@@ -1269,7 +1255,7 @@ export const strings = {
   "help.guides.em.title": "Overview",
   "help.guides.em.body": "The period on one screen: KPI cards, the Budget × Realized P&L card and the segment breakdown. The top filter selects the period only.",
   "help.guides.data.title": "Projects",
-  "help.guides.data.body": "Data is pulled from D365 F&O (projects led by TRD-FTB only) and mirrored into this browser. Refresh gives full control; it also refreshes itself after sign-in.",
+  "help.guides.data.body": "Data is pulled from D365 F&O (projects led by TRD-OGM only) and mirrored into this browser. Refresh gives full control; it also refreshes itself after sign-in.",
   "help.guides.chat.title": "Chat & Side Panel",
   "help.guides.chat.body": "Pick the assistant in the composer. Chat also opens as a right-hand panel beside the pages. Replies with numeric tables grow a Chart button — downloadable as PNG.",
   "help.guides.panels.title": "Calendar & Mail",
@@ -1336,7 +1322,6 @@ export const strings = {
   "pwa.ios.step2Hint": "Scroll the list if needed, then tap Add.",
   "pwa.ios.done": "Got it",
 
-  // Login page
   "app.boot.loading": "Opening tyro Trade…",
   "login.motto": "Get instant access to the tools and workflows",
   "login.mottoEnd": "of your trade operations.",
@@ -1351,7 +1336,7 @@ export const strings = {
   "about.nav": "About us",
   "team.nav": "Our team",
   "app.nonagro": "tyro Energy",
-  "app.nonagro.hint": "Non-agro operations",
+  "app.nonagro.hint": "Energy operations",
   "nonagro.title": "tyro Energy",
   "login.error": "Sign-in failed. Please try again.",
   "login.connectingTitle": "Connecting to TYROVERSE",
@@ -1362,7 +1347,6 @@ export const strings = {
   "settings.toast.saveError": "Couldn't save {name} — please try again",
   "settings.toast.deleteError": "Couldn't delete {name} — please try again",
 
-  // Settings — General tab
   "settings.general.app.versionLabel": "Version",
   "settings.general.app.releaseLabel": "Release year",
   "settings.general.app.stackLabel": "Stack",
@@ -1386,6 +1370,8 @@ export const strings = {
   "settings.general.storage.bootDescription": "Last permissions and definitions, so the app opens without waiting",
   "settings.general.storage.dvViaApi": "Data route (trial)",
   "settings.general.storage.dvViaApiDescription": "Whether Dataverse requests go through the tyro Trade server",
+  "settings.general.storage.appSession": "Session log",
+  "settings.general.storage.appSessionDescription": "Duration and visited pages of the current session in this browser, so tabs count as one session",
   "settings.general.storage.fixtureRecord": "Sample data recording (development)",
   "settings.general.storage.fixtureRecordDescription": "Whether Dataverse replies are recorded for sample data during development",
   "settings.general.storage.fixtureTrace": "Sample data trace (development)",
@@ -1411,7 +1397,6 @@ export const strings = {
   "settings.general.storage.sharedCalendarsDescription": "Names and addresses of the people you added in the calendar panel. No event content is stored.",
   "settings.general.storage.configDescription": "Agent, AI product and business app definitions",
   "settings.general.storage.note": "Data is stored only in this browser. You'll need to recreate it on another device. Logo uploads are stored as base64 here — that's why there's a 256 KB limit.",
-  // Notification settings
   "settings.notify.sectionTitle": "Notifications",
   "settings.notify.sectionSubtitle": "Get told when an answer lands",
   "settings.notify.rowTitle": "Answer notifications",
@@ -1430,11 +1415,6 @@ export const strings = {
   "settings.general.toast.cleared": "{key} cleared",
   "settings.general.toast.clearedAll": "All local data cleared, reloading…",
 
-  // ── Freight pages (Vessel Ops / Overview / Projects) ───────────────
-  // Ported verbatim from tyrofreight's translations.ts. RU and AR are not
-  // translated: this vocabulary is D365 F&O + shipping jargon (sefer, alt
-  // proje, tahmini gider) where machine translation reads as nonsense, so
-  // they intentionally fall through to English via LocaleProvider's t().
   "nav.vessels": "Vessel Ops",
   "tabbar.aria": "Main pages",
   "tabbar.dashboard": "Home",
@@ -1447,6 +1427,9 @@ export const strings = {
   "nav.energyOverview": "Overview",
   "settings.general.storage.energyFixedCostsView": "tyro Energy Fixed Costs view",
   "settings.general.storage.energyFixedCostsViewDescription": "The view you chose on the tyro Energy Fixed Costs page (Ledger or List and detail).",
+  "settings.general.storage.fixedCostsEmptyCenters": "Fixed Costs empty centers",
+  "settings.general.storage.energyFixedCostsEmptyCenters": "tyro Energy Fixed Costs empty centers",
+  "settings.general.storage.fixedCostsEmptyCentersDescription": "Whether centers with no budget and no spend are listed.",
   "settings.general.storage.energyVesselsView": "tyro Energy Vessel Ops view",
   "settings.general.storage.energyVesselsViewDescription": "The view you last chose on the tyro Energy Vessel Ops page (Watch, Map or Workspace).",
   "settings.general.storage.energyVesselsMode": "tyro Energy Vessel Ops workspace",
@@ -1455,6 +1438,8 @@ export const strings = {
   "settings.general.storage.energyOverviewStyleDescription": "The layout you chose for tyro Energy Overview and Overview in the new design (Widget or Sharp).",
   "settings.general.storage.tradeDesign": "Trade page design",
   "settings.general.storage.tradeDesignDescription": "The design you chose for Overview, Vessel Ops and Fixed Costs (new or classic).",
+  "settings.general.storage.projectsGrouped": "Projects view",
+  "settings.general.storage.projectsGroupedDescription": "Whether the Projects table opens grouped by segment or as a flat list.",
   "nav.data": "Projects",
   "nav.fixedCosts": "Fixed Costs",
   "ai.copilot.close.aria": "Close TYRO Chat",
@@ -1536,6 +1521,7 @@ export const strings = {
   "dash.pnl.viewDetail": "Detail",
   "dash.pnl.tabBudget": "Budget",
   "dash.pnl.pendingYear": "Figures appear here as months close.",
+  "dash.pnl.viewExtras": "On screen the {parent} subtotal also includes {extras}, so it differs from the {parent} figure in the presentation by that amount.",
   "dash.pnl.pendingYearTitle": "{fy} hasn't been calculated yet",
   "dash.pnl.pendingBudgetTitle": "The {fy} budget isn't in yet",
   "dash.pnl.jumpTo": "Show {fy}",
@@ -1602,7 +1588,6 @@ export const strings = {
   "dash.pnl.stmt.budget": "Budget",
   "dash.pnl.stmt.combined": "TYRO EM Combined",
   "dash.pnl.stmt.note": "Source: {source} — Monthly P&L, YTD P&L and Budget sheets.",
-  // ── Overview — Budget × Realized P&L presentation (HTML) ──
   "pnl.pres.button": "Presentation",
   "pnl.pres.buttonAria": "Download the P&L presentation",
   "pnl.pres.pick.title": "P&L presentation",
@@ -1702,12 +1687,14 @@ export const strings = {
   "dash.rpl.subtitleInvoice": "By invoice date",
   "dash.rpl.title": "Live Realized P&L - EM HQ",
   "dash.rpl.total": "Total",
+  "dash.rplBi.allSegments": "All segments",
   "dash.rplBi.asOf": "data as of {date}",
   "dash.rplBi.detailLoading": "Reading the month's projects from Power BI…",
   "dash.rplBi.forbidden": "This table is for full admins only.",
   "dash.rplBi.loading": "Reading from Power BI…",
   "dash.rplBi.network": "Couldn't reach the service.",
   "dash.rplBi.notConfigured": "The Power BI connection isn't set up yet (missing service setting).",
+  "dash.rplBi.segmentEmpty": "No segment found",
   "dash.rplBi.session": "Your session couldn't be verified; try again or reload the page.",
   "dash.rplBi.subtitle": "Power BI model (Emerging Markets) · full admins only",
   "dash.rplBi.title": "Live Realized P&L - EM HQ · Power BI",
@@ -1830,8 +1817,8 @@ export const strings = {
   "filter.activeCount": "{count} filters active",
   "filter.allLead": "All",
   "filter.allTail": "projects",
-  "filter.arasaPurchase": "Arasa Purchase Voyages",
-  "filter.arasaPurchase.hint": "Also include Arasa-Trabzon voyages with \\\"Purchase\\\" trade direction (excluded by default)",
+  "filter.terminalPurchase": "Terminal Purchase Voyages",
+  "filter.terminalPurchase.hint": "Also include Baltic Terminals voyages with \\\"Purchase\\\" trade direction (excluded by default)",
   "filter.aria": "Advanced filter",
   "filter.buyer": "Customer / Buyer",
   "filter.chip.remove": "Remove filter {name}",
@@ -1889,6 +1876,13 @@ export const strings = {
   "ov.card.expand": "Expand card",
   "settings.general.storage.overviewCards": "Overview cards",
   "settings.general.storage.overviewCardsDescription": "Which of the voyage cards in Overview's right column are collapsed.",
+  "ov.source.aria": "Source of the demurrage, detention and awaiting-payment cards",
+  "ov.source.asOf": "Cards from Power BI · data {date}",
+  "ov.source.erp": "ERP",
+  "ov.source.error": "Power BI could not be read; showing ERP.",
+  "ov.source.fabric": "Power BI",
+  "ov.source.hint": "Full admins only. With Power BI selected the demurrage, detention and awaiting-payment cards come from Power BI; the rest of the page from ERP. Power BI refreshes each morning.",
+  "ov.source.loading": "Reading the cards from Power BI…",
   "ov.demurrage.title": "Vessel Demurrage & Detention",
   "ov.demurrage.subtitle": "Invoices + vessel plan notes",
   "ov.demurrage.total": "Total demurrage",
@@ -2000,7 +1994,7 @@ export const strings = {
   "proj.commodity.freightTitleSuffix": "Freight",
   "proj.commodity.invoicedItems": "Invoiced items",
   "proj.commodity.moreItems": "more items",
-  "proj.commodity.noFreightLine": "No freight line (730026 / 721024) in the estimated expense",
+  "proj.commodity.noFreightLine": "No freight line (FR10 / FR20) in the estimated expense",
   "proj.commodity.product": "Cargo",
   "proj.commodity.productValue": "Product Value",
   "proj.commodity.quantity": "Quantity",
@@ -2158,10 +2152,6 @@ export const strings = {
   "launcher.pages.data": "Fetch, list and export projects",
   "launcher.pages.fixedCosts": "Voucher transactions and expense totals for a period",
 
-  // ── Fixed Costs (voucher transactions) ──────────────────────────────────
-  // The in-app counterpart of the Power BI "FİŞ HAREKETLERİ" report. Like the
-  // freight pages these are not translated into RU/AR — accounting/D365
-  // vocabulary machine-translates into nonsense; t() falls back to English.
   "fc.refresh.loading": "Refreshing Fixed Costs…",
   "fc.refresh.done": "Fixed Costs updated",
   "fc.refresh.doneDetail": "rows: {rows} · {seconds} s",
@@ -2219,7 +2209,6 @@ export const strings = {
   "fc.refresh.tip.what": "Reads the selected date range's voucher transactions from D365 again.",
   "fc.refresh.tip.cache": "Results stay in memory until the tab closes, so switching period and coming back does not refetch. This button skips that cache.",
 
-  /* ── Fixed Costs · tabs (Actual · Budget · P&L) ───────────────────── */
   "fc.pres.docTitle": "Fixed Cost Budget Performance",
   "fc.pres.params": "Report parameters",
   "fc.pres.contents": "Contents",
@@ -2229,7 +2218,7 @@ export const strings = {
   "fc.pres.backToTop": "Back to top",
   "fc.pres.backToOverview": "Back to overview",
   "fc.pres.confidential": "Internal management reporting",
-  "fc.pres.copyright": "© {year} TYRO Tech",
+  "fc.pres.copyright": "© {year}",
   "fc.pres.next.lead": "Next month's budget, projected and actuals.",
   "fc.pres.next.title": "Forecast - {month}",
   "fc.pres.next.note": "Amounts in USD · Variance = budget − projected − actual · parentheses are negative. The month has not happened yet, so actuals are usually empty.",
@@ -2314,6 +2303,8 @@ export const strings = {
   "fc.unit.usd": "USD",
   "fc.pnl.showEmpty": "Empty centers",
   "fc.pnl.showEmpty.hint": "Also list cost centers with neither budget nor spend in this period.",
+  "fc.pnl.showEmptyRows": "Empty rows",
+  "fc.pnl.showEmptyRows.hint": "Also list cost centers and expense lines with neither budget nor spend in this period.",
   "fc.pnl.col.variance.hint": "Variance = Budget − Projected − Actual. Positive and green means under budget; negative and red means over budget.",
   "fc.pnl.col.variance.note": "A figure in parentheses is negative — accounting format, identical in both languages. These two columns are the only coloured ones in the table: the figures to the left are facts, everything from here on is judgment.",
   "fc.pnl.col.variancePct.hint": "Variance ÷ Budget. Recomputed at every level from that level's own totals; it is never the average of the percentages below it.",
@@ -2365,7 +2356,6 @@ export const strings = {
   "fc.kpi.toggle.hide": "Hide metric cards",
   "fc.col.sortHint": "Click to sort",
 
-  /* Budget tab */
   "fc.budget.snapped": "Budgets are planned monthly — the period was rounded to {from} – {to}. Amounts in USD.",
   "fc.budget.empty": "No budget lines in the selected period",
   "fc.budget.col.group": "Cost Center",
@@ -2418,8 +2408,6 @@ export const strings = {
   "fc.budget.stat.months.hint": "Calendar months covered by the selected window.",
   "fc.budget.stat.perMonth": "{v} per month",
 
-  /* P&L tab — budget vs actual for fixed costs
-     (unrelated to the trading P&L card on Overview) */
   "fc.pnl.window": "Period {from} – {to} · budget and actual from the same months",
   "fc.pnl.overspentOnly": "only cost centers over budget",
   "fc.pnl.overspentOnly.clear": "Clear filter",
@@ -2677,7 +2665,6 @@ export const strings = {
   "mail.unreadTag": "Unread",
   "mail.hasAttachment": "Has an attachment",
 
-  /* ─── SharePoint / OneDrive panel ─── */
   "files.title": "Files",
   "files.secFolders": "Folders",
   "files.secFiles": "Files",

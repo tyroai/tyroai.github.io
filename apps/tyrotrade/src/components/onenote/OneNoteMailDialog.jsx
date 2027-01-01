@@ -18,12 +18,6 @@ import { sendNoteMail } from "@/lib/onenote/sendNoteMail"
 import { showResultToast } from "@/lib/refreshToast"
 import { MAIL_SEND_SCOPES, unresolvedRecipients } from "@/lib/sendFileMail"
 
-/**
- * Notu e-posta olarak gönderme kutusu (Paylaş › E-postayla gönder). Bağlantı değil NOTUN KENDİSİ
- * biçimiyle postanın gövdesine girer: alıcının deftere erişimi olmak zorunda değil. Alıcılar
- * `RecipientField` (son yazışılanlar önerilir); konu sayfa adı, kişi isterse üste kısa mesaj
- * yazar. Posta kişinin kendi kutusundan gider (`Mail.Send`; `lib/onenote/sendNoteMail`).
- */
 export function OneNoteMailDialog({ open, onClose, title, crumb, html }) {
   return (
     <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
@@ -43,7 +37,6 @@ function Body({ onClose, title, crumb, html }) {
   const [sending, setSending] = useState(false)
   const [error, setError] = useState(null)
   const canSend = to.length > 0 && subject.trim().length > 0 && !sending && Boolean(html)
-  // Önizleme sayısı için (gönderimde yeniden kurulur: mesaj o an yazılan).
   const dropped = useMemo(() => noteMail({ title, crumb, html, t }).droppedImages, [title, crumb, html, t])
 
   async function send() {
@@ -57,7 +50,6 @@ function Body({ onClose, title, crumb, html }) {
     const mail = noteMail({ title, crumb, html, message, t })
     const args = { to, cc, subject: subject.trim(), mail }
     let res = await sendNoteMail(instance, accounts[0], args)
-    // Kapsam girişte ama ondan ÖNCE açılmış oturum taşımıyor olabilir: tıklamayla açılan onay.
     if (!res.ok && res.reason === "denied" && (await requestGraphScopes(instance, accounts[0], MAIL_SEND_SCOPES))) {
       res = await sendNoteMail(instance, accounts[0], args)
     }

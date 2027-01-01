@@ -3,22 +3,12 @@ import { motion } from "motion/react"
 import { useAnimatedIcon } from "@/hooks/useAnimatedIcon"
 import { cn } from "@/lib/utils"
 
-/**
- * Halka çemberin DIŞINDA: 52 px'lik tuvalde soluk tam iz + sayıyla dolan yay. İz sayı sıfırken
- * de "boş halka"yı söyler; veri yoksa ikisi de çizilmez.
- */
 const RING_BOX = 52
 const RING_R = 21.75
 const RING_STROKE = 2.5
 const RING_C = 2 * Math.PI * RING_R
-/** Halka bir oran değil YOĞUNLUK: 5 ve üstü tam dolar, 2 varsa %40. */
 const RING_FULL_AT = 5
 
-/**
- * Çentik düğmesi — tyro'nun çentiğindekinin aynısı. `forwardRef` ŞART: Radix
- * `PopoverTrigger asChild` ref'i ve `data-state`i bu elemana takıyor; seçili görünüm
- * `data-[state=open]` ile geliyor, ayrı state yok.
- */
 export const RailButton = forwardRef(function RailButton(
   {
     icon,
@@ -35,7 +25,6 @@ export const RailButton = forwardRef(function RailButton(
   ref,
 ) {
   const clamped = typeof count === "number" ? Math.min(count / RING_FULL_AT, 1) : null
-  // Sayı varsa düğme "sıcak": halka, çemberin kenarı ve hale paletin tonunu alır.
   const hot = typeof count === "number" && count > 0
   const { icon: iconNode, hoverProps } = useAnimatedIcon({ icon, animatedIcon })
   const enter = (e) => {
@@ -106,14 +95,14 @@ export const RailButton = forwardRef(function RailButton(
             />
           </svg>
         )}
-        {/* Boyut sınıfı yalnız bu sarmalayıcıda: dıştaki `[&_svg]` halkanın svg'sini de yakalardı. */}
+        { }
         <span className="relative flex text-[var(--notch-ink)] [&_svg]:!size-[1.125rem]">
           {iconNode}
         </span>
       </span>
       <span className="text-[0.625rem] font-semibold tracking-[0.01em]">{label}</span>
-      {/* Sayı rozeti halkanın dış kenarına teğet; yayı ve ikonu örtmez. Sayı değişince
-          `key` ile yeniden doğar ve küçük bir pop yapar. */}
+      {
+}
       {count != null && count > 0 && (
         <motion.span
           key={count}

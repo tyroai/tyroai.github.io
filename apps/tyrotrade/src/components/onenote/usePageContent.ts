@@ -2,11 +2,6 @@ import { useCallback, useEffect, useState } from "react"
 import { useMsal } from "@azure/msal-react"
 import { fetchPageContent } from "@/lib/onenote/onenoteSource"
 
-/**
- * Bir OneNote sayfasının içeriği — okuyucu (`images`: görseller gömülü) ve kartın ön izlemesi
- * (yalnız metin). `id` yoksa istek yok. `retry` aynı sayfayı yeniden ister.
- * Döner: `{ status: "loading" | ready | denied | error, html, raw, retry }`.
- */
 interface ContentState {
   key: string | null
   status: string

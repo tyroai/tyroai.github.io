@@ -5,11 +5,6 @@ import { useLocale } from "@/hooks/useLocale"
 import { cn } from "@/lib/utils"
 import { LOCALES } from "@/providers/LocaleProvider"
 
-/**
- * Telefonda Dil seçimi alttan çekmecede — Tema'yla aynı kalıp (`PaletteSheet`; ürün sahibi:
- * "dil de aşağıdan açılsın aynı temadaki gibi"). Satırda dilin adı ve ✓; seçince çekmece kapanır
- * (bütün yazılar değişir, dene-bak gerekmez).
- */
 export function LanguageSheet({ open, onOpenChange }) {
   const { t, locale, setLocale } = useLocale()
   return (

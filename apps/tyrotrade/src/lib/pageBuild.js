@@ -1,5 +1,3 @@
-// Açık sayfanın ana paketi canlıdakiyle aynı mı? Servis çalışanı eski kalmış olsa da sayfa
-// ağdan yeni HTML'le açılmış olabilir; o durumda "yeni sürüm" kartı yanlış alarmdır.
 const ENTRY = /\/assets\/index-[\w-]+\.js/
 
 export function entryOf(html = "") {
@@ -15,8 +13,6 @@ export function ownEntry(doc = globalThis.document) {
   return null
 }
 
-// Sorgu parametresi precache eşleşmesini atlatır: cevap eski çalışanın sakladığı HTML değil,
-// sunucunun bugünkü HTML'i. Hata ya da belirsizlikte false: kart gösterilir.
 export async function pageIsLatest({ doc, fetchImpl = globalThis.fetch } = {}) {
   const mine = ownEntry(doc)
   if (!mine || !fetchImpl) return false

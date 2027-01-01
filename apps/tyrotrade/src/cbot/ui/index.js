@@ -1,10 +1,8 @@
-// tyroCbot arayüz parçaları: bütün sayfalar yalnız bunlardan kurulur (bkz. docs/features/cbot-tasarim.md).
 export { Page, PageHeader } from "./Page"
 export { Card } from "./Card"
 export { CardFoot } from "./CardFoot"
 export { Kpi, KpiGrid } from "./Kpi"
 export { Rich } from "./Rich"
-export { Insight } from "./Insight"
 export { Tip } from "./Tip"
 export { ChartBox } from "./ChartBox"
 export { Controls, Field } from "./Controls"

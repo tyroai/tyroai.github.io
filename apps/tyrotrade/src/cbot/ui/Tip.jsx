@@ -1,7 +1,3 @@
-/**
- * Grafik ipucu kutusu (bütün grafiklerde aynı): başlık + satırlar. `rows`: [{ label, value, color? }].
- * Recharts `content` içinden çağrılır; kendi işaretini yazan modül kalmaz.
- */
 export function Tip({ title, rows }) {
   return (
     <div className="cbot-tip">

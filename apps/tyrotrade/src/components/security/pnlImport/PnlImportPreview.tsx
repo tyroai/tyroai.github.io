@@ -5,11 +5,6 @@ import { useLocale } from "@/hooks/useLocale";
 import type { RowDiff } from "@/freight/lib/pnl/pnlDiff";
 import type { PreparedImport } from "@/freight/lib/pnl/pnlImportRun";
 
-/**
- * İçe aktarmanın önizlemesi: hangi dosya, hangi ay, neyin yerine geçtiği ve iki tabloda kaç satırın
- * ekleneceği / değişeceği / silineceği. Okuyucunun yazdığı günlük (uyarılar dahil) kapalı bir
- * blokta durur — "neden bu rakam" sorusunun tek kaynağı o.
- */
 
 function Counts({ label, diff }: { label: string; diff: RowDiff<unknown> }) {
   const { t } = useLocale();

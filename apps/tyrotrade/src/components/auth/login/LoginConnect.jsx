@@ -1,6 +1,5 @@
 import { useLocale } from "@/hooks/useLocale"
 
-/** Microsoft'un dört karesi: giriş kurumsal Microsoft hesabıyla (Atlas'taki Slack işaretinin yeri). */
 function MicrosoftMark() {
   return (
     <svg viewBox="0 0 21 21" aria-hidden="true">
@@ -12,11 +11,6 @@ function MicrosoftMark() {
   )
 }
 
-/**
- * BAĞLAN — Atlas'ın siyah kapsülü: beyaz yazı, solda Microsoft işareti. Basınca maskot "giriş
- * yapıyor"a geçer, düğme "Bağlanıyor…" der ve kilitlenir. Hangi hesapla girileceği görünmez,
- * düğmenin açıklamasında (`login.ssoHint`, girişteki kural).
- */
 export function LoginConnect({ busy, onConnect, describedBy }) {
   const { t } = useLocale()
   return (

@@ -48,28 +48,10 @@ function SheetOverlay({
   );
 }
 
-/**
- * Kenara göre yerleşim ve VARSAYILAN genişlik.
- *
- * Bunlar bilinçli olarak DÜZ sınıf — `data-[side=right]:` önekiyle değil.
- * Önekli hâlleri derlenen kurala fazladan bir `[data-side=right]` öznitelik
- * seçicisi ekliyor, yani özgüllük (0,2,0) oluyor ve çağıranın düz
- * `sm:max-w-[47.5rem]`'i (0,1,0) hiçbir zaman kazanamıyordu. Sonuç: sağdan
- * açılan HER panel — Aylık P&L detayı (760px), BI detayı (620px), Gider
- * Karşılaştırması (460px), KPI çekmecesi (480px) — bildirdiği genişlik ne
- * olursa olsun 24rem (384px) açılıyordu. Derlenmiş CSS'te ölçüldü
- * (2026-08-19): `.data-\[side=right\]:sm:max-w-sm[data-side=right]`
- * kazanıyor, `.sm:max-w-[47.5rem]` kaybediyor.
- *
- * Düz sınıflar aynı özgüllükte durduğu için `cn()` içindeki tailwind-merge
- * onları çağıranın verdiğiyle DEĞİŞTİREBİLİR — mekanizma yeniden çalışır
- * hâle gelir. Kayma animasyonları öneki korur: onları kimse ezmiyor.
- */
 const SIDE_CLASSES = {
   top: "inset-x-0 top-0 h-auto border-b",
   bottom: "inset-x-0 bottom-0 h-auto border-t",
   left: "inset-y-0 left-0 h-full w-3/4 border-r sm:max-w-sm",
-  // Telefonda üst kenar durum çubuğunun altında başlar (ana ekrana eklenmiş uygulamada).
   right: "inset-y-0 right-0 h-full w-3/4 border-l sm:max-w-sm max-sm:pt-[env(safe-area-inset-top)]",
 }
 
@@ -81,7 +63,6 @@ function SheetContent({
   overlayRef,
   ...props
 }) {
-  // Sağlayıcı dışında da çizilebilir (açılış ekranı); o zaman İngilizce kalır.
   const t = React.useContext(LocaleContext)?.t ?? (() => "Close")
   return (
     <SheetPortal>

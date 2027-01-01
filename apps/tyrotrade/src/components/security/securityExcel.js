@@ -1,12 +1,6 @@
-/**
- * Güvenlik raporunun Excel çıktısı — tek dosya, iki sayfa: Kişiler ve Merkezler. Satırlar ekranın
- * okuduğu AYNI denetimden (`buildAuditFromRows`) üretilir: ikinci bir türetme, Excel ile ekranın
- * ayrışması demekti. Satır üreticileri saftır (sınanır); SheetJS yalnız basınca iner (~400 KB).
- */
 
 const yesNo = (t, v) => t(v ? "security.excel.yes" : "security.excel.no")
 
-/** Bir sayfaya erişimin kaynağı, ekrandaki cümleyle ("Sefer Takibi — görüntüleme ile", "kapalı"). */
 function viaText(t, person, access) {
   if (access.via === "role") {
     const role = person.roles.find((r) => r.id === access.roleId)?.label ?? access.roleId
@@ -18,7 +12,6 @@ function viaText(t, person, access) {
   return t("security.via.none")
 }
 
-/** Kişiler: kişi başına bir satır; her sayfa ayrı sütun ve hücre erişimin kaynağını yazar. */
 export function peopleSheet(audit, t) {
   const header = [
     t("security.excel.col.name"),
@@ -51,11 +44,6 @@ export function peopleSheet(audit, t) {
   return { name: t("security.view.people"), rows: [header, ...rows] }
 }
 
-/**
- * Merkezler: merkez başına bir satır — ERP adları, sorumlu, atanmış kişiler. Son sütun tüm
- * merkezleri görenlerin sayısı: "0 kişi" tek başına "bu merkezi kimse görmüyor" diye okunurdu,
- * oysa yöneticiler ve tam yetkililer her merkezi görüyor (ekrandaki merkez kartının ikinci rakamı).
- */
 export function centersSheet(audit, t) {
   const fullAccess = audit.people.filter((p) => p.allCenters).length
   const header = [
@@ -79,10 +67,8 @@ export function centersSheet(audit, t) {
   return { name: t("security.view.centers"), rows: [header, ...rows] }
 }
 
-/** Excel sayfa adında []:*?/\ yasak ve en çok 31 karakter. */
 const sheetName = (name) => name.replace(/[[\]:*?/\\]/g, " ").trim().slice(0, 31) || "Sayfa"
 
-/** İki sayfalı Excel'i indirir: Kişiler + Merkezler (hangi sekmede basıldığından bağımsız). */
 export async function exportSecurityExcel(audit, t) {
   const XLSX = await import("xlsx")
   const wb = XLSX.utils.book_new()
@@ -100,5 +86,5 @@ export async function exportSecurityExcel(audit, t) {
   const d = new Date()
   const pad = (n) => String(n).padStart(2, "0")
   const day = `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}`
-  XLSX.writeFile(wb, `tyroTrade-${t("security.excel.file")}-${day}.xlsx`, { compression: true })
+  XLSX.writeFile(wb, `tyro Trade-${t("security.excel.file")}-${day}.xlsx`, { compression: true })
 }

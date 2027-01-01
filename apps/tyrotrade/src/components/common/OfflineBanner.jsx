@@ -4,32 +4,6 @@ import { useOnline } from "@/hooks/useOnline"
 import { useLocale } from "@/hooks/useLocale"
 import { coreMirrorFetchedAt } from "@/freight/lib/mirrorRefresh"
 
-/**
- * Çevrimdışı şeridi — kabuğun en üstünde, header'ın ÜSTÜNDE.
- *
- * ─── NEDEN ŞERİT, NEDEN ROZET DEĞİL ──────────────────────────────────────
- *
- * Bu uygulamada çevrimdışı olmak bir konfor meselesi değil DOĞRULUK
- * meselesi: freight aynası IndexedDB'de duruyor, yani ağ gitse bile Sefer
- * Takibi ve E.M Bakış ekranı DOLU açılıyor. Ekranda rakam var, ama o rakam
- * eski — ve hiçbir yerde yazmıyordu. Köşede küçük bir rozet, "bu sayılar
- * bayat" bilgisini görmezden gelinebilir kılardı; şerit yer kaplar ve
- * kaplaması gerekir.
- *
- * ⚠️ TAZELİK DAMGASI ŞERİDİN ASIL İŞİ. "Çevrimdışısın" tek başına yarım
- * cümle; kullanıcının bilmesi gereken şey ekrandaki verinin NE ZAMANA ait
- * olduğu. `coreMirrorFetchedAt()` aynanın çekirdek kümelerinin EN ESKİ
- * damgasını veriyor — en iyimser değil en kötü hâli, çünkü bir küme eskiyse
- * ekran o kadar eskidir.
- *
- * Ayna hiç doldurulmamışsa (ilk giriş, çevrimdışı açılış) damga `null`
- * gelir ve şerit tarihi HİÇ yazmaz — "bilmiyorum"u boş bir tarihle
- * göstermek, bir şey bildiğini ima etmek olurdu.
- *
- * `navigator.onLine === false` GÜVENİLİR (kesin çevrimdışı); `true`
- * yalnızca bir ipucu (bkz. useOnline). Bu yüzden şerit yalnızca
- * ÇEVRİMDIŞIYKEN çizilir — "bağlantın var" diye bir şey iddia etmez.
- */
 export function OfflineBanner() {
   const online = useOnline()
   const { t, locale } = useLocale()

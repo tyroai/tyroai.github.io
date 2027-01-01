@@ -3,16 +3,6 @@ import { useMsal } from "@azure/msal-react"
 import { graphGet, STATUS } from "@/lib/graph"
 import { isMsalConfigured } from "@/lib/msal"
 
-/**
- * Postanın TAM gövdesi ve alıcıları (Kime · Bilgi) — Keşfet'in okuma bölmesi, çentiğin posta
- * kartı ve büyük okuyucusu aynı kancayı okur.
- *
- * ⚠️ **KIRPMA YOK, TAVAN VAR.** Gömülü görselli bir bülten 200 KB'yi rahat aşıyor ve HTML
- * etiketin ortasından kesilince çerçeve sessizce bozuk çiziyor. Sınır 1,5 MB; aşılırsa gövde
- * hiç gösterilmez (`oversize`), ekran özete ve "Outlook'ta aç"a düşer.
- *
- * ⚠️ Önbellek YALNIZ BELLEKTE (başkasının yazdığı metin) ve çıkışta düşer (`lib/msal.js` › LOGOUT zinciri → `clearMailBodyCache`).
- */
 const BODY_CAP = 1_500_000
 const bodyCache = new Map()
 
@@ -31,8 +21,6 @@ const people = (list) =>
 export function useMailBody(id, enabled = true) {
   const { instance, accounts } = useMsal()
   const account = accounts[0]
-  // ⚠️ Kimlikle birlikte (`{ key, value }`): okuyucu tek yerde mount kalıyor; çıplak durum
-  // ikinci postada bir önceki postanın gövdesini gösteriyordu.
   const [state, setState] = useState(() =>
     bodyCache.has(id) ? { key: id, value: bodyCache.get(id) } : null,
   )
@@ -40,19 +28,15 @@ export function useMailBody(id, enabled = true) {
   useEffect(() => {
     if (!enabled || !isMsalConfigured || !account || !id) return
     if (bodyCache.has(id)) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect
       setState({ key: id, value: bodyCache.get(id) })
       return
     }
     let cancelled = false
     ;(async () => {
-      // Alıcılar AYNI istekte: ikinci bir tur, posta kutusunun eşzamanlı istek sınırını zorlar.
       const res = await graphGet(instance, account, {
         path: `/me/messages/${encodeURIComponent(id)}?$select=body,toRecipients,ccRecipients`,
         scopes: ["Mail.Read"],
         headers: { Prefer: 'outlook.body-content-type="html"' },
-        // Kısıtlamada (429, posta kutusunun eşzamanlı istek sınırı) `Retry-After` kadar bekleyip
-        // yeniden dener: okuyucuda hızlı gezinme ekrana "istek sınırı" düşürmesin.
         retry: 2,
       })
       if (cancelled) return
@@ -83,6 +67,5 @@ export function useMailBody(id, enabled = true) {
     }
   }, [id, enabled, account, instance])
 
-  // ⚠️ `state &&` ŞART: kapalı okuyucuda `id` tanımsız ve `undefined === undefined` doğru çıkar.
   return state && state.key === id ? state.value : null
 }

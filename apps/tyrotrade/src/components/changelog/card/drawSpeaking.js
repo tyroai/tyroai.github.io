@@ -1,58 +1,11 @@
-/**
- * TYRO "Speaking" — noktalı ışık şeridi.
- *
- * Kaynak: kullanıcının verdiği `drawSpeaking.ts`
- * (`~/Documents/Codex/2026-09-06/ai/outputs/tyro-whats-new-react 2`).
- * GEOMETRİ BİREBİR TAŞINDI: 18 şerit × 84 adım, `inclination` 0,85, dalga
- * katsayıları, 94'lük yarıçap, 360'lık perspektif, hacim için 120 soluk
- * nokta ve z'ye göre sıralama — hiçbiri değişmedi.
- *
- * ⚠️ **DEĞİŞEN TEK ŞEY NOKTANIN RENGİ.** Özgün dosya sabit bir açık mavi
- * yazıyor (`hsla(214,58%,79%,…)`); bizde renk PALETTEN gelir ve çağıran
- * hazır `[r,g,b]` olarak verir. Sebep: bu depodaki kartların tek uyarlama
- * kuralı "ölçü ve kompozisyon özgün, renk bizim".
- *
- * ⚠️ **CANVAS `var()` OKUMAZ** — bu yüzden renk burada değil, bileşende
- * çözülür (`getComputedStyle` + canvas `fillStyle` turu). Aynı karar
- * `useResolvedBrandAccent`te de yazılı: MapLibre ve recharts de `var()`
- * kabul etmiyor.
- *
- * ⚠️ **ÇİZİM ALANI 292×292 BİRİMDİR**, tuvalin piksel boyu değil. Çağıran
- * `setTransform` ile ölçekliyor; buradaki sayılar o yüzden kartın
- * genişliğinden bağımsız ve özgün dosyayla aynı kalabiliyor.
- */
 
-/**
- * İmleç çekimi KAPALI hâli — çağıran hiç vermezse kullanılan sabit.
- *
- * ⚠️ **BU EFEKT `thinking-orbs` PAKETİNİN "cursor gravity"Sİ DEĞİL.**
- * Ölçüldü (2026-09-11, kurulu 0.3.1 VE npm'deki en yeni sürüm aynı):
- * `ThinkingOrbProps` yalnız `state · size · theme · speed · paused · style`
- * taşıyor; "gravity" ve "sprite" kelimeleri paketin HİÇBİR dosyasında
- * geçmiyor. Sahada görülen `gravity={{ sprite: … }}` örneği paketin
- * yayınlanmamış katmanına ait. İkinci engel yapısal: `OrbSize` tam olarak
- * `64 | 20` ve bu kartın küresi 150 birim — 64px'lik bir orb kompozisyonu
- * bozardı. Bu yüzden çekim BİZİM ve kullanıcının kendi `drawSpeaking`i
- * üzerinde çalışıyor.
- */
 export const ZERO_PULL = { x: 0, y: 0, k: 0 }
 
-/** `lean` kipinin çizim birimi cinsinden en büyük kayması. Küçük tutuluyor:
- *  büyük değerde küre "eğilmek" yerine dağılıyor (denendi). */
 const PULL_REACH = 13
 
-/** `well` kipi: imlecin çevresinde noktaların hissettiği yarıçap ve en
- *  büyük kayma. Yarıçap kürenin (94) üçte birinden küçük — kuyu YEREL
- *  olmalı, yoksa bütün küre topluca öteleniyor ve "çekim" okunmuyor. */
 const WELL_REACH = 30
 const WELL_PULL = 21
 
-/**
- * @param mode `"lean"` — bütün nokta alanı imlece doğru eğilir (özgün
- *   kartın sakin yorumu). `"well"` — imlecin çevresinde gerçek bir çekim
- *   kuyusu: yakın noktalar imlece koşar, büyür ve parlar; uzaktakiler
- *   hiç kımıldamaz. `pull.k` kuyunun gücü (imleç kartın üstündeyken 1).
- */
 export function drawSpeaking(ctx, ms, rgb, pull = ZERO_PULL, mode = "lean") {
   const [r, g, b] = rgb
   ctx.clearRect(0, 0, 292, 292)
@@ -95,7 +48,6 @@ export function drawSpeaking(ctx, ms, rgb, pull = ZERO_PULL, mode = "lean") {
     }
   }
 
-  // Akan şeridin çevresindeki küresel hacmi koruyan birkaç soluk nokta.
   for (let point = 0; point < 120; point++) {
     const y = 1 - ((point + 0.5) / 120) * 2
     const radius = Math.sqrt(1 - y * y)
@@ -106,8 +58,6 @@ export function drawSpeaking(ctx, ms, rgb, pull = ZERO_PULL, mode = "lean") {
     dots.push({ x: x * p, y: y * 94 * p, z, r: 0.6, alpha: 0.07 + (0.07 * (z / 94 + 1)) / 2 })
   }
 
-  // İmlecin çizim uzayındaki yeri. `pull` -1..1 aralığında ve tuvalin
-  // YARISINA göre normalize edilmiş; 146 o yarının birim karşılığı.
   const gx = pull.x * 146
   const gy = pull.y * 146
   const k = mode === "well" ? pull.k || 0 : 0
@@ -116,10 +66,6 @@ export function drawSpeaking(ctx, ms, rgb, pull = ZERO_PULL, mode = "lean") {
   for (const dot of dots) {
     let { x, y, r: dotR, alpha } = dot
     if (k > 0) {
-      // ÇEKİM KUYUSU: kayma imlece olan uzaklıkla düşer (yumuşak, tepesi
-      // imlecin üstünde 1). Yakın noktalar aynı zamanda büyüyüp parlıyor —
-      // yalnız yer değiştirselerdi hareket "kayma" diye okunurdu, "çekim"
-      // diye değil.
       const dx = gx - x
       const dy = gy - y
       const d2 = dx * dx + dy * dy
@@ -131,15 +77,6 @@ export function drawSpeaking(ctx, ms, rgb, pull = ZERO_PULL, mode = "lean") {
       dotR *= 1 + falloff * k * 0.85
       alpha = Math.min(1, alpha * (1 + falloff * k * 1.15))
     } else if (mode !== "well") {
-      // EĞİLME: öne bakan noktalar arkadakilerden DAHA ÇOK kayar
-      // (`lean` 0..1). Aynı kaymayı herkese uygulamak küreyi topluca
-      // ötelerdi; derinliğe bağlı olunca küre imlece doğru EĞİLİYOR gibi
-      // okunuyor. Katsayı `PULL_REACH` ile sınırlı, yani şekil bozulmuyor.
-      //
-      // ⚠️ **DİKEY İŞARET DÜZELTİLDİ** (2026-09-11): tuval `scale(1,-1)`
-      // taşıyor, yani ÇİZİM uzayında +y YUKARI. `pull.y` imleç merkezin
-      // üstündeyken pozitif; eski satır `dot.y - pull.y * …` yazıyordu ve
-      // küre imleçten UZAĞA eğiliyordu — yatayda doğru, dikeyde ters.
       const lean = (dot.z / 94 + 1) / 2
       x += pull.x * PULL_REACH * lean
       y += pull.y * PULL_REACH * lean
@@ -152,32 +89,8 @@ export function drawSpeaking(ctx, ms, rgb, pull = ZERO_PULL, mode = "lean") {
   ctx.restore()
 }
 
-/** Karışımın varsayılan hedefi: beyaz. */
 const WHITE = [255, 255, 255]
 
-/**
- * Bir CSS rengini `[r,g,b]`ye çözer ve HEDEF RENGE DOĞRU karıştırır.
- *
- * ⚠️ **RENK PİKSELDEN OKUNUR, `fillStyle`ın DÖNDÜRDÜĞÜ DİZEDEN DEĞİL.**
- * Eski sürüm `ctx.fillStyle`ı geri okuyup `#rrggbb` / `rgb(...)` bekliyordu;
- * bir renk `oklch(...)` olarak verildiğinde tarayıcı onu AYNEN geri veriyor
- * ve düz bir sayı yakalayıcısı `0.38 / 0.15 / 242`yi rgb sanıyor. Aynı tuzak
- * bu depoda iki kez ölçümü yalancı yaptı. Tek güvenilir çözücü 1×1 bir
- * tuvale boyayıp `getImageData` ile okumaktır.
- *
- * ⚠️ **ÖZEL DEĞİŞKEN İLE GERÇEK ÖZELLİK AYRI OKUNUR — ÖLÇÜLMÜŞ HATA.**
- * `getComputedStyle(el).getPropertyValue("--x")` değeri ÇÖZMEZ, ham token
- * dizisini döndürür: içinde `var(--brand-to)` varsa canvas onu anlamaz,
- * `fillStyle` atanmaz ve nokta SİYAH çizilir (ölçüldü — iki yeni kartın
- * küresi tam olarak böyle kayboldu). Palete bağlı bir rengi okumanın yolu
- * onu GERÇEK bir özelliğe yazmaktır (burada tuvalin `color`u); gerçek
- * özelliğin hesaplanmış değeri her zaman çözülmüş olur. Bu yüzden `prop`
- * `--` ile başlamıyorsa doğrudan hesaplanmış stilden okunur.
- *
- * Karıştırma bir GÜVENCEdir, süs değil: noktalar kartın zemininin üstünde
- * çiziliyor ve bazı paletlerde marka rengi o zeminden ayrışamıyor. Rengin
- * tamamını CSS'e taşıyan çağıran `mix: 0` geçer.
- */
 export function resolveDotRgb(el, prop = "--brand-to", mix = 0.6, target = WHITE) {
   const fallback = [214, 232, 255]
   try {
@@ -189,16 +102,12 @@ export function resolveDotRgb(el, prop = "--brand-to", mix = 0.6, target = WHITE
     canvas.height = 1
     const ctx = canvas.getContext("2d", { willReadFrequently: true })
     if (!ctx) return fallback
-    // Nişan rengi: `fillStyle` GEÇERSİZ bir değerde sessizce eskisinde kalır,
-    // yani "ayrıştırılamadı"yı ancak değişmemiş olmasından anlıyoruz.
     const sentinel = "#010203"
     ctx.fillStyle = sentinel
     ctx.fillStyle = raw
     if (ctx.fillStyle === sentinel) return fallback
     ctx.fillRect(0, 0, 1, 1)
     const data = ctx.getImageData(0, 0, 1, 1).data
-    // Saydam bir renk beyaz yerine kendi alfasıyla okunurdu; kürenin rengi
-    // opak olmak zorunda, o yüzden alfa yok sayılıyor.
     return [data[0], data[1], data[2]].map((c, i) => Math.round(c + (target[i] - c) * mix))
   } catch {
     return fallback

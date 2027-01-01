@@ -4,13 +4,10 @@ import FerryBoatIcon from "@hugeicons/core-free-icons/FerryBoatIcon";
 import Search01Icon from "@hugeicons/core-free-icons/Search01Icon";
 import Cancel01Icon from "@hugeicons/core-free-icons/Cancel01Icon";
 import { riskTone, type Stage, type Voyage } from "./model";
-import { useVoyageName } from "./fmt";
+import type { ErpStatus } from "./erpStatus";
+import { useErpLabel, useVoyageName } from "./fmt";
 import { useEvoLocale } from "./strings";
 
-/**
- * Aşamanın işareti: her aşamanın hem tonu hem şekli var (yükleme kare, deniz daire, liman eşkenar
- * dörtgen, atanmamış halka). Renk tek başına anlam taşımaz.
- */
 export function Shape({ stage }: { stage: Stage }) {
   return <i className="evo-shape" data-s={stage} aria-hidden="true" />;
 }
@@ -25,7 +22,40 @@ export function StageTag({ stage }: { stage: Stage }) {
   );
 }
 
-/** Seferin gemi işareti: aşamanın soluk zemininde gemi simgesi. */
+export function ErpTag({ s }: { s: ErpStatus }) {
+  const { t } = useEvoLocale();
+  const label = useErpLabel();
+  return (
+    <span className="evo-tag" data-erp={s.terminal ? "end" : ""} title={t("evo.erp.title")} lang={s.key.startsWith("proj") ? undefined : "en"}>
+      {label(s)}
+    </span>
+  );
+}
+
+export function StatusTag({ v }: { v: Pick<Voyage, "stage" | "erp"> }) {
+  return v.erp.terminal ? <ErpTag s={v.erp} /> : <StageTag stage={v.stage} />;
+}
+
+export function ProjLine({ v }: { v: Pick<Voyage, "no" | "vessel" | "title" | "stage" | "project" | "cargo" | "erp"> }) {
+  const { t } = useEvoLocale();
+  const name = useVoyageName();
+  const label = useErpLabel();
+  const showTitle = !v.vessel && name(v) !== v.title;
+  return (
+    <span className="evo-pid">
+      <span className="num">{v.no}</span>
+      <span className="st" data-end={v.erp.terminal || undefined} title={t("evo.erp.title")} lang={v.erp.key.startsWith("proj") ? undefined : "en"}>
+        {label(v.erp)}
+      </span>
+      {showTitle && (
+        <span className="ttl" title={v.title}>
+          {v.title}
+        </span>
+      )}
+    </span>
+  );
+}
+
 export function VMark({ stage, size = "md" }: { stage: Stage; size?: "md" | "sm" }) {
   return (
     <span className="evo-vmark" data-s={stage} data-size={size} aria-hidden="true">
@@ -43,13 +73,11 @@ export function RiskScore({ score }: { score: number }) {
   );
 }
 
-/** Seferin adı (`useVoyageName`); gemi adı yoksa soluk yazılır. Her sefer satırında ad ve segment birlikte. */
 export function VesselName({ v }: { v: Voyage }) {
   const name = useVoyageName();
   return v.vessel ? <>{v.vessel}</> : <span className="evo-mut">{name(v)}</span>;
 }
 
-/** Segment · rota satırı: her sefer kartının ikinci satırı. */
 export function SegRoute({ v }: { v: Pick<Voyage, "segment" | "from" | "to"> }) {
   return (
     <span className="evo-segroute">
@@ -61,7 +89,6 @@ export function SegRoute({ v }: { v: Pick<Voyage, "segment" | "from" | "to"> }) 
   );
 }
 
-/** Kişiye sefer segmenti atanmamış: sayfa açılır ama gösterecek sefer yetkiden boştur. */
 export function NoScope() {
   const { t } = useEvoLocale();
   return (
@@ -73,11 +100,6 @@ export function NoScope() {
   );
 }
 
-/**
- * Arama kutusu: gemi, proje, liman ve segmentte arar (Türkçe büyük-küçük harf eşit). Doluyken sonuç
- * sayısı ve temizle düğmesi, boşken "/" kısayolu görünür; Esc kutuyu boşaltır. Sayfada "/" en yakın
- * aramaya odaklar (`EnergyVesselsPage`).
- */
 export function SearchBox({ value, onChange, count, total }: { value: string; onChange: (v: string) => void; count?: number; total?: number }) {
   const { t } = useEvoLocale();
   const phone = useMediaQuery("(max-width: 639.98px)");

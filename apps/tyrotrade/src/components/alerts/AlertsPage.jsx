@@ -28,40 +28,7 @@ import { AlertRow } from "./AlertRow"
 import { formatComputedAt } from "@/lib/alertsMail"
 import { AlertsMailDialog } from "./AlertsMailDialog"
 
-/**
- * ═══════════════════════════════════════════════════════════════════════
- *  BİLDİRİMLER (`/notifications`) — uyarıların kalıcı yeri
- * ═══════════════════════════════════════════════════════════════════════
- *
- * Pencere bir KESİNTİdir ve yükleme başına en fazla bir kez çıkar; burası
- * uyarının durduğu yer. Buraya gelen kişi pencereninkinden BAŞKA bir soru
- * soruyor: "ne kadar, kaç merkez, ne zamandan beri".
- *
- * ⚠️ **OKUNMUŞ UYARI SİLİNMEZ, SOLAR.** "Gördüm" ile "çözüldü" aynı şey
- * değil: bütçe aşımı pencere kapatıldıktan sonra da doğrudur.
- *
- * ⚠️ **BEŞ DURUM VE HİÇBİRİ ÖTEKİNE BENZEMEZ** — bu sayfanın en pahalı
- * hatası birini ötekinin yerine göstermek olurdu. Ayrım KELİMEYLE DEĞİL
- * ŞEKİLLE kurulur (çerçeve · glif · kaş): kesikli-mi-düz-mü bir bakışta
- * okunur, cümle okunmaz.
- *   yetkisiz   → KESİKLİ · kilit          sana kapalı
- *   henüz yok  → KESİKLİ · kum saati      ilk hesap birazdan
- *   hata       → DÜZ · kırmızı ünlem      kaş "SORAMADIK" + teknik ayrıntı
- *   bütçe yok  → DÜZ · kehribar hedef     kaş "KARŞILAŞTIRMA YAPILAMADI"
- *   temiz      → DÜZ · yeşil onay         tek gerçek CEVAP
- */
 
-/**
- * Boş/uyarısız durum kartı. ⚠️ Modül kapsamında: bileşeni render SIRASINDA
- * tanımlamak her render'da yeni bir tip üretir, React ağacı söker.
- *
- * ⚠️ **SPINNER YOK.** `ArcSpinner` çıplak bir `motion.svg` + `repeat:
- * Infinity` ve kendi `prefers-reduced-motion` muhafızı yok; üstelik motor
- * SEKME BAŞINA BİR KEZ koşuyor, yani hiçbir şey koşmazken sonsuza dek
- * dönen bir çark "ölçülmemiş ilerlemede uydurma yüzde YOK" kuralının aynı
- * sınıftan ihlali olurdu. Statik kum saati + `tyrotrade:alerts` aboneliği
- * aynı işi dürüstçe yapar.
- */
 function EmptyState({
   icon, tile, glyph, eyebrow, eyebrowClass, dashed,
   title, body, detail, detailLabel, locale, action,
@@ -82,14 +49,13 @@ function EmptyState({
         </p>
       )}
       <p className={cn("text-[0.875rem] font-semibold text-foreground", eyebrow ? "mt-1" : "mt-3")}>{title}</p>
-      {/* ⚠️ Gövde MÜREKKEPTE (`/[0.78]`), `muted-foreground` DEĞİL —
-          "Uyarı şeritlerinin kuralı": ne olduğunu söyleyen metin ekranın en
-          silik parçası olamaz. */}
+      {
+}
       <p className="mx-auto mt-1 max-w-md text-[0.78125rem] leading-relaxed text-foreground/[0.78]">{body}</p>
       {action}
       {detail && (
         <details className="mt-3">
-          {/* `<summary>` bir DOKUNMA HEDEFİdir. */}
+          { }
           <summary className="mx-auto inline-flex min-h-8 w-fit cursor-pointer items-center px-2 text-[0.6875rem] text-foreground/[0.55] hover:text-foreground [@media(pointer:coarse)]:min-h-9">
             {detailLabel}
           </summary>
@@ -100,7 +66,6 @@ function EmptyState({
   )
 }
 
-/** Hüküm şeridinin tek hücresi — `StatTile`ın TİPOGRAFİSİ, kapsayıcısı değil. */
 function Verdict({ label, locale, value, note, children }) {
   return (
     <div className="flex items-baseline justify-between gap-3 py-2 first:pt-0 last:pb-0 @[560px]/alerts:block @[560px]/alerts:px-4 @[560px]/alerts:py-0 @[560px]/alerts:first:pl-0 @[560px]/alerts:last:pr-0">
@@ -119,10 +84,6 @@ function Verdict({ label, locale, value, note, children }) {
   )
 }
 
-/**
- * Rakam. ⚠️ Para birimi YOK (istek üzerine — birim yüzey başına bir kez,
- * altyazıda); negatifse EKSİ İŞARET + `--pl-neg`.
- */
 function Num({ value, locale, className }) {
   const text = new Intl.NumberFormat(locale || "tr", { maximumFractionDigits: 0 }).format(value)
   return <span className={cn("tabular-nums", value < 0 && "text-pl-neg", className)}>{text}</span>
@@ -138,21 +99,10 @@ export function AlertsPage() {
   const { accounts } = useMsal()
   const identity = accounts?.[0]?.username ?? ""
   const [tick, force] = useState(0)
-  // ⚠️ "Şimdi" RENDER'DA okunmaz (`react-hooks` saf-olmayan çağrı kuralı);
-  // tembel başlatıcı deseni `AgentActivity`den. Sayfa açıkken saniyenin
-  // ilerlemesi bu iki kararı değiştirmez: özet 6 saatte bayatlıyor, dönem
-  // ayda bir değişiyor.
   const [nowMs] = useState(() => Date.now())
 
   const eligible = canOpenRoute(access, "fixed-costs")
 
-  /**
-   * ⚠️ **SAYFA `tyrotrade:alerts` OLAYINI DİNLEMEK ZORUNDA.** Bir tur
-   * `snap` yalnız `useMemo(..., [identity])` idi: motor özeti yazdığında
-   * sayfa hiç tazelenmiyor ve "ilk hesap birazdan" sahnesi, hesap bitmiş
-   * olmasına rağmen ekranda kalıyordu. Bu abonelik aynı zamanda o sahnede
-   * SPINNER OLMAMASININ ön koşulu — durum kendiliğinden çözülüyor.
-   */
   useEffect(() => {
     const onUpdate = () => force((n) => n + 1)
     window.addEventListener("tyrotrade:alerts", onUpdate)
@@ -165,10 +115,8 @@ export function AlertsPage() {
 
   const snap = useMemo(
     () => (ALERTS.enabled ? readAlertSnapshot(ownerHash(identity)) : null),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
     [identity, tick],
   )
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   const seen = useMemo(() => readSeen(), [tick])
   const [mailOpen, setMailOpen] = useState(false)
   const items = snap?.items ?? []
@@ -183,7 +131,6 @@ export function AlertsPage() {
       )
     : ""
 
-  // Bölüm başına bir düğme: Energy merkezinin uyarısı tyroEnergy'nin Sabit Giderler'ini açar.
   const openFixedCosts = links.map((l) => (
     <button key={l.section} type="button" onClick={() => navigate(l.path)} className={ACTION_CLASS}>
       {t(l.labelKey)}
@@ -191,31 +138,20 @@ export function AlertsPage() {
     </button>
   ))
 
-  /* ⚠️ ŞERİDİN KAPISI YAPISALDIR: aksi hâlde dört yanlış durumda birden
-     "$0 toplam aşım" çizilir ve o, "aşım yok" diye okunur — bu sayfanın en
-     pahalı hatası. Aynı kapı `items[0]` okuyan her şeyi de çalışma zamanı
-     çökmesinden korur. */
   const showVerdict = snap?.status === "ok" && !snap?.budgetMissing && items.length > 0
   const stale = snap ? snapshotIsStale(snap, ALERTS.staleAfterMs, nowMs) : false
   const currentPeriod = (() => {
     const d = new Date(nowMs)
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`
   })()
-  // ⚠️ TEK TARİF: aynı damgayı postanın dipnotu da basıyor (`alertsMail.js`).
   const computedAt = formatComputedAt(snap?.at, locale)
 
   return (
-    // ⚠️ Kök `@container/alerts` BİLDİRİR ve DOLGU TAŞIMAZ: bir eleman kendi
-    // sorgusunun kapsayıcısı olamaz — kökün üstüne yazılan bir `@[560px]`
-    // hiç eşleşmezdi. Dolgu çocuk sarmalayıcıda.
     <div className="@container/alerts h-full w-full overflow-y-auto overflow-x-hidden">
       <div className="fc-surface mx-auto flex w-full max-w-3xl flex-col gap-4 px-4 pb-12 pt-5 @[560px]/alerts:px-6">
         <header className="flex min-w-0 items-center gap-2.5">
-          {/* ⚠️ İkon kutusu HER DURUMDA NÖTR. Bir tur koşulsuz
-              `bg-warning/12` idi: "Bütçesini aşan merkez yok" diyen temiz
-              bir ayda ekranın tepesinde kehribar bir alarm duruyor ve
-              altındaki mesajla çelişiyordu. Ayrıca kullanıcı bu sayfaya
-              `NavUser`daki AYNI glifin satırından geliyor. */}
+          {
+}
           <span
             aria-hidden="true"
             className="grid size-9 shrink-0 place-items-center rounded-xl bg-brand/12 text-brand ring-1 ring-brand/20"
@@ -285,20 +221,13 @@ export function AlertsPage() {
           <>
             {showVerdict && (
               <div className="grid gap-x-4 divide-y divide-[var(--plane-line-soft)] rounded-2xl bg-brand/[0.05] px-5 py-4 ring-1 ring-brand/15 @[560px]/alerts:grid-cols-3 @[560px]/alerts:divide-x @[560px]/alerts:divide-y-0">
-                {/* ⚠️ `alerts.total.note` ZORUNLU: Sabit Giderler'in Fark
-                    KPI'ı TÜM merkezleri toplar (bütçesinin altında kalanlar
-                    dahil) ve genelde POZİTİFtir. İki rakam da "fark" diye
-                    anılırsa kullanıcı çelişen iki rapora bakar — bu, ADI
-                    FARKLI ikinci bir büyüklüktür. */}
+                {
+}
                 <Verdict
                   locale={locale}
                   label={t("alerts.total.label")}
                   note={t("alerts.total.note")}
                   value={
-                    /* ⚠️ Toplam da FARKtır: satırlarla aynı işaret ve aynı
-                       renk. Pozitif bir "toplam aşım" basmak, satırlarda
-                       eksi gösterdiğimiz şeyi özet satırında artı
-                       göstermek olurdu. */
                     <Num
                       value={-sumOverrun(items)}
                       locale={locale}
@@ -322,10 +251,8 @@ export function AlertsPage() {
                     </span>
                   }
                 />
-                {/* ⚠️ `alerts.computedAt` ZORUNLU: `snap.at` bugüne kadar
-                    yazılıyor ama hiçbir yerde çizilmiyordu ve özet 6 SAAT
-                    taze sayılıyor. Ekrandaki rakamın YAŞI bir karar
-                    girdisidir. Bayatlık RENKLE değil KELİMEYLE söylenir. */}
+                {
+}
                 <Verdict
                   locale={locale}
                   label={t("alerts.period.label")}
@@ -337,11 +264,8 @@ export function AlertsPage() {
               </div>
             )}
 
-            {/* Liste başlığı — /security'nin ölçülmüş kuralı: başlık, satır
-                sonundaki rakamın NEYİ saydığını ve listenin NEYE göre
-                sıralandığını söylemek zorunda. YAPIŞKAN DEĞİL: telefonda
-                kalıcı 36px yer yer ve geri alınamayan "okundu say"ı
-                kullanıcının peşinde dolaştırırdı. */}
+            {
+}
             <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 px-0.5">
               <span className="text-[0.6875rem] text-foreground/[0.45]">
                 {t("alerts.list.count").replace("{n}", String(items.length))}
@@ -349,12 +273,8 @@ export function AlertsPage() {
                 {items.length > 1 && ` · ${t("alerts.list.sort")}`}
               </span>
               <span className="flex shrink-0 items-center gap-2">
-                {/* ⚠️ **POSTAYI BİR İNSAN GÖNDERİR.** Düğme yüzey
-                    düzeyinde ve TEK kopya — satır başına bir gönder düğmesi,
-                    satıra özel olmayan bir şey vaat ederdi (aynı gerekçeyle
-                    "Sabit Giderler'de aç" da satırdan çıkarılmıştı).
-                    Otomatik gönderim tarayıcıdan YAPILAMAZ; sebepleri
-                    `src/lib/alertsMail.js` başında ölçümleriyle yazılı. */}
+                {
+}
                 <button
                   type="button"
                   onClick={() => setMailOpen(true)}
@@ -378,22 +298,14 @@ export function AlertsPage() {
               </span>
             </div>
 
-            {/* ⚠️ GRUPLAMA YOK, SIRALAMA DEĞİŞTİRİLMEZ. Sayfanın okuyucuya
-                verdiği tek söz: üstteki satır en pahalı olandır. */}
-            {/* ⚠️ KART DEĞİL LİSTE (istek üzerine): satırlarda zemin, halka
-                ve gölge yok — yalnız ince ayırıcı. Okundu/okunmadı ayrımını
-                MÜREKKEP ve okunmadı noktası taşıyor (bkz. AlertRow). */}
+            {
+}
+            {
+}
             <ul className="divide-y divide-[var(--plane-line-soft)] border-y border-[var(--plane-line-soft)]">
               {items.map((a) => {
                 const read = seen.has(a.fingerprint)
                 return (
-                  /* ⚠️ SATIRDA ZEMİN YOK (istek üzerine): kart, halka ve
-                     gölge kalktı, satırlar ince ayırıcıyla ayrılıyor.
-                     Okundu/okunmadı ayrımını MÜREKKEP ve okunmadı noktası
-                     taşıyor (bkz. AlertRow) — `opacity` de kullanılmıyor,
-                     çünkü manşet rakam SOLMAMALI: büyüklüğe göre sıralı bir
-                     defterde iki satırın rakamı farklı opaklıktaysa
-                     karşılaştırma biter. */
                   <li key={a.fingerprint}>
                     <AlertRow alert={a} read={read} scaleMax={items.length > 1 ? maxOverrun : undefined} />
                   </li>
@@ -401,8 +313,8 @@ export function AlertsPage() {
               })}
             </ul>
 
-            {/* Kutu listenin KARDEŞİ: içine konsaydı bir satırın açılıp
-                kapanmasıyla birlikte sökülürdü. */}
+            {
+}
             <AlertsMailDialog
               open={mailOpen}
               onClose={() => setMailOpen(false)}
@@ -411,9 +323,8 @@ export function AlertsPage() {
               at={snap.at}
             />
 
-            {/* ⚠️ KALICI METİN, İNFOTİP DEĞİL: bu cümleler ekrandaki
-                rakamları niteleyen tek şey ve balon dokunmatikte hiç
-                açılmaz. */}
+            {
+}
             <p className="text-[0.6875rem] leading-relaxed text-foreground/[0.55]">
               {t("alerts.note.formula")}
               {" · "}
@@ -422,10 +333,8 @@ export function AlertsPage() {
                 new Intl.NumberFormat(locale || "tr").format(ALERTS.minAbsUsd),
               )}
               {items.length > 1 && ` · ${t("alerts.bar.legend")}`}
-              {/* ⚠️ ZORUNLU: `alertMonthRange` ayın ilk 7 gününde GEÇEN ayı
-                  değerlendiriyor, Sabit Giderler ise içinde bulunulan ayla
-                  açılıyor. 3 Eylül'de uyarı "Ağustos" der, düğmeye basan
-                  kullanıcı Eylül'ü görür. */}
+              {
+}
               {snap.period !== currentPeriod &&
                 ` · ${t("alerts.note.periodMismatch").replaceAll("{month}", monthLabel)}`}
             </p>

@@ -4,8 +4,6 @@ import { forwardRef } from 'react';
 import { useIconAnimation } from '@/lib/use-icon-animation';
 import { cn } from '@/lib/utils';
 
-// finding north: the needle whips a full turn, overshoots, and settles
-// with a navigator's confidence
 const needleVariants = {
   normal: { rotate: 0, transition: { duration: 0.4 } },
   animate: {

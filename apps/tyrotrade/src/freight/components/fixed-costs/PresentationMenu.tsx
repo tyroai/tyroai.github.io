@@ -11,11 +11,6 @@ import {
 import { useLocale } from "@/hooks/useLocale";
 import { cn } from "@/lib/utils";
 
-/**
- * Menü öğesinin minyatürü: HTML için kâğıt rapor sayfası, PPTX için slayt destesi. Saf CSS ve
- * token; palette ve temada kendiliğinden boyanır. `group-focus/dropdown-menu-item` hem hover'ı
- * hem klavyeyi kapsar. `--brand-soft` bilerek kullanılmaz (koyu temada bazı paletlerde siyaha düşer).
- */
 function ArtifactMini({ kind }: { kind: "html" | "pptx" }) {
   return (
     <span
@@ -64,10 +59,6 @@ function ArtifactMini({ kind }: { kind: "html" | "pptx" }) {
   );
 }
 
-/**
- * Sunum indirme menüsü: tek düğme, iki taşıyıcı (HTML rapor, PowerPoint). Düğme iş sürerken
- * kilitlidir (ikinci tık aynı sorguları yeniden başlatırdı); ilerlemeyi uygulamanın toastu söyler.
- */
 export function PresentationMenu({ busy, onPick }: { busy: boolean; onPick: (kind: "html" | "pptx") => void }) {
   const { t, locale } = useLocale();
   return (

@@ -6,20 +6,8 @@ import {
   type BudgetWindow,
 } from "@/freight/lib/dataverse/budgetCosts";
 import { futureMaxIso } from "@/freight/lib/dataverse/fixedCosts";
+import type { CategoryScope } from "@/freight/lib/dataverse/v2/fixedCostLines";
 
-/**
- * Seçili dönemin aylık bütçe planı — `useFixedCosts`'un aynası.
- *
- * Önbellek BELLEKTE (kalıcı depoya yazılmaz, aynı gerekçe: bu sayfanın
- * verisi mali plandır ve aynı tarayıcıyı kullanan başka birine bırakılmaz),
- * anahtar yuvarlanmış ay penceresidir. `ROW_BUDGET` gerekmez: bütçe satırı
- * 8 skaler alan taşıyor, serbest metin yok — tüm mali yıl 444 satır.
- *
- * `enabled` sekme tembel çekimi içindir: `client.ts` imzasında `AbortSignal`
- * yok, yani uçmuş bir istek gerçekten iptal edilemiyor. Çözüm isteği hiç
- * başlatmamak — kullanıcı Bütçe/P&L sekmesine geçene kadar tek bir sorgu
- * bile gitmez.
- */
 const cache = new Map<string, BudgetCostsResult>();
 const CACHE_LIMIT = 8;
 
@@ -35,7 +23,6 @@ function remember(key: string, result: BudgetCostsResult): void {
 
 export interface UseBudgetCostsState {
   rows: BudgetCostsResult["rows"];
-  /** Sorgunun kullandığı yuvarlanmış ay penceresi — arayüz bunu yazar. */
   window: BudgetWindow;
   fetchedAt: number | null;
   isLoading: boolean;
@@ -54,14 +41,12 @@ interface State {
 export function useBudgetCosts(
   from: string,
   to: string,
-  options?: { enabled?: boolean },
+  options?: { enabled?: boolean; categories?: CategoryScope },
 ): UseBudgetCostsState {
   const enabled = options?.enabled ?? true;
-  // Bütçe planı gelecek ayları da taşıyor; pencere bugünde kesilmemeli.
-  // Gerçekleşen tarafı bu hook'u kullanmıyor, yani gelecek bir ay için
-  // fiş taraması BAŞLAMAZ.
+  const categories = options?.categories ?? "default";
   const win = React.useMemo(() => budgetMonthWindow(from, to, futureMaxIso()), [from, to]);
-  const key = `${win.from}..${win.to}`;
+  const key = `${win.from}..${win.to}..${categories}`;
 
   const [state, setState] = React.useState<State>(() => {
     const cached = cache.get(key);
@@ -86,15 +71,13 @@ export function useBudgetCosts(
       setState({ key, result: cached, fetching: false, error: null });
       return;
     }
-    // Yenile (aynı anahtar) eldeki sonucu KORUR; dönem değişimi düşürür —
-    // başka dönemin bütçesi yeni tarihlerin altında bir an bile görünmemeli.
     setState((s) => ({
       key,
       result: s.key === key ? s.result : null,
       fetching: true,
       error: null,
     }));
-    fetchBudgetCosts(win.from, win.to)
+    fetchBudgetCosts(win.from, win.to, categories)
       .then((result) => {
         remember(key, result);
         if (!cancelled) setState({ key, result, fetching: false, error: null });
@@ -111,7 +94,7 @@ export function useBudgetCosts(
     return () => {
       cancelled = true;
     };
-  }, [key, win.from, win.to, reloadToken, enabled]);
+  }, [key, win.from, win.to, categories, reloadToken, enabled]);
 
   const refresh = React.useCallback(() => {
     cache.delete(key);

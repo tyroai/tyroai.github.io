@@ -3,13 +3,6 @@ import { toast } from "sonner"
 import { useLocale } from "@/hooks/useLocale"
 import { SecurityEditContext } from "./detailContext"
 
-/**
- * Kişi satırının taslağı. Ayrıntının üstünde (`PersonDetail`) tutulur: Erişim ↔ Düzenle arasında
- * gidip gelmek kaydedilmemiş değişikliği silmez, alt bilgi (Kaydet) ile form aynı taslağı görür.
- * "Kaydet"e basılana kadar tabloya hiçbir şey yazılmaz.
- *
- * Kendini kilitlememe kuralı: kişi KENDİ tam yöneticiliğini kaldıramaz, kendi satırını silemez.
- */
 export function usePersonDraft(upn, name) {
   const { t } = useLocale()
   const edit = useContext(SecurityEditContext)
@@ -27,7 +20,6 @@ export function usePersonDraft(upn, name) {
     setBusy(true)
     try {
       setDraft(await edit.save(draft))
-      // Başarı düğmenin kendisinde: kısa bir ✓, ardından düğme sakin hâline döner.
       setJustSaved(true)
       window.clearTimeout(timer.current)
       timer.current = window.setTimeout(() => setJustSaved(false), 1600)

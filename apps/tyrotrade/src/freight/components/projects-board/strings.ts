@@ -1,10 +1,5 @@
 import { useLocale } from "@/hooks/useLocale";
 
-/**
- * Projeler (yeni tasarım) metinleri. Genel sözlükte değil: sayfa tembel yüklenir ve giriş paketinin
- * bütçesi sınırda. Anahtar eşitliği `tests/unit/projectsBoardStrings.test.js`te denetlenir. RU/AR
- * İngilizceye düşer.
- */
 const TR: Record<string, string> = {
   "pjs.subline": "{n} proje · {k} segment",
   "pjs.updated": "Veri {time}",
@@ -41,6 +36,7 @@ const TR: Record<string, string> = {
   "pjs.cardCount": "{shown} / {total} proje · {k} segment",
   "pjs.collapseAll": "Tümünü daralt",
   "pjs.expandAll": "Tümünü aç",
+  "pjs.groupBySegment": "Segmente göre grupla",
   "pjs.group.cont": "devam",
   "pjs.pager": "Sayfalar",
   "pjs.range": "{from}–{to} / {total} proje",
@@ -100,6 +96,7 @@ const EN: Record<string, string> = {
   "pjs.cardCount": "Projects {shown} / {total} · Segments {k}",
   "pjs.collapseAll": "Collapse all",
   "pjs.expandAll": "Expand all",
+  "pjs.groupBySegment": "Group by segment",
   "pjs.group.cont": "continued",
   "pjs.pager": "Pages",
   "pjs.range": "projects {from}–{to} of {total}",
@@ -127,7 +124,6 @@ export const PJS_STRINGS = { tr: TR, en: EN };
 
 type Vars = Record<string, string | number>;
 
-/** `useLocale` ile aynı `t`; önce bu sayfanın sözlüğüne, yoksa genel sözlüğe bakar. */
 export function usePjsLocale() {
   const base = useLocale();
   const local = base.locale === "tr" ? TR : EN;

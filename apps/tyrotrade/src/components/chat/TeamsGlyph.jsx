@@ -1,32 +1,4 @@
-/**
- * Microsoft Teams — İKİ yüz, iki yer (2026-09-23, dört turda oturdu).
- *
- * | tur | küçük ikon | neden bırakıldı |
- * |---|---|---|
- * | 1 | ince, nötr, resmî logonun izi | *"Teams olduğu anlaşılmıyor"* |
- * | 2 | klasik renkli logo | *"renkli gerek yok, dikkat çekiyor"* |
- * | 3 | dolu, nötr, T boşluk olarak kesilmiş | *"daha basit yok mu"* |
- * | 4 | **çizgi ikon, satırın kendi ailesinde** | — |
- *
- * Son istek iki yüzü AYIRDI: *"kişi seçme ekranında Teams ikonu gerçek ve
- * renkli çıksın, küçük ikonda minimal bir Teams ikonu olsun."* Satırdaki
- * ikon bir KISAYOL ve komşuları (kopyala · paylaş) Hugeicons çizgi ikonları;
- * kutu ise bir MARKA yüzeyi ve orada logonun kendisi tanınmayı taşıyor.
- */
 
-/**
- * Satırın minimal glifi — T'li kare + tek kişi, ÇİZGİ.
- *
- * ⚠️ **KOMŞULARIN ÇİZGİSİYLE AYNI** (`strokeWidth` 1.8, yuvarlak uç ve
- * köşe): kopyala ve paylaş Hugeicons 1.8 çizgiyle çiziliyor. Dolu bir
- * kütle o satırda en ağır öğe oluyordu; dört aday gerçek komşularıyla
- * yan yana çizildi, T + kişi silueti 16 px'te okunan en sade hâl — kişiyi
- * atmak (yalnız T'li kare) sıradan bir "T" ikonuna, kişiyi noktaya indirmek
- * de tanınmaz bir işarete dönüşüyordu.
- *
- * ⚠️ Düğmede 16 px: glif yatay-alçak, WhatsApp dairesi kutuyu dolduruyor;
- * aynı boyda bir kademe küçük okunuyordu.
- */
 export function TeamsGlyph({ className, strokeWidth = 1.8 }) {
   return (
     <svg
@@ -47,14 +19,6 @@ export function TeamsGlyph({ className, strokeWidth = 1.8 }) {
   )
 }
 
-/**
- * Gerçek, renkli logo — YALNIZ kişi seçme kutusunun başlığında.
- *
- * Klasik (2018) logonun üç tonu: kare `#4B53BC`, ön kişi `#7B83EB`, arka
- * kişi `#5059C9`, harf beyaz. Kendi mürekkebini taşıdığı için iki temada da
- * okunuyor. ⚠️ Satıra konmaz: orada tek renkli bir satırda tek mor öğe
- * olup dikkat çekiyordu (sahada reddedildi, 2. tur).
- */
 export function TeamsLogo({ className }) {
   return (
     <svg viewBox="0 0 24 24" aria-hidden="true" className={className}>

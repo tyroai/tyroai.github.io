@@ -24,7 +24,6 @@ export interface ViewProps {
 
 const rise = (i: number) => ({ ["--i" as string]: i });
 
-/** Veri bağlı değilken başlıkta: boş rakamlar "veri yok" diye değil "bağlanmadı" diye okunsun. */
 function Blank() {
   const { t } = useLocale();
   const live = useOverviewLive();
@@ -60,7 +59,6 @@ function TyroCard({ vm, m, onInsight, limit, i }: Pick<ViewProps, "vm" | "m" | "
   );
 }
 
-/** Widget: yuvarlak kartlı ızgara; üstte iki yarım kart, altında dikkat kartları. */
 export function WidgetView({ vm, m, onList, onVessel, onInsight }: ViewProps) {
   const firstName = vm.fullName?.split(" ")[0];
   const date = new Intl.DateTimeFormat(getDateNameLocale(), { weekday: "long", day: "numeric", month: "long", year: "numeric" }).format(vm.now);
@@ -104,7 +102,6 @@ export function WidgetView({ vm, m, onList, onVessel, onInsight }: ViewProps) {
   );
 }
 
-/** Keskin: ince çizgili, yoğun; üstte mesaj şeridi, solda grafik ve tablo, sağda sefer kartları. */
 export function SharpView({ vm, m, onList, onVessel, onInsight }: ViewProps) {
   const { t } = useLocale();
   const pct = usePct();
@@ -132,18 +129,30 @@ export function SharpView({ vm, m, onList, onVessel, onInsight }: ViewProps) {
               {budget ? (
                 <div>
                   <p>
-                    <b>{t("eo.band.msg", { pct: pct(budget.realized, budget.total) })}</b>{" "}
+                    <b>{budget.total > 0 ? t("eo.band.msg", { pct: pct(budget.realized, budget.total) }) : t("eo.band.noScale")}</b>{" "}
                     <span className="eo-muted">{t("eo.band.rest", { budget: m.usd(budget.total), forecast: m.usd(perf.estPL) })}</span>
                   </p>
-                  <div className="eo-track" role="img" aria-label={t("eo.bullet.aria", { pct: pct(budget.realized, budget.total) })}>
-                    <i style={{ width: w(budget.realized) }} />
-                    <u style={{ insetInlineStart: w(budget.ytd) }}>
-                      <span>{t("eo.bullet.ytd", { month: budget.lastMonth })} {m.usd(budget.ytd)}</span>
-                    </u>
-                  </div>
+                  {budget.total > 0 && (
+                    <div className="eo-track" role="img" aria-label={t("eo.bullet.aria", { pct: pct(budget.realized, budget.total) })}>
+                      <i style={{ width: w(budget.realized) }} />
+                      <u style={{ insetInlineStart: w(budget.ytd) }}>
+                        <span>{t("eo.bullet.ytd", { month: budget.lastMonth })} {m.usd(budget.ytd)}</span>
+                      </u>
+                    </div>
+                  )}
                 </div>
               ) : (
-                <p className="eo-muted" style={{ margin: 0 }}>{t("eo.band.noBudget")}</p>
+                <p className="eo-muted" style={{ margin: 0 }}>
+                  {m.pnlStatus === "blank"
+                    ? t("eo.blank")
+                    : m.pnlStatus === "loading"
+                    ? t("dash.pnl.loadingTitle")
+                    : m.pnlStatus === "error"
+                      ? t("dash.pnl.errorTitle")
+                      : m.pnlStatus === "ready" && m.points.length === 0
+                        ? t("dash.pnl.pendingYearTitle", { fy: vm.fyShortLabel })
+                        : t("eo.band.noBudget")}
+                </p>
               )}
             </div>
             <div className="eo-strip">

@@ -1,30 +1,33 @@
-import { useVesselSource, type VesselSourceMode } from "@/freight/data/vesselSource";
+import { useVesselSource, type VesselSource, type VesselSourceMode } from "@/freight/data/vesselSource";
 import { formatDate } from "@/freight/lib/format";
 import { useLocale } from "@/hooks/useLocale";
 import { cn } from "@/lib/utils";
 
 const MODES: VesselSourceMode[] = ["erp", "fabric"];
 
-/**
- * Sefer Takibi başlığında gemi planı kaynağı: ERP ↔ Power BI. Yalnız tam yöneticide çizilir
- * (`vesselSource.ts`). Durum (okunuyor · okunamadı · veri tarihi) düğmenin yanında YAZILIR —
- * dokunmatikte balon açılmıyor ve hangi kaynağa bakıldığı kararın kendisi.
- * `evo`: yeni tasarımın başlığı (görünüm seçicinin dili), `classic`: eski ekranın liste başlığı.
- */
-export function VesselSourceToggle({ variant }: { variant: "evo" | "classic" }) {
+export function VesselSourceToggle({
+  variant,
+  source,
+  prefix = "vessels.source",
+}: {
+  variant: "evo" | "classic";
+  source?: VesselSource;
+  prefix?: string;
+}) {
   const { t } = useLocale();
-  const src = useVesselSource();
+  const ctx = useVesselSource();
+  const src = source ?? ctx;
   if (!src.available) return null;
 
   const note =
     src.mode !== "fabric"
       ? null
       : src.status === "loading"
-        ? t("vessels.source.loading")
+        ? t(`${prefix}.loading`)
         : src.status === "error"
-          ? t("vessels.source.error")
+          ? t(`${prefix}.error`)
           : src.etlDate
-            ? t("vessels.source.asOf").replace("{date}", formatDate(src.etlDate))
+            ? t(`${prefix}.asOf`).replace("{date}", formatDate(src.etlDate))
             : null;
 
   const buttons = MODES.map((m) => (
@@ -42,7 +45,7 @@ export function VesselSourceToggle({ variant }: { variant: "evo" | "classic" }) 
           : undefined
       }
     >
-      {t(`vessels.source.${m}`)}
+      {t(`${prefix}.${m}`)}
     </button>
   ));
 
@@ -72,7 +75,7 @@ export function VesselSourceToggle({ variant }: { variant: "evo" | "classic" }) 
   if (variant === "evo") {
     return (
       <div className="evo-src">
-        <div className="evo-seg" role="group" aria-label={t("vessels.source.aria")} title={t("vessels.source.hint")}>
+        <div className="evo-seg" role="group" aria-label={t(`${prefix}.aria`)} title={t(`${prefix}.hint`)}>
           {buttons}
         </div>
         {status}
@@ -83,8 +86,8 @@ export function VesselSourceToggle({ variant }: { variant: "evo" | "classic" }) 
     <div className="flex shrink-0 flex-col items-end gap-0.5">
       <div
         role="group"
-        aria-label={t("vessels.source.aria")}
-        title={t("vessels.source.hint")}
+        aria-label={t(`${prefix}.aria`)}
+        title={t(`${prefix}.hint`)}
         className="inline-flex overflow-hidden rounded-md border border-border"
       >
         {buttons}

@@ -11,10 +11,6 @@ import {
   type Voyage,
 } from "./model";
 
-/**
- * Özet kartı (Fixed Costs'taki tempo şeridinin sefer karşılığı), TYRO notu ve zaman nehri penceresi.
- * Hepsi görünen sefer kümesinden türer; süzgeç değişince kart da değişir.
- */
 
 export interface StagePart {
   n: number;
@@ -25,16 +21,11 @@ export interface FleetSummary {
   count: number;
   tons: number;
   parts: Record<Stage, StagePart>;
-  /** Limanda ve denizdeki tonaj. */
   afloatTons: number;
-  /** Plana göre bugüne kadar yüklenmiş olması gereken payı (BL tarihi geçenler), 0-100. */
   duePct: number;
-  /** Bir hafta içinde varacaklar, ETA sırasıyla. */
   week: Voyage[];
-  /** İki hafta içinde varacakların sayısı. */
   soon: number;
   attention: Ranked[];
-  /** İzlenen seferlerin toplamı; hiç izlenen yoksa null ("bilmiyoruz", sıfır değil). */
   exposure: { totalUsd: number; payUsd: number; demUsd: number } | null;
   estPl: number;
   positive: number;
@@ -80,17 +71,12 @@ export function fleetSummary(ranked: readonly Ranked[], today: string): FleetSum
   };
 }
 
-/* ─────────── TYRO notu ─────────── */
 
 export type NotePart =
   | { kind: "attention"; lead: Ranked; also: Ranked[] }
   | { kind: "calm"; next: Voyage | null }
   | { kind: "empty" };
 
-/**
- * Kural, dil modeli değil: dikkat isteyen sefer varsa en yükseği ve sıradaki iki sefer; yoksa
- * sıradaki varış. Aynı veri aynı notu üretir.
- */
 export function watchNote(ranked: readonly Ranked[], today: string): NotePart {
   if (!ranked.length) return { kind: "empty" };
   const hot = ranked.filter((r) => r.score >= ATTENTION_SCORE);
@@ -105,12 +91,10 @@ export function watchNote(ranked: readonly Ranked[], today: string): NotePart {
   return { kind: "calm", next: next ?? null };
 }
 
-/** Brifing: en riskli üç sefer ve her birinin ilk iki nedeni. */
 export function brief(ranked: readonly Ranked[]): { v: Voyage; reasons: Reason[] }[] {
   return ranked.slice(0, 3).map((r) => ({ v: r.v, reasons: r.reasons.slice(0, 2) }));
 }
 
-/* ─────────── Zaman ─────────── */
 
 export interface Window {
   from: string;
@@ -119,7 +103,6 @@ export interface Window {
   months: string[];
 }
 
-/** Ayın ilk günleri, pencerenin içindekiler. */
 function monthsIn(from: string, to: string): string[] {
   const out: string[] = [];
   let y = Number(from.slice(0, 4));
@@ -141,10 +124,6 @@ function windowOf(from: string, to: string): Window {
   return { from, to, span: Math.max(1, daysBetween(from, to)), months: monthsIn(from, to) };
 }
 
-/**
- * Zaman nehrinin penceresi: en erken yükleme ile en geç varış arası, bugün her zaman içinde.
- * Çok eski ya da çok uzak bir tarih şeridi ezmesin diye bugünden en çok 180 gün geri, 120 gün ileri.
- */
 export function riverWindow(voyages: readonly Voyage[], today: string): Window {
   const starts = voyages.map((v) => v.dates[0] ?? v.dates[3] ?? v.eta).filter((d): d is string => !!d);
   const ends = voyages.map((v) => v.eta).filter((d): d is string => !!d);
@@ -157,7 +136,6 @@ export function riverWindow(voyages: readonly Voyage[], today: string): Window {
   return windowOf(from, to);
 }
 
-/** Harita sahnesinin zaman çubuğu: bugünden bir ay geri, son varıştan bir hafta ileri (en çok 90 gün). */
 export function scrubWindow(voyages: readonly Voyage[], today: string): Window {
   const ends = voyages.map((v) => v.eta).filter((d): d is string => !!d && d >= today);
   const max = ends.length ? ends.reduce((a, b) => (a > b ? a : b)) : addDays(today, 30);
@@ -165,12 +143,10 @@ export function scrubWindow(voyages: readonly Voyage[], today: string): Window {
   return windowOf(addDays(today, -30), addDays(max > hi ? hi : max, 7));
 }
 
-/** Pencerede bir tarihin yeri, 0-100. */
 export function posIn(w: Window, iso: string): number {
   return Math.max(0, Math.min(100, (daysBetween(w.from, iso) / w.span) * 100));
 }
 
-/** Zaman nehrinde bir seferin şeridi: yükleme, deniz ve ETA'dan sonra bekleme. */
 export function lane(v: Voyage, w: Window, today: string) {
   const start = v.dates[0] ?? v.dates[2];
   const bl = v.dates[4] ?? v.dates[3];

@@ -1,18 +1,16 @@
 import * as React from "react";
 import { getDateNameLocale } from "@/lib/numberLocale";
 import { dayY, useVoyageName } from "./fmt";
+import { rowMenuProps, useOpenVoyageMenu } from "./menu";
 import type { Ranked } from "./model";
 import { Shape } from "./parts";
 import { useEvoLocale } from "./strings";
 import { lane, posIn, riverWindow } from "./fleet";
 
-/**
- * Zaman çizelgesi: her sefer bir şerit (yükleme, deniz, ETA'dan sonra bekleme), ETA bir eşkenar
- * dörtgen, bugün dikey çizgi. Sıra izleme listesininkiyle aynı; şeride basmak seferi seçer.
- */
 export function River({ list, selected, onPick, today }: { list: readonly Ranked[]; selected: string | null; onPick: (no: string) => void; today: string }) {
   const { t } = useEvoLocale();
   const voyageName = useVoyageName();
+  const openMenu = useOpenVoyageMenu();
   const voyages = React.useMemo(() => list.map((r) => r.v), [list]);
   const w = React.useMemo(() => riverWindow(voyages, today), [voyages, today]);
   const month = React.useMemo(() => new Intl.DateTimeFormat(getDateNameLocale(), { month: "short" }), []);
@@ -45,11 +43,12 @@ export function River({ list, selected, onPick, today }: { list: readonly Ranked
           {list.map((r) => {
             const l = lane(r.v, w, today);
             const name = voyageName(r.v);
+            const menu = rowMenuProps(openMenu, r.v.project);
             return (
               <React.Fragment key={r.v.no}>
-                <div className="lab">
+                <div className="lab" onContextMenu={menu.onContextMenu}>
                   <Shape stage={r.v.stage} />
-                  <span title={[name, r.v.segment].filter(Boolean).join(" · ")}>{name}</span>
+                  <span title={[name, r.v.no, r.v.segment].filter(Boolean).join(" · ")}>{name}</span>
                   <small className="num">{r.score}</small>
                 </div>
                 <button
@@ -58,6 +57,7 @@ export function River({ list, selected, onPick, today }: { list: readonly Ranked
                   aria-current={r.v.no === selected}
                   aria-label={t("evo.river.lane", { vessel: name, from: r.v.from, to: r.v.to, date: dayY(r.v.eta) })}
                   onClick={() => onPick(r.v.no)}
+                  {...menu}
                 >
                   {l.parts.map((p, i) => (
                     <span key={i} className="seg" data-k={p.kind} style={{ left: `${p.left}%`, width: `${p.width}%` }} />

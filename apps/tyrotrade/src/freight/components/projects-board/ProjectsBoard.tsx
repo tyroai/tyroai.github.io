@@ -1,8 +1,6 @@
 import * as React from "react";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { HugeiconsIcon } from "@hugeicons/react";
-import ArrowExpand01Icon from "@hugeicons/core-free-icons/ArrowExpand01Icon";
-import ArrowShrink01Icon from "@hugeicons/core-free-icons/ArrowShrink01Icon";
 import Cancel01Icon from "@hugeicons/core-free-icons/Cancel01Icon";
 import Search01Icon from "@hugeicons/core-free-icons/Search01Icon";
 import { AdvancedFilter } from "@/freight/components/filters/AdvancedFilter";
@@ -19,7 +17,6 @@ import "@/nonagro/vessels/evo.css";
 import "./pjs.css";
 import {
   currentMonth,
-  groupBySegment,
   lensTest,
   navOrder,
   PAGE_SIZES,
@@ -27,31 +24,33 @@ import {
   pageRange,
   paginate,
   plannedProjects,
+  segmentOf,
   segmentTest,
   stripParts,
   summarize,
   type Lens,
   type Row,
 } from "./model";
+import { CardHead } from "./CardHead";
 import { GroupedTable } from "./GroupedTable";
 import { Pager } from "./Pager";
 import { ProjectSheet } from "./ProjectSheet";
 import { PjsNote, PjsSummary } from "./SummaryCard";
 import { usePjsLocale } from "./strings";
 import { segmentName, toneOf } from "./tone";
+import { useBoardView } from "./useBoardView";
+import { buildGroups } from "./view";
 
 export interface ProjectsBoardProps {
   datasets: TabItem[];
   dataset: string;
   onDataset: (key: string) => void;
-  /** Alt projeler ve Bütçe kümelerinin gövdesi (eski ekranınkiyle aynı panel). */
   otherView: React.ReactNode;
   search: string;
   onSearch: (v: string) => void;
   filter: { projects: Project[]; filters: ProjectFilterState; onChange: (f: ProjectFilterState) => void };
   excelSheets: () => ExcelSheetSpec[];
   refreshSteps: Array<{ label: string; refetch: () => Promise<void> }>;
-  /** Süzgeç, arama ve sıralama uygulanmış ham proje satırları. */
   rows: Row[];
   total: number;
   fetchedAt: string | null;
@@ -68,16 +67,9 @@ export interface ProjectsBoardProps {
   subCount: number;
 }
 
-/**
- * Projeler, yeni tasarım (Energy dili): başlık, özet kartı, proje notu, araç satırı, segmente göre
- * gruplu tablo ve sağdan açılan çekmece. Veri, süzgeç ve alt sekmelerin kaynağı eski ekranla aynı
- * (`DataManagementPage`); burada yalnız çizim ve mercek durumu var. Bkz. docs/features/freight.md.
- */
 export function ProjectsBoard(p: ProjectsBoardProps) {
   const { t, locale } = usePjsLocale();
   const phone = useMediaQuery("(max-width: 639.98px)");
-  // Excel ve Yenile telefonda arama satırında, filtrenin yanında: başlıkta kendi satırlarına düşüp
-  // boşa yer kaplıyorlardı. Geniş ekranda başlıkta kalır.
   const dataActions = (
     <>
       <ExcelExportButton variant="quiet" sheets={p.excelSheets} />
@@ -89,6 +81,7 @@ export function ProjectsBoard(p: ProjectsBoardProps) {
   const [collapsed, setCollapsed] = React.useState<ReadonlySet<string>>(() => new Set());
   const [page, setPage] = React.useState(0);
   const [size, setSize] = React.useState<number>(PAGE_SIZES[0]);
+  const view = useBoardView();
 
   const ctx = React.useMemo(() => ({ month: currentMonth(), planned: plannedProjects(p.shipRows) }), [p.shipRows]);
   const summary = React.useMemo(() => summarize(p.rows, ctx), [p.rows, ctx]);
@@ -99,13 +92,13 @@ export function ProjectsBoard(p: ProjectsBoardProps) {
     const byLens = lens ? lensTest(lens, ctx) : null;
     return p.rows.filter((r) => (!bySeg || bySeg(r)) && (!byLens || byLens(r)));
   }, [p.rows, seg, strip, lens, ctx]);
-  const groups = React.useMemo(() => groupBySegment(shown), [shown]);
+  const groups = React.useMemo(() => buildGroups(shown, view.grouped, p.sort), [shown, view.grouped, p.sort]);
+  const shownSegments = React.useMemo(() => new Set(shown.map(segmentOf)).size, [shown]);
   const allClosed = groups.length > 0 && groups.every((g) => collapsed.has(g.key));
   const pages = React.useMemo(() => paginate(groups, collapsed, size), [groups, collapsed, size]);
   const order = React.useMemo(() => navOrder(groups, collapsed), [groups, collapsed]);
   const pageIdx = Math.min(page, pages.length - 1);
   const [from, to] = pageRange(pages, pageIdx);
-  // Süzgeç değişince gruplar açılır (kapalı grup bulunan projeyi saklamasın) ve ilk sayfaya dönülür.
   const reopen = () => {
     setCollapsed(new Set());
     setPage(0);
@@ -250,30 +243,27 @@ export function ProjectsBoard(p: ProjectsBoardProps) {
         <section className="evo-card pjs-card" aria-label={t("nav.data")}>
           {shown.length > 0 ? (
             <>
-              <div className="pjs-cardhead">
-                <span>{t("pjs.cardCount", { shown: shown.length, total: p.total, k: groups.length })}</span>
-                <span className="keys">
-                  {t("pjs.keys")} <kbd className="pjs-kbd">↑</kbd>
-                  <kbd className="pjs-kbd">↓</kbd>
-                </span>
-                {/* Telefonda yalnız ikon: sayı ve düğme tek satıra sığsın; adı düğmenin adında. */}
-                <button
-                  type="button"
-                  className="evo-btn"
-                  data-icon={phone ? "" : undefined}
-                  aria-label={phone ? t(allClosed ? "pjs.expandAll" : "pjs.collapseAll") : undefined}
-                  title={phone ? t(allClosed ? "pjs.expandAll" : "pjs.collapseAll") : undefined}
-                  onClick={() => {
-                    setCollapsed(allClosed ? new Set() : new Set(groups.map((g) => g.key)));
-                    setPage(0);
-                  }}
-                >
-                  <HugeiconsIcon icon={allClosed ? ArrowExpand01Icon : ArrowShrink01Icon} size={phone ? 16 : 14} strokeWidth={1.8} />
-                  {!phone && t(allClosed ? "pjs.expandAll" : "pjs.collapseAll")}
-                </button>
-              </div>
+              <CardHead
+                count={t("pjs.cardCount", { shown: shown.length, total: p.total, k: shownSegments })}
+                phone={phone}
+                grouped={view.grouped}
+                onGrouped={(on) => {
+                  reopen();
+                  view.setGrouped(on);
+                }}
+                allClosed={allClosed}
+                onCollapseAll={() => {
+                  setCollapsed(allClosed ? new Set() : new Set(groups.map((g) => g.key)));
+                  setPage(0);
+                }}
+                customOrder={view.custom}
+                onResetOrder={view.reset}
+              />
               <GroupedTable
                 page={pages[pageIdx] ?? []}
+                columns={view.columns}
+                flat={!view.grouped}
+                onMove={view.move}
                 order={order}
                 tones={tones}
                 collapsed={collapsed}

@@ -1,11 +1,5 @@
 import { Card } from "./Card"
 
-/**
- * Toplam kartı (Trackline "Overall Tasks"): büyük toplam + parçalara bölünmüş çubuk + her parçanın
- * satırı. `segments`: [{ key, label, value, text }] — `value` oran için sayı, `text` biçimli gösterim.
- * Renk tek başına taşımaz: her parçanın adı, değeri ve payı satırında yazılır; çubuk süstür
- * (ekran okuyucudan gizli), bilgiyi satırlar taşır.
- */
 export function Overall({ title, subtitle, total, unit, segments, footer }) {
   const parts = segments.filter((s) => Number.isFinite(s.value) && s.value >= 0)
   const sum = parts.reduce((acc, s) => acc + s.value, 0)

@@ -17,10 +17,6 @@ import { useAnimatedIcon } from "@/hooks/useAnimatedIcon"
 
 const GROUP_LABEL = "text-[0.625rem] font-medium uppercase tracking-[0.14em] text-muted-foreground"
 
-/**
- * One nav row — its own component because `useAnimatedIcon` is a hook and hooks
- * cannot be called from `items.map`.
- */
 function NavItemRow({ item, active, unreadAnswers, onSelect, t }) {
   const { icon, hoverProps } = useAnimatedIcon(item)
 
@@ -34,9 +30,6 @@ function NavItemRow({ item, active, unreadAnswers, onSelect, t }) {
       )}
       <SidebarMenuButton
         isActive={active}
-        // External items override the tooltip to mention "opens
-        // in a new tab" — the collapsed-rail tooltip is the only
-        // affordance icon-only users see.
         tooltip={t(item.tooltipKey ?? item.labelKey)}
         disabled={!!item.comingSoon}
         onClick={() => onSelect(item)}
@@ -46,19 +39,13 @@ function NavItemRow({ item, active, unreadAnswers, onSelect, t }) {
         )}
       >
         {icon}
-        {/* Label has explicit collapsed-hide because shadcn's
-            sidebar relies on `[&>span:last-child]:hidden` to
-            clear the label on the icon-only rail. By adding a
-            trailing external-link icon span AFTER the label
-            (for item.isExternal), the label is no longer the
-            last child and that rule misses it — so we hide it
-            explicitly here. */}
+        {
+}
         <span className="flex-1 group-data-[collapsible=icon]:hidden">
           {t(item.labelKey)}
         </span>
-        {/* Unread answers. Count on the expanded rail; on the
-            icon-only rail the label is gone, so it collapses to
-            a dot pinned to the icon's corner. */}
+        {
+}
         {item.id === "chat" && unreadAnswers > 0 && (
           <>
             <span className="ml-auto inline-flex h-[1.125rem] min-w-[1.125rem] items-center justify-center rounded-full bg-brand px-1 text-[0.625rem] font-bold tabular-nums text-white group-data-[collapsible=icon]:hidden">
@@ -82,19 +69,8 @@ function NavItemRow({ item, active, unreadAnswers, onSelect, t }) {
   )
 }
 
-/**
- * One labelled nav group.
- *
- * `labelKey` is a prop rather than a constant because the sidebar renders
- * this component more than once — the platform surfaces and the trade
- * operations pages are separate groups. `onQuickAction` is only passed to the
- * first instance, which is what puts the "new chat" button above it.
- */
 export function NavMain({ items, activeId, onSelect, onQuickAction, labelKey = "nav.workspace" }) {
   const { t } = useLocale()
-  // Answers that landed while the user was on another page / tab. Read
-  // straight from the store rather than threaded down through
-  // DashboardLayout → Sidebar, since only this one row cares.
   const unreadAnswers = useSyncExternalStore(subscribeUnread, getUnreadCount, () => 0)
   return (
     <>

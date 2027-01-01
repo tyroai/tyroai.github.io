@@ -1,10 +1,5 @@
-/** Modül sayfalarındaki "toplam" ve "pay" kartlarının metinleri (Overall · Breakdown). */
 export const insight = {
   tr: {
-    "cbot.insight.label": "İçgörü",
-    "cbot.insight.auto": "Veriden otomatik üretilir",
-    "cbot.insight.source": "Kaynak: {source} · {date}",
-    "cbot.insight.sourceNoDate": "Kaynak: {source}",
     "cbot.insight.sales.title": "Satışların ne kadarı sevk edildi?",
     "cbot.insight.sales.subtitle": "{my} pazarlama yılı · {week}. hafta",
     "cbot.insight.sales.shipped": "Sevk edildi (birikmiş ihracat)",
@@ -16,16 +11,13 @@ export const insight = {
     "cbot.insight.wasde.exports": "İhraç edilen",
     "cbot.insight.wasde.ending": "Sezon sonunda stokta kalan",
     "cbot.insight.wasde.note": "Toplam arz = yurt içinde kullanılan + ihraç edilen + sezon sonunda stokta kalan.",
+    "cbot.insight.wasde.noteWorld": "Dünya arzı = başlangıç stoku + üretim = kullanılan + sezon sonunda stokta kalan. Ülkeler arası ticaret yeni arz yaratmaz; ihracat eklenmez.",
     "cbot.insight.cot.title": "Kim ne kadar pozisyon taşıyor?",
     "cbot.insight.cot.subtitle": "Katılımcı grubuna göre net pozisyon · {date}",
     "cbot.insight.cot.long": "Net alıcı — {long} alım · {short} satım",
     "cbot.insight.cot.short": "Net satıcı — {long} alım · {short} satım",
   },
   en: {
-    "cbot.insight.label": "Insight",
-    "cbot.insight.auto": "Generated automatically from the data",
-    "cbot.insight.source": "Source: {source} · {date}",
-    "cbot.insight.sourceNoDate": "Source: {source}",
     "cbot.insight.sales.title": "How much of the sold volume has shipped?",
     "cbot.insight.sales.subtitle": "Marketing year {my} · week {week}",
     "cbot.insight.sales.shipped": "Shipped (accumulated exports)",
@@ -37,6 +29,7 @@ export const insight = {
     "cbot.insight.wasde.exports": "Exported",
     "cbot.insight.wasde.ending": "Left in stock at season end",
     "cbot.insight.wasde.note": "Total supply = used at home + exported + left in stock at the end of the season.",
+    "cbot.insight.wasde.noteWorld": "World supply = beginning stocks + production = use + ending stocks. Trade between countries creates no new supply, so exports are not added.",
     "cbot.insight.cot.title": "Who holds what?",
     "cbot.insight.cot.subtitle": "Net position by trader group · {date}",
     "cbot.insight.cot.long": "Net buyer — {long} long · {short} short",

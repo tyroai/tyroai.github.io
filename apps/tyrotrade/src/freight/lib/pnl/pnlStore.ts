@@ -14,19 +14,9 @@ import {
 } from "@/freight/lib/pnl/pnlRows";
 import type { PnlStatement } from "@/freight/data/pnlStatements";
 
-/**
- * K&Z verisinin ekrandaki TEK kaynağı: Dataverse'teki (tyro) iki tablo, giriş yapmış kullanıcının
- * belirteciyle. Pakete rakam girmez; giriş yapmayan hiçbir şey göremez.
- *
- * Sayfa oturumu boyunca bir kez okunur (iki tablo, bugün ~1.500 satır) ve bellekte tutulur;
- * içe aktarma bittiğinde `reloadPnlData()` herkesi tazeler. "Okunamadı" bir durumdur, "veri yok"
- * değil — kartlar ikisini ayrı cümleyle söyler.
- */
 
 export interface PnlView extends PnlData {
-  /** Mali yıl başına en yeni sunum (Kompakt sekmesi). */
   statements: Record<string, PnlStatement>;
-  /** Sunumu olan aylar, en yeniden eskiye (Sunum düğmesi). */
   index: { fy: string; monthKey: string }[];
 }
 
@@ -37,7 +27,6 @@ export type PnlState =
 
 const API_PATH = "/api/data/v9.2";
 
-/** Bütün sayfalar; `@odata.nextLink` tam adres döner, API kökü kesilip yeniden istenir. */
 export async function readAll<T>(set: string, columns: readonly string[]): Promise<T[]> {
   const out: T[] = [];
   let path: string | null = `/${set}?$select=${columns.join(",")}`;
@@ -86,7 +75,6 @@ function load(): Promise<void> {
   return inflight;
 }
 
-/** İçe aktarmadan sonra: ekrandaki her kart yeni rakamı okusun. Eski veri o arada ekranda kalır. */
 export function reloadPnlData(): Promise<void> {
   return load();
 }
@@ -97,7 +85,6 @@ function subscribe(cb: () => void) {
   return () => listeners.delete(cb);
 }
 
-/** K&Z verisi; ilk çağıran okumayı başlatır, sonrakiler aynı sonucu paylaşır. */
 export function usePnlData(): PnlState {
   return React.useSyncExternalStore(subscribe, () => state, () => state);
 }

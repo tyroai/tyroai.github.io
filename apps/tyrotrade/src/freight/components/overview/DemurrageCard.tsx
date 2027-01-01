@@ -23,43 +23,6 @@ import { LockedCard } from "@/freight/components/overview/LockedCard";
 type DemurrageTab = "demurrage" | "detention";
 const TABS: readonly DemurrageTab[] = ["demurrage", "detention"];
 
-/**
- * "Gemi Demurajları" — seferlerin gerçekleşen demuraj gideri, en yükseğinden
- * başlayarak. Kardeşi "Ödeme Bekleyen Gemiler" ile AYNI dar kolonda alt alta
- * durur ve onun görsel dilini BİREBİR kullanır: aynı başlık (`OverviewCardHeader`),
- * aynı manşet düzeni, aynı satır yüksekliği, aynı kaydırma ipucu. İkinci bir
- * kart dili icat etmek, yan yana duran iki kartı birbirine yabancılaştırırdı.
- *
- * Veri `useVesselDemurrage`ten gelir; hangi satırın demuraj sayıldığı ve
- * yansıtmaların neden elendiği `lib/dataverse/demurrage.ts`te ölçümleriyle
- * yazılı.
- *
- * ⚠️ **KART YALNIZCA GİDERİ KONUŞUR.** Demuraj geliri ve despatch (erken
- * tahliye alacağı) veri katmanında bilinçli olarak dışarıda; burada da
- * gösterilmez. Karşılaştırmalı bir "net demuraj" kartı istenirse o AYRI bir
- * karardır — gideri alacakla toplamak bu kartın cevabını bozardı.
- *
- * ⚠️ **KART SAYFANIN DÖNEM FİLTRESİNİ İZLER** (2026-09-16, sahada
- * bildirildi: *"tüm dönemlerin demurajı geliyor gibi"*). Satırlar
- * `useVesselDemurrage`e geçilen görünür proje kümesiyle süzülür ve dönem
- * etiketi altyazıda yazılır — kardeşi "Ödeme Bekleyen Gemiler" filtreden
- * BAĞIMSIZ, çünkü o bir açık-ödeme uyarısı, bu ise bir dönem raporu.
- *
- * ⚠️ **ÜÇ BOŞ DURUM AYRI YAZILIR** ve hiçbiri ötekinin yerine geçmez:
- * "hesaplanıyor" (ilk hesap sürüyor), "hesaplanamadı" (sorgu düştü) ve
- * "demuraj yok" (hesap tamam, sonuç boş). Birini ötekinin yerine
- * göstermek — özellikle hatayı "demuraj yok" diye çizmek — bu depoda
- * defalarca yazılmış "soramadık ≠ veri yok" kuralının ihlali olurdu.
- *
- * ⚠️ **İKİ SEKME: DEMURAJ · DETENTION** (2026-09-29, istek üzerine).
- * Detention iki kaynaktan gelir (`useVesselDetention`): FATURALANMIŞ kısım
- * gider fişlerinden, faturasız kısım gemi planının demuraj notlarından.
- * İkinci bir kart açılmadı: iki sekme AYNI satır düzenini, aynı manşeti ve
- * aynı dönemi paylaşıyor, değişen yalnız kaynak. Varsayılan DEMURAJ ve seçim
- * kalıcı değil — bir KONUMdur (Sabit Giderler'in sekme kararının aynısı).
- * Tazeleme düğmesi iki sekmede de var ve AKTİF sekmenin hesabını yeniler
- * (2026-10-21'e kadar yalnız demurajdaydı — detention o gün ağa çıktı).
- */
 function DemurrageCardInner({
   demurrage,
   detention,
@@ -69,14 +32,6 @@ function DemurrageCardInner({
 }: {
   demurrage: VesselDemurrage;
   detention: VesselDetention;
-  /**
-   * Üst filtrenin dönem etiketi ("26-27 mali yılı" / "Tüm zamanlar").
-   *
-   * ⚠️ **ZORUNLU DEĞİL AMA YAZILMALI.** Kart 2026-09-16'dan beri sayfanın
-   * dönem filtresini izliyor; yazmazsak ekrandaki manşet rakamın hangi
-   * dönemi anlattığı hiçbir yerde okunmuyor ve "tüm zamanlar" sanılıyor —
-   * P&L kartında "tüm segmentler" altyazısının var olma sebebiyle aynı.
-   */
   scopeLabel?: string;
   open: boolean;
   onToggle: () => void;
@@ -92,19 +47,12 @@ function DemurrageCardInner({
   );
 
   const hasRows = view.count > 0;
-  // Aktif sekmenin AĞ hesabı. Detention'da yalnız faturalı kısım ağa çıkıyor;
-  // notlar aynadan geliyor ve onların tek bekleme hâli aynanın hiç inmemiş
-  // olması.
   const fetching = isDetention ? detention.billedFetching : demurrage.isFetching;
   const fetchError = isDetention ? detention.billedError : demurrage.error;
   const fetchedAt = isDetention
     ? detention.billedFetchedAt
     : demurrage.fetchedAt;
   const refresh = isDetention ? detention.refresh : demurrage.refresh;
-  // Hesap sürerken ELDEKİ satırlar çizilmeye devam eder — tazeleme sırasında
-  // kartı boşaltmak, duran bir rakamı sebepsizce kaybettirirdi.
-  // Detention'da ilk hesap henüz BAŞLAMAMIŞKEN de (zamanlayıcı bir tik
-  // sonra koşuyor) "hesaplanıyor" denir — o tikte boş bir liste çizilmesin.
   const showComputing =
     (fetching && !hasRows) ||
     (isDetention &&
@@ -113,13 +61,9 @@ function DemurrageCardInner({
   const showError = !fetching && !hasRows && fetchError != null;
   const showEmpty =
     !fetching && !hasRows && fetchError == null && fetchedAt != null;
-  // ⚠️ Detention'da notlar faturalardan ÖNCE gelebilir: satırlar varken
-  // faturalı kısım henüz yoksa toplam EKSİKtir ve bunu söylemek zorundayız
-  // ("soramadık ≠ yok").
   const billedMissing =
     isDetention && hasRows && detention.billedFetchedAt == null;
 
-  // Sekmeler arası ok tuşu — roving tabindex (FixedCostsTabs'ın deseni).
   const focusTab = (next: DemurrageTab) => {
     setTab(next);
     requestAnimationFrame(() => {
@@ -160,11 +104,6 @@ function DemurrageCardInner({
         open={open}
         onToggle={onToggle}
         action={
-          /* Tazeleme — hesap pahalı (ölçüldü: ~150 sn) ve 6 saat taze
-             sayılıyor, yani kullanıcının elinde bir düğme OLMAK ZORUNDA.
-             AKTİF sekmenin hesabını yeniler. Hesap sürerken dönen glif,
-             düğme de kilitli. Başlık düğmesinin KARDEŞİ — içine konsa iç
-             içe düğme olurdu. */
           <button
             type="button"
             onClick={refresh}
@@ -199,8 +138,6 @@ function DemurrageCardInner({
             value={tab}
             onChange={(v) => setTab(v as DemurrageTab)}
             className="grid w-full grid-cols-2"
-            // ⚠️ Kaba işaretçide 36px — Segmented'in h-6'sı (24px) dokunma
-            // hedefi altı; sınıf LİTERAL yazılır (CLAUDE.md).
             itemClassName="min-w-0 truncate [@media(pointer:coarse)]:min-h-9"
             itemProps={(value, active) => ({
               role: "tab",
@@ -224,12 +161,8 @@ function DemurrageCardInner({
         </div>
       ) : (
         <>
-          {/* Manşet — kardeş kartla aynı düzen: solda toplam, sağda sefer
-              sayısı. Renk YOK: her satır aynı derecede "demuraj" ve
-              boyamak kartı yalancı bir alarm panosuna çevirirdi.
-              Sefer sütunu kartın kenarına değil, alttaki satırların
-              TUTARLARININ hizasına oturur (2026-09-28, sahada): kaydırıcı
-              pr-5 + satır px-2 + ok + gap = 50px. */}
+          {
+}
           <div className="ml-4 mr-[3.125rem] flex items-end justify-between gap-3 pb-3">
             <div className="min-w-0">
               <div className="text-[0.5625rem] font-semibold uppercase tracking-[0.08em] text-muted-foreground/70">
@@ -279,10 +212,8 @@ function DemurrageCardInner({
                 >
                   <div className="min-w-0 flex-1">
                     <div className="truncate text-[0.78125rem] font-medium text-foreground/90">
-                      {/* Gemi adı yoksa "—" (kartın girilmemiş tutar
-                          çizgisinin aynısı); ekran okuyucu "Gemi adı yok"
-                          duyar. Proje numarası zaten altta (kural
-                          `lib/vesselLabel.ts`). */}
+                      {
+}
                       {r.label || (
                         <span className="font-normal text-muted-foreground">
                           <span aria-hidden>—</span>
@@ -303,14 +234,8 @@ function DemurrageCardInner({
                     >
                       {formatCompactCurrency(r.totalUsd, "USD")}
                     </span>
-                    {/* En yeni demuraj hareketinin tarihi — kaç satırdan
-                        toplandığı değil. Okuyanın sorusu "bu ne zaman
-                        oldu"; satır sayısı bir iç ayrıntı.
-                        ⚠️ DETENTION'DA TARİH YOK (2026-09-29, istek
-                        üzerine): orada bir fiş tarihi yok, elde olan
-                        limandaki olayın tarihi (tahliye/yükleme bitişi) ve
-                        satırda "detention'ın tarihi" diye okunuyordu. O
-                        tarih yalnız dönem süzgecinin temeli olarak kalır. */}
+                    {
+}
                     {!isDetention &&
                       !((r.estimatedUsd ?? 0) >= 1) &&
                       r.latestDate && (
@@ -318,13 +243,8 @@ function DemurrageCardInner({
                           {formatDocDate(r.latestDate)}
                         </span>
                       )}
-                    {/* Detention'da tarihin yerinde FATURALI kısım
-                        (2026-10-21): satır not + fatura toplamı ve okuyanın
-                        sorusu "ne kadarı kesildi". Tamamı faturalıysa tek
-                        kelime, kısmen ise faturalı tutar — kalanı nottan.
-                        Demurajda da AYNISI: satırda gemi planı
-                        notundan tahmini tutar varsa tarihin yerinde faturalı
-                        kısım yazar; tamamı faturalıysa tarih kalır. */}
+                    {
+}
                     {(() => {
                       const billed = isDetention
                         ? "billedUsd" in r
@@ -364,7 +284,6 @@ function DemurrageCardInner({
   );
 }
 
-/** E.M Bakış kart kapısı (`tyro_emcards`): kişiye kapalıysa kartın yerine kilitli kutu. */
 export function DemurrageCard(props: ComponentProps<typeof DemurrageCardInner>) {
   return useEmCard("demurrage") ? <DemurrageCardInner {...props} /> : <LockedCard titleKey="dash.locked.demurrage" />;
 }

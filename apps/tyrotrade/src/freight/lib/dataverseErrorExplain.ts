@@ -1,32 +1,6 @@
 import { FREIGHT_DATAVERSE_URL, msalInstance } from "@/lib/msal";
 import { missingPrivilege, missingPrivilegeTable } from "@/freight/lib/dataverseErrorKind";
 
-/**
- * Bir Dataverse/F&O hatasını KULLANICININ okuyacağı iki cümleye çevirir:
- * ne oldu · ne yapmalı (2026-10-16, sahada: Neslihan Yapıcı Projeler'i
- * yenilerken *"400 — You do not have permission to execute
- * ETGTRYProjectTableEntity retrieveMultiple…"* gördü ve ne yapacağını
- * bilemedi).
- *
- * ⚠️ BEŞ AYRI KAPI, BEŞ AYRI ÇÖZÜM. Hepsi "yetki yok" gibi görünür ama
- * yetkiyi veren yer farklı ve yanlış yere verilen yetki sorunu çözmez
- * (sahada bir kez Dataverse rolü verildi, hata F&O'daydı):
- *
- * | tür | kim reddetti | çözüm nerede |
- * |---|---|---|
- * | `fo-permission` | F&O, entity yetkisi | F&O güvenlik rolü |
- * | `fo-company` | F&O, şirket erişimi | F&O rol atamasının şirketleri |
- * | `dv-no-role` | Dataverse, ortamda HİÇ rol yok | ortamda rol atama |
- * | `dv-permission` | Dataverse, tablo yetkisi | ortamdaki rolün tablo yetkisi |
- * | `dv-not-member` | Dataverse, kullanıcı ortamda yok/kapalı | ortama kullanıcı ekleme |
- *
- * ⚠️ HAM MESAJ SİLİNMEZ — yönetici için tek teşhis kaynağı odur; ekranda
- * "Teknik ayrıntı"nın altında ve kopyalanan raporda durur.
- *
- * ⚠️ `fo-company` SAHADA HENÜZ GÖRÜLMEDİ. F&O şirket erişimi olmayan
- * kullanıcıya çoğu zaman hata DÖNMEZ, satırları sessizce süzer; yalnız
- * mesaj bir şirket kodunu açıkça adlandırırsa bu dal seçilir.
- */
 export type ExplainedKind =
   | "fo-permission"
   | "fo-company"
@@ -37,21 +11,16 @@ export type ExplainedKind =
 
 export interface ExplainedError {
   kind: ExplainedKind;
-  /** Ortamın kısa adı (`operations-tyro`, `tyro`). */
   env: string;
   envUrl: string;
-  /** F&O entity adı (`ETGTRYProjectTableEntity`). */
   entity: string | null;
-  /** F&O işlemi (`retrieveMultiple`). */
   operation: string | null;
   company: string | null;
-  /** Dataverse tablo adı (`mserp_…`). */
   table: string | null;
   privilege: string | null;
   raw: string;
 }
 
-/** `https://demo-hr.crm4.dynamics.com` → `operations-tyro`. */
 export function envLabel(url: string): string {
   try {
     return new URL(url).hostname.split(".")[0] || url;
@@ -88,14 +57,9 @@ export function explainDataverseError(
 
   if (NOT_MEMBER.test(raw)) return { ...base, kind: "dv-not-member" };
 
-  // Dataverse'ün kendi reddi ÖNCE: cümlesi `prv…` yetki adını taşır ve
-  // F&O cümlesiyle karışmaz. (`cdm_company` gibi tablo adları aşağıdaki
-  // şirket kalıbına takılmaz — `_company`de sözcük sınırı yok.)
   const privilege = missingPrivilege(raw);
   if (privilege) {
     const table = missingPrivilegeTable(raw);
-    // "roleCount=0": kullanıcı ortamda var ama HİÇ rolü yok — tek tablo
-    // değil, ortamın tamamı kapalı.
     const kind = /roleCount=0\b/i.test(raw) ? "dv-no-role" : "dv-permission";
     return { ...base, kind, privilege, table };
   }
@@ -127,7 +91,6 @@ function fill(s: string, e: ExplainedError): string {
     .replace(/\{env\}/g, e.env);
 }
 
-/** Bildirimin iki cümlesi; `generic`te ikisi de null (ham mesaj gösterilir). */
 export function explainText(
   e: ExplainedError,
   t: Translate,
@@ -143,7 +106,6 @@ export function explainText(
   return { headline: fill(t(`${key}.title`), e), action: fill(t(`${key}.action`), e) };
 }
 
-/** Oturumun UPN'i — yetki UPN üzerinden veriliyor, raporun ilk sorusu. */
 function sessionUser(): string {
   try {
     const acc = msalInstance.getActiveAccount() ?? msalInstance.getAllAccounts()[0];
@@ -158,16 +120,11 @@ function stamp(d: Date): string {
   return `${p(d.getDate())}.${p(d.getMonth() + 1)}.${d.getFullYear()} ${p(d.getHours())}:${p(d.getMinutes())}`;
 }
 
-/**
- * Yöneticiye YAPIŞTIRILACAK düz metin. Ekran görüntüsü değil: entity ve
- * tablo adları orada okunmuyor, yapıştırılamıyor; ortam ve kullanıcı
- * satırı da ham mesajda YOK.
- */
 export function buildErrorReport(title: string, e: ExplainedError, t: Translate): string {
   const { headline, action } = explainText(e, t);
   const version = import.meta.env.VITE_APP_VERSION || "dev";
   return [
-    `tyroTrade · ${title}`,
+    `tyro Trade · ${title}`,
     headline ? `${t("dverr.rep.what")}: ${headline}` : null,
     action ? `${t("dverr.rep.todo")}: ${action}` : null,
     `${t("dverr.rep.user")}: ${sessionUser()}`,
@@ -185,11 +142,6 @@ export function buildErrorReport(title: string, e: ExplainedError, t: Translate)
     .join("\n");
 }
 
-/**
- * Yenileme bildiriminin hata kipinin TEK tarifi — otomatik yenileme ve
- * Projeler'deki düğme aynı bildirimi çiziyor, ikisi aynı açıklamayı ve aynı
- * raporu taşımak zorunda.
- */
 export function refreshErrorToastProps(title: string, message: string | null | undefined, t: Translate) {
   const e = explainDataverseError(message);
   const { headline, action } = explainText(e, t);

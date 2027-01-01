@@ -4,10 +4,8 @@ import { useCompact } from "@/components/chat/chartTokens"
 import { formatDate } from "@/freight/lib/format"
 import { useCotFormat } from "./useCotFormat"
 
-// Eksen çizgisi ve işareti yok; ızgara, eksen yazısı ve ipucu imleci ortak grafik kabuğundan (charts.css) gelir.
 const AXIS = { tickLine: false, axisLine: false }
 
-// Birim eksenin kendisinde durur: PNG'ye de girer, grafik tek başına okunur.
 const UNIT_LABEL = { fill: "var(--l-2)", fontSize: "0.6875rem", textAnchor: "middle" }
 
 function CotTip({ active, payload, label, format, names }) {
@@ -18,11 +16,6 @@ function CotTip({ active, payload, label, format, names }) {
   return <Tip title={formatDate(label)} rows={rows} />
 }
 
-/**
- * Dört katılımcı grubunun net pozisyonu zaman içinde; eksik hafta çizgiyi böler, 0 çizilmez.
- * `legend` ekranda gösterge, çizgi rengi ve PNG anahtarı olarak tek diziden gelir (`chartKey`);
- * `label` grafiğin erişilebilir adı, `summary` ekran okuyucu için metin özeti.
- */
 export function CotChart({ rows, unit, holderRef, legend, label, summary }) {
   const fmt = useCompact(unit)
   const dates = useCotFormat()

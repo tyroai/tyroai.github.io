@@ -10,31 +10,8 @@ import {
 import { CardSkeleton } from "@/components/changelog/card/shared"
 import { cn } from "@/lib/utils"
 
-/**
- * Tercihler → "Yenilikler kartı": iki görünüm, CANLI önizlemeyle.
- *
- * ⚠️ **ÖNİZLEME GERÇEK KARTTIR, resmi değil.** Her seçenek `WhatsNewCard`ı
- * o görünümle, gerçek kayıtlarla ve seçili paletle çizip küçültür. İkinci bir "küçük resim" tasarımı zamanla karttan ayrışırdı
- * — kullanıcının seçtiği şey tam olarak sidebar'da göreceği şey.
- *
- * ⚠️ Önizleme ETKİLEŞİMSİZDİR (`inert`): içindeki düğmeler sekmeyle
- * gezilebilir ve tıklanabilir kalsaydı seçici, iki kartın düğmelerini de
- * odak sırasına sokardı. Seçim dış çerçevenin kendisi (tek `button`).
- *
- * Ölçek `transform`la: kartın kendi kutusu 224px kalır (sidebar'daki
- * genişlik — dar kip eşiği vs. aynı), çerçeve sabit yüksekliği kırpar.
- */
 const WhatsNewCard = lazy(() => import("@/components/changelog/card/WhatsNewCard"))
 
-/**
- * ⚠️ ÇERÇEVE EN UZUN KARTA GÖRE HESAPLANIR, tahmin edilmez: ölçülen kart
- * boyları `WHATS_NEW_CARD_HEIGHT_PX`te, çerçeve = en uzunu × ölçek + üst
- * dolgu. Kartlar farklı boyda (Lansman 209 · AI Hub 270) ve hepsi aynı
- * çerçevede durur; kısa kart çerçevenin üstüne oturur, altı sidebar zemini
- * kalır — önizlenen şey zaten "sidebar'daki kart". Ölçek küçültülünce
- * (0,72 → 0,62) kart GÖRSEL olarak daralır ama düzen kutusu 224 kalır;
- * bu yüzden sarmalayıcı ölçekli genişliği alır ve hücrede ortalanır.
- */
 const SCALE = 0.62
 const CARD_W = 224
 const PAD_TOP = 8

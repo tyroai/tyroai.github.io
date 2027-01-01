@@ -1,34 +1,19 @@
-/**
- * tyroCbot sayfa kaydı — saf veri, hiçbir import'u yok.
- *
- * `@/access` rota izinlerini buradan okuyor ve giriş paketinde duruyor; ikon ya da bileşen
- * çekmemesi bu yüzden şart. Sidebar, arama ve komut paleti de aynı listeden beslenir.
- */
 
 export type CbotGroup = "overview" | "supply" | "trade" | "markets";
 export type CbotDomain = "brand" | "wasde" | "crop" | "calendar" | "sales" | "inspections" | "cot";
 
 export interface CbotPage {
-  /** `App.jsx` PATH_TO_ID değeri. */
   id: string;
   path: string;
   labelKey: string;
-  /** Kenar çubuğu ipucu: tek satır, ≤ 75 karakter (HIG yardım etiketi). */
   helpKey: string;
-  /** Sayfa başlığının altındaki sade dil açıklaması (jargonsuz, 1–2 cümle). */
   aboutKey: string;
-  /** Renk kodlaması: kenar çubuğu simgesi, başlık karosu, KPI kartı, grafik. */
   domain: CbotDomain;
   group: CbotGroup;
 }
 
 export const CBOT_HOME = "/cbot/dashboard";
 
-/**
- * Kenar çubuğu grupları, SORUYA göre: ne oluyor (genel), ne üretiliyor-tüketiliyor (arz-talep),
- * mal nereye akıyor (ticaret), büyük oyuncular ne yapıyor (piyasa). HIG: en çok iki düzey,
- * kısa ve betimleyici grup adı.
- */
 export const CBOT_GROUPS: readonly { id: CbotGroup; labelKey: string }[] = [
   { id: "overview", labelKey: "cbot.group.overview" },
   { id: "supply", labelKey: "cbot.group.supply" },
@@ -49,14 +34,12 @@ export const CBOT_PAGES: readonly CbotPage[] = [
 
 export const CBOT_ROUTE_IDS: readonly string[] = CBOT_PAGES.map((p) => p.id);
 
-/** Sayfa kaydı: başlık, açıklama, alan rengi tek yerden okunur. */
 export function cbotPage(id: string): CbotPage {
   const page = CBOT_PAGES.find((p) => p.id === id);
   if (!page) throw new Error(`Bilinmeyen CBOT sayfası: ${id}`);
   return page;
 }
 
-/** `/cbot` altındaki adres mi — uygulama seçiminin tek kaynağı. */
 export function isCbotPath(pathname: string): boolean {
   return pathname === "/cbot" || pathname.startsWith("/cbot/");
 }

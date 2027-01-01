@@ -2,17 +2,6 @@ import * as React from "react";
 import type { BudgetPnlMonth, PnlExportYear, RealizedPnlMonth } from "@/freight/data/pnlExports";
 import { usePnlData, type PnlState } from "@/freight/lib/pnl/pnlStore";
 
-/**
- * P&L kartlarının veri kaynağı — kişi segmentle sınırlıysa (`tyro_pnlsegments`) aktarım o
- * segmentlerin TOPLAMINA indirgenir: ayın satırı = seçili segmentlerin toplamı, kırılım = yalnız
- * onlar. Kart ve detay paneli aynı kaynaktan okur (`usePnlScope`), konsolide rakam hiç gelmez.
- *
- * Segment kırılımı olmayan ay (`segments: null`) SIFIR değil "yok" demek; o ay sıfırlanır ve
- * kırılımı `null` kalır — konsolideyi göstermek kısıtı delerdi.
- *
- * Veri Dataverse'ten okunur (`usePnlData`); okunana kadar `status` "loading", okunamazsa "error"
- * — kartlar bu iki durumu "bu yıl hesaplanmadı"dan AYRI söyler.
- */
 type Data = Record<string, PnlExportYear>;
 interface Scope {
   data: Data;
@@ -40,7 +29,6 @@ function scopeBudget(m: BudgetPnlMonth, keep: ReadonlySet<string>): BudgetPnlMon
   return out;
 }
 
-/** Aktarımı segment kümesine indirger (saf; test edilir). */
 export function scopePnlExports(data: Data, keep: ReadonlySet<string>): Data {
   const out: Data = {};
   for (const [fy, year] of Object.entries(data)) {

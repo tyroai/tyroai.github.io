@@ -6,12 +6,6 @@ import { monthInsight } from "./model";
 import { EoSheet, Kpis, ProjectRow, Section, TyroNote } from "./sheet";
 import { useEoLocale as useLocale } from "./strings";
 
-/**
- * Ay dökümü: bütçe, tahmin ve gerçekleşen MC; segment kırılımı; o ayın tahmini ve gerçekleşen
- * projeleri. Veri E.M Bakış'ın ay dökümüyle aynı seçiciden gelir (`buildMonthDetail`, `vm.detailMonth`).
- * `override` verilirse (Power BI sürümü) döküm ve kapanış oradan gelir; `notice` doluyken (yükleniyor,
- * hata) panel açık durur ve içerik yerine o yazılır, `source` alt başlığa eklenir.
- */
 export interface MonthSheetOverride {
   open: boolean;
   monthLabel: string;

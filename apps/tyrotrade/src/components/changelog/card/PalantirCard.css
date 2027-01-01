@@ -33,7 +33,7 @@
  * İKİ temada ve 17 palette birden yaşıyor: sabit hex'ler açık temada beyaz
  * üstüne beyaz, koyu temada okunmaz kalırdı.
  *
- * ⚠️ Kart KENDİ TEMA DÜĞMESİNİ TAŞIMIYOR (kaynakta `◐` vardı): tema bu
+ * ⚠️ Kart KENDİ TYDC DÜĞMESİNİ TAŞIMIYOR (kaynakta `◐` vardı): tema bu
  * uygulamada GLOBAL bir tercih ve ikinci bir tema kaynağı "hangisi asıl"
  * sorusunu doğurur — aynı karar `NavUser`ın rozetinde ve Yenilikler
  * sayacında da verilmişti. Kart `.dark` sınıfını izler.

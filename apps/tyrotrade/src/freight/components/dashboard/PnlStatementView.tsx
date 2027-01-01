@@ -11,36 +11,7 @@ import {
 } from "@/freight/data/pnlStatements";
 import { cn } from "@/lib/utils";
 
-/**
- * Detay panelinin İKİNCİ görünümü — "Kompakt" (2026-09-29, istek üzerine).
- *
- * Departmanın aylık sunumundaki "COMBINED P&L / YTD" slaydının uygulama içi
- * hâli, SEGMENT BAZLI: liste segmentleri sayar, bir segmente basınca o
- * segmentin tam P&L tablosu satırın altında açılır. Veri
- * `scripts/build-pnl-statements.py` → `pnlStatements.ts`.
- *
- * ⚠️ **AKORDİYON: AYNI ANDA TEK SEGMENT.** 18 satır × 14 segment; çoklu
- * açıkken bir tablo ekranı doldurup sonrakini görünmez yapardı. Ay
- * akordiyonunun (Liste görünümü) ve Sabit Giderler'in kararıyla aynı.
- * Açılışta HİÇBİRİ açık değil (istek üzerine) — liste önce taranır.
- *
- * ⚠️ **RAKAMLAR BİN USD, SLAYT GİBİ.** Liste görünümü tam dolar basıyor;
- * burası sunumun kendi birimini kullanıyor ki iki ekranı yan yana koyan
- * satır satır karşılaştırabilsin. Birim başlıkta bir kez yazılı.
- *
- * ⚠️ **SATIR ADLARI ÇEVRİLMEZ** — slaydın kendi yazımı (segment adının
- * kuralıyla aynı). "EM Reflections" sayfadaki `International Reflections`
- * satırıdır; slayt o adı kullanıyor.
- *
- * ⚠️ **FORECAST KOLONU YOK**: sunumda tam P&L olarak durmuyor, uydurulmadı.
- * Ekranda ayrıca yazılmaz (istek üzerine).
- *
- * ⚠️ **RENK YALNIZ YARGI SATIRLARINDA VE YALNIZ NEGATİFTE** — Liste
- * görünümünün `judgeInk` kuralı. Gider satırları hep negatiftir; boyamak
- * tabloyu sahte bir alarm panosuna çevirirdi.
- */
 
-/** Kalın basılan sonuç satırları — slaytın kalınları. */
 const RESULT_LINES = new Set<PnlStatementLine>([
   "netRevenue",
   "grossProfit",
@@ -49,7 +20,6 @@ const RESULT_LINES = new Set<PnlStatementLine>([
   "ebitda",
   "ebt",
 ]);
-/** Kırmızıya boyanabilen yargı satırları (gelir değil, KÂR kademeleri). */
 const JUDGE_LINES = new Set<PnlStatementLine>([
   "grossProfit",
   "contributionMargin",
@@ -57,7 +27,6 @@ const JUDGE_LINES = new Set<PnlStatementLine>([
   "ebitda",
   "ebt",
 ]);
-/** Total Fixed Expenses'in dört alt kalemi — girintili, italik. */
 const SUB_LINES = new Set<PnlStatementLine>([
   "fixedExpenses",
   "emReflections",
@@ -65,7 +34,6 @@ const SUB_LINES = new Set<PnlStatementLine>([
   "depr",
 ]);
 
-/** Bin USD, muhasebe parantezi; sıfır "–" (slayt gibi). */
 function kUsd(v: number | null): { text: string; neg: boolean } {
   if (v === null) return { text: "", neg: false };
   const k = Math.round(v / 1000);
@@ -85,7 +53,6 @@ function cellValue(line: PnlStatementLine, v: number | null) {
   return line === "volume" ? tons(v) : kUsd(v);
 }
 
-/** Pozitif hücrede görünmez parantez — hiza matematiksiz kalsın. */
 function Num({ text, neg }: { text: string; neg: boolean }) {
   return (
     <>
@@ -214,8 +181,6 @@ export function PnlStatementView({ statement }: { statement: PnlStatement }) {
                         aria-expanded={open}
                         aria-controls={panelId}
                         onClick={(e) => {
-                          // ⚠️ Satır da tıklanabilir; durdurulmazsa iki kez
-                          // tetiklenir ve akordiyon açılıp hemen kapanır.
                           e.stopPropagation();
                           toggle(s.id);
                         }}
@@ -266,7 +231,6 @@ export function PnlStatementView({ statement }: { statement: PnlStatement }) {
   );
 }
 
-/** Bir segmentin tam P&L tablosu — slaydın satır düzeni. */
 function StatementTable({
   segment,
   label,
@@ -284,8 +248,8 @@ function StatementTable({
         <thead>
           <tr>
             <th scope="col" lang={locale} className={cn(TH, "pl-3.5 text-left")}>
-              {/* Segment adı ÖZEL AD — büyük harfe çevrilmez; TR'de
-                  `uppercase` "TYRO … COMBİNED" yazıyordu. */}
+              {
+}
               <span className="block normal-case tracking-normal text-[0.75rem]">{label}</span>
               <span className="block normal-case tracking-normal text-foreground/[0.55]">
                 {t("dash.pnl.stmt.unit")}

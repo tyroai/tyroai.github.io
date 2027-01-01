@@ -1,10 +1,5 @@
 import { useLocale } from "@/hooks/useLocale";
 
-/**
- * tyro Energy Overview'un metinleri. Genel sözlükte DEĞİL: genel İngilizce sözlük giriş paketinde
- * iner ve bu sayfayı yalnız birkaç kişi açar; metinler sayfanın tembel parçasıyla gelir. Anahtar
- * eşitliği `tests/unit/energyOverviewStrings.test.js`te denetlenir. RU/AR İngilizceye düşer.
- */
 const TR: Record<string, string> = {
   "eo.style.widget": "Widget",
   "eo.style.widgetHint": "Yuvarlak kartlar, geniş ızgara",
@@ -27,6 +22,7 @@ const TR: Record<string, string> = {
   "eo.band.msg": "Yıllık bütçenin {pct} kadarı gerçekleşti.",
   "eo.band.rest": "Bütçe {budget} · tahmin {forecast}",
   "eo.band.noBudget": "Bu dönem için bütçe aktarımı yok.",
+  "eo.band.noScale": "Yıllık bütçe sıfır ya da eksi; oran gösterilmiyor.",
   "eo.blank": "Veriler henüz bağlanmadı",
   "eo.chart.detail": "Detay",
   "eo.chart.diff": "Fark",
@@ -83,9 +79,9 @@ const TR: Record<string, string> = {
   "eo.tyro.scanned": "{n} proje tarandı",
   "eo.tyro.empty": "Öne çıkan bir bulgu yok.",
   "eo.tyro.note": "Bulgular ekrandaki rakamlardan kurallarla üretilir. Sorular TYRO Trader'a gider.",
-  "eo.ask.budget": "Bütçe ile tahmin arasındaki fark hangi aylardan geliyor?",
-  "eo.ask.pending": "Ödeme bekleyen seferlerde en eski bakiye hangisi ve neden bekliyor?",
-  "eo.ask.detention": "Detention tutarını hangi seferler sürüklüyor?",
+  "eo.ask.budget": "Bütçe ile tahmini K&Z'yi ay ay karşılaştır; farkın en büyük olduğu ayları yaz.",
+  "eo.ask.pending": "Ödeme bekleyen seferleri evrak tarihine göre en eskiden sırala; ödenecek bakiyeyi ve evrak yaşını yaz.",
+  "eo.ask.detention": "Bu dönem detention tutarını en çok hangi seferler sürüklüyor?",
   "eo.ins.payTop.title": "{vessel}: açık bakiyenin %{pct} kadarı",
   "eo.ins.payTop.body": "{amount} {days} gündür ödeme bekliyor.",
   "eo.ins.payTop.bodyNoDays": "{amount} ödeme bekliyor.",
@@ -126,6 +122,7 @@ const EN: Record<string, string> = {
   "eo.band.msg": "{pct} of the annual budget realized.",
   "eo.band.rest": "Budget {budget} · forecast {forecast}",
   "eo.band.noBudget": "No budget import for this period.",
+  "eo.band.noScale": "The annual budget is zero or negative, so no share is shown.",
   "eo.blank": "Data not connected yet",
   "eo.chart.detail": "Detail",
   "eo.chart.diff": "Difference",
@@ -182,9 +179,9 @@ const EN: Record<string, string> = {
   "eo.tyro.scanned": "Projects scanned: {n}",
   "eo.tyro.empty": "Nothing stands out.",
   "eo.tyro.note": "Findings come from rules over the figures on this screen. Questions go to TYRO Trader.",
-  "eo.ask.budget": "Which months drive the gap between budget and forecast?",
-  "eo.ask.pending": "Which awaiting-payment voyage has the oldest balance, and why is it waiting?",
-  "eo.ask.detention": "Which voyages drive the detention total?",
+  "eo.ask.budget": "Compare budget and forecast P&L month by month; name the months with the largest gap.",
+  "eo.ask.pending": "Sort the awaiting-payment voyages by document date, oldest first; give the balance to pay and the document age.",
+  "eo.ask.detention": "Which voyages drive this period's detention total the most?",
   "eo.ins.payTop.title": "{vessel}: {pct}% of the open balance",
   "eo.ins.payTop.body": "{amount} awaiting payment; days open: {days}.",
   "eo.ins.payTop.bodyNoDays": "{amount} awaiting payment.",
@@ -207,7 +204,6 @@ export const EO_STRINGS = { tr: TR, en: EN };
 
 type Vars = Record<string, string | number>;
 
-/** `useLocale` ile aynı `t`; önce bu sayfanın sözlüğüne, yoksa genel sözlüğe bakar. */
 export function useEoLocale() {
   const base = useLocale();
   const local = base.locale === "tr" ? TR : EN;

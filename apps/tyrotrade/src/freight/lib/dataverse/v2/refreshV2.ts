@@ -1,20 +1,4 @@
-/**
- * Ayna yenilemesi — proje ve gemi bazlı entity'lerle (PK_Entity, TRYAI*).
- *
- * Eski zincir (`refreshAllEntities`) on üç adımı SIRAYLA koşuyordu ve
- * satış/alım toplamları için her tarafta sipariş başlığı, işaretli
- * siparişler ve toplam ayrı ayrı soruluyordu (canlıda ~67 istek, ~35 sn).
- * Burada bağımsız işler aynı anda başlar ve fatura tarafı tek entity'den
- * gelir: satış, alım, finansman ve grup içi işareti aynı satırda.
- *
- * Yazılan önbellekler, anahtarları ve biçimleri eskisinin AYNISI — sayfalar,
- * seçiciler ve hesap kuralları hiçbir şeyin değiştiğini bilmez. Adım adları
- * da aynı (`refreshStepLabels.ts` onları çeviriyor).
- *
- * Herhangi bir istek düşerse eski zincir baştan koşar ve oturum boyunca
- * yeni yol bir daha denenmez (`withLegacyFallback`).
- */
-import { fetchLiveFxRates } from "@/freight/lib/finance/fetchFxRates"
+import { fetchAllFxRates } from "@/freight/lib/finance/liveFx"
 import { FX_CACHE_KEY, setLiveFxRates } from "@/freight/lib/finance/fxRates"
 import { clearCache, writeCache } from "@/freight/lib/storage/entityCache"
 import { getDataverseClient } from "../index"
@@ -45,7 +29,6 @@ import { fetchEstimateRows } from "./estimate"
 import { fetchInvoiceLines, realizedAggregate, realizedSide } from "./invoiceLines"
 import { fetchShipRowIds, fetchVoyages, toProjectRow, toShipRow, toVesselRows } from "./voyage"
 
-/** Eski zincirin adımları — ilerleme sayacı aynı kalsın. */
 const TOTAL_STEPS = 13
 
 type Row = Record<string, unknown>
@@ -69,8 +52,7 @@ async function refreshV2(onProgress?: (p: RefreshProgress) => void): Promise<Ref
   const trader = `mserp_maintraderid eq '${MAIN_TRADER_ID}'`
   onProgress?.({ step: 0, totalSteps: TOTAL_STEPS, label: "Projeler" })
 
-  // ── Birbirinden bağımsız olanlar aynı anda ──
-  const fx = started(fetchLiveFxRates().then((rates) => {
+  const fx = started(fetchAllFxRates().then((rates) => {
     if (Object.keys(rates).length > 0) {
       setLiveFxRates(rates)
       writeCache(FX_CACHE_KEY, { fetchedAt: new Date().toISOString(), value: [rates as unknown as Row] })
@@ -96,7 +78,6 @@ async function refreshV2(onProgress?: (p: RefreshProgress) => void): Promise<Ref
     }),
   )
 
-  // ── Kapsam: projeler + alt projeleri ──
   const voyages = await voyagesP
   const projids = voyages.map((v) => str(v, "mserp_projid")).filter(Boolean)
   const parents = new Set(projids)
@@ -110,7 +91,6 @@ async function refreshV2(onProgress?: (p: RefreshProgress) => void): Promise<Ref
   const scope = new Set([...projids, ...subIds])
   const scopeIds = [...scope]
 
-  // Kapsam belli olunca: faturalar (en uzunu) önce başlasın.
   const invoicesP = started(fetchInvoiceLines(client, scopeIds))
   const estimateP = started(fetchEstimateRows(client, trader, scope, subIds))
   const subDetailsP = started(
@@ -118,8 +98,6 @@ async function refreshV2(onProgress?: (p: RefreshProgress) => void): Promise<Ref
       $select: SUB_PROJECT_DETAIL_COLUMNS.join(","),
     }),
   )
-  // Alt projenin kendi gemi planı satırı sefer entity'sinde yok (sefer =
-  // proje başına tek satır); varsa eski gemi planından gelir.
   const subShipsP = started(
     byIds<Row>(client, ENTITY_SETS.ship, "mserp_tryshipprojid", subIds, undefined, {
       $select: SHIP_COLUMNS.join(","),
@@ -144,8 +122,6 @@ async function refreshV2(onProgress?: (p: RefreshProgress) => void): Promise<Ref
   done("Gemi Bilgileri")
 
   const estimates = await estimateP
-  // Satır iki bağdan YALNIZ birini taşıyor; ikisine birden vermek eşleştirmeyi
-  // eskisiyle aynı yapar (boş bağ atlanır).
   save(ESTIMATED_EXPENSE_AGGREGATE_CACHE, reconcileEstimatedExpense(estimates, estimates))
   done("Tahmini Gider Toplamı")
 
@@ -163,12 +139,9 @@ async function refreshV2(onProgress?: (p: RefreshProgress) => void): Promise<Ref
 
   await Promise.all([fx, budget])
 
-  // E.M Bakış'ın aylık gerçekleşen tablosu aynı fatura satırlarından, kurlar
-  // indikten sonra (fatura tarihindeki kur): sayfa ayrıca sormaz.
   const at = new Date().toISOString()
   writeCache(REALIZED_BY_MONTH_CACHE, { fetchedAt: at, value: bucketRealizedByMonth(sales.rows, purchase.rows) })
   writeCache(REALIZED_BY_MONTH_SCOPE_CACHE, { fetchedAt: at, value: scopeIds })
-  // Gider toplamı bu yenilemede çekilmiyor; eskisi gibi bir sonraki açılışta.
   clearCache(ACTUAL_EXPENSE_ROLLUP_CACHE)
 
   return {
@@ -179,7 +152,6 @@ async function refreshV2(onProgress?: (p: RefreshProgress) => void): Promise<Ref
   }
 }
 
-/** Ayna yenilemesinin giriş noktası: yeni entity'ler, düşerse eski zincir. */
 export function refreshMirror(onProgress?: (p: RefreshProgress) => void): Promise<RefreshResult> {
   return withLegacyFallback(
     "ayna yenilemesi",

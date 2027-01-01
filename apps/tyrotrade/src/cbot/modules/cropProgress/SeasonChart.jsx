@@ -3,10 +3,8 @@ import { Tip } from "@/cbot/ui"
 import { formatDate, formatDateShort } from "@/freight/lib/format"
 import { LINE_COLORS } from "./lineTokens"
 
-// Izgara rengi, eksen yazısı ve imleç `ui/charts.css`ten gelir; burada yalnız eksen kenarları kapatılır.
 const AXIS = { tickLine: false, axisLine: false }
 
-// İpucu satırları göstergeyle aynı sırada okunur; Recharts satır sırasını garanti etmez.
 const ORDER = ["thisYear", "lastYear", "average"]
 
 function SeasonTip({ active, payload, fmt }) {
@@ -17,10 +15,6 @@ function SeasonTip({ active, payload, fmt }) {
   return <Tip title={fmt.t("cbot.cropProgress.tip.week", { date: formatDate(payload[0].payload.period) })} rows={rows} />
 }
 
-/**
- * Bu yıl (en kalın, ilk seri) · geçen yıl (ikinci seri) · 5 yıl ortalaması (nötr, noktalı), hafta hizalı.
- * Eksik hafta çizgiyi böler (birleştirilmez). `label` grafiğin erişilebilir adıdır.
- */
 export function SeasonChart({ rows, names, fmt, label }) {
   const data = rows.map((r) => ({ ...r, label: formatDateShort(r.period) }))
   return (

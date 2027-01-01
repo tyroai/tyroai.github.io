@@ -57,8 +57,8 @@ export function BudgetPLCard({ project }: Props) {
           </div>
         </div>
 
-        {/* Under/over budget banner. The green/red here signs MONEY, so it
-            reads from the P&L tokens rather than --success / --destructive. */}
+        {
+}
         <div
           className={cn(
             "flex items-center gap-2 px-3 py-2 rounded-xl border mb-3",

@@ -66,9 +66,6 @@ interface RouteMapProps {
   project: Project | null;
 }
 
-/** Stage → i18n key for the human-readable voyage-stage label. Resolved
- *  through `t()` by the consumer; falls back to the raw stage string when
- *  the stage is unknown (so the chip/marker still reads something). */
 const STAGE_LABEL_KEY: Record<string, string> = {
   "pre-loading": "proj.map.stage.preLoading",
   "at-loading-port": "proj.map.stage.atLoadingPort",
@@ -78,25 +75,11 @@ const STAGE_LABEL_KEY: Record<string, string> = {
   discharged: "proj.map.stage.discharged",
 };
 
-/** Localised voyage-stage label. `t` comes from the calling component. */
 function stageLabel(stage: string, t: (key: string) => string): string {
   const key = STAGE_LABEL_KEY[stage];
   return key ? t(key) : stage;
 }
 
-/**
- * Expand one semantic token into the tinted-chip trio (soft bg + coloured
- * label + hairline border) used by the header chips and pills.
- *
- * The label is pulled toward `--foreground` rather than used raw: the token
- * sits on a ~10% tint of itself, so the raw mid-tone would wash out. The
- * source hand-picked a `-700` shade for exactly this reason; mixing toward
- * the page foreground reproduces it and inverts correctly in dark mode.
- *
- * Only for chips that live INSIDE a GlassPanel. Anything drawn on the map
- * itself sits on a permanently light basemap (Carto Voyager) and must not
- * be mixed toward `--foreground`.
- */
 function chipTone(token: string, opts?: { bg?: number; border?: number }) {
   return {
     bg: `color-mix(in oklab, ${token} ${opts?.bg ?? 10}%, transparent)`,
@@ -105,32 +88,16 @@ function chipTone(token: string, opts?: { bg?: number; border?: number }) {
   };
 }
 
-/** Stage chip palette — semantic but minimal. Soft tinted bg + colored
- *  text + thin border so it reads as a status hint, not a CTA. Each stage
- *  keeps its own token so the six stay mutually distinguishable: neutral →
- *  warning → warm ramp → brand (under way) → success (arrived / done). */
 const STAGE_TONE: Record<string, { bg: string; text: string; border: string }> = {
   "pre-loading": chipTone("var(--status-tbn)"),
   "at-loading-port": chipTone("var(--warning)"),
-  // Distinct warm step between "waiting at the berth" and "under way" —
-  // --chart-3 is the one palette-independent orange in the token set.
   loading: chipTone("var(--chart-3)"),
   "in-transit": chipTone("var(--brand-via)"),
   "at-discharge-port": chipTone("var(--success)"),
-  // Terminal stage shares the completed green with "at-discharge-port";
-  // the chip's icon and label carry the distinction (as in the source,
-  // where the two greens were a single shade apart).
   discharged: chipTone("var(--status-completed)", { border: 35 }),
 };
 const FALLBACK_STAGE_TONE = STAGE_TONE["in-transit"];
 
-/** A Port is "defined" when it has a usable name AND non-zero
- *  coordinates. The composer's `fallbackPort` helper produces
- *  `{name: "—", country: "—", lat: 0, lon: 0}` when the F&O ship row
- *  has no loading/discharge port string OR the string didn't resolve
- *  through the port dictionary. Drawing a route through (0, 0)
- *  produces a nonsense line off West Africa — gate the map render on
- *  this check and surface a "port info eksik" empty state instead. */
 function isPortDefined(p: {
   name?: string;
   lat?: number;
@@ -145,24 +112,14 @@ function isPortDefined(p: {
   return hasName && hasCoords;
 }
 
-/** A best-effort geographic anchor for one side of the voyage, used only
- *  when the full route can't be drawn (port coordinates missing). Falls
- *  back from an exact port to a country-level point so the operator still
- *  sees *roughly* where this leg sits. `precise` distinguishes the two so
- *  the marker can render differently (solid port pin vs. dashed country
- *  pill). */
 interface PlaceMarker {
   lon: number;
   lat: number;
   precise: boolean;
-  /** Port name when precise, country name when country-level. */
   label: string;
-  /** Country line shown under the label (empty when it equals label). */
   country: string;
 }
 
-/** Resolve whatever location we can for a port: exact coords if the port
- *  resolved through the dictionary, else the country centroid, else null. */
 function resolvePlaceMarker(port: Port | null | undefined): PlaceMarker | null {
   if (!port) return null;
   if (isPortDefined(port)) {
@@ -181,17 +138,6 @@ function resolvePlaceMarker(port: Port | null | undefined): PlaceMarker | null {
   return null;
 }
 
-/** Stage-specific glyph for the status chip. Picks the icon that
- *  best signals the voyage's current operational mode at a glance:
- *
- *    pre-loading / at-loading-port → Anchor (sitting in port)
- *    loading                       → ArrowDownToLine (cargo flowing in)
- *    in-transit                    → Ship (under way)
- *    at-discharge-port             → MapPin (arrived at destination)
- *    discharged                    → CircleCheck (voyage closed)
- *
- *  Falls back to Compass when the stage string is unknown — same
- *  neutral cue the topbar's "Rota Haritası" header uses. */
 const STAGE_ICON: Record<string, LucideIcon> = {
   "pre-loading": Anchor,
   "at-loading-port": Anchor,
@@ -205,18 +151,9 @@ export function RouteMap({ project }: RouteMapProps) {
   const { t } = useLocale();
   const mapRef = React.useRef<MapRef>(null);
   const [mapReady, setMapReady] = React.useState(false);
-  // Set when the vector basemap can't be fetched — see the Map's onError.
   const [basemapFailed, setBasemapFailed] = React.useState(false);
-  // Timeline open by default — every project landing has the strip
-  // visible. User can dismiss with the toggle (X icon when open),
-  // and switching projects re-opens it so the new project's milestone
-  // history is the first thing they see on the map.
   const [timelineOpen, setTimelineOpen] = React.useState(true);
   const accent = useBrandAccent();
-  // MapLibre's paint validator rejects both `var()` and `oklch()`, so the
-  // route colours have to be concrete strings. `useResolvedBrandAccent()`
-  // re-resolves on every palette / dark-mode change, and its identity change
-  // is what re-runs this memo so the route repaints with it.
   const resolvedAccent = useResolvedBrandAccent();
   const routeColor = React.useMemo(
     () => ({
@@ -225,26 +162,13 @@ export function RouteMap({ project }: RouteMapProps) {
     }),
     [resolvedAccent]
   );
-  // Route geometry follows the land-safe corridor (LP → corridor → DP) only. The vessel is drawn at
-  // its milestone-based estimate (`useRouteProgress`); the live AIS position lookup was removed
-  // (its proxy was an unauthenticated worker on a personal account).
   const geom = useRouteGeometry(project);
   const { progress, stage } = useRouteProgress(project);
 
-  // Re-open timeline when project changes — fresh project, fresh
-  // milestone view.
   React.useEffect(() => {
     setTimelineOpen(true);
   }, [project?.projectNo]);
 
-  // Fit padding is asymmetric so the route never sits under the
-  // floating overlays:
-  //   - top: leaves room for the "Rota Haritası" status pill (top-left)
-  //   - right: clears the zoom controls column (top-right)
-  //   - left: clears the loading PortChip
-  //   - bottom: depends on the timeline strip — when open it's
-  //     PortChips (52) + toggle pill (44) + MilestoneStrip (~74) +
-  //     gaps; when closed only the chip row.
   const fitToRoute = React.useCallback(
     (animate: boolean) => {
       const map = mapRef.current;
@@ -271,12 +195,6 @@ export function RouteMap({ project }: RouteMapProps) {
     fitToRoute(true);
   }, [mapReady, fitToRoute]);
 
-  // Force the MapLibre attribution control into its collapsed (i)
-  // state on mount — CSS overrides alone weren't enough because
-  // newer maplibre versions pre-apply `maplibregl-compact-show` to
-  // satisfy attribution-on-first-paint requirements. Strip the class
-  // ourselves so the control reads as a single icon at rest;
-  // attribution is still one click away (the user toggles the (i)).
   React.useEffect(() => {
     if (!mapReady) return;
     const map = mapRef.current?.getMap?.();
@@ -314,17 +232,6 @@ export function RouteMap({ project }: RouteMapProps) {
     return { completedLine: completed, position, headingDeg };
   }, [geom, effectiveProgress]);
 
-  /**
-   * Direction arrows placed at evenly-spaced intervals along the
-   * route, rotated to follow the local direction of travel. Arrows
-   * before the vessel's `progress` use the active theme accent
-   * (bright); arrows after stay muted. Skips the 8% nearest each
-   * port so they don't collide with the pins / vessel marker.
-   *
-   * Bearing is sampled from a centred backward+forward pair so the
-   * tangent stays accurate on tight great-circle curves (single
-   * forward step drifted off-line on long ocean legs).
-   */
   const chevrons = React.useMemo(() => {
     if (!geom) return [] as Array<{
       lon: number;
@@ -345,9 +252,6 @@ export function RouteMap({ project }: RouteMapProps) {
       const km = totalKm * t;
       const here = along(line, km, { units: "kilometers" }).geometry
         .coordinates as [number, number];
-      // Centred bearing — sample equally before and after, average via
-      // a vector from `back` to `ahead`. Stays on the rendered
-      // polyline even on curved sea-route great circles.
       const halfStep = Math.max(0.5, totalKm * 0.005);
       const ahead = along(
         line,
@@ -372,9 +276,6 @@ export function RouteMap({ project }: RouteMapProps) {
   const lp = project?.vesselPlan?.loadingPort;
   const dp = project?.vesselPlan?.dischargePort;
   const ms = project?.vesselPlan?.milestones;
-  // Ordered discharge sequence — multi-stop voyages ("Morehead, New
-  // Orleans") carry `dischargeStops`; single-port voyages fall back to
-  // the lone `dischargePort`. Each stop gets its own pin, in order.
   const dischargeStops =
     project?.vesselPlan?.dischargeStops &&
     project.vesselPlan.dischargeStops.length > 0
@@ -383,10 +284,6 @@ export function RouteMap({ project }: RouteMapProps) {
         ? [dp]
         : [];
 
-  // Port-validity check — gate the map render on the loading AND
-  // discharge ports both being defined. Composer's fallback ports
-  // produce (0,0) coords + "—" sentinel name; drawing a route from
-  // those produces a wrong line. See `isPortDefined` definition above.
   const lpDefined = isPortDefined(project?.vesselPlan?.loadingPort);
   const dpDefined = isPortDefined(project?.vesselPlan?.dischargePort);
   const portsDefined = lpDefined && dpDefined;
@@ -399,9 +296,6 @@ export function RouteMap({ project }: RouteMapProps) {
           : "discharge"
       : null;
 
-  // Fallback anchors for when the route can't be drawn: pin whatever we
-  // DO have (a resolved port, or failing that the country). The route
-  // line stays off; this is purely "show me where this leg roughly is".
   const lpMarker = resolvePlaceMarker(project?.vesselPlan?.loadingPort);
   const dpMarker = resolvePlaceMarker(project?.vesselPlan?.dischargePort);
   const placeMode =
@@ -409,10 +303,8 @@ export function RouteMap({ project }: RouteMapProps) {
 
   return (
     <TooltipProvider delayDuration={200} disableHoverableContent>
-      {/* Adlı kapsayıcı: bindirmelerin dar/geniş kararı VIEWPORT'tan
-          verilemez — aynı harita telefonda da, masaüstünde sohbet paneli
-          açıkken daralan orta kolonda da yaşıyor. İkisi de aynı şey: dar
-          bir harita. */}
+      {
+}
       <div className="@container/map relative h-full rounded-3xl overflow-hidden glass">
         <div className="absolute inset-0 z-[1]">
           {project && geom && portsDefined ? (
@@ -425,15 +317,8 @@ export function RouteMap({ project }: RouteMapProps) {
                 zoom: 2,
               }}
               attributionControl={false}
-              cooperativeGestures={window.matchMedia("(pointer: coarse)").matches /* dokunmatikte tek parmak sayfayı kaydırır */}
+              cooperativeGestures={window.matchMedia("(pointer: coarse)").matches  }
               onLoad={() => setMapReady(true)}
-              // A blocked basemap host (extension, corporate proxy, TLS
-              // interception) fails the style fetch with status 0 and leaves
-              // MapLibre with no layers — the pane goes white while the route
-              // and markers still draw on top, which reads as a broken map.
-              // Swap to the raster fallback once, and only for style/tile
-              // transport failures; other map errors keep their old silent
-              // behaviour rather than triggering a basemap swap.
               onError={(event) => {
                 const message =
                   (event as unknown as { error?: Error }).error?.message ?? String(event)
@@ -451,12 +336,8 @@ export function RouteMap({ project }: RouteMapProps) {
               }}
             >
               <Source id="route-full" type="geojson" data={geom.line}>
-                {/* White casing under the dashes, the way a road is drawn on
-                    a printed map. The blurred same-colour glow it replaces
-                    only worked where the line was already legible; the casing
-                    is what separates the route from pale sea AND from land,
-                    and it matches the halo the chevrons already carry.
-                    Literal white: this basemap is light in both themes. */}
+                {
+}
                 <Layer
                   id="route-remaining-casing"
                   type="line"
@@ -473,8 +354,6 @@ export function RouteMap({ project }: RouteMapProps) {
                     "line-color": routeColor.remain,
                     "line-width": 2.5,
                     "line-dasharray": [1.6, 2],
-                    // Alpha lives in the token now, so the layer no longer
-                    // dilutes it a second time.
                     "line-opacity": 1,
                   }}
                 />
@@ -506,8 +385,8 @@ export function RouteMap({ project }: RouteMapProps) {
 
               {lp && ms && (
                 <Marker longitude={lp.lon} latitude={lp.lat} anchor="center">
-                  {/* Tarayıcının kendi `title` balonu değil: geç açılır,
-                      biçimlendirilemez ve `\n` dışında yapı taşımaz. */}
+                  {
+}
                   <RichTooltip
                     icon={AnchorIcon}
                     title={lp.name}
@@ -562,9 +441,8 @@ export function RouteMap({ project }: RouteMapProps) {
                   );
                 })}
 
-              {/* Direction chevrons along the route — convey LP→DP
-                  flow at a glance. Rendered before the vessel so the
-                  vessel marker stays on top. */}
+              {
+}
               {chevrons.map((c, i) => (
                 <Marker
                   key={`chev-${i}`}
@@ -607,12 +485,8 @@ export function RouteMap({ project }: RouteMapProps) {
                 </Marker>
               )}
 
-              {/* Attribution must stay (Carto + OSM licence). Forced
-                  collapsed-(i) state via the useEffect above + the
-                  globals.css override; we anchor it flush to the
-                  bottom-right corner so the (i) icon sits in dead
-                  space below the discharge PortChip — no overlap with
-                  the chip row or the timeline strip. */}
+              {
+}
               <AttributionControl
                 compact
                 position="bottom-right"
@@ -623,9 +497,6 @@ export function RouteMap({ project }: RouteMapProps) {
               />
             </Map>
           ) : placeMode ? (
-            // Route can't be drawn (port coordinates missing) but we have
-            // at least one anchor — show a no-route map with whatever
-            // port/country pins we could resolve.
             <PlaceMarkersMap loading={lpMarker} discharge={dpMarker} />
           ) : (
             <EmptyState
@@ -653,19 +524,13 @@ export function RouteMap({ project }: RouteMapProps) {
         <div className="absolute top-3 left-3 z-[3] pointer-events-none max-w-[calc(100%-5rem)] flex flex-col items-start gap-2">
           <GlassPanel
             tone="strong"
-            // max-w-full: hap satırı sarmayıp KAYDIĞI için paneli içerik
-            // genişletiyordu ve haplar sağdaki zoom düğmelerinin altına
-            // taşıyordu — tavan olmadan overflow-x-auto hiç devreye girmiyor.
             className="rounded-xl pointer-events-auto max-w-full"
             style={{
               boxShadow: `0 6px 18px -4px ${accent.ring}, inset 0 1px 0 0 var(--spec-highlight)`,
             }}
           >
-            {/* Dar haritada (telefon ya da sohbet paneli açık masaüstü) bu
-                satır sarıp üç-dört kat olarak haritanın çeyreğini örtüyordu.
-                Dar düzende: başlık metni düşer (pusula + evre rozeti kimliği
-                taşımaya yeter) ve satır SARMAZ — TEK satır kalır, taşarsa
-                parmakla kayar, kenar solması devamı olduğunu söyler. */}
+            {
+}
             <div className="px-3 py-2 flex flex-wrap items-center gap-x-2 gap-y-1 @max-md/map:flex-nowrap @max-md/map:overflow-x-auto @max-md/map:overscroll-x-contain @max-md/map:px-2.5 @max-md/map:py-1.5 @max-md/map:[scrollbar-width:none] @max-md/map:[&::-webkit-scrollbar]:hidden @max-md/map:[mask-image:linear-gradient(to_right,black_calc(100%-20px),transparent)]">
               <Compass
                 className="size-3.5"
@@ -678,10 +543,6 @@ export function RouteMap({ project }: RouteMapProps) {
               {project &&
                 (() => {
                   const stageTone = STAGE_TONE[stage] ?? FALLBACK_STAGE_TONE;
-                  // Compass is the neutral fallback — it's already the
-                  // header glyph next to "Rota Haritası", so an unknown
-                  // stage just degrades to the same cue rather than
-                  // forcing an arbitrary mismatched icon.
                   const StageIcon = STAGE_ICON[stage] ?? Compass;
                   return (
                     <span
@@ -707,7 +568,7 @@ export function RouteMap({ project }: RouteMapProps) {
 
         </div>
 
-        {/* Place-mode note — route couldn't be drawn, pins are approximate. */}
+        { }
         {placeMode && (
           <div className="absolute top-3 left-1/2 -translate-x-1/2 z-[3] pointer-events-none">
             <GlassPanel tone="strong" className="rounded-full pointer-events-auto">
@@ -805,24 +666,6 @@ export function RouteMap({ project }: RouteMapProps) {
                 )}
                 style={{
                   background: accent.gradient,
-                  /*
-                   * Layered from the glyph outwards. The old treatment put
-                   * `0 0 0 4px` of `accent.ring` around it — 55% of the
-                   * palette's near-black navy — which over a pale basemap read
-                   * as a muddy donut rather than a highlight, and fought the
-                   * frosted chips either side of it.
-                   *
-                   * Now: a gloss line inside the fill, a knockout collar in the
-                   * card colour so the disc stays crisp against whatever tile
-                   * is behind it (the trick every floating map control uses), a
-                   * hairline to keep the collar from looking like a sticker,
-                   * and a neutral drop shadow for lift. Nothing here is tinted
-                   * with the brand except the fill itself.
-                   *
-                   * Open adds a soft halo drawn from the LIGHT end of the
-                   * accent ramp — the same family as the fill, so it reads as
-                   * the control glowing rather than as a second ring.
-                   */
                   boxShadow: [
                     "inset 0 1px 0 0 rgba(255,255,255,0.30)",
                     "inset 0 -1px 0 0 rgba(0,0,0,0.10)",
@@ -835,10 +678,8 @@ export function RouteMap({ project }: RouteMapProps) {
                   ].join(", "),
                 }}
               >
-                {/* One chevron that turns over, rather than two glyphs that
-                    swap. A control with a single job should keep a single
-                    shape; the rotation IS the state, and it animates, which
-                    an icon swap cannot. */}
+                {
+}
                 <HugeiconsIcon
                   icon={ArrowDown01Icon}
                   size={17}
@@ -850,16 +691,9 @@ export function RouteMap({ project }: RouteMapProps) {
                 />
               </button>
               {(() => {
-                // Show the most-recent populated DP milestone instead
-                // of always pinning the chip to DP-ETA — once the
-                // vessel reaches the discharge port the chip should
-                // advance to DP-NOR / DP-SD / DP-ED.
                 const dp = pickLatestDpMilestone(
                   project.vesselPlan.milestones
                 );
-                // Multi-stop discharge ("Morehead, New Orleans") renders
-                // every stop joined with arrows, in sequence; the country
-                // line collapses to the distinct countries touched.
                 const stops = project.vesselPlan.dischargeStops;
                 const multi = !!stops && stops.length > 1;
                 const name = multi
@@ -886,19 +720,7 @@ export function RouteMap({ project }: RouteMapProps) {
   );
 }
 
-/* ─────────── Duration pills (Yükleme + Tahliye + Transit + Operasyon) ─────────── */
 
-/** Calendar-day count strictly BETWEEN two ISO date strings — excludes
- *  both the start and the end day from the result. Used for the
- *  "Operasyon" pill: the voyage's first milestone (LP-ETA) and last
- *  milestone (DP-ED) are NOT counted as operation days; only the
- *  full days strictly in between are. Returns 0 for adjacent or
- *  same-day pairs and null when either side is missing.
- *
- * Examples:
- *   2026-01-01 → 2026-01-10 → 8  (days 2-9 inclusive)
- *   2026-01-01 → 2026-01-02 → 0  (no full day in between)
- *   2026-01-01 → 2026-01-01 → 0  (clamped, never negative) */
 function daysBetweenExclusive(
   startIso: string | null | undefined,
   endIso: string | null | undefined
@@ -911,30 +733,12 @@ function daysBetweenExclusive(
   return Math.max(0, span - 1);
 }
 
-/** Operasyon Süresi — full-day count between LP-ETA and DP-ED on the
- *  voyage timeline, exclusive of both endpoints (per user spec). The
- *  start and end milestones themselves don't count as operation
- *  days, only what's strictly in between. */
 function operationDays(p: Project): number | null {
   const ms = p.vesselPlan?.milestones;
   if (!ms) return null;
   return daysBetweenExclusive(ms.lpEta, ms.dpEd);
 }
 
-/** Pill colour palette per metric — four distinct token families so no two
- *  pills sit in the same colour territory, and all four follow the palette:
- *
- *   Yükleme   → --warning    (the amber the loading pin/chip already uses)
- *   Transit   → --brand-via  (the accent — the source's sky)
- *   Tahliye   → --success    (the green the discharge pin/chip already uses,
- *                             which also makes load/discharge read the same
- *                             way everywhere on the map — the source's rose
- *                             clashed with its own emerald discharge pin)
- *   Operasyon → --brand-deep (deepest brand stop — keeps the original
- *                             "summary" weight of indigo)
- *
- *  `label` and `value` are mixed toward --foreground at two strengths,
- *  reproducing the source's -700 / -900 pairing in both themes. */
 function pillTone(token: string, bg: number, ring: number) {
   return {
     bg: `color-mix(in oklab, ${token} ${bg}%, transparent)`,
@@ -951,11 +755,6 @@ const PILL_TONES = {
   operation: pillTone("var(--brand-deep)", 13, 32),
 } as const;
 
-/** Compact day-count pill shared by all four metrics. Renders only
- *  when `value` is a finite number — null collapses to nothing. The
- *  leading `Icon` is metric-specific (caller decides) so the four
- *  pills can be told apart at a glance even before the eye reaches
- *  the label text. */
 function DurationPill({
   value,
   label,
@@ -966,7 +765,6 @@ function DurationPill({
 }: {
   value: number | null;
   label: string;
-  /** Localised single-letter day suffix shown after the count (g / d). */
   daySuffix: string;
   tone: (typeof PILL_TONES)[keyof typeof PILL_TONES];
   title: string;
@@ -1006,19 +804,6 @@ function DurationPill({
   );
 }
 
-/** Four duration pills shown next to the stage chip in the map
- *  header — chronological voyage order (load → sail → discharge →
- *  total operation):
- *
- *    Yükleme   ← `mserp_loadingtime`
- *    Transit   ← `mserp_transfertime`     (between load + discharge)
- *    Tahliye   ← `mserp_evacuationtime`
- *    Operasyon ← derived: full days between LP-ETA and DP-ED
- *                 (endpoints excluded; milestone days don't count
- *                 against the operation span).
- *
- *  Each pill self-hides when its source value is missing/zero, so
- *  voyages with partial data still render whatever's available. */
 function DurationPills({ project }: { project: Project }) {
   const { t } = useLocale();
   const vp = project.vesselPlan;
@@ -1036,11 +821,8 @@ function DurationPills({ project }: { project: Project }) {
   }
   return (
     <>
-      {/* Yükleme = cargo flowing INTO the vessel — down-arrow.
-          Transit = under way — Ship.
-          Tahliye = cargo flowing OUT of the vessel — up-arrow.
-          Operasyon = total elapsed time — Hourglass (the only
-                     one that's a duration metric vs. a verb). */}
+      {
+}
       <DurationPill
         value={loading}
         label={t("proj.map.pill.loading")}
@@ -1093,16 +875,11 @@ function EmptyState({
 }: {
   kind: "no-selection" | "no-vessel-plan" | "no-route" | "missing-port";
   projectNo?: string;
-  /** When `kind === "missing-port"`, which side is missing — both,
-   *  loading, or discharge. Drives the visual port-slot layout below. */
   missingPortKind?: "both" | "loading" | "discharge" | null;
   loadingPortName?: string;
   dischargePortName?: string;
 }) {
   const { t } = useLocale();
-  // Dedicated rich layout for the missing-port case — operators see
-  // exactly which side of the journey is missing, with a clear "veri
-  // girilmeli" cue instead of a misleading map.
   if (kind === "missing-port") {
     return (
       <MissingPortEmptyState
@@ -1145,13 +922,6 @@ function EmptyState({
   );
 }
 
-/**
- * Missing-port empty state — visual layout shows two port "slots"
- * (loading → discharge) with the missing side(s) drawn as an empty
- * outlined card with `MapPinOff` icon. Defined sides render the
- * actual port name. A subtle amber tint reads as "veri girişi
- * eksik", not a system error.
- */
 function MissingPortEmptyState({
   kind,
   loadingPortName,
@@ -1186,9 +956,8 @@ function MissingPortEmptyState({
           {t("proj.map.missing.body")}
         </p>
 
-        {/* Port slots — loading on the left, discharge on the right.
-            Each slot shows the defined port name with anchor icon, or
-            an "—" placeholder + MapPinOff when missing. */}
+        {
+}
         <div className="mt-5 grid grid-cols-[1fr_auto_1fr] items-stretch gap-2">
           <PortSlot
             label={t("proj.map.slot.loading")}
@@ -1215,9 +984,6 @@ function MissingPortEmptyState({
   );
 }
 
-/** One port "slot" — label on top, then either the port name (defined)
- *  or a MapPinOff placeholder (missing). Used in pairs by
- *  `MissingPortEmptyState`. */
 function PortSlot({
   label,
   name,
@@ -1274,19 +1040,6 @@ function PortSlot({
   );
 }
 
-/**
- * Tiny chevron arrow placed along the route to convey LP→DP direction
- * at a glance. Rotated so the tip points along the local route
- * tangent. Carries the same two colours as the route line itself —
- * `--route-done` on the completed segment, `--route-remain` ahead of
- * the vessel — so arrows and line always read as one object.
- *
- *  - `bearingDeg` is in compass degrees (0=N, 90=E…). We translate to
- *    SVG rotation by subtracting 90° so a default east-pointing
- *    chevron lines up with bearing=90.
- *  - `pointer-events: none` so chevrons don't steal hover from the
- *    underlying line / port pins.
- */
 function DirectionChevron({
   bearingDeg,
   done,
@@ -1294,14 +1047,6 @@ function DirectionChevron({
   bearingDeg: number;
   done: boolean;
 }) {
-  // HugeIcons ArrowUp01Icon points up by default; we add 180° to make
-  // it point along the bearing (icon "down" → travel direction).
-  // Active arrows take the completed-route colour; pending arrows fade
-  // into the remaining-route grey.
-  //
-  // The white halo stays a literal white: the Carto Voyager basemap is
-  // light in BOTH themes, so this is a legibility shim against the map
-  // tiles, not a surface colour.
   return (
     <div
       className="pointer-events-none"
@@ -1328,16 +1073,9 @@ function PortPin({
   seq,
 }: {
   kind: "loading" | "discharge";
-  /** When set (multi-stop discharge), the pin shows this 1-based stop
-   *  number instead of the map-pin glyph so the discharge sequence reads
-   *  at a glance. */
   seq?: number;
 }) {
   const Icon = kind === "loading" ? Anchor : MapPin;
-  // Loading = --warning, discharge = --success — the same two tokens the
-  // PortChip and duration pills use, so a leg keeps one colour everywhere.
-  // The rim is that token lifted toward white (the source's -300 shade);
-  // both sit on the permanently-light basemap, so no theme mixing here.
   const legToken = kind === "loading" ? "var(--warning)" : "var(--success)";
   return (
     <div className="relative">
@@ -1365,10 +1103,6 @@ function PortPin({
   );
 }
 
-/** Country-level approximate pin — a dashed pill with the country name,
- *  colour-coded by leg (--warning = loading, --success = discharge). The
- *  dashed border + small foot dot signal "this is a rough country anchor,
- *  not an exact port", distinguishing it from the solid `PortPin`. */
 function CountryPin({
   kind,
   label,
@@ -1380,14 +1114,9 @@ function CountryPin({
   const legToken = isLoad ? "var(--warning)" : "var(--success)";
   const ring = legToken;
   const bg = `color-mix(in oklab, ${legToken} 14%, transparent)`;
-  // Deepened toward black, NOT toward --foreground: this pill floats on
-  // the basemap, which stays light in dark mode too.
   const text = `color-mix(in oklab, ${legToken} 60%, black)`;
   const Icon = isLoad ? Anchor : MapPin;
   return (
-    // The foot dot is what marks the place, so the caller anchors this at
-    // "bottom" and the pill stacks above it. Shifting it here as well would
-    // double up on the anchor MapLibre already applied.
     <div className="flex flex-col items-center">
       <div
         className="flex items-center gap-1 rounded-full px-2 py-1 shadow-md backdrop-blur-sm"
@@ -1407,9 +1136,6 @@ function CountryPin({
   );
 }
 
-/** One fallback anchor on the place-markers map — a solid port pin when
- *  coordinates are exact, a dashed country pill when only the country is
- *  known. */
 function PlacePin({
   marker,
   kind,
@@ -1425,8 +1151,6 @@ function PlacePin({
     <Marker
       longitude={marker.lon}
       latitude={marker.lat}
-      // A port pin is a disc centred on the berth; a country pill hangs above
-      // its foot dot, which is the thing that points at the place.
       anchor={marker.precise ? "center" : "bottom"}
     >
       <div title={title}>
@@ -1440,11 +1164,6 @@ function PlacePin({
   );
 }
 
-/** No-route map: renders only the anchors we could resolve (port and/or
- *  country pins) when the full sea-route can't be built. No route line,
- *  no chevrons, no vessel marker — just "here's roughly where this is".
- *  Self-contained (own map ref + fit) so it doesn't depend on the
- *  full-route map's controls. */
 function PlaceMarkersMap({
   loading,
   discharge,
@@ -1455,9 +1174,6 @@ function PlaceMarkersMap({
   const mapRef = React.useRef<MapRef>(null);
   const [ready, setReady] = React.useState(false);
 
-  // Stable coord keys so the fit effect only re-runs when an anchor
-  // actually moves (project change), not on every render — otherwise it
-  // would fight the user's pan/zoom.
   const lpKey = loading ? `${loading.lon},${loading.lat}` : "";
   const dpKey = discharge ? `${discharge.lon},${discharge.lat}` : "";
 
@@ -1493,7 +1209,6 @@ function PlaceMarkersMap({
           duration: animate ? 800 : 0,
         });
       }
-      // eslint-disable-next-line react-hooks/exhaustive-deps
     },
     [lpKey, dpKey]
   );
@@ -1508,7 +1223,7 @@ function PlaceMarkersMap({
       mapStyle={DEFAULT_STYLE}
       initialViewState={{ longitude: centerLon, latitude: centerLat, zoom: 3 }}
       attributionControl={false}
-      cooperativeGestures={window.matchMedia("(pointer: coarse)").matches /* dokunmatikte tek parmak sayfayı kaydırır */}
+      cooperativeGestures={window.matchMedia("(pointer: coarse)").matches  }
       onLoad={() => setReady(true)}
     >
       {loading && <PlacePin marker={loading} kind="loading" />}
@@ -1529,14 +1244,9 @@ function VesselMarker({
   heading: number;
   accent: ReturnType<typeof useBrandAccent>;
 }) {
-  // No translate here: <Marker anchor="center"> already centres the element
-  // on the coordinate (MapLibre writes `translate(-50%,-50%)` onto the marker
-  // container itself). Adding a second one shifted the badge half its own
-  // width up and left — about 18px, which at route zoom is tens of km of open
-  // sea, so the vessel never sat on its own track.
   return (
     <div className="relative">
-      {/* Pulsing halo — uses the live sidebar accent ring for the glow. */}
+      { }
       <span
         className="absolute inset-0 -m-3 rounded-full blur-md animate-pulse"
         style={{ backgroundColor: accent.ring }}
@@ -1558,13 +1268,6 @@ function VesselMarker({
   );
 }
 
-/** Pick the most recent populated discharge-port milestone for the
- *  varış-limanı chip. Once the vessel passes a stage we want the chip
- *  to reflect that — DP-ETA only stays visible while the voyage is
- *  still en route. Priority chain (most recent first):
- *    DP-ED > DP-SD > DP-NOR > DP-ETA.
- *  When all are null we still fall back to DP-ETA's slot (label +
- *  null date) so the layout doesn't shift. */
 function pickLatestDpMilestone(
   ms: NonNullable<Project["vesselPlan"]>["milestones"]
 ): { date: string | null; label: string } {
@@ -1589,8 +1292,6 @@ function PortChip({
 }) {
   const { t } = useLocale();
   const Icon = kind === "loading" ? Anchor : MapPin;
-  // Same leg tokens as PortPin / the duration pills. This chip lives in a
-  // GlassPanel (card surface), so the glyph deepens toward --foreground.
   const legToken = kind === "loading" ? "var(--warning)" : "var(--success)";
   return (
     <GlassPanel tone="strong" className="@container rounded-2xl flex-1 min-w-0 pointer-events-auto">
@@ -1629,24 +1330,12 @@ interface MilestoneStripProps {
       : never
     : never;
   progress: number;
-  /** Authoritative stage label, computed from milestone dates in the
-   *  parent (`useRouteProgress`). The strip must use this rather than
-   *  re-deriving from `progress` alone — otherwise the strip says "Yolda"
-   *  while the header chip says "Varış limanında" once DP-ETA passes. */
   stage: string;
   onClose: () => void;
 }
 
 function MilestoneStrip({ ms, progress, stage, onClose }: MilestoneStripProps) {
   const { t } = useLocale();
-  // Production-aligned 9-step voyage timeline. Order matches the D365
-  // F&O screen (LP loading → BL → DP discharge) so the chip strip
-  // reads the same as the source system.
-  //
-  // `tooltipTitle` + `tooltipBody` feed the Radix Tooltip that shows
-  // when the user hovers on a step — abbreviations like "LP-ETA"
-  // are operationally familiar but not self-explanatory, so each
-  // chip explains itself in plain language (TR/EN via i18n).
   const steps: Array<{
     key: string;
     label: string;
@@ -1721,9 +1410,6 @@ function MilestoneStrip({ ms, progress, stage, onClose }: MilestoneStripProps) {
   const completedCount = steps.filter((s) => s.date).length;
   const pct = Math.round(progress * 100);
 
-  // Dar düzenin "neredeyiz" satırı: son tamamlanan ve sıradaki adım.
-  // Dokuz etiketi dar alana sıkıştırmak yerine kullanıcının asıl sorusuna
-  // doğrudan cevap veriyoruz — gerisi istenirse dikey listede.
   const lastDone = [...steps].reverse().find((x) => x.date) ?? null;
   const nextStep = steps.find((x) => !x.date) ?? null;
   const [expanded, setExpanded] = React.useState(false);
@@ -1757,18 +1443,10 @@ function MilestoneStrip({ ms, progress, stage, onClose }: MilestoneStripProps) {
           </button>
         </div>
 
-        {/* Tooltip provider — local instance keeps the strip's
-            tooltips independent from the marker tooltips above
-            (markers use the native `title` attribute per CLAUDE.md
-            because Radix portals collide with react-map-gl's
-            <Marker> portal). The strip is a regular DOM child of
-            the glass panel, so Radix works fine here. */}
-        {/* DAR HARİTA: dokuz etiket + dokuz tarih yan yana SIĞMIYOR ve
-            bitişip okunmaz oluyordu. Yatay kaydırma bilinçli olarak YOK —
-            görünmez içeriği kullanıcı keşfedemiyor. Yerine üç katman:
-            (1) dokuz parçalı mini ilerleme rayı (etiketsiz, sıkışamaz),
-            (2) "Son / Sıradaki" satırı — kullanıcının asıl sorusu bu,
-            (3) istenirse DİKEY tam liste (aç/kapa; dikey akış doğal). */}
+        {
+}
+        {
+}
         <div className="@md/map:hidden">
           <div className="flex items-center gap-1" aria-hidden="true">
             {steps.map((st, i) => {
@@ -1849,9 +1527,8 @@ function MilestoneStrip({ ms, progress, stage, onClose }: MilestoneStripProps) {
                     <span className={cn("w-14 shrink-0 font-semibold uppercase tracking-wide", done ? "text-foreground" : "text-muted-foreground")}>
                       {st.label}
                     </span>
-                    {/* Dikeyde YER VAR: kısaltmanın açık adı tooltip'e
-                        saklanmıyor, satırda okunuyor — dokunmatikte tooltip
-                        zaten yoktu. */}
+                    {
+}
                     <span className="min-w-0 flex-1 truncate text-muted-foreground">
                       {st.tooltipTitle}
                     </span>
@@ -1875,8 +1552,6 @@ function MilestoneStrip({ ms, progress, stage, onClose }: MilestoneStripProps) {
                 <RichTooltip
                   key={s.key}
                   icon={Calendar03Icon}
-                  // Kısaltma operasyonel dilde tanıdık, açık adı ise değil —
-                  // ikisi birlikte başlık olur.
                   title={`${s.label} · ${s.tooltipTitle}`}
                   lead={s.tooltipBody}
                   rows={[

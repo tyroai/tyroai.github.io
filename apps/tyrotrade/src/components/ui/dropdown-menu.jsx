@@ -62,13 +62,6 @@ function DropdownMenuItem({
   return (
     <DropdownMenuPrimitive.Item
       data-slot="dropdown-menu-item"
-      /* ⚠️ `data-inset={inset}` DEĞİL. React data-* değerlerini DİZEYE
-         çevirir: `inset={false}` → `data-inset="false"`, yani öznitelik
-         VAR sayılır ve taban sınıftaki `data-inset:pl-7.5` kuralı
-         TETİKLENİR. Sonuç: inset İSTEMEYEN her menü öğesinde sol dolgu
-         30px, sağ 8px — içerik sağa kaymış görünür (sahada bildirildi:
-         "gri çerçevenin solunda 5mm, sağında 1mm boşluk"). Ölçüldü:
-         düzeltmeden önce padL 30 / padR 8, sonra 8 / 8. */
       data-inset={inset || undefined}
       data-variant={variant}
       className={cn(

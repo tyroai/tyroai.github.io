@@ -1,9 +1,5 @@
 import { subscribeDefinitions } from "./definitionsState";
 
-/**
- * Tanımların yükleme durumu (App kapısı okur). Ayrı ve küçük: giriş paketinde yalnız bu ve kaplar
- * durur; ayrıştırma, doğrulama ve okuma (`definitionsLoader`) ilk ihtiyaçta inen parçada.
- */
 
 export type DefinitionsStatus = "idle" | "loading" | "ready" | "error";
 

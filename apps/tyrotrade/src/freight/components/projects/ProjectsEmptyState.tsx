@@ -7,11 +7,6 @@ import { GlassPanel } from "@/freight/components/glass/GlassPanel";
 import { FREIGHT_ROUTES } from "@/freight/routes";
 import { useLocale } from "@/hooks/useLocale";
 
-/**
- * Shown on Projects + Dashboard pages when `useProjects()` returns isEmpty
- * (real-mode + project header cache is missing). Points the user at the
- * Data Management page to populate the cache.
- */
 export function ProjectsEmptyState() {
   const { t } = useLocale();
   return (

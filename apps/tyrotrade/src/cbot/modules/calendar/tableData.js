@@ -1,10 +1,6 @@
 import { monthDay, monthDaySpan } from "./format"
 import { STAGES } from "./model"
 
-/**
- * Tablo satırları: eyalet başına iki satır (ekim, hasat). Ekran tablosu ve PNG aynı diziyi
- * kullanır; eksik tarih "—" gelir, boş ya da 0 değil.
- */
 export function tableRows(rows, t, locale) {
   return rows.flatMap((row) =>
     STAGES.map((stage) => {
@@ -20,7 +16,6 @@ export function tableRows(rows, t, locale) {
   )
 }
 
-// `term`: başlıkta açıklanacak terim (cbot.term.<kimlik>); PNG yalnız `label`'ı kullanır.
 const COLUMNS = [
   { key: "state" },
   { key: "stage" },

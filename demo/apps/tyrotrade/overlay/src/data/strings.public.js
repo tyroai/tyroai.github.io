@@ -3,13 +3,13 @@ export const parts = {
   tr: {
     "about.title": "Hakkımızda",
     "about.lead":
-      "tyro Trade, TYRO Tech Labs'te geliştirilen kurumsal AI ürünü. Arkasında tahıl, bakliyat ve yağlı tohum ticaretinde büyüyen kurgusal bir şirket var.",
+      "tyro Trade, TYRO Tech Labs'te geliştirilen kurumsal AI ürünü. Arkasında boya, cam ve seramik fabrikalarına ham madde taşıyan kurgusal bir şirket var.",
     "about.glance": "Bir bakışta",
     "about.role.parent": "Ana şirket",
     "about.role.affiliate": "Teknoloji birimi",
     "about.role.product": "AI ürünü",
     "about.tyro.desc":
-      "Tahıl, bakliyat ve yağlı tohumları tedarik edip dünyanın farklı limanlarına taşıyan bir ticaret şirketi. Bu demodaki bütün şirket, kişi ve rakamlar kurgusaldır.",
+      "Mineral, çimento ve biyokütle tedarik edip dünyanın farklı limanlarına taşıyan bir ticaret şirketi. Bu demodaki bütün şirket, kişi ve rakamlar kurgusaldır.",
     "about.tyro.quote": "Doğru ürün, doğru limanda, doğru zamanda.",
     "about.tyro.quoteLabel": "Vizyon",
     "about.tyrotech.desc":
@@ -49,13 +49,13 @@ export const parts = {
   en: {
     "about.title": "About us",
     "about.lead":
-      "tyro Trade is an enterprise AI product built at TYRO Tech Labs, backed by a fictional company trading grains, pulses and oilseeds.",
+      "tyro Trade is an enterprise AI product built at TYRO Tech Labs, backed by a fictional company shipping raw materials to paint, glass and ceramics plants.",
     "about.glance": "At a glance",
     "about.role.parent": "Parent company",
     "about.role.affiliate": "Technology unit",
     "about.role.product": "AI product",
     "about.tyro.desc":
-      "A trading company that sources grains, pulses and oilseeds and ships them to ports around the world. Every company, person and figure in this demo is fictional.",
+      "A trading company that sources minerals, cement and biomass and ships them to ports around the world. Every company, person and figure in this demo is fictional.",
     "about.tyro.quote": "The right product, at the right port, at the right time.",
     "about.tyro.quoteLabel": "Vision",
     "about.tyrotech.desc":

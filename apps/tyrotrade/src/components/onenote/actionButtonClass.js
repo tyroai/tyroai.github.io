@@ -14,6 +14,5 @@ const SIZE = {
   inline: "h-8 px-3 text-[0.75rem] pointer-coarse:h-11",
 }
 
-/** OneNote yüzeyinin düğmesi (tyroAI'ın `ActionButton`unun yerel karşılığı): ton + boy + yalnız simge. */
 export const actionButtonClass = ({ tone = "soft", size = "toolbar", iconOnly = false, className } = {}) =>
   cn(BASE, TONE[tone], SIZE[size], iconOnly && "aspect-square px-0", className)

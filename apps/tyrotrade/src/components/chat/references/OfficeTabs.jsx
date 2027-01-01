@@ -17,27 +17,7 @@ import File01Icon from "@hugeicons/core-free-icons/File01Icon"
 import Mail01Icon from "@hugeicons/core-free-icons/Mail01Icon"
 import UserGroupIcon from "@hugeicons/core-free-icons/UserGroupIcon"
 
-/**
- * Ofis sekmeleri — Graph'tan gelen referanslar.
- *
- * Her sekme AYRI bir bileşendir ve yalnızca etkinken mount edilir. Sebep tek
- * bir sekmede: `useDriveItems` mount olur olmaz ağa çıkıyor (ve `null` konumla
- * bilinçli olarak hata döndürüyor). Diğer üçü zaten sıcak önbellekten okuyor —
- * takvim ve posta panelleri header'da her rotada mount, yani bu listeler
- * kullanıcı "/" yazmadan ÖNCE çekilmiş oluyor ve seçici sıfır istek yapıyor.
- *
- * "Sıfır istek" ÖNBELLEK TAZEYKEN geçerli: takvim 5, posta 2 dakikalık bir
- * TTL taşıyor. Uygulamayı açıp yirmi dakika başka sayfada çalışan biri
- * seçiciyi açtığında o iki liste yeniden çekilir — ama bu, panelin kendi
- * için açtığı bir uç değil, header panellerinin zaten kullandığı aynı
- * önbellek girdisi; ikinci bir istek yollanmaz.
- *
- * Yeni Graph kapsamı İSTENMEZ. Teams kanalları, dizin araması, kişi fotoğrafı
- * ve presence hepsi yönetici onaylı kapsamlar ister; onaysız bir kapsamı
- * `loginRequest`'e eklemek girişi "Approval required" duvarına çevirir.
- */
 
-/** dd.MM.yyyy HH:mm — uygulamanın tarih kuralı (her dilde aynı düzen). */
 function stamp(d, withTime = true) {
   if (!(d instanceof Date) || Number.isNaN(d.getTime())) return ""
   const p = (n) => String(n).padStart(2, "0")
@@ -55,24 +35,13 @@ function useConnect(scopes, refresh) {
 
 export const MeetingsTab = forwardRef(function MeetingsTab({ query, onPick, footer, compact, index, onIndexChange }, ref) {
   const { t } = useLocale()
-  // Aralık ve paylaşılan takvim listesi takvim paneliyle BİREBİR aynı
-  // kaynaktan: önbellek anahtarı ikisini de içeriyor, bir milisaniyelik fark
-  // aynı veriyi ikinci kez çektirirdi.
   const { rangeStart, rangeEnd } = useMemo(() => defaultCalendarRange(), [])
   const people = useMemo(() => readSharedCalendars(), [])
   const { status, events, error, refresh } = useCalendarEvents(rangeStart, rangeEnd, true, people)
   const connect = useConnect(["Calendars.Read"], refresh)
 
-  // "Şimdi" panel açılırken BİR KEZ okunur: render sırasında saat okumak
-  // saf olmayan bir çağrı ve liste zaten menü açık kaldığı sürece aynı
-  // eşikle sıralanmalı (satırlar altımızda kaymasın).
   const [now] = useState(() => Date.now())
   const rows = useMemo(() => {
-    // Sıra ZAMANA göre: aralık bugünden ~5 hafta ÖNCE başlıyor (ızgara
-    // geçmiş ayı da kapsıyor) ve ham sırayla basıldığında liste temmuzdaki
-    // toplantılarla açılıyordu — 50 satırlık kesme de bugünkü toplantıyı
-    // listeden atıyordu. Önce yaklaşanlar (yakın olan üstte), sonra geçmiş
-    // (yeni olan üstte): kimse üç hafta önceki toplantıyı referans vermiyor.
     const ms = (e) => (e.start instanceof Date ? e.start.getTime() : 0)
     const upcoming = events.filter((e) => ms(e) >= now - 3600_000).sort((a, b) => ms(a) - ms(b))
     const past = events.filter((e) => ms(e) < now - 3600_000).sort((a, b) => ms(b) - ms(a))
@@ -112,10 +81,6 @@ export const PeopleTab = forwardRef(function PeopleTab({ query, onPick, footer, 
   const baseRows = useMemo(() => base.map((p) => toPersonRow(p, t)), [base, t])
   const baseHits = useMemo(() => filterRows(baseRows, query), [baseRows, query])
 
-  // Bellekteki iki kaynak yetmediyse gelen kutusunun son 50 göndericisi
-  // İSTENİR — ama ancak kullanıcı yazıp eşleşme bulamadığında. Sıfır ağ
-  // vaadini bozan tek yer burası ve maliyeti kullanıcının niyeti tetikliyor;
-  // dizin araması ise onaysız bir kapsam istediği için hiç yok.
   const wantMore = q.length >= 2 && baseHits.rows.length === 0
   const recent = useRecentPeople(wantMore)
   const rows = useMemo(
@@ -124,8 +89,6 @@ export const PeopleTab = forwardRef(function PeopleTab({ query, onPick, footer, 
   )
 
   const status = calStatus === STATUS.ready || mailStatus === STATUS.ready ? STATUS.ready : calStatus
-  // İki kaynak birden tazelenir: eskiden yalnızca takvim yenileniyordu ve
-  // izin verildikten sonra gelen kutusundan türeyen kişiler gelmiyordu.
   const connect = useConnect(["Calendars.Read", "Mail.Read"], () => {
     refresh()
     refreshMail()
@@ -149,17 +112,12 @@ function toPersonRow(p, t) {
     title: p.name,
     subtitle: p.address,
     search: searchKey(p.name, p.address),
-    // ADRES ŞART: dizinde ad çözecek bir uç yok, asistanın postada
-    // arayabileceği tek anahtar adresin kendisi (posta gönderme diyaloğundaki
-    // "tam adres gerekir" kısıtının aynısı).
     token: `${t("ref.token.person")} ${p.name} <${p.address}>`,
   }
 }
 
 export const MailTab = forwardRef(function MailTab({ query, onPick, footer, compact, index, onIndexChange }, ref) {
   const { t } = useLocale()
-  // TAM OLARAK 12: posta panelinin istediği sayı bu ve önbellek anahtarı
-  // sayıyı içeriyor — 13 demek yeni bir GET demek.
   const { status, messages, error, refresh } = useMailMessages(12)
   const connect = useConnect(["Mail.Read"], refresh)
 
@@ -184,38 +142,8 @@ export const MailTab = forwardRef(function MailTab({ query, onPick, footer, comp
   return <Filtered ref={ref} {...{ status, error, rows, query, onPick, connect, refresh, footer, compact, index, onIndexChange }} emptyKey="ref.empty.mail" />
 })
 
-/**
- * Dosya sekmeleri — OneDrive ve SharePoint AYRI.
- *
- * Tek "Dokümanlar" sekmesi vardı ve iki farklı yeri tek listede topluyordu:
- * kullanıcı "bu dosya benim mi, ekibin mi" sorusunu listeden cevaplayamıyordu.
- * Ayrım Graph'ın KENDİ alanından geliyor (`parentReference.driveType`):
- * `personal`/`business` kullanıcının kendi sürücüsü, `documentLibrary` bir
- * SharePoint kitaplığı. URL'den tahmin etmek (`-my.sharepoint.com`) bulutlara
- * göre değişiyor; alan değişmiyor.
- *
- * İKİ SEKME TEK İSTEK: ikisi de aynı `useDriveItems` çağrısını yapıyor, yani
- * aynı önbellek girdisini okuyor. Sekme değiştirmek ağa çıkmaz; yalnızca
- * süzgeç değişir. Arama da ortak (`/search/query` kapsamı zaten OneDrive +
- * erişilebilen SharePoint'in tamamı), sonuç aynı alana göre ikiye ayrılır.
- *
- * İzinler bilinçli olarak ayrı: SharePoint'e erişimi olmayan bir kurumda
- * kullanıcı kendi OneDrive'ını görmeye devam eder.
- */
 const ONEDRIVE_TYPES = new Set(["personal", "business"])
 
-/**
- * Bu satır kullanıcının kendi OneDrive'ında mı?
- *
- * Üç sinyal, güvenilirlik sırasıyla:
- *  1. Sürücü kimliği — kesin. `/me/drive` bir kez sorulup önbelleğe alınır.
- *  2. Adres — `/personal/` ve `-my.` kişisel sürücünün deseni, `/sites/` ve
- *     `/teams/` SharePoint'in.
- *  3. `parentReference.driveType` — `/me/drive/recent` satırlarında ÇOĞU
- *     ZAMAN gelmiyor, o yüzden en sonda.
- * Hiçbiri konuşmuyorsa dosya OneDrive sayılır: kullanıcının kendi
- * sürücüsü varsayılan, kayıp satır olmasın.
- */
 function isOwnDrive(item, myDriveId) {
   if (myDriveId && item.driveId) return item.driveId === myDriveId
   const url = item.webUrl || ""
@@ -228,9 +156,6 @@ function isOwnDrive(item, myDriveId) {
 function useFileRows({ mine, query, t }) {
   const [nonce, setNonce] = useState(0)
   const myDriveId = useMyDriveId()
-  // `useDeferredValue` bir debounce DEĞİL: her tuşta yeni bir konum nesnesi
-  // üretiyordu ve "konşimento" yazmak dokuz ayrı `POST /search/query`
-  // demekti. Gerçek bekleme burada.
   const trimmed = query.trim()
   const [deferred, setDeferred] = useState(trimmed)
   useEffect(() => {
@@ -246,9 +171,6 @@ function useFileRows({ mine, query, t }) {
   const rows = useMemo(
     () =>
       items
-        // Satırlar `folder` alanı TAŞIMIYOR, `kind` taşıyor: eski süzgeç
-        // hiçbir şeyi elemiyordu ve arama sonucundaki klasörler besteciye
-        // "Doküman" diye yazılıyordu.
         .filter((it) => it.kind === "file")
         .filter((it) => isOwnDrive(it, myDriveId) === mine)
         .map((it) => ({
@@ -258,15 +180,11 @@ function useFileRows({ mine, query, t }) {
           subtitle: it.modifiedBy || "",
           meta: stamp(it.modified ? new Date(it.modified) : null, false),
           search: searchKey(it.name, it.modifiedBy),
-          // METİN değil ADRES: dosyanın içeriği çekilmez, `tyro office`
-          // kiracıda yetkili ve SharePoint yolunu kendisi çözüyor.
           token: `${t("ref.token.file")} "${it.name}"${it.webUrl ? ` ${it.webUrl}` : ""}`,
         })),
     [items, mine, myDriveId, t],
   )
 
-  // Ham liste dolu ama bu sekmenin dilimi boşsa bunu AÇIKÇA söyle: "hiç
-  // dosya yok" demek yanlış olurdu, dosyalar diğer sekmede duruyor.
   const allInOtherTab = rows.length === 0 && items.some((it) => it.kind === "file")
   return { status, error, rows, scopes, refresh, allInOtherTab, serverFiltered: deferred.length >= 2 }
 }
@@ -297,7 +215,6 @@ export const SharePointTab = forwardRef(function SharePointTab({ query, onPick, 
   )
 })
 
-/** Süzme + liste — dört sekmenin ortak kuyruğu. */
 const Filtered = forwardRef(function Filtered(
   { status, error, rows, query, onPick, connect, refresh, footer, emptyKey, hint, compact, index, onIndexChange },
   ref,

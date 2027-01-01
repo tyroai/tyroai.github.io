@@ -50,6 +50,11 @@
   margin: 0 auto;
   padding: 0 var(--gutter) var(--s10);
 }
+/* Sayfa içinde bloklar grubu (Ürün Sayfası'nın sekmeleri): sayfanın aralığını korur; gizli sekme yer tutmaz. */
+.cbot-stack { display: flex; flex-direction: column; gap: var(--s8); }
+.cbot-stack[hidden] { display: none; }
+/* Ürün Sayfası sekme satırı: solda sekmeler, sağda toplu Excel. */
+.cbot-products-bar { justify-content: space-between; }
 
 /* ── Başlık: nokta + yer satırı, büyük başlık, açıklama; kaydırınca sıkışır, malzeme üstte durur ─ */
 .cbot-sentinel { position: absolute; top: 0; left: 0; right: 0; height: 1px; pointer-events: none; }
@@ -58,7 +63,9 @@
   top: 0;
   z-index: 5;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  /* Başlık en az 26 rem: kontroller (Data Status + grup + ürün) sığmazsa kendi sütununda alt satıra
+     geçer; doğal genişlik başlığı ve açıklamayı dar bir sütuna sıkıştırıyordu (soya grubu, 1280 px). */
+  grid-template-columns: minmax(min(26rem, 100%), 1fr) minmax(0, auto);
   align-items: center;
   gap: var(--s3) var(--s6);
   margin: 0 calc(var(--gutter) * -1);
@@ -75,6 +82,8 @@
 .cbot-head h1 { margin: 0; transition: font-size var(--dur) var(--ease), line-height var(--dur) var(--ease); }
 .cbot-head[data-stuck="true"] h1 { font-size: 1.0625rem; line-height: 1.375rem; letter-spacing: -0.012em; }
 .cbot-head-actions { display: flex; align-items: center; justify-content: flex-end; gap: var(--s2); flex-wrap: wrap; min-height: var(--h-ctl); }
+/* Başlıktaki düğme yanındaki sekmelerle aynı boy ve yazıda durur. */
+.cbot-head-actions .cbot-head-btn { height: var(--h-ctl); font-size: 0.75rem; }
 /* Üst satır ve açıklama kaydırınca yumuşakça kapanır (grid satırı 1fr → 0fr). */
 .cbot-fold { display: grid; grid-template-rows: 1fr; transition: grid-template-rows var(--dur) var(--ease), opacity var(--dur) var(--ease); }
 .cbot-fold > * { overflow: hidden; min-height: 0; }
@@ -89,17 +98,16 @@
 .cbot-head-about b { color: var(--l-1); font-weight: 650; }
 .cbot-head-about a { margin-left: 0.5rem; color: var(--brand-text); font-weight: 600; text-decoration: none; white-space: nowrap; }
 .cbot-head-about a:hover { text-decoration: underline; text-underline-offset: 0.2em; }
-/* Karşılama adı: düz renk, paletin okunur marka tonu (`--brand-text`; koyu temada açık ton). Gradient açık uçta okunmuyordu. */
-.cbot-name { color: var(--brand-text); }
 /* Durum hapı (Dashboard girişi): canlı nokta + kısa durum, marka renginde yumuşak zemin. */
 .cbot-pill {
-  display: inline-flex; align-items: center; gap: 0.4375rem; padding: 0.1875rem 0.6875rem 0.1875rem 0.5625rem; border-radius: 62rem;
+  display: inline-flex; align-items: center; gap: 0.4375rem; height: var(--h-ctl); padding: 0 0.75rem 0 0.625rem; border-radius: 62rem;
   color: var(--brand-text); background: color-mix(in oklab, var(--brand-text) 11%, transparent);
-  font-weight: 700; letter-spacing: 0.09em; text-transform: uppercase;
+  font-size: 0.75rem; line-height: 1; font-weight: 700; letter-spacing: 0.09em; text-transform: uppercase;
 }
 .cbot-pill::before { content: ""; flex: none; width: 0.4375rem; height: 0.4375rem; border-radius: 62rem; background: currentColor; }
 .cbot-pill[data-tone="warn"] { color: color-mix(in oklab, var(--c-warn) 72%, var(--foreground)); background: color-mix(in oklab, var(--c-warn) 18%, transparent); }
-.cbot-when { color: var(--l-2); }
+/* Sağdaki sekmelerle aynı yazı boyu ve satır yüksekliği: hap, tarih ve kontroller tek çizgide durur. */
+.cbot-when { color: var(--l-2); font-size: 0.75rem; line-height: var(--h-ctl); }
 @container cbotpage (max-width: 46rem) {
   .cbot-head { grid-template-columns: minmax(0, 1fr); }
   .cbot-head-actions { justify-content: flex-start; }
@@ -123,57 +131,6 @@
 .cbot-card-foot { display: grid; gap: var(--s2); padding: var(--s4) var(--s6); border-top: 1px solid var(--c-sep); color: var(--l-2); }
 .cbot-grid { display: grid; gap: var(--s4); grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); }
 .cbot-grid[data-cols="2"] { grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr)); }
-
-/* ── Öne çıkanlar (Dashboard): her satır bir cümle, kendi sayfasına gider; noktası alan renginde ─── */
-.cbot-highlights-group { margin-top: var(--s4); padding-top: var(--s4); border-top: 1px solid var(--c-sep); max-width: 62rem; }
-.cbot-highlights-title { margin: 0 0 var(--s1); color: var(--l-2); }
-.cbot-highlights { display: grid; gap: var(--s1); margin: 0; padding: 0; list-style: none; }
-.cbot-highlights a {
-  display: flex; align-items: baseline; gap: var(--s3); padding: 0.375rem 0.5rem; margin: 0 -0.5rem;
-  color: var(--l-2); text-decoration: none; border-radius: var(--r-ctl);
-  transition: background var(--dur) var(--ease), color var(--dur) var(--ease);
-}
-.cbot-highlights a::before { content: ""; flex: none; align-self: center; width: 0.4375rem; height: 0.4375rem; border-radius: 62rem; background: var(--hue); }
-.cbot-highlights a > span { flex: 1 1 auto; min-width: 0; text-wrap: pretty; }
-.cbot-highlights a > svg { flex: none; align-self: center; color: var(--l-4); transition: transform var(--dur) var(--ease), color var(--dur); }
-.cbot-highlights a:hover { background: var(--c-fill-1); color: var(--l-1); }
-.cbot-highlights a:hover > svg { transform: translateX(2px); color: var(--hue); }
-.cbot-highlights b { color: var(--l-1); font-weight: 650; }
-
-/* ── Özet kartı: tek cümle, rakamlar vurgulu, altta kaynak; kelime kelime belirir ────────────────── */
-.cbot-insight { position: relative; display: grid; gap: var(--s2); padding: var(--s2) 0; }
-/* Başlıktan hemen sonra gelen özet ince bir çizgiyle ayrılır: "neredesin" (başlık) ile "ne söylüyor" (içerik) ayrışır. */
-.cbot-head + .cbot-insight { margin-top: calc(var(--s3) * -1); padding-top: var(--s6); border-top: 1px solid var(--c-sep); }
-.cbot-insight-head { display: flex; align-items: center; flex-wrap: wrap; gap: 0.125rem var(--s4); color: var(--l-3); }
-/* Sohbetteki gerçek küre (BrandOrb: Orb Studio'da seçilen küre ya da maskot) küçük boy; halesi kutudan taşar, satırı bozmaz. */
-.cbot-insight-icon { position: relative; flex: none; width: 1.25rem; height: 1rem; }
-.cbot-insight-icon > * { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); }
-/* Maskot seçiliyse yüzü yazıya, yani sağa bakar (CSS dönüşümü imleç takibinin öznitelik dönüşümünü ezer; birim SVG kullanıcı birimidir). */
-.cbot-insight-icon [data-look] { transform: translate(34px, 0); transition: transform 400ms var(--ease); }
-.cbot-insight-label {
-  display: inline-flex; align-items: center; gap: 0.5rem; margin-right: auto; font-size: 0.8125rem; line-height: 1.25rem;
-  color: color-mix(in oklab, var(--hue) 72%, var(--foreground)); font-weight: 700; letter-spacing: 0.09em; text-transform: uppercase;
-}
-.cbot-insight-text { margin: 0; max-width: 62rem; text-wrap: balance; font-weight: 600; }
-.cbot-insight-text b {
-  font-weight: 700; color: color-mix(in oklab, var(--hue) 72%, var(--foreground));
-  background: color-mix(in oklab, var(--hue) 12%, transparent); border-radius: 0.375rem; padding: 0.0625rem 0.3125rem;
-  -webkit-box-decoration-break: clone; box-decoration-break: clone;
-}
-.cbot-insight-read { margin: var(--s1) 0 0; max-width: 62rem; color: var(--l-2); font-size: 0.9375rem; line-height: 1.4375rem; text-wrap: pretty; }
-.cbot-insight-text b.cbot-chip { cursor: help; transition: background var(--dur) var(--ease); }
-.cbot-insight-text b.cbot-chip:hover, .cbot-insight-text b.cbot-chip:focus-visible { background: color-mix(in oklab, var(--hue) 22%, transparent); }
-/* Tooltip portalda (kökün dışında) çizilir: sınıflar jenerik, renk bulunduğu tooltip zemininden gelir. */
-.cbot-chip-tip { display: block; width: max-content; min-width: 13.5rem; max-width: 26rem; padding: 0.625rem 0.75rem; text-align: left; }
-.cbot-chip-tip-body { display: block; }
-.cbot-chip-tip p { margin: 0; }
-.cbot-chip-tip-title { margin-bottom: 0.375rem !important; font-weight: 650; }
-.cbot-chip-tip-row { display: flex; justify-content: space-between; gap: 1.25rem; font-variant-numeric: tabular-nums; line-height: 1.5; }
-.cbot-chip-tip-row span { opacity: 0.72; white-space: nowrap; }
-.cbot-chip-tip-row b { font-weight: 650; white-space: nowrap; }
-.cbot-chip-tip-note { margin-top: 0.5rem !important; padding-top: 0.5rem; border-top: 1px solid color-mix(in oklab, currentColor 20%, transparent); opacity: 0.72; line-height: 1.4; }
-.cbot-w { display: inline-block; animation: cbot-rise 520ms var(--ease) both; animation-delay: calc(var(--i, 0) * 32ms + 80ms); }
-@keyframes cbot-rise { from { opacity: 0; transform: translateY(6px); filter: blur(4px); } to { opacity: 1; transform: none; filter: blur(0); } }
 
 /* ── Not, açılır bölüm, iskelet, boş durum ───────────────────────────────────────────────── */
 .cbot-note {
@@ -242,7 +199,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .cbot-w { animation: none; }
   .cbot-root *, .cbot-root *::before, .cbot-root *::after { transition-duration: 1ms !important; animation-duration: 1ms !important; animation-iteration-count: 1 !important; }
 }
 @media (prefers-reduced-transparency: reduce) {

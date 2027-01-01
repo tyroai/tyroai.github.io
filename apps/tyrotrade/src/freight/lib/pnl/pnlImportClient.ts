@@ -6,11 +6,6 @@ import type { SourceKind } from "@/freight/lib/pnl/pnlSources";
 
 export { sourceKindOf, type SourceKind } from "@/freight/lib/pnl/pnlSources";
 
-/**
- * `tyro_TradePnlImport` ve iki rakam tablosuna YAZAN tek dosya. Yazma yetkisi sunucuda: yalnız
- * "tyroTrade Security Admin" rolü (tam yetkili adminler) bu tablolara yazabilir ve içe aktarma
- * kayıtlarını okuyabilir; arayüzün düğmeyi gizlemesi yalnız bir kolaylık.
- */
 
 export const IMPORT_SET = "tyro_tradepnlimports";
 
@@ -56,7 +51,6 @@ export async function downloadImportFile(id: string): Promise<ArrayBuffer> {
   return res.arrayBuffer();
 }
 
-/** Kayıt ETKİSİZ açılır; rakamlar yazıldıktan sonra `activate` ile etkinleşir. */
 export async function createImport(input: {
   name: string;
   kind: SourceKind;
@@ -94,7 +88,6 @@ export async function setImportActive(id: string, active: boolean): Promise<void
 export const MONTH_ID = "tyro_tradepnlmonthid";
 export const LINE_ID = "tyro_tradepnlstatementlineid";
 
-/** Tablodaki satırlar, kimlikleriyle (karşılaştırma için). */
 export async function readCurrentRows() {
   const [months, lines] = await Promise.all([
     readAll<MonthRow & Record<string, unknown>>(MONTH_SET, [MONTH_ID, ...MONTH_COLUMNS]),
@@ -103,7 +96,6 @@ export async function readCurrentRows() {
   return { months, lines };
 }
 
-/** Farkı yazar: önce silme, sonra güncelleme, en son ekleme (anahtar çakışması olmasın). */
 export async function applyDiff<R extends object>(
   set: string,
   diff: RowDiff<R>,

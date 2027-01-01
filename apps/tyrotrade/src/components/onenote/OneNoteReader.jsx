@@ -23,14 +23,6 @@ import { oneNoteFrameDoc } from "@/lib/onenote/onenoteFrame"
 import { placeholdImages } from "@/lib/onenote/onenoteImages"
 import "./onenoteReader.css"
 
-/**
- * Sayfa okuyucu — masaüstünde sağdan bölme, telefonda tam ekran (posta okuyucusunun kabuğu):
- * defter yolu, başlık, düzenlenme damgası; sağda tek boy araç satırı (TYRO, "OneNote'ta aç",
- * Paylaş, Kapat — `docs/design-system.md` › Araç çubuğu standardı) ve kilitli çerçevede sayfa
- * (`lib/onenote/onenoteFrame`: uygulamanın temasında okuma yüzeyi; betik, form, aynı köken
- * kapalı; görsel yalnız `data:`). İndirilemeyen görsel yer tutucu kutu olur ve dipnotta
- * söylenir. Escape, dışarı tıklama ve telefonda Geri kapatır.
- */
 export function OneNoteReader({ page, onClose }) {
   const open = Boolean(page)
   useBackToClose(open, onClose)
@@ -56,16 +48,10 @@ function OpenLink({ href, size = "toolbar", className }) {
   )
 }
 
-/** Paletin bağlantı mürekkebi, çözülmüş (`:root`ta `var()` yerine konmuş hâli). */
 const brandInk = () =>
   getComputedStyle(document.documentElement).getPropertyValue("--brand-ink").trim() || null
 
-/**
- * Çerçevenin teması ve bağlantı rengi. Tema sınıfını sağlayıcı yerleşim efektinde koyar: değişince
- * okuma bir kare sonra yapılır (sınıf yerinde), açılışta doğrudan.
- */
 function useFrameInk() {
-  // Sağlayıcısız (bileşen testi) da çalışır: tema o zaman kök sınıftan okunur.
   const theme = useContext(ThemeContext)?.theme
   const palette = useContext(PaletteContext)?.palette
   const [link, setLink] = useState(brandInk)
@@ -77,7 +63,6 @@ function useFrameInk() {
   return { dark, link }
 }
 
-/** Düzenle kipinin düğmeleri: Vazgeç (değişiklikleri bırakır) · Kaydet (birincil). */
 function EditActions({ edit, editor, onCancel, className }) {
   const { t } = useLocale()
   return (
@@ -108,8 +93,6 @@ function ReaderPane({ page, onClose }) {
   const { t, locale } = useLocale()
   const { dark, link } = useFrameInk()
   const content = usePageContent(page.id)
-  // Düzenle kipi (`OneNoteEditor`, `Notes.ReadWrite`): okuma çerçevesinin yerinde düzenleyici;
-  // araç satırı Vazgeç · Kaydet olur. Kayıt bitince okuyucu sayfanın yeni hâlini çeker.
   const [editing, setEditing] = useState(false)
   const [edit, setEdit] = useState({ dirty: false, busy: false, ready: false })
   const editor = useRef(null)
@@ -134,8 +117,6 @@ function ReaderPane({ page, onClose }) {
     <SheetContent
       side="right"
       showCloseButton={false}
-      // Sohbet rıhtımı da Escape dinliyor: bölmeyi kapatan Escape rıhtımı kapatmasın. Düzenleme
-      // kaydedilmemişse Escape ve dışarı tıklama kapatmaz (değişiklik kaybolmasın), uyarır.
       onEscapeKeyDown={(e) => {
         e.stopPropagation()
         if (editing && edit.dirty) {
@@ -219,7 +200,6 @@ function ReaderPane({ page, onClose }) {
         {!editing && doc && (
           <iframe
             title={title}
-            // Bağlantılar yeni sekmede; betik, form ve aynı köken KAPALI (`lib/mailFrame`).
             sandbox="allow-popups allow-popups-to-escape-sandbox"
             className="on-reader-frame"
             srcDoc={doc}
@@ -244,7 +224,7 @@ function ReaderPane({ page, onClose }) {
           </div>
         )}
       </div>
-      {/* Telefonda eylemler başparmağın altında, başlık tam genişlik kalsın. */}
+      { }
       <div className="on-reader-foot">
         {editing ? (
           <EditActions

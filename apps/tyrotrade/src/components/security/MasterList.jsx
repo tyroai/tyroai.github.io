@@ -7,10 +7,6 @@ import { COLUMN_KEYS, unitKeyFor, VIEW_ICON } from "./rows"
 
 const CHIP = "inline-flex h-6 items-center rounded-full px-2 text-xs"
 
-/**
- * Ölçer: rakam kesin cevabı, çubuk SIRALAMAYI verir. Mürekkep NÖTR — geniş erişim bir bulgu değil
- * bir olgu; paydası bilinmeyen kolona (merkezler) çizilmez.
- */
 function Meter({ value, total }) {
   const pct = total > 0 ? Math.round((value / total) * 100) : 0
   return (
@@ -20,7 +16,6 @@ function Meter({ value, total }) {
   )
 }
 
-/** Kişi satırında adres yerel kısım + soluk alan adı (tyro'nun `IdentityCell`i). */
 function Subtitle({ text, split }) {
   const at = split ? text.indexOf("@") : -1
   if (at === -1) return <>{text}</>
@@ -32,7 +27,6 @@ function Subtitle({ text, split }) {
   )
 }
 
-/** İkinci sütun: ilk birkaç çip + "+n"; hiç yoksa satırın notu (simge + soluk cümle). */
 function Chips({ row, shown }) {
   const { note } = row
   if (!row.chips.length) {
@@ -114,11 +108,6 @@ function Row({ row, view, open, wide, onOpen }) {
   )
 }
 
-/**
- * Usta listesi (tyro'nun Kullanıcılar listesi): kart yüzeyinde başlık satırı (sütun adları ·
- * sayaç · satır sonundaki rakamın BİRİMİ) ve ayraçlı satırlar. Açık satır yalnız zeminle ayrılır.
- * `wide` iken ad ve çipler iki sütun; dar listede alt alta.
- */
 export function MasterList({ view, rows, visible, openId, wide, onOpen, listRef, onKeyDown }) {
   const { t, locale } = useLocale()
   const [mainKey, chipsKey] = COLUMN_KEYS[view]

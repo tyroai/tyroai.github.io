@@ -41,89 +41,29 @@ import { useBrandAccent } from "@/freight/hooks/useBrandAccent";
 import { useLocale } from "@/hooks/useLocale";
 import { cn } from "@/lib/utils";
 
-/**
- * Bütçe ↔ gerçekleşen karşılaştırması, MALİYET MERKEZİ kırılımıyla.
- *
- * ÜÇ kademe: merkez satırı → (açılınca) kategori satırları → (kategoriye
- * dokununca) O KATEGORİNİN fiş hareketleri. Hareketler bir dönem merkezin
- * altında tek yığındı; dört kategorinin fişi karışık akıyordu ve "bu tutar
- * hangi kalemden" sorusu satırda cevapsızdı.
- *
- * ŞİRKET BANDI YOK. Bütçe planının tamamı tek tüzel kişilik altında
- * duruyor (ölçüldü: 444/444 satır `dtrk`), yani bir şirket kademesi tek
- * elemanlı bir grup üretir ve okumaya hiçbir şey katmaz. Şirket bilgisi
- * merkez satırının altyazısında ve hareket satırlarında görünür.
- *
- * FARKIN YÖNÜ: `bütçe − gerçekleşen`. POZİTİF = bütçenin altında (yeşil),
- * NEGATİF = bütçe aşımı (kırmızı). Yalnız Fark ve Fark % boyanır; bütçe ve
- * gerçekleşen mürekkep renginde kalır, yoksa tablo bir ışık panosuna döner.
- *
- * ─── GÖRSEL SÖZLEŞME (Bütçe tablosuyla ORTAK) ────────────────────────────
- * Ekrana giren YENİ HUE SAYISI = 0. "Çok siyah beyaz" şikayeti bir renk
- * şikayeti değildi; ölçülen üç sebebi vardı: (a) kademeler arasındaki tek
- * farkın 1 puanlık alfa olması, (b) TOPLAM satırının topladığı satırlardan
- * KÜÇÜK basılması, (c) açık temada `--card` ile `--background`ın birebir
- * aynı olması yüzünden `.glass`ın hiç yüzey üretmemesi. Üçü de renk
- * eklemeden çözülür: YÜZEY (`--plane-*`) + ÖLÇEK + BOŞLUK.
- *
- * Kademe = düzlem + girinti + punto + ağırlık. Mürekkep alfası BEŞ değerle
- * sınırlıdır ve liste kapalıdır: tam · /[0.78] · /[0.55] · /[0.45] · /[0.22].
- *
- * `uppercase` taşıyan HER eleman `lang={locale}` almak zorundadır: CSS
- * `text-transform` Türkçe'de "Maliyet Merkezi" → "MALIYET MERKEZI" yazar.
- */
 
-/** Kolon başlığı — evin kaş dili. Bütçe tablosuyla birebir aynı. */
-/**
- * Kolon başlığı (istek üzerine, 2026-08-31).
- *
- * ZEMİN TEMA RENGİ DEĞİL, TABLONUN KENDİ YÜZEYİ (`--plane-0`). Renk
- * zeminden MÜREKKEBE taşındı: başlıklar marka tonunda ve yarı kalın,
- * zemin sade. Dolgulu bir başlık bandı tabloyu bir "araç çubuğu" gibi
- * gösteriyordu; oysa bu bir rapor ve ekrandaki en koyu şey rakamlar
- * olmalı — başlık onları adlandırır, onlarla yarışmaz.
- *
- * ⚠️ `text-brand` (= `--brand-text`), `--brand-via` DEĞİL: ilki paletin
- * METİN için ayarlanmış tonu, ikincisi çizgi/dolgu tonudur ve açık zemin
- * üstünde bazı paletlerde okunmuyor.
- *
- * ⚠️ ZEMİN OPAK KALMAK ZORUNDA: başlık YAPIŞKAN, altından kayan satırlar
- * içinden geçmemeli. `--plane-0` = `--card`, opak.
- */
 const TH =
   "px-3.5 py-3 text-[0.75rem] font-semibold tracking-[0.01em] text-brand whitespace-nowrap";
 
 const LABEL_MIN = 300;
-/** Etiket kolonunun payı; kalanı sayısal kolonlar EŞİT böler. */
 const LABEL_PCT = 30;
 
-/** Etiketten SONRAKİ kolonlar — sırası kullanıcınındır (sürüklenebilir).
- *  Etiket kolonu listede YOK: o ağacın omurgası ve yerinde kalır. */
 export const PNL_DEFAULT_COLUMNS: readonly GroupedColumn[] = [
   { field: "annualBudgetUsd", labelKey: "fc.pnl.col.annual", width: 140, align: "right" },
   { field: "periodBudgetUsd", labelKey: "fc.pnl.col.budgetPeriod", width: 140, align: "right" },
-  /* PLANLANAN, GERÇEKLEŞENİN SOLUNDA (2026-09-03, istek üzerine): fark
-     `bütçe − plan − gerçekleşen` ve kolonlar da o sırayla okunuyor. */
   { field: "projectedUsd", labelKey: "fc.pnl.col.projected", width: 140, align: "right" },
   { field: "actualUsd", labelKey: "fc.pnl.col.actual", width: 140, align: "right" },
   { field: "varianceUsd", labelKey: "fc.pnl.col.variance", width: 140, align: "right" },
   { field: "variancePct", labelKey: "fc.pnl.col.variancePct", width: 100, align: "right" },
 ];
 
-/** Etiket dışındaki her kolon sayısal: ilk tıklamada BÜYÜKTEN küçüğe. */
 const PNL_NUMERIC: ReadonlySet<string> = new Set(PNL_DEFAULT_COLUMNS.map((c) => c.field));
 
-/** Varsayılan sıralama sayfanın belgelenmiş kuralı: DÖNEM BÜTÇESİ AZALAN. */
 const PNL_DEFAULT_SORT: GroupSort = { field: "periodBudgetUsd", direction: "desc" };
 
-/** Süzülebilen tek iki alan. Tutarlar bir TOPLAMdır — hiçbir hareket
- *  satırında birebir karşılığı yok, "bu değere göre filtrele" boş liste
- *  döndürürdü. Fiş ve hareket metni ise P&L aramasının BİLEREK dışında
- *  (eşleşmeyen hareket gerçekleşen toplamdan düşer, fark yanlış çıkar). */
 const PNL_FILTERABLE: ReadonlySet<string> = new Set([
   "costCenter",
   "category",
-  // Hareket kuyusunun metin kolonları — arama artık onlarda da çalışıyor.
   "voucher",
   "accountName",
   "party",
@@ -141,60 +81,30 @@ export function PnlGroupTable({
   onReorder,
 }: {
   summary: PnlSummary;
-  /** Pencere tek takvim ayıysa başlık "Aylık Bütçe", değilse "Dönem Bütçesi". */
   singleMonth: boolean;
   searchActive: boolean;
   emptyText: string;
   onOpenInActual?: (costCenter: string) => void;
-  /** Sağ tık → "Bu değere göre filtrele". Yalnız merkez ve kategoride. */
   onFilterByValue?: (field: string, value: string) => void;
-  /** Etiketten sonraki kolonlar, kullanıcının sırasıyla. */
   columns: readonly GroupedColumn[];
   onReorder: (fields: string[]) => void;
 }) {
   const { t, locale } = useLocale();
   const isMobile = useIsMobile();
   const scrollerRef = React.useRef<HTMLDivElement>(null);
-  // Yapışkan kimlik kolonu YALNIZCA tablo yatayda taşarken — opak zemin
-  // panelin camıyla dikiş yapıyor (bkz. `useHorizontalOverflow`).
   const stuck = useHorizontalOverflow(scrollerRef);
-  // Zemin artık tablonun KENDİ düzlemi: yapışkan hücre ile kaydırılan
-  // gövde arasındaki dikiş yapısal olarak imkânsız.
   const stickyCell = stuck ? "sticky left-0 z-[1] bg-[var(--plane-0)]" : "";
   const [open, setOpen] = React.useState<Set<string>>(() => new Set());
-  // Hareketler artık MERKEZİN değil KATEGORİNİN altında: bir merkezde dört
-  // kategori var ve hepsinin fişini tek yığın hâlinde dökmek "bu tutar
-  // hangi kalemden" sorusunu okuyucuya bıraktığı için kategoriye
-  // tıklandığında yalnız o kalemin hareketleri açılır.
   const [openCats, setOpenCats] = React.useState<Set<string>>(() => new Set());
-  /** Üst merkez (TRADING CO) açma durumu — merkezinkiyle aynı akordiyon
-   *  kuralı: aynı anda tek grup açık kalır. */
   const [openGroups, setOpenGroups] = React.useState<Set<string>>(() => new Set());
   const toggleGroup = React.useCallback((key: string) => {
     setOpenGroups((prev) => (prev.has(key) ? new Set<string>() : new Set([key])));
   }, []);
 
-  /**
-   * AKORDİYON: aynı anda TEK merkez açık kalır.
-   *
-   * Çoklu açıkken bir merkezin kategorileri ve fiş kuyusu ekranı doldurup
-   * bir sonrakini görünmez yapıyordu — kullanıcı "önceki detaylardan
-   * yenisini göremiyorum" dedi. Kapatma davranışı değişmedi: açık merkeze
-   * tekrar basmak onu kapatır.
-   *
-   * `openCats` TEMİZLENMEZ: kapanan merkezin kategorileri zaten çizilmiyor,
-   * ve merkez yeniden açıldığında kullanıcının bıraktığı yerden devam
-   * etmesi kayıp değil kazançtır.
-   */
   const toggle = React.useCallback((key: string) => {
     setOpen((prev) => (prev.has(key) ? new Set<string>() : new Set([key])));
   }, []);
 
-  /* ── Sağ tık menüsü ──────────────────────────────────────────────────
-     Gerçekleşen sekmesindeki menünün AYNISI (aynı bileşen, aynı üç
-     eylem); tek fark hangi alanların süzülebildiği. Hücreler `data-col`
-     ve `data-value` taşır, menü değeri DOM'dan okur — satır dizinini
-     ağacın dört kademesi boyunca aşağı taşımaya gerek kalmaz. */
   const cellColumns = React.useMemo(
     () => [
       { field: "costCenter", labelKey: "fc.budget.col.costCenter" },
@@ -208,8 +118,6 @@ export function PnlGroupTable({
       { field: "actualUsd", labelKey: "fc.pnl.col.actual" },
       { field: "varianceUsd", labelKey: "fc.pnl.col.variance" },
       { field: "variancePct", labelKey: "fc.pnl.col.variancePct" },
-      // Açılan kategorinin hareket satırları — Gerçekleşen sekmesinin
-      // kolon adlarının ta kendisi.
       { field: "invoiceDate", labelKey: "fc.col.invoiceDate" },
       { field: "createdDate", labelKey: "fc.col.createdDate" },
       { field: "dayDiff", labelKey: "fc.col.dayDiff" },
@@ -224,11 +132,6 @@ export function PnlGroupTable({
 
   const [cellAsk, setCellAsk] = React.useState<CellAskTarget | null>(null);
 
-  /* ── Sıralama ────────────────────────────────────────────────────────
-     Gruplu bir tabloda sıralama DÜZ olamaz: satırlar birbirinin çocuğu.
-     Seçilen kolon HER KADEMEDE kendi kardeşleri arasında uygulanır —
-     merkezler kendi aralarında, bir merkezin kategorileri kendi aralarında.
-     Grup yapısı korunur, yalnızca sıra değişir. */
   const [sort, setSort] = React.useState<GroupSort>(PNL_DEFAULT_SORT);
   const { dragIndex, dragPropsFor, keyDownFor, handleSort, dropEdgeClass } = useGroupedHeader({
     columns,
@@ -242,9 +145,6 @@ export function PnlGroupTable({
     const num = (n: object) =>
       (n as unknown as Record<string, number | null>)[sort.field] ?? null;
     const centerValue = (n: PnlCenterNode) => (sort.field === "label" ? n.costCenter : num(n));
-    // Alfabetik sıralama EKRANDAKİ ada göre: kullanıcı "Consultancy,
-    // Hosting, Marketing, Travel" bekler, ERP'nin yazımına göre sıralanmış
-    // bir liste rastgele görünürdü.
     const catValue = (n: PnlCategoryNode) =>
       sort.field === "label" ? categoryLabel(n.category) : num(n);
     return sortSiblings(summary.centers, centerValue, sort.direction, locale).map((c) => ({
@@ -253,18 +153,6 @@ export function PnlGroupTable({
     }));
   }, [summary.centers, sort, locale]);
 
-  /**
-   * ÜST MERKEZ ÖRGÜSÜ. Merkezler zaten sıralı; grup, üyelerinin İLK
-   * göründüğü yerde doğar, yani sıralama kararı gruba da uygulanmış olur
-   * ve grup listenin başına/sonuna zıplamaz.
-   *
-   * Grup satırının rakamları ÇOCUKLARINDAN toplanır, ayrı bir sorgudan
-   * değil: kullanıcı grubun yalnız bir merkezine yetkiliyse grup satırı
-   * da yalnız onu sayar — kapsam şeridi zaten bunu söylüyor.
-   *
-   * ⚠️ YÜZDE TOPLAMLARDAN YENİDEN HESAPLANIR, alt yüzdelerin ortalaması
-   * ALINMAZ (tablonun her kademesindeki kural). Bütçe 0 ise `null` → "—".
-   */
   const renderRows = React.useMemo(() => {
     const grouped = groupByParent(centers, (c) => c.costCenter);
     const out: Array<
@@ -334,37 +222,26 @@ export function PnlGroupTable({
       ref={scrollerRef}
       className="relative min-h-0 min-w-0 max-w-full flex-1 overflow-auto bg-[var(--plane-0)]"
     >
-      {/* `width: 100%` + `minWidth`: altı kolon geniş ekranda tabloyu
-          doldurmaz ve sağda ölü bir şerit bırakırdı (gerçekleşen tablosunda
-          13 kolon her zaman taştığı için bu sorun yok). Dar ekranda
-          `minWidth` devreye girer ve tablo yatay kaydırılır. */}
+      {
+}
       <table
-        // `h-full` DOLGU SATIRIYLA birlikte çalışır (aşağıda): toplam
-        // satırı panelin dibine yapışsın diye.
         className="h-full border-collapse table-fixed text-[0.8125rem] tabular-nums"
         style={{ width: "100%", minWidth: tableWidth }}
       >
         <colgroup>
-          {/* YÜZDE, sabit piksel DEĞİL (istek üzerine): sayısal kolonlar
-              kalan genişliği EŞİT paylaşır. Eskiden hepsi sabit px'ti ve
-              artan her piksel etiket kolonuna düşüyordu — geniş panelde
-              merkez adının sağında yüzlerce piksellik ölü alan. Artan yer
-              artık altı kolona birden dağılıyor.
-              `minWidth` tabloda duruyor (aşağıda `tableWidth`), yani dar
-              panelde yatay kaydırma davranışı değişmedi. */}
+          {
+}
           <col style={{ width: `${LABEL_PCT}%`, minWidth: LABEL_MIN }} />
           {columns.map((c) => (
             <col key={c.field} style={{ width: `${(100 - LABEL_PCT) / columns.length}%` }} />
           ))}
         </colgroup>
-        {/* Zemin ve ayırıcı çizgi HÜCREDE, satır grubunda DEĞİL: CSS
-            tablo boyama sırası satır grubu → satır → hücre olduğu için,
-            hücreler opak zemin aldığı an `<thead>`e verilen bir inset
-            gölge hücrelerin ALTINDA kalır ve görünmez olur. */}
+        {
+}
         <thead className="sticky top-0 z-10">
           <tr>
-            {/* ETİKET KOLONU: sıralanabilir ama SÜRÜKLENEMEZ — ağacın
-                omurgası, ikinci sıraya düşerse kademeler okunamaz. */}
+            {
+}
             <th
               tabIndex={0}
               onClick={() => handleSort("label")}
@@ -397,22 +274,11 @@ export function PnlGroupTable({
                   {...dragPropsFor(index)}
                   className={cn(
                     TH,
-                    // ⚠️ YAPIŞKAN HÜCRENİN HOVER ZEMİNİ DE OPAK OLMALI.
-                    // Eskiden `hover:bg-foreground/[0.04]` idi: SAYDAM bir
-                    // karışım ve `background-color` tek değer olduğu için
-                    // opak `--plane-2`yi TAMAMEN eziyordu. İmleç bir kolon
-                    // başlığının üstüne gelince o hücre camlaşıyor ve
-                    // altından kayan satırın rakamı görünüyordu (bildirilen
-                    // hata). Karışım artık düzlemin İÇİNE yapılıyor.
                     "text-right bg-[var(--plane-0)]",
                     "shadow-[inset_0_-1px_0_0_color-mix(in_oklab,var(--brand-via)_40%,transparent)]",
                     "cursor-pointer select-none hover:bg-[color-mix(in_oklab,var(--foreground)_4%,var(--plane-0))]",
                     "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand/40",
-                    // Yıllık bütçe dar masaüstünde düşer: karşılaştırmanın
-                    // kendisi değil, bağlamıdır.
                     c.field === "annualBudgetUsd" && "hidden lg:table-cell",
-                    // OLGU ↔ YARGI sınırı fark kolonunun SOLUNDA: solunda ne
-                    // olduğu, sağında ne anlama geldiği yazar.
                     c.field === "varianceUsd" && "border-l border-[var(--plane-line)]",
                     dragIndex === index && "opacity-40",
                     active && !edge && "text-foreground shadow-[inset_0_-2px_0_0_var(--brand-via)]",
@@ -452,26 +318,16 @@ export function PnlGroupTable({
               );
             }
             const center = row.item;
-            // Grubun İÇİNDEKİ merkez bir kademe içeride başlar; grup
-            // kapalıysa hiç çizilmez.
             const inGroup = row.parent !== null;
             if (inGroup && !openGroups.has(row.parent as string)) return null;
             const expanded = open.has(center.key);
             return (
               <React.Fragment key={center.key}>
-                {/* Satırda `role="button"` YOK ve bu bilinçli: ARIA'da
-                    button rolü "children presentational" taşır, yani
-                    satırın içindeki infotip tetikleyicileri erişilebilirlik
-                    ağacından düşerdi. Açma/kapama artık etiket hücresindeki
-                    GERÇEK düğmede; satır fare kolaylığı için tıklanabilir
-                    kalır ama klavye ve ekran okuyucu düğmeyi görür. */}
+                {
+}
                 <tr
                   onClick={() => toggle(center.key)}
                   className={cn(
-                    // `border-b` → `border-t`: çizgi grubun ALTINI değil
-                    // BAŞINI işaretler; açılan kategoriler bir sonraki
-                    // merkezin çizgisiyle kapanır. `first:border-t-0` şart,
-                    // yoksa thead'in gölgesiyle çift çizgi olur.
                     "group/center cursor-pointer border-t border-[var(--plane-line)] first:border-t-0",
                     "[&>td]:transition-colors [&>td]:duration-100",
                     expanded ? "[&>td]:bg-[var(--plane-1)]" : "hover:[&>td]:bg-[var(--plane-1)]",
@@ -482,10 +338,6 @@ export function PnlGroupTable({
                     data-value={center.costCenter}
                     className={cn(
                       "relative pl-4 pr-3 py-3 align-middle",
-                      // GRUBUN İÇİNDEKİ merkez 24px içeride başlar ve
-                      // grubun chevron merkezinden inen dikey rayı taşır —
-                      // kategori satırlarındaki modülün aynısı, bir kademe
-                      // yukarıda. Satır başına 1 pseudo-element, 0 DOM düğümü.
                       inGroup && "before:absolute before:left-6 before:top-0 before:bottom-0 before:w-px",
                       inGroup && "before:bg-[var(--plane-line-soft)] before:content-['']",
                       stickyCell,
@@ -496,8 +348,6 @@ export function PnlGroupTable({
                         type="button"
                         aria-expanded={expanded}
                         onClick={(e) => {
-                          // Satır da dinliyor; iki kez tetiklenip grubu
-                          // açıp kapatmasın.
                           e.stopPropagation();
                           toggle(center.key);
                         }}
@@ -518,12 +368,8 @@ export function PnlGroupTable({
                           <CenterSubline center={center} t={t} />
                         </span>
                       </button>
-                      {/* Merkez adının yanında EK GÖSTERGE YOK. Önce
-                          "bütçesiz" rozeti, sonra kullanım yüzdesi
-                          denendi; ikisi de satırda ZATEN yazan bir şeyi
-                          tekrar ediyordu (bütçe · gerçekleşen · fark ·
-                          fark % aynı satırda). Etiket kolonu adı taşır,
-                          yargıyı sağdaki kolonlar taşır. */}
+                      {
+}
                     </span>
                   </td>
                   {columns.map((c) => (
@@ -534,11 +380,6 @@ export function PnlGroupTable({
                 {expanded && (
                   <>
                     {center.categories.map((cat) => {
-                      /* Detayı olmayan kategori açılmaz: boş bir çekmece açan
-                         chevron, affordance yalanıdır. Detay = PLAN KAYITLARI
-                         + hareketler (2026-09-11, istek üzerine), yani yalnız
-                         planı olan bir kategori de açılır — sunumdaki kuralın
-                         aynısı. */
                       const canOpen = cat.rows.length > 0 || cat.planRows.length > 0;
                       const catOpen = canOpen && openCats.has(cat.key);
                       return (
@@ -554,26 +395,17 @@ export function PnlGroupTable({
                           >
                             <td
                               data-col="category"
-                              // Menü de ekrandaki adı taşır: kopyalanan,
-                              // sorulan ve süzülen değer görünenle aynı
-                              // olmalı (arama samanlığı da etikete göre).
                               data-value={categoryLabel(cat.category)}
-                              // Ham ERP yazımı balonda: raporu D365 ile
-                              // karşılaştıran kişinin ona ihtiyacı var.
                               title={categoryOriginal(cat.category)}
                               className={cn(
                                 "relative pl-4 pr-3 py-2 align-middle",
-                                // DİKEY RAY: merkezin chevron MERKEZİ
-                                // (pl-4=16 + 8) = 24px. Yatay çizgi yerine
-                                // geçer, satır başına 1 pseudo-element.
                                 "before:absolute before:left-6 before:top-0 before:bottom-0 before:w-px",
                                 "before:bg-[var(--plane-line-soft)] before:content-['']",
                                 stickyCell,
                               )}
                             >
-                              {/* Satır geneli `text-muted-foreground` KALKTI:
-                                  kademe farkını artık düzlem + girinti + punto
-                                  taşıyor, açılan grubun İÇİ okunur olmalı. */}
+                              {
+}
                               <span className="relative flex min-w-0 items-center gap-1.5 pl-6">
                                 {canOpen ? (
                                   <button
@@ -622,19 +454,15 @@ export function PnlGroupTable({
 
                           {catOpen && (
                             <tr className="[&>td]:bg-[var(--plane-1)]">
-                              {/* `data-fc-cost-center`: sağ tık menüsü bu
-                                  öznitelikten hangi merkezin altında
-                                  olduğunu okur ve "Gerçekleşen'de aç"ı
-                                  ekler (bkz. CellContextMenuHost). */}
+                              {
+}
                               <td
                                 data-fc-cost-center={center.costCenter}
                                 colSpan={1 + columns.length}
                                 className="px-4 pb-3 pt-1"
                               >
-                                {/* SIRA PLAN → HAREKET: fark
-                                    `bütçe − planlanan − gerçekleşen` ve kolon
-                                    sırası da böyle ("BÜTÇE HER YERDE ÖNCE"
-                                    kuralının devamı). */}
+                                {
+}
                                 <CategoryPlanRows rows={cat.planRows} locale={locale} />
                                 {cat.rows.length > 0 && (
                                   <CategoryTransactions
@@ -656,30 +484,19 @@ export function PnlGroupTable({
               </React.Fragment>
             );
           })}
-          {/* DOLGU SATIRI — toplamı panelin DİBİNE iter.
-              Yapışkan `tfoot` yalnızca içerik scrollport'tan UZUNKEN dibe
-              yapışır; bu iki ağaçta 6–11 merkez var, yani tablo panelden
-              kısa kalıyor ve toplam satırı ortada asılı, altında boş bir
-              alanla duruyordu (ölçüldü: 161px). `table` `h-full` olunca
-              artan yükseklik BU satıra gider — öteki satırların boyu
-              değişmez (ölçüldü: 42px önce de sonra da). İçerik taşarsa
-              satır sıfır yükseklikte kalır ve hiçbir şey değişmez.
-              Gerçekleşen sekmesinde gerek yok: orada satır sayısı zaten
-              her zaman taşırıyor. */}
+          {
+}
           <tr aria-hidden className="h-full">
             <td colSpan={1 + columns.length} />
           </tr>
         </tbody>
-        {/* Zemin ve çizgi HÜCREDE (thead ile aynı boyama sırası gerekçesi).
-            KELİME KÜÇÜLÜR, RAKAM BÜYÜR: toplam satırı bugüne kadar
-            topladığı satırlardan küçük basılıyordu. */}
+        {
+}
         <tfoot className="sticky bottom-0 z-10">
-          {/* Zemin ve çizgi satırdan TÜM hücrelere iner: `Money`/`Pct`
-              kendi `<td>`lerini basıyor ve tek tek boyanamaz. `.x > td`
-              özgüllüğü hücrenin kendi sınıfını geçer. */}
-          {/* Band KARE köşelidir: panelin alt kenarı da kare
-              (`rounded-b-none`), yani band sayfanın dibine düz bir şerit
-              olarak oturur — Gerçekleşen sekmesindeki görünümün aynısı. */}
+          {
+}
+          {
+}
           <tr className="[&>td]:bg-[var(--plane-2)] [&>td]:shadow-[inset_0_1px_0_0_var(--plane-line-strong)]">
             <td
               className={cn(
@@ -706,21 +523,15 @@ export function PnlGroupTable({
         </tfoot>
       </table>
 
-      {/* Menü tabloDAN AYRI bir bileşende yaşar: sağ tık, ağacın tamamını
-          değil yalnızca onu yeniden render eder. */}
+      {
+}
       <CellContextMenuHost
         scrollerRef={scrollerRef}
         columns={cellColumns}
         onAsk={setCellAsk}
         onFilterByValue={onFilterByValue}
         filterableFields={PNL_FILTERABLE}
-        // Hareket kuyusunun İÇİNDE sağ tıklandığında dördüncü bir eylem:
-        // kuyunun başlığındaki düğmenin aynısı. Aynı işi iki yerden
-        // sunmak tekrar değil — kullanıcı zaten satırın üstünde ve
-        // imleci kaşa taşımak zorunda kalmıyor.
         extraItems={(ctx) => [
-          // Fiş satırında: faturanın kendisi. Kuyunun DIŞINDAKİ hücrelerde
-          // fiş yok, o yüzden öğe de yok.
           ...invoiceMenuItem({ voucher: ctx.voucher, company: ctx.company, t }),
           ...(onOpenInActual && ctx.costCenter
             ? [
@@ -736,8 +547,6 @@ export function PnlGroupTable({
         ]}
       />
       {cellAsk && (
-        // ⚠️ `contextPrefix`: bağlam "Sabit Giderler" diye gitseydi asistan
-        // bir bütçe/fark rakamını gerçekleşen sanardı.
         <FixedCostCellAsk
           target={cellAsk}
           contextPrefix={t("fc.tab.pnl")}
@@ -748,24 +557,9 @@ export function PnlGroupTable({
   );
 }
 
-/* ─────────── Hücreler ─────────── */
 
 type Tier = "total" | "center" | "cat" | "line";
 
-/**
- * ÜST MERKEZ SATIRI (TRADING CO).
- *
- * Merkez satırının bir kademe ÜSTÜ: aynı ray modülü, bir punto büyük ve
- * marka mürekkebinde. Kimlik çipi VAR (istek üzerine, 2026-08-31) ve
- * merkezlerinkiyle AYNI kuralla üretiliyor: monogram adın ilk iki
- * kelimesinden ("TRADING CO" → TC), renk adından hash'lenen hue. Bir
- * dönem "grup zaten adıyla ayrışıyor" diye çipsiz bırakılmıştı; pratikte
- * göz her satır başında bir çip arıyor ve grup satırında bulamayınca
- * liste düzensiz görünüyordu.
- *
- * Üye sayısı adın yanında bir hapta: grup kapalıyken "içinde kaç merkez
- * var" sorusu cevapsız kalmasın.
- */
 function GroupRow({
   name,
   totals,
@@ -840,7 +634,6 @@ function GroupRow({
   );
 }
 
-/** `PnlCell`in okuduğu alanlar — grup satırının toplamı da bu şekli taşır. */
 type PnlAmountsLike = {
   annualBudgetUsd: number;
   periodBudgetUsd: number;
@@ -850,12 +643,6 @@ type PnlAmountsLike = {
   variancePct: number | null;
 };
 
-/**
- * Sayı rampı — kademe ne kadar üstteyse rakam o kadar büyük.
- *
- * `cn` twMerge olduğu için her kademe TAM sınıf dizisi verir; eski
- * `small`/`bold` boolean'larına güvenilmez (birbirini sessizce eziyorlardı).
- */
 const MONEY_TIER: Record<Tier, string> = {
   total: "px-3.5 py-3.5 align-middle text-[0.9375rem] font-bold tracking-[-0.012em] text-foreground",
   center: "px-3.5 py-3 align-middle text-[0.875rem] font-semibold tracking-[-0.01em] text-foreground",
@@ -864,10 +651,7 @@ const MONEY_TIER: Record<Tier, string> = {
 };
 
 
-/* ─────────── Sıralanabilir başlık parçaları ─────────── */
 
-/** Sıralama imzası — Gerçekleşen tablosunun aynısı: aktifse yön oku,
- *  değilse soluk çift ok ("bu başlık sıralanabilir"). */
 function SortGlyph({ active, direction }: { active: boolean; direction: "asc" | "desc" }) {
   if (!active) return <ChevronsUpDown className="size-3 shrink-0 opacity-30" />;
   return direction === "asc" ? (
@@ -877,13 +661,6 @@ function SortGlyph({ active, direction }: { active: boolean; direction: "asc" | 
   );
 }
 
-/**
- * Sayısal kolonun başlık içeriği.
- *
- * Balonlar KOLONA aittir, kolonun KONUMUNA değil: kolon sürüklenince
- * açıklaması da onunla gider. `flex-row-reverse` — sağa yaslı kolonda
- * glif SOLA düşer ki rakam kenarı bozulmasın.
- */
 function PnlHeadLabel({
   field,
   labelKey,
@@ -894,7 +671,6 @@ function PnlHeadLabel({
   direction,
 }: {
   field: string;
-  /** Kolonun kendi metin anahtarı — tanınmayan alan için SON ÇARE etiket. */
   labelKey: string;
   budgetLabel: string;
   locale: string;
@@ -977,12 +753,6 @@ function PnlHeadLabel({
       </span>
     );
   }
-  /* ⚠️ SON DAL KOLONUN KENDİ ETİKETİNİ basar, sabit "Gerçekleşen"i DEĞİL.
-     Bileşen `field`e göre dallanıyor ve tanımadığı alan buraya düşüyor;
-     etiket sabit yazılıyken Planlanan kolonu eklendiğinde ekranda İKİ
-     tane "Gerçekleşen" başlığı çıktı (bildirilen hata) — `BudgetHeadLabel`
-     de aynı tuzağa düşmüştü. Kolonun `labelKey`i geçildiği için yeni bir
-     kolon artık en kötü ihtimalle KENDİ adıyla, hep doğru çıkar. */
   return (
     <span className="inline-flex flex-row-reverse items-center gap-1">
       {glyph}
@@ -994,9 +764,6 @@ function PnlHeadLabel({
   );
 }
 
-/** Bir kolonun HÜCRESİ. Kolon sırası kullanıcınındır, o yüzden hücreler de
- *  alan adına göre üretilir — sabit sırayla yazılmış altı hücre, sürükleme
- *  sonrası başlıkla veriyi sessizce ayrıştırırdı. */
 function PnlCell({
   field,
   tier,
@@ -1022,8 +789,6 @@ function PnlCell({
           field={field}
           className="hidden lg:table-cell"
           tier={tier}
-          // Yıllık bütçe bağlam kolonu: merkez ve toplam kademesinde bir
-          // ton geride basılır (kategori zaten sönük mürekkepte).
           ink={tier === "cat" ? undefined : "quiet"}
           value={node.annualBudgetUsd}
           dash={dash}
@@ -1032,8 +797,6 @@ function PnlCell({
     case "periodBudgetUsd":
       return <Money field={field} tier={tier} value={node.periodBudgetUsd} dash={dash} />;
     case "projectedUsd":
-      /* Plan bir TAAHHÜTtür, gerçekleşen değil — bir ton geride basılır
-         ki okuyan iki kolonu karıştırmasın. */
       return <Money field={field} tier={tier} ink="quiet" value={node.projectedUsd} />;
     case "actualUsd":
       return <Money field={field} tier={tier} value={node.actualUsd} />;
@@ -1056,14 +819,10 @@ function Money({
 }: {
   value: number;
   tier?: Tier;
-  /** Fark kolonu: pozitif yeşil (bütçenin altında), negatif kırmızı. */
   tone?: boolean;
   dash?: boolean;
-  /** Fark kolonunun SOL kenarı — olgu ↔ yargı sınırı. */
   divider?: boolean;
-  /** Yıllık bütçe: bağlam kolonu, bir kademe geride. */
   ink?: "quiet";
-  /** Sağ tık menüsünün okuduğu alan adı; verilmezse hücre menü açmaz. */
   field?: string;
   className?: string;
 }) {
@@ -1085,31 +844,19 @@ function Money({
   return (
     <td
       data-col={field}
-      // ⚠️ BURADA BİRİM KALIR — ekran onu artık basmıyor olsa bile.
-      // Bu dize panoya ve asistana gidiyor; ikisinde de yanında bir kolon
-      // başlığı YOK, yani "1.234.567" hangi para biriminde olduğunu
-      // söylemeyen bir sayıya dönerdi. Ekranın birimi başlıkta, kopyanın
-      // birimi değerin kendisinde — ikisi de tam.
       data-value={field ? formatAccountingCurrency(value) : undefined}
       className={cn(base, tone && (value < 0 ? "text-pl-neg" : value > 0 ? "text-pl-pos" : undefined))}
     >
-      {/* ⚠️ PARANTEZ `.num-unit` ALMAZ: negatifliğin renk dışındaki TEK
-          işareti odur ve renk körü bir okuyucu için Fark kolonunda kalan
-          tek sinyaldir. Söndürülen yalnızca para birimi glifidir. */}
+      {
+}
       {p.paren && "("}
       {p.sign}
-      {/* ⚠️ PARA BİRİMİ GLİFİ HÜCREDE BASILMAZ — birim kolon BAŞLIĞINDA bir
-          kez yazıyor (`fc.unit.usd`). Altı satırın her rakamının önünde
-          tekrar eden bir "$", sütunda hiçbir şeyi ayırt ettirmeyen ama her
-          satırda yer yiyen bir işaretti; kolonun tamamı aynı birimde
-          olduğu için bilgi taşımıyor. (İstek üzerine, 2026-08-31.)
-          `p.pre`/`p.post` bilinçli olarak ÇİZİLMİYOR; ayrıştırıcı
-          değişmedi, yalnızca çıktısının o parçası kullanılmıyor. */}
+      {
+}
       {p.body}
       {p.paren && ")"}
-      {/* HAYALET PARANTEZ: kapanış parantezi rakamları sağa iter ve
-          pozitif satırlarla hizayı bozar. Görünmez bir eş, hizayı
-          matematiksiz tutar. */}
+      {
+}
       {!p.paren && (
         <span aria-hidden className="invisible select-none">
           )
@@ -1135,11 +882,6 @@ function Pct({
         —
       </td>
     );
-  // YÖN OKU — okun anlattığı şey HARCAMANIN bütçeye göre yönü, farkın
-  // işareti değil: aşağı = bütçenin altında kalındı, yukarı = aşıldı.
-  // Rengin ÜSTÜNE ikinci bir sinyal koyuyor (parantezin fark kolonunda
-  // yaptığı işin aynısı), yani renk körü bir okuyucu için yüzde kolonu da
-  // tek başına okunabilir hâle geliyor.
   const Arrow = value < 0 ? TrendingUp : TrendingDown;
   return (
     <td
@@ -1158,19 +900,7 @@ function Pct({
   );
 }
 
-/* ─────────── Infotip tetikleyicisi ─────────── */
 
-/**
- * Kolon başlığındaki açıklama balonu.
- *
- * Ham `title=""` özniteliğinin yerine geçer: o geç açılır, biçimsizdir ve
- * DOKUNMATİKTE HİÇ AÇILMAZ. Glif KALICIDIR (hover'da belirmez) — hover'a
- * bağlı bilgi ikinci kez hover'a bağlı olamaz ve balonun varlığı görünür
- * bir işaretle duyurulmalıdır.
- *
- * Sağa yaslı kolonda glif SOLA düşer (`flex-row-reverse`): rakam kenarını
- * bozmasın.
- */
 function ThTip({
   label,
   icon,
@@ -1186,7 +916,6 @@ function ThTip({
   label: string;
   icon: IconSvgElement;
   lead: string;
-  /** Kolonun para birimi — başlıkta bir kez, hücrelerde hiç. */
   unit?: string;
   rows?: { label: string; value: React.ReactNode }[];
   note?: string;
@@ -1232,18 +961,6 @@ function ThTip({
 }
 
 
-/**
- * Merkez satırının altyazısı — YALNIZCA "bu dönemde hareket yok" notu.
- *
- * Burada bir zamanlar gerçekleşen giderin muhasebeleştiği ŞİRKETLER yazıyordu
- * ve sayfanın en kafa karıştırıcı satırıydı: bütçe tarafı şirket kırılımı
- * taşımıyor (plan tek tüzel kişilik altında), dolayısıyla altyazı satırın
- * geri kalanıyla aynı şeyi anlatmıyordu. Kaldırıldı. Şirket bilgisi
- * kaybolmuyor: Gerçekleşen sekmesinin "Şirket Adı" kolonunda duruyor.
- *
- * Not `hasActual` üzerinden verilir, şirket listesinin boşluğu üzerinden
- * değil: bir merkezin hareketi olup şirket adı çözülememiş olabilir.
- */
 function CenterSubline({
   center,
   t,
@@ -1259,41 +976,7 @@ function CenterSubline({
   );
 }
 
-/* ─────────── Kategori altındaki PLAN KAYITLARI ─────────── */
 
-/**
- * Bir KATEGORİNİN plan kayıtları — "Planlanan" kuyusu.
- *
- * 2026-09-11, istek üzerine: *"Bütçe vs Gerçekleşen sekmesinde de
- * kategoriden alt detaya gittiğimizde sadece actual için değil projected
- * için de detay bölümü olsun — arayüzde de gösterelim, sadece sunumda
- * değil."* Sunumun kategori detayı (`presentationExport`) aynı gün iki
- * kuyuya çıkmıştı; ekran geride kalmıştı ve aynı soruya iki yüzeyde iki
- * farklı cevap veriyordu.
- *
- * ⚠️ **HAREKET KUYUSUNUN GÖRSEL DİLİNİN AYNISI** (`CategoryTransactions`):
- * aynı çukur kutu, aynı kaş + sayaç hapı, aynı başlık satırı, aynı zebra.
- * İkinci bir "liste" idiyomu icat etmek, aynı çekmecede iki tasarım
- * demekti. Ayrım yalnız KAŞIN METNİ ve kolonlarda.
- *
- * ⚠️ **AÇIKLAMA BU KUYUNUN VAR OLMA SEBEBİ**: "bu 14.000 nereden geldi"
- * sorusunun cevabı planı giren kişinin notudur (`mserp_description`).
- * Ekranda Planlanan sekmesinin Açıklama kolonunda duruyordu; Bütçe vs
- * Gerçekleşen'de hiç yoktu.
- *
- * ⚠️ **TAM TARİH**: aynı ayda birden fazla plan kaydı olabiliyor
- * (ölçüldü — VENEZ - TRADING · Danışmanlık · Ağustos'ta dört satır) ve
- * hepsinin "Ağu 26" yazması hangisinin hangisi olduğunu söylemiyordu.
- *
- * ⚠️ **SIRALAMA YOK, SIRA TARİHE GÖRE.** Hareket kuyusunda sıra "en büyük
- * kalem önce" (soru: bu tutar nereden geldi); planda birkaç satır var ve
- * okunan şey AYIN AKIŞI. Seçici `planRows`u zaten tarihe göre veriyor.
- *
- * ⚠️ **TAVAN YOK.** Hareket kuyusunda `MAX_LINES` (100) var çünkü tek
- * merkezde binlerce fiş olabiliyor; plan satırı merkez×kategori×ay
- * düzeyinde ve ölçülen tavan 444 satırın TAMAMI (bkz. CLAUDE.md "Kapsamın
- * ölçülmüş hâli") — bir kategoride en fazla birkaç kayıt.
- */
 function CategoryPlanRows({
   rows,
   locale,
@@ -1397,24 +1080,9 @@ function CategoryPlanRows({
   );
 }
 
-/* ─────────── Kategori altındaki hareketler ─────────── */
 
-/** Genişleyen panelde en fazla bu kadar hareket basılır; gerisi için
- *  "Gerçekleşen'de aç" bağlantısı vardır. Sınırsız bırakmak, tek bir
- *  merkezde binlerce satırı P&L ağacının içine dökerdi. */
 const MAX_LINES = 100;
 
-/**
- * Bir KATEGORİNİN fiş hareketleri.
- *
- * Eskiden merkez başına TEK blok vardı (`center.categories.flatMap(...)`)
- * ve dört kategorinin fişi tek yığında duruyordu: "bu tutar hangi kalemden"
- * sorusunun cevabı satırın kendisinde yoktu. Artık kutu kategorinin
- * çocuğudur, yani başlığı zaten kalemi söyler.
- *
- * `costCenter` yalnızca "Gerçekleşen'de aç" içindir: o sekmenin kapsamı
- * TEK kolondur (maliyet merkezi), kategoriye göre süzemez.
- */
 function CategoryTransactions({
   rows,
   totalCount,
@@ -1423,7 +1091,6 @@ function CategoryTransactions({
   onOpenInActual,
 }: {
   rows: FixedCostRow[];
-  /** Kategorinin TÜM hareket sayısı — arama kuyuyu süzdüğünde "2 / 14". */
   totalCount?: number;
   costCenter: string;
   locale: string;
@@ -1432,8 +1099,6 @@ function CategoryTransactions({
   const { t } = useLocale();
   const isMobile = useIsMobile();
   const accent = useBrandAccent();
-  // Telefonda satıra dokununca açılan menü. Masaüstünde sağ tık
-  // `CellContextMenuHost`tan gelir; orada bu durum hiç kurulmaz.
   const [rowMenu, setRowMenu] = React.useState<
     { row: FixedCostRow; x: number; y: number } | null
   >(null);
@@ -1448,11 +1113,6 @@ function CategoryTransactions({
   const shown = rows.slice(0, MAX_LINES);
 
   return (
-    // `ml-10` kuyuyu KATEGORİ etiketinin girintisiyle hizalar (td pl-4=16
-    // + span pl-6=24): blok tabloyu baştan sona kesen bir şerit değil,
-    // kategorinin ÇOCUĞU olarak okunur.
-    // plane-1'in içinde plane-0 + inset gölge = ÇUKUR; yükselen satırın
-    // içinde basılı bir kuyu. Açık grup başına TEK gölgeli eleman.
     <div className="fc-reveal ml-10 max-md:ml-4 min-w-0 max-w-full overflow-hidden rounded-xl bg-[var(--plane-0)] shadow-[inset_0_1px_2px_0_color-mix(in_oklab,var(--foreground)_7%,transparent)] ring-1 ring-[var(--plane-line)]">
       <div className="flex items-center gap-2 border-b border-[var(--plane-line-soft)] bg-[var(--plane-1)] px-3 py-1.5">
         <span
@@ -1461,7 +1121,7 @@ function CategoryTransactions({
         >
           {t("fc.pnl.transactionsLabel")}
         </span>
-        {/* Sayaç hapı: cümle okunmaz, üstveri taranır. */}
+        { }
         <span className="inline-flex h-4 min-w-5 items-center justify-center rounded-full bg-[var(--plane-2)] px-1.5 text-[0.59375rem] font-semibold tabular-nums text-foreground/[0.78] ring-1 ring-[var(--plane-line)]">
           {totalCount != null && totalCount !== rows.length
             ? `${formatNumber(rows.length)} / ${formatNumber(totalCount)}`
@@ -1469,11 +1129,6 @@ function CategoryTransactions({
         </span>
         <div className="flex-1" />
         {onOpenInActual && (
-          // ⚠️ Bu düğme bir dönem DÜZ METİNDİ (sessiz mürekkep, zeminsiz,
-          // ikonsuz) ve kullanıcı fark etmiyordu — kaşın karşı ucunda
-          // duran, tıklanabilir olduğunu hiçbir şeyle söylemeyen bir
-          // etiketti. Artık zemini, kenarlığı, marka mürekkebi ve "başka
-          // yere gider" glifi var; balon da ne yapacağını yazıyor.
           <RichTooltip
             icon={ArrowUpRight01Icon}
             title={t("fc.pnl.openInActual")}
@@ -1503,16 +1158,9 @@ function CategoryTransactions({
         )}
       </div>
       <div className="max-h-64 min-w-0 max-w-full overflow-y-auto overscroll-contain">
-        {/* Telefonda TABLO DEĞİL, iki satırlık kayıtlar: bu kutu bir kartın
-            içinde yaşıyor ve yatay kaydırma uygulamanın hiçbir mobil
-            yüzeyinde yok (bkz. MobileRecordList'in üçüncü kuralı). */}
+        {
+}
         {isMobile ? (
-          // TELEFONDA SATIRIN KENDİSİ MENÜYÜ AÇAR. Satır başına "…" düğmesi
-          // koymak 390px'te ilk hattan ~30px yerdi ve hesap adı zaten
-          // kırpılıyor; satırın bugüne kadar hiçbir dokunma eylemi yoktu,
-          // yani jest bedelsiz ve hedef 32px'lik bir düğme değil satırın
-          // tamamı. Merkez/kategori satırlarına AYNI şey yapılmaz: onların
-          // dokunuşu zaten aç/kapa.
           <ul className="min-w-0 divide-y divide-foreground/[0.04]">
             {shown.map((r, i) => (
               <li key={`${r.voucher}-${r.account}-${i}`} className="min-w-0">
@@ -1535,9 +1183,8 @@ function CategoryTransactions({
                       {r.invoiceDate ? formatDate(r.invoiceDate) : "—"} · {r.voucher}
                       {r.party ? ` · ${r.party}` : ""}
                     </span>
-                    {/* Dokununca bir şey olacağını söyleyen tek işaret.
-                        İKİNCİ satırda: ilk hattın genişliği hesap adına
-                        ait ve orası zaten kırpılıyor. */}
+                    {
+}
                     <span aria-hidden className="ml-auto shrink-0 text-foreground/[0.45]">
                       ⋯
                     </span>
@@ -1548,9 +1195,8 @@ function CategoryTransactions({
           </ul>
         ) : (
           <table className="w-full border-collapse text-[0.75rem] tabular-nums">
-            {/* Başlık EKLENDİ: altı kolon bugüne kadar başlıksızdı ve
-                hangisinin ne olduğu okunmuyordu. Anahtarlar Gerçekleşen
-                sekmesinin kolon adlarının aynısı. */}
+            {
+}
             <thead className="sticky top-0 z-[1] bg-[var(--plane-0)]">
               <tr
                 lang={locale}
@@ -1570,17 +1216,12 @@ function CategoryTransactions({
               {shown.map((r, i) => (
                 <tr
                   key={`${r.voucher}-${r.account}-${i}`}
-                  // Fişin kimliği SATIRDA: sağ tık menüsündeki "Fatura
-                  // görseli" hangi hücreden açılırsa açılsın doğru fişi
-                  // ister (bkz. CellContextMenuHost).
                   data-fc-voucher={r.voucher}
                   data-fc-company={r.companyName}
-                  // Zebra, satır çizgisinin YERİNE geçer: göz uzun satırda
-                  // kaymasın (emsal: PnlExportChart detay tablosu).
                   className={cn(i % 2 === 1 && "bg-[color-mix(in_oklab,var(--foreground)_2.2%,transparent)]")}
                 >
-                  {/* `data-col`/`data-value`: sağ tık menüsü değeri
-                      DOM'dan okur (bkz. CellContextMenuHost). */}
+                  {
+}
                   <td
                     data-col="invoiceDate"
                     data-value={r.invoiceDate ? formatDate(r.invoiceDate) : ""}
@@ -1588,8 +1229,8 @@ function CategoryTransactions({
                   >
                     {r.invoiceDate ? formatDate(r.invoiceDate) : "—"}
                   </td>
-                  {/* Gerçekleşen sekmesinin "Oluş. Tar." ve "Tarih Farkı"
-                      kolonları (2026-10-07, istek üzerine). */}
+                  {
+}
                   <td
                     data-col="createdDate"
                     data-value={r.createdDate ? formatDate(r.createdDate) : ""}
@@ -1635,8 +1276,8 @@ function CategoryTransactions({
                   >
                     {r.description}
                   </td>
-                  {/* Tutar bu listedeki TEK aranan rakam: bir kademe
-                      büyük ve tam mürekkep. */}
+                  {
+}
                   <td
                     data-col="amountUsd"
                     data-value={formatCurrency(r.amountUsd)}
@@ -1658,9 +1299,8 @@ function CategoryTransactions({
         </p>
       )}
 
-      {/* Telefondaki satır menüsü — masaüstündeki sağ tıkla AYNI öğeler ve
-          AYNI sıra. Değer olarak FİŞ verilir: satırın kimliği odur ve
-          "Fatura görseli" zaten onun üstüne kurulu. */}
+      {
+}
       {rowMenu && (
         <CellContextMenu
           x={rowMenu.x}
@@ -1705,7 +1345,6 @@ function CategoryTransactions({
   );
 }
 
-/* ─────────── Mobil ─────────── */
 
 function PnlGroupCards({
   summary,
@@ -1727,15 +1366,13 @@ function PnlGroupCards({
   const { t, locale } = useLocale();
   return (
     <div className="flex min-h-0 w-full min-w-0 flex-1 flex-col">
-      {/* Radix balonu dokunmatikte güvenilir açılmaz ve mobilde kolon
-          başlığı da yok: iki kritik gerçek (farkın yönü, parantez = eksi)
-          KALICI metin olur. */}
+      {
+}
       <p className="shrink-0 border-b border-[var(--plane-line-soft)] px-3 py-1.5 text-[0.65625rem] leading-snug text-foreground/[0.55]">
         {t("fc.pnl.mobileNote")}
       </p>
-      {/* Telefonda İÇ kaydırma YOK: sayfa kayar (bkz. FixedCostsPage
-          kökündeki `max-md:overflow-y-auto`). Liste bir pencereye
-          hapsolmaz, kartlar sayfanın uzunluğunca akar. */}
+      {
+}
       <div className="min-h-0 min-w-0 flex-1 overflow-auto px-3 py-2 max-md:flex-none max-md:overflow-visible">
         <ul className="flex min-w-0 flex-col gap-2">
           {summary.centers.map((center) => {
@@ -1774,12 +1411,8 @@ function PnlGroupCards({
                       <span className="text-right text-[0.8125rem] tabular-nums text-foreground">
                         {formatAccountingCurrency(center.periodBudgetUsd)}
                       </span>
-                      {/* ⚠️ Planlanan satırı YALNIZ plan varken çizilir: $0'lık
-                          bir "planlanan", plana HİÇ girmemiş bir merkezi "sıfır
-                          planlamış" gibi okutur — ve 390px'te satır bütçesi
-                          bedava değil. Plan varken ŞART: fark
-                          `bütçe − planlanan − gerçekleşen` ve onsuz karttaki
-                          iki rakam alttaki farkı açıklamıyor. */}
+                      {
+}
                       {center.projectedUsd !== 0 && (
                         <>
                           <span
@@ -1825,12 +1458,10 @@ function PnlGroupCards({
                 </button>
                 {expanded && (
                   <div className="min-w-0 border-t border-[var(--plane-line-soft)] px-3 py-2">
-                    {/* Telefonda da kademe AYNI: kategoriye dokununca o
-                        kalemin fişleri açılır. Masaüstüyle farklı davranan
-                        bir mobil ağaç, aynı sayfayı iki ayrı ürün yapardı. */}
+                    {
+}
                     <ul className="flex flex-col gap-1">
                       {center.categories.map((cat) => {
-                        // Bkz. masaüstü daldaki aynı kural.
                         const canOpen = cat.rows.length > 0 || cat.planRows.length > 0;
                         const catOpen = canOpen && openCats.has(cat.key);
                         return (
@@ -1900,9 +1531,8 @@ function PnlGroupCards({
           })}
         </ul>
       </div>
-      {/* ⚠️ ETİKET "FARK"tır, "TOPLAM" DEĞİL. Burada basılan rakam
-          `varianceUsd`; şerit bir dönem "TOPLAM" yazıp fark rakamı
-          basıyordu, yani ekrandaki tek mobil özet cümlesi yanlıştı. */}
+      {
+}
       <MobileTotalBar
         label={t("fc.pnl.col.variance")}
         value={formatAccountingCurrency(summary.totals.varianceUsd)}

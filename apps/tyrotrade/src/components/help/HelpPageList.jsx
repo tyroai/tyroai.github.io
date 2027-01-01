@@ -16,12 +16,6 @@ const ACTIVE =
 const OPEN_LINK =
   "relative -ms-2 inline-flex h-8 items-center gap-1.5 rounded-lg px-2 text-xs text-muted-foreground transition hover:bg-foreground/[0.05] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 [@media(pointer:coarse)]:h-10 [@media(pointer:coarse)]:after:absolute [@media(pointer:coarse)]:after:-inset-1"
 
-/**
- * Sayfa sayfa kılavuz: her sayfa bir blok (ad + "burada ne yapabilirsin"), açılınca sayfaya
- * bağlantı ve o sayfada gelen sorular. Gezinmede bloklar kapalı gelir ("en az ile en çok");
- * aramada eşleşen sayfa HEP açık ve yalnız eşleşen sorular görünür. `entries`: `{ page, hit,
- * faq }` — süzme sayfada yapılır.
- */
 export function HelpPages({
   entries,
   heading,
@@ -35,7 +29,7 @@ export function HelpPages({
 }) {
   return (
     <section id={PAGES_ID} aria-labelledby={`${PAGES_ID}-title`} className="scroll-mt-28 space-y-3">
-      {/* tabIndex -1: menüden gelen kaydırma odağı başlığa taşır (klavyeyle gelen yerini kaybetmesin). */}
+      { }
       <h2
         id={`${PAGES_ID}-title`}
         tabIndex={-1}
@@ -67,7 +61,6 @@ function PageBlock({ page, faq, open, fixed, terms, onToggle, isOpen, onToggleFa
   const { t, locale } = useLocale()
   const id = pageDomId(page.id)
   const route = page.to && canOpen(page.to) ? page.to : null
-  // Açılacak bir şeyi olmayan sayfa (bağlantısız, sorusuz) düz satırdır: ok vaat etmez.
   const expandable = Boolean(route) || faq.length > 0
   const flat = fixed || !expandable
   const head = (
@@ -143,7 +136,6 @@ function PageBlock({ page, faq, open, fixed, terms, onToggle, isOpen, onToggleFa
               </h4>
               <div className="divide-y divide-border/60">
                 {faq.map((f) => {
-                  // Bağlantı sorunun gittiği yere (ör. q1 Sefer Takibi'nde durur, Projeler'e gider).
                   const dest = f.to ?? page.to
                   return (
                     <FaqItem

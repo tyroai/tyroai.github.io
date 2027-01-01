@@ -32,18 +32,11 @@ function geometryOf(line: Feature<LineString>): RouteGeometry {
 export interface FleetRoute {
   v: Voyage;
   g: RouteGeometry;
-  /** Deniz ağı rotası mı, yoksa hesaplanana kadar gösterilen koridor çizgisi mi. */
   sea: boolean;
 }
 
-/**
- * Filonun rotaları, Sefer Takibi haritasıyla aynı hesap: önce koridor çizgisi, deniz ağı yüklenince
- * her sefer için karadan kaçan deniz rotası (`seaRouteLine.ts`, önbellek iki haritada ortak).
- * Hesap sefer sefer yapılır ve arada ana iş parçacığı bırakılır; ekran donmaz.
- */
 export function useFleetRoutes(voyages: readonly Voyage[]): FleetRoute[] {
   const [version, setVersion] = React.useState(0);
-  // Hazır (elle sınanmış) yolu olan çift deniz ağına sorulmaz: anahtarı boş, çizgisi koridor.
   const keys = voyages.map((v) => {
     const nodes = routeNodes(v.project);
     return nodes && !hasVerifiedRoute(nodes) ? routeKey(nodes) : "";
@@ -51,7 +44,6 @@ export function useFleetRoutes(voyages: readonly Voyage[]): FleetRoute[] {
   const signature = keys.join("|");
 
   React.useEffect(() => {
-    // Düğümler anahtardan geri kurulur (rota yalnız koordinata bakar); etki seferlere değil imzaya bağlı.
     const pending = [...new Set(signature.split("|"))]
       .filter((key) => key !== "" && cachedSeaRoute(key) === null)
       .map((key) => key.split("#").map((p) => {
@@ -87,8 +79,6 @@ export function useFleetRoutes(voyages: readonly Voyage[]): FleetRoute[] {
         const line = sea ?? corridorOf(v);
         return line ? [{ v, g: geometryOf(line), sea: sea !== null }] : [];
       }),
-    // `keys` her çizimde yeni dizi; içeriği `signature`da.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
     [voyages, signature, version],
   );
 }

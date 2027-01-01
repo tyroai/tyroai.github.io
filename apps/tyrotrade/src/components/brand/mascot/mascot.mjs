@@ -1,4 +1,3 @@
-/** Original vector mascot. No image assets or external dependencies. */
 export const expressions = [
  ['neutral','Nötr','Buradayım. Hazır olduğunda başlayabiliriz.'],
  ['attentive','Dikkatli','Tüm dikkatim sende.'],
@@ -199,7 +198,6 @@ export function renderMascot(options={}) {
  <filter id="${p('hand-shadow')}" x="-60%" y="-60%" width="220%" height="240%"><feGaussianBlur stdDeviation="5"/></filter>`:'';
  svg=svg.replace('</defs>',meshDefs+handDefs+'</defs>');
  if(options.mesh){
-  // Broad overlapping radial fields provide a mesh-like wash, with transparent edges.
   const mesh=`<g id="${p('mesh')}" data-mesh="true" aria-hidden="true">
   <ellipse cx="207" cy="203" rx="207" ry="201" fill="url(#${p('mesh-a')})"/>
   <ellipse cx="229" cy="226" rx="208" ry="203" fill="url(#${p('mesh-b')})"/>

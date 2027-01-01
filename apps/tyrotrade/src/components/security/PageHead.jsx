@@ -9,12 +9,6 @@ import { cn } from "@/lib/utils"
 import { Eyebrow, RING } from "./primitives"
 import { PnlImportButton } from "./pnlImport/PnlImportButton"
 
-/**
- * Export — her sekmede, şeridin en sağında; tek Excel, iki sayfa (Kişiler + Merkezler). Paletin
- * marka tonunda yumuşak dolgu (rozetlerin `brand` tonu): gradyan + beyaz metin her palette
- * okunmuyor. SheetJS ilk basışta indiği için kısa bir "Hazırlanıyor…" hâli var; o sırada ikinci
- * basış yok sayılır.
- */
 function ExportButton({ onExport }) {
   const { t } = useLocale()
   const [busy, setBusy] = useState(false)
@@ -44,11 +38,6 @@ function ExportButton({ onExport }) {
   )
 }
 
-/**
- * Sayfa başı: kaş + başlık + hüküm cümlesi; sağda sessiz "Raporu kopyala", "Kişi ekle",
- * "PnL içe aktar" (yalnız tam admin) ve en sağda Export. Hüküm cümlesi göstergelerle AYNI `audit.stats` kaynağından türer (rapor kendiyle
- * çelişmesin); dipnot kısa pencerede düşer.
- */
 export function PageHead({ stats, findingCount, copied, onCopy, onExport, onAdd }) {
   const { t } = useLocale()
   const verdict = t("security.verdict")

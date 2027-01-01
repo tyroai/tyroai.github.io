@@ -6,12 +6,6 @@ import HardDriveIcon from "@hugeicons/core-free-icons/HardDriveIcon"
 import Robot01Icon from "@hugeicons/core-free-icons/Robot01Icon"
 import SparklesIcon from "@hugeicons/core-free-icons/SparklesIcon"
 
-/**
- * Profilin bölümleri — tyro'nun Profilim'iyle aynı iki grup: önce kişinin kendisi (hesap,
- * erişim, görünüm, bildirimler, bu tarayıcı), sonra uygulamanın içeriği (katalog, orb). Kimlik
- * `?tab=` değerinin kendisi: eski bağlantılar (access, preferences, orb, catalog, notifications)
- * çeviri tablosu olmadan çalışır.
- */
 export const SECTIONS = [
   { id: "account", group: "mine", icon: UserCircleIcon, labelKey: "profile.section.account", descKey: "profile.section.account.desc" },
   { id: "access", group: "mine", icon: SquareLock02Icon, labelKey: "profile.section.access", descKey: "profile.section.access.desc" },
@@ -33,12 +27,10 @@ const KNOWN = new Set(SECTIONS.map((s) => s.id))
 
 export const sectionById = (id) => SECTIONS.find((s) => s.id === id) ?? null
 
-/** Adresteki `tab` → açılacak bölüm; bilinmeyen ya da boş → `fallback` (telefonda kök liste). */
 export function resolveSection(requested, fallback = DEFAULT_SECTION) {
   return requested && KNOWN.has(requested) ? requested : fallback
 }
 
-/** Bölümü değiştiren adres: öteki parametreler korunur. */
 export function searchWithTab(search, id) {
   const next = new URLSearchParams(search)
   if (id) next.set("tab", id)

@@ -1,12 +1,10 @@
 import { cbotStringsTr } from "../cbot/strings/index.js"
 
 export const strings = {
-  // Brand
   "brand.name": "tyro Trade",
   "brand.tag": "Internal",
   "brand.fullName": "tyro Trade · TYRO Tech",
 
-  // Nav
   "nav.dashboard": "Home",
   "nav.apps": "Uygulamalar",
   "nav.appsBusiness": "İş",
@@ -41,7 +39,7 @@ export const strings = {
   "defs.accounts.filter": "Kategori",
   "defs.accounts.subsidiary": "İştirak planı",
   "defs.rules.exclude": "Rapordan çıkarılan fiş satırları",
-  "defs.rules.exclude.hint": "Yalnız adı geçen kategorideki satırlar düşer.",
+  "defs.rules.exclude.hint": "Yalnız adı geçen kategorideki satırlar düşer; hesap yazılırsa yalnız o hesabın. Fiş * ise şirketin bütün fişleri.",
   "defs.rules.include": "Rapora eklenen fişler",
   "defs.rules.include.hint": "Kapsam dışı şirketin fişi; satırları adı geçen merkeze yazılır.",
   "defs.rules.virmanExempt": "Virman elemesinden muaf fişler",
@@ -90,6 +88,8 @@ export const strings = {
   "defs.f.energy.hint": "tyro Energy'nin Sabit Giderler'i yalnız bu işaretli merkezleri gösterir; Trade'in raporunda bu merkezler yok.",
   "defs.f.companyEnergy": "Yalnız tyro Energy'de",
   "defs.f.companyEnergy.hint": "Bu şirketin fişleri Trade'de hiç görünmez; tyro Energy'de yalnız Energy merkeziyle girilmiş olanlar görünür.",
+  "defs.f.netTransfers": "Yansıtmayı netleştir",
+  "defs.f.netTransfers.hint": "Giderini iştiraklere yansıtan şirket için: virman ve yansıtma satırları elenmez, giderle aynı merkezde netleşir. Geriye yalnız yansıtılmayan gider kalır.",
   "defs.f.accountCode": "Hesap kodu",
   "defs.f.accountName": "Hesap adı",
   "defs.f.category": "Kategori",
@@ -98,6 +98,8 @@ export const strings = {
   "defs.source.subsidiary": "İştirak planı",
   "defs.f.ruleType": "Kural",
   "defs.f.voucher": "Fiş numarası",
+  "defs.f.ruleAccount": "Hesap (isteğe bağlı)",
+  "defs.f.ruleAccount.hint": "Doluysa yalnız bu ana hesabın satırları düşer. Fiş yerine * yazarsan şirketin bütün fişlerinde; o zaman hesap zorunlu.",
   "defs.f.company": "Şirket kodu",
   "defs.f.costCenter": "Yazılacağı merkez",
   "defs.ruleType.exclude": "Rapordan çıkar",
@@ -263,7 +265,7 @@ export const strings = {
   "security.edit.pnlSegments": "P&L segmentleri",
   "security.edit.pnlSegmentsHint": "Boşsa P&L kartları konsolide rakamı gösterir; seçilirse yalnız seçilen segmentlerin toplamını.",
   "security.edit.owned": "Sorumlu olduğu maliyet merkezleri",
-  "security.edit.ownedHint": "Yetki değil: bildirimlerde merkezin altında yazan ad ve haftalık uyarı postasının alıcısı.",
+  "security.edit.ownedHint": "Sorumlu olduğu merkezler yetki değildir: bildirimlerde merkezin altında yazan ad ve haftalık uyarı postasının alıcısı.",
   "security.edit.ownedInfo.lead": "Bu kişinin sahibi olduğu merkezler. Kimin neyi göreceğini belirlemez; o, yukarıdaki “Maliyet merkezleri” alanıdır. Bir merkezin bir ya da iki sorumlusu olabilir.",
   "security.edit.ownedInfo.whereLabel": "Nerede görünür",
   "security.edit.ownedInfo.where": "Bildirimlerde ve Bildirimler sayfasında, bütçesini aşan merkezin altında bu kişinin adı yazar. Güvenlik raporunun Excel çıktısındaki “Sorumlu” sütunu da buradan gelir.",
@@ -273,6 +275,8 @@ export const strings = {
   "security.edit.ownedInfo.access": "Sorumluluk yetki vermez. Kişinin merkezi Sabit Giderler'de açabilmesi için “Maliyet merkezleri” alanında da seçili olması gerekir.",
   "security.edit.ownedUnseen": "Bu merkezleri göremiyor: {list}. Postayı alır ama Sabit Giderler'de açamaz.",
   "security.edit.infoAria": "Bu alan ne işe yarar?",
+  "security.flag.canViewPersonnel": "Personel giderlerini görür",
+  "security.flag.canViewPersonnel.hint": "Sabit Giderler'de Hepsini göster açıkken Personnel kategorisini ve onu içeren toplamları görür. Yöneticilikler bunu kapsamaz.",
   "security.flag.isAutomationAdmin": "Otomasyon yöneticisi",
   "security.flag.isAutomationAdmin.hint": "Haftalık uyarı postası bu hesaptan gönderilir. Ekran yetkisi vermez.",
   "security.edit.automation": "Otomasyon",
@@ -343,7 +347,6 @@ export const strings = {
   "nav.showMore": "{count} tane daha",
   "nav.showLess": "Daha az göster",
 
-  // Header
   "header.search": "Ara…",
   "header.tools": "Araçlar",
   "header.more": "Diğer seçenekler",
@@ -375,12 +378,10 @@ export const strings = {
   "palette.group.gradient": "Gradient",
   "header.openMenu": "Menüyü aç",
 
-  // Hero
   "hero.welcome": "Merhaba",
   "hero.summary": "{apps} uygulamana erişimin var · {notifs} yeni bildirim",
   "hero.subtitle": "İşlerine tyro Trade ile devam et.",
 
-  // Stats
   "stats.pendingApprovals": "Bekleyen onay",
   "stats.activeGoals": "Aktif hedef",
   "stats.openShifts": "Açık vardiya",
@@ -465,14 +466,12 @@ export const strings = {
   "sheet.save": "Kaydet",
   "sheet.close": "Kapat",
 
-  // Apps section
   "apps.title": "Uygulamalar",
   "apps.filterAll": "Tümü",
   "apps.lastUsedPrefix": "",
   "apps.openExternal": "Yeni sekmede aç",
   "apps.bookmark": "Yer imine ekle",
 
-  // Activity
   "activity.title": "Son aktivite",
   "activities.approved": "{target} onayladı",
   "activities.goalUpdated": "{target} güncellendi",
@@ -480,7 +479,6 @@ export const strings = {
   "activities.shiftAssigned": "{actor} {target}",
   "activities.alertResolved": "{target}",
 
-  // CommandPalette
   "cmd.placeholder": "Uygulama, aktivite veya eylem ara…",
   "cmd.empty": "Sonuç bulunamadı.",
   "cmd.groupApps": "Uygulamalar",
@@ -492,7 +490,6 @@ export const strings = {
   "cmd.actionToggleLocale": "Dili değiştir",
   "cmd.openShortcut": "Aç",
 
-  // Notifications
   "notif.title": "Bildirimler",
   "settings.general.storage.alerts": "Uyarı özeti",
   "settings.general.storage.alertsDescription": "Bütçe aşımı uyarılarının son hesabı. Silinirse arka planda yeniden hesaplanır.",
@@ -598,8 +595,8 @@ export const strings = {
   "alerts.teams.title": "Sabit Gider Bütçe Aşımı",
   "alerts.teams.summaryIntro": "Merhaba **{name}**, **{month}** döneminde **bütçesini aşan** tüm maliyet merkezleri aşağıda. Her sorumluya kendi kartı ve e-postası ayrıca gitti.",
   "alerts.teams.scopeAll": "Bütçesini aşan tüm maliyet merkezleri",
-  "alerts.teams.tradingCoIntro": "Merhaba **{name}**, **{month}** döneminde **bütçesini aşan Trading Co.** maliyet merkezleri aşağıda — bilgide olduğun e-postadakinin aynısı. Her sorumluya kendi kartı ve e-postası ayrıca gitti.",
-  "alerts.teams.scopeTradingCo": "Bütçesini aşan Trading Co. maliyet merkezleri",
+  "alerts.teams.tradingCoIntro": "Merhaba **{name}**, **{month}** döneminde **bütçesini aşan Regional Desks** maliyet merkezleri aşağıda — bilgide olduğun e-postadakinin aynısı. Her sorumluya kendi kartı ve e-postası ayrıca gitti.",
+  "alerts.teams.scopeTradingCo": "Bütçesini aşan Regional Desks maliyet merkezleri",
   "alerts.mail.col.center": "Maliyet merkezi",
   "alerts.mail.senderNote": "Posta senin kutundan ({address}) gider ve yalnız senin yetkili olduğun merkezleri taşır.",
   "alerts.mail.senderNoteShared": "Posta {address} adresinden gider; tablo yine yalnız senin yetkili olduğun merkezleri taşır ve adın postada yazar.",
@@ -629,9 +626,7 @@ export const strings = {
   "construction.body": "Bu modül yakında kullanıma açılacak. Şu anda geliştirme sürüyor.",
   "construction.dismiss": "Tamam",
 
-  // Yetki / erişim bildirimleri
 
-  // Sayfa ve satır yetkileri (bkz. src/access/securityTable.ts)
   "notfound.title": "Böyle bir sayfa yok",
   "notfound.body": "Aradığın adres bulunamadı. Bağlantı yanlış yazılmış ya da sayfa kaldırılmış olabilir.",
   "offline.banner": "Çevrimdışısın",
@@ -687,7 +682,6 @@ export const strings = {
   "access.fixedCosts.scope.body":
     "Yalnızca şu maliyet merkezlerinin kayıtlarını görüyorsunuz: {centers}. Kartlardaki ve tablodaki tüm tutarlar bu kapsama aittir.",
 
-  // User menu
   "user.profile": "Profil",
   "vessels.source.aria": "Gemi planının kaynağı",
   "vessels.source.asOf": "Gemi planı Power BI'dan · veri {date}",
@@ -756,7 +750,6 @@ export const strings = {
   "settings.general.storage.edgeNotchDesign": "Sağ kenar çentiği görünümü",
   "settings.general.storage.edgeNotchDesignDescription": "Sağ kenar çentiği için seçtiğin kabuk. Silinirse varsayılana döner.",
 
-  // Orb görünümü + Orb oluşturucu (2026-09-13)
   "profile.tabs.orb": "Orb oluşturucu",
   "profile.prefs.orbStyle": "Orb görünümü",
   "profile.prefs.orbStyleHint": "Giriş ekranında, panelde ve sohbette süzülen küre. İkisi de seçtiğin temayı izler.",
@@ -817,7 +810,6 @@ export const strings = {
   "user.preferences": "Tercihler",
   "user.signout": "Çıkış yap",
 
-  // Profilim (/profile) — kullanıcı menüsündeki dört öğenin varış noktası
   "profile.title": "Profilim",
   "profile.subtitle": "Hesabın, erişimin ve bu tarayıcıdaki tercihlerin.",
   "profile.verified": "Canlı dizinde doğrulandı",
@@ -861,13 +853,11 @@ export const strings = {
   "profile.notify.scopeNote":
     "İzin tarayıcıya aittir: her cihazda ve her tarayıcıda bir kez verilir. Bildirim, sohbete sorduğun sorunun cevabı sen başka bir sayfada ya da sekmedeyken geldiğinde çıkar.",
 
-  // Locale switcher
   "locale.tr": "Türkçe",
   "locale.en": "English",
   "locale.ru": "Русский",
   "locale.ar": "العربية",
 
-  // Chat
   "chat.greeting.morning": "Günaydın",
   "chat.greeting.afternoon": "İyi günler",
   "chat.greeting.evening": "İyi akşamlar",
@@ -905,6 +895,9 @@ export const strings = {
   "chat.mic.error.unsupported": "Bu tarayıcıda sesli yazdırma desteklenmiyor. Chrome, Edge veya Safari deneyin.",
   "chat.mic.error.unknown": "Sesli yazdırma başlatılamadı.",
   "chat.agent.label": "Asistan",
+  "chat.agents.loading": "Asistanlar yükleniyor…",
+  "chat.agents.failed": "Asistanlar alınamadı",
+  "chat.agents.retry": "Tekrar dene",
   "chat.agents.hr": "TYRO HR",
   "chat.agents.trader": "TYRO Trader",
   "chat.agents.project": "tyro Project",
@@ -926,7 +919,6 @@ export const strings = {
   "prompts.all": "Tümü",
   "prompts.popular": "Favoriler",
 
-  /* MCP bağlantı onayı — sohbette asistan M365 verisine ilk eriştiğinde. */
   "chat.consent.title": "Bağlantı izni gerekiyor",
   "chat.consent.subtitle": "Microsoft 365 hesabınız",
   "chat.consent.body": "Asistanın isteğinizi yanıtlayabilmesi için Microsoft 365 hesabınıza bağlanması gerekiyor.",
@@ -936,7 +928,6 @@ export const strings = {
   "chat.consent.preparing": "Bağlantılar hazırlanıyor",
   "chat.consent.preparingBody": "Sizin adınıza gerekli izinler veriliyor, lütfen bekleyin…",
 
-  /* Hata sınırı — beklenmeyen render hatasının kullanıcıya söylenişi. */
   "errors.title": "Bir şeyler ters gitti",
   "errors.body": "Bu bölüm beklenmeyen bir hatayla karşılaştı. Hata kaydedildi; tekrar denemek çoğu zaman yeterli.",
   "errors.retry": "Tekrar dene",
@@ -955,7 +946,6 @@ export const strings = {
   "prompts.topicPrompts": "{topic} önerileri",
   "prompts.noResultsHint": "Başka bir kelime dene ya da aramayı temizle.",
 
-  /* Referans seçici — bestecide "/" ile açılan liste. */
   "ref.button": "Referans ekle",
   "ref.search": "{tab} içinde ara",
   "ref.clearSearch": "Aramayı temizle",
@@ -982,7 +972,7 @@ export const strings = {
   "ref.scope.meetings": "Takvimindeki ve sana paylaşılan takvimlerdeki yakın tarihli toplantılar.",
   "ref.scope.people": "Toplantı ve gelen kutusu muhatapların — kurum rehberi değil.",
   "ref.scope.mail": "Gelen kutusundaki son 12 mesaj.",
-  "ref.scope.freight": "TRD-FTB masası, segmenti dolu projeler.",
+  "ref.scope.freight": "TRD-OGM masası, segmenti dolu projeler.",
   "ref.scope.accounts": "Sabit Giderler raporunun kapsamı: 25 şirket, 4 kategori, 208 hesap.",
   "ref.empty": "Bu listede kayıt yok.",
   "ref.empty.meetings": "Bu aralıkta toplantı yok.",
@@ -1053,7 +1043,6 @@ export const strings = {
   "chat.activity.long": "Kapsamlı bir sorgu — veriler derleniyor…",
   "chat.activity.received": "Ajan isteği aldı",
   "chat.activity.steps": "{count} adım",
-  // Yanıt bildirimleri — kullanıcı başka sayfada/sekmedeyken haber verme
   "chat.notify.readyTitle": "Yanıtınız hazır",
   "chat.notify.failTitle": "Yanıt alınamadı",
   "chat.notify.failBody": "Soru yanıtlanamadı. Sohbeti açıp tekrar deneyin.",
@@ -1128,7 +1117,6 @@ export const strings = {
   "chat.retry.confirm": "Gönder",
   "chat.retry.cancel": "Vazgeç",
 
-  // App Launcher (Dashboard)
   "launcher.title": "tyro Trade Platformu",
   "launcher.subtitle": "Ticaret operasyonların ve destekleyen asistanların tek yerde.",
   "dashboard.hero.eyebrow": "tyro Trade Platformu",
@@ -1157,7 +1145,6 @@ export const strings = {
   "chat.error": "Yanıt alınamadı. Aynı soruyu tekrar gönderir misin?",
   "chat.notReady": "Bu sohbet başlatılamadı. Sağ üstten yeni bir sohbet başlatıp tekrar dener misin?",
 
-  // Settings — admin
   "settings.title": "Ayarlar",
   "settings.subtitle": "tyro Trade'de hangi asistan ve iş uygulamalarının görüneceğini seç. Kayıtların kendisi TYRO'da yönetilir.",
   "settings.tabs.general": "Genel",
@@ -1214,7 +1201,6 @@ export const strings = {
   "settings.action.reset": "Varsayılana dön",
   "settings.deletePrompt.title": "Silmek istediğinden emin misin?",
   "settings.deletePrompt.body": "{name} kalıcı olarak silinecek. Bu işlem geri alınamaz (ancak varsayılana dönerek yeniden ekleyebilirsin).",
-  // Help page
   "help.eyebrow": "Yardım Merkezi",
   "help.search.placeholder": "Ne arıyorsun? Örn. sabit giderler, sunum, boş tablo",
   "help.search.aria": "Yardım içinde ara",
@@ -1269,7 +1255,7 @@ export const strings = {
   "help.guides.em.title": "Bakış",
   "help.guides.em.body": "Dönem performansı tek ekranda: KPI kartları, Bütçe × Gerçekleşen P&L ve segment kırılımı. Üst filtreden yalnızca dönemi seçersin.",
   "help.guides.data.title": "Projeler",
-  "help.guides.data.body": "Veriler D365 F&O'dan çekilir (yalnızca TRD-FTB ana trader'lı projeler) ve bu tarayıcıya aynalanır. Yenile düğmesi tam kontrol verir; girişte otomatik tazelenir.",
+  "help.guides.data.body": "Veriler D365 F&O'dan çekilir (yalnızca TRD-OGM ana trader'lı projeler) ve bu tarayıcıya aynalanır. Yenile düğmesi tam kontrol verir; girişte otomatik tazelenir.",
   "help.guides.chat.title": "Sohbet & Yan Panel",
   "help.guides.chat.body": "Asistanı composer'dan seç. Sohbet, sayfaların yanında sağ panel olarak da açılır. Sayısal tablolu cevaplarda Grafik düğmesi çıkar; grafiği PNG olarak indirebilirsin.",
   "help.guides.panels.title": "Takvim & Posta",
@@ -1336,7 +1322,6 @@ export const strings = {
   "pwa.ios.step2Hint": "Gerekirse listeyi kaydır, sonra Ekle'ye dokun.",
   "pwa.ios.done": "Anladım",
 
-  // Login page
   "app.boot.loading": "tyro Trade açılıyor…",
   "login.motto": "Ticaret operasyonlarının araçlarına ve iş akışlarına",
   "login.mottoEnd": "anında ulaş.",
@@ -1351,7 +1336,7 @@ export const strings = {
   "about.nav": "Hakkımızda",
   "team.nav": "Ekibimiz",
   "app.nonagro": "tyro Energy",
-  "app.nonagro.hint": "Non-agro operasyonları",
+  "app.nonagro.hint": "Enerji operasyonları",
   "nonagro.title": "tyro Energy",
   "login.error": "Giriş yapılamadı, lütfen tekrar dene.",
   "login.connectingTitle": "TYROVERSE'e bağlanılıyor",
@@ -1362,7 +1347,6 @@ export const strings = {
   "settings.toast.saveError": "{name} kaydedilemedi — tekrar deneyin",
   "settings.toast.deleteError": "{name} silinemedi — tekrar deneyin",
 
-  // Settings — General tab
   "settings.general.app.versionLabel": "Versiyon",
   "settings.general.app.releaseLabel": "Yayın yılı",
   "settings.general.app.stackLabel": "Teknoloji",
@@ -1386,6 +1370,8 @@ export const strings = {
   "settings.general.storage.bootDescription": "Son yetki ve tanımlar; uygulamanın beklemeden açılması için",
   "settings.general.storage.dvViaApi": "Veri yolu (deneme)",
   "settings.general.storage.dvViaApiDescription": "Dataverse isteklerinin tyro Trade sunucusu üzerinden gidip gitmediği",
+  "settings.general.storage.appSession": "Oturum kaydı",
+  "settings.general.storage.appSessionDescription": "Bu tarayıcıdaki açık oturumun süresi ve gezilen sayfalar; sekmeler tek oturum sayılsın diye",
   "settings.general.storage.fixtureRecord": "Örnek veri kaydı (geliştirme)",
   "settings.general.storage.fixtureRecordDescription": "Geliştirmede Dataverse cevaplarının örnek veri için kaydedilip kaydedilmediği",
   "settings.general.storage.fixtureTrace": "Örnek veri izi (geliştirme)",
@@ -1401,17 +1387,16 @@ export const strings = {
   "settings.general.storage.cbotLocale": "Dil (CBOT)",
   "settings.general.storage.cbotLocaleDescription": "CBOT'un arayüz dili; seçilmediyse Trade'inkini izler",
   "settings.general.storage.nonagroTheme": "Mod (tyro Energy)",
-  "settings.general.storage.nonagroThemeDescription": "tyro Energy'nun açık veya koyu görünümü; seçilmediyse Trade'inkini izler",
+  "settings.general.storage.nonagroThemeDescription": "tyro Energy'nin açık veya koyu görünümü; seçilmediyse Trade'inkini izler",
   "settings.general.storage.nonagroPalette": "Tema (tyro Energy)",
-  "settings.general.storage.nonagroPaletteDescription": "tyro Energy'nun tema (marka rengi) seçimi; seçilmediyse Evergreen",
+  "settings.general.storage.nonagroPaletteDescription": "tyro Energy'nin tema (marka rengi) seçimi; seçilmediyse Evergreen",
   "settings.general.storage.nonagroLocale": "Dil (tyro Energy)",
-  "settings.general.storage.nonagroLocaleDescription": "tyro Energy'nun arayüz dili; seçilmediyse Trade'inkini izler",
+  "settings.general.storage.nonagroLocaleDescription": "tyro Energy'nin arayüz dili; seçilmediyse Trade'inkini izler",
   "settings.general.storage.config": "Tanımlar",
   "settings.general.storage.sharedCalendars": "Paylaşılan takvimler",
   "settings.general.storage.sharedCalendarsDescription": "Takvim panelinde eklediğin kişilerin ad ve adresleri. Etkinlik içeriği saklanmaz.",
   "settings.general.storage.configDescription": "Agent, AI ürünü ve iş uygulaması tanımları",
   "settings.general.storage.note": "Veriler sadece bu tarayıcıda saklanır. Başka cihazda görmek için yeniden tanımlaman gerekir. Logo yüklemeleri base64 olarak burada saklanır — bu yüzden 256 KB sınırı var.",
-  // Bildirim ayarlari
   "settings.notify.sectionTitle": "Bildirimler",
   "settings.notify.sectionSubtitle": "Yanıt geldiğinde haber alın",
   "settings.notify.rowTitle": "Yanıt bildirimleri",
@@ -1430,11 +1415,6 @@ export const strings = {
   "settings.general.toast.cleared": "{key} temizlendi",
   "settings.general.toast.clearedAll": "Tüm yerel veri temizlendi, sayfa yenileniyor…",
 
-  // ── Freight pages (Vessel Ops / Overview / Data Management) ─────────
-  // Ported verbatim from tyrofreight's translations.ts. RU and AR are not
-  // translated: this vocabulary is D365 F&O + shipping jargon (sefer, alt
-  // proje, tahmini gider) where machine translation reads as nonsense, so
-  // they intentionally fall through to English via LocaleProvider's t().
   "nav.vessels": "Sefer Takibi",
   "tabbar.aria": "Ana sayfalar",
   "tabbar.dashboard": "Home",
@@ -1447,6 +1427,9 @@ export const strings = {
   "nav.energyOverview": "Genel Bakış",
   "settings.general.storage.energyFixedCostsView": "tyro Energy Sabit Giderler görünümü",
   "settings.general.storage.energyFixedCostsViewDescription": "tyro Energy Sabit Giderler sayfasında seçtiğin görünüm (Defter ya da Liste ve ayrıntı).",
+  "settings.general.storage.fixedCostsEmptyCenters": "Sabit Giderler boş merkezler",
+  "settings.general.storage.energyFixedCostsEmptyCenters": "tyro Energy Sabit Giderler boş merkezler",
+  "settings.general.storage.fixedCostsEmptyCentersDescription": "Bütçesi ve harcaması olmayan merkezlerin listede gösterilip gösterilmediği.",
   "settings.general.storage.energyVesselsView": "tyro Energy Vessel Ops görünümü",
   "settings.general.storage.energyVesselsViewDescription": "tyro Energy Vessel Ops sayfasında son seçtiğin görünüm (Gözetleme, Harita ya da Çalışma alanı).",
   "settings.general.storage.energyVesselsMode": "tyro Energy Vessel Ops çalışma alanı",
@@ -1455,6 +1438,8 @@ export const strings = {
   "settings.general.storage.energyOverviewStyleDescription": "tyro Energy Overview ile yeni tasarımdaki Bakış'ta seçtiğin yerleşim (Widget ya da Keskin).",
   "settings.general.storage.tradeDesign": "Trade sayfalarının tasarımı",
   "settings.general.storage.tradeDesignDescription": "Bakış, Sefer Takibi ve Sabit Giderler için seçtiğin tasarım (yeni ya da eski).",
+  "settings.general.storage.projectsGrouped": "Projeler görünümü",
+  "settings.general.storage.projectsGroupedDescription": "Projeler tablosunun segmente göre gruplu mu düz liste mi açılacağı.",
   "nav.data": "Projeler",
   "nav.fixedCosts": "Sabit Giderler",
   "ai.copilot.close.aria": "TYRO Chat'i kapat",
@@ -1536,6 +1521,7 @@ export const strings = {
   "dash.pnl.viewDetail": "Detay",
   "dash.pnl.tabBudget": "Bütçe",
   "dash.pnl.pendingYear": "Aylar kapandıkça rakamlar burada görünecek.",
+  "dash.pnl.viewExtras": "{parent} ara toplamı ekranda {extras} segmentini de içerir; sunumdaki {parent} rakamından bu kadar farklıdır.",
   "dash.pnl.pendingYearTitle": "{fy} dönemi henüz hesaplanmadı",
   "dash.pnl.pendingBudgetTitle": "{fy} bütçesi henüz girilmedi",
   "dash.pnl.jumpTo": "{fy} dönemini göster",
@@ -1602,7 +1588,6 @@ export const strings = {
   "dash.pnl.stmt.budget": "Bütçe",
   "dash.pnl.stmt.combined": "TYRO EM Combined",
   "dash.pnl.stmt.note": "Kaynak: {source} — Monthly P&L, YTD P&L ve Budget sayfaları.",
-  // ── Bakış — Bütçe × Gerçekleşen P&L sunumu (HTML) ──
   "pnl.pres.button": "Sunum",
   "pnl.pres.buttonAria": "P&L sunumunu indir",
   "pnl.pres.pick.title": "P&L sunumu",
@@ -1702,12 +1687,14 @@ export const strings = {
   "dash.rpl.subtitleInvoice": "Fatura tarihine göre",
   "dash.rpl.title": "Canlı Gerçekleşen P&L — E.M Merkez",
   "dash.rpl.total": "Toplam",
+  "dash.rplBi.allSegments": "Tüm segmentler",
   "dash.rplBi.asOf": "veri {date}",
   "dash.rplBi.detailLoading": "Ayın projeleri Power BI'dan okunuyor…",
   "dash.rplBi.forbidden": "Bu tablo yalnız tam yöneticilere açık.",
   "dash.rplBi.loading": "Power BI'dan okunuyor…",
   "dash.rplBi.network": "Ara servise ulaşılamadı.",
   "dash.rplBi.notConfigured": "Power BI bağlantısı henüz kurulmadı (ara servis ayarı eksik).",
+  "dash.rplBi.segmentEmpty": "Segment bulunamadı",
   "dash.rplBi.session": "Oturum doğrulanamadı; tekrar dene ya da sayfayı yenile.",
   "dash.rplBi.subtitle": "Power BI modeli (Emerging Markets) · yalnız tam yöneticiler",
   "dash.rplBi.title": "Canlı Gerçekleşen P&L — E.M Merkez · Power BI",
@@ -1830,8 +1817,8 @@ export const strings = {
   "filter.activeCount": "{count} filtre aktif",
   "filter.allLead": "Tüm",
   "filter.allTail": "proje",
-  "filter.arasaPurchase": "Arasa Satınalma Seferleri",
-  "filter.arasaPurchase.hint": "Arasa-Trabzon segmentinde İşlem Yönü \\\"Satınalma\\\" olan seferleri de dahil et (varsayılan hariç)",
+  "filter.terminalPurchase": "Terminal Satınalma Seferleri",
+  "filter.terminalPurchase.hint": "Baltic Terminals segmentinde İşlem Yönü \\\"Satınalma\\\" olan seferleri de dahil et (varsayılan hariç)",
   "filter.aria": "Gelişmiş filtre",
   "filter.buyer": "Müşteri / Alıcı",
   "filter.chip.remove": "{name} süzgecini kaldır",
@@ -1889,6 +1876,13 @@ export const strings = {
   "ov.card.expand": "Kartı aç",
   "settings.general.storage.overviewCards": "Bakış kartları",
   "settings.general.storage.overviewCardsDescription": "Bakış'ın sağ kolonundaki sefer kartlarından hangilerinin kapalı olduğu.",
+  "ov.source.aria": "Demuraj, detention ve ödeme bekleyen kartlarının kaynağı",
+  "ov.source.asOf": "Kartlar Power BI'dan · veri {date}",
+  "ov.source.erp": "ERP",
+  "ov.source.error": "Power BI okunamadı; ERP gösteriliyor.",
+  "ov.source.fabric": "Power BI",
+  "ov.source.hint": "Yalnız tam yöneticiler görür. Power BI seçilince demuraj, detention ve ödeme bekleyen kartları Power BI'dan gelir; sayfanın geri kalanı ERP'den. Power BI sabah yenilenir.",
+  "ov.source.loading": "Kartlar Power BI'dan okunuyor…",
   "ov.demurrage.title": "Gemi Demurajı & Detention",
   "ov.demurrage.subtitle": "Faturalar + gemi planı notları",
   "ov.demurrage.total": "Toplam demuraj",
@@ -2000,7 +1994,7 @@ export const strings = {
   "proj.commodity.freightTitleSuffix": "Navlun",
   "proj.commodity.invoicedItems": "Faturalı kalemler",
   "proj.commodity.moreItems": "kalem daha",
-  "proj.commodity.noFreightLine": "Tahmini giderde Navlun satırı (730026 / 721024) yok",
+  "proj.commodity.noFreightLine": "Tahmini giderde Navlun satırı (FR10 / FR20) yok",
   "proj.commodity.product": "Taşınan Ürün",
   "proj.commodity.productValue": "Ürün Bedeli",
   "proj.commodity.quantity": "Miktar",
@@ -2158,10 +2152,6 @@ export const strings = {
   "launcher.pages.data": "Projeleri çek, listele ve dışa aktar",
   "launcher.pages.fixedCosts": "Seçili dönemin fiş hareketleri ve gider toplamları",
 
-  // ── Sabit Giderler (fiş hareketleri) ────────────────────────────────────
-  // Power BI "FİŞ HAREKETLERİ" raporunun karşılığı. Freight sayfaları gibi
-  // RU/AR'ye çevrilmedi: muhasebe/D365 terminolojisi (fiş, maliyet merkezi,
-  // cari) makine çevirisinde anlamsızlaşıyor, LocaleProvider İngilizceye düşer.
   "fc.refresh.loading": "Sabit Giderler yenileniyor…",
   "fc.refresh.done": "Sabit Giderler güncellendi",
   "fc.refresh.doneDetail": "{rows} satır · {seconds} sn",
@@ -2219,10 +2209,6 @@ export const strings = {
   "fc.refresh.tip.what": "Seçili tarih aralığının fiş hareketlerini D365'ten baştan okur.",
   "fc.refresh.tip.cache": "Veriler sekme kapanana kadar bellekte tutulur; dönem değiştirip geri döndüğünüzde yeniden çekilmez. Bu düğme o kaydı atlar.",
 
-  /* ── Sabit Giderler · sekmeler (Gerçekleşen · Bütçe · P&L) ───────────
-     ⚠️ Bu aile YALNIZCA tr + en'e yazılır. RU/AR freight anahtarlarında
-     bilinçli olarak İngilizceye düşer (LocaleProvider fallback zinciri);
-     D365/denizcilik jargonunda makine çevirisi anlamsız çıkıyor. */
   "fc.pres.docTitle": "Sabit Gider Bütçe Performansı",
   "fc.pres.params": "Rapor parametreleri",
   "fc.pres.contents": "İçindekiler",
@@ -2232,7 +2218,7 @@ export const strings = {
   "fc.pres.backToTop": "Başa dön",
   "fc.pres.backToOverview": "Genel bakışa dön",
   "fc.pres.confidential": "İç yönetim raporlaması",
-  "fc.pres.copyright": "© {year} TYRO Tech",
+  "fc.pres.copyright": "© {year}",
   "fc.pres.next.lead": "Sonraki ayın bütçesi, planlananı ve gerçekleşeni.",
   "fc.pres.next.title": "Tahmini - {month}",
   "fc.pres.next.note": "Tutarlar USD · Fark = bütçe − planlanan − gerçekleşen · parantez negatiftir. Ay henüz yaşanmadığı için gerçekleşen genelde boştur.",
@@ -2317,6 +2303,8 @@ export const strings = {
   "fc.unit.usd": "USD",
   "fc.pnl.showEmpty": "Boş merkezler",
   "fc.pnl.showEmpty.hint": "Bu dönemde bütçesi de harcaması da olmayan maliyet merkezlerini de listele.",
+  "fc.pnl.showEmptyRows": "Boş satırlar",
+  "fc.pnl.showEmptyRows.hint": "Bu dönemde bütçesi de harcaması da olmayan maliyet merkezlerini ve gider kalemlerini de listele.",
   "fc.pnl.col.variance.hint": "Fark = Bütçe − Planlanan − Gerçekleşen. POZİTİF ve yeşilse bütçenin ALTINDA kalındı; NEGATİF ve kırmızıysa bütçe AŞILDI.",
   "fc.pnl.col.variance.note": "Parantez içindeki tutar negatiftir — muhasebe biçimi, iki dilde de aynı. Bu iki kolon tablonun renkli TEK yeridir: solundaki rakamlar olgudur, buradan sonrası yorumdur.",
   "fc.pnl.col.variancePct.hint": "Fark ÷ Bütçe. Her kademede o kademenin KENDİ toplamlarından yeniden hesaplanır; alt satırların yüzdelerinin ortalaması ALINMAZ.",
@@ -2368,7 +2356,6 @@ export const strings = {
   "fc.kpi.toggle.hide": "Gösterge kartlarını gizle",
   "fc.col.sortHint": "Sıralamak için tıklayın",
 
-  /* Bütçe sekmesi */
   "fc.budget.snapped": "Bütçe aylık planlanır — dönem {from} – {to} olarak yuvarlandı. Tutarlar USD.",
   "fc.budget.empty": "Seçili dönemde bütçe satırı yok",
   "fc.budget.col.group": "Maliyet Merkezi",
@@ -2421,8 +2408,6 @@ export const strings = {
   "fc.budget.stat.months.hint": "Seçili pencerenin kapsadığı takvim ayı sayısı.",
   "fc.budget.stat.perMonth": "Aylık ortalama {v}",
 
-  /* P&L sekmesi — sabit giderin bütçe ↔ gerçekleşen farkı
-     (Bakış'taki ticaret P&L kartıyla ilgisi yoktur) */
   "fc.pnl.window": "Dönem {from} – {to} · bütçe ve gerçekleşen aynı aylardan",
   "fc.pnl.overspentOnly": "yalnız bütçesini aşan merkezler",
   "fc.pnl.overspentOnly.clear": "Temizle",
@@ -2680,7 +2665,6 @@ export const strings = {
   "mail.unreadTag": "Okunmadı",
   "mail.hasAttachment": "Ek içeriyor",
 
-  /* ─── SharePoint / OneDrive paneli ─── */
   "files.title": "Dosyalar",
   "files.secFolders": "Klasörler",
   "files.secFiles": "Dosyalar",

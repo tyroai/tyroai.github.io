@@ -8,12 +8,6 @@ import UserGroupIcon from "@hugeicons/core-free-icons/UserGroupIcon"
 import { cn } from "@/lib/utils"
 import { RING } from "./primitives"
 
-/**
- * Bulgular şeridi: yolunda OLMAYAN şey önce okunur. Kapalıyken tek satır — bulguyu temsil eden
- * ikon + sayı rozetleri açmadan da "ne kadar" söyler; açılınca bulgu türleri ayraçlı satırlar,
- * her bulgu çipi kanıta götürür. Uyarı tonu yalnız GERÇEK bulguda (ad çokluğu bir nottur, soluk).
- * Şeridin `max-h` tavanı ile içindeki kaydırıcıyı flex bağlar (`min-h-0 flex-1`).
- */
 export function Findings({ t, locale, ungranted, unverified, aliasCount, onSelectCenter, onSelectPerson }) {
   const [open, setOpen] = useState(false)
   if (ungranted.length === 0 && unverified.length === 0) {

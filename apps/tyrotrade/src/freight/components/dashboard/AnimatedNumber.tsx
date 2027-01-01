@@ -15,23 +15,12 @@ export type AnimatedNumberPreset =
 interface AnimatedNumberProps {
   value: number;
   preset?: AnimatedNumberPreset;
-  /** Currency code — only used by `preset="currency"`. Defaults to USD. */
   currency?: string;
   className?: string;
-  /** Override the Intl locale. Defaults to the active UI language. */
   locale?: string;
-  /** Optional prefix (e.g. "+" for deltas). */
   prefix?: string;
-  /** Optional suffix appended after the number (rendered as plain text, not animated). */
   suffix?: string;
-  /** Full Intl format override — when set, the preset's format is ignored. */
   format?: Format;
-  /**
-   * Proportional figures instead of the default tabular. Büyük tekil
-   * değerlerde (KPI kartı) tabular-nums her rakama "0" genişliği verir ve
-   * "121" gibi sayılar gevşek durur; kolon hizası gerekmeyen yerde
-   * proportional doğrusu.
-   */
   proportional?: boolean;
 }
 
@@ -64,23 +53,11 @@ const FORMATS: Record<AnimatedNumberPreset, (currency?: string) => Format> = {
   }),
 };
 
-// "t" her dilde ton demek, o yüzden burada duruyor. `days` için sabit bir
-// "gün" YOK: çevrilmesi gereken bir kelime bileşenin içine gömülürse
-// İngilizce sayfada Türkçe kalır (bu dosyanın sabit `tr-TR`'si gibi) —
-// çağıran `suffix` ile geçsin.
 const SUFFIX_MAP: Partial<Record<AnimatedNumberPreset, string>> = {
   tons: " t",
   kilo: "",
 };
 
-/**
- * Animated counter wrapper around `@number-flow/react`.
- *
- * Smooth digit-by-digit transitions. Preset-driven for the four
- * dashboard formats: currency / tons / days / percent / count / kilo.
- *
- * Renders inline so it composes inside `text-3xl font-semibold` etc.
- */
 export function AnimatedNumber({
   value,
   preset = "count",
@@ -92,9 +69,6 @@ export function AnimatedNumber({
   format: formatOverride,
   proportional,
 }: AnimatedNumberProps) {
-  // Dil değişince yeniden render olsun diye `useLocale`; değerin kendisi
-  // modül düzeyindeki kayıttan okunur (grafik tick'leri gibi React dışı
-  // çağrılarla aynı kaynak).
   useLocale();
   const activeLocale = locale ?? getNumberLocale();
   const presetFormat = React.useMemo(() => FORMATS[preset](currency), [preset, currency]);

@@ -2,11 +2,8 @@ import { Term } from "@/cbot/ui"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import "./exportInspections.css"
 
-/**
- * Ulusal ve hedef tablosunun ortak çizimi: ilk iki sütun metin, sonrası sayıdır (sağa dayalı).
- * `columns`: [{ key, label, term? }]; `rows`: string[][]; `marked`: öne çıkan satırın dizini.
- */
 export function InspTable({ columns, rows, marked, caption }) {
+  const isMarked = (ri) => (Array.isArray(marked) ? marked.includes(ri) : ri === marked)
   return (
     <Table>
       <caption className="sr-only">{caption}</caption>
@@ -21,7 +18,7 @@ export function InspTable({ columns, rows, marked, caption }) {
       </TableHeader>
       <TableBody>
         {rows.map((row, ri) => (
-          <TableRow key={ri} className={ri === marked ? "cbot-insp-mark" : undefined}>
+          <TableRow key={ri} className={isMarked(ri) ? "cbot-insp-mark" : undefined}>
             {row.map((cell, i) => (
               <TableCell key={i} className={i > 1 ? "text-right num" : undefined}>
                 {cell}

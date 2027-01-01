@@ -19,14 +19,10 @@ import { SectionNav } from "./SectionNav"
 import { sectionById } from "./sections"
 import { useProfileSection } from "./useProfileSection"
 
-// İki bölme (15rem menü + boşluk + ≥30rem içerik) bu içerik eninin altında sığmaz.
 const TWO_PANE_MIN = 760
-// Yatay telefon: kısa ve kaba işaretçili ekran her zaman telefon düzeni.
 const SHORT_TOUCH = "(max-height: 500px) and (pointer: coarse)"
-// Kendi kart başlığını taşıyan bölümler: üstüne ikinci bir başlık aynı adı iki kez yazardı.
 const OWN_HEADER = new Set(["catalog", "orb"])
 
-/** Dar kap (telefon, dikey tablet, sohbet rıhtımı açık) ya da yatay telefon → iOS düzeni. */
 function useCompact(ref) {
   const shortTouch = useMediaQuery(SHORT_TOUCH)
   const [narrow, setNarrow] = useState(
@@ -56,12 +52,6 @@ function SectionBody({ id, onOpenSection }) {
   return <StorageSection />
 }
 
-/**
- * Profilim (`/profile`) — tyro'nun Profilim'iyle aynı düzen: masaüstünde solda kimlik + bölüm
- * menüsü, sağda bölüm (gruplu satır listesi); telefonda iOS Ayarlar gibi kök liste ve alt
- * sayfalar. Bölüm adreste (`?tab=`): Yardım'ın bağlantıları, /settings yönlendirmesi ve yer
- * imleri bölümü doğrudan açar. Sayfa korunmuyor: gösterdiği her şey kullanıcının kendi verisi.
- */
 export function ProfilePage() {
   const { t } = useLocale()
   const me = useMe()
@@ -73,7 +63,6 @@ export function ProfilePage() {
   const { section, back, hrefFor } = useProfileSection(compact)
   const lastOpened = useRef(null)
 
-  // Bölüm değişince başa; telefonda köke dönünce odak açılan satıra (kaldığı yer).
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: 0 })
     if (section) {

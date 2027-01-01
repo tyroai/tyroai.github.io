@@ -37,38 +37,16 @@ import type { Project } from "@/freight/lib/dataverse/entities";
 import { vesselRoute } from "@/freight/routes";
 import { realizedProjectRows, type RealizedProjectRow } from "@/freight/lib/selectors/monthlyPL";
 
-/**
- * Per-KPI breakdown components. Each one receives the active project
- * set and renders inside the KpiDetailDrawer body. Project rows are
- * always clickable via the shared `KpiProjectRow` so navigation
- * behaviour is consistent across the dashboard.
- *
- * Drawer-level toolbar wiring:
- *   • `query` — free-text filter (matches projectNo, projectName, vessel,
- *     supplier, buyer, segment)
- *   • `sortReversed` — flips the natural sort direction
- *
- * Both are optional so the components can render unfiltered when used
- * outside the drawer (e.g. embedded inspector views).
- */
 
 export interface BreakdownProps {
   projects: Project[];
   onClose: () => void;
   now?: Date;
-  /** Free-text filter from the drawer toolbar. */
   query?: string;
-  /** Drawer toolbar sort flip — when true, breakdowns reverse their default order. */
   sortReversed?: boolean;
 }
 
-/* ─────────── Shared filter helper ─────────── */
 
-/**
- * Match a project against a drawer toolbar search string. Cheap
- * lowercase substring tests across the fields a user is most likely
- * to recall: projectNo, projectName, vessel, counterparty, segment.
- */
 export function filterProject(p: Project, query?: string): boolean {
   if (!query) return true;
   const q = query.toLowerCase().trim();
@@ -86,12 +64,10 @@ export function filterProject(p: Project, query?: string): boolean {
   return false;
 }
 
-/** Optionally reverse a list — mirrors the drawer toolbar sort flip. */
 function maybeReverse<T>(rows: T[], reversed?: boolean): T[] {
   return reversed ? [...rows].reverse() : rows;
 }
 
-/* ─────────── Tahmini Gider ─────────── */
 
 export function ExpenseBreakdown({
   projects,
@@ -188,9 +164,8 @@ function BucketStrip({
   return (
     <div className="ml-3 mr-3 mb-2 flex items-center gap-2">
       <div className="flex-1 flex h-1 rounded-full overflow-hidden bg-foreground/[0.06]">
-        {/* Categorical buckets: kept on three tokens that stay distinct AND
-            legible in both themes — amber (navlun), brand accent (opex),
-            neutral (diğer) — rather than collapsing onto one brand stop. */}
+        {
+}
         {seg(freight, "var(--warning)")}
         {seg(opex, "var(--brand-text)")}
         {seg(other, "var(--muted-foreground)")}
@@ -216,7 +191,6 @@ function BucketStrip({
   );
 }
 
-/* ─────────── Aktif Pipeline ─────────── */
 
 const STATUS_COLORS: Record<string, string> = {
   "To Be Nominated": "var(--status-tbn)",
@@ -243,8 +217,6 @@ export function PipelineBreakdown({
       arr.push(p);
       m.set(vs, arr);
     }
-    // Workflow order is deliberate (To Be Nominated → … → Cancelled);
-    // sort flip not exposed for this breakdown.
     const ordered: Array<{ status: string; projects: Project[] }> = [];
     for (const k of Object.keys(STATUS_COLORS)) {
       const arr = m.get(k);
@@ -286,10 +258,7 @@ export function PipelineBreakdown({
   );
 }
 
-/* ─────────── Para Birimi Maruziyeti ─────────── */
 
-/* Categorical, so the four keep four distinct tokens — same hue intent as
-   before (green / brand / amber / neutral), now palette- and theme-aware. */
 const CURRENCY_COLORS: Record<string, string> = {
   USD: "var(--success)",
   EUR: "var(--brand-text)",
@@ -351,7 +320,6 @@ export function CurrencyBreakdown({
   );
 }
 
-/* ─────────── Koridor Konsantrasyonu ─────────── */
 
 export function CorridorBreakdown({
   projects,
@@ -425,7 +393,6 @@ export function CorridorBreakdown({
   );
 }
 
-/* ─────────── Ortalama Transit ─────────── */
 
 export function VelocityBreakdown({
   projects,
@@ -434,7 +401,7 @@ export function VelocityBreakdown({
   query,
   sortReversed,
 }: BreakdownProps) {
-  void now; // not needed — selectTransitDays is now-independent
+  void now;
   const { t } = useLocale();
   const filteredProjects = React.useMemo(
     () => projects.filter((p) => filterProject(p, query)),
@@ -452,8 +419,6 @@ export function VelocityBreakdown({
     return maybeReverse(out, sortReversed);
   }, [filteredProjects, sortReversed]);
 
-  // Use the *aggregate* avg so the drawer's average matches the tile
-  // exactly — single source of truth via `selectTransitDays`.
   const aggregateStats = React.useMemo(
     () => aggregateAvgTransitDays(filteredProjects),
     [filteredProjects]
@@ -490,8 +455,6 @@ export function VelocityBreakdown({
             segment={p.segment ?? undefined}
             vesselName={p.vesselPlan?.vesselName}
             metric={`${days} ${t("dash.bk.daysUnit")}`}
-            // Transit speed signs a state (slow / fast), not an amount, so
-            // this is --destructive/--success rather than the P&L pair.
             metricColor={
               avg > 0 && days > avg * 1.3
                 ? "var(--destructive)"
@@ -507,7 +470,6 @@ export function VelocityBreakdown({
   );
 }
 
-/* ─────────── Karşı Taraf Dağılımı ─────────── */
 
 export function CounterpartyBreakdown({
   projects,
@@ -601,12 +563,9 @@ export function CounterpartyBreakdown({
   );
 }
 
-/* ─────────── Period Performance ─────────── */
 
 interface PeriodBreakdownProps extends BreakdownProps {
-  /** projectNo → Σ realized expense USD (from the expense rollup). */
   realizedExpenseByProject?: Map<string, number>;
-  /** True when the rollup covers the filtered set — gates realized values. */
   hasRealizedCoverage?: boolean;
 }
 
@@ -614,7 +573,6 @@ type RealizedRow = RealizedProjectRow;
 
 const EMPTY_EXPENSE_MAP = new Map<string, number>();
 
-/** Realized-P&L palette — kâr / zarar / nötr. Signs money, so the P&L tokens. */
 function plColor(v: number): string {
   return v > 0 ? "var(--pl-pos)" : v < 0 ? "var(--pl-neg)" : "var(--pl-neutral)";
 }
@@ -630,14 +588,6 @@ function signedCompact(v: number): string {
   return `${sign}${formatCompactCurrency(Math.abs(v), "USD")}`;
 }
 
-/**
- * Dönem Performansı drawer — per-project **realized** (gerçekleşen) P&L.
- * Each row leads with the realized P&L + margin (sign-coloured), shows
- * the full untruncated project name, and breaks the figure down into its
- * Satış / Alış / Gider components so the number is legible at a glance.
- * Realized values require the expense rollup; until it covers the set the
- * panel shows a "computing" hint (the page auto-runs the scoped sweep).
- */
 export function PeriodPerformanceBreakdown({
   projects,
   onClose,
@@ -673,8 +623,8 @@ export function PeriodPerformanceBreakdown({
 
   return (
     <div className="flex flex-col">
-      {/* Summary strip — aggregate Satış / Alış / Gider / K&Z so the
-          headline reads at a glance before scanning the rows. */}
+      {
+}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 px-1 pt-1 pb-2">
         <PSummary
           label={t("dash.bk.period.sales")}
@@ -784,7 +734,7 @@ function RealizedPLRow({
         "transition-colors"
       )}
     >
-      {/* Top — projectNo + segment (left) · realized P&L + margin (right) */}
+      { }
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2 flex-wrap">
@@ -793,7 +743,7 @@ function RealizedPLRow({
             </span>
             {p.segment && <SegmentChip segment={p.segment} />}
           </div>
-          {/* Full project name — wraps, never truncated */}
+          { }
           <div className="text-[0.78125rem] font-semibold text-foreground leading-snug mt-1">
             {p.projectName}
           </div>
@@ -823,7 +773,7 @@ function RealizedPLRow({
           )}
         </div>
       </div>
-      {/* Components — makes the P&L derivation legible at a glance */}
+      { }
       <div className="mt-2 flex items-center gap-x-3 gap-y-1 flex-wrap text-[0.625rem]">
         <Component
           label={t("dash.bk.period.sales")}
@@ -869,7 +819,6 @@ function Component({
   );
 }
 
-/* ─────────── Estimated P&L ─────────── */
 
 export function EstimatedPLBreakdown({
   projects,
@@ -884,11 +833,6 @@ export function EstimatedPLBreakdown({
       .map((p) => {
         const pl = selectProjectPL(p);
         const cur = (pl.currency ?? "USD").toUpperCase();
-        // Convert at the project's execution date (operasyon
-        // periyodu) — falls back to signing date for legacy rows.
-        // Matches the dashboard tile rollups so figures reconcile.
-        // Kur SÖZLEŞME tarihine demirli; mali yıl kovalaması hâlâ
-        // operasyon periyodunda (bkz. selectFxDate).
         const fxDate = selectFxDate(p);
         return {
           p,
@@ -945,7 +889,6 @@ export function EstimatedPLBreakdown({
   );
 }
 
-/* ─────────── Tahmini Miktar ─────────── */
 
 export function QuantityBreakdown({
   projects,
@@ -1008,9 +951,6 @@ export function QuantityBreakdown({
   );
 }
 
-/** Voyage stage helper kept here so the imports tree stays in one
- *  place; not currently used by a breakdown but available if a new
- *  KPI wants to group by stage. */
 export function projectsByStage(
   projects: Project[],
   now: Date

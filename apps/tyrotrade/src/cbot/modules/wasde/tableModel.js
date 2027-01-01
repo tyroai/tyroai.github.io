@@ -3,12 +3,6 @@ import { priorPeriod } from "./model"
 import { COLUMN_TERM } from "./terms"
 import { formatDate } from "@/freight/lib/format"
 
-/**
- * Bilanço tablosu modeli: ekranın tablosu ile PNG dışa aktarımı AYNI nesneden çizilir, böylece
- * iki yüzey ayrışmaz. Bayrak (Est./Proj.) sütun başlığında yazılır: bir yayında aynı yıl için
- * bütün satırlarda aynıdır, her satıra tekrarlamak yalnız gürültü olurdu. `term` (sütun), `id`
- * (satır) ve `delta` (değişim sütunu) yalnız ekran içindir; PNG etiket, alt satır ve hizayı okur.
- */
 function stamp(parts) {
   return parts.filter(Boolean).join(" · ")
 }
@@ -18,31 +12,48 @@ export function buildTable({ rows, releases, i, period, t, fmt }) {
   const hasPrevious = rows.some((r) => r.previous !== null)
   const hasLast = rows.some((r) => r.lastYear !== null)
   const flagText = (idx, p, has) => (has ? fmt.flag(flagAt(releases, idx, p)) : null)
+  const prev = i > 0 ? releases[i - 1] : null
+  const cur = releases[i]
   const columns = [
     { label: t("cbot.wasde.col.item") },
-    { label: t("cbot.wasde.col.unit") },
     {
-      label: t("cbot.wasde.col.current"),
-      sub: stamp([period, flagText(i, period, true), formatDate(releases[i].date)]),
+      label: t("cbot.wasde.col.previous", { month: prev ? fmt.monthLong(prev.date) : "—" }),
+      sub: spaced([period, flagText(i - 1, period, hasPrevious)]),
+      title: prev ? stamp([`#${prev.number}`, period, flagText(i - 1, period, hasPrevious), formatDate(prev.date)]) : null,
+      head: [spaced([period, flagText(i - 1, period, hasPrevious)]), prev ? fmt.monthYear(prev.date) : "—"],
       align: "right",
     },
     {
-      label: t("cbot.wasde.col.previous"),
-      sub: i > 0 ? stamp([period, flagText(i - 1, period, hasPrevious), formatDate(releases[i - 1].date)]) : null,
+      label: t("cbot.wasde.col.current", { month: fmt.monthLong(cur.date) }),
+      sub: spaced([period, flagText(i, period, true)]),
+      title: stamp([`#${cur.number}`, period, flagText(i, period, true), formatDate(cur.date)]),
+      head: [spaced([period, flagText(i, period, true)]), fmt.monthYear(cur.date)],
       align: "right",
     },
-    { label: t("cbot.wasde.col.change"), align: "right", delta: true },
-    { label: t("cbot.wasde.col.lastYear"), term: COLUMN_TERM.lastYear, sub: stamp([last, flagText(i, last, hasLast)]), align: "right" },
+    {
+      label: t("cbot.wasde.col.change"),
+      sub: prev ? `${fmt.monthYear(cur.date)} − ${fmt.monthYear(prev.date)}` : null,
+      head: [t("cbot.wasde.col.change"), prev ? `${fmt.monthYear(cur.date)} − ${fmt.monthYear(prev.date)}` : null],
+      align: "right",
+      delta: true,
+    },
+    {
+      label: t("cbot.wasde.col.lastYear"),
+      term: COLUMN_TERM.lastYear,
+      sub: spaced([last, flagText(i, last, hasLast)]),
+      head: [spaced([last, flagText(i, last, hasLast)]), fmt.monthYear(cur.date)],
+      align: "right",
+    },
   ]
   const body = rows.map((r) => ({
     key: r.key,
     id: r.id,
     sub: r.sub,
+    unit: fmt.unit(r.unit),
     cells: [
       fmt.metric(r.label, r.name),
-      fmt.unit(r.unit),
-      fmt.num(r.value, r.decimals),
       fmt.num(r.previous, r.decimals),
+      fmt.num(r.value, r.decimals),
       fmt.signed(r.change, r.decimals),
       fmt.num(r.lastYear, r.decimals),
     ],
@@ -50,10 +61,11 @@ export function buildTable({ rows, releases, i, period, t, fmt }) {
   return { columns, rows: body }
 }
 
-/** PNG tablosu: başlıkla alt satır tek etikette birleşir (kanvas tek satır başlık çizer). */
+const spaced = (parts) => parts.filter(Boolean).join(" ")
+
 export function pngTable(model) {
   return {
-    columns: model.columns.map((c) => ({ label: stamp([c.label, c.sub]), align: c.align })),
-    rows: model.rows.map((r) => r.cells),
+    columns: model.columns.map((c) => ({ label: (c.head ?? [c.label]).filter(Boolean).join("\n"), align: c.align, delta: c.delta })),
+    rows: model.rows.map((r) => [r.unit ? `${r.cells[0]}\n${r.unit}` : r.cells[0], ...r.cells.slice(1)]),
   }
 }

@@ -18,9 +18,6 @@ import { useAccess } from "@/hooks/useAccess"
 import { useLocale } from "@/hooks/useLocale"
 import { cn } from "@/lib/utils"
 
-// Admin tab visibility is gated on Entra ID group membership rather than a
-// hardcoded UPN list. Membership check lives in useIsInGroup — see its
-// docblock for the primary (idTokenClaims.groups) + Graph fallback strategy.
 
 function IdChip({ label, value }) {
   const { t } = useLocale()
@@ -77,11 +74,6 @@ function EntityRow({
       ? { background: "color-mix(in oklab, var(--brand-via) 60%, var(--brand-deep) 40%)" }
       : undefined
   const isAgent = kind === "agent"
-  // ⚠️ **KİMLİK ÇİPLERİ YÖNETİCİDE KALIR.** Liste 2026-09-10'da herkese
-  // açıldı ve gerekçe YAZMA tarafıydı ("Dataverse'e dokunmuyor"); bu ise
-  // OKUMA tarafı: Tenant / Client / Agent GUID'leri katalog yapılandırması
-  // ve ~55 kişiye açılması istenmemişti. Seçim ve sıralama herkese, teşhis
-  // çipleri yöneticiye.
   const hasAnyId = isAgent && showIds && (item.tenantId || item.clientId || item.agentId)
   return (
     <div
@@ -94,9 +86,8 @@ function EntityRow({
         isDropTarget && "border-brand ring-2 ring-brand/30",
       )}
     >
-      {/* Grip: the drag affordance. Reordering is also available without a
-          pointer via the arrows below it, which is what keyboard and touch
-          users get — HTML5 drag-and-drop serves neither. */}
+      {
+}
       <div className="flex shrink-0 flex-col items-center gap-0.5 pt-0.5">
         <span
           className="cursor-grab text-muted-foreground/50 transition group-hover:text-muted-foreground active:cursor-grabbing"
@@ -182,23 +173,11 @@ function EntityRow({
   )
 }
 
-/**
- * Pick-list over a catalog this app does not own.
- *
- * `tyro_launcherapp` rows are created, edited and deleted in the tyro
- * launcher — several apps read the same table, so a delete here would take the
- * entry away from all of them. tyroTrade only decides which of those entries
- * it surfaces, and that decision is a local preference (see lib/visibility.js).
- * Hence: no add, no edit, no delete, and "hidden" is a checkbox rather than a
- * destructive action.
- */
 function SelectionSection({ kind, items, hiddenIds, onChange, onReorder, headerIcon, showIds, labels }) {
   const hidden = new Set((hiddenIds ?? []).map(String))
   const [dragIndex, setDragIndex] = React.useState(null)
   const [overIndex, setOverIndex] = React.useState(null)
 
-  // Reordering rewrites the whole id list — including hidden entries, whose
-  // position must survive being toggled off and back on.
   function move(from, to) {
     if (to < 0 || to >= items.length || from === to) return
     const ids = items.map((i) => String(i.id))
@@ -213,7 +192,6 @@ function SelectionSection({ kind, items, hiddenIds, onChange, onReorder, headerI
       onDragStart: (e) => {
         setDragIndex(index)
         e.dataTransfer.effectAllowed = "move"
-        // Firefox refuses to start a drag without data on the transfer.
         e.dataTransfer.setData("text/plain", String(index))
       },
       onDragOver: (e) => {
@@ -235,18 +213,6 @@ function SelectionSection({ kind, items, hiddenIds, onChange, onReorder, headerI
   }
   const shownCount = items.filter((i) => !hidden.has(String(i.id))).length
 
-  /**
-   * ⚠️ **SON GÖRÜNENİ GİZLEYEMEZSİN** (2026-09-10, denetimde yakalandı).
-   * `visibility.js` düz bir süzgeç: taban yok. Hepsi gizlenince
-   * `ChatScreen` `agents[0]` bulamıyor, asistan adı boş çiziliyor ve her
-   * soru "cevap şeklinde bir cevapsızlık" alıyor (`ConfigProvider`ın
-   * kendi yorumunda yazılı hata sınıfı). Liste yalnız yöneticideyken
-   * ulaşılamazdı; herkese açılınca ulaşılabilir oldu.
-   *
-   * Kapı ONAY KUTUSUNDA: son satır devre dışı çizilir ve sebebi altında
-   * yazar — sessizce yok saymak, tıklayan kullanıcıya bozuk bir arayüz
-   * göstermek olurdu.
-   */
   const lockLast = shownCount <= 1
 
   function toggle(item) {
@@ -261,11 +227,6 @@ function SelectionSection({ kind, items, hiddenIds, onChange, onReorder, headerI
   }
 
   return (
-    /* ⚠️ **PROFİLİN KART DİLİ, ESKİ SAYFANIN DEĞİL.** İçerik `/settings`ten
-       taşındı ama kabuğu taşınmadı: orada tam genişlikte bir sayfa
-       bölümüydü, burada Profilim'in `ProfileCard` + `CardHead` kalıbına
-       giriyor — dört sekme aynı imzayı taşısın. Sayaç ve "Hepsini göster"
-       başlığın EYLEM yuvasında (`action`), gövdenin içinde değil. */
     <ProfileCard>
       <CardHead
         icon={headerIcon}
@@ -318,10 +279,8 @@ function SelectionSection({ kind, items, hiddenIds, onChange, onReorder, headerI
                 />
               ))}
             </div>
-            {/* ⚠️ Sıralama ipucu LİSTENİN ALTINDA, başlıkta değil: başlıkta
-                üç satır metin (ad · açıklama · ipucu) sayaç ve düğmeyi
-                satırın ortasına itiyordu. Kural okunacaksa listeyi gördükten
-                sonra okunur. */}
+            {
+}
             <p className="mt-3 text-[0.6875rem] leading-relaxed text-muted-foreground/80">
               {labels.orderHint}
               {lockLast && ` · ${labels.lastOne}`}
@@ -333,33 +292,6 @@ function SelectionSection({ kind, items, hiddenIds, onChange, onReorder, headerI
   )
 }
 
-/**
- * ═══════════════════════════════════════════════════════════════════════
- *  ASİSTAN VE UYGULAMA LİSTEM — Profilim'in bir sekmesi
- * ═══════════════════════════════════════════════════════════════════════
- *
- * 2026-09-10'a kadar `/settings` sayfasının iki sekmesiydi ve sayfa YALNIZ
- * YÖNETİCİYE açıktı. Gerekçe "katalog yönetimi" diye yazılmıştı; ölçüm onu
- * yanlışladı: aşağıdaki hiçbir eylem Dataverse'e DOKUNMUYOR, yalnızca
- * `tyrotrade-hidden-v1` ve `tyrotrade-order-v1` anahtarlarına yazıyor —
- * yani seçim, o kişinin O TARAYICISINDAKİ görünürlük ve sırası. Kimse
- * kimsenin listesini değiştiremiyor.
- *
- * Bu yüzden istek üzerine HERKESE açıldı ve Profilim'e taşındı: kullanmadığı
- * asistanı gizlemek ve sırasını değiştirmek bir yöneticilik işi değil,
- * kişinin kendi tercihi.
- *
- * ⚠️ **SIRA SICAK BAŞLANGICI DA BELİRLER.** `warmStartPolicy` bugün
- * `agents: "*"` + `maxAgents: 1` ile koşuyor, yani ISITILAN ŞEY bu listenin
- * İLK etkin asistanı. Sırayı değiştiren kullanıcı neyin ısıtıldığını da
- * değiştirmiş olur; hepsini gizlerse hiçbir şey ısınmaz (DEV'de konsola
- * yazılır). Bilinçli: liste kullanıcınınsa ısıtma da onun listesini izler.
- *
- * ⚠️ **KATALOG SALT OKUNUR.** `tyro_launcherapp` satırlarını tyro launcher
- * yönetiyor ve aynı tabloyu birden fazla uygulama okuyor. Burada ekleme,
- * düzenleme, silme YOKTUR ve geri eklenmemelidir — "gizle" yıkıcı bir eylem
- * değil, bir onay kutusudur.
- */
 export function CatalogCard() {
   const { t } = useLocale()
   const config = useConfig()
@@ -371,8 +303,6 @@ export function CatalogCard() {
         kind="agent"
         headerIcon={Robot01Icon}
         showIds={isAdmin}
-        // allAgents: ham katalog. Gizlenmiş olanların da listede (işaretsiz)
-        // görünmesi gerekiyor, yoksa geri açılamazlardı.
         items={config.allAgents}
         hiddenIds={config.hidden.agents}
         onChange={(ids) => config.setHiddenFor("agents", ids)}

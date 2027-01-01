@@ -10,10 +10,6 @@ import { useEvoLocale } from "./strings";
 import { posIn, scrubWindow } from "./fleet";
 import { VoyageItem } from "./VoyageItem";
 
-/**
- * Harita sahnesi: harita sahnenin kendisi. Üstte aşama süzgeci, solda seferler, sağda seçili
- * seferin dosyası, altta zaman çubuğu: çubuk kayınca gemiler o tarihteki konumlarına gider.
- */
 export function MapView({
   list,
   all,
@@ -27,14 +23,12 @@ export function MapView({
   total,
 }: {
   list: readonly Ranked[];
-  /** Aşama süzgecinden önceki küme: çiplerdeki sayılar bundan. */
   all: readonly Voyage[];
   selected: Voyage | null;
   onPick: (no: string) => void;
   stage: Stage | null;
   onStage: (s: Stage | null) => void;
   today: string;
-  /** Sayfanın ortak araması; `list` ona göre süzülmüş gelir. */
   q: string;
   onQ: (q: string) => void;
   total: number;
@@ -48,7 +42,6 @@ export function MapView({
   const w = React.useMemo(() => scrubWindow(shown, today), [shown, today]);
   const month = React.useMemo(() => new Intl.DateTimeFormat(getDateNameLocale(), { month: "short" }), []);
   const rel = daysBetween(today, date);
-  // Bindirmeler yalnız geniş sahnede haritanın üstünde durur; harita onların payını bırakarak odaklanır.
   const stageRef = React.useRef<HTMLDivElement>(null);
   const [wide, setWide] = React.useState(true);
   React.useEffect(() => {

@@ -1,7 +1,6 @@
 import { useLocale } from "@/hooks/useLocale"
 import { cn } from "@/lib/utils"
 
-/** Marka noktalı kaş: büyük harfli, bu yüzden `lang` şart (Türkçe i/İ). */
 function Eyebrow({ children, className }) {
   const { locale } = useLocale()
   return (
@@ -18,10 +17,6 @@ function Eyebrow({ children, className }) {
   )
 }
 
-/**
- * Sayfa başlığı: marka noktalı kaş, altında `h1`, istenirse tek satır açıklama ve sağda (dar kapta
- * altta) eylemler.
- */
 export function PageHeading({ eyebrow, title, description, actions, id, className }) {
   return (
     <header className={cn("flex flex-wrap items-end gap-x-6 gap-y-3", className)}>

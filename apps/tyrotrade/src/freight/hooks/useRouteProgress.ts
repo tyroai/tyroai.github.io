@@ -6,9 +6,6 @@ import {
 } from "@/freight/lib/routing/progress";
 import type { Project } from "@/freight/lib/dataverse/entities";
 
-/**
- * Returns route progress info for a project, recomputed every minute by default.
- */
 export function useRouteProgress(
   project: Project | null,
   refreshMs = 60_000

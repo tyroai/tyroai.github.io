@@ -14,7 +14,6 @@ export interface ImageTarget {
 
 interface Options {
   area: { current: HTMLElement | null }
-  /** Klavye/dosya penceresinden sonra odağı ve seçimi "Not ekle" alanına geri verir. */
   refocus: () => boolean
   onChange: () => void
   t: (key: string) => string
@@ -22,11 +21,6 @@ interface Options {
 
 let seq = 0
 
-/**
- * Düzenleyicide resim ekleme: var olan öğenin altına (kayıtta `insert`, önizleme öğenin altında,
- * kaldırılabilir) ya da "Not ekle" alanına (imlecin yerine `<img>`, notla birlikte sona eklenir).
- * Dosya önce küçültülür (`imageFile`); hedef seçilmemişse resim "Not ekle"nin sonuna girer.
- */
 export function useImageInserts({ area, refocus, onChange, t }: Options) {
   const [images, setImages] = useState<PendingImage[]>([])
 

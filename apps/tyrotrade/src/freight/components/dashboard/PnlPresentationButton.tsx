@@ -16,30 +16,10 @@ import { useLocale } from "@/hooks/useLocale";
 import { cn } from "@/lib/utils";
 import { useEmCard, usePnlSegmentScope } from "@/freight/hooks/useEmCard";
 
-/**
- * E.M Bakış — "Sunum" düğmesi (2026-09-29, istek üzerine).
- *
- * Filtre düğmesinin SAĞINDA; dönem ve ay seçtirir, o ayın Bütçe ×
- * Gerçekleşen P&L sunumunu tek HTML dosyası olarak indirir (birleşik tablo +
- * segment sayfaları — `pnlPresentationExport.ts`).
- *
- * ⚠️ SEÇİLEBİLEN AY = İÇE AKTARILMIŞ SUNUM. Liste Dataverse'teki tablolardan
- * (`usePnlData().index`) gelir, yani yalnız sunumu içe aktarılmış aylar açıktır;
- * kalan aylar ÇİZİLİR ama kapalıdır — "Eylül nerede" sorusunun
- * cevabı "henüz dosyası yok"tur ve boş bir listeden okunmaz.
- *
- * ⚠️ DÜĞME FİLTRE DÜĞMESİNİN İKİZİ: aynı ölçü, aynı yüzey (`--card`), aynı
- * marka mürekkebi, aynı katmanlı gölge. Yan yana iki farklı hap iki ayrı
- * araç çubuğu gibi okunurdu. Telefonda yalnız ikon (36 px), adı `aria-label`.
- *
- * ⚠️ AĞIR PARÇA TEMBEL: rapor üreticisi yalnız "İndir"e basılınca iner. Ayların
- * tabloları sayfanın zaten okuduğu K&Z verisinde, ek istek yok.
- */
 
 type Entry = { fy: string; monthKey: string };
 const NO_INDEX: Entry[] = [];
 
-/** "26-27" → ["2026-07", …, "2027-06"] — mali yılın on iki ayı, sırasıyla. */
 function fyMonths(fy: string): string[] {
   const start = 2000 + Number(fy.slice(0, 2));
   return Array.from({ length: 12 }, (_, i) => {
@@ -63,7 +43,6 @@ function PnlPresentationButtonInner({ pageFy, labeled }: { pageFy: string; label
 
   const pnl = usePnlData();
   const index = pnl.data?.index ?? NO_INDEX;
-  /** Mali yıllar, en yeni önce. */
   const fys = React.useMemo(() => [...new Set(index.map((e: Entry) => e.fy))].sort().reverse(), [index]);
   const available = React.useMemo(() => new Set(index.map((e: Entry) => e.monthKey)), [index]);
   const latestOf = React.useCallback(
@@ -78,10 +57,6 @@ function PnlPresentationButtonInner({ pageFy, labeled }: { pageFy: string; label
   const [fy, setFy] = React.useState(() => (fys.includes(pageFy) ? pageFy : (fys[0] ?? "")));
   const [month, setMonth] = React.useState(() => latestOf(fy));
 
-  /* Panel her AÇILIŞTA sayfanın dönemiyle başlar: kullanıcı üst barda 25-26
-     seçtiyse sunumu da o yıl için istemesi olası. Açıkken elle yapılan seçim
-     korunur. Karar olayda verilir, efektte değil (bu depoda
-     `set-state-in-effect` bir kez deploy kapısını düşürdü). */
   const onOpenChange = (next: boolean) => {
     if (next) {
       const f = fys.includes(pageFy) ? pageFy : (fys[0] ?? "");
@@ -98,9 +73,6 @@ function PnlPresentationButtonInner({ pageFy, labeled }: { pageFy: string; label
 
   const longFmt = React.useMemo(
     () => new Intl.DateTimeFormat(getDateNameLocale(), { month: "long", year: "numeric" }),
-    // Dil değişince biçimlendirici yeniden kurulmalı (CLAUDE.md: ay adı çağrı
-    // anında okunur, memo dili taşımak zorunda).
-    // eslint-disable-next-line react-hooks/exhaustive-deps
     [locale],
   );
 
@@ -114,8 +86,6 @@ function PnlPresentationButtonInner({ pageFy, labeled }: { pageFy: string; label
       ]);
       const statement = pnl.data?.archive[month];
       if (!statement) throw new Error(`no statement for ${month}`);
-      /* Belge TR ya da EN yazılır: freight metinleri RU/AR'de İngilizceye
-         düşüyor, belgenin `lang`ı da içeriğinin dilini söylemeli. */
       const docLocale = locale === "tr" ? "tr" : "en";
       const brand = guardBrand(readLightBrand());
       const html = exporter.buildPnlPresentationHtml({
@@ -140,8 +110,6 @@ function PnlPresentationButtonInner({ pageFy, labeled }: { pageFy: string; label
     }
   };
 
-  // Rapor yoksa düğme hiç çizilmez: açılıp boş bir seçici gösteren bir
-  // düğme, olmayan bir raporu vaat ederdi.
   if (fys.length === 0) return null;
 
   return (
@@ -164,8 +132,6 @@ function PnlPresentationButtonInner({ pageFy, labeled }: { pageFy: string; label
             "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-background",
           )}
           style={{
-            // Filtre düğmesinin (`AdvancedFilter`, collapsible) birebir aynı
-            // yüzeyi — bkz. oradaki gerekçe.
             background: "var(--card)",
             color: "var(--brand-ink)",
             boxShadow: hovered
@@ -209,8 +175,6 @@ function PnlPresentationButtonInner({ pageFy, labeled }: { pageFy: string; label
             options={fys.map((f) => ({ value: f, label: t("pnl.pres.pick.fyValue", { fy: f }) }))}
             value={fy}
             onChange={pickFy}
-            // Dokunma hedefi tabanı 28 px: küçük ekran kuralı kök yazıyı
-            // %80'e indirdiğinde de altına düşmez (CLAUDE.md, yoğunluk).
             itemClassName="h-7 px-3 text-[0.75rem] [min-height:max(1.75rem,28px)] [@media(pointer:coarse)]:h-9"
             itemProps={(_, active) => ({ "aria-pressed": active })}
           />
@@ -223,8 +187,8 @@ function PnlPresentationButtonInner({ pageFy, labeled }: { pageFy: string; label
           >
             {t("pnl.pres.pick.month")}
           </p>
-          {/* Mali yılın on iki ayı HEP çizilir; dosyası olmayan ay kapalı.
-              Sıra Temmuz → Haziran: okuyan mali yılı böyle sayıyor. */}
+          {
+}
           <div role="group" aria-label={t("pnl.pres.pick.month")} className="grid grid-cols-4 gap-1.5">
             {fyMonths(fy).map((mk) => {
               const has = available.has(mk);
@@ -281,8 +245,6 @@ function PnlPresentationButtonInner({ pageFy, labeled }: { pageFy: string; label
   );
 }
 
-/** Sunum raporu bütün segmentleri taşır: P&L kartı kapalı ya da segmentle sınırlı kişiye çizilmez. */
-/** `labeled`: telefonda da adı yazar (yalnız ikon ne işe yaradığını söylemiyordu). */
 export function PnlPresentationButton({ pageFy, labeled }: { pageFy: string; labeled?: boolean }) {
   const card = useEmCard("pnl");
   const scoped = usePnlSegmentScope();

@@ -6,7 +6,6 @@ import { inferDir } from "./dir"
 
 const ICON = { up: ArrowUpRight01Icon, down: ArrowDownRight01Icon, flat: MinusSignIcon }
 
-/** Değişim hapı: ok + metin. Renk yönü gösterir, iyi/kötü hükmü vermez. `size="lg"`: karşılaştırma şeridi. */
 export function Delta({ children, dir, size }) {
   if (children == null || children === "") return null
   const d = dir ?? inferDir(children)

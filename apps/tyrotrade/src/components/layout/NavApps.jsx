@@ -33,8 +33,6 @@ function AppItem({ app }) {
   const { t } = useLocale()
   const { isMobile, setOpenMobile } = useSidebar()
   const href = safeExternalUrl(app.url)
-  // Tap on app row should also close the mobile sheet (the user is leaving
-  // for an external tab; the sheet would still be open behind it on return).
   const closeOnTap = () => {
     if (isMobile) setOpenMobile(false)
   }

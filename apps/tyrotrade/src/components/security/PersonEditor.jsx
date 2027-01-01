@@ -16,16 +16,6 @@ import { Note } from "./DetailParts"
 import { EditGroup, PickRow, SwitchRow } from "./EditRows"
 import { RING } from "./primitives"
 
-/**
- * Kişinin satırını düzenleyen sekme (Güvenlik → kişi → Düzenle). iOS Ayarlar gibi gruplar:
- * Rol (dört bayrak) · Ekranlar · Kapsam · E.M Bakış · Bildirim ve otomasyon · en altta kişiyi
- * kaldırma. Taslak `usePersonDraft`ta, Kaydet altta sabit (`PersonEditFooter`): uzun formun
- * ortasında kalan düğme aranmaz.
- *
- * Bayrak açıkken kapsadığı liste soluk ve kilitli görünür, ama SİLİNMEZ: bayrak kapanınca geri
- * döner. "Sorumlu olduğu merkezler" yetki değildir (bildirimdeki ad, haftalık postanın alıcısı);
- * bu yüzden tam yönetici seçiliyken de düzenlenebilir.
- */
 export function PersonEditor({ d }) {
   const { t } = useLocale()
   const { draft, saved, busy, self, patch } = d
@@ -41,7 +31,6 @@ export function PersonEditor({ d }) {
       <EditGroup title={t("security.edit.role")}>
         {FLAG_KEYS.map((flag) => {
           const locked = self && flag === "isFullAdmin" && saved.isFullAdmin
-          // Tam yönetici öteki bayrakları kapsar: açık ve kilitli görünür, kayıtta kapalıdır.
           const covered = flag !== "isFullAdmin" && full
           return (
             <SwitchRow
@@ -151,6 +140,13 @@ export function PersonEditor({ d }) {
             disabled={busy}
             onChange={(v) => patch({ isAutomationAdmin: v })}
           />
+          <SwitchRow
+            label={t("security.flag.canViewPersonnel")}
+            hint={t("security.flag.canViewPersonnel.hint")}
+            checked={!!draft.canViewPersonnel}
+            disabled={busy}
+            onChange={(v) => patch({ canViewPersonnel: v })}
+          />
         </EditGroup>
         {!full && !draft.isCostCenterAdmin && unseenOwned.length > 0 && (
           <Note tone="warn" text={t("security.edit.ownedUnseen", { list: unseenOwned.join(", ") })} />
@@ -160,7 +156,7 @@ export function PersonEditor({ d }) {
         )}
       </div>
 
-      {/* Yıkıcı eylem en altta, kendi grubunda: Kaydet'in yanında durursa yanlışlıkla basılır. */}
+      { }
       <EditGroup title={t("security.edit.danger")} note={self ? t("security.edit.selfDelete") : t("security.edit.deleteHint")}>
         <button
           type="button"
@@ -176,10 +172,6 @@ export function PersonEditor({ d }) {
   )
 }
 
-/**
- * Alt bilgi: solda durum, sağda Vazgeç + Kaydet (birincil en sağda). Yalnız değişiklik varken
- * etkin; kaydedince düğme kısa bir ✓ "Kaydedildi" gösterir, ayrı bildirim çıkmaz.
- */
 export function PersonEditFooter({ d }) {
   const { t } = useLocale()
   const idle = !d.dirty || d.busy

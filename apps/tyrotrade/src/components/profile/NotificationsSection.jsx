@@ -17,22 +17,13 @@ const TONE = { granted: "success", denied: "danger", default: "muted", unsupport
 
 const permissionState = () => (notificationsSupported() ? getPermission() : "unsupported")
 
-/**
- * Bildirimler — tek durum satırı + doğru sonraki eylem (tyro'nun Profilim'iyle aynı dil).
- * "Hiç bildirim gelmiyor" üç arızanın ortak görüntüsü (izin yok · tarayıcı engelledi · işletim
- * sistemi kapattı); test düğmesi sohbetin koşullarını atlayıp doğrudan gösterir. `shown:true`
- * yalnız "tarayıcı kabul etti" demek — OS'in yutup yutmadığı JS'ten okunmaz, o yüzden cevap
- * kullanıcıdan alınır.
- */
 export function NotificationsSection() {
   const { t } = useLocale()
   const [permission, setPermission] = useState(permissionState)
   const [testing, setTesting] = useState(false)
-  // null → sorulmadı · "ask" → "göründü mü?" · "help" → görünmedi, tarif göster
   const [verify, setVerify] = useState(null)
   const osTarget = osNotificationSettings()
 
-  // İzin adres çubuğundaki kilitten ya da OS ayarından değişir: sekmeye dönünce yeniden okunur.
   useEffect(() => {
     const reread = () => {
       if (document.visibilityState === "visible") setPermission(permissionState())

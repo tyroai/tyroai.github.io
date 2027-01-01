@@ -51,7 +51,7 @@ const settled = (a) => a.finished.catch(() => {})
 /** Sayfa koyu mu: sınıf/öznitelik ya da ilk dolu zeminin parlaklığı. */
 function isDarkPage() {
   const h = document.documentElement
-  if (h.classList.contains("dark") || h.dataset.theme === "dark") return true
+  if (h.classList.contains("dark") || h.dataset.theme === "dark" || h.dataset.tyTheme === "dark") return true
   for (const el of [document.body, h]) {
     const m = el && getComputedStyle(el).backgroundColor.match(/^rgba?\(([\d.]+)[, ]+([\d.]+)[, ]+([\d.]+)(?:[,/ ]+([\d.]+))?/)
     if (m && (m[4] === undefined || Number(m[4]) > 0.5)) return 0.299 * m[1] + 0.587 * m[2] + 0.114 * m[3] < 90
@@ -74,13 +74,16 @@ function buildStage(app, dark) {
   const tone = PRODUCT_COLORS[app.word] ?? "#7c5cff"
   const name = app.word ? productPath(app.word, orb.cx + orb.r + WORD_GAP + STROKE / 2) : null
   const unitsW = (name ? name.right + STROKE / 2 + 4 : WORDMARK.right) - box.x
+  // Görünen mürekkebin sağ kenarı (kutunun sağındaki 4 birimlik pay ortalamaya girmez).
+  const inkW = (name ? name.right + STROKE / 2 : WORDMARK.right) - box.x
   const vw = window.innerWidth
   const vh = window.innerHeight
   const H = Math.min(78, ((vw - 56) * box.h) / unitsW)
   const S = H / box.h
   const W = unitsW * S
-  const left = (vw - W) / 2
-  const top = (vh - H) / 2 - vh * 0.02
+  // Tam orta: yatayda "t"nin solundan son harfin sağına, dikeyde harflerin ve kürenin orta hattı.
+  const left = (vw - inkW * S) / 2
+  const top = vh / 2 - (orb.cy - box.y) * S
   const at = { x: (orb.cx - box.x) * S, y: (orb.cy - box.y) * S, k: (2 * orb.r * S) / ORB_PX }
 
   const el = document.createElement("div")
@@ -133,7 +136,7 @@ function findHome(word) {
 const warmed = new Set()
 /** Üstüne gelinen uygulamanın sayfası ve giriş parçaları önden iner; geçişin sonunda hazır olsun. */
 export function warmTyroApp(app) {
-  if (!app?.path.startsWith("/tyro") && app?.path !== "/") return
+  if (!app || app.inside) return
   if (warmed.has(app.path) || navigator.connection?.saveData) return
   warmed.add(app.path)
   fetch(app.path, { credentials: "same-origin" })
@@ -156,7 +159,7 @@ const clear = () => {
 }
 
 /**
- * Uygulamayı açar. `go`: aynı belgedeki yol (ana uygulama ↔ tyro project) yönlendiriciyle açılsın diye;
+ * Uygulamayı açar. `go`: aynı belgedeki yol (ana uygulama ↔ tyro ticket) yönlendiriciyle açılsın diye;
  * verilmezse sayfa değişir.
  */
 export async function openTyroApp(id, { go } = {}) {

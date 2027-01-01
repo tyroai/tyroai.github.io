@@ -2,7 +2,7 @@ import { Controls, Field, Segmented } from "@/cbot/ui"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { useLocale } from "@/hooks/useLocale"
 
-function Pick({ label, value, onChange, options }) {
+export function Pick({ label, value, onChange, options }) {
   return (
     <Field label={label}>
       <Select value={value} onValueChange={onChange}>
@@ -21,12 +21,7 @@ function Pick({ label, value, onChange, options }) {
   )
 }
 
-/**
- * Bölge, kalem ve grafik türü (yalnız grafikte), aralık (grafikte, noktası yeterince çoksa), sezon (tablo ve tahmin geçmişi grafiği). Sezon
- * en sonda durur: grafik türü değişince öbür kontroller yerinden oynamaz.
- * ABD'nin iki tabanı (yerel birim / metrik) AYRI bölge seçeneğidir: birimler karışmaz.
- */
-export function WasdeControls({ regions, region, onRegion, years, year, onYear, metrics, metric, onMetric, mode, onMode, range, onRange, rangeCount }) {
+export function WasdeControls({ regions, region, onRegion, releases, release, onRelease, years, year, onYear, metrics, metric, onMetric, mode, onMode, range, onRange, rangeCount }) {
   const { t } = useLocale()
   const modeLabel = t("cbot.wasde.controls.mode")
   const rangeLabel = t("cbot.wasde.controls.range")
@@ -60,6 +55,7 @@ export function WasdeControls({ regions, region, onRegion, years, year, onYear, 
           />
         </Field>
       ) : null}
+      {releases ? <Pick label={t("cbot.wasde.controls.release")} value={release} onChange={onRelease} options={releases} /> : null}
       {year ? <Pick label={t("cbot.wasde.controls.year")} value={year} onChange={onYear} options={years} /> : null}
     </Controls>
   )

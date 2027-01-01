@@ -4,27 +4,6 @@ import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react";
 import { useLocale } from "@/hooks/useLocale";
 import { useBrandAccent } from "@/freight/hooks/useBrandAccent";
 
-/**
- * E.M Bakış'ın sağ kolonundaki sefer kartlarının ORTAK başlığı.
- *
- * İki kart (Gemi Demurajları · Ödeme Bekleyen Gemiler) aynı dar kolonda
- * ALT ALTA duruyor ve ikisi de kapanabiliyor. Başlık bu yüzden tek yerde:
- * ayrı ayrı yazılsaydı aynı jest iki farklı yerde yaşar ve zamanla
- * ayrışırdı — bu depoda `Segmented`in `PnlExportChart`tan ortaklaştırılma
- * gerekçesinin aynısı.
- *
- * ⚠️ **KAPALIYKEN MANŞET RAKAM BAŞLIKTA KALIR.** Kapatmak kartı susturmak
- * değil, listesini toplamaktır: kullanıcı "toplam ne kadar" cevabını
- * kapalıyken de okur, yer açan şey yalnızca satırlar. Rakamı da gizleseydik
- * kapalı kart hiçbir şey söylemeyen bir şeride dönerdi.
- *
- * ⚠️ **BAŞLIĞIN TAMAMI DÜĞMEDİR, chevron değil.** 270px'lik bir kolonda
- * 16px'lik bir ok tek dokunma hedefi olurdu; başlık satırı zaten boş ve
- * tıklanabilir olması beklenen yer. Sağdaki ikincil eylem (tazeleme) AYRI
- * bir düğme olduğu için başlığın İÇİNE konmaz — iç içe düğme geçersiz
- * HTML'dir (bu depoda `PastelVoiceOrb` ile bir kez ölçülmüş tuzak); o
- * yüzden kabuk `div`, düğme onun içinde ve eylem onun KARDEŞİ.
- */
 export function OverviewCardHeader({
   icon,
   title,
@@ -38,13 +17,10 @@ export function OverviewCardHeader({
   icon: IconSvgElement;
   title: string;
   subtitle: string;
-  /** Kapalıyken başlıkta görünen kısa rakam. null ise çizilmez. */
   headline: string | null;
-  /** O rakamın tam hâli (balon). */
   headlineTitle?: string;
   open: boolean;
   onToggle: () => void;
-  /** Başlığın sağ ucundaki ikincil eylem — düğmenin KARDEŞİ. */
   action?: React.ReactNode;
 }) {
   const { t } = useLocale();
@@ -70,19 +46,13 @@ export function OverviewCardHeader({
           <HugeiconsIcon icon={icon} size={14} strokeWidth={2} />
         </span>
         <span className="min-w-0 flex-1">
-          {/* ⚠️ Başlık KIRPILMAZ, sarar (2026-09-29): kart xl'de sayfanın
-              3/12'si ve "Vessel Demurrage & Detention" tek satıra ancak
-              ~340px kartta sığıyor. Ölçüldü: 340 → 1 satır, 280 → 2, 240
-              (1280px pencere) → 3; iki satırlık tavan orada "Detention"ı,
-              yani ikinci sekmenin adını kesiyordu. `block` YAZILMAZ —
-              `line-clamp`in `display: -webkit-box`ını ezer. */}
+          {
+}
           <span className="line-clamp-3 text-sm font-bold text-foreground leading-tight">
             {title}
           </span>
-          {/* Açıkken kartın ne anlattığı, kapalıyken manşet rakam. Aynı
-              satırı iki iş için kullanmak kapalı kartın boyunu tek satırda
-              tutuyor; ikisini birden basmak kapalı hâli iki satıra
-              çıkarırdı ve kapatmanın amacı yer açmaktı. */}
+          {
+}
           {open ? (
             <span className="block truncate text-[0.6875rem] text-muted-foreground leading-tight mt-0.5">
               {subtitle}

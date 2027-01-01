@@ -11,17 +11,11 @@ import { EoSheet, Kpis, Note, ProjectRow, Section, TyroNote } from "./sheet";
 import { useEoLocale as useLocale } from "./strings";
 import type { EnergyOverviewViewModel } from "./useEnergyOverviewModel";
 
-/**
- * Dönem performansı dökümü: gerçekleşen satış, alım, gider ve K&Z; altında projeler. Satırlar E.M
- * Bakış'ın dönem çekmecesiyle AYNI seçiciden gelir (`realizedProjectRows`); arama ve sıralama durumu
- * `useEmOverview`dadır.
- */
 export function PeriodSheet({ vm, m }: { vm: EmOverviewModel; m: EnergyOverviewViewModel }) {
   const usd = m.usd;
   const { t } = useLocale();
   const live = useOverviewLive();
   const pct = usePct();
-  // Telefonda kısa yer tutucu: uzun cümle kutuda kırpılıp okunmuyordu; tamamı adında.
   const phone = useMediaQuery("(max-width: 639.98px)");
   const q = vm.deferredDrawerQuery;
   const all = realizedProjectRows(vm.projects, vm.realizedExpenseByProject);
@@ -39,7 +33,6 @@ export function PeriodSheet({ vm, m }: { vm: EmOverviewModel; m: EnergyOverviewV
       subtitle={`${vm.periodScope.label} · ${t("dash.rpl.detailSub", { count: vm.projects.length })}`}
       size="lg"
       toolbar={
-        // Ayrı sayaç yok: bölüm başlığındaki sayı süzülmüş satırları zaten söylüyor.
         <>
           <label className="eo-search">
             <HugeiconsIcon icon={Search01Icon} size={15} strokeWidth={2} aria-hidden="true" />
@@ -73,7 +66,7 @@ export function PeriodSheet({ vm, m }: { vm: EmOverviewModel; m: EnergyOverviewV
               { label: t("dash.tile.period.realPL"), value: signed(pl), tone: pl < 0 ? "neg" : "pos", sub: sales > 0 ? pct(pl, sales) : undefined },
             ]}
           />
-          {/* Arama açıkken not gösterilmez: bulgu bütün projeleri anlatır, süzülmüş listeyi değil. */}
+          { }
           {!q.trim() && <TyroNote insights={[m.insights.find((x) => x.id === "concentration"), m.insights.find((x) => x.id === "loss")]} />}
           <Section title={t("dash.tile.period.realPL")} count={rows.length} tone="real" aside={signed(pl)}>
             {rows.map((r) => (

@@ -13,18 +13,6 @@ import { useReturnFocus } from "@/hooks/useReturnFocus"
 import { useSheetDrag } from "@/hooks/useSheetDrag"
 import { cn } from "@/lib/utils"
 
-/**
- * Telefonun alttan açılan çekmecesi: yana açılan liste dar ekrandan taşan seçimler (Tema, Dil)
- * burada açılır. Tutamak + başlık + kapat; içerik kendi içinde kayar, alt kenar güvenli alana
- * kadar dolgulu. Ekranı aşmaz (en çok %88). Kapanınca odak açan öğeye döner (`useReturnFocus`).
- * Tutamak ve başlıktan aşağı sürüklenince çekmece parmağı 1:1 izler; bırakınca hız + mesafe karar
- * verir, yay bulunduğu yerden sürer (`hooks/useSheetDrag`). `footer`: kaymayan alt şerit.
- * `closeOnBack`: Geri tuşu çekmeceyi kapatır (`true`) ya da bu işlevi çağırır (`false` dönerse
- * açık kalır).
- *
- * Ekran klavyesi için yukarı kalkma (tyroAI'daki `sheetLift`) yok: burada yazı kutusu barındıran
- * çekmece yok. Biri eklenirse o parça ve `useKeepFieldVisible` birlikte getirilmeli.
- */
 export function BottomSheet({
   open,
   onOpenChange,
@@ -63,7 +51,6 @@ export function BottomSheet({
         }}
         onEscapeKeyDown={onEscapeKeyDown}
         onPointerDownOutside={onPointerDownOutside}
-        // Açıklama yoksa Radix'in "Description eksik" uyarısı susturulur (bağlantı da kurulmaz).
         {...(description ? {} : { "aria-describedby": undefined })}
         className={cn(
           "max-h-[88dvh] rounded-t-[1.75rem] border-x-0 bg-background pb-[max(1rem,env(safe-area-inset-bottom))] text-sm",

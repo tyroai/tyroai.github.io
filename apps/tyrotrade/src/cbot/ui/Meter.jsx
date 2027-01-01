@@ -1,6 +1,5 @@
 const clamp = (v) => Math.max(0, Math.min(100, v))
 
-/** Tik ölçer (0–100): dolu tikler alan renginde bir rampa. Ekran okuyucuya `meter` olarak okunur. */
 export function Meter({ value, n = 36, label, valueText }) {
   const pct = clamp(Number(value) || 0)
   const on = Math.round((pct / 100) * n)

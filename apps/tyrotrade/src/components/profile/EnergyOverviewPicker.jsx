@@ -11,7 +11,6 @@ import { GROUP_LABEL } from "./rows"
 const box = (extra) => ({ background: "var(--plane-2)", borderRadius: "var(--thumb-r)", ...extra })
 const row = { display: "flex", gap: "0.25rem" }
 
-/** Yerleşimin şeması: gerçek sayfanın küçültülmüş kopyası değil, kart düzeninin iskeleti. */
 function Thumb({ id }) {
   const widget = id === "widget"
   return (
@@ -56,10 +55,6 @@ function Thumb({ id }) {
   )
 }
 
-/**
- * Görünüm → "tyroEnergy Overview görünümü": iki yerleşim; seçim anında uygulanır. Başlığı ve notu
- * da kendisi çizer: metinler Overview'un sözlüğünde (giriş paketine girmez).
- */
 export function EnergyOverviewPicker() {
   const { t, locale } = useEoLocale()
   const chosen = useEnergyOverviewStyle()

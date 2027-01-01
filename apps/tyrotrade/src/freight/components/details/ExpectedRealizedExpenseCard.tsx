@@ -28,58 +28,22 @@ interface Props {
   project: Project;
 }
 
-/**
- * Adaptive money format for the comparison bars / variance pill.
- * Thousands are shown in FULL (e.g. "$9.000", "$786.000") — the compact
- * "Bin" abbreviation ("9 B") reads as confusing at this scale. Only at
- * 1M+ — where the full string would overflow the value slot — do we fall
- * back to the compact form ("$1,2 Mn").
- */
 function fmtMoney(usd: number): string {
   return Math.abs(usd) < 1_000_000
     ? formatCurrency(usd, "USD", { maximumFractionDigits: 0 })
     : formatCompactCurrency(usd, "USD");
 }
 
-/**
- * Tahmini × Gerçekleşen Gider — premium comparison card on the Vessel
- * Projects right rail, directly under `CommoditySalesCard` ("Taşınan
- * Ürün"). Two horizontal bars (realized vs expected, shared scale) on
- * the left + a radial ratio donut (realized ÷ expected %) on the right,
- * with a tone-coloured variance pill below.
- *
- *   Expected  ← `selectEstimateTotal(project)` — already USD per the
- *               F&O entity model (`mserp_expamountusdd`).
- *   Realized  ← Σ `mserp_tryaifrtexpenselinedistlineentities` rows for
- *               the project, each converted to USD at its
- *               `mserp_datefinancial` via the historical FX table
- *               (matches the dashboard P&L rollups).
- *
- * Expense semantics — LOWER is better:
- *   realized < expected (ratio < 100%) → under budget (emerald)
- *   realized > expected (ratio > 100%) → over budget  (rose)
- *   on target / unknown                → slate
- */
 export function ExpectedRealizedExpenseCard({ project }: Props) {
   const { t } = useLocale();
   const { locale: lang } = useLocale();
   const reduceMotion = useReducedMotion();
   const expenseLineQuery = useProjectExpenseLines(project.projectNo);
   const isFetching = expenseLineQuery.isFetching;
-  // Detail sheet — the whole card is the trigger; clicking opens the
-  // per-kalem breakdown (estimate × realized) that PRODUCES these
-  // totals, so the panel and the card can never disagree.
   const [detailOpen, setDetailOpen] = React.useState(false);
 
   const expectedUsd = selectEstimateTotal(project);
 
-  // Realized expense — SAME source + math as BudgetSalesCard's
-  // "Gerçekleşen Gider": the 3-step `useProjectExpenseLines` chain,
-  // summing the signed `mserp_amountcur_usd` (+ Vendor cost, − Customer
-  // reflection; tax / FX-adjustment codes already excluded inside the
-  // hook). Guarantees this card's realized total matches the Realized
-  // P&L breakdown exactly — the earlier `useProjectActualExpense`
-  // (freight dist-line) source double-counted into the millions.
   const realized = React.useMemo(() => {
     const lines = realizedExpenseLines(expenseLineQuery.rows);
     return { usdTotal: sumUsd(lines), rowCount: lines.length };
@@ -88,14 +52,10 @@ export function ExpectedRealizedExpenseCard({ project }: Props) {
   const hasExpected = expectedUsd > 0;
   const hasRealized = realized.rowCount > 0;
   const variance = realized.usdTotal - expectedUsd;
-  /** Realized ÷ expected, as a percentage. Null when either side is
-   *  missing (no meaningful ratio). The donut centre shows this. */
   const ratioPct = hasExpected ? (realized.usdTotal / expectedUsd) * 100 : null;
   const variancePct =
     hasExpected && hasRealized ? (variance / expectedUsd) * 100 : null;
 
-  /* Shared bar scale — the larger side fills the track, the other is
-   * proportional. Guard against /0 so empty projects don't NaN. */
   const scaleMax = Math.max(expectedUsd, realized.usdTotal, 1);
   const realizedW = hasRealized ? (realized.usdTotal / scaleMax) * 100 : 0;
   const expectedW = hasExpected ? (expectedUsd / scaleMax) * 100 : 0;
@@ -120,7 +80,7 @@ export function ExpectedRealizedExpenseCard({ project }: Props) {
       className="rounded-2xl group cursor-pointer transition-transform duration-200 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
     >
       <div className="p-4">
-        {/* Header — same iconography pattern as the sibling cards */}
+        { }
         <div className="flex items-start gap-2.5 mb-3.5">
           <AccentIconBadge size="sm" tone={TONE_EXPENSE}>
             <HugeiconsIcon icon={BalanceScaleIcon} size={16} strokeWidth={2} />
@@ -133,7 +93,7 @@ export function ExpectedRealizedExpenseCard({ project }: Props) {
               {t("proj.expense.title")}
             </div>
           </div>
-          {/* Click affordance — kalem detayı paneli */}
+          { }
           <ChevronRight
             aria-hidden
             className="size-4 shrink-0 mt-1 text-muted-foreground/40 group-hover:text-muted-foreground group-hover:translate-x-0.5 transition-all"
@@ -141,13 +101,8 @@ export function ExpectedRealizedExpenseCard({ project }: Props) {
           />
         </div>
 
-        {/* Data region — blurred + frosted "Güncelleniyor" overlay while
-            the realized-expense fetch is in flight (project switch). The
-            expected side updates instantly from the project prop, but
-            realized lags ~2-3s; without this the stale realized value
-            (and the variance / donut derived from it) would sit visible
-            then snap. Header above stays crisp so the card stays
-            identifiable mid-transition. */}
+        {
+}
         <div className="relative">
           <div
             className={cn(
@@ -157,7 +112,7 @@ export function ExpectedRealizedExpenseCard({ project }: Props) {
             )}
             aria-busy={isFetching || undefined}
           >
-            {/* Bars (left) + ratio donut (right) */}
+            { }
             <div className="flex items-center gap-4">
           <div className="flex-1 min-w-0 space-y-3">
             <BarRow
@@ -207,7 +162,7 @@ export function ExpectedRealizedExpenseCard({ project }: Props) {
           />
         </div>
 
-        {/* Variance pill — tone reflects expense direction */}
+        { }
         <div
           className="mt-3.5 flex items-center justify-between gap-2 px-3 py-2 rounded-xl"
           style={{
@@ -252,16 +207,15 @@ export function ExpectedRealizedExpenseCard({ project }: Props) {
         )}
           </div>
 
-          {/* Frosted "updating" pill — fades in over the blurred numbers
-              while the realized fetch runs, fades out when it lands. A
-              calm, single focal point instead of numbers visibly flipping. */}
+          {
+}
           <div
             className={cn(
               "absolute inset-0 grid place-items-center transition-opacity duration-300 pointer-events-none",
               isFetching ? "opacity-100" : "opacity-0"
             )}
           >
-            {/* Floating overlay above the card body → --popover, not --card. */}
+            { }
             <span
               className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-popover/75 backdrop-blur-md ring-1 ring-foreground/10 text-[0.6875rem] font-medium text-muted-foreground"
               style={{
@@ -280,11 +234,8 @@ export function ExpectedRealizedExpenseCard({ project }: Props) {
       </div>
     </GlassPanel>
 
-    {/* Kalem-detayı paneli — kartın (role=button) DIŞINDA durur. React
-        portal olayları DOM'a değil React ağacına köpürür: panel kartın
-        içindeyken X / boşluk tıklaması kapanma + kartın onClick'iyle
-        yeniden açılmayı AYNI anda tetikleyip paneli kilitliyordu.
-        Toplamlar kartla aynı kaynaklardan geçirilir. */}
+    {
+}
     <ExpenseComparisonSheet
       open={detailOpen}
       onOpenChange={setDetailOpen}
@@ -297,7 +248,6 @@ export function ExpectedRealizedExpenseCard({ project }: Props) {
   );
 }
 
-/* ─────────── Tone ─────────── */
 
 interface ExpTone {
   solid: string;
@@ -314,8 +264,6 @@ function pickTone(
   variance: number,
   t: (key: string) => string
 ): ExpTone {
-  // Variance signs MONEY (under/over budget), so the three tones read from
-  // the P&L tokens, not --success / --destructive.
   const slate: ExpTone = {
     solid: "var(--pl-neutral)",
     text: "var(--pl-neutral)",
@@ -350,7 +298,6 @@ function pickTone(
   return { ...slate, Icon: Minus, label: t("proj.expense.onTarget") };
 }
 
-/* ─────────── Bar row ─────────── */
 
 function BarRow({
   label,
@@ -363,8 +310,6 @@ function BarRow({
   reduceMotion,
 }: {
   label: string;
-  /** Active UI language — drives the `lang` attribute so CSS `uppercase`
-   *  casing follows the right locale (tr keeps İ, en keeps I). */
   lang: string;
   widthPct: number;
   fill: string;
@@ -376,8 +321,6 @@ function BarRow({
   return (
     <div className="flex items-center gap-2.5 min-w-0" title={tooltip}>
       <span
-        // `lang` follows the active UI locale so CSS `uppercase` casts
-        // the localized label correctly (tr → İ, en → I).
         lang={lang}
         className="w-[4.625rem] shrink-0 text-[0.59375rem] uppercase tracking-wider text-muted-foreground"
       >
@@ -413,23 +356,13 @@ function BarRow({
   );
 }
 
-/* ─────────── Ratio donut ─────────── */
 
-/** Compact donut-centre label. Caps at ±999% so a tiny-planned-cost
- *  blow-up (e.g. 155.000%) can't overflow the ring. */
 function ratioLabel(pct: number | null): string {
   if (pct == null) return "—";
   if (Math.abs(pct) >= 1000) return `${pct < 0 ? "−" : ""}%999+`;
   return `%${Math.round(pct)}`;
 }
 
-/**
- * Radial ratio donut — realized ÷ expected %. The arc fills over a
- * 0-150% domain (so 100% sits ~2/3 round and "over budget" reads as a
- * fuller, redder ring); the centre prints the % (capped via
- * `ratioLabel`). A 100% tick is not drawn — the colour already says
- * under/over.
- */
 function RatioDonut({
   pct,
   color,
@@ -439,7 +372,6 @@ function RatioDonut({
   pct: number | null;
   color: string;
   textColor: string;
-  /** Pre-resolved (localized) hover title from the parent. */
   title?: string;
 }) {
   const SIZE = 78;
@@ -457,9 +389,8 @@ function RatioDonut({
       title={title}
     >
       <svg width={SIZE} height={SIZE} viewBox={`0 0 ${SIZE} ${SIZE}`}>
-        {/* Track. Both strokes go through `style` rather than the SVG
-            presentation attribute: attributes are not CSS declarations, so
-            a var()/color-mix() there would not resolve. */}
+        {
+}
         <circle
           cx={SIZE / 2}
           cy={SIZE / 2}
@@ -470,7 +401,7 @@ function RatioDonut({
           }}
           strokeWidth={STROKE}
         />
-        {/* Value arc — starts at 12 o'clock, clockwise */}
+        { }
         {pct != null && (
           <motion.circle
             cx={SIZE / 2}

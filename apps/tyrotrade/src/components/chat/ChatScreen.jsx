@@ -43,14 +43,7 @@ function extractSubmitActions(items) {
   return actions
 }
 
-// ── Work IQ (ve benzeri) bağlantı onay kartları ──────────────────────────
-// Bot, bir MCP bağlantısı için izin isterken `name:"connectors/consentCard"`
-// taşıyan bir adaptive card gönderir; içinde ActionSet'te data.action "Allow"
-// / "Cancel" olan iki Action.Submit bulunur. Kartlar SIRAYLA gelir (birine
-// Allow → sonraki açılır). Bunları yakalayıp kullanıcıya TEK özet kutuda onay
-// sorup, "Evet" derse gelen tüm kartları otomatik "Allow"larız.
 
-// attachments içinde bir consent adaptive-card varsa content'ini döndürür.
 function findConsentCard(attachments) {
   for (const a of attachments || []) {
     if (a?.contentType !== "application/vnd.microsoft.card.adaptive") continue
@@ -62,16 +55,12 @@ function findConsentCard(attachments) {
   return null
 }
 
-// Karttaki "Allow" / "Cancel" Action.Submit'inin data payload'unu döndürür
-// (bota bu value ile message atınca butona basılmış gibi olur).
 function consentActionData(cardContent, which) {
   const actions = extractSubmitActions(cardContent?.body || [])
   const a = actions.find((x) => x?.data?.action === which || x?.data?.actionSubmitId === which)
   return a?.data ?? {}
 }
 
-// Kart gövdesinden okunur bir bağlantı adı çıkarır ("Work IQ Mail MCP" gibi
-// koyu başlık; yoksa "- Work IQ … (Preview)" satırı).
 function consentName(cardContent) {
   const texts = []
   const walk = (items) => {
@@ -88,14 +77,6 @@ function consentName(cardContent) {
   return mcp || (line ? line.replace(/^-\s*/, "").trim() : "Work IQ bağlantısı")
 }
 
-/**
- * Geri getirilen dökümün başına düşen ince ayraç.
- *
- * Kalıcılık olmadan ekrandaki her satır bu ziyarette söylenmişti. Artık dünkü
- * bir yanıt en üstte duruyor olabilir — damgasız bırakmak onu az önce gelmiş
- * gibi okutur, ki mesajlaşma uygulamalarının gün başlıkları tam da bunun için
- * var.
- */
 function EarlierConversationDivider({ at }) {
   const { t, locale } = useLocale()
   const stamp = (() => {
@@ -133,25 +114,10 @@ function makeId() {
   return String(Date.now()) + Math.random().toString(36).slice(2, 8)
 }
 
-// Distance from the bottom (in px) below which we treat the user as "pinned
-// to the latest" and auto-scroll on new messages. Above the threshold we
-// show a floating "↓ N new" pill instead. 120 px is the value ChatGPT /
-// Claude / Gemini all converge on.
 const NEAR_BOTTOM_THRESHOLD_PX = 120
 
-// "Asistan çalışıyor" bildiriminin ekranda kalma süresi. Kullanıcı mesajı
-// gönderdikten sonra gözü kendi baloncuğunda oluyor, bildirime ancak bir
-// saniye sonra bakıyor; üstelik bildirim iki cümle ve sağ alt köşede, yani
-// göz oraya ayrıca gitmek zorunda.
-//
-// 12 sn'den 8'e indirildi (2026-08-30, istek üzerine): metin kısaldı ve
-// ısıtma (bkz. warmStart) ilk yanıtı hızlandırdığı için bildirim çoğu
-// durumda cevabın kendisinden uzun kalıyordu — söylediği şey olup bittikten
-// sonra ekranda duran bir uyarı, bilgi değil gürültüdür.
 const FIRST_REPLY_NOTICE_MS = 8_000
 
-// Boş sohbet karşılaması: Panel'deki kahramanla aynı dil, kısa ve bulanıklıksız. Her yeni
-// sohbette yeniden oynar; o yüzden toplamı ~300 ms'yi geçmez (sık görülen yüzey).
 const wordVariants = {
   hidden: { opacity: 0, y: 6 },
   visible: { opacity: 1, y: 0, transition: { duration: 0.22, ease: [0.23, 1, 0.32, 1] } },
@@ -165,22 +131,6 @@ const subtitleLineVariants = {
   visible: { transition: { staggerChildren: 0.015, delayChildren: 0.08 } },
 }
 
-/**
- * @param onScreen - false while the user is on another route. The component
- *   stays MOUNTED either way (App.jsx keeps it alive so a slow answer isn't
- *   killed by navigating to the dashboard); this only says whether the user
- *   can currently see it, which is what decides whether a finished answer
- *   needs announcing.
- */
-/**
- * Fold one stream chunk into a message's activity trace.
- *
- * `received` flips on the FIRST activity of any kind: that is the moment the
- * service answered, so it is evidence, not a guess. `steps` holds only the
- * agent's own `informative` lines — Copilot repeats the same one for as long
- * as a step runs, so only a CHANGE is a new step, otherwise a slow lookup
- * would stack twenty identical rows.
- */
 function foldActivityStep(activity, statusText, startedAt) {
   const a = activity ?? { received: false, steps: [], startedAt }
   const status = (statusText || "").trim()
@@ -192,145 +142,56 @@ function foldActivityStep(activity, statusText, startedAt) {
   }
 }
 
-/**
- * Isınma sürerken sohbet açılırsa devralmak için beklenecek AZAMİ süre.
- *
- * ⚠️ 8 SN KISAYDI — ÖLÇÜLDÜ (2026-09-29, Trader'ın 09.09 sonrası dökümleri).
- * Isıtma turu medyan ~16 sn sürüyor; kullanıcı girişten hemen sonra sohbeti
- * açınca 8 sn doluyor, sıfırdan bir konuşma kuruluyor ve ısıtma birkaç saniye
- * sonra BOŞA bitiyordu. Hazır bir ısıtma devralınmadan başlayan 18 konuşmanın
- * 12'sinde kullanıcı soruyu ısıtma turu BİTTİKTEN sonra sormuştu — beklenseydi
- * devralınacaktı. Isıtılmış konuşmanın ilk sorusu araç dışında medyan 9 sn,
- * ısıtmasız olanınki 18 sn.
- *
- * Beklemek kullanıcıyı BLOKLAMAZ: bu sürede yazma kutusu açık, kilitli olan
- * yalnız gönder düğmesi. Isıtma düşerse söz hemen `false` döner ve bekleme
- * de hemen biter; tavan yalnız YAVAŞ bir ısıtma turunu keser (tur kendi 30 sn
- * sınırında zaten bırakılıyor). Bu süre dolarsa sıfırdan kurulur ve akış hiç
- * değişmez.
- */
 const WARM_ADOPT_WAIT_MS = 20_000
 
 export function ChatScreen({ onReset, initialAgent, surfaceAgent = null, onScreen = true }) {
   const { t, locale } = useLocale()
-  // Yalnız ısıtma rozetinin kapısı için okunuyor (bkz. WARM_START.badge).
   const { isAdmin } = useAccess()
-  // ⚠️ REF ile okunur, closure ile DEĞİL. `initConversation` bir async
-  // efektin içinde çalışıyor ve MSAL ilk render'dan SONRA oturaklaşabiliyor;
-  // kapıyı efektin kapattığı değerden okumak, yöneticinin rozeti bazen hiç
-  // görmemesi demekti.
   const startBadgeAllowedRef = useRef(false)
   startBadgeAllowedRef.current =
     WARM_START.badge === "*" || (WARM_START.badge === "admins" && isAdmin)
-  // Konuşmanın NASIL kurulduğu, BİR SONRAKİ gerçek cevaba iliştirilmek üzere
-  // bekler ({ kind, handshakeMs, warmTurnMs }). Ref, state değil: rozeti
-  // taşıyan mesaj bir kez kurulur ve bu değer yeniden render tetiklememeli.
   const startBadgeRef = useRef(null)
   const { agents, getAgent } = useConfig()
   const isMobile = useIsMobile()
   const defaultAgentId = agents[0]?.id ?? null
   const [agent, setAgent] = useState(initialAgent || defaultAgentId)
-  // Konuşmayı bırakıldığı yerden getir — kapanan sekme, sayfa yenileme ve
-  // ikinci bir sekme boyunca, son mesajdan itibaren 24 saat (bkz. chatSession.js).
-  // İlk render'da okunur; agent değişiminde init effect'i o agent'ın kendi
-  // snapshot'ını yükler. `?reset=` URL parametresi bu bileşeni (key ile)
-  // remount ettiği için orada tasarım gereği temiz bir başlangıç alırız.
   const [restored] = useState(() => loadChatSession(initialAgent || defaultAgentId))
   const [messages, setMessages] = useState(() => restored?.messages ?? [])
-  // Ekrandaki satırların kaçı depodan geri geldi — bundan sonrası bu ziyarette
-  // söylendi. Geri gelen baloncukların canlı bir yanıt gibi okunmasını
-  // engelleyen tek seferlik ayracı besler.
   const [restoredCount, setRestoredCount] = useState(() => restored?.messages.length ?? 0)
   const [orbState, setOrbState] = useState("idle")
-  // Composer'ı yalnızca bot GERÇEKTEN yanıt üretirken kilitler. orbState
-  // "thinking" kullanıcı yazarken de tetiklendiği için (kozmetik orb), Enter'ı
-  // ona bağlamak yazma sonrası gereksiz bekleme yaratıyordu — bunun yerine busy.
   const [busy, setBusy] = useState(false)
-  // Header "yeni sohbet" butonu bunu artırır → init effect yeniden çalışır
-  // (Copilot konuşmasını SIFIRDAN başlatır + greeting'i tekrar getirir).
-  // Sidebar "Yeni sohbet" tüm komponenti remount ettiği için ayrı; bu, aynı
-  // mount içindeki sıfırlama için.
   const [resetNonce, setResetNonce] = useState(0)
-  // Aktif agent + schema adı render'da hesaplanır. schemaName init effect'in
-  // bağımlılığıdır: agents (ConfigProvider) ASENKRON yüklenir; agent zaten HR
-  // olsa bile ilk render'da getAgent() undefined dönebilir → init erken çıkar.
-  // schemaName deps'te olduğu için agents yüklenince init kendiliğinden çalışır.
   const activeAgent = getAgent(agent)
   const schemaName = activeAgent?.agentId
   const [input, setInput] = useState("")
   const [promptLabOpen, setPromptLabOpen] = useState(false)
-  // Son eklenen hazır istem — üstüne yazma kararı buna bakıyor.
   const lastPromptRef = useRef("")
   const [speakingLevel, setSpeakingLevel] = useState(0)
   const { isSpeaking: ttsSpeaking, speak, cancel: cancelTts } = useSpeechSynthesis()
-  // Debounce timer for typing → thinking → idle transitions.
   const typingTimerRef = useRef(null)
   const copilotClientRef = useRef(null)
-  // Şu an oynayan Copilot Studio konuşması. Dökümle birlikte saklanır ki bir
-  // sonraki ziyaret yalnızca baloncukları yeniden çizmesin, AJANIN bağlamını
-  // da devam ettirsin.
   const conversationIdRef = useRef(restored?.conversationId ?? null)
-  // Kimlik bir ref'te yaşıyor (akışlar onu React dışından okuyor); ref tek
-  // başına yeni kurulan bir konuşmanın bir sonraki mesaja kadar kaydedilmemesi
-  // demek olurdu — o da bir sonraki ziyaretin ölü olduğunu bildiğimiz bir
-  // kimliği denemesi. Bu sayaç, kimlik değişince kayıt effect'ini tetikler.
   const [conversationTick, setConversationTick] = useState(0)
-  // Bu tur saklanan bir konuşmanın üstüne mi bindi? Kimliğin sunucudaki ömrü
-  // belgelenmemiş: sabah devam ettirilebilen bir konuşma öğleden sonra ölmüş
-  // olabilir. Ölü kimliği elimizde tutarsak sonraki HER soru aynı şekilde
-  // düşer ve tek çıkış "yeni sohbet" olurdu — bu ikisi tek seferlik kurtarmayı
-  // yönetiyor (bkz. recoverFromDeadConversation).
   const resumedRef = useRef(false)
   const recoveringRef = useRef(false)
   const abortGenRef = useRef(0)
-  // "İlk yanıt yavaş olabilir" bildirimi bu konuşmada gösterildi mi? Konuşma
-  // her sıfırdan başladığında (agent değişimi / yeni sohbet / reload) init
-  // içinde false'a döner, çünkü Copilot konuşması da o anda yeniden kurulur —
-  // yani yavaş ilk tur yeniden yaşanır.
   const firstReplyNoticeRef = useRef(false)
-  // Konuşma hazır-kapısı: init akışı (startConversation + greeting auto-submit)
-  // TAMAMEN bitene kadar resolve OLMAZ. handleSend bunu bekleyerek aynı sunucu
-  // konuşmasına ikinci bir turun çakışmasını (→ "Sohbet durduruldu") önler.
   const conversationReadyRef = useRef(Promise.resolve())
-  // Scroll-trap state — auto-scroll only when isNearBottom; otherwise count
-  // unseen messages and surface a pill.
   const [isNearBottom, setIsNearBottom] = useState(true)
   const [unread, setUnread] = useState(0)
   const scrollRef = useRef(null)
-  // ── Work IQ bağlantı onayı ──────────────────────────────────────────────
-  // consentPrompt: ilk consent kartı gelince açılan özet-onay kutusu
-  //   ({ name, card, gen } | null). consentWait: otomatik onaylanırken
-  //   gösterilen "izinler tamamlanıyor" overlay'i. autoConsentRef: bu
-  //   konuşmadaki karar — null (sorulmadı) / true (hepsine izin) / false (ret).
   const [consentPrompt, setConsentPrompt] = useState(null)
   const [consentWait, setConsentWait] = useState(false)
   const autoConsentRef = useRef(null)
   const greetHour = new Date().getHours()
   const me = useMe()
   const firstName = me.name || ""
-  // Announces a finished answer when the user isn't looking at it — see
-  // useAnswerNotification for the channel-selection table.
   const notifier = useAnswerNotification(onScreen)
 
-  // A question asked from somewhere else — today a voyage card's quick-ask —
-  // is parked on the bus because the chat may not have been mounted when the
-  // user hit send. Claim it the moment this is on screen and actually SEND
-  // it: opening the panel with the question silently dropped was the bug this
-  // replaces. `takePendingAsk` clears as it reads, so it can only fire once.
   const sendRef = useRef(null)
-  // A parked question waiting for the RIGHT agent before it is released. The
-  // consumer takes the ask off the bus; the resolver below decides who
-  // answers. Resolution happens at RELEASE time, not consume time, because
-  // the catalog is not settled when the ask arrives: on a fresh page load the
-  // Dataverse fetch takes a moment and `agents` still holds the seed rows —
-  // resolving eagerly sent the voyage question to whichever agent was
-  // selected last.
   const parkedAskRef = useRef(null)
   const [askTick, setAskTick] = useState(0)
 
-  // The dock being ALREADY open is a consume signal too: onScreen never
-  // flips in that case, and an effect keyed on it alone leaves the ask
-  // parked on the bus until the next open/close.
   useEffect(() => onOpenChat(() => setAskTick((n) => n + 1)), [])
 
   useEffect(() => {
@@ -339,23 +200,12 @@ export function ChatScreen({ onReset, initialAgent, surfaceAgent = null, onScree
     if (!pending) return
     parkedAskRef.current = {
       text: pending.context ? `${pending.context}: ${pending.question}` : pending.question,
-      // Kept as a NAME and resolved per release attempt — see below.
       agentName: pending.agent ?? null,
       parkedAt: Date.now(),
     }
-    // The consume above is the real work; this render nudge lets the resolver
-    // effect run even when none of its other deps moved.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     setAskTick((n) => n + 1)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [onScreen, askTick])
 
-  // Resolve + release. Keyed on `agents` as well: when the Dataverse catalog
-  // lands, ConfigProvider republishes the list, this re-runs, and an ask
-  // whose named agent was not in the seed rows gets its switch. An agent that
-  // never turns up (renamed in the catalog, hidden in /settings) would wait
-  // forever, so past a short deadline the ask falls back to the current agent
-  // rather than silently dying.
   const AGENT_WAIT_MS = 5000
   useEffect(() => {
     const parked = parkedAskRef.current
@@ -363,34 +213,20 @@ export function ChatScreen({ onReset, initialAgent, surfaceAgent = null, onScree
 
     let targetId = null
     if (parked.agentName) {
-      // Marka öneki yok sayılır — katalog adı "TYRO Trader"dan "Trader"a
-      // döndü (bkz. agentName.js).
       const found = agents.find((a) => sameAgentName(a.name, parked.agentName))
       if (found) {
         targetId = found.id
       } else if (Date.now() - parked.parkedAt < AGENT_WAIT_MS) {
-        // Named agent isn't in the list YET — the catalog may still be in
-        // flight. Check again shortly instead of misrouting the question.
         const retry = setTimeout(() => setAskTick((n) => n + 1), 400)
         return () => clearTimeout(retry)
       }
-      // Still missing past the deadline: the current agent answers — same
-      // fallback as before, just not eager.
     }
 
     if (targetId && targetId !== agent) {
-      // One-shot switch; the park is consumed exactly once further down.
-      // eslint-disable-next-line react-hooks/set-state-in-effect
       setAgent(targetId)
       return
     }
 
-    // The park is cleared INSIDE the timeout, not when it is scheduled:
-    // StrictMode runs this effect twice with a cleanup in between, and
-    // clearing eagerly meant run one consumed the park, its timer was
-    // cancelled by the strict cleanup, and run two found nothing to send.
-    // This way a cancelled timer leaves the park in place for the rerun,
-    // and the identity check keeps a double-fire from sending twice.
     const id = setTimeout(() => {
       if (parkedAskRef.current !== parked) return
       parkedAskRef.current = null
@@ -399,34 +235,21 @@ export function ChatScreen({ onReset, initialAgent, surfaceAgent = null, onScree
     return () => clearTimeout(id)
   }, [agent, agents, onScreen, askTick])
 
-  // ── Sayfaya özel varsayılan asistan ────────────────────────────────────
-  // Bir sayfa "burada sohbet şu asistanla açılır" diyebiliyor (bkz.
-  // lib/surfaceAgent.js). Panel her AÇILIŞINDA bir kez uygulanır: açıkken
-  // asistanı elle değiştiren kullanıcı geri çekilmez, kapatıp aynı sayfada
-  // yeniden açtığında ise yine sayfanın asistanı gelir. Ad ile eşleşir —
-  // katalog GUID'leri ortamlar arasında değişiyor.
   const surfaceAppliedRef = useRef(false)
   useEffect(() => {
     surfaceAppliedRef.current = false
   }, [surfaceAgent, onScreen])
   useEffect(() => {
     if (!onScreen || !surfaceAgent || surfaceAppliedRef.current) return
-    // Park edilmiş bir soru kendi yönlendirmesini taşır; onun çözücüsüyle
-    // yarışmamak için sırayı ona bırakıyoruz.
     if (parkedAskRef.current) return
     const found = agents.find((a) => sameAgentName(a.name, surfaceAgent))
-    // Katalog henüz yüklenmemiş olabilir; geldiğinde `agents` değişir ve bu
-    // effect yeniden çalışır. Asistan /settings'te gizlenmişse hiç uygulanmaz
-    // — mevcut asistan kalır.
     if (!found) return
     surfaceAppliedRef.current = true
     if (found.id !== agent) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect
       setAgent(found.id)
     }
   }, [onScreen, surfaceAgent, agents, agent])
 
-  // Speaking-mode level oscillation for the orb.
   useEffect(() => {
     if (orbState !== "speaking") return
     const id = setInterval(() => {
@@ -437,9 +260,6 @@ export function ChatScreen({ onReset, initialAgent, surfaceAgent = null, onScree
 
   const effectiveLevel = orbState === "speaking" ? speakingLevel : 0
 
-  // Dökümü + devam ettirilecek konuşmayı sakla. Her mesaj değişiminde çalışır,
-  // böylece geri gezinme (hatta kenar çubuğuyla gezinme) taze bir ChatScreen'i
-  // aynı konuşmayla doldurur — ve sekme kapansa bile 24 saat boyunca öyle kalır.
   useEffect(() => {
     scheduleChatSessionSave(agent, {
       conversationId: conversationIdRef.current,
@@ -447,26 +267,11 @@ export function ChatScreen({ onReset, initialAgent, surfaceAgent = null, onScree
     })
   }, [messages, agent, conversationTick])
 
-  // isNearBottom'u ref'te de tut: ResizeObserver geri-çağrısı bunu yeniden
-  // abone olmadan okuyabilsin.
   const isNearBottomRef = useRef(true)
   useEffect(() => {
     isNearBottomRef.current = isNearBottom
   }, [isNearBottom])
 
-  // İçerik yüksekliği değiştikçe (Adaptive Card'lar DOM'a ASENKRON eklenir,
-  // "yazıyor" → metin geçişi yüksekliği büyütür) dibe sabit kal. Tek seferlik
-  // messages-effect scroll'u kart render'ından önce çalıştığı için yetmiyordu.
-  //
-  // KRİTİK: content node'u sabit `[]` bağımlılıklı bir effect ile DEĞİL,
-  // CALLBACK ref ile gözlüyoruz. Boş-durum (orb karşılama) ekranında scroller
-  // ve content DOM'da YOK; greeting + menü kartı gelip isEmpty false olunca
-  // chat layout MOUNT olur. `[]` effect yalnızca ilk mount'ta (o an refler
-  // null iken) çalıştığı için ResizeObserver hiç kurulmuyordu → ilk konuşmada
-  // asenkron büyüyen Adaptive Card'lar dibe çekmiyordu (özellikle mobil/PWA'da
-  // kart viewport'tan uzun olunca dibi composer'ın altında kalıyordu). Callback
-  // ref node tam mount olunca tetiklenir ve her reset→boş→dolu döngüsünde
-  // observer'ı yeniden bağlar.
   const contentRef = useRef(null)
   const resizeObsRef = useRef(null)
   const attachContentRef = useCallback((node) => {
@@ -477,8 +282,6 @@ export function ChatScreen({ onReset, initialAgent, surfaceAgent = null, onScree
     }
     if (node && typeof ResizeObserver !== "undefined") {
       const ro = new ResizeObserver(() => {
-        // scroller'ı tembel oku: callback ref child (content) parent
-        // (scroller) ref'inden ÖNCE bağlanabilir; RO ateşlendiğinde ikisi de hazır.
         const scroller = scrollRef.current
         if (scroller && isNearBottomRef.current) scroller.scrollTop = scroller.scrollHeight
       })
@@ -487,10 +290,6 @@ export function ChatScreen({ onReset, initialAgent, surfaceAgent = null, onScree
     }
   }, [])
 
-  // Auto-scroll trap: snap to bottom if the user was already near it; else
-  // surface a "new message" pill. We track everything in refs to avoid
-  // setState inside a layout effect (cascading-render risk). The pill's
-  // displayed count is derived from messages.length - lastSeenLengthRef.
   const lastSeenLengthRef = useRef(messages.length)
   useLayoutEffect(() => {
     const el = scrollRef.current
@@ -498,29 +297,22 @@ export function ChatScreen({ onReset, initialAgent, surfaceAgent = null, onScree
     if (isNearBottom) {
       el.scrollTop = el.scrollHeight
       lastSeenLengthRef.current = messages.length
-      if (unread !== 0) setUnread(0) // eslint-disable-line react-hooks/set-state-in-effect
+      if (unread !== 0) setUnread(0)
     } else if (messages.length > 0) {
       const last = messages[messages.length - 1]
-      // Don't count user's own message as "unread" — the user just sent it.
       if (last?.role !== "user") {
         const next = messages.length - lastSeenLengthRef.current
-        if (next !== unread) setUnread(next) // eslint-disable-line react-hooks/set-state-in-effect
+        if (next !== unread) setUnread(next)
       } else {
         lastSeenLengthRef.current = messages.length
       }
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [messages])
 
-  // Sohbet yeniden ekrana gelince (başka sayfadan dönüş / bildirime tıklama)
-  // en alta çek: yokken gelen yanıt listenin dibindedir ve gizliyken (display:
-  // none) scrollHeight 0 olduğu için otomatik kaydırma iş görmez.
   useEffect(() => {
     if (!onScreen) return
     const el = scrollRef.current
     if (!el || !isNearBottomRef.current) return
-    // İki kare bekle: display:none → contents geçişinde layout ilk karede
-    // henüz ölçülmemiş oluyor.
     const id = requestAnimationFrame(() => {
       requestAnimationFrame(() => {
         const node = scrollRef.current
@@ -530,8 +322,6 @@ export function ChatScreen({ onReset, initialAgent, surfaceAgent = null, onScree
     return () => cancelAnimationFrame(id)
   }, [onScreen])
 
-  // Bildirim/toast "Görüntüle" → sohbet açılır; kullanıcı yukarı kaydırmış
-  // olsa bile yeni yanıta indir.
   useEffect(() => {
     return onOpenChat(({ focusComposer } = {}) => {
       setIsNearBottom(true)
@@ -539,8 +329,6 @@ export function ChatScreen({ onReset, initialAgent, surfaceAgent = null, onScree
       requestAnimationFrame(() => {
         const el = scrollRef.current
         if (el) el.scrollTo({ top: el.scrollHeight, behavior: "smooth" })
-        // Bildirimdeki "Yanıtla" → kullanıcı yazmak istiyor; imleci hazırla.
-        // Bir kare sonra, sohbet görünür hâle geldikten sonra iste.
         if (focusComposer) requestAnimationFrame(() => requestFocusComposer())
       })
     })
@@ -567,10 +355,6 @@ export function ChatScreen({ onReset, initialAgent, surfaceAgent = null, onScree
     lastSeenLengthRef.current = messages.length
   }
 
-  // Orb click → speak the greeting line (the static text under the orb,
-  // with the user's name woven in) in the current locale. While speaking,
-  // an effect below forces orb into "speaking" mode. Click again to cancel.
-  // No-op while the mic is listening (Web Speech in & out collide on iOS).
   function handleOrbClick() {
     if (orbState === "listening") return
     if (ttsSpeaking) {
@@ -582,34 +366,15 @@ export function ChatScreen({ onReset, initialAgent, surfaceAgent = null, onScree
     const highlight = t("chat.subtitle.highlight")
     const fullText = `${greeting}, ${firstName}. ${lead} ${highlight}`
     const lang = bcp47(locale)
-    // rate 1.1 — slightly faster than default (1.0) so the greeting sounds
-    // brisk and confident instead of plodding. Cloud / neural voices handle
-    // it cleanly; if the user is on a slow bundled OS voice the engine will
-    // still keep up — most older voices clip more at low rates than high.
     speak(fullText, { lang, rate: 1.1 })
   }
 
-  // The composer drives the recognizer; we only need to mirror its boolean
-  // listening flag into orbState. Listening always wins over any other mode.
   function handleMicToggle(nextListening) {
     if (nextListening) setOrbState("listening")
     else setOrbState((s) => (s === "listening" ? "idle" : s))
   }
 
-  /**
-   * Hazır istemi composer'a YAZAR, göndermez.
-   *
-   * İstemlerin çoğu `[proje no]` gibi doldurulacak bir yer taşıyor; doğrudan
-   * göndermek asistana yarım bir cümle yollamak olurdu. Odak isteği
-   * `selectPlaceholder` ile gidiyor: composer ilk yer tutucuyu seçili
-   * bırakıyor, kullanıcı yazmaya başlayınca üzerine yazıyor.
-   */
   function handlePromptPick(text) {
-    // Kullanıcının YAZDIĞI metin silinmez. `setInput(text)` bestecideki her
-    // şeyi siliyordu: yarım bir cümle yazıp istem listesine bakan kişi
-    // yazdığını kaybediyordu. Kural: besteci boşsa ya da içinde duran şey
-    // son eklediğimiz istemin ta kendisiyse DEĞİŞTİR (kullanıcı fikrini
-    // değiştirmiş, iki istem üst üste binmesin), değilse alt satıra EKLE.
     setInput((current) => {
       const cur = current.trim()
       if (!cur || cur === lastPromptRef.current.trim()) return text
@@ -620,8 +385,6 @@ export function ChatScreen({ onReset, initialAgent, surfaceAgent = null, onScree
     requestAnimationFrame(() => requestFocusComposer({ selectPlaceholder: true }))
   }
 
-  // User-typing → "thinking" with a 600 ms idle debounce. Mic listening and
-  // TTS speaking both outrank typing — don't flap them.
   function handleInputChange(next) {
     setInput(next)
     if (orbState === "listening" || orbState === "speaking" || ttsSpeaking) return
@@ -636,80 +399,52 @@ export function ChatScreen({ onReset, initialAgent, surfaceAgent = null, onScree
     }
   }
 
-  // Force orb into "speaking" while the TTS engine is playing the greeting,
-  // revert to "idle" when it finishes (unless something else has claimed
-  // the orb in the meantime). This is a legitimate external-signal-to-state
-  // mirror (the speechSynthesis engine fires onstart/onend through the hook
-  // and we need to reflect that in the orb's visual mode).
   useEffect(() => {
     if (ttsSpeaking) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect
       setOrbState("speaking")
     } else {
-      // eslint-disable-next-line react-hooks/set-state-in-effect
       setOrbState((s) => (s === "speaking" ? "idle" : s))
     }
   }, [ttsSpeaking])
 
-  // Tear down the typing debounce on unmount.
   useEffect(() => {
     return () => {
       if (typingTimerRef.current) clearTimeout(typingTimerRef.current)
     }
   }, [])
 
-  // Agent değişince (veya ilk yüklemede) Copilot konuşmasını başlat ve selamlamayı göster.
-  // Bu sayede kullanıcı ilk mesajını gönderdiğinde bot zaten hazır olur.
   useEffect(() => {
     if (!schemaName || schemaName === "agent-id") return
 
     copilotClientRef.current = null
     const gen = ++abortGenRef.current
-    // Yeni bir hazır-kapısı kur; init tamamen bitince (finally) resolve edilir.
     let resolveReady
     conversationReadyRef.current = new Promise((r) => { resolveReady = r })
 
     async function initConversation() {
-      // Gösterge yalan söylemesin: eski konuşma bırakıldı, yenisi henüz
-      // kurulmadı (ısıtma sürüyorsa bu çağrı ona dokunmaz).
       markConversationCold(schemaName)
       const greetingId = makeId()
       const greetingStartedAt = Date.now()
-      // Yeni konuşmada Work IQ onay kararını ve overlay'leri sıfırla.
       autoConsentRef.current = null
       firstReplyNoticeRef.current = false
       setConsentPrompt(null)
       setConsentWait(false)
-      // Init (greeting + auto-submit) boyunca composer'ı KİLİTLE. Aksi halde
-      // kullanıcı network beklerken yazıp gönderebiliyor ve init'in yanıtı onun
-      // mesajından sonra listeye eklenip "sanki bu cevap geldi" karmaşası yaratıyor.
       setBusy(true)
       setOrbState("thinking")
 
-      // Bu agent'ın son 24 saatteki dökümü. Agent DEĞİŞİMİNDE de okunur:
-      // ilk render'daki hidrasyon yalnızca açılış agent'ını kapsar, her
-      // agent kendi konuşmasını taşır.
       const saved = loadChatSession(agent)
       const hadPriorSession = !!saved?.messages.length
-      // Ölü konuşmadan kurtarma turu: kimliği YOK SAY (yoksa aynı ölü konuşmaya
-      // geri bağlanır ve sonraki her soru da düşer) ve ekrandaki mesajlara
-      // DOKUNMA — depodaki snapshot debounce yüzünden az önceki soruyu ve hata
-      // baloncuğunu henüz içermeyebilir, onları geri yazmak kullanıcının
-      // gözünün önünde satır silmek olurdu.
       const recovering = recoveringRef.current
       recoveringRef.current = false
       const resumeId = recovering ? null : (saved?.conversationId ?? null)
       conversationIdRef.current = resumeId
       setConversationTick((n) => n + 1)
       if (recovering) {
-        // ekrandaki döküm olduğu gibi kalır
       } else if (hadPriorSession) {
         setRestoredCount(saved.messages.length)
         setMessages(saved.messages)
       } else {
         setRestoredCount(0)
-        // Sıfırdan başlıyoruz: eski (ölü) mesajları temizle ve tek bir
-        // selamlama baloncuğu göster — yığılmayı önler.
         setMessages([{ id: greetingId, role: "assistant", agent, content: "", attachments: [], time: new Date(), activity: { received: false, steps: [], startedAt: greetingStartedAt } }])
       }
 
@@ -718,9 +453,6 @@ export function ChatScreen({ onReset, initialAgent, surfaceAgent = null, onScree
       let greetingSuggested = []
       let copilotClient = null
       try {
-        // Önce kaldığı yerden devam etmeyi dene. Başarılıysa ajan dünkü
-        // konuşmayı hatırlar; selamlama da otomatik menü turu da atlanır —
-        // ikisi de var olan bir dökümün altına ikinci bir "merhaba" basardı.
         let resumed = false
         if (resumeId) {
           try {
@@ -729,14 +461,10 @@ export function ChatScreen({ onReset, initialAgent, surfaceAgent = null, onScree
             copilotClientRef.current = { client: copilotClient, agentId: agent }
             markConversationLive(schemaName)
             resumed = true
-            // Ölçülecek bir süre YOK: `resumeConversation` hiç ağ isteği
-            // yapmıyor. Rozet bunu balonda cümleyle söyler, "0,0s" ile değil.
             startBadgeRef.current = startBadgeAllowedRef.current
               ? { kind: "resumed", handshakeMs: null, warmTurnMs: null }
               : null
           } catch (err) {
-            // Bağlanmanın kendisi ağ isteği yapmıyor; buraya ancak token
-            // alınamazsa düşeriz. Kimliği düşür, aşağıda sıfırdan kur.
             console.debug("Copilot resume failed, starting fresh:", err)
             conversationIdRef.current = null
             setConversationTick((n) => n + 1)
@@ -745,25 +473,10 @@ export function ChatScreen({ onReset, initialAgent, surfaceAgent = null, onScree
         }
         resumedRef.current = resumed
 
-        // Devam ettirilemedi → yeni konuşma. Döküm geri geldiyse selamlamayı
-        // GÖSTERME: kullanıcı geçmişini görüyor, altına bir karşılama mesajı
-        // düşmek onu canlı bir yanıt gibi okuturdu. Handshake yine de tüketilir.
         const showGreeting = !hadPriorSession && !recovering
 
-        // ── ÖN-ISITILMIŞ KONUŞMAYI DEVRAL ──
-        // `warmStart` kullanıcı sohbete basmadan önce handshake'i yapmış
-        // olabilir (bkz. o dosyanın başlığı). Varsa hazır client'ı ve
-        // selamlamayı olduğu gibi alırız; ağa HİÇ çıkılmaz.
-        //
-        // ⚠️ Yalnızca `resumed` DEĞİLKEN: kaydedilmiş bir konuşma varsa o
-        // kullanıcının gerçek dökümüdür ve ısıtılmış boş konuşma onun yerine
-        // geçemez. `take*` okur ve kaydı düşürür — aynı client iki kez
-        // devralınırsa iki ChatScreen aynı konuşmaya çakışan tur gönderirdi.
         let warmAdopted = false
         if (!resumed) {
-          // Isınma sürüyorsa kısa bir süre bekle (bkz. awaitWarmConversation):
-          // beklemeden sıfırdan kurmak, ısıtmayı çöpe atıp MCP başlatmasını
-          // kullanıcıya yeniden ödetiyordu.
           const warmed = await awaitWarmConversation(schemaName, WARM_ADOPT_WAIT_MS)
           if (warmed) {
             warmAdopted = true
@@ -776,18 +489,6 @@ export function ChatScreen({ onReset, initialAgent, surfaceAgent = null, onScree
             greetingAttachments = warmed.greeting.attachments
             greetingSuggested = warmed.greeting.suggestedActions
             resumed = true
-            // ⚠️ ISITMA ROZETİ MESAJ DEĞİL, İŞARET. Bir tur ısıtma turu
-            // sohbete iki mesaj olarak yazılıyordu ve kullanıcı bunu
-            // kaldırdı: kullanıcının sormadığı bir soruyu dökümüne yazmak
-            // konuşmayı yalan söyletir. Ölçü ATILMIYOR — bir sonraki GERÇEK
-            // cevabın eylem satırına bir ateş glifi olarak iliştiriliyor,
-            // süreler onun balonunda.
-            //
-            // Neden SELAMLAMAYA değil de o cevaba: ısıtmanın kazandırdığı
-            // saniyeler MCP başlatmasıdır ve onu ödeyecek olan turu
-            // kullanıcının İLK gerçek sorusu tetikler. Selamlama zaten
-            // ısıtma sırasında alınmıştı, yani onun hızı ısıtmanın değil
-            // el sıkışmanın hikâyesi.
             startBadgeRef.current = startBadgeAllowedRef.current
               ? { kind: "warm", ...(warmed.warm ?? { handshakeMs: null, warmTurnMs: null }) }
               : null
@@ -806,8 +507,6 @@ export function ChatScreen({ onReset, initialAgent, surfaceAgent = null, onScree
         }
 
         if (!resumed) {
-          // Sıfırdan kurulum: el sıkışmanın süresi burada ölçülür — rozetin
-          // "cold" balonundaki tek rakam bu, ısıtmanın ölçtüğüyle aynı faz.
           const coldStartedAt = performance.now()
           for await (const chunk of startConversation(schemaName)) {
             if (abortGenRef.current !== gen) return
@@ -826,8 +525,6 @@ export function ChatScreen({ onReset, initialAgent, surfaceAgent = null, onScree
                 : null
               break
             }
-            // Geçici "Processing…"/informative güncellemesini selamlamaya
-            // basma — ama ajanın ne yaptığını anlatan sözünü izde göster.
             if (chunk.transient) {
               if (showGreeting) {
                 setMessages((m) =>
@@ -852,14 +549,6 @@ export function ChatScreen({ onReset, initialAgent, surfaceAgent = null, onScree
           }
         }
 
-        // Selamlama kartındaki ilk Action.Submit'i otomatik gönder ve YANITI
-        // GÖRÜNÜR yap (menüyü göster). Bu tur init'in içinde, kullanıcı turundan
-        // ÖNCE bitmeli — handleSend hazır-kapısını beklediği için çakışmaz.
-        //
-        // ⚠️ `resumed` burada İKİ şeyi birden kapatıyor ve bu bilinçli:
-        // gerçekten devam ettirilen bir konuşmada menü zaten dökümde var,
-        // ÖN-ISITILMIŞ bir konuşmada ise otomatik gönderim aşağıda ayrıca
-        // yapılıyor (ısıtma yalnızca handshake'i ödedi, bu turu değil).
         if (showGreeting && (!resumed || warmAdopted) && copilotClient && greetingAttachments.length) {
           const firstCard = greetingAttachments.find((a) => a.contentType === "application/vnd.microsoft.card.adaptive")
           if (firstCard?.content) {
@@ -873,26 +562,8 @@ export function ChatScreen({ onReset, initialAgent, surfaceAgent = null, onScree
       } catch (err) {
         console.error("Copilot init error:", err)
       } finally {
-        // Init ne olursa olsun (başarı / abort / hata) kapıyı aç ki handleSend
-        // sonsuza kadar beklemesin. Yalnızca hâlâ güncel tur isek composer'ı aç.
         resolveReady()
         if (abortGenRef.current === gen) {
-          // ⚠️ **TAKILI SELAMLAMAYI DÜŞÜR — SAHADA BİLDİRİLDİ** (2026-09-23:
-          // *"bak hâlâ çalışıyor, yukarıdaki 270 sn oldu"*). Selamlama
-          // baloncuğu BOŞ içerikle ve CANLI bir sayaçla açılıyor (yukarıda,
-          // `greetingId`); onu temizleyen iki yer de (metin geldi / metin boş
-          // geldi) HAPPY PATH'te. Init düşerse `catch` yalnız konsola yazıyor,
-          // baloncuk ekranda kalıyor ve sayaç SONSUZA KADAR sayıyordu — arkasında
-          // hiçbir şey koşmazken "hâlâ çalışıyor" diyen bir söz. Ölçüldü:
-          // sahada 272 saniyeye kadar çıkmış.
-          //
-          // ⚠️ Koşul "HÂLÂ BOŞ": dolmuş bir selamlamayı (metin · kart · öneri)
-          // ASLA silmez, yani başarılı turda tek piksel değişmez. Hiçbir şey
-          // düşmüyorsa dizi AYNI REFERANSLA dönüyor ve React yeniden çizmiyor.
-          //
-          // ⚠️ Abort dalında (`abortGenRef.current !== gen`) HİÇ çalışmaz ve bu
-          // bilinçli: orada listeyi devralan YENİ init var, onun altından satır
-          // silmek yarış demekti.
           setMessages((m) => {
             const stuck = m.find(
               (msg) =>
@@ -910,33 +581,15 @@ export function ChatScreen({ onReset, initialAgent, surfaceAgent = null, onScree
     }
 
     initConversation()
-  // schemaName: agents async yüklenince init'in tetiklenmesi için şart.
-  // resetNonce: header "yeni sohbet" ile aynı mount'ta yeniden başlatma.
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [agent, schemaName, resetNonce])
 
-  // Bir Copilot generator'ını tüketir, tek bir assistant baloncuğunu
-  // streaming boyunca günceller (text + kartlar + suggestedActions).
-  // İçerik gelmezse baloncuğu kaldırır. Abort olursa { aborted:true } döner.
   async function streamReply(generator, gen) {
     const replyId = makeId()
-    // `activity` is the live account of the turn — see AgentActivity. It
-    // starts at "sending" because that is all we know before the stream
-    // answers, and every later change is driven by an activity we received.
     const startedAt = Date.now()
-    // Rozet TEK SEFERLİK: konuşmanın nasıl kurulduğu tek bir olaydır ve
-    // ısıtmanın ödediği MCP başlatması yalnız bu tura yarıyor. Her cevaba
-    // basmak, konuşmaya ait bir olguyu mesaj özelliği gibi okuturdu.
-    //
-    // ⚠️ Selamlama kartının OTOMATİK turu da bu yoldan geçiyor (menü tipi
-    // ajanlarda). Rozeti ona bırakmak bilinçli: MCP başlatmasını gerçekten
-    // ödeyen tur odur ve rozet "bu konuşma nasıl kuruldu" diyor, "senin ilk
-    // sorun ne kadar sürdü" demiyor.
     const startBadge = startBadgeRef.current
     startBadgeRef.current = null
     setMessages((m) => [...m, { id: replyId, role: "assistant", agent, content: "", attachments: [], suggestedActions: [], time: new Date(), start: startBadge, activity: { received: false, steps: [], startedAt } }])
 
-    // Fold one update into this reply's activity, leaving the rest alone.
     const updateActivity = (fn) =>
       setMessages((m) =>
         m.map((msg) =>
@@ -948,52 +601,31 @@ export function ChatScreen({ onReset, initialAgent, surfaceAgent = null, onScree
     let fullText = ""
     let fullAttachments = []
     let fullSuggested = []
-    // Tamamlanmış "message" aktivitesi gördük mü? Görmeden akış biterse
-    // (iOS PWA'da bağlantı kopması) yanıt yarıda kalmış demektir.
     let sawFinal = false
-    // Geçici "Processing…"/informative güncellemesi gördük mü? Bunları balona
-    // basmıyoruz ama akış SADECE bunları görüp final gelmeden biterse, balonu
-    // "yarıda kesildi" sayıp Tekrar dene sunabilmek için izliyoruz.
     let sawTransient = false
-    // Araç çağrısı event'leri — tur boyunca yaşar, `planIdentifier` ile
-    // anahtarlanır (bkz. foldToolCall).
     const toolBuffer = new Map()
     for await (const chunk of generator) {
       if (abortGenRef.current !== gen) return { aborted: true }
       if (chunk.done) break
-      // Geçici durum güncellemesi: içeriği balona UYGULAMA — "yazıyor"
-      // göstergesi gerçek yanıt gelene kadar kalsın (Teams davranışı).
-      // Araç çağrısı: balona hiçbir şey yazmaz, yalnız ize bir satır ekler
-      // ve o da çağrı BİTİNCE. Metinli geçici güncellemeden ÖNCE bakılır,
-      // çünkü bu parçanın metni yok — `foldActivityStep`e düşse boş bir
-      // adım eklemeye çalışırdı.
       if (chunk.tool) {
-        // Geçici trafik kadar o da "ajan çalışıyor" kanıtı: yalnız bunları
-        // görüp final gelmeden akış biterse yanıt yarıda kesilmiştir.
         sawTransient = true
         const step = foldToolCall(toolBuffer, chunk.tool)
         if (step?.kind === "running") {
-          // Çalışan araç BAŞLIKTA durur, ize DÜŞMEZ: iz satırı tik taşıyor.
           updateActivity((a) => ({
             ...(a ?? { received: false, steps: [], startedAt }),
             received: true,
             running: step.label,
           }))
         } else if (step?.kind === "done") {
-          // Biten çağrı ize düşerken başlık boşalır; bir sonraki araç
-          // başlayana kadar orayı ajanın son sözü ya da saat devralır.
           updateActivity((a) => foldActivityStep({ ...a, running: null }, step.label, startedAt))
         }
         continue
       }
       if (chunk.transient) {
         sawTransient = true
-        // …but the agent's own words about what it is doing DO belong on
-        // screen — just in the activity trace rather than in the answer.
         updateActivity((a) => foldActivityStep(a, chunk.text, startedAt))
         continue
       }
-      // Any non-transient activity is equally proof the agent is answering.
       updateActivity((a) => (a.received ? a : { ...a, received: true }))
       if (chunk.final) sawFinal = true
       fullText = chunk.text
@@ -1002,25 +634,14 @@ export function ChatScreen({ onReset, initialAgent, surfaceAgent = null, onScree
       setMessages((m) => m.map((msg) => msg.id === replyId ? { ...msg, content: fullText, attachments: fullAttachments, suggestedActions: fullSuggested } : msg))
     }
     const hasContent = Boolean(fullText) || fullAttachments.length > 0 || fullSuggested.length > 0
-    // İçerik geldi (ya da yalnızca geçici güncelleme görüldü) ama final mesaj
-    // gelmediyse: akış erken kesilmiş.
     const incomplete = (hasContent || sawTransient) && !sawFinal
-    // Boş balonu yalnızca eksik DE değilse kaldır (eksikse Tekrar dene için kalsın).
     if (!hasContent && !incomplete) {
       setMessages((m) => m.filter((msg) => msg.id !== replyId))
     }
     return { fullText, fullAttachments, fullSuggested, incomplete, replyId }
   }
 
-  // Akış bittikten sonra ortak son-iş: yarıda kesildiyse baloncuğu "eksik"
-  // işaretle (Tekrar dene butonu için retry tarifini sakla), yoksa orb'u
-  // kısa süre "speaking"e al. retryDescriptor: { kind:"message", text } veya
-  // { kind:"action", actionData } — retryTurn aynı turu yeniden gönderir.
   function finishStream(res, retryDescriptor) {
-    // Single funnel for every completed turn — so "tell me when it's done"
-    // can't drift between send / suggested-action / card-action / retry.
-    // Turns the user didn't start (greeting, auto-submit) were never armed
-    // and are ignored inside the notifier.
     notifier.resolveTurn({ answer: res.fullText, failed: !!res.incomplete })
     if (res.incomplete) {
       setMessages((m) => m.map((msg) => (msg.id === res.replyId ? { ...msg, incomplete: true, retry: retryDescriptor } : msg)))
@@ -1031,32 +652,23 @@ export function ChatScreen({ onReset, initialAgent, surfaceAgent = null, onScree
     }
   }
 
-  // ── Work IQ bağlantı onay akışı ────────────────────────────────────────
-  // Bir streamReply sonucu consent kartıysa ele alır. true dönerse çağıran
-  // finishStream'i ATLAMALI (akışı biz devraldık).
   async function maybeHandleConsent(res, gen) {
     const card = findConsentCard(res?.fullAttachments)
     if (!card) return false
-    // Ham consent baloncuğunu gizle — kendi kutumuz/otomatik akışımız yönetecek.
     if (res.replyId) setMessages((m) => m.filter((msg) => msg.id !== res.replyId))
     const client = copilotClientRef.current?.client
     if (!client) return true
     if (autoConsentRef.current === true) {
       await runConsentLoop(client, card, gen)
     } else if (autoConsentRef.current === false) {
-      // Daha önce reddedildi → sessizce iptal et. Sessiz iptal duyurulacak bir
-      // yanıt değil; bekleyen turu düşür ki sonraki turun bildirimine karışmasın.
       notifier.cancelTurn()
       await streamReply(sendAction(client, consentActionData(card, "Cancel")), gen)
     } else {
-      // Karar verilmedi → özet-onay kutusunu aç (Evet/Hayır kullanıcıdan gelir).
       setConsentPrompt({ name: consentName(card), card, gen })
     }
     return true
   }
 
-  // Onaydan sonra: gelen HER consent kartını otomatik "Allow"lar; consent
-  // olmayan nihai yanıt gelince onun baloncuğunu bırakıp döngüyü bitirir.
   async function runConsentLoop(client, firstCard, gen) {
     setConsentWait(true)
     setBusy(true)
@@ -1072,11 +684,10 @@ export function ChatScreen({ onReset, initialAgent, surfaceAgent = null, onScree
         lastRes = res
         const next = findConsentCard(res.fullAttachments)
         if (next) {
-          // Ara consent baloncuğunu gizle, döngüye devam et.
           if (res.replyId) setMessages((m) => m.filter((msg) => msg.id !== res.replyId))
           card = next
         } else {
-          card = null // nihai (consent-olmayan) yanıt — baloncuğu bırak
+          card = null
         }
       }
       if (lastRes) finishStream(lastRes, { kind: "action", actionData: {} })
@@ -1086,7 +697,6 @@ export function ChatScreen({ onReset, initialAgent, surfaceAgent = null, onScree
     }
   }
 
-  // Özet kutu: "Evet, hepsine izin ver" → tüm consent kartlarını otomatik onayla.
   async function approveConsent() {
     const p = consentPrompt
     setConsentPrompt(null)
@@ -1096,7 +706,6 @@ export function ChatScreen({ onReset, initialAgent, surfaceAgent = null, onScree
     if (client) await runConsentLoop(client, p.card, p.gen)
   }
 
-  // Özet kutu: "Hayır" → bu bağlantıyı iptal et, otomatik onayı kapat.
   async function rejectConsent() {
     const p = consentPrompt
     setConsentPrompt(null)
@@ -1114,8 +723,6 @@ export function ChatScreen({ onReset, initialAgent, surfaceAgent = null, onScree
     }
   }
 
-  // "Tekrar dene" → onaylanınca aynı turu yeniden gönderir. Eski yarım
-  // baloncuğu kaldırıp temiz bir akış başlatır (tek nihai yanıt kalsın).
   async function handleRetry(message) {
     if (!message?.retry) return
     await conversationReadyRef.current
@@ -1149,8 +756,6 @@ export function ChatScreen({ onReset, initialAgent, surfaceAgent = null, onScree
     }
   }
 
-  // suggestedActions chip'ine tıklanınca: imBack/messageBack → mesaj gönder,
-  // postBack → action gönder, openUrl → yeni sekme.
   async function handleSuggestedAction(action) {
     const { kind, payload } = resolveSuggestedAction(action)
     if (kind === "url") {
@@ -1160,7 +765,6 @@ export function ChatScreen({ onReset, initialAgent, surfaceAgent = null, onScree
     await conversationReadyRef.current
     const client = copilotClientRef.current?.client
     if (!client) return
-    // Kullanıcının seçimini kendi baloncuğu olarak göster
     setIsNearBottom(true)
     setMessages((m) => [...m, { id: makeId(), role: "user", content: action.title, time: new Date() }])
     setOrbState("thinking")
@@ -1192,26 +796,14 @@ export function ChatScreen({ onReset, initialAgent, surfaceAgent = null, onScree
   sendRef.current = (picked, text) => handleSend(picked, text)
 
   async function handleSend(picked = [], overrideText) {
-    // `overrideText` exists for questions that never passed through the
-    // composer — the voyage quick-ask. Setting state and calling this would
-    // read the stale closure value, so the text comes in directly.
     const text = (overrideText ?? input).trim()
     if (!text && picked.length === 0) return
 
-    // ⚠️ ÇEVRİMDIŞIYKEN DÜRÜST REDDET. Öncesinde mesaj gidiyor, ağ hatasına
-    // düşüyor ve kullanıcı ajanın bozulduğunu sanıyordu — oysa sorun ondaydı.
-    // Baloncuğu listeye EKLEMEDEN önce dönüyoruz: yazdığı metin bestecide
-    // kalsın, ağ gelince tek tuşla göndersin. `navigator.onLine === false`
-    // güvenilirdir (kesin çevrimdışı); `true` bir şey iddia etmediği için
-    // burada yalnızca NEGATİF hâle bakıyoruz.
     if (typeof navigator !== "undefined" && navigator.onLine === false) {
       toast.error(t("offline.chat"))
       return
     }
 
-    // Baloncukta YALNIZCA görüntüleme metası tutulur (ad/boyut/tip). base64
-    // data-URI'leri buraya koymuyoruz: mesajlar chatSession ile localStorage'a
-    // mirror'lanıyor ve büyük dosyalar quota'yı patlatır.
     const displayAttachments = picked.map((a) => ({
       name: a.name,
       size: a.size,
@@ -1224,11 +816,6 @@ export function ChatScreen({ onReset, initialAgent, surfaceAgent = null, onScree
     setOrbState("thinking")
     setBusy(true)
 
-    // Sohbetin İLK kullanıcı mesajı: Copilot konuşması bu tur sırasında
-    // kuruluyor, yani ilk yanıt sonrakilerden belirgin şekilde yavaş geliyor ve
-    // kullanıcı tarafında "takıldı" gibi görünüyor. Bir kez, kendiliğinden
-    // kapanan bir bildirimle söylüyoruz. Agent'ı yapılandırılmamış (mock)
-    // sohbette gerek yok — orada yanıt zaten anında geliyor.
     if (!firstReplyNoticeRef.current && schemaName && schemaName !== "agent-id") {
       firstReplyNoticeRef.current = true
       showFirstReplyToast({
@@ -1236,16 +823,9 @@ export function ChatScreen({ onReset, initialAgent, surfaceAgent = null, onScree
         body: t("chat.firstReply.body"),
         duration: FIRST_REPLY_NOTICE_MS,
       })
-      // Kullanıcı bu konuşmayı gerçekten kullanıyor: bir sonraki "Yeni
-      // sohbet" soğuk başlamasın diye arka planda yedek bir konuşma ısıt
-      // (gecikmeli, politikaya bağlı, sayfa başına sınırlı — bkz. warmStart).
       requestSpareWarm(schemaName)
     }
 
-    // KRİTİK: init akışı (greeting + auto-submit) tamamen bitene kadar bekle.
-    // gen'i bundan ÖNCE artırmıyoruz; yoksa init'in turunu yarıda kesip aynı
-    // konuşmaya çakışan ikinci tur göndererek "Sohbet durduruldu" hatasını
-    // tetikleriz.
     await conversationReadyRef.current
 
     const gen = ++abortGenRef.current
@@ -1254,17 +834,15 @@ export function ChatScreen({ onReset, initialAgent, surfaceAgent = null, onScree
       const schemaName = activeAgent?.agentId
 
       if (!schemaName || schemaName === "agent-id") {
-        // Agent henüz yapılandırılmamış — mock fallback
         await new Promise((r) => setTimeout(r, 1000))
         if (abortGenRef.current !== gen) return
-        const replyText = activeAgent?.description?.trim() || `${activeAgent?.name ?? "Agent"} — ${t("chat.subtitle.lead")} ${t("chat.subtitle.highlight")}`
+        const replyText = !activeAgent ? t("chat.agents.failed") : activeAgent.description?.trim() || `${activeAgent.name} — ${t("chat.subtitle.lead")} ${t("chat.subtitle.highlight")}`
         setMessages((m) => [...m, { id: makeId(), role: "assistant", agent, content: replyText, time: new Date() }])
         setOrbState("speaking")
         setTimeout(() => setOrbState("idle"), 2400)
         return
       }
 
-      // Bot hazır değilse bekle (startConversation hâlâ çalışıyor olabilir)
       if (!copilotClientRef.current || copilotClientRef.current.agentId !== agent) {
         setMessages((m) => [...m, { id: makeId(), role: "assistant", agent, content: t("chat.notReady", "Bu sohbet başlatılamadı. Sağ üstten yeni bir sohbet başlatıp tekrar dener misin?"), attachments: [], time: new Date() }])
         setOrbState("idle")
@@ -1272,12 +850,7 @@ export function ChatScreen({ onReset, initialAgent, surfaceAgent = null, onScree
       }
 
       const client = copilotClientRef.current.client
-      // Dosyaları gönderim anında base64 data-URI attachment'larına çevir
-      // (kalıcı değil — yalnızca bu activity için). Bot tarafında
-      // System.Activity.Attachments üzerinden .Name / .Content okunur.
       const wireAttachments = picked.length ? await filesToAttachments(picked.map((a) => a.file)) : []
-      // Turdan hemen önce işaretle: yukarıdaki erken çıkışlarda (mock agent,
-      // client hazır değil) bekleyen tur bırakmayalım.
       notifier.armTurn(text)
       const res = await streamReply(sendMessage(client, text, wireAttachments), gen)
       if (res.aborted) {
@@ -1285,8 +858,6 @@ export function ChatScreen({ onReset, initialAgent, surfaceAgent = null, onScree
         return
       }
       if (await maybeHandleConsent(res, gen)) return
-      // Retry tarifi yalnızca metin: base64 dosyalar kalıcı tutulmadığı için
-      // (sessionStorage quota) eklenti yeniden gönderilemez — metinle tekrar dener.
       finishStream(res, { kind: "message", text })
     } catch (err) {
       if (abortGenRef.current !== gen) return
@@ -1300,13 +871,6 @@ export function ChatScreen({ onReset, initialAgent, surfaceAgent = null, onScree
     }
   }
 
-  /**
-   * Devam ettirilen bir konuşma üzerindeki tur düştüğünde bir kez çalışır:
-   * kimliği at ve sıfırdan el sıkış. Sessiz bir yeniden gönderim DEĞİL — ajan
-   * akış kopmadan önce bir işlem yapmış olabilir ve bir turu tekrarlamak bizim
-   * kararımız değil; kullanıcı sorusunu tekrar sorduğunda artık canlı bir
-   * konuşmaya düşer.
-   */
   function recoverFromDeadConversation() {
     if (!resumedRef.current) return
     resumedRef.current = false
@@ -1343,8 +907,6 @@ export function ChatScreen({ onReset, initialAgent, surfaceAgent = null, onScree
   }
 
   function handleResetLocal() {
-    // Saklanan dökümü VE konuşma kimliğini birlikte at: kimlik kalsaydı init
-    // effect'i temizlenen sohbeti hemen ajanın hafızasına geri bağlardı.
     clearChatSession(agent)
     conversationIdRef.current = null
     setRestoredCount(0)
@@ -1352,31 +914,10 @@ export function ChatScreen({ onReset, initialAgent, surfaceAgent = null, onScree
     setInput("")
     setUnread(0)
     setIsNearBottom(true)
-    // Copilot konuşmasını sıfırdan başlat: init effect'i resetNonce ile yeniden
-    // tetikle (eski client/mesajları temizleyip yeni greeting'i getirir).
     setResetNonce((n) => n + 1)
     onReset?.()
   }
 
-  // ── Baloncuklara giden geri çağırımlar: KİMLİĞİ sabit, GÖVDESİ güncel ──
-  //
-  // `ChatMessage` memo'lu ve karşılaştırıcısı bu üç prop'u da kıyaslıyor
-  // (ChatMessage.jsx sonundaki `memo(...)`). Handler'lar her render'da yeniden
-  // tanımlandığı için karşılaştırma daima "değişti" diyordu: yeni bir token
-  // geldiğinde LİSTENİN TAMAMI yeniden çiziliyor, yani her baloncuğun
-  // markdown'ı yeniden ayrıştırılıyordu. Uzun bir konuşmada bu, cevap akarken
-  // sürekli tekrarlanan bir maliyet.
-  //
-  // Bağımlılık listesi yazmak burada YANLIŞ araç: üç fonksiyon da akış
-  // durumuna, iptal sayacına, bildiriciye ve bir düzine ayarlayıcıya
-  // dokunuyor; eksik yazılan tek bir bağımlılık, kullanıcının "yeniden dene"
-  // düğmesine bastığında eski bir konuşmaya yazmasına yol açardı. Bunun
-  // yerine referans deseni: sarmalayıcının kimliği hiç değişmez, çağrıldığı
-  // anda en SON render'ın gövdesini çalıştırır — yani bugünkü davranışın
-  // birebir aynısı.
-  //
-  // Atama layout effect'te yapılır: tıklama ancak commit'ten sonra
-  // gelebileceği için sarmalayıcı hiçbir zaman bir render geride kalmaz.
   const latestHandlers = useRef(null)
   useLayoutEffect(() => {
     latestHandlers.current = { handleRetry, handleSuggestedAction, handleCardAction }
@@ -1391,30 +932,16 @@ export function ChatScreen({ onReset, initialAgent, surfaceAgent = null, onScree
     [],
   )
 
-  // "Boş" = gösterilecek GERÇEK içerik yok. init effect'i ağ beklemesi
-  // başlarken içeriği boş bir placeholder assistant balonu ekliyor; bunu
-  // "dolu" saymak orb karşılama ekranını anında tam chat layout'una atlatıp
-  // boş bir "yazıyor" balonu flash'liyordu. İçeriksiz balonları yok sayarak
-  // greeting (metin/kart/suggested) GERÇEKTEN gelene kadar orb ekranında
-  // kalıyoruz — orb'un "thinking" animasyonu zaten yükleniyor göstergesi.
   const hasRenderableContent = (m) =>
     Boolean(m.content) || m.attachments?.length > 0 || m.suggestedActions?.length > 0 || m.incomplete
   const isEmpty = !messages.some(hasRenderableContent)
 
   if (isEmpty) {
     return (
-      // Boş ekran KENDİ İÇİNDE kayar. Dashboard `h-[100dvh] overflow-hidden`
-      // ile kilitli, yani buradaki içerik ekrandan uzunsa hiçbir yere
-      // sığmadan KIRPILIYORDU: bir konu açıldığında (İK on istem taşıyor)
-      // listenin sonu ekranın altında kalıyor ve ona ulaşmanın yolu
-      // olmuyordu. `justify-center` yerine `m-auto`: içerik sığdığında yine
-      // dikeyde ortalanır, sığmadığında yukarıdan başlar ve kaydırılır —
-      // taşan bir flex çocuğunu ortalamak üst tarafı erişilemez kılıyor.
       <div className="chat-empty-scroll @container/chat flex w-full flex-1 flex-col overflow-y-auto overflow-x-hidden overscroll-contain px-4 py-6 sm:py-8 short:py-4 shorter:py-3">
         <div className="chat-empty-center m-auto flex w-full max-w-4xl flex-col items-center [&>*]:shrink-0">
-        {/* Küre SABİT: bu ekranın kahramanı o ve alçak bir pencerede
-            küçültülecek ilk şey değil. Yer açan şey aşağıdaki boşluklar ve
-            öneri kartlarının yoğunluğu (bkz. `short:` / `shorter:`). */}
+        {
+}
         <BrandOrb
           surface="chat"
           state={orbState}
@@ -1424,9 +951,6 @@ export function ChatScreen({ onReset, initialAgent, surfaceAgent = null, onScree
           ariaLabel={t("chat.orb.aria")}
         />
         {(() => {
-          // Pre-split per-render so the locale toggle re-renders the right
-          // tokens. Each word becomes its own motion.span with wordVariants
-          // and the parent's stagger drives the wave.
           const greetingWords = t(greetingKey(greetHour)).split(" ")
           const leadWords = t("chat.subtitle.lead").split(" ")
           return (
@@ -1501,8 +1025,6 @@ export function ChatScreen({ onReset, initialAgent, surfaceAgent = null, onScree
             agentName={activeAgent?.name}
             onPick={handlePromptPick}
             onOpenLab={() => setPromptLabOpen(true)}
-            // Kartlar her yüzeyde kapalı başlar (tyroAI ile aynı): yalnız konu şeridi görünür, karta
-            // konuya dokununca açılır. Açık kartlar telefonda bestecinin altını dolduruyordu.
             collapsed
           />
         </div>
@@ -1517,32 +1039,10 @@ export function ChatScreen({ onReset, initialAgent, surfaceAgent = null, onScree
     )
   }
 
-  // Canonical 3-row chat layout:
-  //   row 1: header  (auto)
-  //   row 2: scroll  (flex-1 min-h-0 overflow-y-auto overscroll-contain)
-  //   row 3: composer (auto, pb-safe)
-  // min-h-0 on the scroller is non-negotiable — without it flex children
-  // can't shrink below their content height, so the scroller would push the
-  // composer off-screen. Composer is NOT sticky — the 3-row flex naturally
-  // pins it. Sticky inside a transformed/overflow-hidden ancestor is fragile
-  // on iOS Safari. Root uses h-full to inherit from DashboardLayout's main,
-  // which itself is flex-1 of the viewport.
   return (
-    // min-h-0 + h-full lock the chat shell to its parent's height so the
-    // flex-1 scroller below cannot grow taller than the viewport. Without
-    // min-h-0, 10+ messages push this column past 100dvh and the WHOLE
-    // page starts scrolling — the chat header and composer disappear.
-    // @container/chat: the composer and the message type scale off THIS
-    // element's width, not the viewport's. Same component in the page and in
-    // the dock, two very different amounts of room — a media query can't tell
-    // them apart, a container query can.
     <div className="@container/chat relative mx-auto flex h-full min-h-0 w-full max-w-4xl flex-1 flex-col px-3 pt-2 sm:px-4 sm:pt-3">
-      {/* Row 1 — header. Mini orb on the left mirrors the modes the big
-          orb plays (idle / listening / thinking / speaking) so the user
-          gets a visual "agent state" cue. Below the agent name we show
-          the agent's description by default, swapping in "Yazıyor…" when
-          the orb is in thinking mode so the user gets a clear in-progress
-          signal. */}
+      {
+}
       <div className="relative shrink-0 border-b border-border/60 pb-2">
         <div className="flex items-center justify-between gap-2">
           <div className="flex min-w-0 items-center gap-2.5">
@@ -1581,18 +1081,13 @@ export function ChatScreen({ onReset, initialAgent, surfaceAgent = null, onScree
 
       </div>
 
-      {/* Kart, başlık çizgisinin ÜSTÜnde durur ve gerekirse başlık yazısının
-          üstüne biner. Portal ile body'ye render edilir — `main`'in
-          overflow-hidden'ı yoksa tepesini kırpıyordu. */}
-      {/* `onScreen` şart: kart body'ye PORTAL ile çiziliyor, yani sohbet
-          display:none olduğunda onunla birlikte gizlenmez. Kullanıcı mesajı
-          gönderip hemen dashboard'a geçerse başlık çıpası ölçülemez hâle gelir
-          ve kart ekranın köşesinde asılı kalırdı. */}
+      {
+}
+      {
+}
 
-      {/* Row 2 — message scroller. overscroll-contain blocks Android PTR +
-          iOS rubber-band from bubbling to the page. onTouchStart blurs the
-          textarea so the soft keyboard dismisses when the user taps an
-          older message — matches ChatGPT/Claude mobile behavior. */}
+      {
+}
       <div
         ref={scrollRef}
         onScroll={handleScroll}
@@ -1604,8 +1099,8 @@ export function ChatScreen({ onReset, initialAgent, surfaceAgent = null, onScree
         className="relative flex-1 min-h-0 overflow-y-auto overflow-x-hidden overscroll-contain px-1 py-3"
       >
         <div ref={attachContentRef} className="space-y-4">
-          {/* Geri gelen satırlar tarihlenir: aksi hâlde dünkü bir yanıt bu
-              ziyaretin ilk mesajıymış gibi okunuyor. */}
+          {
+}
           {restoredCount > 0 && <EarlierConversationDivider at={messages[0]?.time ?? null} />}
           {messages.map((m) => (
             <ChatMessage key={m.id} message={m} onCardAction={onCardAction} onSuggestedAction={onSuggestedAction} onRetry={onRetry} />
@@ -1613,8 +1108,8 @@ export function ChatScreen({ onReset, initialAgent, surfaceAgent = null, onScree
         </div>
       </div>
 
-      {/* Floating new-message pill — appears above the composer when the user
-          has scrolled up and a new assistant message arrives. */}
+      {
+}
       <div className="pointer-events-none relative z-10 -mb-2 flex justify-center">
         <AnimatePresence>
           {unread > 0 && !isNearBottom && (
@@ -1640,16 +1135,11 @@ export function ChatScreen({ onReset, initialAgent, surfaceAgent = null, onScree
         </AnimatePresence>
       </div>
 
-      {/* Row 3 — composer. Symmetric py only: the safe-area-inset-bottom
-          is ALREADY applied one level up by SidebarInset
-          (pb-[env(safe-area-inset-bottom)] in DashboardLayout). Adding env()
-          here too would double the home-indicator gutter (~68 px on iOS PWA)
-          and leave a tall bg-background band above the indicator — the
-          "white gap" regression. Solid bg keeps the indicator from bleeding
-          through the gradient. */}
+      {
+}
       <div className="chat-composer-row shrink-0 bg-background py-2 pwa:pb-5 sm:py-3">
-        {/* Yalnızca kullanıcı gerçekten bir soru sorduktan sonra çıkar — o an
-            "bu ne kadar sürecek?" sorusu zaten akılda, teklif oraya oturuyor. */}
+        {
+}
         <NotifyOptIn visible={messages.some((m) => m.role === "user")} />
         <ChatComposer
           value={input}
@@ -1673,11 +1163,10 @@ export function ChatScreen({ onReset, initialAgent, surfaceAgent = null, onScree
         onPick={handlePromptPick}
       />
 
-      {/* Work IQ bağlantı izinleri — TEK özet onay kutusu. Bot art arda birçok
-          "Connect to continue" kartı gönderiyor; kullanıcı burada bir kez onay
-          verince hepsini otomatik "Allow"luyoruz (aşağıdaki bekle-overlay). */}
-      {/* Ortak pencere: odak tuzağı, Esc ve odağın geri dönüşü ondan (overlays.md). Kapatmak
-          (Esc, dışarı tıklama, çarpı) reddetmekle aynı: izin sorusu cevapsız kalmaz. */}
+      {
+}
+      {
+}
       <Dialog open={!!consentPrompt} onOpenChange={(open) => !open && consentPrompt && rejectConsent()}>
         <DialogContent size="md">
           <DialogHeader>
@@ -1709,7 +1198,7 @@ export function ChatScreen({ onReset, initialAgent, surfaceAgent = null, onScree
         </DialogContent>
       </Dialog>
 
-      {/* Otomatik onaylanırken bekleme overlay'i */}
+      { }
       <AnimatePresence>
         {consentWait && (
           <motion.div

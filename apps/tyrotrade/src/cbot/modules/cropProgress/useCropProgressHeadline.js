@@ -5,28 +5,28 @@ import { readDir } from "@/cbot/lib/read"
 import { sparkProps } from "@/cbot/lib/spark"
 import { compactTips, makeTip } from "@/cbot/lib/tips"
 import { formatDate } from "@/freight/lib/format"
-import { addDays, buildSeason, diff, listSeries, pickDefault, snapshotOf, yearOf } from "./cropData"
+import { addDays, buildSeason, conditionSeries, diff, listSeries, pickDefault, progressSeries, snapshotOf } from "./cropData"
+import { cropYearOf } from "./season"
+import { resolveKey, useCropSelection } from "./useCropSelection"
 import { useFmt } from "./useFmt"
 
-/**
- * Dashboard özeti: ürünün son raporda yayınlanan en ileri aşaması (ör. hasat %) ulusal olarak, geçen
- * haftaya göre puan farkıyla. Şerit üçe tamamlanır; sıra: ana aşama, Condition (yayınlanıyorsa), geçen yıl
- * ve 5 yıl ortalaması (yayınlanıyorsa), bir önceki aşama. Eksik karşılaştırma (ör. geçen yıl NA) kalem
- * olarak hiç çizilmez; 0'a çevrilmez. `meter`: aşama yüzdesi (0–100), `spark`: bu mevsimin haftalık çizgisi.
- */
 export function useCropProgressHeadline(product) {
   const { status, data } = useCbotData("crop-progress")
   const { t, crop, title, pct, pts } = useFmt()
+  const sel = useCropSelection()
   return useMemo(() => {
     if (status !== "ready" || !data) return { status, items: [] }
     const list = listSeries(data, product)
-    const main = list.find((s) => s.key === pickDefault(list))
+    const conds = conditionSeries(list)
+    const condKey = resolveKey(conds, sel.cond, pickDefault(conds))
+    const stageKey = resolveKey(progressSeries(list), sel.stage, pickDefault(list))
+    const mainKey = sel.measure === "condition" && condKey ? condKey : stageKey
+    const main = list.find((s) => s.key === mainKey)
     if (!main) return { status, items: [] }
 
     const withCrop = new Set(list.map((s) => s.crop)).size > 1
     const name = title(product, main, withCrop)
     const snap = snapshotOf(main.last)
-    // Geçen yıl yayınlanmadıysa (NA) cümle haftalık ilerlemeyle kurulur; ikisi de yoksa yalnız değer.
     const story = (label, snap, lastYear) => {
       const byYear = lastYear !== null && lastYear !== undefined
       const against = byYear ? lastYear : snap.vsPrevious
@@ -37,7 +37,6 @@ export function useCropProgressHeadline(product) {
         pts: n === null ? "" : t("cbot.cropProgress.pts", { v: n }),
       })
     }
-    // Tooltip: kalın parçalar değerin kendisi ve puan farkıdır; anahtar cümledeki metnin aynısıdır.
     const tips = (label, snap, vsYear, vsAvg) => {
       const text = (v) => (v == null ? null : pct(v))
       const signed = (v) => (v == null ? null : pts(v))
@@ -61,7 +60,6 @@ export function useCropProgressHeadline(product) {
           : {}),
       })
     }
-    // Yorum: önce 5 yıl ortalamasına, yoksa geçen yıla göre; ikisi de yoksa yorum yazılmaz.
     const read = (vsAvg, vsYear) => {
       const against = vsAvg ?? vsYear
       if (against === null || against === undefined) return undefined
@@ -73,7 +71,7 @@ export function useCropProgressHeadline(product) {
     const vsLastYear = diff(snap.value, snap.lastYear)
     const vsAverage = diff(snap.value, snap.average)
     const season = sparkProps(
-      buildSeason(main.series, yearOf(snap.period)).map((r) => ({ value: r.thisYear, label: formatDate(r.period), text: pct(r.thisYear) })),
+      buildSeason(main.series, cropYearOf(main.crop, snap.period), main.crop).map((r) => ({ value: r.thisYear, label: formatDate(r.period), text: pct(r.thisYear) })),
       60,
       (n) => t("cbot.spark.thisSeason", { n }),
     )
@@ -92,8 +90,8 @@ export function useCropProgressHeadline(product) {
         ...(snap.value == null ? {} : { story: story(name, snap, vsLastYear), read: read(vsAverage, vsLastYear), tips: tips(name, snap, vsLastYear, vsAverage) }),
       },
     ]
-    const cond = list.find((s) => s.stage === "condition" && s.inLatest)
-    if (cond) {
+    const cond = conds.find((s) => s.key === condKey && s.inLatest)
+    if (cond && cond.key !== main.key) {
       const c = snapshotOf(cond.last)
       items.push({
         id: "condition",
@@ -124,8 +122,6 @@ export function useCropProgressHeadline(product) {
         ...change(vsAverage, t("cbot.cropProgress.headline.vsAverage")),
       })
     }
-    // Bir önceki aşama: aynı üründe bir alt sıradaki aşama (ör. hasat için olgunlaşma). Son raporda yayınlanmıyorsa
-    // (aşama bitmiş) değerin tarihi etikete yazılır: eski rakam güncelmiş gibi görünmez.
     const at = list.findIndex((s) => s.key === main.key)
     const earlier = list.slice(0, at).filter((s) => s.crop === main.crop && s.stage !== "condition").at(-1)
     if (earlier) {
@@ -140,7 +136,6 @@ export function useCropProgressHeadline(product) {
         ...(earlier.inLatest ? change(e.vsPrevious, vsWeek) : {}),
       })
     }
-    // Hâlâ üçten azsa geçen haftanın değeri tamamlar.
     if (items.length < 3 && snap.previous != null) {
       items.push({
         id: "stageLastWeek",
@@ -151,5 +146,5 @@ export function useCropProgressHeadline(product) {
       })
     }
     return { status, period: data.period, items }
-  }, [status, data, product, t, crop, title, pct, pts])
+  }, [status, data, product, t, crop, title, pct, pts, sel.stage, sel.cond, sel.measure])
 }

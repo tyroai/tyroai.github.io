@@ -17,12 +17,9 @@ import { OneNoteSlot } from "./OneNoteSlot"
 import { RailButton } from "./RailButton"
 import { useNotchCounts } from "./useNotchCounts"
 
-// Kabuğun gövde ölçüleri (px): şerit üç düğme + tutamak; sekme yalnız tutamak. Omuzlar gövdenin
-// iki yanına taşar (`HangingNotchShell`).
 const BAR = { width: 272, height: 104, shoulder: 40 }
 const TAB = { width: 72, height: 22, shoulder: 22 }
 
-/** Aç/kapa çizgisi: yan raydaki tutamağın yatayı — paletin renginde, kapalıyken de seçilir. */
 function Handle({ label, expanded, onClick }) {
   return (
     <button
@@ -40,12 +37,6 @@ function Handle({ label, expanded, onClick }) {
   )
 }
 
-/**
- * Telefon ve tablet çentiği (< 1024 px), tyro'nınki gibi: header çizgisinin ortasında asılı.
- * Kapalıyken küçük bir sekme; açılınca YATAY şerit — Posta · Takvim · Dosyalar · OneNote, yan rayın aynı
- * düğmeleri ve panelleri. Açık/kapalı oturumluk, varsayılan kapalı: açık şerit içeriğin üstünü
- * örter.
- */
 export function MobileNotch() {
   const { t } = useLocale()
   const [open, setOpen] = useState(false)

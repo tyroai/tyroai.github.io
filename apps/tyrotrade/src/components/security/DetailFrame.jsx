@@ -6,12 +6,6 @@ import { DetailFrameContext } from "./detailContext"
 import { VIEW_ICON } from "./rows"
 import { SecurityDetail } from "./SecurityDetail"
 
-/**
- * Ayrıntının çerçevesi (tyro'nun kullanıcı bölmesi): geniş pencerede kabuğun kenar panelinde,
- * sohbet paneli gibi — modal değil, liste tıklanabilir kalır ve kenar tek panel taşır (sohbet
- * açılınca kapanır). Daha dar pencerede ve telefonda sağdan açılan çekmece. Esc kapatır.
- * `key` kaydı değiştirince ayrıntıyı yeniden kurar: kaydırma başa döner.
- */
 export function DetailFrame({ audit, view, row, mode, onClose, onNavigate }) {
   const { t } = useLocale()
   const paneRef = useRef(null)
@@ -23,12 +17,10 @@ export function DetailFrame({ audit, view, row, mode, onClose, onNavigate }) {
     }),
     [onClose, mode, row, view],
   )
-  // Bölme açılınca odak içine: Tab elli satırı dolaşmadan ayrıntıya varır.
   useEffect(() => {
     if (mode === "dock" && row?.id) paneRef.current?.focus({ preventScroll: true })
   }, [mode, row?.id])
 
-  // Bölme açıkken Esc kapatır — arama kutusunda Esc metni temizler, açık bir kutu varsa o kapanır.
   useEffect(() => {
     if (mode !== "dock" || !row) return undefined
     const onKey = (e) => {

@@ -7,12 +7,6 @@ import { PersonEditFooter, PersonEditor } from "./PersonEditor"
 import { Segmented } from "./primitives"
 import { usePersonDraft } from "./usePersonDraft"
 
-/**
- * Kişinin ayrıntısı: başlık + iki sekme. Panel hep **Erişim**de açılır (okunacak hâl: rol, açık
- * sayfalar, kapsam); **Düzenle** bilerek seçilir ve Kaydet altta sabittir. Okuma ile düzenleme
- * tek uzun sayfada karışınca yönetici hem Kaydet'i hem cevabı arıyordu (docs/features/guvenlik.md).
- * Taslak burada tutulur: sekme değiştirmek kaydedilmemiş değişikliği silmez, sekmede nokta kalır.
- */
 export function PersonDetail({ audit, person, onNavigate }) {
   const { t } = useLocale()
   const d = usePersonDraft(person.upn, person.name)

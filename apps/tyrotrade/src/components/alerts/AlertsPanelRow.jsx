@@ -11,13 +11,6 @@ const initials = (name) =>
     .map((w) => w.charAt(0).toLocaleUpperCase("tr"))
     .join("")
 
-/**
- * Bildirim panelinin satırı: ad ve aşım, sorumlu ve etiket, altında çubuk ve rakamlar. Çubukta gri
- * kısım bütçe, siyah çizgi bütçenin bittiği yer, kırmızı kısım aşım; bütçesi olmayan merkezde zemin
- * taralıdır. `scale` listedeki en büyük tutardır: bütün çubuklar aynı ölçekte durur.
- * Rakamlar uyarının kendi alanlarıdır (`overrunUsd`, `budgetUsd`, `plannedUsd`, `actualUsd`); hesap yok.
- * `onPick` verilirse satır bir `<label>`dir ve başında postaya ekleme kutusu durur.
- */
 export function AlertsPanelRow({ alert, read, scale, picked, onPick }) {
   const { t, locale } = useLocale()
   const num = new Intl.NumberFormat(locale || "tr", { maximumFractionDigits: 0 })

@@ -1,4 +1,3 @@
-/** Insight cümlesindeki vurgulu değerlerin tooltip satırları (`cbot.tip.*`). */
 export const tip = {
   tr: {
     "cbot.tip.compare": "Karşılaştırma",

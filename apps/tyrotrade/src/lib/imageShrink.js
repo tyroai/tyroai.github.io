@@ -1,9 +1,3 @@
-/**
- * Büyük görseli kart kapağı boyuna indirir (tarayıcıda, tuvalle). Kapak kartta en çok ~700 px
- * genişlikte çiziliyor; 2× ekranda 1400 px yeter. Tasarlanmış tebrik kartları gibi birkaç
- * MB'lık ekler böylece hem kapak olabiliyor hem bellekte küçük duruyor (önbellek 40 kapak).
- * Çözülemeyen görsel olduğu gibi döner.
- */
 export async function shrinkDataUrl(dataUrl, { maxWidth = 1400, quality = 0.85 } = {}) {
   if (typeof document === "undefined") return dataUrl
   try {
@@ -19,7 +13,6 @@ export async function shrinkDataUrl(dataUrl, { maxWidth = 1400, quality = 0.85 }
     const ctx = canvas.getContext("2d")
     if (!ctx) return dataUrl
     ctx.drawImage(img, 0, 0, w, h)
-    // WebP desteklenmiyorsa tarayıcı PNG'ye düşer; o zaman JPEG daha küçük.
     const webp = canvas.toDataURL("image/webp", quality)
     const out = webp.startsWith("data:image/webp") ? webp : canvas.toDataURL("image/jpeg", quality)
     return out.length < dataUrl.length ? out : dataUrl
@@ -28,7 +21,6 @@ export async function shrinkDataUrl(dataUrl, { maxWidth = 1400, quality = 0.85 }
   }
 }
 
-/** Görselin genişlik/yükseklik oranı; çözülemezse `null`. Kart kapağı ilk çizimde doğru boyda gelsin. */
 export async function imageRatio(dataUrl) {
   if (typeof document === "undefined") return null
   try {

@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import RefreshIcon from "@hugeicons/core-free-icons/RefreshIcon";
 import Invoice03Icon from "@hugeicons/core-free-icons/Invoice03Icon";
 import { HugeiconsIcon } from "@hugeicons/react";
@@ -11,19 +12,12 @@ import { useEoLocale as useLocale } from "./strings";
 
 const sign = (v: number) => (v > 0 ? "eo-pos" : v < 0 ? "eo-neg" : "eo-muted");
 
-/**
- * Canlı gerçekleşen K&Z, aylık. Satırlar E.M Bakış'ın tablosuyla AYNI seçiciden gelir
- * (`vm.realizedTableInvoice`); burada yalnız sunum farklı: sütunlar Tahmin · Bütçe · Gerçekleşen
- * diye gruplanır, plan nötr, gerçekleşen yeşil/kırmızı, son sütun bütçeye oranı çubukla gösterir.
- * Gerçekleşen hesap kapsamı tamamlanmadıysa o hücreler rakam yerine çizgi taşır.
- * `source` verilirse satırlar oradan gelir (Power BI sürümü): yenileme düğmesi yok, ay ayrıntısını
- * `source.onOpen` açar (verilmezse satırlar tıklanmaz).
- */
 export interface PnlTableSource {
   data: RealizedPLTableData;
   title: string;
   subtitle: string;
   onOpen?: (row: RealizedPLMonthRow) => void;
+  headerExtra?: ReactNode;
 }
 
 export function PnlTable({ vm, usd, i, source }: { vm: EmOverviewModel; usd: (v: number) => string; i: number; source?: PnlTableSource }) {
@@ -36,7 +30,6 @@ export function PnlTable({ vm, usd, i, source }: { vm: EmOverviewModel; usd: (v:
   const open = source ? (source.onOpen ?? null) : vm.openMonthDetailInvoice;
   const busy = vm.rollup.isFetching || vm.realizedMonthly.isFetching;
   const tons = (v: number) => `${formatNumber(Math.round(v))} t`;
-  // Gelecek ayın boş hücresi "0" değil çizgi: "sıfır kazandık" ile "henüz yok" ayrı okunur.
   const cell = (v: number, fmt: (n: number) => string, blank: boolean) => (blank && v === 0 ? "—" : fmt(v));
   const real = (v: number, fmt: (n: number) => string, blank: boolean) => (covered ? cell(v, fmt, blank) : "—");
 
@@ -76,7 +69,8 @@ export function PnlTable({ vm, usd, i, source }: { vm: EmOverviewModel; usd: (v:
           <div className="eo-eyebrow" role="heading" aria-level={3}>{source?.title ?? t("dash.rpl.title")}</div>
           <div className="eo-sub">{source?.subtitle ?? `${vm.fyShortLabel} · ${t("dash.rpl.subtitleInvoice")}`}</div>
         </div>
-        {/* Telefonda yalnız ikon (dolgulu daire, başlıkla aynı hizada); adı düğmenin adında. */}
+        {source?.headerExtra}
+        { }
         {!source && (
           <button
             type="button"
@@ -90,7 +84,7 @@ export function PnlTable({ vm, usd, i, source }: { vm: EmOverviewModel; usd: (v:
           </button>
         )}
       </div>
-      {/* Dar ekranda tablo yerine ay kartları: gerçekleşen K&Z, bütçe, tahmin ve bütçeye oran. Ayrıntı için karta dokunulur. */}
+      { }
       <ul className="eo-pl-list">
         {[...rows, total].map((r) => {
           const foot = r === total;
@@ -161,7 +155,7 @@ export function PnlTable({ vm, usd, i, source }: { vm: EmOverviewModel; usd: (v:
                 onClick={open ? () => open(r) : undefined}
               >
                 <td>
-                  {/* Klavye ve ekran okuyucu için gerçek düğme; satırın tıklaması fareye kolaylık. */}
+                  { }
                   {open ? (
                     <button type="button" className="eo-rowbtn" aria-label={t("eo.table.open", { month: r.monthLabel })}>
                       {r.monthLabel}

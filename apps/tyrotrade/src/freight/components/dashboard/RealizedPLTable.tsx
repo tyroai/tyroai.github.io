@@ -15,14 +15,9 @@ import type { ComponentProps } from "react";
 import { useEmCard, usePnlSegmentScope } from "@/freight/hooks/useEmCard";
 import { LockedCard } from "@/freight/components/overview/LockedCard";
 
-/** Column-group tones, matched to the chart above: projected rides the brand
- *  accent, realized the P&L green, so the two groups stay distinguishable in
- *  every palette. The neutral columns (budget, P&L-to-budget) are secondary
- *  text, not a series. */
 const PROJECTED = "var(--series-projected)";
 const REALIZED = "var(--series-realized)";
 const NEUTRAL_COL = "var(--muted-foreground)";
-/** Signed money, so P&L tokens rather than success/destructive. */
 const POS = "var(--pl-pos)";
 const NEG = "var(--pl-neg)";
 
@@ -31,30 +26,18 @@ interface Props {
   hasRealizedCoverage: boolean;
   isFetching?: boolean;
   onRefresh?: () => void;
-  /** Yoksa satırlar tıklanmaz (ayrıntısı olmayan tablo, ör. Power BI sürümü). */
   onSelectMonth?: (row: RealizedPLMonthRow) => void;
   fyLabel: string;
-  /** Optional title override — used by the second "invoice-date" variant
-   *  of the card. Defaults to the standard project-period title. */
   title?: string;
-  /** Optional subtitle override (defaults to `fyLabel · <monthly subtitle>`). */
   subtitle?: string;
-  /** Hide the refresh button — for the static "Power BI Version" snapshot
-   *  table, which has nothing to refetch. */
   hideRefresh?: boolean;
+  headerExtra?: ReactNode;
 }
 
 function plColor(v: number) {
   return v > 0 ? POS : v < 0 ? NEG : "var(--pl-neutral)";
 }
 
-/**
- * E.M Bakış "Gerçekleşen × Tahmini P&L" monthly table — Power BI
- * "LIVE REALIZED – PROJECTED P&L" replica. Months are FY-scoped and
- * dynamic with the page filter; each month row is clickable to open the
- * per-project drill-down. Projected (tahmini) column group reads the brand
- * accent, Realized (gerçekleşen) reads green, echoing the chart above.
- */
 function RealizedPLTableInner({
   data,
   hasRealizedCoverage,
@@ -65,13 +48,11 @@ function RealizedPLTableInner({
   title,
   subtitle,
   hideRefresh,
+  headerExtra,
 }: Props) {
   const { t } = useLocale();
   const money = (v: number) => formatCompactCurrency(v, "USD");
   const tons = (v: number) => `${formatNumber(Math.round(v))} t`;
-  // Realized revenue/qty are cache-backed (always valid). Realized P&L
-  // needs the expense rollup — show "—" until it covers the set so we
-  // never display a P&L missing its expense leg.
   const cov = hasRealizedCoverage;
 
   return (
@@ -82,7 +63,7 @@ function RealizedPLTableInner({
       iconTone={TONE_PL}
       interactive={false}
       headerAction={
-        hideRefresh || !onRefresh ? undefined : (
+        hideRefresh || !onRefresh ? headerExtra : (
           <RefreshButton
             isFetching={isFetching ?? false}
             hasRealizedCoverage={hasRealizedCoverage}
@@ -221,12 +202,6 @@ function Td({
   );
 }
 
-/**
- * E.M Bakış kart kapısı (`tyro_emcards`): kişiye kapalıysa kartın yerine kilitli kutu.
- * P&L segmentiyle sınırlı kişide (`tyro_pnlsegments`) satırlar zaten o segmentlerin
- * projelerinden kuruluyor (`useEmScopedProjects`); altyazı kapsamı SÖYLER, yoksa rakam
- * masanın tamamı sanılırdı.
- */
 export function RealizedPLTable(props: ComponentProps<typeof RealizedPLTableInner>) {
   const open = useEmCard("realized");
   const scope = usePnlSegmentScope();

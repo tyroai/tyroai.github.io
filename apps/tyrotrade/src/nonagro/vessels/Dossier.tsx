@@ -13,17 +13,12 @@ import { pressable } from "./act";
 import { DossierTabs } from "./DossierTabs";
 import { MoneySheets, type MoneySheet } from "./MoneySheets";
 import { Milestones, RouteStrip } from "./RouteStrip";
-import { dayY, tons, usd, usdM, useMargin } from "./fmt";
+import { dayY, tons, usd, usdM, useErpLabel, useMargin } from "./fmt";
 import { waitDays, type Voyage } from "./model";
 import { realizedCell } from "./realized";
-import { StageTag, VesselName, VMark } from "./parts";
+import { StatusTag, VesselName, VMark } from "./parts";
 import { useEvoLocale } from "./strings";
 
-/**
- * Sefer dosyası: önce hikâye (rota, kilometre taşları, dört gösterge, dikkat edilecekler), geri
- * kalan her alan dört sekmede. Rakamlar Sefer Takibi'nin ayrıntı kartlarıyla aynı kaynaktan.
- * `map` verilirse altta seferin küçük haritası durur.
- */
 export function Dossier({
   v,
   today,
@@ -35,15 +30,13 @@ export function Dossier({
   today: string;
   map?: React.ReactNode;
   compact?: boolean;
-  /** Başlık satırının sonundaki ek düğme (çekmecede kapatma). */
   headEnd?: React.ReactNode;
 }) {
   const { t } = useEvoLocale();
-  // Trade'de kayıt aynı uygulamada, eski tasarımın sefer ekranında (düzenleme ve gider dökümü orada).
   const erp = t(useSurface() === "trade" ? "evo.det.full" : "evo.det.erp");
   const margin = useMargin();
+  const erpLabel = useErpLabel();
   const real = useProjectRealizedPnl(v.no);
-  // Para dökümleri (Sefer Takibi'ndeki kartların çekmeceleri); gösterge ve Para sekmesi açar.
   const [sheet, setSheet] = React.useState<MoneySheet | null>(null);
   const vp = v.project.vesselPlan;
   const wait = waitDays(v, today);
@@ -82,7 +75,7 @@ export function Dossier({
 
   return (
     <article className="evo-det" data-compact={compact || undefined}>
-      {/* İşaret, ad ve aşama, altında proje satırı tek blok; düğmeler sağda, ikisiyle de ortalı. */}
+      { }
       <div className="evo-p-head">
         <VMark stage={v.stage} />
         <div className="evo-p-id">
@@ -90,10 +83,17 @@ export function Dossier({
             <h2>
               <VesselName v={v} />
             </h2>
-            <StageTag stage={v.stage} />
+            <StatusTag v={v} />
           </div>
           <p className="evo-p-sub" title={v.title}>
             <span className="num">{v.no}</span>
+            {
+}
+            {!v.erp.terminal && (
+              <span data-erp="" title={t("evo.erp.title")} lang={v.erp.key.startsWith("proj") ? undefined : "en"}>
+                {erpLabel(v.erp)}
+              </span>
+            )}
             {v.segment && <b>{v.segment}</b>}
             <span>{v.title}</span>
           </p>

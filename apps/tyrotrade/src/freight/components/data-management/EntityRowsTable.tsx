@@ -17,6 +17,7 @@ import { useIsMobile } from "@/hooks/use-mobile";
 import { MobileRecordList, type MobileField } from "@/freight/components/common/MobileRecordList";
 import { useLocale } from "@/hooks/useLocale";
 import { useScrollEdges } from "@/freight/hooks/useScrollEdges";
+import { useColumnDrag } from "@/freight/hooks/useColumnDrag";
 import {
   applyColumnOrder,
   readColumnOrder,
@@ -30,72 +31,23 @@ export interface SortState {
 
 interface EntityRowsTableProps<T extends Record<string, unknown>> {
   rows: T[];
-  /** Field names rendered as columns. If undefined, auto-discovered from data. */
   columns?: string[];
-  /** Optional best-practice ordering hint — listed fields go first when
-   *  auto-discovering columns; the rest follow in discovery order. */
   priorityColumns?: readonly string[];
-  /**
-   * Telefondaki kartın KAPALI hâlinde görünecek alanlar (ilki solda,
-   * sonuncusu sağda). Verilmezse ilk üç kolon kullanılır. Kolon kümesinin
-   * kendisi değişmez, yalnız özetin seçimi.
-   */
   mobileSummaryColumns?: readonly string[];
-  /** Click handler when a row is clicked */
   onRowClick?: (row: T, index: number) => void;
-  /** Currently selected row index (for highlight) */
   selectedIndex?: number | null;
-  /** Empty state text */
   emptyText?: string;
-  /**
-   * Satırlar yolda: boş durum metni yerine içeriğin yerini tutan iskelet
-   * çizilir. "Yükleniyor" ile "bu projede satır yok" ayrı durumlar.
-   */
   loading?: boolean;
-  /** Max height before vertical scroll */
   maxHeight?: string;
-  /**
-   * Kalan alanı doldur (esnek bir kabın içinde) — sabit `maxHeight` yerine.
-   * Tahmin edilen bir vh tavanı, geniş ekranda panelin altında ölü alan
-   * bırakıyordu; `fill` verildiğinde yükseklik kabın kendisinden gelir.
-   */
   fill?: boolean;
-  /** Active sort (controlled). When set, header click toggles `direction`. */
   sort?: SortState | null;
-  /** Sort change handler — when omitted, headers are not clickable. */
   onSortChange?: (next: SortState) => void;
-  /**
-   * GİZLENEN kolonlar — veri çekilmeye ve satırda durmaya devam eder,
-   * yalnızca tabloda çizilmez. Kolon keşfi (boş kolonu gösterme) sürer.
-   */
   hideColumns?: readonly string[];
-  /**
-   * ONDALIK ÖLÇÜ kolonları (miktar, birim fiyat). Dataverse'in sabit
-   * basamaklı `FormattedValue`'su yok sayılır, ham sayı arayüzün diliyle
-   * dolgusuz basılır. Kimlik taşıyan sayılar (RecId) buraya KONMAZ.
-   * Her tabloda geçerli ölçü ve tutar alanları `cellFormat.ts`'te.
-   */
   numberColumns?: readonly string[];
-  /**
-   * Kolon sırasını kullanıcının sürükleyebilmesi için kalıcılık kimliği
-   * (tablo başına). Verilmezse sıralama kapalı kalır — her tablonun kendi
-   * alan kümesi var, ortak bir anahtar birinin düzenini diğerine bulaştırır.
-   */
   columnOrderId?: string;
   className?: string;
 }
 
-/**
- * Generic Dataverse rows table.
- *
- * - Auto-discovers columns from the rows when `columns` is undefined.
- * - Hücre metni `cellText` (tutar, ölçü, tarih, biçimli değer sırası).
- * - Horizontal scroll for wide schemas; başlık gölgesi ve sağ kenar solması
- *   yalnız içerik gerçekten kaydığında.
- * - Seçim varken ↑ ↓ ile satırdan satıra geçilir (hareketsiz: sık yapılan iş).
- *
- * Vertical-scroll-only (no virtualization yet — fine up to a few thousand rows).
- */
 export function EntityRowsTable<T extends Record<string, unknown>>({
   rows,
   columns,
@@ -119,14 +71,7 @@ export function EntityRowsTable<T extends Record<string, unknown>>({
   const [savedOrder, setSavedOrder] = React.useState<string[]>(() =>
     columnOrderId ? readColumnOrder(columnOrderId) : []
   );
-  const [dragIndex, setDragIndex] = React.useState<number | null>(null);
-  const [overIndex, setOverIndex] = React.useState<number | null>(null);
-  // Sürükleme bittikten sonra tarayıcı başlığa fazladan bir `click` yollar;
-  // o click sıralamayı değiştirmesin diye tek seferlik bastırma. Bayrak her
-  // yeni `pointerdown`'da sıfırlanır, yoksa sonraki gerçek tıklama da yutulur.
-  const suppressClickRef = React.useRef(false);
 
-  // Tablo değişince (sekme geçişi) o tablonun kendi kaydını oku.
   React.useEffect(() => {
     setSavedOrder(columnOrderId ? readColumnOrder(columnOrderId) : []);
   }, [columnOrderId]);
@@ -139,8 +84,6 @@ export function EntityRowsTable<T extends Record<string, unknown>>({
     if (columns && columns.length > 0) return strip([...columns]);
     if (rows.length === 0) return [];
 
-    // Tek geçiş: en az bir satırda dolu olan alanlar. Hiç doldurulmamış
-    // opsiyonel alanlar tabloyu kalabalıklaştırmasın; 0 ve false geçerli değer.
     const useful = new Set<string>();
     for (const row of rows) {
       for (const [k, v] of Object.entries(row)) {
@@ -155,10 +98,7 @@ export function EntityRowsTable<T extends Record<string, unknown>>({
     return priorityColumns ? reorderColumns(arr, priorityColumns) : arr;
   }, [columns, rows, priorityColumns, hideColumns]);
 
-  // Kullanıcının sırası en son uygulanır: keşif/priority düzeni taban,
-  // sürükleyerek kurduğu düzen onun üstünde.
   const cols = React.useMemo(
-    // Tekilleştirme: gemi planında IMO iki kaynaktan geliyor ve kolon iki kez çiziliyordu.
     () => [...new Set(columnOrderId ? applyColumnOrder(baseCols, savedOrder) : baseCols)],
     [columnOrderId, baseCols, savedOrder]
   );
@@ -177,6 +117,7 @@ export function EntityRowsTable<T extends Record<string, unknown>>({
     },
     [columnOrderId, cols]
   );
+  const { dragIndex, headerProps, takeClick, dropSide } = useColumnDrag(moveColumn);
 
   const numberSet = React.useMemo(
     () => new Set(numberColumns ?? []),
@@ -202,13 +143,11 @@ export function EntityRowsTable<T extends Record<string, unknown>>({
   );
 
   if (isMobile) {
-    // Bu tablolar 20+ kolon taşıyabiliyor; telefonda ızgara yerine kart listesi.
     if (loading && rows.length === 0) return <SkeletonRows fill={fill} className={className} />;
     return (
       <MobileRecordList<T>
         rows={rows}
         fields={mobileFields}
-        // Yalnız GERÇEKTEN çizilen kolonlar: gizlenen kolonu özet diriltmesin.
         summaryFields={
           mobileSummaryColumns
             ? mobileSummaryColumns.filter((c) => cols.includes(c))
@@ -246,8 +185,6 @@ export function EntityRowsTable<T extends Record<string, unknown>>({
     }
   }
 
-  // Seçim varken ↑ ↓: bir sonraki satırı seçer ve görünür tutar. Animasyon
-  // yok — klavyeyle yapılan iş günde yüzlerce kez tekrarlanır.
   function handleKeyDown(e: React.KeyboardEvent<HTMLDivElement>) {
     if (!onRowClick || (e.key !== "ArrowDown" && e.key !== "ArrowUp")) return;
     e.preventDefault();
@@ -267,8 +204,6 @@ export function EntityRowsTable<T extends Record<string, unknown>>({
 
   return (
     <div
-      // `min-w-0 max-w-full` yatay kaydırmayı kabın içinde tutar; yoksa
-      // `min-w-max` tablo esnek ebeveynleri ve sayfayı genişletir.
       className={cn("relative flex min-w-0 max-w-full", fill && "min-h-0 flex-1", className)}
       style={fill ? undefined : { maxHeight }}
     >
@@ -288,8 +223,7 @@ export function EntityRowsTable<T extends Record<string, unknown>>({
               {cols.map((c, index) => {
                 const active = sort?.field === c;
                 const label = getFieldLabel(c, locale);
-                const isDropTarget =
-                  overIndex === index && dragIndex !== null && dragIndex !== index;
+                const side = dropSide(index);
                 return (
                   <th
                     key={c}
@@ -297,64 +231,12 @@ export function EntityRowsTable<T extends Record<string, unknown>>({
                     onClick={
                       isSortable
                         ? () => {
-                            // Sürüklemenin ardından gelen sahte tıklama sıralamayı değiştirmesin.
-                            if (suppressClickRef.current) {
-                              suppressClickRef.current = false;
-                              return;
-                            }
+                            if (takeClick()) return;
                             handleSort(c);
                           }
                         : undefined
                     }
-                    onKeyDown={
-                      reorderable
-                        ? (e) => {
-                            // Dokunmatikte HTML5 sürükleme çalışmaz; Alt + ← → ile taşınır.
-                            if (!e.altKey) return;
-                            if (e.key === "ArrowLeft") {
-                              e.preventDefault();
-                              moveColumn(index, index - 1);
-                            } else if (e.key === "ArrowRight") {
-                              e.preventDefault();
-                              moveColumn(index, index + 1);
-                            }
-                          }
-                        : undefined
-                    }
-                    {...(reorderable
-                      ? {
-                          draggable: true,
-                          onDragStart: (e: React.DragEvent) => {
-                            setDragIndex(index);
-                            e.dataTransfer.effectAllowed = "move";
-                            // Firefox bir yük olmadan sürüklemeyi başlatmaz.
-                            e.dataTransfer.setData("text/plain", String(index));
-                          },
-                          onDragOver: (e: React.DragEvent) => {
-                            e.preventDefault();
-                            e.dataTransfer.dropEffect = "move";
-                            if (overIndex !== index) setOverIndex(index);
-                          },
-                          onDrop: (e: React.DragEvent) => {
-                            e.preventDefault();
-                            if (dragIndex !== null) moveColumn(dragIndex, index);
-                            suppressClickRef.current = true;
-                            setDragIndex(null);
-                            setOverIndex(null);
-                          },
-                          onDragEnd: () => {
-                            suppressClickRef.current = true;
-                            setDragIndex(null);
-                            setOverIndex(null);
-                          },
-                          // pointerdown dragstart'tan önce gelir: normal
-                          // tıklamada bayrak temizlenir, sürüklemede dragend
-                          // onu tekrar kaldırır.
-                          onPointerDown: () => {
-                            suppressClickRef.current = false;
-                          },
-                        }
-                      : {})}
+                    {...(reorderable ? headerProps(index) : {})}
                     title={reorderable ? `${c}\n${t("dm.col.reorderHint")}` : c}
                     className={cn(
                       "px-3.5 py-2.5 text-[0.71875rem] font-bold tracking-[0.01em] whitespace-nowrap select-none",
@@ -366,10 +248,9 @@ export function EntityRowsTable<T extends Record<string, unknown>>({
                       active ? "text-foreground" : "text-muted-foreground"
                     )}
                     style={
-                      // Sürüklerken kolonun nereye gideceği, sıralama çizgisinden acil.
-                      isDropTarget
+                      side
                         ? {
-                            boxShadow: `inset ${dragIndex! < index ? "-2px" : "2px"} 0 0 0 ${accent.solid}`,
+                            boxShadow: `inset ${side === "after" ? "-2px" : "2px"} 0 0 0 ${accent.solid}`,
                           }
                         : active
                           ? { boxShadow: `inset 0 -2px 0 0 ${accent.solid}` }
@@ -426,8 +307,6 @@ export function EntityRowsTable<T extends Record<string, unknown>>({
                     return (
                       <td
                         key={c}
-                        // Uzun değer SARAR, kırpılmaz: proje adının ayırt edici
-                        // kısmı çoğu zaman sonundadır. Tavan 420px, iki satır.
                         className={cn(
                           "max-w-[26.25rem] whitespace-normal [overflow-wrap:anywhere] px-3.5 py-2.5",
                           isNumericField(c, numberSet) && "text-right"
@@ -448,7 +327,7 @@ export function EntityRowsTable<T extends Record<string, unknown>>({
           </tbody>
         </table>
       </div>
-      {/* Sağda görünmeyen kolon kaldıkça kenar solar; sona gelince kalkar. */}
+      { }
       <div
         aria-hidden
         className={cn(
@@ -460,13 +339,7 @@ export function EntityRowsTable<T extends Record<string, unknown>>({
   );
 }
 
-/* ─────────── Sorting helper ─────────── */
 
-/**
- * Apply a SortState to a row array. Pure — returns a new sorted array,
- * doesn't mutate input. ISO date strings, numbers, and free strings sort
- * naturally; nulls go to the end regardless of direction.
- */
 export function sortRows<T extends Record<string, unknown>>(
   rows: T[],
   sort: SortState | null | undefined

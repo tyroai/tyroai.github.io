@@ -15,20 +15,8 @@ import { draftReplyWithAssistant } from "./mailAssist"
 import { OPTS_FULL_STAMP } from "./mailFormat"
 import { ReaderBody } from "./ReaderBody"
 
-/**
- * Postanın kartı — çentiğin/header'ın posta panelinde üstüne gelince açılan okuma bölmesi;
- * Anasayfa'nın önizlemesi de aynısını çizer. Gövde Keşfet'in okuyucusuyla AYNI yoldan
- * (`useMailReader`): postanın kendi HTML'i beyaz kâğıtta, gömülü görseller çözülmüş.
- * Gövde gelene kadar Graph'ın 255 karakterlik özeti kartı işe yarar tutar.
- *
- * Sağ üst düğme postayı GENİŞ okuyucuda açar (`onExpand`, Keşfet'in genişlet düğmesi gibi);
- * Outlook yolu altta, tek yerde. `onExpand` yoksa düğme çizilmez: büyük okuyucu panel
- * kapansa da ayakta kalan bir kökte yaşamalı (bkz. `MailReaderDialog`).
- * `footer`: çağıranın kendi eylemi (ör. Keşfet bildirimi → "Keşfet'te aç").
- */
 export function MailDetailCard({ m, photo, footer, onExpand }) {
   const { t, locale } = useLocale()
-  // Kart yalnız açıkken mount olur: gövde ancak o an istenir.
   const { body, html, waiting, failed } = useMailReader(m.id, Boolean(m.id))
 
   const toLine = m.to?.length
@@ -114,8 +102,8 @@ export function MailDetailCard({ m, photo, footer, onExpand }) {
         </div>
       </div>
 
-      {/* Gövde ekranın payından boy alır; kart sığmazsa yalnız o daralır, başlık ve düğmeler
-          hep görünür. Tablo kâğıdın İÇİNDE kayar, sayfa taşmaz. */}
+      {
+}
       <ReaderBody
         post={m}
         body={body}

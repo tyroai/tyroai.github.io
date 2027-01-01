@@ -1,41 +1,22 @@
 import { applyDefinitions } from "./definitionsState";
 
-/**
- * Tanım tablolarının şeması ve satır biçimi (Dataverse tyro ortamı, `TyroTrade` çözümü). Sabit Giderler'in
- * kapsamı — şirketler, maliyet merkezleri, gider hesapları, fiş istisnaları — kodda değil burada:
- * paket girişsiz indirilebildiği için kurum yapısı pakete yazılmaz. Tablolar
- * `scripts/definitions/setup_tables.py` ile kurulur, `seed.py` ile doldurulur.
- *
- * `Definitions` şekli `tests/fixtures/trade-definitions.json` ile birebir aynıdır: tablodan okunan
- * içerik dosyayla karşılaştırılabilsin, testler de aynı dosyayla çalışsın.
- */
 
 export interface CompanyDef {
-  /** Dataverse satır kimliği (düzenleme/silme); anlık görüntüde yok. */
   id?: string;
   code: string;
   inReport: boolean;
-  /** İştirakin satırlarının yazılacağı merkez; boşsa satırın kendi merkezi. */
   defaultCostCenter: string;
-  /**
-   * Yalnız tyroEnergy'nin şirketi: raporlanan merkezle girilmiş her fişi (HQ - SHARED COSTS dahil)
-   * tyroEnergy'de, Trade'de hiç görünmez (`sectionOf`). Merkez uydurulmaz; satır kendi merkeziyle gelir.
-   */
   energy: boolean;
+  netTransfers: boolean;
   sort: number;
 }
 
 export interface CostCenterDef {
   id?: string;
-  /** ERP'deki ham ad (sorgu ve yetki bu adla). */
   raw: string;
-  /** Ekrandaki ad; birden çok ham ad aynı satırda birleşebilir. */
   canonical: string;
-  /** Üst grup (ör. TRADING CO); boşsa grupsuz. */
   parent: string;
-  /** Bu tarihten (YYYY-AA-GG) sonraki satırlar sayılmaz; boşsa emekli değil. */
   retiredFrom: string;
-  /** tyroEnergy bölümünün Sabit Giderler'inde görünür (o ekran YALNIZ bunları gösterir). */
   energy: boolean;
   sort: number;
 }
@@ -60,6 +41,7 @@ export interface VoucherRuleDef {
   voucher: string;
   category: string;
   costCenter: string;
+  account: string;
   sort: number;
 }
 
@@ -82,7 +64,7 @@ export const DEFINITION_SETS = {
   companies: {
     set: "tyro_tradecompanies",
     idColumn: "tyro_tradecompanyid",
-    select: "tyro_tradecompanyid,tyro_name,tyro_inreport,tyro_defaultcostcenter,tyro_energysection,tyro_sortorder",
+    select: "tyro_tradecompanyid,tyro_name,tyro_inreport,tyro_defaultcostcenter,tyro_energysection,tyro_nettransfers,tyro_sortorder",
   },
   costCenters: {
     set: "tyro_tradecostcenters",
@@ -97,11 +79,10 @@ export const DEFINITION_SETS = {
   voucherRules: {
     set: "tyro_tradevoucherrules",
     idColumn: "tyro_tradevoucherruleid",
-    select: "tyro_tradevoucherruleid,tyro_ruletype,tyro_company,tyro_voucher,tyro_category,tyro_costcenter,tyro_sortorder",
+    select: "tyro_tradevoucherruleid,tyro_ruletype,tyro_company,tyro_voucher,tyro_category,tyro_costcenter,tyro_mainaccount,tyro_sortorder",
   },
 } as const;
 
-/** Tablonun sorgu yolu: sıra `tyro_sortorder`la, kodda listelendiği sırada. */
 export function definitionPath(key: keyof typeof DEFINITION_SETS): string {
   const { set, select } = DEFINITION_SETS[key];
   return `/${set}?$select=${select}&$orderby=tyro_sortorder asc`;
@@ -111,10 +92,8 @@ type Row = Record<string, unknown>;
 
 const text = (v: unknown): string => (typeof v === "string" ? v.trim() : "");
 const num = (v: unknown): number => (typeof v === "number" ? v : Number(v ?? 0));
-/** Kimlik yalnız satırda varsa yazılır: anlık görüntüyle karşılaştırma kimliksiz yapılır. */
 const idOf = (r: Row, col: string): { id?: string } => (typeof r[col] === "string" ? { id: r[col] as string } : {});
 
-/** Dört tablonun ham satırlarından `Definitions`. Tanınmayan seçenek değeri satırı düşürmez, hata verir. */
 export function parseDefinitions(rows: Record<keyof Definitions, Row[]>): Definitions {
   return {
     companies: rows.companies.map((r) => ({
@@ -123,6 +102,7 @@ export function parseDefinitions(rows: Record<keyof Definitions, Row[]>): Defini
       inReport: r.tyro_inreport === true,
       defaultCostCenter: text(r.tyro_defaultcostcenter),
       energy: r.tyro_energysection === true,
+      netTransfers: r.tyro_nettransfers === true,
       sort: num(r.tyro_sortorder),
     })),
     costCenters: rows.costCenters.map((r) => ({
@@ -156,16 +136,13 @@ export function parseDefinitions(rows: Record<keyof Definitions, Row[]>): Defini
         voucher: text(r.tyro_voucher),
         category: text(r.tyro_category),
         costCenter: text(r.tyro_costcenter),
+        account: text(r.tyro_mainaccount),
         sort: num(r.tyro_sortorder),
       };
     }),
   };
 }
 
-/**
- * Hesaba girmeden önceki sağlık kontrolü. Boş bir şirket ya da hesap listesi sorguyu "hepsi" ya da
- * "hiçbiri"ne çevirirdi; okunamayan tablo boş rapor değil HATA olmalı ("soramadık ≠ veri yok").
- */
 export function definitionProblems(d: Definitions): string[] {
   const out: string[] = [];
   if (!d.companies.some((c) => c.inReport)) out.push("no report companies");
@@ -180,6 +157,8 @@ export function definitionProblems(d: Definitions): string[] {
   for (const r of d.voucherRules) {
     if (!r.voucher) out.push(`voucher rule without voucher (${r.type})`);
     if (r.type === "exclude" && !r.category) out.push(`exclude rule ${r.voucher}: category missing`);
+    if (r.type === "exclude" && r.voucher.trim() === "*" && !r.account?.trim()) out.push(`exclude rule *: account missing`);
+    if (r.type !== "exclude" && r.voucher.trim() === "*") out.push(`${r.type} rule: * is only for exclude`);
     if (r.type === "include" && !r.costCenter) out.push(`include rule ${r.voucher}: cost center missing`);
   }
   if (raws.size !== d.costCenters.length) out.push("duplicate cost center names");
@@ -188,7 +167,6 @@ export function definitionProblems(d: Definitions): string[] {
 
 type Rows = Record<keyof Definitions, Record<string, unknown>[]>;
 
-/** Dört tablonun ham satırları; `fetchPath` tarayıcıda `dvApi`, sunucuda uygulama belirteciyle. */
 export async function fetchDefinitionRows(
   fetchPath: (path: string) => Promise<unknown>,
 ): Promise<Rows> {
@@ -203,7 +181,6 @@ export async function fetchDefinitionRows(
   return out;
 }
 
-/** Doğrular ve kapları doldurur. Sorun varsa HİÇBİR kap değişmez, hata fırlar. */
 export function applyCheckedDefinitions(d: Definitions): void {
   const problems = definitionProblems(d);
   if (problems.length) throw new Error(`definitions invalid: ${problems.join("; ")}`);

@@ -5,13 +5,6 @@ import type { Project } from "@/freight/lib/dataverse/entities";
 
 type Row = Record<string, unknown>;
 
-/**
- * Projeler (`/data`) sayfasının segment kapsamı — Sefer Takibi ile aynı kural
- * (`scopeProjectsBySegment`). İki şey döner:
- *   projects  izinli proje kümesi; süzgeç seçenekleri ve alt sekmeler bundan türer
- *   byScope   Excel çıktısının satırlarını aynı kapsamla süzer (tam liste çıktıdan sızmasın)
- * Kapsamsız kullanıcıda ikisi de girdiyi aynı referansla döndürür.
- */
 export function useInspectorSegmentScope(all: Project[], projectRows: Row[], subProjectRows: Row[]) {
   const access = useAccess();
   const projects = React.useMemo(

@@ -1,21 +1,7 @@
 import { FIELD_LABELS_EN } from "@/freight/lib/dataverse/fieldLabelsEn";
 
-/**
- * Logical-name → human Turkish label mapping for Dataverse columns.
- *
- * Source: D365 F&O form metadata extracted from the "Record info" export
- * (the screen the user actually sees in F&O). Mapped here so the Veri
- * Yönetimi inspector reads like the production app instead of like a raw
- * database schema. Falls back to the raw `mserp_*` system name when a
- * field isn't in the map — useful when new fields surface during smoke
- * tests, the cell tooltip still shows the system name.
- *
- * Keys are stored in lowercase Dataverse logical-name form (`mserp_<f>`).
- * Add new entities here as their D365 record-info exports come in.
- */
 
 export const FIELD_LABELS: Record<string, string> = {
-  /* ─────────── mserp_tryaiprojectshiprelationentities (Gemi Planı) ─────────── */
   mserp_arrivaldate: "DP-ETA Tahmini Varış Tarihi",
   mserp_assignmentid: "Fixture ID",
   mserp_bookingdate: "Booking date",
@@ -75,7 +61,6 @@ export const FIELD_LABELS: Record<string, string> = {
   mserp_tryestimatedtimeofdeparture: "ETD (D/P) Tahmini Kalkış Tarihi",
   mserp_tryexpenseprojecttype: "İşlem Yönü",
   mserp_trylinenum: "Satır Numarası",
-  // Alt-proje (mserp_trysubprojectentities) alanları
   mserp_subprojectid: "Alt Proje No",
   mserp_subprojectdetailsid: "Alt Proje Satırı No",
   mserp_segmentid: "Segment",
@@ -102,7 +87,6 @@ export const FIELD_LABELS: Record<string, string> = {
   mserp_voyageouttype: "Charter Out Type",
   mserp_voyagestatus: "Gemi Durumu",
 
-  /* ─────────── mserp_etgtryprojecttableentities (Projeler) ─────────── */
   mserp_projid: "Proje No",
   mserp_projname: "Proje Adı",
   mserp_projgroupid: "Proje Grubu",
@@ -119,14 +103,10 @@ export const FIELD_LABELS: Record<string, string> = {
   mserp_vendaccount: "Satıcı Hesabı",
   mserp_vendaccountdescription: "Satıcı Açıklaması",
 
-  /* ─────────── mserp_tryaiprojectlineentities (Proje Satırları) ─────────── */
   mserp_linenum: "Satır No",
   mserp_itemid: "Madde Kodu",
   mserp_qty: "Miktar",
   mserp_unitid: "Birim",
-  // System names are swapped in F&O (`unitprice` is the SALES price,
-  // `salesprice` is the PURCHASE/buying price). The labels here flip
-  // them back to the operationally correct semantics shown in the UI.
   mserp_unitprice: "Satış Birim Fiyatı",
   mserp_salesprice: "Alım Birim Fiyatı",
   mserp_priceunit: "Fiyat Birimi",
@@ -138,18 +118,6 @@ export const FIELD_LABELS: Record<string, string> = {
   mserp_startdate: "Başlangıç Tarihi",
   mserp_enddate: "Bitiş Tarihi",
 
-  /* ─────────── mserp_tryaiotherexpenseentities (Tahmini Gider) ───────────
-   * Switched April 2026 from the legacy ProjectLine variant. Project FK is
-   * `mserp_etgtryprojid` (NOT `mserp_tryplanprojectid`). F&O labels:
-   *   mserp_etgtryprojid     → "Proje No"
-   *   mserp_tryexpensetype   → "Yan masraf türü" (numeric code; FormattedValue
-   *                             carries friendly category like "Operasyonel giderler")
-   *   mserp_expamountusdd    → "Tahmini Birim Fiyat USD"
-   * Legacy fields (kept so cached rows from old entity still render readably):
-   *   mserp_refexpenseid     → "Referans masraf no"
-   *   mserp_tryplanprojectid → "Proje No"
-   *   mserp_totalexpectedamount → "Tahmini Toplam Tutar USD"
-   */
   mserp_tryplanprojectid: "Proje No",
   mserp_refexpenseid: "Referans masraf no",
   mserp_tryexpensetype: "Yan masraf türü",
@@ -159,7 +127,6 @@ export const FIELD_LABELS: Record<string, string> = {
   mserp_totalexpectedamount: "Tahmini Toplam Tutar USD",
   mserp_description: "Açıklama",
 
-  /* ─────────── mserp_tryaisaleslineentities (Satış Satırları — duplicates) ─────────── */
   mserp_etgtryprojid: "Proje No",
   mserp_etgtraderid: "Trader",
   mserp_etgmaintraderid: "Ana Trader",
@@ -177,28 +144,15 @@ export const FIELD_LABELS: Record<string, string> = {
   mserp_invoicedate: "Fatura Tarihi",
   mserp_dlvdate: "Teslim Tarihi",
 
-  /* ─────────── mserp_tryaiprojectbudgetlineentities (Bütçe) ─────────── */
   mserp_segment: "Segment",
   mserp_year: "Dönem",
   mserp_projectexpenseid: "Bütçe Tipi",
   mserp_amount: "Tutar",
 
-  /* ─────────── mserp_tryaiexpenselineentities (Gerçekleşen Gider) ───────────
-   * The two-step chain (frt-dist filter → expense-line authoritative)
-   * surfaces these 4 columns in the Veri Yönetimi tab.
-   */
   mserp_expensenum: "Masraf No",
   mserp_expenseid: "Masraf Kalemi",
   mserp_amountcur: "Tutar",
-  // mserp_description already mapped above (line ~143) → "Açıklama".
 
-  /* ─────────── mserp_tryaivendinvoicetransentities (Gerçekleşen Satınalma) ───
-   * Vendor invoice transactions joined to the parent purchase table
-   * via flattened `mserp_purchtable_*` columns. Most fields here are
-   * already labelled in the project / sales sections above (they
-   * share names — itemid, name, qty, invoicedate, lineamount,
-   * currencycode); the entries below cover the purchase-only fields.
-   */
   mserp_purchtable_etgtryprojid: "Proje No",
   mserp_purchid: "Satınalma No",
   mserp_purchtable_etgtraderid: "Trader",
@@ -207,10 +161,6 @@ export const FIELD_LABELS: Record<string, string> = {
   mserp_purchprice: "Birim Alış Fiyatı",
 };
 
-/**
- * Alanın ekrandaki adı. Türkçe dışındaki dillerde İngilizce sözlüğe, o da
- * yoksa Türkçeye düşer; ikisinde de yoksa sistem adı kalır.
- */
 export function getFieldLabel(fieldName: string, locale: string = "tr"): string {
   if (locale !== "tr") {
     const en = FIELD_LABELS_EN[fieldName];

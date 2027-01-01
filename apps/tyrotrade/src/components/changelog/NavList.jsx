@@ -5,13 +5,6 @@ import { isRtl, rovingIndex } from "./layoutKit"
 
 const GROUP_LABEL = "text-[0.6875rem] font-medium uppercase tracking-[0.08em] text-muted-foreground"
 
-/**
- * Sol panel menüsü: seçili satır = marka mürekkebi + ince sol çubuk + soluk zemin. İki kip:
- * - `jump`: sayfa içi bölümlere iner; gerçek bağlantı (`#id`, `aria-current="location"`), tıklamayı
- *   `onSelect` yönetir (sayfa kendi kaydırıcısını kaydırır, tarayıcının çapa kaydırması değil).
- * - `filter`: tek seçimli süzgeç; düğme (`aria-pressed`).
- * `current` boş/`null` ise hiçbir şey seçili değil. Oklar odağı satırlar arasında taşır.
- */
 export function NavList({ label, groups, current, onSelect, mode = "jump", className }) {
   const { locale } = useLocale()
   const refs = useRef([])

@@ -1,7 +1,5 @@
 import { HugeiconsIcon } from "@hugeicons/react"
 
-/** Panellerin durum satırı (izin yok · hata · boş · oturum yok) — posta, takvim ve
- *  dosyalar aynı kalıbı kullanır. */
 export function PanelStateMessage({ icon, title, body, action, onAction }) {
   return (
     <div className="px-6 py-8 text-center">

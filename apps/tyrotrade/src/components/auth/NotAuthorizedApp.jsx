@@ -8,33 +8,6 @@ import { useAccess } from "@/hooks/useAccess"
 import { useSignOut } from "@/hooks/useSignOut"
 import { useLocale } from "@/hooks/useLocale"
 
-/**
- * Uygulama kapısı — yetki listesinde OLMAYAN kullanıcının gördüğü tek ekran.
- *
- * `NoAccess`'ten (tek sayfa kapalı) farkı kapsam: burada uygulamanın tamamı
- * kapalı, o yüzden kabuk da yok — sidebar ve header çizilmiyor, çünkü
- * ikisi de içeriden bir şey vaat ediyor. Giriş ekranıyla aynı düzende, tek
- * kart.
- *
- * ── KİLİTLENMEYİ ÖNLEYEN İKİ ŞEY ───────────────────────────────────────
- *
- * **1. Adres YAZILI.** Yetki UPN üzerinden eşleşiyor ve kaynak dokümanda
- * yedi kişinin adresi hatalıydı (bkz. `docs/features/yetkiler.md`). Bu ekranı gören
- * biri "yetkim yok" değil, muhtemelen "adresim yanlış yazılmış" durumunda.
- * Adresi kendisi okuyup iletebilmeli; yoksa BT ile arasında birkaç tur
- * telefon var.
- *
- * **2. ÇIKIŞ düğmesi.** Bu ekran kullanıcının tarayıcısında kalıcıdır:
- * MSAL oturumu duruyor, yenilemek aynı yere düşürür. Çıkış olmadan kişi
- * kendi tarayıcısında hapis kalır ve ikinci bir hesapla (asıl iş hesabıyla)
- * deneyemez. `useSignOut` `markSignedOut()`'u redirect'ten önce çağırıyor,
- * yoksa /login'deki sessiz SSO onu anında geri içeri alır ve döngü kapanır.
- *
- * Kırmızı/destructive kullanılmıyor: kullanıcı bir hata yapmadı.
- *
- * `failed`: yetki tablosu SORULAMADI (ağ, oturum, TYRO ortamında rol yok). "Yetkin yok" demek
- * yanlış olurdu; ekran ne olduğunu söyler, ham hatayı kapalı blokta gösterir ve tekrar denetir.
- */
 export function NotAuthorizedApp({ failed = false, error = null, onRetry }) {
   const { t } = useLocale()
   const profile = useAccess()
@@ -63,9 +36,8 @@ export function NotAuthorizedApp({ failed = false, error = null, onRetry }) {
           {t(failed ? "access.app.failedBody" : "access.app.body")}
         </p>
 
-        {/* Mono + break-all: adres harf harf okunacak. Eksik ya da fazla bir
-            harf (dokümandaki `cenk.sayi` gibi) düz yazıda gözden kaçıyor ve
-            bu ekranın en olası sebebi tam olarak o. */}
+        {
+}
         <div className="mt-4 rounded-lg bg-foreground/[0.04] px-3 py-2.5">
           <p className="text-[0.6875rem] uppercase tracking-wide text-muted-foreground">
             {t("access.my.session")}

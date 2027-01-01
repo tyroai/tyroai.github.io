@@ -1,11 +1,6 @@
 import { cn } from "@/lib/utils";
 import { useLocale } from "@/hooks/useLocale";
 
-/**
- * Satırlar yoldayken içeriğin yerini tutan iskelet: üç satır, kolon
- * düzenine benzer çubuklar. Ortada tek "Yükleniyor" yazısı, veri gelince
- * sayfayı zıplatıyordu.
- */
 export function SkeletonRows({ fill, className }: { fill?: boolean; className?: string }) {
   const { t } = useLocale();
   const widths = [["70%", "90%", "55%", "40%"], ["85%", "60%", "75%", "40%"], ["60%", "80%", "65%", "40%"]];

@@ -33,14 +33,6 @@ interface ProjectDetailPanelProps {
   isMobile: boolean;
 }
 
-/**
- * Projeler sayfasının alt paneli: seçili projenin başlığı, alt veri
- * kümeleri ve tabloları.
- *
- * Üç durum birbirinden ayrı söylenir (bkz. "soramadık ≠ veri yok"): proje
- * seçilmedi ("—" ve yönlendirme), satırlar yolda (bekleme işareti ve
- * iskelet), satır yok (sayaç 0 ve boş durum metni).
- */
 export function ProjectDetailPanel({
   selectedProject,
   tab,
@@ -101,10 +93,6 @@ export function ProjectDetailPanel({
   );
 }
 
-/**
- * Seçili projenin kimliği: numara, durum, ad, Sefer Takibi bağlantısı ve
- * seçimi kaldırma. Eskiden tek ipucu küçük gri bir "Filtre: PRJ…" satırıydı.
- */
 function DetailHeader({ project, onClear }: { project: Row | null; onClear: () => void }) {
   const { t } = useLocale();
   const accent = useBrandAccent();
@@ -147,7 +135,6 @@ function DetailHeader({ project, onClear }: { project: Row | null; onClear: () =
   );
 }
 
-/** Seçim yokken boş alan yerine sonraki adım: satır seç ya da ↑ ↓ ile gez. */
 function SelectHint() {
   const { t } = useLocale();
   const kbd = "inline-grid h-5 min-w-5 place-items-center rounded-md bg-foreground/[0.06] px-1 text-[0.6875rem] font-semibold text-foreground/70";
@@ -162,10 +149,6 @@ function SelectHint() {
   );
 }
 
-/**
- * Telefonda detay panelinin başındaki geri çubuğu: ana liste gizli olduğu
- * için hangi kaydın açık olduğunu ve listeye dönüşü söyleyen tek yer.
- */
 function MobileBackBar({ label, onBack }: { label: string; onBack: () => void }) {
   const { t, locale } = useLocale();
   return (

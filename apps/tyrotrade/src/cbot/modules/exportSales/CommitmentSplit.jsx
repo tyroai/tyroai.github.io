@@ -3,10 +3,6 @@ import { useLocale } from "@/hooks/useLocale"
 import { fmtVol } from "./format"
 import { isNum, myLabel } from "./numeric"
 
-/**
- * Satılan hacmin ne kadarı sevk edildi: birikmiş ihracat + açık satış = toplam taahhüt (MT).
- * Parçalardan biri eksikse ya da negatifse çizilmez; eksik değer 0 sayılmaz.
- */
 export function CommitmentSplit({ snapshot }) {
   const { t } = useLocale()
   const now = (id) => snapshot.metrics.find((m) => m.id === id)?.now

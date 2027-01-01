@@ -4,11 +4,6 @@ import { useLocale } from "@/hooks/useLocale"
 
 const SHOW_RECIPIENTS = 3
 
-/**
- * "Kime: Ömer Gümüş; Ayşe Demir; +12 kişi" — Outlook'un satırı. Kalabalık
- * listede (bütün şirkete giden duyuru) ilk üç ad, gerisi tek dokunuşla açılır.
- * Gizli alıcıyla (BCC) gelen postada liste boş: satır HİÇ çizilmez.
- */
 export function Recipients({ label, list }) {
   const { t } = useLocale()
   const [all, setAll] = useState(false)
@@ -18,7 +13,7 @@ export function Recipients({ label, list }) {
   return (
     <p className="mt-0.5 text-[0.75rem] leading-relaxed text-muted-foreground">
       <span className="font-medium text-foreground/70">{label}:</span>{" "}
-      {/* Her ad kendi kişi kartını açar (Outlook'un "Kime" satırı gibi). */}
+      { }
       {shown.map((r, i) => (
         <span key={`${r.address}-${i}`}>
           <PersonPopover person={r}>

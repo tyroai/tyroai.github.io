@@ -7,7 +7,6 @@ import { useLocale } from "@/hooks/useLocale"
 const QUIET =
   "inline-flex h-10 items-center justify-center gap-2 rounded-xl px-4 text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 [@media(pointer:coarse)]:h-11"
 
-/** Sonuçların sonunda sessiz satır: aranan cümle genel asistana sorulur (sohbet rıhtımında). */
 export function AskTyroRow({ query, onAsk }) {
   const { t } = useLocale()
   return (
@@ -32,7 +31,6 @@ export function AskTyroRow({ query, onAsk }) {
   )
 }
 
-/** Sonuç yok: tek cümle + sonraki adımlar (temizle · TYRO'ya sor); destek bölümü hemen altta. */
 export function NoResults({ onClear, onAsk }) {
   const { t } = useLocale()
   return (

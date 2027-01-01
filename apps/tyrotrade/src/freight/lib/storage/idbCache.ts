@@ -1,23 +1,6 @@
-/**
- * Minimal promise-based IndexedDB key/value store for entity caches.
- *
- * One object store ("entities"), keyed by the bare entitySet string (e.g.
- * "mserp_etgtryprojecttableentities" or a synthetic key like
- * "freightPriceRows"). No dependencies.
- *
- * Why IndexedDB: localStorage caps at ~5 MB (far less, and flakier, on iOS
- * Safari) and our entity caches total ~3.5–6 MB — so localStorage writes
- * silently fail on mobile, leaving the UI empty. IndexedDB quotas are orders
- * of magnitude larger and uniform across mobile/desktop. `entityCache.ts`
- * keeps an in-memory mirror as the SYNC source of truth and persists here
- * asynchronously, so existing synchronous readers are unaffected.
- */
 
 const DB_NAME = "tyrotrade-freight-cache";
 const STORE = "entities";
-// Sürüm yükselince ayna bir kez boşaltılır: kayıtların alan adları değiştiğinde (canlı pakette
-// Dataverse adları takma ada çevrilir, `scripts/aliasPlugin.mjs`) eski satırlar okunmasın.
-// Ayna otomatik yenilemeyle yeniden dolar.
 const VERSION = 3;
 
 let dbPromise: Promise<IDBDatabase> | null = null;
@@ -41,7 +24,6 @@ function openDb(): Promise<IDBDatabase> {
   return dbPromise;
 }
 
-/** Load every entry as a `{ key: value }` map. */
 export async function idbGetAll(): Promise<Record<string, unknown>> {
   const db = await openDb();
   return new Promise<Record<string, unknown>>((resolve, reject) => {

@@ -11,45 +11,23 @@ import type { IconBadgeTone } from "@/freight/components/details/AccentIconBadge
 type Tone = "default" | "strong" | "subtle";
 
 export interface BentoTileSpan {
-  /** Tailwind col-span className fragment, e.g. `col-span-12 md:col-span-6 lg:col-span-3` */
   span?: string;
-  /** Tailwind row-span className fragment, e.g. `row-span-2` */
   rowSpan?: string;
 }
 
 export interface BentoTileProps extends BentoTileSpan {
-  /** Section eyebrow / heading shown at top */
   title?: string;
-  /** Optional secondary line under title */
   subtitle?: string;
-  /** HugeIcon glyph — passed straight to <HugeiconsIcon icon={...}> */
   icon?: IconSvgElement;
-  /** Optional fixed-color override for the icon pill. When omitted, the
-   *  badge follows the live sidebar theme via `useBrandAccent`. */
   iconTone?: IconBadgeTone;
-  /** Glass density for this tile */
   tone?: Tone;
-  /** Override hover behavior — when false, no lift/scale */
   interactive?: boolean;
-  /** Click handler */
-  /**
-   * Kartın tamamına verilen tıklama — bir FARE KOLAYLIĞIdır, semantik
-   * değil. Bunu geçen her çağıran, aynı işi yapan ODAKLANABİLİR bir
-   * denetim de çizmek ZORUNDA (`headerAction` içindeki gerçek düğme gibi):
-   * karta `role="button"` verilemez, çünkü ARIA'da button rolü "children
-   * presentational" taşır ve başlık, altyazı, efsane erişilebilirlik
-   * ağacından düşerdi.
-   */
   onClick?: (e: React.MouseEvent) => void;
-  /** Optional right-aligned header slot (e.g. a "Yenile" button) — sits
-   *  where the icon used to, now that the icon leads on the left. */
   headerAction?: React.ReactNode;
   className?: string;
   children?: React.ReactNode;
 }
 
-/** Stagger child variants — used by BentoGrid parent. Exported so individual
- *  tiles can be dropped into other motion contexts. */
 export const tileVariants: Variants = {
   hidden: { opacity: 0, y: 8 },
   show: {
@@ -59,17 +37,6 @@ export const tileVariants: Variants = {
   },
 };
 
-/**
- * BentoTile — premium liquid-glass dashboard tile.
- *
- * Composes:
- * - `GlassPanel` for the frosted surface
- * - framer-motion `motion.div` wrapper for stagger / hover lift
- * - HugeIcon header (no background square — stroke-only, accent-tinted)
- *
- * Children render inside a relative content area below the header.
- * Use `span` and `rowSpan` to control bento placement.
- */
 export function BentoTile({
   span,
   rowSpan,
@@ -86,29 +53,12 @@ export function BentoTile({
 }: BentoTileProps) {
   const accent = useBrandAccent();
   const reduceMotion = useReducedMotion();
-  // Default pill = live sidebar accent (theme-reactive). Tiles can override
-  // with a semantic tone (TONE_PL, TONE_EXPENSE, etc.) when the icon
-  // colour itself carries domain meaning.
   const effectiveTone: IconBadgeTone = iconTone ?? {
     gradient: accent.gradient,
     ring: accent.ring,
     solid: accent.solid,
   };
 
-  /**
-   * ⚠️ PORTALLI ÇOCUKLAR REACT AĞACINDA KABARIR. Radix Sheet/Dialog
-   * gövdesi DOM'da bu düğümün dışında yaşar ama olayları buraya
-   * ulaştırır: koruma olmadan AÇIK bir panelin içindeki her tıklama
-   * kartın eylemini yeniden tetikler (paneli kapatan overlay tıklaması
-   * dahil — panel kapanır kapanmaz yeniden açılırdı).
-   *
-   * Sonra `closest()`: iç denetimler (düğme, bağlantı, giriş) kendi işini
-   * yapar, kartınkini değil. Bu bildirimsel kaçış, her çağıranın tek tek
-   * `stopPropagation` yazmasından iyidir.
-   *
-   * Son olarak metin seçimi: rakam sürükleyerek kopyalayan kullanıcının
-   * bırakma anı bir tıklama sayılmamalı.
-   */
   const { locale } = useLocale();
 
   const handleClick = (e: React.MouseEvent) => {
@@ -145,7 +95,6 @@ export function BentoTile({
         )}
         style={
           {
-            // CSS var so the hover inset ring tracks theme accent live
             "--bento-ring": accent.ringStrong,
           } as React.CSSProperties
         }
@@ -154,10 +103,6 @@ export function BentoTile({
           {(title || icon || headerAction) && (
             <header className="flex items-center gap-2.5 min-w-0">
               {icon && (
-                // Leading stroke icon (left of the title) — mirrors the
-                // "Ödeme Bekleyen Gemiler" card. Semantic tone reads
-                // through the stroke; no pill so the headline numbers
-                // still lead.
                 <HugeiconsIcon
                   icon={icon}
                   size={18}
@@ -168,9 +113,6 @@ export function BentoTile({
               )}
               <div className="min-w-0 flex-1">
                 {title && (
-                  // Full-strength ink gives KPI tile titles a deliberate
-                  // weight that lifts them off the glass surface without
-                  // competing with the headline numbers below.
                   <div lang={locale} className="text-[0.6875rem] font-bold uppercase tracking-[0.12em] text-foreground truncate">
                     {title}
                   </div>

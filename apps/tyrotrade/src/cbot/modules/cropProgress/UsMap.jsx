@@ -2,15 +2,13 @@ import { useId, useMemo } from "react"
 import { useTheme } from "@/hooks/useTheme"
 import { labelInk, MISSING_FILL, MISSING_FILL_DARK, rampFill } from "./color"
 import { stateRow } from "./cropData"
+import { MapCallout } from "./MapCallout"
 import { MapLegend } from "./MapLegend"
 import geo from "./usStates.json"
 
-/**
- * ABD eyalet haritası (Census 1:20m, EPSG:5070; yol sadeleştirilmiş). Dolgu sabit 0–100% rampı;
- * raporda olmayan ya da değeri eksik eyalet gri. `data-png`: ExportPngButton bu SVG'yi logolu çizer.
- * Boyut ve yazı rengi kaptan (`ChartBox` + `cropProgress.css`) gelir. `caption`: gösterge başlığı.
- */
-export function UsMap({ table, fmt, active, onActive, label, caption }) {
+const BOX = geo.viewBox.split(" ").map(Number)
+
+export function UsMap({ table, fmt, active, onActive, label, caption, condition }) {
   const gradientId = `cp${useId().replace(/:/g, "")}`
   const rows = useMemo(() => new Map(table.states.map(stateRow).map((r) => [r.name, r])), [table])
   const activeState = geo.states.find((s) => s.name === active)
@@ -47,7 +45,13 @@ export function UsMap({ table, fmt, active, onActive, label, caption }) {
       ) : null}
       {geo.states.map((s) => {
         const row = rows.get(s.name)
-        if (!row) return null
+        if (!row) {
+          return (
+            <text key={s.id} x={s.x} y={s.y} dy="0.35em" textAnchor="middle" fontSize={10} fill={labelInk(missing)} fillOpacity={0.6} pointerEvents="none">
+              {s.id}
+            </text>
+          )
+        }
         return (
           <text key={s.id} x={s.x} y={s.y} textAnchor="middle" fill={labelInk(fillOf(row.value))} pointerEvents="none">
             <tspan x={s.x} dy="-0.15em" fontSize={10} fontWeight={600}>
@@ -59,6 +63,9 @@ export function UsMap({ table, fmt, active, onActive, label, caption }) {
           </text>
         )
       })}
+      {activeState && rows.get(activeState.name) ? (
+        <MapCallout state={activeState} row={rows.get(activeState.name)} fmt={fmt} condition={condition} box={BOX} />
+      ) : null}
       <MapLegend id={gradientId} x={40} y={566} fmt={fmt} noData={noData} missing={missing} caption={caption} />
     </svg>
   )

@@ -5,19 +5,6 @@ import { Button } from "@/components/ui/button"
 import { useLocale } from "@/hooks/useLocale"
 import { reportError } from "@/lib/errorReport"
 
-/**
- * Beklenmeyen render hatalarının son savunma hattı.
- *
- * Bugüne kadar tek boundary haritadaydı: başka herhangi bir sayfadaki render
- * hatası TÜM uygulamayı beyaz ekrana götürüyor ve hiçbir yere raporlanmıyordu.
- * Bu bileşen iki AYRI yerde mount edilir — sayfalar ve sohbet — ki biri
- * çökerse diğeri yaşasın: sohbet motorundaki bir hata sefer tablosunu
- * indirmemeli, tersi de.
- *
- * "Tekrar dene" boundary'yi sıfırlar (geçici durum hatalarında yeter),
- * "Sayfayı yenile" tam yeniden yükler. Hata her iki durumda da
- * `reportError`'a gider — beyaz ekran artık en azından sessiz değil.
- */
 export class AppErrorBoundary extends Component {
   constructor(props) {
     super(props)
@@ -44,12 +31,6 @@ export class AppErrorBoundary extends Component {
   }
 }
 
-/**
- * Ayrı bir fonksiyon bileşeni: sınıf bileşeni hook kullanamıyor ve metinler
- * kullanıcının seçili dilinden gelmeli. LocaleProvider'ın kendisi çökerse bu
- * da çöker — o durumda yakalayan üst boundary yoktur ve beyaz ekran kalır;
- * kabul edilmiş sınır (sağlayıcılar uygulamanın iskeleti).
- */
 function BoundaryFallback({ onRetry }) {
   const { t } = useLocale()
   return (

@@ -20,10 +20,6 @@ import type { Project } from "@/freight/lib/dataverse/entities";
 import { DetailLine, ExpandableRow, PLStat, SheetSection } from "./budgetSales/SheetParts";
 import { identOf, subForRealizedLine, useBudgetSales } from "./budgetSales/useBudgetSales";
 
-/**
- * Gerçekleşen K&Z dökümü: satış · alım · gider, tahmini ve gerçekleşen yan yana, satır satır.
- * Sefer Takibi'ndeki Gerçekleşen K&Z kartı ve tyroEnergy sefer dosyası (Para sekmesi) açar.
- */
 export function BudgetSalesSheet({
   project,
   open,
@@ -34,7 +30,6 @@ export function BudgetSalesSheet({
   onOpenChange: (open: boolean) => void;
 }) {
   const { t } = useLocale();
-  // Satırların sağ tık menüsü (TYRO'ya sor · kopyala · fatura görseli); menü portala çizilir.
   const rowMenu = useDetailRowMenu();
   const {
     lineCurrency,
@@ -63,16 +58,12 @@ export function BudgetSalesSheet({
     iconTone,
   } = useBudgetSales(project);
 
-  // Kartın DIŞINDA durur; portal olayı kartın onClick'ine kabarmasın diye stopPropagation.
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent
         side="right"
         onClick={(e) => e.stopPropagation()}
         {...askLayerGuardProps}
-        /* Kardeşinden GENİŞ (460 → 560): bu panel üç bölüm × iki taraf
-           taşıyor ve satırlar "kalem adı + adet + tutar" üçlüsünü aynı
-           satırda okutuyor. 460'ta ad ile tutar birbirine giriyordu. */
         className="w-full sm:w-[35rem] sm:max-w-[35rem] p-0 flex flex-col gap-0"
       >
         <OverlayHostProvider>
@@ -90,9 +81,8 @@ export function BudgetSalesSheet({
                 </SheetDescription>
               </div>
             </div>
-            {/* ÖZET ŞERİT — "sonuç ne" sorusu üç bölümü okumadan cevaplansın.
-                Kardeş panelin (`ExpenseComparisonSheet`) aynı deseni: renk
-                kodlu sol çizgi, kaş etiket, tam rakam. */}
+            {
+}
             <div className="grid grid-cols-3 gap-2 pt-4">
               <PLStat
                 label={t("proj.budget.estimatedPL")}
@@ -123,7 +113,7 @@ export function BudgetSalesSheet({
           </SheetHeader>
           <ScrollArea className="flex-1 min-h-0">
             <div className="px-5 py-4 space-y-4 pb-8">
-                {/* ─── Satış ─── */}
+                { }
                 <SheetSection title={t("proj.budget.sectionSales")} color="var(--pl-pos)">
                 <ExpandableRow
                   label={t("proj.budget.estimatedSales")}
@@ -168,9 +158,6 @@ export function BudgetSalesSheet({
                           context: `${t("proj.budget.realizedSales")} — ${l.label}${l.orderNo ? ` · ${l.orderNo}` : ""}`,
                           value: formatCurrency(l.totalUsd, "USD"),
                           voucher: l.invoiceNo || l.orderNo || undefined,
-                          // Numara `invoiceNo || orderNo` sırasıyla seçiliyor;
-                          // tür de AYNI sıraya uymak zorunda, yoksa istem bir
-                          // fatura numarasına "sipariş" derdi.
                           kind: l.invoiceNo ? "salesInvoice" : "salesOrder",
                           project: project.projectNo || undefined,
                         })
@@ -179,7 +166,7 @@ export function BudgetSalesSheet({
                   ))}
                 </ExpandableRow>
 
-                {/* ─── Alım ─── */}
+                { }
                 </SheetSection>
 
                 <SheetSection title={t("proj.budget.sectionPurchase")} color="var(--pl-neutral)">
@@ -234,7 +221,7 @@ export function BudgetSalesSheet({
                   ))}
                 </ExpandableRow>
 
-                {/* ─── Gider ─── */}
+                { }
                 </SheetSection>
 
                 <SheetSection title={t("proj.budget.sectionExpense")} color="var(--pl-neg)">
@@ -248,9 +235,6 @@ export function BudgetSalesSheet({
                   faded={tahminiGiderUsd === 0}
                 >
                   {tahminiExpenseLines.map((l, i) => {
-                    // Üstte AD, altta kod — gerçekleşen gider satırlarındaki
-                    // düzenin aynısı. Ad bulunamazsa üstte kod kalır ve alt
-                    // satırda tekrarlanmaz.
                     const rawCode = (l.code ?? "").trim();
                     const own = (l.name ?? "").trim();
                     const looked = expenseLabel(expenseCompany, rawCode);
@@ -276,9 +260,6 @@ export function BudgetSalesSheet({
                   label={t("proj.budget.realizedExpense")}
                   count={gerceklesenExpenseLines.length}
                   countLabel={t("proj.budget.expenseRecordUnit")}
-                  // Net-credit (reflections > costs) flips the sign
-                  // colour so the header reads "+$X" green instead
-                  // of "−$-X" garbled.
                   value={`${isGiderNetCredit ? "+" : "−"}${formatCurrency(Math.abs(gerceklesenGiderUsd), "USD")}`}
                   sign={isGiderNetCredit ? "positive" : "negative"}
                   disabled={gerceklesenExpenseLines.length === 0}
@@ -289,9 +270,6 @@ export function BudgetSalesSheet({
                     <DetailLine
                       key={i}
                       code={l.label}
-                      /* KİMLİK: masraf fişi numarası. Masraf KODU alt satırda
-                         kalıyor — ikisi farklı şeyler ve fiş numarası fatura
-                         görselini isteyen taraf. */
                       ident={l.expensenum ? `${t("proj.budget.expenseNoLabel")}: ${l.expensenum}` : undefined}
                       sub={
                         [
@@ -310,10 +288,6 @@ export function BudgetSalesSheet({
                           project: project.projectNo || undefined,
                         })
                       }
-                      // Reflection rows (Customer-side, negative
-                      // totalUsd) display as "+$X" green to telegraph
-                      // that they REDUCE the expense burden. Real
-                      // costs (Vendor-side, positive) stay "−$X" red.
                       total={`${l.isReflection ? "+" : "−"}${formatCurrency(Math.abs(l.totalUsd), "USD")}`}
                       sign={l.isReflection ? "positive" : "negative"}
                     />

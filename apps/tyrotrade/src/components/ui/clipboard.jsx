@@ -7,7 +7,6 @@ import { cn } from '@/lib/utils';
 const FRONT_BOARD_PATH =
   'M17.0235 3.03358L16.0689 2.77924C13.369 2.05986 12.019 1.70018 10.9555 2.31074C9.89196 2.9213 9.53023 4.26367 8.80678 6.94841L7.78366 10.7452C7.0602 13.4299 6.69848 14.7723 7.3125 15.8298C7.92652 16.8874 9.27651 17.247 11.9765 17.9664L12.9311 18.2208C15.631 18.9401 16.981 19.2998 18.0445 18.6893C19.108 18.0787 19.4698 16.7363 20.1932 14.0516L21.2163 10.2548C21.9398 7.57005 22.3015 6.22768 21.6875 5.17016C21.0735 4.11264 19.7235 3.75295 17.0235 3.03358Z';
 
-// The front clipboard merges over the rear board, pauses, then duplicates.
 const frontBoardVariants = {
   normal: {
     x: 0,
@@ -34,7 +33,6 @@ const generatedGeometryVariants = {
   animate: { visibility: 'visible', transition: { duration: 0 } },
 };
 
-/** Animated Clipboard icon with imperative hover controls. */
 const ClipboardIcon = forwardRef(({ onMouseEnter, onMouseLeave, className, size = 28, ...props }, ref) => {
   const occlusionMaskId = useId();
   const controls = useAnimation();

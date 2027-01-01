@@ -14,17 +14,12 @@ const LABEL = {
   tentativelyAccept: "myspace.invite.tentative",
   decline: "myspace.invite.decline",
 }
-// Simge durum renginde, yazı nötr: renk yalnız anlam taşıyan yerde.
 const TONE = {
   accept: "text-emerald-600 dark:text-emerald-400",
   tentativelyAccept: "text-amber-600 dark:text-amber-400",
   decline: "text-red-600 dark:text-red-400",
 }
 
-/**
- * Yanıt bekleyen davetin düğmeleri — durum satırının altında tek sıra, eşit genişlikte: Kabul et ·
- * Belki · Reddet. `pending`: o an giden yanıt (dönen simge, hepsi kapalı); `onAnswer(action)`.
- */
 export function EventRsvp({ pending, onAnswer }) {
   const { t } = useLocale()
   return (
@@ -57,10 +52,6 @@ export function EventRsvp({ pending, onAnswer }) {
   )
 }
 
-/**
- * Kartın "Yanıtınız" satırı: durum yazısı, yanıtsız davette Outlook bağlantısı ve (kendi takvimimdeki,
- * bitmemiş davette) Kabul et · Belki · Reddet. Başkasının takvimindeki etkinlik buradan yanıtlanamaz.
- */
 export function EventResponseRow({ event, needsAnswer, responseText, busy, onAnswer }) {
   const { t } = useLocale()
   const [now] = useState(() => Date.now())

@@ -19,7 +19,6 @@ const MAIL_REAR_EDGE =
 const MAIL_ENTRY_LINE =
   'M5.2 7.4C8.7 9.1 15.3 9.1 18.8 7.4';
 
-// The flap turns edge-on, opens fully, then softly overshoots the closed position.
 const flapVariants = {
   normal: { d: MAIL_CLOSED },
   animate: {

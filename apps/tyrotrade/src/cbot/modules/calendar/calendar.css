@@ -7,6 +7,8 @@
   display: contents;
   --cal-span: color-mix(in oklab, var(--hue) 46%, transparent);
   --cal-core: color-mix(in oklab, var(--hue) 72%, var(--foreground));
+  /* Ülke takvimi: yetişme nötr gri; ekim ve hasat tonu WorldCard'ın satır içi stilinden (alan renkleri). */
+  --cal-mid: color-mix(in oklab, var(--foreground) 20%, transparent);
 }
 
 /* Gantt: dar kapta yatay kayar; yazı boyu t-* sınıflarından, burada yalnız renk. Kayacak yer kalan kenarda
@@ -33,6 +35,25 @@
 .cbot-cal-bar { fill: var(--cal-span); }
 .cbot-cal-bar[data-part="core"] { fill: var(--cal-core); }
 
+/* Ülke takvimi aşamaları: ekim · yetişme · hasat (FAS "Plant · Mid-Season · Harvest"). */
+.cbot-cal-phase[data-phase="plant"] { fill: var(--cal-plant); }
+.cbot-cal-phase[data-phase="mid"] { fill: var(--cal-mid); }
+.cbot-cal-phase[data-phase="harvest"] { fill: var(--cal-harvest); }
+.cbot-cal-season { fill: var(--l-2); }
+
+/* Sayı sütunu sağa yaslı (pay, kalan gün). */
+.cbot-root .cbot-cal-num { text-align: right; }
+
+/* Üretim haritası bilgisi: ince ayraçla tablodan ayrılır; bağlantılar dışarı açılır. */
+.cbot-cal-map { display: grid; gap: var(--s1); padding-top: var(--s3); border-top: 1px solid var(--c-sep); }
+.cbot-cal-links { display: flex; flex-wrap: wrap; gap: var(--s4); }
+.cbot-cal-link {
+  display: inline-flex; align-items: center; gap: var(--s1); width: fit-content;
+  color: var(--l-1); font-size: 0.8125rem; text-decoration: underline; text-underline-offset: 0.2em;
+  text-decoration-color: var(--c-sep-strong);
+}
+.cbot-cal-link:hover { text-decoration-color: currentColor; }
+
 /* Bugün: ön plan rengi, kesikli çizgi; renk tek başına taşımaz, "Bugün" yazısı yanında. */
 .cbot-cal-today { stroke: var(--foreground); stroke-width: 1.25; stroke-dasharray: 3 3; }
 .cbot-cal-today-label { fill: var(--l-1); font-weight: 650; }
@@ -49,3 +70,5 @@
 .cbot-root .cbot-cal-search input::placeholder { color: var(--l-3); }
 .cbot-root .cbot-cal-search input:hover { background: var(--c-fill-1); }
 .cbot-root .cbot-cal-search input:focus-visible { border-radius: var(--r-ctl); }
+/* Gerçekleşen ilerleme ayrı kaynak: tipik takvimin notundan sonra, sakin tek satır. */
+.cbot-cal-actual { margin: 0; color: var(--l-2); }

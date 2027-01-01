@@ -1,26 +1,51 @@
 import { useEffect, useState, useSyncExternalStore } from "react"
 
-/**
- * CBOT verisi: yayın hattının (GitHub Actions) yazdığı statik JSON dosyaları.
- *
- * Tarayıcı USDA/CFTC'ye HİÇ gitmez, yalnız kendi sitesindeki `cbot-data/*.json`'u okur; veriyi
- * günde bir kez gece işi tazeler ve siteyi yeniden yayınlar. `no-cache` ETag ile sorar: değişmediyse
- * 304 (gövde inmez), değiştiyse yenisi gelir. Açık duran sekme gece yayınından habersiz kalır;
- * başlıktaki "Verileri yenile" `refreshCbotData` ile bellekteki dosyaları yeniden okutur.
- */
 const BASE = `${import.meta.env.BASE_URL}cbot-data/`
 const inflight = new Map()
-// Okunmak istenen her dosya (hata verenler dahil): yenileme bunları yeniden dener.
 const known = new Set()
 const listeners = new Set()
 let epoch = 0
 let refreshing = null
+const live = new Map()
+let published = null
+
+async function overlayLive() {
+  if (!live.size) return
+  const manifest = published ?? (await loadCbotFile("manifest").catch(() => null))
+  if (!manifest) return
+  const sources = { ...manifest.sources }
+  for (const [id, item] of [...live]) {
+    const period = manifest.sources?.[id]?.period
+    if (period && item.entry.period && period >= item.entry.period) {
+      live.delete(id)
+      continue
+    }
+    sources[id] = item.entry
+    for (const [file, json] of Object.entries(item.files)) {
+      known.add(file)
+      inflight.set(file, Promise.resolve(json))
+    }
+  }
+  inflight.set("manifest", Promise.resolve({ ...manifest, sources }))
+}
+
+export async function applyLiveData(items) {
+  for (const [id, item] of Object.entries(items ?? {})) live.set(id, item)
+  await overlayLive()
+  epoch += 1
+  listeners.forEach((notify) => notify())
+}
 
 function fetchFile(file) {
-  return fetch(`${BASE}${file}.json`, { cache: "no-cache" }).then((res) => {
-    if (!res.ok) throw new Error(`cbot-data ${file}: ${res.status}`)
-    return res.json()
-  })
+  return fetch(`${BASE}${file}.json`, { cache: "no-cache" })
+    .then((res) => {
+      if (!res.ok) throw new Error(`cbot-data ${file}: ${res.status}`)
+      return res.json()
+    })
+    .then((json) => {
+      if (file === "manifest") published = json
+      return json
+    })
 }
 
 export function loadCbotFile(file) {
@@ -35,22 +60,16 @@ export function loadCbotFile(file) {
   return inflight.get(file)
 }
 
-/** Yenileme bitince çağrılır; açık sayfalar kancalarıyla yeniden okur. */
 export function subscribeCbotRefresh(notify) {
   listeners.add(notify)
   return () => listeners.delete(notify)
 }
 
-/**
- * Bilinen tüm dosyaları (ve manifesti) ağdan yeniden okur. Yalnız başarılı olanlar değişir: okunamayan
- * dosyanın eski verisi ekranda kalır (boş ekran yerine eski veri; hata `failed`ta döner). Aynı anda gelen
- * çağrılar tek istekte birleşir.
- */
 export function refreshCbotData() {
   if (!refreshing) {
     const files = [...new Set(["manifest", ...known])]
     refreshing = Promise.allSettled(files.map((file) => fetchFile(file)))
-      .then((results) => {
+      .then(async (results) => {
         const failed = []
         results.forEach((result, i) => {
           if (result.status === "fulfilled") {
@@ -60,6 +79,7 @@ export function refreshCbotData() {
             failed.push(files[i])
           }
         })
+        await overlayLive()
         epoch += 1
         listeners.forEach((notify) => notify())
         return { failed }
@@ -73,10 +93,8 @@ export function refreshCbotData() {
 
 const getEpoch = () => epoch
 
-/** `{ status: "loading" | "ready" | "error", data }` — hata ile boş sonuç ayrı durumlardır. */
 export function useCbotData(file) {
   const [state, setState] = useState({ file, status: "loading", data: null })
-  // Yenileme bitince sayı artar: dosyalar yeniden istenir, ekrandaki veri "yükleniyor"a düşmeden değişir.
   const refreshed = useSyncExternalStore(subscribeCbotRefresh, getEpoch)
   useEffect(() => {
     let alive = true
@@ -87,6 +105,5 @@ export function useCbotData(file) {
       alive = false
     }
   }, [file, refreshed])
-  // Dosya değişince eski dosyanın verisi yeni başlıkla görünmesin.
   return state.file === file ? state : { file, status: "loading", data: null }
 }

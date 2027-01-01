@@ -1,19 +1,10 @@
 import * as React from "react";
 
 export interface ScrollEdges {
-  /** Dikeyde kaydırılmış mı (yapışkan başlığın gölgesi bununla çıkar). */
   scrolledY: boolean;
-  /** Sağda henüz görünmeyen kolon var mı (sağ kenar solması). */
   moreRight: boolean;
 }
 
-/**
- * Kaydırılan bir kabın kenar durumunu izler.
- *
- * Başlık altı ayraç her zaman çizili olunca içerik altından geçmediği hâlde
- * görünüyordu; gölge ancak içerik gerçekten altından kayarken anlam taşır.
- * Durum yalnız DEĞİŞTİĞİNDE yazılır: her kaydırma olayında yeniden çizim yok.
- */
 export function useScrollEdges<T extends HTMLElement>(
   deps: React.DependencyList = [],
 ): [React.RefObject<T | null>, ScrollEdges] {
@@ -40,8 +31,6 @@ export function useScrollEdges<T extends HTMLElement>(
       el.removeEventListener("scroll", measure);
       ro.disconnect();
     };
-    // Çağıran tablo içeriği değişince (satır/kolon) yeniden ölçtürür.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, deps);
 
   return [ref, edges];

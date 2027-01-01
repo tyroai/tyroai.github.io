@@ -1,33 +1,12 @@
-/**
- * Gemi planı NOTU ile FATURA arasındaki kurallar — demuraj sekmesinin
- * (`useVesselDemurrage`) tahmini tutarı.
- *
- * ⚠️ **DETENTION AYNI TARİFİN KOPYASINI TAŞIYOR** (`useVesselDetention`:
- * `SIDES`, `dropBilledNotes`, `firstLocalDate`, `inWindow`). İkisi ayrışmamalı:
- * aynı not iki sekmede iki farklı kuralla sayılırdı. Detention kancası bu
- * dosyaya bağlanınca kopya silinir.
- */
 
-/** Not ile faturayı "aynı tutar" saymanın toleransı (USD). */
 export const MATCH_TOLERANCE_USD = 1;
 
 export interface NoteItem {
   usd: number;
-  /** Dönem süzgecinin temeli (YYYY-MM-DD) — not için liman, fatura için fiş tarihi. */
   date: string | null;
   billed: boolean;
 }
 
-/**
- * Notun ait olduğu LİMAN tarafı ve o tarafın tarih zinciri. İlk dolu alan
- * kazanır.
- *
- * ⚠️ **NOTUN DÖNEMİ LİMAN TARİHİNDEN GELİR.** Notun faturası yok, yani
- * fişteki gibi bir tarih de yok; en yakın karşılık, tutarın doğduğu
- * limandaki olayın tarihi. Tahliye tarafı tahliye bitişi → varış, yükleme
- * tarafı yükleme bitişi → konşimento tarihi. Faturalı kısım FİŞİN tarihine
- * düşer.
- */
 export const NOTE_SIDES = [
   {
     field: "mserp_trydemurragereasondesc",
@@ -39,12 +18,6 @@ export const NOTE_SIDES = [
   },
 ] as const;
 
-/**
- * Faturası kesilmiş notları düşürür. Önce tek tek: not, aynı projenin henüz
- * eşleşmemiş BİR faturasına eşitse ikisi eşleşir. Sonra toplam: kalan notun
- * tutarı kalan faturaların TOPLAMINA eşitse (parça parça faturalanmış) o da
- * düşer. İkisi de ±1 USD.
- */
 export function dropBilledNotes(
   notes: NoteItem[],
   billed: { usd: number }[],
@@ -74,12 +47,6 @@ export function dropBilledNotes(
   });
 }
 
-/**
- * İlk dolu tarih alanını YEREL takvim gününe çevirir. D365 tarihleri UTC
- * olarak yerel gece yarısının üç saat gerisinde duruyor
- * (`2026-09-14T21:00:00Z` = 15 Eylül); ISO dizesinin ilk on karakterini
- * almak günü bir GERİ kaydırırdı.
- */
 export function firstLocalDate(
   s: Record<string, unknown>,
   fields: readonly string[]
@@ -97,10 +64,6 @@ export function firstLocalDate(
   return null;
 }
 
-/**
- * Tarihi olmayan kalem YALNIZ "tüm zamanlar"da görünür: hangi döneme ait
- * olduğunu bilmediğimiz bir tutarı bir döneme yazmak o dönemi yanlış yapardı.
- */
 export function inWindow(
   date: string | null,
   from: string | null,

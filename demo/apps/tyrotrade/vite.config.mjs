@@ -1,7 +1,7 @@
 import { existsSync, readdirSync, rmSync } from "node:fs"
-import { join } from "node:path"
+import { join, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
-import { appConfig } from "../viteApp.mjs"
+import { appConfig, SHARED } from "../viteApp.mjs"
 
 const at = (rel) => fileURLToPath(new URL(`../../../${rel}`, import.meta.url))
 
@@ -9,11 +9,14 @@ const at = (rel) => fileURLToPath(new URL(`../../../${rel}`, import.meta.url))
 // PWA kısayol görselleri de demoda kullanılmıyor.
 const TEAM_KEEP = new Set(["deniz-arslan.jpg", "elif-kaya.jpg"])
 function prunePublic() {
+  let out
   return {
     name: "tyrotrade-prune-public",
     apply: "build",
+    configResolved(c) {
+      out = resolve(c.root, c.build.outDir)
+    },
     closeBundle() {
-      const out = at("dist/tyrotrade")
       const team = join(out, "images/team")
       if (existsSync(team)) for (const f of readdirSync(team)) if (!TEAM_KEEP.has(f)) rmSync(join(team, f))
       for (const f of readdirSync(out)) if (/^shortcut-.*\.png$/.test(f)) rmSync(join(out, f))
@@ -29,6 +32,9 @@ export default {
   resolve: {
     alias: [
       { find: /^@\//, replacement: `${at("apps/tyrotrade/src")}/` },
+      // Ortak kit (yazı tipi eşlemesi dahil) ve onunla yazılan anasayfa
+      { find: /^@tyro\/trade-home\//, replacement: `${at("demo/apps/tyrotrade/home")}/` },
+      ...SHARED,
       { find: /^@azure\/msal-browser\/redirect-bridge$/, replacement: at("demo/shims/msal-redirect-bridge.js") },
       { find: /^@azure\/msal-browser$/, replacement: at("demo/shims/msal-browser.js") },
       { find: /^@azure\/msal-react$/, replacement: at("demo/apps/tyrotrade/shims/msal-react.jsx") },

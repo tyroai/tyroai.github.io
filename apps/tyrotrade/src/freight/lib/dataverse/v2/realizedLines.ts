@@ -1,18 +1,3 @@
-/**
- * Gerçekleşen gider entity'si (TRYAIProjRealizedExpenseEntity) → eski
- * zenginleştirilmiş gider satırları ve proje × masraf kodu toplamları.
- *
- * Satırın projeye BAĞI artık ERP'den geliyor: dağıtılan satırın kendisi
- * (aynı fişin dağıtılmamış kardeş satırı artık sızmıyor) ya da satırın kendi
- * proje boyutu; satırın sahibi başka bir gerçek projeyse IsOwner = 0 ve
- * sorguya hiç girmiyor. Birden çok projeye dağıtılan satırda tutar ERP'nin
- * miktar oranıyla bölünüyor (ProjAmountCur); eski zincir tutarın tamamını her
- * projeye yazıyordu.
- *
- * Değişmeyen kurallar `actualExpenseRollup.ts`ten okunur: hariç kodlar ve
- * fişler, taslak fiş, hesap tipi işareti (müşteri yansıtması eksi), iade
- * işareti çevirir, döviz `exchratesecond` ile USD'ye.
- */
 import type { DataverseClient } from "../client"
 import { getDataverseClient } from "../index"
 import {
@@ -42,15 +27,11 @@ export function fetchRealizedRows(
   return byProjects(client, V2.realizedExpense, projids, extraFilter ? `${owner} and (${extraFilter})` : owner)
 }
 
-/** Gerçekleşen satırlar; projeye bağlanmamış faturası olan tahakkuk faturasıyla
- *  (`accrualInvoices.ts`). İki sorgu paralel. */
 async function fetchRealizedWithInvoices(client: DataverseClient, projids: string[]) {
   const [res, invoices] = await Promise.all([fetchRealizedRows(client, projids), fetchAccrualInvoices(client, projids)])
   return swapAccrualInvoices(res.value, invoices)
 }
 
-/** Satırın USD tutarını ve işaretini eski kurallarla üretir; kuraldan düşen
- *  satır için `null`. */
 export function enrichRealized(r: Record<string, unknown>): Record<string, unknown> | null {
   const expensenum = str(r, "mserp_expensenum")
   const code = str(r, "mserp_expenseid")
@@ -86,7 +67,6 @@ export function enrichRealized(r: Record<string, unknown>): Record<string, unkno
   }
 }
 
-/** Bir projenin gerçekleşen gider satırları (Sefer Takibi detayı). */
 export async function fetchProjectRealizedRowsV2(projectNo: string): Promise<Record<string, unknown>[]> {
   const rows = await fetchRealizedWithInvoices(getDataverseClient(), [projectNo])
   const out: Record<string, unknown>[] = []
@@ -97,8 +77,6 @@ export async function fetchProjectRealizedRowsV2(projectNo: string): Promise<Rec
   return dropBilledAccruals(out)
 }
 
-/** Kancanın tek isteği: önce yeni entity, düşerse eski zincir (kendi
- *  önbelleğini kendisi yazar). */
 export function projectRealizedRows(
   projectNo: string,
   legacy: (projectNo: string) => Promise<Record<string, unknown>[]>,
@@ -115,7 +93,6 @@ export function projectRealizedRows(
   )
 }
 
-/** Proje × masraf kodu toplamı (E.M Bakış gider raporu). */
 export async function fetchActualExpenseRollupV2(
   client: DataverseClient,
   projids: string[],

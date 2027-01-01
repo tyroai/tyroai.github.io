@@ -4,27 +4,14 @@ import { dvFetch, dvViaApi } from "./dvTransport"
 
 const API_BASE = `${DATAVERSE_URL}/api/data/v9.2`
 
-/**
- * Hatanın KULLANICIYA ne dediğini ayıran kod (freight'teki
- * `dataverseErrorKind` ile aynı fikir, burada hatanın kendisine yazılı).
- *
- *   session-expired  çözüm KULLANICIDA: çıkış yap, tekrar gir
- *   forbidden        çözüm YÖNETİCİDE: Dataverse yetkisi
- *   (kodsuz)         ağ/bilinmeyen — liste son bilinen hâlinde kalır
- */
 export const DV_SESSION_EXPIRED = "session-expired"
 export const DV_FORBIDDEN = "forbidden"
-// tyroAI'nin katalogu; tyroTrade yalnız okur, sahibi tyroAI.
 const TABLE = "tyro_launcherapps"
 
-// tyro_type seçenek değerleri (tyroAI katalogu)
 export const TYPE_AGENT = 100000000
 export const TYPE_AI_APP = 100000001
 export const TYPE_BUSINESS_APP = 100000002
 
-// Dataverse record ids are GUIDs. Client-generated fallback ids (makeId) and the
-// static seed ids are NOT — using one as an OData key (PATCH/DELETE) returns 400.
-// Used to decide create-vs-update and to skip remote calls on local-only rows.
 export function isGuid(value) {
   return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
     String(value ?? ""),
@@ -41,23 +28,11 @@ async function getToken() {
     })
     return result.accessToken
   } catch (err) {
-    // Silent renewal failed (refresh token expired or Dataverse consent missing).
-    // We deliberately do NOT auto-trigger an interactive redirect from a background
-    // data call — that would yank the whole page to AAD without user action. Surface
-    // a clear error so ConfigProvider falls back to cached/seed and CRUD shows a real
-    // failure; reconnecting requires an explicit sign-out / sign-in.
     if (err instanceof InteractionRequiredAuthError) {
       const wrapped = new Error(
         "Dataverse session expired — sign out and sign in again to reconnect.",
         { cause: err },
       )
-      // ⚠️ MESAJ TEŞHİSTİR, ARAYÜZ METNİ DEĞİL. Bu cümle bir dönem ekranda
-      // OLDUĞU GİBİ basılıyordu: İngilizce, dört dilde de aynı, ve bir
-      // "yetkiniz kısıtlı — yöneticinize sorun" manşetinin altında soluk
-      // gri. Kullanıcı ne olduğunu da ne yapacağını da okuyamıyordu, oysa
-      // çözüm tamamen KENDİ elinde (çıkış → giriş). Kod arayüzün doğru
-      // cümleyi ve doğru DÜĞMEYİ seçmesi için var; mesaj yalnız "teknik
-      // ayrıntı" bloğunda kalır.
       wrapped.code = DV_SESSION_EXPIRED
       throw wrapped
     }
@@ -65,7 +40,6 @@ async function getToken() {
   }
 }
 
-/** Ham yanıt (dosya kolonu, `$batch`): kimlik ve hata kodları `api` ile aynı, gövde çağıranın. */
 async function raw(path, init = {}) {
   const token = dvViaApi() ? "" : await getToken()
   const res = await dvFetch(`${API_BASE}${path}`, {
@@ -82,9 +56,6 @@ async function raw(path, init = {}) {
   if (!res.ok) {
     const text = await res.text().catch(() => "")
     const err = new Error(`Dataverse ${res.status}: ${text || res.statusText}`)
-    // 401 burada da oturum sorunudur: belirteç alınabildi ama Dataverse
-    // kabul etmedi (iptal, parola değişimi, kaldırılan onay). Çaresi yine
-    // çıkış-giriş, yani kullanıcının kendi elinde.
     if (res.status === 401) err.code = DV_SESSION_EXPIRED
     else if (res.status === 403) err.code = DV_FORBIDDEN
     throw err
@@ -98,7 +69,6 @@ async function api(path, init = {}) {
   return res.json()
 }
 
-// ---- row ↔ UI item mapping ----
 
 function rowToAgent(r) {
   return {
@@ -124,7 +94,6 @@ function rowToApp(r) {
   }
 }
 
-// ---- public API ----
 
 export async function fetchAllItems() {
   const select = [
@@ -151,23 +120,10 @@ export async function fetchAllItems() {
   }
 }
 
-/**
- * Dataverse'e (tyro) genel istek — yetki tablosu (`src/access/securityClient.ts`) aynı belirteç ve
- * hata kodlarıyla konuşsun diye. Belirteç sessiz alınır; oturum düşmüşse `DV_SESSION_EXPIRED`.
- */
 export const dvApi = api
 
-/** Dataverse'e ham istek — dosya kolonu indirme/yükleme (`$value`, `application/octet-stream`). */
 export const dvRaw = raw
 
-/**
- * Dataverse'e toplu yazma (`$batch`). Her parça TEK changeset'tir, yani parça içinde ya hepsi
- * yazılır ya hiçbiri; Dataverse changeset başına 1000 işlem kabul ediyor. Bir changeset düşerse
- * yanıt yine 200 döner ve hata parçanın içindedir — o yüzden durum satırları tek tek okunur.
- *
- * @param {{ method: "POST" | "PATCH" | "DELETE", path: string, body?: object }[]} requests
- * @param {(done: number) => void} [onProgress]
- */
 export async function dvBatch(requests, onProgress) {
   const PART = 1000
   const CRLF = "\r\n"

@@ -48,7 +48,7 @@ export const seedAiApps = [
   },
   {
     id: "tyrotrade",
-    name: "tyroTrade",
+    name: "tyro Trade",
     description: "Vessel ve trade operasyonları",
     url: "#",
     iconName: "CargoShipIcon",

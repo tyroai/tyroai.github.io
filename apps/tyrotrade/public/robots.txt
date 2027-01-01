@@ -1,4 +1,4 @@
-# tyroTrade — şirket içi iş uygulaması, halka açık bir domainde barınıyor.
+# tyro Trade — şirket içi iş uygulaması, halka açık bir domainde barınıyor.
 # Arama motorlarının taramasına gerek yok: her sayfa Entra girişinin
 # arkasında ve indekslenecek genel bir içerik yok.
 #

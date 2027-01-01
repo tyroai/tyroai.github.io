@@ -2,7 +2,6 @@ import { Segmented } from "@/cbot/ui"
 import { PRODUCT_GROUPS, PRODUCT_LABEL_KEY } from "@/cbot/products"
 import { useLocale } from "@/hooks/useLocale"
 
-/** Ürün seçici: dört grup; soya seçilince küçük bir ikinci kontrol açılır (soya · küspe · yağ). */
 export function ProductPicker({ value, onChange }) {
   const { t } = useLocale()
   const group = PRODUCT_GROUPS.find((g) => g.members.includes(value)) ?? PRODUCT_GROUPS[0]

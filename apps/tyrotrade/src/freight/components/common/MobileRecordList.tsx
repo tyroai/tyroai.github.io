@@ -8,33 +8,12 @@ import { MobileTotalBar } from "@/freight/components/common/MobileTotalBar";
 import { useLocale } from "@/hooks/useLocale";
 import { cn } from "@/lib/utils";
 
-/**
- * Izgara verisinin MOBİL karşılığı: alt alta kartlar + sayfalama.
- *
- * Neden ızgara değil: bu iki sayfanın tabloları 13 ve 20+ kolon taşıyor,
- * toplam ~2.000px. Telefonda tek çare yatay kaydırma ve o da pratikte
- * kullanılmıyor — kullanıcı ekranın sağında ne olduğunu bilmiyor, dolayısıyla
- * oraya kaydırmıyor. Bilinen çözüm satırı KARTA çevirmek: birkaç önemli alan
- * görünür, gerisi dokununca açılır.
- *
- * Üç karar:
- *
- *  • **Özet en fazla dört alan.** İlki kimlik (fiş no gibi), sonuncusu sayı
- *    (tutar) ve sağa yaslı; aradakiler tek bir kırpılmış ikincil satır. Daha
- *    fazlası kartı yeniden küçük bir tabloya çevirir.
- *  • **SAYFALAMA, sonsuz kaydırma değil.** Liste binlerce satır olabiliyor;
- *    sonsuz kaydırmada kullanıcı nerede olduğunu kaybediyor ve "başa dön"
- *    diye bir yer kalmıyor. Sayfa numarası konumu söyler.
- *  • **Yatay kaydırma YOK.** Hiçbir yerde. Uzun değerler sarar ya da kırpılır;
- *    kart hiçbir zaman ekrandan taşmaz.
- */
 
 export interface MobileField<T> {
   field: string;
   label: string;
   align?: "left" | "right";
   render: (row: T) => React.ReactNode;
-  /** Düz metin — ikincil satırda ve kopyalamada kullanılır. */
   text: (row: T) => string;
 }
 
@@ -53,26 +32,11 @@ export function MobileRecordList<T>({
 }: {
   rows: T[];
   fields: MobileField<T>[];
-  /** Kartın kapalı hâlinde görünecek alan adları, sırayla. */
   summaryFields: string[];
   getKey: (row: T, index: number) => string;
   pageSize?: number;
-  /** Alan satırındaki "…" düğmesi — masaüstündeki sağ tık menüsünün karşılığı. */
   onFieldMenu?: (row: T, field: string, x: number, y: number) => void;
-  /**
-   * Satırın kendi eylemi (masaüstünde satıra tıklamanın yaptığı şey).
-   * Verildiğinde kart GÖVDESİ bunu çağırır ve detaylar sağdaki oktan açılır —
-   * ikisini tek dokunuşa bindirmek, kullanıcının hangisini istediğini
-   * tahmin etmek olurdu.
-   */
   onSelect?: (row: T, index: number) => void;
-  /**
-   * Listenin alt toplamı. Bileşen JENERİKTİR ve "tutar" diye bir alanı
-   * yoktur; toplamı ÇAĞIRAN hesaplar, etiketini de o verir.
-   *
-   * Verilmezse şerit hiç çizilmez — Veri Yönetimi'ndeki tablolar bu
-   * prop'u geçmiyor, orada tek piksel değişmez.
-   */
   total?: { label: string; value: React.ReactNode; tone?: string };
   emptyLabel: string;
 }) {
@@ -81,7 +45,6 @@ export function MobileRecordList<T>({
   const [open, setOpen] = React.useState<Set<string>>(() => new Set());
 
   const pageCount = Math.max(1, Math.ceil(rows.length / pageSize));
-  // Filtre değişip satır sayısı düşünce boş bir sayfada kalınmasın.
   const safePage = Math.min(page, pageCount - 1);
   const start = safePage * pageSize;
   const slice = rows.slice(start, start + pageSize);
@@ -110,8 +73,6 @@ export function MobileRecordList<T>({
     return <p className="px-4 py-10 text-center text-[0.78125rem] text-muted-foreground">{emptyLabel}</p>;
   }
 
-  /* Sayfalama şeridi — toplam bandının İÇİNDE ya da tek başına
-     çizilir; markup tek yerde durur. */
   const pagination = (
         <div className="flex shrink-0 items-center justify-between gap-2 border-t border-border/60 bg-background/80 px-3 py-2 backdrop-blur">
           <button
@@ -144,10 +105,8 @@ export function MobileRecordList<T>({
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      {/* İç kaydırma yalnızca kaydırılabilir bir kap içinde anlamlı.
-          Sabit Giderler telefonda SAYFAYI kaydırıyor; liste kendi
-          penceresine hapsolursa kullanıcı 25 kaydı bir satırlık aralıktan
-          kaydırmaya çalışır. `md:` ve üstünde eski davranış aynen. */}
+      {
+}
       <ul className="min-h-0 flex-1 divide-y divide-border/40 overflow-y-auto overscroll-contain max-md:flex-none max-md:overflow-visible">
         {slice.map((row, i) => {
           const key = getKey(row, start + i);
@@ -159,8 +118,6 @@ export function MobileRecordList<T>({
                 <button
                   type="button"
                   onClick={() => (onSelect ? onSelect(row, start + i) : toggle(key))}
-                  // 44px'lik dokunma hedefi: parmakla güvenle basılabilen en
-                  // küçük alan. Kart zaten bundan yüksek.
                   className="flex min-w-0 flex-1 items-start gap-3 py-3 pl-4 pr-2 text-left transition-colors active:bg-accent/60"
                 >
                   <span className="min-w-0 flex-1">
@@ -206,8 +163,8 @@ export function MobileRecordList<T>({
                         <dt className="w-[38%] shrink-0 pt-px text-[0.65625rem] uppercase leading-snug tracking-wider text-muted-foreground">
                           {f.label}
                         </dt>
-                        {/* Değer SARAR, kırpılmaz: açılmış kartın işi zaten
-                            tam değeri göstermek. */}
+                        {
+}
                         <dd className="min-w-0 flex-1 text-[0.75rem] leading-snug text-foreground [overflow-wrap:anywhere]">
                           {f.render(row)}
                         </dd>
@@ -235,10 +192,8 @@ export function MobileRecordList<T>({
         })}
       </ul>
 
-      {/* Alt şerit: toplam varsa sayfalama onun İÇİNE düşer — telefonda
-          iki ayrı sabit şerit alt alta binmesin. Sayfalama YALNIZCA
-          birden fazla sayfa varken çizilir: devre dışı iki ok ve
-          "1–12 / 12" cümlesi bilgi taşımıyor, yalnızca yer kaplıyordu. */}
+      {
+}
       {total ? (
         <MobileTotalBar label={total.label} value={total.value} tone={total.tone}>
           {pageCount > 1 && pagination}

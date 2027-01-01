@@ -1,10 +1,5 @@
-/**
- * Harita renk rampı: 0–100% sabit skala, OKLab'da 6 durak arası geçiş. Skala veriye göre
- * esnemez; böylece haftalar ve ürünler arasında aynı renk aynı yüzdeyi söyler.
- */
 export const RAMP_STOPS = ["#FDE725", "#C7E75A", "#8BCB75", "#4BA56B", "#237A4B", "#0B4F2C"]
 export const MISSING_FILL = "#E5E7EB"
-// Koyu temada açık gri yüzey göz alıyor; aynı nötr gri ailesinin koyusu kullanılır (yeni ton değil).
 export const MISSING_FILL_DARK = "#374151"
 
 const toRgb = (color) =>
@@ -39,7 +34,6 @@ function fromLab([L, a, b]) {
 
 const LABS = RAMP_STOPS.map(toLab)
 
-/** Yüzde (0–100) → `rgb(r,g,b)`. Eksik ya da aralık dışı değer gri (`missing`); sıfıra çevrilmez. */
 export function rampFill(v, missing = MISSING_FILL) {
   if (typeof v !== "number" || !Number.isFinite(v) || v < 0 || v > 100) return missing
   const i = Math.min(4, Math.floor(v / 20))
@@ -48,7 +42,6 @@ export function rampFill(v, missing = MISSING_FILL) {
   return `rgb(${fromLab(mixed).join(",")})`
 }
 
-/** Etiket rengi: dolgu ile siyah/beyaz arasından kontrastı yüksek olan. */
 export function labelInk(fill) {
   const lum = toRgb(fill).map(linear).reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0)
   return (lum + 0.05) / 0.05 >= 1.05 / (lum + 0.05) ? "#000000" : "#FFFFFF"

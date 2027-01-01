@@ -20,24 +20,19 @@ import { usePjsLocale } from "./strings";
 
 const NO_NUMBERS: ReadonlySet<string> = new Set();
 
-/** Künyedeki alanlar: iki satır, dört kolon; ilk kolon başlığın sol kenarına oturur. */
 const FACTS = [
   "mserp_tryprojectsegment",
+  "mserp_tryexpenseprojecttype",
   "mserp_executionperiod",
   "mserp_contractdate",
   "mserp_projgroupid",
   "mserp_maintraderid",
   "mserp_traderid",
+  "mserp_vendaccount",
   "mserp_dlvterm",
   "mserp_currencycode",
 ] as const;
 
-/**
- * Seçili projenin çekmecesi: kimlik, künye, altı veri kümesi. Modal değil: tablo tıklanabilir
- * kalır, başka satıra basınca çekmece o projeye geçer; odak tabloda kaldığı için ↑ ↓ çalışır.
- * Esc ve çarpı kapatır (seçimi kaldırır). Sayaç ve boş durum eski alt panelle aynı kuraldan
- * (`detailTabs`): yolda bekleme işareti, satır yoksa 0.
- */
 export function ProjectSheet({
   project,
   tab,
@@ -67,7 +62,6 @@ export function ProjectSheet({
         showCloseButton={false}
         onInteractOutside={(e) => e.preventDefault()}
         onOpenAutoFocus={(e) => e.preventDefault()}
-        // Kapanınca odak tabloya döner (sayfa gövdesine düşmesin); ↑ ↓ ile gezmeye devam edilir.
         onCloseAutoFocus={(e) => {
           e.preventDefault();
           document.querySelector<HTMLElement>(".pjs-scroll")?.focus();

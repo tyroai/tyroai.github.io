@@ -4,7 +4,6 @@ import { BottomSheet as BottomSheetJs } from "@/components/common/BottomSheet";
 import { useLocale } from "@/hooks/useLocale";
 import type { ContextMenuItem } from "./CellContextMenu";
 
-// BottomSheet JS; TS her prop'u zorunlu sanıyor, kullandığımız kadarını tanımla.
 const BottomSheet = BottomSheetJs as unknown as React.FC<{
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -12,11 +11,6 @@ const BottomSheet = BottomSheetJs as unknown as React.FC<{
   children: React.ReactNode;
 }>;
 
-/**
- * Sağ tık menüsünün telefondaki hâli: alttan açılan işlem listesi (iOS eylem sayfası).
- * Parmağın ucunda yüzen küçük menü dar ekranda satırların üstüne biniyor, yarı saydam
- * zemini arkadaki yazıyla karışıyordu. Burada her satır 48 px, ikonlar tek dilde, zemin opak.
- */
 export function ActionSheetMenu({
   context,
   items,

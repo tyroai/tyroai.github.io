@@ -21,11 +21,6 @@ import { pageText, shareTeamsUrl, shareWhatsAppUrl } from "@/lib/onenote/onenote
 
 const ITEM = "gap-2.5 pointer-coarse:min-h-11"
 
-/**
- * Okuyucunun "Paylaş" menüsü (araç satırında Düzenle'nin ardından, simge + yazılı gri kapsül):
- * E-postayla gönder · Teams'te paylaş · WhatsApp'ta gönder · Bağlantıyı kopyala · Metni kopyala. Bağlantı gerektirenler `webUrl` yoksa
- * yok; metin gerektirenler içerik inmeden kapalı. Kanallar `lib/onenote/onenoteShare`.
- */
 export function OneNoteShare({
   page,
   title,
@@ -52,7 +47,7 @@ export function OneNoteShare({
     <>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          {/* Diğer araç düğmeleriyle aynı gri kapsül: simge + yazı (dar şeritte yalnız simge). */}
+          { }
           <ActionButton
             tone="soft"
             iconOnly={iconOnly}
@@ -65,7 +60,7 @@ export function OneNoteShare({
           </ActionButton>
         </DropdownMenuTrigger>
         <DropdownMenuContent align={align} className="min-w-56">
-          {/* Notun kendisi biçimiyle postanın gövdesine girer (bağlantı değil: alıcının deftere erişimi yok). */}
+          { }
           <DropdownMenuItem disabled={!html} className={ITEM} onSelect={() => setMailOpen(true)}>
             {icon(Mail01Icon)}
             {t("onenote.share.mail")}

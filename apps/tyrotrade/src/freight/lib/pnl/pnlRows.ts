@@ -11,23 +11,12 @@ import type {
   PnlStatementValues,
 } from "@/freight/data/pnlStatements";
 
-/**
- * K&Z verisi ↔ Dataverse satırları. İki yön de burada ve SAF: içe aktarma `toRows` ile yazar,
- * ekran `fromRows` ile okur; gidip gelmenin veriyi değiştirmediği testle çivili.
- *
- * - `tyro_TradePnlMonth`: mali yıl × ay × gerçekleşen/bütçe × segment. Segment boş = ayın konsolidesi;
- *   tür `year` = yılın künyesi (bütçesi var mı, segment grupları). "Yok" (`null`) ile "boş" (`[]`)
- *   ayrımı künyede ve konsolide satırda bayrakla taşınır — ekran ikisini farklı çiziyor.
- * - `tyro_TradePnlStatementLine`: rapor ayı × segment × K&Z satırı, sunum tablosunun altı kolonu.
- */
 
 export const MONTH_SET = "tyro_tradepnlmonths";
 export const LINE_SET = "tyro_tradepnlstatementlines";
 
 export interface PnlData {
-  /** Mali yıl → aylık rakamlar (eski `PNL_EXPORTS`). */
   exports: Record<string, PnlExportYear>;
-  /** Rapor ayı → sunum tablosu (eski `PNL_STATEMENT_ARCHIVE`). */
   archive: Record<string, PnlStatement>;
 }
 
@@ -76,7 +65,6 @@ export const MONTH_COLUMNS: readonly (keyof MonthRow)[] = [
   "tyro_plusd", "tyro_fixcostusd", "tyro_ebitdausd", "tyro_tradebudgetusd", "tyro_netplusd",
 ];
 
-/** Sunum tablosunun altı kolonu, `PnlStatementValues` sırasıyla. */
 const LINE_VALUE_COLUMNS = [
   "tyro_actualmonth", "tyro_budgetmonth", "tyro_actualytd", "tyro_budgetytd", "tyro_budgetnext", "tyro_budgetfy",
 ] as const;
@@ -102,7 +90,6 @@ function monthRow(
   };
 }
 
-/** Veriyi Dataverse satırlarına çevirir (içe aktarmanın yazacağı hâl). */
 export function toRows(data: PnlData): { months: MonthRow[]; lines: LineRow[] } {
   const months: MonthRow[] = [];
   for (const [fy, y] of Object.entries(data.exports)) {
@@ -154,7 +141,6 @@ const n = (v: number | null | undefined) => v ?? 0;
 const bySort = <T extends { tyro_sortorder: number }>(a: T, b: T) => a.tyro_sortorder - b.tyro_sortorder;
 const byMonth = (a: { monthKey: string }, b: { monthKey: string }) => (a.monthKey < b.monthKey ? -1 : 1);
 
-/** Dataverse satırlarından veriyi kurar (ekranın okuduğu hâl). Boş metin `null` gelir. */
 export function fromRows(months: MonthRow[], lines: LineRow[]): PnlData {
   const exports: Record<string, PnlExportYear> = {};
   for (const r of months.filter((x) => x.tyro_kind === "year")) {
@@ -230,7 +216,6 @@ export function fromRows(months: MonthRow[], lines: LineRow[]): PnlData {
   return { exports, archive };
 }
 
-/** Mali yıl başına EN YENİ sunum (Kompakt sekmesi; eski `PNL_STATEMENTS`). */
 export function latestStatements(archive: Record<string, PnlStatement>): Record<string, PnlStatement> {
   const out: Record<string, PnlStatement> = {};
   for (const st of Object.values(archive)) {
@@ -239,7 +224,6 @@ export function latestStatements(archive: Record<string, PnlStatement>): Record<
   return out;
 }
 
-/** Sunumu okunabilen her ay, en yeniden eskiye (eski `PNL_STATEMENT_INDEX`). */
 export function statementIndex(archive: Record<string, PnlStatement>): { fy: string; monthKey: string }[] {
   return Object.values(archive)
     .map((s) => ({ fy: s.fy, monthKey: s.monthKey }))

@@ -1,16 +1,12 @@
-import { METRICS, STU_DENOMINATOR, metricOf } from "./metrics"
+import { METRICS, metricOf } from "./metrics"
+import { STU_NEEDS, stuFormula, stuValue } from "./stu"
 
-/**
- * wasde.json (sütunlu) → ürün/bölge gruplarına indekslenmiş görünüm. Dosya biçimi için bkz.
- * `scripts/cbot-data/sources/wasde/store.mjs`. Burada hiçbir değer üretilmez, yalnız okunur;
- * eksik hücre `null` kalır (0 değil).
- */
+export { ratio } from "./stu"
+
 const BASES = ["domestic", "metric"]
 
-/** `item.values[i - start]`: yayın dizinine (i) göre değer; aralık dışı ve boş `null`. */
 export const at = (item, i) => item?.values[i - item.start] ?? null
 
-/** "2026/27" → "2025/26" (bir önceki pazarlama yılı). */
 export function priorPeriod(period) {
   const m = /^(\d{4})\/(\d{2})$/.exec(period ?? "")
   if (!m) return null
@@ -20,7 +16,6 @@ export function priorPeriod(period) {
 
 export const regionKey = (region) => region.toLowerCase().replace(/[^a-z]/g, "")
 
-/** En çok kaç ondalık yazılmış (üst sınır 3): fiyat 4,70 → 2, verim 181,2 → 1, üretim → 0. */
 export function decimalsOf(values) {
   let max = 0
   for (const v of values) {
@@ -31,16 +26,8 @@ export function decimalsOf(values) {
   return Math.min(max, 3)
 }
 
-/** Oran: payda sıfır/negatif ya da biri eksikse `null`; bayat bir payı sessizce 0 yapmaz. */
-export function ratio(numerator, denominator) {
-  if (numerator === null || denominator === null || !(denominator > 0)) return null
-  return (numerator / denominator) * 100
-}
-
-// Görünüm ve dashboard özeti aynı dosya nesnesini paylaşır; 5 bin seriyi iki kez indekslemeyelim.
 const INDEXED = new WeakMap()
 
-/** Dosyayı bir kez indeksler: { dates, releases, byProduct: Map(product → Map(grup kimliği → grup)) }. */
 export function indexFile(file) {
   const cached = INDEXED.get(file)
   if (cached) return cached
@@ -65,10 +52,6 @@ export function indexFile(file) {
   return index
 }
 
-/**
- * Bölge seçenekleri: önce ABD (yerel birim, sonra metrik), dünya toplamları, sonra ülkeler.
- * `both`: aynı bölge iki tabanda da varsa seçenek adına taban eklenir (karışmasın).
- */
 const LEAD = ["United States|domestic", "United States|metric", "World|metric", "Total Foreign|metric",
   "World Less China|metric", "Major Exporters|metric", "Major Importers|metric"]
 
@@ -82,11 +65,6 @@ export function groupsFor(index, product) {
     .map((g) => ({ ...g, both: regionBases.get(g.region) > 1 }))
 }
 
-/**
- * Bir grubun kalemleri (`product`: ürüne özgü adlar için), katalog sırasında; her kalem
- * `get(period, i)` ile okunur. Stok/kullanım
- * kaynakta yoksa (şeker hazır verir) sonuç stoku ÷ kullanımdan türetilir ve `derived` işaretlenir.
- */
 export function entriesOf(group, product) {
   const known = new Map()
   const extra = []
@@ -107,32 +85,41 @@ export function entriesOf(group, product) {
     if (info) known.set(info.id, { entry, rank: info.rank })
     else extra.push(entry)
   }
-  const stu = stuEntry(group, known)
+  const published = known.get("stu")?.entry
+  if (published) published.formula = "published"
+  const stu = published ? null : stuEntry(group, known)
   if (stu) known.set(stu.id, { entry: stu, rank: METRICS.findIndex((m) => m.id === "stu") })
   const ordered = [...known.values()].sort((a, b) => a.rank - b.rank).map((x) => x.entry)
   return [...ordered, ...extra]
 }
 
 function stuEntry(group, known) {
-  if (known.has("stu")) return null
-  const ending = known.get("ending")?.entry
-  const denominator = known.get(STU_DENOMINATOR[group.basis])?.entry
-  if (!ending || !denominator) return null
+  const formula = stuFormula({ published: false, basis: group.basis, region: group.region })
+  const need = STU_NEEDS[formula].find((ids) => ids.every((id) => known.has(id)))
+  if (!need) return null
+  const parts = need.map((id) => known.get(id).entry)
+  const read = (id, period, i) => known.get(id)?.entry.get(period, i) ?? null
   return {
     key: "stu*",
-    id: group.basis === "domestic" ? "stu" : "stuDomestic",
-    label: group.basis === "domestic" ? "stu" : "stuDomestic",
+    id: "stu",
+    label: "stu",
+    formula,
     name: "Stocks to Use Ratio",
     unit: "%",
     sub: false,
     derived: true,
-    periods: ending.periods.filter((p) => denominator.periods.includes(p)),
+    periods: parts[0].periods.filter((p) => parts.every((e) => e.periods.includes(p))),
     decimals: 1,
-    get: (period, i) => ratio(ending.get(period, i), denominator.get(period, i)),
+    get: (period, i) =>
+      stuValue(formula, {
+        ending: read("ending", period, i),
+        domestic: read("domestic", period, i),
+        exports: read("exports", period, i),
+        useTotal: need.includes("useTotal") ? read("useTotal", period, i) : null,
+      }),
   }
 }
 
-/** Seçilen yayında en az bir değeri olan pazarlama yılları, eskiden yeniye. */
 export function periodsAt(entries, i) {
   const all = new Set(entries.flatMap((e) => e.periods))
   return [...all].filter((p) => entries.some((e) => e.get(p, i) !== null)).sort()

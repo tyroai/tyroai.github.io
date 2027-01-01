@@ -1,8 +1,3 @@
-/**
- * OneNote sayfa içeriğinin bellek önbelleği (kişisel içerik): kısa ömürlü, sınırlı, aynı anahtarın
- * uçuştaki isteği paylaşılır. Çıkışta silinir (`lib/msal.js` › LOGOUT zinciri → `clearOneNoteCache`);
- * çıkıştan ÖNCE başlamış okumanın cevabı çıkıştan sonra yazılmaz (bir sonraki kullanıcıya kalmasın).
- */
 interface Entry<V> {
   value: V
   at: number
@@ -19,7 +14,6 @@ export interface ContentCache<K, V> {
 const registry = new Set<() => void>()
 let epoch = 0
 
-/** Çıkışta çağrılır: bütün OneNote önbellekleri boşalır, uçuştaki okumalar yazamaz. */
 export function clearOneNoteCache(): void {
   epoch++
   for (const clear of registry) clear()

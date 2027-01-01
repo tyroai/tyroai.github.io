@@ -2,16 +2,6 @@ import * as React from "react";
 import { tradeCall, TradeApiError } from "@/lib/tradeApi";
 import { useAccess } from "@/hooks/useAccess";
 
-/**
- * Sefer Takibi'nin GEMİ PLANI kaynağı: ERP (varsayılan) ya da Power BI (Fabric anlamsal model).
- * Yalnız tam yönetici seçebilir; seçim yalnız gemi planı satırlarını değiştirir (proje başlıkları,
- * satırlar ve K&Z toplamları ERP aynasından gelmeye devam eder). Power BI satırları ERP'nin kolon
- * adlarıyla gelir (`api/lib/fabricShipPlan.js`), böylece ekran aynı `composeProjects`'i kullanır.
- * Belge: docs/features/sefer-takibi.md › "Gemi planı Power BI'dan".
- *
- * Seçim ve son okunan satırlar MODÜLDE tutulur: liste ile `/vessels/:id` ayrı rota öğeleri, sağlayıcı
- * aralarında yeniden kurulur ve kişinin seçimi o geçişte sıfırlanmamalı. Diske yazılmaz.
- */
 export type VesselSourceMode = "erp" | "fabric";
 type Status = "idle" | "loading" | "ready" | "error";
 
@@ -22,12 +12,10 @@ interface FabricShipPlan {
 }
 
 export interface VesselSource {
-  /** Düğme çizilsin mi (tam yönetici). */
   available: boolean;
   mode: VesselSourceMode;
   setMode: (m: VesselSourceMode) => void;
   status: Status;
-  /** Modelin son yenilenme anı (BI'ın damgası). */
   etlDate: string | null;
   retry: () => void;
 }
@@ -42,10 +30,8 @@ const NONE: VesselSource = {
 };
 
 const SourceContext = React.createContext<VesselSource>(NONE);
-/** `useRealProjects` okur: null = ERP aynası (değişiklik yok), dizi = gemi planı bu satırlardan. */
 export const ShipRowsOverrideContext = React.createContext<Record<string, unknown>[] | null>(null);
 
-// Ara servis Power BI'ı 40 sn bekler; tarayıcı daha erken kesmesin (useEmBiRealized ile aynı).
 const TIMEOUT_MS = 45_000;
 let rememberedMode: VesselSourceMode = "erp";
 let lastData: FabricShipPlan | null = null;
@@ -94,12 +80,8 @@ export function VesselSourceProvider({ children }: { children: React.ReactNode }
     }),
     [isAdmin, mode, status, data],
   );
-  // Okunana kadar (ve hata olursa) ERP aynası kalır; düğme durumu yazar. Boş bir dizi vermek
-  // bütün gemi planlarını ekrandan silerdi.
   const override = active && data ? data.rows : null;
 
-  // `.ts` + createElement (JSX değil): bileşen dosyasından bağlam ve kanca ihraç etmek fast refresh'i
-  // bozuyor; `pnlScope.ts` aynı yolu izliyor.
   return React.createElement(
     SourceContext.Provider,
     { value },

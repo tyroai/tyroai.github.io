@@ -33,9 +33,6 @@ import { useLocale } from "@/hooks/useLocale";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import type { Project } from "@/freight/lib/dataverse/entities";
 
-/** Map a period key to its `filter.period.*` translation key. The
- *  `PERIODS` data module keeps Turkish `label`s for legacy callers;
- *  the filter UI resolves the localized label through this map. */
 const PERIOD_LABEL_KEY: Record<PeriodKey, string> = {
   monthly: "filter.period.monthly",
   quarterly: "filter.period.quarterly",
@@ -45,71 +42,21 @@ const PERIOD_LABEL_KEY: Record<PeriodKey, string> = {
 };
 
 interface AdvancedFilterProps {
-  /** Source projects — used to extract distinct option values per
-   *  combobox section. Pass the unfiltered list. */
   projects: Project[];
   filters: ProjectFilterState;
   onChange: (next: ProjectFilterState) => void;
-  /** Per-page default for the includeWithoutShipPlan toggle —
-   *  determines what counts as "active filter" for the badge. */
   shipPlanDefault?: boolean;
-  /** Per-page default for the "Arasa Satınalma Seferleri" toggle —
-   *  E.M Bakış passes `false` (exclude by default). Determines the
-   *  active-filter baseline + clearAll reset value. */
-  arasaDefault?: boolean;
-  /** Per-page default for the period chip — used to decide whether
-   *  the current period selection counts toward the active-filter
-   *  badge. Trade Cost ships with `"all"` so its default doesn't
-   *  show as an active filter; other pages stay on the FY default. */
+  terminalDefault?: boolean;
   periodDefault?: import("@/freight/lib/dashboard/periods").PeriodKey;
-  /** Number of projects after filters applied — shown in footer. */
   resultCount?: number;
-  /** Total before filters — shown in footer. */
   totalCount?: number;
-  /** Render a compact 36×36 icon-only square trigger instead of the
-   *  full "Filtre" labelled pill. Used by ProjectList where the
-   *  search input + a labelled pill would crowd the panel header. */
   iconOnly?: boolean;
-  /** When true, render the dashboard's glassy white-pill variant —
-   *  always-open (no collapse animation), 3D-lifted shadow stack,
-   *  navy filter icon + "Filtre" wordmark in navy ink. Width is
-   *  capped to match TYRO Chat / TYRO AI siblings so the topbar +
-   *  dashboard CTAs read as a symmetric set. Mutually exclusive with
-   *  `iconOnly`. (Prop name kept for API stability — was previously
-   *  a hover-collapse variant that flipped to always-open after the
-   *  user asked for size parity with the chat buttons.) */
   collapsible?: boolean;
-  /**
-   * KAPSAM KİLİDİ — yalnız E.M Bakış geçer. Dönem dışındaki her bölüm
-   * görünür kalır ama tıklanamaz: o sayfanın kapsamını (TRD-FTB portföyü,
-   * açık projeler) sayfanın kendisi tanımlıyor, kullanıcının tek düğmesi
-   * dönemdir. Gizlemek değil KİLİTLEMEK: gizlenseydi başlıktaki aktif
-   * filtre sayısı açıklamasız kalır ve kullanıcı hangi kapsamda olduğunu
-   * hiçbir yerden okuyamazdı. "Filtreleri temizle" de bu modda çizilmez —
-   * temizlenecek bir şey yok, kilitli değerleri silmek kapsamı bozardı.
-   */
   periodOnly?: boolean;
-  /** Trigger paint (only honoured when `collapsible=false`):
-   *  - `"accent"` (default) → live brand palette gradient (matches AskAi)
-   *  - `"muted"` → cool neutral --foreground gradient (palette-neutral,
-   *    calmer next to the AI button on the dashboard topbar). Active-count
-   *    badge keeps neutral ink so it reads against the pill.
-   *  - `"ghost"` → card-surface pill with accent-colored ink and an outer
-   *    drop shadow (no fill). Used on Trade Cost where the toolbar
-   *    already carries a coloured accent on neighbouring controls
-   *    and the filter should read as a quiet companion, not a
-   *    second CTA. */
   tone?: "accent" | "muted" | "ghost";
   className?: string;
 }
 
-/** Cool light-to-dark neutral gradient — used when `tone="muted"`. Same
- *  3-stop sweep dialect as the brand gradient, but built purely from
- *  --foreground mixed toward --background so the dashboard's filter
- *  pill reads as a calm sibling rather than a competing accent — and
- *  so it INVERTS in dark mode (light-mode dark-slate pill becomes a
- *  light-neutral pill on a dark page) instead of staying a fixed
- *  slate. Ink on top is therefore --background, not literal white. */
 const MUTED_TONE = {
   gradient:
     "linear-gradient(135deg, color-mix(in oklab, var(--foreground) 42%, var(--background)) 0%, color-mix(in oklab, var(--foreground) 62%, var(--background)) 55%, color-mix(in oklab, var(--foreground) 88%, var(--background)) 100%)",
@@ -117,35 +64,12 @@ const MUTED_TONE = {
   solid: "color-mix(in oklab, var(--foreground) 88%, var(--background))",
 };
 
-/**
- * Page-agnostic Advanced Filter popover. One trigger pill matches the
- * AskAi/Filtre topbar dialect (110px min-width, accent gradient,
- * rounded-full); inside, a stack of categorical sections in this
- * order:
- *
- *   1. ShipPlan toggle
- *   2. Sefer Durumu (chip — low cardinality)
- *   3. Durum (chip)
- *   4. Teslimat Koşulu (chip)
- *   5. Segment (combobox)
- *   6. Trader (combobox)
- *   7. Şirket (combobox)
- *   8. Gemi (combobox)
- *   9. Tedarikçi (combobox)
- *  10. Müşteri / Alıcı (combobox)
- *  11. Proje Grubu (combobox)
- *
- * Period + FY are *not* in here — those live in `PeriodFilter` which
- * sits at the top of the page above the bento/list. Keeping them
- * separate means the user can change the period without re-opening
- * the popover.
- */
 export function AdvancedFilter({
   projects,
   filters,
   onChange,
   shipPlanDefault = true,
-  arasaDefault = true,
+  terminalDefault = true,
   periodDefault,
   resultCount,
   totalCount,
@@ -159,24 +83,14 @@ export function AdvancedFilter({
   const phone = useMediaQuery("(max-width: 639.98px)");
   const accent = useBrandAccent();
   const triggerTone = tone === "muted" ? MUTED_TONE : accent;
-  // Ink that sits ON the trigger fill. The brand gradient stays saturated
-  // in both themes so white holds; the muted gradient flips lightness with
-  // the theme, so its ink has to flip with it.
-  // Ink that sits ON the trigger fill — `--background` for BOTH tones now.
-  // The accent fill is `--brand-text`, and the dark theme redefines that to a
-  // light value (one palette sets it to #ffffff), so the old fixed `white`
-  // disappeared there. `--background` flips with the theme, so it contrasts
-  // against a dark fill in the light theme and a light fill in the dark one.
   const triggerInk = "var(--background)";
   const activeCount = projectFilterCount(
     filters,
     shipPlanDefault,
     periodDefault,
-    arasaDefault
+    terminalDefault
   );
   const hasFilters = activeCount > 0;
-  // Local hover state used by the collapsible variant — mirrors the
-  // animation pattern in TyroWmsButton + AskAiButton.
   const [hovered, setHovered] = React.useState(false);
 
   const options = React.useMemo(
@@ -203,7 +117,7 @@ export function AdvancedFilter({
       dischargePorts: new Set(),
       projectNos: new Set(),
       includeWithoutShipPlan: shipPlanDefault,
-      includeArasaPurchase: arasaDefault,
+      includeTerminalPurchase: terminalDefault,
     });
   }
 
@@ -211,10 +125,6 @@ export function AdvancedFilter({
     <Popover>
       <PopoverTrigger asChild>
         {iconOnly ? (
-          // Compact icon-only trigger — used by ProjectList where the
-          // search input is already wide and a labelled pill crowds
-          // the panel header. Square 36×36 with corner badge for the
-          // active count.
           <button
             type="button"
             aria-label={activeCount > 0 ? `${t("filter.aria")} ${activeCount}` : t("filter.aria")}
@@ -224,9 +134,6 @@ export function AdvancedFilter({
               className
             )}
             style={{
-              // Panel açılınca "Gelişmiş Filtre" yazısının solunda çıkan
-              // rozetin AYNI arkaplanı. Düğmenin geri kalanı (ölçü, ikon,
-              // rozet, gölge) değişmez — istenen yalnızca bu renkti.
               background: accent.gradient,
               color: triggerInk,
               boxShadow: `0 4px 12px -4px ${accent.ring}`,
@@ -247,22 +154,6 @@ export function AdvancedFilter({
             )}
           </button>
         ) : collapsible ? (
-          // Always-open pill. Same min-width + height as the TYRO Chat /
-          // TYRO AI sibling buttons so the topbar + dashboard CTAs read as a
-          // symmetric set.
-          //
-          // FLAT, and coloured by the palette rather than by `--foreground`.
-          // It used to be a vertical card→muted gradient with `--foreground`
-          // 88% ink, which meant the badge came out black on the light theme
-          // and the whole pill came out a black slab on the dark one — the
-          // one control on this toolbar that carried no palette at all.
-          // `accent.solid` is `--brand-text`, which the themes redefine
-          // (dark ones make it LIGHT), so it stays legible on `--card` either
-          // way, and the badge inverts to `--background` ink on top of it.
-          //
-          // Depth is now a hairline ring plus a soft drop; the inset sheen
-          // that sold the glass effect is gone with the gradient it belonged
-          // to. Hover still lifts 1px and tints the edge with the accent.
           <button
             type="button"
             aria-label={activeCount > 0 ? `${t("filter.aria")} ${activeCount}` : t("filter.aria")}
@@ -281,14 +172,7 @@ export function AdvancedFilter({
               className
             )}
             style={{
-              // Empty pill: the surface stays the page's card colour and the
-              // brand lives in the ink instead. `--card` rather than a literal
-              // white so the dark theme gets its own equivalent — a white slab
-              // would glare there.
               background: "var(--card)",
-              // One colour for icon, label and count. The icon inherits it
-              // through `currentColor`, which is why nothing here sets a
-              // per-element colour any more.
               color: "var(--brand-ink)",
               boxShadow: hovered
                 ? [
@@ -309,10 +193,6 @@ export function AdvancedFilter({
               <span
                 className="ml-0.5 h-5 min-w-5 px-1.5 inline-flex items-center justify-center rounded-full text-[0.65625rem] font-bold tabular-nums"
                 style={{
-                  // The count is INK, not a filled disc — icon, label and
-                  // number all read as the one brand colour. A faint tint plus
-                  // a hairline keeps it legible as a badge without turning the
-                  // number white again.
                   background: accent.tint,
                   boxShadow:
                     "inset 0 0 0 1px color-mix(in oklab, var(--brand-ink) 35%, transparent)",
@@ -323,10 +203,6 @@ export function AdvancedFilter({
             )}
           </button>
         ) : tone === "ghost" ? (
-          // Ghost variant — white pill with accent-tinted ink and a
-          // layered outer drop shadow (no fill). Reads as a quiet
-          // companion on toolbars that already carry a louder accent
-          // element next to it.
           <button
             type="button"
             aria-label={activeCount > 0 ? `${t("filter.aria")} ${activeCount}` : t("filter.aria")}
@@ -339,9 +215,6 @@ export function AdvancedFilter({
             style={{
               background: "var(--card)",
               color: accent.solid,
-              // Same 3-layer outer drop shadow we use on the
-              // RefreshButton neutral state — keeps Filtre + Refresh as
-              // visually identical "neutral pill" siblings.
               boxShadow:
                 "0 1px 2px 0 color-mix(in oklab, var(--foreground) 8%, transparent), 0 4px 12px -4px color-mix(in oklab, var(--foreground) 18%, transparent), inset 0 0 0 1px color-mix(in oklab, var(--foreground) 10%, transparent)",
             }}
@@ -353,8 +226,6 @@ export function AdvancedFilter({
                 className="ml-0.5 h-5 min-w-5 px-1.5 inline-flex items-center justify-center rounded-full text-[0.65625rem] font-bold tabular-nums"
                 style={{
                   background: accent.solid,
-                  // --background, not white: dark palettes give --brand-text a
-                  // LIGHT value, where white ink would disappear.
                   color: "var(--background)",
                   boxShadow: `0 2px 6px -1px ${accent.ring}`,
                 }}
@@ -368,16 +239,12 @@ export function AdvancedFilter({
             type="button"
             aria-label={activeCount > 0 ? `${t("filter.aria")} ${activeCount}` : t("filter.aria")}
             className={cn(
-              // rounded-full + symmetric px-3.5 + min-w-[6.875rem] mirrors
-              // AskAiButton so the topbar pair reads as identical siblings.
               "h-9 rounded-full px-3.5 min-w-[6.875rem] inline-flex items-center justify-center gap-2 shrink-0 shadow-sm relative transition-transform",
               "text-[0.8125rem] font-semibold tracking-tight",
               "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2",
               className
             )}
             style={{
-              // Flat, like its two sibling variants — the brand gradient
-              // starts at `--brand-from`, a near-black on most palettes.
               background: triggerTone.solid,
               color: triggerInk,
               boxShadow: `0 4px 12px -4px ${triggerTone.ring}`,
@@ -401,12 +268,6 @@ export function AdvancedFilter({
         )}
       </PopoverTrigger>
       <PopoverContent
-        // ProjectList sits in the left column with the map on its
-        // right — opening the popover to the right lets it land over
-        // the map rather than the (clipped) viewport edge. Other
-        // surfaces (Dashboard, Veri Yönetimi) keep the default
-        // bottom-end placement.
-        // Telefonda sağda yer yok: aşağı açılır, ekranın içinde kalır (sağa açılınca sola kayıyordu).
         side={iconOnly && !phone ? "right" : "bottom"}
         align={iconOnly && !phone ? "start" : "end"}
         sideOffset={10}
@@ -424,14 +285,8 @@ export function AdvancedFilter({
           } as React.CSSProperties
         }
       >
-        {/* Header — pill always uses the live `triggerTone` so the
-            popover opens with the same accent the user just clicked.
-            Dashboard, ProjectList, and Veri Yönetimi all default to
-            the sidebar accent, so the icon + gradient inside the
-            popover match across pages. The collapsible dashboard
-            trigger paints its OWN navy stroke on the white shell
-            outside; once opened, the popover snaps back to the
-            shared accent dialect. */}
+        {
+}
         <div className="px-4 py-3 flex items-center gap-3 shrink-0 border-b border-border/40">
           <span
             className="size-9 rounded-xl grid place-items-center shrink-0 shadow-sm"
@@ -459,11 +314,10 @@ export function AdvancedFilter({
           </div>
         </div>
 
-        {/* Body */}
+        { }
         <div className="flex-1 min-h-0 overflow-y-auto px-4 py-3 flex flex-col gap-3">
-          {/* Dönem (period + financial year) — first section so it sets
-              the time scope before the user dives into categorical
-              filters. */}
+          {
+}
           <PeriodSection
             period={filters.period}
             fyKey={filters.fyKey}
@@ -472,12 +326,8 @@ export function AdvancedFilter({
             }
           />
 
-          {/* KAPSAM KİLİDİ (E.M Bakış). Bu sayfa Emerging Markets KPI
-              ekranı: kapsamı sayfanın kendisi tanımlıyor (TRD-FTB portföyü,
-              açık projeler) ve kullanıcının tek düğmesi DÖNEM. Bölümler
-              GİZLENMEZ, KİLİTLENİR — gizleseydik başlıktaki "2 filtre
-              aktif" sayısı açıklamasız kalır ve kullanıcı hangi kapsamda
-              olduğunu hiçbir yerden okuyamazdı. */}
+          {
+}
           {periodOnly && (
             <p className="rounded-lg bg-foreground/[0.04] px-2.5 py-2 text-[0.6875rem] leading-snug text-muted-foreground">
               {t("filter.lockedScope")}
@@ -487,33 +337,16 @@ export function AdvancedFilter({
             aria-disabled={periodOnly || undefined}
             className={cn(
               "flex min-w-0 flex-col gap-3",
-              // `pointer-events-none` + `tabIndex` düşürmek yetmez: içerideki
-              // düğmeler klavyeyle hâlâ odaklanır. `inert` tarayıcı desteği
-              // yeterli değil, o yüzden odak da CSS ile kesiliyor.
               periodOnly && "pointer-events-none select-none opacity-50 [&_*]:!cursor-default",
             )}
           >
-          {/* Ship-plan inclusion toggle REMOVED — `includeWithoutShipPlan`
-              is hard-locked to `true` at every page's `makeEmptyFilters`
-              call so projects without vessel plans (Karayolu, exception
-              IDs like ORGANIK01, etc.) always pass through. The field
-              stays on `ProjectFilterState` for backwards compat but the
-              user never toggles it. */}
+          {
+}
 
-          {/* Section order (user-specified):
-                1. Segment
-                2. Sefer Durumu
-                3. Ana Trader + Trader
-                4. Kalkış Limanı + Varış Limanı
-                5. Durum + Teslimat Koşulu
-                6. Şirket / Gemi / Tedarikçi / Müşteri / Proje Grubu
-                7. Proje No (still the catchall fuzzy search at the end)
-              All sections render as a search-multiselect combobox now
-              — previously Sefer Durumu / Durum / Teslimat Koşulu were
-              chip toggles which became impractical once the user wanted
-              quick filter via typing instead of clicking through chips. */}
+          {
+}
 
-          {/* 1. Segment */}
+          { }
           {options.segments.length > 0 && (
             <ComboboxSection
               title={t("filter.segment")}
@@ -526,7 +359,7 @@ export function AdvancedFilter({
             />
           )}
 
-          {/* 2. Sefer Durumu — converted from chip toggle to combobox */}
+          { }
           {options.voyageStatuses.length > 0 && (
             <ComboboxSection
               title={t("filter.voyageStatus")}
@@ -541,7 +374,7 @@ export function AdvancedFilter({
             />
           )}
 
-          {/* 2b. İşlem Yönü — Satış / Satınalma / Transit (voyageType) */}
+          { }
           {options.voyageTypes.length > 0 && (
             <ComboboxSection
               title={t("filter.voyageType")}
@@ -554,7 +387,7 @@ export function AdvancedFilter({
             />
           )}
 
-          {/* 3a. Ana Trader (lead/desk owner — `mserp_maintraderid`) */}
+          { }
           {options.mainTraders.length > 0 && (
             <ComboboxSection
               title={t("filter.mainTrader")}
@@ -567,7 +400,7 @@ export function AdvancedFilter({
             />
           )}
 
-          {/* 3b. Trader (per-project executor — `mserp_traderid`) */}
+          { }
           {options.traders.length > 0 && (
             <ComboboxSection
               title={t("filter.trader")}
@@ -580,7 +413,7 @@ export function AdvancedFilter({
             />
           )}
 
-          {/* 4a. Kalkış Limanı — combobox */}
+          { }
           {options.loadingPorts.length > 0 && (
             <ComboboxSection
               title={t("filter.loadingPort")}
@@ -594,7 +427,7 @@ export function AdvancedFilter({
             />
           )}
 
-          {/* 4b. Varış Limanı — combobox */}
+          { }
           {options.dischargePorts.length > 0 && (
             <ComboboxSection
               title={t("filter.dischargePort")}
@@ -610,7 +443,7 @@ export function AdvancedFilter({
             />
           )}
 
-          {/* 5a. Durum — combobox */}
+          { }
           {options.statuses.length > 0 && (
             <ComboboxSection
               title={t("filter.status")}
@@ -623,7 +456,7 @@ export function AdvancedFilter({
             />
           )}
 
-          {/* 5b. Teslimat Koşulu — combobox */}
+          { }
           {options.incoterms.length > 0 && (
             <ComboboxSection
               title={t("filter.incoterm")}
@@ -636,7 +469,7 @@ export function AdvancedFilter({
             />
           )}
 
-          {/* 6a. Şirket */}
+          { }
           {options.companies.length > 0 && (
             <ComboboxSection
               title={t("filter.company")}
@@ -649,7 +482,7 @@ export function AdvancedFilter({
             />
           )}
 
-          {/* 6b. Gemi */}
+          { }
           {options.vessels.length > 0 && (
             <ComboboxSection
               title={t("filter.vessel")}
@@ -663,7 +496,7 @@ export function AdvancedFilter({
             />
           )}
 
-          {/* 6c. Tedarikçi */}
+          { }
           {options.suppliers.length > 0 && (
             <ComboboxSection
               title={t("filter.supplier")}
@@ -677,7 +510,7 @@ export function AdvancedFilter({
             />
           )}
 
-          {/* 6d. Müşteri / Alıcı */}
+          { }
           {options.buyers.length > 0 && (
             <ComboboxSection
               title={t("filter.buyer")}
@@ -691,7 +524,7 @@ export function AdvancedFilter({
             />
           )}
 
-          {/* 6e. Proje Grubu */}
+          { }
           {options.groups.length > 0 && (
             <ComboboxSection
               title={t("filter.group")}
@@ -704,9 +537,8 @@ export function AdvancedFilter({
             />
           )}
 
-          {/* 7. Proje No — fuzzy combobox over projectNo + name +
-              vessel + segment + group keywords. Stays at the bottom
-              as the catchall lookup. */}
+          {
+}
           {options.projects.length > 0 && (
             <ComboboxSection
               title={t("filter.projectNo")}
@@ -720,17 +552,16 @@ export function AdvancedFilter({
             />
           )}
 
-          {/* 8. Arasa Satınalma Seferleri — visible toggle for the
-              Arasa-Trabzon purchase-voyage exclusion. Checked = include,
-              unchecked = exclude (PBI ArasaPurchaseFlag=0). */}
+          {
+}
           <button
             type="button"
             role="checkbox"
-            aria-checked={filters.includeArasaPurchase ? "true" : "false"}
+            aria-checked={filters.includeTerminalPurchase ? "true" : "false"}
             onClick={() =>
               onChange({
                 ...filters,
-                includeArasaPurchase: !filters.includeArasaPurchase,
+                includeTerminalPurchase: !filters.includeTerminalPurchase,
               })
             }
             className="mt-1 w-full flex items-start gap-2.5 rounded-lg px-2 py-2 text-left hover:bg-foreground/[0.04] transition-colors"
@@ -738,37 +569,36 @@ export function AdvancedFilter({
             <span
               className={cn(
                 "mt-px size-[1.125rem] rounded-[0.3125rem] border shrink-0 grid place-items-center transition-colors",
-                filters.includeArasaPurchase
+                filters.includeTerminalPurchase
                   ? "border-transparent text-[var(--background)]"
                   : "border-foreground/30"
               )}
               style={
-                filters.includeArasaPurchase
+                filters.includeTerminalPurchase
                   ? { background: accent.solid, borderColor: accent.solid }
                   : undefined
               }
             >
-              {filters.includeArasaPurchase && (
+              {filters.includeTerminalPurchase && (
                 <Check className="size-3" strokeWidth={3.5} />
               )}
             </span>
             <span className="min-w-0">
               <span className="block text-[0.75rem] font-semibold text-foreground">
-                {t("filter.arasaPurchase")}
+                {t("filter.terminalPurchase")}
               </span>
               <span className="block text-[0.65625rem] text-muted-foreground leading-snug mt-0.5">
-                {t("filter.arasaPurchase.hint")}
+                {t("filter.terminalPurchase.hint")}
               </span>
             </span>
           </button>
           </div>
         </div>
 
-        {/* Sticky footer */}
+        { }
         <div className="sticky bottom-0 z-[1] px-4 py-2.5 border-t border-border/50 bg-[color-mix(in_oklab,var(--popover)_95%,transparent)] backdrop-blur-xl flex items-center justify-between gap-2 shrink-0">
-          {/* Kilitli modda çizilmez: temizlenecek bir şey yok ve kilitli
-              değerleri silmek sayfanın kapsamını bozardı. `span` yerini
-              tutar ki sonuç sayacı sağda kalsın. */}
+          {
+}
           {periodOnly ? (
             <span />
           ) : (
@@ -821,10 +651,7 @@ export function AdvancedFilter({
   );
 }
 
-/* ─────────── Helpers ─────────── */
 
-// `toggleSet` removed — every section now uses MultiSelectCombobox which
-// emits the full next Set; we no longer need a per-value toggler.
 
 const CHIP_CLASS = cn(
   "h-7 rounded-full text-[0.71875rem] px-2.5 font-medium",
@@ -840,10 +667,6 @@ const CHIP_CLASS = cn(
 
 function SectionHeader({ title, count }: { title: string; count: number }) {
   return (
-    // Darker ink + slightly heavier weight so section labels (Segment,
-    // Sefer Durumu, Trader, …) read clearly above each combobox. The
-    // previous `text-muted-foreground` (~slate-500) washed out against
-    // the popover bg and made the labels feel "system noise".
     <div className="flex items-center justify-between text-[0.6875rem] font-bold uppercase tracking-[0.12em] text-foreground/80">
       <span>{title}</span>
       {count > 0 && (
@@ -861,10 +684,6 @@ function SectionHeader({ title, count }: { title: string; count: number }) {
   );
 }
 
-/* PeriodSection — period (Aylık · Çeyreklik · Yıllık · Finansal
- *  Dönem · Tüm Zamanlar) chip group + last-3-FY chip row when "fy"
- *  is active. Lives inside the AdvancedFilter popover so the time
- *  scope and categorical scope are managed in one surface. */
 function PeriodSection({
   period,
   fyKey,
@@ -942,10 +761,6 @@ function PeriodSection({
   );
 }
 
-// `ChipSection` removed — all multi-select sections (Sefer Durumu,
-// Durum, Teslimat Koşulu) converted to ComboboxSection with search.
-// Chip toggling stayed on the PeriodSection only because period is
-// 5 fixed buckets, not an open set.
 
 function ComboboxSection({
   title,

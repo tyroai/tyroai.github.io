@@ -1,14 +1,6 @@
+import { categoryKey, isDefaultCategory } from "@/freight/data/expenseCategoryLabels";
 import type { AccountDef, Definitions } from "./definitionsTable";
 
-/**
- * Tanımların bellekteki hali. Kaplar (dizi, küme, harita) modül yüklenirken BOŞ yaratılır ve
- * `applyDefinitions` onları YERİNDE doldurur: eski sabit adları (`REPORT_COMPANIES`,
- * `EXPENSE_ACCOUNT_MAP`…) bu kapların kendisi olarak dışa açıldığı için onlarca kullanım yeri
- * değişmedi. Kural: bu kaplardan TÜRETİLEN bir şey modül yüklenirken hesaplanmaz (o an boşturlar);
- * türev gerekiyorsa burada doldurulur ya da `definitionsVersion()` ile önbelleklenir.
- *
- * Uygulama kabuğu tanımlar yüklenmeden açılmaz (`useDefinitionsStatus`, App kapısı).
- */
 
 export interface ExpenseAccount {
   account: string;
@@ -19,18 +11,16 @@ export interface ExpenseAccount {
 export const COMPANY_CODES: string[] = [];
 export const COMPANY_CODES_UPPER = new Set<string>();
 export const SUBSIDIARY_CENTER: Record<string, string> = {};
-/** Yalnız tyroEnergy'nin şirketleri, BÜYÜK harfle (satırdaki `companyCode` gibi). */
 export const ENERGY_COMPANIES = new Set<string>();
+export const NET_TRANSFER_COMPANIES = new Set<string>();
 
 export const COST_CENTER_LIST: string[] = [];
 export const COST_CENTER_SET = new Set<string>();
 export const RETIRED_FROM: Record<string, string> = {};
-/** Ham ad → ekrandaki ad; yalnız ikisi FARKLIYSA. */
 export const CENTER_LABEL_PAIRS: Array<[string, string]> = [];
-/** Ekrandaki ad → üst grup. */
 export const CENTER_PARENT = new Map<string, string>();
-/** tyroEnergy'nin Sabit Giderler'i yalnız bu ERP merkezlerini gösterir (`tyro_energysection`). */
 export const ENERGY_CENTERS = new Set<string>();
+export const ENERGY_CENTER_LABELS = new Set<string>();
 
 export const CATEGORIES: string[] = [];
 export const CATEGORY_SET = new Set<string>();
@@ -38,8 +28,10 @@ export const MAIN_ACCOUNTS: ExpenseAccount[] = [];
 export const SUBSIDIARY_ACCOUNTS: ExpenseAccount[] = [];
 export const ACCOUNT_MAP = new Map<string, ExpenseAccount>();
 export const ACCOUNT_PREFIXES: string[] = [];
+export const ALL_ACCOUNT_PREFIXES: string[] = [];
+export const ALL_CATEGORY_KEYS: string[] = [];
 
-export const EXCLUDED_LINES: Array<{ company: string; voucher: string; category: string }> = [];
+export const EXCLUDED_LINES: Array<{ company: string; voucher: string; category: string; account: string }> = [];
 export const INCLUDED_VOUCHER_LIST: Array<{ company: string; voucher: string; costCenter: string }> = [];
 export const VIRMAN_EXEMPT = new Set<string>();
 
@@ -47,7 +39,6 @@ let version = 0;
 let current: Definitions | null = null;
 const listeners = new Set<() => void>();
 
-/** Her yüklemede artar: türev önbellekleri bununla tazelenir, `useAccess` yeniden hesaplanır. */
 export function definitionsVersion(): number {
   return version;
 }
@@ -78,10 +69,6 @@ function refillRecord(target: Record<string, string>, entries: Array<[string, st
 
 const toAccount = (a: AccountDef): ExpenseAccount => ({ account: a.account, category: a.category, name: a.name });
 
-/**
- * Sunucu tarafı `startswith` süzgeci için en kısa ön-ek kümesi: iki segment ("770.231"), noktasız
- * iştirak kodlarında dört hane ("4100"); bir başkasının kapsadığı ön-ek atılır.
- */
 function prefixesOf(accounts: readonly ExpenseAccount[]): string[] {
   const twoSegment = new Set(
     accounts.map((a) => (a.account.includes(".") ? a.account.split(".").slice(0, 2).join(".") : a.account.slice(0, 4))),
@@ -93,10 +80,6 @@ function prefixesOf(accounts: readonly ExpenseAccount[]): string[] {
   return out;
 }
 
-/**
- * Kapları doldurur. DOĞRULAMAZ: çağıran önce `applyCheckedDefinitions` (definitionsTable) üzerinden
- * gelir — doğrulama kodu giriş paketine girmesin diye ayrı modülde.
- */
 export function applyDefinitions(d: Definitions): void {
 
   const companies = [...d.companies].sort((a, b) => a.sort - b.sort);
@@ -109,6 +92,7 @@ export function applyDefinitions(d: Definitions): void {
   refillSet(COMPANY_CODES_UPPER, report.map((c) => c.toUpperCase()));
   refillRecord(SUBSIDIARY_CENTER, companies.filter((c) => c.defaultCostCenter).map((c) => [c.code, c.defaultCostCenter]));
   refillSet(ENERGY_COMPANIES, companies.filter((c) => c.energy).map((c) => c.code.toUpperCase()));
+  refillSet(NET_TRANSFER_COMPANIES, companies.filter((c) => c.netTransfers).map((c) => c.code.toUpperCase()));
 
   refill(COST_CENTER_LIST, centers.map((c) => c.raw));
   refillSet(COST_CENTER_SET, COST_CENTER_LIST);
@@ -117,17 +101,21 @@ export function applyDefinitions(d: Definitions): void {
   CENTER_PARENT.clear();
   for (const c of centers) if (c.parent) CENTER_PARENT.set(c.canonical.toUpperCase(), c.parent);
   refillSet(ENERGY_CENTERS, centers.filter((c) => c.energy).map((c) => c.raw));
+  refillSet(ENERGY_CENTER_LABELS, centers.filter((c) => c.energy).map((c) => c.canonical.toUpperCase()));
 
   refill(MAIN_ACCOUNTS, accounts.filter((a) => a.source === "main").map(toAccount));
   refill(SUBSIDIARY_ACCOUNTS, accounts.filter((a) => a.source === "subsidiary").map(toAccount));
   const all = [...MAIN_ACCOUNTS, ...SUBSIDIARY_ACCOUNTS];
   ACCOUNT_MAP.clear();
   for (const a of all) ACCOUNT_MAP.set(a.account, a);
-  refill(ACCOUNT_PREFIXES, prefixesOf(all));
-  refill(CATEGORIES, [...new Set(all.map((a) => a.category))].sort());
+  const scoped = all.filter((a) => isDefaultCategory(a.category));
+  refill(ACCOUNT_PREFIXES, prefixesOf(scoped));
+  refill(ALL_ACCOUNT_PREFIXES, prefixesOf(all));
+  refill(CATEGORIES, [...new Set(scoped.map((a) => a.category))].sort());
   refillSet(CATEGORY_SET, CATEGORIES);
+  refill(ALL_CATEGORY_KEYS, [...new Set(all.map((a) => categoryKey(a.category)))].sort());
 
-  refill(EXCLUDED_LINES, rules.filter((r) => r.type === "exclude").map(({ company, voucher, category }) => ({ company, voucher, category })));
+  refill(EXCLUDED_LINES, rules.filter((r) => r.type === "exclude").map(({ company, voucher, category, account }) => ({ company, voucher, category, account })));
   refill(INCLUDED_VOUCHER_LIST, rules.filter((r) => r.type === "include").map(({ company, voucher, costCenter }) => ({ company, voucher, costCenter })));
   refillSet(VIRMAN_EXEMPT, rules.filter((r) => r.type === "virmanExempt").map((r) => r.voucher.trim().toUpperCase()));
 

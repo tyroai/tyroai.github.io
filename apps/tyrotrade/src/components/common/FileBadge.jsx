@@ -6,23 +6,12 @@ import Globe02Icon from "@hugeicons/core-free-icons/Globe02Icon"
 import { FILE_TONE, NEUTRAL_TONE } from "@/lib/fileMeta"
 import { cn } from "@/lib/utils"
 
-/** `size` yalnızca ÖLÇEK değiştirir; renk ve harf kuralı üç yerde de aynı. */
 const SIZES = {
   sm: { box: "size-8 rounded-[0.5625rem]", text: "text-[0.53125rem]", glyph: "size-[1.0625rem]" },
   md: { box: "size-11 rounded-xl", text: "text-[0.6875rem]", glyph: "size-6" },
   lg: { box: "size-16 rounded-2xl", text: "text-[0.9375rem]", glyph: "size-8" },
 }
 
-/**
- * Liste rozeti. Dosyalarda UZANTI yazılır — kırk ayrı ikon taşımaktansa
- * uzantının kendisi hem daha kesin hem bakımsız çalışır; renk türü, harfler
- * dosyayı söyler. Klasör/site/kitaplık marka rengiyle ayrılır: gezilecek
- * şeyler ile açılacak şeyler bir bakışta ayrışsın.
- *
- * Panelde, hover önizlemesinde ve büyük önizlemede AYNI bileşen çiziliyor:
- * kullanıcı satırda gördüğü rozeti büyütülmüş halde yeniden görünce hangi
- * dosyaya baktığını sorgulamıyor.
- */
 export function FileBadge({ item, size = "sm" }) {
   const s = SIZES[size] ?? SIZES.sm
   if (item.kind !== "file") {

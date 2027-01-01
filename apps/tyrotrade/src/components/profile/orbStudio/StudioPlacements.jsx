@@ -1,41 +1,12 @@
 import TyroMascot from "@/components/brand/mascot/TyroMascot"
 
-/**
- * Orb oluşturucunun iki YERLEŞİM önizlemesi — kaynağın "Karşılama" ve
- * "Dashboard" panelleri.
- *
- * ⚠️ **BUNLAR ÖNİZLEME, GERÇEK EKRAN DEĞİL.** Kaynak da öyle: giriş sayfasının
- * ve panelin küçültülmüş bir taklidi, maskotun o boşluklarda nasıl durduğunu
- * göstermek için. Gerçek `LoginPage`/`AppLauncher`ı buraya mount etmek
- * onların sağlayıcılarını, MSAL'ını ve rota bağlamını da getirirdi.
- *
- * ⚠️ **KAYNAĞIN SABİT HEX'LERİ TOKEN'A ÇEVRİLDİ.** `generator.html` kendi
- * içinde tek temalı ve `#eaf0f4`/`#0d405c` gibi literal renkler taşıyor; bu
- * uygulama iki temada ve 17 palette yaşıyor. Yerleşim, oranlar ve metinler
- * aynı — değişen yalnız renklerin nereden geldiği.
- *
- * ⚠️ **METİNLER SÖZLÜKTEN, KAYNAKTAKİ GİBİ SABİT DEĞİL** — biri hariç:
- * "HI, I'M TYRO" giriş ekranının KENDİ başlığı ve orada da her dilde
- * İngilizce (bkz. CLAUDE.md, Marka kuralları). Taklidin doğru olması için
- * aynen yazılıyor.
- *
- * ⚠️ **ÜÇ MASKOT DA `decorative`.** Kaynağın SVG'si kendi `role="img"` ve
- * TÜRKÇE `<title>`ını taşıyor; bu iki panel bir YERLEŞİM taklidi, yani ekran
- * okuyucuya "TYRO — Yörüngede, Nötr" diye üç kez tekrar etmesi katkı değil
- * gürültü. Panelin ne olduğunu altındaki açıklama satırı söylüyor.
- *
- * ⚠️ Panelin kendisi de `aria-hidden`: içindeki "Dashboard", "Chat", "Vessel
- * Ops" gibi satırlar BAĞLANTI DEĞİL, bir ekran görüntüsünün metni. Ekran
- * okuyucuda gezilebilir bir menü gibi duyulmaları yanlış olurdu.
- */
 
-/** Karşılama (login) yerleşimi — dev başlık + ortada küre. */
 export function LandingPreview({ t, mascotProps }) {
   return (
     <div className="space-y-2">
       <div aria-hidden="true" className="overflow-hidden rounded-2xl border border-border bg-[radial-gradient(ellipse_at_50%_35%,var(--plane-0)_0%,var(--background)_68%)] px-5 pb-8 pt-5 text-center">
         <div className="flex items-center justify-between text-[0.75rem] text-muted-foreground">
-          <b className="font-semibold text-foreground/80">tyroTrade</b>
+          <b className="font-semibold text-foreground/80">tyro Trade</b>
           <span>TR</span>
         </div>
 
@@ -46,8 +17,8 @@ export function LandingPreview({ t, mascotProps }) {
           >
             HI, I&apos;M TYRO
           </span>
-          {/* ⚠️ Kürenin z-index'i başlığın ÜSTÜNDE — kaynakta da öyle
-              (`.hero .mini-orb{z-index:1}`): küre metnin önünde süzülüyor. */}
+          {
+}
           <div className="relative z-10">
             <TyroMascot {...mascotProps} decorative size={150} />
           </div>
@@ -70,13 +41,12 @@ export function LandingPreview({ t, mascotProps }) {
   )
 }
 
-/** Dashboard yerleşimi — sol menü taklidi + kahraman alanı + iki asistan kartı. */
 export function DashboardPreview({ t, mascotProps }) {
   return (
     <div className="space-y-2">
       <div aria-hidden="true" className="grid overflow-hidden rounded-2xl border border-border @[560px]/profile:grid-cols-[9rem_minmax(0,1fr)]">
         <aside className="hidden flex-col gap-5 border-r border-border bg-sidebar px-4 py-6 text-[0.75rem] text-muted-foreground @[560px]/profile:flex">
-          <b className="font-semibold text-brand-deep">tyroTrade</b>
+          <b className="font-semibold text-brand-deep">tyro Trade</b>
           <span className="text-brand-text">＋ {t("nav.quickAction")}</span>
           <span>{t("nav.dashboard")}</span>
           <span>{t("nav.chat")}</span>
@@ -86,7 +56,7 @@ export function DashboardPreview({ t, mascotProps }) {
 
         <div className="bg-card px-5 py-6">
           <p className="text-[0.75rem] text-muted-foreground">
-            tyroTrade &nbsp;/&nbsp; {t("nav.dashboard")}
+            tyro Trade &nbsp;/&nbsp; {t("nav.dashboard")}
           </p>
 
           <div className="mt-3 flex flex-wrap items-center justify-center gap-3 @[560px]/profile:flex-nowrap @[560px]/profile:justify-start">

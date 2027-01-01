@@ -2,14 +2,6 @@ import { useSyncExternalStore } from "react"
 import { dvApi } from "@/lib/dataverse"
 import { NEWS_APP_TRADE, NEWS_COLUMNS, newsRowToEntry, publishedEntries } from "@/data/changelog"
 
-/**
- * Yenilikler kayıtları — Dataverse (tyro) `tyro_News`, yalnız bu uygulamanın satırları, giriş yapmış
- * kullanıcının belirteciyle. Sayfa oturumu boyunca bir kez okunur ve bellekte tutulur; sayfa,
- * pencere, sol menü kartı ve sayaç aynı sonucu paylaşır.
- *
- * "Okunamadı" bir durumdur, "yenilik yok" değil: sayfa ikisini ayrı söyler; pencere, kart ve sayaç
- * okunamayınca sessiz kalır (istenmeyen bir konuda uyarı olurdu).
- */
 
 export const NEWS_SET = "tyro_newses"
 const API_PATH = "/api/data/v9.2"
@@ -35,7 +27,6 @@ function set(next) {
   listeners.forEach((l) => l())
 }
 
-/** Kayıtlar (yeniden eskiye). Okunmuşsa aynı dizi döner; okunamadıysa yeniden dener. */
 export function loadNews() {
   if (state.status === "ready") return Promise.resolve(state.entries)
   inflight ??= fetchNews()
@@ -59,7 +50,6 @@ function subscribe(cb) {
   return () => listeners.delete(cb)
 }
 
-/** `{ status: "loading" | "ready" | "error", entries, error }` — ilk çağıran okumayı başlatır. */
 export function useNews() {
   return useSyncExternalStore(subscribe, () => state, () => state)
 }

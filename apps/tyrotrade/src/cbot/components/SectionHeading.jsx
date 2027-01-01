@@ -4,7 +4,6 @@ import ArrowRight01Icon from "@hugeicons/core-free-icons/ArrowRight01Icon"
 import { cbotPage } from "@/cbot/routes"
 import { useLocale } from "@/hooks/useLocale"
 
-/** Birleşik sayfalarda bölüm başlığı: sayfa adı + tek satır açıklama + sayfaya git (simge ve karo yok). */
 export function SectionHeading({ pageId, product }) {
   const { t } = useLocale()
   const page = cbotPage(pageId)

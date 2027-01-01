@@ -1,10 +1,6 @@
 import { useLocale } from "@/hooks/useLocale"
 import { formatDate } from "@/freight/lib/format"
 
-/**
- * Verinin yaşı: veri dönemi, resmî yayın günü ve bizim alma zamanımız ayrı alanlardır.
- * Kontrol saati veri dönemi değildir; bu yüzden üçü birbirine karıştırılmaz.
- */
 export function Freshness({ period, releasedAt, fetchedAt }) {
   const { t } = useLocale()
   const items = [

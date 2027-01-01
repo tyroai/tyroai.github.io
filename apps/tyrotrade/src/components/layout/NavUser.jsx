@@ -20,7 +20,6 @@ import { UserButtonText } from "./user-menu/UserButtonText"
 import { UserMenuContent } from "./user-menu/UserMenuContent"
 import { loadWhatsNewRow } from "./user-menu/whatsNewRow"
 
-// Çekmeceler yalnız telefonda ve ilk dokunuşta gerekir: ilk açılışın betiğine girmesinler.
 const PaletteSheet = lazy(() =>
   import("./user-menu/PaletteSheet").then((m) => ({ default: m.PaletteSheet })),
 )
@@ -28,17 +27,6 @@ const LanguageSheet = lazy(() =>
   import("./user-menu/LanguageSheet").then((m) => ({ default: m.LanguageSheet })),
 )
 
-/**
- * Kenar çubuğunun altındaki kullanıcı düğmesi — tyro'nun düzeni: avatar (üstünde okunmamış
- * yenilik rozeti) · ad · ünvan (yoksa e-posta) · aç/kapa oku; menüsü `UserMenuContent`.
- * Yenilik sayısı avatarda, hangi satırda olduğu menüde. Kenar çubuğu daralınca yalnız avatar
- * kalır ve rozet orada görünür.
- *
- * Çıkış mantığı paylaşılıyor (`useSignOut`): `markSignedOut`ın yönlendirmeden önce çağrılması
- * kuralı tek yerde dursun.
- *
- * @param unreadChangelog okunmamış yenilik sayısı (`Sidebar` sayar, tek sayaç).
- */
 export function NavUser({ unreadChangelog = 0 }) {
   const { isMobile, setOpenMobile } = useSidebar()
   const { t } = useLocale()
@@ -48,17 +36,13 @@ export function NavUser({ unreadChangelog = 0 }) {
   const showWhatsNew = canOpenRoute(access, "whats-new")
   const badge = showWhatsNew ? unreadChangelog : 0
   const navigateTo = useNavigate()
-  // Telefonda çekmece de kapanır.
   const navigate = (to) => {
     navigateTo(to)
     if (isMobile) setOpenMobile(false)
   }
   const handleSignOut = useSignOut()
   const prefetch = () => void loadWhatsNewRow().catch(() => {})
-  // İpucu menü açıkken susar (ikisi aynı köşeden açılır).
   const [menuOpen, setMenuOpen] = useState(false)
-  // Telefonda Tema ve Dil çekmecede: menü kapanırken açılır (menünün odağı geri verişi bitsin).
-  // `…Seen`: bir kez açılan çekmece takılı kalır (kapanış animasyonu oynasın, yeniden inmesin).
   const [paletteSheet, setPaletteSheet] = useState(false)
   const [languageSheet, setLanguageSheet] = useState(false)
   const [paletteSeen, setPaletteSeen] = useState(false)

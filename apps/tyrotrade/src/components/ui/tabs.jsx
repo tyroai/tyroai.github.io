@@ -20,20 +20,6 @@ function Tabs({
   );
 }
 
-/**
- * ⚠️ YÜKSEKLİK `h-8` DEĞİL `min-h-8` (2026-08-29, ölçülerek düzeltildi).
- *
- * `h-8` bir TABANDI ve tavan gibi davranıyordu: /profile ve /settings kendi
- * şeritlerini `h-auto ... py-2` ile kuruyor ama `h-auto` ile
- * `group-data-horizontal/tabs:h-8` FARKLI varyantlar olduğu için
- * tailwind-merge onları tekilleştiremiyor ve varyantlı olan kazanıyordu.
- * Sonuç: track 32px, tetikleyiciler 40px — yüzen aktif düğme track'in
- * altından ve üstünden taşıyor. Ölçüldü (1440x900, 1024x768 ve 768x1024,
- * iki sayfada da aynı): `overflowY = 9px`.
- *
- * `min-h-8` varsayılan şeritlerde birebir aynı 32px'i verir (içerik zaten
- * daha kısa), ama kendi yüksekliğini belirleyen çağırana yol açar.
- */
 const tabsListVariants = cva(
   "group/tabs-list inline-flex w-fit items-center justify-center rounded-lg p-[0.1875rem] text-muted-foreground group-data-horizontal/tabs:min-h-8 group-data-vertical/tabs:h-fit group-data-vertical/tabs:flex-col data-[variant=line]:rounded-none",
   {

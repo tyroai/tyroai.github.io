@@ -14,22 +14,14 @@ import {
   SHIP_HIDDEN_COLUMNS,
 } from "@/freight/lib/dataverse/columnOrder";
 
-/**
- * Seçili projenin altı veri kümesi: kolonlar, boş durum metni ve durum kuralı. Eski alt panel
- * (`ProjectDetailPanel`) ve yeni tasarımın çekmecesi aynı tanımı okur; iki yüzey aynı projede
- * farklı kolon ya da farklı "satır yok" söylemez.
- */
 
 export type ChildTabKey = "lines" | "ship" | "expense" | "actualExpense" | "sales" | "purchase";
 
 type Row = Record<string, unknown>;
 
-/** Bir alt sekmenin verisi ve durumu. */
 export interface DetailSource {
   rows: Row[];
-  /** İstek yolda (satırlar henüz yok). */
   pending?: boolean;
-  /** Sorulmadı: önbellekte yok ve istek atılmadı. */
   notFetched?: boolean;
   error?: string | null;
 }
@@ -44,7 +36,6 @@ export interface DetailTabConfig {
   numberColumns?: readonly string[];
 }
 
-// Masraf adı (`mserp_expensename`) sanal kolon: satırlara sayfada eklenir.
 const EXPENSE_VIEW_COLUMNS = [
   "mserp_tryexpensetype",
   "mserp_expensename",
@@ -56,7 +47,6 @@ export const DETAIL_TABS: Record<ChildTabKey, DetailTabConfig> = {
     label: "dm.tab.lines",
     emptyKey: "dm.empty.proj.lines",
     columnOrderId: "lines",
-    // Gösterilen küme çekilenden dar: kalan alanlar composeProjects ve Excel için.
     columns: [...PROJECT_LINE_DISPLAY_COLUMNS],
     numberColumns: PROJECT_LINE_NUMBER_COLUMNS,
   },
@@ -65,7 +55,6 @@ export const DETAIL_TABS: Record<ChildTabKey, DetailTabConfig> = {
     emptyKey: "dm.empty.proj.ship",
     columnOrderId: "ship",
     priorityColumns: SHIP_DISPLAY_COLUMNS,
-    // RecID aramaları ve teknik alanlar ekranda bir şey söylemiyor (Excel'de kalır).
     hideColumns: SHIP_HIDDEN_COLUMNS,
   },
   expense: {
@@ -104,10 +93,6 @@ export const DETAIL_TABS: Record<ChildTabKey, DetailTabConfig> = {
 
 export const DETAIL_ORDER: ChildTabKey[] = ["lines", "ship", "expense", "actualExpense", "sales", "purchase"];
 
-/**
- * Sekmenin boş durum metninin anahtarı ve ön eki. Proje seçili değilken çağrılmaz.
- * Sıra: hata → sorulmadı → bu projede satır yok ("soramadık ≠ veri yok").
- */
 export function detailEmpty(tab: ChildTabKey, src: DetailSource): { key: string; error?: string } {
   if (src.error) return { key: "dm.banner.error", error: src.error };
   if (src.notFetched) return { key: "dm.empty.notFetched" };

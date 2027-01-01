@@ -5,10 +5,6 @@ import { paceOf } from "./model";
 import { UsageBar } from "./parts";
 import { useEfcLocale } from "./strings";
 
-/**
- * Tempo şeridi: bütçeden ne kaldığı tek rakam, altında gerçekleşen ve planlananın bütçedeki payı
- * ile "bugün" işareti. Rakamların hepsi seçiciden gelir; burada yalnız oran çizilir.
- */
 export function PaceCard({ summary, win, todayIso }: { summary: PnlSummary; win: BudgetWindow; todayIso: string }) {
   const { t } = useEfcLocale();
   const { totals } = summary;

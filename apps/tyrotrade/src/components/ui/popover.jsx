@@ -15,11 +15,11 @@ function PopoverTrigger({
   return <PopoverPrimitive.Trigger data-slot="popover-trigger" {...props} />;
 }
 
-// Genişlik ailesi (docs/design-system.md → Katmanlar); telefonda kenardan 12 px içeride.
 const POPOVER_SIZES = {
   sm: "w-72",
   md: "w-[min(23rem,calc(100vw-1.5rem))]",
   lg: "w-[min(31rem,calc(100vw-1.5rem))]",
+  xl: "w-[min(52rem,calc(100vw-1.5rem))]",
 };
 
 function PopoverContent({

@@ -38,11 +38,6 @@ import { canOpenRoute } from "@/access"
 import { searchPagesFor } from "@/components/layout/cbotNav"
 import { useTheme } from "@/hooks/useTheme"
 
-// Keep in sync with src/components/layout/Sidebar.jsx + CommandPalette.jsx.
-// "Profilim" is here too even though it has no sidebar entry (it is reached
-// from the user menu): the account page should not be the one route search
-// cannot find. External group below mirrors the Copilot sidebar entry —
-// same URL, same new-tab behavior, same external arrow hint.
 const PAGES = [
   { id: "dashboard", path: "/dashboard", labelKey: "nav.dashboard", icon: DashboardSquare01Icon },
   { id: "chat", path: "/chat", labelKey: "nav.chat", icon: AiChat02Icon },
@@ -59,14 +54,6 @@ const PAGES = [
 ]
 
 
-/**
- * Yetkisiz sayfa aramada ve komut paletinde ÇIKMAZ.
- *
- * Bu iki yüzey en kolay atlanan yerlerdir: sidebar süzülse bile burada
- * kalan bir girdi, kullanıcıyı "yetkiniz yok" sayfasına götüren bir
- * kısayol olurdu — ve arama sonuçları, bir sayfanın var olduğunu menüden
- * daha yüksek sesle söyler. Süzgeç sidebar/launcher ile aynı fonksiyon.
- */
 export function HeaderSearch({ app = "trade", onNavigate, onNewChat }) {
   const { t, toggle: toggleLocale } = useLocale()
   const access = useAccess()
@@ -88,7 +75,6 @@ export function HeaderSearch({ app = "trade", onNavigate, onNewChat }) {
           aria-label={t("header.searchAria")}
           className={cn(
             "ml-auto hidden sm:flex items-center h-9 rounded-xl border border-input/80 bg-background/60 text-sm text-muted-foreground hover:bg-accent hover:text-foreground hover:border-input transition shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-            // CBOT: yenile düğmesi gibi kare simge; tıklayınca sola doğru genişleyip arama kutusu olur (sağ kenar sabit).
             compact
               ? cn("justify-center overflow-hidden transition-[width,background-color,border-color,color] duration-300 ease-out motion-reduce:transition-none", open ? "w-64 justify-start gap-2 px-3" : "w-9 px-0")
               : "gap-2 px-3 sm:w-56 lg:w-72",

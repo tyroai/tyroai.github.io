@@ -16,7 +16,7 @@
       "/images/*",
       "/mail/*",
       "/voiceassets/*",
-      "/cbot-data/*",
+      "/cbot-data/*", "/cbot-archive/*",
       "/pyodide/*",
       "*.{js,css,json,webmanifest,svg,png,jpg,jpeg,gif,webp,ico,txt,map,woff,woff2,mp3,wav,wasm,mjs,whl,zip}"
     ]
@@ -58,6 +58,7 @@
     ".wasm": "application/wasm",
     ".mjs": "text/javascript",
     ".whl": "application/zip",
-    ".zip": "application/zip"
+    ".zip": "application/zip",
+    ".gz": "application/gzip"
   }
 }

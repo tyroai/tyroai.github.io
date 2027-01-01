@@ -1,8 +1,6 @@
-/**
- * wasde metinleri. Anahtar öneki: cbot.wasde.*; terim ipuçları cbot.term.wasde* — TR ve EN aynı anahtarları taşır.
- * `[görünen metin](terimKimliği)` işareti metnin içinde `Term` ipucu olur (modules/wasde/terms.js).
- */
-export const wasde = {
+import { wasdeMore } from "./wasdeMore.js"
+
+const base = {
   tr: {
     "cbot.wasde.card": "Arz ve talep dengesi",
     "cbot.wasde.empty": "Bu seçim için WASDE verisi yok.",
@@ -17,9 +15,8 @@ export const wasde = {
     "cbot.wasde.mode.years": "Sezonlar",
     "cbot.wasde.mode.revisions": "Tahmin geçmişi",
     "cbot.wasde.col.item": "Kalem",
-    "cbot.wasde.col.unit": "Birim",
-    "cbot.wasde.col.current": "Bu yayın",
-    "cbot.wasde.col.previous": "Önceki yayın",
+    "cbot.wasde.col.current": "Güncel · {month}",
+    "cbot.wasde.col.previous": "Önceki · {month}",
     "cbot.wasde.col.change": "Değişim",
     "cbot.wasde.col.lastYear": "Geçen sezon",
     "cbot.wasde.flag.actual": "Gerçekleşen",
@@ -33,8 +30,10 @@ export const wasde = {
     "cbot.wasde.note.years": "Her çubuk, USDA'nın o sezon için son değeridir. Projeksiyon, sürmekte olan sezonun tahminidir; değişebilir.",
     "cbot.wasde.note.revisions": "Çizgi, USDA'nın seçili sezon için her yayında verdiği tahmindir (son yayınlar).",
     "cbot.wasde.note.units": "Birimler karıştırılmaz: ABD satırları yerel birimle, dünya satırları milyon metrik tonla verilir.",
-    "cbot.wasde.note.stu": "[Stok/kullanım oranı](wasdeStocksToUse): USDA'nın verdiği oran; yoksa [sezon sonu stoku](wasdeEndingStocks) ÷ toplam kullanım × 100.",
-    "cbot.wasde.note.stuDomestic": "[Stok / iç kullanım](wasdeStocksToUse): [sezon sonu stoku](wasdeEndingStocks) ÷ iç kullanım × 100 (yayınlanmış oran yok; ihracat paydada değil).",
+    "cbot.wasde.note.published": "[Stok/kullanım oranı](wasdeStocksToUse): USDA'nın tabloda verdiği oran.",
+    "cbot.wasde.note.total": "[Stok/kullanım oranı](wasdeStocksToUse): [sezon sonu stoku](wasdeEndingStocks) ÷ toplam kullanım (iç kullanım + ihracat) × 100.",
+    "cbot.wasde.note.world": "Dünya [stok/kullanım oranı](wasdeStocksToUse): [sezon sonu stoku](wasdeEndingStocks) ÷ dünya iç kullanımı × 100. Ülkeler arası ticaret dünya kullanımına eklenmez.",
+    "cbot.wasde.note.country": "Ülke [stok/kullanım oranı](wasdeStocksToUse): [sezon sonu stoku](wasdeEndingStocks) ÷ (iç kullanım + ihracat) × 100.",
     "cbot.wasde.headline.production": "ABD üretimi ({year})",
     "cbot.wasde.headline.use": "ABD toplam kullanım ({year})",
     "cbot.wasde.headline.ending": "ABD sezon sonu stoku ({year})",
@@ -111,7 +110,6 @@ export const wasde = {
     "cbot.wasde.m.useTotal": "Toplam kullanım",
     "cbot.wasde.m.ending": "Sezon sonu stoku",
     "cbot.wasde.m.stu": "Stok/kullanım oranı",
-    "cbot.wasde.m.stuDomestic": "Stok / iç kullanım",
     "cbot.wasde.m.price": "Ortalama çiftçi fiyatı",
     "cbot.wasde.unit.acres": "milyon acre",
     "cbot.wasde.unit.bushelsPerAcre": "bushel/acre",
@@ -146,9 +144,8 @@ export const wasde = {
     "cbot.wasde.mode.years": "Seasons",
     "cbot.wasde.mode.revisions": "Forecast history",
     "cbot.wasde.col.item": "Item",
-    "cbot.wasde.col.unit": "Unit",
-    "cbot.wasde.col.current": "This release",
-    "cbot.wasde.col.previous": "Previous release",
+    "cbot.wasde.col.current": "Current · {month}",
+    "cbot.wasde.col.previous": "Previous · {month}",
     "cbot.wasde.col.change": "Change",
     "cbot.wasde.col.lastYear": "Last season",
     "cbot.wasde.flag.actual": "Actual",
@@ -162,8 +159,10 @@ export const wasde = {
     "cbot.wasde.note.years": "Each bar is USDA's latest value for that season. A projection is a forecast for a season still running and can change.",
     "cbot.wasde.note.revisions": "The line shows USDA's forecast for the selected season in each report (latest reports shown).",
     "cbot.wasde.note.units": "Units are never mixed: U.S. rows use domestic units, world rows use million metric tons.",
-    "cbot.wasde.note.stu": "[Stocks-to-use ratio](wasdeStocksToUse): USDA's ratio where published; otherwise [ending stocks](wasdeEndingStocks) ÷ total use × 100.",
-    "cbot.wasde.note.stuDomestic": "[Stocks / domestic use](wasdeStocksToUse): [ending stocks](wasdeEndingStocks) ÷ domestic use × 100 (no published ratio; exports excluded).",
+    "cbot.wasde.note.published": "[Stocks-to-use ratio](wasdeStocksToUse): the ratio USDA publishes in the table.",
+    "cbot.wasde.note.total": "[Stocks-to-use ratio](wasdeStocksToUse): [ending stocks](wasdeEndingStocks) ÷ total use (domestic use + exports) × 100.",
+    "cbot.wasde.note.world": "World [stocks-to-use ratio](wasdeStocksToUse): [ending stocks](wasdeEndingStocks) ÷ world domestic use × 100. Trade between countries is not added to world use.",
+    "cbot.wasde.note.country": "Country [stocks-to-use ratio](wasdeStocksToUse): [ending stocks](wasdeEndingStocks) ÷ (domestic use + exports) × 100.",
     "cbot.wasde.headline.production": "U.S. production ({year})",
     "cbot.wasde.headline.use": "U.S. total use ({year})",
     "cbot.wasde.headline.ending": "U.S. ending stocks ({year})",
@@ -240,7 +239,6 @@ export const wasde = {
     "cbot.wasde.m.useTotal": "Total use",
     "cbot.wasde.m.ending": "Ending stocks",
     "cbot.wasde.m.stu": "Stocks-to-use ratio",
-    "cbot.wasde.m.stuDomestic": "Stocks / domestic use",
     "cbot.wasde.m.price": "Avg. farm price",
     "cbot.wasde.unit.acres": "million acres",
     "cbot.wasde.unit.bushelsPerAcre": "bushels/acre",
@@ -261,4 +259,9 @@ export const wasde = {
     "cbot.term.wasdeRevision": "In each new monthly report USDA updates its forecast for the same season. A change from the previous report is called a revision.",
     "cbot.term.wasdeResidual": "The difference the other items cannot explain. It is added so that supply and use balance.",
   },
+}
+
+export const wasde = {
+  tr: { ...base.tr, ...wasdeMore.tr },
+  en: { ...base.en, ...wasdeMore.en },
 }

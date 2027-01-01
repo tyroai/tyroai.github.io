@@ -25,46 +25,17 @@ import { LockedCard } from "@/freight/components/overview/LockedCard";
 interface PeriodPerformanceTileProps {
   projects: Project[];
   now?: Date;
-  /** Financial year the dashboard is currently scoped to (from the period
-   *  filter's fyKey). The sparkline buckets align to THIS year, not the
-   *  calendar-current FY — otherwise, once `now` rolls into a new FY with no
-   *  data yet, the sparkline anchors to an empty range while the filtered
-   *  projects (a past FY) all fall outside it → a flat/blank chart. Defaults
-   *  to the FY of `now` when omitted. */
   fy?: FinancialYear;
   span?: string;
   rowSpan?: string;
   onClick?: () => void;
-  /** Realized (gerçekleşen) net P&L (USD) for the filtered set — null
-   *  until the scoped expense rollup has covered it. */
   realizedPL?: number | null;
-  /** Realized margin % (pl / realized sales). null when uncovered. */
   realizedMarginPct?: number | null;
-  /** Projects that fed the realized figures (for the tooltip). */
   realizedContributingCount?: number;
-  /** Scoped realized-expense rollup fetch in flight. While true AND the
-   *  realized P&L hasn't landed yet, the Gerçekleşen P&L value slot shows
-   *  a spinner (same "veri geliyor" cue as the Sefer Takibi expense card)
-   *  instead of the static "—" placeholder. */
   realizedFetching?: boolean;
-  /** Öngörü kutularının değeri — alttaki "Canlı Gerçekleşen P&L" tablosunun
-   *  Forecast Qty / Forecast MC TOPLAMI. Verilirse kart kendi toplamını
-   *  HESAPLAMAZ: tablo projeyi yalnız operasyon ayı mali yılın içindeyse
-   *  sayıyor, kartın ham Σ'sı ise filtredeki her projeyi — ikisi ayrı
-   *  kurulsaydı aynı ekranda iki farklı öngörü yazardı. */
   forecast?: { qtyTons: number; plUsd: number };
 }
 
-/**
- * Executive hero tile — period-scoped headline KPIs with a 12-month
- * project-creation sparkline. Shows: total project count, total cargo
- * value (USD-only sum), estimated P&L margin, and an area sparkline
- * derived from `projectDate` distribution.
- *
- * The sparkline uses the project-creation month as its bucketing key —
- * an "intake heatmap" rather than realised cashflow, since realised
- * sales are still partial in our dataset (Phase I.9 caveat).
- */
 function PeriodPerformanceTileInner({
   projects,
   now = new Date(),
@@ -77,9 +48,6 @@ function PeriodPerformanceTileInner({
   realizedFetching = false,
   forecast,
 }: PeriodPerformanceTileProps) {
-  // Resolved (literal rgb) accent: recharts writes stroke/stopColor straight
-  // onto SVG attributes, which reject var(). The hook re-resolves on palette
-  // and theme changes.
   const accent = useResolvedBrandAccent();
   const { t } = useLocale();
 
@@ -88,8 +56,6 @@ function PeriodPerformanceTileInner({
     usingExport, exportMonths, pnlLoading, contributingCount, sparkline,
   } = usePeriodPerformance({ projects, now, fy, realizedPL, realizedContributingCount, forecast });
 
-  // These sign money, so the P&L tokens: profit → --pl-pos, loss → --pl-neg,
-  // flat → --pl-neutral. Lands in a DOM style, so the raw var is fine.
   const plColor = (v: number) =>
     v > 0 ? "var(--pl-pos)" : v < 0 ? "var(--pl-neg)" : "var(--pl-neutral)";
 
@@ -108,10 +74,8 @@ function PeriodPerformanceTileInner({
       onClick={onClick}
     >
       <div className="@container flex flex-col gap-2 h-full">
-        {/* 5-up KPI row. Column count follows the CARD's own width (container
-            query), not the viewport — so when the TYRO Chat drawer opens and
-            the card narrows, it steps 5 → 3 → 2 columns instead of overflowing
-            (the $79,8 Mn values used to overlap). */}
+        {
+}
         <div className="grid grid-cols-2 @sm:grid-cols-3 @xl:grid-cols-5 gap-2.5">
           <KPI
             label={t("dash.tile.period.projectCount")}
@@ -178,11 +142,6 @@ function PeriodPerformanceTileInner({
                   />
                 </span>
               ) : realizedFetching || pnlLoading ? (
-                // Rollup hesaplanırken — Sefer Takibi gider kartındaki
-                // "veri geliyor" ipucuyla aynı: dönen spinner + kısa etiket.
-                // Gerçekleşen taraf uygulama genelinde emerald kodlu.
-                // `self-center` — üst KPI kutusu `items-baseline` hizaladığı
-                // için spinner başlığa yapışmasın; dikeyde ortalanır.
                 <span className="inline-flex items-center gap-2 whitespace-nowrap self-center">
                   <Loader2
                     className="size-5 animate-spin"
@@ -201,7 +160,7 @@ function PeriodPerformanceTileInner({
           />
         </div>
 
-        {/* Sparkline — 12-month project intake distribution */}
+        { }
         <div className="flex-1 min-h-[3.5rem] relative">
           <ResponsiveContainer width="100%" height="100%">
             <AreaChart
@@ -232,8 +191,6 @@ function PeriodPerformanceTileInner({
               <YAxis hide />
               <Tooltip
                 cursor={{ stroke: accent.solid, strokeOpacity: 0.3 }}
-                // The tooltip chrome is a plain DOM node, so CSS vars are
-                // fine here — only the SVG props above need literals.
                 contentStyle={{
                   background: "color-mix(in oklab, var(--popover) 96%, transparent)",
                   color: "var(--popover-foreground)",
@@ -249,9 +206,6 @@ function PeriodPerformanceTileInner({
                   color: "var(--popover-foreground)",
                   marginBottom: 2,
                 }}
-                // recharts' Formatter type widens `value` to `ValueType |
-                // undefined`. Coerce to number and return the [value, name]
-                // tuple it expects.
                 formatter={(v) =>
                   usingExport
                     ? [
@@ -295,10 +249,6 @@ function KPI({
   value: React.ReactNode;
 }) {
   return (
-    // h-full + mt-auto pins every number to the bottom of the row. Grid cells
-    // already stretch to the tallest KPI, so a label that wraps to two lines
-    // ("TAHMİNLENEN TONAJ") no longer pushes its value below the ones whose
-    // label fits on one ("PROJE SAYISI") — they all sit on the same line.
     <div className="flex flex-col gap-1 min-w-0 h-full" title={tooltip}>
       <div className="text-[0.625rem] uppercase tracking-wider text-muted-foreground/85 leading-tight">
         {label}
@@ -308,7 +258,6 @@ function KPI({
   );
 }
 
-/** E.M Bakış kart kapısı (`tyro_emcards`): kişiye kapalıysa kartın yerine kilitli kutu. */
 export function PeriodPerformanceTile(props: ComponentProps<typeof PeriodPerformanceTileInner>) {
   return useEmCard("period") ? <PeriodPerformanceTileInner {...props} /> : <LockedCard titleKey="dash.locked.period" />;
 }

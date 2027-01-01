@@ -3,10 +3,6 @@ import Database01Icon from "@hugeicons/core-free-icons/Database01Icon"
 import { EmptyState, Skeleton } from "@/cbot/ui"
 import { useLocale } from "@/hooks/useLocale"
 
-/**
- * Yükleniyor / okunamadı / veri yok: üçü AYRI durum ("soramadık ≠ veri yok"). Hazır ve dolu
- * veride `null` döner; sayfa kendi içeriğini çizer.
- */
 export function DataState({ status, empty = false, emptyKey = "cbot.state.empty", emptyVars }) {
   const { t } = useLocale()
   if (status === "loading") return <Skeleton height="12rem" />

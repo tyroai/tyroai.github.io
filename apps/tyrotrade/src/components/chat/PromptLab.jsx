@@ -8,8 +8,6 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/compone
 import { Button } from "@/components/ui/button"
 import { useLocale } from "@/hooks/useLocale"
 import { usePrompts } from "@/hooks/usePrompts"
-// Katlama tek kaynaktan: "odeme" → "ödeme", I/ı çifti doğru eşleşsin diye.
-// Dosyanın tek importu bir `import type`, yani çalışma zamanında sıfır yük.
 import { foldTr } from "@/freight/components/fixed-costs/columns"
 import { promptIcon } from "./promptIcons"
 import { PromptText } from "./PromptText"
@@ -18,33 +16,6 @@ import { cn } from "@/lib/utils"
 const RING = "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
 const ALL = "__all__"
 
-/**
- * Öneri Laboratuvarı — hazır önerilerin tam listesi.
- *
- * Boş sohbetteki çipler bir VİTRİNDİR; burası katalogun tamamı. İki yüzey
- * aynı veriden beslenir, yani bir öneri eklemek tek yerde olur.
- *
- * SEÇİM GÖNDERMEZ, YAZAR: öneri besteciye düşer ve ilk yer tutucu
- * (`[proje no]`) seçili kalır. Doğrudan göndermek, içinde doldurulmamış
- * parantez olan bir cümleyi asistana yollamak olurdu.
- *
- * Bu turda düzelen dört şey:
- *
- * 1. ARAMA BANDA TAŞINDI. Pencerede üç yatay ayraç vardı ve arama gövdenin
- *    içinde, başlıktan kopuk duruyordu; galeri arayüzlerinin tamamı (Copilot
- *    Prompt Gallery, Gemini, Notion) aramayı başlıkla aynı banda koyuyor.
- * 2. SAYAÇ BAŞLIĞA DEĞİL, ÜÇ YERE. Başlıkta sayı göstermek moda; işe yarayanı
- *    seçim noktasındaki sayı. Toplam altyazıda, konu başına rayda, sonuç
- *    sayısı ise canlı bölgede. Üçü de TEK memo'dan okur — ayrı türetme,
- *    rozetin listeyle sessizce ayrışması demekti.
- * 3. ARAMA VE KONU ARTIK BİRLİKTE DARALTIR. Konuya basmak aramayı
- *    sıfırlıyordu; artık arama kalır, sonuç seçili konuya kapsanır ve
- *    "Tümü" katalogun tamamında gezer — rozetler ancak böyle anlam kazanır.
- * 4. TEK KIRILIM. Gövde 640'ta satıra dönerken ray düzeni 768'lik bir
- *    JS kontrolüyle seçiliyordu; arada kalan bantta yatay şerit sınıfları
- *    dikey rayın yerine geçip kart sütununu eziyordu. Artık ikisi de CSS'te
- *    ve aynı eşikte.
- */
 export function PromptLab({ open, onOpenChange, agentName, onPick }) {
   const { t } = useLocale()
   const { topics } = usePrompts(agentName)
@@ -53,18 +24,12 @@ export function PromptLab({ open, onOpenChange, agentName, onPick }) {
   const searchRef = useRef(null)
   const resultsRef = useRef(null)
   const railRef = useRef(null)
-  // Seçimle kapanışta odağı Radix'in tetikleyiciye iade etmesini engeller:
-  // besteci odağı `handlePromptPick` içinde alıyor ve iade onu geri çalıyordu.
   const pickedRef = useRef(false)
 
-  // Seçili konu TÜRETİLİR: asistan değişince katalog da değişiyor ve saklanan
-  // id artık var olmayabiliyor.
   const topicId = pickedTopic === ALL || topics.some((x) => x.id === pickedTopic) ? pickedTopic : ALL
 
   const q = foldTr(query.trim())
 
-  // Rozet ve liste TEK kaynaktan. Ayrı iki türetme, rozetin filtresiz
-  // listenin filtreli olması gibi klasik bir hataya davetiye.
   const matchesByTopic = useMemo(
     () =>
       new Map(
@@ -121,9 +86,6 @@ export function PromptLab({ open, onOpenChange, agentName, onPick }) {
       <DialogContent
         showCloseButton={false}
         onOpenAutoFocus={(e) => {
-          // Odak DOM'daki ilk düğmeye (kapat) düşüyordu; aramaya ulaşmak altı
-          // Tab sürüyordu. Dokunmatikte arama odaklanmaz — yumuşak klavye
-          // pencerenin yarısını yerdi.
           e.preventDefault()
           if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) searchRef.current?.focus()
           else resultsRef.current?.focus()
@@ -135,8 +97,6 @@ export function PromptLab({ open, onOpenChange, agentName, onPick }) {
           }
         }}
         onKeyDown={(e) => {
-          // Escape önce ARAMAYI temizler, sonra pencereyi kapatır. Durdurmak
-          // şart: sohbet dock'u Escape'i window'da dinliyor.
           if (e.key === "Escape" && query) {
             e.preventDefault()
             e.stopPropagation()
@@ -149,8 +109,8 @@ export function PromptLab({ open, onOpenChange, agentName, onPick }) {
       >
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-border/60 px-4 py-2.5 sm:px-5 sm:py-3">
           <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-brand/10 text-brand-ink">
-            {/* Bestecideki ampulün AYNI glifi: düğme ile açtığı yer aynı
-                işareti taşısın. */}
+            {
+}
             <HugeiconsIcon icon={Idea01Icon} className="size-4" strokeWidth={1.9} />
           </span>
           <div className="min-w-0 flex-1">
@@ -195,7 +155,6 @@ export function PromptLab({ open, onOpenChange, agentName, onPick }) {
                     setQuery("")
                     searchRef.current?.focus()
                   }}
-                  // 24 piksel: 16'lık hedef dokunmatikte WCAG 2.5.8'in altında.
                   className={cn("grid size-6 shrink-0 place-items-center rounded-md text-muted-foreground hover:text-foreground", RING)}
                 >
                   <HugeiconsIcon icon={Cancel01Icon} className="size-3.5" strokeWidth={2.4} />
@@ -221,9 +180,6 @@ export function PromptLab({ open, onOpenChange, agentName, onPick }) {
             ref={railRef}
             onKeyDown={onRailKeyDown}
             aria-label={t("prompts.topics")}
-            // Tek DOM, iki düzen, TEK kırılım: dar alanda yatay şerit,
-            // 640'tan itibaren sol ray. Eskiden düzeni JS (768) seçiyordu ve
-            // arada kalan bantta ikisi çakışıyordu.
             className="flex shrink-0 gap-1.5 overflow-x-auto overscroll-x-contain border-b border-border/60 px-3 py-2 [scrollbar-width:none] sm:block sm:w-56 sm:space-y-0.5 sm:overflow-x-visible sm:overflow-y-auto sm:overscroll-contain sm:border-b-0 sm:border-r sm:p-2 [&::-webkit-scrollbar]:hidden"
           >
             {rail.map((item) => {
@@ -246,9 +202,8 @@ export function PromptLab({ open, onOpenChange, agentName, onPick }) {
                 >
                   <HugeiconsIcon icon={item.icon} className="size-4 shrink-0" strokeWidth={1.8} />
                   <span className="whitespace-nowrap sm:whitespace-normal sm:leading-tight">{item.label}</span>
-                  {/* Sayı SEÇİM NOKTASINDA durur. Sıfır sonuçta satır
-                      kaybolmaz, yalnızca söner — kullanıcı katalogun şeklini
-                      kaybetmesin. */}
+                  {
+}
                   <span
                     className={cn(
                       "ml-auto shrink-0 pl-1 text-[0.65625rem] tabular-nums text-muted-foreground/70",
@@ -270,15 +225,11 @@ export function PromptLab({ open, onOpenChange, agentName, onPick }) {
               className="px-4 pb-1 pt-3 text-[0.71875rem] leading-snug text-muted-foreground sm:px-5"
             >
               {query.trim()
-                ? // Tek konuya düşen sonuçta "1 konuda" demiyoruz: çoğul eki
-                  // dört dilde ayrı bir mekanizma ister ve cümle zaten sayıyı
-                  // taşıyor.
+                ?
                   topicId === ALL && topicsWithHits > 1
                   ? t("prompts.resultCountIn", { n: results.length, topics: topicsWithHits })
                   : t("prompts.resultCount", { n: results.length })
-                : // "Tümü" + arama yokken sayı ZATEN altyazıda: aynı sayıyı
-                  // iki satır arayla tekrar etmek yerine seçimin ne yapacağını
-                  // söylüyoruz — kullanıcının burada bilmediği tek şey o.
+                :
                   (activeTopic?.blurb ?? t("prompts.pickHint"))}
             </p>
 
@@ -286,8 +237,6 @@ export function PromptLab({ open, onOpenChange, agentName, onPick }) {
               id="promptlab-results"
               ref={resultsRef}
               tabIndex={-1}
-              // İki sütun 768'den itibaren: 640'ta ray çıkınca kart sütunu
-              // 180 pikselе iniyordu.
               className="grid min-h-0 flex-1 auto-rows-min grid-cols-1 gap-1.5 overflow-y-auto overflow-x-hidden overscroll-contain p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] outline-none sm:p-4 md:grid-cols-2"
             >
               {results.map((p) => (
@@ -318,8 +267,8 @@ export function PromptLab({ open, onOpenChange, agentName, onPick }) {
                         </span>
                       )}
                     </span>
-                    {/* Dokunmatikte hover yok: ok orada SÖNÜK ama görünür
-                        durur, imleçli cihazda eski davranış korunur. */}
+                    {
+}
                     <HugeiconsIcon
                       icon={ArrowRight01Icon}
                       className="mt-1 size-4 shrink-0 text-muted-foreground opacity-40 transition-opacity [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover/prompt:opacity-70"

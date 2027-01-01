@@ -15,16 +15,10 @@ const BrandOrb = React.lazy(async () => {
   return { default: mod.BrandOrb as React.ComponentType<{ surface: string; state: string; size: number }> };
 });
 
-/** Bin tonu kısa yazar: 123k t, 4.5k t. */
 function kt(t: number): string {
   return t >= 1e4 ? `${Math.round(t / 1e3)}k t` : t >= 1e3 ? `${(t / 1e3).toFixed(1)}k t` : `${tons(t)} t`;
 }
 
-/**
- * Özet kartı (Fixed Costs'taki tempo şeridinin sefer karşılığı): yoldaki tonaj, aşamaların tonaj
- * payı ve plana göre bugüne kadar yüklenmiş olması gereken pay; sağda dört gösterge. Efsane maddesi
- * aşama süzgeci, gösterge mercektir. Üç görünümde aynı yerde durur.
- */
 export function EvoSummary({
   s,
   stage,
@@ -65,7 +59,7 @@ export function EvoSummary({
         <div className="evo-big num">
           {tons(s.afloatTons)} t <small>{t("evo.sum.of", { tons: tons(s.tons), n: s.count })}</small>
         </div>
-        {/* Dolma sahnesi yalnız ilk çizimde oynar: süzgeç değişince öznitelik aynı kaldığı için yeniden başlamaz. */}
+        { }
         <div className="evo-pace" data-anim="">
           <div className="fill" aria-hidden="true" data-filtered={stage ? "" : undefined}>
             {PROGRESS_ORDER.filter((id) => id !== "tbn").map((id) => (
@@ -143,17 +137,12 @@ export function EvoSummary({
   );
 }
 
-/**
- * TYRO notu: görünen seferlerden kuralla üretilir (dil modeli değil). "Brifing" en riskli üç seferi
- * nedenleriyle okur; ekran okuyucuya da duyurulur.
- */
 export function EvoNote({ ranked, today, briefOn, onBrief }: { ranked: readonly Ranked[]; today: string; briefOn: boolean; onBrief: () => void }) {
   const { t, locale } = useEvoLocale();
   const live = useVesselsLive();
   const why = useReasonText();
   const voyageName = useVoyageName();
   const name = (r: Ranked) => voyageName(r.v);
-  // Parantez içinde cümlenin ortasında: ilk harf küçülür (kısaltmayla başlıyorsa dokunulmaz).
   const low = (x: string) => (x.length > 1 && x[1] === x[1].toLocaleLowerCase(locale) ? x[0].toLocaleLowerCase(locale) + x.slice(1) : x);
   const reasons = (r: Ranked) => r.reasons.slice(0, 2).map(why).map(low).join(", ");
   const hot = ranked.filter((r) => r.score >= ATTENTION_SCORE).length;

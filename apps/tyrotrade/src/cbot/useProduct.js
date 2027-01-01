@@ -4,7 +4,6 @@ import { DEFAULT_PRODUCT, isProduct } from "@/cbot/products"
 
 const KEY = "tyro-cbot-product"
 
-// Depolama kapalı olabilir (gizli pencere, engelli site verisi): okunamazsa varsayılana düşer.
 function remembered() {
   try {
     const v = localStorage.getItem(KEY)
@@ -18,14 +17,9 @@ function remember(product) {
   try {
     localStorage.setItem(KEY, product)
   } catch {
-    // kalıcı olmaz, adresteki seçim yine çalışır
   }
 }
 
-/**
- * Seçili ürün adreste (`?p=corn`): yenilemede ve paylaşılan bağlantıda korunur. Adreste yoksa son
- * seçilen ürün gelir; böylece kenar çubuğundan başka sayfaya geçince ürün mısıra dönmez.
- */
 export function useProduct() {
   const [params, setParams] = useSearchParams()
   const raw = params.get("p")

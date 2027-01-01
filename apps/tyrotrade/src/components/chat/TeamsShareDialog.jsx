@@ -10,20 +10,6 @@ import { buildTeamsChatLink, teamsRecipients } from "@/lib/teamsShare"
 import { TeamsLogo } from "./TeamsGlyph"
 import { toast } from "sonner"
 
-/**
- * "Teams'te gönder" kutusu — alıcı seçimi + derin bağlantı.
- *
- * Kuralın tamamı `lib/teamsShare.js`te yazılı (neden alıcı BURADA
- * seçiliyor, neden mesaj kendiliğinden gitmiyor, 2048 tavanı).
- *
- * ⚠️ **SEÇİCİ KOPYALANMADI**: `RecipientField` + `useRecentPeople`, uyarı
- * postasının kutusunun kullandığı tarifin aynısı. İkinci bir kopya zamanla
- * iki farklı davranışa dönerdi (o dosyanın kendi yorumu).
- *
- * ⚠️ **PENCERE TIKLAMA JESTİNİN İÇİNDE AÇILIR.** Uzun mesajda panoya yazma
- * `await` edilseydi tarayıcı pencereyi "kullanıcı istemedi" sayıp
- * engellerdi — WhatsApp düğmesinde bir kez ölçülmüş tuzak.
- */
 export default function TeamsShareDialog({ text, onClose }) {
   const { t } = useLocale()
   const suggestions = useRecentPeople(true)
@@ -35,8 +21,6 @@ export default function TeamsShareDialog({ text, onClose }) {
   function open() {
     const { url, truncated } = buildTeamsChatLink(addresses, text)
     if (truncated) {
-      // Pano sözü BEKLENMEZ (bkz. yukarıdaki not); başarısız olursa sessiz
-      // kalmaz, kullanıcı yine kopyalayabilsin diye toast düşer.
       navigator.clipboard
         ?.writeText(text)
         .then(() => toast.success(t("chat.message.teams.copied")))
@@ -88,9 +72,8 @@ export default function TeamsShareDialog({ text, onClose }) {
           suggestions={suggestions}
           placeholder={t("chat.message.teams.toPlaceholder")}
         />
-        {/* Adı yazılıp adresi çözülemeyen kişi SESSİZCE düşmez: Teams UPN
-            bekliyor ve bir adı UPN yerine yollamak kimseye açılmamak
-            demek. */}
+        {
+}
         {unresolved.length > 0 && (
           <p className="text-[0.71875rem] leading-snug text-warning">
             {t("chat.message.teams.needsAddress").replace("{names}", unresolved.join(", "))}

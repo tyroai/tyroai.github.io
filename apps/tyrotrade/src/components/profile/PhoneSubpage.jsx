@@ -4,11 +4,6 @@ import { HugeiconsIcon } from "@hugeicons/react"
 import ArrowLeft01Icon from "@hugeicons/core-free-icons/ArrowLeft01Icon"
 import { useLocale } from "@/hooks/useLocale"
 
-/**
- * Telefon alt sayfası: yapışkan üst çubukta "‹ Profilim" ve bölüm adı (sayfanın h1'i). Açılınca
- * odak başlığa gelir: ekran okuyucu yeni sayfanın adını okur. Odak ve giriş hareketi bölüm
- * kimliğine bağlı, başlığa değil: dil değişince başlık çevrilir ama odak yerinde kalır.
- */
 export function PhoneSubpage({ id, title, onBack, children }) {
   const { t } = useLocale()
   const headingRef = useRef(null)
@@ -21,7 +16,7 @@ export function PhoneSubpage({ id, title, onBack, children }) {
   return (
     <div>
       <div className="sticky top-0 z-20 -mx-4 -mt-4 border-b border-border/60 bg-background/90 pt-5 backdrop-blur supports-[backdrop-filter]:bg-background/75 sm:-mx-6">
-        {/* Yanlar eşit ve kısalabilir: uzun geri etiketi başlığı ortadan kaydırmaz. */}
+        { }
         <div className="grid h-12 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center px-1">
           <button
             type="button"

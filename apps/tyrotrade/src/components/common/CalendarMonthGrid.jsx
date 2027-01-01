@@ -7,14 +7,9 @@ import { useLocale } from "@/hooks/useLocale"
 import { getDateTimeFormat } from "@/lib/intl-cache"
 import { cn } from "@/lib/utils"
 
-// Hoisted so the per-locale Intl cache key stays stable — a fresh object
-// literal each render would allocate a new formatter and never hit the cache
-// (the cache keys on locale + JSON.stringify(options)).
 const OPTS_MONTH_YEAR = { month: "long", year: "numeric" }
 const OPTS_WEEKDAY_NARROW = { weekday: "narrow" }
 
-// First day of the week per locale. Intl.Locale#getWeekInfo would answer this
-// properly but its browser support isn't universal, so this stays explicit.
 const FIRST_DAY = { en: 0, tr: 1, ru: 1, ar: 6 }
 
 function startOfDay(d) {
@@ -27,21 +22,6 @@ function dayKey(d) {
   return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`
 }
 
-/**
- * The mini calendar at the top of the panel — Outlook's macOS dropdown shape.
- *
- * Collapsed by default to TWO week rows (the week that contains `visibleMonth`
- * plus the next), because the panel's real content is the agenda underneath:
- * six week rows push today's meetings below the fold, and the person opening
- * this is almost always asking "what's next", not browsing October. The
- * chevron underneath expands to the full six-week month, exactly like the
- * disclosure control in Outlook.
- *
- * `visibleMonth` therefore does double duty as the ANCHOR date: collapsed, the
- * grid starts at that date's week and prev/next should step ±14 days;
- * expanded, its month is shown and prev/next step ±1 month. The parent owns
- * that stepping — the grid only reports clicks.
- */
 export function CalendarMonthGrid({
   visibleMonth,
   onPrev,
@@ -51,7 +31,6 @@ export function CalendarMonthGrid({
   markedDays,
   collapsed = false,
   onToggleCollapsed,
-  // Arama sırasında yalnız başlık satırı: sonuçlar günü değil ayı izler.
   daysHidden = false,
   actions,
 }) {
@@ -59,23 +38,18 @@ export function CalendarMonthGrid({
   const firstDayOfWeek = FIRST_DAY[locale] ?? 1
 
   const { weekdayLabels, weekendCols, cells } = useMemo(() => {
-    // Weekday headers: walk a known week and rotate to the locale's start day.
     const fmtNarrow = getDateTimeFormat(locale, OPTS_WEEKDAY_NARROW)
     const labels = []
     const weekend = new Set()
     for (let i = 0; i < 7; i++) {
-      // 2024-01-07 is a Sunday, so +index lands on each weekday in turn.
       const weekday = (firstDayOfWeek + i) % 7
       labels.push(fmtNarrow.format(new Date(2024, 0, 7 + weekday)))
-      // Outlook greys the weekend columns; that is what makes the strip read
-      // as a week at a glance rather than seven equal letters.
       if (weekday === 0 || weekday === 6) weekend.add(i)
     }
 
     let gridStart
     let count
     if (collapsed) {
-      // Two rows anchored to the week containing the anchor date.
       const anchor = startOfDay(visibleMonth)
       const lead = (anchor.getDay() - firstDayOfWeek + 7) % 7
       gridStart = new Date(anchor)
@@ -124,9 +98,8 @@ export function CalendarMonthGrid({
         >
           <HugeiconsIcon icon={ArrowRight01Icon} className="size-3.5" strokeWidth={2} />
         </button>
-        {/* The panel-level actions (+ / …) live at the row's far end — they
-            belong to the panel, the grid just reserves them the slot so the
-            header reads as one line, the way Outlook draws it. */}
+        {
+}
         {actions && <div className="ml-auto flex items-center gap-0.5">{actions}</div>}
       </div>
 
@@ -146,9 +119,6 @@ export function CalendarMonthGrid({
         ))}
         {cells.map((d) => {
           const key = dayKey(d)
-          // Collapsed rows span month boundaries, so "in month" would grey
-          // half the strip for no reason a reader can see — every visible day
-          // is equally real there.
           const dim = !collapsed && d.getMonth() !== visibleMonth.getMonth()
           const isToday = key === todayKey
           const isSelected = key === selectedKey
@@ -163,8 +133,6 @@ export function CalendarMonthGrid({
                 dim ? "text-muted-foreground/35" : "text-foreground",
                 !isToday && !isSelected && "hover:bg-accent/60",
                 isSelected && !isToday && "bg-accent font-semibold",
-                // A filled circle, not a rounded square — the one shape every
-                // calendar user already reads as "today".
                 isToday && "bg-brand font-semibold text-white shadow-sm",
               )}
             >

@@ -1,12 +1,10 @@
-// OneNote metinleri (çentikteki OneNote paneli, okuyucu, düzenleyici, yeni sayfa, paylaşım). Yalnız OneNote parçasıyla
-// iner (`lib/i18n/onenote`): ilk paketi şişirmez. ru/ar eksiği İngilizceye düşer.
 export const parts = {
   tr: {
     "onenote.mail.title": "Notu e-postayla gönder",
     "onenote.mail.message": "Mesajın (isteğe bağlı)",
     "onenote.mail.messagePlaceholder": "Notun üstüne eklenecek kısa bir mesaj…",
     "onenote.mail.note": "Not, biçimiyle e-postanın gövdesine eklenir; alıcının OneNote'a erişimi gerekmez. Posta senin kutundan gider.",
-    "onenote.mail.footer": "OneNote notu tyroTrade ile e-posta olarak gönderildi.",
+    "onenote.mail.footer": "OneNote notu tyro Trade ile e-posta olarak gönderildi.",
     "onenote.mail.sentDetail": "\"{name}\" gönderildi.",
     "onenote.mail.tooLarge": "Not görselleriyle birlikte tek e-postaya sığmıyor. Görselleri azaltıp yeniden dene.",
     "onenote.mail.dropped": "{n} görsel e-postaya eklenemedi.",
@@ -120,7 +118,7 @@ export const parts = {
     "onenote.mail.message": "Your message (optional)",
     "onenote.mail.messagePlaceholder": "A short message above the note…",
     "onenote.mail.note": "The note is added to the email body with its formatting; the recipient does not need OneNote access. It is sent from your mailbox.",
-    "onenote.mail.footer": "OneNote note sent as email with tyroTrade.",
+    "onenote.mail.footer": "OneNote note sent as email with tyro Trade.",
     "onenote.mail.sentDetail": "\"{name}\" was sent.",
     "onenote.mail.tooLarge": "The note with its images does not fit in one email. Remove some images and try again.",
     "onenote.mail.dropped": "{n} images could not be added to the email.",

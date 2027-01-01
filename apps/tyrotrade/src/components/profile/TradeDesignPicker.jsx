@@ -1,5 +1,4 @@
 import { useRef } from "react"
-// Metinler Overview seçicisinin tembel sözlüğünde: genel sözlük giriş paketine iner.
 import { useEoLocale as useLocale } from "@/nonagro/overview/strings"
 import { useTradeDesign } from "@/hooks/useTradeDesign"
 import { DEFAULT_TRADE_DESIGN, TRADE_DESIGNS, writeTradeDesign } from "@/lib/tradeDesign"
@@ -8,7 +7,6 @@ import { GROUP_LABEL } from "./rows"
 
 const block = (extra) => ({ background: "var(--plane-2)", borderRadius: "0.25rem", ...extra })
 
-/** Tasarımın iskeleti: yenide başlık, özet şeridi ve düz gövde; eskide cam panel ve kart ızgarası. */
 function Thumb({ id }) {
   const fresh = id === "new"
   return (
@@ -44,16 +42,10 @@ function Thumb({ id }) {
   )
 }
 
-/**
- * Görünüm → "Trade sayfalarının tasarımı": E.M Bakış, Sefer Takibi, Sabit Giderler ve Projeler yeni
- * tasarımda (tyroEnergy'deki) ya da eski Trade ekranında. Eski tasarım karşılaştırma için açık
- * kalır; veri, hesap ve yetki iki tasarımda aynıdır. Seçim anında uygulanır.
- */
 export function TradeDesignPicker() {
   const { t, locale } = useLocale()
   const chosen = useTradeDesign()
   const refs = useRef([])
-  // Radyo grubu: oklar seçimi değiştirir.
   const onKeyDown = (index) => (e) => {
     const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]
     if (!step) return

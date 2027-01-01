@@ -1,8 +1,8 @@
-/* tyroCbot tasarım sabitleri. Yalnız CBOT'un tembel parçasıyla iner; ana pakete girmez.
+/* tyro Cbot tasarım sabitleri. Yalnız CBOT'un tembel parçasıyla iner; ana pakete girmez.
    Kurallar ve gerekçeler: docs/features/cbot-tasarim.md. Tüm ölçüler rem (kök yazı boyu alçak
    pencerede küçülür; 13 pt macOS gövde yazısı = 0,8125 rem). */
 .cbot-root {
-  /* Yüzeyler: tuval ve kart beyaz (tyroTrade gibi), kartı ince halka ayırır; KPI tepsisi çok hafif gri. */
+  /* Yüzeyler: tuval ve kart beyaz (tyro Trade gibi), kartı ince halka ayırır; KPI tepsisi çok hafif gri. */
   --c-canvas: var(--background);
   --c-surface: var(--card);
   --c-tray: color-mix(in oklab, var(--foreground) 1.2%, var(--background));

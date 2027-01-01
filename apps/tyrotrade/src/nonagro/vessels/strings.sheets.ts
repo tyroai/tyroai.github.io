@@ -1,7 +1,3 @@
-/**
- * Sefer dosyasından açılan Gider ve K&Z dökümlerinin metinleri. `strings.ts` sözlüğüne eklenir
- * (`EVO_STRINGS`); eşitliği aynı testte denetlenir.
- */
 export const SHEETS_TR: Record<string, string> = {
   "evo.xs.title": "Gider dökümü",
   "evo.xs.estimated": "Tahmini",
@@ -44,6 +40,27 @@ export const SHEETS_TR: Record<string, string> = {
   "evo.ps.reflection": "yansıtma",
   "evo.ps.loading": "yükleniyor",
   "evo.ps.note.parts": "Tahmine göre satış {s}, alım {p}, gider {e}.",
+  "evo.xl.button": "Excel'e aktar",
+  "evo.xl.failed": "Excel dosyası oluşturulamadı",
+  "evo.xl.summary": "Özet",
+  "evo.xl.lines": "Satırlar",
+  "evo.xl.yes": "evet",
+  "evo.xl.col.item": "Kalem",
+  "evo.xl.col.code": "Kod",
+  "evo.xl.col.desc": "Açıklama",
+  "evo.xl.col.date": "Tarih",
+  "evo.xl.col.cur": "Para birimi",
+  "evo.xl.col.native": "Tutar (döviz)",
+  "evo.xl.col.rate": "Kur",
+  "evo.xl.col.usd": "Tutar (USD)",
+  "evo.xl.col.tons": "Ton",
+  "evo.xl.col.unit": "Birim fiyat",
+  "evo.xl.col.unitUsd": "Birim fiyat ($/t)",
+  "evo.xl.col.margin": "Marj %",
+  "evo.xl.col.section": "Bölüm",
+  "evo.xl.col.side": "Taraf",
+  "evo.xl.col.doc": "Fatura / masraf no",
+  "evo.xl.col.reflection": "Yansıtma",
 };
 
 export const SHEETS_EN: Record<string, string> = {
@@ -88,4 +105,25 @@ export const SHEETS_EN: Record<string, string> = {
   "evo.ps.reflection": "reflection",
   "evo.ps.loading": "loading",
   "evo.ps.note.parts": "Versus estimate: sales {s}, purchase {p}, expense {e}.",
+  "evo.xl.button": "Export to Excel",
+  "evo.xl.failed": "Could not create the Excel file",
+  "evo.xl.summary": "Summary",
+  "evo.xl.lines": "Lines",
+  "evo.xl.yes": "yes",
+  "evo.xl.col.item": "Item",
+  "evo.xl.col.code": "Code",
+  "evo.xl.col.desc": "Description",
+  "evo.xl.col.date": "Date",
+  "evo.xl.col.cur": "Currency",
+  "evo.xl.col.native": "Amount (currency)",
+  "evo.xl.col.rate": "Rate",
+  "evo.xl.col.usd": "Amount (USD)",
+  "evo.xl.col.tons": "Tons",
+  "evo.xl.col.unit": "Unit price",
+  "evo.xl.col.unitUsd": "Unit price ($/t)",
+  "evo.xl.col.margin": "Margin %",
+  "evo.xl.col.section": "Section",
+  "evo.xl.col.side": "Side",
+  "evo.xl.col.doc": "Invoice / expense no",
+  "evo.xl.col.reflection": "Reflection",
 };

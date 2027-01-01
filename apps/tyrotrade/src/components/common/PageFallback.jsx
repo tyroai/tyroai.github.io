@@ -1,4 +1,3 @@
-/** Tembel bir sayfa parçası inerken kabuk çökmesin diye yüksekliği tutan yer tutucu. */
 export function PageFallback() {
   return (
     <div

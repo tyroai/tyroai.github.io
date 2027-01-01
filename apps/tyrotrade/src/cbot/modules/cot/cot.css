@@ -1,0 +1,23 @@
+/* COT genel tablosu (TYRO biçimi): 15 sayı sütunu; sıkı ama okunur. Renk ve ölçü yalnız tasarım
+   sabitlerinden (docs/features/cbot-tasarim.md). */
+
+/* Sayı sütunları dar: iç pay yarıya iner, okunur yazı boyu (13 px) korunur. */
+.cbot-root .cbot-cot-ov [data-slot="table-head"],
+.cbot-root .cbot-cot-ov [data-slot="table-cell"] { padding-inline: var(--s2); white-space: nowrap; }
+.cbot-root .cbot-cot-ov [data-slot="table-head"] { height: 2rem; }
+
+/* Katılımcı grubu blokları ince dikey çizgiyle ayrılır. */
+.cbot-cot-ov [data-start] { border-left: 1px solid var(--c-sep); }
+
+/* Dar ekranda yatay kayarken sözleşme adı solda kalır; zemin altından geçen sayıları örter. */
+.cbot-cot-ov [data-sticky] { position: sticky; left: 0; z-index: 1; background: var(--c-surface); }
+.cbot-root .cbot-cot-ov [data-slot][data-sticky] { padding-inline-start: var(--s4); }
+/* Dolgu yarı saydam: başlıkta ve üzerine gelinen satırda yüzeyin üstüne serilir, alttaki sayı görünmez. */
+.cbot-cot-ov [data-slot="table-header"] [data-sticky],
+.cbot-cot-ov [data-slot="table-row"]:hover [data-sticky] { background: linear-gradient(var(--c-fill-1), var(--c-fill-1)) var(--c-surface); }
+
+/* Bölüm satırı (Tahıllar, Yumuşak emtialar): sakin zemin, satır üstü vurgusu yok. */
+.cbot-root .cbot-cot-ov [data-section] { background: var(--c-fill-1); }
+.cbot-root .cbot-cot-ov [data-section] [data-slot="table-cell"] { height: 1.75rem; color: var(--l-2); }
+.cbot-root .cbot-cot-ov [data-section] [data-slot][data-slot] { padding-inline-start: var(--s4); }
+.cbot-root .cbot-cot-ov [data-section]:hover { background: var(--c-fill-1); }

@@ -1,31 +1,8 @@
-/**
- * Faturası kesilmiş TAHAKKUK gerçekleşen gidere ikinci kez girmez.
- *
- * Tahakkuk genel muhasebe fişi olarak projeye yazılıyor; fatura gelince
- * tahakkukun ters kaydı çoğu zaman projeye BAĞLANMIYOR, yani tahakkuk ile
- * fatura ikisi birden sayılıp tutar ikiye katlanıyor. Kural dar tutuldu:
- *
- *  1. satır GENEL MUHASEBE tipinde, metninde tahakkuk kökü geçiyor
- *     (ACCRU · TAHAKKUK · TAHAKUK) ve bir KAPATMA kaydı değil (İPTAL ·
- *     KAPAMA · CLOSING · REVERS — onlar tahakkukun ters kaydı),
- *  2. aynı projede, aynı masraf kodunda, işaretiyle AYNI tutarda (±1 USD)
- *     bir FATURA satırı (tedarikçi ya da müşteri) var ve tarihi tahakkuktan
- *     önce değil,
- *  3. tahakkuk kendi ters kaydıyla zaten sıfırlanmamış (aynı kodda eşit ve
- *     ters işaretli bir genel muhasebe satırı varsa ikisi de kalır — toplamları
- *     sıfır, düşürmek ters kaydı tek başına bırakırdı).
- *
- * Her fatura en fazla bir tahakkuku düşürür. Ölçüm ve örnek:
- * docs/features/sefer-takibi.md → "Faturası kesilmiş tahakkuk".
- *
- * ⚠️ İKİ REPO BİRLİKTE: `tyro-project-mcp` → `_drop_billed_accruals`.
- */
 import { ACCOUNT_TYPE_CUSTOMER } from "../actualExpenseRollup"
 
 const ACCOUNT_TYPE_LEDGER = 200000000
 const ACCOUNT_TYPE_VENDOR = 200000003
 const ACCRUAL_TEXT = /ACCRU|TAHAKKUK|TAHAKUK/i
-// "İ" i bayrağıyla "i"ye katlanmıyor; iki yazım da açıkça yazılı.
 const CLOSING_TEXT = /İPTAL|IPTAL|iptal|KAPAMA|CLOSING|REVERS/i
 const TOLERANCE_USD = 1
 
@@ -43,8 +20,6 @@ function isInvoiceRow(r: Record<string, unknown>): boolean {
   return t === ACCOUNT_TYPE_VENDOR || t === ACCOUNT_TYPE_CUSTOMER
 }
 
-/** Zenginleştirilmiş satırlardan (`mserp_amountcur_usd` işaretli) faturası
- *  kesilmiş tahakkukları çıkarır; geri kalan satırların sırası korunur. */
 export function dropBilledAccruals<T extends Record<string, unknown>>(rows: T[]): T[] {
   const groups = new Map<string, T[]>()
   for (const r of rows) {

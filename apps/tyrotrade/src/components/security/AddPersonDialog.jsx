@@ -12,17 +12,11 @@ import { cn } from "@/lib/utils"
 import { PersonPicker } from "./PersonPicker"
 import { RING } from "./primitives"
 
-/** Dataverse'in tekillik reddi: 412 ya da gövdede "duplicate" (alternate key). */
 function isDuplicate(err) {
   const msg = String(err?.message ?? "")
   return /^Dataverse 412:/.test(msg) || /duplicate|0x80040237/i.test(msg)
 }
 
-/**
- * Yetki tablosuna yeni kişi. Kişi elle yazılmaz, aranır (`PersonPicker`: tanıdıklar + şirket
- * dizini); listede olmayan için tam adres yazılabilir. Kişi her şey kapalı başlar ve ekranlarını
- * yönetici ayrıntı panelinden seçer — eklenir eklenmez o panel açılır.
- */
 export function AddPersonDialog({ open, onOpenChange, onAdd, existing }) {
   const { t } = useLocale()
   const [person, setPerson] = useState(null)

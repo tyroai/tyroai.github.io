@@ -1,8 +1,8 @@
 import { formatCompactCurrency, formatCurrency, formatDate, formatDateShort, formatNumber } from "@/freight/lib/format";
+import type { ErpStatus } from "./erpStatus";
 import type { Reason, Voyage } from "./model";
 import { useEvoLocale } from "./strings";
 
-/** Kısa tutar ($21.9M); ayrıntıda tam tutar `usd`. Tarih her dilde gg.aa (uygulamanın ortak biçimi). */
 export const usdM = (v: number) => formatCompactCurrency(v, "USD");
 export const usd = (v: number) => formatCurrency(v, "USD");
 export const tons = (v: number) => formatNumber(v, 0);
@@ -26,16 +26,11 @@ export function usePct() {
   return (v: number) => t("evo.pct", { v: formatNumber(Math.round(v)) });
 }
 
-/** Marj: Sefer Takibi'ndeki gibi tek ondalık (−5.0%). */
 export function useMargin() {
   const { t } = useEvoLocale();
   return (v: number) => t("evo.pct", { v: formatNumber(v, 1) });
 }
 
-/**
- * Seferin görünen adı, her yüzeyde aynı: gemi adı; yoksa konteyner sevkiyatında (teslim biçimi ya da
- * proje adındaki "CONTAINER") "Konteyner · ürün", gemisi atanmamışta "Gemi atanmadı", yoksa proje adı.
- */
 export function useVoyageName() {
   const { t } = useEvoLocale();
   return (v: Pick<Voyage, "vessel" | "stage" | "title" | "project" | "cargo">) =>
@@ -45,4 +40,9 @@ export function useVoyageName() {
       : v.stage === "tbn"
         ? t("evo.noVessel")
         : v.title);
+}
+
+export function useErpLabel() {
+  const { t } = useEvoLocale();
+  return (s: ErpStatus) => (s.key === "projOpen" || s.key === "projClosed" ? t(`evo.erp.${s.key}`) : s.raw);
 }

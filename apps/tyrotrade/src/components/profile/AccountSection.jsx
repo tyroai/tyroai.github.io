@@ -17,20 +17,10 @@ import { STATUS } from "@/lib/graph"
 import { isMsalConfigured } from "@/lib/msal"
 import { Group, Row, SkeletonRows, StatusChip, ValueRow } from "./rows"
 
-// İş/okul hesabının Microsoft "Hesabım" portalı (parola, güvenlik bilgisi, cihazlar).
 const MS_ACCOUNT_URL = "https://myaccount.microsoft.com"
 
-/**
- * Hesap — tyro'nun Profilim'iyle aynı dil: Graph `/me` kaydı satır satır (salt okunur), giriş
- * adresi kopyalanabilir, altta uygulamadaki rol ve dizin eşleşmesi.
- *
- * Graph susarsa satırlar çizilmez: boş bir "Departman —" satırı, bilmediğimizi değil kişinin
- * departmanı olmadığını söylerdi. Dizin maili UPN'den FARKLIYSA ikisi birlikte yazılır, çünkü
- * yetki UPN ile eşleşiyor (bkz. `docs/features/yetkiler.md`); aynıysa tek satır.
- */
 export function AccountSection() {
   const [attempt, setAttempt] = useState(0)
-  // Tekrar denemede önbellek boşaltılıp bölüm yeniden kurulur: kanca baştan sorar.
   function retry() {
     clearMyProfileCache()
     setAttempt((n) => n + 1)
@@ -98,9 +88,8 @@ function AccountBody({ onRetry }) {
         ) : null}
       </Group>
 
-      {/* Uygulamadaki yeri: rol ve kimliğin kütükle eşleşmesi. Uyarının sebebi ekranda yazılır
-          (dokunmatikte balon açılmaz) — "kimlik eşleşmezse kapıda kalırsın" bu bölümün en
-          pahalı bilgisi. */}
+      {
+}
       <Group
         label={t("profile.account.groupApp")}
         footer={
@@ -117,7 +106,7 @@ function AccountBody({ onRetry }) {
             {t(verified ? "profile.verified" : matched ? "profile.unverified" : "profile.notMatched")}
           </StatusChip>
         </Row>
-        {/* Parola, MFA ve cihazlar uygulamada değil, Microsoft'un kendi hesap sayfasında. */}
+        { }
         <a
           href={MS_ACCOUNT_URL}
           target="_blank"
@@ -139,7 +128,7 @@ function AccountBody({ onRetry }) {
         </a>
       </Group>
 
-      {/* Hesap sayfasının sonunda çıkış (Apple Kimliği kalıbı); menüdeki gibi nötr, yıkıcı değil. */}
+      { }
       <Group>
         <button
           type="button"

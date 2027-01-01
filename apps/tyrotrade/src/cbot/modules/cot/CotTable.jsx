@@ -3,14 +3,12 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { DASH } from "./format"
 import { GROUP_TERM } from "./terms"
 
-/** Grup adı terim ipucu olur; haftalık değişim yön oku ve işaretle yazılır (renk tek başına taşımaz). */
 function Cell({ column, text, group }) {
   if (column.key === "group") return <Term id={GROUP_TERM[group]}>{text}</Term>
   if (column.key === "change" && text !== DASH) return <Delta>{text}</Delta>
   return text
 }
 
-/** Katılımcı grubu tablosu (`tableModel.js`). İlk sütun metin, kalanı sayı (sağa hizalı, sabit genişlikli rakam). */
 export function CotTable({ model, label }) {
   return (
     <Table aria-label={label}>

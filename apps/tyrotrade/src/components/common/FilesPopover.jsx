@@ -68,17 +68,6 @@ function StateMessage({ icon, title, body, action, onAction }) {
   )
 }
 
-/**
- * Asistan menüsünün satırı: ikon + başlık + ne yapacağını söyleyen bir alt
- * satır. İki düz metin seçenek, dosyayı asistana devretmenin panelin en
- * değerli işi olduğunu anlatmıyordu — ve "özetle" ile "çalış" arasındaki
- * farkı da söylemiyordu.
- *
- * `text-brand-deep!`: menü öğesinin taban sınıfı odaklanınca
- * `focus:**:text-accent-foreground` ile TÜM alt öğeleri boyuyor. İşareti
- * koymazsak rozet üzerine gelindiği anda marka rengini kaybediyor — yani
- * vurgu tam da kullanıcı seçmek üzereyken sönüyordu.
- */
 function AssistMenuItem({ icon, title, desc, onSelect }) {
   return (
     <DropdownMenuItem
@@ -101,15 +90,6 @@ function AssistMenuItem({ icon, title, desc, onSelect }) {
   )
 }
 
-/**
- * Dosyanın hover önizlemesi.
- *
- * Yalnızca kart açıldığında monte olur, yani listedeki her satır için değil
- * gerçekten bakılan dosya için istek atılır. Küçük resmi olmayan dosyalarda
- * (.zip, .txt, çoğu .csv) uç boş döner; o zaman tür rozeti büyütülür —
- * "önizleme yok" yazan boş bir kutu göstermek, dosya hakkında bildiğimiz
- * şeyleri de saklamak olurdu.
- */
 function FilePreview({ item, locale, t, onExpand }) {
   const { url, pending } = useDriveThumbnail(item.driveId, item.itemId, true)
   const meta = fileMeta(item, locale)
@@ -119,8 +99,6 @@ function FilePreview({ item, locale, t, onExpand }) {
       <div className="relative">
         <div className="grid h-[10.25rem] place-items-center overflow-hidden rounded-t-lg bg-foreground/[0.04]">
           {url ? (
-            // Graph'ın döndürdüğü URL ÖNCEDEN kimlik doğrulanmış ve kısa
-            // ömürlü; belirteç taşımadan doğrudan çizilebiliyor.
             <img
               src={url}
               alt=""
@@ -133,11 +111,8 @@ function FilePreview({ item, locale, t, onExpand }) {
             <FileBadge item={{ ...item, kind: "file" }} size="md" />
           )}
         </div>
-        {/* Büyütme. Kartın kendisi bir KİMLİK doğrulamasıdır — bu düğme
-            okumak isteyeni tam boy görüntüleyiciye taşır. Marka rengi DÜZ
-            dolgudur, gradyan değil: gradyan bu uygulamada TYRO'nun imzası
-            (asistan hapı, avatarlar) ve onu buraya da koymak o işareti
-            anlamsızlaştırırdı. */}
+        {
+}
         <button
           type="button"
           onClick={() => onExpand(item)}
@@ -171,10 +146,8 @@ function Row({ item, locale, onOpen, onAsk, onMail, onExpand, t }) {
 
   return (
     <li className="group/row flex items-center gap-1 pr-1.5 transition-colors hover:bg-accent/50">
-      {/* Önizleme YALNIZCA dosyalarda ve yalnızca hover yapabilen
-          cihazlarda: klasör/site satırının gösterilecek bir görseli yok ve
-          dokunmatikte hover diye bir şey yok — orada dokunmak zaten dosyayı
-          açıyor. */}
+      {
+}
       <HoverCard openDelay={320} closeDelay={220}>
         <HoverCardTrigger asChild>
       <button
@@ -207,10 +180,8 @@ function Row({ item, locale, onOpen, onAsk, onMail, onExpand, t }) {
         )}
       </HoverCard>
 
-      {/* TYRO devri YALNIZCA dosyalarda — bir klasörü özetlemek diye bir şey
-          yok. Dosyalarda ise HER ZAMAN görünür, üstüne gelince değil:
-          dokunmatikte hover yok, ama daha önemlisi bu satırın asıl teklifi
-          ve gizlenmiş bir teklif keşfedilmiyor. */}
+      {
+}
       {item.kind === "file" && (
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
@@ -221,18 +192,14 @@ function Row({ item, locale, onOpen, onAsk, onMail, onExpand, t }) {
               aria-label={t("files.assist")}
               className="size-7 shrink-0 rounded-lg text-brand [&_svg]:!size-4"
             >
-              {/* Satırdaki tetikleyici tarama ikonu; menünün BAŞLIĞINDAKİ
-                  robot duruyor. İkisi farklı işler: buradaki "bu dosyayı
-                  incele" davetidir, oradaki TYRO'nun kimliğidir ve header'daki
-                  hapla aynı markı taşır. */}
+              {
+}
               <HugeiconsIcon icon={AiScanIcon} />
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="w-[17rem] p-1.5">
-            {/* Başlık, hangi dosyayı devrettiğini TEYİT eder: menü satırın
-                üstünde açılıyor ve altındaki satır kolayca kaybolabiliyor.
-                Marka gradyanı yalnızca burada — TYRO hapı ve asistan
-                avatarlarıyla aynı dolgu, yani "bu, asistanın alanı". */}
+            {
+}
             <div className="mb-1 flex items-center gap-2 rounded-lg bg-gradient-to-r from-brand-from/15 via-brand-via/10 to-transparent px-2 py-1.5">
               <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-gradient-to-br from-brand-from via-brand-via to-brand-to text-white shadow-sm">
                 <HugeiconsIcon icon={Robot01Icon} className="size-4" strokeWidth={1.9} />
@@ -271,11 +238,6 @@ function Row({ item, locale, onOpen, onAsk, onMail, onExpand, t }) {
   )
 }
 
-/**
- * Takvimin gün bandının aynısı: yapışkan, gri, sağda sayaç. Panelin üç
- * yüzeyi (posta, takvim, dosyalar) aynı bandı kullanınca üçü de aynı
- * uygulamanın parçası gibi okunuyor.
- */
 function SectionBand({ label, count, accent = false }) {
   return (
     <h4
@@ -292,18 +254,7 @@ function SectionBand({ label, count, accent = false }) {
   )
 }
 
-/**
- * Listeyi bölümlere ayırır.
- *
- * "Son kullanılanlar" ZAMANA göre gruplanır (Bugün / Dün / Daha önce) —
- * postanın yaptığının aynısı, çünkü o listede kullanıcının aradığı şey
- * "dün açtığım dosya"dır. Klasör içi ise TÜRE göre: önce klasörler, sonra
- * dosyalar — Finder'ın ve OneDrive'ın sırası, ve gezinmeyi hızlandırır.
- */
 function groupItems(loc, items, t) {
-  // Arama sonucu tek bölümdür: tarih ya da tür kırılımı burada yanıltıcı,
-  // çünkü sonuçlar zaten alakaya göre sıralı geliyor ve o sırayı bozmak
-  // en iyi eşleşmeyi listenin ortasına atardı.
   if (loc.kind === "search") {
     return items.length ? [{ id: "results", label: t("files.searchResults"), accent: true, items }] : []
   }
@@ -340,30 +291,6 @@ const TABS = [
   { id: "sites", loc: SITES, key: "files.tabSites" },
 ]
 
-/**
- * SharePoint / OneDrive paneli — posta ve takvimin yanındaki üçüncü yüzey.
- *
- * Gezinme bir YIĞINDIR, tek bir "geçerli klasör" değil: kullanıcı site →
- * kitaplık → klasör → alt klasör diye indiğinde geri düğmesinin tek adım
- * geri gitmesi gerekiyor, sekmeye sıfırlanması değil. Yığın panel kapanınca
- * KORUNUR — kullanıcı dosyayı açıp geri döndüğünde aynı klasörde olur.
- *
- * Arama kutusu SUNUCUYA gitmez, yüklenmiş listeyi süzer. Graph'ın arama ucu
- * POST'tur ve `graphGet` yalnızca GET yapar; gerçek arama ayrı bir iş
- * (bkz. `/search/query`). Kutu bunu "bu klasörde ara" diyerek söyler,
- * yoksa kullanıcı tüm SharePoint'te aradığını sanırdı.
- */
-/**
- * @param {object} props
- * @param {boolean} [props.open] Dışarıdan kontrol — verilmezse kendi
- *   durumunu tutar. Header telefonda paneli "⋯" menüsünden açıyor ve
- *   menü kapandığında panel açık kalmak zorunda; iç içe iki popover
- *   olsaydı dıştaki, içtekinin portalını "dışarı tıklama" sayıp ikisini
- *   birden kapatırdı.
- * @param {(next: boolean) => void} [props.onOpenChange]
- * @param {import("react").ReactElement} [props.trigger] Verilirse panel o elemandan açılır
- *   (çentiğin düğmesi); `side`/`align` konum içindir.
- */
 export function FilesPopover({ open: openProp, onOpenChange, trigger, side, align = "end" } = {}) {
   const { t, locale } = useLocale()
   const { instance, accounts } = useMsal()
@@ -373,25 +300,18 @@ export function FilesPopover({ open: openProp, onOpenChange, trigger, side, alig
   const [tab, setTab] = useState("recent")
   const [stack, setStack] = useState([RECENT])
   const [q, setQ] = useState("")
-  // Büyütülen dosya. Panelin DIŞINDA tutuluyor (bkz. FilePreviewDialog):
-  // pencere popover'ın çocuğu olsaydı popover kapanınca onunla sökülürdü.
   const [expanded, setExpanded] = useState(null)
-  // Postası yazılan dosya. Pencere yine panelin DIŞINDA — bkz. `expanded`.
   const [mailFor, setMailFor] = useState(null)
   const [nonce, setNonce] = useState(0)
 
   const [typed, setTyped] = useState("")
 
-  // Sunucuya her tuşta gitmeyiz. 350ms, yazmayı bitirmiş biriyle hâlâ
-  // yazmakta olan birini ayırt etmeye yetiyor ve arama ucu POST — ucuz değil.
   useEffect(() => {
     const id = setTimeout(() => setQ(typed.trim()), 350)
     return () => clearTimeout(id)
   }, [typed])
 
   const loc = stack[stack.length - 1]
-  // İki harften kısa sorgu ARANMAZ: "a" kiracıdaki her şeyi döndürür ve
-  // kullanıcı henüz ne aradığını söylememiştir.
   const searching = q.length >= 2
   const activeLoc = searching ? searchLocation(q) : loc
   const { status, items, hasMore, loadingMore, loadMore, scopes } = useDriveItems(
@@ -432,11 +352,6 @@ export function FilesPopover({ open: openProp, onOpenChange, trigger, side, alig
     setQ("")
   }
 
-  // Bağlam olarak ADRESİ gönderiyoruz, dosyanın metnini değil: TYRO Office
-  // kiracıda lisanslı ve yetkili, SharePoint yolunu kendisi çözüp dokümanı
-  // açabiliyor. Metni tarayıcıda çıkarmak (docx/pdf ayrıştırıcıları, boyut
-  // kırpma) bu yüzden gereksiz — ve kırpılmış bir metinden çıkan özet,
-  // dokümanın kendisinden çıkana göre her zaman daha kötü olurdu.
   function ask(item, mode) {
     setPendingAsk({
       question: t(mode === "summarise" ? "files.summarisePrompt" : "files.workPrompt", {
@@ -449,19 +364,12 @@ export function FilesPopover({ open: openProp, onOpenChange, trigger, side, alig
     setOpen(false)
   }
 
-  // Yığının ilk halkası bir SEKMEDİR ve `name` taşımaz; etiketi sekme
-  // tanımından gelir. Gerisi klasör/kitaplık adlarıdır.
   const pathLabel = stack
     .slice(0, -1)
     .map((l, i) => (i === 0 ? t(TABS.find((x) => x.loc.kind === l.kind)?.key ?? "files.title") : l.name))
     .join(" › ")
 
 
-  // Popover'ı AÇIK TUTMA kuralı. Hover kartı ve büyük önizleme, panelin DOM
-  // ağacında değil portalda yaşıyor; Radix onlara yapılan tıklamayı "dışarı"
-  // sayıp paneli kapatırdı — kullanıcı büyütme düğmesine basar basmaz altındaki
-  // liste kaybolurdu. İki katman `data-files-layer` ile işaretli, pencere
-  // açıkken de kapanma bastırılıyor (kapatınca kullanıcı listesine döner).
   const keepOpen = (e) => {
     if (expanded || mailFor) return e.preventDefault()
     const el = e.detail?.originalEvent?.target
@@ -480,8 +388,6 @@ export function FilesPopover({ open: openProp, onOpenChange, trigger, side, alig
         align={align}
         onInteractOutside={keepOpen}
         onFocusOutside={keepOpen}
-        /* Ölçü tarifi MailPopover.jsx'te yazılı — DÖRT panel aynı reçeteyi
-           paylaşır ve ayrışmamalı. */
         size="lg"
         className="flex max-h-[min(26rem,calc(100dvh-8rem))] flex-col gap-0 overflow-hidden p-0 sm:max-h-[min(36rem,calc(100dvh-5rem))]"
       >
@@ -500,9 +406,8 @@ export function FilesPopover({ open: openProp, onOpenChange, trigger, side, alig
           ) : (
             <HugeiconsIcon icon={Folder01Icon} className="size-4 text-brand" strokeWidth={1.8} />
           )}
-          {/* Ad + YOL. Tek bir "geri" düğmesi üç kademe inen kullanıcıya
-              nerede olduğunu söylemiyordu; yol satırı Finder'ın adres
-              çubuğunun işini görür ve bir satır yer kaplar. */}
+          {
+}
           <span className="min-w-0 flex-1">
             <span className="block truncate text-[0.8125rem] font-semibold leading-tight">
               {stack.length > 1 ? loc.name : t("files.title")}
@@ -515,8 +420,8 @@ export function FilesPopover({ open: openProp, onOpenChange, trigger, side, alig
           </span>
         </div>
 
-        {/* Sekmeler yalnızca KÖKTE: bir klasörün içindeyken "OneDrive"a
-            basmak gezinme yığınını sessizce atardı. */}
+        {
+}
         {stack.length === 1 && (
           <div className="flex gap-1 px-3 pb-2">
             {TABS.map((x) => (
@@ -571,12 +476,6 @@ export function FilesPopover({ open: openProp, onOpenChange, trigger, side, alig
               icon={Alert02Icon}
               title={t("files.permissionTitle")}
               body={t("files.permissionBody")}
-              // Her zaman "Bağlan": izin KİRACIDA verilmiş durumda, dolayısıyla
-              // buraya düşmenin baskın sebebi bu tarayıcıdaki oturumun izinden
-              // eski olması (bkz. graph.js — sessiz yenileme gizli iframe'e
-              // düşüyor ve üçüncü taraf çerez kuralları onu kesiyor). Tıklamayla
-              // açılan onay bundan muaf. İzin gerçekten yoksa aynı düğme gerçek
-              // hatayı yüzeye çıkarır; sessizce "yenile" demek onu gizlerdi.
               action={t("files.connect")}
               onAction={connect}
             />
@@ -612,11 +511,8 @@ export function FilesPopover({ open: openProp, onOpenChange, trigger, side, alig
               </section>
             ))}
 
-          {/* Sayfalama kullanıcının elinde. İlk sayfa hemen gelir; büyük bir
-              kitaplıkta on sayfayı otomatik çekmek paneli saniyelerce boş
-              bırakırdı ve aranan dosya çoğu zaman ilk sayfadadır. Düğmenin
-              VARLIĞI aynı zamanda "dahası var" bilgisidir — sessiz kırpma
-              olmuyor. */}
+          {
+}
           {status === "ready" && hasMore && (
             <button
               type="button"

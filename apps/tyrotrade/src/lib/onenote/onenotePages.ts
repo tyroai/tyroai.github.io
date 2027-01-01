@@ -1,9 +1,4 @@
-/**
- * OneNote sayfaları — Graph'ın `onenotePage` cevabından kartın görünüm modeline, defter filtresi.
- * Saf: testli (`tests/unit/onenotePages.test.ts`).
- */
 
-/** Graph'tan gelen sayfa (yalnız okunan alanlar; hepsi isteğe bağlı — sorgu düşebilir). */
 export interface RawOneNotePage {
   id?: string
   title?: string | null
@@ -14,7 +9,6 @@ export interface RawOneNotePage {
   parentNotebook?: { id?: string | null; displayName?: string | null } | null
 }
 
-/** Kartın sayfası. `notebookId` yoksa (sorgu `$expand`sız döndü) filtre yok. */
 export interface OneNotePage {
   id: string
   title: string
@@ -32,23 +26,15 @@ export interface OneNoteNotebook {
   count: number
 }
 
-/** Listenin sayfası: OneNote en çok 100 verir; filtre bu pencerede çalışır. */
 export const PAGE_TOP = 100
 
 const ORDER = "$orderby=lastModifiedDateTime%20desc"
 
-/** Aramada sayfa başına parça, en kısa sorgu ve sözcük/uzunluk sınırı. */
 export const SEARCH_TOP = 20
 export const SEARCH_MIN = 2
 const SEARCH_MAX_WORDS = 4
 const SEARCH_MAX_LENGTH = 60
 
-/**
- * Başlıkta arama süzgeci (OData `$filter`). Microsoft sayfalar için `contains`/`startswith`/`endswith` ve
- * `tolower`ı belgeliyor; sayfa İÇERİĞİNDE arama (`search`) güncel belgelerde YOK, o yüzden yalnız başlık aranır.
- * Her sözcük başlıkta geçmeli; karşılaştırma sunucunun `tolower`ıyla, ayrıca yazıldığı hâliyle (ikinci dal:
- * Türkçe büyük/küçük harf farkları sunucuda tutmayabilir). OData'da tek tırnak ikilenir. Çok kısa sorgu → "".
- */
 export function titleFilter(raw: string): string {
   const q = String(raw ?? "").trim().slice(0, SEARCH_MAX_LENGTH)
   if (q.length < SEARCH_MIN) return ""
@@ -60,11 +46,6 @@ export function titleFilter(raw: string): string {
     .join(" and ")
 }
 
-/**
- * Sayfa listesi sorguları, önce en zengini. Kiracı bir sorgu seçeneğini reddederse (400)
- * sıradakine düşülür: `$expand` yoksa defter ve bölüm adı gelmez, liste yine çizilir. Süzgeçli (arama) sorguda
- * parça `SEARCH_TOP`, ve son yedek `$orderby`sız: varsayılan sıra zaten son düzenlenen önce.
- */
 export function pageQueries(filter = ""): readonly string[] {
   const f = filter ? `&$filter=${encodeURIComponent(filter)}` : ""
   const base = `/me/onenote/pages?$top=${filter ? SEARCH_TOP : PAGE_TOP}`
@@ -81,14 +62,7 @@ export function pageQueries(filter = ""): readonly string[] {
 
 export const PAGE_QUERIES: readonly string[] = pageQueries()
 
-/**
- * Hesap genelindeki sayfa listesi hesabı aşınca (çok bölüm, çok öğe, zaman aşımı) parça parça okunur
- * (`onenoteRecent`): bölümler en son düzenlenene göre, her bölümün sayfaları `CHUNK`'lık istekle; liste
- * aşağı kaydırıldıkça sürer. Bölüm listesi sorguları, önce en zengini; kiracı bir seçeneği reddederse (400)
- * sadesi.
- */
 export const CHUNK = 10
-/** Parça parça okumada ele alınan en son düzenlenen bölüm sayısı (daha eski bölümün sayfaları listeye girmez). */
 export const MAX_SECTIONS = 30
 export const SECTION_LIST_QUERIES: readonly string[] = [
   `/me/onenote/sections?$top=${MAX_SECTIONS}&${ORDER}` +
@@ -97,10 +71,6 @@ export const SECTION_LIST_QUERIES: readonly string[] = [
   `/me/onenote/sections?$top=${MAX_SECTIONS}`,
 ]
 
-/**
- * Bölüm listesi de hesabı aşarsa (çok bölüm) bölümler DEFTER ÜZERİNDEN bulunur: en son düzenlenen defterler,
- * sonra her defterin bölümleri (tek defterlik, küçük istek). Bölüm gruplarının içindekiler bu yolda gelmez.
- */
 export const RECENT_NOTEBOOKS = 4
 export const NOTEBOOK_QUERIES: readonly string[] = [
   `/me/onenote/notebooks?$top=10&${ORDER}&$select=id,displayName,lastModifiedDateTime`,
@@ -109,17 +79,11 @@ export const NOTEBOOK_QUERIES: readonly string[] = [
 export const notebookSectionsQuery = (notebookId: string): string =>
   `/me/onenote/notebooks/${encodeURIComponent(notebookId)}/sections?$select=id,displayName,lastModifiedDateTime`
 
-/**
- * Bir bölümün ilk sayfa parçası (hesap genelinden ayrı, tek bölümlük istek); sonrası `nextLink` ya da `$skip`.
- * Süzgeçli (arama) sorguda `$orderby` yazılmaz: süzgeçle birlikte reddedilebilir, varsayılan sıra zaten son
- * düzenlenen önce ve gelen parça yerelde sıralanır.
- */
 export const sectionPagesQuery = (sectionId: string, filter = ""): string =>
   `/me/onenote/sections/${encodeURIComponent(sectionId)}/pages?$top=${CHUNK}` +
   (filter ? `&$filter=${encodeURIComponent(filter)}` : `&${ORDER}`) +
   "&$select=id,title,lastModifiedDateTime,createdDateTime,links"
 
-/** Graph'tan gelen bölüm (yalnız okunan alanlar). */
 export interface RawOneNoteSection {
   id?: string
   displayName?: string | null
@@ -127,7 +91,6 @@ export interface RawOneNoteSection {
   parentNotebook?: { id?: string | null; displayName?: string | null } | null
 }
 
-/** En son düzenlenen `count` bölüm; kimliksiz kayıt düşer, tarihsiz bölüm sona gider. */
 export function recentSections(raw: unknown, count: number): RawOneNoteSection[] {
   const list = Array.isArray(raw) ? (raw as RawOneNoteSection[]) : []
   const stamp = (s: RawOneNoteSection) => Date.parse(s.lastModifiedDateTime ?? "") || 0
@@ -137,7 +100,6 @@ export function recentSections(raw: unknown, count: number): RawOneNoteSection[]
     .slice(0, count)
 }
 
-/** Bölümün sayfalarına defter ve bölüm adını ekler (tek bölümlük sorguda `$expand` yok). */
 export function withParents(raw: unknown, section: RawOneNoteSection): RawOneNotePage[] {
   const list = Array.isArray(raw) ? (raw as RawOneNotePage[]) : []
   return list.map((p) => ({
@@ -147,7 +109,6 @@ export function withParents(raw: unknown, section: RawOneNoteSection): RawOneNot
   }))
 }
 
-/** Yalnız Microsoft'un OneNote adresleri bağlantı olur (veriden gelen adres süzülür). */
 export function safeWebUrl(href: unknown): string | null {
   if (typeof href !== "string") return null
   try {
@@ -174,7 +135,6 @@ function toDate(value: unknown): Date | null {
 
 const clean = (s: unknown): string => (typeof s === "string" ? s.replace(/\s+/g, " ").trim() : "")
 
-/** Graph sayfası → kart sayfası; kimliksiz kayıt düşer. Sıra en yeni düzenlenen önce. */
 export function mapPages(raw: unknown): OneNotePage[] {
   const list = Array.isArray(raw) ? (raw as RawOneNotePage[]) : []
   const out: OneNotePage[] = []
@@ -195,10 +155,6 @@ export function mapPages(raw: unknown): OneNotePage[] {
   return out.sort((a, b) => (b.edited?.getTime() ?? 0) - (a.edited?.getTime() ?? 0))
 }
 
-/**
- * Filtrenin defterleri: listedeki sayfaların defterleri, en son düzenleneni önce (ayrı istek
- * yok — yakın zamanda dokunulmamış defter filtrede boş bir seçenek olurdu).
- */
 export function notebooksOf(pages: readonly OneNotePage[]): OneNoteNotebook[] {
   const byId = new Map<string, OneNoteNotebook>()
   for (const p of pages) {
@@ -210,13 +166,11 @@ export function notebooksOf(pages: readonly OneNotePage[]): OneNoteNotebook[] {
   return [...byId.values()]
 }
 
-/** Seçili defterin sayfaları; seçim yoksa ya da defter artık listede yoksa hepsi. */
 export function filterPages(pages: readonly OneNotePage[], notebookId: string | null) {
   if (!notebookId || !pages.some((p) => p.notebookId === notebookId)) return [...pages]
   return pages.filter((p) => p.notebookId === notebookId)
 }
 
-/** "Defter › Bölüm" — ikisi de yoksa boş. */
 export function crumbOf(p: Pick<OneNotePage, "notebook" | "section">): string {
   return [p.notebook, p.section].filter(Boolean).join(" › ")
 }

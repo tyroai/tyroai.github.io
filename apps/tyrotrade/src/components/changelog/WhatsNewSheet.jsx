@@ -10,12 +10,6 @@ import { KindTile } from "./KindBadge"
 import { kindText, pick } from "./entryText"
 import "./WhatsNewSheet.css"
 
-/**
- * Yenilikler penceresinin görünümü: Apple'ın "What's New" sayfası kalıbı (HIG · Onboarding, Sheets,
- * Buttons). Ortada okuyan maskot ve büyük başlık, altında simgeli kısa satırlar, en altta TEK varsayılan
- * düğme ("Devam"; Return ona basar). Çarpı yok: her çıkış (Devam · Esc · dışarı · "Tümünü gör") aynı
- * şeyi söyler, okundu. Karar mantığı `WhatsNewDialog`ta; burası yalnız çizer.
- */
 export function WhatsNewSheet({ mode, items, max, onClose, onGo }) {
   const { t, locale } = useLocale()
   const reduce = useReducedMotion()
@@ -24,10 +18,9 @@ export function WhatsNewSheet({ mode, items, max, onClose, onGo }) {
 
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
-      {/* `sm:` önekli genişlik: varsayılan `sm:max-w-sm`i tailwind-merge ancak aynı varyantla ezer. */}
+      { }
       <DialogContent
         showCloseButton={false}
-        // Sayfa penceresi arkayı hafif karartır: bağlam görünür kalır, pencere yine öne çıkar.
         overlayClassName="bg-black/30 supports-backdrop-filter:backdrop-blur-[2px] dark:bg-black/55"
         onOpenAutoFocus={(e) => {
           e.preventDefault()
@@ -35,8 +28,8 @@ export function WhatsNewSheet({ mode, items, max, onClose, onGo }) {
         }}
         className="wn-sheet flex max-h-[min(40rem,calc(100dvh-2rem))] flex-col gap-0 overflow-hidden p-0 pb-0 ring-0 sm:max-h-[min(40rem,calc(100dvh-4rem))] sm:max-w-[30rem] sm:pb-0"
       >
-        {/* Ortada gazete okuyan maskot (menüdeki Yenilikler satırının aynısı), altında logo yazısı ve büyük
-            başlık. Zemin ve hale `WhatsNewSheet.css`te. */}
+        {
+}
         <header className="wn-sheet-head flex flex-col items-center px-8 pt-7 text-center">
           <motion.span
             aria-hidden="true"

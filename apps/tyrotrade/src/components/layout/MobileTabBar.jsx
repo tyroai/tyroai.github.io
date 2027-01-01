@@ -11,20 +11,16 @@ import { CBOT_NAV_GROUPS } from "./cbotNav"
 import { NONAGRO_NAV_GROUPS } from "./nonagroNav"
 
 const MAX_TABS = 5
-// tyroEnergy sayfaları Trade'deki karşılıklarının kısa adını taşır.
 const TAB_KEY = { "nonagro-overview": "em-overview", "nonagro-vessels": "vessels", "nonagro-fixed-costs": "fixed-costs" }
 const SPRING = { type: "spring", duration: 0.25, bounce: 0.15 }
 
-/** Sekme değişince hafif dokunsal geri bildirim (Android); iOS tarayıcısı titreşimi desteklemez. */
 function tick() {
   try {
     navigator.vibrate?.(6)
   } catch {
-    /* izin yoksa sessiz */
   }
 }
 
-/** Etkin sekmeye yeniden dokununca sayfa başa döner (yerel uygulamalardaki gibi). */
 function scrollPageToTop() {
   const main = document.getElementById("main-content")
   if (!main) return
@@ -34,7 +30,6 @@ function scrollPageToTop() {
   }
 }
 
-/** Uygulamaya göre sekme adayları; kenar çubuğuyla aynı liste ve aynı yetki süzgeci. */
 function tabItems(app, access) {
   if (app === "cbot") return CBOT_NAV_GROUPS.flatMap((g) => g.items)
   if (app === "nonagro") {
@@ -42,25 +37,10 @@ function tabItems(app, access) {
       canOpenRoute(access, i.permissionId ?? i.id),
     )
   }
-  // Sohbet sekme değil: başlıktaki TYRO düğmesi açar (sohbet ekranında çubuk zaten gizli).
   const home = navWorkspace.filter((i) => i.id === "dashboard")
   return [...home, ...navOperations.filter((i) => canOpenRoute(access, i.id))]
 }
 
-/**
- * Telefonda alt sekme çubuğu: ana sayfalar başparmak menzilinde, kenarlardan ayrık yüzen bir kapsül
- * (iOS 26 sekme çubuğu). Beşten fazla sayfa varsa dördü ve "Diğer" (kenar çubuğunu açar). Etiketler
- * tek kelime (`tabbar.*`): iki kelimelik ad dar hücrede kırpılıyordu.
- *
- * His (Emil Kowalski + Apple): etkin sekmenin arkasındaki hap dokunulan sekmeye kayar (`layoutId`,
- * 250 ms yay, yarıda kesilebilir); sayfa hapı beklemez. Basınca sekme hafifçe çöker; yeni seçilen
- * ikon küçük bir yayla "pop" yapar; Android'de hafif titreşim. Fareyle üstüne gelince yalnız renk.
- * Hareket azaltmada hap kaymaz, ikon zıplamaz (`MotionConfig`).
- *
- * Arka plan: içerik çubuğun ardında sert bir çizgiyle kesilmez, kapsülün altına doğru silinir
- * (yarı saydam malzeme + solma). Etkin sekmeye yeniden dokunmak sayfayı başa kaydırır.
- * Belge: docs/mobile.md → "Alt sekme çubuğu".
- */
 export function MobileTabBar({ app = "trade", activeId, onSelect }) {
   const { t } = useLocale()
   const access = useAccess()
@@ -78,7 +58,6 @@ export function MobileTabBar({ app = "trade", activeId, onSelect }) {
         <motion.span
           layoutId="tabbar-active"
           aria-hidden="true"
-          // Eşmerkezli köşe: kapsül 28 = hap 24 + pay 4.
           className="absolute inset-0 rounded-[1.5rem] bg-brand/[0.11] dark:bg-brand/20"
           transition={SPRING}
         />
@@ -94,7 +73,7 @@ export function MobileTabBar({ app = "trade", activeId, onSelect }) {
           active ? "text-brand-ink" : "text-muted-foreground [@media(hover:hover)]:hover:text-foreground",
         )}
       >
-        {/* Basış bütün hücrede: ikon ve etiket birlikte çöker, bırakınca geri gelir. */}
+        { }
         <span className="flex flex-col items-center gap-[0.1875rem] transition-transform duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] group-active:scale-[0.92]">
           <motion.span
             key={active ? "on" : "off"}
@@ -117,8 +96,6 @@ export function MobileTabBar({ app = "trade", activeId, onSelect }) {
     <nav
       aria-label={t("tabbar.aria")}
       data-slot="mobile-tab-bar"
-      // Solma içeriğin son 24 px'inin üstüne biner (eksi üst pay); dokunuşlar ondan geçer, yalnız
-      // kapsül tıklanır. Ev çizgisi olan telefonda kapsül güvenli alanın içine biraz iner.
       className={cn(
         "pointer-events-none relative z-10 -mt-6 shrink-0 px-3 pt-6",
         "pb-[max(0.5rem,calc(env(safe-area-inset-bottom)-0.5rem))]",
@@ -128,7 +105,6 @@ export function MobileTabBar({ app = "trade", activeId, onSelect }) {
       <ul
         className={cn(
           "pointer-events-auto mx-auto flex max-w-md items-stretch rounded-[1.75rem] p-1",
-          // Malzeme: hafif saydam yüzey + bulanıklık; çizgi yerine kıl payı halka ve iki katmanlı gölge.
           "bg-card/80 backdrop-blur-xl backdrop-saturate-150",
           "ring-1 ring-foreground/[0.07] shadow-[0_10px_30px_-12px_rgb(15_23_42/0.35),0_1px_3px_rgb(15_23_42/0.08)]",
           "dark:ring-foreground/[0.1] dark:shadow-[0_10px_30px_-10px_rgb(0_0_0/0.7)]",

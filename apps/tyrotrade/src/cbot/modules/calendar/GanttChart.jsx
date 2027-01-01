@@ -1,10 +1,9 @@
 import { useId } from "react"
 import { useLocale } from "@/hooks/useLocale"
-import { monthDaySpan, monthLabels } from "./format"
+import { monthDay, monthDaySpan, monthLabels } from "./format"
 import { STAGES, countToday, hasWindow } from "./model"
 import { MONTH_DAYS, MONTH_START, YEAR_DAYS, dayIndex, dayIndexOfDate, todayFraction, windowSegments } from "./windows"
 
-// Çizim birimleri viewBox içindedir: grafik genişliğe göre ölçeklenir. Renk calendar.css'ten, yazı boyu t-* sınıflarından gelir.
 const W = 960
 const LABEL_W = 124
 const PLOT_W = W - LABEL_W - 10
@@ -13,12 +12,10 @@ const ROW_H = 26
 const FOOT_H = 8
 const BAR_H = 8
 const BAR_R = 3
-// Her eyalet satırında iki şerit: üstte ekim, altta hasat.
 const LANE_Y = { planted: 4, harvested: 14 }
 
 const x = (index) => LABEL_W + (PLOT_W * index) / YEAR_DAYS
 
-/** Bir pencere: açık zemin (başlangıç–bitiş) ve üstünde koyu çekirdek (en yoğun aralık); yıl sonunu sarıyorsa iki parça. */
 function Bars({ win, y }) {
   if (!hasWindow(win)) return null
   const draw = (from, to, part) =>
@@ -42,12 +39,7 @@ function Bars({ win, y }) {
   )
 }
 
-/**
- * Eyalet başına iki ince şerit (üstte ekim, altta hasat), on iki aylık eksen, bugün çizgisi.
- * `data-png` ExportPngButton'un çizeceği yüzeyi işaretler; yazı ve çubuk renkleri hesaplanmış
- * stilden PNG'ye geçer. Ekran okuyucu için ad ve bugünün sayıları `aria-label` ile `desc`te durur.
- */
-export function GanttChart({ rows, today, cropName }) {
+export function GanttChart({ rows, today, cropName, actuals }) {
   const { t, locale } = useLocale()
   const descId = useId()
   const months = monthLabels(locale)
@@ -65,11 +57,18 @@ export function GanttChart({ rows, today, cropName }) {
   const tip = (row) =>
     STAGES.map((stage) => {
       const w = row[stage]
-      return t("cbot.calendar.tip", {
+      const typical = t("cbot.calendar.tip", {
         stage: t(`cbot.calendar.stage.${stage}`),
         span: monthDaySpan(locale, w.begin, w.end),
         active: monthDaySpan(locale, w.activeStart, w.activeEnd),
       })
+      const actual = actuals?.states.get(row.state)?.[stage]
+      if (!actual) return typical
+      const done = t("cbot.calendar.tipActual", {
+        v: t("cbot.calendar.pct", { v: actual.value }),
+        date: monthDay(locale, actual.period.slice(5)),
+      })
+      return `${typical}, ${done}`
     }).join(" · ")
 
   return (

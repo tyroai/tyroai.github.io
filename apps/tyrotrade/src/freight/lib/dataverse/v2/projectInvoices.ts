@@ -1,10 +1,3 @@
-/**
- * Sefer Takibi detayının satış ve alım faturaları — fatura satırı
- * entity'sinden tek istekle. Sağ panelde iki kart (satış ve alım) aynı
- * projeyi aynı anda istiyor; istek birleştirilir, iki taraf aynı cevaptan
- * ayrılır. Kurallar `realizedSide`ta: grup içi, finansman ve grup içi
- * transferin işaretsiz yarısı düşer.
- */
 import { getDataverseClient } from "../index"
 import { withLegacyFallback } from "./core"
 import { fetchInvoiceLines, realizedSide } from "./invoiceLines"
@@ -34,7 +27,6 @@ export function projectInvoiceRows(
       return { value: rows, totalCount: rows.length }
     },
     () => legacy(projectNo),
-    // Aynı satırlar (ölçüldü); eski yol tek projede 1-3 sn.
     4000,
   )
 }

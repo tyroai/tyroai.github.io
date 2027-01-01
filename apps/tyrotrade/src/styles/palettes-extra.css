@@ -2,7 +2,7 @@
    dolu olduğundan ayrı dosyada; `main.jsx` bunu index.css'ten SONRA yükler, eşit özgüllükte (açık tema
    `:root[data-palette]`, koyu `.dark[data-palette]`) bu dosyadaki sıra belirler: açık, orb, koyu.
    tyroAI'daki `--brand-text-from/to`, `--brand-on-soft` ve `--brand-solid` belirteçleri burada YOK:
-   tyroTrade o belirteçleri okumuyor. */
+   tyro Trade o belirteçleri okumuyor. */
 
 /* Cobalt Sky — kart degradesi gök mavisinden kobalta (#8EB0E2 · #3E6DB8 · #2A58A4). Rampa
    koyu uçtan başlar: beyaz yazı `from` üstünde 6,9:1, `via` üstünde 5,1:1; açık uç yalnız köşe
