@@ -1,6 +1,7 @@
 // Durum: kullanıcının yaptıkları (OPS) tohum dünyanın üstünde ince bir katmandır. Her eylem yalnız değiştirdiği anahtarları geri alır.
 import { useSyncExternalStore } from "react"
 import { createStore } from "@tyro/ui/lib/store.js"
+import { SET } from "../data/sets.js"
 
 const EMPTY = {
   paid: {},      // abonelik no → { at } yenilendi, ödeme bugün yazıldı
@@ -17,12 +18,12 @@ const EMPTY = {
   opened: {},    // aday → true (bayi açıldı)
   price: {},     // paket → aylık bedel (deneme fiyatı)
 }
-export const ops = createStore(EMPTY, { key: "tyrofranchise.ops.v1" })
+export const ops = createStore(EMPTY, { key: SET.key("tyrofranchise.ops.v1") })
 // Abonelik numaraları güne bağlı üretilir: yeni günde abonelik işlemleri temiz başlar, bayi/hakediş/aday/ziyaret kararları kalır
 const day = new Date().toDateString()
 if (ops.get().day !== day) ops.set((s) => ({ ...s, day, paid: {}, grace: {}, gone: {}, remind: {}, assign: {} }))
-/** Görünüm: bayi gözü ve açık seçici. Kalıcı, ama geçmişe yazılmaz */
-export const view = createStore({ dealer: null }, { key: "tyrofranchise.view.v1" })
+/** Görünüm: bayi gözü ve her sayfanın seçilen görünümü. Kalıcı, ama geçmişe yazılmaz */
+export const view = createStore({ dealer: null, looks: {} }, { key: SET.key("tyrofranchise.view.v2") })
 
 let rev = 0
 const subs = new Set()
@@ -47,7 +48,7 @@ export function memo(fn, deps) {
 export function useSel(select, ...args) { useSyncExternalStore(subscribe, revision, revision); return select(...args) }
 
 // ── Eylem ve geri alma ──
-const KEEP = "tyrofranchise.past.v1"
+const KEEP = SET.key("tyrofranchise.past.v1")
 // Geçmiş de saklanır: sayfa yenilense de ⌘Z çalışır. JSON'da "yoktu" null olarak durur
 const past = (() => { try { const p = JSON.parse(localStorage.getItem(KEEP)); return p?.day === day ? p.list : [] } catch { return [] } })()
 const keep = () => { try { localStorage.setItem(KEEP, JSON.stringify({ day, list: past.slice(-40) }, (_, v) => (v === undefined ? null : v))) } catch { /* saklanamazsa bu oturumda kalır */ } }
@@ -79,5 +80,5 @@ export function undo(entry = past[past.length - 1]) {
   return entry.label
 }
 /** Demo ilk hâline döner */
-export function restart() { const was = ops.get(), eye = view.get().dealer; past.length = 0; keep(); ops.set({ ...EMPTY, day }); view.set({ dealer: null }); return () => { ops.set(was); view.set({ dealer: eye }) } }
+export function restart() { const was = ops.get(), eye = view.get().dealer; past.length = 0; keep(); ops.set({ ...EMPTY, day }); view.set((v) => ({ ...v, dealer: null })); return () => { ops.set(was); view.set((v) => ({ ...v, dealer: eye })) } }
 export const touched = () => Object.keys(EMPTY).some((k) => Object.keys(ops.get()[k]).length > 0)

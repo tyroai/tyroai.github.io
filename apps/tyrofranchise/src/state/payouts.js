@@ -1,6 +1,7 @@
 // Hakediş: ay × bayi. Pay = ilk satış × oran + yenileme × oran + prim − marka katkısı − iade kesintisi ± düzeltme ± devir (net eksiye düşmez, açık sonraki aydan düşülür). Hepsi ödeme satırlarından.
 import { moneyFull, pct } from "@tyro/ui/lib/format.js"
 import { rng } from "@tyro/ui/lib/rng.js"
+import { SET } from "../data/sets.js"
 import { BONUS, BRAND, DISPUTES, PACKAGES, STEPS, tierOf } from "../data/catalog.js"
 import { DEALERS, NONE, S } from "../data/world.js"
 import { dateOf, LAST, monthFrom, monthKey, monthOf, NOW } from "../data/time.js"
@@ -10,7 +11,7 @@ import { dealers } from "./dealers.js"
 import { memo, ops } from "./store.js"
 
 /** Tohum: son kapanan ayda kim hangi adımda, kim itirazda */
-const seed = DEALERS.map((d) => { const r = rng(`hakedis:${d.name}`); return { step: d.story.iade ? 2 : r.weighted([[2, 62], [1, 20], [3, 18]]), dispute: r.chance(0.07), cut: r.between(0.04, 0.16), reason: r.int(0, DISPUTES.length - 1) } })
+const seed = DEALERS.map((d) => { const r = rng(`${SET.seed}hakedis:${d.name}`); return { step: d.story.iade ? 2 : r.weighted([[2, 62], [1, 20], [3, 18]]), dispute: r.chance(0.07), cut: r.between(0.04, 0.16), reason: r.int(0, DISPUTES.length - 1) } })
 const GATE = STEPS.findIndex((s) => s.id === "onay") // satış yöneticisinin tarağı
 const at = (month) => (typeof month === "string" ? monthFrom(month) : month) ?? LAST
 

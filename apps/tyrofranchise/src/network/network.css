@@ -78,3 +78,9 @@
   .ag-stage .ty-dock .ty-pick { padding-inline: 0.5rem !important; }
   .ag-stage { min-height: 24rem; }
 }
+
+/* Kart içindeki kabartma: rakam ve ayarlar dışarıda, zaman şeridi altta */
+.ag-stage.ag-kart { position: relative; flex: 1; min-height: 0; border-radius: inherit; }
+.ag-kart .ag-time { bottom: .5rem; }
+.ag-an { position: absolute; z-index: 4; left: 1rem; top: .875rem; display: flex; align-items: center; gap: .75rem; font-size: .8125rem; color: var(--ty-ink-2); } .ag-an b { margin-left: .5rem; font-weight: 560; color: var(--ty-ink); font-variant-numeric: tabular-nums; }
+@media (max-width: 1020px) { .ag-stage.ag-kart { min-height: 26rem; } }

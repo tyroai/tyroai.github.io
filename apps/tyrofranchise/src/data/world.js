@@ -3,6 +3,7 @@ import { rng } from "@tyro/ui/lib/rng.js"
 import { person } from "@tyro/world/people.js"
 import { cityByPlate } from "@tyro/world/cities.js"
 import { fold } from "@tyro/ui/lib/format.js"
+import { SET } from "./sets.js"
 import { GRACE, MODULES, MONTHLY, PACKAGES, RAISE, TYPES, YEAR } from "./catalog.js"
 import { fakePerson, NOTES } from "./names.js"
 import { ageOf, PLACES, REP } from "./places.js"
@@ -26,15 +27,15 @@ export function workday(d) { const w = dateOf(d).getDay(); return w === 6 ? d - 
 const seedTier = (live) => (live >= 92 ? "Yıldız" : live >= 40 ? "Alev" : "Işık")
 export const DEALERS = PLACES.map(([name, plate, district, lat, lon, size, years, keep, story = {}], i) => {
   const age = ageOf(years)
-  const r = rng(`bayi:${name}`), city = cityByPlate.get(plate), crew = Math.max(2, Math.min(6, Math.round(size / 32) + 1))
+  const r = rng(`${SET.seed}bayi:${name}`), city = cityByPlate.get(plate), crew = Math.max(2, Math.min(6, Math.round(size / 32) + 1))
   const contract = story.bitis ?? (() => { const left = 1095 - (age % 1095); return left < 75 ? left + 1095 : left })()
   const rep = person(plate === 34 ? REP.İstanbul : REP[city.region])
   const last = -workday(-r.int(6, story.dip ? 96 : 62))
   return {
     i, id: `b-${pad(i + 1)}`, name, plate, city: city.name, district, region: city.region, lat, lon, tier: seedTier(size * 0.94), opened: -age, contract, size, keep, story, rep: rep.id,
-    owner: fakePerson(`sahip:${name}`), phone: `+90 555 010 ${pad(10 + (i % 80))} ${pad((i * 37) % 100)}`, mail: `${fold(name).replace(/[^a-z]/g, "")}@bayi.tyrotech.example`, tax: `•••••••${pad(r.int(100, 999), 3)}`,
+    owner: fakePerson(`${SET.seed}sahip:${name}`), phone: `+90 555 010 ${pad(10 + (i % 80))} ${pad((i * 37) % 100)}`, mail: `${fold(name).replace(/[^a-z]/g, "")}@bayi.tyrotech.example`, tax: `•••••••${pad(r.int(100, 999), 3)}`,
     front: r.int(0, 3), aim: r.between(0.86, 1.16),
-    team: Array.from({ length: crew }, (_, k) => ({ id: `e-${i}-${k}`, name: fakePerson(`ekip:${name}:${k}`), role: k === 0 ? "Mağaza sorumlusu" : k % 2 ? "Satış" : "Destek", done: MODULES.map(() => r.chance(age < 90 ? 0.45 : story.dip ? 0.55 : 0.84)) })),
+    team: Array.from({ length: crew }, (_, k) => ({ id: `e-${i}-${k}`, name: fakePerson(`${SET.seed}ekip:${name}:${k}`), role: k === 0 ? "Mağaza sorumlusu" : k % 2 ? "Satış" : "Destek", done: MODULES.map(() => r.chance(age < 90 ? 0.45 : story.dip ? 0.55 : 0.84)) })),
     visits: age < 20 ? [] : Array.from({ length: Math.min(6, Math.ceil(age / 70)) }, (_, k) => ({ id: `z-${i}-${k}`, day: workday(-(last + k * r.int(44, 71))), who: rep.id, kind: r.weighted([["Olağan", 5], ["Denetim", 3], ["Kurtarma", 1]]), score: r.int(61, 97), note: r.pick(NOTES) })).filter((v) => v.day > -age),
   }
 })
@@ -42,7 +43,8 @@ export const DEALERS = PLACES.map(([name, plate, district, lat, lon, size, years
 const CAP = 9000, PCAP = 26000
 /** S: abonelikler · B: işletmeler · P: ödemeler */
 export const S = { n: 0, dealer: new Uint8Array(CAP), biz: new Uint16Array(CAP), pkg: new Uint8Array(CAP), plan: new Uint8Array(CAP), start: new Int16Array(CAP), due: new Int16Array(CAP), stop: new Int16Array(CAP).fill(NONE), camp: new Uint8Array(CAP), silent: new Uint8Array(CAP), terms: new Uint8Array(CAP), net: new Int32Array(CAP) }
-export const B = { n: 0, dealer: new Uint8Array(CAP), type: new Uint8Array(CAP) }
+/** big: çok şubeli müşteri (grup): cihazların çoğu birkaç müşteride toplanır */
+export const B = { n: 0, dealer: new Uint8Array(CAP), type: new Uint8Array(CAP), big: new Uint8Array(CAP) }
 export const P = { n: 0, sub: new Uint16Array(PCAP), day: new Int16Array(PCAP), due: new Int16Array(PCAP), kind: new Uint8Array(PCAP), net: new Int32Array(PCAP), refund: new Int16Array(PCAP).fill(NONE) }
 
 const poisson = (r, l) => { let k = 0, p = Math.exp(-l), s = p; const u = r(); while (u > s && k < 40) { k++; p *= l / k; s += p } return k }
@@ -60,7 +62,7 @@ function pay(s, day, due, kind, net) {
 }
 
 for (const d of DEALERS) {
-  const r = rng(`satis:${d.name}`), age = -d.opened, mine = []
+  const r = rng(`${SET.seed}satis:${d.name}`), age = -d.opened, mine = [], chains = [], rc = rng(`${SET.seed}zincir:${d.name}`), many = d.size >= 110 ? 3 : d.size >= 60 ? 2 : d.size >= 34 ? 1 : 0
   const mean = Math.min(age, 900) / YEAR, need = d.size / (0.42 + 0.58 * Math.min(1, mean * 1.05)), weeks = Math.max(1, Math.min(age, 860) / 7)
   let refunds = 0
   const [showDay, showN] = d.story.tanitim ?? [1, 0], starts = []
@@ -73,7 +75,7 @@ for (const d of DEALERS) {
       const shown = k > count, day = shown ? show[k - count - 1] : at + r.int(0, 6)
       if (day > 0) continue
       let b, p
-      if (mine.length > 6 && r.chance(0.19)) { b = r.pick(mine); p = r.int(0, 5) } else { b = B.n++; B.dealer[b] = d.i; B.type[b] = r.int(0, TYPES.length - 1); mine.push(b); p = r.weighted(TYPES[B.type[b]].w.map((w, j) => [j, w * PACKAGES[j].share])) }
+      if (mine.length > 6 && r.chance(0.19)) { b = r.pick(mine); p = r.int(0, 5); if (chains.length && rc.chance(0.8)) b = rc.chance(0.6) ? chains[0] : rc.pick(chains) } else { b = B.n++; B.dealer[b] = d.i; B.type[b] = r.int(0, TYPES.length - 1); mine.push(b); if (chains.length < many && mine.length % 2 === 0) { B.big[b] = 1; chains.push(b) } p = r.weighted(TYPES[B.type[b]].w.map((w, j) => [j, w * PACKAGES[j].share])) }
       const s = S.n++, plan = !shown && r.chance(0.13) ? 1 : 0, camp = shown || (wave && !plan && r.chance(0.7)) ? 1 : 0
       S.dealer[s] = d.i; S.biz[s] = b; S.pkg[s] = p; S.plan[s] = plan; S.start[s] = day; S.camp[s] = camp
       const len = plan ? MONTHLY : YEAR

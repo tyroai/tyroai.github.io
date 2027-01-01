@@ -1,14 +1,13 @@
 /* Bayi gözü ve Sor çizimleri: her sayfada gerektiği için levhanın CSS'inden ayrı */
-.ag-lamp { flex: none; overflow: visible; }
-.ag-serit { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 0.375rem; min-height: 2.5rem; flex: none; padding: 0 0.75rem 0 1rem; font-size: 0.8125rem; border-bottom: 1px solid var(--ty-line); background: linear-gradient(90deg, color-mix(in oklab, var(--ty-light-hi) 26%, var(--ty-paper)), color-mix(in oklab, var(--ty-light-hi) 7%, var(--ty-paper)) 60%); }
+.ag-serit { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 0.375rem; min-height: 2.5rem; flex: none; padding: 0 0.75rem 0 1rem; font-size: 0.8125rem; border-bottom: 1px solid var(--ty-line); background: var(--fv-wash); }
 .ag-serit b { font-weight: 560; }
 .ag-serit > span { color: var(--ty-ink-3); margin-right: auto; }
 .ag-gozler { display: grid; gap: 1.125rem; }
 .ag-gozler h3 { margin: 0 0 0.375rem; font-size: 0.75rem; font-weight: 500; color: var(--ty-ink-3); }
 .ag-gozler section > div { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.25rem; margin: 0 -0.375rem; }
-.ag-goz { display: flex; align-items: flex-end; gap: 0.375rem; padding: 0.5rem 0.375rem 0.4375rem !important; border-radius: 0.75rem; text-align: left; transition: background 140ms, transform 220ms var(--ty-spring); }
+.ag-goz { display: flex; align-items: center; gap: 0.5rem; padding: 0.4375rem 0.375rem !important; border-radius: 0.75rem; text-align: left; transition: background 140ms, transform 220ms var(--ty-spring); }
 .ag-goz:hover, .ag-goz:focus-visible { background: var(--ty-hover); transform: translateY(-2px); }
-.ag-goz[data-on] { background: color-mix(in oklab, var(--ty-light-hi) 24%, transparent); }
+.ag-goz[data-on] { background: var(--fv-wash); }
 .ag-goz > span { display: grid; min-width: 0; line-height: 1.25; padding-bottom: 0.125rem; }
 .ag-goz b { font-size: 0.78125rem; font-weight: 530; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ag-goz small { font-size: 0.6875rem; color: var(--ty-ink-3); font-variant-numeric: tabular-nums; }
@@ -36,3 +35,4 @@
 .ag-pay i:last-of-type { border-radius: 0 0.5rem 0.5rem 0; }
 .ag-pay i[data-k="cut"] { height: 0.5rem; padding: 0; border-radius: 9px; background: var(--ty-ink-3); }
 .ag-pay small { opacity: 0.85; }
+.ag-serit ~ .fv-page { height: max(calc(100% - 2.5rem), 43rem); }

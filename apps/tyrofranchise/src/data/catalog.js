@@ -1,29 +1,20 @@
-// Paketler, kademeler, oranlar ve adımlar: bütün kurallar burada. Fiyatlar KDV hariç, aylık bedel; yıllık = 10 ay.
+// Ürünler, kademeler, oranlar ve adımlar: bütün kurallar burada. Fiyatlar KDV hariç, aylık bedel; yıllık = 10 ay.
+import { SET } from "./sets.js"
+
 export const VAT = 0.2
 export const GRACE = 10  // hoşgörü: vadesi en çok bu kadar gün geçen abonelik hâlâ canlıdır, ertesi gün kayıptır
 export const SOON = 14   // vadesine en çok bu kadar gün kalan "yaklaşan"dır (ekrandaki "2 hafta" ufku)
 export const HORIZON = 45 // yenileme kuyruğunun ufku
 export const YEAR = 365, MONTHLY = 30 // dönem boyu (gün)
 
-/** el: fiyat esnekliği (%1 zam → yüzde kaç ek kayıp) · keep: yenileme eğilimi farkı · term: terminal ister */
-export const PACKAGES = [
-  { id: "asistan", name: "Asistan", price: 1190, term: false, el: 0.58, keep: 0.03, share: 17, note: "Müşteriye yazılı ve sesli yanıt" },
-  { id: "kasa", name: "Kasa", price: 1340, term: true, el: 0.45, keep: 0, share: 27, note: "Satış ve tahsilat terminali" },
-  { id: "stok", name: "Stok", price: 960, term: true, el: 0.55, keep: -0.02, share: 17, note: "Raf sayımı ve sipariş önerisi" },
-  { id: "randevu", name: "Randevu", price: 870, term: false, el: 0.5, keep: 0.02, share: 18, note: "Takvim ve hatırlatma" },
-  { id: "sadakat", name: "Sadakat", price: 640, term: false, el: 0.78, keep: -0.05, share: 12, note: "Puan ve geri çağırma" },
-  { id: "rapor", name: "Rapor", price: 520, term: false, el: 0.86, keep: 0.01, share: 9, note: "Günlük özet ve öngörü" },
-]
+/** el: fiyat esnekliği (%1 zam → yüzde kaç ek kayıp) · keep: yenileme eğilimi farkı · term: cihaz ister · tone: grafikteki rengi (sıra değişse de ürünün rengi değişmez) */
+export const PACKAGES = SET.packages.map((p, i) => ({ ...p, i, tone: `var(--fr-p${i + 1})` }))
 export const pkg = (id) => PACKAGES.find((p) => p.id === id) ?? null
 export const PLANS = ["Yıllık", "Aylık"]
 /** Her temmuzda yeni liste: geçmiş ödeme kendi gününün fiyatıyla durur */
 export const RAISE = 1.29
 
-export const TYPES = [
-  { id: "kafe", name: "Kafe", w: [4, 5, 2, 0, 3, 1] }, { id: "lokanta", name: "Lokanta", w: [3, 6, 3, 1, 2, 1] }, { id: "kuafor", name: "Kuaför", w: [2, 1, 1, 8, 3, 1] }, { id: "butik", name: "Butik", w: [2, 5, 4, 0, 3, 1] },
-  { id: "market", name: "Market", w: [1, 6, 6, 0, 1, 2] }, { id: "firin", name: "Fırın", w: [1, 6, 3, 0, 1, 1] }, { id: "klinik", name: "Klinik", w: [5, 1, 1, 8, 0, 1] }, { id: "spor", name: "Spor Salonu", w: [3, 2, 0, 6, 2, 1] },
-  { id: "cicek", name: "Çiçekçi", w: [3, 4, 3, 1, 1, 1] }, { id: "servis", name: "Oto Servis", w: [3, 2, 4, 5, 0, 2] }, { id: "kirtasiye", name: "Kırtasiye", w: [1, 5, 5, 0, 1, 1] }, { id: "veteriner", name: "Veteriner", w: [3, 1, 2, 7, 1, 1] },
-]
+export const TYPES = SET.types
 
 /** Kademe koşulları ve hakediş oranları (kurgusal). need: bir üst kademeye geçiş ölçütleri bu kademenin satırında durur */
 export const TIERS = [

@@ -1,84 +1,97 @@
-// Ağ: iğneli levhada bayi ağı. Boy abonelik, parlaklık büyüme, çukur alınmamış pazar. Enstrüman src/network/*
-import { useCallback, useEffect, useMemo, useRef, useState } from "react"
-import PauseIcon from "@hugeicons/core-free-icons/PauseIcon"
-import PlayIcon from "@hugeicons/core-free-icons/PlayIcon"
-import { Button, clamp, Delta, Dock, Hero, hideTip, isCalm, money, monthYear, num, Num, Segmented, Select, Stage, useKeys, useLight, usePhone, Why } from "@tyro/ui"
-import { CITIES, REGIONS } from "@tyro/world"
-import { candidatesFor, dealers, hollows, METRICS, metric as metricOf, monthDate, networkAt, NOW, openDealer, province, series, setQuery, shapeOf, useSel, view } from "@/state/index.js"
-import { createClock, useMonth, usePlaying } from "@/network/clock.js"
-import { glance } from "@/network/glance.js"
-import { dayAt, FIRST, lamps, monthAt, pits, shapeAt, sparks } from "@/network/model.js"
-import { X, Y } from "@/network/pins.js"
-import { ProvinceLens } from "@/network/Province.jsx"
-import { heroOf, riskOf, tipOf, whyOf } from "@/network/read.js"
-import { Relief } from "@/network/Relief.jsx"
-import { Timeline } from "@/network/Timeline.jsx"
-import "@/network/network.css"
+// Ağ: bayiler nerede, neresi boş. Harita düz ve hızlı okunur, Kabartma üç boyutlu, Bölgeler yan yana karşılaştırır.
+import { useMemo, useState } from "react"
+import { Button, go, money, num, pct, Segmented, signedPct } from "@tyro/ui"
+import { REGIONS } from "@tyro/world"
+import { board, candidatesFor, dealers, flow, provinces, setQuery, useSel, view } from "@/state/index.js"
+import { Bar, Big, Card, Dealer, Export, finder, hitsOf, More, None, Page, Person, REGION_PICK, Silhouette, Stars, Up, useLook, useSift } from "@/look/parts.jsx"
+import { Bar as Fill, Trend } from "@/look/charts.jsx"
+import { RegionShape, shade, Turkey } from "@/look/Turkey.jsx"
+import { pinOf } from "./Overview.jsx"
+import { PinKey } from "./Dealers.jsx"
+import { Kabartma } from "@/network/Kabartma.jsx"
+import "./Network.css"
 
-const regionOf = new Map(CITIES.map((c) => [c.plate, c.region]))
-const boxOf = (plates) => plates.map((p) => shapeOf.get(p).box).reduce((a, b) => [Math.min(a[0], X(b[0])), Math.min(a[1], Y(b[1])), Math.max(a[2], X(b[2])), Math.max(a[3], Y(b[3]))], [99, 99, -99, -99])
-const askedMonth = (q) => (/^\d+$/.test(q ?? "") ? clamp(+q, 0, NOW) : NOW)
-/** Oturumda bir kez: levha 24 ay öncesinden bugüne büyüyerek açılır */
-const firstTime = () => { try { const k = "tyrofranchise.acilis", seen = sessionStorage.getItem(k); sessionStorage.setItem(k, "1"); return !seen } catch { return false } }
+const LOOKS = [{ id: "harita", label: "Harita" }, { id: "kabartma", label: "Kabartma" }, { id: "bolgeler", label: "Bölgeler" }]
+const SHOW = [{ id: "abonelik", label: "Abonelik", f: num }, { id: "ciro", label: "Tahsilat", f: money, tip: "Son 30 gün" }, { id: "buyume", label: "Büyüme", f: (v) => signedPct(v), tip: "Üç ay öncesine göre" }, { id: "kayip", label: "Kaçan", f: num, tip: "Son 30 gün" }, { id: "bosluk", label: "Boş pazar", f: num, tip: "Alınmamış işletme" }]
+const mix = (c, k) => `color-mix(in srgb, ${c} ${Math.round(18 + Math.min(1, k) * 72)}%, var(--fr-m0))`
 
-export function Network({ query, go }) {
-  const as = view.use((v) => v.dealer), phone = usePhone(), { on: lit } = useLight(), look = glance.use((g) => g), relief = useRef(null)
-  const metric = metricOf(query.olcu).id, region = !as && REGIONS.includes(query.bolge) ? query.bolge : null, plate = !as && shapeOf.has(+query.il) ? +query.il : null, open = query.bayi || null, asked = askedMonth(query.m)
-  const [clock] = useState(() => { const c = createClock(dayAt(asked)); if (asked === NOW && !isCalm() && firstTime()) { c.t = FIRST; c.to(0, 1350) } return c })
-  const m = useMonth(clock), playing = usePlaying(clock), all = useSel(dealers), own = as ? all[0] : null
-  const hero = useSel(heroOf, m, metric, region), why = useSel(whyOf, m, metric, region), risk = useSel(riskOf, region), line = useSel(series, metric, region), empty = useSel(hollows), waiting = useSel(candidatesFor, plate ?? 0)
-  const a = useSel(lamps), b = useSel(pits), c = useSel(sparks), d = useSel(shapeAt, metric), rev = useMemo(() => ({}), [a, b, c, d]) // eslint-disable-line
-
-  // Adres ↔ saat: sürükleme bitince yazılır; Sor ya da geri tuşu değiştirince levha oraya akar. Kendi yazdığını dışarıdan gelmiş sanmaz: o arada basılan ok geri sarılmaz
-  const heard = useRef(asked)
-  const settle = useCallback((month) => { heard.current = month; setQuery({ m: month === NOW ? null : month }) }, [])
-  useEffect(() => { if (heard.current === asked) return; heard.current = asked; if (Math.round(monthAt(clock.aim)) !== asked && !clock.playing) clock.to(dayAt(asked), 800) }, [asked, clock])
-  useEffect(() => { clock.onEnd = () => settle(NOW); return () => { clock.onEnd = null } }, [clock, settle])
-  useEffect(() => { if (query.oynat) { setQuery({ oynat: null, m: null, il: null, bayi: null }); clock.play() } }, [query.oynat, clock])
-  const toggle = useCallback(() => { hideTip(); if (playing) { clock.stop(); settle(Math.round(monthAt(clock.t))) } else { setQuery({ il: null, bayi: null }); clock.play() } }, [playing, clock, settle])
-  useEffect(() => { if (!lit && (look.dealer || look.plate)) glance.set({ dealer: null, plate: null }) }, [lit]) // eslint-disable-line
-  useKeys({
-    " ": (e) => (e.target.closest?.("button, [role=slider], a") ? false : toggle()),
-    escape: () => { if (plate || open) return false; if (playing) toggle(); else if (region) setQuery({ bolge: null }); else { if (asked !== NOW) setQuery({ m: null }); const s = relief.current?.scene; s?.cam.look({}); s?.wake() } },
-  })
-
-  const see = useMemo(() => ({ metric, region, plate, dealer: open, as: own?.plate ?? null, regionOf }), [metric, region, plate, open, own?.plate])
-  const focus = useMemo(() => {
-    const lens = plate || open ? (phone ? { sy: innerHeight * 0.2 } : { sx: 212 }) : {}, near = (id, r) => { const l = a.find((x) => x.id === id); return l && [l.tx - r, l.ty - r * 0.6, l.tx + r, l.ty + r * 0.6] }
-    if (look.dealer && near(look.dealer, 1)) return { box: near(look.dealer, 1.3), max: 3 }
-    if (look.plate) return { box: boxOf([look.plate]), max: 2.6 }
-    if (open && near(open, 1)) return { box: near(open, 0.9), shift: lens, max: 3.4 }
-    if (plate) return { box: boxOf([plate]), shift: lens, max: 4 }
-    if (own) return { box: near(own.id, 0.75), max: 4.2 }
-    if (region) return { box: boxOf(CITIES.filter((x) => x.region === region).map((x) => x.plate)), max: 2.6 }
-    return null
-  }, [look, open, plate, own?.id, region, a, phone]) // eslint-disable-line
-  const tags = useMemo(() => {
-    const now = new Map(networkAt(NOW, metric).map((r) => [r.id, r.value])), big = [...all].sort((p, q) => (now.get(q.id) ?? 0) - (now.get(p.id) ?? 0)), name = (x) => ({ key: x.id, at: `bayi:${x.id}`, text: x.name, note: now.get(x.id) == null ? "yeni" : metricOf(metric).format(now.get(x.id)), kind: "ad" })
-    if (playing) return []
-    if (plate) return [...waiting.map((x) => ({ key: x.id, at: "yer", xy: [x.lon, x.lat], text: x.name, kind: "aday" })), ...(m === NOW ? big.filter((x) => x.plate === plate).map(name) : [])]
-    if (own) return []
-    if (region) return m === NOW ? big.filter((x) => x.region === region).slice(0, phone ? 5 : 8).map(name) : []
-    return open || look.dealer ? [] : empty.slice(0, phone ? 2 : 3).map((x) => ({ key: `il-${x.plate}`, at: "yer", xy: [x.lon, x.lat], text: x.name, kind: "oyuk" }))
-  }, [metric, playing, plate, own, region, open, look.dealer, m, all, empty, waiting, phone])
-  const births = useMemo(() => { const live = new Map(all.map((x) => [x.id, x.live])); return a.filter((l) => l.opened > FIRST && (!region || l.region === region)).map((l) => ({ ...l, tall: 9 + Math.min(14, (live.get(l.id) ?? 0) / 3) })) }, [a, all, region])
-  const pad = useMemo(() => (phone ? { top: 92, bottom: 262 } : { top: 140, bottom: 196 }), [phone])
-  const pick = useCallback((hit) => { if (hit.id) openDealer(hit.id); else if (hit.plate && !as) setQuery({ il: hit.plate, bayi: null }, { replace: !!plate }); else if (plate) setQuery({ il: null }) }, [as, plate])
-  const tip = useCallback((hit) => tipOf(hit, m, metric, province, (p) => candidatesFor(p).length), [m, metric])
+/** İl satırları: bayilerinden toplanır */
+function usePlaces() {
+  const ps = useSel(provinces), rows = useSel(board, "bayi", 30), ds = useSel(dealers)
+  return useMemo(() => { const at = new Map(rows.map((r) => [r.id, r])), by = new Map(ds.map((d) => [d.id, d])); return ps.map((p) => { const xs = p.dealers.map((id) => by.get(id)).filter(Boolean), was = xs.reduce((s, d) => s + d.was, 0); return { ...p, list: xs, ciro: p.dealers.reduce((s, id) => s + (at.get(id)?.rev ?? 0), 0), kayip: p.dealers.reduce((s, id) => s + (at.get(id)?.lost ?? 0), 0), abonelik: p.live, buyume: was >= 8 ? p.live / was - 1 : null, bosluk: p.gap } }) }, [ps, rows, ds])
+}
+export function Network({ query }) {
+  const sift = useSift(), [look, setLook] = useLook("ag", LOOKS), own = view.use((v) => v.dealer), show = SHOW.find((s) => s.id === query.olcu) ?? SHOW[0], places = usePlaces(), plate = +query.il || null, View = { harita: Flat, kabartma: Deep, bolgeler: Regions }[look]
   return (
-    <Stage className="ag-stage" data-near={focus ? "" : undefined} data-lens={(plate || open) && !phone ? "" : undefined}>
-      <Relief ref={relief} clock={clock} see={see} focus={focus} pad={pad} tags={tags} onPick={pick} tipOf={tip} rev={rev} label={`Bayi ağı haritası: ${num(hero.dealers)} bayi. Oklarla bayiler arasında gezin, Enter ile açın.`} />
-      <Hero sub={<>{m !== NOW ? <b className="ty-2">{monthYear(monthDate(m))}</b> : metricOf(metric).span && <span>{metricOf(metric).span}</span>}{hero.change != null && <span data-tip={m === NOW ? "90 gün öncesine göre" : "Üç ay öncesine göre"}><Delta v={hero.change} good={hero.good} /></span>}{!own && <span>{num(hero.dealers)} bayi</span>}{m === NOW && <button type="button" className="ag-risk" data-tip="30 günde kaçması beklenen yenileme" onClick={() => go("yenileme")}>{money(risk)} riskte</button>}</>}>
-        <Why {...why} align="start"><Num v={hero.value} kind={hero.kind} digits={hero.kind === "pct" ? 1 : undefined} unit={metric === "abonelik" ? "abonelik" : undefined} className="ty-big" /></Why>
-      </Hero>
-      <Timeline clock={clock} data={line} births={births} format={metricOf(metric).format} onSettle={settle} onToggle={toggle} />
-      <Dock>
-        <Button kind="ghost" icon={playing ? PauseIcon : PlayIcon} className="ag-play" aria-label={playing ? "Durdur" : "24 ayı oynat"} tip={playing ? "Durdur" : "24 ayı oynat"} tipKey="Boşluk" onClick={toggle} />
-        <hr />
-        <Segmented label="Ölçü" size={phone ? "sm" : undefined} options={METRICS.map((x) => ({ id: x.id, label: x.label, tip: x.tip }))} value={metric} onChange={(v) => setQuery({ olcu: v === "abonelik" ? null : v })} />
-        {!as && <><hr /><Select label="Bölge" all="Bütün bölgeler" options={REGIONS} value={region} onChange={(v) => setQuery({ bolge: v, il: null })} /></>}
-      </Dock>
-      {plate && !open && <ProvinceLens plate={plate} go={go} onClose={() => setQuery({ il: null })} onOpen={() => clock.t < -1 && clock.to(0, 500)} />}
-    </Stage>
+    <Page name="Ağ" sub={`${num(places.reduce((s, p) => s + p.dealers.length, 0))} bayi, ${num(places.filter((p) => !p.empty).length)} il`} looks={own ? LOOKS.slice(0, 2) : LOOKS} look={look} onLook={setLook}
+      acts={<Export file="İller" rows={places} columns={[{ title: "İl", key: "name", width: 20 }, { title: "Bölge", key: "region", width: 18 }, { title: "Bayi", get: (p) => p.dealers.length, key: "n" }, { title: "Abonelik", key: "live" }, { title: "Tahsilat, 30 gün", key: "ciro", format: "#,##0" }, { title: "Boş pazar", key: "gap" }, { title: "Boş pazarın yıllık değeri", key: "worth", format: "#,##0" }]} />}
+      bar={<Bar sift={sift} find="Bayi ya da il ara" hits={hitsOf(["il", "bayi"])} picks={own ? [] : [{ ...REGION_PICK }]}>{look !== "bolgeler" && <Segmented label="Ölçü" options={look === "kabartma" ? SHOW.slice(0, 4) : SHOW} value={show.id === "bosluk" && look === "kabartma" ? "abonelik" : show.id} onChange={(v) => setQuery({ olcu: v })} />}</Bar>}>
+      <View {...{ sift, show, places, plate, query, own }} />
+    </Page>
+  )
+}
+const pick = (now) => (p) => setQuery({ il: now === p ? null : p })
+function Flat({ sift, show, places, plate, own }) {
+  const by = useMemo(() => new Map(places.map((p) => [p.plate, p])), [places]), top = Math.max(1e-9, ...places.map((p) => Math.abs(p[show.id] ?? 0))), ds = useSel(dealers), pins = useMemo(() => (show.id === "bosluk" && !plate ? [] : ds.filter((d) => !sift.bolge || d.region === sift.bolge).map(pinOf)), [ds, show.id, plate, sift.bolge])
+  const fill = (p) => { const x = by.get(p), v = x[show.id]; if (show.id === "buyume") return v == null ? "var(--fr-m0)" : v >= 0 ? mix("var(--fv-pos)", v / 0.3) : mix("var(--fv-neg)", -v / 0.12); if (show.id === "kayip") return v ? mix("var(--fv-neg)", v / top) : "var(--fr-m0)"; if (show.id === "bosluk") return v ? mix("var(--fr-p1)", v / top) : "var(--fr-m0)"; return shade((v ?? 0) / top) }
+  return (
+    <div className="fr-iki" style={{ "--yan": "23rem" }}>
+      <Card light="ag-harita" className="ag-kutu"><Turkey fill={fill} picked={own ? ds[0]?.plate : plate} region={sift.bolge} pins={pins} onProvince={own ? undefined : pick(plate)} onPin={(id) => go(`bayiler/${id}`)} onBack={() => setQuery({ il: null, bolge: null })} tip={(p) => { const x = by.get(p); return x.empty ? `${x.name}: bayi yok, ${num(x.gap)} işletme bekliyor` : `${x.name}: ${x[show.id] == null ? "yeni" : show.f(x[show.id])}, ${num(x.dealers.length)} bayi` }} legend={["abonelik", "ciro"].includes(show.id) ? ["Az", "Çok", 0] : undefined} />{pins.length > 0 && <PinKey />}</Card>
+      <Side {...{ sift, show, places, plate, own }} />
+    </div>
+  )
+}
+function Deep({ sift, show, places, plate, query, own }) {
+  return (
+    <div className="fr-iki" style={{ "--yan": "23rem" }}>
+      <Card className="ag-kutu"><Kabartma metric={show.id === "bosluk" ? "abonelik" : show.id} region={sift.bolge && REGIONS.includes(sift.bolge) ? sift.bolge : null} plate={plate} query={query} /></Card>
+      <Side {...{ sift, show: show.id === "bosluk" ? SHOW[0] : show, places, plate, own }} />
+    </div>
+  )
+}
+/** Sağ liste: iller sıralı; il seçilince o ilin bayileri, pazarı ve adayları */
+function Side({ sift, show, places, plate, own }) {
+  const [tab, setTab] = useState("dolu"), ok = finder(sift.q), p = plate && places.find((x) => x.plate === plate)
+  if (own) return <Card name="Bölgemdeki bayi"><div className="fr-govde">{places.flatMap((x) => x.list).map((d) => <Place key={d.id} d={d} />)}</div></Card>
+  if (p) return <Province p={p} />
+  const empty = tab === "bos", list = places.filter((x) => x.empty === empty && (!sift.bolge || x.region === sift.bolge) && ok(x.name, x.region, ...x.list.map((d) => d.name))), v = (x) => (empty ? x.gap : x[show.id]), rows = [...list].sort((a, b) => (v(b) ?? -9) - (v(a) ?? -9)), top = Math.max(1e-9, ...rows.map((x) => Math.abs(v(x) ?? 0)))
+  return (
+    <Card light="ag-liste" name={empty ? "Bayi olmayan iller" : "İller"} side={<Segmented size="sm" label="Liste" value={tab} onChange={setTab} options={[{ id: "dolu", label: `Bayili ${places.filter((x) => !x.empty).length}` }, { id: "bos", label: `Boş ${places.filter((x) => x.empty).length}` }]} />}>
+      <div className="fr-govde">{rows.length ? <ul className="fr-sira" style={{ "--k": "auto minmax(0,1fr) 4.75rem" }}>{rows.map((x) => <li key={x.plate}><button type="button" onClick={() => setQuery({ il: x.plate })}><Silhouette plate={x.plate} s={32} tone={empty ? "var(--fr-p1)" : undefined} /><span className="fr-adc"><b>{x.name}</b><Fill v={Math.abs(v(x) ?? 0) / top} tone={empty ? "var(--fr-p1)" : show.id === "buyume" ? ((v(x) ?? 0) < 0 ? "var(--fv-neg)" : "var(--fv-pos)") : show.id === "kayip" ? "var(--fv-neg)" : undefined} /></span><em>{v(x) == null ? "–" : (empty ? num : show.f)(v(x))}<small>{empty ? `${money(x.worth)} yıllık` : `${num(x.dealers.length)} bayi`}</small></em></button></li>)}</ul> : <None onClear={sift.clear} />}</div>
+    </Card>
+  )
+}
+const Place = ({ d }) => <div className="ag-bayi"><Dealer d={d} sub={<><Stars tier={d.tier} /> {d.owner}</>} /><em>{num(d.live)}<small><Up v={d.growth} d={0} /></small></em></div>
+function Province({ p }) {
+  const wait = useSel(candidatesFor, p.plate), reach = p.biz + p.gap
+  return (
+    <Card light={`il-kart-${p.plate}`} name={<span className="fr-baslik"><Silhouette plate={p.plate} s={38} /><span>{p.name}<small className="ty-3 ag-alt">{p.region}</small></span></span>} side={<More onClick={() => setQuery({ il: null })}>Bütün iller</More>}>
+      <div className="fr-govde">
+        <div className="ag-uc"><div><label>Abonelik</label><Big>{num(p.live)}</Big><Up v={p.buyume} d={0} /></div><div><label>Tahsilat, 30 gün</label><Big>{money(p.ciro)}</Big></div><div><label>Pazar payı</label><Big>{pct(p.biz / Math.max(1, reach))}</Big></div></div>
+        <div className="ag-pazar" data-tip={`Ulaşılabilir ${num(reach)} işletmenin ${num(p.biz)} tanesi bizde`}><Fill v={p.biz / Math.max(1, reach)} /><small>{p.gap ? `${num(p.gap)} işletme daha alınabilir, yıllık ${money(p.worth)}` : "Ulaşılabilir pazar dolu"}</small></div>
+        {p.list.length > 0 && <h4 className="ag-h">Bayiler</h4>}{[...p.list].sort((a, b) => b.live - a.live).map((d) => <Place key={d.id} d={d} />)}
+        {wait.length > 0 && <><h4 className="ag-h">Bekleyen adaylar</h4><ul className="fr-sira" style={{ "--k": "minmax(0,1fr) auto" }}>{wait.map((c) => <li key={c.id}><button type="button" onClick={() => go(`adaylar/${c.id}`)}><Person name={c.name} sub={`${c.stageName}, ${c.years} yıl deneyim`} s={32} /><em>{c.fit.score}<small>uyum</small></em></button></li>)}</ul></>}
+        {p.empty && !wait.length && <p className="fr-bos">Bu ile henüz başvuran yok</p>}{p.empty && <Button kind="soft" onClick={() => go("adaylar", { gorunum: "harita", il: p.plate })}>Adaylarda aç</Button>}
+      </div>
+    </Card>
+  )
+}
+function Regions({ sift, places }) {
+  const rows = useSel(board, "bayi", 90), ds = useSel(dealers), by = new Map(ds.map((d) => [d.id, d])), ok = finder(sift.q)
+  const list = REGIONS.filter((r) => !sift.bolge || r === sift.bolge).map((r) => { const xs = rows.filter((x) => by.get(x.id)?.region === r), here = places.filter((p) => p.region === r), sum = (k) => xs.reduce((s, x) => s + (x[k] ?? 0), 0), n = xs.reduce((s, x) => s + x.breathN, 0), best = [...xs].sort((a, b) => b.rev - a.rev)[0]; return { r, n: here.reduce((s, p) => s + p.dealers.length, 0), live: sum("live"), growth: sum("was") ? sum("live") / sum("was") - 1 : null, rev: sum("rev"), revGrowth: sum("revWas") ? sum("rev") / sum("revWas") - 1 : null, breath: n ? xs.reduce((s, x) => s + (x.breath ?? 0) * x.breathN, 0) / n : null, empty: here.filter((p) => p.empty).length, worth: here.reduce((s, p) => s + p.worth, 0), best: best && by.get(best.id), here } }).filter((x) => ok(x.r, ...x.here.map((p) => p.name))).sort((a, b) => b.rev - a.rev)
+  const top = Math.max(1, ...places.map((p) => p.live))
+  return list.length ? <div className="ag-bolgeler">{list.map((x) => <RegionCard key={x.r} x={x} top={top} />)}</div> : <Card><None onClear={sift.clear} /></Card>
+}
+function RegionCard({ x, top }) {
+  const fl = useSel(flow, { region: x.r }), by = new Map(x.here.map((p) => [p.plate, p]))
+  return (
+    <Card light={`bolge-${x.r}`} className="ag-bolge" name={x.r} side={<More onClick={() => setQuery({ gorunum: "harita", bolge: x.r, il: null })}>Haritada aç</More>}>
+      <div className="ag-bolge-ic">
+        <RegionShape region={x.r} fill={(p) => shade(by.get(p).live / top)} tip={(p) => `${by.get(p).name}: ${by.get(p).empty ? "bayi yok" : `${num(by.get(p).live)} abonelik`}`} onPick={(p) => setQuery({ gorunum: "harita", il: p })} />
+        <div className="ag-uc"><div><label>Tahsilat, 90 gün</label><Big>{money(x.rev)}</Big><Up v={x.revGrowth} d={0} /></div><div><label>Abonelik</label><Big>{num(x.live)}</Big><Up v={x.growth} d={0} /></div><div><label>Yenileme</label><Big>{x.breath == null ? "–" : pct(x.breath)}</Big></div></div>
+        <div className="ag-seyir"><Trend data={fl.slice(-13).map((m) => m.live)} w={120} h={30} tone="var(--fv-cast)" fill /><span>{num(x.n)} bayi<small>{x.empty ? `${num(x.empty)} il boş, yıllık ${money(x.worth)}` : "boş il yok"}</small></span></div>
+        {x.best && <div className="ag-bayi"><Dealer d={x.best} sub="Bölgenin birincisi" /><em>{num(x.best.live)}<small>abonelik</small></em></div>}
+      </div>
+    </Card>
   )
 }

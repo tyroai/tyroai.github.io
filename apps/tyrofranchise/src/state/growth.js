@@ -2,6 +2,7 @@
 import { clamp, parseIso } from "@tyro/ui/lib/format.js"
 import { rng } from "@tyro/ui/lib/rng.js"
 import { CITIES, cityByPlate } from "@tyro/world/cities.js"
+import { SET } from "../data/sets.js"
 import { APPETITE, SPOTS } from "../data/places.js"
 import { DOCS, PACKAGES, PROTECT_KM, STAGES } from "../data/catalog.js"
 import { CANDIDATES } from "../data/candidates.js"
@@ -13,7 +14,7 @@ import { facts, mine } from "./facts.js"
 import { memo, ops, view } from "./store.js"
 
 export const REACH = 0.055 // olgun bir ilde ulaşılan işletme payı
-const room = new Map(CITIES.map((c) => [c.plate, Math.round(c.pop * APPETITE[c.region] * rng(`talep:${c.plate}`).between(0.93, 1.08))]))
+const room = new Map(CITIES.map((c) => [c.plate, Math.round(c.pop * APPETITE[c.region] * rng(`${SET.seed}talep:${c.plate}`).between(...(SET.seed ? [0.72, 1.3] : [0.93, 1.08])))]))
 
 /** İller: [{ plate, name, region, lat, lon, dealers, live, biz, potential, reach, gap, hollow, empty, worth }]. gap: ulaşılabilir ama alınmamış işletme · hollow 0-1: çukurun derinliği · worth: yıllık ciro karşılığı */
 export const provinces = memo(() => {
@@ -48,7 +49,7 @@ export function fit(c, place = c) {
   const p = province(place.plate), words = promised(c.id), far = (x) => km(place.lat, place.lon, x.lat, x.lon)
   const near = [...allDealers().map((d) => ({ id: d.id, name: d.name, km: far(d) })), ...words.map((x) => ({ id: x.id, name: x.name, km: far(x), hopeful: true }))].sort((a, b) => a.km - b.km)[0]
   const best = Math.max(...provinces().map((x) => x.gap / (x.dealers.length + 1))), clash = near && near.km < PROTECT_KM ? near : null, mates = words.filter((x) => x.plate === p.plate).map((x) => ({ id: x.id, name: x.name, km: far(x), hopeful: true })).sort((a, b) => a.km - b.km), share = p.dealers.length + mates.length + 1
-  const parts = [{ id: "bosluk", label: "Bölge boşluğu", max: 40, got: Math.round(40 * clamp(p.gap / share / best, 0, 1)) }, { id: "deneyim", label: "Deneyim", max: 25, got: Math.round(25 * clamp(c.years / 10, 0, 1)) }, { id: "sermaye", label: "Sermaye", max: 20, got: c.capital * 5 }, { id: "belge", label: "Belge", max: 15, got: Math.round((15 * DOCS.filter(([k]) => c.docs[k]).length) / DOCS.length) }]
+  const parts = [{ id: "bosluk", label: "Bölge boşluğu", max: 40, got: Math.round(40 * Math.sqrt(clamp(p.gap / share / best, 0, 1))) }, { id: "deneyim", label: "Deneyim", max: 25, got: Math.round(25 * clamp(c.years / 10, 0, 1)) }, { id: "sermaye", label: "Sermaye", max: 20, got: c.capital * 5 }, { id: "belge", label: "Belge", max: 15, got: Math.round((15 * DOCS.filter(([k]) => c.docs[k]).length) / DOCS.length) }]
   return { score: clash ? 0 : parts.reduce((s, x) => s + x.got, 0), parts, clash, near, rival: mates[0] ?? null, province: p } // rival: aynı ilde yeri söz verilmiş aday
 }
 /** Haritaya bırakılan nokta: { plate, lat, lon, spot } ya da null (deniz, yurt dışı) */
@@ -58,9 +59,11 @@ export function placeAt(lon, lat) {
   const s = SPOTS.filter((x) => x[1] === plate).map((x) => ({ n: x[0], km: km(lat, lon, x[2], x[3]) })).sort((a, b) => a.km - b.km)[0]
   return { plate, lat, lon, spot: s && s.km < 25 ? s.n : "Merkez" }
 }
-/** Bu adaya en uygun yer: bilinen yerler ve boş il merkezleri içinde, başka adayın beklemediği illerden */
+/** Yeri konuşulmaya başlanan adım: bu adımdaki adayın ili başkasına önerilmez */
+export const SEATED = STAGES.findIndex((s) => s.id === "bolge")
+/** Bu adaya en uygun yer: bilinen yerler ve boş il merkezleri içinde, başka adayın yerinin konuşulmadığı illerden */
 export function bestPlace(c) {
-  const taken = new Set(hopefuls().filter((x) => x.id !== c.id).map((x) => x.plate))
+  const taken = new Set(hopefuls().filter((x) => x.id !== c.id && x.stage >= SEATED).map((x) => x.plate))
   const all = [...SPOTS.map(([name, plate, lat, lon]) => ({ spot: name, plate, lat, lon })), ...provinces().filter((p) => p.empty).map((p) => ({ spot: "Merkez", plate: p.plate, lat: p.lat, lon: p.lon }))].filter((p) => !taken.has(p.plate))
   return all.map((p) => ({ ...p, ...fit(c, p) })).sort((a, b) => b.score - a.score)[0]
 }

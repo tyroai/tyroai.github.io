@@ -1,100 +1,126 @@
-// Yenileme, gelgit: denizden kaptığın kumsalda birikir. Çizim src/tide/Sea.jsx, seçim merceği src/tide/Catch.jsx
-import { useCallback, useEffect, useMemo, useRef, useState } from "react"
-import Download04Icon from "@hugeicons/core-free-icons/Download04Icon"
-import LeftToRightListBulletIcon from "@hugeicons/core-free-icons/LeftToRightListBulletIcon"
-import WavesIcon from "@hugeicons/core-free-icons/WavesIcon"
-import { Button, day, Dock, Empty, Face, Find, Hero, Ledger, money, moneyFull, Num, pct, Segmented, Slider, Stage, sum, Tag, useKeys, usePhone, Why } from "@tyro/ui"
-import { dateOf, dealers, GRACE, HORIZON, kpis, lostOnes, renewals, rescued, RISK_DAYS, riskWhy, seek, setQuery, SOON, STATES, tide, useSel, view, why } from "@/state/index.js"
+// Yenileme: Takvim hangi gün ne dolduğunu, Liste kimi arayacağını, Pano işin nerede kaldığını gösterir.
+import { useMemo } from "react"
+import FileExportIcon from "@hugeicons/core-free-icons/FileExportIcon"
+import { Button, day, dayLong, go, Lens, money, moneyFull, num, Select, toast, usePhone, useRoute, weekday } from "@tyro/ui"
+import { assign, dateOf, extend, GRACE, HORIZON, kept, letGo, remind, renew, renewals, rescued, riskWhy, RISK_DAYS, setQuery, TODAY, useSel } from "@/state/index.js"
+import { PEOPLE } from "@tyro/world/people.js"
+import { Bar, Card, Cust, finder, Key, None, Page, PRODUCT_PICK, REGION_PICK, State, Table, useDealerPick, useLook, useSift } from "@/look/parts.jsx"
+import { Lanes, Only, PickBar, pickColumn, Risk, Strip, usePicks } from "@/look/desk.jsx"
+import { dueText } from "@/look/tables.jsx"
+import { Tile } from "@/look/marks.jsx"
 import { renewalsXlsx } from "@/export/renewals.js"
-import { Catch } from "@/tide/Catch.jsx"
-import { along, coast, drained, swells } from "@/tide/field.js"
-import { Sea } from "@/tide/Sea.jsx"
 import "./Renewals.css"
 
-const NONE = new Set(), code = (rows) => rows.map((r) => r.s.toString(36)).join(".")
+const LOOKS = [{ id: "takvim", label: "Takvim" }, { id: "liste", label: "Liste" }, { id: "pano", label: "Pano" }]
+/** Kuyruğun dilimleri: özet şeridi, liste ve bağlantılar aynı adları kullanır */
+const PARTS = { gecikti: (r) => r.due < 0 && r.due >= -GRACE, hafta: (r) => r.due >= 0 && r.due <= 7, ay: (r) => r.due >= -GRACE && r.due <= RISK_DAYS, hatirlatildi: (r) => r.reminded > 0 && r.due >= -GRACE, kacti: (r) => r.due < -GRACE }
+const sumOf = (xs, f = (r) => r.amount) => xs.reduce((s, r) => s + f(r), 0), danger = (r) => r.amount * r.risk
+const did = (text, undo) => toast(text, { undo })
+const why = (r) => `${r.why.filter((x) => x.v > 0).sort((a, b) => b.v - a.v).slice(0, 3).map((x) => x.label).join(", ")}`
+const tell = (rs) => did(rs.length > 1 ? `${num(rs.length)} müşteriye hatırlatıldı` : `${rs[0].biz}: hatırlatıldı`, remind(rs)), close = (rs) => did(rs.length > 1 ? `${num(rs.length)} abonelik yenilendi` : `${rs[0].biz} yenilendi`, renew(rs)), wait = (rs) => did(`${num(rs.length)} aboneliğe 7 gün süre`, extend(rs))
 
-/** query: gun (seçili gün) · sec (seçili abonelikler) · gorunum=defter · kiyi=paket · hafta=2 · risk */
-export function Renewals({ query }) {
-  const phone = usePhone(), as = view.use((v) => v.dealer), k = useSel(kpis), saved = useSel(rescued), days = useSel(tide), far = useSel(lostOnes), ds = useSel(dealers)
-  const book = query.gorunum === "defter", by = as || query.kiyi === "paket" ? "paket" : "bolge", near = query.hafta === "2" || (phone && query.hafta !== "6")
-  const [threshold, setThreshold] = useState(() => Math.min(0.6, Number(query.risk) || 0)), [ahead, setAhead] = useState(0), sea = useRef(null)
-  useEffect(() => setThreshold(Math.min(0.6, Number(query.risk) || 0)), [query.risk]) // geri tuşu ve bağlantı da suyu alçaltır
-  const items = useMemo(() => days.flatMap((d) => (phone && !book && d.d < -GRACE - 1 ? [] : d.items)), [days, phone, book])
-  const shore = useMemo(() => coast(items, ds, by), [by, as]) // eslint-disable-line -- kıyı, iş yaptıkça yerinden oynamaz
-  const range = useMemo(() => (near ? [-GRACE - (phone ? 1 : 2), SOON] : [phone ? -GRACE - 2 : -21, HORIZON]), [near, phone])
-  // Seçim adreste durur: paylaşılan bağlantı aynı öbeği açar
-  const asked = query.sec ?? (query.gun != null ? `g${query.gun}` : null)
-  const rows = useMemo(() => {
-    if (!asked) return null
-    if (asked[0] === "g") return items.filter((r) => r.due === Number(asked.slice(1)))
-    const ids = new Set(asked.split(".").map((x) => parseInt(x, 36))); return [...items, ...far.filter((r) => r.due < -21)].filter((r) => ids.has(r.s))
-  }, [asked, items, far])
-  const picked = useMemo(() => (rows?.length ? new Set(rows.map((r) => r.id)) : NONE), [rows])
-  // Seçim tek ağla gösterilir; araya çok yabancı giriyorsa öbek öbek
-  const nets = useMemo(() => {
-    if (!rows?.length || query.gun != null) return []
-    const lo = Math.min(...rows.map((r) => r.due)), hi = Math.max(...rows.map((r) => r.due)), ys = rows.map((r) => along(r, shore)), y0 = Math.min(...ys), y1 = Math.max(...ys)
-    const mixed = items.filter((r) => { const y = along(r, shore); return r.due >= lo && r.due <= hi && y >= y0 && y <= y1 }).length
-    return mixed < rows.length * 1.8 ? [rows] : swells(rows, shore).map((s) => s.items).filter((x) => x.length > 2)
-  }, [rows, shore, items, query.gun])
-  const pick = useCallback((xs, gun) => setQuery(gun != null ? { gun, sec: null } : { sec: xs?.length ? code(xs) : null, gun: null }, { replace: !!asked }), [asked])
-  const close = useCallback(() => setQuery({ sec: null, gun: null }), [])
-  useKeys({ escape: () => { if (!ahead) return false; setAhead(0) } }, ahead > 0 && !rows)
-  useEffect(() => { if (rows) setAhead(0) }, [rows])
-  const names = [...new Set(rows?.map((r) => (r.dealerName)) ?? [])], title = !rows ? "" : query.gun != null && !query.sec ? day(dateOf(Number(query.gun))) : names.length === 1 ? names[0] : `${names.length} bayi`
-  const flood = useMemo(() => (ahead ? drained(items, ahead) : null), [items, ahead]), shown = useLate(saved.amount)
-  // Asıl soru önde: kaçmak üzere olan para. Küre ileri çekilince aynı rakam "dokunmazsan" der. Kurtarılan sağda durur, mercek açılınca yanına kayar
-  const whyGone = flood ? { rows: [{ label: "Vadesi dolacak", v: flood.all, text: moneyFull(flood.all) }, { label: "Yenilenmesi beklenen", v: flood.all - flood.gone, text: moneyFull(flood.all - flood.gone), op: "−" }, { label: "Kaçar", text: moneyFull(flood.gone), total: true }], source: `${day(dateOf(ahead))} gününe dek kimse dokunmazsa` } : why("risk")
-  const hero = <Hero sub={flood ? <span className="gg-today">dokunmazsan kaçar</span> : `${RISK_DAYS} günde riskte`}><Why {...whyGone}><Num v={flood ? flood.gone : k.risk30} kind="money" still={ahead > 0} className={`ty-big${flood ? " gg-risk" : ""}`} /></Why></Hero>
-  const side = <div className="ty-hero-side gg-side"><Why align="end" rows={[{ label: "Geç ödeyen", v: saved.amount - saved.today, text: moneyFull(saved.amount - saved.today) }, { label: "Bugün yenilenen", v: saved.today, text: moneyFull(saved.today), op: "+", tone: "var(--ty-light)" }, { label: "Kurtarılan", text: moneyFull(saved.amount), total: true }]} source="Son 30 gün, vadesinden sonra, güncel fiyatla, KDV hariç"><span id="gg-saved"><Num v={shown} kind="money" className="ty-mid" /></span></Why>{saved.today > 0 ? <span className="gg-today ty-s">+{money(saved.today)} bugün</span> : <span className="ty-3 ty-s">30 günde kurtarılan</span>}</div>
-  const dock = (
-    <Dock flow={book}>
-      <Segmented label="Görünüm" value={book ? "defter" : "deniz"} onChange={(v) => setQuery({ gorunum: v === "defter" ? v : null })} options={[{ id: "deniz", icon: WavesIcon, tip: "Deniz" }, { id: "defter", icon: LeftToRightListBulletIcon, tip: "Defter" }]} />
-      {!book && <><hr /><Segmented label="Ufuk" value={near ? "2" : "6"} onChange={(v) => setQuery({ hafta: v })} options={[{ id: "2", label: "2 hafta" }, { id: "6", label: "6 hafta" }]} /></>}
-      {!book && !as && !phone && <><hr /><Segmented label="Kıyı" value={by} onChange={(v) => setQuery({ kiyi: v === "paket" ? v : null })} options={[{ id: "bolge", label: "Bölge" }, { id: "paket", label: "Paket" }]} /></>}
-      <hr /><span className="gg-level" data-tip="Suyu alçalt: yalnız riskliler kalır"><Slider value={threshold} min={0} max={0.6} step={0.02} onChange={setThreshold} onCommit={(v) => setQuery({ risk: v || null })} label="En az risk" format={(v) => pct(v)} /></span><span className="gg-level-n ty-tab">{threshold ? `${pct(threshold)}+` : "Risk"}</span>
-      {(book || !phone) && <><hr /><Button kind="ghost" icon={Download04Icon} tip="Excel indir" onClick={() => renewalsXlsx(renewals({ minRisk: threshold }))} /></>}
-    </Dock>
-  )
+export function Renewals() {
+  const sift = useSift(), phone = usePhone(), { query } = useRoute("genel"), [look, setLook] = useLook("yenileme", LOOKS), all = useSel(renewals, useMemo(() => ({ from: -60, to: HORIZON }), [])), paid = useSel(kept, -60, HORIZON), saved = useSel(rescued), ok = finder(sift.q)
+  const fits = (r) => (!sift.bolge || r.region === sift.bolge) && (!sift.bayi || r.dealer === sift.bayi) && (!sift.urun || r.pkg === sift.urun) && (!sift.plan || r.plan === sift.plan) && ok(r.biz, r.dealerName, r.pkgName, r.type)
+  const only = query.sec && query.sec.includes(".") ? new Set(query.sec.split(".")) : null, rows = useMemo(() => all.filter((r) => fits(r) && (!only || only.has(r.s.toString(36)))), [all, sift.bolge, sift.bayi, sift.urun, sift.plan, sift.q, query.sec]), done = useMemo(() => paid.filter(fits), [paid, sift.bolge, sift.bayi, sift.urun, sift.plan, sift.q]) // eslint-disable-line
+  const part = (k) => rows.filter(PARTS[k]), late = part("gecikti"), week = part("hafta"), month = part("ay"), told = part("hatirlatildi"), lost = part("kacti"), pick = (k) => () => sift.set({ durum: sift.durum === k ? null : k }), list = sift.durum && PARTS[sift.durum] ? part(sift.durum) : rows.filter((r) => r.due >= -GRACE), View = { takvim: Calendar, liste: List, pano: Board }[look]
+  const one = query.sec && !only ? all.find((r) => r.id === query.sec) : null
   return (
-    <>
-      {book ? <Book items={items} hero={hero} side={side} dock={dock} threshold={threshold} picked={picked} onPick={(r) => { const n = rows?.some((x) => x.id === r.id) ? rows.filter((x) => x.id !== r.id) : [...(rows ?? []), r]; pick(n) }} /> : (
-        <Stage className="gg-stage" data-light="gelgit" data-lens={(rows && !phone) || undefined}>
-          {items.length ? <Sea ref={sea} items={items} shore={shore} threshold={threshold} range={range} ahead={ahead} picked={picked} nets={nets} day={query.gun != null && !query.sec ? Number(query.gun) : null} onPick={pick} onAhead={setAhead} goal="#gg-saved" names={phone ? 2 : near ? 5 : 4} /> : <Empty>Bekleyen yenileme yok</Empty>}
-          {hero}{side}{dock}
-        </Stage>)}
-      {rows && <Catch id={asked} rows={rows} title={title} onClose={close} onLift={(xs) => sea.current?.lift(xs)} />}
-    </>
+    <Page name="Yenileme" sub={`${RISK_DAYS} günde ${num(month.length)} abonelik, ${money(sumOf(month, danger))} riskte`} looks={LOOKS} look={look} onLook={(l) => setLook(l, { gun: null, sec: null })}
+      acts={<Button icon={FileExportIcon} tip={phone ? "Dışa aktar" : undefined} aria-label="Dışa aktar" onClick={() => renewalsXlsx(list)}>{phone ? null : "Dışa aktar"}</Button>}
+      bar={<><Bar sift={sift} find="Müşteri, bayi, ürün ara" picks={[REGION_PICK, useDealerPick(), PRODUCT_PICK, { key: "plan", label: "Dönem", all: "Yıllık ve aylık", options: ["Yıllık", "Aylık"] }]}>{only && <Only onClear={() => setQuery({ sec: null })}>Seçilen {num(only.size)} yenileme</Only>}</Bar>
+        <Strip items={[
+          { id: "gecikti", name: "Gecikti", v: num(late.length), note: money(sumOf(late)), tone: late.length ? "kotu" : undefined, on: sift.durum === "gecikti", onClick: pick("gecikti"), tip: `Hoşgörü ${GRACE} gün` },
+          { id: "hafta", name: "Bu hafta doluyor", v: num(week.length), note: money(sumOf(week)), on: sift.durum === "hafta", onClick: pick("hafta") },
+          { id: "ay", name: "30 gün içinde", v: num(month.length), note: money(sumOf(month)), on: sift.durum === "ay", onClick: pick("ay"), tip: "Gecikenler dahil" },
+          { id: "hatirlatildi", name: "Hatırlatıldı", v: num(told.length), note: told.length ? money(sumOf(told)) : "henüz yok", on: sift.durum === "hatirlatildi", onClick: pick("hatirlatildi") },
+          { id: "kurtarilan", name: "Kurtarılan, 30 gün", v: money(saved.amount), note: `${num(saved.n)} abonelik`, tone: "iyi", tip: "Vadesi geçtikten sonra yenilenenler" },
+          { id: "kacti", name: "Kaçtı, 60 gün", v: num(lost.length), note: money(sumOf(lost)), on: sift.durum === "kacti", onClick: pick("kacti") },
+        ]} /></>}>
+      <View {...{ rows: sift.durum ? list : rows, list, done, sift, query, lost }} />
+      {one && <Detail r={one} />}
+    </Page>
   )
 }
-/** Rakam, damlalar varınca yükselir (azalma beklemez) */
-function useLate(v) { const [s, set] = useState(v); useEffect(() => { if (v <= s) { set(v); return undefined } const id = setTimeout(() => set(v), 620); return () => clearTimeout(id) }, [v]); return s } // eslint-disable-line
 
-const COLS = [
-  { key: "due", title: "Vade", get: (r) => r.due, render: (r) => <time>{day(r.date)}</time>, width: "6rem" },
-  { key: "biz", title: "İşletme", get: (r) => r.biz, render: (r) => <span className="gg-cell"><b>{r.biz}</b>{r.owner && <Face name={r.owner.name} photo={r.owner.photo} size={20} />}</span> },
-  { key: "dealerName", title: "Bayi", width: "9rem" }, { key: "pkgName", title: "Paket", width: "7rem" },
-  { key: "state", title: "Durum", get: (r) => STATES[r.state].label, render: (r) => <Tag tone={STATES[r.state].tone}>{r.reminded ? "Hatırlatıldı" : STATES[r.state].label}</Tag>, width: "10rem" },
-  { key: "risk", title: "Risk", right: true, get: (r) => (r.state === "kacti" ? -1 : r.risk), render: (r) => (r.state === "kacti" ? "–" : <span onClick={(e) => e.stopPropagation()}><Why {...riskWhy(r)} align="end"><span className="gg-pct" data-hot={r.risk > 0.3 || undefined}>{pct(r.risk)}</span></Why></span>), width: "5.5rem" },
-  { key: "amount", title: "Tutar", right: true, get: (r) => r.amount, render: (r) => moneyFull(r.amount), total: (xs) => moneyFull(sum(xs, (r) => r.amount)), width: "8rem" },
-]
-const hope = (r) => (r.state === "kacti" ? 0 : r.amount * r.risk)
-/** Telefonda: bayi adın, tutar riskin altında durur */
-const SMALL = [
-  { ...COLS[0], width: "3.75rem" },
-  { key: "biz", title: "İşletme", get: (r) => r.biz, render: (r) => <span className="gg-two"><b>{r.biz}</b><small>{r.dealerName}{r.reminded > 0 && ", hatırlatıldı"}</small></span> },
-  { key: "risk", title: "Riskte", right: true, get: (r) => (r.state === "kacti" ? -1 : hope(r)), render: (r) => <span className="gg-two"><b className="gg-pct" data-hot={(r.risk > 0.3 && r.state !== "kacti") || undefined}>{r.state === "kacti" ? "kaçtı" : moneyFull(hope(r))}</b><small>{moneyFull(r.amount)}</small></span>, total: (xs) => moneyFull(sum(xs, hope)), width: "5.25rem" },
-]
-function Book({ items, hero, side, dock, threshold, picked, onPick }) {
-  const [q, setQ] = useState(""), phone = usePhone(), rows = useMemo(() => seek(items.filter((r) => r.state === "kacti" ? !threshold : r.risk >= threshold), q, (r) => [r.biz, r.dealerName, r.pkgName, r.plan, r.region, STATES[r.state].label, r.owner?.name]), [items, threshold, q])
-  const slim = picked.size > 0 && !phone
-  const cols = useMemo(() => [{ key: "sec", title: "", sort: false, width: "2.25rem", render: (r) => <i className="gg-tickbox" data-on={picked.has(r.id) || undefined} /> }, ...(phone ? SMALL : slim ? COLS.filter((c) => !["pkgName", "state"].includes(c.key)) : COLS)], [picked, phone, slim])
+// ── Takvim ──
+const START = -((TODAY.getDay() + 6) % 7) - 14, WEEKS = 8, DAYS = Array.from({ length: WEEKS * 7 }, (_, i) => START + i)
+function Calendar({ rows, done, query }) {
+  const by = useMemo(() => { const m = new Map(DAYS.map((d) => [d, { d, open: 0, lost: 0, paid: 0, risk: 0, items: [], kept: [] }])); for (const r of rows) { const x = m.get(r.due); if (x) { x.items.push(r); x[r.due < -GRACE ? "lost" : "open"] += r.amount; x.risk += danger(r) } } for (const k of done) { const x = m.get(k.due); if (x) { x.kept.push(k); x.paid += k.amount } } return m }, [rows, done])
+  const top = Math.max(1, ...[...by.values()].map((x) => x.open + x.lost + x.paid)), on = query.gun != null && by.has(+query.gun) ? +query.gun : DAYS.find((d) => d >= 0 && by.get(d).items.length) ?? 0, x = by.get(on)
   return (
-    <div className="ty-page gg-book" data-light="gelgit" data-lens={slim || undefined}>
-      <div className="gg-book-top">{hero}{side}</div>
-      <div className="ty-row gg-book-find"><Find value={q} onChange={setQ} placeholder="İşletme, bayi" /></div>
-      <Ledger columns={cols} rows={rows} empty="Eşleşen abonelik yok" onPick={onPick} picked={null} sortBy={["risk", -1]} foot="Toplam" label="Yenileme defteri" />
-      {dock}
+    <div className="fr-iki" style={{ "--yan": "24rem" }}>
+      <Card light="takvim" name={`${day(dateOf(START))} ile ${day(dateOf(START + DAYS.length - 1))} arası`} side={<Key items={[["Yenilendi", "kutu", "var(--fv-pos)"], ["Bekliyor", "kutu", "var(--fv-bar)"], ["Gecikti", "kutu", "var(--fv-warn)"], ["Kaçtı", "kutu", "var(--fv-rest)"]]} />}>
+        <div className="yn-takvim" role="grid" aria-label="Yenileme takvimi" style={{ "--h": WEEKS }}>
+          {[0, 1, 2, 3, 4, 5, 6].map((i) => <span key={i} className="yn-gunadi">{weekday(dateOf(START + i))}</span>)}
+          {DAYS.map((d) => { const c = by.get(d), date = dateOf(d), sum = c.open + c.lost + c.paid, n = c.items.length + c.kept.length; return (
+            <button key={d} type="button" role="gridcell" className="yn-gun" aria-pressed={d === on} data-bugun={d === 0 || undefined} data-gecmis={d < 0 || undefined} data-tatil={date.getDay() % 6 === 0 || undefined} disabled={!n} onClick={() => setQuery({ gun: d })} data-tip={n ? `${dayLong(date)}: ${num(c.items.length)} bekliyor, ${num(c.kept.length)} yenilendi` : undefined}>
+              <span><b>{d === 0 ? "Bugün" : date.getDate() === 1 || d === START ? day(date) : date.getDate()}</b>{n > 0 && <small>{num(n)}</small>}</span>
+              {n > 0 && <><em>{money(sum)}</em><i style={{ width: `${Math.max(0.08, Math.sqrt(sum / top)) * 100}%` }}>{[["var(--fv-pos)", c.paid], [d < 0 ? "var(--fv-warn)" : "var(--fv-bar)", c.open], ["var(--fv-rest)", c.lost]].map(([t, v]) => v > 0 && <u key={t} style={{ flex: v, background: t }} />)}</i></>}
+            </button>) })}
+        </div>
+      </Card>
+      <Card light="gun" name={on === 0 ? "Bugün" : `${dayLong(dateOf(on))}, ${weekday(dateOf(on), true)}`} side={x.items.some((r) => !r.reminded && r.due >= -GRACE) && <Button size="sm" kind="ink" onClick={() => tell(x.items.filter((r) => !r.reminded && r.due >= -GRACE))}>Hepsine hatırlat</Button>}>
+        <div className="ag-uc yn-uc"><div><label>Bekleyen</label><strong>{num(x.items.length)}</strong></div><div><label>Tutar</label><strong>{money(x.open + x.lost)}</strong></div><div><label>Riskte</label><strong>{money(x.risk)}</strong></div></div>
+        <div className="fr-govde">{x.items.length ? <ul className="yn-sira">{[...x.items].sort((a, b) => danger(b) - danger(a)).map((r) => <Row key={r.id} r={r} />)}</ul> : <p className="fr-bos">Bu günün bütün yenilemeleri tamam</p>}
+          {x.kept.length > 0 && <><h4 className="ag-h">Yenilendi, {num(x.kept.length)} abonelik, {money(x.paid)}</h4><ul className="yn-sira" data-tamam>{x.kept.slice(0, 20).map((k) => <li key={k.id}><Cust c={{ id: k.cust, name: k.biz }} s={28} sub={`${k.pkgName}, ${k.dealerName}`} link /><em>{moneyFull(k.amount)}</em></li>)}</ul></>}</div>
+      </Card>
     </div>
+  )
+}
+const Row = ({ r }) => <li><button type="button" className="yn-ac" onClick={() => setQuery({ sec: r.id })}><Cust c={{ id: r.cust, name: r.biz, big: r.big }} s={32} sub={`${r.pkgName}, ${r.dealerName}`} /></button><em>{moneyFull(r.amount)}<Risk v={r.risk} tip={why(r)} /></em><Button size="sm" kind={r.reminded ? "ghost" : "soft"} disabled={r.due < -GRACE} onClick={() => tell([r])}>{r.reminded ? "Hatırlatıldı" : "Hatırlat"}</Button></li>
+
+// ── Liste ──
+const STATE = (r) => (r.due < -GRACE ? ["", "Kaçtı"] : r.due < 0 ? ["kotu", "Gecikti"] : r.reminded ? ["yeni", "Hatırlatıldı"] : r.due <= 7 ? ["uyari", "Bu hafta"] : ["", "Sırada"])
+function List({ list, sift, query }) {
+  const [on, picks] = usePicks(list), end = () => picks.clear()
+  const columns = [
+    pickColumn(picks, { name: (r) => r.biz }),
+    { key: "biz", title: "Müşteri", width: "27%", render: (r) => <Cust c={{ id: r.cust, name: r.biz, big: r.big }} s={32} sub={r.dealerName} /> },
+    { key: "pkgName", title: "Ürün", width: "13%", render: (r) => <span className="fr-kim"><Tile i={r.pkgNo} s={26} /><span>{r.pkgName}<small>{r.plan}</small></span></span> },
+    { key: "due", title: "Vade", width: "12%", render: (r) => <span className="yn-vade" data-t={r.due < 0 ? "kotu" : r.due <= 7 ? "uyari" : undefined}><b>{dueText(r.due)}</b><small>{day(r.date)}</small></span> },
+    { key: "amount", title: "Tutar", right: true, width: "10%", tip: "KDV hariç", render: (r) => <b>{moneyFull(r.amount)}</b>, total: (xs) => money(sumOf(xs)) },
+    { key: "risk", title: "Kaçma riski", width: "13%", render: (r) => <Risk v={r.risk} tip={why(r)} /> },
+    { key: "danger", title: "Riskteki", right: true, width: "9%", tip: "Tutar ile riskin çarpımı", get: danger, render: (r) => money(danger(r)), total: (xs) => money(sumOf(xs, danger)) },
+    { key: "state", title: "Durum", width: "12%", get: (r) => STATE(r)[1], render: (r) => <State t={STATE(r)[0]}>{STATE(r)[1]}</State> },
+  ]
+  if (!list.length) return <Card><None onClear={() => { sift.clear(); setQuery({ sec: null }) }} /></Card>
+  return (
+    <Card light="liste"><Table label="Yenilemeler" min={58} rows={list} columns={columns} sortBy={["due", 1]} picked={query.sec} onPick={(r) => setQuery({ sec: r.id })} />
+      <PickBar n={on.length} text={money(sumOf(on))} onClear={end}><button type="button" onClick={() => { tell(on); end() }}>Hatırlat</button><button type="button" onClick={() => { wait(on); end() }}>7 gün ver</button><button type="button" onClick={() => { close(on); end() }}>Yenilendi</button><button type="button" onClick={() => renewalsXlsx(on, "secilen-yenilemeler")}>Excel</button></PickBar>
+      <footer className="fv-foot"><span>{num(list.length)} yenileme, {money(sumOf(list))}</span><span>Satıra basınca riskin nedeni ve işler açılır</span></footer>
+    </Card>
+  )
+}
+
+// ── Pano ──
+function Board({ rows, done, lost }) {
+  const open = rows.filter((r) => r.due >= -GRACE && r.due <= RISK_DAYS), hot = (xs) => [...xs].sort((a, b) => danger(b) - danger(a)), fresh = done.filter((k) => k.paid > -7).sort((a, b) => b.paid - a.paid || b.amount - a.amount), lanes = [
+    { id: "sirada", name: "Aranacak", tone: "var(--fv-warn)", items: hot(open.filter((r) => !r.reminded)) }, { id: "soylendi", name: "Hatırlatıldı", tone: "var(--fr-new)", items: hot(open.filter((r) => r.reminded)) },
+    { id: "tamam", name: "Yenilendi, son 7 gün", tone: "var(--fv-pos)", items: fresh }, { id: "kacti", name: "Kaçtı", tone: "var(--fv-rest)", items: hot(lost) },
+  ].map((l) => ({ ...l, note: l.items.length ? money(sumOf(l.items)) : "" }))
+  const drop = (r, l) => (l.id === "soylendi" ? tell([r]) : l.id === "tamam" ? close([r]) : did(`${r.biz} kayıp sayıldı`, letGo(r)))
+  return <Lanes label="Yenileme panosu" lanes={lanes} can={(r, l) => !r.no && l.id !== "sirada" && !(l.id === "kacti" && r.due < -GRACE)} onDrop={drop} empty="Buraya sürükleyebilirsin" card={(r, l) => (
+    <button type="button" onClick={() => (l.id === "tamam" ? go(`musteriler/${r.cust}`) : setQuery({ sec: r.id }))}>
+      <Cust c={{ id: r.cust, name: r.biz, big: r.big }} s={30} sub={`${r.pkgName}, ${r.dealerName}`} />
+      <span className="fr-satir"><b>{moneyFull(r.amount)}</b>{l.id === "tamam" ? <State t="iyi">{r.paid === 0 ? "bugün" : `${-r.paid} gün önce`}</State> : l.id === "kacti" ? <span>{dueText(r.due)}</span> : <State t={r.due < 0 ? "kotu" : r.due <= 7 ? "uyari" : ""}>{dueText(r.due)}</State>}</span>
+      {(l.id === "sirada" || l.id === "soylendi") && <span className="fr-satir"><span>{r.why.filter((x) => x.v > 0).sort((a, b) => b.v - a.v)[0]?.label}</span><Risk v={r.risk} /></span>}
+    </button>)} />
+}
+
+// ── Tek yenileme: riskin nedeni ve yapılacak iş ──
+const TEAM = PEOPLE.filter((p) => /satış|müşteri|bayi/i.test(p.title ?? p.role ?? "")).slice(0, 8)
+function Detail({ r }) {
+  const w = riskWhy(r), top = Math.max(...r.why.map((x) => Math.abs(x.v)), 0.01), lost = r.due < -GRACE, shut = () => setQuery({ sec: null })
+  return (
+    <Lens open id={r.id} title={r.biz} sub={`${r.pkgName}, ${r.plan.toLocaleLowerCase("tr")}, ${r.terms}. dönem`} mark={<Tile i={r.pkgNo} s={40} />} onClose={shut} width="26rem" actions={<Button size="sm" kind="ghost" onClick={() => go(`musteriler/${r.cust}`)}>Müşteri</Button>}
+      foot={<><Button kind="ink" onClick={() => { close([r]); shut() }}>{lost ? "Geri kazanıldı" : "Yenilendi"}</Button>{!lost && <><Button onClick={() => tell([r])}>{r.reminded ? "Yeniden hatırlat" : "Hatırlat"}</Button><Button onClick={() => wait([r])}>7 gün ver</Button></>}<span className="ty-gap" />{!lost && <Button kind="ghost" onClick={() => { did(`${r.biz} kayıp sayıldı`, letGo(r)); shut() }}>Kaçtı</Button>}</>}>
+      <div className="fr-olcu" style={{ "--n": 3 }}><div><label>Tutar</label><strong>{moneyFull(r.amount)}</strong><p>KDV hariç</p></div><div><label>Vade</label><strong>{dueText(r.due)}</strong><p>{dayLong(r.date)}</p></div><div><label>Riskteki</label><strong>{money(danger(r))}</strong><p>%{Math.round(r.risk * 100)} olasılık</p></div></div>
+      <h4 className="ag-h yn-bas">Neden kaçabilir?</h4>
+      <ul className="yn-neden">{r.why.map((x) => <li key={x.label}><span>{x.label}</span><i data-iyi={x.v < 0 || undefined}><u style={{ width: `${(Math.abs(x.v) / top) * 100}%` }} /></i><b>{x.v < 0 ? "−" : "+"}%{Math.round(Math.abs(x.v) * 100)}</b></li>)}<li data-toplam><span>Kaçma olasılığı</span><span /><b>{w.rows[w.rows.length - 1].text}</b></li></ul>
+      <h4 className="ag-h yn-bas">Kim ilgilensin?</h4>
+      {TEAM.length > 0 && <div className="yn-kim"><Select label="Sorumlu" value={r.owner?.id ?? null} all={`${r.dealerName} bayisi`} options={TEAM.map((p) => ({ id: p.id, label: p.name }))} onChange={(v) => did(v ? "Sorumlu seçildi" : "Bayiye bırakıldı", assign(r, v ?? undefined))} /></div>}
+      <dl className="fr-dl yn-dl"><dt>Bayi</dt><dd><button type="button" className="fr-git" onClick={() => go(`bayiler/${r.dealer}`)}>{r.dealerName}</button></dd><dt>Sektör</dt><dd>{r.type}</dd><dt>Cihaz</dt><dd>{r.silent > 30 ? `${r.silent} gündür sessiz` : "çalışıyor"}</dd><dt>Hatırlatma</dt><dd>{r.reminded ? `${r.reminded} kez` : "yok"}</dd></dl>
+    </Lens>
   )
 }

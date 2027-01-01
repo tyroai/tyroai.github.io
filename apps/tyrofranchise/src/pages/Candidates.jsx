@@ -1,62 +1,97 @@
-// Adaylar: boş iller ülkenin eksik parçası, adaylar o parçanın üstünde yükselen dükkân. Adayı tut, boşluğa bırak; uyumu büyüteçte canlı döner.
-// Adres: #/adaylar/a-01?il=45
-import { useCallback, useEffect, useMemo, useRef, useState } from "react"
-import { Empty, hideTip, money, num, Num, toast, useKeys, useRoomy, Why } from "@tyro/ui"
-import { candidates, fit, hollows, dealer, placeCandidate, province, setQuery, setStage, STAGES, useSel } from "@/state/index.js"
-import { carry } from "@/shop/carry.js"
-import { Land } from "@/shop/Land.jsx"
-import { Queue } from "@/shop/Queue.jsx"
-import { CandidateLens } from "@/shop/CandidateLens.jsx"
-import { kmText } from "@/shop/fitness.js"
-import { useNarrow } from "@/shop/narrow.js"
-import { ShopDefs } from "@/shop/Shop.jsx"
+// Adaylar: Hat kimin hangi adımda olduğunu, Liste kalabalığı, Harita boş pazarı ve ona uyan adayı gösterir.
+import { useMemo } from "react"
+import Call02Icon from "@hugeicons/core-free-icons/CallIcon"
+import MoreHorizontalIcon from "@hugeicons/core-free-icons/MoreHorizontalIcon"
+import UserRemove01Icon from "@hugeicons/core-free-icons/UserRemove01Icon"
+import { addDays, Button, Chip, dayLong, Face, go, Lens, Menu, money, num, Select, toast, today, useRoute } from "@tyro/ui"
+import { advance, bestPlace, candidate, candidates, DOCS, dropCandidate, fit, openDealer, placeCandidate, provinces, setDoc, setQuery, setStage, STAGES, useSel } from "@/state/index.js"
+import { Bar, Card, Export, finder, None, Page, Pills, Silhouette, State, Table, useLook, useSift } from "@/look/parts.jsx"
+import { Lanes, PickBar, pickColumn, usePicks } from "@/look/desk.jsx"
+import { Fit, tone } from "@/look/Fit.jsx"
+import { shade, Turkey } from "@/look/Turkey.jsx"
+import { REGIONS } from "@tyro/world"
 import "./Candidates.css"
 
-export function Candidates({ parts, query, go }) {
-  const roomy = useRoomy(), list = useSel(candidates), empty = useSel(hollows), narrow = useNarrow(), land = useRef(null), [birth, setBirth] = useState(null), [over, setOver] = useState(null)
-  const active = parts[1] && list.some((c) => c.id === parts[1]) ? parts[1] : null, il = query.il ? province(query.il) : null, there = over ?? il, guest = useSel(dealer, query.bayi ?? null)
-  const onOpen = useCallback((id) => { hideTip(); go(`adaylar/${id}`, query) }, [go, query])
-  const onIl = useCallback((plate) => setQuery({ il: plate && String(plate) !== query.il ? plate : null }), [query.il])
-  // Seçili ile kim uyar: herkesin uyumu o il için yeniden hesaplanır (oradaki kendi yerinde kalır), ilk üç aydınlık kalır
-  const scores = useMemo(() => (il ? new Map(list.map((c) => [c.id, c.plate === il.plate ? c.fit : fit(c, { plate: il.plate, lat: il.lat, lon: il.lon })])) : null), [il?.plate, list]) // eslint-disable-line
-  const best = useMemo(() => scores && new Set([...scores].sort((a, b) => b[1].score - a[1].score).slice(0, 3).map(([id]) => id)), [scores])
-  useKeys({ escape: () => { if (active || !il || document.querySelector(".ty-pop, .ty-ask, .ty-lit, .ty-lens")) return false; setQuery({ il: null }); return true } })
-  useEffect(() => { if (!birth) return undefined; const id = setTimeout(() => setBirth(null), 2600); return () => clearTimeout(id) }, [birth])
+const LOOKS = [{ id: "hat", label: "Hat" }, { id: "liste", label: "Liste" }, { id: "harita", label: "Harita" }], HUE = ["var(--fv-rest)", "var(--fr-new)", "var(--fv-warn)", "var(--fv-bar)", "var(--fv-pos)"]
+const SORTS = [{ id: "uyum", label: "Uyuma göre", by: (a, b) => b.fit.score - a.fit.score }, { id: "bekleme", label: "En çok bekleyen", by: (a, b) => b.wait / STAGES[b.stage].days - a.wait / STAGES[a.stage].days }, { id: "yeni", label: "En yeni", by: (a, b) => a.wait - b.wait }], SOURCES = ["Web", "Tavsiye", "Fuar", "Mevcut işletme", "Sosyal medya"]
+const NEXT = ["Görüşmeye geç", "Bölgeyi ver", "Sözleşmeye geç", "Eğitime geç", "Bayiyi aç"], lower = (t) => t.toLocaleLowerCase("tr")
+const move = (c) => { const last = c.stage === STAGES.length - 1, undo = advance(c.id); toast(last ? `${c.city} bayisi açıldı` : `${c.name}: ${lower(STAGES[c.stage + 1].label)}`, { undo }); return last }
+/** Belgeler: gelen dolu, bekleyen boş */
+const Docs = ({ c }) => <span className="ad-belge" role="img" aria-label={`${DOCS.length - c.missing.length} / ${DOCS.length} belge`} data-tip={c.missing.length ? `Bekleyen: ${c.missing.join(", ")}` : "Belgeler tamam"}>{DOCS.map(([k]) => <i key={k} data-d={c.docs[k] || undefined} />)}</span>
+const Wait = ({ c }) => <span className="ad-sure" data-gec={c.late || undefined} data-tip={`Adımın süresi ${STAGES[c.stage].days} gün`}><i><u style={{ width: `${Math.min(1, c.wait / STAGES[c.stage].days) * 100}%` }} /></i>{c.wait} gün</span>
+const Coins = ({ n }) => <span className="ad-para" role="img" aria-label={`Sermaye ${n} / 4`} data-tip={`Sermaye ${n} / 4`}>{[1, 2, 3, 4].map((k) => <i key={k} data-d={k <= n || undefined} />)}</span>
+const Who = ({ c, s = 32 }) => <span className="fr-kim"><Face name={c.name} size={s} tip={false} /><span><b>{c.name}</b><small>{c.spot === "Merkez" ? c.city : `${c.spot}, ${c.city}`}</small></span></span>
 
-  const onGrab = useCallback((e, c) => {
-    const el = document.querySelector(`.by-cand[data-cand="${c.id}"] .by-lift`), from = e.currentTarget
-    let at = null, plate = null
-    const step = (x, y) => document.elementFromPoint(x, y)?.closest?.(".by-step")
-    const mark = (n) => document.querySelectorAll(".by-step").forEach((s) => s.toggleAttribute("data-over", s === n && +s.dataset.step !== c.stage))
-    carry(e, {
-      hold: true,
-      ghost: () => { const g = document.createElement("div"), k = el.cloneNode(true); k.removeAttribute("style"); k.style.width = `${el.offsetWidth}px`; g.className = "by-held"; g.append(k); return g }, at: [-el.offsetWidth / 2, -el.offsetHeight - 2],
-      start: () => { hideTip(); from.setAttribute("data-held", ""); land.current.begin(c) },
-      move: (x, y) => { at = land.current.move(x, y); const s = at.place ? null : step(x, y); mark(s); const p = at.place?.plate ?? null; if (p !== plate) { plate = p; setOver(p ? province(p) : null) } },
-      drop: (x, y) => {
-        const { place, fit: f } = land.current.move(x, y)
-        if (place) { if (f.clash) { toast(`${f.clash.name} koruma alanında, ${kmText(f.clash.km)}`); return false } toast(`${c.name}, ${province(place.plate).name}: uyum ${f.score}`, { undo: placeCandidate(c.id, place) }); return true }
-        const s = step(x, y), n = s && +s.dataset.step
-        if (s && n !== c.stage) { toast(`${c.name}, ${STAGES[n].label.toLocaleLowerCase("tr")}`, { undo: setStage(c.id, n) }); return true }
-        return false
-      },
-      end: () => { from.removeAttribute("data-held"); mark(null); setOver(null); land.current?.end() }, tap: () => onOpen(c.id),
-    })
-  }, [onOpen])
-
-  // Hattaki aday ile haritadaki parçası aynı şey: birine gelince ikisi birden kalkar
-  const near = (e) => { const id = e?.target.closest?.("[data-cand]")?.dataset.cand; for (const el of document.querySelectorAll(".by-cands [data-cand]")) el.toggleAttribute("data-near", el.dataset.cand === id) }
-  const worth = empty.reduce((s, p) => s + p.worth, 0), lead = empty.slice(0, 4), tail = empty.slice(4)
-  const why = there
-    ? { rows: [{ label: "Ulaşılmamış işletme", text: num(there.gap) }, { label: "İşletme başına ciro", text: money(there.worth / Math.max(1, there.gap)), op: "×" }, { label: "Kazanılabilir", text: money(there.worth), total: true }], source: "Yıllık, KDV hariç" }
-    : { rows: [...lead.map((p, i) => ({ label: p.name, v: p.worth, text: money(p.worth), op: i ? "+" : "" })), ...(tail.length ? [{ label: `Öteki ${tail.length} il`, v: tail.reduce((s, p) => s + p.worth, 0), text: money(tail.reduce((s, p) => s + p.worth, 0)), op: "+" }] : []), { label: "Kazanılabilir", v: worth, text: money(worth), total: true }], source: "Boş illerde ulaşılmamış işletme, yıllık ciro" }
+export function Candidates({ parts, query, go: to }) {
+  const sift = useSift(), { query: q } = useRoute("genel"), [look, setLook] = useLook("adaylar", LOOKS), all = useSel(candidates), land = useSel(provinces), ok = finder(sift.q), sort = SORTS.find((s) => s.id === q.sira) ?? SORTS[0], region = useMemo(() => new Map(land.map((p) => [p.plate, p.region])), [land])
+  const base = all.filter((c) => (!sift.bolge || region.get(c.plate) === sift.bolge) && (!sift.kaynak || c.source === sift.kaynak) && ok(c.name, c.city, c.spot, c.source)), late = base.filter((c) => c.late), list = base.filter((c) => (!sift.gec || c.late) && (look === "hat" || sift.asama == null || c.stage === +sift.asama)).sort(sort.by), View = { hat: Line, liste: List, harita: Places }[look], open = (c) => to(`adaylar/${c.id}`, query)
   return (
-    <div className="by-cands" data-lens={((active || guest) && roomy) || undefined} onPointerOver={near} onPointerLeave={() => near()} onFocus={near}>
-      <ShopDefs />
-      <div className="by-hero by-land-hero"><Why {...why} align="start"><Num v={there ? there.worth : worth} kind="money" className="ty-big" /></Why><span className="ty-3">{there ? <><b>{there.name}</b> {num(there.gap)} işletme, yıllık</> : `kazanılabilir, ${empty.length} boş ilde, yıllık`}</span></div>
-      <Land ref={land} list={list} il={il?.plate ?? null} onIl={onIl} onGrab={onGrab} onOpen={onOpen} active={active} birth={birth} top={narrow ? 0 : 104} />
-      {list.length ? <Queue list={list} scores={scores} best={best} active={active} onGrab={onGrab} onOpen={onOpen} /> : <Empty>Hatta aday kalmadı</Empty>}
-      {active && !guest && <CandidateLens id={active} onOpen={onOpen} onClose={() => go("adaylar", { ...query, bayi: null })} onBirth={(c) => { setBirth({ key: c.id, lon: c.lon, lat: c.lat }); go("adaylar", { il: null, bayi: `b-${c.id}` }) }} />}
+    <Page name="Adaylar" sub={`${num(list.length)} aday, ${num(base.filter((c) => c.fit.score >= 70).length)} tanesi güçlü uyumlu`} looks={LOOKS} look={look} onLook={(l) => setLook(l, { asama: null })}
+      acts={<Export file="Adaylar" rows={list} columns={[{ title: "Aday", key: "name", width: 24 }, { title: "İl", key: "city", width: 14 }, { title: "Yer", key: "spot", width: 16 }, { title: "Adım", key: "stageName", width: 14 }, { title: "Adımda gün", key: "wait" }, { title: "Uyum", get: (c) => c.fit.score, key: "u" }, { title: "Deneyim, yıl", key: "years" }, { title: "Sermaye", key: "capital" }, { title: "Eksik belge", get: (c) => c.missing.join(", "), key: "b", width: 26 }, { title: "Kaynak", key: "source", width: 16 }]} />}
+      bar={<div className="by-ust"><Bar sift={sift} find="Aday, il, semt ara" picks={[{ key: "bolge", label: "Bölge", all: "Bütün bölgeler", options: REGIONS }, { key: "kaynak", label: "Kaynak", all: "Her kaynak", options: SOURCES }]}>{look === "hat" && <Chip on={!!sift.gec} onClick={() => sift.set({ gec: sift.gec ? null : 1 })}>Süresi geçen {num(late.length)}</Chip>}{look === "hat" && <Select label="Sırala" options={SORTS} value={sort.id} onChange={(v) => setQuery({ sira: v === SORTS[0].id ? null : v })} />}</Bar>
+        {look !== "hat" && <Pills label="Aday süzgeci" value={sift.gec ? "gec" : sift.asama != null ? `a${sift.asama}` : null} onPick={(v) => sift.set({ gec: v === "gec" ? 1 : null, asama: v?.startsWith("a") ? v.slice(1) : null })} items={[{ id: "gec", label: "Süresi geçen", tone: "var(--fv-neg)", n: late.length }, ...STAGES.map((s, i) => ({ id: `a${i}`, label: s.label, tone: HUE[i], n: base.filter((c) => c.stage === i).length }))]} />}</div>}>
+      {list.length ? <View {...{ list, sift, query: q, open, land }} /> : <Card><None onClear={sift.clear} /></Card>}
+      {parts[1] && <CandidateLens key={parts[1]} id={parts[1]} onClose={() => to("adaylar", query)} />}
+    </Page>
+  )
+}
+
+// ── Hat ──
+function Line({ list, open }) {
+  const lanes = STAGES.map((s, i) => { const items = list.filter((c) => c.stage === i), late = items.filter((c) => c.late).length; return { id: s.id, stage: i, name: s.label, tone: HUE[i], items, note: items.length ? `hedef ${s.days} gün${late ? `, ${num(late)} gecikti` : ""}` : `hedef ${s.days} gün` } })
+  return <Lanes label="Aday hattı" lanes={lanes} empty="Bu adımda aday yok" can={(c, l) => l.stage !== c.stage} onDrop={(c, l) => toast(`${c.name}: ${lower(l.name)}`, { undo: setStage(c.id, l.stage) })} card={(c) => (
+    <button type="button" className="ad-kart" onClick={() => open(c)}><span className="ad-bas"><Who c={c} s={30} /><Fit v={c.fit.score} s={34} /></span><span className="fr-satir"><Wait c={c} /><Docs c={c} /></span></button>)} />
+}
+
+// ── Liste ──
+function List({ list, open }) {
+  const [on, picks] = usePicks(list)
+  const columns = [
+    pickColumn(picks), { key: "name", title: "Aday", width: "22%", render: (c) => <Who c={c} s={34} /> },
+    { key: "fit", title: "Uyum", width: "8%", get: (c) => c.fit.score, render: (c) => <Fit v={c.fit.score} /> }, { key: "stage", title: "Adım", width: "13%", render: (c) => <span className="ad-adim"><i style={{ background: HUE[c.stage] }} />{c.stageName}</span> },
+    { key: "wait", title: "Bekleme", width: "13%", get: (c) => c.wait / STAGES[c.stage].days, render: (c) => <Wait c={c} /> }, { key: "years", title: "Deneyim", right: true, width: "9%", render: (c) => `${c.years} yıl` }, { key: "capital", title: "Sermaye", width: "9%", render: (c) => <Coins n={c.capital} /> },
+    { key: "docs", title: "Belge", width: "8%", get: (c) => -c.missing.length, render: (c) => <Docs c={c} /> }, { key: "source", title: "Kaynak", width: "12%" },
+  ]
+  return (
+    <Card light="aday-liste"><Table label="Adaylar" min={60} rows={list} columns={columns} sortBy={["fit", -1]} onPick={open} />
+      <PickBar n={on.length} onClear={picks.clear}><button type="button" onClick={() => { const undo = on.map((c) => advance(c.id)); toast(`${num(on.length)} aday ilerledi`, { undo: () => undo.reverse().forEach((f) => f()) }); picks.clear() }}>İlerlet</button><button type="button" onClick={() => { const undo = on.map((c) => dropCandidate(c.id)); toast(`${num(on.length)} aday çıkarıldı`, { undo: () => undo.reverse().forEach((f) => f()) }); picks.clear() }}>Listeden çıkar</button></PickBar>
+      <footer className="fv-foot"><span>{num(list.length)} aday</span><span>Uyum: boşluk 40, deneyim 25, sermaye 20, belge 15 puan</span></footer>
+    </Card>
+  )
+}
+
+// ── Harita ──
+function Places({ list, query, open, land, sift }) {
+  const il = query.il ? land.find((p) => p.plate === +query.il) : null, by = useMemo(() => { const m = new Map(); for (const c of list) (m.get(c.plate) ?? m.set(c.plate, []).get(c.plate)).push(c); return m }, [list]), top = Math.max(...land.map((p) => p.worth), 1), rows = useMemo(() => land.filter((p) => !sift.bolge || p.region === sift.bolge).sort((a, b) => b.worth - a.worth), [land, sift.bolge]), pins = useMemo(() => list.map((c) => ({ id: c.id, lon: c.lon, lat: c.lat, label: c.name, tone: tone(c.fit.score), tip: `${c.name}: uyum ${c.fit.score}, ${lower(c.stageName)}` })), [list]), pick = (plate) => setQuery({ il: +query.il === plate ? null : plate })
+  const here = il ? by.get(il.plate) ?? [] : [], others = useMemo(() => (il ? list.filter((c) => c.plate !== il.plate && c.stage < 2).map((c) => ({ c, f: fit(c, { plate: il.plate, lat: il.lat, lon: il.lon }) })).filter((x) => x.f.score > 0).sort((a, b) => b.f.score - a.f.score).slice(0, 5) : []), [il, list])
+  return (
+    <div className="fr-iki" style={{ "--yan": "22rem" }}>
+      <Card light="aday-harita"><Turkey fill={(p) => shade((land.find((x) => x.plate === p)?.worth ?? 0) / top)} tip={(p) => { const x = land.find((y) => y.plate === p); return x && `${x.name}: ${money(x.worth)} yıllık boşluk, ${num(by.get(p)?.length ?? 0)} aday` }} region={sift.bolge} picked={il?.plate} onProvince={pick} pins={pins} onPin={(id) => open({ id })} onBack={() => setQuery({ il: null, bolge: null })} legend={["Dolu pazar", "Boş pazar"]} label="Boş pazar ve adaylar" /></Card>
+      {il ? <Card name={<span className="fr-baslik"><Silhouette plate={il.plate} s={36} /><span>{il.name}<small className="ty-3 ag-alt">{il.dealers.length ? `${num(il.dealers.length)} bayi var` : "Henüz bayi yok"}</small></span></span>} side={<Button size="sm" kind="ghost" onClick={() => setQuery({ il: null })}>Kapat</Button>}>
+        <div className="ag-uc th-uc"><div><label>Yıllık boşluk</label><strong>{money(il.worth)}</strong></div><div><label>Ulaşılmamış</label><strong>{num(il.gap)}</strong></div><div><label>Aday</label><strong>{num(here.length)}</strong></div></div>
+        <div className="fr-govde"><h4 className="ag-h">Bu ilin adayları</h4>{here.length ? <ul className="fr-sira" style={{ "--k": "minmax(0,1fr) auto" }}>{here.map((c) => <li key={c.id}><button type="button" onClick={() => open(c)}><Who c={c} s={30} /><Fit v={c.fit.score} s={32} /></button></li>)}</ul> : <p className="fr-bos">Bu ilden başvuru yok</p>}
+          {others.length > 0 && <><h4 className="ag-h">Başka illerden uyanlar</h4><ul className="ad-oneri">{others.map(({ c, f }) => <li key={c.id}><button type="button" onClick={() => open(c)}><Who c={c} s={30} /></button><Fit v={f.score} s={32} /><Button size="sm" onClick={() => toast(`${c.name}, ${il.name}: uyum ${f.score}`, { undo: placeCandidate(c.id, { plate: il.plate, lat: il.lat, lon: il.lon, spot: "Merkez" }) })}>Öner</Button></li>)}</ul></>}</div>
+      </Card> : <Card name="Nerede yer var?" side={<span className="ty-3 ty-s">yıllık boşluk</span>}><div className="fr-govde"><ul className="fr-sira" style={{ "--k": "minmax(0,1.3fr) minmax(2.5rem,1fr) 4.5rem" }}>{rows.slice(0, 40).map((p) => <li key={p.plate} data-light={`bosluk-${p.plate}`}><button type="button" onClick={() => pick(p.plate)}><span className="fr-kim"><Silhouette plate={p.plate} s={28} /><span><b>{p.name}</b><small>{num(by.get(p.plate)?.length ?? 0)} aday, {p.dealers.length ? `${p.dealers.length} bayi` : "bayi yok"}</small></span></span><span className="fr-cubuk"><u style={{ width: `${(p.worth / rows[0].worth) * 100}%` }} /></span><em>{money(p.worth)}</em></button></li>)}</ul></div></Card>}
     </div>
+  )
+}
+
+// ── Aday ──
+function CandidateLens({ id, onClose }) {
+  const c = useSel(candidate, id)
+  if (!c) return null
+  const f = c.fit, near = f.clash ?? f.near, to = c.stage < 3 ? bestPlace(c) : null, better = to && to.score > f.score + 8 && to.plate !== c.plate, last = c.stage === STAGES.length - 1
+  return (
+    <Lens open id={id} width="27rem" title={c.name} sub={`${c.spot === "Merkez" ? "" : `${c.spot}, `}${c.city}`} mark={<Face name={c.name} size={44} tip={false} />} onClose={onClose}
+      actions={<><Button kind="ghost" icon={Call02Icon} tip={c.phone} aria-label="Telefonu kopyala" onClick={() => navigator.clipboard?.writeText(c.phone).then(() => toast("Telefon kopyalandı"), () => toast(c.phone))} /><Menu items={[{ id: "cik", label: "Listeden çıkar", icon: UserRemove01Icon, run: () => { toast(`${c.name} çıkarıldı`, { undo: dropCandidate(id) }); onClose() } }]} align="end" label="Aday işlemleri"><Button kind="ghost" icon={MoreHorizontalIcon} aria-label="Aday işlemleri" /></Menu></>}
+      foot={<><Button kind="ink" onClick={() => { if (move(c)) go(`bayiler/b-${c.id}`) }}>{NEXT[c.stage]}</Button>{better && <Button data-tip={`Uyum ${f.score} yerine ${to.score}`} onClick={() => toast(`${c.name}, ${to.province.name}: uyum ${to.score}`, { undo: placeCandidate(id, to) })}>{to.province.name} daha uygun</Button>}</>}>
+      <ol className="ad-yol">{STAGES.map((s, i) => <li key={s.id} data-d={i < c.stage || undefined} data-n={i === c.stage || undefined} data-gec={(i === c.stage && c.late) || undefined}><button type="button" onClick={() => i !== c.stage && toast(`${c.name}: ${lower(s.label)}`, { undo: setStage(id, i) })} data-tip={i === c.stage ? `${c.wait} gündür burada, hedef ${s.days}` : `${s.label} adımına al`}><i />{s.label}</button></li>)}</ol>
+      <div className="ad-puan"><Fit v={f.score} s={76} /><div><b>{f.score >= 70 ? "Güçlü uyum" : f.score >= 45 ? "Orta uyum" : f.clash ? "Koruma alanında" : "Zayıf uyum"}</b><span>{f.clash ? `${f.clash.name} ${num(f.clash.km, 1)} km uzakta` : near ? `En yakın ${near.hopeful ? "aday" : "bayi"} ${near.name}, ${num(Math.round(near.km))} km` : "Yakında bayi yok"}</span>{near && !near.hopeful && <button type="button" className="fr-git" onClick={() => openDealer(near.id)}>Bayiyi aç</button>}</div></div>
+      <ul className="ad-parca">{f.parts.map((p) => <li key={p.id}><span>{p.label}</span><i><u style={{ width: `${(p.got / p.max) * 100}%`, background: p.got / p.max < 0.5 ? "var(--fv-warn)" : "var(--fv-pos)" }} /></i><b>{p.got}<small> / {p.max}</small></b></li>)}</ul>
+      <div className="fr-olcu ad-olcu" style={{ "--n": 3 }}><div><label>Deneyim</label><strong>{c.years} <small>yıl</small></strong></div><div><label>Boş işletme</label><strong>{num(f.province.gap)}</strong></div><div><label>Sermaye</label><Coins n={c.capital} /></div></div>
+      <h4 className="ag-h ad-h">Belgeler</h4>
+      <ul className="ad-belgeler">{DOCS.map(([k, label]) => <li key={k}><button type="button" aria-pressed={!!c.docs[k]} onClick={() => toast(`${label} ${c.docs[k] ? "bekleniyor" : "geldi"}`, { undo: setDoc(id, k, !c.docs[k]) })}><i>{c.docs[k] ? "✓" : ""}</i>{label}<State t={c.docs[k] ? "iyi" : ""}>{c.docs[k] ? "Geldi" : "Bekleniyor"}</State></button></li>)}</ul>
+      <dl className="fr-dl ad-dl"><dt>Başvuru</dt><dd>{dayLong(addDays(today(), c.applied))}</dd><dt>Kaynak</dt><dd>{c.source}</dd><dt>Telefon</dt><dd>{c.phone}</dd><dt>E-posta</dt><dd>{c.mail}</dd></dl>
+    </Lens>
   )
 }

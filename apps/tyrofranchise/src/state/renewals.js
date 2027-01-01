@@ -13,7 +13,7 @@ export const RISK_DAYS = 30
 /** Gün → durum: kacti · gecikti · bugun · yaklasan · aktif */
 export const stateOf = (due) => (due < -GRACE ? "kacti" : due < 0 ? "gecikti" : due === 0 ? "bugun" : due <= SOON ? "yaklasan" : "aktif")
 export const STATES = { kacti: { label: "Kaçtı", tone: "bad" }, gecikti: { label: "Kurtarılabilir", tone: "warn" }, bugun: { label: "Bugün", tone: "light" }, yaklasan: { label: "Yaklaşan", tone: "light" }, aktif: { label: "Aktif", tone: "good" } }
-export const biz = (b) => ({ i: b, name: bizName(b, TYPES[B.type[b]].name), type: TYPES[B.type[b]].name })
+export const biz = (b) => ({ i: b, name: bizName(b, TYPES[B.type[b]].name, B.big[b]), type: TYPES[B.type[b]].name })
 
 /** Kaçma olasılığı ve nedenleri: { v, why: [{ label, v }] } (üreticiyle aynı etkenler) */
 function riskOf(s, due, o) {
@@ -39,7 +39,7 @@ const all = memo(() => {
   for (let s = 0; s < S.n; s++) {
     if (stop[s] !== NONE || due[s] < -60 || due[s] > HORIZON || !mine(S.dealer[s])) continue
     const d = DEALERS[S.dealer[s]], r = riskOf(s, due[s], o), b = biz(S.biz[s]), lost = due[s] < -GRACE
-    out.push({ s, id: `s-${s}`, due: due[s], date: dateOf(due[s]), state: stateOf(due[s]), amount: priceAt(S.pkg[s], S.plan[s], 0), risk: lost ? 1 : r.v, why: r.why, dealer: d.id, dealerName: d.name, region: d.region, biz: b.name, type: b.type, pkg: PACKAGES[S.pkg[s]].id, pkgName: PACKAGES[S.pkg[s]].name, plan: S.plan[s] ? "Aylık" : "Yıllık", terms: S.terms[s], silent: S.silent[s], camp: !!S.camp[s], reminded: o.remind[s] ?? 0, owner: o.assign[s] ? person(o.assign[s]) : null })
+    out.push({ s, id: `s-${s}`, due: due[s], date: dateOf(due[s]), state: stateOf(due[s]), amount: priceAt(S.pkg[s], S.plan[s], 0), risk: lost ? 1 : r.v, why: r.why, dealer: d.id, dealerName: d.name, region: d.region, biz: b.name, type: b.type, pkg: PACKAGES[S.pkg[s]].id, pkgName: PACKAGES[S.pkg[s]].name, pkgNo: S.pkg[s], cust: `m-${S.biz[s]}`, big: !!B.big[S.biz[s]], plan: S.plan[s] ? "Aylık" : "Yıllık", terms: S.terms[s], silent: S.silent[s], camp: !!S.camp[s], reminded: o.remind[s] ?? 0, owner: o.assign[s] ? person(o.assign[s]) : null })
   }
   return out.sort((a, b) => a.due - b.due || b.amount - a.amount)
 }, ["paid", "grace", "gone", "remind", "assign"])
@@ -48,6 +48,18 @@ export const renewals = memo(({ from = -GRACE, to = HORIZON, dealer, pkg, plan, 
 export const renewal = (id) => all().find((r) => r.id === id) ?? null
 /** Kaçanlar (hoşgörüsü dolmuş, 60 güne kadar): geri kazanılabilir */
 export const lostOnes = () => renewals({ from: -60, to: -GRACE - 1 })
+
+/** Yenilenmiş olanlar: vadesi pencerede, ödemesi alınmış: [{ id, no, s, due, date, amount, paid (ödendiği gün), dealer, dealerName, region, biz, type, pkg, pkgName, pkgNo, plan, cust }] */
+export const kept = memo((from = -21, to = HORIZON) => {
+  const { pays } = facts(), out = []
+  for (let p = 0; p < pays.n; p++) {
+    const q = pays.due[p], s = pays.sub[p]
+    if (!pays.kind[p] || q < from || q > to || !mine(S.dealer[s])) continue
+    const d = DEALERS[S.dealer[s]], b = biz(S.biz[s]), k = PACKAGES[S.pkg[s]]
+    out.push({ id: `k-${p}`, no: p, s, due: q, date: dateOf(q), amount: pays.net[p], paid: pays.day[p], dealer: d.id, dealerName: d.name, region: d.region, biz: b.name, type: b.type, pkg: k.id, pkgName: k.name, pkgNo: S.pkg[s], plan: S.plan[s] ? "Aylık" : "Yıllık", cust: `m-${S.biz[s]}` })
+  }
+  return out.sort((a, b) => b.amount - a.amount)
+}, ["paid", "grace", "gone"])
 
 /** Gelgit: gün gün [{ d, date, n, amount, risk, open, saved, lost, items }] (−21…45). amount = o gün vadesi gelen her şey */
 export const tide = memo((from = -21, to = HORIZON) => {

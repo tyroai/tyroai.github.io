@@ -59,4 +59,4 @@ export const advance = (id) => { const c = candidate(id); return c.stage >= STAG
 export const setPrice = (pkgId, price) => act("Fiyat", { price: { [pkgId]: price ?? undefined } })
 
 /** Bayi gözü: bütün seçiciler bu bayiye daralır (null: merkez) */
-export const lookAs = (dealerId) => view.set({ dealer: dealerId })
+export const lookAs = (dealerId) => view.set((v) => ({ ...v, dealer: dealerId }))

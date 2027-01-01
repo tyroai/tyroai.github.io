@@ -14,7 +14,7 @@ toast("Hatırlatıldı", { undo: remind(list) })       // her eylem geri alma i�
 - `ciro`, `net`, `amount`, `arr`: KDV hariç. Yenilemenin `amount` değeri güncel liste fiyatıdır: yenilenince doğan ödemeyle aynıdır. `gross` (tahsilat): KDV dahil. Hakedişte `gross` = kesinti öncesi pay.
 
 ## Kurallar (catalog.js)
-Canlı = son vade en çok `GRACE` (10) gün geçmiş, ertesi gün kayıp; yaklaşan `SOON` (14) gün, ekrandaki "2 hafta" ufku; kuyruk ufku 45 (`HORIZON`). Bu sayıları metne, çizime ya da gölgelendiriciye elle yazma: hepsi sabitten okur (`tide/shader.js` de), `LIVE` dökümlerin hazır dayanak cümlesidir. Yenileme oranı (`breath`) = son 365 gün, yalnız yıllık abonelikler; karar yoksa `null` (0 değil). Büyüme = 90 gün öncesine göre; o gün 8'den az abonelik varsa `null`.
+Canlı = son vade en çok `GRACE` (10) gün geçmiş, ertesi gün kayıp; yaklaşan `SOON` (14) gün, ekrandaki "2 hafta" ufku; kuyruk ufku 45 (`HORIZON`). Bu sayıları metne, çizime ya da gölgelendiriciye elle yazma: hepsi sabitten okur, `LIVE` dökümlerin hazır dayanak cümlesidir. Yenileme oranı (`breath`) = son 365 gün, yalnız yıllık abonelikler; karar yoksa `null` (0 değil). Büyüme = 90 gün öncesine göre; o gün 8'den az abonelik varsa `null`.
 Sabitler: `PACKAGES [{id:"kasa",name,price:1340,term:true,el,note}]`, `PLANS`, `TYPES`, `TIERS [{id:"Alev",rank:2,first:.32,renew:.15,need:{live,renewal,score}}]` (Işık, Alev, Yıldız), `STEPS` hazir·bayi·onay·odeme·odendi, `DISPUTES`, `STAGES` basvuru·gorusme·bolge·sozlesme·egitim (`days` hedef süre), `DOCS [["kimlik","Kimlik"]…]`, `MODULES` (eğitim), `LEAVE` (kayıp nedeni), `VISIT_KINDS`, `BONUS`, `BRAND`, `PROTECT_KM`.
 
 ## Seçiciler
@@ -30,7 +30,7 @@ Sabitler: `PACKAGES [{id:"kasa",name,price:1340,term:true,el,note}]`, `PLANS`, `
 **TYRO** `riskCluster()`, `fading()`, `bestGap()` `{province, candidate}`, `oddCut()`, `ending()`: kanıt yoksa null.
 
 **Arama** `seek(satırlar, metin, (r) => [alanlar])` → her sözcüğü bir alanda geçen satırlar; büyük küçük ve Türkçe harf ayırmaz.
-**Riskte** ekranda hep `tutar × kaçma olasılığı` demektir ve tek tabanı vardır: gecikenler dahil 30 gün (`RISK_DAYS`; `kpis().risk30`, `clusters()`, `touchList()`, Sor). TYRO öbeği bunun bir parçasıdır ve denizdeki rozetle aynı rakamı söyler (`riskCluster()` → `{dealer, name, n, amount, risk, from, to, ids, todo}`). Süzülmüş bir kümeye "riskte" deme.
+**Riskte** ekranda hep `tutar × kaçma olasılığı` demektir ve tek tabanı vardır: gecikenler dahil 30 gün (`RISK_DAYS`; `kpis().risk30`, `clusters()`, `touchList()`, Sor). TYRO öbeği bunun bir parçasıdır (`riskCluster()` → `{dealer, name, n, amount, risk, from, to, ids, todo}`). Süzülmüş bir kümeye "riskte" deme.
 **Adlar** bayinin 0-100'ü "puan", adayınki "uyum": ipucunda, bildirimde, TYRO'da ve büyüteçte aynı sözcük. Canlı sayısı (`live`) ekranda hep "abonelik"tir: rakamda, rafta, defterde, ipucunda, dökümde. `sonuyor` ekranda "Sönük" diye yazılır.
 
 ## Eylemler (hepsi → geri al işlevi)
@@ -38,26 +38,34 @@ Sabitler: `PACKAGES [{id:"kasa",name,price:1340,term:true,el,note}]`, `PLANS`, `
 `ids`: satır, "s-12" ya da dizi. Yeni kademe bu aydan işler, kapanan ay değişmez. Abonelik işlemleri gün değişince temizlenir, ötekiler kalır.
 
 ## Adresler
-`#/ag?m=18&olcu=ciro&bolge=Ege&il=45` · `#/bayiler/b-17?gorunum=defter` · `#/yenileme?gun=3` · `#/hakedis/2026-12/b-12` · `#/tahsilat?ay=2026-12&q=` · `#/adaylar/a-01` · `#/paketler/kasa`. Bayi merceği her sayfadan: `openDealer(id)` (başka sayfada `?bayi=b-17`), `closeDealer()`. `setQuery({m: 12, il: null})` yerinde yazar. Sayfaya `{ parts, query, go }` gelir; kırıntı ve bayi merceğini App.jsx kurar.
+Her görünüm, süzgeç ve ayrıntı adresten açılır: `#/<sayfa>?gorunum=…&q=…`. Ayrıntılar `#/bayiler/b-17?sekme=musteriler`, `#/musteriler/m-40`, `#/urunler/kasa`, `#/adaylar/a-04`, `#/hakedis/2026-12/b-12`; fiş ve yenileme merceği `sec=`.
 
-## Işık hedefleri (`data-light` ya da `lightTarget`)
-ag: `ag-harita`, `ag-zaman`, `bayi-<id>`, `il-<plaka>` · gelgit: `gelgit`, `gelgit-hafta` (−GRACE…7 gün), `hakedis-akis`, `hakedis-karar` (karar isteyenlerin işaretleri ve adları; yoksa yer vermez), `row-<hakediş id>` (Ledger kendisi koyar), `tahsilat-egri` · bayiler: `bayi-raf`, `aday-harita`, `aday-<id>`, `paket-raf`. Aynı adı iki yerde kullanma.
+| Sayfa | Görünümler (`gorunum`) |
+|---|---|
+| `genel` Genel bakış | `pano` · `bugun` · `degisim` |
+| `ag` Ağ | `harita` · `kabartma` · `bolgeler` |
+| `enler` Enler | `kursu` · `tablo` · `hareket` |
+| `bayiler` Bayiler | `liste` · `kartlar` · `harita` |
+| `musteriler` Müşteriler | `liste` · `sektorler` · `cihazlar` |
+| `urunler` Ürünler | `vitrin` · `bayiler` · `fiyat` |
+| `adaylar` Adaylar | `hat` · `liste` · `harita` |
+| `yenileme` Yenileme | `takvim` · `liste` · `pano` |
+| `hakedis` Hakediş | `tablo` · `adimlar` · `dokum` |
+| `tahsilat` Tahsilat | `liste` · `aylar` · `gunler` |
+
+Süzgeç anahtarları `look/parts.jsx` içindeki `KEYS` listesindedir; "Temizle" yalnız onları siler.
+
+## Işık hedefleri
+Ekrandaki `data-light` adları; tur (`state/tour.jsx`) ve öneriler (`state/insights.jsx`) bunları kullanır. Her görünümün hedefi kendi kartındadır (`liste`, `takvim`, `hakedis-dokum`, `tahsilat-ay`…), ortaklar `suzgec`, `gorunum`, `ozet`, `olculer`, `sekmeler`, satırlar `row-<id>`. Kabartma kendisi çizer: `ag-harita`, `ag-zaman`, `bayi-<id>`, `il-<plaka>`.
 
 ## Ekran kuralları
-- **Büyük rakam sayfanın sorusudur**, dönemi altında yazar: Ağ `span`, Yenileme "30 günde riskte" (kurtarılan sağda küçük; küre çekilince büyük rakam o güne dek kaçacağı söyler), Hakediş ay, Tahsilat "24 ayda, KDV dahil", Adaylar "kazanılabilir, 45 boş ilde, yıllık", Paketler "yıllık ciro".
-- **Yan yana dizilen sayıların adı bir kez yazılır**: sokakta ilk dükkânın altında ("274 abonelik", "99 puan", "63 gün önce"), aday hattında solda ("uyum"), merceklerde her rakamın altında.
-- **Hakediş** "N onayla" yalnız `ready`yi onaylar. Karar isteyen varken yeşil "Onaylandı" çıkmaz, yerinde altın "N karar" durur ve ilkini açar.
-- **Yer daralınca** rakam kesilmez: Tahsilat defterinde en az aranan sütun çekilir (tutar hep durur), Paketler'de abone sayısı adın altına iner, Ağ'da levha kahraman rakamın altına alçalır (`Camera.resize(…, clear)`), Adaylar 900 px altında telefondaki gibi dizilir (`shop/narrow.js`, `useNarrow`). Aday sokağı çok sıkışınca (`data-tight`) yalnız seçili ve üstüne gelinen adayın tabelası kalır, uyum hep yazar.
-- **Mercek her genişlikte en üstte**: sıra numarası (z-index) dağıtan sayfa kendi katmanını kurar (`isolation: isolate`, `.by-dealers` gibi); 1280 px altında dok merceğin solunda kalan boşluğa sığar (`app.css`).
-- **Denizde bir ad bir kez**: rozet bayinin (Paket görünümünde paketin) en büyük öbeğinde durur, TYRO'nun söylediği öbek hep yazılır.
-- **Tahsilat dosyasında** iadenin tutarı boştur, kendi "İade" sütunundadır: Tutar sütununun toplamı ekrandaki rakamdır.
+- **İskelet ortak**: sayfa `Page` (ad, üç görünüm, işler, süzgeç) + `Card`; kit `@tyro/ui/look.jsx`, bu uygulamanın parçaları `look/parts.jsx`, iş masası parçaları (`Strip, Lanes, PickBar, usePicks`) `look/desk.jsx`, grafikler `look/charts.jsx`, harita `look/Turkey.jsx`.
+- **Görünüm değişince süzgeç kalır.** Rakam şeridindeki kutu aynı zamanda süzgeçtir, ikinci basış kaldırır.
+- **Çok kayıt**: tablo kaydırdıkça gelir, kolon 14 kartla başlar ve "n kayıt daha" der, harita noktaları kümelenir. Dar ekranda sütun ezilmez: `Table min={rem}`.
+- **Her iş geri alınır**: eylem geri alma işlevi döndürür, bildirim onu taşır.
+- **Renk anlam taşır**: koyu pembe yenileme, açık pembe ilk satış, yeşil iyi, kırmızı kötü, sarı dikkat; ürün rengi yalnız ürüne aittir. Zemin düzdür.
+- **Hakediş** "N onayla" yalnız `ready`yi onaylar; itiraz ve sıra dışı iade tek tek karar ister.
+- **Bayi gözünde** merkezin düğmeleri, aday sayfası ve kişiler arası sıralamalar yoktur; hakediş kendi aylarını listeler.
 
-## Çizim fikirleri
-Ağ: iğneli levha · Bayiler: ışıklı sokak · Yenileme: gelgit · Hakediş: kapılardan geçen ışık · Tahsilat: ödeme kumulu · Adaylar: ülkenin eksik parçaları (`shop/pieces.js`; yükseklik = kalan adım, alttan vuran ışık = uyum) · Paketler: cam vitrinde ışık telleri (`shop/fibers.js`, `shop/Vitrine.jsx`; tel = aboneler, kopuk tel = yenilemeyen pay, boy = fiyat).
-
-## Sahiplik ve CSS öneki
-- **ag** (`ag-`): `src/network/*`, `src/pages/Network.*`, `src/state/{insights,ask,tour,dealerView}.jsx` (dışa verdikleri adlar sabit: `useInsights, useAsk, tourOf, DealerPicker, DealerStrip, pickDealer`)
-- **gelgit** (`gg-`): `src/tide/*`, `src/pages/{Renewals,Payouts,Payments}.*`, `src/export/*`
-- **bayiler** (`by-`): `src/pages/{Dealers,Candidates,Packages}.*`, `src/lens/Dealer.*`, `src/shop/*`
-- **çekirdek, dokunma** (`fr-`): `App.jsx`, `main.jsx`, `app.css`, `src/data/*`, `src/state/*.js`, `state/Hold.jsx` (yer tutucu), `test/*`. Eksik seçici: sonuçta yaz.
-- Sayfa dosyasının dışa verdiği ad sabit: `Network, Dealers, Renewals, Payouts, Payments, Candidates, Packages`, `DealerLens({id, onClose})`. CSS'i sayfa kendi içinde alır.
+## CSS öneki
+`fr-` ortak (`look/`), `ag-` ağ ve bayi gözü, `by-` bayiler, `mu-` müşteriler, `yn-` yenileme, `hk-` hakediş, `th-` tahsilat, `ad-` adaylar.

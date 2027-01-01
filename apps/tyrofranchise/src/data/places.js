@@ -1,7 +1,10 @@
 // Bayi yerleri: semt adı, plaka, ilçe, enlem, boylam (coğrafya gerçek), büyüklük (hedef canlı abonelik), açılış (gün önce), sadakat (yıllık yenileme olasılığı).
 // Hikâyeler yalnız üreticiye parametre olarak girer: sorun satırlardan doğar, hiçbir yere metin olarak yazılmaz.
 //   tanitim: [gün, adet] bir yıl önceki tanıtım gününde satış yığını · dip: son `dip` günde satış ve sadakat çöker · hot: son 200 günde satış hızlanır · iade: son kapanan ayda iade yığını · bitis: sözleşme bitişi (gün)
-export const PLACES = [
+import { rng } from "@tyro/ui/lib/rng.js"
+import { SET } from "./sets.js"
+
+const MAP = [
   ["Moda", 34, "Kadıköy", 40.984, 29.03, 214, 1610, 0.84], ["Levent", 34, "Beşiktaş", 41.08, 29.012, 131, 1480, 0.81], ["Nişantaşı", 34, "Şişli", 41.05, 28.993, 96, 1220, 0.79],
   ["Ataşehir", 34, "Ataşehir", 40.985, 29.11, 118, 1340, 0.82], ["Güneşli", 34, "Bağcılar", 41.036, 28.82, 74, 910, 0.76], ["Yakacık", 34, "Kartal", 40.918, 29.222, 58, 640, 0.8],
   ["Florya", 34, "Bakırköy", 40.985, 28.79, 83, 1050, 0.83], ["Gürpınar", 34, "Beylikdüzü", 41.005, 28.62, 47, 520, 0.78], ["Çakmak", 34, "Ümraniye", 41.03, 29.135, 66, 700, 0.8],
@@ -33,3 +36,10 @@ export const REP = { Marmara: "Sıla Baran", Ege: "Esra Koçak", Akdeniz: "Mete 
 
 /** Açılış yaşı: olgun bayiler daha eski, son üç ayda açılanlar olduğu gibi */
 export const ageOf = (age) => (age < 120 ? age : Math.min(1500 + (age % 190), Math.round(age * 1.34)))
+
+/** Setin yerleri: ana sette olduğu gibi; ötekilerde büyüklükler yeniden çekilir, hikâyeler benzer büyüklükte başka bayilere geçer */
+export const PLACES = SET.turn === 0 ? MAP : (() => {
+  const r = rng(`yer:${SET.id}`), rank = MAP.map((_, i) => i).filter((i) => MAP[i][6] > 400).sort((a, b) => MAP[b][5] - MAP[a][5]), story = new Map()
+  rank.forEach((i, k) => { if (MAP[i][8]) story.set(rank[(k + SET.turn) % Math.min(rank.length, 26)], MAP[i][8]) })
+  return MAP.map(([name, plate, district, lat, lon, size, age, keep, own], i) => [name, plate, district, lat, lon, Math.max(12, Math.round(size * SET.scale * r.between(0.72, 1.3))), age, story.has(i) && story.get(i).tanitim ? 0.66 : Math.min(0.88, Math.max(0.74, keep + r.between(-0.03, 0.03))), story.get(i) ?? (own && age <= 400 ? own : undefined)])
+})()

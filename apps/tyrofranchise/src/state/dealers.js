@@ -1,6 +1,6 @@
 // Bayi ölçüleri: nabız, nefes, puan, kademe koşulu, ziyaret. Puanın her parçası "Neden?" için ayrı döner.
 import { clamp, parseIso } from "@tyro/ui/lib/format.js"
-import { tierOf, TIERS } from "../data/catalog.js"
+import { PACKAGES, tierOf, TIERS } from "../data/catalog.js"
 import { B, DEALERS, S } from "../data/world.js"
 import { CANDIDATES } from "../data/candidates.js"
 import { cityByPlate } from "@tyro/world/cities.js"
@@ -40,7 +40,7 @@ const everyone = memo(() => {
     const d = S.dealer[s], b = S.biz[s]
     arr[d] += net[s] * (S.plan[s] ? 12 : 1); mix[d * 6 + S.pkg[s]]++; monthly[d] += S.plan[s]
     if (!met[b]) { met[b] = 1; biz[d]++ }
-    if ((S.pkg[s] === 1 || S.pkg[s] === 2) && !machine[b]) { machine[b] = 1; term[d]++; if (S.silent[s] > 30) quiet[d]++ }
+    if (PACKAGES[S.pkg[s]].term && !machine[b]) { machine[b] = 1; term[d]++; if (S.silent[s] > 30) quiet[d]++ }
   }
   return base.map((d) => {
     const at = (g, k = NOW) => cell(M[g], d.i, k), live = at("live"), was = at("live", AGO), now = breathOf(at("ren12"), at("lap12")), then = breathOf(at("ren12", AGO), at("lap12", AGO))
@@ -59,7 +59,7 @@ const everyone = memo(() => {
   })
 }, ["paid", "grace", "gone", "tier", "target", "contract", "visits", "opened", "cand"])
 
-export const MOODS = { parlak: { label: "Parlak", tone: "good" }, dengeli: { label: "Dengeli", tone: "off" }, sonuyor: { label: "Sönük", tone: "bad" }, tomurcuk: { label: "Yeni", tone: "light" } }
+export const MOODS = { parlak: { label: "Güçlü", tone: "iyi" }, dengeli: { label: "Dengeli", tone: "" }, sonuyor: { label: "İlgi ister", tone: "kotu" }, tomurcuk: { label: "Yeni", tone: "yeni" } }
 /** Kapsamdaki bütün bayiler (bayi gözünde yalnız o bayi) */
 export const dealers = memo(() => { const v = view.get().dealer; return v ? everyone().filter((d) => d.id === v) : everyone() })
 export const dealer = (id) => dealers().find((d) => d.id === id) ?? null

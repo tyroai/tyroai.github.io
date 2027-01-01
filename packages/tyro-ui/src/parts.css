@@ -200,7 +200,7 @@ body:has(.ty-lit-note) .ty-toasts { bottom: auto; top: max(4.125rem, env(safe-ar
 /* ── Mercek ── */
 .ty-lens {
   position: absolute; z-index: 30; right: 0.75rem; top: 4.125rem; bottom: 0.75rem; display: flex; flex-direction: column; width: min(var(--lens-w, 25.5rem), calc(100% - 1.5rem)); border-radius: 1.125rem; overflow: hidden;
-  background: var(--ty-glass-2); backdrop-filter: blur(34px) saturate(1.7); -webkit-backdrop-filter: blur(34px) saturate(1.7); box-shadow: var(--ty-sh-3);
+  background: var(--ty-raise); box-shadow: var(--ty-sh-3);
   animation: ty-lens 420ms var(--ty-ease);
 }
 @keyframes ty-lens { from { opacity: 0; transform: translateX(1.75rem) scale(0.985); } }
