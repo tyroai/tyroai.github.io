@@ -1,0 +1,34 @@
+/* The Watch: sahnenin içi. Sahibi watch paketi. */
+.th-watch { position: absolute; inset: 0; overflow: hidden; user-select: none; -webkit-user-select: none; }
+.th-watch[data-phone] { position: relative; inset: auto; }
+.th-sea { position: absolute; inset: 0; width: 100%; height: 100%; cursor: crosshair; touch-action: pan-y; }
+.th-watch[data-drag] .th-sea { cursor: ew-resize; }
+.th-now, .th-when, .th-knob { position: absolute; left: 0; top: 0; z-index: 1; will-change: transform; }
+.th-now { pointer-events: none; }
+.th-now > svg { transform: translate(-50%, -50%); filter: drop-shadow(0 0 14px color-mix(in oklab, var(--ty-light-hi) 80%, transparent)); }
+/* Bakılan an: cetvelin üstünde, basınca şimdiye döner */
+.th-when { width: 6.5rem; height: 1.625rem; margin: 0.125rem -3.25rem; border-radius: 99px; text-align: center; font-size: 0.75rem; font-weight: 560; font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--ty-paper); background: var(--ty-ink); box-shadow: var(--ty-sh-ink); }
+.th-when[hidden] { display: none; }
+.th-watch[data-phone] .th-when { position: fixed; top: auto; left: 50%; bottom: calc(8.75rem + env(safe-area-inset-bottom)); height: 2.25rem; z-index: 4; transform: none !important; }
+.th-none { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); }
+/* Rıhtım tutamağı: alevin limana indiği yerde, kesilecek nokta */
+.th-knob { width: 2rem; height: 2.75rem; margin: -1.375rem -1rem; display: grid; place-items: center; cursor: ew-resize; touch-action: none; border-radius: 99px; }
+.th-knob i { width: 0.4375rem; height: 1.625rem; border-radius: 99px; background: linear-gradient(90deg, #fff, #eceff4 55%, #cdd3dd); box-shadow: 0 0 0 1px rgb(20 30 50 / 0.16), 1px 3px 7px rgb(20 30 50 / 0.38); transition: scale 220ms var(--ty-spring), opacity 180ms; }
+.th-knob:hover i, .th-knob[data-held] i, .th-knob:focus-visible i { scale: 1.3 1.16; }
+/* Sıranın başındaki kazanamaz: tutamağı yalnız üstüne gelince görünür */
+.th-knob[data-first]:not(:hover, [data-held], :focus-visible) i { opacity: 0; }
+.th-knob output { position: absolute; left: 50%; bottom: calc(100% + 0.25rem); transform: translateX(-50%); padding: 0.375rem 0.75rem; border-radius: 99px; white-space: nowrap; font-size: 0.8125rem; font-weight: 600; background: var(--ty-glass-2); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); box-shadow: var(--ty-sh-2); pointer-events: none; }
+.th-knob output[data-tone="good"] { color: var(--ty-good); }
+.th-knob output[data-tone="bad"] { color: var(--ty-bad); }
+/* Telefon: her gemi kendi satırında, şimdi çizgisi hepsinden geçer */
+.th-ships { position: absolute; inset: 158px 0 auto; pointer-events: none; }
+.th-ships li { display: flex; flex-direction: column; }
+.th-ships h3 { flex: none; height: 2.5rem; padding: 0.875rem 1rem 0; font-size: 1.0625rem; font-weight: 420; letter-spacing: -0.02em; }
+.th-ships button { display: flex; align-items: baseline; gap: 0.375rem; width: 100%; flex: 1; min-height: 0; padding: 0.5rem 1rem; pointer-events: auto; touch-action: pan-y; }
+.th-ships button:focus-visible { outline-offset: -3px; border-radius: 0.75rem; }
+.th-ships b { font-weight: 600; font-size: 0.8125rem; }
+.th-ships span { color: var(--ty-ink-3); font-size: 0.75rem; }
+.th-ships em { margin-left: auto; font-style: normal; font-weight: 600; font-size: 0.8125rem; font-variant-numeric: tabular-nums; }
+.th-ships em[data-tone="bad"] { color: var(--ty-bad); }
+.th-ships em[data-tone="warn"] { color: var(--ty-warn); }
+.th-ships em[data-tone="need"] { color: var(--ty-light-ink); font-weight: 520; font-size: 0.75rem; }

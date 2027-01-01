@@ -16,7 +16,8 @@ export function needsOf(s, now) {
   }
   if (["wait", "berth"].includes(s.stage) && c?.over) put("demurrage", 1000 + c.rate / 1000, c.due, `On demurrage ${fmtSpan(now - c.due)}`, front ? "moveBerth" : "nudge", { perDay: c.rate, usd: s.risk.total })
   else if (s.stage === "wait" && c && c.leftH <= 96 && s.risk.toCome > 0) put("clock", 800 - c.leftH, c.due, `${fmtSpan(c.leftH * HOUR)} of laytime left`, "nudge", { perDay: c.rate, usd: s.risk.toCome })
-  if (s.stage === "booked" && s.laycan && s.loadEta > s.laycan.to) put("laycan", 600, s.laycan.to, `Misses laycan by ${Math.round((s.loadEta - dayStart(s.laycan.to)) / DAY)} d`, "extendLaycan")
+  const late = s.laycan && Math.round((s.loadEta - dayStart(s.laycan.to)) / DAY)
+  if (s.stage === "booked" && s.laycan && s.loadEta > s.laycan.to) put("laycan", 600, s.laycan.to, `Misses laycan by ${late} ${late === 1 ? "day" : "days"}`, "extendLaycan")
   if (s.report && !s.report.accepted) put("eta", 500, s.report.on + DAY, `ETA slips ${s.report.days} days`, "acceptEta")
   const doc = s.docs.find((d) => d.status === "missing" || d.status === "draft")
   if (doc && !out.length && s.eta - now < 8 * DAY) put("document", 300, s.eta, `${doc.name} in draft`, "nudge")

@@ -8,6 +8,7 @@ import { buildFinance } from "./demoFinance"
 import { savedDecisions } from "./fleet"
 import { buildShips, worldLegs } from "@tyro/trade-home/state/core.js"
 import { rankNeeds } from "@tyro/trade-home/state/needs.js"
+import { bestBerth } from "@tyro/trade-home/state/berth.js"
 import { DAY, fmtTime, wall } from "@tyro/trade-home/state/time.js"
 import { ACCOUNTS, DEFAULT_CATEGORIES, subsidiaryAccount } from "./world"
 
@@ -30,29 +31,61 @@ const chip = {
   demurrage: () => say("Demuraj durumu", "Demurrage status"),
 }
 
+/** Karar anındaki gemiler: anasayfayla aynı hesap, kaydedilmiş kararlarla */
+function fleetNow() {
+  const d = savedDecisions() ?? {}, now = wall(), legs = worldLegs(), ships = buildShips(legs, d, now)
+  return { now, ships, berths: d.berth, whatIf: (patch) => buildShips(legs, { ...d, ...patch }, now) }
+}
+/** İşin tek cümlesi */
+const why = (n, s, now) => {
+  const days = (t) => Math.abs(Math.round((t / DAY) * 10) / 10)
+  if (n.kind === "demurrage") return say(`${days(now - n.by)} gündür demurajda, günü ${fmtUsd(n.perDay)}`, `on demurrage for ${days(now - n.by)} days at ${fmtUsd(n.perDay)} a day`)
+  if (n.kind === "clock") return say(`süresi ${Math.round(s.clock.leftH)} saat sonra doluyor`, `laytime runs out in ${Math.round(s.clock.leftH)} hours`)
+  if (n.kind === "laycan") return say(`${fmtDay(n.by)} laycan'ını kaçırıyor`, `misses her ${fmtDay(n.by)} laycan`)
+  if (n.kind === "eta") return say(`varışı ${s.report.days} gün kaydı, onay bekliyor`, `ETA slipped ${s.report.days} days, waiting for your yes`)
+  if (n.kind === "vessel") return say(`gemisi yok, laycan ${fmtDay(n.by)}`, `no vessel yet, laycan ${fmtDay(n.by)}`)
+  return say("belgesi taslakta", "a document is still in draft")
+}
+
+/** Tek gemi: durumu, parası ve yapılacak iş. Her gemi kendi adıyla ve sefer numarasıyla bulunur. */
+function shipAnswers() {
+  const w = fleetNow()
+  return w.ships.map((s) => {
+    const n = s.needs[0], best = s.stage === "wait" ? bestBerth(w, s) : null, offer = s.offers?.find((o) => o.best), doc = s.docs.find((d) => d.status === "missing" || d.status === "draft")
+    const en = [], tr = []
+    const put = (t, e) => { tr.push(t); en.push(e) }
+    const state = n ? why(n, s, w.now) : say("şu an bir iş beklemiyor", "needs nothing from you now")
+    if (s.risk.total > 0) put(`Boşaltma bitene kadar risk **${fmtUsd(s.risk.total)}**, bugüne kadarki kısmı ${fmtUsd(s.risk.soFar)}.`, `**${fmtUsd(s.risk.total)}** is at risk until she finishes, ${fmtUsd(s.risk.soFar)} of it so far.`)
+    if (s.hold) put(`Bekleme nedeni: ${s.hold.text}.`, `Reason: ${s.hold.text.toLowerCase()}.`)
+    if (best) put(`Öneri: ${s.to} rıhtımında öne al, limanda ${fmtUsd(best.saving)} kurtarır.`, `Berth her earlier in ${s.to}: it saves ${fmtUsd(best.saving)} across that line.`)
+    else if (n?.kind === "vessel" && offer) put(`Öneri: **${offer.label}**, laycan içinde en düşük navlun.`, `Name **${offer.label}**: the lowest freight inside the laycan.`)
+    else if (n?.kind === "laycan") put("Öneri: laycan'ı uzat.", "Extend the laycan with the owner.")
+    else if (n?.kind === "eta") put(`Öneri: ${fmtDay(s.report.eta)} varışını kabul et.`, `Accept the new arrival, ${fmtDay(s.report.eta)}.`)
+    else if (doc && n) put(`Öneri: ${s.agent.name} adlı acenteden belgeyi iste: ${doc.name.toLowerCase()}.`, `Ask ${s.agent.name} for the ${doc.name.toLowerCase()}.`)
+    else if (n) put(`Öneri: acente ${s.agent.name} ile yanaşma saatini netleştir.`, `Ask the agent, ${s.agent.name}, for a firm berth time.`)
+    return {
+      match: [s.label, ...s.nos].map((x) => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|"),
+      steps: say(["Sefer okunuyor…", "Demuraj saati hesaplanıyor…"], ["Reading the voyage…", "Running the demurrage clock…"]),
+      text: `**${s.label}**: ${state}.\n\n${say(tr, en).join(" ")}`,
+      chips: [chip.needs(), chip.demurrage()],
+    }
+  })
+}
+
 /**
  * Anasayfanın sorusu: hangi gemi şimdi beni istiyor ve bana ne kaybettiriyor? Gemiler, sıra ve para anasayfayla aynı
  * hesaptan (`home/state/core.js`) gelir; verilen kararlar cevaba yansısın diye her soruluşta yeniden kurulur.
  */
 function needsAnswer() {
   const text = () => {
-    const now = wall(), ships = buildShips(worldLegs(), savedDecisions() ?? {}, now)
+    const { now, ships } = fleetNow()
     const byId = new Map(ships.map((s) => [s.id, s]))
     const needs = rankNeeds(ships)
     const live = ships.filter((s) => s.stage !== "done")
     const total = live.reduce((a, s) => a + s.risk.total, 0), soFar = live.reduce((a, s) => a + s.risk.soFar, 0)
     if (!needs.length) return say("Şu an seni bekleyen gemi yok.", "No ship is waiting for you right now.")
     const first = byId.get(needs[0].ship)
-    const why = (n, s) => {
-      const days = (t) => Math.abs(Math.round((t / DAY) * 10) / 10)
-      if (n.kind === "demurrage") return say(`${days(now - n.by)} gündür demurajda, günü ${fmtUsd(n.perDay)}`, `on demurrage for ${days(now - n.by)} days at ${fmtUsd(n.perDay)} a day`)
-      if (n.kind === "clock") return say(`süresi ${Math.round(s.clock.leftH)} saat sonra doluyor`, `laytime runs out in ${Math.round(s.clock.leftH)} hours`)
-      if (n.kind === "laycan") return say(`${fmtDay(n.by)} laycan'ını kaçırıyor`, `misses her ${fmtDay(n.by)} laycan`)
-      if (n.kind === "eta") return say(`varışı ${s.report.days} gün kaydı, onay bekliyor`, `ETA slipped ${s.report.days} days, waiting for your yes`)
-      if (n.kind === "vessel") return say(`gemisi yok, laycan ${fmtDay(n.by)}`, `no vessel yet, laycan ${fmtDay(n.by)}`)
-      return say("belgesi taslakta", "a document is still in draft")
-    }
-    const list = needs.slice(0, 6).map((n) => { const s = byId.get(n.ship); return `- **${s.label}**${s.stage === "open" ? "" : ` (${s.to})`}: ${why(n, s)}${s.risk.total ? ` · ${fmtUsd(s.risk.total)}` : ""}` }).join("\n")
+    const list = needs.slice(0, 6).map((n) => { const s = byId.get(n.ship); return `- **${s.label}**${s.stage === "open" ? "" : ` (${s.to})`}: ${why(n, s, now)}${s.risk.total ? ` · ${fmtUsd(s.risk.total)}` : ""}` }).join("\n")
     const hold = first.hold ? say(`Bekleme nedeni: ${first.hold.text}. `, `Reason: ${first.hold.text.toLowerCase()}. `) : ""
     return say(
       `Önce **${first.label}**. ${hold}Bütün filoda risk **${fmtUsd(total)}**: bugüne kadar ${fmtUsd(soFar)}, kalanı bu rıhtım planıyla gelecek.\n\n${list}\n\nSaat ${fmtTime(now).slice(-5)} itibarıyla; anasayfadaki rakamlarla aynı.`,
@@ -219,10 +252,12 @@ export function demoAssistant() {
       ),
       chips: [chip.needs(), chip.voyages(), chip.period(), chip.centers()],
     }
+    const general = [needsAnswer(), voyagesAnswer(metas), demurrageAnswer(metas, rows), fixedCostAnswer(), periodAnswer(), freightAnswer(metas)]
     return {
       office: greeting,
       sales: greeting,
-      answers: [needsAnswer(), voyagesAnswer(metas), demurrageAnswer(metas, rows), fixedCostAnswer(), periodAnswer(), freightAnswer(metas)],
+      // Gemi adı geçen soru önce; kararlar yansısın diye her soruluşta yeniden kurulur
+      get answers() { return [...shipAnswers(), ...general] },
       fallback: say(
         "Bu demoda seferler, demuraj, dönem performansı, navlun ve sabit giderler hakkında cevap verebiliyorum. Örneğin \"yoldaki seferler\" yazabilirsin.",
         "In this demo I can answer about voyages, demurrage, period performance, freight and fixed costs. Try \"voyages under way\".",

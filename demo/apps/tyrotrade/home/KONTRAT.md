@@ -12,7 +12,7 @@ Soru: **hangi gemim şimdi beni istiyor ve bana ne kaybettiriyor?**
 | temel (kapalı) | `Home.jsx`, `state/*` (insights hariç) | |
 
 - CSS öneki `.th-`. `home.css` watch paketinindir; dosya paketi kendi `lens/lens.css` ve `strip/strip.css` dosyasını açıp kendi bileşeninden içe aktarır.
-- `home.css` içindeki `.th-home .th-paper .th-stage .th-side .th-time .th-quiet` iskeletindir (ayarlanabilir, silinmez). `.th-watch .th-row .th-days .th-event .th-facts` yer tutucudur, yenisi yazılınca silinir.
+- `home.css` içindeki `.th-home .th-paper .th-stage .th-side .th-time .th-quiet` iskeletindir (ayarlanabilir, silinmez).
 - Sağ kenarda Trade'in posta ve takvim çentiği yüzer (telefonda üst ortada): sağda 4.5rem boş bırak. ⌘K Trade'indir, kullanma. Telefonda dok sahnenin altında kalıyor, yerini watch paketi ayarlar; altta Trade'in sekme çubuğu var.
 - Harita kitaplığı, yeni bağımlılık ve dönen çark yok.
 
@@ -22,6 +22,7 @@ Soru: **hangi gemim şimdi beni istiyor ve bana ne kaybettiriyor?**
 <Watch open={id|undefined} onOpen={(id) => …} />   // watch/Watch.jsx: Stage içinde, Hero ve Dock'un arkasında
 <Voyage ship={ship|undefined} onClose={fn} />      // lens/Voyage.jsx: undefined iken kapalı
 <Days onOpen={(id) => …} />                        // strip/Days.jsx: sahnenin altındaki şerit
+<Risk onOpen={(id) => …} />                        // lens/Risk.jsx: kahraman rakam ve "Why?" açılımı
 ```
 
 Adres: `?v=DZ-1219` mercek (bölünen yükün iki numarası da aynı gemiyi açar), Esc kapatır. Trade'in dosyası: `voyageHref("/vessels", no)` (`@/nonagro/overview/voyageLink`) ile `useNavigate`.
@@ -81,8 +82,7 @@ Bütün anlar **ms** ve "ziyaretçinin duvar saati, UTC olarak". `new Date(t).ge
 | `rowsOf(w, v)` | ekrandaki gemiler: `[{ key, label, ships }]`; limana göre gruplu ya da tek grup |
 | `daysAhead(w, 10)` | `[{ id, ship, kind, at, day, text, warn }]`; kind: arrive berth finish demurrage laycan laycanEnd loading document offer |
 | `berthPreview(w, port, ids)` | `{ before, after, saving, ships:[{ id, label, from, to, was, will }] }`: karar vermeden sonuç |
-| `bestBerth(w, ship)` | en çok kurtaran sıra (aynı biçim) ya da null |
-| `whyRows(money, fmt)` | kitin `<Why rows>` girdisi |
+| `bestBerth(w, ship)` | en çok kurtaran sıra (aynı biçim) ya da null. İkisi de `state/berth.js`te, React yok: sohbet asistanı da kullanır |
 | `draftFor(ship, kind?)` (drafts.js) | `{ kind, topic, to, firm, mail, subject, lines }`; kind: agent document despatch owner broker |
 | `w.whatIf({ eta, berth, vessel, laycan })` | değiştirilmiş kararlarla bütün gemiler (0,1 ms) |
 
@@ -93,11 +93,11 @@ Her biri **geri alma işlevi** döndürür: `toast("Berth line changed", { undo 
 `nudge(ship, draft)` · `acceptEta(ship)` · `moveBerth(port, ids, ship)` · `markHandled(ship)` · `nameVessel(ship, offer)` · `extendLaycan(ship, days)` · `revert(key)` (kayıttan, yenilemeden sonra da; aynı yerde yenisi varsa null) · `decisionsOf(w.log, id)` → `[{ key, at, label, … }]`. `log.at` ve `nudged.at`, `handled` gerçek `Date.now()` değeridir; `fmtTime(wall(new Date(at)))` ile yaz.
 
 Görünüm (`state/view.js`): `view.use()` → `{ weeks:14|6, group:"vessel"|"port", risk }` kalıcı; `moment.use()` → `{ at:ms|null, hover:id|null }` geçici. Değiştir: `view.set({…})`, `moment.set({…})`. Çizim `at ?? now` anını gösterir.
-Sohbet: `askTyro(soru, bağlam)` (`state/ask.jsx`). Tur: `TOUR` (`state/tour.jsx`).
+Sohbet: `askTyro(soru, bağlam)` (`state/ask.jsx`); merceği kapatıp öyle çağır, sohbet aynı kenarda açılır. Gemi adı geçen soruya `fixtures/demoAssistant.js` › `shipAnswers` o geminin durumu, parası ve önerisiyle cevap verir. Tur: `TOUR` (`state/tour.jsx`), doktaki soru işaretinden ya da içgörü kalmayınca küreden açılır. Excel: `lens/save.js`, "Why?" kutusundaki indirme düğmesi.
 
 ## Işık hedefleri
 
-`watch-hero`, `watch-stage`, `watch-dock` (Home) · `watch-days` (strip) · **`ship:<id>`** (watch; içgörüler bunu aydınlatır: tuvalde `lightTarget("ship:DZ-1219", getRect)`, öğede `data-light`) · `lens-facts` (lens).
+`watch-hero`, `watch-stage` (Home) · `watch-days` (strip) · **`ship:<id>`** (watch; içgörüler bunu aydınlatır: tuvalde `lightTarget("ship:DZ-1219", getRect)`, öğede `data-light`) · `lens-facts` (lens).
 İçgörü: `{ id, ship, at, text (≤12 sözcük), action:{ label, done, run } }`. Altısı hesaplanıyor: berth, drift, laycan, eta, vessel, despatch. Kararı verilen kendiliğinden düşer.
 
 ## Hesabın tanımı

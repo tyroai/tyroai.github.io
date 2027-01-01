@@ -5,6 +5,7 @@ import { fleetSummary } from "@/nonagro/vessels/fleet"
 import { rank } from "@/nonagro/vessels/model"
 import { buildShips } from "./core.js"
 import { rankNeeds } from "./needs.js"
+export { berthPreview, bestBerth } from "./berth.js"
 import { decisions } from "./decisions.js"
 import { changesOf, upcoming } from "./feed.js"
 import { view } from "./view.js"
@@ -31,13 +32,6 @@ export function totals(ships) {
     tons: add(live, (s) => s.tons),
   }
 }
-/** Neden bu rakam: kitin <Why rows> biçimi */
-export function whyRows(t, fmt) {
-  return [
-    ...t.ships.map((s, i) => ({ op: i ? "+" : "", label: s.label, v: s.risk.total, text: fmt(s.risk.total), tone: s.clock.over ? "var(--ty-bad)" : "var(--ty-warn)" })),
-    { label: "At risk", v: t.total, text: fmt(t.total), total: true },
-  ]
-}
 
 const Ctx = createContext(null)
 /** Bütün bileşenler: const { ships, byId, needs, money, … } = useWatch() */
@@ -59,7 +53,7 @@ export function useWatchSource() {
     return {
       state: ops.noScope ? "locked" : ops.exposureState === "error" ? "error" : ops.isEmpty ? "empty" : !ships.length ? (ops.voyages.length ? "empty" : "loading") : "ready",
       retry: ops.refreshExposure, now, today, span: { from: today - (v.weeks === 6 ? 14 : 42) * DAY, to: today + (v.weeks === 6 ? 28 : 56) * DAY },
-      ships, byId: Object.fromEntries(ships.flatMap((s) => [[s.id, s], ...s.nos.map((n) => [n, s])])), needs: rankNeeds(ships), money: totals(ships), changes: changesOf(ships, now), log: d.log, fleet,
+      ships, byId: Object.fromEntries(ships.flatMap((s) => [[s.id, s], ...s.nos.map((n) => [n, s])])), needs: rankNeeds(ships), money: totals(ships), changes: changesOf(ships, now), log: d.log, fleet, berths: d.berth,
       /** Karar denemesi: aynı seferler, değiştirilmiş kararlarla */
       whatIf: (patch) => buildShips(legs, { ...d, ...patch }, now),
     }
@@ -75,20 +69,5 @@ export function rowsOf(w, v) {
   return [...ports].map(([port, ships]) => ({ key: port, label: port, ships: ships.sort((a, b) => a.berthAt - b.berthAt) })).sort((a, b) => b.ships.length - a.ships.length || a.label.localeCompare(b.label))
 }
 
-/** Rıhtım sırası değişirse ne olur: { ids, before, after, saving, ships: [{ id, label, from, to, was, will }] } */
-export function berthPreview(w, port, ids) {
-  const pick = (list) => list.filter((s) => s.to === port && s.stage === "wait")
-  const a = pick(w.ships), b = pick(w.whatIf({ berth: { ...decisions.get().berth, [port]: ids } }))
-  const cost = (l) => add(l, (s) => s.risk.total)
-  return { port, ids, before: cost(a), after: cost(b), saving: cost(a) - cost(b), ships: a.map((s) => { const n = b.find((x) => x.id === s.id); return { id: s.id, label: s.label, from: s.berthAt, to: n.berthAt, was: s.risk.total, will: n.risk.total } }) }
-}
-/** Geminin rıhtımda öne alınması en çok neyi kurtarır? En iyi sıra ya da null */
-export function bestBerth(w, ship) {
-  if (!ship.line || ship.line.of < 2) return null
-  const rest = ship.line.ids.filter((x) => x !== ship.id)
-  const tries = rest.map((_, i) => [...rest.slice(0, i), ship.id, ...rest.slice(i)]).filter((x) => x.join() !== ship.line.ids.join()).map((ids) => berthPreview(w, ship.to, ids))
-  const best = tries.sort((a, b) => b.saving - a.saving)[0]
-  return best?.saving > 0 ? best : null
-}
 /** Önümüzdeki günler (şerit) */
 export const daysAhead = (w, days = 10) => upcoming(w.ships, w.now, days)
