@@ -75,6 +75,10 @@ export function Switch({ on, onChange, label, tip }) {
 export function Pop({ anchor, open, onClose, children, side = "bottom", align = "start", pad, width, role = "dialog", label }) {
   const box = useRef(null)
   const [at, set] = useState({ left: -9999, top: 0 })
+  // Kapanınca odak açan düğmeye döner (içerideki alan kendiliğinden odak alsa da): açılmadan önceki odak çizimde tutulur
+  const opener = useRef(null)
+  if (open) opener.current ??= document.activeElement
+  else opener.current = null
   useOutside([box, anchor?.current !== undefined ? anchor : { current: null }], onClose, open)
   useLayoutEffect(() => {
     if (!open || !box.current) return undefined
@@ -98,7 +102,7 @@ export function Pop({ anchor, open, onClose, children, side = "bottom", align = 
   }, [open, anchor, side, align])
   useEffect(() => {
     if (!open) return undefined
-    const back = document.activeElement
+    const back = opener.current
     const f = (e) => { if (e.key === "Escape") { e.stopPropagation(); onClose() } }
     document.addEventListener("keydown", f, true)
     return () => { document.removeEventListener("keydown", f, true); if (box.current?.contains(document.activeElement) || document.activeElement === document.body) back?.focus?.({ preventScroll: true }) }

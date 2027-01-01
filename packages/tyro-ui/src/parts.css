@@ -144,7 +144,10 @@ body:has(.ty-dock) .ty-toasts { bottom: 4.75rem; }
 @media (max-width: 760px) {
   .ty-toasts { bottom: calc(5.25rem + env(safe-area-inset-bottom)); }
   body:has(.ty-dock) .ty-toasts { bottom: calc(8.25rem + env(safe-area-inset-bottom)); }
+  .ty-toasts > .ty-toast:not(:last-child) { display: none; }
 }
+/* TYRO notu açıkken bildirim yukarıda durur, notu ve ışığı örtmez */
+body:has(.ty-lit-note) .ty-toasts { bottom: auto; top: max(4.125rem, env(safe-area-inset-top)); }
 
 /* ── Sahne ── */
 .ty-stage { position: relative; min-width: 0; min-height: var(--stage-h, 58vh); isolation: isolate; }
