@@ -49,17 +49,17 @@ function Months({ sift, only }) {
     { key: "rev", title: "Toplam", right: true, width: "15%", render: (r) => <b>{money(r.rev)}</b> }, { key: "up", title: "Geçen yıla göre", right: true, width: "18%", render: (r) => (r.m === NOW ? <State t="yeni">Sürüyor</State> : r.up == null ? <span className="ty-3">–</span> : <Up v={r.up} />) },
   ]
   return (
-    <div className="fr-iki" style={{ "--yan": "22.5rem" }}>
-      <div className="fr-yig" style={{ "--r": "minmax(0, 1.05fr) minmax(0, 1fr)" }}>
+    <div className="fw-iki" style={{ "--yan": "22.5rem" }}>
+      <div className="fw-yig" style={{ "--r": "minmax(0, 1.05fr) minmax(0, 1fr)" }}>
         <Card name="Aylık tahsilat" light="tahsilat-ay" side={<Key items={[["Yenileme", "kutu", "var(--fr-renew)"], ["İlk satış", "kutu", "var(--fr-first)"], ["Geçen yıl", "centik", "var(--fv-past)"]]} />}><Columns months={fl.slice(NOW - 17).map((f, i) => ({ m: NOW - 17 + i, parts: [f.renew, f.first], was: NOW - 17 + i >= 12 ? fl[NOW - 29 + i].renew + fl[NOW - 29 + i].first : null }))} tones={["var(--fr-renew)", "var(--fr-first)"]} on={at} onPick={pick} half card={monthCard()} label="Aylık tahsilat" /></Card>
         <Card><Table dense label="Aylar" min={42} rows={list} columns={columns} picked={monthKey(at)} onPick={(r) => pick(r.m)} /></Card>
       </div>
       <Card light="ay-kart" name={long(at)} side={<Button size="sm" onClick={() => go("tahsilat", { gorunum: "liste", ay: monthKey(at), bayi: sift.bayi, urun: sift.urun })}>Ödemeleri aç</Button>}>
         <div className="ag-uc th-uc"><div><label>Toplam</label><strong>{money(x.rev)}</strong></div><div><label>Geçen yıla göre</label><strong>{was && at < NOW ? <Up v={x.rev / was - 1} /> : at === NOW ? <small>ay sürüyor</small> : "–"}</strong></div><div><label>Ödeme</label><strong>{num(rows.length)}</strong></div></div>
-        <div className="fr-govde">
-          <h4 className="ag-h">Ürüne göre</h4><ul className="fr-sira" style={{ "--k": "minmax(0,1fr) minmax(3rem,38%) 4.25rem" }}>{prods.map((r) => <li key={r.k}><button type="button" onClick={() => go(`urunler/${PACKAGES[r.k].id}`)}><Prod i={r.k} s={26} sub={null} /><Fill v={r.v / top(prods)} tone={PACKAGES[r.k].tone} /><em>{money(r.v)}</em></button></li>)}</ul>
-          {!sift.bayi && <><h4 className="ag-h">En çok tahsilat yapan bayiler</h4><ul className="fr-sira" style={{ "--k": "minmax(0,1fr) minmax(3rem,38%) 4.25rem" }}>{shops.map((r) => <li key={r.k}><button type="button" onClick={() => go(`bayiler/${r.r.dealer}`)}><span>{r.k}</span><Fill v={r.v / top(shops)} /><em>{money(r.v)}</em></button></li>)}</ul></>}
-          <h4 className="ag-h">Ödeme yolu</h4><ul className="fr-sira" style={{ "--k": "minmax(0,1fr) minmax(3rem,38%) 4.25rem" }}>{ways.map((r) => <li key={r.k}><div><span>{r.k}</span><Fill v={r.v / total} tone="var(--ty-ink-3)" /><em>{pct(r.v / total)}</em></div></li>)}</ul>
+        <div className="fw-govde">
+          <h4 className="ag-h">Ürüne göre</h4><ul className="fw-sira" style={{ "--k": "minmax(0,1fr) minmax(3rem,38%) 4.25rem" }}>{prods.map((r) => <li key={r.k}><button type="button" onClick={() => go(`urunler/${PACKAGES[r.k].id}`)}><Prod i={r.k} s={26} sub={null} /><Fill v={r.v / top(prods)} tone={PACKAGES[r.k].tone} /><em>{money(r.v)}</em></button></li>)}</ul>
+          {!sift.bayi && <><h4 className="ag-h">En çok tahsilat yapan bayiler</h4><ul className="fw-sira" style={{ "--k": "minmax(0,1fr) minmax(3rem,38%) 4.25rem" }}>{shops.map((r) => <li key={r.k}><button type="button" onClick={() => go(`bayiler/${r.r.dealer}`)}><span>{r.k}</span><Fill v={r.v / top(shops)} /><em>{money(r.v)}</em></button></li>)}</ul></>}
+          <h4 className="ag-h">Ödeme yolu</h4><ul className="fw-sira" style={{ "--k": "minmax(0,1fr) minmax(3rem,38%) 4.25rem" }}>{ways.map((r) => <li key={r.k}><div><span>{r.k}</span><Fill v={r.v / total} tone="var(--ty-ink-3)" /><em>{pct(r.v / total)}</em></div></li>)}</ul>
         </div>
       </Card>
     </div>
@@ -74,8 +74,8 @@ function Days({ only, query, sift }) {
   const names = useMemo(() => { const out = []; let was = -1; for (let k = 0; k < weeks; k++) { const d = dateOf(first + k * 7); if (d.getMonth() !== was) { out.push([k, month(d)]); was = d.getMonth() } } return out.filter((x, i) => !out[i + 1] || out[i + 1][0] - x[0] > 1) }, [first])
   const ids = useSel(payments, useMemo(() => ({ day: on, dealer: sift.bayi, pkg: sift.urun }), [on, sift.bayi, sift.urun])), rows = useMemo(() => ids.map(payRow), [ids]), x = map.get(on) ?? { v: 0, n: 0 }, week = useMemo(() => { const t = Array.from({ length: 7 }, () => ({ v: 0, n: new Set() })); for (const d of cells) { const i = (dateOf(d).getDay() + 6) % 7; t[i].v += map.get(d)?.v ?? 0; t[i].n.add(d) } return t.map((y, i) => ({ i, v: y.v / Math.max(1, y.n.size) })) }, [cells, map]), high = Math.max(...week.map((y) => y.v), 1), best = useMemo(() => [...map].sort((a, b) => b[1].v - a[1].v).slice(0, 8), [map])
   return (
-    <div className="fr-iki" style={{ "--yan": "22.5rem" }}>
-      <div className="fr-yig" style={{ "--r": "auto minmax(0, 1fr)" }}>
+    <div className="fw-iki" style={{ "--yan": "22.5rem" }}>
+      <div className="fw-yig" style={{ "--r": "auto minmax(0, 1fr)" }}>
         <Card name="Son bir yıl, gün gün" light="tahsilat-gun" side={<span className="th-lej">az{[1, 2, 3, 4, 5].map((i) => <i key={i} style={{ background: `var(--fr-m${i})` }} />)}çok</span>}>
           <div ref={box} className="th-gunler" style={{ height: T + s * 7 || 110 }} onMouseLeave={() => setHot(null)}>{s > 0 && <svg width={L + weeks * s} height={T + s * 7} role="group" aria-label="Günlük tahsilat">
             {names.map(([k, t]) => <text key={k} x={L + k * s} y={12} className="fv-eks">{t}</text>)}{[0, 2, 4, 6].map((i) => <text key={i} x={0} y={T + i * s + s * 0.7} className="fv-eks">{weekday(dateOf(first + i))}</text>)}
@@ -83,13 +83,13 @@ function Days({ only, query, sift }) {
           </svg>}</div>
         </Card>
         <div className="th-alt">
-          <Card name="Haftanın günleri" side={<span className="ty-3 ty-s">günlük ortalama</span>}><div className="fr-govde"><ul className="fr-sira" style={{ "--k": "5.5rem minmax(0,1fr) 4.5rem" }}>{week.map((y) => <li key={y.i}><div><span>{weekday(dateOf(first + y.i), true)}</span><Fill v={y.v / high} tone={y.v === high ? "var(--fv-cast)" : undefined} /><em>{money(y.v)}</em></div></li>)}</ul></div></Card>
-          <Card name="En güçlü günler"><div className="fr-govde"><ul className="fr-sira" style={{ "--k": "minmax(0,1fr) auto auto" }}>{best.map(([d, y], i) => <li key={d}><button type="button" aria-pressed={d === on} onClick={() => setQuery({ gun: d })}><span><i className="fr-no">{i + 1}</i> {dayLong(dateOf(d))}</span><small className="ty-3">{num(y.n)} ödeme</small><em>{money(y.v)}</em></button></li>)}</ul></div></Card>
+          <Card name="Haftanın günleri" side={<span className="ty-3 ty-s">günlük ortalama</span>}><div className="fw-govde"><ul className="fw-sira" style={{ "--k": "5.5rem minmax(0,1fr) 4.5rem" }}>{week.map((y) => <li key={y.i}><div><span>{weekday(dateOf(first + y.i), true)}</span><Fill v={y.v / high} tone={y.v === high ? "var(--fv-cast)" : undefined} /><em>{money(y.v)}</em></div></li>)}</ul></div></Card>
+          <Card name="En güçlü günler"><div className="fw-govde"><ul className="fw-sira" style={{ "--k": "minmax(0,1fr) auto auto" }}>{best.map(([d, y], i) => <li key={d}><button type="button" aria-pressed={d === on} onClick={() => setQuery({ gun: d })}><span><i className="fw-no">{i + 1}</i> {dayLong(dateOf(d))}</span><small className="ty-3">{num(y.n)} ödeme</small><em>{money(y.v)}</em></button></li>)}</ul></div></Card>
         </div>
       </div>
       <Card light="gun-kart" name={on === 0 ? "Bugün" : dayLong(dateOf(on))} side={<More onClick={() => go("tahsilat", { gorunum: "liste", gun: on, bayi: sift.bayi, urun: sift.urun })}>Listede aç</More>}>
         <div className="ag-uc th-uc"><div><label>Tahsilat</label><strong>{money(x.v)}</strong></div><div><label>Ödeme</label><strong>{num(x.n)}</strong></div><div><label>{weekday(dateOf(on), true)} ortalaması</label><strong>{money(week[(dateOf(on).getDay() + 6) % 7].v)}</strong></div></div>
-        <div className="fr-govde">{rows.length ? <ul className="fr-sira" style={{ "--k": "minmax(0,1fr) auto" }}>{rows.slice(0, 60).map((r) => <li key={r.no}><button type="button" onClick={() => setQuery({ sec: r.no })}><Cust c={{ id: r.cust, name: r.biz, big: / Grubu$/.test(r.biz) }} s={30} sub={`${r.pkgName}, ${r.dealerName}`} /><em>{moneyFull(r.net)}<small>{r.kind}</small></em></button></li>)}</ul> : <p className="fr-bos">Bu gün ödeme yok</p>}</div>
+        <div className="fw-govde">{rows.length ? <ul className="fw-sira" style={{ "--k": "minmax(0,1fr) auto" }}>{rows.slice(0, 60).map((r) => <li key={r.no}><button type="button" onClick={() => setQuery({ sec: r.no })}><Cust c={{ id: r.cust, name: r.biz, big: / Grubu$/.test(r.biz) }} s={30} sub={`${r.pkgName}, ${r.dealerName}`} /><em>{moneyFull(r.net)}<small>{r.kind}</small></em></button></li>)}</ul> : <p className="fw-bos">Bu gün ödeme yok</p>}</div>
       </Card>
     </div>
   )
@@ -103,10 +103,10 @@ function Slip({ no }) {
     <Lens open id={no} width="26rem" onClose={() => setQuery({ sec: null })} title={p.biz} sub={`${p.dealerName}, ${p.city}`} mark={<Tile i={p.pkgNo} s={40} />} label={`${p.biz} ödemesi`} actions={<Button size="sm" kind="ghost" onClick={() => go(`musteriler/${p.cust}`)}>Müşteri</Button>}
       foot={<><Button kind="ink" icon={Download04Icon} onClick={() => slipPng(p)}>Fişi indir</Button><span className="ty-gap" /><Button kind="ghost" icon={PrinterIcon} tip="Yazdır" aria-label="Yazdır" onClick={() => setPrint(true)} /></>}>
       <div className="th-fis" data-iade={p.state === "iade" || undefined}>
-        <div className="fr-satir"><span>{p.code}</span><span>{dayLong(p.date)}</span></div><strong>{moneyFull(p.gross)}</strong><div className="fr-pulluk"><State t={{ odendi: "iyi", isleniyor: "yeni", iade: "kotu" }[p.state]}>{PAY_STATES[p.state].label}</State><State t={BILLS[p.bill].tone}>Fatura {BILLS[p.bill].label.toLocaleLowerCase("tr")}</State></div>
-        <dl className="fr-dl"><dt>{p.pkgName}, {p.plan.toLocaleLowerCase("tr")}</dt><dd>{moneyFull(p.net)}</dd><dt>KDV</dt><dd>{moneyFull(p.vat)}</dd><dt>İşlem</dt><dd>{p.kind}</dd><dt>Ödeme yolu</dt><dd>{p.way}</dd><dt>Belge no</dt><dd>{p.doc}</dd>{p.refund && <><dt>İade</dt><dd>{dayLong(p.refund)}</dd></>}</dl>
+        <div className="fw-satir"><span>{p.code}</span><span>{dayLong(p.date)}</span></div><strong>{moneyFull(p.gross)}</strong><div className="fr-pulluk"><State t={{ odendi: "iyi", isleniyor: "yeni", iade: "kotu" }[p.state]}>{PAY_STATES[p.state].label}</State><State t={BILLS[p.bill].tone}>Fatura {BILLS[p.bill].label.toLocaleLowerCase("tr")}</State></div>
+        <dl className="fw-dl"><dt>{p.pkgName}, {p.plan.toLocaleLowerCase("tr")}</dt><dd>{moneyFull(p.net)}</dd><dt>KDV</dt><dd>{moneyFull(p.vat)}</dd><dt>İşlem</dt><dd>{p.kind}</dd><dt>Ödeme yolu</dt><dd>{p.way}</dd><dt>Belge no</dt><dd>{p.doc}</dd>{p.refund && <><dt>İade</dt><dd>{dayLong(p.refund)}</dd></>}</dl>
       </div>
-      {past.length > 1 && <><h4 className="ag-h th-h">Bu aboneliğin {num(past.length)} ödemesi</h4><ul className="fr-sira th-gecmis" style={{ "--k": "4rem minmax(0,1fr) auto" }}>{past.map((x) => <li key={x.no}><button type="button" aria-pressed={x.no === no} onClick={() => setQuery({ sec: x.no })}><span>{day(x.date)}</span><small className="ty-3">{x.date.getFullYear()}, {x.kind.toLocaleLowerCase("tr")}</small><em>{moneyFull(x.gross)}</em></button></li>)}</ul></>}
+      {past.length > 1 && <><h4 className="ag-h th-h">Bu aboneliğin {num(past.length)} ödemesi</h4><ul className="fw-sira th-gecmis" style={{ "--k": "4rem minmax(0,1fr) auto" }}>{past.map((x) => <li key={x.no}><button type="button" aria-pressed={x.no === no} onClick={() => setQuery({ sec: x.no })}><span>{day(x.date)}</span><small className="ty-3">{x.date.getFullYear()}, {x.kind.toLocaleLowerCase("tr")}</small><em>{moneyFull(x.gross)}</em></button></li>)}</ul></>}
       {print && <PrintSlip p={p} onDone={() => setPrint(false)} />}
     </Lens>
   )

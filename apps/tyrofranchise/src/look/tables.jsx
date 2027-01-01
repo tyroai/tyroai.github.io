@@ -20,7 +20,7 @@ export const customerColumns = ({ dealer = true, tight } = {}) => [
 export const payColumns = ({ dealer = true, cust = true } = {}) => [
   { key: "date", title: "Tarih", width: "9%", get: (r) => r.day, render: (r) => <span data-tip={rel(r.date)}>{day(r.date)}</span> },
   ...(cust ? [{ key: "biz", title: "Müşteri", width: "21%", render: (r) => <Cust c={{ id: r.cust, name: r.biz, big: / Grubu$/.test(r.biz) }} s={28} sub={dealer ? r.dealerName : r.city} /> }] : []),
-  { key: "pkgName", title: "Ürün", width: "12%", render: (r) => <span className="fr-kim"><Tile i={r.pkgNo} s={24} /><span>{r.pkgName}</span></span> },
+  { key: "pkgName", title: "Ürün", width: "12%", render: (r) => <span className="fw-kim"><Tile i={r.pkgNo} s={24} /><span>{r.pkgName}</span></span> },
   { key: "kind", title: "İşlem", width: "9%", render: (r) => <span className="fr-islem" data-k={r.kind}>{r.kind}</span> },
   { key: "plan", title: "Dönem", width: "7%" },
   { key: "gross", title: "Tutar", right: true, width: "10%", tip: "KDV dahil", render: (r) => <b data-tip={`KDV ${moneyFull(r.vat)}`}>{moneyFull(r.gross)}</b> },

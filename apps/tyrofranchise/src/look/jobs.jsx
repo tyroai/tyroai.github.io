@@ -27,4 +27,4 @@ export function jobsNow() {
   return out
 }
 export const KINDS_OF = [{ id: "para", label: "Para" }, { id: "yenileme", label: "Yenileme" }, { id: "bayi", label: "Bayi" }, { id: "buyume", label: "Büyüme" }]
-export const Jobs = ({ list, n = 99, big }) => list.length ? <ul className="fv-jobs" data-big={big || undefined}>{list.slice(0, n).map((j) => <li key={j.id} data-light={`is-${j.id}`}><button type="button" className="fv-job-go" onClick={j.open}>{j.mark}<span><b>{j.name}</b><small>{j.text}</small></span></button><em data-t={j.tone}>{j.value}</em><Button size="sm" onClick={j.run}>{j.label}</Button></li>)}</ul> : <p className="fr-bos">Bugün bakılacak iş kalmadı</p>
+export { Jobs } from "@tyro/ui/work.jsx"

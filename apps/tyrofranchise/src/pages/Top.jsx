@@ -46,10 +46,10 @@ function Podium({ rows, by, m, places, before }) {
       <span className="en-taban"><i>{n}</i><b>{r.name}</b><small>{d ? <Stars tier={d.tier} /> : null}{r.sub}</small><strong>{m.f(m.v(r))}</strong><span>{m.was ? <><Up v={m.was(r) ? m.v(r) / m.was(r) - 1 : null} /><Step now={places.get(r.id)} was={before.get(r.id)} /></> : <small>{num(r.live)} abonelik</small>}</span></span>
     </button>) }
   return (
-    <div className="fr-iki" style={{ "--yan": "minmax(22rem, 38%)" }}>
+    <div className="fw-iki" style={{ "--yan": "minmax(22rem, 38%)" }}>
       <div className="en-kursu" data-light="kursu">{b && <Box r={b} n={2} />}{a && <Box r={a} n={1} />}{c && <Box r={c} n={3} />}</div>
       <Card name={rest.length ? `4 ile ${3 + rest.length} arası` : "Sıralama"} light="sirala" side={rows.length > 15 && <button type="button" className="fv-more" onClick={() => setQuery({ gorunum: "tablo" })}>{num(rows.length)} kayıt</button>}>
-        <div className="fr-govde"><ul className="fr-sira" style={{ "--k": "1.25rem auto minmax(0,1fr) 5rem" }}>{rest.map((r) => <li key={r.id}><button type="button" onClick={() => openRow(by, r)}><span className="fr-no">{places.get(r.id)}</span><Mark by={by} r={r} s={34} /><span className="fr-adc"><b>{r.name}</b><Fill v={Math.abs(m.v(r)) / top} /></span><em>{m.f(m.v(r))}<small>{m.was ? <Up v={m.was(r) ? m.v(r) / m.was(r) - 1 : null} d={0} /> : r.sub}</small></em></button></li>)}</ul></div>
+        <div className="fw-govde"><ul className="fw-sira" style={{ "--k": "1.25rem auto minmax(0,1fr) 5rem" }}>{rest.map((r) => <li key={r.id}><button type="button" onClick={() => openRow(by, r)}><span className="fw-no">{places.get(r.id)}</span><Mark by={by} r={r} s={34} /><span className="fw-adc"><b>{r.name}</b><Fill v={Math.abs(m.v(r)) / top} /></span><em>{m.f(m.v(r))}<small>{m.was ? <Up v={m.was(r) ? m.v(r) / m.was(r) - 1 : null} d={0} /> : r.sub}</small></em></button></li>)}</ul></div>
       </Card>
     </div>
   )
@@ -58,7 +58,7 @@ function List({ rows, by, m, places, before, sift }) {
   const top = Math.max(...rows.map((r) => r.rev), 1)
   const columns = [
     { key: "no", title: "Sıra", width: "8%", get: (r) => places.get(r.id), render: (r) => <span className="en-sira"><b>{places.get(r.id)}</b>{m.was && <Step now={places.get(r.id)} was={before.get(r.id)} />}</span> },
-    { key: "name", title: subject(by).label, width: "25%", render: (r) => <span className="fr-kim"><Mark by={by} r={r} s={32} /><span><b>{r.name}</b>{r.sub && <small>{r.sub}</small>}</span></span> },
+    { key: "name", title: subject(by).label, width: "25%", render: (r) => <span className="fw-kim"><Mark by={by} r={r} s={32} /><span><b>{r.name}</b>{r.sub && <small>{r.sub}</small>}</span></span> },
     { key: "rev", title: "Tahsilat", right: true, width: "19%", render: (r) => <span className="en-para"><Fill v={r.rev / top} /><b>{money(r.rev)}</b></span>, total: (xs) => money(xs.reduce((s, r) => s + r.rev, 0)) },
     { key: "revGrowth", title: "Önceki döneme", right: true, width: "11%", render: (r) => <Up v={r.revGrowth} /> },
     { key: "live", title: "Abonelik", right: true, width: "9%", render: (r) => num(r.live), total: (xs) => num(xs.reduce((s, r) => s + r.live, 0)) },
@@ -71,6 +71,6 @@ function List({ rows, by, m, places, before, sift }) {
 }
 function Moves({ rows, by, m, all, sift }) {
   const q = m.was ? m : MEASURES[1], ok = finder(sift.q), list = all.filter((r) => ok(r.name, r.sub) && q.was(r) > 0 && q.v(r) !== q.was(r)).map((r) => ({ ...r, diff: q.v(r) - q.was(r), k2: q.v(r) / q.was(r) - 1 })).sort((a, b) => b.diff - a.diff), ups = list.filter((r) => r.diff > 0).slice(0, 12), downs = list.filter((r) => r.diff < 0).reverse().slice(0, 12), peak = Math.max(1, ...[...ups, ...downs].map((r) => Math.abs(r.diff)))
-  const Side = ({ xs, up }) => <div className="fr-govde"><ul className="fr-sira" style={{ "--k": "auto minmax(0,1fr) minmax(3rem,30%) 5.25rem" }}>{xs.map((r) => <li key={r.id}><button type="button" onClick={() => openRow(by, r)}><Mark by={by} r={r} s={34} /><span className="fr-adc"><b>{r.name}</b><small className="ty-3">{q.f(q.was(r))} → {q.f(q.v(r))}</small></span><Fill v={Math.abs(r.diff) / peak} tone={up ? "var(--fv-pos)" : "var(--fv-neg)"} /><em>{signed(q.f)(r.diff)}<small><Up v={r.k2} d={0} /></small></em></button></li>)}</ul>{!xs.length && <p className="fr-bos">{up ? "Yükselen yok" : "Düşen yok"}</p>}</div>
-  return <div className="fr-iki" style={{ "--yan": "minmax(0,1fr)" }}><Card name={`En çok yükselen, ${q.label.toLocaleLowerCase("tr")}`} light="yukselen"><Side xs={ups} up /></Card><Card name="En çok düşen" light="dusen"><Side xs={downs} /></Card></div>
+  const Side = ({ xs, up }) => <div className="fw-govde"><ul className="fw-sira" style={{ "--k": "auto minmax(0,1fr) minmax(3rem,30%) 5.25rem" }}>{xs.map((r) => <li key={r.id}><button type="button" onClick={() => openRow(by, r)}><Mark by={by} r={r} s={34} /><span className="fw-adc"><b>{r.name}</b><small className="ty-3">{q.f(q.was(r))} → {q.f(q.v(r))}</small></span><Fill v={Math.abs(r.diff) / peak} tone={up ? "var(--fv-pos)" : "var(--fv-neg)"} /><em>{signed(q.f)(r.diff)}<small><Up v={r.k2} d={0} /></small></em></button></li>)}</ul>{!xs.length && <p className="fw-bos">{up ? "Yükselen yok" : "Düşen yok"}</p>}</div>
+  return <div className="fw-iki" style={{ "--yan": "minmax(0,1fr)" }}><Card name={`En çok yükselen, ${q.label.toLocaleLowerCase("tr")}`} light="yukselen"><Side xs={ups} up /></Card><Card name="En çok düşen" light="dusen"><Side xs={downs} /></Card></div>
 }

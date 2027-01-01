@@ -49,7 +49,7 @@ function Calendar({ rows, done, query }) {
   const by = useMemo(() => { const m = new Map(DAYS.map((d) => [d, { d, open: 0, lost: 0, paid: 0, risk: 0, items: [], kept: [] }])); for (const r of rows) { const x = m.get(r.due); if (x) { x.items.push(r); x[r.due < -GRACE ? "lost" : "open"] += r.amount; x.risk += danger(r) } } for (const k of done) { const x = m.get(k.due); if (x) { x.kept.push(k); x.paid += k.amount } } return m }, [rows, done])
   const top = Math.max(1, ...[...by.values()].map((x) => x.open + x.lost + x.paid)), on = query.gun != null && by.has(+query.gun) ? +query.gun : DAYS.find((d) => d >= 0 && by.get(d).items.length) ?? 0, x = by.get(on)
   return (
-    <div className="fr-iki" style={{ "--yan": "24rem" }}>
+    <div className="fw-iki" style={{ "--yan": "24rem" }}>
       <Card light="takvim" name={`${day(dateOf(START))} ile ${day(dateOf(START + DAYS.length - 1))} arası`} side={<Key items={[["Yenilendi", "kutu", "var(--fv-pos)"], ["Bekliyor", "kutu", "var(--fv-bar)"], ["Gecikti", "kutu", "var(--fv-warn)"], ["Kaçtı", "kutu", "var(--fv-rest)"]]} />}>
         <div className="yn-takvim" role="grid" aria-label="Yenileme takvimi" style={{ "--h": WEEKS }}>
           {[0, 1, 2, 3, 4, 5, 6].map((i) => <span key={i} className="yn-gunadi">{weekday(dateOf(START + i))}</span>)}
@@ -62,7 +62,7 @@ function Calendar({ rows, done, query }) {
       </Card>
       <Card light="gun" name={on === 0 ? "Bugün" : `${dayLong(dateOf(on))}, ${weekday(dateOf(on), true)}`} side={x.items.some((r) => !r.reminded && r.due >= -GRACE) && <Button size="sm" kind="ink" onClick={() => tell(x.items.filter((r) => !r.reminded && r.due >= -GRACE))}>Hepsine hatırlat</Button>}>
         <div className="ag-uc yn-uc"><div><label>Bekleyen</label><strong>{num(x.items.length)}</strong></div><div><label>Tutar</label><strong>{money(x.open + x.lost)}</strong></div><div><label>Riskte</label><strong>{money(x.risk)}</strong></div></div>
-        <div className="fr-govde">{x.items.length ? <ul className="yn-sira">{[...x.items].sort((a, b) => danger(b) - danger(a)).map((r) => <Row key={r.id} r={r} />)}</ul> : <p className="fr-bos">Bu günün bütün yenilemeleri tamam</p>}
+        <div className="fw-govde">{x.items.length ? <ul className="yn-sira">{[...x.items].sort((a, b) => danger(b) - danger(a)).map((r) => <Row key={r.id} r={r} />)}</ul> : <p className="fw-bos">Bu günün bütün yenilemeleri tamam</p>}
           {x.kept.length > 0 && <><h4 className="ag-h">Yenilendi, {num(x.kept.length)} abonelik, {money(x.paid)}</h4><ul className="yn-sira" data-tamam>{x.kept.slice(0, 20).map((k) => <li key={k.id}><Cust c={{ id: k.cust, name: k.biz }} s={28} sub={`${k.pkgName}, ${k.dealerName}`} link /><em>{moneyFull(k.amount)}</em></li>)}</ul></>}</div>
       </Card>
     </div>
@@ -77,7 +77,7 @@ function List({ list, sift, query }) {
   const columns = [
     pickColumn(picks, { name: (r) => r.biz }),
     { key: "biz", title: "Müşteri", width: "27%", render: (r) => <Cust c={{ id: r.cust, name: r.biz, big: r.big }} s={32} sub={r.dealerName} /> },
-    { key: "pkgName", title: "Ürün", width: "13%", render: (r) => <span className="fr-kim"><Tile i={r.pkgNo} s={26} /><span>{r.pkgName}<small>{r.plan}</small></span></span> },
+    { key: "pkgName", title: "Ürün", width: "13%", render: (r) => <span className="fw-kim"><Tile i={r.pkgNo} s={26} /><span>{r.pkgName}<small>{r.plan}</small></span></span> },
     { key: "due", title: "Vade", width: "12%", render: (r) => <span className="yn-vade" data-t={r.due < 0 ? "kotu" : r.due <= 7 ? "uyari" : undefined}><b>{dueText(r.due)}</b><small>{day(r.date)}</small></span> },
     { key: "amount", title: "Tutar", right: true, width: "10%", tip: "KDV hariç", render: (r) => <b>{moneyFull(r.amount)}</b>, total: (xs) => money(sumOf(xs)) },
     { key: "risk", title: "Kaçma riski", width: "13%", render: (r) => <Risk v={r.risk} tip={why(r)} /> },
@@ -103,8 +103,8 @@ function Board({ rows, done, lost }) {
   return <Lanes label="Yenileme panosu" lanes={lanes} can={(r, l) => !r.no && l.id !== "sirada" && !(l.id === "kacti" && r.due < -GRACE)} onDrop={drop} empty="Buraya sürükleyebilirsin" card={(r, l) => (
     <button type="button" onClick={() => (l.id === "tamam" ? go(`musteriler/${r.cust}`) : setQuery({ sec: r.id }))}>
       <Cust c={{ id: r.cust, name: r.biz, big: r.big }} s={30} sub={`${r.pkgName}, ${r.dealerName}`} />
-      <span className="fr-satir"><b>{moneyFull(r.amount)}</b>{l.id === "tamam" ? <State t="iyi">{r.paid === 0 ? "bugün" : `${-r.paid} gün önce`}</State> : l.id === "kacti" ? <span>{dueText(r.due)}</span> : <State t={r.due < 0 ? "kotu" : r.due <= 7 ? "uyari" : ""}>{dueText(r.due)}</State>}</span>
-      {(l.id === "sirada" || l.id === "soylendi") && <span className="fr-satir"><span>{r.why.filter((x) => x.v > 0).sort((a, b) => b.v - a.v)[0]?.label}</span><Risk v={r.risk} /></span>}
+      <span className="fw-satir"><b>{moneyFull(r.amount)}</b>{l.id === "tamam" ? <State t="iyi">{r.paid === 0 ? "bugün" : `${-r.paid} gün önce`}</State> : l.id === "kacti" ? <span>{dueText(r.due)}</span> : <State t={r.due < 0 ? "kotu" : r.due <= 7 ? "uyari" : ""}>{dueText(r.due)}</State>}</span>
+      {(l.id === "sirada" || l.id === "soylendi") && <span className="fw-satir"><span>{r.why.filter((x) => x.v > 0).sort((a, b) => b.v - a.v)[0]?.label}</span><Risk v={r.risk} /></span>}
     </button>)} />
 }
 
@@ -115,12 +115,12 @@ function Detail({ r }) {
   return (
     <Lens open id={r.id} title={r.biz} sub={`${r.pkgName}, ${r.plan.toLocaleLowerCase("tr")}, ${r.terms}. dönem`} mark={<Tile i={r.pkgNo} s={40} />} onClose={shut} width="26rem" actions={<Button size="sm" kind="ghost" onClick={() => go(`musteriler/${r.cust}`)}>Müşteri</Button>}
       foot={<><Button kind="ink" onClick={() => { close([r]); shut() }}>{lost ? "Geri kazanıldı" : "Yenilendi"}</Button>{!lost && <><Button onClick={() => tell([r])}>{r.reminded ? "Yeniden hatırlat" : "Hatırlat"}</Button><Button onClick={() => wait([r])}>7 gün ver</Button></>}<span className="ty-gap" />{!lost && <Button kind="ghost" onClick={() => { did(`${r.biz} kayıp sayıldı`, letGo(r)); shut() }}>Kaçtı</Button>}</>}>
-      <div className="fr-olcu" style={{ "--n": 3 }}><div><label>Tutar</label><strong>{moneyFull(r.amount)}</strong><p>KDV hariç</p></div><div><label>Vade</label><strong>{dueText(r.due)}</strong><p>{dayLong(r.date)}</p></div><div><label>Riskteki</label><strong>{money(danger(r))}</strong><p>%{Math.round(r.risk * 100)} olasılık</p></div></div>
+      <div className="fw-olcu" style={{ "--n": 3 }}><div><label>Tutar</label><strong>{moneyFull(r.amount)}</strong><p>KDV hariç</p></div><div><label>Vade</label><strong>{dueText(r.due)}</strong><p>{dayLong(r.date)}</p></div><div><label>Riskteki</label><strong>{money(danger(r))}</strong><p>%{Math.round(r.risk * 100)} olasılık</p></div></div>
       <h4 className="ag-h yn-bas">Neden kaçabilir?</h4>
       <ul className="yn-neden">{r.why.map((x) => <li key={x.label}><span>{x.label}</span><i data-iyi={x.v < 0 || undefined}><u style={{ width: `${(Math.abs(x.v) / top) * 100}%` }} /></i><b>{x.v < 0 ? "−" : "+"}%{Math.round(Math.abs(x.v) * 100)}</b></li>)}<li data-toplam><span>Kaçma olasılığı</span><span /><b>{w.rows[w.rows.length - 1].text}</b></li></ul>
       <h4 className="ag-h yn-bas">Kim ilgilensin?</h4>
       {TEAM.length > 0 && <div className="yn-kim"><Select label="Sorumlu" value={r.owner?.id ?? null} all={`${r.dealerName} bayisi`} options={TEAM.map((p) => ({ id: p.id, label: p.name }))} onChange={(v) => did(v ? "Sorumlu seçildi" : "Bayiye bırakıldı", assign(r, v ?? undefined))} /></div>}
-      <dl className="fr-dl yn-dl"><dt>Bayi</dt><dd><button type="button" className="fr-git" onClick={() => go(`bayiler/${r.dealer}`)}>{r.dealerName}</button></dd><dt>Sektör</dt><dd>{r.type}</dd><dt>Cihaz</dt><dd>{r.silent > 30 ? `${r.silent} gündür sessiz` : "çalışıyor"}</dd><dt>Hatırlatma</dt><dd>{r.reminded ? `${r.reminded} kez` : "yok"}</dd></dl>
+      <dl className="fw-dl yn-dl"><dt>Bayi</dt><dd><button type="button" className="fw-git" onClick={() => go(`bayiler/${r.dealer}`)}>{r.dealerName}</button></dd><dt>Sektör</dt><dd>{r.type}</dd><dt>Cihaz</dt><dd>{r.silent > 30 ? `${r.silent} gündür sessiz` : "çalışıyor"}</dd><dt>Hatırlatma</dt><dd>{r.reminded ? `${r.reminded} kez` : "yok"}</dd></dl>
     </Lens>
   )
 }

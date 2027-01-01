@@ -30,7 +30,7 @@ function List({ list, sift, query }) {
   const roomy = useRoomy(), on = roomy ? customer(query.sec) ?? list[0] : null, open = (c) => (roomy ? (query.sec === c.id ? go(`musteriler/${c.id}`) : setQuery({ sec: c.id })) : go(`musteriler/${c.id}`))
   if (!list.length) return <Card><None onClear={() => { sift.clear(); setQuery({ eksik: null }) }} /></Card>
   return (
-    <div className="fr-iki" style={{ "--yan": "21.5rem" }}>
+    <div className="fw-iki" style={{ "--yan": "21.5rem" }}>
       <Card light="liste"><Table label="Müşteriler" min={42} rows={list} columns={customerColumns({ tight: true })} sortBy={["arr", -1]} picked={on?.id} onPick={open} /></Card>
       {on && <Peek key={on.id} c={on} />}
     </div>
@@ -43,7 +43,7 @@ function Peek({ c }) {
     <Card light="yan-kart" className="mu-yan">
       <header className="mu-yan-bas"><Avatar name={c.name} s={52} big={c.big} /><div><h3>{c.name}</h3><p>{c.type}, {c.city}</p><CState s={c.state} /></div></header>
       <div className="ag-uc mu-uc"><div><label>Yıllık değer</label><Big>{money(c.arr)}</Big></div><div><label>12 ayda ödenen</label><Big>{money(c.paid12)}</Big></div><div><label>Sıradaki vade</label><Big>{dueText(c.due)}</Big></div></div>
-      <div className="fr-govde"><ul className="mu-abo">{(live.length ? live : subs).slice(0, 12).map((s) => <SubRow key={s.id} s={s} />)}</ul><InfoCard id={c.id} /></div>
+      <div className="fw-govde"><ul className="mu-abo">{(live.length ? live : subs).slice(0, 12).map((s) => <SubRow key={s.id} s={s} />)}</ul><InfoCard id={c.id} /></div>
       <footer className="mu-yan-is">{due.length > 0 && <Button onClick={() => toast(`${c.name}: hatırlatıldı`, { undo: remind(due.map((s) => s.id)) })}>Hatırlat</Button>}<Button kind="ink" onClick={() => go(`musteriler/${c.id}`)}>Müşteri sayfası</Button></footer>
     </Card>
   )
@@ -55,7 +55,7 @@ function Sectors({ list }) {
   const rows = useMemo(() => all.map((t) => { const xs = list.filter((c) => c.type === t.name); return { ...t, v: xs.reduce((s, c) => s + c.arr, 0), n: xs.length, risk: xs.reduce((s, c) => s + c.risk, 0), mix: PACKAGES.map((p) => xs.filter((c) => c.pkgs.includes(p.i)).length / Math.max(1, xs.length)) } }).filter((t) => t.v > 0).sort((a, b) => b.v - a.v), [all, list]), on = rows.find((r) => r.id === query.sec) ?? rows[0], top = Math.max(0.01, ...rows.flatMap((r) => r.mix))
   if (!on) return <Card><None /></Card>
   return (
-    <div className="fr-iki" style={{ "--yan": "23rem" }}>
+    <div className="fw-iki" style={{ "--yan": "23rem" }}>
       <Card name="Hangi sektör ne kullanıyor?" light="sektorler" side={<span className="ty-3 ty-s">müşterilerin yüzde kaçı, koyu olan çok</span>}>
         <div className="mu-izgara"><table><colgroup><col style={{ width: "15%" }} /><col style={{ width: "22%" }} />{PACKAGES.map((p) => <col key={p.id} />)}</colgroup>
           <thead><tr><th>Sektör</th><th>Yıllık değer</th>{PACKAGES.map((p) => <th key={p.id}><span><Tile i={p.i} s={28} />{p.name}</span></th>)}</tr></thead>
@@ -63,7 +63,7 @@ function Sectors({ list }) {
       </Card>
       <Card light="sektor-kart" name={on.name} side={<Button size="sm" onClick={() => go("musteriler", { gorunum: "liste", sektor: on.id })}>Müşterileri aç</Button>}>
         <div className="ag-uc mu-uc"><div><label>Yıllık değer</label><Big>{money(on.v)}</Big></div><div><label>Müşteri</label><Big>{num(on.n)}</Big></div><div><label>30 günde riskte</label><Big>{money(on.risk)}</Big></div></div>
-        <div className="fr-govde"><h4 className="ag-h">En değerli müşteriler</h4><ul className="fr-sira" style={{ "--k": "minmax(0,1fr) auto" }}>{list.filter((c) => c.type === on.name).slice(0, 12).map((c) => <li key={c.id}><button type="button" onClick={() => go(`musteriler/${c.id}`)}><Cust c={c} /><em>{money(c.arr)}<small>{num(c.live)} abonelik</small></em></button></li>)}</ul></div>
+        <div className="fw-govde"><h4 className="ag-h">En değerli müşteriler</h4><ul className="fw-sira" style={{ "--k": "minmax(0,1fr) auto" }}>{list.filter((c) => c.type === on.name).slice(0, 12).map((c) => <li key={c.id}><button type="button" onClick={() => go(`musteriler/${c.id}`)}><Cust c={c} /><em>{money(c.arr)}<small>{num(c.live)} abonelik</small></em></button></li>)}</ul></div>
       </Card>
     </div>
   )
@@ -81,7 +81,7 @@ function Devices({ sift, ok }) {
     { key: "dev", title: "Durum", width: "13%", get: (d) => DEVICE[d.dev].label, render: (d) => <State t={DEVICE[d.dev].tone}>{DEVICE[d.dev].label}</State> },
   ]
   return (
-    <div className="fr-yig">
+    <div className="fw-yig">
       <div className="mu-park" data-light="park"><div className="mu-say"><label>Çalışan cihaz</label><strong>{num(p.n)}</strong></div><Split name="Model" rows={MODELS.map((m, i) => [m, p.models[i]])} /><Split name="Bağlantı" rows={LINKS.map((m, i) => [m, p.links[i]])} /><button type="button" className="mu-say" aria-pressed={sift.durum === "sessiz"} onClick={() => sift.set({ durum: sift.durum === "sessiz" ? null : "sessiz" })} data-tip="30 günden uzun süredir veri göndermeyen"><label>Sessiz cihaz</label><strong data-t="uyari">{num(p.quiet)}</strong></button></div>
       <Card name={<Pills label="Cihazın durumu" value={sift.durum} onPick={(v) => sift.set({ durum: v })} items={Object.keys(DEVICE).map((k) => ({ id: k, label: DEVICE[k].label, tone: PILL[k], n: base.filter((d) => d.dev === k).length }))} />} side={<Export file="Cihazlar" rows={list} columns={[{ title: "Seri no", key: "serial", width: 18 }, { title: "Model", key: "model" }, { title: "Müşteri", key: "biz", width: 30 }, { title: "Bayi", key: "dealerName", width: 18 }, { title: "İl", key: "city" }, { title: "Bağlantı", key: "link" }, { title: "Kurulum", key: "startDate" }, { title: "Vade", key: "dueDate" }, { title: "Sessiz gün", key: "silent" }, { title: "Durum", get: (d) => DEVICE[d.dev].label, key: "dv", width: 16 }]} />}>
         {list.length ? <Table dense label="Cihazlar" min={60} rows={list} columns={columns} onPick={(d) => go(`musteriler/${d.cust}`, { sekme: "cihazlar" })} /> : <None onClear={sift.clear} />}

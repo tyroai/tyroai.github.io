@@ -84,3 +84,4 @@
   .fv-scroll .ty-ledger { min-width: 42rem; } .fv-scroll .ty-ledger :is(th, td):first-child { position: sticky; left: 0; z-index: 1; background: var(--ty-paper); } .fv-scroll .ty-ledger tbody tr[aria-selected="true"] td:first-child { background: var(--fv-wash); }
 }
 .fv-scroll[data-min] .ty-ledger { min-width: var(--en); } .fv-scroll[data-min] .ty-ledger table { table-layout: fixed; }
+.fv-jobs[data-big] li { padding-block: .6875rem; } .fv-jobs[data-big] b { font-size: .875rem; }

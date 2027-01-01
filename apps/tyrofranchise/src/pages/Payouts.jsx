@@ -82,8 +82,8 @@ function Steps({ list, m, own, to }) {
   const all = useSel(dealers), by = useMemo(() => new Map(all.map((d) => [d.id, d])), [all]), lanes = m === NOW ? [{ id: "birikiyor", step: -1, name: "Birikiyor", tone: HUE[0], note: money(sumOf(list)), items: list }] : STEPS.map((s, i) => { const items = list.filter((r) => r.step === i).sort((a, b) => needsEye(b) - needsEye(a) || b.net - a.net), ready = items.filter((r) => r.status === "onay" && !needsEye(r)); return { id: s.id, step: i, name: s.label, tone: HUE[i], items, note: items.length ? money(sumOf(items)) : "", mark: s.who ? <Face name={s.who} photo={face(s.who)} size={22} tip={s.who} /> : undefined, act: i === GATE && !own && ready.length > 1 ? <Button size="sm" kind="ink" onClick={() => pass(ready)}>{num(ready.length)} onayla</Button> : null } })
   return <div data-light="hakedis-adim" className="hk-adim"><Lanes label="Onay adımları" lanes={lanes} empty="Burada bekleyen yok" can={(r, l) => !own && l.step === r.step + 1 && !r.hold && r.status !== "itiraz"} onDrop={own ? undefined : (r) => pass([r])} card={(r) => (
     <button type="button" onClick={() => to(m, r.dealer)}>
-      <span className="fr-satir"><Dealer d={by.get(r.dealer) ?? all[0]} link={false} s={30} /></span>
-      <span className="fr-satir"><b>{moneyFull(r.net)}</b>{needsEye(r) ? <State t={r.status === "itiraz" ? "uyari" : "kotu"}>{r.status === "itiraz" ? "İtiraz" : r.hold ? "İncelemede" : "Sıra dışı iade"}</State> : <Stars tier={r.tier} />}</span>
+      <span className="fw-satir"><Dealer d={by.get(r.dealer) ?? all[0]} link={false} s={30} /></span>
+      <span className="fw-satir"><b>{moneyFull(r.net)}</b>{needsEye(r) ? <State t={r.status === "itiraz" ? "uyari" : "kotu"}>{r.status === "itiraz" ? "İtiraz" : r.hold ? "İncelemede" : "Sıra dışı iade"}</State> : <Stars tier={r.tier} />}</span>
     </button>)} /></div>
 }
 
@@ -92,12 +92,12 @@ function Breakdown({ list, m, to }) {
   const all = useSel(dealers), by = useMemo(() => new Map(all.map((d) => [d.id, d])), [all]), years = useSel(payoutSeries), s = (k) => sumOf(list, k), full = list.length === useSel(payouts, m).length, rows = [...list].sort((a, b) => b.net - a.net), top = rows[0]?.net || 1, adjust = s("adjust"), carry = s("carry")
   const steps = [{ label: "İlk satış", v: s("first"), kind: "art", tone: "var(--fr-first)", note: money(s("sales")) }, { label: "Yenileme", v: s("renew"), kind: "art", tone: "var(--fr-renew)", note: money(s("renewals")) }, { label: "Prim", v: s("bonus"), kind: "art", tone: "var(--fv-pos)", note: `${num(list.filter((r) => r.bonus).length)} bayi` }, { label: "Marka katkısı", v: s("brand"), kind: "az", tone: "var(--fv-rest)", note: "cironun %4,5'i" }, { label: "İade", v: s("claw"), kind: "az", note: `${num(list.filter((r) => r.claw).length)} bayi` }, ...(adjust ? [{ label: "Düzeltme", v: adjust, kind: adjust > 0 ? "art" : "az", note: "itiraz kararı" }] : []), ...(carry ? [{ label: "Devir", v: carry, kind: carry > 0 ? "art" : "az", tone: "var(--fv-rest)", note: "açık hesap" }] : []), { label: "Net", v: s("net"), kind: "tam", tone: "var(--fv-cast)", note: `${num(list.length)} bayi` }]
   return (
-    <div className="fr-iki" style={{ "--yan": "22rem" }}>
-      <div className="fr-yig" style={{ "--r": "minmax(0, 1.25fr) minmax(0, 1fr)" }}>
+    <div className="fw-iki" style={{ "--yan": "22rem" }}>
+      <div className="fw-yig" style={{ "--r": "minmax(0, 1.25fr) minmax(0, 1fr)" }}>
         <Card name={`${long(m)} hakedişi nasıl oluştu?`} light="hakedis-dokum"><Bridge steps={steps} label="Hakedişin kalemleri" /></Card>
         <Card name="Aylık net hakediş" side={<span className="ty-3 ty-s">{full ? "aya basınca o ay açılır" : "bütün ağ"}</span>}><Columns months={years.slice(Math.max(0, NOW - 17)).map((x) => ({ m: x.m, parts: [x.net], was: null }))} tones={["var(--fv-bar)"]} on={m} onPick={(n) => to(n)} half label="Aylık net hakediş" /></Card>
       </div>
-      <Card name="Kime ne kadar?" side={<span className="ty-3 ty-s">{num(rows.length)} bayi</span>}><div className="fr-govde"><ul className="fr-sira" style={{ "--k": "minmax(0,1.25fr) minmax(2.5rem,1fr) 4.5rem" }}>{rows.map((r) => <li key={r.id}><button type="button" onClick={() => to(m, r.dealer)}><Dealer d={by.get(r.dealer) ?? all[0]} link={false} s={30} /><Fill v={r.net / top} /><em>{money(r.net)}</em></button></li>)}</ul></div></Card>
+      <Card name="Kime ne kadar?" side={<span className="ty-3 ty-s">{num(rows.length)} bayi</span>}><div className="fw-govde"><ul className="fw-sira" style={{ "--k": "minmax(0,1.25fr) minmax(2.5rem,1fr) 4.5rem" }}>{rows.map((r) => <li key={r.id}><button type="button" onClick={() => to(m, r.dealer)}><Dealer d={by.get(r.dealer) ?? all[0]} link={false} s={30} /><Fill v={r.net / top} /><em>{money(r.net)}</em></button></li>)}</ul></div></Card>
     </div>
   )
 }

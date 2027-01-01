@@ -1,5 +1,5 @@
 // Ürünün sayfası: nasıl gidiyor, kim satıyor, kim alıyor, fiyatı oynarsa ne olur.
-import { useMemo, useState } from "react"
+import { useCallback, useMemo, useState } from "react"
 import { Find, go, money, num, pct } from "@tyro/ui"
 import { board, customers, dealers, flow, openDealer, packageMatrix, packages, provinces, useSel } from "@/state/index.js"
 import { Card, Dealer, Export, More, Table, Up } from "@/look/parts.jsx"
@@ -25,14 +25,15 @@ export function ProductPage({ id }) {
 }
 function Summary({ p, only, fl }) {
   const rows = useSel(board, "bayi", 90, only), all = useSel(dealers), by = new Map(all.map((d) => [d.id, d])), sec = useSel(board, "sektor", 90, only).filter((x) => x.live).sort((a, b) => b.live - a.live), miss = useSel(packageMatrix).filter((r) => r.gap === p.i), places = useSel(board, "il", 90, only), at = useMemo(() => new Map(places.map((x) => [x.plate, x])), [places]), high = Math.max(1, ...places.map((x) => x.live)), names = useSel(provinces), top = rows[0]?.rev || 1
+  const rise = useCallback((plate) => (at.get(plate)?.live ?? 0) / high, [at, high])
   const fill = (plate) => { const v = at.get(plate)?.live; return v ? `color-mix(in srgb, ${p.tone} ${Math.round(14 + Math.sqrt(v / high) * 76)}%, var(--fr-m0))` : "var(--fr-m0)" }
   return (
-    <div className="fr-on2">
+    <div className="fw-on2">
       <Card style={{ "--s": 7 }} name="Aylık tahsilat" side={MONEY_KEY}><Columns months={yearOf(fl)} tones={["var(--fr-renew)", "var(--fr-first)"]} card={monthCard()} label={`${p.name} aylık tahsilatı`} /></Card>
-      <Card style={{ "--s": 5 }} name="Nerede kullanılıyor?"><Turkey fill={fill} onProvince={(plate) => go("ag", { il: plate })} tip={(plate) => `${names.find((x) => x.plate === plate)?.name}: ${num(at.get(plate)?.live ?? 0)} abonelik`} /></Card>
-      <Card style={{ "--s": 4 }} name="En çok satan bayiler" side={<More onClick={() => go("enler", { konu: "bayi", urun: p.id })}>Sıralama</More>}><div className="fr-govde"><ul className="fr-sira" style={{ "--k": "minmax(0,1.2fr) minmax(2.5rem,1fr) 4.5rem" }}>{rows.slice(0, 10).map((r) => <li key={r.id}><button type="button" onClick={() => openDealer(r.id, "urunler")}><Dealer d={by.get(r.id) ?? all[0]} link={false} s={30} /><Fill v={r.rev / top} tone={p.tone} /><em>{money(r.rev)}<small><Up v={r.revGrowth} d={0} /></small></em></button></li>)}</ul></div></Card>
-      <Card style={{ "--s": 4 }} name="Kimler kullanıyor?"><div className="fr-govde"><ul className="fr-sira" style={{ "--k": "6.5rem minmax(0,1fr) 3rem" }}>{sec.map((x) => <li key={x.id}><button type="button" onClick={() => go("musteriler", { sektor: x.id, urun: p.id })}><span>{x.name}</span><Fill v={x.live / sec[0].live} tone={p.tone} /><em>{num(x.live)}</em></button></li>)}</ul></div></Card>
-      <Card style={{ "--s": 4 }} name="Satış fırsatı" side={miss.length > 0 && <span className="ty-3 ty-s">{num(miss.length)} bayi</span>}>{miss.length ? <><div className="fr-govde"><ul className="fr-sira" style={{ "--k": "minmax(0,1fr) auto" }}>{miss.slice(0, 12).map((r) => <li key={r.dealer}><button type="button" onClick={() => openDealer(r.dealer, "urunler")}><Dealer d={by.get(r.dealer)} link={false} s={30} /><em>{pct(r.cells[p.i] / r.live)}<small>payı</small></em></button></li>)}</ul></div><footer className="fv-foot"><span>Ağda payı {pct(p.share)}, bu bayiler geride</span></footer></> : <p className="fr-bos">Bütün bayiler ağ ortalamasında</p>}</Card>
+      <Card style={{ "--s": 5 }} name="Nerede kullanılıyor?"><Turkey fill={fill} rise={rise} onProvince={(plate) => go("ag", { il: plate })} tip={(plate) => `${names.find((x) => x.plate === plate)?.name}: ${num(at.get(plate)?.live ?? 0)} abonelik`} /></Card>
+      <Card style={{ "--s": 4 }} name="En çok satan bayiler" side={<More onClick={() => go("enler", { konu: "bayi", urun: p.id })}>Sıralama</More>}><div className="fw-govde"><ul className="fw-sira" style={{ "--k": "minmax(0,1.2fr) minmax(2.5rem,1fr) 4.5rem" }}>{rows.slice(0, 10).map((r) => <li key={r.id}><button type="button" onClick={() => openDealer(r.id, "urunler")}><Dealer d={by.get(r.id) ?? all[0]} link={false} s={30} /><Fill v={r.rev / top} tone={p.tone} /><em>{money(r.rev)}<small><Up v={r.revGrowth} d={0} /></small></em></button></li>)}</ul></div></Card>
+      <Card style={{ "--s": 4 }} name="Kimler kullanıyor?"><div className="fw-govde"><ul className="fw-sira" style={{ "--k": "6.5rem minmax(0,1fr) 3rem" }}>{sec.map((x) => <li key={x.id}><button type="button" onClick={() => go("musteriler", { sektor: x.id, urun: p.id })}><span>{x.name}</span><Fill v={x.live / sec[0].live} tone={p.tone} /><em>{num(x.live)}</em></button></li>)}</ul></div></Card>
+      <Card style={{ "--s": 4 }} name="Satış fırsatı" side={miss.length > 0 && <span className="ty-3 ty-s">{num(miss.length)} bayi</span>}>{miss.length ? <><div className="fw-govde"><ul className="fw-sira" style={{ "--k": "minmax(0,1fr) auto" }}>{miss.slice(0, 12).map((r) => <li key={r.dealer}><button type="button" onClick={() => openDealer(r.dealer, "urunler")}><Dealer d={by.get(r.dealer)} link={false} s={30} /><em>{pct(r.cells[p.i] / r.live)}<small>payı</small></em></button></li>)}</ul></div><footer className="fv-foot"><span>Ağda payı {pct(p.share)}, bu bayiler geride</span></footer></> : <p className="fw-bos">Bütün bayiler ağ ortalamasında</p>}</Card>
     </div>
   )
 }

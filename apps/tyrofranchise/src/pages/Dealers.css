@@ -9,7 +9,7 @@
 
 @media (max-width: 760px) { .by-kartlar { grid-template-columns: minmax(0, 1fr); }  }
 .by-onyuz { display: grid; align-items: end; width: 8.75rem; height: 4.75rem; } 
-.by-oran { position: relative; display: block; } .by-oran .fr-cubuk { height: .75rem; } .by-oran > u { position: absolute; top: -.25rem; bottom: -.25rem; width: 2.5px; margin-left: -1px; border-radius: 9px; background: var(--fv-past); } .by-urunler li + li { border-top: 1px solid var(--ty-line); } .by-urunler li > button { padding-block: .75rem; }
+.by-oran { position: relative; display: block; } .by-oran .fw-cubuk { height: .75rem; } .by-oran > u { position: absolute; top: -.25rem; bottom: -.25rem; width: 2.5px; margin-left: -1px; border-radius: 9px; background: var(--fv-past); } .by-urunler li + li { border-top: 1px solid var(--ty-line); } .by-urunler li > button { padding-block: .75rem; }
 .by-firsat { display: grid; gap: .875rem; justify-items: start; padding: .5rem 1rem 1rem; font-size: .875rem; line-height: 1.5; color: var(--ty-ink-2); } .by-firsat b { color: var(--ty-ink); }
 .by-planli { display: grid; gap: .375rem; padding: .375rem .875rem; } .by-planli li { display: flex; align-items: center; gap: .625rem; padding: .375rem .375rem .375rem .75rem; border-radius: .625rem; background: var(--fr-new-wash); color: var(--fr-new-ink); font-size: .8125rem; } .by-planli b { font-weight: 560; } .by-planli .ty-btn { margin-left: auto; }
 @media (max-width: 760px) { .by-onyuz { width: 6rem; height: 3.5rem; } .by-urunler li > button { --k: minmax(0,1fr) 4rem; } .by-urunler .by-oran, .by-urunler em:nth-of-type(-n+2) { display: none; } }

@@ -1,5 +1,5 @@
 // Bayiler: Liste çok bayiyi hızlı taratır, Kartlar dükkânı tanıtır, Harita yeri gösterir. Hepsi aynı arama ve süzgeci kullanır.
-import { useMemo, useState } from "react"
+import { useCallback, useMemo, useState } from "react"
 import { Face, go, money, num, pct, rel, Select, usePhone, useRoute } from "@tyro/ui"
 import { person } from "@tyro/world/people.js"
 import { dateOf, dealers, flow, MOODS, openDealer, provinces, setQuery, TIERS, useSel, view } from "@/state/index.js"
@@ -56,16 +56,17 @@ function Cards({ list }) {
       <span className="by-kart-alt"><Stars tier={d.tier} />{d.city === d.name ? d.region : d.city}</span>
       <span className="by-uc"><span><b>{money(d.rev30)}</b><small>30 gün</small></span><span><b>{num(d.live)}</b><small>abonelik</small></span><span><b>{d.breath == null ? "–" : pct(d.breath)}</b><small>yenileme</small></span></span>
       <span className="by-kart-son"><Line id={d.id} w={92} h={24} />{d.growth == null ? <small>yeni bayi</small> : <Up v={d.growth} d={0} />}</span>
-    </button>))}{list.length > n && <button type="button" className="fr-daha by-daha" onClick={() => more(n + step)}>{num(list.length - n)} bayi daha</button>}</div>
+    </button>))}{list.length > n && <button type="button" className="fw-daha by-daha" onClick={() => more(n + step)}>{num(list.length - n)} bayi daha</button>}</div>
 }
 function Places({ list, sift }) {
   const ps = useSel(provinces), by = useMemo(() => new Map(ps.map((p) => [p.plate, p])), [ps]), top = Math.max(1, ...ps.map((p) => p.live)), { query } = useRoute("genel"), plate = +query.il || null, [hot, setHot] = useState(null), own = view.use((v) => v.dealer)
+  const rise = useCallback((p) => by.get(p).live / top, [by, top]), tags = useMemo(() => [...ps].filter((p) => p.live).sort((a, b) => b.live - a.live).slice(0, 7).map((p) => ({ plate: p.plate, text: num(p.live) })), [ps])
   const here = plate ? list.filter((d) => d.plate === plate) : list, pins = useMemo(() => list.map(pinOf), [list]), max = Math.max(1, ...here.map((d) => d.rev30))
   return (
-    <div className="fr-iki" style={{ "--yan": "24rem" }}>
-      <Card light="harita" className="ag-kutu"><Turkey fill={(p) => shade(by.get(p).live / top)} picked={plate} region={sift.bolge} pins={pins} pinned={hot} onProvince={own ? undefined : (p) => setQuery({ il: plate === p ? null : p })} onPin={openDealer} onBack={() => setQuery({ il: null, bolge: null })} tip={(p) => `${by.get(p).name}: ${by.get(p).empty ? "bayi yok" : `${num(by.get(p).dealers.length)} bayi, ${num(by.get(p).live)} abonelik`}`} /><PinKey /></Card>
+    <div className="fw-iki" style={{ "--yan": "24rem" }}>
+      <Card light="harita" className="ag-kutu"><Turkey fill={(p) => shade(by.get(p).live / top)} rise={rise} tags={sift.bolge ? undefined : tags} picked={plate} region={sift.bolge} pins={pins} pinned={hot} onProvince={own ? undefined : (p) => setQuery({ il: plate === p ? null : p })} onPin={openDealer} onBack={() => setQuery({ il: null, bolge: null })} tip={(p) => `${by.get(p).name}: ${by.get(p).empty ? "bayi yok" : `${num(by.get(p).dealers.length)} bayi, ${num(by.get(p).live)} abonelik`}`} /><PinKey /></Card>
       <Card name={plate ? by.get(plate).name : "Bayiler"} side={<span className="ty-3 ty-s">{num(here.length)} bayi</span>}>
-        <div className="fr-govde" onMouseLeave={() => setHot(null)}>{here.length ? <ul className="fr-sira" style={{ "--k": "minmax(0,1.1fr) minmax(3rem,1fr) 4.5rem" }}>{here.map((d) => <li key={d.id} onMouseEnter={() => setHot(d.id)}><button type="button" onClick={() => openDealer(d.id)}><Dealer d={d} link={false} /><Fill v={d.rev30 / max} /><em>{money(d.rev30)}<small><Up v={d.growth} d={0} /></small></em></button></li>)}</ul> : <p className="fr-bos">Bu ilde süzgece uyan bayi yok</p>}</div>
+        <div className="fw-govde" onMouseLeave={() => setHot(null)}>{here.length ? <ul className="fw-sira" style={{ "--k": "minmax(0,1.1fr) minmax(3rem,1fr) 4.5rem" }}>{here.map((d) => <li key={d.id} onMouseEnter={() => setHot(d.id)}><button type="button" onClick={() => openDealer(d.id)}><Dealer d={d} link={false} /><Fill v={d.rev30 / max} /><em>{money(d.rev30)}<small><Up v={d.growth} d={0} /></small></em></button></li>)}</ul> : <p className="fw-bos">Bu ilde süzgece uyan bayi yok</p>}</div>
         {plate && !here.length && <footer className="fv-foot"><span /><button type="button" className="fv-more" onClick={() => go("ag", { il: plate })}>Ağ'da aç</button></footer>}
       </Card>
     </div>

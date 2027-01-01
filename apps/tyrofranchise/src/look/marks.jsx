@@ -33,8 +33,8 @@ import { PACKAGES, TIERS } from "@/state/index.js"
 
 const MARKS = { sohbet: BubbleChatIcon, kasa: CashierIcon, kutu: PackageIcon, takvim: Calendar03Icon, hediye: GiftIcon, rapor: Analytics01Icon, bakim: Wrench01Icon, enerji: FlashIcon, filtre: FilterIcon, kalkan: SecurityCheckIcon, usta: ToolsIcon, bulut: CloudUploadIcon, ag: RouterIcon, kamera: CctvCameraIcon, damla: DropletIcon, hava: SunCloud02Icon, toprak: Plant01Icon, uydu: SatelliteIcon, konum: Location01Icon, lastik: TireIcon, filo: DeliveryTruck01Icon, soguk: ThermometerColdIcon, paket: ShoppingBag01Icon, menu: QrCodeIcon }
 /** Ürün: kendi renginde küçük kare (i: ürün sırası) */
-export const Tile = ({ i, s = 30, tip }) => { const p = PACKAGES[i]; return <i className="fr-pul" style={{ "--tone": p.tone, width: s, height: s }} data-tip={tip ? p.name : undefined}><Icon of={MARKS[p.icon]} size={Math.round(s * 0.56)} /></i> }
-export const Prod = ({ i, s = 30, sub, onClick }) => { const p = PACKAGES[i], inner = <><Tile i={i} s={s} /><span><b>{p.name}</b>{sub !== null && <small>{sub ?? p.note}</small>}</span></>; return onClick ? <button type="button" className="fr-kim" onClick={onClick}>{inner}</button> : <span className="fr-kim">{inner}</span> }
+export const Tile = ({ i, s = 30, tip }) => { const p = PACKAGES[i]; return <i className="fw-pul" style={{ "--tone": p.tone, width: s, height: s }} data-tip={tip ? p.name : undefined}><Icon of={MARKS[p.icon]} size={Math.round(s * 0.56)} /></i> }
+export const Prod = ({ i, s = 30, sub, onClick }) => { const p = PACKAGES[i], inner = <><Tile i={i} s={s} /><span><b>{p.name}</b>{sub !== null && <small>{sub ?? p.note}</small>}</span></>; return onClick ? <button type="button" className="fw-kim" onClick={onClick}>{inner}</button> : <span className="fw-kim">{inner}</span> }
 
 const KIND = { ziyaret: Location01Icon, telefon: CallIcon, toplanti: UserGroupIcon, eposta: Mail01Icon, egitim: Mortarboard01Icon }
 export const Kind = ({ t }) => <i className="fr-tur" data-t={t}><Icon of={KIND[t]} size={15} /></i>
