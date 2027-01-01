@@ -18,46 +18,21 @@ export function LauncherCard({
   brand = null,
   subtitle,
   onClick,
-  // Kilitli kart AÇILMAZ: tıklama app'i değil TALEBİ tetikler. Kilidin ne
-  // olduğu ve neyi gerçekten engellediği `lib/appLockPolicy.js`te yazılı.
   locked = false,
   onRequest,
-  // Bu app icin acik talep varsa SATIRIN KENDISI gelir (tarih + notlar),
-  // yalniz bir bayrak degil: ortadaki dugme ona tiklayinca talebin
-  // detayini acıyor ve ikinci bir sorgu atmadan gostermeli.
   request = null,
   onShowRequest,
   index = 0,
   accent = "brand",
   onContextMenu,
-  // Favori durumu YUKARIDAN gelir: useFavorites'ı her kart ayrı çağırsaydı
-  // her kart tüm favori listesini yeniden çözerdi. AppLauncher bir kez
-  // çağırır, kart yalnızca kendi bayrağını alır.
   favorite = false,
   onToggleFavorite,
 }) {
   const { t } = useLocale()
   const pending = Boolean(request)
-  // Animasyon KONTROLDEN tetikleniyor: ref takılınca ikon kendi
-  // enter/leave'ini bağlamayı bırakıyor ve bu üç düğme tek tetikleyici
-  // oluyor (bkz. `hooks/useAnimatedIcon.jsx` başındaki gerekçe).
   const askRef = useRef(null)
   const eyeRef = useRef(null)
   const heartRef = useRef(null)
-  // Üç bölüm, üç AYRI muamele — hepsi paletin kendi renklerinden:
-  //   asistanlar   → marka gradyanı, beyaz ikon (en baskın; sayfanın kahramanı)
-  //   AI çözümler  → AÇIK marka zemini, koyu marka mürekkebi
-  //   iş uygulama  → dolu koyu marka, beyaz ikon
-  // Ortadaki bölümün açık olması ritmi kuran şey: koyu → açık → koyu. Eskiden
-  // orta bölüm `color-mix(brand-via 60%, brand-deep 40%)` ile koyu bir karışım
-  // taşıyordu, yani üçüncü bölümün dolgusuna çok benziyordu ve iki bölüm tek
-  // liste gibi okunuyordu. tyroTrade'de aynı sorun aynı şekilde çözüldü.
-  //
-  // Orta bölüm için ÜÇÜNCÜ bir koyu renk aranmadı: paletlerde öyle bir token
-  // yok ve `--brand-deep`in beyazla kontrastı 14 paletin 2'sinde 3:1'in
-  // altında (amber, sky — ölçüldü). Açık zemin + koyu mürekkep hem farkı hem
-  // okunurluğu çözüyor; mürekkep `--brand-on-soft`, çünkü tek renkli
-  // paletlerde zemin koyu temada koyuya dönüyor (bkz. index.css).
   const accentClass =
     accent === "brand"
       ? "bg-gradient-to-br from-brand-from via-brand-via to-brand-to text-brand-on-ramp"
@@ -66,10 +41,6 @@ export function LauncherCard({
         : accent === "ai"
           ? "bg-brand-soft text-brand-on-soft"
           : ""
-  // Kalp kartın İÇİNDE değil, KARDEŞİ: buton içinde buton geçersiz HTML ve
-  // tarayıcı iç tıklamayı dıştakine de yolluyor — kalbe basınca uygulama da
-  // açılırdı. Sarmalayıcı div artık ızgara hücresi, kart ve kalp onun içinde
-  // iki ayrı buton.
   return (
     <motion.div
       initial={{ opacity: 0, y: 10 }}
@@ -85,13 +56,8 @@ export function LauncherCard({
         aria-disabled={locked || undefined}
         className={cn(
           "flex h-full w-full items-center gap-4 rounded-2xl border border-border bg-card p-4 text-left sm:p-5 @max-[34rem]/launcher:gap-3 @max-[34rem]/launcher:p-3",
-          // Telefonda kalp HEP görünür ve sağ üst köşede; kısa kartta ortalı
-          // oka biniyordu (ölçüldü, 390px). Ok onun sütunundan çekilir.
           !locked && onToggleFavorite && "max-md:pr-11",
           "transition duration-200",
-          // Kilitli kart SİLİK, renksiz değil: marka rengi app'in kimliği,
-          // onu düşürmek kartı tanınmaz yapıyordu. Tek kademe opaklık +
-          // kesikli kenarlık farkı zaten anlatıyor.
           locked
             ? "cursor-default border-dashed opacity-[0.72] @max-[34rem]/launcher:pe-36"
             : "hover:border-brand/40 hover:shadow-lg",
@@ -106,10 +72,8 @@ export function LauncherCard({
           <IconOrLogo iconName={iconName} logo={logo} className="size-5 sm:size-6" />
         </div>
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-          {/* Marka bir kez, adın ÜSTÜNDE: katalog adı önekli ("tyroOffice",
-              "tyroSign") ve kart onu öneksiz gösteriyor — marka kaybolmuyor,
-              yer değiştiriyor. Wordmark olduğu için `uppercase` sınıfı yok:
-              Türkçe büyütme kuralı ona dokunmasın. */}
+          {
+}
           {brand && (
             <span className="text-[0.6875rem] font-semibold leading-none tracking-[0.12em] text-muted-foreground">
               {brand}
@@ -126,13 +90,8 @@ export function LauncherCard({
           <p className="text-xs leading-snug text-muted-foreground line-clamp-2 @max-[34rem]/launcher:line-clamp-1">
             {subtitle}
           </p>
-          {/* Rozet İLK BAKIŞTA ne olduğunu söyler: talep yoksa "Kilitli",
-              varsa "Talep inceleniyor". İkincisi kilidin yerine GEÇER, yanına
-              gelmez — talep açmış biri için "Kilitli" artık işin durumu
-              değil, sadece başlangıç noktası; ikisini birlikte göstermek
-              kullanıcıya hâlâ hiçbir şey yapmamış gibi hissettiriyordu.
-              Eski "Beklemede" metni de bu turda gitti: neyin beklediğini
-              söylemiyordu. */}
+          {
+}
           {locked && (
             <span
               className={cn(
@@ -142,8 +101,8 @@ export function LauncherCard({
                   : "bg-foreground/[0.06] text-foreground/[0.55]",
               )}
             >
-              {/* Rozet ETKİLEŞİMSİZ: burada durağan glif duruyor, animasyonlu
-                  bileşen değil. Aynı göz, örtüdeki düğmede canlanıyor. */}
+              {
+}
               <HugeiconsIcon
                 icon={pending ? ViewIcon : SquareLock01Icon}
                 className="size-3"
@@ -153,8 +112,8 @@ export function LauncherCard({
             </span>
           )}
         </div>
-        {/* Kilitliyken burada HİÇBİR glif yok: ok "aç beni" derdi ve
-            yalan olurdu, kilit ise alttaki rozetin tekrarı olurdu. */}
+        {
+}
         {!locked && (
           <HugeiconsIcon
             icon={ArrowRight01Icon}
@@ -162,29 +121,8 @@ export function LauncherCard({
           />
         )}
       </button>
-      {/* ═══════════════════════════════════════════════════════════════
-          KİLİTLİ KARTIN ÖRTÜSÜ — üstüne gelince kart bulanır, eylem çıkar
-          ═══════════════════════════════════════════════════════════════
-
-          Önceden sağ üstte küçük bir düğme vardı ve kartın alt rozeti aynı
-          durumu ikinci kez yazıyordu ve kaldırıldı:
-          dört kartlık bir ızgarada aynı cümle sekiz kez okunuyordu.
-
-          ⚠️ `backdrop-blur` KARTIN KENDİSİNİ bulanıklaştırır, örtünün içini
-          değil — bu yüzden eylem örtünün İÇİNDE durabiliyor ve net kalıyor.
-          Bir `filter: blur` kartın üstünde olsaydı düğme de bulanırdı.
-
-          ⚠️ DOKUNMATİKTE HOVER YOK, bu yüzden kaba işaretçide örtü HER ZAMAN
-          açık (`[@media(pointer:coarse)]:`, bu depoda tekrar eden ders —
-          sınıf adı ŞABLON İFADESİYLE değil TAM yazılır, yoksa Tailwind onu
-          hiç üretmez). Orada kartın başlığını bir kademe okunur bırakmak
-          için bulanıklık daha düşük: kilitli kartta okunacak asıl şey zaten
-          hangi app olduğu ve ne yapılacağı.
-
-          ⚠️ Örtü `pointer-events-none`, düğme değil: görünmezken kartın
-          ortasındaki tıklamaları yutmasın. Klavyeyle gelindiğinde
-          `group-focus-within` örtüyü açıyor — görünmeyen bir düğmeye
-          basmak zorunda kalan kimse olmasın. */}
+      {
+}
       {locked && (
         <div
           className={cn(
@@ -194,19 +132,12 @@ export function LauncherCard({
             "group-hover:opacity-100 group-focus-within:opacity-100",
             "[@media(pointer:coarse)]:opacity-100 [@media(pointer:coarse)]:bg-card/45",
             "[@media(pointer:coarse)]:backdrop-blur-[1.5px]",
-            // Telefonda (dar kap) eylem sağda ve örtü saydam: asistanın adı okunur kalır,
-            // metin `pe-36` ile düğmenin altına girmez.
             "@max-[34rem]/launcher:justify-items-end @max-[34rem]/launcher:bg-transparent",
             "@max-[34rem]/launcher:backdrop-blur-none @max-[34rem]/launcher:[@media(pointer:coarse)]:bg-transparent",
             "@max-[34rem]/launcher:[@media(pointer:coarse)]:backdrop-blur-none",
           )}
         >
           {pending ? (
-            /* DURUM DEĞİL, KAPI: "Talep inceleniyor" tıklanabilir ve
-               gönderilen talebin kendisini açıyor (ne, ne zaman, gerekçe,
-               yöneticinin notu). Talebi gönderdikten sonra kullanıcının
-               sorduğu ilk soru "ne yazmıştım / ne oldu" ve cevabı başka
-               hiçbir ekranda yok. */
             <button
               type="button"
               onClick={onShowRequest}
@@ -224,8 +155,6 @@ export function LauncherCard({
               <span className="min-w-0 truncate">{t("lock.reviewing")}</span>
             </button>
           ) : (
-            /* ⚠️ KİLİT DEĞİL GÖNDERİM İKONU: düğme bir DURUM değil bir
-               EYLEM, ve kilitli olduğu kartın rozetinde zaten yazıyor. */
             <button
               type="button"
               onClick={onRequest}
@@ -257,20 +186,13 @@ export function LauncherCard({
           className={cn(
             "absolute right-2 top-2 z-10 grid size-7 place-items-center rounded-full",
             "transition hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-            // Dokunmatik ekranda hover yok: küçük ekranlarda kalp HER ZAMAN
-            // görünür, yalnızca md üstünde hover'a saklanır. Favori olan
-            // kalp de her boyutta görünür kalır — durumu gizlemek, kartın
-            // favoride olduğunu görünmez yapardı.
             favorite
               ? "text-brand"
               : "text-muted-foreground/50 hover:text-brand md:opacity-0 md:group-hover:opacity-100 md:focus-visible:opacity-100",
           )}
         >
-          {/* ⚠️ Animasyonlu bileşen `fill` PROP'U ALMIYOR — svg'si `fill="none"`
-              sabit ve `...props` sarmalayıcı div'e gidiyor, path'e değil.
-              Favori DOLU kalple gösteriliyor ve bu bilgi kaybolamaz, o
-              yüzden dolgu sınıfla veriliyor: sarmalayıcıdan içerideki
-              path'e ulaşan bir varyant. */}
+          {
+}
           <AnimatedFavouriteIcon
             ref={heartRef}
             size={15}

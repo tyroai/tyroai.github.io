@@ -5,10 +5,6 @@ import { clock, dayLong, loadText, weekdayLong } from "./lib/planText"
 
 const cap = (s, locale) => s.charAt(0).toLocaleUpperCase(locale) + s.slice(1)
 
-/**
- * `"Bugün {meetings} var."` → metin + yer tutucuların yerine verilen düğümler. Yer tutucudan hemen
- * sonra gelen noktalama onunla aynı satırda kalır (nokta tek başına alt satıra düşmesin).
- */
 function rich(template, parts) {
   const pieces = template.split(/(\{\w+\})/)
   return pieces.map((piece, i) => {
@@ -27,7 +23,6 @@ function rich(template, parts) {
   })
 }
 
-/** Vurgulu, tıklanabilir ifade. */
 function Mark({ onClick, children, ...rest }) {
   return (
     <button type="button" className="pp-mark" onClick={onClick} {...rest}>
@@ -36,11 +31,6 @@ function Mark({ onClick, children, ...rest }) {
   )
 }
 
-/**
- * Panelin giriş brifingi (şablon, üretim yok): bugünün toplantıları ve sıradaki, aralığın en yoğun
- * günü, seçili günün en uzun boşluğu, geciken görevler. Vurgulu ifadeler iş yapar: listeyi filtreler,
- * toplantıyı açar, güne gider, saat seçiciyi açar.
- */
 export function PlanSay({ data, free, now, scope, slot, act, go, onOpen }) {
   const { t, locale } = useLocale()
   if (data.loading) return <p className="pp-say">{" "}</p>
@@ -91,7 +81,6 @@ export function PlanSay({ data, free, now, scope, slot, act, go, onOpen }) {
   if (longest)
     lines.push(
       rich(t("plan.say.free"), {
-        // Boşluk seçili günün: hangi gün olduğunu söyler, yoksa yoğun gün cümlesine bağlanır.
         day: data.isToday
           ? t("plan.day.todayLong")
           : scope === "month"
@@ -115,7 +104,6 @@ export function PlanSay({ data, free, now, scope, slot, act, go, onOpen }) {
       }),
     )
   return (
-    // Vurgular cümlenin içinde metin bağlantısı (satırı bozmadan 44 px olamaz): dokunma ölçüsünden muaf.
     <p className="pp-say" data-private="" data-ux-exempt="">
       {lines.map((line, i) => (
         <Fragment key={i}>

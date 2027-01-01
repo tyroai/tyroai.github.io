@@ -7,34 +7,20 @@ import { useLocale } from "@/hooks/useLocale"
 import { cn } from "@/lib/utils"
 
 const RING = "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
-// Ayraç ilkinden sonra, yüzeyin üst ve alt payında (Self Servis özet şeridi).
 const TILE =
   "relative min-w-0 rounded-2xl px-5 py-4 text-start transition-colors hover:bg-foreground/[0.03] [&:not(:first-child)]:before:absolute [&:not(:first-child)]:before:inset-y-4 [&:not(:first-child)]:before:start-0 [&:not(:first-child)]:before:w-px [&:not(:first-child)]:before:bg-border"
 
-/**
- * Sakin özet şeridi — Self Servis'in izin/masraf/avans kutularıyla aynı dil: küçük büyük harfli ad,
- * sayaçla gelen büyük değer, tek soluk alt satır (bağlam: "En eskisi 29 gün önce"). Beş sayı, her
- * biri bir kısayol (listeyi süzer ya da sekmeyi açar).
- * Yalnız "dikkat" hâli renk alır (bekleyen talep, sorunlu kayıt > 0). Telefonda tek satır özet
- * düğmesi; dokununca alt çekmecede aynı beş satır. `loading`: değerler "—".
- *
- * @param {{ key: string, label: string, value: number, caption?: string, warn?: boolean, active?: boolean }[]} p.stats
- */
 export function KpiStrip({ stats, onPick, phone, loading = false }) {
   const { t, locale } = useLocale()
   const [open, setOpen] = useState(false)
   const intl = new Intl.NumberFormat(locale)
-  // Yüklenirken sayı uydurulmaz: "—" (şerit yerinde durur, sayfa zıplamaz).
   const nf = { format: (n) => (loading ? "—" : intl.format(n)) }
   if (phone) {
     const parts = stats.filter((s) => s.key !== "apps")
-    // Dikkat isteyen sayı öne: dar ekranda kesilen kısım sakin sayılar olsun.
     const ordered = loading
       ? parts
       : [...parts.filter((s) => s.warn), ...parts.filter((s) => !s.warn)]
     const line = ordered.map((s, i) => (
-      // Her ölçü bütün bir birim (ad + sayı, kırılmaz): sığmayan birim bir alt satıra düşer ve
-      // kabın tek satır yüksekliğinde görünmez kalır — sayı ortasından kesilmez.
       <span key={s.key} className="whitespace-nowrap">
         {i > 0 && <span aria-hidden="true">· </span>}
         {s.label}{" "}

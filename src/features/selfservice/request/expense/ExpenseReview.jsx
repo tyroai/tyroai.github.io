@@ -18,25 +18,10 @@ import { InfoGroup, InfoRow, ReviewLines } from "./ReviewLines"
 import { ReviewReceipts } from "./ReviewReceipts"
 
 const COMPANY_SLOT = PROMPT_TEMPLATES.expense.slots.company
-// Bölüm başlıkları: gövdeden bir kademe büyük, tam mürekkep — sayfayı tararken önce onlar okunsun.
 const SECTION = "text-[0.8125rem] font-bold uppercase tracking-[0.07em] text-foreground/85"
 const EDIT =
   "relative shrink-0 rounded text-[0.8125rem] font-semibold text-brand-ink transition hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 pointer-coarse:after:absolute pointer-coarse:after:-inset-3"
 
-/**
- * Masrafın gözden geçirme adımı (her masraf, tek kalemde de): başlık bilgileri ve masrafın fişleri
- * (bir kez; kalemde fiş yok), kalemler, para birimine göre toplamlar ve TYRO'ya gidecek mesajın
- * kendisi (`review.text`; fişler küçültülüp adlandırılmış — gönderilen birebir bu). Engelleyen
- * hata buraya gelmez: önce doğrulama geçer; olası mükerrer (ERP'de eşi ya da formda aynısı)
- * kalemin altında sarı uyarı, engellemez. "Değiştir" düzenlemeye döner (kalemde o kalem
- * açılır). Açılınca odak adımın başına geçer: klavyeyle ikinci Enter gözden geçirmeden
- * göndermesin, ekran okuyucu adımın değiştiğini duysun.
- *
- * Geniş formda (≥ 60rem; `requestForm.css` › `.req-review`) iki yarı — imzala & gönder
- * penceresinin önizleme düzeni: solda gidecek masrafın fişi (`ReviewReceipt`, yazıcıdan çıkar),
- * sağda bu özet (`ReceiptPane`: pencereye sığar). Dar formda yalnız özet. `via` "erp" ise (Gönder
- * ERP'ye yazar) TYRO'ya gidecek mesaj bölümü yok.
- */
 export function ExpenseReview({ form, owners, review, onEdit, via = "chat" }) {
   const { t, locale } = useLocale()
   const mobile = useIsMobile()
@@ -47,7 +32,6 @@ export function ExpenseReview({ form, owners, review, onEdit, via = "chat" }) {
   }, [])
   const { rows, receipts } = form.expense
   const { head } = form
-  // Başlık bağlamıyla aynı söz: "Kerem Aydın adına" ya da kişinin adı ("Kendim" yedeği).
   const owner =
     onBehalfText(t, head, owners.owners) ?? (owners.name || t("selfService.form.head.self"))
   const company = capFirst(optionLabel(t, COMPANY_SLOT, head.company), locale)
@@ -56,7 +40,6 @@ export function ExpenseReview({ form, owners, review, onEdit, via = "chat" }) {
   const warnings = useMemo(() => lineWarnings(rows, history, locale), [rows, history, locale])
 
   return (
-    // Geniş pencerede satır okunur boyda kalsın: kalemin adı ile tutarı arasına ekran girmesin.
     <div
       ref={ref}
       tabIndex={-1}
@@ -79,7 +62,7 @@ export function ExpenseReview({ form, owners, review, onEdit, via = "chat" }) {
             <InfoRow label={t("selfService.form.head.owner")} first>
               {owner}
             </InfoRow>
-            {/* Telefonda kendi şirketin yazılmaz (formun hiçbir yerinde); başka şirket seçildiyse görünür. */}
+            { }
             {!(mobile && !companyOf(head.company)) && (
               <InfoRow label={t("selfService.form.head.company")}>{company}</InfoRow>
             )}
@@ -103,7 +86,7 @@ export function ExpenseReview({ form, owners, review, onEdit, via = "chat" }) {
           <ReviewLines rows={rows} warnings={warnings} onEdit={onEdit} edit={EDIT} />
         </section>
 
-        {/* Toplam: marka tonunda tek kart — sayfanın en çok aranan rakamı. */}
+        { }
         <section
           aria-label={t("selfService.form.totalLabel")}
           className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 rounded-2xl bg-brand/[0.06] px-5 py-4 ring-1 ring-inset ring-brand/15"
@@ -124,7 +107,7 @@ export function ExpenseReview({ form, owners, review, onEdit, via = "chat" }) {
           </span>
         </section>
 
-        {/* TYRO'ya gidecek mesaj yalnız sohbet yolunda: ERP'ye yazılan talepte mesaj yok. */}
+        { }
         {via !== "erp" && (
           <section className="space-y-2">
             <p className="flex items-center gap-1">
@@ -142,7 +125,7 @@ export function ExpenseReview({ form, owners, review, onEdit, via = "chat" }) {
                   className={cn("size-3.5 transition-transform", showText && "rotate-180")}
                 />
               </button>
-              {/* Mesajın nereye gittiği: uzun cümle yerine ⓘ. */}
+              { }
               <InfoTip text={t("selfService.form.how")} className="size-6" />
             </p>
             {showText && (

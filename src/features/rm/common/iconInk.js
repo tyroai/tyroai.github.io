@@ -1,5 +1,3 @@
-// Zeminsiz kart ikonunun rengi (Genel Bakış): kutu tonu olmadan da renk okunsun diye kutudaki
-// mürekkepten bir kademe canlı. Anahtarlar Self Servis `IconTile` tonlarıyla aynı.
 export const ICON_INK = {
   brand: "text-brand",
   sky: "text-sky-600 dark:text-sky-400",

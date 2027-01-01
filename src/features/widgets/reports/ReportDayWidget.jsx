@@ -8,11 +8,6 @@ import { PageBody, Pager } from "../paging/Pager"
 import { usePager } from "../paging/usePager"
 import { ReportRow } from "./ReportRow"
 
-/**
- * Rapor günü — piyasa raporlarının sıradaki yayını (WASDE, Crop Progress, ihracat satışları, COT,
- * FAO gıda endeksi; `data/marketReports`), kişinin saatiyle ve kalan süreyle; en yakın önce,
- * sayfada üç. Yayından sonra üç saat "Yayımlandı" der. Ağa çıkmaz: takvim pakette.
- */
 export function ReportDayWidget({ ctx, className }) {
   const { now } = ctx
   const { t } = useLocale()

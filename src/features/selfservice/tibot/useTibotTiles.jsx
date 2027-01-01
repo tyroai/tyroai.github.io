@@ -12,11 +12,6 @@ import { number } from "../kinds"
 import { MineBody, OnMeBody, TeamBody } from "./TibotTileBodies"
 import { useTibotTile } from "./useTibotTile"
 
-/**
- * Ticket sayfasının dört kutusu (`TileTray`): bende bekleyen · ekibimde · açtığım (listenin
- * okumasından, şu an) ve seçili dönemde kapanan (akışın `year` işlemi). Her kutunun ayrıntısı
- * kendi gövdesi (`tile.body`). `list`: `useTibotTickets` sonucu, `period`: dönemin adı.
- */
 export function useTibotTiles(list, year, period) {
   const { t, locale } = useLocale()
   const now = useMinuteNow().getTime()

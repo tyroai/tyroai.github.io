@@ -3,11 +3,6 @@ import "./worldClock.css"
 
 const TICKS = Array.from({ length: 12 }, (_, i) => i)
 
-/**
- * Analog kadran (SVG, iPhone'un dünya saati gibi): şehirde gündüzse açık, geceyse koyu yüz;
- * akrep ve yelkovan dakikada bir yerini alır (saniye ibresi yok — sürekli hareket boşta işlemci
- * yer, `docs/performance.md`). `home`: ana şehir, paletin renginde ince halka ve göbek.
- */
 export function ClockDial({ h, mi, night, home = false, className }) {
   const hour = ((h % 12) + mi / 60) * 30
   const minute = mi * 6

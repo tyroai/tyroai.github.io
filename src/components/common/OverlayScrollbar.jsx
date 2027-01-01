@@ -1,49 +1,11 @@
 import { useEffect, useRef } from "react"
 import { NOTCH_BLEED_REM } from "@/lib/edgeNotchGeometry"
 
-/**
- * Sayfanın kendi kaydırma çubuğu — ince, kısa, kendiliğinden sönen
- * (2026-09-29, istek: *"Akışım'daki scroll çubuğunu daha güzel ve kısa
- * yapabilir miyiz; çentiğe gelince kötü görünüyor"*).
- *
- * ⚠️ **NEDEN YERLİ ÇUBUK DEĞİL.** Tarayıcının çubuğu kaydırıcının sağ kenarında
- * TAM BOY koşuyor ve sağ kenar çentiği (`EdgeNotch`, `fixed`) tam o şeridin
- * üstünde duruyor: çubuk çentiğin cam kabuğunun ARKASINDAN geçip gri bir
- * şerit gibi görünüyordu. Yerli çubuğun ne boyu ne yolu değiştirilebiliyor
- * (`::-webkit-scrollbar-track` payı Chrome 121+'da `scrollbar-color` varken
- * yok sayılıyor, Firefox'ta hiç yok). Bu yüzden yerli çubuk gizlenip yerine
- * bu çiziliyor — ve rayı çentik ekrandayken çentiğin ÜST OMZUNDAN ÖNCE
- * bitiyor (`avoidNotch`).
- *
- * | ne | nasıl |
- * |---|---|
- * | görünüm | 5px, yuvarlak, mürekkebin %22'si (iki temada da kendi zıttı); üstüne gelince 7px · %38 |
- * | boy | içeriğe orantılı ama 36–72px arası — "kısa" istek, orantı yine yön veriyor |
- * | ne zaman | kaydırırken ve 1,1 sn sonrasına kadar; kenara (12px'lik görünmez şerit) gelince; sürüklerken |
- * | etkileşim | sürükle (işaretçi yakalamalı), raya tıkla → oraya kay |
- *
- * ⚠️ **HER KAYDIRMA KARESİNDE RENDER YOK.** Konum ve görünürlük doğrudan
- * stile / `data-*` özniteliğine yazılıyor, `requestAnimationFrame` ile
- * karede bir kez. Akışım ağır bir sayfa (küre, karusel, ipuçları) ve bir
- * `setState` her kaydırma olayında bileşeni yeniden çizerdi.
- *
- * ⚠️ **YALNIZ İNCE İŞARETÇİDE.** Dokunmatikte cihazın kendi kaydırma
- * göstergesi zaten ince ve kendiliğinden sönüyor; orada yerli olan kalıyor
- * (CSS: `.ms-scroll` gizlemesi `pointer: fine` altında).
- *
- * ⚠️ `aria-hidden`: ekran okuyucu kaydırma çubuğu okumaz; kaydırıcının kendisi
- * klavyeyle ve tekerlekle bugünkü gibi kayıyor.
- *
- * Kullanım: kaydırıcı `ms-scroll` sınıfını taşır ve bu bileşen ONUNLA AYNI
- * kutuyu kaplayan `relative` bir ebeveynin içinde, kaydırıcının kardeşi
- * olarak çizilir.
- */
 const INSET = 10
 const MIN_THUMB = 36
 const MAX_THUMB = 72
 const MIN_TRACK = 96
 const IDLE_MS = 1100
-// Çentiğin üst omzu ile rayın dibi arasındaki pay.
 const NOTCH_GAP = 14
 
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v))
@@ -62,10 +24,6 @@ export function OverlayScrollbar({ targetRef, avoidNotch = false }) {
     let idle = 0
     let drag = null
     let geo = { trackH: 0, thumbH: 0, max: 0 }
-    // Sayfanın aşağıya devam ettiğini söyleyen tek seferlik görünüş. Mount
-    // anında içerik çoğu zaman henüz taşmıyor (kartlar sonradan doluyor);
-    // ipucu bu yüzden İLK TAŞMA anına bağlı, mount'a değil (ölçüldü: mount'ta
-    // sınayan ilk sürüm hiç görünmüyordu).
     let hinted = false
 
     const layout = () => {
@@ -74,8 +32,6 @@ export function OverlayScrollbar({ targetRef, avoidNotch = false }) {
       const max = el.scrollHeight - el.clientHeight
       let bottom = box.bottom - INSET
       if (avoidNotch) {
-        // Çentik yalnız `lg`+ ve rıhtım kapalıyken var; yokken (ya da
-        // `display:none`ken genişliği 0) ray tam boy.
         const notch = document.querySelector('[data-slot="edge-notch"]')
         const r = notch?.getBoundingClientRect()
         if (r && r.width > 0 && r.left < box.right) {
@@ -132,7 +88,6 @@ export function OverlayScrollbar({ targetRef, avoidNotch = false }) {
       delete track.dataset.drag
       wake()
     }
-    // Rayın boş yerine basmak oraya kaydırır; başparmağa basmak sürüklemedir.
     const onTrackDown = (e) => {
       if (e.target !== track || e.button !== 0) return
       const r = track.getBoundingClientRect()
@@ -157,8 +112,6 @@ export function OverlayScrollbar({ targetRef, avoidNotch = false }) {
     track.addEventListener("pointerdown", onTrackDown)
     track.addEventListener("pointerenter", onEnter)
     track.addEventListener("pointerleave", onLeave)
-    // İçerik büyüyünce (kartlar dolunca) ya da kutu değişince (rıhtım,
-    // pencere) boy ve konum yeniden hesaplanır.
     const ro = new ResizeObserver(schedule)
     ro.observe(el)
     for (const child of el.children) ro.observe(child)

@@ -1,4 +1,3 @@
-/* tyroTicket araçları: dönem çubuğu, tarih takvimi, filtre paneli, açık filtre çipleri, sekmeler. */
 .trp-tools {
   display: flex;
   max-width: 100%;
@@ -36,7 +35,6 @@
   }
 }
 
-/* Çip: filtre seçeneği ve açık filtre */
 .trp-chips,
 .trp-active {
   display: flex;
@@ -97,7 +95,6 @@
   }
 }
 
-/* Filtre paneli */
 .trp-filter {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -211,7 +208,6 @@
   padding: 1rem 1.5rem;
 }
 
-/* Tarih takvimi: gün 36 (dokunmatikte 44); aralık tek kesintisiz şerit. */
 .trp-range-box {
   width: 17.5rem;
 }
@@ -300,7 +296,6 @@
   }
 }
 
-/* Dar düğmenin altında menü maddeleri satıra bölünmesin. */
 .trp-menu {
   width: max-content;
 }

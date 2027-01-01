@@ -2,18 +2,11 @@ import { num, pct } from "@/features/rm/lib/format"
 import { cn } from "@/lib/utils"
 import { useRmText } from "../data/useRmText"
 
-// Çevresi 100 birim: dilimin payı doğrudan çizgi uzunluğu.
 const R = 15.915
 
-/**
- * Proje saat halkası. Dilimin (ya da listedeki satırının) üstüne gelince o dilim kalınlaşır,
- * ötekiler soluklaşır; ortada payı, kodu ve saati yazar, boşta toplam saat. Projenin dilimine
- * basınca ayrıntısı açılır. Klavye yolu yanındaki liste: aynı `active` halkayı da sürer.
- */
 export function MixDonut({ segs, total, active, onActive, onProject }) {
   const { rt, locale } = useRmText()
   const cur = segs.find((s) => s.code === active)
-  // Dilimler ardışık: her biri öncekilerin toplamından başlar.
   const arcs = []
   let acc = 0
   for (const s of segs) {
@@ -29,7 +22,6 @@ export function MixDonut({ segs, total, active, onActive, onProject }) {
         role="img"
         aria-label={rt("rm.detail.mix.title")}
         onPointerLeave={() => onActive(null)}
-        // Halkanın ortası dilim değil: seçimi bırakır.
         onPointerOver={(e) => e.target === e.currentTarget && onActive(null)}
       >
         <circle
@@ -64,7 +56,7 @@ export function MixDonut({ segs, total, active, onActive, onProject }) {
           )
         })}
       </svg>
-      {/* Orta yazı listenin tekrarı: ekran okuyucu listeyi okur. */}
+      { }
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 grid place-items-center"

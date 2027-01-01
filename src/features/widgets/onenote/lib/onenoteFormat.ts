@@ -3,10 +3,6 @@ import { getDateTimeFormat } from "@/lib/intl-cache"
 
 const DAY = 24 * 3600e3
 
-/**
- * Satırın düzenlenme zamanı: bir hafta içinde göreli ("2 sa önce", "dün"), daha eskisi kısa tarih
- * ("12 Eki"; başka yılda yıl da). Saf (`now` verilir): testli.
- */
 export function editedLabel(date: Date | null, locale: string, now = Date.now()): string {
   if (!date) return ""
   const age = now - date.getTime()

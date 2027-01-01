@@ -5,7 +5,6 @@ import SquareArrowExpand01Icon from "@hugeicons/core-free-icons/SquareArrowExpan
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { useLocale } from "@/hooks/useLocale"
 
-/** Araç çubuğunun ikon düğmesi: görünen etiket yok, adı `aria-label` ve ipucu. */
 export function BarButton({ icon, label, onClick }) {
   return (
     <Tooltip>
@@ -24,11 +23,6 @@ export function BarButton({ icon, label, onClick }) {
   )
 }
 
-/**
- * Panelin pencere düğmeleri (`components/layout/dockBar`): genişlik yalnız masaüstünde (telefonda
- * panel sabit enli bir çekmece). Genişlik okları yalnız ENİ değiştirir; yanındaki kare sohbeti tam
- * sayfaya taşır — ikisi aynı glifi paylaşınca satır tek eylemin iki kez çizilmesi gibi okunuyordu.
- */
 export function DockControls({ bar }) {
   const { t } = useLocale()
   return (
@@ -50,14 +44,7 @@ export function DockControls({ bar }) {
   )
 }
 
-/**
- * Sohbet boşken (karşılama) ya da ajana erişim kilitliyken panelin üst şeridi: yalnız pencere
- * düğmeleri. Karşılamada kahraman küre aşağıda, başlık tekrar etmez; kilitliyken içerik
- * etkileşimsiz bir katmanda, düğmeler onun DIŞINDA kalmalı — yoksa panel kapatılamazdı.
- */
 export function DockBar({ bar }) {
-  // Kutusu konuşma başlığınınkiyle aynı (`ChatScreen` dolgusu + `ChatHeader` satırı): ilk mesajla
-  // düğmeler yerinden oynamasın.
   return (
     <div className="shrink-0 px-3 pt-2 pb-2 sm:px-4 sm:pt-3">
       <div className="flex min-h-10 items-center justify-end">

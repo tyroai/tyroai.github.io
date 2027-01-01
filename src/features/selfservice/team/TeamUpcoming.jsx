@@ -17,7 +17,6 @@ import { UpcomingFilter } from "./UpcomingFilter"
 const FIRST = 5
 const NONE = []
 
-/** Satırın ikinci satırı ve sağdaki tarih: izin ya da doğum günü / iş yıl dönümü. */
 function Detail({ item }) {
   const { t, locale } = useLocale()
   const o = item.occasion
@@ -42,17 +41,6 @@ function Detail({ item }) {
   )
 }
 
-/**
- * Telefonun çizelgesi — "Yaklaşanlar": önümüzdeki 6 haftadaki izinler, doğum günleri ve iş yıl
- * dönümleri tarih sırasıyla, her satır bir kart ("Ayşe Yılmaz · Yıllık İzin, 5 gün · 12–16 Eki";
- * yönetici ve ekip arkadaşında türsüz "İzinde"; gün satırı simgesiyle "Doğum günü · 12 Kas"); bugün
- * sürenler "Şu an", bugünkü günler "Bugün" rozetli. Basınca kişi bölmesi. Beşten fazlası "Tümünü
- * göster" ile. `window`/`onNav`: dönem gezinmesi (‹ Bugün ›; çizelgeyle aynı dönem,
- * `timelineWindow`) — varsayılan dönemde başlıkta "6 hafta", gezinince tarih aralığı. `first`:
- * "Tümünü göster"den önce görünen satır sayısı (Kartlar düzeninin yan sütununda çizelgenin boyuna
- * göre); `onNav` yoksa gezinme düğmeleri çizilmez (dönemi çizelge yönetir).
- * `picked`/`onPick`: tür filtresi (`UpcomingFilter`), seçim çizelgeyle ortak; `onPick` yoksa çizilmez.
- */
 export function TeamUpcoming({
   upcoming,
   window: win,
@@ -67,7 +55,6 @@ export function TeamUpcoming({
   first = FIRST,
 }) {
   const { t, locale } = useLocale()
-  // Telefon düzeninde kart yok: başlık bölüm adı, satırlar ayraçlı.
   const phone = usePhone()
   const titleId = useId()
   const [all, setAll] = useState(false)
@@ -75,7 +62,6 @@ export function TeamUpcoming({
   const items = upcoming.filter((it) => byKey.has(it.key))
   const list = pickItems(items, picked)
   const shown = all ? list : list.slice(0, first)
-  // Varsayılan dönem (bugünden 6 hafta) değilse başlık ve boş durum tarih aralığını söyler.
   const home = !win || (win.home && win.weeks === 6)
   return (
     <section

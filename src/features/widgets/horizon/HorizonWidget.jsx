@@ -21,14 +21,8 @@ import { useHorizon } from "./useHorizon"
 import "./horizon.css"
 import { useCardRefresh } from "@/components/common/cardRefresh/cardRefresh"
 
-// Dikey telefon ve dar pencere. `useIsMobile` değil: o yatay telefonu da sayar, orada büyük kart
-// yol haritası göstermeli.
 const NARROW_SCREEN = "(max-width: 767px)"
 
-/**
- * Düzen basamağı (`horizonTier`): boyamadan önce ölçülür (ilk karede atlama yok), kart boyu
- * değişince yeniden. Panoda kartın boyu (mini · büyük) da hesaba girer.
- */
 function useTier(ref) {
   const size = useSlotSize()
   const narrowScreen = useMediaQuery(NARROW_SCREEN)
@@ -62,13 +56,6 @@ function Skeleton() {
   )
 }
 
-/**
- * Ufukta — hedefler ve kilometre taşları: kişinin seçtiği To Do listelerindeki tarihli görevler.
- * Sıradaki hedef paletin dolgusuyla öne çıkar, gecikenler kırmızımsı, adımı olanın halkası dolar.
- * Mini (dar) kartta en çok üç hedef alt alta ("+n hedef" ile hepsi), büyük kartta (geniş kart,
- * sol sütun) yatay yol haritası — sayfa başına 2–4, genişliğe göre. Hedefe basınca ayrıntı;
- * başlıkta yeni hedef ve liste seçimi (dar kartta yalnız liste).
- */
 export function HorizonWidget({ ctx, className }) {
   const { t } = useLocale()
   const horizon = useHorizon()

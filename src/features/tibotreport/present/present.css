@@ -1,4 +1,3 @@
-/* Sunumun sahnesi, düğmeleri ve slayt seçicisi. */
 .trs-mode {
   position: fixed;
   inset: 0;
@@ -65,7 +64,6 @@
   background: var(--trp-on);
 }
 
-/* Slayt gelirken: başlık yükselir, çubuklar büyür. */
 @media (prefers-reduced-motion: no-preference) {
   .trs-live .trs-slide > * {
     animation: trs-arrive 280ms var(--trp-ease) backwards;
@@ -108,7 +106,6 @@
   }
 }
 
-/* Slaytlar */
 .trs-picker {
   position: fixed;
   inset: 0;
@@ -145,7 +142,6 @@
   width: 100%;
 }
 
-/* Telefon dik: slayt perdeyi doldurur, yan yana duranlar alt alta gelir. */
 .trs-mode[data-tall] .trs-stage {
   width: 100vw;
   height: 100dvh;
@@ -158,7 +154,6 @@
   aspect-ratio: auto;
   padding: calc(4rem + env(safe-area-inset-top, 0px)) 3em
     calc(4.5rem + env(safe-area-inset-bottom, 0px));
-  /* Kareye yakın pencerede boya göre küçülür: yalnız ene bakınca slaydın altı taşıyordu. */
   font-size: min(2cqw, 1.15dvh);
 }
 .trs-mode[data-tall] .trs-stage {

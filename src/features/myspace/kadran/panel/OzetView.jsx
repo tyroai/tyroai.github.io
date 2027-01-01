@@ -17,16 +17,8 @@ import { useKadranNotes } from "./useKadranNotes"
 
 const MARK = "\u0000"
 
-/**
- * ÖZET — günün tek cümlesi ve hemen işe yarayanlar: süren ya da sıradaki iş, ilk çakışma, kalan
- * toplantı · teslim · odak (dokunulabilir: kadranda o türün işleri öne çıkar, dokununca Akış o türle
- * açılır), mesai sonrası toplantılar, TYRO'nun önerileri ve notları (iki ayrı hap, ikisi de kapalı
- * başlar; biri açılınca öteki kapanır, açınca sayfa kaymaz). Altında "Sıradaki" iki satır (gün
- * bittiyse yarının ilkleri), öneri çipleri ve TYRO'ya sor.
- */
 const WEEKDAY = { weekday: "long" }
 
-// Özetin ilk cümlesinde işin adı yazılmaz (ürün sahibi): türü noktalı hap olarak ("● 1 toplantın").
 const oneKind = (x) => (["focus", "trip", "task"].includes(x.kind) ? x.kind : "meet")
 
 export function OzetView({
@@ -55,7 +47,6 @@ export function OzetView({
     overdue,
     eventOf,
   })
-  // Açık liste boşaldıysa (öneri yapıldı, not okundu) kapanır.
   const shown =
     open === "tyro" && !sugs.length
       ? null
@@ -95,12 +86,10 @@ export function OzetView({
       />
     </button>
   )
-  // Cümle sözlükten; yer tutucuların yerine düğme ve kalın yazı (dile göre dizilir).
   const say = (key, parts) => {
     const vars = Object.fromEntries(Object.keys(parts).map((k) => [k, `${MARK}${k}${MARK}`]))
     const bits = t(key, vars).split(MARK)
     return bits.map((p, i) => {
-      // Kısaltılmış adın "…"sından sonra cümle noktası yazılmaz ("Değerlendirme…." olmasın).
       const prev = i > 0 && i % 2 === 0 ? parts[bits[i - 1]] : null
       const cut = typeof prev?.props?.children === "string" && prev.props.children.endsWith("…")
       return <Fragment key={i}>{i % 2 ? parts[p] : cut ? p.replace(/^\./, "") : p}</Fragment>
@@ -118,7 +107,6 @@ export function OzetView({
   }
 
   const n = f.n
-  // Sıradaki iş günü (iş günlerinde yarın; Cuma akşamı ve hafta sonu Pazartesi).
   const target = workdayAhead(ctx.date)
   const nextEvents = firstOn(env.ctx.cal?.events, target) ?? []
   const nextLabel =
@@ -148,7 +136,6 @@ export function OzetView({
                 dur: <b>{durText(t, n.start - now)}</b>,
                 tok: tok(oneKind(n), [n], t(`kadran.say.one.${oneKind(n)}`)),
               })
-  // Cümlenin başındaki iş "Kalanında"ya bir daha sayılmaz.
   const later = (list) => list.filter((x) => x.id !== n?.id)
   const rest = [
     later(f.meets).length && tok("meet", later(f.meets), count("meet", later(f.meets).length)),
@@ -174,11 +161,8 @@ export function OzetView({
     )
     .slice(0, shown ? 1 : 2)
   const onlyTomorrow = !up.length || f.eod
-  // Sıradaki'de tek iş kaldıysa altta yarının ilk toplantısı: panelin boş kalan yeri bilgiyle dolar
-  // (Anasayfa denetimi B-15). Liste açıkken ya da gezinirken eklenmez.
   const plusOne = !onlyTomorrow && up.length === 1 && !shown && !scrubbing
   const tomorrow = onlyTomorrow || plusOne ? nextEvents.slice(0, plusOne ? 1 : 2) : null
-  // O güne teslimli görevler de (sesli nottan ya da To Do'dan eklenen): toplantıların altında.
   const dueTomorrow = onlyTomorrow ? tasksOn(env.ctx.board?.tasks, target) : []
 
   return (
@@ -220,7 +204,7 @@ export function OzetView({
             </>
           )}
         </p>
-        {/* Hap açılınca liste boyu kayarak açılır (220 ms); öteki hapa geçince yerine geçer. */}
+        { }
         <AnimatePresence initial={false} mode="popLayout">
           {shown && (
             <motion.div

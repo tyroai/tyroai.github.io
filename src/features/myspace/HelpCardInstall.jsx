@@ -14,15 +14,6 @@ import { PaperPages } from "./orb/PaperPages"
 
 const KICKER = "text-[0.6875rem] font-semibold uppercase tracking-[0.12em] text-brand"
 
-/**
- * Yardım kartını DEVRALAN kurulum önerisi (`useInstallPromo`): maskot kenardan "TYRO'yu yükle"
- * kartı uzatır — ekip kutlamasının kartıyla aynı sahne ve aynı ölçüler (`HelpCardColleagues`).
- * Yükle tarayıcının penceresini açar, iPhone/iPad Safari'de iki adımlı tarifi
- * (`IosInstallGuide`). Köşedeki × ("Şimdi değil") ve o pencerede vazgeçmek kartı bu oturumda
- * kapatır (yüklü değilse sonraki oturum yine önerir); kurulunca kart kendiliğinden çekilir
- * (`appinstalled`). Kart 1280'de ~176 px'e iniyor: iki
- * düğme yan yana sığmadığı için vazgeçme köşede. Slaytlar arasındaysa `next` (ok) Yükle'nin yanında.
- */
 export function HelpCardInstall({ ios, onDismiss, next = null }) {
   const { t, locale } = useLocale()
   const reduce = useReducedMotion()
@@ -40,7 +31,7 @@ export function HelpCardInstall({ ios, onDismiss, next = null }) {
       style={{ transformOrigin: "100% 100%" }}
       className="pointer-events-auto relative"
     >
-      {/* Ataşın arka parçası, arkadaki sayfalar (deste), önde kağıt ve ataşın ön parçası. */}
+      { }
       <PaperClip part="back" />
       <PaperPages />
       <div className="relative rounded-[1.25rem] bg-popover p-4 text-popover-foreground shadow-[0_20px_40px_-20px_rgb(0_0_0/0.5)] ring-1 ring-black/5">

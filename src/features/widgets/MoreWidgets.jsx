@@ -1,7 +1,6 @@
 import { useLocale } from "@/hooks/useLocale"
 import { ZoneGrid } from "./ZoneGrid"
 
-/** "Diğer widget'lar" — ana bölümün altında, 1 → 2 → 4 sütun, satır boyu sabit. */
 export function MoreWidgets({ render }) {
   const { t } = useLocale()
   return (

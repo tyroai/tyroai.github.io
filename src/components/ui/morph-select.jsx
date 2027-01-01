@@ -1,24 +1,3 @@
-/*
- * Morph select — Arc (uiarc.dev) › morph-select bileşeninden JSX'e uyarlandı.
- *
- * MIT License · Copyright (c) 2026 Elia Kuratli
- * Permission is hereby granted, free of charge, to any person obtaining a copy of this software
- * and associated documentation files (the "Software"), to deal in the Software without
- * restriction, including without limitation the rights to use, copy, modify, merge, publish,
- * distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the
- * Software is furnished to do so, subject to the following conditions: The above copyright
- * notice and this permission notice shall be included in all copies or substantial portions of
- * the Software. THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
- * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A
- * PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE
- * LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR
- * OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
- * DEALINGS IN THE SOFTWARE.
- *
- * Uyarlama: form alanı biçimi — tetik kabın tamamını kaplar, açılınca aynı yüzey aşağı doğru
- * listeye büyür (gerekirse `panelWidth` kadar genişler; altta yer yoksa yukarı). İkonlar Hugeicons, renkler temadan,
- * CSS modülü yerine Tailwind; arama Türkçe harfleri katlar (ı/i, ş/s…).
- */
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react"
 import { AnimatePresence, animate, motion, useMotionValue, useReducedMotion } from "motion/react"
 import { HugeiconsIcon } from "@hugeicons/react"
@@ -34,7 +13,6 @@ import { cn } from "@/lib/utils"
 
 const ENTER = [0.16, 1, 0.3, 1]
 const STANDARD = [0.22, 1, 0.36, 1]
-// Süreli yaylar katılık/sönüm olarak: yarıda yön değişirse hız korunur.
 const physical = (duration, bounce) => {
   const root = (2 * Math.PI) / (duration * 1.2)
   return { type: "spring", stiffness: root * root, damping: 2 * (1 - bounce) * root, mass: 1 }
@@ -76,19 +54,6 @@ const DEFAULT_STRINGS = {
   count: (n) => `${n}`,
 }
 
-/**
- * Tetiği listeye dönüşen seçici: açılınca tetik yüzeyi listeye büyür, vurgu seçenekler arasında
- * kayar, seçilen etiket listeden kalkıp tetiğe oturur. Gruplar, harf atlaması, uzun listede arama
- * ve listbox klavye düzeni (oklar, Home/End, PageUp/Down, Enter, Escape, Tab).
- * `items`: `{ value, label, meta?, keywords?, icon?, disabled?, aliasOf? }` ya da `{ label, options: […],
- * hideOnSearch? }`. İsteğe bağlı: `aliasOf` başka bir seçeneğin kopyası (ör. "son kullanılanlar"
- * bölümü; kendi `value`'su tekil olmalı) — seçilince asıl değer seçilir; `hideOnSearch` bölümü
- * aramada gizler (sonuçlar iki kez görünmesin).
- * Etiket dışarıda çiziliyorsa `labelledBy`; tetiğin kimliği `id` (form etiketi ve hata odağı için).
- * Escape yalnız listeyi kapatır (yayılmaz; açıkken kök `data-morph-open` taşır).
- * Uzun liste kaydırdıkça parça parça çizilir (`hooks/useGrowingList`); arama tüm listede.
- * `notice`: listenin altında durum (`common/OptionsNotice`: seçenekler geliyor / gelemedi).
- */
 export function MorphSelect({
   id,
   label,
@@ -151,7 +116,6 @@ export function MorphSelect({
   const current =
     active !== null && enabled.some((o) => o.value === active) ? active : (enabled[0]?.value ?? null)
   const resultCount = visible.reduce((n, s) => n + s.options.length, 0)
-  // Uzun liste kaydırdıkça parça parça çizilir; vurgulu satır (klavyeyle sona gidilse de) hep çizili.
   const activeAt = useMemo(() => {
     let i = 0
     for (const s of visible) for (const o of s.options) {
@@ -168,7 +132,6 @@ export function MorphSelect({
   })
   const shown = useMemo(() => sliceSections(visible, limit), [visible, limit])
 
-  /* Tek yüzey: genişlik, yükseklik ve köşe yayla tetikle açık liste arasında gider. */
   const shapeW = useMotionValue("100%")
   const shapeH = useMotionValue("100%")
   const radius = useMotionValue(RADIUS.closed)
@@ -233,10 +196,6 @@ export function MorphSelect({
     return () => observer.disconnect()
   }, [place, read])
 
-  // Liste kaydırılan kabın (form gövdesi) dibine sığsın, alt çerçeveye değmesin: önce kabın alt
-  // dolgusu açılır (kap büyüyebiliyorsa pencere aşağı uzar). Yine sığmazsa (uzun masraf
-  // tablosunun son satırı) ve tetiğin üstünde daha çok yer varsa liste yukarı açılır; o da
-  // yetmezse liste kalan yere kısalır (taban 120 px). Kapanınca dolgu geri alınır.
   const [up, setUp] = useState(false)
   const padRef = useRef(null)
   const unpad = useCallback(() => {
@@ -263,7 +222,6 @@ export function MorphSelect({
     const lid = lidRef.current?.offsetHeight ?? 0
     const GAP = 20
     const need = lid + face.offsetHeight + GAP
-    // Görünür pencere: kaydırılan kap (yoksa ekran), ekranla kesişimi.
     const bounds = () => {
       const r = box?.getBoundingClientRect()
       return { top: Math.max(0, r?.top ?? 0), bottom: Math.min(window.innerHeight, r?.bottom ?? Infinity) }
@@ -271,7 +229,6 @@ export function MorphSelect({
     let extra = 0
     let pad = 0
     if (box) {
-      // Listenin dibi ile kabın İÇERİĞİNİN dibi (son çocuk + alt dolgu) arasındaki açık.
       const last = box.lastElementChild?.getBoundingClientRect().bottom ?? 0
       pad = parseFloat(getComputedStyle(box).paddingBottom) || 0
       extra = anchor.getBoundingClientRect().top + need - (last + pad)
@@ -285,13 +242,11 @@ export function MorphSelect({
       setUp(false)
       return false
     }
-    // Aşağıda yer yok: dolgu geri alınır (pencere ortalıysa tetik yerine döner), üstteki yer ölçülür.
     unpad()
     const overUp = bounds().top + need - anchor.getBoundingClientRect().bottom
     const flip = overUp < over
     setUp(flip)
     const cut = flip ? overUp : over
-    // Aşağı açılıp kısalan listede büyüyemeyen dolgu geri alınmış kalır (boş kaydırma çubuğu olmasın).
     if (!flip && box && extra > 0) {
       padRef.current = { box, was: box.style.paddingBottom }
       box.style.paddingBottom = `${Math.max(pad, pad + extra - over)}px`
@@ -304,27 +259,22 @@ export function MorphSelect({
   useLayoutEffect(() => {
     if (live.current.open === open) return
     live.current.open = open
-    // Yön yalnız açılışta seçilir: kapanırken yüzey aynı kenara katlansın.
     const flip = open ? fitList() : false
     if (!open) unpad()
     sizes.current = read() ?? sizes.current
     place(true)
-    // Kaydırılan kapta (form gövdesi) açılan liste görünür alana gelsin.
     const see = seeRef.current
     if (!see) return
-    // Kapanınca işaret de söner: yüksekliği kalırsa kapta boş bir kaydırma payı bırakır.
     if (!open) {
       see.style.height = ""
       see.style.top = ""
       return
     }
     see.style.height = `${sizes.current.lid + sizes.current.listH}px`
-    // Yukarı açılan listede işaret tetiğin üstüne uzanır.
     if (flip) see.style.top = `${-sizes.current.listH}px`
     see.scrollIntoView?.({ block: "nearest", behavior: reduced ? "auto" : "smooth" })
   }, [open, place, read, reduced, fitList, unpad])
 
-  /* Vurgu seçenekler arasında kendi yayıyla kayar; etkin seçenek yokken söner. */
   const hy = useMotionValue(0)
   const hh = useMotionValue(0)
   const ho = useMotionValue(0)
@@ -356,7 +306,6 @@ export function MorphSelect({
     }
   }, [current, hh, ho, hy, open, reduced, visible])
 
-  /* Odak kapakta kalır: aramalı listede arama kutusu, değilse etkin seçeneği taşıyan tetik. */
   const pendingFocus = useRef(null)
   useLayoutEffect(() => {
     const target = pendingFocus.current
@@ -366,18 +315,15 @@ export function MorphSelect({
   }, [open])
 
   const typeahead = useRef({ buffer: "", at: 0 })
-  // Boşluk keydown'da açar/seçer; keyup'taki tıklama bunu geri almasın.
   const suppressClick = useRef(false)
   const touchOpen = useRef(false)
 
   const openList = (focus, seed = "") => {
     if (disabled || open) return
     setQuery(seed)
-    // Seçili değerin ilk görünümü etkin olur (kopyası üstteyse liste kaymadan orada açılır).
     const first = all.find((o) => realValue(o) === selected)?.value ?? selected
     setActive(focus !== undefined ? focus : first)
     scrollIntent.current = true
-    // Dokunuşla açılan aramalı listede ekran klavyesi kendiliğinden açılıp listeyi örtmesin.
     pendingFocus.current = canSearch ? (touchOpen.current ? null : "input") : "trigger"
     setAnnouncement("")
     setOpen(true)
@@ -499,7 +445,6 @@ export function MorphSelect({
     }
   }
 
-  // Dışarı basış ya da odağın çıkması listeyi tetiğe geri katlar.
   useEffect(() => {
     if (!open) return
     const down = (e) => !rootRef.current?.contains(e.target) && close(false)
@@ -539,8 +484,6 @@ export function MorphSelect({
   const showSearch = open && canSearch
   const layer = change.value === selected ? change : { ...change, fly: null }
   const end = align === "end"
-  // Yukarı açılış satır içi stille (yeni sınıf yok): yüzey ve kapak alttan tutunur, liste kapağın
-  // üstünde, ayraç listenin altında.
   const edge = up ? { top: "auto", bottom: 0 } : undefined
 
   return (
@@ -727,11 +670,10 @@ export function MorphSelect({
               style={{ insetInline: "0.875rem", ...(up ? { bottom: 0 } : { top: 0 }) }}
               className="pointer-events-none absolute h-px bg-border/70"
             />
-            {/* Kayan kap listbox'ın kendisi: odak arama kutusunda kalır (aria-activedescendant),
-                açık bir combobox'ın listesi olarak tanınır (axe: scrollable-region-focusable). */}
+            {
+}
             <div ref={scrollRef} id={listId} role="listbox" aria-labelledby={labelId} style={up ? { paddingTop: 0, paddingBottom: "0.375rem" } : undefined} className={cn(
                 "max-h-(--ms-list-max) overflow-x-hidden overscroll-contain pt-1.5 [scrollbar-width:thin]",
-                // Kapalı liste kaydırılamaz (inert): klavyeyle ulaşılamayan kayan bölge kalmasın.
                 open ? "overflow-y-auto" : "overflow-y-hidden",
               )}>
               <div className="relative grid grid-cols-[minmax(0,1fr)] gap-0.5">
@@ -765,7 +707,6 @@ export function MorphSelect({
                         }}
                         onClick={(e) => {
                           if (!tap.isTap(e)) return
-                          // Seçili olana yeniden basmak: çağıran isterse seçimi geri alır.
                           if (realValue(o) === selected) onReselect?.(selected, o)
                           commit(o, e.currentTarget)
                         }}

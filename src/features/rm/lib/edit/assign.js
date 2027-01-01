@@ -1,10 +1,7 @@
-// Kişi ata ekranının saf mantığı (şartname v6.2 team62): satırlar, doğrulama, aşım kararı.
-// Satır: { k, rid, from, to, days: [0..4], h: "" | "6" } — h metin, boş = saat girilmedi.
 import { toDay, toIso } from "@/lib/rm/engine/dates"
 import { WD5 } from "./load"
 import { rowSig, uid } from "./ops"
 
-/** Atamanın yapılabileceği aralık: plan başlangıcından önce olamaz. */
 export function projectWindow(p, plan) {
   const PS = toIso(Math.max(toDay(p.start), plan.start))
   return { PS, PE: p.end < PS ? PS : p.end }
@@ -20,10 +17,6 @@ export function makeRow(rid, h, PS, PE) {
   return { k: uid(), rid, from: PS, to: PE, days: WD5.slice(), h: h == null ? "" : String(h) }
 }
 
-/**
- * Açılış satırları: kurallar (proje aralığına kırpılır), yalnız elle günü olanlar (saatsiz satır)
- * ve ekipte olup kuralı olmayanlar. `pend` simülasyondan gelen öneri: { rids, h }.
- */
 export function initialRows(st, pid, PS, PE, pend) {
   const has = (rid) => st.resources.some((r) => r.id === rid)
   const p = st.projects.find((x) => x.id === pid)
@@ -54,16 +47,13 @@ export function initialRows(st, pid, PS, PE, pend) {
   return { rows, ovOnly, sig0 }
 }
 
-/** Kişinin matristen elle girilmiş toplam saati. */
 export function manualHours(st, pid, rid) {
   const o = st.ov?.[`${pid}|${rid}`]
   return o ? Object.values(o).reduce((a, b) => a + b, 0) : 0
 }
 
-/** Satır saat girildi mi? */
 export const hasHours = (x) => x.h !== "" && +x.h > 0
 
-/** Satırların ekip sırasına göre gruplanması. */
 export function groupRows(rows, teamOf, order) {
   const g = {}
   for (const x of rows) {
@@ -79,10 +69,6 @@ export function groupRows(rows, teamOf, order) {
     .map((tm) => ({ tm, rows: g[tm] }))
 }
 
-/**
- * Projenin kategori ekipleri (v6.0 catTeams): kategori yoksa ya da birinin ekibi tanımsızsa
- * "açık" (tüm ekipler); değilse kategorilerin ekipleri.
- */
 export function catTeams(st, cats, order) {
   const all = order.filter((tm) => st.resources.some((r) => r.team === tm))
   if (!cats?.length) return { teams: all, open: true }
@@ -91,7 +77,6 @@ export function catTeams(st, cats, order) {
   return { teams: all.filter((tm) => sets.some((s) => s.includes(tm))), open: false }
 }
 
-/** İlk hatalı satır: { k, rid, code, a?, b? } ya da null. Kodlar `rm.assign.err.*`. */
 export function validateRows(rows, PS, PE) {
   for (const x of rows) {
     const f = toDay(x.from)
@@ -108,7 +93,6 @@ export function validateRows(rows, PS, PE) {
   return null
 }
 
-/** Saat girilen ve değişen kişilerin istenen saat haritası (aşım denetimi için). */
 export function needOf(kit, rows, same) {
   const P = {}
   for (const x of rows) {
@@ -123,11 +107,6 @@ export function needOf(kit, rows, same) {
   return P
 }
 
-/**
- * Kaydetmeden önce kapasite denetimi. Aşım yoksa null; varsa kişi kişi fazla mesai, kırpılınca
- * kaybolan saat ve öteleme önerisi: { items, Y (yeni bitiş ya da null), fits }. `ex` yükten
- * düşülen proje(ler) (taşımada hedef ve eski proje, şartname checkAndApply).
- */
 export function overloadCheck(kit, pid, p, P, ex = pid) {
   const items = []
   for (const rid of Object.keys(P)) {

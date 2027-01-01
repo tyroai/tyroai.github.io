@@ -19,16 +19,6 @@ import { CATALOG } from "./layout"
 import { CATALOG_GROUPS, groupCatalog, groupOf, searchCatalog } from "./lib/catalogGroups"
 import "./catalog/widgetCatalog.css"
 
-/**
- * "Widget ekle" kataloğu — panoda olmayan widget'lar, gerçek verinle canlı
- * önizlemeleriyle, ne işe yaradıklarına göre bölümlerde (`lib/catalogGroups`). Üstte solda bölüm
- * çipleri, sağda arama düğmesi (ad, açıklama, ⓘ metni ve bölüm adı; Türkçe duyarsız); katalogda
- * yazmaya başlamak da aramayı açar. ÇOKLU SEÇİM:
- * istediklerini işaretle, "Ekle (n)" hepsini birden ekler (sıra işaretleme sırası); seçim
- * filtre değişince korunur. Önizlemeler yalnız pencere açıkken çizilir. Seçim, arama ve bölüm
- * her açılışta boşalır; aramada Esc önce aramayı temizler, sonra pencereyi kapatır. `onClosed`:
- * pencere kapanınca odağın gideceği yeri sayfa seçer (eklenen karta).
- */
 export function WidgetCatalog({ open, onOpenChange, ids, render, onAdd, onClosed }) {
   const { t } = useLocale()
   const [picked, setPicked] = useState([])
@@ -36,7 +26,6 @@ export function WidgetCatalog({ open, onOpenChange, ids, render, onAdd, onClosed
   const [group, setGroup] = useState(null)
   const [searching, setSearching] = useState(false)
   const search = useRef(null)
-  // Alan açılınca odak ona (düğmeyle ya da yazmaya başlayınca).
   useEffect(() => {
     if (searching) search.current?.focus()
   }, [searching])
@@ -77,7 +66,6 @@ export function WidgetCatalog({ open, onOpenChange, ids, render, onAdd, onClosed
       <DialogContent
         showCloseButton={false}
         onCloseAutoFocus={onClosed}
-        // Odak pencerenin kendisinde (arama düğmesi kapalı kalsın); yazmaya başlamak aramayı açar.
         onOpenAutoFocus={(e) => {
           e.preventDefault()
           e.target?.focus?.()
@@ -86,7 +74,6 @@ export function WidgetCatalog({ open, onOpenChange, ids, render, onAdd, onClosed
           const el = e.target instanceof Element ? e.target : null
           if (e.key.length !== 1 || e.metaKey || e.ctrlKey || e.altKey || e.key === " ") return
           if (el?.closest("input, textarea, [contenteditable='true']")) return
-          // Alan açıksa odağı al, harf oraya düşer; kapalıysa harfi biz yazar, alanı açarız.
           if (search.current) return search.current.focus()
           e.preventDefault()
           setQuery((q) => q + e.key)
@@ -97,8 +84,6 @@ export function WidgetCatalog({ open, onOpenChange, ids, render, onAdd, onClosed
           e.preventDefault()
           setQuery("")
         }}
-        // `overflow-clip`, `hidden` DEĞİL: gizli taşma kodla kaydırılabiliyor — kutu seçilince
-        // tarayıcı onay kutusunu göstermek için pencereyi kaydırıyor, başlık ekrandan çıkıyordu.
         className="flex max-h-[calc(100dvh-1rem)] flex-col gap-0 overflow-clip p-0 sm:max-h-[88vh] sm:max-w-5xl"
       >
         <DialogHeader className="relative border-b border-border px-5 pt-4 pb-3 sm:px-6">
@@ -181,7 +166,7 @@ export function WidgetCatalog({ open, onOpenChange, ids, render, onAdd, onClosed
             {query.trim() ? t("widgetEdit.found", { n: matched.length }) : ""}
           </p>
         </div>
-        {/* Telefonda da TEK satır: sayı solda, düğmeler sağda (alt alta üç satır yer yiyordu). */}
+        { }
         <DialogFooter className="flex-row flex-wrap items-center justify-end gap-2 border-t border-border px-5 py-3 sm:px-6">
           <p aria-live="polite" className="me-auto text-[0.8125rem] text-muted-foreground">
             {t("widgets.catalogDialog.picked", { n: picked.length })}

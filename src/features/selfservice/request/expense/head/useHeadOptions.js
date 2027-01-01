@@ -6,13 +6,6 @@ import { capFirst } from "../../formUi"
 
 const COMPANY_SLOT = PROMPT_TEMPLATES.expense.slots.company
 
-/**
- * Başlık şeridinin listeleri: kimin adına (kendim + İK'da yetki verenler, ad ve e-posta) ve
- * şirket (kendi şirketim, sonra kod · unvan; arama ikisinde de geçer). "Kendim" kişinin adıyla
- * yazılır (`owners.name`, `useExpenseOwners`), bilinmiyorsa "Kendim". Kişinin şirketi formun
- * açılışında listeden seçili gelir (`useRequestForm` › `ownCompany`). `ownerNote`: yetki
- * listesinin durumu — okunuyor · okunamadı · kimse yetki vermemiş; listede görünür metin.
- */
 export function useHeadOptions(owners) {
   const { t, locale } = useLocale()
   const self = owners.name || t("selfService.form.head.self")

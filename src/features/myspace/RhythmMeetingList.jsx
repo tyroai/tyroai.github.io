@@ -12,14 +12,6 @@ const LIMIT = 3
 const PILL =
   "inline-flex h-7 items-center gap-1 rounded-full px-2.5 text-[0.75rem] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-white/70 [@media(pointer:coarse)]:h-9"
 
-/**
- * Toplantı ritminin ipucundaki liste — bir günün toplantıları (saat · konu).
- * Konuya basınca toplantı önizlemesi açılır (özetin öteki ipuçlarıyla aynı).
- * GEÇMİŞ bir Teams toplantısının üstüne gelince (klavye odağında ve
- * dokunmatikte hep) iki eylem açılır: **Sohbet** (Teams'te toplantı sohbeti;
- * katılma linkinden kurulabiliyorsa) ve **Özet** (Copilot'un yapay zekâ özeti —
- * `MeetingSummaryDialog`). Düğmeler kapalıyken yer tutmaz.
- */
 export function RhythmMeetingList({ items, timeFmt, now, onOpen, onSummary }) {
   const { t } = useLocale()
   const isMobile = useIsMobile()

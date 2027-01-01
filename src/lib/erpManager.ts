@@ -4,22 +4,14 @@ import { MEMBER_SELECT_BASIC } from "@/lib/directReports"
 import { graphGet, STATUS, type MsalAccount, type MsalInstance } from "@/lib/graph"
 import { call, serviceAllowedNow, type LeaveServiceError } from "@/lib/leaveService"
 
-/**
- * Bağlı olunan kişi ERP'den (Entra'daki yönetici geç güncelleniyor); adının yazımı, bölümü ve
- * unvanı o kişinin Entra kaydından. Entra'nın yöneticisi yalnız ERP'de yönetici tanımlı değilse ya
- * da ERP bu kişide hiç sorulamıyorsa yazılır. ERP geç kalır ya da hata verirse isim yazılmaz:
- * işten ayrılmış birini göstermektense satır boş kalır.
- */
 
 export type Manager = NonNullable<ReturnType<typeof managerFromGraph>>
 type ErpManager = { name: string; email: string; personnel: string; title: string }
 
 const LOOKUP_MS = 20_000
-// Görevli kapalı ya da kişinin ERP çalışan kaydı yok: geçici değil, sorulacak ERP yok.
 const NO_ERP = new Set(["unavailable", "noWorker"])
 const SELECT = `${MEMBER_SELECT_BASIC},employeeId`
 
-/** Görevliden; `email` yalnız adına masraf girilebilen kişi. ERP'de yönetici yoksa null. */
 async function readErpManager(email = ""): Promise<ErpManager | null> {
   if (!(await serviceAllowedNow())) return null
   const query = email ? `?${new URLSearchParams({ email })}` : ""
@@ -42,7 +34,6 @@ const complete = (person: Manager, erp: ErpManager): Manager => ({
   personnel: person.personnel || erp.personnel || null,
 })
 
-/** `graph`: Entra'nın yöneticisi (yoksa null). ERP cevap vermediyse hata fırlatır. */
 export async function resolveManager(
   instance: MsalInstance,
   account: MsalAccount,

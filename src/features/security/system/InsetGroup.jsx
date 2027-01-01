@@ -4,11 +4,6 @@ import Alert02Icon from "@hugeicons/core-free-icons/Alert02Icon"
 import { useLocale } from "@/hooks/useLocale"
 import { cn } from "@/lib/utils"
 
-/**
- * Apple'ın "inset grouped" listesi, sade giysiyle: küçük büyük harfli grup başlığı (`lang` —
- * "YETKİLERİM" doğru yazılsın; ürün adında `titleLang="en"`: "MICROSOFT", "MİCROSOFT" değil),
- * çerçevesiz soluk gövde, ayraçlı satırlar, altta tek satır ipucu.
- */
 export function InsetGroup({ id, title, hint, titleLang, children }) {
   const { locale } = useLocale()
   return (
@@ -30,10 +25,6 @@ export function InsetGroup({ id, title, hint, titleLang, children }) {
   )
 }
 
-/**
- * Satır: solda ad, sağda değer. `stacked`: uzun değer (kapsam listesi, açıklama) adın altında
- * tam genişlikte ve soldan hizalı — oynak bir sol kenara karşı sağa dayalı liste taranamıyor.
- */
 export function InsetRow({ label, children, stacked }) {
   if (stacked) {
     return (
@@ -53,7 +44,6 @@ export function InsetRow({ label, children, stacked }) {
   )
 }
 
-/** Kod değeri çipi (kapsam, kimlik, anahtar): eşit aralıklı, harf harf okunur. */
 export function CodeChip({ children }) {
   return (
     <span className="inline-flex max-w-full items-center rounded-md bg-background px-1.5 py-0.5 text-[0.75rem] tabular-nums tracking-[0.015em] [font-variant-ligatures:none] text-foreground/90 [overflow-wrap:anywhere] dark:bg-white/[0.06]">
@@ -62,7 +52,6 @@ export function CodeChip({ children }) {
   )
 }
 
-/** Çip listesi — hep soldan. */
 export function Chips({ items }) {
   if (!items?.length) return <span className="text-muted-foreground">—</span>
   return (
@@ -74,10 +63,6 @@ export function Chips({ items }) {
   )
 }
 
-/**
- * Üç değerli cevap: evet · hayır · henüz çözülmedi. Çözülmemiş hâl "hayır" GİBİ çizilmez.
- * Evet sessiz başarı tonunda; hayır soluk (bir arıza değil, bir olgu).
- */
 export function Verdict({ value, yes, no, pending }) {
   if (value === undefined) {
     return <span className="text-[0.8125rem] font-normal text-muted-foreground">{pending}</span>

@@ -3,11 +3,9 @@ import { useUrlCommand } from "@/hooks/useUrlCommand"
 import { stepCursor, toWeekday } from "../lib/planDay"
 import { monthSpan, weekSpan } from "../lib/planWeekend"
 
-// Takvim'deki kısayollar (D/W/M) ve Türkçe karşılıkları (Gün, Hafta, Ay).
 const SCOPE_KEYS = { d: "day", g: "day", w: "week", h: "week", m: "month", a: "month" }
 const isDayKey = (v) => /^\d{4}-\d{2}-\d{2}$/.test(v)
 
-/** Kısayol yazı alanında, açık menüde ya da pencerede çalışmaz. */
 function typing(target) {
   if (!(target instanceof Element)) return false
   return Boolean(
@@ -17,12 +15,6 @@ function typing(target) {
   )
 }
 
-/**
- * Sayfanın konumu: kapsam (gün · hafta · ay) ve seçili gün. `null` imleç = bugün (hafta sonundaysa
- * gelecek Pazartesi); elle seçilen gün hafta sonu olabilir (kaydı olan Cumartesi). `span`: okunan
- * günler (hafta Pzt–Paz, ay tamamı). `?day=YYYY-AA-GG` başka yerden o günü açar; klavyede ← →
- * dönem, T bugün, D/G gün, W/H hafta, M/A ay.
- */
 export function usePlanCursor(today) {
   const [scope, setScope] = useState("week")
   const [cursor, setCursor] = useState(null)
@@ -31,7 +23,6 @@ export function usePlanCursor(today) {
   const shift = useCallback((dir) => setCursor(stepCursor(day, scope, dir)), [day, scope])
   const goToday = useCallback(() => setCursor(null), [])
   const pickDay = useCallback((key) => setCursor(new Date(`${key}T00:00:00`)), [])
-  // Ay ızgarasında güne basınca o günün ayrıntısına inilir.
   const openDay = useCallback(
     (key) => {
       pickDay(key)

@@ -5,7 +5,6 @@ import { CountText } from "./CountText"
 import { listIcon } from "./listIcon"
 import { VIEW_META } from "./viewMeta"
 
-/** Dar kapsayıcıda rayın yerine: görünümler ve listeler tek yatay şeritte. */
 export function ChipStrip({ board, view, counts, onView }) {
   const { t } = useLocale()
   const items = [

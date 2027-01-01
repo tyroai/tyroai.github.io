@@ -1,8 +1,4 @@
-/* Sahne şeridinin üç biçimi (`SceneStrip`, Profil › Görünüm'den seçilir): seçici (D, varsayılan),
-   alt çizgili sekmeler (B), yalnız simgeler (E). Ölçüler onaylanan prototipten; seçici ve düzenle
-   düğmesi B ve D'de zeminsiz (üstüne gelince kart zemini ve hafif gölgeyle kabarır), E'de yalnız simge (düzenlerken hepsinde paletin dolgusu, `scenes.css`). */
 
-/* ---------- Ortak seçenek ---------- */
 .scs-track {
   display: inline-flex;
   align-items: center;
@@ -41,7 +37,6 @@
   pointer-events: none;
 }
 
-/* ---------- B · Sekmeler: alt çizgi, zeminsiz ---------- */
 .scn[data-strip="tabs"] {
   border-bottom: 1px solid color-mix(in oklab, var(--foreground) 8%, transparent);
 }
@@ -72,7 +67,6 @@
   font-size: var(--text-body);
 }
 
-/* ---------- E · Simgeler: gri kapsül, yalnız seçilinin adı ---------- */
 .scn[data-strip="icons"] .scs-track {
   padding: 0.125rem;
   border-radius: 999px;
@@ -124,14 +118,12 @@
   display: none;
 }
 
-/* ---------- D · Seçici: tek düğme + menü ---------- */
 .scn {
   --scs-raise:
     0 0 0 1px color-mix(in oklab, var(--foreground) 6%, transparent),
     0 1px 2px color-mix(in oklab, var(--foreground) 6%, transparent),
     0 6px 16px -6px color-mix(in oklab, var(--foreground) 16%, transparent);
 }
-/* Koyu temada gölge siyah kalır (ön plan tonu orada beyaz hale olurdu). */
 .dark .scn {
   --scs-raise:
     0 0 0 1px color-mix(in oklab, var(--foreground) 9%, transparent),
@@ -145,7 +137,6 @@
   min-width: 0;
   max-width: 100%;
   height: calc(var(--spacing-control) + 0.25rem);
-  /* Zeminsiz: simge sayfanın kenarıyla hizalı başlar, pay yalnız kabaran yüzey için. */
   margin-inline-start: -0.25rem;
   padding-inline: 0.25rem 0.875rem;
   border-radius: 999px;
@@ -158,7 +149,6 @@
 .scs-pick:focus-visible {
   box-shadow: 0 0 0 2px color-mix(in oklab, var(--ring) 60%, transparent);
 }
-/* Kabaran yüzey (üstüne gelince ve menü açıkken): kart zemini, ince çizgi, hafif gölge. */
 .scs-pick[data-state="open"] {
   background: var(--card);
   box-shadow: var(--scs-raise);
@@ -193,7 +183,6 @@
   font-weight: 500;
   font-variant-numeric: tabular-nums;
 }
-/* Sıradaki sahne: kuraldan ince bir çizgiyle ayrılır; adı koyu, gerisi ikincil. */
 .scs-next {
   display: inline-flex;
   flex: none;
@@ -228,7 +217,6 @@
 .scs-menu {
   min-width: 17rem;
 }
-/* Ad hep tam okunur; sığmazsa kuralın sonu kısalır. */
 .scs-menu-name {
   flex: 1 0 auto;
   max-width: 11rem;
@@ -247,7 +235,6 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* ---------- Düzenle düğmesi dinlenirken (B ve D zeminsiz palet yazısı; E yalnız simge) ---------- */
 .scn[data-strip="picker"] .scn-edit:not([data-editing]),
 .scn[data-strip="tabs"] .scn-edit:not([data-editing]),
 .scn[data-strip="picker"] .scn-edit:not([data-editing]) {
@@ -292,12 +279,10 @@
     height: 2.75rem;
   }
 }
-/* Dar şerit (telefon): seçici adı kısalır, kural gizlenir; sekmeler kendi içinde kayar. */
 @container myspace (max-width: 34rem) {
   .scs-pick-rule {
     display: none;
   }
-  /* Telefonda sıradaki yalnız simge ve saat: "☾ 17:00". */
   .scs-next {
     padding-inline-start: 0;
     border-inline-start: 0;

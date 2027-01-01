@@ -13,37 +13,6 @@ import { trSort } from "@/lib/utils"
 import { onSessionClear } from "@/lib/sessionCache"
 import { useRefreshEdge } from "@/hooks/useRefreshEdge"
 
-/**
- * Keşfet › Dosyalarım'ın GEZİNME kancası — bir konumun içeriği.
- *
- * Konumlar (düz veri, adreste taşınan kimliklerden kurulur):
- *   `{ kind: "onedrive" }`                      → kişinin OneDrive kökü
- *   `{ kind: "drive", driveId }`                → bir kitaplığın kökü
- *   `{ kind: "folder", driveId, itemId }`       → bir klasör
- *   `{ kind: "site", siteId }`                  → sitenin belge kitaplıkları
- *   `{ kind: "sites" }`                         → kök site + takip edilenler (Hızlı erişim)
- *   `{ kind: "sites", teams: true }`            → SharePoint kökü: + ekiplerin (§7.6: 3 istek)
- *   `{ kind: "teams" }`                         → yalnız ekipler (Microsoft 365 grupları)
- *
- * Header'daki panelin `useDriveItems`inden AYRI, bilerek: panel gezinirken
- * eski listeyi yerinde tutuyor (küçük bir panelde doğru), bu sayfa ise
- * `{ key, value }` tutuyor — yeni klasörün başlığı altında eskisinin satırı
- * çizilmez.
- *
- * ⚠️ **`$orderby` VE GENİŞ `$select` TEK-YETENEK ELEMESİYLE** (§7.3,
- * `lib/filesLadder.js`). Geniş liste `remoteItem` ve `createdBy`ı da istiyor;
- * kiracıda ÖLÇÜLMEDİ (P7). 400 gelince önce YALNIZ `$orderby` kapatılıp
- * denenir, sonra YALNIZ dar liste, sonra ikisi birden; adım ancak kurtaran
- * istek 200 dönünce hesap başına oturum boyunca yazılır. Eski basamak
- * `$orderby`ı 400'ü görür görmez suçluyordu — reddedilen geniş `$select`
- * iken bile. Sıralama kapalıysa yüklenen sayfa istemcide sıralanır
- * (`clientSorted` — çağıran "sıralama yüklenenlerde" notunu buradan çizer).
- *
- * ⚠️ **KISMİ SONUÇ SÖYLENİR, ÖNBELLEĞE GİRMEZ.** SharePoint kökü üç uçtan
- * geliyor (kök site · takip edilenler · ekipler); biri düşerse ötekiler
- * çizilir ama `partial` hangisinin okunamadığını, `parts` her birinin durumunu
- * taşır — sessizce eksik bir liste "sitem yok" gibi okunurdu.
- */
 
 const SITE_SEL = "id,displayName,name,webUrl"
 const FILES = ["Files.Read.All"]
@@ -56,11 +25,8 @@ const TEAMS_MAX_NEXT = 5
 
 const cache = new Map()
 const inflight = new Map()
-/** Parça önbelleği (`${hesap}::root|followed|teams`): Hızlı erişim ile SharePoint kökü aynı kök/takip okumasını paylaşır. */
 const parts = new Map()
-/** `${hesap}::${groupId}` → çözülmüş sürücü (oturum boyunca). */
 const groupDrives = new Map()
-/** Çıkışta artar: çıkıştan önce yola çıkmış bir istek önbelleğe YAZAMASIN. */
 let epoch = 0
 
 export function clearFilesListingCache() {
@@ -74,17 +40,10 @@ export function clearFilesListingCache() {
 }
 onSessionClear(clearFilesListingCache)
 
-/** Teşhis/sınama: bellekte kaç kayıt var (çıkıştan sonra 0 olmalı — U16). */
 export function filesListingCacheSize() {
   return cache.size + inflight.size + parts.size + groupDrives.size
 }
 
-/**
- * ⚠️ Kimlikler yola HAM giriyor (sitenin bileşik kimliğindeki virgül
- * `%2C`e çevrilmesin — panelin sahada çalışan yolu da ham). Adresten gelen
- * her kimlik önce `features/feed/lib/filesLocation.js`te doğrulanıyor: `../`, `?`, `#`
- * taşıyan bir değer buraya hiç ulaşmaz.
- */
 function childrenBase(loc) {
   if (loc.kind === "onedrive") return "/me/drive/root/children"
   if (loc.kind === "drive") return `/drives/${encodeURIComponent(loc.driveId)}/root/children`
@@ -136,11 +95,6 @@ async function fetchChildren(instance, account, loc, sort) {
   }
 }
 
-/**
- * İlk sayfanın `nextLink`ini en çok `maxNext` kez izler. Ortadaki bir sayfa
- * düşerse elde olan döner ve `incomplete` işaretlenir (önbelleğe girmez,
- * `partial` söyler); tavan dolduysa `truncated`.
- */
 async function followNext(instance, account, data, scopes, maxNext) {
   const values = [...(data?.value ?? [])]
   let next = data?.["@odata.nextLink"] ?? null
@@ -167,7 +121,6 @@ async function getPaged(instance, account, path, scopes, maxNext) {
   }
 }
 
-/** Parça önbelleği: yalnız TAM ve hazır parça girer; `nonce` yenilemeyi zorlar. */
 async function cachedPart(account, name, ttl, nonce, fetcher) {
   const k = `${account.homeAccountId}::${name}`
   const hit = parts.get(k)
@@ -215,12 +168,6 @@ function isUnifiedGroup(g) {
   )
 }
 
-/**
- * Ekiplerin (§12.8): `/me/memberOf` → yalnız Microsoft 365 grupları
- * (`groupTypes` ∋ `Unified`), Türkçe sırayla. Kapsam `GroupMember.Read.All` —
- * zaten `loginRequest`te, yeni kapsam YOK. `$select` kiracıda ÖLÇÜLMEDİ (P8):
- * 400 alırsa basamak onu kapatıp tam nesneyle dener. 15 dk bellekte.
- */
 function fetchTeams(instance, account, nonce) {
   return cachedPart(account, "teams", TEAMS_TTL_MS, nonce, async () => {
     if (!FILES_PAGE.teams)
@@ -255,12 +202,6 @@ function fetchTeams(instance, account, nonce) {
   })
 }
 
-/**
- * Kök site + takip edilenler (+ `teams` ise ekipler), paralel. En az biri
- * okunduysa HAZIR; `partial` okunamayanları ("root" · "followed" · "teams"),
- * `parts` her birinin durumunu, `sitesDenied` iki site ucunun da izinle
- * reddedildiğini söyler (Bağlan → `Sites.Read.All`; ekipler yine listelenir).
- */
 async function fetchSites(instance, account, { teams: withTeams = false, nonce }) {
   const [root, followed, teams] = await Promise.all([
     fetchRootSite(instance, account, nonce),
@@ -282,7 +223,6 @@ async function fetchSites(instance, account, { teams: withTeams = false, nonce }
   ].filter(Boolean)
   const sitesDenied = root.status === STATUS.denied && followed.status === STATUS.denied
   if (!rootOk && !followedOk && !teamsOk) {
-    // İzin reddi öne: çaresi (Bağlan) kullanıcıda, hatanınki değil.
     const lead =
       root.status === STATUS.denied ? root : followed.status === STATUS.denied ? followed : root
     return { ...failure(lead, "sites"), partial, parts: partInfo, sitesDenied }
@@ -334,18 +274,6 @@ async function fetchListing(instance, account, loc, sort, nonce) {
 
 const GROUP_ID = /^[A-Za-z0-9-]{2,64}$/
 
-/**
- * Ekip satırına tıklandı: grubun belge kitaplığını çöz (§6, §7.1) —
- * `GET /groups/{id}/drive`, `Files.Read.All`. Çağıran dönen belirteçle
- * (`token`, `d~<driveId>`) gezinir (push). Adı ekibin adıyla `filesNav`e
- * tohumlanır: kitaplığın adı ("Documents") hangi ekip olduğunu söylemiyor.
- * Başarılı çözüm oturum boyunca bellekte; hata saklanmaz.
- *
- * @param {object} instance  MSAL
- * @param {object} account   MSAL hesabı
- * @param {{ groupId: string, name?: string }} group  ekip satırı
- * @returns {Promise<{ status: string, driveId?: string, token?: string, name?: string, webUrl?: string, driveType?: string, httpStatus?: number, code?: string, call?: string }>}
- */
 export async function resolveGroupDrive(instance, account, group) {
   if (!instance || !account) return { status: STATUS.unauthenticated }
   const groupId = String(group?.groupId ?? "")
@@ -387,10 +315,6 @@ export async function resolveGroupDrive(instance, account, group) {
 
 const LOADING = Object.freeze({ status: "loading", items: [], next: null })
 
-/**
- * @param {object|null} loc  yukarıdaki konumlardan biri; `null` → istek yok (`idle`)
- * @param {{ sort?: "name"|"modified"|"size", nonce?: number }} [opts]
- */
 export function useFilesListing(loc, { sort = "name", nonce = 0 } = {}) {
   const refreshed = useRefreshEdge(nonce)
   const { instance, accounts } = useMsal()
@@ -407,7 +331,6 @@ export function useFilesListing(loc, { sort = "name", nonce = 0 } = {}) {
     const parsed = JSON.parse(locJson)
     const ttl = parsed.kind === "teams" ? TEAMS_TTL_MS : TTL_MS
     if (refreshed()) {
-      // Yenile: bu liste ve sitelerin parça önbelleği (kök, takip edilenler, ekipler) yeniden sorulur.
       cache.delete(key)
       for (const k of [...parts.keys()])
         if (k.startsWith(`${account.homeAccountId}::`)) parts.delete(k)
@@ -415,7 +338,6 @@ export function useFilesListing(loc, { sort = "name", nonce = 0 } = {}) {
     const hit = cache.get(key)
     if (hit && Date.now() - hit.at < ttl) {
       const value = hit.value.nonce === nonce ? hit.value : { ...hit.value, nonce }
-      // eslint-disable-next-line react-hooks/set-state-in-effect
       setState((s) => (s.key === key && s.value === hit.value ? s : { key, value }))
       return
     }
@@ -436,7 +358,6 @@ export function useFilesListing(loc, { sort = "name", nonce = 0 } = {}) {
         }))
         .then((result) => {
           const value = { ...result, nonce }
-          // Kısmi liste önbelleğe GİRMEZ: eksik kalan uç 15 dakika eksik kalmasın.
           if (value.status === STATUS.ready && !value.partial?.length && startedAt === epoch)
             cache.set(key, { at: Date.now(), nonce, value })
           return value

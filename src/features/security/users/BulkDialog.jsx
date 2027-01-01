@@ -23,20 +23,13 @@ function Line({ label, value, tone }) {
   )
 }
 
-/**
- * Toplu uygulama ver / al (M365 "toplu atama"): uygulama seç → ne olacağının dökümü (kaç kişi
- * değişir, kaçı zaten öyle — atlanır, kaç yönetici etkilenmez) → yazılır (ilerleme, Durdur) →
- * sonuç (başarılı · atlandı · hata, hatalılar için Tekrar dene). Plan `features/security/lib/authzBulk.js`.
- */
 export function BulkDialog({ ctx, mode, rows, onClose, onDone }) {
   const { t, locale } = useLocale()
   const nf = new Intl.NumberFormat(locale)
   const [apps, setApps] = useState([])
   const [step, setStep] = useState("pick")
-  // Yazmaya başlarken plan dondurulur: tazelenen liste sonucu ("atlandı") değiştirmesin.
   const [frozen, setFrozen] = useState(null)
   const run = useBulkRun(ctx.reload)
-  // Seçenek sayıları seçili kişiler içinde; almada yalnız onların taşıdığı adlar.
   const options = useMemo(() => bulkOptions(rows, ctx.catalog, mode), [rows, ctx.catalog, mode])
   const plan = useMemo(
     () => planBulk(rows, { mode, apps, adminBypass: APP_LOCK.adminBypass }),
@@ -50,7 +43,6 @@ export function BulkDialog({ ctx, mode, rows, onClose, onDone }) {
     if (phase === "done") onDone(failed.map((c) => c.id))
     onClose()
   }
-  // Geri tuşu kutuyu kapatır; yazma sürerken kapanmaz (adım yeniden eklenir).
   useBackToClose(true, close)
 
   let body
@@ -90,7 +82,7 @@ export function BulkDialog({ ctx, mode, rows, onClose, onDone }) {
               />
             )}
           </dl>
-          {/* Kimin yazılamadığı adıyla (M365 toplu işlem sonucu): yönetici tek tek bakabilsin. */}
+          { }
           {failed.length > 0 && (
             <ul
               aria-label={t("security.bulk.failed")}

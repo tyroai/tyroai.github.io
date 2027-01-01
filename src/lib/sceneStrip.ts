@@ -1,9 +1,3 @@
-/**
- * SAHNE ŞERİDİ BİÇİMİ — Anasayfa'daki sahne seçicisinin görünüşü (Profil › Görünüm). Üç biçim:
- * "picker" tek düğme + menü (varsayılan), "tabs" alt çizgili sekmeler, "icons" yalnız simgeler
- * (seçilenin adı görünür). Seçim bu tarayıcıda saklanır (`tyro-scene-strip-v1`, kişisel veri
- * değil); varsayılan depoya yazılmaz, tanınmayan kayıt varsayılana düşer.
- */
 const KEY = "tyro-scene-strip-v1"
 const EVENT = "tyro:scene-strip"
 
@@ -29,7 +23,6 @@ export function writeSceneStrip(id: SceneStrip): void {
     if (id === DEFAULT_SCENE_STRIP) window.localStorage.removeItem(KEY)
     else window.localStorage.setItem(KEY, id)
   } catch {
-    // Depo kapalı: seçim yenilemede varsayılana döner.
   }
   window.dispatchEvent(new Event(EVENT))
 }

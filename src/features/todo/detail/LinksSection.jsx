@@ -5,10 +5,6 @@ import Link01Icon from "@hugeicons/core-free-icons/Link01Icon"
 import { useLocale } from "@/hooks/useLocale"
 import { STATUS } from "@/lib/graph"
 
-/**
- * Bağlı içerik (işaretli e-posta, Teams iletisi…): panel açılınca okunur (`$expand` bu kiracıda
- * denenmedi, gerekçe `lib/todoBoard.js`). Yoksa ya da okunamazsa bölüm hiç çizilmez.
- */
 export function LinksSection({ board, task }) {
   const { t } = useLocale()
   const [links, setLinks] = useState([])
@@ -20,7 +16,6 @@ export function LinksSection({ board, task }) {
     return () => {
       cancelled = true
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [task.id])
   if (!links.length) return null
   return (

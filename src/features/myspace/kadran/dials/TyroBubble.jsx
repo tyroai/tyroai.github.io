@@ -9,24 +9,15 @@ import { useRotation } from "./useTyroMood"
 const ICONS = { spark: SparklesIcon, clock: Clock01Icon, task: Task01Icon, up: ArrowUp02Icon }
 const EASE = "cubic-bezier(0.23, 1, 0.32, 1)"
 
-/**
- * Tyro'nun balonu: maddeleri sırayla söyler (7 sn; üstündeyken ya da içinde odak varken bekler,
- * tıklayınca sonraki). İki satıra sığmayan metin üstüne gelince tam açılır. Maddenin eylemi varsa
- * yanında tek dokunuşluk düğme. Değişen madde alttan 4 px yükselerek belirir. Açılış balonu
- * (`intro`): yukarı ok küreyi gösterir, balona dokunmak halka menüyü açar (`onIntro`).
- */
 export function TyroBubble({ items, hidden, onAct, onIntro, t, reduce }) {
   const { idx, step, pause } = useRotation(items.length, !hidden)
   const node = useRef(null)
   const i = idx % items.length
   const it = items[i]
   const sig = `${it.key}|${it.text}|${i}/${items.length}`
-  // Dokunmatikte üstüne gelme yok: iki satıra sığmayan ya da eylemli madde ilk dokunuşta açılır
-  // (eylem altında 44 px'lik kapsül olur), ikincisinde sıradakine geçer.
   const [open, setOpen] = useState(null)
   const isOpen = open === sig
 
-  // Yeni madde: dokunuşla açılan kapanır (açıklık maddeye bağlı), dönüş sürer; alttan belirir.
   useLayoutEffect(() => {
     pause("open", false)
     if (!node.current?.contains(document.activeElement)) pause("focus", false)
@@ -64,7 +55,6 @@ export function TyroBubble({ items, hidden, onAct, onIntro, t, reduce }) {
       }}
       onPointerEnter={(e) => e.pointerType === "mouse" && pause("hover", true)}
       onPointerLeave={(e) => {
-        // Dokunmada "ayrılma" parmak kalkınca gelir: açılan madde açık kalır.
         if (e.pointerType !== "mouse") return
         pause("hover", false)
         pause("open", false)

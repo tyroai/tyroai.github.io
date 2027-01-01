@@ -7,16 +7,8 @@ import { isStale, minutesLeft, upcoming } from "@/lib/iett/iettView"
 import { useIett } from "@/hooks/useIett"
 import "./iettFace.css"
 
-// "2 dk" / "2 min" / "2 мин": birim adı tarayıcının kendi yerelleştirmesinden (sözlük anahtarı yok);
-// kısaltma noktası ("dk.", "мин.") dar yüzde atılır.
 const MIN = { style: "unit", unit: "minute", unitDisplay: "short" }
 
-/**
- * Başlık tepsisindeki yüz: ilk kayıtlı durakta sıradaki otobüse geri sayım ("8A 2 dk"). Son
- * bakıştaki tahmini varıştan, dakika saatiyle düşer — istek atmaz; otobüs geçince sıradaki gelir,
- * eski bakışta (10 dk) ya da bilgi yoksa yalnız simge kalır. Öğeye basınca pencere açılır, kart bir
- * kez yeniler.
- */
 export function IettLabel() {
   const { locale } = useLocale()
   const s = useIett()
@@ -34,10 +26,6 @@ export function IettLabel() {
   )
 }
 
-/**
- * Tepsideki simge: paletin rampasında yuvarlak, içinde otobüs; son bakış tazeyse (10 dk) yeşil
- * canlı noktası. Yalnız eldeki veriden, istek atmaz.
- */
 export function IettGlyph() {
   const s = useIett()
   const now = useMinuteNow()

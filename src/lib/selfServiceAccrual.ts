@@ -1,23 +1,11 @@
-/**
- * Self Servis — sonraki yıllık izin hak edişi (saf, TAHMİN). ERP hak ediş tarihi vermez: tarih,
- * profil başlığındaki işe giriş (kıdem) gününün yıl dönümüdür; gün sayısı o gün dolan kıdem
- * yılının yasal en azıdır (4857 sayılı İş Kanunu md. 53). ERP'nin "hak" alanı
- * (`…yearlyclaimday`) girdi DEĞİL: tüm yılların birikmiş toplamıdır (4 yıllık çalışanda
- * 4 × 14 = 56), tek yıllık pay değil. Ayrıntı: docs/features/self-servis.md › Sonraki hak ediş.
- */
 
 const DAY = 86400000
 
 export interface Accrual {
-  /** Bugün ya da sonraki ilk yıl dönümü (ilk hak 1. yılda). */
   date: Date
-  /** Dönemin başı: önceki yıl dönümü; ilk yılda işe giriş. */
   from: Date
-  /** Takvim günü; 0 = bugün. */
   daysLeft: number
-  /** O gün dolan kıdem yılı. */
   years: number
-  /** Yeni hakkın gün sayısı: o kıdem yılının yasal en azı. */
   days: number
   estimated: true
 }
@@ -30,7 +18,6 @@ export interface AccrualProgress {
   share: number
 }
 
-/** Kıdem yılına göre yasal en az yıllık izin (gün): 1–5 yıl 14, 6–14 yıl 20, 15+ yıl 26. */
 export function legalMinimum(years: number): number {
   if (years >= 15) return 26
   if (years >= 6) return 20
@@ -38,16 +25,11 @@ export function legalMinimum(years: number): number {
   return 0
 }
 
-/** `year` yılındaki yıl dönümü (yerel gün); 29 Şubat artık olmayan yılda 28 Şubat. */
 function anniversaryIn(hire: Date, year: number): Date {
   const last = new Date(year, hire.getMonth() + 1, 0).getDate()
   return new Date(year, hire.getMonth(), Math.min(hire.getDate(), last))
 }
 
-/**
- * Sonraki hak ediş (bugün ya da sonraki ilk yıl dönümü; ilk hak 1. yılda). `days` o gün dolan
- * kıdem yılının yasal en azı. İşe giriş bilinmiyorsa null.
- */
 export function nextAccrual(
   hireDate: Date | null | undefined,
   now: Date = new Date(),
@@ -61,7 +43,6 @@ export function nextAccrual(
   return {
     date,
     from: anniversaryIn(hireDate, year - 1),
-    // Yaz saati geçişinde gün 23/25 saat: yuvarlama takvim gününü verir.
     daysLeft: Math.round((date.getTime() - today.getTime()) / DAY),
     years,
     days: legalMinimum(years),
@@ -69,11 +50,6 @@ export function nextAccrual(
   }
 }
 
-/**
- * Hak ediş döneminin ilerleyişi (`nextAccrual` sonucundan). Geçen gün `daysLeft`ten türer: çubuk
- * ile "66 gün sonra" hep aynı günü söyler. Hak ediş bugünse dolu (share 1); işe giriş henüz
- * gelmediyse boş.
- */
 export function accrualProgress(
   accrual: Partial<Pick<Accrual, "from" | "date" | "daysLeft">> | null | undefined,
 ): AccrualProgress | null {

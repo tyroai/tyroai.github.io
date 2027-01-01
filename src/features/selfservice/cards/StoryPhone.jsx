@@ -7,11 +7,6 @@ import { StoryAction, StoryOrb, StoryText } from "./StoryCard"
 import { useStory } from "./useStory"
 import "./storyPhone.css"
 
-/**
- * Telefonda TYRO özeti yer kaplamaz: tek satırda en önemli cümle (küre + cümle + ok); dokununca
- * alttan çekmecede özetin tamamı ve eylemler. Eylem seçilince çekmece kapanır, sonra eylem çalışır
- * (liste filtrelenir, form ya da sohbet açılır).
- */
 export function StoryPhone({ loading, ...input }) {
   const story = useStory(input)
   const [open, setOpen] = useState(false)

@@ -1,5 +1,3 @@
-// tyroProject sözlükleri bölümle birlikte iner: ana sözlük ilk paketin içinde ve bütçe dar.
-// Türkçe bölüm paketinde, öteki diller seçiliyse iner; eksik anahtar Türkçeye düşer.
 import { strings as tr } from "@/data/rm/strings.tr"
 
 const loaded = { tr }
@@ -30,7 +28,6 @@ export function loadRmDictionary(locale) {
   return pending[locale]
 }
 
-/** Anahtarın metni; {ad} yer tutucuları değerle dolar ($ kalıpları kullanıcı verisini bozmasın). */
 export function rmText(locale, key, vars) {
   const value = loaded[locale]?.[key] ?? loaded.en?.[key] ?? loaded.tr[key] ?? key
   if (!vars) return value

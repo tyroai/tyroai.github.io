@@ -6,19 +6,11 @@ import { MilestoneItem } from "./MilestoneItem"
 
 const HorizonAll = lazy(() => import("./HorizonAll"))
 
-// Önde en çok bu kadar hedef: panonun satırına (15rem) kompakt karoyla üçü sığar.
 const SHOWN = 3
 
-// Kartın dibindeki sessiz bağlantı: "+5 hedef" ya da (dar kartta, hepsi görünürken) "Hedef ekle".
 const FOOT =
   "mt-auto min-h-7 self-start rounded-full px-2 py-0.5 text-[0.75rem] font-medium text-muted-foreground transition outline-none hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-brand/40 pointer-coarse:min-h-11"
 
-/**
- * Dar ve orta kart: en çok üç hedef alt alta (Apple Hatırlatıcılar'ın kompakt satırı gibi) —
- * kompakt tarih karosu, ad, kalan süre · liste · adımlar. Sıradaki hedefin karosu paletin
- * dolgusunda, gecikmiş kırmızımsı. Gerisi "+n hedef" ile açılan listede (orada ayrıntı ve yeni
- * hedef). Dar kartta başlıkta "+" olmadığı için hepsi görünürken altta "Hedef ekle".
- */
 export function HorizonStack({ view, today, horizon, canOpenTodo, compact }) {
   const { t } = useLocale()
   const [all, setAll] = useState(false)

@@ -3,7 +3,6 @@ import InformationCircleIcon from "@hugeicons/core-free-icons/InformationCircleI
 import { useLocale } from "@/hooks/useLocale"
 import { approvalsAreMock } from "@/lib/approvals/api"
 
-/** Örnek veriyle açıkken tek satır uyarı: işlemler ERP'ye gitmez (`APPROVALS.source`). */
 export function MockNote() {
   const { t } = useLocale()
   if (!approvalsAreMock) return null

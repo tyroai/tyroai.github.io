@@ -81,12 +81,6 @@ function PageHead({ title, onBack }) {
   )
 }
 
-/**
- * Satırın "⋯" menüsü: ayrıntı panelinin sık işleri, görevi açmadan — son tarih, hatırlatıcı,
- * tekrar, seç ve sil. Alt sayfalar aynı açılırda ve geri düğmeli; seçiciler panelinkilerle
- * aynı gövde (`DueBody`, `TaskTiming`). Sil ve Seç açılır kapandıktan sonra yürür: odak önce
- * "⋯"ye döner, onay penceresi kapanınca da oraya.
- */
 export function TaskMenu({ task, board, list, onToggle, className }) {
   const { t, locale } = useLocale()
   const [open, setOpen] = useState(false)
@@ -146,7 +140,7 @@ export function TaskMenu({ task, board, list, onToggle, className }) {
         >
           {page === "main" && (
             <div className="p-1.5">
-              {/* Soldaki yuvarlak seçim yapar; tek görevi tamamlamanın yolu burası (ve seçim çubuğu). */}
+              { }
               {onToggle && (
                 <>
                   <MenuRow

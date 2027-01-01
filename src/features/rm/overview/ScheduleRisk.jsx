@@ -9,7 +9,6 @@ import { CardLevel } from "../common/cardLevel"
 import { useRowCap } from "../common/useRowCap"
 
 const LIMIT = 4
-// "+n proje daha": bölümün göstergesi panelde tam listeyle açılır.
 const MORE = {
   overdue: "risk",
   late: "risk",
@@ -18,12 +17,10 @@ const MORE = {
   starting: "ending",
 }
 
-// Sekme sayısı: rozetin soluk zemininde okunur kontrast (Güvenlik sekmeleriyle aynı).
 export function Count({ n }) {
   return <span className="text-foreground/75">{n}</span>
 }
 
-/** Bölümler sırayla: önce gecikenler, sonra kişisiz, sonra yaklaşan bitiş ve başlangıç. */
 const SECTIONS = [
   { key: "overdue", sig: "overdue", date: "end", sort: (a, b) => a.end - b.end },
   { key: "late", sig: "late", date: "end", sort: (a, b) => b.lateH - a.lateH },
@@ -32,11 +29,9 @@ const SECTIONS = [
   { key: "starting", sig: "startingSoon", date: "start", sort: (a, b) => a.start - b.start },
 ]
 
-/** Takvim riski: zamanı geçen, kişisiz, yakında biten ve başlayan projeler tek kartta, sekmesiz. */
 export function ScheduleRisk({ ov, onProject, onMore }) {
   const { rt, locale } = useRmText()
   const { params } = useRm()
-  // Bölüm başlıkları kartın bir altı (kart bölümde h3 ise h4).
   const H = `h${useContext(CardLevel) + 1}`
   const open = ov.rows.filter((r) => r.phase !== "done")
   const groups = SECTIONS.map((s) => ({
@@ -56,7 +51,6 @@ export function ScheduleRisk({ ov, onProject, onMore }) {
       {groups.length === 0 ? (
         <CardEmpty>{rt("rm.risk.empty.all")}</CardEmpty>
       ) : (
-        // İlk beş proje görünür (bölüm başlıkları arada); komşu kart uzunsa doldurur, gerisi kaydırılır.
         <div
           ref={capRef}
           className="flex grow flex-col gap-3 overflow-y-auto pe-1 [scrollbar-width:thin]"

@@ -5,13 +5,6 @@ import { useLocale } from "@/hooks/useLocale"
 const loadPicker = () => import("./NotchSlotPicker")
 const NotchSlotPicker = lazy(loadPicker)
 
-/**
- * "Çentiği düzenle" düğmesi — rayda değil, Anasayfa'nın düzenleme çubuğunda (`BoardEditBar`):
- * rayın üstündeki kalem garip duruyordu (ürün sahibi). Görünüşü çağıran verir (`className`,
- * `children`). Seçici ilk basışta iner (üstüne gelince önden istenir); bir kez inince mount kalır ki
- * kapanış hareketi ve odağın düğmeye dönüşü işlesin. Masaüstü/tablette düğmenin altında açılır
- * pencere, telefonda alttan çekmece.
- */
 export function NotchEditButton({ className, children }) {
   const { t } = useLocale()
   const ref = useRef(null)

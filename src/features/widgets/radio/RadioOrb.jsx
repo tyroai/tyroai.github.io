@@ -4,24 +4,11 @@ import { useOrbStyle } from "@/hooks/useOrbStyle"
 import { cn } from "@/lib/utils"
 import "./radio.css"
 
-// Kürenin çapı (px) ve 28px'lik kutudaki merkezi (viewBox 0 0 28 28): kafa bandına yer kalsın
-// diye merkez biraz aşağıda.
 const ORB = 18
 const CY = 16
 
-/**
- * Tyrofy'ın işareti — kulaklık takmış GERÇEK TYRO küresi (widget başlığı ve header hapı):
- * kişinin seçtiği görünüm (`BrandOrb`: küre ya da maskot, yardım kartındakinin aynısı) ve
- * üstünde kulaklık. Çalarken maskot dinler (`listening`) ve ikisi de müziğe hafifçe sallanır;
- * azaltılmış harekette sallanmaz. Küre hep sakin (`idle`): 18px'te dinleme halkaları ve güçlü
- * ışık küreyi bulanık bir lekeye çeviriyordu. Kulaklığın rengi zemine göre (`--hp-*`, `radio.css`: koyuda gümüş,
- * açıkta grafit). Süs: yanındaki yazı adı taşır. ⚠️ `inert` (Karşılama kartının kuralı): kürenin
- * kökü bir `<button>` — odaklanmasın, ekran okuyucuya ad okutmasın, tıklanmasın.
- * ⚠️ Degrade kimliği `useId`: aynı sayfada birden çok örnek (iki kart + hap).
- */
 export function RadioOrb({ live = false, className }) {
   const cup = `${useId().replace(/:/g, "")}-c`
-  // Maskotun küresi tuvalde biraz yukarıda (merkez 221/470): kulaklık ortalansın.
   const mascot = useOrbStyle() === "mascot"
   return (
     <span
@@ -50,7 +37,7 @@ export function RadioOrb({ live = false, className }) {
               <stop offset="1" style={{ stopColor: "var(--hp-cup)" }} />
             </linearGradient>
           </defs>
-          {/* Kafa bandı kürenin üstünden: uçları kulak yastıklarına iner. */}
+          { }
           <path
             d="M4.2 16.8V15a9.8 9.8 0 0 1 19.6 0v1.8"
             fill="none"
@@ -65,7 +52,7 @@ export function RadioOrb({ live = false, className }) {
             strokeLinecap="round"
             style={{ stroke: "var(--hp-shine)" }}
           />
-          {/* Kulak kapları: kafaya bakan yastık + dış kabuk + ışık + paletten küçük bir nokta. */}
+          { }
           <rect
             x="5"
             y="13.4"

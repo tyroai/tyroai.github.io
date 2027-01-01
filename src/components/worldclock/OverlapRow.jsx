@@ -1,12 +1,6 @@
 import { memo } from "react"
 import { cn } from "@/lib/utils"
 
-/**
- * En üstteki "Mesaideki ofisler" satırı: ana şehrin her saatinde kaç şehrin
- * mesaide (08–18) olduğu — rengin yoğunluğu sayıyla artar, en yüksek saat(ler)
- * çerçeveli. Toplantı saati ararken satır satır göz gezdirmek yerine tek
- * bakış. Kaydırırken üstte kalır (`sticky`); hücreye basmak o saati seçer.
- */
 export const OverlapRow = memo(function OverlapRow({
   counts,
   total,
@@ -29,7 +23,7 @@ export const OverlapRow = memo(function OverlapRow({
         <p className="text-[0.6875rem] text-muted-foreground">{t("worldClock.overlapHint")}</p>
         {bestLabel && <p className="sr-only">{bestLabel}</p>}
       </div>
-      {/* Yoğunluk koyu temada kısık: parlak yeşil üstünde açık yazı okunmuyordu (AA). */}
+      { }
       <div
         className="flex h-8 shrink-0 ps-2 [--heat:76%] dark:[--heat:40%]"
         onPointerLeave={() => onHover(null)}

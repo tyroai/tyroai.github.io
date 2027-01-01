@@ -14,7 +14,6 @@ const ROW =
 
 const toneOf = (x) => (level(x) === "over" ? "danger" : level(x) === "high" ? "warn" : undefined)
 
-/** Ekibin dönemdeki projeleri: üyelerin saatleri toplanır, en çok saat önce. */
 function teamProjects(row, rows) {
   const h = new Map()
   for (const { pb } of row.people) {
@@ -26,7 +25,6 @@ function teamProjects(row, rows) {
     .sort((a, b) => b.hours - a.hours)
 }
 
-/** Ekip ayrıntısı: dönemin doluluğu, ay ay doluluk, üyeler (bu ay) ve ekibin projeleri. */
 export function TeamPanel({ ov, team, onClose, onPerson, onProject }) {
   const { rt, locale } = useRmText()
   const { data, derived, people } = useRm()

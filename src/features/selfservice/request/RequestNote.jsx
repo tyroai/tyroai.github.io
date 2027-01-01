@@ -10,7 +10,6 @@ const TIME = { hour: "2-digit", minute: "2-digit" }
 const DAY = { day: "numeric", month: "short" }
 const sameDay = (a, b) => a.toDateString() === b.toDateString()
 
-/** "bugün 10:42" · "dün 18:05" · "14 Eki 10:42". */
 function whenText(t, locale, at, now = new Date()) {
   const time = getDateTimeFormat(locale, TIME).format(at)
   if (sameDay(at, now)) return t("selfService.draft.today", { time })
@@ -20,13 +19,6 @@ function whenText(t, locale, at, now = new Date()) {
   return `${getDateTimeFormat(locale, DAY).format(at)} ${time}`
 }
 
-/**
- * Formun başındaki sakin not: taslaktan devam ("Taslağından devam ediyorsun · bugün 10:42",
- * "Yeni başla" boş forma döner) ya da sohbetteki karttan dönüş ("Gönderdiğin talebi
- * düzenliyorsun"); sayfa yenilendiği için gelmeyen fişler varsa söylenir (fişler diske
- * yazılmaz). Anlat'tan açılan formda yazılan cümle ("Anlattığından dolduruldu · “3-5 Kasım yıllık
- * izin”"). `origin`: `{ type: "draft" | "edit" | "narrate", at?, missing?, text? }`.
- */
 export function RequestNote({ origin, onRestart }) {
   const { t, locale } = useLocale()
   if (!origin) return null

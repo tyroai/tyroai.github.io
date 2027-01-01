@@ -5,7 +5,6 @@ import { computePlan } from "@/lib/rm/engine/compute"
 import { toDay } from "@/lib/rm/engine/dates"
 import { applyTeamAliases } from "@/features/rm/lib/teamAliases"
 
-/** Tarih alanlarının hatası: "start" · "end" · "order" ya da null (`rm.dates.err.*`). */
 export function datesError(S, E) {
   if (toDay(S) == null) return "start"
   if (toDay(E) == null) return "end"
@@ -13,10 +12,6 @@ export function datesError(S, E) {
   return null
 }
 
-/**
- * Tarih değiştirmenin ön izlemesi: planın kopyasına yeni tarihler uygulanır (toplam iş korunur)
- * ve yeniden hesaplanır. `s0` pencere açılırkenki özet; kaydetme de onu kullanır.
- */
 export function useDatesPreview({ raw, st, plan, pid, S, E }) {
   const [s0] = useState(() => snapProject(plan, st, pid))
   const kit = useMemo(() => loadKit(st, plan), [st, plan])

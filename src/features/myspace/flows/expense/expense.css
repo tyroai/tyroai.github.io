@@ -1,25 +1,19 @@
-/* Masraf akışı (`ExpenseFlow`): haritanın yerinde fiş yazıcısı, kategori hapı, isteğe bağlı
-   alanlar kartı. Ortak parçalar `shared/flow.css`, `shared/flowPickers.css`. */
 
-/* Fiş: panelin ortasında dar bir sütun; kâğıt çıkmadan önce de yeri ayrılı (içerik zıplamaz). */
 .af-receipt {
   width: min(100%, 17.5rem);
   min-height: 19.5rem;
   margin: 1rem auto 0;
-  /* Yazıcının kendi katmanları seçim kartının üstüne çıkmasın. */
   position: relative;
   z-index: 0;
   isolation: isolate;
 }
 
-/* Fişin başlığındaki kategori illüstrasyonu. */
 .af-receipt-art {
   width: 1.375rem;
   height: 1.375rem;
   object-fit: contain;
 }
 
-/* Kategori hapı: illüstrasyon yoksa simge kutusu; seçilmemişken davet tonunda. */
 .af-pill-ic {
   display: grid;
   flex: none;
@@ -48,7 +42,6 @@
   max-width: calc(100% - 3rem);
 }
 
-/* Kategori listesi illüstrasyonların altında kısa kalır. */
 .af-list-rows--short {
   max-height: 9.5rem;
 }
@@ -65,7 +58,6 @@
   overflow: visible;
 }
 
-/* İsteğe bağlı alanlar */
 .af-extras {
   display: flex;
   flex-direction: column;
@@ -160,7 +152,6 @@
   }
 }
 @container af (max-width: 26rem) {
-  /* Telefonda fiş küçülür: cümle ve gönder düğmesi ilk ekranda kalsın. */
   .af-receipt {
     zoom: 0.74;
   }

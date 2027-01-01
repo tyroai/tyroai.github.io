@@ -1,9 +1,5 @@
 import { useSyncExternalStore } from "react"
 
-/**
- * Toplu tepsinin "üstteki" widget'ı (iOS'un akıllı yığını gibi): yığında en son bakılan. Düğme
- * onun ikonunu ve canlı bilgisini gösterir, tepsi yeniden açılınca o gelir. Bu oturumda.
- */
 let top = null
 const subs = new Set()
 

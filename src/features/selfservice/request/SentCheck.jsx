@@ -4,12 +4,6 @@ import { useLocale } from "@/hooks/useLocale"
 
 const EASE = [0.22, 1, 0.36, 1]
 
-/**
- * Gönderim onayı: talep TYRO'ya gidince form kapanmadan önce kısa bir ✓ — markanın dolgusunda
- * daire, içinde çizilerek beliren tik, altında "TYRO'ya gönderildi". Ekranın üstünde, perdeli
- * (form da sohbet de altında kalır); süre `useRequestSubmit`te. Hareket azaltıldıysa durağan.
- * Ekran okuyucuya bir kez duyurulur.
- */
 export function SentCheck({ show }) {
   const { t } = useLocale()
   const calm = useReducedMotion()

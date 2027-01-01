@@ -9,14 +9,9 @@ import { cn } from "@/lib/utils"
 import { MetaChips, MetaChipsSkeleton } from "./MetaChips"
 import { ProfileStats } from "./ProfileStats"
 
-// Çip sırasının yeri: dar kapta tam en, genişte adın sütunu.
 const CHIPS_AT =
   "col-span-2 mt-2.5 @[40rem]/ss:col-span-1 @[40rem]/ss:col-start-2 @[40rem]/ss:mt-1.5"
 
-/**
- * Fotoğraf bir düğme: basınca kişi kartı (`PersonPopover`, Outlook'unki gibi). Adres yokken
- * (yükleniyor) yalnız fotoğraf.
- */
 export function AvatarCard({ profile, address, className, children }) {
   const { t } = useLocale()
   if (!address) return <span className={cn("shrink-0", className)}>{children}</span>
@@ -30,7 +25,7 @@ export function AvatarCard({ profile, address, className, children }) {
             className,
           )}
         >
-          {/* Ad içerikten: aria-label görünen baş harflerle çelişiyordu (axe label-content-name-mismatch). */}
+          { }
           <span className="sr-only">
             {t("selfService.profile.openCard", { name: profile?.name ?? "" })}
           </span>
@@ -43,27 +38,6 @@ export function AvatarCard({ profile, address, className, children }) {
   )
 }
 
-/**
- * KOMPAKT PROFİL BAŞLIĞI — ERP self servisinin başlığının karşılığı: solda avatar (Graph
- * fotoğrafı + varlık noktası, yoksa baş harfler; basınca kişi kartı), ad, sicil, altında unvan ve etiketli bilgi
- * çipleri (şirket, departman, ofis, çalışan tipi; dar kapta avatarın altından tam en); sağda
- * istatistikler (hizmet süresi, bağlı olunan kişi); altta isteğe bağlı şerit: görünüm anahtarı
- * (`views`) ve eylemler (`actions`).
- *
- * Kişiden bağımsız: Self Servis'te kişinin kendisi (`useSelfServiceProfile`), Ekibim'in kişi
- * bölmesinde ekip üyesi (`buildProfile` biçimi). Palet yalnız ince şeritte ve zemindeki
- * hafif yıkamada; yazı kartın kendi renginde (AA her palette).
- *
- * @param {object} p
- * @param {object} p.profile `buildProfile` biçimi + `status`, `pending` (isteğe bağlı)
- * @param {1|2|3} [p.level] ad başlığının düzeyi (sayfada 1, bölmede 2)
- * @param {boolean} [p.self] kişinin kendisi mi (yönetici etiketi "Bağlı olduğum kişi")
- * @param {import("react").ReactNode} [p.views] görünüm anahtarı (alt şeridin başı)
- * @param {import("react").ReactNode} [p.actions] eylemler (alt şeridin sonu)
- * @param {boolean} [p.wrapMeta] unvan iki satıra kadar kırılır (dar bölmede bilgi kesilmesin)
- * @param {boolean} [p.plain] kartsız sade başlık (Self Servis sayfası): şerit, yıkama ve çerçeve
- *   yok; alt şerit ince rayla ayrılır
- */
 export function ProfileHeader({
   profile,
   level = 1,
@@ -113,8 +87,8 @@ export function ProfileHeader({
           !plain && "px-4 pb-3.5 pt-4 @[40rem]/ss:px-5 @[56rem]/ss:pb-4 shortest:py-3",
         )}
       >
-        {/* Dar kapta çipler avatarın altından tam ende (telefonda olağan veriyle iki sıra);
-            genişte adın sütununda, avatar iki sırayı kaplar. */}
+        {
+}
         <div className="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 @[40rem]/ss:gap-x-4">
           <AvatarCard profile={profile} address={upn} className="@[40rem]/ss:row-span-2">
             <PersonAvatar
@@ -126,7 +100,7 @@ export function ProfileHeader({
             />
           </AvatarCard>
           <div className="min-w-0">
-            {/* Ad ile sicil sığmazsa sicil alta iner: ad kesilmesin. */}
+            { }
             <div className="flex min-w-0 flex-wrap items-baseline gap-x-2">
               <Heading
                 id={titleId}
@@ -175,8 +149,6 @@ export function ProfileHeader({
         <ProfileStats profile={profile} self={self} />
       </div>
       {(views || actions) && (
-        // Anahtar ile eylemler sığmazsa eylemler alt satıra geçer: seçenek adları kesilmesin.
-        // Sade başlıkta ayraç ince ray (içe gölge): altı çizili seçim rayın üstüne oturur.
         <div
           className={cn(
             "flex flex-wrap justify-between gap-x-4 gap-y-2",

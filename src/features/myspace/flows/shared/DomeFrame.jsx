@@ -1,14 +1,12 @@
 import { useId } from "react"
 import "./dome.css"
 
-// Kubbe: yarım daire (yarıçap 196), üstünde kenar parçacıkları için pay.
 export const W = 400
 export const H = 236
 export const R = 196
 export const CX = 200
 export const CY = 226
 
-/** Tohumlu rastgele (mulberry32): kenar parçacıkları her çizimde aynı. */
 function rng(seed) {
   let a = seed
   return () => {
@@ -19,13 +17,11 @@ function rng(seed) {
   }
 }
 
-/** Kubbenin kenarında dağılan kareler (üç saydamlık kademesi, her biri tek yol). */
 function rimPaths() {
   const rand = rng(7)
   const tiers = ["", "", ""]
   for (let i = 0; i < 640; i += 1) {
     const angle = Math.PI * (1.02 + rand() * 0.96)
-    // Kenara yakın yoğun, dışarı doğru seyrek; solda biraz daha dağınık (referanstaki gibi).
     const spread = 20 + 10 * Math.max(0, -Math.cos(angle))
     const off = rand() * rand() * spread - 5
     const size = 1.3 + rand() * 2.4
@@ -40,12 +36,6 @@ function rimPaths() {
 }
 const RIM = rimPaths()
 
-/**
- * KUBBE ÇERÇEVESİ — akışların üstündeki yarım küre (referanstaki küre): yukarıdan aşağı açılan
- * gökyüzü/deniz tonu, kenarında dağılan parçacıklar, dibinde zemine karışan solma. İçerik
- * (`children`) kubbeye kırpılır. Renkler `.af`in değişkenlerinden (`flow.css`). Yalnız süs:
- * okuyucuya gizli. `defs`: içeriğin kendi degrade tanımları.
- */
 export function DomeFrame({ defs, children }) {
   const id = useId()
   return (

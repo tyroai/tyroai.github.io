@@ -7,17 +7,12 @@ import { openingPreset, presetOf, presetPeriod } from "./lib/period"
 import { attachReader } from "./lib/views"
 import { TAB_NAMES, tabOf } from "./sections"
 
-// Başka sayfaya gidip dönünce rapor kaldığı görünümle açılır (yalnız bu oturumda).
 let left = ""
 onSessionClear(function tibotReportView() {
   left = ""
 })
 const NOBODY = { person: [], agent: [] }
 
-/**
- * Raporun görünümü: sekme, dönem, karşılaştırma ve filtre adreste durur (`lib/link.ts`). Her seçim bir
- * geçmiş adımıdır, Geri onu geri alır. Kişi seçimi adrese yazılmaz, burada bellekte kalır.
- */
 export function useReportView(doc) {
   const [params, setParams] = useSearchParams()
   const [people, setPeople] = useState(NOBODY)
@@ -40,14 +35,12 @@ export function useReportView(doc) {
   const arrived = useRef(false)
   useEffect(() => {
     latest.current = params
-    // Çıplak adresle gelen kaldığı yerden sürer; bağlantıyla gelen kendi görünümünü açar.
     const resume = !arrived.current && left && !params.has("tab") && !isNarrowed(params)
     arrived.current = true
     if (resume) setParams(left, { replace: true })
     else left = params.toString()
   }, [params, setParams])
 
-  /** Değişen parçaları yazar; açık çekmecenin geçmiş adımı kapanınca. */
   const show = useCallback(
     (patch, nextTab) => {
       afterBackSettles(() => {
@@ -68,7 +61,6 @@ export function useReportView(doc) {
     (p) => show({ choice: presetOf(doc.base, doc.today, p) ?? p }),
     [doc, show],
   )
-  // Kayıtlı görünümler (`lib/views.ts`): kenar menüsü ve araç çubuğu bu görünümü okur ve değiştirir.
   const query = useMemo(() => queryOf(doc, view, opening), [doc, view, opening])
   const named = PRIVATE.some((key) => filters[key].length > 0)
   useEffect(

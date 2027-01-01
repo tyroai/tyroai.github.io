@@ -7,11 +7,6 @@ import { locationLabel } from "@/lib/advanceLocations"
 import { formatMoney } from "@/lib/amountParse"
 import { capFirst } from "../formUi"
 
-/**
- * Masaüstü alt şeridin solu (avans): "₺15.000,00 · Müşteri Ziyareti · İzmir"; tutar yokken
- * "Tutarı yaz". Eksik kalmadıysa başında yeşil ✓ (gönderime hazır; adı ekran okuyucuya).
- * Eksikler özette; gönderme denendikten sonra şeridin solunda hata cümlesi durur.
- */
 export function AdvanceLead({ values }) {
   const { t, locale } = useLocale()
   const info = useMemo(() => advanceInsights(values, { locale }), [values, locale])

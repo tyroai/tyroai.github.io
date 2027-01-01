@@ -14,7 +14,6 @@ import { ACTION_ICON } from "./kindLook"
 import { needsComment } from "@/lib/approvals/model"
 import { docLine } from "./lib/approvalText"
 
-/** Kimin, neyin üstünde işlem yapıldığı: tek talepte yüz + ad + belge, çokta sayı ve adlar. */
 function Targets({ targets }) {
   const { t, locale } = useLocale()
   if (targets.length === 1) {
@@ -99,18 +98,11 @@ function Body({ draft, comment, setComment, person, setPerson, tried, inputRef, 
   )
 }
 
-/**
- * Karar kartı — işlemden önce son bakış: kime ne yapılıyor, yorum (reddetme ve değişiklik
- * istemede zorunlu: talep sahibi gerekçeyi görür), yönlendirmede kişi. Masaüstünde ortada küçük
- * pencere, telefonda alttan çekmece. Ctrl/⌘+Enter gönderir; onayda düğme odakta (Enter yeter).
- */
 export function Composer({ draft, busy = false, onCancel, onSubmit }) {
-  // Kapanırken son taslak çizilmeye devam eder (kapanış hareketi oynasın).
   const [kept, setKept] = useState(draft)
   if (draft && draft !== kept) setKept(draft)
   const shown = draft ?? kept
   if (!shown) return null
-  // Her yeni taslak yeni kart: yorum ve kişi sıfırdan başlar.
   return (
     <Card
       key={shown.key}
@@ -184,7 +176,6 @@ function Card({ draft, open, busy, onCancel, onSubmit }) {
       </ActionButton>
     </>
   )
-  // İlk odak: yorumu zorunlu olan işlemde yazı alanı, onayda gönder düğmesi.
   const autoFocus = (e) => {
     e.preventDefault()
     const el = needsComment(action) || action === "Delegate" ? inputRef.current : confirmRef.current
@@ -220,7 +211,7 @@ function Card({ draft, open, busy, onCancel, onSubmit }) {
             {t("approvals.compose.description")}
           </DialogDescription>
         </div>
-        {/* min-w-0: pencere ızgara; uzun (kesilen) belge satırı sütunu genişletip içeriği taşırmasın. */}
+        { }
         <div className="min-w-0 px-5">{body}</div>
         <div className="ap-compose-foot px-5 pb-5">{buttons}</div>
       </DialogContent>

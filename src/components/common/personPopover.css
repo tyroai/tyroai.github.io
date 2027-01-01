@@ -1,6 +1,3 @@
-/* Kişi kartının penceresi (`PersonPopover`): tetiğin yönünden büyüyerek belirir (180 ms, güçlü
-   ease-out), kapanışı kısa (120 ms). Pencere tetiğe bağlı: dönüşüm kökeni Radix'ten. Kartın
-   kendi stilleri `personCard.css`te. */
 
 [data-slot="popover-content"].pc-pop {
   width: min(22rem, calc(100vw - 1.5rem));
@@ -53,7 +50,6 @@
     scale: 0.98;
   }
 }
-/* Boy içerikle kayar (profil sonradan gelir, yöneticiye geçilir): `AutoHeight` boyu yazar. */
 .pc-auto {
   overflow: hidden;
   overflow: clip;

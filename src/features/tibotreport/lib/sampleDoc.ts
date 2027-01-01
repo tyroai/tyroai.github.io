@@ -1,5 +1,3 @@
-// Uydurma belge: birim testleri ve geliştirmede oturumsuz gezme (`?devauth=1`) için. Gerçek veri yok;
-// üretim paketine girmez (yalnız DEV dalında içe aktarılır).
 import { FLAG, type ReportDoc } from "./doc"
 
 const DEPTS = [
@@ -34,7 +32,6 @@ const COUNTRIES = ["TR", "US", "IQ", "NL", ""]
 const COMPANIES = ["Örnek Tahıl", "Örnek Gıda", "Örnek Liman", "Örnek Tohum", ""]
 const DAYS = 487
 
-/** Aynı tohum aynı belge: ekran denemeleri ve testler kararlı. */
 export function sampleDoc(perDay = 9): ReportDoc {
   let seed = 7
   const next = (n: number) => {
@@ -59,7 +56,6 @@ export function sampleDoc(perDay = 9): ReportDoc {
     errors: [],
   }
   for (let day = 0; day < DAYS; day++) {
-    // İlk gün pazartesi: hafta sonu az talep.
     const load = day % 7 > 4 ? 1 : perDay + next(5) - (day > 390 ? 2 : 0)
     for (let k = 0; k < load; k++) {
       const topic = [0, 0, 0, 2, 2, 1, 3, 5, 6, 7, 8, 4][next(12)]
@@ -76,11 +72,9 @@ export function sampleDoc(perDay = 9): ReportDoc {
       cols.agent.push((topic * 3 + k) % 9)
       cols.country.push(k % 9 ? 0 : 1 + (day % 4))
       cols.company.push(k % 11 ? (dept * 3 + (k % 2)) % 4 : 4)
-      // Kapanış bugünü geçmez.
       const took = next(8) === 0 ? 80 + next(200) : 0.3 + next(60) / 10
       const hours = Math.min(took, Math.max(8, (DAYS - 1 - day) * 24))
       cols.hours.push(open ? -1 : hours)
-      // Mesai 9'da başlar.
       cols.done.push(open ? -1 : Math.min(DAYS - 1, day + Math.floor((9 + hours) / 24)))
       cols.flags.push(
         (open ? FLAG.open : 0) |

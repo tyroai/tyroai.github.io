@@ -4,26 +4,12 @@ import { newExpenseRow, valuesChanged } from "@/lib/requestForm"
 import { carryOver, insertAt } from "@/features/selfservice/lib/requestFormItems"
 
 export const MAX_ROWS = 25
-/**
- * Bir masrafa en çok bu kadar fiş (hepsi masrafın başlığına eklenir): kalem sınırıyla aynı —
- * her kaleme bir fiş sığar; kalem sınırı değişirse fiş sınırı da onunla değişir.
- */
 export const MAX_RECEIPTS = MAX_ROWS
 let seq = 0
 const nextId = () => `r${++seq}`
 const thumbUrl = (file) => (file.type.startsWith("image/") ? URL.createObjectURL(file) : null)
 const revoke = (f) => f.url && URL.revokeObjectURL(f.url)
 
-/**
- * Masraf kalemleri ve fişleri. Fişler KALEMİN değil MASRAFIN: ERP'de masrafın başlığına eklenir
- * (HR MCP `attach_expense_receipt`), bu yüzden tek liste (`receipts`, en çok `MAX_RECEIPTS`).
- * Telefonda bir anda tek kalem açık (`active`), ötekiler tek satır özet; masaüstü tabloda hepsi
- * açık, isteğe bağlı alanlar kalem kalem "Ayrıntı"da (`details`). Yeni ya da kopyalanan kalem
- * açılır. Silinen kalem ve kaldırılan fiş geri alınabilir (`remove` → `restore`, `removeReceipt`
- * → `restoreReceipt`); bu yüzden fişlerin ön izleme adresi ancak form kapanınca bırakılır.
- * `initial`: taslaktan ya da sohbetteki karttan dönen form (`{ rows: [değerler], receipts:
- * [{ file, rotate }] }`). Fişin `rotate`i (0 · 90 · 180 · 270) gönderimde görsele uygulanır.
- */
 export function useExpenseRows(initial = null) {
   const [rows, setRows] = useState(() =>
     initial?.rows?.length
@@ -39,13 +25,10 @@ export function useExpenseRows(initial = null) {
   )
 
   const live = useRef(receipts)
-  // Kaldırılan fişler: geri alınabilsin diye adresleri form kapanana dek durur.
   const dropped = useRef([])
   useEffect(() => {
     live.current = receipts
   }, [receipts])
-  // Adresler form kalkınca bir tur sonra bırakılır; bileşen hemen geri takılırsa (geliştirmede
-  // StrictMode) iptal: taslaktan dönen fişlerin önizlemesi kırılmasın.
   const release = useRef(0)
   useEffect(() => {
     clearTimeout(release.current)
@@ -73,7 +56,6 @@ export function useExpenseRows(initial = null) {
     active,
     activate: setActive,
     details,
-    // `open` verilmezse açık/kapalı değişir.
     showDetails: (id, open) =>
       setDetails((d) => {
         const next = new Set(d)
@@ -90,11 +72,6 @@ export function useExpenseRows(initial = null) {
         delete next[name]
         return next
       }),
-    /**
-     * Birden çok kalemi sona ekler (Excel'den yapıştırma): `list` kalemlerin değerleri (eksik alan
-     * yeni kalemin varsayılanından). Tek ve hiç dokunulmamış kalem varsa onun yerine geçer. Sınırı
-     * aşan düşer. Dönüş `{ ids, skipped, prev }` — `prev` geri almak için (`restoreRows`).
-     */
     appendRows: (list) => {
       const blank = rows.length === 1 && !valuesChanged(newExpenseRow("x").values, rows[0].values)
       const base = blank ? [] : rows
@@ -109,11 +86,6 @@ export function useExpenseRows(initial = null) {
       }
       return { ids: take.map((r) => r.id), skipped: list.length - take.length, prev: rows }
     },
-    /**
-     * Fişten okunan kalem (`expense/receipts/useReceiptReading`): `id` kalemi varsa (boş kalem)
-     * değerleri `merge(eski)` ile katılır; yoksa yeni kalem olur — `before` kalemi varsa onun
-     * önüne (fişlerin sırası korunsun), yoksa sona. Sınır doluysa eklenmez.
-     */
     placeRow: (id, merge, before = null) =>
       setRows((rs) => {
         if (rs.some((r) => r.id === id))
@@ -124,7 +96,6 @@ export function useExpenseRows(initial = null) {
         const at = before ? rs.findIndex((r) => r.id === before) : -1
         return insertAt(rs, at < 0 ? rs.length : at, row)
       }),
-    /** `appendRows`dan önceki kalemlere döner. */
     restoreRows: (prev) => {
       if (!prev?.length) return
       setRows(prev)
@@ -135,7 +106,6 @@ export function useExpenseRows(initial = null) {
       fresh.values = carryOver(fresh.values, rows[rows.length - 1].values)
       return insert(rows.length, fresh)
     },
-    /** `id` kaleminin hemen altına yeni kalem (tarih ve para birimi o kalemden); 20'de null. */
     insertAfter: (id) => {
       const at = rows.findIndex((r) => r.id === id)
       if (at < 0) return null
@@ -147,7 +117,6 @@ export function useExpenseRows(initial = null) {
       const at = rows.findIndex((r) => r.id === id)
       return insert(at + 1, newExpenseRow(nextId(), rows[at]))
     },
-    /** Kalemi siler; dönüş `{ row, at }` (geri almak için `restore`) ya da tek kalemde null. */
     remove: (id) => {
       if (rows.length < 2) return null
       const at = rows.findIndex((r) => r.id === id)
@@ -157,7 +126,6 @@ export function useExpenseRows(initial = null) {
       setRows((rs) => rs.filter((r) => r.id !== id))
       return { row, at }
     },
-    /** Silinen kalemi yerine koyar (sınır dolduysa koymaz); kalem açılır. */
     restore: (entry) => {
       if (!entry?.row) return
       setRows((rs) =>
@@ -168,7 +136,6 @@ export function useExpenseRows(initial = null) {
       setActive(entry.row.id)
     },
     receipts,
-    /** Fişleri masrafa ekler (en çok `MAX_RECEIPTS`); dönüş sığmayan fiş sayısı. */
     addReceipts: (files) => {
       const room = Math.max(0, MAX_RECEIPTS - receipts.length)
       const take = files.slice(0, room)
@@ -179,7 +146,6 @@ export function useExpenseRows(initial = null) {
         ])
       return files.length - take.length
     },
-    /** Fişi kaldırır; dönüş geri almak için `{ file, at }` (bulunamazsa null). */
     removeReceipt: (fileId) => {
       const at = receipts.findIndex((f) => f.id === fileId)
       if (at < 0) return null
@@ -187,14 +153,12 @@ export function useExpenseRows(initial = null) {
       setReceipts((list) => list.filter((f) => f.id !== fileId))
       return { file: receipts[at], at }
     },
-    /** Fişi çeyrek tur döndürür (`step` 90 ya da -90): önizleme ve gönderilen görsel düzelir. */
     rotateReceipt: (fileId, step = 90) =>
       setReceipts((list) =>
         list.map((f) =>
           f.id === fileId ? { ...f, rotate: ((((f.rotate ?? 0) + step) % 360) + 360) % 360 } : f,
         ),
       ),
-    /** Kaldırılan fişi yerine koyar (sınır dolduysa koymaz). */
     restoreReceipt: (entry) => {
       if (!entry?.file) return
       setReceipts((list) =>

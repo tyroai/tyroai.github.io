@@ -1,9 +1,5 @@
 import { useEffect, useState } from "react"
 
-/**
- * Sayaç çalışırken saniyede bir güncellenen "şimdi" (saniyenin başına hizalı); dururken hiç
- * çizdirmez. Başlayınca hemen bir kez tazelenir.
- */
 export function useNow(running) {
   const [now, setNow] = useState(() => Date.now())
   useEffect(() => {

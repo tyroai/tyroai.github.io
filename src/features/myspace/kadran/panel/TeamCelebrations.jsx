@@ -8,10 +8,6 @@ import { useCircleCelebrations } from "../../hooks/useCircleCelebrations"
 
 const MAX = 3
 
-/**
- * Özet'te "Bugün ekipte": ekip ve departmandan bugün doğum günü ya da iş yılı olanlar, her biri
- * Kutla ile (Teams'te kişi kartının hazır tebrik mesajı açılır; gönderen kişinin kendisi).
- */
 export function TeamCelebrations() {
   const { t, locale } = useLocale()
   const people = useCircleCelebrations()

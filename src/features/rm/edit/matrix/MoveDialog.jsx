@@ -19,10 +19,6 @@ import { BTN } from "../ui"
 import { FIELD, HoursField, Labeled, LoadLine, ProjectSelect } from "./fields"
 import { windowOf } from "./useSched"
 
-/**
- * Başka projeye taşı (şartname v5.8 moveDlg): seçilen günden sonrası eski projeden silinir,
- * hedef projede (tarihleriyle kırpılmış) kural açılır; yük iki projeden bağımsız ölçülür.
- */
 export default function MoveDialog({ pid, rid, onClose }) {
   const { rt, locale } = useRmText()
   const { data, today, people } = useRm()
@@ -63,7 +59,6 @@ export default function MoveDialog({ pid, rid, onClose }) {
     if (span.e < span.f) return "targetEnded"
     return null
   })()
-  // Ucuz hesap (yüz günlük harita): her çizimde yeniden.
   const preview = error
     ? null
     : kit.evalLoad([tp.id, pid], rid, kit.ruleMap(toIso(sf), toIso(se), f.D, +f.H))

@@ -1,34 +1,24 @@
 import { createWatched, detectLanguage } from "@/lib/onDeviceTranslate"
 
-/**
- * Talep penceresinde "Çevir": konu ve notlar hedef dile çevrilir. Çeviri cihazda yapılır
- * (`lib/onDeviceTranslate`, masaüstü Chrome); metin cihazdan çıkmaz.
- */
 
 export interface Translator {
   translate(text: string): Promise<string>
   destroy?(): void
 }
 
-/** Dil tanıma ve çevirmen kurma — testte sahtesi verilir. */
 export interface TranslateEngine {
   detect(text: string): Promise<string | null>
-  /** Dil çifti cihazda yoksa `null`. */
   translator(source: string, target: string): Promise<Translator | null>
 }
 
 export interface TranslateOutcome {
-  /** Kırpılmış asıl metin → gösterilecek metin (çevrilemeyen asıl hâliyle). */
   texts: Map<string, string>
-  /** En az bir dil çifti cihazda yoktu. */
   unsupported: boolean
-  /** En az bir metin gerçekten çevrildi. */
   changed: boolean
 }
 
 const cacheKey = (target: string, text: string) => `${target}\u0000${text}`
 
-// Satır satır: çevirmen satır sonlarını korumuyor, not paragrafları birleşmesin.
 async function translateLines(text: string, tr: Translator): Promise<string> {
   const out: string[] = []
   for (const line of text.split("\n")) out.push(line.trim() ? await tr.translate(line) : line)
@@ -46,11 +36,6 @@ function mostCommon(values: readonly string[]): string | null {
   return best
 }
 
-/**
- * Metinleri `target` diline çevirir. Dili anlaşılamayan kısa metin (çoğu zaman konu) talebin geri
- * kalanında en sık görülen dilden çevrilir; hiç dil anlaşılamazsa asıl hâli kalır. Aynı dil çifti
- * için tek çevirmen kurulur. `cache` pencere açık kaldıkça dil değiştirip geri dönmeyi hızlandırır.
- */
 export async function translateTexts(
   texts: readonly string[],
   target: string,
@@ -105,14 +90,12 @@ export async function translateTexts(
   return { texts: out, unsupported, changed }
 }
 
-// `availability()` bazı kurulumlarda hiç dönmüyor (bkz. onDeviceTranslate): yanıtsızlık "yok" sayılır.
 const ANSWER_MS = 2500
 
 interface TranslatorApi {
   availability(pair: { sourceLanguage: string; targetLanguage: string }): Promise<string>
 }
 
-/** Tarayıcının yerleşik dil tanıyıcısı ve çevirmeni; `onProgress(0–1)` dil paketi inerken. */
 export function deviceEngine(onProgress?: (p: number) => void): TranslateEngine {
   return {
     detect: (text) => detectLanguage(text, onProgress),

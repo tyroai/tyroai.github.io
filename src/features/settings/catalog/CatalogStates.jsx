@@ -5,15 +5,10 @@ import { ErrorCause } from "@/components/common/ErrorCause"
 import { useLocale } from "@/hooks/useLocale"
 import { cn } from "@/lib/utils"
 
-/**
- * Sekme sayısı: seçili olmayanda rozetin soluk grisi gri zeminde AA'yı tutturmuyor (4.3:1),
- * yazı biraz koyulaşır; seçilide rozetin marka mürekkebi kalır.
- */
 export function Count({ n, on }) {
   return <span className={on ? undefined : "text-foreground/70"}>{n}</span>
 }
 
-/** İskelet satırlar: nabız yerine düşük opaklık (hareketi azalt'ta da sakin). */
 export function SkeletonRows({ rows = 6 }) {
   const { t } = useLocale()
   return (
@@ -36,7 +31,6 @@ export function SkeletonRows({ rows = 6 }) {
   )
 }
 
-/** Boş ya da sonuçsuz liste: ikon + tek cümle + sonraki adım. */
 export function ListMessage({ icon, title, action, onAction, primary = false }) {
   return (
     <div className="flex flex-col items-center gap-3 px-6 py-12 text-center">
@@ -62,7 +56,6 @@ export function ListMessage({ icon, title, action, onAction, primary = false }) 
   )
 }
 
-/** Okuma hatası: liste son kopyadan çizilir, üstte sebep + Tekrar dene. */
 export function ErrorBanner({ error, onRetry }) {
   const { t } = useLocale()
   const session = error?.code === "session-expired"
@@ -94,11 +87,6 @@ export function ErrorBanner({ error, onRetry }) {
   )
 }
 
-/**
- * Yönetici değil ya da sorulamadı: sebebi söyler. `unknown` = üyelik sorusu hiç sorulamadı
- * (`useIsInGroup` › UNKNOWN) — "hayır" değil; o yüzden ret metni yerine Tekrar dene. `detail`:
- * sorulamama nedeninin kodu (`useGroupFailure`).
- */
 export function NotAdmin({ unknown = false, onRetry, detail }) {
   const { t } = useLocale()
   const key = unknown ? "settings.catalog.gate" : "settings.catalog.notAdmin"

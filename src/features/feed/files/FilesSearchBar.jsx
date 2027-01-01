@@ -6,11 +6,6 @@ import { SearchBox, SourceTrack } from "./FilesToolbar"
 
 const NO_FILTERS = { types: [], date: "", person: "" }
 
-/**
- * Arama satırı (kutu · Filtreler · Yenile) + kapsam şeridi + etkin süzgeçler. Tek bir birincil
- * satır: süzgeçler düğmenin içinde, yalnız etkin olanlar şeridin altında çip — kapalıyken
- * hiçbir şey yer kaplamaz. "Temizle" yalnız süzgeçleri kaldırır, aranan metne dokunmaz.
- */
 export function FilesSearchBar({
   t,
   text,
@@ -30,13 +25,12 @@ export function FilesSearchBar({
   source,
   setSource,
 }) {
-  // Yenile öteki sayfalardaki gibi yazılı; yalnız telefonda simge (araç çubuğu standardı).
   const phone = useIsMobile()
   const clearFilters = () => setFilter(NO_FILTERS)
   const noFilters = source === "onenote"
   return (
     <div className="flex min-w-0 flex-col gap-3">
-      {/* ⚠️ YALNIZ ARAMA SATIRI YAPIŞKAN (§12.12, ≤ 64 px). */}
+      { }
       <div role="search" aria-label={t("myfiles.search.label")} className="files-search-row">
         <SearchBox
           value={text}
@@ -46,7 +40,7 @@ export function FilesSearchBar({
           inputRef={inputRef}
           busy={busy}
         />
-        {/* OneNote sayfalarında tür/tarih/kişi yok: süzgeci defter seçicisi (`OneNoteFind`). */}
+        { }
         {!noFilters && (
           <FilterButton
             filters={filters}

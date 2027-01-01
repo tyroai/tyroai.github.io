@@ -4,11 +4,6 @@ import Flag02Icon from "@hugeicons/core-free-icons/Flag02Icon"
 import PinIcon from "@hugeicons/core-free-icons/PinIcon"
 import Tick02Icon from "@hugeicons/core-free-icons/Tick02Icon"
 
-/**
- * Outlook işaretlerinin ortak görünüşü: kartın ikon rozeti, Özelleştir satırları ve sağ ray aynı
- * ikonu ve tonu okur. Üç işaret üç ayrı durum tonu: sabit marka, bayrak tehlike, yüksek önem uyarı.
- * Bileşen değil (React Refresh sınırı: bileşen dosyasından sabit ihraç edilmez).
- */
 export const MARK_LOOK = {
   pinned: { icon: PinIcon, tone: "bg-brand/10 text-brand-ink" },
   flagged: { icon: Flag02Icon, tone: "bg-danger/12 text-danger-ink" },

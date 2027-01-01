@@ -17,12 +17,6 @@ import { LATE_MINUTES } from "@/lib/runningLate"
 import { cn } from "@/lib/utils"
 import "./late.css"
 
-/**
- * "Geç kalıyorum ▾": seçenekler gidecek cümlenin TAMAMI ("5 dakika gecikeceğim, kusura
- * bakmayın."), başlığında alıcı (yalnız düzenleyen). Seçince 8 sn geri alınabilir bildirim, sonra
- * posta (`useRunningLate`). Gönderildikten sonra düğmenin yerinde "Haber verildi".
- * `compact`: yalnız ikon (sıradaki toplantı kartı; adı ipucunda ve düğmenin adında).
- */
 export function LateMenu({ event, compact = false, className }) {
   const { t } = useLocale()
   const late = useRunningLate(event)

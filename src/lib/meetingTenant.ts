@@ -1,8 +1,3 @@
-/**
- * Teams toplantısını düzenleyen kurum. Klasik katılma bağlantısı (`/l/meetup-join/…?context=…`)
- * düzenleyenin kiracı kimliğini (`Tid`) taşır; Graph başka kiracının toplantısını vermez (403),
- * bu yüzden özet hiç sorulmaz. Yeni kısa bağlantılarda (`/meet/…`) kimlik yok: bilinmiyor = `null`.
- */
 export function meetingTenantId(joinUrl: string | null | undefined): string | null {
   if (!joinUrl) return null
   try {
@@ -15,7 +10,6 @@ export function meetingTenantId(joinUrl: string | null | undefined): string | nu
   }
 }
 
-/** Başka kurumun toplantısı mı; iki kimlikten biri bilinmiyorsa `false` (bugünkü gibi sorulur). */
 export function isExternalMeeting(
   joinUrl: string | null | undefined,
   tenantId: string | null | undefined,

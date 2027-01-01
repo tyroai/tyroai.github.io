@@ -7,18 +7,11 @@ import { useLocale } from "@/hooks/useLocale"
 import { getNumberFormat } from "@/lib/intl-cache"
 import { cn } from "@/lib/utils"
 
-// Kapat/önceki/sonraki düğmeleriyle aynı dil: siyah örtünün üstünde beyaz, temadan bağımsız.
 const BUTTON =
   "grid shrink-0 place-items-center rounded-full text-white/90 transition hover:bg-white/15 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-white/70 disabled:pointer-events-none disabled:text-white/40"
-// Dokunmatikte 44 px hedef.
 const ICON = "size-9 pointer-coarse:size-11"
 const PCT = "h-9 min-w-14 px-2 text-[0.75rem] font-medium tabular-nums pointer-coarse:h-11"
 
-/**
- * Işık kutusunun alttaki araç hapı: döndür (sola · sağa) ve yakınlaştır (− · yüzde · +). Yüzde
- * düğmesi sığdırır. `rotate(±90)` yoksa döndürme, `zoom` yoksa yakınlaştırma çizilmez. Fiziksel
- * düzen (soldan sağa): döndürme simgeleri yön gösterir, Arapçada da yer değiştirmez.
- */
 export function LightboxTools({ rotate, zoom, className }) {
   const { t, locale } = useLocale()
   const pct = getNumberFormat(locale, { style: "percent", maximumFractionDigits: 0 }).format(

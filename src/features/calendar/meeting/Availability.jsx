@@ -10,13 +10,6 @@ import { clock, weekdayShort } from "../format"
 const lower = (s) => String(s ?? "").toLowerCase()
 const MAX_NAMES = 3
 
-/**
- * Seçilen saatte katılımcıların durumu tek satırda (Herkes boş · Meşgul: Ayşe, Sen · Müsaitlik
- * görünmüyor: …; isteğe bağlı kişi "Ayşe (isteğe bağlı)" diye işaretli) ve zorunlu biri (ya da sen)
- * meşgulse ilk ortak boşluk: basınca tarih ve saat oraya kayar (süre aynı). Yalnız isteğe bağlı
- * kişi meşgulse öneri çıkmaz: onlar saati engellemez. Okunamayan müsaitlik (izin yok, ağ)
- * satırsızdır: hata değil, eksik bilgi. `avail`: `useAvailability`, `me`: kendi adresin.
- */
 export function Availability({ avail, people, me, onApply }) {
   const { t, locale } = useLocale()
   const { status, view } = avail
@@ -40,7 +33,6 @@ export function Availability({ avail, people, me, onApply }) {
     return list.length > MAX_NAMES ? `${shown} +${list.length - MAX_NAMES}` : shown
   }
   const busy = view.busy.length > 0
-  // `blocking` yoksa (eski biçim) meşgul olan herkes engeldir.
   const blocked = (view.blocking ?? view.busy).length > 0
   const [tone, icon, text] = busy
     ? ["warn", Alert02Icon, t("calendar.meet.busyNames", { names: names(view.busy) })]

@@ -1,20 +1,6 @@
 import { STATUS, graphGet } from "@/lib/graph"
 import { RETRY, TODO_SCOPES, mapPool, warnFailure } from "@/lib/todo"
 
-/**
- * To Do'nun "İşaretli e-posta" listesinde, postası artık bayraklı olmayan görevler.
- *
- * Microsoft o listeyi Outlook'un bayrağından eşitliyor ve eşitleme bilinen
- * biçimde kopabiliyor: bayrağı kaldırılan ya da silinen postanın görevi listede
- * kalıyor. Asıl kaynak postanın bayrağı. Bir görev ancak posta tarafı
- * doğrulanınca "kalmış" sayılır; emin olunamayan her durumda görev görünür
- * kalır — yanlışlıkla gizlemek, hiç gizlememekten kötü.
- *
- * Maliyet küçük tutuluyor: bayraklı postalar tek sorguda (en çok 5 sayfa)
- * okunuyor ve başlığı bayraklı bir postanın konusuyla eşleşen görevler hiç
- * sorulmuyor. Yalnız kalan adaylar için görevin bağlantısı ve postanın kendisi
- * okunuyor, aynı anda en çok iki istek (posta kutusunun eşzamanlılık sınırı).
- */
 
 const MAIL = ["Mail.Read"]
 const MAIL_PAGES = 5
@@ -23,11 +9,6 @@ const CONCURRENCY = 2
 
 const enc = encodeURIComponent
 
-/**
- * Konu ile görev başlığı aynı biçime: Unicode, boşluk ve harf büyüklüğü farkı
- * yok. Eşleşmeyen bir başlık yalnız bir doğrulama isteğine mal olur, yanlış
- * gizlemeye değil.
- */
 export function normSubject(value) {
   return String(value ?? "")
     .normalize("NFC")
@@ -36,7 +17,6 @@ export function normSubject(value) {
     .toLowerCase()
 }
 
-/** Outlook bağlantısındaki posta kimliği (`?ItemID=` ya da `/read/<id>`). */
 export function itemIdOf(url) {
   let parsed
   try {
@@ -45,7 +25,6 @@ export function itemIdOf(url) {
     return null
   }
   for (const [name, value] of parsed.searchParams) {
-    // URLSearchParams "+"yı boşluğa çeviriyor; kimlikte boşluk olmaz.
     if (name.toLowerCase() === "itemid" && value) return value.replace(/ /g, "+")
   }
   const match = parsed.pathname.match(/\/read\/([^/]+)/i)
@@ -57,10 +36,6 @@ export function itemIdOf(url) {
   }
 }
 
-/**
- * Karşılaştırma anahtarı: aynı posta EWS biçiminde ("+", "/") ya da REST
- * biçiminde ("_", "-") gelebiliyor; dolgu ("=") da her yerde yok.
- */
 export function canonId(id) {
   return String(id ?? "")
     .trim()
@@ -69,7 +44,6 @@ export function canonId(id) {
     .replace(/=+$/, "")
 }
 
-/** Graph'ın adreste beklediği REST biçimi. */
 export function restId(id) {
   return String(id ?? "")
     .trim()
@@ -77,7 +51,6 @@ export function restId(id) {
     .replace(/\+/g, "_")
 }
 
-/** Bir görevin bağlantılarındaki posta kimlikleri, tekil. */
 export function linkIds(links) {
   const seen = new Set()
   const out = []
@@ -92,11 +65,6 @@ export function linkIds(links) {
   return out
 }
 
-/**
- * Doğrulanması gereken görevler. Aynı konulu birden çok görev olabilir (bir
- * yazışmanın iki yanıtı): o konuda bayraklı posta sayısından fazla görev
- * varsa grubun tamamı aday — hangisinin kaldığını yalnız kimlik söyler.
- */
 export function candidatesOf(tasks, subjects) {
   const groups = new Map()
   for (const task of tasks) {
@@ -111,19 +79,12 @@ export function candidatesOf(tasks, subjects) {
   return out
 }
 
-/**
- * Bir adayın hükmü. `notFlagged` kesin. Bulunamayan posta (`missing`) silinmiş
- * de olabilir, taşınmış da (kimlik taşınınca değişir); bu yüzden görevin ya da
- * bağlantının adı bayraklı bir postada geçiyorsa ya da bayraklı postaların
- * hepsi okunamadıysa karar verilmez.
- */
 export function isLeftover({ state, titles, mail }) {
   if (state === "notFlagged") return true
   if (state !== "missing" || !mail.complete) return false
   return !titles.some((title) => mail.subjects.has(normSubject(title)))
 }
 
-/** Bayraklı postaların konu sayıları ve kimlikleri; okunamazsa `null`. */
 async function flaggedMail(instance, account) {
   const subjects = new Map()
   const ids = new Set()
@@ -144,11 +105,6 @@ async function flaggedMail(instance, account) {
   return { subjects, ids, complete: !next }
 }
 
-/**
- * Postanın bayrak durumu: `flagged` · `complete` · `notFlagged` · `missing`
- * (hiçbir kimlikle bulunamadı) ya da `null` (sorulamadı). 400 o kimliğin
- * posta kimliği olmadığı anlamına geliyor; sıradaki biçim denenir.
- */
 async function mailState(instance, account, ids) {
   let missing = false
   for (const id of ids) {
@@ -179,12 +135,6 @@ async function verify(instance, account, task, mail) {
   return isLeftover({ state, titles, mail })
 }
 
-/**
- * Postası artık bayraklı olmayan görevlerin kimlikleri; karar verilemezse
- * `null`. `tasks`: listenin açık görevleri (`id`, `listId`, `title`).
- * `known`: bu oturumda zaten kalmış bulunanlar — aday olmayı sürdürdükçe
- * yeniden sorulmaz.
- */
 export async function findLeftovers(instance, account, tasks, known = new Set()) {
   if (!tasks.length) return []
   const mail = await flaggedMail(instance, account)

@@ -23,17 +23,9 @@ import { useCardRefresh } from "@/components/common/cardRefresh/cardRefresh"
 
 const MarketEditor = lazy(() => import("./market/MarketEditor"))
 
-// İçerik < 26rem: tek sütun, sayfada 3 satır (2 sütunda 3 satır sığmıyor, kart dibinde kesiliyordu).
 const NARROW_PX = 416
 const OPTS_DAY = { day: "numeric", month: "short", timeZone: "UTC" }
 
-/**
- * Piyasa — kişinin seçtiği en çok altı satır (`market/useMarketList`; varsayılan Dolar · Euro ·
- * gümüş · gram ve çeyrek altın · BIST 100): kurlar, altın ve BIST 100 Truncgil'den (`features/widgets/lib/market`),
- * Nijerya, Gana, Venezuela kurları günlük gösterge kaynaktan (`features/widgets/lib/marketIndicative`, "≈").
- * Başlıktaki kalem listeyi açar (`MarketEditor`: ofis kurları şehirleriyle, canlı değerler). Geniş
- * kartta iki sütun (solda kurlar, sağda altın ve endeks), dar kartta sayfada üç satır.
- */
 export function MarketWidget({ className }) {
   const { t, locale } = useLocale()
   const market = useMarketData()
@@ -60,7 +52,6 @@ export function MarketWidget({ className }) {
         date: getDateTimeFormat(locale, OPTS_DAY).format(new Date(`${indicative.date}T12:00:00Z`)),
       })
     : undefined
-  // Güncellenemediyse alt satır bunu söyler (dar kartta saat başka yerde görünmüyor).
   const source = stale
     ? t("widgets.market.stale", { time: when ?? "—" })
     : t(market.data?.source === "ecb" ? "widgets.market.sourceEcb" : "widgets.market.source")
@@ -75,8 +66,8 @@ export function MarketWidget({ className }) {
       pager={narrow ? <Pager pager={pager} label={t("widgets.market.title")} /> : null}
       action={
         <>
-          {/* Dar kartta yenile saatiyle birlikte kartın dibinde (`MarketFooter`): başlığa yer
-              kalsın ("Pi…" kesiliyordu). */}
+          {
+}
           {!narrow && (
             <FrameAction
               onClick={market.refresh}

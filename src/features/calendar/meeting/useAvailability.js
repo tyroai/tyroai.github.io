@@ -11,17 +11,9 @@ import { isMsalConfigured } from "@/lib/msal"
 
 const DEBOUNCE_MS = 400
 
-/**
- * Katılımcıların müsaitliği: seçilen günden başlayan bir pencere için TEK `getSchedule` (kişi ve
- * gün değişince, kısa bir beklemeden sonra); saat değişince yeniden sorulmaz, durum aynı pencereden
- * hesaplanır. Sonuç yalnız bu pencerede (bellekte, kapanınca gider): başkasının takvim durumu
- * kişisel veri, ayrıca saklanmaz. Dönen `{ status, view }`: `status` idle · loading · ready · error;
- * `view` `availabilityOf` sonucu (yalnız ready'de).
- */
 export function useAvailability(v, me) {
   const { instance, accounts } = useMsal()
   const account = accounts[0] ?? null
-  // "Şimdi" pencere açılırken bir kez: öneri bundan öncesine düşmez.
   const [now] = useState(() => Date.now())
   const [state, setState] = useState({ key: "", res: null })
   const { date, people } = v
@@ -59,7 +51,6 @@ export function useAvailability(v, me) {
     return availabilityOf(sched, people, me, { start, end, minutes, now })
   }, [sched, people, me, start, end, minutes, now])
 
-  // `sched`: ham takvim durumları (yan çizelge kişi kişi meşgul saatleri çizer).
   if (!active) return { status: "idle", view: null, sched: null }
   if (!sched) return { status: "loading", view: null, sched: null }
   return { status: sched.status, view, sched: sched.status === "ready" ? sched : null }

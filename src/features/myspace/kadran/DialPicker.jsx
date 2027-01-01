@@ -16,7 +16,6 @@ import { setDialPref } from "./lib/kadranPrefs"
 const ICON = { saat: Clock01Icon, jarvis: SparklesIcon }
 const DIAL_LIST = ["saat", "dijital", "jarvis", "insan"]
 
-/** Dijital: yuvarlak köşeli ekranda üç çubuk (prototipin simgesi; Hugeicons'ta karşılığı yok). */
 function DigitIcon() {
   return (
     <svg
@@ -34,7 +33,6 @@ function DigitIcon() {
   )
 }
 
-/** Tyro: uygulamanın gerçek küresi (küçük, hareketsiz kutuda). */
 function OrbIcon() {
   return (
     <span aria-hidden="true" inert className="kd-dp-orb">
@@ -52,10 +50,6 @@ const DialIcon = ({ id }) =>
     <HugeiconsIcon icon={ICON[id]} strokeWidth={1.8} aria-hidden="true" className="kd-dp-ic" />
   )
 
-/**
- * Kadran seçici (kartın sol üstü): küçük cam kapsül — seçilinin simgesi, adı ve ince ok; listede
- * dördü simgeleriyle (Klasik · Dijital · Akıllı · Tyro). Seçim bu tarayıcıda saklanır.
- */
 export function DialPicker({ value }) {
   const { t } = useLocale()
   const name = (id) => t(`kadran.dial.${id}`)

@@ -1,24 +1,14 @@
-/*
- * Yeni toplantı penceresi (`MeetingDialog`): Self Servis'in alan karosu dili (`FieldTile`, ✓ ve kırmızı
- * çerçeve durumları), sakin ve hafif. DÜZ CSS: Tailwind'e sınıf eklenmez (bütçe dolu). Renk ve çizgi
- * değişkenleri ile kategori tonları `.cal-pop` (pencere) ve `.cal-sheet-body` (telefon çekmecesi)
- * kökünden gelir (`dialogBase.css`); pencere portalda, sayfanın dışında.
- */
 
-/* ── Pencere: başlık, kayan gövde, alt şerit ─────────────────────────────────────────────────── */
 .cal-pop.cal-meet {
   display: flex;
   flex-direction: column;
   width: min(38rem, calc(100vw - 2rem));
   max-width: min(38rem, calc(100vw - 2rem));
-  /* Boy sabit: içerik (çip satırı, müsaitlik, öneri listesi) büyüyünce ortalı pencere kaymasın;
-     alt şeridin düğmesi basılırken yerinden oynarsa tıklama boşa giderdi. İçerik kendi içinde kayar. */
   height: min(44rem, calc(100dvh - 2rem));
   max-height: min(44rem, calc(100dvh - 2rem));
   padding: 0;
   gap: 0;
   overflow: hidden;
-  /* Kök `overflow-y-auto` sınıfı taşıdığı için global kural sağda boş bir kaydırma oluğu ayırırdı. */
   scrollbar-gutter: auto;
   border-radius: 1.25rem;
 }
@@ -62,7 +52,6 @@
   justify-content: flex-end;
   gap: 0.5rem;
 }
-/* Gönderilemedi: form olduğu gibi kalır, neden alt şeritte (düğmelerin hemen üstünde). */
 .cal-meet-fail {
   margin: 0 0 0.625rem;
   padding: 0.5rem 0.75rem;
@@ -79,13 +68,10 @@
   overflow-wrap: anywhere;
 }
 
-/* ── Alanlar ─────────────────────────────────────────────────────────────────────────────────── */
 .cal-meet-fields {
   display: grid;
   gap: 0.75rem;
 }
-/* Tarih ve saat tek satır; sığmazsa (telefon, dar pencere) alt alta, ikisi de tam genişlik. Alt
-   sınırlar 12 saatli tarayıcılarda "11:00 AM" ile iki saatin sığacağı genişlik. */
 .cal-meet-when {
   display: flex;
   flex-wrap: wrap;
@@ -106,7 +92,6 @@
 .cal-meet-range .cal-meet-input {
   flex: 1 1 0;
 }
-/* Karonun içindeki yazı alanı: karo (`FieldTile`) çerçeveyi ve odak halkasını çizer. */
 .cal-meet-input {
   width: 100%;
   min-width: 0;
@@ -129,7 +114,6 @@
 .cal-meet-input[type="time"] {
   font-variant-numeric: tabular-nums;
 }
-/* Koyu temada tarayıcının tarih ve saat seçicisi de koyu açılır. */
 .dark .cal-meet-input {
   color-scheme: dark;
 }
@@ -147,7 +131,6 @@ textarea.cal-meet-input {
   font-size: 0.75rem;
 }
 
-/* ── Süre çipleri ve Teams anahtarı ──────────────────────────────────────────────────────────── */
 .cal-meet-lens {
   display: flex;
   flex-wrap: wrap;
@@ -211,12 +194,10 @@ textarea.cal-meet-input {
   transform: translateX(1rem);
 }
 
-/* Dokunmatik: hedefler ≥ 44 px. */
 @media (pointer: coarse) {
   .cal-meet-chip {
     min-height: 2.75rem;
   }
-  /* Karonun içindeki yazı alanları 44 px'e uzar; negatif boşlukla karodaki yerleşim değişmez. */
   .cal-meet-input {
     min-height: 2.75rem;
     margin-block: -0.75rem;
@@ -232,7 +213,6 @@ textarea.cal-meet-input {
   }
 }
 
-/* Form ve yan çizelge: geniş ekranda yan yana (pencere genişler), darda çizelge gizli. */
 .cal-meet-body {
   display: flex;
   min-height: 0;

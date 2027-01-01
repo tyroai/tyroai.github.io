@@ -1,8 +1,3 @@
-/**
- * Oturum kaydının ilk paketteki küçük girişi. Asıl iş `sessionTracker`ta, giriş sonrası tembel
- * iner (ilk JS bütçesi). Hiç fırlatmaz; geliştirmede (`api/tyro` yok) çalışmaz.
- * Belge: docs/features/oturum-kaydi.md.
- */
 
 type Tracker = typeof import("@/lib/sessionTracker")
 
@@ -12,13 +7,11 @@ let pendingPage: string | null = null
 
 const enabled = () => !(import.meta.env.DEV && !import.meta.env.VITEST)
 
-/** Sayfa anahtarı: yol + yalnız `tab` (görevlideki `cleanPage` ile aynı kural). */
 export function pageKey(pathname: string, search: string): string {
   const tab = new URLSearchParams(search).get("tab")
   return tab ? `${pathname}?tab=${tab}` : pathname
 }
 
-/** Giriş sonrası kabuk açılınca bir kez; sonraki çağrılar yalnız sayfayı bildirir. */
 export function trackAppPage(pathname: string, search: string): void {
   if (!enabled()) return
   const page = pageKey(pathname, search)
@@ -37,11 +30,9 @@ export function trackAppPage(pathname: string, search: string): void {
   )
 }
 
-/** Çıkıştan hemen önce (yönlendirme başlamadan): oturum "çıkış yaptı" diye kapanır. */
 export function endAppSession(): void {
   try {
     tracker?.endTracking("logout")
   } catch {
-    // kayıt çıkışı hiçbir koşulda durdurmaz
   }
 }

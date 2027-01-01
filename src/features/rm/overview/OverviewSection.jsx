@@ -1,9 +1,5 @@
 import { CardLevel } from "../common/cardLevel"
 
-/**
- * Genel Bakış bölümü: küçük büyük harfli başlık ve sağa uzanan ince çizgi, altında kartlar.
- * Bölümler arasında geniş boşluk; kart başlıkları bölümün altında h3.
- */
 export function OverviewSection({ id, title, children }) {
   return (
     <section aria-labelledby={id} className="flex min-w-0 flex-col gap-4 pt-4">

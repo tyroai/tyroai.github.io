@@ -28,16 +28,9 @@ const ICONS = {
   travel: AirplaneTakeOff01Icon,
 }
 const sceneIcon = (id) => ICONS[id] ?? Layers01Icon
-// Seçim vurgusunun yayı: SegmentedControl'deki gibi hafif esneyerek yerine oturur.
 const GLIDE = { type: "spring", visualDuration: 0.38, bounce: 0.14 }
 const STILL = { duration: 0 }
 
-/**
- * Sekme (B) ve simge (E) biçimleri: hemen uygulanan seçenekler, yalnız seçili olan sekme durağı;
- * oklar, Home ve End seçimi taşır (sağdan sola dilde ters). Vurgu (alt çizgi ya da hap) seçenekler
- * arasında kayar; simge biçiminde yalnız seçilinin adı görünür, ötekiler adını balonda ve ekran
- * okuyucuda söyler.
- */
 function SceneChoices({ variant, scenes, current, nameOf, onPick, label }) {
   const id = useId()
   const reduce = useReducedMotion()
@@ -95,10 +88,6 @@ function SceneChoices({ variant, scenes, current, nameOf, onPick, label }) {
   )
 }
 
-/**
- * Seçici biçimi (D): açık sahne tek düğmede (palet kutusunda simge, ad, kuralı), menüden başka
- * sahne seçilir ya da yenisi kurulur. Şeridin en sakin hâli: TYRO'nun notu yanında okunur.
- */
 function ScenePicker({ scenes, current, nameOf, ruleOf, onPick, label, newScene, next }) {
   const { t } = useLocale()
   const [adding, setAdding] = useState(false)
@@ -106,15 +95,14 @@ function ScenePicker({ scenes, current, nameOf, ruleOf, onPick, label, newScene,
   const rule = ruleOf(current)
   const lead =
     next && t(next.tomorrow ? "homeLayout.scenes.nextTomorrow" : "homeLayout.scenes.next")
-  // Ekran okuyucu adı görünen yazıyla aynı sırada başlar (sesle komut veren kişi gördüğünü söyler).
   const aria = `${[nameOf(current), rule, lead, next?.name, next?.time].filter(Boolean).join(" ")} — ${label}`
   const button = (
     <DropdownMenuTrigger className="scs-pick" data-tour="scenes" aria-label={aria}>
       <span className="scs-pick-ic" aria-hidden="true">
         <HugeiconsIcon icon={sceneIcon(current)} strokeWidth={1.9} />
       </span>
-      {/* Parçalar arasındaki boşluklar esnek kutuda görünmez ama yazının okunuşunu ayırır
-          ("Akşam17:00" değil "Akşam 17:00"); ekran okuyucu adı bununla eşleşir. */}
+      {
+}
       <span className="scs-pick-name">{nameOf(current)}</span>{" "}
       {rule && <span className="scs-pick-rule">{rule}</span>}{" "}
       {next && (
@@ -143,7 +131,6 @@ function ScenePicker({ scenes, current, nameOf, ruleOf, onPick, label, newScene,
         align="start"
         sideOffset={6}
         className="scs-menu"
-        // "Yeni sahne" seçilince odak tetiğe dönmez: açılan kart odağı alır.
         onCloseAutoFocus={(e) => {
           if (!pending.current) return
           pending.current = false
@@ -174,10 +161,6 @@ function ScenePicker({ scenes, current, nameOf, ruleOf, onPick, label, newScene,
   )
 }
 
-/**
- * SAHNE ŞERİDİNİN SEÇİCİSİ — kişinin Profil › Görünüm'de seçtiği biçimle: seçici (varsayılan),
- * alt çizgili sekmeler ya da yalnız simgeler. `newScene` yoksa (sahne sınırı doldu) "+ Sahne" çizilmez.
- */
 export function SceneStrip({ variant, scenes, current, nameOf, ruleOf, onPick, newScene, next }) {
   const { t } = useLocale()
   const label = t("homeLayout.scenes.label")

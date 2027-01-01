@@ -18,28 +18,18 @@ import "./ie.css"
 import "./ieDialog.css"
 import { PAID_COOLDOWN_MS, useCardRefresh } from "@/components/common/cardRefresh/cardRefresh"
 
-/**
- * İETT — kayıtlı 1–3 durağa sıradaki otobüs: büyük geri sayım, durak şeridi, duyuru; başlık ve
- * Denetim Merkezi penceresinde ayrıca canlı konumlu mini harita ve sıradaki seferler. VERİ YALNIZ
- * KİŞİNİN TIKLAMASIYLA GELİR (ürün sahibinin kuralı): Yenile; başlıkta ya da Denetim Merkezi'nde
- * öğeye basınca açılan pencere (`ctx.surface === "panel"`) bir kez yeniler. Açılışta, zamanla ya da
- * sekme öne gelince istek YOK (bekçi testleri `tests/unit/iettNoAutoFetch.test.jsx`).
- */
 export default function IettWidget({ className, ctx }) {
   const { t } = useLocale()
   const s = useIett()
   const now = useMinuteNow()
   const panel = ctx?.surface === "panel"
-  // Panodaki boy: mini · big; tek sütunda (telefon) ve pano dışında null — hepsi görünür.
   const slot = useSlotSize()
   const [active, setActive] = useState(null)
   const [dialog, setDialog] = useState({ open: false, editing: null, session: 0 })
   const opened = useRef(false)
   const busy = s.stops.some((x) => s.pending[x.code])
-  // ••• › Yenile duraklara bir kez sorar; art arda basış İETT servisini (yönetilen fonksiyon) yakmasın.
   useCardRefresh(refreshAll, { cooldownMs: PAID_COOLDOWN_MS })
 
-  // Başlık ve Denetim Merkezi penceresi yalnız öğeye basınca çizilir: o tıklamanın devamında bir kez.
   useEffect(() => {
     if (panel && !opened.current) {
       opened.current = true
@@ -103,7 +93,6 @@ export default function IettWidget({ className, ctx }) {
     />
   )
 
-  // Pencerede başlık satırı yok: sekmeler en üstte, Yenile yanlarında (taslaktaki gibi).
   if (panel)
     return (
       <section

@@ -53,7 +53,6 @@ function Ask({ act }) {
   )
 }
 
-/** Panelin gövdesi: özet cümlesi, hafta özeti, öneriler, yer bekleyenler (sürüklenebilir), yazarak oluştur. */
 export function PlanPanelBody({ data, day, now, act, drag, slot, scope, go, onOpen }) {
   const free = data.loading ? [] : freeWindows(data.events, day, data.isToday ? now : null)
   return (
@@ -78,16 +77,11 @@ export function PlanPanelBody({ data, day, now, act, drag, slot, scope, go, onOp
   )
 }
 
-/** Günün saatine göre selam: sabah · gün · akşam. */
 function greeting(now) {
   const h = now.getHours()
   return h < 12 ? "morning" : h < 18 ? "day" : "evening"
 }
 
-/**
- * Panelin başlığı: dinleyen küre, kişiye seslenen selam ("Günaydın, Ömer") ve altında küçük
- * kaş (TYRO · Planlama asistanın); sağda kapat.
- */
 export function PlanPanelHead({ onClose, now = new Date() }) {
   const { t } = useLocale()
   const { accounts } = useMsal()

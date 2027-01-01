@@ -3,10 +3,8 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 import { useScrollFade } from "@/hooks/useScrollFade"
 import { useReport } from "./ReportContext"
 
-/** Son on iki hafta (basınca o haftaya geçer) ve beklenen dört hafta (soluk, yalnız okunur). */
 export function WeekBars({ weeks, onPick }) {
   const { t, doc, words } = useReport()
-  // Dokunmatikte çubuk parmak genişliğinde, şerit kayar: son haftalar açık başlar.
   const track = useRef(null)
   useScrollFade(track, "x", 24)
   useLayoutEffect(() => {

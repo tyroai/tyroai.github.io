@@ -1,7 +1,3 @@
-/* Kişi kartı (`PersonCard`, `PersonActions`, `PersonDetails`, `PersonPopover`). Bildirim paneli
-   ve Denetim Merkezi'yle aynı dil: opak pencere rengi, yumuşak zemin tonları, ince iç çizgi.
-   Ölçüler ortak tokenlardan (`docs/design-tokens.md`); dokunmatikte hedefler 44 px. Eylemler ve
-   iletişim satırları kartın dışında da kullanılır (Ekibim): değişkenler her kökte tanımlı. */
 
 .pc-card,
 .pc-actions,
@@ -14,8 +10,6 @@
   --pc-ring: inset 0 0 0 2px color-mix(in oklab, var(--brand-text) 45%, transparent);
 }
 
-/* ── Kart ────────────────────────────────────────────────────────────────── */
-/* Üstte paletin hafif yıkaması (Geri satırı varsa onu da kapsar): kart bir kişiyi anlatıyor. */
 .pc-card {
   font-size: var(--text-callout);
   line-height: var(--text-callout--line-height);
@@ -110,8 +104,6 @@
   border-radius: var(--radius-tile);
 }
 
-/* Bağlam satırı (çanın bekleyen sorusuyla aynı dil): palete hafif boyalı zemin, marka rampalı
-   yuvarlak simge, sonda Kutla hapı. Dar kartta hap metnin altına iner. */
 .pc-ctx {
   display: flex;
   flex-wrap: wrap;
@@ -170,7 +162,6 @@
   transition: transform 0.16s var(--pc-ease);
 }
 
-/* ── Alt düğmeler: yan yana gri kapsüller, TYRO'ya sor palet tonunda ─────── */
 .pc-foot {
   padding: 0.5rem 1rem 1rem;
 }
@@ -225,7 +216,6 @@
   outline: none;
 }
 
-/* Telefonda çekmecenin kendisi yüzey: kenar payı çekmeceden, yıkama yok. */
 .pc-card[data-sheet] .pc-hero {
   padding: 0 0 0.75rem;
 }
@@ -244,7 +234,6 @@
   padding-inline: 0;
 }
 
-/* ── Etkileşim ───────────────────────────────────────────────────────────── */
 @media (hover: hover) {
   .pc-row:not([data-static]):hover {
     background: var(--pc-soft);

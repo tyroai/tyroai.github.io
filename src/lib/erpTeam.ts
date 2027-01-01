@@ -5,11 +5,6 @@ import { call, oboAssertion, serviceAllowedNow, type LeaveServiceError } from "@
 import { createSessionCache } from "@/lib/sessionCache"
 import { isReport } from "@/lib/teamCircle"
 
-/**
- * Kişinin ekibi (ADR 0018): kimin yönetici, bağlı ya da ekip arkadaşı olduğunu görevli söyler
- * (`circle`: ERP esas, ERP'nin bilmediği kişilerde Entra); adın yazımı, ofis, işe giriş gibi bilgiler aynı adresin Entra kaydından
- * tamamlanır. Entra kaydı bulunamayan kişi ERP'nin adı ve unvanıyla kalır.
- */
 
 type ErpMember = {
   key: string
@@ -22,17 +17,14 @@ type ErpMember = {
   relation: string
 }
 export type TeamPerson = ReturnType<typeof memberFromGraph> & { key: string; relation: string }
-/** `source: "none"`: görevli bu oturumda kullanılamıyor → ekip Entra'dan (`useMyTeam`). */
 export type ErpTeam = { source: "none" } | { source: "erp"; status: string; people: TeamPerson[] }
 
 const NO_ERP = new Set(["unavailable", "noWorker"])
-// Graph `in` süzgeci en çok 15 değer alır.
 const IN_LIMIT = 15
 const RANK: Record<string, number> = { report: 0, manager: 1, peer: 2 }
 
 const quoted = (list: string[]) => list.map((a) => `'${a.replace(/'/g, "''")}'`).join(",")
 
-/** Adres → dizin kaydı; okunamayan öbek boş kalır (ekip yine çizilir). */
 async function directoryOf(
   instance: MsalInstance,
   account: MsalAccount,
@@ -83,7 +75,6 @@ export async function fetchErpTeam(instance: MsalInstance, account: MsalAccount)
     const { body } = await call("circle", { headers: { "X-Tyro-Obo": obo } })
     members = (body as { people?: ErpMember[] }).people ?? []
   } catch (err) {
-    // ERP geç kaldı ya da düştü: Entra'daki eski ekip gösterilmez, ekran "okunamadı" der.
     return NO_ERP.has((err as LeaveServiceError).kind)
       ? { source: "none" }
       : { source: "erp", status: STATUS.error, people: [] }
@@ -101,9 +92,7 @@ export async function fetchErpTeam(instance: MsalInstance, account: MsalAccount)
   return { source: "erp", status: STATUS.ready, people }
 }
 
-// homeAccountId → ekip. Başkalarının adı ve sicili: yalnız bellekte, çıkışta düşer.
 const cache = createSessionCache({ name: "erpTeam" })
-// Bir yerde okunan ekip (ör. Ekibim'in "Tekrar dene"si) aynı ekibi gösteren her yeri tazeler.
 const listeners = new Set<() => void>()
 let version = 0
 export const subscribeErpTeam = (listener: () => void) => {
@@ -116,7 +105,6 @@ export const erpTeamVersion = () => version
 
 export const cachedErpTeam = (key: string) => (cache.get(key) as ErpTeam | undefined) ?? null
 
-/** Tek istek, paylaşılan söz; okunamayan ekip saklanmaz, sonraki açılış yeniden sorar. */
 export function loadErpTeam(
   instance: MsalInstance,
   account: MsalAccount & { homeAccountId: string },
@@ -136,7 +124,6 @@ export function loadErpTeam(
   )
 }
 
-/** Bana bağlılar ERP'den; `null`: ERP bilmiyor, çağıran Entra'ya bakar. */
 export async function loadErpReports(
   instance: MsalInstance,
   account: MsalAccount & { homeAccountId: string },

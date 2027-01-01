@@ -25,11 +25,9 @@ import { filterPages, notebooksOf } from "@/lib/onenote/onenotePages"
 import "./onenote.css"
 import { useCardRefresh } from "@/components/common/cardRefresh/cardRefresh"
 
-// Gövde bu genişliğin altındaysa yalnız liste; üstünde solda son sayfanın kâğıdı (geniş kart).
 const HERO_PX = 352
 const ROWS = 3
 
-/** Yüklenirken iskelet; 4 sn'yi aşarsa tek cümle ("Biraz uzun sürüyor…"): iskelet "takıldı mı?" dedirtir. */
 function Loading({ listOnly }) {
   const { t } = useLocale()
   const slow = useSlow()
@@ -46,14 +44,6 @@ function Loading({ listOnly }) {
   )
 }
 
-/**
- * OneNote — son düzenlenen sayfalar (en yeni önce): başlık, ne zaman, Defter › Bölüm. Başlıktaki
- * ad defter filtresidir (Tüm defterler · tek defter; altta Yenile). Satır sayfayı uygulamanın
- * içinde, kilitli çerçevede açar (`OneNoteReader`). Geniş kartta en son sayfa solda kâğıt gibi,
- * ilk satırlarıyla. Yalnız okur (`Notes.Read`); yoklama yok — açılışta bir istek, gerisi Yenile.
- * Büyük hesapta liste parça parça gelir (`useOneNotePages`): son sayfaya varınca sıradaki parça
- * istenir. Okunamazsa neden ve kod kartta (`ErrorCause`).
- */
 export default function OneNoteWidget({ className }) {
   const { t } = useLocale()
   const res = useOneNotePages()
@@ -74,8 +64,6 @@ export default function OneNoteWidget({ className }) {
   const loading = res.status === "loading"
   const canFilter = notebooks.length > 1
 
-  // Büyük hesapta liste parça parça gelir: son sayfaya varınca sıradaki parça istenir. Liste boyu başına
-  // bir kez: süzülen defterden yeni sayfa gelmezse (boy aynı) milyon notu zincirleme çekmez.
   const asked = useRef(-1)
   const { hasMore, loadingMore, moreError, loadMore } = res
   useEffect(() => {
@@ -89,7 +77,6 @@ export default function OneNoteWidget({ className }) {
     setNotebook(id)
     setMenuOpen(false)
   }
-  // Okuyucu kapanınca odak açan satıra döner (klavyeyle gezen yerini kaybetmesin).
   const opener = useRef(null)
   const openPage = (page) => {
     opener.current = document.activeElement
@@ -106,7 +93,6 @@ export default function OneNoteWidget({ className }) {
     res.refresh()
   }
 
-  // Başlık defter seçicidir: seçili defterin adı ya da "OneNote", yanında küçük ok.
   const heading = canFilter ? (
     <WidgetOverlay
       title={t("onenote.filter")}
@@ -167,7 +153,7 @@ export default function OneNoteWidget({ className }) {
             >
               {t("onenote.error")}
             </WidgetEmpty>
-            {/* Neden cümlesi ve kod (BT'ye iletilir): "okunamadı" tek başına işe yaramıyordu. */}
+            { }
             <ErrorCause detail={res.detail} className="mt-0 pb-1" />
           </>
         ) : !shown.length ? (

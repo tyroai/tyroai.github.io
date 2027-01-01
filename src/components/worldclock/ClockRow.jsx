@@ -6,18 +6,9 @@ import PinIcon from "@hugeicons/core-free-icons/PinIcon"
 import { cn } from "@/lib/utils"
 import { HourStrip } from "./HourStrip"
 
-// Bilgi sütununun ikincil yazısı `text-foreground/70`: satırın üstüne gelince sütun opak gri
-// (`bg-muted`, kayan şeridin üstünde) ve `text-muted-foreground` orada 4,36:1'e düşüyordu.
 const ACTION =
   "grid size-5 place-items-center rounded text-muted-foreground transition hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 [@media(pointer:coarse)]:size-7"
 
-/**
- * Dünya saatinin bir satırı: solda yapışkan bilgi sütunu (kaldır · ana şehir
- * yap · fark · ad · ülke · yerel saat), sağda 24 saatlik şerit. Satırın
- * düğmeleri fareyle üstüne gelince ve klavye odağında görünür (dokunmatikte
- * hep). Ana şehir kaldırılamaz; yerinde ev simgesi durur. Adın yanındaki iğne
- * şehri widget'ta gösterir (`onShow`); iğneliyken hep görünür, paletin renginde.
- */
 export const ClockRow = memo(function ClockRow({
   row,
   t,
@@ -113,7 +104,7 @@ export const ClockRow = memo(function ClockRow({
           <p dir="auto" className="hidden truncate text-[0.75rem] text-foreground/70 sm:block">
             {region}
           </p>
-          {/* Dar ekranda saat adın altında (sağ sütuna yer yok). */}
+          { }
           <p className="text-[0.8125rem] font-semibold tabular-nums sm:hidden">
             {time}
             <span

@@ -13,18 +13,8 @@ const WEEKDAY = { weekday: "short" }
 const MONTH_NAME = { month: "long" }
 const same = (a, b) => a && b && a.toDateString() === b.toDateString()
 
-/**
- * Tarih: yatay gün şeridi (referanstaki gibi: ay başlığı, altında gün adı + sayı). Seçili gün dolu,
- * bugün noktalı, hafta sonu ve resmî tatil soluk. Ay başlığı kaydırdıkça görünen ayı izler.
- * `back`/`ahead`: bugünden kaç gün geri/ileri; `min`: bundan öncesi seçilemez (bitiş ≥ başlangıç);
- * `range`: `[başlangıç, bitiş]` arası hafif vurgulu (izin aralığı). Açılınca seçili gün ortaya kayar.
- * Başlığın yanındaki oklar şeridi bir hafta kaydırır (fareyle yatay kaydırmak zor); şerit iki aydan
- * uzunsa çift oklar aya atlar.
- */
-// Bu kadar günden uzun şeritte ay okları da çıkar.
 const MONTH_JUMP = 60
 
-/** Okun düğmesi. */
 function Nav({ icon, label, disabled, onClick }) {
   return (
     <button
@@ -59,8 +49,6 @@ export function DayStrip({ value, today, onPick, back = 7, ahead = 30, min, rang
     const el = track.current?.querySelector("[data-center]")
     el?.scrollIntoView({ inline: "center", block: "nearest" })
   }, [])
-  // Başlık görünen ilk tam günün ayını yazar (durum yalnız ay değişince güncellenir).
-  // Görünen ilk tam günün sırası (sağdan sola dilde "ilk" sağdadır: kenar yöne göre ölçülür).
   const firstVisible = (el) => {
     const box = el.getBoundingClientRect()
     const rtl = getComputedStyle(el).direction === "rtl"
@@ -91,7 +79,6 @@ export function DayStrip({ value, today, onPick, back = 7, ahead = 30, min, rang
     })
   }
   const week = (dir) => go(Math.max(0, firstVisible(track.current)) + dir * 7)
-  // Ay oku: ileri → sonraki ayın 1'i; geri → görünen ayın 1'i, zaten oradaysak önceki ayın 1'i.
   const month = (dir) => {
     const at = days[Math.max(0, firstVisible(track.current))]
     const step = dir > 0 ? 1 : at.getDate() === 1 ? -1 : 0
@@ -155,7 +142,7 @@ export function DayStrip({ value, today, onPick, back = 7, ahead = 30, min, rang
             >
               <span>{getDateTimeFormat(locale, WEEKDAY).format(d)}</span>
               <b>{d.getDate()}</b>
-              {/* Ekran okuyucu ayı da duyar; görünen yazı adın başında kalır. */}
+              { }
               <i className="sr-only"> {getDateTimeFormat(locale, MONTH_NAME).format(d)}</i>
             </button>
           )

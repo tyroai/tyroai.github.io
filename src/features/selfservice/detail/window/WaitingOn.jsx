@@ -15,11 +15,6 @@ function sinceText(since, t, locale) {
   })
 }
 
-/**
- * "Şu an kimin onayında": incelemedeki kaydın ERP iş akışındaki açık işi (kişi, geldiği gün).
- * Okuma birkaç saniye sürebilir: pencere beklemez, satır kendi içinde dolar. Kişi bulunamaz ya da
- * okunamazsa öyle söyler, tahmin göstermez.
- */
 export function WaitingOn({ record }) {
   const { t, locale } = useLocale()
   const { status, rows: people } = useWaitingOn(record.kind, record.id)

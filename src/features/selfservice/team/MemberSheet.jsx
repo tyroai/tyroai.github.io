@@ -7,19 +7,11 @@ import { onOpenChat } from "@/lib/chatBus"
 import { MemberBody } from "./MemberBody"
 import { relationTitle } from "./teamText"
 
-/**
- * KİŞİ BÖLMESİ — masaüstünde sağdan bölme (30rem), telefonda alttan çekmece. Gövde kişiye göre
- * yeniden kurulur. "TYRO'ya sor" önce bölmeyi kapatır: sohbet rıhtımı modal bölmenin arkasında
- * açılmasın. Tetik bir `SheetTrigger` değil: kapanınca odak `returnTo`ya (bölmeyi açan düğme)
- * döner; soru sorulduysa dönmez, sohbete bırakılır. `onSwitch(key)`: bölme açıkken başka bir
- * üyeye geçer (yönetici satırı); odak yeni kişinin başına, kapanınca yine ilk düğmeye döner.
- */
 export function MemberSheet({ row, rows, today, status, onOpenChange, onAsk, onSwitch, returnTo }) {
   const { t } = useLocale()
   const mobile = useIsMobile()
   const open = Boolean(row)
   const asked = useRef(false)
-  // Yönetici satırıyla geçilen üye: gövdesi açılınca odağı ve kaydırmayı başa alır.
   const [switched, setSwitched] = useState(null)
   const change = (next) => {
     if (!next) setSwitched(null)
@@ -34,8 +26,6 @@ export function MemberSheet({ row, rows, today, status, onOpenChange, onAsk, onS
     change(false)
     onAsk(question)
   }
-  // Sohbeti açan her istek (ör. kişi kartının "TYRO'ya sor"u) bölmeyi kapatır: rıhtım modal
-  // bölmenin arkasında açılmasın; odak satıra dönmez, yazma alanına kalır.
   useEffect(() => {
     if (!open) return undefined
     return onOpenChat(() => {
@@ -44,7 +34,6 @@ export function MemberSheet({ row, rows, today, status, onOpenChange, onAsk, onS
       onOpenChange(false)
     })
   }, [open, onOpenChange])
-  // Sohbet rıhtımı pencerede Escape dinliyor: bölmeyi kapatan Escape rıhtımı kapatmasın.
   const onEscapeKeyDown = (e) => e.stopPropagation()
   const onCloseAutoFocus = (event) => {
     event.preventDefault()
@@ -75,7 +64,6 @@ export function MemberSheet({ row, rows, today, status, onOpenChange, onAsk, onS
         description={t("selfService.team.pane.aria")}
         onCloseAutoFocus={onCloseAutoFocus}
         onEscapeKeyDown={onEscapeKeyDown}
-        // Geri tuşu bölmeyi kapatır, sayfadan çıkarmaz; üye değiştirmek yeni adım eklemez.
         closeOnBack
       >
         {body()}

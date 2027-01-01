@@ -4,7 +4,6 @@ import { useReport } from "./ReportContext"
 import { verdictOf } from "./lib/verdict"
 import { Figures } from "./Figures"
 
-/** Dönemin tek cümlesi; bozulan ya da iyileşen göstergeye basınca ayrıntısı. */
 function VerdictLine({ verdict }) {
   const { words, open } = useReport()
   const [demand, figure] = words.verdict(verdict)
@@ -24,7 +23,6 @@ function VerdictLine({ verdict }) {
   )
 }
 
-/** Açılış sahnesi: dönemin tek rakamı, ay ay seyri ve altında altı gösterge. */
 export function Stage({ model, onMonth }) {
   const { t, words, open } = useReport()
   const { stat, before, figures } = model

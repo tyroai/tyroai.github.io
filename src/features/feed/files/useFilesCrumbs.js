@@ -3,7 +3,6 @@ import { POLICY_ROOT_URL } from "@/features/feed/lib/corporateFiles"
 import { decodedUrl, under } from "@/features/feed/lib/filesPaths"
 import { metaFor, trailFor } from "@/lib/filesNav"
 
-/** Konum başlığı: bulunulan yerin adı, kırıntılar ve "üst klasör" adresi. */
 export function useFilesCrumbs({ loc, source, policy, cdnFolder, meta, hrefWith, t }) {
   const current = useMemo(() => {
     if (!loc) return null
@@ -30,7 +29,6 @@ export function useFilesCrumbs({ loc, source, policy, cdnFolder, meta, hrefWith,
     const out = []
     if (rootCrumb && rootCrumb.token !== current.token)
       out.push({ label: rootCrumb.label, href: hrefWith({ floc: rootCrumb.token, fsrc: null }) })
-    // Kurumsal alt konumlarında ara halka sabit.
     if (loc.kind === "policy")
       out.push({ label: t("docs.policy.title"), href: hrefWith({ floc: "c~pol" }) })
     if (loc.kind === "cdnFolder")

@@ -3,7 +3,6 @@ import { durationText, timeFormat, weekdayName } from "../dayInsightText"
 
 const OPTS_DATE = { weekday: "long", day: "numeric", month: "long" }
 
-/** Ortalamaya göre yük: belirgin fark yoksa "ortalama düzeyde". */
 function avgText(t, locale, ratio) {
   if (ratio == null) return null
   if (ratio >= 1.2) {
@@ -15,11 +14,6 @@ function avgText(t, locale, ratio) {
   return ratio <= 0.8 ? t("insight.tip.avgBelow") : t("insight.tip.avgSame")
 }
 
-/**
- * İpucu kartının içeriği (tembel parça): şeridin verisi, en çok dört satır (Yük · Boşluk ·
- * Hafta · İşler; izin, yolculuk ve köprüde o satır başta), kaynak notu ve eylemin metni.
- * Satır yalnız verisi varsa: taban yoksa kıyas yazılmaz, aralık haftayı kapsamıyorsa hafta yok.
- */
 export function insightRows(ins, { t, locale }) {
   const f = ins.facts
   const time = timeFormat(locale)
@@ -57,7 +51,6 @@ export function insightRows(ins, { t, locale }) {
     sub: sub.join(" · ") || null,
   })
 
-  // Toplantısız günde boşluk satırı bir şey söylemez (bütün gün boş).
   if (f.meetings) {
     const best = f.windows.reduce((a, w) => (!a || w.minutes > a.minutes ? w : a), null)
     rows.push({
@@ -76,7 +69,6 @@ export function insightRows(ins, { t, locale }) {
     })
   }
 
-  // Bir buçuk saatlik "en yoğun gün" bir şey anlatmaz.
   const peak = f.week?.busiest
   if (peak && peak.minutes >= 120)
     rows.push({
@@ -112,7 +104,6 @@ export function insightRows(ins, { t, locale }) {
   }
 }
 
-/** Eylemin etiketi ve ne yapacağını anlatan cümlesi. */
 function actionText(action, { t, locale, fmt }) {
   if (!action) return null
   if (action.kind === "focus") {

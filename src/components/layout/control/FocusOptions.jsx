@@ -14,12 +14,6 @@ const LABEL = {
   day: "control.focus.choiceDay",
 }
 
-/**
- * Odak modunun süresi (Apple'ın gruplu listesi): seçince o süreyle açılır — açıksa yeni süreyle
- * yeniden başlar. Son seçilenin yanında ✓; açıkken ayrı grupta kapat. Altında bağlar: "Takvimde de
- * ayır" ve "Teams'te Rahatsız etmeyin" (açarken izin gerekiyorsa o an istenir; Odak açıksa hemen
- * uygulanır — `FocusLinks`). En altta ne susturulduğu.
- */
 export function FocusOptions() {
   const { t } = useLocale()
   const { instance, accounts } = useMsal()

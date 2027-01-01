@@ -15,13 +15,9 @@ import { STATUS_TONES } from "./statusTones"
 import "@/components/common/fill.css"
 
 const C = 2 * Math.PI * 15.5
-// Bu enin altında (panonun mini kartı) sayılar sıkı: küçük ikon, iç pay yok — dört sayı ve halka
-// tek sıraya sığar, kart uzamaz (uzun dillerde iki sıralı çubuk kartın dibinden taşıyordu).
 const TIGHT_PX = 240
 
-/** Küçük halka, yüzde ortasında — kartın büyük halkasının telefondaki hâli. */
 export function MiniRing({ pct, live }) {
-  // Kimlik örneğe özel: gizli (display:none) bir kopyadaki gradyana başvuru çizilmiyor.
   const id = useId()
   return (
     <span className="relative grid size-10 shrink-0 place-items-center">
@@ -63,14 +59,6 @@ export function MiniRing({ pct, live }) {
   )
 }
 
-/**
- * Durumun tek satırlık özeti: dört sayı (gecikmiş · önemli · planlanan · son 7 günde biten) ve
- * sonda bugünün yüzdesi. Telefonda (ve yatay telefonda) kartın tepsisinin yerini tutar, dokununca
- * alttan çekmece açılır. Yüzeyi tepsiyle aynı düz kart: gradyanın üstünde küçük yazı yok.
- * Sayıların rengi ikonda, rakam ön plan renginde: küçük yazıda AA. Dar çubukta (360 px telefon)
- * ok gizlenir; sayılar tek sıraya sığmazsa ikişerli iki sıraya iner (dar widget), kırpılmaz.
- * `stacked`: kartın sağ üstündeki kompakt kutu (34–48rem kap) — sayılar 2×2, yanında halka, ok yok.
- */
 export function TodoKpiBar({
   tasks,
   summary,
@@ -130,7 +118,7 @@ export function TodoKpiBar({
             : cn("flex flex-wrap items-center gap-0.5 overflow-hidden", tight && "gap-1"),
         )}
       >
-        {/* Sayılar ikişerli: sığmayınca ikinci çift alta iner (2×2), 3+1 kırılmaz. */}
+        { }
         {[items.slice(0, 2), items.slice(2)].map((pair, i) => (
           <span
             key={i}
@@ -164,7 +152,7 @@ export function TodoKpiBar({
                       strokeWidth={2}
                     />
                   </span>
-                  {/* İki hane yeri: alt alta gelen çiftlerde sütunlar hizalı kalır (sıkıda yer yok). */}
+                  { }
                   <span style={tight ? undefined : { minWidth: "2ch" }}>
                     {live ? <RollText text={it.n} /> : "—"}
                   </span>

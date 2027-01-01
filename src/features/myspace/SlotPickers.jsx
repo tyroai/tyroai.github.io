@@ -8,14 +8,7 @@ import { fold } from "@/lib/fold"
 import { optionLabel } from "@/lib/promptTemplates"
 import { cn } from "@/lib/utils"
 
-/**
- * Alanlı hazır sorunun seçici gövdeleri — sohbetin cümlesi (`TemplatePrompt`) ve Self Servis
- * talep formları (`selfservice/request`) aynı takvimi ve aramalı listeyi kullanır.
- */
 
-/* Açılışta ayın hangisi olduğu: seçili gün → alt sınır (başlangıç) → bugün.
-   Ayrı bileşen, çünkü içerik kapanınca sökülüyor ve her açılış taze bir ayla
-   başlamalı — ebeveynde tutulan bir ay, geçen açılışta gezinilen ayda kalırdı. */
 export function DatePickerBody({ value, min, rangeFrom, onPick, roomy }) {
   const [month, setMonth] = useState(() => value ?? min ?? new Date())
   const step = (n) => setMonth((m) => new Date(m.getFullYear(), m.getMonth() + n, 1))
@@ -34,9 +27,6 @@ export function DatePickerBody({ value, min, rangeFrom, onPick, roomy }) {
   )
 }
 
-/* Ayrı bileşen: içerik kapanınca sökülüyor, her açılış boş bir aramayla
-   başlıyor (`DatePickerBody` ile aynı gerekçe). Arama kutusu WAI-ARIA combobox'ı: odak kutuda
-   kalır, oklarla gezilen seçenek `aria-activedescendant` ile ekran okuyucuya bildirilir. */
 export function SearchList({ slot, field, value, onPick }) {
   const { t, locale } = useLocale()
   const [query, setQuery] = useState("")

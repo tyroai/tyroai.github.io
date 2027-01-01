@@ -17,34 +17,7 @@ import { STATUS } from "@/lib/graph"
 import { DOC_FOLDERS, ORG_CHART_URL, POLICY_FOLDERS } from "@/data/companyDocs"
 import { cn } from "@/lib/utils"
 
-/**
- * ═══════════════════════════════════════════════════════════════════════
- *  KEŞFET › DOKÜMANLAR — üç kutucuk, bento ızgara
- * ═══════════════════════════════════════════════════════════════════════
- *
- * İçerik `data/companyDocs.js`te (adresler, klasörler, gruplama gerekçesi).
- * Bu dosya yalnız yüzey.
- *
- * ── DÜZEN ──────────────────────────────────────────────────────────────
- * Bento: solda TEK ve YÜKSEK kart (Kurumsal Dokümanlar — beş klasör ve 14
- * görselle en çok içerik orada), sağda üst üste iki kısa kart. Üç eşit
- * kutu, en dolusunu en boşuyla aynı boya sıkıştırırdı.
- *
- * ⚠️ **EŞİK KAPSAYICI SORGUSU** (`@[52rem]/feed`), görüntü alanı DEĞİL:
- * sohbet rıhtımı `<main>`in kardeşi ve sayfayı 340px'e kadar daraltıyor —
- * `lg:` orada hâlâ "geniş ekran" sanıp üç kartı ezerdi. Sayfanın kendi
- * kuralı, `FeedPage`in başında yazılı.
- *
- * ── İKİ KART, AYNI JEST ────────────────────────────────────────────────
- * Kurumsal Dokümanlar da Politika ve Prosedürler de KART İÇİNDE geziliyor:
- * klasöre bas, içeri gir, geri dön. Kaynakları farklı (biri CDN'deki sabit
- * liste, öteki Graph üzerinden canlı SharePoint) ama kullanıcı için tek bir
- * jest var. Ayrımı yalnız SON adım taşıyor: görsel ışık kutusunda açılıyor,
- * belge SharePoint'te — satırın glifi hangisi olduğunu söylüyor (içeri ok ↔
- * dış bağlantı karesi).
- */
 
-/** Kart kabuğu — üçü de aynı giysiyi giyer, ayrım İÇERİKTE. */
 function DocCard({ title, subtitle, icon, children, className }) {
   return (
     <section
@@ -71,7 +44,6 @@ function DocCard({ title, subtitle, icon, children, className }) {
   )
 }
 
-/** Klasör / dosya satırı — iki kartın PAYLAŞTIĞI tek tarif. */
 function Row({ icon, label, meta, external, onClick, href }) {
   const inner = (
     <>
@@ -96,8 +68,6 @@ function Row({ icon, label, meta, external, onClick, href }) {
   )
   const cls =
     "group/row flex w-full items-center gap-2.5 rounded-xl px-2 py-2 text-left transition hover:bg-accent/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 [@media(pointer:coarse)]:min-h-11"
-  // Dış bağlantı GERÇEK bir `<a>`: orta tuş / Cmd+tık ile yeni sekmede
-  // açmak, bir düğmeye çevirince kaybolur ve burada asıl eylem odur.
   return href ? (
     <a href={href} target="_blank" rel="noopener noreferrer" className={cls}>
       {inner}
@@ -109,22 +79,6 @@ function Row({ icon, label, meta, external, onClick, href }) {
   )
 }
 
-/**
- * KURUMSAL DOKÜMANLAR — klasör listesi ⇄ görsel ızgarası.
- *
- * ⚠️ **TEK KART, İKİ KADEME.** Klasöre girince liste yerini ızgaraya
- * bırakıyor ve üstte geri satırı çıkıyor; ikinci bir pencere AÇILMIYOR.
- * Pencere açmak, kartın içindeki gezinmeyi kartın dışına taşımak olurdu —
- * beş klasör ve 14 görsel için fazla ağır.
- *
- * ⚠️ **GÖRSELE TIKLAYINCA IŞIK KUTUSU** (`ImageLightbox`) — deponun zaten
- * sahip olduğu bileşen. İkinci bir tam-ekran görüntüleyici yazmak, aynı
- * jestin iki farklı davranışı demekti.
- *
- * ⚠️ **`loading="lazy"` ŞART.** 14 görselin toplamı ~8 MB; sekme açılır
- * açılmaz hepsini indirmek, klasörüne hiç girilmeyen kartların bedelini
- * peşin ödemek olurdu. Kapak görselleri yalnız klasör AÇILINCA iniyor.
- */
 function CorporateDocs() {
   const { t } = useLocale()
   const [openId, setOpenId] = useState(null)
@@ -198,29 +152,8 @@ function CorporateDocs() {
   )
 }
 
-/**
- * POLİTİKA VE PROSEDÜRLER — SharePoint klasörleri KART İÇİNDE (2026-09-23,
- * istek üzerine: *"o SharePoint yapısını o kartın içinde yönetemez miyiz,
- * bizim dosyalar yapısı gibi"*).
- *
- * Klasör → alt klasör → dosya, hepsi kartın içinde; kırıntı yolu üstte.
- * Mekanizma `features/feed/hooks/useSharedFolder.js`te (paylaşım adresi → Graph sürücü
- * öğesi), gerekçeleri orada yazılı.
- *
- * ⚠️ **DOSYAYA BASINCA SHAREPOINT AÇILIR.** Belgeler Word/Excel/PDF; onları
- * uygulama içinde göstermek `/preview` ucuyla mümkün ama o ayrı bir yüzey
- * (`FilePreviewDialog`) ve bu kart bir LİSTE. Klasörde gezinmek içeride,
- * belgeyi açmak dışarıda — ayrımı satırın glifi söylüyor.
- *
- * ⚠️ **DÜŞERSE SESSİZ KALMAZ, YEDEK VERİR.** Graph okuyamazsa (yetki, ağ ya
- * da bu yolun kiracıda hiç çalışmaması) kart bir satır açıklama ve o klasörün
- * SharePoint bağlantısını gösteriyor. Yani bu özellik "çalışmazsa bozar"
- * değil, "çalışmazsa eski hâline döner" sınıfında — canlı kiracıda
- * ölçülemediği için tasarım bilerek böyle.
- */
 function PolicyBrowser() {
   const { t } = useLocale()
-  // Kırıntı yolu: [{ name, url? , driveId?, itemId? }] — ilki KÖK klasör.
   const [trail, setTrail] = useState([])
   const here = trail[trail.length - 1] ?? null
   const folder = useSharedFolder(here)
@@ -262,8 +195,6 @@ function PolicyBrowser() {
       )}
 
       {failed && (
-        /* ⚠️ "Soramadık ≠ boş klasör": okunamadığını SÖYLÜYOR ve klasörün
-           kendi bağlantısını veriyor — kullanıcı yine de ulaşabilsin. */
         <div className="flex flex-col gap-1.5 rounded-xl border border-border bg-muted/30 p-2.5">
           <p className="flex items-start gap-1.5 text-[0.75rem] leading-snug text-muted-foreground">
             <HugeiconsIcon

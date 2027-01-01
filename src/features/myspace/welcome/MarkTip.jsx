@@ -7,11 +7,9 @@ import { alignFor } from "@/lib/placement"
 import { StoryTip } from "../hello/HelloParts"
 import { InsightTip } from "../InsightTip"
 
-// Toplantı kartının yaklaşık ölçüsü (px): yön seçimi için (`lib/placement`).
 const CARD_SIZE = { width: 344, height: 520 }
 const PREFER = ["bottom", "top", "right", "left"]
 
-/** Vurgulu yazı düğme olarak: üstüne gelince ya da basınca ayrıntısı açılır (noktalı alt çizgi). */
 function MarkButton({ children, ...rest }) {
   return (
     <button type="button" className="welcome-mark welcome-mark-tip" {...rest}>
@@ -20,7 +18,6 @@ function MarkButton({ children, ...rest }) {
   )
 }
 
-/** Tek toplantı: Sıradaki toplantı kartının açtığı ayrıntı kartının aynısı (`EventDetailCard`). */
 function EventPeek({ event, live, children }) {
   const { t } = useLocale()
   const isMobile = useIsMobile()
@@ -51,12 +48,6 @@ function EventPeek({ event, live, children }) {
   )
 }
 
-/**
- * Karşılama kartında vurgulu (beyaz) yazının ayrıntısı — satırın `tip`ine göre (`useHelloChat`):
- * tek toplantı ayrıntı kartı, toplantı listesi, brifingin ipuçları (açık ve gecikmiş işler, posta,
- * davet, Ticket: listeden önizleme, dipte ilgili yer) ya da günün okuması. `tips` · `meetingsTip`:
- * `widgets/useBriefTips`. İpucu yoksa çağıran düz `Mark` çizer.
- */
 export function MarkTip({ tip, tips, meetingsTip, story, onChanged, children }) {
   if (tip.kind === "event") {
     return (

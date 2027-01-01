@@ -24,16 +24,11 @@ import { useMe } from "@/hooks/useMe"
 import { greetingKey } from "@/lib/greeting"
 import { ovParams } from "@/features/rm/lib/overviewFilter"
 
-/**
- * Genel Bakış: portföy ve ekip bu ay nasıl? Direktörün açılış ekranı. Filtre adreste; kartlara
- * basınca ayrıntı sağdaki panelde açılır (proje, kişi, ekip, gösterge), sayfadan çıkılmaz.
- */
 export function OverviewPage() {
   const { rt, t } = useRmText()
   const { params, phone, data } = useRm()
   const me = useMe()
   const ov = useOverview()
-  // Karşılama Anasayfa'yla aynı: saate göre selam ve ilk ad.
   const greet = t(greetingKey(new Date().getHours()))
   const nameOf = useMemo(() => {
     const m = new Map(data.st.resources.map((r) => [r.id, r.name]))
@@ -55,7 +50,7 @@ export function OverviewPage() {
         stamp={false}
         actions={
           <>
-            {/* Telefonda ikinci eylemler yalnız ikon: başlık tek satırda kalsın. */}
+            { }
             <ExportButton compact={phone} />
             <ActionButton
               tone="prominent"
@@ -70,11 +65,11 @@ export function OverviewPage() {
           </>
         }
       />
-      {/* Haplar yerine anlatı: değerler renkli ve kesik çizgili, ayrıntı ipucunda. */}
+      { }
       <OverviewStory ov={ov} onMetric={toMetric} onTeam={toTeam} />
       <OverviewFilters ov={ov} />
       <KpiTiles ov={ov} onPick={toMetric} />
-      {/* Kartlar konularına göre bölümlerde: ekip kapasitesi, kişiler, projeler. */}
+      { }
       <OverviewSection id="rm-ov-capacity" title={rt("rm.ov.sec.capacity")}>
         <MonthlyCapacityCard ov={ov} onPick={toMetric} />
         <TeamCapacityCard ov={ov} onTeam={toTeam} onAll={() => toMetric("util")} />

@@ -22,12 +22,6 @@ const ICON = {
   alpha: SortingAZ01Icon,
 }
 
-/**
- * To-Do araç çubuğunun sıralama seçicisi: gri kapsül tetik (araç çubuğu standardı, `control`
- * boyu) ve uygulamanın menüsü — köşe, gölge, hareket `styles/floating.css`ten; seçili satırda ✓,
- * her sırada türünün simgesi. Tarayıcının kendi açılır listesi yerine (macOS/Windows'ta farklı ve
- * eski görünüyordu). Dokunmatikte öğeler 44 px (menü menü kalır).
- */
 export function TodoSortSelect({ value, onChange }) {
   const { t } = useLocale()
   return (
@@ -42,7 +36,6 @@ export function TodoSortSelect({ value, onChange }) {
         position="popper"
         align="end"
         sideOffset={6}
-        // Escape rıhtıma kaçmaz (sohbet rıhtımı pencerede Escape dinliyor).
         onEscapeKeyDown={(e) => e.stopPropagation()}
         className="min-w-[11rem]"
       >

@@ -17,7 +17,6 @@ import { stamp } from "@/features/rm/lib/format"
 import { isNewer } from "@/features/rm/lib/version"
 import { useRmText } from "./useRmText"
 
-// Geliştirmede (`?devauth=1`) Dataverse yok: anonim test planı okunur. Üretimde blok ölü kod.
 async function sourceEntry() {
   return readPlan()
 }
@@ -35,10 +34,6 @@ function fetchEntry() {
   return inflight
 }
 
-/**
- * Bölümün verisi: Dataverse'teki plan, hesaplanmış hâli ve kayıt işlemleri. Yoklama yok:
- * bölüme girişte okunur, sayfa geçişinde `checkFresh` ucuz bir "değişti mi?" sorar (304).
- */
 export function useRmData() {
   const { rt, locale } = useRmText()
   const [entry, setEntry] = useState(getRmEntry)
@@ -57,12 +52,10 @@ export function useRmData() {
     } catch (err) {
       setError(err)
       setStatus(getRmEntry() ? "ready" : "error")
-      // Yenile düğmesi onay işareti göstermesin: okuma düştü, eldeki plan yerinde.
       return false
     }
   }, [])
 
-  // Bölüme ilk girişte bir kez; sonraki geçişler bellekteki kopyayı kullanır.
   useEffect(() => {
     if (getRmEntry()) return undefined
     let alive = true
@@ -84,10 +77,6 @@ export function useRmData() {
   const st = useMemo(() => applyTeamAliases(raw), [raw])
   const plan = useMemo(() => (st ? computePlan(st) : null), [st])
 
-  /**
-   * Başkası kaydetti mi? Yalnız etiketi sorar; gerçekten yeni sürüm varsa ekran kendiliğinden
-   * en son plana geçer ve kısa bir bildirim çıkar (bekleyen şerit yok).
-   */
   const checkFresh = useCallback(async () => {
     const m = getRmEntry()?.meta
     if (!m?.id || m.id === "dev" || !m.etag) return
@@ -102,11 +91,9 @@ export function useRmData() {
         }),
       })
     } catch {
-      // Sessiz: tazelik sorusu başarısızsa ekrandaki veri olduğu gibi kalır.
     }
   }, [rt, locale])
 
-  /** İçe aktarma: önce mevcut planın anlık görüntüsü, sonra sürüm etiketli yazma. */
   const replacePlan = useCallback(async (nextDoc, note) => {
     const cur = getRmEntry()
     if (cur?.meta?.id === "dev") {
@@ -120,7 +107,6 @@ export function useRmData() {
     setRmEntry({ meta: m, doc: nextDoc })
   }, [])
 
-  /** Anlık görüntüye dönüş: şimdiki hâl de önce saklanır. */
   const restoreSnapshot = useCallback(
     async (id, note) => {
       const snap = await readDoc(id)

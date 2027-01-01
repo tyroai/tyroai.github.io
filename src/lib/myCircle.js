@@ -3,32 +3,19 @@ import { loadErpTeam } from "@/lib/erpTeam"
 import { readSnapshot, writeSnapshot } from "@/lib/snapshot"
 import { onSessionClear } from "@/lib/sessionCache"
 
-/**
- * "Çevrem": kişinin EKİBİ (yöneticisi, aynı yöneticiye bağlı olanlar, ona
- * bağlı olanlar; ERP'den, `lib/erpTeam`) ve DEPARTMANI (dizindeki `department` alanı aynı olanlar).
- * Kutlamalarda yakın çevreyi öne çıkarmak için — Anasayfa'nın yardım kartı
- * ve özel günler paneli.
- *
- * Kapsam `User.Read.All` (kişi kartının sessizce aldığı, onaylı izin); yeni
- * izin istenmez. Alınamazsa çevre "bilinmiyor" kalır ve hiçbir şey vurgulanmaz.
- * Kişi başına istek yok: departman tek süzgeçli sorgu (sayfalı), ekip iki
- * `directReports` çağrısı. Sonuç YALNIZ BELLEKTE ve çıkışta düşer
- * (`clearMyCircleCache`, `lib/sessionCache`).
- */
 const SCOPES = ["User.Read.All"]
-const MAX_PAGES = 5 // 999'luk sayfa × 5 — en kalabalık departmana yeter
+const MAX_PAGES = 5
 const ME =
   "/me?$select=id,department,mail,userPrincipalName&$expand=manager($select=id,mail,userPrincipalName)"
 const ADDR = "$select=mail,userPrincipalName"
 
-let cache = null // { key, promise, value }
+let cache = null
 
 export function clearMyCircleCache() {
   cache = null
 }
 onSessionClear(clearMyCircleCache)
 
-/** Bir dizin kaydının adresleri (posta ve UPN farklı olabilir), küçük harf. */
 export function addressesOf(user) {
   return [user?.mail, user?.userPrincipalName].filter(Boolean).map((s) => String(s).toLowerCase())
 }
@@ -55,7 +42,6 @@ export async function fetchMyCircle(instance, account) {
     loadErpTeam(instance, account),
   ])
   if (me.status !== STATUS.ready) return { status: me.status }
-  // ERP okunamadıysa vurgulama bugünlük yapılmaz (eski ekip vurgulanmasın), sonra yeniden sorulur.
   if (erp.source === "erp" && erp.status !== STATUS.ready) return { status: erp.status }
   const entra = erp.source === "none"
   const department = String(me.data?.department ?? "").trim() || null
@@ -66,7 +52,6 @@ export async function fetchMyCircle(instance, account) {
           instance,
           account,
           `/users?$filter=${encodeURIComponent(`department eq '${odataString(department)}'`)}&${ADDR}&$count=true&$top=999`,
-          // `department` süzgeci gelişmiş sorgu ister.
           { ConsistencyLevel: "eventual" },
         )
       : EMPTY,
@@ -89,7 +74,6 @@ export async function fetchMyCircle(instance, account) {
   return { status: STATUS.ready, department, team, colleagues }
 }
 
-/** Kişinin çevredeki yeri: "team" · "department" · null (bilinmiyor ya da dışarıda). */
 export function circleOf(circle, mail) {
   if (circle?.status !== STATUS.ready || !mail) return null
   const m = String(mail).toLowerCase()
@@ -100,7 +84,6 @@ export function circleOf(circle, mail) {
 
 const SNAPSHOT = "my-circle"
 
-/** Cihazdaki bugünün çevresi (adres kümeleri) ya da `null` (`lib/snapshot`: hesaba bağlı, aynı gün). */
 function savedCircle(key) {
   const saved = readSnapshot(SNAPSHOT, key)?.value
   if (!saved || !Array.isArray(saved.team) || !Array.isArray(saved.colleagues)) return null
@@ -112,11 +95,6 @@ function savedCircle(key) {
   }
 }
 
-/**
- * Tek istek, paylaşılan söz: aynı oturumda ikinci çağıran yeni istek atmaz. Çevre GÜNDE BİR KEZ
- * okunur: günün ilk açılışından sonra cihazdaki kayıttan gelir (ekip ve departman gün içinde
- * değişmez; açılışta 4 istek kazanılır).
- */
 export function loadMyCircle(instance, account) {
   const key = account?.homeAccountId
   if (!key) return Promise.resolve({ status: STATUS.unauthenticated })
@@ -128,7 +106,6 @@ export function loadMyCircle(instance, account) {
   }
   const entry = { key, value: null, promise: null }
   entry.promise = fetchMyCircle(instance, account).then((value) => {
-    // "Soramadık" önbelleğe girmez: izin verilince bir sonraki açılış denesin.
     if (cache === entry) {
       if (value.status === STATUS.ready) {
         entry.value = value
@@ -151,10 +128,6 @@ export function cachedMyCircle(key) {
 
 const RANK = { team: 0, department: 1 }
 
-/**
- * Bugünün kutlamalarından çevredekiler (doğum günü ve iş yıl dönümü), ekip
- * önce. Kişinin kendisi çıkar (onun günü kartın kendi sahnesi).
- */
 export function circleCelebrations(celebrations, circle, isSelf = () => false) {
   if (!celebrations || circle?.status !== STATUS.ready) return []
   const pick = (list, kind) =>

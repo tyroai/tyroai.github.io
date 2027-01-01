@@ -14,18 +14,6 @@ import { HeadToggle } from "./expense/head/HeadToggle"
 import { useHeadOptions } from "./expense/head/useHeadOptions"
 import { ReceiptBar } from "./expense/receipts/ReceiptBar"
 
-/**
- * Masrafın başlığı, kalemlerin üstünde. Masaüstünde başlık bilgileri (kimin adına · şirket ·
- * masraf açıklaması) pencerenin başlığında hap hap (`expense/head/ExpenseMeta`); burada yalnız
- * fiş şeridi (`receipts`, akışın fiş nesnesi; ERP'de fişler kaleme değil masrafın başlığına
- * eklenir, yeri de burası) — gövdenin geri kalanı kalemlerin. Telefon çekmecesinde başlık yok:
- * üç alan karosu burada, katlı (tek karo özet "<ad> · Ekim 26 | TYRO Self Servis | <ad>" — şirket yalnız başkası
- * seçilmişse yazılır, kendi şirketin yazılmaz —, basınca açılır; kap ≥ 40rem ise — yatay telefon —
- * üçü tek satırda açık); fiş şeridi katın
- * dışında, hep görünür. `reading`: fişlerden doldurma (`receipts/useReceiptReading`; şeritte
- * "Fişlerden doldur"). `memo`: yalnız başlık, liste, varsayılan açıklama, fişler ya da okuma
- * değişince çizilir (kalem yazılırken değil).
- */
 export const ExpenseHead = memo(function ExpenseHead({
   head,
   setHead,
@@ -36,19 +24,13 @@ export const ExpenseHead = memo(function ExpenseHead({
   reading,
 }) {
   const { t, locale } = useLocale()
-  // Pencere (masaüstü) ile çekmece (telefon) aynı ölçütle seçilir: başlık bilgileri birinde
-  // pencerenin başlığında, öbüründe burada.
   const mobile = useIsMobile()
   const [open, setOpen] = useState(false)
   const id = (name) => `${idBase}-head-${name}`
   const { self, ownCompany, ownerOptions, companyOptions, ownerNote } = useHeadOptions(owners)
-  // Self Servis v2: kategoriler yansıtma şirketinin ERP listesi. Şirket "Kendi şirketim" kaldıysa
-  // (kişinin kodu listemizde yok ya da henüz gelmedi) "own": görevli bordro şirketini kendisi bulur.
-  // `ownCompany` ekranda görünen ad, ERP'ye gönderilmez.
   const setV2Company = useSelfServiceV2()?.setCompany
   const v2Company = companyOf(head.company)?.code ?? "own"
   useEffect(() => setV2Company?.(v2Company), [setV2Company, v2Company])
-  // Telefonda fişin ekleme düğmeleri alt şeritte (`ReceiptFoot`): burada yalnız küçük resimler.
   const strip = receipts && (
     <ReceiptBar idBase={idBase} receipts={receipts} reading={reading} footer={mobile} />
   )
@@ -78,13 +60,13 @@ export const ExpenseHead = memo(function ExpenseHead({
             .filter(Boolean)
             .join(" · ")}
         />
-        {/* Katlanınca yükseklik ızgara satırıyla yumuşak; kapalıyken görünmez (odak da girmez). */}
+        { }
         <div
           id={id("panel")}
           data-open={open || undefined}
           className="invisible grid grid-rows-[0fr] transition-[grid-template-rows,visibility] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none data-[open]:visible data-[open]:grid-rows-[1fr] @[40rem]/head:visible @[40rem]/head:grid-rows-[1fr]"
         >
-          {/* Katın içinde karoların odak halkası ve gölgesi kırpılmasın: kenarda 4 px pay. */}
+          { }
           <div className="-mx-1 -mb-1 min-h-0 overflow-hidden px-1 pb-1 @[40rem]/head:m-0 @[40rem]/head:overflow-visible @[40rem]/head:p-0">
             <div className="grid grid-cols-1 gap-2 pt-2 @[40rem]/head:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)_minmax(0,1.4fr)] @[40rem]/head:gap-3 @[40rem]/head:pt-0">
               <SelectCell

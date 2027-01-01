@@ -3,7 +3,6 @@ import CheckmarkCircle02Icon from "@hugeicons/core-free-icons/CheckmarkCircle02I
 import Search01Icon from "@hugeicons/core-free-icons/Search01Icon"
 import { useLocale } from "@/hooks/useLocale"
 
-/** Görünüm (ya da arama) boşsa: ne olduğu ve ne yapılabileceği, tek kutuda. */
 export function EmptyState({ view, searching }) {
   const { t } = useLocale()
   const key = searching ? "search" : view?.startsWith("list:") ? "list" : view
@@ -22,7 +21,6 @@ export function EmptyState({ view, searching }) {
   )
 }
 
-/** Liste inerken satır iskeleti — gerçek satırın ölçüsünde. */
 export function RowsSkeleton() {
   return (
     <div aria-hidden="true" className="ms-surface space-y-1 rounded-[1.5rem] p-2">

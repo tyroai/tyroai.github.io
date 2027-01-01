@@ -1,11 +1,6 @@
 import { HugeiconsIcon } from "@hugeicons/react"
 import { cn } from "@/lib/utils"
 
-/**
- * Boş durum — eşit boylu satırlarda boş bir kart "eksik" görünmesin: sessiz
- * ikon ve cümle, kalan alanın ortasında; gerekirse tek düğme (`action`: izin
- * ver, tekrar dene). Bütün widget'lar bunu kullanır.
- */
 export function WidgetEmpty({ icon, children, hint, action, className }) {
   return (
     <div
@@ -23,7 +18,6 @@ export function WidgetEmpty({ icon, children, hint, action, className }) {
         {children}
       </p>
       {hint && (
-        // Sabit boylu satırda ipucu en çok üç satır: uzun ipucu kartın altından taşmasın.
         <p className="line-clamp-3 max-w-[16rem] text-[0.75rem] leading-snug text-muted-foreground">
           {hint}
         </p>

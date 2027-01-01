@@ -39,17 +39,6 @@ const dayStart = (d) => {
   return x.getTime()
 }
 
-/**
- * Küre kartının önerileri ve eylemleri: panonun verisinden girdileri çıkarır (davet, gecikmiş iş,
- * bugünkü boş odak, 1–3 gün içindeki seyahat, 21 gün içindeki köprü tatili, Keşfet), sırayı
- * `features/myspace/lib/orbSuggest` verir. Her önerinin cümlesi ve tek düğmesi; düğme gerçek işi yapar: hazırlık
- * sohbeti, toplantı özeti, takvim paneli (davetler), odak bloğu, izin formu (tarihi dolu), Keşfet.
- * Uygulama yüklenebiliyor ve yüklü değilse (`useInstallPromo` kuralları) ilk kart "Yükle": tarayıcının
- * penceresi, iPhone/iPad'de tarif; pencerede vazgeçmek öneriyi bu oturumda kapatır. `promo` da döner:
- * söylenecek başka bir şey yokken kart onu zengin kurulum kartıyla gösterir. `ctx` yoksa (pano
- * dışı) iş önerisi yok. `scene`: sahne kartlarının verisi (takvim, işler). Kişisel veri dışarı
- * çıkmaz; yalnız ekranda.
- */
 export function useOrbSuggestions(ctx) {
   const { t, locale } = useLocale()
   const navigate = useNavigate()
@@ -66,7 +55,6 @@ export function useOrbSuggestions(ctx) {
 
   const raw = useMemo(() => {
     if (now == null) return []
-    // DEV: `?orb=all|tür,tür` sahneleri tek tek gösterir (src/dev/orbSamples); üretimde ölü kod.
     const dev = import.meta.env.DEV ? devOrbKinds() : null
     if (dev) return devOrbSamples(dev, now)
     const date = new Date(now)
@@ -83,7 +71,6 @@ export function useOrbSuggestions(ctx) {
     const holiday = canLeave
       ? upcomingHolidays(date).find((h) => h.inDays > 0 && h.inDays <= 21 && bridgeFor(h))
       : null
-    // Ağır hafta: bu haftanın ve geçen haftanın toplantı süresi (ritim kartının hesabı).
     const week = events
       ? { minutes: weekStats(list, now, 0).minutes, last: weekStats(list, now, -1).minutes }
       : null
@@ -109,8 +96,6 @@ export function useOrbSuggestions(ctx) {
       text: textOf(s),
       act: actOf(s),
     }))
-  // Sahne kartlarının verisi (`orb/OrbScene`): okunmamış takvim ya da iş listesi null kalır.
-  // Okunamayan görev listesi (hata) "0 görev" değil: sayı hiç gösterilmez.
   const tasksReady = !ctx?.focus?.loading && ctx?.focus?.status !== "error"
   const scene = useMemo(() => {
     const dev = import.meta.env.DEV && now != null && devOrbKinds() ? devOrbEvents(now) : null

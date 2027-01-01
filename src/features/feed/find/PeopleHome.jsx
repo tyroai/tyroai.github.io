@@ -16,12 +16,6 @@ import { useOrgNav } from "./useOrgNav"
 const DEPTS_SHOWN = 12
 const ORDER = { [RELATION.manager]: 0, [RELATION.report]: 1, [RELATION.peer]: 2 }
 
-/**
- * Kişiler'in açılışı (kutu boş): EKİBİN (yöneticin, sana bağlılar, ekip arkadaşların — en sık
- * aranan insanlar) ve DEPARTMANLAR (rehberin kendisinden, kalabalıktan aza; basınca o departmanın
- * listesi). Ekip okunamazsa bölüm hiç çizilmez: rehber araması yine çalışıyor. Ekibin altında
- * "Organizasyonumu gör": ağaç kişinin kendisine odaklı açılır.
- */
 export function PeopleHome({ dir }) {
   const { t } = useLocale()
   const team = useMyTeam()
@@ -80,7 +74,6 @@ export function PeopleHome({ dir }) {
   )
 }
 
-/** Departman kutucukları: ad + kişi sayısı; ilk on iki, gerisi "Tümünü göster"de. */
 function Departments({ departments }) {
   const { t, locale } = useLocale()
   const num = getNumberFormat(locale)

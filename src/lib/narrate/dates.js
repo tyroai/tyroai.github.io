@@ -14,29 +14,12 @@ import { readHolidays } from "./holidayDates"
 import { readPeriods } from "./periods"
 import { mask } from "./text"
 
-/**
- * Anlat'ın tarih okuyucusu (saf; katlanmış yazı, `text.fold`, sayılar rakamla `numbers.js`).
- * Okunanlar: bugün · yarın · öbür gün (masrafta dün · önceki gün); gün adları (izinde en yakın
- * gelecek, masrafta en yakın geçmiş; "haftaya salı", "geçen pazartesi"); "bu hafta", "gelecek
- * hafta"; "3 kasım", "3-5 kasım", "28 ekimden 3 kasıma", "3.11", "3.11.2026"; ay içi dönemler
- * (`periods.js`: "aralık ilk hafta", "kasım sonu", "tüm aralık", "ayın 20'si", "20-24 arası");
- * tatiller (`holidayDates.js`: "bayram sonrası", "29 ekim köprüsü", "yılbaşı haftası"); süre "3
- * gün" / "iki hafta" (iş günü), "1 ay". Tarihin yanındaki gün adı ("2 kasım pazartesi") ayrı
- * tarih değildir. Tek tarihten sonra "kadar": yarından o güne. Birden çok tarihte: "itibaren"li
- * olan çapadır, yazılan aralık tek günden ve tatil adından önce gelir; iki tarih "ve"/virgülle
- * ayrıysa ayrı günlerdir (`apart`) — arada iş günü yoksa yine aralık ("yarın ve öbür gün", "cuma ve
- * pazartesi"). `past` (masraf): yılsız tarih ve gün adı geçmişe bakar. Kelime içindeki adlar tarih
- * değildir ("Kahve Dünyası", "Salim", "pazarlama").
- */
 
 const NEXT = "haftaya|gelecek hafta(?:nin)?|onumuzdeki hafta(?:nin)?|onumuzdeki|gelecek"
 const LAST = "gecen hafta(?:nin)?|gecen"
-// Gün ve "dün/yarın" kelimelerinin ekleri: yalnız bunlar ("salıya", "dünkü"; "Salim", "dünya" değil).
 const DAY_SUFFIX = "(ya|ye|yi|a|e|i|si|dan|den|da|de|ki|nin|in|leri|lari)?"
 const REL_SUFFIX = "(?:ku|ki|den|dan|nden|ndan|e|a|de|da|nde|nda)?"
-// Gün.ay(.yıl): "3.11", "3/11/2026".
 const D = "(\\d{1,2})[./](\\d{1,2})(?:[./](\\d{2,4}))?"
-// Para birimiyle biten sayı ("7.5 TL") gün.ay değildir.
 const NOT_MONEY = "(?![.,]?\\d)(?!\\s*(?:tl|try|lira|eur|euro|avro|usd|dolar|gbp|sterlin|[€$£₺]))"
 
 export function readDates(folded, todayIn, { numeric = true, past = false } = {}) {
@@ -54,7 +37,6 @@ export function readDates(folded, todayIn, { numeric = true, past = false } = {}
     }
   }
   const dm = (d, mon, y) => dayMonth(d, mon, y, today, past)
-  // Aynı yer iki kez okunmasın: uzun kalıplar önce.
   take(/\b(\d{4})-(\d{1,2})-(\d{1,2})\b/g, (m) => {
     const a = dm(m[3], Number(m[2]) - 1, m[1])
     return a ? { start: a } : null
@@ -78,7 +60,6 @@ export function readDates(folded, todayIn, { numeric = true, past = false } = {}
     const b = dm(m[2], monthOf(m[3]), m[4])
     return a && b && b >= a ? { start: a, end: b, range: true } : null
   })
-  // "3 ve 4 kasım", "3, 4 ve 5 kasım": bitişikse aralık, değilse ilki (ayrı günler).
   take(
     new RegExp(`\\b(\\d{1,2})((?:\\s*(?:,|ve)\\s*\\d{1,2})+)\\s*${MONTH}(?:\\s+(\\d{4}))?`, "g"),
     (m) => {
@@ -120,7 +101,6 @@ export function readDates(folded, todayIn, { numeric = true, past = false } = {}
   )
   take(new RegExp(`\\b(?:(${NEXT}|${LAST}|bu) )?(${DAYS.join("|")})${DAY_SUFFIX}\\b`, "g"), (m) => {
     const p = m[1] ?? ""
-    // "pazardan/pazarda/pazarı" çoğunlukla çarşı: ancak "itibaren", "kadar" gibi bir bağla gün.
     if (
       m[2] === "pazar" &&
       /^(dan|da|i)$/.test(m[3] ?? "") &&
@@ -144,15 +124,12 @@ export function readDates(folded, todayIn, { numeric = true, past = false } = {}
   take(/\b(bu hafta|haftaya|gelecek hafta|onumuzdeki hafta|gecen hafta)[a-z]*/g, (m) => {
     const mode = m[1] === "gecen hafta" ? "lastWeek" : m[1] === "bu hafta" ? "this" : "nextWeek"
     let monday = weekday("pazartesi", mode === "this" ? "nextWeek" : mode, today)
-    // "Bu hafta": içinde bulunulan hafta; cuması geçmişse (hafta sonu) gelecek hafta.
     if (mode === "this") {
       const thisMonday = addDays(monday, -7)
       monday = addDays(thisMonday, 4) >= today ? thisMonday : monday
     }
     return { start: monday, end: addDays(monday, 4) }
   })
-  // "Önümüzdeki iki hafta": gelecek pazartesiden n. haftanın cumasına (takvim haftası); "gelecek 3
-  // gün": yarından (ilk iş gününden) o kadar iş günü.
   take(/\b(?:onumuzdeki|gelecek)\s+(\d{1,2})\s+(gun|hafta)[a-z]*/g, (m) => {
     const n = Number(m[1])
     if (m[2] === "hafta") {
@@ -162,7 +139,6 @@ export function readDates(folded, todayIn, { numeric = true, past = false } = {}
     const start = nextWorkday(addDays(today, 1))
     return { start, end: addWorkdays(start, n) }
   })
-  // Süre ("3 gün", "iki hafta", "1 haftalık", "2 ay"): tarih değil, aralığın uzunluğu.
   let days = null
   let months = null
   for (const m of [
@@ -181,7 +157,6 @@ export function readDates(folded, todayIn, { numeric = true, past = false } = {}
   let merged = false
   if (second) {
     const between = folded.slice(first.to, second.from)
-    // Sonraki gün adı öncekinden sonra gelir: "cuma ve pazartesi" 23 ve 26 Ekim.
     let next = second.start
     while (second.weekday && next <= (first.end ?? start)) next = addDays(next, 7)
     const b = second.end ?? next
@@ -197,12 +172,10 @@ export function readDates(folded, todayIn, { numeric = true, past = false } = {}
     !past &&
     /^\s*(?:e|a|ye|ya)?\s*kadar/.test(folded.slice(first.to))
   ) {
-    // "Cumaya kadar", "ekim sonuna kadar": yarından (ilk iş gününden) o güne.
     end = first.end ?? first.start
     start = nextWorkday(addDays(today, 1))
     if (start > end) start = end
   }
-  // Süre: tek tarihten ya da dönemden ("aralık ortasında 3 gün") sayılır; yazılan aralıkta değil.
   const stretch =
     start &&
     !merged &&
@@ -213,7 +186,6 @@ export function readDates(folded, todayIn, { numeric = true, past = false } = {}
     end = start
     start = backWorkdays(end, days)
   } else if (stretch) {
-    // Süreli izin ilk iş gününden sayılır ("yarından itibaren 3 gün" pazara denk gelse de).
     start = nextWorkday(start)
     end = spanEnd(start, days, months)
   }
@@ -221,19 +193,13 @@ export function readDates(folded, todayIn, { numeric = true, past = false } = {}
   return { start, end, days, months, apart, past: Boolean(start && start < today), spans }
 }
 
-/** Süreli aralığın son günü: iş günüyle ("3 gün") ya da takvimle ("1 ay": bir ay sonrasının dünü). */
 export function spanEnd(start, days, months) {
   if (!months) return addWorkdays(start, days)
   const d = new Date(start.getFullYear(), start.getMonth() + months, start.getDate())
-  // 31 Ocak + 1 ay → 28 Şubat (ay taşmasın).
   if (d.getDate() !== start.getDate()) d.setDate(0)
   return addDays(d, -1)
 }
 
-/**
- * Birden çok tarih: "itibaren"li olan tek başına (çapa); yalın tatil adı başka tarih varsa düşer;
- * yazılan aralık varsa yalnız o ("düğünüm 21 kasımda, 16-20 kasım evlilik izni").
- */
 function mentions(found, folded) {
   const anchor = found.find((f) => /^\s*(?:itibaren|baslayarak)/.test(folded.slice(f.to)))
   if (anchor) return [anchor]
@@ -243,7 +209,6 @@ function mentions(found, folded) {
   return range ? [range] : list
 }
 
-/** Tarihin hemen yanındaki aynı günün adı ayrı tarih değildir: "2 kasım pazartesi", "cuma 23 ekim". */
 function withoutDayNames(found, folded) {
   return found.filter((f, i) => {
     if (!f.weekday) return true

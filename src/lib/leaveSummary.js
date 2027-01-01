@@ -4,19 +4,6 @@ import { pendingAnnual } from "@/lib/leaveImpact"
 import { nextAccrual } from "@/lib/selfServiceAccrual"
 import { upcomingLeave } from "@/lib/selfServiceAlerts"
 
-/**
- * "İzin bakiyem" kartının bilgisi (saf, testli) — Self Servis verisinden:
- * - `remain` ERP'nin kalanı (Self Servis'teki sayı); `pending` onay bekleyen yıllık izin günleri —
- *   ERP'nin kalanı bunları düşmüyor. `free` = kalan − onaydaki: kartın ortasındaki sayı, halkanın
- *   boş kısmı (izin formu da onaydakileri kullanılmış sayar).
- * - `share` kullanılan, `pendingShare` onaydaki pay (halkanın iki yayı) — paydası kullanılan +
- *   kalan: devreden izinle kalan yıllık haktan büyük olabilir, halka ortadaki sayıyla çelişmesin.
- * - `next` sıradaki izin `{ record, inDays }`; `bridge` 6 ay içindeki ilk köprü günü.
- * - `claim` ERP'nin hakkı: tüm yılların BİRİKMİŞ toplamı (yıllık pay değil).
- * - `accrual` sonraki hak ediş — TAHMİN (`selfServiceAccrual`, yalnız kıdemden), işe giriş
- *   bilinmiyorsa null.
- * Bakiye okunamadıysa `remain` null: kart "0 gün" demez.
- */
 export function leaveSummary({ balance, leaves, hireDate = null, now = new Date() }) {
   const today = startOfDay(now)
   const remain = balance?.remain ?? null

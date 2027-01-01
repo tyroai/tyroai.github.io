@@ -1,5 +1,3 @@
-/* Odak sayacının ölçüleri kartın genişliğine göre (`@container/widget`). Bileşenle birlikte
-   tembel iner: ilk yüklemenin CSS'ine girmez. */
 .ft-row {
   gap: 1rem;
 }
@@ -32,7 +30,6 @@
   .ft-status {
     display: block;
   }
-  /* Çok dar kartta düğmeler alt alta; genişte yan yana. */
   .ft-controls {
     flex-direction: row;
   }

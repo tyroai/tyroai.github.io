@@ -9,11 +9,6 @@ import { formatCount } from "@/lib/intl-cache"
 import { AutoText } from "./AutoText"
 import { useTaskSteps } from "./useTaskSteps"
 
-/**
- * Adımlar bölümü — kâğıtta ince ayırıcılı satırlar: yuvarlak kutu · düzenlenebilir ad (uzun ad
- * alt satıra kayar, kesilmez; Enter bırakır) · sil (×);
- * en altta "Adım ekle". Okunamazsa nedeni ve BT'ye iletilecek kod (`ErrorCause`).
- */
 export function StepsSection({ board, task }) {
   const { t, locale } = useLocale()
   const steps = useTaskSteps(board, task)

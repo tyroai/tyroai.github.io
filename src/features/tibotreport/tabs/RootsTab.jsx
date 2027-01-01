@@ -9,7 +9,6 @@ import { SpikeTiles, TrendTiles } from "./roots/Tiles"
 
 const SPIKES = 3
 
-/** Kök Neden: ne yapmalı (adımlar), nerede yoğun (kanıt), takip edilenler ve bu haftanın ani artışları. */
 export function RootsTab({ model }) {
   const { t, doc, words } = useReport()
   const { all, rows, previous, stat, months, plain } = model

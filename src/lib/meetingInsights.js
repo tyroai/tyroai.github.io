@@ -1,25 +1,9 @@
 import { graphGet, requestGraphScopes, STATUS } from "@/lib/graph"
 import { isExternalMeeting } from "@/lib/meetingTenant"
 
-/**
- * Teams toplantısının yapay zekâ özeti — Microsoft 365 Copilot'un "Meeting AI
- * Insights" API'si (v1.0): konuşulanlar, yapılacaklar, kişinin anıldığı yerler.
- *
- * Şartlar (Microsoft'un): kullanıcının Microsoft 365 Copilot lisansı olmalı;
- * toplantıda transkript ya da kayıt açılmış olmalı; özet toplantı bittikten
- * sonra 4 saate kadar gecikebilir; kanal toplantıları desteklenmez. İzinler
- * `OnlineMeetings.Read` (katılma linkinden toplantıyı bulmak) ve
- * `OnlineMeetingAiInsight.Read.All` — ilk kullanımda bir kez sorulur; kiracı
- * kullanıcı onayını kapattıysa yönetici onayı gerekir. Hiçbiri yoksa sonuç
- * "soramadık" (`denied`) — "özet yok" (`none`) ile karıştırılmaz.
- *
- * Toplantının Teams sohbet bağlantısı izin gerektirmez: katılma linkinin
- * içindeki sohbet kimliğinden (`19:meeting_…@thread.v2`) kurulur.
- */
 const SCOPES = ["OnlineMeetings.Read", "OnlineMeetingAiInsight.Read.All"]
 export const INSIGHT = { ...STATUS, none: "none", loading: "loading" }
 
-/** Katılma linkinden toplantı sohbetinin kimliği; yeni kısa linklerde (`/meet/…`) yok. */
 export function meetingThreadId(joinUrl) {
   try {
     const m = new URL(joinUrl).pathname.match(/\/l\/meetup-join\/([^/]+)/)
@@ -30,7 +14,6 @@ export function meetingThreadId(joinUrl) {
   }
 }
 
-/** Teams'te toplantı sohbetini açan bağlantı (kimlik bilinmiyorsa `null`). */
 export function meetingChatUrl(joinUrl, threadId) {
   const id = threadId ?? meetingThreadId(joinUrl)
   return id ? `https://teams.microsoft.com/l/chat/${encodeURIComponent(id)}/conversations` : null
@@ -38,12 +21,6 @@ export function meetingChatUrl(joinUrl, threadId) {
 
 const HOUR = 3600000
 
-/**
- * Tekrarlayan toplantının bütün oturumları AYNI çevrimiçi toplantıyı
- * paylaşır: özet listesinde her oturumun özeti olur. Yalnız bu oturumun
- * saatine düşen (başlangıçtan 15 dk önce → bitişten 6 saat sonra) en son özet
- * alınır — başka bir günün özetini göstermek bu ekranın en kötü hatası olurdu.
- */
 export function pickInsight(list, start, end) {
   const from = start.getTime() - 0.25 * HOUR
   const to = end.getTime() + 6 * HOUR
@@ -63,7 +40,6 @@ export function pickInsight(list, start, end) {
 
 const clean = (s) => String(s ?? "").trim()
 
-/** Graph cevabından ekranın biçimi; boş başlık/metinler düşer. */
 export function normalizeInsight(data) {
   const notes = (data?.meetingNotes ?? [])
     .map((n) => ({
@@ -87,7 +63,6 @@ export function normalizeInsight(data) {
   return { notes, actions, mentions }
 }
 
-/** Kopyalama ve paylaşma için düz metin. `labels`: { notes, actions, owner(name) }. */
 export function insightText(insight, { title, when }, labels) {
   const lines = [title, when, ""]
   if (insight.notes.length) {
@@ -109,11 +84,9 @@ export function insightText(insight, { title, when }, labels) {
   return lines.join("\n").trim()
 }
 
-/** Uzun metni bağlantıya sığdırır (e-posta ve WhatsApp bağlantılarının sınırı). */
 export const clip = (text, max, more = "…") =>
   text.length > max ? `${text.slice(0, max - more.length).trimEnd()}${more}` : text
 
-// Kişinin kimliği oturum boyunca aynı: toplantı başına yeniden sorulmaz.
 const meIds = new Map()
 export function forgetMeetingIdentity() {
   meIds.clear()
@@ -128,8 +101,6 @@ function myId(instance, account) {
   return meIds.get(key)
 }
 
-// Aynı anda en çok üç özet sorgusu: bir liste sekiz toplantıyı birden
-// sorunca Graph kısıtlamaya (429) düşüyor, satırlar sessizce kayboluyordu.
 const MAX_PARALLEL = 3
 let running = 0
 const waiting = []
@@ -149,8 +120,6 @@ function limited(task) {
   })
 }
 
-// 403 bir cevap: Copilot lisansı yok, yönetici izni yok ya da toplantı kanal/canlı etkinlik.
-// Ekran onu "erişilemedi" diye gösteriyor; hata kaydına yazılmaz.
 const EXPECTED = [403]
 
 async function runOnce(instance, account, event) {
@@ -191,13 +160,6 @@ async function runOnce(instance, account, event) {
   return { status: empty ? INSIGHT.none : STATUS.ready, threadId, insight }
 }
 
-/**
- * Bir takvim etkinliğinin özeti. Sonuç `{ status, insight?, threadId?,
- * needsConsent? }`: belirteç sessizce alınamadıysa `needsConsent` — izin
- * KULLANICININ BASTIĞI düğmeyle istenir (`grantMeetingScopes`); kendiliğinden
- * açılan bir pencere tarayıcı engeline takılıp sayfayı yönlendirmeye atardı.
- * Graph'ın kendisi reddettiyse (403 — lisans ya da yönetici izni) sorulmaz.
- */
 export async function fetchMeetingInsight(instance, account, event) {
   if (!event?.joinUrl) return { status: INSIGHT.none }
   if (isExternalMeeting(event.joinUrl, account?.tenantId))
@@ -206,6 +168,5 @@ export async function fetchMeetingInsight(instance, account, event) {
   return res.status === STATUS.denied && !res.httpStatus ? { ...res, needsConsent: true } : res
 }
 
-/** "İzin ver" düğmesinden: özet izinlerini bir kez sorar. */
 export const grantMeetingScopes = (instance, account) =>
   requestGraphScopes(instance, account, SCOPES)

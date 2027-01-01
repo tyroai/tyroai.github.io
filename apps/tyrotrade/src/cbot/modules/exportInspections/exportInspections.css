@@ -1,6 +1,3 @@
-/* Export Inspections tabloları: öne çıkan satır (en yeni hafta ya da "diğer hedefler") zeminle ayrılır.
-   Yalnız tasarım belirteçleri (tokens.css). */
 .cbot-insp-mark > td { background: var(--c-fill-1); }
 
-/* Hedef çubuklarının uçundaki değer: okunur boyda (≥ 12 px etkili), rakamlar hizalı. */
 .cbot-root .cbot-dest-value { fill: var(--l-2); font-size: 0.75rem; font-variant-numeric: tabular-nums; }

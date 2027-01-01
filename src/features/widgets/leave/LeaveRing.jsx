@@ -3,11 +3,6 @@ import "@/components/common/fill.css"
 
 const C = 2 * Math.PI * 48
 
-/**
- * Bakiye halkası: kullanılan yay paletin degradesi, ardından onaydaki günlerin yayı (sarı);
- * boş kalan halka kalan izin. Ortada `children` (kalan gün). Gradyan kimliği örneğe özel: kart
- * katalog önizlemesinde ikinci kez çizilebilir.
- */
 export function LeaveRing({ share, pendingShare, children }) {
   const id = useId()
   const used = Math.min(1, Math.max(0, share ?? 0))
@@ -23,7 +18,7 @@ export function LeaveRing({ share, pendingShare, children }) {
           </linearGradient>
         </defs>
         <circle className="lv-track" cx="60" cy="60" r="48" fill="none" strokeWidth="11" />
-        {/* Sıfır boylu yay çizilmez: yuvarlak uç saat 12'de bir nokta bırakırdı. */}
+        { }
         {pending > 0 && (
           <circle
             className="lv-pending fx-ring"

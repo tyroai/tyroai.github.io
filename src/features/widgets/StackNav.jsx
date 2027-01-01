@@ -2,16 +2,9 @@ import { EdgeArrow } from "@/components/common/EdgeArrow"
 import { useLocale } from "@/hooks/useLocale"
 import { cn } from "@/lib/utils"
 
-// Sıradaki toplantı kartının okuyla AYNI dil (`common/EdgeArrow`): kartın içinde, kenarda;
-// üzerine gelince ya da odakta belirir, dokunmatikte hep görünür.
 const SHOW =
   "pointer-events-auto opacity-0 group-hover/stack:translate-x-0 group-hover/stack:opacity-100 group-focus-within/stack:translate-x-0 group-focus-within/stack:opacity-100 focus-visible:translate-x-0 focus-visible:opacity-100 pointer-coarse:translate-x-0 pointer-coarse:opacity-100"
 
-/**
- * Yığının geçişi — kartın üstüne gelince iki yanda, kartın içinde kenarda
- * ‹ › (dokunmatikte hep), altta noktalar (yığın olduğunu hep söyler).
- * Döngüsel: sondan başa geçer. Okun adı GİDİLECEK widget'ı söyler.
- */
 export function StackNav({ names, at, onGo }) {
   const { t } = useLocale()
   const n = names.length

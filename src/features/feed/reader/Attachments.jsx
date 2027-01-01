@@ -13,11 +13,6 @@ import { formatSize } from "@/lib/fileMeta"
 import { showResultToast } from "@/lib/refreshToast"
 import { cn } from "@/lib/utils"
 
-/**
- * EK KARTLARI — Outlook'un ek şeridi: tür rozeti · ad · boy. Dosya eki
- * tıklayınca İNER (`/$value` → `blob:`, uygulama yerinde kalır); bağlantı eki
- * (OneDrive paylaşımı) baytı taşımıyor, Outlook'ta açılır.
- */
 export function Attachments({ post, enabled }) {
   const { t, locale } = useLocale()
   const { instance, accounts } = useMsal()
@@ -47,7 +42,6 @@ export function Attachments({ post, enabled }) {
       })
   }
   return (
-    // Darda TEK SATIR, yana kayar (alt alta üç ek gövdeyi ekranın yarısına itiyordu); sağ kenar solar.
     <ul
       aria-label={t("feed.mail.attachments")}
       className="mt-3 flex gap-2 max-sm:-my-1 max-sm:overflow-x-auto max-sm:py-1 max-sm:pr-6 max-sm:[mask-image:linear-gradient(to_right,#000_calc(100%-2rem),transparent)] max-sm:[scrollbar-width:none] sm:flex-wrap"

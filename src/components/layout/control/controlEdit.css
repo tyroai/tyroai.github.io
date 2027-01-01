@@ -1,7 +1,4 @@
-/* Denetim Merkezi'nde kutucuğun boyu ve düzenleme (`control.css`ın devamı): küçük kutucuk yalnız
-   simge; düzenlerken "−", sürükleme ve klavyeyle taşıma. Panelin tembel parçasıyla iner. */
 
-/* Küçük kutucuk yalnız simge: ad ve durum ekran okuyucuda kalır, › sağ tık menüsünde. */
 .cc-tile[data-size="small"] .cc-text {
   position: absolute;
   width: 1px;
@@ -14,7 +11,6 @@
   display: none;
 }
 
-/* Düzenlerken kutucuk önizlemedir (içi tıklanmaz); sol üstte "−" (iOS'taki gibi). */
 .cc-grid[data-editing] .cc-tile > :not(.cc-remove) {
   pointer-events: none;
 }
@@ -43,8 +39,6 @@
     0 0 0 4px color-mix(in oklab, var(--brand-text) 55%, transparent);
 }
 
-/* Düzenlerken kutucuk tutulur ve taşınır: imleç el, odakta halka; taşınan hafifçe büyür ve
-   gölgelenir (öteki kutucuklar `layout` ile yerine kayar). Kısayollar taşınmaz. */
 .cc-grid[data-editing] > .cc-tile[tabindex] {
   cursor: grab;
   touch-action: manipulation;

@@ -1,13 +1,7 @@
 import { fold } from "@/lib/fold"
 import type { OneNotePage } from "./onenotePages"
 
-/**
- * Dosya listelerindeki OneNote öğeleri (Keşfet › Bul): defter (`package.type = oneNote`), bölüm
- * dosyası (`.one`), içindekiler (`.onetoc2`). Bunların Office önizlemesi yok; Bul onları OneNote
- * kapsamında, defter ve bölüm süzgeciyle açar. Saf: testli (`tests/unit/onenoteItem.test.ts`).
- */
 
-/** Dosya satırının okunan alanları (`lib/driveItem` › `normaliseDriveItem`). */
 export interface DriveLikeItem {
   kind?: string
   name?: string
@@ -17,7 +11,6 @@ export interface DriveLikeItem {
   packageType?: string
 }
 
-/** OneNote'ta neyin açılacağı: defter adı, varsa bölüm adı. */
 export interface OneNoteTarget {
   notebook: string
   section: string
@@ -25,7 +18,6 @@ export interface OneNoteTarget {
 
 const OWN_EXTS = new Set(["one", "onetoc2"])
 
-/** Adres yolunun parçaları (sorgu ve parça hariç, çözülmüş). */
 function pathParts(url: string | undefined): string[] {
   if (!url) return []
   try {
@@ -38,7 +30,6 @@ function pathParts(url: string | undefined): string[] {
   }
 }
 
-/** Defter mi: paket bilgisi ya da OneDrive'ın varsayılan "Notebooks" klasöründe uzantısız öğe. */
 function isNotebook(item: DriveLikeItem): boolean {
   if (item.packageType === "oneNote") return true
   const parts = pathParts(item.webUrl)
@@ -50,7 +41,6 @@ export function isOneNoteItem(item: DriveLikeItem | null | undefined): boolean {
   return OWN_EXTS.has(item.ext ?? "") || isNotebook(item)
 }
 
-/** Öğenin üst klasörünün adı: önce `parentPath`, yoksa adresin sondan ikinci parçası. */
 function parentName(item: DriveLikeItem): string {
   const fromPath = (item.parentPath ?? "").split("/").filter(Boolean).pop() ?? ""
   if (fromPath && !fromPath.endsWith(":")) return fromPath
@@ -58,7 +48,6 @@ function parentName(item: DriveLikeItem): string {
   return parts.length > 1 ? parts[parts.length - 2] : ""
 }
 
-/** Öğe → açılacak defter/bölüm. OneNote öğesi değilse `null`. */
 export function oneNoteTarget(item: DriveLikeItem | null | undefined): OneNoteTarget | null {
   if (!item || !isOneNoteItem(item)) return null
   const name = item.name ?? ""
@@ -70,10 +59,6 @@ export function oneNoteTarget(item: DriveLikeItem | null | undefined): OneNoteTa
 
 const same = (a: string, b: string) => fold(a) === fold(b)
 
-/**
- * Hedefin sayfaları (en yeni önce korunur). Bölüm dosyasının defter adı klasörden gelir ve
- * defterin görünen adından ayrışabilir: iki ad birlikte tutmazsa yalnız bölüm adına bakılır.
- */
 export function pagesOfTarget(
   pages: readonly OneNotePage[],
   target: OneNoteTarget | null,
@@ -85,7 +70,6 @@ export function pagesOfTarget(
   return both.length ? both : pages.filter((p) => same(p.section, target.section))
 }
 
-/** Arama: her kelime başlıkta, defterde ya da bölümde geçmeli (Türkçe duyarsız). */
 export function searchPages(pages: readonly OneNotePage[], text: string): OneNotePage[] {
   const words = fold(text).split(/\s+/).filter(Boolean)
   if (!words.length) return [...pages]

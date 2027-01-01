@@ -1,6 +1,3 @@
-/* Dünya saati widget'ının analog kadranı (`ClockDial`): yüz temadan değil şehrin gününden —
-   gündüz açık, gece koyu (iPhone'un dünya saati gibi). Göbek ve ana şehrin halkası paletin
-   renginde; gölge durağan (kadran dakikada bir değişir, sürekli hareket yok). */
 .clock-dial {
   overflow: visible;
   filter: drop-shadow(0 3px 8px rgb(15 23 42 / 0.14));
@@ -58,13 +55,10 @@
   stroke: #16181d;
 }
 
-/* Hafta sonu ve tatil noktası (widget): mesai dışı, soluk — pencerenin çizgili diliminin karşılığı. */
 .wc-dot-off {
   background-color: color-mix(in oklab, var(--muted-foreground) 45%, transparent);
 }
 
-/* En dar kartta (içerik < 11rem) büyük saat ve kadran bir kademe küçük — "10:30" kadrana
-   biniyordu; şehir satırlarında fark ("−9 sa") düşer, şehir adı kesilmesin (saat yerinde). */
 @container widget (max-width: 11rem) {
   .wc-time {
     font-size: 2.125rem;

@@ -7,14 +7,8 @@ import { EditableCard } from "./EditableCard"
 import { EAGER_CARDS, EMPTY, useFarCards } from "./lazyCards"
 import { useWidgetEditor } from "./widgetEditorContext"
 
-// Kartlar oturumun ilk açılışında sırayla belirir (bölge başına, en çok ~0,8 sn); sonraki
-// ziyaretlerde ve düzenlerken anında — her dönüşte tekrar eden açılış gösterisi yorar.
 let entered = false
 
-/**
- * Izgaranın o anki sütun sayısı — kap sorgusu CSS'te, sayı buradan. Boyamadan önce okunur: kartın
- * boyu (`slotSize`) tek sütunda değişir, ilk karede yanlış düzen görünmesin.
- */
 function useColumns(ref, ready) {
   const [cols, setCols] = useState(1)
   useLayoutEffect(() => {
@@ -30,12 +24,6 @@ function useColumns(ref, ready) {
   return cols
 }
 
-/**
- * Bir bölgenin ızgarası. Boş alana bırakılan kart bölgenin sonuna geçer; sürüklerken sonda görünür
- * bir bırakma yeri ("Buraya bırak", `DropTile`) — sol sütunun boşluğu da hedef olsun.
- * "Widget ekle" kutusu (kataloğu açar): diğerlerde son satırdaki boşlukta (her zaman); ana bölümde
- * ve sol sütunda düzenlerken sonda (sol sütuna da doğrudan eklenebilsin).
- */
 export function ZoneGrid({ zone, className, render }) {
   const { editing, drag, setDrag, setOver, layout, actions } = useWidgetEditor()
   const items = layout.items.filter((x) => x.zone === zone)
@@ -47,12 +35,10 @@ export function ZoneGrid({ zone, className, render }) {
   if (zone === "more") tile = holes
   else if (editing) tile = 1
   const dropping = editing && drag != null
-  // Yalnız ilk çizimdeki kartlar: sonradan eklenen kart her zamanki gibi yerinde büyür.
   const [firstIds] = useState(() => (entered ? null : new Set(items.map((x) => x.id))))
   useEffect(() => {
     entered = true
   }, [])
-  // Ekranın altındaki kartlar sonra çizilir (`lazyCards.js`); düzenlerken ve turda hepsi hemen.
   const [params] = useSearchParams()
   const far = useFarCards(grid, editing || params.has("tour"), items.length > EAGER_CARDS)
 

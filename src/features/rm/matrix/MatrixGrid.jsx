@@ -16,12 +16,6 @@ const CORNER = {
   person: "rm.matrix.colPerson",
 }
 
-/**
- * Matris tablosu: katlı yapışkan başlık, yapışkan ilk sütun ve sağda Σ. Grup (proje, ekip ya da
- * kişi) aç/kapa; hücreler ısı tonunda, üstüne gelince satır ve sütun vurgulanır, ipucu tek balonda.
- * `edit` (düzenleyici): { cells, editing, start, save, cancel, colLabel } — hücreye yazma, ⋮ menüleri.
- * `team`: seçili ekip filtresi (ekip bazlıda ekibin adına basınca açılıp kapanır, `onTeam`).
- */
 export function MatrixGrid({
   mode,
   zoom,
@@ -51,7 +45,6 @@ export function MatrixGrid({
       c.countryHoliday === "Tatil" && rt("rm.matrix.countryHoliday"),
       c.afterEnd && rt("rm.matrix.afterEnd"),
     ].filter(Boolean)
-  // Boş hücre balon açmaz: yalnız saati ya da işareti olan.
   const tipOf = (title, i, parts) => {
     const list = parts.filter(Boolean)
     return list.length
@@ -81,7 +74,6 @@ export function MatrixGrid({
     <div
       className={cn(
         "min-w-0 scroll-ps-72 scroll-pe-16 scroll-pt-28 overflow-auto rounded-2xl border border-border/60 [scrollbar-width:thin]",
-        // Sayfa esnek sütun: kaydırma kabı kendiliğinden sıfıra büzülür; telefonda en az yükseklik.
         full ? "min-h-0 flex-1" : "max-h-[70dvh] min-h-[min(26rem,62dvh)]",
       )}
       onMouseOver={(e) => {

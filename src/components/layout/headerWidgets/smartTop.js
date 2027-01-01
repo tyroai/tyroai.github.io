@@ -1,11 +1,5 @@
 import { arrangeMilestones } from "@/lib/horizon"
 
-/**
- * Akıllı tepsi düğmesi (iOS'un akıllı yığını gibi): toplu tepsi o an EN İLGİLİ yüzü gösterir.
- * Puan: 3 — toplantı sürüyor ya da 15 dk içinde başlıyor; 2 — odak sayacı çalışıyor ya da son
- * 15 dk içinde bitti; 1 — Ufukta'da gecikmiş hedef var. Hiçbiri yoksa son bakılan (`stackTop`).
- * Saf ve testli; veriyi yoklayıcılar verir (`SmartProbes`).
- */
 export const SOON_MS = 15 * 60_000
 
 export function meetingScore(events, now) {
@@ -28,7 +22,6 @@ export function timerScore(state, now) {
 export const horizonScore = (items, today) =>
   items?.length && arrangeMilestones(items, today).late > 0 ? 1 : 0
 
-/** En yüksek puanlı yüz (eşitlikte tepsideki sıra); puanı olan yoksa `null`. */
 export function pickTop(scores, items) {
   let best = null
   for (const id of items) if ((scores[id] ?? 0) > (scores[best] ?? 0)) best = id

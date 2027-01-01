@@ -10,18 +10,6 @@ import { fold } from "@/lib/fold"
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
-/**
- * Kişi çipleri + serbest giriş. Ad da yazılabilir ama adresi olmayan satır
- * gönderilmez; çağıran `unresolvedRecipients` ile uyarır.
- *
- * Öneriler iki kaynaktan: yazıştığın kişiler (`suggestions`) ve şirket
- * dizini (`usePeopleSearch`; `directory` kapalıysa hiç sorulmaz). Dizin izni
- * yoksa arama sessizce boş döner, yerel liste tek başına çalışır.
- *
- * `employees` (`useEmployeeRecipients().lookup`): yalnız çalışanlar — arama şirket rehberinde
- * yapılır; rehber hazır değilse People API sonucu `accept` ile filtrelenir.
- */
-/** Çipin baş harfleri: ad soyad → iki harf, adres → ilk harf. */
 const initials = (name) =>
   String(name || "?")
     .split(/[\s.@]+/)
@@ -53,7 +41,6 @@ export function RecipientField({
     () => own ?? (employees ? api.filter(employees.accept) : api),
     [own, api, employees],
   )
-  // Satır kipinde çipte kişinin gerçek fotoğrafı (yoksa baş harfler); kendi fotoğrafın oturumdan.
   const me = useMe()
   const photos = usePeoplePhotos(inline ? value.map((p) => p.address) : [])
   const photoOf = (p) => {
@@ -63,10 +50,6 @@ export function RecipientField({
     return photos.get(a) ?? null
   }
 
-  // ⚠️ Katlama `fold`, düz `toLowerCase()` DEĞİL: "PINAR".toLowerCase()
-  // "pinar" verir ama "Ayşe" "pınar" kalır — "pinar" yazan Ayşe'ı
-  // bulamıyordu. Yerel eşleşmeler ÖNCE (yazıştığın kişi dizindeki adaşından
-  // önce gelmeli), dizin sonuçları arkadan; adres küçük harfle tekilleşir.
   const matches = useMemo(() => {
     const q = fold(text)
     if (q.length < 2) return []
@@ -95,8 +78,6 @@ export function RecipientField({
     setText("")
   }
 
-  // `inline`: posta penceresinin satırı — etiket solda, kişiler baş harfli yuvarlak çipler,
-  // kutu çizgisi yok (satırları ayıran ince çizgi çağıranın); `action` satırın sağ ucunda.
   const row = (
     <div
       className={cn(
@@ -154,8 +135,6 @@ export function RecipientField({
         value={text}
         onChange={(e) => setText(e.target.value)}
         onKeyDown={(e) => {
-          // Enter / virgül / noktalı virgül çipe çevirir; boşken geri silme
-          // son çipi alır — her posta istemcisinin davranışı.
           if (e.key === "Enter" || e.key === "," || e.key === ";") {
             e.preventDefault()
             add(matches[0] ?? text)
@@ -200,11 +179,6 @@ export function RecipientField({
             <li key={p.address}>
               <button
                 type="button"
-                // `onMouseDown` + preventDefault ŞART: tıklama tamamlanmadan
-                // input blur oluyor, blur da yazılan ham metni ("pınar")
-                // çipe çeviriyordu — seçilen kişinin ADRESİ böyle kaybolup
-                // yerine çözümlenemez bir ad kalıyordu (sahada görüldü).
-                // Odak korununca blur hiç çalışmıyor ve seçim ayakta kalıyor.
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={() => add(p)}
                 className="flex w-full flex-col items-start rounded-md px-2 py-1 text-left hover:bg-accent/60"

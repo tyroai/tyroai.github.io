@@ -19,25 +19,6 @@ import { sheetLift } from "@/lib/sheetLift"
 import { cn } from "@/lib/utils"
 import { KeyboardBar } from "./KeyboardBar"
 
-/**
- * Telefonun alttan açılan çekmecesi: sayfada yer kaplamayan ayrıntı (KPI'lar, süzgeçler)
- * dokununca burada açılır. Tutamak + başlık + kapat; içerik kendi içinde kayar, alt kenar
- * güvenli alana kadar dolgulu. Ekranı aşmaz (en çok %88). Ekran klavyesi açılınca çekmece
- * klavyenin ÜSTÜNE oturur ve görünen alana sığar (`lib/sheetLift`): yazı kutulu çekmeceler
- * (Anlat, talep formu, süzgeçler) klavyenin altında kalmaz. Kapanınca odak açan öğeye döner
- * (`useReturnFocus`; `returnFocus()` başka bir hedef verebilir); çağıranın `onCloseAutoFocus`u
- * `preventDefault` ederse dokunulmaz (odak sohbete bırakılıyor). `scrollLabel`: içerikte
- * odaklanabilir öğe yoksa kayan gövde odak alır (klavyeyle kaydırılsın), bu adla bölge olur.
- * Klavye çekmeceyi küçülttüğünde odaktaki yazı alanı gövdede görünür alana kaydırılır
- * (`hooks/useKeepFieldVisible`): ne yazıldığı klavyenin altında kalmaz.
- * Tutamak ve başlıktan aşağı sürüklenince çekmece parmağı 1:1 izler; bırakınca hız + mesafe
- * karar verir, yay bulunduğu yerden sürer, yay sürerken yeniden tutulabilir (`hooks/useSheetDrag`).
- * Gövdede yazarken (`hooks/useSheetKeyboard`): kaydırınca ya da boş yere dokununca klavye iner;
- * gövdede birden çok alan varsa alt şeridin yerine klavyenin üstünde ↑ ↓ · Bitti şeridi
- * (`KeyboardBar`) durur — tek alanlı çekmecede alt şerit (ör. Kaydet) yerinde kalır.
- * `footer`: kaymayan alt şerit (formun gönder düğmesi), gövdenin altında. `closeOnBack`: Geri
- * tuşu çekmeceyi kapatır (`true`) ya da bu işlevi çağırır (`false` dönerse açık kalır).
- */
 export function BottomSheet({
   open,
   onOpenChange,
@@ -59,7 +40,6 @@ export function BottomSheet({
   useBackToClose(open && Boolean(closeOnBack), () =>
     typeof closeOnBack === "function" ? closeOnBack() : onOpenChange(false),
   )
-  // Koşulsuz dinlenir (kapalıyken de): kanca değeri taze tutar, açılışta bayat konum çizilmez.
   const viewport = useVisualViewport()
   const lift = sheetLift(viewport)
   const [body, setBody] = useState(null)
@@ -85,7 +65,6 @@ export function BottomSheet({
         }}
         onEscapeKeyDown={onEscapeKeyDown}
         onPointerDownOutside={onPointerDownOutside}
-        // Açıklama yoksa Radix'in "Description eksik" uyarısı susturulur (bağlantı da kurulmaz).
         {...(description ? {} : { "aria-describedby": undefined })}
         className={cn(
           "max-h-[88dvh] rounded-t-[1.75rem] border-x-0 bg-background pb-[max(1rem,env(safe-area-inset-bottom))] text-sm",
@@ -125,7 +104,7 @@ export function BottomSheet({
             onDone={keys.done}
           />
         )}
-        {/* Yazarken gizli ama takılı: alt şeridin durumu (ör. açık ipucu) kaybolmaz. */}
+        { }
         {footer && (
           <div hidden={bar} className="shrink-0 border-t border-border/60 px-5 pt-3">
             {footer}

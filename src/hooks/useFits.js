@@ -1,13 +1,5 @@
 import { useLayoutEffect, useState } from "react"
 
-/**
- * Ölçü kopyasının (`ghostRef`, görünmez, `w-max`) doğal genişliği kutuya
- * (`boxRef`) sığıyor mu? Düğme etiketleri dile ve kart genişliğine göre
- * kademeli kısalsın, hiçbiri kesilmesin diye. Kutu ya da kopya boyut
- * değiştirince ve yazı tipi yüklenince yeniden ölçülür. `contentKey`: kopyanın içeriği boyu
- * değişmeden değişebiliyorsa (ör. sıfır boylu, taşanı kesen kopya) içeriğin imzası — değişince
- * yeniden ölçülür.
- */
 export function useFits(boxRef, ghostRef, contentKey) {
   const [fits, setFits] = useState(true)
   useLayoutEffect(() => {

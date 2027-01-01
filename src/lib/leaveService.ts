@@ -10,37 +10,23 @@ import { reportClientError } from "@/lib/clientErrors"
 import { watchSlow } from "@/lib/slowRequests"
 import { shouldRetryRead, waitBeforeRetry } from "@/lib/readRetry"
 
-/**
- * SELF SERVİS GÖREVLİSİ — tarayıcı tarafı (`api/selfservice`, karar ADR 0014). Kişi ERP'ye
- * doğrudan değil görevliye sorar; görevli kişiyi Microsoft'un imzaladığı kimlik belgesinden bulur
- * ve YALNIZ onun kayıtlarını döndürür. Görevli kullanılamıyorsa (deneme dışı, ERP hesabı
- * kurulmamış, yerel geliştirme) çağıran bugünkü yoluna döner: `readLeaveService` → `null`,
- * `createLeave` → `LeaveServiceError("unavailable")`. Belge ve cevap loglanmaz.
- */
 
 const BASE = "/api/selfservice"
-// Görevlinin üst sınırı 45 sn (yönetilen fonksiyon); ERP'nin sanal tabloları yavaş uyanabiliyor.
 const TIMEOUT_MS = 45_000
 
 type Account = { username?: string } | null | undefined
 
-// Kişinin yönetici bayrağı (Güvenlik › Yetkiler), oturum başına bir kez; çıkışta silinir.
 const adminCache = new Map<string, Promise<boolean>>()
 onSessionClear(function clearLeaveServiceAdmin() {
   adminCache.clear()
 })
 
-/**
- * Bu kişi görevliyi kullanıyor mu (`leaveServicePolicy.ts`). Kitle yöneticilerse bayrak tyro'nun
- * yetki tablosundan okunur; okunamazsa kapalı — bugünkü yol.
- */
 export async function leaveServiceAllowed(account: Account): Promise<boolean> {
   const upn = account?.username?.trim().toLowerCase()
   if (!upn) return false
   if (LEAVE_SERVICE.audience !== "appAdmins") return leaveServiceFor(upn)
   let admin = adminCache.get(upn)
   if (!admin) {
-    // Yetki modülü yalnız gerektiğinde yüklenir; okunamazsa kapalı.
     admin = import("@/lib/authorizations")
       .then((m) => m.fetchMyAuthorization())
       .then((row: { isAdmin?: boolean } | null) => row?.isAdmin === true)
@@ -56,7 +42,6 @@ type ServiceBody = {
   code?: string | null
   message?: string
   reason?: string
-  /** 429: kaç saniye sonra yeniden (görevlinin `busy` cevabı). */
   retryAfter?: number
   worker?: { row: Record<string, unknown>; alias: string } | null
   balance?: unknown[] | null
@@ -77,16 +62,13 @@ export type LeaveServiceKind =
   | "auth"
   | "busy"
   | "network"
-  // ERP'de kişinin çalışan kaydı yok ya da ERP kullanıcısına bağlı değil: hata değil kurulum eksiği.
   | "noWorker"
-  // Görevli yazdı ama ERP cevap vermedi; yeniden okumada kayıt görünmedi (`selfServiceConfirm`).
   | "unknown"
   | "error"
 
 export class LeaveServiceError extends Error {
   kind: LeaveServiceKind
   code: string | null
-  /** Yoğunlukta (429) görevlinin söylediği bekleme; yoksa null. */
   retryAfterMs: number | null
   constructor(
     kind: LeaveServiceKind,
@@ -101,42 +83,34 @@ export class LeaveServiceError extends Error {
   }
 }
 
-/** 429'un beklemesi: gövdedeki `retryAfter` ya da `Retry-After` başlığı (saniye), 1-60 sn. */
 export function retryAfterMsOf(body: ServiceBody | null, header: string | null): number | null {
   const s = Number(body?.retryAfter ?? header)
   return Number.isFinite(s) && s > 0 ? Math.min(60, Math.ceil(s)) * 1000 : null
 }
 
-/** Kimlik belgesi (MSAL'ın ID token'ı): görevli kiracıyı, uygulamayı ve süreyi doğrular. */
 async function idToken(force: boolean, op: string): Promise<string> {
   const token = await gorevliIdToken(force)
   if (token) return token
-  // Hesap yoksa (giriş sayfası, çıkış sonrası) oturum düşmesi değil: kayda yazılmaz.
   if (idTokenFailure() !== "no_account") rememberAuthFailure(op, idTokenFailure())
   throw new LeaveServiceError("auth", "auth")
 }
 
-// Görevli yok sayılır, bugünkü yol: deneme dışı · ERP hesabı kurulmamış · fonksiyon yok (404).
 function unavailable(status: number, body: ServiceBody | null) {
   if (status === 403 && body?.error === "not-pilot") return true
   if (status === 503 && body?.error === "not-configured") return true
   return status === 404 && body?.error !== "no-worker"
 }
 
-// Görevli işlemi, sorgusuz (sorguda tarih ve kayıt numarası var).
 const opOf = (path: string) => path.split("?")[0]
 
 const KIND: Record<number, LeaveServiceKind> = { 400: "bad", 401: "auth", 429: "busy" }
 
-// Çalışan kaydı eksiği oturumda bir kez kaydedilir: her sayfa açılışında aynı satır birikmesin.
 let noWorkerReported = false
 
-/** Görevliye tek istek; belge süresi dolmuşsa (401) bir kez tazelenip yeniden. */
 export async function call(
   path: string,
   init: RequestInit = {},
 ): Promise<{ status: number; body: ServiceBody }> {
-  // 10 sn'yi geçerse kabukta "ERP yavaş" şeridi (`lib/slowRequests`); süre kesilmez.
   const attempt = (token: string) =>
     watchSlow(
       fetch(`${BASE}/${path}`, {
@@ -151,7 +125,6 @@ export async function call(
     try {
       return await attempt(token)
     } catch (first) {
-      // Okumada anlık kopma bir kez sessizce yeniden denenir (`lib/readRetry`); yazım asla.
       let err = first
       if (shouldRetryRead(init, err, startedAt)) {
         await waitBeforeRetry()
@@ -161,8 +134,6 @@ export async function call(
           err = second
         }
       }
-      // Hata kaydında zaman aşımı ayrı sayılır (kesme sürelerini ona göre ayarlamak için);
-      // ekran için ikisi de "bağlantı": yazımlar `v2Recover` ile önce listeye bakar.
       const timeout = (err as Error | null)?.name === "TimeoutError"
       reportClientError({
         area: "selfservice",
@@ -174,7 +145,6 @@ export async function call(
   }
   let res = await send(await idToken(false, opOf(path)))
   if (res.status === 401) res = await send(await idToken(true, opOf(path)))
-  // JSON değilse görevli yok: yerel geliştirme ya da GitHub Pages kopyası sayfayı döndürüyor.
   if (!(res.headers.get("content-type") ?? "").includes("application/json"))
     throw new LeaveServiceError("unavailable", "unavailable")
   const body = ((await res.json().catch(() => null)) ?? {}) as ServiceBody
@@ -213,7 +183,6 @@ export async function call(
   throw new LeaveServiceError(kind, body.message || code, code, wait)
 }
 
-/** Görevlinin tam okumasındaki bölümler (izin + masraf + avans + temsilci atamaları). */
 export type ServiceSection =
   "balance" | "leaves" | "expenses" | "expenseHeaders" | "advances" | "delegations"
 
@@ -226,11 +195,6 @@ export type LeaveServiceRead =
       flows: () => Map<number, string>
     }
 
-/**
- * Kişinin izin bölümleri görevliden. `null`: görevli bu kişide kullanılmıyor, bugünkü yol.
- * `{ ok: false }`: görevli cevap vermedi — izin bölümleri o hatayla düşer (ekranda kodu görünür),
- * sayfanın öteki bölümleri gelir. `params`: `{ view: "full" }` ya da `{ view: "summary", from }`.
- */
 export async function readLeaveService(
   account: Account,
   params: Record<string, string>,
@@ -266,25 +230,16 @@ export async function readLeaveService(
   }
 }
 
-/**
- * Tek kaydın güncel hâli (Self Servis ayrıntı penceresi): görevlinin `record` ucu, tam okumanın
- * bölümleriyle aynı biçimde (`leaves`, `flows`, `expenses`, `expenseHeaders`, `advances`).
- */
 export async function readRecordService(kind: string, key: string) {
   const { body } = await call(`record?${new URLSearchParams({ kind, key })}`)
   return { body, flows: flowOutcomes(body.flows ?? []) as Map<number, string> }
 }
 
-/** Oturumdaki kişi görevliyi kullanıyor mu (etkin hesap + yönetici kapısı). */
 export async function serviceAllowedNow(): Promise<boolean> {
   const account = msalInstance.getActiveAccount() ?? msalInstance.getAllAccounts()[0]
   return Boolean(account) && (await leaveServiceAllowed(account as Account))
 }
 
-/**
- * Kişinin işe giriş kayıtları görevliden. `null`: görevli bu kişide kullanılmıyor (bugünkü yol).
- * Personel numarası gitmez: görevli oturum sahibini kimlik belgesinden bulur.
- */
 export async function readEmploymentService(): Promise<unknown[] | null> {
   if (!(await serviceAllowedNow())) return null
   try {
@@ -296,7 +251,6 @@ export async function readEmploymentService(): Promise<unknown[] | null> {
   }
 }
 
-/** Görevlinin Ekibim cevabı: ham satırlar, eşleme ve gizlilik türsüzleştirmesi tarayıcıda. */
 export type TeamServiceBody = {
   status: "ready" | "empty"
   members: Record<string, { alias: string | null; personnel: string | null; relation: string }>
@@ -307,11 +261,6 @@ export type TeamServiceBody = {
   errors: Record<string, string>
 }
 
-/**
- * Ekibim görevliden: ekibi görevli Graph'tan kullanıcı adına (OBO) bulur, liste tarayıcıdan gitmez.
- * `null`: görevli bu kişide kullanılmıyor ya da OBO belgesi alınamadı (bugünkü yol). Yetki reddi
- * `SelfServiceError("denied")`, öteki hata `SelfServiceError("error")`.
- */
 export async function readTeamService(): Promise<TeamServiceBody | null> {
   if (!(await serviceAllowedNow())) return null
   const obo = await oboAssertion()
@@ -327,10 +276,6 @@ export async function readTeamService(): Promise<TeamServiceBody | null> {
   }
 }
 
-/**
- * İş avansı talebi görevliden, kullanıcı adına (OBO). Adres, şirket bölümü, açıklama ve onay akışı
- * görevlide; dönüş avans numarası (okunamazsa null).
- */
 export async function createAdvance(input: {
   date: string
   amount: number
@@ -353,8 +298,6 @@ export async function createAdvance(input: {
   return { number: (res.body as { number?: string | null }).number ?? null }
 }
 
-/** İzin talebi görevliden: yalnız tür ve tarihler gider, kişiyi görevli bulur. */
-/** OBO için kullanıcı adına erişim belgesi (görevli kapsamı). Alınamazsa null: görevli agent'a döner. */
 export async function oboAssertion(): Promise<string | null> {
   const account = msalInstance.getActiveAccount() ?? msalInstance.getAllAccounts()[0]
   if (!account) return null

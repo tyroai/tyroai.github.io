@@ -1,10 +1,8 @@
-/* ═══ KABUK (components/Shell.jsx): kenar çubuğu · header · sayfa başlığı ═══ */
 .ts-root { display: flex; height: 100vh; height: 100dvh; overflow: hidden; background: var(--ts-side); }
 .ts-ico { display: inline-flex; flex: none; align-items: center; justify-content: center; }
 .ts-label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tc-mark { flex: none; } .tc-word { display: block; flex: none; overflow: visible; }
 
-/* ── Kenar çubuğu ── */
 .ts-side { position: relative; z-index: 30; display: flex; flex-direction: column; flex: none; width: 15.5rem; height: 100%; min-height: 0; background: var(--ts-side); }
 .ts-side[data-collapsed] { width: 56px; }
 .ts-brand { display: flex; align-items: center; gap: 7px; flex: none; height: 60px; padding: 4px 18px 0; }
@@ -18,7 +16,6 @@
 .ts-row:hover, .ts-row[aria-current="page"] { background: var(--ts-hover); }
 .ts-row[aria-current="page"] { font-weight: 600; color: var(--tc-accent-ink); } .ts-row[aria-current="page"] .ts-ico { color: var(--tc-accent-ink); }
 .ts-row[aria-current="page"]::before { content: ""; position: absolute; inset-inline-start: -8px; top: 50%; width: 3px; height: 18px; translate: 0 -50%; border-radius: 0 3px 3px 0; background: var(--tc-accent); }
-/* Alt menü: çizgi üst satırın simgesinin ortasından iner */
 .ts-fold { display: inline-flex; flex: none; transition: rotate 0.16s ease; } .ts-row .ts-fold .ts-ico { color: var(--ts-muted); } .ts-row .ts-fold svg { width: 0.9375rem; height: 0.9375rem; } .ts-row[aria-expanded="false"] .ts-fold { rotate: -90deg; }
 .ts-row[data-inside] { font-weight: 600; color: var(--tc-accent-ink); }
 .ts-sub { margin-inline-start: 1.0625rem; padding-inline-start: 0.625rem; border-inline-start: 1px solid var(--ts-line); } .ts-sub[hidden] { display: none; }
@@ -27,7 +24,6 @@
 .ts-side[data-collapsed] :is(.ts-nav, .ts-user) { padding-inline: 8px; }
 .ts-side[data-collapsed] :is(.ts-row, .ts-user-btn) { justify-content: center; padding: 0; } .ts-side[data-collapsed] .ts-row { height: 2.5rem; }
 
-/* ── Avatar düğmesi ve menüsü ── */
 .ts-user { position: relative; flex: none; padding: 6px 12px 10px; }
 .ts-helprow { flex: none; padding: 4px 12px; } .ts-side[data-collapsed] .ts-helprow { padding-inline: 8px; }
 .ts-user::before { content: ""; position: absolute; top: 0; inset-inline: 12px; height: 1px; background: linear-gradient(90deg, transparent, var(--ts-line), transparent); }
@@ -50,7 +46,6 @@
 .ts-pop-check { display: inline-grid; flex: none; width: 1rem; height: 1rem; } .ts-pop-chev { display: inline-flex; flex: none; rotate: -90deg; color: var(--ts-muted); } .ts-pop-back .ts-pop-chev { rotate: 90deg; }
 .ts-swatch { display: inline-flex; flex: none; } .ts-swatch i { width: 0.875rem; height: 0.875rem; border-radius: 50%; box-shadow: 0 0 0 1px #fff; } .ts-swatch i + i { margin-inline-start: -0.375rem; }
 
-/* ── İçerik kartı + header ── */
 .ts-inset { position: relative; display: flex; flex-direction: column; flex: 1; min-width: 0; min-height: 0; margin: 8px 8px 8px 0; overflow: hidden; border-radius: 14px; background: var(--ts-page); box-shadow: 0 0 0 1px rgb(0 0 0 / 0.04), 0 1px 3px rgb(0 0 0 / 0.1); }
 .ts-header { position: relative; z-index: 21; display: flex; align-items: center; gap: 12px; flex: none; min-height: 3.5rem; padding: 0 16px; background: #fff; border-bottom: 1px solid var(--ts-line); }
 .ts-iconbtn { display: grid; place-items: center; flex: none; width: 2.25rem; height: 2.25rem; margin-inline-start: -4px; border-radius: var(--c-r); color: var(--ts-muted); } .ts-iconbtn:hover { background: var(--ts-hover); color: var(--ts-fg); } .ts-iconbtn svg { width: 20px; height: 20px; }
@@ -67,16 +62,13 @@
 .ts-search kbd { flex: none; padding: 2px 6px; border-radius: 6px; font-family: inherit; font-size: var(--fs-eyebrow); font-weight: 500; background: #f4f4f5; }
 .ts-found { top: calc(100% + 6px); inset-inline-end: 0; width: 22rem; max-width: calc(100vw - 24px); max-height: min(34rem, 72vh); overflow-y: auto; } .ts-found-note { padding: 0.625rem; font-size: var(--fs-footnote); line-height: var(--lh-footnote); color: var(--ts-muted); } .ts-found-note b { color: var(--ts-fg); }
 
-/* ── Sayfa başlığı ve gövdesi ── */
 .ts-scroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable; }
 .ts-pagehead { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 10px; padding: 26px 28px 0; }
 .ts-pagetitle { flex: 1 1 280px; min-width: 0; } .ts-pagetitle h1 { font-size: var(--fs-page-title); line-height: var(--lh-page-title); font-weight: 600; letter-spacing: -0.02em; } .ts-pagetitle h1 span { padding-bottom: 0.08em; background: var(--tc-text-grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .ts-pagetitle p { margin-top: 3px; font-size: var(--fs-body); line-height: var(--lh-body); color: var(--ts-muted); }
 .ts-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .ts-main { padding: 18px 28px 64px; outline: none; }
-/* Tablo sayfası: tablo ekranın altında biter ve kendi içinde kayar; alttaki yatay çubuk hep görünür. Üstteki bölümler uzayınca tablo en az boyunda kalır, sayfa kayar */
 .ts-page { display: flex; flex-direction: column; min-height: 100%; } .ts-page[data-fill] .ts-main { display: flex; flex-direction: column; flex: 1 0 auto; padding-bottom: 20px; }
-/* Alçak ekranda (dizüstü) üst bölümler sıkışır, yer tabloya kalır */
 @media (min-width: 900px) and (max-height: 820px) { .ts-page[data-fill] .ts-pagehead { padding-top: 16px; } .ts-page[data-fill] .ts-pagetitle p { display: none; } .ts-page[data-fill] .ts-main { padding-top: 12px; padding-bottom: 14px; } .ts-page[data-fill] .ts-main > * + *:not(.sx-layer) { margin-top: 12px; } .ts-page[data-fill] .cd-sum { padding-block: 11px; } .ts-page[data-fill] .st-query { padding-block: 10px; } }
 
 .ts-scrim { position: fixed; inset: 0; z-index: 1500; background: rgb(0 0 0 / 0.45); }

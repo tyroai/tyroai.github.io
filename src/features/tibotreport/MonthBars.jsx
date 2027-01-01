@@ -4,13 +4,8 @@ import { useScrollFade } from "@/hooks/useScrollFade"
 import { monthDate } from "./lib/period"
 import { useReport } from "./ReportContext"
 
-/**
- * Ay ay çubuklar: seçili dönem palet renginde, dönem dışındaki en yüksek ay turuncu, gerisi sakin. `onPick` verilirse her ay düğmedir
- * (o aya geçer); verilmezse yalnız okunur. `label(value)`: çubuğun değeri, balonda ve ekran okuyucuda.
- */
 export function MonthBars({ values, months, label, onPick, title }) {
   const { t, doc, words } = useReport()
-  // Dokunmatikte çubuk parmak genişliğinde, sığmayan aylar kayarak gelir: son aylar açık başlar.
   const track = useRef(null)
   const count = values.length
   useScrollFade(track, "x", 24)
@@ -33,7 +28,6 @@ export function MonthBars({ values, months, label, onPick, title }) {
         const on = m >= months.from && m <= months.to
         const highest = m === peak && (v ?? 0) > 0
         const text = `${words.monthName(doc.base, m, "long")}: ${label(v)}${highest ? ` · ${t("tibotReport.peak")}` : ""}`
-        // Yazı yalnız uçlarda: dönemin sonu ve en yüksek ay (yan yanaysalar çakışmasın, yalnız son).
         const said =
           v != null &&
           !(on && months.part) &&

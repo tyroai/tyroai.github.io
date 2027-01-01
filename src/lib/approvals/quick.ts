@@ -4,11 +4,6 @@ import { canQuickApprove } from "./queue"
 import { dropApprovals } from "./store"
 import type { Approval } from "./types"
 
-/**
- * Sayfanın dışından tek görev onayı (Kadran): Onaylarım'ın işlemiyle aynı yol — kişinin kendi
- * kimliğiyle ERP'ye (`actOn`), başarılıysa görev her yüzeyden düşer. Reddetme gerekçe ister,
- * o yüzden yalnız Onaylarım'da. Hata `LeaveServiceError` olarak yukarı çıkar.
- */
 export async function quickApprove(item: Approval): Promise<string> {
   if (!canQuickApprove(item)) throw new Error("approve-not-allowed")
   const result = await actOn({

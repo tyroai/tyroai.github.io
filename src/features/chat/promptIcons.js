@@ -12,14 +12,6 @@ import StickyNote01Icon from "@hugeicons/core-free-icons/StickyNote01Icon"
 import Task01Icon from "@hugeicons/core-free-icons/Task01Icon"
 import UserGroupIcon from "@hugeicons/core-free-icons/UserGroupIcon"
 
-/**
- * Katalogdaki `iconHint` → çizilecek ikon.
- *
- * Katalog ikon ADI taşımaz, KAVRAM taşır ("mail", "ship", "money"). Sebebi:
- * içerik ile çizim ayrı kalsın ve katalog yazan (insan ya da model) paketin
- * ikon adlarını bilmek zorunda olmasın — yanlış yazılmış tek bir ad derlemeyi
- * kırardı. Tanınmayan kavram ampule düşer.
- */
 const BY_HINT = {
   mail: Mail01Icon,
   calendar: Calendar03Icon,

@@ -22,7 +22,6 @@ const HeaderCatalog = lazy(() => import("./catalog/HeaderCatalog"))
 const UNDO_MS = 8000
 const hasWidget = (e) => Array.from(e.dataTransfer?.types ?? []).includes(WIDGET_DRAG_TYPE)
 
-/** Panodan bir kart sürükleniyor mu: tepsi o sırada bırakma yeri olduğunu gösterir. */
 function useBoardDrag() {
   const [on, setOn] = useState(false)
   useEffect(() => {
@@ -40,12 +39,6 @@ function useBoardDrag() {
   return on
 }
 
-/**
- * Düzenlerken tepsideki ikon: tutup yana sürüklenir; köşedeki "−" çıkarır (iOS gibi). Rozet ikonun
- * KENDİ köşesinde (yalnız 6 px dışarıda) ve ikonlar arası 12 px: eskiden rozet iki ikonun arasına
- * düşüyor, soldakine aitmiş gibi durup sağdakini siliyordu. Rozetin üstüne gelince silinecek ikon
- * kırmızı halkayla işaretlenir (`trayFlash.css`).
- */
 function EditIcon({ id, chip, onOpen, onRemove, onDragEnd }) {
   const { t } = useLocale()
   const flash = useHeaderFlash()
@@ -72,8 +65,6 @@ function EditIcon({ id, chip, onOpen, onRemove, onDragEnd }) {
         title={t("headerWidgets.remove", { name })}
         onClick={onRemove}
         data-remove=""
-        // Hedef 24 px (WCAG 2.5.8), görünen daire 16 px ikonun köşesinde; dokunmatikte payı komşu
-        // ikona taşmayacak kadar.
         className="group/minus absolute -top-1.5 -start-1.5 z-10 grid size-[max(1.5rem,24px)] place-items-center rounded-full focus-visible:outline-none pointer-coarse:after:absolute pointer-coarse:after:-inset-1"
       >
         <span className="grid size-4 place-items-center rounded-full bg-foreground/70 text-background ring-2 ring-background transition-colors group-hover/minus:bg-red-600 group-focus-visible/minus:ring-brand">
@@ -89,11 +80,6 @@ function EditIcon({ id, chip, onOpen, onRemove, onDragEnd }) {
   )
 }
 
-/**
- * Tepsinin "+" düğmesi: paletin degradesinde küçük bir disk (sayfanın "Yeni sohbet"iyle aynı
- * renkler), yanında ad yalnız tepsi boşken ya da kart sürüklenirken. Boyu header'ın öteki ikon
- * düğmeleriyle aynı (dokunmatikte görünmez payla 44 px; header düğmeleri büyümez).
- */
 function AddButton({ label, showLabel = false, title, onClick }) {
   return (
     <button
@@ -116,12 +102,6 @@ function AddButton({ label, showLabel = false, title, onClick }) {
   )
 }
 
-/**
- * Anasayfa ya da Pano düzenlenirken header'daki tepsi: kesik çizgili kap, ikonlarda "−",
- * tutup sürükleyerek sıra, sonda "+" (boşken "Widget ekle"). İkona ya da "+"ya basınca
- * düzenleme paneli (`HeaderManager`) tepsinin altında açılır; telefonda çekmecede. Panodan
- * sürüklenen kart buraya bırakılınca header'a taşınır (`requestToHeader`).
- */
 export function EditTray({ ref, inline, mobile, items, looks, available }) {
   const { t } = useLocale()
   const [open, setOpen] = useState(false)
@@ -138,7 +118,6 @@ export function EditTray({ ref, inline, mobile, items, looks, available }) {
   function openFrom(el, id = null) {
     opener.current = el
     focusId.current = id
-    // Panel zaten açıksa yalnız odak o satıra (açılışın odağı yalnız ilk açılışta).
     if (open && id) document.querySelector(`[data-row="${id}"] [data-handle]`)?.focus()
     setOpen(true)
   }
@@ -240,7 +219,6 @@ export function EditTray({ ref, inline, mobile, items, looks, available }) {
   )
 
   const body = <HeaderManager items={items} looks={looks} available={available} />
-  // Katalog ayrı pencere: panel kapanır, katalog açılır (iç içe pencere yok).
   const catalogButton = (
     <button
       type="button"
@@ -279,7 +257,6 @@ export function EditTray({ ref, inline, mobile, items, looks, available }) {
         sideOffset={8}
         collisionPadding={12}
         aria-label={title}
-        // Tepsideki başka bir ikona basmak paneli kapatmaz: odak o satıra gider.
         onInteractOutside={(e) => {
           if (ref.current?.contains(e.target)) e.preventDefault()
         }}

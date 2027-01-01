@@ -15,14 +15,9 @@ import { LineDetails } from "./LineDetails"
 import { LineFields } from "./LineFields"
 import { CARD_SHADOW, EDGE, TEXT_BTN } from "./lineUi"
 
-/**
- * Kalemin canlı durumu, durum renkleriyle: kırmızı kısa "Tutar ve kategori kaldı" (gönderme
- * denendiyse kalın) ya da yeşil "Hazır".
- */
 function Status({ missing, tried }) {
   const { t, locale } = useLocale()
   if (!missing.length) {
-    // ✓ numaranın rozetinde: burada yalnız söz.
     return (
       <span className="mt-0.5 block text-[0.75rem] font-medium text-success-ink">
         {t("selfService.expense.line.ready")}
@@ -37,23 +32,15 @@ function Status({ missing, tried }) {
     <span
       className={cn(
         "mt-0.5 line-clamp-2 text-[0.75rem] leading-4 text-danger-ink",
-        // Telefonda denemeden önce gri bilgi: kırmızı yalnız "Gözden geçir"den sonra.
         tried ? "font-semibold" : "pointer-coarse:text-muted-foreground",
       )}
     >
-      {/* "Tutar ve kategori kaldı": alan adları sözlükte cümle içi küçük harfle. */}
+      { }
       {capFirst(t("selfService.expense.line.missing", { fields }), locale)}
     </span>
   )
 }
 
-/**
- * Açık kalemin kartı: başlık (numara — tamamsa yeşil ✓, "Kalem n", canlı durum; Kopyala · Sil;
- * olası mükerrerde numaranın köşesinde sarı nokta, metni kategorinin altında), ana alanlar (gruplu liste) ve
- * "Ayrıntı". Başlığa basmak kalemi kapatır. Fiş kalemde değil: masrafın başlığına
- * eklenir. `errors`: gönderme denemesinden sonraki hatalar; `onRemove` tek kalemde yok;
- * `canCopy`: 20 kalem sınırı dolmadı.
- */
 export function LineCard({ form, row, n, base, errors, canCopy, onCopy, onRemove, onCollapse }) {
   const { t, locale } = useLocale()
   const warns = warningTexts(t, locale, useLineWarning(row), row.values)
@@ -61,8 +48,6 @@ export function LineCard({ form, row, n, base, errors, canCopy, onCopy, onRemove
   const live = useMemo(() => formErrors("expense", row.values), [row.values])
   const missing = missingFields(live)
   const tried = Boolean(errors && Object.keys(errors).length)
-  // Ayrıntıda hata varsa açık durur; kişi orada bir şey değiştirince açık kalır (hata gidince
-  // kapanıp yazdığı alanı elinden almasın).
   const pinned = rows.details.has(row.id)
   const detailBad = LINE_DETAILS.some((name) => errors?.[name])
   const open = pinned || detailBad
@@ -83,8 +68,8 @@ export function LineCard({ form, row, n, base, errors, canCopy, onCopy, onRemove
         CARD_SHADOW,
       )}
     >
-      {/* Uzun dilde (Kopyala · Sil uzun) başlık dar kalırsa iki düğme birlikte alt satıra iner:
-          durum sözü kesilmesin. */}
+      {
+}
       <header className="flex flex-wrap items-center justify-end gap-x-1 py-2 pe-2 ps-2 shortest:py-1">
         <button
           type="button"

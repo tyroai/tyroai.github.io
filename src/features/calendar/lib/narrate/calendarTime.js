@@ -1,16 +1,5 @@
 import { mask } from "@/lib/narrate/text"
 
-/**
- * Takvim Anlat'ının saat ve süre okuyucusu (saf; katlanmış yazı, `text.fold`). Tarihten ÖNCE koşar:
- * "14.30" gün.ay, "14-15 arası" ay içi aralık okunmasın. Okunanlar: "14:00" · "14.30" · "saat 3'te" ·
- * "3'te" · "saat üçte" · "sabah 9" · "öğleden sonra 2" · "öğlen"; aralık "14-15 arası" · "10:00-11:30" ·
- * "14'ten 15'e"; süre "1 saat" · "30 dk" · "yarım saat" · "bir buçuk saat". Mesai varsayımı: yalın
- * saat 1–7 öğleden sonradır ("saat 3" 15:00), dakikalı saatte 1–6.
- * "17:00'e kadar", "saat 5'e kadar" son saattir, başlangıç değil (`until`; saat sayılmaz).
- * Dönen `{ from, to, minutes, soft, until, spans, rest }`: dakikalar günün dakikası; `soft` yalnız gün
- * dilimi söylenmiş ("sabah", "akşam": saat tahmini, kesin saat değil); `rest` okunanlar boşlukla
- * kapatılmış yazı (uzunluk aynı).
- */
 
 const WORD_HOUR = {
   bir: 1,
@@ -37,16 +26,12 @@ const WORD_HOUR = {
   "yirmi iki": 22,
   "yirmi uc": 23,
 }
-// Uzun ad önce ("on beş", "on"dan önce denensin).
 const WORDS = Object.keys(WORD_HOUR)
   .sort((a, b) => b.length - a.length)
   .join("|")
-// Saatin ekleri: "3'te", "10'da", "3 te" (boşluklu), "9'a", "ona", "14'ten".
 const SFX = "(?: ?(?:te|ta|de|da)|ye|ya|e|a|ten|tan|den|dan)?"
-// Rakam dizisinin içinden ya da tarihin ucundan okunmasın ("3.11.2026", "1.500").
 const NOT_DIGITS = "(?<![\\d.:])"
 const NOT_MORE = "(?![\\d:.]\\d)"
-// Gün dilimleri: `soft` tek başına söylenince saat tahmini, `shift` "sabah 9" gibi sayıyla gelince dönüşüm.
 const PART = {
   "ogleden sonra": { soft: 14 * 60, shift: (h) => (h < 12 ? h + 12 : h) },
   "ogleden once": { soft: 10 * 60, shift: (h) => h },
@@ -58,14 +43,11 @@ const PART = {
 const PARTS = "ogleden sonra|ogleden once|oglen|ogle|sabah|aksam"
 
 const num = Number
-/** Yalın saat (mesai varsayımı): 1–7 → 13–19. */
 const office = (h) => (h >= 1 && h <= 7 ? h + 12 : h)
-/** Dakikalı saat: 1–6 → öğleden sonra ("2:30"), 7:30 sabah kalır. */
 const clockHour = (h) => (h >= 1 && h <= 6 ? h + 12 : h)
 const valid = (h, m = 0) => h >= 0 && h <= 23 && m >= 0 && m <= 59
 const half = (text) => (/bucuk/.test(text) ? 30 : 0)
 
-/** İki yalın saatten aralık; yalnız mesai içindeyse (≤ 19): "20-24 arası" gün aralığıdır. */
 function hoursRange(h1, h2) {
   if (h1 > 23 || h2 > 24) return null
   const a = office(h1)
@@ -74,13 +56,11 @@ function hoursRange(h1, h2) {
   return a < b && b <= 19 ? { from: a * 60, to: b * 60 } : null
 }
 
-/** Noktalı çift ("3.11", "14.05") tarihe benziyorsa saat sayılmaz; "saat" öneki ya da ":" saat yapar. */
 const looksDate = (sep, minute, saat) => sep === "." && !saat && minute >= 1 && minute <= 12
 
 const re = (source) => new RegExp(source, "g")
 const at = (minute) => ({ from: minute })
 
-// Aralıklar: "14:00-15:30", "14-15 arası", "saat 14-15", "14'ten 15'e (kadar)".
 const RANGES = [
   [
     re(
@@ -108,7 +88,6 @@ const RANGES = [
   ],
 ]
 
-// Tek saat; gün dilimi + sayı ("sabah 9") dakikalı yalın saatten önce: "sabah" konuda kalmasın.
 const SINGLES = [
   [
     re(`\\b(?:bu )?(${PARTS}) (?:saat )?(\\d{1,2})(?:([:.])(\\d{2}))?${NOT_MORE}${SFX}\\b`),
@@ -142,8 +121,6 @@ const SINGLES = [
   ],
 ]
 
-// Yalnız gün dilimi ("yarın sabah", "bu akşam", "öğlen"): saat tahmini, kesin saat sayılmaz. Ardından
-// öğün ya da vardiya adı geliyorsa ("öğle yemeği", "sabah vardiyası") kelime adın parçasıdır, konuda kalır.
 const NAMED = /^ (?:yemek|yemeg|kahvalti|cay|kahve|mesai|vardiya)/
 const SOFT = [
   re(`\\b(?:bu )?(${PARTS})(?:ki|leyin|dan|den)?\\b`),
@@ -154,7 +131,6 @@ const SOFT = [
   }),
 ]
 
-// Süre: "yarım saat", "1 saat", "30 dk", "bir buçuk saat" ("3 saat sonra" süre değil).
 const DURATIONS = [
   [re("\\b(yarim|ceyrek) saat\\w*"), (m) => ({ minutes: m[1] === "yarim" ? 30 : 15 })],
   [
@@ -172,8 +148,6 @@ const DURATIONS = [
 export function readTime(folded) {
   let s = folded
   const out = { from: null, to: null, minutes: null, soft: false, until: false, spans: [] }
-  // Tablodaki ilk geçerli eşleşmeyi okur ve boşlukla kapatır (`keep`: yazıda bırakılır). `deadline`:
-  // "…'e kadar" ile biten tek saat başlangıç değil son saattir.
   const first = (table, deadline = false) => {
     for (const [pattern, read] of table) {
       for (const m of s.matchAll(pattern)) {

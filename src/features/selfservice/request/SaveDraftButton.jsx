@@ -5,11 +5,6 @@ import { useLocale } from "@/hooks/useLocale"
 import { cn } from "@/lib/utils"
 import "./saveDraft.css"
 
-/**
- * "Kaydet" (talep ERP'de taslak kalır), "Onaya gönder"in yanında. Gri ikincil düğme Vazgeç'le
- * karışıyordu: paletin yumuşak tonunda kapsül + disket simgesi, ana eylemin dolu rengiyle
- * yarışmadan ondan sonra ikinci sırada okunur. Kayıt sürerken simge döner.
- */
 export function SaveDraftButton({ onClick, disabled, saving, mobile }) {
   const { t } = useLocale()
   return (

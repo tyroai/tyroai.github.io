@@ -4,7 +4,6 @@ import { monthOf } from "./period"
 import type { Pick as Picked } from "./insights"
 import { groupBy, OLD_DAYS, RANKABLE, statOf } from "./stats"
 
-/** Memnuniyet bu kadar oy olmadan yazılmaz: iki oyun ikisi olumlu diye "%100" yanıltır. */
 const ENOUGH_VOTES = 10
 
 export interface CompareRow {
@@ -18,7 +17,6 @@ export interface CompareRow {
 }
 export type CompareKey = Exclude<keyof CompareRow, "id" | "before">
 
-/** Karşılaştırma tablosu: her kalem için adet ve dört ölçü. Az talepli kalemde oran yazılmaz. */
 export function compareOf(
   doc: ReportDoc,
   rows: number[],
@@ -45,7 +43,6 @@ export function compareOf(
   return out.sort((a, b) => b.count - a.count || a.id - b.id)
 }
 
-/** Sıralama: önce dikkat isteyen (çok talep, uzun süre, düşük memnuniyet); değeri olmayan sonda. */
 export function sortCompare(rows: CompareRow[], key: CompareKey, flip = false): CompareRow[] {
   const up = (key === "happy" ? 1 : -1) * (flip ? -1 : 1)
   return [...rows].sort((a, b) => {
@@ -61,7 +58,6 @@ export interface HeatRow {
   values: number[]
 }
 
-/** Kalem × ay: son `months` ayın adetleri, en çok talebi olan `limit` kalem. */
 export function heatOf(
   doc: ReportDoc,
   rows: number[],
@@ -80,7 +76,6 @@ export function heatOf(
   return ids.map((id) => ({ id, values: table.get(id) as number[] }))
 }
 
-/** Kapananlar süre dilimlerine göre. */
 export function speedOf(doc: ReportDoc, rows: number[]): number[] {
   const out = SPEED_KEYS.map(() => 0)
   for (const i of rows) {
@@ -90,21 +85,18 @@ export function speedOf(doc: ReportDoc, rows: number[]): number[] {
   return out
 }
 
-/** Haftanın günlerine göre adet, pazartesiden. */
 export function weekdaysOf(doc: ReportDoc, rows: number[]): number[] {
   const out = new Array<number>(7).fill(0)
   for (const i of rows) out[bucketOf.weekday(doc, i)]++
   return out
 }
 
-/** En uzun süredir açık duranlar, eskiden yeniye. */
 export const oldestOpen = (doc: ReportDoc, rows: number[], limit: number): number[] =>
   rows
     .filter((i) => doc.cols.flags[i] & FLAG.open)
     .sort((a, b) => doc.cols.day[a] - doc.cols.day[b])
     .slice(0, limit)
 
-/** Her ERP hata türü: dönemde kaç, önce kaç ve ay ay seyri. Hiç görülmeyen tür yazılmaz. */
 export function errorsOf(
   doc: ReportDoc,
   all: number[],
@@ -131,7 +123,6 @@ export interface OpenRow {
   open: number
   old: number
 }
-/** Şu an açık işler bir sütuna göre: önce eskisi çok olan. */
 export function openBy(doc: ReportDoc, all: number[], column: Column): OpenRow[] {
   const open = all.filter((i) => doc.cols.flags[i] & FLAG.open)
   const isOld = (i: number) => doc.today - doc.cols.day[i] > OLD_DAYS
@@ -140,7 +131,6 @@ export function openBy(doc: ReportDoc, all: number[], column: Column): OpenRow[]
     .sort((a, b) => b.old - a.old || b.open - a.open)
 }
 
-/** Müdürlerin izlediği eğitim ekibi: dönemde, önce ve ay ay. */
 export function crewOf(doc: ReportDoc, all: number[], rows: number[], previous: number[] | null) {
   const crew = new Set(doc.crew)
   const mine = (list: number[]) => list.filter((i) => crew.has(doc.cols.person[i]))
@@ -151,7 +141,6 @@ export function crewOf(doc: ReportDoc, all: number[], rows: number[], previous: 
 
 const FAR = 1.5
 const HAPPY_GAP = 0.02
-/** Hücrenin rengi: genelden belirgin kötü (1,5 kat) ya da iyi. Memnuniyette iki puan fark. */
 export function toneOf(
   key: CompareKey,
   value: number | null,
@@ -165,11 +154,9 @@ export function toneOf(
   return value >= base * FAR ? "watch" : value <= base / FAR ? "good" : undefined
 }
 
-/** Takip edilen başlıkta az olan iyidir. */
 export const trendTone = ({ count, before }: { count: number; before: number | null }) =>
   before == null || count === before ? "calm" : count < before ? "good" : "watch"
 
-/** Eğitim alan ekibin talepleri, tek küme olarak. */
 export const crewPick = (doc: ReportDoc, t: (key: string) => string): Picked => ({
   kind: "set",
   id: "crew",

@@ -1,5 +1,3 @@
-// Bir ayın bileti: ay, talep sayısı ve koparma çizgisinin altında barkod. Barkodun çizgileri o ayın
-// konularının payı ve rengi. Gölge pahalı olduğundan bilet bir kez çizilir, sahne resmini kullanır.
 import { barsOf } from "../lib/pace"
 
 export const W = 136
@@ -12,7 +10,6 @@ const PAPER = "rgb(251 250 247)"
 const INK = "rgb(23 18 31)"
 const SOFT = "rgb(104 98 112)"
 
-/** Konu renkleri CSS'ten (`colors.css`), sırası `TOPIC_KEYS`. */
 export function topicColors(root) {
   const dot = document.createElement("i")
   dot.style.cssText = "position:absolute;visibility:hidden;background:var(--trp-hue)"
@@ -25,7 +22,6 @@ export function topicColors(root) {
   return out
 }
 
-/** Bilet biçimi, merkezi (0,0): koparma çizgisinin iki ucunda yarım daire çentik. */
 export function outline(g) {
   const [x, y] = [-W / 2, -H / 2]
   const tear = y + H * TEAR
@@ -40,7 +36,6 @@ export function outline(g) {
   g.closePath()
 }
 
-/** `face`: `{ month, year, count, unit }`. Döner: ortasından çizilecek resim. */
 export function printTicket({ topics, count }, face, { colors, font, scale }) {
   const pic = document.createElement("canvas")
   pic.width = Math.ceil((W + SHADE * 2) * scale)
@@ -62,7 +57,6 @@ export function printTicket({ topics, count }, face, { colors, font, scale }) {
     g.textAlign = align
     g.fillText(text, x, y)
   }
-  // Yelpazede biletin yalnız sol kenarı görünür: ay solda, sayı sağda durur ki yarım okunmasın.
   write(face.month, left, top + 27, 15, 600, INK)
   write(face.year, left, top + 43, 11, 500, SOFT)
   write(face.count, right, top + 97, 29, 700, INK, "right")

@@ -1,9 +1,3 @@
-/**
- * TÜRKİYE NOKTA HARİTASI — iş avansı akışının kubbesi için. Sınır elle sadeleştirilmiş iki çokgen
- * (Anadolu, Trakya; boylam, enlem): stilize nokta deseni için yeterli, kartografik değil. Noktalar
- * çokgenin içine düşen ızgara düğümleri (satırlar yarım adım kaydırılmış). Şehirler ERP'nin lokasyon
- * kodlarıyla (`lib/advanceLocations`): koordinatlar il/ilçe merkezleri.
- */
 type LonLat = readonly [number, number]
 
 const ANATOLIA: LonLat[] = [
@@ -125,7 +119,6 @@ const THRACE: LonLat[] = [
   [28.6, 40.97],
 ]
 
-/** ERP lokasyon kodu → [boylam, enlem]. "DİĞER"in yeri yok. */
 export const CITY_COORDS: Record<string, LonLat> = {
   ADANA: [35.32, 37.0],
   ANKARA: [32.86, 39.93],
@@ -140,15 +133,12 @@ export const CITY_COORDS: Record<string, LonLat> = {
   TRABZON: [39.72, 41.0],
 }
 
-// Düz izdüşüm: boylam 39° enleminin kosinüsüyle daralır (Türkiye'nin ortası).
 const LON0 = 25.6
 const LAT0 = 42.4
 const KX = Math.cos((39 * Math.PI) / 180)
-/** Haritanın birim ölçüsü (izdüşümden sonra): genişlik × yükseklik. */
 export const MAP_W = (45 - LON0) * KX
 export const MAP_H = LAT0 - 35.7
 
-/** [boylam, enlem] → harita birimi (sol üst köşe 0,0; y aşağı). */
 export function project([lon, lat]: LonLat): [number, number] {
   return [(lon - LON0) * KX, LAT0 - lat]
 }
@@ -163,13 +153,11 @@ function inside(poly: LonLat[], lon: number, lat: number): boolean {
   return hit
 }
 
-/** Nokta Türkiye'nin (sadeleştirilmiş) sınırı içinde mi. */
 export const inTurkey = (lon: number, lat: number): boolean =>
   inside(ANATOLIA, lon, lat) || inside(THRACE, lon, lat)
 
 let cached: [number, number][] | null = null
 
-/** Kara noktaları (harita biriminde), bir kez hesaplanır. `step`: enlem adımı (derece). */
 export function landDots(step = 0.27): [number, number][] {
   if (cached && step === 0.27) return cached
   const out: [number, number][] = []
@@ -185,24 +173,20 @@ export function landDots(step = 0.27): [number, number][] {
   return out
 }
 
-/** Noktaları tek SVG yoluna çevirir (yuvarlak uçlu sıfır boylu çizgiler): tek öğe, ucuz çizim. */
 export function dotsPath(dots: [number, number][], scale: number): string {
   let d = ""
   for (const [x, y] of dots) d += `M${(x * scale).toFixed(1)} ${(y * scale).toFixed(1)}h0`
   return d
 }
 
-/** Koordinat yazısı: "41.01° K · 28.98° D". */
 export function coordText(code: string, north: string, east: string): string {
   const c = CITY_COORDS[code]
   return c ? `${c[1].toFixed(2)}° ${north} · ${c[0].toFixed(2)}° ${east}` : ""
 }
 
-/** Türkiye'nin kabaca kutusu içinde mi (kişinin konumu rota başlangıcı olabilir mi). */
 export const nearTurkey = (lon: number, lat: number): boolean =>
   lon >= 25.6 && lon <= 45 && lat >= 35.7 && lat <= 42.3
 
-/** İki nokta arası kuş uçuşu mesafe (km, haversine). */
 export function distanceKm(a: LonLat, b: LonLat): number {
   const rad = Math.PI / 180
   const dLat = (b[1] - a[1]) * rad

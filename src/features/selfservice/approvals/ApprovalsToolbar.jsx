@@ -18,11 +18,6 @@ import { CHIP, CHIP_OFF, CHIP_ON, GHOST, ICON } from "../chips"
 import { KIND_TONE } from "./kindLook"
 import { countByKind } from "@/lib/approvals/model"
 
-/**
- * Onaylarım'ın araç çubuğu — Self Servis kayıt sekmelerinin düzeni: SOLDA tür çipleri
- * (Tümü · İzin · Masraf · İş avansı · Rol talebi, sayılarıyla; noktada türün tonu), SAĞDA Yenile,
- * sıralama ve arama. Telefonda çipler kayan şerit.
- */
 export function ApprovalsToolbar({
   items,
   returned = 0,
@@ -98,7 +93,6 @@ export function ApprovalsToolbar({
   )
 }
 
-/** Sıralama: en eski önce (bekleyeni öne alır, varsayılan) · en yeni önce. */
 function SortMenu({ order, onOrder }) {
   const { t } = useLocale()
   const label = t("approvals.sort.label")

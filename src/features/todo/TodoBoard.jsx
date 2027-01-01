@@ -19,31 +19,10 @@ import { TodoMobileBar } from "./TodoMobileBar"
 import { CountText } from "./CountText"
 import { useTaskSelection } from "./useTaskSelection"
 
-/**
- * ═══════════════════════════════════════════════════════════════════════
- *  To-Do'nun LİSTE bölümü — görünümler · listeler · ekleme · gruplar
- * ═══════════════════════════════════════════════════════════════════════
- *
- * Microsoft To Do'nun kendi iskeleti: solda akıllı görünümler (Bugün ·
- * Önemli · Planlanan · Tümü · Tamamlanan) ve kişinin listeleri, sağda seçili
- * görünümün grupları. "Günüm" (My Day) YOK — Graph o görünümü vermiyor;
- * "Bugün" teslim tarihiyle tanımlı ve Akışım'ın "Bugünün odağı"nın aynısı
- * (`lib/todoInsights.js` › `isFocus`).
- *
- * ⚠️ **DÜZEN KAPSAYICIYLA** (`@container/board`): sohbet rıhtımı açılınca
- * sayfa daralıyor ama görüntü alanı aynı kalıyor (Keşfet'in dersi). Dar
- * kapsayıcıda ray yatay bir çip şeridine iniyor — görünümler aynı anda iki
- * yerde çizilmiyor.
- *
- * ⚠️ **İŞARETLENEN SATIR BİR AN YERİNDE KALIR** (`keepOpen`, 1,1 sn): To
- * Do'nun kendi davranışı. Anında yok olan satır "yanlışlıkla mı bastım?"
- * dedirtiyordu; üstü çizili hâli görünüp sonra tamamlananlara kayıyor.
- */
 
 const KEEP_MS = 1100
 const OPTS_GROUP_DAY = { weekday: "long", day: "numeric", month: "long" }
 
-/* ─── Gruplar ─────────────────────────────────────────────────────────── */
 
 function GroupHead({ group, count, collapsed, onToggle }) {
   const { t, locale } = useLocale()
@@ -94,7 +73,6 @@ function GroupHead({ group, count, collapsed, onToggle }) {
   )
 }
 
-/* ─── Bölüm ───────────────────────────────────────────────────────────── */
 
 export function TodoBoard({
   board,
@@ -223,7 +201,6 @@ export function TodoBoard({
 
         <div className="min-w-0">
           {compact ? (
-            // Telefon: şerit + tek araç satırı (yatay telefonda yan yana), ekleme yüzen düğmede.
             <div className="todo-mhead">
               {lead}
               <TodoMobileBar
@@ -273,7 +250,7 @@ export function TodoBoard({
                   </p>
                 )}
               </div>
-              {/* Dar panoda Yenile başlığın yanında: arama satırda yer bulsun ("Gör…" diye kesilmesin). */}
+              { }
               <span className="flex shrink-0 items-center gap-2 @[40rem]/board:hidden">
                 {tools}
               </span>
@@ -297,9 +274,8 @@ export function TodoBoard({
           )}
           {canAdd && !compact && (
             <div className="mt-5">
-              {/* Anahtar görünüm: görünüm değişince varsayılanlar (bugünün
-                  tarihi, yıldız, liste) o görünümünkine döner — efekt içinde
-                  `setState` yerine yeniden kurulum (deponun lint kuralı). */}
+              {
+}
               <TodoAddBar
                 key={view}
                 board={board}

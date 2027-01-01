@@ -7,11 +7,6 @@ import { cn } from "@/lib/utils"
 import { prefetchSection } from "./adminLoaders"
 import { GROUP_LABEL } from "./rows"
 
-/**
- * Masaüstü bölüm menüsü (GitHub/Linear ayarları gibi solda dikey). Seçili görünüş kenar
- * çubuğunun seçili satırı: zemin + marka mürekkebi + ince çizgi — uygulamada tek "seçili" dili.
- * Bağlantılar `replace` (bölüm değiştirmek gezinme değil); oklar odağı satırlar arasında taşır.
- */
 export function SectionNav({ sections, current, hrefFor }) {
   const { t, locale } = useLocale()
   const refs = useRef([])

@@ -6,14 +6,10 @@ export const actionButton = cva(
   {
     variants: {
       tone: {
-        // Marka dolgusu — sayfanın tek ana eylemi.
         prominent:
           "action-button--prominent bg-brand-fill-deep font-semibold text-brand-on-brand shadow-sm",
-        // Gri kapsül (macOS "bordered") — ikincil eylemler.
         soft: "bg-muted text-foreground hover:bg-accent",
-        // İnce çerçeve — kartın üstünde ya da renkli zeminde ikincil eylem.
         outline: "border border-border bg-card text-foreground hover:bg-accent/60",
-        // Zeminsiz — üçüncül, ikon düğmeleri.
         plain: "text-muted-foreground hover:bg-accent/60 hover:text-foreground",
       },
       size: {
@@ -31,5 +27,4 @@ export const actionButton = cva(
   },
 )
 
-/** Aynı görünüm bağlantıya (`<a>`) da: dış adresi açan eylem (ör. "OneNote'ta aç"). */
 export const actionButtonClass = (opts) => cn(actionButton(opts), opts?.className)

@@ -1,9 +1,3 @@
-/**
- * Form postasının alıcıları yalnız şirket çalışanları: yazışma geçmişinden (`useRecentPeople`)
- * gelen dış adresler, bültenler ve ortak kutular öneride çıkmaz. Ölçüt şirket rehberi
- * (`lib/companyDirectory`: açık hesap, üye, konuk değil); rehber henüz yoksa ya da okunamadıysa
- * kişinin kendi alan adı (yedek).
- */
 
 export type Recipient = { name: string; address: string; upn?: string }
 
@@ -14,7 +8,6 @@ const low = (v: unknown) =>
 
 export const domainOf = (address: unknown) => low(address).split("@")[1] ?? ""
 
-/** Rehberdeki her kişinin posta ve giriş adresi (küçük harf); rehber yoksa `null`. */
 export function employeeKeys(
   people: ReadonlyArray<{ address?: string; upn?: string }> | null | undefined,
 ): Set<string> | null {
@@ -27,7 +20,6 @@ export function employeeKeys(
   return keys
 }
 
-/** Kişi çalışan mı: rehber varsa rehberde, yoksa alan adı şirketin. */
 export function isEmployee(
   p: { address?: string; upn?: string },
   keys: Set<string> | null,

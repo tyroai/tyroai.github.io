@@ -11,7 +11,6 @@ import { useExpenseSummary } from "./useExpenseSummary"
 import { useScrollRoom } from "./useSummaryLayout"
 import { warningCount } from "./warnCount"
 
-// Sıkı özetin ayrıntı hücreleri: telefonda alt alta, şeritte iki, geniş şeritte dört sütun.
 const DETAIL = [
   "",
   "border-t @[36rem]/summary:border-s @[36rem]/summary:border-t-0",
@@ -19,19 +18,6 @@ const DETAIL = [
   "border-t @[36rem]/summary:border-s @[60rem]/summary:border-t-0",
 ]
 
-/**
- * MASRAF ÖZETİ (masaüstü ve tablet; telefonda yok: toplam alt şeritte, uyarılar Gözden geçir'de) — izin
- * formunun etki kartının masraftaki karşılığı; canlı ve yalnız formdan hesaplanır
- * (`useExpenseSummary` › `features/selfservice/lib/expenseInsights`): toplam (para birimine göre), kalem ve fiş sayısı,
- * tarih aralığı; "Eksikler" (alana götüren düğmeler); ileri tarihli, aynı görünen ve ERP'de eşi
- * olabilecek kalemler (kişinin masraf kayıtlarıyla, `useExpenseHistory`: düzenlenen masraf hariç); masrafın fişleri (kalemin
- * değil: ERP'de başlığa eklenir); kategori dağılımı ve yönetici (`SummaryParts`; "Ne olacak?"
- * panelde değil: formun alt şeridindeki bilgi düğmesinde).
- * `side`: kalemlerin yanında 18rem kart — hepsi alt alta, yapışık, uzunsa kendi içinde kayar.
- * Değilse kalemlerin üstünde sıkı özet: toplam ve durum satırı, ayrıntısı açılır (kalemlere yer
- * kalsın); şeritte yan yana, dar kapta alt alta. `onBehalf`: başkası adına — kişinin kendi
- * yöneticisi o masrafın onayıyla ilgisiz, gösterilmez.
- */
 export function SummaryPanel({ form, side, idBase, onBehalf, className }) {
   const { t } = useLocale()
   const ref = useRef(null)

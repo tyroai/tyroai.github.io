@@ -14,18 +14,11 @@ import { CHIP } from "./advanceUi"
 const ROW =
   "flex min-h-12 w-full items-center gap-3 rounded-xl px-2.5 py-1.5 text-start text-[0.875rem] font-medium tabular-nums transition hover:bg-foreground/[0.05] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
 
-/**
- * Telefonda avans formunun üst satırı (adımın yanı): "Önceki avansların ⌄" hapı. Basınca altında
- * liste — takvimden yolculuk (varsa) ve önceki avanslar (`past`: amaç · yer · tutar); biri seçilince
- * alanlar dolar ve hapın yerinde "n alan dolduruldu · Geri al" durur. Önceki avans yoksa hap
- * "Öneriler" (yalnız takvim). Girdiler `Suggestions` ile aynı (`useAdvanceDesk`).
- */
 export function PastAdvances({ trip, past, onTrip, onPast, filled, onUndo }) {
   const { t, locale } = useLocale()
   const [open, setOpen] = useState(false)
   if (filled > 0) return <FilledNote filled={filled} onUndo={onUndo} />
   if (!trip && !past.length) return null
-  // Önce kapanır, sonra uygular: hap "n alan dolduruldu"ya dönüşürken açık liste askıda kalmasın.
   const pick = (run) => {
     setOpen(false)
     run()
@@ -74,7 +67,7 @@ export function PastAdvances({ trip, past, onTrip, onPast, filled, onUndo }) {
             <span className="min-w-0 flex-1 truncate">{p.text}</span>
           </button>
         ))}
-        {/* Dokunmatikte balon yok: "tarih dışında" bilgisi listenin altında. */}
+        { }
         {past.length > 0 && (
           <p className="px-2.5 pb-1 pt-2 text-[0.75rem] font-normal leading-snug text-muted-foreground">
             {t("selfService.advance.reuseTip")}

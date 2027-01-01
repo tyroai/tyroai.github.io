@@ -1,11 +1,6 @@
-/**
- * Düzenleyicinin DOM yardımcıları: imlecin yazı içindeki yeri (biçim değişince öğe yeniden
- * çizilir, imleç aynı yere döner) ve "Not ekle" alanında imlecin bulunduğu blok.
- */
 
 const BLOCK = "p,div,h1,h2,h3,h4,h5,h6,li"
 
-/** Seçimin sonunun `el` içindeki yazı uzaklığı; seçim dışarıdaysa `null`. */
 export function caretOffset(el: Element): number | null {
   const sel = window.getSelection()
   if (!sel?.rangeCount) return null
@@ -17,7 +12,6 @@ export function caretOffset(el: Element): number | null {
   return pre.toString().length
 }
 
-/** İmleci `el` içinde yazı uzaklığına koyar (yoksa sona). */
 export function placeCaret(el: Element, offset: number | null): void {
   const sel = window.getSelection()
   if (!sel) return
@@ -43,7 +37,6 @@ export function placeCaret(el: Element, offset: number | null): void {
   sel.addRange(range)
 }
 
-/** "Not ekle" alanında imlecin bulunduğu blok (alanın kendisi değil); yoksa `null`. */
 export function blockAt(area: Element): Element | null {
   const node = window.getSelection()?.anchorNode
   if (!node || !area.contains(node)) return null
@@ -52,7 +45,6 @@ export function blockAt(area: Element): Element | null {
   return block && block !== area && area.contains(block) ? block : null
 }
 
-/** Satır başında yazılan kısayol: `- ` / `* ` madde, `1. ` numaralı, `[] ` yapılacak. */
 export function shortcutAt(area: Element): "ul" | "ol" | "todo" | null {
   const block = blockAt(area) ?? area
   if (block.closest("li")) return null
@@ -64,7 +56,6 @@ export function shortcutAt(area: Element): "ul" | "ol" | "todo" | null {
   return null
 }
 
-/** Kısayolun yazısını siler (imleç boş satırda kalır). */
 export function clearShortcut(area: Element): void {
   const block = blockAt(area) ?? area
   const range = document.createRange()

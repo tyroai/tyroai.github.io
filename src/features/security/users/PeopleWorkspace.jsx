@@ -17,11 +17,8 @@ import { PhoneFilterSheet } from "./PhoneFilterSheet"
 import { SelectionBar } from "./SelectionBar"
 import { usePeopleList } from "./usePeopleList"
 
-// Bu pencere genişliğinden itibaren ayrıntı kabuğun kenar panelinde (sohbet gibi); altında sağdan
-// açılan pencere. Pencereye bakılır, listeye değil: panel açılınca liste daralır, kip dönmemeli.
 const DOCK_QUERY = "(min-width: 1180px)"
 
-/** Kabın genişliği (boyamadan önce ölçülür: düzen bir kare bile yanlış çizilmez). */
 function useWidth(ref) {
   const [width, setWidth] = useState(0)
   useLayoutEffect(() => {
@@ -36,12 +33,6 @@ function useWidth(ref) {
   return width
 }
 
-/**
- * KİŞİLER — yöneticinin çalışma alanı. Masaüstünde usta–ayrıntı (liste + sağda kişinin bölmesi),
- * seçim ve toplu işlem (seçim çubuğu → `BulkDialog`); telefonda tek sütun liste, filtre ve ayrıntı
- * çekmecede, "Seç" ile seçim modu, "Kişi ekle" yüzen düğmede. Veri ve eylemler `ctx`ten
- * (`useAuthorizationsAdmin`), liste durumu URL'den (`view`).
- */
 export function PeopleWorkspace({ ctx, view, phone, onAdd, scrollRef }) {
   const { t, authorizations, catalog, known, setDraft, setUpnDraft } = ctx
   const boxRef = useRef(null)
@@ -85,11 +76,8 @@ export function PeopleWorkspace({ ctx, view, phone, onAdd, scrollRef }) {
     setOpenId(null)
     setDraft({ id: null, apps: [] })
     setUpnDraft({ id: null, text: "" })
-    // Odak açan satıra döner (klavyeyle gezinme kopmasın).
     requestAnimationFrame(() => document.querySelector(`[data-person-row="${id}"]`)?.focus())
   }, [openId, setDraft, setUpnDraft])
-  // Kaydedilmemiş taslak sessizce atılmaz (M365/Entra): başka kişiye geçerken ya da kapatırken
-  // sorulur — telefonda Geri ile kapatırken de (`false`: çekmecenin geri adımı yeniden eklenir).
   const dirty = useMemo(() => (open ? draftState(ctx, open).dirty : false), [ctx, open])
   const [pendingNav, setPendingNav] = useState(null)
   const openRow = useCallback(
@@ -105,18 +93,15 @@ export function PeopleWorkspace({ ctx, view, phone, onAdd, scrollRef }) {
     setPendingNav({ to: null })
     return false
   }, [dirty, closeNow])
-  // Telefonda Seç kipi Geri ile kapanır (seçim temizlenir), sayfadan çıkılmaz.
   useBackToClose(phone && selecting, () => {
     setSelecting(false)
     list.clear()
   })
 
-  // Bölme açıkken Esc kapatır — açık bir kutu/açılır yoksa (onlar kendi Esc'ini kullanır).
   useEffect(() => {
     if (mode !== "dock" || !openId) return undefined
     const onKey = (e) => {
       if (e.key !== "Escape" || e.defaultPrevented) return
-      // Arama kutusunda Esc metni temizler; bölmeyi de kapatmasın.
       if (e.target instanceof Element && e.target.closest("input, textarea")) return
       if (document.querySelector("[role=dialog], [data-radix-popper-content-wrapper]")) return
       e.stopPropagation()
@@ -133,7 +118,7 @@ export function PeopleWorkspace({ ctx, view, phone, onAdd, scrollRef }) {
     <Gate ctx={ctx}>
       <div ref={boxRef} className="min-w-0">
         <div className="grid min-w-0 items-start gap-5">
-          {/* Telefonda yüzen düğme ve seçim çubuğu son satırı örtmesin. */}
+          { }
           <section className={cn("min-w-0", phone && "pb-20")}>
             <PeopleToolbar
               view={view}
@@ -159,7 +144,6 @@ export function PeopleWorkspace({ ctx, view, phone, onAdd, scrollRef }) {
                 list={list}
                 query={view.q}
                 openId={openId}
-                // Telefonda seçim modunda satıra dokunmak seçer (iOS Mail / Gmail düzenleme kipi).
                 onOpen={phone && selecting ? list.toggle : openRow}
                 showCheck={showCheck}
                 pager={!phone}
@@ -203,7 +187,6 @@ export function PeopleWorkspace({ ctx, view, phone, onAdd, scrollRef }) {
           onDone={() => {
             const first = selectedRows[0]?.id
             list.clear()
-            // Seçim çubuğu (açan düğme) kalktı: odak gövdeye düşmesin, ilk etkilenen satıra.
             if (first)
               setTimeout(() => document.querySelector(`[data-person-row="${first}"]`)?.focus(), 60)
           }}

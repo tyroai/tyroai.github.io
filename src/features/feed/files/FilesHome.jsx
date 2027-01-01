@@ -16,20 +16,6 @@ import { LoadMore } from "./FilesViews"
 import { AttachmentRow } from "./AttachmentRow"
 import { useHomeTimeline } from "./useHomeTimeline"
 
-/**
- * BUL'UN AÇILIŞI (Tümü) — pano, özet kartı YOK: arama satırının hemen altında liste başlar.
- *
- *   BAŞLIK      "Son dosyaların"; yanında (darda altında) tür kapıları — "Son 29 dosyanda
- *               ● Excel 10 · ● Word 3…", sessiz bağlantılar, tek satır
- *   KLASÖRLER   sık kullandığın klasörler — tek satır yumuşak hap, sığmayanlar "+N" menüsünde
- *   LİSTE       gün grupları — dosyalar ve e-posta ekleri tek zaman çizgisinde (`mergeTimeline`)
- *
- * Ekibin satırı yok: ekip Kişiler'in açılışında ve aramada zaten ilk sırada.
- * ⚠️ Liste boşsa, izin yoksa, okunamadıysa ya da oturum yoksa sebep ve çare listenin YERİNDE
- * tek satırda (`RecentStatus`): sessiz bir boşluk değil.
- * ⚠️ Arama satırı ve şerit bu bileşenin DIŞINDA (`FeedFiles`), her görünümde aynı yerde.
- * ⚠️ Odak sırası = DOM sırası = görsel sıra (CSS `order` yok).
- */
 export function FilesHome(p) {
   const { recent, now, nonce, firstDay, hrefs, onDoor, connectFiles, retry } = p
   const { rowProps, placeOf, openItem, goToFolderOf, pendingFolder, fresh, ownDriveId, mail } = p
@@ -65,7 +51,7 @@ export function FilesHome(p) {
           />
         )}
       </div>
-      {/* Yalnız açık olmayan bilgi: liste OneDrive basamağına düştüyse söylenir. */}
+      { }
       {recent.oneDrive && listed && (
         <p className="mt-1 text-[0.8125rem] text-muted-foreground">
           {t("myfiles.recent.oneDriveHint")}
@@ -153,7 +139,6 @@ export function FilesHome(p) {
         <div className="mt-3">
           <RecentStatus
             recent={recent}
-            // Sonuç hangi yenilemeden (`nonce`): eskisiyse yeni deneme yolda — düğme döner.
             retrying={recent.nonce !== nonce}
             oneDriveHref={hrefs.onedrive}
             onConnect={connectFiles}
@@ -165,11 +150,6 @@ export function FilesHome(p) {
   )
 }
 
-/**
- * Listenin çizilemediği hâl, listenin yerinde. "Soramadık ≠ dosya yok": boş
- * liste OneDrive'a yol gösterir; izin yoksa "Bağlan", okuma düştüyse "Tekrar
- * dene" — izin penceresi açmaz (D-1); oturum yoksa basılacak bir şey yok.
- */
 function RecentStatus({ recent, retrying, oneDriveHref, onConnect, onRetry }) {
   const { t } = useLocale()
   const { status, httpStatus, code, detail } = recent
@@ -198,9 +178,7 @@ function RecentStatus({ recent, retrying, oneDriveHref, onConnect, onRetry }) {
       />
     )
   if (status === STATUS.error) {
-    // Neden kodu (`detail`) ErrorCause'ta; yoksa eski HTTP satırı kalır.
     const line = [httpStatus && `HTTP ${httpStatus}`, code].filter(Boolean).join(" · ")
-    // 429'da tekrar denemeler de tıkandı: sorun bizde değil, "yoğun, biraz sonra".
     const throttled = httpStatus === 429
     return (
       <StateRow

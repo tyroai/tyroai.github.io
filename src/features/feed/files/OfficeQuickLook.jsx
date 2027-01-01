@@ -2,7 +2,6 @@ import { useState } from "react"
 import { useLocale } from "@/hooks/useLocale"
 import { cn } from "@/lib/utils"
 
-/** "A", "B", … "Z", "AA" — sütun başlığı (0'dan). */
 const letters = (i) => {
   let n = i + 1
   let out = ""
@@ -15,7 +14,6 @@ const letters = (i) => {
 
 const HEADINGS = ["", "text-[1.375rem]", "text-[1.1875rem]", "text-[1rem]", "text-[0.9375rem]"]
 
-/** Word: başlıklar, paragraflar, liste maddeleri (ardışıklar tek liste), tablolar. */
 function Document({ blocks }) {
   const groups = []
   for (const b of blocks) {
@@ -76,7 +74,6 @@ function Document({ blocks }) {
   )
 }
 
-/** Excel: sayfa sekmeleri ve tablo (sütun harfleri, satır numaraları; sayılar sağa yaslı). */
 function Workbook({ sheets }) {
   const { t } = useLocale()
   const [at, setAt] = useState(0)
@@ -170,7 +167,6 @@ function Workbook({ sheets }) {
   )
 }
 
-/** PowerPoint: slaytlar alt alta — başlık ve yazılar. */
 function Slides({ slides }) {
   const { t } = useLocale()
   return (
@@ -198,12 +194,6 @@ function Slides({ slides }) {
   )
 }
 
-/**
- * WORD · EXCEL · POWERPOINT HIZLI ÖNİZLEMESİ (`AttachmentPreviewDialog`): `data` `features/feed/lib/officePreview`
- * çıktısı. Üstte ne gösterildiğini söyleyen ince şerit (yazı ve tablo; biçim, resim, grafik yok),
- * altında türe göre gövde. Yazı React metni olarak çizilir (`innerHTML` yok): belgedeki hiçbir şey
- * çalışmaz.
- */
 export function OfficeQuickLook({ data }) {
   const { t } = useLocale()
   const cut = data.cut ? t("myfiles.mail.previewCut") : null

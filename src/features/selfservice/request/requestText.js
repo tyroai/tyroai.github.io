@@ -7,10 +7,6 @@ import { expenseSummary } from "@/features/selfservice/lib/requestFormItems"
 import { countText, money, moneyShort, number, range } from "../kinds"
 import { capFirst } from "./formUi"
 
-/**
- * Başlığın bağlam çipi: izinde kalan yıllık izin, avansta şirket. Masrafta çip yok: şirket formun
- * başlığında seçiliyor (`ExpenseHead`).
- */
 export function requestContext(t, locale, kind, { balance, company }) {
   if (kind === "leave") {
     const remain = balance?.remain
@@ -23,7 +19,6 @@ export function requestContext(t, locale, kind, { balance, company }) {
   return company ? t("selfService.form.ctx.company", { name: company }) : null
 }
 
-/** Masraf özeti metni: "3 kalem · ₺4.250 + $120" (`short`) ya da tam tutarlarla. */
 export function summaryText(t, locale, rows, short = true) {
   const { count, totals } = expenseSummary(rows, locale)
   const lines = countText(t, locale, "selfService.form.lineCount", count)
@@ -32,12 +27,6 @@ export function summaryText(t, locale, rows, short = true) {
   return { lines, sums: totals.map(([cur, sum]) => fmt(sum, cur, locale)).join(" + ") }
 }
 
-/**
- * Masraf penceresinin başlık bağlamı: gözden geçirmede akışın yeri, değilse kalem sayısı
- * ("3 kalem"); başkası adına girilirse başında kimin adına olduğu ("Kerem Aydın adına · 3
- * kalem"). Toplam burada yok: özet panelinde ve alt şeritte — aynı sayı ekranda üç kez durmasın.
- * `owners`: "Kimin adına" listesi.
- */
 export function expenseContext(t, locale, { form, flow, owners }) {
   const base = flow.review
     ? t("selfService.expense.reviewing")
@@ -46,11 +35,6 @@ export function expenseContext(t, locale, { form, flow, owners }) {
   return behalf ? `${behalf} · ${base}` : base
 }
 
-/**
- * Silme onayında kaybolacak olan, tek satırda: masraf "3 kalem · ₺4.150,00 · 2 fiş", izin
- * "26–30 Eki 2026 · 3,5 iş günü", avans "₺15.000,00 · Fuar · Hamburg". Boş parça yazılmaz;
- * söylenecek bir şey yoksa null.
- */
 export function discardSummary(t, locale, kind, form) {
   const join = (parts) => parts.filter(Boolean).join(" · ") || null
   if (kind === "expense") {

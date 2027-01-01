@@ -6,16 +6,6 @@ import { tileSize } from "../controlModel"
 
 const LAYOUT = { type: "spring", bounce: 0, duration: 0.32 }
 
-/**
- * Kutucuğun kabı: `size` ızgarada kaç hücre kaplayacağını (kişinin seçtiği ya da varsayılan),
- * `on` simge yuvasının marka rampasıyla dolmasını söyler; `sky` hava kutucuğunun göğü
- * (`.wxd-sky` › `data-weather` · `data-time`). Sağ tık menüsü (`TileMenu`) kendi olaylarını ve
- * ref'ini buraya verir (`...rest`).
- *
- * Düzenlerken: içi önizlemedir (`inert`), sol üstte "−" kaldırır; kutucuk liste öğesidir (adı
- * `name`), sürüklenir ve klavyeyle taşınır (`drag`: `useTileReorder`ın bağları — olaylar, `x`/`y`).
- * Sıra değişince öteki kutucuklar yerlerine kayar (`layout`); taşınan imleci izler.
- */
 export function TileShell({
   id,
   size,

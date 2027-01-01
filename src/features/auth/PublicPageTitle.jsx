@@ -2,11 +2,6 @@ import { motion, useReducedMotion } from "motion/react"
 import { HugeiconsIcon } from "@hugeicons/react"
 import { cn } from "@/lib/utils"
 
-/**
- * Tanıtım sayfalarının (Hakkımızda · Ekibimiz) başlığı: gezinmedeki ikon gradyan
- * karoda, başlık ve bir paragraf. İki sayfada AYNI bileşen ve aynı üst boşluk —
- * aralarında geçerken başlık yerinden, boyundan oynamasın.
- */
 export function PublicPageTitle({ icon, title, subtitle, isDark, dir }) {
   const reduce = useReducedMotion()
   return (

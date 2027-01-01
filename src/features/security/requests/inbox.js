@@ -1,19 +1,13 @@
 import { catalogNameKey } from "@/lib/agentName"
 import { fold } from "@/lib/fold"
 
-/** Kaç günü geçen bekleyen talep kehribara döner (hata değil, hatırlatma). */
 export const AGED_DAYS = 3
 
-/** Bölüm sayıları — arama bunları değiştirmez (bölmenin yanındaki sayı "kuyrukta kaç iş"). */
 export function inboxCounts(requests) {
   const pending = (requests ?? []).filter((r) => !r.isCompleted).length
   return { pending, done: (requests ?? []).length - pending, all: (requests ?? []).length }
 }
 
-/**
- * Bölüm + arama sonrası iki liste: bekleyenler ve tamamlananlar (ikisi de en yeni önce, sorgu
- * sırası). Arama kişide, uygulamada ve iki notta: "lisans" diyen o gerekçeli talepleri bulur.
- */
 export function inboxView(requests, { segment = "pending", query = "" } = {}) {
   const needle = fold(query)
   const hit = (r) =>
@@ -25,10 +19,6 @@ export function inboxView(requests, { segment = "pending", query = "" } = {}) {
   }
 }
 
-/**
- * Gruplama: `none` tek grup; `person` giriş adresine, `app` uygulama adına (`catalogNameKey`)
- * göre. Grup sırası ilk görünüşe göre — liste en yeni önce, yani en taze iş üstte kalır.
- */
 export function groupRequests(list, by = "none") {
   if (by === "none") return [{ key: "all", label: "", items: list ?? [] }]
   const groups = new Map()
@@ -41,7 +31,6 @@ export function groupRequests(list, by = "none") {
   return [...groups.values()]
 }
 
-/** Bekleme gün sayısı ve kehribar eşiği. `now` testte sabitlenir. */
 export function ageOf(createdOn, now = Date.now()) {
   const d = createdOn ? new Date(createdOn) : null
   if (!d || Number.isNaN(d.getTime())) return { days: 0, aged: false }

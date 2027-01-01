@@ -14,10 +14,6 @@ const PCT = { style: "percent", maximumFractionDigits: 0 }
 const SMALL_BUTTON =
   "inline-flex h-8 items-center gap-1.5 rounded-full border border-border bg-background px-3 text-[0.75rem] font-medium transition hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
 
-/**
- * "Çevir" açılır kutusunun içi: kaynak → hedef dil (hedef seçilebilir; değişince yeniden çevrilir),
- * çeviri ve kopyala. Dil anlaşılamazsa ya da çift cihazda yoksa sohbette çevirme önerilir.
- */
 export function TranslateResult({ text, tr, onPark }) {
   const { t, locale } = useLocale()
   const [copied, setCopied] = useState(false)

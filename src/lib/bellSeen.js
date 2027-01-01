@@ -1,19 +1,6 @@
-/**
- * Bildirim çanının "okundu" kaydı. Paneli açınca o anki kalemler görülmüş sayılır ve rozet söner;
- * özel günler ve bekleyen soru (otomatik yanıt, cevaplanana kadar) YENİ GÜNDE, Keşfet bildirimleri
- * YENİ BİLDİRİM gelince yeniden sayılır.
- *
- * ⚠️ **Kişi bilgisi yazılmaz.** Özel gün kalemleri kısa özetle (FNV-1a) tutulur, kişinin adı ya da
- * adresi depoya girmez; Keşfet için yalnız en yeni görülen bildirimin zaman damgası (Keşfet'in
- * kendi okundu işaretiyle aynı ilke, `feedSeen.js`).
- *
- * Desen `feedSeen.js` gibi: localStorage + aynı sekme için özel olay. Anlık görüntü HAM DİZE
- * (`readBellSeenRaw`): `useSyncExternalStore` her okumada aynı değeri görmeli; çözüm `parseBellSeen`.
- */
 const KEY = "tyro-bell-seen-v1"
 const EVENT = "tyro:bell-seen"
 
-/** Kısa, geri döndürülemez özet: kalem kimliği (tatil + gün, kişinin kutlaması). */
 export function hashKey(s) {
   let h = 0x811c9dc5
   for (const ch of String(s ?? "")) {
@@ -23,7 +10,6 @@ export function hashKey(s) {
   return h.toString(36)
 }
 
-/** Rozete giren özel gün kalemlerinin anahtarları: yaklaşan tatiller + bugünün kutlamaları. */
 export function specialKeysOf(soon, people) {
   return [
     ...soon.map((s) => `h:${hashKey(`${s.id}|${s.from}`)}`),
@@ -42,7 +28,6 @@ export function readBellSeenRaw() {
   }
 }
 
-/** { day, keys, feedAt } ya da null (kayıt yok, bozuk). */
 export function parseBellSeen(raw) {
   try {
     const v = raw ? JSON.parse(raw) : null
@@ -61,11 +46,6 @@ const ms = (d) => (d ? new Date(d).getTime() : Number.NaN)
 
 const NOTICE = "tyro-oof-notice-v1"
 
-/**
- * Çanın bekleyen sorusu (bugün yalnız otomatik yanıt: kurulsun mu · kaldırılsın mı). Değer
- * sorunun kısa özeti (`o:set:…`), tarih ya da ad değil; rozette özel günler gibi günlük anahtar.
- * Yazan `useOof` (soru her hesaplandığında), okuyan çan; çıkışta silinir (`PERSONAL_STORAGE`).
- */
 export function readBellNotice() {
   try {
     return window.localStorage.getItem(NOTICE)
@@ -85,17 +65,9 @@ export function writeBellNotice(value) {
   window.dispatchEvent(new Event(EVENT))
 }
 
-/**
- * Görülmemiş sayılar: { special, feed, total }.
- * - Özel günler ve bekleyen soru (`notice`): aynı gün içinde görülen anahtarlar düşer; gün
- *   değişince yeniden sayılır (soru cevaplanana kadar her gün bir kez).
- * - Keşfet: çanda görülen en yeni bildirimden SONRAKİLER. `feed.items` en yeni üç okunmamış,
- *   `feed.count` Keşfet'in son ziyaretinden beri hepsi: üçünün de yeni olduğu durumda sayı `count`.
- */
 export function bellCounts({ day, specialKeys, notice, feed }, seen) {
   const seenKeys = new Set(seen?.day === day ? seen.keys : [])
   const special = specialKeys.filter((k) => !seenKeys.has(k)).length
-  // Bekleyen sorular: otomatik yanıt ve izin formu (tek dize ya da liste).
   const ask = [notice ?? []].flat().filter((k) => k && !seenKeys.has(k)).length
   const items = feed?.items ?? []
   const count = feed?.count ?? 0
@@ -109,7 +81,6 @@ export function bellCounts({ day, specialKeys, notice, feed }, seen) {
   return { special, feed: feedNew, total: special + ask + feedNew }
 }
 
-/** Panel açıkken görülenleri yazar; Keşfet damgası yalnız ileri gider. */
 export function markBellSeen({ day, specialKeys, notice, feedItems }) {
   if (typeof window === "undefined") return
   const prev = parseBellSeen(readBellSeenRaw())
@@ -129,7 +100,6 @@ export function markBellSeen({ day, specialKeys, notice, feedItems }) {
   try {
     window.localStorage.setItem(KEY, next)
   } catch {
-    // Depo kapalı: rozet bu oturumda sönmez; panel yine çalışır.
   }
   window.dispatchEvent(new Event(EVENT))
 }

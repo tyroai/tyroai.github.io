@@ -6,34 +6,18 @@ import { markSeen, pendingSteps, tourState } from "./tourStore"
 
 const START_DELAY_MS = 1200
 const REPLAY_DELAY_MS = 400
-// Hedefler gelene dek en çok ~8 sn bakılır.
 const REPLAY_TRIES = 10
-// Tur ilk adımından başlar ve görünen adımlar oturunca açılır (`tourStart.js`): ilk adımın hedefi
-// geç gelince tur ikinci adımdan açılıyor, geç gelen kartın adımı sayaçtan düşüyordu.
 
-// Aynı anda TEK tur: Anasayfa turu sürerken düzenleme turu ya da formun ipuçları bekler.
 let active = null
 export const claimTour = (id) => (active && active !== id ? false : ((active = id), true))
 export const releaseTour = (id) => {
   if (active === id) active = null
 }
 
-// Açık bir pencere (Yenilikler, onay, geri sayım…) varken tur başlamaz: ikinci karartma ilkinin
-// düğmelerini erişilmez kılardı. Formun ipuçları kendi penceresinin içinde: `insideDialog`.
 const dialogOpen = () => Boolean(document.querySelector('[role="dialog"][data-state="open"]'))
 
-// Başlarken hedefi görünen adımlar: sayaç baştan doğru olsun ("3 / 6"dan "5 / 6"ya atlamasın).
 const visibleSteps = (steps) => steps.filter((step) => resolveTargets(step).length > 0)
 
-/**
- * Turun ne zaman açılacağı: `{ steps, delta, replay } | null` ve kapatıcı.
- * - İlk kez (ya da sürüm büyümüşse yalnız yeni adımlarla, `delta`) — `when` doğru olunca, sayfa
- *   oturduktan sonra, açık pencere ve başka tur yokken. Depo kapalıysa ya da turlar kapalıysa hiç.
- *   Görünen adımı yoksa açılmaz ve görüldü sayılmaz (sayfa henüz boş ya da hata durumunda).
- * - Adreste `?tour=<id>` (sayfanın turu için `?tour=1` de): bütün adımlarla yeniden; parametre
- *   adreste kalmaz (yenileyince tur tekrar açılmasın).
- * Görüldü damgası tur AÇILIRKEN yazılır. Tanımı olmayan kimlikte (`def` yok) hiçbir şey olmaz.
- */
 export function useTourTrigger(id, def, { when = true, page = false, insideDialog = false } = {}) {
   const [params, setParams] = useSearchParams()
   const asked = params.get("tour")
@@ -78,8 +62,6 @@ export function useTourTrigger(id, def, { when = true, page = false, insideDialo
     return () => clearTimeout(timer)
   }, [id, def, when, replay, replaying, insideDialog])
 
-  // Yeniden göster: istek adresten hemen silinir (yenileyince tur tekrar açılmasın), tur kısa bir
-  // beklemeyle açılır — hedefler yeni çizilmiş olabilir.
   useEffect(() => {
     if (!replay || !when || !def) return
     setParams(
@@ -90,12 +72,9 @@ export function useTourTrigger(id, def, { when = true, page = false, insideDialo
       },
       { replace: true },
     )
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- adresin isteği bir kez tüketiliyor
     setReplaying(true)
   }, [replay, when, def, setParams])
 
-  // Hedefler henüz çizilmediyse (sayfanın parçası yavaş iniyor) birkaç kez daha bakılır: önce
-  // 0,4 sn'de hedef yoksa tur sessizce hiç açılmıyordu ("Rehber turları"ndan Anasayfa).
   useEffect(() => {
     if (!replaying || !when) return undefined
     let tries = 0
@@ -119,7 +98,6 @@ export function useTourTrigger(id, def, { when = true, page = false, insideDialo
     return () => clearTimeout(timer)
   }, [replaying, when, id, def])
 
-  // Kimliği sabit: koşucunun ölçüm efekti her çizimde baştan kurulmasın (kaydırma zıplardı).
   const close = useCallback(() => {
     releaseTour(id)
     setRun(null)

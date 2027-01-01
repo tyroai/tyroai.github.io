@@ -4,13 +4,6 @@ import { notify } from "@/lib/notify"
 import { countText } from "../kinds"
 import { Composer } from "./Composer"
 
-/**
- * İşlem akışı: eylem seçilince karar kartı (`Composer`) açılır — yorum (reddetme ve değişiklik
- * istemede zorunlu), yönlendirmede kişi. Onaylanınca kart iş bitene dek açık kalır, düğmesi
- * dönen simgeyle "Onaylanıyor…" der (Self Servis'in Onaya gönder · Sil düğmeleri gibi); bitince
- * kapanır, tek bildirim (kaç talep, kimlerin), başarısız olan varsa ayrı hata bildirimi ve satırı
- * yerinde kalır. `onDone(ids)`: seçimden ve açık pencereden düşürmek için.
- */
 export function useActionFlow(list, { onDone } = {}) {
   const { t, locale } = useLocale()
   const [draft, setDraft] = useState(null)

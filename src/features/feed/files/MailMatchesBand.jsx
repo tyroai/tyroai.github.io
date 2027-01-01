@@ -10,11 +10,6 @@ import { useAttachmentDownload } from "./useAttachmentDownload"
 
 const SHOWN = 3
 
-/**
- * "Tümü"de arama yapılınca dosya sonuçlarının üstünde E-POSTA EKLERİNDEKİ eşleşmeler: ilk
- * `SHOWN` ek ve "Tümünü gör" (aynı aramayla E-posta ekleri dilimi). Ekler arama başlayınca bir kez
- * okunur, yazdıkça istemcide süzülür; eşleşme yoksa hiçbir şey çizilmez.
- */
 export function MailMatchesBand({ text, filters, now, nonce, onAll }) {
   const { t } = useLocale()
   const data = useMailAttachments(true, nonce)

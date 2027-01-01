@@ -15,10 +15,6 @@ import { getNumberFormat } from "@/lib/intl-cache"
 import { cn } from "@/lib/utils"
 import { CHIP } from "./chipStyle"
 
-/**
- * "+N": satıra sığmayan klasörler. Masaüstünde açılır menü, telefonda alttan çekmece; ikisi aynı
- * satırı çizer (ad · kök · sayı). Gizli klasörlerden biri açılıyorsa çipte dönen simge.
- */
 export function MoreFolders({ folders, onPick, pending, label, title, chipProps }) {
   const { locale } = useLocale()
   const num = getNumberFormat(locale)

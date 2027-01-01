@@ -15,10 +15,6 @@ function Sep() {
   )
 }
 
-/**
- * Kayıt penceresinin (ve telefon çekmecesinin) başlığı, kaydın yolu olarak: "Self Servis › Masraf
- * raporu › TYIK-062202". Son parça kaydı ayırt eder: numara; izinde numara yok, tarih aralığı.
- */
 export function RecordCrumb({ record }) {
   const { t, locale } = useLocale()
   const here = record.kind === "leave" ? range(record.start, record.end, locale) : record.number

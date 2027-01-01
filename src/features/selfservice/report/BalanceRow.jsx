@@ -2,10 +2,6 @@ import { useLocale } from "@/hooks/useLocale"
 import { cn } from "@/lib/utils"
 import { countText } from "../kinds"
 
-/**
- * Yıllık izin bakiyesi: hak · kullanılan · kalan ve ince bir doluluk çubuğu (dönemden bağımsız).
- * Özet kutusunun ayrıntısı (hak ediş altında ayrı kartta) ve Ekibim'in kişi bölmesi paylaşır.
- */
 export function BalanceRow({ balance, className }) {
   const { t, locale } = useLocale()
   if (!balance) return null

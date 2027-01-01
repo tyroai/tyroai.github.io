@@ -1,6 +1,5 @@
 import { useState } from "react"
 
-/** En yakın kayan ata (telefonun çekmece gövdesi). */
 function scroller(el) {
   for (let n = el?.parentElement; n; n = n.parentElement) {
     const y = getComputedStyle(n).overflowY
@@ -9,12 +8,6 @@ function scroller(el) {
   return null
 }
 
-/**
- * Telefonda izin ve avans iki adım: önce girişler (izinde tür ve tarihler, avansta alanlar), sonra
- * özet (etki kartı, avans özeti) ve gönder — form tek ekrana sığmıyordu. Masrafın kendi gözden
- * geçirmesi var, adımlı değil. Adım değişince gövde başa kayar. Dönüş: `stepped`, `step`
- * ("form" · "summary"), `first` (ilk adımda mı), `next`, `back`.
- */
 export function usePhoneSteps({ kind, mobile, bodyRef }) {
   const stepped = mobile && (kind === "leave" || kind === "advance")
   const [step, setStep] = useState("form")

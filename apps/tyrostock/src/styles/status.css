@@ -1,5 +1,3 @@
-/* ═══ STOK DURUMU: sorgu çubuğu, filtre şeridi, ürün haritası, değişim çubukları ═══ */
-/* Tarih Karşılaştırma: artış yeşil, azalış kırmızı; ok işareti ve +/− renge bağlı kalmadan da okunur */
 .st-compare { --st-up: #15803d; --st-dn: #c81e1e; } .sx-delta[data-way="up"], .sx-delta[data-way="up"] .ts-ico { color: #15803d; } .sx-delta[data-way="dn"], .sx-delta[data-way="dn"] .ts-ico { color: #c81e1e; }
 .st-query { position: relative; z-index: 6; padding: 14px 18px; } .st-fields { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px 14px; } .st-fields > .tc-btn { margin-inline-start: auto; min-width: 8.5rem; }
 .st-lab { display: flex; align-items: center; gap: 4px; height: 20px; margin-bottom: 4px; font-size: var(--fs-footnote); font-weight: 500; color: var(--soft); } .st-date { display: block; } .st-date .tc-field { width: 9.5rem; } .st-date .tc-select { width: 11rem; } .st-date input { font-variant-numeric: tabular-nums; } .st-idari { display: flex; align-items: center; gap: 6px; height: var(--c-h); font-size: var(--fs-callout); }

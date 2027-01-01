@@ -2,17 +2,10 @@ import { workday } from "@/lib/focusWindow"
 
 const TICKS = [9, 12, 15, 18]
 
-/**
- * Günün şeridi (Odak penceresi): 08:00–17:30 mesai tek çubukta — toplantılar nötr dolgu, odaklanılabilir
- * boşluklar marka tonunda (sayfadaki pencereler tam, ötekiler soluk), şimdi ince bir çizgi. Altında
- * dört saat etiketi. Listedeki saatlerin günde nereye düştüğü bir bakışta; aynı bilgi listede
- * olduğu için şerit ekran okuyucuya gizli, fareyle pencerenin saati ipucunda.
- */
 export function DayStrip({ day, busy, windows, active, now, time }) {
   const { start, end } = workday(day)
   const span = end - start
   const x = (d) => Math.min(100, Math.max(0, ((d - start) / span) * 100))
-  // Mantıksal konum: Arapçada şerit sağdan başlar (zaman satır yönünde akar).
   const at = (d) => ({ insetInlineStart: `${x(d.start)}%`, width: `${x(d.end) - x(d.start)}%` })
   const showNow = now != null && now > start.getTime() && now < end.getTime()
   const tick = (h) => {
@@ -45,8 +38,8 @@ export function DayStrip({ day, busy, windows, active, now, time }) {
           style={{ insetInlineStart: `calc(${x(now)}% - 1px)` }}
         />
       )}
-      {/* Etiket saatin tam altında: uçtakiler kenara yaslı, aradakiler sıfır genişlikli kutuda
-          ortalı (her iki yönde de doğru). */}
+      {
+}
       <div className="relative mt-1 h-3.5 text-[0.6875rem] tabular-nums text-muted-foreground">
         {TICKS.map((h, i) => {
           const last = i === TICKS.length - 1

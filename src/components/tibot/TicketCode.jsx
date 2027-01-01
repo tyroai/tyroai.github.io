@@ -4,10 +4,6 @@ import Copy01Icon from "@hugeicons/core-free-icons/Copy01Icon"
 import Tick02Icon from "@hugeicons/core-free-icons/Tick02Icon"
 import { useLocale } from "@/hooks/useLocale"
 
-/**
- * Talep numarası (başlığın yanında) — basınca numara panoya kopyalanır (Ticket'ta aramak ya da
- * iletmek için), kısa onay: tik + ekran okuyucuya duyuru. Self Servis'in `CopyNumber`ının eşi.
- */
 export function TicketCode({ id }) {
   const { t } = useLocale()
   const [copied, setCopied] = useState(false)
@@ -21,7 +17,6 @@ export function TicketCode({ id }) {
       await navigator.clipboard.writeText(String(id))
       setCopied(true)
     } catch {
-      // Pano kapalı (izin yok): numara seçilebilir metin olarak duruyor.
     }
   }
   return (

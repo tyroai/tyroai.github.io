@@ -4,8 +4,6 @@ import { forwardRef } from 'react';
 import { useIconAnimation } from '@/lib/use-icon-animation';
 import { cn } from '@/lib/utils';
 
-// The gem pops into the light, its center facet flashes, and a large glint
-// catches its upper edge before everything settles cleanly.
 const svgVariants = {
   normal: {
     translateY: 0,

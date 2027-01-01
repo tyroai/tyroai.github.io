@@ -1,15 +1,5 @@
 import { getDateTimeFormat, getNumberFormat } from "@/lib/intl-cache"
 
-/**
- * Dosya türü renkleri.
- *
- * Office'in kendi renkleri (Word lacivert, Excel yeşil, PowerPoint kiremit,
- * PDF kırmızı) — kullanıcı bu renkleri zaten Finder'da ve Office'te görüyor,
- * uydurma bir palet öğrenmesi gerekmiyor. Rozet DOLU boyanır ve yazı beyaz
- * kalır: düşük alfalı bir zemin + renkli yazı, koyu temada okunmuyordu ve
- * her renk için ayrı bir koyu varyant tanımlamak gerekirdi. Dolu rozet iki
- * temada da aynı ve kontrastı sabittir.
- */
 export const FILE_TONE = {
   doc: "#2B579A",
   docx: "#2B579A",
@@ -38,17 +28,11 @@ export const FILE_TONE = {
   md: "#5B6B7B",
   json: "#5B6B7B",
   xml: "#5B6B7B",
-  // OneNote moru: bölüm dosyası ve Bul'un OneNote sayfaları aynı rozette.
   one: "#7719AA",
   onetoc2: "#7719AA",
 }
-/** Tanınmayan uzantı: nötr kalır, uydurma renk atanmaz. */
 export const NEUTRAL_TONE = "#8A94A6"
 
-/**
- * Bayt → okunur. Boyut ikincil bilgi, bu yüzden tek ondalık yeter.
- * `locale` verilirse ondalık ayıracı dilin ("1,7 MB"); verilmezse eski davranış.
- */
 export function formatSize(bytes, locale) {
   if (bytes == null) return ""
   const u = ["B", "KB", "MB", "GB"]
@@ -72,11 +56,6 @@ export function formatSize(bytes, locale) {
 
 const OPTS_DATE = { day: "numeric", month: "short" }
 
-/**
- * Önizleme yüzeylerinin alt satırı: kim · ne zaman · ne kadar. Listedeki
- * satırla aynı sıra — aynı dosyanın iki yerde farklı okunması, kullanıcıya
- * iki farklı dosyaya baktığını düşündürüyor.
- */
 export function fileMeta(item, locale) {
   return [
     item.modifiedBy,

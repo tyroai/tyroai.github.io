@@ -1,26 +1,10 @@
-/**
- * SAHNELER — Anasayfa'nın günün hâline göre kayıtlı düzenleri (Profil › Görünüm › Sayfa düzeni:
- * Sahneler). Her sahne kendi widget düzenini tutar: Mesai · Akşam · Yolda ve kişinin kurduğu
- * sahneler (en çok `MAX_CUSTOM`). Mesai (kimliği "day"; eski Sabah + Gün içi) kişinin bugünkü
- * Anasayfası'dır (aynı kayıt).
- *
- * TYRO sahneyi saate ve takvime göre AÇAR ve bunu söyler (`autoStep`, not: `noteOf`); kişi elle
- * seçerse o dilim boyunca dokunmaz (`hold`), "Geri al" önceki sahneye döner. Her sahnenin "ne zaman
- * açılsın" kuralı ayrı (`RULES`); "Elle" seçilen sahne kendiliğinden açılmaz.
- *
- * Kimlikler depolama değeridir (`tyro-home-scene-v1`, `tyro-home-scene-<kimlik>-v1`): yayından
- * sonra değiştirilmez. Yalnız kimlik, ad ve kural saklanır — kişisel veri değil.
- */
-// Sabah ve Gün içi tek sahne: Mesai (kimliği "day" — kayıtlar değişmez; ürün sahibinin kararı).
 export const BUILT_IN = ["day", "evening", "travel"] as const
 export type BuiltIn = (typeof BUILT_IN)[number]
 
-/** Kişinin bugünkü Anasayfası bu sahnedir (ayrı kayıt açılmaz). */
 export const BASE_SCENE: BuiltIn = "day"
 export const MAX_CUSTOM = 3
 export const NAME_MAX = 24
 
-/** time: saat dilimi · meeting: günün ilk/son toplantısına göre · trip: yolculuk günü · manual: elle. */
 export type Rule = "time" | "meeting" | "trip" | "manual"
 export const RULES: Record<BuiltIn, readonly Rule[]> = {
   day: ["time", "manual"],
@@ -31,7 +15,6 @@ export const RULES: Record<BuiltIn, readonly Rule[]> = {
 export interface CustomScene {
   id: string
   name: string
-  /** Kurulurken açık olan hazır sahne: kayıt yokken onun varsayılan kartlarıyla başlar. */
   from: BuiltIn
 }
 export interface AutoNote {
@@ -41,13 +24,11 @@ export interface AutoNote {
 }
 export interface SceneState {
   scene: string
-  /** TYRO'nun en son davrandığı (ya da kişinin elle seçtiği) dilim: aynı dilimde bir daha geçmez. */
   hold: string | null
   auto: AutoNote | null
   rules: Partial<Record<BuiltIn, Rule>>
   custom: CustomScene[]
 }
-/** Bugünün takvimi, gece yarısından dakika olarak; toplantı yoksa `null`. */
 export interface SceneSignals {
   firstMeeting: number | null
   lastMeetingEnd: number | null
@@ -74,16 +55,11 @@ export const sceneIds = (state: SceneState): string[] => [
   ...state.custom.map((x) => x.id),
 ]
 
-/** Sahnenin kuralı; seçilmemişse ilki (saat dilimi, Yolda'da yolculuk günü). */
 export function ruleOf(state: SceneState, id: BuiltIn): Rule {
   const rule = state.rules[id]
   return rule && RULES[id].includes(rule) ? rule : RULES[id][0]
 }
 
-/**
- * Şu an hangi sahnenin sırası: yolculuk günü Yolda; akşam 17:00'den sonra ve gece (ya da son
- * toplantı bitince, en erken 15:00); 06:00'dan akşama Mesai. Kuralı "Elle" olan sahne hiç gelmez; sırası gelen yoksa `null`.
- */
 export function dueScene(state: SceneState, signals: SceneSignals, now: Date): BuiltIn | null {
   const m = now.getHours() * 60 + now.getMinutes()
   if (ruleOf(state, "travel") === "trip" && signals.trip) return "travel"
@@ -100,10 +76,6 @@ export function dueScene(state: SceneState, signals: SceneSignals, now: Date): B
 const dayKey = (d: Date) => `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`
 const windowKey = (now: Date, due: BuiltIn) => `${dayKey(now)}:${due}`
 
-/**
- * TYRO'nun adımı: sırası gelen sahne açık değilse ve bu dilimde henüz davranılmadıysa ona geçer
- * (not düşer). Değişecek bir şey yoksa `null`.
- */
 export function autoStep(state: SceneState, signals: SceneSignals, now: Date): SceneState | null {
   const due = dueScene(state, signals, now)
   if (!due) return null
@@ -118,7 +90,6 @@ export function autoStep(state: SceneState, signals: SceneSignals, now: Date): S
   }
 }
 
-/** Elle seçim: bu dilim boyunca TYRO dokunmaz. */
 export function pickScene(
   state: SceneState,
   scene: string,
@@ -130,14 +101,12 @@ export function pickScene(
   return { ...state, scene, auto: null, hold: due ? windowKey(now, due) : state.hold }
 }
 
-/** TYRO'nun bugünkü notu ("18:10 · TYRO Akşam sahnesini açtı"); sahne değiştiyse ya da dünse yok. */
 export function noteOf(state: SceneState, now: Date): AutoNote | null {
   const note = state.auto
   if (!note || note.scene !== state.scene) return null
   return dayKey(new Date(note.at)) === dayKey(now) ? note : null
 }
 
-/** "Geri al": TYRO'nun açtığından önceki sahne; dilim tutulur (yeniden açmaz). */
 export function undoAuto(state: SceneState): SceneState {
   if (!state.auto) return state
   const prev = sceneIds(state).includes(state.auto.prev) ? state.auto.prev : BASE_SCENE
@@ -149,7 +118,6 @@ export function setRule(state: SceneState, id: BuiltIn, rule: Rule): SceneState 
   return { ...state, rules: { ...state.rules, [id]: rule } }
 }
 
-/** Açık sahnenin dayandığı hazır sahne (kendi sahnende: kurulduğu sahne). */
 export function baseOf(state: SceneState, id: string): BuiltIn {
   if (isBuiltIn(id)) return id
   return state.custom.find((x) => x.id === id)?.from ?? BASE_SCENE
@@ -157,7 +125,6 @@ export function baseOf(state: SceneState, id: string): BuiltIn {
 
 const clean = (name: string) => name.replace(/\s+/g, " ").trim().slice(0, NAME_MAX)
 
-/** Yeni sahne: açık sahnenin kopyası olarak başlar ve açılır. Ad boşsa ya da yer yoksa `null`. */
 export function addScene(state: SceneState, name: string, id: string): SceneState | null {
   const label = clean(name)
   if (!label || state.custom.length >= MAX_CUSTOM || sceneIds(state).includes(id)) return null
@@ -179,11 +146,6 @@ export function removeScene(state: SceneState, id: string): SceneState {
   }
 }
 
-/**
- * Sahnenin düzen kaydı. "Gün içi" Anasayfa'nın kendi kaydıdır (`BOARDS.home.key` ile aynı). Hazır
- * sahneler v2: varsayılanlar 2+1+1 kalıbına dizilince eski kayıtlar bırakıldı (yeni varsayılan
- * görünsün; eskiler açılışta silinir, `lib/cacheMigration`). Kişinin kurduğu sahneler v1'de kalır.
- */
 export const sceneKey = (id: string) =>
   id === BASE_SCENE
     ? "tyro-home-layout-v1"
@@ -191,17 +153,14 @@ export const sceneKey = (id: string) =>
       ? `tyro-home-scene-${id}-v2`
       : `tyro-home-scene-${id}-v1`
 
-/** Bir sahnenin kayıtlı düzenini ötekine kopyalar (kayıt yoksa hedef varsayılanla başlar). */
 export function copyLayout(from: string, to: string): void {
   try {
     const raw = window.localStorage.getItem(sceneKey(from))
     if (raw) window.localStorage.setItem(sceneKey(to), raw)
   } catch {
-    // Depo kapalı: yeni sahne varsayılan kartlarla başlar.
   }
 }
 
-/** Sahnenin düzen kaydını siler; geri almak için eski değeri döndürür. */
 export function dropLayout(id: string): string | null {
   if (id === BASE_SCENE) return null
   try {
@@ -218,11 +177,9 @@ export function restoreLayout(id: string, raw: string | null): void {
   try {
     window.localStorage.setItem(sceneKey(id), raw)
   } catch {
-    // Depo kapalı: sahne varsayılan kartlarla döner.
   }
 }
 
-// Eski "Sabah" sahnesinden kurulmuş kişisel sahne Mesai'ye bağlanır (kaybolmaz).
 const migrateFrom = (v: unknown) =>
   v && typeof v === "object" && (v as CustomScene).from === ("morning" as BuiltIn)
     ? { ...(v as CustomScene), from: "day" as BuiltIn }
@@ -271,7 +228,6 @@ function parse(raw: string | null): SceneState {
 
 let cache: { raw: string | null; state: SceneState } | null = null
 
-/** Kayıtlı seçim; yoksa ya da bozuksa "Gün içi" (kişinin bugünkü Anasayfası). */
 export function readSceneState(): SceneState {
   if (typeof window === "undefined") return FRESH
   let raw: string | null
@@ -280,7 +236,6 @@ export function readSceneState(): SceneState {
   } catch {
     return FRESH
   }
-  // `useSyncExternalStore` aynı girdide aynı nesneyi ister.
   if (cache && cache.raw === raw) return cache.state
   let state: SceneState
   try {
@@ -297,7 +252,6 @@ export function writeSceneState(next: SceneState): void {
   try {
     window.localStorage.setItem(KEY, JSON.stringify(next))
   } catch {
-    // Depo kapalı: seçim yenilemede "Gün içi"ne döner.
   }
   window.dispatchEvent(new Event(EVENT))
 }
@@ -313,14 +267,6 @@ export function subscribeScene(callback: () => void): () => void {
 
 type Slot = [id: string, zone: "left" | "main", wide?: boolean]
 
-/**
- * Sahnelerin varsayılan kartları (hepsi katalogdaki gerçek widget'lar; kişiye açık olmayan
- * kendiliğinden düşer). Her sahne 2+1+1 kalıbında iki sıra (ürün sahibinin Sabah düzeni örnek):
- * üstte karşılama kartı (iki sütun) + iki dar kart, altta bir geniş kart + iki dar kart. Soru
- * kutusu kayıtta durur ama çizilmez (yüzen sohbet çubuğu). Sabah: güne hazırlık. Akşam: günü
- * toparlama ve keyif (radyo Tyrofy sahnesi: Disk dar hücrede plağı kesiyordu). Yolda: yalnız
- * gerekenler.
- */
 export const SCENE_SLOTS: Record<Exclude<BuiltIn, "day">, Slot[]> = {
   evening: [
     ["tyro-welcome", "left"],

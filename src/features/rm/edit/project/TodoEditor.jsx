@@ -14,7 +14,6 @@ const ICON_BTN =
   "grid size-9 shrink-0 place-items-center rounded-lg text-muted-foreground hover:bg-foreground/[0.05] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 disabled:opacity-40 pointer-coarse:size-11"
 const FIELD = "h-9 sm:h-9 pointer-coarse:h-11 sm:pointer-coarse:h-11"
 
-/** Formdaki yapılacak işler: satır satır metin, bitti işareti, yukarı taşı, sil; Enter ekler. */
 export function TodoEditor({ items, todo, labelId }) {
   const { rt } = useRmText()
   const [draft, setDraft] = useState("")

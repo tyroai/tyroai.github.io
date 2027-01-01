@@ -14,10 +14,6 @@ import { BTN } from "../ui"
 import { ProjectFields } from "./ProjectFields"
 import { useProjectForm } from "./useProjectForm"
 
-/**
- * Yeni proje ya da projeyi düzenle (şartname proje formu, son yamalarıyla). Yeni projeden sonra
- * Kişi ata açılır; tarih değişen ve saati olan projede "yapılan değişiklikler" özeti çıkar.
- */
 export default function ProjectDialog({ pid = null, pre = null, onClose, onAssign }) {
   const { rt } = useRmText()
   const { data, params } = useRm()

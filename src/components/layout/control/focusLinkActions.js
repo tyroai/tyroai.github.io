@@ -4,13 +4,8 @@ import { clearPresence, createBlock, moveBlockEnd, setPresence } from "./graphTo
 
 const MIN = 60_000
 
-/**
- * Bir bağı şimdi uygular ya da geri alır (anahtar Odak açıkken değişince de): takvim bloğu şimdiden
- * Odak'ın bitişine; Teams Rahatsız etmeyin aynı süreyle (süre bitince Teams kendisine döner).
- */
 export async function applyLink(instance, account, name, on, until, subject) {
   const cur = focusLinks().applied ?? { until, eventId: null, presence: false }
-  // İki bağ aynı anda uygulanır: yazarken en güncel izin üstüne (biri ötekini silmesin).
   const patch = (fields) => setApplied({ ...(focusLinks().applied ?? cur), ...fields })
   const now = Date.now()
   if (name === "calendar") {

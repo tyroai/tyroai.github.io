@@ -1,4 +1,3 @@
-/* Bağlam satırı, dönemin cümlesi ve talep listesi. */
 .trp-context {
   display: flex;
   min-height: var(--spacing-control-sm);
@@ -29,7 +28,6 @@
 .trp-context-row:empty {
   display: none;
 }
-/* Telefonda çipler tek satırda yana kayar: rapor aşağı itilmesin. */
 @media (max-width: 640px) {
   .trp-context-row,
   .trp-context-row .trp-active {
@@ -48,7 +46,6 @@
     white-space: nowrap;
   }
 }
-/* Ad ile bağlı olduğu yer bitişik okunmasın. Isı tablosunda yer kendi satırında, ayraca gerek yok. */
 .trp-under::before {
   content: "· ";
 }
@@ -103,7 +100,6 @@
   font-size: var(--text-footnote);
   color: var(--trp-soft);
 }
-/* Yıl aydan geniş: genişliği sayılmaz, ayın altında ortalı durur. */
 .trp-bar-month i {
   display: flex;
   width: 0;

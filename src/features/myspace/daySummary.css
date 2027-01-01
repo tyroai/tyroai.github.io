@@ -1,22 +1,3 @@
-/*
- * Günün özetinin vurgu tonları (`DaySummary` › `TONE`, `--ds-*`); aynı tonu isteyen
- * başka yer `ds-tones` sınıfını alır (TYRO brifingi'nin cümleleri).
- *
- * ⚠️ AÇIKLIK SINIRLI, TON VE DOYGUNLUK PALETİN (2026-10-03). Ölçüldü (17 palet ×
- * 2 tema, `--card` zeminine karşı, renk boyanıp pikselden okunarak): eski
- * karışım (`72% durak + 28% --foreground`) açık temada en kötü 3,79:1
- * (ocean-breeze · peach · sunset `via`), koyu temada 2,05:1 (chocolate `from`)
- * — koyu bir durağı açık mürekkeple az karıştırmak onu koyu zeminde koyu
- * bırakıyor. Şimdi açıkta oklch açıklığı ≤ 0,5, koyuda ≥ 0,8: iki uçta da
- * 14 px yarı kalın metin için AA (≥ 4,5:1) — ölçülen en kötüler CLAUDE.md'de.
- *
- * ⚠️ Doygunluk tavanı göz için değil gamut için: açıklık sınırlanınca yüksek
- * doygunluk sRGB dışına taşıp kırpılıyor ve kırpma açıklığı geri değiştiriyor
- * (gökyüzü kartındaki adın aynı dersi). Koyuda tavan daha düşük: açık ve çok
- * doygun bir renk koyu zeminde titreşiyor.
- *
- * Göreli renk sözdizimini desteklemeyen tarayıcı eski karışıma düşer.
- */
 @layer components {
   :is(.day-summary, .ds-tones) {
     --ds-from: color-mix(in oklch, var(--brand-from) 72%, var(--foreground));
@@ -39,8 +20,6 @@
   }
 }
 
-/* Özetin satırları oturumun ilk açılışında sırayla gelir (`ds-reveal`, `--i`: sıra) — küre
-   konuşuyormuş gibi; azaltılmış harekette hazır. */
 .ds-reveal > li {
   animation: ds-line-in 0.45s cubic-bezier(0.2, 0.9, 0.25, 1) both;
   animation-delay: calc(var(--i, 0) * 80ms + 120ms);
@@ -57,11 +36,6 @@
   }
 }
 
-/* Panonun dar kartı sabit boyda: maddeler sığmazsa liste kartın içinde kayar (`BriefBubble`),
-   alttaki kartın altına taşmaz. Altta daha madde varken kenar solar; solma kaydırmaya bağlı
-   (`scroll(self)`): taşma yoksa zaman çizelgesi etkin değil, solma da yok. Desteklemeyen
-   tarayıcıda yalnız kaydırma. Yan pay: kaydıran kutu yatayda da kırpar; nokta hâlesi ve odak
-   halkası kesilmesin. */
 @property --ds-fade {
   syntax: "<length>";
   inherits: false;

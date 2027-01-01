@@ -13,13 +13,9 @@ import { DateField } from "./PickerFields"
 import { SlotSelect } from "./SlotSelect"
 
 const SLOTS = PROMPT_TEMPLATES.expense.slots
-// Izgarada durumu gösterilen zorunlu hücreler: formun zorunlu alanlarından (`isFormRequired` — fiş
-// no, firma, açıklama dahil); tarihin varsayılanı hep dolu.
 const need = (id) => id !== "date" && isFormRequired("expense", id)
 const SHORT_DATE = { day: "numeric", month: "short", year: "numeric" }
-// Seçicinin açılır liste genişliği ve hizası: kategori adları uzun, lokasyon dar.
 const PANEL = { category: [380, "start"], location: [190, "start"] }
-// Yazı alanları: tutar ve kişi sayısı rakam, ötekiler serbest metin.
 const TEXT = {
   note: { maxLength: TEXT_MAX.note, spellCheck: true, autoCapitalize: "sentences" },
   receipt: { maxLength: TEXT_MAX.receipt, autoCapitalize: "characters", autoCorrect: "off" },
@@ -27,17 +23,6 @@ const TEXT = {
   people: { maxLength: 3, numeric: true },
 }
 
-/**
- * Masraf kaleminin bir alanı — sütunun kimliğine göre: tarih, seçici (kategori, lokasyon), tutar
- * (+ para birimi) ya da yazı (açıklama, fiş no, firma, kişi sayısı). `variant`:
- * "grid" ızgara hücresi (dinlenirken çizgisiz, `grid.css`), "field" ayrıntı panelindeki form
- * alanı. Alanın adı görünmez etiket ("Kalem 3 · Tutar"); kimliği `${base}-${alan}` (odak ve hata
- * oraya). İsteğe bağlı seçicide varsayılan görünür (değer kişi seçince yazılır); kişi sayısının
- * varsayılanı ("1") yer tutucu — yazılan rakam onun yanına eklenmez. Izgarada boş zorunlu hücre
- * (`data-field="need"`: kategori, tutar; `field/fieldState`) hafif kırmızı çerçeveli, hatada net
- * kırmızı (`grid.css`). `start`: kalemde yazmaya başlanacak hücre (`data-row-start`);
- * `onPopover(açık)`: tarih takvimi açılıp kapanınca.
- */
 export function ExpenseCell({
   id,
   row,
@@ -55,7 +40,6 @@ export function ExpenseCell({
   const slot = SLOTS[id]
   const err = errorText(t, slot, errors?.[id])
   const cellId = `${base}-${id}`
-  // Izgarada zorunlu hücrenin durumu: boşsa hafif kırmızı çerçeve, hatada net kırmızı (`grid.css`).
   const state =
     grid && need(id)
       ? fieldState({ filled: isFilled(values[id]), required: true, error: err })
@@ -81,7 +65,6 @@ export function ExpenseCell({
     )
   } else if (slot.type === "choice") {
     const [width, align] = PANEL[id] ?? [220, "start"]
-    // Kategoride en üstte kişinin "Son kullandıkların"ı.
     const Select = id === "category" ? CategorySelect : SlotSelect
     control = (
       <Select
@@ -95,7 +78,6 @@ export function ExpenseCell({
         align={align}
         placeholder={
           grid && id === "category" ? (
-            // Zorunlu boşun kırmızı tonlu zemininde de AA: soluk gri yerine biraz koyu.
             <span className="text-foreground/70">{t("selfService.expense.grid.todoCategory")}</span>
           ) : undefined
         }
@@ -109,13 +91,11 @@ export function ExpenseCell({
         type="text"
         autoComplete="off"
         data-cell={id}
-        // Kişi sayısı dokunulmadıysa gerçek "1" yazılı gelir (ERP'ye de 1 gider); silinirse yer tutucu.
         value={values[id] ?? (id === "people" ? "1" : "")}
         onChange={(e) => set(opt.numeric ? asciiDigits(e.target.value) : e.target.value)}
         inputMode={opt.numeric ? "numeric" : undefined}
         maxLength={opt.maxLength}
         spellCheck={opt.spellCheck ?? false}
-        // Izgarada boş hücre çizgisiz: soluk tire yazılacak yeri belli eder.
         placeholder={id === "people" ? "1" : grid ? "—" : undefined}
         aria-labelledby={`${cellId}-label`}
         aria-invalid={err ? true : undefined}
@@ -135,7 +115,6 @@ export function ExpenseCell({
       data-cell={id}
       data-row-start={start ? "" : undefined}
       data-field={state ?? undefined}
-      // Uzun kategori adı kesilir; tamamı imlecin altında.
       title={grid && id === "category" ? (values.category ?? undefined) : undefined}
       className={cn("relative min-w-0 has-[[data-morph-open]]:z-30", grid && "xg-cell")}
     >
@@ -143,7 +122,7 @@ export function ExpenseCell({
         {rowName} · {capFirst(t(`myspace.slot.${id}`), locale)}
       </span>
       {control}
-      {/* Fişten okunan değer: köşede değnek (değer değişince söner). */}
+      { }
       <ReadMark
         rowId={row.id}
         field={id}
@@ -159,7 +138,6 @@ export function ExpenseCell({
   )
 }
 
-/** Tarih: takvim açıkken kalem "yazılan" kalır — takvim pencerenin dışında çizilir, odak oradadır. */
 function DateControl({ common, value, onPick, onOpenChange }) {
   const [open, setOpen] = useState(false)
   const change = (next) => {

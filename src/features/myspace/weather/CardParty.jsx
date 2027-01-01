@@ -3,13 +3,6 @@ import Award01Icon from "@hugeicons/core-free-icons/Award01Icon"
 import BirthdayCakeIcon from "@hugeicons/core-free-icons/BirthdayCakeIcon"
 import { useLocale } from "@/hooks/useLocale"
 
-/*
- * Kutlama süsü — göğün İKİ YAN BANDINDA (sol %3–18 · sağ %82–97): başlık,
- * konum, derece ve durum ortada; süs hiçbir harfin arkasına düşmez. Parçalar
- * `aria-hidden`, renkleri paletin üç durağı + altın + beyaz.
- * Konfeti: [x %, gecikme s, süre s, en px, boy px, renk, açı°, sapma px, durgun y %]
- * (durgun y: hareketi azalt tercihinde parçanın sabit yeri).
- */
 const PARTY_CONFETTI = [
   [4, 0.0, 8.2, 7, 3, "f", 20, 6, 22],
   [9, 3.1, 9.4, 5, 5, "g", 45, -5, 58],
@@ -25,7 +18,6 @@ const PARTY_CONFETTI = [
   [92, 1.9, 7.2, 5, 3, "f", 15, -5, 40],
 ]
 
-/* Altın pırıltı (yıl dönümü): [x %, y %, boy px, gecikme s, süre s] */
 const PARTY_SPARKS = [
   [6, 26, 10, 0.0, 3.6],
   [14, 50, 7, 1.3, 4.2],
@@ -92,7 +84,6 @@ export function CardParty({ celebration }) {
   )
 }
 
-/** Konum satırının başındaki kutlama rozeti: pasta (doğum günü) · altın "15. yıl". */
 export function CelebrationChips({ celebration }) {
   const { t } = useLocale()
   const years = celebration?.anniversary?.years ?? null

@@ -1,34 +1,11 @@
-/**
- * Postanın HTML gövdesini taşıyan çerçevenin belgesi — Keşfet'in okuma bölmesi, çentiğin posta
- * kartı ve büyük posta okuyucusu aynı belgeyi çizer (postanın kendi tasarımı, beyaz kâğıt).
- *
- * Güvenlik reçetesi (çağıran iframe'e `sandbox="allow-popups allow-popups-to-escape-sandbox"`
- * verir: script, form ve same-origin KAPALI, yalnız `target="_blank"` çalışır; telefon okuyucusunun
- * içeriği kadar uzayan çerçevesi boyu okumak için yalnız `allow-same-origin` ekler — `FitFrame`):
- *   `img-src data:`     → uzak görsel yüklenmez; bültenlerin takip pikselleri istek çıkarmaz
- *   `style-src 'unsafe-inline'` → postanın kendi satır içi stili geçer
- *   `base target=_blank`→ bağlantılar yeni sekmede, çerçeve içinde değil
- *
- * Gerçek görseller yine görünür: gömülü (`cid:`) ekler indirilip `data:` URL'e çevrilir
- * (`lib/mailImages.js` › `fetchInlineImages` + `lib/mailHtml.js` › `inlineCidImages`). Uzakta
- * barındırılan görsel mühürlü bir kutu olur ve dipnotta söylenir.
- *
- * Koyu temada da BEYAZ: postanın kurumsal tasarımı açık zemine göre kurulu. Kâğıdı koyu
- * kabuktan ayıran kenar boşluğu çağıranda (`components/common/mail/ReaderBody`).
- * Ayrıntı: `docs/features/kesfet.md`, `docs/features/sag-centik.md`.
- */
-/** Dipnot METİNDİR; çerçeveye HTML olarak sızmaması için kaçırılır. */
 function escapeText(value) {
   return String(value).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`)
 }
 
-/** Çerçevenin içerik politikası — OneNote okuyucusu da aynısını kullanır (`lib/onenote/onenoteFrame`). */
 export const FRAME_CSP =
   "default-src 'none'; img-src data:; style-src 'unsafe-inline'; font-src data:; base-uri 'none'; form-action 'none'"
 
 export function readerFrameDoc(html, { note } = {}) {
-  // ⚠️ Renkler TOKEN DEĞİL, SABİT. Çerçeve AYRI bir belge: `var(--foreground)`
-  // orada tanımsız ve metin siyaha düşerdi.
   const bg = "#ffffff"
   const fg = "#1f2328"
   const quote = "#6b7280"
@@ -81,8 +58,6 @@ export function readerFrameDoc(html, { note } = {}) {
   hr{border:0;border-top:1px solid ${rule};margin:1.2em 0}
   pre{white-space:pre-wrap}
 </style></head><body>${html}${
-    // ⚠️ DİPNOT ÇEVİRİYİ ÇAĞIRANDAN ALIR. Çerçeve AYRI bir belge: `useLocale`
-    // oraya ulaşmıyor ve metni burada yazmak dört sözlük kuralını delerdi.
     note ? `<p class="tyro-sealed-note">${escapeText(note)}</p>` : ""
   }</body></html>`
 }

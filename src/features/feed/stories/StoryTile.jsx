@@ -3,16 +3,10 @@ import { PersonAvatar } from "@/components/common/PersonAvatar"
 import { cn } from "@/lib/utils"
 import { STORY_ICON, STORY_KIND_LABEL, storyCaption, storyRing } from "./storyData"
 
-/**
- * Şeritteki tek hikâye: halkalı avatar, ad, altyazı. Basınca `onView(düğme)` hikâye
- * görüntüleyicisini açar (düğme, kapanınca odağın döneceği yer). `wide`: masaüstü ölçüsü.
- */
 export function StoryTile({ story: s, photo, wide, onView, t, locale }) {
   const first = s.name.split(/\s+/)[0]
   const caption = storyCaption(t, s)
   return (
-    // Ad içerikten: tam ad, ekip ve tür ekran okuyucuya, kısa ad göze; görünen altyazı adın sonunda
-    // (sesle "Deniz" diyen bulur — görünen metin erişilebilir adın içinde).
     <button
       type="button"
       aria-haspopup="dialog"
@@ -22,8 +16,8 @@ export function StoryTile({ story: s, photo, wide, onView, t, locale }) {
         wide ? "w-20" : "w-[4.5rem]",
       )}
     >
-      {/* Halka ve boşluk grid: avatar satır içi blok kalsaydı yazı satırının alt payını alır,
-          iç kutu avatardan uzun olur ve halka yumurtalaşıp avatar yukarı kayardı. */}
+      {
+}
       <span
         aria-hidden="true"
         className={cn(

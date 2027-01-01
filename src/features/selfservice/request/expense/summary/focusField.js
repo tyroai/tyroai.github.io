@@ -1,6 +1,5 @@
 import { formErrors } from "@/lib/requestForm"
 
-// Kartta "+ alan" ile, tabloda sütun değilse "Ayrıntı"da duran alanlar.
 const DETAIL = new Set(["note", "location", "people"])
 const FIRST =
   "[data-row-start] button, [data-row-start] input, [data-cell] button, [data-cell] input"
@@ -10,7 +9,6 @@ const lineOf = (idBase, rowId) => document.getElementById(`${idBase}-${rowId}`)
 const coarse = () => Boolean(window.matchMedia?.("(pointer: coarse)").matches)
 const later = (fn) => requestAnimationFrame(() => requestAnimationFrame(fn))
 
-/** Kalemin alanının odaklanacak öğesi: kimliğiyle (kart ve tablo aynı adı taşır) ya da hücresi. */
 export function fieldOf(idBase, rowId, field) {
   const own = document.getElementById(`${idBase}-${rowId}-${field}`)
   if (own) return own
@@ -19,7 +17,6 @@ export function fieldOf(idBase, rowId, field) {
   return cell.matches("button, input") ? cell : cell.querySelector("button, input")
 }
 
-/** Görünür değilse (yapışık başlığın altı, gövdenin dışı) ortaya kaydırır, sonra odaklar. */
 function reveal(el) {
   const box = el.closest(".overflow-y-auto")?.getBoundingClientRect()
   const at = el.getBoundingClientRect()
@@ -30,11 +27,6 @@ function reveal(el) {
 
 const shown = (el) => Boolean(el?.getClientRects().length)
 
-/**
- * Masraf kaleminin alanına götürür (özetin "Eksikler"i, ileri tarih): tabloda hücre, kartta alan.
- * Alan çizili değilse (telefonda kapalı kart, tabloda "Ayrıntı"daki alan) önce kalem ve ayrıntısı
- * açılır, odak bir sonraki çizimde.
- */
 export function focusField(expense, idBase, rowId, field) {
   const now = fieldOf(idBase, rowId, field)
   if (shown(now)) return reveal(now)
@@ -46,11 +38,6 @@ export function focusField(expense, idBase, rowId, field) {
   })
 }
 
-/**
- * Kalem açılınca (elle giriş, fişler geldi) odak ilk BOŞ alanına — ekrandaki sırayla (tabloda
- * kategori, kartta tutar). Dokunmatikte yazı alanına odak verilmez (klavye açılmasın). Kalem
- * kapalıysa (kartlarda açık olan başka kalem) odak yerinde kalır.
- */
 export function focusFirstEmpty(idBase, row) {
   if (!row) return
   later(() => {

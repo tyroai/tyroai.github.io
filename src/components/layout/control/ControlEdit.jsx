@@ -27,15 +27,8 @@ const BUILTIN_ICON = {
   "tool:oof": MailReply01Icon,
   "tool:shortcuts": Link04Icon,
 }
-// Ekleme listesinin sırası: header'ın önerdikleri önce, gerisi katalog sırasıyla.
 const CANDIDATES = [...new Set([...HEADER_SUGGESTED, ...HEADER_IDS])]
 
-/**
- * Denetimleri düzenle (macOS'taki gibi): kutucuklar önizleme, "−" ile çıkar, sürükleyerek ya da
- * ok tuşlarıyla sırası değişir (kısayollar hep sonda); altta eklenebilecek düğmeler ve widget'lar
- * (bu kişiye açık olanlar). Her değişiklik hemen kaydedilir ve ekran okuyucuya söylenir;
- * kaldırılan kutucuğun yerine odak sıradakine geçer, liste bitince "Bitti"ye.
- */
 export function ControlEdit({ tiles, available, onDone }) {
   const { t } = useLocale()
   const look = useControlLook()
@@ -86,7 +79,7 @@ export function ControlEdit({ tiles, available, onDone }) {
             {t("control.glass.title")}
             <span className="cc-badge">{t("control.glass.beta")}</span>
           </span>
-          {/* Dokunma hedefi satırın tamamı (label): anahtarın kendisi küçük kalabilir. */}
+          { }
           <input
             type="checkbox"
             role="switch"
@@ -94,7 +87,6 @@ export function ControlEdit({ tiles, available, onDone }) {
             checked={look === "glass"}
             onChange={(e) => {
               setControlLook(e.target.checked ? "glass" : null)
-              // Yapışkan açılışın şekli kartın zeminini yeniden ölçsün (camda söner).
               requestAnimationFrame(() => window.dispatchEvent(new Event("resize")))
             }}
           />

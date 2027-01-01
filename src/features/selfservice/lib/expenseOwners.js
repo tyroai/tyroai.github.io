@@ -1,19 +1,10 @@
-/**
- * "KİMİN ADINA" — kişinin masraf girebileceği kişiler (saf). Kaynak İK MCP'sinin
- * `list_expense_owners`ıyla aynı tablo, görevli okur (`api/lib/selfServiceExpense.js`):
- * `delegatedemail` = kişinin e-postası, şirket `hrms`. Satır, yetkiyi VEREN kişiyi
- * (`delegatingemail`) taşır. Süresi dolmuş ya da henüz başlamamış yetki listeye girmez: ERP o kişi
- * adına masrafı reddeder.
- */
 
 const lower = (s) =>
   String(s ?? "")
     .trim()
     .toLowerCase()
-// ERP boş bitiş tarihini 1900 olarak tutar: süresiz yetki.
 const OPEN_END = "1901"
 
-/** Yetki şu an geçerli mi (`from` ≤ şimdi ≤ `to`; bitişsiz yetki süresiz). */
 export function isActiveDelegation(row, now = new Date()) {
   const iso = now.toISOString()
   const from = row?.from
@@ -22,7 +13,6 @@ export function isActiveDelegation(row, now = new Date()) {
   return !to || to < OPEN_END || to >= iso
 }
 
-/** "ali.veli" → "Ali Veli" — ad okunamazsa gösterilecek yedek. */
 export function nameFromAlias(alias) {
   return String(alias ?? "")
     .split("@")[0]
@@ -32,7 +22,6 @@ export function nameFromAlias(alias) {
     .join(" ")
 }
 
-/** ERP adları tümü büyük ("TİMUR KARAMAN"): Türkçe kuralıyla baş harfler büyük. */
 export function titleCaseName(raw) {
   return String(raw ?? "")
     .trim()
@@ -45,10 +34,6 @@ export function titleCaseName(raw) {
     .join(" ")
 }
 
-/**
- * Yetki satırları → `[{ email, name }]`: yalnız geçerli yetkiler, kişi başına bir kez, kişinin
- * kendisi hariç (o "Kendim"), ada göre sıralı. `names`: e-posta (küçük harf) → ERP'deki ad.
- */
 export function ownersFromDelegations(rows, { self = [], names = {}, now = new Date() } = {}) {
   const mine = new Set(self.map(lower))
   const seen = new Map()

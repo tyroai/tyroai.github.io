@@ -14,7 +14,6 @@ function Part({ title, note, children }) {
   )
 }
 
-/** Toplantıya götürülecek tek sayfa (A4 dik). Kişi adı yok. */
 export function Sheet({ model, scope, asOf }) {
   const { t, doc, words } = useReport()
   const { stat, before, figures, backlog, roots } = model

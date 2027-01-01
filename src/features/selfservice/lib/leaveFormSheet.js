@@ -9,19 +9,7 @@ import {
 } from "@/features/selfservice/lib/formShell"
 import { extraValue } from "@/lib/selfServiceFields"
 
-/**
- * PERSONEL İZİN/GÖREV FORMU — Self Servis kaydından (sohbettekinin aynısı, HR MCP
- * `services/leave_form.py`). Alanlar ERP'nin basılı formununkiler (istek üzerine);
- * görünüm bizim tema, A4 DİKEY, tek renk vurgu.
- *
- * Kaynaklar: kayıt (tür, tarih-saat, süre, açıklama) · Self Servis profili (ad, sicil, işe giriş,
- * şirket, bölüm, pozisyon — profil başlığında ne yazıyorsa o) · izin bakiyesi (kalan gün).
- * İşe başlama (dönüş) tarihi YOK, istek üzerine; yerinde izin bitiş tarihi. Değer hücreleri `data-f` taşır:
- * sohbetteki form tyro'da aynı anahtarlarla doldurulur (`leaveFormFill.js`).
- */
 
-// İzin formu A4 DİKEY ve sade: ERP'nin "Personel İzin/Görev Formu"nun alanları, tek renk (lacivert)
-// vurgu. Kutular ERP'nin etiket | değer düzeni; köşe, tipografi ve çizgiler bizim tema.
 const LEAVE_CSS =
   "@page{size:A4 portrait;margin:12mm}" +
   ".sheet{width:186mm;padding:11mm 11mm 8mm}" +
@@ -39,10 +27,6 @@ const LEAVE_CSS =
 
 const clock = (v) => (typeof v === "string" ? v.slice(0, 5) : "")
 
-/**
- * İzin formunun verisi: kayıt + kişi (`{ profile, worker, balance }`, Self Servis'in kendisi).
- * Düz metin döner, render kaçırır.
- */
 export function leaveFormData(record, person) {
   const profile = person?.profile ?? {}
   const planned = Boolean(extraValue(record.extra, "planned"))
@@ -53,14 +37,11 @@ export function leaveFormData(record, person) {
     name: profile.name ?? "",
     personnelNo: profile.personnel ?? person?.worker?.personnel ?? "",
     hireDate: formDate(profile.hireDate),
-    // Profil başlığındaki şirket çipiyle aynı: İK görünümü, kısa ad (`metaOf`).
     company: companyLabel(profile.companyCode, profile.company ?? ""),
     department: profile.department ?? "",
     position: profile.title ?? "",
     leaveType: type && planned ? `${type} - Planlı` : type,
-    // Başlıktaki rozet yalnız tür adı ("Yıllık İzin"); planlı bilgisi tablodaki Türü satırında.
     typeName: type,
-    // Tam günlükte "1,00 gün · 8,50 saat"; gün altında yalnız saat ("0,00 gün" yazılmaz).
     duration: days > 0 ? `${formAmount(days)} gün` : hours > 0 ? `${formAmount(hours)} saat` : "",
     durationNote: days > 0 && hours > 0 ? `${formAmount(hours)} saat` : "",
     startDate: formDate(record.start),
@@ -88,7 +69,6 @@ export function renderLeaveForm(d) {
     field("Süresi", v("duration"), { unit: v("durationNote") }) +
     field("Kalan Yıllık İzin Bakiyesi (Gün)", v("balance")) +
     field("Açıklama", v("description"))
-  // "Personel İmzası" satırının biçimi `signedForm.js` ile SÖZLEŞME: imza oraya konur.
   const sign =
     `<div><div><b></b><span>Personel İmzası</span></div><p>${v("name")}</p></div>` +
     "<div><div><b></b><span>Yönetici İmzası</span></div><p></p></div>"

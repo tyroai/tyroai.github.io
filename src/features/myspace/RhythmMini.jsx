@@ -13,17 +13,6 @@ import { compactHours } from "./rhythmFormat"
 import { WeekSelect } from "./RhythmWeek"
 import "./rhythmMini.css"
 
-/**
- * Toplantı ritmin — panodaki KÜÇÜK kart (2+1+1 ızgaranın dar hücresi). Büyük kartın özü:
- *
- * - başlıkta hafta seçici (geçen · bu · gelecek hafta, büyük kartla aynı);
- * - haftanın toplantı süresi büyük ("19 sa 30 dk"), altında kaç toplantı;
- * - haftanın ritmi: her gün ince bir sütun, ortak ölçekte (sakin hafta yoğun görünmesin); en yoğun
- *   gün paletin dolgusu, bugün paletin tonu, öteki günler sakin gri. **Her sütun bir düğme:**
- *   üstüne gelince ya da basınca büyük karttaki gün balonu açılır (`useRhythmTips`: o günün
- *   toplantıları, süresi, çakışma notu; listeden önizleme ve özet) — ayrı pencere yok;
- * - altta boş odak süresi (geçen haftada yok) ve mesai dışı toplantı sayısı (varsa uyarı tonu).
- */
 export function RhythmMini({ cal, load, now, className }) {
   const { t, locale } = useLocale()
   const [week, setWeek] = useState("current")
@@ -35,7 +24,6 @@ export function RhythmMini({ cal, load, now, className }) {
   const total = days.reduce((s, d) => s + d.minutes, 0)
   const h = Math.floor(total / 60)
   const m = total % 60
-  // Ölçek üç haftanın ortak tepesi (büyük kartla aynı kural).
   const peak = Math.max(
     60,
     ...load.current.map((d) => d.minutes),
@@ -105,8 +93,8 @@ export function RhythmMini({ cal, load, now, className }) {
                     aria-label={t("myspace.rhythm.dayAria", { day, minutes: d.minutes })}
                   >
                     <span aria-hidden="true" className="rm-track">
-                      {/* Degrade izin boyuna göre ölçeklenir (`--rm-k`): kısa çubuk degradenin başını, uzun çubuk
-                    devamını gösterir — yedi çubuk tek renk cetvelini paylaşır. */}
+                      {
+}
                       <span
                         className="rm-fill"
                         style={{ height: `${pct}%`, "--rm-k": pct > 0 ? 100 / pct : 1 }}

@@ -48,38 +48,19 @@ function sameDay(a, b) {
   )
 }
 
-/** `trigger`/`side`/`align`: bkz. MailPopover — çentik aynı paneli soldan açar. */
 export function CalendarPopover({ trigger, side, align = "end", open, onOpenChange } = {}) {
   const { locale, t } = useLocale()
-  /* Rozet kapısı — gerekçe tetikleyicinin yanında. */
   const wide = useMediaQuery("(min-width: 1024px)")
   const today = startOfDay(new Date())
-  // Doubles as the mini-grid's anchor: collapsed, the grid shows this date's
-  // week + the next; expanded, this date's month. See CalendarMonthGrid.
   const [visibleMonth, setVisibleMonth] = useState(today)
   const [selectedDay, setSelectedDay] = useState(null)
-  // Collapsed by default, like the macOS Outlook dropdown: the agenda is the
-  // content, the grid is navigation.
   const [gridCollapsed, setGridCollapsed] = useState(true)
 
-  // Fetch a window that covers the visible grid, TODAY, and the whole agenda
-  // — whichever direction the user has navigated. The agenda anchors to
-  // `selectedDay ?? today` regardless of what month the grid shows, so a
-  // window derived from the grid alone breaks the moment someone pages back:
-  // June's window ends in July, today's buckets all miss it, fourteen days
-  // print "no events" over a full calendar, and the header badge zeroes — and
-  // stays zeroed, because this component lives in the always-mounted header.
   const { rangeStart, rangeEnd } = useMemo(
-    // Formül `@/lib/calendarRange`'de: sohbetteki referans seçici de aynı
-    // aralığı istiyor ve önbellek anahtarı tam ISO aralığını içerdiği için
-    // bir milisaniyelik fark ikinci bir çekim demek.
     () => calendarRange({ visibleMonth, selectedDay, today }),
     [visibleMonth, selectedDay, today],
   )
 
-  // Takvimi bizimle paylaşan kişiler. Liste bu tarayıcıda saklanır; Graph
-  // "kim paylaştı" diye sorulabilecek bir uç sunmuyor (bkz. sharedCalendars).
-  // Takvim sayfası ve Pano'nun widget'ıyla AYNI liste: biri değiştirince ötekiler görür.
   const [people, updatePeople] = useSharedPeople()
 
   const { status, events, refresh, error, detail, unreachable } = useCalendarEvents(
@@ -91,36 +72,21 @@ export function CalendarPopover({ trigger, side, align = "end", open, onOpenChan
   const staleSession = error && error !== "consent_required"
   const { instance, accounts } = useMsal()
 
-  // Popup first, then refetch — the user stays exactly where they were.
   async function connect() {
     const ok = await requestGraphScopes(instance, accounts[0], ["Calendars.Read"])
     if (ok) refresh()
   }
 
-  /**
-   * Takvim eklemek için ADAY kişiler — kendi toplantılarının katılımcıları.
-   *
-   * Kullanıcının elle adres yazmasını istemiyoruz: takvimini paylaşan kişi
-   * neredeyse her zaman aynı toplantılarda bulunduğu biri ve o veri ZATEN
-   * elimizde (etkinliklerin katılımcı listesi). Sık görüneni öne alır;
-   * dizin araması yeni bir izin isterdi.
-   */
   const myAddress = (accounts[0]?.username ?? "").toLowerCase()
   const candidates = useMemo(() => derivePeopleFromEvents(events, myAddress), [events, myAddress])
 
   const marked = useMemo(() => daysWithEvents(events), [events])
 
-  // Today's meetings, shown on the trigger the way mail shows unread — the
-  // point is to answer "anything on today?" without opening anything.
   const todayCount = useMemo(
     () => groupEventsByDay(events, today, 1)[0]?.events.length ?? 0,
     [events, today],
   )
 
-  // Agenda starts at the selected day when the user picks one, otherwise
-  // today. EMPTY days stay in — Outlook lists "Çarşamba · 12 Ağustos /
-  // Zamanlanan etkinlik yok" rather than skipping the day, and that absence
-  // is information: it answers "is Wednesday free?" without being asked.
   const agendaFrom = selectedDay ?? today
   const buckets = useMemo(
     () => groupEventsByDay(events, agendaFrom, AGENDA_DAYS),
@@ -128,7 +94,6 @@ export function CalendarPopover({ trigger, side, align = "end", open, onOpenChan
   )
   const hasAnyEvent = useMemo(() => buckets.some((b) => b.events.length > 0), [buckets])
 
-  // Arama yüklü aralığın tamamında (bkz. calendarRange); panel kapanınca sıfırlanır.
   const [searchOpen, setSearchOpen] = useState(false)
   const [query, setQuery] = useState("")
   const [filter, setFilter] = useState("all")
@@ -157,7 +122,6 @@ export function CalendarPopover({ trigger, side, align = "end", open, onOpenChan
   function step(direction) {
     setVisibleMonth((m) => {
       if (gridCollapsed && !searchOpen) {
-        // Two visible weeks — a step is a fortnight, not a month.
         const next = new Date(m)
         next.setDate(next.getDate() + direction * 14)
         return next
@@ -175,19 +139,18 @@ export function CalendarPopover({ trigger, side, align = "end", open, onOpenChan
       }}
     >
       <PopoverTrigger asChild>
-        {/* Sayı yalnız dar ekranda: masaüstünde çentik aynı sayıyı zaten
-            gösteriyor (bkz. docs/features/header-panelleri.md). */}
+        {
+}
         {trigger ?? <DateTimePill badge={wide ? 0 : todayCount} />}
       </PopoverTrigger>
-      {/* gap-0 matters: PopoverContent's base classes include flex-col gap-4,
-          which would space every section a full rem apart. */}
-      {/* Ölçü tarifi MailPopover.jsx'te yazılı — DÖRT panel aynı reçeteyi paylaşır. */}
+      {
+}
+      { }
       <PopoverContent
         side={side}
         align={align}
         sideOffset={side ? 14 : 8}
         collisionPadding={24}
-        // Esc önce aramanın metnini, sonra aramayı kapatır; paneli üçüncüsü.
         onEscapeKeyDown={(e) => {
           if (!searchOpen) return
           e.preventDefault()

@@ -7,17 +7,10 @@ import { ActionButton } from "@/components/common/ActionButton"
 import { useLocale } from "@/hooks/useLocale"
 import { TaskPreviewCard } from "@/features/myspace/preview/TaskPreviewCard"
 
-/**
- * Görevin ayrıntısı — masaüstünde satırın balonu, telefonda alttan çekmece: To Do'daki tam hâli
- * (`TaskPreviewCard`: teslim, önem, hatırlatma, not, adımlar), Tamamla / Yeniden aç, Bugünden çıkar
- * ve "To-Do'da aç". Panonun bildiği alanlar (`meta`: önem, not) beklemeden görünür; tam hâl gelince
- * tamamlanır. Eylemden sonra pencere kapanır: sonuç listede görünür.
- */
 export function TaskDetail({ task, meta, todo, canOpenTodo, onToggle, onRemove, onClose }) {
   const { t } = useLocale()
   const real = todo && !String(task.id).startsWith("tmp-")
   const openTo = real && canOpenTodo ? `/todo?${new URLSearchParams({ task: task.id })}` : null
-  // Kartın durumu (bitti mi, teslim) panonun eski kopyasından önce gelir.
   const item = { ...meta, ...task, listId: real ? task.listId : undefined }
   const act = (fn) => () => {
     onClose()

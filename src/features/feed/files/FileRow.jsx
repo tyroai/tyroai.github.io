@@ -32,29 +32,6 @@ import {
 import { pluralRules } from "@/lib/intl-cache"
 import { cn } from "@/lib/utils"
 
-/**
- * DOSYALARIM SATIRI — dosya, klasör, kitaplık, site, kurumsal görsel, bağlantı.
- *
- * ⚠️ **BİRİNCİL HEDEF GERÇEK BİR ÖĞE.** Dosya bir `<a href target=_blank>`:
- * düz tık uygulama içi önizlemeyi açar (Keşfet'in duyuru ve posta satırının
- * emsali — sayfa yerinde kalır), Cmd/Ctrl+tık ve orta tuş yeni sekmede
- * açar. Klasör bir `<Link>`: gezinme GEÇMİŞE yazılır, geri tuşu üst klasöre
- * döner, orta tuş klasörü yeni sekmede açar.
- *
- * ⚠️ **İÇ İÇE DÜĞME YOK.** TYRO ve ⋯ birincil öğenin KARDEŞİ; satırın içine
- * konsaydı tıklama ikisine birden giderdi (`LauncherCard`ın kalp dersi).
- *
- * ⚠️ **HOVER'A BAĞLI BİLGİ YOK.** Önizleme hem düz tıkta hem ⋯ menüsünde;
- * TYRO her zaman görünür (dokunmatikte hover yok).
- *
- * ⚠️ **İKİNCİ TUR (2026-10-01, pano):** rozet 44px; konum ve "kim · ne
- * zaman · boyut" TEK satırda (iki satırlık meta satırı her dosyayı 4 satıra
- * çıkarıyordu — "çok yoğun, gözü yoruyor"). TYRO her zaman görünür ama SOLUK,
- * satırın üstüne gelince marka rengine döner; ⋯ ince işaretçide yalnız
- * üstüne gelince/odakta, dokunmatikte her zaman. Konum satırının kökü
- * ("OneDrive'ım") daha derin parça varsa yazılmaz — glif onu zaten söylüyor;
- * tam yol ekran okuyucuda (`row.path`).
- */
 
 export function Highlighted({ text, query }) {
   const ranges = query ? highlightRanges(text, query) : []
@@ -74,7 +51,6 @@ export function Highlighted({ text, query }) {
   return out
 }
 
-/** Eşleşme özeti — tek satır, Graph'ın işaretlediği parçalar vurgulu. */
 function Snippet({ summary }) {
   const parts = parseSummary(summary)
   if (!parts.length) return null
@@ -94,23 +70,9 @@ function Snippet({ summary }) {
 }
 
 function stopEscape(e) {
-  // Sohbet rıhtımı pencere düzeyinde Escape dinliyor; menüyü kapatan Escape
-  // rıhtımı da kapatmasın (TYRO devri rıhtımı bu sayfanın yanında açıyor).
   e.stopPropagation()
 }
 
-/**
- * @param {object} p
- * @param {object} p.item
- * @param {"browse"|"flat"} p.layout  flat: konum satırı çizilir (arama, son dosyalar)
- * @param {{ icon, label, full }|null} [p.place]  konum satırı (çağıran çözüyor)
- * @param {number} p.now
- * @param {object|null} p.me
- * @param {string} [p.query]  vurgulanacak metin
- * @param {string|null} [p.href]  gezilebilir öğenin uygulama içi adresi
- * @param {(item) => void} [p.onOpenGroup]  ekip satırı: kitaplığı çöz ve git
- * @param {boolean} [p.pending]  bu satırın kitaplığı çözülüyor (ekip)
- */
 export function FileRow({
   item,
   layout = "browse",
@@ -135,14 +97,10 @@ export function FileRow({
   const { t, locale } = useLocale()
   const corporate = item.source === "corporate"
   const navigable = Boolean(href)
-  // OneNote öğesi yeni sekmeye değil Bul'un OneNote kapsamına (`useFileActions` › `openItem`).
   const external = !navigable && !isOneNoteItem(item) && opensExternally(item)
   const graphFile = item.kind === "file" && !item.cdn && Boolean(item.driveId && item.itemId)
-  // "Sen" = SON DEĞİŞTİREN benim (oluşturduğum ama Ayşe'nin değiştirdiği dosyada "Sen" yazmak yanlış olurdu).
   const mine = item.kind === "file" && isModifiedByMe(item, me)
   const otherName = (item.modifiedBy || "").split(";")[0]
-  // `hideSelf` (açılış listesi: hepsi zaten "senin son dosyaların"): "Sen" görsel olarak
-  // yazılmaz, ekran okuyucuya söylenir; başkası değiştirdiyse adıyla.
   const who =
     item.kind === "file" && !item.cdn
       ? mine
@@ -168,7 +126,6 @@ export function FileRow({
   ].filter(Boolean)
 
   const showPlace = layout === "flat" && place
-  // Kök etiketi ("OneDrive'ım ›") daha derin parça varsa düşer: glif kökü söylüyor.
   const placeLabel = showPlace
     ? place.label.includes(" › ")
       ? place.label.split(" › ").slice(1).join(" › ")
@@ -221,8 +178,8 @@ export function FileRow({
           </span>
         )}
         {mine && hideSelf && <span className="sr-only">{t("myfiles.row.youSr")}</span>}
-        {/* Metin aramasında Graph'ın eşleşme özeti: TEK satır, işaretler
-            `<mark>` olarak — `innerHTML` YOK, parçalar `parseSummary`den. */}
+        {
+}
         {query && item.summary ? <Snippet summary={item.summary} /> : null}
       </span>
       {item.kind === "group" &&
@@ -264,7 +221,6 @@ export function FileRow({
 
   let primary
   if (item.kind === "group") {
-    // Ekip bir adres değil: kitaplığı tıklayınca çözülüyor, sonra gezinme.
     primary = (
       <button
         type="button"
@@ -284,13 +240,11 @@ export function FileRow({
   } else if (item.webUrl) {
     primary = (
       <a
-        // `sourceUrl`: değiştirici tuşla yeni sekmede açan da İNDİRMESİN (`web=1`).
         href={sourceUrl(item)}
         target="_blank"
         rel="noopener noreferrer"
         aria-haspopup={external ? undefined : "dialog"}
         title={external ? t("myfiles.row.opensExternal") : undefined}
-        // Düz tık önizleme; değiştirici tuş / orta tuş tarayıcının işi (yeni sekme).
         onClick={(e) => previewOnPlainClick(e, item, onOpen, external)}
         className={hit}
       >
@@ -321,7 +275,7 @@ export function FileRow({
             triggerClassName="size-8 text-muted-foreground/70 group-hover/row:text-brand group-focus-within/row:text-brand [@media(pointer:coarse)]:size-10 relative pointer-coarse:after:absolute pointer-coarse:after:-inset-1"
           />
         )}
-        {/* Ekip satırının adresi yok (kitaplık tıklayınca çözülüyor): boş açılan bir ⋯ olmasın. */}
+        { }
         {item.kind !== "group" && (
           <RowMenu
             item={item}
@@ -341,13 +295,6 @@ export function FileRow({
   )
 }
 
-/**
- * ⋯ menüsü. Tetik ince işaretçide yalnız satırın üstüne gelince / odakta
- * görünür (`RevealMenu` sınıfları), dokunmatikte her zaman — içindekilerin
- * hepsi başka yoldan da ulaşılabilir değil, o yüzden gizli kalamaz.
- * ⚠️ Kendi OneDrive'ındaki dosyada bağlantı "OneDrive'da aç" der, "Tarayıcıda
- * aç" değil (D-10): gidilecek yer kişinin kendi sürücüsü.
- */
 export const ROW_MENU_REVEAL =
   "[@media(pointer:fine)]:opacity-0 group-hover/row:opacity-100 group-hover/tile:opacity-100 group-focus-within/row:opacity-100 group-focus-within/tile:opacity-100 focus-visible:opacity-100 data-[state=open]:opacity-100"
 
@@ -430,7 +377,6 @@ export function RowMenu({
   )
 }
 
-/** Satırlar bir kabukta, grubun başlığıyla (Sana özel'in liste tarifi; kabuk panonun `.ms-surface`i). */
 export function FileGroup({ label, count, children, className }) {
   const { locale } = useLocale()
   return (

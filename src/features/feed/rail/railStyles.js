@@ -1,4 +1,3 @@
-/** Sağ ray satırlarının ortak sınıfları: tek satır dili, seçili durum zemin (marka çizgisi yok). */
 export const ROW =
   "flex w-full items-center gap-2.5 rounded-xl px-2.5 py-1.5 text-start transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 pointer-coarse:min-h-11"
 export const ROW_ON = "bg-brand-soft text-brand-on-soft"

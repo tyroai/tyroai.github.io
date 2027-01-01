@@ -1,7 +1,6 @@
 import { getNumberFormat } from "@/lib/intl-cache"
 import { day, money, number } from "../kinds"
 
-/** Ek alanın görünen değeri (`selfServiceFields` › `extrasOf` öğesi). */
 export function extraText(item, t, locale) {
   switch (item.kind) {
     case "enum":

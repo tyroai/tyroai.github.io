@@ -19,7 +19,6 @@ import { AppLogo } from "../apps/AppLogo"
 import { ageOf } from "./inbox"
 import { BTN, BTN_PRIMARY, BTN_QUIET } from "./buttons"
 
-/** Giriş adresi @'ten bölünür: yerel ad mürekkepte, alan adı soluk (tenant farkının işareti). */
 export function PersonLine({ upn, className }) {
   const at = upn.indexOf("@")
   const local = at === -1 ? upn : upn.slice(0, at)
@@ -27,7 +26,7 @@ export function PersonLine({ upn, className }) {
   return (
     <p className={cn("min-w-0 leading-tight", className)} title={upn}>
       <span className="font-semibold text-foreground [overflow-wrap:anywhere]">{local || "—"}</span>
-      {/* Alan adı bölünmez: sığmazsa bütün olarak alt satıra iner. */}
+      { }
       <span className="inline-block max-w-full truncate align-bottom text-muted-foreground">
         {domain}
       </span>
@@ -35,7 +34,6 @@ export function PersonLine({ upn, className }) {
   )
 }
 
-/** Göreli yaş; üç günü geçen bekleme kehribar. Kesin damga balonda. */
 export function Age({ iso, pending, className }) {
   const { locale } = useLocale()
   const { aged } = ageOf(iso)
@@ -54,7 +52,6 @@ export function Age({ iso, pending, className }) {
   )
 }
 
-/** Yönetici notu: varsa okunur blok + Düzenle; düzenlerken alan ve "kişi görür" ipucu. */
 function AdminNote({ row, busy, editing, setEditing, onSave }) {
   const { t } = useLocale()
   const [text, setText] = useState(row.adminNote ?? "")
@@ -69,7 +66,6 @@ function AdminNote({ row, busy, editing, setEditing, onSave }) {
         <Textarea
           value={text}
           onChange={(e) => setText(e.target.value)}
-          // Esc vazgeçer, ⌘/Ctrl+Enter kaydeder (yazarken fareye dönülmesin).
           onKeyDown={(e) => {
             if (e.key === "Escape") {
               e.preventDefault()
@@ -111,16 +107,6 @@ function AdminNote({ row, busy, editing, setEditing, onSave }) {
   )
 }
 
-/**
- * Tek talep. Bekleyende eylemler: Onayla (birincil; yetki verir + kapatır) · Kapat (yetki
- * vermeden tamamlar) · not · ⋯ Sil. Tamamlananda: Geri al · not · ⋯ Sil. Kullanıcının notu
- * KIRPILMAZ: kırpılmış gerekçe okunmamış gerekçedir. `groupedBy`: grup başlığında yazan şey
- * (kişi ya da uygulama) satırda tekrar edilmez — bir şey bir yerde.
- *
- * Düzen kap genişliğine göre: dar kapta eylemler içeriğin altında (telefonda eşit pay); geniş
- * kapta (≥ 52rem) bilgi solda, eylemler sağ sütunda (GitHub erişim talepleri) — öğe kısalır,
- * göz solda kişiyi, sağda kararı tarar. `li` odaklanabilir: eylemden sonra odak sıradakine geçer.
- */
 export function RequestItem({
   row,
   app,
@@ -141,7 +127,6 @@ export function RequestItem({
   const pending = !row.isCompleted
   const noteLabel = row.adminNote ? t("authz.inbox.editNote") : t("authz.inbox.addNote")
 
-  // Not alanı kapanınca (kaydet · vazgeç) odak not düğmesine döner, gövdeye düşmez.
   useEffect(() => {
     if (wasEditing.current && !editing) noteRef.current?.focus()
     wasEditing.current = editing
@@ -238,7 +223,6 @@ export function RequestItem({
                   BTN_QUIET,
                   "order-3 w-9 shrink-0 px-0 text-muted-foreground pointer-coarse:w-11",
                   "@[34rem]/inbox:order-none @[34rem]/inbox:me-auto @[34rem]/inbox:-ms-2 @[34rem]/inbox:w-auto @[34rem]/inbox:px-2",
-                  // Geniş kapta sağ sütunda yer dar: 64rem'e dek yalnız ikon.
                   "@[52rem]/inbox:me-0 @[52rem]/inbox:ms-0 @[52rem]/inbox:w-9 @[52rem]/inbox:px-0 @[64rem]/inbox:w-auto @[64rem]/inbox:px-2",
                 )}
               >
@@ -290,7 +274,6 @@ export function RequestItem({
                 <DropdownMenuContent align="end" className="min-w-40">
                   <DropdownMenuItem
                     variant="destructive"
-                    // ⋯ düğmesi verilir: kutudan vazgeçilince odak oraya döner.
                     onSelect={() => onDelete(moreRef.current)}
                     className="pointer-coarse:min-h-11"
                   >

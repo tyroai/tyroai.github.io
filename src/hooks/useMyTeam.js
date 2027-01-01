@@ -10,7 +10,6 @@ const EMPTY = []
 const NO_PEERS = { status: STATUS.ready, people: EMPTY }
 const PARTS = ["reports", "manager", "peers"]
 
-/** Oturumdaki kişinin dizin kimlikleri ve adresleri (ekip arkadaşı listesinden çıkmak için). */
 function selfOf(account) {
   const claims = account?.idTokenClaims ?? {}
   const ids = [
@@ -23,20 +22,6 @@ function selfOf(account) {
   return { ids: join(ids).join(" "), addresses: join(addresses).join(" ") }
 }
 
-/**
- * Kişinin EKİBİ (`lib/teamCircle.js` › `buildTeam`) — Anasayfa'daki "Çevrem"in ekip tanımı:
- * yöneticim, aynı yöneticiye bağlı olanlar ve bana bağlı olanlar. Hiyerarşi ERP'den (`useErpTeam`,
- * ADR 0018); görevli kullanılamıyorsa Entra'dan: `useMyManagerState`, `useManagerReports`,
- * `useMyDirectReports` (yalnız o zaman sorulur). Hepsi bellekte, hesap başına, çıkışta silinir;
- * üye başına istek yok. Kişinin kendisi dizin kimliği ve adresiyle çıkar.
- *
- * Dönüş `{ status, people, counts, failed, retry }`: `status` "loading" (bir parça bekleniyor;
- * `people` o ana dek gelenler) · "ready" (en az bir parça okundu, okunamayan parça boş sayılır)
- * · "denied" · "error" · "unauthenticated". `people`: `memberFromGraph` biçimi + `relation`;
- * `counts`: `teamCounts`. `failed`: okunamayan parçalar ("reports" · "manager" · "peers"; ekran
- * eksik listeyi söyler); `retry` yalnız onları yeniden sorar — okunan liste önbelleğe yazılınca
- * aynı ekibi gösteren bütün kancalar güncellenir.
- */
 export function useMyTeam(enabled = true) {
   const { accounts } = useMsal()
   const { ids, addresses } = selfOf(accounts[0])
@@ -47,7 +32,6 @@ export function useMyTeam(enabled = true) {
   const reports = useMyDirectReports(entra, attempt)
   const managerKnown = mgr.status === STATUS.ready
   const peersState = useManagerReports(managerKnown ? mgr.managerId : null, entra, attempt)
-  // Yönetici yoksa ekip arkadaşı da yok (kesin cevap); yönetici beklenirken onlar da bekler.
   const peers = !managerKnown
     ? { status: mgr.status, people: EMPTY }
     : mgr.managerId

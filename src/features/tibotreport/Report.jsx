@@ -38,7 +38,6 @@ const TABS = {
   roots: RootsTab,
 }
 
-/** Rapor: dönem ve filtre bütün sekmelerde ortak; görünümün tamamı adreste (`useReportView`). */
 export function Report({ doc, refresh, problem }) {
   const { t, locale } = useLocale()
   const words = useMemo(() => wordsFor(locale, t), [locale, t])
@@ -53,7 +52,6 @@ export function Report({ doc, refresh, problem }) {
   const [filtering, setFiltering] = useState(false)
   const [presenting, setPresenting] = useState(false)
   const [print, setPrint] = useState(null)
-  // Tam ekran izni yalnız basışın içinde verilir (telefonda yok, sunum yine açılır).
   const present = () => {
     document.documentElement.requestFullscreen?.().catch(() => {})
     setPresenting(true)
@@ -67,7 +65,6 @@ export function Report({ doc, refresh, problem }) {
   const swap = useCallback((pick) => setTrail((s) => [...s.slice(0, -1), pick]), [])
   const setPrefer = useCallback((v) => show({ prefer: v }), [show])
   const onFilters = useCallback((next) => show({ filters: next }), [show])
-  // Ayrıntıdaki talepler: bütün rapor onlara süzülür. Açık iş dönemden bağımsız, kendi sekmesinde.
   const narrow = useCallback(
     (pick) => {
       setTrail([])
@@ -83,7 +80,6 @@ export function Report({ doc, refresh, problem }) {
     },
     [doc, filters, show],
   )
-  // `step`: Genel Bakış'ta basılan adım Kök Neden'de seçili açılır.
   const [step, setStep] = useState(null)
   const goTo = useCallback(
     (name, key = null) => {
@@ -92,7 +88,6 @@ export function Report({ doc, refresh, problem }) {
     },
     [show],
   )
-  // Kök Neden'den çıkınca seçili adım unutulur (bölüm kenar menüsünden de değişir).
   useEffect(() => (tab === "roots" ? () => setStep(null) : undefined), [tab])
   const title = t(`tibotReport.tab.${tab}`)
   useEffect(() => {
@@ -114,14 +109,12 @@ export function Report({ doc, refresh, problem }) {
     numberingSystem: "latn",
   }).format(new Date(doc.asOf))
   const View = TABS[tab]
-  // Bekleyen iş dönemden bağımsız: dönem boş olsa da gösterilir.
   const empty = tab === "backlog" ? !model.all.length : !model.rows.length
   return (
     <ReportContext value={context}>
       <PageHeading
         className="trp-head"
         eyebrow={
-          // Üst etiket büyük harfle yazılır; uygulamanın adı kendi yazımıyla kalır.
           <>
             <span className="trp-app">{APP}</span>
             <span>· {t("tibotReport.eyebrow")}</span>
@@ -144,7 +137,7 @@ export function Report({ doc, refresh, problem }) {
           />
         }
       />
-      {/* Geniş ekranda bölümler kenar menüsünde; telefonda menü çekmecede, şerit tek dokunuş. */}
+      { }
       {phone && (
         <div className="trp-tabs">
           <SegmentedControl

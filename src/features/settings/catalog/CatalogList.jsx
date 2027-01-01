@@ -4,11 +4,6 @@ import { useLocale } from "@/hooks/useLocale"
 import { useMediaQuery } from "@/hooks/useMediaQuery"
 import { CatalogRow } from "./CatalogRow"
 
-/**
- * Sıralanabilir liste. Sürükleme yalnız farede ve tam listede (arama/filtre açıkken sıra
- * anlamsız); klavye Alt+↑/↓ ve menü her zaman. Taşınan satır odağını korur, ekran okuyucuya
- * yeni sırası söylenir.
- */
 export function CatalogList({
   kind,
   items,
@@ -37,7 +32,6 @@ export function CatalogList({
   const canDrag = fine && !filtered && !sortMode
   const indexOf = (id) => items.findIndex((x) => x.id === id)
 
-  // Satır DOM'da yer değiştirince odak düşebilir: taşınanı yeniden odakla.
   useEffect(() => {
     const pending = refocus.current
     if (!pending || !listRef.current) return
@@ -47,7 +41,6 @@ export function CatalogList({
     if (target && document.activeElement !== target) target.focus({ preventScroll: false })
   }, [items, sortMode])
 
-  // Yeni kayıt listenin sonuna düşer: görünür alana getir (odak "Yeni" düğmesine döner).
   useEffect(() => {
     if (!flashId || !listRef.current) return
     const row = listRef.current.querySelector(`[data-row="${CSS.escape(String(flashId))}"]`)
@@ -74,7 +67,6 @@ export function CatalogList({
       onDragStart: (e) => {
         setDragId(item.id)
         e.dataTransfer.effectAllowed = "move"
-        // Firefox veri olmadan sürüklemeyi başlatmaz.
         e.dataTransfer.setData("text/plain", String(item.id))
       },
       onDragOver: (e) => {

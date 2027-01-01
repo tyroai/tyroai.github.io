@@ -29,22 +29,13 @@ export type SummaryId =
 
 export interface SummaryTile {
   id: SummaryId
-  /** Sıralama ölçüsü: karonun saydığı adet (odakta saat). */
   weight: number
-  /** Kalın sayı ("11", "3 sa 30 dk") ve kısa etiket ("toplantı · 8,5 sa"). */
   value: string
   label: string
-  /** Görevde gecikmiş sayısı (etiketin sonunda kırmızı); yoksa boş. */
   late: string
-  /** Gün karoları için ilk gün: basınca o güne gidilir. */
   firstKey: string | null
 }
 
-/**
- * Hafta (ya da ay) özetinin karoları: toplantı, görev, odak, kendi iznin, ekipten izinde olanlar,
- * kutlama, resmî tatil. Sıfır olan yazılmaz; en dolu önce. `sections`: dönemin günleri
- * (`allSections`), `loadText`: süre metni ("3 sa 30 dk").
- */
 export function planSummary(
   stats: SummaryStats,
   sections: readonly Section[],
@@ -66,7 +57,6 @@ export function planSummary(
         const id = r.person?.id ?? ""
         if (!celebrations.has(id)) celebrations.set(id, s.key)
       } else if (r.holiday) {
-        // Arife yarım gün: tatil sayılmaz.
         if (!r.holiday.eve && !holidays.has(r.holiday.key)) holidays.set(r.holiday.key, s.key)
       } else if (
         (r.kind === "allDay" && r.event?.showAs === "oof") ||
@@ -139,6 +129,5 @@ export function planSummary(
         first(holidays.values()),
       ),
     )
-  // Sıralama kararlı: eşit doluluktakiler yukarıdaki sırada kalır.
   return tiles.sort((a, b) => b.weight - a.weight)
 }

@@ -58,14 +58,6 @@ function Section({ icon, title, count, action, children }) {
   )
 }
 
-/**
- * Özetin gövdesi — Copilot'un konuşulanları (başlık · metin · alt maddeler),
- * yapılacaklar (sorumluyla) ve kişinin anıldığı yerler (saat · konuşan ·
- * cümle). Metin toplantının dilinde gelir: `lang` verilmez, tarayıcı karar
- * verir; uzun cümleler sarar, hiçbir şey kırpılmaz. Her yapılacak tek tek ya
- * da hepsi birden To Do'ya eklenir (`useActionTodos`). Kişiye düşen yapılacaklar (ad kesin
- * eşleşince, `lib/actionOwner`) önde ve sorumlusu "Sen".
- */
 export function SummaryBody({ insight, subject, t, locale }) {
   const time = getDateTimeFormat(locale, OPTS_TIME)
   const todos = useActionTodos(insight.actions, subject, t)

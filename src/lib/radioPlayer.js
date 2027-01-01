@@ -4,18 +4,7 @@ import { readRadioPrefs, writeRadioPrefs } from "@/lib/radioPrefs"
 import { setRadioActive } from "@/lib/radioSignal"
 import { onSessionClear } from "@/lib/sessionCache"
 
-/**
- * Radyo çaları — sayfadan BAĞIMSIZ tek örnek: sayfa değişince yayın kesilmez, header'daki
- * hap ve işletim sisteminin medya denetimleri (Media Session: klavyenin medya tuşları,
- * kilit ekranı) aynı çalara bağlı. Durum `{ station, status, volume, muted, error, since }`;
- * `status`: idle · loading · playing · paused · error; `since` dinlemenin başladığı an.
- *
- * ⚠️ Her istasyon (ve her devam) YENİ bir `Audio`: canlı yayında duraklatıp devam etmek
- * eski tamponu çalardı; eski öğenin olayları da yeni istasyonun durumunu bozamaz.
- * Duraklatınca bağlantı kapanır (veri boşa inmez), devamda canlıya yeniden bağlanılır.
- */
 const STALL_MS = 15000
-// Kararlı çalmadan (bu kadar) sonra kopan yayına yeniden bağlanılır.
 const STABLE_MS = 30000
 
 let state = {
@@ -25,13 +14,12 @@ let state = {
   muted: false,
   since: null,
 }
-// Son duyulur düzey: %0'da "sesi aç" buna döner (yalnız bayrağı çevirmek sessiz bırakıyordu).
 let audible = state.volume > 0 ? state.volume : null
-let current = null // { audio, ctrl }
+let current = null
 let queue = []
 let stall = null
-let retried = false // bu çalma için yeniden denendi mi
-let cors = false // çalan öğe CORS'lu mu
+let retried = false
+let cors = false
 let sessionFor = null
 const listeners = new Set()
 const clicked = new Set()
@@ -57,7 +45,6 @@ function clearStall() {
   stall = null
 }
 
-// Bağlanamayan ya da takılan yayın sonsuza dek "bağlanıyor" demesin.
 function armStall() {
   clearStall()
   stall = setTimeout(() => state.status === "loading" && failOrRetry(), STALL_MS)
@@ -80,12 +67,6 @@ function fail() {
   emit({ status: "error", error: "unavailable", since: null })
 }
 
-// Yayın CORS'lu açılır: header çubukları sesi ancak böyle ölçebiliyor (`radioMeter`), HLS'in
-// başka sunucudan gelen parçalarını da Chromium'un yerleşik HLS'i ancak böyle kabul ediyor (ör.
-// radyotvonline edge → chunks2). En çok dinlenen 49 yayının hepsi izin veriyor (ölçüldü).
-// Düşen bağlantı bir kez yeniden denenir, CORS'SUZ: izin vermeyen yayın da çalsın; ayrıca
-// StreamTheWorld'ün yönlendirme sunucusu ara sıra yanıtsız kalıyor, yeni istek genelde hemen
-// çalıyor. Uzun süre çaldıktan sonra kopan yayın (mobil ağ) aynı biçimde yeniden bağlanır.
 function failOrRetry() {
   const st = state.station
   const stable = state.since != null && Date.now() - state.since >= STABLE_MS
@@ -106,17 +87,14 @@ function attach(station, withCors) {
   on("playing", () => {
     clearStall()
     if (withCors) attachMeter(audio)
-    // Tamponlamadan dönüş süreyi sıfırlamaz.
     emit({ status: "playing", error: null, since: state.since ?? Date.now() })
   })
   on("waiting", () => {
     emit({ status: "loading" })
     armStall()
   })
-  // Sistemden gelen duraklatma (kulaklık çıktı, başka uygulama sesi aldı).
   on("pause", () => state.status === "playing" && pauseRadio())
   on("error", failOrRetry)
-  // Canlı yayında "bitti" = sunucu bağlantıyı kapattı.
   on("ended", failOrRetry)
   audio.src = station.url
   current = { audio, ctrl }
@@ -150,7 +128,6 @@ export function pauseRadio() {
   emit({ status: "paused", since: null })
 }
 
-/** Çalıyorsa duraklat, değilse (verilen ya da son) istasyonu çal. */
 export function toggleRadio(station = state.station) {
   const busy = state.status === "playing" || state.status === "loading"
   if (busy && (!station || station.id === state.station?.id)) pauseRadio()
@@ -164,12 +141,10 @@ export function stopRadio() {
 }
 onSessionClear(stopRadio)
 
-/** Sonraki/önceki ve medya tuşları bu sıradan yürür (widget listesini verir). */
 export function setRadioQueue(list) {
   queue = Array.isArray(list) ? list : []
 }
 
-/** Sıradaki istasyon sayısı: önceki/sonraki düğmeleri ancak sıra varken (widget verir). */
 export const radioQueueSize = () => queue.length
 
 export function stepRadio(dir) {
@@ -226,7 +201,6 @@ function syncSession() {
       try {
         ms.setActionHandler(action, fn)
       } catch {
-        // tarayıcı bu eylemi tanımıyor
       }
     }
   }

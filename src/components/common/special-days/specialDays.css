@@ -1,6 +1,3 @@
-/* Bildirim panelinin takvim görünümü (`SpecialDaysPanel`, `DayAgenda`, `DayRow`): Geri düğmesi,
-   ayın takvimi, seçili günün başlığı ve yılın tatil satırları. Yüzey, satır ve bölüm stilleri
-   `bell/bell.css`te (`--bn-*` değişkenleri panelden gelir). */
 
 .bn-icon-btn {
   position: relative;
@@ -95,7 +92,6 @@
   color: var(--bn-muted);
 }
 
-/* ── Etkileşim ───────────────────────────────────────────────────────────── */
 @media (hover: hover) {
   .bn-link:hover {
     background: var(--bn-soft);
@@ -109,7 +105,6 @@
 .bn-link:focus-visible {
   box-shadow: inset 0 0 0 2px color-mix(in oklab, var(--brand-text) 45%, transparent);
 }
-/* Dokunmatikte 44 px: küçük düğmelerin görünmez payı var. */
 @media (pointer: coarse) {
   .bn-year-row {
     min-height: 3rem;

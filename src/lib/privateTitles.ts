@@ -1,8 +1,3 @@
-/**
- * Sunum modunda kişisel öğelerin `title` ipucu da gizlenir: bulanık bir satırın üstüne gelince
- * tarayıcının ipucu metni açık açık göstermesin. Açılınca `[data-private]` içindeki `title`lar
- * `data-private-title`a taşınır (sonradan çizilenler de, gözlemciyle); kapanınca geri yazılır.
- */
 const ATTR = "data-private-title"
 const SEL = "[data-private][title], [data-private] [title]"
 

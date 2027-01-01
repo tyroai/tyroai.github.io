@@ -1,16 +1,6 @@
 import { toAdvance, toExpenses, toLeave } from "@/lib/selfServiceModel"
 import type { V2Drafts } from "./v2Api"
 
-/**
- * Self Servis v2 taslaklarını sayfanın kendi kayıt listesine katar: taslak, türünün sekmesinde,
- * tarihinin ayında "Taslak" durumlu bir satırdır. Avans ve masraf ERP'nin aynı tablolarında: listede
- * aynı numaralı kayıt varsa yenisi eklenmez, o kayda `draft` iliştirilir (satır düğmeleri onu okur).
- * İzinde (silinebilir: gönderilmemiş, reddedilmiş, iptal edilmiş) listede aynı günlerde aynı
- * durumda bir izin varsa ona iliştirilir, yoksa eklenir. Silinen taslak (`gone`) sayfanın listesi
- * henüz tazelenmemiş olsa da listeden düşer: masraf ve avans o tabloda da durur. Onaya giden kayıt
- * (`sent`, listedeki kaydın kendisi) ERP yansıtana kadar "İncelemede" görünür: listedeki taslak hâli
- * güncellenir, taslak listesinden düştüyse saklanan kayıt eklenir.
- */
 
 export type Draft = { kind: "leave" | "advance" | "expense"; source: unknown }
 type Rec = Record<string, unknown> & { kind: string; number?: string; draft?: Draft }
@@ -20,7 +10,6 @@ type Data = Record<string, unknown> & {
   expenses?: Rec[] | null
 }
 
-// Etiketler `statusKind`te kendi kategorisine düşer; ekranda dört dilde TYRO'nun adı yazar.
 const DRAFT = { status: "Draft", statusKind: "draft" }
 const LEAVE_STATE = {
   draft: DRAFT,
@@ -29,8 +18,6 @@ const LEAVE_STATE = {
 } as const
 
 type Extra = { key: string }
-// Ek alanlar anahtar anahtar birleşir: listedeki avans yalnız kalan tutarı taşır (ödeme, belge,
-// yansıtma şirketi eski tabloda yok); taslağın alanları eksikleri tamamlar, listedeki önce gelir.
 const mergeExtra = (own: unknown, more: unknown) => {
   const a = (own as Extra[] | undefined) ?? []
   const b = (more as Extra[] | undefined) ?? []
@@ -38,7 +25,6 @@ const mergeExtra = (own: unknown, more: unknown) => {
   return [...a, ...b.filter((x) => !have.has(x.key))]
 }
 
-// Bir kaydın birden çok anahtarı olabilir (izin: RecId ve günler); ilk tutan eşleşir.
 type Keys = (r: Rec) => (string | null)[]
 const attach = (list: Rec[] | null | undefined, extra: Rec[], keys: Keys) => {
   const byKey = new Map<string, Rec>()
@@ -57,14 +43,8 @@ const attach = (list: Rec[] | null | undefined, extra: Rec[], keys: Keys) => {
 }
 
 const dayKey = (d: unknown) => (d instanceof Date ? d.toDateString() : "")
-// İzin eşlemesi: aynı başlangıç ve bitiş, aynı durum kategorisi (onaylı izin asla eşleşmez). ERP,
-// taslak açılınca aynı kaydı izin listesinde "Onayda" gösteriyor: listedeki bekleyen izin taslakla
-// eşleşir, tek satır olur (aynı günlere ayrı bir taslak ve gönderilmiş izin birlikte durmaz).
 const sameKind = (k: unknown) => (k === "pending" ? "draft" : String(k))
 
-// ERP izin satırının kimliği (Dataverse sanal tablo GUID'i) son 8 baytında F&O kaydının RecId'sini
-// küçük uçlu taşır; taslağın kimliği de RecId. İkisi varsa eşleme kesindir: ERP geri çağrılan izni
-// "Reddedildi" (taslak), akışını "İptal" (liste) gösterse de tek satır kalır.
 const GUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-([0-9a-f]{4})-([0-9a-f]{12})$/i
 export function leaveRecId(r: Rec): string | null {
   const src = (r.draft as Draft | undefined)?.source as { id?: unknown } | undefined
@@ -76,15 +56,11 @@ export function leaveRecId(r: Rec): string | null {
   return id > 0n ? id.toString() : null
 }
 const dayLeaveKey = (r: Rec) => `${dayKey(r.start)}|${dayKey(r.end)}|${sameKind(r.statusKind)}`
-// Taslak iki anahtar taşır; kimliği çözülen liste satırı yalnız RecId ile eşleşir (aynı günlerdeki
-// başka bir izne yapışmaz), kimliği çözülmeyen satır günlerle.
 const leaveKeys: Keys = (r) => {
   const id = leaveRecId(r)
   if (id && !r.draft) return [`id:${id}`]
   return id ? [`id:${id}`, dayLeaveKey(r)] : [dayLeaveKey(r)]
 }
-// Silinmiş mi: kimliği olan satır (yeni taslak dahil) yalnız kimliğiyle bakılır. Aynı günlere
-// açılan yeni taslak, silinen eski taslağın günlerine takılıp listeden düşmesin.
 const leaveGoneKeys: Keys = (r) => {
   const id = leaveRecId(r)
   return id ? [`id:${id}`] : [dayLeaveKey(r)]
@@ -107,7 +83,6 @@ const leaveRec = (l: Leave) =>
 
 const num = (r: Rec) => String(r.number ?? "")
 
-/** Silinen taslakların liste anahtarları, türüne göre. */
 function goneKeys(gone: Draft[]) {
   const keys = { leave: new Set<string>(), advance: new Set<string>(), expense: new Set<string>() }
   for (const g of gone) {
@@ -119,10 +94,8 @@ function goneKeys(gone: Draft[]) {
 }
 
 const PENDING = { status: "Submitted", statusKind: "pending" }
-// Gönderilen izin durumu değişince de bulunsun: anahtar yalnız günler.
 const sentKey = (r: Rec) => (r.kind === "leave" ? `${dayKey(r.start)}|${dayKey(r.end)}` : num(r))
 
-/** Onaya giden kayıtlar: listedeki taslak hâli "İncelemede" olur; listede hiç yoksa saklanan eklenir. */
 function withSent(list: Rec[] | null | undefined, sent: Rec[]) {
   if (!sent.length) return list
   const keys = new Set(sent.map(sentKey))
@@ -132,12 +105,10 @@ function withSent(list: Rec[] | null | undefined, sent: Rec[]) {
   const seen = new Set<string>()
   const out = (list ?? []).map((r) => {
     const k = sentKey(r)
-    // Gönderilen kaydın kendisi ERP'de geri çağrıldı ya da reddedildi: ERP'nin dediği geçerli.
     if (keys.has(k) && sentIds.has(leaveRecId(r) ?? "")) {
       seen.add(k)
       if (r.statusKind === "rejected" || r.statusKind === "cancelled") return r
     }
-    // Aynı günlerdeki eski reddedilmiş/iptal izin gönderilen kaydın yerini tutmaz.
     if (!keys.has(k) || r.statusKind === "rejected" || r.statusKind === "cancelled") return r
     seen.add(k)
     return r.statusKind === "draft" ? { ...r, ...PENDING, draft: undefined } : r
@@ -168,7 +139,6 @@ export function mergeV2Drafts(
       location: a.destination,
       amount: a.amount,
       currency: a.currency,
-      // Ayrıntılar (ödeme, belge, yansıtma şirketi) taslakta da görünsün.
       paymentMode: a.payment,
       undocumented: a.undocumented,
       targetCompany: String(a.company ?? "").toUpperCase(),
@@ -190,7 +160,6 @@ export function mergeV2Drafts(
         }))
       : [{ number: e.number, date: e.date, company: e.company }]
     const [report] = toExpenses(rows) as Rec[]
-    // Kalemsiz taslakta sahte boş kalem olmasın: başlık tek başına satırdır.
     const lines = e.lines.length ? report.lines : []
     return { ...report, lines, ...DRAFT, draft: { kind: "expense", source: e } }
   }) as Rec[]

@@ -6,12 +6,6 @@ import { IconTile } from "../../field/IconTile"
 import { PILL } from "./headUi"
 import "../../field/fieldTile.css"
 
-/**
- * Dar kapta (telefon çekmecesi) başlığın katlı karosu: "Masraf bilgileri" ve altında özet
- * ("Ayşe Demir · Ekim 26 | TYRO Self Servis | Ayşe Demir"); basınca üç alan karosu altında açılır.
- * Açıkken özet söner, karo bölüm başlığı olur (değerler artık karolarda). Üç alanın da değeri
- * hep dolu (varsayılanlar): ikon kutusunda ✓. Geniş kapta görünmez.
- */
 export function HeadToggle({ id, controls, open, onToggle, label, pill, summary }) {
   return (
     <button
@@ -26,7 +20,7 @@ export function HeadToggle({ id, controls, open, onToggle, label, pill, summary 
       <span className="min-w-0 flex-1">
         <span className="flex min-h-5 min-w-0 items-center gap-1.5 text-[0.75rem] leading-4 text-muted-foreground group-aria-expanded/toggle:text-[0.875rem] group-aria-expanded/toggle:font-semibold group-aria-expanded/toggle:text-foreground">
           <span className="truncate">{label}</span>
-          {/* Açıkken etiket "Kimin adına" karosunda; burada ikinci kez durmasın. */}
+          { }
           {pill && <span className={cn(PILL, "group-aria-expanded/toggle:hidden")}>{pill}</span>}
         </span>
         <span className="grid grid-rows-[1fr] transition-[grid-template-rows,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none group-aria-expanded/toggle:grid-rows-[0fr] group-aria-expanded/toggle:opacity-0">

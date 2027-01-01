@@ -5,12 +5,7 @@ import { ErrorCause } from "@/components/common/ErrorCause"
 import { useLocale } from "@/hooks/useLocale"
 import { cn } from "@/lib/utils"
 
-/**
- * ERP izin bilgisinin notu `{ text, warn?, action? }`; hazır ve eksiksizse ya da yüklenirken null.
- */
 function erpNote({ status, reason, failed = [], detail, errors }, t, { retry, connect }) {
-  // Neden kodu: bütünüyle düştüyse `detail`, bir bölüm düştüyse o bölümün hatası. "empty"
-  // hatasızdır (rol göstermedi): nedeni bilinmez, kod yok.
   const cause = detail ?? Object.values(errors ?? {})[0]
   if (status === "denied" && reason === "consent")
     return { text: t("selfService.team.erp.consent"), action: connect, cause }
@@ -58,13 +53,6 @@ function Note({ text, warn, action, busy, cause }) {
   )
 }
 
-/**
- * Ekibim'in kibar notları. Ekip listesinin bir parçası Graph'tan okunamadıysa (`missing`):
- * liste eksik, "Tekrar dene". ERP izin bilgisi: rol göstermedi (401/403 ya da boş cevap) bilgi;
- * belirteç alınamadı "Bağlan"; hata ya da düşen bölüm "Tekrar dene" — ekip listesi Graph'tan
- * yine görünür. İkisi birden varsa iki not, tek "Tekrar dene" (`onRetry` ikisini de yeniden
- * sorar). Sorun yoksa ya da yüklenirken çizilmez.
- */
 export function TeamNotice({
   leave,
   missing = false,

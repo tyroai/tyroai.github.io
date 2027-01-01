@@ -7,7 +7,6 @@ const KBD =
   "inline-flex h-5 min-w-5 items-center justify-center rounded-[0.3125rem] border border-black/[0.1] bg-background px-1 font-sans text-[0.75rem] font-medium leading-none text-foreground/75 shadow-[0_1px_0_rgb(0_0_0/0.06)] dark:border-white/[0.12]"
 const isMac = () => /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent || "")
 
-/** Formun türüne göre kısayol grupları: `[başlık anahtarı, [[tuşlar, etiket], …]]`. */
 function groups(t, kind, review) {
   const m = isMac()
   const mod = m ? "⌘" : "Ctrl"
@@ -59,12 +58,6 @@ function groups(t, kind, review) {
   return out
 }
 
-/**
- * Formun klavye kısayolları: başlıktaki klavye düğmesi (yalnız fareli ekranda) ya da formda "?"
- * açar. Liste formun türüne göre (genel · takvim · kalemler · fiş önizleme), Mac'te ⌘/⌥.
- * `open` ve `onOpenChange` dışarıda: "?" tuşu formun kendisinde dinlenir (`useFormKeys`). Tuş
- * sütunu sabit en: gruplar arasında etiketler hizalı.
- */
 export function ShortcutHelp({ kind, review = false, open, onOpenChange }) {
   const { t } = useLocale()
   const title = t("selfService.keys.title")

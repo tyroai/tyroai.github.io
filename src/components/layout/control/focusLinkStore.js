@@ -1,10 +1,5 @@
 import { useSyncExternalStore } from "react"
 
-/**
- * Odak modunun bağları (`tyro-focus-links-v1`; kişisel veri değil): "Takvimde de ayır" ve "Teams'te
- * Rahatsız etmeyin" anahtarları, bir de uygulanmış olanın izi (`applied`: hangi Odak oturumu için,
- * takvim bloğunun kimliği, Teams'e yazıldı mı) — gözlemci aynı oturumu iki kez uygulamasın.
- */
 const KEY = "tyro-focus-links-v1"
 const EMPTY = { calendar: false, teams: false, applied: null }
 
@@ -37,7 +32,6 @@ function set(next) {
   try {
     localStorage.setItem(KEY, JSON.stringify(next))
   } catch {
-    // Depo kapalı: bu oturumda geçerli.
   }
   for (const fn of subs) fn()
 }

@@ -12,7 +12,6 @@ import { INK } from "./headUi"
 
 const LINE = "border-black/[0.06] dark:border-white/[0.08]"
 
-/** Seçeneğin gövdesi: şirkette kod + unvan, kişide ad + e-posta (iki satır). */
 function OptionBody({ o }) {
   if (o.code) {
     return (
@@ -27,21 +26,12 @@ function OptionBody({ o }) {
   return (
     <span className="min-w-0 flex-1">
       <span className="block truncate font-medium">{o.label}</span>
-      {/* Vurgulu satırın gri zemininde de 4,5:1 kalsın diye soluk yazı biraz koyu. */}
+      { }
       {o.sub && <span className="block truncate text-[0.75rem] text-foreground/65">{o.sub}</span>}
     </span>
   )
 }
 
-/**
- * Başlık şeridinin açılır listesi: tetik hücrenin kendisi (`children(open)`), liste hücrenin
- * altında Radix popover'da. `search`: arama kutusu (Türkçe katlamalı; dokunuşla açılınca ekran
- * klavyesi kendiliğinden açılmaz). Klavye: oklar, Home/End, PageUp/Down; Enter (aramasız listede
- * Boşluk da) seçer; Escape ve Tab kapatır, odak hücreye döner. `options`:
- * `{ value, label, sub?, code?, icon?, search?, split? }` — `split` öncesine ince çizgi çeker;
- * `icon` satırın başında (izin türünün ikon kutusu).
- * `note`: listenin altında görünür bilgi (yetki durumu gibi).
- */
 export function HeadPicker({
   labelId,
   options,
@@ -61,7 +51,6 @@ export function HeadPicker({
   const inputRef = useRef(null)
   const listRef = useRef(null)
   const touchRef = useRef(false)
-  // Etkin seçenek yalnız klavyeyle ve açılışta görünür alana kaydırılır (fareyle gezerken değil).
   const revealRef = useRef(false)
 
   const visible = useMemo(() => filterOptions(options, query), [options, query])
@@ -77,7 +66,6 @@ export function HeadPicker({
     const list = listRef.current
     const el = document.getElementById(activeId)
     if (!list || !el) return
-    // scrollIntoView değil: popover yerleşmeden pencereyi ya da form gövdesini kaydırabiliyor.
     const pad = 6
     const top = el.offsetTop
     const bottom = top + el.offsetHeight
@@ -152,9 +140,7 @@ export function HeadPicker({
         align="start"
         sideOffset={6}
         collisionPadding={12}
-        // Radix içeriği "dialog": adını hücrenin etiketinden alır ("Kimin adına", "Şirket").
         aria-labelledby={labelId}
-        // Sohbet rıhtımı Escape'i pencerede dinliyor: listeyi kapatan Escape rıhtımı kapatmasın.
         onEscapeKeyDown={(e) => e.stopPropagation()}
         onOpenAutoFocus={(e) => {
           e.preventDefault()
@@ -250,7 +236,7 @@ export function HeadPicker({
             </Fragment>
           ))}
         </div>
-        {/* Liste kutusunda yalnız seçenek durur: "sonuç yok" yanında. */}
+        { }
         {!visible.length && (
           <p className="-mt-1.5 px-4 pb-3 text-[0.8125rem] text-muted-foreground">
             {t("selfService.form.noMatch", { q: query.trim() })}

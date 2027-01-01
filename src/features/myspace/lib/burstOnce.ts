@@ -1,4 +1,3 @@
-/** Kutlama konfetisi günde bir kez: son patladığı gün tarayıcıda tutulur. */
 export const BURST_KEY = "tyro-cel-burst"
 
 export const dayStamp = (d: Date): string =>
@@ -8,7 +7,6 @@ export const shouldBurst = (stored: string | null, today: string): boolean => st
 
 type Store = Pick<Storage, "getItem" | "setItem"> | null
 
-/** Bugün henüz patlamadı mı; depo yoksa (gizli sekme) patlamaz. */
 export function burstDue(storage: Store, now: Date): boolean {
   if (!storage) return false
   try {
@@ -18,16 +16,13 @@ export function burstDue(storage: Store, now: Date): boolean {
   }
 }
 
-/** Bugünü işaretler: aynı gün bir daha patlamaz. */
 export function markBurst(storage: Store, now: Date): void {
   try {
     storage?.setItem(BURST_KEY, dayStamp(now))
   } catch {
-    // depo dolu ya da kapalı: sonraki açılışta yeniden dener
   }
 }
 
-/** Parçaların yönü ve rengi: tohumlu, her açılışta aynı (test edilebilir, titremez). */
 export function burstPieces(count: number, colors: string[]) {
   return Array.from({ length: count }, (_, i) => {
     const a = -Math.PI / 2 + ((i / count) * 2 - 1) * 1.25 + Math.sin(i * 12.9) * 0.12

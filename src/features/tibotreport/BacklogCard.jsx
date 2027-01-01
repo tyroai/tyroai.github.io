@@ -4,7 +4,6 @@ import { useReport } from "./ReportContext"
 const AGES = ["week", "month", "old"]
 const TEAMS = 3
 
-/** Şu an açık duran iş: sayı, yaşa göre tek çubuk; dönemde gelen ve kapanan; en çok eski işi olan ekipler. */
 export function BacklogCard({ backlog, flow }) {
   const { t, doc, words, open } = useReport()
   const teams = backlog.teams.filter((r) => r.old > 0).slice(0, TEAMS)

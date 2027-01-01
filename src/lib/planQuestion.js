@@ -8,11 +8,6 @@ const MAX_TITLE = 80
 const clip = (text) =>
   text.length > MAX_TITLE ? `${text.slice(0, MAX_TITLE - 1).trimEnd()}…` : text
 
-/**
- * Karşılama'nın "Günü / Yarını planla · Haftaya hazırlan" istemi: kısa istek + gerçek gündem
- * (`lib/planAgenda`) — toplantılar saatleriyle, boş saatler, gecikmiş ve açık işler. Okunmamış
- * bölüm (takvim ya da işler yüklenmediyse) yazılmaz. Metin yalnız kişinin kendi sohbetine gider.
- */
 export function planQuestion(kind, agenda, t, locale) {
   const time = getDateTimeFormat(locale, OPTS_TIME)
   const span = (a, b) => `${time.format(a)}–${time.format(b)}`

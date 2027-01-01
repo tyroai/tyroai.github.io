@@ -4,9 +4,6 @@ import { useLocale } from "@/hooks/useLocale"
 import { cn } from "@/lib/utils"
 import { dateParts } from "./horizonFormat"
 
-// Karonun tonu: sıradaki hedef paletin beyaz yazılı dolgusu (rampa açık uçta beyazı AA'nın altına
-// çekiyordu; parıltı CSS'te), gecikmiş kırmızımsı, biten soluk; gerisi kartın üstünde hafif
-// kabarık bir cam karo (macOS'un takvim karosu gibi).
 const TONE = {
   next: "bg-brand-solid text-brand-on-brand",
   late: "bg-danger/10 text-danger-ink ring-1 ring-danger/30",
@@ -14,10 +11,6 @@ const TONE = {
   base: "bg-card/80 text-foreground ring-1 ring-border/70",
 }
 
-/**
- * Tarih karosu, takvim yaprağı gibi: üstte ay (aralıklı büyük harf), ortada gün büyük ve eşit
- * genişlikli rakamla, altta yıl. Görsel: tarihi satırın açıklaması söylüyor.
- */
 export function DateTile({ dueKey, tone = "base", size = "md", className }) {
   const { locale } = useLocale()
   const { day, month, year } = dateParts(dueKey, locale)

@@ -10,16 +10,6 @@ import {
 } from "@/features/feed/lib/attachmentPreview"
 import { saveBlob } from "@/features/feed/lib/saveBlob"
 
-/**
- * Bir e-posta ekinin önizleme içeriği (`AttachmentPreviewDialog`). Ek bayt olarak okunur
- * (`$value`) ve türüne göre hazırlanır: resim ve PDF için nesne adresi (`url`), düz yazı ve HTML
- * için metin (`text`; yazı ilk `TEXT_READ` baytla sınırlı, `cut`), Word, Excel ve PowerPoint için
- * hızlı önizleme verisi (`office`; `features/feed/lib/officePreview`, ilk kullanımda ayrı parça olarak iner;
- * dosya açılamazsa "none").
- * Dönüş: `{ status, kind, url, text, cut, blob, download }` — `status`: "loading" | "ready" |
- * "error" | "none" (türün önizlemesi yok) | "tooLarge" (indirilmeden vazgeçildi). `download()`
- * okunmuş baytı kullanır, okunmadıysa okur. Nesne adresi kapanınca bırakılır.
- */
 export function useAttachmentContent(item, locale = "tr") {
   const { instance, accounts } = useMsal()
   const account = accounts[0] ?? null

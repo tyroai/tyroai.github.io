@@ -13,12 +13,6 @@ import { useControlActions } from "../controlActions"
 import { TileShell } from "./TileShell"
 import { MoreButton, ToggleFace } from "./ToggleTiles"
 
-/**
- * Çentik: dokununca sağ kenardaki ray açılır/kapanır (bu sayfanın kapsamında: Genel sayfalar ve
- * öteki sayfalar ayrı hatırlanır — `lib/edgeNotchState`); › çentiği düzenler (yuva seçici,
- * Denetim Merkezi'nin düğmesinin altında). Kullanıcı menüsünün sayfalarında çentik yok: kutucuk
- * bunu söyler, dokunuş bir şey yapmaz. Telefonda kutucuk çizilmez (çentik header'ın altında şerit).
- */
 export function NotchTile(shell) {
   const { t } = useLocale()
   const { pathname } = useLocation()

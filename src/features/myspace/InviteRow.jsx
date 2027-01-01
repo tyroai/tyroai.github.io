@@ -4,11 +4,6 @@ import { RsvpButtons } from "@/components/common/RsvpButtons"
 import { useLocale } from "@/hooks/useLocale"
 import { EventSidePreview } from "./EventSidePreview"
 
-/**
- * Davet listesinin tek kartı. Karta basınca toplantı önizlemesi açılır:
- * masaüstünde ipucunun yanında (`EventSidePreview`), telefonda pencerede
- * (`onOpen`).
- */
 export function InviteRow({ invite, fmt, pending, onAnswer, open, onOpenChange, onOpen, mobile }) {
   const { t } = useLocale()
   const subject = invite.subject || t("calendar.noSubject")
@@ -31,8 +26,6 @@ export function InviteRow({ invite, fmt, pending, onAnswer, open, onOpenChange, 
   return (
     <EventSidePreview event={invite} open={open} onOpenChange={onOpenChange} mobile={mobile}>
       {(wrap, hover) => (
-        // Kartın tamamı önizlemeyi açar (konu düğmesinin `::after`'ı kartı
-        // kaplar); yanıt simgeleri onun üstünde, kendi başına basılır.
         <li
           {...hover}
           className="group/inv relative flex items-start gap-3 rounded-xl bg-white/[0.05] p-3 ring-1 ring-white/[0.08] transition-colors focus-within:bg-white/[0.08] hover:bg-white/[0.08] has-[[data-state=open]]:bg-white/[0.1] has-[[data-state=open]]:ring-white/25"

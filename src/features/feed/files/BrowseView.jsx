@@ -20,7 +20,6 @@ import { CdnGrid, DoorCards, LoadMore, PlaceHeader, PlaceTile, TileGroup } from 
 import { SitesRootView } from "./SitesRootView"
 import { FILES, SITES, rowKey } from "./filesShared"
 
-/** Konumun glifi — "bulunduğun yer" kutusu (her görünümde bir tane). */
 function placeGlyph(loc, source) {
   if (!loc)
     return source === "onedrive" ? CloudIcon : source === "corporate" ? Building03Icon : Globe02Icon
@@ -45,7 +44,6 @@ function placeGlyph(loc, source) {
   }
 }
 
-/** Gezinme görünümü: bulunulan yerin başlığı + içi (kökler, kurumsal, klasör listesi). */
 export function BrowseView(p) {
   const {
     t,
@@ -97,7 +95,6 @@ export function BrowseView(p) {
           ? t("myfiles.source.corporate")
           : "…")
 
-  // Özet satırı — yalnız SAYILABİLENDEN (yüklenen satırlardan); "+" alt sınır.
   let facts = null
   let factsLoading = false
   const listed =
@@ -144,7 +141,6 @@ export function BrowseView(p) {
   else if (loc?.kind === "cdnFolder" && cdnFolder)
     facts = count("myfiles.row.images", cdnFolder.items.length)
 
-  // OneDrive kökünde kota ölçeri (D-8).
   let quota = null
   if (onedriveRoot && myDrive.status === STATUS.ready) {
     const q = quotaInfo(myDrive.quota)
@@ -217,7 +213,6 @@ export function BrowseView(p) {
     />
   )
 
-  // Şirket kökü (şeritten ya da `c`)
   if (corporateRoot) {
     return (
       <div className="flex min-w-0 flex-col gap-5">
@@ -292,7 +287,6 @@ export function BrowseView(p) {
     )
   }
 
-  // SharePoint kökü: kök site + takip ettiklerin + ekiplerin
   if (sharepointRoot) {
     return (
       <SitesRootView
@@ -313,7 +307,6 @@ export function BrowseView(p) {
     )
   }
 
-  // Klasör / kitaplık / site / OneDrive kökü / politika klasörü
   const scopes = loc?.kind === "site" ? SITES : FILES
   const folders = (listing.items ?? []).filter((it) => it.kind !== "file")
   const files = (listing.items ?? []).filter((it) => it.kind === "file")

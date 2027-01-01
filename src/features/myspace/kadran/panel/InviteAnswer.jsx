@@ -10,17 +10,12 @@ import CheckmarkCircle02Icon from "@hugeicons/core-free-icons/CheckmarkCircle02I
 import HelpCircleIcon from "@hugeicons/core-free-icons/HelpCircleIcon"
 import { useLocale } from "@/hooks/useLocale"
 
-// Yanıtın simgesi durum dilinde: kabul yeşil, belki sarı, ret kırmızı.
 const ACTIONS = [
   ["accept", "myspace.invite.accept", CheckmarkCircle02Icon, "text-success-ink"],
   ["tentativelyAccept", "myspace.invite.tentative", HelpCircleIcon, "text-warning-ink"],
   ["decline", "myspace.invite.decline", CancelCircleIcon, "text-danger-ink"],
 ]
 
-/**
- * Davete Kadran'dan yanıt: "Yanıtla" cam kapsülü → Kabul et · Belki · Reddet (uygulamanın kendi
- * yolu, düzenleyiciye bildirimli; tekrarlayan toplantıda yanıt seriye). Outlook'a gitmeye gerek yok.
- */
 export function InviteAnswer({ item, onAnswer, primary = false }) {
   const { t } = useLocale()
   return (

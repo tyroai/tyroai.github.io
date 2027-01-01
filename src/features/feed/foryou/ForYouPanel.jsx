@@ -13,30 +13,6 @@ import { FeedStateCard } from "../timeline/FeedStateCard"
 import { ForYouList } from "./ForYouList"
 import { ForYouSkeleton } from "./ForYouSkeleton"
 
-/**
- * ═══════════════════════════════════════════════════════════════════════
- *  KEŞFET › SANA ÖZEL — işaretli postaların panosu (2026-10-01)
- * ═══════════════════════════════════════════════════════════════════════
- *
- * İstek: *"dosyalarım ve sana özel sekmesinde de aynı şekilde yapmalıyız —
- * ferah, canlı, enerjik, bentolu; tüm fonksiyonlar kalsın"*.
- *
- *   KART   sayım + zarflı maskot; beyaz tepside "Sıradaki" (bir sonraki iş, tek
- *          dokunuş) ve Sabitlenmiş · Bayraklı · Yüksek önem — her biri süzgeç kapısı
- *   LİSTE  raf (sabitliler, kart) · bayraklı · yüksek önem (satır)
- *
- * ⚠️ TEK KART (2026-10-02, istek: *"resimdeki kısmı birleştir, ferah ve
- * compact"*): üç kutucuk kartın tepsisine girdi; liste başı 1440×900'de
- * 652 → ~470 px.
- *
- * Veri `useImportantMail`den (FeedPage — Akışım sekmesiyle ORTAK, yeni istek
- * YOK). Süzgeç adreste (`?mark=`, replace): kutucuğa basınca liste o işarete
- * daralır ve görünen sayı kutucuğunkine eşittir. Arama (Keşfet'in kutusu)
- * yalnız LİSTEYİ süzer; pano süzülmemiş hâli anlatır.
- *
- * ⚠️ "Sıradaki" ve To-Do'ya devredilenler OTURUM KAYDINDA (`features/feed/lib/forYouSession.js`)
- * — sekme değişince sıfırlanmasın, çıkışta düşsün.
- */
 
 export function ForYouPanel({
   state,
@@ -74,12 +50,10 @@ export function ForYouPanel({
   const ready = state.status === STATUS.ready
   const showList = ready && items.length > 0
 
-  /** To-Do'ya giden satırın kısa ışığı. */
   function done(id) {
     setFreshId(id)
     timers.current.push(setTimeout(() => setFreshId((cur) => (cur === id ? null : cur)), 1600))
   }
-  /** Çipteki ✕: süzgeç kalkar (adresteki `?mark=`). */
   function clearMark() {
     const p = new URLSearchParams(params)
     p.delete("mark")
@@ -93,8 +67,6 @@ export function ForYouPanel({
 
   if (loading) return <ForYouSkeleton />
 
-  // Kart yok (istek üzerine kaldırıldı): liste yoksa durumu sade bir kart söyler — bağlantı yok,
-  // okunamadı ya da işaretli posta yok. Eylem (Bağlan / Yeniden dene) kartın eski yuvasındaki gibi.
   if (!showList) {
     const denied = state.status === STATUS.denied
     const error = state.status === STATUS.error

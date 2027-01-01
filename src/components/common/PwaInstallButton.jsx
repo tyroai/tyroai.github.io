@@ -6,11 +6,6 @@ import { usePwaInstall } from "@/hooks/usePwaInstall"
 import { startInstall } from "@/lib/pwaInstall"
 import { cn } from "@/lib/utils"
 
-/**
- * Yardım'daki kurulum kartı, kullanıcı menüsündeki satırla aynı dil (simge, ad, tek satır fayda).
- * İstek açılışta yakalanır (`lib/pwaInstall`), sayfa sonra açılsa da gelir; iPhone/iPad
- * Safari'de iki adımlı tarifi açar.
- */
 export function PwaInstallButton({ className }) {
   const { t } = useLocale()
   const { canPrompt, ios } = usePwaInstall()

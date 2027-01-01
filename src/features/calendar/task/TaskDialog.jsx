@@ -18,7 +18,6 @@ import "../dialogBase.css"
 import "../meeting/calendarMeeting.css"
 import "./calendarTask.css"
 
-// Odak kapanınca Yeni düğmesine döner (boş saate basış için sanal nokta açan öğe yok).
 const focusNew = () =>
   requestAnimationFrame(() =>
     document.querySelector('[data-tour="cal-new"]')?.focus({ preventScroll: true }),
@@ -28,7 +27,6 @@ const keepFocus = (e) => {
   focusNew()
 }
 
-/** Alt şerit: hata (varsa) ve düğmeler. Birincil düğme formu dışarıdan gönderir (`form=`). */
 function TaskFoot({ form, formId, onCancel }) {
   const { t } = useLocale()
   const { failure, saved, busy } = form
@@ -71,8 +69,6 @@ function TaskPanel({ target, board, open, onClose, mobile }) {
   const formId = `${form.idBase}-form`
   const title = t("calendar.task.title")
   const where = t("todo.board.eyebrow")
-  // Alanlar çok satırlı olabildiği için Enter formu göndermez; Ctrl/⌘+Enter gönderir. Adım
-  // satırı Enter'ı kendisi işler (yeni satır).
   const onKeyDown = (e) => {
     if (e.key !== "Enter") return
     if (e.metaKey || e.ctrlKey) {
@@ -93,7 +89,6 @@ function TaskPanel({ target, board, open, onClose, mobile }) {
         onOpenChange={(o) => !o && onClose()}
         title={title}
         description={where}
-        // Alt şerit de çekmece gövdesinin renk ve çizgi değişkenlerini ister (`.cal-sheet-body`).
         footer={<div className="cal-sheet-body">{foot}</div>}
         onCloseAutoFocus={keepFocus}
         onPointerDownOutside={(e) => form.dirty && e.preventDefault()}
@@ -112,7 +107,6 @@ function TaskPanel({ target, board, open, onClose, mobile }) {
           document.getElementById(`${form.idBase}-title`)?.focus()
         }}
         onCloseAutoFocus={keepFocus}
-        // Sohbet rıhtımı Esc'i pencerede dinliyor; açık tarih menüsü Esc'i kendisi yutar.
         onEscapeKeyDown={(e) => e.stopPropagation()}
         onPointerDownOutside={(e) => form.dirty && e.preventDefault()}
       >
@@ -145,13 +139,6 @@ function TaskPanel({ target, board, open, onClose, mobile }) {
   )
 }
 
-/**
- * Yeni görev penceresi (takvimde, To-Do'ya gitmeden): masaüstünde ortada pencere, telefonda alttan
- * çekmece; başlık, liste, son tarih, adımlar, not ve önem. `target`: `{ day, seq, initial? }` ya da
- * null (`initial`: formun önceden dolu alanları, `features/calendar/lib/task › initialTask`); `board`:
- * `useTodoBoard`. Her açılış taze bir formla başlar (`seq`), kapanış animasyonu süresince son form
- * çizilir. Kabuk ve alanların stili toplantı penceresininkiyle ortak (`meeting/calendarMeeting.css`).
- */
 export function TaskDialog({ target, board, onClose }) {
   const mobile = useIsMobile()
   const [last, setLast] = useState(target)

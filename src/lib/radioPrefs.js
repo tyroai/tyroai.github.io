@@ -1,7 +1,3 @@
-/**
- * Radyo tercihleri — bu tarayıcıda, kişiye özel kolaylık (yer seçimi, favoriler, ses).
- * Kayıt okunamazsa (gizli pencere, engelli depo) varsayılanlarla çalışılır.
- */
 export const RADIO_PREFS_KEY = "tyro-radio-v1"
 export const MAX_FAVORITES = 20
 const FAV_FIELDS = [
@@ -21,14 +17,12 @@ export const RADIO_DEFAULTS = Object.freeze({ place: "auto", favorites: [], volu
 
 const str = (v, max = 300) => (typeof v === "string" ? v.slice(0, max) : "")
 
-/** Favoriye yazılacak alanlar: istasyon başka ülkenin listesindeyken de çalınabilsin. */
 export function favoriteSnapshot(st) {
   const out = {}
   for (const k of FAV_FIELDS) if (st?.[k] !== undefined) out[k] = st[k]
   return out
 }
 
-/** Bozuk ya da eski kayıt varsayılana düşer; yalnız tanınan alanlar kalır. */
 export function sanitizeRadioPrefs(raw) {
   const v = raw && typeof raw === "object" ? raw : {}
   const favorites = Array.isArray(v.favorites)
@@ -56,7 +50,6 @@ export function readRadioPrefs() {
   }
 }
 
-// Ortak depo: kart ve header hapı aynı favorileri ve yeri görür (bir yerde değişen ötekine yansır).
 let current = null
 const listeners = new Set()
 
@@ -75,14 +68,12 @@ export function writeRadioPrefs(patch) {
   try {
     window.localStorage.setItem(RADIO_PREFS_KEY, JSON.stringify(next))
   } catch {
-    // depo kapalı: tercih bu oturumda kalır
   }
   current = next
   listeners.forEach((fn) => fn())
   return next
 }
 
-/** Favoriye ekle / çıkar; en yeni favori listenin sonunda. */
 export function toggleFavorite(favorites, st) {
   if (!st?.id) return favorites
   return favorites.some((f) => f.id === st.id)

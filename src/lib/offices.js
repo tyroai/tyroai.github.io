@@ -3,10 +3,6 @@ import { bcp47, getDateTimeFormat } from "@/lib/intl-cache"
 import { foldAll } from "@/lib/peopleIndex"
 import { cityById, cityName, offsetMinutes } from "@/lib/worldClock"
 
-/**
- * Bul › Ofisler — ofis verisinin saf yardımcıları: arama, harita bağlantıları, yerel saat ve
- * rehberdeki kişinin hangi ofiste olduğu (`officeOfPerson`).
- */
 
 export const OFFICE_KINDS = ["hq", "office", "facility", "port"]
 
@@ -24,7 +20,6 @@ export function officeCityName(o, locale) {
 }
 
 const regionNames = new Map()
-/** Ülke adı dile göre (`Intl.DisplayNames`), dil başına bir kez kurulur. */
 export function countryName(cc, locale) {
   if (!cc) return ""
   if (!regionNames.has(locale)) {
@@ -32,20 +27,17 @@ export function countryName(cc, locale) {
     try {
       dn = new Intl.DisplayNames([bcp47(locale)], { type: "region" })
     } catch {
-      // Eski tarayıcı: kod yazılır.
     }
     regionNames.set(locale, dn)
   }
   return regionNames.get(locale)?.of(cc) ?? cc
 }
 
-/** Haritada aç: sitenin kendi bağlantısı (yerin kartı açılır), yoksa adres araması. */
 export function mapsUrl(o) {
   if (o.maps) return `https://maps.app.goo.gl/${o.maps}`
   return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(o.address)}`
 }
 
-/** Yol tarifi: kesin koordinat varsa ona, yoksa adrese. */
 export function directionsUrl(o) {
   const to = o.geo && !o.approx ? o.geo.join(",") : o.address
   return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(to)}`
@@ -53,7 +45,6 @@ export function directionsUrl(o) {
 
 export const telHref = (phone) => `tel:${String(phone).replace(/[^\d+]/g, "")}`
 
-/** Ofisin yerel saati ve kullanıcının saatine göre farkı (dakika). */
 export function officeClock(o, date, locale, homeTz) {
   const tz = officeTz(o)
   const time = getDateTimeFormat(locale, {
@@ -64,10 +55,9 @@ export function officeClock(o, date, locale, homeTz) {
   return { tz, time, diff: offsetMinutes(tz, date) - offsetMinutes(homeTz, date) }
 }
 
-/* ── Arama ── */
 
 const ALL_LOCALES = ["tr", "en", "ru", "ar"]
-const searchIndex = new Map() // locale → girdiler
+const searchIndex = new Map()
 
 function indexFor(locale, kindLabel) {
   if (searchIndex.has(locale)) return searchIndex.get(locale)
@@ -112,7 +102,6 @@ function tokenScore(e, token) {
   return WEIGHTS.some(([key]) => e[key].text.includes(token)) ? 10 : 0
 }
 
-/** Sorguya uyan ofisler, en iyisi başta. `kindLabel(kind)`: türün o dildeki adı. */
 export function searchOffices(query, { locale, kindLabel }) {
   const tokens = words(foldAll(query))
   if (!tokens.length) return []
@@ -132,14 +121,11 @@ export function searchOffices(query, { locale, kindLabel }) {
   return out.sort((a, b) => b.score - a.score).map((r) => r.office)
 }
 
-/** Sınama: dil değişince dizin yeniden kurulsun. */
 export function resetOfficeIndex() {
   searchIndex.clear()
 }
 
-/* ── Rehberdeki kişi → ofis ── */
 
-// Çok kelimeli ad önce ("çorum yem" "çorum"dan, "b blok" "beylerbeyi"nden önce bakılır).
 const ALIASES = OFFICES.flatMap((o) =>
   (o.match ?? []).map((a) => ({ id: o.id, words: words(foldAll(a)) })),
 ).sort(
@@ -153,14 +139,12 @@ function hasRun(hay, run) {
   return false
 }
 
-/** Kişinin ofis ve şehir alanı bilinen bir yeri gösteriyorsa o yerin kimliği, yoksa `null`. */
 export function officeOfPerson(person) {
   const hay = words(foldAll(`${person?.office ?? ""} ${person?.city ?? ""}`))
   if (!hay.length) return null
   return ALIASES.find((a) => hasRun(hay, a.words))?.id ?? null
 }
 
-/** Ofis kimliği → o ofisteki kişiler (rehber sırasıyla). */
 export function peopleByOffice(people) {
   const map = new Map()
   for (const p of people ?? []) {

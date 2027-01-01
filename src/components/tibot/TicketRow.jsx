@@ -11,7 +11,6 @@ import { OverdueBadge, TicketStatus } from "./TicketStatus"
 
 const DAY = { weekday: "short", day: "numeric", month: "short" }
 
-// Durum tonunun yazı rengi (satırın sade biçimi).
 const INK = {
   success: "text-emerald-800 dark:text-emerald-300",
   warning: "text-amber-800 dark:text-amber-300",
@@ -20,10 +19,6 @@ const INK = {
   neutral: "text-foreground/70",
 }
 
-/**
- * Talep satırı (widget ve Self Servis sekmesi): numara ve konu, altında durum, karşı taraf ve son
- * güncelleme; hedefi geçmişse "Gecikti". Basınca ayrıntı (`TicketSheet`).
- */
 export function TicketRow({ row, bucket, onOpen, active = false, dense = false }) {
   const { t, locale } = useLocale()
   const who = counterpart(row, bucket)
@@ -43,7 +38,6 @@ export function TicketRow({ row, bucket, onOpen, active = false, dense = false }
         >
           <span className="min-w-0 flex-1">
             {!dense && (
-              // Listede satırın üstünde açılış günü (Self Servis kayıtlarındaki gibi).
               <span className="mb-0.5 block text-[0.6875rem] tabular-nums text-muted-foreground">
                 {getDateTimeFormat(locale, DAY).format(new Date(row.createdAt))}
               </span>
@@ -57,7 +51,6 @@ export function TicketRow({ row, bucket, onOpen, active = false, dense = false }
               </span>
             </span>
             {dense ? (
-              // Kartta tek satır: durum renkli yazı, gecikme kırmızı, karşı taraf soluk.
               <span className="mt-0.5 flex min-w-0 items-center gap-1.5 text-[0.6875rem]">
                 <span className={cn("shrink-0 font-medium", INK[statusTone(statusKey(row))])}>
                   {statusLabel(t, statusKey(row), bucket === "mine")}

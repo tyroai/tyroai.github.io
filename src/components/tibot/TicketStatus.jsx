@@ -5,7 +5,6 @@ import { useLocale } from "@/hooks/useLocale"
 import { statusKey, statusLabel, statusTone } from "@/lib/tibot/tibotModel"
 import { cn } from "@/lib/utils"
 
-// Self Servis'in durum dili (`selfservice/kinds.js` › TONE_CLASS) ile aynı renkler.
 const TONE = {
   success: "bg-emerald-500/12 text-emerald-800 dark:text-emerald-300",
   warning: "bg-amber-500/15 text-amber-800 dark:text-amber-300",
@@ -16,7 +15,6 @@ const TONE = {
 const PILL =
   "inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[0.6875rem] font-medium"
 
-/** Durum hapı; `mine`: kendi açtığın talep ("Senden yanıt bekleniyor"). */
 export function TicketStatus({ row, mine = false, className }) {
   const { t } = useLocale()
   const key = statusKey(row)
@@ -25,7 +23,6 @@ export function TicketStatus({ row, mine = false, className }) {
   )
 }
 
-/** Hedefi geçmiş talebin işareti: kırmızı saat + "Gecikti". */
 export function OverdueBadge({ className }) {
   const { t } = useLocale()
   return (

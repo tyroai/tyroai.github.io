@@ -17,11 +17,6 @@ import {
 import { loadChatSession } from "@/lib/chatSession"
 import { DAILY_BRIEF, markBriefUsed } from "@/lib/dailyBriefPolicy"
 
-/**
- * Tur motorunun dış dünyaya açılan tek kapısı (port): Copilot Studio istemcisi, ön-ısıtma
- * ve kayıtlı oturum. Motor (`turnEngine`, `initConversation`) bunları doğrudan import etmez —
- * testler aynı biçimde sahte bir port verir.
- */
 export const copilotPort = {
   startConversation,
   resumeConversation,
@@ -40,9 +35,4 @@ export const copilotPort = {
   dailyBrief: DAILY_BRIEF,
 }
 
-/**
- * Portun tamamı: tur motorunun kapısı (`turnEngine` › `ChatPort`) + başlatmanın
- * (`initConversation`) kapıları. `satisfies ChatPort` `lib/copilot` TS'e geçince: JS'ten
- * çıkarılan türler gevşek (`resolveSuggestedAction` › `kind: string`).
- */
 export type CopilotPort = typeof copilotPort

@@ -2,9 +2,7 @@ import { HugeiconsIcon } from "@hugeicons/react"
 import { TONES } from "@/features/selfservice/request/field/tones"
 import { cn } from "@/lib/utils"
 
-// Slaytlar 16:9 tuvalde `cqw` ile ölçeklenir: laptop, projeksiyon, iPad ve yazdırmada aynı oran.
 
-/** Slayt çerçevesi: köşede yumuşak marka ışığı, kaş, başlık, istenirse tek satır alt başlık. */
 export function Frame({ eyebrow, title, sub, foot, children }) {
   return (
     <div className="relative flex h-full w-full flex-col overflow-hidden p-[4cqw]">
@@ -30,7 +28,6 @@ export function Frame({ eyebrow, title, sub, foot, children }) {
   )
 }
 
-/** Tonlu ikon kutusu (Self Servis'in tonları), slayt ölçüsünde. */
 export function SlideIcon({ icon, tone = "brand", className }) {
   return (
     <span
@@ -46,7 +43,6 @@ export function SlideIcon({ icon, tone = "brand", className }) {
   )
 }
 
-/** Büyük sayı kartı: ikon + ad, değer, tek satır açıklama. */
 export function Stat({ icon, tone, label, value, sub, warn }) {
   return (
     <div className="flex min-w-0 flex-col rounded-[1.4cqw] bg-foreground/[0.035] p-[1.8cqw] dark:bg-white/[0.05]">
@@ -71,10 +67,6 @@ export function Stat({ icon, tone, label, value, sub, warn }) {
   )
 }
 
-/**
- * Yatay çubuk satırı: sol etiket (ve alt satır), çubuk, sağda değer. `labelW`: etiket sütunu
- * (proje adı gibi uzun etiketlerde geniş); etiket iki satıra kadar kırılır, kesilmez.
- */
 export function BarRow({
   lead,
   label,
@@ -126,7 +118,6 @@ const DOT = {
   brand: "bg-brand",
 }
 
-/** Ana mesaj satırı: durum noktası + cümle (rakamlar kalın gelir). */
 export function Message({ tone, children }) {
   return (
     <li className="flex items-start gap-[1.1cqw] rounded-[1.1cqw] bg-foreground/[0.035] px-[1.5cqw] py-[1.1cqw] text-[1.4cqw] leading-snug dark:bg-white/[0.05]">
@@ -139,7 +130,6 @@ export function Message({ tone, children }) {
   )
 }
 
-/** Küçük başlık (slayt içi bölüm). */
 export function Label({ children, aside }) {
   return (
     <p className="mb-[0.8cqw] flex items-baseline justify-between gap-[1cqw] text-[1.15cqw] font-semibold uppercase tracking-[0.1em] text-foreground/60">

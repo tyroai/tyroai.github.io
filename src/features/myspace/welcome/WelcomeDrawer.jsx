@@ -28,23 +28,8 @@ import { WeatherPearl } from "./WelcomeTokens"
 import { skyOf, initialsOf } from "./welcomeText"
 import "./welcome.css"
 
-// Header'daki çanı açar (çekmece kapandıktan sonra): Radix tetiği tıklamayla açılır.
 const openBell = () => document.querySelector("[data-bell-trigger]")?.click()
 
-/**
- * TELEFONDA KARŞILAMA ÇEKMECESİ — Anasayfa oturumun ilk açılışında yukarıdan iner (ekranın ~%58'i):
- * paletin rampasından yukarıdan aşağı inen gradyan, gren ve süzülen ışık (`WelcomeBackdrop`; duraklar
- * ve yazının iki tonu `useWelcomeInk`), solda cam avatar (Profilim), sağda cam çan, orta-üstte
- * iki tonlu cümleler (`WelcomeLines`), alt kenarda koyu cam kapsül (`WelcomeActions`: Yeni · TYRO). Yukarı sürükleyince parmağı izler; satırlar üstten alta sırayla bulanıklaşıp dağılır,
- * karartı aynı oranda açılır ve uygulama yerinde belirir.
- * Karartı, tutamak, Esc ve Geri de kapatır; düğmeler çekmeceyi kapatıp kendi işini yapar.
- * Kurallar: `docs/features/anasayfa-karsilama.md`.
- */
-/**
- * Öneriye dokununca (çekmece kapandıktan sonra): Anasayfa'daki Karşılama kartının aynı önerisi
- * açılır (günün okumasının cam ipucu — odak bloğu ekle, mola …); kart panoda yoksa sayfa başındaki
- * selamlamanın öneri düğmesi. Görünmeyen öğe açılmaz.
- */
 function openBoardOffer() {
   const target = [
     document.querySelector('[data-widget="tyro-welcome"] .welcome-offer'),
@@ -66,7 +51,6 @@ export default function WelcomeDrawer({ onClose, onNewChat, briefCtx, ...data })
   const me = useMe()
   const navigate = useNavigate()
   const access = usePageAccess()
-  // Yazının iki tonu ve zeminin durakları çekmeceye değişken olarak iner (palet değişince yenilenir).
   const tone = useMemo(
     () => ({
       "--welcome-base": ink.base,
@@ -75,7 +59,6 @@ export default function WelcomeDrawer({ onClose, onNewChat, briefCtx, ...data })
     }),
     [ink],
   )
-  // Karşılama kartıyla aynı akıl: hikâye, durum seçici ve brifingden öneri.
   const story = useHelloStory({
     weather: data.weather,
     cal: data.cal,
@@ -88,8 +71,6 @@ export default function WelcomeDrawer({ onClose, onNewChat, briefCtx, ...data })
   const brief = useBrief(briefCtx)
   const offer = useWelcomeOffer(story, brief)
   const chat = useHelloChat(story, brief, offer)
-  // Çekmecede havayı gösteren başka yer yok: gerçek bir öneri yoksa havanın sakin cümlesi
-  // ("Dışarısı 13°, güzel bir gün.") ilk satır.
   const rows = useMemo(() => {
     const sky = story.sky
     if (!sky || chat.some((r) => r.id === "weather")) return chat
@@ -112,7 +93,6 @@ export default function WelcomeDrawer({ onClose, onNewChat, briefCtx, ...data })
     open()
     sheetRef.current?.focus({ preventScroll: true })
   }, [open])
-  // Çekmece açıkken kendiliğinden gelen pencereler (toplantı geri sayımı) bekler (`lib/welcomeGate`).
   useLayoutEffect(() => {
     setWelcomeOpen(true)
     return () => setWelcomeOpen(false)
@@ -123,10 +103,7 @@ export default function WelcomeDrawer({ onClose, onNewChat, briefCtx, ...data })
   })
   useFitText(bodyRef, textRef)
 
-  // Tek kaynak: hepsi açıklıktan türer. Satırlar kendi pencerelerinde dağılır (`WelcomeLines`);
-  // üst düğmeler ve kapsül erken solar.
   const chromeOpacity = useTransform(progress, [0.55, 1], [0, 1])
-  // Yeni talep: form kodu çekmece açılınca, kayıtlar basınca istenir (kapanış süresi kazanılır).
   const warm = useRequestWarmup()
   const then = (fn) => {
     after.current = fn
@@ -163,9 +140,8 @@ export default function WelcomeDrawer({ onClose, onNewChat, briefCtx, ...data })
         <div className="welcome-panel">
           <WelcomeBackdrop sky={skyOf(data.weather?.forecast?.current)} />
           <motion.div className="welcome-top" style={{ opacity: chromeOpacity }}>
-            {/* Kişinin avatarı (kullanıcı menüsündeki fotoğraf ya da baş harfler), camın kendisi: fotoğraf
-                tam boy, üstünde camın ışığı; fotoğraf yoksa baş harfler cam diskte (çanla aynı malzeme).
-                Dokununca çekmece kapanır, Profilim açılır. TYRO'nun küresi öneri satırında. */}
+            {
+}
             <button
               type="button"
               className="welcome-avatar"
@@ -175,8 +151,6 @@ export default function WelcomeDrawer({ onClose, onNewChat, briefCtx, ...data })
               {me.photoUrl ? (
                 <img src={me.photoUrl} alt="" className="welcome-avatar-face" />
               ) : (
-                // Baş harfler CSS'ten (`data-initials`): görünen yazı düğmenin adıyla ("Profilim")
-                // çelişmesin (axe: label-content-name-mismatch).
                 <span
                   aria-hidden="true"
                   className="welcome-glass welcome-avatar-face"

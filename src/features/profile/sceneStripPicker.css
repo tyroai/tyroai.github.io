@@ -1,5 +1,3 @@
-/* Sahne şeridi şemaları (`SceneStripPicker`): üstte şeridin biçimi, altında panonun kartları.
-   Karonun kendisi Sayfa düzeni karolarıyla aynı (`pageLayoutPicker.css`). */
 .ssp-sketch {
   gap: 0.4375rem;
 }

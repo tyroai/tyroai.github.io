@@ -32,13 +32,6 @@ import "./card.css"
 
 const minutesOf = (d) => d.getHours() * 60 + d.getMinutes()
 
-/**
- * KADRAN KARTI — Kadran düzeninin kahramanı (prototip `b-kadran-sahne.html`): solda günün kadranı
- * (dört yüz: Klasik · Dijital · Akıllı · Tyro; varsayılan Tyro), altında "Sıradaki" kapsülü; sağda
- * gün paneli (Özet · Akış, TYRO'ya sor). Kadran ile panel tek durumu paylaşır: kadranı çevirince
- * (gezinme) Özet o anı anlatır, kadranda bir işe dokununca Akış o satırı gösterir, panelde bir
- * satırın ya da türün üstüne gelince kadranda o işler öne çıkar. Veriler gerçek (`useKadranDay`).
- */
 export function KadranCard({ env }) {
   const { t, locale } = useLocale()
   const { theme } = useTheme()
@@ -49,8 +42,6 @@ export function KadranCard({ env }) {
   const face = DIALS[dialId]
   const [scrub, setScrub] = useState(null)
   const [ownTab, setOwnTab] = useState("ozet")
-  // Telefonda panelin sekmesi alttaki çubuğun görünümü (Özet · Akış); kadrandan Akış'a geçmek de
-  // görünümü değiştirir. Gezinme (kadranı çevirmek) telefonda görünümü değiştirmez.
   const phone = useKadranPhone()
   const panelView = phone && (phone.view === "ozet" || phone.view === "akis") ? phone.view : null
   const tab = panelView ?? ownTab
@@ -60,12 +51,10 @@ export function KadranCard({ env }) {
   const [hover, setHover] = useState(null)
 
   const dark = theme === "dark"
-  // Palet ya da tema değişince duraklar yeniden okunur.
-  const pal = useMemo(() => palStops(document.documentElement, dark), [dark, palette]) // eslint-disable-line react-hooks/exhaustive-deps
-  // Mesai halkası: "Yeni sohbet"in logo renkleri (mavi → mor → pembe); ✓'nin gölgesi ortadaki mor.
+  const pal = useMemo(() => palStops(document.documentElement, dark), [dark, palette])
   const ring = useMemo(
     () => ringStops(document.documentElement, dark),
-    [dark, palette], // eslint-disable-line react-hooks/exhaustive-deps
+    [dark, palette],
   )
   const ringEnd = useMemo(() => ({ "--kd-wend": rgbText(onWhite(ring[1])) }), [ring])
   const w = env.weather
@@ -86,7 +75,6 @@ export function KadranCard({ env }) {
       date: day.day,
       t,
       locale,
-      // Hafta sonu mesai halkası yok.
       workRing: !day.model.weekend,
       pal,
       ring,
@@ -101,20 +89,16 @@ export function KadranCard({ env }) {
     setScrub(m)
     if (m !== null && !phone) setTab("ozet")
   }
-  // Kadranda bir işe dokununca Akış açılır ve o satır seçilir.
   const onPick = (id) => {
     setPicked(id)
     setTab("akis")
   }
-  // Tyro'nun sevinç anı: iş bitince ya da odak eklenince (kadranın maskotu 2,2 sn).
   const [moment, setMoment] = useState(null)
   const [askFocus, setAskFocus] = useState(false)
   const cheer = (key) => setMoment({ state: "success", say: t(key), at: Date.now() })
   const askBox = useKadranAsk(env)
-  // Biten görev Özet'te hemen kaybolmaz: önce yeşil "Tamamlandı", sonra uçar (`justDone`).
   const [justDone, flyDone] = useJustDone()
   const tellUi = useTellWindow(locale)
-  // Kadran çevrilirken akrebin altındaki iş: alt çubuk onu gösterir, halkada vurgulanır.
   const scrubbed = useMemo(
     () => (scrub === null ? null : scrubFocus(day.model, scrub)),
     [scrub, day.model],
@@ -125,20 +109,14 @@ export function KadranCard({ env }) {
   const eventFor = (x) =>
     x?.source?.type === "event" ? (day.events ?? []).find((e) => e.id === x.source.id) : null
   const actions = {
-    // "Önce sor": odak her yerden onay kartıyla eklenir; öneri çipi kendi kartını açar (`addFocusNow`).
     addFocus: () => setAskFocus("add"),
-    // Önerinin ×'ı da önce sorar: "istemiyorum" denirse aynı boşlukta bir daha önerilmez.
     skipFocus: () => setAskFocus("skip"),
     addFocusNow: async () => {
       if (await day.addFocus()) cheer("kadran.cheer.focus")
     },
-    // Hazır soru (hazırlık, günün özeti, toplantı özeti): sohbet çubuğuyla aynı yol — soru
-    // asistana park edilir, sohbet paneli açılır, sayfa yerinde kalır.
     ask: (prompt) => askBox.park(prompt),
     join: day.join,
     answer: day.answer,
-    // Toplantı evresinin eylemleri (uygulamanın toplantı penceresiyle aynı): öncesinde Hazırlan
-    // (asistana hazır istem), bitince Özet (Copilot'un toplantı özeti).
     prepareEvent: (e) => prepareMeeting(e, t, locale),
     prepare: (x) => {
       const e = eventFor(x)
@@ -154,9 +132,7 @@ export function KadranCard({ env }) {
       flyDone(item.id)
     },
     askBox,
-    // "TYRO'ya anlat": cümleden doğru form (izin · masraf · avans · toplantı · görev).
     tell: tellUi.show,
-    // Sohbet çubuğu Özet'te: Akış açıksa önce Özet'e dönülür.
     focusAsk: () => {
       setTab("ozet")
       requestAnimationFrame(askBox.focus)
@@ -175,7 +151,7 @@ export function KadranCard({ env }) {
       style={ringEnd}
     >
       <div className="kd-top">
-        {/* Telefonda seçici sahne şeridinin solunda (yer `KadranHome`un yuvası). */}
+        { }
         {phone?.pickerSlot ? (
           createPortal(<DialPicker value={dialId} />, phone.pickerSlot)
         ) : (
@@ -198,12 +174,11 @@ export function KadranCard({ env }) {
               <DialLayer dialId={dialId} ctx={ctx} {...layer} actions={actions} moment={moment} />
             )}
           </DialFrame>
-          {/* Kadran çevrilince kapsül de seçilen ana göre (prototip). */}
+          { }
           <NextPill
             model={day.model}
             real={ctx.now}
             actual={day.real}
-            // Üstüne gelinen önce (önizleme), sonra çevirirken akrebin altındaki, yoksa dokunulan.
             picked={shown}
             pinned={Boolean(picked) && shown?.id === picked}
             eventOf={eventFor}

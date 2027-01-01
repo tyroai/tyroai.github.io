@@ -7,12 +7,6 @@ import { textMatch } from "@/features/rm/lib/projectFilters"
 
 const norm = (s) => String(s || "").toLocaleLowerCase("tr-TR")
 
-/**
- * Matrisin satırları: proje bazlıda proje (toplamlar) ve altında ekibi; ekip bazlıda ekip (toplam ve
- * kapasite) ve altında üyeleri; kişi bazlıda kişi (toplam ve kapasite) ve altında projeleri. Arama
- * ve ekip filtresiyle. `over`: aralıkta kapasitesi aşılan kişi sayısı (filtreden bağımsız, sayfa
- * başındaki gösterge).
- */
 export function useMatrixGroups({ st, plan, cols, rows, dir, mode, team, q, rt, locale }) {
   const nameOf = useMemo(() => {
     const m = new Map(st.resources.map((r) => [r.id, r.name]))
@@ -26,7 +20,6 @@ export function useMatrixGroups({ st, plan, cols, rows, dir, mode, team, q, rt, 
         (!q || norm(`${r.name} ${fullName(dir, r.name)}`).includes(norm(q))),
     )
     if (mode === "team") {
-      // Ton sırası Kapasite'deki gibi: ekibin kişi listesindeki ilk görünüşü.
       const tones = [...new Set(st.resources.map((r) => r.team))]
       const order = (plan.teams.list || []).map((t) => t.name)
       return teamMatrix(st, plan, cols, { people, rows, order }).map((x) => ({

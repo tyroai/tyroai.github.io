@@ -20,14 +20,6 @@ import { useActionFlow } from "./useActionFlow"
 import { useApprovals } from "./useApprovals"
 import "./approvals.css"
 
-/**
- * ONAYLARIM — ERP iş akışında kişiye düşen görevler (`lib/approvalsPolicy`).
- * Self Servis'in dili: aynı kişi kartı (`SelfHero`), beyaz tepside onay sayıları (`ApprovalsTray`),
- * altta tür çipleri + sıralama + arama, bugün · bu hafta · daha
- * önce grupları. Satıra basınca ayrıntı penceresi (`ApprovalSheet`); fareyle satırın üstünde
- * Reddet · Onayla; birden çok seçilince alttan toplu işlem çubuğu (`BulkBar`). İşlem öncesi kısa
- * karar kartı (`Composer`, reddetmede gerekçe zorunlu).
- */
 export function ApprovalsPage() {
   const { t } = useLocale()
   const box = useRef(null)
@@ -37,7 +29,6 @@ export function ApprovalsPage() {
   const [filters, setFilters] = useState({ kind: "all", query: "" })
   const [order, setOrder] = useState("oldest")
   const [selected, setSelected] = useState(() => new Set())
-  // `?open=<görev>`: çan ve Kadran bir görevi doğrudan açar; pencere kapanınca adres temizlenir.
   const [params, setParams] = useSearchParams()
   const [openId, setOpenIdState] = useState(() => params.get("open"))
   const dropOpenParam = () => {
@@ -61,8 +52,6 @@ export function ApprovalsPage() {
       if (ids.includes(params.get("open"))) dropOpenParam()
     },
   })
-  // Liste ilk açılışta hepsini gösterir (geri dönenler İptal et / Yeniden gönder için burada);
-  // kutucuk geri dönenleri gizler. Özet yalnız onayına düşen işi sayar.
   const [hideReturned, setHideReturned] = useState(false)
   const awaiting = useMemo(() => list.items.filter(awaitsMe), [list.items])
   const returned = list.items.length - awaiting.length

@@ -9,7 +9,6 @@ import { useStripScroll } from "./useStripScroll"
 
 const ARROW =
   "relative inline-flex h-8 min-w-8 shrink-0 items-center justify-center gap-0.5 rounded-full px-1.5 text-[0.75rem] font-semibold tabular-nums text-foreground/75 transition hover:bg-foreground/[0.06] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 aria-disabled:cursor-default aria-disabled:opacity-35 aria-disabled:hover:bg-transparent pointer-coarse:after:absolute pointer-coarse:after:-inset-1.5 [&_svg]:size-4 rtl:[&_svg]:-scale-x-100"
-// Kenarda sönme: o yönde daha fiş olduğunu sessizce söyler.
 const FADE = {
   both: "[mask-image:linear-gradient(to_right,transparent,black_1.25rem,black_calc(100%-1.25rem),transparent)]",
   start:
@@ -17,13 +16,6 @@ const FADE = {
   end: "[mask-image:linear-gradient(to_right,black_calc(100%-1.25rem),transparent)] rtl:[mask-image:linear-gradient(to_left,black_calc(100%-1.25rem),transparent)]",
 }
 
-/**
- * Fiş şeridinin küçük resimleri: tek satır, yalnız sığanlar görünür; sığmayan varsa iki uçta ok
- * (‹ ›, uçta kapalı) ve ileri okun yanında kalan sayı ("+7"). Kaydırma sayfa sayfa, parmakla da
- * kayar (yakalama noktalı). Klavyeyle bir küçük resme gelince kendiliğinden görünür olur. Uçtaki
- * ok kapanınca odak düşmesin diye `disabled` değil `aria-disabled`. `thumb(fiş)`: küçük resmin
- * özellikleri (önizleme, kaldırma; `ReceiptThumb`).
- */
 export function ReceiptTrack({ list, thumb, className }) {
   const { t, locale } = useLocale()
   const { ref, state: strip, measure, page } = useStripScroll(list.length)
@@ -42,7 +34,7 @@ export function ReceiptTrack({ list, thumb, className }) {
           <HugeiconsIcon icon={ArrowLeft01Icon} aria-hidden="true" strokeWidth={2} />
         </button>
       )}
-      {/* Üstte 6 px pay: köşedeki kaldır düğmesi ve odak halkası kırpılmasın. */}
+      { }
       <ul
         ref={ref}
         onScroll={measure}
@@ -60,7 +52,6 @@ export function ReceiptTrack({ list, thumb, className }) {
           type="button"
           onClick={() => strip.next && page(1)}
           aria-disabled={!strip.next}
-          // Sayı gelip gidince ok kaymasın (kaydırıcının eni değişip uç yeniden kaçmasın).
           style={{ minWidth: "3.25rem" }}
           aria-label={
             t("selfService.expense.receipts.next") +

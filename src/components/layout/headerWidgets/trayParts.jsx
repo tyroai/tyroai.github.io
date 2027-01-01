@@ -14,21 +14,11 @@ import { TRAY_BTN } from "./trayStyles"
 import { LiveLabel } from "./WidgetLabels"
 
 const HeaderWidgetBody = lazy(() => import("./HeaderWidgetBody"))
-// Header'a özel pencereler, kartın kendisi yerine (Piyasa: büyük kur karoları ve header'daki
-// kurlar). Piyasa burada; widget'ın kendi kaydettikleri (`TRAY_PANEL`: Tyrofy'ın
-// sahnesi) kayıttan — paylaşılan kod widget klasörüne uzanmaz.
 const OWN_PANEL = {
   market: lazy(() => import("./faces/MarketPanel")),
   ...Object.fromEntries(Object.entries(TRAY_PANEL).map(([id, load]) => [id, lazy(load)])),
 }
 
-/**
- * Tepsideki tek widget'ın düğmesi: yüzü (`TrayGlyph`: renkli hava, kulaklıklı küre, kadran …) ve
- * canlı küçük bilgi. Ad ekran okuyucuda yüzün önünde; görünen bilgi de adın içinde kalır
- * ("Hava durumu 21°"). `chip`: header'da seçilen görünüm — Açık, Koyu, Cam, Renkli kapsül
- * (`chipLook`); seçilmediyse çıplak ikon. `face`: ne görünsün (`faceOptions`). `as="span"`:
- * katalogdaki önizleme (düğme içinde düğme olmasın).
- */
 export function TrayIcon({
   id,
   title,
@@ -59,10 +49,6 @@ export function TrayIcon({
   )
 }
 
-/**
- * Toplu tepsinin yüzü: üstteki widget'ın ikonu ve canlı bilgisi, altında yığındaki widget
- * sayısınca nokta (iOS'un sayfa noktaları gibi; üstteki koyu). Genişlik eklemez.
- */
 export function StackGlyph({ items, top, live = true, face }) {
   return (
     <span className="flex flex-col items-center gap-[3px] pt-[3px]">
@@ -85,10 +71,6 @@ export function StackGlyph({ items, top, live = true, face }) {
   )
 }
 
-/**
- * Widget'ın kendisi, pencerenin ölçüsünde; kod gelene kadar kartın iskeleti. Header'a özel
- * penceresi olan widget'ta (`OWN_PANEL`) o pencere — tepside de toplu tepsinin sekmesinde de.
- */
 export function WidgetPanel({ id, look, className }) {
   const Own = OWN_PANEL[id]
   if (Own)
@@ -102,7 +84,6 @@ export function WidgetPanel({ id, look, className }) {
       </Suspense>
     )
   return (
-    // `data-panel`: widget kendi CSS'iyle pencere boyunu değiştirebilir (ör. yapışkan notlar).
     <div data-panel={id} className={cn("h-60 text-base", className)}>
       <Suspense
         fallback={
@@ -124,12 +105,6 @@ export function WidgetPanel({ id, look, className }) {
   )
 }
 
-/**
- * Tepsinin açılır yüzeyi: masaüstünde ve tablette düğmenin altında açılır pencere (ipucu
- * balonlu), telefonda alttan çekmece. Tetikleyici `trigger` (ref ve olayları alan düğme).
- * `side`: çentiğin widget yuvası pencereyi rayın soluna açar. `goo`: pencere düğmenin
- * kapsülünden sıvı gibi açılır (`GooBridge`; kendi zemini olmayan pencerede kapatılır).
- */
 export function TrayOverlay({
   mobile,
   open,
@@ -158,7 +133,7 @@ export function TrayOverlay({
   if (mobile) {
     return (
       <>
-        {/* Çekmece diyalog; düğme onu açar (Popover'ın tetikleyicisi gibi durum taşır). */}
+        { }
         {cloneElement(trigger, {
           "aria-haspopup": "dialog",
           "aria-expanded": open,

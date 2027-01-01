@@ -6,7 +6,6 @@ import { TONES } from "./tones"
 
 const SIZES = {
   md: { box: "size-9 rounded-[0.625rem]", icon: "size-[1.125rem]" },
-  // Alan karosunun kutusu: masaüstünde md, telefonda bir kademe küçük (karo 52 px).
   field: {
     box: "size-9 rounded-[0.625rem] pointer-coarse:size-8 pointer-coarse:rounded-[0.5rem]",
     icon: "size-[1.125rem] pointer-coarse:size-4",
@@ -15,10 +14,6 @@ const SIZES = {
   xs: { box: "size-5 rounded-md", icon: "size-3" },
 }
 
-/**
- * Alanın ikon kutusu: tonlu zemin, ortada ikon, köşede durum rozeti (`state`). İkon değişince
- * (izin türü seçildi) yenisi kısa bir büyümeyle gelir; `swap` hangi ikonun çizildiğinin anahtarı.
- */
 export function IconTile({ icon, tone = "brand", state = null, swap, size = "md", className }) {
   const reduced = useReducedMotion()
   const s = SIZES[size]

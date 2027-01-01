@@ -5,7 +5,6 @@ import { durationText, timeFormat } from "../dayInsightText"
 const HOUR = 3_600_000
 const ms = (d) => new Date(d).getTime()
 
-/** Şeridin dilimleri, saat sırasıyla: toplantılar (adlarıyla), önerilen odak ve öteki boşluklar. */
 function segmentsOf(f, highlight, events) {
   const out = f.blocks.map((b) => ({
     kind: "busy",
@@ -23,7 +22,6 @@ function segmentsOf(f, highlight, events) {
   return out.sort((a, b) => ms(a.start) - ms(b.start))
 }
 
-/** Açılışta seçili dilim: şu anki, yoksa sıradaki, yoksa önerilen odak, yoksa ilki. */
 function initialIndex(segs, now) {
   if (!segs.length) return -1
   if (now) {
@@ -36,13 +34,6 @@ function initialIndex(segs, now) {
   return focus >= 0 ? focus : 0
 }
 
-/**
- * GÜNÜN ŞERİDİ (Günün okuması): mesai düz bir iz üstünde, saat başları ince çizgi. Toplantılar
- * paletin hafif tonunda dolu blok, önerilen odak kesik çerçeve ("Odak"), öteki boşluklar iz;
- * bugünse "şimdi" ince palet çizgisi. Her dilim dokunulabilir: seçilenin hikâyesi şeridin altında
- * tek satır ("10:00–11:00 · Weekly AI Meeting", "13:00–15:00 · 2 sa boş"). Açılışta şu anki ya da
- * sıradaki dilim seçili. Toplantı adları kişisel veri: Sunum modunda gizlenir (`data-private`).
- */
 export function DayStrip({ day, f, highlight, events, locale, t }) {
   const { start, end } = workday(day)
   const span = end - start
@@ -58,7 +49,6 @@ export function DayStrip({ day, f, highlight, events, locale, t }) {
   for (let h = Math.ceil(start / HOUR) * HOUR; h < end; h += HOUR) if (h > start) hours.push(h)
   const range = (s) => `${time.format(s.start)}–${time.format(s.end)}`
   const minutes = (s) => Math.round((ms(s.end) - ms(s.start)) / 60_000)
-  // Dilimin ne olduğu; saat ayrı tutulur (sağdan sola bir toplantı adı saati satırın sonuna itmesin).
   const what = (s) => {
     if (s.kind === "busy") {
       const [first, ...rest] = s.titles

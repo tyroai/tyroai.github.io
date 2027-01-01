@@ -21,20 +21,9 @@ import "../skyCard.css"
 import "./welcome.css"
 import "./welcomeCard.css"
 
-// Kart çekmeceden küçük: yazı 17 → 11 px arasında kutuya sığar (çekmecede 19 → 15).
 const FIT = { max: 17, min: 11 }
-// Veri (takvim, hava, posta, To Do) en çok bu kadar beklenir; sonra ne geldiyse o gösterilir.
 const HOLD_MS = 1800
 
-/**
- * KARŞILAMA KARTI — Anasayfa'nın varsayılan ilk kartı: telefondaki karşılama çekmecesinin görünüşü
- * (paletin gradyanı, gren ve süzülen ışık — `WelcomeBackdrop`; iki tonlu büyük selamlama, simgeli
- * satırlar, küreli öneri kartı), Master kartın aklı (durum seçici ve brifingden öneri —
- * `WelcomeCardLines`). Yeni · TYRO kapsülü, avatar ve çan yok; üst sırada solda selamlama ve konum,
- * sağda canlı simge · derece ve hava (tarih ve saat Anasayfa'nın kaşında). Sürüklenmez, kapanmaz.
- * Veri Anasayfa'nın ve brifingin (`widgets/MasterGate`): ek istek yok. Satırlardaki vurgulu yazılar
- * ayrıntısını açar (`MarkTip`: toplantı kartı, işler, posta, davet, günün okuması).
- */
 export function WelcomeCard({
   ctx,
   brief,
@@ -50,7 +39,6 @@ export function WelcomeCard({
   const bodyRef = useRef(null)
   const textRef = useRef(null)
   const cardRef = useRef(null)
-  // Kartın kendi paleti (görünüm seçeneği) seçildiyse tonlar ondan ölçülür.
   const ink = useWelcomeInk(cardRef)
   const f = useWeatherFormat()
   const current = weather?.status === "ready" ? weather.forecast?.current : null
@@ -65,7 +53,6 @@ export function WelcomeCard({
   )
   useFitText(bodyRef, textRef, FIT)
   const now = +ctx.now
-  // Master kartın aklı: hikâye (hava, günün okuması, öneri), durum seçici ve brifingden öneri.
   const story = useHelloStory({
     weather,
     cal: ctx.cal,
@@ -77,9 +64,6 @@ export function WelcomeCard({
   })
   const offer = useWelcomeOffer(story, brief)
   const rows = useHelloChat(story, brief, offer)
-  // Açılış (ürün sahibi: "önce tek cümle çıkıyor, sonra tak diye hepsi yükleniyor"): kaynaklar gelene
-  // dek yarım içerik yerine sakin şekiller; sonra satırlar ve kapsül tek dalgayla girer. İlk çizimde
-  // veri hazırsa (önbellek) beklenmez, canlanmaz — kart panoyla zaten giriyor.
   const settled = !story.loading && !brief.loading
   const [waited] = useState(() => !settled)
   const [timedOut, setTimedOut] = useState(false)
@@ -89,8 +73,6 @@ export function WelcomeCard({
     return () => clearTimeout(id)
   }, [settled, timedOut])
   const holding = !settled && !timedOut
-  // Vurgulu yazının ayrıntısı: brifingin ipuçları (`briefTips`, kapıdan: liste, önizleme) ve
-  // toplantı kartı. İpuçları verilmediyse (katalog önizlemesi) yazı düz kalır.
   const wrapMark = briefTips
     ? (row, text, i) => (
         <MarkTip
@@ -117,10 +99,10 @@ export function WelcomeCard({
     >
       <div className="welcome-panel welcome-card__panel">
         <WelcomeBackdrop sky={skyOf(weather?.forecast?.current)} />
-        {/* Üst sıra: solda selamlama, altında konum; sağda canlı simge + derece selamlamanın ilk
-            satırıyla aynı hizada, altında hava. Yağmur damlaları simgenin altına yağar: kırpılmaz. */}
+        {
+}
         <div className="welcome-card__top">
-          {/* Uzun adda selamlama bir boy küçülür: iki satıra sığsın, ad kesilmesin. */}
+          { }
           <h2
             id={titleId}
             className="welcome-card__hello"

@@ -7,16 +7,10 @@ import "./planMonth.css"
 
 const LINES = 2
 
-/**
- * Ay görünümü: hafta içi beş sütun; ayın bir hafta sonu gününde kayıt varsa yedi sütun (Pzt–Paz,
- * `lib/planWeekend`). Her gün bir karo (tarih, yük, ilk kayıtlar). Güne basınca o günün Gün
- * görünümü açılır; karo sürüklenen görevin bırakma hedefidir.
- */
 export function PlanMonth({ data, onPick }) {
   const { t, locale } = useLocale()
   const cells = data.week.cells
   const seven = cells.some((c) => isWeekend(c.date))
-  // Ayın ilk günü Pazartesi değilse baştaki boş karolar (Pzt = 0).
   const first = cells.length ? (cells[0].date.getDay() + 6) % 7 : 0
   const lead = seven ? first : Math.min(first, 4)
   const names = cells.length ? weekSpan(cells[0].date).slice(0, seven ? 7 : 5) : []

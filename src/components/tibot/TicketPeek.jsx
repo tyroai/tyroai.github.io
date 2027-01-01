@@ -12,7 +12,6 @@ import { OverdueBadge, TicketStatus } from "./TicketStatus"
 import { useTicket } from "./useTicket"
 import "./tibot.css"
 
-// Fare satırda bu kadar durunca açılır: listede gezinirken kart (ve not isteği) çıkmaz.
 const OPEN_DELAY = 550
 
 function Fact({ label, children }) {
@@ -25,7 +24,6 @@ function Fact({ label, children }) {
   )
 }
 
-/** Kartın içi: açılınca ayrıntı ve notlar istenir (5 dk bellek; pencere de aynısını kullanır). */
 function PeekBody({ row, bucket }) {
   const { t, locale } = useLocale()
   const ticket = useTicket(row)
@@ -89,13 +87,6 @@ function PeekBody({ row, bucket }) {
   )
 }
 
-/**
- * Talep satırının üzerinde durunca açılan kart (yalnız farede; dokunuş satırı açar): numara,
- * durum, konu, kişiler, hedef ve SON NOT. Not ayrıntı isteğiyle gelir — kart açılınca, bir kez.
- * `children`: satırın düğmesi (tetik). Satıra basınca kart kapanır ve fare satıra yeniden girene
- * dek açılmaz: Radix fare ve odak için iki bekleme kuruyor, çıkışta yalnız birini siliyor; basınca
- * kalan bekleme dolup kart açılan pencerenin üstüne çıkıyordu (pencere kapanınca dönen odak da).
- */
 export function TicketPeek({ row, bucket, side = "right", children }) {
   const { t } = useLocale()
   const [open, setOpen] = useState(false)

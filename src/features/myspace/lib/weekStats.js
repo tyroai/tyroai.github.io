@@ -2,12 +2,6 @@ import { freeWindows } from "@/lib/focusWindow"
 import { addDays, isWeekend, startOfDay } from "@/lib/leaveDays"
 import { WORK_HOURS } from "@/lib/workHours"
 
-/**
- * Haftanın (pazartesi–pazar) toplantı yükü — Toplantı ritmi kartının sayıları: toplam süre,
- * sayı, mesai dışı toplantılar (08:00 öncesi, 17:30 sonrası ya da hafta sonu), en yoğun gün ve
- * boş odak süresi (≥1 saatlik boşluklar). `offset`: 0 bu hafta (odak kalan iş günlerinde), 1
- * gelecek hafta (bütün iş günleri), -1 geçen hafta (odak yok: `null`).
- */
 export function weekStats(events, now, offset = 0) {
   const today = new Date(now)
   const midnight = startOfDay(today)

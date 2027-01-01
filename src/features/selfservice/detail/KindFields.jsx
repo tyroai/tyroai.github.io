@@ -3,7 +3,6 @@ import { CompanyValue } from "./DetailFields"
 import { extraText } from "./extraText"
 import { fieldIcon } from "./icons"
 
-/** ERP yeri büyük harfle yazar ("MERSİN"): ayrıntıda yalnız baş harfler büyük ("Mersin"). */
 export const placeName = (s) =>
   s && s === s.toLocaleUpperCase("tr")
     ? s
@@ -13,12 +12,6 @@ export const placeName = (s) =>
 
 const empty = (v) => v == null || v === "" || v === false || v === "—"
 
-/**
- * Kayıt penceresinin "Ayrıntılar" alanları — kayıtta BULUNAN ve başlıkta ya da ilerleme kartında
- * gösterilmeyenler (`window/RecordWindow`): izinde ek alanlar (gün altı izinin saatleri kartta) ve açıklama; masrafta şirket ve başlığın
- * ek alanları (açıklama, masraf merkezi, kaynak/yansıtma şirketi); avansta ödeme yöntemi, belge,
- * yansıtma şirketi ve not. Uzun metinler sonda, tam satır.
- */
 export function detailItems(record, t, locale) {
   const items = []
   const add = (key, value, { wide = false, lang } = {}) => {
@@ -43,7 +36,6 @@ export function detailItems(record, t, locale) {
     }
   }
   if (record.kind === "leave") {
-    // Gün altı izinde iki saat birden varsa süre değerinin altında: burada tekrarlanmaz.
     const both = extraValue(record.extra, "startTime") && extraValue(record.extra, "endTime")
     extras(both ? ["startTime", "endTime"] : [])
     add("description", record.description, { wide: true, lang: "tr" })
@@ -51,7 +43,6 @@ export function detailItems(record, t, locale) {
     add("company", record.company ? <CompanyValue code={record.company} /> : null)
     extras(["reportDate"])
   } else {
-    // Kalan tutar kartta tutarın altında; ödeme yöntemini pencere hep ekler (`infoRows`).
     extras(record.location ? ["balance"] : ["balance", "paymentMode"])
     add("note", record.note, { wide: true, lang: "tr" })
   }

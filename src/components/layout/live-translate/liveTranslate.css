@@ -1,7 +1,3 @@
-/* Canlı çeviri paneli: cam pencere (yarı saydam yüzey, güçlü bulanıklık, ince ışık kenarı, yumuşak
-   gölge; açılan pencerenin zemini saydam, yüzeyi panel kendisi çizer), akan altyazı (çeviri büyük,
-   söylenen küçük ve gri), altta tek ana eylem (Başlat/Durdur, marka) ve zeminsiz simge düğmeleri.
-   Camın içinde sürekli hareket yok (başarım kuralı): dinleme noktası sabit. */
 
 .lt {
   --lt-glass: rgb(255 255 255 / 0.74);
@@ -27,7 +23,6 @@
   --lt-line: rgb(255 255 255 / 0.08);
   --lt-well: rgb(255 255 255 / 0.05);
 }
-/* Telefonda yüzey çekmecenin kendisi: cam yok, pay çekmecenin. */
 .lt[data-mobile] {
   width: auto;
   padding: 0;
@@ -146,7 +141,6 @@
   line-height: 1.4;
   color: color-mix(in oklch, var(--muted-foreground) 80%, var(--foreground));
 }
-/* Süren cümle: çevirisi bir tık gri; söylendikçe değişir (okunurluk korunur, saydamlık yok). */
 .lt-seg[data-interim] .lt-tr {
   color: color-mix(in oklch, var(--muted-foreground) 70%, var(--foreground));
 }
@@ -164,7 +158,6 @@
   position: relative;
   margin-inline-end: auto;
 }
-/* Dinlerken: düğmenin köşesinde nabız gibi atan nokta (yalnız opaklık ve ölçek). */
 .lt-mic[data-on]::after {
   content: "";
   position: absolute;
@@ -182,7 +175,6 @@
   line-height: 1.35;
   color: color-mix(in oklch, var(--muted-foreground) 80%, var(--foreground));
 }
-/* Saydamlığı azalt: düz, opak yüzey. */
 @media (prefers-reduced-transparency: reduce) {
   .lt:not([data-mobile]) {
     background: var(--popover);
@@ -191,7 +183,6 @@
   }
 }
 
-/* Masaüstü penceresi: Denetim Merkezi'nin düğmesinin altında, sağa hizalı (konum `LiveFloat`ta). */
 .lt-float {
   position: fixed;
   z-index: 60;

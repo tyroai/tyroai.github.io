@@ -1,9 +1,5 @@
 import { useSyncExternalStore } from "react"
 
-/**
- * Header'a yeni gelen widget'ın ikonu bir an parlar (panodan eklenince göz nereye gittiğini
- * bulsun). Tepsi topluysa toplu düğme parlar.
- */
 let flash = null
 const subs = new Set()
 const emit = () => {

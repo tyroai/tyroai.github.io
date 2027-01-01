@@ -1,13 +1,6 @@
 import type { TicketRow } from "./tibotApi"
 import { isOverdue } from "./tibotModel"
 
-/**
- * Ticket widget'larının saf hesapları (testli):
- * - `deck`: "Sıra sende" destesi — benden hamle bekleyen talepler (sana atanan açıklar ve
- *   açtığından senden yanıt bekleyenler) aciliyet sırasıyla; 14 günden eski gecikenler destenin
- *   sonunda TEK kart (her gün aynı eski talep başrolde kalmasın);
- * - `runway`: "Pist" — sana atanan talepler hedef gününe göre sütunlarda (geçti · günler · sonra).
- */
 
 const DAY = 24 * 60 * 60 * 1000
 const time = (iso?: string | null) => (iso ? Date.parse(iso) || 0 : 0)
@@ -18,16 +11,13 @@ const startOfDay = (now: number) => {
   return d.getTime()
 }
 
-/** Bu kadar günden eski gecikenler destenin sonunda tek kart olur. */
 export const STALE_DAYS = 14
 
 export type CardKind = "reply" | "late" | "due" | "open"
 export interface DeckCard {
   row: TicketRow
   kind: CardKind
-  /** Hedef zamanı (late · due), yoksa 0. */
   at: number
-  /** "mine": açtığım (senden yanıt bekleniyor), "assigned": bana atanan. */
   bucket: "mine" | "assigned"
 }
 
@@ -64,22 +54,16 @@ export function deck(
   }
 }
 
-/** Kartın zaman ifadesi için: gecikme ya da kalan tam gün (takvim günü), saat bugünse. */
 export function dayDelta(at: number, now: number): number {
   return Math.round((startOfDay(at) - startOfDay(now)) / DAY)
 }
 
 export interface RunwayColumn {
-  /** "late" · "day" (o gün, `offset` 0 = bugün) · "week" (2–6 gün, dar kart) · "later". */
   key: "late" | "day" | "week" | "later"
   offset: number
   items: TicketRow[]
 }
 
-/**
- * Pistin sütunları. `days`: bugünden itibaren kaç gün tek tek (geniş kart 7, dar kart 2 ve
- * ardından "hafta" sütunu). Hedefsizler ("best_effort" vb.) "sonra"da.
- */
 export function runway(onMe: TicketRow[], now: number, days: number, week = false): RunwayColumn[] {
   const today = startOfDay(now)
   const cols: RunwayColumn[] = [{ key: "late", offset: -1, items: [] }]

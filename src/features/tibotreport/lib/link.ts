@@ -1,5 +1,3 @@
-// Raporun görünümü adreste durur: yenileyince kaybolmaz, Geri son seçimi geri alır, bağlantı aynı görünümü
-// açar. Kişi adları adrese yazılmaz (`PRIVATE`); onlar sayfanın belleğinde kalır.
 import { ERROR_KEYS, TOPIC_KEYS, type NameKey, type ReportDoc } from "./doc"
 import {
   MARKS,
@@ -36,11 +34,9 @@ const KEYED = {
   weekday: ["1", "2", "3", "4", "5", "6", "7"] as readonly string[],
 }
 const DAY_MS = 86_400_000
-// Departmanın adı ile yeri arasında sekme var; adreste okunur dursun.
 const PLACE = "@"
 
 export interface View {
-  /** Sabit dönem adıyla durur: ay değişince "3 ay" yine son üç aydır. `null`: raporun açılış dönemi. */
   choice: Preset | Period | null
   prefer: Against | undefined
   filters: Filters
@@ -61,7 +57,6 @@ function choiceOf(doc: ReportDoc, text: string | null): View["choice"] {
     : null
 }
 
-/** Adresten görünüm. Belgede olmayan ad ve bozuk değer sessizce düşer. */
 export function readView(doc: ReportDoc, params: URLSearchParams): View {
   const filters: Filters = { ...NO_FILTER, it: params.get("it") === "1" }
   const found = (list: readonly string[], values: string[]) =>
@@ -85,10 +80,8 @@ export function readView(doc: ReportDoc, params: URLSearchParams): View {
 
 const OURS = ["p", "vs", "it", "status", "mark", ...NAMES, ...Object.keys(KEYED)]
 
-/** Adres raporun görünümünü söylüyor mu. */
 export const isNarrowed = (params: URLSearchParams) => OURS.some((key) => params.has(key))
 
-/** Görünümü adrese yazar; başka parametrelere (sekme) dokunmaz. */
 export function writeView(doc: ReportDoc, params: URLSearchParams, view: View): URLSearchParams {
   const out = new URLSearchParams(params)
   for (const key of OURS) out.delete(key)
@@ -115,7 +108,6 @@ const byId = (filters: Filters): Filters =>
     Object.entries(filters).map(([k, v]) => [k, Array.isArray(v) ? [...v].sort() : v]),
   ) as unknown as Filters
 
-/** Görünümün tek biçimli yazılışı: seçim sırası değişse de aynı görünüm aynı metindir. */
 export function queryOf(doc: ReportDoc, view: View, opening: Preset): string {
   const whole = { ...view, choice: view.choice ?? opening, filters: byId(view.filters) }
   return writeView(doc, new URLSearchParams(), whole).toString()

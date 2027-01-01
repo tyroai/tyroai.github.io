@@ -2,7 +2,6 @@ import { HugeiconsIcon } from "@hugeicons/react"
 import { STEP_ICONS } from "./look"
 import { useReport } from "./ReportContext"
 
-/** Yükü azaltacak adımlar, Kök Neden'dekiyle aynı sırada: ne, nerede, ayda kaç talep. Basınca gerekçesi. */
 export function StepTiles({ advice }) {
   const { t, doc, words, goTo } = useReport()
   return (

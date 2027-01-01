@@ -11,25 +11,17 @@ import { MarketIcon } from "./MarketIcon"
 const LABEL = "text-[0.8125rem] font-semibold tabular-nums leading-none"
 const PCT = { style: "percent", maximumFractionDigits: 2, signDisplay: "exceptZero" }
 
-/** Header'daki kısa ad: kur ISO koduyla ("USD"), altın ve endeks sözlükteki kısa adla ("Gram"). */
 function shortName(row, t) {
   return NAMED_IDS.has(row.id) && row.kind !== "fx"
     ? t(`headerWidgets.marketShort.${row.id}`)
     : row.id.toUpperCase()
 }
 
-/** Seçilen kurların satırları (veri gelmediyse boş). */
 function useRows(codes) {
   const m = useMarketData()
   return codes.map((code) => (m.data?.rows ?? []).find((r) => r.id === code)).filter(Boolean)
 }
 
-/**
- * Piyasa yüzü: seçilen kurlar (en çok iki) — kurun simgesi (para, külçe, sikke, borsa karosu;
- * `MarketIcon`), değer (1000 ve üstü küsuratsız) ve yönü (▲ yeşil · ▼ kırmızı; renk tek başına
- * değil). Ad yazılmaz, simge söyler; ekran okuyucu adı okur. Veri Piyasa kartıyla aynı önbellekten
- * (`useMarketData`: dakikada bir bakar, ağa en çok 5 dakikada bir çıkar; herkese açık veri).
- */
 export function MarketLabel({ codes }) {
   const { t, locale } = useLocale()
   const rows = useRows(codes)
@@ -75,10 +67,6 @@ export function MarketLabel({ codes }) {
   )
 }
 
-/**
- * Piyasa düğmesinin simgesi: kurlar görünürken grafik ikonu yok (her kurun kendi simgesi var);
- * "yalnız simge" seçildiyse ya da veri henüz gelmediyse grafik ikonu.
- */
 export function MarketGlyph({ face }) {
   const rows = useRows(face?.codes ?? [])
   if (face?.show !== "icon" && rows.length) return null
@@ -92,10 +80,6 @@ export function MarketGlyph({ face }) {
   )
 }
 
-/**
- * Çentik göstergesi: seçilen ilk kurun değeri ve yönü ("41,23▲"; yön okla, renk tek başına değil).
- * Veri tepsiyle aynı önbellekten.
- */
 function useMarketIndicator(codes) {
   const { t, locale } = useLocale()
   const m = useMarketData()
@@ -118,7 +102,6 @@ function useMarketIndicator(codes) {
   }
 }
 
-/** Çentik göstergesinin kaynağı (`notch/SlotIndicator`): değeri çocuğa verir; hook dışa açılmaz. */
 export function MarketIndicator({ face, children }) {
   return children(useMarketIndicator(face?.codes ?? []))
 }

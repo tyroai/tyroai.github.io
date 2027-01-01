@@ -35,7 +35,6 @@ const C = 2 * Math.PI * R
 const WEEKDAY = { weekday: "short" }
 const LONG_DAY = { weekday: "long" }
 
-/** Sağ üstte kapsam: Ben (varsayılan) · Ekip — Toplantı ritmi kartının hafta seçicisiyle aynı giysi. */
 function ScopeSelect({ value, onChange }) {
   const { t } = useLocale()
   return (
@@ -50,7 +49,6 @@ function ScopeSelect({ value, onChange }) {
         position="popper"
         align="end"
         sideOffset={6}
-        // Escape RIHTIMA KAÇMAZ (sohbet rıhtımı pencerede Escape dinliyor).
         onEscapeKeyDown={(e) => e.stopPropagation()}
         className="min-w-[9.5rem]"
       >
@@ -64,7 +62,6 @@ function ScopeSelect({ value, onChange }) {
   )
 }
 
-/** Halka: payda gerçek veri (atanan ya da açtığın), hedef uydurulmaz; ilk çizimde dolarak gelir. */
 function Ring({ done, total, label, aria }) {
   const { locale } = useLocale()
   const reduce = useReducedMotion()
@@ -95,7 +92,6 @@ function Ring({ done, total, label, aria }) {
   )
 }
 
-/** Bu haftanın yedi günü: yoğunluk dört basamak (sayı ipucunda ve listede), bugün çerçeveli, gelecek boş. */
 function Week({ week, lastWeek, now, onOpen }) {
   const { t, locale } = useLocale()
   const start = weekStart(now)
@@ -151,13 +147,6 @@ function Week({ week, lastWeek, now, onOpen }) {
   )
 }
 
-/**
- * TIBOT · TEMPO — "bu yıl ne kadarını kapattım": tek halka, payda gerçek (BT çalışanında kapattığın
- * / sana atanan, talep edende açtığından kapanan / açtığın; sağ üstte Ekip: ekiplerinde kapanan /
- * gelen; akışın `year` işlemi). Ortada sayı
- * sayaçla gelir; halka Ticket sayfasına götürür. Genişte sağda bu haftanın yedi günü (yoğunluk,
- * bugün çerçeveli) ve geçen haftayla fark. Seri (streak) yok: geçmiş veri yok, baskı kurmaz.
- */
 export default function TibotPaceWidget({ className }) {
   const { t, locale } = useLocale()
   const [now] = useState(() => Date.now())
@@ -168,7 +157,6 @@ export default function TibotPaceWidget({ className }) {
   const y = year.data
   const team = scope === "team"
   const staff = (y?.closed ?? 0) > 0 || (y?.assigned ?? 0) > 0
-  // Ben: kapattığın / sana atanan (talep edende kapanan / açtığın). Ekip: ekiplerinde kapanan / gelen.
   const done = team ? (y?.teamClosed ?? 0) : staff ? (y?.closed ?? 0) : (y?.openedClosed ?? 0)
   const total = team ? (y?.teamAssigned ?? 0) : staff ? (y?.assigned ?? 0) : (y?.opened ?? 0)
   const { week, lastWeek } = useMemo(() => {

@@ -24,7 +24,6 @@ import { useRadioRoving } from "./useRadioRoving"
 import { LogoOrbPicker } from "./LogoOrbPicker"
 import { WordColorPicker } from "./WordColorPicker"
 
-/** Yoğunluk: Rahat · Sıkı (`lib/density`); masaüstünde yazı, boşluk ve kontroller birlikte iner. */
 function DensityRow() {
   const { t } = useLocale()
   const [density, set] = useState(readDensity)
@@ -46,7 +45,6 @@ function DensityRow() {
   )
 }
 
-/** Sade Anasayfa (`lib/calmHome`): iş saati dışında yalnız brifing. Varsayılan kapalı. */
 function CalmRow() {
   const { t } = useLocale()
   const [on, set] = useState(calmHomeOn)
@@ -68,7 +66,6 @@ function CalmRow() {
   )
 }
 
-/** Seçmeli bölüm (orb, çentik): kendi kartları var, gövde zemini istemez. */
 function PickerBlock({ label, footer, children }) {
   const { locale } = useLocale()
   return (
@@ -84,11 +81,6 @@ function PickerBlock({ label, footer, children }) {
   )
 }
 
-/**
- * Görünüm — dil, tema, palet, çentik, sayfa düzeni. Header'daki düğmelerle aynı sağlayıcılara yazar
- * (ikinci durum yok); seçim anında uygulanır, "Kaydet" yok: sonuç ekranın kendisi.
- * Dil en üstte, çünkü altındaki her etiket o dilde yeniden okunur.
- */
 export function AppearanceSection({ onOpenSection }) {
   const { t, locale, setLocale } = useLocale()
   const { preference, setTheme } = useTheme()
@@ -201,7 +193,7 @@ export function AppearanceSection({ onOpenSection }) {
         footer={t("profile.prefs.notchDesignHint")}
       >
         <EdgeNotchDesignPicker />
-        {/* Yuvalar: Anasayfa'nın düzenleme çubuğundakiyle aynı seçici. */}
+        { }
         <div className="px-4">
           <NotchEditButton className="inline-flex h-9 items-center gap-1.5 rounded-full border border-border bg-background px-3.5 text-[0.8125rem] font-medium text-foreground/80 transition pointer-coarse:h-11 hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 data-[state=open]:bg-accent">
             <HugeiconsIcon

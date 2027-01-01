@@ -2,12 +2,6 @@ import { useEffect, useRef } from "react"
 import { useLocale } from "@/hooks/useLocale"
 import { notify } from "@/lib/notify"
 
-/**
- * Yeni kaydın geldiği an gözden kaçmasın: durum satırı ekranda değilse (liste aşağı kaydırıldı)
- * ya da talep sohbetten gittiyse (dikkat sohbette) sağ altta "Aç"lı bildirim çıkar. Satır
- * görünür ve talep doğrudan ERP'ye gittiyse satırın kendi canlanması yeter: aynı haber iki yerde
- * söylenmez. Kayıt başına bir kez. `lineRef`: satırın kabı; `name`: kaydın kısa adı.
- */
 export function useArrivalCue({ arrived, name, via, lineRef, onOpen }) {
   const { t } = useLocale()
   const told = useRef(null)

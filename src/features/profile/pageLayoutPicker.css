@@ -1,4 +1,3 @@
-/* Profil › Görünüm › Sayfa düzeni: şemalı seçim karoları (`PageLayoutPicker`). */
 .plp {
   display: grid;
   gap: 1rem;
@@ -46,7 +45,6 @@
     0 0 0 3px color-mix(in oklab, var(--ring) 45%, transparent);
 }
 
-/* Şema: sayfanın iskeleti. Renk sayfadan — nötr kutular, palet yalnız vurgu parçasında. */
 .plp-sketch {
   display: flex;
   flex-direction: column;
@@ -97,7 +95,6 @@
   );
 }
 
-/* Anasayfa şemaları */
 .plp-home {
   display: grid;
   flex: 1;
@@ -144,7 +141,6 @@
 .plp-stack > * {
   flex: 1;
 }
-/* Kadran: geniş kadran kartı (kadran + panel), yanda iki kart, altta 2+1+1. */
 .plp-kadran {
   display: grid;
   flex: 1;
@@ -177,7 +173,6 @@
 .plp-kd-panel .plp-line {
   flex: 0 0 0.25rem;
 }
-/* Sahneler: şeridin altında pano (geniş karşılama + kart, üçlü sıra) ve yanda panel. */
 .plp-stack {
   display: flex;
   flex-direction: column;

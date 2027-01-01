@@ -28,16 +28,8 @@ const OPTS_MONTH = { month: "long", year: "numeric" }
 const OPTS_DOW = { weekday: "short" }
 const OPTS_DOW_LONG = { weekday: "long" }
 const OPTS_FULL = { weekday: "long", day: "numeric", month: "long", year: "numeric" }
-// Balon kabın kenarına bu kadar yakınsa (px) içeri kayar.
 const EDGE = 96
 
-/**
- * İzin formunun satır içi aralık takvimi. İki dokunuş: başlangıç, bitiş (başlangıçtan önceki gün
- * yeni başlangıç olur, aynı gün tek günlük izin; kurallar `features/selfservice/lib/leaveCalendar`). Gün katmanları
- * `CalendarDay`'de. Klavye: tek sekme durağı; oklar gün/hafta, PageUp/PageDown ay, Home/End
- * hafta, Enter/Boşluk uç seçer, Shift+ok aralığı uzatır. `own`: gün → "mine" · "pending";
- * `team`: gün → o gün izinli ekip (yalnız Ekibim'i görebilende dolu; fareyle adlar balonda).
- */
 export function RangeCalendar({ start, end, active, own, team, today, onChange }) {
   const { t, locale } = useLocale()
   const box = useRef(null)
@@ -51,8 +43,6 @@ export function RangeCalendar({ start, end, active, own, team, today, onChange }
   const buttons = useRef(new Map())
   const moved = useRef(false)
 
-  // Başlangıç değişince (köprü önerisi, "Bu günü seç") ay ona gelir; görünüyorsa ay kıpırdamaz.
-  // Çizim sırasında ayarlanır (efekt olsa bir kare eski ay görünürdü).
   const sync = `${start ? ymd(start) : ""}|${months}`
   const [synced, setSynced] = useState(sync)
   if (synced !== sync) {
@@ -63,7 +53,6 @@ export function RangeCalendar({ start, end, active, own, team, today, onChange }
     }
   }
 
-  // Klavyeyle gezinince odak yeni günün düğmesine taşınır (ay değişmiş olabilir).
   useEffect(() => {
     if (!moved.current) return
     moved.current = false
@@ -75,7 +64,6 @@ export function RangeCalendar({ start, end, active, own, team, today, onChange }
   const dows = useMemo(() => {
     const short = getDateTimeFormat(locale, OPTS_DOW)
     const long = getDateTimeFormat(locale, OPTS_DOW_LONG)
-    // Bilinen bir pazartesiden, dilin hafta başına kaydırılmış yedi gün adı.
     return Array.from({ length: 7 }, (_, i) => {
       const d = new Date(2024, 0, 1 + ((firstDay + 6 + i) % 7))
       return { short: short.format(d), long: long.format(d) }
@@ -114,7 +102,6 @@ export function RangeCalendar({ start, end, active, own, team, today, onChange }
     return parts.join(", ")
   }
 
-  // Ekip balonu günün üst ortasına, kaba göre; yalnız işaretli günde.
   const showTip = (el, key, people) => {
     const b = box.current?.getBoundingClientRect()
     if (!people || !b) return setTip(null)
@@ -125,7 +112,6 @@ export function RangeCalendar({ start, end, active, own, team, today, onChange }
   }
   const hideTip = (key) => setTip((v) => (v && (!key || v.key === key) ? null : v))
 
-  // Lejant yalnız görünen aylarda bulunan işaretleri anlatır (çoğu ayda bir ya da hiç).
   const kinds = legendKinds(
     Array.from({ length: months }, (_, m) => monthCells(addMonths(first, m), firstDay)).flat(),
     own,
@@ -136,7 +122,7 @@ export function RangeCalendar({ start, end, active, own, team, today, onChange }
   return (
     <div ref={box} className="relative min-w-0">
       <div className="mb-1 flex items-center gap-1">
-        {/* Tek ayda ay adı okların satırında (telefonda ayrı bir başlık satırı yer kaplamasın). */}
+        { }
         {!two && (
           <p
             aria-hidden="true"

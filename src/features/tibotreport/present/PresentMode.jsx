@@ -34,17 +34,12 @@ function Tool({ icon, label, ...rest }) {
   )
 }
 
-/**
- * Sunum: raporun o anki dönemi ve filtresiyle, tam ekran. Ok tuşları, boşluk, tıklama ya da kaydırma
- * gezdirir; G slaytları gösterir, F tam ekran, Esc kapatır. Düğmeler fare durunca çekilir.
- */
 export default function PresentMode({ model, scope, onClose, onPdf }) {
   const { t, words } = useReport()
   const all = useMemo(() => slidesOf(model), [model])
   const [hidden, toggleHidden] = useHiddenSlides()
   const slides = useMemo(() => {
     const kept = all.filter((k) => !hidden.includes(k))
-    // Filtreden geriye yalnız kapatılmış slaytlar kaldıysa hepsi gelir: sunum boş açılmasın.
     return kept.length ? kept : all
   }, [all, hidden])
   const [current, setCurrent] = useState(slides[0])
@@ -63,7 +58,6 @@ export default function PresentMode({ model, scope, onClose, onPdf }) {
   )
   useBackToClose(true, onClose)
 
-  // Tam ekrandan Esc ile çıkmak sunumu da kapatır; F ile çıkmak kapatmaz.
   const byKey = useRef(false)
   useEffect(() => {
     let was = Boolean(document.fullscreenElement)
@@ -100,7 +94,6 @@ export default function PresentMode({ model, scope, onClose, onPdf }) {
     const moved = from.current == null ? 0 : e.clientX - from.current
     from.current = null
     if (Math.abs(moved) > SWIPE) return go(at + (moved < 0 ? 1 : -1))
-    // Dokunuş ya da tıklama: solun üçte biri geri, gerisi ileri.
     const box = e.currentTarget.getBoundingClientRect()
     go(at + (e.clientX - box.left < box.width / 3 ? -1 : 1))
   }
@@ -114,7 +107,6 @@ export default function PresentMode({ model, scope, onClose, onPdf }) {
           data-tall={tall || undefined}
           aria-describedby={undefined}
           onKeyDown={onKeyDown}
-          // Odak sahnede başlar: ilk düğme seçili gibi görünmesin.
           onOpenAutoFocus={(e) => {
             e.preventDefault()
             e.currentTarget.focus()

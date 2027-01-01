@@ -1,12 +1,9 @@
-// Kural ve elle gün işlemleri (şartname çekirdek clearRange/addRule, v5.8 matris: hücreye yazma,
-// tek kişi zamanlama, başka projeye taşı, projeden çıkar). Hepsi taslağı yerinde değiştirir.
 import { toDay, toIso } from "@/lib/rm/engine/dates"
 import { WD5 } from "./load"
 import { uid } from "./ops"
 
 const ovKey = (pid, rid) => `${pid}|${rid}`
 
-/** Aralıktaki kuralları böler ve elle günleri siler; `rid`/`pid` verilmezse hepsi. */
 export function clearRange(S, o = {}) {
   const f = o.from ? toDay(o.from) : -Infinity
   const e = o.to ? toDay(o.to) : Infinity
@@ -55,7 +52,6 @@ export function ensureTeam(S, pid, rid) {
   if (p && !(p.team || []).some((x) => x.rid === rid)) p.team = [...(p.team || []), { rid }]
 }
 
-/** Kural ekler; aynı kişi+projede çakışan aralık önce temizlenir (son girilen geçerli). */
 export function addRule(S, a) {
   clearRange(S, { rid: a.rid, pid: a.pid, from: a.from, to: a.to })
   const p = S.projects.find((x) => x.id === a.pid)
@@ -84,7 +80,6 @@ export function rulesOf(S, pid, rid) {
     .sort((a, b) => (a.from < b.from ? -1 : 1))
 }
 
-/** O gün geçerli kural; yoksa ilk gelecek, o da yoksa son kural. */
 export function curRule(S, pid, rid, n) {
   const rs = rulesOf(S, pid, rid)
   if (!rs.length) return null
@@ -94,7 +89,6 @@ export function curRule(S, pid, rid, n) {
   return fu.length ? fu[0] : rs[rs.length - 1]
 }
 
-/** Matris hücresi: günlere elle saat yazılır (0 da yazılır: o gün kuralı ezer). */
 export function writeCells(S, pid, rid, days, h) {
   S.ov = S.ov || {}
   const k = ovKey(pid, rid)
@@ -111,10 +105,6 @@ const addFits = (S, pid, rid, fits) => {
   if (Object.keys(o).length) S.ov[k] = o
 }
 
-/**
- * Tek kişinin zamanlaması (v5.8 schedDlg): aralık temizlenir, kişi ekibe girer; aşım kararı
- * ötele/sığdır ise saatler elle gün olarak yazılır, değilse (saat > 0) yeni kural.
- */
 export function scheduleOne(S, { pid, rid, from, to, days, h, res }) {
   clearRange(S, { rid, pid, from, to })
   ensureTeam(S, pid, rid)
@@ -125,10 +115,6 @@ export function scheduleOne(S, { pid, rid, from, to, days, h, res }) {
   } else if (h > 0) addRule(S, { rid, pid, from, to, days, h })
 }
 
-/**
- * Başka projeye taşı (v5.8 moveDlg): eski projede `from`dan sonrası temizlenir, hedefte kural
- * (ya da aşım kararına göre elle günler); eskide hiç saat kalmadıysa ekipten çıkar.
- */
 export function moveTo(S, { pid, rid, from, toPid, span, days, h, res }) {
   clearRange(S, { rid, pid, from, to: null })
   ensureTeam(S, toPid, rid)
@@ -143,7 +129,6 @@ export function moveTo(S, { pid, rid, from, toPid, span, days, h, res }) {
   }
 }
 
-/** Kişiyi projeden çıkarır: kuralları, elle günleri ve ekip üyeliği. */
 export function removeMember(S, pid, rid) {
   S.asg = (S.asg || []).filter((a) => !(a.pid === pid && a.rid === rid))
   if (S.ov) delete S.ov[ovKey(pid, rid)]

@@ -3,13 +3,6 @@ import { useLocale } from "@/hooks/useLocale"
 import { useMe } from "@/hooks/useMe"
 import { delegatePlan } from "@/features/selfservice/lib/delegateSubmit"
 
-/**
- * Temsilci formunun durumu: kişi, başlangıç, bitiş. Başlangıç seçilince bitiş takvimi kendiliğinden
- * açılır ve bitiş başlangıçtan önceye düşmez. Hatalar yalnız gönderme denenince görünür (`tried`);
- * `build()` planı (`features/selfservice/lib/delegateSubmit.js`) döner ya da ilk hatalı alana odaklanıp `null`.
- * `initial`: `{ start, end, person? }` (izin penceresinde iznin tarihleri; Anlat'tan e-posta adresi
- * gelince kişi). `idBase`: alan kimlikleri.
- */
 export function useDelegateForm({ idBase, initial = {} }) {
   const { t } = useLocale()
   const me = useMe()
@@ -37,7 +30,6 @@ export function useDelegateForm({ idBase, initial = {} }) {
     requestAnimationFrame(() => document.getElementById(id)?.focus())
     return null
   }
-  // Başlık halkası: üç zorunlu alandan kaçı dolu.
   const progress = { done: [person, start, end].filter(Boolean).length, total: 3 }
   return {
     person,

@@ -11,10 +11,6 @@ import { useRmText } from "../data/useRmText"
 import { DetailSection } from "../common/RmDetailFrame"
 import { useRm } from "../shell/RmContext"
 
-/**
- * Ayrıntı panelindeki yapılacak işler. Düzenleyici işaretler (anında görünür, arkada yazılır),
- * siler ve Enter'la ekler; okuyana salt liste. İşler sırayla tanınır (eski planlarda kimlik yok).
- */
 export function ProjectTodo({ row }) {
   const { rt } = useRmText()
   const { edit } = useRm()

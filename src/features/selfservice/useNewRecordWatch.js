@@ -6,23 +6,7 @@ import { recordKey } from "@/lib/selfServiceModel"
 const NO_KEYS = new Set()
 const hidden = () => typeof document !== "undefined" && document.visibilityState === "hidden"
 
-/**
- * YENİ KAYIT GÖZCÜSÜ. Yeni talep düğmesi talebi sohbette başlatınca (`start(kind)`), sayfa açık
- * ve sekme görünürken ERP verisi artan aralıklarla yeniden okunur (`WATCH_AT_MS`). Sekme
- * gizliyken sayaç durur (kalan süre saklanır), sayfadan çıkınca biter: durum bu bileşende.
- *
- * - `newKeys`: İLK düğmedeki yüklemede olmayan kayıtlar — "Yeni" rozeti, sayfada kaldıkça durur.
- * - `arrived`: SON düğmeden sonra gelen, o düğmenin türünden kayıt; gelince yoklama biter.
- * - `stop()`: satırı kapatır ve yoklamayı bitirir; rozetler kalır.
- * - Gelen kayıt sonradan listeden düşerse (taslak silindi) satır kapanır: "bekleniyor"a dönüp
- *   yoklamayı yeniden başlatmaz.
- * - `holding`: talep formu açık. Karşılaştırma formun açıldığı anki veriyle yapılır: v2 taslağı
- *   form kapanmadan listeye düşer, kapanış anındaki veri onu "eski" sayardı (rozet çıkmazdı).
- *
- * Önbellek ve çıkış kuralı `useSelfService`te; burada yalnız `refresh()` çağrılır.
- */
 export function useNewRecordWatch({ data, refresh, holding = false }) {
-  // { id, kind, first, last, step, off } — first: ilk düğmedeki veri, last: son düğmedeki.
   const [watch, setWatch] = useState(null)
   const refreshRef = useRef(refresh)
   useEffect(() => {
@@ -38,7 +22,6 @@ export function useNewRecordWatch({ data, refresh, holding = false }) {
   const start = useCallback(
     (kind) => {
       const from = base.current ?? data
-      // Veri hazır değilse karşılaştırılacak bir başlangıç yok: yoklama anlamsız.
       if (!from) return
       setWatch((w) => ({
         id: (w?.id ?? 0) + 1,
@@ -62,12 +45,10 @@ export function useNewRecordWatch({ data, refresh, holding = false }) {
     [watch, data],
   )
 
-  // Gelen kayıt hatırlanır (çizim sırasında, efektsiz); silinip listeden düşünce gözcü biter.
   const gotKey = arrived ? recordKey(arrived) : null
   if (gotKey && watch && !watch.off && watch.got !== gotKey) setWatch({ ...watch, got: gotKey })
   const vanished = Boolean(watch?.got && !gotKey)
 
-  // Sohbetteki talep kartı "ERP'ye işlendi"ye geçer (`lib/requestStatus`).
   const kind = watch?.kind
   useEffect(() => {
     if (arrived) markRequestFound(kind, arrived)

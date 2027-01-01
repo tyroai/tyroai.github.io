@@ -17,13 +17,8 @@ import { CitySearch } from "./CitySearch"
 import { DayNav } from "./DayNav"
 import { epochDay, useClockRows } from "./useClockRows"
 
-/**
- * Pencerenin içi — yalnız açıkken çizilir (Radix içeriği kapanınca söker),
- * yani saat her açılışta tazedir ve kapalıyken tıkırdamaz.
- */
 function WorldClockBody({ t, locale }) {
   const clock = useWorldClock()
-  // tyroProject'te liste proje ülkelerinden: başlık da ona göre.
   const inRm = isRmPath(useLocation().pathname)
   const [now, setNow] = useState(() => Date.now())
   useEffect(() => {
@@ -32,16 +27,14 @@ function WorldClockBody({ t, locale }) {
   }, [])
   const homeTz = cityById(clock.home)?.tz
   const todayN = epochDay(wallClock(homeTz, new Date(now)))
-  const [dayN, setDayN] = useState(null) // null = bugün
+  const [dayN, setDayN] = useState(null)
   const [base, setBase] = useState(null)
   const [hover, setHover] = useState(null)
   const [pinned, setPinned] = useState(null)
   const sel = dayN ?? todayN
   const view = useClockRows({ ids: clock.cities, home: clock.home, now, dayN: sel, locale, t })
-  // Sütunun sol kenarı: kabın dolgusu + bilgi sütunu + şeridin dolgusu.
   const colLeft = (pos) => `calc(0.5rem + var(--info) + 0.5rem + var(--cell) * ${pos})`
 
-  // Dar ekranda şerit kayar: açılışta şu anki saat görünür olsun.
   const nowRef = useRef(null)
   useEffect(() => {
     nowRef.current?.scrollIntoView({ inline: "center", block: "nearest" })
@@ -50,7 +43,6 @@ function WorldClockBody({ t, locale }) {
   const onPick = useCallback((i) => setPinned((p) => (p === i ? null : i)), [])
   const onRemove = clock.remove
   const onSetHome = clock.setHome
-  // Widget'ta göster (iğne): dolunca söylenir. tyroProject'in listesi widget'a gitmez (iğne yok).
   const toggleShown = clock.toggleShown
   const onShow = useCallback(
     (id) => {
@@ -119,16 +111,16 @@ function WorldClockBody({ t, locale }) {
         </div>
       </div>
 
-      {/* Şeritler tek kaydırma alanında: sütunlar satırlar arasında hizalı,
-          bilgi sütunu yapışkan. Zaman ekseni her dilde soldan sağa. */}
+      {
+}
       <div className="min-h-0 flex-1 overflow-auto overscroll-contain [scrollbar-gutter:auto]!">
         <div
           dir="ltr"
           className="relative w-max min-w-full px-2 py-1 [--cell:2.25rem] [--info:11.5rem] sm:[--info:18rem]"
           onPointerLeave={() => setHover(null)}
         >
-          {/* Fareyle gezilen saat yumuşak dolgu; seçili saat marka çerçevesi;
-              şu an dakikasına kadar yerinde ince bir çizgi. */}
+          {
+}
           {hover != null && hover !== pinned && (
             <span
               aria-hidden="true"
@@ -195,7 +187,6 @@ function WorldClockBody({ t, locale }) {
   )
 }
 
-/** Dünya saati penceresi — çentikteki ya da header'daki düğmeden açılır (`WorldClockButton`). */
 export default function WorldClockDialog({ open, onOpenChange, onCloseAutoFocus }) {
   const { t, locale } = useLocale()
   return (

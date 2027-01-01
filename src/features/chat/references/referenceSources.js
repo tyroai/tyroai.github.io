@@ -3,22 +3,8 @@ import File01Icon from "@hugeicons/core-free-icons/File01Icon"
 import Folder01Icon from "@hugeicons/core-free-icons/Folder01Icon"
 import Mail01Icon from "@hugeicons/core-free-icons/Mail01Icon"
 import UserGroupIcon from "@hugeicons/core-free-icons/UserGroupIcon"
-// Katlama ve sıralama tek kaynaktan: `toLocaleLowerCase("tr")` + ı→i, 1:1
-// uzunluk korur (vurgu işaretleme buna güveniyor).
 import { foldTr, trSort } from "@/lib/utils"
 
-/**
- * "/" ile açılan referans seçicinin sekmeleri.
- *
- * Sekme kümesi ASİSTANA göredir ve kümeyi `promptKeyForAgent` belirler —
- * hazır önerilerdeki eşleşmenin aynısı, yani ADLA (katalog GUID'i ortamlar
- * arasında değişiyor). TYRO Office'e gemi listesi, TYRO Trader'a gelen kutusu
- * göstermek ikisini de yabancı bir yüzeye çevirirdi.
- *
- * `group` alanı sekmenin verisini kimin sağladığını söyler: `office` Graph
- * hook'ları (zaten sıcak önbellekler), `trader` freight aynası (ağ yok ama
- * modül ağır, o yüzden tembel yüklenir).
- */
 export const REFERENCE_TABS = [
   {
     id: "meetings",
@@ -57,34 +43,13 @@ export const REFERENCE_TABS = [
   },
 ]
 
-/**
- * Asistanın sekmeleri.
- *
- * Şu an HERKESE aynı küme dönüyor: sekmeler Graph'tan besleniyor (toplantı,
- * kişi, posta, OneDrive, SharePoint) ve bu veri asistandan bağımsız olarak
- * kullanıcının kendisine ait. tyroTrade'de bir de sefer/proje/liman kümesi
- * var ve orada küme asistana göre ayrılıyor; o sekmeler freight aynasından
- * besleniyor ve bu uygulamada öyle bir veri katmanı yok.
- *
- * İmza `agentName` alıyor — kümeyi asistana göre ayırma kararı geldiğinde
- * çağrı yerlerinin değil yalnızca bu fonksiyonun değişmesi için.
- */
 export function tabsForAgent(agentName) {
   void agentName
   return REFERENCE_TABS
 }
 
-/** Render maliyeti sınırı: kullanıcı yazarak daraltır, 400 satır çizmeyiz. */
 const MAX_ROWS = 50
 
-/**
- * Sorguya göre süzme ve sıralama.
- *
- * Satırlar `search` alanını KATLANMIŞ olarak taşır (liste kurulurken bir kez),
- * çünkü katlamayı tuş başına yapmak 850 projelik listede yazmayı takılmalı
- * hâle getiriyordu. Sıralama: tam eşleşme → baştan eşleşme → içerik; eşitlikte
- * Türkçe harf sırası.
- */
 export function filterRows(rows, query) {
   const q = foldTr(query.trim())
   if (!q) return { rows: rows.slice(0, MAX_ROWS), total: rows.length }
@@ -100,12 +65,10 @@ export function filterRows(rows, query) {
 
 export { foldTr }
 
-/** Satırın aranabilir metni — parçalar katlanmış tek dizede birleşir. */
 export function searchKey(...parts) {
   return foldTr(parts.filter(Boolean).join(" "))
 }
 
-/** Ad → baş harfler; kişi satırlarında fotoğraf yerine bu çizilir. */
 export function initialsOf(name) {
   const words = String(name ?? "")
     .trim()

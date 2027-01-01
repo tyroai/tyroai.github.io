@@ -1,10 +1,5 @@
 import type { DocumentSummary, HistoryRow, WorkItemRow } from "./types"
 
-/**
- * ÖRNEK VERİ — entity'ler canlıya çıkana kadar ekran bununla çalışır (`APPROVALS.source = "mock"`).
- * Kişiler uydurma, adresler `.test` alanında (Graph'ta bulunmaz, baş harf çizilir). Tarihler
- * bugüne göre üretilir: liste her gün "bugün · bu hafta · daha önce" gruplarını gösterir.
- */
 
 type Seed = {
   kind: "leave" | "expense" | "advance" | "role"

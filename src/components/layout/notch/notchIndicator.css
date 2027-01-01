@@ -1,8 +1,3 @@
-/* Çentik yuvasının değer hapı ("14°", "09:41", "3/7") — sayı rozetinin yeri ve boyu
-   (`RailButton`). Renk sade mürekkep: değer bir uyarı değil, sayı rozeti (posta, takvim) paletin
-   vurgusunda kalır. Vurgulu yuva rengi bazı paletlerde değer hapında bulanık bir tona düşüyordu.
-   Mutlak konumlu: değer gelince ya da değişince ray kımıldamaz. Uzun değer sola uzar, çemberin
-   üst kenarına biner ama simgeye değmez; en çok 7 karakter (`lib/notchIndicator`). */
 .notch-ind {
   position: absolute;
   top: -0.1875rem;
@@ -25,11 +20,9 @@
   letter-spacing: -0.01em;
   white-space: nowrap;
   pointer-events: none;
-  /* Tek seferlik giriş (sayı rozetinin "pop"u gibi); sürekli hareket yok. */
   animation: notch-ind-in 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-/* Canlı nokta (radyo çalıyor): rozetin köşesinde küçük dolu nokta, yazısız; paletin vurgusunda. */
 .notch-ind[data-dot] {
   background: var(--notch-ind, var(--notch-hot-3));
   top: 0.25rem;

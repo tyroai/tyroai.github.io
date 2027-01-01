@@ -10,7 +10,6 @@ const CAPS = "text-[0.75rem] font-medium text-muted-foreground"
 const SMALL = "text-[0.6875rem] leading-snug text-foreground/65"
 const PERCENT = { style: "percent", maximumFractionDigits: 0 }
 
-/** Büyük sayı + küçük birim; birim dilin çoğul kuralıyla ("1 day" · "26 days"). */
 function Amount({ n, plus = false, accent = false }) {
   const { t, locale } = useLocale()
   return (
@@ -32,11 +31,9 @@ function Amount({ n, plus = false, accent = false }) {
   )
 }
 
-/** Dönem çubuğu: önceki yıl dönümünden sonraki hak edişe; uçlarda tarihler. */
 function PeriodBar({ progress }) {
   const { t, locale } = useLocale()
   const reduce = useReducedMotion()
-  // Aşağı yuvarlanır: %100 yalnız hak ediş günü (1 gün kala %99).
   const pct = Math.floor(progress.share * 100)
   return (
     <div className="mt-3">
@@ -69,12 +66,6 @@ function PeriodBar({ progress }) {
   )
 }
 
-/**
- * Sonraki hak ediş kartı (`nextAccrual`): kaç gün sonra · yeni hak · hak edişteki bakiye (kalan
- * + yeni hak; `remain` bilinmiyorsa yok), dönem çubuğu ve tahmin açıklaması. Tahmin olduğu
- * için açıklama kartta hep açık (hover kartında odak içeriğe gitmez). Özet kutusunun ayrıntısı
- * (masaüstünde hover kartı, telefonda çekmece) gösterir.
- */
 export function AccrualCard({ accrual, remain = null, className }) {
   const { t, locale } = useLocale()
   if (!accrual) return null
@@ -94,7 +85,6 @@ export function AccrualCard({ accrual, remain = null, className }) {
       : {
           key: "when",
           value: <Amount n={accrual.daysLeft} />,
-          // Tarih altta çizelgenin ucunda zaten yazıyor; burada tekrarlanmaz.
           label: t("selfService.accrual.after"),
         },
     {
@@ -116,7 +106,7 @@ export function AccrualCard({ accrual, remain = null, className }) {
         <span className="shrink-0 rounded-full bg-foreground/[0.06] px-1.5 py-px text-[0.6875rem] font-medium text-foreground/75">
           {t("selfService.accrual.estimated")}
         </span>
-        {/* Uzun açıklama "i" düğmesinde (üstüne gelince). */}
+        { }
         <InfoTip text={hint} className="ms-auto" />
       </div>
       <div className={cn("mt-2 grid gap-2", stats.length === 3 ? "grid-cols-3" : "grid-cols-2")}>

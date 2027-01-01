@@ -20,7 +20,6 @@ import { TodoEditor } from "./TodoEditor"
 
 const NONE = "__none"
 const FIELD = "h-10 sm:h-10 sm:text-sm pointer-coarse:h-11 sm:pointer-coarse:h-11"
-// Select tetiğinin boyu kendi data-size kuralında: aynı varyantla ezilir.
 const SELECT = "w-full text-sm data-[size=default]:h-10 pointer-coarse:data-[size=default]:h-11"
 
 function Field({ id, label, required, error, hint, className, children }) {
@@ -42,18 +41,15 @@ function Field({ id, label, required, error, hint, className, children }) {
   )
 }
 
-/** PMO proje yöneticisi seçenekleri: PMO ekibi, diğer kaynaklar, müdürler (şartname pmSel). */
 function pmGroups(st, plan, current) {
   const pmo = st.resources.filter((r) => plan.teams.group(r.team) === "pmo")
   const other = st.resources.filter((r) => plan.teams.group(r.team) !== "pmo")
-  // Müdürlerin bir kısmı "Yönetim" ekibinde kaynak da: aynı ad iki kez listelenmez.
   const resNames = new Set(st.resources.map((r) => r.name))
   const mgrs = (st.mgrs || []).filter((m) => m?.name && !resNames.has(m.name))
   const names = new Set([...resNames, ...mgrs.map((m) => m.name)])
   return { pmo, other, mgrs, extra: current && !names.has(current) ? current : null }
 }
 
-/** Proje formunun alanları: kimlik, kategoriler, takvim, sahipler, açıklama, yapılacak işler. */
 export function ProjectFields({ form }) {
   const { rt, locale } = useRmText()
   const { data, people: dir } = useRm()

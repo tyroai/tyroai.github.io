@@ -4,11 +4,6 @@ import { useLocale } from "@/hooks/useLocale"
 import { cn } from "@/lib/utils"
 import { number } from "../../../kinds"
 
-/**
- * Sınıra takılan son ekleme, fiş şeridinde tek satır: "2 fiş eklenmedi" (sınır yanında yazılı). Sessizce
- * kesilmesin, kişi eksik fişle göndermesin. Canlı bölge hep çizili (boşken de) ki ekran okuyucu
- * duysun; bildirim (toast) kipli pencerenin arkasında kalıp okunmuyor.
- */
 export function SkippedNote({ n }) {
   const { t, locale } = useLocale()
   return (

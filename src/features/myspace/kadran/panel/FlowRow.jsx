@@ -6,13 +6,6 @@ import { EventSidePreview } from "../../EventSidePreview"
 import { hhmm } from "../lib/dayModel"
 import { rowAction } from "./rowAction"
 
-/**
- * Akışın satırı: saat (başlangıç, altında bitiş) · türün düğümü · iş ve ikinci satır · tek eylem.
- * Üstüne gelince kadranda o iş öne çıkar. TYRO kaydı da aynı satırla (`at`). Takvim kaydında
- * (toplantı, odak) satır uygulamanın toplantı önizlemesini açar (`EventSidePreview`: katılımcılar,
- * konum, gövde, Katıl): üstünde durunca ya da adına basınca; telefonda önizleme yok.
- * `startOnly` (Özet'in Sıradaki'si): yalnız başlangıç saati; aralık önizlemede ya da ipucunda.
- */
 export function FlowRow({
   item: x,
   now,
@@ -68,7 +61,7 @@ export function FlowRow({
         )}
         {x.meta && (
           <span>
-            {/* Biten davet "yanıt bekliyor" demez. */}
+            { }
             {x.invite && x.end <= real ? t("kadran.meta.inviteMissed") : x.meta}
           </span>
         )}
@@ -77,7 +70,6 @@ export function FlowRow({
     </li>
   )
   if (!event || mobile) {
-    // Takvim önizlemesi olmayan satırda (odak önerisi) gizlenen aralık ipucunda.
     if (!startOnly || end == null || mobile) return row(null, null)
     return (
       <Tooltip>

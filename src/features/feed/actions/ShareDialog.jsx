@@ -17,16 +17,6 @@ import { sendWithConsent, unresolvedRecipients } from "@/lib/mailSend"
 import { notify } from "@/lib/notify"
 import { OPTION_ICON } from "./actionStyles"
 
-/**
- * Paylaşma penceresi. `mode` "mail": posta seçilen kişilere kullanıcının kutusundan
- * iletilir (isteğe bağlı not ile). `mode` "teams": aynı kişilerle Teams sohbeti açılır,
- * mesaj (konu + tek satır özet) hazır ve düzenlenebilir. Kişi seçici dosya postasınınki
- * (`RecipientField` + `useRecentPeople`).
- *
- * ⚠️ Hata PENCEREDE söylenir (`role="alert"`), bildirimle değil: modal açıkken sayfanın
- * geri kalanı — bildirim bölgesi dahil — ekran okuyucudan gizli. Başarıda pencere kapanır
- * ve sonuç bildirimle gelir.
- */
 export function ShareDialog({ post, mode, onClose, returnFocus }) {
   return (
     <Dialog open={Boolean(mode)} onOpenChange={(o) => !o && onClose()}>
@@ -50,7 +40,6 @@ function Body({ post, mode, onClose, returnFocus }) {
   const toId = `${uid}-to`
   const noteId = `${uid}-note`
 
-  /** Alıcı yoksa ya da adressiz bir ad varsa söyler ve odağı alıcı kutusuna verir. */
   function valid() {
     const missing = unresolvedRecipients(to)
     const ok = to.length > 0 && !missing.length
@@ -93,14 +82,11 @@ function Body({ post, mode, onClose, returnFocus }) {
   return (
     <DialogContent
       showCloseButton={false}
-      // Sohbet rıhtımı da Escape dinliyor: pencereyi kapatan Escape rıhtımı kapatmasın.
       onEscapeKeyDown={(e) => e.stopPropagation()}
-      // Odak doğrudan alıcı kutusuna: paylaşmanın ilk adımı kişi seçmek.
       onOpenAutoFocus={(e) => {
         e.preventDefault()
         document.getElementById(toId)?.focus()
       }}
-      // Pencereyi açan menü satırı kapanınca yok olur: odak Paylaş düğmesine döner.
       onCloseAutoFocus={(e) => {
         const el = returnFocus?.current
         if (!el?.isConnected) return
@@ -175,7 +161,7 @@ function Body({ post, mode, onClose, returnFocus }) {
         <p className="min-w-0 flex-1 basis-48 text-[0.6875rem] leading-snug text-muted-foreground">
           {t(mail ? "feed.share.mailFoot" : "feed.share.teamsFoot")}
         </p>
-        {/* Paletin koyu dolgusu: sayfada görünen renk, beyaz yazıyla her palette AA. */}
+        { }
         <Button
           type="button"
           onClick={mail ? forward : openTeams}

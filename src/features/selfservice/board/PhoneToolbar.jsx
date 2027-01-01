@@ -7,11 +7,6 @@ import { FilterSheet } from "../filters/FilterSheet"
 import { number } from "../kinds"
 import { ExpandingSearch } from "./ExpandingSearch"
 
-/**
- * Telefonun araç çubuğu: arama (büyüteç; basınca açılır, `ExpandingSearch`) + tek "Süzgeç" düğmesi — durum,
- * tür/kategori ve ay alttan çekmecede (`FilterSheet`). Etkin süzgeç sayısı düğmede rozet; süzgeç
- * varken düğme seçili tonda. Sekmede süzülecek bir şey yoksa düğme çizilmez.
- */
 export function PhoneToolbar({ tab, query, onQuery, view, onFilters }) {
   const { t, locale } = useLocale()
   const [open, setOpen] = useState(false)
@@ -37,7 +32,6 @@ export function PhoneToolbar({ tab, query, onQuery, view, onFilters }) {
           aria-haspopup="dialog"
           onClick={() => setOpen(true)}
           className={cn(
-            // Araç çubuğu standardı: ikincil eylem gri kapsül (`control`), 500.
             "inline-flex h-control shrink-0 items-center gap-1.5 rounded-full px-3.5 text-callout transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40",
             active
               ? "bg-brand/[0.1] text-foreground ring-1 ring-inset ring-brand/40"

@@ -1,32 +1,3 @@
-/**
- * Katalog ikonları — Dataverse'ten ADIYLA gelen ikonu çizilebilir veriye çevirir.
- *
- * Buradaki tek kural şu: **paketin tamamı bundle'a girmez.** Bu dosya
- * `import * as HugeIcons from "@hugeicons/core-free-icons"` diyordu ve o tek
- * satır 12.920 ikonun tamamını uygulamanın GİRİŞ paketine koyuyordu.
- * Ölçüldü (2026-09-14, `vite build`): ana chunk **6,9 MB**, ön-önbellek
- * 9.247 KB. Katalogda gerçekten geçen ikon sayısı ise 11.
- *
- * Bu yüzden iki kademe var:
- *
- * 1. `REGISTRY` — katalogda BUGÜN geçen adlar, tek tek import edilir. Bir
- *    ikon modülü ~1 KB; on yedisinin toplamı ~17 KB eder, 5 MB değil.
- * 2. Tanınmayan bir ad gelirse (katalogda yeni bir uygulamaya yeni bir ikon
- *    seçilmiştir) yalnız adının PARÇASI iner (`loadIcon`, ilk iki harf, en
- *    büyüğü ~45 KB gz; `scripts/vite/iconShards.mjs`). Tam set (~1,36 MB gz)
- *    yalnız yöneticinin ikon seçicisinde ve dev'de (`loadFullIconSet`).
- *
- * Yeni bir ikon kalıcılaşırsa (katalogda kalacaksa) adını `REGISTRY`'ye ekle;
- * o zaman tembel yükleme hiç tetiklenmez. Eksik adı canlı katalogdan `npm run icons:check`
- * söyler (salt okunur, Dataverse CLI oturumuyla).
- *
- * ⚠️ **ADI GEÇEN HER SABİT İKON BURAYA GİRER.** tyroTrade'de bu kural bir
- * kez atlandı ve sonucu şuydu: ana ekrana giren HERKES, dört ikon kayıtta
- * bulunamadığı için tam seti indirmeye başlıyor ve o gelene kadar kartlarda
- * "?" görüyordu — yani optimizasyon dashboard'a girildiği anda kendini iptal
- * ediyordu. Tembel yedek yalnızca Dataverse'ten gelen ÖNGÖRÜLEMEYEN adlar
- * içindir.
- */
 import { iconShardKey } from "./iconShard"
 import AddInvoiceIcon from "@hugeicons/core-free-icons/AddInvoiceIcon"
 import AiBookIcon from "@hugeicons/core-free-icons/AiBookIcon"
@@ -35,7 +6,6 @@ import AiChipIcon from "@hugeicons/core-free-icons/AiChipIcon"
 import AiLaptopIcon from "@hugeicons/core-free-icons/AiLaptopIcon"
 import Analytics01Icon from "@hugeicons/core-free-icons/Analytics01Icon"
 import AnalyticsUpIcon from "@hugeicons/core-free-icons/AnalyticsUpIcon"
-// Katalogdaki ad paketin takma adı: dosyası yok, dizinde `ArtificialIntelligence01Icon`'a bağlı.
 import ArtificialIntelligenceIcon from "@hugeicons/core-free-icons/ArtificialIntelligence01Icon"
 import CargoShipIcon from "@hugeicons/core-free-icons/CargoShipIcon"
 import ChartHistogramIcon from "@hugeicons/core-free-icons/ChartHistogramIcon"
@@ -47,7 +17,6 @@ import SignatureIcon from "@hugeicons/core-free-icons/SignatureIcon"
 import Target02Icon from "@hugeicons/core-free-icons/Target02Icon"
 import Telescope02Icon from "@hugeicons/core-free-icons/Telescope02Icon"
 
-/** Katalogda ve uygulamanın kendi ekranlarında geçen adlar. */
 const REGISTRY = {
   AddInvoiceIcon,
   AiBookIcon,
@@ -68,12 +37,10 @@ const REGISTRY = {
   Telescope02Icon,
 }
 
-/** Tembel yüklenen tam set — yalnızca tanınmayan bir ad gelirse. */
 let fullSet = null
 let fullSetPromise = null
 const shardIcons = {}
 const shardLoads = {}
-// Derlemede `icons/<sürüm>/` (iconShards eklentisi); dev'de ve testte tanımsız → tam set.
 const SHARDS = import.meta.env.TYRO_ICON_SHARDS
 
 export function getIconByName(name) {
@@ -81,7 +48,6 @@ export function getIconByName(name) {
   return REGISTRY[name] ?? shardIcons[name] ?? fullSet?.[name] ?? null
 }
 
-/** Tek bir ikonu yükler: üretimde adının parçası, parça yoksa tam set. Bulunamazsa `null`. */
 export function loadIcon(name) {
   if (!name || getIconByName(name)) return Promise.resolve(getIconByName(name))
   if (!SHARDS) return loadFullIconSet().then(() => getIconByName(name))
@@ -99,14 +65,8 @@ export function loadIcon(name) {
   return shardLoads[key].then(() => getIconByName(name))
 }
 
-/**
- * Tam seti getirir. Aynı sekmede en fazla BİR kez ağa çıkar: söz nesnesi
- * saklanır, ikinci çağıran aynı indirmeyi bekler.
- */
 export function loadFullIconSet() {
   if (fullSet) return Promise.resolve(fullSet)
-  // Başarısızlık SAKLANMAZ: reddedilen söz tutulursa bir kerelik ağ hatası,
-  // sekme kapanana kadar o ikonun bir daha hiç denenmemesi demek olurdu.
   fullSetPromise ??= import("@hugeicons/core-free-icons")
     .then((mod) => {
       fullSet = mod
@@ -119,19 +79,10 @@ export function loadFullIconSet() {
   return fullSetPromise
 }
 
-/** Tam set indi mi — ikon seçicisi "yükleniyor" durumunu buradan bilir. */
 export function isFullIconSetLoaded() {
   return fullSet !== null
 }
 
-/**
- * Ada göre ikon arama — YALNIZCA ikon seçicisi (Ayarlar) kullanıyor.
- *
- * Tam set inmemişse kayıttaki 11 addan arar. Bu bir kısıt değil bir ara
- * durum: seçici açılışta `loadFullIconSet()` çağırıyor ve set gelince
- * yeniden çiziliyor. Boş liste döndürmek yerine elde olanı göstermek,
- * seçicinin bir an "hiç ikon yok" gibi görünmesini engelliyor.
- */
 export function searchIcons(query, limit = 150) {
   const source = fullSet
     ? Object.keys(fullSet).filter((name) => name.endsWith("Icon") && Array.isArray(fullSet[name]))

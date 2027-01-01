@@ -12,11 +12,6 @@ import { useSessionLog } from "./useSessionLog"
 const LIST =
   "divide-y divide-border/60 overflow-hidden rounded-2xl bg-muted/40 dark:bg-white/[0.04]"
 
-/**
- * Güvenlik › Oturumlar — kim, hangi uygulamada, ne kadar kaldı (`lib/sessionTracker` yazar,
- * görevli saklar). Son 24 saat ön seçili; kişiye göre (en çok etkin olan önce) ya da oturum oturum;
- * uygulama ve arama filtresi. Belge: `docs/features/oturum-kaydi.md`.
- */
 export function SessionsPanel({ onShowPerson }) {
   const { t, locale } = useLocale()
   const [range, setRange] = useState("day")
@@ -72,7 +67,7 @@ export function SessionsPanel({ onShowPerson }) {
             { value: "list", label: t("security.sessions.view.list") },
           ]}
         />
-        {/* Arama + Yenile birlikte: dar ekranda Yenile tek başına bir satıra düşmesin. */}
+        { }
         <div className="flex min-w-60 flex-1 items-center gap-2">
           <SearchBox
             value={query}

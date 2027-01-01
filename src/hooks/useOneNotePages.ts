@@ -11,8 +11,6 @@ import { fetchOneNotePages } from "@/lib/onenote/onenoteSource"
 import type { PagesResult } from "@/lib/onenote/onenoteSource"
 import { createSessionCache } from "@/lib/sessionCache"
 
-// Son sayfa listesi (kişisel içerik): 15 dk taze, hesap başına; çıkışta silinir (`createSessionCache`).
-// YALNIZ tam liste önbelleğe girer: parça parça okunan listenin devamı kaynağın içinde (kapanış), saklanamaz.
 const cache = createSessionCache<string, OneNotePage[]>({
   ttlMs: 15 * 60_000,
   maxEntries: 4,
@@ -20,15 +18,11 @@ const cache = createSessionCache<string, OneNotePage[]>({
 })
 
 export interface OneNoteList {
-  /** loading | ready | denied | error | unauthenticated */
   status: string
   pages: OneNotePage[]
-  /** Başarısızlıkta kişisel veri içermeyen neden kodu (`ErrorCause`a verilir). */
   detail?: string
-  /** Liste tam değil: `loadMore()` sıradaki parçayı ekler. */
   hasMore: boolean
   loadingMore: boolean
-  /** Sıradaki parçanın neden kodu; `loadMore` yeniden dener. */
   moreError: string | null
   loadMore: () => Promise<void>
   refresh: () => void
@@ -42,16 +36,10 @@ const IDLE: Omit<Shown, "status"> = {
   moreError: null,
 }
 
-/**
- * OneNote'un son düzenlenen sayfaları — Keşfet › Bul ve OneNote widget'ı ortak kullanır. Büyük hesapta
- * liste PARÇA PARÇA gelir (`onenoteSource`): `hasMore` iken `loadMore()` sıradaki parçayı ekler (liste
- * sonu görününce çağrılır). `refresh` önbelleği atlar.
- */
 export function useOneNotePages(enabled = true): OneNoteList {
   const { instance, accounts } = useMsal()
   const account = accounts[0] ?? null
   const key = isMsalConfigured && account ? account.homeAccountId : null
-  // `nonce`: yenileme sayacı; sonuç hangi isteğe aitse onu taşır, bayat sonuç gösterilmez.
   const [state, setState] = useState<Shown & { nonce: number }>({
     nonce: -1,
     status: "loading",
@@ -60,7 +48,6 @@ export function useOneNotePages(enabled = true): OneNoteList {
   const [nonce, setNonce] = useState(0)
   const [devCount, setDevCount] = useState(CHUNK)
   const cached = enabled && key && nonce === 0 ? cache.get(key) : undefined
-  // Parça kaynağı ve süren istek: durumdan ayrı, çünkü yenilemede ikisi de bırakılır.
   const sourceRef = useRef<RecentSource | null>(null)
   const busyRef = useRef(false)
 
@@ -116,7 +103,6 @@ export function useOneNotePages(enabled = true): OneNoteList {
     setState((s) => ({ ...s, loadingMore: true, moreError: null }))
     const r = await source.next()
     busyRef.current = false
-    // Yenileme sırasında geldiyse bayat: eski kaynağın parçası yeni listeye karışmaz.
     if (sourceRef.current !== source) return
     if (r.status === "ready") {
       if (r.done) sourceRef.current = null
@@ -131,7 +117,6 @@ export function useOneNotePages(enabled = true): OneNoteList {
     }
   }, [])
 
-  // DEV: `?data=…` sahte liste (src/dev/worstCase); `huge` gerçek büyük hesap gibi parça parça gelir.
   const worst = import.meta.env.DEV ? worstWidgetData("onenote") : null
   if (worst) {
     const all: OneNotePage[] = worst.data?.pages ?? []
@@ -146,7 +131,6 @@ export function useOneNotePages(enabled = true): OneNoteList {
     }
   }
   if (!key) return { ...IDLE, status: STATUS.unauthenticated, loadMore, refresh }
-  // Yenilerken eski liste ekranda kalır (`state` hazırsa); ilk yüklemede iskelet.
   let shown: Shown =
     state.nonce === nonce || state.status === STATUS.ready ? state : { ...IDLE, status: "loading" }
   if (cached) shown = { ...IDLE, status: STATUS.ready, pages: cached }

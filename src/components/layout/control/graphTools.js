@@ -10,19 +10,11 @@ import {
 import { replyHtml } from "./oofModel"
 import { isoMinutes } from "./presenceModel"
 
-/**
- * Denetim Merkezi'nin Graph araçları: Teams durumu (`Presence.ReadWrite`) ve Outlook'un otomatik
- * yanıtı (`MailboxSettings.ReadWrite`). İkisi de girişte istenmez (onay duvarı olmasın): belirteç
- * sessizce alınamazsa sonuç "izin gerekli" olur, izin kişinin bastığı düğmeden istenir
- * (`withConsent`). Hiçbiri fırlatmaz: sonuç `STATUS` taşır.
- */
 export const PRESENCE_SCOPES = ["Presence.ReadWrite"]
 export const OOF_SCOPES = ["MailboxSettings.ReadWrite"]
 
-/** Belirteç sessizce alınamadı (Graph'a hiç gidilmedi): izin istenmeli. */
 export const needsConsent = (res) => res?.status === STATUS.denied && !res.httpStatus
 
-/** Kişinin bastığı düğmeden: önce dene, izin gerekiyorsa iste ve bir kez daha dene. */
 export async function withConsent(instance, account, scopes, call) {
   const first = await call()
   if (!needsConsent(first)) return first
@@ -33,7 +25,6 @@ export async function withConsent(instance, account, scopes, call) {
 export const readPresence = (instance, account) =>
   graphGet(instance, account, { path: "/me/presence", scopes: PRESENCE_SCOPES, quiet: true })
 
-/** Tercih edilen durum (`activity` aynı adı taşır), `minutes` sonra Teams'in kendisine döner. */
 export const setPresence = (instance, account, choice, minutes) =>
   graphPostNoContent(instance, account, {
     path: "/me/presence/setUserPreferredPresence",
@@ -41,7 +32,6 @@ export const setPresence = (instance, account, choice, minutes) =>
     body: { availability: choice, activity: choice, expirationDuration: isoMinutes(minutes) },
   })
 
-/** Tercihi kaldır: durum yeniden Teams'in kararı (toplantıda meşgul …). */
 export const clearPresence = (instance, account) =>
   graphPostNoContent(instance, account, {
     path: "/me/presence/clearUserPreferredPresence",
@@ -49,7 +39,6 @@ export const clearPresence = (instance, account) =>
     body: {},
   })
 
-/** Otomatik yanıtın ayarı, tarihler çözülmüş: `{ status, start, end, audience }`. */
 export async function readOof(instance, account) {
   const res = await graphGet(instance, account, {
     path: "/me/mailboxSettings/automaticRepliesSetting",
@@ -69,13 +58,8 @@ export async function readOof(instance, account) {
   }
 }
 
-// Saat dilimi karışmasın diye tarihler UTC yazılır (Outlook kendi diliminde gösterir).
 const utc = (d) => ({ dateTime: d.toISOString().slice(0, 19), timeZone: "UTC" })
 
-/**
- * Otomatik yanıtı yazar: `status` scheduled (start–end) · alwaysEnabled · disabled. Metinler düz
- * yazıdan HTML'e (`replyHtml`); `audience` kurum dışı: all · contactsOnly · none.
- */
 export function saveOof(instance, account, { status, start, end, internal, external, audience }) {
   const setting = { status }
   if (status !== "disabled") {
@@ -96,11 +80,6 @@ export function saveOof(instance, account, { status, start, end, internal, exter
 
 const CAL_SCOPES = ["Calendars.ReadWrite"]
 
-/**
- * Odak zamanı bloğu (Odak modunun "Takvimde de ayır"ı): meşgul, özel, hatırlatmasız. İzin isteği
- * YOK — Odak modunu izleyen gözlemciden çağrılır, açılır pencere açmamalı; izin anahtar açılırken
- * istenir (`ensureScopes`).
- */
 export const createBlock = (instance, account, { start, end, subject }) =>
   graphRequestPost(instance, account, {
     path: "/me/events",
@@ -115,7 +94,6 @@ export const createBlock = (instance, account, { start, end, subject }) =>
     },
   })
 
-/** Bloğun bitişini çeker (Odak modu erken kapandı ya da uzadı). */
 export const moveBlockEnd = (instance, account, id, end) =>
   graphPatch(instance, account, {
     path: `/me/events/${encodeURIComponent(id)}`,
@@ -128,7 +106,6 @@ const PROBE = {
   teams: { scopes: PRESENCE_SCOPES, path: "/me/presence" },
 }
 
-/** Anahtar açılırken (kişinin dokunuşu): izin yoksa şimdi iste. Verildiyse `true`. */
 export async function ensureScopes(instance, account, name) {
   const probe = PROBE[name]
   const res = await graphGet(instance, account, {

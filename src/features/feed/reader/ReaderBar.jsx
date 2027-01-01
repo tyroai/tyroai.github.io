@@ -6,12 +6,6 @@ import { LikeButton } from "../actions/LikeButton"
 import { SaveButton } from "../actions/SaveButton"
 import { ShareMenu } from "../actions/ShareMenu"
 
-/**
- * Telefon okuyucusunun alt eylem çubuğu — X'in gönderi çubuğu gibi başparmağın altında, ev
- * çubuğunun üstünde: Beğen · TYRO ile özetle · Paylaş · Kaydet eşit aralıklı. Düğmeler kartın
- * satırıyla AYNI bileşenler (durum ortak depoda, `feed/actions`); burada yalnız ölçü büyür
- * (24 px ikon, 44 px hedef). Basılı durum (`aria-pressed`) dokununca titreşir (Android).
- */
 export function ReaderBar({ post, onAsk }) {
   const { t } = useLocale()
   const subject = post.subject || t("feed.noSubject")

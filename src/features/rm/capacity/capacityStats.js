@@ -6,11 +6,6 @@ import { num, pct } from "@/features/rm/lib/format"
 import { partsOf } from "@/lib/rm/metrics"
 import { fullName } from "@/features/rm/lib/peopleDirectory"
 
-/**
- * Kapasite özetinin dört kutusu, seçili ölçüye göre. Proje doluluğu: proje kapasitesi, proje saati,
- * oranı ve aşanlar. Toplam iş yükü: mesai, iş yükü (proje + rutin), oranı ve mesaiyi aşanlar.
- * Oranın alt satırı hesabı rakamla yazar; ipucu (`hint`) neyin sayıldığını anlatır.
- */
 export function capacityStats(cap, measure, { rt, locale, S, people }) {
   const load = measure === "load"
   const { a, c } = partsOf(cap.all, measure)

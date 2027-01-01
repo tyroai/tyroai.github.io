@@ -20,13 +20,6 @@ import {
   storageTotals,
 } from "@/features/profile/ProfilePage/storageInventory"
 
-/**
- * Bu tarayıcının TYRO kayıtları (localStorage dökümü): Profil → Bu tarayıcı. Önce toplam, sonra
- * dolu kayıtlar büyükten küçüğe (iPhone Depolama gibi); boş kayıtlar açılırda, çünkü silinecek
- * bir şeyleri yok. Listede adı olmayan TYRO kayıtları "Diğer" satırlarında görünür. "Tümünü
- * temizle" onay ister: oturum kayıtları dışında hepsi silinir ve sayfa yeniden yüklenir. Props
- * almaz (SettingsPage de bu hâliyle içe aktarır).
- */
 export function GeneralTab() {
   const { t, locale } = useLocale()
   const { theme } = useTheme()
@@ -38,7 +31,6 @@ export function GeneralTab() {
   const emptyId = useId()
   const summaryRef = useRef(null)
 
-  // Bilinen dört kaydın içeriği okunur bir özete çevrilir; ötekiler yalnız anahtarıyla.
   const summaries = useMemo(
     () => ({
       "tyro-theme": theme,
@@ -69,7 +61,6 @@ export function GeneralTab() {
   }
 
   const labelOf = (entry) => (entry.other ? t("settings.general.storage.other") : t(entry.labelKey))
-  // Çok desenli satırda (arayüz hatırlatmaları) desen dizisi yerine var olan kayıtlar, en çok iki.
   const keyText = (entry) => {
     if (entry.other) return entry.key
     const patterns = entry.match ?? [entry.key]
@@ -82,7 +73,6 @@ export function GeneralTab() {
     clearEntry(entry)
     setBump((b) => b + 1)
     notify.success(t("settings.general.toast.cleared", { key: labelOf(entry) }))
-    // Silinen satır listeden çıkar: odak boşa düşmesin, güncel toplamda dursun.
     summaryRef.current?.focus()
   }
 
@@ -134,7 +124,7 @@ export function GeneralTab() {
 
   return (
     <div className="space-y-4">
-      {/* Eylemler listenin başında: uzun dökümün sonuna inmeden yenile ya da temizle. */}
+      { }
       {confirming ? (
         <div
           role="alert"

@@ -13,24 +13,7 @@ import { createSessionCache } from "@/lib/sessionCache"
 import { worstProfile } from "@/dev/worstCase/selfService"
 import { worstTeamCounts } from "@/dev/worstCase/team"
 
-/**
- * Self Servis profil başlığının TEK kancası. KAYNAK KURALI: Graph birincil — `/me` kaydı
- * (`useMyProfileDetails`in önbelleği: unvan, departman, ofis, şirket, sicil, çalışan tipi,
- * işe giriş), yönetici (`useManager`: ERP birincil, Entra yedek), ekip ve doğrudan bağlılar
- * (`useMyTeam`: yönetici + aynı yöneticiye bağlılar + bana bağlılar; hiyerarşi ERP'den), fotoğraf (`useMe`). ERP
- * çalışan kaydı (`worker`, `useSelfService`ten) YALNIZ Graph'ta boş kalan alanı tamamlar; işe
- * giriş Graph'ta yoksa ERP istihdam satırı bir kez sorulur.
- *
- * Dönüş `buildProfile` biçimi + `team` (`{ size, reports, teammates }`; yüklenirken o ana dek
- * gelenler), `status` ("loading" · "ready") ve `pending` (`hireDate`, `manager`, `reports`,
- * `team`: cevap bekleniyor — başlık yer tutar, zıplamaz). Tarayıcı denemesinde modül bütünüyle
- * sahtelenebilir (aynı biçimi döndüren bir `useSelfServiceProfile`).
- *
- * ⚠️ ERP istihdam cevabı YALNIZ BELLEKTE ve çıkışta düşer (`lib/sessionCache`). Graph
- * önbellekleri kendi kancalarında, aynı kayıtta.
- */
 
-// sicil → { status, value }
 const employment = createSessionCache({ name: "selfServiceProfile" })
 
 export function clearSelfServiceProfileCache() {
@@ -42,7 +25,6 @@ function loadEmployment(personnel) {
   return employment.dedupe(personnel, (commit) =>
     fetchEmployment(personnel)
       .then((value) => ({ status: STATUS.ready, value }))
-      // Yetki yoksa ya da tablo okunamazsa süre gösterilmez; aynı oturumda yeniden sorulmaz.
       .catch((err) => ({
         status: err?.kind === "denied" ? STATUS.denied : STATUS.error,
         value: null,
@@ -55,7 +37,7 @@ function loadEmployment(personnel) {
 }
 
 function useEmployment(personnel) {
-  const [state, setState] = useState(null) // { personnel, res }
+  const [state, setState] = useState(null)
   const ready = (personnel && employment.get(personnel)) || null
   useEffect(() => {
     if (!personnel || ready) return undefined
@@ -69,10 +51,6 @@ function useEmployment(personnel) {
   return ready ?? (state?.personnel === personnel ? state.res : { status: "loading", value: null })
 }
 
-/**
- * @param {object|null} worker ERP çalışanı (`useSelfService().data.worker`) — yoksa yalnız Graph.
- * @param {{ erpLoading?: boolean }} [opts] ERP verisi hâlâ yükleniyorsa işe giriş yer tutar.
- */
 export function useSelfServiceProfile(worker = null, { erpLoading = false } = {}) {
   const { accounts } = useMsal()
   const account = accounts[0] ?? null
@@ -82,13 +60,10 @@ export function useSelfServiceProfile(worker = null, { erpLoading = false } = {}
   const mgr = useManagerState(signedIn)
   const team = useMyTeam(signedIn)
 
-  // `useMyProfileDetails` istek uçuştayken de "unauthenticated" der: oturum varsa bu bekleme.
   const graphLoading = signedIn && graphStatus === STATUS.unauthenticated
   const graphHire = Boolean(hireDayOf(details?.employeeHireDate))
   const needHire = !graphLoading && !graphHire && Boolean(worker?.personnel)
   const emp = useEmployment(needHire ? worker.personnel : null)
-  // Şirket İK görünümünden (`useHrCompany`); ERP çalışan kaydı beklenir ki önce maille, sonra
-  // numarayla iki kez sorulmasın. Okunamazsa Graph'ın şirketi kalır.
   const hr = useHrCompany({
     personnel: worker?.personnel ?? "",
     addresses: [account?.username, details?.mail],
@@ -98,7 +73,6 @@ export function useSelfServiceProfile(worker = null, { erpLoading = false } = {}
   const managerLoading = signedIn && mgr.status === "loading"
   const teamLoading = signedIn && team.status === "loading"
   const counts = team.counts
-  // Ekip okunamadı: "Ekibim" kaybolmaz, orada nedeni ve "Tekrar dene" var.
   const teamFailed = signedIn && !teamLoading && team.failed.length > 0
   const reportsKnown = team.status === STATUS.ready && !team.failed.includes("reports")
   const reports = reportsKnown ? counts.reports : null
@@ -147,7 +121,6 @@ export function useSelfServiceProfile(worker = null, { erpLoading = false } = {}
     graphHire,
     erpLoading,
   ])
-  // DEV: `?data=worst` en kötü veri (src/dev/worstCase); üretimde ölü kod.
   const worst = import.meta.env.DEV ? worstProfile(worstTeamCounts()) : null
   return worst ?? real
 }

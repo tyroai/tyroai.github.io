@@ -1,38 +1,21 @@
-/**
- * Self Servis — profil başlığının verisi (saf). KAYNAK KURALI: kişi, yönetici ve ekip
- * bilgisi Graph'tan (birincil); ERP çalışan kaydı YALNIZ Graph'ta boş kalan alanı tamamlar
- * (sicil, görev, işe giriş). Her alanın kaynağı `sources`ta: "graph" · "erp" · "account"
- * (MSAL oturumu). Kişi kartıyla (PersonPopover) aynı veri dili. Ayrıntı:
- * docs/features/self-servis.md › Profil başlığı.
- */
 
 import { companyLabel } from "./companyName"
 import { initialsOf as graphemeInitials } from "./personInitials"
 
 const DAY = 86400000
 const YEAR = 365.2425 * DAY
-// F&O'nun şirket saat dilimi İstanbul (UTC+3, yaz saati yok).
 const COMPANY_OFFSET_MS = 3 * 3600000
 
 const text = (v) => String(v ?? "").trim()
 
-// Başlığın çipleri, gösterim sırasıyla: uzun şirket adı başta; telefonda kısalar alt sırayı
-// paylaşır.
 const CHIPS = ["company", "department", "office", "employeeType"]
 
-/**
- * İşe giriş gibi tarih-saat alanı → yerel takvim günü. F&O ve Entra bu alanı yerel gece
- * yarısının UTC karşılığıyla yazabiliyor ("2024-12-17T21:00:00Z" = 18.12.2024): saat varsa
- * İstanbul saatine çevrilip günü okunur, yalnız tarihse olduğu gibi. Tarayıcının saat
- * diliminden bağımsız.
- */
 export function hireDayOf(value) {
   const s = text(value)
   const m =
     /^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2})(?::(\d{2}))?(?:\.\d+)?(Z|[+-]\d{2}:?\d{2})?)?/.exec(
       s,
     )
-  // "Boş tarih" (F&O 1900-01-01, .NET 0001-01-01): `Date.UTC` 0–99 yıllarını 1900'e kaydırır.
   if (!m || +m[1] <= 1900) return null
   let [y, mo, d] = [+m[1], +m[2], +m[3]]
   if (m[4] != null) {
@@ -50,10 +33,6 @@ export function hireDayOf(value) {
   return out.getMonth() === mo - 1 ? out : null
 }
 
-/**
- * Hizmet süresi: `{ years, months }` — `years` bir ondalıkla AŞAĞI yuvarlanmış (dolmamış yıl
- * sayılmaz: 1,96 → 1,9), `months` tam ay. Gelecekteki ya da bilinmeyen tarihte null.
- */
 export function tenureOf(hireDate, now = new Date()) {
   if (!(hireDate instanceof Date) || Number.isNaN(hireDate.getTime())) return null
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate())
@@ -65,15 +44,10 @@ export function tenureOf(hireDate, now = new Date()) {
   return { years: Math.floor((ms / YEAR) * 10) / 10, months: Math.max(0, months) }
 }
 
-/** Ad soyadın baş harfleri (Türkçe büyük harf kuralıyla), en çok iki. */
 export function initialsOf(name) {
   return graphemeInitials(name, "tr")
 }
 
-/**
- * ERP kodu BÜYÜK harfle gelir ("YONETICI"): baş harf büyük. Kod ASCII ise düz küçültme (Türkçe
- * kural "I"yı "ı" yapıp "Yonetıcı" yazardı); Türkçe harf taşıyorsa Türkçe kural.
- */
 function titleCase(raw) {
   const lower = (w) => (/^[\x20-\x7e]*$/.test(w) ? w.toLowerCase() : w.toLocaleLowerCase("tr"))
   return text(raw)
@@ -83,7 +57,6 @@ function titleCase(raw) {
     .join(" ")
 }
 
-/** İlk dolu aday `[değer, kaynak]`; hiçbiri doluysa `["", null]`. */
 function first(...candidates) {
   for (const [value, source] of candidates) {
     if (value instanceof Date) return [value, source]
@@ -92,11 +65,6 @@ function first(...candidates) {
   return ["", null]
 }
 
-/**
- * Görevlinin istihdam satırları (`company`, `start`) → `{ start, company, count }`. Kişi
- * şirket başına bir satır taşır (TYIK ve TYEN farklı tarihlerle); hizmet süresi ERP'nin
- * kendi başlığındaki gibi TYIK satırından, yoksa en eski başlangıçtan.
- */
 export function toEmployment(rows) {
   const list = (rows ?? [])
     .map((r) => ({
@@ -110,13 +78,6 @@ export function toEmployment(rows) {
   return { start: main.start, company: main.company, count: list.length }
 }
 
-/**
- * Başlığın verisi. Girdiler: `graph` (`useMyProfileDetails().details` ya da ekip üyesinin
- * dizin kaydı — `memberFromGraph` biçimi de olur), `account` (`{ name, username }`),
- * `worker` (ERP çalışanı, `toWorker`), `employment` (`toEmployment`), `manager`, `reports`.
- * ŞİRKET İSTİSNADIR: İK görünümü (`hrCompany`, `{ code, name }` — `hooks/useHrCompany.js`)
- * birincil, Graph ondan sonra; kodu `companyCode`ta.
- */
 export function buildProfile({
   graph,
   account,
@@ -176,17 +137,6 @@ export function buildProfile({
   }
 }
 
-/**
- * Başlığın bilgileri: `title` (unvan, adın altında kendi satırında) ve etiketli çipler —
- * şirket, departman, ofis, çalışan tipi. Boşlar ve tekrar edenler düşer (unvan önce gelir). Şirket
- * kısa adıyla yazılır (`companyLabel`: ünvan uzantısı yok); kısaldıysa kayıttaki hâli `raw`da.
- * `omit`: o yüzeyde çizilmeyen çipler (Self Servis kartında ofis yok); tekrar denetimine de girmez,
- * yoksa çizilmeyen bir çip görünen bir bilgiyi "tekrar" diye düşürürdü. `companyCode`: şirket
- * yerine kısa kodu ("TYIK") yazar, tam ad `full`da (telefonda ad karta sığmıyor).
- * @param {object} profile
- * @param {{ omit?: string[], companyCode?: boolean }} [options]
- * @returns {{ title: string, chips: { key: string, value: string, raw?: string, full?: string }[] }}
- */
 export function metaOf(profile, { omit = [], companyCode = false } = {}) {
   const seen = new Set()
   const fresh = (v) => {

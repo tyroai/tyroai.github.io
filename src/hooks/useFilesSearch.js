@@ -25,41 +25,6 @@ import {
 import { onSessionClear } from "@/lib/sessionCache"
 import { useRefreshEdge } from "@/hooks/useRefreshEdge"
 
-/**
- * Keşfet › Dosyalarım'ın ARAMA kancası — `POST /search/query` (driveItem).
- *
- * Aynı sözleşme: hiç fırlatmaz, her başarısızlık bir DURUM ("soramadık" ≠
- * "dosya yok"). Kuralları:
- *
- * ⚠️ **YETENEK BASAMAĞI TEK-YETENEK ELEMESİ** (`lib/filesLadder.js`, §7.3).
- * Sıralama, sayılar, alan listesi ve şablon kiracının şemasına bağlı ve CANLI
- * KİRACIDA ÖLÇÜLMEDİ. 400 gelince her kullanılan yetenek TEK BAŞINA kapatılıp
- * denenir; bir adım ancak onu kanıtlayan istek 200 dönünce, hesap başına ve
- * oturum boyunca hatırlanır. Hiçbiri kurtarmazsa sorgunun KENDİSİ
- * reddediliyor: HATA (`rejected: true`), boş liste DEĞİL, ve hiçbir yetenek
- * suçlanmaz. Yalnız 400 basamak indirir.
- *
- * ⚠️ **"BEN" BASAMAKLI** (`lib/filesIdentity.js`, §7.4). `params.recent`
- * (son çalıştıkların) ve `params.person` ("Kişi") kimliği upn → mail →
- * OneDrive yolu basamaklarıyla çözer; basamak bilinmeden "Kişi" kullanılırsa
- * önce TEK öğelik yoklama gider ve arama o bitene kadar "loading" kalır.
- * Kimlik girdileri (posta, OneDrive kökü) ANAHTARDA DEĞİL: sonradan gelen bir
- * posta adresi ya da kök, basamak zaten bilinirken ikinci bir istek
- * açtırmasın. Yalnız "kökü bekliyorum" (`waiting`) diyen sonuç, kök gelince
- * yeniden sorulur.
- *
- * ⚠️ **KLASÖR SORGUSU KİŞİ KISITI TAŞIMAZ** (§12.10) — `buildSearchRequest`.
- *
- * ⚠️ **DURUM KİMLİKLE BİRLİKTE** (`{ key, value }`): anahtar değişince eski
- * sorgunun sonucu yeni başlığın altında çizilmez ("başlıkta B, metinde A").
- * Önceki hazır sonuç `stale` olarak ayrıca verilir — çağıran onu soluk
- * gösterip her tuşta iskelete düşmemeyi seçebilir.
- *
- * ⚠️ **ÖNBELLEK BELLEKTE**, hesap anahtarlı, 15 dk, en çok 40 sorgu; yalnız
- * hazır sonuç girer ve çıkışta düşer (`clearFilesSearchCache`, `lib/sessionCache`).
- * Dosya adları ve yolları başkalarının belgeleri — diske yazılmaz. Yolda
- * olan aynı sorgu paylaşılır (StrictMode'un çift efekti tek istekle öder).
- */
 
 const TTL_MS = 15 * 60_000
 const MAX_ENTRIES = 40
@@ -69,7 +34,6 @@ const CLIENT_SORTS = new Set(["modified", "name", "size"])
 
 const cache = new Map()
 const inflight = new Map()
-/** Çıkışta artar: çıkıştan önce yola çıkmış bir istek önbelleğe YAZAMASIN. */
 let epoch = 0
 
 export function clearFilesSearchCache() {
@@ -80,7 +44,6 @@ export function clearFilesSearchCache() {
 }
 onSessionClear(clearFilesSearchCache)
 
-/** Teşhis/sınama: bellekte kaç kayıt var (çıkıştan sonra 0 olmalı — U16). */
 export function filesSearchCacheSize() {
   return cache.size + inflight.size
 }
@@ -107,7 +70,6 @@ const LOADING = Object.freeze({
   rejected: false,
 })
 
-/** Tek bir sayfa, yetenek basamağıyla. Kimlik burada YOK — çağıran `personClause`/kapsamı hazırlar. */
 async function searchOnce(instance, account, params, from, size) {
   const folders = params.kind === "folders"
   const call = folders ? "folders" : "search"
@@ -134,7 +96,6 @@ async function searchOnce(instance, account, params, from, size) {
   }
   const container = res.data?.value?.[0]?.hitsContainers?.[0] ?? {}
   let items = (container.hits ?? []).map(normaliseHit).filter(Boolean)
-  // Klasör sorgusunun isabetleri KLASÖRDÜR (§7.2) — `fields` kısıtlıysa `folder` yüzü gelmeyebilir.
   if (folders) items = items.map((it) => ({ ...it, kind: "folder", ext: "" }))
   const r0 = req?.requests?.[0] ?? {}
   return {
@@ -148,7 +109,6 @@ async function searchOnce(instance, account, params, from, size) {
   }
 }
 
-/** Son listenin isteği o basamakla (§7.2: kapsam = basamağın "benim" kısıtı, sıralama son değişiklik). */
 function recentParams(params, rung) {
   return {
     kind: "files",
@@ -160,7 +120,6 @@ function recentParams(params, rung) {
   }
 }
 
-/** `/me.mail` — posta basamağı için, YALNIZ upn düşünce (tembel). Okunamazsa `""`. */
 async function fetchMyMail(instance, account) {
   const res = await graphGet(instance, account, {
     path: "/me?$select=mail,userPrincipalName",
@@ -190,7 +149,6 @@ async function runQuery(instance, account, params, from, size, ids) {
         fetchMail,
         attempt: (r) => searchOnce(instance, account, recentParams({}, r), 0, 1),
       })
-      // Basamak bulunamadı: yoklamanın sebebi (izin, hata, kökü bekleme) aramanın da sebebi.
       if (!probe.rung) return { ...LOADING, ...(probe.result ?? {}), items: [], mineRung: null }
       rung = probe.rung
     }
@@ -223,13 +181,10 @@ function dedupe(items) {
   })
 }
 
-/** Hazır sonucun türetilen alanları: sıralama, tür sayıları, istemci süzgeci bayrağı. */
 function derive(value, params) {
   if (value.status !== STATUS.ready) return value
   let items = dedupe(value.items)
   const sortKey = CLIENT_SORTS.has(params.sort) ? params.sort : ""
-  // Sunucu sıralayamadıysa YÜKLENENLER istemcide sıralanır (`notice.sortedLoaded`) —
-  // son liste gün bantlarına sırasız bölünmesin (§12.17).
   const clientSorted = Boolean(sortKey) && !value.sortApplied
   if (clientSorted) items = sortItems(items, sortKey, { foldersFirst: false })
   return {
@@ -241,14 +196,6 @@ function derive(value, params) {
   }
 }
 
-/**
- * @param {object|null} params  `buildSearchRequest`in girdisi (text, scope, kind,
- *   types, date, person, upn, sort, withAggregations) — ya da `{ recent: true,
- *   sort: "modified" }` (son çalıştıkların; `useRecentFiles`). `null` → istek yok.
- * @param {{ nonce?: number, firstPage?: number, identity?: { mail?: string, myRoot?: string } }} [opts]
- *   `identity.mail`: posta basamağının adresi (verilmezse gerekince `/me`den);
- *   `identity.myRoot`: OneDrive kökü (verilmezse `useMyDrive`).
- */
 export function useFilesSearch(
   params,
   { nonce = 0, firstPage = FILES_PAGE.pageFirst, identity = null } = {},
@@ -258,8 +205,6 @@ export function useFilesSearch(
   const signedIn = isMsalConfigured && Boolean(account)
   const myDrive = useMyDrive({ nonce })
   const refreshed = useRefreshEdge(nonce)
-  // Parametreler KİMLİK olarak metin: her render'da yeni bir nesne gelse de
-  // efekt yalnız sorgu gerçekten değişince koşar.
   const paramsJson = params ? JSON.stringify(params) : ""
   const key = paramsJson && account ? `${account.homeAccountId}::${firstPage}::${paramsJson}` : ""
   const [state, setState] = useState({ key: "", value: LOADING })
@@ -283,7 +228,6 @@ export function useFilesSearch(
     [upn, mail, myRoot, myRootStatus, myDrive.httpStatus, myDrive.code, myDrive.detail],
   )
   const current = state.key === key ? state.value : null
-  // Yalnız "kökü bekliyorum" diyen sonuç yeniden sorulur — kök (ya da sürücünün durumu) değişince.
   const waitDep = current?.waiting ? `${myRoot}|${myRootStatus}` : ""
   const readIds = useEffectEvent(() => ids)
 
@@ -292,10 +236,7 @@ export function useFilesSearch(
     if (refreshed()) cache.delete(key)
     const hit = cache.get(key)
     if (hit && Date.now() - hit.at < TTL_MS) {
-      // Modül önbelleği harici bir depo; efektte okunuyor (useMailMessages'ın muafiyeti). Değer bu
-      // örneğin sayacıyla verilir: "yenileme bitti mi" bakan çağıran beklemede kalmasın.
       const value = hit.value.nonce === nonce ? hit.value : { ...hit.value, nonce }
-      // eslint-disable-next-line react-hooks/set-state-in-effect
       setState((s) => (s.key === key && s.value === hit.value ? s : { key, value }))
       return
     }
@@ -315,7 +256,6 @@ export function useFilesSearch(
           call: "search",
         }))
         .then((raw) => {
-          // `nonce`: bu sonucu hangi yenileme üretti — çağıran "yenileme bitti mi" diye buna bakar.
           const value = { ...derive(raw, parsed), nonce }
           if (value.status === STATUS.ready && startedAt === epoch) remember(key, value, nonce)
           return value
@@ -344,8 +284,6 @@ export function useFilesSearch(
     const size = Math.min(FILES_PAGE.pageNext, SEARCH_CAP - current.items.length)
     const page = await runQuery(instance, account, parsed, current.items.length, size, ids)
     setLoadingMore(false)
-    // Arada sorgu değiştiyse gelen sayfa ATILIR: başka bir aramanın satırları
-    // bu listeye eklenmez.
     if (mySeq !== seq.current || page.status !== STATUS.ready || startedAt !== epoch) return
     const value = {
       ...derive(
@@ -390,7 +328,6 @@ export function useFilesSearch(
     loadMore,
     loadingMore,
     capReached: value.items.length >= SEARCH_CAP,
-    // Yeni sorgu yoldayken bir önceki HAZIR sonuç (başka anahtar) — soluk gösterilebilir.
     stale: !current && state.value.status === STATUS.ready ? state.value : null,
   }
 }

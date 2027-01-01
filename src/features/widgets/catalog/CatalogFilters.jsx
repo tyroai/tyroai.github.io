@@ -4,13 +4,6 @@ import Search01Icon from "@hugeicons/core-free-icons/Search01Icon"
 import { useLocale } from "@/hooks/useLocale"
 import "@/lib/i18n/widgetEdit"
 
-/**
- * Kataloğun üst çubuğu: SOLDA bölüm çipleri, SAĞDA arama düğmesi. Çipler `aria-pressed`li
- * düğmeler (filtre, sekme değil: liste aramayla da daralıyor); sayı o bölümde aramaya uyan
- * widget sayısı. Arama kapalıyken yuvarlak düğme; basınca (ya da katalogda yazmaya başlayınca,
- * `WidgetCatalog`) alan açılır, boşken odaktan çıkınca kapanır. Telefonda çipler tek satırlık
- * kaydırmalı şerit (sonu kesik görünür).
- */
 export function CatalogFilters({
   inputRef,
   query,

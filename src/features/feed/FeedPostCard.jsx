@@ -14,11 +14,6 @@ import { useFeedLayout } from "./feedLayout"
 import { FeedTag, ForYouTag } from "./FeedTag"
 import { PostMedia } from "./timeline/PostMedia"
 
-/**
- * Kart görüş alanına yaklaşınca bir kez `true` olur; kapak isteği ancak o zaman açılır
- * (yirmi kart için peşin istek ilk boyamaya yirmi Graph turu eklerdi). Kök sayfanın
- * kaydırıcısı: `rootMargin` yalnız kökün dikdörtgenine uygulanır.
- */
 function useNearViewport(ref, scrollRoot) {
   const [near, setNear] = useState(false)
   useEffect(() => {
@@ -39,19 +34,6 @@ function useNearViewport(ref, scrollRoot) {
   return near
 }
 
-/**
- * Akıştaki tek gönderi: avatar, kimlik satırı, başlık, özet, kapak ve eylemler (Beğen ·
- * Paylaş · TYRO ile özetle · Kaydet, `actions/PostActions`). Genişte Twitter tarzı (metin
- * avatarın sağında), darda (< 30rem) LinkedIn tarzı: avatar ve kimlik üstte, metin ve kapak
- * kartın tam genişliğinde.
- * Sosyal kipte (`feedLayout.js`, kap ≥ 40rem) her gönderi kendi kartı: başlıkta avatar, ad ve
- * "kanal · zaman" iki satırda, gövde ve kapak tam genişlikte, eylemler ince çizginin altında
- * (LinkedIn düzeni); telefonun ayraçlı satırları değişmez.
- * Satırın tamamı okuma penceresini açar (gerilmiş kaplama, `z-[1]`); kişi kartı ve
- * eylemler kaplamanın üstünde (`z-10`), iç içe düğme yok.
- * Kapak kapısı `hasAttachments` değil: Graph gövdeye gömülü (`cid:`) görselde o
- * bayrağı yakmaz. Kişisel (işaretli) postada kapak aranmaz.
- */
 export function FeedPostCard({ post, photo, now, scrollRoot, onOpen }) {
   const { t, locale } = useLocale()
   const ref = useRef(null)
@@ -88,8 +70,8 @@ export function FeedPostCard({ post, photo, now, scrollRoot, onOpen }) {
                 : "grid-cols-[2.5rem_minmax(0,1fr)] @[30rem]/post:items-start",
             )}
           >
-            {/* Avatar yalnız işaretçi için: aynı kartı açan ad düğmesi erişilebilir olan (baş harfler
-                adla uyuşmazdı, klavyede de aynı yere iki durak olurdu). Dokunmatikte görünmez pay. */}
+            {
+}
             <button
               {...trigger}
               aria-hidden="true"
@@ -102,7 +84,7 @@ export function FeedPostCard({ post, photo, now, scrollRoot, onOpen }) {
                 className={social ? "size-11" : "size-10"}
               />
             </button>
-            {/* Dar kartta kimlik iki satır (ad · kanal + zaman): ad kırpılmaz. */}
+            { }
             <div
               className={cn(
                 "flex min-w-0 flex-col gap-0.5",
@@ -125,7 +107,7 @@ export function FeedPostCard({ post, photo, now, scrollRoot, onOpen }) {
                 <span aria-hidden="true" className="text-muted-foreground/50">
                   ·
                 </span>
-                {/* `now` dakikada bir değişir: göreli zaman uzun açık kalan akışta donmasın. */}
+                { }
                 <time
                   key={now}
                   dateTime={post.received?.toISOString()}
@@ -146,7 +128,7 @@ export function FeedPostCard({ post, photo, now, scrollRoot, onOpen }) {
               </div>
             </div>
 
-            {/* Darda gövde iki sütunu kaplar (avatarın altından başlar), genişte metin sütununda. */}
+            { }
             <div
               className={cn(
                 "col-span-2 min-w-0",
@@ -179,9 +161,8 @@ export function FeedPostCard({ post, photo, now, scrollRoot, onOpen }) {
               )}
               {hero && <PostMedia src={hero.dataUrl} ratio={hero.ratio} />}
 
-              {/* Eylem satırı gönderinin hemen altında, metinle aynı hizada (ikon payı kadar
-                  dışarı); kaydet içerik sütununun SONUNDA — genişlik sınırı onu kartın ortasında
-                  bırakıyordu. "Outlook'ta aç" okuma bölmesinde, kartta tekrar etmez. */}
+              {
+}
               <div className={cn(social && "-mx-5 mt-3 border-t border-border/60 px-5 pt-1.5")}>
                 <PostActions
                   post={post}

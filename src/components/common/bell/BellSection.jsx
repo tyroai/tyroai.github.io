@@ -1,9 +1,5 @@
 import { useId } from "react"
 
-/**
- * Bildirim panelinin bölümü: küçük başlık (ad · sayı · sağda isteğe bağlı eylem) ve altında
- * satırlar. Başlık bölümün adı olur (ekran okuyucu bölümler arasında gezinir).
- */
 export function BellSection({ label, count, action, children }) {
   const id = useId()
   return (

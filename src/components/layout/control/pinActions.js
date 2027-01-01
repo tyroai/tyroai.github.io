@@ -9,11 +9,6 @@ import {
 } from "../headerWidgets/headerStore"
 import { setNotchSlots, useNotchSlots } from "../notch/notchSlotStore"
 
-/**
- * Widget'ın kalıcı yeri (iğne menüsü ve kutucuğun sağ tık menüsü ortak): header'da ve/veya
- * çentikte göster. Doluysa söyler; çentiğin son öğesi bırakılamaz (ray boş kalmaz — çentiğin
- * kuralı: `notchLocked`).
- */
 export function usePinToggles(id) {
   const { t } = useLocale()
   const { items } = useHeaderWidgets()

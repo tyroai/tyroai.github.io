@@ -33,7 +33,6 @@ function Skeleton() {
   )
 }
 
-/** Ay grupları — Self Servis listesinin düzeni (`RecordList`): küçük büyük harfli ay, beyaz kart. */
 function MonthGroups({ rows, bucket, openId, onOpen }) {
   const { t, locale } = useLocale()
   const phone = usePhone()
@@ -65,13 +64,6 @@ function MonthGroups({ rows, bucket, openId, onOpen }) {
   )
 }
 
-/**
- * Ticket › Açık Talepler: Ticket'teki açık talepler üç görünümde — bana atanan · tarafımdan
- * açılanlar · ekibim. Kayıt sekmelerinin düzeni: çipler, filtreler (Ekibim'de atanan · durum ·
- * servis · açılış ayı), arama, açılış ayına göre gruplar; basınca ayrıntı + notlar
- * (`TicketSheet`). Her görünüm en yeni 50 ile açılır; fazlası kişi isteyince 50'şer ("Daha fazla",
- * aynı anda tek istek), kova başına en çok 500 — sonrası "Ticket'ta tümü" bağlantısıyla.
- */
 export default function TicketsPanel() {
   const { t } = useLocale()
   const { status, data, pages, loadMore, more, refresh, busy } = useTibotTickets(true)

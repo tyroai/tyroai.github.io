@@ -12,24 +12,12 @@ import {
   useWeatherFormat,
 } from "./weatherFormat"
 
-/**
- * Günler — tahmini olan her gün bir DÜĞME (`aria-pressed`): basınca kahraman o
- * güne geçer. Tahmini olmayan gün düz satır ("Tahmin henüz yok"), basılmaz.
- * Her satırın başında o günün KÜÇÜK GÖĞÜ — ön yüzdeki kartın minyatürü
- * (`.wxd-tile`: kartın göğü + gerçekçi simgesi).
- * ⚠️ İkincil yazılar `foreground/70`, `muted-foreground` DEĞİL: seçili satırın
- * hafif dolgusu `muted-foreground`ı 4,5'in altına itiyordu.
- * ⚠️ Satırın adı içindeki metin: "Cuma 2 Eki, Parçalı bulutlu, en düşük 14°, en
- * yüksek 22°, yağış 1,2 mm" — görünen her şey adın içinde (WCAG 2.5.3).
- */
 export function DayList({ title, days, byKey, scale, todayKey, current, selected, onPick }) {
   const { t, locale } = useLocale()
   const wd = getDateTimeFormat(locale, OPTS_WEEKDAY)
   const dm = getDateTimeFormat(locale, OPTS_DAY)
   const f = useWeatherFormat()
   const pos = (v) => Math.min(100, Math.max(0, ((v - scale.lo) / scale.span) * 100))
-  // Telefonda sütunlar daralır ki çubuk ≥ 72 px kalsın. Yağış sütunu 3,75rem:
-  // 2,75rem'de "10,2 mm" izinden SOLA taşıyordu (ölçüldü).
   const GRID =
     "grid min-h-[3.25rem] w-full grid-cols-[3.25rem_2.25rem_2rem_minmax(4.5rem,1fr)_2rem_3.75rem] items-center gap-x-2 px-2 py-1.5 sm:grid-cols-[5rem_2.25rem_2.5rem_minmax(0,1fr)_2.5rem_3.5rem] sm:gap-x-3"
   return (
@@ -76,9 +64,6 @@ export function DayList({ title, days, byKey, scale, todayKey, current, selected
               </li>
             )
           }
-          // Dilim en az %4 ve izin İÇİNDE: aynı derecede bir gün de görünür bir
-          // dilim çizer; ölçeğin tepesindeki böyle bir gün dilimini izin dışına
-          // itip kaybetmez.
           let a = pos(d.min)
           let b = pos(d.max)
           if (b - a < 4) {
@@ -107,7 +92,7 @@ export function DayList({ title, days, byKey, scale, todayKey, current, selected
                   <span className="sr-only">{t("myspace.weather.minLabel")} </span>
                   {f.temp(d.min)}
                 </span>
-                {/* Her satır AYNI gradyanın kendi dilimini gösterir: 14° her satırda aynı yerde, aynı renkte. */}
+                { }
                 <span
                   aria-hidden="true"
                   className="relative h-1.5 rounded-full bg-foreground/[0.08] dark:bg-foreground/10"

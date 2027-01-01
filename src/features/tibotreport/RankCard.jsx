@@ -11,7 +11,6 @@ const FEW = 5
 const MANY = 12
 const PEOPLE = new Set(["person", "agent"])
 
-/** Çoktan aza sıralı liste: çubuk en büyüğe göre, satıra basınca ayrıntı. `where`: sayılanların koşulu. */
 export function RankRows({ kind, items, limit = FEW, where, range, by }) {
   const { words, open } = useReport()
   const top = items[0]?.count || 1

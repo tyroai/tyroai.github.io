@@ -1,21 +1,10 @@
 import { useEffect, useRef, useState } from "react"
 
-/** Basılı tutma bu süreden sonra duraklatma sayılır (dokunuş değil). */
 const HOLD_MS = 220
-/** Bu kadar kayan basış dokunuş değil, sürüklemedir. */
 const SLOP = 10
-/** Yana kaydırma bu kadar gidince hikâye geçer. */
 const SWIPE = 48
-/** Aşağı çekme bu kadar gidince görüntüleyici kapanır. */
 const DISMISS = 96
 
-/**
- * Hikâye görüntüleyicisinin dokunma hareketleri (Instagram): kısa dokunuş bölgenin düğmesine
- * bırakılır (önceki / sonraki — klavyedeki Enter de aynı yoldan), basılı tutmak duraklatır,
- * yana kaydırmak geçer, aşağı çekmek (`onClose` verildiyse) kartı parmakla indirip kapatır.
- * Hareketten sonra gelen tıklama yutulur: bir kaydırma ayrıca "sonraki" saymasın.
- * Dönen `bind` iki bölge düğmesine yayılır; `held` süreyi durdurur.
- */
 export function useStoryGestures({ cardRef, onPrev, onNext, onClose }) {
   const [held, setHeld] = useState(false)
   const g = useRef(null)
@@ -23,7 +12,6 @@ export function useStoryGestures({ cardRef, onPrev, onNext, onClose }) {
 
   useEffect(() => () => clearTimeout(g.current?.timer), [])
 
-  // Tıklama pointerup'ın hemen ardından gelir; gelmezse işaret bir sonraki dokunuşu yutmasın.
   const swallowNextClick = () => {
     swallow.current = true
     setTimeout(() => {
@@ -86,7 +74,6 @@ export function useStoryGestures({ cardRef, onPrev, onNext, onClose }) {
     setHeld(false)
     settle()
   }
-  /** Bölgenin tıklaması: hareketin ardından geldiyse yutulur, değilse `action` çalışır. */
   const tap = (action) => () => {
     if (!swallow.current) action()
   }

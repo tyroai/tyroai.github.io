@@ -1,9 +1,3 @@
-/*
- * TYROFY DİSK (`RadioDisc`): koyu kart, kenardan taşan dönen CD, altta ses dalgası, istasyon
- * ve süre (mono yazı). Durunca CD dikleşir ve paletin etiketli plağına döner (`.disc-rest`).
- * Diskin yeri JS'te ölçülür (`discModel.ts`); burada görünüş, dönüş ve yazı. Sürekli hareketler
- * (dönüş, canlı çizgi) CSS'te ve yalnız transform: bileştiricide döner, dinlenme kipinde durur.
- */
 .disc {
   --r-tile: #fff;
   --r-edge: transparent;
@@ -13,7 +7,6 @@
   isolation: isolate;
   width: 100%;
   height: 100%;
-  /* Hücrenin boyu belli değilse (telefon) kare. */
   aspect-ratio: 1;
   container-type: size;
   color: var(--disc-fg);
@@ -33,7 +26,6 @@
   background: #111;
   box-shadow: 0 12px 28px -18px rgb(0 0 0 / 0.5);
 }
-/* İnce kenar en üstte: kapak kartı kaplasa da kart kenarı belli. */
 .disc-card::after {
   position: absolute;
   inset: 0;
@@ -44,7 +36,6 @@
   pointer-events: none;
 }
 
-/* CD ↔ kapak: kare öğe, yeri ve köşesi `motion`la. */
 .disc-art {
   position: absolute;
   top: 50%;
@@ -70,7 +61,6 @@
     transform: rotate(1turn);
   }
 }
-/* İstasyonun görseli kareyi doldurur; logosuzun baş harfleri disk boyunda. */
 .disc-spin > span {
   width: 100%;
   height: 100%;
@@ -78,7 +68,6 @@
   box-shadow: none;
   font-size: calc(var(--disc-side, 250px) * 0.16);
 }
-/* Gökkuşağı yansıması (CD'nin yüzü): ışık yerinde, dönmez. */
 .disc-sheen {
   position: absolute;
   inset: 0;
@@ -94,7 +83,6 @@
     rgb(255 255 255 / 0) 71%
   );
 }
-/* Şeffaf göbek: koyu delik, parlak iç halka, buzlu plastik, parlak dış halka. */
 .disc-hub {
   position: absolute;
   inset: 38%;
@@ -116,9 +104,6 @@
   opacity: 0;
 }
 
-/* Dinlenen disk: kanal görseli yerine plak — oluklu siyah yüz, ortada paletin degradesiyle
-   etiket ve mil deliği, üstünde sabit ışık. Kanal logoları çoğu zaman düşük çözünürlüklü; kart
-   ilk bakışta onlarla açılmasın. Çalınca kanalın dönen görseline geçer. */
 .disc-rest {
   position: absolute;
   inset: 0;
@@ -157,7 +142,6 @@
   opacity: 1;
 }
 
-/* Yazı: dalga, tür · yer, ad, süre. Dikeyde altta ortalı; yatay kartta diskin sağında. */
 .disc-info {
   position: absolute;
   inset-inline: 14px;
@@ -193,7 +177,6 @@
 .disc-name {
   margin-top: -3px;
 }
-/* İlk açılışta (istasyon seçilmemiş) ad satırı platformun adı. */
 .disc-brand {
   margin-top: 0;
   color: #e5e5e5;
@@ -212,7 +195,6 @@
   gap: 6px;
   color: var(--disc-dim);
 }
-/* Canlı yayın çizgisi: çalarken içinde ışık akar (sonu yok, ilerleme değil). */
 .disc-line {
   position: relative;
   width: 19px;
@@ -251,7 +233,6 @@
   display: inline-block;
 }
 
-/* Bütün kart çal/duraklat düğmesi; oklar ve kapaktaki oynat simgesi üstünde. */
 .disc-hit {
   position: absolute;
   inset: 0;
@@ -352,7 +333,6 @@
   outline-offset: 2px;
 }
 
-/* Yükleniyor: diskin yerinde koyu bir daire. Boş ya da hata: ortada kısa yazı. */
 .disc-skel {
   position: absolute;
   top: calc(-50cqw - 3px);

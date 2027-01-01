@@ -5,7 +5,6 @@ import { goingCount, groupAttendees } from "@/components/common/event-detail/att
 import { useLocale } from "@/hooks/useLocale"
 import { cn } from "@/lib/utils"
 
-// Yanıt hapının tonu; anahtarlar `ATTENDEE_GROUPS` ile aynı.
 const PILL = {
   organizer: "bg-brand/10 text-brand",
   accepted: "bg-emerald-500/12 text-emerald-700 dark:text-emerald-400",
@@ -15,12 +14,6 @@ const PILL = {
 }
 const EASE = [0.22, 1, 0.36, 1]
 
-/**
- * Katılımcı listesi — yanıta göre sıralı (düzenleyen · kabul · belki · ret ·
- * yanıtsız), satırda ad ve renkli yanıt hapı; satıra basınca kişi kartı.
- * `summary` açıkken üstte kişi sayısı ve yanıtların oranını gösteren şerit.
- * Satırlar sırayla belirir (azaltılmış harekette anında).
- */
 export function AttendeeList({ people, photoOf, organizerAddress, summary = false }) {
   const { t } = useLocale()
   const reduce = useReducedMotion()

@@ -10,11 +10,6 @@ import { Avatar } from "../common/bits"
 import { RmCard } from "../common/RmCard"
 import { useRm } from "../shell/RmContext"
 
-/**
- * Kişi adları: planda kısa yazılan adlar ("Emrah") Graph'taki ad soyada ("Emrah Durmaz") geçer —
- * kişi, yönetici, PM, sorumlu, aksiyon ve iş sahibi alanlarının hepsinde, tek kayıtta (Geri al'lı).
- * Graph'ta eşleşmeyen ad olduğu gibi kalır.
- */
 export function NamesCard() {
   const { rt } = useRmText()
   const { data, people } = useRm()

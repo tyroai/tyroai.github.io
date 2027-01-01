@@ -10,10 +10,6 @@ import { useLocale } from "@/hooks/useLocale"
 import { cn } from "@/lib/utils"
 import { usePinToggles } from "./pinActions"
 
-/**
- * Widget'ın kalıcı yeri (macOS'ta Denetim Merkezi'nden menü çubuğuna sürüklemek gibi): header'da
- * ve/veya çentikte göster (`usePinToggles`). Sabitliyken iğne marka renginde.
- */
 export function PinMenu({ id, title }) {
   const { t } = useLocale()
   const pin = usePinToggles(id)

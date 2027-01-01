@@ -6,7 +6,6 @@ import { number } from "../../../kinds"
 import { capFirst } from "../../formUi"
 import { MISSING_CHIP, MISSING_CHIP_TRIED, NEED_INK, OK_INK, SECTION, TITLE } from "./panelUi"
 
-/** Alana götürür: gövdede görünmüyorsa ortaya kaydırır, sonra odaklar (kutu ya da seçicinin tetiği). */
 function goTo(idBase, field) {
   const el = document.getElementById(`${idBase}-${field}`)
   if (!el) return
@@ -17,12 +16,6 @@ function goTo(idBase, field) {
   el.focus({ preventScroll: true })
 }
 
-/**
- * "Eksikler": gönderimi engelleyen alanlar, her biri o alana götüren hafif kırmızı çip (alandaki
- * kırmızı çerçeveyle aynı dil). Gönderme denendikten sonra başlık da kırmızı, çipler koyulaşır
- * (hata cümlesi alt şeritte). Eksik yoksa yeşil "Gönderime hazır". `items`:
- * `advanceInsights().missing`.
- */
 export function MissingFields({ items, tried, idBase }) {
   const { t, locale } = useLocale()
 

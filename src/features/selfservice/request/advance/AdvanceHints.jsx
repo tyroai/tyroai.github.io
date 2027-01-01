@@ -7,7 +7,6 @@ import { ActionTip } from "../field/ActionTip"
 import { IconTile } from "../field/IconTile"
 import { CHIP, TEXT_BUTTON } from "./advanceUi"
 
-/** Öneri uygulanınca önerilerin yerinde: "n alan dolduruldu · Geri al". */
 export function FilledNote({ filled, onUndo, className }) {
   const { t, locale } = useLocale()
   return (
@@ -26,14 +25,6 @@ export function FilledNote({ filled, onUndo, className }) {
   )
 }
 
-/**
- * "Öneriler": takvimden yolculuk ve önceki avansların (en çok üç, `past`: `{ id, text, icon,
- * tone }`; amacın tonlu ikonu · "Fuar · Hamburg · €23.000"). Önceki avans çipi tarih dışında her
- * alanı doldurur (balonda söylenir). Hiç öneri yoksa satır yok; uygulanınca satırın yerinde "n alan
- * dolduruldu · Geri al". Dar kapta çipler tek satırda yana kayar (telefonda satır satır uzamasın).
- * Telefonun dikeyinde öneriler çekmecenin üst satırında (`PastAdvances`); bu satır orada gizlenir
- * (`className`), yatay telefonda — üst satır yok — görünür.
- */
 export function Suggestions({ trip, past, onTrip, onPast, filled, onUndo, className }) {
   const { t, locale } = useLocale()
   if (filled > 0) return <FilledNote filled={filled} onUndo={onUndo} className={className} />

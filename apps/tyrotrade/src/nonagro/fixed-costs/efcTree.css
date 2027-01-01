@@ -1,7 +1,4 @@
-/* Defterlerin ağaç ekleri: sıralanabilir başlık, üst merkez (REGIONAL DESKS) grubu, yıllık bütçe kolonu
-   ve fiş listesinin düğmeleri. efc.css'in token'ları ve kırılımlarıyla; yeni renk yok. */
 
-/* Sıralanabilir başlık: yazı düğmede, ok etkin değilken soluk. Sağa yaslı kolonda ok yazının solunda. */
 .efc-sort { display: inline-flex; align-items: center; gap: 0.25rem; max-width: 100%; color: inherit; font: inherit; cursor: pointer; }
 .efc-table > thead th:not(:first-child) .efc-sort, .efc-txt th[data-num] .efc-sort { flex-direction: row-reverse; }
 .efc-sort svg { flex: none; opacity: 0.35; transition: opacity 0.15s; }
@@ -12,8 +9,6 @@
   .efc-sort:hover svg { opacity: 0.7; }
 }
 
-/* Üst merkez satırı: merkez satırının bir kademe üstü, hafif vurgu zemininde. Üyeleri bir kademe
-   içeride başlar (`--efc-in`, efc.css'teki girintilere eklenir) ve soldaki ray onları gruba bağlar. */
 .efc-table tr[data-l="group"] { cursor: pointer; }
 .efc-table tr[data-l="group"] td { background: color-mix(in oklab, var(--brand-text) 4%, var(--card)); transition: background-color 0.12s; }
 @media (hover: hover) { .efc-table tr[data-l="group"]:hover td { background: color-mix(in oklab, var(--brand-text) 8%, var(--card)); } }
@@ -33,19 +28,15 @@
   background-repeat: no-repeat;
 }
 
-/* Liste ve ayrıntı: grup başlığı açılır, üyeleri bir kademe içeride. */
 .efc-item[data-l="group"] { background: color-mix(in oklab, var(--brand-text) 4%, transparent); }
 .efc-item[data-l="group"] .efc-item-t { align-items: center; }
 .efc-item[aria-expanded="true"] .efc-chev { transform: rotate(90deg); }
 .efc-item[data-in] { margin-left: 0.75rem; }
 
-/* Fiş listesinin başlığındaki düğmeler (tümünü göster · Gerçekleşen'de aç). */
 .efc-txbtn { display: inline-flex; align-items: center; gap: 0.25rem; padding: 0.125rem 0.5rem; border-radius: 999px; background: var(--efc-tint); color: var(--efc-accent-ink); font-size: 0.6875rem; font-weight: 600; white-space: nowrap; cursor: pointer; transition: background-color 0.15s; }
 @media (hover: hover) { .efc-txbtn:hover { background: color-mix(in oklab, var(--brand-text) 16%, transparent); } }
 @media (pointer: coarse) { .efc-txbtn { min-height: 2rem; } }
 
-/* Gerçekleşen'in tam fiş listesi: şirket adı da kısalır, tamamı balonda. On bir kolonda metinler
-   okunur kalsın diye tablo en az 76rem; dar kutu kendi içinde yatay kayar (sayfa kaymaz). */
 .efc-tx .efc-txt td[data-col="companyName"] { max-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--efc-ink2); }
 @container efc-tx (min-width: 40.01rem) {
   .efc-tx[data-full] .efc-txt { min-width: 76rem; }
@@ -53,17 +44,14 @@
   .efc-tx[data-full] .efc-txt td[data-col="party"] { width: 28%; }
   .efc-tx[data-full] .efc-txt td[data-col="description"] { width: 50%; }
 }
-/* Dar kutunun iki satırlık kaydında ek kolonlara yer yok; arama onları yine tarar. */
 @container efc-tx (max-width: 40rem) {
   .efc-tx .efc-txt td:is([data-col="companyName"], [data-col="account"], [data-col="category"], [data-col="createdBy"]) { display: none; }
 }
 
-/* Orta genişlikte yıllık bütçe düşer: karşılaştırmanın kendisi değil, bağlamıdır. */
 @container efc (max-width: 62rem) {
   .efc-table [data-annual] { display: none; }
 }
 
-/* Dar alan: tablo karta döner; grubun üyeleri soldan bir kademe içeride, ray satırın kenarında. */
 @container efc (max-width: 46rem) {
   .efc-table :is(tr[data-in] > td:first-child, tr[data-l="acc"][data-in] td:first-child, tr[data-l="tx"][data-in] > td) { background-image: none; }
   .efc-table tr[data-in] { margin-left: 0.75rem; border-left: 1px solid var(--efc-line2); }

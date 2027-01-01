@@ -1,5 +1,3 @@
-/* Ataş (`PaperClip`): kağıdın sağ üst köşesine çapraz geçirilmiş gümüş-beyaz tel, iki katman: arka
-   parça kağıttan önce çizilir (kağıt onu örter), ön parça sonra. Tepesi kartın üst kenarına değmez. */
 .orb-clip {
   position: absolute;
   top: -0.5625rem;
@@ -23,7 +21,6 @@
 .orb-clip-wire {
   stroke-width: 2.2;
 }
-/* Telin üstünde ince ışık çizgisi (silindirin parlaması), sola-yukarı kaydırılmış. */
 .orb-clip-shine {
   stroke: rgb(255 255 255 / 0.85);
   stroke-width: 0.55;
@@ -32,14 +29,10 @@
 .dark .orb-clip-rim {
   stroke: rgb(0 0 0 / 0.55);
 }
-/* Ön parça kağıdın üstünde; kağıda yakın, altına yumuşak gölge. Arka parça sırayla kağıdın altında
-   kalır (z-index yok, DOM'da kağıttan önce). */
 .orb-clip[data-part="front"] {
   z-index: 3;
   filter: drop-shadow(0 1.4px 1.2px rgb(20 25 40 / 0.3));
 }
-/* Arkadaki sayfalar (`PaperPages`): kağıtla aynı zemin ve köşe, alttan görünür; ön kağıdın gölgesi
-   üstlerine düşer. */
 .orb-page {
   position: absolute;
   inset: 0;

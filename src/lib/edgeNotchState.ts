@@ -1,20 +1,5 @@
 import { GENERAL_PAGE_IDS } from "@/lib/navGroups"
 
-/**
- * Sağ kenar çentiği AÇIK mı — kullanıcı tutamaktan daraltabiliyor ve tarayıcı bunu hatırlıyor.
- *
- * ⚠️ **İKİ KAPSAM, AYRI HAFIZA.** Kenar çubuğunun "Genel" grubu (`lib/navGroups`: Anasayfa,
- * Keşfet, Sohbet; Pano Anasayfa'nın deneme kopyası) `general` kapsamında, varsayılanı AÇIK:
- * günün akışında posta ve takvim elin altında. Öteki sayfalar ortak `pages` kapsamında,
- * varsayılanı KAPALI: iş ekranının sağ kenarı içeriğe kalsın. Bir kapsamda açıp kapamak ötekini
- * değiştirmez.
- *
- * Anahtarlar v2: yeni varsayılan herkese bir kez uygulansın diye v1 seçimleri okunmaz; ilk yazışta
- * silinir.
- *
- * `orbStyle.js`in deseni: localStorage + aynı sekme için özel olay (`storage` yalnız BAŞKA
- * sekmeleri haberdar eder).
- */
 export type EdgeNotchScope = "general" | "pages"
 
 const SCOPES: Record<EdgeNotchScope, { key: string; fallback: boolean }> = {
@@ -27,7 +12,6 @@ const GENERAL = new Set([...GENERAL_PAGE_IDS, "widgets"])
 
 const scopeOf = (scope: string) => SCOPES[scope as EdgeNotchScope] ?? SCOPES.pages
 
-/** Rotanın kapsamı: "Genel" grubu (ve Pano) ayrı, gerisi ortak. */
 export function edgeNotchScope(activeId?: string | null): EdgeNotchScope {
   return activeId && GENERAL.has(activeId) ? "general" : "pages"
 }
@@ -53,7 +37,6 @@ export function writeEdgeNotchOpen(open: boolean, scope: string = "pages"): void
     window.localStorage.setItem(scopeOf(scope).key, open ? "open" : "closed")
     for (const key of LEGACY_KEYS) window.localStorage.removeItem(key)
   } catch {
-    // Depo kapalı: seçim bu oturumda görünür, yenilemede varsayılana döner.
   }
   window.dispatchEvent(new Event(EVENT))
 }

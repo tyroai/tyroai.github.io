@@ -16,11 +16,6 @@ const HEAD = "text-[0.6875rem] font-semibold uppercase tracking-[0.1em] text-for
 const PILL =
   "inline-flex h-8 items-center gap-1.5 rounded-full border border-border bg-background px-3 text-[0.75rem] font-medium transition hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 disabled:opacity-60"
 
-/**
- * Raporun ayrıntısı: ne olduğu, sıradaki üç yayın (kişinin saatiyle; kaynağın ABD saati yanında),
- * "Takvime ekle" (sıradaki yayın; "boş" görünür, 15 dk önce hatırlatır — eklendiyse "Takvimde")
- * ve "Raporu aç".
- */
 export default function ReportDetail({ report, now }) {
   const { t, locale } = useLocale()
   const { instance, accounts } = useMsal()

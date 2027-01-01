@@ -3,11 +3,6 @@ import { edgeNotchScope, readEdgeNotchOpen, writeEdgeNotchOpen } from "@/lib/edg
 import { FOCUS_DEFAULT, focusModeOn, setFocusMode } from "@/lib/focusMode"
 import { presentModeOn, setPresentMode } from "@/lib/presentMode"
 
-/**
- * Aramanın Denetim Merkezi komutları (Spotlight bağlar): pencereyi aç, Odak / Sunum modunu ve
- * çentiği aç-kapa, Anasayfa'yı düzenle. Arama kapandıktan sonra çalışır (`requestAnimationFrame`):
- * kapanan pencere odağı geri verirken açılan Denetim Merkezi'ni kapatmasın. İşlediyse `true`.
- */
 export function runControlAction(id, { go }) {
   const later = (fn) => requestAnimationFrame(() => requestAnimationFrame(fn))
   if (id === "control") later(() => requestControl("open"))

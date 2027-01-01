@@ -19,34 +19,17 @@ import { Attachments } from "./reader/Attachments"
 import { postStamp, returnFocusTo } from "./reader/postStamp"
 import { ReaderFooter } from "./reader/ReaderActions"
 
-// Telefonun tam ekran okuyucusu kendi parçasında: masaüstü onu hiç indirmez.
 const loadPhoneReader = () => import("./reader/PhoneReader")
 const PhoneReader = lazy(() => loadPhoneReader().then((m) => ({ default: m.PhoneReader })))
 
-/**
- * Gönderinin tam hâli — Outlook'un okuma bölmesi gibi: konu · gönderen kartı (Kime/Bilgi,
- * tarih) · ek kartları · kâğıt gövde · dipte eylem çubuğu (`ReaderFooter`: kartın satırı,
- * önceki/sonraki, Outlook'ta aç).
- * Masaüstünde sağdan açılan tam boy bölme, telefonda tam ekran. Adreste açılır
- * (`?post=<id>`): akış yerinde kalır, geri tuşu kapatır.
- * `list` verilince önceki/sonraki gönderiye geçilir (düğmeler ve j/k); kapanınca odak
- * son okunan gönderinin kartına döner, akış oraya kayar.
- * Tek kaydırma: çerçeve (`sandbox`) boyunu söyleyemez, kalan alanın tamamını alır.
- * Telefonda (yatay telefon dahil) tam ekran sosyal okuyucu: `reader/PhoneReader`.
- * `photoFor(post)`: gönderenin fotoğrafı (komşu gönderiler için de).
- */
 export function FeedPostDialog({ post, photoFor, open, onOpenChange, list, onNavigate }) {
   const { t, locale } = useLocale()
   const mobile = useIsMobile()
-  // Telefonda okuyucunun parçası Keşfet açılınca önceden iner: ilk dokunuşta bekleme yok.
   useEffect(() => {
     if (mobile) loadPhoneReader()
   }, [mobile])
-  // Geniş görünüm bölmeyi büyütür (bülten tabloları 600–800 px); durum bölmeye ait, adrese değil.
   const [wide, setWide] = useState(false)
-  // Bölmeyi açan eleman: adresten açıldığı için Radix'in geri vereceği bir tetik yok.
   const returnTo = useRef(null)
-  // Gövde, gömülü görseller ve çerçeve belgesi ortak kancada (çentiğin posta kartıyla aynı yol).
   const { body, html, waiting, failed } = useMailReader(post?.id, Boolean(post && open && !mobile))
 
   const at = list && post ? list.findIndex((p) => p.id === post.id) : -1
@@ -86,12 +69,9 @@ export function FeedPostDialog({ post, photoFor, open, onOpenChange, list, onNav
       <SheetContent
         side="right"
         showCloseButton={false}
-        // Sohbet rıhtımı da Escape dinliyor: bölmeyi kapatan Escape rıhtımı kapatmasın.
         onEscapeKeyDown={(e) => e.stopPropagation()}
         onKeyDown={(e) => {
           if (e.metaKey || e.ctrlKey || e.altKey || e.target.closest?.("input, textarea")) return
-          // Bölmeden açılan menü ve pencere portalda: tuşları React ağacından buraya
-          // kabarır, ama j/k onların içinde gönderi değiştirmemeli.
           if (!e.currentTarget.contains(e.target)) return
           const to = e.key === "j" ? next : e.key === "k" ? prev : null
           if (!to) return
@@ -113,7 +93,7 @@ export function FeedPostDialog({ post, photoFor, open, onOpenChange, list, onNav
         )}
       >
         <div className="shrink-0 px-5 pt-[max(env(safe-area-inset-top),1rem)] pb-4 sm:px-6 sm:pt-5">
-          {/* KONU — Outlook'ta olduğu gibi postanın başlığı, kanalı ve işaretleri yanında. */}
+          { }
           <div className="flex items-start gap-3">
             <div className="min-w-0 flex-1">
               <SheetTitle
@@ -123,13 +103,13 @@ export function FeedPostDialog({ post, photoFor, open, onOpenChange, list, onNav
                 {subject}
               </SheetTitle>
               <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1">
-                {/* Kişisel (işaretli) postada kanal YOK — yerinde "Sana özel". */}
+                { }
                 {post.tag ? <FeedTag tag={post.tag} accent={post.accent} /> : <ForYouTag />}
                 <FeedMarks post={post} />
               </div>
             </div>
             <div className="-mr-1.5 -mt-0.5 flex shrink-0 items-center gap-0.5">
-              {/* Yalnız `sm` üstünde: telefonda bölme zaten ekranın tamamı. */}
+              { }
               <button
                 type="button"
                 onClick={() => setWide((v) => !v)}
@@ -155,8 +135,8 @@ export function FeedPostDialog({ post, photoFor, open, onOpenChange, list, onNav
             </div>
           </div>
 
-          {/* GÖNDEREN KARTI — foto · ad <adres> · Kime / Bilgi · sağda tarih; eylemler altında. */}
-          {/* Foto ve ad AYNI kişi kartını açar — Outlook'ta da gönderenin adı kişi kartını açar. */}
+          { }
+          { }
           <PersonPopover person={{ name: post.author, address: post.address }}>
             {(trigger) => (
               <div className="mt-4 flex items-start gap-3">
@@ -187,7 +167,7 @@ export function FeedPostDialog({ post, photoFor, open, onOpenChange, list, onNav
                       </span>
                     )}
                   </div>
-                  {/* Pencerenin açıklaması TAM tarih — görünen kısa damga darda burada, genişte sağda. */}
+                  { }
                   <SheetDescription className="sr-only">{full}</SheetDescription>
                   <p
                     aria-hidden="true"

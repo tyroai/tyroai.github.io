@@ -10,15 +10,10 @@ import { CardEmpty, RmCard } from "../common/RmCard"
 import { usePaged } from "../common/usePaged"
 import { useRm } from "../shell/RmContext"
 
-// Kartta üç ekip; gerisi okla sayfalanır (kart aylık kapasiteyle aynı boyda, kısa kalır).
 const PAGE = 3
 const FILL = { over: "bg-danger", high: "bg-warning", ok: "bg-brand", none: "bg-foreground/20" }
 const INK = { over: "text-danger-ink", high: "text-warning-ink", ok: "", none: "" }
 
-/**
- * Ekip kapasitesi: dönemin kapasitesi, atanan saat, doluluk ve boş/eksik adam-gün; en dolu önce.
- * Üçerli sayfa; "Tümü" hepsini gösterge panelinde açar.
- */
 export function TeamCapacityCard({ ov, onTeam, onAll }) {
   const { rt, locale } = useRmText()
   const total = ov.teams.length
@@ -110,12 +105,10 @@ export function TeamCapacityCard({ ov, onTeam, onAll }) {
   )
 }
 
-/** Ekip × ay doluluk (tam genişlik): satıra basınca ekip paneli. */
 export function TeamHeatCard({ ov, onTeam }) {
   const { rt } = useRmText()
   const { data } = useRm()
   const p = ov.filter.period
-  // Ekip tonu kişilerin sırasıyla: Kapasite ve Kaynaklar'da aynı ekip aynı renkte.
   const tones = [...new Set(data.st.resources.map((r) => r.team))]
   const rows = ov.grid.rows.map((row) => ({
     key: row.team,

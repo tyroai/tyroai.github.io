@@ -15,24 +15,6 @@ import { Button } from "@/components/ui/button"
 import { useLocale } from "@/hooks/useLocale"
 import { cn } from "@/lib/utils"
 
-/**
- * DOSYAYI TYRO'YA DEVRET — satırın sağındaki tarama ikonu ve menüsü.
- *
- * Header'ın dosya paneli ve Keşfet › Dosyalarım AYNI bileşeni çiziyor
- * (2026-09-30'da panelin içinden çıkarıldı): iki kopya zamanla iki farklı
- * menü olurdu.
- *
- * Satırdaki tetikleyici tarama ikonu; menünün BAŞLIĞINDAKİ robot duruyor.
- * İkisi farklı işler: buradaki "bu dosyayı incele" davetidir, oradaki
- * TYRO'nun kimliğidir ve header'daki hapla aynı markı taşır. Tetikleyici
- * HER ZAMAN görünür, üstüne gelince değil: dokunmatikte hover yok, ama daha
- * önemlisi bu satırın asıl teklifi ve gizlenmiş bir teklif keşfedilmiyor.
- *
- * `text-brand-ink!`: menü öğesinin taban sınıfı odaklanınca
- * `focus:**:text-accent-foreground` ile TÜM alt öğeleri boyuyor; işaret
- * olmadan rozet tam seçilmek üzereyken marka rengini kaybediyordu.
- * `brand-ink`, `brand-deep` DEĞİL: ikincisi koyu temada açık temanın mürekkebi.
- */
 function AssistMenuItem({ icon, title, desc, onSelect }) {
   return (
     <DropdownMenuItem onSelect={onSelect} className="gap-2.5 rounded-lg px-2 py-2 focus:bg-brand/8">
@@ -54,14 +36,6 @@ function AssistMenuItem({ icon, title, desc, onSelect }) {
   )
 }
 
-/**
- * @param {object} p
- * @param {object} p.item      dosya satırı (ad gösterilir)
- * @param {(item, mode: "summarise"|"work") => void} p.onAsk
- * @param {((item) => void)|null} p.onMail  `null` → posta satırı çizilmez (adresi olmayan öğe)
- * @param {string} [p.triggerClassName]
- * @param {(e: KeyboardEvent) => void} [p.onEscapeKeyDown]  rıhtım açıkken Escape'in pencereye kaçmaması için
- */
 export function FileAssistMenu({ item, onAsk, onMail, triggerClassName, onEscapeKeyDown }) {
   const { t } = useLocale()
   return (
@@ -83,9 +57,8 @@ export function FileAssistMenu({ item, onAsk, onMail, triggerClassName, onEscape
         className="w-[17rem] p-1.5"
         onEscapeKeyDown={onEscapeKeyDown}
       >
-        {/* Başlık, hangi dosyayı devrettiğini TEYİT eder. Marka gradyanı
-            yalnızca burada — TYRO hapı ve asistan avatarlarıyla aynı dolgu,
-            yani "bu, asistanın alanı". */}
+        {
+}
         <div className="mb-1 flex items-center gap-2 rounded-lg bg-gradient-to-r from-brand-from/15 via-brand-via/10 to-transparent px-2 py-1.5">
           <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-gradient-to-br from-brand-from via-brand-via to-brand-to text-brand-on-ramp shadow-sm">
             <HugeiconsIcon icon={Robot01Icon} className="size-4" strokeWidth={1.9} />

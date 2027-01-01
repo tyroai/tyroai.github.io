@@ -9,12 +9,6 @@ import { useTrayCalendar } from "../headerWidgets/faces/usePeeks"
 import { useControlActions } from "./controlActions"
 import { joinableMeeting, minutesUntil } from "./joinModel"
 
-/**
- * Toplantıya katıl (ızgaranın üstünde, yalnız gerektiğinde): çevrim içi toplantı 15 dakika
- * içinde başlıyorsa ya da sürüyorsa konusu (kişisel: Sunum modunda rakamları gizli), kalan süre ve
- * "Katıl" — Teams'te açar (`joinInTeams`), pencere kapanır. Takvim verisi header'ın yüzleriyle
- * ortak (yeni istek yok); katılma linki listede yoksa davetten okunur (`useJoinUrl`).
- */
 export function MeetingJoin() {
   const { t } = useLocale()
   const cal = useTrayCalendar()
@@ -44,8 +38,6 @@ export function MeetingJoin() {
         data-tone="prominent"
         aria-label={t("control.join.aria", { subject })}
         onClick={(e) => {
-          // `joinInTeams` tıklamanın kendisini ister (değiştirici tuş, sol tık). Teams uygulaması
-          // açılamıyorsa (Teams bağlantısı değil, Firefox) bağlantı tarayıcıda yeni sekmede açılır.
           if (!joinInTeams(e, url, t)) window.open(url, "_blank", "noopener,noreferrer")
           close()
         }}

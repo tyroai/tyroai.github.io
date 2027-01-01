@@ -1,8 +1,3 @@
-/**
- * Paletin üç durağı (`--brand-from/via/to`) rgb olarak: mesai halkasının ve kadran süslerinin
- * degradesi SVG'de çizildiği için CSS değişkeni doğrudan kullanılamıyor. Açık temada paletin açık
- * uçları beyaz camda kaybolmasın diye son durak hafif koyulaşır (sohbet çubuğu simgelerinin kuralı).
- */
 const parse = (v: string): number[] | null => {
   const s = v.trim()
   const hex = /^#([0-9a-f]{6})$/i.exec(s)
@@ -35,15 +30,9 @@ const lin = (c: number) => {
   const s = c / 255
   return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4
 }
-/** Göreli parlaklık (WCAG). */
 export const luminance = (rgb: number[]): number =>
   0.2126 * lin(rgb[0]) + 0.7152 * lin(rgb[1]) + 0.0722 * lin(rgb[2])
 
-/**
- * Mesai halkasının rengi (vizyon prototipi): "Yeni sohbet" düğmesinin logo renkleri — paletin ilk
- * durağı → logo moru (`--brand-logo-4`) → logo pembesi (`--brand-logo-2`); gün maviden pembeye
- * ilerler. Logo rengi tanımsız ya da beyaz olan palette paletin kendi durağına düşer.
- */
 export function ringStops(node: Element = document.documentElement, dark = false): number[][] {
   const cs = getComputedStyle(node)
   const read = (name: string, fallback: string): number[] | null => {
@@ -58,10 +47,6 @@ export function ringStops(node: Element = document.documentElement, dark = false
   return out.length === 3 ? out : palStops(node, dark)
 }
 
-/**
- * Üstüne beyaz yazı konacak dolgu: renk aynı ton kalır, beyaz yazı AA (4,5:1) tutana dek koyulaşır.
- * Halkadaki yüzde ve ✓ dairesi bunu kullanır (açık uçta beyaz yazı okunmazdı).
- */
 export function onWhite(rgb: number[]): number[] {
   let c = rgb
   for (let i = 0; i < 24 && 1.05 / (luminance(c) + 0.05) < 4.5; i++) c = mix(c, [0, 0, 0], 0.08)

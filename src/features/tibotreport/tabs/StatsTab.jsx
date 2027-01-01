@@ -5,7 +5,6 @@ import { StatBox } from "../StatBox"
 import { BOX_GROUPS, BOXES, boxData } from "../lib/boxes"
 import "../stats.css"
 
-/** Kutunun "i" balonu; yalnız başlığından anlaşılmayanlarda. */
 const TIPS = {
   took: "tibotReport.agents.tip",
   closed: "tibotReport.stat.closed.tip",
@@ -23,7 +22,6 @@ const TIPS = {
   teamOpen: "tibotReport.stat.open.tip",
 }
 
-/** Dönemin en'leri: kişiler, yerler, işler ve ekipler; her kutu bir sıralama. */
 export function StatsTab({ model }) {
   const { t, doc } = useReport()
   const [only, setOnly] = useState(null)

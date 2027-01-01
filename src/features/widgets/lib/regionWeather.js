@@ -4,11 +4,6 @@ import { parseTripForecast } from "@/features/widgets/lib/tripWeather"
 import { fetchForecast } from "@/lib/weather"
 import { cached, forgetWidget } from "@/lib/widgetCache"
 
-/**
- * Bölge havası — üretim bölgelerinde son 30 günün yağışı normale göre, kök bölgesi toprak nemi
- * (NASA POWER saatlik, anahtarsız, ~3 gün gecikmeli) ve önümüzdeki günlerin yağışı (MET Norway).
- * Hepsi herkese açık veri; kişinin konumu gönderilmez. Normaller pakette (`data/regionNormals`).
- */
 
 const POWER = "https://power.larc.nasa.gov/api/temporal/hourly/point"
 const CACHE_KEY = "tyro-region-history-v1"
@@ -18,20 +13,12 @@ const TIMEOUT_MS = 12_000
 const FORECAST_TTL = 4 * 60 * 60_000
 export const WINDOW = 30
 export const AHEAD = 7
-/** Bu kadarın altındaki günlük yağış "yağmurlu gün" sayılmaz. */
 export const RAIN_DAY_MM = 1
-// Normal 30 günde bundan azsa oran anlamsız (kurak mevsim): yalnız toplam yazılır.
 const DRY_SEASON_MM = 5
 
 const monthOf = (key) => Number(key.slice(5, 7)) - 1
 const round1 = (n) => Math.round(n * 10) / 10
 
-/**
- * POWER saatlik yanıtı → günler `[{ key: "YYYY-AA-GG", rain, soil }]`: yağış günün 24 saatinin
- * toplamı (mm), nem günün ortalaması; saati eksik gün (verinin son yarım günü) düşer. Günlük uç
- * bazı noktalarda yağışı 24 katı veriyor (aynı günün saatlik toplamıyla karşılaştırıldı), bu
- * yüzden günler saatlikten toplanıyor.
- */
 export function parsePower(json) {
   const p = json?.properties?.parameter ?? {}
   const rain = p.PRECTOTCORR ?? {}
@@ -62,10 +49,8 @@ export function parsePower(json) {
     }))
 }
 
-/** Son 30 günün toplamı ve aynı günlerin normali (her gün kendi ayının ortalamasıyla). */
 export function rainVsNormal(days, normals, window = WINDOW) {
   const last = days.slice(-window)
-  // Veri deliği: pencerenin çoğu yoksa oran yanıltır.
   if (!normals || last.length < window - 3) return null
   const total = last.reduce((s, d) => s + d.rain, 0)
   const normal = last.reduce((s, d) => s + normals.rain[monthOf(d.key)], 0)
@@ -79,7 +64,6 @@ export function rainVsNormal(days, normals, window = WINDOW) {
   }
 }
 
-/** Yağışın durumu: çok kuru · kuru · olağan · yağışlı; normal çok azsa kurak mevsim. */
 export function rainState(r) {
   if (!r) return null
   if (r.ratio == null) return "season"
@@ -89,7 +73,6 @@ export function rainState(r) {
   return "wet"
 }
 
-/** Son ölçülen kök bölgesi nemi ve o ayın normali. */
 export function soilVsNormal(days, normals) {
   const last = [...days].reverse().find((d) => d.soil != null)
   if (!last || !normals) return null
@@ -97,7 +80,6 @@ export function soilVsNormal(days, normals) {
   return { value: last.soil, normal, ratio: normal > 0 ? last.soil / normal : null, key: last.key }
 }
 
-/** Önümüzdeki günler (bugün dahil, en çok `AHEAD`): toplam ve ilk yağmurlu gün. */
 export function upcomingRain(forecastDays, todayKey, ahead = AHEAD) {
   const days = (forecastDays ?? []).filter((d) => d.key >= todayKey).slice(0, ahead)
   if (!days.length) return null
@@ -134,7 +116,6 @@ function readCache() {
   }
 }
 
-/** Elde olan son okuma (istek yok): kart ilk çizimde boş kalmasın. */
 export function peekHistory(id) {
   return readCache()[id]?.days ?? null
 }
@@ -151,7 +132,6 @@ async function loadHistory(region, now, today, hit) {
         JSON.stringify({ ...readCache(), [region.id]: { day: today, days } }),
       )
     } catch {
-      // Depo kapalı ya da dolu: veri yalnız bu açılışta kalır.
     }
     return days
   } catch {
@@ -159,13 +139,8 @@ async function loadHistory(region, now, today, hit) {
   }
 }
 
-// Aynı bölge için yoldaki okuma paylaşılır (kart iki yerde açıkken ya da efekt iki kez koşunca).
 const inflight = new Map()
 
-/**
- * Bölgenin son 45 günü. Gün içinde bir kez okunur (veri günde bir güncelleniyor): sonuç bu
- * tarayıcıda saklanır, herkese açık veri. Okunamazsa elde olan son veri, yoksa `null`.
- */
 export function fetchRegionHistory(region, now = Date.now()) {
   const today = new Date(now).toISOString().slice(0, 10)
   const hit = readCache()[region.id]
@@ -178,8 +153,6 @@ export function fetchRegionHistory(region, now = Date.now()) {
   return flight
 }
 
-/** Bölgenin günlük tahmini (bölgenin saat diliminde; saatte bir, bellekte) ya da `null`. */
-/** Yenile: bölgelerin tahmin belleği unutulur (geçmiş günde bir okunur, yenilenmez). */
 export function forgetRegionForecasts(ids) {
   for (const id of ids) forgetWidget(`region-forecast:${id}`)
 }

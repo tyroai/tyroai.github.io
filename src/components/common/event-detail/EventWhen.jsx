@@ -4,12 +4,6 @@ import { getDateTimeFormat } from "@/lib/intl-cache"
 import { OPTS_TIME, allDaySpan, dayDiff, duration } from "./eventFormat"
 import { dayTitle, stateText } from "./whenText"
 
-/**
- * Kartın tek sayısı — toplantıyı açma nedeni: NE ZAMAN. Solda gün (bugün/yarın ve süre gri
- * satırda), sağda büyük saat aralığı, altında durum (sürüyor · kalan, başlamasına, bitti).
- * Sürerken çubuk geçen payı gösterir (bitmişte çubuk yok: "Bitti" yeter). Çok günlü tüm gün
- * etkinliği (saha denetimi, izin) aralığıyla ve kaç gün sürdüğüyle yazılır, sürerken kalan gün.
- */
 export function EventWhen({ event, state, now }) {
   const { locale, t } = useLocale()
   const timeFmt = getDateTimeFormat(locale, OPTS_TIME)
@@ -32,7 +26,6 @@ export function EventWhen({ event, state, now }) {
             t("calendar.allDay")
           )
         ) : (
-          // Arapça rakamlar yalıtımda da ters dizilir: aralık yazıldığı sırada okunsun.
           <bdo dir="ltr">{`${timeFmt.format(event.start)} – ${timeFmt.format(event.end)}`}</bdo>
         )
       }

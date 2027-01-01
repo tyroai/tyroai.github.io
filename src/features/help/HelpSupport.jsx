@@ -24,13 +24,6 @@ const initialsOf = (name) =>
     .map((p) => p[0]?.toUpperCase() ?? "")
     .join("")
 
-/**
- * Destek — aramadan HİÇ etkilenmez: cevabı bulamayanın gideceği yer filtrelenip gizlenemez.
- * İki kişi (`SUPPORT_PEOPLE`): fotoğraf, ad ve unvan çalışma anında dizinden okunur; Graph yoksa
- * verilen ad ve renkli baş harfler. Birincil eylem Teams (kişiyle sohbet açar); posta yanında.
- * Arama sürerken aranan cümle mesaja/postaya hazır yazılır: destek "ne aradın?" diye sormasın
- * (Teams deeplink `message`, mailto `body`; kullanıcı göndermeden önce düzenler).
- */
 export function HelpSupport({ query = "" }) {
   const { t } = useLocale()
   const { canOpen } = usePageAccess()
@@ -85,7 +78,7 @@ export function HelpSupport({ query = "" }) {
         ) : null}
       </ul>
       <PwaInstallButton />
-      {/* Serbest lisanslı fotoğrafların atıf listesi (`lib/photoCredits`). */}
+      { }
       <p className="text-xs text-muted-foreground">
         <a
           href={PHOTO_CREDITS_URL}
@@ -100,7 +93,6 @@ export function HelpSupport({ query = "" }) {
   )
 }
 
-/** Ad, unvan ve fotoğraf dizinden; yoksa verilen ad + baş harfler (renk adın kendisinden, sabit). */
 function SupportPerson({ person, note }) {
   const { t } = useLocale()
   const { profile } = usePersonProfile({ address: person.address }, true)

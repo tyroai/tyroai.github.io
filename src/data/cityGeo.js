@@ -1,8 +1,3 @@
-/**
- * Dünya saati şehirlerinin (`data/worldCities.js`) merkez koordinatları — [enlem, boylam], iki
- * ondalık (~1 km). Yalnız şehir ölçeğinde hava tahmini için (Seyahatim); kişinin konumu değil.
- * Katalogdaki her şehrin burada karşılığı olmalı (birim testi).
- */
 export const CITY_GEO = {
   istanbul: [41.01, 28.98],
   saskatoon: [52.13, -106.67],

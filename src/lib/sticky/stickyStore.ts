@@ -1,12 +1,3 @@
-/**
- * Yapışkan notların TEK durumu: pano kartı, çentiğin/tepsinin penceresi ve çentikteki sayı aynı
- * listeyi görür (`useSyncExternalStore`). Yazmalar iyimser: not hemen ekranda, OneNote'a arka
- * planda; düşerse geri alınır ve bildirilir. Silme 5 sn "Geri al"lı: süre dolunca OneNote'tan
- * silinir. Kişisel veri: çıkışta `onSessionClear` ile boşalır.
- *
- * Dev'de oturumsuz (`?devauth=1`) ya da en kötü veri kipinde OneNote'a gidilmez: bellek içi
- * örnek notlar (ekranı denemek için).
- */
 import { useSyncExternalStore } from "react"
 import { STATUS } from "@/lib/graphRequest"
 import type { GraphStatus, MsalAccount, MsalInstance } from "@/lib/graphRequest"
@@ -17,7 +8,6 @@ import { createNote, deleteNote, listNotes, updateNote } from "./stickySource"
 import { setStickyPeek } from "@/lib/stickyCount"
 import { writeSnapshot } from "@/lib/snapshot"
 
-/** Çentik yüzünün cihazdaki özeti (`lib/snapshot`; sayı + renkler, metin yok). */
 export const PEEK_SNAPSHOT = "sticky-peek"
 
 export interface StickyState {
@@ -34,7 +24,6 @@ let loadedAt = 0
 let inflight: Promise<void> | null = null
 const listeners = new Set<() => void>()
 
-// Son okuyan hesap: özet (sayı + renkler, not metni değil) onun adına cihaza yazılır.
 let owner: string | null = null
 
 const emit = (next: StickyState) => {
@@ -47,7 +36,6 @@ const emit = (next: StickyState) => {
         }
       : null
   setStickyPeek(peek)
-  // Çentiğin rozeti ve destesi açılışta istek atmadan bu özetle çizilir (`StickyTrayFace`).
   if (peek && owner) writeSnapshot(PEEK_SNAPSHOT, owner, peek)
   listeners.forEach((l) => l())
 }
@@ -78,7 +66,6 @@ function writeColor(id: string, color: StickyColor | null) {
     else delete all[id]
     window.localStorage.setItem(COLORS_KEY, JSON.stringify(all))
   } catch {
-    // Depo kapalı: renk bu oturumda kalır.
   }
 }
 
@@ -117,7 +104,6 @@ interface Ctx {
 }
 const isFake = (ctx: Ctx) => fake() && (!ctx.account || Boolean(worstMode()))
 
-/** Listeyi yükler; `force` olmadan 15 dk tazeyse dokunmaz. */
 export function loadStickyNotes(ctx: Ctx, force = false): Promise<void> {
   owner = ctx.account?.homeAccountId ?? null
   if (!force && state.status === STATUS.ready && Date.now() - loadedAt < STALE_MS)
@@ -132,7 +118,6 @@ export function loadStickyNotes(ctx: Ctx, force = false): Promise<void> {
   inflight = listNotes(ctx.instance, ctx.account, readColors())
     .then((res) => {
       if (res.status === STATUS.ready) loadedAt = Date.now()
-      // Bekleyen (henüz yazılmamış) notlar listeye eklenmeye devam eder.
       const pending = state.notes.filter((n) => n.pending)
       emit({
         status: res.status,
@@ -198,16 +183,11 @@ export async function editStickyNote(ctx: Ctx, id: string, raw: string): Promise
   return { ok: false, status: res.status, detail: res.detail }
 }
 
-/** Renk yalnız bu tarayıcıda (OneNote'ta saklanacak alan yok). */
 export function colorStickyNote(id: string, color: StickyColor) {
   writeColor(id, color)
   emit({ ...state, notes: state.notes.map((n) => (n.id === id ? { ...n, color } : n)) })
 }
 
-/**
- * Siler: not hemen listeden kalkar, OneNote'tan `delay` sonra silinir. Dönen `undo` süre
- * dolmadan çağrılırsa not geri gelir ve hiçbir şey silinmez.
- */
 export function removeStickyNote(
   ctx: Ctx,
   id: string,

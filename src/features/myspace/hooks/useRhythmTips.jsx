@@ -10,15 +10,6 @@ import { formatHM } from "../rhythmFormat"
 const PLURAL = new Set(["zero", "one", "two", "few", "many", "other"])
 const OPTS_DAY_LONG = { weekday: "long", day: "numeric", month: "long" }
 
-/**
- * Toplantı ritminin gün balonu — büyük kart (`MeetingRhythmCard`) ve küçük kart (`RhythmMini`) aynı
- * balonu açar (`InsightTip`): tarih · kaç toplantı ve ne kadar · toplantıların listesi (basınca
- * önizleme; geçmiş Teams toplantısında Sohbet · Özet) · çakışma varsa not. Süre çubuğun sayısı
- * (birleşim), listedeki tek tek süreler değil. Önizleme ve özet açılırken balon önce kapanır, pencere
- * bir kare sonra açılır (sıra tersine dönerse odak balonun tetiğinde kalırdı).
- *
- * Dönüş: `tipFor(gün, bugünMü)`, `countText(n)` ("10 toplantı") ve sayfaya bir kez konacak `dialog`.
- */
 export function useRhythmTips(now) {
   const { t, locale } = useLocale()
   const plural = useMemo(() => new Intl.PluralRules(locale), [locale])

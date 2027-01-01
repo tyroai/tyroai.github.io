@@ -1,31 +1,21 @@
 import { addDays, dayDiff, dayInfo, sameDay } from "@/lib/leaveDays"
 
-/** İzin sahnesindeki takvim şeridinin bir hücresi. */
 export interface StripCell {
   key: string
-  /** Gün; `null` ise araya giren "+N gün" hücresi. */
   date: Date | null
-  /** Atlanan gün sayısı (yalnız ara hücrede). */
   more: number
-  /** İzin aralığının içinde. */
   in: boolean
-  /** Hafta sonu ya da resmî tatil (izinden düşmez). */
   off: boolean
   first: boolean
   last: boolean
   today: boolean
 }
 
-// Şerit telefonda da tek satıra sığsın: en çok 14 hücre. Uzun izinde başı ve sonu gösterilir.
 const MAX = 14
 const MIN = 9
 const HEAD = 6
 const TAIL = 5
 
-/**
- * Takvim şeridinin hücreleri. Aralık yokken bugünden başlayan iki hafta; aralık kısaysa iki yanında
- * komşu günlerle ortalanır; 12 günden uzunsa ilk 6 ve son 5 gün, arada "+N".
- */
 export function leaveStrip(start: Date | null, end: Date | null, today: Date): StripCell[] {
   const from = start ?? today
   const to = start ? (end && dayDiff(start, end) >= 0 ? end : start) : null

@@ -14,17 +14,11 @@ import { useLocale } from "@/hooks/useLocale"
 import { cn } from "@/lib/utils"
 import { stopEscape } from "../menuEscape"
 
-// Dosya satırının TYRO tetiğiyle aynı ölçü (FileRow › FileAssistMenu): dokunmatikte 40 + 8 px pay.
 const TRIGGER = cn(
   "size-7 shrink-0 rounded-lg text-brand [&_svg]:!size-4",
   "size-8 text-muted-foreground/70 group-hover/row:text-brand group-focus-within/row:text-brand [@media(pointer:coarse)]:size-10 relative pointer-coarse:after:absolute pointer-coarse:after:-inset-1",
 )
 
-/**
- * OneNote satırının TYRO menüsü — okuyucununkiyle aynı üç iş (Özetle · Yapılacakları çıkar ·
- * Hazırlan); başlık dosya menüsünün (`FileAssistMenu`) dilinde, hangi notun gittiğini teyit eder.
- * Sayfa okunurken tetik döner.
- */
 export function OneNoteRowAsk({ page, title, busy, onAsk }) {
   const { t } = useLocale()
   return (

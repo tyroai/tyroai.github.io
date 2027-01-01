@@ -1,17 +1,8 @@
 import { useLayoutEffect, useRef, useState } from "react"
 
-// Tepsi açıkken header'da en az bu kadar boşluk kalsın (sayfa adı sıkışmasın); topluyken
-// ancak açılınca da bu kadar boşluk kalacaksa açılır — iki eşik arası titremeyi önler.
 const KEEP = 8
 const ROOM = 24
 
-/**
- * Tepsi header'a sığıyor mu (öncelik+ kalıbı): header'daki boşluğu tutan ara parçanın
- * (`free`, sayfa adıyla arama arasında) genişliği izlenir. Boşluk biterse ikonlar tek
- * düğmede toplanır; açılınca da yer kalacaksa yeniden açılır. Açık hâlin genişliği açıkken
- * ölçülür, topluyken tahminle (`estimate`) birlikte kullanılır. Posta, radyo hapı gelip
- * gidince ya da sohbet paneli açılınca ara parçanın boyu değişir; gözlemci onu yakalar.
- */
 export function useTrayFits(free, tray, estimate) {
   const [fits, setFits] = useState(true)
   const fitsRef = useRef(true)

@@ -1,7 +1,4 @@
-/* Dijital kadran. Halka ve çentikler `classic.css`te (iki yüz ortak); ölçüler prototipin son
-   hesaplanan değerleri (viewBox birimi). */
 
-/* Halka tek parça okunsun: yaylarda yuvarlak uç yok. */
 .kd-dial[data-face="dijital"] .kd-svg .arc {
   stroke-linecap: butt;
 }
@@ -25,7 +22,6 @@
   text-anchor: middle;
   dominant-baseline: alphabetic;
 }
-/* İki nokta saniyede bir söner: saatin canlı olduğu belli olsun (yalnız opaklık). */
 .kd-dial[data-face="dijital"] .kd-svg .dg-colon.blink {
   animation: kd-d-blink 1s steps(1) infinite;
 }

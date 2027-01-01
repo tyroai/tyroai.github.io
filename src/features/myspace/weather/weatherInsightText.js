@@ -1,13 +1,7 @@
 import "@/lib/i18n/insight"
 
-/** Konum satırındaki şemsiye hapıyla aynı bilgiyi taşıyan cümleler (hap o zaman çizilmez). */
 export const OUTLOOK_IDS = new Set(["soon", "until", "long", "drop"])
 
-/**
- * Hava kartının başındaki cümle (`lib/weatherInsight` sonucundan). Saat "sularında": tahmin,
- * radar değil — ve Türkçede saate ek gelmez (`outlookText`in kuralı). Sıcaklık `f.temp`
- * ("−2°"), rüzgâr km/sa tam sayı.
- */
 export function weatherInsightText(w, { t, timeFmt, f }) {
   const time = w.at ? timeFmt.format(w.at) : ""
   const k = (key, params) => t(`insight.weather.${key}`, { time, ...params })

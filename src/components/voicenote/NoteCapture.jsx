@@ -10,10 +10,8 @@ const MIC_ERRORS = {
   lang: "voiceNote.err.lang",
 }
 
-/** Kayıt süresi (mm:ss): yalnız bu küçük parça saniyede bir çizilir. */
 function Elapsed({ running }) {
   const [sec, setSec] = useState(0)
-  // Süre yeniden başlayınca kaldığı yerden sayar.
   const acc = useRef(0)
   useEffect(() => {
     if (!running) return
@@ -31,11 +29,6 @@ function Elapsed({ running }) {
   )
 }
 
-/**
- * Not alanı: büyük kayıt düğmesi (basınca dinler, yeniden basınca durur), konuşmayı izleyen dalga,
- * süre ve yazı alanı. Konuşulan yazıya akar; kişi aynı alana yazabilir ya da düzeltebilir — "isteyen
- * yazar, isteyen konuşur". Süren söz alanın altında soluk gösterilir.
- */
 export function NoteCapture({ flow, idBase }) {
   const { t } = useLocale()
   const { voice, text, setText } = flow

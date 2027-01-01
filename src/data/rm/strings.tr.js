@@ -1,4 +1,3 @@
-// tyroProject sözlüğü (Türkçe, referans). Dört dilde aynı anahtarlar: `npm run check:i18n`.
 export const strings = {
   "rm.nav.back": "TYRO",
   "rm.nav.switch": "tyro'ya geç",

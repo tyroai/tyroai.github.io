@@ -12,7 +12,6 @@ import { docLine, headline, waitText } from "./lib/approvalText"
 
 const FOCUS = "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
 
-/** Bekleme hapı: süresi geçti kırmızı, uzun süredir bekliyor kehribar, taze gri. */
 export function WaitPill({ wait, className }) {
   return (
     <span data-tone={wait.tone} className={cn("ap-wait", className)}>
@@ -22,7 +21,6 @@ export function WaitPill({ wait, className }) {
   )
 }
 
-/** Gönderenin yüzü, köşesinde belge türünün simgesi (türün tonunda). */
 export function OriginatorFace({ item, photo, className }) {
   return (
     <span className={cn("relative inline-block shrink-0", className)}>
@@ -74,12 +72,6 @@ function QuickActions({ item, onQuick, disabled }) {
   )
 }
 
-/**
- * Tek görev — Self Servis kayıt satırının dili (ayraç ikonun hizasından, iki satır yazı, sağda
- * ayırt eden değer ve durum hapı). Başta gönderenin yüzü; masaüstünde üstüne gelince yüzün
- * yerinde seçim kutusu (toplu işlem) ve sağ sütunun yerinde Reddet · Onayla. Dokunmatikte satır
- * yalnız pencereyi açar; eylemler orada. İşlenirken sağda "İşleniyor", bitince satır solar.
- */
 export function ApprovalRow({
   item,
   photo,

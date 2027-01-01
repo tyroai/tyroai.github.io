@@ -6,17 +6,6 @@ import { useLocale } from "@/hooks/useLocale"
 import { cn } from "@/lib/utils"
 import { kindText } from "./entryText"
 
-/**
- * KAYIT TÜRÜ — ikon + renk + KELİME.
- *
- * Kelime her zaman yazılır: renk ve ikon tanımayı hızlandırır ama tek başına anlam taşımaz
- * (renk körü okuyucu, ikonu ilk kez gören). Üç ton uygulamanın durum dilinden: Yeni → marka
- * mürekkebi, İyileştirme → `success`, Düzeltme → `warning` (kırmızı DEĞİL: düzelmiş bir hata
- * kötü haber değil). İkonlar tek kavram anlatır: kıvılcım (yeni), yükselen grafik (iyileşme),
- * anahtar (tamir).
- *
- * Sabit tablo İHRAÇ EDİLMEZ: bileşen dosyasından sabit ihraç etmek fast refresh'i bozuyor.
- */
 const KIND_STYLE = {
   feature: {
     icon: SparklesIcon,
@@ -55,7 +44,6 @@ export function KindBadge({ kind }) {
   )
 }
 
-/** Sayfa satırının sessiz türü: tonlu ikon + soluk kelime (çip değil — satır başına bir çip gürültü). */
 export function KindLabel({ kind }) {
   const { t, locale } = useLocale()
   const spec = KIND_STYLE[kind] ?? KIND_STYLE.improvement
@@ -75,7 +63,6 @@ export function KindLabel({ kind }) {
   )
 }
 
-/** Yalnız tür simgesi (renksiz; rengi çağıranın `currentColor`ı verir) — Yenilikler penceresi. */
 export function KindIcon({ kind, className }) {
   const spec = KIND_STYLE[kind] ?? KIND_STYLE.improvement
   return (
@@ -83,7 +70,6 @@ export function KindIcon({ kind, className }) {
   )
 }
 
-/** Kartın solundaki renkli ikon kutusu — rozetle aynı tonu taşır. */
 export function KindTile({ kind, className }) {
   const spec = KIND_STYLE[kind] ?? KIND_STYLE.improvement
   return (

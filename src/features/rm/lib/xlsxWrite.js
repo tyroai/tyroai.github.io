@@ -1,5 +1,3 @@
-// Dışa bağımlılıksız .xlsx yazıcı: sıkıştırmasız zip + en küçük OOXML. Hücre türleri: metin, sayı,
-// tam sayı (binlik ayraçlı), yüzde. İlk satır kalın ve dondurulmuş başlık; sütun genişlikleri.
 const enc = new TextEncoder()
 const CRC = (() => {
   const t = new Uint32Array(256)
@@ -17,7 +15,6 @@ export function crc32(u) {
   return (c ^ 0xffffffff) >>> 0
 }
 
-/** Düz zip (yalnız "stored"): [{ name, data: Uint8Array }] → Uint8Array. */
 export function zipStore(files) {
   const parts = []
   const central = []
@@ -69,8 +66,6 @@ export function zipStore(files) {
 
 const esc = (s) =>
   String(s)
-    // XML 1.0'da geçersiz denetim karakterleri düşer.
-    // eslint-disable-next-line no-control-regex
     .replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, "")
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
@@ -88,10 +83,8 @@ function col(i) {
   return s
 }
 
-// Biçim dizinleri (styles.xml › cellXfs): 0 düz, 1 kalın başlık, 2 yüzde, 3 binlik tam sayı.
 const STYLE = { head: 1, pct: 2, int: 3 }
 
-/** Hücre: metin, sayı ya da { v, fmt: "head" | "pct" | "int" } ("head" kalın). Boş değer yazılmaz. */
 function cell(v, r, c, head) {
   const ref = `${col(c)}${r + 1}`
   if (v == null || v === "") return ""
@@ -117,7 +110,6 @@ function pane(x) {
     : '<pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/>'
 }
 
-// `freezeCols`: soldan donan sütun sayısı (ör. matrisin ad sütunu); başlık satırı hep donar.
 function sheetXml({ rows, widths = [], freezeCols = 0 }) {
   const cols = widths.length
     ? `<cols>${widths.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join("")}</cols>`
@@ -149,7 +141,6 @@ const STYLES =
   '<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>' +
   "</styleSheet>"
 
-/** Sayfa adı: Excel kuralı (en çok 31 karakter, []:*?/\ yok), yinelenen adlara sıra eki. */
 function sheetNames(list) {
   const used = new Set()
   return list.map((n) => {
@@ -166,7 +157,6 @@ function sheetNames(list) {
   })
 }
 
-/** Çalışma kitabı: [{ name, rows: any[][], widths?: number[] }] → .xlsx Blob. */
 export function workbookBlob(sheets) {
   const names = sheetNames(sheets.map((s) => s.name))
   const files = [
@@ -228,7 +218,6 @@ export function workbookBlob(sheets) {
   })
 }
 
-/** Dosyayı indirir (geçici bağlantı). */
 export function downloadBlob(blob, filename) {
   const url = URL.createObjectURL(blob)
   const a = document.createElement("a")

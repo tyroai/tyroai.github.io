@@ -1,6 +1,5 @@
 import { HugeiconsIcon } from "@hugeicons/react"
 
-/** Cümledeki tıklanabilir sözcük: boşken davet (vurgu tonunda), doluyken altı çizili değer. */
 export function Token({ name, icon, lead, value, placeholder, open, onOpen }) {
   return (
     <span className="af-part">

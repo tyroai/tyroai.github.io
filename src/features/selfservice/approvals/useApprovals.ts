@@ -9,7 +9,6 @@ import {
 } from "@/lib/approvals/store"
 import type { Approval, ApprovalAction } from "@/lib/approvals/types"
 
-/** İşlenen satır önce solar, sonra boyu kapanır; liste ardından düşürür. */
 export const LEAVE_MS = 320
 
 export type ActOptions = { comment?: string; target?: string }
@@ -23,12 +22,6 @@ type Status = "loading" | "ready" | "error"
 const messageOf = (e: unknown) => (e instanceof Error ? e.message : String(e ?? ""))
 const NONE: readonly Approval[] = []
 
-/**
- * Onaylarım: liste, yenileme ve işlem. Liste ortak depodan (`lib/approvals/store`): son okunan
- * hemen görünür, bayatsa arkada yenilenir; Yenile belleği atlar. İşlem görev görev sırayla gider
- * (ERP her birini kişinin kullanıcısıyla işler; paralel istek ERP'yi yorar). Başarılı görev
- * satırdan solarak düşer (rozet, çan ve Kadran da düşürür); başarısız olan yerinde kalır.
- */
 export function useApprovals() {
   const snap = useSyncExternalStore(subscribeApprovals, getApprovalsSnap, getApprovalsSnap)
   const [working, setWorking] = useState<ReadonlySet<string>>(new Set())
@@ -86,9 +79,7 @@ export function useApprovals() {
         }
       }
       const doneIds = result.done.map((d) => d.id)
-      // Başkasının işlediği görev listeden hemen düşer (liste eskiydi).
       dropApprovals(result.failed.filter((f) => f.gone).map((f) => f.item.id))
-      // Sayfa kapandıysa işlenenler yine düşer: rozet, çan ve Kadran eski işi göstermesin.
       if (!alive.current) {
         dropApprovals(doneIds)
         return result

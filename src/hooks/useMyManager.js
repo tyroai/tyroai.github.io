@@ -10,28 +10,10 @@ import {
 import { graphGet, STATUS } from "@/lib/graph"
 import { createSessionCache } from "@/lib/sessionCache"
 
-/**
- * Oturumdaki kişinin Entra'daki yöneticisi: `{ name, title, address }` ya da null.
- *
- * Ekibim'in çemberi (yönetici satırı ve ekip arkadaşları) ve ERP'nin bilmediği yöneticinin yedeği.
- * Ekranda "bağlı olduğun kişi" yazan yerler `useManager`ı okur (ERP birincil). Kapsam `User.Read.All` (kişi kartının ve "Çevrem"in
- * sessizce aldığı onaylı izin); yeni izin istenmez. Yönetici atanmamışsa (Graph 404) ya da izin
- * yoksa sonuç null ve alan boş kalır.
- *
- * Tek istek, ekip üyesiyle aynı seçim (`MEMBER_SELECT`; kiracı reddederse — 400 ya da 403 —
- * temel seçimle bir kez daha: başlık bugünkü gibi çıksın): başlık, ekip satırı (`member`,
- * kapalı hesapta null) ve ekip arkadaşlarını soran kimlik (`managerId`) aynı cevaptan.
- *
- * Kesin cevap (yönetici ya da "yok") hesap başına YALNIZ BELLEKTE tutulur ve çıkışta düşer
- * (`lib/sessionCache`): başkasının adı, adresi ve dizin kaydı.
- * Soramadıysak (izin · ağ) önbelleğe girmez, bir sonraki açılış yeniden sorar.
- */
 const path = (select) => `/me/manager?$select=${select}`
 const SCOPES = ["User.Read.All"]
 
-// homeAccountId → { status, manager, member, managerId }
 const cache = createSessionCache({ name: "myManager" })
-// Önbelleğe cevap yazılınca abone kancalar yeniden çizer (başka bir yerde okunsa da).
 const listeners = new Set()
 let version = 0
 const subscribe = (listener) => {
@@ -54,7 +36,6 @@ export function managerFromGraph(data) {
     name: text(data?.displayName) || address,
     title: text(data?.jobTitle),
     address,
-    // Masraf formunun "Bağlı Olduğu Kişi" kutusu (sicil, bölüm): seçimde zaten geliyor.
     personnel: text(data?.employeeId),
     department: text(data?.department),
   }
@@ -62,7 +43,6 @@ export function managerFromGraph(data) {
 
 const NO_MANAGER = { status: STATUS.ready, manager: null, member: null, managerId: null }
 
-/** `/me/manager` → `{ status, manager, member, managerId }`. */
 export async function fetchMyManager(instance, account) {
   let res = await graphGet(instance, account, { path: path(MEMBER_SELECT), scopes: SCOPES })
   if (rejectedSelect(res))
@@ -77,7 +57,6 @@ export async function fetchMyManager(instance, account) {
       managerId: String(res.data?.id ?? "").trim() || null,
     }
   }
-  // 404 = yönetici atanmamış: bu da kesin bir cevap.
   if (res.httpStatus === 404) return NO_MANAGER
   return { status: res.status, manager: null, member: null, managerId: null }
 }
@@ -97,16 +76,11 @@ function load(instance, account) {
 
 const LOADING = { status: "loading", manager: null, member: null, managerId: null }
 
-/**
- * Yönetici ve durumu: `{ status: "loading" | "ready" | "denied" | "error" | …, manager, member,
- * managerId }`. Profil başlığı yüklenirken yer tutar, cevap gelince çizer (zıplama yok).
- * `attempt` değişince okunamamış cevap yeniden sorulur (Ekibim'in "Tekrar dene"si).
- */
 export function useMyManagerState(enabled = true, attempt = 0) {
   const { instance, accounts } = useMsal()
   const account = accounts[0] ?? null
   const key = account?.homeAccountId ?? null
-  const [state, setState] = useState(null) // { key, value }
+  const [state, setState] = useState(null)
   useSyncExternalStore(subscribe, currentVersion)
 
   useEffect(() => {

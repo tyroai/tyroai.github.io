@@ -6,10 +6,6 @@ import Invoice03Icon from "@hugeicons/core-free-icons/Invoice03Icon"
 import MoneyReceive01Icon from "@hugeicons/core-free-icons/MoneyReceive01Icon"
 import { number } from "../kinds"
 
-/**
- * Uyarının görünüşü: ikon ve ton. `warning` iş bekleyen (iade edilen, gönderme, kapatma),
- * `info` hatırlatma (sıradaki izin, yıl sonu) — renkler sayfanın durum dilinden.
- */
 export const ALERT_LOOK = {
   returned: { icon: Alert02Icon, tone: "warning" },
   unsubmitted: { icon: Invoice03Icon, tone: "warning" },
@@ -18,19 +14,13 @@ export const ALERT_LOOK = {
   yearEnd: { icon: Calendar03Icon, tone: "info" },
 }
 
-/** Tonun ikon zemini ve rengi. */
 export const ALERT_TONE = {
   warning: "bg-amber-500/12 text-amber-700 dark:text-amber-300",
   info: "bg-brand/10 text-brand-ink",
 }
 
-/** Sohbete giden işi olan uyarılar (cümlede kayıt numaraları). */
 export const ASKABLE = new Set(["returned", "unsubmitted", "unsettledAdvance"])
 
-/**
- * Uyarının cümlesi. t() çoğul ayırmıyor: sayılı cümlenin tekili ayrı anahtarda (`.one`);
- * sıradaki izinde `.one` "yarın".
- */
 export function alertSentence(alert, t, locale) {
   if (alert.id === "yearEnd")
     return t("selfService.alert.yearEnd", { n: number(alert.remain, locale) })
@@ -38,7 +28,6 @@ export function alertSentence(alert, t, locale) {
   return t(`selfService.alert.${alert.id}.${n === 1 ? "one" : "other"}`, { n: number(n, locale) })
 }
 
-/** İK asistanına giden soru: uyarının kayıt numaralarıyla ("TYIK-062410 numaralı …"). */
 export function alertQuestion(alert, t) {
   const list = (alert.numbers ?? []).filter(Boolean)
   return t(`selfService.alert.ask.${alert.id}.${list.length === 1 ? "one" : "other"}`, {
@@ -46,7 +35,6 @@ export function alertQuestion(alert, t) {
   })
 }
 
-/** Çipin kısa adı: "İade edilen: 1" · "Gönderilmemiş: 4" · "Sıradaki izin: 21 gün". */
 export function alertShort(alert, t, locale) {
   if (alert.id === "yearEnd")
     return t("selfService.alert.short.yearEnd", { n: number(alert.remain, locale) })

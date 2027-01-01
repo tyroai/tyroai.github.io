@@ -34,12 +34,6 @@ import { SearchBox } from "./SearchBox"
 const LIST =
   "divide-y divide-border/60 overflow-hidden rounded-2xl bg-muted/40 dark:bg-white/[0.04]"
 
-/**
- * Talepler sekmesinin gövdesi — gelen kutusu üçlemesi (Bekleyen · Tamamlanan · Tümü), satır
- * içi karar (Gmail / Linear triage, GitHub erişim talepleri). Sayfa başı, KPI ve sekmeler
- * kabukta; burası h2'den başlar. Arşiv katlı ama erişilir: bu oturumda bir talep oraya
- * geçtiyse açık kalır ("onayladım, nereye gitti?" anı olmasın).
- */
 export function RequestsInbox({ ctx }) {
   const { t, locale } = useLocale()
   const lookup = useCatalogLookup()
@@ -52,7 +46,6 @@ export function RequestsInbox({ ctx }) {
   const searchRef = useRef(null)
   const rootRef = useRef(null)
   const headingRef = useRef(null)
-  // Silme kutusunu açan ⋯ düğmesi (vazgeçilince odak oraya döner).
   const returnRef = useRef(null)
   const { neighbors, refocus, returnTo } = useFocusNext(rootRef, headingRef)
   useSlashFocus(searchRef)
@@ -61,7 +54,6 @@ export function RequestsInbox({ ctx }) {
   const counts = useMemo(() => inboxCounts(requests), [requests])
   const view = useMemo(() => inboxView(requests, { segment: "all", query }), [requests, query])
 
-  // İlk yükleme sayılmaz (arşiv kapalı açılır); sonraki tazelemede artış = bu oturumda taşındı.
   const prevDone = useRef(null)
   useEffect(() => {
     if (ctx.status !== "ready") return
@@ -80,8 +72,6 @@ export function RequestsInbox({ ctx }) {
     return ok
   }
 
-  // Seçili olmayan sekmenin sayısı daha koyu: soluk gri rozet zeminde AA'yı tutturmuyor.
-  // İlk yüklemede sayı yazılmaz: cevap gelmeden "0" demek yarım saniyelik bir yalan.
   const badge = (n, on) =>
     on ? (
       n.toLocaleString(locale)
@@ -100,7 +90,6 @@ export function RequestsInbox({ ctx }) {
       },
     })
   }
-  // Bildirimdeki "Geri al" odağı taşımaz (kullanıcı o an başka yerde olabilir).
   const undoClose = (row) =>
     run(row.id, () => setRequestCompleted(row.id, false), { done: t("authz.inbox.reopened") })
   const reopen = (row) =>
@@ -117,7 +106,6 @@ export function RequestsInbox({ ctx }) {
     if (ok) setConfirm(null)
   }
 
-  // Toplu onay SIRAYLA: aynı kişinin iki talebi aynı satırı okuyup birbirinin yazdığını ezmesin.
   const approveAll = async (g) => {
     const last = g.items[g.items.length - 1]
     const order = neighbors(last.id).filter((id) => !g.items.some((r) => r.id === id))
@@ -190,9 +178,7 @@ export function RequestsInbox({ ctx }) {
   const loading = ctx.status === "loading" || ctx.status === "idle"
   const firstLoad = loading && requests.length === 0 && !ctx.error
   const searching = query.trim().length > 0
-  // Sayılar ilk başarılı yüklemeden sonra: cevap yokken ya da yüklenemediyse "0" yalan olur.
   const known = !!ctx.fetchedAt
-  // Yüklenemeyen liste "talep yok" demez: yalnız hata şeridi kalır.
   const nothing = !firstLoad && requests.length === 0 && !ctx.error
 
   return (

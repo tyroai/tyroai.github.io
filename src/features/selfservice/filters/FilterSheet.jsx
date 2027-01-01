@@ -14,12 +14,9 @@ import { useMonthOptions } from "./useMonthOptions"
 const NONE = { status: null, facet: null, month: null }
 const sameFilters = (a, b) => a.status === b.status && a.facet === b.facet && a.month === b.month
 
-// Çekmecede seçilmemiş çip çerçevesiz dolgu: uzun kategori listesi kutu yığınına dönmesin.
 const CHIP_IDLE = "bg-foreground/[0.05] font-medium text-foreground/80 hover:bg-foreground/[0.08]"
-// Dolgulu seçeneklerin arasında seçili olan belirgin (koyu dolgu).
 const CHIP_PICKED = "bg-foreground font-semibold text-background"
 
-/** Tek seçimli çip grubu: "Tümü" + seçenekler, sayılarıyla. */
 function ChoiceGroup({ label, allLabel, total, options, value, onChange }) {
   const id = useId()
   return (
@@ -60,25 +57,16 @@ function ChoiceGroup({ label, allLabel, total, options, value, onChange }) {
   )
 }
 
-/**
- * Telefonun süzgeç çekmecesi — durum, tür/kategori ve ay tek yerde, çip grupları olarak (geniş
- * ekranda araç çubuğundaki seçiciler ve durum çipleri). Seçimler çekmecede taslak; sayılar ve
- * "Sonuçları göster (n)" taslağa göre. Çekmece nasıl kapanırsa kapansın (düğme, ×, dışarı
- * dokunuş, Geri) taslak tek seferde ve çekmecenin geçmiş adımı geri alındıktan sonra adrese
- * yazılır (`onApply`, `afterBackSettles`): süzgeç geçmişe adım bırakmaz. Adreste `status`, `f`, `m`.
- */
 export function FilterSheet({ open, onOpenChange, tab, view, query, onApply }) {
   const { t, locale } = useLocale()
   const months = useMonthOptions(view.monthOptions)
   const [draft, setDraft] = useState(view.filters)
-  // Her açılış adresteki süzgeçlerle başlar.
   const [wasOpen, setWasOpen] = useState(open)
   if (open !== wasOpen) {
     setWasOpen(open)
     if (open) setDraft(view.filters)
   }
   const pick = (key) => (value) => setDraft((d) => ({ ...d, [key]: value }))
-  // Durum çiplerinin sayısı öteki süzgeçlere ve aramaya uyanlardan (`useRecordsView` ile aynı).
   const preview = useMemo(() => {
     const narrowed = applyFilters(view.periodRecords, { ...draft, status: null, query })
     const counts = new Map(statusOptions(narrowed).map((o) => [o.id, o.count]))

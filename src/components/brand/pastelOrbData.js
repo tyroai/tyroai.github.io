@@ -1,4 +1,3 @@
-// Pastel ses küresinin saf yardımcıları ve sabit verisi (bileşen dosyası küçük kalsın).
 
 export function clampLevel(value) {
   if (typeof value !== "number" || Number.isNaN(value)) return 0
@@ -10,7 +9,6 @@ export function parsePercent(v) {
   return Number.isFinite(n) ? n : 0
 }
 
-// 5-bar waveform amplitude template (relative heights, center peak)
 export const WAVE_BARS = [0.35, 0.7, 1, 0.7, 0.35]
 
 export const PARTICLES = [

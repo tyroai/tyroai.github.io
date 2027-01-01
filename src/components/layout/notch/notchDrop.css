@@ -1,6 +1,3 @@
-/* Panodan çentiğe sürükleme: çentik bırakma yeri olduğunu parlayarak söyler (yalnız sürüklerken;
-   düzenleme çubuğuyla iner). Parıltı paletin çentik tonundan, sabit — sürekli animasyon yok. */
-/* Dolu çentik de bırakma yeri: bırakılan yuvanın yerine geçer. */
 [data-notch-drop="ok"],
 [data-notch-drop="full"] {
   filter: drop-shadow(

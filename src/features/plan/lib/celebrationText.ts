@@ -12,18 +12,11 @@ interface CelebrationRow {
 }
 
 export interface CelebrationText {
-  /** Satır başlığı: kişinin adı ya da kendi günün ("Doğum günün"). */
   title: string
-  /** Ayrıntı: "Doğum günü", "İş yıl dönümü · 5. yıl", kendi gününde yıl ya da "Senin günün". */
   what: string
-  /** Tam cümle: ipucu ve ekran okuyucu ("Ayşe Yılmaz · İş yıl dönümü · 5. yıl"). */
   full: string
 }
 
-/**
- * Kutlamanın ne olduğu: doğum günü mü iş yıl dönümü mü, kaçıncı yıl, kimin. Takvim'in kayıt
- * biçiminden (`person.source`) okunur; kaynak yoksa satırın başlığı olduğu gibi kalır.
- */
 export function celebrationText(row: CelebrationRow, t: T): CelebrationText {
   const src = row.person?.source
   const occasion = src?.occasion

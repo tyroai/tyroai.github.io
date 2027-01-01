@@ -3,23 +3,16 @@ import type { Dimension, Where } from "./filters"
 import type { Range } from "./period"
 import { OLD_DAYS, change, rank, type Metric } from "./stats"
 
-/**
- * Sayfada basılan şey: bir kalem, bir ölçü ya da adı verilmiş bir küme. `where` basılan sayının öteki
- * koşulları, `range` dönemden başka bir aralıksa o, `by` aralık açılışa değil kapanışa bakıyorsa: açılan
- * ayrıntı basılan sayının ta kendisidir.
- */
 export type Pick = { where?: Where; range?: Range; by?: "done" } & (
   | { kind: Dimension; id: number }
   | { kind: "metric"; id: Metric }
   | { kind: "set"; id: string; label: string }
-  /** En'ler kutusunun tam listesi (`boxes.ts` anahtarı). */
   | { kind: "list"; id: string; label: string }
 )
 export const whereOf = (pick: Pick): Where =>
   pick.kind === "metric" || pick.kind === "set" || pick.kind === "list"
     ? (pick.where ?? {})
     : { ...pick.where, [pick.kind]: pick.id }
-/** Şu an açık olanlar dönemden bağımsızdır. */
 export const isWaiting = (pick: Pick) => pick.where?.status === "open"
 
 export type FigureKey = Exclude<Metric, "demand">
@@ -30,7 +23,6 @@ export interface Figure {
   tone: "good" | "watch" | "calm"
 }
 
-// Söylemeye değer değişim: altı dalgalanma sayılır ve renk almaz. Memnuniyet dışında az olan iyi.
 const FIGURES: { key: FigureKey; relative?: number; points?: number; more?: boolean }[] = [
   { key: "speed", relative: 0.2 },
   { key: "slow", points: 0.015 },
@@ -40,7 +32,6 @@ const FIGURES: { key: FigureKey; relative?: number; points?: number; more?: bool
   { key: "happy", points: 0.01, more: true },
 ]
 
-/** Altı sabit ölçü, sırası değişmez: yönetici her açışta aynı yerde aynı soruyu bulur. */
 export function figuresOf(
   now: Record<FigureKey, number | null>,
   before: Record<FigureKey, number | null> | null,
@@ -65,7 +56,6 @@ export interface Progress {
   before: number
 }
 
-/** Müdürlerin izlediği başlıklar: eğitim alan ekip ve beş ERP hata türü, önce → şimdi. */
 export function progressOf(doc: ReportDoc, rows: number[], previous: number[] | null): Progress[] {
   if (!previous) return []
   const crew = new Set(doc.crew)
@@ -82,13 +72,11 @@ export function progressOf(doc: ReportDoc, rows: number[], previous: number[] | 
 
 export interface Backlog {
   open: number
-  /** Yaşa göre: bir haftaya kadar · bir aya kadar · daha eski. */
   ages: [number, number, number]
   old: number
   teams: { id: number; open: number; old: number }[]
 }
 
-/** Şu an açık duran iş; seçili dönemden bağımsız. */
 export function backlogOf(doc: ReportDoc, rows: number[]): Backlog {
   const { cols, today } = doc
   const open = rows.filter((i) => cols.flags[i] & FLAG.open)

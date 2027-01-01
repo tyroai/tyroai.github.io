@@ -2,10 +2,8 @@ import { useMemo } from "react"
 import { cn } from "@/lib/utils"
 import { useRmText } from "../data/useRmText"
 
-// 1 Ocak 2024 Pazartesi: hafta içi kısa adları dilin kendi takviminden.
 const MONDAY = Date.UTC(2024, 0, 1)
 
-/** Hafta içi gün seçimi (Pzt–Cum); değer gün dizisi, 0 = Pazartesi. */
 export function DayChips({ value, onChange, label, invalid = false }) {
   const { locale } = useRmText()
   const names = useMemo(() => {

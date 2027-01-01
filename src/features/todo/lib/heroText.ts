@@ -1,4 +1,3 @@
-// Karşılamanın iki satırı (başlık + alt satır): kart ve telefon şeridi aynı cümleyi söyler.
 
 type Translate = (key: string, vars?: Record<string, unknown>) => string
 
@@ -11,7 +10,6 @@ interface HeroSummary {
 
 const PLURAL = new Set(["zero", "one", "two", "few", "many", "other"])
 
-/** Hazır panonun cümlesi; pano hazır değilse çağırmayın (durum metni çağıranda). */
 export function heroLines(
   t: Translate,
   plural: Intl.PluralRules,

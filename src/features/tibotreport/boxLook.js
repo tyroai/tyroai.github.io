@@ -15,7 +15,6 @@ import Ticket01Icon from "@hugeicons/core-free-icons/Ticket01Icon"
 import TrendingUpIcon from "@hugeicons/core-free-icons/TrendingUpIcon"
 import UserCheck01Icon from "@hugeicons/core-free-icons/UserCheck01Icon"
 
-/** `lib/boxes.ts` › BOXES anahtarları. Aynı soru her grupta aynı simge. */
 export const BOX_ICONS = {
   took: UserCheck01Icon,
   closed: CheckmarkSquare02Icon,

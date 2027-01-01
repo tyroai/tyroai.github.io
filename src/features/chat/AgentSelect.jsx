@@ -18,24 +18,19 @@ import { useConfig } from "@/hooks/useConfig"
 import { useAppLock } from "@/hooks/useAuthorizations"
 import { AGENT_BRAND, agentDisplayName } from "@/lib/agentName"
 
-// Kapalı pil asistanın TAM adını yazar ("tyroOffice"); açık menüde marka grubun
-// başlığına çıkar ve satırlar onsuz okunur ("Office").
 const BRAND_EYEBROW = "font-semibold tracking-[0.14em] text-muted-foreground"
 
 export function AgentSelect({ value, onChange }) {
   const { t } = useLocale()
   const { agents, getAgent } = useConfig()
-  // Asistan kilidi BURADA gerçek: asistanların dış adresi yok, tek kapı bu
-  // ekran. Kartta kilitleyip burada bırakmak kilidi tek tıkla açardı.
   const lock = useAppLock()
   const current = getAgent(value)
   const shown = current ?? agents?.[0]
 
   return (
     <DropdownMenu>
-      {/* Nested Tooltip + DropdownMenu — both wrap the same Button via
-          asChild. Radix's focus management hides the tooltip the moment
-          the menu opens, so they don't double-render. */}
+      {
+}
       <Tooltip>
         <TooltipTrigger asChild>
           <DropdownMenuTrigger asChild>
@@ -43,12 +38,10 @@ export function AgentSelect({ value, onChange }) {
               variant="ghost"
               size="sm"
               data-tour="chat-agent"
-              // ChatGPT'nin model seçicisi gibi (mikrofonun solunda): çerçevesiz, yalnız ad ve ok;
-              // asistanın simgesi menüde. Uzun ad kısalır, tam adı menüde ve ipucunda.
               className="h-9 min-w-0 gap-1 rounded-full px-2.5 text-[0.8125rem] font-medium text-muted-foreground shadow-none hover:bg-muted hover:text-foreground data-[state=open]:bg-muted data-[state=open]:text-foreground @max-3xl/chat:h-8"
             >
-              {/* Seçili asistan hep görünür (ürün sahibi: "sadece ok olmasın"): simgesi ve adı; seçim
-                  henüz çözülmediyse ilk asistan, o da yoksa marka. */}
+              {
+}
               {shown?.iconName || shown?.logo ? (
                 <span className="grid size-4 shrink-0 place-items-center overflow-hidden rounded-sm text-brand-deep">
                   <IconOrLogo iconName={shown.iconName} logo={shown.logo} className="size-4" />

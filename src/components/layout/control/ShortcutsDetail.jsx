@@ -8,7 +8,6 @@ import { LINK_MAX, LINK_NAME_MAX, safeLinkUrl } from "./controlModel"
 import { SHORTCUT_SLOTS, useShortcutItems } from "./shortcuts"
 import { setControlLinks, useControlLinks } from "./controlStore"
 
-// Şemasız yazılan adrese https eklenir ("erp.www.tyrotech.example" → "https://erp.www.tyrotech.example").
 const withScheme = (v) => (/^[a-z][a-z0-9+.-]*:/i.test(v.trim()) ? v.trim() : `https://${v.trim()}`)
 const hostOf = (url) => {
   try {
@@ -18,11 +17,6 @@ const hostOf = (url) => {
   }
 }
 
-/**
- * Kısayolların ayrıntısı: şeride sığmayanlar (varsa, dokununca çalışır) ve kişinin kendi
- * bağlantıları (en çok dört; ERP, Ticket portalı …) — listede kaldır, altta ad + adresle ekle.
- * Yalnız https; adres doğrulanır, hata alanın altında. Bu tarayıcıda saklanır (`tyro-control-v1`).
- */
 export function ShortcutsDetail() {
   const { t } = useLocale()
   const links = useControlLinks()

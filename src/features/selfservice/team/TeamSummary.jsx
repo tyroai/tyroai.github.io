@@ -10,11 +10,9 @@ function Stat({ label, short, value, caption, loading, phone, at }) {
     <li
       className={cn(
         "flex min-w-0 items-center gap-3",
-        // Telefonda kutusuz: bölücülü tek satır (bölücü ikinci ve üçüncünün başında).
         phone
           ? cn("px-3", at ? "border-s border-border/70" : "ps-0", at === 2 && "pe-0")
           : cn(
-              // Sade stat (Bilgilerim'in özetiyle aynı): ikon kutusu yok, ince dikey ayraç.
               "relative px-3 py-3.5 @[44rem]/ss:px-6 @[44rem]/ss:py-5",
               at > 0 &&
                 "before:absolute before:inset-y-4 before:start-0 before:w-px before:bg-border @[44rem]/ss:before:inset-y-5",
@@ -30,7 +28,7 @@ function Stat({ label, short, value, caption, loading, phone, at }) {
               : "text-[0.6875rem] font-semibold uppercase tracking-[0.08em]",
           )}
         >
-          {/* Telefonda kısa ad: üç kutu tek satırda. */}
+          { }
           {phone ? (
             (short ?? label)
           ) : (
@@ -67,24 +65,17 @@ function Stat({ label, short, value, caption, loading, phone, at }) {
   )
 }
 
-/**
- * Ekip özeti (tek kart, üç kutu): bugün izinde (adlarıyla), bu hafta izinde (haftanın
- * aralığı), ekip boyu (ortalama kalan yıllık izin). İzin bilgisi yoksa (yetki, hata) ilk iki
- * kutu "—"; yüklenirken yer tutar. `status`: `{ leaves, balance }` bölüm durumları.
- */
 export function TeamSummary({ summary, rows, status, className }) {
   const { t, locale } = useLocale()
   const phone = usePhone()
   const loading = status.leaves === "loading"
   const known = status.leaves === "ready"
   const people = (n) => (known ? peopleText(n, t, locale) : "—")
-  // Aynı ilk adlı iki kişi ("Elif, Elif") soyad önekiyle ayrışır.
   const short = shortNames(rows.map((r) => r.person))
   const nameOf = new Map(
     rows.map((r) => [r.key, short.get(String(r.person.address).toLowerCase())]),
   )
   const away = summary.todayKeys.map((k) => nameOf.get(k)).filter(Boolean)
-  // ERP'de eşleşmeyen üye varken "herkes işte" denmez: onun izni bilinmiyor.
   const allKnown = rows.every((r) => r.matched)
   const avg = summary.avgRemain
   return (

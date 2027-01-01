@@ -9,10 +9,6 @@ import HorizonDetail from "./HorizonDetail"
 import { MilestoneMeta } from "./MilestoneMeta"
 import { toneOf } from "./horizonFormat"
 
-/**
- * Dar kartın "+n" penceresi: bütün hedefler zaman sırasıyla; birine basınca aynı pencerede
- * ayrıntısı (Geri ile listeye). Altta yeni hedef.
- */
 export default function HorizonAll({ view, today, horizon, canOpenTodo }) {
   const { t } = useLocale()
   const [selected, setSelected] = useState(null)

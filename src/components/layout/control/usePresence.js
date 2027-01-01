@@ -16,7 +16,6 @@ import { presenceMinutes, presenceSource } from "./presenceModel"
 const EMPTY = { status: "loading", availability: null, activity: null, source: null }
 const SETTLE_MS = 5000
 
-// Kaynak okunduğu anda kurulur (render saf kalsın): TYRO'nun izi ve Odak bağı o anki haliyle.
 function ready(availability, activity) {
   const applied = focusLinks().applied
   const source = presenceSource({
@@ -39,11 +38,6 @@ const stateOf = (res) =>
         source: null,
       }
 
-/**
- * Teams durumunun kancası: kurulunca bir kez okur (yoklama yok: panel açıkken yeterli). İzin yoksa
- * `consent`; `connect` izni kişinin dokunuşuyla ister. Seçilen durum hemen gösterilir (Graph'ın
- * okuması birkaç saniye geriden gelir). `source`: durumu şu an kim koyuyor (`presenceSource`).
- */
 export function usePresence() {
   const { instance, accounts } = useMsal()
   const account = accounts[0]
@@ -80,8 +74,6 @@ export function usePresence() {
     return res
   }
 
-  // Teams'e bırakınca Graph'ın okuması birkaç saniye eski tercihi döndürür: kaynak hemen "Teams"
-  // gösterilir, gerçek durum bir kez biraz sonra okunur (yoklama değil).
   const settle = useRef(0)
   useEffect(() => () => clearTimeout(settle.current), [])
 

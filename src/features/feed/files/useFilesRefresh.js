@@ -4,9 +4,7 @@ import { STATUS } from "@/lib/graph"
 import { showResultToast } from "@/lib/refreshToast"
 import { NO_KEYS, rowKey } from "./filesShared"
 
-/** Yenile düğmesi: yeniden sor, yeni/değişen satırları kısa süre ışıklandır, sonucu söyle. */
 export function useFilesRefresh({ active, nonce, setNonce, t }) {
-  // Yenilemenin iki sonucu tek durumda: dönüyor mu · hangi satırlar yeni/değişti (kısa marka ışığı).
   const [rf, setRf] = useState({ refreshing: false, fresh: NO_KEYS })
   const beforeRef = useRef(null)
   function onRefresh() {

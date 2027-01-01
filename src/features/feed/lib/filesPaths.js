@@ -1,6 +1,4 @@
-// Dosyalarım'ın adres yardımcıları — saf, Graph'a gitmez (birim testli).
 
-/** `https://x-my.sharepoint.com/personal/a/Documents` → `https://x.sharepoint.com` */
 export function spRootFrom(myRoot) {
   try {
     const u = new URL(myRoot)

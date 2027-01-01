@@ -1,6 +1,3 @@
-// Baş harfler: yazı birimi (grapheme) ile alınır, `s[0]` ile değil: emoji ile başlayan ad ("🦊 Fox")
-// yarım vekil çifti ("�") vermesin. Emoji ya da işaretle başlayan sözcükler harf sayılmaz, ama
-// hiç harfli sözcük yoksa ilk yazı birimi kalır.
 let segmenter
 function firstGrapheme(word) {
   if (typeof Intl === "undefined" || !Intl.Segmenter) return Array.from(word)[0] ?? ""
@@ -9,10 +6,6 @@ function firstGrapheme(word) {
   return ""
 }
 
-/**
- * Adın en çok iki baş harfi. `locale` verilirse büyük harf o dilin kuralıyla ("tr": i → İ);
- * verilmezse dilden bağımsız (yabancı adlarda "Ian" → "İ" olmasın).
- */
 export function initialsOf(name, locale) {
   const words = String(name ?? "")
     .trim()

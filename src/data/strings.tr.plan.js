@@ -1,6 +1,3 @@
-// Planlama sayfasının metinleri (Türkçe) — yalnız o sayfayla iner (`lib/i18n/plan`); EN/RU/AR her
-// zamanki sözlüklerde. Süre metinleri (`plan.load.*`, `plan.item.minutes`) toplantı penceresi de
-// kullandığı için çekirdekte.
 export const strings = {
   "plan.eyebrow": "Haftan · Outlook ve To Do",
   "plan.title": "Planlama",

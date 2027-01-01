@@ -3,10 +3,6 @@ import RefreshIcon from "@hugeicons/core-free-icons/RefreshIcon"
 import { useLocale } from "@/hooks/useLocale"
 import { STATUS } from "@/lib/graph"
 
-/**
- * Takvim okunamadığında (izin değil, hata) elle "Tekrar dene". Takvim zaten
- * kendiliğinden yeniden deniyor (`useCalendarEvents`); bu, beklemek istemeyene.
- */
 export function CalendarRetry({ cal, className = "mt-2" }) {
   const { t } = useLocale()
   if (cal.status !== STATUS.error) return null

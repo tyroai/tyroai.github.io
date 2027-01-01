@@ -1,23 +1,14 @@
 import { describeFormat, formatValue } from "@/features/feed/lib/xlsxFormat"
 import { child, children, decodeEntities, descendants, parseXml } from "@/features/feed/lib/xmlTree"
 
-/**
- * Excel ekinin HIZLI ÖNİZLEMESİ (saf; `features/feed/lib/zipRead` ile açılmış dosyadan): görünür sayfaların ilk
- * satırları, hücreler Excel'deki gibi biçimli (`features/feed/lib/xlsxFormat`: ayraçlı sayı, yüzde, tarih).
- * Formüllerin SON hesaplanmış değeri gösterilir; biçim, renk, birleşik hücre, grafik ve resim
- * atlanır. Büyük sayfa için satırlar düzenli ifadeyle tek tek taranır, ilk `rows` satırdan sonra
- * durulur (ağaç kurulmaz): 25 MB'lık bir sayfa açılırken tarayıcıyı kilitlemez.
- */
 export const SHEET_LIMITS = { rows: 200, cols: 40, sheets: 12, strings: 300000 }
 
-/** "AB12" → sütun sırası (0'dan; A = 0). */
 export function columnIndex(ref) {
   let n = 0
   for (const ch of /^[A-Z]+/i.exec(ref)?.[0].toUpperCase() ?? "") n = n * 26 + ch.charCodeAt(0) - 64
   return n - 1
 }
 
-/** `<t>` parçalarının birleşimi (ses bilgisi `rPh` atlanır). */
 function runsText(xml) {
   let out = ""
   for (const m of xml.replace(/<rPh\b[\s\S]*?<\/rPh>/g, "").matchAll(/<t\b[^>]*>([\s\S]*?)<\/t>/g))
@@ -25,7 +16,6 @@ function runsText(xml) {
   return out
 }
 
-/** `sharedStrings.xml` → metinler dizisi (en çok `SHEET_LIMITS.strings`). */
 export function sharedStrings(xml) {
   const out = []
   if (!xml) return out
@@ -36,7 +26,6 @@ export function sharedStrings(xml) {
   return out
 }
 
-/** `styles.xml` → hücre stili sırasıyla biçim açıklamaları (`describeFormat`). */
 export function styleFormats(stylesXml) {
   if (!stylesXml) return []
   const root = parseXml(stylesXml)
@@ -52,10 +41,6 @@ export function styleFormats(stylesXml) {
     : []
 }
 
-/**
- * Bir sayfanın XML'i → `{ rows: [{ r, cells }], cols, cut }`; `cells[i]`: `{ v, n }` (`n`: sayı —
- * sağa yaslanır) ya da boş. Boş satırlar atlanır; satır numarası `r` korunur.
- */
 export function sheetRows(xml, { strings, formats, date1904, locale }) {
   const rows = []
   let cols = 0
@@ -102,10 +87,6 @@ export function sheetRows(xml, { strings, formats, date1904, locale }) {
 
 const sheetPath = (target) => (target.startsWith("/") ? target.slice(1) : `xl/${target}`)
 
-/**
- * Açılmış xlsx (`openZip` çıktısı) → `{ sheets: [{ name, rows, cols, cut }], hiddenCount }`:
- * görünür sayfalar, en çok `SHEET_LIMITS.sheets`.
- */
 export async function readWorkbook(zip, locale = "tr") {
   const workbook = parseXml((await zip.text("xl/workbook.xml")) ?? "")
   const rels = new Map(

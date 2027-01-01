@@ -3,10 +3,6 @@ import { withHalf } from "@/lib/leaveDays"
 import { leaveWorkdays } from "@/lib/requestForm"
 import { number } from "../../kinds"
 
-/**
- * Masaüstü alt şeridin solu (izin): "3,5 iş günü · 11 → 7,5" (yıllık izinde bakiye önce → sonra);
- * tarih yokken "Tarihleri seç". Ayrıntısı etki kartında.
- */
 export function LeaveLead({ values, balance }) {
   const { t, locale } = useLocale()
   const days = withHalf(leaveWorkdays(values.start, values.end), values.half)

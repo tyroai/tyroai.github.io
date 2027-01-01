@@ -1,6 +1,3 @@
-/* OneNote okuyucusu (sağdan bölme, telefonda tam ekran) — Apple Notlar/Mail gibi tek yüzey:
-   başlık bölümü, ince çizgi, altında temaya uyan okuma yüzeyi (çerçeve saydam). Sağdaki
-   araçlar araç çubuğu standardında tek boy (`control`). Ortak: OneNote kartı ve Keşfet › Bul. */
 
 @media (min-width: 640px) {
   .on-reader[data-side="right"] {
@@ -51,7 +48,6 @@
   align-items: center;
   gap: var(--spacing-controls);
 }
-/* "OneNote'ta aç": masaüstünde başlığın yanında, telefonda altta tam genişlik. */
 .on-reader-foot {
   display: none;
   flex-shrink: 0;
@@ -74,8 +70,6 @@
   overflow: hidden;
   border-top: 1px solid color-mix(in oklab, var(--border) 70%, transparent);
 }
-/* Saydam çerçeve: zemin bölmeninki. `color-scheme` çerçevenin içindekiyle AYNI olmalı
-   (`lib/onenote/onenoteFrame`), yoksa tarayıcı çerçeveye opak zemin boyar. */
 .on-reader-frame {
   display: block;
   width: 100%;
@@ -135,7 +129,6 @@
   }
 }
 
-/* Metin düğmesi (okuyucunun "Yeniden dene"si; kart da kullanır). */
 .on-text-btn {
   min-height: 1.75rem;
   padding: 0.25rem 0.625rem;

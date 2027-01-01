@@ -1,5 +1,3 @@
-// Sayfa başlıklarının göstergeleri (InsightChips öğeleri). Sayfanın cevabı: önce rakam, ton durum
-// rengi; açıklama "bu sayı neyi sayar?" sorusunu cevaplar, ekranı anlatmaz.
 import Alert02Icon from "@hugeicons/core-free-icons/Alert02Icon"
 import Building03Icon from "@hugeicons/core-free-icons/Building03Icon"
 import Calendar03Icon from "@hugeicons/core-free-icons/Calendar03Icon"
@@ -16,7 +14,6 @@ import { day, monthLabel, num, pct } from "@/features/rm/lib/format"
 
 const loadTone = (x) => (x > 1 ? "danger" : x > 0.9 ? "warn" : "neutral")
 
-/** En yoğun ekip-ay (>%100) ya da genel doluluk. */
 function peakOrUtil(peak, util, rt, locale, { utilKey, peakTip, utilTip, onPeak, onUtil }) {
   if (peak && peak.x > 1) {
     return {
@@ -107,7 +104,6 @@ export function matrixInsights({ from, to, over, byPerson }, rt, locale, showPeo
   ]
 }
 
-/** Kapasite göstergeleri seçili ölçüye göre: proje doluluğu ya da mesaiye göre toplam iş yükü. */
 export function capacityInsights(cap, rt, locale, dayHours, measure = "project") {
   const load = measure === "load"
   return [

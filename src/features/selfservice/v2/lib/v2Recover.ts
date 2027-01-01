@@ -2,23 +2,15 @@ import { ErpWriteError } from "@/features/selfservice/lib/erpWrite"
 import { readV2Drafts, type V2Drafts } from "@/features/selfservice/v2/lib/v2Api"
 import { onSessionClear } from "@/lib/sessionCache"
 
-/**
- * Belirsiz sonuçlu yazım: ERP yavaşken istek zaman aşımına düşer ama kayıt arkada geç de olsa
- * yazılabilir. Aynı formu yeniden göndermek o zaman kaydı çoklar. Burada belirsiz hatada önce
- * taslaklar yeniden okunur: kayıt oluşmuşsa o kullanılır, oluşmamışsa "ERP yavaş" hatası döner ve
- * aynı yazım bir sonraki denemede önce yine listeye bakar (`pending`).
- */
 
 type Err = { kind?: string; code?: string | null } | null | undefined
 
-/** İsteğin ERP'ye ulaşıp ulaşmadığı bilinmiyor: tarayıcı bekleyip kesti ya da ERP zaman aşımı. */
 export function unsure(err: unknown): boolean {
   const e = err as Err
   if (e?.kind === "network" || e?.kind === "unavailable") return true
   return /\btimeout\b/.test(e?.code ?? "")
 }
 
-/** "ERP yavaş" hatası: formda `selfService.erp.error.slow`, listede `v2.error.timeout` (kodda timeout). */
 export function slowError(err: unknown): ErpWriteError {
   const e = err as Err & { message?: string }
   const out = new ErpWriteError("slow", e?.message || "timeout")
@@ -28,8 +20,6 @@ export function slowError(err: unknown): ErpWriteError {
   return out
 }
 
-// Son okunan taslak listesinin kimlikleri (`useV2Drafts` her okumada günceller) + bu oturumda
-// yazılanlar: eşleşme yalnız bunların DIŞINDA aranır, önceden var olan benzer kayıt karışmaz.
 const seen = new Set<string>()
 export function rememberDrafts(d: V2Drafts | null | undefined) {
   if (!d) return
@@ -41,18 +31,14 @@ export function rememberDrafts(d: V2Drafts | null | undefined) {
   }
 }
 
-// Belirsiz kalan ya da onaya gönderimi düşen yazım: parmak izi → o anki bilinen kimlikler.
-// Aynı yazım yeniden gelince önce listeye bakılır; 15 dk sonra unutulur.
 type Pending = { known: Set<string>; at: number }
 const pending = new Map<string, Pending>()
 const TTL = 15 * 60_000
-/** Yazım (onaya gönderim dahil) tamamlandı: parmak izi unutulur. */
 export const settled = (fp: string) => pending.delete(fp)
 export const clearPending = () => {
   pending.clear()
   seen.clear()
 }
-// Parmak izleri kişinin tarih ve tutarlarını taşır: çıkışta silinir.
 onSessionClear(clearPending, "v2Recover")
 
 const day = (v: unknown) => String(v ?? "").slice(0, 10)
@@ -65,7 +51,6 @@ const same = (a: unknown, b: unknown) =>
     .toLocaleLowerCase("tr")
 const num = (a: unknown, b: unknown) => Number(a) === Number(b)
 
-/** Taslaklarda yeni (bilinmeyen) kaydı bulur; dönüş kaydın anahtarı (`seen` biçimi) ve değeri. */
 export type Finder = (d: V2Drafts, known: Set<string>) => { key: string; value: unknown } | null
 
 export const find = {
@@ -112,7 +97,6 @@ export const find = {
     },
 }
 
-// Geç yazımı yakalamak için iki bakış: hemen sonra ve biraz bekleyip.
 export const VERIFY_DELAYS = [1500, 5000]
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))
 const read = () => readV2Drafts().catch(() => null)
@@ -127,11 +111,6 @@ async function look<T>(test: (d: V2Drafts) => T | null): Promise<T | null> {
   return null
 }
 
-/**
- * Yeni kayıt açan yazım; dönüş kaydın kimliği (`create`ın döndürdüğü ya da listede bulunan).
- * Belirsiz hatada kayıt taslaklarda aranır; bulunamazsa `slowError`. `hold`: ardından onaya gönderim
- * var — parmak izi `settled`e kadar tutulur, gönderim düşerse yeniden denemede taslak yeniden açılmaz.
- */
 export async function guardedCreate(
   fp: string,
   prefix: string,
@@ -169,10 +148,6 @@ export async function guardedCreate(
   }
 }
 
-/**
- * Kaydı listeden çıkaran iş (sil, onaya gönder, kalem sil). Belirsiz hatada liste okunur: kayıt
- * artık yoksa iş olmuş sayılır; hâlâ varsa `slowError` (yeniden denemek güvenli).
- */
 export async function settleGone(job: () => Promise<unknown>, gone: (d: V2Drafts) => boolean) {
   try {
     await job()
@@ -191,7 +166,6 @@ export const gone = {
     !d.expenses.find((x) => x.number === number)?.lines.some((x) => x.id === id),
 }
 
-/** Belirsiz hatada güncelleme yeniden denenmez (ERP zaten yavaş); hata "ERP yavaş"a çevrilir. */
 export async function settleUpdate<T>(job: () => Promise<T>): Promise<T> {
   try {
     return await job()
@@ -200,7 +174,6 @@ export async function settleUpdate<T>(job: () => Promise<T>): Promise<T> {
   }
 }
 
-/** Düzenlenen masrafın ERP'deki güncel kalem kimlikleri (önceki kaydetme yarıda kaldıysa). */
 export async function freshLines(number: string): Promise<number[] | null> {
   const d = await read()
   const e = d?.expenses.find((x) => x.number === number)

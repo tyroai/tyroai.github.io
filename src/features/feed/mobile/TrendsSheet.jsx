@@ -4,15 +4,8 @@ import { afterBackSettles } from "@/hooks/useBackToClose"
 import { useLocale } from "@/hooks/useLocale"
 import { FeedTrends } from "../rail/FeedTrends"
 
-// Rayın Özelleştir tercihleri burada uygulanmaz: telefonda o tercihler yok (`CustomizeList rail={false}`).
 const NONE = new Set()
 
-/**
- * Sağ rayın olmadığı kapta (< 64rem) Trendler: telefonda alttan açılan pencere, sosyal kipte
- * (geniş tablet) ortada pencere. İçerik rayın aynısı — gönderenler, sabitlenenler, kanallar.
- * Bir satıra basınca pencere kapanır, sonra akış filtrelenir ya da posta açılır: kapanış Geri
- * adımını geri alırken adresi değiştiren seçim onu beklemezse yeni adres silinirdi.
- */
 export function TrendsSheet({ open, onOpenChange, social, trends }) {
   const { t } = useLocale()
   const then =

@@ -2,7 +2,6 @@ import { InfoTip } from "@/components/common/InfoTip"
 import { RecordHero, RecordMeter } from "@/components/record-window/RecordHero"
 import { useLocale } from "@/hooks/useLocale"
 
-/** Kilometre taşının işareti: ✓ geçildi · ◐ şimdi · ✕ durdu · ○ henüz değil (tonu CSS'ten). */
 function StepMark({ state }) {
   return (
     <svg viewBox="0 0 16 16" className="rw-mark" data-state={state} aria-hidden="true">
@@ -43,15 +42,6 @@ function StepMark({ state }) {
   )
 }
 
-/**
- * İlerleme kartı (ortak `RecordHero` üstüne): solda başlık ve gri açıklama, sağda kaydın büyük
- * değeri (gün · tutar · toplam); altında parçalı çubuk (`RecordMeter`) ve kilometre taşları satır
- * satır (işaret · ad · sağda tarih ya da "Şimdi"). `model` (`progressModel`) yoksa yalnız başlık ve değer.
- * `labelOf(step)`, `metaOf(step)`: türün dilinde adım adı ve sağ sütun. `value` dizi olabilir (para
- * birimleri); `stacked`: değer başlığın altında (dar sütun, masraf). Kaydın durumu başlıkta değil
- * şimdiki adımda: `liveTitle` ERP'nin kendi etiketi (üstüne gelince), `liveNote` yanında ⓘ; `waiting` adımın altında
- * (`WaitingOn`: onay kimde).
- */
 export function ProgressCard({
   title,
   sub,

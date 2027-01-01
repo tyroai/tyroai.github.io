@@ -1,5 +1,3 @@
-/* Çentiğin Kadran kabuğu (`NotchKadranSkin`): Kadran kartlarının beyaz camı. Ray düğmelerinin
-   tokenları açık camınkiler gibi (mürekkep yazı, hafif zemin), sıcak renkler paletten. */
 .notch-skin[data-design="kadran"] {
   --notch-bg: transparent;
   --notch-ink: var(--foreground);
@@ -23,7 +21,6 @@
   --notch-on-hot: rgb(12 20 34);
 }
 
-/* Cam: dikey açık geçiş (kartların dolgusu), yumuşak gölge; kenarda ışık çizgisi. */
 .kdn-fill-1 {
   stop-color: rgb(255 255 255);
 }
@@ -62,7 +59,6 @@
   opacity: 0;
   transition: opacity 220ms cubic-bezier(0.23, 1, 0.32, 1);
 }
-/* Üstüne gelince: camın içinde ışık, kenarda paletin parlaması, gölge derinleşir. */
 .notch-skin[data-hov] .kdn-spot,
 .notch-skin[data-hov] .kdn-glow {
   opacity: 1;

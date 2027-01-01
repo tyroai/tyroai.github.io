@@ -5,10 +5,6 @@ const OPTS_DAY = { weekday: "short", day: "numeric", month: "short" }
 const OPTS_DATE = { day: "numeric", month: "short" }
 const OPTS_TIME = { hour: "2-digit", minute: "2-digit" }
 
-/**
- * "10 Kas Sal · 20:00" — kişinin saatiyle; saatsiz yayında yalnız gün (kaynağın tarihi).
- * `weekday: false`: dar kart (saat kesilmesin).
- */
 export function whenText(release, timed, locale, weekday = true) {
   const opts = weekday ? OPTS_DAY : OPTS_DATE
   if (!timed)
@@ -17,10 +13,6 @@ export function whenText(release, timed, locale, weekday = true) {
   return `${day} · ${getDateTimeFormat(locale, OPTS_TIME).format(release.at)}`
 }
 
-/**
- * Kalan süre hapı: yayımlandıysa "Yayımlandı", bugünse saat (saatsizse "Bugün"), yarın "Yarın",
- * sonra "5g". `sr`: ekran okuyucunun cümlesi.
- */
 export function releaseChip(item, now, t, locale) {
   const { release, report, released } = item
   const timed = Boolean(report.time)

@@ -6,7 +6,6 @@
 @import "@fontsource-variable/inter";
 @import "@fontsource-variable/jetbrains-mono";
 
-/* Bölümler ayrı dosyalarda; @import sırası CSS kural sırasıdır — değiştirme. */
 @import "./styles/theme.css";
 @import "./styles/tokens.css";
 @import "./styles/palettes.css";

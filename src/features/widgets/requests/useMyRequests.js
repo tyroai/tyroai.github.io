@@ -7,11 +7,6 @@ import { requestItems } from "@/features/widgets/lib/myRequests"
 import { loadDraft } from "@/lib/requestDrafts"
 import { withNames } from "@/lib/selfServiceNames"
 
-/**
- * Taleplerim'in verisi: Self Servis'in TAM okuması (`useSelfService`, önbelleği sayfayla ortak:
- * kart açıkken Self Servis'e geçmek beklemez), oturumda kapatılan uyarılar ve yarım kalan form
- * taslakları. `now`: panonun saati — gün dönünce satırlar (yıl sonu) yeniden hesaplanır.
- */
 export function useMyRequests(now) {
   const { t } = useLocale()
   const ss = useSelfService()

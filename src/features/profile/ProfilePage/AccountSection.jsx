@@ -15,10 +15,8 @@ import { STATUS } from "@/lib/graph"
 import { isMsalConfigured } from "@/lib/msal"
 import { CopyButton, Group, Row, SkeletonRows, StatusChip } from "./rows"
 
-// İş/okul hesabının Microsoft "Hesabım" portalı (parola, güvenlik bilgisi, cihazlar).
 const MS_ACCOUNT_URL = "https://myaccount.microsoft.com"
 
-/** Değer satırı: ad solda (soluk), değer sağda kalın — göz değeri arar; kısalırsa tamamı `title`da. */
 function ValueRow({ label, value, copy = false, href }) {
   if (!value) return null
   const text = (
@@ -46,14 +44,8 @@ function ValueRow({ label, value, copy = false, href }) {
   )
 }
 
-/**
- * Hesap — Graph `/me` kaydı (salt okunur). Graph susarsa satırlar çizilmez: boş bir
- * "Departman —" satırı, bilmediğimizi değil kişinin departmanı olmadığını söylerdi.
- * Yöneticilik üç değerli: "sorulamadı" ayrı yazılır, "hayır" sayılmaz.
- */
 export function AccountSection() {
   const [attempt, setAttempt] = useState(0)
-  // Tekrar denemede önbellek boşaltılıp bölüm yeniden kurulur: kanca baştan sorar.
   function retry() {
     clearMyProfileCache()
     setAttempt((n) => n + 1)
@@ -127,8 +119,8 @@ function AccountBody({ onRetry }) {
       </Group>
 
       <Group label={t("profile.account.groupApp")}>
-        {/* Rol düz değer (durum değil); çip yalnız olağan dışında. "Yönetici" yazmaz: hemen
-            üstteki Yönetici satırı kişinin amiri, ikisi karışırdı. */}
+        {
+}
         <Row label={t("profile.account.role")}>
           {!signedIn ? (
             <StatusChip tone="warning">{t("profile.session.preview")}</StatusChip>
@@ -146,7 +138,7 @@ function AccountBody({ onRetry }) {
             </span>
           )}
         </Row>
-        {/* Parola, MFA ve cihazlar TYRO'da değil, Microsoft'un kendi hesap sayfasında. */}
+        { }
         <a
           href={MS_ACCOUNT_URL}
           target="_blank"
@@ -168,8 +160,8 @@ function AccountBody({ onRetry }) {
         </a>
       </Group>
 
-      {/* Hesap sayfasının sonunda çıkış (Apple Kimliği kalıbı): telefonda kullanıcı menüsü
-          kenar çubuğunun içinde, burası iki dokunuş. Menüdeki gibi nötr, yıkıcı değil. */}
+      {
+}
       <Group>
         <button
           type="button"

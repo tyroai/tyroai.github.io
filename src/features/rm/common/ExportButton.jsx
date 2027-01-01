@@ -6,10 +6,6 @@ import { notify } from "@/lib/notify"
 import { useRmText } from "../data/useRmText"
 import { useRm } from "../shell/RmContext"
 
-/**
- * Direktör paketi (Excel). Yazıcı ve paket kodu yalnız tıklanınca iner. Başlıkta sayfa düzeyi
- * ikincil eylem (`ActionButton`); `variant="ghost"` sunum ekranının zeminsiz hali.
- */
 export function ExportButton({ variant = "outline", compact = false, className }) {
   const { rt, locale } = useRmText()
   const { data, derived, people, today } = useRm()

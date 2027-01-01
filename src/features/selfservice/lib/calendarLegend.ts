@@ -2,12 +2,6 @@ import { dayInfo, ymd } from "@/lib/leaveDays"
 
 export type LegendKind = "holiday" | "eve" | "mine" | "pending" | "team"
 
-/**
- * İzin takviminin lejantında hangi işaretler olsun: yalnız GÖRÜNEN günlerde gerçekten bulunanlar
- * (tatil noktası, arife yarım dairesi, iznin çizgisi, onaydaki talebin kesikli çizgisi, ekip
- * rozeti). Telefonda dört maddelik sabit lejant iki satır tutuyordu; çoğu ayda bir ya da hiç
- * işaret yok. Sıra sabit (lejantın sırası). `days`: görünen aylardaki günler (boş hücre `null`).
- */
 export function legendKinds(
   days: Array<Date | null>,
   own?: Map<string, string> | null,

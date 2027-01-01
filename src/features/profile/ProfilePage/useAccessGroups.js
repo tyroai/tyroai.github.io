@@ -8,11 +8,6 @@ export const ACCESS_GROUPS = [
   { kind: "businessApp", key: "businessApps", labelKey: "settings.catalog.tab.businessApps" },
 ]
 
-/**
- * Katalogdaki her öğenin BU oturumdaki durumu (open · pending · locked · checking): kilit yalnız
- * asistan ve AI ürününde (`appliesTo`); iş uygulaması herkese açık. Erişim bölümü ve telefon
- * kökündeki önizleme aynı okumadan.
- */
 export function useAccessGroups() {
   const config = useConfig()
   const lock = useAppLock()

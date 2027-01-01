@@ -8,7 +8,6 @@ import { useReport } from "../ReportContext"
 import { useSavedViews } from "../useSavedViews"
 import { ViewsPanel } from "./ViewsPanel"
 
-/** Kayıtlı görünümler düğmesi: açık olan kayıtlıysa düğme dolu durur. Telefonda çip ve çekmece. */
 export function ViewsMenu({ query, filters, phone, tight }) {
   const { t } = useReport()
   const { active } = useSavedViews()

@@ -4,17 +4,9 @@ import { useLocale } from "@/hooks/useLocale"
 import { cn } from "@/lib/utils"
 import { groupAttendees } from "./attendeeStatus"
 
-// `ev-face`: dokunmatikte avatarı büyütmeden 44 px'lik basma alanı (eventDetail.css).
 const PERSON_BUTTON =
   "ev-face rounded-full transition hover:brightness-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
 
-/**
- * Kartın katılımcıları — bilgi listesinin geniş satırının değeri (başlığı "15 katılımcı" satırın
- * etiketi): yanıtların özeti (Kabul etti · Belki · Reddetti · Yanıt vermedi — sayılarıyla), ilk
- * altı yüz, "tümünü göster".
- * Tam liste yanıta göre gruplu ve KENDİ İÇİNDE kayar — yüzlerce katılımcılı toplantıda kart
- * yutulmasın, devamı olduğu da görünsün.
- */
 export function EventAttendees({ people, organizerAddress, photoOf, presenceOf, onPerson }) {
   const { t } = useLocale()
   const [showAll, setShowAll] = useState(false)
@@ -39,7 +31,7 @@ export function EventAttendees({ people, organizerAddress, photoOf, presenceOf, 
   return (
     <div className="ev-people">
       <ul className="flex flex-wrap gap-1.5">
-        {/* Özet yalnız yanıtlar; düzenleyen listede kendi grubunda. */}
+        { }
         {groups
           .filter((g) => g.key !== "organizer")
           .map((g) => (
@@ -59,8 +51,6 @@ export function EventAttendees({ people, organizerAddress, photoOf, presenceOf, 
             key={a.address || a.name}
             type="button"
             onClick={() => onPerson({ name: a.name, address: a.address })}
-            // Ad görünmeyen metinden, ne yaptığı ipucunda: aria-label baş harflerle uyuşmuyordu
-            // (WCAG 2.5.3, axe label-content-name-mismatch).
             title={t("person.openCard", { name: a.name })}
             className={PERSON_BUTTON}
           >

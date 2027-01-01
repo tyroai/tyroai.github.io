@@ -12,17 +12,6 @@ import { addDays, dueLabel, endOfWeekKey, keyToDate } from "@/lib/todoInsights"
 import { FIRST_DAY } from "@/lib/weekStart"
 import { cn } from "@/lib/utils"
 
-/**
- * Son tarih seçici — To Do'nun kendi menüsü: Bugün · Yarın · Gelecek hafta ·
- * Tarih seç · Kaldır.
- *
- * ⚠️ **IZGARA AYNI BİLEŞEN** (`CalendarMonthGrid`in seçici kipi — Akışım'ın
- * "İzin iste" şablonu da onu kullanıyor). İkinci bir takvim, aynı ayı iki
- * farklı hafta başıyla çizmek demekti.
- *
- * ⚠️ **"GELECEK HAFTA" = GELECEK HAFTANIN İLK GÜNÜ**, "bugün + 7" DEĞİL — To
- * Do'nun anlamı bu ve hafta başı DİLİN kararı (`FIRST_DAY`).
- */
 const OPTS_WEEKDAY = { weekday: "short" }
 
 function QuickRow({ label, hint, onClick }) {
@@ -38,7 +27,6 @@ function QuickRow({ label, hint, onClick }) {
   )
 }
 
-/** Açılır içeriğin gövdesi — ayrı bileşen: her açılış taze bir ayla başlasın. */
 export function DueBody({ value, onPick, onClear }) {
   const { t, locale } = useLocale()
   const today = localDayKey()
@@ -104,10 +92,6 @@ export function DueBody({ value, onPick, onClear }) {
   )
 }
 
-/**
- * Ekleme satırının hapı + açılır. Ayrıntı paneli yalnız gövdeyi (`DueBody`) kendi değer
- * düğmesiyle açar (`detail/TimingRows.jsx`).
- */
 export function DuePicker({ value, onChange, className }) {
   const { t, locale } = useLocale()
   const [open, setOpen] = useState(false)

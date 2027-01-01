@@ -24,7 +24,6 @@ function useBase() {
   return { now, pageAccess, firstName: (me.name || "").split(" ")[0] }
 }
 
-// `surface: "panel"`: pencere yalnız öğeye basınca çizilir (İETT bu tıklamayla bir kez yeniler).
 const ctxOf = (b, more = {}) => ({
   now: b.now,
   pageAccess: b.pageAccess,
@@ -73,10 +72,6 @@ function TodoBody({ id }) {
   return show(id, { ...b, ctx: ctxOf(b, { board }) })
 }
 
-// Hangi widget hangi veriyi ister: kayıttaki `data` (`renderWidget`in okudukları). Header'da açılan
-// widget yalnız kendi grubunun kancalarını çağırır: To-Do panosu gibi ağır okumalar ancak o widget
-// açılınca. Grubu olmayanlar veriyi kendileri çeker (piyasa, posta, Planner, dosyalar, ekip, radyo)
-// ya da yalnız saati ister (tatil, dünya saati).
 const BODY = {
   weather: WeatherBody,
   brief: BriefBody,
@@ -85,14 +80,8 @@ const BODY = {
   todo: TodoBody,
 }
 
-/**
- * Header'da açılan widget'ın kendisi — panodaki kartın aynısı, açılır pencerenin boyunda
- * (`@container/myspace`: kartlar tek sütunluk panodaki gibi dizilir). Görünüm kartın kabuğunda
- * (`data-widget-look`, panodaki gibi).
- */
 export default function HeaderWidgetBody({ id, look: chosen }) {
   const Body = BODY[REGISTRY[id]?.data] ?? BaseBody
-  // Kartın kendi görünümü yoksa (hava, To-Do özeti) seçim yalnız tepsideki kapsülün.
   const look = looksOf(id).includes(baseLook(chosen)) ? chosen : looksOf(id)[0]
   const [lookProps, cardInk] = useLookProps(
     id,

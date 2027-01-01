@@ -1,10 +1,5 @@
 import { useCallback, useId, useRef } from "react"
 
-/**
- * Üstüne gelinen sütun vurgusu (satır vurgusu tablonun kendi hover'ı): binlerce hücreyi yeniden
- * çizmemek için tek bir <style> kuralı değişir. Vurgu gölgeyle çizilir, hücrenin ısı tonunu ezmez.
- * Döner: { scope, styleRef, onMouseOver, onMouseLeave } — `scope` tablonun `data-mx` niteliği.
- */
 export function useCrosshair() {
   const scope = useId().replace(/[^a-zA-Z0-9]/g, "")
   const styleRef = useRef(null)

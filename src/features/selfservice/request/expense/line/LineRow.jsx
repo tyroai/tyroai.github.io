@@ -11,10 +11,6 @@ import { warningTexts } from "../history/warningText"
 import { NumberBadge } from "../table/NumberBadge"
 import { BADGE_REST, BADGE_SMALL, EDGE } from "./lineUi"
 
-/**
- * Kategorinin 40 px sakin simgesi (geçmiş masrafların kalem kartıyla aynı dil). Fiş görseli
- * burada değil: fişler masrafın başlığında. Kategori seçilmemişse kesik çizgili boş etiket.
- */
 function CategoryMark({ category }) {
   return (
     <span
@@ -35,13 +31,6 @@ function CategoryMark({ category }) {
   )
 }
 
-/**
- * Kapalı kalem (en az 56 px): numara (tamamsa yeşil ✓, `NumberBadge`), kategorinin simgesi,
- * kategori ve altında tarih · açıklama; sağda tutar ve gönderme denemesinden sonra eksikse kırmızı
- * "Eksik"; olası mükerrerde numaranın köşesinde sarı nokta (metni görünmez, düğmenin adında). Basınca (Enter, boşluk) kalem açılır. `first`/`last`: kapalı kümenin ilki ve sonu (köşeler). `memo`: başka bir kalem
- * yazılırken kapalı satırlar yeniden çizilmez — `onOpen` kalemin kimliğiyle hep aynı işi yapar
- * (durum güncellemeleri işlevsel), bu yüzden karşılaştırmaya girmez.
- */
 export const LineRow = memo(LineRowView, (a, b) =>
   ["row", "n", "invalid", "first", "last"].every((k) => a[k] === b[k]),
 )
@@ -52,7 +41,6 @@ function LineRowView({ row, n, invalid, first, last, onOpen }) {
   const sum = parseAmount(v.amount, locale)
   const warns = warningTexts(t, locale, useLineWarning(row), v)
   const done = useMemo(() => !Object.keys(formErrors("expense", v)).length, [v])
-  // Alt satır: tarih ve kalemi tanıtan ilk yazı (açıklama, yoksa firma adı).
   const what = String(v.note ?? "").trim() || String(v.firm ?? "").trim()
   const sub = [day(v.date, locale, false), what].filter(Boolean).join(" · ")
 

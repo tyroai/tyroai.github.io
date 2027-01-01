@@ -9,7 +9,6 @@ import { addQuickTask } from "@/lib/todoQuickAdd"
 import { TileShell } from "./TileShell"
 import { TileTip } from "./TileTip"
 
-/** Hızlı görev kutucuğu: dokununca yazma alanı panelin içinde açılır (`TaskDetail`). */
 export function TaskTile({ onOpen, ...shell }) {
   const { t } = useLocale()
   return (
@@ -28,11 +27,6 @@ export function TaskTile({ onOpen, ...shell }) {
   )
 }
 
-/**
- * Hızlı görev: yaz, Enter — To Do'nun varsayılan listesine bugünün tarihiyle düşer (Anasayfa'nın
- * "Bugünün odağı" ve To-Do'nun Bugün'ü). Bu açılışta eklenenler altta ✓ ile (kişisel: Sunum
- * modunda bulanık). Boşsa ya da yazılamadıysa alanın altında söyler; alan hep odakta kalır.
- */
 export function TaskDetail() {
   const { t } = useLocale()
   const { instance, accounts } = useMsal()

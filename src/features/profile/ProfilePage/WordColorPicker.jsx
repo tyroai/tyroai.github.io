@@ -6,7 +6,6 @@ import { Swatches } from "./PaletteSwatches"
 import { Group } from "./rows"
 import { useRadioRoving } from "./useRadioRoving"
 
-// Kurumsal seçenek de bir renk noktası: logodaki lacivert.
 const CORPORATE = {
   id: WORD_CORPORATE,
   labelKey: "profile.prefs.wordCorporate",
@@ -14,10 +13,6 @@ const CORPORATE = {
   group: "solid",
 }
 
-/**
- * "tyro" yazısının rengi — uygulama paletinden ayrı, yalnız burada seçilir. Seçenekler kurumsal
- * renk ve palet listesinin kendisi (düz: tek renk, degrade: yazı boyunca üç durak).
- */
 export function WordColorPicker() {
   const { t } = useLocale()
   const { palettes, wordColor, setWordColor } = usePalette()

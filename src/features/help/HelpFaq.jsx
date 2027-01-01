@@ -14,17 +14,11 @@ import { Highlight } from "./Highlight"
 const QUIET_LINK =
   "relative -ms-2 mt-1.5 inline-flex h-8 items-center gap-1.5 rounded-lg px-2 text-xs text-muted-foreground transition hover:bg-foreground/[0.05] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 pointer-coarse:h-10 pointer-coarse:after:absolute pointer-coarse:after:-inset-1"
 
-/**
- * Bir soru: akordeon (soru `h5` içinde `button`, cevap `role="region"`). Her soru derin
- * bağlantılı (`#faq-qN`); açık cevabın altında sessiz "Sayfayı aç" (`to` + `openLabel`: sorunun
- * sorulduğu yere) ve "Bağlantıyı kopyala". Hareket `useReducedMotion`'a uyar.
- */
 export function FaqItem({ n, open, onToggle, terms, to, openLabel }) {
   const { t } = useLocale()
   const reduce = useReducedMotion()
   const id = faqDomId(n)
   return (
-    // scroll-mt: yapışkan arama kutusu derin bağlantıyla gelen sorunun üstünü örtmesin.
     <div id={id} className="scroll-mt-28">
       <h5 className="text-sm font-medium">
         <button
@@ -63,7 +57,7 @@ export function FaqItem({ n, open, onToggle, terms, to, openLabel }) {
             className="overflow-hidden"
           >
             <div className="px-4 pb-3">
-              {/* Cevap sayfanın asıl içeriği: soluk 13 px meta yazı değil, okunur gövde metni. */}
+              { }
               <p className="max-w-[44rem] text-sm leading-relaxed text-foreground/75">
                 <Highlight text={t(`help.faq.a${n}`)} terms={terms} />
               </p>
@@ -89,7 +83,6 @@ export function FaqItem({ n, open, onToggle, terms, to, openLabel }) {
   )
 }
 
-/** Sorunun adresini panoya yazar; 2 sn "Bağlantı kopyalandı" (ekran okuyucuya da söylenir). */
 function CopyLink({ anchor }) {
   const { t } = useLocale()
   const [copied, setCopied] = useState(false)
@@ -104,7 +97,6 @@ function CopyLink({ anchor }) {
       window.clearTimeout(timer.current)
       timer.current = window.setTimeout(() => setCopied(false), 2000)
     } catch {
-      // Pano kapalı (izin/iframe): adres çubuğunda aynı bağlantı olsun.
       window.history.replaceState(window.history.state, "", `#${anchor}`)
     }
   }

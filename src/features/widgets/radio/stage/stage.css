@@ -1,12 +1,3 @@
-/*
- * TYROFY SAHNESİ (`RadioStage`) — Spotify'ın "Daily Mix" kartının dili: büyük köşeli kart,
- * bulanık müzik görseli + gren; header penceresinde arkasında aynı görselin halesi.
- *
- * Ölçüler 360 × 396 birimlik tasarımdan (`stageModel.ts`); bir birim `--u`. Dikey düzende
- * (`pairs`) birim tasarımı karta SIĞDIRIR (en ve boydan küçüğü): header penceresinde birebir,
- * panonun mini kartında ortalanmış. Yatay düzende (`row`) birim kartın boyundan.
- * Kart `container-type: size`: birim alt öğelerde çözülür (kartın kendisinde değil).
- */
 .stage {
   --r-edge: rgb(255 255 255 / 0.14);
   --r-tile: #fff;
@@ -17,20 +8,12 @@
   container-type: size;
   color: #fff;
 }
-/* Header penceresi Anasayfa'nın mini kartı boyunda (16 × 15): tasarım ortalanır, kenardaki küçük
-   halkalar tam görünür. */
 .stage[data-variant="panel"] {
   aspect-ratio: 16 / 15;
 }
-/* Pano kartı hücreyi doldurur; hücrenin boyu belli değilse (telefon) tasarımın oranı. */
 .stage[data-variant="card"] {
   height: 100%;
 }
-/* Anasayfa'nın ızgarasında (≥ 34rem; sıra en az 15rem, boyu sıradaki öteki kartlar belirler) oran
-   bırakılır ve kart hücreyi KAPLAR (`absolute`; yuva `relative`): sütunun eniyle uzayıp sırayı itmez
-   (Akşam sahnesinde ilk sıra 1920'de 372 px oluyordu, öteki sahnelerde 240). ⚠️ Boy `min-height` ya
-   da `height: 100%` ile verilirse kapsayıcı sorgusu birimi `cqh` SIFIR çözülür (boy "belirsiz"
-   sayılıyor): `--u` sıfıra düşer, halka, ad ve kadran görünmez olur — kartta yalnız resim kalıyordu. */
 @container myspace (min-width: 34rem) {
   .stage[data-variant="card"] {
     position: absolute;
@@ -39,10 +22,6 @@
     aspect-ratio: auto;
   }
 }
-/* Telefon (tek sütun, < 34rem): tam enle tasarım oranında kart ekranın yarısını alıyordu (390'da
-   358 × 394). Daha kısa oran (1,31: yatay düzen eşiği 1,32 altında, `layoutFor`): tasarım boydan
-   ölçeklenip ortalanır, görsel kartı doldurur. Boy
-   oranla verilir (`cqh` çözülsün, yukarıdaki uyarı). */
 @container myspace not (min-width: 34rem) {
   .stage[data-variant="card"] {
     height: auto;
@@ -51,7 +30,6 @@
 }
 .stage-card {
   --u: min(calc(100cqw / 360), calc(100cqh / 396));
-  /* Tasarımın merkezine göre yer: kart tasarımdan uzunsa içerik dikeyde ortalanır. */
   --head-top: calc(50% - 154 * var(--u));
   --ring-y: calc(50% + 46 * var(--u));
   --dial-bottom: calc(50% - 198 * var(--u));
@@ -70,14 +48,12 @@
     corner-shape: squircle;
   }
 }
-/* Pano kartı: panonun köşesi ve sakin gölgesi (öteki kartlarla aynı dil). */
 .stage[data-variant="card"] .stage-card {
   border-radius: 1.75rem;
   box-shadow:
     0 12px 28px -18px rgb(0 0 0 / 0.5),
     inset 0 0 0 1px rgb(255 255 255 / 0.06);
 }
-/* Yatay sahne: birim kartın boyundan; başlık üstte tek satır, halka ortada, kadran dipte. */
 .stage[data-layout="row"] .stage-card {
   --u: calc(100cqh / 310);
   --head-top: 5%;
@@ -85,7 +61,6 @@
   --dial-bottom: 0%;
 }
 
-/* Kartın dışına taşan ışık (yalnız header penceresinde): aynı görsel, çok bulanık. */
 .stage-halo {
   position: absolute;
   inset: 2% -5% -8%;
@@ -100,8 +75,6 @@
   filter: blur(34px) saturate(1.5);
   opacity: 0.7;
 }
-/* Zemin: görsel kartı boşluksuz kaplar, yalnız gerektiği kadar kesilir (görseller özgün
-   oranında, taşırma payı yok); kesimin odağı satır içi `object-position` (`stageArt.js`). */
 .stage-bg {
   position: absolute;
   inset: 0;
@@ -111,7 +84,6 @@
   object-fit: cover;
   user-select: none;
 }
-/* Perde: üstte başlık okunsun diye hafif koyu, ortada görsel, altta kadranın koyu zemini. */
 .stage-shade {
   position: absolute;
   inset: 0;
@@ -126,7 +98,6 @@
     ),
     radial-gradient(130% 80% at 50% 45%, transparent 45%, rgb(0 0 0 / 0.38) 100%);
 }
-/* Film greni: tek seferlik çizilen gürültü dokusu (hareket yok). */
 .stage-grain {
   position: absolute;
   inset: 0;
@@ -137,7 +108,6 @@
   opacity: 0.3;
 }
 
-/* Başlık: aralıklı TYROFY, altında iki tonlu büyük ad (yatay sahnede tek satır). */
 .stage-head {
   position: absolute;
   inset-inline: 0;
@@ -199,7 +169,6 @@
   font-weight: 500;
 }
 
-/* İstasyon halkaları: büyük halka kutusu (124 birim) yuvasına göre kayar ve küçülür. */
 .stage-ring {
   position: absolute;
   inset-inline: 0;
@@ -230,7 +199,6 @@
 .stage-orb[aria-hidden] {
   pointer-events: none;
 }
-/* Dokunmatikte istasyon küresinin görünmez dokunma payı (küçük sahnede küre 17 px'e iner). */
 @media (pointer: coarse) {
   .stage-orb::after {
     position: absolute;
@@ -246,10 +214,6 @@
 .stage-art {
   box-shadow: 0 calc(8.6 * var(--u)) calc(21.6 * var(--u)) calc(-7.2 * var(--u)) rgb(0 0 0 / 0.62);
 }
-/* Üzerine gelinmezken yan halkalar saydam (arkadaki görsel içlerinden görünsün), ÇALARKEN hiç
-   görünmez: ortada yalnız dönen plak kalır. Ortadaki hep net. Üstüne gelince ya da KLAVYEYLE
-   içindeyken hepsi net (`:focus-visible`; fareyle tıklanan halkada kalan odak saymaz — yoksa
-   kanal seçip fareyi çekince halkalar net kalıyordu). Dokunmatikte üzerine gelme yok: hep net. */
 @media (hover: hover) {
   .stage-art {
     transition: opacity 0.4s ease;
@@ -267,7 +231,6 @@
     opacity: 1;
   }
 }
-/* Çalarken ortadaki halkanın arkasında nefes alan ışık (yalnız opaklık ve ölçek). */
 .stage-orb[data-state="playing"]::before {
   position: absolute;
   inset: -8%;
@@ -315,7 +278,6 @@
 .stage-orb[data-state="paused"] .stage-play {
   opacity: 1;
 }
-/* Üçgenin gözle ortası. */
 .stage-orb[data-state="paused"] .stage-play-icon {
   translate: 7% 0;
 }
@@ -381,8 +343,6 @@
   font-weight: 600;
 }
 
-/* SES KADRANI: tasarımın alt şeridi (360 × 80 birim), altta ortalı; yaydaki çentikler döner, beyaz
-   gösterge sabit; kenarlara doğru solar. Şerit hem çizim hem dokunma alanı. */
 .stage-dial {
   position: absolute;
   bottom: var(--dial-bottom);
@@ -425,7 +385,6 @@
   stroke-linecap: round;
   stroke-width: 2;
 }
-/* Değer göstergenin üstünde (gösterge şeridin üstünden %27,5 aşağıda başlar). */
 .stage-dial-value {
   position: absolute;
   bottom: calc(72.5% + 4 * var(--u));
@@ -449,7 +408,6 @@
   box-shadow: 0 0 0 2px rgb(255 255 255 / 0.8);
 }
 
-/* Yuvarlak buzlu düğmeler: istasyon listesi ve listenin kapatması. */
 .stage-round {
   display: grid;
   width: calc(32.4 * var(--u));
@@ -487,7 +445,6 @@
   .stage-list-btn {
     position: absolute;
   }
-  /* Görünüşte ~30px, dokunmatikte görünmez payla ≥ 44px. */
   .stage-round::after {
     position: absolute;
     inset: -0.5rem;
@@ -495,7 +452,6 @@
   }
 }
 
-/* İstasyon listesi katmanı: kartın içinde buzlu cam. */
 .stage-sheet {
   position: absolute;
   inset: 0;

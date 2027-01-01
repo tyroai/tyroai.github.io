@@ -1,4 +1,3 @@
-/* Tamamlandı işareti (`DoneMark`): yeşil = durum rengi (`--success`), kayıt türü değil. */
 .kd-done {
   display: inline-flex;
   align-items: center;
@@ -50,7 +49,6 @@
     stroke-dashoffset: 0;
   }
 }
-/* Biten görevin adı: üstü çizilir ve soluklaşır (satır yerinde kalır, liste zıplamaz). */
 .kd-row[data-done] .kd-main b {
   color: var(--kd-muted);
   text-decoration: line-through;
@@ -72,8 +70,6 @@
   }
 }
 
-/* Özet'te biten görev işaretini gösterdikten sonra uçar (`useJustDone`): sağa kayıp söner, yeri
-   kapanır — alttaki satır zıplamaz. Nadir an: boyu canlandırmak (tek satır) kabul. */
 .kd-row[data-leaving] {
   overflow: hidden;
   pointer-events: none;

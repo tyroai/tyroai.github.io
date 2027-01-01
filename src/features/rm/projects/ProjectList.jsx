@@ -26,7 +26,6 @@ export function StatusPill({ status }) {
   )
 }
 
-/** Proje listesi: geniş ekranda kartsız 48 px satırlı tablo, telefonda iki satırlık kart. */
 export function ProjectList({ rows, nameOf, selectedId, onOpen }) {
   const { rt, locale } = useRmText()
   const { phone, data, people, today } = useRm()
@@ -112,7 +111,6 @@ export function ProjectList({ rows, nameOf, selectedId, onOpen }) {
         {rows.map((r) => {
           const wd =
             r.start != null && r.end != null ? workdaysBetween(plan, r.start - 1, r.end) : null
-          // Geçen süre (iş günüyle): sırada 0, biten 1; satırda ince şerit.
           const gone =
             r.phase === "done"
               ? 1

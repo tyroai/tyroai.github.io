@@ -10,14 +10,8 @@ import { cn } from "@/lib/utils"
 import { LIST_ROW as ROW, OFFSCREEN_STYLE, TOURS_ID } from "./helpContent"
 import { PAGES } from "./helpPages"
 
-// Turu olan sayfalar (tur kimliği = yardım sayfasının kimliği), kenar çubuğunun sırasıyla.
 const TOUR_PAGES = ["home", "selfservice", "feed", "todo", "chat"]
 
-/**
- * Rehber turları: her sayfanın kısa turunu yeniden açar (`?tour=<kimlik>`, açabildiği sayfalar) ve
- * bütün turları sıfırlar — sayfa turları ilk ziyaretteki gibi, talep formu ve Anlat ipuçları ilk
- * açılışta yeniden gelir. Ayrıntı: docs/features/rehber-turlari.md.
- */
 export function HelpTours() {
   const { t } = useLocale()
   const { canOpen } = usePageAccess()

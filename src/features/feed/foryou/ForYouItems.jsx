@@ -13,17 +13,9 @@ import { FeedMarks } from "../FeedMarks"
 import { FeedTag } from "../FeedTag"
 import { TodoHandoff } from "./TodoHandoff"
 
-/**
- * Sana özel'in iki satır biçimi: raf kartı (sabitlenmiş) ve sakin satır (bayraklı · yüksek önem).
- * Beğen ve Paylaş yalnız ikon (`showLabel` yok): kartın ana eylemi "To-Do'ya ekle". Satırda
- * ikisi yalnız geniş kapsayıcıda; dar ekranda içerik sütunu 180 px'e iner ve satır kalabalıklaşırdı
- * — orada eylemler satıra basınca açılan okuma bölmesinde. İkon düğmesi To-Do hapıyla aynı
- * boyda (`ICON`): masaüstünde 32 px, dokunmatikte 44 px.
- */
 const ICON = "size-8 pointer-coarse:size-11"
 
 function showTag(item, t) {
-  // Kurumsal kutunun adı çoğu zaman kanalın adıyla aynı; aynıysa etiket tekrar etmez.
   return Boolean(item.tag) && foldTr(t(`feed.tag.${item.tag}`)) !== foldTr(item.author)
 }
 
@@ -90,7 +82,7 @@ export function PinnedCard({ item, photo, now, fresh, handoff, todoOpen, onOpen,
             {item.preview}
           </p>
         )}
-        {/* Kartın tamamı açar (gerilmiş kaplama); hap ve eylemler onun ÜSTÜNDE — iç içe düğme yok. */}
+        { }
         <button
           type="button"
           onClick={() => onOpen(item.id)}
@@ -147,7 +139,7 @@ export function MailRow({ item, photo, now, fresh, handoff, todoOpen, onOpen, on
       data-fresh={fresh || undefined}
       className="group/imp relative flex items-start gap-3 rounded-[1.125rem] px-3 py-3 transition-colors hover:bg-foreground/[0.03]"
     >
-      {/* Foto kişi kartını açar; satırın geri kalanı postayı. */}
+      { }
       <PersonPopover person={{ name: item.author, address: item.address }}>
         {(trigger) => (
           <button
@@ -208,7 +200,7 @@ export function MailRow({ item, photo, now, fresh, handoff, todoOpen, onOpen, on
         >
           {item.subject || t("feed.noSubject")}
         </span>
-        {/* TEK satır = `block truncate` (bug #1: `block line-clamp-1` iki `display` yazıyordu). */}
+        { }
         {item.preview && (
           <span
             data-private=""

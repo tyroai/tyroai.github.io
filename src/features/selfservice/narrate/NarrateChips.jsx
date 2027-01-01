@@ -7,15 +7,8 @@ import { DELEGATE_ITEM, TABS } from "../kinds"
 import { IconTile } from "../request/field/IconTile"
 import { partLook } from "./narrateLook"
 
-// Masrafta çipte gösterilen en çok kalem; fazlası tek çipte sayı.
 const LINES = 4
 
-/**
- * Anlat'ın "anladığım": her parça formdaki alanın ikonu ve tonuyla bir çip (yeni anlaşılan çip
- * kısa bir kayışla gelir), altında uyarılar (sarı). `showForm`: başta açılacak formun çipi (menüde).
- * Masrafta başlık ve her kalem bir çip (kategori · firma · tutar · tarih); dörtten fazla kalem "+3 kalem".
- * Hiçbir şey anlaşılmadıysa örnekli tek satır.
- */
 export function NarrateChips({ result, showForm = false, className }) {
   const { t, locale } = useLocale()
   const reduced = useReducedMotion()
@@ -28,7 +21,6 @@ export function NarrateChips({ result, showForm = false, className }) {
     )
   }
   const tab = showForm ? [...TABS, DELEGATE_ITEM].find((x) => x.id === result.kind) : null
-  // Yalnız masraf kalemleri sayıyla kısalır; izin ve avansın alanları hep görünür.
   const lines = result.parts.filter((p) => p.key === "line")
   const shown = [...result.parts.filter((p) => p.key !== "line"), ...lines.slice(0, LINES)]
   const chips = [

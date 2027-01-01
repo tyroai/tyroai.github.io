@@ -11,19 +11,12 @@ const OPTS_MONTH = { month: "short" }
 const OPTS_DAY = { day: "numeric" }
 const OPTS_WEEKDAY = { weekday: "short" }
 
-/**
- * Yanıt bekleyen davetler — özetin ipucundaki liste. Her davet bir kart:
- * tarih yaprağı, konu, saat · düzenleyen; saatin yanında Kabul et · Belki ·
- * Reddet simgeleri (renkli, her zaman görünür — dokunmatikte de aynı). Karta
- * basınca toplantı önizlemesi açılır: masaüstünde ipucunun yanında, telefonda
- * pencerede (`onOpen`) — sıradaki toplantının kartı (`InviteRow`).
- */
 export function InviteList({ invites, onOpen }) {
   const { t, locale } = useLocale()
   const { busy, answer } = useRsvp()
-  const [all, setAll] = useState(false) // "+n daha" basıldı mı
+  const [all, setAll] = useState(false)
   const hidden = invites.length - 3
-  const [openId, setOpenId] = useState(null) // yanında önizlemesi açık davet
+  const [openId, setOpenId] = useState(null)
   const isMobile = useIsMobile()
   const fmt = {
     time: getDateTimeFormat(locale, OPTS_TIME),

@@ -5,11 +5,6 @@ import { describe } from "../../recordText"
 
 const LONG = 80
 
-/**
- * Başlık, alt satır ve kullanılan alan (ayrıntı listesinde tekrar etmesin). Masrafta kısa açıklama
- * raporun adıdır ("Ekim 2026 masrafları") ve altında kategori satırı YOK: kategoriler kalemlerde
- * zaten yazıyor. Uzun açıklama başlıkta değil altında okunur, başlık kategoriler.
- */
 export function headOf(record, t, locale) {
   const base = describe(record, t, locale)
   if (record.kind === "expense") {
@@ -32,7 +27,6 @@ export function headOf(record, t, locale) {
   return { title: base.title, sub: record.description || null, used: "description" }
 }
 
-/** Şirket tek satırda: "TAG · TYRO Tech" (kısa ad); resmî tam ad ipucunda. Bilinmeyen kod yalnız kod. */
 export function companyLine(code) {
   const name = COMPANIES[String(code ?? "").toUpperCase()]
   return {
@@ -41,11 +35,6 @@ export function companyLine(code) {
   }
 }
 
-/**
- * Masrafta ayrıntılar ayrı bölüm değil, başlığın etiket satırında — numara ve tarihten sonra,
- * aynı sırayla (şirket, sonra ERP'nin ek alanları). Geniş alan (uzun metin) etikete sığmaz,
- * listede kalır: `{ facts, rest }`. Etiketin metni düz yazı; şirket tek satır (`companyLine`).
- */
 export function splitFacts(record, rows) {
   if (record.kind !== "expense") return { facts: [], rest: rows }
   const companyOf = (key) =>

@@ -13,12 +13,6 @@ import { OneNotePageRow } from "./OneNotePageRow"
 
 const EASE = [0.22, 1, 0.36, 1]
 
-/**
- * Bul › OneNote'un gruplu görünümü — OneNote'un düzeni: defter başlığı, altında bölümler
- * açılır kapanır (Apple tarzı açılır satır, ok döner). Açılışta en son düzenlenen iki bölüm ve
- * dosyadan gelinen bölüm açık; arama yazılıyken hepsi. Elle açıp kapama yalnız bellekte ve o
- * arama metni için: metin değişince varsayılana döner (eşleşen gruplar kapalı kalmasın).
- */
 export function OneNoteSections({ groups, text, focusSection, notebookHeader, now, row }) {
   const [manual, setManual] = useState({ text: "", open: {} })
   const own = manual.text === text ? manual.open : null

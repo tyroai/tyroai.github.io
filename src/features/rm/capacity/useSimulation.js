@@ -1,7 +1,6 @@
 import { useMemo } from "react"
 import { simulate } from "@/features/rm/lib/simulate"
 
-/** Simülasyon hesabı; girdiler adresten gelen yalın değerler (kategori listesi virgüllü). */
 export function useSimulation(st, plan, today, catsKey, weeks, h, from, hor) {
   return useMemo(
     () =>

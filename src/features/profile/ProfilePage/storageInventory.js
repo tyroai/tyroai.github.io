@@ -1,6 +1,5 @@
 import { localStorageRegistry } from "@/data/appMeta"
 
-/** Bu tarayıcının TYRO kayıtları: GeneralTab dökümü ve telefon kök önizlemesi aynı okumadan. */
 
 export function byteSize(str) {
   if (!str) return 0
@@ -28,11 +27,9 @@ function removeRaw(key) {
   try {
     window.localStorage.removeItem(key)
   } catch {
-    // Depolama kapalıysa silinecek bir şey de yok.
   }
 }
 
-/** Dökümde görünmeyen ve silinmeyen kayıtlar: oturum işaretleri ve önbellek göçü sürümü. */
 export const SYSTEM_KEYS = new Set(["tyro-signed-out", "tyro-logged-in", "tyro-cache-v"])
 const PREFIX = "tyro-"
 
@@ -53,11 +50,6 @@ const patternsOf = (entry) => entry.match ?? [entry.key]
 const matches = (pattern, key) =>
   pattern.endsWith("*") ? key.startsWith(pattern.slice(0, -1)) : key === pattern
 
-/**
- * Kayıt dökümü: kayıtlı her girdi (önekli girdide eşleşen kayıtlar toplanır) + kayıtlı olmayan
- * her TYRO anahtarı "diğer" olarak. Böylece yeni bir özelliğin kaydı listeye eklenmeden de görünür
- * ve silinir; döküm eskimez.
- */
 export function readStorageEntries(keys = tyroKeys()) {
   const claimed = new Set()
   const known = localStorageRegistry.map((entry) => {
@@ -79,16 +71,10 @@ export function readStorageEntries(keys = tyroKeys()) {
   return [...known, ...other]
 }
 
-/** Girdinin bütün kayıtlarını siler. */
 export function clearEntry(entry) {
   entry.keys.forEach(removeRaw)
 }
 
-/**
- * "Tümünü temizle"de KALAN kayıtlar: ilk ziyaret ekranlarının "gördüm" işaretleri. Silinince sayfa
- * yenilenince Yenilikler penceresi, rehber turu ve karşılama yeniden açılıyor, Anasayfa'ya geçiş
- * başka bir ekrandan geliyormuş gibi görünüyordu (ürün sahibi). Tek tek silinebilirler (döküm satırı).
- */
 const FIRST_RUN = [
   "tyro-tours-v1",
   "tyro-myspace-tour-v2",
@@ -100,14 +86,12 @@ const FIRST_RUN = [
 ]
 const isFirstRun = (key) => FIRST_RUN.some((p) => matches(p, key))
 
-/** Bu tarayıcıdaki bütün TYRO kayıtları; sistem kayıtları (oturum açık kalır) ve ilk ziyaret işaretleri hariç. */
 export function clearAllEntries() {
   tyroKeys()
     .filter((k) => !isFirstRun(k))
     .forEach(removeRaw)
 }
 
-/** Döküm sırası: dolu kayıtlar büyükten küçüğe (iPhone Depolama), boşlar ayrı (açılırda). */
 export function splitStorageEntries(entries) {
   return {
     filled: entries.filter((e) => e.present).sort((a, b) => b.size - a.size),

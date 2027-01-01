@@ -14,7 +14,6 @@ import { sampleEvents, sampleTasks, worstEvents, worstTasks } from "@/dev/kadran
 const UNDO_MS = 8000
 const DEMO_TASKS = import.meta.env.DEV ? sampleTasks() : null
 const WORST_TASKS = import.meta.env.DEV ? worstTasks() : null
-// TYRO'nun odak önerisi: bugünün ilk en az 45 dakikalık boş penceresi, en çok bir saat.
 const FOCUS_MIN = 45
 const FOCUS_MAX = 60
 
@@ -25,11 +24,6 @@ const dateAt = (m) => {
   return d
 }
 
-/**
- * Kadranın günü ve eylemleri — sayfanın verisinden (`env`: takvim, To Do): model (`lib/dayModel`),
- * gerçek "şimdi" (dakika), TYRO'nun önerilerinin işleri (odak bloğunu takvime yazmak, sohbete
- * sormak), toplantıya katılmak ve görevi tamamlamak. Önerinin eklenmesi "Geri al"lı bildirimle.
- */
 export function useKadranDay(env) {
   const { t } = useLocale()
   const { instance, accounts } = useMsal()
@@ -41,7 +35,6 @@ export function useKadranDay(env) {
     return d
   }, [nowMs])
   const real = minutesOf(new Date(nowMs))
-  // DEV: `?kadranDemo=1` örnek gün (oturumsuz geliştirmede takvim boş); üretimde ölü kod.
   const demoKey = import.meta.env.DEV
     ? new URLSearchParams(window.location.search).get("kadranDemo")
     : null
@@ -52,7 +45,6 @@ export function useKadranDay(env) {
     () => (worst ? worstEvents(new Date()) : demo ? sampleEvents(new Date()) : realEvents),
     [demo, worst, realEvents],
   )
-  // Örnek günde Tamamla yerel (To Do'ya gitmez): tamamlanma görünümü oturumsuz denenebilsin.
   const [demoDone, setDemoDone] = useState(() => new Set())
   const demoTasks = useMemo(
     () =>
@@ -62,9 +54,7 @@ export function useKadranDay(env) {
     [worst, demoDone],
   )
   const tasks = demo ? demoTasks : focus?.mode === "todo" && !focus.loading ? focus.tasks : null
-  // Az önce eklenen odak bloğu takvim yenilenene dek öneri olarak kalmasın.
   const [added, setAdded] = useState(null)
-  // "İstemiyorum" denen boş aralıklar (bugün): o boşlukta bir daha odak önerilmez.
   const dayMs = day.getTime()
   const [skips, setSkips] = useState(() => ({ day: dayMs, spans: readFocusSkips(dayMs) }))
   const spans = skips.day === dayMs ? skips.spans : readFocusSkips(dayMs)
@@ -77,10 +67,8 @@ export function useKadranDay(env) {
     if (!w) return null
     const start = minutesOf(w.start)
     return { start, end: start + Math.min(FOCUS_MAX, w.minutes), gap: [start, minutesOf(w.end)] }
-    // Dakikada bir yeniden hesap yeter (`nowMs` dakikalık).
   }, [events, day, dayMs, nowMs, added, spans])
 
-  // Odak istemiyorum: önerinin boşluğu bugün bir daha önerilmez; bildirimde Geri al.
   const skipFocus = useCallback(() => {
     if (!focusWindow) return
     const next = [...spans, focusWindow.gap]
@@ -137,11 +125,8 @@ export function useKadranDay(env) {
     cal.refresh?.()
   }, [focusWindow, instance, accounts, t, day, cal])
 
-  // Katıl: bağlantı listede yoksa (Outlook'un klasik Teams eklentisi linki gövdeye yazar) Graph'tan
-  // bulunur (`lib/meetingJoin`); bulunamazsa söylenir. Pencere hemen açılır (açılır pencere engeli).
   const join = useCallback(
     async (item) => {
-      // Teams toplantısı önce masaüstü uygulamasında (`openInTeams`); öteki sağlayıcılar web'de.
       if (item?.joinUrl) {
         if (!openInTeams(item.joinUrl, t))
           window.open(item.joinUrl, "_blank", "noopener,noreferrer")
@@ -161,7 +146,6 @@ export function useKadranDay(env) {
     [instance, accounts, t],
   )
 
-  // Davete yanıt: uygulamanın kendi yolu (`lib/calendarInvites`), düzenleyiciye bildirimle.
   const answer = useCallback(
     async (item, action) => {
       const id = item?.source?.type === "event" ? item.source.respondId : null

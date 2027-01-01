@@ -19,12 +19,9 @@ import { PhoneSubpage } from "./PhoneSubpage"
 import { SectionHeader } from "./rows"
 import { SectionNav } from "./SectionNav"
 
-// İki bölme (15rem menü + boşluk + ≥30rem içerik) bu içerik eninin altında sığmaz.
 const TWO_PANE_MIN = 760
-// Yatay telefon: kısa ve kaba işaretçili ekran her zaman telefon düzeni.
 const SHORT_TOUCH = "(max-height: 500px) and (pointer: coarse)"
 
-/** Dar kap (telefon, dikey tablet, sohbet rıhtımı açık) ya da yatay telefon → iOS düzeni. */
 function useCompact(ref) {
   const shortTouch = useMediaQuery(SHORT_TOUCH)
   const [narrow, setNarrow] = useState(
@@ -53,12 +50,6 @@ function SectionBody({ id, adminVerdict, onOpenSection }) {
   return <AdminSection id={id} adminVerdict={adminVerdict} />
 }
 
-/**
- * Profilim (`/profile`) — ayar merkezi. Masaüstünde solda kimlik + bölüm menüsü, sağda bölüm;
- * telefonda iOS Ayarlar gibi kök liste ve alt sayfalar. Bölüm adreste (`?tab=`): Yardım'ın
- * bağlantıları, destek turunda paylaşılan adres ve yer imleri bölümü doğrudan açar.
- * Sayfa korunmuyor: gösterdiği her şey kullanıcının kendi verisi; yönetim bölümleri kapılı.
- */
 export function ProfilePage() {
   const { t } = useLocale()
   const me = useMe()
@@ -69,12 +60,9 @@ export function ProfilePage() {
   const { section, select, back, hrefFor, adminVerdict, sections } = useProfileSection(compact)
   const lastOpened = useRef(null)
 
-  // Bölüm değişince başa; telefonda köke dönünce odak açılan satıra (kaldığı yer).
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: 0 })
     if (section) {
-      // Yalnız dar düzende açılan bölüm hatırlanır: masaüstünün varsayılan bölümü (Hesap) ölçüm
-      // sonrası dar düzene geçilince köke odak halkası bırakmasın.
       if (compact) lastOpened.current = section
       return
     }

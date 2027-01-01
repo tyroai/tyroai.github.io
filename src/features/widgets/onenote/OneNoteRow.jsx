@@ -2,7 +2,6 @@ import { useLocale } from "@/hooks/useLocale"
 import { isolate } from "@/lib/bidi"
 import { editedLabel } from "./lib/onenoteFormat"
 
-/** Sayfanın minyatürü: kâğıt, solda defter sırtı, üç çizgi (süs; ekran okuyucuya gizli). */
 export function PageThumb() {
   return (
     <span aria-hidden="true" className="on-thumb">
@@ -13,14 +12,9 @@ export function PageThumb() {
   )
 }
 
-/**
- * Liste satırı — minyatür, başlık (tek satır), altında "ne zaman · Defter › Bölüm". Satırın
- * tamamı okuyucuyu açar. Dar kartta defter yolu düşer (zaman kalır).
- */
 export function OneNoteRow({ page, now, onOpen }) {
   const { t, locale } = useLocale()
   const title = page.title || t("onenote.untitled")
-  // Mini kartta bölüm düşer (CSS), defter kalır.
   const lead = page.notebook || page.section
   return (
     <li>

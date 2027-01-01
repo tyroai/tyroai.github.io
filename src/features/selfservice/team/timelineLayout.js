@@ -1,7 +1,3 @@
-/**
- * Aynı satırda başka bir çubukla çakışan, ondan kısa (eşitse sonraki) çubuk: etiketi yazılmaz.
- * Çubuklar aynı ızgara gözünü paylaşır; iki etiket üst üste biniyordu (ipucu ve ekran okuyucu tam).
- */
 export function covered(s, all) {
   const len = (x) => x.to - x.from
   return all.some(

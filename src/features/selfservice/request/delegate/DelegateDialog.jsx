@@ -23,28 +23,17 @@ const SECONDARY =
 const PRIMARY =
   "inline-flex h-11 items-center justify-center gap-2.5 rounded-full bg-brand-fill-deep px-5 text-[0.875rem] font-semibold text-brand-on-brand shadow-[inset_0_1px_0_rgb(255_255_255/0.18),0_8px_20px_-8px_rgb(0_0_0/0.45)] transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 focus-visible:ring-offset-2 focus-visible:ring-offset-background pointer-coarse:h-12"
 
-/**
- * "Yeni" menüsünün dördüncü düğmesi: Temsilci ata. Talep formlarıyla aynı çerçeve — masaüstünde
- * pencere (başlıkta doluluk halkalı simge kutusu, "i"de açıklama, altında kapsam), telefonda alt
- * çekmece — ve aynı karolar (`DelegateFields`). Birincil düğme her formdaki gibi "Gönder"; akışı
- * politikadan (`features/selfservice/lib/delegatePolicy.js` › `mode`): `"chat"` (bugün) atamayı İK asistanına yollar
- * (`features/selfservice/lib/delegateAsk.js`), sohbet açılır, pencere kapanır; `"erp"` izin/masraftaki yazım penceresiyle
- * (`ErpConfirm`, kind "delegate") Dataverse'e yazar. Yalnız politikadaki kişide açılır (çağıran bakar).
- */
 export function DelegateDialog({ open, onClose, onSaved = null, from = null, initial = null }) {
   const { t } = useLocale()
   const mobile = useIsMobile()
   const id = useId()
   const formId = `${id}-form`
-  // Anlat'tan (`lib/narrate/delegate`): tarihler forma, ad seçicinin aramasına — kişiyi kişi seçer;
-  // e-posta adresi yazıldıysa kişi zaten kesin, doğrudan seçili.
   const query = initial?.person ?? ""
   const mail = EMAIL.test(query) ? { name: query, address: query } : null
   const form = useDelegateForm({
     idBase: id,
     initial: { start: initial?.start, end: initial?.end, person: mail },
   })
-  // ERP'ye yazılınca Temsilciler sekmesi sessizce tazelenir (`onSaved`).
   const erp = useDelegateErp({
     onDone: () => {
       onSaved?.()
@@ -68,7 +57,6 @@ export function DelegateDialog({ open, onClose, onSaved = null, from = null, ini
     onClose()
   }
   const onOpenChange = (o) => !o && onClose()
-  // Dolu formda dışarı dokunuş yok sayılır (talep formlarının kuralı).
   const keepOutside = (e) => form.dirty && e.preventDefault()
 
   const body = (

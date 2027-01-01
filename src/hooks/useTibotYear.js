@@ -1,11 +1,6 @@
 import { useCallback, useEffect, useState } from "react"
 import { loadYear, onTicketsRefresh, peekYear } from "@/lib/tibot/tibotApi"
 
-/**
- * Bu yılın Ticket sayıları (akışın `year` işlemi: kapattığım, bana atanan, açtığım, açtığımdan
- * kapanan) — Ticket sayfasının yıl kutusuyla aynı bellek (5 dk). Tek Yenile tazeler; hata
- * olursa `retry` yeniden ister. Dönüş: `{ data, failed, retry }`.
- */
 export function useTibotYear(year) {
   const [state, setState] = useState({ key: null })
   const [nonce, setNonce] = useState(0)

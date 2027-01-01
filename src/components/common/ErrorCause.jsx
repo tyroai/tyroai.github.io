@@ -9,12 +9,6 @@ import { cn } from "@/lib/utils"
 
 const buildOf = () => document.querySelector('meta[name="tyro-build"]')?.content?.slice(0, 7) ?? ""
 
-/**
- * Okunamayan bir kaynağın altında: önce sade neden cümlesi (ne oldu, ne yapılır), altında kapalı
- * "Teknik ayrıntı" (servis, HTTP, eksik yetki, tablo, kod, sayfa, zaman, sürüm) ve "Kopyala": BT'ye
- * yapıştırılacak düz metin rapor. Kod kişisel veri içermez (`lib/errorCause`). `detail` yoksa
- * hiçbir şey çizmez. `tone="warn"`: sarı uyarı kutusunun içinde (yazı kutunun renginde).
- */
 export function ErrorCause({ detail, tone, className }) {
   const { t, locale } = useLocale()
   const cause = useCause(detail)
@@ -22,7 +16,6 @@ export function ErrorCause({ detail, tone, className }) {
   if (!cause) return null
   const warn = tone === "warn"
   const ink = warn ? "text-amber-800 dark:text-amber-300" : "text-muted-foreground"
-  // Ekranın eklediği satırlar: hangi sayfa, ne zaman, hangi sürüm.
   const extra = () => [
     [t("cause.row.page"), window.location.pathname],
     [t("cause.row.time"), new Date().toLocaleString(locale)],
@@ -36,7 +29,6 @@ export function ErrorCause({ detail, tone, className }) {
       setCopied(true)
       setTimeout(() => setCopied(false), 2000)
     } catch {
-      // Pano kapalı: kod satırı seçilebilir (select-all), elle kopyalanır.
     }
   }
   return (
@@ -51,7 +43,7 @@ export function ErrorCause({ detail, tone, className }) {
           {cause.sentence}
         </p>
       )}
-      {/* Kopyala özetin İÇİNDE değil yanında: düğme içinde düğme olmaz (a11y). */}
+      { }
       <div className="flex items-start gap-2">
         <details className={cn("min-w-0 flex-1 text-[0.6875rem]", ink)}>
           <summary className="flex cursor-pointer items-center gap-2">

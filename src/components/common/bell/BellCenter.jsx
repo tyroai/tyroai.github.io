@@ -14,12 +14,6 @@ import "./bellRows.css"
 
 const trigger = () => document.querySelector("[data-bell-trigger]")
 
-/**
- * BİLDİRİM PANELİ (çanın tembel parçası): masaüstünde ve tablette çandan yapışkan açılan pencere
- * (Denetim Merkezi'nin kardeşi: aynı yüzey, aynı açılış), telefonda alttan çekmece. Yer tutucuda
- * basılmışsa açık gelir, odak düğmede kalır. Açıkken görünen her şey okundu sayılır — panel
- * açıkken yüklenen kutlama da (`lib/bellSeen`).
- */
 export default function BellCenter({
   badge,
   data,

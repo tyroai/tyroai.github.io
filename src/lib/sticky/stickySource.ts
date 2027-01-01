@@ -1,9 +1,3 @@
-/**
- * Yapışkan notların Graph tarafı: "TYRO Notlar" bölümünü bul/kur, sayfaları listele, ekle,
- * değiştir, sil. Okuma `Notes.Read`, yazma `Notes.ReadWrite` (ikisi de yönetici onaylı, kullanım
- * anında sessizce; OneNote widget'ıyla aynı). Bölüm yalnız İLK NOT eklenirken kurulur: bakmak
- * kişinin OneNote'una bir şey yazmaz.
- */
 import { graphRequest, STATUS } from "@/lib/graphRequest"
 import type {
   GraphFailure,
@@ -29,7 +23,6 @@ import {
   type StickyNote,
 } from "./stickyNotes"
 
-/** Panoda gösterilen en çok not: her biri ayrı içerik isteği (OneNote 429'a hızlı düşüyor). */
 export const LIST_MAX = 12
 const CONTENT_PARALLEL = 3
 
@@ -37,7 +30,6 @@ type Picked = Record<string, string>
 
 const detailOf = (f: unknown): string | undefined => (f as { detail?: string } | null)?.detail
 
-// Bölüm kimliği oturumluk bellekte (hesap başına): her açılışta bir bulma isteği yeter.
 const sectionIds = new Map<string, string>()
 const acctKey = (account: MsalAccount) => account?.homeAccountId ?? ""
 
@@ -57,7 +49,6 @@ async function findSection(
     retry: 1,
     quiet: true,
   })
-  // OneNote'u hiç açılmamış hesap 404 verir: bölüm yok.
   if (res.status === STATUS.error && res.httpStatus === 404)
     return { status: STATUS.ready, id: null }
   if (res.status !== STATUS.ready) return { status: res.status, id: null, detail: detailOf(res) }
@@ -66,7 +57,6 @@ async function findSection(
   return { status: STATUS.ready, id }
 }
 
-/** Varsayılan defter; yoksa ilk defter; hiç defter yoksa "TYRO" defteri kurulur. */
 async function notebookId(
   instance: MsalInstance,
   account: MsalAccount,
@@ -125,7 +115,6 @@ async function ensureSection(
   return { status: STATUS.ready, id: res.data.id }
 }
 
-/** Sınırlı paralellikle eşleme (sıra korunur). */
 async function mapLimit<T, R>(items: T[], limit: number, fn: (x: T) => Promise<R>): Promise<R[]> {
   const out: R[] = new Array(items.length)
   let next = 0
@@ -145,7 +134,6 @@ export interface ListResult {
   detail?: string
 }
 
-/** Notlar (en yeni önce, en çok `LIST_MAX`): sayfa listesi + her birinin düz metni. */
 export async function listNotes(
   instance: MsalInstance,
   account: MsalAccount,
@@ -164,7 +152,6 @@ export async function listNotes(
     quiet: true,
   })
   if (res.status !== STATUS.ready) {
-    // Bölüm silinmişse (404) bellekteki kimlik düşer: sonraki ekleme yeniden kurar.
     if (res.status === STATUS.error && res.httpStatus === 404) {
       sectionIds.delete(acctKey(account))
       return { status: STATUS.ready, notes: [] }
@@ -176,7 +163,6 @@ export async function listNotes(
     const content = await fetchPageContent(instance, account, p.id, { images: false })
     return {
       id: p.id,
-      // İçerik inmezse başlık (ilk satır) yine okunur.
       text: content.status === STATUS.ready ? noteText(content.html) || p.title : p.title,
       color: colorOf(p.id, picked),
       modified: (p.edited ?? new Date(0)).toISOString(),
@@ -214,7 +200,6 @@ export async function createNote(
   }
 }
 
-/** Gövde ve başlık; başlık reddedilirse (bazı sayfalarda olur) gövde yazıldıysa başarılı. */
 export async function updateNote(
   instance: MsalInstance,
   account: MsalAccount,
@@ -239,7 +224,6 @@ export async function deleteNote(
     read: "none",
     quiet: true,
   })
-  // Zaten silinmiş (404) not da silinmiş sayılır.
   if (res.status === STATUS.ready || (res.status === STATUS.error && res.httpStatus === 404))
     return { status: STATUS.ready }
   return { status: res.status, detail: detailOf(res) }

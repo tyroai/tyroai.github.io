@@ -16,15 +16,6 @@ import { TeamContacts } from "./TeamContacts"
 
 const SPRING = { stiffness: 220, damping: 20 }
 
-/**
- * Kişi kartı. ⚠️ **ETKİLEŞİM SÜS, BİLGİ DEĞİL**: fareyle kart imleci izleyerek
- * hafifçe EĞİLİR (en çok 4–5°, ışık parlaması), fotoğraf ters yöne kayar
- * (derinlik) ve kenarda paletin gradyanı yanar. Kartın bütün bilgisi her
- * durumda görünür. Dokunmatikte ve "hareketi azalt"ta eğim de kayma da yok.
- * ⚠️ **TIKLANACAK YERDE KART DÜZ** (`data-tilt-off`): imleç iletişim
- * düğmelerine inince kart düzleşir — eğilen bir yüzeyde hedef imlecin altından
- * kayıyor ve küçük düğmeye basmak zorlaşıyordu.
- */
 export function TeamCard({ member, index, isDark }) {
   const { t } = useLocale()
   const reduce = useReducedMotion()
@@ -79,13 +70,12 @@ export function TeamCard({ member, index, isDark }) {
           isDark ? "bg-[#121216]/95" : "bg-white/95",
         )}
       >
-        {/* Geniş ekranda YATAY: fotoğraf solda, kim olduğu sağda — iki kart başlıkla
-            birlikte dizüstünde de (≈650 px görünür yükseklik) kaydırmadan sığsın.
-            Telefonda dikey: büyük fotoğraf, altında yazı. */}
+        {
+}
         <div className="flex flex-col gap-5 sm:flex-row sm:items-start">
           <div className="relative aspect-square w-full shrink-0 overflow-hidden rounded-2xl sm:w-40 lg:w-44">
-            {/* Siyah-beyaz, üstüne gelince (ya da klavye odağında) renkli: farklı ışık
-              ve fonda çekilmiş fotoğraflar bir set gibi dursun. Dosyalar renkli kalır. */}
+            {
+}
             <motion.img
               src={member.photo}
               alt={member.name}
@@ -151,9 +141,9 @@ export function TeamCard({ member, index, isDark }) {
             </li>
           ))}
         </ul>
-        {/* Kartlar eşit boyda: iletişim satırı dipte, yan yana kartlarda aynı hizada. */}
+        { }
         <TeamContacts member={member} isDark={isDark} />
-        {/* Parlama: imleci izleyen yumuşak ışık (yalnız fareyle). */}
+        { }
         {!reduce && (
           <motion.div
             aria-hidden="true"

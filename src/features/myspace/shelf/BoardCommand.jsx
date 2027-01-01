@@ -8,12 +8,6 @@ import { revealCard } from "./revealCard"
 
 const UNDO_MS = 8000
 
-/**
- * Panoya bağlı KOMUT ÇUBUĞU (Sahneler ve Yedek; tembel parça): `HomeCommand` + yazılan cümlenin
- * pano komutu olarak işlenmesi — "piyasayı göster" kartı ekler (sayfa yeni karta kayar, kart bir an
- * parlar: `revealCard`), "postaları çıkar" kaldırır (ikisi de "Geri al"lı bildirimle); komut değilse
- * cümle sohbete gider. Katalog bilgisi (`nameOf`, `zoneOf`) dışarıdan gelir.
- */
 export default function BoardCommand({ env, layout, nameOf, zoneOf, editing, bind = false }) {
   const { t } = useLocale()
   const undo = (message, prev) =>
@@ -40,7 +34,6 @@ export default function BoardCommand({ env, layout, nameOf, zoneOf, editing, bin
     undo(t("widgets.say.removed", { name: nameOf(cmd.id) }), layout.remove(slot.id, cmd.id))
     return true
   }
-  // Kadran: çubuk kartın içinde; burada yalnız komut işleyicisi kaydedilir (`commandBus`).
   useEffect(() => (bind ? setBoardCommand(onCommand) : undefined))
   if (bind) return null
   return (

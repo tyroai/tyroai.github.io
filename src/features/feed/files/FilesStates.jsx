@@ -6,18 +6,6 @@ import { ErrorCause } from "@/components/common/ErrorCause"
 import { useLocale } from "@/hooks/useLocale"
 import { cn } from "@/lib/utils"
 
-/**
- * Dosyalarım'ın durum yüzeyleri — Keşfet'in kendi reçeteleri (StateCard,
- * durum satırı, kesik çerçeveli boş kart, kehribar not), yeni bir dil DEĞİL;
- * kabuk panonunki (`.ms-surface`, 24px köşe), To-Do'nun durum kartlarının aynısı.
- *
- * ⚠️ "Soramadık ≠ dosya yok": izin/hata/oturum kartı ile BOŞ kart ayrı
- * bileşenler; birini ötekinin yerine koymak bu deponun kaçındığı hata sınıfı.
- *
- * ⚠️ **İKİ EYLEM TONU** (`actionTone`): `connect` (izin iste — dolu marka
- * düğmesi, çünkü çözüm kullanıcıda) ve `retry` (tekrar dene — çerçeveli,
- * çünkü sorun sunucuda). "Tekrar dene" bir izin penceresi AÇMAZ (D-1).
- */
 const ACTION = {
   connect:
     "rounded-full bg-brand-fill-deep px-4 py-2 text-[0.8125rem] font-semibold text-brand-on-brand shadow-sm transition",
@@ -78,20 +66,12 @@ export function StateCard({
   )
 }
 
-/** Durum satırının glif kutusu: `warn` bir sorun, `brand` gidilecek yer, `muted` bilgi. */
 const GLYPH = {
   warn: "bg-amber-500/10 text-amber-700 dark:text-amber-400",
   brand: "bg-brand/[0.1] text-brand-ink",
   muted: "bg-muted text-muted-foreground",
 }
 
-/**
- * Listenin YERİNDE tek satır durum (açılışın boş · izin · hata · oturum hâli).
- * Kart değil, satır boyunda: listenin kabuğu, 44px glif, başlık + açıklama —
- * sebep ve çare ilk ekranda, pano sakin kalır. Eylem yazısıyla görünür
- * ("Bağlan", "Tekrar dene"), tonu `StateCard`ınki; `to` uygulama içi bir YER
- * açar (push), `onAction` düğmedir. Dar kapsayıcıda eylem metnin altına iner.
- */
 export function StateRow({
   icon = Alert02Icon,
   tone = "muted",
@@ -132,7 +112,7 @@ export function StateRow({
           {body && (
             <p className="mt-0.5 text-[0.8125rem] leading-snug text-muted-foreground">{body}</p>
           )}
-          {/* 11px ayrıntı soluk DEĞİL: `/70` axe'in 4,5:1 kontrastından düşüyordu. */}
+          { }
           {detail && (
             <p className="mt-0.5 text-[0.6875rem] tabular-nums text-muted-foreground [overflow-wrap:anywhere]">
               {detail}
@@ -187,7 +167,6 @@ export function EmptyCard({ title, body, children, className }) {
   )
 }
 
-/** Kısmi sonuç (kehribar) ya da kapsam notu (soluk) — listenin üstünde. */
 export function Notice({ tone = "muted", children, action, onAction }) {
   return (
     <div
@@ -212,13 +191,6 @@ export function Notice({ tone = "muted", children, action, onAction }) {
   )
 }
 
-/**
- * Satır iskeleti — GERÇEK satırın biçiminde (44px rozet + iki satır), yüklenince
- * liste zıplamasın. Satır kutuları gerçek yazı sınıflarıyla ayrılıyor
- * (görünmez boşluk + ortada çubuk), çıplak `h-3` çubuk değil.
- * Genişlikler sabit bir dizi: rastgelelik her çizimde başka bir iskelet demekti.
- * `withLocation` eski çağrılar için kabul ediliyor: konum artık meta satırında.
- */
 const NAME_W = [
   "w-[62%]",
   "w-[48%]",
@@ -255,7 +227,6 @@ export function RowsSkeleton({ rows = 6 }) {
   )
 }
 
-/** Sık klasörlerin hap satırı yüklenirken — gerçek haplarının boyunda (dokunmatikte 44px). */
 export function FolderChipsSkeleton() {
   return (
     <div aria-hidden="true" className="flex items-center gap-1.5 overflow-hidden">
@@ -272,13 +243,6 @@ export function FolderChipsSkeleton() {
   )
 }
 
-/**
- * Parça inene kadar (`Suspense`) çizilen pano — `FeedPage` onu dışarıda,
- * `FeedFiles`in kapsayıcısı DOĞMADAN çiziyor; bu yüzden kendi
- * `@container/files`ını taşıyor. Arama satırı + şerit aynı yerde, altında
- * açılışta `FilesHome`in yükleme hâli (klasör çipleri + son dosyalar), başka
- * görünümde satırlar — parça inince pano zıplamasın.
- */
 export function FilesSkeleton({ home = true }) {
   const { t } = useLocale()
   return (

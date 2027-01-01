@@ -8,7 +8,6 @@ import { useTibotPeek } from "@/lib/tibot/tibotPeek"
 const VISIT_KEY = "tyro-widgets-last-visit"
 const OPTS_DAY = { weekday: "long" }
 
-/** Önceki ziyaretin anı (bu tarayıcıda); okunduktan sonra şimdiyle değişir. */
 function useLastVisit() {
   const [since] = useState(() => {
     try {
@@ -22,7 +21,6 @@ function useLastVisit() {
     try {
       localStorage.setItem(VISIT_KEY, String(Date.now()))
     } catch {
-      /* gizli pencere: "son ziyaret" satırı çizilmez */
     }
   }, [])
   return since
@@ -31,16 +29,8 @@ function useLastVisit() {
 export const plural = (t, key, n, params = {}) =>
   t(`${key}.${n === 1 ? "one" : "other"}`, { n, ...params })
 
-/**
- * TYRO brifinginin verisi — TYRO brifingi, Karşılama kartı ve telefondaki karşılama çekmecesi ortak: öncelik
- * sırasıyla maddeler (`lib/brief`), bugün kalan ve bir sonraki iş gününün
- * toplantıları, ipuçlarının listeleri ve "son girişten beri yeni posta". Cümleler
- * (vurgulu toplantı ifadeleriyle) `useBriefLines`ta.
- */
 export function useBrief(ctx) {
   const { cal, mail, focus, feedFresh, now, pageAccess } = ctx
-  // Ticket sayıları (yalnız kitlede): listenin son okumasından; okunmadıysa bir kez okunur — kod
-  // ayrı parçada iner (Anasayfa paketine girmez).
   const peek = useTibotPeek()
   const tibot = pageAccess.tibot ? peek : null
   useEffect(() => {
@@ -69,7 +59,6 @@ export function useBrief(ctx) {
     tibotLate: tibot?.late ?? 0,
     tibotWaiting: tibot?.waiting ?? 0,
   })
-  // Header rozetiyle aynı küme: bugün gelen ve okunmamış (Anasayfa özetinin ipucu da bu).
   const unreadMail = useMemo(() => {
     const start = new Date(now)
     start.setHours(0, 0, 0, 0)
@@ -85,7 +74,6 @@ export function useBrief(ctx) {
     part,
     items,
     nextMeetings,
-    /** Bugünün bitmemiş toplantıları (sıralı). */
     left,
     dayName,
     doneToday: tasks.filter((x) => x.done).length,

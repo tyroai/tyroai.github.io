@@ -24,7 +24,6 @@ function Note({ children }) {
   )
 }
 
-/** Yaklaşan izinler: tarih aralığı (yıllı) · tür (ekip arkadaşında "İzinde") · süre. */
 function Upcoming({ list }) {
   const { t, locale } = useLocale()
   return (
@@ -55,7 +54,6 @@ function Upcoming({ list }) {
   )
 }
 
-/** Şu anki durum: "Bugün izinde · son gün 16 Eki" ve altında iznin satırı. */
 function StatusBox({ line, current }) {
   const { t, locale } = useLocale()
   return (
@@ -79,20 +77,13 @@ function StatusBox({ line, current }) {
   )
 }
 
-/**
- * Kişi bölmesinin izin bölümü. Bana bağlıda: şu anki durum, yıllık bakiye, bu yılın türlere göre
- * dağılımı, yaklaşan izinler. Yöneticide ve ekip arkadaşında YALNIZ izin günleri (şu anki durum,
- * yaklaşan izinler — türsüz) ve bunu söyleyen not; bakiye ve tür yok. ERP okunamazsa tek not.
- */
 export function MemberLeaves({ row, today, status }) {
   const { t, locale } = useLocale()
   const titleId = useId()
-  // Bakiye ve tür bana bağlıda ve kişinin kendisinde.
   const report = row.relation === "report" || row.relation === "self"
   const year = today.getFullYear()
   const data = useMemo(() => memberYear(row.leaves, year, today), [row.leaves, year, today])
   const line = statusLine(row.status, t, locale)
-  // Bölüm bazında: izinler ve bakiye ayrı düşebilir; ikisi de yoksa tek not.
   const leaves = status.leaves === "ready" && row.matched
   const balance = report && status.balance === "ready" && row.matched
   const note =

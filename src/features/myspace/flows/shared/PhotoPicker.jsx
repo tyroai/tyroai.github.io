@@ -1,6 +1,5 @@
 import { useState } from "react"
 
-/** Dairenin içi: fotoğraf; inmezse `fallback`. */
 function Disc({ src, fallback }) {
   const [failed, setFailed] = useState(false)
   if (!src || failed) return fallback ?? null
@@ -18,11 +17,6 @@ function Disc({ src, fallback }) {
   )
 }
 
-/**
- * Fotoğraflı daire ızgarası (izin türleri, sık kullanılan masraf kategorileri; şehirlerin dili).
- * `items`: `{ value, name, src, tip? }` — `tip` üstüne gelince ipucu. Seçili olan halkalı.
- * `art`: görsel saydam zeminli illüstrasyon; daireye kırpılmaz, tonlu zeminde paylı durur.
- */
 export function PhotoPicker({ items, value, onPick, label, columns, art }) {
   return (
     <div

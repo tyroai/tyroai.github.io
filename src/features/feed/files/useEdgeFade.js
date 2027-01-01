@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react"
 
-/** Kayan şeridin hangi kenarında kesik içerik var: "" | "start" | "end" | "both". */
 function edgesOf(el) {
   const max = el.scrollWidth - el.clientWidth
   if (max <= 1) return ""
@@ -8,10 +7,6 @@ function edgesOf(el) {
   return x <= 1 ? "end" : x >= max - 1 ? "start" : "both"
 }
 
-/**
- * Yatay kayan şeridin solma kenarı (`data-fade`, görünüşü `files.css`te): yalnız kesik tarafta
- * solar — sonu görünür, devamı olduğu anlaşılır; sığıyorsa hiç solmaz.
- */
 export function useEdgeFade(ref) {
   const [edges, setEdges] = useState("")
   useEffect(() => {

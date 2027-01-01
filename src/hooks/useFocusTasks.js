@@ -29,47 +29,16 @@ import { focusSnapshot, keepStale, saveFocusSnapshot } from "@/lib/homeSnapshots
 import { onSessionClear } from "@/lib/sessionCache"
 import { onWake } from "@/lib/sleepMode"
 
-/**
- * "Bugünün görevleri"nin TEK kapısı — Microsoft To Do varsa o, yoksa bu tarayıcı.
- *
- * | durum | kart |
- * |---|---|
- * | `loading` | iskelet |
- * | `ready` + `todo` | To Do'nun bugün/gecikmiş görevleri; değişiklik To Do'ya yazılır |
- * | `denied` + `local` | yerel liste (bugünkü davranış) + "To Do'ya bağlan" |
- * | `error` + `todo` | "şu an ulaşılamıyor" + Tekrar dene — yerel listeye DÜŞÜLMEZ |
- * | oturum yok (`?devauth`) | yerel liste, bağlan düğmesi yok |
- *
- * ⚠️ **HATA YEREL LİSTEYE DÜŞÜRMEZ.** `denied` (izin yok) ile `error` (ağ,
- * sunucu) ayrı hâller: izin yokken yerel liste DOĞRU cevap; bir ağ hatasında
- * ise kişinin To Do'su vardır ve yerine eski bir yerel liste göstermek "işlerin
- * bunlar" diye yalan söylemek olurdu.
- *
- * ⚠️ **YEREL LİSTE İLK BAĞLANIŞTA TO DO'YA TAŞINIR** — iş iş, her biri To Do'ya
- * yazıldıktan SONRA yerelden silinerek (yarıda kesilen taşıma veri kaybetmez,
- * tekrar koşunca kalanlar taşınır). Modül düzeyindeki `migrating` sözü aynı
- * anda iki taşımayı (StrictMode'un çift efekti, iki sekme) önlüyor.
- *
- * ⚠️ **ÖNBELLEK BELLEKTE, HESAP + GÜN ANAHTARLI** ve çıkışta düşüyor
- * (`clearTodoCache`, `lib/sessionCache`): görev başlıkları kişinin kendi verisi, ortak bir
- * tarayıcıda diske yazılmaz. 15 dk tazelik; sekmeye dönüşte bayatsa yeniden
- * çekilir — To Do'da Outlook'tan eklenen iş karta öyle düşüyor.
- *
- * ⚠️ **DEĞİŞİKLİKLER İYİMSER**: kart hemen değişir, To Do reddederse geri alınır
- * ve bir bildirim çıkar. Beklemek her tıklamayı bir ağ turuna bağlardı.
- */
 
-let cache = null // { key, day, tasks, defaultListId, at }
+let cache = null
 let migrating = null
 const FRESH_MS = 15 * 60_000
-// Header tepsisinin To-Do yüzü yalnız bellekteki son okumayı gösterir: değişince haber ver.
 const watchers = new Set()
 const tellWatchers = () => {
   for (const fn of watchers) fn()
 }
 function setCache(next) {
   cache = next
-  // Cihazdaki son görüntü (`lib/homeSnapshots`): hesap kimliği değere yazılmaz.
   if (next) {
     const { key: owner, day, tasks, defaultListId, skipped, detail } = next
     saveFocusSnapshot(owner, { day, tasks, defaultListId, skipped, detail })
@@ -77,7 +46,6 @@ function setCache(next) {
   tellWatchers()
 }
 
-/** Bugünün görevlerinin bellekteki son hâli (`{ key, day, tasks }` ya da `null`); istek atmaz. */
 export const peekFocusTasks = () => cache
 export function watchFocusTasks(fn) {
   watchers.add(fn)
@@ -90,8 +58,6 @@ export function clearTodoCache() {
 }
 onSessionClear(clearTodoCache)
 
-// To-Do sayfası yazdıysa bu önbellek bayat (`lib/todoSync.js`): sayfada eklenen
-// bugünün işi Akışım'a dönünce görünmeli, bir dakika beklemeden.
 onTodoChanged((source) => {
   if (source !== "focus") setCache(null)
 })
@@ -101,7 +67,6 @@ function accountOf(instance, key) {
   return instance.getAllAccounts().find((a) => a.homeAccountId === key) ?? null
 }
 
-/** Geçici (iyimser) görev kimliği sayacı — modül ömrü boyunca artar. */
 let tempSeq = 0
 
 export function useFocusTasks() {
@@ -111,11 +76,8 @@ export function useFocusTasks() {
   const local = useMySpaceTasks()
   const [nonce, setNonce] = useState(0)
   const bump = useCallback(() => setNonce((n) => n + 1), [])
-  // Durum HESAPLA BİRLİKTE tutulur; hesap değişince eski hesabın görevleri
-  // yeni oturumda bir kare bile çizilmez (Keşfet kancalarının kuralı).
   const [state, setState] = useState(() => {
     const today = localDayKey()
-    // Bellek boşsa (sayfa yeni açıldı) cihazdaki bugünün görüntüsü; `at: 0` = bayat, yine okunur.
     if (key && (!cache || cache.key !== key)) {
       const snap = focusSnapshot(key, today)
       if (snap) cache = { ...snap, key, at: 0 }
@@ -124,7 +86,6 @@ export function useFocusTasks() {
       ? {
           key,
           status: "ready",
-          // Görüntüden geldi (`at: 0`): tazeleme hata verirse kart bununla kalır.
           stale: cache.at === 0,
           tasks: cache.tasks,
           defaultListId: cache.defaultListId,
@@ -137,8 +98,6 @@ export function useFocusTasks() {
   useEffect(() => {
     if (!key) return undefined
     const today = localDayKey()
-    // Açılışta bellek tazeyse ağa çıkılmaz (Anasayfa'ya dönüş, header penceresi): her açılış To Do'yu
-    // baştan tarıyordu. Yenile ve başka yüzeyin yazması `nonce`la geçer.
     if (
       nonce === 0 &&
       cache?.key === key &&
@@ -146,7 +105,6 @@ export function useFocusTasks() {
       Date.now() - cache.at < FRESH_MS
     ) {
       const hit = cache
-      // eslint-disable-next-line react-hooks/set-state-in-effect
       setState((s) =>
         s.key === key && s.status === "ready" && !s.stale
           ? s
@@ -173,21 +131,15 @@ export function useFocusTasks() {
           defaultListId: null,
           detail: res.detail ?? "",
         }
-        // Elde bugünün görüntüsü varsa kart onunla kalır (`keepStale`).
         setState((s) => (s.key === key ? keepStale(s, failed, (p) => p.tasks.length > 0) : failed))
         return
       }
       const { tasks, defaultListId, skipped = 0, detail = "" } = res
-      // Kısmi sonuç (okunamayan liste) önbelleğe GİRMEZ: bir sonraki açılış
-      // eksik listeyi yeniden sorsun, 15 dk boyunca eksik kalmasın.
       setCache(
         skipped ? null : { key, day: today, tasks, defaultListId, skipped, detail, at: Date.now() },
       )
-      // Kısmi sonuç bellekte tutulmaz ama bugün için cihazda daha iyi bir görüntü yoksa yazılır:
-      // To Do takılırken (listelerin bir kısmı okunamıyor) bir sonraki açılış iskelet beklemesin.
       if (skipped && !focusSnapshot(key, today))
         saveFocusSnapshot(key, { day: today, tasks, defaultListId, skipped, detail })
-      // Satır anahtarları korunur (`keepKeys`): tazelenen liste satırları yeniden çizdirmesin.
       setState((s) => ({
         key,
         status: "ready",
@@ -202,11 +154,8 @@ export function useFocusTasks() {
     }
   }, [key, nonce, instance])
 
-  // Başka yüzey yazdıysa açık kart yeniden okur (`useTodoChangeRefresh`). Panonun (800 ms) ARDINDAN:
-  // sığ tarama uçuştaki derin taramaya bağlanır (`lib/todoScan`), aynı yazma için iki tarama gitmez.
   useTodoChangeRefresh("focus", bump, 850)
 
-  // Sekmeye dönüşte bayatsa tazele (Outlook'tan eklenen iş karta düşsün).
   useEffect(() => {
     if (!key) return undefined
     const onVisible = () => {
@@ -220,7 +169,6 @@ export function useFocusTasks() {
         setNonce((n) => n + 1)
       }
     }
-    // Uyanınca (sekmeye dönüş ya da 15 dk boşluktan sonra ilk dokunuş): `lib/sleepMode`.
     return onWake(onVisible)
   }, [key])
 
@@ -231,16 +179,12 @@ export function useFocusTasks() {
   const mode = !key || current.status === "denied" ? "local" : "todo"
   const ready = mode === "todo" && current.status === "ready"
 
-  // Yerel listeyi To Do'ya taşı — bir kez, bağlantı ilk hazır olduğunda.
   useEffect(() => {
     if (!ready || !local.length || !current.defaultListId || migrating) return
     const account = accountOf(instance, key)
     const listId = current.defaultListId
     const today = localDayKey()
     const items = [...local]
-    // ⚠️ To Do'da AYNI ADLA zaten duran iş İKİNCİ KEZ YAZILMAZ: iki yerde de
-    // tutan kişide her işi çift görürdü. Karşılaştırma büyük/küçük harf ve
-    // boşluk duyarsız; eşleşen yerel satır yalnız yerelden silinir.
     const norm = (x) =>
       String(x ?? "")
         .trim()
@@ -285,7 +229,6 @@ export function useFocusTasks() {
         const tasks = fn(s.tasks)
         if (cache && cache.key === key) {
           cache = { ...cache, tasks }
-          // Güncelleyici saf kalmalı: abonelere çizimden sonra haber verilir.
           queueMicrotask(tellWatchers)
         }
         return { ...s, tasks }
@@ -305,9 +248,6 @@ export function useFocusTasks() {
       if (!clean || !ready || !current.defaultListId) return false
       const today = localDayKey()
       const temp = {
-        // ⚠️ Sayaç ŞART: aynı milisaniyedeki iki ekleme (çok satırlı yapıştırma,
-        // hızlı Enter) aynı geçici kimliği alıyordu ve ilk sunucu yanıtı HEPSİNİ
-        // aynı göreve çeviriyordu — React'ta yinelenen anahtar, listede çift iş.
         id: `tmp-${Date.now().toString(36)}-${++tempSeq}`,
         listId: current.defaultListId,
         title: clean,
@@ -324,7 +264,6 @@ export function useFocusTasks() {
         today,
       }).then((res) => {
         if (res.status === STATUS.ready) {
-          // Satırın anahtarı geçici kimlikte kalır (`uiKey`): sunucu kimliğine geçerken satır yenilenmesin.
           patchTasks((list) =>
             list.map((x) => (x.id === temp.id ? { ...res.task, uiKey: temp.id } : x)),
           )
@@ -393,8 +332,6 @@ export function useFocusTasks() {
     [mode, current.tasks, patchTasks, instance, key, fail],
   )
 
-  // Öneriden "Bugüne al": tarih To Do'ya yazılırken iş listede hemen görünür; yazılamazsa
-  // çağıran `release` ile geri alır (panonun `updateTask`i hatayı zaten söyler).
   const adopt = useCallback(
     (task) => patchTasks((list) => adoptTask(list, task, localDayKey())),
     [patchTasks],
@@ -412,7 +349,6 @@ export function useFocusTasks() {
 
   const retry = useCallback(() => setNonce((n) => n + 1), [])
 
-  // DEV: `?data=worst` en kötü veri (src/dev/worstCase); üretimde ölü kod.
   const worst = import.meta.env.DEV ? worstFocus(() => setNonce((n) => n + 1)) : null
   if (worst) return worst
   const tasks = mode === "local" ? local : current.tasks
@@ -422,10 +358,8 @@ export function useFocusTasks() {
     loading: mode === "todo" && current.status === "loading",
     tasks,
     canConnect: Boolean(key) && current.status === "denied",
-    // Okunamayan liste sayısı ve arızanın kısa adı ("HTTP 429 · …").
     skipped: mode === "todo" ? (current.skipped ?? 0) : 0,
     detail: mode === "todo" ? (current.detail ?? "") : "",
-    // To Do'ya bağlanılamadıysa (izin) nedeni: yerel listede "Bağlan"ın yanında yazılır.
     connectDetail: current.status === "denied" ? (current.detail ?? "") : "",
     full: mode === "local" && tasks.length >= MAX_TASKS,
     add,

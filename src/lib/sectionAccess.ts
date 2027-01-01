@@ -1,9 +1,5 @@
-// Bölümlerin kapısı (tyroProject, tyroTicket; fail-closed). Görme: uygulama yöneticisi ∨ BT'nin Entra grubu ∨
-// Güvenlik › Yetkiler'de bölümün adı. Cevap gelene dek "pending"; soru sorulamadıysa "unknown" (ret
-// değildir). Görevli aynı kuralı uygular: `api/lib/tyroSection.js`.
 import { catalogNameKey } from "@/lib/agentName"
 
-// Dağıtıma göre değişebilir: VITE_RM_EDITOR_GROUP_ID (eski ad VITE_ADMIN_GROUP_ID da okunur).
 export const BT_GROUP_ID: string =
   import.meta.env.VITE_RM_EDITOR_GROUP_ID ||
   import.meta.env.VITE_ADMIN_GROUP_ID ||
@@ -12,17 +8,14 @@ export const BT_GROUP_ID: string =
 type Answer = boolean | "unknown" | undefined
 
 export interface Who {
-  /** BT grubunda mı. */
   editor: Answer
   appAdmin: Answer
   authState: "anonymous" | "pending" | "unknown" | "ready"
-  /** Yetki satırındaki uygulama adları. */
   apps?: string[]
 }
 
 export interface Verdict {
   state: "pending" | "granted" | "denied" | "unknown"
-  /** BT grubu: tyroProject'te düzenleme hakkı. */
   edit: boolean
 }
 

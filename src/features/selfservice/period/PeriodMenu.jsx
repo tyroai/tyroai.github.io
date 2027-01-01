@@ -20,19 +20,11 @@ import { GHOST, ICON } from "../chips"
 import { countText } from "../kinds"
 import { updatedText } from "./updatedText"
 
-// Sohbet rıhtımı pencerede Escape dinliyor: menüyü kapatan Escape rıhtımı kapatmasın.
 const stopEscape = (e) => e.stopPropagation()
-// Kısa menüler kipsiz (`modal={false}`): sayfa `aria-hidden` olmaz, içinde odaklanabilir öğe
-// kalan gizli bölge doğmaz; odak yine menüde başlar, Escape ve dışarı dokunuş kapatır.
 const ITEM = "min-h-9 text-[0.8125rem] pointer-coarse:min-h-11"
 
-/**
- * Telefonun dönem seçicisi — tek kompakt düğme (takvim ikonu + "2026 ▾"), açılınca yıllar +
- * Tümü. Seçili dönem özeti, sekme sayılarını, raporu ve listeyi süzer (genişte `PeriodBar`).
- */
 export function PeriodMenu({ years, year, onYear }) {
   const { t } = useLocale()
-  // Yatay telefonda düğmenin altında yer yok (44 px'lik seçenekler kayardı): menü yanına açılır.
   const short = useMediaQuery("(max-height: 500px)")
   const all = t("selfService.allYears")
   const current = year ?? all
@@ -85,10 +77,6 @@ export function PeriodMenu({ years, year, onYear }) {
   )
 }
 
-/**
- * Telefonun "⋯" menüsü: Yenile (son okuma saatiyle) ve Dışa aktar (süzülmüş listenin CSV'si).
- * Yenilerken tetik dönen ikon olur (`aria-busy`): menü kapansa da iş sürdüğü görünsün.
- */
 export function ToolsMenu({ updatedAt, onRefresh, busy, onExport, exportCount }) {
   const { t, locale } = useLocale()
   const updated = updatedText(updatedAt, locale)

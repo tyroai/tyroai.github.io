@@ -15,25 +15,15 @@ import { usePager } from "./paging/usePager"
 import { useNarrow } from "./useNarrow"
 import { useCardRefresh } from "@/components/common/cardRefresh/cardRefresh"
 
-// İçerik bundan darsa tek sütun, sayfada 3 kişi: iki sütunda adlar "Meh…" diye kesiliyordu.
 const ONE_COLUMN_PX = 300
 
 const ORDER = { available: 0, busy: 1, away: 2, offline: 3 }
 
-/**
- * Ekibim bugün — yöneticim, ekip arkadaşlarım ve bana bağlı olanlar: canlı
- * Teams durumu (nokta) ve otomatik yanıtı açık olanlar ("ofis dışında").
- * Kişiye basınca kişi kartı. Önce müsaitler, ofis dışındakiler en sonda.
- */
 export function TeamTodayWidget({ className }) {
   const { t } = useLocale()
-  // 15 dk: izin ve otomatik yanıt gün içinde seyrek değişir; anlık için kartın Yenile'si.
   const res = useWidgetData("team-today", fetchTeam, 15 * 60_000)
   useCardRefresh(res.refresh)
   const people = res.data ?? []
-  // Durum `fetchTeam`den (tek istek). Ofis dışındakiler en sonda; gerisi
-  // müsait → meşgul → uzakta → çevrimdışı → bilinmiyor. Sayfa başına 6 kişi
-  // (2×3; dar kartta 1×3), fazlası sağa/sola sayfa; fotoğraf yalnız görünen sayfanınki.
   const rank = (p) => (p.away ? 9 : (ORDER[p.presence] ?? 5))
   const sorted = [...people].sort((a, b) => rank(a) - rank(b))
   const body = useRef(null)

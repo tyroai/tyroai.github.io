@@ -1,8 +1,5 @@
-/* Tyro kadranı — SVG katmanı (prototip `b-kadran-sahne.html` › "Tyro: görünür saatler, şu anki
-   saat dilimi"). Maskot, balon ve hızlı eylemler `tyroLayer.css`te. */
 
 .kd-dial[data-face="insan"] {
-  /* Düz beyaz yüzde ray görünsün (prototipin düz zemin değeri): ortak `--kd-track` cam zemin içindir. */
   --kd-in-track: rgb(15 20 30 / 0.07);
 }
 .dark .kd-dial[data-face="insan"] {
@@ -23,9 +20,6 @@
   fill: var(--kd-accent-ink);
   opacity: 1;
 }
-/* Kürenin üstündeki saat: kadranın en okunur yazısı (ürün sahibi: "belli olmuyor"). Ana saat
-   yazılarından büyük ve kalın, tam koyulukta; iki nokta Tyro'nun vurgu tonunda (şu anki saatin
-   yazısıyla aynı mor). Yanıp sönme yok. */
 .kd-dial[data-face="insan"] .in-time {
   font: 700 18px var(--font-sans, inherit);
   font-variant-numeric: tabular-nums;

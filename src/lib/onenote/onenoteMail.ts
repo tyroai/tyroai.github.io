@@ -1,19 +1,5 @@
-/**
- * OneNote sayfasını E-POSTANIN GÖVDESİ olarak hazırlar (okuyucunun "E-postayla gönder"i): alıcının
- * deftere erişimi yok, bağlantı işe yaramaz; notun kendisi biçimiyle okunur şekilde postaya girer.
- * Saf (DOM ayrıştırıcısı dışında bağımlılık yok): testli (`tests/unit/onenoteMail.test.ts`).
- *
- * - Güvenli sadeleştirme: betik, çerçeve, form, ek nesne ve `on…` öznitelikleri atılır; yalnız
- *   http(s)/mailto bağlantısı kalır; satır içi stilden yalnız yazı biçimi geçer (konum, boyut kutusu
- *   düşer: posta istemcisinde taşar).
- * - Görseller (sayfadaki gömülü `data:` görseller) gömülü ek olur (`cid:`): posta istemcileri
- *   `data:` adresini çoğunlukla göstermez. Uzak (indirilememiş) görsel alıcıda zaten açılmaz, atılır.
- *   Görsel sayısı ve toplam boyut sınırlı (Graph'ın tek istek sınırı ~4 MB).
- * - Yapılacak etiketi ☐/☑ olarak yazılır (stil sayfası olmadan görünür kalsın).
- */
 
 export const MAX_INLINE_IMAGES = 8
-/** Gömülü görsellerin toplam ham boyutu (bayt). */
 export const MAX_INLINE_BYTES = 2.5 * 1024 * 1024
 
 export interface MailAttachment {
@@ -28,7 +14,6 @@ export interface MailAttachment {
 export interface NoteMail {
   html: string
   attachments: MailAttachment[]
-  /** Sınır yüzünden ya da uzak olduğu için posta gövdesine girmeyen görsel sayısı. */
   droppedImages: number
 }
 
@@ -48,7 +33,6 @@ const SAFE_STYLE = new Set([
 
 const escapeHtml = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`)
 
-/** Kişinin yazdığı not: kaçırılmış, satır sonları korunur. */
 export function messageHtml(message: string): string {
   const text = message.trim()
   if (!text) return ""
@@ -145,8 +129,6 @@ export function noteMail({
     }
   })
 
-  // Sayfanın ilk satırı çoğu kez başlığın kendisi: başlık bloğu zaten yazıyor, ikinci kez yazılmaz.
-  // OneNote içeriği sarmalayıcı div'lerle gelir: ilk YAPRAK bloğa inilir.
   let first = doc.body.firstElementChild
   while (first && first.tagName === "DIV" && first.firstElementChild)
     first = first.firstElementChild
@@ -169,7 +151,6 @@ export function noteMail({
   return { html: out, attachments, droppedImages: dropped }
 }
 
-/** Gönderme penceresindeki önizleme: `cid:` ekler yerine `data:` — alıcının göreceğinin aynısı. */
 export function previewHtml(mail: NoteMail): string {
   const byId = new Map(mail.attachments.map((a) => [a.contentId, a]))
   return mail.html.replace(/cid:(onenote-img-\d+)/g, (whole, id: string) => {

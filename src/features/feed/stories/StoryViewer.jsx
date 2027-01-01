@@ -17,26 +17,15 @@ import { STORY_ICON, storyCaption, storyContext, storyRing } from "./storyData"
 import { useStoryGestures } from "./useStoryGestures"
 import "../feedDesktop.css"
 
-/** Her hikâyenin ekranda kalma süresi; fare üstündeyken, duraklatılınca ya da menü açıkken işlemez. */
 const STEP_MS = 7000
 
 const BTN =
   "grid size-8 place-items-center rounded-full text-muted-foreground transition hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 pointer-coarse:size-11"
 const SIDE =
   "absolute top-1/2 grid size-10 -translate-y-1/2 place-items-center rounded-full bg-popover text-foreground shadow-lg ring-1 ring-foreground/10 transition hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/50 pointer-coarse:size-11"
-// Kartı kaplayan önceki/sonraki bölgesi: sürükleme sayfayı kaydırmasın, basılı tutmak seçim açmasın.
 const ZONE =
   "h-full touch-none select-none [-webkit-touch-callout:none] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand/40"
 
-/**
- * Hikâye görüntüleyicisi (Instagram): üstte ilerleme çubukları, ortada halkalı avatar, altta Kutla.
- * Masaüstünde ortada tek kart ve yanlarda oklar; telefonda (`full`) tam ekran, Geri tuşu ve aşağı
- * çekmek kapatır. Kartın sol üçte biri önceki, kalanı sonraki hikâye (dokunuş, tık ya da Enter);
- * basılı tutmak duraklatır, yana kaydırmak geçer (`useStoryGestures`). ← → gezinir, Esc ve dışarı
- * tıklama kapatır (Radix Dialog: odak tuzağı ve odak dönüşü). Süre dolunca sonrakine geçer,
- * sonuncuda kapanır; fare üstündeyken, duraklatılınca ya da Kutla menüsü açıkken durur. Hareketi
- * azalt'ta otomatik geçiş yok (kullanıcı kendisi gezinir).
- */
 export function StoryViewer({
   stories,
   photos,
@@ -64,7 +53,6 @@ export function StoryViewer({
     },
     [total, onClose, onIndex],
   )
-  // Telefonda son hikâyede "sonraki" kapatır (Instagram); masaüstünde son kartta bir şey yapmaz.
   const next = () => (last && full ? onClose() : go(index + 1))
   const prev = () => go(index - 1)
   const gestures = useStoryGestures({
@@ -81,7 +69,6 @@ export function StoryViewer({
   const date = storyDateLine(t, locale, s)
   const running = !(reduce || paused || hover || gestures.held)
   const advance = () => {
-    // Menü ya da kişi kartı açıkken süre baştan başlar; kullanıcı onu okuyor.
     if (cardRef.current?.querySelector('[aria-expanded="true"]')) setCycle((c) => c + 1)
     else go(index + 1, true)
   }
@@ -93,8 +80,6 @@ export function StoryViewer({
     else return
     e.preventDefault()
   }
-  // Telefonda kapanış Geri adımını geri alır; gönderi o bittikten sonra açılır, yoksa geri alma
-  // gönderinin adresini silerdi.
   const open = () => {
     onClose()
     afterBackSettles(() => onOpenPost(s.postId))
@@ -204,8 +189,8 @@ export function StoryViewer({
             </DialogClose>
           </div>
 
-          {/* Bölgeler kartın tamamını kaplar; avatar ve metin dokunuşu geçirir, başlık ve eylemler
-              üstte (`z-10`). Başlıktan SONRA: açılışta odak duraklat düğmesine gitsin, bölgeye değil. */}
+          {
+}
           <div className="absolute inset-0 z-0 flex">
             <button
               type="button"

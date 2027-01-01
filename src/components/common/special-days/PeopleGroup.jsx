@@ -12,12 +12,6 @@ const LABEL = {
   joiner: "special.group.joiners",
 }
 
-/**
- * Kutlanan kişinin satırı; basınca kişi kartı açılır (Keşfet'in rayıyla aynı kart, günün
- * bağlamıyla). Ekibinden ya da departmanından biri (`circle`) halkalı fotoğraf ve "Ekibin" /
- * "Departmanın" etiketiyle öne çıkar. Tür bölümün başlığında; sağda yalnız ayırt eden bilgi
- * kalır (kaçıncı yıl, "Senin günün"). Ad `lang="tr"`: Türkçe adlar.
- */
 function PersonRow({ person, photo, dayText, isToday, t }) {
   const years = t("feed.cel.years", { count: person.years })
   const meta = person.self ? t("person.selfDay") : person.kind === "anniversary" ? years : null
@@ -70,11 +64,6 @@ function PersonRow({ person, photo, dayText, isToday, t }) {
   )
 }
 
-/**
- * Bir tür (doğum günü · yıl dönümü · katılan) için başlık + kişiler. `limit`: kalabalık günde
- * ilk bu kadarı görünür, kalanı "N kişi daha" ile açılır (tek kişi için düğme çizilmez); açılınca
- * odak yeni gelen ilk satıra geçer.
- */
 export function PeopleGroup({ kind, people, photoOf, dayText, isToday, t, limit }) {
   const [all, setAll] = useState(false)
   const list = useRef(null)

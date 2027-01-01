@@ -25,14 +25,6 @@ const dayOf = (key) => {
   return new Date(y, m - 1, d)
 }
 
-/**
- * Özetin "açık işler" satırındaki görevin önizlemesi: başlık, teslim
- * (gecikmişse kırmızı), önem, hatırlatma, not ve adımlar. Microsoft To Do'daki
- * görevin tam hâli açılınca istenir (`useTodoTask`); gelene kadar kısa model
- * görünür. Yerel listedeki iş (To Do yok) yalnız başlığını ve bunu söyler.
- * Dipte "To-Do'da aç" görevin ayrıntısını To-Do sayfasında açar. `actions`: onun üstünde eşit
- * genişlikte düğmeler (Bugünün görevleri: Tamamla · Bugünden çıkar — `tasks/TaskDetail`).
- */
 export function TaskPreviewCard({ task, openTo, actions = null }) {
   const { t, locale } = useLocale()
   const res = useTodoTask(task)

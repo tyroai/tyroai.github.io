@@ -12,7 +12,6 @@ import { cn } from "@/lib/utils"
 import { delegateCandidates, typedCandidate } from "../../lib/delegateCandidates"
 import { FieldTile } from "../field/FieldTile"
 
-/** Baş harfler: ad soyad → iki harf, adres → ilk harf. */
 const initials = (name) =>
   String(name || "?")
     .split(/[\s.@]+/)
@@ -44,25 +43,13 @@ function Avatar({ photo, name, className }) {
   )
 }
 
-/**
- * Temsilcinin karosu: talep formunun alan karosu (`FieldTile`), içinde ad ya da e-posta yazılır,
- * altında öneriler — yalnız şirketin aktif çalışanları (şirket rehberi; yazıştıkların önce,
- * `lib/delegateCandidates.js`). Seçilince
- * karo kişiyi gösterir (fotoğraf · ad · giriş adresi) ve sağında kaldırma düğmesi. Tam e-posta
- * adresi yazmak da seçer (Enter ya da alandan çıkış) — yalnız rehberdeki aktif çalışansa. Değer `{ name, address }`;
- * adres GİRİŞ adresidir (dizinde `upn` varsa o: ERP kullanıcısı onun @'ten önceki kısmı).
- * Liste akışta, karonun altında: pencerenin gövdesi kayar, yüzen liste kırpılırdı.
- */
 export function DelegatePicker({ id, value, onChange, state, describedBy, initialQuery = "" }) {
   const { t } = useLocale()
   const listId = useId()
-  // Anlat'tan gelen ad aramaya yazılı gelir; odaklanınca öneriler açılır, kişiyi kişi seçer.
   const [text, setText] = useState(initialQuery)
   const [open, setOpen] = useState(false)
   const [active, setActive] = useState(0)
   const recent = useRecentPeople(true)
-  // Öneriler yalnız aktif çalışanlar: şirket rehberi (alan açılınca bir kez iner, sonra bellekte).
-  // Rehber okunamazsa Graph kişi araması yedektir, yalnız şirket adresleri (`delegateCandidates`).
   const dir = useCompanyDirectory(open)
   const ready = dir.status === STATUS.ready
   const remote = usePeopleSearch(open && !ready ? text : "", true)
@@ -172,7 +159,6 @@ export function DelegatePicker({ id, value, onChange, state, describedBy, initia
               if (shown) pick(matches[active] ?? matches[0])
               else typed()
             } else if (e.key === "Escape" && shown) {
-              // Liste kapanır, pencere değil.
               e.stopPropagation()
               e.preventDefault()
               setOpen(false)
@@ -196,7 +182,6 @@ export function DelegatePicker({ id, value, onChange, state, describedBy, initia
               id={`${listId}-${i}`}
               role="option"
               aria-selected={i === active}
-              // `onMouseDown` + preventDefault: tıklama bitmeden alan blur olup listeyi kapatırdı.
               onMouseDown={(e) => e.preventDefault()}
               onMouseEnter={() => setActive(i)}
               onClick={() => pick(p)}

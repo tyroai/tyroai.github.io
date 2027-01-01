@@ -1,11 +1,6 @@
 import { useLayoutEffect } from "react"
 import { DENSITY_EVENT } from "@/lib/density"
 
-/**
- * Uygulamanın o anki ölçeği (kök yazı / 16; alçak masaüstü ekranda 13–16 px kademe, `styles/theme.css`)
- * öğeye `--kd-z` olarak yazılır: Kadran'ın px ile yazılmış parçaları (kadran kartı, pano satırları)
- * öteki kartlar gibi küçülür. Pencere boyu değişince güncellenir; React durumu yok.
- */
 export function useUiScale(ref, enabled) {
   useLayoutEffect(() => {
     const el = ref.current

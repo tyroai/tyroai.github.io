@@ -14,13 +14,6 @@ import { TicketActions } from "./TicketActions"
 const OPTS_WD = { weekday: "short" }
 const OPTS_DAY = { day: "numeric" }
 
-/**
- * Sıradaki toplantının bir slaydı (bilet görünümü), her slaytta aynı iskelet:
- * bant (tarih kutucuğu · harita ya da rozet · geri sayım), konu ve hemen
- * altında saat · süre (basınca önizleme — `renderTrigger`), katılımcılar ve
- * dipte Katıl + Hazırlan (+ toplantıya 15 dk kala "Geç kalıyorum", `late`). Link listede yoksa davetin gövdesinden okunur
- * (`useJoinUrl`, yalnız görünen slayt).
- */
 export function MeetingTicket({ event, live, late, active = true, countdown, renderTrigger }) {
   const { t, locale } = useLocale()
   const time = getDateTimeFormat(locale, OPTS_TIME)
@@ -33,9 +26,6 @@ export function MeetingTicket({ event, live, late, active = true, countdown, ren
         ? "teams"
         : "video"
       : "none"
-  // Konu ve saat tek grup. `reserve`: görünmez kopya iki satırlık konunun
-  // yerini tutar — kısa konuda boşluk saatin ALTINDA kalır, katılımcılar ve
-  // düğmeler her slaytta aynı yerde.
   const info = (reserve) => (
     <>
       <span
@@ -67,7 +57,6 @@ export function MeetingTicket({ event, live, late, active = true, countdown, ren
         pinLabel={t("myspace.meeting.location")}
         mapsLabel={t("myspace.meeting.directions")}
         tile={
-          // Gün ve tarih tek satırda ("PZT 2"), sağ üstteki kalan süre hapıyla aynı kapsül.
           <span
             aria-hidden="true"
             className="relative z-10 flex shrink-0 items-center gap-1 rounded-full bg-white/85 px-2.5 py-1 text-[0.6875rem] font-semibold text-foreground/80 shadow-sm backdrop-blur-md dark:bg-black/45"

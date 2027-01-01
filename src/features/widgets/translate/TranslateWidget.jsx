@@ -20,26 +20,8 @@ import { TranslateOutput } from "./TranslateOutput"
 import { useTranslateDictation } from "./useTranslateDictation"
 import "./translate.css"
 
-/** Hedef diller: uygulamanın dört dili. */
 const LANGS = ["tr", "en", "ru", "ar"]
 
-/**
- * ÇEVİR — metni yapıştır ya da yaz, TR · EN · RU · AR'den birine çevrilir. Çeviri cihazda
- * (tarayıcının yerleşik çeviri modeli, `lib/onDeviceTranslate`): metin cihazdan çıkmaz, anahtar
- * yok. Kaynak dil kendiliğinden anlaşılır; hedef seçilmediyse arayüz dili (metin zaten o dildeyse
- * İngilizce). Tarayıcı cihazda çeviremiyorsa (Safari, Firefox, telefon) ya da dil çifti yoksa metin
- * çeviri isteğiyle TYRO'ya, sohbete gider (tyroOffice). Metin kişisel: Sunum modunda rakamları gizli
- * (`data-private`), hiçbir yere kaydedilmez. ⌘/Ctrl + Enter çevirir.
- *
- * Dar kartta iki kip (`data-mode`): yazarken metin kutusu ve diller; çevirince kutu tek satırlık özete
- * iner ("Rusça · …", dokununca yeniden düzenlenir), Kopyala dillerin yanına geçer ve kalan yerin
- * tamamı çeviriye kalır — sabit boylu kartta çeviri sıfır yüksekliğe sıkışıyordu. Büyük kartta iki
- * bölme, ikisi hep görünür (`translate.css`).
- *
- * Mikrofon (kutunun sağ altı): sesle yazdırır (`useTranslateDictation`); dinlenen dil arayüz dili,
- * hedef zaten oysa İngilizce. Söylenen kutuya yazılır, Çevir'e basınca çevrilir. Tarayıcı
- * desteklemiyorsa mikrofon yok.
- */
 export default function TranslateWidget({ className }) {
   const { t, locale } = useLocale()
   const tr = useTranslate()
@@ -47,8 +29,8 @@ export default function TranslateWidget({ className }) {
   const sourceRef = useRef(null)
   const [text, setText] = useState("")
   const [target, setTarget] = useState(null)
-  const [done, setDone] = useState(null) // en son çevrilen metin
-  const [device, setDevice] = useState(null) // cihazda çeviri var mı (bilinene kadar null)
+  const [done, setDone] = useState(null)
+  const [device, setDevice] = useState(null)
   const [editing, setEditing] = useState(true)
   const [copied, setCopied] = useState(false)
   useEffect(() => {
@@ -60,8 +42,6 @@ export default function TranslateWidget({ className }) {
   }, [])
 
   const clean = text.trim()
-  // Konuşulan dil: çevrilecek metnin dili — arayüz dili; hedef zaten arayüz diliyse İngilizce
-  // (arayüz İngilizceyse Türkçe).
   const ui = String(locale).slice(0, 2)
   const spoken = target === ui ? (ui === "en" ? "tr" : "en") : ui
   const mic = useTranslateDictation({ text, setText, lang: spoken })
@@ -81,12 +61,10 @@ export default function TranslateWidget({ className }) {
     if (!clean) return
     mic.stop()
     if (device === false) return askTyro(want)
-    // Aynı metinde yalnız hedef değiştiyse dil yeniden aranmaz.
     const source = done === clean && state.source ? state.source : undefined
     setDone(clean)
     setEditing(false)
     tr.run(clean, { source, target: want ?? undefined })
-    // Dar kartta kutu ve Çevir gizlenir: klavye odağı sayfanın başına düşmesin, özete geçsin.
     requestAnimationFrame(() => {
       if (box.current && !box.current.offsetParent)
         sourceRef.current?.focus({ preventScroll: true })
@@ -119,7 +97,6 @@ export default function TranslateWidget({ className }) {
       const got = await navigator.clipboard.readText()
       if (got) setText(got)
     } catch {
-      // İzin yok: kişi kutuya kendisi yapıştırır.
     }
     box.current?.focus()
   }

@@ -1,6 +1,3 @@
-/* Kartlar düzeninin listesi ve seçili kayıt paneli (`RecordsPane`, `RecordAside`). Prototipteki
-   gibi: filtreler gri kapsül (seçili olan paletin tonunda), satırlar düz (kart kabı yok, 52 px,
-   köşe 12), tutar ve durum aynı satırda; yanında 300 px'lik panel. */
 .ssc-listwrap {
   display: grid;
   gap: 1rem;
@@ -20,13 +17,11 @@
   .ssc-aside {
     display: block;
   }
-  /* Seçili satır: nötr zemin (panelde ne göründüğünü söyler). */
   .ssc-records [data-picked] {
     background: color-mix(in oklab, var(--foreground) 4.5%, transparent);
   }
 }
 
-/* Satırlar düz: ay başlığının altında kart kabı ve ayraç yok. */
 .ssc-records ul[data-tour="ss-records"] {
   padding: 0;
   border: 0;
@@ -54,7 +49,6 @@
   display: none;
 }
 
-/* Filtreler: durum çipleri gri kapsül, seçili olan paletin tonunda; nokta yok, sayı yazının renginde. */
 .ssc-panel [data-tour="ss-tools"] [role="group"] {
   gap: 0.5rem;
   mask-image: none;
@@ -82,7 +76,6 @@
     background: color-mix(in oklab, var(--foreground) 8%, transparent);
   }
 }
-/* Sağdaki tür ve ay menüleri ile arama: aynı gri kapsül (prototipteki "İzin türü · Ay · Ara"). */
 .ssc-panel .facet-menu,
 .ssc-panel [data-tour="ss-tools"] > div:last-child > button {
   background: color-mix(in oklab, var(--foreground) 4.5%, transparent);
@@ -106,7 +99,6 @@
   }
 }
 
-/* Seçili kayıt paneli: gri yuvarlak yüzey, kaydırırken yerinde kalır. */
 .ssc-aside {
   position: sticky;
   top: 1rem;

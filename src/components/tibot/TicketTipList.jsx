@@ -5,13 +5,6 @@ import { useTibotTickets } from "@/hooks/useTibotTickets"
 import { tibotStats } from "@/lib/tibot/tibotStats"
 import { cn } from "@/lib/utils"
 
-/**
- * Ticket ipucundaki talepler (Günün özeti, TYRO brifingi, Karşılama; koyu yüzey). Öteki
- * ipuçlarının listesiyle aynı dil (`TipPreviewList`): numara · konu, ilk `limit` satır, "+n daha"
- * (basınca hepsi, uzunsa kayar). `kind`: "onMe" (bende bekleyen, gecikenler önce) ya da
- * "waiting" (beklediğim, benden yanıt bekleyenler önce). Satıra basınca talep penceresi
- * (`onOpen`). İpucu açılınca iner.
- */
 export default function TicketTipList({ kind, onOpen, limit = 3 }) {
   const { t } = useLocale()
   const { data, status } = useTibotTickets(true)

@@ -8,12 +8,6 @@ import "./workIcon.css"
 
 const C = 2 * Math.PI * 8.5
 
-/**
- * Mesai simgesi (panelin sekme satırının en sağı; prototipin "Mesai v3" simgesi): günün ne kadarının
- * geçtiğini gösteren küçük halka (halkanın renkleri); bitince camdan ✓ (kadrandaki ✓ ile aynı).
- * Üstüne gelince ya da odakta sağ üstten küçük kart açılır: mesai saatleri, yüzde, kalan süreyi
- * taşıyan çubuk. Kart CSS ile (gecikme yok, prototip): imleç simgeden karta geçebilir.
- */
 export function WorkIcon({ model, now }) {
   const { t } = useLocale()
   const id = useId()
@@ -25,7 +19,6 @@ export function WorkIcon({ model, now }) {
       ? t("kadran.work.before", { dur: durText(t, model.work.start - now) })
       : t("kadran.work.left", { dur: durText(t, left) })
   const short = done || before ? "" : durText(t, left)
-  // Kalan süre dolu kısma sığıyorsa içinde, sığmıyorsa hemen sağında.
   const inside = pc >= 42
   return (
     <div className="kd-wi-wrap">

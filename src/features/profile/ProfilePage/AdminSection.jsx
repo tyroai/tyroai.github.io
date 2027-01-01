@@ -5,7 +5,6 @@ import { useLocale } from "@/hooks/useLocale"
 import { LOADERS } from "./adminLoaders"
 import { Group, Row, SkeletonRows, StatusChip } from "./rows"
 
-// Yönetim araçları yalnız yöneticide iner: öteki herkesin profil paketi küçük kalır.
 const SettingsPage = lazy(() => LOADERS.catalog().then((m) => ({ default: m.SettingsPage })))
 const MascotStudioCard = lazy(() => LOADERS.orb().then((m) => ({ default: m.MascotStudioCard })))
 
@@ -17,11 +16,6 @@ function Loading() {
   )
 }
 
-/**
- * Yönetim bölümleri (Katalog · Orb Stüdyosu). Kesin "evet"te çizilir; cevap beklenirken iskelet,
- * sorulamadıysa sebebi söylenir ("hayır" değil). Kesin "hayır" bu bölüme hiç gelmez
- * (`resolveSection` varsayılana düşürür).
- */
 export function AdminSection({ id, adminVerdict }) {
   const { t } = useLocale()
   const failure = useAppAdminFailure()

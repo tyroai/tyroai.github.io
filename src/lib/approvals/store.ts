@@ -3,34 +3,19 @@ import { readAssigned } from "./api"
 import { awaitsMe } from "./model"
 import type { Approval } from "./types"
 
-/**
- * Onaylarım'ın tek listesi: sayfa, kenar çubuğunun rozeti, bildirim çanı ve Kadran aynı listeyi
- * okur. Self Servis'in düzeni (`hooks/useSelfService`): son okunan liste bellekte durur, girişte
- * hemen görünür; 15 dakikadan eskiyse arkada sessizce yenilenir. Yenile belleği atlar.
- * - Okuma düşerse eldeki liste kalır (yavaş ERP yüzünden kişi listesini kaybetmez); ilk okuma
- *   düşerse `failed`.
- * - Uçuştaki okuma paylaşılır; zamanlayıcı yok, okuma yalnız bir yüzey açılınca ya da sekmeye
- *   dönünce olur.
- * - Liste kişisel veri: yalnız bellekte, çıkışta silinir.
- */
 
 export const LIST_TTL_MS = 15 * 60_000
 
 export type ApprovalsSnap = {
-  /** Okunmuş liste; hiç okunmadıysa null. */
   items: readonly Approval[] | null
-  /** Son başarılı okumanın anı (ms); 0 = hiç. */
   at: number
-  /** Okuma sürüyor. */
   loading: boolean
-  /** Son okuma düştü (liste varsa eldeki gösterilir). */
   failed: boolean
 }
 
 const EMPTY: ApprovalsSnap = Object.freeze({ items: null, at: 0, loading: false, failed: false })
 let snap: ApprovalsSnap = EMPTY
 let inflight: Promise<boolean> | null = null
-// Çıkışta ya da temizlikte uçuştaki okumanın sonucu yazılmasın.
 let epoch = 0
 const listeners = new Set<() => void>()
 
@@ -50,7 +35,6 @@ export function subscribeApprovals(fn: () => void): () => void {
   }
 }
 
-/** Onayına düşen iş sayısı (kişiye geri dönenler sayılmaz). */
 export function pendingOf(s: ApprovalsSnap = snap): number {
   return s.items ? s.items.filter(awaitsMe).length : 0
 }
@@ -60,16 +44,11 @@ export function isApprovalsFresh(now = Date.now()): boolean {
 }
 
 type LoadOptions = {
-  /** Yenile: bellek taze olsa da okur. */
   force?: boolean
   read?: () => Promise<Approval[]>
   now?: number
 }
 
-/**
- * Listeyi okur ve yazar. Tazeyse (ve `force` yoksa) istek atmaz; okuma sürüyorsa onu paylaşır.
- * Söz okumanın başarısını döndürür (Yenile düğmesi düşen denemede ✓ göstermez).
- */
 export function loadApprovals({
   force = false,
   read = readAssigned,
@@ -98,7 +77,6 @@ export function loadApprovals({
   return inflight
 }
 
-/** İşlenen görevleri listeden düşürür (her yüzeyden birlikte); okuma anı değişmez. */
 export function dropApprovals(ids: readonly string[]): void {
   if (!snap.items || !ids.length) return
   const gone = new Set(ids)

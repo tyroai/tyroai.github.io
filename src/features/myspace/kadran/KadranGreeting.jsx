@@ -25,7 +25,6 @@ import { greetTip, nextSun } from "./lib/greetLine"
 import "../weatherDialog.css"
 import "../skyCard.css"
 
-// Uyarının simgesi söylediği işten: şemsiyeni unutma → şemsiye, yola erken çık → araba…
 const TIP_ICON = {
   rain: UmbrellaIcon,
   thunder: FlashIcon,
@@ -40,25 +39,14 @@ const TIP_ICON = {
 const OPTS_DATE = { weekday: "long", day: "numeric", month: "long" }
 const OPTS_TIME = { hour: "2-digit", minute: "2-digit" }
 
-// Selamlamanın yer tutucuları: çeviri cümlesi kurulur, parçalar yerine React öğesi konur.
 const HI = "\u27e6H\u27e7"
 const NAME = "\u27e6N\u27e7"
-// Türkçe ve İngilizcede selamlama başlık biçiminde ("İyi Geceler", "Good Evening"); öteki dillerde
-// dilin kendi yazımı.
 const TITLE = new Set(["tr", "en"])
 const titled = (text, locale) =>
   TITLE.has(locale)
     ? text.replace(/(^|\s)(\p{L})/gu, (_, sp, ch) => sp + ch.toLocaleUpperCase(locale))
     : text
 
-/**
- * Kadran düzeninin başı: selamlama ("İyi Geceler, Elif!" — ad paletin düz renginde) ve altında tek
- * satır — tarih · hava (simge, derece, durum, şehir) · varsa tek hava uyarısı ("şemsiyeni unutma") ·
- * sıradaki güneş olayı (simge ve saat: gündüz batış, akşam yarının doğuşu); hava kapalıysa ya da okunamadıysa
- * yalnız tarih. Şehir
- * ve hava düğmedir: uygulamanın hava ayrıntı penceresini açar (`lib/weatherDetailBus`). Günün
- * okuması burada yok: kadran kartının Özet'i söylüyor (bir bilgi bir kez).
- */
 export function KadranGreeting({ env }) {
   const { t, locale } = useLocale()
   const now = new Date(env.now)
@@ -66,10 +54,8 @@ export function KadranGreeting({ env }) {
   const w = env.weather
   const ready = w?.status === "ready"
   const coords = ready ? w.forecast?.coords : null
-  // Sıradaki güneş olayı: gündüz batış, battıktan sonra (ve sabah doğmadan) doğuş.
   const sun = nextSun(coords, now, sunTimes)
   const hourly = ready ? w.forecast?.hourly : null
-  // Tek hava uyarısı (karşılama çekmecesinin kuralı): şemsiye, giyim, yol; süs yok.
   const tip = useMemo(
     () => (hourly ? greetTip(weatherTip(weatherInsight(hourly, env.now))) : null),
     [hourly, env.now],
@@ -114,9 +100,8 @@ export function KadranGreeting({ env }) {
               title={t("kadran.weatherOpen")}
               onClick={openWeatherDetail}
             >
-              {/* Simge söylediği sözün önünde ("☁ 7° hafif yağmur"); hava kartlarının simgesi
-                  (renkleri `.wxd-sky` göğünden), satırda durgun — boştaki sürekli hareket yok
-                  (denetim B-16). Göz önce dereceye gider: koyu ve kalın. */}
+              {
+}
               <span
                 className="wxd-sky kd-greet-wx"
                 data-weather={cardSkyOf(c.kind)}
@@ -127,7 +112,7 @@ export function KadranGreeting({ env }) {
               </span>
               <span className="kd-greet-temp">{temp}</span> {cond}
               {locale === "ar" ? "، " : ", "}
-              {/* Uzun yer adı (mahalle, belediye) "…" ile kısalır; tamamı hava penceresinde. */}
+              { }
               <span className="kd-greet-place">{place}</span>
             </button>
           </>
@@ -152,7 +137,7 @@ export function KadranGreeting({ env }) {
         {sunLine && (
           <>
             {" · "}
-            {/* Görünen yalnız simge ve saat; ekran okuyucu tam cümleyi ("Gün batımı 17:35") okur. */}
+            { }
             <span className="kd-greet-sun" title={sunLine}>
               <HugeiconsIcon
                 icon={sun.kind === "set" ? SunsetIcon : SunriseIcon}

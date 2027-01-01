@@ -1,4 +1,3 @@
-// tyroProject sözlüğü (العربية) — anahtarlar strings.tr.js ile aynı.
 export const strings = {
   "rm.nav.back": "TYRO",
   "rm.nav.switch": "الانتقال إلى tyro",

@@ -15,44 +15,7 @@ import { useBackToClose } from "@/hooks/useBackToClose"
 import { useLocale } from "@/hooks/useLocale"
 import { cn } from "@/lib/utils"
 
-/**
- * ═══════════════════════════════════════════════════════════════════════
- *  GÜVENLİK SAYFASININ KUTULARI — tek kabuk, İKİ ton
- * ═══════════════════════════════════════════════════════════════════════
- *
- * Bu sayfadaki üç kutu (yeni kayıt · yetki silme · talep silme) shadcn'in
- * çıplak varsayılanında kalmıştı: ikon yok, marka yok, birincil düğme
- * generic. Oysa aynı uygulamanın dashboard'undaki iki kutu (Erişim iste,
- * Talep detayı) orb sütunlu ve marka dolgulu. Aynı üründe iki kutu dili.
- *
- * ── NEDEN İKİ TON, ÜÇ DEĞİL ────────────────────────────────────────────
- *
- * ⚠️ **ORB YALNIZ YARATAN KUTUDA.** "Erişim iste"nin kardeşi bir kayıt
- * AÇMA kutusu; orada maskot doğru. Bir SİLME onayında orb neşeli durur —
- * geri alınamaz bir işi sevimli göstermek, o işin ne olduğunu gizlemektir.
- * Yıkıcı kutular kendi tonunu taşıyor: kırmızı ikon karesi ve sonucu
- * yazan bir cümle.
- *
- * ⚠️ **ODAK VAZGEÇ'TE** (macOS'un yıkıcı sayfalarındaki kural): Return
- * refleksi bir silme onaylamamalı. `autoFocus` iptal düğmesinde.
- */
 
-/**
- * YARATAN KUTU — solda orb sütunu, sağda içerik.
- *
- * Ölçüler "Erişim iste" ile BİREBİR (`sm:w-[10rem]`, `size={104}`): iki
- * kutu arka arkaya açıldığında kabuk kıpırdamamalı.
- *
- * ⚠️ **KUTU EKRANA SIĞAR, GÖVDE KAYAR, DÜĞMELER HEP GÖRÜNÜR.** Bir dönem kutu
- * `overflow-hidden` taşıyordu ve kabuğun kendi kaydırmasını kapatıyordu: içerik
- * ekrandan uzun olunca (kısa pencere, telefon, uzun öneri listesi) alt kısım
- * kesiliyor ve "Kaydı oluştur"a basılamıyordu (sahada bildirildi). Artık gövde
- * kendi içinde kayar, alt şerit sabit; orb sütunu kısa ekranda düşer.
- *
- * ⚠️ Açık bir öneri listesindeyken (`aria-expanded="true"` olan alan) Esc kutuyu
- * kapatmaz, yalnız listeyi: Radix Esc'i belgede, alanın kendi işleyicisinden önce
- * yakalıyor.
- */
 export function BrandDialog({
   open,
   onOpenChange,
@@ -66,11 +29,7 @@ export function BrandDialog({
 }) {
   const { locale } = useLocale()
   const phone = useIsMobile()
-  // Geri tuşu kutuyu kapatır, sayfadan çıkarmaz (telefonda çekmece bunu kendisi yapar).
   useBackToClose(open && !phone, () => onOpenChange(false))
-  // Telefonda ortada yüzen pencere değil, uygulamanın alttan çekmecesi (ürün sahibi: "standartlara
-  // uymuyor"): başlık ve açıklama başta, düğmeler dipte yan yana eşit kapsül — Vazgeç solda,
-  // birincil sağda (iOS). Gövde çekmecenin içinde kayar; orb yok (yer formun).
   if (phone) {
     return (
       <BottomSheet
@@ -100,9 +59,8 @@ export function BrandDialog({
         className={cn("flex flex-col overflow-hidden p-0 sm:max-w-lg sm:pb-0", className)}
       >
         <div className="flex min-h-0 flex-1 flex-col items-stretch sm:flex-row">
-          {/* Orbun durumu ANLAMLI: kayıt yazılırken `thinking`, beklerken
-              `idle`. Sabit bir durum, kutunun gerçekten bir iş yaptığı anı
-              söylemezdi. Kısa ekranda düşer: yer gövdenin. */}
+          {
+}
           {!plain && (
             <div className="relative flex shrink-0 items-center justify-center overflow-hidden bg-gradient-to-br from-brand-soft/70 via-brand-soft/25 to-transparent py-4 sm:w-[10rem] sm:py-0 [@media(max-height:34rem)]:hidden">
               <BrandOrb
@@ -148,14 +106,6 @@ export function BrandDialog({
   )
 }
 
-/**
- * YIKICI KUTU — kırmızı ikon karesi, sonucu yazan cümle, sonra onay.
- *
- * ⚠️ **SONUÇ MADDE MADDE.** Tek bir paragraf ("kalıcı olarak silinecek")
- * okunmadan geçiliyor. Ne gideceği ve ne KALACAĞI ayrı satırlarda: bir
- * yetki kaydını silerken kişinin TALEPLERİNİN kalması, yöneticinin
- * bilmesi gereken ama sormayacağı bir şey.
- */
 export function DestructiveDialog({
   open,
   onOpenChange,
@@ -171,8 +121,6 @@ export function DestructiveDialog({
 }) {
   const { locale } = useLocale()
   useBackToClose(open, () => onOpenChange(false))
-  // Kapanınca odak pencereyi açan öğeye döner: tetikleyicisiz (denetimli)
-  // pencerede Radix onu bilmiyor, odak sayfanın başına düşüyordu.
   const [opener, setOpener] = useState(null)
   const [wasOpen, setWasOpen] = useState(open)
   if (open !== wasOpen) {
@@ -204,8 +152,8 @@ export function DestructiveDialog({
           </DialogDescription>
         </DialogHeader>
 
-        {/* Silinecek ŞEY adıyla ve kutunun içinde: onaya basmadan önce
-            gözün son durağı burası olmalı. */}
+        {
+}
         {subject ? (
           <div className="rounded-lg border border-border bg-muted/40 px-3 py-2 text-[0.8125rem] tracking-[0.015em] [font-variant-ligatures:none] text-foreground">
             {subject}
@@ -233,7 +181,7 @@ export function DestructiveDialog({
         ) : null}
 
         <DialogFooter className="gap-2 sm:gap-2">
-          {/* ⚠️ Odak VAZGEÇ'te: Return refleksi bir silme onaylamamalı. */}
+          { }
           <button
             type="button"
             autoFocus

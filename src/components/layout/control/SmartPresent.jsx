@@ -9,17 +9,8 @@ import { interruptsMuted } from "@/lib/quietMode"
 import { useTrayCalendar } from "../headerWidgets/faces/usePeeks"
 import { joinableMeeting, meetingKey } from "./joinModel"
 
-// Bu sayfa açıkken teklif edilen toplantılar (Denetim Merkezi yeniden kurulsa da bir kez).
 const offered = new Set()
 
-/**
- * Akıllı Sunum modu: çevrim içi toplantı başlayınca bir kez "Sunum modunu açayım mı?" diye sorar —
- * soru bildirimi (`notify.ask`: Sunum modunun simgesi, dolu "Aç" ve "Şimdi değil"; bilgi kartıyla
- * karışmasın diye, ürün sahibi: "soru sorduğunu anlamıyorum"). Mod
- * zaten açıksa ya da Odak modundaysa demez). Modu bu teklif açtırdıysa toplantı bitince
- * kendiliğinden kapatır ve söyler; kişi arada kendisi kapattıysa karışmaz. Sunum modu açıkken
- * kişisel öğelerin ipucu (`title`) da gizlenir (`lib/privateTitles`). Çizmez.
- */
 export function SmartPresent() {
   const { t } = useLocale()
   const cal = useTrayCalendar()

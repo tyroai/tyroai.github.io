@@ -2,15 +2,9 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react"
 import { createPortal } from "react-dom"
 import { AnimatePresence, motion, useReducedMotion } from "motion/react"
 
-// Açılan yüzeyin hareketi (arayüz temeli): tetiğin yönünden 6 px, %96'dan; giriş 180, çıkış 120 ms.
 const EASE = [0.23, 1, 0.32, 1]
 const controlButton = () => document.querySelector('[data-tour="control"]')
 
-/**
- * Canlı çevirinin masaüstü penceresi: header'da kendi düğmesi yok, Denetim Merkezi'nin düğmesinin
- * altında (sağa hizalı) açılır — kutucuğa basılınca Denetim kapanır, bu pencere onun yerinde doğar.
- * Dışarı basınca ya da Escape ile kapanır; odak açılışta pencereye, kapanınca Denetim'in düğmesine.
- */
 export function LiveFloat({ open, onClose, label, children }) {
   const reduce = useReducedMotion()
   const box = useRef(null)

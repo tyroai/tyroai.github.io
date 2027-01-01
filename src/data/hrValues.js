@@ -1,37 +1,4 @@
-/**
- * ═══════════════════════════════════════════════════════════════════════
- *  İK DEĞER LİSTELERİ — Akışım'ın "Masraf gir" · "Avans gir" şablonları
- * ═══════════════════════════════════════════════════════════════════════
- *
- * Kaynak: `tyro-hr-mcp` › `src/tyro_hr_mcp/tools/hr.py` (commit 07c839a; şirketler
- * 61857e2 — ERP'de sonradan açılan TUSA · ALAM · NALN · SROZ · VPAS eklendi) —
- * `_EXPENSE_CATEGORY_PAIRS`, `_COMPANIES`, `_CASH_ADVANCE_PURPOSES`,
- * `_PAYMENT_MODES` ve `create_cash_advance`in para birimi listesi. Tarayıcı
- * MCP'ye doğrudan soramıyor (araç Copilot Studio'nun arkasında), o yüzden
- * burada DONDURULMUŞ bir kopya duruyor — betikle üretildi, elle yazılmadı.
- *
- * ⚠️ **HR MCP İLE BİRLİKTE DEĞİŞİR.** Oraya bir kategori ya da şirket eklenirse
- * buraya da eklenmeli. Eklenmezse seçici o değeri SUNMAZ, ama kalem düğmesiyle
- * serbest metne geçen kullanıcı yine yazabilir — eksik liste bir ENGEL değil,
- * bir KISAYOL kaybı. Tersi daha pahalı: burada olup MCP'de olmayan bir değer
- * asistandan "tanınmadı" cevabı aldırır.
- *
- * ⚠️ **ADLAR ÇEVRİLMEZ.** Kategori başlıkları ve şirket unvanları ERP'nin kendi
- * yazımı; MCP başlığı BİREBİR eşleyip ERP değerine çeviriyor
- * (`_match_categories`) ve çevrilmiş bir ad o eşleşmeyi kırardı. Arayüzün
- * kendi metinleri (amaç · ödeme · alan etiketleri) dört sözlükte.
- *
- * ⚠️ **ŞİRKET KOD İLE GİDER.** MCP adı da kabul ediyor ama iki çift aynı unvanı
- * taşıyor (TYNJ/TYEN, TYEG/TYNT): adla gönderim o çiftlerde "belirsiz" cevabı
- * ve bir tur daha demekti. Kod her zaman tektir.
- */
 
-/**
- * Masraf kategorileri — `[başlık, ERP değeri]`, MCP'nin sırası (yurtiçi/yurtdışı seyahat başta).
- * Sohbet şablonu BAŞLIĞI gönderir (MCP onu ERP değerine çevirir); ERP'den okunan masraf
- * satırında ise DEĞER gelir (kalemin `category` alanı) — Self Servis başlığı bu eşlemeyle bulur.
- * Değerler tyroHR'nin kategori listesiyle (`TYROExpenseEntry` konusu) birebir.
- */
 export const EXPENSE_CATEGORY_PAIRS = [
   ["Konaklama (Yurtiçi)", "y.içi konaklama"],
   ["Seyahat yemek (Yurtiçi)", "y.içi seyahat yemek"],
@@ -89,10 +56,8 @@ export const EXPENSE_CATEGORY_PAIRS = [
   ["Vergi cezaları", "Vergi Cezaları"],
 ]
 
-/** Kategori başlıkları — sohbet şablonunun seçicisi. */
 export const EXPENSE_CATEGORIES = EXPENSE_CATEGORY_PAIRS.map(([title]) => title)
 
-/** Yansıtma şirketleri — kod → ERP unvanı (DAT, TYIK ve DARA MCP'de de dışarıda). */
 export const COMPANIES = {
   "TYAG": "TYRO TARIM ÜRÜNLERİ TİCARET ANONİM ŞİRKETİ",
   "TYEN": "TYRO ENERJİ ÜRETİM ANONİM ŞİRKETİ",
@@ -106,13 +71,8 @@ export const COMPANIES = {
 
 export const COMPANY_CODES = Object.keys(COMPANIES)
 
-/** Para birimleri — `create_cash_advance`in belgelediği dört birim. */
 export const CURRENCIES = ["TRY", "USD", "EUR", "GBP"]
 
-/**
- * Avans amacı — anahtar → ERP değeri. Arayüz etiketi sözlükte
- * (`myspace.purpose.<anahtar>`); TR etiketi ERP değerinin BİREBİR aynısı.
- */
 export const ADVANCE_PURPOSES = {
   business: "İş",
   fair: "Fuar",
@@ -121,5 +81,4 @@ export const ADVANCE_PURPOSES = {
   other: "Diğer",
 }
 
-/** Ödeme yöntemi — anahtar → MCP'nin kabul ettiği değer (`_PAYMENT_MODES`). */
 export const PAYMENT_MODES = { bank: "Bank", cash: "Case" }

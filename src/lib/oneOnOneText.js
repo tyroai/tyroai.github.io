@@ -5,20 +5,14 @@ const MAX_RECAP = 400
 
 const clip = (text, max) => (text.length > max ? `${text.slice(0, max - 1)}…` : text)
 
-/** Özetin kısa hâli: görevler önce (yöneticinin takibi), sonra not başlıkları. */
 function recapText(insight) {
   const actions = insight.actions.map((a) => [a.title, a.text].filter(Boolean).join(": "))
   const notes = insight.notes.map((n) => n.title || n.text)
   return clip([...actions, ...notes].filter(Boolean).join("; "), MAX_RECAP)
 }
 
-/**
- * Asistana giden bağlam (kişinin dilinde): 1:1 olduğu, kalan ve yaklaşan izin, son görüşme ve özeti,
- * ortak Planner işleri, gündem isteği. Bilinmeyen (`null`) satır yazılmaz.
- */
 export function oneOnOneContext(person, data, t, locale) {
   const day = getDateTimeFormat(locale, OPTS_DAY)
-  // "10–12 Kas": aralık dilin kendi biçimiyle (`formatRange`).
   const range = (l) =>
     l.end && l.end.getTime() !== l.start.getTime()
       ? day.formatRange(l.start, l.end)

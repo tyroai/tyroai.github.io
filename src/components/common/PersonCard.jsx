@@ -24,22 +24,6 @@ import { isMine } from "@/lib/myCelebration"
 import { PERSON } from "@/lib/personDirectory"
 import "./personCard.css"
 
-/**
- * KİŞİ KARTI — Outlook'un kişi kartı gibi. Üstte foto (canlı durum noktasıyla) · ad · ünvan ·
- * departman/ofis; bağlam varsa (doğum günü, yıl dönümü, yeni katılan) tek satırda bağlam ve
- * hazır mesajla açılan Kutla; dört eylem (Sohbet · E-posta · Ara · Toplantı); iletişim satırları;
- * yönetici (basınca kart ONA geçer, Geri döner); Organizasyonda gör ve TYRO'ya sor.
- *
- * - Eylemler bağlantı, uygulama içi işlem değil (`PersonActions`); kutlama mesajı hazır gelir ama
- *   gönderilmez.
- * - Soramadık ≠ yok: dizin okunamadıysa kart çağıranın bildiğini (ad, adres) ve eylemleri yine
- *   gösterir, altında nedenini söyler.
- * - İki kullanım: `PersonPopover` bir tetiğe bağlı açılır kart (telefonda çekmece); `PersonCard`
- *   ise bir kartın İÇİNDE görünüm değiştirmek için (toplantı kartı, arama).
- * - Yöneticiye geçiş yönlü: yeni kişi sağdan girer, Geri soldan; odak Geri'ye, dönüşte yönetici
- *   satırına gider. Azaltılmış harekette yalnız solma.
- * Kurallar ve tarihçe: `docs/features/kisi-karti.md`.
- */
 
 const KIND_ICON = { birthday: BirthdayCakeIcon, anniversary: Award01Icon, joiner: UserAdd01Icon }
 const EASE = [0.23, 1, 0.32, 1]
@@ -54,10 +38,6 @@ const SWAP = {
 }
 const keyOf = (p) => `${p.address ?? ""}|${p.name ?? ""}`
 
-/**
- * Kartın kendisi. `onBack` verilirse başta bir geri satırı çizilir (toplantı kartından
- * açıldığında "Toplantıya dön"). `sheet`: telefonun çekmecesinde (yüzey çekmecenin kendisi).
- */
 export function PersonCard({
   person,
   context,
@@ -71,10 +51,8 @@ export function PersonCard({
   const { t } = useLocale()
   const reduce = useReducedMotion()
   const root = useRef(null)
-  // Yöneticiye geçiş bir YIĞIN: Geri bir önceki kişiye, en baştaysa çağırana döner.
   const [stack, setStack] = useState([])
   const [dir, setDir] = useState(1)
-  // Geçiş sayacı: değişince odak yeni görünümün ilk durağına taşınır.
   const [moves, setMoves] = useState(0)
   const current = stack.length ? stack[stack.length - 1] : person
   const isRoot = stack.length === 0
@@ -86,15 +64,12 @@ export function PersonCard({
   const back = isRoot ? onBack : () => step((s) => s.slice(0, -1), -1)
   const custom = { dir, reduce }
 
-  // Basılan satır söküldü: odak ileri geçişte Geri'ye, dönüşte yönetici satırına.
   useEffect(() => {
     if (!moves) return
     const el = root.current
     const target =
       dir > 0 ? el?.querySelector("[data-pc-back]") : el?.querySelector("[data-pc-manager]")
     ;(target ?? el?.querySelector("[data-pc-back]"))?.focus({ preventScroll: true })
-    // Yalnız geçişte: yön geçişle birlikte değişir.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [moves])
 
   return (
@@ -103,7 +78,6 @@ export function PersonCard({
         <button
           type="button"
           data-pc-back=""
-          // Basılan katılımcı düğmesi söküldü; odak boşa düşmesin, geri satırına gelsin.
           autoFocus={focusBack && isRoot}
           onClick={back}
           className="pc-back"
@@ -115,7 +89,6 @@ export function PersonCard({
       <div className="pc-stage">
         <AnimatePresence mode="popLayout" initial={false} custom={custom}>
           <motion.div
-            // Kişi değişince iç durum (kopyalandı işareti) sıfırlansın.
             key={keyOf(current)}
             custom={custom}
             variants={SWAP}
@@ -139,7 +112,6 @@ export function PersonCard({
   )
 }
 
-/** Bağlam satırı: günün ne olduğu ve hazır mesajla Kutla (kendi kartında "Senin günün"). */
 function Occasion({ context, self, celebrate }) {
   const { t, locale } = useLocale()
   const id = useId()
@@ -154,7 +126,6 @@ function Occasion({ context, self, celebrate }) {
         {sub && <span className="pc-ctx-sub">{sub}</span>}
       </span>
       {celebrate && (
-        // Kutla: Teams · Outlook · WhatsApp seçimi, üçü de hazır mesajla.
         <CelebrateMenu person={celebrate} kind={context.kind} years={context.years} align="end">
           <button
             type="button"
@@ -185,13 +156,10 @@ function PersonBody({ person, context, extraAction, onManager, onDone }) {
   const title = p?.title ?? (ready ? null : (person.title ?? null))
   const where = [p?.department, p?.office].filter(Boolean).join(" · ")
 
-  // Küçük foto modül önbelleğinden ANINDA (satırın avatarıyla aynı kayıt); büyüğü profil
-  // gelince yerine geçer.
   const small = usePeoplePhotos(address ? [address] : [])
   const photo = p?.photo ?? small.get(address)
   const presence = usePresence(upn ? [upn] : []).get(upn)
 
-  // Kendi kartında Kutla yok (düğme kişiye kendisiyle bir sohbet açardı): "Senin günün" yazar.
   const ids = useMyIdentity()
   const self = isMine(ids, address) || isMine(ids, upn)
   const celebrate =
@@ -262,7 +230,6 @@ function PersonBody({ person, context, extraAction, onManager, onDone }) {
               )
             )}
             {presence && (
-              // Rengi fotoğraftaki nokta taşır; burada yalnız adı.
               <p className="pc-where pc-presence">{t(`calendar.presence.${presence}`)}</p>
             )}
           </div>
@@ -270,11 +237,11 @@ function PersonBody({ person, context, extraAction, onManager, onDone }) {
         {context && <Occasion context={context} self={self} celebrate={celebrate} />}
       </div>
 
-      {/* DÖRT EYLEM — adla bulunamayan kişide (adres yok) hiç çizilmez. */}
+      { }
       <PersonActions address={address} upn={upn} className="pc-pad" />
 
-      {/* İLETİŞİM ve YÖNETİCİ — yönetici satırına basınca kart ONA geçer. Okunurken iki satır
-          iskelet: bilgi gelince kart zıplamasın. */}
+      {
+}
       <PersonDetails profile={p} address={address} onManager={onManager} className="pc-block" />
       {loading && (
         <div aria-hidden="true" className="pc-block">

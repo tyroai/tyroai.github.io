@@ -28,16 +28,6 @@ import { useTaskSuggestions } from "./tasks/useTaskSuggestions"
 
 const OPTS_DAY_MONTH = { day: "numeric", month: "short" }
 
-/**
- * BUGÜNÜN GÖREVLERİ — To Do'nun bugünü (yoksa bu tarayıcının listesi; tek kapı `useFocusTasks`).
- *
- * Düzen: başlık (ilerleme kapsülü "2/5" — halka yok, bilgi bir kez) · TEK kaydırma alanı (açık işler,
- * öneriler, bitenler) · dipte sabit ekleme alanı. Kaydırma alanı kartın boyuna göre büyür ya da
- * küçülür (`flex-basis` en çok ~3 satır): sabit boylu pano satırında ekleme alanı çerçeveye taşmaz.
- * Başlığa basınca ayrıntı açılır (masaüstünde balon, telefonda alttan çekmece). Biten iş bir an
- * yerinde kalır, sonra bitenlerin arasına kayar (`useSettling`). Öneriden "Bugüne al" işi hemen
- * listeye taşır (`useTaskSuggestions`). Ayrıntı: `docs/features/anasayfa-odak.md`.
- */
 export function FocusCard({ focus, board = null, canOpenTodo = false, className }) {
   const { t, locale } = useLocale()
   const mobile = useIsMobile()
@@ -54,13 +44,11 @@ export function FocusCard({ focus, board = null, canOpenTodo = false, className 
   const dayFmt = getDateTimeFormat(locale, OPTS_DAY_MONTH)
   const suggest = useTaskSuggestions(todo ? board : null, suggestCount(total - done), focus)
   const rows = useMemo(() => shownOrder(tasks, settling), [tasks, settling])
-  // Öneriler açık işlerin hemen altında, bitenlerin üstünde: kaydırmadan görünsünler.
   const openCount = rows.findIndex((x) => x.done && !settling.has(x.id))
   const cut = openCount < 0 ? rows.length : openCount
   const boardTasks = board?.tasks
   const metaOf = useMemo(() => new Map((boardTasks ?? []).map((x) => [x.id, x])), [boardTasks])
   const empty = total === 0 && !suggest.picks.length
-  // Kaydırma alanının doğal boyu kaç satırlık (öneriler başlığıyla); boşken boş hâle yer.
   const fit = empty ? 3 : total + (suggest.picks.length ? suggest.picks.length + 1 : 0)
 
   const toggle = (task) => {
@@ -122,7 +110,7 @@ export function FocusCard({ focus, board = null, canOpenTodo = false, className 
             ) : null
           }
         >
-          {/* Dar kartta (içerik < 16rem) kısa ad: sayaç ve okun yanında "Bugünün gö…" kalıyordu. */}
+          { }
           <span className="truncate @max-[16rem]/widget:hidden">{t("myspace.tasks.title")}</span>
           <span className="hidden truncate @max-[16rem]/widget:inline">
             {t("myspace.tasks.titleShort")}
@@ -161,7 +149,6 @@ export function FocusCard({ focus, board = null, canOpenTodo = false, className 
             </div>
           </>
         ) : focus.status === "error" ? (
-          // ⚠️ Ağ/sunucu hatası YEREL LİSTEYE DÜŞMEZ (gerekçe `useFocusTasks`).
           <div className="mt-3 space-y-2">
             <p className="text-[0.8125rem] leading-snug text-muted-foreground">
               {t("myspace.todo.error")}

@@ -8,12 +8,6 @@ import { clearPresence, moveBlockEnd, setPresence } from "./graphTools"
 
 const MIN = 60_000
 
-/**
- * Odak modunu izler (Denetim Merkezi'nin parçasıyla gelir, çizmez): açılınca açık bağları uygular,
- * süre değişince bloğu ve Teams'i yeni bitişe taşır, erken kapanınca bloğun bitişini o ana çeker ve
- * Teams'i bırakır; süre dolunca yapacak bir şey yok (blok o an biter, Teams süresi dolar). İzin
- * istemez: izin anahtar açılırken istenmişti; yoksa bağ sessizce atlanır.
- */
 export function FocusLinks() {
   const { instance, accounts } = useMsal()
   const account = accounts[0]
@@ -27,7 +21,6 @@ export function FocusLinks() {
     if (until != null) {
       if (applied?.until === until) return
       if (applied) {
-        // Odak yeni süreyle yeniden başladı: blok ve Teams yeni bitişe.
         if (applied.eventId) moveBlockEnd(instance, account, applied.eventId, new Date(until))
         if (applied.presence)
           setPresence(instance, account, "DoNotDisturb", (until - Date.now()) / MIN)

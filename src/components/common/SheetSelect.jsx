@@ -22,15 +22,6 @@ const DEFAULT_STRINGS = {
   empty: (q) => `No matches for “${q}”`,
 }
 
-/**
- * TELEFONDA SEÇİCİ — `ui/morph-select`in telefondaki karşılığı: tetik kapalı seçiciyle aynı kutu,
- * basınca alttan tam boy çekmece (`BottomSheet`; ekran klavyesine karşı korumalı). Yerinde
- * açılan liste telefonda form gövdesinin kalan yerine sığıyordu (uzun kategori listesinde iki
- * seçenek, klavye açıkken hiç); çekmecede aranabilir, 48 px'lik satırlı, kaydırılan tek liste
- * var. Seçili değer açılışta ortada. Aramalı listede klavye kendiliğinden açılmaz (liste
- * örtülmesin). Öğeler `ui/morph-select` ile aynı (`lib/optionItems`); Geri tuşu yalnız
- * çekmeceyi kapatır.
- */
 export function SheetSelect({
   id,
   label,
@@ -55,8 +46,6 @@ export function SheetSelect({
   const triggerRef = useRef(null)
   const searchRef = useRef(null)
   const chosenRef = useRef(null)
-  // Dokunuşla açılınca ekran klavyesi kendiliğinden açılıp listeyi örtmesin; klavye ve fareyle
-  // açılınca odak arama kutusuna gider.
   const touchRef = useRef(false)
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState("")
@@ -69,7 +58,6 @@ export function SheetSelect({
   const visible = useMemo(() => filterSections(sections, foldText(query.trim())), [sections, query])
   const flat = useMemo(() => visible.flatMap((s) => s.options), [visible])
   const firstSelected = flat.find((o) => realValue(o) === value)
-  // Uzun liste kaydırdıkça parça parça; seçili satır açılışta ortada olacağından hep çizili.
   const { limit, sentinel } = useGrowingList({
     total: flat.length,
     resetKey: `${open}:${query.trim()}`,
@@ -78,7 +66,6 @@ export function SheetSelect({
   })
   const shown = useMemo(() => sliceSections(visible, limit), [visible, limit])
 
-  // Açılışta seçili satır görünür alanın ortasında.
   useEffect(() => {
     if (!open) return undefined
     const frame = requestAnimationFrame(() =>

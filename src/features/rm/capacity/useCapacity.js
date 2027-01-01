@@ -12,12 +12,6 @@ import {
 export const PERIODS = ["3", "6", "12", "all"]
 export const MEASURES = ["project", "load"]
 
-/**
- * Kapasite sayfasının hesabı: dönem ve ölçüye göre kişi × ay kovaları, ekip toplamları,
- * özet sayılar. Aşım ve boş adam-gün seçili ölçüye göre (proje kapasitesi ya da mesai).
- * `teamStats`: ekip filtresinden bağımsız ekip başına kişi sayısı ve dönem doluluğu (filtre
- * listesinde). Hesap tarayıcıda (188 gün × 30 kişi birkaç ms).
- */
 export function useCapacity(st, plan, today, { period, measure, team }) {
   return useMemo(() => {
     const { from, to } = periodRange(st, plan, period, today)

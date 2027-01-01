@@ -1,6 +1,3 @@
-// Plan üzerinde değişiklikler (şartname v5.3 · v6.0 · v6.1 · v6.2 birebir). Hepsi taslağı
-// yerinde değiştirir; çağıran taslağı kopyalar (useRmData.mutate). Saatler kurallardan (asg)
-// ve matristen elle girilen günlerden (ov, "pid|rid" anahtarlı) gelir.
 import { capOf } from "@/lib/rm/engine/capacity"
 import { toDay, toIso } from "@/lib/rm/engine/dates"
 import { WD5 } from "./load"
@@ -10,7 +7,6 @@ export function uid() {
 }
 
 const ovKey = (pid, rid) => `${pid}|${rid}`
-// Şartname nrm: Türkçe harfler katlanır, harf-rakam dışı boşluk olur.
 const FOLD = { ı: "i", ş: "s", ğ: "g", ü: "u", ö: "o", ç: "c", â: "a", î: "i" }
 const norm = (s) =>
   String(s || "")
@@ -21,7 +17,6 @@ const norm = (s) =>
     .replace(/\s+/g, " ")
     .trim()
 
-/** Projede adı geçen herkes: ekip, kural ve elle gün sahipleri (şartname memS). */
 export function memberIds(S, pid) {
   const p = S.projects.find((x) => x.id === pid)
   if (!p) return []
@@ -35,7 +30,6 @@ export function memberIds(S, pid) {
   return [...ids].filter((rid) => S.resources.some((r) => r.id === rid))
 }
 
-/** Kişi başına proje özeti: toplam, ilk/son gün, iş günü, aşım günü ve saati, kural saatleri. */
 export function snapProject(PL, S, pid) {
   const out = {}
   for (const rid of memberIds(S, pid)) {
@@ -70,14 +64,12 @@ export function snapProject(PL, S, pid) {
   return out
 }
 
-/** Kişinin projedeki günlük saati: tek kural varsa o, yoksa çalışılan gün ortalaması. */
 export function dailyOf(x) {
   if (!x || !x.tot) return 0
   if (x.hs && x.hs.length === 1) return x.hs[0]
   return x.d ? Math.round((x.tot / x.d) * 10) / 10 : 0
 }
 
-/** Önce/sonra karşılaştırma satırları (yalnız saati olanlar). */
 export function diffRows(s0, s1) {
   const ids = [...new Set([...Object.keys(s0 || {}), ...Object.keys(s1 || {})])]
   const empty = { tot: 0, hs: [], d: 0, f: null, l: null, ov: 0, oh: 0 }
@@ -102,10 +94,6 @@ export function diffRows(s0, s1) {
     .filter((x) => x.t0 || x.t1)
 }
 
-/**
- * Proje formunda tarih değişince kurallar kayar (v5.3): iki uç aynı kadar kaydıysa saf
- * kaydırma (elle günler de kayar), değilse uçlar kırpılır. Değişen kural sayısı döner.
- */
 export function shiftRules(S, pid, old, nw) {
   const os = toDay(old.s)
   const oe = toDay(old.e)
@@ -153,10 +141,6 @@ export function shiftRules(S, pid, old, nw) {
   return c
 }
 
-/**
- * Tarihleri değiştir (v6.1): her kişinin projedeki toplam işi (`s0`) korunur, günlük saat yeni
- * süreye yayılır (en çok 24). Saati olmayanların kuralları ve elle günler yeni aralığa kırpılır.
- */
 export function applyDates(S, pid, ns, ne, s0, workN) {
   S.ov = S.ov || {}
   const p = S.projects.find((x) => x.id === pid)
@@ -188,13 +172,11 @@ export function applyDates(S, pid, ns, ne, s0, workN) {
   }
 }
 
-/** Ekibin sistemi (kurulum tablosu `sys`); yoksa ekip adı. */
 function sysOf(S, r) {
   const t = (S.lk?.teams || []).find((x) => x.name === r.team)
   return t?.sys || r.team
 }
 
-/** ★ ile seçilen proje yöneticilerinden eski "FI/SCM/… yöneticisi" alanları (v6.0 syncLeads). */
 export function syncLeads(S, p) {
   const ms = (p.mgrs || []).map((id) => S.resources.find((r) => r.id === id)).filter(Boolean)
   const used = new Set()
@@ -214,7 +196,6 @@ export function syncLeads(S, p) {
   p.devLead = pick((r) => !/pmo/.test(norm(r.team)))
 }
 
-/** Kişi ata satırlarının imzası: değişmeyen kişinin matristen girilmiş günleri korunur (v6.2). */
 export function rowSig(rows, rid) {
   return JSON.stringify(
     rows
@@ -224,10 +205,6 @@ export function rowSig(rows, rid) {
   )
 }
 
-/**
- * Kişi ata kaydı (v6.2 `go`). `rows` ekrandaki satırlar, `same` satırı değişmeyen kişiler,
- * `res` aşım kararı: null · { mode: "ot" } · { mode: "ext", Y, fits } · { mode: "fit", fits }.
- */
 export function saveTeam(S, pid, { rows, mgrs, same, res }) {
   const p = S.projects.find((x) => x.id === pid)
   if (!p) return

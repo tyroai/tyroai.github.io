@@ -5,16 +5,8 @@ import { isLive } from "@/lib/selfServiceStatus"
 import { memberKey } from "@/lib/selfServiceTeamQuery"
 import { neutralLeaves } from "@/lib/selfServiceTeamPrivacy"
 
-/**
- * İzin talebinin ETKİSİ (saf): kişinin kendi izinleriyle çakışma, onay bekleyen yıllık izinler,
- * bakiye, takvim katmanı, ekipten aynı günlerde izinli olanlar (türsüz) ve aralıktaki
- * toplantılar. Kaynaklar Self Servis verisi (`data.leaves`, `data.balance`), Ekibim'in izin
- * cevabı (`useSelfServiceTeam`) ve Graph takvimi (`useCalendarEvents`); burada istek yok.
- */
 
-/** ERP'de yıllık iznin türü (bakiyeden düşen tek tür). */
 export const ANNUAL_LEAVE_CODE = "TR01"
-// Bir kaydın günleri en çok bu kadar yürünür (bozuk tarih döngüyü kilitlemesin).
 const MAX_SPAN = 400
 
 const endOf = (r) => r.end ?? r.start
@@ -22,17 +14,11 @@ const overlaps = (r, from, to) => r.start <= to && endOf(r) >= from
 const isPending = (r) => r.statusKind === "pending"
 const validRange = (start, end) => Boolean(start && end && end >= start)
 
-/**
- * Kişinin GERÇEK izinleri: tarihli, toplama giren (iptal · ret · taslak değil) devamsızlık. Dış
- * Görev, Kart Unutuldu, Evden Çalışma izin sayılmaz (`isAbsence`).
- */
 export const ownLeaves = (leaves) =>
   (leaves ?? []).filter((r) => r?.start && isAbsence(r) && isLive(r))
 
-/** Kaydın gün sayısı: ERP'nin sayısı, yoksa tahmin. */
 const daysOf = (r) => r.days ?? leaveWorkdays(r.start, endOf(r)) ?? 0
 
-/** Onay bekleyen ve bugün ya da sonra başlayan yıllık izinler: `{ days, records }`. */
 export function pendingAnnual(leaves, today) {
   const base = startOfDay(today)
   const records = ownLeaves(leaves).filter(
@@ -41,7 +27,6 @@ export function pendingAnnual(leaves, today) {
   return { days: records.reduce((n, r) => n + daysOf(r), 0), records }
 }
 
-/** Onay bekleyen ve bitmemiş izinler (her tür), başlangıca göre — boş formun hatırlatması. */
 export function pendingLeaves(leaves, today) {
   const base = startOfDay(today)
   return ownLeaves(leaves)
@@ -49,7 +34,6 @@ export function pendingLeaves(leaves, today) {
     .sort((a, b) => a.start - b.start)
 }
 
-/** Seçilen aralıkla kesişen kendi izinlerin, başlangıca göre (gönderimi engeller). */
 export function ownOverlap(leaves, start, end) {
   if (!validRange(start, end)) return []
   const from = startOfDay(start)
@@ -59,15 +43,10 @@ export function ownOverlap(leaves, start, end) {
     .sort((a, b) => a.start - b.start)
 }
 
-/** Formun ek doğrulaması: kendi izniyle çakışan aralık bitişte hata (`overlap`). */
 export function leaveChecks(leaves, values) {
   return ownOverlap(leaves, values?.start, values?.end).length ? { end: "overlap" } : {}
 }
 
-/**
- * Takvim katmanı: gün → "mine" (tamamlanmış ya da durumu bilinmeyen izin) · "pending" (onayda).
- * Aynı günde ikisi de varsa "mine". Yalnız `[from, to]` penceresi.
- */
 export function ownLeaveDays(leaves, from, to) {
   const out = new Map()
   for (const r of ownLeaves(leaves)) {
@@ -83,11 +62,6 @@ export function ownLeaveDays(leaves, from, to) {
   return out
 }
 
-/**
- * Yıllık iznin bakiye etkisi. `remain` ERP'nin kalanı, `days` bu talep, `pending` onay bekleyen
- * yıllık izinler. Çubuk kalan üzerine kurulur (aşınca talep + bekleyen): `share` üç parça —
- * hepsinden sonra kalan · bekleyen · bu talep (toplamı 1).
- */
 export function balanceImpact({ remain, days, pending = 0 }) {
   if (remain == null || days == null) return null
   const after = remain - days
@@ -108,12 +82,6 @@ export function balanceImpact({ remain, days, pending = 0 }) {
   }
 }
 
-/**
- * Ekipten aralıkta izni olanlar — TÜRSÜZ (`neutralLeaves`: yalnız tam günlük gerçek devamsızlık,
- * tür ve saat düşer; bana bağlıların türü de burada gösterilmez). Her kişi bir satır:
- * `{ key, name, address, from, to, pending }` — `from`–`to` seçimle kesişen kısım, `pending`
- * kesişen izinlerin hepsi onaydaysa. Başlangıca, sonra ada göre.
- */
 export function teamOverlap(people, members, start, end) {
   if (!validRange(start, end)) return []
   const from = startOfDay(start)
@@ -137,12 +105,6 @@ export function teamOverlap(people, members, start, end) {
   return rows.sort((x, y) => x.from - y.from || x.name.localeCompare(y.name))
 }
 
-/**
- * Takvimin ekip katmanı: gün → o gün izinli ekip arkadaşları `[{ key, name, pending }]`, ada
- * göre. `teamOverlap` ile aynı kural (türsüz, yalnız tam günlük gerçek devamsızlık). Yalnız
- * çalışılan günler: hafta sonu ve bayramda kimse "izinde" sayılmaz, işaret gürültü olurdu.
- * `pending`: kişinin o günü kapsayan izinlerinin hepsi onaydaysa. Yalnız `[from, to]` penceresi.
- */
 export function teamLeaveDays(people, members, from, to) {
   const out = new Map()
   const lo = startOfDay(from)
@@ -173,10 +135,6 @@ export function teamLeaveDays(people, members, from, to) {
   return out
 }
 
-/**
- * Aralıktaki toplantılar: tüm gün olmayan, reddetmediğin ve "serbest" görünmeyen etkinlikler
- * (`useCalendarEvents` biçimi), başlangıca göre.
- */
 export function meetingsInRange(events, start, end) {
   if (!validRange(start, end)) return []
   const from = startOfDay(start)

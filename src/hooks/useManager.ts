@@ -5,15 +5,9 @@ import { resolveManager, type Manager } from "@/lib/erpManager"
 import { STATUS, type MsalAccount, type MsalInstance } from "@/lib/graph"
 import { createSessionCache } from "@/lib/sessionCache"
 
-/**
- * Oturumdaki kişinin bağlı olduğu kişi, ERP'den (`lib/erpManager`). Ekranda
- * "bağlı olduğun kişi" yazan her yer bunu okur. Ekip de ERP'den
- * (`useMyTeam`, ADR 0018).
- */
 
 export type ManagerState = { status: string; manager: Manager | null }
 
-// homeAccountId → sonuç. Başkasının adı ve sicili: yalnız bellekte, çıkışta düşer.
 const cache = createSessionCache({ name: "manager" })
 const LOADING: ManagerState = { status: "loading", manager: null }
 const SIGNED_OUT: ManagerState = { status: STATUS.unauthenticated, manager: null }
@@ -35,7 +29,6 @@ async function load(
       return null
     })
     const value = { status: manager ? STATUS.ready : status, manager }
-    // Sorulamadıysa tutulmaz: sonraki açılış yeniden sorar.
     if (value.status === STATUS.ready) commit(value)
     return value
   })

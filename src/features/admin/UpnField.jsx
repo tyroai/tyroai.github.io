@@ -4,30 +4,8 @@ import { useLocale } from "@/hooks/useLocale"
 import { fold } from "@/lib/fold"
 import { cn } from "@/lib/utils"
 
-/**
- * Yeni yetki kaydının KULLANICI alanı — tek bir giriş adresi (UPN), yazarken kişi önerir.
- * Öneriler izin formu gönderiminin (`RecipientField`) iki kaynağından: yazıştığın kişiler
- * (`useRecentPeople`) ve şirket dizini (`usePeopleSearch`; izin yoksa sessizce boş). Seçince
- * alan kişinin GİRİŞ adresiyle dolar: dizin sonucunda `upn` varsa o, yoksa posta adresi.
- *
- * Liste alanın ALTINDA, akışta (kutunun gövdesi kayar): yüzen bir liste kayan gövdede
- * kırpılırdı. Kaydı zaten olan kişi işaretlenir (seçilebilir; uyarıyı alan zaten veriyor).
- * Klavye: ↑ ↓ gezinir, Enter seçer, Esc listeyi kapatır (kutuyu değil — `BrandDialog`
- * açık listede Esc'i kutuya bırakmıyor).
- */
 const MAX = 6
 
-/**
- * ⚠️ **YAPIŞTIRMA TEMİZLİĞİ.** Yönetici bu alana panodan yapıştırıyor ve
- * pano nadiren temiz geliyor: Outlook `Ad Soyad <a@b.example>` veriyor, Entra
- * portalı `mailto:` öneki ya da sondaki boşlukla kopyalıyor. Bunlar
- * temizlenmezse satır o hâliyle yazılıyor ve kişi SESSİZCE yetkisiz
- * kalıyor — hata çıkmıyor, yalnızca hiçbir şey göremiyor.
- *
- * Temizlik yazarken değil YAPIŞTIRIRKEN yapılıyor: kullanıcının kendi
- * yazdığı harfleri anında değiştirmek, imleci zıplatan ve ne olduğu
- * anlaşılmayan bir alan üretir.
- */
 function cleanPastedUpn(raw) {
   let v = String(raw ?? "").trim()
   const angled = v.match(/<([^>]+)>/)
@@ -63,7 +41,6 @@ export function UpnField({
       if (!login || seen.has(key)) continue
       if (!(fold(p.name).includes(q) || fold(p.address).includes(q) || fold(login).includes(q)))
         continue
-      // Yazılan zaten tam olarak bu adresse öneri gereksiz.
       if (key === value.trim().toLowerCase()) continue
       seen.add(key)
       out.push({ name: p.name || login, login })
@@ -146,8 +123,6 @@ export function UpnField({
               id={`${listId}-${i}`}
               role="option"
               aria-selected={i === active}
-              // `onMouseDown` + preventDefault: tıklama tamamlanmadan alan blur olup listeyi
-              // kapatırdı (izin formundaki `RecipientField`in aynı dersi).
               onMouseDown={(e) => e.preventDefault()}
               onMouseEnter={() => setActive(i)}
               onClick={() => pick(p)}

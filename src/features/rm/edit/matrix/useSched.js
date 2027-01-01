@@ -4,16 +4,11 @@ import { loadKit, WD5 } from "@/features/rm/lib/edit/load"
 import { curRule, rulesOf } from "@/features/rm/lib/edit/rules"
 import { toDay, toIso } from "@/lib/rm/engine/dates"
 
-/** Projenin atanabilir aralığı: plan başlangıcından önce değil (şartname pS/pE). */
 export function windowOf(plan, p) {
   const s = Math.max(toDay(p.start), plan.start)
   return { s, e: Math.max(s, toDay(p.end)) }
 }
 
-/**
- * Tek kişi zamanlama penceresinin durumu (şartname v5.8 schedDlg): proje seçilince aralık
- * proje tarihleri, saat ve günler kişinin o günkü kuralından gelir.
- */
 export function useSched({ st, plan, today, pid, rid }) {
   const kit = useMemo(() => loadKit(st, plan), [st, plan])
   const fill = (id) => {
@@ -33,7 +28,6 @@ export function useSched({ st, plan, today, pid, rid }) {
   const p = f.pid ? st.projects.find((x) => x.id === f.pid) : null
   const w = p ? windowOf(plan, p) : null
 
-  /** Hata kodu (`rm.sched.err.*`) ya da null. */
   const error = (() => {
     if (!p) return "project"
     const a = toDay(f.F)
@@ -62,7 +56,6 @@ export function useSched({ st, plan, today, pid, rid }) {
     return { ...L, n, avg: n ? free / n : 0 }
   }, [error, kit, f, p, rid])
 
-  /** Kaydetmeye hazırlık: aşım varsa karar için `check`, yoksa null. */
   const prepare = () => {
     const h = Math.round(+f.H)
     if (h <= 0) return { h, check: null }

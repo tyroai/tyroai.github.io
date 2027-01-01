@@ -5,10 +5,6 @@ import { useLocale } from "@/hooks/useLocale"
 import { SlotPicker } from "./SlotPicker"
 import { clock, dayLong } from "./lib/planText"
 
-/**
- * Takvimdeki TYRO önerisi: basınca hemen yazmaz, küçük bir kart açılır (Takvime ekle · Başka saat ·
- * Geç). "Başka saat" kartı kapatıp aynı kutuya yaslı saat seçiciyi açar.
- */
 export function SuggestBlock({ row, start, end, height, style, busy, slot, act }) {
   const { t, locale } = useLocale()
   const s = row.suggestion

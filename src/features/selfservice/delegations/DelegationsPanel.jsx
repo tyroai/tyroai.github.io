@@ -14,11 +14,9 @@ import { EndConfirm } from "./EndConfirm"
 import { useEndDelegation } from "./useEndDelegation"
 import { nameFromId, useDelegatePeople } from "./useDelegatePeople"
 
-// Bitmiş ve kapatılmış atamalardan ilk kaçı görünür; gerisi "Tümünü göster"le.
 const PAST = 4
 const DIRECTIONS = ["out", "in"]
 
-/** Hiç atama yok: ne olduğunu söyler, tek eylem "Temsilci ata". */
 function Empty({ onNew }) {
   const { t } = useLocale()
   const reduce = useReducedMotion()
@@ -61,7 +59,6 @@ function Empty({ onNew }) {
   )
 }
 
-/** Bir yönün atamaları: yürürlükteki ve başlayacaklar hep, geçmişin ilk `PAST`ı. */
 function Group({ direction, items, people, end }) {
   const { t, locale } = useLocale()
   const [all, setAll] = useState(false)
@@ -99,19 +96,11 @@ function Group({ direction, items, people, end }) {
   )
 }
 
-/**
- * TEMSİLCİLER sekmesi — kişinin iş akışı onaylarını devrettiği (`out`, "Atadıklarım") ve ona
- * devredilen (`in`, "Bana atananlar") atamalar; ERP'nin temsilci tablosundan
- * (`lib/selfServiceDelegations.js`). Görevli kullanılan kişide kendi verdiği yürürlükteki ya da
- * başlayacak atamayı kapatabilir ("Sonlandır", `useEndDelegation`). Dönem ve filtre bu
- * sekmede yok (atama yıla bağlı değil); boş yön gizlenir, ikisi de boşsa "Temsilci ata".
- */
 export function DelegationsPanel({ data, onNew, onChanged }) {
   const { t, locale } = useLocale()
   const phone = usePhone()
   const end = useEndDelegation(onChanged)
   const raw = data?.delegations
-  // Kapatılan atama ERP yeniden okunana dek burada kapalı görünür (satır anında "Kapatıldı").
   const items = useMemo(
     () => (raw ?? []).map((d) => (end.closed.has(d.id) ? { ...d, enabled: false } : d)),
     [raw, end.closed],

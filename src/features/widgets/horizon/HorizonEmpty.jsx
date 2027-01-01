@@ -15,10 +15,6 @@ function Sun() {
   )
 }
 
-/**
- * Henüz liste seçilmedi: "hangi listeyi izleyelim?" — en çok üç liste tek dokunuşla seçilir
- * (işaretli e-postalar önerilmez), "Tüm listeler" hepsini açar. Dar kartta yalnız tek düğme.
- */
 export function PickFirst({ horizon, compact = false }) {
   const { t } = useLocale()
   const offer = compact ? [] : horizon.lists.filter((l) => l.kind !== "flagged").slice(0, 3)
@@ -61,7 +57,6 @@ export function PickFirst({ horizon, compact = false }) {
   )
 }
 
-/** Seçili listelerde tarihli görev yok: To Do'da tarih vermek ya da buradan eklemek. */
 export function NoMilestones({ horizon, compact = false }) {
   const { t } = useLocale()
   return (

@@ -9,14 +9,6 @@ import { EARLY_START, rhythmOffer } from "./offerRhythm"
 
 const OPTS_TIME = { hour: "2-digit", minute: "2-digit", hourCycle: "h23" }
 
-/**
- * Karşılama kapsülü (kart ve telefon çekmecesi aynı akıl): kapsül her zaman TYRO'nun yapabileceği
- * bir iş. Sıra: yakın toplantı ve günün ritmi (`rhythmOffer`: hazırlık, sabah, akşam, yarın) ›
- * günün okumasının eylemli önerisi (odak ayır, planla, izin aç) › brifingden öneri (`chatOffer`:
- * davet, önemli posta, gecikmiş iş, günün özeti). Tavsiye cümleleri ("Bu akşam erken dinlen.")
- * kapsüle çıkmaz; "dinlen" yerine yarına hazırlık önerilir. Ritim önerisinin `prompt`u sohbete gider,
- * `doneKey` basılınca bugün yapıldı sayılır (`offerDone`).
- */
 export function useWelcomeOffer(story, brief) {
   const { t, locale } = useLocale()
   const done = useOfferDone()
@@ -58,9 +50,7 @@ export function useWelcomeOffer(story, brief) {
       done,
     })
     if (rhythm) return build(rhythm)
-    // Günün okumasının önerisi yalnız bir eylemi varsa (odak bloğu, planlama, izin) kapsülde.
     if (cue && action) return cue
-    // "Bu akşam erken dinlen." bir tavsiye: kapsül yarına hazırlığı önerir.
     const first = tomorrowFirst ? tomorrowFirst.getHours() * 60 + tomorrowFirst.getMinutes() : null
     if (cue?.key === "rest" && first != null && first <= EARLY_START && !done.has("tomorrow"))
       return build({ key: "tomorrow", doneKey: "tomorrow" })

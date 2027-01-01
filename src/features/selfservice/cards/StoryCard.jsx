@@ -5,7 +5,6 @@ import { useStory } from "./useStory"
 
 const ORB_PX = 36
 
-/** Kürenin kutusu: gerçek küre (kişinin seçtiği görünüm), etkisiz; yanındaki cümleye bakar. */
 export function StoryOrb() {
   return (
     <span aria-hidden="true" inert className="ssc-orb">
@@ -14,7 +13,6 @@ export function StoryOrb() {
   )
 }
 
-/** Özet kartının kabuğu: küre + kaş + cümle + eylemler (Bilgilerim ve Ekibim aynı kabuk). */
 export function StoryShell({ eyebrow, loading, children, actions }) {
   return (
     <section aria-label={eyebrow} className="ssc-card ssc-story">
@@ -38,7 +36,6 @@ export function StoryShell({ eyebrow, loading, children, actions }) {
   )
 }
 
-/** Cümleler tek paragraf: aralarında boşluk, vurgular kalın. */
 export function StoryText({ lines }) {
   return lines.map((line, i) => (
     <span key={line.id}>
@@ -64,7 +61,6 @@ export function StoryAction({ action, onDone }) {
   )
 }
 
-/** Geniş ekranın özet kartı (kimlik kartının yanında). */
 export function StoryCard({ loading, ...input }) {
   const story = useStory(input)
   return (

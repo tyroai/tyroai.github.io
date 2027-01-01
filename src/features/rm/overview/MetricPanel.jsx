@@ -169,10 +169,6 @@ function Util({ ov, onTeam }) {
   )
 }
 
-/**
- * Göstergenin ayrıntısı (Genel Bakış'ta kutuya basınca): o sayıyı oluşturan projeler, kişiler ya
- * da ekipler; satıra basınca kendi paneli açılır, sayfadan çıkılmaz.
- */
 export function MetricPanel({ ov, metric, onClose, onProject, onPerson, onTeam }) {
   const { rt, locale } = useRmText()
   const k = METRICS[metric] ? metric : null

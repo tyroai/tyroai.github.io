@@ -11,12 +11,9 @@ import { FeedTag, ForYouTag } from "../FeedTag"
 import { Attachments } from "./Attachments"
 import { postStamp } from "./postStamp"
 
-/** Komşu sayfa gövdesini bu kadar (ms) sonra ister: hızlı kaydırmada hiç istek çıkmaz. */
 const BODY_DELAY = 700
-/** Komşunun gömülü görselleri: ekrandaki sayfanın istekleri bitmiş olsun diye daha geç. */
 const IMAGES_DELAY = 1800
 
-/** `active` ya da ilk çizimden `ms` sonra doğru; bir kez doğru olunca kalır. */
 function useWarm(active, ms) {
   const [warm, setWarm] = useState(active)
   useEffect(() => {
@@ -27,19 +24,6 @@ function useWarm(active, ms) {
   return active || warm
 }
 
-/**
- * Telefon okuyucusunun tek sayfası — X'in gönderi ayrıntısı gibi: gönderen satırı (foto · ad ·
- * zaman · kanal), konu, alıcılar, ekler; altında postanın kendisi. Sayfa TEK kaydırma: önce
- * üst bilgi kayıp gider, sonra gövde ekranın tamamını alır.
- * Gövde korumalı çerçeve, içeriği kadar uzar (`ReaderBody fit` › `FitFrame`): sayfanın TEK
- * kaydırması var. Önceki iç içe kaydırmada (sayfa + çerçeve) parmak üst bilgiyi kaydırınca hareket
- * ortada kesiliyor, uzun gönderide "aşağı inemiyorum" diye takılıyordu.
- * `active`: ekrandaki sayfa — pencerenin başlığı ve açıklaması yalnız onda (komşular `inert`).
- * Komşu sayfa gövdeyi ve görselleri kademeli, gecikmeyle önden alır; ekler yalnız ekrandakinde.
- * Üç sayfanın her şeyi birden inince posta kutusunun eşzamanlı istek sınırı aşılıyordu (429).
- * Çerçeve görseller inene dek bekler (`hold`): sonradan gelen görsel çerçeveyi baştan yükler,
- * uzun gönderide okurken kaydırma başa sıçrıyordu.
- */
 export function ReaderPane({ post, photo, active }) {
   const { t, locale } = useLocale()
   const bodyWarm = useWarm(active, BODY_DELAY)

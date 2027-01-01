@@ -1,9 +1,3 @@
-/**
- * Sesli not okuyucunun saf parçaları (ajan: TYRO - Note Reader, `docs/integrations/tyro-note-reader.md`):
- * ajana giden mesaj ve gelen cevabın maddelere çevrilmesi. Ajan tek JSON döndürür; yine de başında,
- * sonunda yazı ya da kod çiti olabilir, alanlar eksik ya da biçimsiz gelebilir: güvenilmeyen değer
- * düşer, madde kalır. Tarih kanıtsızsa (`dueEvidence` notta geçmiyorsa) yazılmaz.
- */
 
 export type NoteItem = {
   id: string
@@ -18,15 +12,12 @@ export type NoteReading = { items: NoteItem[]; notes: string }
 const WEEKDAYS = ["Pazar", "Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi"]
 export const MAX_ITEMS = 20
 export const TITLE_MAX = 255
-// Ajana giden notun üst sınırı (uzun kayıtta token, yani kredi büyümesin).
 export const NOTE_MAX = 6000
-// Bundan uzak tarih büyük olasılıkla yanlış okumadır.
 const FAR_DAYS = 730
 
 const pad = (n: number) => String(n).padStart(2, "0")
 export const dayKey = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
 
-/** Ajana giden tek mesaj (talimattaki GİRDİ biçimi). */
 export function noteMessage(text: string, today: Date, lang: string): string {
   const note = String(text ?? "")
     .trim()
@@ -54,13 +45,11 @@ function dueOf(o: Record<string, unknown>, note: string, today: Date): string | 
   const start = new Date(today.getFullYear(), today.getMonth(), today.getDate())
   const days = Math.round((at.getTime() - start.getTime()) / 86_400_000)
   if (days < 0 || days > FAR_DAYS) return null
-  // Kanıt: tarihi çıkardığı söz notta geçmeli (ajan tarih uydurmasın).
   const ev = str(o.dueEvidence, 80)
   if (!ev || !fold(note).includes(fold(ev))) return null
   return due
 }
 
-/** Ajanın cevap yazısı → maddeler; JSON hiç okunamazsa null. */
 export function parseNoteReply(reply: unknown, note: string, today: Date): NoteReading | null {
   const s = String(reply ?? "")
   const from = s.indexOf("{")
@@ -94,7 +83,6 @@ export function parseNoteReply(reply: unknown, note: string, today: Date): NoteR
   return { items, notes: str((o as { notes?: unknown }).notes, 300) ?? "" }
 }
 
-/** Okuma olmadıysa ya da madde çıkmadıysa: notun kendisi tek görev (ilk cümle başlık). */
 export function wholeNoteItem(note: string): NoteItem {
   const clean = String(note ?? "")
     .trim()
@@ -104,7 +92,6 @@ export function wholeNoteItem(note: string): NoteItem {
   return { id: "whole", title, due: null, person: null, evidence: null }
 }
 
-/** Görevin notu: dayandığı söz ve notun tamamı (kişi To Do'da bağlamı görsün). */
 export function taskNote(item: NoteItem, note: string, label: string): string {
   const full = String(note ?? "").trim()
   const parts = [

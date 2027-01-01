@@ -4,9 +4,6 @@ import { WarnMark } from "../history/WarnMark"
 
 const POP = { type: "spring", stiffness: 520, damping: 26 }
 
-// Rozetin görünüşü durumuna göre. Tamam: yeşil ✓ (yan yana yirmi kalemde göz yormasın diye
-// tonlu; açık kartın başlığında dolu, `solid`). Hata: kırmızı numara. Öteki: sakin ya da (yazılan
-// kalem) marka tonunda numara — `rest` sınıfı yerine göre değişir.
 const LOOK = {
   done: "bg-success/14 text-success-ink",
   doneSolid: "bg-success text-white dark:text-background",
@@ -14,12 +11,6 @@ const LOOK = {
   active: "bg-brand-fill-deep text-brand-on-brand",
 }
 
-/**
- * Kalemin numara rozeti, durumuyla (ızgara, kalem kartı ve kapalı kalem satırı aynı dil):
- * `state` "done" → yeşil ✓ (tik çizilerek belirir; fareyle üstüne gelince numara), "error" →
- * kırmızı numara, yoksa numara (`rest`: o yerin sakin sınıfı; `active`: açık kalem, marka).
- * Olası mükerrerde köşede sarı nokta (`warn`). Süs: durum metni kalemin görünmez yazısında.
- */
 export function NumberBadge({
   n,
   state = null,
@@ -61,7 +52,6 @@ export function NumberBadge({
           >
             <svg
               viewBox="0 0 16 16"
-              // Görünürlük hareketin satır içi stilinde: üstüne gelince gizleme simgede.
               className="size-3.5 transition-opacity duration-150 pointer-fine:group-hover/num:opacity-0"
               fill="none"
               stroke="currentColor"
@@ -90,7 +80,7 @@ export function NumberBadge({
           </motion.span>
         )}
       </AnimatePresence>
-      {/* Tamam kalemin numarası: imleç rozetin üstündeyken ✓'nin yerinde ("Kalem 3"ü bulmak için). */}
+      { }
       {done && (
         <span className="col-start-1 row-start-1 opacity-0 transition-opacity duration-150 pointer-fine:group-hover/num:opacity-100">
           {n}

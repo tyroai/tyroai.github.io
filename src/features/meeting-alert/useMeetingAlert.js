@@ -14,20 +14,11 @@ import {
 } from "@/features/meeting-alert/lib/meetingAlert"
 import { readSharedCalendars } from "@/lib/sharedCalendars"
 
-// Önizleme `?countdown=saniye` (boşsa 75 sn): yüklemede bir kez okunur.
 const readPreviewAt = () => {
   const raw = new URLSearchParams(window.location.search).get("countdown")
   return raw == null ? null : Date.now() + (Number(raw) > 0 ? Number(raw) : 75) * 1000
 }
 
-/**
- * Sıradaki toplantının geri sayımı. Takvim çentik/Anasayfa ile AYNI aralık ve
- * kişi listesiyle okunur (önbellek ortak, ek Graph çağrısı yok). Saat yalnız
- * bir toplantı yaklaşırken saniyede bir atar, yoksa 20 sn'de bir.
- *
- * Küçültme `{ key, phase }`: aşama değişince (son dakika, başladı) kart
- * kendiliğinden yeniden açılır.
- */
 const CALENDAR_KEEP_MS = 30 * 60_000
 
 export function useMeetingAlert() {
@@ -35,8 +26,6 @@ export function useMeetingAlert() {
   const { rangeStart, rangeEnd } = useMemo(() => defaultCalendarRange(today), [today])
   const [people] = useState(readSharedCalendars)
   const cal = useCalendarEvents(rangeStart, rangeEnd, true, people)
-  // Uykuda da süren tek okuma: takvim 30 dk'da bir — uyurken eklenen toplantı da uyarıya düşsün
-  // (`lib/sleepMode`, `docs/tazelik.md` › Sessiz uyku). Saatte en çok iki Graph isteği.
   const refreshCal = cal.refresh
   useEffect(() => {
     if (!refreshCal) return undefined
@@ -47,7 +36,6 @@ export function useMeetingAlert() {
   const isAdmin = useIsAppAdmin() === true
   const [previewAt] = useState(readPreviewAt)
   const [now, setNow] = useState(() => Date.now())
-  // Takvim okununca önizleme gerçek sıradaki toplantıyı kullanır.
   const preview =
     previewAt && (import.meta.env.DEV || isAdmin) && cal.status !== "loading"
       ? previewEvent(previewAt, cal.events, now)

@@ -11,31 +11,21 @@ import {
   ymd,
 } from "@/lib/leaveDays"
 
-/**
- * Köprü günleri (saf), TEK kural (`bridgeAround`, çalışma günü takviminin ağırlığıyla): seçilen
- * aralığın yanındaki öneri, tatil kartlarının köprüsü (`bridgeFor`) ve boş formun "Köprü
- * fırsatları" (`upcomingBridges`) aynı yoldan. Kişinin kendi izinleri bloğa katılmaz.
- */
 
-/** Üst üste tatil bloğu: ilk ve son gün, takvim günü sayısı. */
 export interface Block {
   start: Date
   end: Date
   days: number
 }
 
-/** Köprü önerisi: alınacak gün, bloğun hangi yanında, iş günü bedeli (1 ya da ½) ve kazanç. */
 export interface Bridge {
   day: Date
   side: "start" | "end"
-  /** O gün alınınca üst üste tatil. */
   block: Block
   cost: number
-  /** Kazandırdığı takvim günü. */
   gain: number
 }
 
-/** Boş formun köprü fırsatı (`upcomingBridges`). */
 export interface UpcomingBridge {
   holiday: HolidayKey
   day: Date
@@ -43,21 +33,17 @@ export interface UpcomingBridge {
   block: Block
 }
 
-// Bir yönde en çok bu kadar gün yürünür (en uzun bayram + iki hafta sonu rahat sığar).
 const WALK = 31
-/** Önerinin eşiği: en az bu kadar takvim günü kazandırmalı. */
 export const BRIDGE_GAIN = 3
 
 const off = (d: Date, index: HolidayIndex) => dayInfo(d, index).weight === 0
 
-/** Blokta resmî tatil var mı: yalnız hafta sonuna uzanan her gün "köprü" sayılmasın. */
 function hasHoliday(block: Block, index: HolidayIndex): boolean {
   for (let i = 0; i < block.days; i++)
     if (dayInfo(addDays(block.start, i), index).kind === "holiday") return true
   return false
 }
 
-/** Aralığı iki yanındaki hafta sonları ve bayramlarla büyütür: üst üste tatil bloğu. */
 export function blockAround(start: Date, end: Date, index: HolidayIndex = HOLIDAY_INDEX): Block {
   let s = startOfDay(start)
   let e = startOfDay(end)
@@ -66,14 +52,6 @@ export function blockAround(start: Date, end: Date, index: HolidayIndex = HOLIDA
   return { start: s, end: e, days: dayDiff(s, e) + 1 }
 }
 
-/**
- * Seçimin köprü önerisi. Önce seçim bitişik hafta sonu ve bayramlarla büyür (`block`); bloğu
- * başka bir tatil dizisinden TEK iş günü (ya da arife) ayırıyorsa o gün önerilir — yalnız en az
- * `BRIDGE_GAIN` takvim günü kazandırıyor, en çok 1 iş günü tutuyor ve işin içinde resmî tatil
- * varsa (sıradan hafta ortası izne "pazartesiyi de ekle" denmez). İki yanda da varsa çok
- * kazandıran, eşitse ucuz olan (arife), o da eşitse sonraki gün. `blocked(gün)`: önerilemeyecek
- * gün (kişinin kendi izni). Dönüş `{ block, bridge }`; eksik ya da ters aralıkta null.
- */
 export function bridgeAround(
   start: Date | null | undefined,
   end: Date | null | undefined,
@@ -106,11 +84,6 @@ export function bridgeAround(
   return { block, bridge }
 }
 
-/**
- * Tatil kartının köprüsü (Sıradaki tatil, Takvim, Anlat, orb): tatilin kendisi için
- * `bridgeAround` — izin formuyla aynı kural ve aynı gün. `holiday`: `{ from, to }` (yerel gün).
- * Dönüş `{ bridge: Date, total }` (`total`: o gün alınınca üst üste tatil) ya da null.
- */
 export function bridgeFor(
   holiday: { from: Date; to: Date },
   index: HolidayIndex = HOLIDAY_INDEX,
@@ -119,10 +92,6 @@ export function bridgeFor(
   return hit ? { bridge: hit.day, total: hit.block.days } : null
 }
 
-/**
- * Boş formun "Köprü fırsatları": önümüzdeki `months` ay içindeki bayramların köprü günleri, en
- * çok `max` tane, tarih sırasıyla. `cost` 1 ya da ½ (arife), `block` o gün alınınca üst üste tatil.
- */
 export function upcomingBridges(
   today: Date | number,
   {

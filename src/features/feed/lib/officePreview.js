@@ -2,13 +2,6 @@ import { docxBlocks, OFFICE_LIMITS, slideOrder, slideText } from "@/features/fee
 import { readWorkbook } from "@/features/feed/lib/xlsxRead"
 import { openZip } from "@/features/feed/lib/zipRead"
 
-/**
- * Word, Excel ve PowerPoint ekinin hızlı önizlemesi — tek giriş (`AttachmentPreviewDialog` ›
- * `OfficeQuickLook`). Dosya bir ZIP'tir (`zipRead`); türüne göre yazı ve tablo çıkarılır:
- * docx `{ type: "docx", blocks, cut }`, xlsx `{ type: "xlsx", sheets, hiddenCount }`, pptx
- * `{ type: "pptx", slides, cut }`. Şifreli ya da bozuk dosyada hata atar (çağıran "önizleme yok"
- * der).
- */
 export async function readOffice(blob, ext, locale = "tr") {
   const zip = await openZip(blob)
   if (ext === "docx") {

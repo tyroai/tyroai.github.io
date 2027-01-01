@@ -3,11 +3,6 @@ import { blockAround } from "@/lib/leaveBridges"
 import { WORK_HOURS } from "@/lib/workHours"
 import type { SceneKind } from "./sceneGeometry"
 
-/**
- * Sahnenin GERÇEK verisi (saf, testli): her kartın tek bakışlık sayısı, alt satırı ve küçük
- * görseli. Veri yoksa satır yok — 0 ya da yer tutucu çizilmez (tek istisna yarının gerçek
- * "Toplantı yok"u). Metne çevirme bileşende (`sceneCopy`); burada yalnız sayı ve tarih.
- */
 
 const MIN = 60_000
 const MAX_BLOCK = 120
@@ -43,9 +38,7 @@ export interface SceneSlide {
 }
 export interface SceneCtx {
   now: number
-  /** Takvim okunduysa olaylar; okunmadıysa null. */
   events: CalEvent[] | null
-  /** To-Do okunduysa işler; okunmadıysa null. */
   tasks: Task[] | null
 }
 
@@ -77,7 +70,6 @@ export type Visual =
 export interface SceneFacts {
   kind: SceneKind
   lead: Lead
-  /** Tek satır, kesilmez (geri sayım, şehir, saat aralığı). */
   nowrap?: boolean
   support: Support | null
   visual: Visual | null
@@ -93,14 +85,12 @@ const ownOn = (events: CalEvent[], day: Date) => {
     .sort((a, b) => +a.start - +b.start)
 }
 
-/** Seyahatin son günü: tüm gün olayında ve gece yarısı bitende bitiş bir gün geri. */
 export function inclusiveEnd(t: { start: Date; end: Date; isAllDay?: boolean }): Date {
   const midnight = t.end.getHours() === 0 && t.end.getMinutes() === 0
   if ((t.isAllDay || midnight) && t.end > t.start) return addDays(startOfDay(t.end), -1)
   return t.end
 }
 
-/** Pazartesi–cuma, günün kendi toplantı dakikası (en çoğa göre 0..1); hepsi boşsa null. */
 function weekCols(events: CalEvent[] | null, now: number): Visual | null {
   if (!events) return null
   const today = startOfDay(new Date(now))
@@ -118,7 +108,6 @@ function weekCols(events: CalEvent[] | null, now: number): Visual | null {
   return { type: "week", cols: mins.map((m) => m / max), today: idx <= 4 ? idx : -1 }
 }
 
-/** Odak penceresinin günlük şeridi: mesai, kendi toplantıları, ayrılacak blok, pencerenin kalanı. */
 export function focusTimeline(
   win: NonNullable<SceneSlide["window"]>,
   events: CalEvent[] | null,
@@ -142,7 +131,6 @@ export function focusTimeline(
   return { type: "timeline", segs, now: now > from && now < to ? f(now) : null }
 }
 
-/** Köprünün gün kareleri: blok uzunluğu toplamla aynı ve ≤ 10 ise; yoksa null. */
 export function bridgeDays(b: NonNullable<SceneSlide["bridge"]>): Visual | null {
   const first = +b.bridge < +b.holiday.from ? b.bridge : b.holiday.from
   const last = +b.bridge > +b.holiday.to ? b.bridge : b.holiday.to
@@ -161,7 +149,6 @@ export function bridgeDays(b: NonNullable<SceneSlide["bridge"]>): Visual | null 
   return { type: "days", days }
 }
 
-/** Slaytın sahne verisi; sahnesi olmayan tür (kurulum, kutlama) için null. */
 export function sceneFacts(slide: SceneSlide, ctx: SceneCtx): SceneFacts | null {
   const { now, events } = ctx
   switch (slide.kind) {
@@ -175,7 +162,6 @@ export function sceneFacts(slide: SceneSlide, ctx: SceneCtx): SceneFacts | null 
             ? { type: "key", key: "orb.prepare.now" }
             : { type: "hero", value: Math.min(120, left), fmt: "int", unitKey: "orb.unit.minToGo" },
         nowrap: true,
-        // Konusu yoksa alt satır hiç yok ("(konu yok)" yer tutucusu değil).
         support: e.subject ? { type: "text", text: e.subject, tone: "callout" } : null,
         visual: null,
       }
@@ -233,7 +219,6 @@ export function sceneFacts(slide: SceneSlide, ctx: SceneCtx): SceneFacts | null 
       }
     }
     case "planDay": {
-      // Sıfır sayılan çip çizilmez: "0 toplantı" bilgi değil, uydurulmuş satır olur.
       const meetings = (events ? ownOn(events, new Date(now)).length : 0) || null
       const tasks = (ctx.tasks ? ctx.tasks.filter((x) => !x.done).length : 0) || null
       return {
@@ -265,7 +250,6 @@ export function sceneFacts(slide: SceneSlide, ctx: SceneCtx): SceneFacts | null 
       const minutes = events
         .filter((e) => own(e) && e.start < sunday && e.end > monday)
         .reduce((t, e) => t + (Math.min(+e.end, +sunday) - Math.max(+e.start, +monday)) / MIN, 0)
-      // Toplantısız haftada "0 sa toplantı" yerine soru başlığı.
       if (minutes <= 0)
         return {
           kind: "weekWrap",

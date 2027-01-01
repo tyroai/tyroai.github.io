@@ -1,11 +1,5 @@
 import { PERSONAL_STORAGE } from "@/lib/sessionCache"
 
-/**
- * Fotoğrafı olmayan iş arkadaşlarını oturumlar arası hatırlar: her açılışta aynı kişiler için
- * Graph 404 dönüyor, konsolu kırmızıya boyuyor ve boşa istek atılıyordu. Adres değil, kısa bir
- * özet (FNV-1a) saklanır; 7 gün sonra yeniden denenir (kişi fotoğraf eklemiş olabilir).
- * Çıkışta silinir (`PERSONAL_STORAGE.noPhoto`).
- */
 const TTL_MS = 7 * 24 * 60 * 60 * 1000
 const MAX = 2000
 const { key: KEY } = PERSONAL_STORAGE.noPhoto
@@ -42,6 +36,5 @@ export function rememberNoPhoto(address, now = Date.now()) {
   try {
     window.localStorage.setItem(KEY, JSON.stringify(memo))
   } catch {
-    // Depo dolu ya da kapalı: yalnız bu oturum hatırlanır (bellekteki önbellek).
   }
 }

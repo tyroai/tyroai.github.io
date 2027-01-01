@@ -31,12 +31,10 @@ const SKY = {
 }
 const NIGHT_SKY = { clear: Moon02Icon, partly: MoonCloudIcon }
 
-/** Vurgulu kelime: beyaz (normal yazı zeminin koyu tonunda); kalınlık aynı, fark yalnız renkte. */
 export function Mark({ children }) {
   return <span className="welcome-mark">{children}</span>
 }
 
-/** Vurgulu değer: tamı beyaz, kesri küçük ve koyu tonda — "9" + "°" (üstte), "15" + ".00" (tabanda). */
 export function Value({ text }) {
   const [major, minor] = splitMinor(text)
   return (
@@ -51,7 +49,6 @@ export function Value({ text }) {
   )
 }
 
-/** Satırın içinde havanın simgesi: hafif ışık saçan parlak bir inci (örnekteki maskot pulu gibi). */
 export function WeatherPearl({ kind, night }) {
   const icon = (night && NIGHT_SKY[kind]) || SKY[kind] || CloudIcon
   return (
@@ -61,13 +58,6 @@ export function WeatherPearl({ kind, night }) {
   )
 }
 
-/**
- * TYRO'nun küresi öneri kartında: öneriyi kimin yaptığını gösterir. Gerçek küre (`BrandOrb`, kişinin
- * seçtiği görünüm), etkisiz kutuda; yazı kutuya sığdırılırken aynı oranda küçülür (`--welcome-scale`,
- * `useFitText`). Okuma kipinde (`reading`, Anasayfa'nın brif balonu gibi): yanındaki cümleye döner,
- * gözleri satırları tarar ve göz kırpar (ürün sahibi: "orb hareketsiz … yazıya doğru dönmüyor").
- * `mascotState="idle"`: panelin uyku döngüsünü atlar — uyuyan küre cümleye bakamazdı.
- */
 export function OrbToken() {
   return (
     <span aria-hidden="true" inert className="welcome-orbtok">
@@ -77,10 +67,8 @@ export function OrbToken() {
     </span>
   )
 }
-// 19 px yazıda kartın 2,5em kutusu (≈ 43 px): cümlenin iki satırı boyunda.
 const ORB_TOKEN_PX = 42
 
-/** Bugünkü toplantıların sahipleri: üst üste binen, beyaz halkalı, her biri kendi renginde pullar (en çok üç). */
 export function Coins({ people }) {
   if (!people?.length) return null
   return (

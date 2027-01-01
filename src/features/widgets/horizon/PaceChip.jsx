@@ -6,10 +6,6 @@ const TONE = {
   risk: "bg-warning/12 text-warning-ink",
 }
 
-/**
- * Hedefin tempo işareti (`paceOf`): "Yolunda" · "Riskte". Gecikmişte çizilmez — kalan sürenin
- * cümlesi zaten "3 gün gecikti" der, kırmızıyla. Renk tek ipucu değil: işaret yazıyla.
- */
 export function PaceChip({ pace, className }) {
   const { t } = useLocale()
   if (!pace || !TONE[pace.kind]) return null

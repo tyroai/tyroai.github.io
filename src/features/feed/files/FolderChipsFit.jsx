@@ -9,13 +9,8 @@ import { CHIP } from "./chipStyle"
 import { FolderChip } from "./FilesTiles"
 import { MoreFolders } from "./MoreFolders"
 
-const GAP = 6 // gap-1.5
+const GAP = 6
 
-/**
- * Panonun "sık kullandığın klasörler" satırı — TEK SATIR, sarmaz (ürün sahibinin isteği): sığmayan
- * çipler "+N" çipinde toplanır, basınca listesi açılır. Kaç çipin sığdığını görünmez bir ölçü
- * katmanı söyler (aynı çipler, aynı kapsayıcı sorgusu); satır genişliği değişince yeniden ölçülür.
- */
 export function FolderChipsFit({
   folders,
   onPick,
@@ -84,7 +79,7 @@ export function FolderChipsFit({
           chipProps={chipProps}
         />
       )}
-      {/* Ölçü katmanı: görünmez, odak almaz; çiplerin gerçek genişliği buradan okunur. */}
+      { }
       <div
         ref={measureRef}
         aria-hidden="true"

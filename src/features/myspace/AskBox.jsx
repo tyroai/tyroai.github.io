@@ -12,11 +12,6 @@ import { TemplatePrompt } from "./TemplatePrompt"
 import { TranslateButton } from "./translate/TranslateButton"
 import { useStableTileRows } from "./useStableTileRows"
 
-/**
- * Anasayfa'nın soru kutusu KART görünümü (widget ve eski sabit düzen) ve altındaki hazır istem
- * kutucukları. Mantık `hooks/useAskBox`ta; sayfanın altındaki yüzen çubuk (`shelf/DockAsk`) aynı
- * kancayı kendi görünümüyle çizer.
- */
 export function AskBox({ briefCta, onNewChat, onCommand = null, placeholder = null }) {
   const { t } = useLocale()
   const {
@@ -35,18 +30,13 @@ export function AskBox({ briefCta, onNewChat, onCommand = null, placeholder = nu
     editTemplateAsText,
     clearTemplate,
   } = useAskBox({ briefCta, onNewChat, onCommand })
-  // Kutucuklar kutu uzayınca küçülmez (aşağıda, ızgara).
   const groupRef = useRef(null)
   const rowStyle = useStableTileRows(groupRef, !tpl && !prompt)
 
   return (
     <>
-      {/* Soru kutusu — boşken TEK satır, metin SARIYOR ve kutu aşağı doğru
-          büyüyor. ⚠️ Metin satırı 36px (`leading-5` + `py-2`) = gönder düğmesi:
-          tek satırda ikon, metin ve düğme aynı merkezde. Kutu büyüyünce ikon
-          İLK satırda kalır (`self-start`), düğme dibe iner (`items-end`) —
-          sohbet bestecilerinin bilinen düzeni. Enter gönderir, Shift+Enter
-          satır; IME birleşimi sürerken göndermez. */}
+      {
+}
       <form
         ref={formRef}
         onSubmit={send}
@@ -56,16 +46,9 @@ export function AskBox({ briefCta, onNewChat, onCommand = null, placeholder = nu
           "rounded-3xl py-2 pl-4 pr-2 transition focus-within:border-brand/40 focus-within:ring-2 focus-within:ring-brand/10",
         )}
       >
-        {/* ⚠️ ŞABLONDA ÖNDEKİ YUVA "METİN OLARAK DÜZENLE": cümlenin sonundaki
-            bir kalem kendi satırına sarıp kutuyu uzatır, gönderin yanında da
-            cümleyi daraltıp dört satıra iterdi (ölçüldü: 107 → 134 px). Süs
-            olan sohbet balonunun yerinde genişlik bedeli SIFIR: düğme negatif
-            payla balonun 18 px'lik izini tutuyor, merkezi ilk satırın
-            merkezinde (26 px). */}
+        {
+}
         {tpl ? (
-          /* Kalemin ALTINDA temizle (×): şablonu kapatıp kutuyu boşaltır.
-             İkisi aynı sütunda — cümle zaten en az iki satır, sütun
-             kutuyu uzatmıyor. */
           <div className="-mx-[0.3125rem] mt-1 flex shrink-0 flex-col items-center gap-0.5 self-start [@media(pointer:coarse)]:-mx-[0.5625rem] [@media(pointer:coarse)]:mt-0">
             <button
               type="button"
@@ -127,7 +110,7 @@ export function AskBox({ briefCta, onNewChat, onCommand = null, placeholder = nu
             className="block min-w-0 flex-1 resize-none bg-transparent py-2 text-[0.875rem] leading-5 outline-none placeholder:text-muted-foreground/70"
           />
         )}
-        {/* Metin varken "Çevir": cihazda çeviri, olmazsa sohbette (tyroOffice). */}
+        { }
         {!tpl && prompt.trim() ? (
           <TranslateButton
             text={prompt}
@@ -144,15 +127,8 @@ export function AskBox({ briefCta, onNewChat, onCommand = null, placeholder = nu
         </button>
       </form>
 
-      {/* ── Hazır istemler: EŞİT KUTUCUK IZGARASI — iki (geniş kolonda üç)
-          eşit sütun; satırlar ve sütunlar hizalı, her kutucukta önde ikon, göz
-          bir sütunda aşağı tarayabiliyor. Sıra niyete göre: önce ÖZETLER
-          (gün · hafta), sonra İK işleri. Üstüne gelince motion.dev'in Motion+
-          düğmesinin eğik silmesi (`PromptTile`).
-          ⚠️ Soru kutusu uzayınca (şablon) kutucuklar KÜÇÜLMEZ: satırın alt sınırı kutu
-          kısayken ölçülen boy (`useStableTileRows`), sığmayanlar için ızgara kayar.
-          `auto-rows-fr` (`minmax(0,1fr)`) kutucukları küçültüp üst üste bindiriyordu.
-          `p-0.5`: kayan kutuda odak halkası kırpılmasın. */}
+      {
+}
       <div
         ref={groupRef}
         role="group"

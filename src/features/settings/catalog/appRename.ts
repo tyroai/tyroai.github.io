@@ -2,18 +2,12 @@ import { catalogNameKey } from "@/lib/agentName"
 import { fetchAuthorizations, fetchRequests, updateAuthorizedApps } from "@/lib/authorizations"
 import { adminDv } from "@/lib/tyroService"
 
-/**
- * Yetki ve talep satırları uygulamayı ADIYLA tutar (`tyro_apps`, `tyro_requestedapp`). Katalogda
- * ad değişince eski ad "katalogda olmayan" kalır ve kişiler yeni adı açamaz; bu yüzden ad
- * değişikliği satırlara da yazılır. Eşleşme her yerde `catalogNameKey` (eski yazılışlar dahil).
- */
 
 type Grant = { id: string; apps: string[] }
 type Request = { id: string; app: string }
 
 export type RenameResult = { people: number; requests: number }
 
-/** Kişinin listesinde eski adı yenisiyle değiştirir; ikisi de varsa tek kalır. Eşleşme yoksa `null`. */
 export function renameInApps(apps: readonly string[], from: string, to: string): string[] | null {
   const fromKey = catalogNameKey(from)
   const toKey = catalogNameKey(to)
@@ -31,14 +25,9 @@ export function renameInApps(apps: readonly string[], from: string, to: string):
   return out
 }
 
-/** Ad gerçekten başka bir uygulamayı mı gösteriyor (büyük/küçük harf ya da boşluk değişimi değil). */
 export const isRename = (from: string | null | undefined, to: string | null | undefined) =>
   Boolean(from && to && catalogNameKey(from) && catalogNameKey(from) !== catalogNameKey(to))
 
-/**
- * Eski adı taşıyan her yetki satırını ve talebi yeni ada geçirir. Sırayla yazar (Dataverse'i
- * yormamak için); yarıda düşerse yeniden çağrılabilir: taşınmış satır bir daha eşleşmez.
- */
 export async function moveAppGrants(from: string, to: string): Promise<RenameResult> {
   const fromKey = catalogNameKey(from)
   const grants: Grant[] = await fetchAuthorizations()

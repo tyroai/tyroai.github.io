@@ -1,5 +1,3 @@
-/* Taslak kaydet: paletin yumuşak tonu (iOS "tinted" düğme). Ana eylem dolu, Vazgeç gri; bu ikisinin
-   arasında. Renk sayfanın paletinden, yeni renk yok. */
 .rq-save {
   display: inline-flex;
   flex-shrink: 0;
@@ -47,7 +45,6 @@
     height: 3rem;
   }
 }
-/* Koyu zeminde %9 ton seçilmiyor: aynı his için daha dolu. */
 .rq-save:is(.dark *):not(.look-light *) {
   background: color-mix(in oklab, var(--brand-fill-deep) 24%, var(--background));
   box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--brand-fill-deep) 45%, transparent);

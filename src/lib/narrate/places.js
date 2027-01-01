@@ -1,18 +1,11 @@
 import { ADVANCE_LOCATIONS, OTHER_LOCATION } from "@/lib/advanceLocations"
 import { fold, stem } from "./text"
 
-/**
- * Anlat'ın yerleri (saf): ERP'nin konum listesi (ekli: "İzmir'e", "ankaradaki"; kısa adlar
- * "antep", "urfa"), listede olmayan iller (yurt içi) ve yurt dışı (sık gidilen ülke ve şehirler,
- * "yurtdışı") → "Diğer". Masrafta yurt dışı, kategorinin yurtdışı karşılığını seçtirir. Ad da
- * olabilen il adları ("Aydın", "Karaman") bilerek yok.
- */
 const LOCAL = [
   ...ADVANCE_LOCATIONS.filter((c) => c !== OTHER_LOCATION).map((c) => [fold(c), c]),
   ["antep", "GAZİANTEP"],
   ["urfa", "ŞANLIURFA"],
 ]
-// ERP listesinde olmayan iller ve sık ilçeler: yurt içi "Diğer".
 const DOMESTIC = [
   "adiyaman",
   "afyon",
@@ -243,7 +236,6 @@ const ABROAD = [
   "lefkosa",
 ]
 
-// Kısa adda (≤ 4 harf) yalnız yer ekleri: "akraba" Akra, "roman" Roma sayılmasın.
 const SHORT_SUFFIX = [
   "",
   "a",
@@ -263,7 +255,6 @@ const SHORT_SUFFIX = [
 const near = (w, root) =>
   root.length > 4 ? stem(w, root, 5) : SHORT_SUFFIX.some((sf) => w === root + sf)
 
-/** Kelimelerdeki yer: `{ code, abroad }` — ERP konumu ya da yurt dışı için "Diğer"; yoksa null. */
 export function placeOf(list) {
   for (const w of list) {
     const local = LOCAL.find(([root]) => near(w, root))

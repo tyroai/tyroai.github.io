@@ -1,6 +1,3 @@
-/* İETT mini haritası (`IettMap`, tembel parça; ön-önbelleğe girmez). Kutu köşesi kartın içinde
-   20 (radius-card); otobüs paletin rampasında, durak paletin okunur yazı renginde (açık tonlu
-   paletlerde de seçilir), beyaz halkalı. */
 .iett-map {
   position: relative;
   overflow: hidden;
@@ -17,7 +14,6 @@
 .iett-map[data-ready] .iett-map-canvas {
   opacity: 1;
 }
-/* Kaynak yazısı haritanın üstünde okunur kalsın (AA): yarı saydam kart zemini üstünde. */
 .iett-map-attr {
   position: absolute;
   z-index: 2;

@@ -10,7 +10,6 @@ import {
 } from "@/features/widgets/lib/plannerTask"
 import { updateWidget } from "@/lib/widgetCache"
 
-// İşaret görülsün diye satır en az bu kadar işaretli kalır, sonra listeden çekilir.
 const SETTLE_MS = 700
 const UNDO_MS = 8000
 
@@ -22,11 +21,6 @@ const withoutId = (id) => (set) => {
   return next
 }
 
-/**
- * Planner işini kartta tamamlama: satır anında işaretlenir, Planner'a yazılınca listeden çekilir ve
- * "Geri al"lı bildirim çıkar; yazılamazsa işaret kalkar. Bellekteki okuma da güncellenir — kart
- * yeniden açılınca iş eski okumadan geri gelmesin (`updateWidget`).
- */
 export function usePlannerDone() {
   const { instance, accounts } = useMsal()
   const account = accounts[0] ?? null
@@ -62,7 +56,6 @@ export function usePlannerDone() {
         return notify.error(t("widgets.planner.doneFailed"))
       setGone(withId(task.id))
       if (prefix) updateWidget(prefix, dropPlannerTask(task.id))
-      // Silinmiş işte geri alınacak bir şey yok.
       if (res.status === "gone") return
       notify.success(t("widgets.planner.done", { title: task.title }), {
         duration: UNDO_MS,

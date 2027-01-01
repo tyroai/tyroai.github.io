@@ -11,10 +11,6 @@ import { isMine } from "@/lib/myCelebration"
 const LINK =
   "inline-flex h-9 items-center gap-1.5 rounded-xl px-3 text-xs font-semibold text-foreground/80 transition hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 pointer-coarse:h-11"
 
-/**
- * Hikâyenin alt eylemleri: Kutla (Teams · Outlook · WhatsApp, `CelebrateMenu`; kendi gününde
- * "Senin günün"), varsa "Bildirimi aç" ve kişi kartı. Kısa ekranda (yatay telefon) tek satır.
- */
 export function StoryActions({ story: s, context, onOpenPost }) {
   const { t } = useLocale()
   const ids = useMyIdentity()

@@ -1,6 +1,5 @@
 import { freeWindows } from "@/lib/focusWindow"
 
-/** Çizelgenin saat aralığı: mesai (08–19), seçilen saat dışarıdaysa ona kadar genişler. */
 export function timelineRange(fromMin, toMin) {
   const first = Math.min(8 * 60, Math.floor((fromMin ?? 480) / 60) * 60)
   const last = Math.max(19 * 60, Math.ceil((toMin ?? 1140) / 60) * 60)
@@ -9,10 +8,6 @@ export function timelineRange(fromMin, toMin) {
 
 const CODE = { 1: "tentative", 2: "busy", 3: "oof", 4: "busy" }
 
-/**
- * Bir kişinin o günkü meşgul dilimleri (`getSchedule › availabilityView`, 30 dk'lık karakterler):
- * `[{ from, to, kind }]` gün başından dakika; ardışık aynı dilimler birleşir.
- */
 export function busySpans(person, schedFrom, day, slotMin = 30) {
   if (!person?.view) return []
   const offset = Math.round((day.getTime() - schedFrom) / (slotMin * 60_000))
@@ -28,10 +23,6 @@ export function busySpans(person, schedFrom, day, slotMin = 30) {
   return out
 }
 
-/**
- * Herkesin boş olduğu aralıklar (dakika): katılımcı varsa takvim durumlarından, yoksa kendi
- * toplantılarından (`freeWindows`, öğle arası hariç).
- */
 export function commonFree({ people, schedFrom, day, events, now }) {
   if (people.length) {
     const busy = new Array(48).fill(false)

@@ -14,18 +14,9 @@ import { day } from "../kinds"
 import { peopleText } from "../team/teamText"
 import "./identityCard.css"
 
-// Ofis kartta yok: kişinin kendi ofisini görmesi bilgi değil (standart kartla aynı karar).
 const OMIT = ["office"]
 const ORG = ["department", "company", "employeeType"]
 
-/**
- * Kartlar düzeninin kimlik bölümü (üst kartın sol yarısı; sağında TYRO anlatıyor) — iki kat:
- * üstte fotoğraf (basınca kişi kartı), ad ve yanında "#sicil" (kopyalanabilir), altında unvan,
- * sonra departman · şirket · çalışan tipi tek satır; altta üç karo (hizmet süresi ve işe giriş ·
- * yönetici, basınca kişi kartı · ekip, basınca Ekibim). Hepsi kayıtta bulunan bilgiler;
- * bilinmeyen çizilmez, beklenirken yer tutulur.
- * `team`: sayfanın ekip geçişi `{ count, onToggle }` (ekibi olmayanlarda yok).
- */
 export function IdentityCard({ profile, team }) {
   const { t, locale } = useLocale()
   const titleId = useId()
@@ -39,7 +30,6 @@ export function IdentityCard({ profile, team }) {
   const { title, chips } = metaOf(profile, { omit: OMIT })
   const tenure = profile?.hireDate ? tenureText(profile.hireDate, t, locale) : null
   const pending = profile?.pending ?? {}
-  // Başlığın üçüncü satırı: departman · şirket · çalışan tipi (kayıtta olanlar, bu sırayla).
   const org = ORG.map((key) => chips.find((c) => c.key === key))
     .filter(Boolean)
     .map((c) => c.full ?? c.value)
@@ -57,7 +47,7 @@ export function IdentityCard({ profile, team }) {
           />
         </AvatarCard>
         <div className="ssc-id-name">
-          {/* Ad ve sicil yan yana (#): altta unvan, sonra departman · şirket — kart alçalır. */}
+          { }
           <div className="ssc-id-line">
             <h2 id={titleId} lang="tr" title={profile?.name}>
               {profile?.name}
@@ -91,7 +81,7 @@ export function IdentityCard({ profile, team }) {
           <div className="ssc-id-tile">
             <span className="ssc-eyebrow">{t("selfService.profile.tenure")}</span>
             <b>{tenure}</b>
-            {/* Dar karoda yalnız tarih; "İşe giriş" ipucunda ve okuyucuda. */}
+            { }
             <small title={t("selfService.profile.hired", { date: day(profile.hireDate, locale) })}>
               <span className="sr-only">
                 {t("selfService.profile.hired", { date: day(profile.hireDate, locale) })}

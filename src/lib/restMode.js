@@ -1,31 +1,14 @@
 import { useSyncExternalStore } from "react"
 
-/**
- * Dinlenme kipi — pencere odakta değilken ya da bir dakika dokunulmayınca SONSUZ döngülü süs
- * animasyonları (çentiğin camı, küre, hava efektleri…) olduğu yerde durur, kişi dönünce kaldığı
- * yerden sürer. Sekme açık bırakılıp başka işle uğraşılırken bunlar işlemciyi boşuna yakıyordu;
- * grafik hızlandırması olmayan makinede (uzak/sanal masaüstü) bir çekirdeği dolduracak kadar
- * (docs/performance.md). Bir kerelik animasyonlara (pencere açılışı, bildirim) dokunulmaz:
- * başka uygulamadayken gelen toplantı uyarısı görünür kalmalı. Gizli sekmeyi tarayıcı durdurur.
- *
- * ⚠️ Durdurma `pause()` değil HIZ 0: `pause()/play()` görmüş CSS animasyonu CSS'in
- * `animation-play-state` kuralını bir daha dinlemiyor (hava kartının `data-live`ı, okuma küresi,
- * çentik parıltısı bozulurdu — ölçüldü). Hız 0 kuralı bozmuyor, işlemciyi aynı biçimde sıfırlıyor.
- */
 export const IDLE_MS = 60_000
 const CHECK_MS = 5_000
 const INPUT = ["pointermove", "pointerdown", "keydown", "wheel", "touchstart"]
 
 let rest = false
 let lastInput = 0
-// Açılış sakinliği: sayfa odakta değilken açıldıysa (arka plan sekmesi, DevTools'tan Lighthouse)
-// açılışın ilk saniyelerinde CSS animasyonları kare üretmez (`settle`). İlk odakla ya da en geç
-// CALM_MS sonra biter: sınırsız kalsa geç odaklanan sayfada girişler hiç oynamazdı.
 const CALM_MS = 15_000
-// Bundan uzun tek seferlik animasyon süs değil zamanlayıcıdır (hikâye çubuğu 7 sn ve `animationend`
-// ile ilerler): bitirilmez, yoksa hikâyeler art arda geçip görüntüleyici kendiliğinden kapanırdı.
 const TIMER_MS = 3_000
-let calm = null // { doc, win, timer, queue, pending, frame }
+let calm = null
 const held = new Map()
 const subs = new Set()
 
@@ -37,13 +20,10 @@ function holdOne(a) {
 }
 
 function hold(doc) {
-  // Öğesi silinen animasyon "idle" olur: tutulanlardan düşer, yoksa öğesiyle bellekte kalırdı.
   for (const a of held.keys()) if (a.playState === "idle") held.delete(a)
   for (const a of doc.getAnimations?.() ?? []) holdOne(a)
 }
 
-// Aynı karede başlayanlar o karenin rAF'ında topluca (olaylar gönderildikten sonra, boyamadan
-// önce). Olay başına mikro görev toplamıyordu: her dinleyiciden hemen sonra koşuyor.
 function settle(e) {
   if (!calm) return
   calm.queue.push(e)
@@ -52,18 +32,8 @@ function settle(e) {
   calm.frame = calm.win.requestAnimationFrame?.(flushCalm)
 }
 
-/**
- * Sakinlikte başlayanlar, karede bir kez: sonsuz döngü tutulur, kısa CSS girişi son hâline atlar.
- * Bakan yokken her kare boşa — DevTools açıkken ölçülen açılışta kare başına ~250 ms'lik görevler
- * oluyordu (kartların yükselişi, doldurma, küre girişi). `finish()` son hâli kalıcı yapar: odak
- * gelince tekrar oynamaz. Belgeden tek okuma, önce hepsi okunur, sonra yazılır: Chromium'da öğe
- * başına `getAnimations()` O(N) ve her `finish()` stili yeniden hesaplatıyor — aynı karede yüzlerce
- * girişte saniyeler (ölçüldü: 1000 öğe 2,4 sn → 0,1 sn altı). Geçişe (transition) ve JS animasyonuna,
- * hızı 0 olana (başkasının durdurduğu) ve zamanlayıcı uzunluğundakine dokunulmaz.
- */
 function flushCalm() {
   if (!calm) return
-  // Öğe → başlayan parçaları ("" öğenin kendisi, "::after" sözde öğe).
   const started = new Map()
   for (const e of calm.queue.splice(0)) {
     if (!started.has(e.target)) started.set(e.target, new Set())
@@ -89,7 +59,6 @@ function flushCalm() {
     try {
       a.finish()
     } catch {
-      // Bitirilemeyen (ör. arada hızı değişmiş) olduğu gibi oynar; bu bir süs, hata değil.
     }
   }
 }
@@ -118,12 +87,6 @@ function setRest(next, doc) {
   for (const fn of subs) fn()
 }
 
-/**
- * Önyüklemede bir kez (`main.jsx`). Girdi olayları yalnız zaman damgası yazar; karar 5 sn'de bir
- * verilir. Dinlenirken yeni başlayan döngüler (sayfa değişti, küre yeniden kuruldu) de tutulur.
- * Odak sayfanın içindeki bir çerçeveye (dosya önizlemesi) geçerse sayfa odakta sayılır
- * (`hasFocus`).
- */
 export function startRestMode(win = typeof window === "undefined" ? null : window) {
   if (!win) return () => {}
   const doc = win.document
@@ -142,7 +105,6 @@ export function startRestMode(win = typeof window === "undefined" ? null : windo
   win.addEventListener("focus", active)
   win.addEventListener("blur", check)
   const timer = win.setInterval(check, CHECK_MS)
-  // Odaksız açılış: ilk denetimi (5 sn) beklemeden dinlen — açılışın tamamı o boşluktaydı.
   if (!doc.hasFocus()) {
     calm = {
       doc,
@@ -165,7 +127,6 @@ export function startRestMode(win = typeof window === "undefined" ? null : windo
   }
 }
 
-/** Dinleniyor mu — kendi döngüsünü (rAF) çeviren bileşen için (ör. radyo çubukları). */
 export const useRest = () =>
   useSyncExternalStore(
     (fn) => {

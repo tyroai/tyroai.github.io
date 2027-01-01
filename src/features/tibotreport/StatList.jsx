@@ -10,7 +10,6 @@ import { periodOfDays } from "./lib/period"
 const STEP = 25
 const SEARCHABLE = 10
 
-/** Kutunun tam listesi: arama, sıra ve devamı. Aranan ad asıl sırasıyla çıkar. */
 export function StatList({ pick, model }) {
   const { t, doc, words } = useReport()
   const [query, setQuery] = useState("")

@@ -1,4 +1,3 @@
-/* ── Düzenle kipi (`OneNoteEditor`): okuma yüzeyinin yazı düzeni, öğeler yerinde düzenlenir ── */
 .on-ed {
   display: flex;
   height: 100%;
@@ -22,7 +21,6 @@
 .on-ed-scroll > * {
   max-width: 46rem;
 }
-/* Biçim çubuğu: içerik kayarken üstte sabit; dar ekranda yatay kayar (sonu kesik görünür). */
 .on-ed-bar {
   display: flex;
   flex: none;
@@ -105,14 +103,12 @@
   gap: 0.125rem;
   counter-reset: on-ol;
 }
-/* Numaralı maddeler art arda sayılır; araya giren her öğe sayacı sıfırlar. */
 .on-ed-doc > :not(.on-ed-ol) {
   counter-reset: on-ol;
 }
 .on-ed-ol {
   counter-increment: on-ol;
 }
-/* Düzenlenebilir öğe: dinlenirken düz yazı; üstüne gelince hafif zemin, odakta ince marka halkası. */
 .on-ed-text,
 .on-ed-li,
 .on-ed-title {
@@ -185,7 +181,6 @@
   background: none;
   font-variant-numeric: tabular-nums;
 }
-/* Yapılacaklar işareti (OneNote `data-tag`): kutucuk çizilir, metin düzenlenir. */
 .on-ed-text[data-tag*="to-do"] {
   position: relative;
   padding-inline-start: 1.75rem;
@@ -239,7 +234,6 @@
   font-size: 13px;
   font-weight: 600;
 }
-/* "Not ekle": biçim çubuğuyla çalışan yazı alanı (başlık, liste, yapılacak). */
 .on-ed-new {
   min-height: 5.5rem;
   padding: 0.625rem 0.75rem;
@@ -247,7 +241,6 @@
   border-radius: 0.75rem;
   background: var(--card);
   outline: none;
-  /* iOS odakta yakınlaştırmasın: en az 16 px. */
   font-size: max(16px, 1em);
   line-height: 1.5;
   overflow-wrap: anywhere;
@@ -290,7 +283,6 @@
   inset-inline-start: 0.125rem;
 }
 
-/* Eklenen resim: öğenin altında önizleme (kaydedilmedi), sağ üstte kaldır. */
 .on-ed-img {
   position: relative;
   width: fit-content;
@@ -325,7 +317,6 @@
   width: 0.875rem;
   height: 0.875rem;
 }
-/* Dokunmatikte görünmez pay: hedef 44 px. */
 .on-ed-img-x::after {
   content: "";
   position: absolute;
@@ -343,7 +334,6 @@
     0 0 0 4px var(--brand-text);
 }
 
-/* Yeni sayfa (`OneNoteNewPage`): bölüm seçici satırı; gövde çerçevesiz, sayfanın kendisi gibi. */
 .on-new-where {
   display: flex;
   align-items: center;

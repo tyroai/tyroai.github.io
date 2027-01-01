@@ -2,10 +2,8 @@ import { useLocale } from "@/hooks/useLocale"
 import { PlanSummary } from "./PlanSummary"
 import { dayLong, loadText, weekdayShort } from "./lib/planText"
 
-// Grafiğin tavanı en az yarım gün: tek toplantılı hafta dolu görünmesin.
 const FLOOR_MINUTES = 240
 
-/** Günlere göre yük: her gün bir sütun; basınca o gün seçilir. */
 function LoadChart({ data, onPick }) {
   const { t, locale } = useLocale()
   const cells = data.week.cells
@@ -45,7 +43,7 @@ function LoadChart({ data, onPick }) {
             <span className="ps-day">
               {dense ? c.date.getDate() : weekdayShort(c.date, locale)}
             </span>
-            {/* Ad görünen kısaltmayla başlar (sesli komut onu söyler), ayrıntı ardından okunur. */}
+            { }
             <span className="sr-only">{label}</span>
           </button>
         )
@@ -54,10 +52,6 @@ function LoadChart({ data, onPick }) {
   )
 }
 
-/**
- * Hafta (ya da ay) özeti: günlere göre yük grafiği ve altında Takvim özetinin satırları
- * (`PlanSummary`).
- */
 export function PlanStats({ data, scope, slot, act, go }) {
   const { t } = useLocale()
   return (
@@ -65,7 +59,7 @@ export function PlanStats({ data, scope, slot, act, go }) {
       <h3 className="pp-h">
         {t(scope === "month" ? "plan.stats.titleMonth" : "plan.stats.title")}
       </h3>
-      {/* Tek kart: üstte günlere göre yük, altında dönemin karoları. */}
+      { }
       <div className="ps-card">
         <LoadChart data={data} onPick={go.day} />
         <PlanSummary data={data} slot={slot} act={act} go={go} />

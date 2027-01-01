@@ -1,14 +1,3 @@
-/**
- * Piyasa kartının seçilebilir satırları (kişi en çok `MAX_ROWS` seçer; kart katalog sırasıyla
- * gösterir: solda kurlar, sağda altın ve endeks).
- *
- *   key    Truncgil anahtarı (TL karşılığı, gün içinde)
- *   fawaz  yalnız gösterge kaynakta olan kur (fawazahmed0, günlük): Nijerya, Gana, Venezuela
- *   unit   küçük birimli kur kaç birim başına (TL karşılığı dört ondalıkta kayboluyordu)
- *   city   o kurun TYRO ofis şehri (dünya saati kimliği) — düzenleyicide "Ofis kurları"
- *
- * ⚠️ Suriye lirası yalnız Truncgil'den: gösterge kaynak eski lirayı veriyor (100 kat fark).
- */
 export const MARKET_CATALOG = [
   { id: "usd", key: "USD", kind: "fx", city: "chicago" },
   { id: "eur", key: "EUR", kind: "fx", city: "amsterdam" },
@@ -39,9 +28,7 @@ export const MARKET_CATALOG = [
 ]
 
 export const MAX_ROWS = 6
-/** Varsayılan liste: Sterlin yok, yerinde gram gümüş (ürün sahibinin kararı). */
 export const DEFAULT_IDS = ["usd", "eur", "silver", "gram", "quarter", "bist"]
-// Kendi adı sözlükte olanlar; öteki kurlar ISO koduyla ("CNY"), tam adı `Intl` ile.
 export const NAMED_IDS = new Set([
   "usd",
   "eur",
@@ -59,11 +46,9 @@ export const NAMED_IDS = new Set([
 const byId = new Map(MARKET_CATALOG.map((r) => [r.id, r]))
 export const catalogRow = (id) => byId.get(id) ?? null
 
-/** Kayıtlı listeyi doğrular: bilinmeyen ve yinelenen kimlik düşer, en çok 6; boşsa varsayılan. */
 export function sanitizeList(ids) {
   const list = [...new Set(Array.isArray(ids) ? ids : [])].filter((id) => byId.has(id))
   return list.length ? list.slice(0, MAX_ROWS) : DEFAULT_IDS
 }
 
-/** Seçilenler katalog sırasıyla. */
 export const orderedList = (ids) => MARKET_CATALOG.filter((r) => ids.includes(r.id))

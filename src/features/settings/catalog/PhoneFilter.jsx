@@ -9,10 +9,6 @@ import { STATUSES } from "./catalogLogic"
 
 const DOT = { on: "bg-success", off: "bg-muted-foreground/50" }
 
-/**
- * Telefonda durum filtresi çekmecede: listenin üstünde ikinci bir sekme şeridi durmaz. Düğme
- * "Tümü"yken yalnız simge, filtre açıkken adını taşır (seçili dili: zemin).
- */
 export function PhoneFilter({ status, onStatus, counts }) {
   const { t } = useLocale()
   const [open, setOpen] = useState(false)
@@ -49,7 +45,7 @@ export function PhoneFilter({ status, onStatus, counts }) {
                 }}
                 className="flex min-h-14 w-full items-center gap-3 text-start text-[0.9375rem] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand/40"
               >
-                {/* Masaüstü çipleriyle aynı nokta: Açık yeşil, Kapalı gri. */}
+                { }
                 <span
                   aria-hidden="true"
                   className={cn("size-1.5 shrink-0 rounded-full", DOT[s] ?? "bg-transparent")}

@@ -7,22 +7,6 @@ import { getNumberFormat } from "@/lib/intl-cache"
 import { cn } from "@/lib/utils"
 import { useMinuteNow } from "./useMinuteNow"
 
-/**
- * GERİ SAYIM — görünen toplantının başlamasına kalan süre.
- *
- * | kalan | yazı |
- * |---|---|
- * | sürüyor | nabız atan nokta + "Şimdi" (marka mürekkebi) |
- * | < 1 sa | ⏳ "35 dk" — 15 dk ve altında marka tonunda |
- * | < 24 sa | ⏳ "3 sa" |
- * | daha uzak | ⏳ "2 gün" — TAKVİM günü farkı, slaydın "Pazartesi"siyle aynı sayım (`Intl` birim biçimi, çoğulu dil çözer) |
- *
- * Yeri kartın üst bandındaki kapsül (`MeetingThumb` › `countdown`): soldaki "PZT 2" kapsülüyle
- * aynı boy ve yazı — kısa yazı ("2 gün"), "sonra" kelimesini kum saati taşıyor; TAM cümle
- * ("Başlamasına 3 sa 20 dk") `title`da ve ekran okuyucuda.
- * ⚠️ Dakika YUKARI yuvarlanır: 30 saniye kala "0 dk" yazmasın; başladığı an
- * "Şimdi"ye döner. Rakamlar dilin rakamıyla (`getNumberFormat` — AR).
- */
 export function MeetingCountdown({ event }) {
   const { t, locale } = useLocale()
   const now = useMinuteNow()
@@ -57,8 +41,6 @@ export function MeetingCountdown({ event }) {
     <span
       title={live ? undefined : label}
       className={cn(
-        // Kartın üst bandındaki kapsülün içinde (`MeetingThumb`): boyu ve yazısı kapsülden gelir,
-        // soldaki "PZT 2" kapsülüyle aynı (ürün sahibi).
         "inline-flex shrink-0 items-center gap-1 whitespace-nowrap tabular-nums",
         live || soon ? "text-brand-text" : "text-muted-foreground",
       )}
@@ -76,7 +58,7 @@ export function MeetingCountdown({ event }) {
           aria-hidden="true"
         />
       )}
-      {/* Dakika dönünce yalnız değişen hane kayar (`RollText`). */}
+      { }
       <span aria-hidden="true">{live ? t("myspace.meeting.live") : <RollText text={short} />}</span>
       <span className="sr-only">{label}</span>
     </span>

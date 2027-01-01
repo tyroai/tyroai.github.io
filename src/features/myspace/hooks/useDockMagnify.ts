@@ -1,19 +1,13 @@
 import { useEffect, type RefObject } from "react"
 import { dockTarget, springStep } from "../lib/dockMagnify"
 
-// Simge 14 px, öneri 30 px: 1,5 katında simge önerinin kutusundan taşmaz (alttan büyür).
 const PEAK = 1.5
 const DISTANCE = 210
 const ICON = 14
-// Büyüyen simge yazıya yaslanmasın: yazı fazlanın bu kadarı kadar yana çekilir.
 const NUDGE = 0.3
 
 type State = { scale: number; velocity: number; drawn: number }
 
-/**
- * Öneri sırasına Dock büyümesi (yalnız fare ve klavye odağı). Değerler doğrudan `transform`a
- * yazılır, React durumu yok; yay durulunca döngü kendiliğinden biter. Azaltılmış harekette kapalı.
- */
 export function useDockMagnify(ref: RefObject<HTMLElement | null>, enabled = true) {
   useEffect(() => {
     const root = ref.current
@@ -92,7 +86,6 @@ export function useDockMagnify(ref: RefObject<HTMLElement | null>, enabled = tru
       focus = null
       wake()
     }
-    // Klavyeyle gezerken odaktaki öneri büyür (Dock'taki gibi).
     const onFocus = (e: FocusEvent) => {
       const el = e.target as HTMLElement
       if (el.parentElement !== root || !el.matches(":focus-visible")) return

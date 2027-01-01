@@ -2,12 +2,6 @@ import { AskBox } from "@/features/myspace/AskBox"
 import { useLocale } from "@/hooks/useLocale"
 import { cn } from "@/lib/utils"
 
-/**
- * Soru kutusu ve hazır sorular — Anasayfa'nın `AskBox`ı AYNEN, çerçevesiz (kart
- * değil; Anasayfa'daki gibi kutu ve kutucuklar sayfanın üstünde). Hücrenin
- * boyu sabit: kutucuklar kalan yüksekliği eşit satırlarla paylaşır, ama kendi boylarının
- * altına inmez — soru kutusu uzayınca (şablon) sığmayanlar için alan kayar.
- */
 export function AskWidget({ briefCta, onNewChat, className }) {
   const { t } = useLocale()
   return (

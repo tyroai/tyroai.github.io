@@ -2,13 +2,7 @@ import { PersonPopover } from "@/components/common/PersonPopover"
 import { RecordOwner } from "@/components/record-window/RecordHeader"
 import { useLocale } from "@/hooks/useLocale"
 
-/*
- * Talepteki kişiler basınca kişi kartını açar (`PersonPopover`: sohbet, e-posta, arama, toplantı).
- * Ticket kişide adres yok; kart adı şirket dizininde arar (`personDirectory`, oturum önbelleği).
- * Bulamazsa kart adı ve nedenini yine gösterir.
- */
 
-/** Talep sahibi satırı (başlığın altında): fotoğraf · ad · rol, tamamı düğme. */
 export function TicketOwner({ name, role }) {
   const { t } = useLocale()
   if (!name) return null
@@ -27,7 +21,6 @@ export function TicketOwner({ name, role }) {
   )
 }
 
-/** Satır içindeki ad (Atanan, Talebi açan, not yazarı): yazı gibi durur, basınca kişi kartı. */
 export function TicketPersonName({ name, align = "end", className }) {
   const { t } = useLocale()
   if (!name) return null

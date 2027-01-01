@@ -21,7 +21,6 @@ import { PersonLine } from "./RequestItem"
 
 const GROUPS = ["none", "person", "app"]
 
-/** Gruplama seçimi: Tarih (düz liste) · Kişi · Uygulama — sessiz düğme, seçenekler menüde. */
 export function GroupByMenu({ value, onChange }) {
   const { t } = useLocale()
   return (
@@ -51,7 +50,6 @@ export function GroupByMenu({ value, onChange }) {
   )
 }
 
-/** Grup başlığı: kişiye göre adres, uygulamaya göre logo + ad; yanında adet ve (varsa) toplu eylem. */
 export function GroupHead({ by, label, count, lookup, action }) {
   const { locale } = useLocale()
   return (
@@ -72,7 +70,6 @@ export function GroupHead({ by, label, count, lookup, action }) {
   )
 }
 
-/** Boş durum: ikon + tek cümle (+ sonraki adım). `success`: "bekleyen yok" sessiz başarı. */
 export function InboxEmpty({ title, success, quiet, action }) {
   return (
     <div
@@ -101,7 +98,6 @@ export function InboxEmpty({ title, success, quiet, action }) {
   )
 }
 
-/** Liste yüklenemedi: sebep + Tekrar dene; elde olan son hâl altında kalır. */
 export function InboxError({ ctx }) {
   const { t } = useLocale()
   return (
@@ -143,7 +139,6 @@ export function InboxError({ ctx }) {
   )
 }
 
-/** Kapı cümlesi (bekliyor · soramadık · yetkisiz — kabuğun verdiği anahtar). */
 export function InboxGate({ text }) {
   return (
     <p className="rounded-2xl bg-muted/40 px-4 py-10 text-center text-[0.8125rem] text-muted-foreground dark:bg-white/[0.04]">
@@ -152,7 +147,6 @@ export function InboxGate({ text }) {
   )
 }
 
-/** İlk yükleme iskeleti: düşük opaklık, hareketsiz (hareketi azalt tercihine de uyar). */
 export function InboxSkeleton({ rows = 4 }) {
   return (
     <ul

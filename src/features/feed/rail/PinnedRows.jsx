@@ -6,13 +6,8 @@ import { cn } from "@/lib/utils"
 import { FeedMarks } from "../FeedMarks"
 import { MORE, ROW, ROW_OFF } from "./railStyles"
 
-/** Kısa listede görünen sabit posta sayısı. */
 const VISIBLE = 4
 
-/**
- * Sabitlenenler: Outlook'ta sabitlediğin postalar, en yeni üstte. Satır postayı açar. Sabit
- * işareti bölüm başlığında; satırda yalnız öteki işaretler (bayrak, yüksek önem) görünür.
- */
 export function PinnedRows({ items, onOpen, photoFor }) {
   const { t, locale } = useLocale()
   const [expanded, setExpanded] = useState(false)

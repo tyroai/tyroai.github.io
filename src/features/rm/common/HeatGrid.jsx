@@ -5,7 +5,6 @@ import { useRmText } from "../data/useRmText"
 import { CellTip, TeamMark } from "./tree"
 import { useCellTip } from "./useTree"
 
-/** Isı ölçeği: doluluk arttıkça zemin koyulaşır; %85–100 sarı, aşım kırmızı (çok aşım daha koyu). */
 function heat(x) {
   if (x == null || !Number.isFinite(x) || x <= 0) {
     return "bg-foreground/[0.03] text-muted-foreground/80"
@@ -24,13 +23,6 @@ const LEGEND = [
   { key: "over", swatch: "bg-danger/14" },
 ]
 
-/**
- * Satır (ekip) × ay doluluk tablosu. Her hücre ısı ölçeğinde; yüzde hücrede yazılı, yani renk tek
- * taşıyıcı değil. Üstüne gelince atanan / kapasite saati (tek balon, `useCellTip`). İlk sütun
- * içinde bulunulan ay (dönem bugünün ayıyla başlar). Gerçek tablo: ekran okuyucu satır ve sütun
- * başlıklarını okur.
- * @param {{ key: string, label: string, sub?: string, tone?: number, cells: {x: number|null, b?: {cap: number, pj: number}}[] }[]} p.rows
- */
 export function HeatGrid({ months, rows, caption, onRow, rowLabel }) {
   const { rt, locale } = useRmText()
   const { tip, bind } = useCellTip()

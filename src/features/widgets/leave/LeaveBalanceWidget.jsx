@@ -21,7 +21,6 @@ import { PAID_COOLDOWN_MS, useCardRefresh } from "@/components/common/cardRefres
 
 const NUM = { maximumFractionDigits: 1 }
 
-/** Yükleniyor: halka ve iki satır gerçek yerinde (sonuç gelince kart zıplamasın). */
 function Skeleton() {
   return (
     <div aria-hidden="true" className="lv-body">
@@ -108,21 +107,13 @@ function Summary({ sum, size }) {
   )
 }
 
-/**
- * İzin bakiyem — ERP'deki yıllık izin bakiyesi (Self Servis'teki sayı), onaydaki talepler,
- * sıradaki izin, köprü fırsatı ve tahmini hak ediş. Veri `useLeaveSummary`: Self Servis yakın
- * zamanda açıldıysa onun verisi, değilse hafif bir okuma. "İzin iste" Self Servis'te izin
- * formunu açar (`?new=leave`). Mini kart tek bilgi satırı, büyük kart hepsi (`leaveBalance.css`).
- */
 export function LeaveBalanceWidget({ ctx, className }) {
   const { t } = useLocale()
   const res = useLeaveSummary()
-  // ••• › Yenile ERP görevlisini (yönetilen fonksiyon) çağırır: art arda basış bekletilir.
   useCardRefresh(res.refresh, { cooldownMs: PAID_COOLDOWN_MS })
   const { details } = useMyProfileDetails()
   const size = useSlotSize()
   const hireTime = hireDayOf(details?.employeeHireDate)?.getTime() ?? null
-  // Gün dönünce yeniden hesaplanır (panonun dakikalık saati).
   const now = new Date(ctx.now)
   const day = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime()
   const data = res.status === "ready" ? res.data : null
@@ -150,7 +141,6 @@ export function LeaveBalanceWidget({ ctx, className }) {
             {t("widgets.leave.request")}
           </FrameAction>
         ) : res.status === "loading" ? null : (
-          // Okunamadıysa nedeni (yetki, kayıt yok, bağlantı) Self Servis'te yazıyor.
           <FrameAction to="/self-service">{t("nav.selfService")}</FrameAction>
         )
       }

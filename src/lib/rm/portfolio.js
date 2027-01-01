@@ -1,14 +1,10 @@
-// Portföy görünümü: proje satırları ve hesaplanan dikkat sinyalleri, Genel Bakış'ın sayıları,
-// ekip × ay doluluk ızgarası. Sinyaller girilmez, plandan hesaplanır.
 import { capOf } from "./engine/capacity"
 import { toDay } from "./engine/dates"
 import { monthsBetween, personBuckets, ratio, sumBuckets } from "./metrics"
 
 export const DONE = "Tamamlandı"
-// Aşım kişi düzeyinde (Kapasite); projede sinyal olsaydı neredeyse her satırda yanardı.
 export const SIGNALS = ["overdue", "late", "unstaffed", "endingSoon", "startingSoon"]
 
-/** Evre tarihten: başlangıcı gelmemiş "upcoming"; bitiş durumu kayıttan ("Tamamlandı"). */
 export function phaseOf(p, today) {
   if (p.status === DONE) return "done"
   const s = toDay(p.start)
@@ -42,7 +38,6 @@ function overloadedMembers(st, plan, p, today) {
   return out
 }
 
-/** Proje satırları: tablo, panel ve sunum aynı satırı okur. */
 export function projectRows(st, plan, today) {
   return st.projects.map((p) => {
     const q = plan.P[p.id]
@@ -95,7 +90,6 @@ export function projectRows(st, plan, today) {
   })
 }
 
-/** Ekip × ay ızgarası: satır ekip, sütun ay; hücre oranı ve ham kova. */
 export function teamGrid(st, plan, from, to, measure = "project") {
   const months = monthsBetween(from, to)
   const byTeam = new Map()
@@ -122,7 +116,6 @@ export function teamGrid(st, plan, from, to, measure = "project") {
   return { months, rows }
 }
 
-/** Genel Bakış'ın sayıları ve cevap cümlesinin olguları. */
 export function overview(st, plan, today, rows, grid) {
   const open = rows.filter((r) => r.phase !== "done")
   const active = rows.filter((r) => r.phase === "active")

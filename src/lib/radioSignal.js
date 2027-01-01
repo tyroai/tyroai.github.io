@@ -1,7 +1,3 @@
-/**
- * Header'daki radyo yüzünün kapısı: "bir istasyon açık mı" — çalar ve yüz tembel yüklenir, ana
- * pakette yalnız bu bayrak kalır (`RadioFaceGate`). Çalar her durum değişikliğinde günceller.
- */
 let active = false
 const listeners = new Set()
 

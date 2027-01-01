@@ -1,6 +1,3 @@
-/* Yüzen sohbet çubuğunun öneri sırası (`DockAsk`; kabuk ve ölçüler `homeCommand.css`). */
-/* ÖNERİLER: yazı alanının altında, tek sıra, yana kayar (sonu solar); üstünde ince çizgi. Yalnız odakta açık. Katlanınca
-   satır 0'a iner (`hcd-rail-in` kırpar; pay ve çizgi içteki `hcd-rail-row`da). */
 .hcd-rail {
   display: grid;
   grid-template-rows: 1fr;
@@ -21,7 +18,6 @@
   padding-block: 0.5rem;
   border-top: 1px solid color-mix(in oklab, var(--foreground) 8%, transparent);
 }
-/* Çiplerin iç payı kadar dışa: ilk simge çizgiyle aynı hizada başlar. */
 .hcd-chips {
   display: flex;
   flex: 1;
@@ -42,8 +38,6 @@
 .hcd-chips > :last-child {
   margin-inline-end: 1rem;
 }
-/* Geniş çubukta öneriler satıra EŞİT aralıkla yayılır, ayraç yok (ürün sahibi, seçenek D); sığmayan
-   dar çubukta (telefon) sola yaslı ve yana kaydırılabilir kalır. Eşik ölçüldü: altı öneri ~34rem. */
 @container hcd (min-width: 38rem) {
   .hcd-chips {
     justify-content: space-evenly;
@@ -57,9 +51,6 @@
     margin-inline-end: 0;
   }
 }
-/* Çip: zeminsiz (simge + yazı); farede üstüne gelince simge büyür (Dock), zemin çıkmaz. Zemin
-   (`::before`, 30 px) yalnız dokunmatikte basılıyken ve klavye odağının halkasında.
-   Dokunmatikte hedef 44 px — boyu zeminden değil düğmeden gelir. */
 .hcd-chip {
   --chip-bg: transparent;
   position: relative;
@@ -94,7 +85,6 @@
   height: 0.875rem;
   color: var(--hcd-hue, var(--brand-text));
 }
-/* Basış zemini yalnız dokunmatikte: farede cevap simgenin büyümesidir, zemin çıkmaz. */
 @media (hover: none) {
   .hcd-chip:active {
     --chip-bg: color-mix(in oklab, var(--foreground) 8.5%, transparent);
@@ -116,8 +106,6 @@
   }
 }
 
-/* Dock büyümesi (`hooks/useDockMagnify`, yalnız fare): simge tabanından yukarı büyür, önerinin
-   kutusundan taşmaz; yazı simgeye yer açmak için hafifçe yana çekilir. */
 .hcd-chip svg {
   transform-origin: 50% 100%;
 }

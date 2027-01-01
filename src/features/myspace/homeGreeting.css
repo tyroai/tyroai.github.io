@@ -1,9 +1,3 @@
-/*
- * Anasayfa'nın başı (`HomeGreeting`): kaş · selamlama · günün okuması. Hiyerarşi yalnız
- * yazıyla (Apple hissi): ikon ve degrade yok; tek kapsül "CANLI" rozeti. Ölçüler `docs/design-tokens.md`'den —
- * selamlama `text-page-title`, cümle `text-section-title` (ürün sahibi: biraz küçük ve yukarıda,
- * widget'lara yer kalsın); bağlaçlar soluk, anahtar ifade koyu mürekkep.
- */
 @layer components {
   .home-greeting {
     display: flex;
@@ -13,14 +7,11 @@
     margin-bottom: var(--spacing-cards);
   }
 
-  /* Karşılama kartı panodaysa selamlamayı ve günün okumasını o söyler: sayfanın başında yalnız kaş
-     (canlı · tarih · saat) kalır. Kart panodan kalkarsa selamlama kendiliğinden geri gelir. */
   .ms-home:is(:has([data-widget-slot="tyro-welcome"]), :has([data-board-pending]))
     :is(.home-greeting__title, .home-greeting__line, .home-greeting__ghost) {
     display: none;
   }
 
-  /* Canlı rozeti: palet mürekkebinin %12'si zemin, yazı ve nokta mürekkep (her palette AA). */
   .home-greeting__live {
     display: inline-flex;
     align-items: center;
@@ -55,14 +46,10 @@
     letter-spacing: var(--text-page-title--letter-spacing);
     overflow-wrap: anywhere;
   }
-  /* Ad ve ünlem paletin mürekkebinde (her palette AA); selamlamanın geri kalanı düz mürekkep. */
   .home-greeting__name,
   .home-greeting__bang {
     color: var(--brand-text);
   }
-  /* Degrade palette ad paletin degradesinde (ürün sahibi: "isim gradient olsun"): başlık degradesi
-     token'ları; açık temada üç durak hafifçe (%12–20) koyulaştırılır — sarı/pastel uç beyazda okunur kalsın,
-     degrade yazıyı bozmasın. Koyu temada token'ın kendisi (açık uç koyu zeminde zaten okunur). */
   :root[data-palette-group="gradient"] .home-greeting__name {
     --name-from: color-mix(in oklch, var(--brand-text-from) 88%, #000);
     --name-via: color-mix(in oklch, var(--brand-text-via) 86%, #000);
@@ -102,7 +89,6 @@
     color: var(--foreground);
   }
 
-  /* "Bu cümle nereden?" — cümlenin sonunda küçük, soluk bir (i); dokunmatikte 44 px hedef. */
   .home-greeting__why {
     position: relative;
     display: inline-flex;
@@ -139,11 +125,6 @@
     }
   }
 
-  /* Cümlenin sonundaki öneri etiketi (simge + 1–2 söz): kapsül değil, paletin mürekkebinde yazı;
-     ipucu kartını açar. Bölünmez; dokunmatikte 44 px hedef. */
-  /* Satır içi (esnek kutu değil): yazı cümleyle aynı taban çizgisinde — inline-flex'in tabanı
-     simgeden kayıp etiketi 3 px yukarı alıyordu. Ağırlık cümleninki (500): renk yeter, kalın
-     hâli yazıyı büyük gösteriyordu (ürün sahibi). */
   .home-greeting__cue {
     position: relative;
     display: inline;
@@ -185,7 +166,6 @@
     }
   }
 
-  /* Takvim yüklenirken cümlenin yeri: bir satır boyu, durgun bir hayalet çizgi. */
   .home-greeting__ghost {
     display: flex;
     align-items: center;
@@ -209,12 +189,10 @@
   }
 }
 
-/* İpucu gövdesi inerken kartın yeri (tembel parça; önce üstüne gelince yüklenir). */
 .home-greeting__tip-wait {
   height: 7rem;
 }
 
-/* Sahneler parçası inene dek iskelet (`MySpacePage` › `ScenesFallback`): şerit + 2+1+1 ilk sıra. */
 .scn-pending {
   display: grid;
   gap: 1rem;

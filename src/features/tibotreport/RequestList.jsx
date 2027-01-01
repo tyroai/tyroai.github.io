@@ -10,7 +10,6 @@ const URL = "/tibot#/requests/"
 const FEW = 5
 const MANY = 50
 
-/** Tek talep: ne istendiği, numarası ve kimden; sağda süresi. Basınca Ticket'ta açılır. */
 export function RequestRow({ i }) {
   const { t, doc, words } = useReport()
   const { cols, names } = doc
@@ -42,7 +41,6 @@ export function RequestRow({ i }) {
   )
 }
 
-/** Sayının arkasındaki talepler: en yeniler ya da en uzun sürenler, beşer beşer değil "Daha fazla" ile. */
 export function RequestList({ rows, start = "new" }) {
   const { t, doc, words } = useReport()
   const [order, setOrder] = useState(start)

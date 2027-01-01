@@ -7,7 +7,6 @@ import { plural } from "@/hooks/useBrief"
 const OPTS_TIME = { hour: "2-digit", minute: "2-digit", hourCycle: "h23" }
 const CATS = new Set(["zero", "one", "two", "few", "many", "other"])
 
-/** Şablondaki adlı yuvalara (`{q}` · `{time}`) vurgulu terimleri koyar (özetin `fill`i). */
 function fill(template, slots) {
   const parts = String(template).split(/\{(\w+)\}/)
   return (
@@ -19,22 +18,11 @@ function fill(template, slots) {
   )
 }
 
-/**
- * Brifingin iki cümlesi — Karşılama (`card: "intro"`) ve TYRO brifingi (`card: "brief"`)
- * ortak. Toplantı ifadeleri Anasayfa özetindeki gibi VURGULU (noktalı alt çizgi; üstüne
- * gelince ya da basınca toplantılar, listeden önizleme, dipte takvim): bugün kalanlar ve
- * sıradakinin saati, hafta sonunda bir sonraki iş gününün toplantıları ve ilkinin saati.
- * Akşam bugün toplantı kalmadıysa alt satır bir sonraki iş gününün toplantıları (başlığa
- * eklenince tek satırlık başlık kesiliyor, vurgulu terim görünmüyordu). Hiç iş bitmediyse
- * "0 iş bitti" değil, yalnız kapanış cümlesi (sıfır bir sayı değil cümle).
- * `meetingsTip`: `useBriefTips`ten.
- */
 export function useBriefLines(brief, meetingsTip, { card = "intro" } = {}) {
   const { t, locale } = useLocale()
   const rules = useMemo(() => new Intl.PluralRules(locale), [locale])
   const time = getDateTimeFormat(locale, OPTS_TIME)
   const intro = card === "intro"
-  // Sayı ardındaki sözcüğe bölünmez boşlukla bağlı (özetin kuralı).
   const phrase = (n) => {
     const cat = rules.select(n)
     return t(`myspace.q.meetings.${CATS.has(cat) ? cat : "other"}`, { n }).replace(
@@ -68,7 +56,6 @@ export function useBriefLines(brief, meetingsTip, { card = "intro" } = {}) {
       ? plural(t, "widgets.intro.waiting", brief.items.length)
       : plural(t, `widgets.brief.waiting.${brief.part}`, brief.items.length)
   else headline = t("widgets.brief.clear")
-  // Dar kartta selamlamasız hâli ("5 konu seni bekliyor."): selam kesilip asıl bilgi kaybolmasın.
   const shortHeadline =
     !intro && !brief.weekend && brief.part !== "evening" && brief.items.length
       ? plural(t, "widgets.intro.waiting", brief.items.length)
@@ -82,8 +69,6 @@ export function useBriefLines(brief, meetingsTip, { card = "intro" } = {}) {
         q: term([next[0]], t("widgets.intro.tip.first"), time.format(next[0].start), "via"),
       })
   } else if (brief.left.length) {
-    // İki yuva: kalan toplantılar ve sıradakinin saati (o toplantının kendi ipucu). Dar kartın
-    // kısası saati öne alır: kesilen satırda kaybolan sıradakinin saatiydi.
     const slots = {
       q: term(brief.left, t("myspace.tip.meetings.title"), phrase(brief.left.length)),
       time: term(

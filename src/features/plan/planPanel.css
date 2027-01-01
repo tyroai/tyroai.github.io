@@ -1,4 +1,3 @@
-/* TYRO paneli: kabuğun kenar kolonunda ya da alt çekmecede; beyaz yüzey, palet yalnız vurguda. */
 .pp {
   display: flex;
   height: 100%;
@@ -7,8 +6,6 @@
   background: var(--background);
   color: var(--foreground);
 }
-/* Kenar kolonunda yüzen panel (Apple'ın yan paneli gibi): içeriden boşluk, köşe 28, ince çizgi
-   ve yumuşak gölge; açılırken kenardan 12 px kayar (giriş 200 ms, `@starting-style`). */
 .pp:not([data-surface="sheet"]) {
   height: calc(100% - 1rem);
   margin: 0.5rem 0.5rem 0.5rem 0.25rem;
@@ -41,7 +38,6 @@
     }
   }
 }
-/* Panelin kolonu düz zemin: kenar çizgisi yerine panelin kendi gölgesi. */
 aside:has(> .pp) {
   border-inline-start-color: transparent !important;
 }
@@ -90,7 +86,6 @@ aside:has(> .pp) {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-/* Panelin kendi kaydırma çubuğu görünmez (yanında sayfanınki var): altta yumuşak solma. */
 .pp-body {
   scrollbar-width: none;
   mask-image: linear-gradient(to bottom, #000 calc(100% - 1.5rem), transparent);
@@ -112,7 +107,6 @@ aside:has(> .pp) {
   overflow: visible;
   padding: 0.25rem 0 1rem;
 }
-/* Giriş brifingi: sakin gövde, vurgular palet tonlu ve tıklanır. */
 .pp-say {
   padding-inline: 0.25rem;
   font-size: 0.9375rem;
@@ -127,9 +121,6 @@ aside:has(> .pp) {
 .pp-nb {
   white-space: nowrap;
 }
-/* Vurgu bir düğme: tarayıcı düğmenin metnini satırdan satıra bölmez, uzun toplantı adı panelden
-   taşıyordu. En çok satır kadar, sığmazsa "…" (tam ad ipucunda); sağdan sola ad cümlenin yönünü
-   bozmasın diye yalıtılır. */
 .pp-mark {
   display: inline-block;
   max-width: 100%;
@@ -144,7 +135,6 @@ aside:has(> .pp) {
   font-weight: 600;
   color: var(--pl-accent);
   outline: none;
-  /* Satır içi ifade küçülmez: basış hissi zemin tonuyla. */
   transform: none !important;
   box-decoration-break: clone;
   -webkit-box-decoration-break: clone;
@@ -186,7 +176,6 @@ aside:has(> .pp) {
   font-size: 0.75rem;
   color: var(--pl-dim);
 }
-/* İpucu: küçük ampul + metin, sakin bir şerit. */
 .pp-hint {
   display: flex;
   align-items: flex-start;
@@ -206,7 +195,6 @@ aside:has(> .pp) {
   margin-top: 0.0625rem;
   color: var(--tone-warn);
 }
-/* Hafta özeti › günlere göre yük: her gün bir sütun (düğme); çubuk yükle uzar. */
 .ps-chart {
   display: flex;
   align-items: flex-end;
@@ -292,7 +280,6 @@ aside:has(> .pp) {
 .pp-ask-send:focus-visible {
   box-shadow: 0 0 0 2px color-mix(in oklab, var(--brand-text) 45%, transparent);
 }
-/* Yer bekleyen satır fareyle tutulup güne sürüklenir. */
 .pp-wait {
   flex-wrap: nowrap;
   cursor: grab;
@@ -301,8 +288,6 @@ aside:has(> .pp) {
 .pp-wait[data-dragging] {
   opacity: 0.4;
 }
-/* Sürüklenen kopya (SDK'nın önizlemesi) satırın hesaplanmış stilini satır içi taşır: kendi
-   görünümü `!important` ister. Beyaz kart, yüzen gölge; geçerli hedefte palet çerçevesi. */
 [data-drag-preview].pp-wait {
   width: 19rem !important;
   max-width: 80vw;
@@ -385,7 +370,6 @@ aside:has(> .pp) {
   .pp-ask {
     height: 2.75rem;
   }
-  /* Gönder 32 px görünür, dokunma alanı 44 (kutunun boyu). */
   .pp-ask-send {
     position: relative;
   }
@@ -394,7 +378,6 @@ aside:has(> .pp) {
     position: absolute;
     inset: -6px;
   }
-  /* Haftanın yük çubukları (beş iş günü) dokunmada 44 px; hafta sonu açık haftada ve ayda sığmaz. */
   .ps-chart:not(:has(> .ps-col:nth-child(6))) .ps-col {
     min-width: 2.75rem;
   }
@@ -403,7 +386,6 @@ aside:has(> .pp) {
   }
 }
 
-/* Telefonun "+" çekmecesi: dört satır, türün renginde simge kutusu. */
 .pf {
   display: flex;
   flex-direction: column;
@@ -433,7 +415,6 @@ aside:has(> .pp) {
 .pf-row[data-k="leave"] {
   --k: var(--tone-leave);
 }
-/* Çekmece sayfanın dışında çizilir: `--pl-*` yok, ton doğrudan. */
 .pf-row:active {
   background: color-mix(in oklab, var(--foreground) 8.5%, transparent);
 }

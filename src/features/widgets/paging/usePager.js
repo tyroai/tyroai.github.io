@@ -2,11 +2,6 @@ import { useRef, useState } from "react"
 
 const SWIPE_PX = 40
 
-/**
- * Sabit boylu kartta liste sayfaları: kart büyümez, fazlası sağa/sola sayfa.
- * Dokunmatikte yatay kaydırma da sayfa çevirir (dikey kaydırma sayfanındır:
- * `touch-action: pan-y`). Liste kısalırsa sayfa kendiliğinden geri çekilir.
- */
 export function usePager(items, size) {
   const list = items ?? []
   const pages = Math.max(1, Math.ceil(list.length / size))

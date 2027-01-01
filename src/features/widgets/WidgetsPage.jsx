@@ -23,16 +23,6 @@ import { useWidgetLayout } from "./useWidgetLayout"
 import { useBoardCalendar, useMeetingLoad } from "./useBoardCalendar"
 import { useAvailableWidgets, useBoardBriefCta } from "./useBoardData"
 
-/**
- * Pano (`/widgets`, widget sayfası) — Anasayfa'nın deneme kopyası. Ana bölüm
- * Anasayfa'nın üst kısmı gibi (solda hava + soru kutusu, sağda widget'lar),
- * altında "Diğer widget'lar", en altta asistanlar ve uygulamalar. Hava ve soru
- * kutusu dahil her kart bir widget; sıra, bölge ve yığınlar kişinin düzeninden
- * (`useWidgetLayout`). Düzenleme kipi header'daki "Panoyu düzenle"den
- * (`lib/boardEdit`). Kapı rotada
- * (`lib/widgetsPolicy.js`). Takvim, posta ve odak Anasayfa'yla aynı önbelleği
- * paylaşıyor; Graph'a ikinci kez gidilmiyor.
- */
 export function WidgetsPage({ onOpenChat, onNewChat }) {
   const { t } = useLocale()
   const me = useMe()
@@ -74,7 +64,7 @@ export function WidgetsPage({ onOpenChat, onNewChat }) {
             <h1 className="sr-only">{t("nav.widgets")}</h1>
             <WidgetEditor layout={layout} render={renderWidget}>
               <BoardEditBar />
-              {/* Zemin (düzenleme çubuğu): arkada paletin yumuşak ışıkları — cam kart onunla belirginleşir. */}
+              { }
               <div className="relative isolate">
                 {layout.ambient && <div aria-hidden="true" className="board-ambient" />}
                 <MainWidgets render={renderWidget} />
@@ -91,7 +81,7 @@ export function WidgetsPage({ onOpenChat, onNewChat }) {
         </PageShell>
       </div>
       <OverlayScrollbar targetRef={scrollRef} avoidNotch />
-      {/* Düzenleme kipi ilk kez açılınca kısa tur (Anasayfa'yla aynı). */}
+      { }
       <Tour id="home-edit" when={editing} />
     </div>
   )

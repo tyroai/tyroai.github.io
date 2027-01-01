@@ -4,12 +4,6 @@ import { endDelegate } from "@/lib/delegateService"
 import { leaveServiceFor } from "@/lib/leaveServicePolicy"
 import { msalInstance } from "@/lib/msal"
 
-/**
- * Atamayı kapatma ("Sonlandır"). Yalnız görevli kullanılan kişide (kapatma görevlinin işi; temsilci
- * atama da onlarda ERP'ye yazıyor) ve yalnız kişinin verdiği, yürürlükteki ya da başlayacak atamada.
- * `ask(item)` onayı açar; `confirm()` görevliye yazar, kapanan atama ERP yeniden okunana dek
- * burada "Kapatıldı" sayılır (`closed`) ve sayfa tazelenir (`onChanged`).
- */
 export function useEndDelegation(onChanged) {
   const isAppAdmin = useIsAppAdmin()
   const account = msalInstance.getActiveAccount() ?? msalInstance.getAllAccounts()[0]
@@ -17,10 +11,8 @@ export function useEndDelegation(onChanged) {
   const [target, setTarget] = useState(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState(null)
-  // Belirsiz cevap (görevli kaydı yeniden okudu, hâlâ açık): ayrı söz — "birazdan yenile".
   const [unsure, setUnsure] = useState(false)
   const [closed, setClosed] = useState(() => new Set())
-  // Onayı açan düğme: kapanınca odak ona döner (satır kapanırsa düşer, sayfa odağı korur).
   const opener = useRef(null)
 
   const canEnd = (d) =>

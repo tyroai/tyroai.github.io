@@ -13,11 +13,6 @@ function read() {
   }
 }
 
-/**
- * Çeviricinin son çifti ve tutarı bu tarayıcıda (`tyro-fx-v1`; tercih, kişisel veri değil): kart,
- * header penceresi ve Denetim Merkezi aynı çifti gösterir. Çift doğrulaması çağıranda
- * (`sanitizePair`: seçenekler piyasa verisi gelince belli olur).
- */
 export function useFxPair() {
   const [state, setState] = useState(() => read() ?? { from: null, to: null, text: "100" })
 
@@ -25,7 +20,6 @@ export function useFxPair() {
     try {
       localStorage.setItem(KEY, JSON.stringify({ v: 1, ...state }))
     } catch {
-      // Depo kapalı: çift bu oturumda kalır.
     }
   }, [state])
 

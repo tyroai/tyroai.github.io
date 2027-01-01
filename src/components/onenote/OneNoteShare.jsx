@@ -23,16 +23,6 @@ import { OneNoteMailDialog } from "./OneNoteMailDialog"
 
 const ITEM = "gap-2.5 pointer-coarse:min-h-11"
 
-/**
- * Okuyucunun "Paylaş" menüsü (araç satırında Düzenle'nin ardından, simge + yazılı gri kapsül;
- * telefonun dip şeridinde yalnız simge):
- * - E-postayla gönder: notun KENDİSİ biçimiyle (`OneNoteMailDialog`; alıcının deftere erişimi yok).
- * - Teams'te paylaş: bağlantı (yalnız `webUrl` varsa).
- * - WhatsApp'ta gönder / WhatsApp için kopyala: WhatsApp biçimli metin (`*kalın*`, maddeler,
- *   ☐/☑; `lib/onenote/onenoteWhatsApp`). Adrese sığmayan uzun notta tamamı ayrıca panoya gider.
- * - Bağlantıyı kopyala · Metni kopyala.
- * Metin gerektirenler içerik inmeden kapalı.
- */
 export function OneNoteShare({
   page,
   title,
@@ -57,7 +47,6 @@ export function OneNoteShare({
   const sendWhatsApp = () => {
     const text = waText()
     const { url, cut } = whatsAppUrl(text)
-    // Pencere tıklamayla aynı anda açılır (açılır pencere engeline takılmasın); pano ardından.
     window.open(url, "_blank", "noopener,noreferrer")
     if (cut) copy(text, t("onenote.share.waLongTitle"), t("onenote.share.waLongDetail"))
   }

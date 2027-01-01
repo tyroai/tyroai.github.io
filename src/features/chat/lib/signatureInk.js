@@ -1,17 +1,6 @@
-/**
- * İmza çizgileri: kutuda ekrana, gönderimde görüntüye aynı fonksiyonla çizilir.
- *
- * Çizgi, noktalardan geçen ikinci derece eğrilerle yumuşatılır (her iki
- * noktanın ortasından geçen eğri): fare olayları seyrek geldiğinde düz
- * çizgilerle birleştirmek imzayı köşeli gösteriyordu.
- *
- * Mürekkep tema rengi DEĞİL: kutu kâğıt gibi beyaz ve imza PDF'e aynı
- * renkte gider.
- */
 export const INK = "#14306b"
 export const INK_WIDTH = 2.2
 
-/** Tüm noktaları kapsayan kutu; çizgi yoksa null. */
 export function strokesBounds(strokes) {
   let minX = Infinity
   let minY = Infinity
@@ -56,10 +45,6 @@ export function drawStrokes(ctx, strokes, { scale = 1, dx = 0, dy = 0 } = {}) {
   ctx.restore()
 }
 
-/**
- * İmzayı boşluklarından kırpıp saydam PNG'ye çevirir (3×: PDF'te net dursun).
- * @returns {string|null} `data:image/png;base64,…`
- */
 export function strokesToPng(strokes, scale = 3) {
   const box = strokesBounds(strokes)
   if (!box) return null

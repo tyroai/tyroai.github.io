@@ -3,11 +3,6 @@ import { cn } from "@/lib/utils"
 
 const POP = { type: "spring", stiffness: 520, damping: 26 }
 
-/**
- * İkon kutusunun köşesindeki durum rozeti: dolu alanda yeşil ✓ (tik çizilerek belirir), hatalı
- * alanda kırmızı ünlem. Form açılırken dolu gelen alanlarda hareket yok (`initial={false}`);
- * yalnız değişince oynar. Süs: durum alanın kendisinden (değer, `aria-invalid`) okunur.
- */
 export function StatusBadge({ state, className }) {
   const reduced = useReducedMotion()
   const shown = state === "done" || state === "error"

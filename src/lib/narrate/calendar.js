@@ -1,9 +1,5 @@
 import { addDays, dayInfo } from "@/lib/leaveDays"
 
-/**
- * Anlat'ın takvim yardımcıları (saf): ay adları (Türkçe yumuşamasıyla: "aralığın" → "aralig",
- * "ocağa" → "ocag"), gün adları, iş günü, ayın haftaları. Tarihler gün başında (saat yok).
- */
 
 const MONTH_ROOTS = [
   ["ocak", "ocag"],
@@ -20,16 +16,13 @@ const MONTH_ROOTS = [
   ["aralik", "aralig"],
 ]
 const SHORT = ["oca", "sub", "mar", "nis", "may", "haz", "tem", "agu", "eyl", "eki", "kas", "ara"]
-/** Ay adı kalıbı (tek yakalama grubu): tam ad (ekli) ya da üç harflik kısaltma. */
 export const MONTH = `((?:${MONTH_ROOTS.flat().join("|")})[a-z]*|(?:${SHORT.join("|")})\\b)`
 
-/** Ay kelimesinin sırası (0–11) ya da -1. */
 export function monthOf(word) {
   const at = MONTH_ROOTS.findIndex((roots) => roots.some((r) => word.startsWith(r)))
   return at >= 0 ? at : SHORT.indexOf(word)
 }
 
-/** Gün adları; uzun ad önce ("cumartesi" "cuma"dan, "pazartesi" "pazar"dan önce denensin). */
 export const DAYS = ["pazartesi", "sali", "carsamba", "persembe", "cumartesi", "cuma", "pazar"]
 const DAY_INDEX = {
   pazar: 0,
@@ -41,11 +34,6 @@ const DAY_INDEX = {
   cumartesi: 6,
 }
 
-/**
- * Haftanın günü: "next" en yakın gelecek (bugün değil) · "nextWeek" gelecek haftanınki · "past"
- * en yakın geçmiş (bugünse bugün; masraf) · "pastStrict" en yakın geçmiş, bugün değil ("geçen
- * cuma") · "lastWeek" geçen haftanınki ("geçen hafta cuma").
- */
 export function weekday(name, mode, today) {
   const target = DAY_INDEX[name]
   const dow = today.getDay()
@@ -57,7 +45,6 @@ export function weekday(name, mode, today) {
   return addDays(today, (target - dow + 7) % 7 || 7)
 }
 
-/** Gün/ay(/yıl) → tarih. Yılsızsa: gelecek (izin) ya da geçmiş (`past`, masraf) en yakını. */
 export function dayMonth(day, month, year, today, past = false) {
   const d = Number(day)
   if (month < 0 || month > 11 || d < 1 || d > 31) return null
@@ -69,7 +56,6 @@ export function dayMonth(day, month, year, today, past = false) {
   return date < today ? new Date(y + 1, month, d) : date
 }
 
-/** Ayın günü ("ayın 20'si"): izinde bugün ya da sonrası, masrafta bugün ya da öncesi. */
 export function dayOfMonth(day, today, past = false) {
   const d = Number(day)
   if (d < 1 || d > 31) return null
@@ -80,14 +66,12 @@ export function dayOfMonth(day, today, past = false) {
 
 export const isWorkday = (d) => dayInfo(d).weight > 0
 
-/** `d` ya da sonraki ilk iş günü. */
 export function nextWorkday(d) {
   let x = d
   for (let i = 0; i < 14 && !isWorkday(x); i++) x = addDays(x, 1)
   return x
 }
 
-/** `end`de biten `n` iş günlük aralığın ilk günü ("bayramdan önce 2 gün"). */
 export function backWorkdays(end, n) {
   let d = end
   let count = 0
@@ -98,7 +82,6 @@ export function backWorkdays(end, n) {
   return d
 }
 
-/** `start`tan başlayıp `n` iş günü süren aralığın son günü (tatil ve hafta sonu sayılmaz). */
 export function addWorkdays(start, n) {
   let d = start
   let count = 0
@@ -109,18 +92,12 @@ export function addWorkdays(start, n) {
   return d
 }
 
-/** `b`, `a`dan sonra ve arada (uçlar hariç) iş günü yok mu: "yarın ve öbür gün" aralık sayılır. */
 export function adjacent(a, b) {
   if (b <= a) return false
   for (let d = addDays(a, 1); d < b; d = addDays(d, 1)) if (isWorkday(d)) return false
   return true
 }
 
-/**
- * Ayın bir haftası (pazartesi–cuma, iş günleriyle): 1–4 sıra, "last" son, "mid" ortası (15'ini
- * taşıyan hafta; 15'i hafta sonuysa sonraki), "all" bütün ay. Üç iş gününden kısa ilk ya da son
- * hafta yerine komşu tam hafta alınır ("aralık son hafta" yılbaşı haftası tek gün kalmasın).
- */
 export function monthPart(year, month, which) {
   const first = new Date(year, month, 1)
   const last = new Date(year, month + 1, 0)

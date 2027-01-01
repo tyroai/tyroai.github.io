@@ -26,30 +26,17 @@ import { useClockIndicator } from "./faces/useAwayCity"
 import { useTrayCalendar } from "./faces/usePeeks"
 import "@/features/widgets/radio/radio.css"
 
-// Çentik göstergeleri tepsinin verisini paylaşır (`notch/SlotIndicator`).
 export { HorizonIndicator }
 
 const LABEL = "text-[0.8125rem] font-semibold tabular-nums leading-none"
 const TibotLabel = lazy(() =>
   import("@/components/tibot/TibotGlyphs").then((m) => ({ default: m.TibotLabel })),
 )
-// Sıradaki toplantının saati ancak bu kadar yakınsa (macOS'un takvim uygulamaları gibi); bir
-// saatten yakınsa kalan dakika.
 const SOON_MS = 3 * 3600000
 const HOUR_MS = 3600000
 const OPTS_TIME = { hour: "2-digit", minute: "2-digit" }
 
-/**
- * Tepsideki canlı küçük bilgi (macOS menü çubuğu gibi): havada derece (3 saat içinde yağış varsa
- * damla + başlayacağı saat), sıradaki toplantı yakınsa
- * saati (bir saatten yakınsa kalan dakika), odak sayacında kalan süre, dünya saatinde uzaktaki
- * şehrin saati, tatilde kalan gün, To-Do'da bugünün "3/7"si, bayraklı posta sayısı, yolculuğa
- * kalan gün (yapışkan notlarda sayı destenin rozetinde, `StickyDeck`), sıradaki piyasa raporuna kalan gün (bugünse saati). Yalnız elde olan veriden — yeni bir istek açmaz (`faces/usePeeks`). Görünen metin
- * düğmenin erişilebilir adının içinde kalır (ad = widget'ın adı + bu metin).
- */
 export function LiveLabel({ id, face }) {
-  // Yüz seçimi (`faceOptions`): "yalnız simge"de bilgi yok; havada aralık, piyasada kurlar, dünya
-  // saatinde şehir.
   const f = face ?? faceOf(id, null)
   if (f.show === "icon") return null
   if (id === "weather") return <WeatherLabel range={f.show === "range"} />
@@ -65,7 +52,6 @@ export function LiveLabel({ id, face }) {
   if (id === "tyro-iett") return <IettLabel />
   if (TIBOT_FACES.has(id))
     return (
-      // Kişisel sayı: Sunum modunda rakamı gizlenir (`styles/private.css`).
       <span data-private="">
         <Suspense fallback={null}>
           <TibotLabel id={id} />
@@ -75,7 +61,6 @@ export function LiveLabel({ id, face }) {
   return null
 }
 
-/** Radyo çalarken müziğe göre çubuklar (toplu tepside, radyo üstte değilken). */
 export function RadioBars() {
   const radio = useRadioPlayer()
   return radio.status === "playing" ? <MeterBars playing className="h-3" bar="bg-current" /> : null
@@ -89,7 +74,6 @@ function WeatherLabel({ range }) {
   const outlook = useMemo(() => (hourly ? weatherOutlook(hourly, now) : null), [hourly, now])
   const temp = w.status === "ready" ? w.forecast.current.temp : null
   if (!Number.isFinite(temp)) return null
-  // Günün en yüksek / en düşüğü (bugün; yoksa önümüzdeki 24 saat).
   const span = w.forecast.days?.[0] ?? w.forecast.range24
   if (range && Number.isFinite(span?.max) && Number.isFinite(span?.min))
     return (
@@ -110,7 +94,6 @@ function WeatherLabel({ range }) {
     )
   const timeFmt = getDateTimeFormat(locale, OPTS_TIME)
   const num = getNumberFormat(locale)
-  // Görünen kısa hâl gizli, ekran okuyucu tam cümleyi duyar (ad = widget'ın adı + cümle).
   return (
     <span className={cn(LABEL, "inline-flex items-center gap-0.5")}>
       <HugeiconsIcon icon={DropletIcon} className="size-3" strokeWidth={2} aria-hidden="true" />
@@ -126,10 +109,6 @@ function WeatherLabel({ range }) {
   )
 }
 
-/**
- * Odak sayacının kalan süresi (çalışırken ya da duraklatılmışken), tepsi ve çentik ortak; sayaç
- * hiç kurulmadıysa `null`. Saniye saati yalnız çalışırken döner.
- */
 function useTimerIndicator() {
   const { t } = useLocale()
   const timer = useFocusTimer()
@@ -144,7 +123,6 @@ function useTimerIndicator() {
   }
 }
 
-/** Odak sayacı çalışırken kalan süre (macOS'un menü çubuğundaki zamanlayıcı gibi); duraklatılmışsa soluk. */
 function TimerLabel() {
   const ind = useTimerIndicator()
   if (!ind) return null
@@ -155,10 +133,6 @@ function TimerLabel() {
   )
 }
 
-/**
- * Sıradaki toplantı yakınsa saati, bir saatten yakınsa kalan dakika (yakınken `alert`). Çentiğin
- * ve Anasayfa'nın AYNI takvim anahtarı (Graph'a ikinci kez gidilmez).
- */
 function useMeetingIndicator() {
   const { t, locale } = useLocale()
   const now = useMinuteNow()
@@ -185,7 +159,6 @@ function MeetingLabel() {
   )
 }
 
-/** Seçilen ya da uzaktaki ilk şehrin saati (yerel saat zaten header'da); ekran okuyucuya adıyla. */
 function ClockLabel({ city: cityId }) {
   const ind = useClockIndicator(cityId)
   if (!ind) return null
@@ -197,7 +170,6 @@ function ClockLabel({ city: cityId }) {
   )
 }
 
-/** Sıradaki resmî tatile kalan gün (bugünse kutlama); ekran okuyucuya tam cümleyle. */
 function useHolidayIndicator() {
   const { t } = useLocale()
   const now = useMinuteNow()
@@ -224,7 +196,6 @@ function HolidayLabel() {
   )
 }
 
-/** Çentik göstergesinin kaynağı (`notch/SlotIndicator`): değeri çocuğa verir; hook dışa açılmaz. */
 export function TimerIndicator({ children }) {
   return children(useTimerIndicator())
 }

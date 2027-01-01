@@ -13,13 +13,6 @@ const CHIP =
   "relative inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full border px-3 text-[0.8125rem] font-semibold tracking-[-0.01em] transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 pointer-coarse:h-9 pointer-coarse:after:absolute pointer-coarse:after:-inset-y-1 pointer-coarse:after:inset-x-0"
 const CHIP_ON = "border-transparent bg-brand-soft text-brand-on-soft"
 
-/**
- * Dar ekranın kanal filtresi (geniş ekranda sağ raydaki Trendler'in yerine): "Tümü", "#SanaÖzel"
- * (işaretli kişisel postalar; Popüler'de varsa) + kanallar, Trendler'in sırasıyla (çoktan aza)
- * ve sayılarıyla. Şerit yatay kayar, sağ ucu solar. Seçili
- * kanal "Tümü"nün hemen yanına gelir ve şerit başa döner: solan uçta kalmaz. Seçili kanala
- * yeniden basmak filtreyi kaldırır. `from`: Trendler'den seçilen gönderen ({ address, name }).
- */
 export function FeedChips({ counts, tag, onTagChange, from, onClearFrom, className }) {
   const { t, locale } = useLocale()
   const ref = useRef(null)
@@ -41,8 +34,8 @@ export function FeedChips({ counts, tag, onTagChange, from, onClearFrom, classNa
       <Chip active={!tag} onClick={() => onTagChange(null)}>
         {t("feed.all")}
       </Chip>
-      {/* Trendler'den seçilen gönderen "#SanaÖzel"in yerinde durur (solan uçta kaybolmasın);
-          basınca yalnız gönderen filtresi kalkar, "#SanaÖzel" geri gelir. */}
+      {
+}
       {from ? (
         <button
           type="button"

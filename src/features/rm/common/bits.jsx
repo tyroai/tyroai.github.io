@@ -5,10 +5,6 @@ import { cn } from "@/lib/utils"
 import { useRmText } from "../data/useRmText"
 import { useRm } from "../shell/RmContext"
 
-/**
- * Kişi avatarı (toplantı kartındaki gibi): Graph'ta eşleşen kişinin fotoğrafı, yoksa ad-soyad
- * baş harfleri. `over`: kapasite üstü (ince kırmızı halka).
- */
 export function Avatar({ name, size = "md", over = false, className }) {
   const { people } = useRm()
   const hit = people?.get(name)
@@ -31,7 +27,6 @@ export function Avatar({ name, size = "md", over = false, className }) {
   )
 }
 
-/** Üst üste avatarlar ve "+n". */
 export function AvatarStack({ names, max = 4, overSet }) {
   const shown = names.slice(0, max)
   return (
@@ -62,7 +57,6 @@ const SIGNAL_TONE = {
   startingSoon: "bg-brand-soft text-brand-on-soft",
 }
 
-/** Hesaplanan dikkat sinyali; yalnız dikkat isteyen renk alır. */
 export function SignalChip({ signal, className }) {
   const { rt } = useRmText()
   return (
@@ -78,7 +72,6 @@ export function SignalChip({ signal, className }) {
   )
 }
 
-/** Proje kimliği (panel başı): kategori renginde yumuşak kutu, içinde kod. */
 export function ProjectBadge({ code, color }) {
   return (
     <span
@@ -93,7 +86,6 @@ export function ProjectBadge({ code, color }) {
   )
 }
 
-/** Kategori rengi: küçük nokta (proje kimliği). */
 export function ColorDot({ color, className }) {
   return (
     <span
@@ -104,7 +96,6 @@ export function ColorDot({ color, className }) {
   )
 }
 
-/** İnce ilerleme çubuğu (süre ya da işler). */
 export function Meter({ value, tone = "brand", label }) {
   const pct = Math.max(0, Math.min(1, value || 0)) * 100
   return (

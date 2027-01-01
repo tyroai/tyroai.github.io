@@ -1,9 +1,3 @@
-/**
- * Fişlerde sık geçen markalar (Anlat › masraf; katlanmış yazı): [kalıp, firma adı, kategori
- * (yurtiçi, yurtdışı) ya da null]. Marka kalemin firmasını doldurur; kategori ancak kalemde
- * kategori kelimesi yoksa ondan gelir ("Opet 2000" akaryakıt, "Opet'ten kahve 90" yemek).
- * Kısa ya da başka anlamı olan adlar ("getir", "şok", "total") bilerek yok.
- */
 const FUEL = ["Taşıt akaryakıt"]
 const RIDE = ["Ulaşım (Yurtiçi)", "Ulaşım (Yurtdışı)"]
 const RENT = ["Taşıt kira"]
@@ -13,7 +7,6 @@ const CARGO = ["Kargo (Yurtiçi)", "Kargo (Yurtdışı)"]
 const PARK = ["Taşıt otopark"]
 const PHONE = ["Diğer haberleşme"]
 
-// Ekler kesme işaretsiz yazının içinde: "BP'den" → "bpden", "THY'ye" → "thyye".
 const SUFFIX = "[a-z]{0,5}\\b"
 const brand = (words) => new RegExp(`\\b(?:${words})${SUFFIX}`)
 
@@ -80,7 +73,6 @@ const BRANDS = [
   [brand("carrefoursa"), "CarrefourSA", null],
 ]
 
-/** Yazıdaki marka: `{ firm, category(abroad) }` ya da null. */
 export function brandOf(folded) {
   for (const [re, firm, cats] of BRANDS) {
     if (!re.test(folded)) continue

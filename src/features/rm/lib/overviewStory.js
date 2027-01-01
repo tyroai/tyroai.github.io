@@ -1,6 +1,3 @@
-// Genel Bakış'ın durum anlatısı: selamın altında kısa paragraf. Değerler işaretli: ton, ipucu
-// (başlık · durum · satırlar · not) ve basınca açılan panel (`pick`). Cümleler sözlükte şablon;
-// rakam 1 ise tekil anahtar (İngilizce gibi dillerde ek ve fiil değişir).
 import { day, monthLabel, num, pct } from "./format"
 import { level } from "@/lib/rm/metrics"
 import { periodCapacity } from "@/lib/rm/overviewDetails"
@@ -9,16 +6,7 @@ import { templatePieces } from "./templatePieces"
 const TONE = { over: "danger", high: "warn", ok: "brand", none: "brand" }
 const TOP = 3
 
-/**
- * @typedef {{ title: string, accent?: { tone: string, text: string }, rows: [string, string][], note?: string }} Tip
- * @typedef {{ text: string, tone: string, tip: Tip, pick?: { metric?: string, team?: string } }} Mark
- */
 
-/**
- * Anlatının parçaları: düz metin `{ text }` ya da işaretli değer `{ text, tone, tip, pick }`.
- * @param {object} ov `useOverview()` sonucu (ov.ov, months, load, rows, grid)
- * @param {{ rt: Function, locale: string, nameOf?: (name: string) => string }} ctx
- */
 export function overviewStory(ov, { rt, locale, nameOf = (n) => n }) {
   const o = ov.ov
   const hours = (n) => rt("rm.unit.hours", { n: num(n, locale) })
@@ -35,7 +23,6 @@ export function overviewStory(ov, { rt, locale, nameOf = (n) => n }) {
     sentences.push(templatePieces(rt(key), vars, marks))
   }
 
-  // 1) Doluluk: bu ay ve gelecek ay (Aylık kapasite kartının ilk iki sütunu).
   const [m0, m1] = ov.months
   const util = (m, x, title) => ({
     text: pct(x, locale),
@@ -64,10 +51,8 @@ export function overviewStory(ov, { rt, locale, nameOf = (n) => n }) {
     else say("rm.story.util1", { now })
   }
 
-  // 2) Aşım (Aşırı yüklenen kartının sırası) ve en yüklü ekip-ay.
   const n = o.overPeople.length
   if (n) {
-    // Sıra Aşırı yüklenen kartınınki (iki ayın en yükseği önce): satırda iki ay birlikte.
     const load = new Map(ov.load.over.map((x) => [x.r.id, x]))
     const both = (r) => {
       const x = load.get(r.id)
@@ -108,7 +93,6 @@ export function overviewStory(ov, { rt, locale, nameOf = (n) => n }) {
     } else say("rm.story.over", { over })
   } else say("rm.story.overNone")
 
-  // 3) Dönemin boş proje kapasitesi (Proje kapasitesi göstergesiyle aynı toplam).
   const c = periodCapacity(ov.months)
   const months = { n: ov.months.length }
   if (c.cap > 0 && c.free > 0) {
@@ -135,7 +119,6 @@ export function overviewStory(ov, { rt, locale, nameOf = (n) => n }) {
     )
   } else if (c.cap > 0) say("rm.story.freeNone", {}, months)
 
-  // 4) Projeler: 60 günde başlayan, kişisiz, takvim riskinde — olanlar tek cümlede.
   const open = ov.rows.filter((r) => r.phase !== "done")
   const sig = (...s) => open.filter((r) => s.some((x) => r.signals.includes(x)))
   const projects = (list, key, tone, metric, accent, date) => ({
@@ -177,5 +160,4 @@ export function overviewStory(ov, { rt, locale, nameOf = (n) => n }) {
   return sentences.flatMap((s, i) => (i ? [{ text: " " }, ...s] : s))
 }
 
-/** Düz metin (test ve özet için). */
 export const storyText = (pieces) => pieces.map((p) => p.text).join("")

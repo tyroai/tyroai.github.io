@@ -10,28 +10,11 @@ import { createTaskFromMail } from "@/lib/todoBoard"
 
 const EMPTY = Object.freeze({ key: null, opened: new Set(), todo: new Map() })
 
-/** Bu hesabın Sana özel oturum kaydı (`features/feed/lib/forYouSession.js`); başka hesabınki dönmez. */
 export function useForYouSession(key) {
   const snap = useSyncExternalStore(subscribe, getSnapshot, getSnapshot)
   return key && snap.key === key ? snap : EMPTY
 }
 
-/**
- * POSTAYI TO-DO'YA DEVRET — Sana özel'in "To-Do'ya ekle"si (2026-10-01).
- *
- * `add(item)`: varsayılan listeye tarihsiz bir görev (başlık konu, not
- * gönderen, postaya dönen bağlantı; yüksek önemliyse yıldızlı). Posta
- * DEĞİŞMEZ — bayrağı kaldırmak `Mail.ReadWrite` isterdi ve bu depo yalnız
- * `Mail.Read` taşıyor.
- *
- *   busy     → istek yolda (ikinci basış yok sayılır)
- *   done     → bağlantı o LİSTEYE gider (`listId`), bildirim liste adıyla
- *   connect  → To Do izni yok: "To Do'ya bağlan" → izin → TEK tekrar
- *   (silinir)→ başka bir hata: bildirim, posta değişmedi
- *
- * ⚠️ Durum OTURUM KAYDINDA (`features/feed/lib/forYouSession.js`), bileşende değil: sekme
- * değişince "Eklendi" kaybolmasın, aynı posta iki kez göreve çevrilmesin.
- */
 export function useMailHandoff() {
   const { t } = useLocale()
   const { instance, accounts } = useMsal()
@@ -44,7 +27,6 @@ export function useMailHandoff() {
   const add = useCallback(
     async (item, { onDone } = {}) => {
       if (!account || !key || !item?.id) return
-      // Çift basış: kaydın CANLI hâline bakılır (bu çizimin kopyasına değil).
       const live = getSnapshot()
       if (live.key === key && live.todo.has(item.id)) return
       setHandoff(key, item.id, { state: "busy" })
@@ -55,7 +37,6 @@ export function useMailHandoff() {
         important: item.importance === "high",
       })
       if (res.status === STATUS.ready) {
-        // Görev kimliği de tutulur: Keşfet'in "Kaydet"i aynı görevi tanır ve kaldırabilir.
         setHandoff(key, item.id, {
           state: "done",
           listId: res.task?.listId ?? null,

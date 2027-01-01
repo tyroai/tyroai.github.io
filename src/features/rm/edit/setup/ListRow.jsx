@@ -15,7 +15,6 @@ const ICON =
 const NATIVE =
   "h-9 rounded-md border border-input bg-input/20 px-2 text-sm dark:bg-input/30 pointer-coarse:h-11"
 
-/** Türe göre ek alanlar: ekipte grup ve renk, unvanda seviye, ülkede İngilizce ad ve saat dilimi. */
 export function ExtraFields({ kind, x, onSet, label }) {
   const { rt } = useRmText()
   if (kind === "teams") {
@@ -83,11 +82,9 @@ export function ExtraFields({ kind, x, onSet, label }) {
   return null
 }
 
-/** Kurulum listesinin satırı: ad, ek alanlar, kullanım, sıra ve sil. Sistem kaydı kilitli. */
 export function ListRow({ kind, x, first, last, used, locked, error, d }) {
   const { rt } = useRmText()
   const label = kind === "countries" ? x.code || "—" : x.name || "—"
-  // Birleşen ekibin kaynağı görünen adla: "AI · Danışman" (kayıttaki ad değişmez).
   const alias = kind === "teams" ? TEAM_ALIASES[x.orig ?? x.name] : null
   const g = x.grp || "cons"
   return (

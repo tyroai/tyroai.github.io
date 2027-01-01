@@ -3,13 +3,6 @@ import { baseLook, lookPalette, paletteTokens } from "@/features/widgets/palette
 import { inkOfColors, useBrandInk } from "@/features/widgets/useBrandInk"
 import { useTheme } from "@/hooks/useTheme"
 
-/**
- * Tepsideki kapsülün görünümü — widget'ın header'daki görünüm seçimi kapsüle de geçer: Açık,
- * Koyu, Cam, Renkli (Standart: çıplak ikon, bugünkü gibi). Widget kendi rengini seçtiyse
- * (`glass:green-garden`) o paletin token'ları kapsüle yazılır (kartta olduğu gibi, `var(…)`
- * zincirleri kapsülde çözülsün diye tamamı); Renkli'de yazı paletin açıklığına göre beyaz ya da koyu.
- * Kurallar `trayLooks.css`te (tepsiyle tembel iner).
- */
 export function useChipLook(look) {
   const global = useBrandInk()
   const { theme } = useTheme()

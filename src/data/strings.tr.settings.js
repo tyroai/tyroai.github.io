@@ -1,5 +1,4 @@
 export const strings = {
-  // Settings — admin
   "settings.title": "Ayarlar",
   "settings.subtitle":
     "Agentları, AI ürünlerini ve iş uygulamalarını buradan yönet. Değişiklikler tarayıcında kayıtlı kalır.",
@@ -77,7 +76,6 @@ export const strings = {
     "İşareti kaldırmak kaydı SİLMEZ; Çözümler, sohbet ve sol menüde görünmez olur ve herkes için kapanır. Geri açmak aynı kutucuk.",
   "settings.toast.visibilityError": "{name} için değişiklik kaydedilemedi — eski durumuna döndü",
 
-  // Settings — General tab
   "settings.general.app.versionLabel": "Versiyon",
   "settings.general.app.releaseLabel": "Yayın yılı",
   "settings.general.app.stackLabel": "Teknoloji",
@@ -143,7 +141,6 @@ export const strings = {
   "settings.general.storage.keyCount": "{n} kayıt",
   "settings.general.storage.note":
     "Bu kayıtlar yalnız bu tarayıcıda durur; başka cihazda tercihlerini yeniden seçersin. Katalog ve talepler sunucuda durur, temizlemek onları silmez. Oturumun açık kalır.",
-  // Bildirim ayarlari
   "settings.notify.sectionTitle": "Bildirimler",
   "settings.notify.sectionSubtitle": "Yanıt geldiğinde haber alın",
   "settings.notify.rowTitle": "Yanıt bildirimleri",

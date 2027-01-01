@@ -15,10 +15,6 @@ import {
 import { useReport } from "../ReportContext"
 import { summaryOf } from "../lib/summary"
 
-/**
- * Paylaş: aynı görünümü açan bağlantı ya da maile yapıştırılacak kısa özet. İkisinde de kişi adı yok;
- * kişi filtresi açıkken bağlantının onu taşımadığı söylenir .
- */
 export function ShareMenu({ model, period, filters, waiting, phone, tight, onPresent, onPdf }) {
   const { t, doc, words } = useReport()
   const hidden = filters.person.length + filters.agent.length > 0

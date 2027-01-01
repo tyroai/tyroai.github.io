@@ -4,7 +4,6 @@ import { cachedDirectory, loadCompanyDirectory } from "@/lib/companyDirectory"
 import { STATUS } from "@/lib/graph"
 import { indexPeople } from "@/lib/peopleIndex"
 
-// Aynı liste için arama dizini bir kez kurulur (birden çok bileşen aynı rehberi okuyor).
 const indexes = new WeakMap()
 function indexOf(people) {
   if (!people) return []
@@ -12,16 +11,11 @@ function indexOf(people) {
   return indexes.get(people)
 }
 
-/**
- * Şirket rehberi (`lib/companyDirectory.js`): `{ status, people, index, limited, refreshing,
- * retry }`. `enabled` false iken istek yok; önbellekte varsa ANINDA hazır. `retry` yeniden okur;
- * eldeki liste yenisi gelene kadar (ya da yenileme düşerse) yerinde kalır.
- */
 export function useCompanyDirectory(enabled = true) {
   const { instance, accounts } = useMsal()
   const account = accounts[0] ?? null
   const [attempt, setAttempt] = useState(0)
-  const [loaded, setLoaded] = useState(null) // { attempt, res } — son okumanın cevabı
+  const [loaded, setLoaded] = useState(null)
 
   const cached = cachedDirectory(account)
   useEffect(() => {

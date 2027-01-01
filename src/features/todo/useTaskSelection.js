@@ -3,12 +3,6 @@ import { allSelected, nextSelection } from "@/features/todo/lib/todoSelection"
 
 const EMPTY = new Set()
 
-/**
- * Listenin çoklu seçim kipi. Seçim görünüme bağlı: görünüm değişince kip kapanır ve geri
- * dönülünce eski seçim canlanmaz. Görünür olanlar katlanmamış grupların görevleri; işler
- * yalnız görünür ve seçili olanlara uygulanır (`chosen`) — aramayla gizlenen seçili bir
- * görev sessizce silinmesin.
- */
 export function useTaskSelection(groups, collapsed, view) {
   const [state, setState] = useState({ view: null, ids: EMPTY })
   const anchor = useRef(null)
@@ -39,7 +33,6 @@ export function useTaskSelection(groups, collapsed, view) {
   const toggle = useCallback(
     (id, range = false) => {
       const from = anchor.current
-      // Son seçim kaldırılınca kip kapanır (yuvarlak seçimi açar, boş seçimle çubuk kalmaz).
       setState((s) => {
         const ids = nextSelection(s.ids, order, id, { range, anchor: from })
         return ids.size ? { ...s, ids } : { view: null, ids: EMPTY }
@@ -52,7 +45,6 @@ export function useTaskSelection(groups, collapsed, view) {
     setState((s) => ({ ...s, ids: allSelected(s.ids, order) ? EMPTY : new Set(order) }))
   }, [order])
 
-  // Esc kipten çıkar; açık bir pencere ya da açılır Esc'i kendisi tüketir (defaultPrevented).
   useEffect(() => {
     if (!active) return undefined
     const onKey = (e) => {

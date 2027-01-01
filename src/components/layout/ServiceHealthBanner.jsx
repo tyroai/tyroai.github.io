@@ -7,20 +7,10 @@ import CloudAlertIcon from "@hugeicons/core-free-icons/CloudAlertIcon"
 import { useLocale } from "@/hooks/useLocale"
 import { getServiceHealth, subscribeServiceHealth, tickServiceHealth } from "@/lib/serviceHealth"
 
-/** Microsoft'un herkese açık durum sayfası (eski status.office365.com cevap vermiyor). */
 const STATUS_URL = "https://status.cloud.microsoft"
-// Açıkken pencere zamanla boşalsın: istek olmasa da şerit kendiliğinden kapanabilsin.
 const TICK_MS = 30_000
-// Üç ve daha çok servis etkilenmişse "genel olarak yavaş" denir.
 const GENERAL_FROM = 3
 
-/**
- * MICROSOFT 365 DURUMU — her sayfada, üst çubuğun altında tek şerit (`lib/serviceHealth`): Graph
- * istekleri art arda 5xx, zaman aşımı ya da çok yavaş cevap alıyorsa "sorun Microsoft tarafında"
- * der, hangi servislerin etkilendiğini sayar ve son bilinen bilgilerin gösterildiğini söyler. 429'da
- * "çok yoğun" der. Kapatılabilir (bu bölüm için); servis düzelince kendiliğinden kalkar.
- * Uygulama kesintinin küresel olduğunu bilemez: metin yalnız gördüğünü söyler.
- */
 export function ServiceHealthBanner() {
   const { t, locale } = useLocale()
   const reduce = useReducedMotion()

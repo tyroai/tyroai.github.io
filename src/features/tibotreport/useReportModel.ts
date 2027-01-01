@@ -16,7 +16,6 @@ import {
 import { plain } from "./lib/signals"
 import { backlogAt, monthly, rank, statOf } from "./lib/stats"
 
-/** Bütün sekmelerin rakamları tek yerde: belge, dönem ve filtreden. */
 export function useReportModel(doc: ReportDoc, period: Period, filters: Filters, prefer?: Against) {
   const all = useMemo(() => rowsOf(doc, null, filters), [doc, filters])
   return useMemo(() => {
@@ -38,7 +37,6 @@ export function useReportModel(doc: ReportDoc, period: Period, filters: Filters,
       months: {
         from: monthOf(base, range.from),
         to: monthOf(base, range.to),
-        // Ayın yalnız bir kısmı seçili: çubuk soluk boyanır, üstüne ayın tam sayısı yazılmaz.
         part: isDays(period),
       },
       rows,

@@ -10,12 +10,6 @@ import { PaceChip } from "./PaceChip"
 
 const HorizonDetail = lazy(() => import("./HorizonDetail"))
 
-/**
- * Tek hedef: satırda (`row`) kompakt karo · ad · kalan süre, liste ve adımlar; yatay yol
- * haritasında (`road`) düğüm, karo, ad ve kalan süre; riskteyse altında "Riskte" (yalnız yol
- * haritasında — mini liste sade kalır). Basınca ayrıntı açılır (adımlar, tamamlandı, To Do'da aç).
- * Adı görünen yazısı; tam tarih, kalan sürenin cümlesi ve tempo açıklamada (ekran okuyucu).
- */
 export function MilestoneItem({ item, today, next, layout, horizon, canOpenTodo }) {
   const { t, locale } = useLocale()
   const describe = useId()

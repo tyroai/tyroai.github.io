@@ -1,5 +1,3 @@
-// OneNote metinleri (Türkçe) — yalnız OneNote widget'ının ve Bul'un OneNote parçasıyla iner
-// (`lib/i18n/onenote`); EN/RU/AR her zamanki sözlüklerde. Katalog ve kapsam adı çekirdekte.
 export const strings = {
   "onenote.filter": "Defter seç",
   "onenote.all": "Tüm defterler",

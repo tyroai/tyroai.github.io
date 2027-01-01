@@ -1,4 +1,3 @@
-// tyroTicket (yönetici raporu) metinleri (Türkçe) yalnız o sayfanın parçasıyla iner; bkz. lib/i18nDictionaries.
 export const strings = {
   "tibotReport.eyebrow": "BT talepleri",
   "tibotReport.loading": "Ticket'tan geliyor",

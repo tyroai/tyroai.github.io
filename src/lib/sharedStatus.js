@@ -1,27 +1,16 @@
 import { STATUS, graphGet } from "@/lib/graph"
 
-/**
- * Paylaşılan takvimlerde kişinin "şu an"ı — saf hesap (`personStatus`, testli) ve Outlook'ta
- * seninle paylaşılmış takvimlerin sahipleri (`fetchCalendarOwners`, öneri için).
- */
 
-// Meşgul sayılan: boş ("free") ve başka yerde çalışma dışındaki her şey.
 const BUSY = new Set(["busy", "oof", "tentative", "unknown"])
 const GAP_MS = 60_000
 
 const lower = (s) => String(s ?? "").toLowerCase()
 
-/** Kişinin etkinlikleri (takvim okumasının `owner` alanı). */
 export const eventsOf = (events, address) =>
   (events ?? []).filter((e) => e.owner && lower(e.owner.address) === lower(address))
 
 const isBusy = (e) => !e.isAllDay && BUSY.has(e.showAs ?? "busy")
 
-/**
- * `{ kind, until }`: `oof` (tüm gün ofis dışı — `until` dönüş günü), `busy` / `tentative`
- * (arka arkaya toplantılar tek blok — `until` bloğun sonu), `free` (`until` bugünkü sıradaki
- * kaydın başı ya da `null`).
- */
 export function personStatus(events, now) {
   const at = (d) => d.getTime()
   const list = events ?? []
@@ -43,10 +32,6 @@ export function personStatus(events, now) {
   return { kind: "free", until: next ? next.start : null }
 }
 
-/**
- * Takvim listesinde sahibi sen olmayanlar (Outlook'ta kabul edilmiş paylaşımlar, ortak posta kutusu
- * takvimleri): `{ name, address }` — "şu takvimi ekle" önerisi. Takvim içeriği okunmaz.
- */
 export async function fetchCalendarOwners(instance, account) {
   const res = await graphGet(instance, account, {
     path: "/me/calendars?$select=name,owner&$top=100",

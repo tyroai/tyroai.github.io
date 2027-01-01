@@ -8,11 +8,6 @@ import { Segment } from "../shared/Segment"
 
 const people = (v) => Math.max(1, Number.parseInt(String(v ?? "1"), 10) || 1)
 
-/**
- * Masrafın isteğe bağlı alanları (şablondaki "+ isteğe bağlı"): açıklama, fiş no, firma adı,
- * lokasyon, kişi sayısı, yansıtma şirketi. Dokunulmayan alan cümleye girmez; asistanın varsayılanı
- * gider (lokasyon kategoriye göre, kişi 1, şirket kişinin kendi şirketi) — karttaki soluk değerler.
- */
 export function ExtrasCard({ values, defaults, set, choices, companyText, onCompany }) {
   const { t, locale } = useLocale()
   const label = (name) => cap(t(`myspace.slot.${name}`), locale)

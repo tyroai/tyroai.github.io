@@ -19,11 +19,6 @@ import { listIcon } from "./listIcon"
 
 const OPTS_DONE_TIME = { hour: "2-digit", minute: "2-digit" }
 
-/**
- * Adımlar sorguyla gelmediyse satır kendisi sorar: yalnız ekrana girince ve aynı
- * anda en çok iki tane (posta kutusunun eşzamanlılık sınırı). Anahtar
- * `kimlik@değişiklik`: görev değişmedikçe ikinci kez sorulmaz.
- */
 const stepAsk = { running: 0, waiting: [], asked: new Set() }
 function pumpSteps() {
   while (stepAsk.running < 2 && stepAsk.waiting.length) {
@@ -47,10 +42,8 @@ function askSteps(board, task) {
   pumpSteps()
 }
 
-/** Açık tutulan adım listeleri — satır gruplar arasında yeniden doğsa da açık kalsın (oturum). */
 const openSteps = new Set()
 
-/** Satır sonundaki ⋯ ve yıldız: masaüstünde satırın üstüne gelince, dokunmatikte hep görünür. */
 const TRAIL =
   "grid size-8 shrink-0 place-items-center rounded-full outline-none transition focus-visible:ring-2 focus-visible:ring-brand/30 pointer-coarse:-m-1.5 pointer-coarse:size-11"
 const HOVER_ONLY =
@@ -84,7 +77,6 @@ export function TaskRow({
   const rowRef = useRef(null)
   const stepsId = `steps-${task.id}`
 
-  // Yedek yol: adımları bilinmeyen AÇIK görev ekrana girince sorulur.
   const unknown = task.steps === undefined && !task.done && !task.pending
   useEffect(() => {
     if (!unknown || !board) return undefined
@@ -101,8 +93,6 @@ export function TaskRow({
     )
     io.observe(el)
     return () => io.disconnect()
-    // `board`/`task` nesneleri her çizimde yeni; kimlik ve değişiklik anı yeter.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [unknown, task.id, task.modifiedAt])
 
   const flipSteps = () => {
@@ -118,14 +108,13 @@ export function TaskRow({
       data-task-row=""
       className={cn(
         "group/row relative flex items-start gap-3 rounded-2xl px-3 py-2.5 transition-colors hover:bg-foreground/[0.03]",
-        // Seçili satırı çerçeve söyler: daha koyu zemin küçük gri yazıyı AA'nın altına indiriyor.
         selected && "bg-brand/[0.02] ring-1 ring-inset ring-brand/35 hover:bg-brand/[0.02]",
         task.pending && "opacity-60",
         fresh && "animate-[todo-fresh_1.6s_ease-out]",
       )}
     >
-      {/* Soldaki yuvarlak görevi SEÇER (ürün sahibinin kararı; "Seç" düğmesi yok): ilk seçim
-          kipi açar, son seçim kaldırılınca kip kapanır. Tamamlama ⋯ menüsünde ve seçim çubuğunda. */}
+      {
+}
       <span className="pt-0.5">
         <SelectCheck
           checked={selected}
@@ -136,7 +125,6 @@ export function TaskRow({
       <div className="min-w-0 flex-1">
         <button
           type="button"
-          // Seçim kipinde satıra basmak seçer; düğme odak sırasından çıkar (kutu yeterli).
           onClick={(e) => (selecting ? onSelect(task, e) : onOpen(task))}
           disabled={task.pending}
           tabIndex={selecting ? -1 : undefined}
@@ -179,7 +167,7 @@ export function TaskRow({
               <MetaChip icon={Attachment01Icon} label={t("todo.meta.attachment")} />
             )}
           </span>
-          {/* Not satırda: metnin kendisi, iki satıra kadar; tamamı ayrıntı panelinde. */}
+          { }
           {task.note && (
             <span className="mt-1.5 flex items-start gap-1.5 text-[0.8125rem] leading-snug text-muted-foreground">
               <HugeiconsIcon
@@ -195,7 +183,7 @@ export function TaskRow({
             </span>
           )}
         </button>
-        {/* Adımlar: düğme açma düğmesinin kardeşi (iç içe düğme yok); adım buradan da işaretlenir. */}
+        { }
         {steps && steps.length > 0 && (
           <div className="mt-1.5">
             <button

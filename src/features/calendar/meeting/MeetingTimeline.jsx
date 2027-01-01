@@ -19,12 +19,6 @@ const MAX_PEOPLE = 5
 const lower = (s) => String(s ?? "").toLowerCase()
 const snap = (m) => Math.round(m / STEP) * STEP
 
-/**
- * Toplantı penceresinin yan çizelgesi: seçilen günde senin toplantıların (adlarıyla), katılımcıların
- * meşgul saatleri (kişi başına ince sütun), herkesin boş olduğu aralıklar (yeşil) ve seçilen saat
- * (kutu). Saate basınca ya da kutuyu sürükleyince başlangıç oraya gelir (süre aynı, 15 dk adım);
- * kutu odaktayken ↑ ↓ 15 dk kaydırır. Formdaki tarih ve saat değişince çizelge kendiliğinden kayar.
- */
 export function MeetingTimeline({ form, avail }) {
   const { t, locale } = useLocale()
   const { v, setFrom, minutes } = form
@@ -83,7 +77,6 @@ export function MeetingTimeline({ form, avail }) {
     })
   const clash = conflict || ownClash
 
-  // Sürükleme: başlangıç yalnız 15 dk adım değişince forma yazılır (her harekette çizim yok).
   const drag = useRef(null)
   const area = useRef(null)
   const minuteAt = (clientY) => {
@@ -116,7 +109,6 @@ export function MeetingTimeline({ form, avail }) {
       moveTo(fromMin + (e.key === "ArrowUp" ? -STEP : STEP))
     }
   }
-  // Sütunlar: saat · sen · katılımcılar (0 kişide `repeat(0, …)` geçersiz olurdu: dizilim JS'te).
   const columns = `3rem minmax(0, 1fr)${others.length ? ` repeat(${others.length}, 2rem)` : ""}`
   const hours = []
   for (let m = first; m < last; m += 60) hours.push(m)

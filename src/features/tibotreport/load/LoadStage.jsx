@@ -18,10 +18,6 @@ const TIP_MS = 3600
 const DONE_SHOWN = 4
 const DAY_MS = 86_400_000
 
-/**
- * Veri yokken ve gelirken tek sahne: önce tek düğme, basınca büyük yüzde ve yazıcıdan çıkan ay biletleri.
- * Biten ayın gerçek talep sayısı çipte yazar. Rapor hazır olunca `onEnd`.
- */
 export function LoadStage({ jobs, done, problem, onStart, onEnd }) {
   const { t, locale } = useLocale()
   const words = useMemo(() => wordsFor(locale, t), [locale, t])
@@ -35,7 +31,6 @@ export function LoadStage({ jobs, done, problem, onStart, onEnd }) {
     words.monthName(BASE, monthOf(BASE, Math.round((Date.parse(key) - Date.parse(BASE)) / DAY_MS)))
   const nameOf = (job) => {
     const name = monthName(job)
-    // Arapçada kısa ay adı rakam: "4/2026".
     return `${name}${/^\d/.test(name) ? "/" : " "}${job.key.slice(0, 4)}`
   }
   useLayoutEffect(() => {
@@ -55,7 +50,7 @@ export function LoadStage({ jobs, done, problem, onStart, onEnd }) {
     if (!jobs) return
     const timer = setInterval(() => setTip((n) => n + 1), TIP_MS)
     return () => clearInterval(timer)
-  }, [jobs === null]) // eslint-disable-line react-hooks/exhaustive-deps -- yalnız başlayınca kurulur
+  }, [jobs === null])
 
   const busy = list.filter((j) => j.state === "busy")
   const ready = list.filter((j) => j.state === "done")

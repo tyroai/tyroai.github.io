@@ -8,13 +8,11 @@ import { StatusBadge } from "../../field/StatusBadge"
 import { PILL } from "./headUi"
 import "../../field/fieldTile.css"
 
-// Başlıktaki hap: alan karosunun küçüğü (aynı çerçeve, üstünde, odak ve açık hâlleri).
 export const PILL_BOX =
   "req-tile relative inline-flex h-9 min-w-0 max-w-full items-center gap-2 rounded-full ps-1 pe-3 text-start outline-none [-webkit-tap-highlight-color:transparent] pointer-coarse:h-11"
 export const PILL_VALUE =
   "min-w-0 truncate text-[0.8125rem] font-semibold leading-5 tracking-[-0.005em] text-foreground"
 
-/** Hapın ikon kutusu: yuvarlak, marka tonu; köşede küçük ✓ (değer hep dolu). */
 export function PillIcon({ icon, swap }) {
   return (
     <span className="relative shrink-0">
@@ -24,10 +22,6 @@ export function PillIcon({ icon, swap }) {
   )
 }
 
-/**
- * Alanın adı fareyle üstüne gelince balonda ("Kimin adına"); odakta açılmaz — liste kapanıp odak
- * hapa dönünce balon belirmesin. Ekran okuyucu adı hapın erişilebilir adından alır.
- */
 export function NameTip({ name, children }) {
   const [open, setOpen] = useState(false)
   const hover = useRef(false)
@@ -50,11 +44,6 @@ export function NameTip({ name, children }) {
   )
 }
 
-/**
- * Seçici hap (kimin adına · şirket): ikon, değer (yanında soluk ek: şirketin unvanı), ok. Başka
- * bileşenin tetiği (`HeadPicker` → Radix `asChild`): `ref` ve kalan özellikler düğmeye geçer.
- * Erişilebilir ad etiket + değer (`${id}-label` görünmez, `${id}-value`). `pill`: "Başkası adına".
- */
 export function MetaPill({
   id,
   icon,

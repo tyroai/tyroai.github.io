@@ -5,32 +5,10 @@ import { isMsalConfigured } from "@/lib/msal"
 import { shareId } from "@/features/feed/lib/shareId"
 import { onSessionClear } from "@/lib/sessionCache"
 
-/**
- * Politika klasörünün Graph ADRESİ (`driveId` + `itemId`) — sonra sıradan
- * bir klasör gibi geziliyor (`useFilesListing`).
- *
- * Basamaklar (gerekçe `features/feed/lib/corporateFiles.js`):
- *   1. `/sites/{host}:{sitePath}`            — site kimliği   (Sites.Read.All)
- *   2. `/sites/{id}/drives`                   — adı eşleşen kitaplık (varsayılan
- *      "Shared Documents" olmayabilir; listeden seçiliyor)
- *   3. `/drives/{d}/root:/{yol}`              — klasörün kendisi (Files, o
- *      reddederse Sites — İKİ AYRI sessiz deneme, tek listede değil)
- *   4. YEDEK: `/shares/{u!…}/driveItem`       — klasörün KODLANMIŞ adresiyle
- *      (`encodeURI(target.folderUrl)`); belgeye göre bu uç en az
- *      `Files.ReadWrite` istiyor, yani bizim okuma kapsamlarımızla belki hiç
- *      çalışmıyor — o yüzden en sonda. Kiracıda ÖLÇÜLMEDİ (P9).
- * Hepsi düşerse durum `denied`/`error` ve çağıran klasörün SharePoint
- * bağlantısını gösteriyor: "çalışmazsa eski hâline döner" sınıfı.
- *
- * ⚠️ Site ve kitaplık kimlikleri oturum boyunca bellekte (dört şirket aynı
- * siteyi paylaşıyor — bir kez çözülür), çıkışta düşer.
- */
 
-const sites = new Map() // account::host:path → { siteId, drives }
-const folders = new Map() // account::policyId → { driveId, itemId, webUrl }
-/** account::policyId::nonce → yoldaki çözüm (StrictMode'un çift efekti ikinci turu açmasın). */
+const sites = new Map()
+const folders = new Map()
 const inflight = new Map()
-/** Çıkışta artar: çıkıştan önce yola çıkmış bir çözüm önbelleğe YAZAMASIN. */
 let epoch = 0
 
 export function clearPolicyFolderCache() {
@@ -41,7 +19,6 @@ export function clearPolicyFolderCache() {
 }
 onSessionClear(clearPolicyFolderCache)
 
-/** Teşhis/sınama: bellekte kaç kayıt var (çıkıştan sonra 0 olmalı — U16). */
 export function policyFolderCacheSize() {
   return sites.size + folders.size + inflight.size
 }
@@ -122,12 +99,6 @@ async function resolvePolicy(instance, account, policy) {
       } else firstFailure = { status: STATUS.error, httpStatus: 404, detail: "Graph · HTTP 404" }
     } else firstFailure = site
   }
-  // Yedek: paylaşım ucu — KLASÖRÜN KENDİ adresiyle (`encodeURI(target.folderUrl)`),
-  // görünüm sayfasıyla (`…/Forms/AllItems.aspx?id=…`) DEĞİL (§12.7): paylaşım
-  // kimliği bir sürücü öğesinin adresinden kuruluyor; görünüm adresi bir öğe
-  // değil, bir liste SAYFASI ve o kimlik hiçbir şeye çözülmezdi. Adres
-  // çözülmüş hâlde saklanıyor ("Shared Documents"), paylaşım kimliği ise
-  // tarayıcının göndereceği KODLANMIŞ adresi bekliyor.
   const shareUrl = t?.folderUrl ? encodeURI(t.folderUrl) : policy.fallbackUrl
   const share = await getItem(
     instance,
@@ -153,7 +124,6 @@ async function resolvePolicy(instance, account, policy) {
   }
 }
 
-/** @param {object|null} policy `POLICY_ITEMS`tan biri; `null` → istek yok */
 export function usePolicyFolder(policy, nonce = 0) {
   const { instance, accounts } = useMsal()
   const account = accounts[0] ?? null
@@ -165,7 +135,6 @@ export function usePolicyFolder(policy, nonce = 0) {
     if (!signedIn || !key) return
     const hit = folders.get(key)
     if (hit && !nonce) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect
       setState({ key, value: hit })
       return
     }
@@ -190,8 +159,6 @@ export function usePolicyFolder(policy, nonce = 0) {
     return () => {
       alive = false
     }
-    // `policy` sabit listeden; kimliği `key`te.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [signedIn, key, nonce, instance, account])
 
   if (!signedIn) return { status: STATUS.unauthenticated }

@@ -9,10 +9,6 @@ import { activeCount, facetsOf, NO_FILTER } from "../lib/filters"
 import { periodOfDays } from "../lib/period"
 import { FilterBody } from "./FilterBody"
 
-/**
- * Filtre: sağdan panel, telefonda çekmece. Seçimler taslakta; sayılar seçtikçe değişir ve alttaki
- * düğme kaç talep kalacağını söyler. Aynı başlıkta "ya da", başlıklar arasında "ve".
- */
 export function FilterPanel({ open, onClose, filters, onApply, range }) {
   const { t, doc, words } = useReport()
   const phone = useIsMobile()

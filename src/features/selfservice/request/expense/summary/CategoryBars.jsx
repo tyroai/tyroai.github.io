@@ -3,13 +3,6 @@ import { cn } from "@/lib/utils"
 import { countText, money } from "../../../kinds"
 import { NOTE, REST_TONE, TONES, title } from "./summaryUi"
 
-/**
- * Kategori dağılımı: en büyük dört kategori ve tutarları ("Ulaşım (Yurtiçi) · ₺450,00"), kalanların
- * sayısı. Tek para biriminde üstte payları gösteren ince çubuk (renkli noktalar onun anahtarı);
- * birden çok para biriminde çubuk yok — tutarlar çevrilmeden karşılaştırılamaz. Henüz kategori
- * yokken ne zaman dolacağını söyler. `cats`: `expenseInsights().categories`; `side`: yan panelin
- * başlık boyu.
- */
 export function CategoryBars({ cats, side, className }) {
   const { t, locale } = useLocale()
   const { top, rest, restShare } = cats

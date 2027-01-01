@@ -17,18 +17,11 @@ import { useErrorLabels } from "./useErrorLabels"
 import { areasOf, filterRows, summaryOf } from "./errorsModel"
 import { useClientErrorLog } from "./useClientErrorLog"
 
-// Kısmi seçim: onay işareti yerine çizgi (Kullanıcılar listesindeki gibi).
 const MIXED =
   "pointer-coarse:after:-inset-x-3.5 pointer-coarse:after:-inset-y-3.5 data-[state=indeterminate]:border-primary data-[state=indeterminate]:bg-primary data-[state=indeterminate]:text-primary-foreground data-[state=indeterminate]:[&_svg]:hidden data-[state=indeterminate]:before:h-0.5 data-[state=indeterminate]:before:w-2 data-[state=indeterminate]:before:rounded-full data-[state=indeterminate]:before:bg-current data-[state=indeterminate]:before:content-['']"
 const LIST =
   "divide-y divide-border/60 overflow-hidden rounded-2xl bg-muted/40 dark:bg-white/[0.04]"
 
-/**
- * Güvenlik › Hata kaydı — kullanıcıların gördüğü hatalar (`lib/clientErrors` yazar, görevli
- * saklar). Son 24 saat ön seçili, istenirse tümü; bölüm ve arama filtresi; aynı hata gruplu
- * (kaç kişide, kaç kez; çok kişiye dokunan üstte) ya da tek tek; seçip toplu silme (otomatik
- * silme yok, yönetici siler). Belge: `docs/features/hata-kaydi.md`.
- */
 export function ErrorsPanel({ onShowPerson }) {
   const { t, locale } = useLocale()
   const label = useErrorLabels()
@@ -127,7 +120,7 @@ export function ErrorsPanel({ onShowPerson }) {
             { value: "list", label: t("security.errors.view.list") },
           ]}
         />
-        {/* Arama + Yenile birlikte: dar ekranda Yenile tek başına bir satıra düşmesin. */}
+        { }
         <div className="flex min-w-60 flex-1 items-center gap-2">
           <SearchBox
             value={query}
@@ -140,7 +133,6 @@ export function ErrorsPanel({ onShowPerson }) {
       </div>
 
       {areas.length > 1 ? (
-        // Kapsayıcı: denetim içeriği kadar geniş kalsın, sığmazsa kendi içinde kaysın.
         <div className="flex min-w-0">
           <SegmentedControl
             label={t("security.errors.areaFilter")}

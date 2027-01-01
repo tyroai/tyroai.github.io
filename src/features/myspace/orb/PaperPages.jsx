@@ -1,17 +1,11 @@
 import { motion, useReducedMotion } from "motion/react"
 import "./paperClip.css"
 
-// Arkadaki sayfalar: her biri bir tık dar, alttan biraz görünür ve soluk (ataşın tuttuğu deste).
 const PAGES = [
   { y: 7, scale: 0.955, opacity: 0.9, delay: 0.06 },
   { y: 13, scale: 0.91, opacity: 0.65, delay: 0.1 },
 ]
 
-/**
- * Yardım kartındaki beyaz kağıdın arkasındaki sayfalar (ürün sahibi: "arkada başka sayfa olduğunu
- * hissettir"): kart birden çok öneriyi sırayla gösteriyor — deste bunu söyler. Kağıdın kardeşi,
- * ondan önce çizilir (arkada kalır); kapsayıcısı kağıtla aynı boyda ve `position: relative`.
- */
 export function PaperPages({ delay = null, exit = null }) {
   const reduce = useReducedMotion()
   return PAGES.map((g, i) => (

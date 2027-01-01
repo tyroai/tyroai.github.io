@@ -1,35 +1,25 @@
 import { at, longest, PIECE_MIN, type Window } from "./shape"
 import type { InsightFacts } from "./facts"
 
-/**
- * Günün okumasının hikâyeleri: her biri bir NEDEN (yük, bölünme, kıyas, iş, izin…) ve bir
- * puan. Tutan adaylar puana göre sıralanır, en yüksek kazanır (eşitlikte listedeki sıra) —
- * "ilk tutan kural" yerine en çok açıklayan neden. Puanlar sabit ve testli (deterministik).
- */
 
 export interface Story {
   id: string
   score: number
-  /** İkinci cümle (öneri), sözlükte `insight.then.<tail>`. */
   tail?: string
   params?: Partial<StoryParams>
-  /** Kartın dibindeki eylem: odak bloğu, gün planı (TYRO) ya da izin formu. */
   action?: "focus" | "plan" | "leave"
 }
 
 export interface StoryParams {
   n: number
-  /** Ortalamanın kaç katı (bir ondalık). */
   x: number
   minutes: number
   free: number
   start: Date
   end: Date
   time: Date
-  /** Kıyas günü (haftanın en yoğunu) ve yükü. */
   other: Date
   otherMinutes: number
-  /** Bugünün açık işleri (yük cümlesinin işler kuyruğu). */
   tasks: number
 }
 
@@ -40,24 +30,16 @@ export interface StoryCtx {
   f: InsightFacts
 }
 
-/** Yük eşikleri (dk): yoğun gün ve kıyas için "ağır" gün. */
 export const HEAVY_MIN = 180
 export const PEAK_OTHER_MIN = 240
-/** Bir iş için kabaca gereken süre (dk): boş zaman işlere yetiyor mu. */
 export const TASK_MIN = 45
-/** Ortalamanın bu katı ve üstü "aşırı yük". */
 export const OVERLOAD_RATIO = 1.5
 
 const round1 = (x: number) => Math.round(x * 10) / 10
 
-/** Bugünün işleri boş zamana sığmıyor mu (işi başına ~45 dk). */
 const tasksSqueezed = ({ f, today }: StoryCtx) =>
   today && !!f.tasks && f.tasks.open >= 2 && f.free < f.tasks.open * TASK_MIN
 
-/**
- * Yük hikâyesinin ikinci cümlesi: işler sığmıyorsa onları kaydırmak (sonuç işlere dokunuyor),
- * yoksa tek / en uzun pencere ya da hiç pencere yok.
- */
 function windowTail(ctx: StoryCtx): Pick<Story, "tail" | "params" | "action"> {
   const { f } = ctx
   if (tasksSqueezed(ctx))
@@ -96,7 +78,6 @@ function fragmented({ f }: StoryCtx): Story | null {
   }
 }
 
-/** Sakin gün, ağır bir gün yaklaşırken: zor işi öne çekmenin nedeni. */
 function contrast({ f, day }: StoryCtx): Story | null {
   const peak = f.week.busiest
   if (!peak || peak.date <= day || peak.minutes < PEAK_OTHER_MIN) return null
@@ -110,7 +91,6 @@ function contrast({ f, day }: StoryCtx): Story | null {
   }
 }
 
-/** Bugünün işleri, boş zamana sığmıyor ya da takvim boşken bekliyor. */
 function taskStories(ctx: StoryCtx): Story[] {
   const { f, today } = ctx
   if (!today || !f.tasks) return []
@@ -151,7 +131,6 @@ function packed({ f, today, now, day }: StoryCtx): Story | null {
   return { id: "packed", score: 66, params: { n: today ? f.upcoming : f.meetings } }
 }
 
-/** Sabah dolu (13:00'e dek ≥ 90 dk ya da ≥ 2 toplantı), öğleden sonra ≥ 2,5 saat boşluk. */
 function heavyMorning({ f, today, now, day }: StoryCtx): Story | null {
   if (today && now >= at(day, 12)) return null
   const noon = at(day, 13).getTime()
@@ -175,7 +154,6 @@ function heavyMorning({ f, today, now, day }: StoryCtx): Story | null {
   }
 }
 
-/** Takvimin şekli: sakin sabah, geç başlangıç, bitmiş gün, boş gün, en uzun boşluk… */
 function calmStories({ f, today, now, day }: StoryCtx, rangeCovers: boolean): Story[] {
   const out: Story[] = []
   const first = f.firstUpcoming
@@ -208,7 +186,6 @@ function calmStories({ f, today, now, day }: StoryCtx, rangeCovers: boolean): St
   return out
 }
 
-/** Bütün adaylar; `pick` en yükseğini seçer. */
 export function candidates(ctx: StoryCtx, rangeCovers: boolean): Story[] {
   const list = [
     overload(ctx),
@@ -223,7 +200,6 @@ export function candidates(ctx: StoryCtx, rangeCovers: boolean): Story[] {
   return list.filter((s): s is Story => !!s)
 }
 
-/** En yüksek puan; eşitlikte listedeki ilk (kararlı sıralama). */
 export function pick(list: Story[]): Story | null {
   return list.reduce<Story | null>((a, b) => (!a || b.score > a.score ? b : a), null)
 }

@@ -5,11 +5,6 @@ import { useLocale } from "@/hooks/useLocale"
 import { cn } from "@/lib/utils"
 import { ActionButton } from "./ActionButton"
 
-/**
- * Kaydet — yer imi. Basınca gönderi To Do'ya "sonra oku" görevi olur (`useFeedSave`), yer imi
- * dolar; dolu yer imine basmak kaydı kaldırır. İstek yolda iken `aria-busy`, ikinci basış
- * yok sayılır (`disabled` değil: odak düşmesin).
- */
 export function SaveButton({ post, showLabel, className }) {
   const { t } = useLocale()
   const { saved, busy, toggle } = useFeedSave(post)

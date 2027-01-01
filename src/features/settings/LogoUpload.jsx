@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button"
 import { useLocale } from "@/hooks/useLocale"
 import { notify } from "@/lib/notify"
 
-const MAX_BYTES = 256 * 1024 // 256 KB — keeps localStorage usage in check
+const MAX_BYTES = 256 * 1024
 
 function fileToDataUrl(file) {
   return new Promise((resolve, reject) => {

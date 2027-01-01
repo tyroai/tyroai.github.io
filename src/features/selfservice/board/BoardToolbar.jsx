@@ -9,14 +9,6 @@ import { useMonthOptions } from "../filters/useMonthOptions"
 import { ExpandingSearch } from "./ExpandingSearch"
 import "./boardToolbar.css"
 
-/**
- * Listenin araç çubuğu: SOLDA durum çipleri (listenin kapsamı — göz önce onu okur), SAĞDA araçlar:
- * tür/kategori ve ay seçici, Temizle ve arama (yalnız büyüteç; basınca ya da "/" ile açılır —
- * `ExpandingSearch`). Süzgeçler adreste (`f`, `m`,
- * `status`); arama yerel. Geniş kapta (≥ 64rem) tek satır, arama sağda sabit genişlikte
- * (`boardToolbar.css`); daha dar kapta üstte tam en çipler, altta araçlar ve kalan eni dolduran
- * arama. Arapçada düzen aynalanır (flex + mantıksal yön).
- */
 export function BoardToolbar({ tab, query, onQuery, view, onFacet, onMonth, onStatus, onClear }) {
   const { t } = useLocale()
   const months = useMonthOptions(view.monthOptions)

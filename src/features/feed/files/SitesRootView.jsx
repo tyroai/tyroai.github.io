@@ -9,7 +9,6 @@ import { StatusFor } from "./FilesStatus"
 import { PlaceTile, TeamTile, TileGroup } from "./FilesViews"
 import { SITES } from "./filesShared"
 
-/** SharePoint kökü: kök site + takip ettiklerin + ekiplerin (`BrowseView`in bir hâli). */
 export function SitesRootView({
   header,
   sitesList,
@@ -28,7 +27,6 @@ export function SitesRootView({
   const followed = (sitesList.items ?? []).filter((s) => s.group === "followed")
   const teams = (sitesList.items ?? []).filter((s) => s.group === "teams")
   const partial = sitesList.partial ?? []
-  // Eksik kalan parçanın nedeni (cümle + kod) bildirimin sonuna eklenir.
   const why = (key, part) => withCause(t(key), causeText(t, sitesList.parts?.[part]?.detail))
   const host = (s) => s.subtitle?.replace(/^https?:\/\//, "") ?? ""
   return (
@@ -107,11 +105,6 @@ export function SitesRootView({
   )
 }
 
-/**
- * Ekiplerin — üyesi olduğun Microsoft 365 grupları (§12.8). İlk 12, fazlası
- * "Tümünü göster (n)" arkasında; 12'den fazlaysa süzme kutusu (yüzlerce ekibi
- * olan biri listeyi kaydırarak taramasın). Kutucuk tıklanınca kitaplık çözülür.
- */
 function TeamsGroup({ teams, pendingFolder, onOpenGroup, t, locale }) {
   const [all, setAll] = useState(false)
   const [filter, setFilter] = useState("")
@@ -122,7 +115,7 @@ function TeamsGroup({ teams, pendingFolder, onOpenGroup, t, locale }) {
   const shown = all || needle ? pool : pool.slice(0, visibleMax)
   return (
     <section className="min-w-0">
-      {/* Başlık kutucuk gruplarınınkiyle AYNI hizada (`TileGroup`). */}
+      { }
       <h3
         lang={locale}
         className="flex items-center gap-2 px-3 pb-2 text-[0.6875rem] font-semibold uppercase tracking-[0.1em] text-muted-foreground"

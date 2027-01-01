@@ -7,12 +7,6 @@ import { LikeButton } from "./LikeButton"
 import { SaveButton } from "./SaveButton"
 import { ShareMenu } from "./ShareMenu"
 
-/**
- * Gönderinin eylem satırı — Instagram düzeni: solda yazısız küme (Beğen · TYRO ile özetle ·
- * Paylaş; TYRO balonu Instagram'daki yorum balonunun yerinde), sağda Kaydet. Adlar ipucunda ve
- * `aria-label`da. Etiketli ve satıra yayılmış ilk sürüm gönderiden kopuk, dağınık duruyordu.
- * Kart ve okuma bölmesi aynı satırı çizer; durum ortak depodan gelir.
- */
 export function PostActions({ post, onAsk, className }) {
   const { t } = useLocale()
   const subject = post.subject || t("feed.noSubject")

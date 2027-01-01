@@ -2,11 +2,6 @@ import { HugeiconsIcon } from "@hugeicons/react"
 import Alert02Icon from "@hugeicons/core-free-icons/Alert02Icon"
 import { useLocale } from "@/hooks/useLocale"
 
-/**
- * Masraf formunun başındaki uyarı: sahibin ERP istihdamında departman / maliyet merkezi yok, masraf
- * kaydedilemez; İK'dan ne isteneceği (`useOwnerDimension`). Form açılınca görünür, kişi alanları
- * doldurmadan bilir. `blocked`: `{ company, other }` ya da `null`.
- */
 export function DimensionNote({ blocked }) {
   const { t } = useLocale()
   if (!blocked) return null

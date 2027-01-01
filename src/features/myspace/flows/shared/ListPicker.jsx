@@ -5,10 +5,6 @@ import Tick02Icon from "@hugeicons/core-free-icons/Tick02Icon"
 import { useLocale } from "@/hooks/useLocale"
 import { fold } from "@/lib/fold"
 
-/**
- * Aramalı satır listesi (yansıtma şirketi: kod · unvan). Enter ilk eşleşeni seçer.
- * `options`: `{ value, title, note? }`.
- */
 export function ListPicker({ options, value, onPick, searchLabel }) {
   const { t } = useLocale()
   const [q, setQ] = useState("")

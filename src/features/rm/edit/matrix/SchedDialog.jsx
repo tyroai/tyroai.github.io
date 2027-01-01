@@ -18,10 +18,6 @@ import { BTN } from "../ui"
 import { FIELD, HoursField, Labeled, LoadLine, ProjectSelect } from "./fields"
 import { useSched } from "./useSched"
 
-/**
- * Tek kişinin bir projedeki zamanlaması ya da projeye atanması (şartname v5.8 schedDlg):
- * aralık, çalışma günleri, günlük saat; kapasite ön izlenir, aşımda üç yol. Saat 0 aralığı boşaltır.
- */
 export default function SchedDialog({ pid = null, rid, onClose }) {
   const { rt, locale } = useRmText()
   const { data, today, people } = useRm()

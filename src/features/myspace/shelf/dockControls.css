@@ -1,7 +1,3 @@
-/* Yüzen sohbet çubuğunun düğmeleri: gönder, mikrofon ve dikte dalgası (`DockAsk`; kabuk
-   `homeCommand.css`). */
-/* Gönder: yazı gelince paletin düz dolgusu (geçiş yok); boşken paletin soluk tonu. Mikrofon
-   zeminsiz daire. Görünen daire 36 px, dokunmatikte hedef 44 px (`padding` + `background-clip`). */
 .hcd-send,
 .hcd-mic {
   position: relative;
@@ -43,11 +39,9 @@
     0 0 0 2px var(--background),
     0 0 0 4px color-mix(in oklab, var(--ring) 60%, transparent);
 }
-/* Çevir düğmesi (yazı varken; `TranslateButton`, 36 px) kümenin ilk üyesi: aynı eksen, 4 px ara. */
 .hcd-field:not([data-template]) > button:not(.hcd-send, .hcd-mic) {
   margin: 0 -0.5rem 0.625rem 0;
 }
-/* Mikrofon göndere yakın durur (4 px): ikisi tek küme. */
 .hcd-mic {
   color: var(--hcd-ink-2);
 }
@@ -64,8 +58,6 @@
     color: var(--foreground);
   }
 }
-/* Dinlerken: paletin orta tonunda dolu daire, içinde durdur karesi; çevresinde genişleyip sönen
-   halka (yalnız dikte sürerken; transform + opacity). */
 .hcd-mic[data-on] {
   background-color: var(--brand-via);
   color: #fff;
@@ -95,7 +87,6 @@
     transform: scale(1.5);
   }
 }
-/* Dinlerken yer tutucunun başında paletin dalgası: yedi çubuk, yalnız dikte sürerken. */
 .hcd-wave {
   display: flex;
   flex: none;

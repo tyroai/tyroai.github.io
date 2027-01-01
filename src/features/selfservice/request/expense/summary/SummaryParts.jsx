@@ -5,13 +5,6 @@ import { openHeadReceipts } from "../receipts/headReceipts"
 import { MissingList } from "./MissingList"
 import { ReceiptNotes } from "./ReceiptNotes"
 
-/**
- * Özetin bölümleri: eksikler · uyarılar ve fişler · kategoriler · yönetici (başkası adına yok:
- * kişinin kendi yöneticisi o masrafın onayıyla ilgisiz; yönetici bilinmiyorsa satır da boş hücre de
- * yok). `summary`: `useExpenseSummary`; `cls(i)`:
- * i. bölümün hücre sınıfı (yerleşime göre); `onJump`: bir alana ya da fiş seçicisine götürmeden
- * önce çağrılır (telefonun ayrıntı kartı kapansın).
- */
 export function SummaryParts({ side, summary, idBase, onBehalf, cls, onJump }) {
   const manager = useManager()
   const { info, tried, errors, errorRows } = summary

@@ -10,20 +10,6 @@ import { cn } from "@/lib/utils"
 import { MailRow, PinnedCard } from "./ForYouItems"
 import { LANE_ICON } from "./look"
 
-/**
- * SANA ÖZEL'İN LİSTESİ — Outlook'un sırasıyla üç şerit (satır biçimleri `ForYouItems`te):
- *
- *   SABİTLENMİŞ   RAF: kartlar (iki sütun) — başvuru malzemesi
- *   BAYRAKLI      sakin satırlar — yapılacak iş
- *   YÜKSEK ÖNEM   sakin satırlar (son 30 gün)
- *
- * ⚠️ Bir posta İLK uyduğu şeritte durur (`buildLanes`); başlıktaki "+n
- * yukarıda" bu şeridin işaretini taşıyıp üstte duranları sayıyor — kutucuğun
- * sayısıyla şeridin sayısı arasındaki fark böylece açıklanıyor.
- * ⚠️ Satıra basmak Akışım'ın penceresini açar (`?post=`) — ikinci okuyucu yok.
- * ⚠️ Kalabalık şerit katlanır (raf 4, satırlar 6) — ama süzgeç ya da arama
- * açıkken hepsi görünür: aranan şeyi katlamanın arkasına saklamak olmaz.
- */
 function Toggle({ id, expanded, hidden, onToggle }) {
   const { t } = useLocale()
   return (
@@ -139,14 +125,12 @@ export function ForYouList({
       kinds.map((k) => t(`feed.important.kind.${k}`)),
     )
   const markLane = LANES.find((l) => l.id === mark)
-  // Yalnız gerçek durumlar: süzgeç çipi ve okunamayan kaynak. "Bir kısmı yüklendi" notu kalktı.
   const notices = Boolean(mark) || missing.length > 0 || Boolean(state.pinnedPartial)
 
   return (
     <>
-      {/* Görünen başlık sayfanın tepesinde (sekmelerin üstünde, `FeedPage`); burada yalnız odak
-          hedefi olarak gizli başlık. Sayı, açıklama, "TYRO ile önceliklendir" ve "Outlook'ta aç"
-          kaldırıldı (ürün sahibi: sayfa sade). */}
+      {
+}
       <h2 id="foryou-list-title" ref={titleRef} tabIndex={-1} className="sr-only">
         {t("feed.important.list.title")}
       </h2>

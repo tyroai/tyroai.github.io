@@ -17,21 +17,6 @@ import { TaskHero } from "./detail/TaskHero"
 import { TimingRows } from "./detail/TimingRows"
 import "./detail/todoDetail.css"
 
-/**
- * Görev ayrıntısı — To Do'nun sağ paneli, kayıt penceresi kalıbında (`components/record-window`,
- * `docs/design-system.md`): şerit (kapat · liste · yıldız · ⋯ Sil), başlık (tamamla kutusu · ad ·
- * etiketler), tek sayının kartı (kalan gün, gecikme ya da bitiş), zamanlama satırları, adımlar,
- * not, bağlı içerik. Parçalar `detail/` altında.
- *
- * ⚠️ **ADIMLAR VE BAĞLI İÇERİK PANEL AÇILINCA OKUNUR** (gerekçe `lib/todoBoard.js`: `$expand` bu
- * kiracıda denenmedi). İskelet bu yüzden yalnız o iki bölümde; görevin kendi alanları listede.
- *
- * ⚠️ **BAŞLIK VE NOT ODAK ÇIKINCA KAYDEDİLİR**, her tuşta değil (`AutoText`). Değişmediyse hiç
- * yazılmaz.
- *
- * ⚠️ **SİLME ONAYLI** (`DestructiveDialog`, `/security`nin kutusu): To Do'da geri alma yok. Kutuda
- * neyin GİDECEĞİ (adımlar, not) ve neyin KALACAĞI (işaretli e-postanın kendisi Outlook'ta) ayrı.
- */
 function DetailBody({ board, task, list, onCompleted, onClose }) {
   const { t } = useLocale()
   const [title, setTitle] = useState(task.title)
@@ -124,11 +109,6 @@ function DetailBody({ board, task, list, onCompleted, onClose }) {
   )
 }
 
-/**
- * Escape paneli odak çıkmadan kapatır: başlık ve not yalnız odak çıkınca kaydedildiği için
- * (`AutoText`) yazılan son metin kaybolurdu. Kapanmadan önce alanı bırakmak kaydı tetikler —
- * Kapat düğmesi ve dış tık bunu zaten yapıyor.
- */
 function flushOnEscape() {
   const el = document.activeElement
   if (el instanceof HTMLTextAreaElement || el instanceof HTMLInputElement) el.blur()
@@ -138,7 +118,6 @@ export function TodoDetail({ board, taskId, open, onOpenChange, onCompleted }) {
   const task = board.tasks.find((x) => x.id === taskId) ?? null
   const list = task ? board.lists.find((l) => l.id === task.listId) : null
   const shown = open && Boolean(task)
-  // Telefonda tam ekran: Geri tuşu ve sol kenardan sağa kaydırma kapatır (iOS geri hareketi gibi).
   const phone = useIsMobile()
   const close = () => {
     flushOnEscape()
@@ -148,10 +127,8 @@ export function TodoDetail({ board, taskId, open, onOpenChange, onCompleted }) {
   const { contentRef, overlayRef, edge } = useEdgeSwipe(close)
   return (
     <Sheet open={shown} onOpenChange={onOpenChange}>
-      {/* ⚠️ Genişlik `data-[side=right]:` ÖNEKİYLE: taban sınıf öyle yazılı
-          (`w-3/4`, `sm:max-w-sm`) ve öneksiz `w-full` onu ezmiyordu — panel
-          telefonda ekranın dörtte üçünde, masaüstünde 24rem'de kalıyordu.
-          Kapat düğmesi şeritte (`RecordBar`); kabuğunki kapalı. */}
+      {
+}
       <SheetContent
         ref={contentRef}
         overlayRef={overlayRef}

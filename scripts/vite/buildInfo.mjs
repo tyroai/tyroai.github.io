@@ -1,9 +1,7 @@
 import { execFileSync } from "node:child_process"
 
-// Güncelleme kartının karşılaştırdığı pencere: en yeni bu kadar kayıt.
 const NOTES = 12
 
-/** Derlemenin kimliği: CI'da commit SHA'sı, yerelde HEAD, git yoksa "dev". */
 function buildSha() {
   if (process.env.GITHUB_SHA) return process.env.GITHUB_SHA
   try {
@@ -13,7 +11,6 @@ function buildSha() {
   }
 }
 
-/** Herkese açık, düzeltme olmayan en yeni Yenilikler kayıtları (kartta gösterilebilenler). */
 async function releaseNotes() {
   const { CHANGELOG } = await import(new URL("../../src/data/changelog.js", import.meta.url))
   return CHANGELOG.filter((e) => e.audience !== "admins" && e.kind !== "fix")
@@ -21,12 +18,6 @@ async function releaseNotes() {
     .map(({ id, kind, title, to, route }) => ({ id, kind, title, to, route }))
 }
 
-/**
- * Derleme kimliği. HTML'e `<meta name="tyro-build">` (deploy'un duman testi canlıdaki sürümü
- * bununla tanır), kökte `version.json` (sha, zaman, en yeni kayıtlar — "Yeni sürüm hazır"
- * kartı yeni sürümde ne olduğunu buradan okur) ve pakete `import.meta.env.TYRO_BUILD`
- * (çalışan sürümün bildiği kayıtlar: kart yalnız yenilerini gösterir). SHA sır değil.
- */
 export function buildInfo() {
   const sha = buildSha()
   const builtAt = new Date().toISOString()

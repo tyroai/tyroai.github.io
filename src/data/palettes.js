@@ -1,5 +1,4 @@
 export const palettes = [
-  // Varsayılan (uygulama ve giriş) — listede ilk: `getPalette` bilinmeyen kimlikte ilkine düşer.
   {
     id: "fiesta",
     labelKey: "palette.fiesta",
@@ -9,14 +8,9 @@ export const palettes = [
   {
     id: "midnight",
     labelKey: "palette.midnight",
-    // Kaynak spec bir YÜZEY tarifiydi (arka plan, panel, kenarlık); bu
-    // uygulamada paletler yalnızca MARKA/vurgu token'ı verir, yüzeyler
-    // dark/light temasından gelir. Uyarlama: verilen navy → buz rampası
-    // marka rengi oldu. Kaşe üç rengi: derin gece · orta lacivert · buz.
     swatch: ["#17243C", "#425C87", "#B7C9E3"],
     group: "gradient",
   },
-  // Kaşe koyudan açığa (diğer degradelerle aynı sıra): beyaz yazı `from`/`via` üstünde durur.
   {
     id: "cobalt-sky",
     labelKey: "palette.cobaltSky",
@@ -83,7 +77,6 @@ export const palettes = [
     swatch: ["#210f04", "#690500", "#bb6b00"],
     group: "gradient",
   },
-  // Obsidyen (demo): logodaki obsidyen kürenin renkleri; siyah cam · grafit mor · leylak ışık.
   {
     id: "obsidian",
     labelKey: "palette.obsidian",
@@ -96,7 +89,6 @@ export const palettes = [
     swatch: ["#000000", "#000000", "#000000"],
     group: "solid",
   },
-  // Kurumsal logo rengi (sign · office).
   {
     id: "periwinkle",
     labelKey: "palette.periwinkle",
@@ -111,8 +103,6 @@ export function getPalette(id) {
   return palettes.find((p) => p.id === id) ?? palettes[0]
 }
 
-// Kaldırılan paletler: kayıtlı seçim varsayılana değil en yakın palete geçer (v2 artık asıl
-// Ocean Breeze).
 const RETIRED = {
   amber: "sunset-gradient",
   sky: "ocean-breeze",
@@ -124,7 +114,6 @@ const RETIRED = {
   "ocean-breeze-v2": "ocean-breeze",
 }
 
-/** Kayıtlı palet kimliği: geçerliyse kendisi, kaldırılmışsa yerine geçen, değilse null. */
 export function knownPaletteId(id) {
   const next = RETIRED[id] ?? id
   return palettes.some((p) => p.id === next) ? next : null

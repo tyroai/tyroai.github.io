@@ -9,16 +9,6 @@ import { cn } from "@/lib/utils"
 import "./personCard.css"
 import "./personParts.css"
 
-/**
- * Kişi kartının dört eylemi — Sohbet · E-posta · Ara · Toplantı (Outlook'un kişi kartının satırı).
- * Kişi kartı ve Self Servis'in Ekibim bölmesi paylaşır. Dört eşit karo (Denetim Merkezi'nin
- * kutucukları gibi yumuşak zemin): simge üstte, ad altta; dokunmatikte 56 px.
- *
- * Eylemler BAĞLANTI, uygulama içi işlem değil: Teams'in belgelenmiş derin bağlantıları
- * (`/l/chat`, `/l/call`, `/l/meeting/new`) ve Outlook web'in yazma bağlantısı — yeni kapsam yok,
- * tıklama anında ağ turu yok, açılır pencere engelleyicisine takılmaz. Adres yoksa hiçbiri
- * çizilmez: hedefsiz bir düğme yalan söyler.
- */
 export function PersonActions({ address, upn, className }) {
   const { t } = useLocale()
   if (!address) return null
@@ -59,7 +49,6 @@ function Action({ href, icon, label, title }) {
       href={href}
       target="_blank"
       rel="noopener noreferrer"
-      // Adı görünen etiket (sesle "Toplantı" diyen bulsun); uzun açıklama ipucunda.
       title={title}
       className="pc-act"
     >

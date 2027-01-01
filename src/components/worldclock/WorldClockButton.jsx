@@ -8,18 +8,10 @@ import { useLocale } from "@/hooks/useLocale"
 const loadDialog = () => import("./WorldClockDialog")
 const WorldClockDialog = lazy(loadDialog)
 
-/**
- * Dünya saati — sağ çentikte üçüncü düğme, "Saatler" (`trigger`: çentiğin kendi düğmesi, açma davranışı ona
- * eklenir); çentiğin ekranda olmadığı yerde (tablet, telefon, sohbet rıhtımı açık) header'da
- * ikon. Yerel saat ve tarih bildirim hapında (`SpecialDaysButton`). Pencere ilk basışta yüklenir —
- * üstüne gelince önden istenir, açılış beklemesin. Pencere Radix'in tetiğiyle açılmıyor: kapanınca
- * odağı açan düğmeye biz döndürürüz, yoksa sayfanın başına düşerdi.
- */
 export function WorldClockButton({ trigger = null }) {
   const { t } = useLocale()
   const [open, setOpen] = useState(false)
   const [mounted, setMounted] = useState(false)
-  // Açan düğme (çentikte ya da header'da): pencere kapanınca odak ona döner.
   const [back, setBack] = useState(null)
   const opener = {
     "aria-haspopup": "dialog",
@@ -39,7 +31,6 @@ export function WorldClockButton({ trigger = null }) {
   return (
     <>
       {trigger ? (
-        // Çentik düğmesi seçili görünümünü `data-state`ten alır (popover tetikleri gibi).
         cloneElement(trigger, { ...opener, "data-state": open ? "open" : "closed" })
       ) : (
         <Tooltip>

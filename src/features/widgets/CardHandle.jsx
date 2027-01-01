@@ -21,15 +21,6 @@ import { SizeChoices } from "./SizeChoices"
 
 const ITEM = "gap-2.5 pointer-coarse:min-h-11 [&_svg]:size-4"
 
-/**
- * Kartın tutamağı — iPadOS'un pencere tutamağı (•••) gibi kartın üst kenarının ortasında; farede
- * üstüne gelince ya da odakta belirir, dokunmatikte hep sessizce durur. Menüsü kartın kendisiyle
- * ilgili: Yenile (widget kendi kaynağını kaydettiyse: yalnız onun verisi, bellek atlanarak —
- * `cardRefresh.jsx`) · "Ne işe yarar?" (`info`: widget'ın açıklaması balonda) · kartın ayarı (`toggle`: havada
- * "Selamlama") · Boy (Kadran: Küçük · Orta · Büyük) · Görünüm (düzenleme kipine girmeden) · Header'a taşı · (header'da) Header'dan
- * kaldır. Verilmeyen satır menüde yok; hiç satır yoksa tutamak da yok. Büyüt ve Küçült kaldırıldı (ürün sahibinin
- * kararı, `docs/features/widgetlar.md`). `data-ctl="handle"`: kart yeniden kurulunca odak buraya döner.
- */
 export function CardHandle({
   name,
   info = null,
@@ -44,18 +35,13 @@ export function CardHandle({
   className,
 }) {
   const { t } = useLocale()
-  // Menünün içi ilk açılışta kurulur: panoda her kartın tutamağı var, kapalı menüler çizimi
-  // ağırlaştırıyordu. Kurulduktan sonra kalır (kapanış animasyonu yerinde).
   const [used, setUsed] = useState(false)
   const label = t("widgets.handle", { name })
   const refresh = useCardRefreshMenu()
-  // Gruplar arasında ayraç: yalnız var olanlar (boş grubun ayracı menünün başında kalırdı).
   const groups = [
-    // Yenile en üstte: kartın verisiyle ilgili tek eylem; bekleme sürerken pasif (görevli/akış).
     refresh?.ready && (
       <RefreshMenuItem onSelect={refresh.run} disabled={refresh.cooling()} className={ITEM} />
     ),
-    // Boy (Kadran): `{ value, onSize }`.
     size && <SizeChoices size={size.value} onSize={size.onSize} options={size.options} />,
     looks.length > 1 && <LookChoices looks={looks} look={look} onLook={onLook} />,
     toggle && (
@@ -84,7 +70,6 @@ export function CardHandle({
         )}
       </>
     ),
-    // Ayarlar önce; bilgi satırı en altta, sakin.
     info && <InfoMenuItem text={info} label={t("widgets.info.what")} className={ITEM} />,
   ].filter(Boolean)
   if (!groups.length) return null
@@ -96,13 +81,8 @@ export function CardHandle({
           data-ctl="handle"
           aria-label={label}
           title={label}
-          // Kutu 44×24 (WCAG 2.5.8); görünen hap içinde 40×20.
-          // Kutu kartın içine yalnız 8 px girer: kartın üstündeki yazı alanıyla (Anasayfa'nın "TYRO'ya
-          // sor"u kenardan 9 px içeride) çakışıp dokunuşu çalmasın.
           className={cn(
             "group/handle absolute top-0 left-1/2 z-10 grid h-6 w-11 -translate-x-1/2 -translate-y-4 place-items-center text-foreground/55 outline-none transition-opacity hover:text-foreground focus-visible:opacity-100 data-[state=open]:opacity-100",
-            // Dokunmatikte 44 px: görünmez uzantı yalnız yukarı ve yanlara (kartlar arası boşluk ve
-            // üstteki kartın alt iç boşluğu), aşağı inmez — alttaki yazı alanının dokunuşunu çalmaz.
             "opacity-0 group-hover/stack:opacity-100 pointer-coarse:opacity-70 pointer-coarse:after:absolute pointer-coarse:after:-inset-x-3 pointer-coarse:after:-top-5 pointer-coarse:after:bottom-0",
             className,
           )}

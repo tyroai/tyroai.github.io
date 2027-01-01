@@ -30,43 +30,25 @@ import { MailReaderDialog } from "./mail/MailReaderDialog"
 import { MailRow } from "./mail/MailRow"
 import { OPTS_DAY_LONG, groupByDay, startOfDay } from "./mail/mailFormat"
 
-/**
- * `trigger` verilirse panel o elemandan açılır ve header'daki düğme
- * ÇİZİLMEZ — sağ kenar çentiği bunu kullanıyor. İçerik TEK: iki yüzey aynı
- * paneli açıyor, çatal yok. `side`/`align` konum içindir — çentik sola açar.
- */
 export function MailPopover({ trigger, side, align = "end", open, onOpenChange } = {}) {
   const { t, locale } = useLocale()
   const today = startOfDay(new Date())
-  // Calendar arithmetic, not `today - 86400000`: on a DST transition the
-  // local day is 23 or 25 hours long and the subtraction misses midnight.
   const yesterday = new Date(today)
   yesterday.setDate(today.getDate() - 1)
   const { status, messages, unread, refresh, error, detail } = useMailMessages(12)
-  // Okuma bölmesi kartın hizalanacağı kenar (bkz. MailRow).
   const panelRef = useRef(null)
-  // Geniş okuma penceresinin postası. Durum KÖKTE, satırda değil: pencere
-  // panel kapandıktan sonra da ayakta kalmak zorunda (bkz. MailReaderDialog).
   const [reader, setReader] = useState(null)
-  // A session older than the consent reports interaction/login_required; an
-  // unapproved permission reports consent_required. Different fix, different
-  // message.
   const staleSession = error && error !== "consent_required"
   const { instance, accounts } = useMsal()
 
-  // Sender photos for every listed message — one hook call for the whole
-  // panel, deduped by the module cache the calendar avatars already share.
   const photos = usePeoplePhotos(messages.map((m) => m.fromAddress))
   const photoOf = (address) => photos.get((address || "").toLowerCase())
 
-  // Popup first, then refetch — the user stays exactly where they were.
   async function connect() {
     const ok = await requestGraphScopes(instance, accounts[0], ["Mail.Read"])
     if (ok) refresh()
   }
   const showBadge = status === STATUS.ready && unread > 0
-  // Zarf, DÜĞMENİN üstüne gelince oynar. Düğmedeki `[&_svg]:!size-5`
-  // hareketli bileşenin svg'sini de yakalar, boyut ayrıca verilmez.
   const { icon: mailIcon, hoverProps: mailHover } = useAnimatedIcon({
     icon: Mail01Icon,
     animatedIcon: AnimatedMailIcon,
@@ -90,8 +72,8 @@ export function MailPopover({ trigger, side, align = "end", open, onOpenChange }
                   className="size-9 shrink-0 rounded-xl [&_svg]:!size-5 relative pointer-coarse:after:absolute pointer-coarse:after:-inset-1"
                 >
                   {mailIcon}
-                  {/* --badge, not the brand token: see index.css for why a badge
-                  is deliberately fixed rather than palette-derived. */}
+                  {
+}
                   {showBadge && (
                     <span className="absolute top-0.5 right-0.5 grid h-[0.9375rem] min-w-[0.9375rem] place-items-center rounded-full bg-badge px-1 text-[0.5625rem] font-bold leading-none text-badge-foreground ring-2 ring-background">
                       {unread > 99 ? "99+" : unread}
@@ -104,12 +86,8 @@ export function MailPopover({ trigger, side, align = "end", open, onOpenChange }
           </Tooltip>
         )}
 
-        {/* Ölçü tarifi — DÖRT panel aynı reçeteyi paylaşır. `align="end"` panelin
-           sağ kenarını tetikleyiciye çivilediği için boşluğun tamamı tek yana
-           düşer: `100vw-3rem` telefonda iki yana 24px bırakır, 26rem'den geniş
-           ekranda 23rem kapağı kazanır. Telefonda yükseklik 26rem /
-           `100dvh-8rem` (panel header'ın altında başlıyor); `sm:` dalı
-           masaüstünün değerleri. Ölçümler: docs/features/header-panelleri.md. */}
+        {
+}
         <PopoverContent
           ref={panelRef}
           side={side}
@@ -118,8 +96,8 @@ export function MailPopover({ trigger, side, align = "end", open, onOpenChange }
           collisionPadding={24}
           className="flex max-h-[min(26rem,calc(100dvh-8rem))] sm:max-h-[min(36rem,calc(100dvh-5rem))] w-[min(23rem,calc(100vw-3rem))] flex-col overflow-hidden gap-0 p-0"
         >
-          {/* Same header grammar as the calendar panel: bold title on the left,
-            + and … on the right, so the two dropdowns read as siblings. */}
+          {
+}
           <div className="flex shrink-0 items-center gap-0.5 px-3 pt-3 pb-2">
             <h3 className="text-[0.9375rem] font-bold tracking-tight">{t("mail.title")}</h3>
             {showBadge && (
@@ -180,12 +158,8 @@ export function MailPopover({ trigger, side, align = "end", open, onOpenChange }
               </div>
             )}
 
-            {/* Names the permission so whoever reads it knows what to ask for,
-              and offers a retry — the moment an admin grants it, the panel
-              must be recoverable without the user knowing to reload. What it
-              deliberately does NOT offer is a "grant access" button: that
-              would fire an interactive redirect and, if user consent is
-              disabled tenant-wide, land on an "Approval required" wall. */}
+            {
+}
             {status === STATUS.denied && (
               <PanelStateMessage
                 icon={Alert02Icon}
@@ -217,9 +191,8 @@ export function MailPopover({ trigger, side, align = "end", open, onOpenChange }
               messages.length > 0 &&
               groupByDay(messages).map((group) => (
                 <section key={group.key}>
-                  {/* The calendar's grey day band, reused verbatim — the two
-                    panels sit two icons apart and must not invent two
-                    different ways of saying "today". */}
+                  {
+}
                   <h4 className="sticky top-0 z-10 flex items-baseline gap-1.5 border-b border-border/40 bg-muted/80 px-3 py-1.5 text-[0.6875rem] font-semibold text-foreground/75 backdrop-blur">
                     <span className="inline-block [&::first-letter]:uppercase">
                       {!group.day

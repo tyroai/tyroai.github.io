@@ -3,11 +3,6 @@ import { FileGroup } from "../files/FileRow"
 import { PersonRow } from "./PersonRow"
 import { usePresenceBatch } from "./usePresenceBatch"
 
-/**
- * Kişi satırlarının kabuğu (Dosyalarım'ın liste tarifi, `FileGroup`). Foto ve canlı durum yalnız
- * GÖRÜNEN satırlar için istenir: durum tek istekte, fotolar oturum önbelleğinden.
- * `rows`: `[{ person, field?, phone? }]`; `tagFor(person)`: adın yanındaki etiket.
- */
 export function PeopleList({ rows, label, count, query, tagFor, className }) {
   const photos = usePeoplePhotos(rows.map((r) => r.person.address))
   const presence = usePresenceBatch(rows.map((r) => r.person))

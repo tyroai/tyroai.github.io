@@ -6,12 +6,6 @@ import { DICTATION_ERRORS } from "@/lib/dictationErrors"
 import { bcp47 } from "@/lib/intl-cache"
 import { notify } from "@/lib/notify"
 
-/**
- * Yüzen sohbet çubuğunda sesle yazdırma (sohbetin ve Çevir'in diktesiyle aynı
- * `useSpeechRecognition`). Arayüz dilinde dinler; kesinleşen parça yazının sonuna eklenir, süren
- * söz `interim` ile anında gösterilir. `usable`: motor var ve tarayıcı kapatmıyor (Brave konuşma
- * servisini çıkarıyor) — değilse mikrofon hiç çizilmez.
- */
 export function useDockDictation({ text, setText }) {
   const { t, locale } = useLocale()
   const textRef = useRef(text)
@@ -32,7 +26,6 @@ export function useDockDictation({ text, setText }) {
     onError: (code) => {
       if (code === "aborted") return
       const key = DICTATION_ERRORS[code] ?? "chat.mic.error.unknown"
-      // Sessizlik bir hata değil, doğal bir duraklama.
       if (code === "no-speech") notify.info(t(key))
       else notify.error(t(key))
     },

@@ -19,13 +19,6 @@ import { useImageInserts } from "./useImageInserts"
 import "./onenoteReader.css"
 import "./onenoteEditor.css"
 
-/**
- * Yeni OneNote sayfası — okuyucunun kabuğunda (masaüstünde sağdan bölme, telefonda tam ekran):
- * bölüm seçici (defter › bölüm; açılışta süzülen ya da son düzenlenen sayfanın bölümü), başlık
- * ve düzenleyicinin biçim çubuğuyla yazı alanı (liste, yapılacak, resim). Oluştur sayfayı seçilen
- * bölüme yazar (`lib/onenote/onenoteNewPage`), `onCreated(page)` listeyi yeniler ve sayfayı açar.
- * Yazı varken Escape, dışarı tıklama ve Geri kapatmaz (yazılan kaybolmasın).
- */
 export function OneNoteNewPage({ open, pages, focus, onClose, onCreated }) {
   useBackToClose(open, onClose)
   return (
@@ -35,7 +28,6 @@ export function OneNoteNewPage({ open, pages, focus, onClose, onCreated }) {
   )
 }
 
-/** Bölüm listesi: Graph'tan tümü; gelmezse son sayfalardan çıkarılanlar. */
 function useSections(pages) {
   const { instance, accounts } = useMsal()
   const account = accounts[0] ?? null
@@ -150,7 +142,6 @@ function NewPagePane({ pages, focus, onClose, onCreated }) {
       e.preventDefault()
       create()
     }
-    // ⌘B/I/U yazıda biçimdir: kenar çubuğunun ⌘B kısayoluna ulaşmasın.
     const mark = { b: "bold", i: "italic", u: "underline" }[key]
     if (mark && e.target.closest?.("[data-ed]")) {
       e.preventDefault()
@@ -263,7 +254,6 @@ function NewPagePane({ pages, focus, onClose, onCreated }) {
               placeholder={t("onenote.new.titlePlaceholder")}
               onInput={markDirty}
               dir="auto"
-              // Yeni sayfada ilk iş başlık.
               autoFocus={!mobile}
             />
             <div

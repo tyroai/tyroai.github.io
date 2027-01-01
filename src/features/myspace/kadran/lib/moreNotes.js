@@ -1,8 +1,3 @@
-/**
- * TYRO'nun ek notlarının kuralları (saf, testli; metin yok — metni `panel/useMoreNotes` kurar):
- * çakışan davet, izin öncesi hazırlık, önemli posta, toplantı sonrası takip, pazartesi özeti.
- * Hepsi Anasayfa'nın zaten okuduğu veriden (takvim, posta, izinler); yeni istek yok.
- */
 import { itemAct } from "./meetPhase"
 
 const DAY = 86_400_000
@@ -14,10 +9,6 @@ const dayStart = (d) => {
 const own = (e) => !e.owner && !e.isAllDay && e.myResponse !== "declined"
 const isMeeting = (e) => own(e) && ((e.attendees?.length ?? 0) > 0 || Boolean(e.isOnlineMeeting))
 
-/**
- * Yanıtlanabilir davet başka bir toplantıyla aynı saatte (en yakını önce): `{ invite, other }`.
- * Öneri ya da kendisi sayılmaz.
- */
 export function clashInvites(model, now) {
   const out = []
   for (const x of model.items) {
@@ -30,13 +21,8 @@ export function clashInvites(model, now) {
   return out.sort((a, b) => a.invite.start - b.invite.start)
 }
 
-/** Kişinin kendi izin kaydı mı (iptal, ret, taslak değil). */
 const VOID = new Set(["rejected", "cancelled", "draft"])
 
-/**
- * İzin öncesi hazırlık: 1–3 gün içinde başlayan izin (en yakını) — kaç gün kaldı ve izin
- * günlerine düşen toplantı sayısı (otomatik yanıt ve toplantıları devretme zamanı).
- */
 export function leavePrep(leaves, events, now) {
   if (!Array.isArray(leaves)) return null
   const today = dayStart(now)
@@ -57,11 +43,6 @@ export function leavePrep(leaves, events, now) {
   return { ...best, meetings }
 }
 
-/**
- * Önemli ve bekleyen posta (Anasayfa'nın okuduğu son iletilerden): okunmamış, son 3 gün içinde
- * gelmiş ama en az 2 saattir bekliyor; yüksek önemli ya da yalnız bana yazılmış ya da yöneticimden.
- * En yenisi önce.
- */
 export function importantMail(messages, { me, manager, now }) {
   const mine = String(me ?? "").toLowerCase()
   const boss = String(manager ?? "").toLowerCase()
@@ -83,10 +64,6 @@ export function importantMail(messages, { me, manager, now }) {
     .sort((a, b) => new Date(b.receivedDateTime) - new Date(a.receivedDateTime))
 }
 
-/**
- * Toplantı sonrası takip: son 4 saatte biten, kabul edilmiş, en az iki kişilik Teams toplantısı
- * (özetin yapılacakları To Do'ya alınsın). Görülmüşse (`follow:<kimlik>`) çıkmaz. En son biten.
- */
 export function followUp(model, now, seen) {
   return (
     model.items
@@ -105,10 +82,6 @@ export function followUp(model, now, seen) {
   )
 }
 
-/**
- * Pazartesi sabahı (14:00'e dek) haftanın özeti: toplantı sayısı, saat toplamı ve en yoğun gün.
- * Görülmüşse (`week:<pazartesi>`) çıkmaz; toplantı yoksa null.
- */
 export function weekGlance(events, now, seen) {
   const d = new Date(now)
   if (d.getDay() !== 1 || d.getHours() >= 14) return null

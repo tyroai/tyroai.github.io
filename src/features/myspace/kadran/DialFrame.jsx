@@ -8,19 +8,12 @@ import "./dials/frame.css"
 
 const STEP = 5
 const DRAG_FROM = 8
-// Tutma kuşağı (viewBox birimi): saat yazılarının kenarından (vb'nin %70'i) halkanın 12 birim
-// dışına. Ortası (küre, saat yazısı) tutulmaz: orada dokunuş tıklamadır.
 const GRIP = 12
 const GRIP_IN = 0.7
 const ringOf = (face, ctx) => (ctx.workRing && face.workRing ? RING_R : face.r)
-// Mesai halkası olmayan yüzde (Jarvis) halka içeride: kuşak halkanın 24 birim içinden başlar.
 const innerOf = (face, ctx) => Math.min(face.vb * GRIP_IN, ringOf(face, ctx) - 24)
 const outerOf = (face, ctx) => ringOf(face, ctx) + (ctx.workRing && face.workRing ? GRIP : 24)
 
-/**
- * Kuşağın görünmez dokunma alanı: SVG'nin ilk çocuğu (işler üstünde kalır, tıklanır). Mesai halkası
- * kadranın kutusunun dışında çizilir; bu çember olmasa oradaki basış kadrana hiç ulaşmaz.
- */
 function placeGrip(svg, face, ctx) {
   let g = svg.querySelector("#kd-grip")
   if (!g) {
@@ -36,11 +29,6 @@ function placeGrip(svg, face, ctx) {
 }
 const BACK_MS = 420
 
-/**
- * Dokunmatikte kadran yalnız tutamağından çevrilir (kalan yüzey sayfayı kaydırır): tutamak mesai
- * halkasının merceğinin üstünde; mercek yoksa (mesai başlamadan, Akıllı yüzde) şimdinin yerinde
- * küçük cam nokta. Yer her çizimden sonra SVG'den okunur (React durumu yok).
- */
 function placeKnob(knob, svg, face, ctx) {
   if (!knob || !svg) return
   const lens = svg.querySelector(".wr-lens .wr-l-c")
@@ -59,13 +47,6 @@ function placeKnob(knob, svg, face, ctx) {
   else knob.dataset.bare = ""
 }
 
-/**
- * Kadranın çerçevesi — dört yüzün ortak işi: SVG'yi kurar ve çizer (`face.build` / `face.draw`),
- * üstüne gelinen işi vurgular ve ipucunu açar, tıklanan işi panele bildirir (`onPick`), kadranı
- * tutup çevirince günde gezdirir (`onScrub`: 5 dakikalık adım; bırakınca o anda kalır) ve gezinirken
- * içte "Şimdi" kapsülünü gösterir (basınca yumuşakça gerçek saate döner). Çizim React dışında
- * (`lib/svg`): kare başına React durumu yok; geri dönüş animasyonu doğrudan çizer.
- */
 export function DialFrame({
   face,
   ctx,
@@ -89,7 +70,6 @@ export function DialFrame({
   const back = useRef(0)
   const knob = useRef(null)
 
-  // Yüz değişince baştan kurulur.
   useLayoutEffect(() => {
     const node = svg.current
     if (!node) return
@@ -99,7 +79,6 @@ export function DialFrame({
     placeKnob(knob.current, node, face, ctxRef.current)
     if (scrubEnabled) placeGrip(node, face, ctxRef.current)
   }, [face, scrubEnabled])
-  // Her çizim: dakika, gezinme, veri, ayar.
   useLayoutEffect(() => {
     if (!svg.current) return
     face.draw(svg.current, ctx)
@@ -107,8 +86,6 @@ export function DialFrame({
     if (scrubEnabled) placeGrip(svg.current, face, ctx)
   }, [face, ctx, scrubEnabled])
 
-  // Dışarıdan vurgu (panelde üstüne gelinen satır ya da tür: kimlik listesi) ya da içeriden
-  // (kadranda üstüne gelinen iş).
   const [hoverId, setHoverId] = useState(null)
   const hl = hoverId ?? highlight
   useEffect(() => {
@@ -158,8 +135,6 @@ export function DialFrame({
     onPick?.(id)
   }
 
-  // Gezinme yalnız kenar kuşağından: saat yazıları, günün halkası, mesai halkası ve yüzde merceği.
-  // Kadranın ortası tıklanır, tutulmaz. Parmakla yalnız tutamaktan (mercek): gerisi kaydırır.
   const press = useRef(null)
   const onGrip = (e) => {
     const r = wrap.current.getBoundingClientRect()
@@ -169,9 +144,6 @@ export function DialFrame({
       ((2 * face.vb) / r.width)
     return d >= innerOf(face, ctxRef.current) && d <= outerOf(face, ctxRef.current)
   }
-  // Fare halkanın üstündeyken açık el (tutulabilir); durum React'e girmez.
-  // Kadranın üstündeki HTML (kürenin menüsü, balon, düğmeler) tutulmaz: çipler kuşağın üstüne
-  // düşse de imleç tıklama işaretçisi kalır.
   const overUi = (e) => Boolean(e.target.closest?.("button, a, .in-menu, .in-bubble"))
   const markGrip = (e) => {
     const on = scrubEnabled && e.pointerType === "mouse" && !overUi(e) && onGrip(e)
@@ -187,7 +159,6 @@ export function DialFrame({
   }
   const onDown = (e) => {
     if (!scrubEnabled || e.button || overUi(e)) return
-    // Parmakla yalnız tutamaktan: kadranın geri kalanında dokunuş sayfayı kaydırır.
     const knobHit = Boolean(e.target.closest(".kd-knob"))
     if (e.pointerType === "touch" ? !knobHit : !knobHit && !onGrip(e)) return
     press.current = { x: e.clientX, y: e.clientY, id: e.pointerId, drag: false }
@@ -215,7 +186,6 @@ export function DialFrame({
     press.current = null
   }
 
-  // "Şimdi": gerçek saate yumuşak dönüş (kübik yavaşlayan, 420 ms); azaltılmış harekette anında.
   const backToNow = () => {
     cancelAnimationFrame(back.current)
     const from = ctxRef.current.now

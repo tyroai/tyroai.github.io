@@ -7,7 +7,6 @@ import { useLocale } from "@/hooks/useLocale"
 import "./estate.css"
 import "./estateEffects.css"
 
-/** Fotoğrafın hava ve ışığı hazır sahneden gelir; ön yüzdeki simgelere dokunmaz. */
 export function EstateLayer({ weather, kind, night }) {
   return (
     <div className="sky-estate" aria-hidden="true">
@@ -28,7 +27,6 @@ export function EstateLayer({ weather, kind, night }) {
   )
 }
 
-/** Sağ üstteki göz: köşkü gizler/geri getirir (simge şu anki hâli gösterir). */
 export function EstateToggle({ on, onToggle }) {
   const { t } = useLocale()
   const label = t(on ? "myspace.weather.estateHide" : "myspace.weather.estateShow")

@@ -1,10 +1,8 @@
 export const strings = {
-  // Brand
   "brand.name": "tyro",
   "brand.tag": "Внутренний",
   "brand.fullName": "TYRO AI · TYRO Tech",
 
-  // Nav
   "nav.dashboard": "Решения",
   "nav.appsBusiness": "Бизнес",
   "nav.appsAI": "AI",
@@ -548,7 +546,6 @@ export const strings = {
   "nav.showMore": "Ещё {count}",
   "nav.showLess": "Свернуть",
 
-  // Header
   "header.search": "Поиск…",
   "header.more": "Другие параметры",
   "header.searchAria": "Поиск по TYRO",
@@ -593,25 +590,20 @@ export const strings = {
   "palette.evergreen": "Evergreen",
   "header.openMenu": "Открыть меню",
 
-  // Hero
 
-  // Stats
   "sheet.close": "Закрыть",
   "sheet.keyboardBar": "Инструменты ввода",
   "sheet.prevField": "Предыдущее поле",
   "sheet.nextField": "Следующее поле",
   "sheet.doneTyping": "Готово",
 
-  // Apps section
   "apps.title": "Приложения",
   "apps.openExternal": "Открыть в новой вкладке",
   "favorites.add": "В избранное",
   "favorites.remove": "Убрать из избранного",
   "favorites.empty": "Добавьте через ♥ на карточке",
 
-  // Activity
 
-  // CommandPalette
   "cmd.empty": "Ничего не найдено.",
   "spotlight.title": "Поиск",
   "spotlight.placeholder": "Люди, офисы, файлы или страницы…",
@@ -659,7 +651,6 @@ export const strings = {
   "cmd.actionNotch": "Показать или скрыть панель",
   "cmd.actionHomeEdit": "Изменить главную",
 
-  // Notifications
   "notif.title": "Уведомления",
   "notif.empty": "Новых уведомлений нет.",
   "notif.markAllRead": "Отметить все как прочитанные",
@@ -682,7 +673,6 @@ export const strings = {
   "update.safe": "Сессия, настройки и сохранённые чаты останутся.",
   "update.applying": "Обновление…",
 
-  // User menu
   "user.profile": "Профиль",
   "user.preferences": "Предпочтения",
   "user.signout": "Выйти",
@@ -690,7 +680,6 @@ export const strings = {
   "user.badge.news": "Непрочитанные новости: {n}",
   "user.badge.requests": "Ожидающие запросы: {n}",
 
-  // Profilim (/profile)
   "profile.title": "Мой профиль",
   "profile.subtitle": "Ваша учётная запись, доступ и настройки этого браузера.",
   "profile.admin": "Администратор",
@@ -736,13 +725,11 @@ export const strings = {
   "profile.notify.scopeNote":
     "Разрешение на уведомления действует для конкретного браузера и устройства — на телефоне его нужно выдать отдельно. Без него о готовом ответе сообщают заголовок вкладки и счётчик.",
 
-  // Locale switcher
   "locale.tr": "Türkçe",
   "locale.en": "English",
   "locale.ru": "Русский",
   "locale.ar": "العربية",
 
-  // Chat
   "chat.greeting.morning": "Доброе утро",
   "chat.greeting.afternoon": "Добрый день",
   "chat.greeting.evening": "Добрый вечер",
@@ -821,7 +808,6 @@ export const strings = {
   "chat.scrollToLatest": "К последнему сообщению",
   "chat.newMessagePill": "{count} новых сообщений",
   "chat.status.thinking": "Печатает…",
-  // Уведомления об ответе — когда пользователь на другой странице или вкладке
   "chat.notify.readyTitle": "Ваш ответ готов",
   "chat.notify.failTitle": "Не удалось получить ответ",
   "chat.notify.failBody": "На вопрос не удалось ответить. Откройте чат и попробуйте снова.",
@@ -907,7 +893,6 @@ export const strings = {
   "chat.message.start.turnUnknown": "did not finish",
   "chat.message.shareFailed": "Не удалось поделиться",
 
-  // App Launcher (Dashboard)
   "launcher.title": "Платформа TYRO AI",
   "launcher.subtitle": "Всё необходимое в одном месте.",
   "dashboard.hero.eyebrow": "Платформа TYRO AI",
@@ -940,7 +925,6 @@ export const strings = {
   "launcher.businessApps.subtitle": "Корпоративные системы и инструменты",
   "launcher.open": "Открыть",
 
-  // Settings — admin
   "settings.title": "Настройки",
   "settings.subtitle":
     "Управляйте агентами, AI-продуктами и бизнес-приложениями отсюда. Изменения сохраняются в браузере.",
@@ -999,7 +983,6 @@ export const strings = {
   "settings.deletePrompt.title": "Точно удалить?",
   "settings.deletePrompt.body":
     "{name} будет удалён безвозвратно. Это действие нельзя отменить (но можно сбросить к стандартным).",
-  // Help page
   "help.eyebrow": "Центр помощи",
   "help.title": "Чем мы можем помочь?",
   "help.subtitle": "Руководства по TYRO, частые вопросы и контакты поддержки.",
@@ -1531,7 +1514,6 @@ export const strings = {
   "pwa.ios.step2Hint": "При необходимости прокрутите список и нажмите «Добавить».",
   "pwa.ios.done": "Понятно",
 
-  // Login page
   "login.motto": "Получите мгновенный доступ к AI-ассистентам и корпоративным AI-продуктам",
   "login.mottoEnd": "одним нажатием.",
   "login.subBrand": "powered by TYRO Tech",
@@ -1604,7 +1586,6 @@ export const strings = {
   "settings.toast.visibilityError":
     "Не удалось сохранить изменение для {name} — восстановлено прежнее состояние",
 
-  // Settings — General tab
   "settings.general.app.versionLabel": "Версия",
   "settings.general.app.releaseLabel": "Год выпуска",
   "settings.general.app.stackLabel": "Технологии",
@@ -1671,7 +1652,6 @@ export const strings = {
   "settings.general.storage.keyCount": "записей: {n}",
   "settings.general.storage.note":
     "Эти записи хранятся только в этом браузере; на другом устройстве настройки выбираются заново. Каталог и заявки хранятся на сервере — очистка их не удаляет. Вы остаётесь в системе.",
-  // Настройки уведомлений
   "settings.notify.sectionTitle": "Уведомления",
   "settings.notify.sectionSubtitle": "Узнавайте, когда придёт ответ",
   "settings.notify.rowTitle": "Уведомления об ответе",
@@ -1692,10 +1672,8 @@ export const strings = {
   "settings.general.toast.cleared": "{key} очищено",
   "settings.general.toast.clearedAll": "Все локальные данные очищены, страница обновляется…",
 
-  /* ─── Панели заголовка: почта / календарь / файлы ─── */
   "header.mail": "Почта",
 
-  // ── Gündem Akışı ──────────────────────────────────────────────────
   "feed.eyebrow": "Лента компании",
   "feed.important.eyebrow": "Outlook · Почта",
   "myfiles.eyebrow": "Люди · Офисы · Файлы",
@@ -2605,7 +2583,6 @@ export const strings = {
   "mail.unreadTag": "Не прочитано",
   "mail.hasAttachment": "Есть вложение",
 
-  /* ─── Панель SharePoint / OneDrive ─── */
   "files.title": "Файлы",
   "files.secFolders": "Папки",
   "files.secFiles": "Файлы",
@@ -2642,7 +2619,6 @@ export const strings = {
   "files.errorBody": "Нет соединения. Повторите попытку.",
   "files.signedOut": "Войдите, чтобы увидеть файлы",
 
-  /* ─── Чат в боковой панели ─── */
   "chatDock.title": "TYRO Чат",
   "chatDock.toggle": "Открыть чат в боковой панели",
   "chatDock.close": "Закрыть панель",
@@ -2651,7 +2627,6 @@ export const strings = {
   "chatDock.openFull": "Открыть на весь экран",
   "chatDock.resize": "Изменить ширину панели",
 
-  /* ─── Отправка файла + общие календари ─── */
   "calendar.sharedAdd": "Добавить общий календарь",
   "calendar.sharedAddHint": "Добавьте тех, кто открыл вам свой календарь",
   "calendar.sharedAddMore": "Добавить человека",
@@ -2719,8 +2694,6 @@ export const strings = {
     "Изображения и стили рядом с файлом в предпросмотре не загружаются; формы отключены.",
   "files.html.tooLarge": "Этот HTML-файл слишком велик для предпросмотра (более 5 МБ).",
 
-  /* Hazır öneriler — öneri şeridi ve Öneri Laboratuvarı. İSTEM İÇERİĞİ burada değil,
-     `src/data/promptCatalogue.js`'te: bunlar arayüz metni, o bir içerik kataloğu. */
   "prompts.labTitle": "Библиотека запросов",
   "prompts.labSubtitle": "Готовые запросы для {agent}",
   "prompts.assistant": "ассистента",
@@ -2748,8 +2721,6 @@ export const strings = {
   "prompts.topicPrompts": "Подсказки: {topic}",
   "prompts.noResultsHint": "Попробуйте другое слово или очистите поиск.",
 
-  /* Hazır öneriler — öneri şeridi ve Öneri Laboratuvarı. İSTEM İÇERİĞİ burada değil,
-     `src/data/promptCatalogue.js`'te: bunlar arayüz metni, o bir içerik kataloğu. */
   "ref.button": "Добавить ссылку",
   "ref.search": "Поиск в разделе {tab}",
   "ref.clearSearch": "Очистить поиск",
@@ -4171,7 +4142,6 @@ export const strings = {
     "Поиск заглядывает и в заметки; «Выбрать» позволяет завершить или удалить несколько задач сразу.",
   "tour.gotIt": "Понятно",
 
-  // To-Do (`/todo`) ve Keşfet › Önemli — 2026-09-30
   "nav.todo": "To-Do",
   "nav.selfService": "Самообслуживание",
   "nav.widgets": "Панель",
@@ -4588,7 +4558,6 @@ export const strings = {
   "person.error": "Сейчас не удалось прочитать каталог",
   "person.retry": "Повторить",
 
-  // Hata ekranı (ErrorBoundary)
   "error.boundary.title": "Не удалось открыть эту страницу",
   "error.boundary.appTitle": "В TYRO AI произошла ошибка",
   "error.boundary.body": "Произошла непредвиденная ошибка. Обычно помогает обновление страницы.",
@@ -6995,7 +6964,6 @@ export const strings = {
     "TYRO кратко расскажет о встречах, сроках задач и приоритетах на следующей неделе.",
   "orb.tip.feed": "Открывает новые уведомления в разделе «Обзор».",
 
-  // Düzenleme kipi: çubuk, çentik sürükle-bırak, katalog araması (TR'si strings.tr.widgetEdit.js)
   "widgetEdit.notchRemove": "{name}: убрать с панели",
   "widgetEdit.notchWellHint": "Перемещайте стрелками влево и вправо",
   "widgetEdit.notchFullDrop":

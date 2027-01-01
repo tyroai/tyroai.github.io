@@ -3,7 +3,6 @@ import { toast } from "sonner"
 import { useLocale } from "@/hooks/useLocale"
 import { TRADE_SYNC_FAILED } from "@/lib/tradeAccessSync"
 
-/** tyroTrade tablosu eşitlenemediğinde Güvenlik sayfasında uyarı (bkz. `tradeAccessSync.js`). */
 export function useTradeSyncNotice() {
   const { t } = useLocale()
   useEffect(() => {

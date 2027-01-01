@@ -2,11 +2,6 @@ import { COMPANIES, EXPENSE_CATEGORY_PAIRS } from "@/data/hrValues"
 import { formatMoney } from "@/lib/amountParse"
 import { getDateTimeFormat } from "@/lib/intl-cache"
 
-/**
- * "ERP'ye gönderilsin mi?" penceresinin satırları (saf): ERP'ye YAZILACAK değerler, kişinin
- * tanıdığı adlarla — İK MCP'sinin onay önizlemesinin karşılığı (izin türünün ERP adı ve kodu,
- * kategori, kalemin yeri, şirket). `plan`: `erpPayloads.js`in çıktısı.
- */
 
 const DAY = { day: "numeric", month: "short", year: "numeric" }
 
@@ -21,7 +16,6 @@ export const categoryTitle = (value) =>
 export const companyText = (t, code) =>
   code ? `${code} · ${COMPANIES[code] ?? ""}`.replace(/ · $/, "") : t("myspace.company.own")
 
-/** Para birimine göre toplam ("₺450,00 + $40,00"). */
 export function linesTotal(lines, locale) {
   const sums = {}
   for (const { record } of lines)
@@ -31,7 +25,6 @@ export function linesTotal(lines, locale) {
     .join(" + ")
 }
 
-/** Bir kalemin tek satırlık özeti. */
 export function lineText(t, locale, { record, location }) {
   const parts = [
     categoryTitle(record.costType),
@@ -46,7 +39,6 @@ export function lineText(t, locale, { record, location }) {
   return parts.join(" · ")
 }
 
-/** İş avansının etiket · değer çiftleri (tutar hariç): onay kartı ve önizleme aynı listeyi okur. */
 export function advanceFacts(t, locale, plan) {
   const r = plan.record
   return [
@@ -61,10 +53,6 @@ export function advanceFacts(t, locale, plan) {
   ]
 }
 
-/**
- * Satırlar: `[{ label, value }]` ya da kalemlerde `[{ label, items: [] }]`. `extra`:
- * `{ ownerName, files }` — masrafın sahibinin adı ve fiş adları.
- */
 export function erpPreview(t, locale, kind, plan, extra = {}) {
   if (kind === "advance") {
     const r = plan.record

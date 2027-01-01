@@ -8,19 +8,6 @@ import { useSharedCalendarProbe } from "@/hooks/useSharedCalendarProbe"
 import { useLocale } from "@/hooks/useLocale"
 import { cn } from "@/lib/utils"
 
-/**
- * Takvimini bizimle paylaşan kişilerin şeridi — Outlook'un "Kişilerin
- * Takvimleri" listesinin karşılığı.
- *
- * Kimin paylaştığı SORULAMAZ: Graph'ta böyle bir uç yok, paylaşım Exchange
- * tarafında yapılıyor. Okunabilen tek şey, adını verdiğin bir kişinin takvimi
- * sana açık mı — `/users/{upn}/calendarView` ya veriyi ya 403'ü döner. Bu
- * yüzden liste kullanıcının kendi kurduğu listedir ve tarayıcıda saklanır.
- *
- * Erişilemeyen kişi listeden ATILMAZ, işaretlenir: "paylaşmamış" ile "izin
- * yok" ikisi de 403 ve ayırt edemiyoruz; kişiyi sessizce düşürmek,
- * kullanıcının eksik bir takvime bakıp bunu bilmemesi olurdu.
- */
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
@@ -33,13 +20,8 @@ export function SharedCalendarBar({
   hideList = false,
 }) {
   const { t } = useLocale()
-  // `startOpen`: kişi ekleme alanı baştan açık (Takvim sayfasındaki düzenleyici zaten "Kişi ekle"yle açıldı).
   const [adding, setAdding] = useState(startOpen)
   const [text, setText] = useState("")
-  // Listede yalnızca takvimi GERÇEKTEN bize açık olanlar çıkar. Adaylar
-  // kendi toplantılarımızın katılımcıları; her biri tek tek denenir ve
-  // 200 dönen kalır (bkz. useSharedCalendarProbe). Önceki hâli denemeden
-  // hepsini listeliyordu ve kullanıcı için anlamsız isimlerle doluydu.
   const { open: available, checking } = useSharedCalendarProbe(candidates, adding)
 
   const matches = useMemo(() => {
@@ -74,7 +56,7 @@ export function SharedCalendarBar({
 
   return (
     <div className="flex flex-wrap items-center gap-1 px-3 pt-2.5">
-      {/* `hideList`: kişiler çağıranın kendi listesinde (Takvim sayfası, aç/kapa ve ✕ ile). */}
+      { }
       {(hideList ? [] : people).map((p) => {
         const failed = blocked.has(p.address.toLowerCase())
         return (
@@ -115,7 +97,6 @@ export function SharedCalendarBar({
                 setText("")
               }
             }}
-            // Liste açıkken blur ile kapanmaz; kapatma Escape ya da seçimle olur.
             onBlur={(e) => {
               if (!e.currentTarget.parentElement?.contains(e.relatedTarget)) {
                 window.setTimeout(() => setAdding(false), 120)
@@ -139,8 +120,6 @@ export function SharedCalendarBar({
                 <li key={m.address}>
                   <button
                     type="button"
-                    // Odağı korur: blur tıklamadan önce çalışsaydı seçim
-                    // kaybolurdu (posta kutusunda ölçülmüş aynı tuzak).
                     onMouseDown={(e) => e.preventDefault()}
                     onClick={() => add(m)}
                     className="flex w-full flex-col items-start rounded-md px-2 py-1 text-left hover:bg-accent/60"
@@ -156,11 +135,6 @@ export function SharedCalendarBar({
           )}
         </div>
       ) : people.length === 0 ? (
-        // BOŞKEN tam genişlikte, kesikli çerçeveli bir davet. Önceki hâli
-        // gri, küçük ve satır sonuna sıkışmış bir metindi — kullanıcı orada
-        // bir şey olduğunu fark etmiyordu. Kesikli çerçeve "buraya bir şey
-        // eklenir" demenin en sessiz yolu; renk marka tonunda ama dolgusuz,
-        // yani takvimin kendisiyle yarışmıyor.
         <button
           type="button"
           onClick={() => setAdding(true)}
@@ -179,8 +153,6 @@ export function SharedCalendarBar({
           </span>
         </button>
       ) : (
-        // Kişi varken davet küçülür ama SÖNMEZ: marka tonlu bir hap olarak
-        // çiplerin yanında durur, gri bir metin olarak değil.
         <button
           type="button"
           onClick={() => setAdding(true)}

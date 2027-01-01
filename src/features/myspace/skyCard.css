@@ -1,27 +1,5 @@
-/*
- * AKIŞIM'IN HAVA KARTI — Astra'nın "Sky / Karşılama" kartı, BİREBİR (2026-10-03).
- * Kaynak: `~/Documents/Codex/2026-10-02/…/sky-weather-widget 3/WeatherWidget.css`.
- * İstek: *"direk bunu uyarla; iyi geceler cenk'i örnekteki gibi konumun üstünde
- * yaz; saat ve tarihi kaldır; derece + sağanak yazısını şu anki saat yazan yere
- * yaz; hissedilen yazısını kaldır; güneş/bulut çizginin üzerinde olsun;
- * talimatlarım dışındaki her şey verdiğim tasarımın aynısı"*.
- *
- * ⚠️ BU DOSYANIN ÜST BÖLÜMÜ KAYNAĞIN KENDİSİDİR — sınıf adları, renkler, ölçüler,
- * yazı tipi ve anahtar kareler aynen; yalnız kaynağın kendi içinde sonradan
- * ezdiği ara kurallar ("compact", "welcome", "marker" bölümleri) son hâlleriyle
- * birleştirildi ve kullanılmayanlar (saat · tarih · hissedilen) çıkarıldı.
- * Talimatların karşılığı ve TYRO'ya özgü parçalar (tıklanır kart, odak halkası,
- * yükleniyor) dosyanın SONUNDA ayrı bir bölümde.
- * ⚠️ `@layer components` İÇİNDE: sayfanın Tailwind sınıfları (genişte satırı
- * doldurma) kartın kurallarını ezebilsin.
- */
 
 @layer components {
-  /* ⚠️ GÖK VE SİMGE RENKLERİ PAYLAŞILIR (2026-10-03): hava PENCERESİ de aynı
-     dili konuşuyor (`weatherDialog.css`). `.wxd-sky` taşıyan her öğe —
-     pencerenin kahramanı, saatlik şeridin hücreleri, gün satırlarının küçük
-     gökleri — kendi `data-weather` · `data-time`ıyla bu değişkenleri alır;
-     kartın kuralı tek kaynak. */
   :is(.sky-weather, .wxd-sky) {
     --sky-top: #12669b;
     --sky-middle: #369dde;
@@ -53,11 +31,6 @@
       var(--sky-low) 73%,
       var(--sky-bottom) 100%
     );
-    /* Kısa kartta (aşağıda) duraklar YAZIYA bağlı: kaynağın 280 px'lik kartında
-       orta durak kartın ortasında üstten ~137, alçak durak ~215 px'e düşüyor;
-       aynı pikseller burada da (gradyan çizgisi boyunca 155 / 233 px). Yüzdeyle
-       kalsaydı kart kısalınca açık uç yukarı tırmanıp durum yazısının arkasına
-       geliyordu (ölçüldü: en kötü 1,66 → 1,43:1). */
     background: linear-gradient(
       174deg,
       var(--sky-top) 0%,
@@ -96,7 +69,6 @@
     filter: blur(15px);
   }
 
-  /* Karşılama + konum (üstte ortada) */
   .sky-weather__header {
     position: absolute;
     inset: 0 0 auto;
@@ -106,11 +78,6 @@
   .sky-weather__welcome {
     position: absolute;
     left: 50%;
-    /* İlk satırın ortası yandaki kartın başlığıyla aynı yükseklikte (ürün sahibi): `WidgetFrame`
-       başlığının ortası 1,25rem iç pay + 1,75rem satırın yarısı = 2,125rem; cümlenin satır
-       yarısı yazı boyunun 0,65'i (`skyInsight.css` › `--sky-insight-size`, satır 1,3). Göz satırın
-       ortasına bağlı, birlikte iner. Dar kartın düzeni `skyCompact.css`te. +1 px: satır kutusu
-       hesaptan 1 px yukarıda çiziliyor (1280–1920 px'te ölçüldü). */
     top: calc(2.125rem + 1px - 0.65 * var(--sky-insight-size, 14.5px));
     transform: translateX(-50%);
     width: 86%;
@@ -121,9 +88,6 @@
     color: #f5fbff;
     font-size: 24px;
     line-height: 1.25;
-    /* YARI KALIN (2026-10-04, iki tur: önce *"iyi günler cenk yazısı bold
-       olsun"* → 700, ardından *"çok bold olmuş… biraz azaltalım"* → 600;
-       eskisi 500'dü). Ad aynı başlığın içinde, ağırlığı buradan alıyor. */
     font-weight: 600;
     letter-spacing: -0.5px;
     overflow-wrap: anywhere;
@@ -134,7 +98,6 @@
     justify-content: center;
     gap: 5px;
     margin-top: 5px;
-    /* Bir kademe büyük (ürün sahibi: "küçük kaldı"); dar kartta 12 px. */
     font-size: 13.5px;
     font-weight: 500;
     line-height: 1.3;
@@ -146,10 +109,6 @@
     height: 14px;
     flex-shrink: 0;
   }
-  /* ── TYRO: konumun yanında saat (2026-10-03) ─────────────────────────────
-     Saat ince bir ayraçla ayrılır ve HİÇ kısalmaz; uzun bir yer adı satırı
-     taşırırsa kısalan yer adıdır (tam adı pencerenin başında yazıyor). Rakamlar
-     `tabular-nums` — dakika dönerken satır kıpırdamaz. */
   .sky-weather__place {
     min-width: 0;
     overflow: hidden;
@@ -173,7 +132,6 @@
     height: 13px;
   }
 
-  /* Yay — köşeden köşeye kesik çizgi */
   .sky-weather__orbit {
     position: absolute;
     z-index: -1;
@@ -191,7 +149,6 @@
     vector-effect: non-scaling-stroke;
   }
 
-  /* Hava çizimi = yayın üzerindeki işaret */
   .sky-weather__symbol {
     position: absolute;
     width: 36px;
@@ -235,8 +192,6 @@
     border-radius: inherit;
     background: radial-gradient(ellipse at 30% 20%, #fffbe56b, transparent 62%);
   }
-  /* Simge kendi türünü taşır (`CardSymbol` › `data-weather`): pencerede
-     güneşli bir saat bulutlu bir göğün içinde de doğru çizilsin. */
   .sky-weather__symbol[data-weather="cloudy"] > .sky-weather__sun {
     width: 75%;
     inset: -10% auto auto 26%;
@@ -358,7 +313,6 @@
     animation: sky-star-glow 5s ease-in-out infinite alternate;
   }
 
-  /* Derece + durum */
   .sky-weather__main {
     position: absolute;
     inset: 0;
@@ -397,7 +351,6 @@
     text-shadow: 0 1px 10px #216a8d55;
   }
 
-  /* Gün doğumu · batımı */
   .sky-weather__footer {
     position: absolute;
     inset: auto 0 15px;
@@ -427,7 +380,6 @@
     font-variant-numeric: tabular-nums;
   }
 
-  /* Gökler */
   :is(.sky-weather, .wxd-sky)[data-weather="cloudy"] {
     --sky-top: #426e8d;
     --sky-middle: #739eb6;
@@ -515,32 +467,13 @@
     }
   }
 
-  /* ─────────────────────────────────────────────────────────────────────
-     TALİMATLAR VE TYRO'YA ÖZGÜ PARÇALAR — kaynakta YOK
-     ───────────────────────────────────────────────────────────────────── */
 
-  /* UFUK (2026-10-04): yayın uçları (kutunun 250/300'ü) ufuk çizgisi. Güneş ya
-     da ay oraya indiğinde ufkun ALTINDAKİ kısmı kesilir — doğarken ufuktan
-     yükselir, batarken gömülür. Kesilmeseydi yayın ucundaki disk "Gün
-     batımı · Gün doğumu" yazısının üstüne biniyordu (ölçüldü: %96'da). Yalnız
-     ALT kenar kesilir; üst ve yanlar serbest (`inset` negatif). */
   .sky-weather__horizon {
     position: absolute;
     inset: 0;
     clip-path: inset(-100% -50% calc(100% * 50 / 300) -50%);
   }
 
-  /* Saat · tarih · hissedilen kartta YOK (istek). Derece + durum SAATİN
-     YERİNDE: yatayda tam ortada, ALTTAN bağlı — durum satırının taban çizgisi
-     "Gün doğumu · Gün batımı" etiketlerininkiyle AYNI (istekler, 2026-10-03:
-     *"derece ve sağanak yazısı biraz daha altta olsun"* · *"sağanak ile gün
-     doğumu yazısı aynı hizada olmalı"*). Hesap: etiket satırı 10 px / 1,4,
-     altındaki saat 12 px / 1,4, alt pay 15 px → etiketin taban çizgisi alttan
-     38,8 − 5·(A−D) px; durum satırı 12 px / 1,35 → kutusunun altı alttan
-     30,7 + (A−D) px (A/D yazı tipinin üst/alt payı; Avenir Next ve Segoe UI'da
-     ~0,6–0,8) → 31 px. Ölçüm sınamada (`u-row`). Kart satırla uzarsa derece
-     alta yapışık kalır, tepe yerinde durur. Kaynakta alttan 79 px'ti; 232
-     px'lik kartta ay ve yağmur izi derecenin üstüne biniyordu. */
   .sky-weather__reading {
     left: 50%;
     bottom: 31px;
@@ -549,16 +482,9 @@
     transform: translateX(-50%);
     text-align: center;
   }
-  /* Derecenin tavanı 64 → 52 px: kısa kartta kaynağın en büyük boyu durum
-     satırını gün doğumu satırının da altına itiyordu. */
   .sky-weather__temperature {
     font-size: clamp(42px, 13cqi, 52px);
   }
-  /* Derece ve durum BİR KADEME KALIN (2026-10-03, istek: *"derecede ve
-     altındaki yazıda bold olsun"* → 700 → aynı gün *"çok kalın oldu"* → 500 ·
-     600). Kaynak ikisini de ince çiziyordu (300 · 500); açık gökte ince yazı
-     sönük kalıyordu. Harf aralığı −3 → −2 px (−3 ince rakamlar içindi). Durumun BOYU aynı (12 px): okuma
-     alttan 31 px'e, "Gün doğumu"nun taban çizgisine o boyla bağlı. */
   .sky-weather__temperature {
     font-weight: 500;
     letter-spacing: -2px;
@@ -567,17 +493,8 @@
     font-weight: 600;
   }
 
-  /* Ad paletin rengiyle (istek: *"isim renk paletine uygun renklendir"*):
-     paletin üç durağı, gökte okunsun diye AÇIKLIĞI ≥ 0,90'a çekilmiş ve
-     doygunluğu 0,10'a tavanlı (tavansız pembe paletler sRGB dışına taşıp
-     kırmızı kanalı kırpıyor, açıklık düşüyordu — eski göğün ölçülmüş dersi).
-     Desteklemeyen tarayıcıda beyaza %18 palet. */
   .sky-weather__name {
     color: color-mix(in oklab, var(--brand-via) 18%, #fff);
-    /* Yumuşak koyu hâle: renkli ad açık gökte beyazdan bir kademe soluk
-       kalıyor (ölçüldü — en kötü sis göğünde 1,9:1, beyaz selamlama orada
-       ~3:1); hâle adı gökten ayırıyor. `text-shadow` DEĞİL: kırpılmış
-       gradyanın altına değil üstüne boyanırdı. */
     filter: drop-shadow(0 1px 6px rgb(12 40 68 / 0.38));
   }
   @supports (color: oklch(from red l c h)) {
@@ -594,8 +511,6 @@
     }
   }
 
-  /* Kartın tamamı tıklanır: düğme durağan, gerilmiş `::after` kartı kaplar ve
-     ayrıntı penceresini açar (kaynakta `__main` tıklamasız). */
   .sky-weather__trigger {
     display: block;
     border: 0;
@@ -628,13 +543,6 @@
   .sky-weather[data-live="off"] :is(*, *::before, *::after) {
     animation-play-state: paused !important;
   }
-  /* ⚠️ KUTLAMA GÜNÜ (2026-10-03, istek: *"kutlama tebriklerini bu kartta
-     yapalım, uzun banner'a gerek yok"*). Göğe dokunulmaz — hava o gün de hava.
-     Süs YAN BANTLARDA (`weather/CardParty.jsx` › `PARTY_*`): başlık, konum, derece ve
-     durum ortada, hiçbir parça bir harfin arkasına düşmez. Katman `z-index: 0`
-     ve DOM'da yazılardan önce: yazılar (konumlu, `z-index: auto`) üstüne
-     boyanır; derecenin vuruş alanı (`::after`, z 2) süsün de üstünde.
-     Hareket yalnız `no-preference`'ta; azaltılmışta parçalar sabit yerinde. */
   .sky-weather__party {
     position: absolute;
     inset: 0;
@@ -643,7 +551,6 @@
     overflow: hidden;
   }
   .sky-weather[data-celebration] .sky-weather__haze {
-    /* Altın sıcaklık iki üst köşede — kutlamanın tek zemin dokunuşu. */
     background:
       radial-gradient(ellipse at 4% 0%, #ffe48a3a, transparent 24%),
       radial-gradient(ellipse at 96% 0%, #ffe48a34, transparent 22%),
@@ -651,8 +558,6 @@
       radial-gradient(ellipse at 79% 37%, #dbf4ff5c, transparent 18%),
       radial-gradient(ellipse at 10% 84%, #f6f6df66, transparent 39%);
   }
-  /* Konfeti: tam boylu bir sütun (`span`) kendi boyu kadar aşağı kayar,
-     içindeki parça (`i`) döner ve yana salınır. */
   .sky-weather__confetti {
     position: absolute;
     top: -14px;
@@ -690,8 +595,6 @@
       animation: sky-spark-twinkle 4s ease-in-out infinite;
     }
   }
-  /* Rozet — konum satırının başında; zemini kendi rengi, gökten bağımsız
-     okunur (altın pilde koyu mürekkep). */
   .sky-weather__cel-chip {
     display: inline-flex;
     align-items: center;
@@ -727,8 +630,6 @@
       inset 0 0 0 1px rgb(255 255 255 / 0.45);
   }
 
-  /* Yüklenirken: kaynağın bulutlu göğü + yazıların yerinde hayaletler;
-     selamlama zaten yazılı (havaya bağlı değil). */
   .sky-weather__skel {
     position: absolute;
     display: block;

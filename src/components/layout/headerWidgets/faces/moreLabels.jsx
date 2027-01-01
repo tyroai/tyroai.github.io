@@ -12,10 +12,6 @@ import { useTrayCalendar, useWidgetPeek } from "./usePeeks"
 
 const LABEL = "text-[0.8125rem] font-semibold tabular-nums leading-none"
 
-/**
- * Bekleyen postalar: bayraklı posta sayısı ya da (`unread`) okunmamışlar; 0'da yok. Ad ya da konu
- * yüzde görünmez. Tepsi ve çentik ortak (çentikte sayı rozeti).
- */
 function usePendingMailIndicator(show = "value") {
   const { t } = useLocale()
   const data = useWidgetPeek("pending-mail")
@@ -33,7 +29,6 @@ export function MailLabel({ show = "value" }) {
   return <ShortText ind={usePendingMailIndicator(show)} />
 }
 
-/** Seyahatim: sıradaki yolculuğa kalan gün ("3g", "Bugün"); yolculuk sürerken yok. */
 function useTravelIndicator() {
   const { t, locale } = useLocale()
   const now = useMinuteNow()
@@ -51,10 +46,6 @@ export function TravelLabel() {
   return <ShortText ind={useTravelIndicator()} />
 }
 
-/**
- * Rapor günü: sıradaki piyasa raporuna kalan gün ("2g"), bugünse saati, yayımlandıysa ✓ — takvim
- * pakette, istek yok.
- */
 function useReportIndicator() {
   const { t, locale } = useLocale()
   const now = useMinuteNow()
@@ -80,7 +71,6 @@ export function ReportLabel() {
   return <ShortText ind={useReportIndicator()} />
 }
 
-/** Kısa görünen metin + ekran okuyucuya tam cümle (görünen kopya gizli). */
 function ShortText({ ind }) {
   if (!ind) return null
   return (
@@ -93,7 +83,6 @@ function ShortText({ ind }) {
   )
 }
 
-/** Çentik göstergesinin kaynağı (`notch/SlotIndicator`): değeri çocuğa verir; hook dışa açılmaz. */
 export function PendingMailIndicator({ face, children }) {
   return children(usePendingMailIndicator(face?.show))
 }

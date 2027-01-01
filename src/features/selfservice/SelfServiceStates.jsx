@@ -11,7 +11,6 @@ import { erpKind } from "@/lib/causeText"
 import { StateDetail } from "./StateDetail"
 import "./summary/phoneStats.css"
 
-/** Telefon düzeninin iskeleti: kutusuz özet satırı, sekmeler, arama + Süzgeç, ayraçlı satırlar. */
 function PhoneSkeleton() {
   return (
     <div aria-hidden="true" className="mt-5">
@@ -19,7 +18,7 @@ function PhoneSkeleton() {
         <span className="ms-skeleton block h-6 w-24 rounded-full" />
         <span className="ms-skeleton block size-6 rounded-full" />
       </div>
-      {/* Üç değerin kartı (`PhoneSummary`) kendi şeklinde. */}
+      { }
       <div className="ss-stats ms-surface">
         {[0, 1, 2].map((i) => (
           <span key={i} className="ss-stat">
@@ -48,10 +47,6 @@ function PhoneSkeleton() {
   )
 }
 
-/**
- * "Bilgilerim"in iskeleti — özet kartı (dönem çubuğuyla), sekmeler, araç çubuğu ve satırlar
- * gerçek yerlerinde (yükleme ile sonuç arasında sayfa zıplamasın). Telefonda telefonun düzeni.
- */
 export function BoardSkeleton() {
   const phone = usePhone()
   if (phone) return <PhoneSkeleton />
@@ -91,19 +86,11 @@ const KINDS = {
   signedOut: { icon: UserAccountIcon, tone: "brand" },
 }
 
-/**
- * Kayıtlar okunamadığında sebep ve çare — tek kart. "Bağlan" (Microsoft penceresi) YALNIZ işe
- * yarayacağında: izin ya da ek doğrulama gerekiyorsa, pencere kapandıysa ya da neden bilinmiyorsa.
- * ERP ortamında kullanıcı/rol eksiği, yönetici onayı ya da koşullu erişimde pencere bir şey
- * çözmez: düğme "Tekrar dene" olur (BT düzelttikten sonra), çare cümlesi `StateDetail`'de.
- */
 export function SelfServiceState({ status, detail, onConnect, onRetry, busy }) {
   const { t } = useLocale()
   const kind = KINDS[status] ?? KINDS.error
   const why = status === "denied" ? erpKind(detail) : null
   const connect = status === "denied" && (why === "consent" || why === "popup" || why === null)
-  // Oturumun süresi dolduysa (her sayfadaki şerit açık) kart da aynı tek çareyi sunar: "Yeniden giriş
-  // yap" — çoğu zaman şifresiz, aynı sayfaya döner. Kişi iki ayrı düğme arasında seçim yapmasın.
   const expired = useSessionExpired()
   const { reconnect, busy: reconnecting } = useReconnect()
   const action = expired

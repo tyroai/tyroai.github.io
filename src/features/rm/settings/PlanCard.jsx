@@ -23,7 +23,6 @@ function downloadPlan(st, name) {
   setTimeout(() => URL.revokeObjectURL(url), 1000)
 }
 
-/** Şu anki plan: kaynağı, beş sayısı, son kayıt; JSON olarak indirilir (ham plan). */
 export function PlanCard() {
   const { rt, locale } = useRmText()
   const { data } = useRm()

@@ -28,18 +28,11 @@ function LangSelect({ value, onChange, label, locale }) {
   )
 }
 
-/**
- * CANLI ÇEVİRİ paneli (header'daki düğmeden): konuştukça söylenen yazıya dökülür ve seçilen dile
- * çevrilir — altyazı gibi akar (çeviri büyük, söylenen küçük ve gri; süren cümle canlı). Motor ve
- * tercih penceredeymiş (`LiveTranslateCenter`): panel kapansa da dinleme sürer. Desteklemeyen
- * tarayıcıda ne yapılacağı açıkça söylenir.
- */
 export function LivePanel({ live, pref, setPref, mobile = false }) {
   const { t, locale } = useLocale()
   const list = useRef(null)
   const stick = useRef(true)
 
-  // Altyazı en alta yapışık akar; kişi yukarı kaydırdıysa yerinde kalır.
   useEffect(() => {
     const el = list.current
     if (el && stick.current) el.scrollTop = el.scrollHeight
@@ -72,7 +65,7 @@ export function LivePanel({ live, pref, setPref, mobile = false }) {
   return (
     <div className="lt" data-mobile={mobile ? "" : undefined}>
       <div className="lt-head">
-        {/* Telefonda başlık çekmecenin kendisinde. */}
+        { }
         {!mobile && <h2 className="lt-title">{t("tools.live.title")}</h2>}
         <div className="lt-langs">
           <LangSelect

@@ -18,11 +18,6 @@ import "./flow.css"
 import "./views.css"
 import "./colors.css"
 
-/**
- * tyroTicket — BT taleplerinin yönetici raporu (`docs/features/tyro-ticket.md`): giriş sekmesi özet,
- * öteki sekmeler tek soruya cevap verir. Ayrıntı basınca açılır; açıklama metni yok, her bölüm
- * görselle konuşur.
- */
 export function TyroTibotPage() {
   const { t } = useLocale()
   const { doc, opened, jobs, problem, refresh, settle } = useTibotReport()

@@ -1,11 +1,6 @@
 import { fold } from "@/lib/fold"
 import type { OneNotePage } from "./onenotePages"
 
-/**
- * Bul › OneNote'un gruplaması — OneNote'un kendi düzeni: defter › bölüm › sayfa. Defterler ve
- * bölümler en son düzenlenen önce, bölümün sayfaları en yeni önce. Saf: testli
- * (`tests/unit/onenoteGroups.test.ts`).
- */
 
 type GroupablePage = Pick<OneNotePage, "id" | "edited" | "notebookId" | "notebook" | "section"> & {
   sectionId?: string | null
@@ -31,7 +26,6 @@ const newer = (a: { latest: Date | null }, b: { latest: Date | null }) =>
   time(b.latest) - time(a.latest)
 const later = (a: Date | null, b: Date | null) => (time(b) > time(a) ? b : a)
 
-// Kimlik varsa o (aynı adlı iki bölüm ayrı kalır); `$expand`sız cevapta ad.
 const notebookKey = (p: GroupablePage) => p.notebookId || `n:${fold(p.notebook)}`
 const sectionKey = (p: GroupablePage, nb: string) => p.sectionId || `${nb}|s:${fold(p.section)}`
 
@@ -67,13 +61,11 @@ export function groupBySection<T extends GroupablePage>(
   return out.sort(newer)
 }
 
-/** En son düzenlenen `n` bölümün anahtarı (defterden bağımsız): açılışta açık gelenler. */
 export function recentSectionKeys(groups: readonly OneNoteNotebookGroup<GroupablePage>[], n = 2) {
   const all = groups.flatMap((g) => g.sections).sort(newer)
   return new Set(all.slice(0, n).map((s) => s.key))
 }
 
-/** Defter ve bölüm bilgisi hiç yok (sorgu `$expand`sız döndü): gruplamak anlamsız, düz liste. */
 export function isUngrouped(groups: readonly OneNoteNotebookGroup<GroupablePage>[]) {
   return groups.length === 1 && !groups[0].name && groups[0].sections.every((s) => !s.name)
 }

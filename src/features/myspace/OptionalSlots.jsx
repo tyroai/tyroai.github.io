@@ -10,18 +10,6 @@ import { pillClass } from "./templatePill"
 
 const MARK = "\u0000"
 
-/**
- * İSTEĞE BAĞLI ALANLAR — masrafta açıklama · fiş no · firma adı · lokasyon ·
- * kişi sayısı · yansıtma şirketi (`addable` alanlar, bkz. lib/promptTemplates.js).
- *
- * Cümlenin SONUNDA tek bir "+ isteğe bağlı ˅" düğmesi; basınca hepsi bir
- * listede açılır, varsayılanı olanın yanında "varsayılan: yurtiçi" yazar (asistanın
- * sormadan kullanacağı değer). Seçilen alan cümleye girer — varsayılanlı olan
- * VARSAYILANI SEÇİLİ, yazılan alan boş ve odaklı — × ya da listede yeniden
- * basmak çıkarır. Eklenmeyen alan gönderilen metne hiç girmez, HR MCP'nin
- * varsayılanı gider. Bir tur alt satırda ayrı bir "İsteğe bağlı: + …" dizisiydi;
- * istek üzerine cümlenin sonuna tek menü olarak alındı.
- */
 export function OptionalMenu({ tkey, values, onChange }) {
   const { t, locale } = useLocale()
   const [open, setOpen] = useState(false)
@@ -110,7 +98,6 @@ export function OptionalMenu({ tkey, values, onChange }) {
   )
 }
 
-/** Eklenmiş isteğe bağlı alan: yan cümle + alanın kendisi + kaldırma düğmesi. */
 export function AddedClause({ name, slot, onChange, children }) {
   const { t } = useLocale()
   const [before, after] = t(slot.clause, { value: MARK }).split(MARK)

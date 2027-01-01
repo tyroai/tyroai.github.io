@@ -4,7 +4,6 @@ import { useWidgetData } from "@/hooks/useWidgetData"
 import { STATUS } from "@/lib/graph"
 import { OOF_TTL, fetchOwnOof, onLeaveToday, oofReminder } from "@/features/widgets/lib/oofHealth"
 
-/** ERP izin kaydı: bellekte varsa o (Self Servis ya da İzin bakiyem okumuş), yoksa hafif okuma. */
 async function leaveRecords(account) {
   const known = peekSelfService(account) ?? peekLeaveSummary(account)
   const res =
@@ -12,10 +11,6 @@ async function leaveRecords(account) {
   return res?.status === STATUS.ready ? (res.data?.leaves ?? null) : null
 }
 
-/**
- * Otomatik yanıt + (gerekirse) bugün izinde mi. ERP'ye YALNIZ otomatik yanıt süresiz ya da
- * bitişi geçmişken sorulur — hatırlatma o zaman söz konusu; sonuç altı saat önbellekte.
- */
 async function fetchBriefOof(instance, account) {
   const res = await fetchOwnOof(instance, account)
   if (res.status !== STATUS.ready) return res
@@ -26,7 +21,6 @@ async function fetchBriefOof(instance, account) {
   return { status: STATUS.ready, data: { ...res.data, onLeave } }
 }
 
-/** Brifingin "Otomatik yanıtın hâlâ açık" satırı gösterilsin mi (`features/widgets/lib/oofHealth` › `oofReminder`). */
 export function useBriefOof(now) {
   const res = useWidgetData("own-oof", fetchBriefOof, OOF_TTL)
   return res.status === STATUS.ready && oofReminder(res.data, res.data.onLeave, now)

@@ -6,13 +6,6 @@ import { MailDetailCard } from "@/components/common/mail/MailDetailCard"
 import { useLocale } from "@/hooks/useLocale"
 import { TaskPreviewCard } from "./TaskPreviewCard"
 
-/**
- * Özetin önizlemesinin içi, türüne göre — yan kartta ve telefondaki pencerede
- * aynı: toplantı (`EventDetailCard`, yanıt düğmeleriyle), posta (çentikteki
- * posta kartı `MailDetailCard`), Keşfet bildirimi (aynı kart, eylemi
- * "Keşfet'te aç"), görev (`TaskPreviewCard`). `item.openTo`: görev ya da
- * bildirimin uygulama içi adresi.
- */
 export function PreviewContent({ kind, item, onDone }) {
   const { t } = useLocale()
   if (kind === "event") return <EventDetailCard event={item} onAnswered={onDone} />

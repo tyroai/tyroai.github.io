@@ -43,7 +43,6 @@ function Footer({ err, busy, onClose, children }) {
   )
 }
 
-/** Hücreye yazılan saat kapasiteyi aşıyor: onay kutusuyla fazla mesaiyle yaz (v5.8). */
 export function CellOverDialog({ e, onClose }) {
   const { rt } = useRmText()
   const [ok, setOk] = useState(false)
@@ -82,7 +81,6 @@ export function CellOverDialog({ e, onClose }) {
   )
 }
 
-/** Kişiyi projeden çıkar: kuralları, elle günleri ve ekip üyeliği gider (v5.8). */
 export function RemoveDialog({ e, onClose }) {
   const { rt, locale } = useRmText()
   const { data, people } = useRm()

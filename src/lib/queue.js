@@ -1,7 +1,3 @@
-/**
- * Eşzamanlılık sınırı: en çok `limit` iş aynı anda, fazlası sırayla bekler. Akış kartlarının
- * kapak istekleri (her biri iki Graph isteği) kaydırırken fırtınaya dönmesin diye.
- */
 export function createQueue(limit) {
   let active = 0
   const waiting = []

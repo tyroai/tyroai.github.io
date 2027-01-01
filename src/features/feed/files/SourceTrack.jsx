@@ -3,19 +3,8 @@ import { useLocale } from "@/hooks/useLocale"
 import { FIND_SCOPES, VERTICALS } from "@/lib/findScope"
 import { useEdgeFade } from "./useEdgeFade"
 
-// Kişiler ↔ dosya kaynağı geçişi görünümü (ve şeridi) yeniden kurar: basılan dilimin odağı yeni
-// şeridin aynı dilimine taşınır, klavyedeki kişi yerini kaybetmez.
 let carryFocus = null
 
-/**
- * KAPSAM ŞERİDİ — Tümü · Kişiler · Ofisler | OneDrive · SharePoint · Şirket · E-posta ekleri ·
- * OneNote.
- * Kişiler ve Ofisler Bul'un kendi görünümleri, öbürleri dosya kaynakları (aradaki ince çizgi).
- *
- * Sakin dil: ray, çerçeve ve simge yok; seçili dilim yumuşak marka zemininde. Sığmazsa yana
- * kayar ve kesik kenar solar (sonu görünür, devamı olduğu anlaşılır); seçili dilim görünür
- * alana getirilir.
- */
 export function SourceTrack({ value, onChange }) {
   const { t } = useLocale()
   const railRef = useRef(null)

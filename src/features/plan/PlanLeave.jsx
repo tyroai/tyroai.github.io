@@ -8,7 +8,6 @@ import "./planLeave.css"
 
 const dayOf = (key) => new Date(`${key}T00:00:00`)
 
-/** İzin kaydının kısa anlatımı: "1 Ara – 5 Ara · 5 gün" ya da yarım günde saat aralığı. */
 function leaveSpan(row, t, locale) {
   const { firstKey, lastKey, leave, clock } = row
   const dates =
@@ -25,10 +24,6 @@ function leaveSpan(row, t, locale) {
   return [dates, length].filter(Boolean).join(" · ")
 }
 
-/**
- * Listede kendi iznim (Self Servis kaydı): tür, tarih aralığı, süre ve durum. Onaydaki kesik
- * kenarlı. Basınca yalnız bilgi kartı açılır; izin talebi Planlama'da açılmaz.
- */
 export function LeaveRow({ item, onOpen }) {
   const { t, locale } = useLocale()
   const title = item.title || t("plan.leave.fallback")
@@ -56,7 +51,6 @@ export function LeaveRow({ item, onOpen }) {
   )
 }
 
-/** İzin kaydının bilgi kartı (pencere ya da alt çekmece gövdesi). */
 export function LeaveDetail({ row, onClose }) {
   const { t, locale } = useLocale()
   const navigate = useNavigate()

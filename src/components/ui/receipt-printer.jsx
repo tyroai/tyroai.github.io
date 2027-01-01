@@ -1,28 +1,3 @@
-/*
- * Receipt printer — EasyUI (easyui.site) › payment-receipt-printer bileşeninden JSX'e uyarlandı.
- *
- * MIT License · Copyright (c) 2026 Suraj Maurya
- * Permission is hereby granted, free of charge, to any person obtaining a copy of this software
- * and associated documentation files (the "Software"), to deal in the Software without
- * restriction, including without limitation the rights to use, copy, modify, merge, publish,
- * distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the
- * Software is furnished to do so, subject to the following conditions: The above copyright
- * notice and this permission notice shall be included in all copies or substantial portions of
- * the Software. THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
- * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A
- * PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE
- * LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR
- * OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
- * DEALINGS IN THE SOFTWARE.
- *
- * Uyarlama: görünüm ve hareket kaynağın aynısı (durum kartı · titreyen yazıcı gövdesi · ağızdan
- * kayan termal kâğıt · barkod · Tekrar yazdır / Kopyala). İkonlar Hugeicons, hareket
- * `motion/react`; kaynağın renk, gölge ve puntoları `receipt-printer.css`te (yazıcıyla birlikte
- * iner). Kâğıdın sabit üç satırı (sipariş no · tarih · ödeme) ve toplam kademeleri dışarıdan
- * verilen satırlar oldu (`meta`, `summary`, `totals`); ekrandaki her metin `labels` ile çevrilir.
- * Kopyala sipariş numarası yerine `copyText`i panoya yazar. Yalnız açık kâğıt (kaynağın varsayılanı).
- * Yazı tipleri ve köşeler sitenin ölçüleri: JetBrains Mono, başlıklarda Geist (yoksa Inter).
- */
 import { useCallback, useEffect, useRef, useState } from "react"
 import { motion, useReducedMotion } from "motion/react"
 import { HugeiconsIcon } from "@hugeicons/react"
@@ -54,7 +29,6 @@ const LABELS = {
   copied: "Copied",
 }
 
-// Termal barkodun çubukları (x, genişlik) — kaynağın deseni.
 const BARS = [
   [0, 3],
   [5, 1.5],
@@ -116,13 +90,11 @@ function copyToClipboard(text) {
     try {
       document.execCommand("copy")
     } catch {
-      /* pano yok: sessizce geç */
     }
     area.remove()
   }
 }
 
-// Kâğıdın tırtıklı kesik kenarı (üst ve alt).
 function Edge({ side }) {
   const top = side === "top"
   return (
@@ -144,13 +116,6 @@ function Edge({ side }) {
   )
 }
 
-/**
- * Animasyonlu fiş yazıcısı: üstte durum kartı, siyah yazıcı gövdesi (yazarken hafifçe titrer),
- * ağzından kayarak çıkan termal kâğıt ve altta Tekrar yazdır / Kopyala. Azaltılmış harekette
- * kâğıt baştan çıkmış çizilir. `meta`: `[{ label, value, icon?, strong? }]` · `items`:
- * `[{ name, price, quantity?, description? }]` · `summary` / `totals`: `[{ label, value }]`
- * (toplam satırları kalın; ilki, özet satırı varsa, üst çizgili).
- */
 export function ReceiptPrinter({
   status: controlledStatus,
   merchant,
@@ -248,7 +213,7 @@ export function ReceiptPrinter({
       role="region"
       aria-label={labels.region}
     >
-      {/* 1. Durum kartı */}
+      { }
       {showStatusCard && (
         <motion.div
           initial={reduce ? false : { opacity: 0, y: -10, scale: 0.96 }}
@@ -280,7 +245,7 @@ export function ReceiptPrinter({
         </motion.div>
       )}
 
-      {/* 2. Yazıcı gövdesi */}
+      { }
       <div className="relative flex w-full flex-col items-center">
         <motion.div
           animate={
@@ -317,13 +282,13 @@ export function ReceiptPrinter({
               </span>
             </div>
           </div>
-          {/* Kâğıdın çıktığı ağız */}
+          { }
           <div className="rp-slot relative flex h-3 w-full items-center justify-center overflow-hidden rounded-full">
             <div className="rp-roller h-px w-3/4" />
           </div>
         </motion.div>
 
-        {/* 3. Ağızdan kayan kâğıt */}
+        { }
         <div className="relative z-10 -mt-1.5 flex w-full justify-center overflow-hidden pb-4 pt-1">
           <motion.div
             key={printKey}
@@ -448,7 +413,7 @@ export function ReceiptPrinter({
         </div>
       </div>
 
-      {/* 4. Tekrar yazdır · Kopyala */}
+      { }
       {showActions && (
         <motion.div
           initial={reduce ? false : { opacity: 0, y: 10 }}

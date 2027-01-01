@@ -7,34 +7,11 @@ import { useSignOut } from "@/hooks/useSignOut"
 import { useLocale } from "@/hooks/useLocale"
 import { DV_SESSION_EXPIRED } from "@/lib/dataverse"
 
-/**
- * KATALOG OKUNAMADI ŞERİDİ — "soramadık ≠ veri yok".
- *
- * Katalog Dataverse'ten okunamadığında liste son Dataverse önbelleğinde kalır ya da
- * boştur (pakete gömülü yedek liste yok — `catalogMerge.js`); şerit bunun neden
- * olduğunu söyler. Şerit yalnızca çekim DÜŞTÜĞÜNDE çizilir; başarılı okumada tek
- * piksel değişmez.
- *
- * ⚠️ MANŞET HATANIN KODUNDAN SEÇİLİR. Tek bir "yetkiniz kısıtlı,
- * yöneticinize sorun" cümlesi sahadaki en sık hatada YANLIŞTI: belirtecin
- * süresi dolmuştu ve çözüm kullanıcının kendisindeydi. Süresi dolmuş
- * oturumda düğme var (çıkış → giriş), yetki hatasında YOK — basılacak bir
- * şey yok.
- *
- * ⚠️ Gövde MÜREKKEPTE, `muted` DEĞİL: orada yazan şey kullanıcının yapacağı
- * iş, sayfanın en okunması gereken cümlesi. Ham `Error.message` silinmez
- * (bir destek turunda tek teşhis kaynağı odur) ama KAPALI başlar.
- */
 export function ConfigAlert({ error }) {
   const { t } = useLocale()
-  // ⚠️ `instance.logoutRedirect` DOĞRUDAN çağrılmaz: paylaşılan çıkış
-  // `markSignedOut()`u redirect'ten önce yazıyor ve o işaret olmadan sessiz
-  // SSO kullanıcıyı /login'de anında geri içeri alırdı — yani "çıkış yap ve
-  // tekrar gir" düğmesi hiçbir şey yapmamış gibi görünürdü.
   const signOut = useSignOut()
   const sessionExpired = useSessionExpired()
   const expired = error.code === DV_SESSION_EXPIRED
-  // Oturum uyarısı zaten her sayfanın üstünde (`SessionExpiredBanner`): aynı cümle iki kez yazılmasın.
   if (expired && sessionExpired) return null
   const kind = expired ? "expired" : "generic"
   return (

@@ -7,7 +7,6 @@ import { useLocale } from "@/hooks/useLocale"
 import { localDayKey } from "@/lib/todo"
 import { dueLabel } from "@/lib/todoInsights"
 
-/** Son tarih çipi: görünen etiket + üstünde saydam yerel tarih seçici (dokunmatikte doğal seçici). */
 function DueChip({ item, onEdit, today }) {
   const { t, locale } = useLocale()
   const label = dueLabel(item.due, today, t, locale) ?? t("voiceNote.addDue")
@@ -26,7 +25,6 @@ function DueChip({ item, onEdit, today }) {
   )
 }
 
-/** Tek madde: seçim kutusu, düzenlenebilir başlık, tarih ve kişi çipleri, dayandığı söz. */
 function ItemRow({ item, on, flow, today }) {
   const { t } = useLocale()
   return (
@@ -42,7 +40,7 @@ function ItemRow({ item, on, flow, today }) {
         {on && <HugeiconsIcon icon={Tick02Icon} strokeWidth={2.4} aria-hidden="true" />}
       </button>
       <div className="vn-item-body">
-        {/* Çok satırlı: uzun görev adı kesilmeden okunur ve düzeltilir (boy içerikle büyür). */}
+        { }
         <textarea
           className="vn-title no-ios-zoom"
           rows={1}
@@ -72,10 +70,6 @@ function ItemRow({ item, on, flow, today }) {
   )
 }
 
-/**
- * TYRO'nun çıkardığı maddeler: hepsi seçili gelir, kişi istemediğini bırakır, başlığı ve tarihi
- * düzeltir. Madde yoksa nedeni (ajanın notu) ve notu tek görev olarak ekleme yolu.
- */
 export function NoteReview({ flow }) {
   const { t } = useLocale()
   const today = localDayKey()

@@ -9,10 +9,6 @@ import { Option } from "./Option"
 
 const SHOWN = 8
 
-/**
- * Uzun listeli filtre başlığı: kapalıyken seçilenleri yazar; açınca arama ve en çok talepli sekiz
- * seçenek. `start`: açık başlasın.
- */
 export function PickList({ dim, counts, picked, onPick, start = false }) {
   const { t, doc, words } = useReport()
   const id = useId()
@@ -29,7 +25,6 @@ export function PickList({ dim, counts, picked, onPick, start = false }) {
       count: counts.get(i) ?? 0,
     }))
     const q = fold(query.trim())
-    // Seçilenler hep üstte görünür; gerisi çoktan aza.
     return all
       .filter((o) => !q || fold(`${o.name} ${o.under}`).includes(q))
       .sort((a, b) => picked.includes(b.i) - picked.includes(a.i) || b.count - a.count)

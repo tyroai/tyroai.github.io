@@ -1,6 +1,5 @@
 import { highlightRanges } from "@/lib/filesFormat"
 
-/** Sorgunun geçtiği yerler vurgulu (Türkçe harf duyarsız; `innerHTML` yok). */
 export function SpotlightMark({ text, query }) {
   const ranges = query ? highlightRanges(text, query) : []
   if (!ranges.length) return text

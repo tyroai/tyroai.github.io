@@ -26,16 +26,6 @@ const isMac = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigat
 const KEYS = isMac ? "⌥⌘K" : "Ctrl+Alt+K"
 const button = () => document.querySelector('[data-tour="control"]')
 
-/**
- * DENETİM MERKEZİ (macOS'un Denetim Merkezi gibi; header'da çanın solunda): sık kullanılan
- * araçlar tek pencerede — Odak ve Sunum modu, koyu görünüm, çentik, hızlı görev, kısayollar ve
- * header'a girebilen widget'lar (Tyrofy, Piyasa, odak sayacı, dünya saati, notlar, hava …).
- * Kutucuk panelin içinde çalışır; süren şey (radyo, açık mod) header'da görünür; kalıcı yer
- * bilerek seçilir (`PinMenu`). Masaüstünde ve tablette düğmeden yapışkan açılan pencere,
- * telefonda alttan çekmece. Kod ilk niyette ya da boşta iner (`ControlCenterGate`); yer
- * tutucuda basılmışsa açık gelir, odak düğmede kalır. Arama komutu ve ⌥⌘K da açar
- * (`requestControl`). Çentiği düzenle: pencere kapanır, yuva seçici düğmenin altında açılır.
- */
 export default function ControlCenter() {
   const { t } = useLocale()
   const mobile = useIsMobile()
@@ -71,8 +61,6 @@ export default function ControlCenter() {
     [navigate],
   )
 
-  // Cam (deneysel) pencerenin kabında: içteki öğe arkayı bulanıklaştıramaz (kabın açılış
-  // animasyonu bulanıklığın kökü olur). Telefonda çekmece kendi yüzeyi: düz.
   const glass = useControlLook() === "glass" && !mobile
   const title = t("control.title")
   return (

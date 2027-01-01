@@ -3,11 +3,6 @@ import { cn } from "@/lib/utils"
 const R = 54
 const C = 2 * Math.PI * R
 
-/**
- * Apple'ın zamanlayıcısı gibi halka: kalan süre oranında dolu (`progress` 0–1), uçlar yuvarlak;
- * bitince durumun yeşilinde. Renk marka mürekkebinden: Renkli ve Koyu kartta da okunur. Saniyede
- * bir adım (geçiş yok: sürekli animasyon değil).
- */
 export function TimerRing({ progress, done = false, className, children }) {
   return (
     <div className={cn("relative grid shrink-0 place-items-center", className)}>

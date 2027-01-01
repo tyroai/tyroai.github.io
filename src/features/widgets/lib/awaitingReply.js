@@ -3,19 +3,10 @@ import { AWAIT_DAYS, AWAIT_MAX, awaitCandidates, hasReply } from "@/features/wid
 
 const MAIL = ["Mail.Read"]
 const enc = encodeURIComponent
-// Posta kutusu başına eşzamanlı istek sınırı 4: konuşmalar dörderli sorulur.
 const PARALLEL = 4
-/** Konuşmalar her açılışta yeniden sorulmasın: beş dakika. */
 export const AWAIT_TTL = 15 * 60_000
-/** Görünüm kapalıyken okunacak bir şey yok (kancanın sabit yükleyicisi). */
 export const idleAwaiting = async () => ({ status: STATUS.ready, data: { items: [] } })
 
-/**
- * "Yanıt bekleyen" postalar (`Mail.Read`, yeni izin yok): son 14 günde gönderilenler, adaylar
- * ayıklanır (`features/widgets/lib/mailFollow`), her adayın konuşmasına bakılır — gönderimden sonra başkasından
- * posta yoksa yanıt bekliyor. Yalnız kartın bu görünümü açılınca okunur; önbellek
- * `useWidgetData`da (çıkışta silinir).
- */
 export async function fetchAwaitingReply(instance, account) {
   const since = new Date(Date.now() - AWAIT_DAYS * 86_400_000).toISOString()
   const sent = await graphGet(instance, account, {
@@ -43,7 +34,6 @@ export async function fetchAwaitingReply(instance, account) {
     )
     chunk.forEach((c, k) => {
       const res = threads[k]
-      // Konuşma okunamadıysa aday gösterilmez: emin olunmadan "yanıt yok" denmez.
       if (res.status === STATUS.ready && !hasReply(res.data.value ?? [], c.sent, me))
         waiting.push(c)
     })

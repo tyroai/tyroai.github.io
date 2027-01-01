@@ -1,4 +1,3 @@
-// Onaylarım metinleri (Türkçe) yalnız o sayfanın parçasıyla iner; bkz. lib/i18nDictionaries.
 export const strings = {
   "approvals.eyebrow": "İş akışı · Onay",
   "approvals.title": "Onaylarım",

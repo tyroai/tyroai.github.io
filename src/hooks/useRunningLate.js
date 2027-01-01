@@ -7,15 +7,9 @@ import { notify } from "@/lib/notify"
 import { LATE_UNDO_MS, lateMail, lateMessage } from "@/lib/runningLate"
 import { onSessionClear } from "@/lib/sessionCache"
 
-/**
- * "Geç kalıyorum"un durumu, toplantı başına: `idle` · `waiting` (8 sn geri alma ya da gönderim
- * sürüyor) · `sent`. Bekleyen gönderim modülde durur: pencere ya da kart kapansa da gider; "Geri
- * al" bildirimin düğmesinde. Kayıt yalnız bellekte ve çıkışta silinir (`clearRunningLate`,
- * `lib/sessionCache`). Kurallar ve postanın metni `lib/runningLate`.
- */
-const timers = new Map() // toplantı → bekleyen gönderim
-const busy = new Set() // gönderimi süren toplantılar
-const sent = new Map() // toplantı → dakika
+const timers = new Map()
+const busy = new Set()
+const sent = new Map()
 const listeners = new Set()
 let version = 0
 
@@ -77,7 +71,6 @@ export function useRunningLate(event) {
           notify.success(t("calendar.late.sent"), { id: toast, description: message.body })
           return
         }
-        // İzin onayı açılır pencere ister: ancak kişinin bastığı düğmeden (bildirimdeki).
         notify.error(t("calendar.late.failed"), {
           id: toast,
           action: {
@@ -108,7 +101,6 @@ export function useRunningLate(event) {
         action: {
           label: t("calendar.late.undo"),
           onClick: () => {
-            // Süre dolduysa gönderim başladı: geri alınamaz.
             if (!timers.has(id)) return
             clearTimeout(timers.get(id))
             timers.delete(id)

@@ -1,10 +1,6 @@
 import { ALERT_LEAD_MS } from "@/features/meeting-alert/lib/meetingAlert"
 import { cn } from "@/lib/utils"
 
-/**
- * Kalan sürenin halkası: 15 dk'dan sıfıra boşalır. Sakinken paletin
- * gradyanı, son dakikada sıcak turuncu, başlayınca dolu. `children` ortada.
- */
 export function CountdownRing({ msLeft, phase, size = 168, stroke = 8, children, className }) {
   const r = (size - stroke) / 2
   const c = 2 * Math.PI * r

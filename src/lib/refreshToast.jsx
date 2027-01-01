@@ -2,26 +2,10 @@ import { toast } from "sonner"
 import { DataRefreshToast } from "@/components/common/DataRefreshToast"
 import { placeToastStack } from "@/lib/toastAvoid"
 
-/**
- * Bildirimlerin tek çizim yolu: veri yenilemesi (`startRefreshToast`) ve tek atımlık
- * sonuçlar (`showResultToast`; düz çağrılar için `notify`, `@/lib/notify`). Hepsi aynı
- * kartı (`DataRefreshToast`) çizer: her yer kendi bildirimini çizdiğinde ifade, yer ve
- * davranış zamanla ayrışıyordu. Her kartta kapatma çarpısı var (`onClose` → `toast.dismiss`).
- *
- * Sağ altta, uygulamanın tek yığını (`Toaster` da sağ altta; güncelleme kartı aynı yığında).
- * Sağ panel ya da besteci oradaysa yığın onlardan kaçar: `placeToastStack`, lib/toastAvoid.js.
- *
- *   const t = startRefreshToast({ title })
- *   t.progress({ label, step, totalSteps })
- *   t.success({ title, detail })   // ya da t.error({ title, detail, action })
- */
 const OPTS = { position: "bottom-right", unstyled: true, duration: Infinity }
 
-/** Durum başına varsayılan süre (ms): uyarı ve hata okunacak metin taşıyor. */
 export const RESULT_DURATION = { success: 5000, info: 5000, warning: 7000, error: 9000 }
-/** Soru cevap bekler: bir dakika durur (kişi okuyup karar versin). */
 export const ASK_DURATION = 60000
-/** Eylemli bildirim daha uzun yaşar: kullanıcı okuyup düğmeye basacak. */
 export const ACTION_DURATION = 15000
 
 export function resultDuration(state, hasAction = false) {
@@ -30,8 +14,6 @@ export function resultDuration(state, hasAction = false) {
   return RESULT_DURATION[state] ?? RESULT_DURATION.success
 }
 
-// Eylem sonner'ınki gibi davranır: basınca bildirim kapanır. Açık kalsın isteyen
-// `onClick` içinde `event.preventDefault()` çağırır.
 function closingAction(action, id) {
   if (!action) return undefined
   return {
@@ -45,7 +27,6 @@ function closingAction(action, id) {
 
 export function startRefreshToast({ title }) {
   placeToastStack()
-  // Çarpı her aşamada: takılan bir yenileme bildirimi de kapatılabilsin.
   const id = toast.custom(
     (toastId) => (
       <DataRefreshToast state="loading" title={title} onClose={() => toast.dismiss(toastId)} />
@@ -77,7 +58,6 @@ export function startRefreshToast({ title }) {
         { ...OPTS, id, duration: 4500 },
       )
     },
-    /** @param {{ title: string, detail?: string, action?: { label: string, onClick: Function } }} opts */
     error({ title: t, detail, action }) {
       toast.custom(
         () => (
@@ -95,21 +75,6 @@ export function startRefreshToast({ title }) {
   }
 }
 
-/**
- * Tek atımlık sonuç bildirimi — yükleme aşaması olmayan işler için. Dönüş: toast kimliği.
- *
- * @param {{
- *   state?: "success" | "info" | "warning" | "error" | "ask",
- *   title: string,
- *   detail?: string,
- *   action?: { label: string, onClick: Function },
- *   secondary?: { label: string, onClick?: Function },
- *   icon?: object,
- *   duration?: number,
- *   id?: string | number,
- * }} opts `id` verilirse aynı kimlikli bildirim yığılmaz, yerinde tazelenir; `duration`
- *   durumun varsayılan süresini ezer.
- */
 export function showResultToast({
   state = "success",
   title,

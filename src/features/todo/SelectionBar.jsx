@@ -11,12 +11,6 @@ import { TaskTitles } from "./TaskTitles"
 const BUTTON =
   "inline-flex h-control shrink-0 items-center justify-center gap-1.5 rounded-full px-3 text-callout outline-none transition focus-visible:ring-2 focus-visible:ring-brand/30 disabled:pointer-events-none disabled:opacity-40"
 
-/**
- * Çoklu seçimin alt çubuğu: sayı, tümünü seç, tamamla ve sil. Listenin dibine yapışır
- * (telefonda başparmağın altında). İşler sırayla yürür — posta kutusunun eşzamanlılık
- * sınırı — ve ilk retle durur: `useTodoBoard` reddi geri alıp tek bildirim çıkarır,
- * kalanlar seçili kalır ve yeniden denenebilir.
- */
 export function SelectionBar({ selection, board, listById, onCompleted }) {
   const { t } = useLocale()
   const [confirm, setConfirm] = useState(false)

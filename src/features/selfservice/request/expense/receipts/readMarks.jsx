@@ -7,17 +7,12 @@ import { cn } from "@/lib/utils"
 
 const ReadMarks = createContext(null)
 
-/** Fişten okunan değerler (kalem → alan → değer): kalemlerin hücreleri işaretlerini buradan okur. */
 export function ReadMarksProvider({ marks, children }) {
   return <ReadMarks.Provider value={marks}>{children}</ReadMarks.Provider>
 }
 
 const same = (a, b) => (a instanceof Date || b instanceof Date ? sameDay(a, b) : a === b)
 
-/**
- * Hücrenin "fişten okundu" işareti (sihirli değnek): değer hâlâ fişten okunan değerse görünür;
- * kişi değiştirince kendiliğinden söner.
- */
 export function ReadMark({ rowId, field, value, className }) {
   const marks = useContext(ReadMarks)
   const { t } = useLocale()

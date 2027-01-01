@@ -29,13 +29,6 @@ import "./focusTimer.css"
 const ROUND =
   "relative grid size-11 shrink-0 place-items-center rounded-full transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/50 [&_svg]:size-5"
 
-/**
- * Odak sayacı — Apple'ın zamanlayıcısı gibi: halkada kalan süre, altında bitiş saati; büyük
- * yuvarlak Başlat/Duraklat, yanında Sıfırla. Süre 15 · 25 · 50 dk (çalışırken gizli). Sayaç
- * sayfadan bağımsız (`lib/focusTimer`): sayfa değişse de sürer, bitince header'daki uyarı haber
- * verir; header'a konunca kalan süre ikonun yanında akar. Dar kartta süreler halkanın altında,
- * genişte sağ sütunda.
- */
 export function FocusTimerWidget({ className }) {
   const { t, locale } = useLocale()
   const timer = useFocusTimer()
@@ -56,7 +49,6 @@ export function FocusTimerWidget({ className }) {
         ? t("widgets.focusTimer.done")
         : t("widgets.focusTimer.ready", { m: timer.minutes })
 
-  // `tip`: düğmenin ne yapacağı (ipucu balonu; ad ekran okuyucuda).
   const primary = running
     ? {
         label: t("widgets.focusTimer.pause"),
@@ -88,7 +80,6 @@ export function FocusTimerWidget({ className }) {
       label={t("widgets.focusTimer.length")}
       value={timer.minutes}
       onChange={setTimerMinutes}
-      // Yalnız sayı (dar kartta "15 dk" sığmıyordu); grubun adı "Süre (dakika)", ipucunda "15 dk".
       options={PRESETS.map((m) => ({
         value: m,
         label: String(m),
@@ -122,7 +113,7 @@ export function FocusTimerWidget({ className }) {
         </TimerRing>
         <div className="flex min-w-0 flex-1 flex-col items-start gap-3">
           {presets && <div className="ft-presets-side w-full">{presets}</div>}
-          {/* Çok dar kartta düğmeler alt alta: halkanın yanına sığsın. */}
+          { }
           <div className="ft-controls flex items-center gap-2">
             <Tooltip>
               <TooltipTrigger asChild>

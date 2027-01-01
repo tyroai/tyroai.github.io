@@ -6,11 +6,6 @@ import { dueLabel } from "@/lib/todoInsights"
 import { cn } from "@/lib/utils"
 import { isolate } from "@/lib/bidi"
 
-/**
- * Planner satırı: solda tamamla kutusu (Bugünün odağı'nın yuvarlak kutusu; başlamış işte içinde
- * mavi nokta), satırın kalanı işi Planner'da açar. İşaretliyken yazılıyor: kutu kilitli, başlık
- * çizili.
- */
 export function PlannerRow({ task, tenant, today, checked, onComplete }) {
   const { t, locale } = useLocale()
   const key = task.due ? localDayKey(task.due) : null

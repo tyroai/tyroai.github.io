@@ -6,12 +6,6 @@ import { cn } from "@/lib/utils"
 import { countdownPhrase, countdownShort } from "./horizonFormat"
 import { useHorizon } from "./useHorizon"
 
-/**
- * Header tepsisinde Ufukta'nın kısa bilgisi: sıradaki hedefe kalan süre kısaltmayla ("3g" · "3a" ·
- * "2s"), yoksa en eski gecikmiş ("−3g", kırmızımsı); sıradaki hedef riskteyse kehribar (`paceOf`).
- * Hedef yoksa yalnız ikon kalır. Ekran okuyucuya tam cümle ("3 gün kaldı, riskte"): kısaltma
- * düğmenin adında anlamsız kalırdı.
- */
 export function HorizonLabel({ className }) {
   const ind = useHorizonIndicator()
   if (!ind) return null
@@ -30,7 +24,6 @@ export function HorizonLabel({ className }) {
   )
 }
 
-/** Tepsi ve çentik ortak: kısaltma, tam cümle; gecikmiş ya da riskteyse `alert`. Hedef yoksa `null`. */
 function useHorizonIndicator() {
   const { t, locale } = useLocale()
   const now = useMinuteNow()
@@ -52,7 +45,6 @@ function useHorizonIndicator() {
   }
 }
 
-/** Çentik göstergesinin kaynağı (`notch/SlotIndicator`): değeri çocuğa verir; hook dışa açılmaz. */
 export function HorizonIndicator({ children }) {
   return children(useHorizonIndicator())
 }

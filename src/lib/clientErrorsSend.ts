@@ -1,16 +1,11 @@
 import type { ClientErrorInput } from "@/lib/clientErrors"
 
-/**
- * Hata kaydının tembel yarısı: tekrar süzgeci, tarayıcı bilgisi ve gönderim. İlk pakette yalnız
- * `lib/clientErrors` durur; bu parça ilk hata anında iner. Kurallar orada.
- */
 
 const SAME_MS = 10 * 60_000
 const SESSION_MAX = 20
 const seen = new Map<string, number>()
 let sent = 0
 
-/** Testler için: sayaçları sıfırla. */
 export function resetClientErrors(): void {
   seen.clear()
   sent = 0
@@ -26,7 +21,6 @@ const BROWSERS: [RegExp, string][] = [
   [/Version\/(\d+).*Safari/, "Safari"],
 ]
 
-/** "Chrome 131 · macOS · masaüstü": sürüm ayrıntısı yok, cihaz sınıfı var. */
 export function browserOf(ua: string, coarse: boolean): string {
   let name = "Tarayıcı"
   for (const [re, label] of BROWSERS) {
@@ -49,7 +43,6 @@ export function browserOf(ua: string, coarse: boolean): string {
   return `${name} · ${os} · ${device}`
 }
 
-/** Graph yolundan kişisel kısım çıkar: posta, kimlik, sorgu. "/users/•/photo/$value" */
 export function graphOp(method: string, url: string): string {
   const path = url.replace(/^https?:\/\/[^/]+\/(?:v1\.0|beta)/i, "").split("?")[0]
   const safe = path
@@ -59,11 +52,6 @@ export function graphOp(method: string, url: string): string {
   return `${method} ${safe}`.slice(0, 150)
 }
 
-/**
- * Graph'ın son cevabı (yeniden denemelerden sonra) hata ise: kişinin kendi verisinde yetki yok
- * (`/me…` 403), kısıtlama (429) ve sunucu hatası (5xx) yazılır. Başkasının takvimine 403 ve
- * 404 olağan, yazılmaz.
- */
 export function graphInput(
   method: string,
   url: string,
@@ -77,7 +65,6 @@ export function graphInput(
   return kind ? { area: "graph", kind, op, status, message: code ?? null } : null
 }
 
-/** Sayfa hata anında okunur (`page`, `pathname`): tembel parça indiğinde adres değişmiş olabilir. */
 export function record(given: ClientErrorInput, page: string, pathname: string): void {
   const { error, extra, ...rest } = given
   const input = "error" in given ? { ...describeError(error), ...rest } : rest
@@ -95,7 +82,6 @@ export function record(given: ClientErrorInput, page: string, pathname: string):
 
 async function send(body: Record<string, unknown>): Promise<void> {
   try {
-    // Oturum yoksa kayıt da yok (giriş sayfası, çıkış sonrası).
     const { gorevliIdToken } = await import("@/lib/gorevliId")
     const token = await gorevliIdToken(false)
     if (!token) return
@@ -104,15 +90,12 @@ async function send(body: Record<string, unknown>): Promise<void> {
       headers: { "Content-Type": "application/json", "X-Tyro-Id": token },
       body: JSON.stringify(body),
       cache: "no-store",
-      // Sayfa hemen ardından yenilense de (bayat parça) istek gitsin.
       keepalive: true,
     })
   } catch {
-    // sessiz
   }
 }
 
-/** Atılan şeyin kısa iletisi ve yığının ilk satırları (Error olmayabilir). */
 export function describeError(error: unknown): { message: string; detail: string | null } {
   try {
     if (error instanceof Error) {
@@ -125,11 +108,9 @@ export function describeError(error: unknown): { message: string; detail: string
   }
 }
 
-// Sayfanın kendisinden olmayan ya da zararsız gürültü.
 const NOISE =
   /ResizeObserver loop|^Script error\.?$|AbortError|The user aborted|Load failed|NetworkError when attempting|Failed to fetch|chrome-extension:|moz-extension:|safari-extension:/i
 
-/** `watchUncaughtErrors`ın yakaladığı: gürültü değilse çöküş olarak yazılır. */
 export function uncaught(
   op: string,
   value: unknown,

@@ -6,24 +6,17 @@ import UserSwitchIcon from "@hugeicons/core-free-icons/UserSwitchIcon"
 import { getDateTimeFormat, getNumberFormat, pluralKey } from "@/lib/intl-cache"
 import { moneyDisplay as display } from "@/lib/money"
 
-/** Sekmeler ve kayıt türleri — sıra ekrandaki sıra. Yeni talep formunun şablonu `lib/requestForm.js`te. */
 export const TABS = [
   { id: "leave", data: "leaves", icon: Beach02Icon, cta: CalendarAdd01Icon },
   { id: "expense", data: "expenses", icon: Invoice03Icon, cta: Invoice03Icon },
   { id: "advance", data: "advances", icon: MoneyReceive01Icon, cta: MoneyReceive01Icon },
 ]
 export const tabOf = (id) => TABS.find((t) => t.id === id) ?? TABS[0]
-/** "Yeni"nin dördüncüsü (politikadaki kişide, `header/useNewKinds`): bir kayıt sekmesi değil. */
 export const DELEGATE_ITEM = { id: "delegate", cta: UserSwitchIcon }
-/**
- * Kayıt listesi olmayan sekmeler: kendi panelini çizer (dönem, süzgeç, dışa aktarma yok).
- * Temsilciler: kişinin verdiği ve ona verilen atamalar (`delegations/DelegationsPanel`).
- */
 export const PANEL_TABS = [{ id: "delegate", data: "delegations", icon: UserSwitchIcon }]
 export const SHEET_TABS = [...TABS, ...PANEL_TABS]
 export const isPanelTab = (id) => PANEL_TABS.some((t) => t.id === id)
 
-/** Durum tonu → sınıflar. Anlamsal renkler (yeşil/kehribar/kırmızı) sayfadaki durum dilinde. */
 export const TONE_CLASS = {
   success: "bg-emerald-500/12 text-emerald-800 dark:text-emerald-300",
   warning: "bg-amber-500/15 text-amber-800 dark:text-amber-300",
@@ -39,17 +32,14 @@ export const TONE_DOT = {
 
 export { money } from "@/lib/money"
 
-/** Özet kutusunun tutar biçimi: kuruşsuz, milyondan sonra kısaltılmış — dar kutuya sığsın. */
 export function moneyShortOptions(amount, currency) {
   const opts = { style: "currency", currency, ...display(currency), maximumFractionDigits: 0 }
   if (Math.abs(amount) >= 1e6)
     Object.assign(opts, { notation: "compact", maximumFractionDigits: 1 })
-  // Birden küçük tutar kuruşsuz "$0" olmasın ("$0,30"): ayrı para birimi satırı boş görünürdü.
   else if (amount && Math.abs(amount) < 1) opts.maximumFractionDigits = 2
   return opts
 }
 
-/** Özet kutusunun tutarı (`moneyShortOptions`). */
 export function moneyShort(amount, currency, locale) {
   if (amount == null) return "—"
   try {
@@ -59,7 +49,6 @@ export function moneyShort(amount, currency, locale) {
   }
 }
 
-/** `{ TRY: 1200, USD: 50 }` → büyükten küçüğe `[[cur, amount]]`; TRY önce. */
 export function totalsList(totals) {
   return Object.entries(totals ?? {}).sort(([a, x], [b, y]) =>
     a === "TRY" ? -1 : b === "TRY" ? 1 : y - x,
@@ -74,7 +63,6 @@ export function day(date, locale, withYear = true) {
   return date ? getDateTimeFormat(locale, withYear ? DAY : DAY_NO_YEAR).format(date) : "—"
 }
 
-/** "12–16 Eki 2026" gibi aralık; tek günse tek tarih. */
 export function range(start, end, locale) {
   if (!start) return "—"
   if (!end || end.getTime() === start.getTime()) return day(start, locale)
@@ -88,9 +76,5 @@ export function number(value, locale) {
   return value == null ? "—" : getNumberFormat(locale, { maximumFractionDigits: 2 }).format(value)
 }
 
-/**
- * Sayıya göre çoğul biçimli metin ("1 day" · "2 days"; Arapçada altı biçim): `base.one`,
- * `base.other`… (`Intl.PluralRules`); `{n}` yerel rakamla.
- */
 export const countText = (t, locale, base, count, vars) =>
   t(pluralKey(base, locale, count), { ...vars, n: number(count, locale) })

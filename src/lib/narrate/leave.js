@@ -3,16 +3,6 @@ import { nextWorkday } from "./calendar"
 import { readDates, spanEnd } from "./dates"
 import { findStem, stem, words } from "./text"
 
-/**
- * Anlat › izin (saf): tür (anahtar kelimelerden) ve tarihler (`readDates`). Bulunmayan alan
- * dokunulmaz: tür yazılmadıysa formun varsayılanı kalır. Açıkça yazılan "<tür> izni" önce gelir
- * ("annem hasta, mazeret izni" mazeret). "doğum günü" doğum izni değildir; "eşim doğum yapacak"
- * babalık iznidir; doktor/hastane randevusu mazerettir ("hasta", "rapor", "grip" hastalık);
- * akrabanın hastalığı ya da düğünü kişinin hastalık/evlilik izni sayılmaz ("kardeşimin düğünü").
- * Yarım gün tek günlük izinde okunur: "öğleden önce" → `am`, "öğleden sonra" ya da yalnız
- * "yarım gün" → `pm` (ERP'de yarım günlerin çoğu öğleden sonra; çipten değiştirilir). Saatlik izin
- * yok; o ya da çok günlük yarım gün yazılırsa uyarılır.
- */
 const KINDS = [
   ["sick", ["hastalik", "hasta", "rapor", "ameliyat", "grip", "nezle", "migren", "ates"]],
   [
@@ -26,7 +16,6 @@ const KINDS = [
   ["unpaid", ["ucretsiz"]],
   ["annual", ["yillik", "yilik", "yillk", "senelik", "tatil"]],
 ]
-// "hastane" hastalık izni sayılmasın (randevu çoğunlukla mazeret); "olumlu" ölüm değil.
 const NOT = { sick: /^hastane/, bereavement: /^olums|^oluml/ }
 const RELATIVE = [
   "anne",
@@ -52,12 +41,10 @@ const RELATIVE = [
   "esin",
 ]
 const FOR_SELF = new Set(["sick", "marriage"])
-// "öldü": katlanınca "oldu" ("oldu" = oluştu) olur; ham yazıda aranır.
 const DIED = /(?:^|[\s,.;:!?])öl(?:dü|müş|mus)/iu
 
 const matches = (kind, roots, w) => roots.some((r) => stem(w, r)) && !NOT[kind]?.test(w)
 
-/** Bu kelimenin türü (doğumda "doğum günü" değil, eşinki babalık) ya da null. */
 function kindAt(list, at) {
   for (const [kind, roots] of KINDS) {
     if (!matches(kind, roots, list[at])) continue
@@ -70,7 +57,6 @@ function kindAt(list, at) {
   return null
 }
 
-/** Yazıdaki izin türü anahtarı ya da null (`raw`: katlanmamış yazı). */
 export function leaveKindOf(folded, raw = "") {
   const list = words(folded)
   for (let i = 0; i + 1 < list.length; i++) {
@@ -89,17 +75,14 @@ export function leaveKindOf(folded, raw = "") {
   return DIED.test(raw) ? "bereavement" : null
 }
 
-/** Yazıdaki yarım gün: "am", "pm" ya da null (`folded`: katlanmış yazı). */
 export function halfOf(folded) {
   if (/\bogleden once\b|\bogleye kadar\b/.test(folded)) return "am"
   if (/\bogleden sonra(?:si)?\b|\boglen(?:den)? sonra\b|\byarim\b/.test(folded)) return "pm"
   return null
 }
 
-/** "izin" kelimesi geçiyor mu ("izni", "iznim" — Türkçede ünlü düşer). */
 export const saysLeave = (folded) => Boolean(findStem(words(folded), ["izin", "izn"], 5))
 
-/** `{ values, parts, warnings }` — `values` forma yazılacaklar (`kind`, `start`, `end`). */
 export function narrateLeave(folded, today, raw = "") {
   const values = {}
   const parts = []
@@ -110,7 +93,6 @@ export function narrateLeave(folded, today, raw = "") {
     parts.push({ key: "kind", value: kind })
   }
   const d = readDates(folded, today)
-  // Yalnız süre ("3 gün izin"): ilk iş gününden sayılır, çipte görünür ve uyarılır.
   if (!d.start && (d.days || d.months)) {
     d.start = nextWorkday(addDays(startOfDay(today), 1))
     d.end = spanEnd(d.start, d.days, d.months)
@@ -128,7 +110,7 @@ export function narrateLeave(folded, today, raw = "") {
   if (half && oneDay) {
     values.half = half
     parts.push({ key: "half", value: half })
-  } else if (d.start) values.half = undefined // yeni tarihler: önceki yarım gün kalmasın
+  } else if (d.start) values.half = undefined
   if ((half && !oneDay) || /\bsaatlik\b|\bsaat ?\d|\b\d+ saat\b/.test(folded))
     warnings.push("partialDay")
   return { values, parts, warnings }

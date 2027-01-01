@@ -5,7 +5,6 @@ import { isBuiltinSlot } from "@/lib/notchSlots"
 import { headerTitleKey } from "../headerWidgets/headerStore"
 import { trayIcon } from "../headerWidgets/trayIcon"
 
-// Yerleşik üçlünün ikonu ve adı; widget yuvası tepsinin ikonu ve adıyla.
 export const BUILTIN = {
   mail: { icon: Mail01Icon, name: "notch.mail" },
   calendar: { icon: CalendarAdd01Icon, name: "notch.calendar" },

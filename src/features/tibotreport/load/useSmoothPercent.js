@@ -1,10 +1,8 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react"
 import { isSlow, percentOf } from "../lib/pace"
 
-// Son biletler de yelpazeye varsın.
 const HOLD_MS = 1000
 
-/** Yumuşak ilerleyen yüzde. `done` olunca kalanı hızla tamamlar, kısa bekleyip `onEnd` der. */
 export function useSmoothPercent(jobs, done, onEnd) {
   const input = useRef({ jobs, done, onEnd })
   const [pct, setPct] = useState(0)
@@ -45,7 +43,6 @@ export function useSmoothPercent(jobs, done, onEnd) {
       raf = requestAnimationFrame(step)
     }
     raf = requestAnimationFrame(step)
-    // Arka plandaki sekmede çizim durur: iş bittiyse beklemeden rapora geçilir.
     const hidden = setInterval(() => document.hidden && input.current.done && end(), 1000)
     return () => {
       cancelAnimationFrame(raf)

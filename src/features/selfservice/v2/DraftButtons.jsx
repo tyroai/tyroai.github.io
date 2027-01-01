@@ -5,12 +5,6 @@ import SentIcon from "@hugeicons/core-free-icons/SentIcon"
 import { useLocale } from "@/hooks/useLocale"
 import "@/lib/i18n/selfService"
 
-/**
- * Taslağın düğmeleri, satırın ve pencerenin kendi düğme biçimiyle (`Icon`, `Primary` çağırandan):
- * Düzenle ve Sil ikincil (PC'de yazılı, Sil kırmızı), Onaya gönder tek birincil eylem — Mail
- * gönder'in yerinde. Sil'in ilk basışı düğmeyi yazılı "tekrar bas"a çevirir (`armed`); ikinci
- * basışta aynı düğme iş bitene dek dönen simgeli "Siliniyor…" / "Gönderiliyor…" olur (`doing`).
- */
 export function DraftButtons({ actions: a, Icon, Primary }) {
   const { t } = useLocale()
   const deleting = a.doing === "delete"

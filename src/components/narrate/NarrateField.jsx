@@ -11,15 +11,6 @@ import { useNarrateDictation } from "./useNarrateDictation"
 const ROUND =
   "relative grid size-8 shrink-0 place-items-center rounded-full transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 pointer-coarse:after:absolute pointer-coarse:after:-inset-2"
 
-/**
- * Anlat'ın yazı kutusu: sihirbaz simgesi, örnekli yer tutucu, Enter `onSubmit`, yazı varken ×,
- * mikrofon (sesle yazdırma, `useNarrateDictation`; tarayıcı desteklemiyorsa yok) ve `canSubmit`
- * iken onay düğmesi (`submitLabel`) — konuşarak yazan kişinin klavyesi açık olmayabilir.
- * `onKeyDown`: çağıranın ek tuşları (menüde aşağı ok seçeneklere iner); `placeholder`: formun
- * türüne göre örnek (yoksa izin örneği). `examples`: kutu boşken sırayla dönen örnekler (menüde:
- * izin · avans · masraf — kişi üçünün de anlatılabildiğini görsün). `label`: kutunun erişilebilir adı
- * (Takvim'in Anlat'ı da bu kutuyu kullanır; yoksa "Talebini anlat").
- */
 export function NarrateField({
   text,
   setText,

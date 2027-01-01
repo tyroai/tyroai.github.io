@@ -5,14 +5,6 @@ import { cn } from "@/lib/utils"
 
 const BADGE = "text-[color-mix(in_oklch,var(--brand-to)_62%,white)]"
 
-/**
- * Turun kartı (sayfa turu ve formun ipuçları aynı kart): sayaç (yeni adımlarda "Yeni"), başlık,
- * maddeler ve Turu geç · Geri · İleri/Tamam. Metinler `tour.<tur>.<adım>.title|<madde>`; madde bir
- * işlevse `(görünen hedefler, dil)` ile anahtarını seçer ya da `null` ile düşer. `doneKey`: son
- * adımın düğmesi (sayfa turunda "Başlayalım", pencere içi ipucunda "Anladım").
- * Canlı bölge KALICI, içi adımla yeniden doğar: yeni eklenen canlı bölgenin içeriği okunmaz,
- * değişen içeriği okunur.
- */
 export function TourCard({
   tourId,
   step,
@@ -31,7 +23,6 @@ export function TourCard({
   const { t, locale } = useLocale()
   const reduce = useReducedMotion()
   const last = index === total - 1
-  // Tek adımlık ipucunda sayaç yok ("1 / 1" bilgi taşımıyor); yeni adımlarda "Yeni" önde.
   const counter = total > 1 ? t("tour.counter", { n: index + 1, total }) : null
   const badge = [delta && t("tour.new"), counter].filter(Boolean).join(" · ")
   return (

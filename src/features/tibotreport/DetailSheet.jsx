@@ -10,27 +10,20 @@ import { useReturnFocus } from "@/hooks/useReturnFocus"
 import { DetailBody } from "./DetailBody"
 import { useReport } from "./ReportContext"
 
-/**
- * Ayrıntı: geniş ekranda sağdan panel, telefonda alttan çekmece. `trail` basılanların yolu —
- * panelin içinden başka bir satıra basınca derine inilir, Geri bir önceki ayrıntıya döner.
- */
 export function DetailSheet({ trail, onBack, onClose, model, filters }) {
   const { t, doc, words } = useReport()
   const phone = useIsMobile()
-  // Kapanırken içerik kaybolmasın: son ayrıntı hareket bitene kadar çizili kalır.
   const [last, setLast] = useState(null)
   const pick = trail.at(-1) ?? null
   if (pick && pick !== last) setLast(pick)
   const shown = pick ?? last
   const start = useRef(null)
   const back = useReturnFocus()
-  // Odak içeriğin başına: ilk çubuğa düşseydi balonu kendiliğinden açılırdı.
   const focusStart = (e) => {
     e.preventDefault()
     start.current?.focus({ preventScroll: true })
   }
   const title = shown ? words.fullName(doc, shown) : ""
-  // Geri tuşu bir ayrıntı yukarı çıkar, en üstte paneli kapatır.
   const goBack = () => {
     if (trail.length < 2) return onClose()
     onBack()

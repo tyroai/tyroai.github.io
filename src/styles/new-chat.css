@@ -1,8 +1,3 @@
-/* "Yeni sohbet / Sohbete devam et" (kenar çubuğunun ana eylemi, `layout/NewChatButton`): hafif
-   cam — paletin rengi camın içinde; üstte yumuşak ışık yansıması, kenarda ince ışık, dışta nötr
-   gölge (renkli gölge yok). Köşe menü satırlarıyla aynı (SidebarMenuButton'un kendi köşesi; burada
-   yazılmaz). Üstüne gelince zemine beyaz ışık (brightness değil), basınca %98. Malzeme katmanları
-   burada (özellik CSS'inde degrade sayılır, `designGuards`). */
 .nc-glass {
   color: var(--brand-on-ramp);
   background:
@@ -51,8 +46,6 @@
     0 6px 14px -10px rgb(0 0 0 / 0.55),
     0 1px 2px rgb(0 0 0 / 0.25);
 }
-/* Rozet: buzlu beyaz cam kabarcık. Rakam paletin koyu yazı tonunda: degradenin açık ucunda (rozetin
-   oturduğu yer) beyaz rakam okunmuyordu. */
 .nc-badge {
   display: inline-grid;
   place-items: center;
@@ -74,7 +67,6 @@
     0 0 0 1px rgb(255 255 255 / 0.25),
     0 1px 4px -1px rgb(40 10 60 / 0.3);
 }
-/* Koyu temada koyu cam kabarcık, beyaz rakam: paletin koyu temadaki yazı tonu açık, beyaz zeminde okunmaz. */
 .dark .nc-badge {
   color: #fff;
   background: linear-gradient(180deg, rgb(20 10 30 / 0.5), rgb(20 10 30 / 0.32));
@@ -83,8 +75,6 @@
     inset 0 0 0 1px rgb(255 255 255 / 0.14),
     0 2px 6px -2px rgb(0 0 0 / 0.55);
 }
-/* Dar rayda (yalnız simge) rozetin yerine köşede küçük cam nokta. Görünürlük burada: katmansız
-   kural Tailwind'in `group-data-…:hidden` sınıfını ezer. */
 .nc-dot {
   display: none;
   position: absolute;

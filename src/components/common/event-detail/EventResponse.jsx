@@ -13,15 +13,8 @@ const LABEL = {
   tentativelyAccept: "myspace.invite.tentative",
   decline: "myspace.invite.decline",
 }
-// Simge durum renginde, yazı nötr: renk yalnız anlam taşıyan yerde.
 const TONE = { accept: "success", tentativelyAccept: "warning", decline: "danger" }
 
-/**
- * Yanıt bekleyen davetin düğmeleri — bilgi listesindeki Yanıtınız satırında, durumun
- * ("Yanıtlamadınız") hemen altında tek sıra: Kabul et · Belki · Reddet, eşit genişlikte kayıt
- * penceresi kapsülleri. Alt eylem şeridinde değil: orada yalnız eylemler. Yanıt gidince kart durumu
- * hemen değiştirir (`EventDetailCard`), takvim arkada yeniden okunur. `pending`: o an giden yanıt.
- */
 export function EventResponse({ pending, onAnswer }) {
   const { t } = useLocale()
   return (
@@ -51,12 +44,6 @@ export function EventResponse({ pending, onAnswer }) {
   )
 }
 
-/**
- * "Yanıtınız" satırının değeri: durum (nokta takvim satırının şeridiyle aynı tonda: kabul marka,
- * bekleyen dikkat, ret gri). Buradan yanıtlanamayan davette (başkasının takvimi, yanıtsız iç
- * davet) LCV bağlantısı; yanıtlanabilir davette durumun hemen altında Kabul et · Belki · Reddet.
- * `detail`: `useEventDetail`in sonucu.
- */
 export function ResponseValue({ event, detail }) {
   const { t } = useLocale()
   const { response, needsAnswer, canAnswer, pending, onAnswer } = detail
@@ -66,8 +53,8 @@ export function ResponseValue({ event, detail }) {
         {t(responseKey(response))}
         {event.webLink && needsAnswer && !canAnswer && (
           <>
-            {/* Gerçek boşluk (yarım em), kenar boşluğu değil: Arapçada iki sağdan sola parça
-              yan yana dizilir, `margin-inline-start` dış kenara düşüp onları yapıştırıyordu. */}
+            {
+}
             {"\u2002"}
             <a
               href={event.webLink}

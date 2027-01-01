@@ -1,20 +1,13 @@
 import { STATUS, browserTimeZone, graphDelete, graphPost, requestGraphScopes } from "@/lib/graph"
 import { setClock, WORK_HOURS } from "@/lib/workHours"
 
-/**
- * Odak penceresi — mesai içinde (08:00–17:30) toplantısız boşluklar ve tek
- * tıkla takvime "Odak zamanı" bloğu. Hesap saf (`freeWindows`, testli);
- * yazma `Calendars.ReadWrite` ile (izin zaten var; ilk yazmada sorulabilir).
- */
 
 const STEP = 15 * 60_000
 
-/** Günün mesai sınırları (`from`–`to` saat). */
 export function workday(day, from = WORK_HOURS.from, to = WORK_HOURS.to) {
   return { start: setClock(new Date(day), from), end: setClock(new Date(day), to) }
 }
 
-// Mesaiyi dolduran kendi toplantıların (reddedilen, tüm gün ve başkasınınki sayılmaz), sıralı.
 function busySpans(events, start, end) {
   return (events ?? [])
     .filter(
@@ -28,7 +21,6 @@ function busySpans(events, start, end) {
     .sort((a, b) => a[0] - b[0])
 }
 
-/** Mesaideki meşgul aralıklar, örtüşenler birleşik: `[{ start, end }]` (gün şeridi). */
 export function busyBlocks(events, day, { from = WORK_HOURS.from, to = WORK_HOURS.to } = {}) {
   const { start, end } = workday(day, from, to)
   const out = []
@@ -40,11 +32,6 @@ export function busyBlocks(events, day, { from = WORK_HOURS.from, to = WORK_HOUR
   return out.map(([s, e]) => ({ start: new Date(s), end: new Date(e) }))
 }
 
-/**
- * Bir günün boş pencereleri: `[{ start, end, minutes }]`, en az `min` dakika. Öğle arası
- * (`WORK_HOURS.lunch`) dolu sayılır — odak penceresi, günün okuması, küre önerisi ve haftanın "boş
- * odak"ı onu boşluk saymaz. `lunch: null` kapatır.
- */
 export function freeWindows(
   events,
   day,
@@ -52,7 +39,6 @@ export function freeWindows(
   { from = WORK_HOURS.from, to = WORK_HOURS.to, min = 60, lunch = WORK_HOURS.lunch } = {},
 ) {
   const { start, end } = workday(day, from, to)
-  // Bugünse şimdiden sonrası, çeyrek saate yuvarlanmış.
   const nowMs = typeof now === "number" ? now : now?.getTime?.()
   const floor = nowMs && nowMs > start.getTime() ? Math.ceil(nowMs / STEP) * STEP : start.getTime()
   const busy = busySpans(events, start, end)
@@ -82,7 +68,6 @@ const pad = (n) => String(n).padStart(2, "0")
 const local = (d) =>
   `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}:00`
 
-/** Takvime "meşgul" görünen bir odak bloğu yazar. */
 export async function createFocusBlock(instance, account, { start, end, subject }) {
   const zone = browserTimeZone()
   const send = () =>
@@ -104,7 +89,6 @@ export async function createFocusBlock(instance, account, { start, end, subject 
   return granted ? send() : first
 }
 
-/** Odak bloğunu geri alır (bildirimin "Geri al"ı): `createFocusBlock`un döndürdüğü kimlikle. */
 export function deleteFocusBlock(instance, account, id) {
   return graphDelete(instance, account, {
     path: `/me/events/${encodeURIComponent(id)}`,

@@ -1,9 +1,3 @@
-/**
- * Izgarada ok tuşuyla gezinme (saf, testli): odaktaki kutucuktan istenen yöndeki en yakın
- * komşu. Boylar farklı olduğundan sütun/satır sayısı değil EKRANDAKİ kutular kullanılır — iki
- * satırlık Tyrofy'dan sola basınca yanındaki iki kutucuktan hizalı olanı seçilir. Görsel yön
- * kullanıldığı için sağdan sola dilde de ok, gösterdiği yöne gider.
- */
 export interface TileRect {
   id: string
   x: number
@@ -21,10 +15,6 @@ const KEYS: Record<string, NavDir> = {
 }
 export const navDir = (key: string): NavDir | null => KEYS[key] ?? null
 
-/**
- * Yöndeki adaylardan: önce o eksende örtüşen (aynı satır/sütun hizasında), sonra ana eksende en
- * yakın, eşitlikte dik eksende en hizalı. Yoksa `null` (kenarda kalır, dönmez).
- */
 export function neighbor(rects: readonly TileRect[], fromId: string, dir: NavDir): string | null {
   const a = rects.find((r) => r.id === fromId)
   if (!a) return null

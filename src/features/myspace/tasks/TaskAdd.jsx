@@ -8,19 +8,12 @@ import { useLocale } from "@/hooks/useLocale"
 import { MAX_TITLE } from "@/lib/myspaceTasks"
 import { showResultToast } from "@/lib/refreshToast"
 
-/** Yapıştırılan çok satırlı metin → iş adları (madde işaretleri ve "1." numaraları düşer). */
 const linesOf = (text) =>
   text
     .split(/\r?\n/)
     .map((l) => l.replace(/^\s*(?:[-*•·]|\d+[.)])\s+/, "").trim())
     .filter(Boolean)
 
-/**
- * Ekleme alanı — kartın dibine sabit, hep açık (bir düğmenin arkasında değil). Enter ekler ve odak
- * alanda kalır (art arda yazılır); çok satırlı yapıştırma her satırı ayrı iş yapar. Gönder düğmesi
- * yalnız yazı varken; boşken yerinde mikrofon — Sesli not penceresi (konuş, TYRO maddelere ayırıp
- * To Do'ya eklesin; Kadran'ın "Sesli not" çipiyle aynı akış). Yerel yedekte liste dolunca alanın yerinde sebebi yazılır.
- */
 export function TaskAdd({ focus }) {
   const { t } = useLocale()
   const id = useId()

@@ -5,11 +5,6 @@ import { useMediaQuery } from "@/hooks/useMediaQuery"
 import { useScrollFade } from "@/hooks/useScrollFade"
 import { cn } from "@/lib/utils"
 
-/**
- * Yardım'ın arama kutusu = ortak `SearchField` (araç çubuğu boyu; "/" kısayolu, Esc temizler ve
- * rıhtıma kaçmaz). Telefonda örnekli uzun ipucu kesilir; örnekler zaten POPÜLER çiplerinde.
- * Dokunmatikte "Ara" tuşu klavyeyi kapatır: sonuçlar görünsün.
- */
 export function HelpSearchField({ query, onQuery, inputRef }) {
   const { t } = useLocale()
   const wide = useMediaQuery("(min-width: 640px)")
@@ -34,15 +29,11 @@ export function HelpSearchField({ query, onQuery, inputRef }) {
   )
 }
 
-/** Boş kutunun altında POPÜLER aramalar: "ne yazsam?" sorusunu tek dokunuşla cevaplar. */
 export function PopularChips({ terms, onPick }) {
   const { t, locale } = useLocale()
   const strip = useRef(null)
   useScrollFade(strip, "x")
   return (
-    // Grup adı ekran okuyucuya da: "kısayol" düğmesi tek başına ne yaptığını söylemiyor.
-    // Dar kapta tek satır kayan şerit (RU'da çipler üç satır yiyordu); kenara taşar, devamı
-    // olan yan solar. py-1: dokunmatikteki görünmez pay kayan kapta kırpılmasın.
     <div
       ref={strip}
       role="group"
@@ -66,7 +57,6 @@ export function PopularChips({ terms, onPick }) {
           type="button"
           onClick={() => onPick(term)}
           className={cn(
-            // Standart çip: `control-sm` (dokunmatikte 44), çerçevesiz gri kapsül.
             "relative h-control-sm shrink-0 whitespace-nowrap rounded-full bg-foreground/[0.05] px-3 text-xs text-foreground/85 transition hover:bg-foreground/[0.09] hover:text-foreground",
             "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 pointer-coarse:min-w-11",
           )}

@@ -11,11 +11,6 @@ import { TileShell } from "./TileShell"
 
 const TIME = { hour: "2-digit", minute: "2-digit" }
 
-/**
- * Aç-kapa kutucuğunun yüzü (macOS'taki gibi sade): yalnız ad; durum satırı (`sub`) yalnız
- * söylenecek bir şey varken (açıkken bitiş saati, bu sayfada yoksa o). Ne işe yaradığı ipucu
- * balonunda (ekran okuyucuya açıklama olarak da gider). `disabled`: dokununca bir şey olmaz.
- */
 export function ToggleFace({ icon, label, sub, hint, on, onToggle, disabled = false }) {
   return (
     <Tooltip>
@@ -41,7 +36,6 @@ export function ToggleFace({ icon, label, sub, hint, on, onToggle, disabled = fa
   )
 }
 
-/** Kutucuğun sağındaki ›: seçenekler ya da düzenleme (Odak süreleri, çentiği düzenle). */
 export function MoreButton({ label, onClick }) {
   return (
     <button type="button" className="cc-more" aria-label={label} title={label} onClick={onClick}>
@@ -55,10 +49,6 @@ export function MoreButton({ label, onClick }) {
   )
 }
 
-/**
- * Odak modu: dokununca bir saatliğine açılır ya da kapanır; sağdaki › süre seçeneklerini açar
- * (macOS'un Odak kutucuğu gibi). Açıkken durum satırında bitiş saati ya da "Gün boyu".
- */
 export function FocusTile({ onOpen, ...shell }) {
   const { t, locale } = useLocale()
   const { until, choice } = useFocusMode()
@@ -83,7 +73,6 @@ export function FocusTile({ onOpen, ...shell }) {
   )
 }
 
-/** Sunum modu: ekran paylaşırken kişisel bilgiler bulanık, kendiliğinden gelen bildirim yok. */
 export function PresentTile(shell) {
   const { t } = useLocale()
   const on = usePresentMode()

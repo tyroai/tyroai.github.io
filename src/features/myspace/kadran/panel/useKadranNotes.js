@@ -12,12 +12,6 @@ import { useMoreNotes } from "./useMoreNotes"
 
 const FORM_DAY = { day: "numeric", month: "short" }
 
-/**
- * TYRO'nun notları — Özet'in "N notu" ve Akış'ın "TYRO'nun notları" bölümü aynı listeyi okur:
- * izin öncesi, talep haberi, onay bekleyen talepler, çakışan ve bekleyen davetler, takip ve önemli posta, imzalı form,
- * gecikenler, brifingin öteki maddeleri (posta, Ticket, Keşfet), uzun onay ve haftanın özeti.
- * `recapNotes`: bugün biten toplantılardan Copilot özeti olanlar. `forms.markSent`: Verdim.
- */
 export function useKadranNotes({ model, ctx, env, actions, overdue, eventOf }) {
   const { t, locale } = useLocale()
   const forms = useLeaveForms()
@@ -31,11 +25,8 @@ export function useKadranNotes({ model, ctx, env, actions, overdue, eventOf }) {
     actions,
     navigate,
   })
-  // TYRO brifinginin öteki maddeleri (posta, Ticket, Keşfet): brifing kartı Kadran'da varsayılan değil.
   const briefNotes = useBriefNotes(env)
-  // Onayını bekleyen talepler (Onaylarım'ın ortak listesi).
   const approvalNotes = useApprovalNotes()
-  // Bugün biten toplantılardan Copilot özeti gerçekten olanlar: "N toplantı özetin var", açılınca Özet.
   const recaps = useMeetingRecaps(model, eventOf, ctx.real)
   const recapNotes = recaps.map((x) => ({
     id: `r:${x.id}`,
@@ -63,8 +54,6 @@ export function useKadranNotes({ model, ctx, env, actions, overdue, eventOf }) {
       formMeta,
       more.skipInvites,
     )
-    // Sıra: zamana bağlı olanlar önce (izin öncesi, talep haberi), onayını bekleyenler, çakışma ve davet, sonra takip ve
-    // posta, sonra form ve gecikenler, brifingin öteki maddeleri; uzun onay ve haftanın özeti sonda.
     const invite = base.filter((x) => x.id === "n:invite")
     const rest = base.filter((x) => x.id !== "n:invite")
     return [

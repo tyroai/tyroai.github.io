@@ -13,7 +13,6 @@ import {
   WaitingTeams,
 } from "./kit"
 
-/** Raporun kapsamı tek satırda: dönem, neye göre, açık filtreler (kişi adı yok). */
 export function Scope({ scope }) {
   return (
     <p className="trs-scope">
@@ -93,7 +92,6 @@ const BODY = {
   steps: ({ model }) => <Steps advice={model.roots.advice} full />,
 }
 
-/** Tek slayt: başlıkta verinin söylediği cümle, altında tek görsel, dipte kapsam ve sıra. */
 export function Slide({ name, model, scope, at, of }) {
   const { t, doc, words } = useReport()
   if (name === "cover")

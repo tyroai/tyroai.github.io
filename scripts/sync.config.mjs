@@ -160,6 +160,15 @@ function fakeGuid(g) {
   return fake
 }
 
+// Aynı kodların tiresiz yazımı: 32 hane (akış kimliği) ve "30 hane.2 hane" (Power Platform ortam adresi)
+const HEX_ID_RE = /(?<![0-9a-f])([0-9a-f]{30})(\.?)([0-9a-f]{2})(?![0-9a-f])/gi
+function fakeHexId(all, head, dot, tail) {
+  const h = (head + tail).toLowerCase()
+  if (/^(.)\1+$/.test(h)) return all
+  const fake = fakeGuid(`${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`).replace(/-/g, "")
+  return fake.slice(0, 30) + dot + fake.slice(30)
+}
+
 const EMAIL_RE = /\b([A-Za-z0-9._%+-]+)@([A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,})\b/g
 function mapEmail(m, local, domain) {
   if (!priv.EMAIL_DOMAIN_RE.test(domain)) return m // example.com gibi dış örnekler olduğu gibi
@@ -202,6 +211,7 @@ export function transformText(text) {
   for (const [re, to] of priv.HOST_RULES) s = s.replace(re, to)
   s = s.replace(/\ba@b\.com\b/g, "a@b.example")
   s = s.replace(GUID_RE, fakeGuid)
+  s = s.replace(HEX_ID_RE, fakeHexId)
   for (const [re, to] of BRAND_RULES) s = s.replace(re, to)
   for (const [re, to] of POST_FIXES) s = s.replace(re, to)
   // Ürün adı: Tibot → Ticket (yalnız bağımsız sözcük; TibotPage gibi tanımlayıcılara dokunulmaz)

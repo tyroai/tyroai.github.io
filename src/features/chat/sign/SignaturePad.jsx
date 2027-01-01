@@ -4,15 +4,6 @@ import Eraser01Icon from "@hugeicons/core-free-icons/Eraser01Icon"
 import { useLocale } from "@/hooks/useLocale"
 import { drawStrokes } from "@/features/chat/lib/signatureInk"
 
-/**
- * Fareyle, parmakla ya da kalemle imza kutusu.
- *
- * Çizgiler üst bileşende durur (`strokes`), kutu yalnız çizer. Çizilmekte olan
- * çizgi bir ref'te birikir ve parmak kalkınca tek seferde eklenir: her fare
- * hareketinde durum yazmak saniyede onlarca yeniden çizim demekti.
- * `touch-action: none` dokunmatikte kaydırmayı keser — yoksa imza atarken
- * kutu kayar.
- */
 export function SignaturePad({ strokes, onChange }) {
   const { t } = useLocale()
   const canvasRef = useRef(null)
@@ -35,8 +26,6 @@ export function SignaturePad({ strokes, onChange }) {
     paint()
   }, [strokes, paint])
 
-  // Tuvalin piksel boyu kutunun gerçek boyundan: pencere ya da kutu boyu
-  // değişince çizgiler bulanıklaşmasın.
   useEffect(() => {
     const canvas = canvasRef.current
     if (!canvas) return
@@ -104,7 +93,7 @@ export function SignaturePad({ strokes, onChange }) {
           onPointerCancel={finish}
           className="absolute inset-0 size-full cursor-crosshair touch-none"
         />
-        {/* İmza çizgisi: formdaki "Personel İmzası" çizgisinin karşılığı. */}
+        { }
         <div className="pointer-events-none absolute inset-x-6 bottom-8 border-b border-dashed border-slate-300" />
         {empty && (
           <p className="pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2 px-6 text-center text-[0.8125rem] text-slate-400">

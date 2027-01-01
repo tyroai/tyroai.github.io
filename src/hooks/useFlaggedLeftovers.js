@@ -5,19 +5,8 @@ import { findLeftovers } from "@/lib/todoFlagged"
 import { onSessionClear } from "@/lib/sessionCache"
 import { onWake } from "@/lib/sleepMode"
 
-/**
- * To-Do tablosundan, postası artık bayraklı olmayan işaretli e-posta
- * görevlerini çıkarır (karar `lib/todoFlagged.js`te). Sayfa, özet kartı ve
- * ayrıntı paneli aynı filtrelenmiş listeyi görür; `clean` görevleri To Do'dan da
- * siler (onay sayfada).
- *
- * ⚠️ Sonuç bellekte, hesap anahtarlı; çıkışta düşer (`lib/sessionCache`).
- * 15 dk tazelik ve sekmeye dönüşte bayatsa yeniden sorulur: Outlook'ta bayrağı
- * kaldırıp geri gelen kişi farkı hemen görsün. To Do görevleri değişmediyse
- * bile sorulur — kopan eşitlemede görev listesi zaten değişmiyor.
- */
 
-let memo = null // { key, at, sig, ids }
+let memo = null
 const FRESH_MS = 15 * 60_000
 const EMPTY = []
 const listeners = new Set()
@@ -43,7 +32,6 @@ export function useFlaggedLeftovers(board) {
   const key = isMsalConfigured ? (accounts[0]?.homeAccountId ?? null) : null
   const listId = board.lists.find((l) => l.kind === "flagged")?.id ?? null
   const ready = board.status === "ready"
-  // İçerik aynıysa dize de aynı: başka bir listedeki değişiklik yeniden sormaz.
   const sig = useMemo(
     () =>
       JSON.stringify(
@@ -79,7 +67,6 @@ export function useFlaggedLeftovers(board) {
       if (document.hidden) return
       if (memo?.key !== key || Date.now() - memo.at > FRESH_MS) setNonce((n) => n + 1)
     }
-    // Uyanınca (sekmeye dönüş ya da 15 dk boşluktan sonra ilk dokunuş): `lib/sleepMode`.
     return onWake(onVisible)
   }, [key, listId])
 
@@ -93,8 +80,6 @@ export function useFlaggedLeftovers(board) {
     [board.tasks, hidden],
   )
 
-  // "Yenile" bayrakları da yeniden sorar: Outlook'ta bayrağı kaldırıp yenileyen
-  // kişi farkı beklemesin.
   const { refresh: refreshBoard, removeTask } = board
   const refresh = useCallback(() => {
     if (memo?.key === key) memo.at = 0
@@ -104,7 +89,6 @@ export function useFlaggedLeftovers(board) {
 
   const clean = useCallback(async () => {
     setCleaning(true)
-    // Sırayla (posta kutusunun eşzamanlılık sınırı); ilk retle durur, tek bildirim.
     for (const task of leftovers) if (!(await removeTask(task.id))) break
     setCleaning(false)
   }, [leftovers, removeTask])

@@ -5,7 +5,6 @@ import { RowMenu } from "./RowMenu"
 
 const sum = (list) => list.reduce((s, x) => s + (x || 0), 0)
 
-// Etiket düğmesi: dokunmatikte satıra sığmayan yüksekliğe görünmez pay (44 px).
 const PICK =
   "relative flex min-w-0 items-center gap-2 rounded-md text-start hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 pointer-coarse:after:absolute pointer-coarse:after:-inset-y-3 pointer-coarse:after:inset-x-0"
 
@@ -15,11 +14,6 @@ const FOLD = {
   person: ["rm.matrix.foldProjects", "rm.matrix.unfoldProjects"],
 }
 
-/**
- * Grup satırı: proje (proje toplamı), ekip (ekibin toplamı ve kapasitesi) ya da kişi (kişinin
- * toplamı ve kapasitesi). Ada basınca proje ya da kişi paneli açılır; ekipte ekibe filtreler.
- * `ctx`: MatrixGrid'in ortak araçları (mod, sütunlar, ipucu, düzenleyici, aç/kapa, seçiciler).
- */
 export function GroupRow({ g, ctx }) {
   const { mode, cols, todayIdx, locale, rt, tipOf, capText, hours, flags, edit, collapse } = ctx
   const open = !collapse.closed.has(g.key)
@@ -112,10 +106,6 @@ export function GroupRow({ g, ctx }) {
   )
 }
 
-/**
- * Üye satırı: proje bazlıda kişi, kişi bazlıda proje — hücreler yazılabilir; ekip bazlıda kişi —
- * hücre kişinin toplamı ve kapasitesi (yazılmaz, adına basınca kişi paneli).
- */
 export function MemberRow({ g, row, last, ctx }) {
   const { mode, cols, todayIdx, locale, rt, tipOf, capText, hours, flags, edit } = ctx
   const byProject = mode === "project"

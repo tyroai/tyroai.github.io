@@ -7,7 +7,6 @@ import { money, number, totalsList } from "../kinds"
 import { SummarySheet, TileBody } from "../summary/SummarySheet"
 import { useSummaryTiles } from "../summary/useSummaryTiles"
 
-/** İzin kartının çizgisi: kullanılan / hak. */
 function UsedBar({ share }) {
   return (
     <span aria-hidden="true" className="ssc-bar-track">
@@ -16,10 +15,6 @@ function UsedBar({ share }) {
   )
 }
 
-/**
- * Para kartının durum çubuğu: onaylı · onayda · toplam dışı kayıtların payı, altında adlarıyla.
- * Toplama yalnız onaylılar girer; çubuk geri kalanın nerede durduğunu gösterir.
- */
 function StatusBar({ part }) {
   const { t, locale } = useLocale()
   const pending = part.pending ?? 0
@@ -63,7 +58,7 @@ function KpiFace({ tile, part, rest, loading }) {
             <span aria-hidden={tile.full ? "true" : undefined}>
               {tile.counter ? (
                 <>
-                  {/* Rakam büyük, birimi ("gün") yanında küçük: prototipteki gibi. */}
+                  { }
                   {tile.counter.prefix}
                   <AnimatedCounter
                     value={tile.counter.value}
@@ -104,26 +99,19 @@ function KpiFace({ tile, part, rest, loading }) {
                 {t("selfService.cards.also", { amounts: rest })}
               </span>
             ) : (
-              // Toplam dışı ya da onaydaki kayıt varken: toplamın kuralı tek cümleyle.
               tile.hint && <span className="ssc-kpi-note">{t("selfService.cards.totalsNote")}</span>
             )}
           </>
         ) : (
-          // Okunamayan bölüm: çubuk yok, nedeni yazılır.
           <span className="ssc-kpi-note">{tile.caption}</span>
         ))}
       {tile.hint && <span className="sr-only">{tile.hint}</span>}
-      {/* Kartın adı görünen yazısıdır; okuyucuya basınca ne olacağı da söylenir. */}
+      { }
       {!loading && <span className="sr-only">{t("selfService.tile.detail.open")}</span>}
     </>
   )
 }
 
-/**
- * Kartlar düzeninin üç göstergesi (izin bakiyesi · dönemin masrafları · dönemin iş avansları):
- * standart özetle aynı veri (`useSummaryTiles`), her biri ayrı kartta ve çubuğuyla. Karta basınca
- * ayrıntısı açılır: ince işaretçide kartın altında, dokunmatikte alttan çekmecede.
- */
 export function KpiCards({ data, summary, year, accrual, loading }) {
   const { locale } = useLocale()
   const box = useSummaryTiles({ data, summary, year, accrual })
@@ -176,7 +164,6 @@ export function KpiCards({ data, summary, year, accrual, loading }) {
               align={i === box.tiles.length - 1 ? "end" : "start"}
               collisionPadding={16}
               aria-label={tile.title}
-              // Çok para birimli ayrıntı ekrandan uzun olabilir: boş yere sığar, içeride kayar.
               style={{
                 maxHeight: "var(--radix-popover-content-available-height)",
                 overflowY: "auto",
@@ -184,8 +171,6 @@ export function KpiCards({ data, summary, year, accrual, loading }) {
               }}
               className="w-[22rem] max-w-[calc(100vw-2rem)] p-5"
               onEscapeKeyDown={(e) => e.stopPropagation()}
-              // Odak ayrıntının kendisine: içteki bilgi düğmesine düşerse ipucu kendiliğinden açılır
-              // ve ilk Escape onu kapatır, kartı değil.
               onOpenAutoFocus={(e) => {
                 e.preventDefault()
                 e.currentTarget.focus()

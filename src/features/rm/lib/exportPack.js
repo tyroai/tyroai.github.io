@@ -1,6 +1,3 @@
-// Direktör paketi (Excel): ekranlardaki rakamların aynısı; sayılar sayı, oranlar yüzde biçiminde.
-// Sayfalar: Özet · Projeler · Kapasite (kişi × ay) · Ekip doluluğu. Takip ve atama sayfaları
-// direktörün kararıyla pakette yok; kişi × proje saatleri Matris'in kendi Excel'inde.
 import { resCap, workdaysBetween } from "@/lib/rm/engine/capacity"
 import { monthEnd, monthStart, todayDay } from "@/lib/rm/engine/dates"
 import { catLabel, day, monthLabel, stamp } from "./format"
@@ -13,10 +10,6 @@ const pct = (x) => ({
 })
 const int = (n) => ({ v: Math.round(n || 0), fmt: "int" })
 
-/**
- * @param {{ st, plan, derived, rt, locale, people?: Map, meta?, today? }} ctx
- * @returns {{ name: string, rows: any[][], widths: number[] }[]}
- */
 export function directorPack({ st, plan, derived, rt, locale, people, meta, today = todayDay() }) {
   const name = (r) => fullName(people, r.name)
   const months = monthsBetween(monthStart(today), monthEnd(monthStart(today) + 31 * 5))

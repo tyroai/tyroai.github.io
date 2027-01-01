@@ -7,7 +7,6 @@ import { LauncherCatalog } from "@/features/dashboard/LauncherCatalog"
 import { useLocale } from "@/hooks/useLocale"
 import { cn } from "@/lib/utils"
 
-/** Sayfanın alt bölümlerinin kaşı. */
 function Eyebrow({ children, className }) {
   return (
     <span
@@ -22,7 +21,6 @@ function Eyebrow({ children, className }) {
   )
 }
 
-/** Uygulamalar — Çözümler'in kataloğu; favori süzgeci ve Keşfet bağlantısıyla. */
 export function AppsSection({ onOpenChat, feedOpen, className }) {
   const { t } = useLocale()
   const [onlyFavorites, setOnlyFavorites] = useState(false)

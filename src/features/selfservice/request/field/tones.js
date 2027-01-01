@@ -1,10 +1,5 @@
 import { INK } from "../expense/head/headUi"
 
-/**
- * İkon kutusunun renk tonları: alanlar markanın tonunda (palet hangisiyse), izin türleri kendi
- * tonunda (türü bir bakışta ayırt etmek için). Yeşil, sarı ve kırmızı bilinçli olarak yok: onlar
- * durum renkleri (tamam · uyarı · eksik).
- */
 export const TONES = {
   brand: `bg-brand/[0.1] ${INK}`,
   sky: "bg-sky-500/[0.12] text-sky-700 dark:bg-sky-400/[0.16] dark:text-sky-300",

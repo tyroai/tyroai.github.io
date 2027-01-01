@@ -2,7 +2,6 @@ import { HugeiconsIcon } from "@hugeicons/react"
 import Tick02Icon from "@hugeicons/core-free-icons/Tick02Icon"
 import { cn } from "@/lib/utils"
 
-/** Satırın küçük bilgi çipi: ikon + metin (ya da yalnız ikon ve ekran okuyucu etiketi). */
 export function MetaChip({ icon, children, tone, label }) {
   return (
     <span
@@ -52,7 +51,6 @@ export function TaskCheck({ done, pending, onToggle, label, size = "md" }) {
   )
 }
 
-/** Çoklu seçimin kutusu — tamamlama dairesinden ayrılsın diye kare. */
 export function SelectCheck({ checked, onToggle, label }) {
   return (
     <button
@@ -63,7 +61,6 @@ export function SelectCheck({ checked, onToggle, label }) {
       onClick={onToggle}
       className={cn(
         "relative grid size-[1.125rem] shrink-0 place-items-center rounded-full border-[1.5px] outline-none transition focus-visible:ring-2 focus-visible:ring-brand/40 pointer-coarse:after:absolute pointer-coarse:after:-inset-3",
-        // Seçili: paletin koyu düz dolgusu + beyaz tik (küçük dairede degrade bulanık görünüyordu).
         checked
           ? "border-transparent bg-brand-fill-deep text-brand-on-brand shadow-sm"
           : "border-foreground/30 text-transparent hover:border-brand",

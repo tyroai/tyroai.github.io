@@ -12,11 +12,6 @@ const FALLBACK = (
   </div>
 )
 
-/**
- * Widget'ların açılır yüzeyi (Ufukta, Seyahatim): masaüstünde ve tablette tetiğin yanında pencere,
- * telefonda alttan çekmece. İçerik tembel yüklenir (ilk açılışta), o sırada iskelet. `heading`: pencerede başlık
- * satırı (çekmecenin başlığı zaten var); ayrıntı kendi başlığını çizer.
- */
 export function WidgetOverlay({
   trigger,
   title,

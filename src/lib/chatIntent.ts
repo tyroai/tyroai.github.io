@@ -1,15 +1,5 @@
-/**
- * Kişi sohbete yöneldi mi: sohbet düğmesine uzandı (üstüne geldi, odakladı, bastı) ya da soru
- * kutusuna yazmaya başladı. Copilot'un düz ısıtma turu faturalı bir mesaj; açılışta değil bu işaretle
- * başlar (`features/chat/WarmStart.jsx`, `docs/tazelik.md` › Copilot ısıtması).
- *
- * İşaret tıklamadan ÖNCE gelmeli: ısıtma konuşmayı sohbet ekranı açılmadan kurarsa ekran onu
- * devralır; ekran kendi konuşmasını kurduktan sonra gelen ısıtma hiçbir şey yapmaz
- * (`markConversationLive`). Kişisel veri değil, yalnız bu sayfa yüklemesinin bir biti.
- */
 export const CHAT_INTENT_ATTR = "data-chat-intent"
 
-/** Sohbete açılan öğeye yayılır: `<button {...CHAT_INTENT}>`. */
 export const CHAT_INTENT = Object.freeze({ [CHAT_INTENT_ATTR]: "" })
 
 let intent = false
@@ -34,7 +24,6 @@ export function subscribeChatIntent(fn: () => void): () => void {
 
 const EVENTS = ["pointerover", "focusin", "pointerdown"] as const
 
-/** İşaretli öğeye uzanmayı belgenin tamamında tek dinleyiciyle yakalar; bırakma fonksiyonu döner. */
 export function watchChatIntent(root: Document = document): () => void {
   const onEvent = (e: Event) => {
     const target = e.target
@@ -46,7 +35,6 @@ export function watchChatIntent(root: Document = document): () => void {
   }
 }
 
-/** Yalnız testler için. */
 export function resetChatIntent(): void {
   intent = false
 }

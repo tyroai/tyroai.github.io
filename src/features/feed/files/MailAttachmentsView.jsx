@@ -9,12 +9,6 @@ import { RowsSkeleton, StateRow } from "./FilesStates"
 import { useAttachmentDownload } from "./useAttachmentDownload"
 import { LoadMore, SectionTitle } from "./FilesViews"
 
-/**
- * Dosyalarım › E-POSTA EKLERİ — postalardaki dosyalar (OneDrive'da değil, posta kutusunda):
- * güne göre gruplar (dosyalarınkiyle aynı), satıra basınca büyük önizleme açılır, ⋯ menüsünde
- * Önizle · İndir · Postayı Outlook'ta aç (`AttachmentRow`). Arama ve tür/tarih süzgeci istemcide (`filterAttachments`); daha eski postalar
- * "Daha fazla" ile.
- */
 export function MailAttachmentsView({ text, filters, now, firstDay, nonce }) {
   const { t } = useLocale()
   const data = useMailAttachments(true, nonce)

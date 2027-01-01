@@ -4,32 +4,19 @@ import { TyroScramble } from "../LoginScramble"
 import { LoginMascot } from "./LoginMascot"
 import { EASE, HANDOFF, INTRO } from "./loginMotion"
 
-/** Açılışta maskotun büyüklüğü (Atlas'ta robot 1,75×; küre daha dolgun, biraz az). */
 const BIG = { phone: 1.35, wide: 1.6 }
 
-/** Yuvanın merkezinden ekranın merkezine dikey uzaklık (px). */
 function toCenter(slot) {
   const r = slot.getBoundingClientRect()
   return Math.round(window.innerHeight / 2 - (r.top + r.height / 2))
 }
 
-/**
- * Maskotun sahnesi. AÇILIŞ: ekranın ortasında büyük ve bulanık belirir, netleşir, bekler, yerine
- * çekilir (Atlas'ın robotu gibi; yazılar o çekilirken akar). BAĞLAN: girişin geçişi — maskot
- * ekranın ortasına gelir, nefes alıp içine çöker, yerinde "CONNECTING TO TYRO" dizilir
- * (`LoginScramble`). Zemin hep beyaz: girişteki karartma ve renk halesi yok. Hareket `useAnimate`
- * ile, React durumu kare başına değişmez. Azaltılmış harekette açılış yok, geçiş anında.
- */
 export function LoginStage({ size, mood, phone, reduce, leaving, intro = true }) {
   const slot = useRef(null)
-  // Büyüklük ilk çizimdeki cihazdan: döndürünce açılış yeniden başlamasın.
   const big = useRef(phone ? BIG.phone : BIG.wide)
   const [scope, animate] = useAnimate()
   const [scramble, setScramble] = useState(false)
 
-  // Boyamadan önce: yuvanın yeri ölçülür, maskot ortadan başlar. Bir "oynadı" bayrağı YOK:
-  // `useAnimate` kaldırılınca animasyonlarını durdurur (geliştirmedeki çift bağlama da öyle) ve
-  // bayrak ikinci bağlanışta yeniden başlatmayı engelleyip maskotu ilk karede donduruyordu.
   useLayoutEffect(() => {
     if (reduce || !intro || !slot.current) return
     const dy = toCenter(slot.current)
@@ -60,7 +47,6 @@ export function LoginStage({ size, mood, phone, reduce, leaving, intro = true })
     ).then(() => {
       if (!alive) return
       setScramble(true)
-      // Girişin iki vuruşu: nefes (0–260 ms, büyür ve parlar), çöküş (260–620 ms, küçülür ve söner).
       animate(
         ".login-orb",
         {

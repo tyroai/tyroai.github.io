@@ -6,11 +6,6 @@ import { formatCount } from "@/lib/intl-cache"
 import { cn } from "@/lib/utils"
 import "./onenote.css"
 
-/**
- * Defter filtresi — başlıktaki defter adına basınca açılır (masaüstünde pencere, telefonda
- * çekmece): Tüm defterler + son sayfaları listede olan defterler (sayfa sayısıyla), seçili olanda tik. Altta
- * Yenile: kart kendiliğinden yoklamaz, tazelik kişinin elinde.
- */
 export function NotebookMenu({ notebooks, total, value, onPick, onRefresh, busy }) {
   const { t, locale } = useLocale()
   const options = [{ id: null, name: t("onenote.all"), count: total }, ...notebooks]

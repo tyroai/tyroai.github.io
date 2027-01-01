@@ -2,17 +2,9 @@ import { inYear, monthKey } from "@/lib/selfServiceModel"
 import { isAbsence } from "@/lib/selfServiceNames"
 import { countsInTotals, STATUS_ORDER, statusKind } from "@/lib/selfServiceStatus"
 
-/**
- * Self Servis — özet ve rapor (saf). Toplam kuralı tek yerde (`countsInTotals`): özet kutularına
- * ve rapor kırılımlarına yalnız onaylanmış kayıtlar girer (onaydaki, gönderilmemiş, reddedilen,
- * iptal edilen girmez); yalnız
- * "Duruma göre" kırılımı hepsini gösterir (toplam dışılar işaretli). Rapor seçili DÖNEMİN
- * tamamını özetler — listenin süzgeçlerinden bağımsız.
- */
 
 const kindOf = (r) => r.statusKind ?? statusKind(r.status)
 
-/** Kaydın para tutarları `{ TRY: 1200 }` (masrafta rapor toplamı, avansta talep). İzinde boş. */
 export function totalsOf(record) {
   if (record?.kind === "expense") return record.totals ?? {}
   if (record?.kind === "advance" && record.amount != null)
@@ -20,13 +12,11 @@ export function totalsOf(record) {
   return {}
 }
 
-/** `into`ya `totals`ı ekler (para birimine göre). */
 export function addTotals(into, totals) {
   for (const [cur, amount] of Object.entries(totals ?? {})) into[cur] = (into[cur] ?? 0) + amount
   return into
 }
 
-/** Ana para birimi: TRY varsa TRY, yoksa tutarı en büyük olan; hiç yoksa null. */
 export function primaryCurrency(totals) {
   const list = Object.entries(totals ?? {})
   if (!list.length) return null
@@ -34,12 +24,6 @@ export function primaryCurrency(totals) {
   return list.sort(([, a], [, b]) => Math.abs(b) - Math.abs(a))[0][0]
 }
 
-/**
- * Para kayıtlarının (masraf, avans) özeti: `all` dönemdeki bütün kayıtlar; `count`, `totals`
- * yalnız toplama girenler (onaylılar); `pending` onaydakiler (sayı + tutar; toplam dışı);
- * `excluded` toplam dışıların hepsi (onaydakiler dahil);
- * `byStatus` kategori → sayı (hepsi).
- */
 export function moneySummary(records) {
   const out = {
     all: 0,
@@ -54,7 +38,6 @@ export function moneySummary(records) {
     const kind = kindOf(r)
     out.all += 1
     out.byStatus[kind] = (out.byStatus[kind] ?? 0) + 1
-    // Onaydaki kayıt toplama girmez ama ayrıca sayılır ("2 onayda"): kesinleşmek üzere.
     if (kind === "pending") {
       out.pending += 1
       addTotals(out.pendingTotals, totalsOf(r))
@@ -70,10 +53,6 @@ export function moneySummary(records) {
   return out
 }
 
-/**
- * İzinlerin özeti (toplam kuralıyla): bütün türlerin gün ve saati, devamsızlık günleri (Dış
- * Görev, Kart Unutuldu, Evden Çalışma hariç), yıllık izin (TR01) ayrı.
- */
 export function leaveSummary(leaves) {
   const out = {
     all: 0,
@@ -99,10 +78,6 @@ export function leaveSummary(leaves) {
   return out
 }
 
-/**
- * Özet kutularının verisi — seçili dönem (`year`; `null` = tüm yıllar). İzin bakiyesi ERP'nin
- * yıllık bakiyesidir, dönemden bağımsız (`data.balance`).
- */
 export function summarize(data, year = null) {
   const { leaves, expenses, advances } = data ?? {}
   return {
@@ -113,10 +88,6 @@ export function summarize(data, year = null) {
   }
 }
 
-/**
- * Satırları çubuk listesine çevirir: `value` çubuğun boyu, `share` en büyüğe oranı (0–1).
- * Para kırılımında `value` ana para birimindeki tutar; öteki birimler `totals`ta (metin).
- */
 function finish(rows, { money }) {
   const totals = {}
   if (money) for (const r of rows) addTotals(totals, r.totals)
@@ -132,11 +103,6 @@ const byValue = (a, b) =>
   b.count - a.count ||
   String(a.label).localeCompare(String(b.label), "tr")
 
-/**
- * Genel kırılım: `keyOf(item)` → satır; `labelOf` görünen ad; para için `totalsOf`, gün gibi
- * sayı için `valueOf`. Dönüş `{ rows: [{ key, label, count, value, totals, share }], currency,
- * totals, value }` — satırlar büyükten küçüğe.
- */
 export function breakdown(items, { keyOf, labelOf = keyOf, valueOf, totalsOf: money } = {}) {
   const map = new Map()
   for (const it of items ?? []) {
@@ -147,13 +113,11 @@ export function breakdown(items, { keyOf, labelOf = keyOf, valueOf, totalsOf: mo
     else row.value += valueOf ? (valueOf(it) ?? 0) : 1
     map.set(key, row)
   }
-  // Para satırının boyu ana para birimi seçilince belli olur: sıralama ondan sonra.
   const out = finish([...map.values()], { money: Boolean(money) })
   out.rows.sort(byValue)
   return out
 }
 
-/** Zaman kırılımı: yıl seçiliyse o yılın 12 ayı ("2026-01"…), Tümü'nde kayıtların yılları. */
 export function byPeriod(records, year, { valueOf, totalsOf: money } = {}) {
   const rows = []
   const index = new Map()
@@ -180,10 +144,6 @@ export function byPeriod(records, year, { valueOf, totalsOf: money } = {}) {
   return finish(rows, { money: Boolean(money) })
 }
 
-/**
- * "Duruma göre": HER kayıt (toplam dışılar `excluded: true`), kategori sırasıyla. Kırılımın
- * kendi `totals`/`value`'su yine yalnız toplama girenlerden.
- */
 export function byStatus(records, { totalsOf: money = totalsOf } = {}) {
   const map = new Map()
   for (const r of records ?? []) {
@@ -209,7 +169,6 @@ const linesOf = (reports) =>
   reports.flatMap((r) => (r.lines ?? []).map((l) => ({ ...l, report: r.number })))
 const lineTotals = (l) => (l.amount == null ? {} : { [l.currency || "TRY"]: l.amount })
 
-/** Masraf kalemlerinin kategoriye göre kırılımı (kalem düzeyi; rapor ayrıntısında da kullanılır). */
 export function byCategory(lines) {
   const out = breakdown(lines, {
     keyOf: (l) => l.category,
@@ -224,7 +183,6 @@ export function byCategory(lines) {
   return out
 }
 
-/** İzin raporu: türe göre (gün, saat, kayıt) ve zamana göre (gün; yalnız saatlik ayda saat). */
 export function leaveReport(leaves, year = null) {
   const list = counted(inYear(leaves ?? [], year))
   const byType = breakdown(list, {
@@ -247,7 +205,6 @@ export function leaveReport(leaves, year = null) {
   return { byType, byPeriod: period }
 }
 
-/** Masraf raporu: kategori (kalem), zaman, durum (hepsi), şirket (kalem; birden çoksa göster). */
 export function expenseReport(reports, year = null) {
   const all = inYear(reports ?? [], year)
   const list = counted(all)
@@ -260,7 +217,6 @@ export function expenseReport(reports, year = null) {
   }
 }
 
-/** Avans raporu: amaç (tür), zaman, durum (hepsi), gidilecek yer. */
 export function advanceReport(advances, year = null) {
   const all = inYear(advances ?? [], year)
   const list = counted(all)
@@ -276,7 +232,6 @@ export function advanceReport(advances, year = null) {
   }
 }
 
-/** Sekmenin raporu — `tab`: leave · expense · advance. */
 export function reportFor(tab, data, year = null) {
   if (tab === "leave") return leaveReport(data?.leaves, year)
   if (tab === "expense") return expenseReport(data?.expenses, year)

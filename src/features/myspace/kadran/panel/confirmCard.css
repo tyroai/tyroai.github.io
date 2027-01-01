@@ -1,5 +1,3 @@
-/* Eylem çipinin onay kartı (`ConfirmCard`; prototipin "pc-card"ı): sıvı camdan küçük kart, TYRO'nun
-   tonunda ince çizgi; alttan 6 px yükselerek gelir (220 ms). Malzeme `styles/kadran-glass.css`te. */
 .kd-pc {
   display: flex;
   flex-direction: column;
@@ -81,7 +79,6 @@
   }
 }
 
-/* Kadranın öteki yerlerinden (balon, küre menüsü, Akış) gelen odak onayı: kartın altında yüzer. */
 .kd-card {
   position: relative;
 }
@@ -103,13 +100,11 @@
   z-index: 41;
 }
 
-/* Not satırında açılan onay kartı satırın tam genişliğinde, yazının altında. */
 .kd-sl-row > .kd-pc {
   grid-column: 1 / -1;
   margin-block: 4px 2px;
 }
 
-/* Notun ayrıntı ipucu (`NoteDetail`): başlık ve kısa satırlar; köşe ve gölge `floating.css`ten. */
 .kd-note-tip {
   display: flex;
   max-width: 280px;

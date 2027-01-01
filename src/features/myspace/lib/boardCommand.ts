@@ -1,17 +1,8 @@
 import { fold } from "@/lib/fold"
 
-/**
- * YAZARAK KART YÖNETİMİ (Anasayfa'nın sohbet çubuğu): "piyasayı da göster", "radyo widget'ı ekle",
- * "postaları çıkar". Cümlede bir ekleme ya da çıkarma fiili ve bir kart varsa komuttur; yoksa `null`
- * döner ve cümle her zamanki gibi sohbete gider. Saf ve kural tabanlı. Kart iki yoldan bulunur:
- * önce kişinin dilindeki adıyla (Türkçe ekler önekle karşılanır: "postaları" → "postalar"), ad
- * tutmazsa gündelik karşılığıyla (`ALIASES`: kartın adı "Tyrofy", kişi "radyo" der).
- */
 export interface CommandItem {
   id: string
-  /** Widget'ın kişinin dilindeki adı. */
   name: string
-  /** Şu an panoda mı (çıkarılabilir) yoksa katalogda mı (eklenebilir). */
   onBoard: boolean
 }
 export interface BoardCommand {
@@ -19,7 +10,6 @@ export interface BoardCommand {
   id: string
 }
 
-// Fiil kökleri (katlanmış): çekimli hâli de tutar ("ekler misin", "göstersene", "kaldırır mısın").
 const ADD = ["ekle", "goster", "koy", "getir", "add", "show", "добав", "покаж", "أضف", "اعرض"]
 const REMOVE = ["cikar", "kaldir", "sil", "gizle", "remove", "hide", "убер", "скро", "احذف", "أخف"]
 const FILLER = new Set([
@@ -62,10 +52,6 @@ const FILLER = new Set([
   "too",
   "also",
 ])
-/**
- * Gündelik karşılıklar (katlanmış) → kartlar, öncelik sırasıyla: ad tutmayınca bakılır, sıradaki
- * ilk uygun kart seçilir (eklemede panoda olmayan, çıkarmada panodaki).
- */
 const ALIASES: readonly (readonly [readonly string[], readonly string[]])[] = [
   [
     ["radyo", "muzik", "sarki", "radio", "music", "радио", "музык", "راديو", "موسيقى"],
@@ -108,14 +94,9 @@ const ALIASES: readonly (readonly [readonly string[], readonly string[]])[] = [
   [["ozet", "summary"], ["brief"]],
   [["rapor", "report"], ["report-day"]],
 ]
-// Karşılıkla bulma yalnız kısa komutta: uzun cümle büyük olasılıkla sohbete sorulan sorudur.
 const ALIAS_MAX_WORDS = 2
 const MIN = 3
 
-/**
- * Katlanmış sözcükler: Türkçe duyarsız, aksansız, noktalama düşer. Kesme işaretinden sonraki ek
- * atılır ("widget'ı" → "widget"): yoksa tek harflik artık komutu bozar.
- */
 const words = (s: string): string[] =>
   fold(s)
     .normalize("NFD")
@@ -125,13 +106,11 @@ const words = (s: string): string[] =>
     .split(/\s+/)
     .filter(Boolean)
 
-/** Karşılık tutuyor mu: kısa kökte ek en çok üç harf ("kurlar" evet, "kurulum" hayır). */
 const aliasHit = (target: string, key: string): boolean =>
   target === key || (target.startsWith(key) && (key.length >= 4 || target.length <= key.length + 3))
 
 const isVerb = (stems: readonly string[], w: string): boolean => stems.some((v) => w.startsWith(v))
 
-/** Hedef sözcük adın bir sözcüğünü karşılıyor mu (ek almış hâli de: önek eşleşmesi). */
 const hits = (target: string, nameWord: string): boolean =>
   target === nameWord ||
   (nameWord.length >= MIN && target.startsWith(nameWord)) ||
@@ -155,7 +134,6 @@ export function parseBoardCommand(
   for (const item of usable) {
     const name = words(item.name)
     if (!name.length) continue
-    // Cümledeki her hedef sözcük adda karşılık bulmalı; puan adın ne kadarının karşılandığı.
     if (!target.every((tw) => name.some((nw) => hits(tw, nw)))) continue
     const covered = name.filter((nw) => target.some((tw) => hits(tw, nw))).length
     const score = covered / name.length

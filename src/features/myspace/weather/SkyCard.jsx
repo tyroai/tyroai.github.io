@@ -29,38 +29,13 @@ import { arcEnds, dateOfKey } from "./weatherDays"
 import { OUTLOOK_IDS, weatherInsightText } from "./weatherInsightText"
 import { OPTS_CARD_TIME_12, OPTS_TIME, condKey, useWeatherFormat } from "./weatherFormat"
 
-/* ─────────────────────────────────────────────────────────────────────────
-   AKIŞIM'IN HAVA KARTI — Astra'nın "Sky / Karşılama" kartı, birebir (kaynak
-   `sky-weather-widget 3`; istek ve turlar docs/features/anasayfa-hava-kart.md). Görünüm
-   ve gerekçeleri `skyCard.css`te (üst bölümü kaynağın kendisi).
 
-   ⚠️ SELAMLAMA ARTIK KARTTA DEĞİL, Anasayfa'nın başında (`HomeGreeting`). Yerinde (kaynağın
-   `__welcome`u, konumun üstü) HAVANIN TEK CÜMLESİ (`lib/weatherInsight`): önümüzdeki 12 saatin
-   en işe yarar bilgisi — uyarı › değişim › güzel gün. Düğmenin DIŞINDA düz metin; kartın
-   başlığı ekran okuyucuya "Hava durumu" (`sr-only`).
-   ⚠️ HAVA ÇİZİMİ YAYIN ÜZERİNDEKİ İŞARET (`sunArc`): gündüz güneş
-   doğuştan batışa, gece ay batıştan doğuşa — ikisi de çizginin başından,
-   yatayda zamanla doğrusal; gece uçların etiketleri yer değiştirir. Kutup
-   gününde/gecesinde işaret tepede.
-   ⚠️ KARTIN TAMAMI TIKLANIR (düğmenin gerilmiş `::after`i) ve ayrıntı
-   penceresini açar. Düğmenin adı görünen metnin kendisi (WCAG 2.5.3): "18°,
-   Sağanak. Ayrıntılar için aç"; selamlama, konum, doğuş ve batış düğmenin
-   DIŞINDA düz metin.
-   ⚠️ Kapalıysa (off) KART YOK, selamlama düz hâline döner. Alınamazsa (error) kart o
-   saatin göğüyle durur, ortada not + "Yeniden dene" (`SkyUnavailable`) — boş beyaz kutu
-   bazı ağlarda selamlamayı tek başına bırakıyordu. Yüklenirken AYNI kutu: selamlama
-   yazılı, gerisi hayalet.
-   ───────────────────────────────────────────────────────────────────────── */
-
-/* Kaynağın yıldızları (`8 + i·17 mod 85`, `18 + i·29 mod 65`); damlalar `WeatherSymbols`te. */
 const CARD_STARS = Array.from({ length: 14 }, (_, i) => [
   8 + ((i * 17) % 85),
   18 + ((i * 29) % 65),
   i * -0.7,
 ])
 
-// Kaynaktaki konum iğnesi (13 px) — hugeicons'ta aynı çizgi kalınlığı yok, ama
-// deponun tek ikon kaynağı kuralı gereği iğne hugeicons'tan.
 const PIN_STROKE = 1.7
 
 export function SkyCard({ w, headline = true, celebration = null }) {
@@ -69,12 +44,10 @@ export function SkyCard({ w, headline = true, celebration = null }) {
   const [open, setOpen] = useState(false)
   const triggerRef = useRef(null)
   const cardRef = useRef(null)
-  // Cümle iki satıra kırılırsa kısa düzen (telefon) kalkar: konum satırı yayın tepesine binerdi.
   const [greetingRef, wrapped] = useLineWrap()
   const live = useOnScreen(cardRef)
   const ready = w.status === "ready"
   const failed = w.status === "error"
-  // Dokunuşta basılı hâl — `:active` dokunmatikte güvenilir değil (deponun dersi).
   const [pressed, setPressed] = useState(false)
   const now = useMinuteClock()
   const c = ready ? w.forecast.current : null
@@ -84,20 +57,12 @@ export function SkyCard({ w, headline = true, celebration = null }) {
     () => (coords ? sunTimes(coords.lat, coords.lon, dateOfKey(dayKey)) : null),
     [coords, dayKey],
   )
-  // Yaydaki yer GÜNDÜZ VE GECE: gündüz güneş doğuştan batışa,
-  // gece ay batıştan doğuşa — ikisi de çizginin başından. Gece/gündüz de
-  // güneşin gerçek evresinden (tahminin saatlik bayrağı batıştan sonraki
-  // dakikalarda "gündüz" diyebiliyor); yay yoksa (kutup, koordinat yok)
-  // tahminin bayrağı ve işaret tepede.
   const arc = useMemo(() => (coords ? sunArc(coords.lat, coords.lon, now) : null), [coords, now])
-  // Hava yokken gece/gündüz yerel saatten (göğün rengi için yeter).
   const night = ready
     ? arc
       ? arc.night
       : c.night
     : failed && (now.getHours() < 7 || now.getHours() >= 19)
-  // Köşk arka planı: gündüz güneşli ve parçalı bulutlu havada açık; gün batımından sonra ve öbür
-  // havalarda kapalı (göz düğmesiyle değişir, seçim duruma göre saklanır); kutlamanın kendi yüzü var.
   const [estateOn, toggleEstate] = useEstatePref(ready && fairSky(c.kind, night))
   const estate = estateOn && !celebration
   const arcParam = useArcIntro(arc ? CARD_ARC.param(arc.progress) : null)
@@ -113,7 +78,6 @@ export function SkyCard({ w, headline = true, celebration = null }) {
   const weather = ready ? cardSkyOf(c.kind) : failed ? "sunny" : "cloudy"
   const place = ready ? w.place.name || t("myspace.weather.here") : ""
   const cond = ready ? t(condKey(c.kind, night)) : ""
-  // Şemsiye satırı: saatlik tahminden yağış ya da sert soğuma (`lib/weatherOutlook`).
   const hourly = ready ? w.forecast.hourly : null
   const outlook = useMemo(
     () => (hourly ? weatherOutlook(hourly, now.getTime()) : null),
@@ -124,18 +88,14 @@ export function SkyCard({ w, headline = true, celebration = null }) {
     [headline, hourly, now],
   )
   const line = insight ? weatherInsightText(insight, { t, timeFmt, f }) : ""
-  // Cümle yağışı ya da soğumayı söylüyorsa konum satırındaki şemsiye hapı tekrar olurdu.
   const chip = insight && OUTLOOK_IDS.has(insight.id) ? null : outlook
-  // Yüklenirken cümlenin yeri hayalet (selamlamanın eski davranışı: kart zıplamasın).
   const lineSlot = Boolean(line) || (headline && !ready && !failed)
-  // Yerel saat yerine konumun gerçek batışı: bulut ve yağışta da gün evresi doğru kalır.
   const evening = sun?.set && Math.abs(now - sun.set) < 45 * 60 * 1000
 
   return (
     <>
       <div
         ref={cardRef}
-        // En az boy `skyCompact.css`te (14.5rem; telefonda ve kısa ekranda 13rem).
         className="sky-weather h-auto max-w-none flex-1"
         data-weather={weather}
         data-time={night ? "night" : "day"}
@@ -157,14 +117,14 @@ export function SkyCard({ w, headline = true, celebration = null }) {
         onPointerLeave={() => setPressed(false)}
       >
         {estate && <EstateLayer weather={weather} kind={c?.kind} night={night} />}
-        {/* Köşk kapalıyken de yağış kartın tamamına (yalnız bulut simgesinin altına değil). */}
+        { }
         {!estate && !celebration && ready && (
           <div className="sky-estate sky-estate--fx" aria-hidden="true">
             <WeatherFx weather={weather} dense />
           </div>
         )}
         <div className="sky-weather__haze" aria-hidden="true" />
-        {/* Kutlama gününde ön yüz o güne ait; hava dipte tek satır, tık ayrıntıyı açar. */}
+        { }
         {celebration && (
           <CelebrationFace
             celebration={celebration}
@@ -185,10 +145,10 @@ export function SkyCard({ w, headline = true, celebration = null }) {
                 ))}
               </div>
             )}
-            {/* Yay + işaret kartın boyundan türeyen kutuda (`__sky`, skyCard.css). */}
+            { }
             <div className="sky-weather__sky" aria-hidden="true">
-              {/* Ufuk: yayın uçları — güneş/ay oraya inince ufkun altındaki kısmı
-              kesilir (`__horizon`, skyCard.css). */}
+              {
+}
               {ready && (
                 <div className="sky-weather__horizon">
                   <CardSymbol
@@ -246,15 +206,15 @@ export function SkyCard({ w, headline = true, celebration = null }) {
                       className="sky-weather__skel !static inline-block h-2.5 w-20"
                     />
                   )}
-                  {/* Saat konumun yanında, ikonuyla. Tarayıcının saati, dakika sınırında yürür
-                  (`useMinuteClock`); yer adı uzunsa yer adı kısalır, saat değil. */}
+                  {
+}
                   <span className="sky-weather__clock">
                     <HugeiconsIcon icon={Clock01Icon} strokeWidth={PIN_STROKE} aria-hidden="true" />
                     <time dateTime={now.toISOString()}>{timeFmt.format(now)}</time>
                   </span>
                   <OutlookChip outlook={chip} timeFmt={timeFmt} f={f} stroke={PIN_STROKE} />
                 </div>
-                {/* Cümlesizken göz konum satırının ucunda (aynı yatay yer). */}
+                { }
                 {!lineSlot && <EstateToggle on={estateOn} onToggle={toggleEstate} />}
               </div>
             </div>
@@ -269,8 +229,8 @@ export function SkyCard({ w, headline = true, celebration = null }) {
                   className="sky-weather__trigger"
                 >
                   <span className="sky-weather__reading">
-                    {/* Kaynağın biçimi: sayı + `<span>°</span>` (üst simge). Görünen
-                    kopya gizli, ekran okuyucu "18°"yi duyar. */}
+                    {
+}
                     <span aria-hidden="true" className="sky-weather__temperature">
                       {Number.isFinite(c.temp) ? (
                         <>

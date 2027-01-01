@@ -1,20 +1,15 @@
-// Matris (şartname "Proje & Kaynak Matrisi" + "Kişi & Proje Takvimi"): proje bazlı ya da kişi
-// bazlı gün, hafta ya da ay ızgarası. Salt okunur; hücre durumları plandan gelir.
 import { capOf } from "@/lib/rm/engine/capacity"
 import { isoWeek, monthEnd, monthStart, toIso, weekday, yearMonth } from "@/lib/rm/engine/dates"
 import { day, monthLabel } from "./format"
 
 export const ZOOMS = ["day", "week", "month"]
-// Pencere geniş (kap içinde kayar): 6 hafta iş günü, 26 hafta, 12 ay. Adım pencerenin yarısı kadar.
 const SPAN = { day: 30, week: 26, month: 12 }
 const STEP = { day: 28, week: 13 * 7, month: 6 }
 
-/** Pencerenin başı: gün ve hafta görünümünde bu haftanın pazartesisi, ay görünümünde bu ay. */
 export function anchorFor(zoom, n) {
   return zoom === "month" ? monthStart(n) : n - weekday(n)
 }
 
-/** Pencereyi bir adım kaydırır (ileri +1, geri −1). */
 export function shiftAnchor(zoom, anchor, dir) {
   if (zoom === "month") {
     const [y, m] = yearMonth(anchor)
@@ -23,7 +18,6 @@ export function shiftAnchor(zoom, anchor, dir) {
   return anchor + dir * STEP[zoom]
 }
 
-/** Sütunlar: her biri bir gün, hafta ya da ay; `days` o sütundaki planlı iş günleri. */
 export function columnsFor(plan, zoom, anchor) {
   const inPlan = (a, b) => plan.days.filter((n) => n >= a && n <= b)
   if (zoom === "day") {
@@ -56,7 +50,6 @@ function sumDays(map, days) {
   return s
 }
 
-/** Kişinin sütundaki proje kapasitesi ve bütün projelerdeki yükü. */
 function personLoad(st, plan, r, col) {
   let cap = 0
   for (const n of col.days) cap += capOf(st, plan, r, n)
@@ -64,10 +57,6 @@ function personLoad(st, plan, r, col) {
   return { cap, load, over: load > cap + 1e-9 }
 }
 
-/**
- * Proje × kişi hücresi: saat, kişinin o sütundaki kapasitesi ve toplam yükü (`lo`: ısı ve aşım);
- * gün görünümünde durum işaretleri de taşır.
- */
 function memberCell(plan, p, rid, col, end, lo) {
   const pa = plan.PA[p.id]?.[rid]
   const h = sumDays(pa, col.days)
@@ -85,10 +74,8 @@ function memberCell(plan, p, rid, col, end, lo) {
   }
 }
 
-/** Proje bazlı satırlar: proje başlığı (toplamlar) ve altında ekip. */
 export function projectMatrix(st, plan, cols, { projects }) {
   const names = new Map(st.resources.map((r) => [r.id, r]))
-  // Kişinin yükü bütün projelerinde aynı: bir kez hesaplanır.
   const loads = new Map()
   const loadOf = (r) => {
     if (!loads.has(r.id))
@@ -116,7 +103,6 @@ export function projectMatrix(st, plan, cols, { projects }) {
     .filter((x) => x.members.length > 0)
 }
 
-/** Kişi bazlı satırlar: kişinin günlük toplamı ve kapasitesi, altında projeleri. */
 export function personMatrix(st, plan, cols, { people, rows }) {
   const byId = new Map(rows.map((r) => [r.id, r]))
   return people.map((r) => {
@@ -136,10 +122,6 @@ export function personMatrix(st, plan, cols, { people, rows }) {
   })
 }
 
-/**
- * Ekip bazlı satırlar: ekibin sütun toplamı ve kapasitesi, altında üyeleri (kişinin toplamı ve
- * kapasitesi). Ekip sırası planın ekip listesinden (`order`), listede olmayan sona.
- */
 export function teamMatrix(st, plan, cols, { people, rows, order = [] }) {
   const rank = (t) => (order.indexOf(t) < 0 ? 99 : order.indexOf(t))
   const pm = personMatrix(st, plan, cols, { people, rows })
@@ -159,10 +141,6 @@ export function teamMatrix(st, plan, cols, { people, rows, order = [] }) {
   })
 }
 
-/**
- * Üst başlık bantları: ardışık sütunlar aynı anahtarda birleşir (gün görünümünde ay ve hafta, hafta
- * görünümünde ay, ay görünümünde yıl). Döner: [{ key, span, from }] — etiketi bileşen biçimler.
- */
 export function bandsFor(cols, keyOf) {
   const out = []
   for (const c of cols) {
@@ -174,13 +152,10 @@ export function bandsFor(cols, keyOf) {
   return out
 }
 
-/** Sütunun ayı ("2026-9") ve yılı: bantların anahtarı. */
 export const monthKey = (c) => yearMonth(c.from).join("-")
 export const yearKey = (c) => String(yearMonth(c.from)[0])
-/** Gün sütununun haftası: haftanın pazartesisi. */
 export const weekKey = (c) => String(c.from - weekday(c.from))
 
-/** Sütunun uzun adı (ipucu ve Excel başlığı): tarih, hafta ve aralığı ya da ay ve yıl. */
 export function colTitle(c, zoom, locale, rt) {
   if (zoom === "day") return day(c.from, locale, { year: true })
   if (zoom === "week") {

@@ -6,10 +6,6 @@ interface Scene {
   years?: number | null
 }
 
-/**
- * Yardım kartının başlığı: kişinin kendi gününde soru yerine kutlama (doğum günü önce; ikisi aynı
- * gündeyse doğum günü), yoksa "Sana nasıl yardımcı olabilirim?". Ad yoksa adsız cümle.
- */
 export function helpTitle(t: T, locale: string, scene: Scene | null, firstName = ""): string {
   if (!scene) return t("myspace.help.title")
   const name = firstName.trim()

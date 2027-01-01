@@ -13,14 +13,12 @@ import "./notchDrop.css"
 const NOTCH = '[data-slot="edge-notch"], [data-slot="mobile-notch"]'
 const UNDO_MS = 8000
 
-/** Bırakılırsa ne olur: eklenir · zaten orada · (doluysa) yuvadakinin yerine geçer · giremez. */
 function stateOf(id, items) {
   if (!headerEligible(id)) return "no"
   if (items.includes(id)) return "already"
   return items.length >= NOTCH_SLOT_MAX ? "full" : "ok"
 }
 
-/** Doluyken bırakılan noktanın yuvası: çentiğin uzun ekseninde eşit paylar (yuvalar sırayla). */
 function slotAt(el, e, count) {
   const r = el.getBoundingClientRect()
   const edge = el.dataset.slot === "edge-notch"
@@ -28,13 +26,6 @@ function slotAt(el, e, count) {
   return Math.max(0, Math.min(count - 1, Math.floor(frac * count)))
 }
 
-/**
- * Panodan çentiğe: düzenlerken bir kart (fareyle, HTML5 sürüklemesi) sağdaki çentiğe bırakılınca
- * yuvaya eklenir; kart panoda kalır ("Geri al"lı). Sürükleme başlayınca çentik parlar ve yanında
- * ne olacağını söyleyen küçük bir etiket belirir — doluysa bırakmadan önce görülür, bırakılırsa da
- * geri çevrilir. Çentiğin kendi dosyalarına dokunmaz: hedef `data-slot` ile bulunur, vurgu
- * `data-notch-drop` özniteliğiyle (`notchDrop.css`). `widgetId`: sürüklenen kartın görünen widget'ı.
- */
 export function NotchCardDrop({ widgetId }) {
   const { t } = useLocale()
   const items = useNotchSlots()
@@ -47,7 +38,6 @@ export function NotchCardDrop({ widgetId }) {
     const el = document.querySelector(NOTCH)
     if (!el) return undefined
     el.dataset.notchDrop = state
-    // Etiketin yeri sürükleme başlarken bir kez ölçülür (çentik o sırada yerinden oynamaz).
     const frame = requestAnimationFrame(() =>
       setPlace({ edge: el.dataset.slot === "edge-notch", r: el.getBoundingClientRect() }),
     )
@@ -73,7 +63,6 @@ export function NotchCardDrop({ widgetId }) {
           action: undo,
         })
       } else if (state === "full") {
-        // Dolu çentikte bırakılan yuvanın yerine geçer ("Geri al"lı).
         const { items: next, out } = placeSlot(items, widgetId, slotAt(el, e, items.length))
         setNotchSlots(next)
         notify.info(t("widgetEdit.notchReplaced", { name, old: t(slotNameKey(out)) }), {
@@ -97,7 +86,6 @@ export function NotchCardDrop({ widgetId }) {
 
   if (!state || !place) return null
   const { r, edge } = place
-  // Yan rayda solunda, dikeyde ortalı; telefon/tablet şeridinde altında, ortalı.
   const style = edge
     ? { top: r.top + r.height / 2, left: r.left - 12, translate: "-100% -50%" }
     : { top: r.bottom + 10, left: r.left + r.width / 2, translate: "-50% 0" }

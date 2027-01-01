@@ -6,12 +6,6 @@ import { useLocale } from "@/hooks/useLocale"
 import { setBoardEditing, useBoardEditing } from "@/lib/boardEdit"
 import { cn } from "@/lib/utils"
 
-/**
- * Header'da, yalnız Pano'da: widget düzenleme kipini açar/kapar (`lib/boardEdit`).
- * Anasayfa'nınki sayfanın sağ altındaki cam düğme (`myspace/HomeEditFab`). Sayfada ayrı bir
- * "Düzenle" satırı yok — tek başına bir satır kaplıyordu; kipin düğmeleri düzenlerken
- * sayfanın üstündeki çubukta.
- */
 export function BoardEditToggle({ labelKey = "header.editBoard" }) {
   const { t } = useLocale()
   const editing = useBoardEditing()

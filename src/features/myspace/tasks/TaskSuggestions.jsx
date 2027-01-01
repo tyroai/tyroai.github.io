@@ -9,11 +9,6 @@ import { dueLabel } from "@/lib/todoInsights"
 
 const LEAVE = { opacity: 0, y: -6, transition: { duration: 0.16 } }
 
-/**
- * Önerilerin listesi (eski "Bugüne al" kartı): bugüne düşmemiş açık işler (`useTaskSuggestions`).
- * Listeyle aynı kaydırma alanında, altında. "Bugüne al" işi hemen listeye taşır: öneri yukarı
- * doğru söner, iş listede belirir. Dar kartta düğme yalnız güneş (ad ipucunda ve ekran okuyucuda).
- */
 export function TaskSuggestions({ picks, today, canOpenTodo, onTake }) {
   const { t, locale } = useLocale()
   const head = useId()

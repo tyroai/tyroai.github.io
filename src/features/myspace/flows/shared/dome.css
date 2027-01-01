@@ -1,5 +1,3 @@
-/* İş avansı akışının kubbesi (`TurkeyDome`): mavi yarım küre, noktalı Türkiye, iğne, rota ve uçak.
-   Renk değişkenleri `.af`te (`advanceFlow.css`). */
 .af-dome {
   display: block;
   width: min(100%, 26.5rem);
@@ -39,7 +37,6 @@
   stroke: var(--af-land);
   stroke-linecap: round;
 }
-/* Rota: beyaz yay (altında yumuşak gölge) çizilerek gelir; uçak yay boyunca uçar (SMIL). */
 .af-arc,
 .af-arc-shadow {
   fill: none;

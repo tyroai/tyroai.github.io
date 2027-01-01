@@ -1,22 +1,13 @@
 import { child, children, descendants, parseXml, textOf } from "@/features/feed/lib/xmlTree"
 
-/**
- * Word ve PowerPoint ekinin HIZLI ÖNİZLEMESİ (saf; `features/feed/lib/zipRead` ile açılmış dosyadan): yalnız
- * yazı ve tablo — başlıklar, paragraflar, liste maddeleri, tablolar; PowerPoint'te slaytların
- * başlığı ve yazıları. Biçim, resim, grafik ve yorumlar atlanır; arayüz bunu söyler. Office
- * Online posta eki için yok; tarayıcıda çizilebilen en yakını bu.
- */
 export const OFFICE_LIMITS = { blocks: 600, chars: 60000, slides: 80 }
 
-// ── Word ────────────────────────────────────────────────────────────────────────────────────
 
-/** Bir paragrafın (`w:p`) düz yazısı: metin parçaları, sekme ve satır sonu. */
 function wordText(node) {
   let out = ""
   const walk = (n) => {
     for (const k of n.kids) {
       if (typeof k === "string") continue
-      // Silinmiş izli değişiklik, alan kodu ve ikinci (yedek) çizim yazıya girmez.
       if (k.name === "Fallback" || k.name === "delText" || k.name === "instrText") continue
       if (k.name === "t") out += textOf(k)
       else if (k.name === "tab") out += "\t"
@@ -29,7 +20,6 @@ function wordText(node) {
   return out
 }
 
-/** `styles.xml`: stil kimliği → başlık düzeyi ("heading 2" → 2, "Title" → 1). */
 export function headingLevels(stylesXml) {
   const levels = new Map()
   if (!stylesXml) return levels
@@ -71,7 +61,6 @@ function wordBlocks(body, levels, out) {
   }
 }
 
-/** Word belgesi: `{ blocks, cut }` — blok: `h` (başlık, `level`), `p`, `li`, `table` (`rows`). */
 export function docxBlocks(documentXml, stylesXml) {
   const body = child(parseXml(documentXml), "body")
   const all = []
@@ -88,7 +77,6 @@ export function docxBlocks(documentXml, stylesXml) {
   return { blocks, cut: false }
 }
 
-// ── PowerPoint ──────────────────────────────────────────────────────────────────────────────
 
 const paragraphs = (node) =>
   descendants(node, "p")
@@ -107,7 +95,6 @@ const paragraphs = (node) =>
     })
     .filter(Boolean)
 
-/** Bir slayt: `{ title, lines }` (başlık yer tutucusu `title`, kalan yazılar ve tablo hücreleri `lines`). */
 export function slideText(slideXml) {
   const root = parseXml(slideXml)
   let title = ""
@@ -128,7 +115,6 @@ export function slideText(slideXml) {
   return { title, lines }
 }
 
-/** `presentation.xml` + ilişkileri: slayt dosyalarının SIRASI ("ppt/slides/slide2.xml", …). */
 export function slideOrder(presentationXml, relsXml, names) {
   const byId = new Map()
   for (const rel of descendants(parseXml(relsXml ?? ""), "Relationship"))

@@ -6,9 +6,6 @@ import { checkPhoto, photoDue, photoKey, readPhoto } from "@/lib/myPhoto"
 import { currentUser as devUser } from "@/data/user"
 import { worstMe } from "@/dev/worstCase/home"
 
-// Oturum yokken dönen kişi. Geliştirmede örnek kullanıcı; üretimde boş — gerçek bir kişinin adı ve
-// adresi herkesin indirdiği pakette durmasın (`import.meta.env.DEV`
-// derlemede `false` olunca örnek kullanıcı paketten düşer).
 const TITLE = { tr: "TYRO", en: "TYRO" }
 const FALLBACK = import.meta.env.DEV
   ? devUser
@@ -47,11 +44,6 @@ function blobToDataUrl(blob) {
   })
 }
 
-/**
- * Fotoğrafı arka planda tazeler (`lib/myPhoto`): oturum açılınca ve uygulama açılırken en çok
- * günde bir; aynı anda tek istek. Değiştiyse saklar ve bütün `useMe`lere haber verir.
- * Ağ ya da belirteç hatasında saklanan fotoğraf kalır.
- */
 async function revalidate(account, instance) {
   const store = storage()
   const id = account.homeAccountId ?? "unknown"
@@ -74,35 +66,22 @@ async function revalidate(account, instance) {
       }
       store.setItem(photoKey(id, "at"), String(Date.now()))
     } catch {
-      // Ağ, belirteç ya da kota hatası — saklanan fotoğraf kalır, sonraki bakış yeniden dener.
     } finally {
       inflight = null
     }
   })()
 }
 
-/**
- * Returns the currently signed-in user in a shape matching `currentUser`:
- *   { name, fullName, initials, email, title, photoUrl }
- *
- * When MSAL is configured and a session is active, values come from the active
- * MSAL account claims and (if available) the Microsoft Graph profile photo.
- * Otherwise it falls back to an empty user (the sample user only in development). `photoUrl` is null when the user has no photo or
- * MSAL isn't configured.
- */
 export function useMe() {
   const { accounts, instance } = useMsal()
   const account = accounts[0]
 
-  // Saklanan fotoğraf ilk çizimde anında; Graph'a arka planda yeniden sorulur (`revalidate`),
-  // değiştiyse bütün `useMe`ler birlikte güncellenir.
   const [photoUrl, setPhotoUrl] = useState(() =>
     isMsalConfigured && account ? (readCached(account) ?? null) : null,
   )
 
   useEffect(() => {
     if (!isMsalConfigured || !account) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect
       setPhotoUrl(null)
       return
     }
@@ -113,7 +92,6 @@ export function useMe() {
     return () => listeners.delete(sync)
   }, [account, instance])
 
-  // DEV: `?data=worst` en kötü veri (src/dev/worstCase); üretimde ölü kod.
   const worst = import.meta.env.DEV ? worstMe() : null
   if (worst) return worst
   if (!isMsalConfigured || !account) return { ...FALLBACK, photoUrl: null }

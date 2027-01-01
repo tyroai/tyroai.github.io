@@ -52,8 +52,6 @@ function SidebarProvider({
   const isMobile = useIsMobile()
   const [openMobile, setOpenMobile] = React.useState(false)
 
-  // This is the internal state of the sidebar.
-  // We use openProp and setOpenProp for control from outside the component.
   const [_open, _setOpen] = React.useState(defaultOpen)
   const open = openProp ?? _open
   const setOpen = React.useCallback((value) => {
@@ -64,16 +62,13 @@ function SidebarProvider({
       _setOpen(openState)
     }
 
-    // This sets the cookie to keep the sidebar state.
     document.cookie = `${SIDEBAR_COOKIE_NAME}=${openState}; path=/; max-age=${SIDEBAR_COOKIE_MAX_AGE}`
   }, [setOpenProp, open])
 
-  // Helper to toggle the sidebar.
   const toggleSidebar = React.useCallback(() => {
     return isMobile ? setOpenMobile((open) => !open) : setOpen((open) => !open);
   }, [isMobile, setOpen, setOpenMobile])
 
-  // Adds a keyboard shortcut to toggle the sidebar.
   React.useEffect(() => {
     const handleKeyDown = (event) => {
       if (
@@ -89,8 +84,6 @@ function SidebarProvider({
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [toggleSidebar])
 
-  // We add a state so that we can do data-state="expanded" or "collapsed".
-  // This makes it easier to style the sidebar with Tailwind classes.
   const state = open ? "expanded" : "collapsed"
 
   const contextValue = React.useMemo(() => ({
@@ -135,8 +128,6 @@ function Sidebar({
   ...props
 }) {
   const { isMobile, state, openMobile, setOpenMobile } = useSidebar()
-  // Çekmeceyi açan düğme Radix'in Trigger'ı değil (`toggleSidebar`): kapanınca odak ona elle döner,
-  // yoksa belgenin başına düşüyordu (ekran okuyucu yerini kaybeder).
   const returnFocus = React.useRef(null)
 
   if (collapsible === "none") {
@@ -182,11 +173,8 @@ function Sidebar({
             <SheetTitle>Sidebar</SheetTitle>
             <SheetDescription>Displays the mobile sidebar.</SheetDescription>
           </SheetHeader>
-          {/* Inner column needs explicit top + bottom safe-area so the
-              header logo isn't hidden behind iOS Dynamic Island / notch
-              and the footer NavUser doesn't sit under the home indicator.
-              Critical in PWA standalone (Add-to-Home Screen) mode where
-              the system bars overlap the webview. */}
+          {
+}
           <div className="flex h-full w-full flex-col pt-safe pb-safe">{children}</div>
         </SheetContent>
       </Sheet>
@@ -201,7 +189,7 @@ function Sidebar({
       data-variant={variant}
       data-side={side}
       data-slot="sidebar">
-      {/* This is what handles the sidebar gap on desktop */}
+      { }
       <div
         data-slot="sidebar-gap"
         className={cn(
@@ -217,7 +205,6 @@ function Sidebar({
         data-side={side}
         className={cn(
           "fixed inset-y-0 z-10 hidden h-svh w-(--sidebar-width) overflow-hidden transition-[left,right,width] duration-200 ease-linear will-change-[width] data-[side=left]:left-0 data-[side=left]:group-data-[collapsible=offcanvas]:left-[calc(var(--sidebar-width)*-1)] data-[side=right]:right-0 data-[side=right]:group-data-[collapsible=offcanvas]:right-[calc(var(--sidebar-width)*-1)] md:flex",
-          // Adjust the padding for floating and inset variants.
           variant === "floating" || variant === "inset"
             ? "p-2 group-data-[collapsible=icon]:w-[calc(var(--sidebar-width-icon)+(--spacing(4))+2px)]"
             : "group-data-[collapsible=icon]:w-(--sidebar-width-icon) group-data-[side=left]:border-r group-data-[side=right]:border-l",
@@ -291,8 +278,6 @@ function SidebarInset({
   className,
   ...props
 }) {
-  // `div`: sayfanın asıl `<main>`i içeride (DashboardLayout); iç içe iki main ekran
-  // okuyucuya iki ana bölge söylüyordu (axe: landmark-no-duplicate-main).
   return (
     <div
       data-slot="sidebar-inset"
@@ -496,9 +481,6 @@ function SidebarMenuButton({
   const Comp = asChild ? Slot.Root : "button"
   const { isMobile, state } = useSidebar()
   const [tipOpen, setTipOpen] = React.useState(false)
-  // İpucu yalnız daraltılmış masaüstü çubukta görünür; gizliyken hiç açılmaz. `hidden` ile
-  // gizlenip yine de açılan ipucu görünmez bir katman olarak ilk Escape'i yutuyordu: telefonda
-  // çekmece açılınca odak ilk düğmeye geçiyor, çekmece ancak ikinci Escape'te kapanıyordu.
   const tipHidden = state !== "collapsed" || isMobile
 
   const button = (
@@ -576,7 +558,6 @@ function SidebarMenuSkeleton({
   showIcon = false,
   ...props
 }) {
-  // Random width between 50 to 90%.
   const [width] = React.useState(() => {
     return `${Math.floor(Math.random() * 40) + 50}%`;
   })

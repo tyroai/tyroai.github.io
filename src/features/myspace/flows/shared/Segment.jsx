@@ -1,10 +1,6 @@
 import { useRef } from "react"
 import { isRtl, rovingIndex } from "@/lib/rovingKeys"
 
-/**
- * Akışın bölmeli seçimi (referanstaki "One way | Round trip" ve kabin sınıfı): gri ray, seçili
- * seçenek beyaz hap. Radyo grubu: tek sekme durağı, oklar seçimi taşır.
- */
 export function Segment({ label, options, value, onChange, fill }) {
   const refs = useRef([])
   const at = Math.max(

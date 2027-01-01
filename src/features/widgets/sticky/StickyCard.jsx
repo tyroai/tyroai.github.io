@@ -27,18 +27,11 @@ import { ColorDots } from "./ColorDots"
 
 const ITEM = "gap-2.5 pointer-coarse:min-h-11"
 
-/**
- * Tek yapışkan not: renkli kâğıt, metne basınca yerinde düzenlenir. Köşedeki ⋯ menüsü: Düzenle ·
- * renk · Kopyala (düz metin) · E-postayla gönder (notun kendisi, `OneNoteMailDialog`) · Teams'te
- * paylaş (Teams'in penceresi, metin hazır) · WhatsApp'ta gönder / için kopyala (`onenoteWhatsApp`) ·
- * OneNote'ta aç · Sil (5 sn "Geri al"lı, çağıranda).
- */
 export function StickyCard({ note, onEdit, onColor, onDelete }) {
   const { t, locale } = useLocale()
   const [mail, setMail] = useState(false)
   const title = noteTitle(note.text)
   const html = noteBody(note.text)
-  // İlk satır başlığa sığıyorsa WhatsApp'ta kalın başlık olur, sığmıyorsa metin olduğu gibi.
   const first = note.text.split("\n")[0].trim()
   const wa = () => whatsAppText({ title: first === title ? title : "", crumb: "", html })
   const teams = teamsShareUrl(note.text, note.webUrl)
@@ -68,7 +61,6 @@ export function StickyCard({ note, onEdit, onColor, onDelete }) {
         className="st-card-body"
         disabled={note.pending}
         onClick={onEdit}
-        // Ad görünen metnin kendisi (WCAG 2.5.3); ne yaptığı ek açıklamada.
         aria-description={t("widgets.sticky.edit")}
       >
         <span dir="auto" data-private="" className="st-text">

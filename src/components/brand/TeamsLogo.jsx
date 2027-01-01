@@ -1,12 +1,6 @@
 import { useId } from "react"
 
-/**
- * Microsoft Teams'in ürün logosu (Microsoft'un renkleri) — bir toplantının
- * Teams toplantısı olduğunu tanıtmak için. Arayüz ikonu değil ürün işareti;
- * Hugeicons'ta yok. Dekoratif: anlamı yanındaki metin ya da Katıl taşır.
- */
 export function TeamsLogo({ className }) {
-  // Kaydırıcıda birden çok logo aynı anda DOM'da: degrade kimliği tekil.
   const gradient = `teams-${useId().replace(/[^\w-]/g, "")}`
   return (
     <svg viewBox="0 0 2228.833 2073.333" aria-hidden="true" className={className}>

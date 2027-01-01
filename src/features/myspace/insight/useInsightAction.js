@@ -13,16 +13,11 @@ import { timeFormat } from "../dayInsightText"
 
 const OFFICE = "tyroOffice"
 
-/**
- * Günün okumasının tek dokunuşluk eylemi. Odak bloğu Odak penceresi widget'ıyla aynı yazma
- * (`createFocusBlock`, meşgul + özel); bildirimde "Geri al" bloğu siler. Gün planı küre
- * kartıyla aynı soru (`planAgenda` + `planQuestion`) — TYRO'ya gerçek gündemle gider.
- */
 export function useInsightAction({ action, events, tasks, now, onChanged }) {
   const { t, locale } = useLocale()
   const { instance, accounts } = useMsal()
   const navigate = useNavigate()
-  const [state, setState] = useState("idle") // idle · busy · done
+  const [state, setState] = useState("idle")
 
   async function focus() {
     setState("busy")
@@ -63,7 +58,6 @@ export function useInsightAction({ action, events, tasks, now, onChanged }) {
     requestOpenChat({ focusComposer: true })
   }
 
-  /** `close`: ipucu kapanır, iş sonra koşar (açılan panel odağı alsın). */
   function run(close) {
     if (!action || state !== "idle") return
     if (action.kind === "focus") return void focus()

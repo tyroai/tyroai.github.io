@@ -11,12 +11,6 @@ import { updatedText } from "../period/updatedText"
 
 const EASE = [0.23, 1, 0.32, 1]
 
-/**
- * Yenileme düştü ama elde son başarılı liste var (`useSelfService` › `pollFailed`): liste yerinde
- * kalır, bu satır kısaca listenin saatini söyler. Neden ve teknik kod yalnız Ayrıntı'yla açılır.
- * Yeniden deneme sürerken yalnız "Yeniden deneniyor…" der (üstteki ERP yavaş şeridiyle çelişmesin).
- * Yeni talep gözcüsünün satırıyla (`RequestWatchLine`) aynı yerde ve aynı ailede.
- */
 export function StaleLine({ at, detail, busy, onRefresh }) {
   const { t, locale } = useLocale()
   const phone = usePhone()
@@ -41,7 +35,7 @@ export function StaleLine({ at, detail, busy, onRefresh }) {
           />
         </span>
         <p role="status" dir="auto" className="min-w-0 flex-1 py-1 text-left leading-snug">
-          {/* Deneme sürerken "birazdan yeniden dene" demez: kişi zaten deniyor. */}
+          { }
           {busy
             ? t("selfService.stale.retrying")
             : t(time ? "selfService.stale.text" : "selfService.stale.textNoTime", { time })}

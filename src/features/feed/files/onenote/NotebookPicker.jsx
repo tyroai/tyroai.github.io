@@ -16,14 +16,8 @@ import { formatCount } from "@/lib/intl-cache"
 import { stopEscape } from "../menuEscape"
 import { SECTION_ACTION } from "../chipStyle"
 
-// Sıralama menüsünün (`FilesToolbar` › `SortMenu`) giysisi: başlığın sağında sakin hap.
-// Seçim işareti sağda (radyo öğesinin kendi payı): sayı onun altında kalmasın.
 const RADIO = "gap-2 rounded-lg py-1.5 pl-2 pr-8 text-[0.8125rem] [@media(pointer:coarse)]:min-h-10"
 
-/**
- * Defter seçici — Tüm defterler · listedeki defterler (sayfa sayısıyla), altta Yenile (OneNote'a
- * yoklama yok: yeniden sormak yalnız burada). `value` seçili defterin kimliği ya da "".
- */
 export function NotebookPicker({ notebooks, value, total, onPick, onRefresh }) {
   const { t, locale } = useLocale()
   const active = notebooks.find((nb) => nb.id === value)

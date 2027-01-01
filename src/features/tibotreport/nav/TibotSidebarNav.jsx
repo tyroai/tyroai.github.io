@@ -9,7 +9,6 @@ import { openView } from "../lib/views"
 import { APP, GROUPS, tabOf, TAB_NAMES } from "../sections"
 import { useSavedViews } from "../useSavedViews"
 
-/** tyroTicket'ta sol menü: "tyro'ya geç", raporun bölümleri ve kişinin kayıtlı görünümleri. */
 export default function TibotSidebarNav() {
   const { t } = useLocale()
   const [params, setParams] = useSearchParams()
@@ -18,7 +17,6 @@ export default function TibotSidebarNav() {
   const granted = useSectionAccess(APP).state === "granted"
   const current = tabOf(params)
   const leave = () => isMobile && setOpenMobile(false)
-  // Dönem ve filtre adreste kalır: bölüm değişince görünüm bozulmaz.
   const goTo = (name) => {
     const next = new URLSearchParams(params)
     if (name === TAB_NAMES[0]) next.delete("tab")

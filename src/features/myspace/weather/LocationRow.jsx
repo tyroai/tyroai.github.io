@@ -5,14 +5,6 @@ import Location01Icon from "@hugeicons/core-free-icons/Location01Icon"
 import { useLocale } from "@/hooks/useLocale"
 import { cn } from "@/lib/utils"
 
-/**
- * Konum notu + "Konumumu kullan" / "Konumu yenile". Not değişince ekran okuyucu
- * duyar (`role="status"`).
- * ⚠️ Konum TARAYICIDAN geldiyse düğme "yenile" der ve bir hata "ağ bağlantısından
- * tahmin ediliyor" DEMEZ — ekranda tam konum dururken kendiyle çelişiyordu.
- * ⚠️ "Konum bulunuyor…" canlı bölgeye de eklenir (`sr-only`; görünür hâli
- * düğmede): bölge ilerlemeyi hiç duyurmuyordu.
- */
 export function LocationRow({ w }) {
   const { t } = useLocale()
   const precise = !w.place.approx
@@ -49,9 +41,8 @@ export function LocationRow({ w }) {
         <span className="pt-0.5">{note}</span>
         {w.locating && <span className="sr-only"> {t("myspace.weather.locating")}</span>}
       </p>
-      {/* ⚠️ `aria-disabled`, `disabled` DEĞİL: klavyeyle basan kişinin odağı
-          düğme kapanınca <body>'ye düşerdi. İkinci basış yok sayılır.
-          ⚠️ Odak halkası paletten bağımsız (`foreground/70`, her palette ≥ 7:1). */}
+      {
+}
       <button
         type="button"
         onClick={() => {

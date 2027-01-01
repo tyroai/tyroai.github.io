@@ -1,13 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from "react"
 
-// "Tamamlandı" işareti çizilip okunur (DoneMark ~400 ms), sonra satır uçar (`kd-row-fly` 320 ms).
 const HOLD_MS = 1300
 const FLY_MS = 340
 
-/**
- * Az önce tamamlanan görev: `{ id, out }` — `out` uçarken. Özet'in "Sıradaki" listesi biten görevi
- * hemen düşürürdü (yeşil işaret görünmeden "uçtu"); bu süre boyunca satır yerinde kalır.
- */
 export function useJustDone() {
   const [state, setState] = useState(null)
   const timers = useRef([])

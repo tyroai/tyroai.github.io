@@ -53,18 +53,6 @@ export function formatRelative(date, locale = "tr") {
   return `${yr} ${t.year}`
 }
 
-/**
- * `dd.MM.yyyy HH:mm` — yetki taleplerinin tek tarih düzeni.
- *
- * ⚠️ DİLE GÖRE DEĞİŞMEZ, ve bu bilinçli: `04/25` ile `25/04` arasındaki
- * ayrım okuyucuya bırakılamaz ve bu damgalar bir denetim izinin parçası
- * (kim ne zaman istedi). Uygulamanın geri kalanı `Intl` kullanıyor çünkü
- * orada tarih bir sunum öğesi; burada bir kayıt.
- *
- * `AuthorizationsPage` ile kilitli kartın talep dökümü AYNI fonksiyonu
- * okur — iki ekranın aynı satırı farklı biçimde göstermesi, "bu o talep mi"
- * sorusunu doğururdu.
- */
 export function formatStamp(iso) {
   if (!iso) return "—"
   const d = iso instanceof Date ? iso : new Date(iso)
@@ -73,17 +61,6 @@ export function formatStamp(iso) {
   return `${p(d.getDate())}.${p(d.getMonth() + 1)}.${d.getFullYear()} ${p(d.getHours())}:${p(d.getMinutes())}`
 }
 
-/**
- * "2 gün önce" — dört dilde, `Intl.RelativeTimeFormat` ile.
- *
- * ⚠️ `formatRelative` (bu dosyanın üstünde) KULLANILMAZ: onun sözlüğü elle
- * yazılmış ve yalnız tr/en taşıyor, yani ru/ar sessizce Türkçe okurdu.
- * `Intl` dördünü de biliyor ve çekim kurallarını (ru'nun "2 дня / 5 дней"
- * ayrımı gibi) bizden iyi biliyor.
- *
- * Bir kuyruğun okunması gereken şey "ne kadar bekledi"dir; kesin damga
- * denetim bilgisidir ve `formatStamp` ile bir tık ötede durur.
- */
 export function formatAgo(iso, locale = "tr") {
   if (!iso) return "—"
   const d = iso instanceof Date ? iso : new Date(iso)
@@ -98,7 +75,6 @@ export function formatAgo(iso, locale = "tr") {
   return rtf.format(Math.round(diffMin / 525600), "year")
 }
 
-/** Kaç gündür bekliyor — yaşlanma uyarısı bunu okur. */
 export function daysSince(iso) {
   if (!iso) return 0
   const d = iso instanceof Date ? iso : new Date(iso)

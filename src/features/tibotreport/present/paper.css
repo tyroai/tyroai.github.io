@@ -1,4 +1,3 @@
-/* Kâğıt: yalnız yazdırırken görünür, o sırada uygulama gizlenir. */
 .trs-print {
   display: none;
 }
@@ -29,7 +28,6 @@
   }
 }
 
-/* A4 dik tek sayfa: 190 × 277 mm. */
 .trs-sheet {
   display: flex;
   box-sizing: border-box;

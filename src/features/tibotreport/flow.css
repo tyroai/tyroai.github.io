@@ -1,4 +1,3 @@
-/* Gelen ve kapanan: fark çubukları ve altında iki sayı. */
 .trp-flow td {
   background: none;
 }
@@ -30,7 +29,6 @@
   margin-block: 1.25rem;
   border-radius: 0;
 }
-/* Sıfır çizgisi: hücreler arası boşlukta kopmasın. */
 .trp-net::before {
   content: "";
   position: absolute;

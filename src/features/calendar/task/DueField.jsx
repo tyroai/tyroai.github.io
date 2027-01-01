@@ -9,11 +9,6 @@ import { useLocale } from "@/hooks/useLocale"
 import { keyToDay } from "@/features/calendar/lib/range"
 import { dayFull } from "../format"
 
-/**
- * Son tarih alanı: karo To-Do'nun kendi tarih menüsünü açar (`DueBody`: Bugün · Yarın · Gelecek hafta ·
- * Tarih seç · Tarihi kaldır); tarih doluyken karonun ucunda tek dokunuşluk kaldır düğmesi de var.
- * Düğme karonun içinde değil yanında (iç içe düğme olmaz). `value`: "YYYY-AA-GG" ya da null.
- */
 export function DueField({ value, onChange }) {
   const { t, locale } = useLocale()
   const [open, setOpen] = useState(false)

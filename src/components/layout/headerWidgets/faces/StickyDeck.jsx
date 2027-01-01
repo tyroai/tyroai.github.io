@@ -3,18 +3,12 @@ import { useLocale } from "@/hooks/useLocale"
 import { useStickyPeek } from "@/lib/stickyCount"
 import "./stickyDeck.css"
 
-// Liste henüz okunmadıysa destenin renkleri (en yeni önce).
 const IDLE = [
   { id: "idle-0", color: "sun" },
   { id: "idle-1", color: "sky" },
   { id: "idle-2", color: "rose" },
 ]
 
-/**
- * Yapışkan notların yüzü (tepsi, toplu tepsi; çentikte not ikonu): son üç notun RENGİNDE küçük kâğıt destesi
- * — üstteki kâğıtta satır çizgileri ve kıvrık köşe; yeni not gelince üste düşer, düğmenin üstüne
- * gelince yelpaze gibi açılır. `badge`: sayı destenin köşesinde rozet (header). Basınca ne olacağı düğmenin işi (notların penceresi).
- */
 export function StickyDeck({ badge = false }) {
   const { t } = useLocale()
   const peek = useStickyPeek()

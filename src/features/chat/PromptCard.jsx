@@ -5,17 +5,11 @@ import { cn } from "@/lib/utils"
 import { PromptHeart } from "./PromptHeart"
 import { PromptText } from "./PromptText"
 
-/* İki yüz (kart ve silmenin kopyası) AYNI kutuyu kurar: satır başka yerden
-   kırılırsa silme geçerken yazı iki yerde görünür (`PromptTile`ın kuralı). */
 const FACE = "flex w-full items-start gap-2.5 @max-lg/chat:gap-2"
 const ICON_BOX = "mt-px grid size-6 shrink-0 place-items-center rounded-lg"
 const TITLE = "block truncate text-[0.8125rem] font-semibold leading-tight"
-// ⚠️ `block` YAZILMAZ: `line-clamp`in `-webkit-box`ını ezer, metin üçüncü satıra taşar.
 const BODY = "mt-0.5 line-clamp-2 text-[0.75rem] leading-[1.35] [overflow-wrap:anywhere]"
 
-/* Kalp ve tutamak silmenin ÜSTÜNDE: koyu kopyanın üstünde okunsunlar diye
-   mürekkepleri döner. Gecikme, silme sağ kenara varana kadar beyaz bir kalbin
-   açık kartta kaybolmasın diye. */
 const ON_WIPE = cn(
   "[@media(hover:hover)]:[.prompt-tile:hover_&]:text-[color:var(--tile-wipe-fg)]",
   "[@media(hover:hover)]:[.prompt-tile:hover_&]:delay-200",
@@ -26,20 +20,6 @@ function release(e) {
   delete e.currentTarget.dataset.pressed
 }
 
-/**
- * Sohbetin öneri kartı (`PromptStarters`). Üstüne gelince Anasayfa'nın hazır
- * istem kutucuğundaki eğik silme: paletin gradyanında, beyaz yazılı kopya
- * soldan sağa açılır, yazı yerinden oynamaz (kurallar `myspace-surfaces.css`
- * › `.prompt-tile`).
- *
- * ⚠️ KÖK `div`, SEÇİM BİR KAPLAMA DÜĞMESİ: kart `<button>` olsaydı kalp iç içe
- * düğme olurdu (bkz. `PromptHeart`). Kaplama DOM'da kalpten önce gelir; yüz
- * (`z-[1]`) kaplamanın üstünde ama `pointer-events-none`, tıklama kaplamaya
- * düşer.
- *
- * ⚠️ Sürükleme yalnız Favoriler sekmesindeki KENDİ favorilerde (`sortable`);
- * HTML5 sürükleme klavyeye hizmet etmiyor, tutamak ok tuşlarını da taşıyor.
- */
 export function PromptCard({
   prompt: p,
   icon,
@@ -61,7 +41,6 @@ export function PromptCard({
           ? (e) => {
               onDragStart(p.key)
               e.dataTransfer.effectAllowed = "move"
-              // Firefox veri olmadan sürüklemeyi başlatmıyor.
               e.dataTransfer.setData("text/plain", p.key)
             }
           : undefined
@@ -124,14 +103,14 @@ export function PromptCard({
         </span>
         <span className="min-w-0 flex-1">
           <span className={cn(TITLE, "text-foreground")}>{p.title}</span>
-          {/* İki satır: Öneri Laboratuvarı aynı istemi TAM yazıyor, iki yüzey
-              aynı kartı farklı vaat etmesin. Tam metin zaten besteciye düşer. */}
+          {
+}
           <span className={cn(BODY, "text-muted-foreground")}>
             <PromptText text={p.text} />
           </span>
         </span>
       </span>
-      {/* Silmenin kopyası — kenarlığı da örter (`-inset-px`, dolgu +1px). */}
+      { }
       <span
         aria-hidden="true"
         className="prompt-tile-wipe pointer-events-none absolute -inset-px z-[2] flex rounded-[inherit] px-[calc(0.75rem+1px)] py-[calc(0.625rem+1px)] short:py-[calc(0.5rem+1px)] @max-lg/chat:py-[calc(0.5rem+1px)]"

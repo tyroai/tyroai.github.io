@@ -1,10 +1,3 @@
-/**
- * Küçük ZIP okuyucu (yalnız okuma). Office dosyaları (docx, xlsx, pptx) birer ZIP'tir; ek
- * önizlemesi (`lib/ooxml*`) içindeki XML'leri buradan okur. Merkezi dizinden girdileri listeler;
- * sıkıştırma "saklı" (0) ve "deflate" (8, tarayıcının `DecompressionStream`i). Şifreli, ZIP64 ve
- * bozuk dosyada hata atar (çağıran "önizleme yok" der). Açılmış bayt `ENTRY_MAX`'ı aşan girdi
- * okunmaz (sıkıştırma bombası).
- */
 export const ENTRY_MAX = 25 * 1024 * 1024
 
 const EOCD = 0x06054b50
@@ -43,7 +36,6 @@ export async function openZip(blob) {
     at += 46 + nameLen + extraLen + commentLen
   }
 
-  /** Girdinin açılmış baytları; girdi yoksa null. */
   async function read(name) {
     const e = entries.get(name)
     if (!e) return null
@@ -63,7 +55,6 @@ export async function openZip(blob) {
     names: [...entries.keys()],
     has: (name) => entries.has(name),
     read,
-    /** Girdinin UTF-8 metni; girdi yoksa null. */
     async text(name) {
       const data = await read(name)
       return data ? utf8.decode(data) : null

@@ -17,58 +17,12 @@ import {
 } from "@/lib/todo"
 import { notifyTodoChanged } from "@/lib/todoSync"
 
-/**
- * ═══════════════════════════════════════════════════════════════════════
- *  TO-DO SAYFASI — MEKANİZMA (Microsoft To Do'nun tamamı, 2026-09-30)
- * ═══════════════════════════════════════════════════════════════════════
- *
- * İstek: *"to-do sayfası yap… tarihleriyle birlikte ne to-do'lar vardı,
- * neleri yaptık, yenileri ekleme, düzenleme, tamamlama… Microsoft To Do'yu
- * core özellikleriyle birlikte burada görüntüleme, analiz etme, sorgulama ve
- * girme işini yapalım."*
- *
- * Akışım'ın "Bugünün odağı" (`lib/todo.js`) yalnız BUGÜNÜ okuyor; bu dosya
- * BÜTÜN tabloyu: listeler, açık görevlerin hepsi ve yakın geçmişin
- * tamamlananları. Kurallar `lib/todo.js`le ORTAK ve oradan import ediliyor —
- * sayfalama (`getPages`), eşzamanlılık havuzu (`mapPool`, en çok 2 liste),
- * yeniden deneme (`RETRY`), gün kuralı (`dueDayOf` / `completedDayOf`). İkinci
- * bir kopya, iki yüzeyin aynı görevi farklı GÜNE koyması demekti.
- *
- * ⚠️ **`$select` YOK, `$expand` YOK.** `$select`i To Do üretimde 400 ile
- * reddetti (`lib/todo.js`, onuncu tur). `$expand=checklistItems` belgede
- * geçiyor ama bu kiracıda DENENMEDİ; "denenmemiş parametre eklenmez" kuralı
- * gereği bağlı kaynaklar (işaretli e-postanın kendisi) yalnız görev AÇILINCA,
- * kendi ucundan okunuyor.
- * ⚠️ **ADIMLAR 2026-10-02'DEN BERİ BASAMAKLI `$expand`LE** (istek: *"to do'ya
- * ait alt adımlar varsa onları görelim, adımları göster ile açıp kapatalım"*).
- * Açık görevlerin sorgusu önce `$expand=checklistItems` ile denenir; KALICI
- * bir retle (400…) oturum boyunca bırakılır (`stepsExpand`) ve sayfa adımları
- * yalnız EKRANDAKİ satırlar için, satır satır sorar (`fetchSteps`,
- * `TodoBoard`un kuyruğu). Basamağın dili `QUERY_VARIANTS`in: yalnız kalıcı
- * ret indirir, geçici hata indirmez. Tamamlanan görevlerin sorgusu
- * genişletmesiz kalır — satırları adım göstermez (bilinçli: "neleri yaptık"
- * sorusu adım istemiyor, ve ikinci bir basamak `doneStep`i karıştırırdı).
- * ⚠️ **CANLI KİRACIDA ÖLÇÜLMEDİ** — sahte sunucu KATI (bilinmeyen parametre 400).
- *
- * ⚠️ **TAMAMLANANLAR BASAMAKLI** (`DONE_QUERIES`): son değişene göre sıralı →
- * sırasız → hiç. `lib/todo.js`in `COMPLETED_QUERIES` deseni, kendi basamağıyla
- * (`doneStep`) — biri öbürünün reddini miras almasın. En alt basamakta sayfa
- * açık görevlerle çalışır ve geçmişin okunamadığını SÖYLER (`doneMissing`).
- *
- * ⚠️ **GEÇMİŞ SINIRLI VE SÖYLENİYOR.** Liste başına en çok 200 tamamlanan
- * (sıralı basamakta en yeniler). Sınıra dayanan liste `truncated`a yazılıyor
- * ve sayfa "yakın geçmiş" dediğini açıkça yazıyor — "neleri yaptık" sorusuna
- * eksik bir cevabı TAM gibi vermek olmasın.
- */
 
-/** Açık görevler: liste başına en çok 5 × 100. */
 const OPEN_PAGES = 5
-/** Süzgeçsiz yedek: varsayılan sayfa boyu küçük, sayfa sayısı büyük. */
 const FALLBACK_PAGES = 20
 
 const enc = encodeURIComponent
 
-/** Tamamlananların basamakları — gerekçe dosya başında. */
 const DONE_QUERIES = [
   {
     query: `?$filter=${enc("status eq 'completed'")}&$orderby=${enc("lastModifiedDateTime desc")}&$top=50`,
@@ -78,30 +32,20 @@ const DONE_QUERIES = [
 ]
 const DONE_CAP = 200
 let doneStep = 0
-/** Açık görev sorgusu adımları da getirebiliyor mu (yukarıdaki basamak). */
 let stepsExpand = true
 
-/** Açık görev sorgusu adımları getiriyor mu (satırlar adımı kendisi sormasın). */
 export const stepsInline = () => stepsExpand
 
-/** Çıkışta — bir sonraki oturum tam sorguyla başlasın. */
 export function resetTodoBoardQuery() {
   doneStep = 0
   stepsExpand = true
 }
 
-/** `wellknownListName` → sayfanın dili. */
 export const LIST_KIND = {
   defaultList: "default",
   flaggedEmails: "flagged",
 }
 
-/**
- * Görevin notu DÜZ METİN. To Do notu bazen HTML saklıyor (Outlook'tan gelen
- * işaretli postalar, masaüstü uygulamasının zengin notu). HTML ekrana ham
- * basılmaz ve düzenlenip geri yazılırken biçimi bozulmasın diye kaydederken
- * `text` olarak yazılıyor — kayıt anında HTML'in biçimi düşer, METNİ kalır.
- */
 export function bodyText(body) {
   const raw = String(body?.content ?? "")
   if (!raw.trim()) return ""
@@ -126,7 +70,6 @@ export function bodyText(body) {
     .trim()
 }
 
-/** Tekrarın sayfadaki adı: `daily` · `weekdays` · `weekly` · `monthly` · `yearly` · `custom`. */
 export function recurrenceKind(recurrence) {
   const p = recurrence?.pattern
   if (!p?.type) return null
@@ -144,11 +87,6 @@ export function recurrenceKind(recurrence) {
 
 const WEEKDAYS = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"]
 
-/**
- * Sayfanın tekrar seçimi → Graph'ın `patternedRecurrence`i. Başlangıç TESLİM
- * GÜNÜ: To Do tekrarı teslim tarihine bağlıyor, teslimsiz tekrar kabul
- * edilmiyor (arayüz bu yüzden tekrarı ancak tarih varken açıyor).
- */
 export function recurrenceFor(kind, dueKey) {
   if (!kind || !dueKey) return null
   const [y, m, d] = dueKey.split("-").map(Number)
@@ -181,7 +119,6 @@ export function recurrenceFor(kind, dueKey) {
   }
 }
 
-/** Ham To Do görevi → sayfanın görevi. */
 export function toBoardTask(raw, listId) {
   if (!raw?.id) return null
   const status = raw.status ?? "notStarted"
@@ -207,7 +144,6 @@ export function toBoardTask(raw, listId) {
     rawRecurrence: raw.recurrence ?? null,
     categories: Array.isArray(raw.categories) ? raw.categories : [],
     hasAttachments: Boolean(raw.hasAttachments),
-    // `undefined` = BİLMİYORUZ (sorgu genişletmesizdi); `[]` = adımı YOK.
     steps: Array.isArray(raw.checklistItems)
       ? sortSteps(raw.checklistItems.map(toStep))
       : undefined,
@@ -244,8 +180,6 @@ async function readOpen(instance, account, base, label) {
   )
   if (isPermanent(open)) {
     warnFailure(`"${label}" süzgeçli sorgu`, open)
-    // Süzgeçsiz yedek BÜTÜN görevleri getirir; tamamlananlar da içinde olur
-    // ve aşağıda aynı listeye karışır — kimliğe göre tekilleşiyor.
     open = await getPages(instance, account, base, FALLBACK_PAGES)
   }
   return open
@@ -254,19 +188,15 @@ async function readOpen(instance, account, base, label) {
 async function readDone(instance, account, base, label, deep) {
   for (let step = doneStep; step < DONE_QUERIES.length; step = Math.max(step + 1, doneStep)) {
     const { query, pages } = DONE_QUERIES[step]
-    // Sığ okuma (Bugünün odağı) yalnız ilk sayfayı ister: bugün bitenler en yeniler arasında.
     const res = await getPages(instance, account, `${base}${query}`, deep ? pages : 1)
     if (res.status === STATUS.ready) return { tasks: res.data, missing: false }
     warnFailure(`"${label}" tamamlananlar`, res)
     if (!isPermanent(res)) break
-    // ⚠️ `+= 1` DEĞİL — gerekçe `lib/todo.js` (iki liste aynı reddi görüp
-    // basamağı iki kez artırıyordu).
     doneStep = Math.max(doneStep, step + 1)
   }
   return { tasks: [], missing: true }
 }
 
-/** Bir listenin açık + tamamlanan görevleri (ham); `deep` değilse tamamlananların yalnız ilk sayfası. */
 export async function readBoardList(instance, account, list, deep = true) {
   const base = `/me/todo/lists/${enc(list.id)}/tasks`
   const label = list.displayName ?? list.id
@@ -281,22 +211,11 @@ export async function readBoardList(instance, account, list, deep = true) {
   }
 }
 
-/* ─── Yazma ─────────────────────────────────────────────────────────── */
 
-/** To Do'nun gün biçimi: o günün UTC gece yarısı (gerekçe `lib/todo.js` başı). */
 function dueValue(dueKey) {
   return dueKey ? { dateTime: `${dueKey}T00:00:00.0000000`, timeZone: "UTC" } : null
 }
 
-/**
- * Sayfanın değişiklik kaydı → Graph gövdesi. Yalnız VERİLEN alanlar yazılır;
- * bir alan için `null` "kaldır" demek.
- *
- * ⚠️ Hatırlatma UTC'ye çevrilip yazılıyor: `dateTimeTimeZone`a tarayıcının
- * IANA adını vermek Graph'ın her ucunda kabul görmüyor (bazıları Windows adı
- * istiyor); UTC her yerde geçerli ve anı değiştirmiyor.
- * ⚠️ Teslim tarihi kalkarsa TEKRAR da kalkar — tekrar teslime bağlı.
- */
 export function toGraphPatch(changes, task) {
   const body = {}
   if ("title" in changes) body.title = changes.title
@@ -326,10 +245,6 @@ export function toGraphPatch(changes, task) {
   return body
 }
 
-/**
- * Yeni görev. `linked`: işaretli bir postadan geliyorsa `{ webUrl,
- * displayName }` — To Do görevde postaya dönen bağlantıyı gösteriyor.
- */
 export async function createBoardTask(
   instance,
   account,
@@ -366,7 +281,6 @@ export async function updateBoardTask(instance, account, { listId, taskId, chang
     body: toGraphPatch(changes, task),
   })
   if (res.status !== STATUS.ready) return res
-  // PATCH bazen 204 döner — o hâlde çağıranın iyimser hâli doğru kabul edilir.
   return { status: STATUS.ready, task: res.data ? toBoardTask(res.data, listId) : null }
 }
 
@@ -378,7 +292,6 @@ export function deleteBoardTask(instance, account, { listId, taskId }) {
   })
 }
 
-/* ─── Adımlar (checklist) ve bağlı kaynaklar — görev açılınca ─────────── */
 
 const toStep = (s) => ({
   id: s.id,
@@ -434,11 +347,6 @@ export function deleteStep(instance, account, { listId, taskId, stepId }) {
   })
 }
 
-/**
- * Görevin bağlı kaynakları — işaretli e-posta listesinde postanın kendisi.
- * ⚠️ Yalnız `http(s)` adresi dönüyor: bağlantı `<a href>`e giriyor ve To Do
- * başka uygulamaların kendi şemalarını da (`ms-outlook:`) saklayabiliyor.
- */
 export async function fetchLinks(instance, account, { listId, taskId }) {
   const res = await graphGet(instance, account, {
     path: `/me/todo/lists/${enc(listId)}/tasks/${enc(taskId)}/linkedResources`,
@@ -457,7 +365,6 @@ export async function fetchLinks(instance, account, { listId, taskId }) {
   return { status: STATUS.ready, links }
 }
 
-/* ─── Listeler ──────────────────────────────────────────────────────── */
 
 export async function createBoardList(instance, account, { name }) {
   const res = await graphPost(instance, account, {
@@ -487,18 +394,7 @@ export function deleteBoardList(instance, account, { listId }) {
   })
 }
 
-/* ─── Postadan göreve (Keşfet › Önemli) ───────────────────────────────── */
 
-/**
- * İşaretli bir postayı To Do görevine çevirir: başlık konu, not gönderen,
- * postaya dönen bağlantı (`linkedResources`) — To Do'nun kendi "e-postayı aç"
- * bağlantısı. Varsayılan listeye, tarihsiz; posta yüksek önemliyse görev de
- * yıldızlı.
- *
- * ⚠️ Liste kimliği her çağrıda sorulur (tek istek): Keşfet To-Do'nun
- * tablosunu yüklemiyor ve yüklememeli — bir düğme için bütün görevleri okumak.
- * ⚠️ Başarıda iki yüzeyin de önbelleği bayat sayılır (`lib/todoSync.js`).
- */
 export async function createTaskFromMail(instance, account, { title, note, webUrl, important }) {
   const lists = await getPages(instance, account, "/me/todo/lists", 3)
   if (lists.status !== STATUS.ready) return lists
@@ -512,7 +408,5 @@ export async function createTaskFromMail(instance, account, { title, note, webUr
     linked: webUrl ? { webUrl, displayName: title } : null,
   })
   if (res.status === STATUS.ready) notifyTodoChanged("mail")
-  // Listenin ADI da döner: Sana özel'in bildirimi "“Görevler” listesine
-  // eklendi" diyor ve "To-Do'da gör" bağlantısı o LİSTEYİ açıyor.
   return res.status === STATUS.ready ? { ...res, listName: def.displayName ?? "" } : res
 }

@@ -6,7 +6,6 @@ import { releaseChip, whenText } from "./reportFormat"
 
 const ReportDetail = lazy(() => import("./ReportDetail"))
 
-// Bugün ve yarın marka tonunda, yayımlandıysa yeşil; uzak tarih sakin.
 const TONE = {
   done: "bg-success/10 text-success-ink",
   today: "bg-brand/[0.08] text-brand",
@@ -14,7 +13,6 @@ const TONE = {
   later: "bg-muted text-foreground/75",
 }
 
-/** Raporun sıradaki yayını: ad, kişinin saatiyle gün ve saat, kalan süre hapı; basınca ayrıntı. */
 export function ReportRow({ item, now }) {
   const { t, locale } = useLocale()
   const [open, setOpen] = useState(false)
@@ -29,7 +27,7 @@ export function ReportRow({ item, now }) {
       <span className="min-w-0 flex-1">
         <span className="block truncate text-[0.8125rem] font-medium">{name}</span>
         <span className="block truncate text-[0.6875rem] text-muted-foreground [&::first-letter]:uppercase">
-          {/* Dar kartta (içerik < 16rem) haftanın günü düşer: saat kesiliyordu. */}
+          { }
           <span className="@max-[16rem]/widget:hidden">
             {whenText(release, Boolean(report.time), locale)}
           </span>

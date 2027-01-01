@@ -1,11 +1,6 @@
 import { useLayoutEffect, useRef } from "react"
 import { cn } from "@/lib/utils"
 
-/**
- * Kendi boyunu içeriğe göre ayarlayan metin alanı (başlık ve not). Odak çıkınca kaydeder
- * (`onCommit`), her tuşta değil: her harf bir PATCH olurdu, To Do saniyede birden çok yazmaya 429
- * diyor. `singleLine`: Enter satır açmaz, alanı bırakır (başlık).
- */
 export function AutoText({
   value,
   onChange,

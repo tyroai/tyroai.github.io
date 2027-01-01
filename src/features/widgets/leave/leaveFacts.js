@@ -7,11 +7,6 @@ import { ymd } from "@/lib/leaveDays"
 
 const OPTS_DATE = { day: "numeric", month: "long", weekday: "short" }
 
-/**
- * Kartın bilgi satırları, önem sırasıyla (mini kart yalnız ilkini gösterir): sıradaki izin
- * (kayda gider) · köprü fırsatı (izin formunu o günle dolu açar) · sonraki
- * hak ediş (tahmin, Self Servis'teki kart). `days(n)`: "{n} gün" metni, `num`: dilin rakamları.
- */
 export function leaveFacts(sum, { t, locale, days, num }) {
   const date = getDateTimeFormat(locale, OPTS_DATE)
   const out = []

@@ -2,16 +2,6 @@ import { InsightTip } from "@/features/myspace/InsightTip"
 import { TONE } from "@/features/myspace/summaryTone"
 import { cn } from "@/lib/utils"
 
-/**
- * ⚠️ TERİM BİR `<button>` DEĞİL, SATIR İÇİNDE AKAN `span[role=button]`.
- * Düğme `display: inline` alsa bile satır içi BLOK gibi davranır
- * ve satırlara bölünemez: balon dar karta (sağ ızgaranın ilk satırı) geçince
- * "8 непрочитанных писем" kendi bloğuna sarıp ORTALANIYOR, ardındaki nokta
- * yeni satırın başına düşüyordu (ölçüldü, RU 1440 px). Span cümleyle birlikte
- * akar; düğmenin klavye sözleşmesi elle: Enter ve Boşluk tıklar. Tıklama bir
- * mikro görevde — Radix'in birleştirdiği `onKeyDown` (işaretçi türünü
- * sıfırlayan) önce koşsun, sıra düğmedeki gibi keydown → click olsun.
- */
 export function InsightTerm({
   tone = "via",
   title,

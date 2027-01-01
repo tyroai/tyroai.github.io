@@ -4,7 +4,6 @@ import { BrandOrb } from "@/components/brand/BrandOrb"
 const EASE = [0.2, 0.9, 0.25, 1]
 const spring = (duration, bounce, delay = 0) => ({ type: "spring", duration, bounce, delay })
 
-/** Sahnenin tek seferlik girişi: köşeden fırlar, kenardan kayar, alttan yükselir, havada oturur. */
 function entrance(preset, kind, rtl) {
   const sx = (v) => (rtl ? `${-v}%` : `${v}%`)
   switch (preset) {
@@ -17,7 +16,6 @@ function entrance(preset, kind, rtl) {
     case "side":
       return { initial: { opacity: 0, x: sx(22) }, transition: { duration: 0.36, ease: EASE } }
     case "float":
-      // Kart önce gelir, küre arkasından başını uzatır.
       return { initial: { opacity: 0, y: "22%" }, transition: spring(0.5, 0.2, 0.12) }
     case "carry":
       return { initial: { opacity: 0, y: "30%" }, transition: { duration: 0.5, ease: EASE } }
@@ -33,12 +31,6 @@ function entrance(preset, kind, rtl) {
   }
 }
 
-/**
- * Sahnenin oyuncusu — GERÇEK küre (`BrandOrb`), üç katman: yer (CSS geçişiyle kayar; aynı aile
- * ve boyda küre yeni yerine yürür, yeniden kurulmaz), tek seferlik giriş ve üstüne gelince hafif
- * kalkış. Hâl slayt başına bir kez değişir (maskot SVG'si her hâlde yeniden kurulur); dinlenme
- * kipinde uygulamanın uykusu kazanır. Tıklanmaz, ekran okuyucuya görünmez.
- */
 export function SceneActor({ layout, scene, kind, live, resting, rtl, reduce, jump }) {
   const { actor, d, look } = layout
   const e = entrance(layout.preset, kind, rtl)

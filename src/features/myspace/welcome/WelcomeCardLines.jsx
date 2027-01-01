@@ -9,7 +9,6 @@ import { Offer, Row } from "./WelcomeRow"
 
 const OFFICE = "tyroOffice"
 
-/** Çekmecede satır kendi geçişiyle: çekmece kalkarken üstten alta sırayla dağılır. */
 function DissolveLine({ progress, index, kind, children }) {
   const style = useLineDissolve(progress, index)
   return (
@@ -19,8 +18,6 @@ function DissolveLine({ progress, index, kind, children }) {
   )
 }
 
-// Kartın açılışı, veri geç gelince (Emil: tek dalga, önem sırası, eşit olmayan adım): ana satır en
-// çok yükselir, ikinci satır ve öneri kapsülü daha az; toplam ~360 ms.
 const EASE = [0.23, 1, 0.32, 1]
 const ENTER = [
   { y: 8, delay: 0, duration: 0.26 },
@@ -28,7 +25,6 @@ const ENTER = [
   { y: 4, delay: 0.1, duration: 0.26, scale: 0.985 },
 ]
 
-/** Kartta satır yerinde durur; `enter` verilirse (veri bekletildiyse) bir kez belirerek girer. */
 function Line({ progress, index, kind, enter, children }) {
   const reduce = useReducedMotion()
   if (progress) {
@@ -60,7 +56,6 @@ function Line({ progress, index, kind, enter, children }) {
   )
 }
 
-/** Veri gelene dek satırların ve öneri kapsülünün yerini tutan sakin şekiller (yarım içerik yerine). */
 function Holding() {
   return (
     <motion.div
@@ -81,7 +76,6 @@ function Holding() {
   )
 }
 
-/** Satırın parçaları; `wrap(row, text, i)` verilirse vurgulu parçayı o çizer (kartta ayrıntı ipucu). */
 const marked = (row, wrap) =>
   row.parts.map((p, i) =>
     !p.mark ? (
@@ -93,18 +87,6 @@ const marked = (row, wrap) =>
     ),
   )
 
-/**
- * Karşılama kartının ve telefondaki karşılama çekmecesinin yazısı — iki ton, simgeli satırlar, küreli
- * öneri kartı; akıl ortak: satırlar durum seçiciden (`useHelloChat` › `situations`: o anki toplantı,
- * izin + gecikmiş iş, boş aralık + gecikmiş iş, Ticket, önemli posta, yaklaşan izin, günün anı…;
- * hava yalnız gerçek bir öneri varsa), öneri günün okumasından ya da brifingden (`chatOffer`:
- * davet, önemli posta, gecikmiş iş). Kartta odak önerisi günün okumasının cam ipucunu açar (Odak
- * ekle), öteki öneriler sohbeti o soruyla açar; çekmecede `onOffer` (çekmece kapanıp aynı işi yapar).
- * `progress`: çekmecenin açıklığı (satırlar sürüklenince dağılır); kartta yok. Kartta `holding`:
- * veri gelene dek satırlar yerine sakin şekiller (önce tek cümle, sonra hepsi "tak diye" olmasın);
- * `enter`: bekletildiyse satırlar ve kapsül tek dalgayla girer. `wrapMark`: kartta vurgulu yazının
- * ayrıntı ipucu (`MarkTip`); çekmecede yok (sürüklenen yüzey).
- */
 export function WelcomeCardLines({
   ref,
   titleId,
@@ -141,7 +123,7 @@ export function WelcomeCardLines({
       {heading && (
         <Line progress={progress} index={0}>
           <h2 id={titleId} className="welcome-hello">
-            {/* Ünlem yanındaki kelimenin renginde: ad sonda ise o da beyaz. */}
+            { }
             {!firstName ? (
               `${story.heading}!`
             ) : hello[1] ? (

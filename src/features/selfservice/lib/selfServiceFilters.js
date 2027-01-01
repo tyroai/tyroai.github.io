@@ -2,25 +2,15 @@ import { matches, monthKey, sumByCurrency } from "@/lib/selfServiceModel"
 import { addTotals, totalsOf } from "@/lib/selfServiceReport"
 import { countsInTotals, foldText, STATUS_ORDER, statusKind } from "@/lib/selfServiceStatus"
 
-/**
- * Self Servis — liste süzgeçleri (saf). Adresteki karşılıkları: `year` (dönem), `m` (ay,
- * "YYYY-MM"), `status` (durum kategorisi), `f` (sekmeye göre: izin türü · masraf kategorisi ·
- * avans türü); arama yerel. Kayıtlar `withNames`ten geçmiş olmalı (adlarla da eşleşsin).
- */
 
 const kindOf = (r) => r.statusKind ?? statusKind(r.status)
 const same = (a, b) => Boolean(a) && foldText(a) === foldText(b)
 
-/** Masraf kalemi kategori süzgecine uyuyor mu (ERP değeri ya da başlık). */
 export function lineInFacet(line, facet) {
   if (!facet) return true
   return same(line?.category, facet) || same(line?.categoryName, facet)
 }
 
-/**
- * Kayıt tür süzgecine uyuyor mu: izinde tür (kod ya da ad), masrafta en az bir kalemin
- * kategorisi, avansta amaç (anahtar, ERP değeri ya da ad).
- */
 export function inFacet(record, facet) {
   if (!facet) return true
   if (record.kind === "expense") return (record.lines ?? []).some((l) => lineInFacet(l, facet))
@@ -31,10 +21,6 @@ export function inFacet(record, facet) {
   return keys.some((k) => same(k, facet))
 }
 
-/**
- * Süzülmüş liste. `year`: sayı ya da null (tüm yıllar) · `month`: "YYYY-MM" · `status`:
- * kategori ("all"/boş = hepsi) · `facet`: tür/kategori · `query`: arama metni.
- */
 export function applyFilters(
   records,
   { year = null, month = null, status = null, facet = null, query = "" } = {},
@@ -49,20 +35,17 @@ export function applyFilters(
   )
 }
 
-/** Durum çipleri: bulunan kategoriler, sayılarıyla, sabit sırada (`none` çip değildir). */
 export function statusOptions(records) {
   const counts = {}
   for (const r of records ?? []) counts[kindOf(r)] = (counts[kindOf(r)] ?? 0) + 1
   return STATUS_ORDER.filter((id) => counts[id]).map((id) => ({ id, count: counts[id] }))
 }
 
-/** Seçili durum bu kayıtlarda yoksa "Tümü"ye düşülür (`null`). */
 export function validStatus(status, records) {
   if (!status || status === "all") return null
   return statusOptions(records).some((o) => o.id === status) ? status : null
 }
 
-/** Kaydın tür süzgeci değerleri `[{ key, label }]` — masrafta kalemlerin kategorileri. */
 export function facetsOf(record) {
   if (record.kind === "expense") {
     const seen = new Map()
@@ -78,7 +61,6 @@ export function facetsOf(record) {
   return key ? [{ key, label: label || key }] : []
 }
 
-/** Tür/kategori seçicisinin seçenekleri `[{ key, label, count }]` — çoktan aza, sonra ada göre. */
 export function facetOptions(records) {
   const map = new Map()
   for (const r of records ?? []) {
@@ -93,7 +75,6 @@ export function facetOptions(records) {
   )
 }
 
-/** Ay seçicisinin seçenekleri `[{ key: "2026-03", date, count }]` — yeniden eskiye. */
 export function monthOptions(records) {
   const map = new Map()
   for (const r of records ?? []) {
@@ -110,10 +91,6 @@ export function monthOptions(records) {
   return [...map.values()].sort((a, b) => b.key.localeCompare(a.key))
 }
 
-/**
- * Süzülmüş listenin başlık özeti ("6 kayıt · ₺12.400 · 1 toplam dışı"): `count` bütün satırlar,
- * `counted`/`totals`/`days` toplama girenler, `excluded` toplam dışılar.
- */
 export function filteredSummary(records) {
   const out = {
     count: 0,
@@ -138,10 +115,6 @@ export function filteredSummary(records) {
   return out
 }
 
-/**
- * Kategori süzgeci açıkken listenin özeti RAPORUN değil, uyan KALEMLERİN toplamıdır ("Ulaşım
- * (Yurtdışı): $83"): `{ lines, totals }` — yalnız toplama giren raporların kalemleri.
- */
 export function facetLineTotals(records, facet) {
   const out = { lines: 0, totals: {} }
   if (!facet) return out
@@ -156,11 +129,6 @@ export function facetLineTotals(records, facet) {
   return out
 }
 
-/**
- * Raporun kayıtları: listede görünen (filtreli) kayıtlar. Masrafta kategori filtresi açıksa
- * raporlarda yalnız uyan kalemler kalır, toplamlar da onlardan: kategori dökümünde başka
- * kategori, dönem çubuğunda filtre dışı tutar görünmesin.
- */
 export function reportRecords(records, facet) {
   if (!facet) return records ?? []
   return (records ?? []).map((r) => {

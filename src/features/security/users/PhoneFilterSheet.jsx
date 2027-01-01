@@ -6,15 +6,10 @@ import { useLocale } from "@/hooks/useLocale"
 import { filterPeople } from "@/features/security/lib/authzPeople"
 import { AppOptions } from "./AppFilter"
 
-/**
- * Telefonda filtre çekmecesi (Self Servis `FilterSheet` kalıbı): seçimler TASLAK, liste
- * arkada değişmez; "Sonuçları göster (n)" uygular, n taslağın sonucu. Geri tuşu kapatır.
- */
 export function PhoneFilterSheet({ open, onOpenChange, view, rows, known, counts, appOptions }) {
   const { t, locale } = useLocale()
   const [draft, setDraft] = useState({ role: view.role, apps: view.apps })
   const [wasOpen, setWasOpen] = useState(open)
-  // Her açılışta taslak URL'deki hâlden başlar.
   if (open !== wasOpen) {
     setWasOpen(open)
     if (open) setDraft({ role: view.role, apps: view.apps })

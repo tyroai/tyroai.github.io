@@ -10,11 +10,6 @@ import { useIettView } from "./useIettView"
 const IettMap = lazy(() => import("./IettMap"))
 const TIME = { hour: "2-digit", minute: "2-digit" }
 
-/**
- * İETT'nin ana görünümü (onaylanan taslak): durak sekmeleri, mini harita (yalnız `map`: başlık ve
- * Denetim Merkezi penceresi), büyük geri sayım, durak şeridi, sıradaki seferler, duyuru şeridi ve
- * alt satır. Hiçbir şey istek atmaz; veri depodan (`useIett`), yenileme kartın düğmesinde.
- */
 export function IettPanel({
   s,
   now,

@@ -1,10 +1,3 @@
-/**
- * Mesai halkası (Klasik, Dijital, Tyro): kadran camının dışına oturan, saat başlarında bölünen
- * çerçeve — her parça bir saat. Dolu parçalar "Yeni sohbet"in logo renklerinde (`ctx.ring`); ucunda
- * camdan mercek: o noktadaki halka renginde daire, üstte yumuşak ışık, içinde yalnız sayı (yüzde).
- * Mesai bitince aynı camda beyaz ✓ (paneldeki mesai simgesiyle aynı); mesai sonrası toplantı
- * sürerken mercek uzantının üstünde toplantının renginde, o toplantıda geçen süreyi gösterir (+dk).
- */
 import { angS, arcS, palAt, palRgb, pt } from "../lib/geometry"
 import { onWhite, rgbText } from "../lib/palStops"
 import { workState } from "../lib/dayModel"
@@ -12,7 +5,6 @@ import { el } from "../lib/svg"
 import type { DialCtx } from "./types"
 
 export const RING_R = 170
-// Dakika: yuvarlak uçlarla birlikte saat başında ~1,3°lik aralık.
 const TRIM = 3.1
 
 export function drawWorkRing(svg: SVGSVGElement, ctx: DialCtx, before: Element | null) {
@@ -35,7 +27,6 @@ export function drawWorkRing(svg: SVGSVGElement, ctx: DialCtx, before: Element |
   const span = W1 - W0
   const { pc, done } = workState(model, now)
   const defsNode = el("defs", {}, g)
-  // Merceğin camı: dolgunun üstünde sol üstten yumuşak ışık (su damlası değil; mesai simgesinin ışığı).
   const hl = el(
     "radialGradient",
     { id: "kd-wl-hl", cx: 0.35, cy: 0.2, r: 0.85, fx: 0.35, fy: 0.2 },
@@ -43,7 +34,6 @@ export function drawWorkRing(svg: SVGSVGElement, ctx: DialCtx, before: Element |
   )
   el("stop", { offset: 0, "stop-color": "#fff", "stop-opacity": 0.45 }, hl)
   el("stop", { offset: 0.55, "stop-color": "#fff", "stop-opacity": 0 }, hl)
-  // ✓ dairesinin zemini: halkanın üç rengi çapraz (vizyon prototipi; paneldeki ✓ ile aynı).
   const ck = el("linearGradient", { id: "kd-wl-ck", x1: 0, y1: 0, x2: 1, y2: 1 }, defsNode)
   pal.forEach((c, i) =>
     el(
@@ -100,12 +90,10 @@ export function drawWorkRing(svg: SVGSVGElement, ctx: DialCtx, before: Element |
     return
   }
   const [x, y] = pt(R, angS(end))
-  // Merceğin dolgusu altındaki halkanın rengi; beyaz yazı okunsun diye gerekirse bir tık koyu.
   const fill = rgbText(onWhite(palRgb(pal, (end - W0) / span)))
   const b = el("g", { class: `wr-lens${done ? " done" : ""}`, style: `--c:${fill}` }, g)
   if (done) {
     glass(b, x, y, 12)
-    // Paneldeki mesai simgesinin ✓'si (Hugeicons Tick02, 24'lük çerçevede 14).
     el(
       "path",
       {
@@ -117,8 +105,6 @@ export function drawWorkRing(svg: SVGSVGElement, ctx: DialCtx, before: Element |
     )
     return
   }
-  // Mercek iç kenarı (170-13=157) TYRO boncuklarının (≤155,3) dışında kalır.
   glass(b, x, y, 13)
-  // Yalnız sayı (ürün sahibi: yüzde işareti yok); dairenin ortasında.
   el("text", { class: "wr-l-n", x, y: y + 0.5 }, b).textContent = String(Math.round(pc))
 }

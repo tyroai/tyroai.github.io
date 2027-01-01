@@ -12,10 +12,6 @@ import { useLocale } from "@/hooks/useLocale"
 import { PlanNarrateSheet } from "./PlanNarrate"
 import { SlotPicker } from "./SlotPicker"
 
-/**
- * Telefonun tek oluşturma girişi: sağ altta yüzen "+" ve alttan çekmecede seçenekler (araç
- * çubuğundaki düğmelerin yerine; başta Anlat). Odak seçilince çekmece kapanır, saat seçici düğmeye yaslı açılır.
- */
 export function PlanFab({ create, slot }) {
   const { t, locale } = useLocale()
   const [open, setOpen] = useState(false)
@@ -26,7 +22,6 @@ export function PlanFab({ create, slot }) {
     fn()
   }
   const rows = [
-    // Anlat ilk satır (Türkçe): çekmece kapanır, Anlat kendi çekmecesinde açılır.
     locale === "tr" && [
       "narrate",
       MagicWand01Icon,

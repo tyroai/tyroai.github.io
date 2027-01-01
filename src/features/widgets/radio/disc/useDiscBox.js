@@ -1,10 +1,6 @@
 import { useLayoutEffect, useState } from "react"
 import { discLayoutFor } from "./discModel"
 
-/**
- * Kartın yerleşim ölçüsü (px) ve düzeni; boyamadan önce okunur, disk ve kapak bu ölçüden
- * yerleşir. `offsetWidth`: katalog önizlemesindeki ölçekleme (transform) ölçüyü bozmasın.
- */
 export function useDiscBox(ref) {
   const [box, setBox] = useState({ w: 250, h: 250, layout: "column" })
   useLayoutEffect(() => {

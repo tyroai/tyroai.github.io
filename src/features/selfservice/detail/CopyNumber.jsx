@@ -5,10 +5,6 @@ import Tick02Icon from "@hugeicons/core-free-icons/Tick02Icon"
 import { useLocale } from "@/hooks/useLocale"
 import { cn } from "@/lib/utils"
 
-/**
- * Kayıt numarası — basınca panoya kopyalanır, kısa onay (tik + ekran okuyucuya duyuru). ERP'de
- * aramak ya da İK'ya iletmek için numara elle seçilmesin.
- */
 export function CopyNumber({ value, className }) {
   const { t } = useLocale()
   const [copied, setCopied] = useState(false)
@@ -23,7 +19,6 @@ export function CopyNumber({ value, className }) {
       await navigator.clipboard.writeText(value)
       setCopied(true)
     } catch {
-      // Pano kapalı (izin yok): numara seçilebilir metin olarak duruyor.
     }
   }
   return (

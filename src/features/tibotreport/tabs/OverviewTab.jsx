@@ -6,7 +6,6 @@ import { Section } from "../Section"
 import { Stage } from "../Stage"
 import { StepTiles } from "../StepTiles"
 
-/** Giriş: ne oldu · nereden geliyor · neredeyiz · ne yapmalı. Ayrıntısı öteki sekmelerde. */
 export function OverviewTab({ model, filters, onPeriod }) {
   const { t } = useReport()
   const topTopics = model.topics.slice(0, 3).reduce((n, r) => n + r.count, 0)

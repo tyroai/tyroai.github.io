@@ -8,11 +8,6 @@ import { cn } from "@/lib/utils"
 const ICON_BTN =
   "grid size-7 shrink-0 place-items-center rounded-md text-muted-foreground transition hover:bg-accent/60 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
 
-/**
- * Takvim panelinin arama satırı: metin (konu, düzenleyen, yer, katılımcı) ve
- * tek seçimli süzgeç (Tümü · Teams · Yanıt bekleyen · Düzenlediğim). Açılınca
- * imleç kutuda bekler; Esc önce metni, sonra aramayı kapatır (panelde).
- */
 export function CalendarSearchBar({ query, onQuery, filter, onFilter, onClose }) {
   const { t } = useLocale()
   return (

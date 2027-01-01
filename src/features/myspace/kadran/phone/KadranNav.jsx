@@ -23,7 +23,6 @@ import "./navMenu.css"
 
 const HOLD_MS = 450
 const PANEL_ICON = { ozet: TextAlignLeftIcon, akis: LeftToRightListBulletIcon }
-// Kısayollar kenar çubuğunun simgeleriyle (aynı sayfa, aynı simge).
 const PAGES = [
   { key: "feed", to: "/feed", label: "nav.feed", icon: AiArtIcon },
   { key: "plan", to: "/plan", label: "nav.plan", icon: TaskDaily01Icon },
@@ -46,15 +45,6 @@ function Tab({ id, icon, label, current, onClick, ...rest }) {
   )
 }
 
-/**
- * Telefonun alt gezinme çubuğu (Kadran düzeni): ekranın altında yüzen cam kapsül — Kadran · Özet/Akış
- * · TYRO · Kartlar · Gezin. Seçilinin arkasında beyaz başparmak kayar (280 ms); görünüm değişimi
- * yönlü. Özet ile Akış tek yerde: düğme son açılanı gösterir, açıkken basınca ötekine geçer (panelin
- * üstündeki sekmeler de geçirir). Ortadaki küre düğmeyi kaplar: dokununca karşılama çekmecesinin
- * "Yeni" menüsü (izin, masraf, avans, görev, toplantı) ve en üstte Sohbet; basılı tutunca sesli
- * yazdırma. En sağdaki pusula Keşfet · Takvim · Self Servis kısayollarını açar (kişinin açabildikleri).
- * Sayfanın kaydırıcısından bağımsız olsun diye gövdeye çizilir.
- */
 export function KadranNav({ view, onView, onTalk, onNewChat }) {
   const { t } = useLocale()
   const reduce = useReducedMotion()
@@ -160,7 +150,7 @@ export function KadranNav({ view, onView, onTalk, onNewChat }) {
           current={panel}
           onClick={() => onView(panel ? (view === "ozet" ? "akis" : "ozet") : last)}
         />
-        {/* Küre düğmenin İÇİNDE değil üstünde: görselin gizli başlığı düğmenin adına karışmasın. */}
+        { }
         <span className="kd-nav-orb-wrap">
           <button
             ref={orbRef}

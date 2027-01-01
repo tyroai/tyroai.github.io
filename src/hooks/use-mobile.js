@@ -1,9 +1,6 @@
 import * as React from "react"
 
 const MOBILE_BREAKPOINT = 768
-// Yatay telefon da mobildir: genişlik 768'i geçer (844×390) ama yükseklik kısa ve işaretçi
-// kaba. Yalnız genişliğe bakınca kenar çubuğu açık masaüstü düzeni geliyor, içerik
-// ekranın dörtte üçüne sıkışıyordu. Tabletler (yükseklik > 500) etkilenmez.
 const QUERY = `(max-width: ${MOBILE_BREAKPOINT - 1}px), (max-height: 500px) and (pointer: coarse)`
 
 function readIsMobile() {

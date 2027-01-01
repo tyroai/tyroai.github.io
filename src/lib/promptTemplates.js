@@ -10,64 +10,6 @@ import { getDateTimeFormat } from "@/lib/intl-cache"
 
 export { ADVANCE_LOCATIONS }
 
-/**
- * DOLDURULAN HAZIR SORULAR — Akışım'ın soru kutusu (2026-09-29).
- *
- * İstek: *"İzin iste'ye tıklayınca parantez içinde başlangıç ve bitiş geliyor;
- * başlangıç yazısının üstüne gelince takvim çıksa, kişi seçse, seçtiği
- * parantezin içine gelse. 'Yıllık izin' de vurgulu görünsün, üstüne gelince
- * babalık izni, hastalık izni gibi seçeneklere değiştirebilsin."*
- *
- * Bir şablon, sözlükteki cümle (`myspace.prompt.<ad>`, `{alan}` belirteçleriyle)
- * + buradaki alan tanımlarıdır. Cümle DİLİN kararı — alanların sırası dört
- * dilde farklı ("{start} – {end} tarihleri arasında {kind}…" · "request {kind}
- * from {start} to {end}"); tanım dilden bağımsız.
- *
- * | tür | kutuda | seçici |
- * |---|---|---|
- * | `date` | boşken kesik çerçeveli "başlangıç", doluyken "6 Ekim 2026" | ay ızgarası (`CalendarMonthGrid`'in seçici kipi) |
- * | `choice` | vurgulu seçenek + ok, varsayılanı dolu | seçenek listesi (`search` ise tıklamayla açılan ARAMALI liste) |
- * | `amount` | satır içi yazı alanı, yalnız rakam | — |
- * | `text` | satır içi yazı alanı | — |
- *
- * ⚠️ `after`: bitiş başlangıçtan önce seçilemez (ızgarada kapalı) ve başlangıç
- * bitişin ötesine alınırsa bitiş TEMİZLENİR — tersine dönmüş bir aralık
- * asistana gönderilecek en kötü şey.
- *
- * ⚠️ **MASRAF GİR · AVANS GİR DE ŞABLON** (2026-09-30, istek: *"izin iste'deki
- * gibi masraf ve avansta da gelsin değerler, HR MCP'sinden oku"*). Değerler
- * `data/hrValues.js`te, HR MCP'nin kendi listelerinden üretilmiş bir kopya.
- * Alanlar HR MCP aracının ZORUNLU alanlarının hepsi (`create_employee_expense`:
- * kategori · tarih · tutar · para birimi; `create_cash_advance`: tarih · tutar ·
- * amaç · gidilecek yer · yansıtma şirketi) — eksik her alan asistanın soracağı
- * bir tur, ~20 sn (`promptCatalogue.js`in HIZ SÖZLEŞMESİ). Masrafta "kendim
- * için" cümlenin içinde: asistanın ilk sorusu "kimin adına?" (instructions.md).
- *
- * ⚠️ `optional` + `clause`: doldurulmayan isteğe bağlı alan GÖNDERİLEN metne
- * hiç girmez ("Açıklama: " diye yarım bir cümle gitmesin); doluysa sözlükteki
- * yan cümle (`myspace.clause.<ad>`) değeriyle yazılır.
- *
- * ⚠️ Avansta `document` (belgeli / belgesiz, istek üzerine): ERP alanı
- * `TRYUndocumented` ("Belgesiz", Evet/Hayır); avansların ~%3'ü belgesiz
- * (ölçüldü: 21 / 701). Form belgesiz açılır (ürün sahibinin kararı; ERP'de "Belgesiz: Evet"),
- * kullanıcı belgeliye çevirir. Bir tur
- * "+ belgesiz" bas-kapat işareti olarak yapıldı ve geri alındı: seçim gibi
- * durmuyordu, kullanıcı iki seçeneği yan yana görmek istedi. Bir tur da
- * isteğe bağlı yapıldı; değil (istek): cümlenin sonunda "avans: belgeli ˅".
- *
- * ⚠️ `addable` (masrafta açıklama · fiş no · firma adı · lokasyon · kişi
- * sayısı · yansıtma şirketi, istek üzerine): isteğe bağlı alanlar; üçü HR
- * MCP'nin kullanıcıya SORMADAN varsayılanla doldurduğu alanlar. Başta cümlede
- * yoklar; cümlenin sonundaki "+ isteğe bağlı ˅" menüsünde dururlar, seçilince
- * `addDefault(values)` ile girer — varsayılanlı olan VARSAYILANI SEÇİLİ, yazılan
- * alan boş (`OptionalSlots.jsx`).
- * Eklenmeyen alan metne girmez; HR MCP'nin varsayılanı gider. Varsayılanlar
- * HR MCP'ninkiyle aynı olmak zorunda: lokasyon yurtiçi (kategori adında
- * yurtdışı geçiyorsa yurtdışı), kişi 1, şirket kişinin kendi bordro şirketi.
- *
- * Yeni bir şablon eklemek: buraya bir kayıt + sözlükte `{alan}`lı cümle +
- * alan etiketleri (`myspace.slot.<alan>`).
- */
 export const LEAVE_KINDS = [
   "annual",
   "excuse",
@@ -90,7 +32,6 @@ export const PROMPT_TEMPLATES = {
         default: "annual",
         optionKey: "myspace.leave.",
       },
-      // Yarım gün (öğleden önce/sonra): yalnız tek günlük izinde; boş = tam gün, cümleye girmez.
       half: {
         type: "choice",
         options: ["am", "pm"],
@@ -152,8 +93,6 @@ export const PROMPT_TEMPLATES = {
         default: "business",
         optionKey: "myspace.purpose.",
       },
-      // ERP'nin lokasyon listesinden (kod gider: "İSTANBUL"); eski taslağın serbest yazısı
-      // `restore` ile koda okunur, okunamazsa boş (`restoreValues`).
       destination: {
         type: "choice",
         required: true,
@@ -161,7 +100,6 @@ export const PROMPT_TEMPLATES = {
         search: true,
         restore: matchLocation,
       },
-      // Liste kod + unvan gösterir, alana ve cümleye KOD yazılır (gerekçe hrValues.js).
       company: {
         type: "choice",
         options: COMPANY_CODES,
@@ -185,27 +123,18 @@ export const PROMPT_TEMPLATES = {
   },
 }
 
-/**
- * Tutar geçerli mi: yalnız rakam, boşluk ve binlik/ondalık ayracı; sıfırdan
- * büyük. Ayracın hangisi olduğuna BURADA karar verilmez — "1.250,50" de
- * "1,250.50" de olduğu gibi gider, asistan okuyor. "1500 TL" geçersiz:
- * para birimi kendi alanında.
- */
 export function isValidAmount(value) {
   const v = String(value ?? "").trim()
   return /^[\d\s.,]+$/.test(v) && /[1-9]/.test(v)
 }
 
-/** Alan boş ya da geçersiz mi — tür başına tek tanım. */
 export function isSlotEmpty(slot, value) {
   if (!slot) return true
   if (slot.type === "amount") return !isValidAmount(value)
   if (slot.type === "text") return !String(value ?? "").trim()
-  // Seçenekte boş yazı da boş: eski taslakta serbest yazı alanından kalmış olabilir.
   return value == null || value === ""
 }
 
-/** Seçeneğin etiketi: sözlükten (`optionKey`) ya da olduğu gibi (kod, ERP adı). */
 export function optionLabel(t, slot, option) {
   if (slot?.labels?.[option]) return t(slot.labels[option])
   return slot?.optionKey ? t(`${slot.optionKey}${option}`) : String(option)
@@ -213,7 +142,6 @@ export function optionLabel(t, slot, option) {
 
 export const isTemplate = (key) => Object.hasOwn(PROMPT_TEMPLATES, key)
 
-/** Alanların başlangıç değerleri — yalnız varsayılanı olanlar dolu gelir. */
 export function initialValues(key) {
   const out = {}
   for (const [name, slot] of Object.entries(PROMPT_TEMPLATES[key]?.slots ?? {})) {
@@ -226,10 +154,6 @@ export function initialValues(key) {
   return out
 }
 
-/**
- * Taslaktan ya da sohbetteki karttan dönen değerler: `restore`'lu alan yeniden okunur (avansın
- * gidilecek yeri eskiden serbest yazıydı — "İzmir" → "İZMİR"); okunamayan değer düşer, alan boş.
- */
 export function restoreValues(key, values) {
   const out = { ...values }
   for (const [name, slot] of Object.entries(PROMPT_TEMPLATES[key]?.slots ?? {})) {
@@ -241,7 +165,6 @@ export function restoreValues(key, values) {
   return out
 }
 
-/** "{start} – {end} …" → `[{ text }, { slot: "start" }, …]` */
 export function templateParts(str) {
   const out = []
   const re = /\{(\w+)\}/g
@@ -256,7 +179,6 @@ export function templateParts(str) {
   return out
 }
 
-/** Doldurulmamış ilk zorunlu alan (cümledeki sırayla), yoksa `null`. */
 export function firstMissing(key, parts, values) {
   const slots = PROMPT_TEMPLATES[key]?.slots ?? {}
   for (const p of parts) {
@@ -266,7 +188,6 @@ export function firstMissing(key, parts, values) {
   return null
 }
 
-/** Başlangıç değerleri + çağıranın ön ayarı (ör. "Mazeret izni" → `kind: "excuse"`). */
 export function presetValues(key, preset) {
   const slots = PROMPT_TEMPLATES[key]?.slots ?? {}
   const out = initialValues(key)
@@ -276,11 +197,6 @@ export function presetValues(key, preset) {
   return out
 }
 
-/**
- * Bir alan seçildi: aralık tutarlı kalır ve SIRADAKİ boş tarih açılır —
- * başlangıcı seçen kişinin bir sonraki işi bitiş. Başlangıç bitişin ötesine
- * alınırsa bitiş TEMİZLENİR (ters aralık). Dönen `open`: açık tutulacak alan.
- */
 export function applySlot(key, values, name, value) {
   const slots = PROMPT_TEMPLATES[key]?.slots ?? {}
   const next = { ...values, [name]: value }
@@ -297,10 +213,6 @@ export function applySlot(key, values, name, value) {
   return { values: next, open }
 }
 
-/**
- * Gönderimde eksik ilk zorunlu alan. `focus`: yazı alanı (tutar · açıklama ·
- * gidilecek yer) odaklanır, seçicili alan açılır — açılacak seçicisi yok.
- */
 export function missingSlot(t, key, values) {
   const name = firstMissing(key, templateParts(t(`myspace.prompt.${key}`)), values)
   if (!name) return null
@@ -310,11 +222,6 @@ export function missingSlot(t, key, values) {
 
 const OPTS_DAY = { day: "numeric", month: "long", year: "numeric" }
 
-/**
- * Alanın metni: tarih YILIYLA ("6 Ekim 2026" — asistan hangi yıl olduğunu
- * tahmin etmesin), seçenek sözlükten. Boş alan `missing(ad)`'ın döndürdüğü
- * şey — kutuda etiket, metne çevirirken `[başlangıç]`.
- */
 export function slotText(t, locale, key, name, value) {
   const slot = PROMPT_TEMPLATES[key]?.slots?.[name]
   if (!slot || isSlotEmpty(slot, value)) return null
@@ -323,12 +230,6 @@ export function slotText(t, locale, key, name, value) {
   return String(value).trim()
 }
 
-/**
- * Cümlenin düz metni. Boş alanlar `[etiket]` olur — "metin olarak düzenle"
- * yolu ve gönderimin kendisi aynı fonksiyondan geçiyor, yani kutuda görünen
- * ile asistana giden ayrışamaz. `prompt`: başka bir cümle kalıbı (talep formunun masraf
- * cümleleri), `extra`: kalıbın alan olmayan değişkenleri (ör. `{owner}`).
- */
 export function composeTemplate(t, locale, key, values, prompt = `myspace.prompt.${key}`, extra) {
   const vars = { ...extra }
   for (const [name, slot] of Object.entries(PROMPT_TEMPLATES[key]?.slots ?? {})) {

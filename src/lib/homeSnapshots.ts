@@ -1,11 +1,5 @@
 import { readSnapshot, reviveDates, writeSnapshot } from "@/lib/snapshot"
 
-/**
- * Anasayfa kartlarının anlık görüntüleri (`lib/snapshot`): takvim (pano aralığı), posta (son
- * mesajlar + bugünün okunmamış sayısı), bugünün görevleri. Her biri yalnız kartın gösterdiği
- * alanları saklar — posta ve toplantı ÖNİZLEME metni (gövdenin başı) saklanmaz, ağdan gelince dolar.
- * Görüntü kancanın anahtarını da taşır: aralık, kişi kümesi ya da sayfa boyu değiştiyse kullanılmaz.
- */
 type Obj = Record<string, unknown>
 interface Keyed<T> {
   key: string
@@ -23,7 +17,6 @@ function read<T>(
   return revive ? revive(snap.value.state) : snap.value.state
 }
 
-/* ─── Takvim (pano aralığı: Anasayfa, çentik, Pano) ─────────────────── */
 
 const CAL = "cal-board"
 type CalState = {
@@ -35,7 +28,6 @@ type CalState = {
 }
 
 export function calendarSnapshot(account: string | null | undefined, key: string): CalState | null {
-  // `stale`: görüntüden geldi — tazeleme hata verirse kanca bunu bırakmaz (`keepStale`).
   return read<CalState>(CAL, account, key, (s) => ({
     ...s,
     stale: true,
@@ -49,12 +41,10 @@ export function saveCalendarSnapshot(
   state: CalState,
 ) {
   if (state.status !== "ready") return
-  // Gövdenin başı (önizleme) saklanmaz.
   const events = state.events.map((e) => ({ ...e, bodyPreview: "" }))
   writeSnapshot(CAL, account, { key, state: { ...state, events } })
 }
 
-/* ─── Posta (son mesajlar + bugünün okunmamışı) ─────────────────────── */
 
 const MAIL = "mail-recent"
 type MailState = { status: string; messages: Obj[]; unread: number; stale?: boolean }
@@ -77,7 +67,6 @@ export function saveMailSnapshot(
   writeSnapshot(MAIL, account, { key, state: { ...state, messages } })
 }
 
-/* ─── Bugünün görevleri (odak) ──────────────────────────────────────── */
 
 const FOCUS = "focus-today"
 
@@ -95,11 +84,6 @@ export function saveFocusSnapshot<T extends { day: string }>(
   writeSnapshot(FOCUS, account, { key: value.day, state: value })
 }
 
-/**
- * Tazeleme hata verdiyse elde bugünün görüntüsü varken kart hatayı göstermez: görüntü kalır,
- * hata `refreshError`a yazılır (kanca yeniden denemeyi sürdürür). Microsoft 365 kesintisinde (takvim
- * HTTP 500) kart bugünün bilinen hâliyle kalsın, düzelince kendiliğinden tazelensin.
- */
 export function keepStale<S extends { status: string; stale?: boolean }>(
   prev: S,
   next: { status: string },

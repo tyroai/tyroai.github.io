@@ -28,12 +28,6 @@ const ICON = {
   trip: Video01Icon,
 }
 
-/**
- * "Sıradaki" kapsülü (kadranın altında; sohbet çubuğunun ikizi: aynı boy, aynı cam): süren ya da
- * sıradaki iş, ne zaman olduğu ve tek eylemi — davette Yanıtla; toplantıda evreye göre Hazırlan
- * (15 dakikadan önce) ya da Katıl (siyah cam, 15 dakika kala ve sürerken); görevde Tamamla. Gün bittiyse yarının ilk
- * toplantısı ve Hazırlan (bu akşamdan hazırlık).
- */
 export function NextPill({
   model,
   real,
@@ -46,13 +40,9 @@ export function NextPill({
   eventOf,
 }) {
   const { t, locale } = useLocale()
-  // Çakışan işlerde hangi sayfa (1/2…): grup değişince (yeni iş, saat ilerledi) başa döner.
   const [page, setPage] = useState({ key: "", i: 0 })
-  // Kadranda üstüne gelinen ya da dokunulan iş: kapsül onu gösterir — saat aralığı, ad, eylem;
-  // dokunulduysa (`pinned`) × Sıradaki'ye döner. TYRO noktası (öneri) kendi kapsülüyle.
   if (picked && "at" in picked)
     return <TyroPill x={picked} pinned={pinned} actions={actions} onUnpick={onUnpick} t={t} />
-  // Takvim kaydı olan işte ayrıntı toplantı önizlemesinde; yoksa adın ipucunda.
   const nameTip = (x) => (eventOf?.(x) ? null : x)
   if (picked)
     return (
@@ -72,8 +62,6 @@ export function NextPill({
   const at = page.key === key ? Math.min(page.i, group.length - 1) : 0
   const n = group[at] ?? null
   const turn = (step) => setPage({ key, i: (at + step + group.length) % group.length })
-  // Saatli iş kalmadı ama bugün bitecek görev var: ilki, Tamamla ile.
-  // Hafta sonu "Bugün teslim" yok: kapsül sıradaki iş gününü söyler.
   const task = !n && !model.weekend && model.items.find((x) => x.kind === "task" && !x.done)
   if (task)
     return (
@@ -102,7 +90,6 @@ export function NextPill({
     const today = new Date()
     const target = workdayAhead(today)
     const first = firstOn(events, target)?.[0]
-    // Yarın değilse (Cuma akşamı, hafta sonu) günün adı: "Pazartesi 09:00 · …".
     const away = target.getTime() - new Date(today).setHours(0, 0, 0, 0) > 864e5
     const dayName = away ? getDateTimeFormat(locale, WEEKDAY).format(target) : null
     return (
@@ -128,7 +115,7 @@ export function NextPill({
                 : t("kadran.next.free")}
           </span>
         </span>
-        {/* Gün bitti: yarının ilk toplantısına bu akşamdan hazırlan (toplantı penceresinin yolu). */}
+        { }
         {first && (
           <button
             type="button"
@@ -141,11 +128,8 @@ export function NextPill({
       </div>
     )
   }
-  // Kadran çevrilmişse göreli süreler (o saate göre "40 dk kaldı") yanıltır: saat aralığı ve işin
-  // GERÇEK durumu (Bitti · Sürüyor · … sonra) yazılır; çevrilmemişse Şimdi / Sıradaki.
   const scrubbed = real !== actual
   const on = n.kind !== "task" && n.start <= real
-  // Süren işte simgenin yerinde kalan süre halkası (çubuk eni aynı); bilgi satırı saat aralığını yazar.
   const ring = on && !scrubbed && n.end > real
   const when = on
     ? t("kadran.next.left", { dur: durText(t, n.end - real) })
@@ -189,7 +173,6 @@ export function NextPill({
   )
 }
 
-/** Saat aralığı ve işin gerçek durumu: "10:00–10:30 · Bitti", "· Sürüyor · 12 dk kaldı", "· 2 sa sonra". */
 function Kicker({ x, actual, t }) {
   if (x.kind === "task") return <span className="kd-next-k">{t("kadran.next.task")}</span>
   const state =
@@ -205,7 +188,6 @@ function Kicker({ x, actual, t }) {
   )
 }
 
-/** Çakışan işler arasında ‹ 1/2 › (bilgi satırının sonunda; ad tam eni kullanır): oklar sırayla dolaşır. */
 function Pager({ at, count, onTurn, t }) {
   return (
     <span className="kd-pager" role="group" aria-label={t("kadran.next.pages", { n: count })}>
@@ -232,14 +214,8 @@ function Pager({ at, count, onTurn, t }) {
   )
 }
 
-/**
- * Kapsülün tek ana eylemi, siyah kapsül (prototip): Yanıtla · Katıl · Hazırlan · Özet · Tamamla —
- * gerçek saate göre (`itemAct`): bitmiş davette Yanıtla yok, çevrilmiş kadranda biten toplantıya Katıl yok.
- */
 function PillAction({ x, actual, actions, t }) {
-  // Tamamlanmış görev: düğme yerine yeşil "Tamamlandı" (kadranda üstüne gelince / dokununca).
   if (x.kind === "task" && x.done) return <DoneMark t={t} />
-  // TYRO'nun odak önerisi (kesik mor çubuk): Ekle (onay kartıyla).
   if (x.prop)
     return (
       <>
@@ -269,7 +245,6 @@ function PillAction({ x, actual, actions, t }) {
   )
 }
 
-/** Seçilen iş: saat aralığı, gerçek durumu ve ad; yuvarlak cam × Sıradaki'ye döner. */
 function PickedPill({ x, pinned, actual, actions, onUnpick, eventOf, nameTip, t }) {
   return (
     <PillShell
@@ -290,7 +265,7 @@ function PickedPill({ x, pinned, actual, actions, onUnpick, eventOf, nameTip, t 
           </span>
         </span>
       </PillName>
-      {/* Odak önerisinde × "istemiyorum" (PillAction'da); ikinci × olmaz. */}
+      { }
       {pinned && !x.prop && (
         <button
           type="button"

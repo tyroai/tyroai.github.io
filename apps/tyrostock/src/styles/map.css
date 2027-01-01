@@ -1,4 +1,3 @@
-/* ═══ HARİTA (StockMap) ve yanındaki yer paneli (PlacePanel) — ölçüler tyroTrade gemi haritasından ═══ */
 .mp-split { display: grid; grid-template-columns: minmax(0, 1fr) 21.5rem; height: 32rem; border-top: 1px solid var(--hair-in); }
 .mp { position: relative; min-width: 0; overflow: hidden; border-end-start-radius: 18px; background: #e3e8ec; isolation: isolate; } .mp .mp-canvas { position: absolute; inset: 0; font-family: inherit; }
 .mp-ctl { position: absolute; z-index: 2; top: 0.75rem; inset-inline-end: 0.75rem; display: flex; overflow: hidden; border-radius: 0.625rem; background: rgb(255 255 255 / 0.88); backdrop-filter: blur(12px) saturate(1.4); box-shadow: 0 0 0 1px rgb(15 20 30 / 0.1), 0 4px 12px -6px rgb(15 23 42 / 0.3); }

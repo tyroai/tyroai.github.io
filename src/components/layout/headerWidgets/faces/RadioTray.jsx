@@ -8,15 +8,9 @@ import { useRadioPlayer } from "@/hooks/useRadioPlayer"
 import { stopRadio, toggleRadio } from "@/lib/radioPlayer"
 import { cn } from "@/lib/utils"
 
-// Kapsülün küçük düğmeleri: header'ın ikon ölçüsünde değil, kapsülün içinde (32 px; dokunmatikte
-// görünmez payla 44 px).
 const CTL =
   "relative grid size-8 shrink-0 place-items-center rounded-full text-foreground/80 transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand/60 pointer-coarse:after:absolute pointer-coarse:after:-inset-1.5"
 
-/**
- * Tepsideki Tyrofy'ın mini oynatıcısı (macOS'un "Şimdi Çalıyor"u gibi): istasyon açıkken
- * kürenin yanında duraklat/çal ve kapat. Kapatınca yalnız küre kalır (widget'ı açar).
- */
 export function RadioTrayControls() {
   const { t } = useLocale()
   const radio = useRadioPlayer()

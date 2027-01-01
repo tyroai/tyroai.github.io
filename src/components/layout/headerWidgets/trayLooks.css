@@ -1,7 +1,4 @@
-/* Tepsideki kapsülün görünümü (`useChipLook`) — tepsiyle birlikte tembel iner, ilk CSS'e girmez.
-   Standart çıplak ikon (bugünkü gibi); öteki görünümler kapsül: Açık, Koyu, Cam, Renkli. */
 
-/* Kapsüller bitişik değil: iki dolu kapsül arasında nefes payı. */
 .tray-chip[data-chip-look] {
   margin-inline: 0.125rem;
   border-radius: 9999px;
@@ -21,7 +18,6 @@
   transform: translateY(0) scale(0.97);
 }
 
-/* Cam: yarı saydam, buzlu; ince kenar ve üst kenarda ışık. Kendi rengi varsa camın rengi o. */
 .tray-chip[data-chip-look="glass"] {
   background: color-mix(in oklab, var(--card) 55%, transparent);
   backdrop-filter: blur(14px) saturate(1.6);
@@ -50,7 +46,6 @@
     0 8px 20px -12px rgb(0 0 0 / 0.8);
 }
 
-/* Açık / Koyu: dolu kapsül — koyu temada da açık, açık temada da koyu (kartın Açık/Koyu adası). */
 .tray-chip[data-chip-look="light"] {
   background: #fff;
   color: #0b1220;
@@ -75,7 +70,6 @@
     background: #1b2030;
   }
 }
-/* Koyu temada koyu kapsül header'ın zemininden ayrılsın: bir ton açık dolgu ve belirgin kenar. */
 .dark .tray-chip[data-chip-look="dark"] {
   background: #1a1f2c;
   box-shadow:
@@ -83,7 +77,6 @@
     0 8px 20px -12px rgb(0 0 0 / 0.8);
 }
 
-/* Renkli: paletin degradesi; yazı paletin açıklığına göre (koyu mürekkepli açık paletler). */
 .tray-chip[data-chip-look="palette"] {
   background: linear-gradient(
     135deg,
@@ -103,13 +96,11 @@
   }
 }
 
-/* Dolu kapsülde yüzün vurgu renkleri (yakın toplantı, gecikmiş iş) kapsülün yazısına uyar. */
 .tray-chip:is([data-chip-look="palette"], [data-chip-look="dark"])
   :is(.text-brand, .text-warning-ink, .text-success-ink, .text-danger-ink) {
   color: inherit;
 }
 
-/* Kur çipi seçiliyken marka dolgusu (katalog ve Piyasa penceresi). */
 .hc-chip[aria-pressed="true"] {
   border-color: transparent;
   background: var(--color-brand-fill-deep);
@@ -130,7 +121,6 @@
   }
 }
 
-/* Azaltılmış saydamlık ve yüksek karşıtlık: cam hap dolu, kenarı belirgin. */
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
   .tray-chip[data-chip-look="glass"],
   .tray-chip[data-chip-look="glass"][data-chip-own] {

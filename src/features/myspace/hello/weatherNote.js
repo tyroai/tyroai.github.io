@@ -10,13 +10,6 @@ import { splitMarks } from "../dayInsightText"
 const COLD = ThermometerColdIcon
 const precip = (what) => (what === "snow" ? SnowIcon : UmbrellaIcon)
 
-/**
- * Havanın okumasından (`lib/weatherInsight`) karşılamanın arkadaşça notu — yalnız dikkat isteyen
- * havada: yağmur/kar (ne zaman, diniyor mu, saatlerce mi), fırtına, rüzgâr, ayaz, sıcak, soğuk,
- * soğuma, sis. "15:00 sularında yağmur var, şemsiyeni unutma." gibi; simge havanın kendisi (şemsiye,
- * kar, şimşek, termometre…). Açık ve kuru havada not yok (söylenecek bir şey yok). Metinler
- * `insight.note.wx.*` (dört dil).
- */
 export function weatherNote(w, { t, time, f }) {
   if (!w) return null
   const at = w.at ? time.format(w.at) : ""

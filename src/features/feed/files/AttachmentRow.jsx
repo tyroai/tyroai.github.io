@@ -21,11 +21,6 @@ import { cn } from "@/lib/utils"
 import { AttachmentPreviewDialog } from "./AttachmentPreviewDialog"
 import { ROW_MENU_REVEAL } from "./FileRow"
 
-/**
- * E-posta ekinin ⋯ menüsü (dosya satırının menüsüyle aynı yerde ve davranışta): Önizle, İndir,
- * Postayı Outlook'ta aç. Tetik ince işaretçide satırın üstüne gelince / odakta görünür,
- * dokunmatikte her zaman.
- */
 function AttachmentMenu({ item, busy, onPreview, onDownload }) {
   const { t } = useLocale()
   return (
@@ -50,7 +45,6 @@ function AttachmentMenu({ item, busy, onPreview, onDownload }) {
       <DropdownMenuContent
         align="end"
         className="w-56 p-1.5"
-        // Sohbet rıhtımı Escape'i pencerede dinliyor: menüyü kapatan Escape rıhtımı kapatmasın.
         onEscapeKeyDown={(e) => e.stopPropagation()}
       >
         <DropdownMenuItem onSelect={onPreview}>
@@ -74,13 +68,6 @@ function AttachmentMenu({ item, busy, onPreview, onDownload }) {
   )
 }
 
-/**
- * E-posta eki satırı — dosya satırıyla (`FileRow`) aynı davranış: satıra basınca büyük önizleme
- * açılır (`AttachmentPreviewDialog`; resim, PDF, yazı, HTML), ⋯ menüsünde Önizle · İndir ·
- * Postayı Outlook'ta aç. `flat` (Tümü'nün zaman çizgisi): tek meta satırı — posta glifi + konu
- * (dar ekranda yok), gönderen, göreli zaman, boyut. İndirme `onDownload` ile (üst bileşenin
- * kancası: `busy` o satırın beklediğini söyler); önizleme penceresi satırın kendi durumu.
- */
 export function AttachmentRow({ item, busy, onDownload, flat = false, now }) {
   const { t, locale } = useLocale()
   const [open, setOpen] = useState(false)
@@ -94,7 +81,7 @@ export function AttachmentRow({ item, busy, onDownload, flat = false, now }) {
   const meta = [item.from, day, formatSize(item.size, locale)].filter(Boolean).join(" · ")
   return (
     <li className="group/row flex min-w-0 items-center gap-1 rounded-[1.125rem] pe-1.5 transition-colors hover:bg-foreground/[0.03]">
-      {/* Satırın tamamı önizler; sağda ⋯ menüsü (düğmenin kardeşi: iç içe düğme yok). */}
+      { }
       <button
         type="button"
         onClick={() => setOpen(true)}
@@ -115,7 +102,7 @@ export function AttachmentRow({ item, busy, onDownload, flat = false, now }) {
                 strokeWidth={1.9}
                 aria-hidden="true"
               />
-              {/* Dar ekranda konu sığmıyor: gönderen ve zaman kalır. */}
+              { }
               {item.subject && (
                 <span lang="tr" className="hidden min-w-0 truncate @[34rem]/files:inline">
                   {item.subject}

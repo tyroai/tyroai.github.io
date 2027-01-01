@@ -1,6 +1,3 @@
-/* Self Servis › Kartlar düzeni (`cards/CardsTop`, `team/TeamCards`). Ölçüler onaylanan prototipten
-   (kart payı 18, köşe 20, aralık 16–18, gösterge rakamı 30, özet yazısı 17, düğme 34 px); düzen
-   kabın eninden (`@container ss`); renk nötr — palet yalnız ana düğmede, vurgularda ve çubuklarda. */
 .ssc {
   display: grid;
   gap: 1.125rem;
@@ -10,7 +7,6 @@
   margin-top: 0.75rem;
 }
 
-/* Üst çubuk: görünüm · dönem (bölmeli seçimler) … güncellendi · Yenile · Dışa aktar · Yeni. */
 .ssc-top {
   display: flex;
   flex-wrap: wrap;
@@ -31,8 +27,6 @@
   white-space: nowrap;
   color: color-mix(in oklab, var(--muted-foreground) 76%, var(--foreground));
 }
-/* Gri kapsül (Yenile, Dışa aktar, TYRO'ya sor): prototipin küçük hapı. */
-/* Yenile'nin kabı durum yazıları için yer tutar (`InlineAction`): kapsül içteki düğmedir. */
 .ssc-pill,
 .ssc-refresh button {
   display: inline-flex;
@@ -71,14 +65,11 @@
 .ssc-new {
   flex: none;
 }
-/* Ana eylem (özet kartının ilk düğmesi) düz palet renginde — geçiş yok (ürün sahibi); "Yeni" ile
-   aynı dolgu (`ActionButton tone="prominent"`: koyu palet tonu, beyaz yazı). */
 .ssc-btn.ssc-btn--main {
   background: var(--brand-fill-deep);
   color: var(--brand-on-brand);
   font-weight: 600;
 }
-/* Dar kapta üst çubuk iki sıra: üstte anahtar ve Yeni, altında dönem ile eylemler. */
 @container ss (max-width: 46rem) {
   .ssc-top .ssc-top-gap {
     order: 2;
@@ -115,8 +106,6 @@
   gap: 1rem;
   min-width: 0;
 }
-/* Üst kart TEK kart (ürün sahibi): solda kimlik, sağda TYRO anlatıyor; aralarında ince çizgi.
-   İki bölüm kendi kart giysisini bırakır, kabuk sıranın kendisidir. */
 .ssc-row {
   gap: 0;
   border-radius: var(--radius-card);
@@ -146,7 +135,6 @@
   }
 }
 
-/* Kart: beyaz, düz; çerçeve yerine içten ince çizgi. Yükselmez. */
 .ssc-card {
   display: flex;
   flex-direction: column;
@@ -171,7 +159,6 @@
   color: color-mix(in oklab, var(--muted-foreground) 76%, var(--foreground));
 }
 
-/* Kimlik kartı: büyük fotoğraf, ad ve unvan; altında tek sütun etiketli bilgiler. */
 .ssc-id-head {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
@@ -252,7 +239,6 @@
   }
 }
 
-/* TYRO anlatıyor: küre + kaş, 17 px cümle, sayılar paletin tonunda vurgulu, altında düğmeler. */
 .ssc-story-head {
   display: flex;
   align-items: center;
@@ -294,13 +280,11 @@
   width: 55%;
 }
 .ssc-actions {
-  /* Düğmeler kartın dibinde: kart komşusuyla eş boyda uzasa da hiza tutar. */
   margin-top: auto;
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
 }
-/* Kart düğmesi: 34 px kapsül; ikincil gri, ilki (bekleyen iş varsa) paletin rampasında. */
 .ssc-btn {
   display: inline-flex;
   align-items: center;
@@ -338,7 +322,6 @@
   }
 }
 
-/* Gösterge kartı: solda kaş, sağda büyük rakam; altında kalın çubuk ve notlar. Tıklanır (ayrıntı). */
 .ssc-kpi {
   gap: 0.625rem;
   outline: none;
@@ -453,7 +436,6 @@ button.ssc-kpi:focus-visible {
   height: 0.5rem;
   border-radius: 999px;
 }
-/* Dar kapta (tablet, yan panel açık) üç kart yan yana kalır: iç pay ve rakam bir kademe küçülür. */
 @container ss (max-width: 46rem) {
   .ssc-card.ssc-kpi {
     padding: 0.875rem;

@@ -15,10 +15,6 @@ import { cn } from "@/lib/utils"
 const SHOWN = 3
 const CHIP = "inline-flex h-6 items-center rounded-full px-2 text-xs font-medium"
 
-/**
- * Kişi avatarı — Office fotoğrafı varsa o; yoksa adresten türetilen baş harfler, toplantı kartındaki
- * kişilerle aynı sabit renkte (`personTone`: aynı kişi her yerde aynı ton; ad uydurulmaz).
- */
 export function Initials({ upn, photo, className }) {
   const local = String(upn ?? "").split("@")[0]
   return (
@@ -39,11 +35,9 @@ export function Initials({ upn, photo, className }) {
   )
 }
 
-/** Uygulama çipleri: ilk üçü + "+n"; katalogda olmayan ad uyarı tonunda ve ⚠. */
 function AppChips({ apps, known, logos, shown = SHOWN }) {
   const { t } = useLocale()
   const own = apps.filter((a) => !known.isBusiness?.(a))
-  // Katalog dışı ad öne: ⚠ "+n"in içinde kaybolmasın (Sorunlu filtresinde sebep görünür).
   const list = [...own.filter((a) => !known.has(a)), ...own.filter((a) => known.has(a))]
   if (!list.length)
     return <span className="text-xs text-foreground/65">{t("authz.apps.none")}</span>
@@ -81,7 +75,6 @@ function AppChips({ apps, known, logos, shown = SHOWN }) {
   )
 }
 
-/** Çipin içinde Anasayfa'daki gerçek logo (yoksa katalog ikonu); hiçbiri yoksa çizilmez. */
 function ChipLogo({ item }) {
   if (!item?.logo && !item?.iconName) return null
   return (
@@ -91,11 +84,6 @@ function ChipLogo({ item }) {
   )
 }
 
-/**
- * Kişi satırı — onay kutusu (seçim) + satırın geri kalanı tek düğme (ayrıntıyı açar). Seçili ve
- * açık satır yalnız zeminle ayrılır (uygulamanın tek "seçili" dili). `selecting` kapalıyken
- * telefonda kutu gizlenir ("Seç" ile açılır). Hızlı liste için `memo`.
- */
 export const PersonRow = memo(function PersonRow({
   row,
   known,
@@ -122,7 +110,6 @@ export const PersonRow = memo(function PersonRow({
         <label
           className="grid w-11 shrink-0 cursor-pointer place-items-center ps-1"
           onClick={(e) => {
-            // Shift aralığı tıklamada okunur (kutunun kendi olayı Shift'i taşımaz).
             e.preventDefault()
             onToggle(row.id, { shift: e.shiftKey })
           }}
@@ -136,7 +123,6 @@ export const PersonRow = memo(function PersonRow({
         onClick={() => onOpen(row.id)}
         aria-current={open ? "true" : undefined}
         className={cn(
-          // Masaüstünde 48 px (850 satır taranır), dokunmatikte ≥ 56 px.
           "flex min-h-12 min-w-0 flex-1 items-center gap-3 py-2 pe-4 text-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand/40 pointer-coarse:min-h-14",
           !showCheck && "ps-4",
         )}

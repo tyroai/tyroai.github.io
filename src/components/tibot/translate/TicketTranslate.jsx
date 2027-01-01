@@ -14,11 +14,6 @@ import { useLocale } from "@/hooks/useLocale"
 import { LOCALES } from "@/providers/LocaleProvider"
 import "./ticketTranslate.css"
 
-/**
- * Talep penceresinin "Çevir"i — bölünmüş kapsül: solda Çevir (çevrilmişse Orijinal), sağda çeviri
- * dilinin kodu (TR, EN…; sitenin dilleri, varsayılan Türkçe). Dil seçmek o dile hemen çevirir.
- * `tr`: `useTicketTranslation`ın dönüşü; `disabled`: notlar henüz gelmedi.
- */
 export function TicketTranslate({ tr, disabled = false }) {
   const { t } = useLocale()
   const working = tr.status === "working"

@@ -1,16 +1,9 @@
 import { MARKET_REPORTS } from "@/data/marketReports"
 import { releasesOf } from "@/lib/reportDay"
 
-/**
- * CFTC Commitments of Traders (Disaggregated, Futures Only) — fonların (managed money) uzun/kısa
- * pozisyonu, Socrata'dan (`publicreporting.cftc.gov`, ABD kamu verisi, anahtarsız, CORS açık).
- * Kurumun tek IP'si Socrata kotasını paylaşıyor: kişi başına haftada bir okuma, son veri tarayıcıda
- * (herkese açık veri — çıkışta silinmesi gerekmez). Anahtar kullanılmaz (`VITE_*` herkese açık).
- */
 const URL = "https://publicreporting.cftc.gov/resource/72hh-3qpy.json"
 const KEY = "tyro-cot-v1"
 const TIMEOUT_MS = 8000
-// Yayın saatinde veri henüz yoksa (tatil, gecikme) en çok bu sıklıkla yeniden denenir.
 const RETRY_MS = 30 * 60_000
 const DAY = 86_400_000
 
@@ -28,10 +21,6 @@ const num = (v) => {
   return v != null && Number.isFinite(n) ? n : null
 }
 
-/**
- * Socrata satırları → her pazarın en son raporu: uzun, kısa, net, haftalık net değişim, açık
- * pozisyon; `asOf` verinin tarihi (salı). Değerler metin gelir.
- */
 export function parseCot(rows) {
   const latest = new Map()
   for (const r of rows ?? []) {
@@ -60,7 +49,6 @@ export function parseCot(rows) {
   return { asOf: markets.reduce((a, m) => (m.date > a ? m.date : a), ""), markets }
 }
 
-/** Sorgu: altı pazar, son sekiz hafta — aynı kodlar 2014 öncesinin eski adlarını da taşıyor. */
 export function cotUrl(now) {
   const since = new Date(now - 56 * DAY).toISOString().slice(0, 10)
   const codes = COT_MARKETS.map((m) => `'${m.code}'`).join(",")
@@ -74,7 +62,6 @@ export function cotUrl(now) {
   return `${URL}?${p}`
 }
 
-/** Son yayının (şu andan önce) taşıması gereken veri tarihi: yayından önceki salı. */
 export function expectedAsOf(now) {
   const cot = MARKET_REPORTS.find((r) => r.id === "cot")
   const release = releasesOf(cot)
@@ -86,10 +73,6 @@ export function expectedAsOf(now) {
   return new Date(day.getTime() - back * DAY).toISOString().slice(0, 10)
 }
 
-/**
- * Okumak gerekir mi: veri yoksa ya da son yayının verisinden eskiyse — son denemeden
- * `RETRY_MS` geçtiyse. Takvim bittiyse haftada bir.
- */
 export function cotStale(cache, now) {
   if (!cache?.data) return true
   if (now - (cache.triedAt ?? 0) < RETRY_MS) return false
@@ -110,17 +93,14 @@ function saveCache(value) {
   try {
     localStorage.setItem(KEY, JSON.stringify({ v: 1, ...value }))
   } catch {
-    // Depo kapalı: veri bu oturumda kalır.
   }
 }
 
 let memory = null
 let inflight = null
 
-/** Elde ne varsa (istek yok). */
 export const peekCot = () => (memory ?? readCache())?.data ?? null
 
-/** COT verisi: gerekiyorsa okur, yoksa elde olanı verir; hiçbiri yoksa `null`. */
 export function fetchCot({ now = Date.now() } = {}) {
   const cache = memory ?? readCache()
   if (!cotStale(cache, now)) return Promise.resolve(cache.data)
@@ -137,7 +117,6 @@ export function fetchCot({ now = Date.now() } = {}) {
         return data
       }
     } catch {
-      // Ağ ya da kota (429): elde olan kalır, yarım saat sonra yeniden denenir.
     } finally {
       clearTimeout(timer)
       inflight = null
@@ -149,7 +128,6 @@ export function fetchCot({ now = Date.now() } = {}) {
   return inflight
 }
 
-/** Testler için. */
 export function resetCot() {
   memory = null
   inflight = null

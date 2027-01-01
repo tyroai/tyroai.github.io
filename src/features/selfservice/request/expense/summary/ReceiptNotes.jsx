@@ -10,13 +10,6 @@ import { TXT_BTN } from "./summaryUi"
 import { TWIN_LINES } from "./warnCount"
 import { LineChips, Note, Warn } from "./WarnRow"
 
-/**
- * Dikkat notları ve fişler: önce ileri tarihli kalemler (tarihine götürür), ERP'de eşi olabilecek
- * kalemler (`SeenNotes`) ve birbirinin aynısı görünen kalemler (uyarı tonu); sonra masrafın
- * fişleri — kalemin değil masrafın (ERP'de başlığa eklenir, ⓘ): yeşil "3 fiş eklendi"
- * (`info.receipts`) ya da sarı "Fiş yok" ve başlığın fiş seçicisini açan "Fiş ekle"
- * (`onReceipt`). Hiçbiri gönderimi engellemez.
- */
 export function ReceiptNotes({ info, onField, onReceipt, className }) {
   const { t, locale } = useLocale()
   const receipts = info.receipts ?? 0
@@ -57,7 +50,6 @@ export function ReceiptNotes({ info, onField, onReceipt, className }) {
         tip={t("selfService.expense.summary.erpNote")}
         end={
           !receipts && (
-            // Satırın boyunu büyütmesin (24 px hedef korunur).
             <button type="button" className={cn(TXT_BTN, "-my-0.5")} onClick={onReceipt}>
               <HugeiconsIcon
                 icon={PlusSignIcon}

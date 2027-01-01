@@ -13,7 +13,6 @@ import { FolderChips, TypeChips } from "./FilesTiles"
 import { CdnGrid, LoadMore, PlaceTile, ResultsHeader, SectionTitle, TileGroup } from "./FilesViews"
 import { FILES, rowKey } from "./filesShared"
 
-/** Arama/süzgeç görünümü: kurumsal eşleşmeler · klasörler · dosyalar (güne göre). */
 export function SearchView(p) {
   const {
     t,
@@ -62,7 +61,6 @@ export function SearchView(p) {
   const title = hasText ? t("myfiles.results.title") : t("myfiles.results.filteredTitle")
   const orgHref = hasText && source === "corporate" && !loc ? hrefs.org : null
 
-  // Yalnız kurumsal görsellerin olduğu konum: sunucuya hiç gidilmez.
   if (staticItems) {
     return (
       <div className="flex min-w-0 flex-col gap-5">
@@ -102,7 +100,6 @@ export function SearchView(p) {
       : [{ id: "all", label: t("myfiles.group.results"), items: fileHits }]
   const nothing =
     view.status === STATUS.ready && !fileHits.length && !folderRows.length && !corpRows.length
-  // Sunucunun tür tahmini ("≈"): yalnız tür seçilmemişken ve en az iki tür varken anlamlı.
   const mix =
     view.status === STATUS.ready && view.typeCounts?.approx && !filters.types.length
       ? recentTypeMix(view.typeCounts)
@@ -117,7 +114,7 @@ export function SearchView(p) {
         titleRef={titleRef}
         sortMenu={sortMenu}
       />
-      {/* OneDrive kimlik basamağında "Sen" yalnız OneDrive'ı kapsıyor — SÖYLENİR. */}
+      { }
       {filters.person === "me" && (view.personUnavailable || view.mineRung === "onedrive") && (
         <Notice>{t("myfiles.notice.personOneDrive")}</Notice>
       )}
@@ -300,7 +297,6 @@ export function SearchView(p) {
   )
 }
 
-/** Sonuç yok: süzgeçleri tek tek kaldır · her yerde ara · hepsini temizle. */
 function NoMatch({ t, q, hasText, filters, clearAll, setFilter, widen, scoped, orgHref }) {
   const removable = [
     filters.types.length && { key: "types", label: t("myfiles.filter.type"), clear: { types: [] } },
@@ -328,7 +324,7 @@ function NoMatch({ t, q, hasText, filters, clearAll, setFilter, widen, scoped, o
           {t("myfiles.results.everywhereAction")}
         </button>
       )}
-      {/* Şirket araması boşken şemaya görünür bir kestirme (D-9; eskiden yalnız ekran okuyucudaydı). */}
+      { }
       {orgHref && (
         <a
           href={orgHref}

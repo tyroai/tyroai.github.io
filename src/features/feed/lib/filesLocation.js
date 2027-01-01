@@ -1,31 +1,6 @@
 import { CDN_FOLDERS, POLICY_ITEMS } from "@/features/feed/lib/corporateFiles"
 
-/**
- * DOSYALARIM — KONUM BELİRTECİ (adresteki tek konum bilgisi, saf).
- *
- * ⚠️ **ADRESTE YALNIZ SAYILABİLİR DEĞER VE OPAK KİMLİK.** Tarayıcı geçmişi
- * diske yazılıyor; klasör ADI, yolu ya da aranan metin adrese girmez. Adlar
- * çalışma anında Graph'tan (ya da tıklama izinden) çözülüyor.
- *
- * ⚠️ **HER KİMLİK YOLA GİRMEDEN ÖNCE DOĞRULANIR.** Belirteç elle
- * düzenlenebilir; `../`, `?`, `#` ya da boşluk taşıyan bir değer Graph yoluna
- * eklenirse başka bir uca istek atılırdı. Tanınmayan belirteç `null` →
- * varsayılan görünüm, hiç istek yok.
- *
- *   od                        OneDrive'ım (kök)
- *   sp                        SharePoint (kök site + takip edilenler)
- *   s~<siteId>                bir site (belge kitaplıkları)
- *   d~<driveId>               bir kitaplığın / sürücünün kökü
- *   i~<driveId>~<itemId>      bir klasör
- *   c                         Şirket (kurumsal içerik)
- *   c~img · c~img~<id>        Kurumsal Dokümanlar · bir görsel klasörü
- *   c~pol · c~pol~<id>        Politika ve Prosedürler · bir şirketin klasörü
- */
 
-/**
- * Kaynak şeridi (adreste `fsrc`; `all` varsayılan, yazılmaz). `mail`: e-posta ekleri, `onenote`:
- * OneNote sayfaları (ikisi de kendi görünümü, dosya araması yok).
- */
 export const SOURCES = ["all", "onedrive", "sharepoint", "corporate", "mail", "onenote"]
 
 const ID = /^[A-Za-z0-9!_.-]{2,200}$/
@@ -53,7 +28,6 @@ export function decodeLoc(token) {
   return null
 }
 
-/** Satır → belirteç (gezilebilir değilse `null`). */
 export function tokenFor(item) {
   if (!item) return null
   if (item.cdnFolderId) return `c~img~${item.cdnFolderId}`
@@ -65,17 +39,15 @@ export function tokenFor(item) {
   return null
 }
 
-/** Konumun KAYNAĞI (üst şerit hangi bölümü yakar). */
 export function sourceOfLoc(loc) {
   if (!loc) return "all"
   if (loc.kind === "onedrive") return "onedrive"
   if (loc.kind === "sites" || loc.kind === "site") return "sharepoint"
   if (["corporate", "cdnRoot", "cdnFolder", "policyRoot", "policy"].includes(loc.kind))
     return "corporate"
-  return null // klasör/kitaplık: kaynağı adresinden çözülür
+  return null
 }
 
-/** Graph'a giden gezinme konumu (`useFilesListing`in girdisi); kurumsal/sanal konumda `null`. */
 export function listingFor(loc) {
   if (!loc) return null
   if (loc.kind === "onedrive") return { kind: "onedrive" }

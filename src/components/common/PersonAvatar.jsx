@@ -6,35 +6,13 @@ import { initialsOf } from "@/lib/personInitials"
 import { personTone } from "@/lib/personTone"
 import { cn } from "@/lib/utils"
 
-/**
- * A person, as the Outlook-style panels draw one: their Graph photo when we
- * have it, a deterministic initials circle when we don't, and optionally an
- * RSVP badge pinned to the corner.
- *
- * The initials palette is fixed rather than brand-driven on purpose — the
- * same person must stay the same colour across palette switches, or the
- * avatar stops being an identity cue and becomes decoration.
- */
 
-// ⚠️ **YEŞİL VE KEHRİBAR DOĞRUDAN YAZILIR, TOKENLA DEĞİL** (2026-09-28).
-// Bu dosya tyroTrade'den `--success` / `--warning` çiftiyle geldi; tyro'da o
-// tokenlar YOK (anlamsal durum renkleri bilerek palet sisteminin dışında —
-// `profile/primitives.jsx`in kuralı). Tanımsız bir `var()` sessizce saydam
-// çıkıyordu: kabul rozeti renksiz bir daireydi, "müsait" ve "uzakta" noktaları
-// HİÇ çizilmiyordu — yalnız "meşgul" (kırmızı) görünüyordu, header takviminde
-// ve çentikte de. Hata vermediği için aylarca fark edilmedi.
-// Mürekkep her rozette ölçüyle seçildi: emerald-600 üstünde beyaz ≈ 3,8:1
-// (glif için 3:1 yeter), kehribarın üstünde beyaz ~1,6:1 kalıyordu — orada
-// koyu mürekkep.
 const RESPONSE_BADGE = {
   accepted: { className: "bg-emerald-600 text-white", icon: Tick02Icon },
   declined: { className: "bg-destructive text-white", icon: Cancel01Icon },
 }
 const TENTATIVE_BADGE = "bg-amber-400 text-amber-950"
 
-/** Canlı Teams durumunun rengi (nokta; mürekkep taşımıyor). SINIF, satır içi
- *  `var(--color-*)` DEĞİL: Tailwind v4 yalnız kullanılan tema değişkenlerini
- *  basıyor ve bir JS dizesindeki `var()` onu "kullanılmış" saydırmıyor. */
 const PRESENCE_TONE = {
   available: "bg-emerald-500",
   busy: "bg-destructive",
@@ -42,12 +20,10 @@ const PRESENCE_TONE = {
   offline: "bg-muted-foreground",
 }
 
-/** Photo if Graph has one, initials circle if not, response badge on top. */
 export function PersonAvatar({ name, photo, response, presence, presenceLabel, className }) {
   const badge = RESPONSE_BADGE[response]
   const tentative = response === "tentativelyAccepted"
   const tone = PRESENCE_TONE[presence]
-  // Kırık fotoğraf adresi: tarayıcının kırık görsel simgesi yerine baş harfler.
   const [broken, setBroken] = useState(null)
   return (
     <span
@@ -62,8 +38,6 @@ export function PersonAvatar({ name, photo, response, presence, presenceLabel, c
           onError={() => setBroken(photo)}
         />
       ) : (
-        // Baş harfler fotoğrafın yerine geçen görsel (fotoğraf da `alt=""`): ad düğmenin etiketinden
-        // ya da yanındaki yazıdan gelir. Okunsaydı ad etiketle uyuşmuyordu (WCAG 2.5.3: "CŞ" ≠ ad).
         <span
           aria-hidden="true"
           className="grid size-full place-items-center rounded-full text-[0.6875rem] font-semibold"
@@ -72,10 +46,8 @@ export function PersonAvatar({ name, photo, response, presence, presenceLabel, c
           {initialsOf(name)}
         </span>
       )}
-      {/* Canlı durum ÜST sağda; RSVP rozeti alt sağda kalır. İkisi farklı
-          soruların cevabı — "geliyor mu" ile "şu an masasında mı" — ve aynı
-          köşeyi paylaşsalardı biri diğerini gizlerdi. Durum bilinmiyorsa
-          hiç nokta çizilmez. */}
+      {
+}
       {tone && (
         <span
           aria-hidden="true"

@@ -9,11 +9,9 @@ import { BIG_D, reachOf, slotFor, visibleRing } from "./stageModel"
 import { StageVinyl } from "./StageVinyl"
 
 const SPRING = { type: "spring", bounce: 0, duration: 0.5 }
-// Bu kadar sürüklenince kaydırma sayılır (dokunuş değil); bir yuva ~ bu kadar piksel.
 const DRAG_PX = 8
 const STEP_PX = 110
 
-/** Yuvanın hareket değerleri: yer ve boy, büyük halkanın kendi eninin yüzdesiyle. */
 function place(offset, layout) {
   const s = slotFor(offset, layout)
   return {
@@ -25,21 +23,12 @@ function place(offset, layout) {
   }
 }
 
-/**
- * Sahnenin istasyon halkaları: ortada çalan (basınca çal/duraklat), solda önceki, sağda sonraki
- * (basınca o istasyona geçer); kenarlardaki küçük çiftler iki ve üç sonrası (`layout="row"`:
- * yatay kartta iki yanda giderek küçülen tek sıra, dört sonrasına kadar). İstasyon değişince
- * halkalar yaylı süzülür (bulundukları yerden, yarıda yakalanabilir). Yatay kaydırmak da geçer
- * (hızlı fiske birden çok); ok tuşları önceki/sonraki. Tek sekme durağı her halka için değil:
- * ortadaki ve iki yanındaki (küçükler fareyle ve dokunuşla).
- */
 export function StageRing({ ring, index, radio, layout = "pairs", onToggle, onPick, onStep }) {
   const { t } = useLocale()
   const n = ring.length
   const drag = useMotionValue(0)
   const gesture = useRef(null)
   const box = useRef(null)
-  // Ok tuşuyla geçince odak yeni ortadaki halkaya (eskisi yana kaydı).
   const follow = useRef(false)
   useEffect(() => {
     if (!follow.current) return
@@ -64,7 +53,6 @@ export function StageRing({ ring, index, radio, layout = "pairs", onToggle, onPi
     if (!g?.moving) return
     const dx = e.clientX - g.x
     const v = dx / Math.max(1, performance.now() - g.t)
-    // Hız mesafeye eklenir (fiske ileri atar), ama sıradan bir kaydırma tek istasyon.
     const steps = Math.max(-3, Math.min(3, -Math.round((dx + v * 80) / STEP_PX)))
     if (steps) onStep(steps)
     animate(drag, 0, SPRING)
@@ -97,12 +85,10 @@ export function StageRing({ ring, index, radio, layout = "pairs", onToggle, onPi
           swallow.current = true
           e.currentTarget.setPointerCapture?.(e.pointerId)
         }
-        // Parmağı izler ama yumuşak: halkalar yuvalarına göre yer değiştirir, şerit yalnız ipucu.
         drag.set(dx * 0.45)
       }}
       onPointerUp={end}
       onPointerCancel={end}
-      // Kaydırmanın sonundaki tıklama halkayı çalmasın.
       onClickCapture={(e) => {
         if (!swallow.current) return
         swallow.current = false
@@ -138,7 +124,7 @@ export function StageRing({ ring, index, radio, layout = "pairs", onToggle, onPi
                 onClick={() => (center ? onToggle() : onPick(st))}
                 className="stage-orb"
               >
-                {/* Her halkada plak yapısı: kenara kayan eski ortadaki yavaşlayıp düz görsele döner. */}
+                { }
                 <StageVinyl station={st} />
                 {center && <CenterFace state={state} />}
               </motion.button>
@@ -150,7 +136,6 @@ export function StageRing({ ring, index, radio, layout = "pairs", onToggle, onPi
   )
 }
 
-/** Ortadaki halkanın yüzü: duraklıyken oynat, çalarken üstüne gelince duraklat, bağlanırken halka. */
 function CenterFace({ state }) {
   return (
     <>

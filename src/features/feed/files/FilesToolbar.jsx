@@ -15,18 +15,7 @@ import { stopEscape } from "./menuEscape"
 
 export { SourceTrack } from "./SourceTrack"
 
-/**
- * BUL ARAÇ ÇUBUĞU — arama kutusu · sıralama (Yenile ortak `RefreshButton`). Süzgeçler `FilesFilter`da (tek düğme),
- * kapsam şeridi `SourceTrack`te; satırı `FilesSearchBar` kurar.
- *
- * ⚠️ **ÜÇ ŞERİT, ÜÇ GİYSİ.** Keşfet'in bölüm sekmeleri altı çizili, kapsam şeridi yumuşak hap,
- * süzgeç tek düğme — iki şeridin aynı giysiyi giymemesi sayfanın kuralı (`kesfet-bolumler.md`).
- */
 
-/**
- * ARAMA KUTUSU — ortak `SearchField` (araç çubuğu standardı: arama, Filtreler ve Yenile aynı boyda).
- * "/" kısayolunu sayfa dinliyor (`useSlashFocus`): burada yalnız ipucu.
- */
 export function SearchBox({ value, onChange, onSubmit, placeholder, inputRef, busy }) {
   const { t } = useLocale()
   return (
@@ -50,7 +39,6 @@ export function SearchBox({ value, onChange, onSubmit, placeholder, inputRef, bu
   )
 }
 
-/* ─────────── Sıralama ─────────── */
 
 export function SortMenu({ sort, options, onSort, align = "end" }) {
   const { t } = useLocale()

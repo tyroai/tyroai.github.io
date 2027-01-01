@@ -14,11 +14,6 @@ const SHORT = {
   businessApps: "settings.catalog.tab.businessAppsShort",
 }
 
-/**
- * Katalog yönetimi: altı çizili tür sekmeleri (sayılı, `?sub=`), altında seçili türün listesi.
- * Telefon düzeni kararı kabın eniyle (`usePhoneLayout`): sohbet paneli kabı daraltır.
- * Kap adı `ss`: `TextTabs`'in kısa etiketleri (`short`) bu kaba bakar.
- */
 export function Catalog() {
   const { t } = useLocale()
   const config = useConfig()
@@ -26,7 +21,6 @@ export function Catalog() {
   const root = useRef(null)
   const phone = usePhoneLayout(root)
   const inView = useInView(root)
-  // Yalnız okuma hatası (nesne) şeritte; yazma hataları zaten bildirimle söyleniyor.
   const countOf = (k) => {
     const n = (config[KIND[k].all] ?? []).length
     return config.loading && n === 0 ? undefined : <Count n={n} on={k === sub} />
@@ -38,7 +32,6 @@ export function Catalog() {
         kind="tabs"
         rail
         fill={phone}
-        // Telefonda küçük boy: 360 px'te üç sekme sayılarıyla kesilmeden sığsın (yükseklik yine 44 px).
         size={phone ? "sm" : "md"}
         idPrefix="catalog-tab"
         controls="catalog-panel"
@@ -49,7 +42,6 @@ export function Catalog() {
           value: k,
           label: t(`settings.catalog.tab.${k}`),
           short: SHORT[k] ? t(SHORT[k]) : undefined,
-          // Yüklenirken boş liste "0" demesin: sayı henüz bilinmiyor.
           count: countOf(k),
         }))}
       />

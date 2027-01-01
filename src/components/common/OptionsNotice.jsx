@@ -3,18 +3,12 @@ import Alert02Icon from "@hugeicons/core-free-icons/Alert02Icon"
 import Loading03Icon from "@hugeicons/core-free-icons/Loading03Icon"
 import { cn } from "@/lib/utils"
 
-// İskelet satırlarının ad / kod enleri: eşit çubuklar liste gibi değil desen gibi okunur.
 const GHOSTS = [
   [58, 14],
   [42, 12],
   [66, 14],
 ]
 
-/**
- * Seçim listesinin altındaki durum (`ui/morph-select`, `common/SheetSelect`): seçenekler hâlâ
- * geliyorsa iskelet satırlar + "yükleniyor", gelemediyse kısa neden. Kişi yalnız ilk seçeneği
- * görünce listenin bu kadar olduğunu sanmasın. `notice`: `{ kind: "loading" | "failed", text }`.
- */
 export function OptionsNotice({ notice, roomy = false }) {
   if (!notice) return null
   const loading = notice.kind === "loading"

@@ -1,11 +1,6 @@
 import { firstName } from "@/lib/celebrate"
 import { isReport } from "@/lib/teamCircle"
 
-/**
- * Kasım–Aralık'ta yıl sonuna kalan yıllık izin — YALNIZ doğrudan bağlılar (bakiyesi zaten yalnız
- * onlar için okunuyor; ekip arkadaşının bakiyesi görünmez). Kalanı bir günden az olan yazılmaz.
- * Ekibim satırlarından (`teamOverview` › `rows`): `[{ key, name, remain }]`, çoktan aza.
- */
 export function yearEndLeave(rows, now = Date.now()) {
   if (new Date(now).getMonth() < 10) return []
   return (rows ?? [])

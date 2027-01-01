@@ -19,15 +19,9 @@ import { outlookIcon, outlookText } from "./outlookText"
 import { arcEnds, dateOfKey } from "./weatherDays"
 import { OPTS_DAY_LONG, OPTS_TIME, condKey, useWeatherFormat } from "./weatherFormat"
 
-/** Gökyüzü üstündeki yer satırı — beyaz mürekkebin %85'i (bütün göklerde ≥ 4,77:1). */
 function PlaceLine({ place, className }) {
   const { t } = useLocale()
   return (
-    // ⚠️ Hiçbir şey kırpılmaz: uzun ilçe adı satır kaydırır ve "· tahmini" adın
-    // SON kelimesinin ardından gelir — ayrı bir esnek öğeyken kaydırılan bir adın
-    // ortasında, noktası ortadan kaymış duruyordu.
-    // ⚠️ `leading-snug` çağıranın yazı boyundan SONRA: tailwind-merge `text-[…]`
-    // görünce ondan önceki satır yüksekliğini siliyor (CLAUDE.md'deki tuzak).
     <p
       className={cn(
         "flex min-w-0 items-start gap-1.5 font-medium text-white/85",
@@ -51,21 +45,8 @@ function PlaceLine({ place, className }) {
   )
 }
 
-/* Kahramanın gece yıldızları (kartın deseniyle aynı dağılım). */
 const HERO_STARS = Array.from({ length: 18 }, (_, i) => [5 + ((i * 23) % 90), 6 + ((i * 37) % 80)])
 
-/**
- * Pencerenin kahramanı — ön yüzdeki kartın büyüğü: kesik çizgili gün yayı ve
- * üstünde kartın gerçekçi simgesi (gündüz güneşin GERÇEK yerinde, gece ve
- * seçilen günde tepede), kubbenin altında ince büyük derece, durum, ↑↓ ve
- * hissedilen; ayakların altında doğuş · gün uzunluğu · batış; en altta saatlik
- * cam bant.
- * ⚠️ `<header>` DEĞİL `<div>`: pencerenin içinde `banner` yer imi açıyordu.
- * ⚠️ Seçilen günün yayında güneş YOK — o günün "şimdi"si yok; simge tepede
- * (kartın gecedeki kuralı), yolun hiçbiri "gidilmiş" çizilmez.
- * ⚠️ Kahraman ŞİMDİ ↔ GÜN arasında ZIPLAMAZ: üst satır (kaş) her iki hâlde de
- * dolu ("Şimdi" · günün adı), meta satırı da.
- */
 export function WeatherHero({ w, day, kind, night, arc, now, onBack, ref }) {
   const { t, locale } = useLocale()
   const f = useWeatherFormat()
@@ -73,8 +54,6 @@ export function WeatherHero({ w, day, kind, night, arc, now, onBack, ref }) {
   const coords = w.forecast.coords
   const longDay = getDateTimeFormat(locale, OPTS_DAY_LONG)
   const timeFmt = getDateTimeFormat(locale, OPTS_TIME)
-  // `now` ve `arc` pencereden (tek dakika saati, kartın kuralı); seçilen günde
-  // `arc` yok — o günün "şimdi"si yok, işaret tepede.
   const dayKey = day ? day.key : localDayKey(now)
   const sun = useMemo(
     () => (coords ? sunTimes(coords.lat, coords.lon, dateOfKey(dayKey)) : null),
@@ -84,7 +63,6 @@ export function WeatherHero({ w, day, kind, night, arc, now, onBack, ref }) {
   const mark = CARD_ARC.point(param ?? 0.5)
   const ends = arcEnds(arc, sun, t)
   const feels = !day && Number.isFinite(c.feels) ? c.feels : null
-  // Şemsiye satırı yalnız "şimdi"de (seçilen günün saatleri ayrı şeritte).
   const hourly = w.forecast.hourly
   const outlook = useMemo(
     () => (day ? null : weatherOutlook(hourly, now.getTime())),
@@ -97,8 +75,6 @@ export function WeatherHero({ w, day, kind, night, arc, now, onBack, ref }) {
           minutes: f.num(mins % 60),
         })
       : t("calendar.durationHours", { hours: f.num(mins / 60) })
-  // Ortadaki sayı evrenin uzunluğu: gündüz "Gün uzunluğu", gece "Gece uzunluğu"
-  // (batıştan doğuşa) — iki ucun arası, yayın kendisi.
   const length = arc
     ? dur(Math.round((arc.to - arc.from) / 60000))
     : !sun
@@ -124,16 +100,13 @@ export function WeatherHero({ w, day, kind, night, arc, now, onBack, ref }) {
           ))}
         </div>
       )}
-      {/* ⚠️ `relative z-10`: sahne negatif üst payla bu satırın altına giriyor
-          (yay kubbesi yer adına yaklaşsın) ve DOM'da SONRA geldiği için düğmelerin
-          üstüne biniyordu — "Şimdiye dön"e tıklanamıyordu (isabet sınamasıyla
-          bulundu). */}
+      {
+}
       <div className="relative z-10 flex items-start justify-between gap-3 pl-5 pr-3 pt-4 sm:pl-6 sm:pr-4">
         <PlaceLine place={w.place} className="pt-1.5 text-[0.8125rem] text-white/95" />
         <div className="flex shrink-0 items-start gap-1.5">
-          {/* ⚠️ Başlık satırında, gün bloğunun içinde DEĞİL: orada kahramanı
-              şimdi ↔ gün arasında zıplatıyordu. `bg-black/15`, beyaz yıkama
-              DEĞİL: en açık gökte de beyaz yazı okunsun. */}
+          {
+}
           {day && (
             <button
               type="button"
@@ -191,7 +164,7 @@ export function WeatherHero({ w, day, kind, night, arc, now, onBack, ref }) {
             {day ? longDay.format(dateOfKey(day.key)) : t("myspace.weather.now")}
           </p>
           <p className="wxd-temp">
-            {/* Seçilen günde büyük sayı en yüksek, en düşük meta satırında. */}
+            { }
             <span aria-hidden="true">
               {Number.isFinite(temp) ? (
                 <>
@@ -261,7 +234,7 @@ export function WeatherHero({ w, day, kind, night, arc, now, onBack, ref }) {
           </p>
         </div>
       )}
-      {/* `key`: gün değişince şerit baştan — kaydırma konumu ve uç ölçüsü öncekinden kalmasın. */}
+      { }
       {day ? (
         <HourlyStrip key={day.key} hours={day.slots} heading={t("myspace.weather.dayStrip")} />
       ) : (

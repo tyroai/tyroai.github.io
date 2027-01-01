@@ -6,29 +6,10 @@ import { useScrollFade } from "@/hooks/useScrollFade"
 import { isRtl, rovingIndex } from "@/lib/rovingKeys"
 import { cn } from "@/lib/utils"
 
-// Arc'ın "morph" yayı: paylaşılan vurgu hafif esneyerek yerine oturur.
 const GLIDE = { type: "spring", visualDuration: 0.42, bounce: 0.16 }
 const STILL = { duration: 0 }
 const FADE = 20
 
-/**
- * BÖLMELİ SEÇİM — birkaç kısa, hemen uygulanan seçenek (dönem yılları, Bilgilerim | Ekibim):
- * seçim vurgusu seçenekler arasında kayar. Arc'ın segmented-control bileşeninden uyarlandı
- * (uiarc.dev, MIT): yalnız seçili seçenek sekme durağı; oklar (sağdan sola dilde ters), Home ve
- * End seçimi taşır. Sığmazsa iz kendi içinde kayar, kenar yalnız devamı olan yanda solar;
- * seçili seçenek görünür alana kaydırılır. Düğmeler `aria-pressed` (`role="group"`).
- * Hareketi azalt tercihinde vurgu kaymaz, atlar.
- *
- * @param {{ value: any, label: string, icon?: object, accessory?: import("react").ReactNode, title?: string, tip?: { title?: string, body: string } }[]} p.options
- *   `tip`: üstüne gelince açıklama balonu (ör. ölçünün hesabı); `title` yerine, ikisi birlikte verilmez.
- * @param {any} p.value seçili değer (`null` da bir değer olabilir: "Tümü")
- * @param {(value: any) => void} p.onChange
- * @param {(value: any) => void} [p.onReselect] seçili seçeneğe yeniden basılınca (ör. takvimi açan "Tarih seç")
- * @param {string} p.label grubun adı (ekran okuyucu)
- * @param {string} [p.iconFrom] ikonun göründüğü kap genişliği sınıfı (ör. "@[30rem]/ss:block")
- * @param {string} [p.itemClassName] seçeneklerin ek sınıfı (dar kapta daha sıkı dolgu)
- * @param {boolean} [p.fill] kabın tam enine yayılır, seçenekler eşit pay alır (telefonda)
- */
 export function SegmentedControl({
   options,
   value,
@@ -49,10 +30,8 @@ export function SegmentedControl({
     options.findIndex((o) => o.value === value),
   )
 
-  // Kenar solması yalnız devamı olan yanda (sağdan sola dilde yönler ters).
   useScrollFade(track, "x", FADE)
 
-  // Seçili seçenek hep tam görünür (solmanın dışında). Yalnız iz kayar, sayfa değil.
   const first = useRef(true)
   useEffect(() => {
     const node = track.current
@@ -113,7 +92,6 @@ export function SegmentedControl({
                 onKeyDown={onKeyDown}
                 className={cn(
                   "relative inline-flex h-8 min-w-0 shrink-0 items-center justify-center gap-1.5 rounded-full px-3 text-[0.8125rem] font-semibold tabular-nums transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand/40 pointer-coarse:h-11 pointer-coarse:min-w-11",
-                  // Koyu temada hap zemine yakın: seçili durumu yazı farkı da taşısın (≥ 3:1).
                   on
                     ? "text-foreground"
                     : "text-foreground/70 hover:text-foreground dark:text-foreground/50 dark:hover:text-foreground",

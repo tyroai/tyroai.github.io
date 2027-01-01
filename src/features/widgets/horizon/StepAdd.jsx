@@ -5,11 +5,6 @@ import { useLocale } from "@/hooks/useLocale"
 
 const MAX_STEP = 255
 
-/**
- * Hedefe adım ekleme — Apple Hatırlatıcılar'ın listesindeki gibi satırın kendisi: Enter ekler,
- * alan boşalır ve odakta kalır (art arda yazılır). Boşken bir şey yapmaz. Daire adımların
- * işaret dairesiyle hizalı.
- */
 export function StepAdd({ onAdd, disabled }) {
   const { t } = useLocale()
   const [text, setText] = useState("")

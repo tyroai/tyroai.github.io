@@ -10,19 +10,9 @@ import { ExpenseCell } from "./ExpenseCell"
 import { DETAIL_LABEL } from "./expense/table/detailUi"
 import { columnLabel } from "./formUi"
 
-// Alanı ızgaraya sütun yapan küçük düğme: dört alanda dört yazı gürültü olurdu, adı ipucunda.
-// Sekme sırasında değil: ayrıntıyı klavyeyle doldurmak alan başına bir durak (aynı iş "Sütunlar"
-// menüsünde klavyeyle de yapılır).
 const PIN =
   "relative -my-1 grid size-[max(1.5rem,24px)] shrink-0 place-items-center rounded-md text-muted-foreground transition hover:bg-brand/[0.08] hover:text-brand-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 pointer-coarse:after:absolute pointer-coarse:after:-inset-2.5"
 
-/**
- * Kalemin "Ayrıntı"sı: ızgarada sütunu olmayan isteğe bağlı alanlar (varsayılan: fiş no, firma adı,
- * lokasyon, kişi sayısı). Fiş görselleri burada değil: masrafın başlığına eklenir. Varsayılanlar
- * görünür — lokasyon kategoriden seçili, kişi sayısı "1" yazılı (silinirse yer tutucuda) — ama değere yalnız kişi seçince ya da yazınca girer: asistana giden cümle değişmez.
- * Her alanın etiketinde sütun düğmesi ("… tabloya sütun olarak taşı"): alan bütün kalemler için
- * sütun olur.
- */
 export function ExpenseRowDetails({
   id,
   n,
@@ -36,10 +26,7 @@ export function ExpenseRowDetails({
   style,
 }) {
   const { t, locale } = useLocale()
-  // Açılış bitince taşma serbest: alandaki liste (lokasyon) panelin kenarında kesilmesin.
-  // transitionEnd'e güvenilmez — açılışta sık sık hiç uygulanmıyor, panel overflow:hidden kalıyor.
   const [settled, setSettled] = useState(false)
-  // v2: kalemin maliyet merkezi ve departmanı (sütun olmaz, yalnız burada).
   const units = useUnitFields()
   return (
     <motion.div

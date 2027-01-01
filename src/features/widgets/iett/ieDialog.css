@@ -1,4 +1,3 @@
-/* Durak ekleme penceresi (`IettStopDialog`): solda form, sağda (telefonda üstte) harita. */
 .ie-dlg {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 16.25rem;
@@ -150,8 +149,6 @@
   font-weight: 600;
   outline: none;
 }
-/* Dokunmatikte 16 px: daha küçük yazıda iOS alana odaklanınca sayfayı yakınlaştırıp kaydırıyor
-   (genel kural `base.css`; bu dosya sonra indiği için burada da yazılı). */
 @media (pointer: coarse) {
   .ie-label input {
     height: 2.75rem;
@@ -172,13 +169,11 @@
   min-height: 12rem;
   background: color-mix(in oklab, var(--foreground) 5%, transparent);
 }
-/* Harita kendi stilinde `position: relative` taşır ve sonradan iner: kural ondan belirgin olmalı. */
 .ie-dlg-map > .ie-dlg-mapbox {
   position: absolute;
   inset: 0;
   border-radius: 0;
 }
-/* Telefon: alt çekmecede harita üstte, form altında; eylemler çekmecenin altında. */
 .ie-dlg--sheet {
   display: flex;
   flex-direction: column;

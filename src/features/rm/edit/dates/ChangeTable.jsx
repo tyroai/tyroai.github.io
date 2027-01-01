@@ -47,7 +47,6 @@ function Cap({ x }) {
   )
 }
 
-/** Önce/sonra: kişi kişi günlük saat, çalışma aralığı, toplam saat ve kapasite (v6.1). */
 export function ChangeTable({ s0, s1 }) {
   const { rt, locale } = useRmText()
   const { data, people: dir } = useRm()

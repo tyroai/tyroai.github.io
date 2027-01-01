@@ -14,20 +14,10 @@ import { DayRow } from "./DayRow"
 import { gridKey, gridKeyOf } from "./dayMath"
 import "./specialDays.css"
 
-// Kütük doğum günü ve yıl dönümünü önümüzdeki bu kadar gün için taşıyor.
 const WINDOW_DAYS = Math.min(BIRTHDAY_DAYS, ANNIVERSARY_DAYS)
 const OPTS_DAY_MONTH = { day: "numeric", month: "long" }
 const OPTS_WEEKDAY = { weekday: "long" }
 
-/**
- * ÖZEL GÜNLER TAKVİMİ (bildirim panelinin ikinci görünümü): üstte ayın takvimi
- * (`CalendarMonthGrid`), altında SEÇİLİ GÜNÜN özeti (varsayılan bugün; `DayAgenda`) ve yılın
- * resmî tatilleri (yaklaşanlar önce, geçmiş katlı). `initialDay`: listeden bir tatile basılarak
- * gelindiyse o gün seçili açılır. Hepsi tek kaydırma alanı; listeden bir güne basınca alan başa
- * döner (`toTop`): takvim ve günün özeti görünür. Veri `useSpecialDaysData`dan (çanın rozetiyle
- * aynı). Graph'a gitmez: tatiller statik tablodan (`data/specialDays.js`).
- * Kurallar: `docs/features/ozel-gunler.md`.
- */
 export function SpecialDaysPanel({
   today,
   todayIso,
@@ -41,7 +31,7 @@ export function SpecialDaysPanel({
 }) {
   const { locale, t } = useLocale()
   const [visibleMonth, setVisibleMonth] = useState(initialDay ?? today)
-  const [selectedDay, setSelectedDay] = useState(initialDay) // null = bugün
+  const [selectedDay, setSelectedDay] = useState(initialDay)
   const [showPast, setShowPast] = useState(false)
 
   const year = visibleMonth.getFullYear()
@@ -49,9 +39,6 @@ export function SpecialDaysPanel({
   const past = useMemo(() => days.filter((s) => s.to < todayIso), [days, todayIso])
   const upcoming = useMemo(() => days.filter((s) => s.to >= todayIso), [days, todayIso])
 
-  /* Izgaradaki işaretler: tatiller + kutlama olan günler. Izgara ay sınırını aştığı için komşu
-     yıllar da taranır. Anahtar ızgaranınki (`gridKey`, ay 0 tabanlı) — ISO verilirse hiçbir
-     nokta çizilmez. */
   const marked = useMemo(() => {
     const set = new Set()
     for (const y of [year - 1, year, year + 1]) {
@@ -63,8 +50,6 @@ export function SpecialDaysPanel({
       set.add(gridKeyOf(d))
     }
     return set
-    // `today` her çizimde yeni nesne; gün değişimi `todayIso`dan okunur.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [year, people, todayIso])
 
   const fmtDayMonth = getDateTimeFormat(locale, OPTS_DAY_MONTH)
@@ -75,7 +60,6 @@ export function SpecialDaysPanel({
     setVisibleMonth(d)
     setSelectedDay(isoOf(d) === todayIso ? null : startOfDay(d))
   }
-  // Seçili günü bir gün geri/ileri al (ızgara da o güne gider).
   const stepDay = (delta) => {
     const d = new Date(selectedDay ?? today)
     d.setDate(d.getDate() + delta)
@@ -90,7 +74,6 @@ export function SpecialDaysPanel({
     toTop?.(true)
   }
 
-  // Geçmiş bir yıla gezinildiğinde liste boş kalmasın.
   const pastOpen = showPast || upcoming.length === 0
   const rowProps = { todayIso, fmtDayMonth, fmtWeekday, t, onPick: pickFromList }
 
@@ -116,11 +99,9 @@ export function SpecialDaysPanel({
             visibleMonth={visibleMonth}
             onPrev={() => step(-1)}
             onNext={() => step(1)}
-            // Seçici kipi: günler ok tuşlarıyla gezilir (tek sekme durağı), ay dışı günler okunur.
             picker
             selectedDay={selectedDay ?? today}
             onSelectDay={(d) => {
-              // Seçili güne yeniden basmak bugüne döndürür.
               if (selectedDay && isoOf(selectedDay) === isoOf(d)) toToday()
               else pick(d)
             }}
@@ -159,8 +140,8 @@ export function SpecialDaysPanel({
             <p className="bn-note">{t("special.noneUpcoming")}</p>
           )}
 
-          {/* Geçmiş günler katlı: önce yaklaşanlar; düğme `aria-expanded` taşır. Yaklaşan
-              kalmadıysa düğme yok, liste açık (kapatılınca bölüm boş kalırdı). */}
+          {
+}
           {past.length > 0 && upcoming.length > 0 && (
             <button
               type="button"
@@ -176,7 +157,7 @@ export function SpecialDaysPanel({
           )}
           {pastOpen && past.map((s) => <DayRow key={s.id + s.from} entry={s} dim {...rowProps} />)}
 
-          {/* Eksik veri söylenir: dinî bayramlar elle girilir (data/specialDays.js). */}
+          { }
           {!hasReligiousData(year) && <p className="bn-note">{t("special.religiousMissing")}</p>}
         </BellSection>
       </div>

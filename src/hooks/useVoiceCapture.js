@@ -6,19 +6,9 @@ import {
   speechRecognitionCtor,
 } from "@/components/layout/live-translate/liveSpeech"
 
-// Yeniden başlatmanın beklemesi: ilk kesintide hemen, art arda sessizlikte artarak.
 const RETRY_MS = [200, 800, 1600, 3000]
-// Bu kadar art arda boş oturumdan sonra (kimse konuşmuyor) kayıt kendiliğinden durur.
 const MAX_SILENT = 6
 
-/**
- * Uzun sesli not kaydı (dikteden farkı: tarayıcı tanımayı sessizlikte ya da ~1 dakikada bitirir;
- * kişi Durdur'a basana kadar HER SEFERİNDE yeni tanıyıcıyla sürer — canlı çevirinin yolu,
- * `live-translate/useLiveCaptions`). Kesinleşen her parça `onFinal`e gider (yazıyı çağıran tutar),
- * süren söz `interim`. `pulse` her sonuçta artar: dalga göstergesi konuşmayı izler, mikrofona
- * ikinci kez bağlanılmaz (telefonda iki dinleyici tanımayı keser). İzin ve mikrofon yokluğu
- * kalıcı hatadır (`error`), sessizlik değil.
- */
 export function useVoiceCapture({ lang, onFinal }) {
   const [listening, setListening] = useState(false)
   const [interim, setInterim] = useState("")
@@ -70,7 +60,6 @@ export function useVoiceCapture({ lang, onFinal }) {
         setListening(false)
         return
       }
-      // Arka plandaki sekmede yeniden başlatma reddedilir: sekmeye dönünce sürer.
       if (document.visibilityState === "hidden") return
       const wait = RETRY_MS[Math.min(silent.current, RETRY_MS.length - 1)]
       retry.current = setTimeout(() => beginRef.current(), wait)
@@ -109,15 +98,12 @@ export function useVoiceCapture({ lang, onFinal }) {
     clearTimeout(retry.current)
     const r = rec.current
     try {
-      // Nazik durdurma: son söz kesinleşip `onFinal`e düşer.
       r?.stop()
     } catch {
-      // Zaten bitmiş.
     }
     if (!r) setListening(false)
   }, [])
 
-  // Kapanınca (pencere gitti) dinleme biter, olay işleyicileri boşa düşmez.
   useEffect(
     () => () => {
       want.current = false
@@ -128,7 +114,6 @@ export function useVoiceCapture({ lang, onFinal }) {
       try {
         r.abort()
       } catch {
-        // yok say
       }
     },
     [],

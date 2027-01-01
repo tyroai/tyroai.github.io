@@ -32,10 +32,6 @@ function Pct({ x, strong }) {
   )
 }
 
-/**
- * Kaynaklar tablosu: her ekip bir bant (aç/kapa, ekip işareti, kişi sayısı ve türü, ekibin bu ay
- * ve gelecek ay doluluğu); altında girintili üyeler. Satıra basınca kişi paneli.
- */
 export function ResourceTable({ teams, rows, months, collapse, corner, onPerson }) {
   const { rt, locale } = useRmText()
   const { people } = useRm()
@@ -63,7 +59,7 @@ export function ResourceTable({ teams, rows, months, collapse, corner, onPerson 
           <th scope="col" className={cn("w-24 pb-2 pe-3 text-end font-medium", PROJ)}>
             {rt("rm.res.col.projects")}
           </th>
-          {/* Bandın sağ köşesi: görünür son sütun genişliğe göre değiştiği için ayrı, dar sütun. */}
+          { }
           <th aria-hidden="true" className="w-3 p-0" />
         </tr>
       </thead>

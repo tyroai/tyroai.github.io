@@ -5,16 +5,10 @@ import { getDateTimeFormat } from "@/lib/intl-cache"
 import { cn } from "@/lib/utils"
 
 const DAY = 86400000
-// Gün çipleri UTC'de biçimlenir: gün numarası ana şehrin takvim günü.
 const OPTS_WEEKDAY = { weekday: "short", timeZone: "UTC", calendar: "gregory" }
 const ARROW =
   "grid size-8 shrink-0 place-items-center rounded-lg text-muted-foreground transition hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
 
-/**
- * Ana şehrin günü: yedi günlük çip şeridi (ilki dün), oklar bir hafta kayar,
- * "Bugün" geri getirir. Günler UTC gün sayısı (`epoch day`) olarak taşınır —
- * saat dilimi oynamasın. Hafta sonu kırmızımsı (World Time Buddy gibi).
- */
 export function DayNav({ base, selected, today, onBase, onSelect, locale, t }) {
   const weekday = getDateTimeFormat(locale, OPTS_WEEKDAY)
   const days = Array.from({ length: 7 }, (_, i) => base + i)

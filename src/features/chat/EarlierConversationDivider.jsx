@@ -1,14 +1,6 @@
 import { useLocale } from "@/hooks/useLocale"
 import { bcp47 } from "@/lib/intl-cache"
 
-/**
- * Geri getirilen dökümün başına düşen ince ayraç.
- *
- * Kalıcılık olmadan ekrandaki her satır bu ziyarette söylenmişti. Artık dünkü
- * bir yanıt en üstte duruyor olabilir — damgasız bırakmak onu az önce gelmiş
- * gibi okutur, ki mesajlaşma uygulamalarının gün başlıkları tam da bunun için
- * var.
- */
 export function EarlierConversationDivider({ at }) {
   const { t, locale } = useLocale()
   const stamp = (() => {

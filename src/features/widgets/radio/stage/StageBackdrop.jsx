@@ -1,9 +1,5 @@
 import { AnimatePresence, motion } from "motion/react"
 
-/**
- * Kartın içindeki zemin: görsel kartı boşluksuz kaplar ve yalnız gerektiği kadar kesilir (görseller
- * özgün oranında); kesim görselin odağına göre (`pos`). Görsel değişince çapraz geçiş.
- */
 export function StageBackdrop({ art }) {
   return (
     <AnimatePresence initial={false}>
@@ -25,7 +21,6 @@ export function StageBackdrop({ art }) {
   )
 }
 
-/** Kartın dışına taşan ışık: aynı görsel, çok bulanık (tasarımın arkasındaki hale). */
 export function StageHalo({ src }) {
   return (
     <span aria-hidden="true" className="stage-halo">

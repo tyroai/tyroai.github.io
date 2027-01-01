@@ -3,18 +3,14 @@ import { createPortal } from "react-dom"
 import { motion } from "motion/react"
 import { boxOf, insetBox, localBox, opaqueFill, unionBox } from "./gooModel"
 
-// Bulanıklık payı (filtre şekillerin bu kadar dışına taşar) ve kartın düz zemin arayacağı derinlik.
 const PAD = 30
 const DEPTH = 5
-// Açılış tasarımın yayı (hafif sekme), kapanış sakin; kapanınca şekiller bu kadar sonra kalkar.
 const OPEN = { type: "spring", bounce: 0.2, duration: 0.4 }
 const CLOSE = { type: "spring", bounce: 0, duration: 0.28 }
 const INSTANT = { duration: 0 }
 const CLOSE_MS = 320
-// Kart düz ve opak değilse (cam, degrade) şekil açılıştan sonra söner: kartın arkasından görünmesin.
 const FADE_AFTER_MS = 520
 
-/** Kartın zemini düz ve opak mı: içerikte zemini olan ilk öğeye bakılır (iskelet de sayılır). */
 function solidCard(root, depth = 0) {
   if (!root || depth > DEPTH) return false
   for (const el of root.children) {
@@ -39,7 +35,6 @@ function measure(trigger, content) {
     area,
     pill: localBox(pill, area),
     panel: localBox(panel, area),
-    // Kapsülün açıkken aldığı renk; seçilmiş renkli kapsülde (degrade) uygulamanın vurgu rengi.
     fill: opaqueFill(tcs.backgroundColor, tcs.backgroundImage) ?? "var(--accent)",
     pillR: parseFloat(tcs.borderTopLeftRadius) || 12,
     panelR: parseFloat(getComputedStyle(content).borderTopLeftRadius) || 28,
@@ -49,25 +44,16 @@ function measure(trigger, content) {
 
 const shape = (b, r) => ({ left: b.x, top: b.y, width: b.w, height: b.h, borderRadius: r })
 
-/**
- * YAPIŞKAN AÇILIŞ (Framer University'nin "Gooey Dropdown"ı): header'daki düğmenin kapsülü sıvı
- * gibi uzayıp pencereye döner; açıkken ikisi ince bir boyunla bağlı kalır, kapanınca pencere
- * kapsüle geri çekilir. SVG filtresi (bulanıklaştır + keskin eşik) YALNIZ arkadaki iki şekle
- * uygulanır: kartın içeriği filtreye girmez, net kalır ve içindeki hareket filtreyi yeniden
- * hesaplatmaz (şekiller açıldıktan sonra durgun). Düğme şekillerin üstüne alınır (simge görünür).
- */
 export function GooBridge({ open, triggerRef, contentRef }) {
   const filterId = `tyro-goo-${useId().replace(/:/g, "")}`
   const [geo, setGeo] = useState(null)
   const [faded, setFaded] = useState(false)
-  // Açılış yayı bitti mi: sonra pencerenin boyu değişirse (içerik değişti) şekil anında izler.
   const [settled, setSettled] = useState(false)
 
   useEffect(() => {
     const trigger = triggerRef.current
     if (!trigger) return undefined
     if (!open) {
-      // Kapanış: şekil kapsüle döner (aşağıda `animate`), sonra katman kalkar.
       const id = setTimeout(() => {
         setGeo(null)
         setFaded(false)
@@ -94,7 +80,6 @@ export function GooBridge({ open, triggerRef, contentRef }) {
         ro.observe(content)
       }
     }
-    // Düğme (simgesi) şekillerin üstünde; header bir yığın bağlamı kurmadığı için kökte yükselir.
     if (getComputedStyle(trigger).position === "static") trigger.style.position = "relative"
     trigger.style.zIndex = "51"
     raf = requestAnimationFrame(read)
@@ -111,7 +96,6 @@ export function GooBridge({ open, triggerRef, contentRef }) {
     }
   }, [open, triggerRef, contentRef])
 
-  // Sayfadan çıkarken düğme eski hâline.
   useEffect(() => {
     const trigger = triggerRef.current
     return () => {
@@ -121,7 +105,6 @@ export function GooBridge({ open, triggerRef, contentRef }) {
 
   if (!geo || typeof document === "undefined") return null
   const { area, pill, panel, fill, pillR, panelR } = geo
-  // Düz zeminli olmayan kartta (cam, degrade) şekil söner ve kapanışta da görünmez.
   const hidden = faded || !geo.solid
   return createPortal(
     <>
@@ -152,7 +135,6 @@ export function GooBridge({ open, triggerRef, contentRef }) {
           height: area.h,
           zIndex: 49,
           pointerEvents: "none",
-          // Hafif gölge: açık temada beyaz sayfada açık gri şekil de okunsun.
           filter: `url(#${filterId}) drop-shadow(0 8px 20px rgb(15 23 42 / 0.12))`,
         }}
       >

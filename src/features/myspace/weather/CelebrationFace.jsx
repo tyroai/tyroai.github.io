@@ -7,16 +7,6 @@ import { getNumberFormat } from "@/lib/intl-cache"
 import { cn } from "@/lib/utils"
 import { CardParty } from "./CardParty"
 
-/**
- * KUTLAMA GÜNÜNÜN ÖN YÜZÜ — doğum günü ya da iş yıl dönümünde hava kartının
- * önü tamamen o güne ait: pasta ya da yıl, kutlama cümlesi, süs. Adlı tebrik başlığı
- * ("İyi ki doğdun, Ömer!") sayfanın selamlamasında (`HomeGreeting`): iki kez yazılmasın. Hava dipte tek satır; kartın
- * tamamı tıklanır ve hava ayrıntısı penceresini açar (kartın tetiği aynı
- * `sky-weather__trigger`: gerilmiş `::after`, odak halkası kartta).
- * Doğum günü paletin renklerinde (koyu örtüyle — açık paletlerde de beyaz yazı
- * okunsun); yıl dönümü lacivert + altın. İkisi aynı gündeyse doğum günü,
- * yıl altın rozette.
- */
 export function CelebrationFace({
   celebration,
   ready,
@@ -39,7 +29,7 @@ export function CelebrationFace({
           : "bg-[radial-gradient(120%_90%_at_50%_0%,#24356e,#0b1230_70%)]",
       )}
     >
-      {/* Açık paletlerde (Insta'nın sarısı) beyaz yazı okunsun diye örtü. */}
+      { }
       {birthday && <div aria-hidden="true" className="absolute inset-0 bg-black/25" />}
       <CardParty celebration={celebration} />
       <span

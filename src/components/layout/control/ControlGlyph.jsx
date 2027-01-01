@@ -1,8 +1,3 @@
-/**
- * Denetim Merkezi'nin simgesi: iki anahtar üst üste (macOS'un simgesi gibi; üstteki açık,
- * alttaki kapalı). Hugeicons'ta birebiri yok: çizgi kalınlığı ve 24'lük ızgara yanındaki çanla
- * aynı (1,8), iki kapsül ve düğmeleri merkeze göre simetrik.
- */
 export function ControlGlyph({ className }) {
   return (
     <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" className={className}>

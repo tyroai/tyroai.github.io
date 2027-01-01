@@ -5,20 +5,17 @@ import { TIMELINE_KINDS, toggleKind } from "../lib/timelineKinds"
 import { OCCASION_ICON } from "./occasionIcons"
 import { kindLabel } from "./teamText"
 
-// Gösterge çubuklarla aynı tarif: izin dolu marka, onaydaki izin kesik amber.
 const SWATCH = {
   absence: "h-2.5 w-4 rounded-sm bg-brand/25 ring-1 ring-inset ring-brand/55",
   pending: "h-2.5 w-4 rounded-sm border border-dashed border-amber-500 bg-amber-400/25",
   working: "h-2.5 w-4 rounded-sm border border-dashed border-brand/50",
   partial: "size-2.5 rounded-full bg-brand",
 }
-// Bana bağlı yokken (ekip arkadaşı) yalnız izin ve onaydaki izin anlatılır.
 const BASIC = ["absence", "pending"]
 
 export const FILTER_CHIP =
   "inline-flex h-control-sm items-center gap-1.5 rounded-full px-2.5 text-footnote font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand/40"
 
-/** Türün işareti: çubuğun örneği, nokta ya da günün simgesi. */
 export function KindMark({ kind }) {
   if (SWATCH[kind]) return <span aria-hidden="true" className={cn("shrink-0", SWATCH[kind])} />
   return (
@@ -31,12 +28,6 @@ export function KindMark({ kind }) {
   )
 }
 
-/**
- * Gösterge ve tür filtresi: her tür bir düğme; seçilince çizelgede yalnız seçilenler kalır, hiçbiri
- * seçili değilse hepsi görünür. Bana bağlı yoksa "İzin" ve "İncelemedeki izin" hep, ötekiler yalnız
- * kaydı varsa çıkar (kendi saatlik kaydım gibi). `kinds`: pencerede kaydı olan türler (`Set`);
- * seçili tür, kaydı olmayan döneme geçilince de görünür kalır.
- */
 export function TimelineLegend({ id, full, kinds, picked, onPick, className }) {
   const { t } = useLocale()
   const always = full ? Object.keys(SWATCH) : BASIC

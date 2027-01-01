@@ -21,7 +21,6 @@ function Skeleton() {
   )
 }
 
-/** Gelen kutusu boş: ortalı soluk simge, başlık, tek satır neden (küçük sevinç: ✓ bir kez belirir). */
 function Empty() {
   const { t } = useLocale()
   return (
@@ -35,11 +34,6 @@ function Empty() {
   )
 }
 
-/**
- * Görevler, bekleme süresine göre üç grupta (bugün · bu hafta · daha önce), Self Servis listesinin
- * düzeni: küçük büyük harfli grup adı ve sayısı, altında beyaz kart. Yüklenirken iskelet; boşta
- * boş durum; filtreye uyan yoksa "temizle".
- */
 export function ApprovalsList({
   status,
   rows,
@@ -56,7 +50,7 @@ export function ApprovalsList({
 }) {
   const { t } = useLocale()
   const phone = usePhone()
-  const now = useMemo(() => new Date(), [rows]) // eslint-disable-line react-hooks/exhaustive-deps
+  const now = useMemo(() => new Date(), [rows])
   const groups = useMemo(() => groupByAge(rows, now, order), [rows, now, order])
   const emails = useMemo(() => [...new Set(rows.map((r) => r.originator.email))], [rows])
   const photos = usePeoplePhotos(emails)

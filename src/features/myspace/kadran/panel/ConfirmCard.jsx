@@ -3,11 +3,6 @@ import { HugeiconsIcon } from "@hugeicons/react"
 import { useLocale } from "@/hooks/useLocale"
 import "./confirmCard.css"
 
-/**
- * Eylem çipinin onay kartı (vizyon prototipinin "Önce sor"u, varsayılan): iş yapan çip (takvime
- * odak, Teams'te tebrik) basınca hemen yapmaz; çiplerin yerinde ne olacağını tek cümleyle anlatır,
- * Vazgeç · Onayla. Açılınca odak Onayla'da; Escape vazgeçer, odak çipe döner (`onCancel`).
- */
 export function ConfirmCard({ chip, onOk, onCancel }) {
   const { t } = useLocale()
   const ok = useRef(null)

@@ -25,7 +25,6 @@ const typeNameOf = (t, locale, plan) =>
     ? (leaveKindLabel(t, locale, plan.kind) ?? t(`selfService.leaveType.${plan.code}`))
     : ""
 
-/** Neyin işlendiği tek satırda: masrafta toplam ve kalem sayısı, izinde tür ve tarih, avansta tutar ve amaç, temsilcide kişi ve tarih. */
 function factLine(t, locale, kind, plan) {
   if (!plan) return null
   if (kind === "delegate")
@@ -46,7 +45,6 @@ function factLine(t, locale, kind, plan) {
   ].join(" · ")
 }
 
-/** Markanın ✓'si: dolgulu daire, çizilerek beliren tik, bir kez genişleyen hâle (TYRO'ya gönderimin imzası). */
 function Tick({ calm }) {
   return (
     <span className="relative grid size-12 shrink-0 place-items-center">
@@ -91,12 +89,6 @@ function Tick({ calm }) {
   )
 }
 
-/**
- * ERP'ye işlendi — akış ekranının EN ALTINDA, ayrı bir pencere değil: iş listesi ✓'lerle yerinde
- * kalır, sonuç kartı altına kayarak gelir. Kartta markanın ✓'si, ERP'nin verdiği numara, neyin
- * işlendiği ve ne olacağı; altında deneme notu ve eklenemeyen fişler (kehribar). Hareket
- * azaltıldıysa durağan. `cardRef`: pencere sonucu görünür kılmak için kaydırır.
- */
 export function ErpResult({ kind, state, cardRef, draft = false }) {
   const { t, locale } = useLocale()
   const calm = useReducedMotion()
@@ -140,7 +132,7 @@ export function ErpResult({ kind, state, cardRef, draft = false }) {
           </AlertDialog.Description>
         </div>
       </div>
-      {/* Deneme yazımı (`DELEGATE.demo`): hiçbir yere istek gitmedi, yazılmış sanılmasın. */}
+      { }
       {state.result?.demo && (
         <p className="inline-flex items-center gap-1.5 rounded-full bg-amber-500/12 px-3 py-1 text-[0.8125rem] font-medium text-amber-800 ring-1 ring-inset ring-amber-500/25 dark:text-amber-200">
           {t("selfService.erp.demo")}
@@ -155,14 +147,6 @@ export function ErpResult({ kind, state, cardRef, draft = false }) {
   )
 }
 
-/**
- * İşlendikten sonra alt şeridin düğmeleri (soldan sağa): Kapat · Kaydı göster · Temsilci ata
- * (izinde, mor — temsilci penceresinin rengi) · kayıt ayrıntısının form düğmeleri (`FormActions`:
- * izinde Yazdır + İmzala & Mail, masrafta Yazdır + Mail gönder; renkli olan en sağda). Biçim
- * pencerenin şeridinden gelir (`look`: `base` · `primary` · `delegate`). `onShow(record)`:
- * "Kaydı göster" — pencere kapanır, kaydın ayrıntısı hemen açılır (az önce yazılan hâliyle).
- * Kapanış formu da kapatır (`useErpSubmit.cancel`).
- */
 export function ErpDoneActions({
   kind,
   state,
@@ -175,13 +159,11 @@ export function ErpDoneActions({
 }) {
   const { t, locale } = useLocale()
   const typeName = typeNameOf(t, locale, state.plan)
-  // Temsilcinin yazdırılacak ya da imzalanacak bir formu yok.
   const record = useMemo(
     () => (kind === "delegate" ? null : erpRecord(kind, state.plan, state.result, { typeName })),
     [kind, state.plan, state.result, typeName],
   )
   const delegate = kind === "leave" && onDelegate
-  // Taslağın yazdırılacak ya da iletilecek formu yok: Yazdır · Mail gönder çıkmaz.
   const forms = Boolean(record) && !draft
   return (
     <>

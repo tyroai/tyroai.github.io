@@ -1,8 +1,3 @@
-/*
- * Tyrofy'ın Denetim Merkezi kutucuğu (`DiscTile`): Disk kartının (`disc.css`) küçük hâli.
- */
-/* Kutucuğun boyunda ve köşesinde, yazı biraz küçük; disk kartınkinden küçük (JS), altta dört
-   satıra yer kalır. */
 .disc-tile {
   aspect-ratio: auto;
   border-radius: inherit;
@@ -20,7 +15,6 @@
 .disc-tile .disc-waves {
   height: 12px;
 }
-/* Çal/duraklat: sağ üst köşede, diskin üstünde koyu yuvarlak (Disk kartının okları gibi). */
 .disc-toggle {
   position: absolute;
   top: 8px;
@@ -67,8 +61,6 @@
   outline-offset: 2px;
 }
 
-/* Ortada (yatay kutucuk) disk soldan taşar (Disk kartının yatay düzeni): yanında yalnız ad ve tür,
-   çal/duraklat sağda ortalı. */
 .disc-tile[data-layout="row"] :is(.disc-waves, .disc-time) {
   display: none;
 }

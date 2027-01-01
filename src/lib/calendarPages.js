@@ -1,16 +1,8 @@
 import { STATUS, graphGet } from "@/lib/graph"
 
-// Yoğun bir takvimde aralıkta yüzlerce etkinlik olur (tekrarlayan serinin her
-// oturumu ayrı). Graph sonucu sayfalar (`@odata.nextLink`); yalnız ilk sayfayı
-// okumak fazlasını SESSİZCE düşürüyordu — bu haftanın toplantıları görünmüyordu.
 export const CALENDAR_PAGE_SIZE = 250
 export const CALENDAR_MAX_PAGES = 8
 
-/**
- * calendarView'u sayfa sayfa okur: `{ status, data: { value } }` — `value`
- * tüm sayfalar. İlk sayfa okunamazsa o hata döner; sonraki bir sayfa düşerse
- * okunanlar döner (uyarıyla) — hiç göstermemekten iyi.
- */
 export async function getCalendarPages(
   instance,
   account,

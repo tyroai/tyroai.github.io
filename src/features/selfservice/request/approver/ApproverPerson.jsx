@@ -8,17 +8,9 @@ import { usePeoplePhotos } from "@/hooks/usePeoplePhotos"
 import { usePresence } from "@/hooks/usePresence"
 import { cn } from "@/lib/utils"
 
-// Kartın içinde ikinci bir kart değil, basılabilir bir kişi: ince kenar, sakin zemin; kart
-// açıkken marka tonu. Geniş formda sonuna kadar uzamaz (boş bir şerit olurdu).
 const TILE =
   "group/approver flex min-h-11 w-full max-w-[22rem] items-center gap-3 rounded-xl border border-black/[0.07] bg-foreground/[0.02] py-2 ps-2 pe-2.5 text-start transition-[background-color,border-color] hover:border-black/[0.13] hover:bg-foreground/[0.04] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 aria-expanded:border-brand/40 aria-expanded:bg-brand/[0.06] dark:border-white/[0.09] dark:hover:border-white/[0.16]"
 
-/**
- * Yöneticinin kişi düğmesi: foto (yoksa baş harfler) · ad · unvan · ok. Basınca kişi kartı
- * (`PersonPopover`: sohbet, e-posta, arama, toplantı). Foto ve canlı durum kişi kartıyla aynı
- * bellek önbelleğinden, yalnız sessizce; izin yoksa baş harfler ve noktasız avatar.
- * `labelledBy`: dışarıdaki etiket ("Yöneticin") — erişilebilir ad "Yöneticin Ayşe Yılmaz" olur.
- */
 export function ApproverPerson({ manager, labelledBy, describedBy, className }) {
   const { t } = useLocale()
   const id = useId()

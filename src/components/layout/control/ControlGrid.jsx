@@ -30,7 +30,6 @@ const OWN = {
   weather: WeatherTile,
 }
 
-// Ayrıntısı olmayan aç-kapa kutucukları `onOpen` almaz: kabın DOM öğesine sızmasın.
 const NO_DETAIL = new Set(["toggle:present", "tool:voice", "toggle:notch"])
 
 function Tile({ id, onOpen, ...rest }) {
@@ -39,7 +38,6 @@ function Tile({ id, onOpen, ...rest }) {
   return NO_DETAIL.has(id) ? <Own {...rest} /> : <Own onOpen={onOpen} {...rest} />
 }
 
-/** Ok tuşu: kutucuktan ekrandaki komşusuna; kısayol şeridinin içinde sağ/sol düğmeden düğmeye. */
 function moveFocus(e, grid) {
   const dir = navDir(e.key)
   const tile = dir && e.target.closest?.("[data-tile]")
@@ -67,15 +65,6 @@ function moveFocus(e, grid) {
   grid.querySelector(`[data-tile="${CSS.escape(to)}"] button`)?.focus()
 }
 
-/**
- * Kutucuk ızgarası (dört sütun, boşluk kalmasın diye yoğun dizilim). Her kutucuğun boyu kişinin
- * seçtiği ya da varsayılan (`sizeOf`); sağ tık / uzun basış menüsü boy, kalıcı yer ve kaldırmayı
- * verir (`TileMenu`; `all` tam liste — telefonda çizilmeyen çentik kaydan düşmesin). Ok tuşları
- * ekrandaki komşuya gider (`gridNav`).
- *
- * `editing`: kutucuklar önizleme ve bir liste; "−" `onRemove`a gider, sürükle ya da ok tuşlarıyla
- * taşınır (`onMove`, yeni yer `announce` ile söylenir). `focusTile`: kurulunca odaklanacak kutucuk.
- */
 export function ControlGrid({
   tiles,
   all = tiles,
@@ -93,8 +82,6 @@ export function ControlGrid({
   const sizes = useControlSizes()
   const hint = useId()
   const bind = useTileReorder({ tiles, gridRef: ref, onMove, announce })
-  // Ayrıntıdan dönünce odak onu açan kutucuğa: ızgara geçiş bitince kurulur, o an odaklanır
-  // (yalnız kuruluştaki değer; liste değişince odak yerinde kalır).
   const [initial] = useState(focusTile)
   useEffect(() => {
     if (initial)

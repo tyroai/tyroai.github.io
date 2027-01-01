@@ -24,12 +24,6 @@ import "./todoMobile.css"
 
 const ICON = "size-4"
 
-/**
- * TELEFONUN TEK ARAÇ SATIRI: görünüm seçici (Bugün · Önemli · … · listeler, çekmecede ray),
- * ara (dokununca satırı kaplayan ortak `SearchField`), ortak `RefreshButton` ve ⋯ (sıralama); seçim satırın
- * yuvarlağından. Hepsi 44 px zeminsiz simge düğmesi (araç çubuğu standardı);
- * etiketli haplar ve çip şeridi telefonda yok. Ekleme sağ alttaki düğmede (`TodoAddFab`).
- */
 export function TodoMobileBar({
   board,
   view,
@@ -53,7 +47,6 @@ export function TodoMobileBar({
   const list = view?.startsWith("list:") ? board.lists.find((l) => `list:${l.id}` === view) : null
   const icon = list ? listIcon(list) : VIEW_META.find((v) => v.id === view)?.icon
 
-  // Arama açılınca alan odaklanır (klavye hemen gelir).
   useEffect(() => {
     if (searching) input.current?.focus()
   }, [searching])

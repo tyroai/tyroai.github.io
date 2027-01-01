@@ -12,10 +12,8 @@ import { useControlLook, useControlTiles } from "./controlStore"
 import { MeetingJoin } from "./MeetingJoin"
 import { OofPrompt } from "./OofPrompt"
 
-// Görünüm değişimi: çıkış kısa, giriş yumuşak (ease-out); hareket azaltılmışsa yalnız solma.
 const EASE = [0.23, 1, 0.32, 1]
 
-/** "Denetimleri düzenle"; düzenlemeden "Bitti" ile dönülünce odak yeniden burada. */
 function EditPill({ label, focusOnMount, onClick }) {
   const ref = useRef(null)
   const [focus] = useState(focusOnMount)
@@ -30,12 +28,6 @@ function EditPill({ label, focusOnMount, onClick }) {
   )
 }
 
-/**
- * Denetim Merkezi'nin içi: (gerekince "Toplantıya katıl") + kutucuk ızgarası · bir kutucuğun
- * ayrıntısı · düzenleme. Pencere ya da çekmece kapanınca içi söküldüğünden her açılış ızgarayla
- * başlar. Ayrıntıdan dönünce odak onu açan kutucuğa döner. Telefonda çentik kutucuğu çizilmez
- * (çentik orada header'ın altında şerit; düzenlemede görünür, çıkarılabilir).
- */
 export function ControlPanel({ mobile }) {
   const { t } = useLocale()
   const reduce = useReducedMotion()

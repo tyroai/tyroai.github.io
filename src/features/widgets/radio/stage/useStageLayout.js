@@ -1,11 +1,6 @@
 import { useLayoutEffect, useState } from "react"
 import { layoutFor } from "./stageModel"
 
-/**
- * Sahnenin düzeni kartın en/boy oranından (`layoutFor`): dikey ya da kareye yakın kartta
- * (header penceresi, mini kart, telefon) `pairs`, belirgin yatay kartta (panonun büyük kartı,
- * sol sütun) `row`. Boyamadan önce ölçülür: büyük kart bir kare dikey düzenle görünmesin.
- */
 export function useStageLayout(ref) {
   const [layout, setLayout] = useState("pairs")
   useLayoutEffect(() => {

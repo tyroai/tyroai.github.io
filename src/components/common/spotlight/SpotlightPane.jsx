@@ -7,11 +7,6 @@ import { useLocale } from "@/hooks/useLocale"
 import { STATUS } from "@/lib/graph"
 import { peopleByOffice } from "@/lib/offices"
 
-/**
- * Seçilen kişinin ya da ofisin kartı, listenin yerinde (Enter ya da telefonda dokunuş): baştaki
- * "Aramaya dön" ve Esc listeye döndürür, kartın eylemleri pencereyi kapatır. cmdk kökünün DIŞINDA
- * çizilir — kök Enter'ı yakalayıp kartın düğmelerini çalışmaz yapardı.
- */
 export function SpotlightPane({ item, now, homeTz, query, onBack, onDone, onPeople }) {
   const { t } = useLocale()
   const dir = useCompanyDirectory(false)

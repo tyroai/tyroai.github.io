@@ -12,7 +12,6 @@ import {
   wallClock,
 } from "@/lib/worldClock"
 
-// Dünya saati penceresiyle aynı biçim: 24 saat, Arapçada da Latin rakam.
 const TIME = (timeZone) => ({
   hour: "2-digit",
   minute: "2-digit",
@@ -28,8 +27,6 @@ const DATE = (timeZone) => ({
   calendar: "gregory",
   numberingSystem: "latn",
 })
-// Dar kartın kısa tarihi ("27 Eki"): uzunu UTC farkını kesiyordu; gün adı da düşer (Arapçada
-// kısa gün adı yok, "الثلاثاء" yine sığmıyordu).
 const DATE_SHORT = (timeZone) => ({
   day: "numeric",
   month: "short",
@@ -38,11 +35,6 @@ const DATE_SHORT = (timeZone) => ({
   numberingSystem: "latn",
 })
 
-/**
- * Yer azken gösterilecek şehirler: liste sığıyorsa olduğu gibi; sığmıyorsa saat dilimlerine
- * yayılan `n` şehir — ana şehirle aynı farktakiler ve aynı farkın tekrarı atlanır, sonra batıdan
- * doğuya eşit aralıkla (14 ofis şehrinde üç satır hep Amerika olmasın).
- */
 export function pickSpread(list, n) {
   if (list.length <= n) return list
   const distinct = list.filter(
@@ -53,24 +45,13 @@ export function pickSpread(list, n) {
   return Array.from({ length: n }, (_, i) => pool[Math.round((i * (pool.length - 1)) / (n - 1))])
 }
 
-/**
- * Widget'ın şehirleri: kişi iğnelediyse onlar (listenin sırasıyla, en çok `n`), yoksa yer azken
- * saat dilimlerine yayılan seçim (`pickSpread`) (testli).
- */
 export function pickShown(list, shown, n) {
   if (!shown?.length) return pickSpread(list, n)
   return list.filter((c) => shown.includes(c.id)).slice(0, n)
 }
 
-/** UTC farkı: "UTC+3", "UTC−5", "UTC+5:30", "UTC". */
 export const utcLabel = (minutes) => (minutes ? `UTC${offsetLabel(minutes)}` : "UTC")
 
-/**
- * Dünya saati widget'ının şehirleri: ana şehir başta, ötekiler batıdan doğuya (`orderCities`).
- * Her biri: ad, saat ve tarih (şehrin kendi diliminde), kadran için saat ve dakika, gün dilimi
- * (mesai · sabah erken/akşam · hafta sonu ya da tatil · gece), gece mi, ana şehre göre fark ve gün farkı (−1 · 0 · +1).
- * `now` dakikada bir değişir; liste yalnız o zaman yeniden hesaplanır.
- */
 export function useCityTimes({ home, cities, now }) {
   const { locale } = useLocale()
   return useMemo(() => {

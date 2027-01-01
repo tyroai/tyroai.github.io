@@ -3,11 +3,6 @@ import { useSelfServiceV2 } from "@/features/selfservice/v2/useSelfServiceV2"
 import { SlotSelect } from "../../SlotSelect"
 import { useRecentCategories } from "./useRecentCategories"
 
-/**
- * Masraf kategorisinin seçicisi: `SlotSelect` + en üstte kişinin "Son kullandıkların"ı (ERP
- * geçmişi varsa). Kalemin yazdığı kategoriler listeye katılmaz: seçerken sıra kaymasın, el
- * alıştığı yeri bulsun. Self Servis v2'de liste ERP'den, yansıtma şirketinin kategorileri.
- */
 export function CategorySelect(props) {
   const recent = useRecentCategories()
   const v2 = useSelfServiceV2()

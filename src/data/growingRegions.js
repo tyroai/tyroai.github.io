@@ -1,10 +1,3 @@
-/**
- * Bölge havasının üretim bölgeleri: ülke (`cc`, adı `Intl.DisplayNames`'ten), bölgeyi temsil
- * eden tek nokta [enlem, boylam] (NASA POWER ızgarası ~50 km: bölgenin ortası, tarlanın kendisi
- * değil), MET günleri için saat dilimi ve başlıca ürünler (`widgets.region.crop.*`). Adlar
- * `widgets.region.name.<id>` (dört sözlük). Normaller `data/regionNormals.js`: bölge
- * eklenince `node scripts/region-normals.mjs` (birim testi eksik normali yakalar).
- */
 export const REGIONS = [
   { id: "konya", cc: "TR", at: [37.87, 32.48], tz: "Europe/Istanbul", crops: ["wheat", "barley"] },
   {

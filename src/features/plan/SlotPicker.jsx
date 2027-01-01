@@ -8,10 +8,6 @@ import "./slotPicker.css"
 
 const DURATIONS = [30, 60, 90, 120]
 
-/**
- * Saat seçici: gün, süre ve o günün boş başlangıç saatleri. Seçilen saat `onPick(start, end)` ile
- * döner; takvime yazmak çağıranın işi. `days`: seçilebilir günler (geçmiş günler çizilmez).
- */
 export function SlotPicker({
   children,
   events,
@@ -20,7 +16,6 @@ export function SlotPicker({
   day,
   minutes = 60,
   onPick,
-  // Dışarıdan açma (menü öğesi): çocuk tetik değil, kartın yaslandığı çapa olur.
   open: openProp,
   onOpenChange,
 }) {

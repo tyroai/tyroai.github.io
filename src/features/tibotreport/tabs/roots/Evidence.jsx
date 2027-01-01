@@ -3,7 +3,6 @@ import { useReport } from "../../ReportContext"
 import { SignalList } from "../../SignalList"
 import { GAP_KEYS } from "../../lib/signals"
 
-/** Dört liste, dört adımın kanıtı: tekrar, sorun, otomatikleşebilecek iş, boş alan. */
 export function Evidence({ roots, gaps }) {
   const { t, doc, words, open } = useReport()
   const name = (kind, id) => words.nameOf(doc, { kind, id })

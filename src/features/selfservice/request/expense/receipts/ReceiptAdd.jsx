@@ -7,10 +7,8 @@ import { cn } from "@/lib/utils"
 import { INK } from "../head/headUi"
 
 const RING = "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
-// Kesik çizgi "buraya fiş" der: boş şerit ve şeridin sonundaki "Fiş ekle".
 const DASHED = `border-[1.5px] border-dashed border-foreground/[0.16] text-foreground/80 transition hover:border-brand/45 hover:bg-brand/[0.04] hover:text-brand-ink dark:border-white/[0.18] ${RING}`
 
-/** Marka tonlu yuvarlak "+" (boş şeritte ve "Fiş ekle"de aynı). */
 function PlusDot() {
   return (
     <span className="grid size-6 shrink-0 place-items-center rounded-full bg-brand/[0.1] text-brand-ink transition">
@@ -24,11 +22,6 @@ function PlusDot() {
   )
 }
 
-/**
- * Fareli ekranda, fiş yokken şeridin tamamı: tek satır, ince, kesik çizgili düğme — "Fiş ekle ·
- * sürükle ya da ⌘V". Basınca dosya seçici (`onPick`). `add`: kimlik ve `data-receipt-add` (özetin
- * "Fiş ekle"si buna basar; kaldırınca odağın son durağı). `children`: sağ uçta (ⓘ).
- */
 export function EmptyBar({ add, keys, onPick, children }) {
   const { t } = useLocale()
   return (
@@ -50,7 +43,6 @@ export function EmptyBar({ add, keys, onPick, children }) {
   )
 }
 
-/** Şeridin sonundaki "Fiş ekle" (fareli ekran): küçük resimlerle aynı boyda, kesik çizgili. */
 export function AddButton({ add, onPick }) {
   const { t } = useLocale()
   return (
@@ -77,11 +69,6 @@ const PICK = cn(
   RING,
 )
 
-/**
- * Dokunmatikte "Fotoğraf çek" (arka kamera; öne çıkan, marka tonu) ve "Fiş ekle" (galeri ya da
- * dosya). `big`: fiş yokken iki büyük düğme yarı yarıya; değilse şeridin ucunda — dar şeritte
- * (telefon) ikon kareleri (adları ekran okuyucuda), genişte yazılı haplar.
- */
 export function TakeButtons({ add, big, onCamera, onPick, className }) {
   const { t } = useLocale()
   const size = big
@@ -107,10 +94,6 @@ export function TakeButtons({ add, big, onCamera, onPick, className }) {
   )
 }
 
-/**
- * Şeride dosya sürüklenirken: kesik marka çerçevesi ve ortada "Bırak; fişler masrafa eklenir"
- * (dolunca sınır). Olayları alttakine bırakır.
- */
 export function DropOverlay({ full, text }) {
   return (
     <div

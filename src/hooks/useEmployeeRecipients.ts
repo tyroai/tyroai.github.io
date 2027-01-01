@@ -9,17 +9,12 @@ type DirPerson = { name: string; address: string; upn?: string }
 type Hit = { person: DirPerson }
 
 export type EmployeeLookup = {
-  /** Rehberde arama; rehber hazır değilse `null` (alan People API'ye düşer, `accept` ile). */
   search: (text: string) => Recipient[] | null
   accept: (p: Recipient) => boolean
 }
 
 const LIMIT = 8
 
-/**
- * İmzalı form postası (izin, masraf) için alıcı kaynağı: yazıştığın kişilerden yalnız çalışanlar
- * (`suggestions`) ve rehberde arama (`lookup`, `RecipientField › employees`).
- */
 export function useEmployeeRecipients(enabled = true): {
   suggestions: Recipient[]
   lookup: EmployeeLookup

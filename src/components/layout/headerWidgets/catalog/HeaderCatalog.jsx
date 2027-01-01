@@ -36,12 +36,6 @@ import "./headerCatalog.css"
 
 const UNDO_MS = 8000
 
-/**
- * Header kataloğu — her widget'ın header'da nasıl görüneceği, gerçek verinle: kartta header'ın
- * küçük kopyası ve widget'ın kapsülü; seçilince yanda (telefonda altta) ayrıntı: görünüm, gösterilen
- * bilgi, piyasada kurlar, dünya saatinde şehir. Header'dakiler önce. Header'daki widget'ın
- * değişikliği hemen header'a geçer; olmayanınki eklenince (`addHeaderWidget(id, seçimler)`).
- */
 export default function HeaderCatalog({ open, onOpenChange, available }) {
   const { t } = useLocale()
   const { items, looks, faces } = useHeaderWidgets()
@@ -62,7 +56,6 @@ export default function HeaderCatalog({ open, onOpenChange, available }) {
 
   function pick(id) {
     setSel(id)
-    // Telefonda ayrıntı listenin altında: seçince oraya.
     requestAnimationFrame(() => {
       if (window.matchMedia("(max-width: 47.99rem)").matches)
         detail.current?.scrollIntoView({ behavior: "smooth", block: "start" })
@@ -136,7 +129,7 @@ export default function HeaderCatalog({ open, onOpenChange, available }) {
                       {t(headerDescKey(id))}
                     </span>
                   </button>
-                  {/* ⓘ kutucuğun köşesinde, düğmenin DIŞINDA (düğme içinde düğme geçersiz). */}
+                  { }
                   <InfoTip
                     text={t(`widgets.info.${RENDER_AS[id] ?? id}`)}
                     label={t("widgets.info.aria", { name: name(id) })}

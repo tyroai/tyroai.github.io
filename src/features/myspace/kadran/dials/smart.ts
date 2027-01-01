@@ -1,8 +1,3 @@
-/**
- * Akıllı kadran (Jarvis): yüzün kendi kutusu yok, kartın zemininde çizilir. Tür başına bir halka
- * (TYRO · toplantı · odak · teslim), ortada AI çekirdeği (saat + yavaş dalga), köşelerde dört büyük
- * gösterge. Süpürge bir kez çizilir, şimdiye CSS geçişiyle döner; mesai halkası bu yüzde yok.
- */
 import { angS, arcS, laneGeom, pt, type Point } from "../lib/geometry"
 import {
   hhmm,
@@ -17,14 +12,12 @@ import { bead, defs, hit, nightBadge, nowGhost, taskDot } from "./parts"
 import type { DialCtx, DialFace } from "./types"
 import "./smart.css"
 
-/** Tür başına halka yarıçapı (dıştan içe). */
 const JR = { tyro: 117, meet: 105, focus: 92, task: 80 } as const
 type Ring = keyof typeof JR
 
 const ringOf = (x: DayItem | TyroItem): Ring =>
   "at" in x ? "tyro" : x.kind === "trip" ? "meet" : x.kind
 
-/** Köşe göstergeleri: [yatay yön, üstte mi, sözlük anahtarı]; anahtarlar düz yazı (kullanılan-anahtar denetimi görsün). */
 const CORNERS = [
   [-1, true, "kadran.smart.agenda"],
   [1, true, "kadran.smart.focus"],
@@ -39,7 +32,6 @@ interface Refs {
   stat: SVGTextElement
   labels: SVGTextElement[]
   values: SVGTextElement[]
-  /** Süpürgenin açısı (sarmalanmış): 12'yi geçerken geri dönmesin. */
   ang: number | null
 }
 const refs = new WeakMap<SVGSVGElement, Refs>()
@@ -47,10 +39,6 @@ const refs = new WeakMap<SVGSVGElement, Refs>()
 type LaneInfo = { lane: number; lanes: number }
 const laneCache = new WeakMap<DayModel, Map<string, LaneInfo>>()
 
-/**
- * Bu yüz şeritleri tür başına ayırır (toplantılar bir halkada, odaklar öbüründe): modelin tek
- * halkalı şeridine dokunmadan kopyalarda hesaplanır, model başına bir kez.
- */
 function lanesOf(model: DayModel): Map<string, LaneInfo> {
   const cached = laneCache.get(model)
   if (cached) return cached
@@ -73,18 +61,15 @@ const two = (n: number) => String(n).padStart(2, "0")
 
 function buildDefs(svg: SVGSVGElement) {
   const d = el("defs", {}, svg)
-  // Açık temada çekirdek beyaz cam: üstten aydınlık, kenara doğru hafif mavi.
   const cg = el("radialGradient", { id: "kd-jv-core", cx: "50%", cy: "35%", r: "70%" }, d)
   el("stop", { offset: 0, "stop-color": "rgb(255,255,255)" }, cg)
   el("stop", { offset: 1, "stop-color": "rgb(234,241,250)" }, cg)
-  // Işık nabzı: saatin arkasında yumuşak parıltı.
   const ng = el("radialGradient", { id: "kd-jv-nuc", cx: "50%", cy: "50%", r: "50%" }, d)
   el("stop", { offset: 0, class: "jv-nuc-0" }, ng)
   el("stop", { offset: 0.55, class: "jv-nuc-1" }, ng)
   el("stop", { offset: 1, class: "jv-nuc-2" }, ng)
 }
 
-/** Dış çentik halkası (3°'de bir = 6 dk; yarım saatte uzun, saatte en uzun), saat rakamları, tutamaklar. */
 function buildBase(svg: SVGSVGElement) {
   const base = el("g", { class: "jv-base" }, svg)
   for (let i = 0; i < 120; i++) {
@@ -103,7 +88,6 @@ function buildBase(svg: SVGSVGElement) {
     const [x, y] = pt(132, angS(h * 60))
     el("text", { class: "jv-hl", x, y }, base).textContent = two(h)
   }
-  // Süs halkaları: yavaşça ters yönlerde döner.
   el("circle", { class: "jv-rot r1", r: 123 }, base)
   const r2 = el("g", { class: "jv-rot r2" }, base)
   for (const a0 of [20, 140, 260]) {
@@ -115,7 +99,6 @@ function buildBase(svg: SVGSVGElement) {
   el("circle", { class: "jv-trk", r: JR.focus, "stroke-width": 11 }, base)
 }
 
-/** Radar süpürgesi: 0°'de bir kez çizilir, `draw` döndürür (dakikada zıplamaz). */
 function buildSweep(svg: SVGSVGElement): SVGGElement {
   const sw = el("g", { class: "jv-sweep" }, svg)
   const N = 14
@@ -144,13 +127,11 @@ function buildSweep(svg: SVGSVGElement): SVGGElement {
   return sw
 }
 
-/** Çekirdek: TYRO'nun AI çekirdeği (nabız, ışınsal dalga), saat ve "seçtiğin an" notu. */
 function buildCore(svg: SVGSVGElement) {
   const core = el("g", { class: "jv-core" }, svg)
   el("circle", { class: "jv-c0", r: 50 }, core)
   el("circle", { class: "jv-c1", r: 46 }, core)
   el("circle", { class: "jv-nuc", r: 30, fill: "url(#kd-jv-nuc)" }, core)
-  // 64 ince çizgi, boyları sabit bir dalga; parlaklık sırayla dolaşır (düşünüyor hissi).
   const wv = el("g", { class: "jv-wave" }, core)
   for (let i = 0; i < 64; i++) {
     const a = i * 5.625
@@ -172,12 +153,10 @@ function build(svg: SVGSVGElement) {
   const sweep = buildSweep(svg)
   const data = el("g", { class: "jv-data" }, svg)
   const { time, stat } = buildCore(svg)
-  // Köşe göstergeleri kişisel sayı taşır (toplantı, mesai): Sunum modunda rakamlar noktaya döner.
   const read = el("g", { class: "jv-read", "data-private": "" }, svg)
   const labels: SVGTextElement[] = []
   const values: SVGTextElement[] = []
   for (const [sx, top] of CORNERS) {
-    // Köşe yuvarlağına değmesin: içeri çekilmiş konum.
     const x = sx * 156
     const y = top ? -150 : 140
     const an = sx < 0 ? "start" : "end"
@@ -187,7 +166,6 @@ function build(svg: SVGSVGElement) {
   refs.set(svg, { data, sweep, time, stat, labels, values, ang: null })
 }
 
-/** Süpürgeyi şimdiye döndürür: en kısa yoldan (12'yi geçerken geri dönmesin). */
 function turnSweep(r: Refs, now: number, reduce: boolean) {
   const a = angS(now)
   if (r.ang === null) r.ang = a
@@ -213,7 +191,6 @@ function drawData(g: SVGGElement, ctx: DialCtx) {
       continue
     }
     const k = ringOf(x)
-    // Çubuklar Klasik'e yakın kalınlıkta (ürün sahibi); halkalar arası 12–13 birim, birbirine değmez.
     const [lr, lw] = laneGeom(lanes.get(x.id) ?? x, JR[k], k === "meet" ? 11 : 10)
     const d = arcS(lr, x.start + 2, x.end - 2)
     const cls = x.prop ? "prop" : x.invite ? "invite" : x.kind
@@ -242,12 +219,10 @@ function drawData(g: SVGGElement, ctx: DialCtx) {
   )
 }
 
-/** Köşe göstergelerinin değerleri: toplantı kalanı/toplamı, kalan odak, mesai yüzdesi, öneri sayısı. */
 function readouts(ctx: DialCtx): string[] {
   const { model, now } = ctx
   const meets = model.items.filter((x) => x.kind === "meet")
   const left = meets.filter((x) => x.end > now).length
-  // Odak: takvimdeki bloklar; TYRO'nun önerisi eklenmedikçe planlı odak sayılmaz.
   const focusMin = Math.round(
     model.items
       .filter((x) => x.kind === "focus" && !x.prop && x.end > now)
@@ -269,7 +244,6 @@ function draw(svg: SVGSVGElement, ctx: DialCtx) {
   drawData(r.data, ctx)
   nowGhost(svg, ctx.scrubbing, ctx.real, 80, 118)
   turnSweep(r, now, ctx.reduce)
-  // Çekirdekte yalnız saat; gezinirken altında küçük bir "seçtiğin an" notu.
   r.time.textContent = hhmm(Math.floor(now))
   r.stat.textContent = ctx.scrubbing ? t("kadran.smart.picked") : ""
   const vals = readouts(ctx)

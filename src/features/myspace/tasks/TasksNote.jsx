@@ -2,11 +2,6 @@ import { ErrorCause } from "@/components/common/ErrorCause"
 import { useLocale } from "@/hooks/useLocale"
 import { causeText, withCause } from "@/lib/causeText"
 
-/**
- * Kartın alt notu — yalnız söyleyecek bir şey varken: okunamayan liste (eksik görünen liste "bugün
- * başka işin yok" demiş olurdu) ve yerel yedekteyken kaynak + "To Do'ya bağlan". To Do'ya bağlı ve
- * tam okunmuş listede not yok; To-Do sayfasının yolu başlıktaki ok.
- */
 export function TasksNote({ focus, todo, blocked }) {
   const { t } = useLocale()
   const partial = !blocked && focus.skipped > 0

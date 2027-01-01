@@ -8,10 +8,6 @@ import { useLocale } from "@/hooks/useLocale"
 import { cn } from "@/lib/utils"
 import { GHOST, ICON } from "../chips"
 
-/**
- * TEST GÖRÜNÜMÜ anahtarı (yalnız uygulama yöneticisi): bir kişi seçilir, Ekibim o kişinin
- * gözünden kurulur (`?as=<upn>`). Açıkken üstte şerit: kimin gözünden bakıldığı ve Kapat.
- */
 export function ViewAsControl({ asUpn, subject, onChange }) {
   const { t } = useLocale()
   const [draft, setDraft] = useState("")
@@ -65,7 +61,6 @@ export function ViewAsControl({ asUpn, subject, onChange }) {
   )
 }
 
-/** Test görünümü şeridi: kimin gözünden bakıldığı ve Kapat. */
 export function ViewAsBanner({ asUpn, subject, onClear }) {
   const { t } = useLocale()
   if (!asUpn) return null

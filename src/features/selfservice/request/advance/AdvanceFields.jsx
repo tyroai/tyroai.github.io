@@ -21,17 +21,6 @@ import { useTileColumns } from "./useTileColumns"
 const sameDay = (a, b) =>
   a instanceof Date && b instanceof Date && a.toDateString() === b.toDateString()
 
-/**
- * Avansın altı alanı karo olarak, tutarın altında. Geniş sütunda (≥ 44rem) iki satır: tarih ·
- * amaç · gidilecek yer, yansıtma şirketi · ödeme · belge; ≥ 26rem iki sütun, daha darda tek
- * (ödeme ve belge seçenekleri uzun dilde sütuna sığmazsa bir kademe az — `useTileColumns`).
- * Tarih talebin günü (varsayılan bugün; öneriler değiştirmez): karo takvimi açar. Amaç ikonlu
- * liste; gidilecek yer ERP'nin lokasyon listesi (aramalı; adı "İstanbul", değeri kodu
- * "İSTANBUL"; "Diğer" sonda); şirket aramalı kod · unvan listesi (masraf başlığının şirket
- * seçicisi). Zorunlu boş alan (yer, şirket) hafif kırmızı, dolu alan ✓. Kimlikler
- * `${idBase}-<alan>`: ilk hatalı alana odak, eksik çipleri ve taslak aynı kalır.
- * `company`: son avansın şirketi — şirket boşken altında "Son avansında: … · Kullan".
- */
 export function AdvanceFields({ idBase, fields, form, company, today }) {
   const { t, locale } = useLocale()
   const { values, errors } = form
@@ -57,7 +46,6 @@ export function AdvanceFields({ idBase, fields, form, company, today }) {
       const name = locationLabel(t, code)
       return { value: code, label: name, search: `${name} ${code}` }
     })
-    // "Diğer" şehirlerin arasında değil, sonda ve çizgiyle ayrı: listede olmayan yerin seçeneği.
     const other = list.filter((o) => o.value === OTHER_LOCATION).map((o) => ({ ...o, split: true }))
     return [...list.filter((o) => o.value !== OTHER_LOCATION), ...other]
   }, [t, placeSlot])

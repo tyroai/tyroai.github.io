@@ -12,11 +12,6 @@ import { requestOpenChat, setPendingAsk } from "@/lib/chatBus"
 import { askQuestion } from "@/lib/onenote/onenoteAsk"
 import { ASK_ITEMS } from "./askItems"
 
-/**
- * Okuyucunun "TYRO" menüsü: Özetle · Yapılacakları çıkar · Hazırlan. Seçim sorusu tyroOffice'e
- * park edilir ve sohbet açılır; okuyucu kapanır (rıhtım bölmenin arkasında kalmasın). İçerik
- * inmeden menü kapalı: boş metinle soru gitmesin.
- */
 export function OneNoteAsk({
   page,
   crumb,

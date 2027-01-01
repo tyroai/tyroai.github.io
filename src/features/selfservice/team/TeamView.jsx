@@ -31,7 +31,6 @@ import { byComposition, peopleText } from "./teamText"
 import { useTeamView } from "./useTeamView"
 import { ViewAsBanner, ViewAsControl } from "./ViewAsControl"
 
-/** Yükleme iskeleti — özet, çizelge ve liste gerçek yerlerinde (zıplama yok). */
 function TeamSkeleton() {
   return (
     <div aria-hidden="true" className="mt-4 @[40rem]/ss:mt-5">
@@ -47,26 +46,9 @@ function TeamSkeleton() {
   )
 }
 
-/**
- * "EKİBİM" — ekibin izin görünümü (ERP self servisinin Ekibim sekmesinin karşılığı; ekip
- * Anasayfa'daki "Çevrem"le aynı: yönetici, aynı yöneticiye bağlılar, bana bağlılar): özet (bugün
- * · bu hafta · ekip), geniş kapta izin çizelgesi (doğum günü ve iş yıl dönümü rozetleriyle;
- * dönemler arası gezinilir, 6 hafta · 3 ay; dar kapta aynı dönemin "Yaklaşanlar" listesi), ekip listesi ("Bana bağlı olanlar" · "Ekip arkadaşlarım") ve kişi bölmesi. Kimlik
- * Graph'tan, izin ve bakiye ERP'den (`useSelfServiceTeam`); bakiye ve izin türü yalnız bana
- * bağlılarda, yönetici ve ekip arkadaşında yalnız izin günleri (türsüz). ERP okunamazsa liste
- * yine görünür, not kibarca söyler. `onAsk(soru, bağlam?)`: İK asistanına sorar (sohbet
- * rıhtımı); başlıktaki "TYRO'ya sor" ekibin bileşimine göre hazır sorular ve yazı alanı açar
- * (`AskPopover`) — ekip arkadaşı için yalnız tarih sorulur.
- *
- * Kişinin kendisi de listede ve çizelgede ("Sen"; yöneticinin altında, ekip arkadaşlarının
- * başında): `me` = `{ profile, leaves, balance }` — kendi Self Servis verisi, ekip sorgusuna
- * girmez; izin türü ve bakiyesiyle. Ekip sayısına girmez.
- */
 export function TeamView({ onAsk, me = null, cards = false, lead = null }) {
   const { t, locale } = useLocale()
   const phone = usePhone()
-  // Test görünümü (`?as=<upn>`): yalnız uygulama yöneticisinde geçerli; ekip o kişinin gözünden,
-  // kendi satırım çizilmez (veri benim yetkimle okunur).
   const [params, setParams] = useSearchParams()
   const isAppAdmin = useIsAppAdmin() === true
   const asUpn = isAppAdmin ? params.get("as") || null : null
@@ -99,19 +81,14 @@ export function TeamView({ onAsk, me = null, cards = false, lead = null }) {
       },
     }
   }, [self, people, team.leave, myLeaves, myBalance])
-  // Doğum günü (gün-ay) ve kıdem tarihi İK görünümünden; okunamazsa yalnız Graph'ın işe girişi.
   const dates = useTeamDates(people)
-  // Çizelgenin dönemi: null başlangıç = bu hafta; aralık 6 hafta · 3 ay (`TimelineNav`).
   const [nav, setNav] = useState({ start: null, weeks: 6 })
   const view = useTeamView(merged, dates, nav)
   const onNav = useCallback((start) => setNav((v) => ({ ...v, start })), [])
   const onWeeks = useCallback((weeks) => setNav((v) => ({ ...v, weeks })), [])
-  // Tür filtresi: çizelge ve Yaklaşanlar ortak (tablet dönünce, sekme değişince seçim kalır).
   const [picked, setPicked] = useState([])
   const [openKey, setOpenKey] = useState(null)
-  // Ekibim'in iki sekmesi: çizelge (telefonda yaklaşanlar) ya da üye listesi.
   const [pane, setPane] = useState("timeline")
-  // Bölmeyi açan düğme: kapanınca odak oraya döner (çubuğa fareyle basıldıysa yok).
   const returnTo = useRef(null)
   const openMember = useCallback((key) => {
     const el = document.activeElement
@@ -123,7 +100,6 @@ export function TeamView({ onAsk, me = null, cards = false, lead = null }) {
   const photos = usePeoplePhotos(addresses)
   const presence = usePresence(upns)
   const leave = team.leave
-  // Bölüm bazında durum: bir bölüm düştüyse (`failed`) yalnız o bölüm "error", öteki hazır kalır.
   const part = (name) =>
     leave.status === "ready" && leave.failed?.includes(name) ? "error" : leave.status
   const status = {
@@ -136,15 +112,10 @@ export function TeamView({ onAsk, me = null, cards = false, lead = null }) {
   const updated = updatedText(leave.updatedAt, locale)
   const filter = { picked, onPick: setPicked }
   const shared = { rows: view.rows, photos, presence, onOpen: openMember }
-  // Hazır sorular ekibin bileşimine göre: ekip arkadaşının izin türü ve bakiyesi sorulmaz.
   const askTab = byComposition(view.summary, ["team", "teammates", "mixed"])
-  // İki bölüm varsa çizelgede bölüm satırları da var (`TeamTimeline` › `GroupRow`): iskelet sayar.
   const split = view.groups.length > 1
-  // Graph'tan okunamayan parça: liste eksik — not söyler, Yenile ve "Tekrar dene" yeniden sorar.
   const missing = (team.failed?.length ?? 0) > 0
 
-  // Kartlar düzeninde görünüm anahtarı ekibin çubuğunda: yüklenirken ve ekip boşken de görünür
-  // (Bilgilerim'e dönüş yolu).
   const leadBar = lead && <div className="flex min-h-9 items-center">{lead}</div>
   if (team.status === "loading")
     return (
@@ -157,7 +128,7 @@ export function TeamView({ onAsk, me = null, cards = false, lead = null }) {
     return (
       <>
         {leadBar}
-        {/* Test görünümünde kişi bulunamasa da çıkış yolu görünür. */}
+        { }
         <ViewAsBanner asUpn={asUpn} subject={team.subject} onClear={() => setAs(null)} />
         <div className="mt-5 rounded-2xl border border-dashed border-border px-6 py-8 text-center text-[0.8125rem] text-muted-foreground">
           <p>
@@ -177,8 +148,6 @@ export function TeamView({ onAsk, me = null, cards = false, lead = null }) {
       </>
     )
   }
-  // Yan sütunun listesi çizelgeyle aynı hizada bitsin: çizelgenin yaklaşık boyundan (satır 54,
-  // bölüm başlığı 45 px) sıralama kartı düşülür, kalan yer liste satırlarına (72 px) bölünür.
   const ranked = status.balance === "ready" && yearEndLeave(view.rows).length > 0
   const sideRows = Math.max(
     3,
@@ -186,7 +155,6 @@ export function TeamView({ onAsk, me = null, cards = false, lead = null }) {
       (90 + 54 * people.length + (split ? 45 * view.groups.length : 0) - (ranked ? 272 : 0)) / 72,
     ),
   )
-  // Çizelge ve liste alt alta sayfayı çok uzatıyordu: iki sekme, biri görünür.
   const tabs = (
     <TextTabs
       kind="tabs"
@@ -213,8 +181,6 @@ export function TeamView({ onAsk, me = null, cards = false, lead = null }) {
       {pane === "timeline" ? (
         <>
           {status.leaves === "loading" && (
-            // Çizelgenin (genişte; iki bölümde bölüm satırları da) ya da yaklaşan izinlerin
-            // (telefonda) yaklaşık boyu: zıplama olmasın.
             <span
               aria-hidden="true"
               style={{ "--rows": people.length, "--groups": split ? view.groups.length : 0 }}
@@ -226,7 +192,6 @@ export function TeamView({ onAsk, me = null, cards = false, lead = null }) {
           )}
           {status.leaves === "ready" &&
             (phone ? (
-              // Telefonda (yatayda da) geniş çizelge yok: yaklaşanlar listesi.
               <TeamUpcoming
                 upcoming={view.soon}
                 window={view.window}
@@ -243,7 +208,6 @@ export function TeamView({ onAsk, me = null, cards = false, lead = null }) {
                   onNav={onNav}
                   onWeeks={onWeeks}
                   groups={view.groups}
-                  // Kartlar düzeninde çizelge sekmelerle aynı kartta: kendi çerçevesi yok.
                   className={cn("hidden @[48rem]/ss:block", cards && "rounded-none border-0")}
                   {...filter}
                   {...shared}
@@ -275,11 +239,10 @@ export function TeamView({ onAsk, me = null, cards = false, lead = null }) {
           className={cn(
             "flex min-w-0 flex-1 items-center gap-2 text-[0.9375rem] font-semibold",
             !phone && "px-1",
-            // Kartlar düzeninde ad ve sayı anahtarın kendisinde: başlık yalnız okuyucuya.
             lead && "sr-only",
           )}
         >
-          {/* Telefonda süs ikonu yok: ekip adı kesilmesin (anahtarda da aynı ad). */}
+          { }
           {!phone && (
             <HugeiconsIcon
               icon={UserGroupIcon}
@@ -298,7 +261,7 @@ export function TeamView({ onAsk, me = null, cards = false, lead = null }) {
             {t("selfService.updated", { time: updated })}
           </span>
         )}
-        {/* Kartlar düzeninde üst çubuğun düğmeleri yazılı gri kapsül (prototip). */}
+        { }
         <RefreshButton
           iconOnly={!lead}
           label={t(lead ? "toolbar.refresh" : "selfService.team.refresh")}
@@ -326,8 +289,6 @@ export function TeamView({ onAsk, me = null, cards = false, lead = null }) {
         className="mt-3"
       />
       {cards ? (
-        // Kartlar düzeni (Profil › Görünüm): solda özet, sağında göstergeler; altında solda yıl
-        // sonu sıralaması, sağında sekmeler ve çizelge tek kartta.
         <>
           <TeamCards
             summary={view.summary}
@@ -337,7 +298,7 @@ export function TeamView({ onAsk, me = null, cards = false, lead = null }) {
             className="mt-3"
           />
           <div className="ssc-body">
-            {/* Yan sütun: yıl sonu sıralaması (varsa) ve dönemin yaklaşanları; boyu çizelgeyle eşit. */}
+            { }
             <div className="ssc-side">
               <TeamRank rows={view.rows} status={status} />
               {status.leaves === "ready" && (

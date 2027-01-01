@@ -7,25 +7,6 @@ import { IconOrLogo } from "@/components/common/IconOrLogo"
 import { useLocale } from "@/hooks/useLocale"
 import { cn } from "@/lib/utils"
 
-/**
- * Launcher kartına sağ tıklayınca imlecin yanında açılan hazır soru kutusu.
- *
- * Karta SOL tıklamak zaten sohbeti o asistanla açıyor; buradaki kazanç,
- * kullanıcının aklındaki soruyu sohbet açılmasını beklemeden yazabilmesi —
- * soru park edilip asistan seçimiyle birlikte gönderiliyor, kullanıcı açılan
- * panelde doğrudan cevabı buluyor.
- *
- * Soru olay olarak YAYINLANMAZ, park edilir (bkz. lib/chatBus): sohbet henüz
- * mount edilmemiş olabilir — dock onu açılışta kuruyor — ve boş odaya atılan
- * bir olay kaybolur. ChatScreen ekrana gelir gelmez parkı alıp gerçekten
- * gönderiyor.
- *
- * KİLİT: bu kutu yalnızca kilitli OLMAYAN asistan için açılır (bkz.
- * AppLauncher'daki `onContextMenu` koruması). İkinci kademe ChatScreen'in
- * kendisinde: park edilmiş soru adıyla çözülürken kilitli asistana asla
- * yönlendirilmiyor, o durumda mevcut asistana düşüyor. Yani kilit bir şekilde
- * geç otursa bile soru yetkisiz bir asistana gitmez.
- */
 export function AgentQuickAsk({ agent, anchor, onClose }) {
   const { t } = useLocale()
   const [question, setQuestion] = useState("")
@@ -36,9 +17,6 @@ export function AgentQuickAsk({ agent, anchor, onClose }) {
     inputRef.current?.focus()
   }, [])
 
-  // Dışarı tıklama ve Escape ile kapanır. `capture: true` — kutunun altındaki
-  // kart da bir düğme; yakalama aşamasında dinlemezsek kapanış, kartın kendi
-  // tıklamasıyla (yani sohbetin açılmasıyla) yarışır.
   useEffect(() => {
     function handlePointerDown(e) {
       if (popoverRef.current && !popoverRef.current.contains(e.target)) onClose()
@@ -54,8 +32,6 @@ export function AgentQuickAsk({ agent, anchor, onClose }) {
     }
   }, [onClose])
 
-  // Görünüm alanına sığdır: imleç sağ/alt kenara yakınken kutu ekranın dışına
-  // taşıyor ve gönder düğmesi erişilemez hâle geliyordu.
   const [pos, setPos] = useState({ left: anchor.x, top: anchor.y })
   useLayoutEffect(() => {
     const el = popoverRef.current
@@ -70,10 +46,6 @@ export function AgentQuickAsk({ agent, anchor, onClose }) {
   function handleSubmit() {
     const q = question.trim()
     if (!q) return
-    // `agent` AD olarak gider, id olarak değil: katalog satırının GUID'i
-    // ortamlar (dev/prod Dataverse) arasında değişiyor, ad ise alternate
-    // key'in yarısı olduğu için kararlı. ChatScreen adı görünür ve kilitsiz
-    // listeye karşı çözüyor.
     setPendingAsk({ question: q, agent: agent.name })
     requestOpenChat({ focusComposer: true })
     onClose()
@@ -87,17 +59,13 @@ export function AgentQuickAsk({ agent, anchor, onClose }) {
       style={{ position: "fixed", left: pos.left, top: pos.top, zIndex: 9999 }}
       className={cn(
         "w-[22rem] max-w-[calc(100vw-1.5rem)] overflow-hidden rounded-2xl",
-        // Yüzen katman → popover yüzeyi, böylece koyu temada kendiliğinden
-        // terse döner.
         "border border-border/50 bg-[color-mix(in_oklab,var(--popover)_95%,transparent)] backdrop-blur-xl backdrop-saturate-150",
         "shadow-[0_16px_48px_-8px_color-mix(in_oklab,var(--foreground)_22%,transparent),0_4px_12px_-4px_color-mix(in_oklab,var(--foreground)_8%,transparent)]",
       )}
-      // Kutunun üstünde ikinci bir sağ tık, altındaki kartın menüsünü yeniden
-      // açmasın.
       onContextMenu={(e) => e.preventDefault()}
     >
-      {/* Marka şeridi — kartın ikonuyla aynı gradyan, kutunun nereden geldiğini
-          söyler. */}
+      {
+}
       <div
         aria-hidden="true"
         className="h-0.5 w-full bg-gradient-to-r from-brand-from via-brand-via to-brand-to"

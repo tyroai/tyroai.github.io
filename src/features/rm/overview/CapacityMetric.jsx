@@ -9,10 +9,6 @@ import { INK, METER, ROW } from "./metricUi"
 
 const TONE = { over: "danger", high: "warn" }
 
-/**
- * Proje kapasitesi göstergesinin ayrıntısı: dönemin kapasitesi, atanan, boş saat ve doluluk; ay ay
- * doluluk; ekiplerde boş ya da eksik adam-gün (en çok boşu olan önce). Ekibe basınca ekip paneli.
- */
 export function CapacityMetric({ ov, onTeam }) {
   const { rt, locale } = useRmText()
   const c = periodCapacity(ov.months)

@@ -1,18 +1,11 @@
-/* Ekim-hasat takvimi: Gantt çubukları, bugün işaretçisi ve arama kutusu. Renk ve ölçü yalnız
-   tasarım sabitlerinden gelir (docs/features/cbot-tasarim.md). */
 
-/* Kök kutu üretmez; alan rengini kartın kendisi taşır (Ürün Sayfası'nda sayfa rengi markadır).
-   Türev tonlar burada --hue'dan kurulur: tokens.css'teki --hue-ink üst kökte çözülür, ezilen --hue'yu görmez. */
 .cbot-cal {
   display: contents;
   --cal-span: color-mix(in oklab, var(--hue) 46%, transparent);
   --cal-core: color-mix(in oklab, var(--hue) 72%, var(--foreground));
-  /* Ülke takvimi: yetişme nötr gri; ekim ve hasat tonu WorldCard'ın satır içi stilinden (alan renkleri). */
   --cal-mid: color-mix(in oklab, var(--foreground) 20%, transparent);
 }
 
-/* Gantt: dar kapta yatay kayar; yazı boyu t-* sınıflarından, burada yalnız renk. Kayacak yer kalan kenarda
-   gölge belirir (örtü "local", gölge "scroll" arka planıdır: uca gelince örtü gölgeyi kapatır). */
 .cbot-cal-chart {
   overflow-x: auto; scrollbar-width: thin;
   --shade: color-mix(in oklab, var(--foreground) 16%, transparent);
@@ -31,20 +24,16 @@
 .cbot-cal-month[data-now] { fill: var(--l-1); font-weight: 650; }
 .cbot-cal-state { fill: var(--l-1); }
 
-/* Çubuk: açık zemin = başlangıç–bitiş penceresi, koyu çekirdek = en yoğun aralık. */
 .cbot-cal-bar { fill: var(--cal-span); }
 .cbot-cal-bar[data-part="core"] { fill: var(--cal-core); }
 
-/* Ülke takvimi aşamaları: ekim · yetişme · hasat (FAS "Plant · Mid-Season · Harvest"). */
 .cbot-cal-phase[data-phase="plant"] { fill: var(--cal-plant); }
 .cbot-cal-phase[data-phase="mid"] { fill: var(--cal-mid); }
 .cbot-cal-phase[data-phase="harvest"] { fill: var(--cal-harvest); }
 .cbot-cal-season { fill: var(--l-2); }
 
-/* Sayı sütunu sağa yaslı (pay, kalan gün). */
 .cbot-root .cbot-cal-num { text-align: right; }
 
-/* Üretim haritası bilgisi: ince ayraçla tablodan ayrılır; bağlantılar dışarı açılır. */
 .cbot-cal-map { display: grid; gap: var(--s1); padding-top: var(--s3); border-top: 1px solid var(--c-sep); }
 .cbot-cal-links { display: flex; flex-wrap: wrap; gap: var(--s4); }
 .cbot-cal-link {
@@ -54,11 +43,9 @@
 }
 .cbot-cal-link:hover { text-decoration-color: currentColor; }
 
-/* Bugün: ön plan rengi, kesikli çizgi; renk tek başına taşımaz, "Bugün" yazısı yanında. */
 .cbot-cal-today { stroke: var(--foreground); stroke-width: 1.25; stroke-dasharray: 3 3; }
 .cbot-cal-today-label { fill: var(--l-1); font-weight: 650; }
 
-/* Arama kutusu: 28 pt kontrol boyu, seçici ve bölümlü kontrolle aynı yüzey ve köşe. */
 .cbot-root .cbot-cal-search { position: relative; display: inline-flex; align-items: center; width: 11rem; }
 .cbot-root .cbot-cal-search-icon { position: absolute; left: 0.5rem; display: inline-flex; color: var(--l-3); pointer-events: none; }
 .cbot-root .cbot-cal-search input {
@@ -70,5 +57,4 @@
 .cbot-root .cbot-cal-search input::placeholder { color: var(--l-3); }
 .cbot-root .cbot-cal-search input:hover { background: var(--c-fill-1); }
 .cbot-root .cbot-cal-search input:focus-visible { border-radius: var(--r-ctl); }
-/* Gerçekleşen ilerleme ayrı kaynak: tipik takvimin notundan sonra, sakin tek satır. */
 .cbot-cal-actual { margin: 0; color: var(--l-2); }

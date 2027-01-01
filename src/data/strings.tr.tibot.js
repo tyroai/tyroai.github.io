@@ -1,4 +1,3 @@
-// Ticket Talepler metinleri (Türkçe) — yalnız widget, Self Servis › Talepler ve talep penceresiyle iner.
 export const strings = {
   "tibot.bucket.assigned": "Bana atanan",
   "tibot.bucket.team": "Ekibim",

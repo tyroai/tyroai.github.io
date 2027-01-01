@@ -8,12 +8,6 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { useLocale } from "@/hooks/useLocale"
 import { widgetSlot } from "@/lib/widgetSlots"
 
-/**
- * Planlama'nın "Anlat"ı: Takvim'in Anlat kutusu ve çipleri (yuva "calendar-narrate"; özellikler
- * birbirini içe aktarmaz). `narrate`: `{ target, kinds, onOpen }` (`PlanPage` › `create.narrate`):
- * cümleden toplantı/görev penceresi ya da izin formu dolu açılır, hiçbir şey kendiliğinden
- * kaydedilmez. Çözücü Türkçe: başka dilde düğme yok.
- */
 function NarratePanel({ narrate, onDone }) {
   const slot = widgetSlot("calendar-narrate")
   if (!slot) return null
@@ -32,10 +26,6 @@ function NarratePanel({ narrate, onDone }) {
   )
 }
 
-/**
- * Masaüstü: araç çubuğunda "Anlat" — sayfanın tek renkli ana düğmesi (ürün sahibi: Anlat birinci,
- * renkli); kutu altında açılır kartta. Dar kapta yalnız simge.
- */
 export function PlanNarrateButton({ narrate, iconOnly = false }) {
   const { t, locale } = useLocale()
   const [open, setOpen] = useState(false)
@@ -60,7 +50,6 @@ export function PlanNarrateButton({ narrate, iconOnly = false }) {
         align="end"
         sideOffset={8}
         className="w-[min(30rem,calc(100vw-2rem))] p-3"
-        // Odak kartın kendisine değil yazı kutusuna (kutu tembel iner, kendisi odaklanır).
         onOpenAutoFocus={(e) => e.preventDefault()}
       >
         <NarratePanel narrate={narrate} onDone={() => setOpen(false)} />
@@ -69,7 +58,6 @@ export function PlanNarrateButton({ narrate, iconOnly = false }) {
   )
 }
 
-/** Telefon: "+" çekmecesinin ilk satırından açılan kendi çekmecesi. */
 export function PlanNarrateSheet({ narrate, open, onOpenChange }) {
   const { t } = useLocale()
   return (

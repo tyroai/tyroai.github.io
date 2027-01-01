@@ -1,35 +1,6 @@
 import TyroMascot from "@/components/brand/mascot/TyroMascot"
 
-/**
- * Orb oluşturucunun iki YERLEŞİM önizlemesi — kaynağın "Karşılama" ve
- * "Dashboard" panelleri.
- *
- * ⚠️ **BUNLAR ÖNİZLEME, GERÇEK EKRAN DEĞİL.** Kaynak da öyle: giriş sayfasının
- * ve panelin küçültülmüş bir taklidi, maskotun o boşluklarda nasıl durduğunu
- * göstermek için. Gerçek `LoginPage`/`AppLauncher`ı buraya mount etmek
- * onların sağlayıcılarını, MSAL'ını ve rota bağlamını da getirirdi.
- *
- * ⚠️ **KAYNAĞIN SABİT HEX'LERİ TOKEN'A ÇEVRİLDİ.** `generator.html` kendi
- * içinde tek temalı ve `#eaf0f4`/`#0d405c` gibi literal renkler taşıyor; bu
- * uygulama iki temada ve 17 palette yaşıyor. Yerleşim, oranlar ve metinler
- * aynı — değişen yalnız renklerin nereden geldiği.
- *
- * ⚠️ **METİNLER SÖZLÜKTEN, KAYNAKTAKİ GİBİ SABİT DEĞİL** — biri hariç:
- * "HI, I'M TYRO" giriş ekranının KENDİ başlığı ve orada da her dilde
- * İngilizce (bkz. CLAUDE.md, Marka kuralları). Taklidin doğru olması için
- * aynen yazılıyor.
- *
- * ⚠️ **ÜÇ MASKOT DA `decorative`.** Kaynağın SVG'si kendi `role="img"` ve
- * TÜRKÇE `<title>`ını taşıyor; bu iki panel bir YERLEŞİM taklidi, yani ekran
- * okuyucuya "TYRO — Yörüngede, Nötr" diye üç kez tekrar etmesi katkı değil
- * gürültü. Panelin ne olduğunu altındaki açıklama satırı söylüyor.
- *
- * ⚠️ Panelin kendisi de `aria-hidden`: içindeki "Dashboard", "Chat", "Vessel
- * Ops" gibi satırlar BAĞLANTI DEĞİL, bir ekran görüntüsünün metni. Ekran
- * okuyucuda gezilebilir bir menü gibi duyulmaları yanlış olurdu.
- */
 
-/** Karşılama (login) yerleşimi — dev başlık + ortada küre. */
 export function LandingPreview({ t, mascotProps }) {
   return (
     <div className="space-y-2">
@@ -49,8 +20,8 @@ export function LandingPreview({ t, mascotProps }) {
           >
             HI, I&apos;M TYRO
           </span>
-          {/* ⚠️ Kürenin z-index'i başlığın ÜSTÜNDE — kaynakta da öyle
-              (`.hero .mini-orb{z-index:1}`): küre metnin önünde süzülüyor. */}
+          {
+}
           <div className="relative z-10">
             <TyroMascot {...mascotProps} decorative size={150} />
           </div>
@@ -73,7 +44,6 @@ export function LandingPreview({ t, mascotProps }) {
   )
 }
 
-/** Dashboard yerleşimi — sol menü taklidi + kahraman alanı + iki asistan kartı. */
 export function DashboardPreview({ t, mascotProps }) {
   return (
     <div className="space-y-2">

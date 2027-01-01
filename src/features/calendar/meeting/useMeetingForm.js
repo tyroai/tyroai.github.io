@@ -17,21 +17,9 @@ import { STATUS, browserTimeZone } from "@/lib/graph"
 import { notify } from "@/lib/notify"
 import { clock, dayMonth } from "../format"
 
-// Pencere açılışına özgü kısa iz: aynı içerikle yeniden denemede aynı işlem kimliği (`transactionId`).
 const newSeed = () => Math.random().toString(36).slice(2, 10)
 const NO_NAMES = []
 
-/**
- * Yeni toplantı formunun durumu ve gönderimi. `target`: `{ day, minute }` (tıklanan gün ve saat),
- * `onDone`: oluşturulunca. `target.initial` (takvim Anlat'ı): formun önceden dolu alanları (`title`,
- * `date`, `from`, `to`, `teams`, `where`; yoksa varsayılanlar) ve `who`, söylenen katılımcı adları
- * (`spoken`: seçici onları eşler). Gönderim Graph'a yazar; başarıda takvimler tazelenir (`calendarChanged`:
- * header, çentik ve sayfa), bildirim çıkar. Başarısızlıkta form olduğu gibi kalır, nedeni
- * `failure`da (`denied` izin yok · `failed` diğer). Zorunlu alanlar ancak ilk denemeden sonra
- * kırmızı yanar (`attempted`); ilk geçersiz alana odak gider. `v.people`: zorunlu ve isteğe bağlı
- * katılımcılar tek dizide (isteğe bağlıda `optional: true`, `features/calendar/lib/attendeeKinds`);
- * `v.draft` zorunlu, `v.draftOptional` isteğe bağlı kutusunun yazısı.
- */
 export function useMeetingForm({ target, onDone }) {
   const { t, locale } = useLocale()
   const { instance, accounts } = useMsal()
@@ -39,7 +27,6 @@ export function useMeetingForm({ target, onDone }) {
   const [seed] = useState(newSeed)
   const [v, setV] = useState(() => initialMeeting(target))
   const [attempted, setAttempted] = useState(false)
-  // Yazılı ama seçilmemiş ad: uyarı yalnız gönderme denemesinde, kişi yazmaya dönünce kalkar.
   const [asked, setAsked] = useState(false)
   const [busy, setBusy] = useState(false)
   const [failure, setFailure] = useState(null)
@@ -56,7 +43,6 @@ export function useMeetingForm({ target, onDone }) {
     },
     [change],
   )
-  // Başlangıç kayınca bitiş süreyi korur; süre çipleri bitişi başlangıçtan sonraya koyar.
   const setFrom = useCallback(
     (from) => change((cur) => ({ ...cur, from, to: shiftEnd(cur.from, cur.to, from) })),
     [change],

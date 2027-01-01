@@ -1,5 +1,3 @@
-/* Planlama › takvim görünümü. Ferah ölçek: saat başına 72 px, yarım saat kesik çizgi; gün başlığı
-   sayfa kayarken yapışık kalır (`overflow: clip` kaydırma kabı kurmaz, `sticky` çalışır). */
 .pg {
   margin-top: 1rem;
   overflow: clip;
@@ -149,7 +147,6 @@
   color: var(--pl-dim);
   text-align: end;
   font-variant-numeric: tabular-nums;
-  /* Saat yazısı çizginin ortasına oturur. */
   translate: 0 -0.34em;
 }
 .pg-hours span:first-child {
@@ -161,7 +158,6 @@
   border-inline-start: 1px solid var(--pl-line);
   cursor: copy;
 }
-/* Saat çizgisi ve yarım saatin ince çizgisi: iki katman, her saatte tekrar. */
 .pg-col {
   background-image:
     linear-gradient(to bottom, var(--pl-line) 1px, transparent 1px),
@@ -188,7 +184,6 @@
   background-color: var(--pl-wash);
   box-shadow: inset 0 0 0 2px var(--pl-accent);
 }
-/* Boş saatin hayaleti: imlecin altındaki yarım saat (yeni toplantı). */
 .pg-ghost {
   position: absolute;
   inset-inline: 4px;
@@ -253,10 +248,8 @@
   }
 }
 
-/* Telefon: gün şeridi (hafta görünümünde tek sütunun üstünde). */
 .pg-strip {
   display: grid;
-  /* Hafta sonu kaydı varsa yedi gün (`--pg-strip`, `PlanGrid`). */
   grid-template-columns: repeat(var(--pg-strip, 5), minmax(0, 1fr));
   gap: 0.25rem;
   margin-top: 1rem;
@@ -315,7 +308,6 @@
   box-shadow: inset 0 0 0 2px var(--pl-accent);
 }
 
-/* Boş saat menüsünün görünmez çapası: menü basılan noktadan doğar. */
 .pg-slot-anchor {
   position: absolute;
   width: 1px;

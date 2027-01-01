@@ -13,11 +13,6 @@ const OPTIONS = [
   { value: "dark", icon: Moon02Icon, label: "profile.prefs.dark" },
 ]
 
-/**
- * Kullanıcı menüsünün tema satırı: etiket + açık · koyu segmenti; seçili olanın
- * altında kayan bir zemin. Seçim menüyü kapatmaz (`onSelect` önlenir). Ok tuşları menünün
- * öteki satırları gibi gezinir, adlar `aria-label`'da.
- */
 export function ThemeSegment() {
   const { t } = useLocale()
   const { preference, setTheme } = useTheme()

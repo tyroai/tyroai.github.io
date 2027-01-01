@@ -14,15 +14,8 @@ import { sayInHeader } from "./headerSay"
 
 const UNDO_MS = 8000
 
-/**
- * Header'da açılan widget'ın tutamağı — panodaki kartınki gibi (•••), ama kartın ALT kenarında:
- * üst kenar header'ın ikonuna yaslı. Menü: Görünüm (header'daki ayrı) · Header'dan kaldır
- * ("Geri al"lı).
- */
 export function HeaderCardHandle({ id, look }) {
   const { t } = useLocale()
-  // Tyrofy'ın sahnesinde tutamak yok (ürün sahibi: iki seçenek gereksiz); header'dan kaldırmak
-  // header'ın düzenleme panelinde.
   if (id === "radio") return null
   const name = t(headerTitleKey(id))
   return (

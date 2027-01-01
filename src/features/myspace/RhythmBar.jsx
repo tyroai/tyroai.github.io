@@ -2,12 +2,6 @@ import { InsightTip } from "@/features/myspace/InsightTip"
 import { cn } from "@/lib/utils"
 import "@/components/common/fill.css"
 
-/**
- * Toplantı ritminin bir günü: yüksekliği o günün toplantı süresi olan çubuk
- * ve gün adı; üstüne gelince/basınca günün ipucu (`tip` — toplantı listesi).
- * En yoğun gün paletin gradyanında; sıfır dakikalı gün de iz bırakır (boş bir
- * sütun eksik veri gibi okunurdu).
- */
 export function RhythmBar({ tip, pct, minutes, isPeak, isToday, day, label, index = 0 }) {
   return (
     <InsightTip {...tip}>
@@ -26,7 +20,6 @@ export function RhythmBar({ tip, pct, minutes, isPeak, isToday, day, label, inde
                   ? "bg-brand/20 group-hover/bar:bg-brand/35 group-data-[state=open]/bar:bg-brand/35"
                   : "bg-foreground/[0.06] group-hover/bar:bg-foreground/[0.12] group-data-[state=open]/bar:bg-foreground/[0.12]",
             )}
-            // Açılışta tabandan büyür, günler soldan sırayla (`fill.css`).
             style={{ height: `${Math.max(pct, 6)}%`, animationDelay: `${index * 45}ms` }}
           />
         </span>

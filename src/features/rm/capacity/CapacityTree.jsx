@@ -20,11 +20,6 @@ function signed(n, locale) {
   return `${n > 0 ? "+" : n < 0 ? "−" : ""}${num(Math.abs(n), locale)}`
 }
 
-/**
- * Kapasite ağacı: her ekip bir bant (aç/kapa, ekip işareti, ekip toplamı), altında girintili
- * üyeler (avatar, ağaç çizgisi). Hücre üstüne gelince ayrıntı balonu; ad ekibi ya da kişiyi açar.
- * `groups`: useCapacity'nin grupları (sayfada aranmış/süzülmüş), `index`: ekibin sabit tonu.
- */
 export function CapacityTree({
   groups,
   months,

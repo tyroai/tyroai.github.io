@@ -45,6 +45,7 @@ import {
   transformPath,
   transformText,
 } from "./sync.config.mjs"
+import { cleanFile } from "./strip-comments.mjs"
 
 const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
 const STR = '"(?:[^"\\\\]|\\\\.)*"'
@@ -178,6 +179,24 @@ try {
     mkdirSync(dirname(f), { recursive: true })
     writeFileSync(f, gen())
   }
+
+  // 5f) Kaynağın yorumları (ölçüm, sistem ve kişi anlatabilir) herkese açık depoya girmez. Yamalar yorumlara da
+  // çıpalanabildiği için en sonda.
+  const unread = []
+  let nClean = 0
+  for (const rel of listFiles(out)) {
+    if (!/\.(m?js|jsx|ts|tsx|css|html)$/.test(rel)) continue
+    const f = join(out, rel)
+    const text = readFileSync(f, "utf8")
+    const clean = cleanFile(rel, text)
+    if (clean == null) unread.push(rel)
+    else if (clean !== text) {
+      writeFileSync(f, clean)
+      nClean++
+    }
+  }
+  if (unread.length) throw new Error(`Yorumlar ayıklanamadı (dosya çözümlenemedi):\n  ${unread.join("\n  ")}`)
+  console.log(`Yorumlar ayıklandı: ${nClean} dosya`)
 
   // 6) Overlay (temiz yazılmış, dönüşüme girmez): kök yapısını yansıtır
   const overlay = join(ROOT, "demo/overlay")

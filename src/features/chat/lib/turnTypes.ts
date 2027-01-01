@@ -1,7 +1,3 @@
-/**
- * Tur motorunun (`turnEngine`) sözleşmesi: port, refs, setters, effects ve bağlam. Yalnız tür:
- * pakete girmez. `useChatTurn` bu bağlamı her render'da kurar; testler sahte port verir.
- */
 import type {
   ChatMessage,
   RetryDescriptor,
@@ -16,16 +12,13 @@ import type { findConsentCard } from "@/features/chat/consentCards"
 export type Ref<T> = { current: T }
 export type Bump = (update: (n: number) => number) => void
 
-/** Copilot Studio istemcisi; motor yalnız porta geri verir, içine bakmaz. */
 export type CopilotClient = unknown
 
-/** Öneri çipinin çözümü: mesaj, eylem ya da yeni sekmede açılacak adres. */
 export type ResolvedAction =
   | { kind: "message"; payload: unknown }
   | { kind: "action"; payload: unknown }
   | { kind: "url"; payload?: string }
 
-/** Motorun dış dünyaya kapısı (`copilotPort`; testte sahte). */
 export interface ChatPort {
   sendMessage(
     client: CopilotClient,
@@ -33,29 +26,24 @@ export interface ChatPort {
     attachments?: unknown[],
   ): AsyncIterable<StreamChunk>
   sendAction(client: CopilotClient, actionData: unknown): AsyncIterable<StreamChunk>
-  /** Dosyalar yalnız bu aktivite için data-URI'ye. */
   filesToAttachments(files: File[]): Promise<unknown[]>
   resolveSuggestedAction(action: SuggestedAction): ResolvedAction
 }
 
-/** Work IQ onay kartı (`consentCards`). */
 export type ConsentCard = NonNullable<ReturnType<typeof findConsentCard>>
 
-/** Özet onay kutusu: bağlantının adı, kart ve kartı getiren tur. */
 export interface ConsentPrompt {
   name: string
   card: ConsentCard
   gen: number
 }
 
-/** Sohbetin açık asistanı (kilit süzgecinden geçmiş katalog kaydı). */
 export interface OpenAgent {
   agentId?: string
   name?: string
   description?: string
 }
 
-/** Bestecide seçilen dosya: balonda yalnız ad/boyut/tip, `file` yalnız tel için. */
 export interface PickedFile {
   name: string
   size: number
@@ -64,13 +52,10 @@ export interface PickedFile {
 }
 
 export interface TurnRefs {
-  /** Tur sayacı: her yeni tur artırır, eski akışlar kendini bırakır. */
   abortGenRef: Ref<number>
   copilotClientRef: Ref<{ client: CopilotClient; agentId: string } | null>
   startBadgeRef: Ref<unknown>
-  /** true: otomatik onay · false: reddedildi · null: sorulmadı. */
   autoConsentRef: Ref<boolean | null>
-  /** Başlatma (selamlama + otomatik tur) bitince çözülür. */
   conversationReadyRef: Ref<Promise<unknown> | null>
   resumedRef: Ref<boolean>
   recoveringRef: Ref<boolean>
@@ -90,7 +75,6 @@ export interface TurnSetters {
   setInput: (text: string) => void
 }
 
-/** Turun bildiricisi: cevap gelince (sekme arkadaysa) haber verir. */
 export interface TurnNotifier {
   armTurn(text: string | undefined): void
   resolveTurn(result: { answer?: string; failed: boolean }): void
@@ -101,9 +85,7 @@ export interface TurnEffects {
   isOffline(): boolean
   notifyOffline(): void
   showFirstReplyNotice(options: { duration: number }): void
-  /** Hatanın asistan balonu (`chatFailure`). */
   chatFailureMessage(t: Translate, err: unknown, agent: string): Promise<ChatMessage>
-  /** Masraf fişi: dosyanın kopyası HR MCP'ye, kimliği mesaja (`chatFileStaging`). */
   textWithStagedFiles(
     text: string,
     attachments: unknown[],
@@ -113,7 +95,6 @@ export interface TurnEffects {
   openUrl(url: string): void
 }
 
-/** `useChatTurn`in her render'da verdiği bağlam. */
 export interface TurnContext {
   port: ChatPort
   agent: string
@@ -129,10 +110,8 @@ export interface TurnContext {
   resolveOpenAgent(agent: string): OpenAgent | null | undefined
 }
 
-/** Biten (güncelliğini yitirmemiş) akış. */
 export type Completed = Exclude<StreamResult, { aborted: true }>
 
-/** Kullanıcı turunun tarifi (`runTurn`). */
 export interface TurnSpec {
   before?: () => void
   makeGenerator: (client: CopilotClient) => AsyncIterable<StreamChunk>

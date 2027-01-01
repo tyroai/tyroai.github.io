@@ -1,8 +1,4 @@
-/* PENCERE DİLİ (`docs/design-system.md` › Pencereler): pencere (dialog), sağdan açılan panel ve
-   telefonun alt çekmecesi aynı yüzeyi, perdeyi ve hareket ailesini paylaşır. Kurallar `components`
-   katmanında: çağıranın yardımcı sınıfı (tam ekran, köşesiz, özel en) üstün gelir. */
 @layer components {
-  /* Perde: içerik arkada seçilir kalsın (ağır siyah yerine yarı saydam + hafif bulanıklık). */
   :where([data-slot="dialog-overlay"], [data-slot="sheet-overlay"]) {
     background: rgb(15 23 42 / 0.42);
     &[data-state="open"] {
@@ -16,7 +12,6 @@
     background: rgb(0 0 0 / 0.6);
   }
 
-  /* Pencere: ortada, yerinden büyür (tetiğe bağlı değil: köken merkez). */
   :where([data-slot="dialog-content"]) {
     border-radius: var(--radius-panel);
     box-shadow:
@@ -30,14 +25,11 @@
     }
   }
 
-  /* Sık, klavyeyle açılan pencere (⌘K araması) hareketsiz açılıp kapanır: hareket kısayolu
-     gecikmiş hissettirir (Emil Kowalski, Raycast). Perde de onunla birlikte anında gelir. */
   [data-slot="dialog-content"][data-instant][data-state],
   [data-slot="dialog-overlay"][data-state]:has(+ [data-instant]) {
     animation: none;
   }
 
-  /* Sağdan/soldan panel: kenardan kayar (iOS çekmece eğrisi), iç köşeleri panel köşesi. */
   :where([data-slot="sheet-content"]):where([data-side="right"], [data-side="left"]) {
     --sheet-from: 100% 0;
     border-radius: var(--radius-panel) 0 0 var(--radius-panel);
@@ -47,7 +39,6 @@
       border-radius: 0 var(--radius-panel) var(--radius-panel) 0;
     }
   }
-  /* Alt çekmece: boyu kadar aşağıdan yükselir; sürüklerken parmağı izleyen `useSheetDrag`. */
   :where([data-slot="sheet-content"]):where([data-side="bottom"]) {
     --sheet-from: 0 100%;
   }
@@ -63,8 +54,6 @@
     }
   }
 
-  /* BASIŞ HİSSİ: her düğme basıldığını hissettirir. Tam genişlikte satırlar ölçeklenmez (zemin
-     tonuyla cevap verir); kapatmak için `data-press="none"`. */
   :where(button, [role="button"], [data-slot="button"]):where(
     :not(
       :disabled,

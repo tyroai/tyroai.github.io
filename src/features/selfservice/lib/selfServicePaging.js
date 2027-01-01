@@ -1,14 +1,6 @@
-/**
- * Self Servis — uzun listenin parça parça açılması (saf). Kayıtlar bellekte; yüzlerce satırı
- * birden çizmek telefonda yavaş ve yorucu: ilk `limit` kayıt, ay grupları bozulmadan.
- */
 
 export const LIST_PAGE = 40
 
-/**
- * Ay gruplarından ilk `limit` kayıt → `{ groups, shown, total }`. Kesilen grubun başlığı
- * ayın gerçek sayısını göstermeye devam etsin diye `count` taşır.
- */
 export function limitGroups(groups, limit = LIST_PAGE) {
   const out = []
   let left = limit

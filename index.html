@@ -3,21 +3,6 @@
   <head>
     <meta charset="UTF-8" />
     <script>
-      // MSAL v5, popup ve gizli-iframe akışlarının cevabını REDIRECT URI'deki
-      // sayfanın BroadcastChannel'a yayınlamasını bekler (redirect-bridge).
-      // Redirect URI bu SPA'nın kökü, yani o iş BİZE düşüyor. Burada yalnız
-      // KARAR verilir; köprüyü `src/lib/msalRedirectBridge.js` çalıştırır.
-      //
-      // ⚠️ `window.stop()` KALDIRILDI ve bu kasıtlı. Bundle'ı durdurmak
-      // uygulamanın o pencerede çizilmesini engelliyordu ama köprüyü de
-      // imkânsız kılıyordu: cevap hiç yayınlanmıyor, açan pencere zaman
-      // aşımına düşüyor ve popup ekranda AÇIK kalıyordu (sahada bildirilen
-      // "yeni pencerede site açılıyor" tam olarak buydu). Gizli çerçevede
-      // paket zaten önbellekten geliyor ve React hiç çizilmiyor.
-      //
-      // ⚠️ Popup'ı `window.name` ele verir (MSAL pencereyi `msal.<clientId>…`
-      // adıyla açıyor). Yalnız `window.opener`a bakmak, başka bir siteden
-      // yeni sekmede açılan kullanıcıyı girişten edebilirdi.
       ;(function () {
         try {
           var hasAuth = /[?#].*(code=|error=|state=)/.test(window.location.href)
@@ -36,40 +21,12 @@
       })()
     </script>
     <script>
-      /**
-       * AÇILIŞ BEKÇİSİ — "açılır gibi olup boş ekran"ın son savunması.
-       *
-       * ⚠️ SATIR İÇİ OLMAK ZORUNDA. Kapattığı hata tam olarak "giriş modülü
-       * inmedi": ayrı bir dosyaya konsa o dosya da inmeyebilir. Vite'ın
-       * `vite:preloadError` kancası TEMBEL parçaları kurtarır, GİRİŞ
-       * modülünü kurtaramaz.
-       *
-       * ⚠️ İKİ EŞİK, İKİ FARKLI DAVRANIŞ:
-       *   ENTRY_MS  — giriş modülü hiç çalışmadı → OTOMATİK ONARIM
-       *   RENDER_MS — çalıştı ama hiçbir şey çizmedi → yalnız PANEL
-       * İkincisinde önbellek SİLİNMEZ: bilmediğimiz bir hata için
-       * kullanıcının verisini temizlemek teşhis değil kumar olurdu.
-       *
-       * ⚠️ ONARIM localStorage'A DOKUNMAZ. Yalnız servis çalışanı kayıtları
-       * ve Cache Storage siliniyor; tema, palet, dil, MSAL oturumu, sohbet
-       * dökümü ve favoriler yerinde kalıyor. Bir açılış hatası, kullanıcının
-       * ayarlarını silmenin gerekçesi değildir.
-       *
-       * ⚠️ SEKME BAŞINA SINIRLI DENEME (`sessionStorage` sayacı): ilk düşüşte
-       * önbellek silinip hemen, sonra 5 ve 15 sn arayla yenilenir; ancak
-       * üçünden sonra panel. Neden: yayın anında yeni HTML bazı CDN uçlarına
-       * parçalardan ÖNCE varıyor; iki hızlı deneme o boşluğa düşüp paneli
-       * gösteriyordu. Beklerken küçük "yükleniyor" notu çizilir. Sayaç
-       * YAZILAMIYORSA onarım HİÇ denenmez, doğrudan panel: sonsuz yenileme
-       * döngüsü, boş ekrandan beterdir.
-       */
       ;(function () {
         if (window.__MSAL_RENEWAL_FRAME__) return
 
         var ENTRY_MS = 8000
         var RENDER_MS = 25000
         var FLAG = "tyro-boot-recover"
-        // Deneme n'den önce bekleme (ms); dizinin sonu = panel.
         var WAITS = [0, 5000, 15000]
         var done = false
         var timers = []
@@ -79,21 +36,15 @@
           timers = []
         }
 
-        // Uygulama ayağa kalktı: main.jsx bunu çağırıyor.
         window.__tyroBootOk = function () {
           done = true
           clearTimers()
-          // Açıldı: sonraki bir yayın penceresinde yine aralıklı denensin.
           try {
             sessionStorage.removeItem(FLAG)
           } catch (_) {}
         }
 
         function isDark() {
-          // ⚠️ `<html>`in `.dark` sınıfına BAKILAMAZ: onu ThemeProvider bir
-          // effect'te yazıyor ve açılış çöktüğünde React hiç çalışmamıştır.
-          // Kullanıcının kendi seçimi localStorage'da; yoksa açık (ThemeProvider'ın
-          // varsayılanı).
           try {
             return localStorage.getItem("tyro-theme") === "dark"
           } catch (_) {
@@ -109,9 +60,6 @@
           var muted = dark ? "#8fa3bd" : "#5b6b80"
           var wrap = document.createElement("div")
           wrap.id = "tyro-boot-panel"
-          // ⚠️ ÖLÇÜLER px, rem DEĞİL: kök yazı boyu CSS'ten geliyor ve CSS de
-          // inmemiş olabilir. `min-height:2.75rem` o durumda 40px'e düşüyor
-          // ve dokunma hedefi 44px'in altında kalıyordu.
           wrap.setAttribute(
             "style",
             "position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;" +
@@ -152,7 +100,6 @@
           btn.onclick = function () {
             btn.disabled = true
             btn.textContent = "Temizleniyor…"
-            // Elle denemede sayaç baştan: yine aralıklı denemeler yapılır.
             try {
               sessionStorage.removeItem(FLAG)
             } catch (_) {}
@@ -170,7 +117,6 @@
               "style",
               "margin:14px 0 0;font-size:11px;color:" + muted + ";word-break:break-all;",
             )
-            // `textContent`: teşhis metni bir URL ve HTML olarak basılmamalı.
             d.textContent = detail
             box.appendChild(d)
           }
@@ -209,7 +155,6 @@
           return Promise.all(jobs).catch(function () {})
         }
 
-        // Aralıklı denemeyi beklerken: boş ekran yerine kısa not (px; CSS inmemiş olabilir).
         function waiting() {
           if (document.getElementById("tyro-boot-panel")) return
           var w = document.createElement("div")
@@ -234,7 +179,6 @@
             n = parseInt(sessionStorage.getItem(FLAG) || "0", 10) || 0
             sessionStorage.setItem(FLAG, String(n + 1))
           } catch (_) {
-            // Sayaç yazılamıyorsa onarım HİÇ denenmez: döngü riski.
             panel(detail)
             return
           }
@@ -250,8 +194,6 @@
           }, WAITS[n])
         }
 
-        // Düşen bir <script>/<link> için beklemeye gerek yok. Olay KÖPÜRMEZ,
-        // o yüzden yakalama fazında dinleniyor.
         window.addEventListener(
           "error",
           function (e) {
@@ -267,9 +209,6 @@
         )
 
         function arm() {
-          // ⚠️ Sayaç `load`tan SONRA başlar, ayrıştırmadan değil: `load`
-          // "bütün varlıklar bitti ya da DÜŞTÜ" demek, ve düşen bir betik de
-          // `load`ı tetikliyor.
           timers.push(
             setTimeout(function () {
               if (done) return
@@ -281,7 +220,6 @@
               if (done) return
               var root = document.getElementById("root")
               if (!root || root.childElementCount === 0) {
-                // Giriş modülü ÇALIŞTI ama çizmedi: önbelleği silmiyoruz.
                 done = true
                 panel("render timeout")
               }
@@ -296,9 +234,6 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/pwa-icon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <!-- İç uygulama: arama motorlarında görünmesin. Engel BU etiket (404.html de bu
-         dosyanın kopyası, yani her rota). robots.txt taramayı KAPATMAZ: kapalıysa
-         tarayıcı bu etiketi hiç göremez. Bkz. docs/deployment.md › Arama motorları. -->
     <meta name="robots" content="noindex, nofollow" />
     <meta
       name="description"

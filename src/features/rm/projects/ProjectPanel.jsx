@@ -15,7 +15,6 @@ import { BTN } from "../edit/ui"
 import { StatusPill } from "./ProjectList"
 import { ProjectTodo } from "./ProjectTodo"
 
-/** Proje ayrıntısı: süre, işler, ekip ve sinyallerin nedeni. Okuyana salt okunur. */
 export function ProjectPanel({ row, nameOf, onClose, onPerson }) {
   const { rt, locale } = useRmText()
   const { data, today, params, people: dir, edit, openEditor } = useRm()

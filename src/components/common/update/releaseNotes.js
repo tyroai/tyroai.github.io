@@ -4,10 +4,6 @@ const OPEN_EVERYWHERE = () => true
 const TIME = { hour: "2-digit", minute: "2-digit" }
 const DAY_TIME = { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }
 
-/**
- * Yeni sürümün kayıtlarından çalışan sürümün bilmedikleri (en yeni önce). Kişinin açamadığı
- * sayfayı anlatan ya da oraya götüren kayıt gösterilmez (Yenilikler'in rota kapısıyla aynı).
- */
 export function freshNotes(notes, seen, canOpen = OPEN_EVERYWHERE) {
   if (!Array.isArray(notes)) return []
   const known = new Set(Array.isArray(seen) ? seen : [])
@@ -21,7 +17,6 @@ export function freshNotes(notes, seen, canOpen = OPEN_EVERYWHERE) {
   )
 }
 
-/** Derleme zamanı kartta: bugünse yalnız saat, değilse gün + saat. Geçersizse boş. */
 export function builtLabel(iso, now, locale) {
   const at = new Date(iso)
   if (Number.isNaN(at.getTime())) return ""

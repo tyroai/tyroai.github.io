@@ -8,12 +8,6 @@ import { PageBody, Pager } from "./paging/Pager"
 import { usePager } from "./paging/usePager"
 import { TripRow } from "./travel/TripRow"
 
-/**
- * Seyahatim — önümüzdeki üç haftanın yolculukları (takvimde "seyahat",
- * "uçuş", "ziyaret", "fuar"… geçen ya da birden çok güne yayılan etkinlikler):
- * tarih, yer; varış şehri tanınırsa oranın saati (fark varsa) ve havası, basınca
- * ayrıntı (`travel/TripRow` · `TripDetail`).
- */
 export function TravelWidget({ ctx, className }) {
   const { cal, now } = ctx
   const { t } = useLocale()

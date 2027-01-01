@@ -1,14 +1,7 @@
-/**
- * Hata nedeninin AÇIKLAMA yarısı (saf): koddan tek biçimli neden (`causeOf`), ekranın dilindeki
- * cümle ve Teknik ayrıntı satırları (`causeText`), bildirim notu (`causeNote`) ve Kopyala raporu
- * (`causeReport`). Kodun üretildiği yarı ilk pakette (`lib/errorCause`); bu dosya ilk pakete
- * girmesin diye ayrı durur, ilk paketteki çağıranlar `errorCause`taki tembel girişleri kullanır.
- */
 import { ENTITY, errorCause, PRIVILEGE, SERVICES } from "@/lib/errorCause"
 import type { CauseCode, Scopes, ServiceId } from "@/lib/errorCause"
 import type { Translate } from "@/lib/translate"
 
-/** Neden türü; anlamları `causeOf`un açıklamasında. */
 export type CauseKind =
   | "admin"
   | "blocked"
@@ -33,7 +26,6 @@ export type CauseKind =
   | "bigAccount"
   | "drive"
 
-/** Hatanın tek biçimli nedeni (`causeOf`). */
 export interface Cause {
   kind: CauseKind | null
   service: ServiceId
@@ -44,10 +36,8 @@ export interface Cause {
   code: CauseCode
 }
 
-/** Teknik ayrıntının bir satırı: [etiket, değer]. */
 export type CauseRow = [label: string, value: string]
 
-/** Ekranın dilindeki neden (`causeText`). */
 export interface CauseExplained {
   sentence: string | null
   label: string
@@ -60,21 +50,15 @@ const SERVICE_OF = Object.fromEntries(
 ) as Record<string, ServiceId | undefined>
 
 const POPUP = /user_cancelled|popup_window_error|empty_window_error|monitor_window_timeout/
-// Sessiz yenilemenin gizli çerçevesi dönmedi (`timed_out · redirect_bridge_timeout`,
-// `iframe_closed_prematurely`): oturum dokunuşsuz yenilenemiyor, çare yeniden giriş.
 const REAUTH =
   /interaction_required|login_required|invalid_grant|no_tokens_found|refresh_token_expired|redirect_bridge_timeout|iframe_closed_prematurely|AADSTS(50\d{3}|70\d{3}|700\d{3})/
 const NO_MAILBOX =
   /MailboxNotEnabledForRESTAPI|MailboxNotSupportedForRESTAPI|ErrorNonExistentMailbox|ErrorMailboxNotFound|ErrorInvalidUser/
 const BUSY = /throttl|TooManyRequests|activityLimitReached|ApplicationThrottled|ErrorServerBusy/i
 const TIMEOUT = /timed? ?out|\btimeout\b/i
-// F&O'nun rol hatası 403 değil 400/500 gelebiliyor: yetki cümlesi iletide aranır.
 const ROLE_TEXT =
   /access (is )?denied|not authori[sz]ed|insufficient|(do|does) not have (the )?(access|permission|privilege|rights)|no (access|permission)|security (role|privilege)|yetki/i
 
-// OneNote'un hesap büyüklüğü kodları (20266 çok bölüm · 10008 / 10013 kütüphanede çok öğe · 30103
-// kaynak tüketimi) ve OneDrive'ın hazır olmadığını söyleyen kodlar (30101 · 30104–30106 · 30108):
-// HTTP durumundan bağımsız, 400 / 500 / 503 olarak gelebiliyor.
 const ONENOTE_BIG = /(^| · )(20266|10008|10013|30103)( · |$)/
 const ONENOTE_DRIVE = /(^| · )(30101|30104|30105|30106|30108)( · |$)/
 
@@ -86,7 +70,6 @@ function kindOf(d: string, service: ServiceId, status: number | null): CauseKind
   if (POPUP.test(d)) return "popup"
   if (/consent_required|AADSTS6500[14]/.test(d)) return "consent"
   if (REAUTH.test(d)) return "reauth"
-  // Görevlinin kendi kimlik denetimi (belge yok ya da doğrulanamadı): ERP'ye hiç gidilmedi.
   if (status === 401 && (part(d, "invalid") || part(d, "missing"))) return "reauth"
   if (/0x80072560/.test(d)) return "member"
   if (part(d, "offline")) return "offline"
@@ -108,18 +91,6 @@ function kindOf(d: string, service: ServiceId, status: number | null): CauseKind
   return null
 }
 
-/**
- * Hatanın tek biçimli nedeni: `{ kind, service, status, privilege, entity, scope, code }`; neden
- * yoksa null. `input`: kod (her yerde `detail` diye taşınan kişisel verisiz satır) ya da atılan
- * hata (`source` servisiyle koda çevrilir, `errorCause`). Servis adı olmayan kod eski Self Servis
- * kodudur ve ERP'nindir.
- * `kind`: "admin" (kurum yöneticisinin onayı) · "blocked" (koşullu erişim) · "popup" · "consent"
- * (Microsoft izni yok) · "reauth" (oturum yenilenemedi) · "member" (ortamda kullanıcı yok) ·
- * "offline" · "network" · "denied" (Graph reddetti) · "role" (Dataverse/ERP rolü) · "erpRole" (F&O
- * rolü yetmiyor) · "busy" · "timeout" · "noMailbox" · "notFound" · "conflict" · "tooLarge" ·
- * "badQuery" · "server" (5xx) · "bigAccount" (OneNote hesabı çok büyük: 20266, 10008 …) · "drive"
- * (OneDrive hazır değil: 30105 …) · null (bilinmiyor; yalnız kod görünür).
- */
 export function causeOf(
   input: unknown,
   { source = "web", scopes }: { source?: ServiceId; scopes?: Scopes } = {},
@@ -139,19 +110,11 @@ export function causeOf(
   }
 }
 
-/**
- * Self Servis ekranının türü: "reauth" (oturum yenilenemedi) orada "consent"tir, çare aynı
- * (Bağlan ile izin penceresi).
- */
 export function erpKind(detail: unknown): CauseKind | null {
   const kind = causeOf(String(detail ?? ""))?.kind ?? null
   return kind === "reauth" ? "consent" : kind
 }
 
-/**
- * Koddan ekranın dilindeki neden: `{ sentence, label, code, rows }`. Kod yoksa null; tür
- * bilinmiyorsa `sentence` null (yalnız kod görünür). `t`: `useLocale().t`. Bileşende `useCause`.
- */
 export function causeText(
   t: Translate,
   detail: CauseCode | null | undefined,
@@ -159,7 +122,6 @@ export function causeText(
   const c = detail ? causeOf(String(detail)) : null
   if (!c || !detail) return null
   const { kind, service, status, privilege, entity, scope } = c
-  // Cümle sade: tablo, yetki ve izin adları cümleye değil teknik ayrıntıya (`rows`) girer.
   const sentence = kind
     ? t(`cause.why.${kind}`, {
         service: t(`cause.service.${service}`),
@@ -181,16 +143,11 @@ export function causeText(
   return { sentence, label: t("cause.code"), code: detail, rows }
 }
 
-/** Balon ya da bildirim metni: kendi cümlen + neden cümlesi + kod ("Kod (BT'ye iletebilirsin): …"). */
 export function withCause(base: string, cause: CauseExplained | null | undefined): string {
   if (!cause) return base
   return [base, cause.sentence, `${cause.label} ${cause.code}`].filter(Boolean).join(" ")
 }
 
-/**
- * Başarısız işlemin bildirim açıklaması: neden cümlesi + kod. Hatadan servis adından başka bir
- * şey çıkmıyorsa undefined: bildirim eskisi gibi tek başına çıkar. İlk pakette `causeNoteLazy`.
- */
 export function causeNote(
   t: Translate,
   service: ServiceId,
@@ -202,10 +159,6 @@ export function causeNote(
   return withCause("", cause)
 }
 
-/**
- * Kopyala'nın düz metin raporu ("TYRO hata raporu" + satırlar). `extra`: ekranın eklediği
- * satırlar (sayfa, zaman, sürüm).
- */
 export function causeReport(t: Translate, cause: CauseExplained, extra: CauseRow[] = []): string {
   return [t("cause.report"), ...[...cause.rows, ...extra].map(([k, v]) => `${k}: ${v}`)].join("\n")
 }

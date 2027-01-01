@@ -16,19 +16,16 @@ function read() {
   }
 }
 
-// Aynı sayfadaki kopyalar (Anasayfa kartı, header tepsisi) aynı listeyi görsün.
 const listeners = new Set()
 
 function write(list) {
   try {
     localStorage.setItem(SAVED_KEY, serializeSaved(list))
   } catch {
-    // Depo kapalı: liste bu oturumda kalır.
   }
   for (const fn of listeners) fn(list)
 }
 
-/** İğnelenen aramalar (en çok iki) ve son bakış anları; bu tarayıcıda, kişinin tercihi. */
 export function useSavedSearches() {
   const [list, setList] = useState(read)
   useEffect(() => {

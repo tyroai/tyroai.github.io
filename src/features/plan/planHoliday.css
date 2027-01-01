@@ -1,5 +1,3 @@
-/* Resmî tatil: ızgarada mesai boyu bant (arifede öğleden sonra) ve tatil listesi. Bant toplantıların
-   arkasında kalır; üstüne basınca yılın tatil listesi açılır. */
 .pg-hol {
   position: absolute;
   inset-inline: 4px;

@@ -6,11 +6,6 @@ import { useLocale } from "@/hooks/useLocale"
 import { notify } from "@/lib/notify"
 import { signInAgain } from "@/lib/signInAgain"
 
-/**
- * Oturum düştüğü için gönderilemeyen talepte "Yeniden giriş yap": giriş açılır pencerede, form ve
- * fişler yerinde kalır. Girince hata penceresi kapanır (`onDone`); talep kendiliğinden gitmez,
- * kişi formdan yeniden gönderir.
- */
 export function SignInAgain({ onDone, className }) {
   const { t } = useLocale()
   const [busy, setBusy] = useState(false)

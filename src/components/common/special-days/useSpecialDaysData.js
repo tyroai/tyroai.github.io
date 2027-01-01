@@ -7,14 +7,6 @@ import { startOfDay } from "@/lib/calendarRange"
 import { endOfNextWeek } from "@/lib/weekStart"
 import { specialDaysOfYear, isoOf } from "@/data/specialDays"
 
-/**
- * Çanın ve Özel günler panelinin ortak verisi: bugün, yaklaşan tatiller ("bu ya da gelecek hafta",
- * pencere `lib/weekStart.js`) ve İK kütüğünden kutlamalar (`useCelebrations`ın önbelleği, ek
- * istek yok). Yaklaşanlar BUGÜNE göre — takvimde gezilen yıla göre değil: rozet gezinmeyle
- * değişmesin; yıl sonunda gelecek yılın ilk tatilleri de girer. Kişinin kendisi listede kalır
- * ("Senin günün") ama rozete girmez (`self`). `peopleLoading`: kütük okunuyor (panel iskelet
- * çizer); okunamadıysa ikisi de `false` (kutlama bölümleri hiç çizilmez).
- */
 export function useSpecialDaysData() {
   const { locale } = useLocale()
   const today = startOfDay(new Date())

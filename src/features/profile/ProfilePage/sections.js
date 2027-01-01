@@ -6,12 +6,6 @@ import HardDriveIcon from "@hugeicons/core-free-icons/HardDriveIcon"
 import Robot01Icon from "@hugeicons/core-free-icons/Robot01Icon"
 import SparklesIcon from "@hugeicons/core-free-icons/SparklesIcon"
 
-/**
- * Profilin bölümleri. Kimlik `?tab=` değerinin kendisi: eski bağlantılar (access, preferences,
- * notifications, catalog, orb) çeviri tablosu olmadan çalışır. Sıra okuma sırası: önce kim
- * olduğum, sonra neye eriştiğim, nasıl göründüğü, bildirimler; tarayıcı dökümü en sonda
- * (en seyrek iş). Yönetim grubu yalnız yöneticide.
- */
 export const SECTIONS = [
   {
     id: "account",
@@ -72,24 +66,16 @@ const ADMIN = new Set(SECTIONS.filter((s) => s.group === "admin").map((s) => s.i
 export const isAdminSection = (id) => ADMIN.has(id)
 export const sectionById = (id) => SECTIONS.find((s) => s.id === id) ?? null
 
-/** Menüde görünen bölümler: yönetim grubu yalnız kesin "evet"te (`true`). */
 export function visibleSections(adminVerdict) {
   return SECTIONS.filter((s) => s.group !== "admin" || adminVerdict === true)
 }
 
-/**
- * Adresteki `tab` → açılacak bölüm. Bilinmeyen ya da boş → `fallback` (masaüstünde Hesap,
- * telefonda kök liste = `null`). Yönetim bölümünden düşüş YALNIZ kesin "hayır"da (`false`):
- * cevap beklenirken (`undefined`) ya da sorulamadığında (`UNKNOWN`) istenen bölüm korunur,
- * yoksa yöneticinin `?tab=catalog` bağlantısı ilk karede düşer ve cevap gelince geri dönmez.
- */
 export function resolveSection(requested, adminVerdict, fallback = DEFAULT_SECTION) {
   if (!requested || !KNOWN.has(requested)) return fallback
   if (ADMIN.has(requested) && adminVerdict === false) return fallback
   return requested
 }
 
-/** Bölümü değiştiren adres: öteki parametreler (ör. kataloğun `sub`u) korunur. */
 export function searchWithTab(search, id) {
   const next = new URLSearchParams(search)
   if (id) next.set("tab", id)

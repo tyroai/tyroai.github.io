@@ -5,10 +5,8 @@ import { cn } from "@/lib/utils"
 import { when } from "../approvals/lib/approvalText"
 import "./history.css"
 
-/** Kapalıyken görünen adım: en yeni üçü. */
 const SHOWN = 3
 
-// Bu türlerin başlığı sözlükten; ötekilerde ERP'nin adım adı.
 const TYPED = new Set([
   "Approval",
   "Rejection",
@@ -30,11 +28,6 @@ const TYPED = new Set([
 const titleOf = (h, t) =>
   TYPED.has(h.type) ? t(`approvals.history.${h.type}`) : h.name || h.message || h.type
 
-/**
- * İş akışı geçmişi — dikey zaman çizgisi, yeniden eskiye: ne oldu, kim, ne zaman ve yorumu (tırnak
- * içinde). Son üç adım görünür, gerisi "Daha fazla göster" ile açılır. Onaylarım'ın görev
- * penceresi ve Self Servis kaydı aynı parçayı kullanır.
- */
 export function HistoryList({ history }) {
   const { t, locale } = useLocale()
   const [all, setAll] = useState(false)

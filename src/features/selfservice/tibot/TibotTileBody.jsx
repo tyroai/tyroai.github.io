@@ -3,7 +3,6 @@ import { useLocale } from "@/hooks/useLocale"
 import { number } from "../kinds"
 import { MixBar, Row, Section } from "../summary/TileDetail"
 
-// Soldaki kutuların dili: renkler seçili paletin logo tonlarından (sayfada zaten görünen).
 const DONE = "var(--brand-logo-1)"
 const OPEN = "var(--brand-logo-4)"
 const mix = [DONE, OPEN]
@@ -15,11 +14,6 @@ const pct = (part, whole, locale) => {
   return locale === "tr" ? `%${n}` : `${n}%`
 }
 
-/**
- * Ticket sayfasının yıl kutusunun ayrıntısı (fare kartı ve telefon çekmecesi) — soldaki kutuların kalıbında:
- * bölümler, renkli dağılım çubuğu, noktalı satırlar ve yüzdeler. "Sana atanan" (kapattığın ·
- * süren) ve "Açtığın" (kapanan · süren); şu anki sayılar Ticket sayfasının öteki kutularında.
- */
 export function TibotTileBody({ data, failed, period }) {
   const { t, locale } = useLocale()
   const n = (v) => number(v ?? 0, locale)

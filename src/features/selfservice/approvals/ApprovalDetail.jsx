@@ -16,7 +16,6 @@ import { decisionOf } from "@/lib/approvals/closed"
 
 const date = (v) => (v ? new Date(v) : null)
 
-/** Kaydın tek sayısı (Self Servis penceresinin kartı): tutar ya da gün; rol talebinde rolün adı. */
 function Figure({ item }) {
   const { t, locale } = useLocale()
   const s = item.summary
@@ -40,7 +39,6 @@ function Figure({ item }) {
   )
 }
 
-/** Liste eskiyken açılan görev: başka bir onaycı işlemiş. Ne olduğu ve kimin yaptığı söylenir. */
 function ClosedNote({ history }) {
   const { t, locale } = useLocale()
   const by = decisionOf(history.rows)
@@ -58,14 +56,9 @@ function ClosedNote({ history }) {
   )
 }
 
-/**
- * Görevin ayrıntısı — Self Servis kayıt penceresinin dili: başlık (belge, numara, kim ne zaman
- * gönderdi, bekleme hapı), varsa talimat, kaydın tek sayısı, masrafta kalemler, görev bilgileri ve
- * iş akışı geçmişi.
- */
 export function ApprovalDetail({ item, history }) {
   const { t, locale } = useLocale()
-  const now = useMemo(() => new Date(), [item.id]) // eslint-disable-line react-hooks/exhaustive-deps
+  const now = useMemo(() => new Date(), [item.id])
   const photos = usePeoplePhotos([item.originator.email])
   const wait = waitText(item, t, locale, now)
   const lines = item.summary?.lines ?? []

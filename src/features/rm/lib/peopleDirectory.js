@@ -1,17 +1,9 @@
-// RM verisindeki adlar ("Emrah", "Bora K.") Graph'taki kişi kayıtlarıyla eşlenir: kök kişinin
-// (IT direktörü) bağlılar ağacı taranır, ad ve soyad baş harfiyle tek aday kalırsa eşleşir.
-// Eşleşmeyen kişi baş harfle görünür. Bellekteki liste çıkışta temizlenir (`rmCache`).
 import { graphGet, STATUS } from "@/lib/graph"
 import { errorCause } from "@/lib/errorCause"
 import { fetchManagerReports } from "@/lib/directReports"
 import { onRmClear } from "@/lib/rm/rmCache"
 
-/** Ürün sahibinin bilgisi: RM'deki herkes bu kişiye bağlı. */
 export const RM_ORG_ROOT = "Kerem Aydın"
-/**
- * Ürün sahibinin bilgisi: RM adı → kayıttaki tam ad. Aynı adlılar karışmasın, planda başka adla
- * yazılan kişi (Can = Cem Aksu) doğru kişiye bağlansın; Graph'ta bulunmasa da tam ad yazılır.
- */
 export const KNOWN_NAMES = {
   Burak: "Berk Yalçın",
   "Bora K.": "Bora Kılıç",
@@ -49,13 +41,11 @@ async function findRoot(instance, account, name) {
     path: `/users?$filter=${q}&$select=id,displayName,mail,userPrincipalName`,
     scopes: ["User.Read.All"],
   })
-  // Okunamadıysa nedeni de döner: ekranda "rehber okunamadı"nın yanında neden kodu görünür.
   return res.status === STATUS.ready
     ? { root: res.data?.value?.[0] ?? null }
     : { root: null, detail: res.detail }
 }
 
-/** Kökün bağlılar ağacı (en çok üç kademe). */
 async function loadOrg(instance, account) {
   const { root, detail } = await findRoot(instance, account, RM_ORG_ROOT)
   if (!root) return { status: "unavailable", people: [], detail: detail ?? null }
@@ -77,7 +67,6 @@ async function loadOrg(instance, account) {
   return { status: "ready", people: [...seen.values()] }
 }
 
-/** Ağacı bir kez yükler; ikinci çağıran aynı isteği bekler. */
 export function ensurePeople(instance, account) {
   if (state.status === "ready" || !instance || !account) return
   inflight ??= loadOrg(instance, account)
@@ -95,10 +84,6 @@ const fold = (s) =>
     .replace(/[^\p{L}\s]/gu, " ")
     .trim()
 
-/**
- * RM adlarını kişi kayıtlarıyla eşler: { [RM adı]: kayıt }. Önce soyad baş harfi verilenler
- * ("Bora K."), sonra yalın adlar kalan adaylar içinden; tek aday kalmazsa eşleşme yok.
- */
 export function matchPeople(names, people) {
   const parsed = names.map((name) => {
     const t = fold(name).split(/\s+/).filter(Boolean)
@@ -141,7 +126,6 @@ export function matchPeople(names, people) {
   return out
 }
 
-/** Eşleşen kişinin kayıttaki adı; yoksa bilinen tam adı, o da yoksa RM'deki ad. */
 export function fullName(people, name) {
   return people?.get(name)?.name || KNOWN_NAMES[name] || name
 }

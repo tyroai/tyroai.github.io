@@ -21,16 +21,6 @@ import { returnFocusTo } from "./postStamp"
 import { usePostPager } from "./usePostPager"
 import "./phoneReader.css"
 
-/**
- * Keşfet gönderisinin telefon okuyucusu — Fotoğraflar / Instagram gibi tam ekran: üstte ince
- * çubuk (kapat · konum "3 / 24" ve önceki/sonraki · ⋯), ortada yatay kayan gönderiler (sabit şerit), altta
- * başparmağın yerinde eylem çubuğu (Beğen · TYRO ile özetle · Paylaş · Kaydet).
- * Yatay, çünkü dikey kaydırma gönderiyi OKUMAYA ait (gövde uzun bülten) ve korumalı çerçevenin
- * sonu sayfadan görülemez — "sona gelince sonrakine geç" kurulamaz. Gmail de postalar arasında
- * yatay kaydırır.
- * Gezinme adresi `replace` ile değiştirir (`useFeedNav`): Geri okuyucuyu tek adımda kapatır.
- * Üst çubuktan aşağı çekmek kapatır (`useSheetDrag`, uygulamanın çekmeceleriyle aynı).
- */
 export function PhoneReader({
   post,
   photo,
@@ -48,8 +38,6 @@ export function PhoneReader({
   const at = list ? list.findIndex((p) => p.id === post.id) : -1
   const prev = at > 0 ? list[at - 1] : null
   const next = at >= 0 && at < list.length - 1 ? list[at + 1] : null
-  // Bütün liste sabit şeritte (sayfalar gezinmede yer değiştirmez — `usePostPager`); dolu olan
-  // yalnız geçerli ve iki komşusu, ötekiler boş yer tutucu.
   const panes = at >= 0 ? list : [post]
   const here = Math.max(at, 0)
   const listKey = useMemo(() => list?.map((p) => p.id).join(" ") ?? "", [list])
@@ -60,7 +48,6 @@ export function PhoneReader({
 
   function onKeyDown(e) {
     if (e.metaKey || e.ctrlKey || e.altKey || e.target.closest?.("input, textarea")) return
-    // Portaldaki menü ve pencerelerin tuşları React ağacından buraya kabarır: onlarda gezinme yok.
     if (!e.currentTarget.contains(e.target)) return
     const rtl = document.documentElement.dir === "rtl"
     const back = e.key === "k" || e.key === (rtl ? "ArrowRight" : "ArrowLeft")
@@ -79,7 +66,6 @@ export function PhoneReader({
         side="bottom"
         showCloseButton={false}
         className="fr-sheet"
-        // Sohbet rıhtımı da Escape dinliyor: okuyucuyu kapatan Escape rıhtımı kapatmasın.
         onEscapeKeyDown={(e) => e.stopPropagation()}
         onKeyDown={onKeyDown}
         onOpenAutoFocus={() => {
@@ -108,7 +94,7 @@ export function PhoneReader({
                 target={prev}
                 onGo={go}
               />
-              {/* Konum her gezinmede okunur: ekran okuyucu hangi gönderide olduğunu bilir. */}
+              { }
               <span aria-live="polite" className="fr-count">
                 <span aria-hidden="true">
                   {num.format(at + 1)} / {num.format(list.length)}
@@ -163,7 +149,6 @@ export function PhoneReader({
   )
 }
 
-/** Önceki/sonraki. Uçta `aria-disabled`: `disabled` düğme klavye odağını düşürür. */
 function NavButton({ icon, label, target, onGo }) {
   return (
     <button

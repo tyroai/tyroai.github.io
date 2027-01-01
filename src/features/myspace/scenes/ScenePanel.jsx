@@ -21,20 +21,6 @@ function Toggle({ on, name, note, onClick }) {
   )
 }
 
-/**
- * SAHNE PANELİ — açık sahnenin ayarları (prototip "Sahneyi düzenle"): küçük yerleşim haritası,
- * kartları aç-kapa (kapalılar: başka bir sahnede açık olanlar ve bu panelde az önce kapatılanlar),
- * katalogdan kart ekleme, yerleşimi düzenleme (sürükle, boyutlandır) ve "ne zaman açılsın" kuralı.
- * Kendi sahnende en altta "Sahneyi sil". Kapsayıcıyı çağıran seçer: geniş ekranda panonun yanında
- * sütun, dar ekranda sağ panel, telefonda alt çekmece (`HomeScenes`).
- *
- * `board`: panonun verdiği parçalar (`HomeBoard`): `cards` (açık kartlar `{ id, slot }`), `shape`
- * (yuvalar: `{ id, wide }`), `hidden` (eklenebilir kimlikler), `others` (öteki sahnelerin kartları),
- * `nameOf`, `add`, `remove`, `openCatalog`.
- *
- * `kadran`: Kadran düzeninde harita yok (kadran kartının yerini göstermiyordu) ve "Katalogdan kart
- * ekle" ile "Yerleşimi düzenle" listenin üstünde (ürün sahibi).
- */
 export function ScenePanel({
   scene,
   board,
@@ -49,7 +35,6 @@ export function ScenePanel({
   kadran = false,
 }) {
   const { t } = useLocale()
-  // Bu panelde kapatılanlar listede kalır: yanlış kapatılan kart tek dokunuşla geri açılır.
   const [recent, setRecent] = useState([])
   const hidden = new Set(board.hidden)
   const off = recent.filter((id) => hidden.has(id)).map((id) => ({ id, scene: null }))

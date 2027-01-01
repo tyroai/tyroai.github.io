@@ -19,20 +19,6 @@ import { usePhone } from "./layout/phone"
 import { exportRecords } from "./period/exportRecords"
 import { PhoneSummary } from "./summary/PhoneSummary"
 
-/**
- * "BİLGİLERİM" — ferah tek kolon: bölüm başlığı ("Kayıtların") → altı çizili sekmeler → araç
- * çubuğu → aylık gruplar (beyaz, gölgeli kartlarda). Dönem ve özet geniş ekranda
- * sayfanın gradyan kartında (`SelfHero`), telefonda burada (`PhoneSummary`). Sağ kolon ve rapor bölmesi yok: kırılımlar
- * özet kartının ipucunda; soru kayıt ayrıntısındaki "TYRO'ya sor"da ve sohbette. Sekme değişince gövde yumuşakça belirir.
- * Telefon düzeninde (`usePhone`) özet tek kartta üç değer (`PhoneSummary`), sekmeler yapışkan
- * (`StickyBar`), arama + "Süzgeç" çekmecesi (`PhoneToolbar`), hemen ardından liste.
- * Liste özeti satırı, uyarı çipleri ve "Rapor" düğmesi yok (ürün sahibinin kararı).
- * Seçimler adreste (`update` → `nextParams`), türetilmiş veri `useRecordsView`te.
- * `onNew(tür)`: yeni talep formu
- * (boş listenin eylemi); `accrual`: sonraki izin hak edişi tahmini (`nextAccrual`; işe giriş
- * bilinmiyorsa null) — özet kutusu gösterir. `plain` (Kartlar düzeni): bölüm başlığı ve sekme
- * şeridindeki "Yeni" yok — ikisi de sayfanın üst çubuğunda; liste kartların hemen ardından gelir.
- */
 export function MyRecords({
   data,
   sel,
@@ -64,23 +50,18 @@ export function MyRecords({
     onQuery("")
     clearFilters()
   }
-  // Kartlar düzeninde liste düz satırlı ve yanında seçili kaydın paneli (`cards/RecordsPane`).
   const List = plain ? RecordsPane : RecordList
   const total = data?.[tabOf(tab).data]?.length ?? 0
-  // Temsilciler sekmesi kendi panelini çizer (araç çubuğu ve aylık liste yok).
   const panel = isPanelTab(tab)
   const canDelegate = useNewKinds().some((k) => k.id === "delegate")
   const filtered = Boolean(query || view.filters.status || view.filters.facet || view.filters.month)
 
-  // Masaüstünde sekmelerin sağ ucunda "Yeni" düğmesi (izin · masraf · iş avansı); ray ikisinin
-  // altından geçer. Telefonda sekmeler tam en, "Yeni" sağ altta yüzen düğme (`NewRequestFab`).
   const tabs = (
     <div data-tour="ss-tabs" className="flex items-end gap-3 shadow-[inset_0_-1px_0_var(--border)]">
       <div className="min-w-0 flex-1">
         <RecordTabs data={data} tab={tab} year={year} onTab={(id) => update({ tab: id })} />
       </div>
       {onNew && !phone && !plain && (
-        // Yenile "Yeni"nin solunda da: kayıtlar 1 saat taze tutulur, güncel veri isteyen buradan çeker.
         <div className="flex shrink-0 items-center gap-1 pb-2">
           <RefreshButton
             iconOnly
@@ -105,7 +86,7 @@ export function MyRecords({
 
   return (
     <>
-      {/* İlk ziyarette kısa tur: kayıtlar okununca (yüklenirken ve Ekibim'de bu bileşen yok). */}
+      { }
       <Tour id="selfservice" page />
       {phone && onNew && <NewRequestFab onNew={onNew} />}
       {phone && (
@@ -128,7 +109,7 @@ export function MyRecords({
         aria-labelledby="ss-records"
         className={cn("min-w-0", !phone && (plain ? "mt-5" : "mt-8"))}
       >
-        {/* Görünür başlık sayfanın en üstünde (`SelfServicePage`); bölümün adı okuyucuya. */}
+        { }
         <h2 id="ss-records" className="sr-only">
           {t("selfService.records")}
         </h2>

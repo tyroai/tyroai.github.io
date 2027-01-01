@@ -5,16 +5,6 @@ import { DropdownMenuItem } from "@/components/ui/dropdown-menu"
 import { InlineAction } from "@/components/ui/inline-action"
 import { useLocale } from "@/hooks/useLocale"
 
-/**
- * UYGULAMANIN TEK YENİLE DÜĞMESİ — Keşfet'in hapı (`InlineAction`): gri kapsül "⟳ Yenile", basınca
- * kayan yükleme çubuğu, bitince onay dairesi. `iconOnly`: dar yerde (telefon, dar araç çubuğu) aynı
- * düğmenin yalnız simgeli dairesi — okurken simge döner. Her sayfa yalnız kendi yenileme mantığını verir.
- *
- * `onRefresh` söz döndürürse sonucu (`false` = başarısız, onay yok) beklenir; döndürmezse (çoğu
- * kanca "ateşle ve unut") iş `busy` ile izlenir: `busy` açılıp kapanınca onay. `busy` hiç açılmazsa
- * (önbellek anında döndü) kısa bir süre sonra onaylanır — düğme yüklemede asılı kalmaz.
- * Ayrıntı: `docs/design-system.md` › Araç çubuğu standardı.
- */
 export function RefreshButton({ onRefresh, busy = false, iconOnly = false, label, className }) {
   const { t } = useLocale()
   const pending = useRef(null)
@@ -57,10 +47,6 @@ export function RefreshButton({ onRefresh, busy = false, iconOnly = false, label
   )
 }
 
-/**
- * Menüdeki Yenile satırı (widget kartının ••• menüsü): aynı simge ve etiket, menü öğesi olarak.
- * Süren iş kartın kendisinde görünür (menü kapanır); `disabled` bekleme süresi için.
- */
 export function RefreshMenuItem({ onSelect, disabled = false, className }) {
   const { t } = useLocale()
   return (

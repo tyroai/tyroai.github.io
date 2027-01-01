@@ -13,7 +13,6 @@ import { useRadioRoving } from "./ProfilePage/useRadioRoving"
 import "./pageLayoutPicker.css"
 import "./sceneStripPicker.css"
 
-/** Şeridin küçük şeması: yazı yok, biçimin iskeleti (okuyucuya gizli). */
 function Sketch({ id }) {
   if (id === "picker")
     return (
@@ -46,10 +45,6 @@ function Sketch({ id }) {
   )
 }
 
-/**
- * Profil › Görünüm › Sahne şeridi: Anasayfa'daki sahne seçicisinin biçimi (seçici, sekmeler,
- * simgeler). Seçim anında uygulanır (`lib/sceneStrip`).
- */
 export function SceneStripPicker() {
   const { t } = useLocale()
   const chosen = useSyncExternalStore(subscribeSceneStrip, readSceneStrip, readSceneStrip)

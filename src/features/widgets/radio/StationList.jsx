@@ -15,7 +15,6 @@ const live = (radio, st) => on(radio, st) && radio.status === "playing"
 const PAGER_BTN =
   "relative grid size-6 place-items-center rounded-full text-(--r-fg2) transition after:absolute after:-inset-2 pointer-coarse:after:content-[''] hover:bg-(--r-hover) hover:text-(--r-fg) focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--r-ring) aria-disabled:opacity-30 aria-disabled:hover:bg-transparent"
 
-/** Koyu kartın sayfa çeviricisi (‹ 1/10 ›) — Pano'nun `Pager`ının aynısı, koyu zemine. */
 export function RadioPager({ pager, label }) {
   const { t } = useLocale()
   if (pager.pages < 2) return null
@@ -51,16 +50,6 @@ export function RadioPager({ pager, label }) {
   )
 }
 
-/**
- * Geniş kartın sağ bölmesi — Spotify'ın kuyruğu gibi: kapak · ad, çalanda çubuklar, yakındakinde
- * konum glifi; favori kalbi üstüne gelince ya da odakta (dokunmatikte her zaman). Satıra
- * basmak çalar, çalana basmak duraklatır. `dense` (v2'nin dar boyu): satır 30px, kapak 24px,
- * çubuk ve konum glifi yok (ad sığsın; çalan satır zemininden belli).
- * Liste KAYAR (`useStationScroll`): kutu tam `rows` satır boyunda, satırlar kutuya oturur.
- * Klavyede tek sekme durağı (40 satırın 80 düğmesi sekmeyi doldurmasın): ok tuşları satırlar
- * arasında gezer, Home/End uçlara; etkin satır istasyonun KİMLİĞİYLE tutulur (favori başa
- * çıkınca sıra değişiyor). Çalan istasyon değişince (sonraki/önceki) görünür olur.
- */
 export function StationList({
   stations,
   scroll,
@@ -79,8 +68,6 @@ export function StationList({
   )
   const playingId = radio.station?.id
 
-  // Çalan istasyon değişince (medya tuşu, sonraki/önceki) görünmüyorsa kutuya getir — her
-  // istasyon için BİR kez: liste gezinirken favori eklemek kaydırmayı geri almasın.
   const shownFor = useRef(null)
   useEffect(() => {
     if (shownFor.current === playingId) return
@@ -94,7 +81,6 @@ export function StationList({
     ul.scrollTo({ top, behavior: scrollBehavior() })
   }, [playingId, stations, box])
 
-  // Odaktaki satır yer değiştirince (favori başa çıktı) kutuda görünür kalsın.
   useEffect(() => {
     const li = document.activeElement?.closest?.("li")
     if (!box || !li || li.parentElement !== box) return
@@ -131,8 +117,6 @@ export function StationList({
       aria-label={t("widgets.radio.stations")}
       className={cn(
         "relative flex min-w-0 shrink-0 snap-y snap-mandatory flex-col gap-0.5 overflow-y-auto [scrollbar-width:none] pointer-coarse:overflow-y-hidden [&::-webkit-scrollbar]:hidden",
-        // Tam satır boyu: 4 × 36 + 3 × 2 · dar boyda 3 × 30 + 2 × 2. `className`: başka kap
-        // (Tyrofy sahnesinin listesi) boyu ve dokunmatik kaydırmayı kendisi verir.
         dense ? "h-[5.875rem]" : "h-[9.375rem]",
         className,
       )}

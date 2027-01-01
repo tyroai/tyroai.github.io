@@ -5,7 +5,6 @@ import { toRow, type SessionRow } from "./sessionsModel"
 export type SessionRange = "day" | "week" | "month"
 
 interface Loaded {
-  /** Satırların ait olduğu aralık: istenen aralıktan farklıysa okuma sürüyor. */
   range: SessionRange | null
   ok: boolean
   rows: SessionRow[]
@@ -28,11 +27,6 @@ async function readSessions(range: SessionRange): Promise<Result> {
   }
 }
 
-/**
- * Oturum listesi, görevliden (`api/tyro` › sessions, yalnız uygulama yöneticisi). Sekme açılınca
- * ve aralık değişince bir kez okunur; otomatik yenileme yok (Hata kaydı ile aynı). Okuma sürerken
- * eldeki satırlar kalır; "yükleniyor" istenen aralıkla eldekinin farkından çıkar.
- */
 export function useSessionLog(range: SessionRange) {
   const [loaded, setLoaded] = useState<Loaded>({
     range: null,

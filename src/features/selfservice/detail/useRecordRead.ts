@@ -5,10 +5,6 @@ export type RecordRead<T> = { status: "loading" | "ready" | "error"; rows: T[] }
 
 type Cache<T> = ReturnType<typeof createSessionCache<string, T[]>>
 
-/**
- * Açık kaydın yanında ayrıca okunan liste (onay kimde, geçmiş): pencere beklemez, okunan kısa süre
- * bellekte kalır, uçuştaki okuma paylaşılır.
- */
 export function useRecordRead<T>(
   cache: Cache<T>,
   read: (kind: string, id: string) => Promise<T[]>,

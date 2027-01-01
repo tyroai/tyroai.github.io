@@ -13,17 +13,10 @@ import { isLocked } from "@/features/selfservice/lib/expenseColumns"
 import { cn } from "@/lib/utils"
 import { columnLabel } from "./formUi"
 
-// Sohbet rıhtımı Escape'i pencerede dinliyor: menüyü kapatan Escape rıhtımı kapatmasın.
 const keepEscape = (e) => e.stopPropagation()
 const ARROW =
   "grid size-6 place-items-center rounded-md text-muted-foreground/70 transition hover:bg-foreground/[0.06] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 disabled:pointer-events-none disabled:opacity-30 pointer-coarse:size-9"
 
-/**
- * Izgaranın başlık satırındaki "Kolonları düzenle" (ikonu marka tonunda) — kolon menüsü: hangi alan ızgarada görünsün
- * (zorunlular hep görünür) ve hangi sırayla. Sıra tutamaçla sürüklenir ya da oklarla taşınır
- * (klavye, dokunmatik). Izgarada olmayan alanlar kalemin "Ayrıntı"sında kalır. Düzen yerel
- * depoda (`useExpenseColumns`).
- */
 export function ColumnMenu({ columns }) {
   const { t, locale } = useLocale()
   const titleId = useId()

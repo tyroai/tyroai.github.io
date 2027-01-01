@@ -6,7 +6,6 @@ import { TIMELINE_KINDS, toggleKind } from "../lib/timelineKinds"
 import { kindLabel } from "./teamText"
 import { FILTER_CHIP, KindMark } from "./TimelineLegend"
 
-/** Basılan düğme şeridin ortasına gelir: solan uçta yarım kalmasın (sayfa dikeyde kaymaz). */
 function center(el, behavior) {
   const strip = el.parentElement
   const box = strip.getBoundingClientRect()
@@ -14,11 +13,6 @@ function center(el, behavior) {
   strip.scrollBy({ left: r.left - box.left - (box.width - r.width) / 2, behavior })
 }
 
-/**
- * Yaklaşanlar'ın tür filtresi (telefon ve dar kap; genişte çizelgenin göstergesi süzer): başlığın
- * altında yana kayan düğmeler, "Tümü" başta. Yalnız dönemde kaydı olan türler, sayılarıyla; seçili
- * tür kaydı olmayan döneme geçilince de görünür kalır. Tek tür varsa seçilecek bir şey yok, çizilmez.
- */
 export function UpcomingFilter({ counts, picked, onPick, className }) {
   const { t, locale } = useLocale()
   const reduce = useReducedMotion()
@@ -34,7 +28,6 @@ export function UpcomingFilter({ counts, picked, onPick, className }) {
     <div
       role="group"
       aria-label={t("selfService.team.timeline.legend.filter")}
-      // Sağ uç solar: şeridin devamı olduğu kesik düğmeden anlaşılır.
       className={cn(
         "flex min-w-0 items-center gap-1 overflow-x-auto overscroll-x-contain py-0.5 pe-8 [mask-image:linear-gradient(to_right,#000_calc(100%-2rem),transparent)] [scrollbar-width:none] rtl:[mask-image:linear-gradient(to_left,#000_calc(100%-2rem),transparent)] [&::-webkit-scrollbar]:hidden",
         className,

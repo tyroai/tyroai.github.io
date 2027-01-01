@@ -1,9 +1,5 @@
 const KEYS = new Set(["ArrowDown", "ArrowUp", "Home", "End"])
 
-/**
- * Kişi satırları arasında klavye: ↑/↓ bir önceki/sonraki, Home/End ilk/son `[data-team-row]`
- * düğmesi (aynı kap içinde). Sekme tuşu sırası değişmez; oklar yalnız kısayol.
- */
 export function rowNav(event) {
   if (!KEYS.has(event.key)) return
   const items = [...event.currentTarget.querySelectorAll("[data-team-row]")]

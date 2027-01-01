@@ -1,11 +1,6 @@
 import { formatClock, timeFormatter } from "@/lib/clockFormat"
 import { cn } from "@/lib/utils"
 
-/**
- * Header saati: üstte saat, altında "Paz 11 Eki" — iki satır da dolu, saat ağırlık ve
- * renkle ayrışır. 12 saatlik dillerde "AM/PM" bir kademe küçük ve soluk. Telefonda gizli
- * (yalnız ikon kalır).
- */
 export function ClockText({ now, locale, className }) {
   const { weekdayShort, dateShort } = formatClock(now, locale)
   return (

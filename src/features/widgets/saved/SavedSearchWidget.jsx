@@ -40,7 +40,7 @@ function Row({ r, locale, t }) {
         title={r.title}
         className="-mx-2 flex min-h-10 items-center gap-2.5 rounded-xl px-2 transition hover:bg-accent/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 pointer-coarse:min-h-11"
       >
-        {/* Dar kartta tür karesi yok: yer dosya adına kalsın (uzantı adın sonunda). */}
+        { }
         <span
           className={cn(
             "grid size-8 shrink-0 place-items-center rounded-lg @max-[16rem]/widget:hidden",
@@ -61,7 +61,7 @@ function Row({ r, locale, t }) {
             <span className="shrink-0 rounded-full bg-brand/10 px-1.5 py-0.5 text-[0.59375rem] font-semibold text-brand-ink @max-[16rem]/widget:hidden">
               {t("widgets.saved.new")}
             </span>
-            {/* Dar kartta hap yerine nokta: ad kesilmesin. */}
+            { }
             <span
               role="img"
               aria-label={t("widgets.saved.new")}
@@ -74,12 +74,6 @@ function Row({ r, locale, t }) {
   )
 }
 
-/**
- * Kayıtlı arama — CoA, konşimento, sertifika gibi 1–2 aramayı iğnelersin; her birinin en yeni üç
- * dosyası ve son bakışından sonra gelenlere "Yeni" (kendi değiştirdiğin sayılmaz). Arama
- * Dosyalarım'ınki (`useFilesSearch`, bellek önbelleği çıkışta silinir); kayıtta yalnız arama metni
- * ve bakış anı. İşaretler bu ziyaret boyunca kalır, sonraki ziyarette düşer.
- */
 export default function SavedSearchWidget({ className }) {
   const { t, locale } = useLocale()
   const { accounts } = useMsal()
@@ -89,14 +83,12 @@ export default function SavedSearchWidget({ className }) {
   const { list, add, remove, seen } = useSavedSearches()
   const [pick, setPick] = useState(null)
   const [editing, setEditing] = useState(false)
-  // Ziyaretin başındaki bakış anları: "Yeni" işareti açılır açılmaz silinmesin.
   const [visit] = useState(() => new Map(list.map((s) => [s.id, s.seen])))
   const active = list.find((s) => s.id === pick) ?? list[0] ?? null
   const other = list.find((s) => s !== active) ?? null
   const since = (s) => (s ? (visit.get(s.id) ?? s.seen) : 0)
   const activeSince = since(active)
   const otherSince = since(other)
-  // ••• › Yenile: iki kayıtlı arama bellek atlanarak yeniden sorulur (sayaç `useFilesSearch`e).
   const [nonce, setNonce] = useState(0)
   useCardRefresh(() => setNonce((n) => n + 1))
   const opts = { firstPage: SEARCH_PAGE, nonce }

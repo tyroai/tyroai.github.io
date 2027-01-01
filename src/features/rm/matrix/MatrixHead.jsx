@@ -13,8 +13,6 @@ function weekdayShort(n, locale) {
 const BAND =
   "h-7 border-b border-s border-border/50 bg-background px-2 text-center text-[0.6875rem] font-semibold tracking-[0.04em] text-foreground/75"
 
-/** Sütunun alt başlığı: gün (haftanın günü + tarih), hafta (H43 + tarih) ya da ay. `dim`: ikinci
- * satır soluk (bugünün sütunu marka renginde; soluklaşırsa okunmaz). */
 function Leaf({ c, zoom, locale, rt, dim }) {
   const soft = dim ? "opacity-70" : ""
   if (zoom === "day") {
@@ -41,11 +39,6 @@ function Leaf({ c, zoom, locale, rt, dim }) {
   return <span className="font-semibold uppercase">{monthLabel(y, m, locale)}</span>
 }
 
-/**
- * Katlı başlık (HTML matrisinin dili): gün görünümünde Ay › Hafta › Gün, hafta görünümünde
- * Ay › Hafta, ay görünümünde Yıl › Ay. İlk sütun ve Σ bütün katları kaplar; bugünün sütunu
- * marka renginde ve altı çizili.
- */
 export function MatrixHead({ cols, zoom, todayIdx, corner }) {
   const { rt, locale } = useRmText()
   const monthBands = bandsFor(cols, monthKey).map((b) => {

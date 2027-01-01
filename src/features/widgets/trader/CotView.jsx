@@ -11,10 +11,6 @@ const TREND = {
   flat: "bg-muted text-foreground/75",
 }
 
-/**
- * COT: her pazarda fonların net pozisyonu (uzun − kısa, kontrat) ve haftalık değişimi; ipucunda
- * uzun · kısa · açık pozisyon. Alt satırda verinin tarihi ve kaynak.
- */
 export function CotView({ cot, pager }) {
   const { t, locale } = useLocale()
   const num = getNumberFormat(locale)
@@ -48,8 +44,8 @@ export function CotView({ cot, pager }) {
               <span className="shrink-0 text-[0.8125rem] font-semibold tabular-nums">
                 {signed.format(m.net)}
               </span>
-              {/* Dar kartta (içerik < 16rem) hapta yalnız ok: sayıyla en dar kartta taşıyordu;
-                  değişim ekran okuyucuda ve ipucunda. */}
+              {
+}
               {m.netChange != null && (
                 <span
                   aria-hidden="true"

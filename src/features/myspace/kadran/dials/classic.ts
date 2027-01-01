@@ -1,8 +1,3 @@
-/**
- * Klasik kadran: günün tek halkası (12 saat = 360°, 08–20 bir tur) üstünde akrep ve yelkovan.
- * Ortadaki tarih ve "Sıradaki" bilgisi ibrelerin uğramadığı yere oturur; gezinirken bilgi yerini
- * "Şimdi" kapsülüne bırakır (`pill`). Saniye ibresi ayrı katmanda CSS ile döner (kare başına JS yok).
- */
 import { angS, near, pt } from "../lib/geometry"
 import { hhmm, nextItem } from "../lib/dayModel"
 import { el, group } from "../lib/svg"
@@ -30,7 +25,6 @@ const ID = {
   sec: "kd-c-sec",
 } as const
 
-// Tarih dört yerden birine (tepe, alt, sağ, sol), bilgi tepeye ya da alta.
 const DATE_AT: Record<number, [number, number]> = {
   0: [0, -56],
   180: [0, 46],
@@ -38,10 +32,6 @@ const DATE_AT: Record<number, [number, number]> = {
   270: [-58, -8],
 }
 
-/**
- * Akrep ve yelkovanın uğramadığı yerler: bilgi önce alta (akrep 2, yelkovan 1 puan "dolu"),
- * doluysa tepeye; tarih kalan üç yerin en boşuna.
- */
 export function zones(now: number): { info: 0 | 180; date: number } {
   const hA = angS(now)
   const mA = ((now % 60) / 60) * 360
@@ -58,12 +48,10 @@ function drawComp(g: SVGGElement, ctx: DialCtx): void {
   const [dx, dy] = DATE_AT[date]
   el("text", { class: "cp-l", x: dx, y: dy }, g).textContent = weekdayShort(ctx)
   el("text", { class: "cp-v", x: dx, y: dy + 16 }, g).textContent = dayOfMonth(ctx)
-  // Gezinirken bu yer "Şimdi" kapsülünün.
   if (ctx.scrubbing) return
   const iy = info === 0 ? -98 : 0
   const n = nextItem(ctx.model, now)
   if (!n) {
-    // Hiç kayıt yoksa "gün tamam" yanıltır: takvim boş.
     const empty = !ctx.model.items.some((x) => !x.prop)
     el("text", { class: "cp-l", x: 0, y: 46 + iy }, g).textContent = t(
       empty ? "kadran.saat.empty" : "kadran.saat.dayDone",
@@ -79,7 +67,6 @@ function drawComp(g: SVGGElement, ctx: DialCtx): void {
     : `${hhmm(n.start)} · ${dur(t, Math.ceil(n.start - now))}`
 }
 
-/** Gün batımı noktası: halkanın dışında, batış saatinin yerinde. */
 function drawSun(g: SVGGElement, sunset: number | null, night: number): void {
   const key = String(sunset ?? "")
   if (g.dataset.at === key) return
@@ -90,11 +77,6 @@ function drawSun(g: SVGGElement, sunset: number | null, night: number): void {
   el("circle", { class: "sun", cx, cy, r: 2.6 }, g)
 }
 
-/**
- * Saniye ibresi: 60 adımlı CSS dönüşü; gecikmesi saatin saniyesinden. Her çizimde yeniden kurulur:
- * dinlenme kipi döngüyü durdurup bıraktığında kayan saniye dakikada bir düzelir. Gezinirken ve
- * azaltılmış harekette yok.
- */
 function drawSeconds(svg: SVGSVGElement, ctx: DialCtx): void {
   svg.querySelector(`#${ID.sec}`)?.remove()
   if (ctx.scrubbing || ctx.reduce) return

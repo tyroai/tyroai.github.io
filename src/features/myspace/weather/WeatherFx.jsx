@@ -1,7 +1,5 @@
 import { useId } from "react"
 
-// Sabit dağılım: yeniden çizimde tanelerin konumu ve ritmi sıçramasın.
-// Köşkte ilk 24 tane; köşksüz gökte (`dense`) 40 — düz degradede seyrek kalıyordu.
 const SNOWFLAKES = Array.from({ length: 40 }, (_, i) => ({
   x: (i * 41 + 7) % 100,
   size: 1.5 + ((i * 7) % 5) * 0.45,
@@ -11,12 +9,6 @@ const SNOWFLAKES = Array.from({ length: 40 }, (_, i) => ({
   rest: (i * 29 + 11) % 100,
 }))
 
-/**
- * Yağmur iki katman: yakın (112 px karo, hızlı) ve uzak (80 px karo, yavaş, soluk). Satır içi SVG
- * desen — CSS resmi DEĞİL: maske ya da arka plan resmi olunca Chromium süs katmanını sayfanın en
- * büyük içeriği (LCP) sayıyordu; hava verisi gelince çizildiği için soğuk açılış ölçümü 3,3 sn
- * çıkıyordu. SVG şekli LCP adayı değil. Desen kimliği `useId`: kart gizli bir kopyada da çizilebilir.
- */
 function Rain() {
   const id = useId()
   return (
@@ -49,12 +41,6 @@ function Rain() {
   )
 }
 
-/**
- * Kartın tamamına yağış ve hava efekti — yağmur (fırtınada şimşekle), kar, sis. Köşk katmanında
- * (`EstateLayer`) fotoğrafın üstünde; köşk kapalıyken de kartın gökyüzünde (`SkyCard`): yağmur
- * yalnız bulut simgesinin altında yağıyordu. Kurallar `estateEffects.css`te (`.sky-estate`
- * kabının değişkenleriyle); başlık ve dip satırında maskeyle hafifler, azaltılmış harekette durur.
- */
 export function WeatherFx({ weather, dense = false }) {
   const flakes = dense ? SNOWFLAKES : SNOWFLAKES.slice(0, 24)
   return (

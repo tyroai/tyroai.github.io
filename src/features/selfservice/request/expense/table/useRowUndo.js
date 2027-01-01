@@ -1,11 +1,5 @@
 import { useCallback, useEffect, useState } from "react"
 
-/**
- * Silinen son kalemin geri alınması: 8 saniye boyunca ızgaranın alt şeridinde "Kalem 3 silindi ·
- * Geri al". Pencerenin içinde durur, çünkü bildirim (toast) kipli pencerenin arkasında kalıyor:
- * tıklanamıyor, klavyeyle ulaşılamıyor, birincil düğmeyi örtüyor. Kişi şeridin üstündeyken ya da
- * odak oradayken süre işlemez. Yeni silme öncekini kalıcı yapar.
- */
 export function useRowUndo(ms = 8000) {
   const [last, setLast] = useState(null)
   const [hold, setHold] = useState(false)

@@ -3,11 +3,6 @@ import { getNumberFormat } from "@/lib/intl-cache"
 const PCT = { style: "percent", signDisplay: "exceptZero", maximumFractionDigits: 0 }
 const pct = (x) => `${(x * 100).toFixed(2)}%`
 
-/**
- * Sahne kartının tek satırlık görseli (12 px, `aria-hidden`; cümlenin tamamı ekran okuyucuda):
- * bu haftanın toplantısı geçen haftaya karşı, günün odak şeridi, köprünün gün kareleri, haftanın
- * gün sütunları. Bir kez çizilir (`orb-draw`), döngü yok.
- */
 export function SceneVisual({ visual, locale }) {
   if (!visual) return null
   switch (visual.type) {

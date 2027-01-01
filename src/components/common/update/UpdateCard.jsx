@@ -14,7 +14,6 @@ import "./UpdateCard.css"
 
 const MAX_NOTES = 3
 
-/** Maskot ayrı parça: yayından sonra silinmişse kart çökmez, küre yeri boş kalır (sayfa yenilenmez). */
 class OrbGuard extends Component {
   state = { failed: false }
   static getDerivedStateFromError() {
@@ -24,17 +23,10 @@ class OrbGuard extends Component {
     return this.state.failed ? null : this.props.children
   }
 }
-/** Giriş yayının oturma süresi: yığın kartın SON yerine göre ölçülsün. */
 const SETTLE_MS = 450
 const BUTTON =
   "inline-flex items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 text-[0.8125rem] transition-colors disabled:cursor-default pointer-coarse:min-h-11 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
 
-/**
- * "Yeni sürüm hazır" kartı (`UpdatePrompt` açar). Yeni sürümde ne olduğunu söyler: çalışan
- * sürümün bilmediği Yenilikler kayıtlarından ilk üçü (`version.json` ↔
- * `import.meta.env.TYRO_BUILD.seen`); kayıt yoksa genel metin. "Yenile"ye basınca kart
- * kapanmaz, düğme "Yenileniyor…" der — sayfa gidene kadar ne olduğu görünür.
- */
 export function UpdateCard({ release, onApply, onLater }) {
   const { t, locale } = useLocale()
   const { canOpen } = usePageAccess()
@@ -45,8 +37,6 @@ export function UpdateCard({ release, onApply, onLater }) {
   const when = release?.builtAt ? builtLabel(release.builtAt, release.fetchedAt, locale) : ""
   const cardRef = useRef(null)
 
-  // Kart alt-ortada; açıkken sağ alttaki bildirim yığını ona binmesin (dar ekranda ve telefonda
-  // ikisi aynı yere düşer). Kaçınma alanı olur, yığın kart oturunca ve kapanınca yeniden yerleşir.
   useEffect(() => {
     const el = cardRef.current
     if (!el) return undefined
@@ -72,14 +62,14 @@ export function UpdateCard({ release, onApply, onLater }) {
       transition={{ type: "spring", stiffness: 360, damping: 22, mass: 0.9 }}
       className="pointer-events-auto relative w-[min(27rem,calc(100vw-2rem))] overflow-hidden rounded-2xl border border-border bg-card text-card-foreground shadow-2xl ring-1 ring-brand/15"
     >
-      {/* Üst kenarda marka kılpayı: bildirimi bir duyuruya çeviren tek çizgi. */}
+      { }
       <span
         aria-hidden="true"
         className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-brand-via to-transparent"
       />
       <div className="flex items-stretch">
-        {/* Maskot küreden geniş bir tuval çizer (56 px küre ≈ 72 px kutu): sütun 5rem. Çok
-            dar telefonda sütun düşer, metne yer kalsın. */}
+        {
+}
         <div className="relative flex w-20 shrink-0 items-center justify-center bg-gradient-to-br from-brand-soft/70 via-brand-soft/25 to-transparent max-[22.5rem]:hidden">
           <OrbGuard>
             <BrandOrb
@@ -128,7 +118,7 @@ export function UpdateCard({ release, onApply, onLater }) {
               {t("update.body")}
             </p>
           )}
-          {/* Eylemler metnin altında ve sona hizalı (snackbar kuralı). */}
+          { }
           <div className="mt-3.5 flex items-center justify-end gap-1.5">
             <button
               type="button"

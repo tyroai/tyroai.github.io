@@ -1,10 +1,5 @@
 import { useEffect, useState } from "react"
 
-/**
- * Ekranda duran saat için "şimdi": bir sonraki DAKİKA SINIRINA kurulan zamanlayıcıyla
- * tazelenir (her tur yeniden hizalanır, sapma birikmez; `setInterval(60 sn)` duvardaki
- * saatten 59 sn geri kalabiliyordu). Sekmeye dönülünce hemen tazelenir.
- */
 export function useMinuteNow() {
   const [now, setNow] = useState(() => new Date())
   useEffect(() => {

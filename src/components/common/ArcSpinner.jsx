@@ -1,10 +1,6 @@
 import { motion } from "motion/react"
 import { cn } from "@/lib/utils"
 
-/**
- * Orb inene kadar dönen çember. `currentColor` çizer: hangi yüzeyin üstünde olduğunu
- * ve rengini çağıran söyler. Ayrı dosyada, çünkü kopyalar zamanla farklı hızda döner.
- */
 export function ArcSpinner({ className }) {
   return (
     <motion.svg
@@ -23,7 +19,6 @@ export function ArcSpinner({ className }) {
         stroke="currentColor"
         strokeWidth="2.5"
         strokeLinecap="round"
-        // Çevrenin (2π·9 ≈ 56,5) ~%30'u çizili, gerisi açık.
         strokeDasharray="17 40"
       />
     </motion.svg>

@@ -15,7 +15,6 @@ const BUTTON =
   "inline-flex h-12 items-center justify-center gap-2 whitespace-nowrap rounded-full px-6 text-[0.9375rem] font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-background [&_svg]:size-[1.125rem] [&_svg]:shrink-0"
 const SECONDARY =
   "border border-border bg-background text-foreground/85 shadow-xs hover:bg-foreground/[0.04] hover:text-foreground focus-visible:ring-brand/40"
-// Temsilcinin rengi: girişteki "Temsilci ata" düğmesi, başlık kutusu ve bu düğme aynı mor.
 const VIOLET =
   "bg-violet-600 text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.18),0_8px_20px_-8px_rgb(76_29_149/0.55)] hover:bg-violet-700 focus-visible:ring-violet-500/40 active:scale-[0.98] dark:bg-violet-500 dark:hover:bg-violet-600"
 
@@ -24,12 +23,6 @@ const dateOf = (iso) => {
   return new Date(y, m - 1, d)
 }
 
-/**
- * Temsilci ata — izin ERP'ye işlendikten sonra aynı pencerede: başlık (mor kutu, ad, "i"de kapsam),
- * temsilcinin ve tarihlerin karoları (`DelegateFields`; varsayılan iznin tarihleri), alt şerit:
- * Geri · Gönder. Gönderince plan `onSubmit`e gider; pencere yazımı ve sonucu kendi gösterir
- * (`ErpConfirm` + `useDelegateErp`, onaysız — form zaten bu pencerede). `plan`: işlenen iznin planı.
- */
 export function ErpDelegate({ plan, onBack, onSubmit }) {
   const { t } = useLocale()
   const id = useId()
@@ -40,7 +33,6 @@ export function ErpDelegate({ plan, onBack, onSubmit }) {
       end: dateOf(plan.record.end),
     },
   })
-  // Açılınca temsilci alanına odak (fareli cihazda; dokunmatikte klavye kendiliğinden açılmasın).
   useEffect(() => {
     if (window.matchMedia?.("(pointer: fine)").matches)
       document.getElementById(`${id}-who`)?.focus()
@@ -79,7 +71,7 @@ export function ErpDelegate({ plan, onBack, onSubmit }) {
         </div>
       </div>
 
-      {/* Kısa gövde: kalıcı kaydırma oluğu sağ boşluğu soldan geniş gösteriyordu. */}
+      { }
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-7 py-6 [scrollbar-gutter:auto]">
         <DelegateFields idBase={id} form={form} />
       </div>

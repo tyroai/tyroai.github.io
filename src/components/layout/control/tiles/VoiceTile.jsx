@@ -6,10 +6,6 @@ import { useControlActions } from "../controlActions"
 import { TileShell } from "./TileShell"
 import { TileTip } from "./TileTip"
 
-/**
- * Sesli not (canlı çevirinin eski yeri, tek hücre): Denetim Merkezi kapanır, sesli not penceresi
- * açılır — konuş ya da yaz, TYRO maddelere ayırsın, seçilenler To Do'ya.
- */
 export function VoiceTile(shell) {
   const { t } = useLocale()
   const { close } = useControlActions()

@@ -6,10 +6,6 @@ import { Slide } from "./Slide"
 import "./slides.css"
 import "./paper.css"
 
-/**
- * Kâğıt: ekranda görünmez, yazdırırken uygulamanın yerine geçer. Tarayıcının penceresinde "PDF olarak
- * kaydet" seçilir; dosyanın adı raporun adı ve dönemi olur. Kâğıt açık temada basılır.
- */
 export default function PrintLayer({ kind, slides, model, scope, asOf, name, onDone }) {
   const done = useRef(onDone)
   useEffect(() => {
@@ -32,7 +28,6 @@ export default function PrintLayer({ kind, slides, model, scope, asOf, name, onD
       done.current()
     }
     window.addEventListener("afterprint", finish)
-    // Yazı tipi hazır olmadan basılmasın.
     document.fonts.ready.then(() => {
       if (!live) return
       if (dark) root.classList.remove("dark")

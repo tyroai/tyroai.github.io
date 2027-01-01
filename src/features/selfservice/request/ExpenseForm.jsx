@@ -10,19 +10,15 @@ import { EDGE } from "./expense/line/lineUi"
 import { ExpenseRow } from "./ExpenseRow"
 import { MAX_ROWS } from "./useExpenseRows"
 
-// Odak nereye: kalemin ilk alanı (yeni, kopya, açılan, geri alınan), açık kartın başlığı
-// (silinince öncekine geçildi) ya da kapanan kalemin satırı.
 const TARGET = {
   start: "[data-row-start] button, [data-row-start] input",
   head: "[data-line-head]",
   row: "button[aria-expanded='false']",
 }
-// Silinen kalem 8 saniye geri alınabilir (ızgaranın geri almasıyla aynı süre).
 const UNDO_MS = 8000
 const ENTER = { initial: { opacity: 0, y: 8 }, animate: { opacity: 1, y: 0 } }
 const EXIT = { opacity: 0, scale: 0.98 }
 
-/** Kalem görünür olur (uzun kartın başı), odak hedefine geçer — bir sonraki çizimde. */
 function focusLine(idBase, id, target = "start") {
   if (!id) return
   requestAnimationFrame(() => {
@@ -33,18 +29,9 @@ function focusLine(idBase, id, target = "start") {
   })
 }
 
-// Kapalı kümedeki satırlar arası çizgi: yazının başından (numara ve kategori simgesinin sağından).
 const DIVIDER =
   "before:pointer-events-none before:absolute before:end-0 before:start-[6.125rem] before:top-0 before:h-px before:bg-black/[0.06] dark:before:bg-white/[0.08]"
 
-/**
- * Masraf girişi, telefon ve dar pencere (68rem altı): kalemler alt alta, bir anda tek kalem açık
- * kartında; arka arkaya kapalı kalemler tek bir liste kartı gibi (kategori, tarih, tutar).
- * "Kalem ekle" yeni kalemi açar (tarih ve para birimi öncekinden); kopyala ve sil kartta, silinen
- * kalem 8 saniye geri alınabilir (kalemin yerinde satır, `LineUndo`). Silme hep çizili bir canlı
- * bölgeyle duyurulur (metniyle eklenen bölgeyi ekran okuyucular çoğu kez okumaz). Yeni, kopya ya
- * da geri alınan kalem görünür olur, odak ilk alanına.
- */
 export function ExpenseForm({ form, idBase }) {
   const { t } = useLocale()
   const { rows, active } = form.expense
@@ -58,7 +45,6 @@ export function ExpenseForm({ form, idBase }) {
     [rows, active],
   )
   const go = (id, target) => focusLine(idBase, id, target)
-  // Son silinen: `{ entry, n, after }` — geri alma satırı `after` kaleminin ardında durur.
   const [undo, setUndo] = useState(null)
   useEffect(() => {
     if (!undo) return
@@ -78,8 +64,6 @@ export function ExpenseForm({ form, idBase }) {
     go(undo.entry.row.id)
     setUndo(null)
   }
-  // Geri alma satırı silinenin yerinde (açılan önceki kalemin ardında); o kalem kapandıysa
-  // kapalı kümeyi bölmesin diye listenin sonunda.
   const undoAfter = undo && (undo.after === active ? undo.after : rows[rows.length - 1]?.id)
 
   return (

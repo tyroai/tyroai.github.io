@@ -9,12 +9,6 @@ import { readNote, warmNoteReader } from "@/lib/noteReaderAgent"
 import { addStickyNote } from "@/lib/sticky/stickyStore"
 import { stickyText } from "./stickyText"
 
-/**
- * Sesli notun akışı: yaz ya da konuş (`capture`) → TYRO maddelere ayırır (`reading`) → kişi
- * seçer ve düzeltir (`review`) → To Do'ya (`board.addTask`, iyimser; varsayılan liste).
- * Okuma yalnız düğmeyle (her okuma bir Copilot mesajı). Okunamazsa not kaybolmaz: tek görev
- * olarak eklenebilir ya da yeniden denenir. Hiçbir görev onaysız eklenmez.
- */
 export function useVoiceNote({ board, onDone }) {
   const { t, locale } = useLocale()
   const [text, setText] = useState("")
@@ -24,7 +18,6 @@ export function useVoiceNote({ board, onDone }) {
   const [notes, setNotes] = useState("")
   const [failed, setFailed] = useState(false)
   const [busy, setBusy] = useState(false)
-  // Yapışkan nota: yok · "busy" · "done" (düğme ✓ olur; görev eklemek yine açık).
   const [sticky, setSticky] = useState(null)
   const { instance, accounts } = useMsal()
   const textRef = useRef(text)
@@ -60,7 +53,6 @@ export function useVoiceNote({ board, onDone }) {
       if (got) return show(got.items, got.notes)
       setFailed(true)
     } catch (err) {
-      // Ajan bu kişiye kapalıysa "yeniden dene" boşuna: ekran nedenini söyler.
       setFailed(isAgentAccessDenied(err) ? "denied" : true)
     }
     setPhase("capture")
@@ -92,15 +84,12 @@ export function useVoiceNote({ board, onDone }) {
     const done = await Promise.all(runs.map((r) => r?.promise?.catch(() => null) ?? null))
     const ok = done.filter(Boolean).length
     setBusy(false)
-    // Reddedilen görevi pano kendisi geri alıp bildirir; burada yalnız eklenenler sayılır.
     if (ok) showResultToast({ title: t("voiceNote.added", { n: ok }) })
-    // Pano hazır değilse (`addTask` null) hiçbir şey gitmedi: sessiz kalınmaz.
     else if (runs.every((r) => !r))
       showResultToast({ state: "error", title: t("voiceNote.addFail") })
     if (ok === chosen.length) onDone?.()
   }
 
-  // Seçili maddeler (yoksa notun kendisi) tek yapışkan not olarak OneNote'taki TYRO Notlar'a.
   async function addSticky() {
     if (sticky) return
     setSticky("busy")

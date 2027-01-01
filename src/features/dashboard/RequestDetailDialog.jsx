@@ -16,46 +16,7 @@ import { useLocale } from "@/hooks/useLocale"
 import { formatStamp } from "@/lib/date"
 import { cn } from "@/lib/utils"
 
-/**
- * ═══════════════════════════════════════════════════════════════════════
- *  GÖNDERDİĞİM TALEP — kilitli karttaki "İnceleniyor"un arkası
- * ═══════════════════════════════════════════════════════════════════════
- *
- * Talebini gönderen kişinin sorduğu iki soru var ve ikisinin de cevabı
- * başka HİÇBİR ekranda yoktu: "ne zaman istemiştim" ve "ne oldu". Yetkiler
- * ekranı yalnız yöneticiye açık, kartın rozeti ise tek kelime.
- *
- * ⚠️ **"ERİŞİM İSTE" KUTUSUNUN KARDEŞİ** (2026-09-17, istek üzerine).
- * Aynı kabuk: solda orb sütunu, sağda içerik. İki kutu aynı talebin iki
- * ucu — biri gönderirken, biri sonucu okurken açılıyor — ve farklı
- * görünmeleri, kullanıcıya iki ayrı özellik gibi gelirdi.
- *
- * ⚠️ **ORBUN İFADESİ DURUMU SÖYLÜYOR, DEKORASYON DEĞİL:**
- *   cevap yok  → `thinking`  (hâlâ bakılıyor)
- *   cevap var  → `speaking`  (sana söylenmiş bir söz var)
- * Sabit bir ifade, kutunun taşıdığı tek haberi (cevap geldi mi) söylemezdi.
- * Kullanıcının bu kutuyu ikinci kez açma sebebi tam olarak o.
- *
- * ⚠️ **SALT OKUNUR.** Buradan talep geri çekilemiyor ve not düzeltilemiyor.
- * İkisi de yazılabilir olsaydı yöneticinin okuduğu metin, okurken
- * değişebilen bir metin olurdu — "onayladığım talep bu muydu" sorusu
- * cevapsız kalırdı. Yanlış yazılmış bir gerekçenin bugünkü karşılığı
- * yöneticiye söylemek; bu bilinçli olarak yeterli sayıldı.
- *
- * ⚠️ **YÖNETİCİ NOTU BOŞKEN SATIR YİNE ÇİZİLİR**, "henüz cevap yok" diyerek.
- * Satırı hiç göstermemek, kullanıcıya böyle bir kanal olmadığını
- * düşündürürdü; oysa kanal var ve cevap gelince tam oraya düşecek.
- * Kullanıcının kendi notu ise boşken çizilmez — kendi yazmadığı bir alanın
- * boş olduğunu ona söylemenin bir değeri yok.
- */
 
-/**
- * Bir satır: ikon kutusu · kaş başlık · değer.
- *
- * İkon kutusu kare ve HALKALI (`ring-1`), düz bir glif değil: dört satır
- * alt alta dururken çıplak ikonlar bir liste değil bir yığın gibi
- * okunuyordu. Kare, gözün soldan aşağı inebileceği bir sütun kuruyor.
- */
 function Row({ icon, label, tone = "brand", children }) {
   return (
     <div className="flex gap-3">
@@ -93,9 +54,8 @@ export function RequestDetailDialog({ detail, onClose }) {
     <Dialog open={!!detail} onOpenChange={(o) => !o && onClose?.()}>
       <DialogContent className="overflow-hidden p-0 sm:max-w-lg">
         <div className="flex flex-col items-stretch sm:flex-row">
-          {/* Orb sütunu "Erişim iste" kutusuyla BİREBİR aynı ölçüde:
-              telefonda üstte ve kısa, geniş ekranda solda 10rem. İki kutu
-              arka arkaya açıldığında kabuk kıpırdamamalı. */}
+          {
+}
           <div className="relative flex shrink-0 items-center justify-center overflow-hidden bg-gradient-to-br from-brand-soft/70 via-brand-soft/25 to-transparent py-4 sm:w-[10rem] sm:py-0">
             <BrandOrb
               surface="dashboard"
@@ -114,15 +74,14 @@ export function RequestDetailDialog({ detail, onClose }) {
                 {t("lock.detail.title")}
               </DialogTitle>
               <DialogDescription className="text-[0.8125rem] leading-snug">
-                {/* Manşet altı CEVABIN DURUMUNU söyler, genel bir cümle
-                    değil: kutuyu ikinci kez açan kişi tam olarak bunu
-                    öğrenmeye geliyor. */}
+                {
+}
                 {answered ? t("lock.detail.body.answered") : t("lock.detail.body")}
               </DialogDescription>
             </DialogHeader>
 
-            {/* Hangi app olduğu ADIYLA DEĞİL KENDİSİYLE — kartta hangi
-                ikonu gördüyse kutuda da onu görüyor. */}
+            {
+}
             {app && (
               <div className="mt-3.5 inline-flex max-w-full items-center gap-2 rounded-xl border border-brand/20 bg-brand-soft/40 py-1.5 pl-1.5 pr-3">
                 <span className="grid size-7 shrink-0 place-items-center overflow-hidden rounded-lg bg-gradient-to-br from-brand-from via-brand-via to-brand-to text-brand-on-ramp">
@@ -135,9 +94,8 @@ export function RequestDetailDialog({ detail, onClose }) {
             )}
 
             <div className="mt-4 flex flex-col gap-3.5">
-              {/* Durum ve tarih TEK satırda: ikisi de kısa ve birlikte tek
-                  bir cümle kuruyorlar ("16.09'da istendi, inceleniyor").
-                  Ayrı satırlara bölmek kutuyu uzatıp hiçbir şey eklemezdi. */}
+              {
+}
               <Row
                 icon={answered ? CheckmarkCircle02Icon : Calendar03Icon}
                 label={t("lock.detail.when")}
@@ -166,9 +124,6 @@ export function RequestDetailDialog({ detail, onClose }) {
 
               <Row icon={ShieldKeyIcon} label={t("lock.detail.adminNote")}>
                 {answered ? (
-                  /* Cevap geldiğinde metin KUTUYA alınıyor: kutunun
-                     taşıdığı tek yeni bilgi bu ve alt alta duran dört
-                     satırın içinden ayrılması gerekiyor. */
                   <span className="mt-0.5 block rounded-lg border border-brand/20 bg-brand-soft/30 px-3 py-2 whitespace-pre-wrap break-words text-foreground">
                     {request.adminNote}
                   </span>

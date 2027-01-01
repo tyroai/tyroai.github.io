@@ -1,6 +1,5 @@
 import type { NoteImageRef } from "./tibotModel"
 
-/** Notun eki (`textAttachments`, akışın `detail` işlemi): adres süreli ve imzalı (1–2 gün). */
 export type NoteAttachment = {
   key?: string | null
   filename?: string | null
@@ -11,10 +10,6 @@ export type NoteAttachment = {
 export type NoteImage = { key: string; url: string; w?: number; h?: number; name?: string }
 export type NoteFile = { key: string; url: string; name: string; size?: number }
 
-/**
- * Ek adresi yalnız https ve Ticket'ın kendi deposundansa kullanılır (bugün
- * `storage.4me.com`). Nottan ya da veriden gelen yabancı bir adres çizilmez, açılmaz.
- */
 export function safeAttachmentUrl(url: unknown): string | null {
   if (typeof url !== "string" || !url) return null
   try {
@@ -27,11 +22,6 @@ export function safeAttachmentUrl(url: unknown): string | null {
   }
 }
 
-/**
- * Notun ekleri: metindeki görseller sırayla ve anahtarla eşlenmiş adresleriyle (`images`),
- * satır içi olmayan dosyalar (`files`) ve adresi bulunamayan görsel sayısı (`missing`: eski
- * "Görsel ek: n (Ticket'ta)" satırına düşer).
- */
 export function noteMedia(
   refs: NoteImageRef[],
   attachments: NoteAttachment[] | null | undefined,

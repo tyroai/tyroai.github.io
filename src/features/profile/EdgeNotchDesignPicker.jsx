@@ -15,25 +15,7 @@ import {
 import { cn } from "@/lib/utils"
 import { useRadioRoving } from "./ProfilePage/useRadioRoving"
 
-/**
- * Tercihler → "Sağ kenar çentiği": üç kabuk, CANLI önizlemeyle.
- *
- * ⚠️ **ÖNİZLEME GERÇEK KABUKTUR, resmi değil** — `NotchShell` + `RailButton`,
- * rayın kendi bileşenleri, seçili paletle ve seçili Yenilikler kartı
- * görünümüyle. Farklı olan yalnız sayılar: Graph yerine sabit üç örnek
- * (2 · 5 · 0), ki üç hâl birden görünsün — %40 halka, tam halka, boş halka.
- *
- * ⚠️ Çerçevenin ARKA PLANI boş bırakılmadı: cam kabuğun bütün anlamı
- * arkasındakini bulanık geçirmek. Sayfayı temsil eden bir marka lekesi ve
- * birkaç metin çizgisi var; düz bir zeminde iki cam kabuk birbirinden ve
- * paletten ayırt edilemezdi.
- *
- * ⚠️ **KÖK `<button>` DEĞİL** (iç içe düğme geçersiz HTML): `RailButton` bir
- * `<button>`, iç içe düğme geçersiz HTML. Seçimi yapan düğme gerilmiş
- * kaplama; önizleme `inert` + `pointer-events-none`, DOM'da kaplamadan ÖNCE.
- */
-const SCALE = 0.5 // `scale-50` ile aynı sayı; çerçeve hesabı bunu okur
-/** Ray ≈ 3×76 + 2×10 + 50 dolgu = 298; +104 taşma → 402 × ölçek. */
+const SCALE = 0.5
 const FRAME_H = Math.round(402 * SCALE) + 8
 
 export function EdgeNotchDesignPicker() {
@@ -67,17 +49,14 @@ export function EdgeNotchDesignPicker() {
               style={{ height: FRAME_H }}
               className="pointer-events-none relative overflow-hidden border-b border-border/60 bg-background"
             >
-              {/* sayfayı temsil eden zemin: marka lekesi + iskelet satırlar */}
+              { }
               <div className="absolute -left-6 top-3 size-28 rounded-full bg-[radial-gradient(circle_at_35%_35%,var(--brand-via),transparent_68%)] opacity-60 blur-[2px]" />
               <div className="absolute left-4 top-[22%] h-2 w-[46%] rounded bg-foreground/[0.08]" />
               <div className="absolute left-4 top-[34%] h-2 w-[62%] rounded bg-foreground/[0.06]" />
               <div className="absolute left-4 top-[46%] h-2 w-[38%] rounded bg-foreground/[0.06]" />
               <div className="absolute left-4 top-[62%] h-10 w-[58%] rounded-lg bg-[linear-gradient(135deg,var(--brand-from),var(--brand-to))] opacity-70" />
-              {/* ⚠️ Ölçek `scale-50` ile, `style.transform` ile DEĞİL: Tailwind v4
-                  `-translate-y-1/2`yi `translate` ÖZELLİĞİNE yazıyor; inline bir
-                  `transform: translateY(-50%) scale()` onunla TOPLANIYOR ve ray
-                  iki kat yukarı kayıp çerçevenin dışına çıkıyordu (ölçüldü:
-                  önizlemede yalnız üçüncü düğmenin etiketi görünüyordu). */}
+              {
+}
               <div className="absolute right-0 top-1/2 origin-right -translate-y-1/2 scale-50">
                 <NotchShell
                   design={id}
@@ -111,13 +90,12 @@ export function EdgeNotchDesignPicker() {
                 </NotchShell>
               </div>
             </div>
-            {/* Dar kapta üç küçük resim yan yana (iOS Görünüm seçicisi): ad kalır, tarif gizlenir. */}
+            { }
             <div className="flex flex-wrap items-start justify-between gap-x-2 gap-y-1 px-2.5 py-2 @[520px]/profile:flex-nowrap @[520px]/profile:px-3">
               <div className="min-w-0">
                 <p
                   className={cn(
                     "text-[0.8125rem]",
-                    // Marka mürekkebi değil: palete göre marka-yumuşak zeminde kontrast düşer.
                     selected ? "font-semibold text-foreground" : "font-medium text-foreground/80",
                   )}
                 >
@@ -133,7 +111,7 @@ export function EdgeNotchDesignPicker() {
                 </span>
               )}
             </div>
-            {/* Gerilmiş kaplama: seçimi yapan TEK düğme, önizlemeden SONRA */}
+            { }
             <button
               type="button"
               role="radio"

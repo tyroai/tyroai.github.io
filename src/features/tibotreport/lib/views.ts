@@ -1,12 +1,9 @@
-// Kayıtlı görünümler: dönem, karşılaştırma ve filtre, adıyla. Yalnız bu tarayıcıda ve bu hesapta durur;
-// favoriler gibi bir tercihtir, çıkışta silinmez. Kişi filtresi yazılmaz (adresteki kuralın aynısı).
 import { msalInstance } from "@/lib/msal"
 import { fnv1a } from "@/lib/snapshot"
 
 export interface SavedView {
   id: string
   name: string
-  /** `lib/link.ts` › `writeView` çıktısı: açılınca adrese yazılır. */
   query: string
 }
 
@@ -45,14 +42,12 @@ function write(list: readonly SavedView[]) {
   try {
     window.localStorage.setItem(KEY, JSON.stringify({ ...readAll(), [who]: list }))
   } catch {
-    // Depo dolu ya da kapalı: liste bu oturumda çalışır.
   }
   listeners.forEach((fn) => fn())
 }
 
 const clean = (name: string) => name.trim().replace(/\s+/g, " ").slice(0, NAME_MAX)
 
-/** Yeni görünüm sona eklenir. Aynı ad varsa onun içeriği değişir, ikinci satır açılmaz. */
 export function saveView(name: string, query: string): void {
   const called = clean(name)
   if (!called) return
@@ -67,7 +62,6 @@ export function renameView(id: string, name: string): void {
   if (called) write(savedViews().map((v) => (v.id === id ? { ...v, name: called } : v)))
 }
 
-/** Siler; dönen işlev geri alır (aynı yere koyar). */
 export function removeView(id: string): () => void {
   const list = savedViews()
   const at = list.findIndex((v) => v.id === id)
@@ -80,9 +74,7 @@ export function removeView(id: string): () => void {
   }
 }
 
-// Açık raporla kenar menüsü ayrı ağaçlarda: rapor o anki görünümünü ve onu değiştiren işlevi buraya koyar.
 interface Reader {
-  /** Raporun şu anki görünümü (`query`); kişi filtresi açıksa hiçbir kayda denk değildir. */
   query: string | null
   open: (query: string) => void
 }
@@ -100,7 +92,6 @@ export function attachReader(next: Reader): () => void {
 
 export const currentQuery = () => reader?.query ?? null
 
-/** Görünümü açar; rapor daha yüklenmediyse `false` (adresi çağıran yazar). */
 export function openView(query: string): boolean {
   if (!reader) return false
   reader.open(query)

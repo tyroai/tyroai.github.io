@@ -12,24 +12,10 @@ import { expenseCategoryName, leaveTypeCode, purposeKeyOf } from "@/lib/selfServ
 import { foldText, statusKind } from "@/lib/selfServiceStatus"
 import { halfDayFix } from "@/lib/leaveHalfDay"
 
-/**
- * Self Servis — görevlinin satırlarını ekrana çeviren SAF işlevler (izin, izin bakiyesi, masraf,
- * iş avansı, çalışan). Satırlar bizim alan adlarımızla gelir (`api/lib/selfServiceShape.js`; ERP
- * adları yalnız görevlide), okuma `lib/selfServiceApi.js`te, alan okuma `lib/selfServiceFields.js`te.
- */
 
 export { dateOnly, label, toNumber } from "@/lib/selfServiceFields"
 export { statusTone } from "@/lib/selfServiceStatus"
 
-/**
- * İzin satırının durum alanı: `status` (F&O seçenek kümesi, sahada doğrulandı — None ·
- * First/Second manager approvement · HR approvement · Security approvement · Completed ·
- * Permission paper received · Cancelled by user/first manager/second manager). Eşleme ETİKETTEN
- * (ham sayı ortamlar arasında kararlı değil) ve genel sınıflandırıcının tanıdığı tek etikete
- * indirgenir: YALNIZ tamamlanmış izin gerçek izindir ("Completed"; izin kağıdı alındı da);
- * boş durum (talep girildi) ve onay adımları "Pending approval", iptaller "Cancelled".
- * Kolon satırda yoksa (eski seçim) durum boş: bilinmiyor, olduğu gibi izin sayılır.
- */
 const LEAVE_STATUS_FIELD = "status"
 
 export function leaveStatusLabel(raw, flow = null) {
@@ -38,14 +24,12 @@ export function leaveStatusLabel(raw, flow = null) {
     .toLowerCase()
   if (/cancel/.test(s)) return "Cancelled"
   if (/completed|permission paper/.test(s)) return "Completed"
-  // Durum alanı sonuç söylemiyorsa iş akışının sonucu (`selfServiceLeaveFlow.js`).
   if (flow === "completed") return "Completed"
   if (flow === "canceled") return "Cancelled"
   if (!s) return flow ? "Pending approval" : ""
   return "Pending approval"
 }
 
-/** İzin bakiyesi satırı → `{ claim, used, remain }` (gün). */
 export function toBalance(row) {
   if (!row) return null
   return {
@@ -55,7 +39,6 @@ export function toBalance(row) {
   }
 }
 
-/** ERP adları BÜYÜK harfle gelir; Türkçe kuralla baş harfler büyük. */
 function titleCase(raw) {
   return String(raw ?? "")
     .trim()
@@ -65,10 +48,6 @@ function titleCase(raw) {
     .join(" ")
 }
 
-/**
- * Çalışan satırı → `{ alias, personnel, name?, title?, position?, workerNumber? }`. Ad, unvan ve
- * görev profil başlığında yalnız Graph'ta boş kalırsa kullanılır.
- */
 export function toWorker(row, alias) {
   const personnel = String(row?.personnel ?? "").trim()
   if (!personnel) return null
@@ -84,14 +63,12 @@ export function toWorker(row, alias) {
   return worker
 }
 
-/** Satırın birincil anahtarı (GUID; görevli `id` adıyla verir) — sohbet bağlantısı için. */
 const rowId = (row) => row?.id ?? null
 
 export function toLeave(row, flow = null) {
   const start = dateOnly(row.start)
   const end = dateOnly(row.end) ?? start
   const type = label(row, "type")
-  // Yarım gün ERP'de dört ayrı biçimde yazılıyor (gün 50, saat eksi…): tek okunuşa indirilir.
   const span = halfDayFix({
     start,
     end,
@@ -101,7 +78,6 @@ export function toLeave(row, flow = null) {
   const { days } = span
   const status =
     LEAVE_STATUS_FIELD in row ? leaveStatusLabel(label(row, LEAVE_STATUS_FIELD), flow) : ""
-  // Saat yalnız gün altı izinde anlamlı; tam günlük izinde vardiya saatleri gürültü.
   const extra = extrasOf(row, LEAVE_EXTRAS).filter(
     (x) => x.kind !== "time" || days == null || days < 1,
   )
@@ -146,7 +122,6 @@ export function toAdvance(row) {
 
 const same = (a, b) => a != null && b != null && Math.abs(a - b) < 0.005
 
-/** Kalemin ek alanları; şirket para birimi tutarı satır tutarıyla aynıysa kur ve karşılık gürültü. */
 function lineExtras(row, amount) {
   const extra = extrasOf(row, LINE_EXTRAS)
   const mst = extra.find((x) => x.key === "amountMst")?.value
@@ -177,18 +152,12 @@ function toLine(row, number, index) {
   }
 }
 
-// Kalemler tarihe göre; aynı günde ERP'ye giriş sırası (RecId).
 const byDate = (a, b) =>
   (a.date?.getTime() ?? Infinity) - (b.date?.getTime() ?? Infinity) ||
   (a.order ?? Infinity) - (b.order ?? Infinity)
 
 const unique = (list) => [...new Set(list.filter(Boolean))]
 
-/**
- * Masraf SATIRLARI → masraf RAPORLARI (aynı `number`). Ekranın birimi rapor: durum ve
- * başlık alanları rapora ait (`headers`: no. → başlık satırı; eski biçim no. → durum metni da
- * olur), kalemler ayrıntıda. Para birimi karışıksa rapor toplamı para birimine göre ayrı.
- */
 export function toExpenses(rows, headers = {}) {
   const reports = new Map()
   for (const row of rows ?? []) {
@@ -218,7 +187,6 @@ export function toExpenses(rows, headers = {}) {
   })
 }
 
-/** `[{ amount, currency }]` → `{ TRY: 1200, USD: 50 }`. */
 export function sumByCurrency(items) {
   const out = {}
   for (const it of items ?? []) {
@@ -228,24 +196,20 @@ export function sumByCurrency(items) {
   return out
 }
 
-/** Bir yılın kayıtları (`date`e göre). `year == null` → hepsi. */
 export function inYear(records, year) {
   return year == null ? records : records.filter((r) => r.date?.getFullYear() === year)
 }
 
-/** Kayıtların yılları, yeniden eskiye (yıl seçicisi). */
 export function yearsOf(...lists) {
   const set = new Set()
   for (const list of lists) for (const r of list ?? []) if (r.date) set.add(r.date.getFullYear())
   return [...set].sort((a, b) => b - a)
 }
 
-/** Ay anahtarı "2026-03" (adresteki `m` süzgeci ve aylık gruplar). */
 export function monthKey(date) {
   return date ? `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}` : ""
 }
 
-/** Aylara göre gruplama — liste başlıkları. Tarihsiz kayıtlar sonda. */
 export function groupByMonth(records) {
   const groups = new Map()
   for (const r of records) {
@@ -258,7 +222,6 @@ export function groupByMonth(records) {
   )
 }
 
-/** Kaydın aranan metinleri: kodlar, adlar, durum, kalemlerin açıklama ve metin ek alanları. */
 function haystack(r) {
   const extras = (list) =>
     (list ?? []).filter((x) => typeof x.value === "string" && !x.i18n).map((x) => x.value)
@@ -281,20 +244,14 @@ function haystack(r) {
   ]
 }
 
-/** Arama: kaydın görünen metinlerinde; büyük/küçük harf ve aksan duyarsız ("yillik" → "Yıllık"). */
 export function matches(record, query) {
   const q = foldText(query)
   if (!q) return true
   return foldText(haystack(record).filter(Boolean).join(" \u0001 ")).includes(q)
 }
 
-/** Kaydın kalıcı anahtarı (`leave:…`, `expense:TYIK-062202`). */
 export const recordKey = (r) => `${r.kind}:${r.id}`
 
-/**
- * Önceki yüklemede OLMAYAN kayıtların anahtarları — yeni talep ERP'ye yansıyınca "Yeni" rozeti.
- * Önceki yükleme yoksa ya da bölüm okunamamışsa (null) o bölümde hiçbir şey "yeni" sayılmaz.
- */
 export function newRecordKeys(prev, next) {
   const out = new Set()
   for (const part of ["leaves", "expenses", "advances"]) {

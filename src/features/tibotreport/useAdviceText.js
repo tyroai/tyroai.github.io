@@ -1,6 +1,5 @@
 import { useReport } from "./ReportContext"
 
-/** Adımın yazısı: cümlelerin yer tutucuları (her tür yalnız kendi kanıtını taşır), başlığı ve türü. */
 export function useAdviceText() {
   const { t, doc, words } = useReport()
   const name = (kind, item) => (item ? words.fullName(doc, { kind, id: item.id }) : "")
@@ -16,7 +15,6 @@ export function useAdviceText() {
       }
     if (key === "train")
       return {
-        // Yeri adımın türünün yanında yazıyor: başlıkta yinelenmez.
         dept: words.nameOf(doc, { kind: "dept", id: fact.dept }),
         topic: name("topic", fact.topics[0]),
         k: words.num(fact.people),

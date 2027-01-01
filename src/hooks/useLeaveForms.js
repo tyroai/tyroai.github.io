@@ -13,12 +13,6 @@ import {
 
 const none = () => ""
 
-/**
- * İmzalı formu bekleyen izinler (`lib/leaveForms`): `due` önümüzdeki 30 gün, `soon` izne iki gün
- * kalan ilki (çanın sorusu), `leaves` ham izin kayıtları (okunamadıysa null), `markSent(id)` "Verdim". Yalnız Self Servis'i açabilen kişide okur;
- * izinler otomatik yanıtla ortak tek okumadan (`lib/leaveRecords`, 6 saat bellekte). `defer`:
- * okuma tarayıcı boşalınca (header'daki çan açılış yolunu yavaşlatmasın).
- */
 export function useLeaveForms({ defer = false } = {}) {
   const { accounts } = useMsal()
   const account = accounts[0]
@@ -32,7 +26,6 @@ export function useLeaveForms({ defer = false } = {}) {
   useEffect(() => {
     if (!selfService || !account) return undefined
     let alive = true
-    // Okuma tembel: çan header'da, ERP kodu açılış paketine girmesin.
     const run = () =>
       import("@/lib/leaveRecords")
         .then((m) => m.loadLeaveRecords(account))

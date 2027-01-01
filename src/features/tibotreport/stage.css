@@ -1,5 +1,3 @@
-/* tyroTicket sahnesi: büyük rakam, ay çubukları, altı gösterge. Kap kırılımları report.css sonunda. */
-/* Sahne */
 .trp-stage {
   margin-top: var(--spacing-header);
   border-radius: var(--radius-panel);
@@ -48,7 +46,6 @@
   color: var(--trp-soft);
 }
 
-/* Ay çubukları */
 .trp-bars {
   display: flex;
   min-width: 0;
@@ -109,7 +106,6 @@
   }
 }
 
-/* Dokunmatik: her ay parmak genişliğinde, şerit yana kayar. */
 @media (pointer: coarse) {
   .trp-bars[data-pick] {
     overflow-x: auto;
@@ -128,7 +124,6 @@
   }
 }
 
-/* Göstergeler */
 .trp-figures {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -197,7 +192,6 @@
   }
 }
 
-/* Dar ekranda aylar üst üste binmesin: basılmayan çubuklarda ay adı bir atlayarak, sonuncudan geriye. */
 @media (max-width: 640px) {
   .trp-bars:not([data-pick]):not(.trp-weeks) .trp-bar:nth-last-child(even) .trp-bar-month {
     visibility: hidden;

@@ -33,11 +33,6 @@ function Mark({ status }) {
   return <span className="size-5 shrink-0 rounded-full border-[1.5px] border-foreground/20" />
 }
 
-/**
- * Yazım sürerken iş listesi (`erpProgress`): biten adım ✓, süren dönen simge, sıradaki boş
- * halka; çok parçalı adımda (kalemler, fişler) "2 / 3" ve ince çubuk. Ekran okuyucuya adım
- * cümlesi (`live`) duyurulur, liste süs.
- */
 export function ErpTaskList({ progress, live }) {
   const { t, locale } = useLocale()
   return (

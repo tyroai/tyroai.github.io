@@ -6,12 +6,7 @@ const MAX_MEETINGS = 15
 
 const clip = (text, n) => (text.length > n ? `${text.slice(0, n - 1).trimEnd()}…` : text)
 
-/**
- * Küre kartı önerilerinin TYRO'ya giden soruları: kısa istek + o önerinin gerçek verisi. Metin
- * yalnız kişinin kendi sohbetine gider (toplantıya hazırlık ve Keşfet özeti gibi).
- */
 
-/** Toplantı yükü: bu haftanın (pazartesi–pazar) toplantıları, gün ve saatiyle. */
 export function loadQuestion(events, now, t, locale) {
   const time = getDateTimeFormat(locale, OPTS_TIME)
   const short = getDateTimeFormat(locale, OPTS_SHORT)

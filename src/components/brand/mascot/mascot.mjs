@@ -1,4 +1,3 @@
-/** Original vector mascot. No image assets or external dependencies. */
 export const expressions = [
   ["neutral", "Nötr", "Buradayım. Hazır olduğunda başlayabiliriz."],
   ["attentive", "Dikkatli", "Tüm dikkatim sende."],
@@ -108,14 +107,6 @@ const mix = (a, b, t) =>
         .padStart(2, "0"),
     )
     .join("")
-/*
- * YUVARLAK GÖZLÜK — isteğe bağlı aksesuar (`glasses: true`; To-Do'nun panolu
- * küresi, 2026-09-30). ⚠️ Bakış grubunun (`data-look`) İÇİNDE ama göz kırpan
- * `lids` grubunun DIŞINDA: imleci izleyen bakışla birlikte kayar, göz kırpınca
- * çerçeve ezilmez; yüz animasyonunu (`face`) ayrı bir kuralla aynen alır.
- * Camlar gözlerin merkezinde (185.5 · 254.5, 242), r=32 — varsayılan göz
- * hapları çerçevenin içinde kalıyor.
- */
 function specsMarkup(id, frame) {
   const lens = (cx) =>
     `<circle cx="${cx}" cy="242" r="32" fill="#ffffff" fill-opacity=".13" stroke="${frame}" stroke-width="7"/>`
@@ -125,21 +116,6 @@ function specsMarkup(id, frame) {
  <path d="M164 226Q170 215 182 212M233 226Q239 215 251 212" stroke="#ffffff" stroke-width="4" opacity=".55"/></g>`
 }
 
-/*
- * KUTLAMA KIYAFETİ — isteğe bağlı (`costume: {hat, outfit, years}`; Akışım'ın
- * yardım kartındaki kutlama sahnesi, kişinin kendi doğum günü / iş yıl dönümü,
- * 2026-10-02). Elde tutulan nesneler (pasta, balon ipleri) sahnenin kendisinde
- * (`myspace/CelebrationOrb.jsx`); burada yalnız GİYİLEN şey: şapka ve madalya.
- * ⚠️ Gövde grubunun (`orb`) İÇİNDE, bakışın (`data-look`) DIŞINDA: küre
- * zıplayınca şapka da zıplar, gözler imleci izlerken şapka kaymaz.
- * ⚠️ Şapka TUVALİN ÜSTÜNDEN TAŞAR (y < 0; SVG `overflow: visible`): yer açmak
- * çağıranın işi. Madalya gözlerin ALTINDA (y ≈ 268–347).
- * ⚠️ Gölgelendirme gerçek: külahın şeritleri koninin eğrisini izler ve üstüne
- * soldan ışık, sağdan gölge vuran bir katman biner; silindirin gövdesi
- * silindir gibi (koyu–açık–koyu), kenarında ışık çizgisi var. İlk tur düz
- * çizgili bir üçgendi ve "çıkartma gibi" okunuyordu.
- * Renkler paletten (şeritler, kurdele, bant); madalya ALTIN.
- */
 function costumeMarkup(p, costume, { b, c, deep, light }) {
   if (!costume) return ""
   const parts = []
@@ -210,7 +186,6 @@ function costumeMarkup(p, costume, { b, c, deep, light }) {
 }
 const PARTY_HAT = "M190 68L238-56L286 68Q238 86 190 68Z"
 const TOP_HAT = "M164 62L170-20Q214-29 258-20L264 62Q214 74 164 62Z"
-/** Yalnız tanınan değerler geçer — SVG dizesine çağıranın metni hiç girmez. */
 function normaliseCostume(v) {
   if (!v || typeof v !== "object") return null
   const hat = ["party", "tophat"].includes(v.hat) ? v.hat : null
@@ -425,7 +400,6 @@ export function renderMascot(options = {}) {
     : ""
   svg = svg.replace("</defs>", meshDefs + handDefs + "</defs>")
   if (options.mesh) {
-    // Broad overlapping radial fields provide a mesh-like wash, with transparent edges.
     const mesh = `<g id="${p("mesh")}" data-mesh="true" aria-hidden="true">
   <ellipse cx="207" cy="203" rx="207" ry="201" fill="url(#${p("mesh-a")})"/>
   <ellipse cx="229" cy="226" rx="208" ry="203" fill="url(#${p("mesh-b")})"/>

@@ -14,15 +14,11 @@ export type SavedStop = {
   code: string
   name: string
   line: string | null
-  /** Kısa ad ("Ev", "İş"); yoksa durağın adı. */
   label?: string | null
-  /** Yön ("Kadıköy"): aramadaki addan. */
   towards?: string | null
-  /** Durağın konumu (eklerken İBB'den; harita hat seçilmemişken de çizilsin). */
   lat?: number
   lon?: number
 }
-/** Hattın verisi: güzergah (gün), tarife (6 sa) ve son canlı konum (tıklamayla). */
 export type LineData = {
   route?: { at: number } & Route
   schedule?: { at: number; tables: ScheduleTable[] }
@@ -41,17 +37,10 @@ export type IettState = {
 
 type Fetcher = <T>(op: IettOp, params: Record<string, string>) => Promise<T>
 
-/** Kayıtlı duraklar ve son bakışlar bu tarayıcıda (ev ve iş durağı konum bilgisidir: çıkışta silinir). */
 export const IETT_KEY = "tyro-iett-v1"
 export const MAX_STOPS = 3
-/** Aynı durak bu süre içinde yeniden istenirse ağa gidilmez, eldeki cevap gösterilir. */
 export const COOLDOWN_MS = 15_000
-/** Canlı konum aynı hat için bu süre içinde yeniden istenmez (İBB'nin saatlik sınırı ortak). */
 export const LIVE_COOLDOWN_MS = 60_000
-/**
- * Canlı konum kapalı (ürün sahibinin kararı): yalnız İBB'de var ve İBB Azure'dan ulaşılamıyor.
- * İBB erişimi açılırsa `true` yapmak yeter; ara servis işlemi (`positions`) yerinde.
- */
 export const LIVE_ENABLED = false
 const ROUTE_TTL = 24 * 3600_000
 const SCHEDULE_TTL = 6 * 3600_000
@@ -74,9 +63,7 @@ function read(): IettState {
         ...(Number.isFinite(s.lat) && Number.isFinite(s.lon) ? { lat: s.lat, lon: s.lon } : {}),
       }))
     const obj = (x: unknown) => (x && typeof x === "object" ? (x as Record<string, never>) : {})
-    // Canlı konum depoya yazılmaz (anlık); güzergah ve tarife süresi dolana dek kalır.
     const lines: Record<string, LineData> = {}
-    // Eski biçimde (İBB) saklanmış tarife atılır: yeni biçim uç tabloları (`tables`).
     for (const [k, d] of Object.entries(obj(v.lines)) as [string, LineData][])
       lines[k] = {
         route: d?.route,
@@ -113,7 +100,6 @@ function set(next: Partial<IettState>, persist = false) {
         }),
       )
     } catch {
-      // Depo kapalı: bu oturumda kalır.
     }
   }
   for (const fn of listeners) fn()
@@ -127,10 +113,6 @@ export const subscribeIett = (fn: () => void) => {
 }
 export const getIett = () => state
 
-/**
- * Bir durağın varışlarını yeniler — YALNIZ tıklamadan çağrılır. İstek sürerken ikinci çağrı aynı
- * isteği bekler; son bakış `COOLDOWN_MS`ten yeniyse ağa gidilmez. Hata olursa yeniden denenmez.
- */
 export function refreshStop(code: string): Promise<boolean> {
   const running = inflight.get(code)
   if (running) return running
@@ -166,10 +148,6 @@ function setLine(line: string, patch: Partial<LineData>, persist = false) {
   set({ lines: { ...state.lines, [line]: { ...state.lines[line], ...patch } } }, persist)
 }
 
-/**
- * Hattın canlı konumu (ve gerekiyorsa güzergahı, tarifesi) — yalnız `refreshStop`un içinden, yani
- * tıklamayla. Konum 60 sn içinde yeniden istenmez; hata yeniden denenmez, durağın kendisini bozmaz.
- */
 function refreshLine(line: string) {
   const key = `line:${line}`
   if (inflight.has(key)) return
@@ -205,7 +183,6 @@ function refreshLine(line: string) {
   all.finally(() => inflight.delete(key))
 }
 
-/** Kayıtlı bütün durakları yeniler (tıklama: Yenile, başlık ya da Denetim Merkezi öğesi). */
 export const refreshAll = () => Promise.all(state.stops.map((s) => refreshStop(s.code)))
 
 export function addStop(stop: SavedStop) {
@@ -230,12 +207,10 @@ export function setStopLine(code: string, line: string | null, label?: string | 
   )
 }
 
-/** Arama ve hat listesi (kayıt değil): yalnız gönderilince ya da durak seçilince. */
 export const searchIett = (q: string) =>
   fetcher<{ stops: { code: string; name: string }[] }>("search", { q })
 export const linesOf = (stop: string) =>
   fetcher<{ lines: { line: string; route: string }[] }>("lines", { stop })
-/** Durağın koordinatı (durak ekleme penceresinin harita önizlemesi; durak seçilince). */
 export const stopInfo = (stop: string) =>
   fetcher<{
     stop: { code: string; name: string; towards: string; lat: number; lon: number } | null
@@ -247,7 +222,6 @@ function clearIett() {
 }
 onSessionClear(clearIett, "iett")
 
-/** Test için: sahte istemci ve saat. */
 export function __setIettTesting(deps: { fetcher?: Fetcher; now?: () => number }) {
   if (deps.fetcher) fetcher = deps.fetcher
   if (deps.now) now = deps.now

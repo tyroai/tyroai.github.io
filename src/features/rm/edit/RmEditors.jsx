@@ -12,12 +12,6 @@ import ListDialog from "./setup/ListDialog"
 import HolidayDialog from "./settings/HolidayDialog"
 import ProjectDialog from "./project/ProjectDialog"
 
-/**
- * Düzenleme pencerelerinin tek evi (düzenleyiciye ayrı paket olarak iner). `editor`:
- * { kind: "assign" | "dates" | "project" | "sched" | "move" | "remove" | "cellOver" | "person" | "settings" | "holiday" | "list" | "cats" | "action" | "risk" | "op", … };
- * "project"te `pid` yoksa yeni proje, "sched"de yoksa "projeye ata".
- * Tarihi eksik projede Kişi ata önce tarih ister.
- */
 export default function RmEditors({ editor, onChange }) {
   const { data } = useRm()
   const close = () => onChange(null)

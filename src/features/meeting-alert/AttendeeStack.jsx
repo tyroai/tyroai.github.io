@@ -9,7 +9,6 @@ const SHOWN = 5
 const RING =
   "relative rounded-full bg-popover ring-2 ring-popover transition hover:z-10 hover:-translate-y-0.5 focus-visible:z-10 focus-visible:outline-none focus-visible:ring-brand/60"
 
-/** Bir kişi: basınca kişi kartı (`PersonPopover`). `children(trigger)` görünümü çizer. */
 function Person({ person, children }) {
   return (
     <PersonPopover person={{ name: person.name, address: person.address }} side="top">
@@ -18,10 +17,6 @@ function Person({ person, children }) {
   )
 }
 
-/**
- * Katılımcı yığını: ilk beşi üst üste (beyaz kenarlık), basınca kişi kartı;
- * "+n" kalanların listesini açar (ad · yanıt), satıra basınca kişi kartı.
- */
 export function AttendeeStack({ people, photoOf }) {
   const { t } = useLocale()
   const rest = people.slice(SHOWN)
@@ -37,8 +32,8 @@ export function AttendeeStack({ people, photoOf }) {
               title={a.name}
               className={cn(RING, "block size-9 shrink-0 p-0")}
             >
-              {/* Düğme yuvarlakla aynı boyda: satır yüksekliği kutuyu uzatırsa beyaz kenar oval çizilir,
-                  yığındaki kesişmeler eşit olmaz. */}
+              {
+}
               <PersonAvatar
                 name={a.name}
                 photo={photoOf(a.address)}

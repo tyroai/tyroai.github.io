@@ -23,35 +23,6 @@ import {
 import { useDriveThumbnail } from "@/hooks/useDriveThumbnail"
 import { useLocale } from "@/hooks/useLocale"
 
-/**
- * Büyük önizleme — hover kartındaki büyütme düğmesinin açtığı pencere.
- *
- * Hover kartı bir KİMLİK doğrulamasıdır ("evet, aradığım dosya bu"); bu
- * pencere OKUMA içindir. O yüzden burada küçük resim değil, Office Online'ın
- * kendi görüntüleyicisi gömülür: sayfa çevirir, yakınlaştırır ve metni
- * gerçekten okunur boyutta gösterir.
- *
- * Panelin İÇİNDE değil, DIŞINDA yaşar (`FilesPopover`'da `Popover`'ın
- * kardeşi). Modal bir diyalog açılınca popover'ın kapanma ihtimali var ve
- * pencere popover'ın içinde olsaydı onunla birlikte sökülürdü — kullanıcı
- * büyüttüğü anda pencere kapanırdı.
- *
- * Önizleme oluşmazsa (arşiv, bilinmeyen tür, erişim sorunu) pencere BOŞ
- * kalmaz: elimizdeki küçük resim — hover'dan zaten önbellekte — büyütülerek
- * gösterilir ve aynı eylemler ortada da durur. Görselde ise bu zaten yeterli
- * bir önizlemedir.
- *
- * ⚠️ **ÜÇ EYLEM** (2026-10-02, istek: *"dokümana tıkladığımızda direkt
- * indirmek yerine geniş önizleme açsa, butonlarda TYRO özetle, indir,
- * kaynakta aç gibi seçenekler olsa"*):
- *   TYRO ile özetle — soru sohbete park edilir, rıhtım açılır, pencere kapanır
- *   İndir           — Graph'ın kısa ömürlü indirme adresi (`useDriveDownload`),
- *                     yoksa SharePoint'in `download=1`i; ikisi de yoksa çizilmez
- *   Word'de aç …    — `sourceUrl` (`web=1`): çıplak dosya yolu Office
- *                     belgelerinde İNDİRİYORDU, artık kendi uygulamasında açar
- * Düğmeler düz `<a>`/`<button>`: tıklama anında ağ turu yok, açılır pencere
- * engelleyicisine takılmaz. Darda yalnız ikon (ad `aria-label`da).
- */
 const SOURCE_LABEL = {
   word: "files.openInWord",
   excel: "files.openInExcel",
@@ -65,14 +36,7 @@ export const ACTION =
   "inline-flex h-8 shrink-0 items-center justify-center gap-1.5 rounded-lg px-3 text-[0.75rem] font-medium outline-none transition focus-visible:ring-2 focus-visible:ring-brand/40 [@media(pointer:coarse)]:h-10 [&_svg]:size-3.5"
 export const QUIET = "border border-border bg-card text-foreground/85 hover:bg-accent"
 
-/**
- * Pencerenin eylemleri — genişte başlıkta, darda başlığın ALTINDA kendi
- * satırında (üç çıplak ikon dosyanın adını "Bütçe 2…"ye sıkıştırıyordu ve ne
- * yaptıklarını söylemiyordu), önizleme oluşmadığında gövdenin ortasında da.
- * Her yerde etiketli.
- */
 function Actions({ item, actions, onClose, t, fill = false }) {
-  // Darda (`fill`): özet TAM satır — birincil eylem —, İndir ile kaynak altında yan yana.
   const grow = fill ? "min-w-0" : ""
   return (
     <>
@@ -95,7 +59,6 @@ function Actions({ item, actions, onClose, t, fill = false }) {
         </button>
       )}
       {actions.download && (
-        // `_blank` + ek başlığı `attachment`: indirme sekmesi kendiliğinden kapanır, uygulama yerinde kalır.
         <a
           href={actions.download}
           target="_blank"
@@ -132,8 +95,6 @@ export function FilePreviewDialog({ item, onClose }) {
 
 function Body({ item, onClose }) {
   const { t, locale } = useLocale()
-  // ⚠️ HTML Office'in görüntüleyicisinden GEÇMEZ (çizmiyor) — dosyanın
-  // kendisi okunup kilitli bir çerçevede çiziliyor (`lib/htmlPreview.js`).
   const isHtml = HTML_EXTS.has(String(item.ext ?? "").toLowerCase())
   const office = useDrivePreview(item.driveId, item.itemId, !isHtml)
   const htmlDoc = useDriveHtml(item.driveId, item.itemId, isHtml)
@@ -158,12 +119,7 @@ function Body({ item, onClose }) {
     <DialogContent
       showCloseButton={false}
       data-files-layer=""
-      // Sohbet rıhtımı pencerede Escape dinliyor: pencereyi kapatan Escape
-      // rıhtımı da kapatmasın (Radix yine kapatıyor — `preventDefault` yok).
       onEscapeKeyDown={(e) => e.stopPropagation()}
-      // Taban diyalog `sm:max-w-sm` bir GRID ve içine 4 birim boşluk
-      // koyuyor — bir belge görüntüleyicisi için üçü de yanlış. Burada
-      // pencere ekranı doldurur, gövde kenardan kenara oturur.
       className="flex h-[min(92dvh,56rem)] w-[min(78rem,calc(100vw-2rem))] max-w-none flex-col gap-0 overflow-hidden p-0 sm:max-h-none sm:max-w-none sm:pb-0"
     >
       <div className="flex items-center gap-3 border-b border-border/60 px-4 py-3">
@@ -205,10 +161,6 @@ function Body({ item, onClose }) {
         )}
 
         {preview.status === "ready" && (
-          // Adres ÖNCEDEN kimlik doğrulanmış ve kısa ömürlü; belirteç
-          // taşınmıyor. `sandbox` VERİLMEZ: Office görüntüleyicisi kendi
-          // betiğini ve çerezini kullanıyor, kısıtlanmış bir çerçevede boş
-          // bir sayfa dönüyor.
           <iframe
             title={item.name}
             src={preview.url}
@@ -247,14 +199,6 @@ function Body({ item, onClose }) {
   )
 }
 
-/**
- * HTML önizlemesi: üstte kipi söyleyen ince şerit, altında kilitli çerçeve.
- * ⚠️ Varsayılan GÜVENLİ (betik yok); etkileşimli kipi KULLANICI açar ve bu
- * oturumda o dosya için hatırlanır. Kip değişince çerçeve YENİDEN DOĞAR
- * (`key`): `sandbox` niteliği yalnız bir sonraki gezinmede uygulanıyor.
- * ⚠️ Çerçeve iki temada da BEYAZ — HTML belgeleri beyaz zemin varsayıyor
- * (okuma penceresinin postayla aynı kuralı).
- */
 function HtmlFrame({ item, html, t }) {
   const key = `${item.driveId}::${item.itemId}`
   const [live, setLive] = useState(() => liveHtmlItems.has(key))

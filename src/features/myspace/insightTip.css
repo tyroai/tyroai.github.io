@@ -1,6 +1,3 @@
-/* Cam ipucu (`InsightTip look="glass"`): koyu kart yerine yarı saydam cam — arkası bulanır ve
-   doygunlaşır, kenarda ince çizgi ve üst ışık, köşede paletin hafif parıltısı. İçerik kartın
-   mürekkebinde (`insightBody.css` › `.insight-glass`). Azaltılmış saydamlıkta düz kart. */
 .insight-glass {
   color: var(--foreground);
   background:

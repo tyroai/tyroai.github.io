@@ -19,17 +19,8 @@ import { useNarrow } from "./useNarrow"
 const OPTS_TIME = { hour: "2-digit", minute: "2-digit", hourCycle: "h23" }
 const OPTS_DAY = { weekday: "long" }
 const MAX_BLOCK = 120
-// Dar kart (içerik < 16rem): sayfada TEK boşluk, saat büyük, düğme altta tam genişlik —
-// yan yana sığmıyor, saat düğmenin altına giriyordu. Kap sorgusu `@max-[16rem]/widget`.
 const NARROW_PX = 256
 
-/**
- * Odak penceresi — mesai içindeki toplantısız boşluklar (en az 1 saat) ve tek
- * tıkla takvime "Odak zamanı" bloğu (en çok 2 saat, meşgul, özel). Hafta
- * sonunda ya da mesai bittiyse bir sonraki iş günü. Hesap `lib/focusWindow`.
- * Geniş kartta üstte günün şeridi (`DayStrip`): toplantılar ve boşluklar 08:00–17:30 çubuğunda.
- * Dar kartta sayfada tek boşluk ve düğme altta (`NARROW_PX`), şerit yok (yer yok).
- */
 export function FocusWindowWidget({ ctx, className }) {
   const { cal, now } = ctx
   const { t, locale } = useLocale()

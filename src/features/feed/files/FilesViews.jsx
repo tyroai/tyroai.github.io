@@ -15,19 +15,6 @@ import { useLocale } from "@/hooks/useLocale"
 import { pluralKey } from "@/lib/intl-cache"
 import { cn } from "@/lib/utils"
 
-/**
- * Dosyalarım'ın sunum parçaları — veri ve karar `FeedFiles.jsx`te.
- *
- * ⚠️ Kurumsal adlar kaynağın yazımıyla (`lang="tr"`), kişinin dosya adları
- * `lang`sız: Türkçe olduğunu bilmiyoruz.
- *
- * ⚠️ **İKİNCİ TUR (2026-10-01, pano):** gezinilecek yerler (klasör, kitaplık,
- * site, ekip, şirket, görsel klasörü) artık SATIR değil KUTUCUK
- * (`TileGroup` + `PlaceTile`): açılacak şeyler (dosyalar) satır, gidilecek
- * yerler kutucuk — iki tür bir bakışta ayrışıyor. Konum başlığı
- * (`PlaceHeader`) HER yerde çiziliyor, şeritten gelinen SharePoint ve Şirket
- * köklerinde de (D-14: eskiden orada başlık yoktu).
- */
 
 export function SectionTitle({ children, count, hint, action }) {
   const { locale } = useLocale()
@@ -48,7 +35,6 @@ export function SectionTitle({ children, count, hint, action }) {
   )
 }
 
-/** Konum yolu (kırıntılar + üst klasör). Mantık `FeedFiles`te; burada yalnız çizim. */
 function Crumbs({ crumbs, upHref }) {
   const { t } = useLocale()
   if (!upHref && !crumbs.length) return null
@@ -96,13 +82,6 @@ function Crumbs({ crumbs, upHref }) {
   )
 }
 
-/**
- * KONUM BAŞLIĞI — kırıntılar · "bulunduğun yer" kutusu (48px glif) · ad ·
- * özet satırı ("7 klasör · 6 dosya · son değişiklik 2 saat önce") · OneDrive
- * kökünde kota ölçeri · sıralama · "…'da aç".
- * Başlık `tabIndex={-1}`: bir yere girilince odak buraya iner ve ekran okuyucu
- * nereye gelindiğini duyar.
- */
 export function PlaceHeader({
   title,
   titleLang,
@@ -187,7 +166,6 @@ export function PlaceHeader({
   )
 }
 
-/** Arama başlığı: ne arandı, nerede, kaç sonuç + "tüm dosyalarında ara" + sıralama. */
 export function ResultsHeader({ title, summary, onWiden, titleRef, sortMenu }) {
   const { t } = useLocale()
   return (
@@ -218,9 +196,7 @@ export function ResultsHeader({ title, summary, onWiden, titleRef, sortMenu }) {
   )
 }
 
-/* ─────────── Kutucuklar: gidilecek yerler ─────────── */
 
-/** Kutucuk grubu — FileGroup'un başlığı, satır kabuğu yerine ızgara. */
 export function TileGroup({ label, count, children, className }) {
   const { locale } = useLocale()
   return (
@@ -246,13 +222,6 @@ const TILE =
 const TILE_CHIP =
   "grid size-10 shrink-0 place-items-center rounded-xl bg-foreground/[0.05] text-foreground/65 transition group-hover/tile:bg-brand/[0.08] group-hover/tile:text-brand-ink"
 
-/**
- * Gidilecek bir yer: klasör, kitaplık, site, şirket, görsel klasörü. Kutucuk
- * bir `<Link>` (gezinme geçmişe yazılır, orta tuş yeni sekme); ⋯ KARDEŞ
- * (iç içe düğme yok — satırın kuralı), sağ üstte.
- * ⚠️ Kaldırma `li`de: kutucuk ve ⋯ BİRLİKTE kalksın, ⋯ yerinde kalıp
- * kutucuktan ayrışmasın.
- */
 export function PlaceTile({
   item,
   href,
@@ -288,7 +257,6 @@ export function PlaceTile({
   )
 }
 
-/** Ekip: adresi yok (kitaplık tıklayınca çözülür) → düğme; ⋯ yok, çözülürken döner. */
 export function TeamTile({ item, pending, onOpenGroup }) {
   return (
     <li className="group/tile relative min-w-0">
@@ -320,7 +288,6 @@ export function TeamTile({ item, pending, onOpenGroup }) {
   )
 }
 
-/** Şirket kökü: üç koleksiyon kartı. Adlar sözlükten (çevriliyor) — `lang` yok. */
 export function DoorCards({ hrefs, counts }) {
   const { t, locale } = useLocale()
   const cards = [
@@ -393,7 +360,6 @@ export function DoorCards({ hrefs, counts }) {
   )
 }
 
-/** Kurumsal görsel klasörü: 4:3 kutucuklar, tıklayınca ışık kutusu. */
 export function CdnGrid({ items, onOpen }) {
   return (
     <ul className="grid grid-cols-2 gap-2 @[30rem]/files:grid-cols-3 @[48rem]/files:grid-cols-4">

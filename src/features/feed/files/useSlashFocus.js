@@ -1,6 +1,5 @@
 import { useEffect } from "react"
 
-/** `/` arama kutusuna atlar (HelpPage'in dinleyicisi: yazı alanında ve değiştiricide karışmaz). */
 export function useSlashFocus(inputRef) {
   useEffect(() => {
     const onKeyDown = (e) => {

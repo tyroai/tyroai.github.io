@@ -1,10 +1,8 @@
 export const strings = {
-  // Brand
   "brand.name": "tyro",
   "brand.tag": "داخلي",
   "brand.fullName": "TYRO AI · TYRO Tech",
 
-  // Nav
   "nav.dashboard": "الحلول",
   "nav.appsBusiness": "الأعمال",
   "nav.appsAI": "الذكاء الاصطناعي",
@@ -524,7 +522,6 @@ export const strings = {
   "nav.showMore": "{count} أخرى",
   "nav.showLess": "عرض أقل",
 
-  // Header
   "header.search": "بحث…",
   "header.more": "خيارات أخرى",
   "header.searchAria": "البحث في TYRO",
@@ -569,25 +566,20 @@ export const strings = {
   "palette.evergreen": "Evergreen",
   "header.openMenu": "فتح القائمة",
 
-  // Hero
 
-  // Stats
   "sheet.close": "إغلاق",
   "sheet.keyboardBar": "أدوات الكتابة",
   "sheet.prevField": "الحقل السابق",
   "sheet.nextField": "الحقل التالي",
   "sheet.doneTyping": "تم",
 
-  // Apps section
   "apps.title": "التطبيقات",
   "apps.openExternal": "فتح في تبويب جديد",
   "favorites.add": "إضافة إلى المفضلة",
   "favorites.remove": "إزالة من المفضلة",
   "favorites.empty": "أضف عبر ♥ الموجود على البطاقة",
 
-  // Activity
 
-  // CommandPalette
   "cmd.empty": "لا توجد نتائج.",
   "spotlight.title": "بحث",
   "spotlight.placeholder": "ابحث عن أشخاص أو مكاتب أو ملفات أو صفحات…",
@@ -635,7 +627,6 @@ export const strings = {
   "cmd.actionNotch": "إظهار الشريط أو إخفاؤه",
   "cmd.actionHomeEdit": "تعديل الصفحة الرئيسية",
 
-  // Notifications
   "notif.title": "الإشعارات",
   "notif.empty": "لا توجد إشعارات جديدة.",
   "notif.markAllRead": "تحديد الكل كمقروء",
@@ -658,7 +649,6 @@ export const strings = {
   "update.safe": "تبقى جلستك وتفضيلاتك ومحادثاتك المحفوظة.",
   "update.applying": "جارٍ التحديث…",
 
-  // User menu
   "user.profile": "الملف الشخصي",
   "user.preferences": "التفضيلات",
   "user.signout": "تسجيل الخروج",
@@ -666,7 +656,6 @@ export const strings = {
   "user.badge.news": "تحديثات غير مقروءة: {n}",
   "user.badge.requests": "طلبات معلّقة: {n}",
 
-  // Profilim (/profile)
   "profile.title": "ملفي",
   "profile.subtitle": "حسابك وصلاحياتك وتفضيلات هذا المتصفح.",
   "profile.admin": "مسؤول",
@@ -711,13 +700,11 @@ export const strings = {
   "profile.notify.scopeNote":
     "إذن الإشعارات لكل متصفح وكل جهاز — عليك منحه على هاتفك بشكل منفصل. وبدونه يُعلن عن الرد الجاهز عبر عنوان التبويب والشارة.",
 
-  // Locale switcher
   "locale.tr": "Türkçe",
   "locale.en": "English",
   "locale.ru": "Русский",
   "locale.ar": "العربية",
 
-  // Chat
   "chat.greeting.morning": "صباح الخير",
   "chat.greeting.afternoon": "نهارك سعيد",
   "chat.greeting.evening": "مساء الخير",
@@ -796,7 +783,6 @@ export const strings = {
   "chat.scrollToLatest": "الانتقال إلى أحدث رسالة",
   "chat.newMessagePill": "{count} رسائل جديدة",
   "chat.status.thinking": "يكتب…",
-  // إشعارات الإجابة — تنبيه المستخدم عندما يكون في صفحة أو تبويب آخر
   "chat.notify.readyTitle": "إجابتك جاهزة",
   "chat.notify.failTitle": "تعذّر الحصول على إجابة",
   "chat.notify.failBody": "تعذّرت الإجابة عن السؤال. افتح المحادثة وحاول مرة أخرى.",
@@ -880,7 +866,6 @@ export const strings = {
   "chat.message.start.turnUnknown": "did not finish",
   "chat.message.shareFailed": "تعذّرت المشاركة",
 
-  // App Launcher (Dashboard)
   "launcher.title": "منصة TYRO AI",
   "launcher.subtitle": "كل ما تحتاجه في مكان واحد.",
   "dashboard.hero.eyebrow": "منصة TYRO AI",
@@ -913,7 +898,6 @@ export const strings = {
   "launcher.businessApps.subtitle": "أنظمة وأدوات المؤسسات",
   "launcher.open": "فتح",
 
-  // Settings — admin
   "settings.title": "الإعدادات",
   "settings.subtitle":
     "أدر الوكلاء ومنتجات الذكاء الاصطناعي وتطبيقات الأعمال من هنا. تُحفظ التغييرات في متصفحك.",
@@ -974,7 +958,6 @@ export const strings = {
   "settings.deletePrompt.title": "هل أنت متأكد من الحذف؟",
   "settings.deletePrompt.body":
     "سيُحذف {name} نهائياً. لا يمكن التراجع (لكن يمكنك إعادته بالعودة إلى الافتراضي).",
-  // Help page
   "help.eyebrow": "مركز المساعدة",
   "help.title": "كيف يمكننا المساعدة؟",
   "help.subtitle": "أدلة TYRO والأسئلة الشائعة وجهات الدعم.",
@@ -1506,7 +1489,6 @@ export const strings = {
   "pwa.ios.step2Hint": "مرّر القائمة إن لزم، ثم اضغط إضافة.",
   "pwa.ios.done": "حسنًا",
 
-  // Login page
   "login.motto": "وصول فوري إلى مساعدي الذكاء الاصطناعي ومنتجات الذكاء الاصطناعي المؤسسية",
   "login.mottoEnd": "بنقرة واحدة.",
   "login.subBrand": "powered by TYRO Tech",
@@ -1579,7 +1561,6 @@ export const strings = {
   "settings.toast.visibilityError":
     "تعذّر حفظ التغيير الخاص بـ {name} — تمت استعادة الحالة السابقة",
 
-  // Settings — General tab
   "settings.general.app.versionLabel": "الإصدار",
   "settings.general.app.releaseLabel": "سنة الإصدار",
   "settings.general.app.stackLabel": "التقنيات",
@@ -1646,7 +1627,6 @@ export const strings = {
   "settings.general.storage.keyCount": "عدد السجلات: {n}",
   "settings.general.storage.note":
     "تبقى هذه السجلات في هذا المتصفح فقط؛ وعلى جهاز آخر تختار تفضيلاتك من جديد. الكتالوج وطلباتك محفوظة على الخادم ولا يحذفها المسح. وتبقى مسجّلًا للدخول.",
-  // إعدادات الإشعارات
   "settings.notify.sectionTitle": "الإشعارات",
   "settings.notify.sectionSubtitle": "اعرف عند وصول الإجابة",
   "settings.notify.rowTitle": "إشعارات الإجابة",
@@ -1667,10 +1647,8 @@ export const strings = {
   "settings.general.toast.cleared": "تم مسح {key}",
   "settings.general.toast.clearedAll": "تم مسح جميع البيانات المحلية، جارٍ تحديث الصفحة…",
 
-  /* ─── لوحات الشريط: البريد / التقويم / الملفات ─── */
   "header.mail": "البريد",
 
-  // ── Gündem Akışı ──────────────────────────────────────────────────
   "feed.eyebrow": "أخبار الشركة",
   "feed.important.eyebrow": "Outlook · البريد",
   "myfiles.eyebrow": "الأشخاص · المكاتب · الملفات",
@@ -2558,7 +2536,6 @@ export const strings = {
   "mail.unreadTag": "غير مقروءة",
   "mail.hasAttachment": "يحتوي على مرفق",
 
-  /* ─── لوحة SharePoint / OneDrive ─── */
   "files.title": "الملفات",
   "files.secFolders": "المجلدات",
   "files.secFiles": "الملفات",
@@ -2594,7 +2571,6 @@ export const strings = {
   "files.errorBody": "لا يوجد اتصال. أعد المحاولة.",
   "files.signedOut": "سجّل الدخول لعرض ملفاتك",
 
-  /* ─── المحادثة في اللوحة الجانبية ─── */
   "chatDock.title": "محادثة TYRO",
   "chatDock.toggle": "افتح المحادثة في اللوحة الجانبية",
   "chatDock.close": "إغلاق اللوحة",
@@ -2603,7 +2579,6 @@ export const strings = {
   "chatDock.openFull": "فتح بملء الشاشة",
   "chatDock.resize": "تغيير عرض اللوحة",
 
-  /* ─── إرسال ملف + التقاويم المشتركة ─── */
   "calendar.sharedAdd": "أضف تقويمًا مشتركًا",
   "calendar.sharedAddHint": "أضف من شاركوا تقويمهم معك",
   "calendar.sharedAddMore": "أضف شخصًا",
@@ -2667,8 +2642,6 @@ export const strings = {
   "files.html.note": "لا تُحمَّل الصور وملفات الأنماط المجاورة للملف في المعاينة، والنماذج معطّلة.",
   "files.html.tooLarge": "ملف HTML هذا كبير جدًا للمعاينة (أكثر من 5 ميغابايت).",
 
-  /* Hazır öneriler — öneri şeridi ve Öneri Laboratuvarı. İSTEM İÇERİĞİ burada değil,
-     `src/data/promptCatalogue.js`'te: bunlar arayüz metni, o bir içerik kataloğu. */
   "prompts.labTitle": "مختبر الأوامر",
   "prompts.labSubtitle": "أوامر جاهزة لـ {agent}",
   "prompts.assistant": "المساعد",
@@ -2696,8 +2669,6 @@ export const strings = {
   "prompts.topicPrompts": "اقتراحات {topic}",
   "prompts.noResultsHint": "جرّب كلمة أخرى أو امسح البحث.",
 
-  /* Hazır öneriler — öneri şeridi ve Öneri Laboratuvarı. İSTEM İÇERİĞİ burada değil,
-     `src/data/promptCatalogue.js`'te: bunlar arayüz metni, o bir içerik kataloğu. */
   "ref.button": "إضافة مرجع",
   "ref.search": "ابحث في {tab}",
   "ref.clearSearch": "مسح البحث",
@@ -4077,7 +4048,6 @@ export const strings = {
     "يبحث البحث داخل الملاحظات أيضًا؛ ويتيح «تحديد» إكمال عدة مهام أو حذفها دفعة واحدة.",
   "tour.gotIt": "فهمت",
 
-  // To-Do (`/todo`) ve Keşfet › Önemli — 2026-09-30
   "nav.todo": "To-Do",
   "nav.selfService": "الخدمة الذاتية",
   "nav.widgets": "اللوحة",
@@ -4485,7 +4455,6 @@ export const strings = {
   "person.error": "تعذّرت قراءة الدليل الآن",
   "person.retry": "أعد المحاولة",
 
-  // Hata ekranı (ErrorBoundary)
   "error.boundary.title": "تعذّر عرض هذه الصفحة",
   "error.boundary.appTitle": "واجه TYRO AI مشكلة",
   "error.boundary.body": "حدث خطأ غير متوقع. تحديث الصفحة يحل المشكلة عادةً.",
@@ -6849,7 +6818,6 @@ export const strings = {
   "orb.tip.weekend": "يلخص TYRO اجتماعات الأسبوع القادم ومهامه المستحقة وأولوياته.",
   "orb.tip.feed": "يفتح إشعاراتك الجديدة في «استكشاف».",
 
-  // Düzenleme kipi: çubuk, çentik sürükle-bırak, katalog araması (TR'si strings.tr.widgetEdit.js)
   "widgetEdit.notchRemove": "{name}: إزالة من الشريط",
   "widgetEdit.notchWellHint": "انقل باستخدام مفتاحي السهم الأيسر والأيمن",
   "widgetEdit.notchFullDrop": "الشريط ممتلئ: {n} كحد أقصى. أفلت فوق خانة لتحل محلها.",

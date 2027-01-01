@@ -5,12 +5,6 @@ import { getNumberFormat } from "@/lib/intl-cache"
 import { requestPanel } from "@/lib/panelBus"
 import { TIBOT_PATH } from "@/lib/tibotPolicy"
 
-/**
- * TYRO brifinginin Kadran'da karşılığı olmayan maddeleri Özet'in notları olarak (brifing kartı
- * Kadran'ın varsayılanında yok): bugün okunmamış posta (önemlisiyle), bende bekleyen ve beklediğim
- * Ticket kayıtları, Keşfet'teki yeni bildirimler. Davet, gecikmiş ve açık görev Kadran'ın kendi
- * notlarında ve cümlesinde zaten var. Sayılar brifingin aynı kaynağından (`hooks/useBrief`).
- */
 export function useBriefNotes(env) {
   const { t, locale } = useLocale()
   const brief = useBrief(env.ctx)

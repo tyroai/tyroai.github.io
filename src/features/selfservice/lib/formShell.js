@@ -1,12 +1,3 @@
-/**
- * Basılı formların ORTAK kabuğu (izin ve masraf formu): tema, sayfa iskeleti, ERP biçimleri.
- *
- * ⚠️ HR MCP'nin kopyası (`tyro-hr-mcp` › `services/form_theme.py`, `leave_form.py`,
- * `expense_form.py`): sohbetten inen izin ve masraf formu ile buradan basılan aynı kâğıt olmalı;
- * biri değişince öteki de değişir.
- *
- * Saf metin işlemi (DOM yok): birim testlerinde Node'da çalışır.
- */
 
 const FONT =
   "Inter,'Segoe UI Variable Text','Segoe UI',system-ui,-apple-system,Roboto,Arial,sans-serif"
@@ -25,7 +16,6 @@ const THEME_CSS =
   ".sheet:before{content:'';position:absolute;inset:0 0 auto;height:4px;background:linear-gradient(" +
   "90deg,var(--navy) 0 64%,var(--cyan) 64% 86%,var(--lime) 86% 100%)}" +
   ".hd{display:flex;align-items:flex-start;justify-content:space-between;gap:10mm;margin-bottom:7mm}" +
-  // Rozet (izin türü / masraf no) başlığın hemen yanında, bir boşlukla.
   ".ttl{display:flex;align-items:center;flex-wrap:wrap;gap:4mm}" +
   "h1{margin:0;font-size:27px;font-weight:650;letter-spacing:-.02em}" +
   ".sub{margin:1.5mm 0 0;color:var(--muted);font-size:13.5px}" +
@@ -50,8 +40,6 @@ const THEME_CSS =
   "@media print{body{background:#fff}.sheet{width:auto;margin:0;padding:2mm 1mm 0;" +
   "border-radius:0;box-shadow:none}.print{display:none}}"
 
-// Kutulu bölüm + etiket | değer satırı (ERP'nin basılı düzeni): izin ve masraf formu ortak.
-// Kutunun içi beyaz; başlık şeridine renk veren form kendi CSS'inde verir.
 export const BOX_CSS =
   ".box{margin-bottom:6mm;border:1px solid var(--hair);border-radius:10px;overflow:hidden;" +
   "break-inside:avoid}" +
@@ -70,11 +58,6 @@ export const esc = (v) =>
     (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#x27;" })[c],
   )
 
-/**
- * Etiket | değer satırı (`BOX_CSS`). `value` kaçırılmış olmalı; boşsa soluk tire.
- * `key` → `data-f`: sohbetteki formda tyro'nun doldurduğu hücreler (`leaveFormFill.js`,
- * `expenseFormFill.ts`).
- */
 export function field(label, value = "", { unit = "", key = "" } = {}) {
   const f = key ? ` data-f="${key}"` : ""
   const cell = value
@@ -102,13 +85,11 @@ export function page({ title, heading, sub, pill, aside = "", body, css }) {
   )
 }
 
-/** ERP biçimi: `5.10.2025` (gün sıfırsız, ay sıfırlı). */
 export function formDate(d) {
   if (!(d instanceof Date) || Number.isNaN(d.getTime())) return ""
   return `${d.getDate()}.${String(d.getMonth() + 1).padStart(2, "0")}.${d.getFullYear()}`
 }
 
-/** 4 → "4,00"; 16416 → "16.416,00" (ERP iki ondalık, binlik nokta). */
 export function formAmount(n) {
   if (n == null || !Number.isFinite(Number(n))) return ""
   return Number(n).toLocaleString("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })

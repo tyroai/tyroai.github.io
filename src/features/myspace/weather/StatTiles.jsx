@@ -12,16 +12,6 @@ const STAT_TONE = {
   rain: "from-sky-500/[0.1] text-sky-700 dark:text-sky-300",
 }
 
-/**
- * Üçlü kutucuk — değer KALIN ve mürekkepte, etiket küçük ve soluk.
- * ⚠️ İlk sürüm değeri kartın derecesi gibi İNCE (300) çiziyordu: 18 px'te ince
- * yazı soluk tonla birleşince okunmuyordu. İnce rakam yalnız büyük boyda (kahramanın 4,5rem'lik
- * derecesi) çalışır. Simge ETİKETİN ÜSTÜNDE (yanındayken RU "Влажность" hecenin
- * ortasından kırılıyordu — eski kutucukların ölçülmüş dersi).
- * ⚠️ Etiket `foreground/70`, `muted-foreground` DEĞİL: kutunun türünün hafif
- * tonu var ve `muted-foreground` beyazda zaten yalnız 4,74:1'di; en hafif dolgu
- * onu 4,5'in altına itiyordu.
- */
 function Tiles({ rows, className }) {
   return (
     <dl className={cn("grid grid-cols-3 gap-2.5", className)}>
@@ -45,9 +35,8 @@ function Tiles({ rows, className }) {
             </span>
             <span className="min-w-0 max-w-full [overflow-wrap:break-word]">{r.label}</span>
           </dt>
-          {/* 1,125rem her genişlikte: kutucuk masaüstünde de dar (sol sütunun
-              üçte biri, ~105 px iç) ve 1,375rem'de "30 km/sa" birimin ortasından
-              kırılıyordu. Kırılacaksa sayı ile birim arasından kırılsın. */}
+          {
+}
           <dd
             className={cn(
               "text-[1.125rem] font-semibold leading-tight tracking-[-0.01em] text-foreground tabular-nums",
@@ -62,10 +51,6 @@ function Tiles({ rows, className }) {
   )
 }
 
-/**
- * Nem · rüzgâr · yağış — ŞİMDİ için anlık değerler (6 saatte yağış), SEÇİLEN GÜN
- * için o günün ortalama nemi, en sert rüzgârı ve toplam yağışı.
- */
 export function StatTiles({ w, day, className }) {
   const { t } = useLocale()
   const f = useWeatherFormat()

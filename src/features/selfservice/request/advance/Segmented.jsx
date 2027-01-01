@@ -12,15 +12,6 @@ import { TILE_H, TIP_HIT } from "./advanceUi"
 
 const KEYS = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 }
 
-/**
- * İki seçenekli alan (ödeme: banka · kasa; belge: belgeli · belgesiz) alan karosunun içinde:
- * solda seçime göre ikon (✓ rozetli), yanında etiket, iki seçenek hep görünür. Karo genişse
- * düğmeler etiketin sağında, darsa (dil ya da sütun) alt satırda — `flex-wrap`, yazının boyuna
- * göre kendiliğinden; iki hâlde de karo öteki karolarla aynı boyda. Seçenek yazısı kalın
- * hâlinin yerini tutar: seçince genişlik oynamaz, karoların sütun sayısı (`useTileColumns`)
- * seçime göre değişmez. Seçimin sonucu (`selfService.advance.effect.*`) ⓘ balonunda; avans
- * özetinde de yazılı. Radyo grubu: tek sekme durağı, oklar seçer.
- */
 export function Segmented({ idBase, field, value, onChange }) {
   const { t, locale } = useLocale()
   const { name, slot } = field
@@ -57,8 +48,8 @@ export function Segmented({ idBase, field, value, onChange }) {
         data-seg-wrap=""
         className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-[3px]"
       >
-        {/* Etiket satırı ve ⓘ piksel: alçak ekranda da balon düğmesi seçeneklerden yeterince uzak
-            (WCAG 2.5.8 aralığı). */}
+        {
+}
         <span className="flex h-[16px] min-w-0 shrink-0 items-center gap-0.5 text-[0.75rem] leading-4 text-muted-foreground pointer-coarse:h-5">
           <span id={`${id}-label`} className="truncate">
             {capFirst(t(`myspace.slot.${name}`), locale)}
@@ -90,8 +81,6 @@ export function Segmented({ idBase, field, value, onChange }) {
                 onClick={() => onChange(name, o)}
                 onKeyDown={(e) => onKey(e, i)}
                 className={cn(
-                  // Dokunmatikte vuruş alanı görünmez bir kenarla 44 px'e büyür; yukarıda az (ⓘ'ye
-                  // değmesin), aşağıda çok.
                   "relative flex min-w-0 items-center justify-center whitespace-nowrap rounded-md px-2.5 text-[0.8125rem] leading-none transition-[color,background-color,box-shadow] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 pointer-coarse:after:absolute pointer-coarse:after:inset-x-0 pointer-coarse:after:-top-1 pointer-coarse:after:-bottom-3",
                   on
                     ? "bg-card font-semibold text-foreground shadow-[0_1px_2px_rgb(0_0_0/0.1),0_0_0_0.5px_rgb(0_0_0/0.04)] dark:bg-white/[0.14]"
@@ -113,7 +102,6 @@ export function Segmented({ idBase, field, value, onChange }) {
   )
 }
 
-/** Seçenek yazısı: görünmez kalın kopyası genişliği tutar (seçilince yazı kalınlaşır, kaymaz). */
 function OptionText({ text }) {
   return (
     <span data-seg-text="" className="grid min-w-0">

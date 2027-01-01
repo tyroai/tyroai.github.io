@@ -10,7 +10,6 @@ import { EditStat, EditWindow } from "../EditWindow"
 import { BTN } from "../ui"
 import { ChangeTable } from "./ChangeTable"
 
-/** Kayıttan sonra "yaptığım değişiklikler": yeni tarihler, günlük saati değişenler, kapasite. */
 export function DatesSummary({ pid, s0, done, after, onClose, onAssign }) {
   const { rt, locale } = useRmText()
   const { data } = useRm()
@@ -57,7 +56,6 @@ export function DatesSummary({ pid, s0, done, after, onClose, onAssign }) {
             label={rt("rm.dates.changed")}
             value={rt("rm.assign.people", { n: changed })}
             detail={
-              // Günlük saat tam sayıya yukarı yuvarlanır (şartname): toplam artabilir, gizlenmez.
               T1 === T0
                 ? rt("rm.dates.kept")
                 : rt("rm.dates.rounded", { a: num(T0, locale), b: num(T1, locale) })

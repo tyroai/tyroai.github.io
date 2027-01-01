@@ -9,15 +9,6 @@ import { askQuestions } from "./askQuestions"
 const ROW =
   "group/q flex w-full items-start gap-2 rounded-lg px-2 py-1 text-start text-[0.75rem] leading-snug text-foreground/80 transition hover:bg-brand/[0.07] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 pointer-coarse:min-h-11 pointer-coarse:items-center"
 
-/**
- * "TYRO'YA SOR" — Ekibim'in açılır kutusu (`AskPopover`; telefonda alttan çekmece): kısa yazı
- * alanı + ekibin bileşimine göre üç hazır soru (yalnız sayfanın cevaplamadığı). Soru burada
- * cevaplanmaz, sohbet rıhtımına park edilir (`onAsk`; sayfa İK asistanını seçer). Serbest
- * soruya bağlam ön ek olur ("Ekibimin izinleri: …"): kısa soru da doğru konuya gitsin; hazır
- * soru zaten tam cümle.
- *
- * @param {(question: string, context?: string) => void} p.onAsk
- */
 export function AskTyro({ tab, onAsk, className }) {
   const { t } = useLocale()
   const id = useId()
@@ -59,7 +50,6 @@ export function AskTyro({ tab, onAsk, className }) {
           value={text}
           onChange={(e) => setText(e.target.value)}
           onKeyDown={(e) => {
-            // Dolu kutuda Escape yalnız temizler; açık rıhtıma ulaşıp onu kapatmaz.
             if (e.key === "Escape" && text) {
               e.stopPropagation()
               e.preventDefault()

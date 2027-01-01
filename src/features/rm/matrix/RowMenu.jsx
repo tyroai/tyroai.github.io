@@ -18,10 +18,6 @@ import {
 import { useRmText } from "../data/useRmText"
 import { useRm } from "../shell/RmContext"
 
-/**
- * Matris satırının işlevleri (şartname v5.8 "⋮ İşlevler"): kişi+proje satırında zamanlama,
- * taşıma, çıkarma; proje satırında Kişi ata, tarih, düzenle; kişi satırında projeye ata.
- */
 export function RowMenu({ pid = null, rid = null, label }) {
   const { rt } = useRmText()
   const { openEditor } = useRm()

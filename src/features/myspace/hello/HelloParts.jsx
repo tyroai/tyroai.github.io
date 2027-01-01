@@ -6,11 +6,6 @@ import { preloadStory } from "./preloadStory"
 
 const InsightBody = lazy(preloadStory)
 
-/**
- * Günün okumasının ayrıntısı — Anasayfa selamlamasının ipucu kartıyla AYNI gövde (`InsightBody`:
- * günün şeridi, satırlar, eylem — odak bloğu ekle, işleri planla, izin iste). Fareyle üstüne
- * gelince ya da tıklayınca açılır; telefonda alttan çekmece.
- */
 export function StoryTip({ story, onChanged, side = "bottom", align = "start", children }) {
   const { t } = useLocale()
   if (!story.insight) return children

@@ -1,7 +1,4 @@
-/* Kişinin dört eylemi (`PersonActions`) ve iletişim satırları (`PersonDetails`): kişi kartı ve
-   Ekibim'in kişi bölmesi paylaşır. Değişkenler (`--pc-*`) köklerde tanımlı (`personCard.css`). */
 
-/* ── Dört eylem: eşit karolar ────────────────────────────────────────────── */
 .pc-actions {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -41,7 +38,6 @@
   text-overflow: ellipsis;
 }
 
-/* ── İletişim satırları ve yönetici ──────────────────────────────────────── */
 .pc-block {
   padding: 0.25rem 0.5rem;
 }

@@ -1,5 +1,3 @@
-/* Akıllı (Jarvis) kadran. Yüzün kendi kutusu yok: kadran kartın zemininde durur. Renkler yüzün
-   değişkenlerinde (açık: mavi çizgiler; koyu: camgöbeği); kurallar bir kez yazılır. */
 .kd-dial[data-face="jarvis"] .kd-face {
   display: none;
 }
@@ -52,7 +50,6 @@
   --jv-bead-w: 1.2;
 }
 
-/* ── Çentikler, rakamlar, süs halkaları ── */
 .kd-dial[data-face="jarvis"] .jv-tk {
   stroke: var(--jv-tk);
   stroke-width: 0.9;
@@ -110,7 +107,6 @@
   }
 }
 
-/* ── Gün: yaylar, noktalar, süpürge ── */
 .kd-dial[data-face="jarvis"] .jv-data .arc {
   filter: var(--jv-glow);
 }
@@ -125,7 +121,6 @@
 .kd-dial[data-face="jarvis"] .now-ghost circle {
   stroke: none;
 }
-/* Süpürge dakikada bir döner: geçişle akar, parmakla gezerken parmağı 1:1 izler. */
 .kd-dial[data-face="jarvis"] .jv-sweep {
   transform-box: view-box;
   transform-origin: 0 0;
@@ -150,7 +145,6 @@
   filter: var(--jv-now-glow);
 }
 
-/* ── Çekirdek ── */
 .kd-dial[data-face="jarvis"] .jv-c0 {
   fill: var(--jv-c0-fill);
   stroke: var(--jv-c0-line);
@@ -200,7 +194,6 @@
 .dark .kd-dial[data-face="jarvis"] .jv-nuc-2 {
   stop-color: rgb(108 201 255 / 0);
 }
-/* Işınsal dalga: çizgi başına 4,8 sn, halka 90 sn'de döner (yavaş: dinlenmiş, düşünen bir çekirdek). */
 .kd-dial[data-face="jarvis"] .jv-wave {
   transform-box: view-box;
   transform-origin: 0 0;
@@ -243,7 +236,6 @@
   text-anchor: middle;
 }
 
-/* ── Köşe göstergeleri ── */
 .kd-dial[data-face="jarvis"] .jv-ro-l {
   font-size: 7.6px;
   font-weight: 700;
@@ -257,7 +249,6 @@
   fill: var(--jv-ink);
   font-variant-numeric: tabular-nums;
 }
-/* Arapçada harf aralığı bağlantıyı koparır; harfler Latinden küçük görünür, bir tık büyük. */
 .kd-dial[data-face="jarvis"] :is(.jv-ro-l, .jv-stat):lang(ar) {
   letter-spacing: 0;
 }
@@ -272,7 +263,6 @@
   pointer-events: none;
 }
 
-/* ── Koyu tema: rozetler koyu cam ── */
 .dark .kd-dial[data-face="jarvis"] :is(.badge-c, .night-bd rect, .night-mk circle) {
   fill: rgb(11 24 38);
 }
@@ -283,7 +273,6 @@
   fill: rgb(159 224 255);
 }
 
-/* ── Açılış: çentikler sırayla belirir, çekirdek hafifçe büyüyerek gelir (bir kez) ── */
 .kd-dial[data-face="jarvis"] .jv-tk {
   animation: kd-jv-in 700ms cubic-bezier(0.23, 1, 0.32, 1) backwards;
   animation-delay: calc(var(--i) * 4ms);

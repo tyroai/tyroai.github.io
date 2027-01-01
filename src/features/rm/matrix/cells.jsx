@@ -1,8 +1,6 @@
 import { num } from "@/features/rm/lib/format"
 import { cn } from "@/lib/utils"
 
-// Isı: saatin kişinin o sütundaki kapasitesine oranı. `over`: kişi bütün projeleriyle aşımda
-// (proje bazlıda kişinin toplam satırı yok): zemin ısıda kalır, rakam kırmızı — tablo kızarmaz.
 function memberTone(c, over) {
   if (!c.h) return null
   const x = c.cap ? c.h / c.cap : 1
@@ -20,7 +18,6 @@ function totalTone(c) {
 
 const BASE = "relative h-9 min-w-11 border-b border-border/40 px-1 text-center text-xs tabular-nums"
 
-/** Düzenleyicide hücre: tıklayınca ya da rakama basınca yerinde sayı alanı (şartname v5.8). */
 function CellEditor({ edit, cur }) {
   if (edit.active) {
     return (
@@ -59,7 +56,6 @@ function CellEditor({ edit, cur }) {
   )
 }
 
-/** Proje × kişi hücresi: saat, ısı tonu, gün görünümünde durum işaretleri; ipucu `tip` (boşsa yok). */
 export function Cell({ c, col, i, today, over, locale, rt, tip, edit }) {
   const holiday = col.type === "Tatil"
   const tone = memberTone(c, over)
@@ -96,10 +92,6 @@ export function Cell({ c, col, i, today, over, locale, rt, tip, edit }) {
   )
 }
 
-/**
- * Kişi ya da ekip toplamı: kapasiteye göre ısı; aşan sütun "9/5" biçiminde. `soft`: üye satırı
- * (ince yazı). `bare`: yalnız saat (ekip toplamında kapasite uzun; ton ve ipucu söyler).
- */
 export function TotalCell({ c, col, i, today, locale, mark, tip, soft, bare }) {
   const tone = totalTone(c)
   return (
@@ -126,7 +118,6 @@ export function TotalCell({ c, col, i, today, locale, mark, tip, soft, bare }) {
   )
 }
 
-/** Proje toplamı (proje bazlı grup satırı): kalın, tonsuz. */
 export function SumCell({ h, col, i, today, locale, tip }) {
   return (
     <td
@@ -145,7 +136,6 @@ export function SumCell({ h, col, i, today, locale, tip }) {
   )
 }
 
-/** Satırın pencere toplamı (sağda yapışkan Σ sütunu). */
 export function RowTotal({ h, locale, strong }) {
   return (
     <td

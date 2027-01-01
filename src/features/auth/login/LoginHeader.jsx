@@ -5,13 +5,6 @@ import { useLocale } from "@/hooks/useLocale"
 import { HeaderDivider, LoginLanguageMenu, LoginNavLinks } from "../LoginControls"
 import { reveal } from "./loginMotion"
 
-/**
- * Üst şerit — solda marka bloğu (önceki girişin sol üstüyle aynı: büyük işaret, yanında "tyro",
- * altında "KURUMSAL AI PLATFORMU"; telefonda alt satır yok), sağda kümeler; açılışta yazılarla
- * birlikte süzülür, Bağlan'da söner. Sağ küme tanıtım sayfalarıyla aynı bileşenler (Hakkımızda ·
- * Ekibimiz | dil), ölçüsü bu sayfaya uyarlı (`login.css` › `.login-nav`). Tema ve ses yok: sayfa
- * hep beyaz, karşılama sesi yok.
- */
 export function LoginHeader({ reduce, leaving, at }) {
   const { t } = useLocale()
   return (

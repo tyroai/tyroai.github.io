@@ -9,7 +9,6 @@ import { cn } from "@/lib/utils"
 import { AgentSelect } from "./AgentSelect"
 import { ComposerPlus } from "./ComposerPlus"
 
-/** Bestecinin alt satırı (ChatGPT düzeni): + (ek · referans · laboratuvar) | asistan · mikrofon · gönder. */
 export function ComposerToolbar({
   agent,
   onAgentChange,
@@ -24,13 +23,10 @@ export function ComposerToolbar({
   onMic,
   canSend,
   onSend,
-  // Alanlı hazır soru açıkken yazı alanı yok: referans ve dikte yazacak yer bulamaz.
   locked = false,
 }) {
   const { t } = useLocale()
   return (
-    // Sol boşluk yazı alanınınkiyle AYNI (ChatComposer: px-4 sm:px-6 @max-3xl:px-3.5): "+" yazının
-    // ilk harfiyle her düzende aynı çizgide; düğme yalnız kendi iç boşluğu kadar sola taşar.
     <div className="flex items-center justify-between gap-2 py-2 pe-3 ps-4 sm:py-2.5 sm:pe-5 sm:ps-6 @max-3xl/chat:py-1.5 @max-3xl/chat:pe-2.5 @max-3xl/chat:ps-3.5">
       <ComposerPlus
         onAttach={onAttach}
@@ -40,7 +36,7 @@ export function ComposerToolbar({
         active={refOpen || Boolean(promptLabOpen)}
       />
       <div className="flex min-w-0 items-center gap-1 sm:gap-1.5">
-        {/* Asistan seçimi ChatGPT'nin model seçicisi gibi: mikrofonun solunda, çerçevesiz. */}
+        { }
         <AgentSelect value={agent} onChange={onAgentChange} />
         <Tooltip>
           <TooltipTrigger asChild>

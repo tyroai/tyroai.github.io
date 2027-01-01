@@ -10,25 +10,6 @@ import { TodoStatusSheet, TodoStatusTray } from "./TodoStatusTray"
 import { plannedTasks } from "./statusTones"
 import "./todoHero.css"
 
-/**
- * To-Do'nun TEK kartı: karşılama (maskot · günün cümlesi · bugüne ekleme) ve durum (dört
- * sayı · ilerleme halkası) aynı gradyanın içinde. Düzen kabın genişliğine göre
- * (`@container/todo`, viewport değil); görünürlük CSS'te, ölçüm yok, ilk çizimde zıplama yok:
- *
- * | kap | düzen |
- * |---|---|
- * | ≥ 64rem | solda karşılama, sağda beyaz tepsi: 2×2 durum + halka sütunu (kartın sonu) |
- * | 48–64rem | maskot · metin · hap tek sırada; altta tepsi: dört durum tek sırada, halka sonda |
- * | 34–48rem | maskot · metin · sağ üstte kompakt `TodoKpiBar` (2×2 sayı + halka); altta tam genişlikte hap (`todoHero.css`) |
- * | < 34rem | maskot · metin (hap yok) + altta çubuk; dokununca alttan çekmece |
- * | yatay telefon (kısa ekran) | hap yok, çubuk metnin YANINDA: kart tek sıra |
- *
- * Kap sayfada sayfanın kendisi, Pano'da widget hücresi (`TodoSummaryWidget`): hücre boyunu
- * doldurur, artan boyu karşılama sırası alır (defter yine alttaki öğeye oturur).
- *
- * Mürekkep gradyandan ölçülür (`--hero-ink`, `lib/gradientInk.js`): açık paletlerde beyaz
- * metin ~2:1'de kalıyordu. Tepsi ve çubuk düz kart, mürekkepten bağımsız.
- */
 export function TodoSummaryCard({
   board,
   summary,
@@ -44,7 +25,6 @@ export function TodoSummaryCard({
   const { ink, shade } = useHeroInk()
   const [sheet, setSheet] = useState(false)
   const loading = board.status === "loading"
-  // Veri SORULAMADI (izin yok · ulaşılamıyor · oturum yok): sayılar sıfır değil "—".
   const unavailable = !loading && board.status !== "ready"
   const planned = useMemo(() => plannedTasks(board.tasks, today), [board.tasks, today])
   const state = useMemo(

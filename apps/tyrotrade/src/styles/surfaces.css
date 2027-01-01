@@ -1,10 +1,4 @@
-/* AÇILAN YÜZEY STANDARDI (docs/design-system.md › Katmanlar). tyroAI'nin `floating.css` ve
-   `windows.css` dilinden uyarlandı: iki ürün aynı yüzeyi, köşe kademesini ve hareketi paylaşır.
-   Kurallar `components` katmanında: çağıranın yardımcı sınıfı (köşe, gölge, en) her zaman üstün
-   gelir; ortak bileşenler (`components/ui`) bu yüzden köşe, gölge ve hareket sınıfı taşımaz.
-   `main.jsx` bu dosyayı index.css'ten SONRA yükler: katman sırası orada kuruluyor. */
 
-/* Köşe kademesi, eşmerkezli: menü 16 = öğe 12 + pay 4. */
 :root {
   --radius-tile: 0.75rem;
   --radius-menu: 1rem;
@@ -23,7 +17,6 @@
 }
 
 @layer components {
-  /* ── Yüzen yüzey: menü, seçim listesi, açılır kart, fareyle açılan kart ── */
   :where(
     [data-slot="popover-content"],
     [data-slot="hover-card-content"],
@@ -35,7 +28,6 @@
     box-shadow: var(--float-shadow);
   }
 
-  /* Menü: küçük liste. */
   :where(
     [data-slot="dropdown-menu-content"],
     [data-slot="dropdown-menu-sub-content"],
@@ -52,7 +44,6 @@
     [data-slot="dropdown-menu-radio-item"],
     [data-slot="dropdown-menu-sub-trigger"],
     [data-slot="select-item"],
-    /* İpucu tetiği gibi bir sarmalayıcı `data-slot`u ezse de menü öğesi rolünden tanınır. */
     [data-slot="dropdown-menu-content"] :is([role="menuitem"], [role="menuitemradio"], [role="menuitemcheckbox"])
   ) {
     gap: 0.625rem;
@@ -84,7 +75,6 @@
     border-radius: 0.625rem;
   }
 
-  /* Hareket: tetiğin yönünden 6 px kayar, %96'dan büyür; kısa kapanır. */
   :where(
     [data-slot="popover-content"],
     [data-slot="hover-card-content"],
@@ -116,8 +106,6 @@
     animation-duration: 125ms;
   }
 
-  /* ── Pencere ve çekmece ──────────────────────────────────────────────── */
-  /* Perde: içerik arkada seçilir kalsın (ağır siyah yerine yarı saydam + hafif bulanıklık). */
   :where([data-slot="dialog-overlay"], [data-slot="sheet-overlay"]) {
     background: var(--veil);
     &[data-state="open"] {
@@ -128,7 +116,6 @@
     }
   }
 
-  /* Pencere: ortada, yerinden büyür. */
   :where([data-slot="dialog-content"]) {
     border-radius: var(--radius-panel);
     box-shadow:
@@ -142,7 +129,6 @@
     }
   }
 
-  /* Yandan panel: kenardan kayar (iOS çekmece eğrisi), ekrana bakan köşeleri panel köşesi. */
   :where([data-slot="sheet-content"]):where([data-side="right"], [data-side="left"]) {
     --sheet-from: 100% 0;
     border-radius: var(--radius-panel) 0 0 var(--radius-panel);
@@ -167,8 +153,6 @@
     }
   }
 
-  /* Telefonda büyük pencere ve sağ panel ekranı doldurur: köşe ve gölge yok, pencere alttan
-     gelir (iOS'taki tam ekran sayfa). Köşeli kenarda arka plan görünüyor, okunuş bozuluyordu. */
   @media (max-width: 639.98px) {
     :where([data-slot="dialog-content"]):where([data-size="lg"], [data-size="xl"], [data-size="full"]) {
       --sheet-from: 0 100%;
@@ -186,10 +170,6 @@
     }
   }
 
-  /* BASIŞ HİSSİ: her düğme basıldığını hissettirir. Tam genişlikteki satırlar ölçeklenmez (zemin
-     tonuyla cevap verir); kapatmak için `data-press="none"`. Kendi basış hareketi olan sayfa
-     öğeleri (genel bakış kartları, döküm yüzeyleri) ve CSS'le tam genişlik alan satırlar listede:
-     yoksa iki ölçek üst üste biniyor ya da satır basınca daralıyordu. */
   :where(button, [role="button"], [data-slot="button"]):where(
       :not(:disabled, [aria-disabled="true"], [data-press="none"], [class*="w-full"],
         .pjs-group, .eo-ins, .eo-vx, .lane, .eo-card, .eo-ghost, .eo-ctl > button, .eo-menu button,
@@ -198,8 +178,6 @@
     transition: scale 160ms var(--surface-ease);
     &:active {
       scale: 0.97;
-      /* Sınıfı kendi geçişini yazan düğmede (`transition-colors`, sayfa CSS'i) basış yine yumuşak:
-         onların `transition` satırı bu kuralınkini eziyor ve basış tek karede oluyordu. */
       transition:
         scale 120ms var(--surface-ease),
         color 150ms ease,
@@ -209,7 +187,6 @@
         opacity 150ms ease !important;
     }
   }
-  /* Hareket azaltma: index.css'teki genel `prefers-reduced-motion` kuralı bu süreleri sıfırlar. */
 }
 
 @keyframes float-in {

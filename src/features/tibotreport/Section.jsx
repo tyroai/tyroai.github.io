@@ -1,7 +1,6 @@
 import { InfoTip } from "@/components/common/InfoTip"
 import { useReport } from "./ReportContext"
 
-/** Halka: payı çizer, ortasında yazar. */
 export function Ring({ value, tone, size, children }) {
   return (
     <span className="trp-ring" data-tone={tone} data-size={size}>
@@ -22,7 +21,6 @@ export function Ring({ value, tone, size, children }) {
   )
 }
 
-/** Bölümün başı bir göstergeyle konuşur: halka ve ortasında payı, yanında başlık ve kısa bir söz. */
 export function Section({ title, note, value, tone, text, children }) {
   const { words } = useReport()
   return (
@@ -41,7 +39,6 @@ export function Section({ title, note, value, tone, text, children }) {
   )
 }
 
-/** Kart: başlık, istenirse "i" balonunda nasıl hesaplandığı, altında ne olduğu ve sağda küçük bir seçim. */
 export function Card({ title, tip, lead, aside, children, ...rest }) {
   return (
     <section className="trp-card" aria-label={title} {...rest}>

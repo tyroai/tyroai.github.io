@@ -7,13 +7,8 @@ import { useLocale } from "@/hooks/useLocale"
 import { getDateTimeFormat } from "@/lib/intl-cache"
 import { addDays, startOfDay } from "@/lib/leaveDays"
 import { cn } from "@/lib/utils"
-// Hafta başlangıcı ORTAK: özel günler paneli de "bu hafta / gelecek hafta"
-// penceresini aynı tablodan kuruyor (bkz. lib/weekStart.js).
 import { FIRST_DAY } from "@/lib/weekStart"
 
-// Hoisted so the per-locale Intl cache key stays stable — a fresh object
-// literal each render would allocate a new formatter and never hit the cache
-// (the cache keys on locale + JSON.stringify(options)).
 const OPTS_MONTH_YEAR = { month: "long", year: "numeric" }
 const OPTS_WEEKDAY_NARROW = { weekday: "narrow" }
 const OPTS_DAY_FULL = { weekday: "long", day: "numeric", month: "long", year: "numeric" }
@@ -22,36 +17,11 @@ function dayKey(d) {
   return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`
 }
 
-// Ay atlarken gün ayın sonuna kırpılır (31 Mart → 28/29 Şubat).
 function addMonths(d, n) {
   const last = new Date(d.getFullYear(), d.getMonth() + n + 1, 0).getDate()
   return new Date(d.getFullYear(), d.getMonth() + n, Math.min(d.getDate(), last))
 }
 
-/**
- * The mini calendar at the top of the panel — Outlook's macOS dropdown shape.
- *
- * Collapsed by default to TWO week rows (the week that contains `visibleMonth`
- * plus the next), because the panel's real content is the agenda underneath:
- * six week rows push today's meetings below the fold, and the person opening
- * this is almost always asking "what's next", not browsing October. The
- * chevron underneath expands to the full six-week month, exactly like the
- * disclosure control in Outlook.
- *
- * `visibleMonth` therefore does double duty as the ANCHOR date: collapsed, the
- * grid starts at that date's week and prev/next should step ±14 days;
- * expanded, its month is shown and prev/next step ±1 month. The parent owns
- * that stepping — the grid only reports clicks.
- *
- * ⚠️ **SEÇİCİ KİPİ** (`picker`, 2026-09-29 — Akışım'ın "İzin iste" şablonu).
- * Panelde seçili gün ikincil (açık gri), BUGÜN birincildir: panel "bugün ne
- * var" sorusunu cevaplıyor. Bir tarih SEÇİCİSİNDE ise sorulan şey seçilen
- * gün; orada seçili gün dolu marka rengi, bugün yalnız bir halka. İki ek
- * seçenek de yalnız seçici için: `minDay` (öncesi seçilemez — bitiş,
- * başlangıçtan önce olamaz) ve `rangeFrom` (başlangıç ile seçili gün
- * arasındaki günler hafifçe boyanır). Varsayılanlar değişmedi, yani panelin
- * ve özel günlerin çizimi bit bit aynı.
- */
 export function CalendarMonthGrid({
   visibleMonth,
   onPrev,
@@ -66,13 +36,10 @@ export function CalendarMonthGrid({
   minDay,
   rangeFrom,
   daysHidden = false,
-  // Dokunmatikte 44 px gün ve ok düğmeleri (talep formu); çağıran kutuyu genişletir.
   roomy = false,
 }) {
   const { locale, t } = useLocale()
   const firstDayOfWeek = FIRST_DAY[locale] ?? 1
-  // Seçicide klavye (WAI-ARIA date picker): tek sekme durağı, oklar gün/hafta, PageUp/PageDown
-  // ay, Home/End hafta başı/sonu; ay dışına çıkınca ay değişir, odak yeni günde kalır.
   const [focusKey, setFocusKey] = useState(null)
   const moved = useRef(false)
   const gridRef = useRef(null)
@@ -83,23 +50,18 @@ export function CalendarMonthGrid({
   }, [focusKey, visibleMonth])
 
   const { weekdayLabels, weekendCols, cells } = useMemo(() => {
-    // Weekday headers: walk a known week and rotate to the locale's start day.
     const fmtNarrow = getDateTimeFormat(locale, OPTS_WEEKDAY_NARROW)
     const labels = []
     const weekend = new Set()
     for (let i = 0; i < 7; i++) {
-      // 2024-01-07 is a Sunday, so +index lands on each weekday in turn.
       const weekday = (firstDayOfWeek + i) % 7
       labels.push(fmtNarrow.format(new Date(2024, 0, 7 + weekday)))
-      // Outlook greys the weekend columns; that is what makes the strip read
-      // as a week at a glance rather than seven equal letters.
       if (weekday === 0 || weekday === 6) weekend.add(i)
     }
 
     let gridStart
     let count
     if (collapsed) {
-      // Two rows anchored to the week containing the anchor date.
       const anchor = startOfDay(visibleMonth)
       const lead = (anchor.getDay() - firstDayOfWeek + 7) % 7
       gridStart = new Date(anchor)
@@ -132,7 +94,6 @@ export function CalendarMonthGrid({
   const month = visibleMonth.getMonth()
   const usable = (d) => !collapsed && d.getMonth() === month && !(minTime != null && d < minTime)
   const has = (key) => key && cells.some((d) => dayKey(d) === key && usable(d))
-  // Sekme durağı: oklarla gelinen gün → seçili gün → bugün → ayın ilk seçilebilir günü.
   const stopKey = picker
     ? ([focusKey, selectedKey, todayKey].find(has) ??
       (cells.find(usable) ? dayKey(cells.find(usable)) : null))
@@ -164,7 +125,7 @@ export function CalendarMonthGrid({
 
   return (
     <div className="px-3 pt-3 pb-1">
-      {/* Talep formunda kutu kısa ekranda kendi içinde kayar: ay ve oklar üstte kalsın. */}
+      { }
       <div
         className={cn(
           "mb-1.5 flex items-center gap-0.5",
@@ -196,13 +157,12 @@ export function CalendarMonthGrid({
         >
           <HugeiconsIcon icon={ArrowRight01Icon} className="size-3.5" strokeWidth={2} />
         </button>
-        {/* The panel-level actions (+ / …) live at the row's far end — they
-            belong to the panel, the grid just reserves them the slot so the
-            header reads as one line, the way Outlook draws it. */}
+        {
+}
         {actions && <div className="ml-auto flex items-center gap-0.5">{actions}</div>}
       </div>
 
-      {/* Arama sırasında yalnız başlık satırı: sonuçlar günü değil ayı izler. */}
+      { }
       {!daysHidden && (
         <>
           <div ref={gridRef} className="grid grid-cols-7 gap-y-0.5">
@@ -211,7 +171,6 @@ export function CalendarMonthGrid({
                 key={`h-${i}`}
                 className={cn(
                   "grid h-6 place-items-center text-[0.6875rem] font-semibold uppercase",
-                  // Seçicide okunur kontrast (AA): hafta içi koyu, hafta sonu gri.
                   picker
                     ? weekendCols.has(i)
                       ? "text-muted-foreground"
@@ -226,9 +185,6 @@ export function CalendarMonthGrid({
             ))}
             {cells.map((d) => {
               const key = dayKey(d)
-              // Collapsed rows span month boundaries, so "in month" would grey
-              // half the strip for no reason a reader can see — every visible day
-              // is equally real there.
               const dim = !collapsed && d.getMonth() !== visibleMonth.getMonth()
               const isToday = key === todayKey
               const isSelected = key === selectedKey
@@ -252,7 +208,6 @@ export function CalendarMonthGrid({
                   className={cn(
                     "relative mx-auto grid size-7 place-items-center rounded-full text-[0.75rem] tabular-nums transition",
                     roomy && "pointer-coarse:size-11 pointer-coarse:text-[0.875rem]",
-                    // Seçicide ay dışı günler de seçilebilir: soluk değil, gri (AA kontrast).
                     dim
                       ? picker
                         ? "text-muted-foreground"
@@ -271,8 +226,6 @@ export function CalendarMonthGrid({
                       : [
                           !isToday && !isSelected && "hover:bg-accent/60",
                           isSelected && !isToday && "bg-accent font-semibold",
-                          // A filled circle, not a rounded square — the one shape every
-                          // calendar user already reads as "today".
                           isToday && "bg-brand-solid font-semibold text-white shadow-sm",
                         ],
                   )}

@@ -7,7 +7,6 @@ import { fieldState } from "../field/fieldState"
 import { ERROR } from "../formUi"
 import { TILE_H, tileAria } from "./advanceUi"
 
-/** Karonun altındaki hata cümlesi (`aria-describedby` buna bağlı). */
 export function ErrorLine({ id, text }) {
   if (!text) return null
   return (
@@ -17,11 +16,6 @@ export function ErrorLine({ id, text }) {
   )
 }
 
-/**
- * Listeden seçilen avans alanı: karo tetik (`FieldTile`), liste altında (`HeadPicker`; `search`
- * aramalı, Türkçe katlamalı). `display`: karoda görünen değer (yazı ya da düğüm), `swap`: ikonu
- * değişen alanda hangi ikonun çizildiği. Altında hata cümlesi, sonra `children` (ipucu satırı).
- */
 export function PickerTile({
   id,
   label,

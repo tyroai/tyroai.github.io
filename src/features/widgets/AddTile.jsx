@@ -7,7 +7,6 @@ import { cn } from "@/lib/utils"
 const FILL =
   "group/fill flex h-full w-full flex-col items-center justify-center gap-2 rounded-[1.75rem] border border-dashed border-border text-[0.8125rem] font-medium text-muted-foreground transition hover:border-brand/40 hover:bg-brand/[0.03] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
 
-/** Izgaradaki boşluk ya da boş pano: "Widget ekle" daveti — kataloğu açar (sayfada olmayan varsa). */
 export function AddTile({ hidden, onOpen, className, style }) {
   const { t } = useLocale()
   if (!hidden.length) return null
@@ -27,10 +26,6 @@ export function AddTile({ hidden, onOpen, className, style }) {
   )
 }
 
-/**
- * Sürüklerken bölgenin sonundaki bırakma yeri: kart buraya (ya da bölgenin boş alanına) bırakılınca
- * bölgenin sonuna geçer (`ZoneGrid` › `dropZone`). Görünür hedef: sol sütunun boşluğu da bir yer.
- */
 export function DropTile({ style }) {
   const { t } = useLocale()
   return (

@@ -17,13 +17,6 @@ import { weatherNote } from "./weatherNote"
 const OPTS_TIME = { hour: "2-digit", minute: "2-digit", hourCycle: "h23" }
 const OPTS_DATE = { weekday: "long", day: "numeric", month: "long" }
 
-/**
- * TYRO Karşılama'nın hikâyesi — telefondaki karşılama çekmecesiyle AYNI dil: selamlama, havanın
- * kısa önerisi (`weatherTip`), günün okuması çekmecenin sohbet eder gibi cümlesiyle
- * (`insight.welcome.day.*`) ve TYRO'nun birinci tekil önerisi (`insight.welcome.offer.*`). Veri
- * Anasayfa'nın (takvim, To Do, hava): ek istek yok. Saf hesaplar `lib/dayInsight` ve
- * `welcomeText`te (testli); burada yalnız birleştirilir.
- */
 export function useHelloStory({ weather, cal, focus, now, rangeStart, rangeEnd, celebration }) {
   const { t, locale } = useLocale()
   const f = useWeatherFormat()
@@ -61,7 +54,6 @@ export function useHelloStory({ weather, cal, focus, now, rangeStart, rangeEnd, 
         scene: cardSkyOf(current.kind),
         cond: t(condKey(current.kind, current.night)),
         place: weather.place?.name || t("myspace.weather.here"),
-        // Başlıkta kısa ad: "Karadeniz Ereğli · Kozlu" → "Karadeniz Ereğli" (tamamı ipucunda).
         city: (weather.place?.name || t("myspace.weather.here")).split(" · ")[0],
         hiLo: weather.forecast?.range24
           ? t("insight.note.hiLo", {
@@ -97,7 +89,6 @@ export function useHelloStory({ weather, cal, focus, now, rangeStart, rangeEnd, 
   return {
     heading,
     hello,
-    // Kendi doğum gününde ünlemden sonra iki kutlama emojisi (pasta-mum, konfeti).
     cheer: celebration?.birthday ? "🎂🎉" : null,
     date: getDateTimeFormat(locale, OPTS_DATE).format(new Date(now)),
     clock: time.format(new Date(now)),

@@ -9,17 +9,13 @@ import {
   readingToLine,
 } from "@/features/selfservice/lib/receiptReading"
 
-// Aynı anda okunan fiş: hız için paralel, Copilot'u boğmayacak kadar.
 const PARALLEL = 4
 const OK = "done"
-// Okunacak fiş: hiç okunmamış ya da bağlantı hatası almış. "Fiş değil", "birden çok fiş",
-// "okunamadı" ajanın kesin cevabı: yeniden okumak aynı sonucu verir (fiş değiştirilir).
 const pending = (status, r) => {
   const s = status[r.id]?.status
   return !s || s === "failed"
 }
 
-/** `list`i en çok `n` iş paralel çalıştırır; her öğe `fn(öğe, sıra)`. */
 async function pool(list, n, fn) {
   let next = 0
   const lane = async () => {
@@ -31,14 +27,6 @@ async function pool(list, n, fn) {
   await Promise.all(Array.from({ length: Math.min(n, list.length) }, lane))
 }
 
-/**
- * Fişlerden doldurma (tyroReader, düğmeyle): okunmamış her fiş paralel okunur, sonuç geldiği
- * anda kendi kalemine yazılır — önce boş kalemler (tutarı ve kategorisi yok) fişlerin sırasıyla,
- * artanlar yeni kalem (sıra korunur). Kişinin yazdığı ezilmez (`mergeReading`). `status`: fiş →
- * { status: "reading" | "done" | "unreadable" | "not_receipt" | "multiple" | "failed" | "denied", rowId };
- * `marks`: kalem → okunan değerler (hücredeki "fişten okundu" işareti, değer değişince söner).
- * Fiş eklenince bağlantı önceden ısınır. Bağlantı hatası alan fiş yeniden okunabilir.
- */
 export function useReceiptReading(expense) {
   const { locale } = useLocale()
   const today = useToday()
@@ -82,13 +70,11 @@ export function useReceiptReading(expense) {
           today,
         })
       } catch (err) {
-        // Fiş okuyucu bu kişiye kapalı: "denied" yeniden okunmaz (düğme boşuna dönmez).
         line = { status: isAgentAccessDenied(err) ? "denied" : "failed" }
       }
       if (!alive.current) return
       const kept = latest.current.receipts.some((x) => x.id === r.id)
       if (line.status === OK && kept) {
-        // Yeni kalem, sonraki fişlerin zaten yazılmış kaleminin önüne: sıra fişlerinki.
         const before = placed.find((id, j) => j > i && id) ?? null
         latest.current.placeRow(targets[i], (cur) => mergeReading(cur, line.values, today), before)
         placed[i] = targets[i]
@@ -104,7 +90,6 @@ export function useReceiptReading(expense) {
   }, [status, run, today, locale])
 
   const count = unread.length
-  // Kimliği sabit: başlık (`memo`) kalem yazılırken yeniden çizilmesin.
   return useMemo(
     () => ({ status, marks, run, unread: count, start }),
     [status, marks, run, count, start],

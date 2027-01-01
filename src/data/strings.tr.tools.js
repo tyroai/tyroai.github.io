@@ -1,6 +1,3 @@
-// Araç widget'larının metinleri (Türkçe) — Döviz çevirici, Çevir ve Piyasa kartının grafik düğmesi;
-// yalnız onlarla iner (`lib/i18n/tools`). EN/RU/AR her zamanki sözlüklerde. Başlık, katalog ve ⓘ
-// metni çekirdekte (katalog, header ve Denetim Merkezi widget'ı açmadan da gösterir).
 export const strings = {
   "tools.fx.short": "Çevirici",
   "tools.fx.tryCode": "TL",

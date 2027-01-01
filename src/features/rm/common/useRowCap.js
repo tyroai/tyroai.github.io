@@ -1,14 +1,7 @@
 import { useLayoutEffect, useRef } from "react"
 
-// Sonraki satırın görünen ucu: listenin kaydırılabildiği anlaşılsın.
 const PEEK = 24
 
-/**
- * Kaydırılan liste ilk `n` satırı gösterecek boyda başlar (`data-row` işaretli satırlar; bölüm
- * başlıkları sayılmaz, araya girdikleri kadar boy eklenir). Satır `n`den azsa sınır yok. Boy
- * esnek tabandır: komşu kart uzunsa liste onu doldurur. `key` içerik değişince yeniden ölçtürür.
- * Ölçüm boyamadan önce DOM'a yazılır; React durumu yok, ilk karede zıplama olmaz.
- */
 export function useRowCap(n, key) {
   const ref = useRef(null)
   useLayoutEffect(() => {

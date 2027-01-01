@@ -15,14 +15,12 @@ import {
 const DAY = 86400000
 const HOUR = 3600000
 
-/** UTC gün sayısı ↔ { y, mo, d } — gün seçimi saat diliminden bağımsız. */
 export const epochDay = ({ y, mo, d }) => Date.UTC(y, mo - 1, d) / DAY
 const ymd = (n) => {
   const x = new Date(n * DAY)
   return { y: x.getUTCFullYear(), mo: x.getUTCMonth() + 1, d: x.getUTCDate() }
 }
 
-// Arapçada da miladi takvim ve Latin rakam: şeritteki gün numaralarıyla aynı.
 const timeOpts = (timeZone) => ({
   hour: "2-digit",
   minute: "2-digit",
@@ -48,12 +46,6 @@ function tzPart(locale, tz, style, date) {
   )
 }
 
-/**
- * Dünya saatinin görünümü: sıralı şehirler, her birinin bilgisi ve ana
- * şehrin seçili gününe hizalı 24 saatlik şeridi. Şeritler yalnız gün ya da
- * şehir listesi değişince yeniden hesaplanır (fareyle sütun gezmek satırları
- * yeniden çizdirmez — satırlar `memo`).
- */
 export function useClockRows({ ids, home, now, dayN, locale, t }) {
   const homeTz = cityById(home)?.tz ?? "Europe/Istanbul"
   const nowDate = useMemo(() => new Date(now), [now])
@@ -81,7 +73,6 @@ export function useClockRows({ ids, home, now, dayN, locale, t }) {
     [locale],
   )
 
-  // Sıra UTC farkına bağlı; fark yalnız yaz saati geçişinde değişir.
   const ordered = useMemo(() => orderCities(ids, home, nowDate), [ids, home, nowDate])
   const { y, mo, d } = ymd(dayN)
   const start = useMemo(() => homeMidnight(homeTz, y, mo, d), [homeTz, y, mo, d])
@@ -106,7 +97,6 @@ export function useClockRows({ ids, home, now, dayN, locale, t }) {
     }))
   }, [ordered, strips, nowDate, homeTz, home, locale, describe, timeOf, dateOf])
 
-  // Önümüzdeki 7 günde farkı değişen şehirler (yaz saati): saatte bir hesaplanır.
   const hourN = Math.floor(now / HOUR)
   const shifts = useMemo(() => {
     const at = new Date(hourN * HOUR)
@@ -123,9 +113,8 @@ export function useClockRows({ ids, home, now, dayN, locale, t }) {
       }))
   }, [ordered, home, homeTz, hourN, locale])
 
-  const nowPos = (now - start) / HOUR // dakika hassasiyetinde konum (şu an çizgisi)
+  const nowPos = (now - start) / HOUR
   const nowCol = Math.floor(nowPos)
-  // Her saatte mesaide (iş günü 08–18) olan şehir sayısı — en uygun toplantı saati.
   const overlap = useMemo(
     () =>
       Array.from({ length: 24 }, (_, i) =>

@@ -31,7 +31,6 @@ import { ResourceTable } from "./ResourceTable"
 
 const ALL = "__all"
 const norm = (s) => String(s || "").toLocaleLowerCase("tr-TR")
-/** Kaynaklar: ekip ekip kişiler, kapasite kuralı ve bu ay / gelecek ay doluluğu; düzenleyici kişi ekler. */
 export function ResourcesPage() {
   const { rt } = useRmText()
   const { data, params, today, phone, people, edit, openEditor } = useRm()
@@ -68,7 +67,6 @@ export function ResourcesPage() {
   const teams = [...new Set(st.resources.map((r) => r.team))].sort(
     (a, b) => ((order.indexOf(a) + 99) % 99) - ((order.indexOf(b) + 99) % 99),
   )
-  // Ton sırası kişilerin sırasıyla (Kapasite ile aynı ekip aynı renkte).
   const toneOrder = [...new Set(st.resources.map((r) => r.team))]
   const shown = rows.filter(
     (x) =>

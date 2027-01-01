@@ -17,28 +17,17 @@ import {
   type Window,
 } from "./shape"
 
-/**
- * Bakılan günün dayanakları — hem hikâye seçimi hem ipucu kartı (şerit + satırlar) bundan
- * okur. Yük bütün günün (kıyas bütün günlerle); boşluklar bugün için şimdiden sonrası
- * (geçmiş saate odak bloğu önerilmez).
- */
 export interface InsightFacts {
-  /** Bütün günün toplantı sayısı ve mesaideki meşgul dakikası. */
   meetings: number
   minutes: number
   first: Date | null
   last: Date | null
-  /** Mesaideki meşgul aralıklar, birleşik (şerit). */
   blocks: Span[]
-  /** ≥ 30 dk boşluklar (`from`dan sonra), toplamı ve parça sayısı. */
   windows: Window[]
   free: number
   pieces: number
-  /** En uzun ≥ 60 dk boşluk: odak bloğu bunun içine. */
   window: Window | null
-  /** Bugün: şimdi (şeritte çizgi); sonraki gün: `null`. */
   from: Date | null
-  /** Şimdiden sonraki toplantılar: sayı, ilki, öğleden önce/sonra başlayanlar. */
   upcoming: number
   firstUpcoming: Date | null
   morning: number
@@ -46,7 +35,6 @@ export interface InsightFacts {
   streak: ReturnType<typeof longestStreak>
   baseline: Baseline | null
   week: WeekLoad
-  /** Bugünün To Do işleri (yalnız bugün ve To Do bağlıyken). */
   tasks: { open: number; overdue: number } | null
   away: boolean
 }

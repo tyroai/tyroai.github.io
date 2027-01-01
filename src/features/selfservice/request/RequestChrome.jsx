@@ -18,12 +18,6 @@ import { NextStepsTip } from "./NextStepsTip"
 import { SaveDraftButton } from "./SaveDraftButton"
 import { summaryText } from "./requestText"
 
-/**
- * Masaüstü pencerenin başlığı: ikon kutusu (çevresinde doluluk halkası, `progress`), ad, tek satır
- * alt yazı + bağlam, yuvarlak düğmeler (`tools`: klavye kısayolları; geniş masrafta tam ekran; kapat).
- * `meta`: adın altında bağlam satırının yerine çizilen denetimler (masrafın başlık bilgileri hap
- * hap) — gövdede ayrı bir blok yer kaplamasın.
- */
 export function RequestHeader({
   icon,
   progress = null,
@@ -45,7 +39,7 @@ export function RequestHeader({
           <DialogTitle className="text-[1.25rem] font-semibold leading-tight tracking-[-0.02em]">
             {title}
           </DialogTitle>
-          {/* Açıklama "i" düğmesinde; ekran okuyucu için açıklama olarak da duruyor. */}
+          { }
           <InfoTip text={description} />
         </div>
         <DialogDescription className="sr-only">{description}</DialogDescription>
@@ -92,22 +86,6 @@ export function RequestHeader({
 const SECONDARY =
   "h-11 shrink-0 rounded-full border border-border bg-background px-5 text-[0.8125rem] font-semibold text-foreground/85 shadow-xs transition hover:bg-foreground/[0.04] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
 
-/**
- * Alt şerit: ipucu ya da hata özeti, Vazgeç ve "Gönder". Masrafta telefonda toplam düğmenin
- * üstünde kendi çubuğunda (ilk tutar girilince belirir; yatay telefonda yok — toplam ayrıntı
- * kartında). Çubuk canlı bölge değil: tutar yazılırken her tuşta okunmasın.
- * `submitLabel`: birincil düğmenin başka adı (masrafta "Gözden geçir", ok simgesiyle: henüz
- * göndermez); `onBack`: gözden geçirmede "Geri" (Vazgeç'in yerinde; telefonda gönderin yanında).
- * Telefonda düğme sırası: ⓘ (yalnız simge) · Anlat (birincil düğmenin hemen solunda, her adımda
- * aşağıda) · birincil; Geri varken ⓘ yok, Anlat yalnız simge (`@container/foot`: dar şeritte
- * etiketi `FormNarrate` kendi gizler). `info`: ⓘ'nin yerine geçen düğmeler — masrafta Fotoğraf
- * çek · Fiş ekle (`ReceiptFoot`). Masrafta telefonda Anlat yok: çok alanlı ekran sade kalsın,
- * eksikler ve uyarılar "Gözden geçir"de.
- * Masaüstünde Anlat pencerenin başlığında. "Gönder" her formda aynı ad, akışı farklı: `erp`
- * (`{ onClick, busy }`, `features/selfservice/lib/erpDirectPolicy.js` — izin, masraf) verilmişse talebi ERP'ye yazar,
- * yoksa formu gönderir ve talep TYRO'ya (sohbete) gider. `tyro`: telefonda yöneticinin
- * "TYRO'ya gönder" simgesi (masaüstünde başlıkta).
- */
 export function RequestFooter({
   form,
   kind,
@@ -125,19 +103,12 @@ export function RequestFooter({
   const { t, locale } = useLocale()
   const calm = useReducedMotion()
   const expense = kind === "expense"
-  // Tutar girilene kadar toplam yok (fiş önce gelen boş masraf).
   const sum = expense && mobile ? summaryText(t, locale, form.expense.rows, false) : null
-  // Birincil düğme ERP'ye yazıyor mu (Devam / Gözden geçir adımında hiçbir zaman).
   const toErp = Boolean(erp) && !submitLabel
-  // "Ne olacak?" ve ipucu formun yoluna göre: ERP (izin, masraf) ya da sohbet (avans, temsilci).
   const via = erp ? "erp" : "chat"
   const working = busy || (toErp && erp.busy)
-  // Masraf sahibinin ERP boyutu eksik (`useOwnerDimension`): uyarı formun başında, iki düğme kapalı.
   const blocked = Boolean(erp?.blocked)
-  // v2 masrafı: birincil "Onaya gönder", yanında "Kaydet" (taslak kalır).
   const save = toErp && erp.onSave ? erp.onSave : null
-  // Onaya gönder, taslağın Sil'i gibi iki basış ister: ilki "tekrar bas" (4 sn), ikincisi gönderir
-  // ve iş bitene dek "Gönderiliyor…" (`v2/DraftButtons.jsx` ile aynı dil).
   const [armed, setArmed] = useState(false)
   const [pressed, setPressed] = useState(null)
   useEffect(() => {
@@ -179,7 +150,6 @@ export function RequestFooter({
       )}
     >
       {form.invalid ? (
-        // Masrafın "n alan kaldı" çubuğuyla aynı işaret: kırmızı halka.
         <span
           aria-hidden="true"
           className="size-2 shrink-0 rounded-full border-[1.5px] border-danger bg-danger/15"
@@ -248,11 +218,11 @@ export function RequestFooter({
             </motion.div>
           )}
         </AnimatePresence>
-        {/* Hata özeti yalnız gönderme denenince; "Ne olacak?" gönderin yanındaki "i"de —
-            masaüstündeki gibi, form ilk açılışta daha çok sığsın. */}
+        {
+}
         {form.invalid > 0 && <div className="mb-2.5 shortest:hidden">{hint}</div>}
         <div className="flex items-center gap-2">
-          {/* Gözden geçirmede yok: orada yerine ne olacağı sayfanın kendisinde yazıyor. */}
+          { }
           {!onBack &&
             (info ?? (
               <NextStepsTip
@@ -285,7 +255,7 @@ export function RequestFooter({
   return (
     <div className="flex items-center gap-3">
       {form.invalid ? hint : (lead ?? <span className="flex-1" />)}
-      {/* "ⓘ Ne olacak?": panellerde yer tutmasın diye adımlar bu düğmenin kartında. */}
+      { }
       <NextStepsTip via={via} />
       <div className="flex shrink-0 items-center gap-2">
         <button type="button" onClick={onBack ?? onCancel} className={SECONDARY}>

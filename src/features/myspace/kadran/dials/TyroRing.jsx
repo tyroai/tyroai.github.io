@@ -7,7 +7,6 @@ import { RING, hubRadius, labelPoint, slicePath, startFor } from "../lib/ringGeo
 import { RingGoo } from "./RingGoo"
 import "./tyroRing.css"
 
-// Her dilimin rengi sayfanın kayıt tonlarından (kadranın lejantıyla aynı aile).
 const TONE = {
   leave: "leave",
   expense: "holiday",
@@ -16,26 +15,13 @@ const TONE = {
   task: "task",
   voice: "celebration",
 }
-// Sağda ERP işleri (İzin · Masraf · Avans), altta TYRO'ya anlat, solda takvim ve not.
 const ERP = new Set(["leave", "expense", "advance"])
-// Köşeyi yuvarlayan çizgi: yol köşe payı kadar içeriden çizilir, bu enle tam ölçüye büyür.
 const ROUND = RING.corner * 2
-// Odak halkası camın 2 px dışında görünür (birim ≈ 3 px).
 const FOCUS = ROUND + 1.4
 
-/**
- * Küreye dokununca açılan HALKA menü: ortada küre ve altında "Hızlı aksiyonlar" balonu (düğme
- * değil; küreye dokunmak menüyü kapatır), çevresinde pasta dilimleri saat yönünde: sağda İzin ·
- * Masraf · Avans, tam altta (saat 6) TYRO'ya anlat (Anlat yalnız Türkçe anlar; öteki dillerde aynı
- * yerde TYRO'ya sor), solda Toplantı · Görev · Sesli not. Dilimler kürenin çevresinden yapışkan damlalarla
- * (`RingGoo`) sırayla açılır, birlikte söner. Her dilim gerçek bir düğme: tıklanan yer dilimin
- * şekli (SVG yolu), odak ve klavye düğmede. ← → ↑ ↓ halkada döner, Escape kapatır ve odağı küreye
- * döndürür; halkanın dışına dokunmak kapatır. Kullanılamayan eylem çizilmez.
- */
 export function TyroRing({ id, open, orbRef, onAsk, onTell, creates = [], onClose, t }) {
   const node = useRef(null)
   const gid = `ir-${useId().replace(/:/g, "")}`
-  // Kapanış da oynar: kapanırken 140 ms "closing" çizilir, sonra gizlenir.
   const [shown, setShown] = useState(open)
   if (open && !shown) setShown(true)
   useEffect(() => {

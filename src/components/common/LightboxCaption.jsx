@@ -1,9 +1,5 @@
 import { cn } from "@/lib/utils"
 
-/**
- * Işık kutusunun alt yazısı: ad · boyut · "2 / 5". Karanlık örtünün üstünde, iki temada da aynı
- * (beyaz yazı, yarı saydam siyah hap).
- */
 export function LightboxCaption({ view, many, className }) {
   return (
     <figcaption

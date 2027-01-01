@@ -5,17 +5,11 @@ import { motion, useReducedMotion } from "motion/react"
 import { bringIntoView, holesOf, placeCard, resolveTargets } from "./tourGeometry"
 import { TourCard } from "./TourCard"
 
-/**
- * Sayfa turunun koşucusu — karartma + delikler + kart; `Tour` yalnız tur açılınca yükler.
- * ⚠️ **SAYFA TUR SÜRERKEN `inert`** (`#root`; tur `body`ye portalda): odak kartın dışına kaçmaz,
- * vurgulanan alan tıklanmaz; tur bitince odak eski yerine döner.
- * ⚠️ Ölçüm her karede hedefleri YENİDEN bulur: kartlar yüklenince yer değiştirebiliyor.
- */
 export function TourRun({ id, run, onClose }) {
   const reduce = useReducedMotion()
   const { steps, delta } = run
   const [index, setIndex] = useState(0)
-  const [layout, setLayout] = useState(null) // { holes, shown }
+  const [layout, setLayout] = useState(null)
   const [cardSize, setCardSize] = useState({ w: 360, h: 260 })
   const cardRef = useRef(null)
   const primaryRef = useRef(null)
@@ -24,7 +18,6 @@ export function TourRun({ id, run, onClose }) {
   const bodyId = useId()
   const maskId = `tour-mask-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`
 
-  // Tur açıkken sayfa `inert`; kapanınca odak eski yerine.
   useEffect(() => {
     const back = document.activeElement
     const root = document.getElementById("root")
@@ -35,7 +28,6 @@ export function TourRun({ id, run, onClose }) {
     }
   }, [])
 
-  // Adımın hedefleri: görünür kıl, ölç; kaydırma ve boy değişiminde yeniden ölç.
   useLayoutEffect(() => {
     const step = steps[index]
     const first = resolveTargets(step)
@@ -61,7 +53,6 @@ export function TourRun({ id, run, onClose }) {
     for (const x of first) ro.observe(x.el)
     window.addEventListener("scroll", measure, { capture: true, passive: true })
     window.addEventListener("resize", measure)
-    // Hedef yerinden yeni bir öğeyle değişebilir (sohbet boş ekrandan konuşmaya geçer): seyrek yokla.
     const poll = setInterval(measure, 500)
     return () => {
       cancelAnimationFrame(frame)
@@ -72,7 +63,6 @@ export function TourRun({ id, run, onClose }) {
     }
   }, [steps, index, reduce, onClose])
 
-  // Kartın gerçek boyu konum kararına girsin (madde sayısı ve dil değiştiriyor).
   const hasLayout = layout != null
   useLayoutEffect(() => {
     const el = cardRef.current
@@ -88,8 +78,6 @@ export function TourRun({ id, run, onClose }) {
     return () => ro.disconnect()
   }, [hasLayout])
 
-  // Odak adım BAŞINA bir kez: ölçüm her kaydırmada yenileniyor; her seferinde odaklamak, Tab'la
-  // "Turu geç"e geçen kişiyi geri çekerdi.
   useEffect(() => {
     if (!layout || focusedRef.current === index) return
     focusedRef.current = index
@@ -113,7 +101,6 @@ export function TourRun({ id, run, onClose }) {
         } else if (e.key === "ArrowRight") next()
         else if (e.key === "ArrowLeft") back()
         else if (e.key === "Tab") {
-          // Kart kipli: Tab kartın düğmelerinde döner (gövdeye çizilen başka katmanlara kaçmaz).
           const items = [...(cardRef.current?.querySelectorAll("button") ?? [])].filter(
             (b) => b.checkVisibility?.({ visibilityProperty: true }) ?? true,
           )

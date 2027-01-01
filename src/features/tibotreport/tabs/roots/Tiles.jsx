@@ -3,7 +3,6 @@ import { ERROR_KEYS } from "../../lib/doc"
 import { Delta } from "../../Delta"
 import { useReport } from "../../ReportContext"
 
-/** Takip edilen başlık: ne sayıldığı, dönemdeki adedi, öncekine göre değişimi ve ay ay seyri. */
 function TrendTile({ name, what, item, months, onClick }) {
   const { t, words } = useReport()
   const top = Math.max(...item.months, 1)
@@ -59,7 +58,6 @@ export function TrendTiles({ crew, errors, months }) {
   )
 }
 
-/** Ani artış: bu hafta kaç geldi, genelde kaç gelirdi. */
 export function SpikeTiles({ spikes }) {
   const { t, doc, words, open } = useReport()
   if (!spikes.length) return <p className="trp-card trp-none">{t("tibotReport.signal.none")}</p>

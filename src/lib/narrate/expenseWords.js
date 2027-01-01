@@ -1,16 +1,9 @@
 import { EXPENSE_CATEGORIES } from "@/data/hrValues"
 import { brandOf } from "./brands"
 
-/**
- * Masraf kategorisinin anahtar kelimeleri (Anlat; katlanmış yazı): [kalıp, yurtiçi, yurtdışı,
- * "weak" — türü belirlemez].
- * Sıra önemli — özel önce genel sonra: "müşteri yemeği" temsil ağırlama, "ekip yemeği" departman
- * yemeği, "mesai yemeği" fazla mesai; düz "yemek" ise yemek.
- */
 const RULES = [
   [/\b(musteri\w*|temsil\w*|agirla\w*)\b.*\byeme|\byeme\w*\b.*\bmusteri/, "Temsil ağırlama yemek"],
   [/\b(ekip|departman|takim)\w*\s+yeme/, "Departman yemek ekip"],
-  // "Mesai sonrası eve taksi": arada birkaç kelime olabilir.
   [/\bmesai\w*(?:\s+\w+){0,2}\s+yeme/, "Fazla mesai yemek"],
   [/\bmesai\w*(?:\s+\w+){0,2}\s+(taksi|ulasim|yol|servis)/, "Fazla mesai ulaşım"],
   [/\bikram\w*/, "Toplantı, fuar ve organizasyon"],
@@ -49,7 +42,6 @@ const RULES = [
   [/\b(matbaa|baski|kartvizit)\w*/, "Matbaa"],
 ]
 
-/** Yazıdaki masraf kategorisi (yurt dışındaysa yurtdışı karşılığı) ya da null. */
 export function expenseCategoryOf(folded, abroad = false) {
   for (const [re, home, away] of RULES) {
     if (!re.test(folded)) continue
@@ -59,10 +51,5 @@ export function expenseCategoryOf(folded, abroad = false) {
   return null
 }
 
-/**
- * Masraf kelimesi var mı (kategori anahtarı ya da fişlerde geçen bir marka: "Opet 2000"). Fuar,
- * eğitim gibi avansın amacı da olan kelimeler sayılmaz ("fuar için 5000" avanstır; "fuar masrafı"
- * masraf kelimesinden bulunur).
- */
 export const saysExpense = (folded) =>
   RULES.some(([re, , , weak]) => !weak && re.test(folded)) || Boolean(brandOf(folded))

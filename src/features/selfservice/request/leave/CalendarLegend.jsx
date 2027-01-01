@@ -16,10 +16,6 @@ const MARKS = {
   team: <TeamBadge className="relative">2</TeamBadge>,
 }
 
-/**
- * Takvimin lejantı — yalnız görünen aylarda bulunan işaretler (`lib/calendarLegend`); hiçbiri
- * yoksa satır hiç yer tutmaz.
- */
 export function CalendarLegend({ kinds }) {
   const { t } = useLocale()
   if (!kinds.length) return null

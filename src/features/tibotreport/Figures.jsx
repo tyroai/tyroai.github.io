@@ -2,7 +2,6 @@ import { HugeiconsIcon } from "@hugeicons/react"
 import { FIGURE_ICONS } from "./look"
 import { useReport } from "./ReportContext"
 
-/** Altı sabit gösterge: simge, değer, kısa ad ve eski değer. İyi yeşil, dikkat turuncu, gerisi nötr. */
 export function Figures({ figures }) {
   const { t, words, open } = useReport()
   const show = words.metric

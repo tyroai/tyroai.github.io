@@ -6,11 +6,6 @@ import { useLocale } from "@/hooks/useLocale"
 import { TodoAddBar } from "./TodoAddBar"
 import "./todoMobile.css"
 
-/**
- * TELEFONDA GÖREV EKLEME — ortak yüzen düğme (`Fab`), yalnız artı. Basınca alt çekmecede listenin
- * kendi ekleme alanı (`TodoAddBar`: tarih, yıldız, liste aynı); eklenince çekmece kapanır, yeni
- * satır listede parlar.
- */
 export function TodoAddFab({ board, view, today, onAdded, inputRef }) {
   const { t } = useLocale()
   const [open, setOpen] = useState(false)
@@ -34,7 +29,7 @@ export function TodoAddFab({ board, view, today, onAdded, inputRef }) {
         }}
       >
         <div className="todo-add-sheet pb-1">
-          {/* Anahtar görünüm: çekmece her açılışta görünümün varsayılanlarıyla kurulur. */}
+          { }
           <TodoAddBar
             key={view}
             board={board}

@@ -6,7 +6,6 @@ import { catLabel, monthLabel, num, pct } from "@/features/rm/lib/format"
 import { cn } from "@/lib/utils"
 import { BarRow, Frame, Label, Message, Stat } from "./kit"
 
-// Sayı yer tutucuları kalın: göz önce rakamı yakalar.
 const BOLD = new Set(["n", "pct"])
 function Rich({ text, vars }) {
   return String(text)
@@ -24,7 +23,6 @@ function Rich({ text, vars }) {
     })
 }
 
-/** Ana mesajın metni ve değişkenleri (`deck.messages` öğesinden). */
 function messageText(m, rt, locale) {
   switch (m.key) {
     case "peak":
@@ -52,7 +50,6 @@ function messageText(m, rt, locale) {
   }
 }
 
-/** Kapak: marka degradesi, toplantı ve ay, filtre, dört büyük sayı. */
 export function CoverSlide({ ctx, foot }) {
   const { deck, rt, locale, monthName, ov, filterNote } = ctx
   const t = deck.totals
@@ -104,7 +101,6 @@ export function CoverSlide({ ctx, foot }) {
   )
 }
 
-/** Yönetici özeti: solda ana mesajlar, sağda dört sayı. */
 export function SummarySlide({ ctx, foot }) {
   const { deck, rt, locale, ov } = ctx
   const t = deck.totals
@@ -162,7 +158,6 @@ export function SummarySlide({ ctx, foot }) {
   )
 }
 
-/** Portföy: evre şeridi, kategoriye ve önceliğe göre açık projeler. */
 export function PortfolioSlide({ ctx, foot }) {
   const { deck, rt, locale } = ctx
   const t = deck.totals

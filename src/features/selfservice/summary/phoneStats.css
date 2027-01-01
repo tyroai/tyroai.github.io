@@ -1,9 +1,6 @@
-/* Telefonun üç değeri (`PhoneSummary`) — tembel CSS: tek kartta üç eşit hücre, ince bölücüler;
-   hücre yalnız ad + büyük değer, dokununca ayrıntı çekmecesi. Ölçüler docs/design-tokens.md'den. */
 .ss-stats {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  /* Alt pay: kartın gölgesi yapışkan sekme şeridinin zeminine kesilmesin. */
   margin-block: 0.5rem 0.75rem;
   padding: 0.25rem;
   border-radius: var(--radius-card);
@@ -25,7 +22,6 @@
     background-color 150ms ease-out,
     scale 150ms ease-out;
 }
-/* İnce bölücü: ikinci ve üçüncü hücrenin başında, kenarlara değmez. */
 .ss-stat + .ss-stat::before {
   content: "";
   position: absolute;

@@ -1,29 +1,7 @@
-/*
- * HAVA PENCERESİ — ön yüzdeki kartın dili (2026-10-03).
- *
- * İstek: *"weather kartına tıkladığımda açılan kart tasarımı önceki versiyondan
- * kaldı; artık ön yüzdeki kart daha cool ve gerçekçi — güneşi, bulutu, yazıları.
- * Detay ekranına da o tasarımları ve zarifliği geçirelim; aynı fonksiyonlar
- * olsun ama daha iyi UI ve UX ile."*
- *
- * Kartın parçaları AYNEN: gökler (`skyCard.css` › `:is(.sky-weather, .wxd-sky)`
- * değişkenleri — tek kaynak), gerçekçi güneş · bulut · ay · yağmur · kar ·
- * şimşek · sis (`CardSymbol`), kesik çizgili gün yayı (`CARD_ARC`), ince büyük
- * derece, Avenir Next. Pencerenin kendine ait olan: kahramanın düzeni, saatlik
- * cam bant, gövdenin gökyüzünün üstüne kayan SAYFASI.
- *
- * ⚠️ BEYAZ MÜREKKEP: kartın gökleri ufka doğru AÇILIYOR (gündüz orta durak
- * #369dde beyaza ~3:1) — kart bunu bilinçli taşıyor, pencere TAŞIMAZ: küçük
- * yazılar (saatler, etiketler) okunmak zorunda. Kahramanın zemini yalnız göğün
- * ÜST yarısı (`--sky-top` → üst ile ortanın karışımı) ve üstünde hafif bir
- * gölge örtüsü (`--wxd-scrim`); ölçüm CLAUDE.md'de.
- */
 @layer components {
   .wxd {
     --wxd-low: color-mix(in oklab, var(--sky-middle) 58%, var(--sky-top));
     --wxd-scrim: 0.16;
-    /* Örtü AŞAĞI doğru koyulaşır: küçük yazılar (gün doğumu satırı, saatlik
-       bant) kahramanın alt yarısında ve göğün ufka doğru AÇILDIĞI yerde. */
     --wxd-deepen: 0.14;
     font-family: "Avenir Next", Avenir, "Segoe UI", system-ui, sans-serif;
     -webkit-font-smoothing: antialiased;
@@ -38,11 +16,9 @@
       inset 0 0 0 1px rgb(255 255 255 / 0.14);
     transition: background 400ms ease;
   }
-  /* Açık göklerde örtü biraz daha koyu: orta durakları beyaza en yakın olanlar. */
   .wxd:is([data-weather="cloudy"], [data-weather="snow"], [data-weather="fog"]) {
     --wxd-scrim: 0.24;
   }
-  /* Sis en açık gök (orta durağı beyaza en yakın) — bir kademe daha. */
   .wxd[data-weather="fog"] {
     --wxd-scrim: 0.28;
   }
@@ -50,7 +26,6 @@
     --wxd-scrim: 0.06;
     --wxd-deepen: 0.04;
   }
-  /* Kartın greni ve pusu — yazının arkasında değil, göğün üstünde. */
   .wxd::before {
     content: "";
     position: absolute;
@@ -88,7 +63,6 @@
     z-index: 1;
   }
 
-  /* ── Kahraman ─────────────────────────────────────────────────────────── */
   .wxd-hero {
     container-type: inline-size;
     color: #fff;
@@ -107,12 +81,6 @@
     background: #fff;
     opacity: 0.6;
   }
-  /* Sahne: yay kutunun TAMAMINA gerilir (kartın 480×300 kutusu, tepe boyun
-     1/3'ünde, ayaklar 5/6'sında). Derece tepenin altında, kubbenin içinde. */
-  /* Yükseklik derecenin bloğunu da taşır: blok tepenin altından başlıyor ve
-     alt satırı (↑↓ · hissedilen) "Gün uzunluğu" etiketine binmemeli (ilk
-     sürümde biniyordu). Üstte negatif pay: tepe başlık satırına yaklaşsın,
-     kahraman gereksiz uzamasın. */
   .wxd-stage {
     --stage-h: clamp(16.25rem, 35cqi, 18rem);
     --sym-k: 1.45;
@@ -137,17 +105,14 @@
     stroke-width: 1;
     stroke-dasharray: 7 9;
   }
-  /* Gidilen yol düz ve hafif parlak — işaretle aynı parametreden. */
   .wxd-orbit-done {
     stroke: #fff3c9cc;
     stroke-width: 1.5;
     filter: drop-shadow(0 0 4px #ffe4a266);
   }
-  /* Gece gidilen yol ayın yolu: altın değil gümüş. */
   .wxd[data-time="night"] .wxd-orbit-done {
     stroke: rgb(226 233 255 / 0.7);
   }
-  /* Ufuk — kartın kuralı (`.sky-weather__horizon`): yayın uçlarının altı kesilir. */
   .wxd-horizon {
     position: absolute;
     inset: 0;
@@ -156,17 +121,12 @@
   .wxd-horizon > .sky-weather__symbol {
     transform: translate(-50%, -50%) scale(var(--sym-k));
   }
-  /* Yağmur/kar izleri kahramanda kısa (kartta 23 → 15): simge tepedeyken izler
-     derecenin kaşına ("Şimdi") iniyordu (ilk sürümde görüldü). */
   .wxd-horizon > .sky-weather__symbol .sky-weather__precipitation {
     height: 15px;
   }
   .wxd-reading {
     position: absolute;
     left: 50%;
-    /* Simgenin altından SABİT 1,5rem: yağmurun izi bu payın içinde biter.
-       Pay hava türüne göre DEĞİŞMEZ — değişseydi kuru bir günden yağmurlu
-       güne geçince kahraman zıplardı. */
     top: calc(var(--stage-h) / 3 + 18px * var(--sym-k) + 1.5rem);
     width: max-content;
     max-width: 62%;
@@ -219,7 +179,6 @@
     color: rgb(255 255 255 / 0.9);
     font-variant-numeric: tabular-nums;
   }
-  /* Gün doğumu · uzunluğu · batımı — kartın alt satırı, ayakların altında. */
   .wxd-daylight {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
@@ -246,9 +205,6 @@
     font-variant-numeric: tabular-nums;
   }
 
-  /* ── Saatlik cam bant ─────────────────────────────────────────────────── */
-  /* Bant KOYU cam: beyaz bir yıkama altındaki saatleri açık gökte 2,4:1'e
-     indiriyordu (ölçüldü). Gecede gök zaten koyu — orada hafif açık cam. */
   .wxd-band {
     margin: 0.5rem 1rem 0;
     border-radius: 1.25rem;
@@ -259,8 +215,6 @@
     -webkit-backdrop-filter: blur(10px) saturate(1.2);
     backdrop-filter: blur(10px) saturate(1.2);
   }
-  /* "Şimdi" hücresi: koyulaşan bir hap (beyaz yıkama yazının karşıtlığını
-     düşürüyordu — eski şeridin ölçülmüş dersi). */
   .wxd[data-time="night"] .wxd-band {
     background: rgb(255 255 255 / 0.07);
   }
@@ -269,13 +223,6 @@
     box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.28);
   }
 
-  /* ── Kartın simgesi küçük boyda (saatler · günler) ─────────────────────
-     36 px'lik çizim OLDUĞU GİBİ ölçeklenir (`--k`): güneşin hâlesi, bulutun
-     gölgesi, yağmur izleri aynı oranda kalır. Küçükte hareket YOK — yirmi beş
-     hücrede dönen damla göz yorardı; damlalar durgun yerlerinde. */
-  /* Kutu simgeden %30 UZUN: yağmur ve kar izleri simgenin ALTINA düşüyor ve
-     kutunun içinde kalmalı — ilk sürümde saatlik hücrede derecenin üstüne
-     biniyordu. Simge kutunun üst kısmında, izler 10 birimle kısa. */
   .wxd-mini {
     position: relative;
     display: inline-block;
@@ -290,7 +237,6 @@
   .wxd-mini .sky-weather__precipitation {
     height: 10px;
   }
-  /* Şeritte onlarca simge: hareketsiz. `data-live` (selamlamanın tek simgesi) kartınki gibi canlı. */
   .wxd-mini:not([data-live]) :is(*, *::before, *::after) {
     animation: none !important;
   }
@@ -300,7 +246,6 @@
   .wxd-mini .sky-weather__precipitation i:nth-child(2n) {
     top: 2px;
   }
-  /* Gün satırının küçük göğü — kartın kendisinin minyatürü. */
   .wxd-tile {
     position: relative;
     display: grid;
@@ -313,7 +258,6 @@
       0 2px 6px -2px rgb(10 30 60 / 0.35);
   }
 
-  /* ── Gövde: gökyüzünün üstüne kayan sayfa ────────────────────────────── */
   .wxd-sheet {
     margin-top: 1rem;
     border-radius: 1.5rem 1.5rem 0 0;
@@ -321,8 +265,6 @@
     color: var(--foreground);
     box-shadow: 0 -14px 34px -22px rgb(6 18 34 / 0.6);
   }
-  /* Sayfanın tutamağı — "aşağısı var" der, süs değil işaret. YALNIZ tek
-     sütunda (telefon): iki sütunlu düzende sütun ayracının yanına düşüyordu. */
   @media (min-width: 48rem) {
     .wxd-sheet::before {
       display: none;

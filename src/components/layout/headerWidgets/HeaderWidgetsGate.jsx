@@ -4,11 +4,6 @@ import { useHeaderWidgets } from "./headerStore"
 
 const HeaderWidgets = lazy(() => import("./HeaderWidgets"))
 
-/**
- * Header'daki widget tepsisinin kapısı: tepsi yalnız sabitlenmiş widget varken ya da Anasayfa
- * (Pano) düzenlenirken iner ve çizilir — kullanmayanın paketine girmez. `free`: header'daki
- * boşluğu tutan ara parça (tepsi sığıyor mu, `useTrayFits`).
- */
 export function HeaderWidgetsGate({ free }) {
   const { items } = useHeaderWidgets()
   const editing = useBoardEditing()

@@ -6,7 +6,6 @@ import { NoteActs } from "./NoteActs"
 import { NoteDetail } from "./NoteDetail"
 import { rowAction } from "./rowAction"
 
-/** Özet'te açılan "TYRO'nun N önerisi": saat · öneri · tek eylem. */
 export function SugList({ items, actions, onHighlight }) {
   const { t } = useLocale()
   return (
@@ -24,8 +23,8 @@ export function SugList({ items, actions, onHighlight }) {
             <b>{x.title}</b>
             <span>{x.meta}</span>
           </span>
-          {/* Eylem(ler) tek hücrede: odak önerisinde × ile Ekle iki düğme; sarılmazsa ızgara ikincisini
-              yeni satıra düşürür (Akış'ın satırı da aynı kabı kullanır). */}
+          {
+}
           <span className="kd-row-act">{rowAction(x, 0, actions, t)}</span>
         </li>
       ))}
@@ -33,7 +32,6 @@ export function SugList({ items, actions, onHighlight }) {
   )
 }
 
-/** Özet'te açılan "N notu": davet, geciken görev, onay bekleyen talep… — her biri bir ya da iki eylemle. */
 export function NoteList({ items, onHighlight, onAnswer, onHanded }) {
   const { t } = useLocale()
   return (
@@ -58,7 +56,6 @@ export function NoteList({ items, onHighlight, onAnswer, onHanded }) {
           ) : x.invite ? (
             <InviteAnswer item={x.invite} onAnswer={onAnswer} />
           ) : x.to && x.handed ? (
-            // İzin formu: İmzala Self Servis'te izni açar; kâğıtla verdiyse Verdim notu kaldırır.
             <span className="kd-sl-acts">
               <button
                 type="button"

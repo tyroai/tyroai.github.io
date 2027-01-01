@@ -12,7 +12,6 @@ import { updatedText } from "../period/updatedText"
 import { TileFace } from "../summary/TileFace"
 import { ageGroupOf, overviewOf, STALE_DAYS } from "@/lib/approvals/model"
 
-// Self Servis tepsisinin kutusu (`summary/TileTray`): ince dikey ayraçlı, sakin yüzey.
 const GRID = "grid min-w-0 grid-cols-3 rounded-2xl"
 const TILE =
   "ss-tile relative min-w-0 rounded-2xl px-3 py-3.5 text-start @[44rem]/ss:px-5 @[44rem]/ss:py-5 [&:not(:first-child)]:before:absolute [&:not(:first-child)]:before:inset-y-4 [&:not(:first-child)]:before:start-0 [&:not(:first-child)]:before:w-px [&:not(:first-child)]:before:bg-border @[44rem]/ss:[&:not(:first-child)]:before:inset-y-5"
@@ -20,15 +19,10 @@ const BARE = "mt-1 min-w-0 flex-1 content-center rounded-2xl text-foreground"
 const SURFACE =
   "mt-3 min-w-0 rounded-2xl bg-foreground/[0.028] text-foreground dark:bg-foreground/[0.05]"
 
-/**
- * Onayların özet tepsisi — Self Servis'in beyaz tepsisiyle aynı: üstte başlık, son okuma ve
- * Yenile; altında üç kutu (seni bekleyen · süresi geçen · bugün gelen). Kutular bilgi verir,
- * tıklanmaz; türe göre süzme araç çubuğunun çiplerinde.
- */
 export function ApprovalsTray({ list, onRefresh, below = false }) {
   const { t, locale } = useLocale()
   const loading = list.status === "loading"
-  const now = useMemo(() => new Date(), [list.at]) // eslint-disable-line react-hooks/exhaustive-deps
+  const now = useMemo(() => new Date(), [list.at])
   const o = useMemo(() => overviewOf(list.items, now), [list.items, now])
   const today = list.items.filter((i) => ageGroupOf(i, now) === "today").length
   const week = list.items.filter((i) => ageGroupOf(i, now) !== "older").length
@@ -90,10 +84,6 @@ export function ApprovalsTray({ list, onRefresh, below = false }) {
 
 const STACK = 4
 
-/**
- * Kartın kişi satırı (Self Servis'te bağlı olunan kişi ve ekip): onay bekleyenlerin yüzleri üst
- * üste ve tek cümle — "Elif, Mert ve 4 kişi onayını bekliyor". Bekleyen yoksa sakin bir ✓.
- */
 export function HeroSummary({ list }) {
   const { t, locale } = useLocale()
   const people = useMemo(() => {

@@ -4,7 +4,6 @@ import { usePalette } from "@/hooks/usePalette"
 import { cn } from "@/lib/utils"
 import { mix } from "./lib/colorMix"
 
-/** Kutlama gününde kartın köşelerindeki balonlar ve ışıltı (`CelebrationOrb` ile aynı CSS). */
 
 function Balloon({ id, cx, cy, rx, ry, rot, color, delay }) {
   return (
@@ -117,8 +116,6 @@ export function CelebrationDecor({ scene, years = null }) {
   const uid = `celd${useId().replace(/[^a-zA-Z0-9]/g, "")}`
   const g = (k) => `${uid}-${k}`
   const cake = scene !== "anniversary"
-  // Rakam balonu yalnız İKİSİ AYNI GÜNDE: yıl dönümünde yıl zaten plakette
-  // yazıyor, köşede bir daha yazmak aynı rakamı iki kez söylemek olurdu.
   const number = scene === "both" && Number.isFinite(years) && years >= 1 && years <= 99
   const grad = (id, col) => (
     <radialGradient id={id} cx="35%" cy="30%" r="78%">
@@ -136,7 +133,6 @@ export function CelebrationDecor({ scene, years = null }) {
       <stop offset="1" stopColor="#b47a0c" />
     </linearGradient>
   )
-  // Her balon kendi küçük SVG'sinde; ip kartın alt kenarına iner.
   const balloonSvg = (id, col, rot, delay) => (
     <svg viewBox="0 0 100 220" className="celd-svg">
       <defs>{grad(g(id), col)}</defs>
@@ -148,7 +144,7 @@ export function CelebrationDecor({ scene, years = null }) {
   )
   return (
     <div className="celd" aria-hidden="true">
-      {/* sol köşe: balon (doğum günü) ya da yıldız balon (yıl dönümü) */}
+      { }
       <div className="celd-item celd-left">
         {cake ? (
           balloonSvg("l", b, -10, 0.3)
@@ -162,7 +158,7 @@ export function CelebrationDecor({ scene, years = null }) {
           </svg>
         )}
       </div>
-      {/* sağ köşe: altın rakam balonu (iş yılı) ya da ikinci balon */}
+      { }
       <div className={cn("celd-item celd-right", number && "celd-number")}>
         {number ? (
           <svg viewBox="0 0 120 230" className="celd-svg">
@@ -176,7 +172,7 @@ export function CelebrationDecor({ scene, years = null }) {
           balloonSvg("r", cake ? c : "#f6c54a", 10, 1.2)
         )}
       </div>
-      {/* konfeti ve ışıltı — kartın alt yarısında */}
+      { }
       <div className="celd-fx">
         {[
           [8, 62, 7, 3, cake ? b : "#f6c54a", 30, 7.2, 0.2],
@@ -218,7 +214,3 @@ export function CelebrationDecor({ scene, years = null }) {
   )
 }
 
-/**
- * @param {{size: number, scene: "birthday"|"anniversary"|"both", years?: number|null,
- *   state?: string, expression?: string, bare?: boolean}} p
- */

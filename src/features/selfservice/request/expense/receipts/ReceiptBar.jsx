@@ -23,18 +23,6 @@ const coarse = () => Boolean(window.matchMedia?.("(pointer: coarse)").matches)
 const mac = () => /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent || "")
 const TIP = "relative -ms-0.5 size-6 pointer-coarse:after:absolute pointer-coarse:after:-inset-2.5"
 
-/**
- * Başlığın fiş şeridi, kalemlerin üstünde tek satır: "Fişler", sayaç ("3 / 20"; dolunca uyarı
- * tonu), ⓘ (fişler masrafın başlığına eklenir; sürükle-bırak, ⌘V), küçük resimler (yalnız
- * sığanlar; öbürleri oklarla, `ReceiptTrack`), sonda "Fiş ekle" (dokunmatikte "Fotoğraf çek" de).
- * Şeridin bütünü bırakma yeri (sürüklerken kesik marka çerçevesi). Fareli ekranda fiş yokken
- * şerit tek bir kesik çizgili düğme: "Fiş ekle · sürükle ya da ⌘V". Kaldırılanın "Geri al"ı (8 sn)
- * ve sınıra takılan eklemenin notu etiketin yanında, tek satır. Dar şeritte (telefon) iki satır:
- * üstte etiket ve ekleme kareleri, altta küçük resimler; fiş yokken iki büyük düğme. Dolunca
- * ekleme kalkar, sınır yazar. `receipts`: akışın fiş nesnesi (`useExpenseFlow().receipts`).
- * `footer` (telefon): ekleme düğmeleri alt şeritte (`ReceiptFoot`); fiş yokken şerit hiç çizilmez
- * (yalnız gizli seçiciler), fiş varken yalnız küçük resimler.
- */
 export function ReceiptBar({ idBase, receipts, reading = null, footer = false, className }) {
   const { t, locale } = useLocale()
   const boxRef = useRef(null)
@@ -53,7 +41,6 @@ export function ReceiptBar({ idBase, receipts, reading = null, footer = false, c
   })
   const add = (files) => {
     receipts.add(files)
-    // Sınır dolunca ekleme düğmesi kalkar: odak son fişin kaldır düğmesine.
     refocus(() => [...(box()?.querySelectorAll("[data-receipt-remove]") ?? [])].at(-1))
   }
   const take = useReceiptTake(add)
@@ -63,7 +50,6 @@ export function ReceiptBar({ idBase, receipts, reading = null, footer = false, c
   const max = number(MAX_RECEIPTS, locale)
   const keys = mac() ? "⌘V" : "Ctrl+V"
   const tip = t("selfService.expense.receipts.tip", { keys })
-  // `data-receipt-add`: kaldırınca odağın son durağı; özetin "Fiş ekle"si buna basar.
   const addProps = { id: receiptsAddId(idBase), "data-receipt-add": "" }
   const pick = () => pickRef.current?.click()
   const camera = () => cameraRef.current?.click()
@@ -76,7 +62,6 @@ export function ReceiptBar({ idBase, receipts, reading = null, footer = false, c
       ids={{ camera: receiptsCameraId(idBase), pick: receiptsPickId(idBase) }}
     />
   )
-  // Telefonda fiş yokken gövdede fiş kutusu yok (son fişin "Geri al"ı sürerken kalır).
   if (footer && !n && !undo.last)
     return (
       <>
@@ -98,7 +83,6 @@ export function ReceiptBar({ idBase, receipts, reading = null, footer = false, c
       id={id}
       ref={boxRef}
       role="group"
-      // Telefonda turun fiş adımı alt şeritteki düğmelerde (`ReceiptFoot`).
       data-tour={footer ? undefined : "req-receipts"}
       aria-labelledby={`${id}-label`}
       aria-describedby={`${id}-hint`}
@@ -120,7 +104,7 @@ export function ReceiptBar({ idBase, receipts, reading = null, footer = false, c
           <span id={`${id}-label`} className="sr-only">
             {t("selfService.expense.receipts.title")}
           </span>
-          {/* Son fiş kaldırılınca da "Geri al" yerinde kalsın. */}
+          { }
           <UndoStrip
             undo={undo}
             onUndo={restore}
@@ -130,7 +114,6 @@ export function ReceiptBar({ idBase, receipts, reading = null, footer = false, c
           <InfoTip text={tip} className={TIP} />
         </EmptyBar>
       ) : (
-        // Kap sorgusu kabın kendisini değil içini biçimler: boşluk bu ızgarada.
         <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1.5 px-3 py-2 @[30rem]/rcpt:grid-cols-[auto_minmax(0,1fr)_auto] @[30rem]/rcpt:py-1">
           <div className="col-start-1 row-start-1 flex min-h-8 min-w-0 items-center gap-2">
             <IconTile icon={Invoice01Icon} size="sm" state={n ? "done" : null} className="me-0.5" />
@@ -175,7 +158,6 @@ export function ReceiptBar({ idBase, receipts, reading = null, footer = false, c
           >
             {reading && n > 0 && <ReceiptRead reading={reading} list={list} />}
             {full ? (
-              // Dar şeritte sığmayanın notu varsa sınır yazılmaz: not etiketin yanında sığsın.
               <span
                 className={cn(
                   "whitespace-nowrap px-1 text-[0.75rem] text-muted-foreground",

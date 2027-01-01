@@ -1,5 +1,3 @@
-// Dönem ya takvim ayları (kaç ay, son ay) ya da gün aralığı. Karşılaştırma aynı uzunlukta: varsa geçen
-// yılın aynı günleri, yoksa hemen önceki dönem, o da yoksa yok. Süren ay iki tarafta aynı günde kesilir.
 
 const DAY = 86_400_000
 
@@ -9,7 +7,6 @@ export interface Range {
 }
 export interface Months {
   span: number
-  /** Son ayın sırası (0 = belgenin ilk ayı). */
   end: number
 }
 export type Period = Months | Range
@@ -17,9 +14,7 @@ export type Kind = "year" | "previous"
 export interface Comparison extends Range {
   kind: Kind | "custom"
 }
-/** Okuyanın seçtiği karşılaştırma: hazır tür ya da başlangıç günü. */
 export type Against = Kind | number
-/** Sabit düğmeler, sırasıyla: bu ay, geçen ay, son 3, 6 ve 12 ay (süren ay dahil). */
 export const PRESETS = ["month", "last", "m3", "m6", "m12"] as const
 export type Preset = (typeof PRESETS)[number]
 const SPANS = { month: 1, last: 1, m3: 3, m6: 6, m12: 12 }
@@ -27,17 +22,14 @@ const SPANS = { month: 1, last: 1, m3: 3, m6: 6, m12: 12 }
 export const isDays = (p: Period): p is Range => "from" in p
 const parts = (base: string, day: number) => new Date(Date.parse(`${base}T00:00:00Z`) + day * DAY)
 
-/** Belge gününün tarihi (UTC gece yarısı). */
 export const dateOf = parts
 
-/** Günün ay sırası. */
 export function monthOf(base: string, day: number): number {
   const a = parts(base, 0)
   const b = parts(base, day)
   return (b.getUTCFullYear() - a.getUTCFullYear()) * 12 + b.getUTCMonth() - a.getUTCMonth()
 }
 
-/** Ayın ilk günü (belge günü). Ayın ortasında başlayan belge yok: `base` hep ayın 1'i. */
 export function monthStart(base: string, month: number): number {
   const a = parts(base, 0)
   return Math.round((Date.UTC(a.getUTCFullYear(), a.getUTCMonth() + month, 1) - a.getTime()) / DAY)
@@ -50,12 +42,10 @@ export function presetPeriod(base: string, today: number, preset: Preset): Month
   return { span: SPANS[preset], end: Math.max(0, preset === "last" ? now - 1 : now) }
 }
 
-/** Rapor bu ayla açılır; ayın ilk talebi gelene kadar geçen ayla. */
 export function openingPreset(_base: string, _today: number, _days: ArrayLike<number>): Preset {
   return "m3"
 }
 
-/** Dönem sabit düğmelerden birine denk mi (ör. çubuktan seçilen ay = "Geçen ay"). */
 export function presetOf(base: string, today: number, p: Period): Preset | null {
   if (isDays(p)) return null
   return (
@@ -66,7 +56,6 @@ export function presetOf(base: string, today: number, p: Period): Preset | null 
   )
 }
 
-/** Seçilen gün aralığı; tam ayları kapsıyorsa ay dönemi (karşılaştırma ve adı ona göre olur). */
 export function periodOfDays(base: string, today: number, from: number, to: number): Period {
   const a = monthOf(base, from)
   const b = monthOf(base, to)
@@ -80,7 +69,6 @@ export function rangeOf(base: string, today: number, p: Period): Range {
   return { from, to: Math.min(today, monthStart(base, p.end + 1) - 1) }
 }
 
-/** Dönemin ay cinsinden uzunluğu ("ayda n" hesabı); bir aydan kısa aralık bir ay sayılır. */
 export const monthsIn = (p: Period) =>
   isDays(p) ? Math.max(1, (p.to - p.from + 1) / 30.4) : Math.min(p.span, p.end + 1)
 
@@ -99,10 +87,6 @@ function comparisonOfDays(base: string, p: Range, prefer?: Kind): Comparison | n
   return prefer === "previous" ? (previous ?? year) : (year ?? previous)
 }
 
-/**
- * Seçilen günden başlayan, dönemle aynı uzunlukta aralık; veriye sığmazsa `null`. Ay dönemi ayın 1'inden
- * başlatılırsa tam aylar alınır (30 ve 31 günlük aylar da yan yana gelir). Süren ay aynı günde kesilir.
- */
 export function comparisonFrom(
   base: string,
   today: number,
@@ -122,7 +106,6 @@ export function comparisonFrom(
   return start >= 0 && until <= today ? { kind: "custom", from: start, to: until } : null
 }
 
-/** `prefer`: okuyanın seçtiği karşılaştırma; o yoksa öbürü (ekranda hangisi olduğu yazar). */
 export function comparisonOf(
   base: string,
   today: number,
@@ -151,7 +134,6 @@ export function comparisonOf(
   return null
 }
 
-/** Ay takvimi: haftalar, ay dışı hücre `null`. `firstDay`: haftanın ilk günü (0 = pazar). */
 export function monthWeeks(base: string, month: number, firstDay: number): (number | null)[][] {
   const from = monthStart(base, month)
   const count = monthStart(base, month + 1) - from

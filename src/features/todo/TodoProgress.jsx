@@ -14,20 +14,11 @@ import "@/components/common/fill.css"
 import { firstDayOfWeek } from "@/lib/weekStart"
 
 const C = 2 * Math.PI * 48
-/**
- * Halkanın kutusu tablette ve çekmecede 4rem, genişte 4,25rem: kart Self Servis'in kartıyla aynı
- * boyda kalsın (iki sayfanın üst kartı aynı ölçüde, ölçüldü).
- */
 const RING_BOX = "size-16 shrink-0 @[64rem]/todo:size-[4.25rem]"
-/**
- * Halka + açıklama kutusu (düğme ya da iskelet, ikisi aynı sınıf). Genişte üç sıralı sütunun
- * alt iki sırasına `subgrid` ile oturur; sütun içeriği dikeyde ortalı.
- */
 const BODY =
   "rounded-2xl outline-none @[64rem]/todo:row-span-2 @[64rem]/todo:grid @[64rem]/todo:grid-rows-subgrid @[64rem]/todo:justify-items-center @[64rem]/todo:gap-y-1 @[64rem]/todo:m-0 @[64rem]/todo:p-0.5"
 
 function Ring({ pct }) {
-  // Halka iki yerde çizilebilir (kart + çekmece): gradyan kimliği örneğe özel.
   const id = useId()
   return (
     <span className={cn(RING_BOX, "relative grid place-items-center")}>
@@ -47,7 +38,7 @@ function Ring({ pct }) {
           strokeWidth="11"
           className="stroke-foreground/[0.07]"
         />
-        {/* %0'da yay çizilmez: sıfır boylu yuvarlak uç saat 12'de bir nokta bırakıyordu. */}
+        { }
         {pct > 0 && (
           <circle
             cx="60"
@@ -70,14 +61,6 @@ function Ring({ pct }) {
   )
 }
 
-/**
- * İlerleme: dönem seçilebilir (Bugün · Bu hafta · Bu ay · Bu yıl; sayfa her açılışta bugünle
- * başlar). Halka ve açıklama listeyi açar (bugün → Bugün, geniş dönem → Planlanan); seçici ayrı
- * düğme, iç içe etkileşim yok. Halka her düzende SONDA:
- * - tablette ve çekmecede yan yana: solda seçici + açıklama, sağda halka;
- * - genişte (kap ≥ 64rem) üst üste: seçici, halka (dikeyde ortada), açıklama.
- * Açıklama iki yerde yazılı ve biri gizli: DOM sırası her düzende görünen sırayla aynı.
- */
 export function TodoProgress({ tasks, today, openTotal, state, onView, className }) {
   const { t, locale } = useLocale()
   const [period, setPeriod] = useState("today")
@@ -94,7 +77,6 @@ export function TodoProgress({ tasks, today, openTotal, state, onView, className
         <SkelLine text="mt-0.5 text-[0.75rem] leading-snug" width="w-20" />
       </span>
     ) : state.unavailable ? (
-      // İkinci satırın yeri tutulur: yükleme ile "okunamadı" arasında kart boy değiştirmesin.
       <>
         <span className="block text-[0.8125rem] leading-snug text-muted-foreground">
           {t("todo.kpi.unavailable")}
@@ -138,7 +120,6 @@ export function TodoProgress({ tasks, today, openTotal, state, onView, className
             position="popper"
             align="start"
             sideOffset={6}
-            // Escape rıhtıma kaçmaz (sohbet rıhtımı pencerede Escape dinliyor).
             onEscapeKeyDown={(e) => e.stopPropagation()}
             className="min-w-[9rem]"
           >

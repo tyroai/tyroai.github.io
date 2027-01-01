@@ -15,14 +15,6 @@ const ROW_LABEL = "w-16 shrink-0 text-[0.8125rem] text-muted-foreground"
 const PILL =
   "inline-flex h-10 shrink-0 items-center gap-2 rounded-full px-4 text-[0.8125rem] font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 disabled:pointer-events-none disabled:opacity-55"
 
-/**
- * POSTA PENCERESİ — dosya gönderme (Dosyalarım, sohbetteki dosyalar) ve imzala & gönder aynı
- * kalıbı paylaşır: gri kabuk, başlıkta paletin renginde simge kutusu; ortada beyaz kart — `top`
- * (imza alanı), Kime (sağında "Bilgi" aç), Bilgi, Konu satırları ince çizgiyle ayrılır, mesaj
- * çerçevesiz, altta ek kartı; en altta not + yuvarlak düğmeler (`secondary`, gönder). `preview`
- * verilirse geniş ekranda solda, ayraçla ayrılmış önizleme bölümü. Başlıktaki düğme pencereyi tam
- * ekrana alır (önizleme büyür), yeniden basınca eski boyuna döner.
- */
 export function MailCompose({
   icon,
   title,
@@ -65,7 +57,6 @@ export function MailCompose({
     <DialogContent
       showCloseButton={false}
       {...layerProps}
-      // Sohbet rıhtımı pencerede Escape dinliyor: kutuyu kapatan Escape rıhtımı da kapatmasın.
       onEscapeKeyDown={(e) => e.stopPropagation()}
       className={cn(
         "flex max-h-[calc(100dvh-1.5rem)] w-[calc(100vw-1.5rem)] max-w-none flex-col gap-0 overflow-hidden border-border/60 bg-muted p-0 sm:max-h-[calc(100dvh-1.5rem)] sm:w-full sm:max-w-[34rem] sm:pb-0",
@@ -131,7 +122,6 @@ export function MailCompose({
         )}
         <div
           className="min-h-0 flex-1 overflow-y-auto overscroll-contain rounded-[1.375rem] bg-background px-6 py-1 shadow-[0_1px_2px_rgb(0_0_0/0.04),0_10px_28px_-14px_rgb(0_0_0/0.14)] ring-1 ring-border/60"
-          // Genel kural sağda kalıcı oluk ayırıyor (içerik sola kayardı); iki kenarda eşit.
           style={{ scrollbarGutter: "stable both-edges" }}
         >
           {top && <div className={cn(ROW, "space-y-2 pb-3.5 pt-3.5")}>{top}</div>}

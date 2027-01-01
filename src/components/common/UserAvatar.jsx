@@ -2,13 +2,6 @@ import { initialsOf } from "@/lib/personInitials"
 import { personTone } from "@/lib/personTone"
 import { cn } from "@/lib/utils"
 
-/**
- * Oturumdaki kişinin avatarı: Graph profil fotoğrafı (`useMe().photoUrl`), yoksa Keşfet'teki
- * kişilerin dili — addan türeyen sabit renkte daire ve baş harfler (`personTone`, `initialsOf`).
- * Paletin küresi değil (ürün sahibinin kararı): kişi her yerde aynı baş harflerle tanınır.
- * `children` baş harflerin yerine geçer (ör. profilin büyük avatarı kendi yazı boyuyla); rengi
- * daireden alır. Kap boyutu belirler (`aspect-square w-full`).
- */
 export function UserAvatar({ photoUrl, label, className, children }) {
   if (photoUrl) {
     return (

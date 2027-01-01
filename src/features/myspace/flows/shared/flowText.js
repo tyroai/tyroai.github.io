@@ -14,7 +14,6 @@ export function startOfToday() {
   return d
 }
 
-/** Cümledeki tarih: "Bugün, 13 Kas" ya da "Cmt 12 Ara". */
 export function dayLabel(t, locale, date, today) {
   if (!(date instanceof Date)) return null
   return sameDay(date, today)
@@ -22,5 +21,4 @@ export function dayLabel(t, locale, date, today) {
     : getDateTimeFormat(locale, DAY).format(date)
 }
 
-/** Kısa gün: "17 Kas". */
 export const shortDay = (locale, date) => getDateTimeFormat(locale, SHORT).format(date)

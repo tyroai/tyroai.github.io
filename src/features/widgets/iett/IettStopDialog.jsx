@@ -19,15 +19,8 @@ import {
 
 const IettMap = lazy(() => import("./IettMap"))
 
-/**
- * Durak ekleme ve düzenleme — geniş pencere (telefonda alt çekmece): solda arama, okunur durak
- * adları (ad · ilçe · yön), hat seçimi ve isteğe bağlı kısa ad; sağda (telefonda üstte) seçilen
- * durak haritada. İstekler yalnız tıklamayla: arama Gönder'de; hatlar ve konum durak seçilince
- * (düzenlerken pencere açılınca bir kez — açan da bir tıklama).
- */
 export function IettStopDialog({ open, onOpenChange, editing, session }) {
   const phone = useIsMobile()
-  // Her açılış yeni bir içerik (anahtar `session`): durum ilk değerlerinden başlar.
   return (
     <DialogBody
       key={session}
@@ -75,10 +68,8 @@ function DialogBody({ open, onOpenChange, editing, phone }) {
     load(stop.code)
   }
 
-  // Düzenleme "Düzenle"ye basınca açılır: o tıklamanın devamında hatlar bir kez (içerik başına).
   useEffect(() => {
     if (editing) load(editing.code)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   const submit = (e) => {

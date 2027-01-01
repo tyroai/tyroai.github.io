@@ -1,5 +1,3 @@
-/* Kadran çerçevesi ve dört yüzün ortak SVG parçaları (prototip `b-kadran-sahne.html`, sürüm 55).
-   Renk ve malzeme `styles/kadran-glass.css`teki değişkenlerden; bu dosyada degrade yok. */
 
 .kd-dial {
   position: relative;
@@ -46,8 +44,6 @@
   overflow: visible;
   font-family: inherit;
 }
-/* Tutulabildiği belli olsun: halkanın üstünde açık el (`data-grip`, DialFrame), işlerin üstünde
-   işaretçi, sürüklerken kapalı el. Kadranın geri kalanı tutulmaz. */
 @media (hover: hover) and (pointer: fine) {
   .kd-dial[data-scrub] .kd-svg :is(.hit, [data-id]) {
     cursor: pointer;
@@ -56,7 +52,6 @@
   .kd-dial[data-scrub][data-grip] * {
     cursor: grab !important;
   }
-  /* Kuşaktaki iş yine tıklanır: işaretçi kalır (tutup çekmek de çalışır). */
   .kd-dial[data-scrub][data-grip] .kd-svg :is(.hit, [data-id]) {
     cursor: pointer !important;
   }
@@ -68,14 +63,12 @@
 .kd-svg text {
   user-select: none;
 }
-/* Tutma kuşağının görünmez alanı (DialFrame): yalnız boyanmış çizgi basışı alır. */
 .kd-svg .kd-grip {
   fill: none;
   stroke: transparent;
   pointer-events: stroke;
 }
 
-/* ── Dokunmatik tutamak: kadran parmakla yalnız buradan çevrilir, gerisi sayfayı kaydırır ── */
 .kd-knob {
   display: none;
 }
@@ -94,7 +87,6 @@
     touch-action: none;
     -webkit-tap-highlight-color: transparent;
   }
-  /* Mercek yokken tutamak görünür: şimdinin yerinde küçük beyaz cam nokta. */
   .kd-knob[data-bare]::after {
     content: "";
     position: absolute;
@@ -108,7 +100,6 @@
   }
 }
 
-/* ── İpucu ── */
 .kd-tip {
   position: absolute;
   z-index: 5;
@@ -150,7 +141,6 @@
   font-weight: 600;
 }
 
-/* ── Şimdi kapsülü (gezinirken kadranın içinde) ── */
 .kd-now {
   position: absolute;
   inset-inline: 0;
@@ -218,7 +208,6 @@
   opacity: 0.5;
 }
 
-/* ── Ortak SVG parçaları ── */
 .kd-svg .trk {
   fill: none;
   stroke: var(--kd-track);
@@ -244,9 +233,6 @@
 .kd-svg .arc.trip {
   stroke: var(--kd-trip);
 }
-/* Davet (yanıt bekleyen toplantı): toplantının mavisinde soluk dolu bant — kesik çizgili odak
-   önerisinin yanında aynı desen ikisini tek şerit gibi gösteriyordu (ürün sahibi: "toplantı
-   gözükmüyor"). Lejantın ve satırların davet noktası da soluk dolgulu halka. */
 .kd-svg .arc.invite {
   stroke: color-mix(in oklch, var(--kd-meet) 42%, transparent);
 }
@@ -300,7 +286,6 @@
 .kd-svg .bead.past {
   opacity: 0.42;
 }
-/* Tamamlanan görev: nokta (ve rozet) yeşil dolu daire — durum rengi (`--success`). */
 .kd-dial .kd-svg .k-task.done {
   --tone: var(--success);
 }
@@ -350,7 +335,6 @@
   text-anchor: middle;
 }
 
-/* Vurgu: üstüne gelinen (ya da paneldeki satırı) iş öne çıkar, ötekiler söner. */
 .kd-svg[data-hl] .arc:not(.hl) {
   opacity: 0.16;
 }
@@ -358,7 +342,6 @@
   opacity: 1;
   stroke-width: calc(var(--w, 12px) + 4px);
 }
-/* Soluk davet de vurgulanınca koyulaşır (toplantının tam mavisi). */
 .kd-svg[data-hl] .arc.invite.hl {
   stroke: var(--kd-meet);
 }
@@ -370,7 +353,6 @@
   transform: scale(1.35);
 }
 
-/* ── Mesai halkası ── */
 .kd-svg .wring {
   pointer-events: none;
   filter: drop-shadow(0 1px 2px rgb(20 25 45 / 0.14));
@@ -410,7 +392,6 @@
 .kd-svg .wr-l-hl {
   pointer-events: none;
 }
-/* Bitti: ✓ dairesi halkanın üç rengiyle çapraz (`#kd-wl-ck`, `workRing`). */
 .kd-svg .wr-lens.done .wr-l-c {
   fill: url(#kd-wl-ck);
 }

@@ -7,16 +7,10 @@ import Tick02Icon from "@hugeicons/core-free-icons/Tick02Icon"
 import { useLocale } from "@/hooks/useLocale"
 import { cn } from "@/lib/utils"
 
-/**
- * Profilin ayar dili (Apple'ın "inset grouped" listesi, sade giysiyle): küçük büyük harfli grup
- * başlığı, çerçevesiz soluk gövde, ayraçlı satırlar. Bütün bölümler bu parçalarla yazılır ki
- * yedi bölüm tek sayfa gibi okunsun.
- */
 
 export const GROUP_LABEL =
   "text-[0.6875rem] font-medium uppercase tracking-[0.08em] text-muted-foreground"
 
-/** Bölüm başı: h2 + tek satır açıklama (telefonda başlık üst çubukta, burada yalnız okuyucuya). */
 export function SectionHeader({ title, description, compact = false, action }) {
   return (
     <div className="flex items-start gap-4">
@@ -53,7 +47,6 @@ export function Group({ label, footer, children, className, level = 3 }) {
   )
 }
 
-/** Ayar satırı: solda ad (+ soluk tek satır), sağda değer ya da denetim. */
 export function Row({ icon, label, hint, children, className, labelClassName }) {
   return (
     <div
@@ -80,7 +73,6 @@ export function Row({ icon, label, hint, children, className, labelClassName }) 
   )
 }
 
-/** Alt sayfaya inen satır: sağda soluk değer önizlemesi + yön oku. */
 export function DrillRow({ to, state, icon, label, value, onClick, onIntent, dataSection }) {
   return (
     <Link
@@ -129,7 +121,6 @@ const CHIP = {
   muted: "bg-foreground/[0.06] text-foreground/75",
 }
 
-/** Durum çipi: durum söyler, tıklanmaz. */
 export function StatusChip({ tone = "muted", children, className }) {
   return (
     <span
@@ -144,7 +135,6 @@ export function StatusChip({ tone = "muted", children, className }) {
   )
 }
 
-/** Panoya kopyalayan sessiz ikon düğmesi; onay iki saniye sonra kendiliğinden söner. */
 export function CopyButton({ value, label }) {
   const { t } = useLocale()
   const [done, setDone] = useState(false)
@@ -154,7 +144,6 @@ export function CopyButton({ value, label }) {
       setDone(true)
       window.setTimeout(() => setDone(false), 2000)
     } catch {
-      // Pano izni yoksa sessiz: değer ekranda okunur durumda.
     }
   }
   return (
@@ -169,7 +158,7 @@ export function CopyButton({ value, label }) {
         className={cn("size-4", done && "text-success-ink")}
         strokeWidth={1.8}
       />
-      {/* Etiket değişimi okunmaz; onayı ekran okuyucuya canlı bölge söyler. */}
+      { }
       <span className="sr-only" aria-live="polite">
         {done ? t("profile.access.copied") : ""}
       </span>
@@ -177,7 +166,6 @@ export function CopyButton({ value, label }) {
   )
 }
 
-/** Yükleniyor: soluk iskelet satırları (hareket yok — hareketi azalt tercihine de uyar). */
 export function SkeletonRows({ count = 3 }) {
   return (
     <div aria-hidden="true" className="divide-y divide-border/60">

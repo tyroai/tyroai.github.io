@@ -18,10 +18,6 @@ function ErrorText({ id, text }) {
   )
 }
 
-/**
- * Temsilcinin üç alanı, talep formunun karolarıyla: kişi (`DelegatePicker`), başlangıç ve bitiş
- * (takvimli karolar; dar alanda alt alta). Mor ton temsilcinin rengi. `form`: `useDelegateForm`.
- */
 export function DelegateFields({ idBase, form, query = "" }) {
   const { t, locale } = useLocale()
   const fmt = getDateTimeFormat(locale, DATE)

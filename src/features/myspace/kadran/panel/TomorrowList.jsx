@@ -4,12 +4,6 @@ import { useLocale } from "@/hooks/useLocale"
 import { EventSidePreview } from "../../EventSidePreview"
 import { clock } from "../lib/kadranText"
 
-/**
- * Özet'in "Yarın" listesi (gün bitince ya da bugün iş kalmayınca): sıradaki iş gününün (yarın; Cuma
- * akşamı ve hafta sonu Pazartesi — başlık `label`) ilk toplantıları ve o güne teslim işler. Toplantı satırı Sıradaki'ninki gibi uygulamanın önizlemesini açar
- * (`EventSidePreview`: katılımcılar, konum, gövde, Katıl): üstünde durunca ya da adına basınca;
- * telefonda önizleme yok.
- */
 export function TomorrowList({ label, meetings, tasks }) {
   const { t } = useLocale()
   if (!meetings.length && !tasks.length) return null

@@ -1,11 +1,3 @@
-/**
- * Kartın özeti: Graph `bodyPreview` (ilk ~255 karakter) bülten çöpünden ayıklanır —
- * "Tarayıcıda görüntüle", dış gönderen uyarıları, ayraç çizgileri, konunun tekrarı.
- * Anlamlı bir şey kalmazsa boş döner: kart yalnız başlığı gösterir.
- * ⚠️ `\b` Türkçe harflerde güvenilmez ("aç" gibi ASCII dışı harfle biten sözcükte sınır
- * oluşmaz); kalıpların sonu açık önden-bakışla (`END`). `i` bayrağı "İ"yi "i"ye eşlemez:
- * Türkçe i'ler sınıfla yazılır (`d[iİ]kkat`).
- */
 const END = "(?=$|[\\s.!:,;|)\\]])"
 const NOISE = [
   new RegExp(

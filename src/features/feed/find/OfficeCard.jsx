@@ -26,18 +26,12 @@ import { KIND_ICON } from "./officeIcons"
 const PILL =
   "inline-flex min-h-9 items-center gap-1.5 rounded-full border border-border bg-card px-3 text-[0.75rem] font-semibold text-foreground/85 transition hover:bg-accent/60 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 [@media(pointer:coarse)]:min-h-11"
 
-/**
- * Bir ofisin kartı: tür, şehir · ülke, yerel saat (kullanıcınınkinden farklıysa), adres
- * (kopyalanır), telefon; Haritada aç · Yol tarifi; rehberde bu ofiste görünen kişiler varsa
- * sayısı — basınca Kişiler o ofisle filtrelenir.
- */
 export function OfficeCard({ office, now, homeTz, query, people, photos, onPeople }) {
   const { t, locale } = useLocale()
   const num = getNumberFormat(locale)
   const clock = officeClock(office, now, locale, homeTz)
   const city = officeCityName(office, locale)
   const country = countryName(officeCountry(office), locale)
-  // Şehir ve ülke dilin virgülüyle (Arapçada "،"); aynıysa (Dubai) bir kez.
   const where =
     city && country && city !== country
       ? t("find.office.where", { city, country })
@@ -142,7 +136,7 @@ export function OfficeCard({ office, now, homeTz, query, people, photos, onPeopl
               name: office.name,
             })}
           >
-            {/* Yüz yığını harfsiz: foto yoksa kişinin rengi — düğmenin adı görünen yazıyla aynı kalsın. */}
+            { }
             <span aria-hidden="true" className="flex -space-x-1.5">
               {people
                 .slice(0, 3)
@@ -173,7 +167,6 @@ export function OfficeCard({ office, now, homeTz, query, people, photos, onPeopl
   )
 }
 
-/** Adres seçilebilir metin; sağdaki düğme kopyalar. */
 function Address({ value, query }) {
   const { t } = useLocale()
   const [copied, setCopied] = useState(false)
@@ -183,7 +176,6 @@ function Address({ value, query }) {
       setCopied(true)
       setTimeout(() => setCopied(false), 1600)
     } catch {
-      // Pano kapalı: adres seçilebilir metin.
     }
   }
   const label = copied ? t("person.copied") : t("find.office.copy")

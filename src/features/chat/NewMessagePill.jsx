@@ -4,7 +4,6 @@ import ArrowDown01Icon from "@hugeicons/core-free-icons/ArrowDown01Icon"
 import { useLocale } from "@/hooks/useLocale"
 import { cn } from "@/lib/utils"
 
-/** Kullanıcı yukarı kaydırmışken yeni asistan mesajı gelince besteci üstünde beliren hap. */
 export function NewMessagePill({ unread, isNearBottom, onClick }) {
   const { t } = useLocale()
   return (

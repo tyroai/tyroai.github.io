@@ -1,10 +1,6 @@
 import { HugeiconsIcon } from "@hugeicons/react"
 import { cn } from "@/lib/utils"
 
-/**
- * Orb Stüdyosu'nun kart kabuğu ve seçim kutusu. Profilin geri kalanı `ProfilePage/rows.jsx`teki
- * ayar satırlarını kullanır; bunlar yalnız stüdyonun içinde yaşıyor.
- */
 
 export function ProfileCard({ className, children }) {
   return (
@@ -14,7 +10,6 @@ export function ProfileCard({ className, children }) {
   )
 }
 
-/** Kartın başlığı: ikon karesi + ad + altyazı, sağda isteğe bağlı eylem. */
 export function CardHead({ icon, title, subtitle, action }) {
   return (
     <div className="flex flex-wrap items-start gap-3 border-b border-border/60 px-5 py-4 sm:gap-4">
@@ -32,10 +27,6 @@ export function CardHead({ icon, title, subtitle, action }) {
   )
 }
 
-/**
- * Seçilebilir kutu (stüdyonun seçenekleri). Seçili mürekkep `text-brand-on-soft`: marka
- * zemininde kontrast paletten palete düşer, bu token o iş için ayrılmış.
- */
 export function Choice({ selected, onClick, children, className, ariaLabel }) {
   return (
     <button

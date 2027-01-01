@@ -1,16 +1,9 @@
 import "@/lib/i18n/selfService"
 import { foldText } from "@/lib/selfServiceStatus"
 
-/**
- * Self Servis — görevlinin satırından alan okuma (saf). Satırlar ERP'nin alan adlarıyla DEĞİL,
- * görevlinin çevirdiği bizim adlarımızla gelir (`api/lib/selfServiceShape.js` › MAPS; Faz 2).
- * Alan satırda yoksa (ERP'de kolon yoksa) okunmaz: sessiz geçilir.
- */
 
-/** Seçenek kümesi alanının görünen etiketi görevlinin satırında `<ad>Label`. */
 export const FV = "Label"
 
-/** Seçenek kümesi alanının görünen etiketi; yoksa ham değer. */
 export function label(row, field) {
   const formatted = row?.[`${field}${FV}`]
   if (formatted != null && formatted !== "") return String(formatted)
@@ -18,15 +11,10 @@ export function label(row, field) {
   return raw == null ? "" : String(raw)
 }
 
-/**
- * `2026-10-12T00:00:00Z` → yerel takvim günü. `new Date(metin)` UTC okuyup eksi saat farkında
- * günü bir geri kaydırırdı; F&O tarihleri takvim günüdür, metinden okunur.
- */
 export function dateOnly(value) {
   const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(value ?? ""))
   if (!m) return null
   const d = new Date(+m[1], +m[2] - 1, +m[3])
-  // F&O'nun "boş tarih"i 1900-01-01.
   return d.getFullYear() <= 1900 ? null : d
 }
 
@@ -39,7 +27,6 @@ export function toNumber(value) {
 const YES = new Set(["yes", "evet", "да", "نعم", "true", "1"])
 const NO = new Set(["no", "hayir", "нет", "لا", "false", "0"])
 
-/** F&O NoYes: Dataverse'te seçenek (200000001 = Evet, ölçüldü) ya da etiket. Bilinmezse null. */
 export function toBool(row, field) {
   const raw = row?.[field]
   if (typeof raw === "boolean") return raw
@@ -49,7 +36,6 @@ export function toBool(row, field) {
   return YES.has(s) ? true : NO.has(s) ? false : null
 }
 
-/** Günün saniyesi (28800) → "08:00"; 0 ya da geçersizse null. */
 export function timeOfDay(seconds) {
   const n = toNumber(seconds)
   if (n == null || n <= 0 || n >= 86400) return null
@@ -58,7 +44,6 @@ export function timeOfDay(seconds) {
   return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`
 }
 
-/** Etiketi bilinen değer anahtarına çevirir (katlanmış etikette kalıp geçiyorsa); yoksa metin. */
 const pick = (table) => (row, field) => {
   const text = label(row, field).trim()
   if (!text) return null
@@ -87,7 +72,6 @@ const number = (keep) => (row, field) => {
   return v != null && keep(v) ? { value: v } : null
 }
 const positive = number((v) => v > 0)
-// Tek kişilik masrafta "1" bilgi taşımaz.
 const several = number((v) => v > 1)
 const nonZero = number((v) => v !== 0)
 const any = number(() => true)
@@ -96,24 +80,17 @@ const date = (row, field) => {
   return v ? { value: v } : null
 }
 
-/**
- * Ek alan tanımları — sıra ekrandaki sıra. `kind`: text · code · company (şirket kodu) · date ·
- * time ("08:00") · number · money (`currency` ile) · enum (`i18n` değer anahtarıyla) · bool.
- * Etiketler `selfService.field.<key>`. ✓ = tyroHR ya da MCP sorgusunda görüldü; diğerleri
- * F&O varlığındaki adından türetildi (satırda yoksa sessiz geçilir).
- */
 export const LINE_EXTRAS = [
-  { key: "vendor", field: "vendor", kind: "text", read: text("text") }, // ✓ MCP
-  { key: "receipt", field: "receipt", kind: "code", read: text("code") }, // ✓ MCP
+  { key: "vendor", field: "vendor", kind: "text", read: text("text") },
+  { key: "receipt", field: "receipt", kind: "code", read: text("code") },
   { key: "costLocation", field: "costLocation", kind: "enum", read: LOCATION },
   { key: "people", field: "people", kind: "number", read: several },
-  { key: "costCenter", field: "costCenter", kind: "code", read: text("code") }, // ✓ MCP
-  { key: "amountMst", field: "amountMst", kind: "number", read: nonZero }, // ✓ MCP
-  { key: "exchangeRate", field: "exchangeRate", kind: "number", read: positive }, // ✓ MCP
-  { key: "amountReporting", field: "amountReporting", kind: "number", read: nonZero }, // ✓
+  { key: "costCenter", field: "costCenter", kind: "code", read: text("code") },
+  { key: "amountMst", field: "amountMst", kind: "number", read: nonZero },
+  { key: "exchangeRate", field: "exchangeRate", kind: "number", read: positive },
+  { key: "amountReporting", field: "amountReporting", kind: "number", read: nonZero },
 ]
 
-/** Varsayılan finansal boyutlar "TRY-IST|ALBATROSS|||…": ikinci parça masraf merkezi. */
 const dimensionCostCenter = (row, field) => {
   const part = String(row?.[field] ?? "")
     .split("|")[1]
@@ -122,11 +99,11 @@ const dimensionCostCenter = (row, field) => {
 }
 
 export const HEADER_EXTRAS = [
-  { key: "reportDate", field: "reportDate", kind: "date", read: date }, // ✓ MCP
+  { key: "reportDate", field: "reportDate", kind: "date", read: date },
   { key: "explanation", field: "explanation", kind: "text", read: text("text") },
   {
     key: "costCenter",
-    field: "dimensions", // ✓ MCP
+    field: "dimensions",
     kind: "code",
     read: dimensionCostCenter,
   },
@@ -145,7 +122,6 @@ export const ADVANCE_EXTRAS = [
   { key: "paymentMode", field: "paymentMode", kind: "enum", read: PAYMENT },
   { key: "documented", field: "undocumented", kind: "enum", read: undocumented },
   { key: "targetCompany", field: "targetCompany", kind: "company", read: text("company") },
-  // Mahsup edilmemiş kalan (F&O TrvCashAdvance.Balance); para birimi avansınki.
   { key: "balance", field: "balance", kind: "money", read: any },
 ]
 
@@ -156,15 +132,11 @@ const clock = (row, field) => {
 }
 
 export const LEAVE_EXTRAS = [
-  { key: "planned", field: "planned", kind: "bool", read: planned }, // ✓ MCP
-  { key: "startTime", field: "startTime", kind: "time", read: clock }, // ✓ MCP
-  { key: "endTime", field: "endTime", kind: "time", read: clock }, // ✓ MCP
+  { key: "planned", field: "planned", kind: "bool", read: planned },
+  { key: "startTime", field: "startTime", kind: "time", read: clock },
+  { key: "endTime", field: "endTime", kind: "time", read: clock },
 ]
 
-/**
- * Satırda BULUNAN ve boş olmayan ek alanlar → `[{ key, kind, value, i18n?, currency? }]`.
- * Alan satırda hiç yoksa (sanal tabloda kolon yoksa) okunmaz; okuma hatası öbür alanları düşürmez.
- */
 export function extrasOf(row, specs, { currency } = {}) {
   const out = []
   for (const spec of specs) {
@@ -184,5 +156,4 @@ export function extrasOf(row, specs, { currency } = {}) {
   return out
 }
 
-/** `extra` listesinden tek alanın değeri. */
 export const extraValue = (list, key) => list?.find((x) => x.key === key)?.value ?? null

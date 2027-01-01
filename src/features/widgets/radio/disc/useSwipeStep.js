@@ -1,13 +1,8 @@
 import { useRef } from "react"
 
-// Bu kadar sürüklenince kaydırma sayılır (dokunuş değil); bu kadar ya da hızlı fiske bir istasyon.
 const DRAG_PX = 8
 const STEP_PX = 40
 
-/**
- * Kartı yana kaydırmak istasyon değiştirir: sola sonraki, sağa önceki; her kaydırma tek istasyon
- * (kartta tek istasyon görünür, atlanan görünmezdi). Kaydırmanın sonundaki tıklama çalmaz.
- */
 export function useSwipeStep(onStep) {
   const gesture = useRef(null)
   const swallow = useRef(false)

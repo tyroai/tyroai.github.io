@@ -5,7 +5,6 @@ import Pdf01Icon from "@hugeicons/core-free-icons/Pdf01Icon"
 import Ppt01Icon from "@hugeicons/core-free-icons/Ppt01Icon"
 import Xls01Icon from "@hugeicons/core-free-icons/Xls01Icon"
 
-// Belge türünün rengi Office'inkine yakın: tanıdık bir ipucu, süs değil.
 export const FILE_KIND = {
   Word: [Doc01Icon, "bg-blue-500/12 text-blue-600 dark:text-blue-400"],
   Excel: [Xls01Icon, "bg-emerald-500/12 text-emerald-600 dark:text-emerald-400"],

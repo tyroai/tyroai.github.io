@@ -5,11 +5,6 @@ import QuillWrite02Icon from "@hugeicons/core-free-icons/QuillWrite02Icon"
 import { useLocale } from "@/hooks/useLocale"
 import { useRecordForm } from "./useRecordForm"
 
-/**
- * Kaydın formunun düğmeleri (`useRecordForm`): izinde Yazdır + İmzala & Mail, masrafta Yazdır +
- * Mail gönder; avansta ve formu olmayan kayıtta hiçbir şey. Düğmeler alt şeridin ızgarasına KARDEŞ
- * olarak girer (`ErpDone`): biçimi oradan alır (`base` nötr, `primary` renkli son düğme).
- */
 export function FormActions({ record, person, base, primary }) {
   const { t } = useLocale()
   const form = useRecordForm(record, person)

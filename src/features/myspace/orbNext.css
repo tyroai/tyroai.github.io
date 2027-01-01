@@ -1,7 +1,3 @@
-/* Küre kartının oku (`OrbNext`): kendiliğinden dönüşte okun çevresinde ince bir halka dolar —
-   sıradaki slayta ne kadar kaldığını söyler. Her slaytta ve dönüş yeniden başladığında halka
-   yeniden kurulur (`key`), yani JS zamanlayıcısıyla birlikte biter. Sonsuz değil, tek tur; alan
-   küçük (32 px) ve kart üstündeyken, dinlenmede ya da elle gezilirken hiç çizilmez. */
 .orb-timer {
   position: absolute;
   inset: -2px;
@@ -24,11 +20,9 @@
     stroke-dashoffset: 0;
   }
 }
-/* Kartın içindeki ok (`onCard`): beyaz kartta beyaz halka görünmez, mürekkep renginde dolar. */
 [data-tone="card"] .orb-timer circle {
   stroke: currentColor;
 }
-/* Dokunma payı (`slop`): görünür ok 32 px, parmağın alanı 44 px. */
 .orb-hit::after {
   content: "";
   position: absolute;

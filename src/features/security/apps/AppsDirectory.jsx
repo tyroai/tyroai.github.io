@@ -18,7 +18,6 @@ import { useCatalogLookup } from "./useCatalogLookup"
 const EYEBROW =
   "px-1 text-[0.6875rem] font-medium uppercase tracking-[0.08em] text-muted-foreground"
 
-/** Tek uygulama satırı: logo · ad (+ grup çipi) · bekleyen talep · kişi sayısı · ›. */
 function AppRow({ app, onOpen }) {
   return (
     <li>
@@ -35,7 +34,7 @@ function AppRow({ app, onOpen }) {
           </span>
         )}
         <span className="min-w-16 shrink-0 whitespace-nowrap text-end text-[0.8125rem] tabular-nums text-muted-foreground @[36rem]/apps:min-w-24">
-          {/* Kilitsiz uygulamada "0 kişi" bilgi değil gürültü: yalnız yazılı kayıt varsa. */}
+          { }
           {app.group === "business" && !app.people ? null : (
             <CountText base="authz.apps.people" n={app.people} />
           )}
@@ -51,13 +50,6 @@ function AppRow({ app, onOpen }) {
   )
 }
 
-/**
- * Uygulamalar sekmesinin gövdesi — uygulamadan kişiye bakış (Okta / Entra "Users and groups",
- * Google Workspace uygulama erişimi). Katalog gruplu (Asistanlar · AI ürünleri · İş
- * uygulamaları) + satırlarda yazılı ama katalogda olmayan adlar (⚠). Satır ayrıntıyı açar:
- * masaüstünde sağ bölme, telefonda tam boy çekmece. `onShowUsers(appName)` kabuğu Kişiler
- * sekmesine bu uygulamayla geçirir.
- */
 export function AppsDirectory({ ctx, onShowUsers }) {
   const { t, locale } = useLocale()
   const lookup = useCatalogLookup()
@@ -164,7 +156,6 @@ export function AppsDirectory({ ctx, onShowUsers }) {
               onShowUsers
                 ? (name) => {
                     setDetail((d) => ({ ...d, open: false }))
-                    // Bölmenin Geri adımı geri alınırken sekme değişirse o yolculuk yeni adresi yerdi.
                     afterBackSettles(() => onShowUsers(name))
                   }
                 : null

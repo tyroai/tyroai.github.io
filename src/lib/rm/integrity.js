@@ -1,12 +1,8 @@
-// tyroProject planının veri sözleşmesi: her düzenlemeden sonra doğru kalması gereken bağlar. Birim
-// testleri (CI), push öncesi tyroProject kapısı ve canlı veri denetimi aynı listeyi kullanır. Çıktıda
-// ad yok: proje kodu ya da kayıt kimliği.
 import { toDay } from "./engine/dates"
 
 const num = (v) => Number.isFinite(+v) && +v >= 0
 const inTeam = (p, rid) => (p?.team || []).some((t) => t.rid === rid)
 
-/** Sözleşme ihlalleri: [{ rule, ref }] — boşsa plan tutarlı. */
 export function planIssues(S) {
   const out = []
   const add = (rule, ref) => out.push({ rule, ref: String(ref ?? "") })
@@ -60,7 +56,6 @@ export function planIssues(S) {
   return out
 }
 
-/** Motorun tutarlılığı: sayı olmayan saat yok; kişi toplamları proje toplamlarına eşit. */
 export function engineIssues(plan) {
   const out = []
   let byProject = 0
@@ -84,16 +79,11 @@ export function engineIssues(plan) {
   return out
 }
 
-/** `after`da olup `before`da olmayan ihlaller (eski veride kalan bir sorun düzenlemeyi durdurmasın). */
 export function newIssues(before, after) {
   const seen = new Set(before.map((x) => `${x.rule}|${x.ref}`))
   return after.filter((x) => !seen.has(`${x.rule}|${x.ref}`))
 }
 
-/**
- * JSON'a kayıpsız yazılamayan değerlerin yolları: sonsuz/NaN sayı, Date, Map/Set, fonksiyon.
- * Plan Dataverse'e JSON olarak gider; bunlar sessizce null'a ya da {}'e döner.
- */
 export function unsafeJson(v, path = "plan", out = []) {
   if (typeof v === "number") {
     if (!Number.isFinite(v)) out.push(path)

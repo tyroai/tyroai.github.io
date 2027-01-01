@@ -2,21 +2,12 @@ import { readDates } from "./dates"
 import { placeOf } from "./places"
 import { findStem, fold, words } from "./text"
 
-/**
- * Anlat › temsilci ata (saf): kime ve hangi tarihler arasında. Kişi yalnız ARAMA METNİ olarak çıkar
- * — e-posta, "vekilim Ali", "Ayşe temsilcim", "Mehmet Yılmaz'a devret", "Temsilci: Zeynep",
- * "ayşeye bırak" — kesin kişiyi formdaki seçici bulur, kişi seçer; Anlat kimseyi tahmin etmez.
- * Birden çok aday varsa atama kelimesine en yakını ("İzmir'e gideceğim, Ali'ye devret" → Ali).
- * Tek gün "yarın" o günle biter, "…den itibaren" bitişi boş bırakır (açık uçlu atama kişinin kararı).
- */
 const ROOTS = ["temsilci", "vekil", "vekalet", "devret", "devred", "delege"]
-// "Onaylarımı / onay yetkimi … bırak, devret" de atamadır.
 const HAND_OVER = /\b(?:onay|yetki)\w*(?:\s+\S+){0,3}?\s+(?:birak|devr)/
 
 export const saysDelegate = (folded) =>
   Boolean(findStem(words(folded), ROOTS, 6)) || HAND_OVER.test(folded)
 
-// Ad sanılmasın: aylar, günler, göreli günler, rol ve atama kelimeleri (katlanmış).
 const NOT_NAME = new Set([
   ...["ocak", "subat", "mart", "nisan", "mayis", "haziran", "temmuz", "agustos"],
   ...["eylul", "ekim", "kasim", "aralik", "pazartesi", "sali", "carsamba", "persembe"],
@@ -34,16 +25,11 @@ const NAME = "\\p{Lu}\\p{L}+(?:\\s+\\p{Lu}\\p{L}+){0,2}"
 const ROLE = "(?:[Vv]ekil|[Tt]emsilci)"
 const EMAIL = /[^\s@]+@[^\s@]+\.[^\s@]+/
 const PATTERNS = [
-  // "vekilim Ali Veli olsun", "temsilcim Ayşe"
   new RegExp(`${ROLE}\\p{L}*\\s+(${NAME})`, "gu"),
-  // "Ayşe temsilcim olsun", "Ali Veli vekilim"
   new RegExp(`(${NAME})\\s+(?:benim\\s+)?${ROLE}`, "gu"),
-  // "Ayşe'ye devret", "Mehmet Yılmaz'ı temsilci yap" (yönelme ya da belirtme eki)
   new RegExp(`(${NAME})['’](?:y?[aeıiuü]|n[aeıiuü])(?![\\p{L}])`, "gu"),
-  // "Temsilci ata: Zeynep, 10-14 Kasım"
   new RegExp(`[:–-]\\s*(${NAME})`, "gu"),
 ]
-// Küçük harfle, eksiz yazılmış: "ayşeye devret", "aliye bırak".
 const BEFORE_VERB = /(\p{L}{2,}?)y?[ae]\s+(?:devr|bırak|birak)/u
 const KEYWORD = /vekil|temsilci|vekalet|devr|bırak|birak|delege/giu
 
@@ -63,7 +49,6 @@ function personOf(raw) {
   return low && named(low) ? low : null
 }
 
-/** `{ values, parts, warnings }` — `values`: `person` (arama metni), `start`, `end`. */
 export function narrateDelegate(folded, raw, today) {
   const values = {}
   const parts = []
@@ -75,7 +60,6 @@ export function narrateDelegate(folded, raw, today) {
   }
   const d = readDates(folded, today)
   if (d.start) {
-    // Okuyucu tek tarihte bitişi başlangıçla aynı verir; "itibaren" ile tek tarih açık uçludur.
     const single = !d.end || d.end.getTime() === d.start.getTime()
     const open = /\bitibaren\b|\bsonra(?:si)?\b/.test(folded) && single
     values.start = d.start

@@ -33,16 +33,11 @@ const range = (locale, opts, a, b) => {
   return f.formatRange ? f.formatRange(a, b) : `${f.format(a)}–${f.format(b)}`
 }
 
-/** Seyahatin yeri: şehir, yoksa konum, yoksa konu (28 harfte kesilir). */
 export function placeOf(trip, locale) {
   const name = trip.city ? cityName(trip.city, locale) : trip.location || trip.subject || ""
   return name.length > 28 ? `${name.slice(0, 27)}…` : name
 }
 
-/**
- * Sahne verisinin metni (`sceneFacts` → kart): üst satır, tek bakışlık başlık (sayı + birim ya
- * da cümle), alt satır, düğmenin adı ve simgesi. Sayı ve tarih `Intl` ile, dilin biçiminde.
- */
 export function sceneCopy(facts, slide, t, locale) {
   const { lead, support } = facts
   let main
@@ -84,5 +79,4 @@ export function sceneCopy(facts, slide, t, locale) {
   return { kicker: t(`orb.kicker.${facts.kind}`), main, sup, act: t(actKey), icon }
 }
 
-/** Başlığın düz metni (satır tahmini için). */
 export const mainText = (main) => main.text ?? `${main.num} ${main.unit}`

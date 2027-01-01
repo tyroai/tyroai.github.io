@@ -11,20 +11,6 @@ import { personLayer } from "@/lib/calendar/people"
 import { isFocusEvent } from "@/lib/focusEvent"
 import { dayKey, keyToDay } from "./range"
 
-/**
- * Kaynak kayıtları → TEK takvim öğesi biçimi (saf, testli). Sayfa her kaynağı ayrı bir kancadan
- * okur; burada yalnız biçim birleşir. Metinler `ctx.t` ile ÇÖZÜLMÜŞ gelir (öğe ekrana hazır);
- * `ctx.todayKey` bugünün anahtarı.
- *
- * Öğe: `{ id, kind, title, tail, sub, allDay, start, end, firstKey, lastKey, state, icon, where,
- * people, hay, source }`. `firstKey`/`lastKey` kapsadığı günler (uçlar DAHİL, "YYYY-MM-DD").
- * Tüm gün öğede `start` yerel gece yarısı, `end` son günün ertesi gece yarısı (Graph'ın dışlayıcı
- * bitişi; izin ve görev de aynı biçimde). Saatli öğede gerçek an. `tail` başlığın yanında
- * kırpılmayan ek ("· İzinde"), `sub` blokta üçüncü satır.
- * `state`: "pending" (kesik kenarlık) · "tentative" · "done" · "overdue" · null.
- * Paylaşılan takvimin kaydı (`kind: "shared"`) ayrıca `layer` ("p:<adres>": kişinin açma-kapama
- * anahtarı), `hue` (kişinin rengi) ve `what` (kişi adı olmadan başlık) taşır.
- */
 
 export const KINDS = [
   "meeting",
@@ -39,16 +25,13 @@ export const KINDS = [
 
 export { isFocusEvent }
 
-/** Tüm gün aralığı: bitiş DIŞLAYICI (bir günlük etkinlik ertesi 00:00'da biter). */
 export function allDaySpan(start, end) {
   const last = end > start ? new Date(end.getTime() - 1) : start
   return { firstKey: dayKey(start), lastKey: dayKey(last) }
 }
 
-/** Saatli aralık: tam gece yarısında biten etkinlik ertesi günü kapsamaz. */
 export const timedSpan = allDaySpan
 
-/** Eksik alanları doldurur, arama metnini (`hay`, katlanmış) bir kez üretir. */
 const make = (item) => ({
   tail: null,
   sub: null,
@@ -73,17 +56,11 @@ const dayItem = (id, kind, title, firstKey, lastKey, extra) =>
     ...extra,
   })
 
-/**
- * Paylaşılan takvimdeki başkasının etkinliği: kişinin renginde, "Ayşe · Konu" (`ctx.names`: kısa ad
- * tablosu, aynı ilk adlı iki kişiyi ayırır). Özel kayıt yalnız "Özel", konusu hiç gelmeyen kayıt
- * "Meşgul": konu, konum ve katılımcı çizilmez, kaynakta da temizlenir.
- */
 export function fromShared(e, ctx) {
   if (e.myResponse === "declined" || !e.start || !e.end) return null
   const who = String(e.owner.address ?? "").toLowerCase()
   const priv = e.sensitivity === "private"
   const hidden = priv || !e.subject
-  // Özel kayıt "Özel"; konusu hiç gelmeyen (ayrıntısız paylaşım) "Meşgul": yalnız meşgul bloğu.
   const what = priv ? ctx.t("widgets.shared.private") : e.subject || ctx.t("calendar.presence.busy")
   return make({
     id: `shared:${who}:${e.id}`,
@@ -103,7 +80,6 @@ export function fromShared(e, ctx) {
   })
 }
 
-/** Outlook etkinliği → toplantı · odak bloğu · seyahat; reddedilen yok. Başkasının takvimindeyse `fromShared`. */
 export function fromEvent(e, ctx) {
   if (e.owner) return fromShared(e, ctx)
   if (e.myResponse === "declined" || !e.start || !e.end) return null
@@ -132,10 +108,6 @@ export function fromEvent(e, ctx) {
   })
 }
 
-/**
- * To Do görevi → tüm gün öğesi, teslim gününde. Teslim günü TARİH olarak okunur (To Do UTC gece
- * yarısı yazar): saat dilimine çevrilmez, gün kaymaz. Bitmemişler ve bugün bitenler gelir.
- */
 export function fromTask(task, ctx) {
   if (!task.dueKey) return null
   if (task.done && task.doneKey !== ctx.todayKey) return null
@@ -159,7 +131,6 @@ const clockOf = (extra, key) => {
   return m ? [Number(m[1]), Number(m[2])] : null
 }
 
-/** Gün altı izinde başlangıç ve bitiş saati varsa o günün saatli aralığı, yoksa null. */
 function hourlySpan(leave) {
   if (leave.days != null && leave.days >= 1) return null
   const from = clockOf(leave.extra, "startTime")
@@ -171,7 +142,6 @@ function hourlySpan(leave) {
   return end > start ? { start, end } : null
 }
 
-/** Kendi iznim (iptal ve devamsızlık olmayanlar hariç); onaydaki kesik kenarlıklı. */
 export function fromLeave(leave, ctx) {
   if (!leave.start || !isAbsence(leave) || !isLive(leave)) return null
   const pending = leave.statusKind === "pending"
@@ -206,11 +176,6 @@ export function fromLeave(leave, ctx) {
   )
 }
 
-/**
- * Ekip arkadaşının izni: TÜRSÜZ — tür, saat ve açıklama veri katmanında düşer, burada bir kez
- * daha `neutralLeaves`ten geçer (idempotent). Yalnız kişinin adı ve gün aralığı.
- * `person`: `{ key, name, … }`.
- */
 export function fromTeamLeaves(person, leaves, ctx) {
   return neutralLeaves(leaves).map((n) => {
     const pending = n.statusKind === "pending"
@@ -231,7 +196,6 @@ export function fromTeamLeaves(person, leaves, ctx) {
   })
 }
 
-/** Doğum günü ya da iş yıl dönümü: kişi ve gün (doğum yılı ve yaş yok). */
 export function fromOccasion({ person, occasion, self }, ctx) {
   const key = dayKey(occasion.date)
   const birthday = occasion.kind === "birthday"
@@ -250,7 +214,6 @@ export function fromOccasion({ person, occasion, self }, ctx) {
   )
 }
 
-/** Resmî tatiller ve arifeler: `[firstKey, lastKey]` ile kesişenler. */
 export function holidayItems(firstKey, lastKey, ctx) {
   const out = []
   for (const h of TR_HOLIDAYS) {
@@ -277,9 +240,7 @@ export function holidayItems(firstKey, lastKey, ctx) {
   return out
 }
 
-/** Öğenin `[firstKey, lastKey]` ile kesişimi. */
 export const overlapsKeys = (item, firstKey, lastKey) =>
   item.firstKey <= lastKey && item.lastKey >= firstKey
 
-/** Aranan metin (katlanmış) öğede geçiyor mu; boş arama hepsini geçirir. */
 export const matchesQuery = (item, folded) => !folded || item.hay.includes(folded)

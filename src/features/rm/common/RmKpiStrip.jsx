@@ -25,13 +25,6 @@ function Value({ s, locale }) {
   return s.value ?? "—"
 }
 
-/**
- * Sakin özet şeridi (Güvenlik ve Self Servis'in dili): küçük büyük harfli ad, büyük değer, tek
- * soluk alt satır. Yalnız dikkat hâli renk alır. Her kutu bir kısayol. Telefonda tek satır özet;
- * dokununca alt çekmecede aynı satırlar.
- * İsteğe bağlı `icon` ve `tone`: adın önünde tonlu ikon kutusu.
- * @param {{ key: string, label: string, value: number|string, caption?: string, warn?: boolean, icon?: object, tone?: string }[]} p.stats
- */
 export function RmKpiStrip({ stats, onPick, phone, label }) {
   const { locale } = useRmText()
   const [open, setOpen] = useState(false)

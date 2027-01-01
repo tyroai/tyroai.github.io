@@ -9,14 +9,6 @@ import { mapPool } from "@/lib/todo"
 import { onTodoChanged } from "@/lib/todoSync"
 import { onSessionClear } from "@/lib/sessionCache"
 
-/**
- * Ufukta'nın deposu — panodaki kart, header'daki pencere ve header'daki kısa bilgi aynı veriyi
- * paylaşır (tek okuma). Ayar bu tarayıcıda: yalnız liste kimlikleri (`tyro-horizon-v1`), görev
- * içeriği diske yazılmaz. Görevler bellekte, hesap anahtarlı; çıkışta düşer
- * (`lib/sessionCache`,
- * `clearHorizonCache`). Liste başına önbellek: bir liste eklemek yalnız onu sorar. 15 dk tazelik;
- * To Do başka yüzeyden değişince bayat sayılır, bir sonraki açılışta ya da sekmeye dönüşte okunur.
- */
 const KEY = "tyro-horizon-v1"
 export const FRESH_MS = 15 * 60_000
 const POOL = 2
@@ -61,7 +53,6 @@ export function setHorizonSettings(next) {
   try {
     localStorage.setItem(KEY, JSON.stringify(settings))
   } catch {
-    // Gizli pencere: ayar bu oturumla sınırlı kalır.
   }
   emit()
 }
@@ -74,7 +65,6 @@ export function clearHorizonCache() {
 }
 onSessionClear(clearHorizonCache)
 
-// Başka yüzey (To-Do sayfası, Bugünün odağı) yazdıysa önbellek bayat.
 onTodoChanged((source) => {
   if (source === "horizon" || !data.lists) return
   const byList = Object.fromEntries(
@@ -85,8 +75,6 @@ onTodoChanged((source) => {
 })
 
 const stale = (at, now) => now - at > FRESH_MS
-// Okunamayan liste ya da hiç okunamayan To Do 2 dk sonra yeniden sorulur: açık her yüzey (kart, header
-// penceresi, kısa bilgi) ve her sekme dönüşü aynı hatayı yeniden istemesin.
 const FAILED_RETRY_MS = 2 * 60_000
 const failedAt = (now) => now - FRESH_MS + FAILED_RETRY_MS
 
@@ -95,7 +83,6 @@ function needsList(id, now, force) {
   return force || !entry || stale(entry.at, now) || (settings.done && !entry.withDone)
 }
 
-/** Eksik ya da bayat olanı okur; aynı anda tek okuma (ikinci çağıran onu bekler, sonra yeniden bakar). */
 export function loadHorizon(instance, account, { force = false } = {}) {
   const who = account?.homeAccountId
   if (!who) return Promise.resolve()
@@ -119,7 +106,6 @@ export function loadHorizon(instance, account, { force = false } = {}) {
       const res = await fetchTodoLists(instance, account)
       if (data.account !== who) return
       if (res.status !== STATUS.ready) {
-        // Elde veri varsa kart onunla kalır; yoksa izin yok ya da ulaşılamıyor.
         if (!data.lists) {
           const status = res.status === STATUS.error ? "error" : "denied"
           data = { ...data, status, detail: res.detail ?? "", failedAt: Date.now() }
@@ -160,7 +146,6 @@ function patchList(listId, fn) {
   emit()
 }
 
-/** İyimser değişiklik: tek hedef. */
 export const patchMilestone = (listId, id, fn) =>
   patchList(listId, (tasks) => tasks.map((x) => (x.id === id ? fn(x) : x)))
 

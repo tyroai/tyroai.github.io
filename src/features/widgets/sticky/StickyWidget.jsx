@@ -26,11 +26,6 @@ import {
 import "./sticky.css"
 import { useCardRefresh } from "@/components/common/cardRefresh/cardRefresh"
 
-/**
- * Yapışkan notlar — kişinin OneNote'undaki "TYRO Notlar" bölümü (`lib/stickySource`). Panoda kart,
- * çentikte ve header tepsisinde aynı bileşen (tepsinin penceresi `renderWidget`le çizer). Notlar
- * renkli kâğıtlar: "+" yeni not, nota basınca yerinde düzenleme, ⋯ menüsünde renk, paylaşma, sil.
- */
 export default function StickyWidget({ className }) {
   const { t } = useLocale()
   const { instance, accounts } = useMsal()
@@ -39,14 +34,11 @@ export default function StickyWidget({ className }) {
   const st = useStickyNotes()
   const [adding, setAdding] = useState(false)
   const [editing, setEditing] = useState(null)
-  // Tepside/çentikte (`WidgetPanel` › `data-panel`) kendi görünümü: üstte hep açık hızlı not,
-  // altında tek sütun liste. Panodaki kart "+" ile yazar.
   const probe = useRef(null)
   const [panel, setPanel] = useState(false)
   useLayoutEffect(() => {
     setPanel(Boolean(probe.current?.closest("[data-panel]")))
   }, [])
-  // Pencereyi genişlet (yalnız tepsi/çentik): tercih bu tarayıcıda hatırlanır.
   const [wide, setWide] = useState(readWide)
   const toggleWide = () =>
     setWide((w) => {
@@ -57,7 +49,6 @@ export default function StickyWidget({ className }) {
   useEffect(() => {
     loadStickyNotes(ctx)
   }, [ctx])
-  // ••• › Yenile: notlar OneNote'tan bellek atlanarak.
   useCardRefresh(() => loadStickyNotes(ctx, true))
 
   const report = (o) => {
@@ -219,6 +210,5 @@ function writeWide(on) {
     if (on) window.localStorage.setItem(WIDE_KEY, "1")
     else window.localStorage.removeItem(WIDE_KEY)
   } catch {
-    // Depo kapalı: bu oturumda kalır.
   }
 }

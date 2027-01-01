@@ -3,16 +3,11 @@ import { useMsal } from "@azure/msal-react"
 import { isMsalConfigured } from "@/lib/msal"
 import { cachedMyCircle, loadMyCircle } from "@/lib/myCircle"
 
-/**
- * Kişinin ekibi ve departmanı (`lib/myCircle`). Yüklenirken ve oturum yokken
- * `null`; izin yoksa `status` hazır olmayan bir nesne — çağıran ikisinde de
- * hiçbir şeyi vurgulamaz.
- */
 export function useMyCircle(enabled = true) {
   const { instance, accounts } = useMsal()
   const account = accounts[0] ?? null
   const key = account?.homeAccountId ?? null
-  const [loaded, setLoaded] = useState(null) // { key, value }
+  const [loaded, setLoaded] = useState(null)
 
   useEffect(() => {
     if (!enabled || !key || !isMsalConfigured) return undefined

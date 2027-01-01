@@ -6,20 +6,11 @@ import { useLocale } from "@/hooks/useLocale"
 import { cn } from "@/lib/utils"
 import { WidgetEmpty } from "./WidgetEmpty"
 
-// Boş durumun tek düğmesi — Copilot yapılacakları widget'ıyla aynı hap.
 const CTA =
   "inline-flex h-8 items-center gap-1.5 rounded-full bg-brand-fill-deep px-3.5 text-[0.75rem] font-semibold text-brand-on-brand transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 disabled:opacity-60 pointer-coarse:h-11 [&_svg]:size-3.5"
 
-/**
- * Hava kartı — Anasayfa'nın gökyüzü kartı aynen, hücreyi doldurur; başında havanın tek
- * cümlesi (selamlama sayfanın başında, `HomeGreeting`). Hava alınamazsa da gök kartı durur
- * (o saatin göğü + "Yeniden dene"). `plain`: aynı kart CÜMLESİZ (Pano › "Hava durumu");
- * konum satırı başta, kutlama yüzü yok — okunamazsa boş durum ve "Konumumu kullan".
- * Hava KAPALIYKEN ikisi de boş durum.
- */
 export function WeatherWidget({ weather, celebration, plain = false, className }) {
   const { t } = useLocale()
-  // Cümlesiz kartta hata "Konumumu kullan"lı boş durumdur; cümlelide gök kartı.
   const bare = weather.status === "off" || (plain && weather.status === "error")
   if (bare) {
     return (
@@ -52,7 +43,6 @@ export function WeatherWidget({ weather, celebration, plain = false, className }
     <div
       data-widget={plain ? "weather-plain" : "weather"}
       className={cn(
-        // Gök kartının en az genişliği (260px) dar hücrede taşırıyordu: hücreye sığar.
         "@container/hero flex min-w-0 flex-col [&_.sky-weather]:min-w-0",
         className,
       )}

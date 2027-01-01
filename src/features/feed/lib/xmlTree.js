@@ -1,10 +1,3 @@
-/**
- * Küçük XML ayrıştırıcı — DOM'suz, tarayıcıda ve Node'da aynı (birim testleri DOM'a ihtiyaç
- * duymaz). Office dosyalarının makine üretimi, düzenli XML'i için: düğüm `{ name, attrs, kids }`;
- * `name` ad alanı öneksiz ("w:p" → "p"), `attrs` hem önekli hem öneksiz adla okunur ("w:val" ve
- * "val"), `kids` düğüm ya da metin (string). Yorum, işlem yönergesi ve DOCTYPE atlanır, CDATA
- * metindir, varlıklar çözülür. Bozuk XML'de hata atmaz: elindekini döndürür.
- */
 const ENTITY = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'" }
 
 export function decodeEntities(s) {
@@ -54,14 +47,11 @@ export function parseXml(xml) {
 
 const isNode = (k) => typeof k !== "string"
 
-/** Doğrudan çocuk düğümler (ada göre; ad verilmezse hepsi). */
 export const children = (node, name) =>
   node.kids.filter((k) => isNode(k) && (name === undefined || k.name === name))
 
-/** İlk doğrudan çocuk düğüm ya da null. */
 export const child = (node, name) => children(node, name)[0] ?? null
 
-/** Soyundan, belge sırasıyla, verilen adlı bütün düğümler (`skip`: içine girilmeyen adlar). */
 export function descendants(node, name, skip = []) {
   const out = []
   const walk = (n) => {
@@ -75,7 +65,6 @@ export function descendants(node, name, skip = []) {
   return out
 }
 
-/** Düğümün altındaki bütün metin (düğümler arası boşluk eklenmez). */
 export function textOf(node) {
   let out = ""
   for (const k of node.kids) out += isNode(k) ? textOf(k) : k

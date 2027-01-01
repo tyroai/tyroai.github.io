@@ -17,7 +17,6 @@ type SearchRow = {
 }
 type SearchSection = { key: string; rows: readonly SearchRow[] }
 
-/** Satırın aranan metni: başlık, yer, düzenleyen, katılımcılar, görev notu, izin türü. */
 function haystack(r: SearchRow): string {
   const e = r.event
   const people = (e?.attendees ?? []) as Person[]
@@ -40,10 +39,6 @@ function haystack(r: SearchRow): string {
   )
 }
 
-/**
- * Aramaya uyan satırlar, gün gün; eşleşmesi olmayan gün düşer. Türkçe duyarsız (`lib/fold`):
- * "gorusme" "Görüşme"yi bulur. Birden çok sözcük: hepsi geçmeli. Öneriler aranmaz (henüz kayıt değil).
- */
 export function searchSections<S extends SearchSection>(
   sections: readonly S[],
   query: string,

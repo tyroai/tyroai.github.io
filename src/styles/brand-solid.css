@@ -1,11 +1,3 @@
-/* Marka DOLGUSU, üstünde BEYAZ yazı: birincil düğme, seçili gün, sayı rozeti.
-   `bg-brand` bu iş için değil — o `--brand-text`, yani MÜREKKEP: koyu temada okunsun
-   diye açık tona dönüyor ve üstündeki beyaz yazı 1–4:1'e düşüyordu (17 paletin
-   hepsinde ölçüldü). Bu token iki temada da beyaz yazıya ≥ 4,5:1 veriyor; koyu temada
-   düğmenin kendisi de zeminden seçiliyor (≥ 2,2:1).
-   Açık temada mürekkebin aynısı (her paletin mürekkebi beyazda AA — `palettes.css`).
-   Koyu temada değerler paletin kendi renklerinden seçildi; yeni palet eklerken burada
-   bir koyu tema satırı gerekir (ölç: beyaz ≥ 4,5). */
 :root {
   --brand-solid: var(--brand-text);
 }

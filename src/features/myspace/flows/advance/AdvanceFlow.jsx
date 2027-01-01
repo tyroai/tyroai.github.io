@@ -23,17 +23,8 @@ import { CityPicker } from "./CityPicker"
 import { CITY_COORDS, coordText, distanceKm, nearTurkey } from "./lib/turkeyMap"
 import { TurkeyDome } from "./TurkeyDome"
 
-// Şehir kartı uzun (arama + iki sıra fotoğraf): sözcüğün üstüne sığmazsa panelin tepesinden açılır.
 const TALL = { destination: 460 }
 
-/**
- * İŞ AVANSI AKIŞI — sohbet çubuğundaki "İş avansı" bunu açar: üstte Türkiye kubbesi
- * (seçilen yere yaklaşır), altında cümle biçiminde form — her sözcük kendi seçim kartını açar —
- * ve "TYRO'ya gönder". Alanlar şablonunkilerle birebir (`lib/promptTemplates` › advance: tarih,
- * tutar, para birimi, amaç, gidilecek yer, yansıtma şirketi, ödeme, belge); gönderilen cümle de
- * aynı (`composeTemplate`), yani asistan için hiçbir şey değişmez. Eksik zorunlu alanla
- * gönderilmez: o alanın kartı açılır. Masaüstünde pencere, telefonda alt çekmece.
- */
 export default function AdvanceFlow({ open, onOpenChange, onSend }) {
   const weather = useWeather()
   const [preview, setPreview] = useState(null)
@@ -44,8 +35,6 @@ export default function AdvanceFlow({ open, onOpenChange, onSend }) {
   const placeName = place ? locationLabel(t, place) : null
   const date = values.date instanceof Date ? values.date : null
   const dateText = dayLabel(t, locale, date, today)
-  // Rota başlangıcı: hava kartının bildiği konum (yalnız görsel; alan değil, asistana gitmez).
-  // Tahmini merkez ofis yedeği, Türkiye dışı ya da gidilecek yerin kendisi (< 30 km) ise rota yok.
   const here = weather.status === "ready" ? weather.place : null
   const km =
     here && !here.fallback && place && CITY_COORDS[place] && nearTurkey(here.lon, here.lat)

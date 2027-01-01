@@ -6,12 +6,6 @@ import { useLocale } from "@/hooks/useLocale"
 import { usePersonProfile } from "@/hooks/usePersonProfile"
 import { PERSON } from "@/lib/personDirectory"
 
-/**
- * Kişi bölmesinin "İletişim"i — kişi kartının iletişim satırları ve yöneticisi (`PersonDetails`,
- * aynı dizin profili ve önbelleği), ayrı bir karta tıklamadan. Profil bölme açılınca istenir; o
- * arada bilinen e-posta görünür, telefon ve şirket için iskelet. Yönetici ekipteyse satırı onun
- * kişi bölmesine geçer (`onSwitch`), değilse kişi kartını açar.
- */
 export function MemberContact({ person, rows, onSwitch }) {
   const { t } = useLocale()
   const titleId = useId()
@@ -19,7 +13,6 @@ export function MemberContact({ person, rows, onSwitch }) {
   const ready = res.status === PERSON.ready
   const loading = res.status === PERSON.loading
   const p = ready ? res.profile : null
-  // Ekipteki kişiler adresle (posta ya da UPN): yönetici satırı onların bölmesine geçer.
   const teamKey = useMemo(() => {
     const map = new Map()
     for (const r of rows ?? [])

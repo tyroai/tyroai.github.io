@@ -4,13 +4,6 @@ import { errorCause } from "@/lib/errorCause"
 import { graphGet, STATUS } from "@/lib/graph"
 import { onSessionClear } from "@/lib/sessionCache"
 
-/**
- * Bul › Organizasyon — bir kişinin yönetici zinciri (en üstten kişiye) ve bağlıları. Zincir tek
- * istekte (`manager($levels=max)`, `useIsUnderManager`in sorgusu; `ConsistencyLevel` şart),
- * bağlılar `directReports`. İzin `User.Read.All` (sessiz, onaylı). Önbellek yalnız bellekte;
- * çıkışta `clearOrgChart` (`lib/sessionCache`). Kesin cevaplar önbelleğe girer, "soramadık"
- * girmez (izin verilince sonraki açılış çalışsın).
- */
 
 const SCOPES = ["User.Read.All"]
 const SELECT =
@@ -18,8 +11,8 @@ const SELECT =
 const MAX_LEVELS = 20
 const MAX_PAGES = 5
 
-const chains = new Map() // id → { status, person, chain }
-const reports = new Map() // id → { status, people }
+const chains = new Map()
+const reports = new Map()
 const inflight = new Map()
 let epoch = 0
 
@@ -31,7 +24,6 @@ export function clearOrgChart() {
 }
 onSessionClear(clearOrgChart)
 
-/** İç içe `manager` → en üstten doğrudan yöneticiye sıralı liste (döngüye karşı korumalı). */
 export function chainOf(user) {
   const out = []
   const seen = new Set([user?.id])
@@ -47,7 +39,6 @@ export function chainOf(user) {
 
 const byName = (a, b) => a.name.localeCompare(b.name, "tr")
 
-/** Aynı anahtarın yoldaki turu paylaşılır; `live()`: çıkıştan sonra dönen cevap önbelleğe yazılmaz. */
 function once(key, run) {
   if (inflight.has(key)) return inflight.get(key)
   const started = epoch
@@ -62,7 +53,6 @@ function once(key, run) {
   return promise
 }
 
-/** Kişi ve yönetici zinciri: `{ status, person, chain }`. */
 export function loadChain(instance, account, id) {
   if (chains.has(id)) return Promise.resolve(chains.get(id))
   return once(`c:${id}`, async (live) => {
@@ -81,7 +71,6 @@ export function loadChain(instance, account, id) {
   })
 }
 
-/** Kişinin doğrudan bağlıları (açık hesaplar, ada göre): `{ status, people }`. */
 export function loadReports(instance, account, id) {
   if (reports.has(id)) return Promise.resolve(reports.get(id))
   return once(`r:${id}`, async (live) => {

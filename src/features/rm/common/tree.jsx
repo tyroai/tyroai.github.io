@@ -4,12 +4,9 @@ import ArrowRight01Icon from "@hugeicons/core-free-icons/ArrowRight01Icon"
 import { TONES } from "@/features/selfservice/request/field/tones"
 import { cn } from "@/lib/utils"
 
-// Ekip tonları sırayla: aynı ekip her sayfada aynı renkte (sıra planın ekip sırası).
 const TONE_KEYS = ["brand", "sky", "violet", "teal", "blue", "pink", "fuchsia", "indigo", "slate"]
 
-/** Ekip işareti: adın baş harfleri, ekibin sırasına göre sabit ton. */
 export function TeamMark({ name, index = 0, className }) {
-  // Kısa ad (FI, AI, SCM) olduğu gibi; uzun adda kelimelerin baş harfleri ya da ilk iki harf.
   const words = String(name || "?")
     .split(/[\s/]+/)
     .filter(Boolean)
@@ -34,7 +31,6 @@ export function TeamMark({ name, index = 0, className }) {
   )
 }
 
-/** Grubu aç/kapa oku. */
 export function GroupToggle({ open, onClick, label, controls }) {
   return (
     <button
@@ -57,10 +53,6 @@ export function GroupToggle({ open, onClick, label, controls }) {
   )
 }
 
-/**
- * Üye satırının ağaç çizgisi: dikey hat ve kişiye uzanan kısa kol (son üyede hat kolda biter).
- * `at`: kolun yüksekliği (ör. "1.75rem"); çok satırlı blokta kol ilk satırın hizasında kalır.
- */
 export function TreeLine({ last, at }) {
   return (
     <span aria-hidden="true" className="relative w-4 shrink-0 self-stretch">
@@ -76,7 +68,6 @@ export function TreeLine({ last, at }) {
   )
 }
 
-/** Tablonun tek ipucu balonu (`useCellTip`). */
 export function CellTip({ tip }) {
   if (!tip) return null
   return createPortal(

@@ -1,31 +1,3 @@
-/**
- * ═══════════════════════════════════════════════════════════════════════
- *  HTML DOSYASININ ÖNİZLEMESİ — kilitli bir çerçevenin belgesi (2026-10-02)
- * ═══════════════════════════════════════════════════════════════════════
- *
- * Sahada: *"html önizleme açmıyor Dosyalarım'da"*. HTML "önizlemesi anlamsız
- * tür" listesindeydi (`EXTERNAL_EXTS`) ve satır yeni sekmede SharePoint'i
- * açıyordu — SharePoint de modern sitelerde çıplak HTML'i İNDİRME olarak
- * sunuyor (betik güvenliği). Office'in görüntüleyicisi (`/preview`) HTML'i
- * çizmiyor. Yani dosya hiçbir yerde GÖRÜNMÜYORDU.
- *
- * Çare: dosyanın kendisi Graph'ın kısa ömürlü indirme adresinden okunur
- * (`useDriveHtml`) ve `srcDoc` ile bir çerçeveye konur. İki kip:
- *
- * | kip | `sandbox` | betik | ağ |
- * |---|---|---|---|
- * | GÜVENLİ (varsayılan) | `allow-popups…` | YOK | yalnız görsel/stil/yazı tipi (https) |
- * | ETKİLEŞİMLİ (kullanıcı açar) | + `allow-scripts` | var | + betik ve `fetch` (https) |
- *
- * ⚠️ **İKİ KİPTE DE `allow-same-origin` YOK** ve bu pazarlık konusu değil:
- * çerçevenin kökeni OPAK, yani betik çalışsa bile uygulamanın çerezine,
- * `localStorage`ına (MSAL belirteçleri orada), DOM'una ulaşamaz. Bedeli:
- * `localStorage` kullanan bir sayfa etkileşimli kipte SecurityError alabilir.
- * Form gönderimi, üst pencereyi yönlendirme ve açılır uyarılar da kapalı.
- * ⚠️ Bağlantılar YENİ SEKMEDE (`<base target="_blank">` + `allow-popups`).
- * ⚠️ Göreli adresler (`./stil.css`, yanındaki görsel) ÇÖZÜLMEZ — dosyanın
- * klasörüne kimlikli erişim yok. Bilinen sınır.
- */
 
 const SAFE_CSP = [
   "default-src 'none'",
@@ -52,19 +24,8 @@ export const HTML_SANDBOX = {
 
 export const HTML_EXTS = new Set(["html", "htm", "xhtml"])
 
-/**
- * Bu oturumda "etkileşimli aç"ılan dosyalar (yalnız sürücü+öğe kimliği):
- * aynı dosyayı yeniden açan kişiye aynı soruyu tekrar sordurmayalım.
- * Bellekte; çıkışta düşer (`clearPreviewCache`).
- */
 export const liveHtmlItems = new Set()
 
-/**
- * Çerçevenin belgesi: dosyanın HTML'i + başına güvenlik politikası.
- * ⚠️ Politika `<head>`in İLK çocuğu olmak ZORUNDA — ondan önce gelen bir betik
- * ya da stil politikadan kaçardı. `<!doctype>`ın ÖNÜNE yazılmaz: belge tuhaf
- * kipe (quirks) düşer ve düzen bozulur.
- */
 export function htmlPreviewDoc(html, { scripts = false } = {}) {
   const src = String(html ?? "")
   const csp = scripts ? LIVE_CSP : SAFE_CSP
@@ -91,11 +52,6 @@ export function htmlPreviewDoc(html, { scripts = false } = {}) {
   return inject + src
 }
 
-/**
- * Güvenli kipte boş görünecek mi? Betiği olan ama betikler ve stiller
- * söküldüğünde neredeyse hiç metni kalmayan sayfa (React/Vue paketi, grafik
- * panosu) — çağıran bunu "etkileşimli aç" ipucuyla söyler, kendisi AÇMAZ.
- */
 export function needsScripts(html) {
   const src = String(html ?? "")
   if (!/<script[\s>]/i.test(src)) return false
@@ -109,11 +65,6 @@ export function needsScripts(html) {
   return text.length < 40
 }
 
-/**
- * Baytları metne çevirir. Sıra: BOM → yanıtın `charset`i → belgenin kendi
- * `<meta charset>`i → UTF-8. Eski Türkçe raporlar sıkça `windows-1254` ile
- * kaydedilmiş; sabit UTF-8 "Ş" yerine "�" basardı.
- */
 export function decodeHtml(buffer, contentType = "") {
   const bytes = new Uint8Array(buffer)
   if (bytes[0] === 0xef && bytes[1] === 0xbb && bytes[2] === 0xbf)
@@ -128,7 +79,6 @@ export function decodeHtml(buffer, contentType = "") {
     try {
       return new TextDecoder(label).decode(bytes)
     } catch {
-      // Tanınmayan etiket — sıradakine geç.
     }
   }
   return new TextDecoder("utf-8").decode(bytes)

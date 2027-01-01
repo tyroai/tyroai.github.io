@@ -1,10 +1,6 @@
 import { HugeiconsIcon } from "@hugeicons/react"
 import { ErrorCause } from "@/components/common/ErrorCause"
 
-/**
- * Akışın durum kartı (izin yok, hata, boş, arama sonucu yok): ikon · başlık · açıklama · eylem.
- * `cause`: okunamadıysa neden kodu (`ErrorCause` cümleyi ve kodu yazar).
- */
 export function FeedStateCard({ icon, title, body, cause, action, onAction }) {
   return (
     <div className="rounded-2xl border border-border bg-card px-6 py-10 text-center">

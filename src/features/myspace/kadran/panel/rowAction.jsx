@@ -3,11 +3,6 @@ import { DoneMark } from "./DoneMark"
 import { InviteAnswer } from "./InviteAnswer"
 import { SkipFocus } from "../SkipFocus"
 
-/**
- * Satırın tek eylemi: öneriyi ekle, görevi tamamla, daveti yanıtla, TYRO'ya sor; toplantıda evreye
- * göre (uygulamanın toplantı penceresi gibi) Hazırlan · Katıl · Özet. Geçmiş satırda yalnız bitmiş
- * toplantının Özet'i ve açık görevin Tamamla'sı.
- */
 export function rowAction(x, now, actions, t, past = false) {
   if (past && ("at" in x || x.prop)) return null
   if ("at" in x) {
@@ -27,7 +22,6 @@ export function rowAction(x, now, actions, t, past = false) {
       </>
     )
   }
-  // Odak önerisi: × (istemiyorum, önce sorar) · Ekle.
   if (x.prop)
     return (
       <>
@@ -37,7 +31,6 @@ export function rowAction(x, now, actions, t, past = false) {
         </button>
       </>
     )
-  // Tamamlanan görev: düğme yeşil "Tamamlandı" işaretine döner (geri bildirim; satır yerinde kalır).
   if (x.kind === "task" && x.done) return <DoneMark t={t} />
   if (x.kind === "task" && !x.done)
     return (
@@ -45,12 +38,10 @@ export function rowAction(x, now, actions, t, past = false) {
         {t("kadran.act.done")}
       </button>
     )
-  // Davet gerçek saate göre: başlamadan Yanıtla, başladıysa Katıl, bittiyse Özet ya da hiç.
   if (x.invite && itemAct(x, now) === "answer")
     return <InviteAnswer item={x} onAnswer={actions.answer} />
   if (x.kind !== "meet") return null
   const act = meetAction(x, now)
-  // Satırda Katıl da öteki eylemler gibi beyaz cam (ürün sahibi); siyah yalnız Sıradaki kapsülünde.
   if (act === "join")
     return (
       <button type="button" className="kd-soft kd-press" onClick={() => actions.join(x)}>

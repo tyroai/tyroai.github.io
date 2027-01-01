@@ -2,7 +2,6 @@ import { ERROR_KEYS, FLAG, type NameKey, type ReportDoc } from "./doc"
 import type { Range } from "./period"
 
 export type Column = NameKey | "topic"
-/** Listelenen ve sayılan boyutlar: sütunlar ve ERP hata türü (bit maskesi). */
 export type Dimension = Column | "error"
 export type Status = "open" | "closed"
 export type Mark = "old" | "slow" | "handed" | "reopened" | "repeat" | "unhappy"
@@ -20,21 +19,17 @@ export const DIMENSIONS: Dimension[] = [
   "agent",
   "error",
 ]
-/** Kapanma süresi dilimleri (saat, dahil): bir saat, bir gün, üç gün, bir hafta, daha uzun. */
 const SPEEDS = [1, 24, 72, 168, Infinity]
 export const SPEED_KEYS = ["hour", "day", "three", "week", "longer"] as const
 export type Bucket = "speed" | "weekday"
 export const BUCKETS: Bucket[] = ["speed", "weekday"]
-/** Satırın dilimi: kapanma süresi (açık talep -1) ve açıldığı gün (pazartesi 0). */
 export const bucketOf: Record<Bucket, (doc: ReportDoc, i: number) => number> = {
   speed: ({ cols }, i) =>
     cols.hours[i] < 0 ? -1 : SPEEDS.findIndex((max) => cols.hours[i] <= max),
   weekday: ({ base, cols }, i) =>
     (cols.day[i] + ((new Date(`${base}T00:00:00Z`).getUTCDay() + 6) % 7)) % 7,
 }
-/** Bir grubun içinde "ya da", gruplar arasında "ve". Boş grup süzmez. */
 export type Filters = Record<Dimension | Bucket, number[]> & {
-  /** BT'nin kendi kayıtları da sayılsın. */
   it: boolean
   status: Status[]
   mark: Mark[]
@@ -59,13 +54,11 @@ export const NO_FILTER: Filters = {
   weekday: [],
 }
 
-/** Uzun süren: üç günü aşan. Üç günü dolmamış açık talep henüz sayılmaz. */
 export const SLOW_HOURS = 72
 export const SLOW_DAYS = SLOW_HOURS / 24
 export const isSlow = ({ cols, today }: ReportDoc, i: number) =>
   cols.hours[i] < 0 ? today - cols.day[i] >= SLOW_DAYS : cols.hours[i] > SLOW_HOURS
 
-/** Bir aydan eski açık iş. */
 export const OLD_DAYS = 30
 const hasMark = (doc: ReportDoc, i: number, mark: Mark) => {
   if (mark === "slow") return isSlow(doc, i)
@@ -102,18 +95,14 @@ function testsOf(doc: ReportDoc, f: Filters): Test[] {
   return tests
 }
 
-/** Kişi adı taşıyan boyutlar: ekranda `data-private`, adreste yok. */
 export const isPerson = (key: string) => key === "person" || key === "agent"
 
-/** Koşul bir boyutsa kendisi; kapanma süresi ve gün boyut değil. */
 export const dimensionOf = (key: string) => DIMENSIONS.find((d) => d === key) ?? null
 
-/** Bir sayının arkasındaki koşullar; hepsi birden tutar, dizide "ya da". */
 export type Where = Partial<Record<Dimension | Bucket, number | readonly number[]>> & {
   mark?: Mark
   status?: Status
 }
-/** Koşulların filtre karşılığı (raporu aynı taleplere süzmek için). */
 export function patchOf(where: Where): Partial<Filters> {
   const out: Partial<Filters> = {}
   for (const key of [...DIMENSIONS, ...BUCKETS]) {
@@ -125,13 +114,11 @@ export function patchOf(where: Where): Partial<Filters> {
   return out
 }
 
-/** Koşullara uyan satır mı. */
 export function matching(doc: ReportDoc, where: Where): (i: number) => boolean {
   const tests = testsOf(doc, { ...NO_FILTER, it: true, ...patchOf(where) })
   return (i) => tests.every(([, pass]) => pass(i))
 }
 
-/** Süzgeçten (ve verilirse koşullardan) geçen satırların sırası. */
 export function rowsOf(
   doc: ReportDoc,
   range: Range | null,
@@ -156,7 +143,6 @@ export interface Facets {
   }
 }
 
-/** Panelin sayıları: her grupta, ÖTEKİ gruplara uyan talepler (kendi seçimi kendini eksiltmez). */
 export function facetsOf(doc: ReportDoc, range: Range, filters: Filters): Facets {
   const { cols } = doc
   const tests = testsOf(doc, filters)
@@ -180,7 +166,6 @@ export function facetsOf(doc: ReportDoc, range: Range, filters: Filters): Facets
   let total = 0
   for (let i = 0; i < cols.day.length; i++) {
     if (cols.day[i] < range.from || cols.day[i] > range.to) continue
-    // Tek grupta takılan satır yalnız o grubun sayısına girer; ikide takılan hiçbirine.
     let miss: Group | null = null
     let missed = 0
     for (const [group, pass] of tests) {
@@ -203,7 +188,6 @@ export function facetsOf(doc: ReportDoc, range: Range, filters: Filters): Facets
   return { total, counts }
 }
 
-/** Seçili değer sayısı (düğmedeki rozet). */
 export const activeCount = (f: Filters) =>
   (f.it ? 1 : 0) +
   f.status.length +

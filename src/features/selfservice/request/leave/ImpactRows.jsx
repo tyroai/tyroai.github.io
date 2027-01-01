@@ -8,17 +8,13 @@ import { ApproverRow } from "../ApproverRow"
 import { IconTile } from "../field/IconTile"
 import { clock, shortDay } from "./leaveText"
 
-// Açılan toplantı listesi en çok bu kadar satır; fazlası "+n".
 const MEETINGS_MAX = 5
-// Dokunmatikte vuruş alanı görünmez bir kenarla büyür (satırın hizası bozulmaz).
 const TOGGLE =
   "relative shrink-0 rounded text-[0.8125rem] font-semibold text-brand-ink transition hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 pointer-coarse:after:absolute pointer-coarse:after:-inset-x-2 pointer-coarse:after:-inset-y-3.5"
-// Açılan liste satırı: ad üstte tam genişlik, tarih altta (dar kartta ad kesilmesin).
 const ITEM = "min-w-0"
 const ITEM_MAIN = "truncate text-foreground/85"
 const ITEM_SUB = "text-[0.75rem] tabular-nums text-muted-foreground"
 
-/** Bir bilgi satırı: ikon kutusu · metin (+ ⓘ not, altında açılan liste) · sağda düğme. */
 function Row({ icon, children, note, toggle, open, onToggle, list }) {
   return (
     <div className="flex items-start gap-3 py-2">
@@ -39,10 +35,6 @@ function Row({ icon, children, note, toggle, open, onToggle, list }) {
   )
 }
 
-/**
- * Etki kartının alt satırları: ekipten aynı günlerde izinli olanlar (yalnız Ekibim'i görebilene,
- * türsüz), aralıktaki toplantıların, yöneticin ve "Ne olacak?". Veri yoksa satır hiç çizilmez.
- */
 export function ImpactRows({ impact }) {
   const { t, locale } = useLocale()
   const [team, setTeam] = useState(false)
@@ -50,7 +42,6 @@ export function ImpactRows({ impact }) {
   const { meetings, manager } = impact
   const people = impact.team
   const extra = meetings.length - MEETINGS_MAX
-  // Gösterilecek satır yoksa bölüm hiç çizilmez ("Ne olacak?" artık alt şeridin "i"sinde).
   if (!(people.length > 0 || meetings.length > 0 || manager)) return null
   return (
     <div className="border-t border-black/[0.06] px-5 pb-2 pt-1.5 dark:border-white/[0.08]">
@@ -104,7 +95,7 @@ export function ImpactRows({ impact }) {
             {countText(t, locale, "selfService.leave.meetings", meetings.length)}
           </Row>
         )}
-        {/* Yönetici: kişi düğmesi (foto · ad · unvan; basınca kişi kartı), diğer formlarla aynı. */}
+        { }
         <ApproverRow manager={manager} className="py-3" />
       </div>
     </div>

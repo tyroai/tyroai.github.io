@@ -4,7 +4,6 @@ import { TABS } from "./kinds"
 import { useRequestOpener } from "./useRequestOpener"
 import { takeNarrated } from "@/lib/narrateHandoff"
 
-/** "YYYY-AA-GG" → yerel gün; bozuksa null. */
 function dayOf(value) {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value ?? "")
   if (!m) return null
@@ -12,14 +11,6 @@ function dayOf(value) {
   return d.getMonth() === +m[2] - 1 ? d : null
 }
 
-/**
- * Self Servis'in talep penceresi ve Temsilci ata penceresi: açış `useRequestOpener`da (`onNew`);
- * burada yalnız bu sayfaya özgü iki kapı:
- * - Sohbetteki talep kartının "Formda düzenle"si: gönderilen form dolu açılır.
- * - Adresteki `?new=leave|expense|advance` (karşılama çekmecesi, İzin bakiyem kartı): form hemen,
- *   bir kez açılır; izinde `&day=YYYY-AA-GG` o günle dolu (kartın köprü önerisi).
- *   Parametreler silinir — yenileyince yeniden açılmaz.
- */
 export function useRequestDialogs({ params, setParams }) {
   const { form, setForm, delegate, setDelegate, onNew, seqRef } = useRequestOpener()
 
@@ -44,16 +35,12 @@ export function useRequestDialogs({ params, setParams }) {
     return onEdit(openEdit)
   }, [setForm, seqRef])
 
-  // Form kayıtları BEKLEMEZ: karşılama çekmecesinden ya da İzin bakiyem kartından gelince hemen
-  // açılır, ERP verisi (bakiye, eski izinler, önceki avanslar) geldikçe yerine oturur; gönder
-  // düğmesi veri gelene dek hazırlanıyor (`useErpDirect` › `pending`).
   const wanted = params.get("new")
   const day = params.get("day")
   useEffect(() => {
     if (!wanted) return
     if (TABS.some((x) => x.id === wanted)) {
       const on = wanted === "leave" ? dayOf(day) : null
-      // Kadran'ın "TYRO'ya anlat"ı: anlaşılan değerler bellekte bekler (adreste değil).
       const told = takeNarrated(wanted)
       onNew(wanted, null, told ?? (on ? { values: { start: on, end: on } } : null))
     }

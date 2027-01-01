@@ -1,8 +1,3 @@
-/* Görünümün tonu (Düzenle › Görünüm; `lookProps.js`): kartın içi hangi temanın token'larıyla
-   çizilir. Kart kabuğu ada olur — "Koyu" açık temada da `.dark` (+ `data-palette`: paletin koyu
-   mürekkebi), "Açık" koyu temada da `.look-light`. Tema varyantı (`theme.css`) açık adanın
-   içinde `dark:` sınıflarını işletmez. Ada yazı rengini kendisi verir: sayfanın rengi miras
-   kalsaydı koyu adada yazı koyu kalırdı. */
 [data-widget-look].dark,
 .look-light {
   color: var(--foreground);
@@ -11,7 +6,6 @@
   color-scheme: dark;
 }
 
-/* AÇIK ADA — temanın açık token'ları (`base.css` › `:root`); marka mürekkebi paletin koyu ucu. */
 .look-light {
   color-scheme: light;
   --background: oklch(1 0 0);
@@ -44,7 +38,6 @@
   --series-4: color-mix(in oklab, var(--chart-2) 55%, var(--background));
   --series-5: color-mix(in oklab, var(--chart-1) 50%, var(--foreground));
 }
-/* Sayfanın koyu temasından kalan koyu kart kuralları adada açık hâline döner. */
 .dark .look-light .ms-surface {
   border-color: color-mix(in oklch, var(--foreground) 8%, transparent);
   box-shadow:
@@ -63,13 +56,6 @@
   --hp-shine: rgb(255 255 255 / 0.42);
 }
 
-/* RENKLİ — paletin kendi degradesi, beyaz yazıya uydurulmuş (`lib/renkliGradient` › `renkliStops`:
-   üç renk tonunu korur, her biri beyaz yazının ≥ 5,4:1 okunduğu koyuluğa iner; sıcaklar kırmızıya
-   kayar, pasteller doygunlaşır). Sol üstte koyu, sağ altta açık; beş durak (renkler ve aralarındaki
-   OKLab ara tonları) — skala gibi, iki renk arasında sıçrama yok. Işık katmanı bilerek yok: %88'lik ikincil
-   yazının payı ~0,005 (her durakta ≥ 4,5:1, testli); degradenin ara tonu duraklardan açık olamaz.
-   Değişkenler yoksa düz dolgu. Düz renk paletleri (Black, Periwinkle) kendi koyu
-   dolgusunda (`ownLook.css`). */
 [data-widget-look="palette"] .ms-surface {
   border-color: rgb(255 255 255 / 0.14);
   background-color: var(--renkli-2, color-mix(in oklab, var(--brand-solid), black 12%));
@@ -91,7 +77,6 @@
   --muted-foreground: rgb(255 255 255 / 0.88);
   --accent: rgb(255 255 255 / 0.16);
   --accent-foreground: #fff;
-  /* İç kutular Apple'ın titreşimli malzemesi gibi zemini hafif koyulaştırır (yazı kontrastı artar). */
   --muted: rgb(0 0 0 / 0.18);
   --secondary: rgb(0 0 0 / 0.18);
   --secondary-foreground: #fff;
@@ -102,13 +87,10 @@
   --background: color-mix(in oklab, var(--brand-via), black 45%);
   --brand-text: #fff;
   --brand-ink: #fff;
-  /* Durum yazısı renkli zeminde beyaza yakın: anlamı ikonu taşır, okunurluk korunur. */
   --success-ink: oklch(0.93 0.08 163);
   --warning-ink: oklch(0.94 0.1 91);
   --danger-ink: oklch(0.93 0.06 20);
 }
-/* Renkli kartta durum hapları beyaz zeminde (borsa uygulamaları gibi): yeşil/kırmızı okunur;
-   tatil ipucu ve brifingin "her şey yolunda" kutusu kartın mürekkebiyle, hafif bir katmanda. */
 [data-widget-look="palette"] .market-chg {
   background-color: rgb(255 255 255 / 0.92);
 }

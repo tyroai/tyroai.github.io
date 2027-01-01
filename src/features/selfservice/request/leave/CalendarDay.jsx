@@ -1,7 +1,5 @@
 import { cn } from "@/lib/utils"
 
-// Ekip işareti: köşede küçük sayı rozeti — alttaki tatil noktası ve izin çizgileriyle karışmaz,
-// seçili (dolu) günün üstünde de okunur (kendi zemini var). Rakamı gün rakamlarıyla aynı yazı.
 const BADGE =
   "pointer-events-none grid h-3.5 min-w-3.5 place-items-center rounded-full bg-background px-[3px] text-[0.5625rem] font-semibold leading-none tabular-nums text-foreground/75 ring-1 ring-foreground/20"
 
@@ -13,11 +11,6 @@ export function TeamBadge({ className, children }) {
   )
 }
 
-/**
- * Takvimin bir günü (ızgara hücresi + düğme). Katmanlar: hafta sonu soluk, resmî tatil noktası,
- * arife yarım daire, iznin düz, bekleyen talebin kesikli çizgi, bugün halka, köşede ekipten
- * izinli kişi sayısı. `layer`: "mine" · "pending" · null; `people`: o gün izinli ekip.
- */
 export function CalendarDay({
   day,
   info,
@@ -60,10 +53,8 @@ export function CalendarDay({
         onBlur={onBlur}
         className={cn(
           "relative grid size-9 place-items-center rounded-full text-[0.875rem] tabular-nums transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/50 pointer-coarse:size-11",
-          // Aralığın içindeki tatil günü bandın renginde de okunur kalsın.
           off ? (inBand ? "text-foreground/80" : "text-muted-foreground") : "text-foreground",
           !isStart && !isEnd && "hover:bg-foreground/[0.06]",
-          // Uçlar paletin dolgusunda: seçim markanın rengi, durum renkleri değil.
           (isStart || isEnd) &&
             "bg-brand-fill-deep font-semibold text-brand-on-brand shadow-[0_4px_10px_-4px_rgb(0_0_0/0.35)]",
           isToday && !isStart && !isEnd && "font-semibold ring-[1.5px] ring-inset ring-brand-ink",

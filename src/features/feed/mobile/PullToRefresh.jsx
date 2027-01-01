@@ -4,15 +4,8 @@ import { cn } from "@/lib/utils"
 
 const THRESHOLD = 64
 const MAX = 96
-// Yenilenirken çark çentiğin (22 px) altında durur.
 const REST = 74
 
-/**
- * Aşağı çekip yenile (dokunmatik): sayfanın en üstünde parmak aşağı çekilince çark iner,
- * eşiği geçip bırakınca `onRefresh` (Yenile düğmesinin işi; sonucu bildirim söyler). İş sürerken
- * (`busy`, menüden de başlasa) çark döner. Yatay kaydırma (çipler, hikâyeler) çekme sayılmaz.
- * Durum bu bileşende: parmak hareketi sayfayı yeniden çizmez. Çark süs: `aria-hidden`.
- */
 export function PullToRefresh({ scrollerRef, onRefresh, busy }) {
   const coarse = useMediaQuery("(pointer: coarse)")
   const [pull, setPull] = useState(0)
@@ -44,7 +37,6 @@ export function PullToRefresh({ scrollerRef, onRefresh, busy }) {
         dir = dy > 0 && Math.abs(dy) > Math.abs(dx) ? "pull" : "other"
       }
       if (dir !== "pull" || el.scrollTop > 0) return
-      // Tarayıcının kendi esneme/yenileme hareketi değil, bizimki.
       if (e.cancelable) e.preventDefault()
       dist = Math.min(MAX, dy * 0.5)
       setPull(dist)

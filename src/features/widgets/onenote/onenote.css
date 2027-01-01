@@ -1,8 +1,3 @@
-/* OneNote kartı ve okuyucusu (tembel parçayla iner; ilk CSS'e girmez).
-   Ölçü bütçesi: pano satırı 15rem (Anasayfa'nın ilk satırı 14.5rem) − kart iç payı 2×1.25rem −
-   başlık 1.75rem ≈ 10.25rem gövde. Üç satır × 3.125rem + 0.5rem üst pay = 9.875rem: her satırda sığar.
-   Motif: defter sırtı — minyatürün solunda marka renginde ince şerit (kâğıtta nokta). Renkli
-   görünümde (paletin degradesi) marka rengi zeminde kaybolur: sırt mürekkebin tonunda. */
 
 .on-body {
   display: flex;
@@ -25,7 +20,6 @@
   --on-paper: color-mix(in oklab, var(--card) 45%, transparent);
 }
 
-/* Başlık = defter seçici. Görünüşte başlık; dokunmatikte basılan alan 44px. */
 .on-heading {
   position: relative;
   display: inline-flex;
@@ -66,7 +60,6 @@
   }
 }
 
-/* ── Liste ─────────────────────────────────────────────────────────── */
 .on-layout {
   display: flex;
   min-height: 0;
@@ -83,7 +76,6 @@
 .on-list > li {
   position: relative;
 }
-/* İnce ayraç yazının hizasından başlar (Notlar'ın listesi gibi). */
 .on-list > li + li::before {
   content: "";
   position: absolute;
@@ -157,7 +149,6 @@
   content: "·";
   margin-inline: 0.3em;
 }
-/* Mini kartta bölüm adı düşer, defter kalır (zaman hiç kesilmez). */
 @container widget (max-width: 16rem) {
   .on-row {
     gap: 0.625rem;
@@ -170,7 +161,6 @@
   }
 }
 
-/* Sayfa minyatürü: kâğıt, solda sırt, üç çizgi. */
 .on-thumb {
   position: relative;
   display: flex;
@@ -207,7 +197,6 @@
   width: 55%;
 }
 
-/* ── Geniş kartın kâğıdı ─────────────────────────────────────────────── */
 .on-hero {
   position: relative;
   display: flex;
@@ -225,7 +214,6 @@
     background-color 0.15s,
     transform 0.2s cubic-bezier(0.2, 0, 0, 1);
 }
-/* Kâğıdın üst kenarında ince ışık: kart üstünde hafifçe kalkık durur (gölge yok). */
 .on-hero::before {
   content: "";
   position: absolute;
@@ -319,7 +307,6 @@
   line-height: var(--text-eyebrow--line-height);
 }
 
-/* ── Bekleme iskeleti (satırlarla aynı boy: içerik gelince düzen oynamaz) ─ */
 .on-skeleton {
   margin-top: 0.5rem;
 }
@@ -357,7 +344,6 @@
   }
 }
 
-/* ── Defter filtresi ───────────────────────────────────────────────── */
 .on-menu {
   padding: 0.375rem;
 }

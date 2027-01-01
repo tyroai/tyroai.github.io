@@ -13,7 +13,6 @@ import { StatusPill } from "../StatusPill"
 const BACK = { weekday: "long", day: "numeric", month: "short" }
 const MAX_FACTS = 5
 
-/** Panelin bilgileri: kayıtta BULUNAN alanlar (uydurma yok), en çok beş satır. */
 function factsOf(record, t, locale) {
   const facts = []
   if (record.kind === "leave") {
@@ -38,17 +37,10 @@ function factsOf(record, t, locale) {
   return facts
 }
 
-/**
- * SEÇİLİ KAYIT — listenin yanındaki panel (Kartlar düzeni, geniş kap): satıra basınca kaydın özeti
- * burada görünür; tam ayrıntı ve form var olan kayıt penceresinde ("Formu aç"). Eylemler gerçek
- * olanlar: Formu aç (kayıt penceresi), Yazdır (formu olan kayıtta, `useRecordForm`), TYRO'ya sor.
- * İçerik kayıt değişince yumuşakça yenilenir (`key`).
- */
 export function RecordAside({ ref, record, person, onOpen, onAsk }) {
   const { t, locale } = useLocale()
   const form = useRecordForm(record, person)
   const { title, value, amounts } = describe(record, t, locale)
-  // Çok para birimli masrafta başlıkta ilk tutar; gerisi altında küçük satır.
   const lead = amounts?.length ? amounts[0] : value
   const rest = amounts?.slice(1) ?? []
   const facts = factsOf(record, t, locale)

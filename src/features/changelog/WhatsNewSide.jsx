@@ -6,11 +6,6 @@ import { SearchField } from "./WhatsNewToolbar"
 
 const KINDS = ["all", "feature", "improvement", "fix"]
 
-/**
- * Masaüstü sol paneli (iki bölmeli düzen): arama, tür süzgeci (sayılı dikey liste) ve ay dizini
- * (zaman çizgisinde o aya iner, kaydırmayı izler). Telefondaki yapışkan araç çubuğunun yerini
- * alır; durum `useChangelogView`ten gelir, davranış aynı. "Düzeltme" yalnız yöneticide.
- */
 export function WhatsNewSide({
   kind,
   onKind,

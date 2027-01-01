@@ -39,12 +39,6 @@ function pressedOf(key, s) {
   return Boolean(s[key])
 }
 
-/**
- * Biçim çubuğu (Apple Notlar / Outlook kalıbı): başlık · satır içi biçim · liste ve yapılacak.
- * Düğmeler odağı yazıdan almaz (fare ile basınca imleç yerinde kalır); klavyede tek sekme durağı,
- * oklarla gezilir (`role="toolbar"`). Var olan maddede başlık ve liste düğmeleri kapalı. Resim
- * düğmesi `onRun("image")` ile dosya seçiciyi açar (düzenleyicide).
- */
 export function EditorToolbar({ ref, state, onRun }) {
   const { t } = useLocale()
   const [focusKey, setFocusKey] = useState(KEYS[0])
@@ -83,14 +77,12 @@ export function EditorToolbar({ ref, state, onRun }) {
                 type="button"
                 className="on-ed-btn"
                 tabIndex={key === focusKey ? 0 : -1}
-                // Resim hedefsiz de eklenir ("Not ekle"nin sonuna).
                 disabled={(!state.where && key !== "image") || locked}
                 aria-pressed={pressedOf(key, state)}
                 aria-label={label}
                 title={
                   locked ? t("onenote.edit.fmt.locked") : kbd ? `${label} (${mod}${kbd})` : label
                 }
-                // Fareyle basınca odak yazıda kalsın (seçim kaybolmasın).
                 onMouseDown={(e) => e.preventDefault()}
                 onFocus={() => setFocusKey(key)}
                 onClick={() => onRun(key)}

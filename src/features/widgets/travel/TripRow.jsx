@@ -13,11 +13,6 @@ const TripDetail = lazy(() => import("./TripDetail"))
 
 const BOX = "block w-full rounded-2xl bg-muted/40 px-3 py-2 text-start"
 
-/**
- * Yolculuk satırı: ad, tarih · yer; varış şehri tanındıysa altında oranın saati (fark varsa) ve
- * ilk günün havası, basınca ayrıntı (`TripDetail`: günlük tahmin, TYRO ofisi, dünya saatine
- * iğnele). Şehir tanınmadıysa satır düz kalır.
- */
 export function TripRow({ trip, now }) {
   const { t, locale } = useLocale()
   const [open, setOpen] = useState(false)
@@ -40,7 +35,6 @@ export function TripRow({ trip, now }) {
       {(time || first) && (
         <span className="mt-0.5 flex min-w-0 items-center gap-1.5 text-[0.6875rem] text-sky-700 dark:text-sky-400">
           {time && (
-            // Dar kartta (içerik < 16rem) şehir adı sığmıyor: saat simgesiyle kısa; şehir üst satırda.
             <>
               <HugeiconsIcon
                 icon={Clock01Icon}

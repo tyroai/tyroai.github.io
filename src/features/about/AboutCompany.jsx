@@ -6,11 +6,6 @@ import { useLocale } from "@/hooks/useLocale"
 import { cn } from "@/lib/utils"
 import { COMPANY_ICONS } from "./companyIcons"
 
-/**
- * Şirket bölümü. Solda KİM: rol, ad, tanıtım, resmî sayfa. Sağda KANIT: rakamlar
- * (ana şirket) ya da odak alanları (iştirak) ve şirketin KENDİ cümlesi (vizyon ·
- * yaklaşım, resmî sitedeki hâliyle). Telefonda alt alta.
- */
 export function AboutCompany({ company, isDark, textDir }) {
   const { t } = useLocale()
   const reduce = useReducedMotion()

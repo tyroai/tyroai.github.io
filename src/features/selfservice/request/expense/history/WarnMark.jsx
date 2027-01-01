@@ -1,10 +1,5 @@
 import { cn } from "@/lib/utils"
 
-/**
- * Kalem numarasının köşesindeki sarı nokta (uyarı tonu): kalemde uyarı var (ERP'de eşi olabilir ya da
- * formda aynısı var). Yalnız görsel; metni numaranın görünmez durum yazısında. Numara rozeti
- * `relative` olmalı.
- */
 export function WarnMark({ className }) {
   return (
     <span

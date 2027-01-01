@@ -3,7 +3,6 @@ import { useLocale } from "@/hooks/useLocale"
 import { cn } from "@/lib/utils"
 import { FORECAST_ICON } from "./forecastIcons"
 
-/** Günün simgesi ve en yüksek/en düşük ("18° / 11°"; dar kartta "18°"); ekran okuyucuya cümle olarak. */
 export function TripTemp({ day, className }) {
   const { t } = useLocale()
   return (
@@ -15,7 +14,7 @@ export function TripTemp({ day, className }) {
         strokeWidth={1.9}
       />
       <span aria-hidden="true">
-        {day.max}°{/* Dar kartta yalnız en yüksek; ikisi de cümlede (ekran okuyucu). */}
+        {day.max}°{ }
         <span className="@max-[16rem]/widget:hidden"> / {day.min}°</span>
       </span>
       <span className="sr-only">

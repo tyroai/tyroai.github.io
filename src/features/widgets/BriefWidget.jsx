@@ -12,21 +12,10 @@ import { useBriefTips } from "./useBriefTips"
 import { WidgetFrame } from "./WidgetFrame"
 import "@/features/myspace/daySummary.css"
 
-// En çok üç satır (otomatik yanıt satırı dahil): kart karşılamanın boyunda kalsın; gerisi tek
-// satırlık "Ayrıca".
 const MAX_ROWS = 3
 const OPTS_DATE = { weekday: "long", day: "numeric", month: "long" }
-// Dar kartta (içerik < 16rem) kısa tarih: uzun ad başlığı ve tarihi taşırıyordu (RU, EN).
 const OPTS_DATE_SHORT = { weekday: "short", day: "numeric", month: "short" }
 
-/**
- * TYRO brifingi — eylem paneli: öncelik sırasıyla maddeler (yanıt bekleyen
- * insanlar önce), her birinde sayı ve TEK eylem; davetler kartta yanıtlanır.
- * Başlık günün bölümüne göre (sabah · öğleden sonra · akşam kapanış), hafta
- * sonunda bir sonraki iş gününe hazırlık. Cümlelerdeki toplantı ifadeleri vurgulu
- * (`useBriefLines`; tonlar Anasayfa özetinin ölçülmüş `--ds-*`ları, `ds-tones`).
- * Saf hesap `lib/brief.js`te.
- */
 export function BriefWidget({ ctx, className }) {
   const { t, locale } = useLocale()
   const reduce = useReducedMotion()
@@ -113,7 +102,7 @@ export function BriefWidget({ ctx, className }) {
           ) : null}
           {!items.length && (
             <div className="brief-clear mt-3 flex flex-1 items-center gap-3 rounded-2xl bg-emerald-500/[0.07] px-3 py-3">
-              {/* Her şey tamamlanınca rozet bir kez yaylanarak gelir (iOS'un "tamam" işareti gibi). */}
+              { }
               <motion.span
                 initial={reduce ? false : { scale: 0.4, rotate: -25, opacity: 0 }}
                 animate={{ scale: 1, rotate: 0, opacity: 1 }}

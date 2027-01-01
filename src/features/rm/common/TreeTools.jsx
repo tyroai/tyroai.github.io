@@ -6,11 +6,9 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 import { cn } from "@/lib/utils"
 import { useRmText } from "../data/useRmText"
 
-// Araç çubuğu hapı (`docs/design-system.md` › Araç çubuğu standardı): `control` boyu, çerçevesiz gri kapsül.
 const PILL =
   "inline-flex h-control shrink-0 items-center gap-1.5 rounded-full px-3 text-callout transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
 
-/** Arama kutusu (araç satırı) = ortak `SearchField`. */
 export function SearchField({ value, onChange, label, className }) {
   return (
     <ToolbarSearch
@@ -22,7 +20,6 @@ export function SearchField({ value, onChange, label, className }) {
   )
 }
 
-/** Aç/kapa filtre hapı (ör. "Yalnız aşımdakiler"): seçilince marka tonunda. `tip`: neyi filtrelediği. */
 export function TogglePill({ on, onClick, icon, label, tip }) {
   const pill = (
     <button
@@ -53,7 +50,6 @@ export function TogglePill({ on, onClick, icon, label, tip }) {
   )
 }
 
-/** İpucu balonu: kalın başlık ve bir iki cümle (KPI şeridiyle aynı dil). */
 export function TipBody({ title, body }) {
   return (
     <TooltipContent
@@ -67,7 +63,6 @@ export function TipBody({ title, body }) {
   )
 }
 
-/** Tüm grupları aç ya da daralt. */
 export function ExpandAll({ allClosed, onClick }) {
   const { rt } = useRmText()
   return (

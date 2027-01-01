@@ -20,11 +20,6 @@ const PHRASE = {
   base: "text-muted-foreground",
 }
 
-/**
- * Hedefin ayrıntısı: büyük tarih karosu, kalan süre, tempo ("Yolunda" · "Riskte", nedeniyle — `paceOf`)
- * ve tam tarih, not, adımlar (işaretlenir, yenisi eklenir — `StepAdd`), "Tamamlandı" ve "To Do'da
- * aç". Değişiklik hemen kartta görünür, To Do'ya yazılır.
- */
 export default function HorizonDetail({ item, today, tone, horizon, canOpenTodo, onClose }) {
   const { t, locale } = useLocale()
   const mobile = useIsMobile()
@@ -32,7 +27,6 @@ export default function HorizonDetail({ item, today, tone, horizon, canOpenTodo,
   const progress = stepsProgress(item.steps)
   const pace = paceOf(item, today)
   const share = progress ? Math.round((progress.done / progress.total) * 100) : 0
-  // Yeni adım eklenince liste sona kayar (açılışta değil): eklenen görünsün.
   const list = useRef(null)
   const count = useRef(item.steps?.length ?? 0)
   useEffect(() => {

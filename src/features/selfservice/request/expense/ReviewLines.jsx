@@ -6,16 +6,9 @@ import { categoryIcon } from "../../detail/icons"
 import { warningTexts } from "./history/warningText"
 import { WarnNote } from "./history/WarnNote"
 
-// Apple'ın gruplu listesi: sakin gri zemin, satırlar arasında simgenin hizasından başlayan ince çizgi.
 const GROUP = "overflow-hidden rounded-2xl bg-muted/45"
 const RULE = "absolute end-0 top-0 h-px bg-black/[0.06] dark:bg-white/[0.08]"
 
-/**
- * Gözden geçirmenin kalemleri — gruplu liste: her kalem bir satır; solda kategorinin simgesi
- * (marka tonunda kutu — göz kalemleri buradan seçer), kategori, altında tarih · açıklama · fiş
- * no · firma; sağda tutar ve "Değiştir" (o kalemi açar). Olası mükerrer kalemin altında sarı
- * uyarı. `warnings`: kalem kimliği → uyarılar (`lineWarnings`). `edit`: Değiştir düğmesinin biçimi.
- */
 export function ReviewLines({ rows, warnings, onEdit, edit }) {
   const { t, locale } = useLocale()
   return (
@@ -76,12 +69,10 @@ export function ReviewLines({ rows, warnings, onEdit, edit }) {
   )
 }
 
-/** Gruplu listenin kutusu (masraf bilgileri). */
 export function InfoGroup({ children }) {
   return <div className={GROUP}>{children}</div>
 }
 
-/** Gruplu listenin etiket · değer satırı (masraf bilgileri); ilk satırda çizgi yok. */
 export function InfoRow({ label, first = false, children }) {
   return (
     <div className="relative flex min-h-11 items-center gap-4 px-4 py-2.5">

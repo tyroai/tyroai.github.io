@@ -22,7 +22,6 @@ import "../dialogBase.css"
 import "./calendarMeeting.css"
 import "./calendarWho.css"
 
-// Odak kapanınca Yeni düğmesine döner (boş saate basış için sanal nokta açan öğe yok).
 const focusNew = () =>
   requestAnimationFrame(() =>
     document.querySelector('[data-tour="cal-new"]')?.focus({ preventScroll: true }),
@@ -32,7 +31,6 @@ const keepFocus = (e) => {
   focusNew()
 }
 
-/** Alt şerit: hata (varsa) ve düğmeler. Birincil düğme formu dışarıdan gönderir (`form=`). */
 function MeetingFoot({ form, formId, onCancel }) {
   const { t } = useLocale()
   const { failure } = form
@@ -66,12 +64,10 @@ function MeetingFoot({ form, formId, onCancel }) {
 function MeetingPanel({ target, open, onClose, mobile }) {
   const { t, locale } = useLocale()
   const form = useMeetingForm({ target, onDone: onClose })
-  // Müsaitlik pencerede bir kez: alanlar (tek satırlık durum) ve yan çizelge aynı sonucu okur.
   const avail = useAvailability(form.v, form.me)
   const formId = `${form.idBase}-form`
   const title = t("calendar.meet.title")
   const when = dayFull(keyToDay(form.v.date), locale)
-  // Enter formu göndermez (davet geri alınamaz); Ctrl/⌘+Enter gönderir.
   const onKeyDown = (e) => {
     if (e.key !== "Enter") return
     if (e.metaKey || e.ctrlKey) {
@@ -92,7 +88,6 @@ function MeetingPanel({ target, open, onClose, mobile }) {
         onOpenChange={(o) => !o && onClose()}
         title={title}
         description={when}
-        // Alt şerit de çekmece gövdesinin renk ve çizgi değişkenlerini ister (`.cal-sheet-body`).
         footer={<div className="cal-sheet-body">{foot}</div>}
         onCloseAutoFocus={keepFocus}
         onPointerDownOutside={(e) => form.dirty && e.preventDefault()}
@@ -111,7 +106,6 @@ function MeetingPanel({ target, open, onClose, mobile }) {
           document.getElementById(`${form.idBase}-title`)?.focus()
         }}
         onCloseAutoFocus={keepFocus}
-        // Açık katılımcı listesi varsa Esc yalnız onu kapatır; sohbet rıhtımı Esc'i pencerede dinliyor.
         onEscapeKeyDown={(e) =>
           e.target?.getAttribute?.("aria-expanded") === "true"
             ? e.preventDefault()
@@ -151,12 +145,6 @@ function MeetingPanel({ target, open, onClose, mobile }) {
   )
 }
 
-/**
- * Yeni toplantı penceresi (takvimde, Outlook'a gitmeden): masaüstünde ortada pencere, telefonda
- * alttan çekmece. `target`: `{ day, minute, seq, initial? }` ya da null (`initial`: Anlat'ın doldurduğu
- * alanlar, `useMeetingForm`); her açılış taze bir formla başlar (`seq`), kapanış animasyonu süresince
- * son form çizilir.
- */
 export function MeetingDialog({ target, onClose }) {
   const mobile = useIsMobile()
   const [last, setLast] = useState(target)

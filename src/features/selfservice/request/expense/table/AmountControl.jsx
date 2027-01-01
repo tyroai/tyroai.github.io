@@ -8,18 +8,9 @@ import { SlotSelect } from "../../SlotSelect"
 import { AMOUNT_HIDE, AmountShown } from "../AmountShown"
 
 const CURRENCY = PROMPT_TEMPLATES.expense.slots.currency
-// Kalemin büyük sayısı: alan ve dinlenirken görünüşü aynı yazıyla.
 const FIGURE = "text-[0.9375rem] font-semibold tabular-nums tracking-[-0.01em]"
-// Dokunmatikte yazı 16 px (`no-ios-zoom`): iç boşluk daralır, sekiz haneli tutar sütuna sığar
-// (para birimi kutusu daralmaz: "TRY" kesilirdi).
 const PAD = "px-3 pointer-coarse:px-2"
 
-/**
- * Izgaranın tutar hücresi: kalemin büyük sayısı sağa yaslı, para birimi yanında sessiz ek.
- * Dinlenirken tutar yerel biçimde ("1.234.567,89", `AmountShown`; değer yazıldığı gibi kalır).
- * Boşken yer tutucu ("0,00") ve hücrenin hafif kırmızı çerçevesi (`ExpenseCell`, `grid.css`).
- * Alanın kimliği `${base}-amount`, para biriminin `${base}-currency`.
- */
 export function AmountControl({ base, values, rowName, err, errors, onSet }) {
   const { t, locale } = useLocale()
   const cellId = `${base}-amount`

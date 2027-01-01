@@ -1,6 +1,3 @@
-/* Çanın bekleyen sorusu (`BellOof`): listenin başında. Denetim Merkezi'nin şeridiyle aynı dil
-   (`.cc-join`): palete hafif boyalı zemin, marka rampalı yuvarlak simge. Dar panelde düğmeler
-   metnin altına iner (metin 10rem'den daralmaz), sona yaslı. */
 .bell-oof-slot {
   flex: none;
 }
@@ -54,7 +51,6 @@
   gap: 0.25rem;
   margin-inline-start: auto;
 }
-/* Şeridin hapları (`.cc-pill[data-tone="prominent"]`, `.cc-icon-btn`): aynı soru, aynı düğme. */
 .bell-oof-pill {
   display: inline-flex;
   align-items: center;
@@ -105,7 +101,6 @@
 .bell-oof-x:disabled {
   opacity: 0.6;
 }
-/* Dokunmatikte 44 px: hap büyür, çarpının görünmez payı var. */
 @media (pointer: coarse) {
   .bell-oof-pill {
     height: 2.75rem;
@@ -124,7 +119,6 @@
     transform: none;
   }
 }
-/* Yüklenirken aynı boyda iki çubuk (ışık Anasayfa iskeletinden: `.ms-skeleton`). */
 .bell-oof-bar {
   display: block;
   height: 0.625rem;

@@ -14,16 +14,10 @@ import { useRegionWeather } from "./useRegionWeather"
 import { useCardRefresh } from "@/components/common/cardRefresh/cardRefresh"
 import { forgetRegionForecasts } from "../lib/regionWeather"
 
-/**
- * Bölge havası — seçilen üretim bölgelerinde (en çok üç) son 30 günün yağışı normale göre,
- * önümüzdeki yedi günün yağışı; ayrıntıda günlük yağış, kök bölgesi toprak nemi ve tahmin.
- * Kaynak NASA POWER (günde bir) ve MET Norway (saatte bir); normaller pakette.
- */
 export default function RegionWeatherWidget({ className }) {
   const { t } = useLocale()
   const now = useMinuteNow()
   const { ids, toggle } = useRegions()
-  // ••• › Yenile: tahminler (MET) bellek atlanarak; yağış geçmişi günde bir okunur.
   const [nonce, setNonce] = useState(0)
   useCardRefresh(() => {
     forgetRegionForecasts(ids)
@@ -32,7 +26,6 @@ export default function RegionWeatherWidget({ className }) {
   const rows = useRegionWeather(ids, now, nonce)
   const [picking, setPicking] = useState(false)
   const list = useRef(null)
-  // Sağ sütunun en dar hâli (1280–1366): satır iki katlı, değer adın altında.
   const tight = useNarrow(list, 128)
   const label = t("widgets.region.edit")
   return (

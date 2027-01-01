@@ -2,14 +2,6 @@ import { cn } from "@/lib/utils"
 import { IconTile } from "./IconTile"
 import "./fieldTile.css"
 
-/**
- * Formun alan karosu: solda tonlu ikon kutusu (köşesinde durum rozeti), ortada küçük etiket ve
- * kalın değer, sağda isteğe bağlı ek (`trailing`: ok, sayaç). Karonun tamamı denetim: düğme
- * (`as="button"`, seçici ya da takvim açar) ya da etiket (`as="label"`, içinde yazı alanı —
- * `children` değerin yerine). `state` (`fieldState`): "need" hafif kırmızı çerçeve, "error" net
- * kırmızı, "done" yeşil ✓. `active`/`open`: seçilmekte olan alan, marka çerçevesi. Başka
- * bileşenin tetiği olabilir (Radix `asChild`): `ref` ve kalan özellikler köke geçer.
- */
 export function FieldTile({
   as: Comp = "button",
   icon,
@@ -36,7 +28,6 @@ export function FieldTile({
       data-active={active || undefined}
       data-open={open || undefined}
       className={cn(
-        // Telefonda bir kademe sıkı: 52 px kutu, 32 px ikon, 14 px değer (göz kutuya değil değere gitsin).
         "req-tile relative flex min-h-[3.75rem] w-full min-w-0 items-center gap-3 rounded-[0.875rem] px-3 py-2 text-start outline-none [-webkit-tap-highlight-color:transparent] pointer-coarse:min-h-[3.25rem] pointer-coarse:gap-2.5 pointer-coarse:rounded-tile pointer-coarse:py-1.5",
         button ? "cursor-pointer" : "cursor-text",
         className,

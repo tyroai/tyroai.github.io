@@ -1,6 +1,5 @@
 import { useReport } from "./ReportContext"
 
-/** Satırdaki ad; departmanda yanında bağlı olduğu yer (aynı adda departmanlar karışmasın). */
 export function PickName({ pick }) {
   const { doc, words } = useReport()
   const under = words.underOf(doc, pick)

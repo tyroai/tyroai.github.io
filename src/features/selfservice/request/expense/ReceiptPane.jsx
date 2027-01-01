@@ -2,7 +2,6 @@ import { useLayoutEffect, useRef, useState } from "react"
 import { useLocale } from "@/hooks/useLocale"
 import { ReviewReceipt } from "./ReviewReceipt"
 
-// Fiş bundan fazla küçülmez (kâğıdın 10 px'lik yazısı ~7 px): çok kalemli masrafta bölme kendi içinde kayar.
 const MIN_SCALE = 0.7
 
 function scrollParent(el) {
@@ -15,13 +14,6 @@ function scrollParent(el) {
 
 const px = (v) => parseFloat(v) || 0
 
-/**
- * Gözden geçirmenin sol bölmesi: "Önizleme" kaşı ve masrafın fişi (`ReviewReceipt`). Bölme
- * pencerenin görünen yüksekliğine SIĞAR — imzala & gönder önizlemesinin kuralı: fiş kendi
- * ölçüsünden küçültülür (`scale`, en az `MIN_SCALE`), yer tuttuğu yükseklik de küçülen boyuna
- * iner; sağdaki özet kayarken bölme yapışık kalır (`sticky`). En küçük ölçekte de sığmıyorsa bölme
- * kendi içinde kayar. Ölçüler `ResizeObserver` ile: pencere büyüyüp küçülünce, tam ekrana alınınca.
- */
 export function ReceiptPane({ form, owners }) {
   const { t } = useLocale()
   const pane = useRef(null)

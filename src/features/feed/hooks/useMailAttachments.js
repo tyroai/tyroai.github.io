@@ -11,17 +11,11 @@ import { saveBlob } from "@/features/feed/lib/saveBlob"
 
 const LOADING = { status: "loading", items: [], next: null }
 
-/**
- * E-posta ekleri (Dosyalarım). Veri yalnız bileşen durumunda — modül önbelleği yok, çıkışta
- * temizlenecek bir şey kalmaz. Dönüş `{ status, items, more, loadingMore, download }`:
- * `more` daha eski postaların sayfası (yoksa null), `download(ek)` dosyayı indirir.
- */
 export function useMailAttachments(enabled = true, nonce = 0) {
   const { instance, accounts } = useMsal()
   const account = accounts[0] ?? null
   const [state, setState] = useState({ key: null, value: LOADING })
   const [loadingMore, setLoadingMore] = useState(false)
-  // Aynı sayfa iki kez istenmesin (çift tık, kendiliğinden yükleme).
   const busy = useRef(false)
   const key = enabled && account ? `${account.homeAccountId}|${nonce}` : null
 
@@ -47,7 +41,6 @@ export function useMailAttachments(enabled = true, nonce = 0) {
     }
   }, [key, instance, account])
 
-  // Yenilemede (`nonce`) aynı hesabın son listesi yeni gelene dek kalır: liste iskelete dönmez.
   const sameAccount = Boolean(account && state.key?.startsWith(`${account.homeAccountId}|`))
   const value = !account
     ? { ...LOADING, status: STATUS.unauthenticated }

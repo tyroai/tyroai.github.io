@@ -12,16 +12,10 @@ import { cn } from "@/lib/utils"
 const LINK =
   "rounded-md px-1.5 py-0.5 text-[0.75rem] font-semibold text-brand-ink transition-colors hover:bg-brand/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 pointer-coarse:min-h-11 pointer-coarse:px-2.5"
 
-/**
- * Uygulama seçimi — katalog gruplu, gerçek logolu karolar (Anasayfa'daki kartlarla aynı logo) (Asistanlar · AI ürünleri · İş uygulamaları; satırda
- * yazılı ama katalogda olmayan adlar ayrı grupta, kaldırılabilsin), arama, Tümünü seç / Temizle.
- * Düzenleme bölmesi ve yeni yetki kutusu ortak. `extra`: kaydın mevcut adları.
- */
 export function AppChecklist({ value, onChange, disabled, extra = [] }) {
   const { t } = useLocale()
   const { allAgents, allAiApps } = useConfig()
   const [query, setQuery] = useState("")
-  // "3 seçili" bir filtre de olur (Okta "Atananlar"): kırk satırda seçilileri aramadan görmek.
   const [onlyOn, setOnlyOn] = useState(false)
   const only = onlyOn && value.length > 0
   const groups = useMemo(
@@ -29,7 +23,6 @@ export function AppChecklist({ value, onChange, disabled, extra = [] }) {
     [allAgents, allAiApps, extra],
   )
   const keys = useMemo(() => new Set(value.map(catalogNameKey)), [value])
-  // Ad → katalog kaydı (logo/ikon); satırdaki eski yazılış da aynı anahtara iner.
   const byKey = useMemo(
     () => new Map([...allAgents, ...allAiApps].map((item) => [catalogNameKey(item.name), item])),
     [allAgents, allAiApps],
@@ -115,7 +108,6 @@ export function AppChecklist({ value, onChange, disabled, extra = [] }) {
                             alt=""
                           />
                         ) : (
-                          // Logosu da ikonu da olmayan (katalog dışı) ad: baş harfi.
                           <span className="text-[0.6875rem] font-semibold">{n.charAt(0)}</span>
                         )}
                       </span>

@@ -7,15 +7,8 @@ import { defaultLayout, expenseProgress } from "@/features/selfservice/lib/expen
 import { countText } from "../kinds"
 import { focusCell } from "./expense/table/gridFocus"
 
-// Eksik alanların sırası: ızgaranın varsayılan sütun sırası (kategori tutardan önce).
 const ORDER = defaultLayout().order
 
-/**
- * Pencerenin alt şeridinin solu, masaüstü ızgarada: kırmızı "3 alan kaldı ›" (basınca ilk eksik
- * alana gider; ızgarada sütunu yoksa kalemin "Ayrıntı"sı açılır) ya da yeşil ✓ "Eksik alan yok"
- * (durum renkleri: eksik kırmızı, tamam yeşil). Toplam ve "Kalem ekle" ızgaranın kendi alt
- * şeridinde: burada tekrarlanmaz.
- */
 export function ExpenseTableBar({ form, idBase }) {
   const { t, locale } = useLocale()
   const { rows } = form.expense
@@ -36,7 +29,6 @@ export function ExpenseTableBar({ form, idBase }) {
   const jump = () => {
     if (document.getElementById(`${idBase}-${first.id}-${first.name}`))
       return focusCell(idBase, first.id, first.name)
-    // Alan ızgarada sütun değil: önce kalemin "Ayrıntı"sı açılır, odak çizimden sonra.
     form.expense.showDetails(first.id, true)
     requestAnimationFrame(() => focusCell(idBase, first.id, first.name))
   }
@@ -47,7 +39,7 @@ export function ExpenseTableBar({ form, idBase }) {
         onClick={jump}
         className="group/left relative -ms-1 inline-flex min-h-8 items-center gap-2 rounded-lg px-1.5 text-[0.8125rem] font-medium text-danger-ink transition hover:bg-danger/[0.06] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 pointer-coarse:min-h-11"
       >
-        {/* Eksik: kırmızı halka (formların "eksik" dili; dolu nokta "hata" gibi okunmasın). */}
+        { }
         <span
           aria-hidden="true"
           className="size-2 shrink-0 rounded-full border-[1.5px] border-danger bg-danger/15"

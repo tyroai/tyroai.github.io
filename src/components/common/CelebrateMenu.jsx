@@ -22,16 +22,6 @@ import {
   whatsApp,
 } from "@/lib/celebrate"
 
-/**
- * Kutla düğmesinin seçimi: Teams mesajı · Outlook e-postası · WhatsApp — üçü
- * de aynı hazır tebrik mesajıyla (`person.msg.*`), e-postada konu da dolu.
- * WhatsApp için cep numarası dizinden gelir (menü açılınca profil istenir;
- * kişi kartı zaten çektiyse önbellekten); numara yoksa WhatsApp kişiyi
- * seçtirir ve bunu söyler.
- *
- * `children` tek düğme (tetik). `person`: { name, address, upn?, givenName?,
- * mobile? }; `kind`: birthday · anniversary · joiner.
- */
 export function CelebrateMenu({ person, kind, years, align = "start", children }) {
   const { t } = useLocale()
   const [open, setOpen] = useState(false)

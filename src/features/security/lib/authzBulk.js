@@ -1,14 +1,5 @@
 import { catalogNameKey } from "@/lib/agentName"
 
-/**
- * Toplu "uygulama ver / al" planı — yazmadan önce kimin değişeceğini hesaplar (onay kutusu tam
- * olarak bunu söyler). Eşleşme `catalogNameKey` ile: "tyroSign" kaydı "tyroSign" sayılır.
- * Yönetici (`adminBypass` açıkken) her uygulamayı zaten açar: listesi değiştirilmez. Kaydı
- * değişmeyecek kişi (vermede zaten var, almada zaten yok) atlanır; ağ turu harcanmaz.
- *
- * @param {{ id: string, upn: string, apps: string[], isAdmin: boolean }[]} rows seçili kayıtlar
- * @param {{ mode: "grant" | "revoke", apps: string[], adminBypass?: boolean }} opts
- */
 export function planBulk(rows, { mode, apps, adminBypass = true }) {
   const wanted = new Map()
   for (const a of apps ?? []) {
@@ -39,15 +30,6 @@ export function planBulk(rows, { mode, apps, adminBypass = true }) {
   return { changes, admins, unchanged }
 }
 
-/**
- * Toplu kutunun seçenekleri, sayılar SEÇİLİ kişiler içinde ("kaçında zaten var"). Vermede
- * katalog; almada yalnız seçililerin gerçekten taşıdığı adlar (katalog dışı yazılışlar dahil —
- * temizlenebilsinler), katalogdaki yazılışla.
- *
- * @param {{ apps: string[] }[]} rows
- * @param {string[]} catalog
- * @param {"grant" | "revoke"} mode
- */
 export function bulkOptions(rows, catalog, mode) {
   const counts = new Map()
   const spelled = new Map((catalog ?? []).map((name) => [catalogNameKey(name), name]))
@@ -67,17 +49,6 @@ export function bulkOptions(rows, catalog, mode) {
   return keys.map((k) => ({ name: spelled.get(k), count: counts.get(k) ?? 0 }))
 }
 
-/**
- * İşleri en çok `limit` eşzamanlı koşturur (Dataverse'i 850 istekle boğmamak için). Durdurulunca
- * (`signal`) yeni iş başlamaz, süren işler biter; başlamayanlar `cancelled` listesinde döner.
- * Bir işin hatası ötekileri durdurmaz: sonuç tek tek `ok` / `error` taşır.
- *
- * @template T
- * @param {T[]} items
- * @param {(item: T) => Promise<unknown>} worker
- * @param {{ limit?: number, signal?: AbortSignal, onProgress?: (done: number, total: number) => void }} [opts]
- * @returns {Promise<{ results: { item: T, ok: boolean, error?: unknown }[], cancelled: T[] }>}
- */
 export async function runQueue(items, worker, { limit = 4, signal, onProgress } = {}) {
   const results = []
   let next = 0

@@ -3,10 +3,6 @@ import { STATUS } from "@/lib/graph"
 import { StateCard } from "./FilesStates"
 import { SITES } from "./filesShared"
 
-/**
- * Okunamayan kaynağın kartı: izin (Bağlan — yalnız `denied`) · oturum · hata
- * (Tekrar dene). "Soramadık ≠ dosya yok": her kaynak kendi durumunu çizer.
- */
 export function StatusFor({ t, status, scopes, httpStatus, code, detail, onConnect, onRetry }) {
   if (status === STATUS.denied) {
     return (
@@ -29,7 +25,6 @@ export function StatusFor({ t, status, scopes, httpStatus, code, detail, onConne
   }
   if (status === STATUS.unauthenticated) return <StateCard title={t("files.signedOut")} />
   if (status === STATUS.error) {
-    // Neden kodu (`detail`) varsa ErrorCause söyler; yoksa eski HTTP satırı kalır.
     const line =
       !detail && (httpStatus || code)
         ? t("myfiles.state.detail", {
@@ -45,7 +40,6 @@ export function StatusFor({ t, status, scopes, httpStatus, code, detail, onConne
           cause={detail}
         />
       )
-    // Tekrar denemeler de 429'a takıldıysa sorun bizde değil: "yoğun, biraz sonra".
     if (httpStatus === 429)
       return (
         <StateCard

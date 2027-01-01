@@ -11,7 +11,6 @@ import type {
 } from "./types"
 
 const DAY_MS = 86_400_000
-/** Bu kadar gündür bekleyen görev "uzun süredir bekliyor" sayılır (son tarihi olmasa da). */
 export const STALE_DAYS = 3
 
 const ACTIONS: readonly ApprovalAction[] = [
@@ -23,7 +22,6 @@ const ACTIONS: readonly ApprovalAction[] = [
   "Recall",
 ]
 
-/** F&O boş tarihi 1900-01-01 döner: yok sayılır. */
 export function erpDate(value: string | null | undefined): Date | null {
   if (!value) return null
   const d = new Date(value)
@@ -31,21 +29,15 @@ export function erpDate(value: string | null | undefined): Date | null {
   return d
 }
 
-/**
- * Belgenin türü iş akışı türünün adından: `DocumentType` gönderenin dilinde, `DocumentTableId`
- * ortama göre değişir; ad ikisinden de kararlı.
- */
 export function kindOf(workflowTypeName: string): ApprovalKind {
   const s = workflowTypeName.toLowerCase()
   if (/allowance|leave/.test(s)) return "leave"
   if (/cashadvance|trvcash/.test(s)) return "advance"
-  // Çalışan masrafı ve gider raporu; navlun masrafı (ETGFRTExpense…) çalışan masrafı değil.
   if (/employeexpense|trvdocument/.test(s)) return "expense"
   if (/role/.test(s)) return "role"
   return "other"
 }
 
-/** "Approve;Reject;;Delegate;" → bilinen işlemler, ERP'nin sırasıyla. */
 export function actionsOf(raw: string): ApprovalAction[] {
   const said = new Set(
     raw
@@ -56,18 +48,10 @@ export function actionsOf(raw: string): ApprovalAction[] {
   return ACTIONS.filter((a) => said.has(a))
 }
 
-/**
- * ERP `AvailableActions`'ı okuyana göre hesaplıyor; görevli okuduğunda boş gelir. Boşsa işin
- * türüne göre standart düğmeler: kişiye geri dönen iş yeniden gönderilir ya da iptal edilir
- * (Recall), öteki onaylanır.
- * Son söz ERP'de: izin vermediği işlemi `ResultText` ile reddeder.
- */
 export function actionsFor(raw: string, itemType: string): ApprovalAction[] {
   const said = actionsOf(raw)
   const t = itemType.toLowerCase()
   const back = t === "return" || t === "requestchange"
-  // Recall bir görev sonucu değil, akışın kendisine uygulanır: ERP listesinde olmasa da dönen
-  // görevde açıktır (yalnız akışı başlatan kişide, ki dönen görev zaten ona düşer).
   if (said.length > 0) return back && !said.includes("Recall") ? [...said, "Recall"] : said
   if (back) return ["Resubmit", "Recall"]
   return ["Approve", "Reject", "RequestChange", "Delegate"]
@@ -100,7 +84,6 @@ export function toApproval(row: WorkItemRow, summary: DocumentSummary | null = n
   }
 }
 
-/** Görevlinin cevabı → ekranın görevi (alan adları bizim; anlam `toApproval` ile aynı). */
 export function fromWire(w: WireItem, summary: DocumentSummary | null = null): Approval {
   const type = w.itemType.toLowerCase()
   return {
@@ -154,7 +137,6 @@ export function toHistory(row: HistoryRow): HistoryEntry {
   }
 }
 
-/** Görevin kaç tam gündür beklediği (atanmadan bu yana). */
 export function waitingDays(item: Approval, now: Date): number {
   if (!item.assigned) return 0
   return Math.max(0, Math.floor((now.getTime() - item.assigned.getTime()) / DAY_MS))
@@ -162,7 +144,6 @@ export function waitingDays(item: Approval, now: Date): number {
 
 export type Urgency = "overdue" | "stale" | "fresh"
 
-/** Son tarihi geçti · uzun süredir bekliyor · taze. */
 export function urgencyOf(item: Approval, now: Date): Urgency {
   if (item.due && item.due.getTime() < now.getTime()) return "overdue"
   return waitingDays(item, now) >= STALE_DAYS ? "stale" : "fresh"
@@ -185,7 +166,6 @@ export type SortOrder = "oldest" | "newest"
 
 const time = (d: Date | null) => d?.getTime() ?? 0
 
-/** Gruplar bugün → bu hafta → daha önce; grup içi sıra seçimden (varsayılan en eski önce). */
 export function groupByAge(
   items: readonly Approval[],
   now: Date,
@@ -207,15 +187,9 @@ export type KindFilter = ApprovalKind | "all"
 
 export type Filters = { kind?: KindFilter; query?: string }
 
-// "I/ı" ile "İ/i" aynı sayılır: Türkçe küçültme "ELIF"i "elıf" yapar, arayan "elif" yazar.
 const fold = (s: string) =>
   s.toLocaleLowerCase("tr").replace(/ı/g, "i").normalize("NFD").replace(/\p{M}/gu, "")
 
-/** Tür ve arama (gönderen, belge, numara, adım). */
-/**
- * Kişinin onayını bekleyen iş mi. Kişiye geri dönen iş (kendi talebi, yeniden gönderilecek)
- * "bekleyen" sayılmaz: sayıda, tepside ve rozette yer almaz, listede kutucukla açılır.
- */
 export function awaitsMe(item: { returned?: boolean }): boolean {
   return item.returned !== true
 }
@@ -237,7 +211,6 @@ export function filterApprovals(items: readonly Approval[], filters: Filters): A
 
 export type KindCount = { kind: ApprovalKind; count: number }
 
-/** Türlere göre sayılar, ekrandaki sırayla; olmayan tür yazılmaz. */
 export function countByKind(items: readonly Approval[]): KindCount[] {
   const order: ApprovalKind[] = ["leave", "expense", "advance", "role", "other"]
   return order
@@ -260,12 +233,10 @@ export function overviewOf(items: readonly Approval[], now: Date): Overview {
   return { total: items.length, overdue, stale, oldestDays }
 }
 
-/** Yorum zorunlu mu: reddeden ve değişiklik isteyen gerekçesini yazar. */
 export function needsComment(action: ApprovalAction): boolean {
   return action === "Reject" || action === "RequestChange"
 }
 
-/** Toplu işlemde yalnız işlemi açık olan görevler gider. */
 export function canAll(items: readonly Approval[], action: ApprovalAction): boolean {
   return items.length > 0 && items.every((i) => i.actions.includes(action))
 }

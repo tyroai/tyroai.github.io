@@ -19,11 +19,6 @@ import { OrgFocus, OrgNode } from "./OrgNode"
 import { useOrgNav } from "./useOrgNav"
 import { usePresenceBatch } from "./usePresenceBatch"
 
-/**
- * Bul › Kişiler › Organizasyon (`forg=<kimlik>`): seçili kişinin yönetici zinciri en üstten
- * kişiye, kişinin kartı ve bağlıları; "Aynı yöneticiye bağlı" açılınca ekip arkadaşları. Bir
- * düğüme basmak ağacı o kişiye taşır (geçmişe yazılır, geri tuşu bir önceki kişiye döner).
- */
 export function OrgView({ id, titleRef }) {
   const { t, locale } = useLocale()
   const num = getNumberFormat(locale)
@@ -81,7 +76,6 @@ export function OrgView({ id, titleRef }) {
   )
 }
 
-/** Zincir: üstte en üst yönetici, aşağı doğru kişiye; düğümleri ince bir çizgi bağlar. */
 function Tree({ above, person, onFocus }) {
   const { t } = useLocale()
   const photos = usePeoplePhotos([...above, person].map((p) => p.address))
@@ -128,7 +122,6 @@ function Reports({ res, people, onFocus }) {
   )
 }
 
-/** Aynı yöneticiye bağlı olanlar — kapalı başlar, açılınca sorulur. */
 function Peers({ managerId, self, onFocus }) {
   const { t, locale } = useLocale()
   const num = getNumberFormat(locale)
@@ -182,7 +175,6 @@ function Peers({ managerId, self, onFocus }) {
   )
 }
 
-/** Zincir okunamadı: izin yoksa "Bağlan" (belirteç yenilenir), öbür hâllerde "Tekrar dene". */
 function OrgStatus({ res, onRetry }) {
   const { t } = useLocale()
   const { instance, accounts } = useMsal()

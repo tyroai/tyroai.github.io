@@ -1,6 +1,5 @@
 import { hhmm } from "./dayModel"
 
-/** Süre: "40 dk", "1 sa", "1 sa 20 dk" (dört dilde kısaltmalar sözlükte). */
 export function durText(t, minutes) {
   const m = Math.max(0, Math.round(minutes))
   if (m < 60) return t("kadran.dur.min", { n: m })
@@ -9,8 +8,6 @@ export function durText(t, minutes) {
   return r ? t("kadran.dur.hm", { h, m: r }) : t("kadran.dur.h", { h })
 }
 
-/** Yarının ilk toplantısı (kendi takvimin, tüm gün ve reddedilenler hariç). */
-/** Bir sonraki iş günü (Cuma ve hafta sonu → Pazartesi), gece yarısında. */
 export function workdayAhead(day) {
   const d = new Date(day)
   d.setHours(0, 0, 0, 0)
@@ -19,7 +16,6 @@ export function workdayAhead(day) {
   return d
 }
 
-/** `target` günün toplantıları (sıralı); yoksa `null`. `tomorrowFirst`in herhangi bir gün için olanı. */
 export function firstOn(events, target) {
   if (!events) return null
   const from = new Date(target)
@@ -33,7 +29,6 @@ export function firstOn(events, target) {
   return list.length ? list.slice().sort((a, b) => a.start - b.start) : null
 }
 
-/** `target` güne teslimli görevler (önemli önce). */
 export function tasksOn(tasks, target) {
   const d = new Date(target)
   d.setDate(d.getDate() - 1)
@@ -54,10 +49,6 @@ export function tomorrowFirst(events, day) {
   return list.length ? list.slice().sort((a, b) => a.start - b.start) : null
 }
 
-/**
- * Yarına teslimli açık To Do görevleri (gün bitince "Yarın" listesinde toplantıların yanında): önemli
- * olan önce, sonra başlık sırası. Görev yoksa boş dizi.
- */
 export function tomorrowTasks(tasks, day) {
   if (!tasks?.length) return []
   const d = new Date(day)
@@ -74,10 +65,6 @@ export function tomorrowTasks(tasks, day) {
 
 export const clock = (d) => hhmm(d.getHours() * 60 + d.getMinutes())
 
-/**
- * Özet cümlesindeki ad (ürün sahibi: uzun toplantı adı özeti kalabalıklaştırıyor): "Hk." gibi ekler
- * ve sondaki nokta düşer, en çok 26 harf. Tam ad aşağıdaki satırda ve kapsülde durur.
- */
 export const LEAD_MAX = 26
 export const leadTitle = (title) =>
   shortTitle(
@@ -87,10 +74,6 @@ export const leadTitle = (title) =>
     LEAD_MAX,
   )
 
-/**
- * Cümlede işin kısa adı: " · " sonrası (yer, ekip) düşer, uzunsa kelime ortasında değil "…" ile
- * kesilir. Satırlarda, kapsülde ve ipucunda ad tam kalır (orada satır sonu kısaltır).
- */
 export function shortTitle(title, max = 42) {
   const head = String(title ?? "")
     .split(" · ")[0]

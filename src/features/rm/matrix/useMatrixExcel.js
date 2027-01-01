@@ -9,10 +9,6 @@ const HEAD = {
   person: "rm.matrix.colPerson",
 }
 
-/**
- * Ekrandaki matrisin Excel'i (görünüm, ölçek, aralık, filtre; kapalı gruplar da dahil). Yazıcı
- * yalnız tıklanınca iner. Döner: { busy, run }.
- */
 export function useMatrixExcel({ groups, cols, mode, zoom, today }) {
   const { rt, locale } = useRmText()
   const [busy, setBusy] = useState(false)

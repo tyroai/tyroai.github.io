@@ -14,16 +14,13 @@ export function median(values: number[]): number | null {
 export interface Stat {
   count: number
   people: number
-  /** Kapananların yarısının bittiği süre (saat). */
   hours: number | null
   slow: number | null
   reopened: number | null
   handed: number | null
   repeat: number | null
   happy: number | null
-  /** Yorum bırakanların kapananlara oranı. */
   voices: number | null
-  /** Oy verenler: memnun olan ve olmayan. */
   votes: { happy: number; unhappy: number }
 }
 
@@ -33,7 +30,6 @@ export function statOf(doc: ReportDoc, rows: number[]): Stat {
   const { cols, today } = doc
   const has = (bit: number) => rows.reduce((n, i) => n + (cols.flags[i] & bit ? 1 : 0), 0)
   const hours = rows.map((i) => cols.hours[i]).filter((h) => h >= 0)
-  // Üç günü dolmamış talep "uzun sürdü" ya da "sürmedi" sayılamaz; açık kalan üç günü geçtiyse sayılır.
   const ripe = rows.filter((i) => today - cols.day[i] >= SLOW_DAYS)
   const slow = ripe.filter((i) => isSlow(doc, i)).length
   const happy = has(FLAG.happy)
@@ -59,7 +55,6 @@ export interface Ranked {
   before: number | null
 }
 
-/** Bir boyutun değerleri, çoktan aza; `previous` verilirse aynı değerin eski adedi. */
 export function rank(
   doc: ReportDoc,
   rows: number[],
@@ -83,7 +78,6 @@ export function rank(
     .sort((a, b) => b.count - a.count || a.id - b.id)
 }
 
-/** Günün sonunda açık duran iş: o güne kadar açılmış, o gün hâlâ kapanmamış. */
 export function backlogAt(doc: ReportDoc, rows: number[], day: number, olderThan = -1): number {
   const { cols } = doc
   return rows.reduce((n, i) => {
@@ -96,7 +90,6 @@ export function backlogAt(doc: ReportDoc, rows: number[], day: number, olderThan
 
 export type Metric = "demand" | "speed" | "slow" | "backlog" | "handed" | "reopened" | "happy"
 
-/** Belgenin her ayı için ölçü; hesaplanamayan ay `null`. */
 export function monthly(doc: ReportDoc, rows: number[], metric: Metric): (number | null)[] {
   const { base, today } = doc
   const months = monthOf(base, today) + 1
@@ -113,14 +106,11 @@ export function monthly(doc: ReportDoc, rows: number[], metric: Metric): (number
   })
 }
 
-/** Göreli değişim; eski değer yoksa `null`. */
 export const change = (now: number | null, before: number | null | undefined): number | null =>
   now == null || !before ? null : (now - before) / before
 
-/** Bu kadar talebi olmayan ekip ya da konu, oranla sıralanmaz: üç talebin biri "%33" demek değil. */
 export const RANKABLE = 15
 
-/** Satırları bir sütuna göre ayırır. */
 export function groupBy(doc: ReportDoc, rows: number[], column: Column): Map<number, number[]> {
   const groups = new Map<number, number[]>()
   for (const i of rows) {
@@ -132,7 +122,6 @@ export function groupBy(doc: ReportDoc, rows: number[], column: Column): Map<num
   return groups
 }
 
-/** Ekip ya da konuların bir ölçüye göre sırası, en kötüden iyiye. */
 export function rankBy(
   doc: ReportDoc,
   rows: number[],

@@ -2,23 +2,10 @@ import { errorCause } from "@/lib/errorCause"
 import { graphGet, STATUS } from "@/lib/graph"
 import { onSessionClear } from "@/lib/sessionCache"
 
-/**
- * Bul › Kişiler — şirket rehberinin tamamı, tek seferde (TYRO'de ~800 hesap: bir-iki sayfa).
- * Arama bu liste üstünde istemcide yapılır (`lib/peopleIndex.js`).
- *
- * İzin merdiveni `personDirectory` ile aynı: önce `User.Read.All` (unvan, departman, ofis,
- * telefon), olmazsa `User.ReadBasic.All` (yalnız ad ve adres, `limited`). İkisi de SESSİZ;
- * `loginRequest`e kapsam eklenmez.
- *
- * Liste YALNIZ BELLEKTE, oturum başına bir kez (elle yenilenebilir); çıkışta
- * `clearCompanyDirectory` (`lib/sessionCache`). Çıkıştan önce yola çıkmış bir okuma dönünce
- * önbelleğe yazılmaz (`epoch`).
- */
 
 const FULL =
   "id,displayName,givenName,surname,jobTitle,department,officeLocation,companyName,city,country,mail,userPrincipalName,businessPhones,mobilePhone"
 const BASIC = "id,displayName,givenName,surname,mail,userPrincipalName"
-// Kapalı hesaplar (ayrılanlar, oda ve ortak kutular) ve konuklar rehberde değil.
 const FILTER = "accountEnabled eq true and userType eq 'Member'"
 const MAX_PAGES = 12
 
@@ -28,12 +15,11 @@ const LADDER = [
     path: `/users?$select=${FULL}&$filter=${encodeURIComponent(FILTER)}&$count=true&$top=999`,
     limited: false,
   },
-  // Temel izinle filtre alanı okunamıyor: filtresiz liste, kişi olmayanlar adresle elenir.
   { scope: "User.ReadBasic.All", path: `/users?$select=${BASIC}&$top=999`, limited: true },
 ]
 
-let cached = null // { key, result }
-let inflight = null // { key, promise }
+let cached = null
+let inflight = null
 let epoch = 0
 
 export function clearCompanyDirectory() {
@@ -45,11 +31,9 @@ onSessionClear(clearCompanyDirectory)
 
 const text = (v) => String(v ?? "").trim()
 
-/** Graph kaydı → rehber kişisi (kişi kartının `person` biçimine yakın). */
 export function directoryPerson(u, limited) {
   const address = text(u?.mail || u?.userPrincipalName).toLowerCase()
   const name = text(u?.displayName)
-  // Konuk hesap (#EXT#) filtresiz temel okumada gelir; şirketin kişisi değil.
   if (!u?.id || !name || !address || /#ext#/i.test(text(u.userPrincipalName))) return null
   return {
     id: u.id,
@@ -102,18 +86,15 @@ async function fetchDirectory(instance, account) {
       return { status: STATUS.ready, people, limited: step.limited }
     }
     last = res
-    // Yalnız izin reddi bir alt basamağı dener; ağ ya da sunucu hatası denemez.
     if (res.status !== STATUS.denied) break
   }
   return last
 }
 
-/** Önbellekteki rehber (bu hesabın), yoksa `null`. */
 export function cachedDirectory(account) {
   return cached && cached.key === account?.homeAccountId ? cached.result : null
 }
 
-/** Rehberi okur; hazırsa önbellekten, yoldaysa aynı söz. `force`: yeniden oku. */
 export function loadCompanyDirectory(instance, account, { force = false } = {}) {
   const key = account?.homeAccountId
   if (!key) return Promise.resolve({ status: STATUS.unauthenticated })

@@ -1,4 +1,3 @@
-/* tyroTicket › En'ler: her kutu bir sıralama. Birinci büyük yazılır, ötekiler aynı hizada küçük. */
 .tst-group {
   display: grid;
   gap: var(--spacing-cards);
@@ -11,7 +10,6 @@
   font-weight: 600;
   letter-spacing: -0.01em;
 }
-/* Renk: simge, çubuk ve tam liste aynı renkte; sayı ve ad yazı renginde kalır. */
 .tst-box,
 .tst-rows {
   --trp-hue: var(--tone-meeting);
@@ -63,7 +61,6 @@
   width: 1.125rem;
   height: 1.125rem;
 }
-/* Başlığın basılan alanı bütün kutu; satırlar ve "i" onun üstünde kalır. */
 .tst-open {
   text-align: start;
 }
@@ -144,7 +141,6 @@
   border-radius: 2px;
   background: color-mix(in oklab, var(--trp-hue) 45%, var(--card));
 }
-/* Birinci */
 .tst-box li:first-child .tst-row {
   min-height: 3.5rem;
 }
@@ -160,7 +156,6 @@
 li:first-child .tst-track span {
   background: var(--trp-hue);
 }
-/* Telefonda ilk üç; gerisi başlığa basınca. */
 @container trp (max-width: 29.99rem) {
   .tst-box li:nth-child(n + 4) {
     display: none;

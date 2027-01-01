@@ -3,11 +3,6 @@ import { isLocked } from "@/features/selfservice/lib/expenseColumns"
 import { cn } from "@/lib/utils"
 import { columnLabel } from "../../formUi"
 
-/**
- * Izgaranın sütun başlıkları: kaydırınca üstte yapışık kalan cam şerit (12 px, soluk). Süs:
- * her hücrenin adı ekran okuyucuya kendi görünmez etiketinde ("Kalem 3 · Tutar"). Zorunlu
- * sütunun adının yanında küçük nokta; tutar başlığı rakamın üstünde (para biriminin solunda).
- */
 export function GridHead({ columns }) {
   const { t, locale } = useLocale()
   return (
@@ -23,7 +18,6 @@ export function GridHead({ columns }) {
           className={cn(
             "flex min-w-0 items-center gap-1 ps-3",
             id === "people" && "justify-end pe-3",
-            // Tutarın başlığı rakamın üstünde: para birimi kutusu + aralık + alanın iç boşluğu.
             id === "amount" && "justify-end pe-[5.75rem] pointer-coarse:pe-[5.5rem]",
           )}
         >

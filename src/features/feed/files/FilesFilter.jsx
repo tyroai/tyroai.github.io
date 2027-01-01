@@ -14,20 +14,11 @@ import { NEUTRAL_TONE } from "@/lib/fileMeta"
 import { cn } from "@/lib/utils"
 import { stopEscape } from "./menuEscape"
 
-/**
- * BUL'UN SÜZGECİ — Tür · Tarih · Kişi TEK düğmede ("Filtreler", açık sayısı rozette).
- *
- * Eskiden üç açılır çip kapsam şeridinin yanında duruyordu; şeritle birlikte iki satır kalabalık
- * ediyordu. Şimdi bir düğme: masaüstünde açılır kutu, telefonda alttan çekmece — içerik aynı
- * (`FilterPanel`). Etkin süzgeçler şeridin altında kaldırılabilir çip (`ActiveChips`): durum
- * görünür, kapalıyken yer kaplamaz.
- */
 
 const TYPE_OPTIONS = [
   ...TYPE_FAMILIES.map((f) => ({ id: f.id, tone: f.tone })),
   { id: "other", tone: NEUTRAL_TONE },
 ]
-/** Kişi seçenekleri; OneDrive kimlik basamağında "others" SORULAMAZ ve çağıran onu çıkarır. */
 const PERSON_OPTIONS = ["any", "me", "others"]
 
 function typeSummary(types, t) {
@@ -36,10 +27,6 @@ function typeSummary(types, t) {
   return types.length > 1 ? t("myfiles.filter.more", { first, count: types.length - 1 }) : first
 }
 
-/**
- * Tür sayısı (§12.16): sunucunun kümelemesinden ("≈") ya da yüklenenlerden. Bir tür SEÇİLİYKEN
- * gösterilmez: süzgeç öteki türleri sıfırlar, "0" yanlış bir şey söylerdi.
- */
 function countLabel(counts, id, locale) {
   const n = counts?.counts?.[id]
   if (n == null) return ""
@@ -80,7 +67,6 @@ function Group({ title, role, children, cols = 2 }) {
   )
 }
 
-/** Süzgecin içeriği — açılır kutuda ve çekmecede aynısı. Seçim anında uygulanır. */
 function FilterPanel({ filters, onFilter, showPerson, personOptions, typeCounts }) {
   const { t, locale } = useLocale()
   const shown = filters.types.length ? null : typeCounts
@@ -147,7 +133,7 @@ function FilterPanel({ filters, onFilter, showPerson, personOptions, typeCounts 
           ))}
         </Group>
       )}
-      {/* "Sen"in kapsamı açık değil: oluşturduğun YA DA son değiştirdiğin. */}
+      { }
       {showPerson && filters.person === "me" && (
         <p className="files-filter-note">{t("myfiles.person.meHint")}</p>
       )}
@@ -171,10 +157,6 @@ function PanelFooter({ count, onClearAll, onDone }) {
   )
 }
 
-/**
- * "Filtreler" düğmesi: geniş kapsayıcıda simge + ad, darda yalnız simge (ad `aria-label`da).
- * Telefonda (yatay telefon dahil) çekmece, öbür her yerde düğmenin altında açılır kutu.
- */
 export function FilterButton({
   filters,
   onFilter,
@@ -245,7 +227,6 @@ export function FilterButton({
   )
 }
 
-/** Etkin süzgeçler — her biri tek dokunuşla kalkar; ikiden fazlaysa "Tümünü temizle". */
 export function ActiveChips({ filters, onFilter, onClearAll }) {
   const { t } = useLocale()
   const chips = [

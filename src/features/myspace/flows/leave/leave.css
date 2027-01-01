@@ -1,7 +1,4 @@
-/* İzin akışı (`LeaveFlow`): tür illüstrasyonu ve takvim şeridi (`LeaveScene`). Ortak parçalar
-   `shared/flow.css`, `shared/flowPickers.css`. */
 
-/* Tür tonu: yalnız illüstrasyonun arkasındaki yumuşak ışıkta; seçimler akışın mavisinde kalır. */
 .af[data-kind] {
   --lv-tone: #f0a02a;
   --lv-fill: color-mix(in oklab, var(--af-accent) 86%, #000);
@@ -59,7 +56,6 @@
 .dark .lv-glow {
   opacity: 0.8;
 }
-/* Yerdeki gölge: illüstrasyon yükselince küçülür (yalnız transform ve opaklık). */
 .lv-shadow {
   position: absolute;
   bottom: 0.375rem;
@@ -101,7 +97,6 @@
   animation: lv-in 300ms cubic-bezier(0.23, 1, 0.32, 1) both;
 }
 
-/* Takvim şeridi: izin aralığı tek bant, iş günleri dolu daire, hafta sonu ve tatil bantta soluk. */
 .lv-strip {
   display: flex;
   justify-content: center;
@@ -141,7 +136,6 @@
   font-weight: 500;
   font-variant-numeric: tabular-nums;
 }
-/* Hafta sonu ve tatil: saydamlık yerine gri (okunur kalır). */
 .lv-cell[data-off] .lv-day b {
   color: color-mix(in oklab, var(--muted-foreground) 82%, var(--foreground));
   font-weight: 400;

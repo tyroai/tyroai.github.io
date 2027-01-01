@@ -12,10 +12,6 @@ function read() {
   }
 }
 
-/**
- * Kişinin Piyasa listesi — en çok `MAX_ROWS`, en az bir satır; bu tarayıcıda (`tyro-market-list-v1`,
- * kayıt defteri `data/appMeta.js`; yalnız kimlikler — tercih, kişisel veri değil).
- */
 export function useMarketList() {
   const [ids, setIds] = useState(read)
 
@@ -23,7 +19,6 @@ export function useMarketList() {
     try {
       localStorage.setItem(KEY, JSON.stringify({ v: 1, ids }))
     } catch {
-      // Depo kapalı: liste bu oturumda kalır.
     }
   }, [ids])
 

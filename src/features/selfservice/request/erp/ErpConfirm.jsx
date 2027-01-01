@@ -18,7 +18,6 @@ import { ErpSummary } from "./ErpSummary"
 import { SignInAgain } from "./SignInAgain"
 import { ERP_ICON } from "./erpIcon"
 
-// Talep penceresinin alt şeridindeki düğmelerle aynı: hap, 44 px (dokunmatikte 48).
 const BUTTON =
   "inline-flex h-12 items-center justify-center gap-2 whitespace-nowrap rounded-full px-6 text-[0.9375rem] font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:opacity-70 pointer-coarse:h-12 [&_svg]:size-[1.125rem] [&_svg]:shrink-0"
 const PRIMARY =
@@ -26,8 +25,6 @@ const PRIMARY =
 const SECONDARY =
   "border border-border bg-background text-foreground/85 shadow-xs hover:bg-foreground/[0.04] hover:text-foreground"
 const RULE = "border-black/[0.06] dark:border-white/[0.08]"
-// İşlendikten sonra şeritte beş düğmeye kadar (Kapat · Kaydı göster · Temsilci ata · Yazdır ·
-// İmzala & Mail): aynı hap, biraz daha dar.
 const DONE_LOOK = {
   base: cn(BUTTON, SECONDARY, "px-5"),
   primary: cn(BUTTON, PRIMARY, "px-5"),
@@ -37,7 +34,6 @@ const DONE_LOOK = {
   ),
 }
 
-// Başlığın adı ve tonu (aşamaya göre). Sorunlu aşamalarda kutu markanın değil durumun tonunda.
 const LOOK = {
   confirm: { tone: "brand", title: "selfService.erp.confirm.title" },
   writing: { tone: "brand", title: "selfService.erp.writing.title" },
@@ -56,7 +52,6 @@ function stepText(t, step) {
   return t(`selfService.erp.step.${step.name}`, { n: step.n, total: step.total })
 }
 
-/** ERP'nin kendi cümlesi — teşhis için tek kaynak, olduğu gibi. */
 function ErpMessage({ error }) {
   const { t } = useLocale()
   if (!error?.message) return null
@@ -76,7 +71,6 @@ function ErpMessage({ error }) {
   )
 }
 
-/** Sorunlu aşamaların gövdesi: eksikler listesi ya da ne olduğu + ERP'nin cümlesi. */
 function Problem({ state }) {
   const { t } = useLocale()
   const { phase } = state
@@ -110,14 +104,13 @@ function Problem({ state }) {
   return (
     <>
       <p className="text-[0.9375rem] leading-relaxed text-foreground/80">{text}</p>
-      {/* ERP yavaşken ham zaman aşımı cümlesi ("aborted due to timeout") bir şey anlatmaz; oturum
-          düştüyse ERP zaten cevap vermedi. */}
+      {
+}
       {["slow", "auth"].includes(state.error?.kind) ? null : <ErpMessage error={state.error} />}
     </>
   )
 }
 
-/** Talep penceresinin başlığı: simge kutusu (yazımda doluluk halkası), ad, tek satır bağlam. */
 function Header({ phase, look, progress, context, draft }) {
   const { t } = useLocale()
   return (
@@ -146,8 +139,8 @@ function Header({ phase, look, progress, context, draft }) {
           <AlertDialog.Title className="text-[1.375rem] font-semibold leading-tight tracking-[-0.02em]">
             {t(look.title)}
           </AlertDialog.Title>
-          {/* Geri dönüşün ERP'den olduğu "i"de (talep penceresinin başlığındaki gibi). Taslak
-              onaya gitmez, düzenlenir: o not taslakta yok. */}
+          {
+}
           {look.tone === "brand" && !draft && (
             <InfoTip text={t("selfService.erp.confirm.note")} contentClassName="z-[70]" />
           )}
@@ -165,18 +158,6 @@ function Header({ phase, look, progress, context, draft }) {
   )
 }
 
-/**
- * "Gönder"in ERP yolunun penceresi — talep penceresinin devamı: aynı başlık (simge kutusu, yazım
- * sürerken çevresinde doluluk halkası; geri dönüşün ERP'den olduğu adın yanındaki "i"de), yazılan
- * değerlerin kartı (`ErpSummary`), yazım sürerken iş listesi (`ErpSteps`), aynı alt şerit. İşlenince
- * AYNI ekranda kalır: iş listesi ✓'lerle durur, sonuç kartı en alta gelir (`ErpResult`: markanın
- * ✓'si, numara) ve şerit sonucun düğmelerine döner (`ErpDoneActions`: Kaydı göster, Yazdır,
- * İmzala & Mail…). Yazım sürerken kapanmaz; ERP'nin reddi kendi cümlesiyle görünür. `erp`: `useErpSubmit` ya da `useDelegateErp` (kind "delegate").
- * `delegate`: izin işlenince "Temsilci ata" (`features/selfservice/lib/delegatePolicy.js`) — form bu pencerede açılır;
- * "Gönder" `mode` "chat"te atamayı İK asistanına yollar ve pencereyi kapatır, `"erp"`de aynı pencere
- * temsilcinin yazımını ve sonucunu gösterir; kapanış izni de kapatır.
- */
-// `draft`: v2'de kayıt taslak kalır (Kaydet; izin ve avans hep): başlık ve sonuç onaya gitti demez.
 export function ErpConfirm({
   erp: base,
   kind: baseKind,
@@ -188,7 +169,6 @@ export function ErpConfirm({
   const { t } = useLocale()
   const primary = useRef(null)
   const sub = useDelegateErp({ onDone: () => base.cancel() })
-  // Temsilci sohbete gidince odak sohbetin bestecisinde kalsın: pencere kapanırken geri çalmasın.
   const toChat = useRef(false)
   const sendDelegate = (plan) => {
     if (!sub.chat) return sub.start(plan, { direct: true })
@@ -209,10 +189,8 @@ export function ErpConfirm({
       : done && draft
         ? { ...LOOK.done, title: "selfService.v2.savedTitle" }
         : (LOOK[phase] ?? LOOK.confirm)
-  // Temsilci formu hangi sonucun üstünde açıldı: yeni bir gönderimde kendiliğinden düşer.
   const [delegateOf, setDelegateOf] = useState(null)
   const delegating = done && delegateOf === state
-  // Yazım sürerken kapanmaz; işlendikten sonra pencere açık kalır (Yazdır, İmzala), kapanış formu da kapatır.
   const locked = busy
   const progress =
     state?.plan && (busy || done)
@@ -226,14 +204,11 @@ export function ErpConfirm({
           done,
         )
       : null
-  // `title`: formun başlığı (taslak düzenlenirken "… taslağını düzenle"); temsilcide kendi adı.
   const context = busy
     ? stepText(t, state.step)
     : kind !== baseKind || !title
       ? t(`selfService.form.title.${kind}`)
       : title
-  // İşlenince sonuç kartı görünsün (en altta) ve odak şeridin Kapat'ına geçsin: yazım sürerken
-  // basılan düğme devre dışıydı, klavye odağı boşta kalmasın.
   const resultRef = useRef(null)
   useEffect(() => {
     if (!done) return
@@ -247,17 +222,13 @@ export function ErpConfirm({
         <AlertDialog.Overlay
           className={cn(
             "fixed inset-0 bg-black/30 backdrop-blur-[2px] data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0",
-            // İşlendikten sonra İmzala & Mail kendi penceresini (z-50) açıyor: üstte kalsın diye bu
-            // pencere de z-50 (talep penceresinin üstünde DOM sırasıyla kalır).
             done ? "z-50" : "z-[60]",
           )}
         />
         <AlertDialog.Content
           onEscapeKeyDown={(e) => {
-            // Sohbet rıhtımı Escape'i pencerede dinliyor: onu kapatmasın; yazım sürerken kapanmaz.
             e.stopPropagation()
             if (locked) e.preventDefault()
-            // Temsilci formunda Escape başarı görünümüne döner, pencereyi kapatmaz.
             if (delegating) {
               e.preventDefault()
               setDelegateOf(null)

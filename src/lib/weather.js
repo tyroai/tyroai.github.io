@@ -1,28 +1,3 @@
-/**
- * HAVA DURUMU — veri ve konum (2026-10-01, istek: *"İyi geceler yazısının
- * üstünde giriş yapan kullanıcının konumu ile hava durumu pilini göster;
- * üstüne gelince detay, tıklayınca günü, tüm haftayı ve gelecek haftayı
- * göster — ücretsiz, güvenilir, popüler yerler vardır"*).
- *
- * ⚠️ **SAĞLAYICI MET NORWAY** (Norveç Meteoroloji Enstitüsü, yr.no'nun
- * verisi), Open-Meteo DEĞİL. İkisi de anahtarsız ve CORS açık (canlı
- * ölçüldü), ama Open-Meteo'nun ücretsiz katmanı yalnız TİCARİ OLMAYAN kullanım
- * için ("You may only use the free API services for non-commercial
- * purposes") — bir şirketin iç aracı bunun dışında. MET Norway ticari
- * kullanıma açık; karşılığı CC BY 4.0 atfı (pencerenin altında yazılı) ve
- * kimlik: tarayıcı `User-Agent` koyamaz, düşük hacimli sitelerde `Origin`
- * başlığı yeterli (koşullarında yazılı). Bedeli ufuk: ~9,5 gün (saatlik ilk
- * ~2,5 gün, sonra 6 saatlik). Gelecek haftanın ufku aşan günleri UYDURULMAZ,
- * "tahmin henüz yok" yazılır. Sağlayıcı `lib/weatherPolicy.js`te tek satır.
- *
- * ⚠️ **KONUM SIRASI** (`resolvePlace`): (1) tarayıcının konum izni ZATEN
- * verilmişse sormadan tam konum, (2) yoksa ağ bağlantısından (IP) şehir —
- * BigDataCloud'un istemci ucu, anahtarsız, CORS açık; şirket VPN'inde çıkış
- * noktasının şehri olabilir, bu yüzden "tahmini" diye SÖYLENİR. İzin istemi
- * YALNIZ "Konumumu kullan"a basınca açılır — açılışta kendiliğinden soran bir
- * sayfa reddedilir ve bir daha sorulamaz. Hiçbir şey diske yazılmaz: izni
- * tarayıcı hatırlıyor, sonraki açılış (1)'den gider.
- */
 import { WEATHER } from "@/lib/weatherPolicy"
 import { isSunDown } from "@/lib/sun"
 import { HOME_CITY, OFFICE_CITIES } from "@/data/worldCities"
@@ -30,7 +5,6 @@ import { HOME_CITY, OFFICE_CITIES } from "@/data/worldCities"
 const MET_URL = "https://api.met.no/weatherapi/locationforecast/2.0/compact"
 const BDC_URL = "https://api.bigdatacloud.net/data/reverse-geocode-client"
 
-/** Hava durumu türleri — şiddet sırasıyla (günün sembolü en şiddetlisi). */
 export const KINDS = [
   "clear",
   "partly",
@@ -46,12 +20,6 @@ export const KINDS = [
 ]
 const SEVERITY = new Map(KINDS.map((k, i) => [k, i]))
 
-/**
- * MET sembol kodu (`rainshowers_day`) → `{ kind, night, phase }`.
- * `phase` sembolün KENDİ eki ("day" · "night" · "polartwilight") ya da "":
- * `rain`, `cloudy`, `fog`, `heavyrain`, `snow`, `*andthunder` eksiz gelir ve
- * gece/gündüzü `parseForecast` güneşin yüksekliğinden çözer (`lib/sun.js`).
- */
 export function classifySymbol(code) {
   const raw = String(code ?? "")
   const phase = raw.match(/_(day|night|polartwilight)$/)?.[1] ?? ""
@@ -74,20 +42,13 @@ export function classifySymbol(code) {
   return { kind, night, phase }
 }
 
-// `+ 0`: −0,4 °C `Math.round` ile −0 olur ve Intl onu "-0°" yazıyordu (ölçüldü).
 const round = (n) => (Number.isFinite(n) ? Math.round(n) + 0 : null)
 const kmh = (ms) => (Number.isFinite(ms) ? Math.round(ms * 3.6) : null)
 const pad = (n) => String(n).padStart(2, "0")
-/**
- * BİTMEMİŞ saatler: başlangıcı + 1 saat şimdiden sonra olanlar. Tahmin 30 dk
- * önbellekte; saat dönünce listenin ilk girdisi geçen saati anlatıyordu ve
- * "Şimdi" damgası bitmiş bir saatin üstüne düşüyordu.
- */
 export function upcomingHours(hourly, now = Date.now()) {
   return (hourly ?? []).filter((h) => h.at.getTime() + 60 * 60 * 1000 > now)
 }
 
-/** Yerel gün anahtarı (`YYYY-MM-DD`) — `toISOString()` DEĞİL (UTC günü verir). */
 export function localDayKey(d) {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
 }
@@ -102,45 +63,12 @@ function summaryOf(entry) {
   )
 }
 
-/**
- * HİSSEDİLEN SICAKLIK — Avustralya Meteoroloji Bürosu'nun görünür sıcaklık
- * formülü (Steadman 1994; Open-Meteo'nun `apparent_temperature`ı da bu
- * aileden): AT = T + 0,33·e − 0,70·v − 4,00, `e` su buharı basıncı (hPa),
- * `v` 10 m rüzgârı (m/s). MET hissedileni VERMİYOR; uydurmuyoruz, ölçülen üç
- * değerden HESAPLIYORUZ — biri yoksa `null` ve gösterge hiç çizilmez.
- */
 export function apparentTemp(t, rh, windMs) {
   if (![t, rh, windMs].every(Number.isFinite)) return null
   const e = (rh / 100) * 6.105 * Math.exp((17.27 * t) / (237.7 + t))
   return t + 0.33 * e - 0.7 * windMs - 4.0
 }
 
-/**
- * MET `compact` yanıtı → `{ current, range24, hourly, days, coords, horizonKey }`.
- * Gün gruplaması TARAYICININ yerel saatine göre.
- *
- * ⚠️ **YAĞIŞ ZAMANA GÖRE TOPLANIR, SAATE GÖRE DEĞİL.** Gerçek yanıt (ölçüldü,
- * 2026-10-01): ilk ~60 girdi saatlik ve `next_1_hours` taşıyor, sonrası UTC
- * 00/06/12/18'de 6 saatlik. İlk sürüm 6 saatlik girdiyi "yerel saat 6'nın
- * katıysa" sayıyordu — İstanbul'da o girdiler 03/09/15/21'e düşüyor, yani
- * üçüncü günden sonraki yağış HİÇ sayılmıyordu. Artık her girdi kendi
- * aralığını kapatıyor (`covered`) ve kapalı aralığa düşen girdi atlanıyor:
- * hiçbir saat iki kez sayılmaz, saat dilimi ne olursa olsun.
- *
- * ⚠️ **GÜN, ÖĞLEDEN SONRASI VE SABAHI YOKSA ÇİZİLMEZ** (`complete`). Ufkun son
- * günü çoğu zaman birkaç örnekten ibaret; sabahsız bir gün en düşüğü,
- * öğleden sonrasız bir gün en yükseği eksik söyler. Böyle bir gün "tahmin
- * henüz yok" olur. Bugün bu kuralın dışında — kalan saatleri gösterilir.
- *
- * ⚠️ **"BUGÜNÜN EN YÜKSEĞİ" YOK, "ÖNÜMÜZDEKİ 24 SAAT" VAR** (`range24`). MET
- * geçmiş saatleri vermiyor: akşam bakan birine "bugün en yüksek 16°" demek,
- * öğlen 22° olmuşken yalan olurdu.
- *
- * Her gün ayrıca kendi DİLİMLERİNİ taşır (`slots`, pencerede güne basınca):
- * yanıt saatlikken saatlik, sonra 6 saatlik — yağışla AYNI `covered` kuralı,
- * yani bir saat iki dilimde görünmez. `step` dilimin kaç saat olduğu; `windMax`
- * (km/sa) ve `humidity` (ortalama %) o günün anlık değerlerinden.
- */
 export function parseForecast(json, now = new Date()) {
   const series = json?.properties?.timeseries ?? []
   if (!series.length) return null
@@ -149,10 +77,6 @@ export function parseForecast(json, now = new Date()) {
     .filter((x) => !Number.isNaN(x.at.getTime()))
   const first = entries.find((x) => x.at.getTime() >= now.getTime() - 60 * 60 * 1000) ?? entries[0]
   const inst = first.e.data?.instant?.details ?? {}
-  // ⚠️ GECE = sembolün eki, ek YOKSA güneş (saatin ortasında). Eksiz semboller
-  // (yağmur, bulut, sis, kar, fırtına) eskiden hep "gündüz" sayılıyordu ve gece
-  // 23:00'te yağmurlu bir şehirde gündüz gökyüzü çizilirdi. Koordinat yanıtın
-  // kendisinden (`geometry.coordinates` = [boylam, enlem, yükseklik]).
   const [lon, lat] = json?.geometry?.coordinates ?? []
   const symbolAt = (x) => {
     const s = classifySymbol(summaryOf(x.e))
@@ -192,7 +116,7 @@ export function parseForecast(json, now = new Date()) {
 
   const HOUR = 60 * 60 * 1000
   const byDay = new Map()
-  let covered = -Infinity // yağışı sayılmış aralığın sonu
+  let covered = -Infinity
   for (const x of entries) {
     const key = localDayKey(x.at)
     if (!byDay.has(key))
@@ -233,7 +157,7 @@ export function parseForecast(json, now = new Date()) {
       }
     }
     const code = summaryOf(x.e)
-    if (!code) continue // ufkun son girdisi yalnız anlık değer taşıyor
+    if (!code) continue
     const k = classifySymbol(code).kind
     day.kinds.push(k)
     if (h >= 8 && h <= 18) day.dayKinds.push(k)
@@ -269,11 +193,6 @@ export function parseForecast(json, now = new Date()) {
   }
 }
 
-/**
- * Koordinat İKİ ondalığa yuvarlanır (~1 km). MET en çok dört istiyor, ama
- * şehir ölçeğinde bir tahmin için iki fazlasıyla yeterli ve iki üçüncü
- * tarafa (MET · BigDataCloud) kişinin evinin konumunu göndermemek için.
- */
 function coord(n) {
   return Math.round(Number(n) * 100) / 100
 }
@@ -287,10 +206,6 @@ export async function fetchForecast(lat, lon, { signal } = {}) {
   return res.json()
 }
 
-/**
- * BigDataCloud istemci ucu: koordinat verilirse ters coğrafi kod, verilmezse IP'den şehir.
- * Ülke kodu ve il radyonun yeri için (`useRadioPlace`).
- */
 export async function lookupPlace({ lat, lon, locale = "tr", signal } = {}) {
   const p = new URLSearchParams({ localityLanguage: locale })
   if (Number.isFinite(lat) && Number.isFinite(lon)) {
@@ -311,10 +226,6 @@ export async function lookupPlace({ lat, lon, locale = "tr", signal } = {}) {
   }
 }
 
-/**
- * Konum hiç bulunamazsa (IP servisi ağda ya da tarayıcıda engelli) merkez ofis: İstanbul,
- * "tahmini" ve `fallback` işaretli. Kart boş kalmasın; doğrusu için "Konumumu kullan".
- */
 export function homePlace(locale = "tr") {
   const home = OFFICE_CITIES.find((c) => c.id === HOME_CITY)
   return {
@@ -328,7 +239,6 @@ export function homePlace(locale = "tr") {
   }
 }
 
-/** Tarayıcının konum izni ZATEN verilmiş mi (istem açmadan sorar). */
 export async function geolocationGranted() {
   try {
     const st = await navigator.permissions?.query?.({ name: "geolocation" })
@@ -338,7 +248,6 @@ export async function geolocationGranted() {
   }
 }
 
-/** Tam konum — yalnız izin verilmişken ya da kullanıcı bastığında çağrılır. */
 export function currentPosition() {
   return new Promise((resolve, reject) => {
     if (!navigator.geolocation)

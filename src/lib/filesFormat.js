@@ -2,7 +2,6 @@ import { fold } from "@/lib/fold"
 import { dayBucket } from "@/lib/filesDates"
 import { bcp47, getDateTimeFormat } from "@/lib/intl-cache"
 
-/** Satırın biçimi: boyut, zaman, ad vurgusu, dışarıda açılan türler — `lib/filesQuery.js`in parçası. */
 
 const UNITS = ["B", "KB", "MB", "GB", "TB"]
 const numberFormats = new Map()
@@ -13,10 +12,6 @@ function numberFormat(locale, digits) {
   return numberFormats.get(key)
 }
 
-/**
- * Bayt → "1,2 MB" (dile göre ondalık ayıracı). `fileMeta.formatSize` "1.2 MB"
- * yazıyordu — Türkçede virgül.
- */
 export function formatBytes(bytes, locale) {
   if (bytes == null || Number.isNaN(Number(bytes))) return ""
   let n = Number(bytes)
@@ -35,11 +30,6 @@ function relFormat(locale) {
   return relFormats.get(locale)
 }
 
-/**
- * Satırın "ne zaman"ı: yedi günün içinde göreli ("2 saat önce", "dün"),
- * ötesinde tarih ("12 Eyl"); geçmiş yıllarda YIL da ("12 Eyl 2024"). `now`
- * çağırandan (sayfanın dakika tiki) — render saf kalsın.
- */
 export function formatFileTime(iso, now, locale) {
   const t = iso ? Date.parse(iso) : NaN
   if (Number.isNaN(t)) return ""
@@ -64,11 +54,6 @@ function startOfDay(t) {
   return d.getTime()
 }
 
-/**
- * Addaki eşleşme aralıkları `[[başlangıç, bitiş], …]` — metin katlanarak
- * aranıyor (ı/İ, aksanlar). `fold` karakter sayısını çoğunlukla korur;
- * korumadığı nadir adda vurgu hiç çizilmez (yanlış harfi boyamaktansa).
- */
 export function highlightRanges(name, text) {
   const words = fold(text)
     .split(/\s+/)
@@ -95,21 +80,8 @@ export function highlightRanges(name, text) {
   return merged
 }
 
-/**
- * Önizleme penceresi işe yaramayan türler (sayfa, kısayol, OneNote…): doğrudan yeni sekme.
- * ⚠️ HTML burada DEĞİL: yeni sekmedeki SharePoint onu İNDİRİYORDU; pencere onu
- * kendisi çiziyor (`lib/htmlPreview.js`, docs/features/header-panelleri.md).
- */
 const EXTERNAL_EXTS = new Set(["aspx", "url", "one", "onetoc2", "lnk", "exe", "msi"])
 
-/**
- * Satır önizleme yerine yeni sekmede mi açılmalı? Yalnız bağlantılar ve
- * önizlemesi anlamsız türler (sayfa, kısayol, OneNote…).
- *
- * ⚠️ ADRESİ (sürücü+öğe) OLMAYAN DOSYA DA PENCEREYİ AÇAR: çıplak `webUrl` Office
- * belgesini İNDİRİYORDU. Pencere önizleme oluşturamasa da "TYRO ile özetle ·
- * İndir · Word'de aç" eylemlerini sunuyor.
- */
 export function opensExternally(item) {
   return item.kind === "link" || (item.kind === "file" && !item.cdn && EXTERNAL_EXTS.has(item.ext))
 }

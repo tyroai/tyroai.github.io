@@ -8,14 +8,12 @@ import { cn } from "@/lib/utils"
 import { hostOf, isShown, KIND } from "./catalogLogic"
 import { RowMenu } from "./RowMenu"
 
-// Çözümler kartlarıyla aynı üç muamele: aynı kayıt iki yerde aynı görünür (logo/ikon = içerik).
 const TONE = {
   agent: "bg-gradient-to-br from-brand-from via-brand-via to-brand-to text-brand-on-ramp",
   aiApp: "bg-brand-soft text-brand-on-soft",
   businessApp: "bg-brand-fill-deep text-white",
 }
 
-/** Kaydın logo/ikon kutusu — satırda ve formun önizlemesinde aynı. */
 export function LogoBox({ item, kind, className }) {
   return (
     <span
@@ -34,11 +32,6 @@ export function LogoBox({ item, kind, className }) {
 const STEP =
   "grid size-11 place-items-center rounded-full text-foreground/70 transition hover:bg-foreground/[0.06] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
 
-/**
- * Kartsız liste satırı: sıra numarası (farede üstüne gelince sürükleme tutamağı), logo, ad + tek
- * satır soluk ayrıntı, kapalıysa çip, ⋯ menüsü. Satıra tıklamak / Enter düzenler; Alt+↑/↓ taşır.
- * Telefonun "Sırala" kipinde menü yerine 44 px ↑/↓ düğmeleri.
- */
 export function CatalogRow({
   item,
   kind,
@@ -71,7 +64,6 @@ export function CatalogRow({
       onMove(e.key === "ArrowUp" ? -1 : 1)
       return
     }
-    // Oklar satırdan satıra (Linear/Gmail): Tab her satırda iki durak, uzun listede yorar.
     const li = e.currentTarget.closest("li")
     const next = e.key === "ArrowUp" ? li?.previousElementSibling : li?.nextElementSibling
     next?.querySelector("[data-main]")?.focus()
@@ -83,15 +75,13 @@ export function CatalogRow({
       className={cn(
         "group relative flex min-h-14 items-center gap-2 py-1.5 pe-1 ps-1 transition-colors duration-700 pointer-coarse:min-h-16",
         !sortMode && "hover:bg-foreground/[0.025]",
-        // Yeni eklenen satır bir an belirir (Shopify): listenin sonuna düştüğü görünsün.
         flash && "bg-foreground/[0.05] hover:bg-foreground/[0.05]",
         dragging && "opacity-40",
-        // Bırakma yeri: satırın üstünde marka çizgisi.
         dropTarget && "shadow-[inset_0_2px_0_var(--brand)]",
       )}
     >
-      {/* Telefonda sıra numarası yalnız Sırala kipinde: dar satırda yer açıklamanın (ekran
-          okuyucu sırayı yine duyar). */}
+      {
+}
       <span
         aria-hidden="true"
         className={cn(
@@ -108,7 +98,7 @@ export function CatalogRow({
           />
         )}
       </span>
-      {/* Sırala kipinde satır bir şey açmaz: düğme değil, düz içerik. */}
+      { }
       <Main
         {...(sortMode
           ? {}

@@ -1,17 +1,10 @@
-/* Ufukta (`HorizonWidget`) — tembel CSS: zaman çizelgesinin çizgisi, düğümler, sıradaki hedefin
-   halesi ve Renkli görünümde karoların okunurluğu. Renkler token'dan; hareket yok (kart camın
-   içinde de duruyor, sürekli animasyon yasak). */
 
-/* Tarih karosu (`DateTile`): ölçü ve yazı burada — ilk CSS'e yeni sınıf girmesin. Sakin karo
-   kartın üstünde hafif kabarık (üstte ışık çizgisi); koyu temada gölgesiz cam. */
 .hz-tile {
   width: 3.5rem;
   height: 3.25rem;
   border-radius: 0.875rem;
   row-gap: 0.1875rem;
 }
-/* Kompakt karo (dar ve orta kartın satırları): ay ve gün — panonun satırına üç hedef sığsın; yıl
-   ayrıntıda ve satırın açıklamasında. */
 .hz-tile[data-size="sm"] {
   width: 2.5rem;
   height: 2.5rem;
@@ -50,7 +43,6 @@
 .hz-tile[data-size="lg"] :is(.hz-month, .hz-year) {
   font-size: 0.6875rem;
 }
-/* Sakin karoda ay, takvim yaprağı gibi paletin mürekkebiyle. */
 .hz-tile[data-tone="base"] .hz-month {
   color: var(--brand-ink);
 }
@@ -64,8 +56,6 @@
   box-shadow: none;
 }
 
-/* Sıradaki hedef: dolgunun üstünde paletin rampasından yumuşak bir ışık (yalnız üst köşede, yazının
-   altında koyulaşır — beyaz yazı AA kalır) ve çevresinde hale. */
 .hz-tile[data-tone="next"] {
   background-image:
     radial-gradient(
@@ -79,7 +69,6 @@
     0 10px 22px -10px color-mix(in oklab, var(--brand-from) 65%, transparent);
 }
 
-/* Yatay yol haritası: düğümler bir çizginin üstünde, sütunlar eşit. */
 .hz-road {
   position: relative;
   grid-template-columns: repeat(var(--hz-cols, 4), minmax(0, 1fr));
@@ -126,7 +115,6 @@
   box-shadow: none;
 }
 
-/* Boş durumun güneşi: paletin hafif ışığı. */
 .hz-sun {
   background: radial-gradient(
     circle at 50% 75%,
@@ -135,15 +123,11 @@
   );
 }
 
-/* Açık paletin Renkli'sinde (şeftali, nane) kırmızı degradede okunmuyor: gecikmiş olan kartın koyu
-   mürekkebiyle yazılır — "gecikti" sözcüğü anlamı taşır. */
 [data-widget-look="palette"].look-light [data-widget="horizon"] {
   --danger: var(--foreground);
   --danger-ink: var(--foreground);
 }
 
-/* RENKLİ görünüm: kart zaten paletin degradesi — sıradaki karo mürekkebin rengiyle ters döner
-   (rampa üstünde rampa kaybolurdu), öteki karolar ince bir buğu. */
 [data-widget-look="palette"] .hz-tile[data-tone="next"] {
   background-image: none;
   background-color: var(--foreground);
@@ -162,8 +146,6 @@
   box-shadow: 0 0 0 4px rgb(255 255 255 / 0.18);
 }
 
-/* Dar kartta satırın bilgisi sadeleşir (kartın iç genişliği): adım halkası düşer — kalan süre hep
-   görünür, satır sağdan kesilmez. */
 @container widget (max-width: 9rem) {
   .hz-meta-steps {
     display: none;

@@ -5,11 +5,6 @@ import { useLocale } from "@/hooks/useLocale"
 import { Catalog } from "./catalog/Catalog"
 import { NotAdmin, SkeletonRows } from "./catalog/CatalogStates"
 
-/**
- * Üç değerli kapı (+ sorulamadı): `undefined` = grup üyeliği henüz soruluyor (iskelet), `true` =
- * katalog, `UNKNOWN` = soru sorulamadı (ret değil; Tekrar dene kancayı yeniden kurar — sonuç
- * önbelleğe yazılmadığı için yeniden sorar), `false` = yönetici değil.
- */
 function AdminGate({ onRetry }) {
   const verdict = useIsAppAdmin()
   const failure = useAppAdminFailure()
@@ -18,12 +13,6 @@ function AdminGate({ onRetry }) {
   return <NotAdmin unknown={verdict === UNKNOWN} onRetry={onRetry} detail={failure} />
 }
 
-/**
- * Katalog yönetimi (asistanlar, AI ürünleri, iş uygulamaları). Profilin "Katalog" bölümünde
- * gömülü yaşar (`embedded`): sayfa başlığı profilin, burada ilk satır tür sekmeleri. `/settings`
- * adresi `/profile?tab=catalog`e yönlenir; gömülü olmayan kip yalnız kendi başlığını ekler.
- * Ayrıntı: `docs/features/profil-katalog.md`.
- */
 export function SettingsPage({ embedded = false } = {}) {
   const { t } = useLocale()
   const [attempt, setAttempt] = useState(0)

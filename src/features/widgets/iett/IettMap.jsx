@@ -5,7 +5,6 @@ import { useTheme } from "@/hooks/useTheme"
 import { cn } from "@/lib/utils"
 import "./iettMap.css"
 
-// Harita altlığı: OpenFreeMap (ücretsiz, anahtarsız, ticari kullanıma açık; OpenStreetMap verisi).
 const STYLE = (dark) => `https://tiles.openfreemap.org/styles/${dark ? "dark" : "positron"}`
 const BUS_SVG =
   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 17v2M18 17v2"/><rect x="4" y="3" width="16" height="14" rx="3"/><path d="M4 11h16M8 14h.01M16 14h.01"/></svg>'
@@ -22,19 +21,12 @@ function el(className, html) {
   return node
 }
 
-/** Paletin üç tonu (çizgi için CSS değişkenlerinden; harita CSS değişkeni okumaz). */
 function brand() {
   const css = getComputedStyle(document.documentElement)
   const v = (n, d) => css.getPropertyValue(n).trim() || d
   return { from: v("--brand-via", "#dd2a7b"), to: v("--brand-text", "#8134af") }
 }
 
-/**
- * İETT'nin mini haritası — durak iğnesi (adıyla), varsa hat numaralı otobüs ve otobüsten durağa
- * kalan yol (palet degradesi), güzergahın gerisi soluk. Etkileşimsiz (pencerede kaydırmayla
- * çekişmesin). Kod tembel: yalnız harita gösterilince iner. WebGL yoksa ya da altlık yüklenmezse
- * `onFail` çağrılır, harita yerini bırakır.
- */
 export default function IettMap({ stop, bus, route, path, label, className, onFail, children }) {
   const box = useRef(null)
   const map = useRef(null)
@@ -43,7 +35,6 @@ export default function IettMap({ stop, bus, route, path, label, className, onFa
   const dark = theme === "dark"
   const [ready, setReady] = useState(false)
 
-  // Harita bir kez kurulur; tema değişince stil değişir.
   useEffect(() => {
     if (!box.current) return undefined
     let m
@@ -71,11 +62,8 @@ export default function IettMap({ stop, bus, route, path, label, className, onFa
       map.current = null
       setReady(false)
     }
-    // Stil ve kaynaklar aşağıdaki etkilerde güncellenir; kurulum yalnız kutu ve temayla.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [dark])
 
-  // Çizgiler ve işaretler.
   useEffect(() => {
     const m = map.current
     if (!m || !ready) return

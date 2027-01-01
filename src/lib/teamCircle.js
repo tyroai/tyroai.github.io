@@ -1,16 +1,4 @@
 import { ymd } from "@/lib/leaveDays"
-/**
- * Ekibim'in ÇEVRESİ (saf) — Anasayfa'daki "Çevrem"in ekip tanımıyla aynı (`lib/myCircle.js`):
- * yöneticim + aynı yöneticiye bağlı olanlar + bana bağlı olanlar; ben hariç, her kişi bir kez.
- * Üyeler Graph'tan, Self Servis kişi biçiminde (`memberFromGraph`); kişi olmayan nesneler ve
- * kapalı hesaplar Graph eşlemesinde zaten düşer (`isTeamMember`).
- *
- * Her üyede `relation`: "report" (bana bağlı) · "manager" (yöneticim) · "peer" (aynı yöneticiye
- * bağlı). İlişki gizlilik kuralının anahtarı: izin türü ve bakiye YALNIZ "report"ta
- * (`lib/selfServiceTeamPrivacy.js`). Bilinmeyen ilişki en kısıtlısı sayılır ("peer").
- * "self": Ekibim'in listesinde ve çizelgesinde kişinin KENDİSİ (`selfMember`) — ekip sorgusuna
- * girmez, verisi kişinin kendi Self Servis kayıtlarından.
- */
 export const RELATION = Object.freeze({
   report: "report",
   manager: "manager",
@@ -18,27 +6,19 @@ export const RELATION = Object.freeze({
   self: "self",
 })
 
-/** Üyenin ilişkisi; bilinmeyen ya da boş → "peer" (en kısıtlı). */
 export function relationOf(member) {
   const r = member?.relation
   return r === RELATION.report || r === RELATION.manager || r === RELATION.self ? r : RELATION.peer
 }
 
-/** Bana bağlı mı — izin türü ve bakiye yalnız bunda. */
 export const isReport = (member) => member?.relation === RELATION.report
 
-/** Kişinin kendisi mi (Ekibim'de "Sen"). */
 export const isSelf = (member) => member?.relation === RELATION.self
 
-/** İzin türü ve bakiye görünür mü: bana bağlıda ve kişinin kendisinde. */
 export const seesAll = (member) => isReport(member) || isSelf(member)
 
 const isoDay = (d) => (d instanceof Date && !Number.isNaN(d.getTime()) ? ymd(d) : "")
 
-/**
- * Self Servis profilinden (`buildProfile`) Ekibim üyesi biçiminde kişinin kendisi
- * (`memberFromGraph` alanları + `relation: "self"`); adres yoksa null.
- */
 export function selfMember(profile) {
   const address = lower(profile?.address)
   if (!address) return null
@@ -64,13 +44,6 @@ const lower = (v) =>
     .trim()
     .toLowerCase()
 
-/**
- * Ekibi kurar: `reports` (bana bağlılar), `manager` (yöneticim, yoksa null), `peers`
- * (yöneticimin bağlıları — ben de içindeyim). `self` = `{ ids, addresses }`: dizin kimliğim ve
- * adreslerim, çıkarılır. Aynı kişi iki listede çıkarsa ilk ilişki kalır; öncelik bugünkü
- * davranışı korur: bana bağlı > yönetici > ekip arkadaşı. Sıra: bana bağlılar, yönetici, ekip
- * arkadaşları (listeler kendi içinde geldiği sırada — Graph eşlemesi ada göre dizer).
- */
 export function buildTeam({ reports = [], manager = null, peers = [], self = {} } = {}) {
   const myIds = new Set((self.ids ?? []).map(lower).filter(Boolean))
   const myAddresses = new Set((self.addresses ?? []).map(lower).filter(Boolean))
@@ -92,22 +65,14 @@ export function buildTeam({ reports = [], manager = null, peers = [], self = {} 
   return out
 }
 
-/** Ekibin sayıları: `size` (herkes), `reports` (bana bağlı), `teammates` (yönetici + ekip arkadaşı). */
 export function teamCounts(people) {
   const list = people ?? []
   const reports = list.filter(isReport).length
   return { size: list.length, reports, teammates: list.length - reports }
 }
 
-// Cevap beklenen, okunan ya da hiç sorulamayan (oturum yok): bunlar "okunamadı" değil.
 const NOT_FAILED = new Set(["loading", "ready", "unauthenticated"])
 
-/**
- * Üç Graph parçasının durumu (`{ reports, manager, peers }`) → `{ status, failed }`. Bir parça
- * bekleniyorsa "loading"; en az biri okunduysa "ready" (okunamayan boş sayılır); hiçbiri
- * okunamadıysa bana bağlıların durumu. `failed`: okunamayan parçaların adları (izin · ağ) —
- * ekran eksik listeyi söyler ve yeniden sorar; yönetici okunamazsa ekip arkadaşları da.
- */
 export function teamStatus(parts) {
   const entries = Object.entries(parts ?? {})
   const statuses = entries.map(([, s]) => s)

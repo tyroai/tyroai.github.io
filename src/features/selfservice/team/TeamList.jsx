@@ -9,7 +9,6 @@ import { others, peopleText } from "./teamText"
 
 const HEAD = "text-[0.6875rem] font-medium text-muted-foreground"
 
-/** Bir bölüm: başlık (kişi sayısıyla), genişte sütun başlıkları (süs), satırlar. */
 function Group({ title, rows, balance, wide, photos, presence, status, onOpen }) {
   const { t, locale } = useLocale()
   const phone = usePhone()
@@ -34,7 +33,7 @@ function Group({ title, rows, balance, wide, photos, presence, status, onOpen })
         <span className={cn(HEAD, COL.tenure)}>{t("selfService.team.list.tenure")}</span>
         <span className="w-4 shrink-0" />
       </div>
-      {/* Telefon düzeninde kart yok: satırlar ayraçlı. */}
+      { }
       <ul
         className={cn(
           "mt-1.5 divide-y divide-border/60",
@@ -57,13 +56,6 @@ function Group({ title, rows, balance, wide, photos, presence, status, onOpen })
   )
 }
 
-/**
- * Ekip listesi — Graph'tan gelen ekip, ERP'den durum ve (yalnız bana bağlılarda) bakiye. İki
- * bölüm varsa ayrı başlıklarla: "Bana bağlı olanlar" önce, "Ekip arkadaşlarım" sonra (yönetici
- * önde, "Yöneticim" etiketli); tek bölümde başlık "Ekip üyeleri". "Kalan yıllık izin" sütunu
- * yalnız bana bağlılar bölümünde. Satır kişi bölmesini açar; ↑/↓ bölümler arasında da sürer.
- * Genişte sütun başlıkları süs (`aria-hidden`): satırların okunur etiketleri kendi içinde.
- */
 export function TeamList({ rows, groups, photos, presence, status, onOpen, className }) {
   const { t } = useLocale()
   const list = groups ?? [{ id: "reports", rows }]

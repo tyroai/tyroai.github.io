@@ -26,28 +26,8 @@ import { accountOf, tempId } from "@/lib/todoIds"
 import { onSessionClear } from "@/lib/sessionCache"
 import { onWake } from "@/lib/sleepMode"
 
-/**
- * To-Do sayfasının TEK veri kapısı — Microsoft To Do'nun tamamı.
- *
- * ⚠️ **ÖNBELLEK BELLEKTE, HESAP ANAHTARLI** ve çıkışta düşüyor
- * (`clearTodoBoardCache`, `lib/sessionCache`): görev başlıkları ve notları kişinin
- * kendi verisi, ortak bir tarayıcıda diske yazılmaz (`useFocusTasks`in
- * kuralı). 15 dk tazelik; sekmeye dönüşte bayatsa yeniden okunuyor — Outlook
- * ya da telefondan eklenen iş sayfaya öyle düşüyor.
- *
- * ⚠️ **DEĞİŞİKLİKLER İYİMSER.** Tıklama hemen görünür, To Do reddederse eski
- * hâline döner ve bildirim çıkar. Her tıklamayı bir ağ turuna bağlamak, bir
- * görev listesinde yapılabilecek en yavaş şeydi.
- *
- * ⚠️ **AKIŞIM'LA EŞİTLİ** (`lib/todoSync.js`): burada yapılan her değişiklik
- * Akışım'ın "Bugünün odağı" önbelleğini bayat sayar; oradaki değişiklik de
- * bunun önbelleğini.
- *
- * ⚠️ **KISMİ SONUÇ ÖNBELLEĞE GİRMEZ** (okunamayan liste varsa): bir sonraki
- * açılış eksik listeyi yeniden sorsun, 15 dk boyunca eksik kalmasın.
- */
 
-let cache = null // { key, at, data }
+let cache = null
 const FRESH_MS = 15 * 60_000
 
 export function clearTodoBoardCache() {
@@ -56,8 +36,6 @@ export function clearTodoBoardCache() {
 }
 onSessionClear(clearTodoBoardCache)
 
-// Akışım yazdıysa bu önbellek bayat — bir sonraki açılış yeniden okusun.
-// Başka bir pano örneğinin yazması önbelleği zaten günceller (`mutate`); öteki yüzeyler bayatlatır.
 onTodoChanged((s) => !String(s).startsWith("board") && cache && (cache = { ...cache, at: 0 }))
 
 export function useTodoBoard() {
@@ -78,8 +56,6 @@ export function useTodoBoard() {
     if (!key) return undefined
     const fresh = cache && cache.key === key && Date.now() - cache.at < FRESH_MS
     if (fresh && nonce === 0) {
-      // Tazeyse ağa çıkılmaz; durum zaten önbellekten kuruldu.
-      // eslint-disable-next-line react-hooks/set-state-in-effect
       setState((s) =>
         s.key === key && s.status === "ready" ? s : { key, status: "ready", ...cache.data },
       )
@@ -91,7 +67,6 @@ export function useTodoBoard() {
       const pending = pendingRefresh.current
       pendingRefresh.current = null
       if (res.status !== STATUS.ready) {
-        // ⚠️ Yenileme düşerse ekrandaki tablo SİLİNMEZ (Keşfet'in dersi).
         setState((s) =>
           pending && s.key === key && s.status === "ready"
             ? s
@@ -119,9 +94,6 @@ export function useTodoBoard() {
         truncated: res.truncated,
         stepsInline: res.stepsInline,
       }
-      // ⚠️ Satırların SONRADAN öğrendiği adımlar (sorgu adım getirmediyse)
-      // yenilemede kaybolmasın: görev değişmediyse (`modifiedAt`) eski adımlar
-      // yeni kayda taşınır. Güncelleyici saf değil ama eş-güçlü (StrictMode).
       setState((prev) => {
         const old =
           prev.key === key && Array.isArray(prev.tasks)
@@ -154,19 +126,14 @@ export function useTodoBoard() {
     }
   }, [key, nonce, instance])
 
-  // Başka yüzey yazdıysa açık kart hemen yeniden okur (`useTodoChangeRefresh`).
-  // Her pano örneği ayrı kaynak: sesli not (header) ya da başka bir yüzeyin panosu görev ekleyince
-  // ekrandaki pano (Kadran'ın Yarın'ı, To Do) hemen yeniden okur; yalnız kendi yazdığını yok sayar.
   const self = useOwnTodoSource("board", bump, 800)
 
-  // Sekmeye dönüşte bayatsa tazele.
   useEffect(() => {
     if (!key) return undefined
     const onVisible = () => {
       if (document.hidden) return
       if (!cache || cache.key !== key || Date.now() - cache.at > FRESH_MS) setNonce((n) => n + 1)
     }
-    // Uyanınca (sekmeye dönüş ya da 15 dk boşluktan sonra ilk dokunuş): `lib/sleepMode`.
     return onWake(onVisible)
   }, [key])
 
@@ -176,7 +143,6 @@ export function useTodoBoard() {
       : { key, status: key ? "loading" : STATUS.unauthenticated, lists: [], tasks: [] }
   const account = accountOf(instance, key)
 
-  /** Durumu ve önbelleği birlikte değiştirir (önbellek varsa). */
   const mutate = useCallback(
     (fn) => {
       setState((s) => {
@@ -203,7 +169,6 @@ export function useTodoBoard() {
     [mutate],
   )
 
-  /* ── Görevler ─────────────────────────────────────────────────────── */
 
   const addTask = useCallback(
     ({ title, listId, dueKey = null, importance = "normal", note = "", linked = null }) => {
@@ -242,7 +207,6 @@ export function useTodoBoard() {
         linked,
       }).then((res) => {
         if (res.status === STATUS.ready && res.task) {
-          // Yeni görevin adımı yok — `[]`, satır onu ayrıca sormasın.
           mutate((s) => ({
             tasks: s.tasks.map((x) =>
               x.id === temp.id ? { ...res.task, steps: res.task.steps ?? [] } : x,
@@ -260,10 +224,6 @@ export function useTodoBoard() {
     [current.defaultListId, current.status, mutate, instance, account, changed, fail],
   )
 
-  /**
-   * Bir görevin alanlarını değiştirir. `changes`: `title` · `importance` ·
-   * `done` · `dueKey` · `note` · `reminderAt` · `recurrence`.
-   */
   const updateTask = useCallback(
     (id, changes) => {
       const task = current.tasks.find((x) => x.id === id)
@@ -287,12 +247,6 @@ export function useTodoBoard() {
           fail(res)
           return false
         }
-        // Sunucunun cevabı (varsa) YETKİLİ: tekrarlayan bir görev tamamlanınca
-        // To Do bir SONRAKİ örneği yeni bir görev olarak yaratıyor; o yeni
-        // görev ancak yenilemeyle gelir — tamamlanan tekrarlı işte tabloyu
-        // tazele ki sıradaki örnek görünsün.
-        // ⚠️ PATCH cevabı adımları TAŞIMIYOR (`undefined`): satırdaki bilinen
-        // adımlar silinmesin.
         if (res.task)
           mutate((s) => ({
             tasks: s.tasks.map((x) =>
@@ -332,7 +286,6 @@ export function useTodoBoard() {
     [current.tasks, mutate, instance, account, fail, changed],
   )
 
-  /* ── Adımlar ve bağlı kaynaklar (görev açılınca) ───────────────────── */
 
   const loadSteps = useCallback(
     (task) => fetchSteps(instance, account, { listId: task.listId, taskId: task.id }),
@@ -360,14 +313,8 @@ export function useTodoBoard() {
       ),
     [instance, account, fail],
   )
-  /**
-   * Satırın adımları — YEREL (ağ yok): ayrıntı panelinin adım listesi ya da
-   * satırın kendi sorgusu sonucu buraya yazar, satır ve panel aynı adımları
-   * göstersin.
-   */
   const setTaskSteps = useCallback((id, steps) => patchTask(id, { steps }), [patchTask])
 
-  /** Satırdan adım işaretleme — iyimser, To Do reddederse geri döner. */
   const toggleStep = useCallback(
     (task, step) => {
       const flip = (done) => (list) =>
@@ -410,7 +357,6 @@ export function useTodoBoard() {
     [instance, account, fail],
   )
 
-  /* ── Listeler ─────────────────────────────────────────────────────── */
 
   const addList = useCallback(
     async (name) => {
@@ -466,7 +412,6 @@ export function useTodoBoard() {
     [instance, account, mutate, fail, changed],
   )
 
-  /* ── Yenile · bağlan ──────────────────────────────────────────────── */
 
   const refresh = useCallback(() => {
     if (cache && cache.key === key) cache = { ...cache, at: 0 }

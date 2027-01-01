@@ -8,11 +8,6 @@ import { useFits } from "@/hooks/useFits"
 import { cn } from "@/lib/utils"
 import { physicalPlace } from "./meetingPlace"
 
-/**
- * Temsilî harita (gerçek harita değil): kavisli kıyı, parklar, bina
- * blokları, ana/ara yollar ve vurgulu güzergâh. İğne bandın orta hücresinde
- * (`MapPin`). `slice` ile ortalanır — bant kısalınca kenarlardan kırpılır.
- */
 function MapArt() {
   return (
     <svg
@@ -22,12 +17,12 @@ function MapArt() {
       aria-hidden="true"
     >
       <rect width="320" height="140" className="fill-[#f3f2ee] dark:fill-[#222624]" />
-      {/* Su: kavisli kıyı */}
+      { }
       <path
         d="M210 140C222 112 252 104 276 92C298 81 312 66 330 58V140Z"
         className="fill-[#cfe4f4] dark:fill-[#1c3142]"
       />
-      {/* Parklar */}
+      { }
       <rect
         x="-6"
         y="-6"
@@ -45,7 +40,7 @@ function MapArt() {
         className="fill-[#d7ebcf] dark:fill-[#243629]"
       />
       <circle cx="132" cy="122" r="16" className="fill-[#d7ebcf] dark:fill-[#243629]" />
-      {/* Bina blokları */}
+      { }
       <g className="fill-[#e6e4de] dark:fill-[#2b302d]">
         <rect x="100" y="10" width="42" height="26" rx="4" />
         <rect x="166" y="10" width="46" height="26" rx="4" />
@@ -53,16 +48,16 @@ function MapArt() {
         <rect x="166" y="70" width="46" height="24" rx="4" />
         <rect x="20" y="70" width="50" height="24" rx="4" />
       </g>
-      {/* Ara yollar */}
+      { }
       <g className="stroke-white dark:stroke-[#353b37]" strokeWidth="4" strokeLinecap="round">
         <path d="M90 -10V150M156 -10V150M226 -10V60M-10 102H220" />
       </g>
-      {/* Ana yollar: gri kenar + beyaz şerit */}
+      { }
       <g strokeLinecap="round">
         <path d="M-10 56H330" className="stroke-[#d9d6cf] dark:stroke-[#3e4440]" strokeWidth="11" />
         <path d="M-10 56H330" className="stroke-white dark:stroke-[#4a514c]" strokeWidth="8" />
       </g>
-      {/* Güzergâh */}
+      { }
       <path
         d="M-10 128C60 120 96 84 150 70S250 40 330 20"
         fill="none"
@@ -74,12 +69,10 @@ function MapArt() {
   )
 }
 
-/** Çevrim içi toplantının zemini: sakin, düz nötr ton (renkli yüzey Anasayfa'da tek: yardım kartı). */
 function OnlineArt() {
   return <span aria-hidden="true" className="absolute inset-0 bg-foreground/[0.04]" />
 }
 
-// Rozetten yayılan halkalar (px): dışa doğru silikleşir, bant kenarında kırpılır.
 const RINGS = [
   [64, "border-brand/25 dark:border-white/[0.12]"],
   [108, "border-brand/[0.16] dark:border-white/[0.08]"],
@@ -87,8 +80,6 @@ const RINGS = [
   [220, "border-brand/[0.06] dark:border-white/[0.03]"],
 ]
 
-// Rozetin içi: Teams toplantısında Teams'in logosu, başka sağlayıcıda
-// kamera, linksiz etkinlikte takvim; link aranırken boş (sonra belirir).
 const GLYPH = {
   teams: <TeamsLogo className="size-4 @[3rem]:size-5" />,
   video: (
@@ -107,11 +98,6 @@ const GLYPH = {
   ),
 }
 
-/**
- * Çevrim içi toplantı: ortada cam bir rozet ve ondan yayılan ince halkalar.
- * Orta hücre daraldıkça rozet küçülür, çok darsa hiç çizilmez (köşedekilere
- * binmesin).
- */
 function OnlineEmblem({ kind }) {
   return (
     <span aria-hidden="true" className="relative grid place-items-center @max-[1.5rem]:hidden">
@@ -136,12 +122,6 @@ function OnlineEmblem({ kind }) {
   )
 }
 
-/**
- * Haritanın iğnesi. Üzerine gelince (klavyede odakta, dokunmatikte hep) yerinde
- * konum ikonu ve "Konum" etiketine döner — orta hücrede, köşedeki geri sayıma
- * binmez. Yazının sığıp sığmadığı ölçülür (`useFits`, dile göre değişir);
- * sığmıyorsa etiket bandın dibine iner — hiçbir genişlikte yalnız ikon değil.
- */
 function MapPin({ label }) {
   const box = useRef(null)
   const ghost = useRef(null)
@@ -171,7 +151,6 @@ function MapPin({ label }) {
         aria-hidden="true"
         className={cn(
           PIN_LABEL,
-          // Dar hücrede iğnenin yerine sığmıyor: hücrenin ortasında bandın dibine, köşedekilerin altına iner.
           fits
             ? "max-w-full [grid-area:1/1]"
             : "absolute -bottom-1 left-1/2 -translate-x-1/2 gap-0.5 px-1.5 py-0.5 text-[0.6875rem]",
@@ -190,14 +169,6 @@ const PIN_LABEL =
 const CHIP =
   "relative z-10 flex shrink-0 items-center rounded-full bg-white/85 px-2.5 py-1 text-[0.6875rem] font-semibold text-foreground/80 shadow-sm backdrop-blur-md dark:bg-black/45"
 
-/**
- * Kartın üst bandı — yer varsa temsilî harita (kendisi Google Haritalar yol
- * tarifi bağlantısı), yoksa paletin degradesi ve rozet (`kind`: teams ·
- * video · none · pending). Üstte tek
- * sıra: solda tarih kutucuğu (`tile`), sağda geri sayım, aradaki boşluğun
- * ortasında iğne ya da rozet — sıra esnek, hiçbiri diğerine binmez. Bant
- * esnektir (`flex-1`): kartta yer kaldıkça uzar, sıkışınca kısalır.
- */
 export function MeetingThumb({ event, kind, tile, countdown, pinLabel, mapsLabel, className }) {
   const place = physicalPlace(event)
   const Tag = place ? "a" : "div"

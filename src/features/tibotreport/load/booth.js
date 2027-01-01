@@ -1,5 +1,3 @@
-// Yükleme görseli: gişe. Gelen ayın bileti yazıcıdan çıkar, kopar ve yelpazedeki yerine gider. Birkaç ay
-// birden gelirse yazıcı hızlanır. Fare: altındaki bilet yükselir. Basınca yelpazeden dalga geçer.
 import { H, W, outline, paste, printTicket, topicColors } from "./ticket"
 
 const SLOT = 70
@@ -13,19 +11,16 @@ const WAVE_S = 1.2
 const clamp = (v) => Math.min(1, Math.max(0, v))
 const mix = (a, b, p) => a + (b - a) * p
 const ease = (p) => (p < 0.5 ? 4 * p ** 3 : 1 - (2 - 2 * p) ** 3 / 2)
-/** Yazıcı kâğıdı adım adım sürer. */
 const feed = (p) => {
   const at = Math.floor(p * FEEDS)
   return clamp((at + 1 - (1 - clamp((p * FEEDS - at) * 1.5)) ** 3) / FEEDS)
 }
 
-/** `get()` her karede okunur: `{ jobs, name, face(job) }`. Döner: durdurma. */
 export function startBooth(canvas, get) {
   const g = canvas.getContext("2d")
   if (!g) return () => {}
   const calm = window.matchMedia("(prefers-reduced-motion: reduce)")
   const look = { colors: topicColors(canvas.parentElement), scale: 1, font: "sans-serif" }
-  // Yazıcının rengi de CSS'ten (`.trl-booth`).
   const { fontFamily, color: shell } = getComputedStyle(canvas)
   look.font = fontFamily
   const tickets = new Map()
@@ -51,7 +46,6 @@ export function startBooth(canvas, get) {
     g.restore()
   }
 
-  /** Biten ay sıraya girer; öndeki bilet basılır, bitince uçmaya başlar. */
   const advance = (jobs, dt, now) => {
     for (const job of jobs) {
       if (job.state !== "done") tickets.delete(job.key)
@@ -84,7 +78,6 @@ export function startBooth(canvas, get) {
     g.clearRect(-2000, -200, 4000, 4000)
     const n = jobs.length
     const spots = jobs.map((_, i) => spotOf(i, n))
-    // Boş yerler: bekleyen ay soluk, okunan ay nabız gibi.
     for (const [i, job] of jobs.entries()) {
       if (tickets.get(job.key)?.fly) continue
       const pulse = job.state === "busy" && !calm.matches ? 0.5 + 0.5 * Math.sin(now / 190) : 0
@@ -97,7 +90,6 @@ export function startBooth(canvas, get) {
         g.setLineDash([])
       })
     }
-    // Farenin altındaki bilet: görünen şerit biletin sol kenarı, sonuncunun tamamı.
     let hot = -1
     if (pointer && n)
       for (const [i, s] of spots.entries()) {
@@ -161,7 +153,6 @@ export function startBooth(canvas, get) {
   }
 
   const loop = (now) => {
-    // Çekim başlamadan sahne durgun: boşuna çizilmez.
     const idle = !waves.length && get().jobs.every((j) => j.state === "wait")
     if (width && !(idle && resting)) draw(now)
     resting = idle
@@ -172,7 +163,6 @@ export function startBooth(canvas, get) {
     height = canvas.offsetHeight
     if (!width || !height) return
     dpr = Math.min(2, window.devicePixelRatio || 1)
-    // Geniş kapta tuval bütün sahne, gişe yazının karşısındaki yarıda; dar kapta kendi satırında.
     const side = canvas.parentElement.clientHeight - height < 8
     const room = side ? width * 0.58 : width
     zoom = Math.min(1.05, room / 680, height / 500)

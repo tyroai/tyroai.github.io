@@ -3,7 +3,6 @@ import Tick02Icon from "@hugeicons/core-free-icons/Tick02Icon"
 import { useReport } from "../ReportContext"
 import { Slide } from "./Slide"
 
-/** Bütün slaytlar küçük boyda: basınca gider, kutusu kalkan sunumda ve PDF'te yer almaz. */
 export function SlidePicker({ all, shown, current, onToggle, onGo, model, scope }) {
   const { t } = useReport()
   return (
@@ -36,7 +35,6 @@ export function SlidePicker({ all, shown, current, onToggle, onGo, model, scope 
                 type="button"
                 className="trp-option"
                 aria-pressed={on}
-                // Son slayt kapatılamaz: boş sunum olmaz.
                 disabled={on && shown.length === 1}
                 onClick={() => onToggle(k)}
               >

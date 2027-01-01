@@ -27,16 +27,6 @@ import { OneNotePageRow } from "./OneNotePageRow"
 import { OneNoteSections } from "./OneNoteSections"
 import { useAskPage } from "./useAskPage"
 
-/**
- * Bul › ONENOTE — son düzenlenen sayfalar (en yeni önce; OneNote kartıyla aynı kanca ve önbellek:
- * `useOneNotePages`: hızlı hesapta tek istekte en çok 100, büyük hesapta parça parça ve listenin
- * sonunda "Daha fazla göster"), OneNote gibi defter › bölüm gruplu (`OneNoteSections`). Okunamazsa
- * neden ve kod ekranda (`ErrorCause`). Kutu başlıkta, defter ve bölüm
- * adında süzer (istemcide; OneNote'un sunucu araması yok). Defter seçici başlıkta; dosya
- * listesinden gelen defter/bölüm süzgeci (`oneNoteFocus`) çip olarak görünür ve kaldırılır.
- * Satır sayfayı uygulamanın içinde, ortak okuyucuda açar (metin + görseller); TYRO satırda ve
- * okuyucuda. Bölüm dosyasından gelindiyse en yeni sayfası hemen açılır.
- */
 export default function OneNoteFind({ text, now }) {
   const { t } = useLocale()
   const res = useOneNotePages()
@@ -58,7 +48,6 @@ export default function OneNoteFind({ text, now }) {
     ? (notebooks.find((nb) => fold(nb.name) === fold(focus.notebook))?.id ?? "")
     : ""
 
-  // Bölüm dosyasından gelindi (ya da defterin tek sayfası var): sayfa hemen okuyucuda. Bir kez.
   const autoOpen =
     ready && focus?.open
       ? focus.open === "latest" || scoped.length === 1
@@ -69,14 +58,12 @@ export default function OneNoteFind({ text, now }) {
     if (!ready || !focus?.open) return
     setOneNoteFocus({ ...focus, open: null })
   }, [ready, focus])
-  // Her basış yeni bir odak nesnesi: aynı bölüme ikinci kez basmak da açar.
   const [openedFor, setOpenedFor] = useState(null)
   if (autoOpen && openedFor !== focus) {
     setOpenedFor(focus)
     setReading(autoOpen)
   }
 
-  // Okuyucu kapanınca odak açan satıra döner (klavyeyle gezen yerini kaybetmesin).
   const opener = useRef(null)
   const openPage = (page) => {
     opener.current = document.activeElement
@@ -92,7 +79,6 @@ export default function OneNoteFind({ text, now }) {
     setOneNoteFocus(nb ? { notebook: nb.name, section: "", open: null } : null)
   }
 
-  // Yeni sayfa oluşturulunca: liste yenilenir (en üstte o), sayfa hemen okuyucuda.
   const onCreated = (page) => {
     setCreating(false)
     res.refresh()
@@ -100,7 +86,6 @@ export default function OneNoteFind({ text, now }) {
   }
 
   const picker = ready && notebooks.length > 1
-  // Defter seçicideyse yazılı; çip yalnız seçici yokken (tek defter) ya da bölüm için.
   const chips = [
     focus?.notebook && !(picker && picked) && { key: "nb", label: focus.notebook, clear: null },
     focus?.section && {
@@ -144,7 +129,6 @@ export default function OneNoteFind({ text, now }) {
         icon={NotebookTabsIcon}
         title={t("onenote.find.notFound")}
         body={t("onenote.find.notFoundBody")}
-        // Defter OneNote'un son 100 sayfasında yok: çare onu OneNote'ta açmak (adres dosyadan).
         action={t(focus.webUrl ? "onenote.open" : "onenote.find.showAll")}
         actionIcon={focus.webUrl ? ArrowUpRight01Icon : undefined}
         onAction={() =>
@@ -162,7 +146,6 @@ export default function OneNoteFind({ text, now }) {
         body={t("onenote.find.noMatchBody")}
       />
     )
-  // Defter ve bölüm bilgisi gelmediyse (sorgu `$expand`sız) gruplamak anlamsız: düz liste.
   else if (isUngrouped(groups))
     body = (
       <FileGroup>
@@ -177,7 +160,6 @@ export default function OneNoteFind({ text, now }) {
         groups={groups}
         text={text}
         focusSection={focus?.section}
-        // Defter seçiliyken adı seçicide/çipte yazılı: tek defterin başlığı tekrar etmez.
         notebookHeader={!(focus?.notebook && groups.length === 1)}
         now={now}
         row={{ query: text, onOpen: openPage, ask }}
@@ -250,7 +232,6 @@ export default function OneNoteFind({ text, now }) {
           loading={res.loadingMore}
           error={res.moreError}
           count={pages.length}
-          // Aramada ve boş listede kendiliğinden sürmez: eşleşmeyen arama bütün notları çekmesin.
           auto={!text && shown.length > 0}
           onMore={res.loadMore}
         />

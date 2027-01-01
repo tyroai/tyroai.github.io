@@ -10,13 +10,6 @@ import { noteMail, previewHtml } from "@/lib/onenote/onenoteMail"
 import { sendNoteMail } from "@/lib/onenote/sendNoteMail"
 import { showResultToast } from "@/lib/refreshToast"
 
-/**
- * Notu e-posta olarak gönderme kutusu (Paylaş › E-postayla gönder). Bağlantı değil NOTUN KENDİSİ
- * biçimiyle postanın gövdesine girer: alıcının deftere erişimi olmak zorunda değil. Kalıp dosya
- * postasıyla aynı (`MailCompose`): Kime/Bilgi son yazışılanlardan, konu sayfa adı, mesaj notun
- * üstüne. Geniş ekranda solda alıcının göreceği posta. Gönderim kişinin kendi kutusundan
- * (`lib/onenote/sendNoteMail`).
- */
 export function OneNoteMailDialog({ open, onClose, title, crumb, html }) {
   return (
     <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
@@ -35,7 +28,6 @@ function Body({ onClose, title, crumb, html }) {
   const [message, setMessage] = useState("")
   const [sending, setSending] = useState(false)
   const [error, setError] = useState(null)
-  // Önizleme mesajsız kurulur (yazarken çerçeve baştan çizilmesin); gönderimde mesajla yeniden.
   const draft = useMemo(() => noteMail({ title, crumb, html, t }), [title, crumb, html, t])
   const preview = useMemo(() => previewHtml(draft), [draft])
   const canSend = to.length > 0 && subject.trim().length > 0 && !sending && Boolean(html)
@@ -88,7 +80,6 @@ function Body({ onClose, title, crumb, html }) {
       preview={
         <iframe
           title={t("onenote.mail.preview")}
-          // Betik, form ve aynı köken KAPALI; görseller zaten gömülü (`data:`).
           sandbox=""
           srcDoc={`<!doctype html><meta charset="utf-8"><body style="margin:16px;background:#fff">${preview}</body>`}
           className="h-full w-full rounded-[1.375rem] bg-white ring-1 ring-border/60"

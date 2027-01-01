@@ -10,17 +10,11 @@ import { clock, dayLong } from "../lib/planText"
 
 const AGENT = "tyroOffice"
 
-/**
- * Sayfanın işleri: öneriyi takvime ekleme, odak bloğu, görevi güne alma, TYRO'ya soru. Takvime
- * yazan her iş kişinin tıklamasıyla başlar; kendiliğinden yazma yok.
- */
 export function usePlanActions() {
   const { t, locale } = useLocale()
   const { instance, accounts } = useMsal()
-  // Geçilen ya da eklenen önerinin görevi: bu oturumda yeniden önerilmez.
   const [gone, setGone] = useState(() => new Set())
   const [wanted, setWanted] = useState([])
-  // "Başka saat" ile seçilen saat: görev kimliği → `{ start, end }` (takvime henüz yazılmadı).
   const [moved, setMoved] = useState(() => new Map())
   const [busy, setBusy] = useState(null)
 
@@ -52,7 +46,6 @@ export function usePlanActions() {
     [book],
   )
   const skipSuggestion = useCallback((s) => drop(s.task.id), [])
-  // Hatırlatmayı bu oturumda kapatır (kimlikler görev kimlikleriyle çakışmaz: `tür:…`).
   const dismiss = useCallback((id) => drop(id), [])
   const findSlot = useCallback((task) => {
     setGone((s) => {
@@ -64,12 +57,10 @@ export function usePlanActions() {
     setWanted((w) => [task.id, ...w.filter((id) => id !== task.id)])
   }, [])
 
-  /** Seçilen saate odak bloğu. */
   const addFocus = useCallback(
     (start, end) => book("focus", { start, end, subject: t("widgets.focusWindow.subject") }),
     [book, t],
   )
-  /** Önerinin saatini değiştirir; görev öneriler arasında değilse öne alınır. */
   const moveSuggestion = useCallback((task, start, end) => {
     setMoved((m) => new Map(m).set(task.id, { start, end }))
     setGone((s) => {

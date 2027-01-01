@@ -24,11 +24,10 @@ function Manager({ manager }) {
         <button
           {...trigger}
           aria-label={t("selfService.profile.openCard", { name: manager.name })}
-          // Ad kısalabilir: tamamı ipucunda.
           title={`${t("selfService.profile.manager")}: ${manager.name}`}
           className={cn(PILL, FROST, "px-3 text-[0.8125rem] font-semibold")}
         >
-          {/* Yalnız bağlantı ikonu ve ad: "Bağlı olduğum kişi" etiketi ve avatar kalabalıktı. */}
+          { }
           <HugeiconsIcon icon={Link01Icon} aria-hidden="true" className="size-4" strokeWidth={2} />
           <span lang="tr" className="truncate">
             {manager.name}
@@ -39,13 +38,6 @@ function Manager({ manager }) {
   )
 }
 
-/**
- * Kartın kişi satırı: hizmet süresi, bağlı olunan kişi (basınca kişi kartı) ve hemen yanında
- * ekibe geçiş — "Ekibim n" (ekip görünümünde "Bilgilerim"e dönüş). Ayrı sekme yok: ekip, bağlı
- * olunan kişinin yanından açılıyor. Bilinmeyen bilgi çizilmez; beklenirken yer tutulur. Kartın
- * boyu sabitken (`selfHero.css`, `.ss-hero-people`) tek sıra: sığmazsa yalnız bağlı olunan kişinin
- * adı kısalır; başka yerde sıra kırılır.
- */
 export function HeroPeople({ profile, team }) {
   const { t, locale } = useLocale()
   const pending = profile?.pending ?? {}
@@ -81,7 +73,6 @@ export function HeroPeople({ profile, team }) {
           className={cn(
             PILL,
             "shrink-0 px-3.5 text-[0.8125rem] font-semibold",
-            // Seçenek değil gidiş: ekip görünümünde beyaz hap (geri dönüş), aksi hâlde cam.
             team.active ? "bg-white text-brand-fill-deep shadow-sm ring-1 ring-white" : FROST,
           )}
         >

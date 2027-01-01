@@ -10,12 +10,10 @@ import { useLocale } from "@/hooks/useLocale"
 import { cn } from "@/lib/utils"
 import { FROST_BASE, SOFT_INK } from "../header/heroStyles"
 
-// Self Servis'in dar kart şeridiyle (`HeroStatsBar`) aynı cam, boy (48 px) ve dokunma tepkisi.
 const STRIP = "flex min-h-12 w-full min-w-0 items-center gap-3 rounded-2xl px-3.5 py-1.5 text-start"
 const TAP =
   "transition hover:bg-white/10 active:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white/70 group-data-[ink=dark]/herocard:hover:bg-white/30"
 
-/** Ekiplerin tam listesi: grup adı ve altında birimleri ("GNL · SCM · AI"). */
 function TeamList({ groups }) {
   return (
     <ul className="divide-y divide-border">
@@ -45,12 +43,6 @@ function TeamList({ groups }) {
   )
 }
 
-/**
- * Dar kartta (telefon, tablet, dar pencere) Ticket ekiplerin tek cam şeritte: grup adları tek
- * satırda (sığmayan kesilir), altında "Ticket ekiplerin", sağda ekip sayısı. Ayrı haplar telefonda
- * her biri bir satıra düşüp kartı uzatıyordu ve "+n"nin adları dokunmatikte görünmüyordu: şeride
- * basınca tam liste açılır — telefonda alttan çekmece, öteki ekranlarda şeridin altında pencere.
- */
 export function TibotTeamStrip({ groups, count }) {
   const { t } = useLocale()
   const mobile = useIsMobile()

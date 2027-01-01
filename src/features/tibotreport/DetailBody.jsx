@@ -31,7 +31,6 @@ const SIDES = {
 }
 const FACTS = ["speed", "slow", "handed", "repeat"]
 const FEW = 4
-/** Ölçünün arkasındaki talepler: "3 günü aşan"ın ekibine basınca o ekibin 3 günü aşanları açılır. */
 const BEHIND = {
   slow: { mark: "slow" },
   handed: { mark: "handed" },
@@ -39,7 +38,6 @@ const BEHIND = {
   backlog: { status: "open" },
 }
 
-/** Basılan sayının talepleri, önceki dönemdeki karşılığı ve bütün aylar. */
 function useBehind(pick, model, filters) {
   const { doc } = useReport()
   return useMemo(() => {
@@ -58,7 +56,6 @@ function useBehind(pick, model, filters) {
   }, [doc, pick, model, filters])
 }
 
-/** Ayrıntının kapsamı: hangi dönem, neye göre ve üst üste binen koşullar (basınca kalkar). */
 function Scope({ pick, behind, model, filters }) {
   const { t, doc, words, swap } = useReport()
   const { base, today } = doc
@@ -103,7 +100,6 @@ function Scope({ pick, behind, model, filters }) {
   )
 }
 
-/** Yükün geldiği yerler. Basılan satır koşulları taşır: içinde açılan, yazan sayının kendisidir. */
 function Sides({ pick, behind, model }) {
   const { t, doc } = useReport()
   const { rows, previous } = behind
@@ -136,7 +132,6 @@ function Sides({ pick, behind, model }) {
     })
 }
 
-/** Bir kalem ya da küme: adet, seyir, dört ölçü, yükün geldiği yerler ve taleplerin kendisi. */
 function EntityDetail({ pick, model, filters }) {
   const { t, doc, words, open, narrow } = useReport()
   const behind = useBehind(pick, model, filters)
@@ -150,7 +145,6 @@ function EntityDetail({ pick, model, filters }) {
         to: monthOf(base, range.to),
         part: pick.range ? false : model.months.part,
       }
-  // Açık işte süre ölçüleri yok: henüz kapanmadı.
   const facts = waiting ? ["old", "handed", "repeat"] : FACTS
   const value = {
     old: rowsOf(doc, null, filters, { ...whereOf(pick), mark: "old" }).length / (rows.length || 1),
@@ -166,7 +160,7 @@ function EntityDetail({ pick, model, filters }) {
         <span className="trp-big">{words.num(rows.length)}</span>
         <span className="trp-detail-unit">{t("tibotReport.requests")}</span>
         <Delta now={rows.length} before={previous?.length} />
-        {/* Raporun dönemi açılışa bakar: kapanana göre filtre kurulamaz. */}
+        { }
         {!pick.by && (
           <ActionButton tone="soft" size="inline" onClick={() => narrow(pick)}>
             {t("tibotReport.only")}
@@ -208,7 +202,6 @@ function EntityDetail({ pick, model, filters }) {
   )
 }
 
-/** Bir ölçü: seyri, ne demek olduğu, en kötüden iyiye ekiplerle konular ve arkasındaki talepler. */
 function MetricDetail({ pick, model, filters }) {
   const { t, doc, words, open } = useReport()
   const metric = pick.id

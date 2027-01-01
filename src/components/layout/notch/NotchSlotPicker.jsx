@@ -25,19 +25,13 @@ import { DragGhost, SlotWells } from "./SlotWells"
 import { useSlotDrag } from "./useSlotDrag"
 import "./notchPicker.css"
 
-// Yerleşik üçlü önce, sonra header'a en çok yakışan widget'lar; gerisi "Tümü"nde.
 const FIRST = [...BUILTIN_SLOTS, ...HEADER_SUGGESTED]
 const ROW =
   "flex w-full items-center gap-3 px-3 py-2.5 text-left transition-colors hover:bg-foreground/[0.04] focus-visible:bg-foreground/[0.04] focus-visible:outline-none aria-disabled:cursor-default aria-disabled:opacity-45 aria-disabled:hover:bg-transparent pointer-coarse:min-h-14"
 const LINK =
   "mt-1.5 rounded-lg px-3 py-1.5 text-[0.8125rem] font-medium text-brand transition-colors hover:bg-brand/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 pointer-coarse:min-h-11"
-// Geri çevrilen bırakmanın notu bu kadar görünür kalır.
 const NOTE_MS = 4000
 
-/**
- * Eklenebilen satır: basınca çentiğe eklenir (`role="checkbox"`), fareyle satırdan, dokunmatikte
- * sondaki tutamaktan sürüklenip yuvaya bırakılır.
- */
 function AddRow({ id, name, disabled, onToggle, onBegin }) {
   return (
     <li className="flex items-center">
@@ -70,12 +64,6 @@ function AddRow({ id, name, disabled, onToggle, onBegin }) {
   )
 }
 
-/**
- * Çentiğin yuva seçicisi: üstte çentiğin üç yuvası yan yana (`SlotWells`; sürükle-bırakla sıra,
- * dışarı bırakınca ya da × ile çıkar), altta eklenebilenler — basınca ya da yuvaya sürükleyince
- * eklenir. En çok üç: doluyken gelen bırakma geri çevrilir ve sakin bir notla söylenir; son kalan
- * çıkarılamaz. Her değişiklik canlı bölgeden duyurulur.
- */
 function SlotList({ available }) {
   const { t } = useLocale()
   const items = useNotchSlots()
@@ -86,7 +74,6 @@ function SlotList({ available }) {
   const root = useRef(null)
   const hint = useId()
   const name = (id) => t(slotNameKey(id))
-  // Yuvaların altında çentikteki gibi kısa ad (dar kutu).
   const shortName = (id) => t(isBuiltinSlot(id) ? slotNameKey(id) : slotShortKey(id))
   const full = items.length >= NOTCH_SLOT_MAX
   const rest = [...FIRST, ...HEADER_IDS].filter(
@@ -136,7 +123,6 @@ function SlotList({ available }) {
     if (!outside) add(id, index ?? items.length)
   })
 
-  // Tek dokunuşla Posta · Takvim · Saatler; odak ilk yuvaya.
   function reset() {
     setNotchSlots([...DEFAULT_SLOTS])
     setRefusal(false)
@@ -228,11 +214,6 @@ function SlotList({ available }) {
   )
 }
 
-/**
- * Çentiği düzenle penceresi (ilk basışta iner): masaüstünde ve tablette `anchor`a bağlı açılır
- * pencere (Anasayfa'nın düzenleme çubuğundaki düğme), telefonda alttan çekmece — header tepsisinin
- * paneli gibi. Kapanınca odak düzenle düğmesine (`opener`) döner.
- */
 export default function NotchSlotPicker({ anchor, opener, open, onOpenChange, mobile, side }) {
   const { t } = useLocale()
   const title = t("notch.edit")
@@ -252,7 +233,6 @@ export default function NotchSlotPicker({ anchor, opener, open, onOpenChange, mo
         sideOffset={side === "left" ? 14 : 8}
         collisionPadding={12}
         aria-label={title}
-        // Düzenle düğmesine basmak pencereyi kapatıp yeniden açmasın: düğme kendisi kapatır.
         onInteractOutside={(e) => {
           if (opener.current?.contains(e.target)) e.preventDefault()
         }}

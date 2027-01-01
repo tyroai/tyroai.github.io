@@ -10,8 +10,6 @@ import { DraftButtons } from "../../v2/DraftButtons"
 import { RecordCrumb } from "./RecordCrumb"
 import { useDraftActions } from "../../v2/useDraftActions"
 
-// Taslağın ikincil eylemi: PC'de yazılı; dokunmatik üst şeritte ve dar alt şeritte simge
-// (`recordWindow.css` › .rw-draft). Sil kırmızı yazıyla.
 function BarIcon({ icon, label, onClick, disabled, danger }) {
   return (
     <RecordButton
@@ -42,10 +40,6 @@ function BarPrimary({ icon, label, onClick, disabled, danger, busy }) {
   )
 }
 
-/**
- * Pencerenin üst şeridi (macOS penceresi gibi): solda kaydın yolu (`RecordCrumb`), sağda eylemler
- * (`RecordActions`). Telefonda şerit yok: aynı eylemler çekmecenin alt şeridinde (`RecordSheet`).
- */
 export function WindowBar({ record, person, onAsk, onClose }) {
   const { t } = useLocale()
   return (
@@ -59,20 +53,13 @@ export function WindowBar({ record, person, onAsk, onClose }) {
   )
 }
 
-/**
- * Kaydın eylemleri, sırayla: TYRO'ya sor, "⋯" (`RecordMoreMenu`: bağlantıyı kopyala · ERP'de göster
- * · yazdır) ve tek birincil eylem (izinde İmzala & Mail, masrafta Mail gönder; formu olmayan kayıtta
- * yok). Listedeki satırın düğmeleri (`RowActions`) aynı sözlük ve sırayla. İmza/mail penceresi
- * (`form.dialog`) portalda açılır.
- */
 export function RecordActions({ record, person, onAsk }) {
   const { t } = useLocale()
   const form = useRecordForm(record, person)
-  // Self Servis v2 taslağı: Düzenle · Sil · Onaya gönder, satırın şeridiyle aynı (`RowActions`).
   const draft = useDraftActions(record)
   return (
     <>
-      {/* Taslağın ana eylemi (Onaya gönder) varsa TYRO simgeye iner: telefonda şerit taşmasın. */}
+      { }
       <RecordButton
         icon={AiChat02Icon}
         variant={draft?.submit ? "icon" : undefined}

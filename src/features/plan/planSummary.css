@@ -1,4 +1,3 @@
-/* Hafta özeti tek kart: yük grafiği üstte, dönemin karoları altında iki sütun. */
 .ps-card {
   display: flex;
   flex-direction: column;

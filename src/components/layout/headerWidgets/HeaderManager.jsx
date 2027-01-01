@@ -49,12 +49,6 @@ function IconTile({ id }) {
   )
 }
 
-/**
- * Header'daki widget'ların düzenleme paneli (Anasayfa ya da Pano düzenlenirken tepsiden açılır):
- * üstte header'dakiler — kaldır, görünüm, tutup sürükle (dokunmatikte de; klavyede tutamakta
- * yukarı/aşağı ok); altta eklenebilenler, önerilenler önce. Kaldırma geri alınabilir; her
- * değişiklik canlı bölgeden duyurulur. `available`: bu kişiye açık mı (erişim kuralı).
- */
 export function HeaderManager({ items, looks, available, className }) {
   const { t } = useLocale()
   const [drag, setDrag] = useState(null)
@@ -75,7 +69,6 @@ export function HeaderManager({ items, looks, available, className }) {
     if (at < 0 || at >= items.length) return
     moveHeaderWidget(id, at)
     setNotice(t("headerWidgets.say.moved", { name: name(id), pos: at + 1, total: items.length }))
-    // Satır yer değiştirince odak düşebilir: tutamağa geri.
     requestAnimationFrame(() =>
       root.current?.querySelector(`[data-row="${id}"] [data-handle]`)?.focus(),
     )
@@ -174,10 +167,10 @@ export function HeaderManager({ items, looks, available, className }) {
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-[0.875rem] font-medium">
                       {name(id)}
-                      {/* Ad görünen metinle başlar, eylem ekran okuyucuya: "Dünya saati, header'a ekle". */}
+                      { }
                       <span className="sr-only">, {t("headerWidgets.addAction")}</span>
                     </span>
-                    {/* Gruplu listenin zemininde ikincil yazı bir ton koyu (AA). */}
+                    { }
                     <span className="block truncate text-[0.75rem] text-foreground/65">
                       {t(headerDescKey(id))}
                     </span>
@@ -229,7 +222,6 @@ function PinnedRow({ id, name, look, hint, onMove, onRemove, onLook, onDragEnd }
         onDragEnd()
       }}
       data-row={id}
-      // Tutulan satır kaldırılır: zemin ve gölgeyle ötekilerin üstünden geçer.
       className={cn(
         "relative flex items-center gap-2 p-1.5",
         dragging && "z-10 rounded-xl bg-popover shadow-[0_12px_28px_-12px_rgb(15_23_42/0.35)]",

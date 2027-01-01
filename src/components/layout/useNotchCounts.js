@@ -6,16 +6,7 @@ import { useFocusMode } from "@/lib/focusMode"
 import { STATUS } from "@/lib/graph"
 import { readSharedCalendars } from "@/lib/sharedCalendars"
 
-/**
- * Çentiğin sayıları (yan ray ve telefon şeridi ortak): okunmamış posta ve bugün kalan
- * toplantı; üçüncü düğme (Saatler) sayı taşımaz, halkası hep boş. Veri hazır değilse `null` (halka
- * çizilmez). Odak modunda posta sayısı susar (takvim kalır: plan bilgisi, bildirim değil).
- *
- * ⚠️ Önbellek anahtarları HEADER'LA AYNI (`useMailMessages(12)`, varsayılan takvim
- * aralığı + paylaşılan takvimler).
- */
 export function useNotchCounts() {
-  // "Şimdi" dakikada bir ilerler: biten toplantı sayısı sekme açık kaldıkça bayatlamasın.
   const [now, setNow] = useState(() => Date.now())
   useEffect(() => {
     const id = setInterval(() => setNow(Date.now()), 60_000)

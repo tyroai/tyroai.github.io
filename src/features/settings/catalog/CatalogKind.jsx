@@ -20,10 +20,6 @@ import { EntityPanel } from "./EntityPanel"
 
 const EMPTY_ICON = { agents: Robot01Icon, aiApps: AiBrain02Icon, businessApps: Office365Icon }
 
-/**
- * Kutu kapanıp odak sayfa başına düştüyse komşu satıra (yoksa aramaya) alır. Kapanış animasyonu
- * süresince Radix odağı kendisi yönetir: iki deneme, yalnız odak boşta kaldıysa.
- */
 function focusLater(id) {
   const attempt = () => {
     const lost = !document.activeElement || document.activeElement === document.body
@@ -37,7 +33,6 @@ function focusLater(id) {
   setTimeout(attempt, 400)
 }
 
-/** Tek katalog türü: araç çubuğu, liste, düzenleme bölmesi, silme onayı. */
 export function CatalogKind({ kind, phone, inView = true }) {
   const { t } = useLocale()
   const config = useConfig()
@@ -74,7 +69,6 @@ export function CatalogKind({ kind, phone, inView = true }) {
       notify.success(t("settings.toast.saved").replace("{name}", saved.name))
       closePanel()
       if (isRename(before, saved.name)) void carryGrants(before, saved.name)
-      // Yeni kayıt sona düşer: bir an belirsin (kimlik sağlayıcının verdiği, sunucununki).
       if (!saved.id && stored?.id) {
         setFlashId(stored.id)
         clearTimeout(flashTimer.current)
@@ -82,7 +76,6 @@ export function CatalogKind({ kind, phone, inView = true }) {
       }
       return true
     } catch (err) {
-      // Uzak yazma düştü: bölme açık kalır, yeniden denenebilir.
       notify.error(t("settings.toast.saveError").replace("{name}", saved.name), {
         description: causeNote(t, "dataverse", err),
       })
@@ -90,7 +83,6 @@ export function CatalogKind({ kind, phone, inView = true }) {
     }
   }
 
-  // Yetkiler uygulamayı adıyla tutar: ad değişince kişiler ve talepler yeni ada taşınır.
   async function carryGrants(from, to) {
     try {
       const { people } = await moveAppGrants(from, to)
@@ -104,7 +96,6 @@ export function CatalogKind({ kind, phone, inView = true }) {
   }
 
   async function move(from, to) {
-    // Süzülmüş görünümde komşu satır gizli olabilir: sıra yalnız tam listede değişir.
     if (filtered) {
       notify.info(t("settings.catalog.sort.filtered"))
       return
@@ -114,15 +105,12 @@ export function CatalogKind({ kind, phone, inView = true }) {
     try {
       await config.reorder(kind, ids)
     } catch (err) {
-      // Sağlayıcı eski sırayı geri koydu; satırın neden geri sıçradığını söyle.
       notify.error(t("settings.toast.reorderError"), {
         description: causeNote(t, "dataverse", err),
       })
     }
   }
 
-  // Gizle/göster herkesi etkiler ve filtreli listede satır kaybolur: sonucu söyle, Geri al sun
-  // (Gmail). Geri alma kendisi bildirim üretmez.
   async function toggle(item, undoing = false) {
     const next = !isShown(item)
     try {
@@ -154,7 +142,6 @@ export function CatalogKind({ kind, phone, inView = true }) {
   async function confirmDelete() {
     if (!deleting || deleteBusy) return
     setDeleteBusy(true)
-    // Silinen satırın komşusu: kutular kapanınca odak sayfa başına düşmesin (açanı artık yok).
     const at = visible.findIndex((x) => x.id === deleting.id)
     const neighbor = visible[at + 1] ?? visible[at - 1]
     try {
@@ -222,7 +209,7 @@ export function CatalogKind({ kind, phone, inView = true }) {
 
   return (
     <div className={cn("flex flex-col gap-3", phone && "pb-20")}>
-      {/* Boş ya da yüklenen türde araç çubuğu yok: aranacak bir şey yok; boşta tek birincil eylem ortada. */}
+      { }
       {items.length > 0 && (
         <CatalogToolbar
           kind={kind}
@@ -243,7 +230,7 @@ export function CatalogKind({ kind, phone, inView = true }) {
         />
       )}
       {body}
-      {/* Arama/filtre sonucu ekran okuyucuya: görünen liste değişir ama odak kutuda kalır. */}
+      { }
       <p aria-live="polite" className="sr-only">
         {filtered ? t("settings.catalog.results").replace("{n}", visible.length) : ""}
       </p>

@@ -1,11 +1,6 @@
 import { useRef } from "react"
 import { isRtl, rovingIndex } from "@/lib/rovingKeys"
 
-/**
- * Tek seçimli kart/renk grubu için WAI-ARIA radyo davranışı: grup tek sekme durağı (seçili
- * öğe), oklar seçimi taşır ve odağı izler. 17 renk noktası 17 Tab basışı olmasın.
- * `itemProps(id, index)` her öğeye `ref`, `tabIndex` ve `onKeyDown` verir.
- */
 export function useRadioRoving(ids, value, onChange) {
   const refs = useRef([])
   const current = Math.max(0, ids.indexOf(value))

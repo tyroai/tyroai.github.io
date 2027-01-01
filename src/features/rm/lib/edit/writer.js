@@ -1,12 +1,8 @@
-// Düzenlemenin yazma yolu. İşlem planın kopyasına uygulanır ve sürüm etiketiyle (If-Match)
-// yazılır; başkası arada kaydettiyse (412) taze plan okunur, aynı işlem onun üstüne bir kez
-// daha uygulanır. Geri al yığını ve anlık görüntü saati bellekte; çıkışta temizlenir.
 import { createSnapshot, readPlan, RM_CONFLICT, writePlan } from "../docStore"
 import { DOC_FORMAT } from "../importPlan"
 import { getRmEntry, onRmClear, setRmEntry } from "@/lib/rm/rmCache"
 
 const UNDO_MAX = 20
-// Geçmişe yeni anlık görüntü en çok bu aralıkla düşer (her kayıtta 100 KB'lık satır olmasın).
 const SNAP_EVERY_MS = 30 * 60 * 1000
 
 let stack = []
@@ -45,13 +41,8 @@ function push(item) {
 
 const isDev = (entry) => entry?.meta?.id === "dev"
 
-// Kayıtlar sırayla: art arda tıklamalar (iş listesi) aynı sürüm etiketiyle yarışmasın.
 let queue = Promise.resolve()
 
-/**
- * `fn(plan)` taslağı yerinde değiştirir; `note` geçmişe düşen anlık görüntünün notu. Döner:
- * { merged } — true ise değişiklik, arada başkasının kaydettiği planın üstüne uygulandı.
- */
 export function commitEdit(fn, label, note = label) {
   const run = queue.then(() => write(fn, label, note))
   queue = run.catch(() => {})
@@ -72,7 +63,6 @@ async function write(fn, label, note) {
       await createSnapshot(cur.doc, note)
       lastSnap = Date.now()
     } catch {
-      // Anlık görüntü güvenlik ağı; alınamazsa düzenleme yine yazılır (geri al bellekte).
     }
   }
   let base = cur
@@ -94,10 +84,6 @@ async function write(fn, label, note) {
   }
 }
 
-/**
- * Son düzenlemeyi geri alır. Plan o düzenlemeden sonra değiştiyse (başkası kaydetti) ezmez:
- * RM_CONFLICT fırlatır. Döner: geri alınan işlemin etiketi ya da null.
- */
 export async function undoLast() {
   const item = stack.at(-1)
   if (!item) return null
@@ -112,7 +98,6 @@ export async function undoLast() {
     }
     const meta = await writePlan(cur.meta.id, cur.meta.etag, item.before)
     setRmEntry({ meta, doc: item.before })
-    // Bir önceki düzenlemenin "sonrası" şimdiki içerik: geri al zinciri sürsün.
     const prev = stack.at(-2)
     if (prev) prev.etag = meta.etag
   }

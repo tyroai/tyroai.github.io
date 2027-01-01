@@ -1,11 +1,6 @@
 import "./recordWindow.css"
 import "./recordBody.css"
 
-/**
- * Etiket | değer listesi: ince ayırıcılı satırlar, solda gri etiket, sağda değer (altında soluk
- * `caption`); `wide` satır (not, açıklama) tam satır, etiketin altında, sola hizalı. Satır
- * `{ key, label, value, caption?, wide?, lang? }`. Satır yoksa hiç çizilmez; `title` isteğe bağlı.
- */
 export function RecordInfoList({ title, rows, personal = false }) {
   if (!rows?.length) return null
   return (

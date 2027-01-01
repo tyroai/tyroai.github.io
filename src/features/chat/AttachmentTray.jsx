@@ -7,38 +7,16 @@ import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/h
 import { useLocale } from "@/hooks/useLocale"
 import { formatFileSize } from "./composerFiles"
 
-/**
- * One row in the attachments tray.
- *
- * For an image the whole label is a button: the chip is small and near the
- * bottom edge of the window, so the click target should be the entire thing
- * rather than the 24px thumbnail. Hover gives a peek, click opens the full
- * view — the peek costs nothing and answers "which image is this?", the full
- * view answers "what does it say?".
- *
- * A native file drag cannot open the peek, because the OS dispatches drag
- * events instead of pointer events while a drag is in flight — so there is no
- * hover card lingering under the drop overlay to suppress.
- *
- * Non-image files keep an inert chip: there is nothing to preview, and a
- * button that does nothing is worse than no button.
- */
 function AttachmentChip({ att, onPreview, onRemove, onPreviewBroken }) {
   const { t } = useLocale()
   const label = (
     <>
-      {/* A pasted screenshot is named image-<timestamp>.png, and three of them
-          truncate to the same string — the thumbnail is the only thing that
-          tells them apart. */}
+      {
+}
       {att.previewUrl ? (
         <img
           src={att.previewUrl}
           alt=""
-          // A previewUrl is minted for anything with an image/* type, but
-          // HEIC and AVIF — what a Mac hands over from Photos — do not decode
-          // in Chrome or Firefox. Without this the chip showed an empty 24px
-          // hole and the viewer opened on nothing. The failure demotes the
-          // attachment to a plain file chip, which is the honest rendering.
           onError={onPreviewBroken}
           className="size-6 shrink-0 rounded-md border border-border/60 object-cover"
         />
@@ -63,10 +41,6 @@ function AttachmentChip({ att, onPreview, onRemove, onPreviewBroken }) {
           <HoverCardTrigger asChild>
             <button
               type="button"
-              // Radix restores focus to whatever was focused when the dialog
-              // opened, and macOS does not focus a button on click — so
-              // without this, closing the viewer dropped the user at the top
-              // of the document instead of back on the chip.
               onClick={(e) => {
                 e.currentTarget.focus()
                 onPreview()
@@ -78,9 +52,8 @@ function AttachmentChip({ att, onPreview, onRemove, onPreviewBroken }) {
               {label}
             </button>
           </HoverCardTrigger>
-          {/* Above the chip, never below: the composer is pinned to the bottom
-              of the window, so a card on the bottom side would be pushed back
-              over its own trigger by collision handling. */}
+          {
+}
           <HoverCardContent
             side="top"
             align="start"
@@ -113,10 +86,6 @@ function AttachmentChip({ att, onPreview, onRemove, onPreviewBroken }) {
   )
 }
 
-/**
- * Bestecinin ek tepsisi. Çözülemeyen küçük resim (`brokenPreviews`) düz dosya
- * çipine iner ve önizlemesi kapanır.
- */
 export function AttachmentTray({
   attachments,
   brokenPreviews,

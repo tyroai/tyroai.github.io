@@ -14,10 +14,6 @@ import { useReturnFocus } from "@/hooks/useReturnFocus"
 import { AppDetail } from "./AppDetail"
 import { AppLogo } from "./AppLogo"
 
-/**
- * Uygulama ayrıntısının kabı: masaüstünde sağ bölme (liste arkada yerinde kalır — Entra'nın ayrıntı
- * bölmesi), telefonda tam boy alt çekmece. İkisinde de Geri tuşu kapatır, odak açan satıra döner.
- */
 export function AppDetailPanel({ ctx, app, open, phone, onClose, onShowUsers }) {
   const { t } = useLocale()
   const back = useReturnFocus()

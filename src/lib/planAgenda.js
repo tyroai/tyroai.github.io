@@ -1,18 +1,10 @@
 import { isWeekend, meetingsOn, nextWorkday } from "@/lib/brief"
 import { freeWindows } from "@/lib/focusWindow"
 
-/** İstemde en çok bu kadar toplantı ve iş: uzun liste istemi boğar, gerisi "+n daha". */
 export const PLAN_MAX_MEETINGS = 6
 export const PLAN_MAX_TASKS = 5
 const WEEK_DAYS = 5
 
-/**
- * "Günü planla" isteminin gerçek gündemi (Karşılama'nın düğmesi): asistan toplantıları ve işleri
- * yeniden çekmek zorunda kalmasın — her araç turu 20–28 sn. `kind`: today (bugünün kalanı) ·
- * tomorrow (sıradaki iş günü) · week (haftaya hazırlan: sıradaki iş gününün toplantıları ve
- * haftanın gün gün toplantı sayısı). Takvim ya da işler henüz okunmadıysa o bölüm `null`: istem
- * "toplantın yok" diye yanlış söylemesin, asistan kendisi baksın.
- */
 export function planAgenda(kind, { events, tasks, now, calendarReady = true, tasksReady = true }) {
   const date = new Date(now)
   const day = kind === "today" ? date : nextWorkday(date)
@@ -36,7 +28,6 @@ export function planAgenda(kind, { events, tasks, now, calendarReady = true, tas
   return { day, meetings, work }
 }
 
-/** Sıradaki iş gününden başlayarak beş iş gününün toplantı sayısı. */
 function weekCounts(events, first) {
   const out = []
   const d = new Date(first)

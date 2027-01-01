@@ -9,7 +9,6 @@ import { useLocale } from "@/hooks/useLocale"
 import { cn } from "@/lib/utils"
 import { DuePicker } from "./DuePicker"
 
-/** Görünüme göre yeni işin varsayılanları — To Do'nun kendi kuralı. */
 function defaultsFor(view, today, defaultListId) {
   if (view?.startsWith("list:"))
     return { listId: view.slice(5), dueKey: null, importance: "normal" }
@@ -19,18 +18,10 @@ function defaultsFor(view, today, defaultListId) {
   return { listId: defaultListId, dueKey: null, importance: "normal" }
 }
 
-/**
- * Görev ekleme alanı. `compact`: telefon çekmecesi (`TodoAddFab`) — yazı alanı tam en, seçenekler
- * altta tek satır (görünen 36 px, dokunma payı 44 px; `todoMobile.css` › `.todo-add-sheet`); liste
- * seçicisi küçük yazılı bir çip, altında saydam yerel seçici (iOS 16 px'ten küçük seçicide sayfayı
- * yakınlaştırıyor).
- */
 export function TodoAddBar({ board, view, today, onAdded, inputRef, compact = false }) {
   const { t } = useLocale()
   const base = defaultsFor(view, today, board.defaultListId)
   const [draft, setDraft] = useState("")
-  // Seçimler görünüm değişince görünümün varsayılanına döner (anahtarlı
-  // yeniden kurulum — bkz. `TodoBoard`); kullanıcı değiştirdiyse o değer.
   const [dueKey, setDueKey] = useState(base.dueKey)
   const [importance, setImportance] = useState(base.importance)
   const [listId, setListId] = useState(base.listId)
@@ -77,7 +68,7 @@ export function TodoAddBar({ board, view, today, onAdded, inputRef, compact = fa
           placeholder={t("todo.add.placeholder")}
           className="no-ios-zoom min-w-[10rem] flex-1 bg-transparent py-2 text-[0.875rem] outline-none placeholder:text-muted-foreground/70 pointer-coarse:min-h-11"
         />
-        {/* Sesli not: konuş ya da yaz, TYRO maddelere ayırsın (`components/voicenote`). */}
+        { }
         <button
           type="button"
           onClick={() => setVoice(true)}
@@ -88,7 +79,7 @@ export function TodoAddBar({ board, view, today, onAdded, inputRef, compact = fa
         >
           <HugeiconsIcon icon={Mic01Icon} className="size-4" strokeWidth={1.9} />
         </button>
-        {/* Dar panoda (telefon) seçenekler yalnız yazarken ya da kutu odaktayken: kart tek satır. */}
+        { }
         <div className="todo-add-opts flex items-center gap-1.5 @max-[40rem]/board:hidden @max-[40rem]/board:group-focus-within/add:flex @max-[40rem]/board:group-data-[filled]/add:flex">
           <DuePicker value={dueKey} onChange={setDueKey} />
           <button
@@ -150,7 +141,7 @@ export function TodoAddBar({ board, view, today, onAdded, inputRef, compact = fa
           </button>
         </div>
       </form>
-      {/* Pencere formun dışında: içindeki olaylar (Enter, gönder) ekleme formuna karışmasın. */}
+      { }
       <LazyVoiceNote open={voice} board={board} onClose={() => setVoice(false)} />
     </>
   )

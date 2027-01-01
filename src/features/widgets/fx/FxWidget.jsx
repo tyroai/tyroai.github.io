@@ -15,7 +15,6 @@ import { useFxPair } from "./useFxPair"
 import "./fx.css"
 import { useCardRefresh } from "@/components/common/cardRefresh/cardRefresh"
 
-/** Seçeneğin kısa kodu (yuvada) ve adı (altında): dövizde ISO kodu, TL ve madenlerde sözlükten. */
 function labelsOf(option, t, locale) {
   if (option.id === TRY_ID)
     return { code: t("tools.fx.tryCode"), name: currencyName("TRY", locale) }
@@ -28,7 +27,6 @@ function labelsOf(option, t, locale) {
   return { code, name: currencyName(code, locale) }
 }
 
-/** Bir taraf: para birimi yuvası (görünmez yerel liste üstünde) ve tutar ya da sonuç. */
 function Side({ id, option, options, onPick, label, children }) {
   const { t, locale } = useLocale()
   const own = labelsOf(option, t, locale)
@@ -57,13 +55,6 @@ function Side({ id, option, options, onPick, label, children }) {
   )
 }
 
-/**
- * DÖVİZ ÇEVİRİCİ — tutarı yaz, iki para birimi arasında hemen çevrilir. Seçenekler TL, Piyasa'nın
- * dövizleri ve gram altın/gümüş; kurlar Piyasa kartıyla aynı önbellekten (`useMarketData`, yeni
- * istek yok), TL üzerinden çapraz (`fxConvert`). Ortadaki düğme iki tarafı değiştirir. Çift ve tutar
- * bu tarayıcıda kalır (`useFxPair`). Dar kartta iki kutu alt alta, genişte yan yana (`fx.css`).
- * Yenile düğmesi yok: kurlar dakikada bir kendiliğinden tazelenir; saat altta, kaynağın yanında.
- */
 export default function FxWidget({ className }) {
   const { t, locale } = useLocale()
   const uid = useId()

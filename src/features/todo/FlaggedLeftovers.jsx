@@ -12,12 +12,6 @@ import { TaskTitles } from "./TaskTitles"
 const BUTTON =
   "inline-flex h-7 items-center gap-1 rounded-lg px-2 font-medium text-foreground/80 transition-colors hover:bg-foreground/[0.06] hover:text-foreground disabled:opacity-50 [@media(pointer:coarse)]:min-h-11"
 
-/**
- * Postası artık bayraklı olmayan işaretli e-posta görevlerinin notu: görevler
- * tabloda yok (`useFlaggedLeftovers`); burada sayısı, adları ve To Do'dan
- * silme yolu duruyor. Yalnız kalan görevlerden birinin görüneceği görünümde —
- * gizlenen şey, gizlendiği yerde söylenir.
- */
 export function FlaggedLeftovers({ flagged, view, today }) {
   const { t } = useLocale()
   const [open, setOpen] = useState(false)
@@ -29,7 +23,7 @@ export function FlaggedLeftovers({ flagged, view, today }) {
 
   return (
     <div className="mb-5 rounded-xl bg-muted/60 px-3.5 py-2.5 text-[0.75rem] leading-snug text-muted-foreground">
-      {/* Dar ekranda düğmeler alt satıra iner; metin sütuna sıkışmasın. */}
+      { }
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
         <div className="flex min-w-0 flex-[1_1_16rem] items-start gap-2.5">
           <HugeiconsIcon

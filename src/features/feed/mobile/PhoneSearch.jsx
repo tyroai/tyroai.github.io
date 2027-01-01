@@ -6,11 +6,6 @@ import { useLocale } from "@/hooks/useLocale"
 import { FeedChips } from "./FeedChips"
 import "./feedMobile.css"
 
-/**
- * Telefonun araması: sekme satırının sonunda "listede ara" simgesi (Bul sekmesinin simgesi rehber, büyüteç yalnız aramada); basınca sekmelerin altında tam genişlikte
- * alan ve "Vazgeç" açılır (iOS). Kanal çipleri yalnız arama açıkken (kapsam seçici gibi) görünür;
- * akışın üstü boş kalır, hikâyeler ve gönderiler doğrudan sekmelerin altında.
- */
 export function PhoneSearchButton({ onOpen, label }) {
   const { t } = useLocale()
   const name = label ?? t("feed.searchAria")
@@ -27,7 +22,6 @@ export function PhoneSearchButton({ onOpen, label }) {
   )
 }
 
-/** Açık arama: alan + Vazgeç; Popüler'de altında kanal çipleri. `focus`: dokunuşla açıldıysa klavye gelir. */
 export function PhoneSearchBar({ agenda, focus, query, onQuery, onClose, chips }) {
   const { t } = useLocale()
   const input = useRef(null)
@@ -46,7 +40,6 @@ export function PhoneSearchBar({ agenda, focus, query, onQuery, onClose, chips }
           inputRef={input}
           className="min-w-0 flex-1"
           inputProps={{
-            // Esc: önce yazıyı siler, boşsa aramayı kapatır (iOS'taki Vazgeç gibi).
             onKeyDown: (e) => {
               if (e.key !== "Escape") return
               e.preventDefault()

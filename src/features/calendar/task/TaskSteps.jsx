@@ -15,18 +15,11 @@ import {
   renameStep,
 } from "@/features/calendar/lib/task"
 
-/**
- * Adımlar: satır satır, yerinde düzenlenir. Bir satırda Enter (doluysa) arkasına yeni satır açar
- * ve odağı ona verir; boş satırda Geri tuşu satırı siler ve odak öncekine döner; her satırda
- * kaldır düğmesi var. Boş satırlar gönderilmez (`features/calendar/lib/task › stepTitles`). `steps`:
- * `{ id, title }` listesi, `onChange` yeni listeyi alır.
- */
 export function TaskSteps({ idBase, steps, onChange }) {
   const { t } = useLocale()
   const seq = useRef(0)
   const inputs = useRef(new Map())
   const addButton = useRef(null)
-  // Satır eklenince ya da silinince odak, çizimden sonra yeni yerine gider.
   const focusNext = useRef(null)
   useLayoutEffect(() => {
     const id = focusNext.current
@@ -47,7 +40,6 @@ export function TaskSteps({ idBase, steps, onChange }) {
     const near = steps[at - 1] ?? steps[at + 1]
     focusNext.current = near?.id ?? null
     onChange(dropStep(steps, id))
-    // Satır kalmadıysa odak "Adım ekle"de kalsın (silinen düğme odağı bırakmasın).
     if (!near) requestAnimationFrame(() => addButton.current?.focus())
   }
   const onKeyDown = (e, step) => {

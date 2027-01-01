@@ -5,7 +5,6 @@ import Money03Icon from "@hugeicons/core-free-icons/Money03Icon"
 import { useLocale } from "@/hooks/useLocale"
 import { Segment } from "./Segment"
 
-/** Yazılan tutarın tam kısmı (binlik ayraçları atılır); okunamazsa 0. */
 const whole = (v) =>
   Number.parseInt(
     String(v ?? "")
@@ -14,10 +13,6 @@ const whole = (v) =>
     10,
   ) || 0
 
-/**
- * Tutar: büyük rakam alanı, adım adım azalt/artır (`step`, varsayılan 500) ve para birimi (referanstaki yolcu sayısı + kabin
- * kartı). Enter kartı kapatır. Yazı serbest ("1.250,50" de olur): asistan okuyor.
- */
 export function AmountCard({
   amount,
   currency,

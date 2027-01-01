@@ -18,7 +18,6 @@ export function Chevron({ open }) {
   )
 }
 
-/** Sayfa → etkin süre listesi (kişi ve oturum ayrıntısında ortak). */
 export function DurationList({ title, items }) {
   const { t } = useLocale()
   if (!items.length) return null
@@ -39,10 +38,6 @@ export function DurationList({ title, items }) {
   )
 }
 
-/**
- * Tek oturum: kişi + uygulama · başlangıç, etkin ve açık süre · son görülme. Açınca sayfalarda
- * geçen süre, giriş türü, bitiş, cihaz ve "Yetkilerine bak". Kişisel veri: `data-private`.
- */
 export function SessionRow({ row, open, onToggle, onShowPerson, timeFmt }) {
   const { t } = useLocale()
   const detailId = useId()

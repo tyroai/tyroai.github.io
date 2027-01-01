@@ -13,7 +13,6 @@ import { pinnedMail, railKey } from "./railModel"
 import { SenderRows } from "./SenderRows"
 import { useSenderGroups } from "./useSenderGroups"
 
-/** Ray bölümü: küçük büyük harfli başlık (isteğe bağlı işaret rozeti ve sayı) + içerik. */
 function Block({ title, look, meta, children }) {
   const { locale } = useLocale()
   return (
@@ -37,15 +36,6 @@ function Block({ title, look, meta, children }) {
   )
 }
 
-/**
- * Sağ ray: X'in "gündem" sütunu gibi aşağı uzayan tek Trendler kartı. Bölümler (Özelleştir'den
- * açılıp kapanır): Sana özel ve gönderene göre alt grupları · Sabitlenenler · Kanallar.
- * Her satır tıklanır: gönderen ve kanal akışı süzer, sabit posta açılır, "#SanaÖzel" bölüme götürür.
- * `bare`: kartsız (rayın olmadığı kapta Trendler penceresinin içi, `mobile/TrendsSheet`).
- *
- * Gruplar ve sayılar akıştan türer (uydurma yok); kanal süzgeci açıkken kanal sayıları boştur
- * (sunucudan yalnız o kanal gelir), gönderen grupları son bilinen hâlinde kalır.
- */
 export function FeedTrends({
   counts,
   tag,
@@ -73,7 +63,6 @@ export function FeedTrends({
   const showSenders = !hidden.has(railKey("senders")) && groups.length > 0
   const showPinned = !hidden.has(railKey("pinned")) && pinned.length > 0
   const showChannels = !hidden.has(railKey("channels"))
-  // Tek başına kanallar kalınca ayrıca başlık yok: kartın başlığı zaten "Trendler".
   const channelsTitle = showSenders || showPinned ? t("feed.rail.section.channels") : undefined
   if (!showSenders && !showPinned && !showChannels) return null
 
@@ -103,7 +92,7 @@ export function FeedTrends({
           <ChannelRows rows={channels} total={total} tag={tag} onTagChange={onTagChange} />
         </Block>
       )}
-      {/* Süzgeç açıkken ÇIKIŞI söyleyen satır (etikete ya da göndericiye yeniden basmak da temizler). */}
+      { }
       {tag && (
         <button
           type="button"

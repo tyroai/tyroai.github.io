@@ -6,15 +6,9 @@ import {
   writeDismissed,
 } from "@/features/selfservice/lib/selfServiceDismissed"
 
-/**
- * Kapatılan akıllı uyarılar — OTURUM boyu ve HESAP BAŞINA (sekme kapanınca ya da çıkışta
- * biter; aynı oturumda sayfa yenilense de geri gelmez). Depo kuralı `features/selfservice/lib/selfServiceDismissed`.
- * Depolama kapalıysa kapatma yalnız bu görünümde yaşar.
- */
 export function useDismissedAlerts() {
   const { accounts } = useMsal()
   const key = dismissedKey(accounts[0]?.homeAccountId)
-  // Bu görünümde kapatılanlar, depo anahtarına göre: hesap değişince öbürünün listesi okunur.
   const [local, setLocal] = useState({})
   const dismissed = useMemo(() => local[key] ?? readDismissed(key), [local, key])
   const dismiss = useCallback(

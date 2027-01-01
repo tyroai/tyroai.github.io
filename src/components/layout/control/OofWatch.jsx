@@ -7,19 +7,12 @@ import { removeOof, setUpOof } from "./oofActions"
 import { rangeText } from "./oofText"
 import { useOof } from "./useOof"
 
-/**
- * Günde bir kez (TYRO açılınca, panelin parçası indiğinde): onaylı yaklaşan izin için otomatik yanıt
- * kurulmadıysa sorar ("Kur" hazır metinle planlar), TYRO'nun kurduğu yanıtın izni kalmadıysa
- * kaldırmayı sorar. Odak ve Sunum modunda sormaz. Soru cevaplanana kadar Denetim Merkezi'nin
- * şeridinde ve çanın listesinde bekler (`useOof` çana yazar). Çizmez.
- */
 export function OofWatch() {
   const { t, locale } = useLocale()
   const [enabled] = useState(() => !askedToday(Date.now()))
   const oof = useOof({ enabled })
   const { ask } = oof
   const settled = enabled && oof.settled
-  // Günde bir kez: soru çıktıktan sonra yeniden çalışmasın.
   const fired = useRef(false)
 
   useEffect(() => {

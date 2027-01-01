@@ -10,7 +10,6 @@ import { dayKey, minuteOf } from "@/features/calendar/lib/range"
 import { Attendees } from "./Attendees"
 import { MeetingWhen } from "./MeetingWhen"
 
-/** Hata satırı: alanın altında, kısa; `id` alanın `aria-describedby`ı, görününce okunur. */
 function FieldError({ id, children }) {
   return (
     <p id={id} className="cal-meet-err" role="alert">
@@ -19,18 +18,11 @@ function FieldError({ id, children }) {
   )
 }
 
-/**
- * Yeni toplantı formunun alanları (Self Servis'in alan karoları): konu · tarih ve saatler (+ süre
- * çipleri) · katılımcılar (zorunlu ve isteğe bağlı, + müsaitlik: `Attendees`) · Teams · konum · not.
- * Tarih ve saat tarayıcının kendi denetimi (klavye ve telefon seçicisi hazır). Alt şerit
- * (`MeetingFoot`) ve başlık pencerede.
- */
 export function MeetingFields({ form, avail }) {
   const { t } = useLocale()
   const { v, set, setLength, errors, attempted, idBase, minutes } = form
   const titleError = attempted && Boolean(errors.title)
   const timeError = attempted && Boolean(errors.time)
-  // Önerilen ilk ortak boşluk: gün ve saat oraya kayar, süre aynı kalır.
   const apply = (ms) => {
     const at = new Date(ms)
     const from = toClock(minuteOf(at))

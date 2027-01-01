@@ -2,11 +2,6 @@ import { SharedCalendarBar } from "@/components/common/SharedCalendarBar"
 import { useLocale } from "@/hooks/useLocale"
 import { SuggestionList } from "./SuggestionList"
 
-/**
- * Takvimleri düzenle: Outlook'ta seninle paylaşılmış takvimler (öneri, tek dokunuş) ve takvim
- * panelinin şeridi — liste, toplantı katılımcılarından erişimi denenmiş adaylar, e-posta ile ekleme.
- * `hideList`: şeridin kişi çipleri çizilmez (Takvim sayfası listeyi kendisi gösterir).
- */
 export default function SharedEditor({
   people,
   onChange,

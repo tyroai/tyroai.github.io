@@ -4,8 +4,6 @@ import Tick02Icon from "@hugeicons/core-free-icons/Tick02Icon"
 
 import { cn } from "@/lib/utils"
 
-// shadcn'in açılır menüsüyle aynı görünüş (`dropdown-menu.jsx` sınıfları): sağ tık ve dokunmatikte
-// uzun basış (Radix) aynı menüyü açar.
 const ITEM =
   "relative flex cursor-default items-center pr-8 outline-hidden select-none focus:bg-accent focus:text-accent-foreground focus:**:text-accent-foreground data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4"
 

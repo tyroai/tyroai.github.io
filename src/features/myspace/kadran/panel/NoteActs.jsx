@@ -4,11 +4,6 @@ import { HugeiconsIcon } from "@hugeicons/react"
 import Loading03Icon from "@hugeicons/core-free-icons/Loading03Icon"
 import { ConfirmCard } from "./ConfirmCard"
 
-/**
- * Notun eylemleri (bir ya da iki): uygulama içi bağlantı (`to`), dış adres (`href`) ya da iş
- * (`run`). İş yapan eylemde `confirm` varsa önce sorulur ("önce sor"): kart satırın altında açılır;
- * Onayla'dan sonra iş bitene dek düğme dönen simgeyle `busyLabel` der, ikinci basış olmaz.
- */
 export function NoteActs({ x }) {
   const [asking, setAsking] = useState(null)
   const [busy, setBusy] = useState(null)

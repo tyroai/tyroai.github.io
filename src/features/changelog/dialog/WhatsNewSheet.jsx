@@ -12,15 +12,6 @@ import { kindText, pick } from "../entryText"
 import { ReadingOrb } from "../card/ReadingOrb"
 import "./whatsNewSheet.css"
 
-/**
- * Yenilikler penceresinin görünümü — Apple'ın "What's New" sayfası kalıbı: üstte uygulamanın
- * küresi ve büyük başlık, altında tonlu simgeli satırlar, dipte TEK ana eylem ("Devam").
- * Kapatmak = okundu; ayrı bir "anladım" yok. Masaüstünde ortada pencere (X yok, macOS sayfası gibi:
- * Devam, Esc ya da dışına tıklama kapatır), telefonda uygulamanın alttan çekmecesi.
- * Odak "Devam"da: Return refleksi pencereyi kapatır, ilk "Göster"e atlamaz.
- *
- * `items` sıralı ve kırpılmış gelir; `extra` tavanın üstünde kalan kayıt sayısı (Tümünü gör'de).
- */
 export function WhatsNewSheet({ mode, items, extra, newestDate, onClose, onGo }) {
   const { t, locale } = useLocale()
   const phone = useIsMobile()
@@ -78,7 +69,6 @@ export function WhatsNewSheet({ mode, items, extra, newestDate, onClose, onGo })
     </div>
   )
 
-  // Kullanıcı menüsündeki Yenilikler satırının gazete okuyan küresi: aynı yüzün büyüğü.
   const orb = (
     <div className="wn-orb" inert aria-hidden="true">
       <ReadingOrb />

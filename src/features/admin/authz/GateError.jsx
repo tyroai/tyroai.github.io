@@ -1,9 +1,5 @@
 import { ErrorCause } from "@/components/common/ErrorCause"
 
-/**
- * Yetki listesi okunamadığında kapının hata şeridi: çare cümlesi, neden kodu (`ErrorCause`) ve
- * ham teknik ayrıntı (katlı). Liste boşaltılmaz; elde olan son hâl şeridin altında kalır.
- */
 export function GateError({ ctx }) {
   const { t, error, errorKey, errorDetail } = ctx
   return (

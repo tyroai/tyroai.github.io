@@ -14,17 +14,14 @@ import { BellSection } from "./BellSection"
 import { BellLeaveForm } from "./BellLeaveForm"
 import { FeedNotices } from "./FeedNotices"
 
-// Bekleyen soru (otomatik yanıt) satırı yalnız soru varken iner.
 const BellOof = lazy(() => import("./BellOof"))
 
 const OPTS_TODAY = { day: "numeric", month: "long", weekday: "long" }
 const OPTS_DAY_MONTH = { day: "numeric", month: "long" }
 const OPTS_WEEKDAY = { weekday: "long" }
-// Kalabalık günde her gruptan ilk bu kadar kişi; kalanı "N kişi daha" ile açılır.
 const GROUP_LIMIT = 5
 const SKELETON = [0, 1, 2]
 
-/** Yaklaşan resmî tatil: basınca takvim o günde açılır. */
 function HolidayRow({ entry, todayIso, fmtDayMonth, fmtWeekday, t, onOpen }) {
   const from = parseIso(entry.from)
   const date =
@@ -53,12 +50,6 @@ function HolidayRow({ entry, todayIso, fmtDayMonth, fmtWeekday, t, onOpen }) {
   )
 }
 
-/**
- * BİLDİRİMLER (panelin ilk görünümü): tek liste, önem sırasıyla — bekleyen soru (otomatik yanıt),
- * onayını bekleyen işler, Keşfet'in yeni iş bildirimleri, yaklaşan resmî tatiller (bu ya da gelecek hafta) ve BUGÜNÜN
- * kutlamaları (doğum günü · iş yıl dönümü · aramıza katılan). Altta özel günler takvimine geçiş.
- * Kutlamalar yüklenirken üç satırlık iskelet; hiçbir şey yoksa sakin bir boş durum.
- */
 export function BellInbox({
   mobile,
   data,
@@ -88,7 +79,7 @@ export function BellInbox({
   return (
     <>
       <div className="bn-head">
-        {/* Telefonda başlık çekmecenin kendisinde. */}
+        { }
         {!mobile && <h2 className="bn-title">{t("bell.title")}</h2>}
         <span className="bn-date">{getDateTimeFormat(locale, OPTS_TODAY).format(today)}</span>
       </div>

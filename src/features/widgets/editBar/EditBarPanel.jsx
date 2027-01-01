@@ -18,14 +18,6 @@ import "./editBar.css"
 
 const SOFT = { tone: "soft", size: "toolbar" }
 
-/**
- * Düzenleme çubuğu — sayfanın ÜSTÜNDE, kaydırırken de orada (`sticky`), kartlardan ayrı bir
- * denetim yüzeyi: buzlu, ince kenarlı, hafif gölgeli; altında kartların araç şeritlerine yer
- * kalır (`editBar.css`). Solda kip (ikon + ad, genişte bir ipucu), sağda eylemler: Widget ekle ·
- * Çentiği düzenle · Renkli zemin · Varsayılana dön, ayraçtan sonra tek dolu düğme Bitti.
- * Dar panoda ikincil düğmeler yalnız ikon (adları ekran okuyucuda ve ipucunda). Açılınca odak ilk
- * düğmeye. Kart çentiğe sürüklenirken çentiğin bırakma yeri `NotchCardDrop`ta.
- */
 export default function EditBarPanel() {
   const { t } = useLocale()
   const { layout, actions, drag } = useWidgetEditor()
@@ -71,7 +63,7 @@ export default function EditBarPanel() {
             <HugeiconsIcon icon={Add01Icon} strokeWidth={2} aria-hidden="true" />
             <span className="board-edit-bar__label">{t("widgets.add")}</span>
           </ActionButton>
-          {/* Sağ kenar çentiğinin yuvaları (rayda kalem yok). */}
+          { }
           <NotchEditButton
             className={actionButtonClass({ ...SOFT, className: "board-edit-bar__btn" })}
           >

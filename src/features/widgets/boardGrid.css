@@ -1,8 +1,3 @@
-/* Panonun ızgarası (`MainWidgets`): karşılama sütunu Anasayfa'nın baştaki genişliğinde — eski
-   0.74fr / 1.26fr payı, yani bölgeler arası eski 3rem'lik boşluk düşüldükten sonra kalanın %37'si
-   (ürün sahibi: sol sütunun genişliği değişmez). Ortadaki mini kartı köşedekiyle eşitlemek için
-   yer bölgeler arası boşluktan alınır: 3rem → 1rem (kartlarınki); ana ızgara üç eşit sütun.
-   Düz CSS: ilk CSS'e Tailwind sınıfı eklemez. */
 @container myspace (min-width: 60rem) {
   .board-split {
     grid-template-columns: calc((100% - 3rem) * 0.37) minmax(0, 1fr);
@@ -11,14 +6,11 @@
 }
 
 @container myspace (min-width: 46rem) {
-  /* Çift sınıf: aynı kapsayıcı sorgusundaki iki sütunlu Tailwind kuralından önce gelsin. */
   .board-main.board-main {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 
-/* Basma tepkisi: dokunduğu an yüzey küçülür (110 ms), bırakınca geri gelir. Pano ve Anasayfa
-   kartlarının içindeki bağlantı ve düğmeler; açılır menü düğmeleri (açılışı kendisi söyler) hariç. */
 .ms-surface :is(a[href], button):not(:disabled, [aria-haspopup]):active {
   scale: 0.975;
   transition: scale 110ms ease-out;
@@ -30,12 +22,6 @@
   }
 }
 
-/* ANASAYFA'NIN TEK IZGARASI (Yedek ve Sahneler). Soru
-   kutusu kart olarak çizilmez — yerinde sayfanın altındaki yüzen sohbet çubuğu
-   (`myspace/shelf/HomeCommand`); kart kayıtta durur. İki bölgenin kutusu akıştan çıkar, kartlar tek
-   ızgaraya dizilir: karşılama kartı iki sütun, geniş ekranda dört sütun (2+1+1, ürün sahibi: tek
-   sütunluk kart üçte bir ende fazla geniş kalıyordu); dar yerde üç, iki, tek sütun. Sol sütunda
-   soru kutusunun bıraktığı boşluk kalmaz. Kurallar panonun kabına bakar. */
 :is(.hs-home, .hs-scn) [data-widget-slot="ask"] {
   display: none;
 }
@@ -48,7 +34,6 @@
 :is(.hs-home, .hs-scn) .board-split > div {
   display: contents;
 }
-/* Tek ızgarada iki "Widget ekle" karosu olmaz: sol bölgeninki gizlenir, sondaki kalır. */
 :is(.hs-home, .hs-scn) .board-split > div:first-child > [data-tour="edit-add"] {
   display: none;
 }

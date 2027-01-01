@@ -3,11 +3,6 @@ import { HugeiconsIcon } from "@hugeicons/react"
 import HourglassIcon from "@hugeicons/core-free-icons/HourglassIcon"
 import { useLocale } from "@/hooks/useLocale"
 
-/**
- * ERP YAVAŞ — Self Servis görevlisine giden bir istek 10 saniyeyi geçince üst çubuğun altında tek
- * şerit (`lib/slowRequests`). Microsoft 365 şeridiyle aynı aile; kapatma düğmesi yok, istek
- * bitince kendiliğinden kalkar. Tembel yüklenir: ilk pakete girmez.
- */
 export default function ErpSlowBanner() {
   const { t } = useLocale()
   const reduce = useReducedMotion()

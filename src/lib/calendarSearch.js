@@ -1,11 +1,5 @@
 import { foldTr } from "@/lib/feed"
 
-/**
- * Takvim panelinin araması ve filtresi — saf. Arama konu, düzenleyen, yer
- * ve katılımcı adlarında; Türkçe harfler ve aksanlar düz ("İş" = "is").
- * Filtreler: Teams toplantıları · yanıt bekleyenler · düzenlediklerim.
- * Arama takvimin YÜKLÜ aralığında yapılır (görünen ay ± birkaç hafta).
- */
 export const CALENDAR_FILTERS = ["all", "teams", "pending", "mine"]
 
 const PASS = {
@@ -23,7 +17,6 @@ function haystack(e) {
   )
 }
 
-/** Sorgu + filtreye uyan etkinlikler, başlangıca göre sıralı. */
 export function filterEvents(events, { query = "", filter = "all" } = {}) {
   const words = foldTr(query).split(/\s+/).filter(Boolean)
   const pass = PASS[filter] ?? PASS.all
@@ -36,7 +29,6 @@ export function filterEvents(events, { query = "", filter = "all" } = {}) {
     .sort((a, b) => a.start - b.start)
 }
 
-/** Yalnız eşleşmesi olan günler: [{ day, events }] — boş gün yok. */
 export function bucketsOf(events) {
   const out = []
   for (const e of events) {

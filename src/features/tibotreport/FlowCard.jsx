@@ -6,13 +6,8 @@ import { monthDate, monthStart, presetPeriod, rangeOf } from "./lib/period"
 
 const SIDES = ["in", "out"]
 
-/** Farkın yazısı: biriken artı, eriyen eksi. */
 const signed = (words, n) => (n > 0 ? `+${words.num(n)}` : n < 0 ? `−${words.num(-n)}` : "0")
 
-/**
- * Ay ay gelen ve kapanan. İkisi birbirine çok yakın, yan yana çubukta fark görünmez: çubuk yalnız
- * farkı çizer (yukarı birikti, aşağı eridi), altındaki iki sayıya basınca o talepler açılır.
- */
 export function FlowCard({ rows }) {
   const { t, doc, words, open } = useReport()
   const { base, today } = doc
@@ -22,7 +17,6 @@ export function FlowCard({ rows }) {
     () => flowIn(doc, rows, rangeOf(base, today, presetPeriod(base, today, "m12"))),
     [doc, rows, base, today],
   )
-  // Telefonda sığmaz: son aylar açık başlar.
   useLayoutEffect(() => {
     box.current.scrollLeft = box.current.scrollWidth
   }, [months.length])

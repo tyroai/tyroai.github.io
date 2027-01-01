@@ -23,10 +23,6 @@ import { BTN } from "../ui"
 
 const SELECT = "w-full text-sm data-[size=default]:h-10 pointer-coarse:data-[size=default]:h-11"
 
-/**
- * Resmî tatil ya da arife ekle/düzenle/sil (şartname "Resmî tatiller ve arifeler"). TR tatili
- * herkesi etkiler; başka ülkeninki yalnız o ülkedeki projelerin kural saatlerini.
- */
 export default function HolidayDialog({ id = null, country = "TR", onClose }) {
   const { rt, locale } = useRmText()
   const { data } = useRm()

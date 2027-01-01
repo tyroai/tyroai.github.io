@@ -1,5 +1,3 @@
-// Katılımcının kartta gösterilen yanıtı. Düzenleyen ayrı; yanıt gelmemiş her
-// durum (none · notResponded) tek grupta.
 export const ATTENDEE_GROUPS = [
   { key: "organizer", label: "calendar.att.organizer", dot: "bg-brand" },
   { key: "accepted", label: "calendar.att.accepted", dot: "bg-emerald-500" },
@@ -8,7 +6,6 @@ export const ATTENDEE_GROUPS = [
   { key: "none", label: "calendar.att.none", dot: "bg-muted-foreground/40" },
 ]
 
-/** Katılımcıları yanıta göre gruplar; boş grup dönmez. */
 export function groupAttendees(people, organizerAddress) {
   const org = (organizerAddress || "").toLowerCase()
   const statusOf = (a) => {
@@ -24,7 +21,6 @@ export function groupAttendees(people, organizerAddress) {
   })).filter((g) => g.people.length > 0)
 }
 
-/** Katılan sayısı: düzenleyen ve kabul edenler (Graph düzenleyeni çoğu kez yanıtsız yazar). */
 export function goingCount(people, organizerAddress) {
   return groupAttendees(people, organizerAddress)
     .filter((g) => g.key === "organizer" || g.key === "accepted")

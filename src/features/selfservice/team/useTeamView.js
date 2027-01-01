@@ -5,14 +5,6 @@ import { teamOverview } from "@/lib/selfServiceTeam"
 import { soonList, windowOccasions, withOccasions } from "@/lib/teamOccasions"
 import { timelineWindow } from "@/features/selfservice/lib/teamWindow"
 
-/**
- * Ekibim'in türetilmiş verisi (`teamOverview`, bellekte): satırlar (her birinde sıradaki doğum
- * günü ve iş yıl dönümü, `occasions` — kişi bölmesi için), özet, gezinilen dönemin çizelgesi
- * (`window`: `timelineWindow`; `marks`: o dönemdeki doğum günü ve yıl dönümleri), telefonun
- * "Yaklaşanlar" listesi (`soon`: dönemin izinleri + günleri). `dates`: ekibin İK tarihleri
- * (`useTeamDates`); `nav`: `{ start, weeks }` (null başlangıç = bu hafta). Yalnız gün ya da dönem
- * değişince yeniden hesaplanır (sayfa gece açık kalsa da "bugün" kayar).
- */
 export function useTeamView(team, dates, nav = {}) {
   const { t } = useLocale()
   const now = useMinuteNow()

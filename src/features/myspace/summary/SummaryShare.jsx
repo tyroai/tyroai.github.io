@@ -16,23 +16,15 @@ import { showResultToast } from "@/lib/refreshToast"
 
 const BTN =
   "inline-flex h-9 items-center gap-1.5 rounded-xl px-3.5 text-[0.8125rem] font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
-// Bağlantıların taşıyabildiği uzunluk: e-posta gövdesi ve WhatsApp metni.
 const MAIL_MAX = 6000
 const WA_MAX = 3000
 
-/**
- * Özetin eylemleri: Kopyala · Paylaş (Outlook e-postası katılımcılara ·
- * Teams toplantı sohbeti · WhatsApp) · Teams'te aç. Teams'e hazır mesaj
- * gönderen bir bağlantı yok (toplantı sohbeti için): özet panoya alınır ve
- * sohbet açılır, kişi yapıştırır — bunu söyleyen bir bildirimle.
- */
 export function SummaryShare({ text, subject, attendees, chatUrl, t }) {
   const copy = async (title = t("meetingSummary.copied"), detail) => {
     try {
       await navigator.clipboard.writeText(text)
       showResultToast({ title, detail })
     } catch {
-      // Pano izni yoksa sessiz: metin ekranda, kişi seçip kopyalayabilir.
     }
   }
   const item = "gap-2.5 py-2 text-[0.8125rem]"

@@ -1,13 +1,7 @@
-/**
- * Yapışkan notların yüzü için TEK özet: sayı + son notların renkleri (bağımlılıksız: çentiğin ve
- * tepsinin kâğıt destesi notların ağır parçasını indirmeden okur). `stickyStore` yazar; liste bu
- * oturumda okunmadıysa `null` (yüz kendisi istek atmaz).
- */
 import { useSyncExternalStore } from "react"
 
 export interface StickyPeek {
   count: number
-  /** En yeni önce, en çok üç not: rengi ve kimliği (yeni not gelince deste düşüşü için). */
   top: { id: string; color: string }[]
 }
 
@@ -32,7 +26,6 @@ const subscribe = (l: () => void) => {
   return () => listeners.delete(l)
 }
 
-/** Bellekteki son özet (istek atmaz). */
 export const currentStickyPeek = (): StickyPeek | null => peek
 
 export function useStickyPeek(): StickyPeek | null {

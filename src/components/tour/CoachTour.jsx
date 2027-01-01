@@ -9,16 +9,6 @@ import { TOURS } from "./tours"
 import { releaseTour, useTourTrigger } from "./useTourTrigger"
 import "./coach.css"
 
-/**
- * PENCERE İÇİ İPUÇLARI — talep formu ve Anlat gibi açık bir katmanın içinde, hedefin yanında balon
- * (Radix Popover; kart sayfa turununkiyle aynı). Sayfa turunun karartması burada çalışmaz: pencerenin
- * odak tuzağı kartı dışarıda bırakır, pencereye basmak da "dışarı" sayılırdı.
- * ⚠️ **BİLEŞEN KATMANIN İÇİNDE ÇİZİLİR** (pencerenin, çekmecenin ya da açılır kutunun çocuğu): balona
- * basmak o zaman katmanı kapatmaz. Radix olmayan katman (Self Servis'in "Yeni" menüsü) balonu
- * `[data-coach]` ile tanır.
- * Hedef `data-tour-on` ile vurgulanır (coach.css). Balonun dışına basmak ya da Esc ipuçlarını
- * kapatır; odak açılışta kartta, kapanınca eski yerinde (dışarı basıldıysa orada kalır).
- */
 export function CoachTour({ id, when = true }) {
   const def = TOURS[id]
   const [run, close] = useTourTrigger(id, def, { when, insideDialog: true })
@@ -38,7 +28,6 @@ function CoachRun({ id, run, onClose }) {
   const titleId = useId()
   const bodyId = useId()
 
-  // Kapanınca odak eski yerine (çoğunlukla formun ilk alanı) — dışarı basıldıysa kişinin seçtiği yerde.
   useEffect(() => {
     const back = document.activeElement
     return () => {
@@ -46,7 +35,6 @@ function CoachRun({ id, run, onClose }) {
     }
   }, [])
 
-  // Adımın hedefi: görünür değilse adım atlanır; görünürse görünür kılınır ve vurgulanır.
   useEffect(() => {
     let found = []
     const frame = requestAnimationFrame(() => {
@@ -88,9 +76,7 @@ function CoachRun({ id, run, onClose }) {
           e.preventDefault()
           primaryRef.current?.focus({ preventScroll: true })
         }}
-        // Odak ya elle geri konur ya da kişinin bastığı yerde kalır.
         onCloseAutoFocus={(e) => e.preventDefault()}
-        // Esc yalnız balonu kapatsın: arkadaki pencere, menü ya da sohbet rıhtımı açık kalır.
         onEscapeKeyDown={(e) => e.stopPropagation()}
         onInteractOutside={() => {
           outside.current = true

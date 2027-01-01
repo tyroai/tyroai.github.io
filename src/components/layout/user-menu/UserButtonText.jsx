@@ -1,17 +1,10 @@
 import { useRef, useState } from "react"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 
-/**
- * Kullanıcı düğmesinin ad + ünvan satırları. Kenar çubuğu dar: uzun ünvan kırpılır; imleç
- * üstüne gelince tam hâli ipucunda. Yalnız gerçekten kırpıldıysa ve menü kapalıyken açılır.
- * Tetik düğmenin kendisi değil metin kutusu: düğmenin `data-state`i menüye ait kalsın.
- */
 export function UserButtonText({ name, subtitle, menuOpen }) {
   const [tip, setTip] = useState(false)
   const nameRef = useRef(null)
   const subRef = useRef(null)
-  // Kesirli ölçüm: `scrollWidth`/`clientWidth` tam sayıya yuvarlanır ve 0,25 px'lik taşmayı
-  // (üç nokta göründüğü hâlde) kaçırıyordu.
   const clipped = () =>
     [nameRef.current, subRef.current].some((el) => {
       if (!el) return false

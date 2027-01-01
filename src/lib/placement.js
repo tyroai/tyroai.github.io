@@ -1,19 +1,3 @@
-/**
- * Açılır kartın yönü: tetiğin ekrandaki yerine göre kartın EN ÇOK
- * görüneceği ve en ferah duracağı taraf. Radix yalnız "sığmazsa tersine
- * çevir" yapıyor; sağ alttaki bir karttan açılan kişi kartı bu yüzden üste
- * çevrilip header'ın altına, sağ üst köşeye sıkışıyordu — solda bütün ekran
- * boşken.
- *
- * `preferred`: tek yön ya da sıralı tercih listesi (ör. ipucu ["top",
- * "bottom"] — metne dikey bağlı okunsun). Listedeki yönlerden kartı TAM
- * gösteren ilki seçilir; hiçbiri göstermiyorsa dört yönden kartın görünen payı
- * en büyük olan, eşitlikte boşluğu en geniş olan.
- *
- * Yanda sığmayan kart KESİLİR (eni kaymaz), üstte ya da altta kısa kalan kart kendi içinde
- * kayar (`max-h` kullanılabilir yükseklik): yan yön tam sığmıyorsa payı yarıya iner. Geniş
- * bir satırdan (Bul'un kişi satırı) açılan kart böylece sola taşıp kesilmiyor.
- */
 const GAP = 12
 const SIDES = ["right", "left", "bottom", "top"]
 
@@ -41,6 +25,5 @@ export function roomiestSide(rect, size, preferred = "bottom", view) {
   }, wants[0])
 }
 
-/** Yana açılan kart tetiğin hizasında ortalanır (Radix ekrana sığdırır). */
 export const alignFor = (side, align = "start") =>
   side === "left" || side === "right" ? "center" : align

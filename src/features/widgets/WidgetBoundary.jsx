@@ -33,11 +33,6 @@ function WidgetCrash({ className, onRetry }) {
   )
 }
 
-/**
- * Kartın kendi hata sınırı: bir widget çizilirken çökerse yalnız o kart "Bu kart açılamadı" der,
- * Anasayfa ayakta kalır (sayfa sınırı sayfanın kendi hatası için). "Yeniden dene" kartı baştan
- * çizer. Parça yüklenemediyse (yeni sürüm) hata sayfa sınırına geçer: orada bir kez yenilenir.
- */
 export class WidgetBoundary extends Component {
   state = { error: null }
 

@@ -9,19 +9,8 @@ import { STATUS, requestGraphScopes } from "@/lib/graph"
 import { notify } from "@/lib/notify"
 import { TODO_SCOPES } from "@/lib/todo"
 
-/** Yolda olan istekler (gönderi kimliği): kart ve okuma bölmesi aynı postayı iki kez kaydetmesin. */
 const inflight = new Set()
 
-/**
- * "KAYDET" — gönderi Microsoft To Do'ya "sonra oku" görevi olur; dolu yer imi = görev var.
- * İyimser: yer imi hemen dolar ya da boşalır, Graph reddederse eski hâline döner ve
- * söylenir. Bildirimdeki "Geri al" son adımı tersine çevirir; iş modül düzeyinde olduğu
- * için okuma bölmesi kapanmış olsa da çalışır.
- *
- * Sana özel'in "To-Do'ya ekle"siyle aynı postaya iki görev açılmasın diye oturum kaydı
- * (`features/feed/lib/forYouSession.js`) iki yönde de kullanılır: orada eklenen burada dolu görünür,
- * burada kaydedilen orada "eklendi" olur.
- */
 export function useFeedSave(post) {
   const { t } = useLocale()
   const { instance, accounts } = useMsal()
@@ -37,7 +26,6 @@ export function useFeedSave(post) {
   const handed = homeKey && session.key === homeKey ? session.todo.get(post.id) : null
   const record = savedRecordOf(items, post, handed)
   const saved = pending ? pending === "save" : Boolean(record)
-  // Sana özel aynı postayı o an To Do'ya ekliyorsa beklenir: ikinci görev açılmasın.
   const busy = Boolean(pending) || handed?.state === "busy"
 
   const toggle = useCallback(() => {
@@ -50,7 +38,6 @@ export function useFeedSave(post) {
   return { saved, busy, toggle }
 }
 
-/** Sana özel'in oturum kaydına yansıt (`null` kaydı siler). */
 function mirror(account, post, entry) {
   if (account?.homeAccountId) setHandoff(account.homeAccountId, post.id, entry)
 }
@@ -67,8 +54,6 @@ async function save(ctx, post) {
   })
   inflight.delete(post.id)
   setPending(null)
-  // Kaydetme ve kaldırma bildirimleri ayrı kimlikte: "Geri al" kendi bildirimini kapatırken
-  // sonucu yeni bir bildirimle söyler (aynı kimlik kapanan bildirimin içinde kaybolurdu).
   const id = `feed-save-${post.id}`
   if (res.status === STATUS.ready) {
     const record = { taskId: res.taskId, listId: res.listId }
@@ -101,7 +86,6 @@ async function save(ctx, post) {
   }
 }
 
-/** `undo`: kaydetmenin hemen geri alınması — bildirim tekrar "Geri al" önermez. */
 async function remove(ctx, post, record, undo = false) {
   const { instance, account, t, setPending } = ctx
   inflight.add(post.id)

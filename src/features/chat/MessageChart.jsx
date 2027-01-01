@@ -27,21 +27,6 @@ import { notify } from "@/lib/notify"
 import { cn } from "@/lib/utils"
 import { SERIES_TOKENS, useCompact } from "./chartTokens"
 
-/**
- * The table the agent just sent, drawn.
- *
- * Nothing is generated to produce this: the figures arrive as a markdown table
- * and `markdownTable.js` reads them, so the chart is a local render of data
- * that is already on the client. That is why it is instant, why it follows the
- * palette and dark mode like everything else here, and why it needs no server,
- * no Python and nothing installed on the agent — which matters, because the
- * TYRO Trader agent is on the old Copilot Studio layout and can't take skills.
- *
- * Colours come from `--chart-*`, the same tokens the E.M Overview charts use,
- * so a reply and the dashboards it describes never disagree about what blue
- * means. Negative values get the loss colour instead: on a P&L breakdown the
- * sign IS the point.
- */
 
 function ChartTooltip({ active, payload, label, format }) {
   if (!active || !payload?.length) return null
@@ -68,15 +53,6 @@ function ChartTooltip({ active, payload, label, format }) {
   )
 }
 
-/**
- * The key, as a plain block under the chart.
- *
- * Recharts positions its own legend absolutely inside the plot box, so the
- * moment it needs more room than was budgeted it spills over whatever comes
- * next — on a six-category donut it landed on top of the footnote. In normal
- * flow it simply pushes the note down, wraps when it runs out of width, and
- * cannot overlap anything by construction.
- */
 function ChartLegend({ items }) {
   if (!items || items.length < 2) return null
   return (
@@ -100,18 +76,6 @@ function ChartLegend({ items }) {
   )
 }
 
-/**
- * A category tick that wraps instead of tilting.
- *
- * Rotated ticks were the first answer and they cost more than they bought: the
- * leftmost one hung off the edge of the card, they are slower to read, and
- * they still needed truncating. Two lines on word boundaries fit far more text
- * in the same strip, stay horizontal, and cannot overhang.
- *
- * Ellipsis is the last resort and it cuts the MIDDLE, keeping both ends —
- * with labels that share a beginning, cutting the tail is what turned three
- * different rows into three identical "Gerçekleşen…".
- */
 function wrapLabel(text, perLine, maxLines = 2) {
   const words = String(text).split(/\s+/).filter(Boolean)
   const lines = []
@@ -155,19 +119,6 @@ const TYPES = [
   { id: "pie", icon: PieChartIcon, labelKey: "chat.chart.pie" },
 ]
 
-/**
- * `hero`: kartın başlığıyla çizimi arasına giren blok (InsightCard'ın manşeti).
- * `referenceY`: yatay referans çizgisi (Zirve kartında dönem ortalaması).
- * `highlightIndex`: tek serili çubukta vurgulanan satır (zirve) — ikinci
- * grafik rengiyle; kırmızı DEĞİL, çünkü zirve bir yargı değil.
- */
-/**
- * `snapshot`: içgörü kartının GÖRSEL DİLİ — ızgara yok, değer ekseni yok,
- * efsane ve dipnot yok, çizgiler kalın ve yalnız SON noktada işaretli,
- * başlangıç değerinde kesikli bir taban çizgisi. Referans tasarımın
- * "trend snapshot" paneli: rakamlar kartın manşetinde ve balonda, grafik
- * biçimi anlatır. Sohbetteki düz "Grafik" kartı eskisi gibi kalır.
- */
 export function MessageChart({
   analysis,
   hero = null,
@@ -177,9 +128,6 @@ export function MessageChart({
   defaultType = null,
 }) {
   const { t } = useLocale()
-  // `defaultType`: yalnız Pay kartı geçer. Orada manşetin altındaki bölmeli
-  // çubuk zaten payı gösteriyor; açılışta ikinci bir ÇUBUK grafiği aynı şeyi
-  // iki kez söylerdi, pasta ise aynı payı başka bir okumayla verir.
   const [type, setType] = useState(
     defaultType && (defaultType !== "pie" || analysis.canPie) ? defaultType : analysis.defaultType,
   )
@@ -193,11 +141,6 @@ export function MessageChart({
   const hasNegative = data.some((d) => series.some((s) => (d[s.key] ?? 0) < 0))
 
   async function handleDownload() {
-    // The biggest <svg> in the subtree is the plot. Neither "first svg" nor
-    // ".recharts-surface" works: recharts draws every legend key as its own
-    // inline svg, gives those the same surface class, and puts them first in
-    // document order — both earlier attempts exported a giant legend dot.
-    // Area is the one property the plot is guaranteed to win on.
     const svg = [...(holderRef.current?.querySelectorAll("svg") ?? [])].reduce((best, node) => {
       const box = node.getBoundingClientRect()
       return !best || box.width * box.height > best.area
@@ -214,15 +157,12 @@ export function MessageChart({
         colors: SERIES_TOKENS,
       })
     } catch {
-      // A button that silently does nothing reads as broken, so say so.
       notify.error(t("chat.chart.downloadFailed"))
     } finally {
       setSaving(false)
     }
   }
 
-  // 11px, not 10: these labels are read once, at a glance, often on a laptop
-  // beside a table of the same numbers. A tick nobody can read is decoration.
   const axisProps = {
     stroke: "currentColor",
     strokeOpacity: 0.25,
@@ -231,36 +171,15 @@ export function MessageChart({
     axisLine: false,
   }
 
-  // The ticks wrap and ellipsise themselves (see CategoryTick); `data` keeps
-  // the full name either way, so the tooltip and the export still say it in
-  // full.
-  // Card is w-[min(30rem,88cqw)]; inside it, 24px of padding and the value
-  // axis come off before the categories get their share.
   const PLOT_WIDTH_PX = 480 - 24 - 46
 
-  // Room for the longest name we will actually print, capped so the bars keep
-  // most of the width on a narrow surface.
   const categoryWidth = Math.min(
     150,
-    // Two lines of wrapped text, so half the longest name decides the width.
     Math.max(78, Math.ceil(longestLabel / 2) * 6.6 + 14),
   )
 
-  // `interval={0}` is the important one: recharts' default drops whichever
-  // ticks would collide, so long names weren't shortened, they silently
-  // VANISHED — the line chart showed three of its six categories and looked
-  // perfectly healthy doing it.
-  //
-  // How many characters fit under one category: the plot is the card's width
-  // (capped at 30rem) less its padding and the value axis, split between the
-  // categories, at roughly 6.2px per character at 11px.
   const perTickChars = Math.max(5, Math.floor(PLOT_WIDTH_PX / data.length / 6.2))
 
-  // The first and last tick labels are CENTRED on their band, so half of each
-  // hangs past the band's centre — and at the plot's edges that half fell
-  // outside the SVG, which clips: "Gider" rendered as "Gide". The axis is
-  // inset by exactly the half-width of the label that actually sits at each
-  // edge, so the frame ends where the text ends instead of through it.
   const edgeInset = (index) => {
     const lines = wrapLabel(data[index]?.label ?? "", perTickChars)
     const widest = Math.max(1, ...lines.map((line) => line.length))
@@ -275,37 +194,17 @@ export function MessageChart({
     ...axisProps,
   }
 
-  // A sideways bar chart needs height per row, not a fixed box: six categories
-  // in 224px gives each bar 30px including its gap, which is where the
-  // overlapping rotated labels came from.
-  //
-  // Ölçüler 2026-09-09'da bir kademe açıldı (istek üzerine: "çok sıkışık
-  // grafikler, yapma yerimiz var"). Kart zaten balonun genişliğini almıyordu
-  // ve snapshot kipinin 176px'i, değer ekseni gizli olduğu için TÜM yüksekliği
-  // veriye ayırdığı hâlde en dar görünümdü.
   const plotHeight = horizontal ? Math.max(224, data.length * 44 + 40) : snapshot ? 220 : 264
 
   return (
-    /* Sized in container units, not against the parent: the bubble column is
-       content-width, so a chart left to hug its content comes out as a narrow
-       sliver with the whole message row empty beside it. `cqw` is the chat
-       surface's own width, which is what makes this work unchanged in the page
-       and in the dock.
-
-       `w-full max-w-…`, çıplak `w-…` DEĞİL: sabit genişlik elemanın
-       min-content katkısıdır, yani sığmadığında küçülmez, TAŞAR — mesaj
-       listesi de yatayda kaydırılabilir hâle gelir. `overflow-hidden` de
-       şart: aşağıdaki `!overflow-visible` recharts etiketleri kesilmesin
-       diye bilinçli, ama SVG ile mesaj kaydırıcısı arasında kırpan başka
-       kutu yok ve taşan boyama doğrudan kaydırılabilir alana giriyordu. */
     <div
       className={cn(
         "w-full max-w-[min(34rem,92cqw)] overflow-hidden rounded-2xl bg-card p-3",
         snapshot ? "border border-border/60 shadow-sm" : "border border-border",
       )}
     >
-      {/* Snapshot kipinde manşet ÖNCE, başlık şeridi gömme panelin içinde:
-          kartın ilk okunan şeyi rakam olsun, grafiğin künyesi değil. */}
+      {
+}
       {snapshot && hero}
       <div
         className={cn(snapshot && "overflow-hidden rounded-xl bg-muted/40 ring-1 ring-border/60")}
@@ -316,8 +215,8 @@ export function MessageChart({
             snapshot ? "border-b border-border/60 px-2.5 py-1.5" : "mb-2",
           )}
         >
-          {/* The wording every category shared lives here now — taken off the
-            ticks so they stay legible, but not thrown away. */}
+          {
+}
           <p className="truncate text-[0.6875rem] font-medium text-muted-foreground">
             {[analysis.labelHeader, analysis.labelAffix, unit].filter(Boolean).join(" · ")}
           </p>
@@ -403,7 +302,7 @@ export function MessageChart({
                   />
                 )}
                 <XAxis {...bottomAxis} />
-                {/* Snapshot: değer ekseni yok — rakamlar manşette ve balonda. */}
+                { }
                 <YAxis tickFormatter={fmt.tick} width={44} hide={snapshot} {...axisProps} />
                 <Tooltip content={<ChartTooltip format={fmt.full} />} />
                 {referenceY != null && (
@@ -414,10 +313,8 @@ export function MessageChart({
                     strokeDasharray="4 4"
                   />
                 )}
-                {/* Başlangıç değerinde kesikli taban: çizginin nereden geldiğini
-                  eksensiz de okutur (referansın taban çizgisi). Zirve kartında
-                  YOK — orada kesikli çizgi ortalamayı anlatıyor, ikincisi
-                  hangisinin ne olduğunu belirsizleştirirdi. */}
+                {
+}
                 {snapshot &&
                   referenceY == null &&
                   series.map((s, i) =>
@@ -442,7 +339,7 @@ export function MessageChart({
                     activeDot={{ r: 4 }}
                   />
                 ))}
-                {/* Snapshot: yalnız SON noktada işaret. */}
+                { }
                 {snapshot &&
                   series.map((s, i) => {
                     const last = data[data.length - 1]
@@ -466,9 +363,7 @@ export function MessageChart({
                 margin={
                   horizontal
                     ? { top: 4, right: 44, bottom: 4, left: 0 }
-                    : // Hepsi negatifse sıfır çizgisi TEPEDEDİR ve negatif barın
-                      // rakamı onun üstüne yazılır; 6px'lik pay kartın başlığına
-                      // taşırdı.
+                    :
                       { top: hasNegative ? 20 : 6, right: 8, bottom: 0, left: -12 }
                 }
                 barCategoryGap={horizontal ? "22%" : "18%"}
@@ -504,7 +399,7 @@ export function MessageChart({
                   cursor={{ fill: "currentColor", fillOpacity: 0.06 }}
                   content={<ChartTooltip format={fmt.full} />}
                 />
-                {/* A zero line only earns its place when something crosses it. */}
+                { }
                 {hasNegative &&
                   (horizontal ? (
                     <ReferenceLine x={0} stroke="currentColor" strokeOpacity={0.35} />
@@ -531,34 +426,12 @@ export function MessageChart({
                   <Bar
                     key={s.key}
                     dataKey={s.key}
-                    // `fill` on the Bar as well as on each Cell: the legend key
-                    // reads the series fill, and with only Cells set it drew
-                    // every swatch black.
                     fill={SERIES_TOKENS[i % SERIES_TOKENS.length]}
                     radius={horizontal ? [0, 4, 4, 0] : [4, 4, 0, 0]}
                     maxBarSize={horizontal ? 30 : 48}
                   >
-                    {/* The number at the end of the bar. With one series this
-                      removes the back-and-forth to the axis entirely — the
-                      chart answers "how much" without being measured.
-
-                      ⚠️ KONUMU İŞARET SEÇER, TEK BİR `position` YETMEZ.
-                      recharts negatif barı ters yönde çiziyor (`width`/
-                      `height` EKSİ) ve `getCartesianPosition` etiketi buna
-                      göre barın uzak ucunun DIŞINA koyuyor — yatay grafikte
-                      o uç çizim alanının sol kenarı, yani kategori adının
-                      üstü. Bildirilen hata buydu: "-276 B" ile "Bütçe"
-                      çakışıyordu.
-
-                      Çare pay eklemek değil, YÖNÜ ÇEVİRMEK: negatifte
-                      "left"/"bottom" verildiğinde aynı işaret mantığı
-                      etiketi sıfır çizgisinin BOŞ tarafına koyuyor (o
-                      satırda/bandda tek seri var, orası boş). Böylece ne
-                      eksen etiketiyle ne barla çakışır ve hiçbir grafikten
-                      sabit piksel çalınmaz.
-
-                      İki liste, çünkü `position` liste başınadır; her biri
-                      kendi işaretinin dışındakini BOŞ dizeye çevirir. */}
+                    {
+}
                     {series.length === 1 && (
                       <LabelList
                         dataKey={s.key}
@@ -578,13 +451,9 @@ export function MessageChart({
                     {data.map((d, k) => (
                       <Cell
                         key={k}
-                        // Sign over series colour on a single-series chart: a
-                        // loss reading as "just another blue bar" is the one
-                        // thing a P&L chart must not do.
                         fill={
                           series.length === 1 && (d[s.key] ?? 0) < 0
-                            ? // tyro'da `--pl-neg` yok (tyrotrade'in P&L
-                              // token'ı); rose, farkın negatif tonuyla aynı.
+                            ?
                               "var(--color-rose-500)"
                             : series.length === 1 && highlightIndex === k
                               ? SERIES_TOKENS[1]
@@ -600,12 +469,10 @@ export function MessageChart({
         </div>
       </div>
 
-      {/* Said out loud rather than dropped quietly: a margin in % charted next
-          to amounts in USD would flatten the amounts into nothing.
-          Snapshot kipinde İKİSİ DE yok: seriler manşette, dışlanan toplam
-          satırı zaten manşet rakamı. */}
-      {/* Snapshot kipinde efsane yok — ama PASTA'nın efsanesi süs değil,
-          dilimi okumanın tek yolu. */}
+      {
+}
+      {
+}
       {(!snapshot || type === "pie") && (
         <ChartLegend
           items={

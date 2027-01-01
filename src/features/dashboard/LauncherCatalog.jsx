@@ -29,49 +29,18 @@ import { LauncherSection as Section } from "./LauncherSection"
 import { useNavigate } from "react-router-dom"
 import { openAppUrl } from "@/lib/appLink"
 
-/**
- * ═══════════════════════════════════════════════════════════════════════
- *  KATALOG — üç bölüm, kilit, talep, favori, sağ tık hızlı soru
- * ═══════════════════════════════════════════════════════════════════════
- *
- * ⚠️ **İKİ SAYFA, TEK KATALOG.** Önce `AppLauncher`ın gövdesiydi; mySpace de
- * aynı ızgarayı gösterince dışarı alındı. Kopyalamak, kilitli kartın örtüsü,
- * erişim talebi kutusu, talebin dökümü ve sağ tıkla açılan hızlı soru gibi
- * DÖRT ayrı davranışın iki yerde yaşaması demekti — biri düzeltilince öteki
- * eskide kalırdı. Kart, sıralama ve kutular burada; sayfa yalnız ÇERÇEVEYİ
- * çiziyor.
- *
- * `onlyFavorites`: mySpace'in "Favorilerim" süzgeci. Süzgeç kartı SAKLAR,
- * listeyi değiştirmez — favori kaydı `useFavorites`ın, burada yalnız okunur.
- */
 export function LauncherCatalog({ onOpenChat, onlyFavorites = false, id = "apps" }) {
   const { t, locale } = useLocale()
   const { agents, aiApps, businessApps, error: configError } = useConfig()
-  // Tek çağrı, üç bölüm: kartların her biri kendi bayrağını prop olarak alır.
   const { isFavorite, toggle } = useFavorites()
-  // Sağ tıkla açılan hazır soru kutusu: hangi asistan ve imlecin nerede
-  // olduğu. Tek bir kutu var, çünkü aynı anda iki kart üzerinde açık
-  // olması anlamsız.
   const [quickAsk, setQuickAsk] = useState(null)
 
-  // App kilidi. Kapalıyken `isLocked` her zaman false döner ve bu blok
-  // ekrana tek piksel eklemez (bkz. lib/appLockPolicy.js).
   const navigate = useNavigate()
   const lock = useAppLock()
   const pendingReq = useMyPendingRequests(lock.enabled)
   const [requesting, setRequesting] = useState(null)
-  // Talep TEK TIKLA gitmiyor: kart tıklaması app'i açmaya alışkın bir jest
-  // ve kilitliyken aynı yere basmak istemeden talep açardı. Eylem sağ
-  // üstteki düğmede, gönderim de bir onaydan sonra.
-  // ⚠️ Ad DEĞİL app'in KENDİSİ tutuluyor: kutu app'in ikonunu da gösteriyor
-  // ve yalnız adla ikonu bulmak için katalogda ikinci bir arama gerekirdi.
   const [confirmApp, setConfirmApp] = useState(null)
-  // Gönderilmiş talebin dökümü. Kutu `app` + `request` birlikte taşıyor:
-  // ikonu katalogdan, tarihi ve notları satırdan okuyor.
   const [detailReq, setDetailReq] = useState(null)
-  // Kullanıcının gerekçesi. Kutuyu her açışta SIFIRLANIR — bir önceki
-  // app için yazılmış bir cümlenin ikincisine taşınması, kullanıcının
-  // farkında olmadan yanlış gerekçeyi göndermesi demekti.
   const [note, setNote] = useState("")
   const sendRef = useRef(null)
 
@@ -82,17 +51,11 @@ export function LauncherCatalog({ onOpenChat, onlyFavorites = false, id = "apps"
 
   async function sendRequest(name) {
     if (requesting) return
-    // Talep KİMİN adına açılıyorsa onun GİRİŞ adresiyle (UPN) — yetki
-    // tablosu da o adresle eşleşiyor, posta adresiyle değil.
     const upn = isMsalConfigured ? (msalInstance.getActiveAccount()?.username ?? null) : null
     if (!upn) return
     setRequesting(name)
     try {
       const { created, row } = await createRequest(upn, name, note)
-      // Iki durumda da inceleniyor: yeni yazildi ya da zaten acik bir
-      // talebi vardi. Kart her iki halde de eylem sunmamali.
-      // `row` sunucunun yazdığı satır — tarih damgası oradan gelir,
-      // tarayıcı saatinden değil.
       pendingReq.markPending(name, row)
       notify.success(created ? t("lock.requested") : t("lock.alreadyRequested"))
     } catch (err) {
@@ -105,34 +68,6 @@ export function LauncherCatalog({ onOpenChat, onlyFavorites = false, id = "apps"
     }
   }
 
-  /**
-   * ═══════════════════════════════════════════════════════════════════
-   *  ERİŞİM DURUMUNA GÖRE SIRA — açık → inceleniyor → kilitli
-   * ═══════════════════════════════════════════════════════════════════
-   *
-   * Katalog sırası yönetim ekranından geliyor ve
-   * herkes için aynı; erişim ise kişiye göre. İkisi karışınca kullanıcının
-   * KULLANABİLDİĞİ iki kart arasına açamadığı üç kart giriyordu — ızgara
-   * soldan sağa okunuyor, yani her satırda gözün atlaması gereken bir
-   * boşluk oluyordu.
-   *
-   * ⚠️ **SIRA DEĞİŞİYOR, LİSTE DEĞİL.** Kilitli kart ELENMİYOR, sona
-   * gidiyor: talebin açıldığı tek yer o kart (sidebar'da ise hiç
-   * görünmüyor — iki yüzeyin iki farklı sorusu, bkz. `NavApps`).
-   *
-   * ⚠️ **KOVA İÇİNDE KATALOG SIRASI KORUNUR.** `sort` kararlı, yani üç
-   * kova da yönetim ekranındaki sırasını aynen taşıyor — kişiye göre
-   * değişen tek şey kovaların hangisinde durduğun.
-   *
-   * ⚠️ Kilit çözülene kadar herkes 0'ıncı kovada (`isLocked` beklerken
-   * false döner), yani ızgara bir kez yerleşiyor. Bunu beklemek kartları
-   * geciktirmek olurdu; sonradan yerleşmesi ise tek seferlik.
-   */
-  // ⚠️ Bağımlılık `pendingReq` DEĞİL `pendingReq.isPending`. Kanca her
-  // render'da YENİ bir nesne döndürüyor (içindeki geri çağrılar
-  // `useCallback`li ama sarmalayıcı nesne değil), yani `pendingReq`e
-  // bakmak sıralamayı her render'da yeniden hesaplatırdı. `useAppLock`
-  // ise `useMemo`lu ve kimliği kararlı, o doğrudan verilebiliyor.
   const { isPending } = pendingReq
   const rankByAccess = useCallback(
     (name) => {
@@ -150,13 +85,10 @@ export function LauncherCatalog({ onOpenChat, onlyFavorites = false, id = "apps"
     () => [...aiApps].sort((a, b) => rankByAccess(a.name) - rankByAccess(b.name)),
     [aiApps, rankByAccess],
   )
-  // İş uygulamaları kilit kapsamı dışında (bkz. `appLockPolicy.appliesTo`),
-  // yani orada sıralanacak bir durum farkı yok.
 
   const agentSubtitle =
     locale === "tr" ? "Sohbet başlat ve sorularını sor" : "Start a chat and ask your questions"
 
-  // Favori süzgeci — kart SAKLANIR, sıralama aynı kalır.
   const shownAgents = onlyFavorites
     ? orderedAgents.filter((a) => isFavorite("agent", a))
     : orderedAgents
@@ -171,8 +103,8 @@ export function LauncherCatalog({ onOpenChat, onlyFavorites = false, id = "apps"
   return (
     <>
       <div id={id} className="flex flex-col gap-10 scroll-mt-20">
-        {/* ⚠️ Süzgeç boşken SESSİZ bir boşluk bırakılmaz: favorisi olmayan
-            kişi "katalog boş" sanardı. Cümle kalbin nerede olduğunu söylüyor. */}
+        {
+}
         {onlyFavorites && nothingShown && (
           <p className="rounded-2xl border border-dashed px-4 py-6 text-center text-[0.8125rem] text-muted-foreground">
             {t("myspace.apps.noFavorites")}
@@ -200,7 +132,6 @@ export function LauncherCatalog({ onOpenChat, onlyFavorites = false, id = "apps"
                 onShowRequest={() =>
                   setDetailReq({ app: agent, request: pendingReq.getRequest(agent.name) })
                 }
-                // Sağ tık: sohbeti açmadan soruyu buracıkta yaz.
                 onContextMenu={(e) => {
                   e.preventDefault()
                   setQuickAsk({ agent, anchor: { x: e.clientX, y: e.clientY } })
@@ -239,12 +170,8 @@ export function LauncherCatalog({ onOpenChat, onlyFavorites = false, id = "apps"
           </Section>
         )}
 
-        {/* ⚠️ İŞ UYGULAMALARI KİLİT KAPSAMINDA DEĞİL: D365, Power BI ve Ticket kendi kapılarını taşıyor —
-            Microsoft hesabı, lisans ve kendi yetki kontrolleri. Buraya kilit
-            koymak hiçbir şey eklemiyordu: adresi bilen zaten tarayıcıdan
-            giriyor, giremeyen de bizim kartımız yüzünden değil o sistemin
-            kendi kapısı yüzünden giremiyor. Kilit asistanlarda (tek kapı
-            burası) ve AI uygulamalarında kalıyor. */}
+        {
+}
         {shownBusiness.length > 0 && (
           <Section
             title={t("launcher.businessApps.title")}
@@ -268,22 +195,15 @@ export function LauncherCatalog({ onOpenChat, onlyFavorites = false, id = "apps"
         )}
       </div>
 
-      {/* Portal ile <body>'ye çiziliyor (bkz. AgentQuickAsk), yani
-          launcher'ın kaydırma kabının taşma kırpmasından etkilenmiyor. */}
-      {/* ⚠️ RENKLERİN TAMAMI PALETTEN: `--brand-soft`, `--brand`,
-          `--brand-fill-deep`. Sabit bir hex ya da shadcn'in `--primary`si
-          kullanılmadı — kullanıcı paleti değiştirdiğinde kutu da onunla
-          dönmeli, aksi hâlde uygulamanın tek palet-dışı yüzeyi olurdu.
-          Marka GRADYANI bilinçli olarak kullanılmadı: beyaz metinle
-          kontrastı iki palette 4,5'in altına düşüyor (ölçülü), düz
-          `--brand-fill-deep` ise her palette okunuyor. */}
+      {
+}
+      {
+}
       <Dialog open={!!confirmApp} onOpenChange={(o) => !o && setConfirmApp(null)}>
         <DialogContent className="overflow-hidden p-0 sm:max-w-lg">
           <div className="flex flex-col items-stretch sm:flex-row">
-            {/* Orb sütunu. Telefonda üstte ve kısa, geniş ekranda solda.
-                Durum ANLAMLI: istek uçarken `thinking`, beklerken `idle` —
-                sabit bir durum, kutunun gerçekten bir iş yaptığı anı
-                söylemezdi. */}
+            {
+}
             <div className="relative flex shrink-0 items-center justify-center overflow-hidden bg-gradient-to-br from-brand-soft/70 via-brand-soft/25 to-transparent py-4 sm:w-[10rem] sm:py-0">
               <BrandOrb
                 surface="dashboard"
@@ -303,8 +223,8 @@ export function LauncherCatalog({ onOpenChat, onlyFavorites = false, id = "apps"
                 </DialogDescription>
               </DialogHeader>
 
-              {/* Hangi app olduğu ADIYLA DEĞİL KENDİSİYLE: kartta hangi
-                  ikonu gördüyse kutuda da onu görüyor. */}
+              {
+}
               {confirmApp && (
                 <div className="mt-3.5 inline-flex max-w-full items-center gap-2 rounded-xl border border-brand/20 bg-brand-soft/40 py-1.5 pl-1.5 pr-3">
                   <span className="grid size-7 shrink-0 place-items-center overflow-hidden rounded-lg bg-gradient-to-br from-brand-from via-brand-via to-brand-to text-brand-on-ramp">
@@ -320,11 +240,8 @@ export function LauncherCatalog({ onOpenChat, onlyFavorites = false, id = "apps"
                 </div>
               )}
 
-              {/* ⚠️ GEREKÇE ZORUNLU DEĞİL. Zorunlu olsaydı, yazacak sözü
-                  olmayan ("bu app bana lazım") kişi kutuyu doldurmak için
-                  bir şey uydururdu ve yönetici okuduğu her notu değersiz
-                  saymaya başlardı. İsteğe bağlı bir alan, yalnızca
-                  söyleyecek şeyi olanın yazdığı alandır. */}
+              {
+}
               <div className="mt-4 space-y-1.5">
                 <label
                   htmlFor="lock-request-note"

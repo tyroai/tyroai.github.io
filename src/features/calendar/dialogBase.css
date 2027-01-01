@@ -1,16 +1,7 @@
-/*
- * Toplantı ve görev pencerelerinin, Anlat kutusunun ortak temeli: çizgi ve soluk yazı tonları, kayıt
- * türü renkleri, düğme ve bağlantı, açılır kabuk. Pencereler portalda (sayfanın dışında) çizilir:
- * değişkenler her kökte (`.cal-pop` pencere, `.cal-sheet-body` çekmece, `.cal-nar` Anlat kutusu ve
- * başka sayfada tek başına çizilen çipleri).
- * DÜZ CSS: Tailwind'e sınıf eklenmez (ilk CSS bütçesi). Renkler `--tone-*`ten
- * (`docs/design-tokens.md › Kayıt tonları`).
- */
 :is(.cal-pop, .cal-sheet-body, .cal-nar, .cal-nar-chips) {
   --cal-line: color-mix(in oklch, var(--foreground) 8%, transparent);
   --cal-line-soft: color-mix(in oklch, var(--foreground) 4.5%, transparent);
   --cal-edge: color-mix(in oklch, var(--foreground) 9%, transparent);
-  /* Tonlu yüzeyde de AA kalan soluk yazı (`--muted-foreground` gri zeminde 4,5:1'in altına iner). */
   --cal-mute: color-mix(in oklch, var(--foreground) 58%, var(--card));
   --cal-chip: max(1.75rem, 26px);
   --cal-tap: max(1.75rem, 24px);
@@ -50,7 +41,6 @@
   --t-bg: var(--tone-holiday-bg);
   --t-ink: var(--tone-holiday-ink);
 }
-/* Durum tonları (paletten bağımsız): yeşil tamam, turuncu bekliyor, kırmızı ret, gri. */
 :is(.cal-pop, .cal-sheet-body, .cal-nar, .cal-nar-chips) [data-tone="ok"] {
   --t-dot: var(--success);
   --t-ink: var(--success-ink);
@@ -68,7 +58,6 @@
   --t-ink: var(--muted-foreground);
 }
 
-/* ── Kabuk ─────────────────────────────────────────────────────────────────────────────────── */
 .cal-pop {
   width: min(23.75rem, calc(100vw - 1.5rem));
   max-height: min(var(--radix-popover-content-available-height), 36rem);
@@ -91,7 +80,6 @@
   background: var(--t-bg);
   color: var(--t-ink);
 }
-/* Görünmez ama ekran okuyucuya okunan metin. */
 .cal-sr {
   position: absolute;
   width: 1px;
@@ -104,7 +92,6 @@
   border: 0;
 }
 
-/* ── Düğme, simge düğmesi, bağlantı ────────────────────────────────────────────────────────── */
 .cal-ic {
   width: 1rem;
   height: 1rem;

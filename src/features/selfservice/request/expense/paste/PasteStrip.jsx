@@ -3,11 +3,6 @@ import { countText, number } from "../../../kinds"
 import { MAX_ROWS } from "../../useExpenseRows"
 import { UndoStrip } from "../table/UndoStrip"
 
-/**
- * Yapıştırmanın metinleri `[ana, not]`: "5 kalem yapıştırıldı" ve ardında sınıra takılan ("2 satır
- * eklenmedi: en çok 20 kalem") ile okunamayan ("1 satır okunamadı") satırlar. Hiç kalem
- * eklenmediyse ana metin uyarının kendisi.
- */
 function pasteTexts(t, locale, last) {
   const parts = []
   if (last.limit)
@@ -25,10 +20,6 @@ function pasteTexts(t, locale, last) {
   ]
 }
 
-/**
- * Excel'den yapıştırmanın sonucu — silinen kalemin "Geri al" şeridiyle aynı görünüş (ızgaranın
- * alt şeridinde; ilk ekranda ve kartlarda kalemlerin altında). Duyuru `PasteAnnounce`ta.
- */
 export function PasteStrip({ paste, className }) {
   const { t, locale } = useLocale()
   const last = paste.last
@@ -45,10 +36,6 @@ export function PasteStrip({ paste, className }) {
   )
 }
 
-/**
- * Yapıştırmanın ekran okuyucu duyurusu: gövdede hep çizili canlı bölge. Şerit ilk ekrandan
- * yapıştırmada ızgarayla birlikte doğar; doğarken dolu gelen bölge okunmayabilir.
- */
 export function PasteAnnounce({ paste }) {
   const { t, locale } = useLocale()
   const last = paste.last

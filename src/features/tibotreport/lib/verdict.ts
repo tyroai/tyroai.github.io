@@ -1,4 +1,3 @@
-// Dönemin tek cümlesi: talep ne oldu, en çok neye dikkat edilmeli. Sabit kurallar.
 import type { Figure } from "./insights"
 import { change } from "./stats"
 
@@ -6,9 +5,7 @@ const NOTABLE = 0.05
 
 export interface Verdict {
   demand: "up" | "down" | "flat"
-  /** Değişimin büyüklüğü (0-1). */
   by: number
-  /** En çok bozulan gösterge; bozulan yoksa en çok iyileşen; ikisi de yoksa boş. */
   figure: Figure | null
 }
 

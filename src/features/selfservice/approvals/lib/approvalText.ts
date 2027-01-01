@@ -7,7 +7,6 @@ type T = (key: string, vars?: Record<string, unknown>) => string
 
 const date = (v: string | null | undefined) => (v ? new Date(v) : null)
 
-/** Belgenin kısa tarifi: izinde tür ve tarih aralığı, masrafta kalem sayısı, avansta amaç. */
 export function docLine(item: Approval, t: T, locale: string): string {
   const s = item.summary
   const parts: string[] = [item.document]
@@ -16,7 +15,6 @@ export function docLine(item: Approval, t: T, locale: string): string {
   return parts.filter(Boolean).join(" · ")
 }
 
-/** Ayrıntıdaki tarih (yıl dahil) ve saat. */
 export function when(d: Date | null, locale: string): string {
   if (!d) return "—"
   const time = d.toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit" })

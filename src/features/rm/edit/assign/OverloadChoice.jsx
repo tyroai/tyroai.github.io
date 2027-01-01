@@ -20,10 +20,6 @@ function Option({ n, title, hint, children }) {
   )
 }
 
-/**
- * Kapasite aşımı kararı (şartname v6.2 decide): kişi kişi fazla mesai, sonra üç yol — fazla
- * mesaiyle ata (onay kutusuyla), bitişi ötele (sığacağı gün), kapasiteye sığdır (eksik kalan iş).
- */
 export function OverloadChoice({ p, check, accept, onAccept, onPick, busy }) {
   const { rt, locale } = useRmText()
   const { data, people: dir } = useRm()

@@ -12,7 +12,6 @@ import { uniqueAttendees } from "@/lib/calendarPeople"
 import { cn } from "@/lib/utils"
 import "./ticketButtons.css"
 
-// Fotoğraflar panel açılınca istenir (bileşen ancak o zaman bağlanır).
 function Panel({ people, organizerAddress }) {
   const photos = usePeoplePhotos(people.slice(0, 40).map((a) => a.address))
   return (
@@ -25,15 +24,8 @@ function Panel({ people, organizerAddress }) {
   )
 }
 
-// Cam kapsül (`ticketButtons.css` › `.mt-att`): kartın Katıl · Hazırlan düğmeleriyle aynı malzeme.
 const ROW = "mt-att mt-1.5 flex h-8 w-full items-center gap-2 text-[0.75rem]"
 
-/**
- * Katılımcılar satırı: ilk üç kişinin yüzü (+n), "3 kişi katılıyor" ve ⌄ —
- * basınca özet şeridi ve yanıta göre sıralı liste. Dar kartta özet "✓ 3"e
- * kısalır (tam cümle `aria-label`da); yüzler yalnız görünen slaytta istenir.
- * Katılımcısız toplantıda da satır durur (slaytlar aynı düzende kalsın).
- */
 export function AttendeesRow({ event, active = true }) {
   const { t } = useLocale()
   const people = uniqueAttendees(event)
@@ -63,9 +55,8 @@ export function AttendeesRow({ event, active = true }) {
             "group/att @container ps-1 pe-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40",
           )}
         >
-          {/* Yüzler süs: ad yığını okunmaz, ad "N kişi katılıyor"dan gelir — görünen metin adın
-            içinde kalsın (WCAG 2.5.3, sesli komutla "5 kişi katılıyor'a bas" çalışsın). Tam liste
-            açılan pencerede. */}
+          {
+}
           <span aria-hidden="true" className="flex shrink-0 items-center">
             {faces.map((a, i) => (
               <PersonAvatar

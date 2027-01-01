@@ -1,17 +1,9 @@
 import type { DayItem, DayModel, TyroItem } from "./dayModel"
 
-/** Akrep bir noktaya (TYRO notu, görev) bu kadar dakika yakınsa o nokta tutulur. */
 export const NEAR_MIN = 12
 
-// Aynı anda birden çok iş varsa: toplantı, sonra odak, sonra TYRO'nun odak önerisi.
 const rank = (x: DayItem) => (x.kind === "meet" || x.kind === "trip" ? 0 : x.prop ? 2 : 1)
 
-/**
- * Kadran çevrilirken akrebin altındaki iş (alt çubuk onu, üstüne gelinmiş gibi gösterir): o saatte
- * süren çubuk (toplantı > odak > öneri); yoksa akrebe en yakın TYRO notu ya da görev noktası
- * (`NEAR_MIN` içinde); o da yoksa o saatten sonraki ilk iş. Gece işleri ve saatsiz görevler
- * halkada değil: tutulmaz.
- */
 export function scrubFocus(model: DayModel, at: number): DayItem | TyroItem | null {
   const bars = model.items.filter(
     (x) => x.kind !== "task" && !x.late && x.start <= at && at < x.end,

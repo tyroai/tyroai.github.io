@@ -11,10 +11,6 @@ import { lookNotice } from "./lookSwatch"
 import { useHeaderMove } from "./useHeaderMove"
 import { useWidgetEditor, WidgetEditorContext } from "./widgetEditorContext"
 
-/**
- * Sayfanın düzenleyiciye bağlanan parçası (Sahneler'in paneli): `children(actions)` — katalog
- * penceresini açmak gibi düzenleyici eylemleri sayfaya verir.
- */
 export function EditorSlot({ children }) {
   const { actions } = useWidgetEditor()
   return children(actions)
@@ -24,28 +20,12 @@ const UNDO_MS = 8000
 
 const EASE = { duration: 0.28, ease: [0.2, 0, 0, 1] }
 
-/**
- * Pano'nun düzenleme akışı — kip düzenleme düğmesinden açılır (Pano'da header, Anasayfa'da
- * sağ alttaki cam düğme; `lib/boardEdit`), düğmeleri sayfanın üstündeki çubukta. Kurallar:
- * - Üç bölge (sol sütun · ana bölüm · diğer); oklar bölge içinde komşuyla yer
- *   değiştirir, uçta kartı komşu bölgeye geçirir.
- * - Ana bölümde (sol sütun dahil) bir kartın üstüne bırakmak SORAR: üst üste
- *   koy (yığın) ya da yerine taşı. "Diğer"de bırakmak doğrudan taşır.
- * - "Widget ekle" kataloğu açar (`WidgetCatalog`): canlı önizlemeler, çoklu seçim;
- *   seçilenler tek kayıtta eklenir, odak ilk eklenen kartın şeridine gider.
- * - Pano'ya göre bölgeler `layout.zones` (Anasayfa'da "diğer" yok).
- * - Erişilebilirlik: her değişiklik canlı bölgeden duyurulur; kaldırma ve
- *   varsayılana dönüş "Geri al"la; Esc ve Bitti düzenlemeden çıkar, odak
- *   düzenleme düğmesine döner; taşınan kartın şeridi odağı alır (kart bölge
- *   değiştirince yeniden kuruluyor — yeni bölgesinde aranır).
- */
 export function WidgetEditor({ layout, render, children }) {
   const { t } = useLocale()
   const editing = useBoardEditing()
   const [drag, setDrag] = useState(null)
   const [over, setOver] = useState(null)
   const [choice, setChoice] = useState(null)
-  // Bırakma sorusu yalnız iki kart da panodayken durur (varsayılana dönüp geri alınca hortlamaz).
   const choiceValid = Boolean(
     choice &&
     layout.items.some((x) => x.id === choice.from) &&
@@ -53,10 +33,8 @@ export function WidgetEditor({ layout, render, children }) {
   )
   if (choice && !choiceValid) setChoice(null)
   const [notice, setNotice] = useState("")
-  // Katalog açıkken eklenecek bölge (kapalıyken `null`).
   const [catalogZone, setCatalogZone] = useState(null)
   const focusNext = useRef(null)
-  // Katalogdan eklenenin odağı pencere KAPANINCA verilir: açıkken odak kilidi geri çekerdi.
   const afterCatalog = useRef(null)
   const { items } = layout
   const name = (id) => t(CATALOG[id].title)
@@ -65,7 +43,6 @@ export function WidgetEditor({ layout, render, children }) {
 
   useEffect(() => () => setBoardEditing(false), [])
   useEffect(() => {
-    // Kip düzenleme düğmesinden de açılıp kapanıyor (dış durum); duyuru bir kare sonra.
     const id = requestAnimationFrame(() => setNotice(editing ? t("widgets.say.editOn") : ""))
     return () => cancelAnimationFrame(id)
   }, [editing, t])
@@ -73,7 +50,6 @@ export function WidgetEditor({ layout, render, children }) {
   useEffect(() => {
     if (!editing) return undefined
     function onKey(e) {
-      // Açık açılır pencere ya da bırakma sorusu Esc'i kendisi tüketir.
       if (e.key !== "Escape" || e.defaultPrevented) return
       setBoardEditing(false)
       focusBoardEditEntry()
@@ -102,7 +78,6 @@ export function WidgetEditor({ layout, render, children }) {
     })
   }
 
-  /** Kart kalkınca odak: yığında kalan üyeye, yoksa yerine gelen karta. */
   function focusAfter(it, memberId, ctl) {
     const i = items.findIndex((x) => x.id === it.id)
     const rest = items.filter((x) => x.id !== it.id)
@@ -151,7 +126,6 @@ export function WidgetEditor({ layout, render, children }) {
         )
       else announceMove(id, after)
     },
-    /** Ana bölümde kartın üstüne bırakma sorar; "diğer"de doğrudan taşır. */
     drop(fromId, toId) {
       const target = slot(toId)
       if (!target || fromId === toId) return
@@ -160,13 +134,11 @@ export function WidgetEditor({ layout, render, children }) {
       setNotice(t("widgets.say.toZone", { name: name(fromId), zone: zoneTo(target.zone) }))
     },
     choose,
-    /** Bölgenin boş alanına bırakma: o bölgenin sonuna. */
     dropZone(id, zone) {
       layout.appendTo(id, zone)
       setNotice(t("widgets.say.toZone", { name: name(id), zone: zoneTo(zone) }))
       focusNext.current = { id, zone }
     },
-    /** Klavye: öncekinin üstüne koy (aynı bölgede). */
     stack(id) {
       const it = slot(id)
       const inZone = items.filter((x) => x.zone === it?.zone)
@@ -196,7 +168,6 @@ export function WidgetEditor({ layout, render, children }) {
       layout.setLook(id, value)
       setNotice(lookNotice(t, name(id), prev, value))
     },
-    /** Kartın ikizi (hava: selamlama aç/kapa); odak aynı denetime döner (`ctl`). */
     twin(id, ctl) {
       const it = slot(id)
       const from = it && shownId(it)
@@ -218,7 +189,6 @@ export function WidgetEditor({ layout, render, children }) {
     size(id, size) {
       layout.setSize(id, size)
       setNotice(t("widgets.say.size", { name: name(id), size: t(`widgets.size.${size}`) }))
-      // Şeritte odak seçilen boyda kalır; menüden seçilince menü açık kalır, odağa dokunulmaz.
       if (editing) focusNext.current = { id, ctl: `size-${size}` }
     },
     remove(id) {
@@ -229,13 +199,11 @@ export function WidgetEditor({ layout, render, children }) {
       focusAfter(it, memberId)
       undoToast(t("widgets.say.removed", { name: name(memberId) }), prev)
     },
-    /** Header'a: önce sorulur — taşı ya da kopyala (`useHeaderMove`). */
     toHeader: header.askHeader,
     chooseHeader: header.chooseHeader,
     openCatalog(zone = layout.addZone) {
       setCatalogZone(zone)
     },
-    /** Katalogdan: seçilenler tek kayıtta; odak (pencere kapanınca) ilk eklenenin şeridine. */
     addMany(ids, zone = layout.addZone) {
       if (!ids.length) return
       layout.addMany(ids, zone)
@@ -244,7 +212,6 @@ export function WidgetEditor({ layout, render, children }) {
           ? t("widgets.say.added", { name: name(ids[0]) })
           : t("widgets.say.addedMany", { n: ids.length }),
       )
-      // Katalogda bölgesi olan (Karşılama → sol sütun) oraya gider; odak orada aranır.
       afterCatalog.current = { id: ids[0], zone: CATALOG[ids[0]]?.zone ?? zone }
     },
     reset() {
@@ -256,7 +223,6 @@ export function WidgetEditor({ layout, render, children }) {
       setBoardEditing(false)
       focusBoardEditEntry()
     },
-    /** Düzenleme çubuğunun ayarları (zemin) canlı bölgeden duyurulur. */
     announce: setNotice,
   }
 

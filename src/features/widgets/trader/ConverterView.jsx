@@ -12,12 +12,6 @@ const RATE = { maximumFractionDigits: 4 }
 const FIELD =
   "rounded-xl border border-border bg-background text-[0.875rem] outline-none transition focus-visible:ring-2 focus-visible:ring-brand/40"
 
-/**
- * Çevirici: tahıl seçilir (bushel'ın ağırlığı), değer ve birim girilir, öteki birimler hemen
- * görünür. ₺/t Piyasa kartının dolar kuruyla (gösterge; kur ipucunda ve ekran okuyucuda). Sayı
- * dilin ayraçlarıyla okunur. `compact` (içerik < 16rem): tahıl açılır listede, sonuçlar tek
- * satırlık — dört seçenek ve yan yana iki kutu dar kartta okunmuyordu.
- */
 export function ConverterView({ compact }) {
   const { t, locale } = useLocale()
   const id = useId()
@@ -41,7 +35,6 @@ export function ConverterView({ compact }) {
         id={`${id}-u`}
         value={unit}
         onChange={(e) => setUnit(e.target.value)}
-        // Dar kartta sabit genişlik: en uzun seçenek ("bushel") değer kutusunu eziyordu.
         className={cn(FIELD, size, "px-2 text-[0.8125rem]", compact && "w-16 shrink-0")}
       >
         {TRADE_UNITS.map((u) => (

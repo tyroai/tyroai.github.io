@@ -4,10 +4,6 @@ import MoneyReceive01Icon from "@hugeicons/core-free-icons/MoneyReceive01Icon"
 import UserShield01Icon from "@hugeicons/core-free-icons/UserShield01Icon"
 import WorkflowSquare03Icon from "@hugeicons/core-free-icons/WorkflowSquare03Icon"
 
-/**
- * Onay görevinin türü: simge Self Servis sekmeleriyle aynı (izin, masraf, avans), renk yalnız
- * kayıt tonlarından (`--tone-*`, `docs/design-tokens.md`). Onaylarım, çan ve Kadran ortak kullanır.
- */
 export const KIND_ICON = {
   leave: Beach02Icon,
   expense: Invoice03Icon,

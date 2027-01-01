@@ -2,7 +2,6 @@ import { HugeiconsIcon } from "@hugeicons/react"
 import Alert02Icon from "@hugeicons/core-free-icons/Alert02Icon"
 import { cn } from "@/lib/utils"
 
-/** Kalemin altındaki uyarı satırı (engellemez, uyarı tonu): ileri tarih, olası mükerrer. */
 export function WarnNote({ children, className }) {
   return (
     <p

@@ -61,50 +61,36 @@ const PAGE_LABEL_KEY = {
   settings: "nav.settings",
   help: "nav.help",
   profile: "nav.profile",
-  // ⚠️ Bu ikisi EKSİKTİ: /security ve /whats-new açıkken başlık "Dashboard"
-  // yazıyordu — yani ekranın söylediği yer ile bulunulan yer farklıydı.
   security: "nav.security",
   "whats-new": "nav.whatsNew",
   rm: "nav.rm",
 }
 
 export function Header({ activeId = "myspace", onOpenSearch, onToggleDock, dockOpen }) {
-  /* Posta, takvim ve dünya saati ÇENTİKTE (genişte sağ kenar rayı, darda header çizgisinin altındaki
-     şerit `MobileNotch`), header'da değil. Çentik (kullanıcı menüsünün sayfaları hariç) her durumda ekranda — kenarda panel
-     açıkken panelin soluna taşınır (`useNotchEdge`) — yani header panel açılınca değişmez: özel
-     günler · TYRO. Saat ve tarih Anasayfa'nın kaşında. Ayrıntı: docs/features/sag-centik.md. */
   const { t } = useLocale()
   const isMobile = useIsMobile()
   const pageLabelKey = PAGE_LABEL_KEY[activeId] ?? "nav.myspace"
-  // Sayfa adıyla arama arasındaki boşluk: widget tepsisi buna bakıp sığıyor mu karar verir.
   const [free, setFree] = useState(null)
-  // Radyo tepsideyse çalan istasyon zaten orada; değilse (çentikte ya da hiçbir yerde) header
-  // tepsideki yüzün aynısını çizer (`RadioFaceGate`).
   const radioInTray = useHeaderWidgets().items.includes("radio")
 
   return (
     <header
       data-slot="app-header"
-      // Düz zemin, bulanık cam DEĞİL: içerik header'ın altından geçmiyor (görünüş aynı), ama
-      // içindeki her hareket (radyonun küresi ve çubukları) tam genişlikte bulanıklığı her karede
-      // yeniden hesaplatıyordu (docs/performance.md).
       className="group-has-data-[collapsible=icon]/sidebar-wrapper:h-12 flex h-14 pwa:h-11 shrink-0 items-center gap-2 border-b transition-[width,height] ease-linear bg-background"
     >
-      {/* Dar ekranda boşluklar daralır: kontroller arasında gap-3 tek başına
-          ~84px yer tutuyor ve dosya/posta/takvim düğmeleri geldikten sonra
-          360px'te satır taşıyor. Kontrol saklamak yerine aradaki boşluğu
-          almak, hiçbir işlevi gizlemeden yeri açıyor. */}
+      {
+}
       <div className="flex w-full items-center gap-1.5 px-3 pb-px sm:gap-3 sm:px-4 lg:px-6">
         <PremiumSidebarTrigger />
 
         <span className="h-5 w-px shrink-0 bg-border/70 rounded-full" aria-hidden="true" />
 
         <Breadcrumb className="min-w-0">
-          {/* Marka yalnız geniş ekranda: tablet dikeyde (kenar çubuğu açık, logo orada) "tyro ›"
-              sığmıyor ve başlık iki satıra kırılıyordu. */}
+          {
+}
           <BreadcrumbList className="min-w-0 flex-nowrap text-sm">
             <BreadcrumbItem className="hidden lg:flex items-center">
-              {/* Düz metin, sayfa adıyla aynı yazı; logo kenar çubuğunda. */}
+              { }
               <a
                 href="#"
                 className="font-medium text-foreground transition-opacity hover:opacity-80"
@@ -113,15 +99,15 @@ export function Header({ activeId = "myspace", onOpenSearch, onToggleDock, dockO
               </a>
             </BreadcrumbItem>
             <BreadcrumbSeparator className="hidden lg:block [&>svg]:size-3.5 text-muted-foreground/60" />
-            {/* `min-w-0`: uzun sayfa adı (RU "Самообслуживание") kesilsin, arama düğmesine binmesin. */}
+            { }
             <BreadcrumbItem className="min-w-0">
               <BreadcrumbPage className="truncate font-medium">{t(pageLabelKey)}</BreadcrumbPage>
             </BreadcrumbItem>
           </BreadcrumbList>
         </Breadcrumb>
 
-        {/* Boşluğun kendisi (`flex-1`): eksi kenar boşluğu satırın aralığını geri alır, düzen
-            değişmez. */}
+        {
+}
         <span ref={setFree} aria-hidden="true" className="-ms-1.5 min-w-0 flex-1 sm:-ms-3" />
 
         <HeaderSearch onOpen={onOpenSearch} />
@@ -136,28 +122,28 @@ export function Header({ activeId = "myspace", onOpenSearch, onToggleDock, dockO
           <HugeiconsIcon icon={Search01Icon} className="size-5" />
         </button>
 
-        {/* Widget tepsisi (macOS'un menü çubuğu gibi): aramayla sağdaki düğmeler arasında. */}
+        { }
         <HeaderWidgetsGate free={free} />
-        {/* Odak sayacı çalışırken bitiş uyarısı (her sayfada). */}
+        { }
         <FocusTimerGate />
 
-        {/* Pano'yu düzenle — yalnız Pano'da; Anasayfa'nınki sayfanın sağ altındaki cam düğme
-            (`HomeEditFab`). */}
+        {
+}
         {activeId === "widgets" && <BoardEditToggle labelKey="header.editBoard" />}
-        {/* Radyo çalarken (sayfa değişse de yayın sürer): tepsinin yüzü — küre, duraklat / kapat. */}
+        { }
         {!radioInTray && <RadioFaceGate />}
-        {/* Bildirim çanı (özel günler + Keşfet). Saat ve tarih header'da yok: Anasayfa'nın kaşında
-            (ürün sahibi); çan her genişlikte yalnız ikon. */}
-        {/* Canlı çeviri (Denetim Merkezi'nin solunda): konuşmayı anında yazıya döküp çevirir. */}
+        {
+}
+        { }
         <LiveTranslateGate />
         <VoiceNoteHost />
-        {/* Denetim Merkezi (macOS'taki gibi çanın solunda): araçlar ve modlar tek pencerede. */}
+        { }
         <DatasetSwitcher />
         <ControlCenterGate />
         <BellPopover />
-        {/* Sohbeti sayfanın YANINDA açar (kenar çubuğundaki Sohbet tam sayfaya gider). Düğme TYRO'nun
-            küresi: satırın sonunda, komşu simge düğmeleriyle aynı kutuda. */}
-        {/* Telefonda yok (ürün sahibi): sohbete Anasayfa çubuğundan ve menüden gidilir. */}
+        {
+}
+        { }
         {!isMobile && <DockToggle open={dockOpen} onToggle={onToggleDock} />}
       </div>
     </header>

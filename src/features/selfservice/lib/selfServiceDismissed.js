@@ -1,12 +1,6 @@
 import { onSessionClear, PERSONAL_STORAGE } from "@/lib/sessionCache"
-/**
- * Self Servis — kapatılan akıllı uyarıların oturumluk deposu (sessionStorage, HESAP BAŞINA; yalnız
- * `alertKey` özetleri). Çıkışta silinir (`clearDismissedAlerts`, `lib/sessionCache`): aynı
- * sekmede giren bir sonraki kişi öncekinin kapattıklarını devralmasın.
- */
 const PREFIX = PERSONAL_STORAGE.dismissedAlerts.prefix
 
-/** Hesabın depo anahtarı. */
 export const dismissedKey = (accountId) => `${PREFIX}:${accountId || "anon"}`
 
 const storage = () => {
@@ -30,11 +24,9 @@ export function writeDismissed(key, list) {
   try {
     storage()?.setItem(key, JSON.stringify(list))
   } catch {
-    /* depolama kapalı: kapatma yalnız bu görünümde yaşar */
   }
 }
 
-/** Bütün hesapların kayıtları (ve eski, hesapsız anahtar) silinir. */
 export function clearDismissedAlerts() {
   try {
     const store = storage()
@@ -44,7 +36,6 @@ export function clearDismissedAlerts() {
       if (key?.startsWith(PREFIX)) store.removeItem(key)
     }
   } catch {
-    /* depolama kapalı */
   }
 }
 onSessionClear(clearDismissedAlerts)

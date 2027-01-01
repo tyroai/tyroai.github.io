@@ -1,11 +1,4 @@
-/*
- * Self Servis'in Yeni menüsü (`NewRequestWand`): Takvim'in Yeni menüsüyle aynı ölçü ve yüzey
- * (`common/new-menu/newMenu.css`: buzlu cam + gölge, seçenek satırı). Burada yalnız ölçü ve
- * seçeneklerin tonları. DÜZ CSS: Tailwind'e sınıf eklenmez (ilk yükleme stil bütçesi dolu).
- */
 
-/* Takvim'in `.cal-pop.cal-pop-new`i ile aynı: geniş (Anlat'ın örnek cümleleri kesilmesin), sağ
-   kenarı Yeni düğmesinde, sola doğru açılır. Popover'ın varsayılan dolgusu ve boşluğu sıfır. */
 .ss-new {
   width: min(30rem, calc(100vw - 1.5rem));
   max-height: min(var(--radix-popover-content-available-height), 36rem);
@@ -38,7 +31,6 @@
   font-size: 0.75rem;
 }
 
-/* Talep türlerinin tonları: izin Takvim'deki "İzin talebi" ile aynı yeşil. */
 .ss-new [data-tone="leave"] {
   --t-dot: #10b981;
   --t-bg: #d5f2e5;
@@ -59,7 +51,6 @@
   --t-bg: #eee5ff;
   --t-ink: #5b21b6;
 }
-/* Koyu tema (Takvim'in kuralı): zemin noktanın %22'si şeffaf, yazı noktaya %70 beyaz. */
 .dark .ss-new [data-tone] {
   --t-bg: color-mix(in oklab, var(--t-dot) 22%, transparent);
   --t-ink: color-mix(in oklab, var(--t-dot) 30%, white);

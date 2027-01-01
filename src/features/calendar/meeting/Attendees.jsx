@@ -6,7 +6,6 @@ import { moveAttendee, splitPeople, withKind } from "@/features/calendar/lib/att
 import { AttendeePicker } from "./AttendeePicker"
 import { Availability } from "./Availability"
 
-/** Seçilmemiş yazı uyarısı: kutunun altında, kutunun `aria-describedby`ı. */
 function PickError({ id, children }) {
   return (
     <p id={id} className="cal-meet-err" role="alert">
@@ -15,14 +14,6 @@ function PickError({ id, children }) {
   )
 }
 
-/**
- * Toplantının katılımcıları (Outlook'un düzeni): "Zorunlu" seçici her zaman, "İsteğe bağlı" seçici
- * "+ İsteğe bağlı" ile açılır (isteğe bağlı kişi varken zaten açıktır). Tek `people` dizisi iki
- * seçiciyi besler (`features/calendar/lib/attendeeKinds`): bir kişi tek listede, birine eklenen öbüründen çıkar;
- * çipteki düğme kişiyi öbür listeye taşır, odak düğmeyle birlikte yeni yerine gider ve taşıma
- * ekran okuyucuya söylenir. Müsaitlik satırı (`Availability`) herkesi kapsar; ilk ortak boşluk yalnız
- * zorunlu olanlara bakar. Anlat'ın söylediği adlar (`form.spoken`) zorunlu seçiciye gider.
- */
 export function Attendees({ form, avail, onApply }) {
   const { t } = useLocale()
   const { v, set, idBase, me, draftError, draftOptionalError } = form
@@ -42,7 +33,6 @@ export function Attendees({ form, avail, onApply }) {
         name: person.name,
       }),
     )
-    // Çip öbür seçicide yeniden çizilir: odak, taşıyan düğmeyle birlikte oraya gider.
     requestAnimationFrame(() => {
       const key = String(person.address).toLowerCase()
       root.current?.querySelectorAll("[data-mv]").forEach((b) => b.dataset.mv === key && b.focus())

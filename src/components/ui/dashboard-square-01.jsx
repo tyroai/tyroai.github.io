@@ -4,7 +4,6 @@ import { forwardRef } from 'react';
 import { useIconAnimation } from '@/lib/use-icon-animation';
 import { cn } from '@/lib/utils';
 
-// dashboard tiles assemble in reading order with a crisp diagonal ripple
 const tileVariants = {
   normal: { transform: 'scale(1)', visibility: 'visible' },
   animate: (i) => ({

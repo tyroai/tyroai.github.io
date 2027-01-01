@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react"
 import { fetchIndicative } from "@/features/widgets/lib/marketIndicative"
 
-/** Gösterge kurlar (`features/widgets/lib/marketIndicative`) — yalnız `enabled` iken okunur; yoksa `null`. */
 export function useIndicative(enabled) {
   const [value, setValue] = useState(null)
   useEffect(() => {

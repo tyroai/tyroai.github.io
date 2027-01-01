@@ -12,12 +12,6 @@ const STEPS = [
   { icon: AddSquareIcon, title: "pwa.ios.step2", hint: "pwa.ios.step2Hint" },
 ]
 
-/**
- * iPhone/iPad Safari'nin kurulum tarifi: Safari sayfaya kurulum penceresi açtırmıyor, kişi
- * Paylaş › Ana Ekrana Ekle'yi kendisi seçer. İki adım, Safari'deki simgelerin biçimiyle. Kabukta
- * tek örnek (`DashboardLayout`, yalnız iPhone/iPad Safari'de iner); kullanıcı menüsü ve Anasayfa
- * kartı `setInstallGuide(true)` ile açar.
- */
 export default function IosInstallGuide() {
   const { t } = useLocale()
   const { guide } = usePwaInstall()

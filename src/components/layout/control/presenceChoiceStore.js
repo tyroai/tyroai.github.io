@@ -1,8 +1,3 @@
-/**
- * TYRO'dan seçilen Teams durumunun izi (`tyro-presence-choice-v1`): hangi durum, ne zamana kadar.
- * Graph tercihin kimden geldiğini söylemiyor; panel "senin seçimin · bitiş" diyebilsin diye.
- * Çıkışta silinir (`PERSONAL_STORAGE`).
- */
 const KEY = "tyro-presence-choice-v1"
 
 export function readChoice() {
@@ -19,6 +14,5 @@ export function writeChoice(value) {
     if (value) localStorage.setItem(KEY, JSON.stringify(value))
     else localStorage.removeItem(KEY)
   } catch {
-    // Depo kapalı: kaynak satırı Teams'in etkinliğinden kurulur.
   }
 }

@@ -6,10 +6,6 @@ import { yearEndLeave } from "@/features/selfservice/lib/yearEndLeave"
 
 const SHOWN = 4
 
-/**
- * Kasım–Aralık'ta yönetici için sakin bir satır: bağlılarının yıl sonuna kalan yıllık izni
- * ("Ayşe 12 gün · Mehmet 9 gün"), en çok dört ad + "+N kişi". Yoksa hiç çizilmez.
- */
 export function YearEndLeave({ rows, className }) {
   const { t, locale } = useLocale()
   const list = yearEndLeave(rows)

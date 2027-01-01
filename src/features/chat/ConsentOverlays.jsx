@@ -5,11 +5,6 @@ import { Button } from "@/components/ui/button"
 import { BrandOrb } from "@/components/brand/BrandOrb"
 import { useLocale } from "@/hooks/useLocale"
 
-/**
- * Work IQ bağlantı izinleri — TEK özet onay kutusu ve otomatik onay bekleme örtüsü. Bot art
- * arda birçok "Connect to continue" kartı gönderiyor; kullanıcı bir kez onay verince hepsi
- * otomatik "Allow"lanır (bkz. features/chat/lib/turnEngine.ts › runConsentLoop).
- */
 export function ConsentOverlays({ prompt, waiting, onApprove, onReject }) {
   const { t } = useLocale()
   return (
@@ -30,7 +25,7 @@ export function ConsentOverlays({ prompt, waiting, onApprove, onReject }) {
               transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
               className="w-full max-w-md overflow-hidden rounded-2xl border border-border/60 bg-card shadow-2xl"
             >
-              {/* marka aksan şeridi */}
+              { }
               <div className="h-1.5 w-full bg-gradient-to-r from-brand-from via-brand-via to-brand-to" />
               <div className="p-7">
                 <div className="flex items-start gap-3.5">
@@ -67,7 +62,7 @@ export function ConsentOverlays({ prompt, waiting, onApprove, onReject }) {
         )}
       </AnimatePresence>
 
-      {/* Otomatik onaylanırken bekleme overlay'i */}
+      { }
       <AnimatePresence>
         {waiting && (
           <motion.div
@@ -77,15 +72,8 @@ export function ConsentOverlays({ prompt, waiting, onApprove, onReject }) {
             exit={{ opacity: 0 }}
             className="absolute inset-0 z-50 flex flex-col items-center justify-center gap-4 bg-background/75 backdrop-blur-sm"
           >
-            {/* ⚠️ İKİ DURUM, ÇÜNKÜ İKİ GÖRÜNÜM VAR. Küre dört durum
-                konuşuyor ve orada doğru karşılık `thinking`; maskotun
-                `syncing`i var ve burada olan şey tam olarak o — düşünmek
-                değil, kullanıcı adına iki tarafın izinlerini karşılıklı
-                kurmak.
-                ⚠️ `expressive`: bu örtü asistanın yüzü değil bir DURUM
-                göstergesi (aynı gerekçe kutulardaki küreler için de
-                yazılı), o yüzden ifadeyi durumun kendisi seçiyor —
-                stüdyoda "mutlu" seçmiş biri bekleme ekranında gülümsemez. */}
+            {
+}
             <BrandOrb
               surface="chat"
               state="thinking"

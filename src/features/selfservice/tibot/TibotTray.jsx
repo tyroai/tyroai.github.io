@@ -3,11 +3,6 @@ import { PeriodBar } from "../period/PeriodBar"
 import { TileTray } from "../summary/TileTray"
 import { useTibotTiles } from "./useTibotTiles"
 
-/**
- * Ticket'ın özet tepsisi — Self Servis'in tepsisiyle aynı (`TileTray`, dört kutu): üstte dönem
- * çubuğu (yıllar + Tümü, son okuma, tek Yenile: liste ve yıl sayıları; dışa aktarma yok). Geniş
- * kartta gradyanın beyaz tepsisinde (`bare`), dar kapta kartın altında (`below`).
- */
 export function TibotTray({ list, years, year, onYear, onRefresh, below = false }) {
   const { t } = useLocale()
   const period = year ?? t("selfService.allYears")

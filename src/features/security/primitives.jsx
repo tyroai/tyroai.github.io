@@ -1,37 +1,7 @@
 import { cn } from "@/lib/utils"
 import { SearchField } from "@/components/common/SearchField"
 
-/**
- * ═══════════════════════════════════════════════════════════════════════
- *  GÜVENLİK EKRANININ KENDİ PARÇALARI
- * ═══════════════════════════════════════════════════════════════════════
- *
- * ── NEDEN `profile/primitives.jsx` DEĞİL ───────────────────────────────
- *
- * Kart kabuğu, kaş başlık ve rozet oradan geliyor (aynı uygulamada iki
- * kart dili olmasın). Buradakiler o dosyanın taşımadığı, yalnız bu
- * ekranın ihtiyacı olan üç şey: bir KİMLİK hücresi, bir OPAK DEĞER plakası
- * ve bir DURUM kanalı.
- *
- * ⚠️ `CodeChip` BİLEREK kullanılmıyor: o `font-mono` taşıyor ve bu turun
- * işi tam olarak mono fontu bu ekrandan kaldırmak (istek üzerine,
- * 2026-09-17). `CodeChip`in kendisini değiştirmek profil sayfasını da
- * etkilerdi — ayrı bir iş.
- */
 
-/**
- * OPAK DEĞER — GUID, kapsam URI'si, depolama anahtarı.
- *
- * ⚠️ **MONO YERİNE PLAKA + AÇIK HARF ARASI.** Mono burada iki iş
- * yapıyordu: opak bir jetonu düz metinden AYIRMAK ve harfleri tek tek
- * ayırt edilebilir kılmak. Birincisini tonlu bir plaka yapıyor,
- * ikincisini `tracking-[0.015em]` + `tabular-nums` +
- * `[font-variant-ligatures:none]`. Inter'in `1`/`l`/`I` ve `0`/`O`
- * ayrımı zaten net; bağ (ligature) kapatılınca kalan tek risk de gidiyor.
- *
- * Kazanç yalnızca tutarlılık değil: mono, aynı ekranda ikinci bir ses
- * gibi duruyordu — bir tasarım değil, bir konsol çıktısı gibi.
- */
 export function ValueChip({ children, className, title }) {
   return (
     <span
@@ -49,27 +19,10 @@ export function ValueChip({ children, className, title }) {
   )
 }
 
-/**
- * KİMLİK HÜCRESİ — giriş adresi, iki satırda.
- *
- * ⚠️ **ADRES `@`DEN BÖLÜNÜR.** Tek tenantlı bir şirkette
- * `@tyrotech.example` iki yüz satırın tamamında tekrar ediyor: aynı
- * ağırlıkta, sıfır ayırt edici bilgi taşıyan iki yüz tekrar. Yerel kısım
- * öne alınıp alan adı bir kademe geriye atılınca geriye gözün tarayacağı
- * TEK sütun kalıyor — bu, mono bir tek satırdan daha okunur.
- *
- * ⚠️ `break-all` KULLANILMAZ (eski hâli öyleydi): adı hecenin ortasından
- * kırıyordu. `truncate` + tam adresi taşıyan `title` doğrusu.
- *
- * ⚠️ Alan adı tenant'lar arası farkın tek işareti — TYRO'de 801 aktif
- * kullanıcının 237'sinde giriş adresi ile posta adresi farklı ve o fark
- * çoğu zaman alan adında. Silinmiyor, yalnız geri plana alınıyor.
- */
 export function IdentityCell({ upn, className, size = "md", inline = false }) {
   const at = String(upn ?? "").indexOf("@")
   const local = at === -1 ? String(upn ?? "") : upn.slice(0, at)
   const domain = at === -1 ? "" : upn.slice(at)
-  // Tek satır (yoğun liste): alan adı aynı satırda soluk; dar yerde önce o kısalır.
   if (inline)
     return (
       <span
@@ -101,13 +54,6 @@ export function IdentityCell({ upn, className, size = "md", inline = false }) {
   )
 }
 
-/**
- * SAYI ÇİPİ — bölüm başlıklarındaki adet.
- *
- * `--badge` / `--badge-foreground` çifti tam bunun için var: görsel alanı
- * kırması gereken ama bir DURUM olmayan bir sayı. Eskiden
- * `bg-foreground/[0.06]` ile çiziliyordu ve zeminden ayrılmıyordu.
- */
 export function CountChip({ children, className }) {
   return (
     <span
@@ -123,7 +69,6 @@ export function CountChip({ children, className }) {
   )
 }
 
-/** Kaş başlık — bölüm ayracı. Profil sayfasındakiyle aynı ölçü. */
 export function Eyebrow({ children, className }) {
   return (
     <span
@@ -137,28 +82,10 @@ export function Eyebrow({ children, className }) {
   )
 }
 
-/**
- * PANEL ARAÇ ÇUBUĞU — arama · süzgeç · sağ taraf.
- *
- * ⚠️ **SEKME ŞERİDİNİN ALTINDA, İÇİNDE DEĞİL.** Şerit üç sekmenin
- * ortak imzası; ona sekmeye özgü kontrol koymak, sekme değiştirince
- * şeridin kendisini değiştirirdi. Araç çubuğu sekmenin İÇERİĞİNE ait.
- *
- * ⚠️ Sarmalama (`flex-wrap`) kapsayıcı sorgusuyla değil doğal akışla:
- * arama + iki süzgeç + iki düğme dar alanda kendiliğinden alt satıra
- * iniyor ve her kırılım için ayrı bir kural yazmak gerekmiyordu.
- */
 export function PanelToolbar({ children, className }) {
   return <div className={cn("flex flex-wrap items-center gap-2", className)}>{children}</div>
 }
 
-/**
- * SÜZGEÇ SEGMENTİ — sekme şeridinin yarım ölçeği.
- *
- * Aynı görsel aile (gömülü track + yüzen aktif düğme), yarı boy. Üçüncü
- * bir kontrol dili üretmemek için: kullanıcı bu şekli sekmelerden zaten
- * tanıyor, ikinci kez öğrenmesi gerekmiyor.
- */
 export function FilterSegment({ value, onChange, options, ariaLabel }) {
   return (
     <div
@@ -197,19 +124,6 @@ export function FilterSegment({ value, onChange, options, ariaLabel }) {
   )
 }
 
-/**
- * SAYFALAMA — 800 kayıtlık bir listede tek gerçek çare.
- *
- * ⚠️ **İSTEMCİ TARAFINDA, ve bu ölçülmüş bir karar.** `fetchAuthorizations`
- * bütün satırları TEK sorguda getiriyor (Dataverse sayfası 5000, tablo
- * ~800) ve `apiAll` fazlasını da takip ediyor. Sunucu tarafı sayfalama
- * eklemek, her sayfa dönüşünde bir ağ turu ve arama/süzgeç için sunucuya
- * giden ikinci bir sorgu demekti — elde zaten olan bir dizi için.
- *
- * ⚠️ **SAYI SÜZÜLMÜŞ VE TOPLAM OLMAK ÜZERE İKİ TANE.** "1–25 / 812"
- * ararken "1–3 / 3 (812 içinde)" olur: aramanın kaç kaydı elediğini
- * göstermeyen bir sayaç, kullanıcıya listenin kısaldığını söylemez.
- */
 export function Pagination({ page, pageCount, from, to, filtered, total, onPage, labels }) {
   if (pageCount <= 1 && filtered === total) return null
   return (
@@ -261,10 +175,6 @@ function PageButton({ onClick, disabled, label, children }) {
   )
 }
 
-/**
- * ARAMA ALANI = ortak `SearchField` (araç çubuğu boyu, Esc temizler). Kısayol ipucu (`/`) BİLEREK
- * yok: ekran günde birkaç kez açılıyor; öğrenilmeyecek kısayolun ipucu gürültü.
- */
 export function SearchInput({ value, onChange, placeholder, className }) {
   return (
     <SearchField

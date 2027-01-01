@@ -1,11 +1,5 @@
 import { useEffect, useMemo, useRef } from "react"
 
-/**
- * Fareyle açılan bir kartın zamanlaması: üstüne gelince kısa bir beklemeyle
- * açar, çıkınca kısa bir beklemeyle kapatır (karta geçen imleç `cancel` ile
- * kapanışı durdurur). Yalnız FAREYLE açılmış kartı kapatır — basılıp
- * sabitlenmiş kart imleç çıkınca kapanmaz.
- */
 export function useHoverIntent({ openDelay = 250, closeDelay = 200 } = {}) {
   const timer = useRef(null)
   const hovered = useRef(false)

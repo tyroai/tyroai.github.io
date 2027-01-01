@@ -17,7 +17,6 @@ import { useMyRequests } from "./useMyRequests"
 import "./requests.css"
 import { PAID_COOLDOWN_MS, useCardRefresh } from "@/components/common/cardRefresh/cardRefresh"
 
-// Self Servis soruları birincil asistana (İK araçları onda; Self Servis sayfasıyla aynı).
 const OFFICE = "tyroOffice"
 const TONE = {
   warning: "bg-warning/12 text-warning-ink",
@@ -27,7 +26,6 @@ const TONE = {
 const ROW =
   "flex min-h-11 w-full items-center gap-2.5 rounded-xl px-2 text-start outline-none transition hover:bg-accent/60 focus-visible:ring-2 focus-visible:ring-brand/40"
 
-// Fareli cihazda soru sorulunca imleç sohbetin yazma alanına geçer; dokunmatikte klavye açılmasın.
 const finePointer = () => Boolean(window.matchMedia?.("(pointer: fine)").matches)
 
 function ask(question) {
@@ -83,16 +81,9 @@ function Row({ item }) {
   )
 }
 
-/**
- * Taleplerim — Self Servis'te seni bekleyen her şey tek listede, her satırda tek eylem: iade
- * edilen kayıt, gönderilmemiş masraf raporu, kapatılmamış avans, yarım kalan form, onaydaki
- * talepler, yıl sonuna kalan izin (`features/widgets/lib/myRequests`). Sayfa başına üç satır. Veri Self Servis'in
- * tam okuması (`useMyRequests`); yalnız Self Servis'e erişimi olana açık.
- */
 export function RequestsWidget({ ctx, className }) {
   const { t } = useLocale()
   const { status, items, refresh } = useMyRequests(ctx.now)
-  // ••• › Yenile ERP görevlisini (yönetilen fonksiyon) çağırır: art arda basış bekletilir.
   useCardRefresh(refresh, { cooldownMs: PAID_COOLDOWN_MS })
   const pager = usePager(items, 3)
   return (

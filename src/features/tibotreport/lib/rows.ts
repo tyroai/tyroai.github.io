@@ -1,6 +1,5 @@
 import { deptKey, FLAG, type ReportDoc } from "./doc"
 
-/** Görevlinin satırı (`api/lib/tibotReport.js` › rowOf). `at`: açılış, 1970'ten beri dakika. */
 export type Row = [
   id: number,
   at: number,
@@ -15,7 +14,6 @@ export type Row = [
   service: string,
   agent: string,
   country: string,
-  /** Departmanın Ticket'ta bağlı olduğu yer; en üstteyse boş. */
   under: string,
   company: string,
 ]
@@ -23,18 +21,15 @@ export type Method = ReportDoc["method"]
 
 export const BASE = "2025-09-01"
 const REPEAT_DAYS = 30
-// Türkiye yıl boyu UTC+3: gün sınırı, okuyanın saat diliminden bağımsız.
 const dayOf = (minutes: number) => Math.floor((minutes + 180) / 1440)
 const FIRST = dayOf(Date.parse(`${BASE}T00:00:00+03:00`) / 60_000)
 
-/** Yenide geleni eskisinin üstüne yazar (aynı talep yeniden gelmiş olabilir), açılış sırasıyla. */
 export function mergeRows(old: Row[], fresh: Row[]): Row[] {
   const byId = new Map(old.map((r) => [r[0], r]))
   for (const r of fresh) byId.set(r[0], r)
   return [...byId.values()].sort((a, b) => a[1] - b[1] || a[0] - b[0])
 }
 
-/** Ad → sıra; ilk görülen ilk sırada. */
 function dictionary(first: string[] = []) {
   const at = new Map(first.map((name, i) => [name, i]))
   return {
@@ -47,11 +42,9 @@ function dictionary(first: string[] = []) {
   }
 }
 
-/** Satırlardan sayfanın belgesi. `asOf`: verinin çekildiği an (ISO). */
 export function buildDoc(rows: Row[], asOf: string, method: Method): ReportDoc {
   const dept = dictionary()
   const person = dictionary()
-  // Form seçilmemiş talep hep sıfırıncı sırada (sayfa "formsuz" diye ona bakar).
   const form = dictionary([""])
   const team = dictionary()
   const service = dictionary()
@@ -61,7 +54,6 @@ export function buildDoc(rows: Row[], asOf: string, method: Method): ReportDoc {
   const it = new Set<number>()
   const crew = new Set<number>()
   const last = new Map<string, number>()
-  // Altında departman olan en üst kayıt şirkettir: doğrudan ona bağlı kişinin departmanı girilmemiş.
   const companies = new Set(rows.map((r) => r[13]))
   const cols: ReportDoc["cols"] = {
     no: [],
@@ -87,7 +79,6 @@ export function buildDoc(rows: Row[], asOf: string, method: Method): ReportDoc {
     const p = person.of(personName)
     if (bits & FLAG.it) it.add(d)
     if (bits & FLAG.crew) crew.add(p)
-    // Tekrar: aynı kişi, aynı konu, son 30 gün içinde.
     const key = `${p}:${topic}`
     const seen = last.get(key)
     last.set(key, day)

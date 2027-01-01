@@ -9,7 +9,6 @@ import { catalogNameKey } from "@/lib/agentName"
 import { fold } from "@/lib/fold"
 import { cn } from "@/lib/utils"
 
-/** Uygulama seçenekleri (arama + kutular + kaç kişide) — açılır ve telefon çekmecesi ortak. */
 export function AppOptions({ options, value, onChange }) {
   const { t } = useLocale()
   const [query, setQuery] = useState("")
@@ -61,7 +60,6 @@ export function AppOptions({ options, value, onChange }) {
   )
 }
 
-/** Masaüstü: "Uygulama" açılır düğmesi (çoklu seçim; seçim varken sayıyla). */
 export function AppFilter({ options, value, onChange }) {
   const { t } = useLocale()
   return (

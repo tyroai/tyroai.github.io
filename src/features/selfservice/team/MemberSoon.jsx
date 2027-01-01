@@ -11,7 +11,6 @@ import { inDaysText, leaveAmount, leaveLabel, shortRange } from "./teamText"
 
 const LONG_DAY = { weekday: "long", day: "numeric", month: "long" }
 
-/** Bölmenin satırları: sıradaki izin (izinler okunduysa), doğum günü, iş yıl dönümü — tarih sırasıyla. */
 function soonItems(row, today, status) {
   const next = status.leaves === "ready" && row.matched ? row.status?.next : null
   const items = (row.occasions ?? []).map((o) => ({ ...o, id: o.kind }))
@@ -24,9 +23,7 @@ function Item({ item }) {
   const { t, locale } = useLocale()
   const r = item.record
   const leave = item.kind === "leave"
-  // "Sıradaki izin" · "Doğum günü" · "İş yıl dönümü"
   const title = t(`selfService.team.soon.${item.kind}`)
-  // Yöneticide ve ekip arkadaşında kayıt türsüz: "İzinde" yazmak yerine yalnız tarih ve süre.
   const detail = leave
     ? [
         r.neutral ? null : leaveLabel(r, t),
@@ -54,7 +51,7 @@ function Item({ item }) {
       </span>
       <span className="min-w-0 flex-1">
         <span className="block truncate text-[0.8125rem] font-semibold">{title}</span>
-        {/* Ayrıntı (yıl · gün, tarih) dar ekranda alt satıra sarar, kesilmez. */}
+        { }
         <span className="block text-[0.75rem] text-muted-foreground">
           {detail.filter(Boolean).join(" · ")}
         </span>
@@ -73,11 +70,6 @@ function Item({ item }) {
   )
 }
 
-/**
- * Kişi bölmesinin "Yaklaşanlar"ı: sıradaki izin (bana bağlıda türüyle, yöneticide ve ekip
- * arkadaşında türsüz), doğum günü ve iş yıl dönümü ("5. yıl"), her biri tarihi ve "x gün sonra" /
- * "bugün" ile. Hiçbiri yoksa bölüm çizilmez.
- */
 export function MemberSoon({ row, today, status }) {
   const { t } = useLocale()
   const titleId = useId()

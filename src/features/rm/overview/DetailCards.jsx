@@ -11,7 +11,6 @@ import { useRm } from "../shell/RmContext"
 
 const BAR = { over: "bg-danger", high: "bg-warning", ok: "bg-brand", none: "bg-foreground/20" }
 
-/** Aylık kapasite: gri kapasite, renkli atanan saat; yüzde her sütunda yazılı. Sütun paneli açar. */
 export function MonthlyCapacityCard({ ov, onPick }) {
   const { rt, locale } = useRmText()
   const { params } = useRm()
@@ -73,7 +72,7 @@ export function MonthlyCapacityCard({ ov, onPick }) {
               >
                 {monthLabel(m.y, m.m, locale)}
               </span>
-              {/* Ad görünen yazıyla (yüzde, ay) başlar; saatler yalnız ekran okuyucuya. */}
+              { }
               <span className="sr-only">
                 {" — "}
                 {rt("rm.detail.trend.bar", {
@@ -102,10 +101,6 @@ export function MonthlyCapacityCard({ ov, onPick }) {
   )
 }
 
-/**
- * Proje saat dağılımı: önümüzdeki aylarda saat hangi projelerde? Halka + yüzde listesi; ikisi
- * birbirini sürer (dilimin ya da satırın üstüne gelince ikisi de vurgulanır).
- */
 export function HoursMixCard({ ov, onProject, className }) {
   const { rt, locale } = useRmText()
   const [active, setActive] = useState(null)
@@ -175,7 +170,7 @@ export function HoursMixCard({ ov, onProject, className }) {
               }
               return (
                 <li key={s.code}>
-                  {/* "Diğer" bir proje değil: tıklanmaz, yine de halkayı vurgular. */}
+                  { }
                   {s.id ? (
                     <button
                       type="button"

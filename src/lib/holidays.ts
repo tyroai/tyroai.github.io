@@ -1,14 +1,5 @@
-/**
- * Türkiye resmî tatilleri (2026–2028) — yalnız tablo; gün kuralı, yaklaşan tatiller
- * `lib/leaveDays`, köprü `lib/leaveBridges`. Dini bayramların 2027–2028 tarihleri Diyanet'in "Dini Günler"
- * takvimine göre (vakithesaplama.diyanet.gov.tr). ⚠️ Tablo bitince tatil kartı,
- * header etiketi, izin gün hesabı ve dünya saatinin tatil dilimi boşalır: her
- * yıl bir yıl ileriye uzatılır (bkz. docs/features/widgetlar.md).
- * `eve`: yarım günlük arife. Adlar sözlükte (`widgets.holiday.name.<key>`).
- */
 import type { DayKey } from "@/lib/leaveDays"
 
-/** Tatilin sözlük anahtarı (`widgets.holiday.name.<key>`). */
 export type HolidayKey =
   | "newYear"
   | "ramadan"
@@ -20,7 +11,6 @@ export type HolidayKey =
   | "victory"
   | "republic"
 
-/** Tablonun bir satırı: `start` ilk gün, `days` gün sayısı, `eve` (varsa) yarım günlük arife. */
 export interface Holiday {
   key: HolidayKey
   start: DayKey

@@ -23,17 +23,11 @@ const lower = (s) =>
     .trim()
     .toLocaleLowerCase("tr-TR")
 
-/**
- * Proje kategorileri (şartname v5.9 + v6.0 kategori ekipleri + v6.6 renkler): ad (projelere
- * yansır), renk (açık tona çevrilir; proje rengi ilk kategoriden), ekipler (Kişi ata ve
- * simülasyon bu ekiplerden önerir), sıra, sil (projelerden düşer). Tek kayıtta yazılır.
- */
 export default function CategoryDialog({ onClose }) {
   const { rt } = useRmText()
   const { data } = useRm()
   const { commit, editError } = useRmEdit()
   const raw = data.raw
-  // Birleşen ekipler tek hap (AI): ikisi birlikte seçilir.
   const teams = teamOptions((raw.lk?.teams || []).map((t) => t.name))
   const [rows, setRows] = useState(() =>
     (raw.pcats || []).map((c) => ({

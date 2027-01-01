@@ -12,22 +12,15 @@ import { countText, number, range } from "../../kinds"
 import { ImpactRows } from "./ImpactRows"
 import { dayLine, longDay, reasonText } from "./leaveText"
 
-// Alçak pencerede (≤ 780 px) bölümler sıkı: form ilk açılışta kaydırmadan sığsın.
 const ROW = "border-t border-black/[0.06] px-5 py-4 shorter:py-3 dark:border-white/[0.08]"
-// Dokunmatikte vuruş alanı görünmez bir kenarla büyür (metnin akışı bozulmaz).
 const TXT_BTN =
   "relative inline-flex min-h-6 items-center gap-1 rounded text-[0.8125rem] font-semibold text-brand-ink transition hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 pointer-coarse:after:absolute pointer-coarse:after:-inset-x-2 pointer-coarse:after:-inset-y-2.5"
 
-/** Çakışan iznin metni: aralık (türüyle). */
 function overlapText(rec, locale) {
   const when = range(rec.start, rec.end ?? rec.start, locale)
   return rec.typeName ? `${when} (${rec.typeName})` : when
 }
 
-/**
- * Bir ipucu satırı: ikon + metin (+ en çok bir eylem). `tone`: bilgi (soluk yazı) · dikkat (sarı
- * zemin) · hata (kırmızı zemin) — durum renkleri her formda aynı.
- */
 function Hint({ tone = "info", children, action }) {
   const icon = tone === "info" ? InformationCircleIcon : Alert02Icon
   return (
@@ -49,12 +42,6 @@ function Hint({ tone = "info", children, action }) {
   )
 }
 
-/**
- * İzin talebinin etki kartı (masaüstünde sağda yapışık, telefonda formun altında). Tarih yokken
- * yıllık izinde köprü fırsatları ve bekleyen talebin; aralık seçilince iş günü (gün gün nasıl
- * hesaplandığıyla), bakiye (bekleyenlerle), köprü önerisi, çakışma ve tatile denk gelen uç, sonra
- * ekip · toplantı · yönetici. Hepsi deterministik; bilinmeyen satır çizilmez.
- */
 export function ImpactCard({ impact, values, onRange, onUndo, undo }) {
   const { t, locale } = useLocale()
   const [how, setHow] = useState(false)
@@ -67,7 +54,7 @@ export function ImpactCard({ impact, values, onRange, onUndo, undo }) {
         aria-label={t("selfService.leave.impact")}
         className="overflow-hidden rounded-2xl border border-black/[0.08] bg-card shadow-[0_1px_2px_rgb(0_0_0/0.04),0_8px_24px_-16px_rgb(0_0_0/0.12)] dark:border-white/[0.1]"
       >
-        {/* Nasıl seçileceği (tek gün için aynı güne iki kez) ⓘ'de: kart başlıkla yetinsin. */}
+        { }
         <p className="flex items-center gap-1 px-5 py-4 text-[0.9375rem] font-semibold shorter:py-3">
           {t("selfService.leave.pickDates")}
           <InfoTip text={t("selfService.leave.pickHint")} />
@@ -116,7 +103,6 @@ export function ImpactCard({ impact, values, onRange, onUndo, undo }) {
 
   const lines = breakdownLines(r.breakdown)
   const nonAnnual = !annual
-  // İpucu bölümü yalnız çizilecek bir satır varsa: köprü sonucu boş da gelebilir (öneri yok).
   const nudge = annual && r.bridge?.bridge && !r.overlap.length
   const block =
     annual && !r.bridge?.bridge && r.bridge?.block && r.bridge.block.days > r.calendarDays
@@ -134,7 +120,7 @@ export function ImpactCard({ impact, values, onRange, onUndo, undo }) {
           <span className="text-[0.9375rem] font-semibold text-muted-foreground">
             {t("selfService.form.workdays")}
           </span>
-          {/* Yıllık izin dışında hangi sayının esas olduğunu ERP belirler: bilgi ⓘ'de. */}
+          { }
           {nonAnnual && <InfoTip text={t("selfService.leave.nonAnnual")} className="self-center" />}
         </p>
         <p className="mt-2 text-[0.8125rem] text-muted-foreground tabular-nums">

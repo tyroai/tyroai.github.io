@@ -1,5 +1,3 @@
-// Canlı konumdan "sıradaki otobüs nerede" ve tarifeden ilk/son kalkış — saf, testli
-// (`tests/unit/iettLive.test.ts`). Veri ara servisten (`positions`, `route`, `schedule`).
 
 export type RouteStop = { code: string; name: string; lat: number; lon: number }
 export type Dir = "D" | "G"
@@ -8,7 +6,6 @@ export type Route = {
   lines?: Partial<Record<Dir, [number, number][]>>
 }
 export type Bus = { bus: string; lat: number; lon: number; dir: Dir; near: string; at: string }
-/** Bir uçtan planlı kalkışlar (iett.istanbul): iş günü · cumartesi · pazar. */
 export type ScheduleTable = { from: string; I: string[]; C: string[]; P: string[] }
 
 const norm = (s: string | null | undefined) =>
@@ -17,10 +14,6 @@ const norm = (s: string | null | undefined) =>
     .replace(/\s+/g, " ")
     .trim()
 
-/**
- * Durağın güzergahtaki yönü ve sırası; durak o hatta yoksa `null`. Önce kodla (İBB); kod yoksa
- * (iett.istanbul) adla — aynı adlı iki yön varsa son durağı yöne (`towards`) uyan seçilir.
- */
 export function locateStop(
   route: Route | undefined,
   stopCode: string,
@@ -41,10 +34,6 @@ export function locateStop(
   return found.find((f) => norm(f.stops[f.stops.length - 1]?.name).includes(t)) ?? found[0]
 }
 
-/**
- * Durağa doğru gelen en yakın otobüs: aynı yönde, en yakın durağı benim durağımdan önce (ya da
- * benim durağım) olanların durağa en yakını. `stopsAway` 0 = durakta.
- */
 export function nextBus(
   route: Route | undefined,
   buses: Bus[] | undefined,
@@ -66,7 +55,6 @@ export function nextBus(
     ...best.bus,
     stopsAway: at.index - best.index,
     nearName: at.stops[best.index].name,
-    /** Otobüsten durağa kalan yol (çizgi için): otobüsün konumu + sıradaki duraklar. */
     path: [
       [best.bus.lon, best.bus.lat],
       ...at.stops.slice(best.index + 1, at.index + 1).map((s) => [s.lon, s.lat]),
@@ -74,7 +62,6 @@ export function nextBus(
   }
 }
 
-/** Şerit: durağımdan önceki `before` ve sonraki `after` durak; otobüsün yeri şeritteki sırası. */
 export function stripOf(
   route: Route | undefined,
   stopCode: string,
@@ -96,7 +83,6 @@ export function stripOf(
   return { items, bus: bus != null && bus >= 0 ? bus : null }
 }
 
-/** İstanbul saatine göre gün tipi: I iş günü · C cumartesi · P pazar. */
 export function dayTypeOf(ms: number): "I" | "C" | "P" {
   const wd = new Intl.DateTimeFormat("en-US", {
     timeZone: "Europe/Istanbul",
@@ -113,10 +99,6 @@ const hm = (ms: number) =>
     hourCycle: "h23",
   }).format(ms)
 
-/**
- * Tarifeden bugünün durumu: durağın yönünün ilk durağından kalkışlar (`from` o durağın adı).
- * `next` sıradaki kalkış; günün son kalkışı geçtiyse `tomorrow` yarının ilki. Saatler "HH:MM".
- */
 export function scheduleNow(
   tables: ScheduleTable[] | undefined,
   route: Route | undefined,
@@ -135,7 +117,6 @@ export function scheduleNow(
   return { first: today[0], last: today[today.length - 1], next, tomorrow }
 }
 
-/** Konumun yaşı (sn): "YYYY-AA-GG SS:DD:ss" biçiminde İstanbul saati. */
 export function positionAgeSec(at: string, nowMs: number): number | null {
   const m = at.match(/^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2}):(\d{2})$/)
   if (!m) return null
@@ -143,9 +124,6 @@ export function positionAgeSec(at: string, nowMs: number): number | null {
   return Math.max(0, Math.round((nowMs - utc) / 1000))
 }
 
-/**
- * İETT arama adı "ŞEHİT ERSİN OZAN - Kadıköy - KADIKÖY Yönü" → ad, ilçe, yön (okunur harflerle).
- */
 export function splitStopName(raw: string) {
   const parts = raw.split(" - ").map((s) => s.trim())
   const title = (s: string) =>
@@ -160,13 +138,11 @@ export function splitStopName(raw: string) {
   }
 }
 
-/** Güzergah adı "BATI ATAŞEHİR - KADIKÖY" → "Batı Ataşehir → Kadıköy". */
 export const routeTitle = (raw: string) =>
   raw
     .split(" - ")
     .map((x) => splitStopName(x.trim()).name)
     .join(" → ")
 
-/** Durağın görünen adı: kısa ad ("Ev") yoksa durağın kendi adı, okunur harflerle. */
 export const stopTitle = (stop: { label?: string | null; name: string }) =>
   stop.label || splitStopName(stop.name).name

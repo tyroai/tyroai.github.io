@@ -1,12 +1,6 @@
 import { useCallback, useLayoutEffect, useState } from "react"
 import { useReducedMotion } from "motion/react"
 
-/**
- * Yatay şeridin uçları: devamı olan yanda solma payı (`--fade-start/--fade-end`, CSS değişkeni)
- * ve ok düğmeleri için durum (`enabled` kapalıysa hiçbir şey yapmaz: telefon). `count` değişince
- * (iskelet → hikâyeler) yeniden ölçülür.
- * `page(±1)`: şeridi bir sayfa kaydırır; hareketi azalt'ta animasyonsuz.
- */
 export function useStripScroll(ref, count, enabled = true, size = 32) {
   const reduce = useReducedMotion()
   const [edges, setEdges] = useState({ start: false, end: false })

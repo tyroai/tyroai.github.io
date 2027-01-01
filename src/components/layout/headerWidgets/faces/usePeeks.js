@@ -5,12 +5,6 @@ import { localDayKey } from "@/lib/todo"
 import { peekWidget, watchWidgetCache } from "@/lib/widgetCache"
 import { useBoardCalendar } from "@/features/widgets/useBoardCalendar"
 
-/**
- * Tepsi yüzlerinin verisi — YALNIZ elde olandan, tepsi yeni istek atmaz:
- * - bugünün odağı: `useFocusTasks`ın bellekteki son okuması (bu kişinin, bugünün);
- * - bir widget'ın son okuması (`useWidgetData` önbelleği, ör. bekleyen postalar);
- * - takvim: çentiğin ve Anasayfa'nın AYNI anahtarı (Graph'a ikinci kez gidilmez).
- */
 export function useFocusPeek() {
   const { accounts } = useMsal()
   const key = accounts[0]?.homeAccountId ?? null

@@ -1,7 +1,6 @@
 import { call } from "@/lib/leaveService"
 import { recordKey } from "./recordKey"
 
-/** Onayı beklenen kişi ve işin ona geldiği an. */
 export interface Approver {
   name: string
   email: string
@@ -12,7 +11,6 @@ type Wire = { name?: string; email?: string; since?: string | null }
 
 const toDate = (v: unknown): Date | null => {
   const d = new Date(String(v ?? ""))
-  // ERP boş tarihi 1900 olarak verir.
   return Number.isNaN(d.getTime()) || d.getFullYear() < 2000 ? null : d
 }
 
@@ -22,7 +20,6 @@ export function toApprovers(rows: Wire[] | null | undefined): Approver[] {
     .map((r) => ({ name: String(r.name), email: r.email ?? "", since: toDate(r.since) }))
 }
 
-/** Kaydın onayı şu an kimde (görevlinin `waiting` ucu). Hata `LeaveServiceError`. */
 export async function fetchWaitingOn(kind: string, id: string): Promise<Approver[]> {
   const key = recordKey(kind, id)
   if (!key) return []
@@ -30,7 +27,6 @@ export async function fetchWaitingOn(kind: string, id: string): Promise<Approver
   return toApprovers((body as { rows?: Wire[] }).rows)
 }
 
-/** İşin kişide durduğu takvim günü: 0 bugün geldi, 1 dün. */
 export function daysWaiting(since: Date | null, now: Date = new Date()): number | null {
   if (!since) return null
   const day = (d: Date) => Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())

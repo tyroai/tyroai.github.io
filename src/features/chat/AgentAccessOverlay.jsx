@@ -3,37 +3,6 @@ import SquareLock01Icon from "@hugeicons/core-free-icons/SquareLock01Icon"
 import ArrowRight01Icon from "@hugeicons/core-free-icons/ArrowRight01Icon"
 import { useLocale } from "@/hooks/useLocale"
 
-/**
- * ═══════════════════════════════════════════════════════════════════════
- *  ERİŞİM ÖRTÜSÜ — sohbetin ORTASINDA, arkası bulanık
- * ═══════════════════════════════════════════════════════════════════════
- *
- * Kullanıcının açabileceği tek bir asistan kalmadığında sohbet ekranının
- * üstüne biner. Ekran SÖKÜLMEZ: arkada duruyor, bulanık ve etkileşimsiz —
- * kişi gideceği yeri görüyor, yalnız şimdilik giremiyor (istek üzerine,
- * 2026-09-23: *"chat ekranına girebilsin ama orada erişim iste çıksın,
- * arka blurlu şekilde tam ortaya getir"*).
- *
- * ⚠️ **BULANIKLIK ARKADA, KARTTA DEĞİL.** `AppLauncher`ın kilitli kartında
- * bir kez yazılmış kural: örtünün İÇİ net kalmalı. Orada çare
- * `backdrop-blur`dı (örtü kartın üstünde duruyor); burada bulanıklaşan şey
- * ekranın KENDİSİ, o yüzden `filter: blur` doğrudan arka katmana veriliyor
- * ve kart onun KARDEŞİ — çocuğu olsaydı o da bulanırdı.
- *
- * ⚠️ **ARKA KATMAN `aria-hidden` + `pointer-events-none`.** Görsel olarak
- * sönük ama DOM'da duran bir besteci, ekran okuyucuya hâlâ "yazı alanı"
- * diye okunur ve klavyeyle odaklanabilirdi — bu depoda defalarca ölçülmüş
- * sınıftan bir hata (`opacity-0` tek başına bir öğeyi etkileşimden
- * çıkarmaz). İkisi birden şart: `pointer-events-none` fareyi,
- * `aria-hidden` okuyucuyu, `tabIndex={-1}` de sekme sırasını kapatır.
- *
- * ⚠️ **TALEP BURADA AÇILMAZ, KATALOGDA AÇILIR.** Talep APP BAZLI
- * (`tyro_requestapp`, satır başına bir app) ve sohbet bir app değil — hangi
- * asistan için istendiğini kullanıcı seçmek zorunda. Not alanıyla birlikte
- * tam akış kilitli kartın örtüsünde; ikinci bir talep yüzeyi açmak aynı
- * kaydı iki farklı biçimde yazan iki yol demekti. Düğme oraya götürüyor ve
- * kartın metni nereye gittiğini SÖYLÜYOR.
- */
 export function AgentAccessOverlay({ onGoToCatalogue }) {
   const { t } = useLocale()
   return (

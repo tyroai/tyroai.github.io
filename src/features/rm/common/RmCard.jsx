@@ -7,11 +7,6 @@ import { cn } from "@/lib/utils"
 import { CardLevel } from "./cardLevel"
 import { ICON_INK } from "./iconInk"
 
-/**
- * tyroProject kartı: tonlu ikon kutusu (`icon`, `tone`), başlık, tek satır alt bilgi, istenirse "i"
- * balonu (`info`); sağda sessiz bağlantı hapı (`action`). Sayfalar aynı kabuğu kullanır.
- * `bare`: kutu yok, ikon başlığın önünde yalnız tonun renginde (Genel Bakış).
- */
 export function RmCard({
   title,
   sub,
@@ -48,7 +43,7 @@ export function RmCard({
             <H id={id} className="text-[0.9375rem] font-semibold leading-snug tracking-[-0.01em]">
               {title}
             </H>
-            {/* Dokunmatikte görünmez geniş hedef: "i" küçük kalır, parmak ıskalamaz. */}
+            { }
             {info && (
               <InfoTip
                 text={info}
@@ -80,7 +75,6 @@ export function RmCard({
   )
 }
 
-/** Kart içi boş hâl: tek cümle, sakin. */
 export function CardEmpty({ children }) {
   return <p className="py-6 text-center text-sm text-muted-foreground">{children}</p>
 }

@@ -4,10 +4,8 @@ import ArrowDown01Icon from "@hugeicons/core-free-icons/ArrowDown01Icon"
 import { useLocale } from "@/hooks/useLocale"
 import { cn } from "@/lib/utils"
 
-// Telefonda (tek sütun) bölüm başına önce bu kadar kart; kalanı "+n tane daha" ile açılır.
 const NARROW_LIMIT = 3
 
-/** Marka bölüm başlığında DEĞİL kartta: asistan ve çözüm kartları adın üstünde "TYRO" taşır. */
 export function LauncherSection({ title, subtitle, children, first = false }) {
   const { t } = useLocale()
   const [expanded, setExpanded] = useState(false)
@@ -18,13 +16,11 @@ export function LauncherSection({ title, subtitle, children, first = false }) {
         <h2 className="text-base font-semibold tracking-tight text-foreground">{title}</h2>
         <p className="mt-0.5 text-xs text-muted-foreground">{subtitle}</p>
       </div>
-      {/* Kart YATAY (ikon · metin · ok) ve ~260 px altında metne yer kalmıyor:
-          kolon sayısı pencereden değil bölümün KENDİ genişliğinden — sohbet
-          paneli açılınca alan daralır, pencere aynı kalır. */}
+      {
+}
       <div
         className={cn(
           "grid grid-cols-1 gap-3 @[34rem]/launcher:grid-cols-2 @[52rem]/launcher:grid-cols-3 @[70rem]/launcher:grid-cols-4",
-          // Dar bölümde (telefon) ilk kartlar; geniş ızgarada hepsi her zaman görünür.
           hidden > 0 && !expanded && "@max-[34rem]/launcher:[&>:nth-child(n+4)]:hidden",
         )}
       >

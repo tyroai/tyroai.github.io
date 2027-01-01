@@ -2,16 +2,9 @@ import { useEffect, useRef } from "react"
 import { AnimatePresence, motion } from "motion/react"
 import { HugeiconsIcon } from "@hugeicons/react"
 
-// Kart tetiğin üstünden yayla açılır, sekmez (kuvvet yok): giriş 260 ms, çıkış kısa.
 const SPRING = { type: "spring", bounce: 0, duration: 0.26 }
 const OUT = { duration: 0.12, ease: [0.23, 1, 0.32, 1] }
 
-/**
- * Telefon çubuğunun yukarı açılan menüsü (küre: Yeni · Sohbet; en sağdaki simge: sayfalar). Kart
- * tetiğin hizasından doğar (`align`: orta ya da sağ), dışarı dokunmak ya da Esc kapatır ve odak
- * tetiğe döner; oklar seçenekler arasında dolaşır (menü kalıbı). Seçenek: `{ key, label, icon,
- * run, tone }` — `tone: "tyro"` simge kutusunu paletin rengine boyar.
- */
 export function NavMenu({ id, open, label, items, align = "center", triggerRef, onClose }) {
   const box = useRef(null)
 

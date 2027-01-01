@@ -15,21 +15,11 @@ import { placeName } from "../KindFields"
 import { leavePhase } from "../steps"
 import { headOf } from "./headOf"
 
-// İznin zamandaki yeri: yaklaşan marka, süren yeşil, geçmiş gri.
 const PHASE_TONE = { upcoming: "brand", ongoing: "success", past: undefined }
 
 const weekday = (d, locale) =>
   d instanceof Date ? new Intl.DateTimeFormat(locale, { weekday: "short" }).format(d) : ""
 
-/**
- * Kaydın başlığı: türün renkli simge kutusu, kalın başlık (masrafta raporun açıklaması, avansta
- * "İş avansı", izinde türü ve kodu), gri alt satır (kategoriler · not · açıklama) ve sakin
- * etiketler: durum, izinde zamandaki yeri, kopyalanan numara, takvimli tarih, yer; en
- * altta kaydın sahibi (fotoğraf, ad, unvan — `owner`: Self Servis profili). `note`: durumun yanında
- * ⓘ ("Bu kayıt gönderilmedi; toplamlara girmez"). `status: false`: durum aşağıdaki süreç kartında
- * (masraf ve avans) — aynı bilgi iki kez durmaz. `facts`: masrafın ayrıntıları, tarihten sonra aynı
- * satırda (`splitFacts`) — ayrı "Ayrıntılar" bölümü yerine.
- */
 export function RecordHead({ record, owner = null, note = null, status = true, facts = [] }) {
   const { t, locale } = useLocale()
   const { title, sub } = headOf(record, t, locale)

@@ -26,7 +26,6 @@ function Strip({ tone = "info", icon, children, action }) {
   )
 }
 
-/** Bölüm uyarısı sayfada değil burada: plan yenilenemedi (yeni sürüm kendiliğinden yüklenir). */
 export function RmNotices() {
   const { rt, locale } = useRmText()
   const { data } = useRm()

@@ -3,7 +3,6 @@ import { useEffect, useLayoutEffect } from "react"
 const MAX = 19
 const MIN = 15
 
-/** Yazının kutuya sığan en büyük boyu (ikili arama, yarım piksel). */
 function fitText(box, text, { max = MAX, min = MIN } = {}) {
   if (!box || !text) return
   const cs = getComputedStyle(box)
@@ -12,7 +11,6 @@ function fitText(box, text, { max = MAX, min = MIN } = {}) {
     text.style.fontSize = `${px}px`
     return text.offsetHeight <= room
   }
-  // Öneri kartındaki küre (`OrbToken`) piksel boyunda çizilir: yazıyla aynı oranda ölçeklensin.
   const done = (px) => text.style.setProperty("--welcome-scale", String(px / MAX))
   if (fits(max)) return done(max)
   let lo = min
@@ -26,12 +24,6 @@ function fitText(box, text, { max = MAX, min = MIN } = {}) {
   done(lo)
 }
 
-/**
- * Yazı kutuya sığsın: satırların boyu 19 → 15 px (selamlama, simgeler ve kart em ile birlikte küçülür).
- * Çekmecenin boyu sabit, cümleler dile ve güne göre uzar (Rusça, uzun ad, uzun hava cümlesi): sığmayan
- * satır kesilmez, yazı küçülür. Her çizimde ve kutu boy değiştirdiğinde (döndürme, klavye) yeniden ölçer;
- * durum yazmaz. `range` ({ max, min }) karşılama kartında daha küçük: sabit bir nesne geçilir.
- */
 export function useFitText(boxRef, textRef, range) {
   useLayoutEffect(() => fitText(boxRef.current, textRef.current, range))
   useEffect(() => {

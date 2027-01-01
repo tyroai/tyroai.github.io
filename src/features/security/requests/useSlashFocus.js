@@ -3,11 +3,6 @@ import { useEffect } from "react"
 const editable = (el) =>
   !!el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName))
 
-/**
- * `/` sayfa aramasına odaklar — yalnız odak bir yazı alanında değilse ve değiştirici tuş
- * yoksa (`useHotkey` koşulsuz `preventDefault` ettiği için kullanılmaz). Açık kutu/çekmece
- * varken (odak orada, `aria-modal`) dokunmaz.
- */
 export function useSlashFocus(ref) {
   useEffect(() => {
     const onKey = (e) => {

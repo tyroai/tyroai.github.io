@@ -15,18 +15,6 @@ import { StoryPhone } from "./StoryPhone"
 import { ViewSwitch } from "./ViewSwitch"
 import "./cards.css"
 
-/**
- * KARTLAR DÜZENİ — Self Servis'in üst alanı (Profil › Görünüm › Sayfa düzeni), onaylanan prototipin
- * yerleşimi ve ölçüleriyle. Tek üst çubuk: görünüm (Ben · Ekibim n) ve dönem bölmeli seçimleri …
- * "Güncellendi", Yenile, Dışa aktar ve ana eylem Yeni. Altında kimlik kartı (5) ile TYRO'nun
- * anlattığı özet (7) yan yana, onların altında üç gösterge kartı; hemen ardından sekmeler, liste
- * ve seçili kaydın paneli (`MyRecords plain` › `RecordsPane`). Veri, dönem, dışa aktarma ve
- * ayrıntılar standart düzenle aynı. Ekibim'de çubuk ve kartlar `TeamView`in içinde (`lead`,
- * `team/TeamCards`).
- *
- * Telefonda (`phone`) üst alan standart kalır (kart tek sütun, özet listenin üstünde); buradan
- * yalnız TYRO özeti gelir, tek satır + çekmece olarak (`StoryPhone`).
- */
 export function CardsTop({
   phone,
   profile,
@@ -50,7 +38,6 @@ export function CardsTop({
     () => [...years, null].map((y) => ({ value: y, label: String(y ?? all) })),
     [years, all],
   )
-  // Bekleyenleri listede göster: sekme ve durum filtresi seçilir, liste görünür alana gelir.
   const onFocus = (focus) => {
     update({ tab: focus.tab, status: focus.status, facet: null, month: null })
     requestAnimationFrame(() =>
@@ -71,7 +58,6 @@ export function CardsTop({
     />
   )
   if (phone) return teamView ? null : <div className="ssc ssc-phone">{story}</div>
-  // Ekibim'de üst çubuk ekibin kendi çubuğudur (anahtar oraya geçer): burada çizilecek bir şey yok.
   if (teamView) return null
   const updated = ready ? updatedText(ss.updatedAt, locale) : ""
   const exportLabel = t("selfService.export.aria", { n: view.shown.length })

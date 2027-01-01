@@ -9,7 +9,6 @@ import { periodOfDays } from "../lib/period"
 import { moversOf, pacesOf, weeksOf } from "../lib/signals"
 import { VersusBar } from "../tools/VersusBar"
 
-/** Seçili dönem öncekiyle yan yana: toplam, haftalar, göstergeler; sonra ne artmış, ne yavaşlamış. */
 export function CompareTab({ model, period, onPeriod }) {
   const { t, doc, words, open } = useReport()
   const { rows, previous, comparison, range, stat, before, figures } = model
@@ -41,7 +40,6 @@ export function CompareTab({ model, period, onPeriod }) {
         tone: kind === "slower" || kind === "up" ? "watch" : "good",
       }
     })
-  // İkisi de boşsa iki boş kart çizilmez.
   const paced = signals && signals.slower.length + signals.faster.length > 0
   const versus = <VersusBar period={period} comparison={comparison} range={range} />
   const good = figures.filter((f) => f.tone === "good").length

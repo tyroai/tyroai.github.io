@@ -8,30 +8,13 @@ import {
   tailWords,
 } from "./liveSpeech"
 
-// Süren cümle en çok bu aralıkla çevrilir (bekletme değil kısma: aralıksız konuşmada da çeviri
-// gelir); çeviri sürerken yenisi beklemez, yalnız en son metin çevrilir.
 const INTERIM_EVERY_MS = 600
-// Liste bu kadar parçayı tutar (uzun oturumda bellek büyümesin).
 const KEEP = 200
-// Yeniden başlatmanın beklemesi: ilk kesintide hemen, art arda hata gelirse artarak (en çok 8 sn).
 const RETRY_MS = [250, 1000, 2000, 4000, 8000]
-// Ağ hatası bu kadar art arda gelirse vazgeçilir (hizmet gerçekten kapalı).
 const MAX_NETWORK = 6
 
 let seq = 0
 
-/**
- * CANLI ÇEVİRİ MOTORU — tamamen tarayıcıda, ücretsiz:
- * - Konuşma → yazı: tarayıcının konuşma tanıması (`SpeechRecognition`; Chrome/Edge). Destekliyorsa
- *   cihazda (`processLocally`), sorun çıkarsa tarayıcının kendi hizmetiyle.
- * - Yazı → çeviri: cihazdaki Translator (`lib/onDeviceTranslate`; masaüstü Chrome 138+). Model ilk
- *   kullanımda iner (`progress`). Çeviri yoksa yalnız yazı.
- * Tarayıcı tanımayı sessizlikte, ~1 dakikada ya da sekme arka plana geçince kendisi bitirir: dinleme
- * sürüyorsa HER SEFERİNDE yeni bir tanıyıcıyla, art arda hatada artan beklemeyle yeniden başlar;
- * sekmeye dönünce de sürer. Çeviriler sıraya girer (üst üste binmez); çevirmen hata verirse
- * baştan kurulup bir kez daha denenir. Motor paneli taşıyan pencerede yaşar: panel kapansa da
- * dinleme sürer.
- */
 export function useLiveCaptions({ source, target, speak }) {
   const [listening, setListening] = useState(false)
   const [segments, setSegments] = useState([])
@@ -52,7 +35,6 @@ export function useLiveCaptions({ source, target, speak }) {
   const pair = useRef("")
   const queue = useRef(Promise.resolve())
   const timer = useRef(0)
-  // Süren cümlenin çevirisi: en son metin, sürüyor mu, son çeviri anı, kuşak (kesinleşince eskisi düşer).
   const latest = useRef("")
   const busy = useRef(false)
   const lastAt = useRef(0)
@@ -65,7 +47,6 @@ export function useLiveCaptions({ source, target, speak }) {
 
   const supported = Boolean(speechRecognitionCtor())
 
-  // Dil çifti değişince çevirmen bırakılır; gerekince yeniden kurulur.
   useEffect(() => {
     return () => {
       translator.current?.destroy?.()
@@ -104,7 +85,6 @@ export function useLiveCaptions({ source, target, speak }) {
     return making.current
   }, [source, target])
 
-  // Çeviri sıraya girer; hata verirse çevirmen baştan kurulur ve bir kez daha denenir.
   const translate = useCallback(
     (text) => {
       const job = queue.current.then(async () => {
@@ -147,8 +127,6 @@ export function useLiveCaptions({ source, target, speak }) {
     [translate, say],
   )
 
-  // Süren cümlenin çevirisi: kısılır (en çok INTERIM_EVERY_MS'de bir), tek uçuş; uçuş bitince
-  // arada metin değiştiyse en son hâli çevrilir. Kesinleşen cümle geldiyse eski sonuç yazılmaz.
   const pumpRef = useRef(null)
   const scheduleInterim = useCallback(() => {
     if (timer.current || busy.current) return
@@ -171,7 +149,6 @@ export function useLiveCaptions({ source, target, speak }) {
     pumpRef.current = scheduleInterim
   }, [scheduleInterim])
 
-  // Bir tanıma oturumu: her başlangıçta yeni tanıyıcı (eskisinin durumu taşınmaz).
   const begin = useCallback(async () => {
     const Ctor = speechRecognitionCtor()
     if (!Ctor || !want.current) return
@@ -181,8 +158,6 @@ export function useLiveCaptions({ source, target, speak }) {
     r.continuous = true
     r.interimResults = true
     r.maxAlternatives = 1
-    // Cihazda tanıma (yeni Chrome): ses tarayıcıdan çıkmaz. Bir kez sorun çıkarsa bu dinlemede
-    // tarayıcının hizmetine geçilir.
     if (local.current && "processLocally" in r && Ctor.available) {
       const ok = await Ctor.available({ langs: [r.lang], processLocally: true }).catch(() => null)
       if (ok === "available") r.processLocally = true
@@ -197,7 +172,6 @@ export function useLiveCaptions({ source, target, speak }) {
       setError(null)
       const { finals, interim: raw } = readResults(e)
       for (const f of finals) addFinal(f)
-      // Kesinleşen geldiyse süren cümle yeni: eski ara çeviri gösterilmez.
       if (finals.length) {
         gen.current += 1
         setInterimTr("")
@@ -225,7 +199,6 @@ export function useLiveCaptions({ source, target, speak }) {
         return
       }
       const kind = speechErrorKind(code)
-      // İzin ve mikrofon yokluğu kalıcı: dinleme biter. Gerisi (sessizlik, iptal) yeniden başlar.
       if (kind === "mic" || kind === "noMic" || kind === "lang") {
         want.current = false
         setError(kind)
@@ -240,7 +213,6 @@ export function useLiveCaptions({ source, target, speak }) {
         setReconnecting(false)
         return
       }
-      // Arka plandaki sekmede yeniden başlatma reddedilir: sekmeye dönünce sürer.
       if (document.visibilityState === "hidden") return
       if (!heard) tries.current += 1
       if (tries.current > 1) setReconnecting(true)
@@ -264,7 +236,6 @@ export function useLiveCaptions({ source, target, speak }) {
     beginRef.current = begin
   }, [begin])
 
-  // Sekmeye dönünce: dinleme sürüyorsa ve tanıyıcı yoksa yeniden başlar.
   useEffect(() => {
     const onVisible = () => {
       if (document.visibilityState === "visible" && want.current && !rec.current) beginRef.current()
@@ -281,7 +252,6 @@ export function useLiveCaptions({ source, target, speak }) {
     netFails.current = 0
     local.current = true
     want.current = true
-    // Çevirmen düğmeye basışla kurulur: model inecekse kullanıcı etkileşimi şart.
     getTranslator()
     begin()
   }, [getTranslator, begin])
@@ -297,14 +267,12 @@ export function useLiveCaptions({ source, target, speak }) {
     try {
       r?.stop()
     } catch {
-      // Zaten bitmiş.
     }
     setListening(false)
     setReconnecting(false)
     window.speechSynthesis?.cancel()
   }, [])
 
-  // Dil değişince ya da motor kalkınca (sayfa değişti) dinleme durur.
   useEffect(() => stop, [source, target, stop])
 
   const clear = useCallback(() => {

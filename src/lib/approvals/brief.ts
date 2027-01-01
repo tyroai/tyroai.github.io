@@ -3,11 +3,6 @@ import { money } from "@/lib/money"
 import { urgencyOf, waitingDays } from "./model"
 import type { Approval } from "./types"
 
-/**
- * Onay görevinin kısa anlatımı — Onaylarım satırı, bildirim çanı ve Kadran aynı cümleyi kurar:
- * öne çıkan değer (tutar ya da gün) ve bekleme. Metinler `approvals.*` (Türkçesi
- * `lib/i18n/approvals` ile iner; kullanan yüzey onu içe aktarır).
- */
 
 type T = (key: string, vars?: Record<string, unknown>) => string
 export type WaitTone = "danger" | "warning" | "neutral"
@@ -17,7 +12,6 @@ const count = (t: T, locale: string, base: string, n: number) =>
     n: getNumberFormat(locale, { maximumFractionDigits: 2 }).format(n),
   })
 
-/** Satırın sağındaki öne çıkan değer: masraf ve avansta tutar, izinde gün; yoksa boş. */
 export function headline(item: Approval, t: T, locale: string): string {
   const s = item.summary
   if (!s) return ""
@@ -26,7 +20,6 @@ export function headline(item: Approval, t: T, locale: string): string {
   return ""
 }
 
-/** Bekleme cümlesi ve tonu: geri döndü · süresi geçti · n gündür bekliyor · bugün geldi. */
 export function waitText(
   item: Approval,
   t: T,

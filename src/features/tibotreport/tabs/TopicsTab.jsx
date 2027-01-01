@@ -9,7 +9,6 @@ import { groupBy, rank } from "../lib/stats"
 
 const DEPTS = 8
 
-/** Ne hakkında: konular yan yana, hangi departman hangi konuyu açıyor, hangi form ve serviste. */
 export function TopicsTab({ model }) {
   const { t, doc, words, open } = useReport()
   const { rows, previous, depts, topics } = model

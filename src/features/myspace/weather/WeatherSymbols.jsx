@@ -4,11 +4,6 @@ import { cardSkyOf, cardSunlit } from "@/lib/weatherSky"
 
 const CARD_DROPS = Array.from({ length: 9 }, (_, i) => i)
 
-/**
- * Yayın üzerindeki işaret — kaynağın çizimi: gece ay, gündüz açık/parçalı gökte
- * güneş; bulutlu türlerde katmanlı SVG bulut, yağmur/kar izleri, fırtınada
- * şimşek, siste üç bant. ⚠️ Kapalı gökte (`cloudy`) güneş yok (`cardSunlit`).
- */
 export function CardSymbol({ kind, night, style }) {
   const id = useId().replace(/:/g, "")
   const weather = cardSkyOf(kind)
@@ -76,12 +71,6 @@ export function CardSymbol({ kind, night, style }) {
   )
 }
 
-/**
- * Kartın simgesi küçük boyda — saatlik şerit ve gün satırları. 36 px'lik çizim
- * OLDUĞU GİBİ ölçeklenir (`--k`); hareketi yok (`weatherDialog.css`). Renkleri
- * en yakın `.wxd-sky` atasından: her hücre kendi türünü ve gece/gündüzünü taşır. `live`: tek
- * başına duran simgede kartın hareketi açık (güneş parlar, yağmur yağar).
- */
 export function MiniSymbol({ kind, night = false, size = 30, live = false }) {
   return (
     <span
@@ -95,7 +84,6 @@ export function MiniSymbol({ kind, night = false, size = 30, live = false }) {
   )
 }
 
-/** Yağış damlası (saatlik şerit · gün satırları) — `currentColor`. */
 export function RainDrop({ className, ...rest }) {
   return (
     <svg viewBox="0 0 10 13" aria-hidden="true" focusable="false" className={className} {...rest}>

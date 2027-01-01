@@ -14,17 +14,8 @@ import { lookSwatch, paletteSwatch } from "./lookSwatch"
 import { baseLook, lookPalette, withBase, withPalette } from "./paletteTokens"
 import "./lookMenu.css"
 
-// Seçim menüyü kapatmaz: görünüm ve renk aynı turda ayarlanır, kart arkada hemen değişir.
 const keepOpen = (e) => e.preventDefault()
 
-/**
- * Görünüm menüsünün içi (şerit, kart tutamağı, header): iki bağımsız seçim. Görünüm (Standart ·
- * Açık · Koyu · Cam · Renkli) yan yana küçük önizleme karoları: kartın o görünümdeki hâli, altında
- * adı; seçili olanın çevresinde palet halkası. Altında Renk: macOS'un vurgu rengi seçicisi gibi
- * daireler — ilki "Uygulamanın paleti" (renk seçilmemiş: bugünkü sistem), sonra degrade paletler,
- * sonra düz renkler; seçili rengin adı altta yazar. Görünüm değişince renk, renk değişince görünüm korunur; örnekler
- * seçili renkle çizilir. Zaten seçili olana basmak bir şey değiştirmez (duyuru da yok).
- */
 export function LookChoices({ looks, look, onLook }) {
   const { t } = useLocale()
   const { palette } = usePalette()
@@ -83,7 +74,7 @@ export function LookChoices({ looks, look, onLook }) {
             />
           ))}
         </div>
-        {/* Hangi rengin seçili olduğu yazıyla da: daire yalnız renk. */}
+        { }
         <p className="lk-app-note" aria-hidden="true">
           {own
             ? t(palettes.find((p) => p.id === own)?.labelKey ?? "widgets.look.appPalette")
@@ -101,7 +92,6 @@ function Dot({ selected, label, style, onSelect, app = false }) {
       aria-checked={selected}
       aria-label={label}
       title={label}
-      // Daire yalnız renk: klavyede adıyla aranabilsin (Radix'in harfle gezinmesi).
       textValue={label}
       onSelect={onSelect}
       style={style}

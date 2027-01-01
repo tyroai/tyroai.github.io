@@ -13,10 +13,8 @@ import {
 } from "./presenceModel"
 import { usePresence } from "./usePresence"
 
-// "Teams'e bırakıldı" onayı bu kadar kalır.
 const CONFIRM_MS = 2200
 
-/** Satırın sonundaki işaret: istek sürerken dönen simge, bitince tik. */
 function Mark({ busy, done }) {
   if (busy)
     return (
@@ -39,7 +37,6 @@ const DURATION_KEY = {
   day: "control.presence.dday",
 }
 
-/** "Şu an" satırının ikinci satırı: durumu kim koyuyor, ne zamana kadar. */
 function sourceText(source, t, locale) {
   const time = (ms) =>
     new Intl.DateTimeFormat(locale, { hour: "2-digit", minute: "2-digit" }).format(ms)
@@ -51,23 +48,12 @@ function sourceText(source, t, locale) {
   return source.reason ? t(`control.presence.why.${source.reason}`) : t("control.presence.byTeams")
 }
 
-/**
- * Teams durumunu seç (Teams'in kendi menüsü gibi): en üstte "şu an" — durum ve onu kimin koyduğu
- * (Teams mi, sen mi, Odak modu mu); beş durum (tik yalnız senin seçtiğinde), süre (1 saat ·
- * seçilen saate kadar · gün sonu), "Teams'e bırak". "Saat seç" altında bitiş saati açılır; ilk
- * değeri yarım saate yuvarlı (`defaultUntil`), geçmiş bir saat yarına düşer. İzin yoksa önce bir
- * kez "Bağlan". Tercih yalnız Teams açıkken görünür.
- *
- * Basış hissedilir: satır dokunuşta koyulaşır, istek sürerken sonunda dönen simge (satır kilitli,
- * odak yerinde), bitince tik; "Teams'e bırak" kısa bir "Teams'e bırakıldı" onayı gösterir.
- */
 export function PresenceDetail() {
   const { t, locale } = useLocale()
   const p = usePresence()
   const [duration, setDuration] = useState(60)
   const [until, setUntil] = useState("")
   const [error, setError] = useState("")
-  // Süren istek ("reset" ya da durum) ve "Teams'e bırakıldı" onayı.
   const [pending, setPending] = useState(null)
   const [released, setReleased] = useState(false)
   const timer = useRef(0)

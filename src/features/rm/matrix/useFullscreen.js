@@ -1,10 +1,5 @@
 import { useCallback, useEffect, useState } from "react"
 
-/**
- * Matris tam ekranı: sayfanın üstüne tam pencere katman ve (varsa) tarayıcı tam ekranı. Tarayıcı
- * tam ekranı kökte açılır: diyaloglar ve ipuçları (gövdeye taşınan katmanlar) görünür kalır.
- * Tarayıcıdan çıkınca (Esc) katman da kapanır; tam ekran desteklenmiyorsa Esc katmanı kapatır.
- */
 export function useFullscreen() {
   const [full, setFull] = useState(false)
 
@@ -23,7 +18,6 @@ export function useFullscreen() {
     const onChange = () => {
       if (!document.fullscreenElement) setFull(false)
     }
-    // Yazı alanındaki (hücre düzenleyici), menüdeki ve penceredeki Esc kendi işini görür; katmanı kapatmaz.
     const onKey = (e) => {
       if (e.key !== "Escape" || document.fullscreenElement) return
       if (

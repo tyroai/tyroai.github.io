@@ -1,8 +1,3 @@
-/**
- * Renk adı ailesi (#rrggbb → "mor", "pembe" …): paletin adı tek başına bir şey anlatmıyor
- * ("Festival" ne renk?), durakların aile adları anlatır. Kaba ama kararlı: ton aralığına göre,
- * çok koyu siyah, doygunluğu düşük gri/beyaz, koyu turuncu kahverengi.
- */
 const HUES = [
   [12, "red"],
   [40, "orange"],
@@ -35,11 +30,9 @@ export function colorFamily(hex) {
   h = (h * 60 + 360) % 360
   if (h >= 15 && h < 40 && l < 0.32) return "brown"
   const family = HUES.find(([limit]) => h < limit)[1]
-  // Çok açık kırmızı göze pembe görünür (#ffc4c4).
   return family === "red" && l > 0.75 ? "pink" : family
 }
 
-/** Paletin durak aileleri, sırayla ve tekrarsız (ör. ["yellow", "pink", "purple"]). */
 export function paletteFamilies(swatch) {
   const out = []
   for (const hex of swatch ?? []) {

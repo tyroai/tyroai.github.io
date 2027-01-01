@@ -1,11 +1,6 @@
 import { HugeiconsIcon } from "@hugeicons/react"
 import "./newMenu.css"
 
-/**
- * "Yeni" menüsünün bir seçeneği (Takvim ve Self Servis aynı satırı çizer): tonlu simge kutusu, ad
- * ve tek satır açıklama; `badge` adın yanında küçük hap (ör. "taslak"). `tone` çağıranın kökündeki
- * `[data-tone]` renklerini seçer (`--t-bg`, `--t-ink`).
- */
 export function NewMenuOption({ tone, icon, title, sub, badge = null, onClick }) {
   return (
     <button type="button" className="nm-opt" data-tone={tone} onClick={onClick}>

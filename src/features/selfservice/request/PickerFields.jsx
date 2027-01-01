@@ -11,17 +11,8 @@ import { cn } from "@/lib/utils"
 import { CONTROL } from "./formUi"
 
 const DATE = { weekday: "short", day: "numeric", month: "short", year: "numeric" }
-// Sohbet rıhtımı Escape'i pencerede dinliyor: seçiciyi kapatan Escape rıhtımı kapatmasın.
 const keepEscape = (e) => e.stopPropagation()
 
-/**
- * Tarih alanı: düğme + açılır ay ızgarası (sohbet cümlesinin takvimi). `open`/`onOpenChange`
- * dışarıdan verilebilir: izin formunda başlangıç seçilince bitiş kendiliğinden açılır.
- * Ad, etiket + seçili gün (`aria-labelledby` kendini de anar). `trigger(open)`: düğmenin yerine
- * başka bir tetik (avansın tarih karosu); adı, durumu ve hata bağını kendisi taşır. Kısa ekranda
- * (yatay telefon) dokunmatik takvim alanın ne altına ne üstüne sığar: ekranın tepesinde, ortada
- * açılır. Yine de sığmazsa kutu kendi içinde kayar; ay başlığı ve okları üstte kalır.
- */
 export function DateField({
   id,
   labelId,
@@ -68,8 +59,8 @@ export function DateField({
           </button>
         )}
       </PopoverTrigger>
-      {/* Kısa ekranın çapası ekranın tepesinde, gövdede (çekmecenin kayması etkilemesin). Tetikten
-          sonra çizilir: Radix çapayı en son bağlanan öğeden alıyor. */}
+      {
+}
       {short &&
         createPortal(
           <PopoverAnchor
@@ -83,9 +74,7 @@ export function DateField({
         sideOffset={6}
         collisionPadding={12}
         onEscapeKeyDown={keepEscape}
-        // Radix içeriği "dialog": adı alanın etiketi ("Tarih", "Kalem 3 · Tarih").
         aria-labelledby={labelId}
-        // İlk odak takvimin günü (seçili, yoksa bugün): oklarla hemen gezilir.
         onOpenAutoFocus={(e) => {
           const day = e.currentTarget?.querySelector?.("[data-day][tabindex='0']")
           if (!day) return

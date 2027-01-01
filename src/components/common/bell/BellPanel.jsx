@@ -4,9 +4,6 @@ import { AutoHeight } from "@/components/common/AutoHeight"
 import { SpecialDaysPanel } from "../special-days/SpecialDaysPanel"
 import { BellInbox } from "./BellInbox"
 
-// Görünüm değişimi yönlü: ileri (takvim) sağdan girer, geri dönüş soldan; çıkış kısa ve yerini
-// hemen bırakır (`popLayout`), kabın boyu aynı sürede yeni içeriğe kayar (`AutoHeight` + CSS).
-// Azaltılmış harekette yalnız solma.
 const EASE = [0.23, 1, 0.32, 1]
 const VIEW = {
   enter: ({ dir, reduce }) => ({ opacity: 0, x: reduce ? 0 : dir * 16 }),
@@ -18,18 +15,11 @@ const VIEW = {
   }),
 }
 
-/**
- * BİLDİRİM PANELİNİN İÇİ: iki görünüm — Bildirimler (`BellInbox`) ve özel günler takvimi
- * (`SpecialDaysPanel`). Pencere ya da çekmece kapanınca içi söküldüğünden her açılış listeyle
- * başlar. Takvime geçince odak Geri düğmesine, dönünce takvimi açan satıra gider. Telefonda
- * çekmecenin kendisi yüzey: panel yalnız düzen, kaydırma çekmecenin gövdesinde.
- */
 export function BellPanel({ mobile, data, feed, feedOpen, notice, form, approvals, onClose }) {
   const reduce = useReducedMotion()
   const [view, setView] = useState("inbox")
   const [day, setDay] = useState(null)
   const box = useRef(null)
-  // Takvimi açan öğe (alt satır ya da bir tatil): dönüşte odak ona.
   const opener = useRef("calendar")
   const moved = useRef(false)
   const custom = { dir: view === "calendar" ? 1 : -1, reduce }

@@ -1,15 +1,8 @@
-/*
- * Takvim Anlat'ı (Yeni menüsünün ilk satırı): Self Servis'in yazı kutusu (`NarrateField`) ve altında
- * "anladığım" çipleri. DÜZ CSS: Tailwind'e sınıf eklenmez (bütçe dolu). Renk ve çizgi değişkenleri ile
- * tür tonları (`--t-bg`, `--t-ink`) `.cal-pop` (popover) ve `.cal-sheet-body` (telefon çekmecesi)
- * kökünden gelir (`dialogBase.css`); yüzeyler portalda, sayfanın dışında.
- */
 
 .cal-nar {
   padding-block: 0.25rem 0.5rem;
   padding-inline: 0.25rem;
 }
-/* Kutu menünün çizgi tonunda; odakta Self Servis'in halkası (marka tonu) aynen. */
 .cal-nar-field {
   border-color: var(--cal-edge);
 }
@@ -44,7 +37,6 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-/* Türün çipi: Yeni menüsündeki seçeneğin tonu (toplantı mavi, görev turuncu, izin yeşil). */
 .cal-nar-chip[data-kind] {
   padding-inline: 0.5rem 0.75rem;
   border-color: transparent;

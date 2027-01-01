@@ -1,12 +1,3 @@
-/**
- * Dünya saati şehirleri. `tz` IANA saat dilimi (yaz saatini tarayıcı
- * hesaplar), `cc` ülke kodu (ülke adı `Intl.DisplayNames` ile her dilde).
- * Ad dile göre: `names[locale] ?? names.en`.
- *
- * VARSAYILAN = TYRO'nun yurt dışı ofisleri (www.tyrotech.example › İletişim) +
- * İstanbul (ana şehir). Aynı saat dilimindeki ikinci ofis ayrı satır olmaz
- * (Buffalo, MO → Chicago; Basra → Bağdat); aramada ikisi de bulunur.
- */
 export const HOME_CITY = "istanbul"
 
 export const OFFICE_CITIES = [
@@ -42,9 +33,6 @@ export const OFFICE_CITIES = [
   },
 ]
 
-// Aramada öne çıkan şehirler: [id, tz, cc, en, tr?]. Türkçe ad farklıysa
-// verilir; RU/AR'de İngilizce ad gösterilir. Listede olmayan şehir için
-// tarayıcının IANA listesi aranır (`lib/worldClock` › `searchCities`).
 const EXTRA = [
   ["ankara", "Europe/Istanbul", "TR", "Ankara"],
   ["izmir", "Europe/Istanbul", "TR", "Izmir", "İzmir"],

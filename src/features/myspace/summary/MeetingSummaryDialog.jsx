@@ -19,7 +19,6 @@ const OPTS_TIME = { hour: "2-digit", minute: "2-digit", hourCycle: "h23" }
 const BTN =
   "inline-flex h-9 items-center gap-1.5 rounded-xl px-3.5 text-[0.8125rem] font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
 
-/** Özetin olmadığı/alınamadığı durumların kartı — neden ve ne yapılabilir. */
 function StateCard({ icon, title, hint, children }) {
   return (
     <div className="flex flex-col items-center px-4 py-10 text-center">
@@ -202,11 +201,6 @@ function SummaryContent({ event, t, locale }) {
   )
 }
 
-/**
- * Toplantının yapay zekâ özeti penceresi (Microsoft 365 Copilot). Toplantı
- * ritminin ipucundan "Özet"le açılır; telefonda tam ekran. Kapanış
- * animasyonu bitene kadar son toplantı çizilir.
- */
 export function MeetingSummaryDialog({ event, onClose }) {
   const { t, locale } = useLocale()
   const [last, setLast] = useState(null)

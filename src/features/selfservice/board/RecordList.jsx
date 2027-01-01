@@ -17,7 +17,6 @@ import { ListMore } from "./ListMore"
 
 const NO_KEYS = new Set()
 
-/** Listenin eksik olabileceğini söyleyen notlar: durumlar okunamadı · geçmiş sınıra vardı. */
 function PartialNotes({ view }) {
   const { t } = useLocale()
   const notes = [
@@ -39,10 +38,6 @@ function PartialNotes({ view }) {
   )
 }
 
-/**
- * Boş liste: ne olduğunu söyler ve bir sonraki adımı verir — süzgeç varsa "Temizle", yoksa o
- * sekmenin yeni talebi; seçili yıl boşsa ama başka yıllarda kayıt varsa "Tüm yıllara bak".
- */
 function EmptyList({ tab, filtered, onNew, onClear, onAllYears }) {
   const { t } = useLocale()
   const reduce = useReducedMotion()
@@ -107,14 +102,6 @@ function EmptyList({ tab, filtered, onNew, onClear, onAllYears }) {
   )
 }
 
-/**
- * Süzülmüş liste: tek kart içinde ay başlıkları. Okunamayan bölüm ve
- * boş sonuç kendi cümlesiyle; eksik olabilecek liste notuyla. `newKeys`: önceki yüklemede
- * olmayan kayıtlar (`newRecordKeys`) — satırda "Yeni" rozeti. Boş listede sonraki adım
- * (`onNew` · `onClear` · `onAllYears`). Uzun liste parça parça açılır (`LIST_PAGE`, sonda
- * "Daha fazla göster"); `pageKey` (sekme, dönem, filtre, arama) değişince başa döner — veri
- * yenilenince açılan kısım korunur.
- */
 export function RecordList({
   tab,
   view,
@@ -138,8 +125,6 @@ export function RecordList({
   const page = limitGroups(view.groups, limit)
 
   if (failed) {
-    // Neden, çare ve BT'ye iletilecek kod: yetki eksikse yenilemek çözmez; öteki hatalarda da kod
-    // görünür (F&O'nun rol hatası 403 değil 400/500 gelebiliyor).
     return (
       <div
         role="status"
@@ -167,8 +152,8 @@ export function RecordList({
   return (
     <div className="mt-1.5">
       <PartialNotes view={view} />
-      {/* To-Do'nun listesi gibi: ay başlığı kartın üstünde küçük büyük harfle, satırlar beyaz,
-          gölgeli kartta (`ms-surface`) içeriden başlayan ince ayraçlarla. */}
+      {
+}
       <div className={cn("min-w-0", phone ? "space-y-5 pt-3" : "space-y-6 pt-4")}>
         {page.groups.map((g) => (
           <section

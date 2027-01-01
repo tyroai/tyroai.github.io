@@ -1,16 +1,6 @@
 import { fold } from "@/lib/fold"
 import { searchPeople } from "@/lib/peopleIndex"
 
-/**
- * Temsilci önerileri — yalnız ŞİRKETİN AKTİF ÇALIŞANLARI. Kaynak şirket rehberi
- * (`lib/companyDirectory.js`: etkin, üye hesaplar; konuk, kapalı hesap, oda ve ortak kutu yok);
- * rehberin adı ya da soyadı olmayan hesabı (servis hesabı, ortak kutu) kişi sayılmaz.
- * Yazıştığın kişiler önce gelir ama yalnız rehberdeyse. Rehber okunamazsa (izin yok, ağ) yedek:
- * yazıştıkların ve Graph kişi araması, yalnız şirketin alan adındaki adresler.
- *
- * Dönüş `[{ name, address, mail }]`: `address` GİRİŞ adresi (ERP kullanıcısı onun @ öncesi),
- * `mail` fotoğraf için posta adresi. Kişinin kendisi listede yok (kendine temsilci atanamaz).
- */
 export const MAX_CANDIDATES = 5
 export const MIN_QUERY = 2
 
@@ -42,7 +32,6 @@ export function delegateCandidates({ query, me, recent = [], directory = null, r
     const { people, index, limited } = directory
     const known = new Map()
     for (const p of people) if (isPerson(p, limited)) keysOf(p).forEach((k) => known.set(k, p))
-    // Yazıştıkların önce — rehberdeki kaydıyla (adresi rehberden, giriş adresi doğru olsun).
     for (const r of recent) {
       const hit = keysOf(r)
         .map((k) => known.get(k))
@@ -70,10 +59,6 @@ export function delegateCandidates({ query, me, recent = [], directory = null, r
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
-/**
- * Elle yazılmış tam adres: rehberdeki aktif çalışansa o kişi (adıyla), değilse `null` — dışarıdan
- * ya da kapalı bir adres temsilci olamaz. Rehber yoksa yalnız şirketin alan adındaki adres.
- */
 export function typedCandidate(raw, { me, directory = null }) {
   const text = String(raw ?? "").trim()
   if (!EMAIL_RE.test(text)) return null

@@ -10,15 +10,6 @@ import { RowActions } from "./expense/table/RowActions"
 import { RowNumber } from "./expense/table/RowNumber"
 import { RowHint } from "./expense/RowHint"
 
-/**
- * Masraf ızgarasının bir kalemi: # (durumuyla) · kişinin sütunları (sırasıyla) · eylemler; altında
- * gerekirse ince ipucu satırı (kategori önerisi, ileri tarih ya da olası mükerrer; kategorinin
- * hizasında) ve
- * "Ayrıntı" paneli. Yazılan satır vurgulanır, alanları kutu olur (`grid.css`). Fiş kalemde
- * değil (masrafın başlığında): satıra bırakılan dosya gövdenin bırakma alanına gider. `memo`:
- * yalnız kendi kalemi ya da hatası değişince yeniden çizilir; mükerrer uyarısı bağlamdan
- * (`LineWarningsProvider`) yalnız numarayı ve ipucunu yeniden çizer.
- */
 function Row({ row, n, idBase, columns, fields, errors, open, canAdd, canRemove, below, api }) {
   const { t } = useLocale()
   const base = `${idBase}-${row.id}`
@@ -29,10 +20,8 @@ function Row({ row, n, idBase, columns, fields, errors, open, canAdd, canRemove,
   const names = fields.map((f) => f.name)
   const badge = filledCount(row.values, names)
   const invalid = Boolean(errors && Object.keys(errors).length)
-  // Tarih takvimi açıkken odak pencerenin dışında: satır yine "yazılan" görünür (`grid.css`).
   const [active, setActive] = useState(false)
   const onSet = (name, value) => api.set(row.id, name, value)
-  // İpucu kategori sütununun hizasında başlar (kişi sütunları taşısa da).
   const hintAt = Math.max(visible.indexOf("category"), 0) + 2
 
   return (
@@ -106,7 +95,6 @@ function Row({ row, n, idBase, columns, fields, errors, open, canAdd, canRemove,
   )
 }
 
-// Hatalar her çizimde yeni nesne: içerik aynıysa satır yeniden çizilmez.
 const sameErrors = (a, b) => {
   if (a === b) return true
   const ka = Object.keys(a ?? {})

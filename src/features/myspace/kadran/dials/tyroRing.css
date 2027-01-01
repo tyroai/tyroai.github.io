@@ -1,15 +1,8 @@
-/* Kürenin halka menüsü (`TyroRing`): kürenin merkezinde kare kutu, viewBox -50..50 (1 birim = kutunun
-   %1'i). Dilimler kadranın cam kapsülüyle aynı malzeme (opak beyaz → hafif gri, ışık üstten; koyu
-   temada kendi değerleri), aralarında sabit enli boşluk; türü simge dairesi söyler. Giriş: ortadaki
-   daire belirir, dilimler saat yönünde 30 ms arayla kürenin çevresinden dönerek açılır; kapanış
-   hepsi birlikte 140 ms. Yalnız transform/opacity, bir kez. */
 
 .kd-dial[data-face="insan"] .in-ring {
   --ir-a: rgb(255 255 255);
   --ir-b: rgb(242 244 249);
   --ir-sh: drop-shadow(0 0 0.5px rgb(15 20 30 / 0.18)) drop-shadow(0 8px 14px rgb(30 35 60 / 0.14));
-  /* Kadranla eş merkezli; dış boşluk = dilimler arası boşluk = ortadaki dairenin boşluğu
-     (gap 2,4 birim): en 1 / (2 × (0,49 + 0,024)) ≈ %97,3. */
   position: absolute;
   left: 50%;
   top: 50%;
@@ -42,8 +35,6 @@
   inset: 0;
 }
 
-/* Dilim: kutunun tamamını kaplayan düğme; dokunulan yer yalnız dilimin şekli (yol), olay düğmeye
-   kabarır. Dönme ve büyüme halkanın merkezinden (düğmenin ortası). */
 .kd-dial[data-face="insan"] .ir-s {
   --c: var(--kd-accent);
   position: absolute;
@@ -94,8 +85,6 @@
 .kd-dial[data-face="insan"] .ir-p {
   pointer-events: visiblePainted;
 }
-/* Ton tam renkle boyanır, saydamlık katmanın kendisinde: dolgu ve köşe çizgisi üst üste binip
-   kenarda iki kat koyu çerçeve çizmez. */
 .kd-dial[data-face="insan"] .ir-tint {
   fill: var(--c);
   stroke: var(--c);
@@ -116,7 +105,6 @@
   opacity: 0.12;
 }
 
-/* Etiket: dilimin ortasında simge dairesi (türün renginde, beyaz çizgi) ve kısa ad. */
 .kd-dial[data-face="insan"] .ir-lab {
   position: absolute;
   left: calc(50% + var(--lx) * 1%);
@@ -159,7 +147,6 @@
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
 }
-/* Küçük kadran (telefonun kısa ekranı): ad tek satır. */
 @container ir (max-width: 250px) {
   .kd-dial[data-face="insan"] .ir-lab {
     width: 30%;
@@ -173,9 +160,6 @@
     padding: 3px 8px 3px 6px;
   }
 }
-/* Üstüne gelinen dilim cam gibi yanar (Apple'ın cam malzemesi): türün rengi camın içinden süzülür,
-   kenarı o renkte ışık yakalar, dilim hafifçe öne gelip dışa kayar (ölçek halkanın merkezinden),
-   altında türün renginde yumuşak bir ışık. Basınca geri çöker. */
 .kd-dial[data-face="insan"] .ir-shape {
   transition:
     transform 220ms cubic-bezier(0.23, 1, 0.32, 1),
@@ -206,9 +190,6 @@
   transition-duration: 100ms;
 }
 
-/* Ortası: kürenin çevresinde paletin rampasıyla ince halka, kürenin altında konuşma balonu
-   ("Hızlı aksiyonu seç", oku küreye bakar; kadranın günün balonuyla aynı malzeme). Düğme değil:
-   dokunuş alttaki küreye geçer ve menüyü kapatır. */
 .kd-dial[data-face="insan"] .ir-hub {
   position: absolute;
   left: 50%;
@@ -222,7 +203,6 @@
   translate: -50% -50%;
   animation: ir-hub-in 240ms cubic-bezier(0.23, 1, 0.32, 1) both;
 }
-/* Rampalı ince halka: rampa düz zemin, içi tek katmanlı daire maskesiyle oyulur. */
 .kd-dial[data-face="insan"] .ir-hub::before {
   --in: calc(100% - 1.5px);
   content: "";
@@ -250,12 +230,10 @@
   white-space: nowrap;
   translate: -50% 0;
 }
-/* Şimşek paletin renginde: balonun "hızlı" olduğunu söyler, yazı nötr kalır. */
 .kd-dial[data-face="insan"] .ir-hub-l svg {
   flex: none;
   color: var(--kd-accent);
 }
-/* Ok: balonun üstünde, küreye bakar; yalnız dışarıda kalan üst yarı çizilir. */
 .kd-dial[data-face="insan"] .ir-hub-l::before {
   content: "";
   position: absolute;
@@ -279,7 +257,6 @@
   box-shadow: -0.5px -0.5px 0 rgb(255 255 255 / 0.12);
 }
 
-/* Menü açıkken küre küçülüp dairenin üst yarısına çıkar: altına ad kapsülü sığar. */
 .kd-dial[data-face="insan"] .in-masc:has(~ .in-ring:not([hidden], [data-closing])) {
   translate: 0 -6.1%;
   scale: 0.74;
@@ -307,7 +284,6 @@
   animation: ir-out 140ms cubic-bezier(0.23, 1, 0.32, 1) forwards;
 }
 
-/* Yapışkan açılış (`RingGoo`): dilimlerin ARKASINDA; damla rengi türün açık tonu. */
 .kd-dial[data-face="insan"] .ir-goo {
   position: absolute;
   inset: 0;
@@ -383,8 +359,6 @@
   }
 }
 
-/* Menü açıkken arkadaki kadran hafifçe bulanıklaşıp söner: halka öne çıkar, küre net kalır.
-   Tek seferlik geçiş; içinde sürekli hareket yok. */
 .kd-dial[data-face="insan"] .kd-svg {
   transition:
     filter 220ms cubic-bezier(0.23, 1, 0.32, 1),
@@ -394,7 +368,6 @@
   filter: blur(2.5px);
   opacity: 0.5;
 }
-/* Dokunmatik tutamak (halkanın merceği) dilimlerin altından taşmasın; menü açıkken çevirme yok. */
 .kd-dial[data-face="insan"]:has(.in-menu:not([hidden], [data-closing])) .kd-knob {
   visibility: hidden;
 }

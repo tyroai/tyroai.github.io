@@ -4,7 +4,6 @@ import { requestControl } from "@/components/layout/control/controlIntent"
 import { useLocale } from "@/hooks/useLocale"
 import { clock, dayLong, dayShort } from "../lib/planText"
 
-/** Hatırlatmanın tonu (satırın noktası): Takvim'in renkleri, çakışma kehribar. */
 export const NUDGE_TONE = {
   invite: "meeting",
   conflict: "warn",
@@ -14,10 +13,6 @@ export const NUDGE_TONE = {
   summary: "focus",
 }
 
-/**
- * Hatırlatmanın metni ve eylemi: `(n) → { title, body, label, run, done? }`. Satırın biçimi
- * çağıranda (`PlanAgenda`); burada yalnız ne söylendiği ve ne yapıldığı.
- */
 export function useNudgeView({ act, go, onOpen }) {
   const { t, locale } = useLocale()
   const navigate = useNavigate()

@@ -9,7 +9,6 @@ import { cn } from "@/lib/utils"
 import { day } from "../kinds"
 import { tenureText } from "./profileText"
 
-// Dar kapta küçük hap, genişte etiket üstte · değer altta (ERP başlığının sağ tarafı gibi).
 const STAT =
   "flex min-w-0 shrink-0 items-center gap-1.5 rounded-full bg-foreground/[0.05] py-1 pe-2.5 ps-2 @[56rem]/ss:flex-col @[56rem]/ss:items-start @[56rem]/ss:gap-0.5 @[56rem]/ss:rounded-none @[56rem]/ss:bg-transparent @[56rem]/ss:p-0"
 const LABEL =
@@ -55,7 +54,6 @@ function ManagerButton({ manager }) {
             {manager.title && (
               <span
                 lang="tr"
-                // Düğmenin üstüne gelince zemin koyulaşır: soluk gri orada AA'nın altına iniyordu.
                 className="hidden truncate text-[0.6875rem] text-foreground/70 @[56rem]/ss:block @[56rem]/ss:max-w-[13rem]"
               >
                 {manager.title}
@@ -68,11 +66,6 @@ function ManagerButton({ manager }) {
   )
 }
 
-/**
- * Başlığın istatistikleri: hizmet süresi (Graph işe giriş; yoksa ERP istihdamı) ve bağlı olunan
- * kişi (Graph yöneticisi; basınca kişi kartı). Bilinmeyen gösterilmez; cevap beklenirken yer
- * tutulur.
- */
 export function ProfileStats({ profile, self = true }) {
   const { t, locale } = useLocale()
   const pending = profile?.pending ?? {}

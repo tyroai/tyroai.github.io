@@ -1,4 +1,3 @@
-// Maile ya da sohbete yapıştırılacak özet: dönem, tek cümle, altı gösterge ve bağlantı. Kişi adı yok.
 import type { ReportDoc } from "./doc"
 import { BUCKETS, DIMENSIONS, isPerson, type Filters } from "./filters"
 import type { ReportModel } from "../useReportModel"

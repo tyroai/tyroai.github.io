@@ -2,11 +2,6 @@ import { useEffect, useState } from "react"
 import { useMsal } from "@azure/msal-react"
 import { cachedJoinUrl, resolveJoinUrl } from "@/lib/meetingJoin"
 
-/**
- * Bir toplantının katılma linki: listede varsa o, yoksa davetin gövdesinden
- * (`lib/meetingJoin`). Gövde yalnız `enabled` iken ve kendi takviminin
- * etkinliği için istenir. `pending` = henüz bilinmiyor (istek yolda).
- */
 export function useJoinUrl(event, enabled = true) {
   const { instance, accounts } = useMsal()
   const account = accounts[0]

@@ -2,10 +2,6 @@ import type { TicketRow } from "./tibotApi"
 import { getNumberFormat } from "@/lib/intl-cache"
 import { isOverdue, statusKey, type BucketView } from "./tibotModel"
 
-/**
- * Ticket sayfasının özet kutularının ayrıntısı (saf, testli): duruma göre dağılım, hedefi
- * yaklaşanlar, en eski açık talep ve ekipte kimde kaç talep.
- */
 
 const DAY = 24 * 60 * 60 * 1000
 const time = (iso?: string | null) => (iso ? Date.parse(iso) || 0 : 0)
@@ -15,7 +11,6 @@ export interface Slice {
   count: number
 }
 
-/** Duruma göre dağılım (`statusKey`: sahipsiz ayrı); en kalabalık önce, eşitte ada göre. */
 export function statusMix(items: TicketRow[]): Slice[] {
   const counts = new Map<string, number>()
   for (const row of items) {
@@ -27,7 +22,6 @@ export function statusMix(items: TicketRow[]): Slice[] {
     .sort((a, b) => b.count - a.count || a.key.localeCompare(b.key))
 }
 
-/** Hedefi önümüzdeki `days` gün içinde dolan, henüz geçmemiş talepler. */
 export function dueWithin(items: TicketRow[], now: number, days = 7): number {
   const until = now + days * DAY
   return items.filter((row) => {
@@ -37,7 +31,6 @@ export function dueWithin(items: TicketRow[], now: number, days = 7): number {
   }).length
 }
 
-/** En eski açık talep ve yaşı (tam gün). */
 export function oldest(items: TicketRow[], now: number): { row: TicketRow; days: number } | null {
   let pick: TicketRow | null = null
   for (const row of items) if (!pick || time(row.createdAt) < time(pick.createdAt)) pick = row
@@ -45,10 +38,6 @@ export function oldest(items: TicketRow[], now: number): { row: TicketRow; days:
   return { row: pick, days: Math.max(0, Math.floor((now - time(pick.createdAt)) / DAY)) }
 }
 
-/**
- * Ekipte kimde kaç açık talep: atanan kişiye göre en kalabalık `limit` kişi, kalanların
- * toplamı (`rest`) ve sahipsizler (kimse üstlenmemiş).
- */
 export function byMember(
   items: TicketRow[],
   limit = 4,
@@ -68,19 +57,12 @@ export function byMember(
   return { people, rest, unclaimed }
 }
 
-/** Hedefi geçenlerin sayısı. */
 export const lateCount = (items: TicketRow[], now: number): number =>
   items.filter((row) => isOverdue(row, now)).length
 
-/**
- * Kovanın gecikmiş payı (0–1): yüklenen taleplerden hedefi geçenler; talep yoksa 0. Kova yarım
- * yüklüyse (Ekibim'de en yeni 50) yüklenenlerden bir tahmindir. Halkanın dolu kısmı ve yanındaki
- * yüzde bu pay ("%87 gecikmiş"); "%13 zamanında" okunmuyordu.
- */
 export const lateShare = (v: Pick<BucketView, "overdue" | "items">): number =>
   v.items.length ? v.overdue / v.items.length : 0
 
-/** Gecikmiş payın yüzdesi (`Intl`, ör. "%87"); gecikmiş yoksa `null`, çok küçükse en az %1. */
 export function latePct(v: Pick<BucketView, "overdue" | "items">, locale: string): string | null {
   if (!v.overdue || !v.items.length) return null
   return getNumberFormat(locale, { style: "percent", maximumFractionDigits: 0 }).format(

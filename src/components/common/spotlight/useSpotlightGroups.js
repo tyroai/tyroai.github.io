@@ -21,11 +21,6 @@ const SHORT = { people: 5, offices: 3, pages: 6, actions: 3, help: 3, files: 5 }
 const LONG = { people: 30, offices: 31, pages: 20, actions: 3, help: 12, files: 6 }
 const PEOPLE_MIN = 2
 
-/**
- * Spotlight'ın grupları: kutu boşken son açılanlar, sayfalar ve eylemler; yazınca kişiler (şirket
- * rehberi), ofisler, sayfalar ve alt yerler, eylemler, Yardım cevapları ve dosyalar — sonda
- * "TYRO'ya sor". `scope` tek bir türe daraltır (daha çok sonuç). Her öğe `{ key, kind, label, … }`.
- */
 export function useSpotlightGroups({ open, query, scope }) {
   const { t, locale } = useLocale()
   const { canOpen } = usePageAccess()
@@ -102,7 +97,6 @@ export function useSpotlightGroups({ open, query, scope }) {
               : byKey.get(r.key),
         )
         .filter(Boolean)
-        // Aynı öğe sayfalarda da var: iki satır aynı değeri taşırsa ikisi birden seçili görünür.
         .map((it) => ({ ...it, key: `recent:${it.key}`, of: it.key }))
       if (recent.length) out.push({ id: "recent", items: recent })
       if (catalog.today.length) out.push({ id: "today", items: catalog.today })
@@ -114,7 +108,6 @@ export function useSpotlightGroups({ open, query, scope }) {
     if (on("people") && dir.status === STATUS.ready && q.length >= PEOPLE_MIN) {
       const hits = searchPeople(dir.index, q)
       const items = hits.slice(0, limit.people).map((r) => personItem(r.person, r))
-      // Fazlası Bul'da: orada filtre, sıralama ve organizasyon var.
       if (hits.length > items.length)
         items.push({
           key: "people-all",

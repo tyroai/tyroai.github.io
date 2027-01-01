@@ -1,9 +1,6 @@
-// Sunumun verisi: Genel Bakış'ın (filtrelenmiş) diliminden slaytların sayıları ve ana mesajlar.
-// Hepsi plandan hesaplanır; slaytlar yalnız çizer.
 import { monthEnd, monthStart } from "@/lib/rm/engine/dates"
 import { openManDays, ratio } from "@/lib/rm/metrics"
 
-/** Önümüzdeki `to`ya kadar en çok saat yazılan projeler: saat, pay, kişi sayısı. */
 export function busyProjects(rows, plan, today, to, top = 8) {
   const list = rows
     .filter((r) => r.phase !== "done")
@@ -26,7 +23,6 @@ export function busyProjects(rows, plan, today, to, top = 8) {
   return { total, list: list.slice(0, top).map((x) => ({ ...x, share: total ? x.h / total : 0 })) }
 }
 
-/** Açık projeler bir alana göre: ad, renk, sayı; çok olan önce. */
 function groupBy(rows, pick, color) {
   const m = new Map()
   for (const r of rows) {
@@ -38,13 +34,11 @@ function groupBy(rows, pick, color) {
   return [...m.values()].sort((a, b) => b.n - a.n)
 }
 
-/** Ekibin ilk "boşluk" ayı: doluluğu %85'in altına inen ilk ay (yoksa null). */
 function firstRoom(row, months) {
   const i = row.cells.findIndex((c) => c.x != null && c.x < 0.85)
   return i < 0 ? null : months[i]
 }
 
-/** Ana mesajlar: en yoğun ekip-ay, aşım, en büyük proje, kişisiz, başlayanlar, boş/eksik gün. */
 export function keyMessages(ov, busy) {
   const o = ov.ov
   const out = []
@@ -66,9 +60,6 @@ export function keyMessages(ov, busy) {
   return out.slice(0, 6)
 }
 
-/**
- * Sunumun tüm sayıları. `ov`: Genel Bakış dilimi (`overviewSlice`), filtresiyle birlikte.
- */
 export function deckData(ov, st, plan, today) {
   const dh = +st.settings.dayHours || 8
   const open = ov.rows.filter((r) => r.phase !== "done")

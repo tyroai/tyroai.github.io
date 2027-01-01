@@ -9,8 +9,6 @@ import UserGroupIcon from "@hugeicons/core-free-icons/UserGroupIcon"
 
 export const APP = "tyroTicket"
 
-// Sıra yöneticinin sorusu: ne oldu · en çok kim, nereden, ne · ne değişti · ne hakkında · kimden · kim çözüyor ·
-// ne bekliyor · neden. Kenar menüsü gruplar, telefondaki şerit aynı sırayla.
 export const GROUPS = [
   {
     key: "summary",

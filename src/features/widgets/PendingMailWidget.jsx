@@ -64,28 +64,17 @@ function Row({ m, locale, now }) {
   )
 }
 
-/**
- * Bekleyen postalar — takip masası, iki görünüm:
- * - **Gelen:** önce bayraklılar vadesine göre (gecikenler başta, "−2g" kırmızı; vadesizler sonda,
- *   en uzun bekleyen önce — `features/widgets/lib/mailFollow`), sonra gelen kutusunun okunmamışları;
- * - **Yanıt bekleyen:** son 14 günde gönderip en az iki gündür yanıt alamadığın postalar; yalnız bu
- *   görünüm açılınca okunur (`features/widgets/lib/awaitingReply`).
- * Satıra basınca posta Outlook'ta açılır (bayrak burada kaldırılmaz); "Posta" uygulamanın posta
- * panelini açar.
- */
 export function PendingMailWidget({ className }) {
   const { t, locale } = useLocale()
   const now = useMinuteNow()
   const [view, setView] = useState("inbox")
   const awaitingOn = view === "awaiting"
-  // 15 dk (işaretli postalarla aynı): yeni postayı kişi Outlook'ta da görüyor; anlık için Yenile.
   const res = useWidgetData("pending-mail", fetchPendingMail, 15 * 60_000)
   const awaiting = useWidgetData(
     awaitingOn ? "awaiting-reply" : "awaiting-idle",
     awaitingOn ? fetchAwaitingReply : idleAwaiting,
     AWAIT_TTL,
   )
-  // Kartın ••• › Yenile: bayraklı postalar ve (açıksa) yanıt bekleyenler, bellek atlanarak.
   useCardRefresh(() => {
     res.refresh()
     if (awaitingOn) awaiting.refresh()
@@ -104,7 +93,6 @@ export function PendingMailWidget({ className }) {
           f: formatCount(locale, flaggedCount),
         })
       : ""
-  // Görünüm seçici bir satır aldı: kartın sabit boyunda sayfa başına iki posta.
   const pager = usePager(awaitingOn ? (awaiting.data?.items ?? []) : inbox, 2)
   return (
     <WidgetFrame
@@ -128,12 +116,11 @@ export function PendingMailWidget({ className }) {
         itemClassName="h-7 px-2.5 text-[0.75rem]"
         className="mt-1"
       />
-      {/* Başlıkta sayfa çevirici var: panel kısayolu özet satırının sonunda. */}
+      { }
       <div className="mt-1.5 flex min-h-6 items-center justify-between gap-2">
         {awaitingOn ? (
           <AwaitingSummary />
         ) : (
-          // Dar kartta kesilir: tam metin üstüne gelince.
           <p
             title={summary || undefined}
             className="min-w-0 truncate text-[0.75rem] text-muted-foreground"

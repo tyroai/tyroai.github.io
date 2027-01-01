@@ -16,12 +16,10 @@ export function isValidZone(tz) {
   }
 }
 
-/** "America/Sao_Paulo" → "Sao Paulo". */
 export function zoneCityName(tz) {
   return tz.split("/").pop().replace(/_/g, " ")
 }
 
-/** Katalogdaki şehir ya da IANA'dan türetilen `tz:Bölge/Şehir`; yoksa `null`. */
 export function cityById(id) {
   if (CATALOG.has(id)) return CATALOG.get(id)
   if (typeof id === "string" && id.startsWith("tz:")) {
@@ -35,7 +33,6 @@ export function cityName(city, locale) {
   return city.names[locale] ?? city.names.en ?? city.names.tr
 }
 
-/** Saat diliminin o anki UTC farkı (dakika) — yaz saati dahil. */
 export function offsetMinutes(tz, date) {
   const parts = getDateTimeFormat("en", { timeZone: tz, timeZoneName: "longOffset" }).formatToParts(
     date,
@@ -46,7 +43,6 @@ export function offsetMinutes(tz, date) {
   return (m[1] === "-" ? -1 : 1) * (Number(m[2]) * 60 + Number(m[3] ?? 0))
 }
 
-/** Şehrin duvar saati: { y, mo, d, h, mi } (ay 1 tabanlı). */
 export function wallClock(tz, date) {
   const parts = getDateTimeFormat("en", {
     timeZone: tz,
@@ -61,14 +57,12 @@ export function wallClock(tz, date) {
   return { y: get("year"), mo: get("month"), d: get("day"), h: get("hour") % 24, mi: get("minute") }
 }
 
-/** İki şehrin takvim günü farkı (-1 · 0 · +1) — "yarın"/"dün" işareti için. */
 export function dayDiff(tz, homeTz, date) {
   const a = wallClock(tz, date)
   const b = wallClock(homeTz, date)
   return Math.round((Date.UTC(a.y, a.mo - 1, a.d) - Date.UTC(b.y, b.mo - 1, b.d)) / 86400000)
 }
 
-/** Ana şehre göre fark etiketi: "+5", "−7", "+5:30", "±0". */
 export function offsetLabel(minutes) {
   if (minutes === 0) return "±0"
   const sign = minutes > 0 ? "+" : "−"
@@ -78,19 +72,13 @@ export function offsetLabel(minutes) {
   return m ? `${sign}${h}:${String(m).padStart(2, "0")}` : `${sign}${h}`
 }
 
-/** Ana şehirde `y-mo-d` gününün gece yarısı (UTC anı). */
 export function homeMidnight(homeTz, y, mo, d) {
   const guess = Date.UTC(y, mo - 1, d)
   let at = guess - offsetMinutes(homeTz, new Date(guess)) * 60000
-  // Yaz saati geçişine denk gelirse fark bir kez daha düzeltilir.
   at = guess - offsetMinutes(homeTz, new Date(at)) * 60000
   return at
 }
 
-/**
- * Gün dilimi — şeridin rengi: gece · sabah erken / akşam · mesai · hafta sonu ya da tatil (`off`,
- * gündüz). Toplantı için uygun saatler (iş günü 08–18) bir bakışta seçilsin.
- */
 export function dayPeriod(hour, off = false) {
   if (hour < 6 || hour >= 22) return "night"
   if (off) return "off"
@@ -98,10 +86,8 @@ export function dayPeriod(hour, off = false) {
   return "work"
 }
 
-/** Şehrin o anki gün dilimi: ülkesinin hafta sonu ve (Türkiye'de) resmî tatil hesaba girer. */
 export const cityPeriod = (cc, w) => dayPeriod(w.h, isOffTime(cc, w))
 
-/** Ana şehrin seçili gününün 24 saati boyunca şehrin yerel saatleri. */
 export function hourStrip(tz, start, cc = null) {
   return Array.from({ length: 24 }, (_, i) => {
     const at = new Date(start + i * HOUR)
@@ -110,10 +96,6 @@ export function hourStrip(tz, start, cc = null) {
   })
 }
 
-/**
- * Önümüzdeki `days` günde şehrin ana şehre göre farkı değişiyor mu (yaz saati geçişi):
- * `{ at, from, to }` (dakika) ya da `null`. 6 saatlik adımla bulunur, an ikili aramayla.
- */
 export function nextShift(tz, homeTz, date, days = 7) {
   const diff = (ms) => offsetMinutes(tz, new Date(ms)) - offsetMinutes(homeTz, new Date(ms))
   const from = diff(date.getTime())
@@ -127,7 +109,6 @@ export function nextShift(tz, homeTz, date, days = 7) {
         if (diff(mid) === from) lo = mid
         else hi = mid
       }
-      // Geçişler tam dakikada (çoğunlukla tam saatte): an dakikaya yuvarlanır.
       const atMs = Math.floor(hi / 60_000) * 60_000
       return { at: new Date(atMs), from, to: diff(hi) }
     }
@@ -136,7 +117,6 @@ export function nextShift(tz, homeTz, date, days = 7) {
   return null
 }
 
-/** Arama için: küçük harf, aksansız, Türkçe ı/İ düz. */
 export function normalize(s) {
   return String(s ?? "")
     .toLowerCase()
@@ -154,10 +134,6 @@ function zoneList() {
   }
 }
 
-/**
- * Şehir araması: önce katalog (ad · ülke adı · saat dilimi), sonra tarayıcının
- * IANA listesi (katalogda olmayan her şehir). Listede olanlar çıkarılır.
- */
 export function searchCities(
   query,
   { locale = "en", regionName = () => "", exclude = [], limit = 8 } = {},
@@ -191,13 +167,10 @@ export function searchCities(
   return out.slice(0, limit)
 }
 
-// Widget'ta en çok bu kadar şehir (ana şehrin yanında; geniş kartın kadran sayısı).
 export const MAX_SHOWN = 5
 
-/** `shown`: kişinin widget'ta görmek istediği şehirler (iğneli); boşsa widget kendisi seçer. */
 export const DEFAULT_STATE = { home: HOME_CITY, cities: DEFAULT_CITY_IDS, shown: [] }
 
-/** Kayıttan durumu okur; bozuk ya da eski kayıt `null` (varsayılan kullanılır). */
 export function parseStored(raw) {
   try {
     const s = JSON.parse(raw)
@@ -211,13 +184,11 @@ export function parseStored(raw) {
   }
 }
 
-/** İğneliler: listede olan, ana şehir olmayan, tekrarsız, en çok `MAX_SHOWN` (testli). */
 export function sanitizeShown(raw, cities, home) {
   if (!Array.isArray(raw)) return []
   return [...new Set(raw)].filter((id) => id !== home && cities.includes(id)).slice(0, MAX_SHOWN)
 }
 
-/** Görüntü sırası: ana şehir başta, ötekiler batıdan doğuya (UTC farkına göre). */
 export function orderCities(ids, home, date) {
   const cities = ids.map(cityById).filter(Boolean)
   const homeCity = cities.find((c) => c.id === home)

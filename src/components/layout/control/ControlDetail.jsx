@@ -28,13 +28,6 @@ const BUILTIN_BODY = {
   "tool:shortcuts": ShortcutsDetail,
 }
 
-/**
- * Kutucuk panelin içinde büyür (macOS'ta modülün açılması gibi): üstte geri ve kalıcı yeri
- * (`PinMenu`); altında widget'ın kendisi — header'da açılan pencerenin aynısı, adı kartın
- * başlığında (iki kez yazılmaz) — ya da yerleşik aracın içi (başlıkla). Pencere ızgarayla aynı
- * enle kalır (genişleyip zıplamaz); Tyrofy'ın sahnesi kendi eninde ortada. Dünya saatinde
- * üst şeritte kutucukta görünecek şehir seçilir (header'la ortak). Açılınca odak geri düğmesinde.
- */
 export function ControlDetail({ id, onBack }) {
   const { t } = useLocale()
   const { looks, faces } = useHeaderWidgets()

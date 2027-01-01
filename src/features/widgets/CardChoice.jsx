@@ -3,25 +3,13 @@ import { HugeiconsIcon } from "@hugeicons/react"
 import { cn } from "@/lib/utils"
 import "./cardChoice.css"
 
-// Etiket uzunsa (ru) iki satıra kırılır, hap büyür; ikon ezilmez.
 const BTN =
   "inline-flex min-h-9 items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[0.8125rem] leading-tight font-semibold transition pointer-coarse:min-h-11 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/50"
 
-/**
- * Kartın üstünde kısa bir soru (Apple'ın eylem sayfası gibi): başlık, isteğe bağlı açıklama,
- * iki seçenek (ilki birincil) ve Vazgeç. Açılınca odak ilk seçenekte — menüden açıldıysa menü
- * odağı geri verdikten sonra. Esc yalnız odak sorudayken (ya da hiçbir yerde değilken) iptal eder
- * (`onChoose(null)`): üstte açık bir pencere ya da menü varsa Esc onundur; düzenleme kipini
- * kapatmaz. Dar kartta sıkışık düzen, kısa kartta aşağı büyür (`cardChoice.css`). Açılışı
- * tetikleyen tuş basılı kalırsa tekrarı seçim yapmaz. Soru dışarıdan kapanırsa (kart gitti,
- * widget başka yoldan header'a girdi) ve odak boşa düştüyse `onGone` odağı karta verir.
- * Seçenek: `{ key, label, icon }`.
- */
 export function CardChoice({ label, title, detail, options, cancelLabel, onChoose, onGone }) {
   const box = useRef(null)
   const first = useRef(null)
   const ids = useId()
-  // Seçim işlevi her çizimde yeni; odak ve Esc dinleyicisi yalnız açılışta kurulur.
   const latest = useRef(onChoose)
   const gone = useRef(onGone)
   useEffect(() => {
@@ -46,7 +34,6 @@ export function CardChoice({ label, title, detail, options, cancelLabel, onChoos
     return () => {
       cancelAnimationFrame(frame)
       document.removeEventListener("keydown", onKey, true)
-      // Seçimde odağı zaten seçen yer verir; boşa düştüyse (dışarıdan kapandı) karta.
       requestAnimationFrame(() => {
         const at = document.activeElement
         if (!at || at === document.body) gone.current?.()
@@ -59,7 +46,6 @@ export function CardChoice({ label, title, detail, options, cancelLabel, onChoos
       role="dialog"
       aria-label={label}
       aria-describedby={detail ? `${ids}-detail` : undefined}
-      // Açılışı tetikleyen Enter/Boşluk basılı kalırsa tekrarı seçeneği seçmesin.
       onKeyDownCapture={(e) => {
         if (e.repeat && (e.key === "Enter" || e.key === " ")) e.preventDefault()
       }}

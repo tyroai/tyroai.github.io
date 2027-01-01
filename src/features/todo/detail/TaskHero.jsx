@@ -8,11 +8,6 @@ const OPTS_DAY = { day: "numeric", month: "short" }
 const OPTS_TIME = { hour: "2-digit", minute: "2-digit" }
 const TONE = { done: "success", overdue: "warning", today: "brand", upcoming: "neutral" }
 
-/**
- * Görevin tek sayısı: açıkken son tarihe kalan gün (gecikmede gecikme, sarı), bittiyse bitiş günü
- * ve saati, altında son tarihe göre ne zaman bittiği (yeşil). Açık ve tarihsiz görevde kart yok.
- * Gecikme durumu yalnız burada — tarih satırı sakin kalır.
- */
 export function TaskHero({ task, today }) {
   const { t, locale } = useLocale()
   const model = taskHero(task, today)

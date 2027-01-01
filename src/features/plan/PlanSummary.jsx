@@ -41,11 +41,6 @@ function Face({ tile }) {
   )
 }
 
-/**
- * Yük grafiğinin altında, aynı kartta: dönemin karoları (toplantı, görev, odak, izinler, kutlama,
- * tatil) iki sütunda, en dolu önce, sıfırlar yok. Toplantı ve görev listeyi filtreler, odak saat
- * seçiciyi açar, gün karoları ilk o güne gider.
- */
 export function PlanSummary({ data, slot, act, go }) {
   const { t, locale } = useLocale()
   const tiles = useMemo(

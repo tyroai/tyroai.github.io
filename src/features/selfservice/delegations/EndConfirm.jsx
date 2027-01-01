@@ -6,7 +6,6 @@ import { cn } from "@/lib/utils"
 import { StateDetail } from "../StateDetail"
 import { range } from "../kinds"
 
-// Sohbet rıhtımı Escape'i pencerede dinliyor: onayı kapatan Escape rıhtımı kapatmasın.
 const keepEscape = (e) => e.stopPropagation()
 const BUTTON =
   "inline-flex h-11 items-center justify-center gap-2 whitespace-nowrap rounded-full px-4 text-[0.875rem] font-semibold transition min-[400px]:flex-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 focus-visible:ring-offset-2 focus-visible:ring-offset-popover pointer-coarse:h-12 disabled:opacity-60 [&_svg]:size-[1.125rem] [&_svg]:shrink-0"
@@ -19,13 +18,6 @@ const initials = (name) =>
     .map((w) => w[0]?.toLocaleUpperCase("tr") ?? "")
     .join("")
 
-/**
- * Temsilciliği sonlandırma onayı (uyarı penceresi): soru başlığı, kime ve hangi tarihler özet
- * kartında, sonuç tek cümle. Düğmeler: Vazgeç gri (solda; telefonda altta) · Sonlandır dolu kırmızı
- * (sağda; telefonda üstte) — eylemin adı fiil, "Kapat" pencereyi kapatmakla karışıyordu (ürün
- * sahibi). İlk odak Vazgeç (yıkıcı olmayan). Yazım sürerken pencere kapanmaz, düğme döner; ERP
- * reddederse neden ve kod pencerede.
- */
 export function EndConfirm({ end, name }) {
   const { t, locale } = useLocale()
   const item = end.target

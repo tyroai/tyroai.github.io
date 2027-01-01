@@ -15,16 +15,6 @@ import UserCircleIcon from "@hugeicons/core-free-icons/UserCircleIcon"
 const SHORTCUTS = "help-shortcuts"
 const q = (n, to) => ({ n, to })
 
-/**
- * Sayfa sayfa kılavuz verisi: en sık kullanılandan başlar. İkonlar kenar çubuğu ve aramadaki sayfa
- * ikonlarıyla aynı. Metinler sözlükte: `help.pages.<id>.{title,what,open}`,
- * `help.fn.<id>.<işlev>.{title,body}`, `help.faq.q|aN`.
- * - `to`: sayfanın adresi (yoksa düz blok); kapalı sayfanın bloğu gösterilmez (`canOpen`).
- * - `gate: "appAdmin"`: yalnız uygulama yöneticilerine (Profilim'in Katalog kapısı).
- * - işlev `to`: işlevin yaşadığı tam yer (rota + `?tab=`/`?view=`); `anchor`: bu sayfadaki bölüm.
- * - soru `to`: cevabın yönlendirdiği yer; yoksa sayfanın adresi. Soru numaraları KALICI
- *   (`#faq-qN` paylaşılmış olabilir): yeni soru sona eklenir, eskisi silinse numara boş kalır.
- */
 export const PAGES = [
   {
     id: "home",

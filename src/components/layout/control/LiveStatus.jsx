@@ -12,7 +12,6 @@ import { useTrayCalendar } from "../headerWidgets/faces/usePeeks"
 import { useHeaderWidgets } from "../headerWidgets/headerStore"
 import { currentMeeting, minutesUntil, soonMeeting } from "./joinModel"
 
-/** Sayaç çalışırken saniyede bir "şimdi"; dururken ya da dinlenme kipinde çizdirmez. */
 function useSecond(on) {
   const [now, setNow] = useState(() => Date.now())
   useEffect(() => {
@@ -23,14 +22,6 @@ function useSecond(on) {
   return now
 }
 
-/**
- * Denetim Merkezi düğmesinin canlı kapsülü (Dynamic Island gibi, yalnız gerektiğinde): odak sayacı
- * çalışıyorsa kalan süre (sayaç header'da widget olarak duruyorsa tekrarlamaz), yoksa 10 dakika
- * içinde başlayacak toplantı varsa kalan dakika. Toplantı sürerken simgenin solunda marka renginde
- * işaret (çevrim içiyse kamera, değilse kişiler; Sunum modunun kapalı gözü gibi). Takvim header'ın
- * yüzleriyle ortak (yeni istek yok). Görünen yazı düğmenin adının parçası; öncesindeki bağlam
- * ekran okuyucuya.
- */
 export function LiveStatus() {
   const { t } = useLocale()
   const timer = useFocusTimer()

@@ -12,16 +12,12 @@ import { tileTitleKey } from "../tileTitle"
 import { TileShell } from "./TileShell"
 import { TileTip } from "./TileTip"
 
-// Yüzünün verisini ayrı bir parça okuyanlar (notların destesi, Ticket'un sayısı): kutucuk
-// açıkken o parça da çizilir, görünür bir şey eklemez (header'ın toplu tepsisi gibi).
 const KEEP_LIVE = new Set(["sticky", "tibot-rings"])
 
-/** Dünya saati: kutucuğun adı seçilen (ya da uzaktaki ilk) şehrin adı — hangi saat olduğu belli. */
 function ClockName({ city, fallback }) {
   return useClockIndicator(city)?.name ?? fallback
 }
 
-/** Piyasa iki kurla: adı yerine iki satır değer (simge söyler, ad ekran okuyucuda). */
 function MarketRows({ codes, title }) {
   return (
     <span className="cc-text cc-market2">
@@ -35,13 +31,6 @@ function MarketRows({ codes, title }) {
   )
 }
 
-/**
- * Header'a girebilen bir widget'ın kutucuğu: yuvada header'daki yüzü (kadran, sayaç halkası,
- * kâğıt destesi, Ticket halkası …), yanında adı ve canlı bilgisi (kur, saat, kalan süre —
- * header'da "yalnız simge" seçilmiş olsa da). Yüz seçimi header'la ortak (`faces`: piyasada
- * kurlar, dünya saatinde şehir). Üstüne gelince penceresinin kodu önden iner; dokununca widget
- * panelin içinde açılır (`ControlDetail`).
- */
 export function WidgetTile({ id, onOpen, size, ...shell }) {
   const { t } = useLocale()
   const { faces } = useHeaderWidgets()

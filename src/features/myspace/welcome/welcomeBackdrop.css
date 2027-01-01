@@ -1,7 +1,3 @@
-/* Karşılama çekmecesinin zemini (WelcomeBackdrop). Yalnız dikey: duraklar paletin rampasından ve
-   ürün sahibinin örneğinin parlaklık profilinden (`welcomeInk.ts` › STOPS, `--welcome-g0…6`); yazının
-   iki tonu bu duraklara göre ölçülür. Değişken yoksa paletin kendi karışımları. Işıklar yatayda
-   ortalı ve yazı bandının dışında (köşegen ışıma yok); hava dokusu yalnız en üstte. */
 .welcome-bg {
   position: absolute;
   inset: 0;
@@ -19,8 +15,6 @@
   );
 }
 
-/* Yavaş süzülen iki ışık, ortalı: üstte sıcak, altta yumuşak. Bulanıklık bir kez çizilir, yalnız
-   konum canlanır (kompozitör) ve yalnız dikeyde: gradyanın yönü bozulmaz. */
 .welcome-aura {
   position: absolute;
   aspect-ratio: 1;
@@ -59,7 +53,6 @@
   }
 }
 
-/* Havanın hafif dokusu, yalnız üst sırada (yazının üstünde): gece yıldız, açık günde tepeden ışık. */
 .welcome-sky {
   position: absolute;
   inset: 0;
@@ -89,7 +82,6 @@
   }
 }
 
-/* İnce gren: gradyanın şeritlenmesini kırar, yüzeye kâğıt dokusu verir. Durağan bir resim. */
 .welcome-grain {
   position: absolute;
   inset: 0;
@@ -99,7 +91,6 @@
   background-size: 180px 180px;
 }
 
-/* Kurulu uygulamada durum çubuğu çekmecenin üstünde: saat açık zeminde de okunsun. */
 .welcome-statusbar {
   position: absolute;
   inset-inline: 0;

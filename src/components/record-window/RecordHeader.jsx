@@ -2,13 +2,6 @@ import { HugeiconsIcon } from "@hugeicons/react"
 import { PersonAvatar } from "@/components/common/PersonAvatar"
 import "./recordWindow.css"
 
-/**
- * Kaydın başlığı: solda renkli simge kutusu (`icon`; `tone` brand · success · warning · danger ·
- * neutral) ya da onun yerine `lead` (ör. görevin tamamla kutusu), sağda kalın başlık
- * (`titleExtra`: yanına küçük gri ek, ör. kod), gri alt satır, etiket satırı (`tags`:
- * `RecordTag`lar, durum rozeti) ve en altta `children` (ör. `RecordOwner`). `titleAs`: başlığın
- * düzeyi (pencerede h2; Dialog başlığı ayrıysa da h2 kalır).
- */
 export function RecordHeader({
   icon,
   tone,
@@ -48,11 +41,6 @@ export function RecordHeader({
   )
 }
 
-/**
- * Başlıktaki sakin etiket: köşeli gri kutu; `plain` zeminsiz (tarih, yer — simge + metin);
- * `tone` brand · success · warning · danger. `label`: alanın adı — ekran okuyucuya önek, gözle
- * `title` ipucunda (etiket yalnız simge ve değer gösterir). Uzun değer üç noktayla kısalır.
- */
 export function RecordTag({ icon, children, plain = false, tone, title, label }) {
   return (
     <span className="rw-tag" data-plain={plain || undefined} data-tone={tone} title={title}>
@@ -65,12 +53,6 @@ export function RecordTag({ icon, children, plain = false, tone, title, label })
   )
 }
 
-/**
- * Kaydın sahibi (ya da düzenleyeni): fotoğraf · kalın ad · ince çizgiden sonra gri unvan.
- * `presence`: fotoğrafın köşesinde canlı Teams durumu. `onOpen` ya da `trigger` (`PersonPopover`un
- * tetik props'u) verilirse satır düğmedir (kişi kartını açar); erişilebilir ad görünen metinden
- * gelir, ne yaptığı `openTitle` ipucunda.
- */
 export function RecordOwner({
   name,
   photo,

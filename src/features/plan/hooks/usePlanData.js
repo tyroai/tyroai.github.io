@@ -23,20 +23,12 @@ import { isWeekend, shownDays, weekendHasContent } from "../lib/planWeekend"
 import { leaveRowsOn } from "../lib/planLeave"
 import { suggestSlots } from "../lib/planSuggest"
 
-// Bugünün kartı geniş: yarım saatlik dilimler; öteki günler saatlik.
 const SLOTS_ON = 19
 const SLOTS = 10
 const EMPTY = []
 
 const noSent = () => ""
 
-/**
- * Sayfanın verisi: haftanın takvimi (Outlook) ve To Do görevleri, ekranın çizdiği şekle çevrilmiş.
- * `span`: okunan günler (hafta Pzt–Paz, ay tamamı); `days` (dönüşte): ekranda görünenler — hafta
- * içi hep, hafta sonu yalnız kaydı varsa (`lib/planWeekend`).
- * `loading`: seçili haftanın cevabı henüz gelmedi (eldeki olaylar önceki haftanın olabilir).
- * `gone`: geçilen ya da takvime eklenen önerilerin görevleri; `wanted`: "Yer bul" denenler (öne alınır).
- */
 export function usePlanData({
   span,
   day,
@@ -52,9 +44,7 @@ export function usePlanData({
   const start = span[0]
   const end = useMemo(() => addDays(span[span.length - 1], 1), [span])
   const cal = useCalendarEvents(start, end)
-  // To-Do sayfasıyla aynı pano: bayrağı kalkmış e-posta görevleri düşer.
   const real = useFlaggedLeftovers(useTodoBoard())
-  // DEV: `?data=week|worst` deneme panosu (src/dev/worstCase); üretimde ölü kod.
   const [, bump] = useState(0)
   const worst = import.meta.env.DEV ? worstBoard() : null
   const devPeople = import.meta.env.DEV ? worstPeopleDays(today) : null
@@ -85,12 +75,10 @@ export function usePlanData({
       ),
     [span, scope, events, board.tasks, peopleDays],
   )
-  // Öneriler yalnız hafta içine (hafta sonu görünse de oraya iş önerilmez).
   const workDays = useMemo(() => days.filter((d) => !isWeekend(d)), [days])
 
   const ownLeaves = leaves ?? EMPTY
   const week = useMemo(() => {
-    // Gün "izinli": Outlook'ta izin bloğu ya da Self Servis'te onaylı tam gün izin.
     const loads = days.map((d) => {
       const load = dayLoad(events, d)
       const off = load.off || leaveRowsOn(ownLeaves, d).some((r) => !r.clock && !r.pending)
@@ -122,16 +110,13 @@ export function usePlanData({
     () => weekStats(events, board.tasks, days, today),
     [events, board.tasks, days, today],
   )
-  // Öneri dakikada bir kaymasın: şimdi çeyrek saate yuvarlanır.
   const quarter = Math.floor(now.getTime() / 900_000)
   const suggestions = useMemo(() => {
-    // Aday görevler: bugün eklenen, son günü yaklaşan, geciken, tarihsiz (bu sırayla).
     const open = suggestQueue(
       board.tasks,
       today,
       localDayKey(workDays[workDays.length - 1]),
     ).filter((x) => !gone.has(x.id))
-    // Saati elle seçilenler olduğu gibi; kalanlar o saatleri dolu sayarak boşluklara yerleşir.
     const fixed = open
       .filter((x) => moved.has(x.id))
       .map((task) => {
@@ -155,9 +140,7 @@ export function usePlanData({
     return [...fixed, ...auto].sort((a, b) => a.start - b.start)
   }, [board.tasks, today, gone, wanted, moved, events, workDays, quarter])
 
-  // İmzalı formu gönderilen izinler (Self Servis'ten ya da Kadran'da "Verdim") sorulmaz.
   const sentRaw = useSyncExternalStore(subscribeSentForms, readSentFormsRaw, noSent)
-  // Hatırlatmalar da çeyrek saatte bir yeniden hesaplanır (biten toplantı, yaklaşan izin).
   const nudges = useMemo(() => {
     const sent = parseSentForms(sentRaw)
     const open = (leaves ?? []).filter((l) => !sent.has(String(l.id)))
@@ -166,13 +149,11 @@ export function usePlanData({
     )
   }, [events, days, quarter, leaves, gone, sentRaw])
 
-  // Gün gün satırlar; öneriler saat sırasına karışır. Liste seçili günden haftanın sonuna.
   const allSections = useMemo(
     () =>
       days.map((d) => {
         const key = localDayKey(d)
         const holiday = holidayOf(d)
-        // Self Servis izni varsa Outlook'taki izin bloğu (aynı iznin yansıması) tekrar yazılmaz.
         const mine = leaveRowsOn(ownLeaves, d)
         const fullLeave = mine.some((r) => !r.clock)
         const items = dayItems(events, board.tasks, d).filter(
@@ -191,7 +172,6 @@ export function usePlanData({
               ]
             : []),
           ...mine,
-          // Ekip izinleri ve kutlamalar (Takvim'in kayıtları): günün başında, tüm gün.
           ...peopleDays
             .filter((p) => p.firstKey <= key && p.lastKey >= key)
             .filter((p) => p.kind !== "teamLeave" || !isWeekend(d))
@@ -205,7 +185,6 @@ export function usePlanData({
       }),
     [days, events, board.tasks, suggestions, peopleDays, ownLeaves],
   )
-  // Gün görünümünde yalnız seçili gün; hafta ve ayda seçili günden aralığın sonuna.
   const sections = useMemo(
     () => allSections.filter((s) => (scope === "day" ? s.key === dayKey : s.key >= dayKey)),
     [allSections, dayKey, scope],
@@ -239,9 +218,7 @@ const startOf = (row) =>
       ? row.event.start.getTime()
       : null
 
-/** Tüm gün başta, saatliler (öneri dahil) saat sırasıyla, görevler sonda. */
 function sortRows(rows) {
-  // Tüm gün kayıtları başta; kutlama kalabalık ekip izinlerinin arkasında (+n) kaybolmasın.
   const rank = (r) =>
     r.kind === "allDay"
       ? 0

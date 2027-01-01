@@ -20,7 +20,6 @@ const TIME = { hour: "2-digit", minute: "2-digit" }
 const TEXT_BUTTON =
   "relative inline-flex min-h-6 items-center gap-1 rounded text-[0.8125rem] font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 pointer-coarse:after:absolute pointer-coarse:after:-inset-x-2 pointer-coarse:after:-inset-y-2.5"
 
-/** Zaman çizgisinin adımı: biten adım dolu daire + tik, bekleyen halka + nokta. */
 function Step({ done, children }) {
   return (
     <li className="flex items-center gap-2.5 text-[0.8125rem]">
@@ -42,13 +41,6 @@ function Step({ done, children }) {
   )
 }
 
-/**
- * Formdan giden talebin sohbetteki hâli (düz kullanıcı balonunun yerine): tür, iki satır özet,
- * gerçek olaylardan zaman çizgisi (gönderildi · ERP'ye işlendi — Self Servis'in gözcüsü bulunca)
- * ve gönderilen mesajın kendisi. Asistana giden metin değişmez (`message.content`). ERP'ye
- * işlenmeden "Formda düzenle" gönderilen formu Self Servis'te dolu açar (`card.form`,
- * `lib/requestEdits`); düzeltilen talep yeni bir mesaj olarak gider.
- */
 export function RequestCard({ message }) {
   const { t, locale } = useLocale()
   const navigate = useNavigate()
@@ -131,7 +123,7 @@ export function RequestCard({ message }) {
               className={cn("size-3.5 transition-transform", open && "rotate-180")}
             />
           </button>
-          {/* Talep ERP'ye işlenmeden (TYRO henüz onay beklerken) form düzeltilip yeniden gönderilebilir. */}
+          { }
           {card.form && !found && (
             <button
               type="button"

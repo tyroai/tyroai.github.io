@@ -9,19 +9,6 @@ import { usePromptTemplate } from "@/hooks/usePromptTemplate"
 const ICON_BTN =
   "grid size-7 place-items-center rounded-lg text-muted-foreground/70 transition focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-foreground/40 [@media(pointer:coarse)]:size-9"
 
-/**
- * Sohbet bestecisinde ALANLI hazır soru — yazı alanının YERİNE, Anasayfa'nın
- * soru kutusundaki cümlenin aynısı (`TemplatePrompt`): tarih takvimden, izin
- * türü · para birimi · kategori · şirket listeden (HR MCP'nin değerleri).
- * Durum Anasayfa ile ortak kancada (`usePromptTemplate`).
- *
- * Tembel yüklenir (`ChatComposer`): HR listeleri ve takvim yalnız bir alanlı
- * kart seçilince iner. Gönderim bestecinin düğmesinde; cümleyi `ref.submit()`
- * verir, eksik alan varsa o alanı açıp `null` döner.
- *
- * Önde iki düğme (Anasayfa'daki gibi): kalem cümleyi serbest metne çevirir
- * (boş alanlar `[etiket]`), × şablonu kapatıp boş yazı alanına döner.
- */
 export default function ComposerTemplate({ ref, request, onClose, onSubmit }) {
   const { t } = useLocale()
   const rootRef = useRef(null)
@@ -30,8 +17,6 @@ export default function ComposerTemplate({ ref, request, onClose, onSubmit }) {
 
   useImperativeHandle(ref, () => ({ submit: draft.submit }))
 
-  // Karttan geldiyse odak ilk alana: klavyeyle gezen kişi cümlenin başında
-  // başlasın. Dokunmatikte yok — bir yazı alanına düşen odak klavyeyi açardı.
   useEffect(() => {
     if (window.matchMedia("(pointer: fine)").matches)
       rootRef.current?.querySelector("[data-slot-name]")?.focus({ preventScroll: true })
@@ -51,10 +36,7 @@ export default function ComposerTemplate({ ref, request, onClose, onSubmit }) {
   )
 
   function onKeyDown(e) {
-    // Açık bir seçici Escape'le kapandıysa (Radix `preventDefault` eder) olay
-    // yukarı gitmesin: sohbet rıhtımı Escape'i window'da dinliyor.
     if (e.key === "Escape" && e.nativeEvent.defaultPrevented) e.stopPropagation()
-    // Yazı alanında (tutar · açıklama) Enter gönderir — yazı kutusunun kuralı.
     if (
       e.key === "Enter" &&
       !e.shiftKey &&
@@ -91,7 +73,7 @@ export default function ComposerTemplate({ ref, request, onClose, onSubmit }) {
       </div>
       {request.prefix ? (
         <div className="min-w-0 flex-1">
-          {/* Şablon seçilmeden önce yazılan metin: kaybolmadı, cümlenin önünde gidecek. */}
+          { }
           <p className="mb-1.5 line-clamp-3 whitespace-pre-wrap text-[0.875rem] text-muted-foreground [overflow-wrap:anywhere]">
             {request.prefix}
           </p>

@@ -15,7 +15,6 @@ const DAY_PARTS = [
   ["net", "bg-brand"],
 ]
 
-/** Danışman günü: çalışma saatinin destek, yazılımcıyla çalışma ve proje payları (tek şerit). */
 function ConsultantDay({ S }) {
   const { rt, locale } = useRmText()
   const v = {
@@ -49,7 +48,6 @@ function ConsultantDay({ S }) {
   )
 }
 
-/** Varsayımlar: planın hesap kuralları ve kişiye özel saatler; düzenleyici değiştirir. */
 export function AssumptionsView() {
   const { rt, locale } = useRmText()
   const { data, edit, openEditor, people } = useRm()

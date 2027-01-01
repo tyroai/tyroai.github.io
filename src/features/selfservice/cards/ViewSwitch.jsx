@@ -2,11 +2,6 @@ import { SegmentedControl } from "@/components/common/SegmentedControl"
 import { useLocale } from "@/hooks/useLocale"
 import { number } from "../kinds"
 
-/**
- * Kartlar düzeninin görünüm anahtarı: Ben · Ekibim (sayısıyla, "Ekibim · 12"). Üst çubuğun başında
- * durur; Ekibim'de aynı anahtar ekibin çubuğunun başına geçer (`TeamView` › `lead`).
- * `team`: `{ active, count, onToggle }` (sayfanın ekip geçişi).
- */
 export function ViewSwitch({ team }) {
   const { t, locale } = useLocale()
   const value = team.active ? "team" : "me"

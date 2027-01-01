@@ -6,10 +6,6 @@ const startOfToday = () => {
   return d
 }
 
-/**
- * Bugünün başı; yalnız gün değişince yenilenir (gece yarısı ve sekmeye dönüşte). Sayfa gece açık
- * kalsa da "x gün sonra" gibi değerler eskimez; dakikalık yeniden çizim (`useMinuteNow`) olmaz.
- */
 export function useToday() {
   const [today, setToday] = useState(startOfToday)
   useEffect(() => {

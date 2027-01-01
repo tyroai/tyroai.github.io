@@ -15,9 +15,7 @@ import { MarketGlyph } from "./MarketLabel"
 import { useAwayCity } from "./useAwayCity"
 import "./trayFaces.css"
 
-// Renkli hava simgesi kendi stilleriyle (gök renkleri) yalnız hava header'dayken iner.
 const WeatherSymbol = lazy(() => import("./WeatherSymbol"))
-// Ticket kartlarının renkli yüzleri (halka · deste · pist · tempo) yalnız header'da istenince iner.
 const TibotGlyph = lazy(() =>
   import("@/components/tibot/TibotGlyphs").then((m) => ({ default: m.TibotGlyph })),
 )
@@ -26,24 +24,14 @@ const Icon = ({ id }) => (
   <HugeiconsIcon icon={trayIcon(id)} strokeWidth={1.8} aria-hidden="true" className="size-5" />
 )
 
-/**
- * Tepsideki widget'ın yüzü (macOS menü çubuğunun canlı simgeleri gibi): hava kartın renkli
- * simgesi, Tyrofy kulaklıklı küre (çalarken dinler), dünya saati uzaktaki şehrin kadranı
- * (gece koyu), odak sayacı kalan süre halkası, To-Do bugünün ilerleme halkası, yapışkan notlar
- * renkli kâğıt destesi. Ötekiler widget'ın
- * ikonu. Süs: ad düğmede.
- */
 export function TrayGlyph({ id, live = true, face, badge = false }) {
-  // Yapışkan notlar: ikon yerine renkli kâğıt destesi; sayı rozeti yalnız istenince (header).
   if (id === "sticky") return <StickyDeck badge={badge && live && face?.show !== "icon"} />
-  // Ticket: kartın renkli küçük hâli (halka · deste · pist · tempo); sayılar yanındaki değerde.
   if (TIBOT_FACES.has(id))
     return (
       <Suspense fallback={<Icon id={id} />}>
         <TibotGlyph id={id} />
       </Suspense>
     )
-  // Piyasa: kurlar görünürken grafik ikonu yok, her kurun simgesi değerin yanında (`MarketLabel`).
   if (id === "market" && live) return <MarketGlyph face={face} />
   if (id === "weather") return <WeatherGlyph />
   if (id === "radio") return <RadioGlyph live={live} />
@@ -76,7 +64,6 @@ function ClockGlyph({ city: cityId }) {
   return <ClockDial h={city.h} mi={city.mi} night={city.night} className="tray-dial size-5" />
 }
 
-// Halkanın çevresi (r = 9): kalan süre kadarı dolu.
 const RING = 2 * Math.PI * 9
 
 function TimerGlyph({ live }) {

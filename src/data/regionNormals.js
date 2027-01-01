@@ -1,8 +1,3 @@
-/**
- * Bölge havasının normalleri — NASA POWER iklim ortalamaları (2001–2025, MERRA-2).
- * `rain`: ayın ortalama günlük yağışı (mm/gün, PRECTOTCORR); `soil`: kök bölgesi toprak nemi
- * (0–1, GWETROOT). Üretici: `node scripts/region-normals.mjs` — elle düzenlenmez.
- */
 export const REGION_NORMALS = {
   konya: {
     rain: [1.81, 1.3, 1.12, 1.17, 1.23, 0.89, 0.2, 0.14, 0.64, 1.12, 1.39, 1.96],

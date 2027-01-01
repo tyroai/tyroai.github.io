@@ -4,12 +4,6 @@ import { HugeiconsIcon } from "@hugeicons/react"
 import ArrowLeft01Icon from "@hugeicons/core-free-icons/ArrowLeft01Icon"
 import { useLocale } from "@/hooks/useLocale"
 
-/**
- * Telefon alt sayfası: yapışkan üst çubukta "‹ Profilim" ve bölüm adı (sayfanın h1'i). Açılınca
- * odak başlığa gelir: ekran okuyucu yeni sayfanın adını okur, Tab üst çubuktan başlar. Odak ve
- * giriş hareketi bölüm kimliğine bağlı, başlığa değil: Görünüm'de dil değişince başlık çevrilir
- * ama odak seçilen dilde kalır.
- */
 export function PhoneSubpage({ id, title, onBack, children }) {
   const { t } = useLocale()
   const headingRef = useRef(null)
@@ -21,10 +15,10 @@ export function PhoneSubpage({ id, title, onBack, children }) {
 
   return (
     <div>
-      {/* Üstte 1,25rem boş şerit: telefonda header'dan sarkan çentik tutamacı başlığın üstüne
-          binmesin (yapışınca da tutamaç bu şeridin üstünde kalır). */}
+      {
+}
       <div className="sticky top-0 z-20 -mx-4 -mt-4 border-b border-border/60 bg-background/90 pt-5 backdrop-blur supports-[backdrop-filter]:bg-background/75 sm:-mx-6">
-        {/* Yanlar eşit ve kısalabilir: uzun geri etiketi (RU "Мой профиль") başlığı ortadan kaydırmaz. */}
+        { }
         <div className="grid h-12 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center px-1">
           <button
             type="button"
@@ -49,7 +43,7 @@ export function PhoneSubpage({ id, title, onBack, children }) {
           <span aria-hidden="true" />
         </div>
       </div>
-      {/* iOS'taki gibi içerik hafifçe yandan gelir; üst çubuk yerinde kalır. */}
+      { }
       <motion.div
         key={id}
         initial={reduce ? false : { opacity: 0, x: 14 }}

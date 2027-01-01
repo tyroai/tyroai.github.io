@@ -2,15 +2,6 @@ import { withHalf } from "@/lib/leaveDays"
 import { leaveWorkdays } from "@/lib/requestForm"
 import { expenseCategoryName } from "@/lib/selfServiceNames"
 
-/**
- * ERP'ye az önce yazılan talebin KAYIT biçimi (saf): Self Servis listesindeki kaydın şekli
- * (`selfServiceModel.js`), basılı formun (`recordForms.js`) okuduğu alanlarla — "ERP'ye
- * işlendi" penceresindeki Yazdır ve İmzala & Mail kayıt ayrıntısındaki düğmelerin aynısı olsun
- * diye. Değerler ERP'ye giden kayıttan (`plan`, `erpPayloads.js`) ve yazımın sonucundan
- * (`result.number`); ERP'nin hesapladığı alanlar (raporlama para birimi tutarı, izin saati)
- * henüz bilinmiyor, formda boş kalır. "Kaydı göster"in açtığı ayrıntı da bunu okur: masrafta
- * toplam (para birimine göre), kategoriler ve kalem kimlikleri listedeki kaydın şekliyle.
- */
 
 const dateOf = (iso) => {
   const [y, m, d] = String(iso ?? "")
@@ -42,7 +33,6 @@ function leaveRecord(plan, typeName) {
 function expenseRecord(plan, number) {
   const date = dateOf(plan.header.date)
   const lines = plan.lines.map(({ record: r }, i) => {
-    // Kendi şirketin para birimi TRY: o kalemin şirket para birimi tutarı kendisi.
     const domestic = r.currency === "TRY"
     return {
       id: `${number || "new"}#${i}`,
@@ -77,7 +67,6 @@ function expenseRecord(plan, number) {
   }
 }
 
-/** `kind`: "leave" | "expense"; başka tür (ya da plan yoksa) `null` — formu yok. */
 export function erpRecord(kind, plan, result, { typeName = "" } = {}) {
   if (!plan) return null
   if (kind === "leave") return leaveRecord(plan, typeName)

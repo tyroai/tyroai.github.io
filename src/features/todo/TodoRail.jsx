@@ -16,11 +16,6 @@ import { CountText } from "./CountText"
 import { listIcon } from "./listIcon"
 import { VIEW_META } from "./viewMeta"
 
-/**
- * To-Do'nun RAYI: akıllı görünümler + kişinin listeleri (yeni liste, yeniden adlandır, sil).
- * Geniş panoda listenin solunda; telefonda görünüm seçicinin çekmecesinde (`TodoMobileBar`).
- */
-/* ─── Ray: görünümler + listeler ──────────────────────────────────────── */
 
 function RailButton({ active, icon, label, count, onClick, tone, trailing }) {
   return (

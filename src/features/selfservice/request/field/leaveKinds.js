@@ -7,7 +7,6 @@ import StethoscopeIcon from "@hugeicons/core-free-icons/StethoscopeIcon"
 import UserTime01Icon from "@hugeicons/core-free-icons/UserTime01Icon"
 import WeddingIcon from "@hugeicons/core-free-icons/WeddingIcon"
 
-/** İzin türünün ikonu ve tonu (yalnız formda): türü adını okumadan tanıtır. */
 export const LEAVE_KIND_LOOK = {
   annual: { icon: BeachIcon, tone: "sky" },
   excuse: { icon: UserTime01Icon, tone: "violet" },
@@ -19,5 +18,4 @@ export const LEAVE_KIND_LOOK = {
   unpaid: { icon: MoneyRemove02Icon, tone: "indigo" },
 }
 
-/** Bilinmeyen tür (şablona sonradan eklenen bir değer): markanın tonunda. */
 export const leaveKindLook = (kind) => LEAVE_KIND_LOOK[kind] ?? { icon: BeachIcon, tone: "brand" }

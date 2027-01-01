@@ -1,10 +1,5 @@
 import { listText } from "@/features/selfservice/lib/expenseLine"
 
-/**
- * Kalemin uyarı metinleri, önemine göre: ERP'de eşi olabilir ("Daha önce girilmiş olabilir:
- * EXP-0310"; kalemde kategori yoksa eşin kategorisi de), formda aynısı var ("Kalem 3 ile aynı
- * görünüyor"). Uyarı yoksa boş dizi.
- */
 export function warningTexts(t, locale, warning, values) {
   if (!warning) return []
   const out = []

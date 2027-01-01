@@ -36,11 +36,6 @@ const ZONES = [
   "Africa/Lagos",
 ]
 
-/**
- * Kurulum listesi (şartname "Kurulum tabloları"): taslakta ad değiştir, ekle, sırala, sil; tek
- * kayıtta yazılır. Ad değişikliği kullanıldığı her kayda yansır; kullanılan değer silinirken
- * kayıtlar seçilen değere taşınır. Sistem kayıtları (Yönetici, Müdür, Tamamlandı, TR) kilitli.
- */
 export default function ListDialog({ kind, onClose }) {
   const { rt } = useRmText()
   const { data } = useRm()

@@ -18,13 +18,6 @@ import { IndicatorRailButton } from "./SlotIndicator"
 
 const WeatherDetail = lazy(() => import("../headerWidgets/faces/WeatherDetail"))
 
-/**
- * Çentikteki widget yuvası: ray düğmesinin dilinde (çember + ad), içinde widget'ın tepsideki yüzü
- * (`TrayGlyph`). Basınca widget tepsinin açtığı gibi açılır (`TrayOverlay` + `WidgetPanel`): yan
- * rayda rayın solunda, tablette şeridin altında, telefonda alttan çekmece. Hava header'daki gibi
- * doğrudan ayrıntı penceresini açar. Görünüm ve yüz header'daki seçimden; kişiye kapalı widget
- * çizilmez (kayıtta kalır).
- */
 export default function NotchWidgetSlot({ id, side, mobile, delay }) {
   return (
     <TrayAccess>
@@ -43,17 +36,13 @@ function useSlotButton(id, delay) {
   const { t } = useLocale()
   const { looks, faces } = useHeaderWidgets()
   const title = t(headerTitleKey(id))
-  // Rayda kısa ad ("Hava"); tam adı pencerenin başlığında ve ipucunda.
   const short = t(slotShortKey(id))
   const face = headerFaceOf(faces, id)
-  // Kısa gösterge (derece, saat, "3/7"…) tepsinin yüz seçimini izler (`SlotIndicator`).
   const button = (props) => (
     <IndicatorRailButton
       indicator={id}
       face={face}
       icon={trayIcon(id)}
-      // Yapışkan notlar ve Ticket çentikte ikonuyla (deste ve rozet yalnız header'da; sayı çentiğin
-      // kendi göstergesinde).
       glyph={
         id === "sticky" || id === "tibot-rings" ? undefined : <TrayGlyph id={id} face={face} />
       }
@@ -79,8 +68,6 @@ function WidgetSlot({ id, side, mobile, delay }) {
       title={title}
       side={side}
       sideOffset={side === "left" ? 14 : 8}
-      // Çentikte sıvı açılış yok: ray kendi yığın bağlamında (`isolate`), düğme şeklin üstüne
-      // çıkamaz ve opak kapsül simgeyi örter (Notlar'a basınca simge beyaz yuvarlağın altında kalıyordu).
       goo={false}
       className={panelClass(id)}
       trigger={button()}
@@ -88,7 +75,6 @@ function WidgetSlot({ id, side, mobile, delay }) {
       <WidgetPanel id={id} look={look} />
     </TrayOverlay>
   )
-  // Yapışkan notların destesi ve Ticket'un sayısı canlı: veri okunur (görünür bir şey eklenmez).
   return id === "sticky" || id === "tibot-rings" ? (
     <LiveCapsule id={id} bare>
       {overlay}
@@ -98,7 +84,6 @@ function WidgetSlot({ id, side, mobile, delay }) {
   )
 }
 
-/** Hava okunamadıysa kartın penceresi (yükleniyor · yeniden dene), okunduysa ayrıntı penceresi. */
 function WeatherSlot({ side, mobile, delay }) {
   const w = useWeather()
   const [open, setOpen] = useState(false)

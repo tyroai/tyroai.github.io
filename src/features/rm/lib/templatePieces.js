@@ -1,7 +1,3 @@
-/**
- * Şablonu parçalara böler: düz metin { text } ya da işaretli değer { text, key, ...işaret }.
- * `marks`: işaretlenecek yer tutucular ({ ad: { tone } }) — karşılamada ad palet renginde çizilir.
- */
 export function templatePieces(template, vars = {}, marks = {}) {
   return String(template)
     .split(/(\{\w+\})/g)

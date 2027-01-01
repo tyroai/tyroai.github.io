@@ -1,5 +1,3 @@
-/* Header'a yeni gelen widget (`headerFlash`): ikonun çevresinde bir halka belirip genişleyerek
-   söner — yalnız transform ve opacity, bir kez. Hareketi azalt tercihinde halka yerinde söner. */
 .tray-flash::before {
   content: "";
   position: absolute;
@@ -40,8 +38,6 @@
   }
 }
 
-/* Düzenlerken "−"nin üstüne gelince (ya da klavye odağında) silinecek ikonun çevresinde kırmızı
-   halka: rozet hangi widget'ı kaldıracak, basmadan görünsün. */
 @media (hover: hover) {
   .tray-edit-item:has(> [data-remove]:hover, > [data-remove]:focus-visible) > [data-tray-icon] {
     background-color: color-mix(in oklab, var(--danger) 8%, transparent);

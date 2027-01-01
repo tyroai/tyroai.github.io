@@ -1,15 +1,7 @@
 import { useId } from "react"
 import { cn } from "@/lib/utils"
 
-/**
- * Header çizgisinden sarkan çentiğin kabuğu — yan rayın silüeti (`EdgeNotch` › SILHOUETTE)
- * 90° çevrilmiş hâli: iki yandaki omuzlar çizgiden yatay teğetle çıkıp aynı iki kübikle gövdeye
- * iner, gövdenin altı düz. Kutu gövdedir; omuzlar kutunun iki yanına `shoulder` px taşar.
- * Üç tasarım aynı `--notch-*` tokenlarıyla: palet dolu yol, camlar `backdrop-filter`li katmanın
- * silüete kırpılması (yan raydaki gerekçe).
- */
 
-// Yan rayın omuz eğrisi, omuz genişliği (116) ve gövde derinliği (90) birimine indirgenmiş.
 const CURVE = [
   [0.362, 0],
   [0.422, 0.1],
@@ -43,7 +35,6 @@ export function HangingNotchShell({
   const total = width + shoulder * 2
   const shape = silhouette(total, height, shoulder)
   const outline = silhouette(total, height, shoulder, { close: false })
-  // `objectBoundingBox` birimi (0..1): cam katmanı kutusuyla birlikte gerilen kırpma.
   const unit = silhouette(1, 1, shoulder / total, { digits: 4 })
   const glass = design !== "palette"
   const layer = { left: -shoulder, width: total, top: 0, height }
@@ -64,7 +55,7 @@ export function HangingNotchShell({
               </clipPath>
             </defs>
           </svg>
-          {/* gölge: silüetin bulanık, aşağı kaydırılmış kopyası (kırpılan katman gölge çizemez) */}
+          { }
           <svg
             aria-hidden="true"
             viewBox={view}
@@ -85,7 +76,7 @@ export function HangingNotchShell({
               style={{ ...layer, clipPath: `url(#hang-${uid})` }}
             />
           )}
-          {/* kenar: header çizgisinin devamı — üst kenar çizilmez, çizgi zaten orada */}
+          { }
           <svg
             aria-hidden="true"
             viewBox={view}

@@ -10,7 +10,6 @@ function Line({ onClick, children }) {
   )
 }
 
-/** Paylar: ad, çubuk ve yüzde. `onClick` verilen satıra basınca rapor o dilime iner. */
 export function ShareBars({ items }) {
   const { words } = useReport()
   const top = Math.max(...items.map((i) => i.value), 0) || 1

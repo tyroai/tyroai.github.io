@@ -6,11 +6,6 @@ const DAY = 864e5
 const dayOf = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate())
 const plus = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n)
 
-/**
- * İznin takvimi (saf): başlangıç → bitiş → işe dönüş (bitişten sonraki ilk iş günü, tatil takvimiyle)
- * ve bugünün yeri. Çubuk iznin günleri: geçen günler dolu, bugün çizgili, kalanlar kesikli.
- * `phase`: upcoming · ongoing · past. Tarihsiz kayıtta null.
- */
 export function leaveProgress(record, today = new Date()) {
   if (!(record?.start instanceof Date)) return null
   const now = dayOf(today).getTime()
@@ -35,7 +30,6 @@ export function leaveProgress(record, today = new Date()) {
         : phase === "ongoing"
           ? { done: (day - 1) / total, now: 1 / total }
           : { done: 0, now: 0 },
-    // Tek günlük izinde başlangıç ve bitiş aynı gün: tek satır ("İzin günü").
     steps: [
       ...(total === 1
         ? [
@@ -62,11 +56,6 @@ export function leaveProgress(record, today = new Date()) {
   }
 }
 
-/**
- * Masraf ve avansın onay süreci (saf): Taslak → Onayda → Onaylandı → Tamamlandı/Ödendi
- * (`statusSteps`). İlk adımın tarihi kaydın tarihi (ERP adım saati vermez). Son adıma varmış kayıt
- * tamamen dolu; iade, ret ve iptal durduğu adımda kendi tonunda. Durum bilinmiyorsa null.
- */
 export function processProgress(record, category, date = null) {
   const raw = statusSteps(record.kind, category)
   if (!raw) return null

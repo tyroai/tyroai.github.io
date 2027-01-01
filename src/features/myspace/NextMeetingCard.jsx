@@ -18,44 +18,11 @@ import { MeetingTicket } from "./next-meeting/MeetingTicket"
 import { MeetingCountdown } from "./MeetingCountdown"
 import { CalendarRetry } from "./CalendarRetry"
 
-// Önizleme kartının yaklaşık ölçüsü (px) — yön seçimi için (`lib/placement`).
 const CARD_SIZE = { width: 344, height: 520 }
 const SIDE_PREFER = ["right", "left"]
-// Konu · saat bloğu: biletin önizleme tetiği (aktif slaytta düğme, ötekilerde düz).
 const TRIGGER =
   "-mx-1.5 mt-2 flex min-w-0 flex-col items-start rounded-xl px-1.5 py-0.5 text-left outline-none transition-colors hover:bg-foreground/[0.03] focus-visible:ring-2 focus-visible:ring-brand/30 data-[state=open]:bg-foreground/[0.04]"
 
-/**
- * ⚠️ **"SIRADAKİ" = BİTMEMİŞ İLK TOPLANTI**, bugünle sınırlı değil: akşam
- * açan birine boş bir kart göstermek yerine yarının ilkini gösterir. Tüm gün
- * etkinlikleri ve reddedilenler toplantı değil (bkz. `features/widgets/lib/meetingLoad.js`),
- * başkasının takvimi de değil.
- *
- * ⚠️ **KARUSEL — sonrakiler oklarla.** Pencere bugün + altı gün. Oklar yarı
- * saydam cam, kartın KENARINA oturuyor: içeride dursalar konunun ilk harflerini örterlerdi, kenarda
- * yarısı dolguda yarısı ızgara aralığında. Farede yalnız kartın üstündeyken,
- * dokunmatikte HER ZAMAN görünür (hover yok) ve orada kaydırmak da çalışıyor;
- * klavyede ← →. Uçtaki ok kaybolur ve odağı karşı oka devreder — yoksa odak
- * `body`ye düşerdi.
- *
- * ⚠️ **SLAYTLAR AYNI HÜCREDE ÜST ÜSTE** (`[grid-area:1/1]`), yalnız biri
- * görünür. Hücrenin boyu EN UZUN slaytınki, yani iki satırlık bir konudan tek
- * satırlığa geçince kart — ve onunla bütün ızgara sırası — zıplamıyor.
- * Gizliler `invisible` + `inert`: ne odak alır ne okunur.
- *
- * ⚠️ **ÖNİZLEME ÇENTİĞİN KARTI** (`EventDetailCard`): takvim satırının açtığı
- * kartın AYNISI; ikinci bir detay görünümü zamanla ondan ayrışırdı. Açılış
- * `useHoverPopover` ile — HoverCard telefonda açılmıyor.
- *
- * ⚠️ **İKİ DÜĞME: Hazırlan · Katıl.** Bağlantı varsa Katıl HER ZAMAN görünür:
- * Teams erken gelene lobi açıyor. Canlıyken Katıl dolu (birincil), öncesinde
- * Hazırlan — kartın tek birincil eylemi saate göre el değiştiriyor. "Hazırlan"
- * kısa; tam anlamı düğmenin adında ve `title`ında.
- *
- * ⚠️ **BAŞLIK SATIRINDA GERİ SAYIM** (`MeetingCountdown`): görünen slaydın
- * başlamasına kalan süre. Outlook'ta açmak önizleme kartının
- * (`EventDetailCard`) içinde.
- */
 export function NextMeetingCard({ cal, now, className }) {
   const { t } = useLocale()
   const { instance, accounts } = useMsal()
@@ -86,9 +53,6 @@ export function NextMeetingCard({ cal, now, className }) {
       .sort((a, b) => a.start - b.start)
   }, [cal.events, now])
 
-  // Seçim KİMLİKLE tutulur, sırayla değil: ilk toplantı bitip listeden
-  // düşünce kullanıcının baktığı slayt yerinde kalsın. Kimlik artık yoksa
-  // (bitti, iptal) ilk slayda dönülür.
   const [pickedId, setPickedId] = useState(null)
   const index = Math.max(
     0,
@@ -103,11 +67,6 @@ export function NextMeetingCard({ cal, now, className }) {
     const from = document.activeElement
     preview.close()
     setPickedId(upcoming[target].id)
-    // Uçta, odaktaki ok bu slaytta kaybolacak: odağı karşı oka devret, yoksa
-    // `body`ye düşer. ⚠️ Karar ŞİMDİ verilir, rAF'ta "odak düştü mü" diye
-    // bakılmaz: tarayıcı görünmez olan elemandan odağı rAF'TAN SONRA alıyor
-    // (ölçüldü). rAF ise karşı okun
-    // görünür olduğu işlemeden sonra koşuyor.
     const vanishing =
       (target === count - 1 && from === nextRef.current) ||
       (target === 0 && from === prevRef.current)
@@ -124,9 +83,6 @@ export function NextMeetingCard({ cal, now, className }) {
 
   let body
   if (cal.status === "loading") {
-    // ⚠️ İSKELET KARTIN KENDİ ŞEKLİNDE: dört yüz, iki satırlık konu, saat
-    // satırı ve dipte iki düğme hapı — yüklü kartla aynı boy, yani veri gelince
-    // kart ve ızgara sırası zıplamıyor.
     body = (
       <>
         <span className="sr-only">{t("myspace.loading")}</span>
@@ -147,10 +103,6 @@ export function NextMeetingCard({ cal, now, className }) {
       </>
     )
   } else if (cal.status !== STATUS.ready) {
-    // ⚠️ Arıza "toplantın yok" diye ÇİZİLMEZ — boş bir gün ile okunamayan bir
-    // takvim aynı şey değil; `ready` DIŞINDAKİ her hâl (oturumsuz da) burada.
-    // Bağlan düğmesi yalnız `denied`da: oturum yokken ya da ağ düşmüşken
-    // basılacak bir izin yok.
     body = (
       <div className="mt-3 space-y-3">
         <p className="text-[0.8125rem] leading-snug text-muted-foreground">
@@ -247,7 +199,6 @@ export function NextMeetingCard({ cal, now, className }) {
   const arrow = (dir) => {
     const hidden = dir < 0 ? index === 0 : index === count - 1
     return (
-      // Kartın içinde, kenarda (`common/EdgeArrow`): yan kartın okuyla boşlukta çarpışmaz.
       <EdgeArrow
         dir={dir}
         buttonRef={dir < 0 ? prevRef : nextRef}
@@ -266,9 +217,6 @@ export function NextMeetingCard({ cal, now, className }) {
     <Card
       data-tour="meeting"
       className={cn("group/meet @container/meet", className)}
-      // ← → kartın İÇİNDEYKEN. `contains` şart: önizleme bir portal ama
-      // React olayları portaldan da kabarcıklanıyor — içindeki bir düğmede
-      // ok tuşu slaytı değiştirmesin.
       onKeyDown={(e) => {
         if (!nav || !e.currentTarget.contains(e.target)) return
         if (e.key === "ArrowRight") go(1)

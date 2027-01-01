@@ -1,10 +1,4 @@
-/**
- * ERP'nin `TRYAIWorkflow*` entity'lerinin OData satırları — alan adları entity ile birebir
- * (yarın görevli bu şekli döndürür, ekran değişmez). Ekranın kullandığı şekil `Approval`;
- * çeviri `approvalsModel.ts › toApproval`.
- */
 
-/** `TRYAIWorkflowWorkItemEntity` — kişiye düşen açık görev. */
 export type WorkItemRow = {
   WorkItemId: string
   WorkItemRecId: number
@@ -12,7 +6,6 @@ export type WorkItemRow = {
   Email: string
   UserName: string
   Status: string
-  /** WorkflowWorkItemType: WorkItem · Return · RequestChange … */
   WorkItemType: string
   Subject: string
   Instruction: string
@@ -25,7 +18,6 @@ export type WorkItemRow = {
   DocumentTableId: number
   DocumentRecId: number
   DocumentCompanyId: string
-  /** Gönderenin dilinde kaydedilir ("İzin talep formu" / "Leave request form"): gruplamada kullanılmaz. */
   DocumentType: string
   Document: string
   WorkflowName: string
@@ -35,13 +27,10 @@ export type WorkItemRow = {
   OriginatorEmail: string
   OriginatorName: string
   WorkflowTypeName: string
-  /** Masrafta ExpNumber, avansta CashAdvanceNumber, rol talebinde RequestId, izinde RecId. */
   DocumentId: string
-  /** "Approve;Reject;RequestChange;Delegate;" ya da dönen görevde "Resubmit". */
   AvailableActions: string
 }
 
-/** `TRYAIWorkflowHistoryEntity` — belgenin iş akışı geçmişi. */
 export type HistoryRow = {
   TrackingRecId: number
   CorrelationId: string
@@ -56,10 +45,6 @@ export type HistoryRow = {
   TrackingMessage: string
 }
 
-/**
- * Görevlinin cevabındaki iş (`api/lib/selfServiceApprovals.js` › `toItem`): ERP alan adları
- * tarayıcıya inmez, değerler olduğu gibi gelir (tarih metni, işlem listesi `;` ile).
- */
 export type WireItem = {
   id: string
   recId: number | null
@@ -81,7 +66,6 @@ export type WireItem = {
   actions: string
 }
 
-/** Görevlinin cevabındaki geçmiş satırı (`toHistory`). */
 export type WireHistory = {
   id: number | null
   type: string
@@ -94,7 +78,6 @@ export type WireHistory = {
   message: string
 }
 
-/** `TRYAIWorkflowActionEntity` girdisi (POST). Delegate'te `TargetEmail` zorunlu. */
 export type ActionInput = {
   Action: ApprovalAction
   WorkItemId: string
@@ -108,12 +91,7 @@ export type ApprovalAction =
 
 export type ApprovalKind = "leave" | "expense" | "advance" | "role" | "other"
 
-/**
- * Belgenin özeti (tutar, gün, kalemler) — work item entity'sinde yok. Bugün örnek veride satırla
- * gelir; canlıda görevli belge türünün entity'sinden `DocumentId` ile okuyup ekler.
- */
 export type DocumentSummary = {
-  /** Satırın sağındaki öne çıkan değer: tutar ya da gün. */
   amount?: number | null
   currency?: string
   days?: number | null
@@ -125,13 +103,11 @@ export type DocumentSummary = {
   lines?: { category: string; date: string | null; amount: number; currency: string }[]
 }
 
-/** Ekranın kullandığı görev. */
 export type Approval = {
   id: string
   recId: number
   correlationId: string
   kind: ApprovalKind
-  /** Dönen görev (geri gönderildi / değişiklik istendi): kişi yeniden gönderir. */
   returned: boolean
   subject: string
   instruction: string
@@ -147,7 +123,6 @@ export type Approval = {
   summary: DocumentSummary | null
 }
 
-/** Geçmiş; `closed`: iş artık kişide açık değil (başkası işlemiş ya da akış bitmiş). */
 export type History = { rows: HistoryEntry[]; closed: boolean }
 
 export type HistoryEntry = {

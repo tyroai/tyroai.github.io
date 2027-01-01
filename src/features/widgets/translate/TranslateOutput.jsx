@@ -10,12 +10,6 @@ import { languageName } from "@/lib/onDeviceTranslate"
 
 const PCT = { style: "percent", maximumFractionDigits: 0 }
 
-/**
- * Çevir kartının sonucu: çalışırken durum (dil paketi iniyorsa yüzde), bitince "Rusça → Türkçe",
- * çeviri ve kopyala (`onCopy`, kartla ortak); anlaşılamadı, çift yok ya da hata olursa TYRO'ya sorma
- * düğmesi. Boştayken yalnız gizlilik notu (cihazda çevrilir) ya da tarayıcı çeviremiyorsa bunu
- * söyleyen satır. Dar kartın sonuç kipinde baş satır gizli: dil özette ve haplarda, Kopyala çubukta.
- */
 export function TranslateOutput({ state, device, copied, onCopy, onChat }) {
   const { t, locale } = useLocale()
   const name = (code) => languageName(code, locale)

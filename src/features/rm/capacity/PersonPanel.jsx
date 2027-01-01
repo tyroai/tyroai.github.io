@@ -20,7 +20,6 @@ import { DetailSection, PanelStats, RmDetailFrame } from "../common/RmDetailFram
 import { BTN } from "../edit/ui"
 import { useRm } from "../shell/RmContext"
 
-/** Kişi ayrıntısı: kapasite kuralı, ay ay doluluk ve kapasiteyi dolduran projeler. */
 export function PersonPanel({ person, period, measure, onClose, onProject }) {
   const { rt, locale } = useRmText()
   const { data, today, derived, params, people, edit, openEditor } = useRm()

@@ -1,11 +1,4 @@
-/*
- * Ticket · Sıra sende (`TibotNextWidget`). Renkler yalnız token'lardan (ön plan, marka mürekkebi, durum tonları): dört görünümde
- * (Standart · Renkli · Cam · Açık) ve koyu temada doğru ada token'larıyla çizilir. Kart hücresi
- * sabit boyda: her bölümün yüksekliği bütçeli, kırpılan satır yok. Geniş düzen kap sorgusuyla
- * (≥ 22rem).
- */
 
-/* ── Sıra sende ───────────────────────────────────────────────────────────────── */
 .tbn {
   display: flex;
   min-height: 0;
@@ -21,7 +14,6 @@
   grid-template-columns: minmax(0, 1fr);
   gap: 0.625rem;
 }
-/* Yan kartlar ve "+n" yalnız genişte: dar kartta sayı konumu (1/4) ve noktalar yeter. */
 .tbn-side,
 .tbn-rest {
   display: none !important;
@@ -41,7 +33,6 @@
     padding-bottom: 6px;
   }
 }
-/* Deste: başrolün altında iki kâğıdın kenarı görünür (kaç kart kaldığının sessiz işareti). */
 .tbn-stack {
   position: relative;
   min-height: 0;
@@ -232,7 +223,6 @@
 .tbn-rest:focus-visible {
   box-shadow: 0 0 0 2px var(--ring);
 }
-/* Dokunmatikte görünmez pay: şerit sabit boyda kalır, hedef 44 px'e yaklaşır. */
 @media (pointer: coarse) {
   .tbn-nav::after,
   .tbn-rest::after {

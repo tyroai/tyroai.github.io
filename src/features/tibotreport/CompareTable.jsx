@@ -13,11 +13,6 @@ const KEYS = ["count", "hours", "slow", "handed", "happy"]
 const FEW = 9
 const MANY = 30
 
-/**
- * Yan yana karşılaştırma: her satır bir konu, departman ya da ekip; sütunlar aynı beş soru. Sütun
- * başlığı sıralar (yeniden basınca ters), satır ayrıntıyı açar. Dar kapta tek ölçü sütunu görünür,
- * hangisi olduğu üstteki seçimden. Az talepli kalemde oran yerine çizgi.
- */
 export function CompareTable({ kind, model, skip, title }) {
   const { t, doc, words, open } = useReport()
   const [key, setKey] = useState("count")
@@ -29,7 +24,6 @@ export function CompareTable({ kind, model, skip, title }) {
   )
   const sorted = useMemo(() => sortCompare(rows, key, flip), [rows, key, flip])
   const topic = kind === "topic"
-  // Departman ve ekipte çubuğun turuncu ucu: üç günü aşan pay.
   const late = (r) => (topic ? 0 : (r.slow ?? 0))
   const top = Math.max(...rows.map((r) => r.count), 1)
   const sortBy = (next) => {

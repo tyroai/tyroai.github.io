@@ -1,5 +1,3 @@
-/* Ticket Talepler — talep penceresinin Self Servis kalıbına eklenenler (numara, notlar). Kalıbın
-   kendisi `components/record-window`. Düz CSS, tembel parçada. */
 
 @media (min-width: 40rem) {
   .tb-window {
@@ -7,7 +5,6 @@
   }
 }
 
-/* Talep numarası: basınca kopyalanır (`TicketCode`); simge farede belirir, kopyalanınca yeşil tik. */
 .tb-code {
   display: inline-flex;
   align-items: center;
@@ -123,8 +120,6 @@
   color: var(--muted-foreground);
   font-size: 0.6875rem;
 }
-/* Notun görselleri: notun sütununa sığar, uzun ekran görüntüsü 20rem'de durur (oran korunur);
-   basınca görüntüleyici (`ImageLightbox`). */
 .tb-note-shots {
   display: flex;
   flex-direction: column;
@@ -160,7 +155,6 @@
     0 0 0 2px var(--background),
     0 0 0 4px var(--ring);
 }
-/* Satır içi olmayan dosya ekleri: gri kapsül, ad · boyut. */
 .tb-note-files {
   display: flex;
   flex-wrap: wrap;
@@ -212,7 +206,6 @@
   overflow-wrap: anywhere;
 }
 
-/* ── Üzerine gelince açılan kart (`TicketPeek`) ───────────────────────────── */
 .tb-peek {
   display: flex;
   flex-direction: column;
@@ -264,8 +257,6 @@
   font-size: 0.5625rem;
   align-self: center;
 }
-/* Son not tam okunur: uzunsa kart içinde kayar (fare karta geçince kart açık kalır), altta
-   kaydırılacak yer varken soluklaşır (sona gelince keskin). */
 @property --tb-fade {
   syntax: "<length>";
   inherits: false;
@@ -300,9 +291,6 @@
   }
 }
 
-/* Basılabilir kişi (`TicketPerson`: kişi kartını açar). Satır ya da yazı gibi durur, üstüne gelince
-   ve kart açıkken hafif zemin; zemin için iki yana taşar, payı içeriden geri alır (yazı ve
-   fotoğraf yerinde kalır). */
 .tb-owner {
   max-width: calc(100% + 0.75rem);
   margin: 0.75rem -0.375rem -0.25rem;
@@ -339,7 +327,6 @@
   outline: 2px solid color-mix(in oklab, var(--brand-text) 45%, transparent);
   outline-offset: 0;
 }
-/* Dokunmatikte 44 px: sahip satırı boyca, satır içi ad görünmez payla (satır sabit kalır). */
 @media (pointer: coarse) {
   .tb-owner {
     min-height: 2.75rem;

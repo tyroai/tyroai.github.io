@@ -14,7 +14,6 @@ const LABEL = {
   decline: "myspace.invite.decline",
 }
 
-// Özetin koyu ipucundaki yuvarlak simgeler: kabul yeşil, belki gri, ret kırmızı.
 const TONE = {
   dark: {
     accept:
@@ -24,26 +23,18 @@ const TONE = {
   },
 }
 
-// Kartın parçalı seçicisi: simge durum renginde (başarı · uyarı · tehlike belirteçleri), yazı
-// nötr; üstüne gelince bölme kart gibi kalkar ve yazı da durum rengine döner.
 const SEGMENT = {
   accept: { icon: "text-success-ink", hover: "hover:text-success-ink" },
   tentativelyAccept: { icon: "text-warning-ink", hover: "hover:text-warning-ink" },
   decline: { icon: "text-danger-ink", hover: "hover:text-danger-ink" },
 }
 
-/**
- * Davet yanıtı: Kabul et · Belki · Reddet — simgeli, renkli. `pending` o an
- * gönderilen yanıt (dönen simge; diğer düğmeler bekler). `iconOnly`: listede
- * yalnız yuvarlak simgeler (ad `aria-label` ve `title`'da).
- */
 export function RsvpButtons({ pending, onAnswer, tone = "light", iconOnly = false, className }) {
   const { t } = useLocale()
   if (tone === "light" && !iconOnly) {
     return <RsvpSegments pending={pending} onAnswer={onAnswer} className={className} />
   }
   return (
-    // Sığmazsa alt satıra iner (RU "Под вопросом" kırpılmasın).
     <div className={cn("flex", iconOnly ? "shrink-0 gap-1.5" : "flex-wrap gap-1", className)}>
       {RSVP_ACTIONS.map((action) => (
         <button
@@ -82,7 +73,6 @@ export function RsvpButtons({ pending, onAnswer, tone = "light", iconOnly = fals
   )
 }
 
-/** Toplantı kartındaki yanıt: tek kapta üç eşit bölme (Kabul et · Belki · Reddet). */
 function RsvpSegments({ pending, onAnswer, className }) {
   const { t } = useLocale()
   return (

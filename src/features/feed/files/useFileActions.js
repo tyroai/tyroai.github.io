@@ -11,10 +11,6 @@ import { showResultToast } from "@/lib/refreshToast"
 import { FILES } from "./filesShared"
 import { setOneNoteFocus } from "./onenote/oneNoteFocus"
 
-/**
- * Satırların eylemleri: önizleme (OneNote öğesi OneNote kapsamında) · posta · ışık kutusu, TYRO'ya
- * sor, bağlantı kopyala, klasörüne git, burada ara, ekibi aç; izin iste ve tekrar dene.
- */
 export function useFileActions({
   t,
   instance,
@@ -35,8 +31,6 @@ export function useFileActions({
 
   const openItem = useCallback(
     (item, visible = []) => {
-      // OneNote'un Office önizlemesi yok: defter/bölüm OneNote kapsamında, süzülü açılır (yer açmak:
-      // push). Bölümde en yeni sayfası hemen okuyucuda.
       const target = oneNoteTarget(item)
       if (target) {
         setOneNoteFocus({
@@ -81,7 +75,6 @@ export function useFileActions({
     },
     [t],
   )
-  /** Dosyanın klasörüne git — üst kimlik yoksa tek GET ile çözülür. */
   const goToFolderOf = useCallback(
     async (item, { keepText = false, key } = {}) => {
       if (!item?.driveId) return
@@ -128,7 +121,6 @@ export function useFileActions({
     [hrefFor, onNavigate, navigate, inputRef],
   )
 
-  /** Ekip satırı: kitaplığı tek GET ile çöz, sonra oraya git (iz ekibin adıyla). */
   const openGroup = useCallback(
     async (item) => {
       if (!account) return
@@ -159,7 +151,6 @@ export function useFileActions({
     [account, instance, navigate, hrefWith, t, setPendingFolder, setText, setQ],
   )
 
-  /** İzin iste (yalnız `denied` hâlinin "Bağlan"ı) — sonra yeniden sor. */
   const connect = useCallback(
     async (scopes) => {
       if (!account) return
@@ -168,7 +159,6 @@ export function useFileActions({
     },
     [instance, account, setNonce],
   )
-  /** Tekrar dene (D-1): izin penceresi AÇMAZ, yalnız yeniden sorar. */
   const retry = useCallback(() => setNonce((n) => n + 1), [setNonce])
 
   return {

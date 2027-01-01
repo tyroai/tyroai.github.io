@@ -3,7 +3,6 @@ import Tick02Icon from "@hugeicons/core-free-icons/Tick02Icon"
 import { Under } from "../PickName"
 import { useReport } from "../ReportContext"
 
-/** Seçilebilir satır: kutu, ad (yanında yeri ya da türü) ve kaç talep olduğu. */
 export function Option({ name, under, count, picked, onPick, person }) {
   const { words } = useReport()
   return (

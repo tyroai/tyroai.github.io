@@ -19,7 +19,6 @@ import { ALL } from "./table"
 
 const SELECT = "w-auto rounded-full data-[size=default]:h-9 pointer-coarse:data-[size=default]:h-11"
 
-/** Tür rozeti: tatil tam gün, arife yarım gün. */
 function TypeBadge({ eve }) {
   const { rt } = useRmText()
   return (
@@ -36,10 +35,6 @@ function TypeBadge({ eve }) {
   )
 }
 
-/**
- * Tatiller: TR tatili herkese, ülke tatili yalnız o ülkedeki projeye; arife yarım gün. Üstte
- * sıradaki tatil; geçmiş günler soluk.
- */
 export function HolidaysView() {
   const { rt, locale } = useRmText()
   const { data, edit, openEditor, today } = useRm()

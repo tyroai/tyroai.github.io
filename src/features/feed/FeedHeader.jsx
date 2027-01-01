@@ -14,16 +14,6 @@ import { PhoneSearchBar, PhoneSearchButton } from "./mobile/PhoneSearch"
 import { useStickyHeader } from "./timeline/useStickyHeader"
 import "./mobile/feedMobile.css"
 
-/**
- * Keşfet başlığı: bölüm sekmeleri ve araçlar. Genişte (sağ ray varken) arama, Özelleştir ve
- * Yenile sekmelerin sağında; darda sekmeler eşit üç sütun, araçlar altta tek satır
- * (`mobile/NarrowTools`: kanal çipleri, arama, "⋯"). Popüler'de yapışkan; telefonda aşağı
- * kaydırınca gizlenir, yukarıda geri gelir; çentiğin altında başlar (`feed-head`). Öteki
- * bölümlerde sabit: Dosyalarım'ın kendi yapışkan arama çubuğu var.
- * Telefonda (yatay da, `useIsMobile`) araç satırı yok: hikâyeler ve gönderiler doğrudan sekmelerin
- * altında; arama sekme satırının sonundaki büyüteçte (`mobile/PhoneSearch`), kanal çipleri onun içinde.
- * Ayrıntı ve kararların geçmişi: `docs/features/kesfet-bolumler.md`, `kesfet-mobil.md`.
- */
 export function FeedHeader({
   scrollerRef,
   section,
@@ -51,7 +41,6 @@ export function FeedHeader({
   const phone = useIsMobile()
   const [searching, setSearching] = useState(false)
   const phoneSearch = phone
-  // Adresle gelen kanal/gönderen süzgeci de açık aramada görünür: kaldırmanın yolu Vazgeç.
   const filtered = section === "agenda" && Boolean(tag || from)
   const searchOpen = phoneSearch && (searching || query !== "" || filtered)
   const closeSearch = () => {
@@ -64,20 +53,17 @@ export function FeedHeader({
       ref={ref}
       data-phone={phone || undefined}
       className={cn(
-        // Alt pay her bölümde aynı: sekmeden içeriğe boşluk bölüm değişince kaymasın (ürün sahibi).
         "feed-head notch-gutter shrink-0 pb-2",
-        // Kaydırıcının üst payı yok (başlıkta): yapışan sekmeler en üste oturur.
         sticky &&
           "sticky top-0 z-20 transition-transform duration-300 ease-out focus-within:translate-y-0 motion-reduce:transition-none",
-        // Tam genişlikte buzlu zemin: içerik hizası (ve çentik oluğu) bozulmasın diye kutu değil, katman genişler.
         sticky &&
           "before:absolute before:inset-y-0 before:-inset-x-4 before:-z-10 before:bg-background/95 before:backdrop-blur sm:before:-inset-x-6 lg:before:-inset-x-8",
         hidden && "-translate-y-full @[64rem]/feed:translate-y-0",
       )}
     >
       <h1 className="sr-only">{t("feed.title")}</h1>
-      {/* Çizgi satırın kendisinde; sekmeler `-mb-px` ile üstüne oturur. `items-end`: arama
-          hapı sekmelerden yüksek, ikisi tabandan hizalanır. */}
+      {
+}
       <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2 border-b border-border">
         <div
           role="tablist"
@@ -112,7 +98,7 @@ export function FeedHeader({
                   strokeWidth={1.9}
                 />
                 <span className="truncate">{t(sec.labelKey)}</span>
-                {/* Telefonda sekmede sayı yok (ürün sahibi): üç sekme dar satıra sade sığsın. */}
+                { }
                 {sec.id === "important" &&
                   !phone &&
                   important.status === STATUS.ready &&
@@ -134,14 +120,13 @@ export function FeedHeader({
           })}
         </div>
         {phone && !searchOpen && <PhoneSearchButton onOpen={() => setSearching(true)} />}
-        {/* Geniş ekranın araçları: arama ve yenile yalnız akışı süzer/tazeler, Dosyalarım'da
-            yok. Blok rayın genişliğinde. Darda aynı işler `NarrowTools`ta. */}
+        {
+}
         <div
           data-tour="feed-tools"
           className={cn(
             "mb-2 hidden items-center gap-2 @[64rem]/feed:flex @[64rem]/feed:w-[20rem]",
             showRail && "@[64rem]/feed:w-[17rem]",
-            // "Özelleştir" yazılı düğme sabit genişliğe sığmıyor: blok içeriği kadar, arama en az 11rem.
             customize && "@[64rem]/feed:w-auto",
           )}
         >

@@ -7,10 +7,6 @@ import { ViewsMenu } from "./ViewsMenu"
 
 const OTHER = { year: "previous", previous: "year", custom: "year" }
 
-/**
- * Her sekmede aynı satır: hangi dönem, kaç talep, neye göre (basınca öteki karşılaştırmaya geçer) ve açık
- * filtreler. Karşılaştırma sekmesinin kendi seçicisi var (`chosen`), orada yalnız yazı. Bekleyen iş dönemden bağımsızdır, satır bunu söyler.
- */
 export function ContextBar({ model, period, waiting, chosen, filters, onFilters, query, phone }) {
   const { t, doc, words, setPrefer } = useReport()
   const { base, today } = doc

@@ -8,18 +8,12 @@ import { cn } from "@/lib/utils"
 import { kindText } from "./entryText"
 
 const KINDS = ["all", "feature", "improvement", "fix"]
-// "Düzeltme" yalnız yöneticide: yönetici olmayanda o sekme hep "kayıt yok" diyen bozuk bir düğme olurdu.
 const KINDS_PUBLIC = KINDS.filter((k) => k !== "fix")
 
-/** Dokunmatikte "Ara" tuşu klavyeyi kapatır: sonuçlar görünsün. */
 const blurOnTouch = (ref) => () => {
   if (window.matchMedia?.("(pointer: coarse)").matches) ref.current?.blur()
 }
 
-/**
- * Yeniliklerin arama kutusu = ortak `SearchField` (araç çubuğu boyu, "/" kısayolu, Esc temizler).
- * Ad burada kalır: geniş düzenin yan paneli de aynısını kullanır.
- */
 export function SearchField({ query, onQuery, inputRef, className, autoFocus }) {
   const { t } = useLocale()
   return (
@@ -36,12 +30,6 @@ export function SearchField({ query, onQuery, inputRef, className, autoFocus }) 
   )
 }
 
-/**
- * Yapışkan araç çubuğu: tür sekmeleri (sayılı) + arama. Geniş kapta tek satır; telefonda tek satır
- * eşit enli sekmeler + arama simgesi, arama açılınca kutu sekmelerin ÜSTÜNE biner (en az ile en
- * çok: gövde değerli). Takılınca ince alt çizgi; yatay telefonda yapışmaz (kısa ekranın yarısını
- * yemesin). Üst pay < lg'de üstteki çentik tutamağının altında kalsın diye (Yardım ile aynı).
- */
 export function WhatsNewToolbar({ kind, onKind, counts, isAdmin, phone, query, onQuery }) {
   const { t } = useLocale()
   const inputRef = useRef(null)
@@ -58,8 +46,6 @@ export function WhatsNewToolbar({ kind, onKind, counts, isAdmin, phone, query, o
     return () => io.disconnect()
   }, [])
 
-  // Telefonda sayı yok: dört sekme + sayı 360 px'e sığmıyor; sonuç sayısı altta canlı bölgede.
-  // Sayı sekmenin içinde düz yazı (ortak hap rozeti AA vermiyordu: 10 px soluk gri, açık gri zeminde).
   const options = (isAdmin ? KINDS : KINDS_PUBLIC).map((k) => {
     const name = k === "all" ? t("whatsNew.kind.all") : kindText(t, k, !phone)
     return {
@@ -68,7 +54,7 @@ export function WhatsNewToolbar({ kind, onKind, counts, isAdmin, phone, query, o
         name
       ) : (
         <>
-          {/* Düz boşluk, `ms-*` değil: Arapçada yerleşim LTR kalıp metin çift yönlü akıyor, kenar boşluğu yanlış tarafa düşerdi. */}
+          { }
           {name} <span className="text-[0.8125rem] font-normal tabular-nums">{counts[k]}</span>
         </>
       ),
@@ -106,7 +92,6 @@ export function WhatsNewToolbar({ kind, onKind, counts, isAdmin, phone, query, o
             label={t("whatsNew.kindAria")}
             fill={phone && options.length <= 3}
             size={phone && options.length > 3 ? "sm" : "md"}
-            // Dört sekme (yönetici) telefona dolgusuz sığmıyor: sıkı aralık + en az 44 px genişlik (dokunma hedefi).
             className={cn(
               "min-w-0 flex-1",
               phone && options.length > 3 && "gap-1 [&>button]:min-w-11 [&>button]:px-1",

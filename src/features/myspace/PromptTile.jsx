@@ -1,39 +1,6 @@
 import { HugeiconsIcon } from "@hugeicons/react"
 import { cn } from "@/lib/utils"
 
-/**
- * HAZIR İSTEM KUTUCUĞU — ikon + etiket, motion.dev'in "Motion+" düğmesinin
- * eğik silmesiyle (istek, 2026-10-01: *"motion.dev/examples'taki Motion+
- * butonunun animasyonunu istemiştim, hazır sorularda böyle olsun"*).
- *
- * ⚠️ İLK TUR YANLIŞ ÖRNEĞİ KOPYALADI: motion.dev'in "Rolling text button"ı
- * (etiket aşağı kayıp yukarıdan iniyordu). İstenen, examples sayfasının sağ
- * üstündeki MOTION+ düğmesiydi ve o başka bir efekt; kuralları gerçek
- * sayfanın CSS'inden okundu (`.fresh-primary-action`, index.css'teki
- * `.prompt-tile` notu).
- *
- * İKİ YÜZ, AYNI YERDE: alttaki yüz dinlenme hâli, üstteki (`prompt-tile-wipe`)
- * paletin gradyanında, beyaz yazılı kopya (`--tile-wipe-fill`, index.css) ve
- * `clip-path` ile gizli. Üstüne gelince kopya eğik bir
- * kenarla soldan sağa açılır; yazı yerinden OYNAMAZ, değişen yalnız renk.
- * ⚠️ İki yüzün dolgusu, yazı boyu ve ağırlığı AYNI olmak ZORUNDA (`font-medium`
- * köke yazılı, iki yüz de miras alıyor): satır başka yerden kırılırsa silme
- * geçerken yazı iki yerde görünür.
- * ⚠️ KOPYA KENARLIĞI DA ÖRTER (`-inset-px` + `rounded-[inherit]`, dolgu +1px).
- * İlk sürümde kopya kenarlığın İÇİNDE duruyordu ve kutucuk yarım piksele düşünce
- * köşe yumuşatması kenarlıkla dolgu arasında açık bir kıl çizgisi bırakıyordu
- * (ölçüldü: 1×–2× yoğunlukta 5 kutucuğun 4-5'i). Bu yüzden kökte `overflow`
- * gizli DEĞİL — kırpma kopyanın kendi yarıçapında.
- * ⚠️ KOPYANIN ETİKETİ GERÇEK METİN DEĞİL, `::before`: gerçek metin olsaydı
- * sayfada bul (Ctrl+F) görünmez kopyayı da bulur, seçip kopyalamak etiketi iki
- * kez verirdi. Kopya ayrıca `aria-hidden`.
- * ⚠️ DOKUNMATİKTE basınca küçülür (`data-pressed`): `:active` dokunuşta güvenilir
- * değil ve ilk turun `whileTap` geri bildirimi kaybolmasın. Farede referansın
- * 1px inişi (`:active`).
- *
- * Saf CSS — `motion` YOK: `clip-path` geçişi yarıda tersine dönünce kaldığı
- * yerden geri gider, ilk turun biriktirme durum makinesine gerek kalmadı.
- */
 function release(e) {
   delete e.currentTarget.dataset.pressed
 }

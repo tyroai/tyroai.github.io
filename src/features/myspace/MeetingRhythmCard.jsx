@@ -22,44 +22,14 @@ import { useRhythmTips } from "./hooks/useRhythmTips"
 import { useFitLevel } from "./hooks/useFitLevel"
 import "./rhythm.css"
 
-/* ─── Toplantı ritmin ───────────────────────────────────────────────── */
 
 function splitMinutes(total) {
   return { h: Math.floor(total / 60), m: total % 60 }
 }
 
-/** Yüklenirken çizilen hayalet çubukların boyu (%): hafta içi dolu, hafta
- *  sonu alçak — boş bir grafik değil, "bir hafta" gibi okunsun. */
 const GHOST_BARS = [46, 72, 38, 88, 58, 22, 14]
 
-/**
- * Referansın "Today activity" kartı: iki sütun genişliğinde, solda büyük
- * sayı + en yoğun an, sağda çubuklar.
- *
- * ⚠️ **İKİ SÜTUNLU İÇ DÜZEN KARTIN KENDİ GENİŞLİĞİNE BAĞLI** (`@container/rhythm`),
- * sayfanınkine değil: ızgara iki ya da üç sütuna düştüğünde kart dar kalıyor
- * ve orada sayı ile çubuklar ALT ALTA daha iyi okunuyor.
- *
- * ⚠️ **"EN YOĞUN GÜN" ARİTMETİK, YORUM DEĞİL** — referanstaki "Most active"in
- * karşılığı, çubukların en yükseğinin adı ve süresi. Hiç toplantı yoksa hiç
- * çizilmez: sıfır dakikalık bir "en yoğun gün" anlamsız bir iddia olurdu.
- *
- * ⚠️ **ÇUBUK BİR DÜĞME, ÜSTÜNE GELİNCE O GÜNÜN İPUCU.** Özetin koyu kartının
- * AYNISI (`InsightTip`): tarih · kaç toplantı
- * ve ne kadar · ilk üçü saatiyle · "+n daha" · çakışma varsa notu. Düğme,
- * çünkü ipucu dokunuşta ve klavyede de açılmak zorunda; `title` balonu
- * yok (ikisi birden çıkardı). Hedef ÇUBUK DEĞİL SÜTUN: sıfır dakikalı bir
- * günün çubuğu 6px — parmağa da imlece de küçük. Sayfada aynı anda tek ipucu
- * açık kalıyor ve biri açıkken diğerine geçiş beklemesiz (`useHoverPopover`),
- * yani fare grafiği tarayabiliyor.
- *
- * ⚠️ **YÜKLENİRKEN KART KENDİ ŞEKLİNDE** (büyük sayı · alt yazı · en yoğun gün
- * · yedi hayalet çubuk) ve hafta seçici GİZLİ: seçilecek bir veri yokken
- * açılan bir liste boş bir söz olurdu.
- */
 export function MeetingRhythmCard(props) {
-  // Panonun küçük kartında haftanın dört sayısı (eski "Haftam"); büyük kartta, header'da ve
-  // telefonda çubuklu tam hâl.
   return useSlotSize() === "mini" ? (
     <RhythmMini cal={props.cal} load={props.load} now={props.now} className={props.className} />
   ) : (
@@ -75,12 +45,9 @@ function RhythmFull({ cal, load, now, className }) {
   const offset = effWeek === "previous" ? -1 : effWeek === "next" ? 1 : 0
   const total = days.reduce((s, d) => s + d.minutes, 0)
   const { h, m } = splitMinutes(total)
-  // Telefonda istatistik kartı yer kaplamaz: özet satırı, grafik dokununca açılır.
   const mobile = useIsMobile()
   const [chartOpen, setChartOpen] = useStoredFlag("tyro-rhythm-chart-open-v1", false)
   const folded = mobile && !chartOpen
-  // Ölçek İKİ HAFTANIN ortak tepesi: hafta değişince çubuklar kendi içinde
-  // yeniden ölçeklenseydi, sakin bir hafta yoğun bir hafta gibi görünürdü.
   const peakAll = Math.max(
     60,
     ...load.current.map((d) => d.minutes),
@@ -88,14 +55,12 @@ function RhythmFull({ cal, load, now, className }) {
     ...(load.next ?? []).map((d) => d.minutes),
   )
   const peakThis = Math.max(...days.map((d) => d.minutes))
-  // Haftanın öteki sayıları (eski Haftam): toplantı sayısı, boş odak (geçen haftada yok), mesai dışı.
   const stats = useMemo(() => weekStats(cal.events, now, offset), [cal.events, now, offset])
   const busiest = peakThis > 0 ? days.find((d) => d.minutes === peakThis) : null
   const weekdayFmt = getDateTimeFormat(locale, OPTS_WEEKDAY_SHORT)
   const weekdayLong = getDateTimeFormat(locale, OPTS_WEEKDAY_LONG)
   const todayKey = new Date(now).toDateString()
   const ready = cal.status === STATUS.ready
-  // Kısa kartta (ekran yüksekliği, yazı tipi) gövde kademe kademe sıkılaşır: rhythm.css.
   const fitRef = useFitLevel(4)
 
   return (
@@ -107,10 +72,6 @@ function RhythmFull({ cal, load, now, className }) {
       <CardTitle
         leadingIcon={ChartColumnIcon}
         action={
-          // ⚠️ HAFTA SEÇİCİ: Radix `Select`, açılan listede geçen · bu · gelecek
-          // hafta. Üç haftanın her gün — ayın ilk günlerinde de — aralıkta
-          // olması `calendarRange`ın işi. Seçim YEREL (sayfa yeniden açılınca
-          // bu hafta) — bir bakış ayarı, tercih değil.
           ready && mobile && chartOpen ? (
             <button
               type="button"
@@ -127,8 +88,8 @@ function RhythmFull({ cal, load, now, className }) {
           ) : null
         }
       >
-        {/* Dar kartta başlık tek satır (hafta seçicinin yanında iki satıra kırılınca kart
-            taşıyordu); en darda kısa adı (`rhythm.css`). */}
+        {
+}
         <span className="rhythm-title truncate">{t("myspace.rhythm.title")}</span>
         <span className="rhythm-title-short truncate">{t("myspace.rhythm.titleShort")}</span>
       </CardTitle>
@@ -207,9 +168,6 @@ function RhythmFull({ cal, load, now, className }) {
           />
         </button>
       ) : (
-        // ⚠️ Eşik 19rem (kartın İÇ genişliği): 1440px'te iki sütunluk kart
-        // ~357px; daha büyük bir eşik onu alt alta düzene düşürür ve sayı ile
-        // çubuklar arasında ~120px'lik boşluk açılır.
         <div
           ref={fitRef}
           className="rhythm-body mt-3 grid min-h-0 flex-1 gap-5 @[19rem]/rhythm:grid-cols-[auto_minmax(0,1fr)] @[19rem]/rhythm:gap-7"
@@ -229,7 +187,7 @@ function RhythmFull({ cal, load, now, className }) {
                 {t("myspace.rhythm.m")}
               </span>
             </div>
-            {/* Gelecek hafta HENÜZ geçmedi: "toplantıda geçti" yerine "planlandı". */}
+            { }
             <p className="rhythm-cap mt-1.5 text-[0.75rem] text-muted-foreground">
               {t(effWeek === "next" ? "myspace.rhythm.captionNext" : "myspace.rhythm.caption")}
             </p>
@@ -266,10 +224,8 @@ function RhythmFull({ cal, load, now, className }) {
             )}
           </div>
 
-          {/* ⚠️ Çubuklar kartın BOYUNU izler: ızgara satırı uzayınca sabit
-              boylu bir iz kartın ortasında boşluk bırakırdı. İz satırın kalanını
-              alır (en az 6rem, en çok
-              13rem) — uzayan kart daha büyük bir grafik olur, boşluk değil. */}
+          {
+}
           <div
             role="group"
             aria-label={t("myspace.rhythm.title")}

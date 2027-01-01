@@ -1,7 +1,3 @@
-/* İşaret ve "trade" seçili paletin logo tonlarından (`--brand-logo-*`, index.css): ana ton 2,
-   koyu gövde 3, kıvrım 5; Green Garden'da kurumsal logonun kendi renkleri. "tyro" her palette
-   kurumsal lacivert (tyro'daki gibi), koyu temada beyaz. Renk `data-palette`ten okunur: giriş
-   sayfası kişinin paletini değil sabit paleti yazar, logo da onu izler. */
 :root {
   --logo-tone: var(--brand-logo-2);
   --logo-tone-deep: var(--brand-logo-3);
@@ -15,7 +11,6 @@
   --logo-curve: #233464;
 }
 
-/* Palet bloğuyla aynı özgüllük, ondan sonra: koyu temada yazı her palette beyaz. */
 :root.dark {
   --logo-word: #ffffff;
 }

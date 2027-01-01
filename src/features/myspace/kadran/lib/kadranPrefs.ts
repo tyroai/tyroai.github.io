@@ -1,9 +1,5 @@
 import { useSyncExternalStore } from "react"
 
-/**
- * Kadran kartının tercihleri (`tyro-kadran-v1`; kişisel veri değil): seçili kadran. Varsayılan
- * Tyro (ürün sahibi) — yazılmaz, seçmemiş kişi varsayılan değişince yenisini görür.
- */
 const KEY = "tyro-kadran-v1"
 const EVENT = "tyro:kadran-prefs"
 const DIALS = ["saat", "dijital", "jarvis", "insan"] as const
@@ -24,7 +20,6 @@ export function setDialPref(dial: DialPref): void {
     if (dial === DEFAULT_DIAL) window.localStorage.removeItem(KEY)
     else window.localStorage.setItem(KEY, JSON.stringify({ dial }))
   } catch {
-    // Depo kapalı: seçim yalnız bu açılışta.
   }
   window.dispatchEvent(new Event(EVENT))
 }

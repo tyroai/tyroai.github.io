@@ -2,18 +2,11 @@ import { presenceState } from "@/hooks/usePresence"
 import { STATUS, graphGet, graphPost } from "@/lib/graph"
 import { flagDueKey } from "@/features/widgets/lib/mailFollow"
 
-/**
- * Widget'ların Graph okumaları — hepsi MEVCUT izinlerle (yeni onay yok):
- * posta `Mail.Read`, son belgeler `Sites.Read.All`, ekip `User.Read.All` +
- * `Mail.Read` (otomatik yanıt), Planner `Tasks.ReadWrite`. Her biri
- * `{ status, data }` döner; önbellek `useWidgetData`da.
- */
 
 const enc = encodeURIComponent
 const MAIL = ["Mail.Read"]
 const USERS = ["User.Read.All"]
 const TASKS = ["Tasks.ReadWrite"]
-/** ISO tarih → Date; boş ya da bozuksa `null` (bozuk bir tarih widget'ı düşürmesin). */
 function dateOf(value) {
   if (typeof value !== "string" || !value) return null
   const d = new Date(value)
@@ -31,13 +24,11 @@ function toMessage(m) {
     received: dateOf(m.receivedDateTime),
     important: m.importance === "high",
     flagged: m.flag?.flagStatus === "flagged",
-    // Takip vadesi (bayrağın son tarihi): kart bayraklıları buna göre sıralar.
     due: flagDueKey(m.flag),
     webLink: m.webLink ?? null,
   }
 }
 
-/** Gelen kutusunun okunmamışları, bayraklılar (vadeleriyle) ve iki toplam: okunmamış ve bayraklı. */
 export async function fetchPendingMail(instance, account) {
   const unreadFilter = enc("receivedDateTime ge 2000-01-01T00:00:00Z and isRead eq false")
   const [unread, flagged, inbox] = await Promise.all([
@@ -46,7 +37,6 @@ export async function fetchPendingMail(instance, account) {
       scopes: MAIL,
     }),
     graphGet(instance, account, {
-      // `$count`: header yüzündeki bayraklı sayısı listenin 12'lik sınırına takılmasın.
       path: `/me/messages?$filter=${enc("flag/flagStatus eq 'flagged'")}&$count=true&$top=12&${MAIL_SELECT}`,
       scopes: MAIL,
     }),
@@ -69,11 +59,6 @@ export async function fetchPendingMail(instance, account) {
 
 const PERSON = "$select=id,displayName,mail,userPrincipalName,jobTitle,accountEnabled"
 
-/**
- * Ekibim: yöneticim, aynı yöneticiye bağlı olanlar, bana bağlı olanlar (en
- * çok 12; kapalı hesaplar hariç), her birinin Teams durumu ve otomatik yanıtı
- * açık mı (izin / ofis dışı — `getMailTips`).
- */
 export async function fetchTeam(instance, account) {
   const me = await graphGet(instance, account, {
     path: `/me?$select=id&$expand=manager(${PERSON})`,
@@ -100,8 +85,6 @@ export async function fetchTeam(instance, account) {
   const seen = new Set([me.data?.id])
   const people = []
   const push = (u, role) => {
-    // İşten ayrılanın hesabı silinmeden KAPATILIYOR ve yöneticinin bağlı
-    // listesinde kalabiliyor: kapalı hesap ekipte sayılmaz.
     if (!u?.id || seen.has(u.id) || !u.displayName || u.accountEnabled === false) return
     seen.add(u.id)
     people.push(person(u, role))
@@ -117,8 +100,6 @@ export async function fetchTeam(instance, account) {
         body: { EmailAddresses: team.map((p) => p.address), MailTipsOptions: "automaticReplies" },
       })
     : null
-  // Durum TEK istekle, kimliklerle (`getPresencesByUserId`) — adresle tek tek
-  // sormak hem yavaştı hem posta adresi UPN'den farklıysa boş dönüyordu.
   const presence = team.length
     ? await graphPost(instance, account, {
         path: "/communications/getPresencesByUserId",
@@ -144,7 +125,6 @@ export async function fetchTeam(instance, account) {
   }
 }
 
-/** Planner'da bana atanmış, bitmemiş işler (teslimi en yakın önce) ve planlarının adı. */
 export async function fetchPlannerTasks(instance, account) {
   const res = await graphGet(instance, account, { path: "/me/planner/tasks", scopes: TASKS })
   if (res.status !== STATUS.ready) return { status: res.status }
@@ -158,7 +138,6 @@ export async function fetchPlannerTasks(instance, account) {
       started: (x.percentComplete ?? 0) > 0,
       percent: x.percentComplete ?? 0,
       urgent: x.priority != null && x.priority <= 1,
-      // Kartta tamamlamak için işin sürümü (`features/widgets/lib/plannerTask`).
       etag: x["@odata.etag"] ?? null,
     }))
     .sort((a, b) => (a.due?.getTime() ?? Infinity) - (b.due?.getTime() ?? Infinity))

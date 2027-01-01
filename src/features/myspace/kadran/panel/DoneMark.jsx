@@ -1,10 +1,5 @@
 import "./doneMark.css"
 
-/**
- * Tamamlanan görevin işareti ("Tamamla"nın yerine): yeşil daire büyüyerek gelir, onay çizgisi
- * çizilir, yanında "Tamamlandı". Yalnız transform, opacity ve çizgi ofseti canlanır; azaltılmış
- * harekette doğrudan son hâli. Durumu ekran okuyucuya da söyler.
- */
 export function DoneMark({ t }) {
   return (
     <span className="kd-done" role="status">

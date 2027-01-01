@@ -1,9 +1,3 @@
-/**
- * Piyasa raporlarının yayın takvimi — RESMÎ takvimlerden, yılda bir elle güncellenir (kaynaklar ve
- * yöntem: `docs/features/widgetlar-rapor-gunu.md`). Haftalık kural yazılmaz: tatil haftalarında
- * tarih kayıyor. `time`: yayın saati kaynağın saat diliminde (`tz`); `null` saatsiz (yalnız gün).
- * Bilinen son tarihten sonra kart o rapor için susar.
- */
 const ET = "America/New_York"
 
 export const MARKET_REPORTS = [
@@ -32,7 +26,6 @@ export const MARKET_REPORTS = [
     tz: ET,
     time: "16:00",
     url: "https://esmis.nal.usda.gov/concern/publications/8336h188j",
-    // Mevsim 30 Kasım'da biter; 2027 tarihleri nisanda başlar, henüz yayımlanmadı.
     dates: ["2026-10-26", "2026-11-02", "2026-11-09", "2026-11-16", "2026-11-23", "2026-11-30"],
   },
   {
@@ -40,7 +33,6 @@ export const MARKET_REPORTS = [
     tz: ET,
     time: "08:30",
     url: "https://apps.fas.usda.gov/export-sales/",
-    // Resmî takvim erişilemedi: yalnız FAS kuralının kesin olduğu haftalar (Şükran Günü → Cuma).
     dates: [
       "2026-10-29",
       "2026-11-05",

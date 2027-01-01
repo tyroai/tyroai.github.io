@@ -1,15 +1,6 @@
 import { useEffect, useState } from "react"
 import { inkReport, SHADE_BELOW } from "@/lib/gradientInk"
 
-/**
- * Marka gradyanının üstündeki mürekkep (`"light"` · `"dark"`), palet ya da
- * tema değişince YENİDEN ÖLÇÜLÜR (kural ve ölçümler `lib/gradientInk.js`).
- *
- * ⚠️ **`<html>`İ İZLER, sağlayıcıyı değil.** Palet ve tema sağlayıcıları
- * özniteliği ebeveynin PASİF etkisinde yazıyor; çocuğun etkisi ondan ÖNCE
- * koşuyor ve eski paleti okurdu. `MutationObserver` özniteliğin gerçekten
- * değiştiği anı yakalıyor; ölçüm bir sonraki karede (stil çözülmüş olsun).
- */
 function useInkReport() {
   const [report, setReport] = useState(() => inkReport())
   useEffect(() => {
@@ -37,10 +28,6 @@ export function useGradientInk() {
   return useInkReport().ink
 }
 
-/**
- * Karşılama kartının mürekkebi ve örtüsü: `{ ink, shade }` — `shade` örtü gerekiyorsa mürekkep
- * (`"light"` · `"dark"`), gerekmiyorsa `null` (`lib/gradientInk.js` › `SHADE_BELOW`).
- */
 export function useHeroInk() {
   const { ink, worst } = useInkReport()
   return { ink, shade: worst != null && worst < SHADE_BELOW ? ink : null }

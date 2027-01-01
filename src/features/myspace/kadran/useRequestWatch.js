@@ -16,13 +16,6 @@ function readStore() {
   }
 }
 
-/**
- * Self Servis taleplerinin durumu (`lib/requestWatch`): `news` onaylanan, reddedilen, iade edilen
- * talepler (3 gün, görülene dek), `waiting` 3 iş gününden uzun onayda bekleyenler. İzinler ortak
- * hafif okumadan (`useLeaveForms`'un `leaves`'i), masraf ve avans yalnız Self Servis verisi bu
- * oturumda okunmuşsa (`peekSelfService`, yeni istek yok). Son görülen durumlar
- * `tyro-ss-watch-v1`de (kişisel: çıkışta silinir).
- */
 export function useRequestWatch(leaves, nowMs) {
   const { accounts } = useMsal()
   const account = accounts[0]
@@ -40,8 +33,6 @@ export function useRequestWatch(leaves, nowMs) {
   }, [leaves, expenses, advances])
 
   const minute = Math.floor(nowMs / 60_000)
-  // Yeni okuma geldiğinde son görülen durumlarla karşılaştırılır; aynı durumda depo değişmez
-  // (karşılaştırma tekrar edilebilir). Yazma etkide.
   const store = useMemo(
     () =>
       records.length ? diffStatuses(readStore(), records, minute * 60_000).store : readStore(),
@@ -52,7 +43,6 @@ export function useRequestWatch(leaves, nowMs) {
     try {
       window.localStorage.setItem(KEY, JSON.stringify(store))
     } catch {
-      // Depo kapalı: haber bu oturumda yalnız bellekte.
     }
   }, [store, records])
 

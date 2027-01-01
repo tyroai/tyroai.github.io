@@ -1,10 +1,7 @@
-/* Düzenleme çubuğu: kartlardan ayrışan, yapışkan denetim yüzeyi. Pano/Anasayfa parçasıyla iner (ilk CSS'e girmez). Hangi
-   parçanın görüneceği panonun genişliğine göre (`@container myspace`), viewport'a göre değil. */
 .board-edit-bar-wrap {
   position: sticky;
   top: 0.75rem;
   z-index: 40;
-  /* Kartların araç şeridi kartın üst kenarından ~18 px taşar: altında ona yer kalır. */
   margin-bottom: 2.25rem;
 }
 
@@ -79,7 +76,6 @@
   justify-content: flex-end;
   gap: var(--spacing-controls);
 }
-/* Dar panoda ikincil düğmeler kare ikon; ad ekran okuyucuda kalır. */
 .board-edit-bar__btn {
   position: relative;
   aspect-ratio: 1;
@@ -174,14 +170,12 @@
     clip-path: none;
   }
 }
-/* İpucu ancak tamamı düğmelerin yanına sığınca (çok geniş pano); yarıda kesik ipucu yok. */
 @container myspace (min-width: 100rem) {
   .board-edit-bar__hint {
     display: block;
   }
 }
 
-/* Telefonda (dar panoda) çubuk sayfanın kenarından kenarına değil; düğmeler eşit aralıklı. */
 @container myspace (max-width: 33.99rem) {
   .board-edit-bar {
     padding: 0.375rem;
@@ -192,7 +186,6 @@
   }
 }
 
-/* Çubuk yapışkan: klavyeyle odaklanan kart onun altında kalmasın. */
 .ms-scroll:has(.board-edit-bar) {
   scroll-padding-top: 5.5rem;
 }

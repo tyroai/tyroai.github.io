@@ -5,22 +5,10 @@ import { focusCell } from "../table/gridFocus"
 
 let seq = 0
 
-/**
- * Excel'den (ya da Google Sheets'ten) yapıştırılan kalemler. `run(metin, sütun)`: metin tablo
- * gibiyse okunur (`features/selfservice/lib/expensePaste`), kalemler sona eklenir (tek ve boş kalemin yerine geçer,
- * 20'yi aşan düşer), odak ilk yeni kalemin ilk hücresine; dönüş true ise olay durdurulur (tek
- * değer alana olduğu gibi yapışır). İlk ekrandayken `onStart` kalemlere geçirir.
- *
- * Sonuç `last` (`{ key, added, limit, unreadable }`) alt şeritte 10 saniye durur; üstündeyken ya
- * da odak içindeyken süre işlemez (`useRowUndo` gibi). Geri alma yalnız yapıştırılan kalemleri
- * çıkarır: arada öteki kalemlerde yazılanlar yerinde kalır; hiç kalem kalmazsa yapıştırmadan
- * önceki boş kalem geri gelir.
- */
 export function usePasteRows({ form, idBase, columns, onStart, ms = 10000 }) {
   const { locale } = useLocale()
   const [last, setLast] = useState(null)
   const [hold, setHold] = useState(false)
-  // Geri alınacak kalemler: olayda okunur (çizimi beklemeden; Ctrl/⌘+Z hemen ardından da).
   const stash = useRef(null)
   const live = useRef(null)
   useLayoutEffect(() => {

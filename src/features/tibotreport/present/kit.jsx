@@ -8,8 +8,6 @@ import { linesOf } from "../lib/advice"
 import { monthDate, monthOf } from "../lib/period"
 import { useAdviceText } from "../useAdviceText"
 
-// Slaytın ve tek sayfanın ortak görselleri. Ölçüleri `em`: kap ne kadarsa o kadar büyürler
-// (perde, küçük önizleme, kâğıt). Basılmazlar.
 const step = (i) => ({ "--i": i })
 
 function Month({ m }) {
@@ -23,7 +21,6 @@ function Month({ m }) {
   )
 }
 
-/** Ay ay adet: seçili dönem renkli ve sayısıyla, gerisi sakin. */
 export function Bars({ values, months }) {
   const { words } = useReport()
   const top = Math.max(...values, 1)
@@ -46,7 +43,6 @@ export function Bars({ values, months }) {
   )
 }
 
-/** Çoktan aza: ad, çubuk, adet, değişim. */
 export function Ranks({ kind, items, limit }) {
   const { words } = useReport()
   const top = Math.max(...items.map((r) => r.count), 1)
@@ -93,7 +89,6 @@ export function FigureGrid({ figures }) {
   )
 }
 
-/** Aylık fark: yukarı birikti, aşağı eridi. */
 export function FlowBars({ rows }) {
   const { doc, words } = useReport()
   const nets = flowByMonth(doc, rows).map((m) => m.in - m.out)
@@ -115,7 +110,6 @@ export function FlowBars({ rows }) {
 }
 
 const AGES = ["week", "month", "old"]
-/** Bekleyenin yaşı tek çubukta. */
 export function Ages({ backlog }) {
   const { t, words } = useReport()
   return (
@@ -139,7 +133,6 @@ export function Ages({ backlog }) {
   )
 }
 
-/** Bekleyen işin sahibi ekipler: toplam ve eskisi. */
 export function WaitingTeams({ backlog, limit }) {
   const { t, words } = useReport()
   const teams = [...backlog.teams].sort((a, b) => b.open - a.open)
@@ -163,7 +156,6 @@ export function WaitingTeams({ backlog, limit }) {
   )
 }
 
-/** Takip edilen başlıklar: önce ve şimdi. */
 export function Progress({ items }) {
   const { t, words } = useReport()
   const top = Math.max(...items.map((p) => Math.max(p.before, p.now)), 1)
@@ -189,7 +181,6 @@ export function Progress({ items }) {
   )
 }
 
-/** Adımlar: tür, ne, etkisi; `full` ise ilk yapılacak da (gerisi Kök Neden'de). */
 export function Steps({ advice, full }) {
   const { t, words } = useReport()
   const { facts, titleOf, kindOf } = useAdviceText()
@@ -210,7 +201,6 @@ export function Steps({ advice, full }) {
   )
 }
 
-/** Kapağın resmi verinin kendisi: her ay bir sütun, içindeki renkler o ayın konuları. */
 export function Skyline({ rows }) {
   const { doc } = useReport()
   const months = flowByMonth(doc, rows).map((m) => m.in)

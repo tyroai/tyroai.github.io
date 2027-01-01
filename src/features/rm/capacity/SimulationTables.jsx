@@ -10,7 +10,6 @@ import { Meter } from "../common/bits"
 import { RmCard } from "../common/RmCard"
 import { useRm } from "../shell/RmContext"
 
-/** Aday başlangıçlar: her ekipte günde istenen saati ayırabilecek kişi sayısı; satır seçilir. */
 export function StartsTable({ R, sel, onSelect }) {
   const { rt, locale } = useRmText()
   const end = (i) => R.windows[i][R.windows[i].length - 1]
@@ -94,7 +93,6 @@ export function StartsTable({ R, sel, onSelect }) {
   )
 }
 
-/** Seçili başlangıçta ekip ekip kişiler: boş saat, uygunluk, boşa çıkma tarihi. */
 export function TeamDetail({ R, sel }) {
   const { rt, locale } = useRmText()
   const { data, people } = useRm()

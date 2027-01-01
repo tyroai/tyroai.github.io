@@ -6,12 +6,6 @@ import { removeOof, setUpOof } from "./oofActions"
 import { rangeText } from "./oofText"
 import { useOof } from "./useOof"
 
-/**
- * "İznin onaylandı — otomatik yanıt kurulsun mu?" (ızgaranın üstünde, "Toplantıya katıl" gibi;
- * cevaplanana kadar durur; aynı soru çanın listesinde de): *Kur* hazır metinle planlar, × "bu
- * izin için sorma". TYRO'nun kurduğu yanıtın izni kalmadıysa (iptal) kaldırmayı sorar. Yanıt asla
- * kendiliğinden kurulmaz.
- */
 export function OofPrompt() {
   const { t, locale } = useLocale()
   const oof = useOof()

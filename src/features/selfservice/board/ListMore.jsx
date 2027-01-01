@@ -5,10 +5,6 @@ import { cn } from "@/lib/utils"
 import { GHOST } from "../chips"
 import { number } from "../kinds"
 
-/**
- * Uzun listenin sonu: "Daha fazla göster" (bir parça daha) ve "Tümünü göster"; altında kaçının
- * göründüğü (ekran okuyucuya da duyurulur).
- */
 export function ListMore({ shown, total, onMore, onAll }) {
   const { t, locale } = useLocale()
   if (shown >= total) return null

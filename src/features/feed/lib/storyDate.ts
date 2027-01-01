@@ -9,7 +9,6 @@ export interface DatedStory {
 
 type Translate = (key: string, vars?: Record<string, unknown>) => string
 
-/** Kutlamanın sıradaki günü; 29 Şubat artık olmayan yılda 1 Mart'a düşer (`Date` öyle taşır). */
 export function storyDay(s: DatedStory, now: Date): Date | null {
   if (s.kind === "joiner" || !s.month || !s.day) return null
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate())
@@ -17,10 +16,6 @@ export function storyDay(s: DatedStory, now: Date): Date | null {
   return when >= today ? when : new Date(today.getFullYear() + 1, s.month - 1, s.day)
 }
 
-/**
- * Hikâye kartının tarih satırı: "24 Aralık Perşembe". İş yıl dönümünde kalan gün de eklenir
- * ("· 2 gün sonra"); doğum gününde onu zaten etiket söylüyor. Gün bilinmiyorsa `null`.
- */
 export function storyDateLine(
   t: Translate,
   locale: string,

@@ -2,11 +2,6 @@ import { useCallback, useMemo, useState } from "react"
 import { localDayKey } from "@/lib/todo"
 import { suggestTasks } from "@/features/myspace/lib/todoSuggest"
 
-/**
- * Önerilenler ve "Bugüne al" (`features/myspace/lib/todoSuggest`). Alınan iş tepsiden hemen kalkar
- * ve bugünün listesine İYİMSER girer (`focus.adopt`) — tarih To Do'ya yazılırken beklenmez. Yazılamazsa
- * iş listeden çekilir ve tepsiye döner; hatayı panonun `updateTask`i söyler.
- */
 export function useTaskSuggestions(board, count, focus) {
   const [moved, setMoved] = useState(() => new Set())
   const today = localDayKey()

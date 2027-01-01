@@ -11,12 +11,6 @@ import { refocus } from "./refocus"
 const CHIP =
   "inline-flex h-[max(1.75rem,24px)] max-w-full items-center rounded-full border border-border bg-background px-2.5 text-[0.75rem] font-medium transition hover:border-brand/45 hover:bg-brand/[0.05] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 pointer-coarse:h-11"
 
-/**
- * Kalemin tek ipucu (en önemlisi): tarih ileriyse uyarı; sonra olası mükerrer (ERP'de eşi ya da
- * formda aynısı, `useLineWarning`); ikisi de yoksa kategori boşken açıklama ve firma adından en
- * çok iki öneri (`features/selfservice/lib/expenseHints`). Uyarılar engellemez. Öneri seçilmeden yazılmaz. Seçilince
- * öneriler kalkar: odak kalemin kategorisine geçer (`focusId`), kişi yerini yitirmez.
- */
 export function RowHint({ row, onPick, focusId, className }) {
   const { t, locale } = useLocale()
   const today = useToday()

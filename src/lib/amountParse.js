@@ -2,13 +2,6 @@ import { CURRENCIES } from "@/data/hrValues"
 import { getNumberFormat } from "@/lib/intl-cache"
 import { asciiDigits } from "@/lib/requestForm"
 
-/**
- * Serbest yazılmış tutar (saf): "15 bin" → 15.000, "2,5 milyon" → 2.500.000, "15000 TL" → 15.000
- * TRY, "€2.500" → 2.500 EUR, "40 usd" → 40 USD, "15 000" → 15.000. Ayraç dile göre okunur: tek
- * ayraç ve ardında tam üç rakam varsa ayraç binliktir — o ayraç dilin ONDALIK ayracıysa ("1,500"
- * Türkçede) karar verilmez, iki aday döner. Tanınmayan kelime, ikinci sayı ya da çelişen para
- * birimi → null (alan hatası gösterilir; tahminle yanlış tutar gönderilmez).
- */
 
 const WORDS = {
   TRY: ["₺", "tl", "try", "lira", "ytl"],
@@ -29,7 +22,6 @@ const SCALE = new Map([
   ["million", 1e6],
 ])
 
-/** Dilin ondalık ayracı (Latin rakamlı biçimden). */
 export function decimalSeparator(locale) {
   const parts = getNumberFormat(locale, { numberingSystem: "latn" }).formatToParts(1.5)
   return parts.find((p) => p.type === "decimal")?.value === "," ? "," : "."
@@ -37,7 +29,6 @@ export function decimalSeparator(locale) {
 
 const round2 = (n) => Math.round(n * 100) / 100
 
-/** Ayraçlı sayı → `{ value }` ya da `{ ambiguous: [ondalık, binlik] }` ya da null. */
 function readNumber(raw, decimal, scaled) {
   if (!/\d/.test(raw) || /^[.,]|[.,]$/.test(raw)) return null
   const dots = (raw.match(/\./g) ?? []).length
@@ -51,16 +42,11 @@ function readNumber(raw, decimal, scaled) {
   const sep = dots ? "." : ","
   if (dots + commas > 1) return { value: num(raw) }
   const [a, b] = raw.split(sep)
-  // Çarpanla ("2,5 milyon") ayraç hep ondalık.
   if (scaled || b.length !== 3) return { value: num(a, b) }
   if (sep === decimal) return { ambiguous: [num(a, b), num(raw)] }
   return { value: num(raw) }
 }
 
-/**
- * `{ value, currency, ambiguous }` — `value` sayı (çarpanıyla), `currency` yazıdan okunan birim
- * ya da null, `ambiguous` iki aday (o zaman `value` null). Okunamazsa null.
- */
 export function parseAmount(text, locale = "tr") {
   const s = asciiDigits(text)
     .trim()
@@ -75,7 +61,6 @@ export function parseAmount(text, locale = "tr") {
   for (const token of s.split(/\s+/)) {
     const isNumber = /^[\d.,]+$/.test(token)
     if (isNumber) {
-      // "15 000": hemen ardından gelen üçlü grup aynı sayının devamı.
       const last = numbers.length - 1
       if (prev === "number" && /^\d{3}$/.test(token) && /^\d+$/.test(numbers[last]))
         numbers[last] += token
@@ -99,7 +84,6 @@ export function parseAmount(text, locale = "tr") {
   return Number.isFinite(value) && value > 0 ? { value, currency, ambiguous: null } : null
 }
 
-/** Alana yazılan biçim: dilin ayraçlarıyla, Latin rakamla ("15.000" · "15,000" · "1.250,5"). */
 export function formatAmount(value, locale = "tr") {
   return getNumberFormat(locale, {
     numberingSystem: "latn",
@@ -107,10 +91,8 @@ export function formatAmount(value, locale = "tr") {
   }).format(value)
 }
 
-/** Para birimiyle gösterim ("₺15.000,00"). */
 export function formatMoney(value, currency, locale = "tr") {
   try {
-    // Simge her dilde aynı (₺, €): İngilizcede "TRY 15,000.00" değil "₺15,000.00".
     return getNumberFormat(locale, {
       style: "currency",
       currency,

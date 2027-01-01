@@ -1,12 +1,6 @@
 import { parseAmount } from "@/lib/amountParse"
 import { stem } from "./text"
 
-/**
- * Anlat'ın tutar okuyucusu (saf): yazıdaki tutar adayları (sayı + para birimi + çarpan dizileri,
- * `parseAmount`) ve asıl tutarın seçimi — para birimi yazılan aday, yoksa en büyüğü ("3 gece otel
- * 4500" → 4500; "2 kişi 1500" → 1500). Birimin eki atılır ("liralık", "dolarlık"). Plaka
- * ("34abc123"), kâğıt boyu ("a4") ve fuar/kongre yılı ("Anuga 2027 fuarı") tutar değildir.
- */
 const CURRENCY_WORDS = [
   "tl",
   "try",
@@ -28,8 +22,6 @@ function amountToken(token) {
   return CURRENCY_WORDS.find((w) => stem(token, w, 4)) ?? null
 }
 
-/** Yazıdaki tutar adayları, sırayla: `{ value, currency, ambiguous }`. */
-// Plaka ("34abc123") ve kâğıt boyu ("a4"); "taksi450" ise bitişik yazılmış tutar.
 const CODE = /\b\d+[a-z]+\d[a-z0-9]*\b|\b[a-z]{1,2}\d\b/g
 const YEAR = /^(?:19|20)\d\d$/
 const YEAR_WORD = /^(?:fuar|kongre|yil|sezon|model|expo|zirve)/
@@ -59,7 +51,6 @@ export function readAmounts(text, locale = "tr") {
   return out
 }
 
-/** Asıl tutar: birimi yazılan, yoksa en büyük; yalnız iki anlamlı aday varsa o. */
 export function pickAmount(list) {
   const sure = list.filter((a) => a.value)
   if (!sure.length) return list[0] ?? null

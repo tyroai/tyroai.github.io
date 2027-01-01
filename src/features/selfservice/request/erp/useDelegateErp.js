@@ -7,16 +7,9 @@ import { ymd } from "@/lib/leaveDays"
 import { leaveServiceFor } from "@/lib/leaveServicePolicy"
 import { msalInstance } from "@/lib/msal"
 
-/**
- * Temsilci atamanın "ERP'ye gönder"i — `useErpSubmit` ile aynı sözleşme (`ErpConfirm` ikisini de
- * çizer): `state.phase` "confirm" · "writing" · "done" · "error". `start(plan)` onayla başlar;
- * `{ direct: true }` onayı atlar (izin penceresinde form zaten aynı pencerede, yeni bir onay
- * gereksiz). Kapanış: yazım sürerken yok; işlendikten sonra `onDone(sonuç)`.
- */
 export function useDelegateErp({ onDone } = {}) {
   const [state, setState] = useState(null)
   const running = useRef(false)
-  // Görevli kullanılan kişide temsilci ERP'ye (görevli → F&O OData); ötekinde politikanın kipi.
   const isAppAdmin = useIsAppAdmin()
   const account = msalInstance.getActiveAccount() ?? msalInstance.getAllAccounts()[0]
   const viaService = leaveServiceFor(account?.username, isAppAdmin)

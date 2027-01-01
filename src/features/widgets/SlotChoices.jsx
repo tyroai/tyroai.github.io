@@ -8,14 +8,9 @@ import { focusSlot } from "./focusSlot"
 import { shownId } from "./layoutOps"
 import { useWidgetEditor } from "./widgetEditorContext"
 
-/**
- * Yuvanın üstündeki sorular (`CardChoice`): ana bölümde bir kart bunun üstüne bırakılınca
- * "üst üste koy ya da yerine taşı"; bu kart header'a eklenirken "burada da kalsın mı".
- */
 export function SlotChoices({ item, name }) {
   const { t } = useLocale()
   const { editing, choice, headerChoice, layout, actions } = useWidgetEditor()
-  // Soru dışarıdan kapanıp odak boşa düşerse karta (düzenlerken şeridine, değilse tutamağına).
   const back = () =>
     focusSlot({ id: item.id, zone: item.zone, ctl: editing ? undefined : "handle" })
   if (choice?.to === item.id) {
@@ -41,7 +36,6 @@ export function SlotChoices({ item, name }) {
         label={t("widgets.headerChoice.aria", { name: widget })}
         title={t("widgets.headerChoice.title", { name: widget })}
         detail={t("widgets.headerChoice.detail")}
-        // Varsayılan (birincil, odakta) güvenli olan: kart yerinde de kalsın — panoda boşluk açılmaz.
         options={[
           { key: "copy", label: t("widgets.headerChoice.copy"), icon: Copy01Icon },
           { key: "move", label: t("widgets.headerChoice.move"), icon: PanelTopIcon },

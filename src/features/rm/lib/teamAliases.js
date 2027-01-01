@@ -1,12 +1,5 @@
-// Ürün sahibinin kararı: bazı ekipler tyroProject'te tek ekip olarak görünür. Kapasite kuralı
-// kişinin asıl ekibinden (`baseTeam`) gelir; plan verisi değişmez, HTML'den yeni içe aktarma da
-// birleşmeyi bozmaz.
 export const TEAM_ALIASES = { "AI Danışman": "AI", "AI Yazılım": "AI" }
 
-/**
- * Ham ekip adlarını görünen adlara toplar: [{ label, names }] — birleşen ekipler tek seçenek
- * (AI), öteki ekip kendi adıyla. Sıra ilk geçişe göre.
- */
 export function teamOptions(names, aliases = TEAM_ALIASES) {
   const out = []
   for (const n of names) {
@@ -18,15 +11,10 @@ export function teamOptions(names, aliases = TEAM_ALIASES) {
   return out
 }
 
-/** Kişinin kapasite grubunu belirleyen asıl ekibi. */
 export function baseTeamOf(r) {
   return r?.baseTeam ?? r?.team
 }
 
-/**
- * Görünüm durumu: birleşen ekiplerdeki kişiler ortak adı alır (asıl ekip `baseTeam`te), kurulum
- * tablosunda ortak ekip ilk kaynağın yerine girer (kaynaklar gizli kalır), kategori ekipleri eşlenir.
- */
 export function applyTeamAliases(st, aliases = TEAM_ALIASES) {
   if (!st || !st.resources?.some((r) => aliases[r.team])) return st
   const resources = st.resources.map((r) =>

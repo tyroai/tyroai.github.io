@@ -8,19 +8,6 @@ import Tick02Icon from "@hugeicons/core-free-icons/Tick02Icon"
 import { useLocale } from "@/hooks/useLocale"
 import { cn } from "@/lib/utils"
 
-/**
- * "TO-DO'YA EKLE" HAPI — boşta · ekleniyor · eklendi (bağlantı) · bağlan.
- *
- * ⚠️ **HER ZAMAN GÖRÜNÜR** (eskiden yalnız üstüne gelince): dokunmatikte
- * hover yok ve gizli bir teklif keşfedilmiyor. Dar kapsayıcıda kısa ad
- * ("To-Do"), 40rem'den geniş kapsayıcıda tam ad ("To-Do'ya ekle"); görünen
- * ad düğmenin adının İÇİNDE (WCAG 2.5.3).
- * ⚠️ **"TO-DO'DA GÖR" O LİSTEYİ AÇAR** (`?view=list%3A…`): kimlikte `+` ve `/`
- * olabiliyor, `URLSearchParams` kodluyor; çıplak `list:${id}` yazmak `+`yı
- * boşluğa çevirip yanlış listeye götürürdü.
- * ⚠️ Odak düğmedeyken eklendiyse odak bağlantıya geçer (düğme yok oldu).
- * ⚠️ Ekleniyor hâli `aria-disabled`, `disabled` DEĞİL (odak kaybolmasın).
- */
 const PILL =
   "inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full px-2.5 text-[0.75rem] font-medium outline-none transition focus-visible:ring-2 focus-visible:ring-brand/30 [@media(pointer:coarse)]:h-11 [@media(pointer:coarse)]:px-3.5"
 
@@ -37,7 +24,6 @@ export function TodoHandoff({ item, entry, todoOpen, onAdd, onConnect }) {
     target.current?.focus()
   }, [state])
 
-  // Odak GERÇEKTEN düğmedeyse (klavye, ya da odaklayan tarayıcıda tık) bağlantıya taşınır.
   const remember = (e) => {
     hadFocus.current = document.activeElement === e.currentTarget
   }

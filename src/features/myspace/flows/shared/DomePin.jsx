@@ -1,12 +1,8 @@
-/**
- * Kubbedeki iğne ve etiketi: `at` kubbe koordinatı, `z` içinde durduğu grubun ölçeği (iğne haritayla
- * kayar ama büyümez). `soft`: ikincil uç (başlangıç); `below`: etiket iğnenin altında.
- */
 export function Pin({ at, z, label, soft, pinKey, below }) {
   const tagW = Math.max(34, String(label ?? "").length * 6.4 + 18)
   return (
     <g transform={`translate(${at.x.toFixed(1)} ${at.y.toFixed(1)})`}>
-      {/* İğne ve etiket haritayla kayar ama büyümez. */}
+      { }
       <g style={{ transform: `scale(${1 / z})` }}>
         <g key={pinKey} className="af-pin" data-soft={soft ? "" : undefined}>
           {!soft && <circle r="13" className="af-pin-ripple" />}

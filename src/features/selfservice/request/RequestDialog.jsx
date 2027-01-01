@@ -37,23 +37,6 @@ import { useRequestForm } from "./useRequestForm"
 import { useRequestSubmit } from "./useRequestSubmit"
 import "./requestForm.css"
 
-/**
- * YENİ TALEP FORMU — izin, masraf (çok kalemli, fiş görselli), iş avansı. Masaüstünde ortada
- * geniş pencere (`RequestWindow`; masrafta kalem tablosu ve özet paneli), telefonda tam boy alt
- * çekmece (`RequestSheet`; kalemler kart kart, izin ve avans iki adım). Alanlar sohbetin alanlı
- * şablonundan üretilir; "TYRO'ya gönder" toplanan veriyi şablonun cümlesiyle İK asistanına yollar
- * (`onSubmit`, önce kısa bir ✓). `leaves`, `advances`, `expenses` (ERP kayıtları) formun derin
- * parçalarına `requestData` bağlamıyla gider; `teamEnabled` (Ekibim'i görebilen) izin formuna.
- * `request`: `{ kind, seq, from, initial?, origin? }` ya da `null` — `initial` taslaktan ya da
- * sohbetteki karttan dönen form, `origin` formun başındaki not (`RequestNote`). Kapanış animasyonu
- * süresince son form çizilir, her açılış taze bir formla başlar (`seq`); kapanınca odak açan öğeye
- * (`from`) döner. Yazılanlar taslak olarak saklanır (`useDraftAutosave`); dolu form sormadan
- * kapanmaz: "Girdiklerin ne olsun?" (`DiscardConfirm`) — taslak olarak sakla · forma dön · sil.
- * `erp`: `{ pending, alias, uploader, onDone }` — "ERP'ye gönder" yolu (politikadaki kişide, `erp/`);
- * `pending`: sayfanın kayıtları yolda (form beklemeden açıldı).
- * `me`: `{ name, companyCode }` (Self Servis profili) — masrafta "Kendim" yerine ad, açıklamada ad
- * ve şirket İK kaydındaki şirketle listeden seçili açılır (`useExpenseOwners`).
- */
 export function RequestDialog({
   request,
   onClose,
@@ -74,7 +57,6 @@ export function RequestDialog({
     setLast(request)
   }
   if (!last) return null
-  // "Yeni başla": taslak silinir, form boş açılır (yeni anahtar: durum sıfırdan).
   const restart = () => {
     clearDraft(last.kind)
     setLast({ ...last, seq: `${last.seq}+`, initial: null, origin: null })
@@ -124,10 +106,8 @@ function RequestPanel({
   const mobile = useIsMobile()
   const expense = kind === "expense"
   const leave = kind === "leave"
-  // Kimin adına listesi ve sütun düzeni: masrafın başlığı ve tablosu (`ExpenseHead`, `ColumnMenu`).
   const owners = useExpenseOwners(expense, me)
   const columns = useExpenseColumns()
-  // Masraf ızgarası ancak en dar hâli ekrana sığınca; sığmayan aralıkta kalemler kart kart.
   const roomy = useGridRoom(columns.fitRem)
   const form = useRequestForm(kind, {
     owners: owners.owners,
@@ -136,21 +116,16 @@ function RequestPanel({
     columns: columns.visible,
     check: leave ? (v) => leaveChecks(leaves, v) : null,
     initial,
-    // Kaynağı olmayan başlangıç (seçilen gün) hazır gelen değerdir, kişinin girdiği değil.
     preset: origin == null,
   })
   const idBase = useId().replace(/:/g, "")
-  // Avansın önerileri: telefonda çekmecenin üst satırında, masaüstünde alanların başında.
   const desk = useAdvanceDesk({ form, advances, enabled: kind === "advance" })
-  // Masrafta gönderimden önce gözden geçirme (`expense/useExpenseFlow`).
   const flow = useExpenseFlow({ form, kind, idBase })
-  // Başlıktaki doluluk halkası (zorunlu alanlar).
   const rows = form.expense?.rows
   const progress = useMemo(
     () => (expense ? expenseFormProgress(rows) : formProgress(FORM_TEMPLATE[kind], form.values)),
     [expense, rows, kind, form.values],
   )
-  // Geniş masaüstünde masraf penceresi baştan geniş (kalemler + özet paneli); kalemler tabloda.
   const wide = expense && roomy && !mobile
   const table = wide
   const formId = `${idBase}-form`
@@ -167,14 +142,11 @@ function RequestPanel({
     bodyRef,
     steps,
   })
-  // v2 taslağının Düzenle'si yeni kayıt açmaz: başlık da öyle söylemez.
   const title = t(
     origin?.v2 && (kind === "expense" || kind === "advance")
       ? `selfService.form.editTitle.${kind}`
       : `selfService.form.title.${kind}`,
   )
-  // "Gönder"in ERP yolu (izin, masraf — `features/selfservice/lib/erpDirectPolicy.js`). ERP "yetkin yok" derse talep
-  // sessizce TYRO'ya gider: bildirim yok, kişi normal bir TYRO gönderimi görür.
   const direct = useErpDirect({
     kind,
     erp,
@@ -185,7 +157,6 @@ function RequestPanel({
     bodyRef,
     title,
   })
-  // Düzenlenen v2 taslağı ERP'de: yerel taslak tutulmaz, kapanış ERP'ye kaydeder.
   const editClose = useEditClose({ kind, form, open, footer: direct.footer })
   const flush = useDraftAutosave({
     kind,
@@ -195,40 +166,31 @@ function RequestPanel({
   })
 
   const keys = useFormKeys(bodyRef)
-  // Geniş masraf penceresi tam ekrana alınabilir (imzala & gönder penceresi gibi).
   const [full, setFull] = useState(false)
-  // İlk açılışta pencere içeriğin doğal boyuyla ortalanır (tam ekranda gerek yok).
   const fitRef = useFitHeight(open && !mobile && !(wide && full))
   const tab = tabOf(kind)
   const description = t(`selfService.new.desc.${kind}`)
 
   const { back, confirm, setConfirm, close, requestClose, onOpenChange, onCloseAutoFocus } =
     useRequestClose({ open, onClose, from, form, sub, steps, dirty: editClose.changed })
-  // Formun ilk alanı (masrafta açık kalemin ilk alanı; başlıktaki × ya da kopyala değil). Yedek:
-  // görünen ilk düğme — CSS'le gizlenmiş bir düğme odağı yutmasın.
   const firstField = () =>
     bodyRef.current?.querySelector("[data-row-start] button") ??
     [...(bodyRef.current?.querySelectorAll("button:not([data-info-tip])") ?? [])].find(
       (b) => b.checkVisibility?.() ?? b.offsetParent !== null,
     )
-  // Başlığın ikinci satırı: masrafta akış ya da kalem sayısı (başkası adınaysa önce kimin adına),
-  // izinde kalan izin, avansta şirket. Telefonda kalemler yazılırken çip yok, şirket hiç yok.
   const editing = expense && !flow.review
   const context = expense
     ? mobile && editing
       ? null
       : expenseContext(t, locale, { form, flow, owners: owners.owners })
     : (requestContext(t, locale, kind, { balance, company: mobile ? null : company }) ??
-      // Kayıtlar yolda (form beklemeden açıldı): kalan izin gelene dek yerini tutan iskelet.
       (leave && erp?.pending ? (
         <span
           aria-hidden="true"
           className="ms-skeleton inline-block h-3 w-28 rounded-full align-middle"
         />
       ) : null))
-  // Formun derin parçalarının okuduğu ERP kayıtları (`requestData`).
   const records = useMemo(() => ({ leaves, expenses, advances }), [leaves, expenses, advances])
-  // Dolu formda dışarı dokunuş yok sayılır (sorulmaz da: çoğu kez kazara ya da klavyeyi kapatmak için).
   const keepOutside = (e) => form.dirty && e.preventDefault()
   const step = steps.step && (steps.first ? "form" : "summary")
 
@@ -258,14 +220,11 @@ function RequestPanel({
     />
   )
 
-  // Birincil düğmenin başka adı: telefonda ilk adım "Devam", masrafta "Gözden geçir" (henüz göndermez).
   const submitLabel = steps.first
     ? t("selfService.form.continue")
     : flow.reviewing && !flow.review
       ? t("selfService.expense.review")
       : null
-  // "Gönder" ERP'ye yazıyorsa yönetici talebi eskisi gibi TYRO'ya da yollayabilir — yalnız
-  // birincil düğme gerçekten gönderirken (Devam / Gözden geçir adımında değil).
   const tyroSend =
     direct.footer && direct.isAppAdmin && !submitLabel
       ? (placement) => (
@@ -316,7 +275,6 @@ function RequestPanel({
         if (!editClose.edit) clearDraft(kind)
         close()
       }}
-      // Dokunuşla açılan onayda odak sayfadaydı: forma dönünce ilk alana.
       fallback={firstField}
       icon={tab.cta}
       summary={confirm ? discardSummary(t, locale, kind, form) : null}
@@ -329,8 +287,6 @@ function RequestPanel({
       <CoachTour id={`request-${kind}`} when={open} />
     </>
   )
-  // "Anlat": bir cümleyle doldurma — masaüstünde pencerenin başlığında, telefonda alt şeritte.
-  // Yöneticinin "TYRO'ya gönder" simgesi masaüstünde onun solunda.
   const tool = (
     <>
       {tyroSend?.("header")}
@@ -377,7 +333,6 @@ function RequestPanel({
         title,
         description,
         context,
-        // Masrafın başlık bilgileri başlıkta hap hap: gövde kalemlerin (gözden geçirmede bağlam).
         meta: editing ? (
           <ExpenseMeta
             head={form.head}
@@ -396,7 +351,6 @@ function RequestPanel({
       fitRef={fitRef}
       table={table}
       keepOutside={keepOutside}
-      // İlk odak ilk alanda (başlığın × düğmesinde değil); masrafta ilk kalemin ilk boş alanı.
       onOpenAutoFocus={(e) => {
         back.onOpenAutoFocus()
         e.preventDefault()

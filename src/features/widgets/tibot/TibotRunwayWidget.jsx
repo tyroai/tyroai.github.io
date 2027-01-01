@@ -21,7 +21,6 @@ const WEEKDAY = { weekday: "short" }
 const time = (iso) => (iso ? Date.parse(iso) || 0 : 0)
 const targetAt = (row) => time(row.nextTargetAt) || time(row.resolutionTargetAt)
 
-/** Noktanın tonu: geçen kırmızı, 24 saat içinde dolan sarı, ileridekiler marka, hedefsiz boş. */
 function toneOf(col, row, now) {
   if (col.key === "late") return "danger"
   const at = targetAt(row)
@@ -38,7 +37,6 @@ function label(col, t, locale, now) {
   return getDateTimeFormat(locale, WEEKDAY).format(now + col.offset * DAY)
 }
 
-/** Sütun: üstte sayı, ortada nokta yığını (en çok 5 sıra; fazlası "+n"), altta ad. */
 function Column({ col, now, onOpen }) {
   const { t, locale } = useLocale()
   const name = label(col, t, locale, now)
@@ -74,7 +72,6 @@ function Column({ col, now, onOpen }) {
   )
 }
 
-/** Haftanın özeti (geniş kart): bu hafta dolan hedef ve en yoğun gün. */
 function Foot({ cols, now }) {
   const { t, locale } = useLocale()
   const days = cols.filter((c) => c.key === "day")
@@ -92,12 +89,6 @@ function Foot({ cols, now }) {
   )
 }
 
-/**
- * TIBOT · PİST — hedeflerin nereye düştüğü: sana atanan her talep bir nokta, hedef gününün
- * sütununda (`tibotDeck.runway`). Dar kartta Geçti · Bugün · Yarın · Hafta · Sonra, genişte
- * Geçti · yedi gün · Sonra ve altta haftanın özeti. Bugün yumuşak bir zeminde; renk anlamı sayı ve
- * adla da söylenir. Sütuna basınca o günün talepleri (`TibotStatPop`), talebe basınca ayrıntı.
- */
 export default function TibotRunwayWidget({ className }) {
   const { t } = useLocale()
   const now = useMinuteNow().getTime()
@@ -123,7 +114,7 @@ export default function TibotRunwayWidget({ className }) {
           <WidgetEmpty icon={Ticket01Icon}>{t("tibot.noPerson")}</WidgetEmpty>
         ) : (
           <div className="tbp" data-clear={clear ? "" : undefined}>
-            {/* İki düzen de çizilir; kartın enine göre biri görünür (kap sorgusu, `tibotRunway.css`). */}
+            { }
             <ol className="tbp-cols tbp-narrow">
               {narrow.map((col) => (
                 <Column key={`${col.key}${col.offset}`} col={col} now={now} onOpen={setOpen} />

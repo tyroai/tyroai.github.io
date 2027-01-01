@@ -2,7 +2,6 @@ import { bcp47 } from "@/lib/intl-cache"
 
 const rtf = new Map()
 
-/** "2 sa önce" · "dün" — kısa göreli zaman (dilin kendi kalıbıyla). */
 export function ago(date, locale, now = Date.now()) {
   if (!date) return ""
   const tag = bcp47(locale)

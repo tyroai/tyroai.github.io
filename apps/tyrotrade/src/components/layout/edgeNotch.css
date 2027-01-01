@@ -1,16 +1,4 @@
-/* Sağ kenar çentiği — tyro'nun çentiğiyle aynı üç kabuk, tek token seti:
-   `.notch-skin[data-design="palette" | "glass-light" | "glass-brand"]`. Ray (EdgeNotch), telefon
-   şeridi (MobileNotch) ve Tercihler önizlemesi aynı sınıfı taşır; tüketiciler yalnız `--notch-*` okur.
-
-   palette — Yenilikler kartının seçili görünümünün zemini (`data-card`).
-   glass — "liquid glass": arkadaki sayfa `backdrop-filter` ile bulanık geçer, kenarda 1px ışık
-   çizgisi, yüzeyde ağır ağır kayan parıltı. Cam TEMAYI izler: açıkta süt, koyuda duman.
-
-   ⚠️ `@supports` bloğu: göreli renkte açıklığı biz belirleriz, ton paletin; desteklenmeyen bir
-   fonksiyon özel değişkene yazılırsa `var()` okuyan her kural düşer.
-   ⚠️ `--notch-hot-*` = paletin üç durağı, yalnız okunurluk tabanı/tavanı ayarlı. */
 .notch-skin {
-  /* palette · Ses · Çekim */
   --notch-bg: color-mix(in oklab, var(--brand-via) 30%, #060b14);
   --notch-ink: color-mix(in oklab, var(--brand-to) 14%, #eef3fb);
   --notch-raised: color-mix(in oklab, var(--brand-via) 34%, #101a2c);
@@ -24,7 +12,6 @@
   --notch-focus: rgb(255 255 255 / 0.3);
 }
 .notch-skin[data-card="light"] {
-  /* palette · Ses · Açık — temayı izleyen kabuk */
   --notch-bg: color-mix(in oklab, var(--sidebar) 50%, #ffffff);
   --notch-ink: var(--foreground);
   --notch-raised: color-mix(in oklab, var(--notch-ink) 8%, transparent);
@@ -42,7 +29,6 @@
   --notch-on-hot: #0c1422;
 }
 
-/* glass-light · açık tema: beyaz süt */
 .notch-skin[data-design="glass-light"],
 .notch-skin[data-design="glass-brand"] {
   --notch-glass-fill: rgb(255 255 255 / 0.56);
@@ -60,21 +46,12 @@
   --notch-hot-3: color-mix(in oklab, var(--brand-to) 75%, #17243c);
   --notch-on-hot: #ffffff;
   --notch-focus: color-mix(in oklab, var(--notch-ink) 35%, transparent);
-  /* palette kabuğunun dolgusu cam kabukta çizilmez; token yine tanımlı
-     kalır ki var() zinciri kırılmasın. */
   --notch-bg: transparent;
 }
-/* glass-light YALNIZ · daha açık süt. %56'lık dolguda camın ARKASINDAKİ gölge (silüetin
-   sola-aşağı kaymış bulanık kopyası) yarı saydam camdan geçip gövdeyi griye
-   çekiyordu; dolgu %56 → %84, gölge 0,22 → 0,13. Cam hâlâ arkasını geçiriyor
-   (bulanıklık + doygunluk aynı), yalnız süt daha beyaz. Koyu tema ve palet
-   camı değişmedi — `.dark` kuralı daha özgül, glass-brand kendi dolgusunu
-   aşağıda yazıyor. */
 .notch-skin[data-design="glass-light"] {
   --notch-glass-fill: rgb(255 255 255 / 0.84);
   --notch-glass-shadow: rgb(20 25 31 / 0.13);
 }
-/* glass · koyu tema: duman */
 .dark .notch-skin[data-design="glass-light"],
 .dark .notch-skin[data-design="glass-brand"] {
   --notch-glass-fill: rgb(255 255 255 / 0.09);
@@ -90,7 +67,6 @@
   --notch-hot-3: color-mix(in oklab, var(--brand-to) 70%, #ffffff);
   --notch-on-hot: #0c1422;
 }
-/* glass-brand · aynı cam + paletin gradyan tint'i */
 .notch-skin[data-design="glass-brand"] {
   --notch-glass-fill: rgb(255 255 255 / 0.4);
   --notch-tint-1: color-mix(in oklab, var(--brand-from) 46%, transparent);
@@ -168,10 +144,6 @@
   }
 }
 
-/* Camın yüzeyinde ağır ağır kayan parıltı — "liquid". Yalnız cam kabukta ve yalnız hareket
-   azaltılmamışsa. ⚠️ Dururken DONUK, imleç çentikteyken kaldığı yerden kayar: sürekli kayma her
-   karede camın bulanıklığını (`backdrop-filter` + SVG kırpma + `mix-blend`) yeniden çizdiriyordu —
-   sekmenin boştaki işlemci yükünün yarısından fazlası, her sayfada (docs/performance.md). */
 @keyframes notch-liquid {
   0%,
   100% {
@@ -210,10 +182,6 @@
   }
 }
 
-/* ÇENTİK OLUĞU — Panel ve Sohbet rayın altına girmesin. `[data-notch]`a bağlı: çentik yokken
-   (sohbet paneli açık, dar ekran, öteki sayfalar) oluk da yok. Aralık bilinçli: içerik kutusu
-   ortalı ve ekran genişledikçe sağdaki boşluk büyüyor; ~1600px'ten sonra ray zaten boşluğa düşer,
-   orada oluk sayfayı sebepsiz sola kaydırırdı. */
 @media (min-width: 1024px) and (max-width: 1599px) {
   [data-notch="on"] .notch-gutter {
     padding-right: 6.5rem;

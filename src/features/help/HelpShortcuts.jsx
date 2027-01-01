@@ -9,11 +9,6 @@ const isMac = () =>
   typeof navigator !== "undefined" &&
   /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent || "")
 
-/**
- * Uygulamada GERÇEKTEN var olan kısayollar (kaynakları: DashboardLayout mod+k, sayfa
- * aramaları `/`, ChatDock Esc, ChatComposer Enter, FeedPostDialog j/k, Self Servis
- * `useFormKeys`). Yenisi eklenirse buraya da. `combos`: alternatif tuş dizileri.
- */
 function groups(mod) {
   return [
     [
@@ -42,7 +37,6 @@ function groups(mod) {
   ]
 }
 
-/** Klavye kısayolları — yalnız ince işaretçide (telefonda klavye kısayolu anlamsız). */
 export function HelpShortcuts({ wide = false }) {
   const { t, locale } = useLocale()
   return (
@@ -52,7 +46,7 @@ export function HelpShortcuts({ wide = false }) {
       className="hidden scroll-mt-28 space-y-3 pointer-fine:block"
       style={OFFSCREEN_STYLE}
     >
-      {/* tabIndex -1: "Arama ve komut paleti" işlevinin çapası odağı buraya taşır (klavyeyle gelen yerini kaybetmesin). */}
+      { }
       <h2
         id={`${SHORTCUTS_ID}-title`}
         tabIndex={-1}

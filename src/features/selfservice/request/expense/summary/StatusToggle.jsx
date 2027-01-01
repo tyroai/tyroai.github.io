@@ -7,13 +7,6 @@ import { cn } from "@/lib/utils"
 import { countText } from "../../../kinds"
 import { RULE } from "./summaryUi"
 
-/**
- * Sıkı özetin durum düğmesi, durum renkleriyle: kırmızı eksik alan sayısı (gönderme denendiyse
- * alt şeritteki hata sayısı, `errors`) ya da yeşil "Tüm kalemler hazır", varsa sarı uyarı
- * sayısı; basınca özetin ayrıntısı
- * (eksikler, fişler, kategoriler, yönetici) açılır. Telefonda toplamın altında tam genişlik
- * satır, şeritte toplamın sağında.
- */
 export function StatusToggle({ missing, errors, warnings, tried, open, onToggle, controls }) {
   const { t, locale } = useLocale()
   return (
@@ -35,7 +28,6 @@ export function StatusToggle({ missing, errors, warnings, tried, open, onToggle,
         )}
       >
         {missing ? (
-          // Eksik: kırmızı halka; denendikten sonra dolu (hata).
           <span
             aria-hidden="true"
             className={cn(

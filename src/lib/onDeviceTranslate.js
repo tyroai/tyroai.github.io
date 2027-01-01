@@ -1,21 +1,11 @@
 import { bcp47 } from "@/lib/intl-cache"
 
-/**
- * Cihazda çeviri — tarayıcının yerleşik Translator ve LanguageDetector API'leri (masaüstü Chrome
- * 138+; mobilde yok). Metin cihazdan çıkmaz, anahtar ve ağ isteği yok. API yoksa ya da dil çifti
- * desteklenmiyorsa çağıran sohbete düşer.
- */
 
-/** Hedef dil seçenekleri: arayüz dilleri + ofislerin dilleri (Çin, Romanya, Hollanda, Venezuela). */
 export const TRANSLATE_TARGETS = ["tr", "en", "ru", "ar", "zh", "ro", "nl", "es"]
 
-// Bundan düşük güvenle dil "bilinmiyor" sayılır (kısa ya da karışık metin).
 const MIN_CONFIDENCE = 0.5
-// `availability()` bazı Chromium kurulumlarında hiç dönmüyor (ölçüldü: başsız Chromium 153):
-// bu sürede yanıt yoksa cihazda çeviri yok sayılır.
 const ANSWER_MS = 2500
 
-// Model inerken bu kadar süre ilerleme gelmezse vazgeçilir (ağ paketi engelliyor olabilir).
 const STALL_MS = 10_000
 
 const withTimeout = (promise, ms) =>
@@ -30,7 +20,6 @@ export function onDeviceTranslateSupported() {
 
 let ready = null
 
-/** Cihazda çeviri kullanılabilir mi — oturumda bir kez sorulur (`Promise<boolean>`). */
 export function onDeviceTranslateReady() {
   ready ??= onDeviceTranslateSupported()
     ? withTimeout(globalThis.LanguageDetector.availability(), ANSWER_MS).then(
@@ -41,7 +30,6 @@ export function onDeviceTranslateReady() {
   return ready
 }
 
-/** Hedef: kaynak arayüz dilinden farklıysa arayüz dili; aynıysa İngilizce (arayüz İngilizceyse Türkçe). */
 export function pickTarget(source, uiLang) {
   if (source !== uiLang) return uiLang
   return uiLang === "en" ? "tr" : "en"
@@ -52,10 +40,6 @@ const primary = (tag) =>
     .toLowerCase()
     .split("-")[0]
 
-/**
- * Modeli kurar (`api.create`); indirme gerekiyorsa `onProgress(0–1)`. İlerleme `STALL_MS` boyunca
- * durursa reddeder; sonradan gelen model kapatılır.
- */
 export function createWatched(api, options, onProgress) {
   return new Promise((resolve, reject) => {
     let settled = false
@@ -96,7 +80,6 @@ export function createWatched(api, options, onProgress) {
   })
 }
 
-/** Metnin dili (`"ru"`); güvenle bilinmiyorsa `null`. */
 export async function detectLanguage(text, onProgress) {
   const detector = await createWatched(globalThis.LanguageDetector, {}, onProgress)
   try {
@@ -108,10 +91,6 @@ export async function detectLanguage(text, onProgress) {
   }
 }
 
-/**
- * Çevirir; dil çifti cihazda yoksa `null`. Dil paketi iniyorsa `onProgress(0–1)` (ilk kullanımda
- * tarayıcı paketi indirir; düğmeye basış bunun için gereken kullanıcı etkileşimi).
- */
 export async function translateOnDevice(text, { source, target, onProgress }) {
   const pair = { sourceLanguage: source, targetLanguage: target }
   const answer = await withTimeout(globalThis.Translator.availability(pair), ANSWER_MS).catch(
@@ -128,7 +107,6 @@ export async function translateOnDevice(text, { source, target, onProgress }) {
 
 const names = new Map()
 
-/** Dilin adı arayüz dilinde ("Rusça"); dil başına bir kez kurulur. */
 export function languageName(code, locale) {
   let dn = names.get(locale)
   if (!dn) {

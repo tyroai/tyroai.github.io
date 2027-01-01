@@ -10,10 +10,6 @@ import { EditWindow } from "../EditWindow"
 import { FIELD, Labeled } from "../matrix/fields"
 import { BTN } from "../ui"
 
-/**
- * Kapasite varsayımları (şartname "Kapasite parametreleri"): plan başlangıcı, günlük saat,
- * danışman destek ve yazılımcıyla çalışma, kapanış günü, plan ufku. Sayılar sınırlara kırpılır.
- */
 export default function AssumptionsDialog({ onClose }) {
   const { rt, locale } = useRmText()
   const { data } = useRm()

@@ -12,9 +12,7 @@ import {
 import { returnPath } from "@/lib/sections"
 import { cn } from "@/lib/utils"
 
-// Ayrı uygulama gibi duran bölümlerin (`lib/sections`) kenar menüsü parçaları.
 
-/** "tyro'ya geç": TYRO'daki "Yeni sohbet" hapıyla aynı yer ve dil; gelinen sayfaya döner. */
 export function SectionSwitch({ label }) {
   const navigate = useNavigate()
   return (
@@ -53,7 +51,6 @@ export function SectionGroup({ label, className, children }) {
   )
 }
 
-/** `active`: açık sayfa. `pressed`: sayfa değil, seçili bir görünüm (yan çizgisiz). */
 export function SectionRow({ icon, label, active, pressed, onClick }) {
   return (
     <SidebarMenuItem className="relative">

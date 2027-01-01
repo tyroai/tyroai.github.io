@@ -1,97 +1,23 @@
 import { STATUS, graphGet, graphPatch, graphPost, parseGraphDateTime } from "@/lib/graph"
 import { resultCause } from "@/lib/errorCause"
 
-/**
- * ═══════════════════════════════════════════════════════════════════════
- *  MICROSOFT TO DO — "Bugünün odağı"nın kaynağı (2026-09-29)
- * ═══════════════════════════════════════════════════════════════════════
- *
- * İstek: *"Outlook'ta To Do'ya erişip yönetebiliyor muyuz — herkes kendi
- * hesabındakini? Bugünün odağındaki işler için orayı kullanamaz mıyız?"*
- * Karar (aynı gün, kullanıcının seçimi): kart **bugün teslim edilecek ve
- * gecikmiş** görevleri gösterir, bugün bitenler üstü çizili; karttan eklenen
- * iş varsayılan "Görevler" listesine BUGÜNÜN tarihiyle düşer.
- *
- * ⚠️ **İZİN `Tasks.ReadWrite` (delegated) ve `loginRequest`te DEĞİL.** Kayıtta
- * verildi (2026-09-29) ama girişe eklenmesi ancak "Granted for TYRO"
- * teyidinden sonra — onaysız bir kapsam girişin TAMAMINI "Approval required"
- * duvarına çevirir (msal.js). Belirteç sessizce alınıyor; alınamazsa
- * (`denied`) kart yerel listeye düşüp "To Do'ya bağlan" diyor.
- *
- * ⚠️ **TESLİM TARİHİ BİR GÜN, AN DEĞİL.** To Do yalnız tarih seçtiriyor ve
- * `dueDateTime`ı o günün UTC gece yarısı olarak saklıyor. Yerel saate ÇEVRİLMEZ:
- * UTC−5'teki birinde gece yarısı bir önceki güne düşer ve her görev bir gün
- * erken görünürdü (takvimin tüm gün etkinliklerindeki klasik hatanın aynısı).
- * Gün, `dateTime`ın TARİH KISMI. Tamamlanma ise gerçek bir an olabilir —
- * orada yerel güne çevriliyor (`parseGraphDateTime`); gece yarısına yakın
- * bitirilen bir iş aksi hâlde "dün" sayılırdı.
- *
- * ⚠️ **"GÜNÜM" (My Day) OKUNAMIYOR.** Graph'ın To Do API'si o görünümü
- * vermiyor; "bugün" bu yüzden teslim tarihiyle tanımlı.
- *
- * ⚠️ **HİÇBİR LİSTE ATLANMAZ.** Kart To Do'nun "Planlanan" görünümü gibi BÜTÜN
- * listelere bakıyor (işaretli e-postalar dahil) — yalnız varsayılan listeye
- * bakmak, başka bir listede bugüne planlanmış işi sessizce gizlerdi.
- *
- * ⚠️ **OKUNAMAYAN LİSTE SESSİZCE DÜŞMEZ, AMA KARTI DA DÜŞÜRMEZ** (2026-09-29,
- * üretimde "şu an ulaşılamıyor" görüldükten sonra). İlk sürüm tek bir
- * listenin hatasında TÜM sonucu `error` yapıyordu; kalıcı olarak okunamayan
- * tek bir liste (paylaşılmış, işaretli e-postalar, kısıtlanmış) kartı hiç
- * açılmaz hâle getirirdi. Artık okunan listeler çiziliyor ve kart kaç listenin
- * okunamadığını SÖYLÜYOR (`skipped`) — "soramadık ≠ veri yok" kuralı eksik
- * listeyi eksik diye göstermekle korunuyor. Yalnız listelerin kendisi ya da
- * listelerin HEPSİ okunamazsa `error`.
- *
- * ⚠️ **AYNI ANDA EN ÇOK İKİ LİSTE** (`LIST_CONCURRENCY`). To Do, Exchange
- * posta kutusunun üstünde çalışıyor ve Exchange bir uygulamaya posta kutusu
- * başına 4 eşzamanlı istek tanıyor; fazlası 429. İlk sürüm 12 listeyi aynı
- * anda soruyordu ve Akışım o sırada aynı kutuya takvim ve posta da soruyor.
- * Kalan 429'lar (ve CORS'suz kısıtlama cevabının `TypeError`ı) graph.js'in
- * `retry`ıyla yeniden deneniyor.
- *
- * ⚠️ **HATA KENDİNİ ANLATIR.** Her başarısız istek `[todo]` önekiyle HTTP
- * kodunu, Graph'ın hata kodunu ve cümlesini konsola yazıyor, kartın hata
- * satırı da kısa hâlini gösteriyor (`detail`). Gerçek To Do'yu buradan
- * çağıramadığımız için bir sonraki arıza ancak böyle adını söyler.
- */
 
 export const TODO_SCOPES = ["Tasks.ReadWrite"]
-// ⚠️ Aşağıdaki yardımcıların bir kısmı İHRAÇ ediliyor: To-Do sayfası
-// (`lib/todoBoard.js`) aynı sayfalama, havuz, yeniden deneme ve gün kurallarını
-// kullanıyor — ikinci bir kopya, iki yüzeyin aynı görevi farklı güne koyması
-// demekti (tarih kuralı dosya başında).
 
-/*
- * ⚠️ **`$select` YOK — To Do onu REDDEDİYOR** (2026-09-29, üretimde ölçüldü:
- * kart "Teknik ayrıntı: HTTP 400 · invalidRequest" dedi). İlk sürüm hem liste
- * hem görev sorgularında `$select` taşıyordu; belge yalnız "bazı OData
- * parametreleri desteklenir" diyor ve sahadaki kayıtlar görev listesinde
- * `$select`in 400 döndürdüğünü söylüyor. Liste çağrısının yedeği olmadığı için
- * bütün kart düşüyordu. `$filter=status ne 'completed'` ve `$top` sahada
- * çalışan biçimler (Microsoft Q&A'nın kabul edilmiş cevabı). Bir sorguya
- * parametre EKLEYEN kişi onu gerçek To Do'da denemeden eklememeli — sahte
- * sunucu her parametreyi kabul ediyordu, hatayı o yüzden görmedi.
- */
-/** Aynı anda sorulan liste sayısı — gerekçe dosya başında. */
 export const LIST_CONCURRENCY = 2
-/** Geçici hatada (429 · 50x · ağ) yeniden deneme sayısı. */
 export const RETRY = 2
-/** Yeniden denemeden sonra da düşen bu kodlarda süzgeçsiz yedek sorulmaz — sorgu değil yük sorunu. */
 const TRANSIENT_HTTP = new Set([429, 502, 503, 504])
 
-/** Yerel takvim günü — `toISOString()` DEĞİL (UTC'de gün kayar). */
 export function localDayKey(d = new Date()) {
   const p = (n) => String(n).padStart(2, "0")
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`
 }
 
-/** Teslim tarihi: `dateTime`ın tarih kısmı (gerekçe dosya başında). */
 export function dueDayOf(value) {
   const raw = value?.dateTime
   return typeof raw === "string" && /^\d{4}-\d{2}-\d{2}/.test(raw) ? raw.slice(0, 10) : null
 }
 
-/** Tamamlanma günü: gerçek bir an, yerel güne çevrilir. */
 export function completedDayOf(value) {
   const d = parseGraphDateTime(value)
   return d ? localDayKey(d) : null
@@ -112,10 +38,6 @@ export async function getPages(instance, account, path, pages) {
   return { status: STATUS.ready, data: out }
 }
 
-/**
- * Başarısız cevabın kodu: "Graph · HTTP 400 · invalidRequest · lists". Son parça HANGİ çağrının
- * düştüğü (`lists` · `tasks`): ilk üretim hatası yalnız kodu söyledi. Biçim `errorCause`ta.
- */
 export const describeFailure = resultCause
 
 export const isPermanent = (res) =>
@@ -128,7 +50,6 @@ export function warnFailure(what, res) {
   )
 }
 
-/** `items` üzerinde en çok `limit` iş aynı anda — sıra korunur. */
 export async function mapPool(items, limit, fn) {
   const out = new Array(items.length)
   let next = 0
@@ -143,11 +64,6 @@ export async function mapPool(items, limit, fn) {
   return out
 }
 
-/**
- * Bir To Do görevini kartın biçimine çevirir; bugünün odağına girmiyorsa
- * `null`. Giren: açık ve teslimi bugün ya da geçmiş; ya da BUGÜN bitmiş ve
- * teslimi bugün ya da geçmiş (erken bitirilen yarının işi bugünün değil).
- */
 export function toFocusTask(task, listId, today) {
   if (!task?.id) return null
   const dueKey = dueDayOf(task.dueDateTime)
@@ -166,14 +82,12 @@ export function toFocusTask(task, listId, today) {
   }
 }
 
-/** Açıklar önce (en eski teslim başta), bitenler sonda. */
 export function focusOrder(a, b) {
   if (a.done !== b.done) return a.done ? 1 : -1
   if (a.dueKey !== b.dueKey) return a.dueKey < b.dueKey ? -1 : 1
   return a.created < b.created ? -1 : a.created > b.created ? 1 : 0
 }
 
-/** Varsayılan listeye bugünün tarihiyle yeni görev. `done`: taşınan yerel iş bitmişse. */
 export async function createFocusTask(
   instance,
   account,
@@ -185,7 +99,6 @@ export async function createFocusTask(
     retry: RETRY,
     body: {
       title,
-      // Gün, UTC gece yarısı — To Do'nun kendi saklama biçimi (dosya başı).
       dueDateTime: { dateTime: `${today}T00:00:00.0000000`, timeZone: "UTC" },
       ...(done ? { status: "completed" } : {}),
     },
@@ -215,11 +128,6 @@ export function setFocusTaskDone(instance, account, { listId, taskId, done }) {
   })
 }
 
-/**
- * Karttaki × görevi SİLMEZ, teslim tarihini kaldırır: iş To Do'da durur,
- * yalnız bugünün odağından çıkar. Birinin To Do'daki işini bu ekrandan yok
- * etmek geri alınamaz bir iş olurdu.
- */
 export function clearFocusTaskDue(instance, account, { listId, taskId }) {
   return graphPatch(instance, account, {
     path: `/me/todo/lists/${enc(listId)}/tasks/${enc(taskId)}`,

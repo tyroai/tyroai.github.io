@@ -1,10 +1,6 @@
-// Kurulum tabloları (şartname rLk + v5.9 kategoriler + v6.0 kategori ekipleri + v6.6 renkler):
-// ekipler, unvanlar, öncelikler, durumlar, ülkeler ve proje kategorileri. Ad değişikliği
-// kullanıldığı her kayda yansır; kullanılan değer başka değere taşınmadan silinmez.
 import { projectColor } from "./project"
 
 export const LK_KINDS = ["teams", "titles", "prios", "statuses", "countries"]
-// Sistem kayıtları: adı değişmez, silinmez (şartname LK_LOCK; v5.3 "Müdür" eklendi).
 export const LK_LOCK = {
   titles: ["Yönetici", "Müdür"],
   statuses: ["Tamamlandı"],
@@ -26,7 +22,6 @@ const nrm = (s) =>
 export const lkKey = (kind, x) => (kind === "countries" ? x.code : x.name)
 export const lkLocked = (kind, x) => (LK_LOCK[kind] || []).includes(lkKey(kind, x))
 
-/** Değerin kullanıldığı yerler: [{ where, items }] (`rm.setup.use.*`). */
 export function lkUse(S, kind, v) {
   const out = []
   const add = (where, items) => items.length && out.push({ where, items })
@@ -63,13 +58,11 @@ export function lkUse(S, kind, v) {
 
 export const countUses = (u) => u.reduce((a, x) => a + x.items.length, 0)
 
-/** Aynı ad (ülkede kod) tabloda var mı? Türkçe harf ve noktalama duyarsız. */
 export function lkDup(S, kind, v, skip = -1) {
   const k = nrm(v)
   return (S.lk?.[kind] || []).some((x, i) => i !== skip && nrm(lkKey(kind, x)) === k)
 }
 
-/** Değeri kullanan her kaydı yeni değere geçirir (şartname lkRename/lkReplace). */
 export function lkRewrite(S, kind, from, to) {
   if (kind === "teams") for (const r of S.resources) if (r.team === from) r.team = to
   if (kind === "titles") for (const r of S.resources) if (r.role === from) r.role = to
@@ -84,7 +77,6 @@ export function lkRewrite(S, kind, from, to) {
   }
 }
 
-/** Satırın bir alanını yazar; ad değişince (ülke hariç) kullanıldığı her kayıt da değişir. */
 export function lkSet(S, kind, i, field, value) {
   const x = S.lk[kind][i]
   if (!x) return
@@ -97,7 +89,6 @@ export function lkAdd(S, kind, o) {
   S.lk[kind] = [...(S.lk[kind] || []), o]
 }
 
-/** Siler; kullanılıyorsa önce kayıtlar `replaceWith` değerine taşınır (şartname "Taşı ve sil"). */
 export function lkDelete(S, kind, key, replaceWith = null) {
   if (replaceWith != null) lkRewrite(S, kind, key, replaceWith)
   S.lk[kind] = S.lk[kind].filter((x) => lkKey(kind, x) !== key)
@@ -110,7 +101,6 @@ export function lkMove(S, kind, i, d) {
   ;[a[i], a[j]] = [a[j], a[i]]
 }
 
-// Kategori renkleri göz yormasın: koyu renk açık tona çevrilir (v6.6 soften).
 const hex = (c) => /^#[0-9a-f]{6}$/i.test(c || "")
 const lumi = (c) => {
   const v = [1, 3, 5]
@@ -130,7 +120,6 @@ export function soften(c) {
   return out().toUpperCase()
 }
 
-/** Proje renkleri ilk kategoriden (v6.6 syncColors); eski renk `color0`da kalır. */
 export function syncColors(S) {
   for (const p of S.projects) {
     const c = projectColor(S, p.cats)
@@ -141,7 +130,6 @@ export function syncColors(S) {
   }
 }
 
-/** Kategori adı hatası: "required" · "taken" ya da null. */
 export function catError(S, name, skip = -1) {
   const n = String(name || "").trim()
   if (!n) return "required"
@@ -154,7 +142,6 @@ export function catAdd(S, { name, color, teams }) {
   syncColors(S)
 }
 
-/** Kategoriyi günceller; ad değişince projelerdeki kategori adı da değişir. */
 export function catSet(S, i, patch) {
   const c = S.pcats[i]
   if (!c) return
@@ -185,11 +172,6 @@ export function catMove(S, i, d) {
   syncColors(S)
 }
 
-/**
- * Kategori taslağını uygular: silinenler projelerden düşer, ad değişiklikleri iki adımda (takas
- * güvenli) projelere yansır, renkler yumuşar, proje renkleri ilk kategoriden eşitlenir.
- * `rows`: [{ k, orig, name, color, teams, … }], `gone`: silinen kategori adları.
- */
 export function applyCatDraft(S, rows, gone) {
   const cats = (fn) => {
     for (const p of S.projects) p.cats = fn(p.cats || [])

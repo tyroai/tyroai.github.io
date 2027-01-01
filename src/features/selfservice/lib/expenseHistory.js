@@ -2,15 +2,9 @@ import { EXPENSE_CATEGORIES } from "@/data/hrValues"
 import { parseAmount } from "@/lib/requestForm"
 import { statusKind } from "@/lib/selfServiceStatus"
 
-/**
- * MASRAF GEÇMİŞİ — kişinin ERP'deki masraf raporlarından form için iki saf hesap: kategori
- * seçicinin "Son kullandıkların"ı ve "daha önce girilmiş olabilir" uyarısı. Reddedilen ve iptal
- * edilen raporlar sayılmaz: ERP'de duran bir harcama değiller, yeniden girilmeleri olağan.
- */
 
 const TITLES = new Set(EXPENSE_CATEGORIES)
 const VOID = new Set(["rejected", "cancelled"])
-// Kuruş altı fark aynı tutar (ERP ondalığı ile yazılan tutarın yuvarlaması).
 const CENT = 0.005
 
 const isDay = (d) => d instanceof Date && !Number.isNaN(d.getTime())
@@ -23,7 +17,6 @@ const currencyOf = (c) =>
     .trim()
     .toUpperCase() || "TRY"
 
-/** ERP'de duran raporların kalemleri (`{ report, line }`). */
 function* standingLines(expenses) {
   for (const report of expenses ?? []) {
     if (!report || VOID.has(report.statusKind ?? statusKind(report.status))) continue
@@ -31,11 +24,6 @@ function* standingLines(expenses) {
   }
 }
 
-/**
- * En çok kullanılan kategoriler (formun başlıklarıyla): son `months` ayın kalemleri sayılır,
- * önce sayı sonra en yeni kullanım, eşitse ad. Formda olmayan başlık (ERP'nin bilinmeyen
- * değeri) düşer. Dönüş: en çok `max` başlık; geçmiş yoksa boş dizi.
- */
 export function recentCategories(expenses, { today = new Date(), max = 3, months = 12 } = {}) {
   const from = new Date(today.getFullYear(), today.getMonth() - months, today.getDate())
   const by = new Map()
@@ -53,11 +41,6 @@ export function recentCategories(expenses, { today = new Date(), max = 3, months
     .map((e) => e.title)
 }
 
-/**
- * Formdaki kalemin ERP'deki olası eşi: aynı gün, aynı para birimi, aynı tutar ve aynı kategori
- * (kalemde kategori seçilmemişse kategoriye bakılmaz). Engellemez, yalnız uyarır. Dönüş:
- * `{ number, date, category, amount, currency }` ya da null (tutar ya da tarih yoksa da null).
- */
 export function submittedMatch(values, expenses, locale = "tr") {
   const amount = parseAmount(values?.amount, locale)
   const date = values?.date
@@ -80,7 +63,6 @@ export function submittedMatch(values, expenses, locale = "tr") {
   return null
 }
 
-/** Formun ERP'de eşi olabilecek kalemleri: `[{ rowId, n, match }]`, kalem sırasıyla. */
 export function submittedRows(rows, expenses, locale = "tr") {
   if (!expenses?.length) return []
   const out = []

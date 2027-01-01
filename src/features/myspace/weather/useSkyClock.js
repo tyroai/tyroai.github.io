@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react"
 
-/** Kart ekranda mı — değilse süs döngüleri durur (CSS `data-live`). */
 export function useOnScreen(ref) {
   const [on, setOn] = useState(true)
   useEffect(() => {
@@ -13,11 +12,6 @@ export function useOnScreen(ref) {
   return on
 }
 
-/**
- * Dakika saati — bir sonraki DAKİKA SINIRINA kurulan zamanlayıcı ve sekmeye
- * dönüşte anında (tarih hapının kuralı: `setInterval(60 sn)` mount anından
- * saydığı için görünen saat 59 saniyeye kadar geri kalırdı).
- */
 export function useMinuteClock() {
   const [now, setNow] = useState(() => new Date())
   useEffect(() => {

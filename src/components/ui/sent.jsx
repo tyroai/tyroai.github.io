@@ -13,8 +13,6 @@ const SENT_TIMES = [
   0.95, 1,
 ];
 
-// The first plane pulls back, banks, and accelerates beyond the top-right
-// edge. A second full plane follows the same route from the bottom left.
 const departingPlaneVariants = {
   normal: {
     transform: 'translate(0%, 0%) rotate(0deg)',
@@ -80,8 +78,6 @@ const generatedGeometryVariants = {
   animate: { visibility: 'visible', transition: { duration: 0 } },
 };
 
-// Temporary launch trails grow behind the plane, move back toward the bottom
-// left, and clear before the replacement arrives.
 const trailVariants = {
   normal: { pathLength: 0, pathOffset: 0, visibility: 'hidden' },
   animate: (i) => ({

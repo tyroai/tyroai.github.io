@@ -1,6 +1,3 @@
-// Proje formu, silme ve yapılacak işler (şartname: çekirdek saveProject + v5.3 · v5.7 · v5.8 ·
-// v5.9 · v6.0 · v6.1 · v6.5 yamaları). Form yalnız kendi alanlarını yazar; ekip, ★ yöneticiler,
-// kapsam gibi formda olmayan alanlar korunur (şartname nesneyi baştan kurup sonra yamalıyordu).
 import { toDay } from "@/lib/rm/engine/dates"
 import { applyDates, shiftRules, uid } from "./ops"
 
@@ -11,7 +8,6 @@ const fold = (s) =>
     .toLocaleLowerCase("tr-TR")
     .replace(/[ışğüöçâî]/g, (c) => FOLD[c])
 
-/** Ad'dan boş bir kod: ilk üç harf; doluysa iki harf + sıra (şartname autoCode). */
 export function autoCode(st, name) {
   const base =
     fold(name)
@@ -23,7 +19,6 @@ export function autoCode(st, name) {
   return c
 }
 
-/** Projenin rengi ilk kategorisinin rengi; kategorisizse nötr (v6.6). */
 export function projectColor(st, cats) {
   const pc = cats?.[0] && (st.pcats || []).find((x) => x.name === cats[0])
   return pc ? pc.color : NEUTRAL
@@ -44,7 +39,6 @@ export const statusList = (st) =>
     "Tamamlandı",
   ])
 
-/** Yeni projenin boş formu (şartname: öncelik P2, durum "Başlatılmadı", başlangıç plan başı). */
 export function blankProject(st, planStartIso) {
   const prios = prioList(st)
   const statuses = statusList(st)
@@ -66,7 +60,6 @@ export function blankProject(st, planStartIso) {
   }
 }
 
-/** Form alanlarının hataları: { alan: kod } (`rm.pform.err.*`). Boşsa geçerli. */
 export function projectErrors(st, id, f) {
   const e = {}
   const code = String(f.code || "").trim()
@@ -82,7 +75,6 @@ export function projectErrors(st, id, f) {
   return e
 }
 
-/** Yapılacak işleri temizler (boşlar düşer, 300 karakter) ve eski `tasks` alanını eşitler. */
 export function syncTodo(p, todo) {
   p.todo = (todo || [])
     .filter((x) => x && String(x.t || "").trim())
@@ -90,10 +82,6 @@ export function syncTodo(p, todo) {
   p.tasks = p.todo.map((x) => x.t)
 }
 
-/**
- * Projeyi yazar. Yeni projede kimlik `id`. Düzenlemede tarih değiştiyse kurallar önce kayar
- * (v5.3), saati olan kişilerde toplam iş korunarak günlük saat yeniden hesaplanır (v6.1, `s0`).
- */
 export function saveProject(S, id, f, { isNew, s0, workN }) {
   const fields = {
     code: String(f.code).trim().toUpperCase(),
@@ -112,7 +100,6 @@ export function saveProject(S, id, f, { isNew, s0, workN }) {
     locked: false,
   }
   if (isNew) {
-    // Simülasyondan açılan projede ekip formla gelir (şartname simgo).
     const team = (f.team || []).map((x) => ({ rid: x.rid }))
     const p = { id, ...fields, weight: 2, milestone: "", scope: "", team, mgrs: [] }
     syncTodo(p, f.todo)
@@ -130,7 +117,6 @@ export function saveProject(S, id, f, { isNew, s0, workN }) {
   if (s0 && Object.values(s0).some((x) => x.tot > 0)) applyDates(S, id, p.start, p.end, s0, workN)
 }
 
-/** Projeyi ve bütün izlerini siler: kurallar, elle günler; aksiyon ve iş bağları çözülür. */
 export function deleteProject(S, id) {
   S.projects = S.projects.filter((x) => x.id !== id)
   for (const a of S.actions || []) if (a.projectId === id) a.projectId = ""
@@ -139,7 +125,6 @@ export function deleteProject(S, id) {
   S.asg = (S.asg || []).filter((x) => x.pid !== id)
 }
 
-/** Projenin iş listesi; eski düz `tasks` ("✓ …" bitmiş sayılır) listeye çevrilir (v5.4). */
 export function todoOf(p) {
   if (Array.isArray(p.todo)) return p.todo.map((x) => ({ ...x }))
   return (p.tasks || [])
@@ -154,7 +139,6 @@ export function todoOf(p) {
     .filter((x) => x.t)
 }
 
-/** Ayrıntı panelinden iş listesi değişikliği: fn(todo) listeyi yerinde değiştirir. */
 export function changeTodo(S, id, fn) {
   const p = S.projects.find((x) => x.id === id)
   if (!p) return

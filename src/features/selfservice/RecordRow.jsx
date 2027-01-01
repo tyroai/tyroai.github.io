@@ -14,13 +14,6 @@ import { useSelfServiceV2 } from "./v2/useSelfServiceV2"
 import { LEAVE_MS } from "./v2/useV2Drafts"
 import "./freshBadge.css"
 
-/**
- * Listedeki tek kayıt — satırın tamamı ayrıntıyı açar. Rozet tonu durumdan. `isNew`: önceki
- * yüklemede olmayan kayıt (sohbette açılan talep ERP'ye yansıdı) — "Yeni" rozeti. Masaüstünde
- * fareyle üstüne gelince ya da klavye odağında tutar/durum sütununun yerinde eylemler
- * (`RowActions`); dokunmatikte yok — aynı eylemler satıra basınca açılan pencerede. Self Servis
- * v2'nin taslağında şeritte Düzenle · Sil · Onaya gönder (`RowActions`).
- */
 export function RecordRow({
   record,
   onOpen,
@@ -30,21 +23,16 @@ export function RecordRow({
   isNew = false,
 }) {
   const { t, locale } = useLocale()
-  // Telefon düzeninde kartsız, ayraçlı satır: ikon ve ok yok (sekmede ikon hep aynı).
   const phone = usePhone()
   const tab = tabOf(record.kind)
   const { title, sub, value, amounts } = describe(record, t, locale)
-  // Birden çok para birimi alt alta (her genişlikte): " + " ile tek satır sağ sütunu şişirip başlığı eziyordu.
   const stacked = amounts?.length > 1
   const tone = statusTone(record.status)
-  // Düğmeler yalnız gerektiğinde kurulur (form HTML'i her satırda üretilmesin): fare üstte, klavye
-  // odağı satırda ya da menü / imza penceresi açık. Dokunuşta kurulmaz: dokunma satırı açar.
   const [hover, setHover] = useState(false)
   const [focus, setFocus] = useState(false)
   const [busy, setBusy] = useState(false)
   const actions = !phone
   const shown = actions && (hover || focus || busy)
-  // v2 taslağı silindi: satır önce solar, sonra boyu kapanır; kayıt listeden ardından düşer.
   const leaving = Boolean(useSelfServiceV2()?.leaving?.includes(record.id))
   const li = useRef(null)
   useEffect(() => {
@@ -62,7 +50,6 @@ export function RecordRow({
     )
   }, [leaving])
   return (
-    // Ayraç içeriden başlar (ikonun hizasından, Apple listelerindeki gibi); ilk satırda yok.
     <li
       ref={li}
       onPointerEnter={actions ? (e) => e.pointerType !== "touch" && setHover(true) : undefined}
@@ -84,7 +71,6 @@ export function RecordRow({
           "group/row flex w-full min-w-0 items-center gap-3 text-start transition-colors",
           "rounded-2xl",
           phone ? "min-h-14 px-2.5 py-3" : "px-3 py-3",
-          // Zemin %2,5: gri alt satır (muted) üstünde AA kalsın (%3 ile 4,46:1).
           "hover:bg-foreground/[0.025] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand/40",
           highlighted && "bg-brand/[0.07]",
         )}
@@ -92,7 +78,6 @@ export function RecordRow({
         <span
           className={cn(
             "relative grid size-10 shrink-0 place-items-center rounded-xl bg-brand/10 text-brand-ink",
-            // Telefonda tutar ve durum hapı geniş: ikon (sekmede hep aynı) ada yer bıraksın.
             phone ? "hidden" : record.kind !== "leave" && "hidden @[30rem]/ss:grid",
           )}
         >
@@ -106,7 +91,7 @@ export function RecordRow({
         </span>
         <span data-private="" className="min-w-0 flex-1">
           <span className="flex min-w-0 items-center gap-1.5">
-            {/* Telefonda başlık iki satıra iner (masrafta iki kategori adı): kesik kalmasın. */}
+            { }
             <span
               title={title}
               className={cn(
@@ -123,7 +108,7 @@ export function RecordRow({
               </span>
             )}
           </span>
-          {/* Dar satırda alt satır alta kırılır (kesilmez); parçalar bölünmez. */}
+          { }
           <span
             className={cn(
               "line-clamp-3 text-[0.75rem]",
@@ -142,7 +127,6 @@ export function RecordRow({
           data-row-end=""
           className={cn(
             "flex shrink-0 flex-col items-end gap-1 transition-opacity duration-150",
-            // Eylemler bu sütunun yerine gelir (yazılar üst üste binmesin; satır boyu değişmez).
             shown && "@[30rem]/ss:opacity-0",
           )}
         >

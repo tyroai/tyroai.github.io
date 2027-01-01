@@ -6,10 +6,8 @@ import { LAYOUT_PAGES, PAGE_LAYOUTS, writePageLayout } from "@/lib/pageLayout"
 import { useRadioRoving } from "./ProfilePage/useRadioRoving"
 import "./pageLayoutPicker.css"
 
-// Sayfanın adı kenar çubuğundaki adıyla aynı sözlük anahtarından.
 const PAGE_NAME = { home: "nav.myspace", selfService: "nav.selfService" }
 
-// Düzenin adı ve tek satırlık farkı. Anasayfa'nın ilk düzeni ("standard") artık "Yedek".
 const labelKey = (page, id) =>
   page === "home" && id === "standard"
     ? "profile.prefs.pageLayout.home.backup"
@@ -22,15 +20,9 @@ const hintKey = (page, id) =>
     : id === "standard"
       ? "profile.prefs.pageLayout.standardHint"
       : `profile.prefs.pageLayout.${page}.${id}Hint`
-// "Deneme" etiketi: denenmek üzere sunulan düzen (bugün Self Servis'in Kartlar'ı; Anasayfa'nın
-// Kadran'ı varsayılan oldu, Sahneler de kalıcı).
 const TRIAL = { selfService: ["cards"] }
 const isTrial = (page, id) => Boolean(TRIAL[page]?.includes(id))
 
-/**
- * Anasayfa şemaları. Sahneler (varsayılan): üstte sahne şeridi, geniş karşılama kartı ve kartlar,
- * yanda sahne paneli. Yedek (ilk düzen): karşılama sütunu + kart ızgarası.
- */
 function HomeSketch({ id }) {
   if (id === "kadran")
     return (
@@ -95,7 +87,6 @@ function HomeSketch({ id }) {
   )
 }
 
-/** Düzenin küçük şeması: gerçek ekran değil, yerleşimin iskeleti (yazı yok, okuyucuya gizli). */
 function Sketch({ page, id }) {
   return (
     <span aria-hidden="true" className="plp-sketch" data-page={page} data-layout={id}>
@@ -166,7 +157,7 @@ function PageChoice({ page }) {
                   />
                 )}
               </span>
-              {/* Yeni düzenin farkı tek satırda: karoya bakınca ne değişeceği anlaşılsın. */}
+              { }
               <span className="plp-hint">{t(hintKey(page, id))}</span>
             </button>
           )
@@ -176,10 +167,6 @@ function PageChoice({ page }) {
   )
 }
 
-/**
- * Profil › Görünüm › Sayfa düzeni: her sayfa için varsayılan düzen (ilk karo) ve öteki düzenler,
- * küçük şemalı karolarla. Seçim anında uygulanır (`lib/pageLayout`).
- */
 export function PageLayoutPicker() {
   return (
     <div className="plp">

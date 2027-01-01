@@ -1,12 +1,5 @@
-// Halkanın ömrü (ms): `homeCommand.css` › `hcd-added` ile aynı.
 const RING_MS = 1700
 
-/**
- * Yazarak eklenen kartı gösterir: kart panonun sonuna eklenir ve çoğu kez sohbet çubuğunun
- * arkasında ya da ekranın altında kalır. Sayfa karta kayar (çubuğun üstünde tam görünür:
- * `scroll-margin`, `homeCommand.css`) ve kart bir an paletin halkasıyla parlar. Kart çizilene
- * dek kısa bir bekleme; azaltılmış harekette kaydırma anında, halka yalnız belirip söner.
- */
 export function revealCard(id) {
   setTimeout(() => {
     const el = document.querySelector(`[data-widget-slot="${CSS.escape(id)}"]`)

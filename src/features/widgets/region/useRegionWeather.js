@@ -12,7 +12,6 @@ import {
 } from "@/features/widgets/lib/regionWeather"
 
 const dayKeys = new Map()
-/** Bölgenin bugünü ("YYYY-AA-GG") kendi saat diliminde. */
 function todayIn(tz, now) {
   let f = dayKeys.get(tz)
   if (!f) {
@@ -27,10 +26,6 @@ function todayIn(tz, now) {
   return f.format(now)
 }
 
-/**
- * Seçilen bölgelerin yağışı, toprak nemi ve tahmini. Elde olan son okuma hemen (bu tarayıcıda),
- * bölge başına iki istek (POWER günde bir, MET saatte bir); biri okunamazsa öteki yine görünür.
- */
 export function useRegionWeather(ids, now, nonce = 0) {
   const key = ids.join(",")
   const [state, setState] = useState({})

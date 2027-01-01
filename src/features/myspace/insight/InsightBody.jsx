@@ -27,14 +27,6 @@ const ICONS = {
   bridge: Beach02Icon,
 }
 
-/**
- * Günün okumasının gövdesi (tembel parça) — hikâyeyi adım adım keşfettirir: önce günün şeridi
- * (`DayStrip`: dilimlere dokununca hikâyesi), sonra en çok dört hikâye satırı (Yük · Boşluk · Hafta
- * · İşler; izin, yolculuk, köprüde o satır başta). Satır tam genişlikte bir satır: başında simge
- * kutusu, etiket, değer ve açıklaması; bir yere götürüyorsa (takvim, To-Do) sağda ok, üstüne
- * gelince zemin tonu, basınca basma hissi — tıklanabildiği ilk bakışta belli. Sonda tek eylem (paletin
- * düz dolgusu; ne yapacağı altında) ve kaynak notu. Renkler kabın görünümünden (`--ib-*`).
- */
 export default function InsightBody({ insight, events, tasks, now, onChanged, close }) {
   const { t, locale } = useLocale()
   const text = useMemo(() => insightRows(insight, { t, locale }), [insight, t, locale])
@@ -42,8 +34,6 @@ export default function InsightBody({ insight, events, tasks, now, onChanged, cl
   const whyId = useId()
   const f = insight.facts
   const highlight = text.action?.kind === "focus" ? text.action : f.window
-  // Satır bir yere götürür (işlevsel ipucu): yük, boşluk ve hafta takvime, işler To-Do'ya — sayfa
-  // kişiye açıksa.
   const access = usePageAccess()
   const routeOf = (key) =>
     key === "tasks"

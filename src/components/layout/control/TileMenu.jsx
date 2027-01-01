@@ -36,11 +36,6 @@ function PinItems({ id }) {
   )
 }
 
-/**
- * Kutucuğun sağ tık menüsü (dokunmatikte uzun basış; macOS'un Denetim Merkezi gibi): boyut
- * (Küçük · Orta · Büyük — kutucuğun seçebildikleri), widget'ta kalıcı yer (header, çentik),
- * kutucuğa özgü eylem (Odak süreleri, çentiği düzenle) ve Denetim Merkezi'nden kaldır ("Geri al"lı).
- */
 export function TileMenu({ id, size, title, tiles, onOpen, children }) {
   const { t } = useLocale()
   const { openNotchEdit } = useControlActions()

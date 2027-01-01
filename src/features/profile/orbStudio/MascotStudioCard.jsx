@@ -1,15 +1,3 @@
-/**
- * ⚠️ **BU KART AYARLAR SAYFASINDA ÇİZİLİYOR** (`settings/SettingsPage.jsx`),
- * Profilim'de değil — tyroTrade'de /settings sayfası kaldırılıp her şey
- * Profilim'e taşınmıştı, bu uygulamada iki sayfa da duruyor ve kullanıcı
- * stüdyoyu Ayarlar'da bekliyor (istek üzerine).
- *
- * Orb herkeste maskot (küre · maskot seçimi kaldırıldı, `lib/orbStyle`); maskotun ince ayarı
- * burada yapılır.
- *
- * Klasör adı `profile/orbStudio/` KALDI: tyroTrade'deki (`components/profile/orbStudio/`)
- * yerinin aynısı, böylece iki depo arasındaki fark okunabilir kalıyor.
- */
 import { useCallback, useEffect, useRef, useState } from "react"
 import { HugeiconsIcon } from "@hugeicons/react"
 import Download04Icon from "@hugeicons/core-free-icons/Download04Icon"
@@ -27,53 +15,13 @@ import { cn } from "@/lib/utils"
 import { ColorPanel, ExpressionPanel, MotionPanel } from "./StudioPanels"
 import { DashboardPreview, LandingPreview } from "./StudioPlacements"
 
-/**
- * ORB OLUŞTURUCU — kullanıcının "Mascot Studio" generator'ının uygulama içi hâli
- * (2026-09-13, istek üzerine).
- *
- * Kullanıcının sözü: *"profilde Orb oluşturucu diye yeni sekme aç, orada da
- * göreyim aynısını — sadece sana ileride rahat tarif edebilmek için ve ne kadar
- * aynısını yapabildin diye görmek için."*
- *
- * Kaynak `generator.html`in kendisi: aynı üç görünüm şeridi (Generator ·
- * Karşılama · Dashboard), aynı sahne (kaş · maskot · başlık + açıklama · palet
- * adı · üç sahne düğmesi), aynı üç kontrol sekmesi (Renk · İfade · Hareket),
- * aynı akış demosu ve aynı SVG indirme.
- *
- * ⚠️ **HANGİSİ KAYDEDİLİR, HANGİSİ ÖNİZLEMEDİR — EKRANDA DA YAZILI.**
- * İstek "diğer parametreleri de buraya koy ki cam parlaklığını vb. oradan
- * kısarız" idi; yani stüdyo bir AYAR ekranı ama aynı zamanda kaynağın bir
- * tasarım/ihracat aracı. İkisi bir arada ancak sınır açıkça çizilirse durur:
- *
- * | kaydedilir (canlı küreye de uygulanır) | yalnız önizleme |
- * |---|---|
- * | ifade · mesh · cam parlaklığı · ışık · hız · göz kırpma · imleç takibi | palet · özel renkler · agent durumu · koyu zemin |
- *
- * ⚠️ **PALET NEDEN KAYDEDİLMEZ.** Canlı kürenin rengi uygulamanın PALETİNDEN
- * gelir (`mascotPalette.js`) — istek aynen böyleydi. Stüdyoda ikinci bir renk
- * tercihi yazsaydık "orb neden paletimden farklı" sorusu doğardı; buradaki
- * palet seçicisi kaynağın kendi seçicisi ve işi ÖNİZLETMEK.
- *
- * ⚠️ **AGENT DURUMU NEDEN KAYDEDİLMEZ.** Canlı küre gerçekten dinliyor /
- * düşünüyor / konuşuyor ve o, sohbetteki tek ilerleme göstergesi; kayıtlı bir
- * durum onu ezip göstergeyi yalancı yapardı. Boştaki durum yüzeye ait
- * (`BrandOrb`: login ve dashboard `orbiting`, sohbet `speaking`).
- */
 
-/** Kaynağın kendi sırası: kontrol sekmeleri. */
 const CONTROL_TABS = ["colors", "expressions", "states"]
 
-/** Kaynağın kendi sırası: sahne görünümleri. */
 const VIEWS = ["studio", "landing", "dashboard"]
 
-/**
- * ⚠️ **KAYNAK 15 İFADEDEN 12'SİNİ ÇİZİYOR** (`expressions.slice(0,12)`) ve bu
- * korundu: `listening` · `processing` · `speaking` son üçtür ve üçü de bir
- * AGENT DURUMUNUN ifadesi, yani Hareket sekmesinde zaten seçiliyorlar.
- */
 const FACE_COUNT = 12
 
-/** Akış demosunun sırası ve adım süresi — kaynaktan birebir. */
 const DEMO_SEQUENCE = [
   "greeting",
   "idle",
@@ -94,32 +42,11 @@ export function MascotStudioCard() {
   const { palette: appPalette } = usePalette()
   const saved = useMascotSettings()
 
-  // ── ÖNİZLEMEYE AİT durum (diske yazılmaz) ────────────────────────────
   const [view, setView] = useState("studio")
   const [controlTab, setControlTab] = useState("states")
   const [state, setState] = useState("orbiting")
-  /**
-   * ⚠️ **PALET TÜRETİLİR, SNAPSHOT'LANMAZ.** Bir tur `useState(appPalette)`
-   * yazıldı ve sahne uygulamanın paletinden KOPUYORDU: header'ın palet
-   * seçicisi /profile'da da duruyor, yani kişi Orb sekmesindeyken paleti
-   * değiştirebiliyor; bütün uygulama ve canlı küre yeni renge geçerken
-   * stüdyo — "kürenin görüntüsü bu" diyen ekran — eski renkte kalıyordu.
-   * Artık üzerine yazılmadıkça uygulamanın paletini izliyor; stüdyodan bir
-   * palet seçilirse ondan sonra o seçim geçerli (önizleme, diske yazılmaz).
-   */
   const [paletteOverride, setPaletteOverride] = useState(null)
   const palette = paletteOverride ?? appPalette
-  /**
-   * ⚠️ **İFADE DURUMU İZLER — KAYNAĞIN KENDİ KURALI.** `generator.html`in
-   * `setState`i `state.expression = agentStates.find(...)[3]` yazıyor, yani
-   * bir agent durumu seçmek yüzü de değiştiriyor (Uyku → kapalı gözler,
-   * Sorun oluştu → üzgün). Bir tur bu bağ kopmuştu ve 11 adımlık demo 11
-   * gövdeyi TEK donuk yüzle oynuyordu.
-   *
-   * Kayıtlı ifade ise KULLANICININ seçimi ve canlı küreye giden değer; bu
-   * yüzden önizlemenin ifadesi ayrı tutuluyor: durum seçmek yalnız burayı
-   * oynatır, yüz seçmek ikisini birden yazar.
-   */
   const [previewExpression, setPreviewExpression] = useState(saved.expression)
   const [colors, setColors] = useState(null)
   const [dark, setDark] = useState(false)
@@ -135,9 +62,6 @@ export function MascotStudioCard() {
     setDemoStep(-1)
   }, [])
 
-  // Sekme gizlenince demo durur (kaynağın `visibilitychange` kancası) ve
-  // bileşen sökülürken zamanlayıcı temizlenir — yoksa profilden çıkan
-  // kullanıcının arkasında 11 adımlık bir zincir çalışmaya devam ederdi.
   useEffect(() => {
     const onHidden = () => {
       if (document.hidden) stopDemo()
@@ -175,7 +99,6 @@ export function MascotStudioCard() {
   function selectState(next) {
     stopDemo()
     setState(next)
-    // Kaynağın kuralı: durum kendi varsayılan ifadesini getirir.
     const info = agentStates.find((entry) => entry[0] === next)
     if (info) setPreviewExpression(info[3])
     setStatus("")
@@ -188,8 +111,6 @@ export function MascotStudioCard() {
     setStatus("")
   }
 
-  // Renk seçimi ÖNİZLEMEYE ait: hem palet hem özel renkler yalnız bu ekranı ve
-  // indirilen SVG'yi etkiler.
   function selectPalette(id) {
     setPaletteOverride(id)
     setColors(null)
@@ -198,7 +119,6 @@ export function MascotStudioCard() {
 
   const effectiveColors = colors ?? mascotColorsForPalette(palette)
 
-  /** Sahnedeki ve önizlemelerdeki maskotun ortak prop'ları. */
   const mascotProps = {
     state,
     expression: previewExpression,
@@ -217,13 +137,9 @@ export function MascotStudioCard() {
   const stateInfo = agentStates.find((entry) => entry[0] === state) ?? agentStates[1]
   const expressionInfo =
     expressions.find((entry) => entry[0] === previewExpression) ?? expressions[0]
-  // Kaynağın kendi kuralı: `idle`de başlık İFADEYİ yazar, gerisinde DURUMU.
   const headline = state === "idle" ? expressionInfo[1] : stateInfo[1]
 
   function exportSvg() {
-    // ⚠️ İndirilen SVG TEK dosyadır, yani mesh onun İÇİNDE olmak zorunda —
-    // ekrandaki ayrı katman bir dosyaya sığmaz. Kaynağın kendi mesh'i
-    // çiziliyor; yoğunluk/yayılım ayarları ekrana ait, dosyaya değil.
     const svg = renderMascot({ ...mascotProps, mesh: saved.mesh, id: "tyro-export" })
     const url = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml;charset=utf-8" }))
     const link = document.createElement("a")
@@ -254,7 +170,7 @@ export function MascotStudioCard() {
 
         {view === "studio" ? (
           <div className="grid gap-4 overflow-hidden rounded-2xl border border-border @[760px]/profile:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] @[760px]/profile:gap-0">
-            {/* ── SAHNE ───────────────────────────────────────────────── */}
+            { }
             <div
               className={cn(
                 "relative flex flex-col items-center justify-center gap-2 px-4 py-6 transition-colors",
@@ -272,14 +188,12 @@ export function MascotStudioCard() {
                 TYRO / LIQUID GLASS
               </span>
 
-              {/* ⚠️ `decorative`: SVG'nin kendi `role="img"` + TÜRKÇE `<title>`ı
-                  (maskot kaynağının metni) İngilizce/Rusça/Arapça arayüzde de
-                  okunuyordu. Bilgiyi hemen altındaki `aria-live` başlık +
-                  açıklama taşıyor, yani ikinci bir ad zaten tekrar olurdu. */}
+              {
+}
               <TyroMascot {...mascotProps} decorative size={180} className="my-1" />
 
-              {/* ⚠️ `lang="tr"`: başlık ve açıklama maskot kaynağının kendi
-                  metinleri, sözlükten gelmiyor (bkz. `StudioPanels.jsx`). */}
+              {
+}
               <div lang="tr" className="text-center" aria-live="polite">
                 <p className="text-[1.0625rem] font-semibold tracking-tight">{headline}</p>
                 <p
@@ -295,7 +209,6 @@ export function MascotStudioCard() {
               <p
                 className={cn(
                   "mt-2 text-[0.6875rem] tracking-[0.08em]",
-                  // ⚠️ `/80` ölçüldü: 11px'te 3,23:1. Tam mürekkep.
                   dark ? "text-white/70" : "text-muted-foreground",
                 )}
               >
@@ -305,13 +218,8 @@ export function MascotStudioCard() {
               </p>
 
               <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
-                {/* ⚠️ **ETİKETİ DEĞİŞEN DÜĞME `aria-pressed` TAŞIMAZ.** İkisi
-                    birden çevrilince ekran okuyucu tam TERSİNİ söylüyordu:
-                    koyu zemini AÇAN kişi "Açık zemin, basılı" duyuyor, yani
-                    aktif kipin Açık zemin olduğu bildiriliyordu. Durumu bu iki
-                    düğmede ETİKETİN KENDİSİ taşıyor (kaynağın da yaptığı bu);
-                    `aria-pressed` yalnız etiketi SABİT olan Mesh'te kalıyor.
-                    Görsel vurgu (`active`) ayrı bir prop. */}
+                {
+}
                 <StageButton dark={dark} active={!motion} onClick={() => setMotion((v) => !v)}>
                   {motion ? t("orbStudio.pause") : t("orbStudio.play")}
                 </StageButton>
@@ -328,7 +236,7 @@ export function MascotStudioCard() {
               </div>
             </div>
 
-            {/* ── KONTROLLER ──────────────────────────────────────────── */}
+            { }
             <aside className="flex flex-col gap-4 border-t border-border bg-card px-4 py-5 @[760px]/profile:border-l @[760px]/profile:border-t-0">
               <Switcher
                 items={CONTROL_TABS}
@@ -390,8 +298,8 @@ export function MascotStudioCard() {
                 <p className="text-center text-[0.6875rem] leading-relaxed text-muted-foreground">
                   {t("orbStudio.exportNote")}
                 </p>
-                {/* Durum satırı da marka mürekkebinde değil: `text-brand-deep`
-                    bazı paletlerde AA'nın altına düşüyor (bkz. `primitives.jsx`). */}
+                {
+}
                 <p className="text-center text-[0.6875rem] text-foreground/85" role="status">
                   {status}
                 </p>
@@ -415,8 +323,8 @@ export function MascotStudioCard() {
           <DashboardPreview t={t} mascotProps={mascotProps} />
         )}
 
-        {/* Sınır KALICI METİN, balon değil: dokunmatikte balon hiç açılmaz ve
-            "neyi kısınca ne değişir" bu ekranın tek kararı. */}
+        {
+}
         <p className="rounded-lg bg-foreground/[0.04] px-3 py-2.5 text-[0.6875rem] leading-relaxed text-muted-foreground">
           {t("orbStudio.scopeNote")}
         </p>
@@ -425,12 +333,10 @@ export function MascotStudioCard() {
   )
 }
 
-/** Palet kimliğinden sözlük anahtarı: `ocean-breeze-v2` → `oceanBreezeV2`. */
 function paletteKey(id) {
   return id.replace(/-([a-z0-9])/g, (_, ch) => ch.toUpperCase())
 }
 
-/** Kaynağın `switcher`ı — gömülü ray + yüzen aktif düğme (uygulamanın imzası). */
 function Switcher({ items, value, onChange, label, render }) {
   return (
     <div
@@ -463,12 +369,6 @@ function Switcher({ items, value, onChange, label, render }) {
   )
 }
 
-/**
- * Sahnenin üç küçük düğmesi — koyu zeminde de okunur kalmak zorunda.
- *
- * `pressed` = basılı DURUMU duyurulur (etiketi sabit olan düğme).
- * `active`  = yalnız GÖRSEL vurgu; etiketi zaten çevrilen düğmeler için.
- */
 function StageButton({ dark, pressed, active, onClick, children }) {
   const on = pressed ?? active
   return (
@@ -485,7 +385,7 @@ function StageButton({ dark, pressed, active, onClick, children }) {
             ? "border-brand-to/60 bg-white/15 text-white"
             : "border-white/25 text-white/80 hover:bg-white/10"
           : on
-            ? // Seçili mürekkep marka değil `foreground` — bkz. `StudioPanels.jsx`.
+            ?
               "border-brand/50 bg-brand-soft/40 font-medium text-foreground dark:bg-brand/15"
             : "border-border text-foreground/80 hover:bg-foreground/[0.03]",
       )}

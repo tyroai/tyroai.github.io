@@ -2,12 +2,6 @@ import { useLocale } from "@/hooks/useLocale"
 import { cn } from "@/lib/utils"
 import { TEXT_BTN } from "./lineUi"
 
-/**
- * Silinen kalemin yerinde "Kalem 3 silindi · Geri al" (8 sn). Bildirim (toast) değil: açık pencere
- * dışarıyı kilitlediği için bildirimdeki düğmeye ne dokunulabiliyor ne de sekmeyle ulaşılıyor;
- * bu satır pencerenin içinde, klavyeyle de çalışır. Ekran okuyucuya listenin hep çizili canlı
- * bölgesi söyler (`ExpenseForm`): bu satır metniyle birlikte eklendiği için canlı bölge değil.
- */
 export function LineUndo({ n, onUndo }) {
   const { t } = useLocale()
   return (

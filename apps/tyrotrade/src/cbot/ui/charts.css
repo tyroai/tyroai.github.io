@@ -1,6 +1,3 @@
-/* Grafik kabuğu (HIG › Charts): veri en belirgin, eksen ve ızgara geri planda; ızgara az ve ince;
-   metin ikincil etiket rengi; şeffaf iğne. Üç seri kuralı: bu yıl (alan rengi, kalın) > geçen yıl
-   (nötr) > ortalama (noktalı). */
 .cbot-chart { width: 100%; min-width: 0; height: var(--h-chart, 18rem); color: var(--l-2); }
 .cbot-root .recharts-cartesian-grid line { stroke: var(--c-sep); stroke-dasharray: none; }
 .cbot-root .recharts-cartesian-axis-line, .cbot-root .recharts-cartesian-axis-tick-line { stroke: var(--c-sep-strong); }

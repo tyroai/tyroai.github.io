@@ -1,11 +1,6 @@
 import { useLocale } from "@/hooks/useLocale"
 import { hhmm } from "./lib/dayModel"
 
-/**
- * Kadranda üstüne gelinen işin ipucu: ad, saat ve ikinci satır; çakışıyorsa kiminle. Aynı saatteki
- * görevler tek rozette toplandıysa hepsinin adı. Fareyle açılan bilgi: ekran okuyucu aynı bilgiyi
- * paneldeki satırdan alır (`aria-hidden`).
- */
 export function DialTip({ tip }) {
   const { t } = useLocale()
   const x = tip?.item

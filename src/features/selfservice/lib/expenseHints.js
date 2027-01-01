@@ -1,12 +1,6 @@
 import { EXPENSE_CATEGORIES } from "@/data/hrValues"
 import { startOfDay } from "@/lib/leaveDays"
 
-/**
- * Masraf kaleminin kural tabanlı yardımları (saf): açıklama ve firma adındaki kelimelerden kategori
- * önerisi (en çok iki) ve ileri tarih uyarısı. Kategoriler yalnız ERP listesinden
- * (`EXPENSE_CATEGORIES`); kelimeler Türkçe kökleriyle (yumuşayan son ses de: yemek · yemeği).
- * Öneri seçilmeden hiçbir şey yazılmaz.
- */
 
 const RULES = [
   {
@@ -23,7 +17,6 @@ const RULES = [
     words: ["yemek", "yemeğ", "lokanta", "restoran", "restaurant", "kafe", "cafe", "kahvaltı"],
     home: "Yemek (Yurtiçi)",
     abroad: "Yemek (Yurtdışı)",
-    // Müşteriyle yemek temsil ağırlamadır: o öneri önce gelir.
     guest: { words: ["müşteri"], category: "Temsil ağırlama yemek" },
   },
   { words: ["akaryakıt", "benzin", "motorin", "yakıt", "mazot", "lpg"], home: "Taşıt akaryakıt" },
@@ -39,9 +32,7 @@ const RULES = [
 ]
 
 const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
-// Kelime başına bir düzenli ifade, bir kez kurulur: öneri açıklamanın her tuşunda yeniden bakılır.
 const patterns = new Map()
-// Kelimenin başında eşleşir: "taksiye" taksi'dir, "sitaksi" değil.
 function startsWord(text, word) {
   let re = patterns.get(word)
   if (!re) {
@@ -52,10 +43,6 @@ function startsWord(text, word) {
 }
 const hasAny = (text, words) => words.some((w) => startsWord(text, w))
 
-/**
- * Kalemin değerlerinden kategori önerileri (en çok `max`): açıklama (`note`) ve firma adı
- * (`firm`). Para birimi TRY değilse yurtdışı karşılığı önce.
- */
 export function suggestCategories(values, max = 2) {
   const text = [values?.note, values?.firm].filter(Boolean).join(" ").toLocaleLowerCase("tr").trim()
   if (!text) return []
@@ -70,7 +57,6 @@ export function suggestCategories(values, max = 2) {
   return [...new Set(out)].filter((c) => EXPENSE_CATEGORIES.includes(c)).slice(0, max)
 }
 
-/** Tarih bugünden sonra mı (uyarı; engellemez). */
 export function isFutureDate(date, today) {
   return date instanceof Date && startOfDay(date) > startOfDay(today)
 }

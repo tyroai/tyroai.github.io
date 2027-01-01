@@ -1,11 +1,4 @@
-/* Tyrofy'ın TONLARI — bileşenler renkleri bu değişkenlerden okur (`text-(--r-fg)` …).
-   Görünüm (Düzenle › Görünüm) yalnız tonu ve zemini değiştirir:
-   - koyu (`dark`): Standart (koyu sahne) ve Renkli (koyu paletler) — beyaz mürekkep;
-   - açık (`light`): Cam ve Açık — sayfanın yazı rengi, oynat düğmesi paletin dolgusu;
-   - mürekkep (`ink`): açık paletin Renkli görünümü — paletten koyulaştırılmış yazı
-     (`useBrandInk`, Karşılama kartının kuralı). */
 :root {
-  /* Kart dışında (header hapı) kapak kenarı ve logo karosu. */
   --r-edge: rgb(0 0 0 / 0.06);
   --r-tile: #fff;
 }
@@ -26,7 +19,6 @@
   --r-tile: #fff;
   color: var(--r-fg);
 }
-/* Header hapının kartı da (`.radio-pop`, açılır yüzeyde) açık tonun değerleriyle. */
 .radio-card[data-tone="light"],
 .radio-pop {
   --r-fg: var(--foreground);
@@ -38,7 +30,6 @@
   --r-track: color-mix(in oklab, var(--foreground) 10%, transparent);
   --r-play: var(--brand-fill-deep);
   --r-on-play: var(--brand-on-brand);
-  /* Beyaz kartta beyaz zeminli logonun kenarı görünsün: karo sayfanın çok hafif grisi. */
   --r-edge: color-mix(in oklab, var(--foreground) 16%, transparent);
   --r-tile: color-mix(in oklab, var(--foreground) 5%, var(--card));
   --r-eq: var(--brand-text);
@@ -61,9 +52,6 @@
   --r-fill: color-mix(in oklch, var(--brand-from), black 74%);
 }
 
-/* RENKLİ: paletin degradesi + sol üstte ışık; beyaz mürekkepte altında paletten koyu perde
-   (gücü `--radio-veil`, `useBrandInk` › veil: koyu palette hafif, orta tonda güçlü — AA).
-   Açık palette perde beyaz: koyu mürekkep okunur. */
 .radio-palette {
   background:
     radial-gradient(120% 90% at 0% 0%, rgb(255 255 255 / 0.22), transparent 55%),
@@ -81,9 +69,6 @@
     linear-gradient(to top, color-mix(in oklch, var(--brand-from), black 44%) 0%, transparent 60%);
   opacity: var(--radio-veil, 0.95);
 }
-/* Beyaz mürekkepli Renkli: perde sağ ortaya da uzanır (istasyon listesi, konum hapı) — paletin
-   orta tonu açıkken beyaz yazı AA'nın altına iniyordu. Haplar ve üstüne gelme koyu cam: beyaz cam
-   beyaz yazıyı soldururdu. */
 .radio-palette[data-tone="dark"] {
   --r-fg2: rgb(255 255 255 / 0.86);
   --r-fg3: rgb(255 255 255 / 0.8);
@@ -111,8 +96,6 @@
   opacity: 1;
 }
 
-/* SES KAYDIRICISI — Apple Music gibi: 4px'lik iz, dolu kısım mürekkep renginde (`--v`: düzey),
-   küçük tutamak hep görünür, üstüne gelince/odakta büyür. Basılan alan 16px. */
 .radio-range {
   appearance: none;
   height: 1rem;
@@ -174,10 +157,6 @@
   }
 }
 
-/* Renkli görünümde monogram degrade zemine karışıyordu: buzlu beyaz karo (açık palette koyu
-   mürekkeple). Katmansız kural Tailwind'in degradesini ezer. */
-/* Logosuz istasyonun yedek kapağı (`StationArt`): koleksiyondan görsel, üstünde baş harfler; harfler
-   her görselde okunsun diye alttan koyulaşan perde ve gölge. */
 .radio-art-fallback {
   background: #15151c;
 }
@@ -194,9 +173,6 @@
   text-shadow: 0 1px 3px rgb(0 0 0 / 0.6);
 }
 
-/* KULAKLIKLI KÜRE (`RadioOrb`, gerçek `BrandOrb` + kulaklık) — kulaklığın rengi zemine göre:
-   açıkta grafit, koyuda gümüş.
-   Header hapı kart dışında: temanın kendisi (`:root` · `.dark`). */
 :root,
 .radio-card[data-tone="light"],
 .radio-card[data-tone="ink"] {
@@ -218,7 +194,6 @@
 .radio-orb__head {
   transform-origin: 50% 92%;
 }
-/* Çalarken müziğe hafifçe sallanır. */
 @media (prefers-reduced-motion: no-preference) {
   .radio-orb[data-live] .radio-orb__head {
     animation: radio-orb-groove 0.9s ease-in-out infinite alternate;
@@ -233,9 +208,6 @@
   }
 }
 
-/* Header hapı çalarken: paletin üç durağından ince bir kenar (kart rengi zemin); oklch'de
-   geçiş — ortası grileşmesin. Açık temada açık uçlar (sarı, nane) beyazda kayboluyordu:
-   koyulaştırılmış. */
 .radio-chip-live {
   --chip-a: var(--brand-from);
   --chip-b: var(--brand-via);
@@ -249,9 +221,6 @@
   --chip-c: color-mix(in oklch, var(--brand-to), black 24%);
 }
 
-/* Çalarken dans eden çubuklar (`Equalizer`) ve canlı yayın çizgisinin ışığı (`LiveLine`) — CSS
-   animasyonu: bileştiricide döner ve dinlenme kipinde durur (`lib/restMode`). Kareler eşit
-   aralıklı, her aralıkta yavaş-hızlı-yavaş. */
 .radio-eq > span {
   transform: scaleY(0.3);
   transition: transform 0.3s ease;
@@ -350,8 +319,6 @@
   }
 }
 
-/* En dar kartta (içerik < 11rem: 1366–1440'ta mini kart) başlıkta küre düşer — "Tyrofy" adı
-   kesilmesin; çalan satırında kapak ve aralık bir kademe küçük, istasyon adı ve kbps sığsın. */
 @container widget (max-width: 11rem) {
   .radio-head-orb {
     display: none;

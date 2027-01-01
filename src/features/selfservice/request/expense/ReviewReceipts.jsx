@@ -7,14 +7,8 @@ import { countText, number } from "../../kinds"
 import { SPIN } from "./receipts/ReceiptThumb"
 import { useReceiptPreview } from "./receipts/useReceiptPreview"
 
-// Üst üste gösterilen fiş görseli; fazlası "+n".
 const SHOWN = 5
 
-/**
- * Küçük görsel (28 px) — basınca önizleme (görsel ışık kutusunda, PDF yeni sekmede): görselin
- * ön izlemesi ya da PDF simgesi; üst üste dizilir, aradaki çizgi zeminin rengi. PDF'in
- * kırmızımsı zemini opak: alttaki görsel içinden görünmesin. Fişin döndürmesi görsele uygulanır.
- */
 function Thumb({ file, index, label, onOpen }) {
   const spin = useSpin(file.rotate, file.id)
   return (
@@ -47,13 +41,6 @@ function Thumb({ file, index, label, onOpen }) {
   )
 }
 
-/**
- * Gözden geçirmede masrafın fişleri, başlık bilgilerinin altında bir kez: görseller üst üste
- * (basınca önizleme, `useReceiptPreview`), sayı ve nereye eklendikleri (ERP'de masrafın
- * başlığına; kaleme değil). Fiş yoksa çizilmez.
- * Önizlemede yakınlaştırılır, döndürülmez: gönderilecek dosyalar burada paketlenmiş.
- * `receipts`: `form.expense.receipts` (`{ id, file, url, rotate }`).
- */
 export function ReviewReceipts({ receipts }) {
   const { t, locale } = useLocale()
   const preview = useReceiptPreview(receipts)

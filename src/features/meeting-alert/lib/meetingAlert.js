@@ -1,21 +1,15 @@
-// Sıradaki toplantının geri sayımı — saf mantık (hangi toplantı, ne kadar
-// kaldı, hangi aşama) ve "bu toplantı için gösterme" kaydı.
 
 export const ALERT_LEAD_MS = 15 * 60 * 1000
 export const FINAL_MS = 60 * 1000
-// Başladıktan sonra kart bu kadar "Toplantı başladı · Katıl" der, sonra çekilir.
 export const STARTED_GRACE_MS = 5 * 60 * 1000
 
 const DISMISS_KEY = "tyro-meeting-alert-dismissed"
 
-/** Tekrarlayan serinin her oturumu ayrı: kimlik + başlangıç. */
 export const alertKey = (e) => `${e.id}@${+e.start}`
 
-/** Geri sayım yalnız kendi takviminde, tüm gün olmayan, reddedilmemiş/iptal edilmemiş toplantıda. */
 export const isAlertable = (e) =>
   Boolean(e?.start) && !e.owner && !e.isAllDay && !e.isCancelled && e.myResponse !== "declined"
 
-/** Şu an geri sayımı gösterilecek toplantı: en yakın başlayan, gösterme denmemiş. */
 export function nextAlert(events, now, dismissed = new Set()) {
   return (
     (events ?? [])
@@ -26,7 +20,6 @@ export function nextAlert(events, now, dismissed = new Set()) {
   )
 }
 
-/** Yaklaşan bir toplantı var mı (saat saniyede bir mi atsın). */
 export const hasNearAlert = (events, now) =>
   (events ?? []).some(
     (e) =>
@@ -35,11 +28,9 @@ export const hasNearAlert = (events, now) =>
       +e.start + STARTED_GRACE_MS > now,
   )
 
-/** calm (15 dk → 1 dk) · final (son dakika) · started (başladı). */
 export const alertPhase = (msLeft) =>
   msLeft <= 0 ? "started" : msLeft <= FINAL_MS ? "final" : "calm"
 
-/** "14:59" — yukarı yuvarlanır: 0'a gelmeden "00:00" yazmaz. */
 export function formatCountdown(msLeft) {
   const total = Math.max(0, Math.ceil(msLeft / 1000))
   const m = Math.floor(total / 60)
@@ -47,7 +38,6 @@ export function formatCountdown(msLeft) {
   return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`
 }
 
-/** Gösterme denmiş toplantılar (süresi geçenler atılır). */
 export function readDismissed(now = Date.now()) {
   try {
     const map = JSON.parse(localStorage.getItem(DISMISS_KEY) || "{}")
@@ -65,17 +55,10 @@ export function writeDismissed(key, until) {
     map[key] = until
     localStorage.setItem(DISMISS_KEY, JSON.stringify(map))
   } catch {
-    // Depo kapalı: gösterme bu oturumda (bellekte) geçerli.
   }
 }
 
-/**
- * Önizleme (`?countdown=saniye`): takvimdeki gerçek sıradaki toplantı (konu,
- * katılımcılar, fotoğraflar, link) — yalnız başlangıcı öne alınır. Takvimde
- * yaklaşan toplantı yoksa örnek toplantı.
- */
 export function previewEvent(startAt, events = [], now = startAt) {
-  // Katıl da görünsün diye önce Teams linkli en yakın toplantı, yoksa herhangi.
   const upcoming = (events ?? [])
     .filter((e) => isAlertable(e) && +e.start > now)
     .sort((a, b) => a.start - b.start)

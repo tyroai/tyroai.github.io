@@ -37,15 +37,9 @@ import { TyroStageGate } from "./radio/stage/TyroStageGate"
 import { RmPulseGate } from "./rm/RmPulseGate"
 import { TibotGate } from "./tibot/TibotGate"
 
-/**
- * Widget kimliği → bileşen. Pano ve Anasayfa aynı çiziciyi kullanır; veriler
- * sayfanın (`env`): hava, takvim, posta, odak… Katalogdaki önizleme de bununla
- * çizilir. Bilinmeyen kimlik `null`.
- */
 export function renderWidgetFor(env) {
   const { weather, now, firstName, celebration, ctx, briefCta, onNewChat, load } = env
   const { cal, focus, pageAccess, board } = ctx
-  // Kartın görünümü (Düzenle › Görünüm) çiziciye geçmez: widget'lar CSS'le (`data-widget-look`) okur.
   return function renderWidget(id, className) {
     switch (id) {
       case "weather":

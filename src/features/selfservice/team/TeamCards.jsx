@@ -13,13 +13,12 @@ import "./teamCards.css"
 const RANKED = 4
 const FACES = 5
 
-/** Bugün izinde olanların yüzleri (üst üste binen küçük fotoğraflar; adlar ipucunda ve okuyucuda). */
 function Faces({ rows, photos }) {
   if (!rows.length) return null
   const more = rows.length - FACES
   return (
     <span className="ssc-faces">
-      {/* Anahtar satırın kimliği: iki kişi aynı adresi taşıyabilir (eşleşmeyen kayıt). */}
+      { }
       {rows.slice(0, FACES).map(({ key, person }) => (
         <span key={key} title={person.name}>
           <PersonAvatar
@@ -34,7 +33,6 @@ function Faces({ rows, photos }) {
   )
 }
 
-/** Gösterge kartı: ad ve değer üstte (kartlar arasında aynı hizada), ayrıntısı kartın dibinde. */
 function Stat({ label, value, caption, loading, children }) {
   return (
     <li className="ssc-card ssc-stat">
@@ -64,11 +62,6 @@ function Stat({ label, value, caption, loading, children }) {
   )
 }
 
-/**
- * Yıl sonuna kalan yıllık izin (Kasım–Aralık, yalnız bana bağlılar): çoktan aza çubuklu sıralama,
- * en çok dört kişi + "+N kişi". Standart düzendeki `YearEndLeave` satırının kart hâli; kalan
- * yoksa hiç çizilmez (ekibin gövdesi o zaman tam ende kalır).
- */
 export function TeamRank({ rows, status }) {
   const { t, locale } = useLocale()
   const left = status.balance === "ready" ? yearEndLeave(rows) : []
@@ -100,12 +93,6 @@ export function TeamRank({ rows, status }) {
   )
 }
 
-/**
- * Ekibim'in Kartlar düzenindeki üst sırası: solda TYRO özeti (bugün ve bu hafta izinde olanlar,
- * Kasım–Aralık'ta yıl sonuna izni kalanlar), sağında üç gösterge kartı (standart `TeamSummary` ile
- * aynı sayılar; "Bugün izinde"de kişilerin yüzleri). İzin bilgisi yoksa (yetki, hata) sayılar "—";
- * nedenini `TeamNotice` söyler. Sıralama ayrı kartta (`TeamRank`).
- */
 export function TeamCards({ summary, rows, status, photos, className }) {
   const { t, locale } = useLocale()
   const loading = status.leaves === "loading"
@@ -117,7 +104,6 @@ export function TeamCards({ summary, rows, status, photos, className }) {
   const away = awayRows
     .map((r) => short.get(String(r.person.address).toLowerCase()))
     .filter(Boolean)
-  // ERP'de eşleşmeyen üye varken "izinde olan yok" denmez: onun izni bilinmiyor.
   const allKnown = rows.every((r) => r.matched)
   const week = known ? shortRange(summary.week.from, summary.week.to, locale) : ""
   const avg = summary.avgRemain
@@ -146,7 +132,6 @@ export function TeamCards({ summary, rows, status, photos, className }) {
           days: countText(t, locale, "selfService.days", Math.round(left[0].remain * 10) / 10),
         }),
       )
-    // Buraya yalnız eşleşmeyen üye varken ve görünen izin yokken düşülür.
     if (!lines.length) lines.push(t("selfService.teamStory.partial"))
   }
 

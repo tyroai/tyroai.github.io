@@ -9,10 +9,6 @@ import {
 } from "@/lib/erpTeam"
 import { isMsalConfigured } from "@/lib/msal"
 
-/**
- * ERP'deki ekip (`lib/erpTeam`) ya da null (bekleniyor). `attempt` değişince okunamamış ekip
- * yeniden sorulur; cevaba dek yine "bekleniyor".
- */
 export function useErpTeam(enabled = true, attempt = 0): ErpTeam | null {
   const { instance, accounts } = useMsal()
   const account = accounts[0] ?? null
@@ -31,7 +27,6 @@ export function useErpTeam(enabled = true, attempt = 0): ErpTeam | null {
     }
   }, [enabled, key, instance, account, attempt])
 
-  // Oturum yoksa ERP sorulmaz; `useMyTeam` Entra yolunun "oturum yok" cevabını verir.
   if (!key || !isMsalConfigured) return { source: "none" }
   const current = loaded?.key === key && loaded.attempt === attempt
   return cachedErpTeam(key) ?? (current ? loaded.value : null)

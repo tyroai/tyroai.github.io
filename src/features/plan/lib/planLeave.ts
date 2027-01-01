@@ -3,7 +3,6 @@ import { isLive } from "@/lib/selfServiceStatus"
 import { localDayKey } from "@/lib/todo"
 import { isWeekend } from "./planWeekend"
 
-/** Self Servis'teki (ERP) kendi izin kaydım; `withNames` sonrası adlar dolu. */
 export type OwnLeave = {
   id: string | number
   start?: Date | null
@@ -25,7 +24,6 @@ export type LeaveRow = {
   pending: boolean
   firstKey: string
   lastKey: string
-  /** Gün altı izinde "09:00–12:00"; tam gün izinde yok. */
   clock: string | null
 }
 
@@ -35,7 +33,6 @@ const clockOf = (leave: OwnLeave, key: string) => {
   return m ? `${m[1].padStart(2, "0")}:${m[2]}` : null
 }
 
-/** Gün altı izin (yarım gün ya da saatlik) için saat aralığı; tam günde null. */
 export function leaveClock(leave: OwnLeave): string | null {
   if (leave.days != null && leave.days >= 1) return null
   const from = clockOf(leave, "startTime")
@@ -43,17 +40,9 @@ export function leaveClock(leave: OwnLeave): string | null {
   return from && to && to > from ? `${from}–${to}` : null
 }
 
-/**
- * Takvime düşen izinler: devamsızlık sayılmayan türler (görev, eğitim…) ve iptal/ret edilmişler
- * düşer; onaydakiler kalır (kesik kenarlı çizilir).
- */
 export const shownLeaves = (leaves: readonly OwnLeave[]): OwnLeave[] =>
   leaves.filter((l) => l.start && isAbsence(l) && isLive(l))
 
-/**
- * `day` gününe düşen izin satırları. İzin günleri iş günüdür: hafta sonu bir izin aralığının
- * içinde kalsa da o güne satır yazılmaz (yalnız izin o güne açıkça girilmişse).
- */
 export function leaveRowsOn(leaves: readonly OwnLeave[], day: Date): LeaveRow[] {
   const key = localDayKey(day)
   return shownLeaves(leaves).flatMap((leave) => {

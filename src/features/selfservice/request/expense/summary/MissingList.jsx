@@ -8,10 +8,8 @@ import { countText } from "../../../kinds"
 import { columnLabel } from "../../formUi"
 import { CHIP, CHIP_ERROR, CHIP_NEED, COUNT, TXT_BTN, title } from "./summaryUi"
 
-// Açık gösterilen kalem sayısı; fazlası "+n kalem daha" ile açılır.
 const LIMIT = 3
 
-/** Eksikleri kalem kalem toplar: `[{ rowId, n, fields: [{ field, error }] }]`. */
 function byLine(items) {
   const out = []
   for (const it of items) {
@@ -22,14 +20,6 @@ function byLine(items) {
   return out
 }
 
-/**
- * "Eksikler": gönderimi engelleyen alanlar, kalem kalem; her alan onu açan bir düğme ("Kalem 2 ·
- * Kategori"). Durum renkleri: çipler hafif kırmızı (eksik); gönderme denendikten sonra başlık
- * kırmızı ve alt şeritteki sayıyla aynı (`errors`), hatası görünen kalemlerin (`errorRows`)
- * çipleri net kırmızı. Eksik yoksa yeşil ✓ "Tüm kalemler hazır" (gözden geçirme adımı ⓘ'de).
- * `items`: `expenseInsights().missing`; `tried`: gönderme denendi ve hâlâ hata var; `side`: yan
- * panelin başlık boyu.
- */
 export function MissingList({ items, tried, errors, errorRows, side, onGo, className }) {
   const { t, locale } = useLocale()
   const [all, setAll] = useState(false)

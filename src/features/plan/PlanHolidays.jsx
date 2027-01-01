@@ -6,7 +6,6 @@ import "./planHoliday.css"
 
 const dayOf = (key) => new Date(`${key}T00:00:00`)
 
-/** Yılın resmî tatilleri: ad, gün, tarih aralığı, varsa arife. "Tatil listesini gör" bunu açar. */
 export function HolidayList({ year }) {
   const { t, locale } = useLocale()
   const list = TR_HOLIDAYS.filter((h) => h.start.startsWith(String(year)))
@@ -41,10 +40,6 @@ export function HolidayList({ year }) {
   )
 }
 
-/**
- * Izgarada tatil bandı: tatil günü mesai boyu (08:00–17:30), arifede öğleden sonra (13:00–17:30).
- * Toplantıların arkasında kalır; basınca yılın tatil listesi açılır. `top`/`bottom`: px.
- */
 export function HolidayBand({ holiday, top, bottom, onOpen }) {
   const { t } = useLocale()
   const name = t(`widgets.holiday.name.${holiday.key}`)

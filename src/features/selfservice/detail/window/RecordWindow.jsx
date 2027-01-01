@@ -23,7 +23,6 @@ import "./recordWindowBody.css"
 const withDay = (d, locale) =>
   d ? `${day(d, locale)} ${new Intl.DateTimeFormat(locale, { weekday: "short" }).format(d)}` : null
 
-/** İzin kartı: geri sayım ya da kaçıncı gün; değer süre (gün altıysa saatler altında). */
 function leaveCard(record, today, t, locale) {
   const model = leaveProgress(record, today)
   if (!model) return null
@@ -55,7 +54,6 @@ function leaveCard(record, today, t, locale) {
   }
 }
 
-/** Masraf ve avans kartı: onay süreci; değer toplam ya da tutar. */
 function processCard(record, category, t, locale) {
   const expense = record.kind === "expense"
   const lines = record.lines ?? []
@@ -99,7 +97,6 @@ function processCard(record, category, t, locale) {
   }
 }
 
-/** Ayrıntılar: başlıkta kullanılan alan tekrar etmez; avansta ödeme şekli hep burada. */
 function infoRows(record, used, t, locale) {
   const rows = detailItems(record, t, locale)
   if (record.kind === "advance" && !rows.some((r) => r.key === "paymentMode")) {
@@ -115,18 +112,12 @@ function infoRows(record, used, t, locale) {
   return rows.filter((r) => r.key !== used)
 }
 
-/**
- * Kaydın içi (pencerede ve telefon çekmecesinde aynı): başlık (simge, ad, etiketler, sahibi),
- * ilerleme kartı (izinde takvim, masraf ve avansta onay süreci), ayrıntılar ve iş akışı geçmişi. Masrafta iki sütun:
- * solda süreç ve rapor bilgileri, sağda kalemler (`LinesPane`); dar ekranda alt alta.
- */
 export function RecordContent({ record, facet, person }) {
   const { t, locale } = useLocale()
   const today = useToday()
   const category = record.statusKind ?? statusKind(record.status)
   const note = countsInTotals(category) ? null : t(`selfService.detail.excluded.${category}`)
   const { used } = headOf(record, t, locale)
-  // Masrafta ayrıntılar başlığın etiket satırında; geniş alan kalırsa listede.
   const { facts, rest } = splitFacts(record, infoRows(record, used, t, locale))
   const card =
     record.kind === "leave"
@@ -135,16 +126,12 @@ export function RecordContent({ record, facet, person }) {
   const details = rest.length > 0 && (
     <RecordInfoList title={t("selfService.window.details")} rows={rest} personal />
   )
-  // Masraf ve avansta durum süreç kartının şimdiki adımında; başlıkta ikinci kez durmaz. İzinde
-  // (kart zaman planı) ve süreci çizilemeyen durumda başlıkta kalır.
   const flow = record.kind !== "leave" && Boolean(card?.model)
   const erp =
     flow && record.status && statusText(record.status, t) !== record.status
       ? record.status
       : undefined
-  // İncelemedeki kayıtta onay kimde: süreç kartında adımın altında, izinde (kart takvim) kartın üstünde.
   const waiting = category === "pending" && record.id ? <WaitingOn record={record} /> : null
-  // Gönderilmemiş kaydın iş akışı yok.
   const history =
     category !== "draft" && record.id ? <RecordHistory key={record.id} record={record} /> : null
   const progress = card && (
@@ -185,12 +172,6 @@ export function RecordContent({ record, facet, person }) {
   )
 }
 
-/**
- * KAYIT PENCERESİ (masaüstü) — bir Mac uygulamasında kayıt açılmış gibi: üst şerit (kapat, tür,
- * eylemler) ve beyaz kâğıtta kaydın içi (`RecordContent`). İzin ve avans dar ve dikey; masraf
- * geniş, iki sütun. Telefonda aynı içerik alttan çekmecede (`RecordSheet`). Çatı, şerit, başlık,
- * kart ve liste ortak kalıptan (`components/record-window`).
- */
 export function RecordWindow({ record, facet, person, onAsk, onClose }) {
   return (
     <RecordFrame

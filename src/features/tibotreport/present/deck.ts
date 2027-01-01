@@ -1,5 +1,3 @@
-// Sunumun içi: hangi slaytlar var ve her birinin başlığı. Başlık konu adı değil, verinin söylediği
-// cümledir. Filtreyle boş ya da tek kalemlik kalan slayt hiç çıkmaz. Slaytlarda kişi adı yok.
 import { flowIn, type Flow } from "../lib/flow"
 import type { ReportDoc } from "../lib/doc"
 import { presetPeriod, rangeOf } from "../lib/period"
@@ -23,7 +21,6 @@ type Say = (key: string, vars?: Record<string, string | number>) => string
 
 const LEAD = 3
 
-/** Son 12 ayın gelen ve kapananı. */
 export const yearFlow = (doc: ReportDoc, model: ReportModel): Flow =>
   flowIn(doc, model.all, rangeOf(doc.base, doc.today, presetPeriod(doc.base, doc.today, "m12")))
 
@@ -38,7 +35,6 @@ export function slidesOf(model: ReportModel): SlideKey[] {
   return SLIDES.filter((key) => has[key] ?? true)
 }
 
-/** İlk üçün payı; üçten fazla kalem yoksa söylenecek bir şey de yok. */
 function leadShare(items: { count: number }[], total: number): number | null {
   if (items.length <= LEAD || !total) return null
   return items.slice(0, LEAD).reduce((n, r) => n + r.count, 0) / total

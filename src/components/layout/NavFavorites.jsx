@@ -56,9 +56,8 @@ function FavoriteItem({ item, onOpenChat, onRemove }) {
           </TooltipContent>
         )}
       </Tooltip>
-      {/* Çıkarma tek tıkla, menü ardında değil: favori listesi zaten
-          kullanıcının kendi kurduğu kısa bir liste, oradan bir şey atmak
-          iki adım istemeyecek kadar sıradan bir iş. */}
+      {
+}
       <SidebarMenuAction
         showOnHover
         onClick={onRemove}
@@ -80,8 +79,8 @@ export function NavFavorites({ onOpenChat }) {
     <SidebarGroup className="group-data-[collapsible=icon]:hidden">
       <SidebarGroupLabel className={GROUP_LABEL}>{t("nav.favorites")}</SidebarGroupLabel>
       <SidebarMenu>
-        {/* Boşken de duruyor — bölümün varlığı, kartlardaki kalbin nereye
-            yazdığını anlatan tek ipucu. Görünmez bir bölüm keşfedilemez. */}
+        {
+}
         {items.length === 0 ? (
           <SidebarMenuItem>
             <p className="px-2 py-1.5 text-[0.6875rem] leading-snug text-muted-foreground">

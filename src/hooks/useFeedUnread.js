@@ -9,45 +9,6 @@ import { usePageAccess } from "@/hooks/usePageAccess"
 import { worstFeedFresh } from "@/dev/worstCase/home"
 import { onSessionClear } from "@/lib/sessionCache"
 
-/**
- * Keşfet'e son girişten beri gelen kurumsal duyurular: SAYI (sidebar rozeti)
- * ve EN YENİ ÜÇÜ (Akışım'ın günün özeti).
- *
- * ⚠️ **TEK SORGU, AKIŞIN KENDİSİ DEĞİL.** Sidebar HER ROTADA mount oluyor;
- * burada `useFeedPosts`u çağırmak her gezinmede yirmi gönderilik bir sayfa
- * çekerdi. Emsal `countOpenRequests` ve `useMailMessages`in okunmamış sayacı:
- * `$filter` + `$count=true`, cevaptan `@odata.count`.
- *
- * ⚠️ **ADLAR AYNI CEVAPTAN.** Anasayfa özetinin Keşfet maddesi, öteki maddeler
- * gibi üstüne gelince en yeni üç kaydı listeliyor: sorgu `$top=3` ile konu ·
- * gönderen · zaman seçiyor. İKİNCİ BİR İSTEK YOK, sidebar'ın sorgusu özetin
- * listesini de taşıyor. Önizleme, bağlantı ve ileti kimliği de aynı cevapta:
- * Keşfet kartı yerinde "TYRO ile özetle" ve "Kaydet" (Keşfet'teki kayıtla aynı
- * anahtar) diyebiliyor.
- *
- * ⚠️ **SIRALI SORGU, REDDEDİLİRSE ESKİ BİÇİM.** "En yeni üç" sıralama ister ve
- * Graph sıralanan özelliği filtrenin İLK yan tümcesinde görmek istiyor
- * (`ErrorInefficientFilter` — Keşfet'in kendi sorgusunun kuralı, `feed.js`).
- * 400 gelirse sırasız biçime dönülür, sayfa büyütülüp istemcide sıralanır ve karar oturum boyunca
- * hatırlanır (`orderedOk`; çıkışta sıfırlanır). Sayı iki biçimde de aynı.
- *
- * ⚠️ **UÇUŞTAKİ SORGU PAYLAŞILIR** (`inflight`). Sidebar ile Akışım aynı anda
- * mount oluyor; önbellek yalnız CEVAPTAN sonra doluyordu, yani soğuk
- * açılışta aynı sorgu iki kez atılıyordu.
- *
- * ⚠️ **MODÜL ÖNBELLEĞİ + TTL ŞART.** Beş dakika, "yeni duyuru geldi" için
- * fazlasıyla taze. Önbellek BELLEKTE (konular kurumsal duyurularınki ama
- * deponun kuralı aynı: posta içeriği diske yazılmaz) ve çıkışta düşer
- * (`clearFeedUnreadCache`, `lib/sessionCache`).
- *
- * ⚠️ Damga YOKSA (ilk ziyaret) rozet ÇİZİLMEZ — sıfır döner. Yeni kullanıcıya
- * "47 okunmamış" göstermek, hiçbirini okumayacağı bir yığın sunmak olurdu;
- * Yenilikler'in "gerçekten yeni kullanıcının yakalayacağı geçmiş yok" kuralı.
- *
- * ⚠️ **KAPI KANCANIN İÇİNDE** (`usePageAccess().feed`: şalter + kitle), iki
- * tüketicinin her birinde değil. Keşfet'i açamayan kişi için sorgu HİÇ
- * atılmaz.
- */
 const cache = new Map()
 const inflight = new Map()
 const TTL_MS = 15 * 60_000
@@ -65,18 +26,14 @@ onSessionClear(clearFeedUnreadCache)
 
 async function ask(instance, account, seen) {
   const senders = feedFilter(FEED_SOURCES.map((s) => s.address))
-  // Damganın bir SONRAKİ saniyesinden itibaren: `gt damga` en yeni duyurunun
-  // kendisini de sayıyordu (bkz. `feedSeenThreshold`).
   const after = feedSeenThreshold(seen)
   if (!after) return EMPTY
   const call = (ordered) => {
     const params = new URLSearchParams({
-      // Sıralı biçimde zaman İLK yan tümce (yukarıda); eski biçim olduğu gibi.
       $filter: ordered
         ? `receivedDateTime ge ${after} and (${senders})`
         : `(${senders}) and receivedDateTime ge ${after}`,
       $count: "true",
-      // Sırasız biçimde "en yeni üç"ü istemcide seçebilmek için sayfa geniş.
       $top: String(ordered ? SHOW : 25),
       $select: "id,internetMessageId,subject,from,receivedDateTime,bodyPreview,webLink",
     })
@@ -97,8 +54,6 @@ async function ask(instance, account, seen) {
     )
     res = await call(false)
   }
-  // Sayılamadıysa rozet YANMAZ. "Soramadık" bir sayı değildir; uydurma bir
-  // rakam, kullanıcıyı olmayan bir duyuruya göndermek olurdu.
   if (res.status !== STATUS.ready || typeof res.data["@odata.count"] !== "number") return EMPTY
   const items = (res.data.value ?? [])
     .map(toPost)
@@ -119,10 +74,6 @@ async function ask(instance, account, seen) {
   return { count: res.data["@odata.count"], items }
 }
 
-/**
- * Sayı + en yeni üç duyuru:
- * `{ count, items: [{ id, messageId, tag, subject, author, received, preview, webLink }] }`.
- */
 export function useFeedFresh() {
   const { instance, accounts } = useMsal()
   const account = accounts[0]
@@ -137,7 +88,6 @@ export function useFeedFresh() {
     if (!key) return
     const hit = cache.get(key)
     if (hit && Date.now() - hit.at < TTL_MS) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect
       setState({ key, value: hit.value })
       return
     }
@@ -160,15 +110,11 @@ export function useFeedFresh() {
     }
   }, [instance, account, key, seen])
 
-  // DEV: `?data=worst` en kötü veri (src/dev/worstCase); üretimde ölü kod.
   const worst = import.meta.env.DEV ? worstFeedFresh() : null
   if (worst) return worst
-  // Durum kimliğiyle birlikte: damga ilerleyince eski anahtarın sayısı bir
-  // kare bile yeni anahtarın yerine okunmasın.
   return key && state.key === key ? state.value : EMPTY
 }
 
-/** Yalnız sayı — sidebar rozeti. */
 export function useFeedUnread() {
   return useFeedFresh().count
 }

@@ -1,12 +1,8 @@
-// tyro'nun içinde ayrı uygulama gibi duran bölümler (tyroProject, tyroTicket): kendi yolu, kendi kenar menüsü.
-// Menüde satırları yok; AI Çözümler'deki karttan açılırlar. Kabuk (ana paket) ile bölüm buradan okur.
 
 export interface Section {
   key: "rm" | "tibot"
   path: string
-  /** Logoya basınca açılan ilk sayfa. */
   home: string
-  /** Logoda "tyro"nın yanındaki ek (`components/brand/tyroLogoPaths`). */
   suffix: string
 }
 
@@ -20,12 +16,10 @@ export function sectionOf(pathname: string): Section | null {
 
 const RETURN_KEY = "tyro-rm-return"
 
-/** Bölüm dışındaki son adres: "tyro'ya geç" oraya döner. */
 export function rememberReturn(address: string): void {
   try {
     window.sessionStorage.setItem(RETURN_KEY, address)
   } catch {
-    // Depolama kapalıysa dönüş Anasayfa'ya.
   }
 }
 

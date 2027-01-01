@@ -8,13 +8,6 @@ import "./akis.css"
 const FILTERS = ["all", "tyro", "meet", "focus", "task"]
 const kindOf = (x) => ("at" in x ? "tyro" : x.kind === "trip" ? "meet" : x.kind)
 
-/**
- * AKIŞ — günün saat rayı: geçmiş katlı ("N geçmiş"), şimdi çizgisi, sıradakiler; TYRO'nun önerileri
- * kendi saatinde, saati olmayan notları (Özet'in "N notu"yla aynı liste, `useKadranNotes`) rayın
- * başında kendi bölümünde (Tümü ve TYRO'da). Çiplerle tür filtresi (Tümü · TYRO · Toplantı · Odak · Görev): Akış sekmesinin
- * altından açılarak gelir, seçili tür beyaz başparmakla kayar. Kadranda dokunulan iş seçili gelir
- * ve görünür kaydırılır.
- */
 export function AkisView({
   model,
   ctx,
@@ -32,7 +25,6 @@ export function AkisView({
   const { notes, forms } = useKadranNotes({ model, ctx, env, actions, overdue, eventOf })
   const showNotes = (filter === "all" || filter === "tyro") && notes.length > 0
   const [showPast, setShowPast] = useState(false)
-  // TYRO'nun odak notu, aynı öneri halkada çubuk olarak (`prop`) zaten varken ikinci satır olmaz.
   const all = useMemo(() => {
     const prop = model.items.some((x) => x.prop && x.kind === "focus")
     return [...model.items, ...model.tyro.filter((a) => !(prop && a.act?.type === "addFocus"))]
@@ -43,8 +35,6 @@ export function AkisView({
     () => (filter === "all" ? all : all.filter(({ x }) => kindOf(x) === filter)),
     [all, filter],
   )
-  // Çipte türün sayısı (prototip: "Tümü 13").
-  // Tamamlanan görev listede kalır (üstü çizili) ama sayılmaz: "Görev 3" bir tamamlanınca 2.
   const counts = useMemo(() => {
     const c = { all: 0 }
     for (const { x } of all) {
@@ -52,17 +42,14 @@ export function AkisView({
       c.all += 1
       c[kindOf(x)] = (c[kindOf(x)] ?? 0) + 1
     }
-    // Notlar TYRO'nun: Tümü ve TYRO çipinde sayılır.
     c.all += notes.length
     c.tyro = (c.tyro ?? 0) + notes.length
     return c
   }, [all, notes.length])
-  // Bitmemiş görev saati geçse de geçmişe katlanmaz: hâlâ yapılacak (gecikmiş).
   const gone = (r) => r.end <= now && r.x.id !== picked && !(r.x.kind === "task" && !r.x.done)
   const past = rows.filter(gone)
   const live = rows.filter((r) => !gone(r))
   const list = useRef(null)
-  // Seçili türün altında kayan beyaz başparmak (Özet · Akış şeridindeki gibi).
   const chips = useRef(null)
   const thumb = useRef(null)
   const placed = useRef(false)
@@ -150,7 +137,7 @@ export function AkisView({
             t={t}
           />
         ))}
-        {/* Gün bitince (hepsi geçmişte) ray boş kalmasın: şimdi çizgisi ve tek satır. */}
+        { }
         {rows.length > 0 && !live.length && (
           <>
             <li className="kd-nowline" aria-hidden="true">

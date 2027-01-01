@@ -6,14 +6,12 @@ import { cn } from "@/lib/utils"
 import { useRmText } from "../data/useRmText"
 import { useRm } from "../shell/RmContext"
 
-// Değerin rengi sayfanın durum tonları; altı aynı renkte kesik çizgi.
 const INK = {
   danger: "text-danger-ink",
   warn: "text-warning-ink",
   ok: "text-success-ink",
   brand: "text-brand",
 }
-// İpucu ters zeminde: durum etiketi renkli nokta + metin (iki temada da okunur).
 const DOT = { danger: "bg-danger", warn: "bg-warning", ok: "bg-success", brand: "bg-brand" }
 
 function TipCard({ tip }) {
@@ -46,10 +44,8 @@ function TipCard({ tip }) {
   )
 }
 
-/** Anlatıdaki işaretli değer: üstüne gelince (dokunmatikte dokununca) ayrıntı; basınca panel. */
 function Mark({ m, onPick }) {
   const [open, setOpen] = useState(false)
-  // Dokunuşta odak balonu tıktan önce açar: aç/kapa dokunuştan önceki duruma göre.
   const was = useRef(false)
   return (
     <Tooltip open={open} onOpenChange={setOpen}>
@@ -76,10 +72,6 @@ function Mark({ m, onPick }) {
   )
 }
 
-/**
- * Genel Bakış'ın durum anlatısı (selamın altında): doluluk, aşım ve en yüklü ekip, boş kapasite,
- * başlayan / kişisiz / riskli projeler. Değerler renkli ve kesik çizgili; ayrıntı ipucunda.
- */
 export function OverviewStory({ ov, onMetric, onTeam }) {
   const { rt, locale } = useRmText()
   const { people } = useRm()

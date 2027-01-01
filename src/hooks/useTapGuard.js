@@ -1,6 +1,5 @@
 import { useCallback, useRef } from "react"
 
-// Parmak ya da fare bu kadar oynadıysa dokunuş değil kaydırmadır.
 const SLOP = 8
 
 const scrollerOf = (node) => {
@@ -11,12 +10,6 @@ const scrollerOf = (node) => {
   return document.scrollingElement
 }
 
-/**
- * Kayan listedeki seçeneğin tıklaması gerçek bir dokunuş mu? Bazı tarayıcılar (iOS Safari, Mac
- * Safari'de iz paneli) listeyi kaydıran hareketin sonunda da `click` verir; o zaman kişi kaydırmak
- * isterken kayıt seçilir. Basışta konum ve kabın kaydırma payı tutulur, tıklamada karşılaştırılır.
- * Klavyeyle gelen tıklama (`detail === 0`) hep geçer.
- */
 export function useTapGuard() {
   const press = useRef(null)
   const onPointerDown = useCallback((e) => {

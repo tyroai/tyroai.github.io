@@ -1,7 +1,6 @@
 import { Fragment } from "react"
 import { splitHighlight } from "./helpSearch"
 
-/** Aranan kelimelerin geçtiği yerler `<mark>` ile; kelime yoksa düz metin. */
 export function Highlight({ text, terms }) {
   if (!terms?.length || !text) return text
   return splitHighlight(text, terms).map((part, i) =>

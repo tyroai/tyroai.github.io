@@ -9,13 +9,6 @@ import { cn } from "@/lib/utils"
 import { TeamCard } from "./TeamCard"
 import AiCoEditingIcon from "@hugeicons/core-free-icons/AiCoEditingIcon"
 
-/**
- * EKİBİMİZ (`/team`) — girişin sağ üstündeki bağlantıdan açılan, oturum
- * gerektirmeyen tanıtım sayfası. Görsel dil girişinki: aynı palet (Palette
- * Provider girişteki gibi çivili), Hakkımızda ile ortak başlık, aynı gradyan.
- * ⚠️ Açılışta sessiz SSO bu adreste DENENMEZ (`lib/silentSso.js`): paylaşılan
- * bir Ekibimiz bağlantısı, oturumu açık birini Anasayfa'ya fırlatmasın.
- */
 export function TeamPage() {
   const { t } = useLocale()
   const { theme } = useTheme()

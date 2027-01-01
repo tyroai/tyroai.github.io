@@ -2,11 +2,6 @@ import { useRmText } from "../data/useRmText"
 
 const ITEM = "flex items-center gap-1.5"
 
-/**
- * Matrisin açıklaması: doluluk ısısı ve aşım her ölçekte; tatil, arife, kapanış, elle gün, bitiş
- * sonrası ve ülke tatili yalnız gün görünümünde (işaretler orada çizilir). Sonda düzenleme notu.
- * Kısa ekranda tek satırda kayar: tablo yer bulsun.
- */
 export function MatrixLegend({ zoom, hint }) {
   const { rt } = useRmText()
   const days = zoom === "day"
@@ -14,7 +9,6 @@ export function MatrixLegend({ zoom, hint }) {
     <ul
       className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-muted-foreground shortest:flex-nowrap shortest:overflow-x-auto shortest:whitespace-nowrap shortest:[scrollbar-width:none] shortest:[&>li]:shrink-0 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
       aria-label={rt("rm.matrix.legend")}
-      // Kısa ekranda yatay kayar: klavyeyle de kaydırılabilsin.
       tabIndex={0}
     >
       <li className={ITEM}>

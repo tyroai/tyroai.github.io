@@ -22,7 +22,6 @@ import { pickSituations, situations } from "./situations"
 
 const OPTS_TIME = { hour: "2-digit", minute: "2-digit", hourCycle: "h23" }
 
-// Satırın simgesi durumun kendisi (toplantı, izin, iş, posta…); günün okumasınınki hikâyesine göre.
 const ICON = {
   overdueLeave: Beach02Icon,
   overdueWindow: CheckListIcon,
@@ -43,7 +42,6 @@ const ICON = {
   calm: Leaf01Icon,
 }
 
-// Satırdaki vurgulu yazının ayrıntısı (kartta ipucu, `welcome/MarkTip`): brifingin hazır ipuçları.
 const BRIEF_TIP = {
   overdueLeave: "overdue",
   overdueWindow: "overdue",
@@ -57,22 +55,12 @@ const BRIEF_TIP = {
 
 const capFirst = (s, locale) => s.charAt(0).toLocaleUpperCase(locale) + s.slice(1)
 
-/** "Bugün {q} daha var." — sayım vurgulu (çekmecenin cümlesi). */
 function leftParts(t, locale, n) {
   const q = t(pluralKey("myspace.q.meetings", locale, n), { n: formatCount(locale, n) })
   const [a, b = ""] = t("insight.welcome.meetings", { q: "\u0000" }).split("\u0000")
   return [{ text: a }, { text: q, mark: true }, { text: b }]
 }
 
-/**
- * Karşılama kartında ve çekmecesinde TYRO'nun satırları — telefondaki karşılama çekmecesinin mantığı: her satır bir durum
- * ve ona kısa bir öneri. Hava satırı yalnız gerçek bir öneri varsa ("10:00 sularında yağmur var,
- * şemsiyeni unutma."); ardından durum seçicinin (`situations`) en önemli adayları: o anki toplantı, günün okuması, iki sinyali bağlayan
- * iş durumları (izin + gecikmiş iş, boş aralık + gecikmiş iş), Ticket, önemli posta, yaklaşan izin,
- * yarının erken başlangıcı, haftanın ve günün anı. Sayım yok (TYRO brifinginde); önerinin
- * konusu satırda tekrar edilmez. Kart satır sayısını kendisi sınırlar. `tip`: satırdaki vurgulu
- * yazının ayrıntısı (toplantı kartı, toplantı listesi, brifing ipucu ya da günün okuması).
- */
 export function useHelloChat(story, brief, offer) {
   const { t, locale } = useLocale()
   const { wxNote, day, insight, left, scene, calReady } = story
@@ -80,8 +68,6 @@ export function useHelloChat(story, brief, offer) {
   const freeRange = offer?.focus ? offer.range : null
   return useMemo(() => {
     const rows = []
-    // Hava satırı yalnız gerçek bir öneri varsa (yağmur, kar, ayaz, sıcak, rüzgâr, sis…): derece ve
-    // hava zaten göğün sağ üstünde (ürün sahibi: "tekrar beyaz tarafa yazmaya gerek yok").
     if (wxNote) rows.push({ id: "weather", icon: wxNote.icon, parts: wxNote.parts })
 
     const now = new Date(scene.now)
@@ -107,7 +93,6 @@ export function useHelloChat(story, brief, offer) {
     }).filter((c) => ready || c.id !== "calm")
 
     const time = getDateTimeFormat(locale, OPTS_TIME)
-    // Hava satırı yoksa yeri bir duruma kalır.
     for (const c of pickSituations(all, offerKey, wxNote ? 2 : 3)) {
       if (c.group === "now") {
         const title = shortTitle(meeting.event.subject || t("calendar.noSubject"))
@@ -123,7 +108,6 @@ export function useHelloChat(story, brief, offer) {
           tip: { kind: "event", event: meeting.event, live: meeting.key !== "soon" },
         })
       } else if (c.id === "day") {
-        // İş hikâyesinde vurgu işlerin kendisi; ötekilerde günün okuması.
         const tasky = insight.id === "tasksTight" || insight.id === "tasksTightNone"
         rows.push({
           id: "day",

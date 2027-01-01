@@ -3,7 +3,6 @@ import { crewPick } from "./lib/breakdown"
 import { ERROR_KEYS } from "./lib/doc"
 import { useReport } from "./ReportContext"
 
-/** Yapılanlar işe yaradı mı: her başlıkta eski çubuk üstünde bugünkü; azalan yeşil, artan turuncu. Başlıkta genel değişim: iyileşme ona göre okunur. */
 export function ProgressCard({ model }) {
   const { t, doc, words, open } = useReport()
   const items = model.progress

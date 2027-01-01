@@ -5,16 +5,11 @@ import { loadChain, loadReports } from "@/features/feed/lib/orgChart"
 
 const NO_SESSION = { status: STATUS.unauthenticated }
 
-/**
- * Bir kişinin organizasyondaki yeri (`features/feed/lib/orgChart.js`): `{ chain, reports, retry }` —
- * `chain` `{ status, person, chain }`, `reports` `{ status, people }`; cevap gelene kadar `null`.
- * `withReports` false iken bağlılar sorulmaz (ekip arkadaşları açılınca sorulur).
- */
 export function useOrgChart(id, { withChain = true, withReports = true } = {}) {
   const { instance, accounts } = useMsal()
   const account = accounts[0] ?? null
   const [attempt, setAttempt] = useState(0)
-  const [answers, setAnswers] = useState({}) // "<kind>:<id>:<attempt>" → cevap
+  const [answers, setAnswers] = useState({})
 
   useEffect(() => {
     if (!id || !account) return undefined

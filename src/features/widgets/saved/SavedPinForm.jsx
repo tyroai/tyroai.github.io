@@ -9,10 +9,6 @@ import { cn } from "@/lib/utils"
 const CHIP =
   "inline-flex h-8 shrink-0 items-center gap-1 rounded-full border border-border bg-background px-3 text-[0.75rem] font-medium transition hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
 
-/**
- * Arama iğneleme: alan + iğne düğmesi (Enter de iğneler) ve dilin hazır önerileri (CoA,
- * konşimento, sertifika…); listede olan öneri çıkmaz.
- */
 export function SavedPinForm({ saved, onPin, className }) {
   const { t } = useLocale()
   const [text, setText] = useState("")

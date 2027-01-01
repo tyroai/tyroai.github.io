@@ -1,21 +1,14 @@
 import { addDays, sameDay, startOfDay } from "@/lib/leaveDays"
 
-/**
- * İzin formunun satır içi aralık takvimi — saf kurallar: ay ızgarası, iki dokunuşla seçim,
- * Shift+ok ile genişletme, klavye hedefi ve görünür ay. Bileşen `leave/RangeCalendar.jsx`.
- */
 
 export const monthStart = (d) => new Date(d.getFullYear(), d.getMonth(), 1)
-/** Ay sırası (yıl × 12 + ay): iki ayı karşılaştırmak için. */
 export const monthIndex = (d) => d.getFullYear() * 12 + d.getMonth()
 
-/** `n` ay öteye; gün ayın sonuna kırpılır (31 Mart → 28/29 Şubat). */
 export function addMonths(d, n) {
   const last = new Date(d.getFullYear(), d.getMonth() + n + 1, 0).getDate()
   return new Date(d.getFullYear(), d.getMonth() + n, Math.min(d.getDate(), last))
 }
 
-/** Ayın hücreleri: haftanın ilk gününe göre baştaki ve sondaki boşluklar `null`; 7'nin katı. */
 export function monthCells(month, firstDay = 1) {
   const y = month.getFullYear()
   const m = month.getMonth()
@@ -27,11 +20,6 @@ export function monthCells(month, firstDay = 1) {
   return cells
 }
 
-/**
- * Bir güne dokunuldu. `active`: sıradaki uç. Başlangıç seçilince sıra bitişe geçer; başlangıçtan
- * önceki gün yeni başlangıç olur (hata yok); aynı gün iki kez tek günlük izin; bitişten sonraki
- * güne başlangıç seçmek yeni aralık açar. Dönüş `{ start, end, active }`.
- */
 export function pickDay({ start, end, active }, day) {
   const d = startOfDay(day)
   if (active === "end" && start) {
@@ -42,10 +30,6 @@ export function pickDay({ start, end, active }, day) {
   return { start: d, end: end ?? null, active: "end" }
 }
 
-/**
- * Shift+ok: odaktaki günden (`from`) yeni güne (`to`) aralığı uzatır ya da kısaltır. Odak
- * başlangıçtaysa bitiş sabit kalır, değilse başlangıç; seçim yoksa odaktaki gün başlangıçtır.
- */
 export function shiftRange({ start, end }, from, to) {
   const f = startOfDay(from)
   const n = startOfDay(to)
@@ -54,10 +38,6 @@ export function shiftRange({ start, end }, from, to) {
   return anchor <= n ? { start: anchor, end: n } : { start: n, end: anchor }
 }
 
-/**
- * Takvim tuşunun hedef günü: oklar gün/hafta, PageUp/PageDown ay, Home/End haftanın başı/sonu
- * (`firstDay`: dilin hafta başı). Takvimin tuşu değilse null.
- */
 export function keyTarget(key, day, firstDay = 1) {
   const lead = (day.getDay() - firstDay + 7) % 7
   const moves = {
@@ -73,7 +53,6 @@ export function keyTarget(key, day, firstDay = 1) {
   return moves[key]?.() ?? null
 }
 
-/** Gün görünsün diye ilk ay: zaten görünüyorsa aynı, değilse gün ilk ya da son ayda. */
 export function showMonth(first, months, day) {
   const at = monthIndex(day)
   const from = monthIndex(first)
@@ -82,10 +61,6 @@ export function showMonth(first, months, day) {
   return first
 }
 
-/**
- * Fareyle üstüne gelinen günün ön izlemesi: sıra bitişteyken başlangıçtan o güne aralık
- * (`{ start, end }`); gün başlangıçtan önceyse ön izleme yok (tıklanırsa yeni başlangıç olur).
- */
 export function previewRange({ start, active }, hover) {
   if (!hover || !start || active !== "end") return null
   const h = startOfDay(hover)

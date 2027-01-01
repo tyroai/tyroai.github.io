@@ -10,10 +10,6 @@ import { useLocale } from "@/hooks/useLocale"
 import { DueField } from "./DueField"
 import { TaskSteps } from "./TaskSteps"
 
-/**
- * Liste seçimi: karo bir seçim kutusu (`select`) gibi davranır. Gerçek `<select>` karonun
- * tamamını örter (görünmez): her yere basış yerel listeyi açar, klavye ve telefon seçicisi hazır.
- */
 function ListField({ idBase, lists, value, onChange }) {
   const { t } = useLocale()
   const current = lists.find((l) => l.id === value)
@@ -52,17 +48,11 @@ function ListField({ idBase, lists, value, onChange }) {
   )
 }
 
-/**
- * Yeni görev formunun alanları (Self Servis'in alan karoları): başlık · liste ve son tarih ·
- * adımlar · not · önemli. Hepsi isteğe bağlı, yalnız başlık zorunlu. Alt şerit (`TaskFoot`) ve
- * başlık pencerede. `form`: `useTaskForm`.
- */
 export function TaskFields({ form }) {
   const { t } = useLocale()
   const { v, set, errors, attempted, idBase, lists, listId, saved } = form
   const titleError = attempted && Boolean(errors.title)
   return (
-    // Görev yazıldıktan sonra (adımlar yeniden denenirken) alanlar kilitli: yazılan görevle ayrışmasın.
     <fieldset className="cal-meet-fields cal-task-fields" disabled={saved}>
       <div>
         <FieldTile

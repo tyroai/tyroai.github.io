@@ -12,10 +12,6 @@ import { useDockMagnify } from "../hooks/useDockMagnify"
 import { TemplatePrompt } from "../TemplatePrompt"
 import { TranslateButton } from "../translate/TranslateButton"
 
-/**
- * Kapsülün küresi: gerçek küre (kişinin görünümü), etkisiz; yazarken dinler. `size` maskotun ölçüsü:
- * görünen gövde onun ~1,27 katı (25 → 32 px, 19 → 24 px; kutu CSS'te gövde boyunda).
- */
 function Orb({ size, listening }) {
   return (
     <span aria-hidden="true" inert className="hcd-orb">
@@ -30,14 +26,9 @@ function Orb({ size, listening }) {
   )
 }
 
-// Kutu boşken dönen örnekler: soru ve pano komutu karışık, hepsi TYRO'nun yaptığı işler.
 const EXAMPLES = ["ex1", "ex2", "ex3", "ex4", "ex5"]
 const TURN_MS = 4000
 
-/**
- * Kutu boşken yer tutucu sırayla döner: önce genel çağrı, sonra örnekler. Yazmaya başlayınca ya da
- * sekme arka plandayken durur; durum dört saniyede bir yazılır (karede değil).
- */
 function useRotatingHint(active, first, t) {
   const [turn, setTurn] = useState(0)
   useEffect(() => {
@@ -59,10 +50,8 @@ function SendButton({ disabled, label }) {
   )
 }
 
-// Öneri simgelerinin tonu: paletin degradesi boyunca altı durak (`homeCommand.css` › `--hcd-h*`).
 const HUES = 6
 
-/** Dinlerken yer tutucunun başında paletin dalgası (yalnız dikte sürerken çizilir). */
 function Wave() {
   return (
     <span aria-hidden="true" className="hcd-wave">
@@ -77,20 +66,6 @@ function Wave() {
   )
 }
 
-/**
- * Yüzen sohbet çubuğunun içi (Anasayfa; kart görünümü `AskBox`, mantık ikisinde ortak
- * `hooks/useAskBox`). İki hâl:
- *
- * - **Soru:** cam yüzeyin kendisi alan (içinde ayrı kutu yok) — başta küre, ortada yazı (uzadıkça
- *   beş satıra kadar büyür), sonda mikrofon ve gönder (boşken paletin soluk tonu, yazı gelince
- *   dolu). ALTINDA ona bağlı öneriler: zeminsiz, paletin tonunda küçük simge + yazı, tek sıra, yana
- *   kayar; yalnız çubuğa tıklanınca (odakta) açılır, tıklanmadıkça çubuk tek satır. Mikrofon sesle yazdırır (`useDockDictation`): dinlerken
- *   küre dinler, dalga ve söylenen söz akar, kesinleşen söz kutuya eklenir; gönder gizlenir.
- * - **Şablon** (İzin talebi, Masraf girişi, İş avansı): kapsül bir karta açılır — başlıkta küre,
- *   şablonun adı, "metin olarak düzenle" ve "kapat"; ortada tam genişlikte alanlı cümle (alanlar
- *   kırılmaz, kendi boyunda); altta gönder. Eksik zorunlu alanla gönderilmez, o alan açılır.
- */
-// Deneysel akışlar (kubbe/fiş + cümle formu): her biri ayrı parça, ilk açılışta iner.
 const FLOWS = {
   advance: lazy(() => import("../flows/advance/AdvanceFlow")),
   leaveRequest: lazy(() => import("../flows/leave/LeaveFlow")),
@@ -99,7 +74,7 @@ const FLOWS = {
 
 export function DockAsk({ briefCta, onNewChat, onCommand, placeholder }) {
   const { t } = useLocale()
-  const [flow, setFlow] = useState(null) // { kind, open, agent } — kapanış hareketi için bağlı kalır
+  const [flow, setFlow] = useState(null)
   const {
     prompt,
     setPrompt,
@@ -126,7 +101,6 @@ export function DockAsk({ briefCta, onNewChat, onCommand, placeholder }) {
     placeholder ?? t("myspace.ask.placeholder"),
     t,
   )
-  // Dinlerken kutu süren sözü de gösterir (yalnız görüntü; kesinleşince `prompt`a eklenir).
   const shown =
     listening && voice.interim ? `${prompt}${prompt ? " " : ""}${voice.interim}` : prompt
   const submitNow = (e) => {
@@ -189,7 +163,7 @@ export function DockAsk({ briefCta, onNewChat, onCommand, placeholder }) {
             </label>
             {listening && <Wave />}
             <span className="hcd-input-wrap">
-              {/* Dönen yer tutucu: her yenisi alttan yumuşakça belirir (`homeCommand.css`). */}
+              { }
               {!shown && (
                 <span
                   key={listening ? "listen" : hint.turn}
@@ -262,7 +236,6 @@ export function DockAsk({ briefCta, onNewChat, onCommand, placeholder }) {
                     data-tone={c.tone}
                     className="hcd-chip"
                     style={{ "--hcd-hue": `var(--hcd-h${(i % HUES) + 1})` }}
-                    // Odak yazı alanında kalır: öneriler odak kaybında kapanıyor, basış boşa gitmesin.
                     onMouseDown={(e) => e.preventDefault()}
                     onClick={() =>
                       FLOWS[c.k] ? setFlow({ kind: c.k, open: true, agent: c.agent }) : choose(c)
@@ -282,7 +255,6 @@ export function DockAsk({ briefCta, onNewChat, onCommand, placeholder }) {
   )
 }
 
-/** Açık akışın penceresi; tür değişince öncekinin yerine yenisi bağlanır. */
 function FlowHost({ flow, setFlow, onSend }) {
   const Flow = FLOWS[flow.kind]
   return (

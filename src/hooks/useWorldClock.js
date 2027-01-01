@@ -5,7 +5,6 @@ import { isRmPath } from "@/lib/rm/paths"
 import { rmClockDefaults, subscribeRmClock } from "@/lib/rm/rmClock"
 import { cityById, DEFAULT_STATE, MAX_SHOWN, STORAGE_KEY, parseStored } from "@/lib/worldClock"
 
-// tyroProject'in kendi listesi: varsayılan proje ülkelerinden gelir, kişi üstüne ekler ya da çıkarır.
 const RM_KEY = "tyro-rm-world-clock-v1"
 const RM_EMPTY = { home: HOME_CITY, added: [], removed: [] }
 const NO_SHOWN = []
@@ -33,29 +32,18 @@ function readRm() {
   }
 }
 
-// Aynı sayfadaki kopyalar (pencere, Anasayfa'nın dünya saati widget'ı) aynı listeyi görsün:
-// kaydeden ötekilere haber verir, onlar depodan yeniden okur.
 const listeners = new Set()
 
 function save(key, value) {
   try {
     localStorage.setItem(key, JSON.stringify({ v: 1, ...value }))
   } catch {
-    // Depo kapalı / kota dolu: tercih bu oturumda kalır.
   }
   for (const fn of listeners) fn(key)
 }
 
-// İçerik aynıysa eski nesne kalır: yeniden çizim ve yeniden kayıt olmaz, kopyalar birbirini döndürmez.
 const same = (prev, next) => (JSON.stringify(prev) === JSON.stringify(next) ? prev : next)
 
-/**
- * Dünya saatinin şehirleri ve ana şehri. Kişinin tercihi, bu tarayıcıda
- * (`tyro-world-clock-v1`, kayıt defteri `data/appMeta.js`); depo kapalıysa
- * varsayılan ofis şehirleriyle çalışır, hata vermez. tyroProject'teyken liste ayrı
- * (`tyro-rm-world-clock-v1`): varsayılanı açık projelerin ülkeleri, kişinin
- * ekledikleri üstüne gelir, çıkardıkları düşer.
- */
 export function useWorldClock() {
   const { pathname } = useLocation()
   const inRm = isRmPath(pathname)
@@ -85,7 +73,6 @@ export function useWorldClock() {
         : setState((s) => (s.cities.includes(id) ? s : { ...s, cities: [...s.cities, id] })),
     [inRm],
   )
-  // Ana şehir kaldırılamaz (şeritlerin ölçüsü o): önce başka bir şehir ana olur.
   const remove = useCallback(
     (id) =>
       inRm
@@ -113,7 +100,7 @@ export function useWorldClock() {
     (id) =>
       inRm
         ? setRm((s) => ({ ...s, home: id }))
-        : // Ana şehir widget'ta zaten başta: iğnesi düşer.
+        :
           setState((s) =>
             s.cities.includes(id)
               ? { ...s, home: id, shown: (s.shown ?? []).filter((c) => c !== id) }
@@ -121,7 +108,6 @@ export function useWorldClock() {
           ),
     [inRm],
   )
-  /** Widget'ta göster / gösterme; dolarsa (en çok `MAX_SHOWN`) değişmez ve `false` döner. */
   const shown = state.shown ?? NO_SHOWN
   const full = shown.length >= MAX_SHOWN
   const toggleShown = useCallback(
@@ -144,6 +130,5 @@ export function useWorldClock() {
   const cities = [...new Set([rm.home, ...defaults, ...rm.added])].filter(
     (id) => (id === rm.home || !rm.removed.includes(id)) && cityById(id),
   )
-  // tyroProject'in listesi widget'a gitmez: iğne yok.
   return { home: rm.home, cities, shown: [], add, remove, setHome, reset, toggleShown: null }
 }

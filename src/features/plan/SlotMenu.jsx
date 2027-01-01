@@ -10,11 +10,6 @@ import {
 } from "@/components/ui/dropdown-menu"
 import { useLocale } from "@/hooks/useLocale"
 
-/**
- * Izgarada boş saate basınca açılan küçük menü: o saatte toplantı ya da o güne görev. Menü basılan
- * noktadan doğar (görünmez çapa tıklanan yerde); izin talebi burada yok (Self Servis'in işi).
- * `at`: `{ key, minute, x, y, label }`.
- */
 export function SlotMenu({ at, onClose, onMeeting, onTask }) {
   const { t } = useLocale()
   return (

@@ -7,17 +7,11 @@ import { onDeviceTranslateReady } from "@/lib/onDeviceTranslate"
 import { TranslateResult } from "./TranslateResult"
 import { useTranslate } from "@/hooks/useTranslate"
 
-/**
- * Soru kutusunda "Çevir": kutudaki metni CİHAZDA çevirir (`lib/onDeviceTranslate`), sonuç kutunun
- * altında açılır. Tarayıcı cihazda çeviremiyorsa (Safari, Firefox, telefon) metin çeviri isteğiyle
- * sohbete bırakılır (`onPark`) — bir asistan turu.
- */
 export function TranslateButton({ text, onPark }) {
   const { t } = useLocale()
   const [open, setOpen] = useState(false)
   const tr = useTranslate()
   const label = t("myspace.translate.action")
-  // Destek kutu ilk dolduğunda sorulur: basıldığında yanıt çoktan bellidir.
   useEffect(() => {
     onDeviceTranslateReady()
   }, [])

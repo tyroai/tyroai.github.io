@@ -1,15 +1,5 @@
 import { useLayoutEffect } from "react"
 
-/**
- * Kayan kabın kenar solması: devamı olan yanda `--fade-start` / `--fade-end` (px) CSS
- * değişkenlerini kurar; kap bunlarla `mask-image` çizer (bkz. `SegmentedControl`, Self
- * Servis'in sağ kolonu). Durum React'te değil, DOM'da: kaydırırken yeniden çizim yok.
- * Kabın ve doğrudan çocuklarının boyu değişince (sekme, içerik) yeniden ölçer.
- *
- * @param {import("react").RefObject<HTMLElement>} ref
- * @param {"x"|"y"} [axis]
- * @param {number} [size] solma boyu (px)
- */
 export function useScrollFade(ref, axis = "x", size = 20) {
   useLayoutEffect(() => {
     const node = ref.current

@@ -4,25 +4,8 @@ import { isMsalConfigured } from "@/lib/msal"
 import { graphGet, STATUS } from "@/lib/graph"
 import { createSessionCache } from "@/lib/sessionCache"
 
-/**
- * "Kimin takvimi bana açık?" — sorulamadığı için DENENİR.
- *
- * Graph'ta "kim seninle paylaştı" diye bir uç yok; paylaşım Exchange
- * tarafında yapılıyor. Okunabilen tek gerçek şu: adını verdiğin kişinin
- * takvimi sana açıksa `/users/{upn}/calendarView` 200, değilse 403 döner.
- * Bu kanca o denemeyi aday listesi üzerinde yapar, böylece kullanıcıya
- * "toplantılarında geçen herkes" değil GERÇEKTEN açabildiği takvimler
- * gösterilir — önceki hâli alakasız isimlerle dolu bir liste üretiyordu.
- *
- * Deneme UCUZ tutulur: bir saatlik pencere, tek kayıt, tek alan. Aynı anda
- * en fazla dört istek — elli kişilik bir listeyi tek seferde göndermek
- * tarayıcıyı da kiracıyı da gereksiz yorar. Sonuç oturum boyunca hatırlanır
- * (paylaşım ayarı bir oturum içinde nadiren değişir), çıkışta düşer
- * (`lib/sessionCache`).
- */
 
 const CONCURRENCY = 4
-// adres (küçük harf) -> boolean
 const verdicts = createSessionCache({ name: "sharedCalendarProbe" })
 
 export function clearSharedCalendarProbe() {
@@ -43,9 +26,6 @@ async function probe(instance, account, address) {
     path: `/users/${encodeURIComponent(address)}/calendarView?${params.toString()}`,
     scopes: ["Calendars.Read.Shared"],
   })
-  // Yalnızca AÇIK BİR EVET kaydedilir. Ağ hatası "paylaşmamış" demek
-  // değildir; onu kalıcı bir hayır olarak yazmak, sonraki denemeleri de
-  // sessizce engellerdi.
   const ok = res.status === STATUS.ready
   if (ok || res.status === STATUS.denied) verdicts.set(key, ok)
   return ok
@@ -67,9 +47,6 @@ export function useSharedCalendarProbe(candidates, enabled) {
     const found = []
     const queue = [...candidates]
     ;(async () => {
-      // `setChecking` etkinin gövdesinde EŞZAMANLI çağrılmaz: zincirleme
-      // render doğuruyor (lint kuralı bunu yakalıyor). Bir mikro görev
-      // sonrası yazmak aynı işi görür, ilk boyamayı geciktirmez.
       setChecking(true)
       async function worker() {
         while (queue.length && alive) {
@@ -79,8 +56,6 @@ export function useSharedCalendarProbe(candidates, enabled) {
           if (!alive) return
           if (ok) {
             found.push(person)
-            // Bulunan hemen gösterilir: tüm listenin bitmesini beklemek,
-            // kullanıcıyı boş bir kutuya baktırmak olurdu.
             setOpen([...found])
           }
         }

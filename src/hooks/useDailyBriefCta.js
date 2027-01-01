@@ -12,38 +12,10 @@ import {
   resolveBriefWindow,
 } from "@/lib/dailyBriefPolicy"
 
-/**
- * GÜN ÖZETİ DÜĞMESİ — bu pencerede ne diyecek, basınca ne gönderecek.
- *
- * ⚠️ **İKİ YÜZEY, TEK KARAR.** Dashboard'un hero düğmesi ve mySpace'in öneri
- * çipi aynı soruyu soruyor: "şu an bir özet penceresi açık mı, açıksa bu
- * asistana ne sorulacak, kullanıcı başka bir şey sordu mu". Mantık önce
- * `AppLauncher`in `HeroSection`ının içindeydi; ikinci bir kopya, iki yüzeyin
- * aynı saatte farklı etiket göstermesi demekti (biri "Sabah özeti", öteki
- * "Yeni sohbet") — ve arkada ısıtılan tur yalnız birinin sözünü tutardı.
- *
- * Dönen `ask`, `App.handleNewChat`e olduğu gibi verilir: özet varsa park
- * edilip sohbete gidilir, zaten sorulduysa yalnız götürülür, yoksa yeni
- * sohbet açılır. Gerekçelerin tamamı `lib/dailyBriefPolicy.js`te.
- *
- * ⚠️ Kapı `WarmStart`ınkiyle AYNI olmalı: etiket "Sabah özeti hazırla"
- * derken arkada hiçbir şey ısıtılmıyorsa düğme bir söz veriyor ve
- * tutmuyor demektir. İkisi de `DAILY_BRIEF.audience` okuyor.
- *
- * ⚠️ "Kullanıcı artık başka bir şey sordu" DEPOLANMAZ, DÖKÜMDEN TÜRETİLİR.
- * Ayrı bir bayrak, dökümle çelişebilen ikinci bir gerçek olurdu. Pencerenin
- * başından beri kullanıcının yazdığı mesajlara bakılıyor: özet sorusundan
- * BAŞKA bir şey varsa düğme varsayılana döner.
- */
 export function useDailyBriefCta(briefAgent) {
   const { t, locale } = useLocale()
   const isAdmin = useIsAppAdmin() === true
 
-  // ⚠️ SAAT TİKİ ŞART. Saat yalnız RENDER ANINDA okunuyor ve kurulu PWA'da
-  // sekme günlerce açık kalıyor: 10:55'te açılan bir sekme 11:30'da hâlâ
-  // "Sabah özeti hazırla" derdi — basılınca da pencere kapalı olduğu için
-  // hiçbir şey olmazdı. Tik ayrıca rıhtımda sorulan ekstra soruyu da
-  // yakalıyor (etiket o an varsayılana dönmeli).
   const [tick, setTick] = useState(0)
   useEffect(() => {
     const id = setInterval(() => setTick((n) => n + 1), 60_000)
@@ -74,12 +46,8 @@ export function useDailyBriefCta(briefAgent) {
       windowId,
       question,
       agentName: briefAgent.name,
-      // Özet bu pencerede zaten soruldu: düğme hâlâ özeti gösteriyor ama
-      // ikinci kez SORMUYOR — yalnız sohbete götürüyor.
       already: mine.length > 0,
     }
-    // `tick` bilinçli bir bağımlılık: saat ve döküm zamanla değişiyor.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [briefAgent, isAdmin, locale, tick])
 
   const label = brief
@@ -89,10 +57,6 @@ export function useDailyBriefCta(briefAgent) {
   return { brief, label, ask }
 }
 
-/**
- * Özetin sorulacağı asistan = sohbetin AÇACAĞI asistan (kilitli olmayan ilki). Panolar ve kenar
- * çubuğunun "Sohbete devam et" düğmesi aynı kararı okur: rozet hazır özeti sayıyorsa düğme onu açar.
- */
 export function useAppBriefCta() {
   const { agents } = useConfig()
   const lock = useAppLock()

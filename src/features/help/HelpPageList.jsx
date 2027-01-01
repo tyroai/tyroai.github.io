@@ -16,12 +16,6 @@ const ROW =
 const ACTIVE =
   "hover:bg-background/70 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand/40 dark:hover:bg-white/[0.04]"
 
-/**
- * Sayfa sayfa kılavuz: her sayfa bir blok (başlık + "burada ne yapabilirsin"), açılınca işlevleri
- * (nasıl yapılır, tam yere bağlantı) ve o işlevlerde gelen soruları gösterir. Gezinmede bloklar
- * kapalı gelir (telefonda on bir satır, "en az ile en çok"); aramada eşleşen sayfa HEP açık ve
- * yalnız eşleşen satırlar görünür. `entries`: `{ page, fns, faq }` — süzme sayfada yapılır.
- */
 export function HelpPages({
   entries,
   heading,
@@ -36,7 +30,7 @@ export function HelpPages({
 }) {
   return (
     <section id={PAGES_ID} aria-labelledby={`${PAGES_ID}-title`} className="scroll-mt-28 space-y-3">
-      {/* tabIndex -1: menüden gelen kaydırma odağı başlığa taşır (klavyeyle gelen yerini kaybetmesin). */}
+      { }
       <h2
         id={`${PAGES_ID}-title`}
         tabIndex={-1}
@@ -66,7 +60,6 @@ export function HelpPages({
   )
 }
 
-/** "<Sayfa>'yı aç" etiketi: adresin gittiği sayfanın adı (ilk eşleşme; Katalog Profilim'den sonra gelir). */
 function openLabelFor(to, t) {
   const target = PAGES.find((p) => p.to && pathOf(p.to) === pathOf(to))
   return target ? t(`help.pages.${target.id}.open`) : null
@@ -187,7 +180,6 @@ function PageBlock({
               </h4>
               <div className="divide-y divide-border/60">
                 {faq.map((f) => {
-                  // Bağlantının adı HEDEF sayfadan gelir (q1 sohbet sayfasında durur ama Anasayfa'ya gider).
                   const dest = f.to && canOpen(f.to) ? f.to : route
                   const label = dest ? openLabelFor(dest, t) : null
                   return (
@@ -211,7 +203,6 @@ function PageBlock({
   )
 }
 
-/** İşlev satırı: gidilen yer varsa gerçek bağlantı (orta tık yeni sekme), ok sağda; yoksa düz metin. */
 function FunctionRow({ fn, title, body, terms, onAnchor, canOpen }) {
   const to = fn.to && canOpen(fn.to) ? fn.to : null
   const inner = (

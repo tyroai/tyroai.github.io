@@ -22,7 +22,6 @@ const STATE_CHIP = {
   checking: { tone: "muted", key: "profile.access.checking" },
 }
 
-/** Ekrandakinin düz metni: Teams'e yapıştırılır, UPN harf harf okunur (görüntüde l/I karışır). */
 function asPlainText({ upn, manage, groups, t }) {
   const lines = [`${t("profile.session")}: ${upn || "—"}`, `${t("profile.manage")}: ${manage}`]
   for (const g of groups) {
@@ -33,11 +32,6 @@ function asPlainText({ upn, manage, groups, t }) {
   return lines.join("\n")
 }
 
-/**
- * Erişim — önce cevap (açık · inceleniyor · kilitli sayısı), sonra katalogdaki her asistan, AI
- * ürünü ve iş uygulaması kendi logosu ve bu kişiye göre durumuyla (yetki kaydı, `useAppLock`);
- * en altta teşhis açılırı. Yönetici kilidi atlar: bunu bir cümle söyler, satırlar "Açık" der.
- */
 export function AccessSection() {
   const { t } = useLocale()
   const me = useMe()
@@ -62,13 +56,12 @@ export function AccessSection() {
       setCopied(true)
       window.setTimeout(() => setCopied(false), 2000)
     } catch {
-      // Pano izni yoksa sessiz: döküm ekranda okunur durumda.
     }
   }
 
   return (
     <div className="space-y-8">
-      {/* Önce cevap (Google Hesabım'ın durum özeti): üç sayı, tek bakış. */}
+      { }
       <div className="space-y-2">
         <div className="grid grid-cols-3 divide-x divide-border/60 rounded-2xl bg-muted/40 py-3 rtl:divide-x-reverse dark:bg-white/[0.04]">
           {["open", "pending", "locked"].map((s) => (
@@ -191,7 +184,6 @@ export function AccessSection() {
   )
 }
 
-/** Anasayfa'daki gibi gerçek logo (yoksa katalog ikonu) yuvarlak kare içinde. */
 function AppGlyph({ item }) {
   return (
     <span className="grid size-9 shrink-0 place-items-center overflow-hidden rounded-xl bg-background text-muted-foreground shadow-[inset_0_0_0_1px_rgba(0,0,0,0.06)] dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.1)]">

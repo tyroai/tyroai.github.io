@@ -21,18 +21,11 @@ import { usePeopleFilter } from "./usePeopleFilter"
 
 const PAGE = 30
 
-/** Filtredeki kişiler (departman ya da ofis), ada göre. */
 function filtered(people, filter) {
   if (filter.kind === "office") return peopleByOffice(people).get(filter.id) ?? []
   return peopleWith(people, "department", filter.id)
 }
 
-/**
- * Bul › Kişiler. Boş kutuda ekibin ve departmanlar (`PeopleHome`); yazınca bütün rehberde
- * anında arama; bir departman ya da ofis seçiliyse arama onun içinde. `forg` varsa (kutu boşken)
- * organizasyon görünümü — rehberden bağımsız, kendi sorgusuyla. Rehber okunamazsa sebep ve çare
- * listenin yerinde ("soramadık ≠ kimse yok").
- */
 export function PeopleView({ text, titleRef }) {
   const dir = useCompanyDirectory()
   const filter = usePeopleFilter()
@@ -46,7 +39,6 @@ export function PeopleView({ text, titleRef }) {
   if (!q && !filter) return <PeopleHome dir={dir} />
   return (
     <PeopleResults
-      // Sorgu ya da filtre değişince sayfa başa döner.
       key={`${q}|${filter?.kind}:${filter?.id}`}
       dir={dir}
       q={q}
@@ -95,7 +87,6 @@ function PeopleResults({ dir, q, filter, titleRef }) {
   )
 }
 
-/** Etkin filtre: tek dokunuşla kalkar (Dosyalarım'ın etkin çip tarifi). */
 function FilterChip({ filter }) {
   const { t } = useLocale()
   const label = filter.kind === "office" ? t("find.people.inOffice") : t("find.people.inDept")

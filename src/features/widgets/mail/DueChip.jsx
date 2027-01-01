@@ -4,10 +4,6 @@ import { localDayKey } from "@/lib/todo"
 import { cn } from "@/lib/utils"
 import { countdownPhrase, countdownShort } from "../horizon/horizonFormat"
 
-/**
- * Bayraklı postanın vadesi, kısa: "Bugün" · "−2g" (kırmızı, gecikti) · "3g". Ekran okuyucuya
- * tam cümle ("Vade: 2 gün gecikti"). Vadesiz postada çizilmez.
- */
 export function DueChip({ due, now }) {
   const { t, locale } = useLocale()
   if (!due) return null

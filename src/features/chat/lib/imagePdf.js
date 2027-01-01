@@ -1,21 +1,9 @@
-/**
- * Tek bir JPEG'i tek sayfalık bir PDF'e koyar — kütüphanesiz.
- *
- * Form ekranda tarayıcının kendi çizimiyle görüntüye çevriliyor (bkz.
- * `renderFormPdf.js`); PDF yalnız o görüntünün zarfı. Bir PDF kütüphanesi
- * metni yeniden dizmek için Türkçe yazı tipi gömmek isterdi ve formun ikinci
- * bir çizimi olurdu. JPEG, PDF'in kendi DCT süzgeciyle olduğu gibi gömülür.
- *
- * Sayfa varsayılanı A4 yatay ve 12 mm kenar payı: formun `@page` kuralı.
- */
 const MM = 72 / 25.4
 export const A4_LANDSCAPE = { width: 297 * MM, height: 210 * MM, margin: 12 * MM }
-// İzin formu dik: aynı kenar payı.
 export const A4_PORTRAIT = { width: 210 * MM, height: 297 * MM, margin: 12 * MM }
 
 const n = (v) => Number(v.toFixed(2)).toString()
 
-/** PDF metin dizesi: UTF-16BE onaltılı, Türkçe karakterler bozulmasın. */
 export function pdfTextString(text) {
   let hex = "FEFF"
   for (const ch of String(text)) {
@@ -29,7 +17,6 @@ export function pdfTextString(text) {
   return `<${hex}>`
 }
 
-/** Görüntünün sayfadaki yeri: kenar payı içinde oranı korunur, üste yaslanır. */
 export function placeImage(widthPx, heightPx, page = A4_LANDSCAPE) {
   const availW = page.width - 2 * page.margin
   const availH = page.height - 2 * page.margin
@@ -39,11 +26,6 @@ export function placeImage(widthPx, heightPx, page = A4_LANDSCAPE) {
   return { x: page.margin + (availW - w) / 2, y: page.height - page.margin - h, w, h }
 }
 
-/**
- * @param {Uint8Array} jpeg  JPEG baytları
- * @param {{width:number,height:number,title?:string,page?:object}} opts  piksel boyutu
- * @returns {Uint8Array} PDF baytları
- */
 export function jpegToPdf(jpeg, { width, height, title = "", page = A4_LANDSCAPE }) {
   const enc = new TextEncoder()
   const parts = []
@@ -62,7 +44,6 @@ export function jpegToPdf(jpeg, { width, height, title = "", page = A4_LANDSCAPE
   const box = placeImage(width, height, page)
   const draw = `q ${n(box.w)} 0 0 ${n(box.h)} ${n(box.x)} ${n(box.y)} cm /Im0 Do Q`
 
-  // İkinci satırdaki 127 üstü baytlar okuyuculara "bu dosya ikili" der.
   push(new Uint8Array([0x25, 0x50, 0x44, 0x46, 0x2d, 0x31, 0x2e, 0x34, 0x0a]))
   push(new Uint8Array([0x25, 0xe2, 0xe3, 0xcf, 0xd3, 0x0a]))
   obj(1, "<< /Type /Catalog /Pages 2 0 R >>")

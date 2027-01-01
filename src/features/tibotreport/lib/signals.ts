@@ -1,5 +1,3 @@
-// Verinin kendi söylediği değişimler: artan/azalan, yavaşlayan/hızlanan, ani artış,
-// eksik alan ve haftalık tahmin. Eşikler sabit; az talepli kalem sinyal vermez.
 import { FLAG, OTHER_TOPIC, type ReportDoc } from "./doc"
 import type { Column } from "./filters"
 import type { Pick } from "./insights"
@@ -17,13 +15,11 @@ export interface Shift {
 }
 type Skip = (kind: Column, id: number) => boolean
 
-/** Adı olmayan ya da bir şey anlatmayan kalemler (boş ad, formsuz, "Diğer") sinyal olmaz. */
 export const plain =
   (doc: ReportDoc, hiddenDept: (id: number) => boolean): Skip =>
   (kind, id) =>
     kind === "topic" ? id === OTHER_TOPIC : kind === "dept" ? hiddenDept(id) : !doc.names[kind][id]
 
-/** Adet farkı en büyük olanlar, artan ve azalan. */
 export function moversOf(doc: ReportDoc, rows: number[], previous: number[], skip: Skip) {
   const all: Shift[] = []
   for (const kind of ["topic", "dept", "service", "form"] as const) {
@@ -45,7 +41,6 @@ export function moversOf(doc: ReportDoc, rows: number[], previous: number[], ski
 }
 
 const LONGER = 1.4
-/** Çözüm süresi (ortanca) en az 1,4 kat uzayan ve kısalanlar; iki dönemde de yeterli kapanan varsa. */
 export function pacesOf(doc: ReportDoc, rows: number[], previous: number[], skip: Skip) {
   const all: Shift[] = []
   const hours = (list: number[] = []) => {
@@ -74,7 +69,6 @@ export function pacesOf(doc: ReportDoc, rows: number[], previous: number[], skip
 }
 
 const PAST_WEEKS = 8
-/** Son yedi günde, önceki sekiz haftanın ortalamasının en az iki katı açılanlar (dönemden bağımsız). */
 export function spikesOf(doc: ReportDoc, all: number[], skip: Skip): Shift[] {
   const { cols, today } = doc
   const last = all.filter((i) => today - cols.day[i] < WEEK)
@@ -96,7 +90,6 @@ export function spikesOf(doc: ReportDoc, all: number[], skip: Skip): Shift[] {
 }
 
 export const GAP_KEYS = ["form", "service", "country", "agent", "vote"] as const
-/** Raporun doğruluğunu etkileyen boş alanlar: hangi pay boş (0-1). `agent` yalnız açık taleplerde. */
 export function gapsOf(doc: ReportDoc, rows: number[], all: number[]) {
   const { cols, names } = doc
   const open = all.filter((i) => cols.flags[i] & FLAG.open)
@@ -115,15 +108,12 @@ export function gapsOf(doc: ReportDoc, rows: number[], all: number[]) {
 const WEEKS = 12
 const AHEAD = 4
 export interface Weeks {
-  /** Son on iki tam hafta (her biri bugünden geriye yedi gün). */
   past: { from: number; count: number; high: boolean }[]
-  /** Sonraki dört haftanın beklenen adedi ve payı (± bir standart sapma). */
   next: { from: number; count: number }[]
   spread: number
 }
 
 const UNUSUAL = 1.5
-/** Haftalık seyir ve tahmin: son on iki haftanın doğrusal eğilimi. Geçmiş kısaysa tahmin yok. */
 export function weeksOf(doc: ReportDoc, all: number[]): Weeks {
   const { cols, today } = doc
   const first = today - WEEKS * WEEK + 1
@@ -132,7 +122,6 @@ export function weeksOf(doc: ReportDoc, all: number[]): Weeks {
   const midX = (WEEKS - 1) / 2
   const midY = counts.reduce((n, c) => n + c, 0) / WEEKS
   const usual = Math.sqrt(counts.reduce((n, c) => n + (c - midY) ** 2, 0) / WEEKS)
-  // Olağan dışı yoğun hafta: ortalamanın 1,5 standart sapma üstü.
   const past = counts.map((count, w) => ({
     from: first + w * WEEK,
     count,
@@ -151,7 +140,6 @@ export function weeksOf(doc: ReportDoc, all: number[]): Weeks {
   return { past, next, spread }
 }
 
-/** Dönem içinde biriken talep: gün gün toplam. */
 export function runningOf(doc: ReportDoc, rows: number[], range: Range): number[] {
   const out = new Array<number>(range.to - range.from + 1).fill(0)
   for (const i of rows) out[doc.cols.day[i] - range.from]++

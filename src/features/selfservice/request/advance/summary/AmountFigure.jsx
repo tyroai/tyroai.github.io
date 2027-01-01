@@ -8,18 +8,14 @@ import { cn } from "@/lib/utils"
 import { day } from "../../../kinds"
 import { capFirst } from "../../formUi"
 
-// Rakam kutuya sığsın (masraf özetindeki gibi): en uzun yazının karakter sayısına göre kabın
-// enine oranlı, üst sınır `max`. Bir karakter ~0,64em sayılır (rakam, simge, ayraç; payıyla).
 const fit = (chars, max) =>
   `clamp(1.125rem, ${(100 / Math.max(chars * 0.64, 1)).toFixed(2)}cqi, ${max})`
 
-// Amacın varsayılanı ("İş") yer yazılmadan tek başına yazılmaz: kişinin girdiği bir şey değil.
 const DEFAULT_PURPOSE = PROMPT_TEMPLATES.advance.slots.purpose.default
 
 const sameDay = (a, b) =>
   a instanceof Date && b instanceof Date && a.toDateString() === b.toDateString()
 
-/** Büyük sayının yazısı ve altındaki not, tutarın okunuşuna göre (`readAdvanceAmount`). */
 function figure(t, locale, amount) {
   const money = (n) => formatMoney(n, amount.currency, locale)
   if (amount.state === "ok") return { text: money(amount.value) }
@@ -33,12 +29,6 @@ function figure(t, locale, amount) {
   return { text: money(0), muted: true }
 }
 
-/**
- * Özetin başı: tutar nasıl anlaşıldıysa öyle (alana "15 bin" yazılırken "₺15.000,00"; iki anlamlı
- * yazıda iki aday — seçimi tutarın altında; boşken seçili para biriminde soluk sıfır — nasıl
- * yazılabileceği tutar alanının ⓘ balonunda), altında amaç · yer ve talep tarihi ("bugün, 17 Eki"). Tuş tuş değiştiği için
- * canlı bölge değil.
- */
 export function AmountFigure({ amount, values, today }) {
   const { t, locale } = useLocale()
   const f = figure(t, locale, amount)

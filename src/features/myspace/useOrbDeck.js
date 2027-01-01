@@ -3,18 +3,6 @@ import { useReducedMotion } from "motion/react"
 import { ORB_ROTATE_MS, orbSlides } from "@/features/myspace/lib/orbSuggest"
 import { useRest } from "@/lib/restMode"
 
-/**
- * Küre kartının slaytları ve kendiliğinden geçişi: kurulum, o gün çevrede kutlama, sonra öneriler
- * (`orbSlides`). Görünen slayt TÜRÜYLE tutulur, sıra numarasıyla değil: takvim ya da Keşfet sonradan
- * gelip listeye öneri ekleyince (ya da biri düşünce) görünen kart yerinde kalır; türü düşerse aynı
- * sıradaki gelir. Birden çok slayt varsa `ORB_ROTATE_MS`de bir sıradakine geçer; kartın
- * üstündeyken ya da içinde odak varken (`hold`), dinlenme kipinde ve azaltılmış harekette durur.
- * Kartta bir şeye basan (`stop`) ya da oka basan (`next`) kişide dönüş durur: açılan menü ya da
- * okunan cümle elinden kaymasın. Sayfada kartın dışına basınca kaldığı yerden yeniden döner;
- * kartın açtığı menü, balon ve pencereler portalda — onlara basmak "dışarı" sayılmaz.
- * Oka basıldıysa slayt değişince odak yeni oka (`claimFocus`, `OrbNext` takılınca sorar): ok
- * slaytla yer değiştirir ve yeni kart eskisi çekildikten sonra gelir; klavyede odak kaybolmasın.
- */
 const PORTALS =
   '[data-radix-popper-content-wrapper], [role="menu"], [role="dialog"], [role="tooltip"], [data-sonner-toaster]'
 
@@ -29,12 +17,10 @@ export function useOrbDeck(list, colleagues, hold, hostRef) {
   const n = slides.length
   const found = cur.kind ? slides.findIndex((s) => s.kind === cur.kind) : -1
   const index = !n ? 0 : found >= 0 ? found : Math.min(cur.i, n - 1)
-  // Görünen slayt kaydedilir (çizim sırasında, React'ın "önceki çizimden durum" kalıbı).
   const shown = slides[index]?.kind ?? null
   if (shown !== cur.kind || index !== cur.i) setCur({ kind: shown, i: index })
   const auto = n > 1 && !manual && !hold && !resting && !reduce
 
-  // Zamanlayıcı ve ok, o anki listeden ve görünen sıradan ilerler.
   const latest = useRef({ slides, index })
   useLayoutEffect(() => {
     latest.current = { slides, index }
@@ -71,7 +57,6 @@ export function useOrbDeck(list, colleagues, hold, hostRef) {
     step()
   }, [step])
 
-  // Oka basıldıysa yeni slaytın oku odağı alır (`OrbNext` takılınca bir kez sorar).
   const claimFocus = useCallback(() => {
     const yes = refocus.current
     refocus.current = false

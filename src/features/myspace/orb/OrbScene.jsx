@@ -12,23 +12,13 @@ import { SceneCard } from "./SceneCard"
 import "./orbScene.css"
 
 const ORB_FADE = { duration: 0.15 }
-/** İlk açılışın zıplaması (`ms-orb-enter`: 0,35 sn bekleme + 1,15 sn) bitince kart uzatılır. */
 const JUMP_LANDS = 1.5
-/** Başlığın tek satırda kalıp kalmadığının kaba tahmini (yazının ortalama harf eni, em). */
 const GLYPH_EM = 0.56
 
-/**
- * Küre kartının SAHNESİ: her öneri sınıfı maskotun uzattığı aynı beyaz kartta, kürenin yeri,
- * boyu, hâli ve kartla katmanı sınıfa göre (`sceneGeometry`). Kart ve küre ayrı ayrı değişir:
- * kart türe göre, küre aileye ve boya göre — aynı köşedeki iki öneri arasında küre yeniden
- * kurulmaz, yeni yerine kayar. Katman tıklamayı alttaki büyük düğmeye bırakır; yalnız kartın
- * düğmesi ve ok tıklanır. Yeni slayt yalnız elle gezilirken duyurulur.
- */
 export default function OrbScene({ deck, slide, act, ctx, box, coarse, live, view, intro }) {
   const { t, locale } = useLocale()
   const reduce = useReducedMotion()
   const resting = useRest()
-  // Uygulama Arapçada da soldan sağa (LocaleProvider); sahne belgenin yönünü izler.
   const rtl = typeof document !== "undefined" && document.documentElement.dir === "rtl"
   const kind = slide.kind
   const now = ctx?.now ?? 0
@@ -38,8 +28,6 @@ export default function OrbScene({ deck, slide, act, ctx, box, coarse, live, vie
 
   const facts = useMemo(
     () => sceneFacts(slide, { now, events, tasks }),
-    // Slayt nesnesi her çizimde yeniden kuruluyor: türe ve veriye bağlanır.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
     [kind, now, events, tasks, items],
   )
   if (!facts || !SCENES[kind]) return null
@@ -59,7 +47,6 @@ export default function OrbScene({ deck, slide, act, ctx, box, coarse, live, vie
     },
   }
   let layout = sceneLayout(kind, base)
-  // Sayı + birim ya da tek satırlık cümle sığmıyorsa başlık iki satıra bütçelenir.
   if (!facts.nowrap && layout.card.leadLines === 1) {
     const inner = layout.card.width - 1.75 * box.rem
     const est = mainText(copy.main).length * GLYPH_EM * 0.9375 * box.rem
@@ -97,8 +84,8 @@ export default function OrbScene({ deck, slide, act, ctx, box, coarse, live, vie
           />
         </motion.div>
       </AnimatePresence>
-      {/* İlk çizimde kart yerinde durur (açılışın sakinliği hareketi bekletiyor); yalnız ilk
-          açılışın zıplamasında küre inince uzatılır. */}
+      {
+}
       <AnimatePresence mode="wait" initial={jump || deck.moved}>
         <SceneCard
           key={kind}

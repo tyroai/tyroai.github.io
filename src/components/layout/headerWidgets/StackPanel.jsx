@@ -12,18 +12,11 @@ import { WidgetPanel } from "./trayParts"
 
 const SWIPE = 48
 
-/**
- * Toplu tepsinin içi — header'a sığmayan ikonlar tek düğmede, açılınca burada: üstte ikon
- * sekmeleri (WAI-ARIA sekme kalıbı: oklar, Home/End), altta seçili widget. Dokunmatikte
- * yana kaydırınca sıradakine geçer; geçiş geldiği yönden kısa bir kayma. Son bakılan "üstte"
- * kalır (`stackTop`): düğme onu gösterir, tepsi yeniden açılınca o gelir.
- */
 export function StackPanel({ items, looks, className }) {
   const { t } = useLocale()
   const top = useStackTop()
   const [at, setAt] = useState(() => Math.max(0, items.indexOf(top)))
   const [dir, setDir] = useState(1)
-  // Klavyeyle gezinince ve hareket azaltılmışsa kayma yok; yön sağdan sola dilde ters.
   const [byKey, setByKey] = useState(false)
   const reduce = useReducedMotion()
   const rtl = typeof document !== "undefined" && document.dir === "rtl"

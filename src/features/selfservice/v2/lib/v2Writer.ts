@@ -11,25 +11,14 @@ import {
 } from "@/features/selfservice/v2/lib/v2Recover"
 import type { LeaveServiceError } from "@/lib/leaveService"
 
-/**
- * v2 yazıcısı: formun yazım adımları (`erpSubmit.js` › SETS) → v2 görevlisi (yeni ERP entity'leri).
- * Kayıt TASLAK açılır. Formun iki düğmesi var (izin, avans, masraf): Kaydet taslak bırakır, Onaya
- * gönder (`submit`) taslağı yazdıktan sonra onaya da yollar. Taslak sonradan listedeki satırın
- * "Onaya gönder"iyle de gider. Dönüş `createViaService` ile aynı biçim. ERP zaman aşımında yazım
- * önce listeye bakar, kaydı çoklamaz (`v2Recover.ts`).
- */
 
 type Created = { id: string | null; record: Record<string, unknown> | null }
-/** Düzenlenen taslak (Düzenle ile açılan form): yazım yeni kayıt açmaz, bunu günceller. */
 export type EditTarget =
   { kind: "advance"; number: string } | { kind: "expense"; number: string; lines: number[] } | null
 export const V2_DRAFTS_EVENT = "tyro:v2-drafts"
 const str = (v: unknown) => String(v ?? "")
-// Ardından başka adım gelen yazımlar: liste yalnız son adımdan (`expense-workflow`) sonra tazelenir.
 const STEPS = new Set(["expense-header", "expense-line", "expense-file"])
-// Düzenlenen masrafta kaç eski kalemin yerinde güncellendiği (kaydetme başına, başlık adımı sıfırlar).
 const used = new WeakMap<object, number>()
-// Önceki kaydetmesi yarıda kalan düzenleme: kalem kimlikleri ERP'den tazelenir (`lines`).
 const retried = new WeakSet<object>()
 const lines = new WeakMap<object, number[]>()
 const linesOf = (t: { lines: number[] }) => lines.get(t) ?? t.lines
@@ -58,7 +47,6 @@ async function write(
       async () => (await v2.leave(input)).id ?? null,
       submit,
     )) as number | null
-    // "Onaya gönder"le basıldıysa taslak yazıldıktan sonra onaya da gider; Kaydet taslak bırakır.
     if (submit && id != null)
       await settleGone(() => v2.submit({ kind: "leave", id }), gone.leave(id))
     settled(fp)
@@ -89,7 +77,6 @@ async function write(
             submit,
           ),
         ) || null
-    // "Onaya gönder"le basıldıysa taslak yazıldıktan sonra onaya da gider; Kaydet taslak bırakır.
     if (submit && number) {
       const n = number
       await settleGone(() => v2.submit({ kind: "advance", number: n }), gone.advance(n))
@@ -98,8 +85,6 @@ async function write(
     return { id: null, record: { number } }
   }
   if (kind === "expense-header" && target?.kind === "expense") {
-    // Başlık yerinde; kalemler de sırayla yerinde güncellenir (yeni yazıp eskiyi silmek, ERP zaman
-    // aşımında yarıda kalınca kalemleri çokluyordu). Her kaydetme baştan sayar: tekrar denemek güvenli.
     used.set(target, 0)
     if (retried.has(target)) {
       const fresh = await freshLines(target.number)
@@ -141,7 +126,6 @@ async function write(
       ...(r.costCenter ? { costCenter: str(r.costCenter) } : {}),
       ...(r.department ? { department: str(r.department) } : {}),
     }
-    // Düzenlemede sıradaki eski kalem yerinde güncellenir; eski kalem kalmadıysa yenisi eklenir.
     const n = target?.kind === "expense" ? (used.get(target) ?? 0) : 0
     const id = target?.kind === "expense" ? linesOf(target)[n] : undefined
     if (id != null) {
@@ -159,8 +143,6 @@ async function write(
     }
     return { id: null, record: null }
   }
-  // Düzenlemede formdan çıkarılan (güncellenmeyen) eski kalemler burada silinir; "Onaya gönder"le
-  // basıldıysa taslak onaya da gider.
   if (kind === "expense-workflow") {
     const number = str(r.number)
     if (target?.kind === "expense")
@@ -192,23 +174,15 @@ export async function createViaServiceV2(
 ): Promise<Created> {
   try {
     const out = await write(kind, record, target, submit)
-    // Taslaklarım listesi yenilensin (`useV2Drafts`): masrafta başlık ve kalemlerden sonra değil,
-    // son adımda bir kez (her adımda tazelemek bir kayıtta listeyi 3+ kez okuyordu).
     if (!STEPS.has(kind)) refreshDrafts()
     return out
   } catch (err) {
-    // Yarıda kalan masraf (başlık yazıldı, kalem düştü) listede görünsün.
     refreshDrafts()
     if (target) retried.add(target)
     if (err instanceof ErpWriteError) throw err
     const e = err as LeaveServiceError
-    // Yoğunluk (429): istek ERP'ye hiç gitmedi; form kaç saniye sonra yeniden gönderileceğini söyler.
     const known = ["rejected", "network", "unknown", "busy"].includes(e?.kind)
-    // Boyut eksik (`v2-dimension`): görevli bilerek reddetti, hiçbir şey yazılmadı; ileti ne yapılacağını söyler.
     const dimension = /\bdimension\b/.test(e?.code ?? "")
-    // ERP'nin yetki reddi (ör. alan yazma izni yok): hiçbir şey yazılmadı. "denied" değil "refused":
-    // "denied" formu kendiliğinden TYRO'ya devreder (`sendErp` › fallback), taslak yolunda devir yok.
-    // Kişi belgesi (OBO) alınamadıysa ERP'ye gidilmedi: o genel hata olarak kalır.
     const refused = e?.kind === "denied" && !/\bobo\b/.test(e?.code ?? "")
     const out = new ErpWriteError(
       isSessionLost(e)

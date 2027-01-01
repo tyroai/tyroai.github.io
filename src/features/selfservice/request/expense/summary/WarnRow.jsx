@@ -4,10 +4,8 @@ import { InfoTip } from "@/components/common/InfoTip"
 import { cn } from "@/lib/utils"
 import { NUM_CHIP } from "./summaryUi"
 
-// Numara çiplerinin en çoğu; fazlası "+n".
 const CHIPS = 8
 
-/** Kalem numaraları düğme olarak (ileri tarihli, mükerrer olabilecek kalemler); fazlası "+n". */
 export function LineChips({ list, label, onPick }) {
   const extra = list.length - CHIPS
   return (
@@ -28,10 +26,6 @@ export function LineChips({ list, label, onPick }) {
   )
 }
 
-/**
- * Ayrıntı parçaları "a · b · c": parça bölünmez, satır parça aralarında kırılır; satır başına
- * düşen ayraç kabın dışında kalır (kırpılır), dar panelde satır "·" ile başlamaz ya da bitmez.
- */
 function Parts({ list }) {
   return (
     <span className="block overflow-hidden">
@@ -49,18 +43,11 @@ function Parts({ list }) {
   )
 }
 
-// Durum tonları (paletten bağımsız): uyarı sarı, tamam yeşil. İkon küçük tonlu yuvarlakta.
 const TONE = {
   warning: { dot: "bg-warning/16 text-warning-ink", text: "text-warning-ink" },
   success: { dot: "bg-success/14 text-success-ink", text: "text-foreground" },
 }
 
-/**
- * Özetin durum satırı: tonlu yuvarlakta ikon, kısa metin (uzun açıklama ⓘ `tip`'te), satırın
- * sonunda isteğe bağlı tek eylem (`end`); altında gerekirse ayrıntı (`detail`: sakin yazı,
- * parçalar dizisi) ve eylemler. `tone`: "warning" (engellemez: ileri tarih, olası mükerrer, fiş
- * yok) ya da "success" (fiş eklendi).
- */
 export function Note({
   tone = "warning",
   icon = Alert02Icon,
@@ -100,5 +87,4 @@ export function Note({
   )
 }
 
-/** Dikkat satırı (engellemez): uyarı tonunda `Note`. */
 export const Warn = (props) => <Note tone="warning" {...props} />

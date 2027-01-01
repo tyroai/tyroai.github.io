@@ -16,17 +16,11 @@ import { ActionButton } from "./ActionButton"
 import { OPTION_ICON } from "./actionStyles"
 import { ShareDialog } from "./ShareDialog"
 
-/**
- * Paylaş — yalnız iş kanalları: Kişilere ilet (posta) · Teams'te gönder. Masaüstünde açılır
- * menü, telefonda alttan çekmece (`BottomSheet`); ikisi aynı seçenek listesini çizer.
- * WhatsApp, sistem paylaşım sayfası ve bağlantı kopyalama bilerek yok — gerekçe `features/feed/lib/feedShare.js`.
- */
 export function ShareMenu({ post, showLabel, className, align = "start" }) {
   const { t } = useLocale()
   const mobile = useIsMobile()
   const [sheet, setSheet] = useState(false)
   const [dialog, setDialog] = useState(null)
-  // Pencere kapanınca odak tetiğe döner: pencereyi açan menü satırı o sırada yok olmuştur.
   const triggerRef = useRef(null)
   const subject = post.subject || t("feed.noSubject")
   const options = [

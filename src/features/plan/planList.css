@@ -1,10 +1,6 @@
-/* Planlama › liste. Gün = kart (köşe 20, ince çizgi); satır = karo (köşe 12, en az 52 px):
-   saat, 36 px simge kutusu, iki satır yazı, sonda kapsül eylemler. Üstüne gelince %5, basınca %8,5. */
 .pl-list {
   margin-top: 1.5rem;
 }
-/* Günün başlığı: solda tarih rozeti (bugün palet dolgulu), gün adı ve tarih; sayfa kayarken üstte
-   yapışık (gözle gün seçilir). */
 .pl-list-head {
   position: sticky;
   top: 0;
@@ -42,7 +38,6 @@
   color: var(--pl-dim);
 }
 .pl-list-head[data-today] .pl-date {
-  /* Koyu temada rampa açılır; beyaz yazı için koyu dolgu (`--brand-solid`) gerekir. */
   background: var(--brand-solid);
   color: var(--brand-on-brand);
   box-shadow: 0 6px 16px -8px color-mix(in oklab, var(--brand-text) 70%, transparent);
@@ -124,7 +119,6 @@
   border-radius: var(--radius-tile);
   transition: background-color 120ms ease;
 }
-/* Satırın tıklanan gövdesi: zemin tonunu satırın tamamı alır. */
 .pl-open {
   display: flex;
   min-width: 0;
@@ -135,7 +129,6 @@
   border-radius: 0.5rem;
   text-align: start;
   outline: none;
-  /* Satır küçülmez: basış hissi zemin tonuyla. */
   transform: none !important;
 }
 .pl-open:focus-visible {
@@ -163,7 +156,6 @@
   width: 1.125rem;
   height: 1.125rem;
 }
-/* Simge kutusu kaydın türünü taşır (Takvim'in tonları). */
 .pl-row[data-kind="meeting"] .pl-ico {
   background: var(--tone-meeting-bg);
   color: var(--tone-meeting-ink);
@@ -228,7 +220,6 @@
   align-items: center;
   gap: 0.375rem;
 }
-/* Toplantının kişileri: tek avatar grubu (düzenleyen ilk yüz, palet halkalı) + yanında adı. */
 .pl-people {
   display: flex;
   min-width: 0;
@@ -256,11 +247,9 @@
   margin-inline-start: -0.375rem;
   place-items: center;
   border-radius: 999px;
-  /* Halka kartın zemininde: yüzler birbirinden ayrışır. */
   background: var(--card);
   outline: none;
 }
-/* Düzenleyen: aynı boy ve bindirme; halkası paletten. */
 .pl-face[data-organizer] {
   background: var(--pl-accent);
 }
@@ -292,7 +281,6 @@
   box-shadow: 0 0 0 2px color-mix(in oklab, var(--brand-text) 45%, transparent);
 }
 @media (hover: hover) and (pointer: fine) {
-  /* Üstüne gelinen yüz öne çıkar (komşusunun altında kalmasın). */
   .pl-face:hover {
     z-index: 1;
   }
@@ -313,7 +301,6 @@
   }
 }
 
-/* TYRO önerisi: açık turuncu, kesik çizgili (henüz takvimde değil). */
 .pl-row[data-kind="suggest"] .pl-card {
   background: var(--pl-sug-bg);
   outline: 1px dashed var(--pl-sug-line);
@@ -333,7 +320,6 @@
 .pl-row[data-kind="suggest"] .pl-meta {
   white-space: normal;
 }
-/* İzin: çapraz çizgili yeşil. */
 .pl-row[data-kind="leave"] .pl-card,
 .pl-row[data-kind="leave"] .pl-card:has(.pl-open:hover) {
   background: repeating-linear-gradient(135deg, var(--pl-ok-bg) 0 10px, var(--pl-ok-bg2) 10px 20px);
@@ -346,7 +332,6 @@
 .pl-row[data-kind="leave"] .pl-meta {
   color: var(--pl-ok);
 }
-/* Hazırlık notu: satırın altında, tam genişlikte palet tonlu şerit. */
 .pl-note {
   display: flex;
   flex: 1 1 100%;
@@ -364,7 +349,6 @@
   font-weight: 600;
   color: var(--pl-accent);
 }
-/* Görev kutucuğu: simge kutusunun yerinde, 36 px'lik alanın ortasında. */
 .pl-check {
   position: relative;
   box-sizing: border-box;
@@ -393,7 +377,6 @@
     background: var(--tone-task-bg);
   }
 }
-/* Sürüklenen görevin üstünde durduğu gün. */
 .pl-list[data-over] .pl-rows,
 .pl-list[data-over] .pl-empty {
   border-color: transparent;
@@ -436,7 +419,6 @@
   color: var(--pl-dim);
 }
 
-/* Ayrıntı penceresi: toplantıda ortak kart (kendi iç payıyla), görevde kısa kart. */
 .pd-window {
   width: 23rem;
   max-width: calc(100vw - 2rem);
@@ -497,11 +479,9 @@
   }
 }
 @container plan (max-width: 40rem) {
-  /* Sayım dar ekranda başlığı kırıyordu: telefonda gün başlığı yalın (sayı satırlarda belli). */
   .pl-list-count {
     display: none;
   }
-  /* Son satır sağ alttaki yüzen "+" düğmesinin altında kalmasın. */
   .pl-list:last-child {
     padding-bottom: 5rem;
   }

@@ -3,10 +3,6 @@ import { cardSkyOf } from "@/lib/weatherSky"
 import "@/features/myspace/weatherDialog.css"
 import "@/features/myspace/skyCard.css"
 
-/**
- * Hava kartının yayındaki işaretin küçüğü (saatlik şeritteki gibi, hareketsiz): renkleri
- * kartın göğünden (`.wxd-sky` › `data-weather` · `data-time`), gece ay. Tembel yüklenir.
- */
 export default function WeatherSymbol({ kind, night }) {
   return (
     <span

@@ -5,12 +5,6 @@ import { PeriodBar } from "../period/PeriodBar"
 import { refreshAll } from "../lib/refreshAll"
 import { SummaryTiles } from "../SummaryTiles"
 
-/**
- * Kartın beyaz tepsisi (`SelfHero`): üstte dönem çubuğu (yıllar · Tümü · güncellendi · Yenile ·
- * Dışa aktar), altında özetin üç kutusu. Veri gelene kadar kutuların yeri tutulur (zıplama yok).
- * `below`: dar ve kısa kapta kart yalnız kişi (boyu To-Do'nunkiyle aynı), aynı özet kartın hemen
- * altında sakin yüzeyde.
- */
 export function HeroTray({ ss, data, view, sel, years, update, accrual, below = false }) {
   const { t } = useLocale()
   if (ss.status === "loading") {
@@ -25,7 +19,6 @@ export function HeroTray({ ss, data, view, sel, years, update, accrual, below = 
   const tiles = (
     <SummaryTiles
       bare={!below}
-      // Kartın içinde tepsi kartın boyunu alır; kutular dikeyde ortada.
       className={below ? undefined : "flex h-full flex-col"}
       data={data}
       summary={view.summary}
@@ -46,7 +39,6 @@ export function HeroTray({ ss, data, view, sel, years, update, accrual, below = 
       }
     />
   )
-  // Kartın altındayken rehber turunun "özet" adımı da buraya bakar (kartın içinde tepsi taşır).
   return below ? (
     <div data-tour="ss-summary" className="ss-tray-below mt-4">
       {tiles}

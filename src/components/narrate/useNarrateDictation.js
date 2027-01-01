@@ -5,14 +5,6 @@ import { useSpeechRecognition } from "@/hooks/useSpeechRecognition"
 import { DICTATION_ERRORS } from "@/lib/dictationErrors"
 import { notify } from "@/lib/notify"
 
-/**
- * Anlat'ta sesle yazdırma: sohbet bestecisinin diktesinin (`useComposerDictation`) hüzmesiz
- * hâli, aynı `useSpeechRecognition`. Dil Türkçe — çözücü Türkçe, Anlat yalnız Türkçe arayüzde.
- * Kesinleşen parça yazının sonuna eklenir; kişi yazdığını silmeden konuşarak sürdürebilir.
- * `usable`: motor var ve tarayıcı onu kapatmıyor (Brave konuşma servisini çıkarıyor, her deneme
- * "ağ hatası" verirdi) — değilse düğme hiç çizilmez. Kutu kapanınca kanca söküldüğü için dikte
- * de kesilir.
- */
 export function useNarrateDictation({ text, setText }) {
   const { t } = useLocale()
   const textRef = useRef(text)
@@ -33,7 +25,6 @@ export function useNarrateDictation({ text, setText }) {
     onError: (code) => {
       if (code === "aborted") return
       const key = DICTATION_ERRORS[code] ?? "chat.mic.error.unknown"
-      // Sessizlik bir hata değil, doğal bir duraklama.
       if (code === "no-speech") notify.info(t(key))
       else notify.error(t(key))
     },

@@ -11,9 +11,7 @@ import { BreakdownList } from "../../report/BreakdownList"
 import { categoryIcon } from "../icons"
 import { lineFacts } from "../lineFacts"
 
-// Satırda hep görünen ek alan sayısı; fazlası "Ayrıntı"da.
 const SHOWN = 3
-// Sıralama ekranda görünen adla (kategorisi boş kalem "Masraf" diye görünür).
 const nameOf = (l) => String(l.categoryName || l.category || "")
 
 function Line({ line, report, match }) {
@@ -76,12 +74,6 @@ function Line({ line, report, match }) {
   )
 }
 
-/**
- * Masraf raporunun kalemleri (pencerenin sağ sütunu): başlıkta "Tarihe göre / Kategorilere göre"
- * bölmeli denetimi (birden çok kategori varsa); kategoride önce dağılım (`BreakdownList`), kalemler
- * kategori sırasında. Satır: kategori simgesi, ad, tarih · firma, açıklama, ek alanlar (ilk üçü,
- * fazlası "Ayrıntı"da), sağda tutar; en altta toplam. Kategori filtresine uyan kalem marka tonunda.
- */
 export function LinesPane({ record, facet }) {
   const { t, locale } = useLocale()
   const lines = useMemo(() => record.lines ?? [], [record.lines])

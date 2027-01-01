@@ -16,9 +16,7 @@ import { heroLines } from "./lib/heroText"
 import { plannedTasks } from "./statusTones"
 import "./todoPhoneCard.css"
 
-// Kısa gün adı: sıradaki iş yazısına yer kalsın (listedeki "27 Eki Sal" gibi).
 
-/** Cam şeridin dört hücresi: tepsinin dört durumu, aynı etiket ve aynı sayı (`summary`). */
 const CELLS = [
   { key: "overdue", label: "todo.kpi.overdue" },
   { key: "important", label: "todo.kpi.important" },
@@ -26,15 +24,6 @@ const CELLS = [
   { key: "done", label: "todo.view.done" },
 ]
 
-/**
- * TELEFONDA KARTIN YERİ — Self Servis'in telefon kartıyla AYNI kabuk, boy ve satır ritmi
- * (`todoPhoneCard.css`): üstte maskot · günün cümlesi · bugünün yüzdesi, ortada tarih ve sıradaki
- * planlı iş, altta dört durumun cam şeridi (gecikmiş · önemli · planlanan · tamamlanan). Bilgiler
- * masaüstü kartın zaten gösterdikleri: yeni veri ya da alan yok. Kartın tamamı tek düğme,
- * dokununca durum çekmecesi (ilerleme + dört durum, bir duruma basınca liste o görünüme geçer)
- * açılır. Gradyan ve mürekkep kartınkiyle aynı (`useHeroInk`); halka düz kart üstünde (küçük
- * rakam). Boyun Self Servis'inkiyle eşitliği `tests/e2e/heroParity.spec.js`te.
- */
 export function TodoPhoneCard({ board, summary, today, celebrate, busy, onView }) {
   const { t, locale } = useLocale()
   const { ink, shade } = useHeroInk()
@@ -74,7 +63,6 @@ export function TodoPhoneCard({ board, summary, today, celebrate, busy, onView }
 
   useTitleFit(titleRef, lines?.headline ?? "")
 
-  // Sıradaki: en yakın ileri tarihli iş (masaüstü tepsinin Planlanan notuyla aynı kaynak).
   const next = planned[0]
   const nextText = next
     ? `${t("todo.status.next", { date: dueLabel(next.dueKey, today, t, locale) })} · ${next.title || t("todo.untitled")}`
@@ -141,7 +129,7 @@ export function TodoPhoneCard({ board, summary, today, celebrate, busy, onView }
           )}
         </span>
 
-        {/* Sayılar ekran okuyucuya aşağıdaki özet cümlesinde: şeritteki kopya sessiz. */}
+        { }
         <span className="todo-pcard-stats" aria-hidden="true">
           {CELLS.map(({ key, label }) => (
             <span key={key} className="todo-pcard-cell">

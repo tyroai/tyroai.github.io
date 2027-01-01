@@ -1,17 +1,9 @@
 import { useEffect, useRef, useState } from "react"
 import { useMotionValue } from "motion/react"
 
-// Basılı tutup bu kadar kayınca sürükleme başlar: altındaki tıklama (ekle) bozulmasın.
 const THRESHOLD = { mouse: 4, pen: 4, touch: 6 }
-// Yuva şeridinin çevresinde bırakmayı hâlâ şeride sayan pay (px): parmak şeridin kenarını örter.
 const SLACK = 16
 
-/**
- * Yuva seçicisinin sürüklemesi — fare, kalem ve dokunmatik TEK yoldan (Pointer Events; HTML5
- * sürüklemesi dokunmatikte yok). Hayalet `x`/`y` motion değeriyle izler: kare başına React durumu
- * yok, durum yalnız hedef yuva değişince güncellenir. Şerit `[data-wells]`, yuvalar `[data-well]`;
- * hedef işaretçiye yatayda en yakın yuva. `onDrop({ id, from, index, outside })`.
- */
 export function useSlotDrag(onDrop) {
   const x = useMotionValue(0)
   const y = useMotionValue(0)
@@ -44,7 +36,6 @@ export function useSlotDrag(onDrop) {
     return { index: best?.index ?? null, outside: false }
   }
 
-  /** `from`: "well" (çentikteki) ya da "list" (eklenebilen). */
   function begin(e, id, from) {
     if (e.pointerType === "mouse" && e.button !== 0) return
     const sx = e.clientX
@@ -90,7 +81,6 @@ export function useSlotDrag(onDrop) {
     window.addEventListener("pointercancel", end)
   }
 
-  // Sürükleme biter bitmez gelen tıklama ekleme/çıkarma sayılmasın.
   const justDragged = () => performance.now() - lastEnd.current < 250
   return { drag, x, y, begin, justDragged }
 }

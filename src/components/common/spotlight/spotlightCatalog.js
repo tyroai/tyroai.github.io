@@ -33,14 +33,6 @@ import Calendar03Icon from "@hugeicons/core-free-icons/Calendar03Icon"
 import TaskDaily01Icon from "@hugeicons/core-free-icons/TaskDaily01Icon"
 import MoneyExchange01Icon from "@hugeicons/core-free-icons/MoneyExchange01Icon"
 
-/**
- * Aramanın sabit kataloğu — TEK kaynak (header'daki Ara… ve Ctrl/⌘+K aynı pencere).
- *
- * Sayfalar sidebar'ın sırasıyla; Anasayfa · Keşfet · To-Do kapılı, çizimde `canOpen` ile
- * filtrelenir (`lib/pageAccess.js` — sidebar ve rotayla AYNI karar): bulunup açılamayan bir sayfa
- * arama kutusunun yalan söylemesi olurdu. `keys`: sayfanın adında geçmeyen arama sözcükleri
- * (TR + EN; ekranda görünmez). `deep`: yalnız aranınca çıkan alt yerler (Bul › Kişiler gibi).
- */
 export const PAGES = [
   {
     id: "myspace",
@@ -105,15 +97,12 @@ export const PAGES = [
     icon: AiChat02Icon,
     keys: "sohbet asistan tyro",
   },
-  // Çözümler — profil menüsünde; aramada sidebar satırlarının hemen ardından.
   { id: "dashboard", path: "/dashboard", labelKey: "nav.dashboard", icon: DashboardCircleIcon },
   { id: "help", path: "/help", labelKey: "nav.help", icon: HelpCircleIcon, keys: "yardım sss faq" },
-  // Sidebar'da yok (kişinin kendi hesabı işin yanına konmaz); aramada olmasaydı bulunamazdı.
   { id: "profile", path: "/profile", labelKey: "nav.profile", icon: UserCircleIcon },
   { id: "whats-new", path: "/whats-new", labelKey: "nav.whatsNew", icon: Megaphone01Icon },
 ]
 
-/** Yalnız aranınca: bir sayfanın içindeki yer (etiket "Sayfa › Yer"). */
 export const DEEP = [
   {
     id: "find-people",
@@ -175,9 +164,6 @@ export const DEEP = [
   },
 ]
 
-/* Yönetici kapısının arkasındaki iki sayfa — kapalıyken aramada da YOK. Güvenlik iki kapıdan
-   BİRİYLE (Entra grubu ya da `tyro_isadmin`), katalog yalnız Entra grubuyla açılır. Ayarlar artık
-   bir sayfa değil: doğrudan gerçek adrese gidilir (yönlendirmeye değil — geri tuşu bozulmasın). */
 export const ADMIN_PAGES = [
   {
     id: "security",
@@ -205,14 +191,6 @@ export const EXTERNAL = [
   },
 ]
 
-/**
- * Hızlı eylemler: `run` adını Spotlight bağlar (yeni sohbet, mod, dil; Denetim Merkezi'nin
- * komutları `controlActions.js`).
- */
-/**
- * "Bugün": günün işine tek adımda giden kısayollar (Planlama'nın adres komutları). Boş aramada
- * son açılanlardan sonra ilk grup; aranınca sayfalarla birlikte çıkar. Planlama'yı açamayan görmez.
- */
 export const TODAY = [
   {
     id: "today-plan",

@@ -1,10 +1,6 @@
 import { HugeiconsIcon } from "@hugeicons/react"
 import Cancel01Icon from "@hugeicons/core-free-icons/Cancel01Icon"
 
-/**
- * TYRO'nun odak önerisinin ×'ı (Ekle'nin solunda): basınca önce sorar, "istemiyorum" denirse o
- * boşlukta bir daha önerilmez. Alt çubukta yuvarlak cam (`kd-x`), satırda küçük cam daire.
- */
 export function SkipFocus({ actions, t, row = false }) {
   return (
     <button

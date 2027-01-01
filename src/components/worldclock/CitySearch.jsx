@@ -4,11 +4,6 @@ import PlusSignIcon from "@hugeicons/core-free-icons/PlusSignIcon"
 import { cityName, searchCities } from "@/lib/worldClock"
 import { cn } from "@/lib/utils"
 
-/**
- * Şehir ekleme kutusu (combobox): yazdıkça katalog ve tarayıcının saat
- * dilimi listesi aranır; ok tuşları, Enter ve Escape çalışır. Escape önce
- * aramayı temizler — pencereyi kapatmaz.
- */
 export function CitySearch({ exclude, onAdd, locale, describe, timeOf, t }) {
   const [q, setQ] = useState("")
   const [active, setActive] = useState(0)
@@ -85,7 +80,6 @@ export function CitySearch({ exclude, onAdd, locale, describe, timeOf, t }) {
               id={`${listId}-${i}`}
               role="option"
               aria-selected={i === active}
-              // Tıklama bitmeden kutu odağı kaybedip listeyi kapatmasın.
               onPointerDown={(e) => e.preventDefault()}
               onPointerEnter={() => setActive(i)}
               onClick={() => pick(city)}

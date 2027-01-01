@@ -2,14 +2,8 @@ import { useCallback, useMemo } from "react"
 import { OV_LISTS, ovOptions, overviewSlice, readOvFilter } from "@/features/rm/lib/overviewFilter"
 import { useRm } from "../shell/RmContext"
 
-// Genel Bakış'ta açılan panel: biri açılınca öteki kapanır (adreste tek seçim).
 const PANELS = ["p", "person", "team", "metric"]
 
-/**
- * Genel Bakış'ın filtrelenmiş verisi (filtre adreste: `period`, `teams`, `cats`, `prios`,
- * `statuses`, `countries`), seçenekler ve kenar paneli. Kartlar bu veriden çizilir; tıklama
- * sayfadan çıkmaz, sağdaki paneli açar.
- */
 export function useOverview() {
   const { data, derived, today, params } = useRm()
   const period = params.get("period")

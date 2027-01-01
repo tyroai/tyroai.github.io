@@ -1,7 +1,3 @@
-/**
- * Dijital kadran: Klasik'in yuvarlak camı ve günün halkası, ibre yok. Ortada ince büyük rakamlarla
- * saat, üstünde tarih, altında sıradaki iş; "şimdi" halkada parlak bir boncuk ve kısa çizgi.
- */
 import { angS, pt } from "../lib/geometry"
 import { hhmm, nextItem } from "../lib/dayModel"
 import { el, group } from "../lib/svg"
@@ -29,7 +25,6 @@ const ID = {
   top: "kd-d-top",
 } as const
 
-// Halkanın dört ana saati yazıyla (günün saatleri: 09 sabah, 18 akşam).
 const LABELS: [number, string][] = [
   [12, "12"],
   [15, "15"],
@@ -42,7 +37,6 @@ function drawCenter(g: SVGGElement, ctx: DialCtx): void {
   g.textContent = ""
   el("text", { class: "dg-date", x: 0, y: -50 }, g).textContent =
     `${weekdayShort(ctx)} · ${dayMonth(ctx)}`
-  // Saat yukarı yuvarlanmaz: 13:20:40 hâlâ 13:20.
   const [hh, mm] = hhmm(Math.floor(now)).split(":")
   const time = el("text", { class: "dg-time num", x: 0, y: 2 }, g)
   el("tspan", {}, time).textContent = hh

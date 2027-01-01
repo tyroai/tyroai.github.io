@@ -1,9 +1,3 @@
-/**
- * Yazıyla sayılar → rakam (Anlat; katlanmış yazıda): "on beş bin" → "15000", "beş yüz" → "500",
- * "iki buçuk milyon" → "2500000", "bir hafta" → "1 hafta". Yanlış dönüşüm olmasın diye tek kelime
- * ancak ardından birim gelirse çevrilir ("üç gün", "iki kişi", "bin lira"); "bir taksi" ya da "ön
- * ödeme" ("on" olarak katlanır) olduğu gibi kalır.
- */
 
 const UNITS = {
   sifir: 0,
@@ -34,7 +28,6 @@ const UNIT_AFTER =
 
 const isNumberWord = (w) => w in UNITS || w in TENS || w in BIG || w === "yuz" || w === "bucuk"
 
-/** Bir dizi sayı kelimesinin değeri. */
 function valueOf(list) {
   let total = 0
   let current = 0
@@ -51,8 +44,6 @@ function valueOf(list) {
   return total + current
 }
 
-// Rakamlı çarpan dizileri tek sayı: "15 bin 500" → 15500, "1 milyon 200 bin" → 1200000. Kuyruktaki
-// küçük sayı kişi, gece ya da ay adı değilse ("2 bin 15 kasım" değil).
 const COMPOUND =
   /\b(\d{1,3}) (milyar|milyon|bin)((?: \d{1,3} (?:milyon|bin))*)(?: (\d{2,3})(?![\d.,])(?! ?(?:kisi|gece|gun|adet|tane|oca|sub|mar|nis|may|haz|tem|agu|eyl|eki|kas|ara)))?\b/g
 
@@ -77,7 +68,6 @@ export function numberWords(folded) {
     while (j < tokens.length && isNumberWord(tokens[j])) j++
     const run = tokens.slice(i, j)
     const big = run.some((w) => w in BIG || w === "yuz")
-    // "15 bin": rakamdan sonraki çarpan tutar okuyucunun ("15 bin" → 15.000), çevrilmez.
     const scaleOfDigits = run[0] in BIG && /^\d/.test(out.at(-1) ?? "")
     if (scaleOfDigits) out.push(...run)
     else if (run.length > 1 || big || UNIT_AFTER.test(tokens[j] ?? ""))

@@ -10,12 +10,6 @@ import { agendaText, meetingPlace } from "./eventFormat"
 import { meetingState } from "./meetingState"
 import { prepareMeeting } from "./prepareMeeting"
 
-/**
- * Toplantı ayrıntısının verisi ve kuralları — kart (`EventDetailCard`: header, Anasayfa, çentik)
- * ve Takvim'in sağ paneli aynı şeyi söylesin: saat durumu (dakikada bir), katılımcılar, fotoğraf
- * ve Teams durumu, yanıtım, asistanla hazırlık. `live`: çağıran "şimdi/15 dk kala" dediyse Katıl
- * öne çıkar. `onAnswered`: davete yanıt gittikten sonra.
- */
 export function useEventDetail(event, { live, onAnswered } = {}) {
   const now = useMinuteNow()
   const state = meetingState(event.start, event.end, now.getTime())
@@ -32,13 +26,10 @@ export function useEventDetail(event, { live, onAnswered } = {}) {
   const presence = usePresence([...people.map((a) => a.address), event.organizerAddress])
   const presenceOf = (address) => presence.get((address || "").toLowerCase())
 
-  // Yanıtım: gönderilince hemen değişir (takvim arkada yeniden okunur). Etkinlik değişirse eski
-  // yanıt taşınmasın diye kimliğiyle tutulur.
   const { busy, answer } = useRsvp()
   const [mine, setMine] = useState(null)
   const response = (mine?.id === event.id ? mine.value : null) ?? event.myResponse
   const open = !iOrganize && !event.isCancelled && !ended
-  // Başkasının takvimindeki etkinliğe buradan yanıt verilemez — Outlook bağlantısı kalır.
   const canAnswer = open && !event.owner && response === "notResponded"
   async function onAnswer(action) {
     if (!(await answer(event, action))) return
@@ -56,7 +47,6 @@ export function useEventDetail(event, { live, onAnswered } = {}) {
     people,
     iOrganize,
     agenda: agendaText(event.bodyPreview),
-    // Teams'in kendi konum yazısı başlıktaki etiketi tekrar etmesin.
     place: meetingPlace(event.location, online),
     photoOf,
     presenceOf,

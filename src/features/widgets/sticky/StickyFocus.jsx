@@ -6,11 +6,6 @@ import { useLocale } from "@/hooks/useLocale"
 import { NOTE_MAX } from "@/lib/sticky/stickyNotes"
 import { ColorDots } from "./ColorDots"
 
-/**
- * Rahat yazma: notun büyük hâli (yazma kartındaki "Büyük yaz"). Metin ve renk kartla ORTAK
- * (aynı durum): kapatınca yazılan kaybolmaz, kartta sürer. Masaüstünde ortada geniş pencere,
- * telefonda alttan çekmece. ⌘/Ctrl+Enter kaydeder; Escape yalnız pencereyi kapatır.
- */
 export function StickyFocus({
   open,
   title,
@@ -33,7 +28,6 @@ export function StickyFocus({
         value={text}
         maxLength={NOTE_MAX}
         autoFocus
-        // Var olan notta imleç sona (yazmaya devam).
         onFocus={(e) => {
           const end = e.target.value.length
           e.target.setSelectionRange(end, end)

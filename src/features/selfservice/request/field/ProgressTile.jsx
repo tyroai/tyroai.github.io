@@ -3,16 +3,9 @@ import { HugeiconsIcon } from "@hugeicons/react"
 import { cn } from "@/lib/utils"
 import { StatusBadge } from "./StatusBadge"
 
-// Kutunun çevresinde yuvarlak köşeli halka; tepenin ortasından saat yönünde dolar.
 const RING =
   "M30 1.5H39.5A19 19 0 0 1 58.5 20.5V39.5A19 19 0 0 1 39.5 58.5H20.5A19 19 0 0 1 1.5 39.5V20.5A19 19 0 0 1 20.5 1.5Z"
 
-/**
- * Pencere başlığının ikon kutusu ve çevresinde doluluk halkası: zorunlu alanlar doldukça marka
- * tonunda dolar, hepsi dolunca yeşile döner ve köşede ✓ belirir. Kutu 48 px kalır, halka dışına
- * taşar (başlığın düzeni değişmez). Süs: kalan alanları alt şerit yazıyla söylüyor. `small`:
- * telefon çekmecesinin adının yanında 40 px (adla aynı ağırlıkta, göz forma insin).
- */
 export function ProgressTile({ icon, progress, small = false }) {
   const reduced = useReducedMotion()
   const total = progress?.total ?? 0

@@ -9,22 +9,11 @@ import { cn } from "@/lib/utils"
 import { pick } from "./entryText"
 import { KindLabel } from "./KindBadge"
 
-/**
- * Tek kayıt: tür · başlık · brief · maddeler · "Göz at". Kartsız, ayraçlı satır (ferah sayfa).
- *
- * `id` ÇAPADIR: kaş, başlık ve hedefsiz kayıtta "Yeniliği keşfet" `/whats-new#<id>`ye gider; `id`
- * olmazsa hash hiçbir şeye denk gelmez. `scroll-mt`: kaydırma hedefi üst paylı çubuğun altında
- * kalmasın. Hedef halkası hash değişene kadar durur — kaybolan bir vurgu geç bakan gözü ıskalar.
- *
- * Maddeler geniş kapta hep açık; dar kapta (telefon) "Ayrıntılar" düğmesinin arkasında: en az ile
- * en çok. Arama (maddeleri de tarar) ve hedef kayıt açık gelir — eşleşme gizli kalmasın.
- */
 export function EntryRow({ entry, unread, targeted, terms }) {
   const { t, locale } = useLocale()
   const listId = useId()
   const [open, setOpen] = useState(false)
   const points = entry.points ?? []
-  // Arama ya da hedef maddeleri açık TUTAR: düğme o zaman gereksiz (kapatılamaz) ve çizilmez.
   const forced = targeted || terms.length > 0
   const expanded = open || forced
   const showToggle = points.length > 0 && !forced
@@ -53,7 +42,7 @@ export function EntryRow({ entry, unread, targeted, terms }) {
       >
         <Highlight text={title} terms={terms} />
       </h3>
-      {/* Brief TEK BAŞINA anlamlı: giriş penceresinde yalnız bu çiziliyor, maddeler orada yok. */}
+      { }
       <p className="mt-1 max-w-[62ch] text-sm leading-relaxed text-muted-foreground">
         <Highlight text={pick(entry.body, locale)} terms={terms} />
       </p>
@@ -67,7 +56,7 @@ export function EntryRow({ entry, unread, targeted, terms }) {
         >
           {points.map((pt, i) => (
             <li key={i} className="flex gap-2.5 text-sm leading-relaxed text-foreground/80">
-              {/* Madde imi bir nokta, glif değil: liste kısa, ikon her satırda tekrar eden sıfır-bit bir işaret olurdu. */}
+              { }
               <span
                 aria-hidden="true"
                 className="mt-[0.5625rem] size-1 shrink-0 rounded-full bg-foreground/40"
@@ -79,7 +68,7 @@ export function EntryRow({ entry, unread, targeted, terms }) {
           ))}
         </ul>
       )}
-      {/* Eylem satırı: telefonda "Ayrıntılar" solda, "Göz at" başparmak tarafında (sonda); geniş kapta yalnız bağlantı, başta. */}
+      { }
       {(showToggle || entry.to) && (
         <div
           className={cn(

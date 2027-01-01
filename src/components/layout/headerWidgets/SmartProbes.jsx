@@ -6,11 +6,6 @@ import { localDayKey } from "@/lib/todo"
 import { useTrayCalendar } from "./faces/usePeeks"
 import { horizonScore, meetingScore, timerScore } from "./smartTop"
 
-/**
- * Akıllı tepsi düğmesinin yoklayıcıları: yalnız tepside olan widget için kurulur ve puanını
- * yukarı bildirir (`onScore(id, puan)`); kendisi bir şey çizmez. Veri tepsinin zaten kullandığı
- * kaynaklardan (takvimin ortak anahtarı, odak sayacı, Ufukta) — yeni istek yok.
- */
 export function SmartProbes({ items, onScore }) {
   return (
     <>

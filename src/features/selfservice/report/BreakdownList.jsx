@@ -13,18 +13,11 @@ const GROW = { duration: 0.55, ease: [0.22, 1, 0.36, 1] }
 const TITLE =
   "px-1 text-[0.6875rem] font-semibold uppercase tracking-[0.06em] text-muted-foreground"
 
-/**
- * Tek satır: çubuk satırın ARKASINDA (payı en büyük satıra göre), önde ad, kayıt/kalem sayısı
- * ve değer; ana para biriminde olmayan tutarlar alttaki ikinci satırda, tam. Ad kesilmez, dar
- * kolonda ikinci satıra kırılır. Seçili satır koyu çubuk + çerçeve ve "kaldır" işareti; toplam
- * dışı satırın çubuğu soluk gri.
- */
 function Row({ row, kind, currency, lines, status, labelLang, on, onPick, index }) {
   const { t, locale } = useLocale()
   const label = rowLabel(row, t, { status })
   const value = rowValue(row, kind, currency, t, locale)
   const others = kind === "money" ? otherMoney(row, currency, locale) : ""
-  // Ana para biriminde tutarı olmayan satırın çubuğu yok: boş çubuk "sıfır" gibi okunurdu.
   const comparable = kind !== "money" || shownCurrency(row, currency) === currency
   const count =
     kind === "count"
@@ -130,17 +123,6 @@ function Row({ row, kind, currency, lines, status, labelLang, on, onPick, index 
   )
 }
 
-/**
- * Kırılımın çubuk listesi (`selfServiceReport` › `breakdown` satırları). `onPick` varsa her
- * satır bir düğme: basmak listeyi o değerle süzer, yeniden basmak kaldırır (`aria-pressed`).
- * Çubuk süs (`aria-hidden`); okunur ad `aria-label`da ("Yıllık İzin: 12 gün, 3 kayıt").
- * Durum kırılımında toplam dışılar ayrı grupta, başlığıyla. `title` yoksa başlığı çağıran çizer.
- *
- * @param {"days"|"money"|"count"} p.kind satır değerinin birimi
- * @param {boolean} [p.status] satırlar durum kategorisi (ad ve nokta rengi kategoriden)
- * @param {boolean} [p.lines] satırlar masraf KALEMİ sayar ("3 kalem"), kayıt değil
- * @param {string} [p.labelLang] adlar çevrilmeyen ERP metniyse dili ("tr": kategori, yer)
- */
 export function BreakdownList({
   title,
   breakdown,
@@ -157,11 +139,8 @@ export function BreakdownList({
   const [all, setAll] = useState(false)
   const rows = (breakdown?.rows ?? []).filter((r) => r.count)
   if (!rows.length) return null
-  // Durum en çok dokuz kategori: hepsi görünür. Ötekinde ilk altı + seçili satır (süzgecin
-  // kaynağı gizlenmesin) + "Tümünü göster".
   const cut = !status && !all && rows.length > FIRST
   const shown = cut ? rows.filter((r, i) => i < FIRST || r.key === selected) : rows
-  // "Belirtilmemiş" (boş anahtar) ve durumda "Diğer" listede süzülemez: düğme değil, düz satır.
   const pickable = (row) => row.key !== "" && !(status && row.key === "none")
   const counted = shown.filter((r) => !r.excluded)
   const excluded = shown.filter((r) => r.excluded)

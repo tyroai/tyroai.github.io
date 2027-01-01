@@ -16,11 +16,6 @@ import { FacetMenu } from "../filters/FacetMenu"
 import { ExpandingSearch } from "../board/ExpandingSearch"
 import { MONTH } from "../kinds"
 
-/**
- * Kova seçimi — Self Servis'in durum çipleriyle aynı giysi (`chips.js`): seçili gri kapsül, ötekiler
- * soluk yazı; noktada kovanın kimlik rengi (`BUCKET_COLOR`, halkalı kartla aynı), gecikme ekran
- * okuyucuya ve ipucuna yazılır. Telefonda kayan şerit.
- */
 function BucketChips({ views, value, onChange }) {
   const { t } = useLocale()
   return (
@@ -59,13 +54,6 @@ function BucketChips({ views, value, onChange }) {
   )
 }
 
-/**
- * Talepler'in araç çubuğu (Self Servis kayıt sekmelerinin düzeni, `BoardToolbar`): SOLDA kova
- * çipleri, SAĞDA Atanan (yalnız Ekibim: kimin üstünde, kimsede değil) · Durum · Servis · Açılış
- * ayı filtreleri, Temizle ve arama. Seçeneklerin sayısı öteki filtrelere ve aramaya uyanlardan
- * (`tibotModel.facetOptions`). Filtrelerin solunda Yenile (Self Servis'te "Yeni"nin solundaki gibi;
- * özet kartındakiyle aynı iş: liste ve yıl sayıları birlikte tazelenir).
- */
 export function TicketsToolbar({
   views,
   bucket,

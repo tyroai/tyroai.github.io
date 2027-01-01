@@ -33,11 +33,6 @@ function Faces({ event }) {
   )
 }
 
-/**
- * Takvim ızgarasındaki tek kayıt. Yüksekliğe göre katman katman açılır: başlık + saat (her boyda),
- * yer ya da Teams (≥ 56 px), katılımcı yüzleri (≥ 84 px). Kartın tamamı ayrıntıyı açar; Katıl
- * bağlantısı ayrı (iç içe düğme olmasın diye kartın üstünde konumlanır).
- */
 export function PlanBlock({ row, start, end, height, now, style, busy, onOpen, slot, act }) {
   const { t, locale } = useLocale()
   const time = `${clock(start, locale)}–${clock(end, locale)}`
@@ -81,7 +76,7 @@ export function PlanBlock({ row, start, end, height, now, style, busy, onOpen, s
       <span className="pb-top">
         {focus && <HugeiconsIcon icon={Target02Icon} className="pb-ico" aria-hidden="true" />}
         <span className="pb-title">{row.title || "—"}</span>
-        {/* Kısa kartta saat başlığın yanında; uzunda alt satırda aralık olarak. */}
+        { }
         {height < 40 && !(e.joinUrl && (live || soon)) && (
           <span className="pb-time">{clock(start, locale)}</span>
         )}

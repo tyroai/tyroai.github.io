@@ -16,7 +16,6 @@ const EDITABLE = "input, textarea, select, [contenteditable=''], [contenteditabl
 const PAGER =
   "grid size-8 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-foreground/[0.06] hover:text-foreground disabled:pointer-events-none disabled:opacity-30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
 
-/** `/` sayfa araması: yazı alanında değilken ve değiştirici tuş yokken (useHotkey değil). */
 function useSlashFocus(boxRef) {
   useEffect(() => {
     const onKey = (e) => {
@@ -32,7 +31,6 @@ function useSlashFocus(boxRef) {
   }, [boxRef])
 }
 
-/** Süzülmüş listeyi CSV olarak indirir (denetim; M365 "Kullanıcıları dışa aktar"). */
 export function ExportButton({ rows }) {
   const { t } = useLocale()
   const download = () => {
@@ -62,12 +60,10 @@ export function ExportButton({ rows }) {
   )
 }
 
-/** Gmail tipi sayaç + sayfa okları: "1–50 / 812 (850 içinde) ‹ ›" — listenin başlık satırında. */
 export function Pager({ list, total }) {
   const { t, locale } = useLocale()
   const nf = new Intl.NumberFormat(locale)
   const filtered = list.filtered.length
-  // Kayıt yokken (yükleniyor ya da boş) sayaç yazılmaz: "0" uydurma bir cevap olurdu.
   if (!total) return null
   return (
     <div className="ms-auto flex shrink-0 items-center gap-1">
@@ -106,11 +102,6 @@ export function Pager({ list, total }) {
   )
 }
 
-/**
- * Kişiler araç çubuğu. Masaüstü: arama (`/`), rol, uygulama (çoklu), sağda sayaç ve sayfa okları;
- * bir filtre uygulanınca en solda "Temizle" (Self Servis'in filtre çubuğundaki gibi).
- * Telefon: arama + "Filtre" (çekmece) + "Seç" (seçim modu).
- */
 export function PeopleToolbar({
   view,
   total,
@@ -124,9 +115,6 @@ export function PeopleToolbar({
   const { t } = useLocale()
   const boxRef = useRef(null)
   useSlashFocus(boxRef)
-  // Kutunun metni yerel: URL yazımı geçişle (transition) gelir, denetimli alan ona bağlı
-  // kalsaydı hızlı yazışta harf düşerdi. Dışarıdan temizlenince (özet, "Filtreleri temizle")
-  // kutu da boşalır.
   const [text, setText] = useState(view.q)
   const [seenQ, setSeenQ] = useState(view.q)
   if (view.q !== seenQ) {

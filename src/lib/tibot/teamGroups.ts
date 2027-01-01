@@ -1,16 +1,9 @@
-/**
- * Ticket ekip adları → kişi kartındaki gruplar (Ticket sayfası, `TibotTeams`). Ad iki dilli
- * ("Kurumsal Sistemler-AI / Enterprise Systems_AI"): Türkçe kısmı gösterilir, tamamı ipucunda.
- * Aynı öneki paylaşan ekipler tek grupta ("Kurumsal Sistemler" · GNL · SCM · AI); tek kalan kendi
- * adıyla. Sıra ilk görünüşe göre.
- */
 export interface TeamGroup {
   label: string
   parts: string[]
   names: string[]
 }
 
-/** "Kurumsal Sistemler-AI / Enterprise Systems_AI" → "Kurumsal Sistemler-AI". */
 export const shortTeamName = (name: string): string => name.split(" / ")[0].trim() || name
 
 export function groupTeams(names: readonly string[]): TeamGroup[] {

@@ -6,14 +6,6 @@ import { useLocale } from "@/hooks/useLocale"
 import { useReconnect } from "@/hooks/useReconnect"
 import { useSessionExpired } from "@/hooks/useSessionExpired"
 
-/**
- * Oturumun süresi dolunca her sayfada, üst çubuğun hemen altında tek uyarı (`lib/sessionHealth`):
- * neden boş geldiği ve tek düğmeyle yeniden giriş. Düğme açılıştaki kurtarmanın aynısı: yerel
- * oturum silinir (`clearLocalSession` — Entra oturumu açık kalır) ve sessiz giriş (`prompt=none`,
- * tam sayfa) denenir; Entra oturumu yaşıyorsa kullanıcı şifre yazmadan aynı sayfaya döner, yoksa
- * giriş ekranı gelir (dönüşteki hata sessiz denemeyi kapatır, döngü yok). Sayfaların kendi hata
- * kartları yerinde kalır; bu şerit ne yapılacağını söyler.
- */
 export function SessionExpiredBanner() {
   const { t } = useLocale()
   const expired = useSessionExpired()

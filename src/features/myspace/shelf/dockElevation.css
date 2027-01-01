@@ -1,7 +1,3 @@
-/* Sohbet çubuğunun kabarması (`homeCommand.css` › `.hcd`): üç hâl. Dinlenirken yalnız yakın gölge
-   (kabukta); üstüne gelince yüzen gölgenin bir kısmı; yazarken (odakta) ve dinlerken tamamı, çubuk
-   2 px yükselir ve paletin ince ışığı kenarı sarar. Derin gölge ayrı katmanda (`::after`) ve yalnız
-   saydamlığı değişir: bulanık camın kendisi her karede yeniden boyanmaz. */
 .hcd::after {
   position: absolute;
   inset: 0;

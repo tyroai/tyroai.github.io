@@ -13,7 +13,6 @@ const KEYS = {
   retry: "rm.action.retry",
 }
 
-/** Yetkisiz ya da yetkisi okunamayan kişinin gördüğü (`common/AccessGate`). */
 export function RmAccessGate({ state, detail }) {
   const { rt } = useRmText()
   return <AccessGate app={RM_APP} state={state} detail={detail} text={(key) => rt(KEYS[key])} />

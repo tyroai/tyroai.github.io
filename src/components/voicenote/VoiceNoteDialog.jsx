@@ -23,7 +23,6 @@ import { useVoiceNote } from "./useVoiceNote"
 import "@/lib/i18n/voiceNote"
 import "./voiceNote.css"
 
-/** TYRO notu okurken: küre ve iskelet satırlar (içerik zıplamasın). */
 function Reading() {
   const { t } = useLocale()
   return (
@@ -41,7 +40,6 @@ function Reading() {
   )
 }
 
-/** Alt şerit: aşamaya göre ikincil ve tek ana eylem. */
 function Foot({ flow, onClose }) {
   const { t } = useLocale()
   if (flow.phase === "reading") return null
@@ -49,7 +47,7 @@ function Foot({ flow, onClose }) {
     return (
       <div className="vn-foot">
         <ActionButton onClick={flow.back}>{t("voiceNote.back")}</ActionButton>
-        {/* Görevin yanında ikinci yol: maddeleri yapışkan nota yaz (OneNote › TYRO Notlar). */}
+        { }
         <ActionButton
           onClick={flow.addSticky}
           disabled={Boolean(flow.sticky)}
@@ -117,7 +115,6 @@ function Panel({ board, open, onClose, mobile }) {
   const flow = useVoiceNote({ board, onDone: onClose })
   const title = t("voiceNote.title")
   const desc = t("voiceNote.desc")
-  // Yazılmış not varken dışarı tıklama pencereyi kapatmaz (not kaybolmasın).
   const guard = (e) => flow.text.trim() && e.preventDefault()
   if (mobile)
     return (
@@ -167,11 +164,6 @@ function Panel({ board, open, onClose, mobile }) {
   )
 }
 
-/**
- * Sesli not → To Do: konuş ya da yaz, TYRO (Note Reader ajanı) maddelere ayırır, kişi seçip ekler.
- * Masaüstünde ortada pencere, telefonda alttan çekmece. `open` her açılışta taze not (`seq`);
- * kapanış animasyonu süresince son içerik çizilir. `board`: `useTodoBoard`.
- */
 export function VoiceNoteDialog({ open, board, onClose }) {
   const mobile = useIsMobile()
   const [seq, setSeq] = useState(0)

@@ -6,15 +6,8 @@ import { useLocale } from "@/hooks/useLocale"
 const ROUND =
   "grid size-11 place-items-center rounded-full text-foreground/80 transition-colors hover:bg-foreground/[0.05] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 disabled:text-foreground/25 [&_svg]:size-5"
 
-// Basış odağı yazı alanından çalmasın: odak kaçarsa klavye iner ve yeniden açılır (titreme).
 const keep = (e) => e.preventDefault()
 
-/**
- * Klavyenin hemen üstündeki ince şerit (alt çekmece, telefon) — iOS formlarının ↑ ↓ · Bitti
- * çubuğu. Yazarken çekmecenin alt şeridinin (gönder, kamera…) yerine geçer: yazılan alana yer
- * kalır, alandan alana klavyeyi kapatmadan geçilir. `index` · `count`: odaktaki alanın sırası ve
- * gövdedeki alan sayısı (uçta ok kapanır). `onMove(±1)`, `onDone()`: `hooks/useSheetKeyboard`.
- */
 export function KeyboardBar({ index, count, onMove, onDone }) {
   const { t } = useLocale()
   return (

@@ -1,12 +1,6 @@
 import { EXPENSE_CATEGORY_PAIRS } from "@/data/hrValues"
 import type { V2Category } from "@/features/selfservice/v2/lib/v2Api"
 
-/**
- * v2 masraf kategorileri: liste ERP'den (yansıtma şirketinin kendi yerelleştirmesindeki kategoriler,
- * `TRYAIExpenseCategoryEntity`), ekranda BİZİM adlandırmamız (`hrValues.js` › EXPENSE_CATEGORY_PAIRS).
- * Eşlemede adı olmayan kategori (ör. TYIQ'nın Irak kategorileri) ERP'deki adıyla görünür. ERP kodu
- * 30 karakter: eşleme kesik değerle yapılır.
- */
 
 export type V2Option = { title: string; value: string; abroad: boolean }
 export type CategoryPick = { value: string; location: "abroad" | null }
@@ -18,7 +12,6 @@ const OUR_TITLE = new Map<string, string>(
   (EXPENSE_CATEGORY_PAIRS as [string, string][]).map(([title, value]) => [cut(value), title]),
 )
 
-/** ERP satırları → seçenekler (başlık · ERP değeri · yurtdışı mı); aynı başlık bir kez. */
 export function categoryOptions(rows: V2Category[]): V2Option[] {
   const seen = new Set<string>()
   const out: V2Option[] = []
@@ -33,10 +26,6 @@ export function categoryOptions(rows: V2Category[]): V2Option[] {
   return out.sort((a, b) => a.title.localeCompare(b.title, "tr"))
 }
 
-/**
- * Formdaki başlık → ERP değeri. Yer: ERP kategoriyi yurtdışı diye işaretliyorsa "abroad", yoksa
- * `null` (formun kendi kuralı: başlıktaki yurtiçi/yurtdışı ya da kişinin seçimi).
- */
 export function categoryResolver(options: V2Option[]) {
   return (title: unknown): CategoryPick | null => {
     const t = String(title ?? "")

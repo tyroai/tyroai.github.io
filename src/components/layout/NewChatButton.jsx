@@ -6,17 +6,10 @@ import { SidebarMenuButton } from "@/components/ui/sidebar"
 import { useLocale } from "@/hooks/useLocale"
 import { CHAT_INTENT } from "@/lib/chatIntent"
 
-// Durum değişimi (yeni ↔ devam): simge ve yazı hafif bulanıklıkla birbirine dönüşür, sıçramaz.
 const SWAP = { duration: 0.22, ease: [0.23, 1, 0.32, 1] }
 const IN = { opacity: 1, scale: 1, filter: "blur(0px)" }
 const OUT = { opacity: 0, scale: 0.7, filter: "blur(3px)" }
 
-/**
- * Kenar çubuğunun ana eylemi — sıvı cam kapsül (`styles/new-chat.css`). Sohbette seni bekleyen bir
- * şey varsa (`waiting`: okunmamış cevap, hazır gün özeti) "Sohbete devam et": konuşma balonu, buzlu
- * cam rozette sayı, sohbeti sıfırlamadan açar; yoksa "Yeni sohbet" (artı). Dar rayda rozet köşede
- * nokta olur.
- */
 export function NewChatButton({ waiting, onClick }) {
   const { t } = useLocale()
   const reduce = useReducedMotion()

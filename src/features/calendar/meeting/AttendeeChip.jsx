@@ -5,22 +5,14 @@ import Cancel01Icon from "@hugeicons/core-free-icons/Cancel01Icon"
 import { PersonAvatar } from "@/components/common/PersonAvatar"
 import { useLocale } from "@/hooks/useLocale"
 
-// Müsaitlik durumu → avatarın canlı durum noktası (Teams renkleri).
 const DOT = { free: "available", busy: "busy", oof: "away" }
 
-/**
- * Katılımcı çipi: avatar (durum noktalı), ad, öbür türe taşı (`onMove`; zorunludaysa aşağı ok,
- * isteğe bağlıdaysa yukarı: seçiciler alt alta) ve kaldır. İki düğme de gerçek düğme: klavye ve
- * ekran okuyucu erişir; `data-mv` taşıma sonrası odağı yeni yerindeki düğmeye vermek için.
- * `state`: müsaitlik (`free` · `busy` · `oof`), `optional`: isteğe bağlı çip (kesikli çerçeve).
- */
 export function AttendeeChip({ person, optional = false, state, photo, onRemove, onMove }) {
   const { t } = useLocale()
   const dot = DOT[state]
   const moveLabel = t(optional ? "calendar.meet.toRequired" : "calendar.meet.toOptional", {
     name: person.name,
   })
-  // Tıklama karoya (arama kutusuna odak) ulaşmasın.
   const press = (fn) => (e) => {
     e.stopPropagation()
     fn(person)

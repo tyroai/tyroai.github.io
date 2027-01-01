@@ -1,9 +1,6 @@
-// Ayarlar düzenlemesi (şartname çekirdek rSet + olay işleyicisi): kapasite varsayımları ve
-// resmî tatiller. Hepsi taslağı yerinde değiştirir.
 import { toDay } from "@/lib/rm/engine/dates"
 import { uid } from "./ops"
 
-/** Sayısal varsayımların sınırları (şartname lim): değer bu aralığa kırpılır. */
 export const LIMITS = {
   dayHours: [1, 12],
   support: [0, 8],
@@ -20,10 +17,6 @@ export const SETTING_KEYS = [
   "horizonMonths",
 ]
 
-/**
- * Form değerleri → { values, errors }. Sayılar sınırlara kırpılır ve yuvarlanır; boş ya da sayı
- * değilse hata. Danışmanda destek + yazılımcıyla çalışma günlük saatten az olmalı.
- */
 export function readSettings(f) {
   const values = {}
   const errors = {}
@@ -44,7 +37,6 @@ export function saveSettings(S, values) {
   S.settings = { ...(S.settings || {}), ...values }
 }
 
-/** Yeni tatil satırı (şartname addh): tarih boş başlar; ülke verilmezse TR. */
 export function addHoliday(S, h) {
   const row = {
     id: uid(),

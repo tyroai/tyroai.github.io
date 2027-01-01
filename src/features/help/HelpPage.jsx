@@ -34,13 +34,10 @@ import {
 import { PAGES } from "./helpPages"
 import { matchesWords, queryTerms } from "./helpSearch"
 
-// Genel asistan: yardım sorusu katalogdaki en genel asistana gider (AskBox ile aynı ad).
 const OFFICE_AGENT = "tyroOffice"
 const PAGE_PREFIX = pageDomId("")
 
-// İki bölmeli düzen (15rem menü + ≥ 30rem içerik) kabın bu enin (px) altında sığmaz; Profil ile aynı eşik.
 const PANE_MIN = 872
-// Kap ortak (`PageShell`); geniş düzen Profil'in eni, dar düzen okuma eni — aynı sol kenardan.
 const WIDE_BOX = "max-w-[76rem]"
 const NARROW_BOX = "flex max-w-[56rem] flex-col"
 const NARROW_STICKY =
@@ -48,16 +45,9 @@ const NARROW_STICKY =
 const WIDE_STICKY =
   "sticky top-0 z-10 bg-background pb-3 pt-4 transition-[box-shadow] shortest:static"
 
-/**
- * Yardım merkezi: arama öncelikli karşılama, sayfa sayfa kılavuz (işlevler + sorular), kısayollar, destek.
- * Arama işlev ve soruların başlık + gövdesinde, kelimeler AND; eşleşen sayfa ve soru açık gelir; destek
- * hiç filtrelenmez.
- * Ayrıntı ve ölçümler: docs/features/yardim.md.
- */
 export function HelpPage() {
   const { t, locale } = useLocale()
   const { canOpen } = usePageAccess()
-  // Katalog bölümünün kapısı Profilim'inkiyle aynı: yalnız kesin "evet" (sorulamadıysa gösterilmez).
   const isAppAdmin = useIsAppAdmin() === true
   const { hash, search } = useLocation()
   const reduce = useReducedMotion()
@@ -65,24 +55,19 @@ export function HelpPage() {
   const inputRef = useRef(null)
   const sentinel = useRef(null)
   const scroller = useRef(null)
-  // Öğe durumda da tutulur: bölüm izleyici `ref` nesnesi değil öğeyi ister.
   const [scrollEl, setScrollEl] = useState(null)
   const bindScroller = useCallback((el) => {
     scroller.current = el
     setScrollEl(el)
   }, [])
   const wide = usePaneLayout(scroller, PANE_MIN)
-  // Sorgu adreste (`?q=`): sonuçtaki bir bağlantıya gidip Geri'ye basan aramasını kaybetmez.
   const [query, setQuery] = useState(() => new URLSearchParams(search).get("q") ?? "")
-  // Gezinmede açık olanlar; aramada eşleşenlerin hepsi açık gelir, KAPATILANLAR tutulur.
   const [open, setOpen] = useState(() => new Set())
   const [collapsed, setCollapsed] = useState(() => new Set())
-  // Açık sayfa blokları (gezinmede; aramada eşleşen sayfa hep açık).
   const [openPages, setOpenPages] = useState(() => new Set())
   const openPage = (id) => setOpenPages((prev) => (prev.has(id) ? prev : new Set(prev).add(id)))
   const [stuck, setStuck] = useState(false)
 
-  // `#faq-qN`: soru açılır (arama temizlenir ki görünsün), kaydırma efektte.
   const [seenHash, setSeenHash] = useState(null)
   if (hash !== seenHash) {
     setSeenHash(hash)
@@ -104,13 +89,11 @@ export function HelpPage() {
     return () => cancelAnimationFrame(frame)
   }, [hash, reduce])
 
-  // Router'a haber vermeden replaceState: her tuş bir gezinme (ve tüm ağacın yeniden çizimi) olmasın.
   useEffect(() => {
     const next = urlWithQuery(window.location.href, query)
     if (next) window.history.replaceState(window.history.state, "", next)
   }, [query])
 
-  // Yapışkan arama kutusu takılınca ince alt çizgi (gözcü kutunun hemen üstünde).
   useEffect(() => {
     const el = sentinel.current
     if (!el || typeof IntersectionObserver === "undefined") return undefined
@@ -123,7 +106,6 @@ export function HelpPage() {
     setQuery(next)
     setCollapsed(new Set())
   }
-  // Çip: telefonda kutuya odaklanmaz — klavye açılıp sonuçları örtmesin.
   const pick = (term) => {
     handleQuery(term)
     if (fine) inputRef.current?.focus()
@@ -132,12 +114,10 @@ export function HelpPage() {
   const terms = useMemo(() => queryTerms(query), [query])
   const searching = terms.length > 0
 
-  // Kapalı sayfanın bloğu gösterilmez; kısayol listesi telefonda yok, çapası da düz satır.
   const pages = useMemo(
     () => PAGES.filter((p) => pageVisible(p, { canOpen, isAppAdmin })),
     [canOpen, isAppAdmin],
   )
-  // Arama işlevi ve soruyu SAYFA ADIYLA birlikte arar ("keşfet" Keşfet'in her satırını getirir).
   const entries = useMemo(() => {
     return pages
       .map((page) => {
@@ -169,29 +149,23 @@ export function HelpPage() {
     else setOpen(flip)
   }
 
-  // Sayfa içi çapa (sayfa bloğu, kısayollar, destek): kaydırır, odağı başlığına taşır. Hedef
-  // aramada çizilmiyorsa önce arama temizlenir, kaydırma gezinme görünümü çizilince.
   const pendingAnchor = useRef(null)
   const scrollTo = (id) => {
     const el = document.getElementById(id)
     reveal(scroller.current, el, !reduce)
     el?.querySelector("h2, h3")?.focus({ preventScroll: true })
   }
-  // Hedef aramada da çiziliyorsa (eşleşen sayfa, destek) oraya iner; çizilmiyorsa (eşleşmeyen
-  // sayfa, kısayollar) aramayı temizler ve gezinme görünümü çizilince iner.
   const goAnchor = (id) => {
     if (!searching || document.getElementById(id)) return scrollTo(id)
     pendingAnchor.current = id
     handleQuery("")
   }
-  // Sol menü (iki bölmeli düzen): etkin bölüm kaydırmayı izler; aramada hiçbiri seçili değil.
   const { active, hold, watchEnd } = useScrollSpy(
     scrollEl,
     helpSpyIds({ pageIds: pages.map((p) => p.id), shortcuts: fine }),
     wide && !searching,
   )
   const jump = (id) => {
-    // Menüden bir sayfaya inen, o sayfanın içeriğini de görmek ister: blok açılır.
     if (id.startsWith(PAGE_PREFIX)) openPage(id.slice(PAGE_PREFIX.length))
     hold(id)
     goAnchor(id)
@@ -200,10 +174,8 @@ export function HelpPage() {
     if (searching || !pendingAnchor.current) return
     scrollTo(pendingAnchor.current)
     pendingAnchor.current = null
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searching])
 
-  // Bulunamayan soru genel asistana: sohbet rıhtımı sayfanın yanında açılır (Self Servis ile aynı yol).
   const ask = () => {
     setPendingAsk({ question: query.trim(), context: t("help.ask.context"), agent: OFFICE_AGENT })
     requestOpenChat({ focusComposer: fine })
@@ -213,13 +185,11 @@ export function HelpPage() {
     n: new Intl.NumberFormat(locale).format(hits),
   })
 
-  // Arama bloku ve bölümler iki düzende de aynı; yalnız kabı değişir.
   const searchBlock = (
     <>
       <div ref={sentinel} aria-hidden="true" className="h-px shrink-0" />
-      {/* Yapışkan arama: sayfa kayınca üstte kalır, takılınca ince çizgi. Üst pay < lg'de üstteki
-          çentik tutamağının altında kalsın diye (Self Servis StickyBar ile aynı); yatay
-          telefonda yapışmaz, kısa ekranın yarısını yemesin. */}
+      {
+}
       <div
         className={cn(
           wide ? WIDE_STICKY : NARROW_STICKY,
@@ -227,8 +197,8 @@ export function HelpPage() {
         )}
       >
         <HelpSearchField query={query} onQuery={handleQuery} inputRef={inputRef} />
-        {/* Canlı bölge hep yerinde (sonradan eklenen bölgeyi ekran okuyucu kaçırır); sonuç
-            yoksa sayı yerine boş durum cümlesi okunur, görünür hâli aşağıda. */}
+        {
+}
         <p
           role="status"
           className={cn(
@@ -280,15 +250,13 @@ export function HelpPage() {
       )}
       {searching && hits > 0 ? <AskTyroRow query={query.trim()} onAsk={ask} /> : null}
       {searching ? null : <HelpTours />}
-      {/* Kısayollar yalnız ince işaretçide görünür; telefonda hiç çizilmez. */}
+      { }
       {searching || !fine ? null : <HelpShortcuts wide={wide} />}
       <HelpSupport query={searching ? query : ""} />
     </div>
   )
 
   return (
-    // Dış kap kaydırır ve kap sorgusunun ölçüsüdür (sohbet rıhtımı açılınca daralır). Dar kapta
-    // iç sütun okuma eni; geniş kapta Profil gibi solda başlık, sol menü ve içerik sütunu.
     <div
       ref={bindScroller}
       className="@container/help flex min-h-0 w-full flex-1 flex-col overflow-y-auto"
@@ -319,7 +287,7 @@ export function HelpPage() {
           )}
         </div>
       </PageShell>
-      {/* Bekçi kaydırıcının en sonunda: yalnız sayfanın dibine inilince görünür (bölüm izleyici). */}
+      { }
       {wide ? <div ref={watchEnd} aria-hidden="true" className="h-px shrink-0" /> : null}
     </div>
   )

@@ -1,7 +1,6 @@
 import { msalInstance } from "@/lib/msal"
 import { readDevAuthBypass } from "@/lib/devAuth"
 
-/** Ara servisin hata türleri (`api/lib/iettHandler.js`). */
 export type IettErrorKind = "auth" | "busy" | "upstream" | "bad" | "network"
 
 export class IettError extends Error {
@@ -14,9 +13,8 @@ export class IettError extends Error {
 
 export type IettOp = "arrivals" | "lines" | "search" | "positions" | "route" | "schedule" | "stop"
 
-/** Kimlik belgesi: ara servis TYRO kiracısının ve bu uygulamanın imzalı ID token'ını ister. */
 async function idToken(force: boolean): Promise<string | null> {
-  if (readDevAuthBypass()) return null // dev sunucusu kimlik aramaz (`scripts/vite/iettDevApi.mjs`)
+  if (readDevAuthBypass()) return null
   const account = msalInstance.getActiveAccount() ?? msalInstance.getAllAccounts()[0]
   if (!account) throw new IettError("auth")
   try {
@@ -33,17 +31,11 @@ async function idToken(force: boolean): Promise<string | null> {
 
 const KIND: Record<number, IettErrorKind> = { 400: "bad", 401: "auth", 429: "busy" }
 
-/**
- * Ara servise TEK istek. Yalnız kişinin tıklamasıyla çağrılır (`iettStore`); burada zamanlayıcı,
- * yeniden deneme döngüsü yok. Tek istisna: belge süresi dolmuşsa (401) bir kez tazelenip bir kez
- * daha sorulur.
- */
 export async function iettRequest<T>(op: IettOp, params: Record<string, string>): Promise<T> {
   const url = `/api/iett/${op}?${new URLSearchParams(params)}`
   const send = async (token: string | null) => {
     try {
       return await fetch(url, {
-        // Bize özel başlık: SWA'nın yerleşik girişi `Authorization`ı fonksiyona iletmeyebiliyor.
         headers: token ? { "X-Tyro-Id": token } : {},
         cache: "no-store",
         signal: AbortSignal.timeout(12_000),

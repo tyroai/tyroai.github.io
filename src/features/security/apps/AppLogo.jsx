@@ -7,10 +7,6 @@ const SIZES = {
   lg: "size-12 rounded-xl text-sm",
 }
 
-/**
- * Uygulama logosu: katalogdaki logo ya da ikon; ikisi de yoksa adın baş harfi (katalog dışı
- * adda da). Süs değil tanıma işareti — ad hemen yanında yazılı, o yüzden `alt` boş.
- */
 export function AppLogo({ app, name, size = "md", className }) {
   const label = app?.name || name || ""
   return (

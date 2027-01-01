@@ -15,11 +15,6 @@ import { PhoneFilter } from "./PhoneFilter"
 
 const DOT = { on: "bg-success", off: "bg-muted-foreground/50" }
 
-/**
- * Durum filtresi Self Servis'in durum çipleriyle aynı giysi (`selfservice/chips`): tür sekmesinin
- * altında ikinci bir altı çizili şerit "sekme içinde sekme" gibi okunuyordu. Seçili = zemin.
- * "Tümü"nün sayısı yok: aynı sayı hemen üstteki tür sekmesinde yazılı (bir şey bir yerde).
- */
 function StatusFilter({ status, onStatus, counts }) {
   const { t } = useLocale()
   return (
@@ -50,7 +45,6 @@ function StatusFilter({ status, onStatus, counts }) {
   )
 }
 
-/** Arama kutusu: ortak `SearchField` ("/" ile odak, dolu kutuda Esc temizler). */
 function CatalogSearch({ kind, query, onQuery, short }) {
   const { t } = useLocale()
   const label = t(`settings.catalog.search.${kind}`)
@@ -58,7 +52,6 @@ function CatalogSearch({ kind, query, onQuery, short }) {
     <SearchField
       value={query}
       onChange={onQuery}
-      // Dar kutuda uzun ipucu kesiliyordu ("İş uygulamalarında…"): telefonda kısa; ad tam kalır.
       placeholder={short ? t("settings.catalog.search.short") : label}
       label={label}
       shortcut
@@ -72,7 +65,6 @@ const PRIMARY =
 const FLOAT =
   "pointer-events-auto h-12 rounded-full px-5 text-[0.875rem] shadow-[0_6px_20px_-6px_var(--brand)]"
 
-/** Başparmak bölgesinde yüzen yuva. Kap sorgulu ata (`@container`) sabit konumlu çocuğun kabı olur: `body`'ye taşınır. */
 function Floating({ children, center = false }) {
   return createPortal(
     <div
@@ -87,7 +79,6 @@ function Floating({ children, center = false }) {
   )
 }
 
-/** Birincil eylem: masaüstünde araç çubuğunda tek dolu düğme; telefonda ortak yüzen düğme (`Fab`). */
 function NewButton({ kind, phone, onNew }) {
   const { t } = useLocale()
   const label = t(`settings.catalog.new.${kind}`)
@@ -100,16 +91,11 @@ function NewButton({ kind, phone, onNew }) {
   )
 }
 
-/**
- * Sırala kipinden çıkış, yüzen birincil eylemin yerinde (iOS "Bitti"): uzun listenin dibinde de
- * elde. Kipe girerken odaktaki "Sırala" çekildiği için odak buraya gelir.
- */
 function DoneButton({ onDone }) {
   const { t } = useLocale()
   const ref = useRef(null)
   useEffect(() => ref.current?.focus({ preventScroll: true }), [])
   return (
-    // Ortada: sağ kenarda satırların ↑/↓ düğmeleri var, yüzen hap onları örtmesin.
     <Floating center>
       <button ref={ref} type="button" onClick={onDone} className={cn(PRIMARY, FLOAT)}>
         <HugeiconsIcon icon={Tick02Icon} className="size-4" strokeWidth={2} />
@@ -119,10 +105,6 @@ function DoneButton({ onDone }) {
   )
 }
 
-/**
- * Tür başına araç çubuğu: arama · durum filtresi (Tümü/Açık/Kapalı, sayılı) · "Yeni …". Telefonda
- * ek olarak "Sırala" kipi (sürükleme yerine ↑/↓); kip açıkken arama ve filtre çekilir.
- */
 export function CatalogToolbar({
   kind,
   phone,
@@ -140,14 +122,12 @@ export function CatalogToolbar({
   const { t } = useLocale()
   const sortRef = useRef(null)
   const wasSorting = useRef(sortMode)
-  // Kipten çıkınca odak "Sırala"ya döner ("Bitti" yüzen yuvadaydı ve çekildi).
   useEffect(() => {
     if (wasSorting.current && !sortMode) sortRef.current?.focus({ preventScroll: true })
     wasSorting.current = sortMode
   }, [sortMode])
 
   if (phone) {
-    // Sırala kipinde arama ve filtre çekilir, yerinde kapsam notu; çıkış yüzen "Bitti".
     if (sortMode) {
       return (
         <>

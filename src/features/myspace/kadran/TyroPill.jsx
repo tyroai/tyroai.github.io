@@ -5,7 +5,6 @@ import { hhmm } from "./lib/dayModel"
 import { PillName, PillShell } from "./PillShell"
 import { SkipFocus } from "./SkipFocus"
 
-/** TYRO önerisinin eylemi: odak ekle (onay kartıyla), hazır soru ya da bağlantı. */
 function runAct(act, actions) {
   if (!act) return null
   if (act.type === "addFocus") return actions.addFocus
@@ -14,13 +13,8 @@ function runAct(act, actions) {
   return null
 }
 
-/**
- * Kadrandaki TYRO noktası (öneri, not) alt çubukta: saat, öneri ve tek eylemi. Üstüne gelinince
- * önizleme; dokununca seçili kalır (`pinned`: × Sıradaki'ye döner).
- */
 export function TyroPill({ x, pinned, actions, onUnpick, t }) {
   const run = runAct(x.act, actions)
-  // Odak önerisinin noktası: × "istemiyorum" (önce sorar); seçimi bırakmak için ikinci × olmaz.
   const focus = x.act?.type === "addFocus"
   return (
     <PillShell key={x.id} x={x} data-kind="tyro" data-picked={pinned ? "" : undefined}>

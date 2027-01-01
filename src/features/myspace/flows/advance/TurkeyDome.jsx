@@ -4,7 +4,6 @@ import { CITY_COORDS, MAP_H, MAP_W, dotsPath, landDots, project } from "./lib/tu
 import { CX, DomeFrame, W } from "../shared/DomeFrame"
 import { Pin } from "../shared/DomePin"
 
-// Harita kubbenin içine sığacak ölçekte, ortada.
 const S = 15
 const OX = (W - MAP_W * S) / 2
 const OY = 96
@@ -12,7 +11,6 @@ const MID = { x: CX, y: OY + (MAP_H * S) / 2 - 4 }
 const REST_Z = 1.32
 const CITY_Z = 1.9
 const FOCUS_Y = 136
-// Uçağın yayda durduğu yer (referanstaki gibi yolun üçte ikisinde).
 const REST_AT = 0.62
 const PLANE = 1.3
 
@@ -21,7 +19,6 @@ const base = (lonLat) => {
   return { x: OX + x * S, y: OY + y * S }
 }
 
-/** Görünüm: seçim yokken bütün harita; tek yer ona yakın; rota varsa iki ucu da içine alır. */
 function viewOf(from, to) {
   if (from && to) {
     const dx = Math.abs(to.x - from.x)
@@ -29,20 +26,16 @@ function viewOf(from, to) {
     const z = Math.max(REST_Z, Math.min(2.3, 200 / Math.max(dx, 1), 74 / Math.max(dy, 1)))
     const mx = (from.x + to.x) / 2
     const my = (from.y + to.y) / 2
-    // Yay yukarı doğru kavislendiği için orta nokta biraz aşağıda durur.
-    // Aşağıdaki ucun etiketi kubbenin solan dibine düşmesin diye rota biraz yukarıda durur.
     return { z, tx: CX - mx * z, ty: FOCUS_Y - 26 - my * z }
   }
   if (to) return { z: CITY_Z, tx: CX - to.x * CITY_Z, ty: FOCUS_Y - to.y * CITY_Z }
   return { z: REST_Z, tx: CX - MID.x * REST_Z, ty: MID.y + 6 - MID.y * REST_Z }
 }
 
-/** İki nokta arasında yukarı kavisli yay ve üstünde `t` noktasının yeri + yönü (derece). */
 function arcOf(from, to) {
   const dx = to.x - from.x
   const dy = to.y - from.y
   const len = Math.hypot(dx, dy)
-  // Kavis yola dik ve yukarı doğru (referanstaki gibi kubbenin tepesine yaslanır).
   const lift = Math.min(len * 0.26, 30)
   const up = dx >= 0 ? 1 : -1
   const c = {
@@ -64,7 +57,6 @@ function arcOf(from, to) {
   return { d: `M${f(from.x)} ${f(from.y)}Q${f(c.x)} ${f(c.y)} ${f(to.x)} ${f(to.y)}`, at }
 }
 
-/** Yolcu uçağı, üstten (burun +x): beyaz gövde, turuncu kanat ve kuyruk, altında gölge. */
 function Plane({ id }) {
   return (
     <g>
@@ -83,13 +75,6 @@ function Plane({ id }) {
   )
 }
 
-/**
- * TÜRKİYE KUBBESİ — iş avansı akışının üstündeki görsel (referanstaki küre): mavi yarım küre,
- * içinde noktalı Türkiye, kenarında dağılan parçacıklar. Yer seçilince harita oraya yaklaşır ve
- * iğne düşer; kişinin bulunduğu şehir biliniyorsa (`origin`: hava kartının konumu) oradan gidilecek
- * yere beyaz bir yay çizilir ve uçak yay boyunca uçup yolun üçte ikisinde durur. `code`: ERP lokasyon
- * kodu ("DİĞER"in yeri yok: iğne çizilmez). Yalnız süs: okuyucuya gizli, bilgi alttaki satırda.
- */
 export function TurkeyDome({ code, label, origin }) {
   const id = useId()
   const reduce = useReducedMotion()
@@ -100,8 +85,6 @@ export function TurkeyDome({ code, label, origin }) {
   const arc = from && to ? arcOf(from, to) : null
   const rest = arc?.at(REST_AT)
   const routeKey = `${code}:${origin?.name ?? ""}`
-  // Sonradan eklenen SMIL kendiliğinden başlamaz; yalnız rota değişince başlatılır (her yeniden
-  // çizimde değil: uçuş baştan başlamasın).
   const motion = useRef(null)
   const flying = Boolean(arc) && !reduce
   useEffect(() => {
@@ -137,7 +120,7 @@ export function TurkeyDome({ code, label, origin }) {
             <path d={arc.d} className="af-arc" pathLength="1" strokeWidth={2.6 / view.z} />
           </g>
         )}
-        {/* Etiketler birbirinden uzağa: aşağıdaki ucun etiketi altında, yukarıdakinin üstünde. */}
+        { }
         {from && (
           <Pin
             at={from}

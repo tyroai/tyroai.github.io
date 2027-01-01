@@ -2,12 +2,6 @@ import { HugeiconsIcon } from "@hugeicons/react"
 import Target02Icon from "@hugeicons/core-free-icons/Target02Icon"
 import { useLocale } from "@/hooks/useLocale"
 
-/**
- * Bugünün odağının boş hâli (empty state): küçük, süzülen bir hedef ve tek satır soru. Kartın BOŞ
- * alanına üstten yerleşir (`absolute`) — satırın yüksekliğine katkısı yok. Alan dar kalırsa (< 6rem)
- * simge gizlenir. Süzülme CSS döngüsü (`.focus-float`, intro.css): dinlenme modu durdurabilsin,
- * hareket azaltılmışsa durağan.
- */
 export function FocusEmpty() {
   const { t } = useLocale()
   return (

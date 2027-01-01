@@ -7,10 +7,8 @@ import { WidgetBody } from "../WidgetBody"
 import { WidgetEmpty } from "../WidgetEmpty"
 import { PageBody } from "../paging/Pager"
 
-/** Alıcılar kısa: "Ayşe Yılmaz +2". */
 const toText = (names) => (names.length > 1 ? `${names[0]} +${names.length - 1}` : (names[0] ?? ""))
 
-/** "Yanıt bekleyen"in açıklama satırı: hangi postalar sayılıyor. */
 export function AwaitingSummary() {
   const { t } = useLocale()
   return (
@@ -20,10 +18,6 @@ export function AwaitingSummary() {
   )
 }
 
-/**
- * "Yanıt bekleyen" görünümü: son 14 günde gönderip en az iki gündür yanıt alamadığın postalar
- * (`features/widgets/lib/awaitingReply`); satır postayı Outlook'ta açar.
- */
 export function AwaitingList({ res, pager }) {
   const { t, locale } = useLocale()
   return (

@@ -13,18 +13,8 @@ const ICONS = {
   employeeType: UserAccountIcon,
 }
 
-// Çip kalıbı; iskelet de aynı boyda yer tutar (yüklenince kayma olmasın).
 const CHIP = "flex h-6 min-w-0 max-w-full items-center rounded-full"
 
-/**
- * Başlığın etiketli bilgileri, haplı değil sade yazı (`metaOf().chips`: şirket, departman, ofis, çalışan tipi): ikon
- * + değer. Etiket ekran okuyucuya `dt`'de, fareyle ipucunda; uzun değer çipin içinde kesilir,
- * tamamı ipucunda. Şirket adı düzeltildiyse ipucu kayıttaki yazımı da gösterir; kısa kod
- * yazıldıysa (`full`) ipucu ve ekran okuyucu tam adı verir. `onHero`: gradyan
- * kartın mürekkebiyle (`SelfHero`). `grid`: dar kartta iki eşit sütun (çipler düzensiz kırılmasın);
- * değer tek satır, sığmazsa kısalır: kartın boyu sabit (To-Do'nunkiyle aynı). Tamamı fare
- * ipucunda; departman ve ofis avatarın açtığı kişi kartında da.
- */
 export function MetaChips({ chips, onHero = false, grid = false, className }) {
   const { t } = useLocale()
   if (!chips.length) return null
@@ -48,7 +38,6 @@ export function MetaChips({ chips, onHero = false, grid = false, className }) {
             title={tip}
             className={cn(
               grid ? "flex min-w-0 items-start" : CHIP,
-              // Hap yok: küçük ikon + sade yazı (yazı koyu, ikon soluk; AA). Gradyan kartta mürekkep.
               "gap-1.5 text-[0.8125rem] @[40rem]/ss:max-w-[24rem]",
               onHero
                 ? "text-[color:color-mix(in_oklch,var(--hero-ink)_90%,transparent)]"
@@ -86,7 +75,6 @@ export function MetaChips({ chips, onHero = false, grid = false, className }) {
   )
 }
 
-/** Yüklenirken çiplerin yeri: dar kapta, şirket adlı gerçek satır gibi iki sıraya kırılır. */
 export function MetaChipsSkeleton({ className }) {
   return (
     <div aria-hidden="true" className={cn("flex min-w-0 flex-wrap gap-1.5", className)}>

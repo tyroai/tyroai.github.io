@@ -12,7 +12,6 @@ export function useHotkey(combo, handler, { enabled = true } = {}) {
     const onKeyDown = (event) => {
       const modPressed = event.metaKey || event.ctrlKey
       if (wantMod && !modPressed) return
-      // Değiştirici tam eşleşir: ⌘K (arama) ⌥⌘K'da (Denetim Merkezi) da açılmasın.
       if (wantShift !== event.shiftKey) return
       if (wantAlt !== event.altKey) return
       if (event.key.toLowerCase() !== key) return

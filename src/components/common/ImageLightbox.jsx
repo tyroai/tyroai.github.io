@@ -9,25 +9,6 @@ import { cn } from "@/lib/utils"
 import { LightboxCaption } from "./LightboxCaption"
 import { LightboxFigure } from "./LightboxFigure"
 
-/**
- * Full-view image preview over a dark scrim.
- *
- * Addressed by ID, not by index. The images it shows are composer attachments
- * the user can delete WHILE it is open, and an index would then point at a
- * different picture — or past the end of the list. An id that is no longer in
- * `items` simply means "closed", which is also what happens when the object URL
- * behind it is revoked.
- *
- * Composed from the Radix primitive rather than from `@/components/ui/dialog`.
- * That shared component is a small centred CARD — padding, ring, popover
- * background, `sm:max-w-sm`, its own scroll container — and dressing it as a
- * lightbox meant negating a dozen classes, each of which had to be negated
- * again at the `sm:` breakpoint. Building the stage directly is both shorter
- * and immune to a future edit of the card's styling.
- *
- * Araçlar isteğe bağlı: `onRotate(id, ±90)` döndürme düğmelerini (görselin `rotate` açısı,
- * `rotatable: false` olanda yok), `zoomable` yakınlaştırmayı açar; ikisi de yoksa görünüm aynı.
- */
 export function ImageLightbox({
   items = [],
   activeId,
@@ -43,25 +24,14 @@ export function ImageLightbox({
   const item = index >= 0 ? items[index] : null
   const open = Boolean(item)
 
-  // Radix keeps the content mounted through its close animation, and by then
-  // `item` is already null — the picture would blink out a frame before the
-  // scrim faded. The last live frame is held in STATE, updated during render
-  // (React's "adjust state when props change" form — a ref here trips the
-  // no-refs-during-render rule), so the whole thing fades together.
   const [held, setHeld] = useState(null)
   if (item && (held?.item !== item || held.index !== index || held.total !== items.length)) {
     setHeld({ item, index, total: items.length })
   } else if (held && activeId && index === -1) {
-    // Removed out from under the viewer: its object URL has just been revoked,
-    // so fading the held frame out would fade a broken-image glyph. Dropped
-    // here in render (same adjust-state form); the close itself is an effect
-    // because it sets PARENT state.
     setHeld(null)
   }
   const view = item ? { item, index, total: items.length } : held
 
-  // The picture disappearing out from under the viewer (removed from the tray,
-  // or sent) closes it.
   useEffect(() => {
     if (activeId && index === -1) onClose?.()
   }, [activeId, index, onClose])
@@ -86,21 +56,13 @@ export function ImageLightbox({
         />
         <DialogPrimitive.Content
           ref={contentRef}
-          // Escape must not travel. ChatDock listens for it on `window`
-          // (ChatDock.jsx:83) and Radix's own handler neither stops propagation
-          // nor preventDefaults, so one press would close the preview AND the
-          // entire chat panel underneath it. Stopping propagation still leaves
-          // Radix's capture-phase listener to close this dialog.
           onEscapeKeyDown={(e) => e.stopPropagation()}
-          // Araçlıda odak pencerenin kendisinde: ilk araç düğmesi halkayla açılmasın, kısayollar
-          // hemen çalışsın.
           onOpenAutoFocus={(e) => {
             if (!tools) return
             e.preventDefault()
             contentRef.current?.focus({ preventScroll: true })
           }}
           onKeyDown={(e) => {
-            // Araç tuşunu (büyükken oklar) `useLightboxKeys` işledi.
             if (e.isDefaultPrevented()) return
             if (e.key === "ArrowRight") {
               e.preventDefault()
@@ -110,13 +72,9 @@ export function ImageLightbox({
               step(-1)
             }
           }}
-          // The caption is the description; a separate one would be read twice.
           aria-describedby={undefined}
-          // The stage is the whole window, so the controls can sit in the
-          // window's corners no matter how small the picture is.
           className={cn(
             "fixed inset-0 z-50 flex items-center justify-center p-4 outline-none",
-            // Araçlıda üstte kapat düğmesine, masaüstünde yanlarda oklara yer.
             tools && "pt-16 pb-[max(1rem,env(safe-area-inset-bottom))] sm:px-16 shortest:pt-4",
             "data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95",
             "data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95",
@@ -126,9 +84,8 @@ export function ImageLightbox({
             {view?.item?.name || t("chat.attach.preview")}
           </DialogPrimitive.Title>
 
-          {/* Clicking the dark space closes, the way every image viewer does.
-              Radix's dismiss-on-outside-pointerdown cannot help here: the stage
-              covers the window, so every click is technically inside it. */}
+          {
+}
           <div className="absolute inset-0" onClick={() => onClose?.()} aria-hidden />
 
           {view && tools && (
@@ -143,16 +100,9 @@ export function ImageLightbox({
           {view && !tools && (
             <figure className="relative z-10 flex max-h-full flex-col items-center gap-3">
               <img
-                // Keyed by id so switching pictures paints the new one instead
-                // of holding the previous frame while the next decodes.
                 key={view.item.id}
                 src={view.item.url}
                 alt={view.item.name || ""}
-                // object-contain under both caps: a panorama is bounded by
-                // width, a phone screenshot by height, and neither is upscaled
-                // past its own pixels. The height cap leaves room for the
-                // caption and the stage padding, so a tall screenshot never
-                // pushes the filename off the bottom of the window.
                 className="max-h-[calc(100dvh-9rem)] max-w-full rounded-xl bg-black/20 object-contain shadow-2xl ring-1 ring-white/15"
               />
               <LightboxCaption view={view} many={many} />
@@ -188,15 +138,8 @@ export function ImageLightbox({
   )
 }
 
-// Araçlıda görsel (telefonda, büyütünce her yerde) düğmelerin altına girer; açık renkli fişin
-// üstünde beyaz-saydam düğme kaybolur: koyu dolgu.
 const OVER_IMAGE = "bg-black/45 hover:bg-black/65"
 
-/**
- * Floating control on the scrim. White-on-translucent rather than themed: it
- * sits on a black backdrop in both light and dark mode, where the card/border
- * tokens would be invisible in one of them.
- */
 function ViewerButton({ label, icon, onClick, className }) {
   return (
     <button

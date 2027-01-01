@@ -1,23 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from "react"
 import { entryFields, hitsControl, isEntry } from "@/lib/textEntry"
 
-// Parmak bu kadar kayınca dokunuş kaydırma sayılır.
 const DRAG_PX = 10
 
 type Focus = { index: number; count: number }
 const NONE: Focus = { index: -1, count: 0 }
 
-/**
- * Alt çekmecenin gövdesinde yazarken klavye (telefon): hangi alan odakta, gövdede kaç alan var ve
- * klavyeyi kapatma hareketleri. iOS'un formlarındaki gibi gövde kaydırılınca ya da boş bir yere
- * dokununca odaktaki alan bırakılır, klavye iner — kişi "Bitti"yi aramak zorunda kalmaz. Odaktaki
- * alana dokunarak başlayan kaydırma (metin seçme, imleci taşıma) klavyeyi kapatmaz.
- * Dönüş: `typing` (klavye açık ve gövdedeki bir alanda yazılıyor), `index` · `count` (alanın sırası
- * ve gövdedeki alan sayısı, şeridin oklarına), `move(±1)`, `done()`.
- */
 export function useSheetKeyboard(body: HTMLElement | null, keyboardUp: boolean) {
   const [focus, setFocus] = useState<Focus>(NONE)
-  // Dokunma dinleyicileri her klavye değişiminde yeniden kurulmasın: güncel değer ref'te.
   const upRef = useRef(keyboardUp)
   useEffect(() => {
     upRef.current = keyboardUp
@@ -25,7 +15,6 @@ export function useSheetKeyboard(body: HTMLElement | null, keyboardUp: boolean) 
 
   useEffect(() => {
     if (!body) return undefined
-    // Odak alandan alana geçerken arada `body`ye düşer: kararı bir kare sonra ver.
     let frame = 0
     const read = () => {
       cancelAnimationFrame(frame)
@@ -75,8 +64,6 @@ export function useSheetKeyboard(body: HTMLElement | null, keyboardUp: boolean) 
     }
   }, [body])
 
-  // Şeridin okları: önceki / sonraki yazı alanı (odak taşınır; görünür kılmayı
-  // `useKeepFieldVisible` yapar). Basış odağı çalmaz (şerit `pointerdown`ı engeller), klavye inmez.
   const move = useCallback(
     (step: number) => {
       const fields = entryFields(body)

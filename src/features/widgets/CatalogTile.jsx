@@ -6,9 +6,7 @@ import { useLocale } from "@/hooks/useLocale"
 import { cn } from "@/lib/utils"
 import { CATALOG } from "./layout"
 
-// Önizlemenin çizildiği gerçek boy (px): kart ızgaradaki boyunda çizilir, kutuya küçültülür.
 const SIZE = { left: [480, 232], wide: [620, 240], narrow: [320, 240] }
-// Görünümsüz kartlar (hava) sol sütunun boyunda; görünümsüz ama GENİŞ olan (To-Do özeti) geniş.
 const sizeOf = (id) =>
   CATALOG[id]?.zone === "left" || (CATALOG[id]?.looks === false && !CATALOG[id]?.wide)
     ? SIZE.left
@@ -16,13 +14,6 @@ const sizeOf = (id) =>
       ? SIZE.wide
       : SIZE.narrow
 
-/**
- * Katalogda tek widget: gerçek verinle küçültülmüş canlı önizleme, adı ve açıklaması.
- * Kutunun tamamı bir onay kutusu (çoklu seçim; Boşluk işaretler). Önizleme yalnız
- * görüntü: `inert`, ekran okuyucuya kapalı — adı ve açıklaması okunur. Önizlemenin köşesinde
- * ⓘ: widget'ın ne yaptığı ve faydası balonda (`widgets.info.<id>`); düğme etiketin DIŞINDA
- * (etiketin içinde düğme geçersiz, basınca kutu da işaretlenirdi).
- */
 export function CatalogTile({ id, render, checked, onToggle }) {
   const { t } = useLocale()
   const descId = useId()
@@ -43,7 +34,6 @@ export function CatalogTile({ id, render, checked, onToggle }) {
     <li className="relative">
       <label
         className={cn(
-          // `relative`: görünmez onay kutusu kutunun içinde konumlansın (odakta pencere kaymasın).
           "group/tile relative flex h-full cursor-pointer flex-col rounded-[1.25rem] border border-border bg-card p-2 transition",
           "hover:border-brand/40 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand/50",
           checked && "border-brand ring-2 ring-brand/25 hover:border-brand",

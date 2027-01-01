@@ -1,12 +1,5 @@
 import { INSIGHT } from "@/lib/meetingInsights"
 
-/**
- * `useMeetingInsight` cevabından satırın durumu. Özet `res.insight` altında
- * (`{ notes, actions }`) — üst düzeyde değil; buradaki bir okuma hatası her
- * toplantıyı "özetsiz" sayıp kartı boş bırakıyordu.
- * Durumlar: loading · ready · consent (izin gerekiyor) · denied (Graph reddetti)
- * · error · none (gerçekten özet yok).
- */
 export function outcomeState(res) {
   const actions = res?.insight?.actions ?? []
   const notes = res?.insight?.notes ?? []

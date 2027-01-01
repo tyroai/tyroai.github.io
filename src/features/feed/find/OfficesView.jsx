@@ -17,11 +17,6 @@ const REGIONS = ["all", "tr", "abroad"]
 const inRegion = (region) => (o) =>
   region === "all" || (region === "tr" ? isDomestic(o) : !isDomestic(o))
 
-/**
- * Bul › Ofisler — şirketin ofisleri, tesisleri ve limanları (`data/offices.js`). Bölge seçimi
- * (Türkiye · Yurt dışı) ve arama (ad, şehir, ülke her dilde, tür, adres). Rehber hazırsa her
- * kartta o ofiste görünen kişilerin sayısı; basınca Kişiler o ofisle filtrelenir.
- */
 export function OfficesView({ text, now, titleRef }) {
   const { t, locale } = useLocale()
   const num = getNumberFormat(locale)
@@ -41,7 +36,6 @@ export function OfficesView({ text, now, titleRef }) {
     () => (dir.status === STATUS.ready ? peopleByOffice(dir.people) : new Map()),
     [dir.status, dir.people],
   )
-  // Kartların avatar yığını: ofis başına ilk üç kişi.
   const faces = useMemo(
     () => list.flatMap((o) => (byOffice.get(o.id) ?? []).slice(0, 3).map((p) => p.address)),
     [list, byOffice],
@@ -114,7 +108,6 @@ export function OfficesView({ text, now, titleRef }) {
   )
 }
 
-/** Bölge seçimi: Tümü · Türkiye · Yurt dışı (hap; kapsam şeridinden ayrı giysi). */
 function RegionPills({ value, onChange }) {
   const { t } = useLocale()
   return (

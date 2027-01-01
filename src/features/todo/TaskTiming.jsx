@@ -7,10 +7,6 @@ import { useLocale } from "@/hooks/useLocale"
 import { localDayKey } from "@/lib/todo"
 import { keyToDate } from "@/lib/todoInsights"
 
-/**
- * Hatırlatıcı ve tekrar seçicilerinin gövdeleri — ayrıntı paneli (`TodoDetail`) ve satır
- * menüsü (`TaskMenu`) aynı gövdeyi kullanır; iki yüzey aynı kuralla yazsın.
- */
 
 const REPEATS = ["daily", "weekdays", "weekly", "monthly", "yearly"]
 
@@ -73,7 +69,6 @@ export function ReminderBody({ current, dueKey, onSave, onClear }) {
   )
 }
 
-/** Tekrar seçenekleri; son tarih yoksa önce tarih istenir (To Do'nun kuralı). */
 export function RepeatOptions({ value, hasDue, onPick }) {
   const { t } = useLocale()
   if (!hasDue) {

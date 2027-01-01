@@ -21,12 +21,6 @@ import { ExpandAll, SearchField } from "../common/TreeTools"
 const ALL = "__all"
 const ICON = "pointer-coarse:size-11"
 
-/**
- * Matrisin araç satırı: görünüm, ölçek, aralıkta gezinme; arama ve (ekip ve kişi bazlıda) ekip; sağda
- * tümünü aç/daralt, Excel ve tam ekran. `lead`: tam ekranda satırın başındaki başlık. Kısa ekranda
- * (yatay telefon) tam ekranın denetimleri tek satırda kayar; tam ekran düğmesi şeridin ucuna yapışır —
- * telefonda Esc yok, çıkış o düğme. `on`: { mode, zoom, step, today, search, team, toggleAll, excel, full }.
- */
 export function MatrixToolbar({ lead, mode, zoom, q, team, teams, fold, busy, full, on }) {
   const { rt } = useRmText()
   return (
@@ -115,7 +109,7 @@ export function MatrixToolbar({ lead, mode, zoom, q, team, teams, fold, busy, fu
           {rt("rm.x.export")}
         </Button>
       </span>
-      {/* Şeridin doğrudan çocuğu: yapışkan öğe ebeveyninin dışına çıkamaz. */}
+      { }
       <span
         className={cn(
           "-ms-1 flex",

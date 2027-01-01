@@ -30,41 +30,6 @@ import { TodoSummaryCard } from "./TodoSummaryCard"
 import { useOpenTask } from "./useOpenTask"
 import { useQuickAdd } from "./useQuickAdd"
 
-/**
- * ═══════════════════════════════════════════════════════════════════════
- *  To-Do (`/todo`) — Microsoft To Do, TYRO'nun içinde
- * ═══════════════════════════════════════════════════════════════════════
- *
- * Başta tek kart (karşılama + durum), altında filtreli liste. İstek ve kararlar
- * `docs/features/todo.md`te.
- *
- * | dosya | işi |
- * |---|---|
- * | `lib/todoBoard.js` | MEKANİZMA: listeler, görevler, adımlar, bağlı içerik, yazma |
- * | `lib/todoInsights.js` | SAF HESAP: görünümler, gruplar, sıralama, özet |
- * | `hooks/useTodoBoard.js` | önbellek, iyimser değişiklik, Anasayfa'yla eşitleme |
- * | `TodoSummaryCard.jsx` | tek kart: düzen (geniş · tablet · telefon), çubuk ve çekmece |
- * | `TodoGreeting.jsx` · `ChecklistOrb` | karşılama: panolu maskot, günün cümlesi, bugüne ekleme |
- * | `TodoStatusTray.jsx` · `TodoStatusTiles.jsx` | beyaz tepsi: dört durum + çekmecenin içi |
- * | `TodoProgress.jsx` · `TodoKpiBar.jsx` | ilerleme halkası (kartın sonu) · telefonun tek satırı |
- * | `useQuickAdd.js` | bugüne hızlı ekleme (kart ve To-Do widget'ı aynı kural) |
- * | `TodoBoard.jsx` · `TodoDetail.jsx` · `DuePicker.jsx` | liste, ayrıntı paneli, tarih seçici |
- * | `TodoPhoneCard.jsx` · `TodoMobileBar.jsx` · `TodoAddFab.jsx` | telefon: Self Servis boyunda kart, tek araç satırı, yüzen ekleme |
- *
- * ⚠️ **KAPI ROTADA** (`App.jsx` › `access.todo`, kitle `lib/todoPolicy.js`).
- * Kapıda kalan kişiye bu parça hiç inmiyor.
- *
- * ⚠️ **"BUGÜN" ANASAYFA'NIN BUGÜNÜ** (`isFocus`) ve ekleme iki yüzeyde de aynı
- * kurala gidiyor; yazılan her şey `lib/todoSync.js` ile öteki yüzeyin
- * önbelleğini bayat sayıyor.
- *
- * ⚠️ **GÖRÜNÜM ADRESTE** (`?view=today|important|planned|all|done|list:<id>`),
- * `replace: true` — Keşfet'in `?sec=`i gibi. Tanınmayan değer Bugün'e düşer.
- *
- * ⚠️ **DÜZEN ANASAYFA'NIN** (`myspace-gutter` oluğu çentik için, `@container`
- * kapsayıcı sorguları rıhtım için, `OverlayScrollbar` çentiğin arkasından
- * geçmeyen çubuk için) — gerekçeleri o sayfada.
- */
 
 function Notice({ tone = "muted", children }) {
   return (
@@ -83,9 +48,7 @@ function Notice({ tone = "muted", children }) {
 
 export function TodoPage() {
   const { t } = useLocale()
-  // Postası artık bayraklı olmayan işaretli e-posta görevleri tablodan düşer.
   const realBoard = useFlaggedLeftovers(useTodoBoard())
-  // DEV: `?data=worst` en kötü veri (src/dev/worstCase); üretimde ölü kod.
   const worst = import.meta.env.DEV ? worstBoard() : null
   const board = worst ? { ...realBoard, ...worst } : realBoard
   const [params, setParams] = useSearchParams()
@@ -98,7 +61,6 @@ export function TodoPage() {
   const addRef = useRef(null)
   const celebrateTimer = useRef(0)
 
-  // Gün döndüyse "bugün" de dönsün (sekme gece açık kalınca). Dakikada bir.
   useEffect(() => {
     const id = setInterval(
       () => setToday((cur) => (cur === localDayKey() ? cur : localDayKey())),
@@ -116,8 +78,6 @@ export function TodoPage() {
     (raw.startsWith("list:") && board.lists.some((l) => `list:${l.id}` === raw))
       ? raw
       : "today"
-  // Liste görünümü listeler inene kadar bekler — yer imiyle gelen `list:…`
-  // ilk karede Bugün'e düşüp adresini kaybetmesin.
   const effectiveView = raw.startsWith("list:") && board.status === "loading" ? raw : view
 
   function setView(next, scroll = false) {
@@ -134,7 +94,6 @@ export function TodoPage() {
   const summary = useMemo(() => boardSummary(board.tasks, today), [board.tasks, today])
   const ready = board.status === "ready"
   const { busy, quickAdd } = useQuickAdd(board, today)
-  // Telefon (yatay da): masaüstü kartın yerine Self Servis boyunda telefon kartı (`docs/features/todo.md`).
   const phone = useIsMobile()
   const listShown = ![STATUS.denied, "denied", "error", STATUS.unauthenticated].includes(
     board.status,
@@ -146,7 +105,6 @@ export function TodoPage() {
     celebrateTimer.current = setTimeout(() => setCelebrate(false), 1800)
   }
 
-  /** Yenile — `true` başarılı (düğme onay işareti gösterir), değilse `false`. */
   async function onRefresh() {
     if (board.refreshing) return false
     const result = await board.refresh()
@@ -188,7 +146,7 @@ export function TodoPage() {
       <div ref={scrollRef} className="ms-scroll flex min-h-0 flex-1 flex-col overflow-y-auto">
         <PageShell className={phone ? "pb-28" : "pb-16"}>
           <div className="@container/todo">
-            {/* Sayfa başlığı en üstte (öteki sayfalar gibi); telefonda üst çubuk sayfanın adını taşır. */}
+            { }
             {phone ? (
               <h1 className="sr-only">{t("nav.todo")}</h1>
             ) : (
@@ -199,7 +157,7 @@ export function TodoPage() {
               />
             )}
 
-            {/* ── Tek kart: karşılama + durum (düzen `TodoSummaryCard`ta) ─── */}
+            { }
             {!phone && (
               <TodoSummaryCard
                 board={board}
@@ -213,7 +171,7 @@ export function TodoPage() {
             )}
             {phone && !listShown && strip}
 
-            {/* ── Liste ─────────────────────────────────────────────────── */}
+            { }
             <section
               ref={boardRef}
               aria-labelledby="todo-board-title"
@@ -226,7 +184,7 @@ export function TodoPage() {
                 {t("todo.board.title")}
               </h2>
 
-              {/* Eksik tabloyu SÖYLE — "soramadık ≠ veri yok". */}
+              { }
               {ready && (board.skipped > 0 || board.doneMissing || board.truncated) && (
                 <div className="mb-5 space-y-2">
                   {board.skipped > 0 && (
@@ -298,7 +256,6 @@ export function TodoPage() {
                   onRefresh={ready ? onRefresh : undefined}
                   actions={
                     ready && (
-                      // Yenile — ortak `RefreshButton`, aramanın ve sıralamanın sağında.
                       <RefreshButton busy={board.refreshing} onRefresh={onRefresh} />
                     )
                   }
@@ -325,7 +282,6 @@ export function TodoPage() {
       <TodoDetail
         board={board}
         taskId={openId}
-        // Liste inmeden boş panel açılmasın: iş bulununca açılır.
         open={Boolean(openId) && board.tasks.some((x) => x.id === openId)}
         onOpenChange={(next) => !next && closeTask()}
         onCompleted={cheer}
@@ -348,7 +304,7 @@ export function TodoPage() {
           await board.removeList(list.id)
         }}
       />
-      {/* İlk ziyarette kısa tur — pano okununca (hedefler ancak o zaman var). */}
+      { }
       <Tour id="todo" page when={ready} />
     </div>
   )

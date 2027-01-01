@@ -3,10 +3,6 @@ import { statusText, statusTone } from "@/lib/selfServiceStatus"
 import { cn } from "@/lib/utils"
 import { TONE_CLASS, TONE_DOT } from "./kinds"
 
-/**
- * Kaydın durumu, tonuyla: TYRO'nun dört dildeki kategori adı ("İncelemede", "Gönderilmedi"); ERP'nin
- * kendi etiketi ipucunda. Renk tek başına anlam taşımaz: ad yazılı.
- */
 export function StatusPill({ status, className }) {
   const { t } = useLocale()
   if (!status) return null

@@ -4,7 +4,6 @@ import { cn } from "@/lib/utils"
 import { countdownPhrase, countdownText } from "./horizonFormat"
 import "@/components/common/fill.css"
 
-// Kalan sürenin rengi: sıradaki marka mürekkebi, gecikmiş kırmızı, biten yeşil, gerisi sessiz.
 const WHEN = {
   next: "font-semibold text-brand-ink",
   late: "font-semibold text-danger-ink",
@@ -14,7 +13,6 @@ const WHEN = {
 
 const CIRC = 2 * Math.PI * 6
 
-/** Adımların küçük halkası ve sayısı: "◔ 2/5". */
 function StepsMeter({ progress }) {
   const share = progress.total ? progress.done / progress.total : 0
   return (
@@ -48,11 +46,6 @@ function StepsMeter({ progress }) {
   )
 }
 
-/**
- * Hedefin bilgi satırı: kalan süre (renkli; gecikmişte "3 gün gecikti") · adımlar. Liste adı yalnız
- * istenince (`list`: "+n hedef"in tam listesi) — kartın maddelerinde yok, ayrıntıda var. Yol
- * haritasında satır ortalı. Dar kartta adımlar düşer (`horizon.css`): kalan süre hep görünür.
- */
 export function MilestoneMeta({ item, tone, cd, road = false, list = false, className }) {
   const { t, locale } = useLocale()
   const progress = stepsProgress(item.steps)

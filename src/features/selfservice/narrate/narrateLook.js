@@ -18,7 +18,6 @@ import { capFirst } from "../request/formUi"
 const LEAVE = PROMPT_TEMPLATES.leaveRequest.slots
 const ADVANCE = PROMPT_TEMPLATES.advance.slots
 
-/** Anlaşılan parçanın çipi: `{ icon, tone, text }` — formdaki alanın ikonu ve tonuyla aynı. */
 export function partLook(part, t, locale) {
   const label = (slot) => capFirst(optionLabel(t, slot, part.value), locale)
   switch (part.key) {
@@ -60,20 +59,16 @@ export function partLook(part, t, locale) {
         text: label(ADVANCE.document),
       }
     case "title":
-      // Masrafın açıklaması (başlıktaki hapın ikonuyla).
       return { icon: Note01Icon, tone: "brand", text: part.value }
     case "person":
-      // Temsilci: formdaki kişi karosunun ikonu ve tonu; kesin kişiyi formda seçici bulur.
       return { icon: UserIcon, tone: "violet", text: part.value }
     case "range":
-      // Temsilcinin tarihleri: iş günü sayılmaz (izin değil); bitiş yoksa yalnız başlangıç.
       return {
         icon: Calendar03Icon,
         tone: "brand",
         text: part.end ? range(part.start, part.end, locale) : day(part.start, locale),
       }
     case "line": {
-      // Masraf kalemi: kategori · firma · tutar · tarih.
       const v = part.values
       return {
         icon: v.category ? categoryIcon({ category: v.category }) : Tag01Icon,

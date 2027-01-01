@@ -1,7 +1,4 @@
-/* Onaylarım. Satır, liste ve pencere Self Servis'ten; burada yalnız bu ekrana
-   özgü parçalar: yüz/seçim kutusu, bekleme hapı, karar kartı, zaman çizgisi, toplu işlem çubuğu. */
 
-/* ── Satır ───────────────────────────────────────────────────────────── */
 .ap-row {
   position: relative;
   display: grid;
@@ -11,7 +8,6 @@
     opacity 160ms cubic-bezier(0.23, 1, 0.32, 1),
     transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
 }
-/* Ayraç içeriden başlar (yüzün hizasından); ilk satırda yok. */
 .ap-row:not(:first-child)::before {
   content: "";
   position: absolute;
@@ -26,7 +22,6 @@
   min-height: 0;
   overflow: hidden;
 }
-/* İşlenen satır solar, sonra boyu kapanır. */
 .ap-row[data-leaving] {
   grid-template-rows: 0fr;
   opacity: 0;
@@ -34,7 +29,6 @@
   pointer-events: none;
 }
 
-/* Yüzün köşesinde belge türü: türün tonunda küçük daire. */
 .ap-kind-badge {
   position: absolute;
   inset-inline-end: -3px;
@@ -53,7 +47,6 @@
   height: 11px;
 }
 
-/* Seçim kutusu yüzün yerinde: masaüstünde üstüne gelince ya da seçim varken belirir. */
 .ap-check {
   position: absolute;
   inset-inline-start: 0.75rem;
@@ -113,7 +106,6 @@
   opacity: 0;
 }
 
-/* Bekleme hapı: Self Servis durum hapının ölçüsü; ton durumdan. */
 .ap-wait {
   --tone: var(--muted-foreground);
   display: inline-flex;
@@ -159,7 +151,6 @@
   }
 }
 
-/* Satırın Reddet · Onayla'sı (Self Servis satır eylemlerinin ölçüsü). */
 .ap-row-btn {
   display: inline-flex;
   height: 2rem;
@@ -193,7 +184,6 @@
   box-shadow: 0 1px 2px rgb(0 0 0 / 0.12);
 }
 
-/* ── Boş durum: ✓ bir kez yumuşakça belirir (nadir an) ────────────── */
 .ap-empty {
   display: flex;
   flex-direction: column;
@@ -224,7 +214,6 @@
   }
 }
 
-/* ── Örnek veri notu ───────────────────────────────────────────────── */
 .ap-mock {
   display: flex;
   align-items: center;
@@ -243,7 +232,6 @@
   flex-shrink: 0;
 }
 
-/* ── Pencere ───────────────────────────────────────────────────────── */
 @media (min-width: 640px) {
   .ap-window {
     max-width: min(37rem, calc(100vw - 2rem));
@@ -266,14 +254,12 @@
   color: var(--brand-text);
 }
 
-/* Başka onaycının kapattığı görev. */
 .ap-closed {
   border-radius: var(--radius-tile);
   padding: 0.75rem 0.875rem;
   background: color-mix(in oklab, var(--warning) 10%, transparent);
 }
 
-/* ── Karar kartı ───────────────────────────────────────────────────── */
 .ap-compose-head {
   --tone: var(--brand-text);
   display: flex;
@@ -356,7 +342,6 @@
     flex: 1;
   }
 }
-/* Reddetmenin ve iptalin onayı kırmızı dolgu: geri alınmayan işlem rengiyle söylenir. */
 .ap-confirm[data-action="Reject"],
 .ap-confirm[data-action="Recall"] {
   background: var(--danger);
@@ -369,7 +354,6 @@
   }
 }
 
-/* ── Toplu işlem çubuğu: altta yüzen panel ─────────────────────────── */
 .ap-bulk {
   position: absolute;
   inset-inline: 0;
@@ -421,7 +405,6 @@
   }
 }
 
-/* İşlem sürerken onay düğmesi soluklaşmaz: dönen simge ve "…iyor" yazısı okunur kalır. */
 .ap-confirm[aria-busy="true"] {
   opacity: 1;
 }

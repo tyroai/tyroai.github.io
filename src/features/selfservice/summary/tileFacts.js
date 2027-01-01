@@ -10,10 +10,8 @@ import {
 } from "@/lib/selfServiceReport"
 import { totalsList } from "../kinds"
 
-/** Ayrıntıda gösterilen izin türü sayısı (raporun "Türe göre" sırasıyla, en büyükler). */
 const TOP_TYPES = 3
 
-/** Ayrıntıda gösterilen kategori / avans türü sayısı (en büyükler). */
 const TOP_MIX = 5
 const allLines = (reports) =>
   reports.flatMap((r) => (r.lines ?? []).map((l) => ({ ...l, report: r.number })))
@@ -23,12 +21,6 @@ const PURPOSE = {
   totalsOf,
 }
 
-/**
- * Para kutusunun ayrıntısı — raporun kırılımlarıyla birebir (`expenseReport` / `advanceReport`):
- * toplama girenlerin para birimine göre toplamı, kategoriye (kalem) ya da avans türüne göre ilk
- * beş (tutar + sayı) ve duruma göre HER kayıt (sayı + tutar; toplam dışılar işaretli). Toplama
- * giren kayıt yoksa (ör. hepsi gönderilmemiş) kırılım toplam dışılardan: kart yine bir şey söyler.
- */
 function moneyFacts(kind, records, part) {
   const report = kind === "expense" ? expenseReport(records) : advanceReport(records)
   let mix = kind === "expense" ? report.byCategory : report.byPurpose
@@ -48,11 +40,6 @@ function moneyFacts(kind, records, part) {
   }
 }
 
-/**
- * Özet kutularının hover/çekmece ayrıntısı (saf). Girdi: adlı veri, `summarize(data, year)`
- * ve dönem. İzin: sıradaki izin (`upcomingLeave`, uyarıyla aynı kural) ve dönemin türe göre
- * ilk üçü (`leaveReport`, raporla aynı kırılım); bakiye ve hak ediş çağıranda.
- */
 export function tileFacts(data, summary, year, now = new Date()) {
   return {
     leave: {

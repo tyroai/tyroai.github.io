@@ -8,7 +8,6 @@ import { errorCause } from "@/lib/errorCause"
 import { useRmText } from "../data/useRmText"
 import { useRm } from "./RmContext"
 
-/** Yüklenirken gerçek boyda iskelet: sayfa kıpırdamasın. */
 export function RmLoading() {
   return (
     <div className="flex flex-col gap-6" aria-busy="true">
@@ -39,7 +38,6 @@ function Panel({ icon, title, body, cause, action }) {
   )
 }
 
-/** Plan tabloda yok: düzenleyene içe aktarma yolu, okuyana ne zaman geleceği. */
 export function RmEmpty() {
   const { rt } = useRmText()
   const { edit, params } = useRm()
@@ -59,7 +57,6 @@ export function RmEmpty() {
   )
 }
 
-/** Okunamadı: "yok" ile karışmasın; çaresi kimdeyse onu söyler. */
 export function RmError({ error, onRetry }) {
   const { rt } = useRmText()
   const key =

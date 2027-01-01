@@ -1,8 +1,6 @@
 import "@/lib/i18n/notchInd"
 import { headerTitleKey } from "../headerWidgets/headerStore"
 
-// Çentik yuvasının dar etiketi (4,5 rem): widget'ın kısa adı ("Hava durumu" → "Hava"). Anahtar
-// widget'ın başlık anahtarından; listede olmayanın adı zaten kısa (Piyasa, Ufukta, OneNote…).
 const SHORT = {
   "myspace.weather.title": "weather",
   "widgets.weather.title": "weather",
@@ -33,7 +31,6 @@ const SHORT = {
   "widgets.tibotRings.title": "tibot",
 }
 
-/** Yuvanın kısa adının anahtarı; kısa karşılığı olmayan widget'ta başlığın kendisi. */
 export function slotShortKey(id) {
   const title = headerTitleKey(id)
   return SHORT[title] ? `notchInd.short.${SHORT[title]}` : title

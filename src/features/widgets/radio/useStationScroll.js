@@ -1,27 +1,15 @@
 import { useCallback, useEffect, useRef, useState } from "react"
 
 const SWIPE_PX = 40
-// Okla başlatılan kaydırma sürerken ikinci basış bir sonraki sayfaya gitsin.
 const PENDING_MS = 600
 
-/** Kaydırma hareketi: azaltılmış harekette anında. */
 export const scrollBehavior = () =>
   typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
     ? "auto"
     : "smooth"
 
-/**
- * İstasyon listesi KAYAR: fare tekerleği ve dokunmatik yüzeyle, satırlara oturarak (`snap`).
- * Başlıktaki çevirici (‹ 2/10 ›) bir sayfa (görünen satır sayısı) kaydırır, sayacı kaydırmadan
- * okur — `usePager`la aynı yüzey (`page · pages · prev · next`). Dokunmatik ekranda dikey
- * kaydırma sayfanın (liste kaymaz, kart sayfanın kaydırmasını yutmasın): orada yatay çekme
- * sayfa çevirir. `resetKey` değişince (başka yer) başa döner. Liste öğesi `setEl` ile bağlanır
- * (ref nesnesi değil: kanca nesnesi çizimde okunuyor).
- */
 export function useStationScroll(count, size, resetKey) {
   const [el, setEl] = useState(null)
-  // Sayfa, ölçüldüğü kutu ve yerle birlikte: liste yeniden kurulunca (başka yer, yükleme, düzen
-  // değişimi) yeni kutu baştadır — eski sayaç ("4/10") kalmasın.
   const [mark, setMark] = useState({ el: null, key: resetKey, page: 0 })
   const pages = Math.max(1, Math.ceil(count / size))
   const page = mark.el === el && mark.key === resetKey ? Math.min(mark.page, pages - 1) : 0
@@ -30,7 +18,6 @@ export function useStationScroll(count, size, resetKey) {
   const start = useRef(null)
   const lastKey = useRef(resetKey)
 
-  // Bir sayfanın boyu: satır aralığı (satır + boşluk) × görünen satır.
   const step = useCallback(() => {
     const kids = el?.children
     return kids && kids.length > 1 ? (kids[1].offsetTop - kids[0].offsetTop) * size : 0
@@ -44,8 +31,6 @@ export function useStationScroll(count, size, resetKey) {
   }, [el, pages, resetKey, step])
 
   useEffect(() => () => cancelAnimationFrame(frame.current), [])
-  // Başka yer seçilince başa — yalnız yer gerçekten değişince: yeni kurulan kutu zaten başta ve
-  // çalan istasyonu gösteren kaydırma (`StationList`) geri alınmasın.
   useEffect(() => {
     if (lastKey.current === resetKey) return
     lastKey.current = resetKey

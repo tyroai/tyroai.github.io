@@ -1,18 +1,9 @@
-/**
- * Ticket Talepler'in header yüzü ve çentik göstergesi için TEK özet (bağımlılıksız: tepsi ve çentik
- * Ticket'un ağır parçasını indirmeden okur). `tibotApi` liste her geldiğinde yazar; liste bu
- * oturumda okunmadıysa `null` (yüz yalnız ikon).
- */
 import { useSyncExternalStore } from "react"
 
 export interface TibotPeek {
-  /** Bana atanan açık talep sayısı (Ticket'teki toplam). */
   assigned: number
-  /** Bana atanan ve hedefi geçmiş (yüklenen sayfadan). */
   late: number
-  /** Beklediğim: açtığım ya da adıma açılan açık talepler. */
   waiting: number
-  /** Beklediklerimden benden yanıt bekleyenler. */
   needsMe: number
 }
 

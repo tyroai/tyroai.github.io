@@ -7,11 +7,6 @@ import { useOof } from "../useOof"
 import { TileShell } from "./TileShell"
 import { TileTip } from "./TileTip"
 
-/**
- * Otomatik yanıt (Outlook "ofis dışındayım"): durum — kapalı · açık · "12–16 Kasım planlı"; onaylı
- * yaklaşan izin için kurulmadıysa izni söyler, yanıtın izni kalmadıysa uyarır. Dokununca ayrıntı
- * (`OofDetail`): tarihler, metin, planla · aç · kapat.
- */
 export function OofTile({ onOpen, ...shell }) {
   const { t, locale } = useLocale()
   const oof = useOof()

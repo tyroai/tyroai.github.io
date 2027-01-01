@@ -34,8 +34,6 @@ import { MenuSub } from "./MenuSub"
 import { ThemeSegment } from "./ThemeSegment"
 import { loadWhatsNewRow } from "./whatsNewRow"
 
-// Parça inemezse satır yine çizilir (kürenin yerinde sade yuva): menüde kaybolan satır
-// "Yenilikler nereye gitti?" sorusunu doğururdu.
 const WhatsNewMenuRow = lazy(() =>
   loadWhatsNewRow().catch(() => ({ default: WhatsNewRowFallback })),
 )
@@ -56,11 +54,6 @@ function WhatsNewRowFallback({ unread = 0 }) {
   )
 }
 
-/**
- * "TYRO'yu yükle": Yenilikler satırının dilinde — solda uygulama simgesi, altında tek satır
- * fayda. Tarayıcının kurulum penceresi; iPhone/iPad Safari'de iki adımlı tarif. Pencerede
- * vazgeçen kişiye Anasayfa kartı da bir daha önerilmez (`lib/pwaPromo`).
- */
 function InstallRow() {
   const { t } = useLocale()
   const { canPrompt, ios } = usePwaInstall()
@@ -68,10 +61,9 @@ function InstallRow() {
   if (!canPrompt && !ios) return null
   const run = () => startInstall().then((outcome) => outcome === "dismissed" && dismissPromo())
   return (
-    // Simge Yenilikler küresiyle aynı kolonda: yazılar alt alta hizalı başlar.
     <DropdownMenuItem textValue={t("pwa.menu.install")} onClick={run} className="gap-1">
-      {/* Kutusuz logo, bulunulan uygulamanın paletinde (tyroProject'te onunki); küreyle aynı kolon, bir tık küçük.
-          Boy sınıfı şart: menü öğesi sınıfsız her svg'yi 14 px'e indirir. */}
+      {
+}
       <span
         aria-hidden="true"
         className="-my-1 -ms-2 -me-1 grid size-9 shrink-0 place-items-center"
@@ -88,13 +80,6 @@ function InstallRow() {
   )
 }
 
-/**
- * Kullanıcı menüsü (kenar çubuğunun altındaki düğme açar): başlık [avatar · ad (+ Yönetici) ·
- * e-posta] · [Profil, Güvenlik, Yardım, Self Servis (DV)] · [Tema, Renk paleti, Dil] · [Yenilikler, TYRO'yu yükle] ·
- * [Çıkış]. Tema/palet/dil header'dan buraya taşındı (tek yer). "Yükle" yalnız kurulabilirken
- * (tarayıcı istedi ya da iPhone/iPad Safari) ve uygulama kurulu değilken görünür: seyrek iş,
- * header'da kalıcı yer kaplamaz (X, YouTube Music, Spotify web hesap menüsü kalıbı).
- */
 export function UserMenuContent({
   me,
   isAdmin,
@@ -130,7 +115,7 @@ export function UserMenuContent({
     <DropdownMenuContent side={side} align="end" sideOffset={6} className="w-[15.5rem]">
       <DropdownMenuLabel className="p-0 font-normal">
         <div className="flex items-center gap-2.5 p-2">
-          {/* Ad hemen yanında: avatar süs (menünün çocuğu olarak "img" rolü taşımasın). */}
+          { }
           <div aria-hidden="true" className="size-[2.125rem] shrink-0">
             <UserAvatar photoUrl={me.photoUrl} label={me.fullName} />
           </div>
@@ -176,21 +161,18 @@ export function UserMenuContent({
           </DropdownMenuItem>
         )}
       </DropdownMenuGroup>
-      {/* Yönetici bölümü (Çözümler, Pano) menüde yok: sayfalar adresle açılır, kapıları
-          aynı (`lib/pageAccess.js`). */}
+      {
+}
       <DropdownMenuSeparator />
 
       <ThemeSegment />
       {onPaletteSheet ? (
-        // Telefonda Tema alttan çekmecede (`PaletteSheet`, NavUser'da): menü kapanır, çekmece açılır.
         <DropdownMenuItem className={ITEM} onSelect={onPaletteSheet}>
           {paletteRow}
           <HugeiconsIcon icon={ArrowRight01Icon} strokeWidth={1.8} className="rtl:rotate-180" />
         </DropdownMenuItem>
       ) : (
         <MenuSub
-          // Boy ekranda kalan yer kadar (Radix'in ölçtüğü): pencerenin dibine yakın açılınca alt kenar
-          // taşıp görünmüyordu (ürün sahibi).
           contentClassName="max-h-[min(26rem,var(--radix-dropdown-menu-content-available-height))] w-56 overflow-y-auto"
           trigger={paletteRow}
         >
@@ -198,7 +180,6 @@ export function UserMenuContent({
         </MenuSub>
       )}
       {onLanguageSheet ? (
-        // Telefonda Dil de alttan çekmecede (`LanguageSheet`), Tema'yla aynı kalıp.
         <DropdownMenuItem className={ITEM} onSelect={onLanguageSheet}>
           {languageRow}
           <HugeiconsIcon icon={ArrowRight01Icon} strokeWidth={1.8} className="rtl:rotate-180" />
@@ -222,7 +203,7 @@ export function UserMenuContent({
       <InstallRow />
       <DropdownMenuSeparator />
 
-      {/* Çıkış yıkıcı değil: öteki satırlar gibi nötr (referans menünün kuralı). */}
+      { }
       <DropdownMenuItem className={ITEM} onClick={onSignOut}>
         <HugeiconsIcon icon={Logout01Icon} strokeWidth={1.8} />
         {t("user.signout")}

@@ -1,7 +1,3 @@
-/**
- * Yapışkan açılışın saf hesapları (testli): ekran kutuları, filtrenin çalışacağı alan, yerel
- * koordinat, rengin opaklığı ve etkinin açılıp açılmayacağı.
- */
 
 export interface Box {
   x: number
@@ -19,7 +15,6 @@ interface RectLike {
 
 export const boxOf = (r: RectLike): Box => ({ x: r.left, y: r.top, w: r.width, h: r.height })
 
-/** İki kutuyu ve bulanıklık payını içine alan alan: filtre yalnız bu kadar alanda çalışsın. */
 export function unionBox(a: Box, b: Box, pad: number): Box {
   const x = Math.min(a.x, b.x) - pad
   const y = Math.min(a.y, b.y) - pad
@@ -28,7 +23,6 @@ export function unionBox(a: Box, b: Box, pad: number): Box {
   return { x, y, w: right - x, h: bottom - y }
 }
 
-/** Kutu, alanın sol üst köşesine göre. */
 export const localBox = (b: Box, origin: Box): Box => ({
   x: b.x - origin.x,
   y: b.y - origin.y,
@@ -36,7 +30,6 @@ export const localBox = (b: Box, origin: Box): Box => ({
   h: b.h,
 })
 
-/** İçe daraltılmış kutu (kartın altında kalsın, kenarından taşmasın). */
 export const insetBox = (b: Box, n: number): Box => ({
   x: b.x + n,
   y: b.y + n,
@@ -44,10 +37,6 @@ export const insetBox = (b: Box, n: number): Box => ({
   h: Math.max(0, b.h - 2 * n),
 })
 
-/**
- * Hesaplanmış zemin düz ve opak bir renk mi: öyleyse rengin kendisi, değilse `null` (degrade,
- * görsel, saydam ya da yarı saydam). `rgb(…)`, `rgba(…)`, `oklch(… / a)`, `color(… / a)` okunur.
- */
 export function opaqueFill(color: string | null | undefined, image?: string | null): string | null {
   if (image && image !== "none") return null
   const c = String(color ?? "").trim()
@@ -66,7 +55,6 @@ export function opaqueFill(color: string | null | undefined, image?: string | nu
   return /^(oklch|oklab|lch|lab|color|hsl|hwb)\(/i.test(c) ? c : null
 }
 
-/** Etki açılsın mı: telefonda çekmece, Safari'de (HTML'de SVG filtresi ağır) ve azaltılmış harekette yok. */
 export function gooAllowed(env: { userAgent?: string; reducedMotion?: boolean }): boolean {
   if (env.reducedMotion) return false
   return !/^((?!chrome|android|crios|fxios|edg).)*safari/i.test(env.userAgent ?? "")

@@ -1,11 +1,6 @@
 import { stem } from "@/lib/narrate/text"
 
-/**
- * Takvim Anlat'ının kelime tabloları (katlanmış yazı). Her giriş `[kök, ek payı]`: kelime kökle
- * başlar ve en çok o kadar harf ek taşır ("toplantısı" ← toplanti, "demokrasi" ← demo DEĞİL).
- */
 
-/** Toplantı kelimeleri: biri geçerse cümle toplantıdır. */
 export const MEETING_WORDS = [
   ["toplanti", 6],
   ["gorusme", 6],
@@ -25,7 +20,6 @@ export const MEETING_WORDS = [
   ["ziyaret", 5],
 ]
 
-/** Görev kelimeleri ("-e kadar" ayrıca aranır). */
 export const TASK_WORDS = [
   ["gorev", 6],
   ["yapilacak", 6],
@@ -34,10 +28,6 @@ export const TASK_WORDS = [
   ["unutma", 4],
 ]
 
-/**
- * Kişi olmayanlar: öbekler ve unvanlar ("ekibiyle", "müşteriyle"), zamirler ("benimle") ve araçlar
- * ("arabayla", "kahveyle"): katılımcı sayılmaz, konuda kalır.
- */
 const NOT_PEOPLE = [
   ["ekip", 6],
   ["ekib", 4],
@@ -66,7 +56,6 @@ const NOT_PEOPLE = [
   ["bolum", 5],
   ["muhasebe", 5],
   ["banka", 5],
-  // "benimle", "onunla": katılımcı değil
   ["benim", 4],
   ["bizim", 4],
   ["onun", 4],
@@ -93,7 +82,6 @@ const NOT_PEOPLE = [
   ["kisi", 4],
 ]
 
-// Ad olamayacak yapı kelimeleri (tam eşleşme).
 const FUNCTION_WORDS = new Set([
   "ve",
   "ile",
@@ -125,7 +113,6 @@ const FUNCTION_WORDS = new Set([
   "saat",
 ])
 
-/** Hitap sözleri: ad değildir, adın yanındaysa atılır ("Ahmet Bey ile"). */
 export const HONORIFICS = new Set([
   "bey",
   "hanim",
@@ -139,13 +126,10 @@ export const HONORIFICS = new Set([
   "prof",
 ])
 
-/** Kelime tablodaki köklerden biriyle başlıyor mu. */
 export const hasRoot = (word, table) => table.some(([root, max]) => stem(word, root, max))
 
-/** Kelimelerden biri tabloda mı. */
 export const hasWord = (list, table) => list.some((w) => hasRoot(w, table))
 
-/** Katlanmış kelime (noktalamasız) bir ad olabilir mi: harf, yapı/öbek/toplantı kelimesi değil. */
 export function nameLike(word) {
   return (
     /^[a-z]{2,}$/.test(word) &&
@@ -156,17 +140,12 @@ export function nameLike(word) {
   )
 }
 
-/** Açık görev işaretleri: toplantı kelimesi geçse de ("görev: sunumu hazırla") cümle görevdir. */
 export const TASK_MARKERS = [
   ["gorev", 6],
   ["yapilacak", 6],
   ["hatirlat", 8],
 ]
 
-/**
- * Cümleyi bitiren görev fiilleri ("sunumu hazırla", "raporu gönder"): saat ve kişi yoksa toplantı
- * kelimesi geçse de ("toplantı notlarını gönder") görevdir.
- */
 export const TASK_VERBS = new Set([
   "hazirla",
   "gonder",
@@ -193,7 +172,6 @@ export const TASK_VERBS = new Set([
   "topla",
 ])
 
-/** "-la/-le" ile biten fiillerin gövdesi: "ayarla", "hazırla" ad + "-la" değildir (kesmesiz yazımda). */
 export const VERB_STEMS = new Set([
   "ayar",
   "plan",
@@ -215,7 +193,6 @@ export const VERB_STEMS = new Set([
   "not",
 ])
 
-/** Toplantı konusundan atılan fiiller ve dolgu ("toplantı ayarla", "var", "olacak"). */
 export const MEETING_FILLERS = new Set([
   "ayarla",
   "ayarlar",
@@ -254,7 +231,6 @@ export const MEETING_FILLERS = new Set([
   "takvimime",
 ])
 
-/** Görev başlığından atılanlar ("hatırlat", "görev ekle"). */
 export const TASK_FILLERS = new Set([
   "hatirlat",
   "hatirlatir",
@@ -273,5 +249,4 @@ export const TASK_FILLERS = new Set([
   "do",
 ])
 
-/** Konunun başında ve sonunda anlamsız kalan bağlaçlar. */
 export const EDGE_WORDS = new Set(["ile", "ve", "icin", "de", "da", "ki", "ama", "bir", "bi"])

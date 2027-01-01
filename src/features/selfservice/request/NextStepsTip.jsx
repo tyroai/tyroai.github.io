@@ -6,18 +6,9 @@ import { useLocale } from "@/hooks/useLocale"
 import { cn } from "@/lib/utils"
 import { NextStepsList } from "./NextStepsList"
 
-// Fare geçerken kart titreşmesin: kısa açılma gecikmesi; karta geçerken kapanmasın diye kapanma payı.
 const OPEN_MS = 90
 const CLOSE_MS = 160
 
-/**
- * Alt şeridin "ⓘ Ne olacak?" düğmesi — gönderimden sonraki dört adım, bildirimlerle aynı koyu
- * cam kartta. Fareyle üstüne gelince açılır (karta geçince açık kalır); tık, dokunuş ve Enter/Boşluk
- * aç/kapa; Escape yalnız kartı kapatır (pencere açık kalır). Adımlar panellerde yer tutmasın diye
- * burada. Adımlar "Gönder"in yoluna göre (`via`: "chat" · "erp", `NextStepsList`).
- * `iconOnly` (telefonun alt şeridi): yalnız "ⓘ" simgesi, ad ekran okuyucuda; şerit yan yana üç
- * düğmeye (ⓘ · Anlat · birincil) yer açsın.
- */
 export function NextStepsTip({ className, iconOnly = false, via = "chat" }) {
   const { t } = useLocale()
   const [open, setOpen] = useState(false)
@@ -27,7 +18,6 @@ export function NextStepsTip({ className, iconOnly = false, via = "chat" }) {
     clearTimeout(timer.current)
     timer.current = setTimeout(() => setOpen(next), ms)
   }
-  // Yalnız fare: dokunuşta pointerenter ile click art arda gelir, kart açılıp hemen kapanırdı.
   const enter = (e) => e.pointerType === "mouse" && later(true, OPEN_MS)
   const leave = (e) => e.pointerType === "mouse" && later(false, CLOSE_MS)
   const title = t("selfService.form.next.title")
@@ -60,7 +50,7 @@ export function NextStepsTip({ className, iconOnly = false, via = "chat" }) {
             className="size-4 shrink-0 text-brand-ink"
             strokeWidth={1.9}
           />
-          {/* Noktalı alt çizgi: üstüne gelince açıklama açılır. */}
+          { }
           <span
             className={cn(
               "underline decoration-foreground/30 decoration-dotted underline-offset-4 transition group-hover:decoration-foreground/60 group-data-[state=open]:decoration-foreground/60",
@@ -76,7 +66,6 @@ export function NextStepsTip({ className, iconOnly = false, via = "chat" }) {
         align="end"
         sideOffset={10}
         collisionPadding={12}
-        // Fareyle açılınca odak düğmede kalır (kart yalnız bilgi; içinde tıklanacak bir şey yok).
         onOpenAutoFocus={(e) => e.preventDefault()}
         onPointerEnter={enter}
         onPointerLeave={leave}

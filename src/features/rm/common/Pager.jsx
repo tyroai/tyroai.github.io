@@ -3,14 +3,9 @@ import ArrowLeft01Icon from "@hugeicons/core-free-icons/ArrowLeft01Icon"
 import ArrowRight01Icon from "@hugeicons/core-free-icons/ArrowRight01Icon"
 import { cn } from "@/lib/utils"
 
-// Dokunmatikte görünmez pay: 32 px ok, ~44 px hedef.
 const BTN =
   "relative grid size-8 place-items-center rounded-full text-foreground/70 ring-1 ring-inset ring-border transition-colors hover:bg-foreground/[0.05] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 disabled:pointer-events-none disabled:opacity-35 pointer-coarse:after:absolute pointer-coarse:after:-inset-1.5"
 
-/**
- * Sayfalı kartın altlığı: solda "1–3 / 9 ekip", sağda sayfa noktaları ve ‹ ›. Kartın dibine
- * yaslanır (`mt-auto`), yan yana kartların altlıkları aynı hizada kalır.
- */
 export function Pager({ at, pages, label, onPage, prev, next }) {
   return (
     <div className="mt-auto flex items-center justify-between gap-3 border-t border-border/50 pt-3">

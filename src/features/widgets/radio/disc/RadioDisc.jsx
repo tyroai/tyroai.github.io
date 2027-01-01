@@ -22,15 +22,6 @@ import "../radio.css"
 import "./disc.css"
 import { useCardRefresh } from "@/components/common/cardRefresh/cardRefresh"
 
-/**
- * TYROFY DİSK — kompakt, hareketli radyo kartı. Çalarken istasyonun görseli kartın kenarından
- * taşan, sürekli dönen bir CD; altında ses dalgası, tür ve yer, istasyonun adı, dinleme süresi
- * (kayan rakamlar) ve "/ CANLI". Karta basmak çalar ya da duraklatır. Çalmıyorken disk yarım
- * plaktır (kanal görseli değil: logolar çoğu zaman düşük çözünürlüklü); hiç istasyon seçilmediyse
- * altında "Tyrofy · İstasyon seç". Yana kaydırmak, ok tuşları ve üzerine gelince görünen oklar
- * istasyon değiştirir. Sıra sahneyle aynı (`rankStations`), çalar ortak (`lib/radioPlayer`).
- * Düzen kartın oranından (`useDiscBox`): dar ya da kareye yakın kartta disk üstte, geniş kartta solda.
- */
 export default function RadioDisc({ className }) {
   const { t, locale } = useLocale()
   const prefs = useRadioPrefs()
@@ -46,7 +37,6 @@ export default function RadioDisc({ className }) {
     if (list.length) setRadioQueue(list)
   }, [list])
 
-  // Başka yerin listesinden çalan istasyon sıranın başına (sahnedeki gibi).
   const playing = radio.station
   const ring = useMemo(
     () => (!playing || list.some((s) => s.id === playing.id) ? list : [playing, ...list]),
@@ -62,7 +52,6 @@ export default function RadioDisc({ className }) {
   const status = current && radio.station?.id === current.id ? radio.status : "idle"
   const active = status === "playing" || status === "loading"
   const spinning = status === "playing"
-  // İlk açılış: henüz istasyon seçilmedi (karta basınca sıranın başı çalar).
   const fresh = !radio.station
   const loading = !place.ready || data.status === "loading"
 

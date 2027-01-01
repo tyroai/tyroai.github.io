@@ -14,7 +14,6 @@ const HEAT = {
 }
 const INK = { over: "font-semibold text-danger-ink", high: "text-warning-ink" }
 
-/** Önümüzdeki üç ayın en yoğun projeleri: saat, pay, kişi sayısı, PM. */
 export function BusySlide({ ctx, foot }) {
   const { deck, rt, locale } = ctx
   const { list, total } = deck.busy
@@ -80,7 +79,6 @@ export function BusySlide({ ctx, foot }) {
   )
 }
 
-/** Ekip yoğunluğu: dönemin doluluğu (çubuk) ve ay ay ısı tablosu. */
 export function TeamsSlide({ ctx, foot }) {
   const { ov, rt, locale, periodLabel } = ctx
   const over = ov.teams.filter((t) => level(t.x) === "over").length
@@ -176,7 +174,6 @@ function PersonLine({ o, people, children }) {
   )
 }
 
-/** Kişi yoğunluğu: aşımdakiler (bu ay ve gelecek ay) ve boş kapasitesi olanlar. */
 export function PeopleSlide({ ctx, foot }) {
   const { ov, rt, locale, people } = ctx
   const { over, idle, months } = ov.load

@@ -9,15 +9,10 @@ import { fullName } from "@/features/rm/lib/peopleDirectory"
 import { useRmEdit } from "../data/useRmEdit"
 import { useRmText } from "../data/useRmText"
 
-/**
- * Matris hücresine yazma: { editing, start, cancel, save }. Aşım varsa onay penceresi açılır
- * (düzenleme evinde "cellOver"); yoksa doğrudan yazılır. Kayıttan sonra odak hücreye döner.
- */
 export function useCellEdit({ data, people, openEditor }) {
   const { rt, locale } = useRmText()
   const { commit, editToast } = useRmEdit()
   const [editing, setEditing] = useState(null)
-  // Enter ile kayıt ve ardından gelen blur aynı hücreyi iki kez yazmasın.
   const live = useRef(null)
   const kit = useMemo(() => loadKit(data.st, data.plan), [data.st, data.plan])
 

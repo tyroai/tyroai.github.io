@@ -16,19 +16,6 @@ import {
   useWeatherFormat,
 } from "./weatherFormat"
 
-/**
- * Saat şeridi — gökyüzünde, kartın cam bandında. ŞİMDİ için önümüzdeki 24 saat
- * (`upcoming`), SEÇİLEN GÜN için o günün dilimleri: yanıt saatlikken saatlik,
- * sonra 6 saatlik ("12–18", hücre biraz geniş). Her hücrenin simgesi kartın
- * gerçekçi çizimi, kendi türü ve gece/gündüzüyle (`.wxd-sky` hücre).
- * ⚠️ "Şimdi" hücresi KOYULAŞTIRILIR (`.wxd-now`), açılmaz: beyaz yıkama yazının
- * karşıtlığını düşürüyordu.
- * ⚠️ BİTMİŞ SAAT GÖSTERİLMEZ (`upcomingHours`): tahmin 30 dk önbellekte ve saat
- * dönünce ilk girdi geçen saati anlatıyordu.
- * ⚠️ Yer imi TEK: klavyeyle odaklanan kaydırıcı (`role="region"`).
- * ⚠️ Ekran okuyucu her hücrede tam saati ("20:00" · "12:00–18:00") ve yağışın
- * BİRİMİNİ duyar; görünen kısa saat ve çıplak sayı `aria-hidden`.
- */
 export function HourlyStrip({ hours, heading, upcoming = false }) {
   const { t, locale } = useLocale()
   const f = useWeatherFormat()
@@ -43,20 +30,11 @@ export function HourlyStrip({ hours, heading, upcoming = false }) {
     [hours, now, upcoming],
   )
   const wet = shown.some((h) => h.precip > 0)
-  // 6 saatlik dilim: iki uç AYNI günse `formatRange` ("12–18" · "12 – 6 PM");
-  // değilse iki saat ayrı ("21–03" · "18–00" · "9 PM–3 AM") — `formatRange` iki
-  // güne yayılan aralığa TARİH ekliyordu ("04.10.2026 23 – 05.10.2026 05").
-  // ⚠️ Karşılaştırma bitişin KENDİSİYLE: eski kural bitişten 1 ms önceye
-  // bakıyordu ve gece yarısında BİTEN dilimi (18–00) aynı gün sayıp tarihli
-  // yazıyordu — hücreden taşıp komşusuna biniyordu.
   const sixLabel = (a, b) =>
     localDayKey(a) === localDayKey(b)
       ? hourFmt.formatRange(a, b)
       : `${hourFmt.format(a)}–${hourFmt.format(b)}`
 
-  // Uçları ölç: setState bir GÖZLEMCİ geri çağrısında (efektin gövdesinde değil —
-  // `react-hooks/set-state-in-effect`). Değer DEĞİŞMEDİKÇE yazılmaz: her kaydırma
-  // olayı 25 çizimi baştan çizdiriyordu.
   useEffect(() => {
     const el = scroller.current
     if (!el || typeof ResizeObserver === "undefined") return undefined
@@ -104,10 +82,8 @@ export function HourlyStrip({ hours, heading, upcoming = false }) {
         )}
       </div>
       <div className="wxd-band">
-        {/* Kaydırılan bölge klavyeyle odaklanır (Safari kaydırıcıyı kendiliğinden odaklamıyor).
-            ⚠️ `relative` ŞART: hücrelerdeki `sr-only` metinler mutlak konumlu ve
-            konumlandırılmamış bir kaydırıcının kırpmasından KAÇIP bölümü yana
-            taşırıyordu (ölçüldü). Odakta kenar maskesi kalkar (index.css). */}
+        {
+}
         <div
           ref={scroller}
           tabIndex={0}
@@ -154,8 +130,8 @@ export function HourlyStrip({ hours, heading, upcoming = false }) {
                   <span className="text-[0.9375rem] font-medium tabular-nums">
                     {f.temp(h.temp)}
                   </span>
-                  {/* Yağış satırı HER ZAMAN yer tutar: kuru bir gün seçilince şerit —
-                      ve kahraman — kısalıp altındaki sütunları zıplatıyordu. */}
+                  {
+}
                   <span className="flex h-3.5 items-center gap-0.5 text-[0.6875rem] font-semibold tabular-nums">
                     {h.precip > 0 && (
                       <>
@@ -173,9 +149,8 @@ export function HourlyStrip({ hours, heading, upcoming = false }) {
           </ol>
         </div>
       </div>
-      {/* Fare için sayfa düğmeleri: klavye bölgeyi oklarla, parmak kaydırarak geziyor.
-          ⚠️ `onMouseDown` varsayılanı engellenir: tıklama sayfalar ama odak yerinde
-          kalır — yoksa Chrome/Edge odağı ADSIZ (`aria-hidden`) bir düğmeye taşıyordu. */}
+      {
+}
       {[-1, 1].map((dir) => (
         <button
           key={dir}

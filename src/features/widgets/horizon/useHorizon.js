@@ -24,10 +24,6 @@ const NONE = []
 const UNDO_MS = 6000
 let tempSeq = 0
 
-/**
- * Ufukta'nın verisi ve işleri. Değişiklikler iyimser: kart hemen değişir, To Do reddederse geri
- * alınır ve söylenir. Bitirilen hedef bu oturumda yerinde kalır (üstü çizili, "Geri al"lı).
- */
 export function useHorizon() {
   const { t } = useLocale()
   const { instance, accounts } = useMsal()
@@ -42,16 +38,13 @@ export function useHorizon() {
 
   useEffect(() => {
     if (account) loadHorizon(instance, account)
-    // `wanted`: liste seçimi değişince yalnız eksik liste sorulur.
   }, [instance, account, wanted])
 
-  // Sekmeye dönüşte bayatsa tazele (Outlook'ta ya da telefonda eklenen hedef gelsin).
   useEffect(() => {
     if (!account) return undefined
     const onVisible = () => {
       if (!document.hidden) loadHorizon(instance, account)
     }
-    // Uyanınca (sekmeye dönüş ya da 15 dk boşluktan sonra ilk dokunuş): `lib/sleepMode`.
     return onWake(onVisible)
   }, [instance, account])
 
@@ -74,7 +67,6 @@ export function useHorizon() {
 
   const fail = useCallback((res) => failToast(t, res, "myspace.todo.saveFailed"), [t])
 
-  // To Do'da silinmiş listenin kimliği ayarda yer tutmasın (en çok 6 liste).
   const toggleList = useCallback(
     (id) => {
       const live = settings.lists.filter((x) => lists.some((l) => l.id === x))
@@ -90,7 +82,6 @@ export function useHorizon() {
   const setDone = useCallback(
     (item, done) => {
       if (!account || item.pending) return
-      // `justDone`: bu oturumda bitirilen hedef kartta kalır (üstü çizili), "Geri al" görünür olsun.
       const mark = (value) => (x) => ({ ...x, done: value, justDone: value })
       const save = (value, announce) => {
         patchMilestone(item.listId, item.id, mark(value))
@@ -139,7 +130,6 @@ export function useHorizon() {
     [instance, account, fail],
   )
 
-  // Adım ekle: iyimser (hemen listede, beklerken işaretlenemez); To Do reddederse kalkar, söylenir.
   const addStep = useCallback(
     (item, title) => {
       const clean = String(title ?? "").trim()

@@ -5,13 +5,6 @@ import { requestFrame } from "./expense/requestFrame"
 import { RequestHeader } from "./RequestChrome"
 import { ShortcutHelp } from "./ShortcutHelp"
 
-/**
- * Talep formunun masaüstü penceresi: başlık (klavye kısayolları düğmesi, geniş masrafta tam ekran,
- * kapat), kayan gövde, yapışık alt şerit. Boy ve en `expense/requestFrame` (ilk boyla ortalanır,
- * üstten sabit; masrafta baştan geniş), doğal boy `useFitHeight` (`fitRef` gövdeye). Formun genel
- * tuşları ("?", Ctrl/⌘+Enter) pencerenin kendisinde (`keys`). `extra`: pencerenin içinde
- * çizilen onay penceresi. `tool`: başlığın düğmelerinin başında ek düğme ("Anlat").
- */
 export function RequestWindow({
   open,
   onOpenChange,
@@ -69,7 +62,7 @@ export function RequestWindow({
         <div className="shrink-0 border-t border-black/[0.06] bg-background px-6 py-4 shorter:py-3 dark:border-white/[0.08]">
           {footer}
         </div>
-        {/* Silme onayı pencerenin içinde: iç içe pencerelerin odağı karışmasın. */}
+        { }
         {extra}
       </DialogContent>
     </Dialog>

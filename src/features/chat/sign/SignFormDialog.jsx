@@ -20,20 +20,6 @@ import { FormPreview } from "./FormPreview"
 import { SignaturePad } from "./SignaturePad"
 import { signedHtml, useSignedFormSend } from "./useSignedFormSend"
 
-/**
- * Sohbetteki (ve Self Servis kaydındaki) formu imzalayıp e-postayla gönderme ya da imzalı
- * yazdırma kutusu. `sign: false` → imzasız kip (masraf formu): imza alanı yok, form olduğu
- * gibi yazdırılır ya da PDF olarak gider.
- *
- * Geniş ekranda pencere iki yarıdır: solda gidecek formun önizlemesi (imza atılınca imzanın
- * düştüğü yerle), sağda imza ve posta bilgileri. Dar ekranda yalnız sağ yarı.
- *
- * İmzalı formda (izin) alıcı kişinin Entra'daki yöneticisiyle önceden dolu gelir; kişi silip
- * başkasını seçebilir. Alana bir kez dokunulunca yönetici bir daha yazılmaz (`editedTo`): geç
- * gelen cevap kişinin seçimini ezmesin. İmzasız formda (masraf) alıcı boş: kişi arayıp seçer —
- * başkası adına girilen masrafta kendi yöneticisinin dolması karışıklık çıkarıyordu.
- * `sender`: konudaki ad (başkası adına girilen masrafta sahibin adı; yoksa oturumdaki kişi).
- */
 export function SignFormDialog({ att, name, onClose, onSent, sign = true, sender = null }) {
   return (
     <Dialog open={Boolean(att)} onOpenChange={(o) => !o && onClose()}>
@@ -46,7 +32,6 @@ export function SignFormDialog({ att, name, onClose, onSent, sign = true, sender
 
 function Body({ att, name, onClose, onSent, sign, sender }) {
   const { t } = useLocale()
-  // Form yalnız çalışana gider: dış adres, bülten, ortak kutu önerilmez.
   const { suggestions, lookup } = useEmployeeRecipients(true)
   const manager = useManager(sign)
   const title = useMemo(() => formTitleOf(htmlOf(att)), [att])
@@ -55,8 +40,6 @@ function Body({ att, name, onClose, onSent, sign, sender }) {
   const [editedTo, setEditedTo] = useState(null)
   const to = editedTo ?? (sign && manager ? [manager] : [])
   const [cc, setCc] = useState([])
-  // Konu: formun türü + gönderenin adı soyadı ("Masraf Formu · Ad Soyad"). Formun kendi başlığı
-  // masraf numarası taşıyabiliyor; numarayı alan kimse bilmez, ad tanınır.
   const me = useMe()
   const [subject, setSubject] = useState(() => {
     const kind = title.split(" · ")[0].trim()
@@ -67,9 +50,7 @@ function Body({ att, name, onClose, onSent, sign, sender }) {
   const [body, setBody] = useState(() =>
     t(sign ? "chat.sign.bodyDefault" : "chat.mail.bodyDefault"),
   )
-  // Dosya adında sicil yerine ad soyad (PDF eki ve başlıktaki ad aynı).
   const fileName = personalFileName(name, me?.fullName || me?.name)
-  // Gönderim bitince: çağıran haber alır (izin formu "gönderildi" sayılır), pencere kapanır.
   const { phase, error, send } = useSignedFormSend({
     att,
     name: fileName,
@@ -80,7 +61,6 @@ function Body({ att, name, onClose, onSent, sign, sender }) {
     sign,
   })
 
-  // Önizleme: gidecek PDF'in kâğıt hâli; imza yoksa imzanın geleceği yer işaretli.
   const preview = useMemo(() => {
     const html = htmlOf(att)
     if (!sign) return pdfReadyHtml(html)
@@ -92,7 +72,6 @@ function Body({ att, name, onClose, onSent, sign, sender }) {
   const busy = phase !== "idle"
   const signed = !sign || strokes.length > 0
   const canSend = signed && to.length > 0 && subject.trim().length > 0 && !busy
-  // Yazdırma imzayı gönderimle AYNI yerden alır (`signedHtml`); imzasız kipte form olduğu gibi.
   const print = () => {
     const html = htmlOf(att)
     printHtmlAttachment({ contentUrl: htmlDataUrl(sign ? signedHtml(html, strokes) : html) })

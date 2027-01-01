@@ -4,7 +4,6 @@ import { busyBlocks, workday } from "@/lib/focusWindow"
 import { TR_HOLIDAYS } from "@/lib/holidays"
 import { localDayKey } from "@/lib/todo"
 
-/** Planlama sayfasının saf hesapları: hafta günleri, günün yükü, günün listesi, yer bekleyenler. */
 
 export interface PlanEvent {
   id: string
@@ -29,18 +28,14 @@ export interface PlanTask {
   dueKey: string | null
   importance: "high" | "normal" | "low"
   pending?: boolean
-  /** Oluşturulma anı (ISO); bugün eklenen görev önerilerde öne alınır. */
   createdAt?: string
 }
 
 export type SlotKind = "" | "m" | "h" | "f"
 
 export interface DayLoad {
-  /** Mesai içindeki dolu dakika (örtüşenler birleşik). */
   minutes: number
-  /** Saatli etkinlik sayısı (toplantı + odak). */
   count: number
-  /** Tüm gün "ofis dışı" kaydı: izinli gün. */
   off: boolean
 }
 
@@ -48,7 +43,6 @@ export type PlanItem =
   | { kind: "allDay" | "meeting" | "focus"; id: string; title: string; event: PlanEvent }
   | { kind: "task"; id: string; title: string; task: PlanTask }
 
-/** Hafta içi beş gün. Hafta sonundaysa gelecek hafta: geçmiş boş hafta açılmasın. */
 export function weekDays(anchor: Date): Date[] {
   const d = startOfDay(anchor)
   const dow = d.getDay()
@@ -58,7 +52,6 @@ export function weekDays(anchor: Date): Date[] {
 
 export type PlanScope = "day" | "week" | "month"
 
-/** Ayın hafta içi günleri (1'inden sonuna). */
 export function monthDays(anchor: Date): Date[] {
   const out: Date[] = []
   const d = new Date(anchor.getFullYear(), anchor.getMonth(), 1)
@@ -69,13 +62,11 @@ export function monthDays(anchor: Date): Date[] {
   return out
 }
 
-/** Hafta sonuna denk gelen günü gelecek Pazartesi'ye çeker. */
 export function toWeekday(date: Date): Date {
   const d = startOfDay(date)
   return d.getDay() === 6 ? addDays(d, 2) : d.getDay() === 0 ? addDays(d, 1) : d
 }
 
-/** Gezgin: gün görünümünde bir iş günü, haftada yedi gün, ayda bir ay (ayın ilk iş günü). */
 export function stepCursor(day: Date, scope: PlanScope, dir: 1 | -1): Date {
   if (scope === "week") return addDays(day, dir * 7)
   if (scope === "month") return toWeekday(new Date(day.getFullYear(), day.getMonth() + dir, 1))
@@ -84,13 +75,11 @@ export function stepCursor(day: Date, scope: PlanScope, dir: 1 | -1): Date {
   return d
 }
 
-/** Sayfa açılınca seçili gün: hafta içiyse bugün, değilse haftanın ilk günü. */
 export function defaultDay(today: Date, days: readonly Date[]): Date {
   const key = localDayKey(today)
   return days.find((d) => localDayKey(d) === key) ?? days[0]
 }
 
-/** Günün resmî tatili (ya da yarım günlük arifesi): `{ key, eve }` veya `null`. */
 export function holidayOf(day: Date): { key: string; eve: boolean } | null {
   const key = localDayKey(day)
   for (const h of TR_HOLIDAYS) {
@@ -102,14 +91,12 @@ export function holidayOf(day: Date): { key: string; eve: boolean } | null {
   return null
 }
 
-/** Kendi takvimim, reddetmediklerim. */
 export const ownEvents = (events: readonly PlanEvent[]): PlanEvent[] =>
   events.filter((e) => !e.owner && e.myResponse !== "declined")
 
 function coversDay(e: PlanEvent, day: Date): boolean {
   const from = startOfDay(day).getTime()
   const to = addDays(startOfDay(day), 1).getTime()
-  // Tüm gün etkinliğin bitişi dışlayıcı (ertesi 00:00).
   return e.start.getTime() < to && e.end.getTime() - (e.isAllDay ? 1 : 0) >= from
 }
 
@@ -128,10 +115,6 @@ export function dayLoad(events: readonly PlanEvent[], day: Date): DayLoad {
   }
 }
 
-/**
- * Mesaiyi `count` eşit dilime böler; her dilim boş, toplantı (`m`), kısmen dolu (`h`) ya da odak
- * (`f`). Toplantı odağı ezer: aynı dilimde ikisi varsa dilim toplantıdır.
- */
 export function daySlots(events: readonly PlanEvent[], day: Date, count: number): SlotKind[] {
   const { start, end } = workday(day)
   const step = (end.getTime() - start.getTime()) / count
@@ -153,7 +136,6 @@ export function daySlots(events: readonly PlanEvent[], day: Date, count: number)
   })
 }
 
-/** Şimdinin düştüğü dilim; mesai dışında ya da başka gündeyse -1. */
 export function nowSlot(now: Date, day: Date, count: number): number {
   const { start, end } = workday(day)
   const t = now.getTime()
@@ -161,7 +143,6 @@ export function nowSlot(now: Date, day: Date, count: number): number {
   return Math.floor(((t - start.getTime()) / (end.getTime() - start.getTime())) * count)
 }
 
-/** Günün listesi: önce tüm gün, sonra saat sırası, sonda o gün teslim görevler. */
 export function dayItems(
   events: readonly PlanEvent[],
   tasks: readonly PlanTask[],
@@ -191,10 +172,6 @@ export function dayItems(
 const RANK = { high: 0, normal: 1, low: 2 } as const
 const byImportance = (a: PlanTask, b: PlanTask) => RANK[a.importance] - RANK[b.importance]
 
-/**
- * Yer bekleyenler: bitmemiş, günü olmayan ya da günü geçmiş görevler. Geciken önce (en eski başta),
- * sonra önem.
- */
 export function waitingTasks(tasks: readonly PlanTask[], today: Date): PlanTask[] {
   const key = localDayKey(today)
   return tasks
@@ -206,11 +183,6 @@ export function waitingTasks(tasks: readonly PlanTask[], today: Date): PlanTask[
     })
 }
 
-/**
- * Öneri sırası (takvimde saat önerilecek görevler): bugün eklenenler en başta; sonra son günü
- * aralığın içinde olanlar (yakın olan önce), günü geçmişler (en eski önce), en sonda tarihsizler.
- * `lastKey`: aralığın son günü — daha ileri tarihli görev henüz önerilmez.
- */
 export function suggestQueue(tasks: readonly PlanTask[], today: Date, lastKey: string): PlanTask[] {
   const todayKey = localDayKey(today)
   const fresh = (x: PlanTask) => {
@@ -230,7 +202,6 @@ export function suggestQueue(tasks: readonly PlanTask[], today: Date, lastKey: s
     )
 }
 
-/** En dolu günün sırası; hafta boşsa -1. */
 export function busiestDay(loads: readonly DayLoad[]): number {
   let best = -1
   loads.forEach((l, i) => {
@@ -249,7 +220,6 @@ export interface WeekStats {
   offDays: number
 }
 
-/** Haftanın kısa özeti (TYRO paneli): toplantı ve odak yükü, haftada teslim ve gecikmiş görevler, izinli gün. */
 export function weekStats(
   events: readonly PlanEvent[],
   tasks: readonly PlanTask[],

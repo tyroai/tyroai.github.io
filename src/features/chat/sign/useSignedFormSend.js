@@ -15,7 +15,6 @@ import {
   signedPdfName,
 } from "@/features/chat/lib/signedForm"
 
-/** Çizgilerden imzalı form HTML'i (gönderim ve "İmzalı yazdır" aynı imzayı basar). */
 export function signedHtml(html, strokes) {
   return signFormHtml(html, {
     signatureDataUrl: strokesToPng(strokes),
@@ -25,11 +24,6 @@ export function signedHtml(html, strokes) {
 
 const plainPdfName = (name) => `${String(name || "Form").replace(/\.[^.]+$/, "") || "Form"}.pdf`
 
-/**
- * İmzala → PDF'e çevir → kullanıcının kendi kutusundan gönder.
- * `phase`: "idle" | "rendering" | "sending" (düğme etiketi buna göre).
- * `sign: false`: imzasız gönderim (Self Servis'in masraf formu) — form olduğu gibi PDF olur.
- */
 export function useSignedFormSend({ att, name, onDone, sign = true }) {
   const { t } = useLocale()
   const { instance, accounts } = useMsal()
@@ -37,8 +31,6 @@ export function useSignedFormSend({ att, name, onDone, sign = true }) {
   const [error, setError] = useState(null)
 
   async function send({ strokes, to, cc, subject, body }) {
-    // Adresi olmayan satır gönderilmez: Exchange'in çözemeyeceği bir adı
-    // yollamak, sessizce yanlış kişiye ulaşmak demek.
     const missing = unresolvedRecipients([...to, ...cc])
     if (missing.length) {
       setError(t("files.mailNeedsAddress", { names: missing.join(", ") }))
@@ -83,9 +75,8 @@ export function useSignedFormSend({ att, name, onDone, sign = true }) {
         ? t("files.mailTooLarge")
         : res.reason === "denied"
           ? t("files.mailDenied")
-          : // Graph'ın kendi cümlesi teşhis için tek kaynak: olduğu gibi.
+          :
             t("files.mailFailed", { detail: res.detail || "" })
-    // Neden cümlesi ve kod (kişisel veri yok): "izin yok" ile "kutuya ulaşılamadı" ayrışsın.
     const note =
       res.reason === "too-large" ? null : await causeNoteLazy(t, "graph", { detail: res.cause })
     setError([text, note].filter(Boolean).join(" "))

@@ -21,17 +21,9 @@ import { EntityFields } from "./EntityFields"
 const BTN =
   "inline-flex h-9 items-center justify-center rounded-lg px-4 text-[0.8125rem] font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 pointer-coarse:h-11"
 
-/**
- * Kayıt düzenleme: masaüstünde sağ bölme (~34rem, liste bağlamı kaybolmaz — Stripe/Shopify),
- * telefonda tam boy alt çekmece. Alt şerit yapışkan (Vazgeç · Kaydet). Kaydedilmemiş değişiklik
- * varken kapatma (Esc, perde, ×, Vazgeç, Geri) önce sorar. Kaydet hiç kilitlenmez: eksik alan
- * satırda nedeniyle işaretlenir ve odak ona gider.
- */
 export function EntityPanel({ open, kind, item, draft, phone, onClose, onSave, onDelete, onCopy }) {
   const { t } = useLocale()
-  // `draft`: çoğaltmanın dolu başlangıcı (yeni kayıt olarak kaydedilir).
   const [form, setForm] = useState(() => item ?? draft ?? emptyEntity(kind))
-  // Kirli karşılaştırmanın tabanı; başarılı kayıttan sonra yeni değer olur.
   const [base, setBase] = useState(form)
   const [errors, setErrors] = useState({})
   const [busy, setBusy] = useState(false)
@@ -42,7 +34,6 @@ export function EntityPanel({ open, kind, item, draft, phone, onClose, onSave, o
 
   const update = (patch) => {
     setForm((f) => ({ ...f, ...patch }))
-    // Düzeltilen alanın hatası hemen kalkar; ötekiler kaydette yeniden denetlenir.
     setErrors((e) => {
       const next = { ...e }
       for (const k of Object.keys(patch)) delete next[k]
@@ -60,10 +51,8 @@ export function EntityPanel({ open, kind, item, draft, phone, onClose, onSave, o
     return true
   }
 
-  // Masaüstünde de Geri bölmeyi kapatır (telefonda BottomSheet'in kendi kancası).
   useBackToClose(open && !phone, requestClose)
 
-  // Sekme kapanırken/yenilenirken kaydedilmemiş değişiklik uyarısı.
   useEffect(() => {
     if (!open || !dirty) return undefined
     const onUnload = (e) => {
@@ -79,7 +68,6 @@ export function EntityPanel({ open, kind, item, draft, phone, onClose, onSave, o
     if (busy) return
     const found = validateEntity(form, kind)
     if (Object.keys(found).length) {
-      // Neden satırda yazılı ve odak oraya gider; bildirim balonu Kaydet'in üstüne binerdi.
       setErrors(found)
       document.getElementById(`entity-${Object.keys(found)[0]}`)?.focus()
       return
@@ -90,14 +78,12 @@ export function EntityPanel({ open, kind, item, draft, phone, onClose, onSave, o
     if (ok) setBase(form)
   }
 
-  // Yeni kayıtta odak Ad'da; düzenlemede Radix ilk denetime (kapat) koyar, klavye açılmaz.
   const focusFirst = (e) => {
     if (isEditing) return
     e.preventDefault()
     requestAnimationFrame(() => document.getElementById("entity-name")?.focus())
   }
 
-  // ⌘/Ctrl+Enter her alandan kaydeder (Linear/Notion); açıklama kutusunda Enter satır kalır.
   const onFormKeyDown = (e) => {
     if (e.key !== "Enter" || !(e.metaKey || e.ctrlKey)) return
     e.preventDefault()
@@ -121,11 +107,10 @@ export function EntityPanel({ open, kind, item, draft, phone, onClose, onSave, o
     <div
       className={cn(
         "flex items-center gap-2",
-        // Geniş çekmecede (tablet, yatay telefon) form ve şerit okunur ende, ortada.
         phone ? "mx-auto grid w-full max-w-xl grid-cols-2" : "justify-end",
       )}
     >
-      {/* Kirli durum masaüstünde şeritte yazılı (Stripe); telefonda şerit iki düğmeye ayrılmış. */}
+      { }
       {!phone && (
         <p
           aria-live="polite"

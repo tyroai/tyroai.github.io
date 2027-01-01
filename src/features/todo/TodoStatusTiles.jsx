@@ -13,16 +13,8 @@ import { STATUS_TONES as TONES } from "./statusTones"
 
 const OPTS_DAY = { day: "numeric", month: "short" }
 const MUTED_CHIP = "bg-foreground/[0.05] text-muted-foreground/70"
-/** Sayı rengi: yalnız gecikmiş renkli (küçük yazıda AA için 700 tonu); sıfır sakin. */
 const VALUE_TONE = { overdue: "text-amber-700 dark:text-amber-400" }
 
-/**
- * Tepside hücreler arası ince çizgi: hücre değil ÇİZGİ, dokunma hedefini daraltmaz. Tablette
- * dört hücre tek sırada (soldan çizgi), genişte 2×2 (alt sıranın üstünde yatay çizgi).
- * ⚠️ Üzerine gelince çizgiyi söndüren kural ÇİZGİYLE AYNI KOŞULDA yazılır: her `before:`/`after:`
- * sınıfı sözde öğeyi doğurur (Tailwind `content` ekliyor). Çizgisi olmayan hücrede doğan öğe
- * akışa girip hücreyi `gap` kadar uzatıyor, kart da üzerine gelindikçe büyüyüp küçülüyordu.
- */
 const LINE_START =
   "before:pointer-events-none before:absolute before:inset-y-3 before:start-0 before:w-px before:bg-foreground/[0.07] enabled:hover:before:opacity-0"
 const LINE_TOP =
@@ -39,7 +31,6 @@ const TRAY_CELL =
 const SHEET_CELL =
   "grid min-w-0 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 rounded-2xl bg-muted/45 px-3 py-2.5 text-start outline-none transition-colors enabled:hover:bg-muted focus-visible:ring-2 focus-visible:ring-brand/40 disabled:cursor-default"
 
-/** Dört durumun verisi: tepsi ve çekmece aynı listeyi çizer, sayı ikinci kez hesaplanmaz. */
 function useStatusItems(summary, planned, today) {
   const { t, locale } = useLocale()
   const overdue = summary.overdue.length
@@ -166,13 +157,6 @@ function Value({ item, state, className }) {
   )
 }
 
-/**
- * Dört durum: Gecikmiş · Önemli · Planlanan · Tamamlanan, her biri listenin aynı adlı
- * görünümüne kapı. Renk ancak işi varken; soramadıysak "—" (sahte sıfır yok).
- * - `tray`: kartın tepsisi. Üstte çip + ad, altta sayı + açıklama; açıklama dar hücrede
- *   gizlenir (tamamı `title`da), ad iki satıra iner.
- * - `sheet`: telefon çekmecesi, satır başına bir durum.
- */
 export function TodoStatusTiles({ summary, planned, today, state, onView, variant = "tray" }) {
   const items = useStatusItems(summary, planned, today)
   const sheet = variant === "sheet"
@@ -220,7 +204,7 @@ export function TodoStatusTiles({ summary, planned, today, state, onView, varian
               </span>
             </span>
             <span className="flex min-w-0 items-baseline gap-2">
-              {/* Satır aralığı boyutla BİRLİKTE (boyut sınıfı öncekini siler): kart Self Servis'inkiyle aynı boyda. */}
+              { }
               <Value item={item} state={state} className="text-[1.5rem] leading-[1.2]" />
               {state.loading ? (
                 <SkelLine

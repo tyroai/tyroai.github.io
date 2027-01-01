@@ -3,18 +3,11 @@ import { toMilestone } from "@/lib/horizon"
 import { describeFailure, getPages, isPermanent, warnFailure } from "@/lib/todo"
 import { LIST_KIND, toBoardTask } from "@/lib/todoBoard"
 
-/**
- * Ufukta'nın To Do okuması — yalnız SEÇİLEN listeler. Kurallar To-Do sayfasıyla ortak
- * (`lib/todo.js`, `lib/todoBoard.js`): `$select` yok; açık görevler önce adımlarıyla
- * (`$expand=checklistItems`) istenir, kalıcı bir retle oturum boyunca adımsız sorguya inilir;
- * süzgeçli sorgu da reddedilirse süzgeçsiz yedek. Tamamlananlar yalnız istenince (tek sayfa).
- */
 const enc = encodeURIComponent
 const OPEN_PAGES = 3
 const FALLBACK_PAGES = 10
 let expandSteps = true
 
-/** Çıkışta — bir sonraki oturum tam sorguyla başlasın. */
 export function resetHorizonQuery() {
   expandSteps = true
 }
@@ -55,7 +48,6 @@ async function readOpen(instance, account, base, label) {
   return getPages(instance, account, base, FALLBACK_PAGES)
 }
 
-/** Bir listenin tarihli görevleri: `{ tasks }` ya da `{ failed }`. */
 export async function fetchListMilestones(instance, account, list, { done = false } = {}) {
   const base = `/me/todo/lists/${enc(list.id)}/tasks`
   const open = await readOpen(instance, account, base, list.name || list.id)
@@ -77,7 +69,6 @@ export async function fetchListMilestones(instance, account, list, { done = fals
     if (seen.has(item?.id)) continue
     seen.add(item?.id)
     const milestone = toMilestone(toBoardTask(item, list.id), list.name)
-    // Süzgeçsiz yedek tamamlananları da getirir: istenmediyse düşer.
     if (milestone && (done || !milestone.done)) tasks.push(milestone)
   }
   return { tasks }

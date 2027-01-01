@@ -13,12 +13,6 @@ import { buckets } from "@/lib/tibot/tibotModel"
 import { tibotStats } from "@/lib/tibot/tibotStats"
 import { cn } from "@/lib/utils"
 
-/**
- * Ticket kartlarının header yüzleri (tembel modül; `TrayGlyph` ve `LiveLabel` çağırır). 20 px'lik
- * renkli SVG'ler kartın kendisini küçültür: halkalar (Talepler, Halka), deste (Sıra sende), nokta
- * sütunları (Pist), ilerleme halkası (Tempo). Renkler token'lardan; liste ve yıl sayıları kartlarla
- * aynı bellekten (5 dk, yoklama yok).
- */
 
 const YEAR = new Date().getFullYear()
 const LABEL = "text-[0.8125rem] font-semibold tabular-nums leading-none"
@@ -29,7 +23,6 @@ const TONE = {
   neutral: "var(--muted-foreground)",
 }
 
-/** Kartların ortak verisi: kovalar, deste ve pist (listenin tek okumasından). */
 function useFace() {
   const now = useMinuteNow().getTime()
   const { data } = useTibotTickets(true)
@@ -43,7 +36,6 @@ function useFace() {
   }, [data, now])
 }
 
-/** Üç iç içe halka: kovaların renkleri, dolu kısım gecikmiş payı (kartın halkasıyla aynı). */
 function RingsSvg({ views }) {
   const radii = { assigned: 8, mine: 5.4, team: 2.8 }
   return (
@@ -71,7 +63,6 @@ function RingsSvg({ views }) {
   )
 }
 
-/** Mini deste: arkada aynı tonun soluk kartı, önde en acil talebin tonunda kart ve iki satır. */
 function DeckSvg({ tone }) {
   return (
     <svg viewBox="0 0 20 20" aria-hidden="true" className="tibot-face-svg">
@@ -83,7 +74,6 @@ function DeckSvg({ tone }) {
   )
 }
 
-/** Mini pist: geçti · bugün · yarın · hafta · sonra sütunlarında en çok üç nokta. */
 function RunwaySvg({ cols }) {
   const tone = (c) =>
     c.key === "late" ? "danger" : c.key === "day" && c.offset === 0 ? "warning" : "brand"
@@ -118,7 +108,6 @@ function RunwaySvg({ cols }) {
   )
 }
 
-/** Tempo: bu yılın ilerleme halkası; tamamlanınca durumun yeşili. */
 function PaceSvg({ done, total }) {
   const r = 7.6
   const c = 2 * Math.PI * r
@@ -169,10 +158,6 @@ function PaceGlyph() {
   return <PaceSvg done={y?.done ?? 0} total={y?.total ?? 0} />
 }
 
-/**
- * Kartın header simgesi. Halkanın üstüne rozet konmaz (halkayı örtüyordu): sayı yanındaki
- * değerde (`TibotLabel`), halka yalnız zamanında oranını çizer.
- */
 export function TibotGlyph({ id }) {
   const face = useFace()
   if (id === "tibot-intro") return <PaceGlyph />
@@ -181,7 +166,6 @@ export function TibotGlyph({ id }) {
   return <RingsSvg views={face?.views} />
 }
 
-/** Tempo'nun değeri: bu yıl kapanan / payda. */
 function PaceLabel() {
   const { t } = useLocale()
   const year = useYearShare()
@@ -198,10 +182,6 @@ function PaceLabel() {
   )
 }
 
-/**
- * Listeden okunan değerler: destede kaç talep, pistte hedefi geçen; halkada sana atanan sayısı
- * (kalın) ve yanında gecikmiş payı (saat + kırmızı yüzde; halkanın dolu kısmıyla aynı).
- */
 function ListLabel({ id }) {
   const { t, locale } = useLocale()
   const face = useFace()
@@ -249,7 +229,6 @@ function ListLabel({ id }) {
   return null
 }
 
-/** Kartın header değeri (yüz "değer" seçiliyken). */
 export function TibotLabel({ id }) {
   return id === "tibot-intro" ? <PaceLabel /> : <ListLabel id={id} />
 }

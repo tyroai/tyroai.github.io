@@ -1,5 +1,3 @@
-/* Kendi iznim (Self Servis kaydı): liste satırı, ızgara çipi ve ay satırı. Onaydaki izin kesik
-   kenarlı: henüz kesinleşmedi (Takvim'deki "onayda" diliyle aynı). */
 .pl-row[data-kind="leave"][data-pending] .pl-card,
 .pl-row[data-kind="leave"][data-pending] .pl-card:has(.pl-open:hover) {
   background: var(--pl-ok-bg);

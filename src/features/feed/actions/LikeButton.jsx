@@ -8,11 +8,6 @@ import { ActionButton } from "./ActionButton"
 
 const COMPACT = { notation: "compact" }
 
-/**
- * Beğen — kalp. Beğenince dolar, paletin yazı rengini alır ve bir kez atar (`ui/favourite`;
- * `prefers-reduced-motion`'da atmaz). Ad sabit ("Beğen"), durum `aria-pressed`ta. Sayı
- * yalnız depo verirse (`count != null`) çizilir — yerel depoda yok.
- */
 export function LikeButton({ post, showLabel, className }) {
   const { t, locale } = useLocale()
   const { liked, count, toggle } = useFeedLike(post)

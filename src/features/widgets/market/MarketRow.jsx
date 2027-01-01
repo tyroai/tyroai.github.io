@@ -7,14 +7,12 @@ import { price, rowNames } from "./marketFormat"
 import "./market.css"
 
 const TREND = {
-  // Durum dili (tasarım sistemi): yazı `-ink` tonunda, açık ve koyu temada AA.
   up: "bg-success/10 text-success-ink",
   down: "bg-danger/10 text-danger-ink",
   flat: "bg-muted text-foreground/75",
 }
 const PCT = { minimumFractionDigits: 2, maximumFractionDigits: 2 }
 
-/** Değişim hapı: renk VE ok (renk tek başına anlam taşımasın); yön ekran okuyucuya söylenir. */
 export function ChangePill({ change, className }) {
   const { t, locale } = useLocale()
   const trend = change > 0 ? "up" : change < 0 ? "down" : "flat"
@@ -36,16 +34,10 @@ export function ChangePill({ change, className }) {
   )
 }
 
-/**
- * İzleme listesinin satırı: ad · değer · değişim hapı. Gösterge kur (günlük, işlem kuru değil)
- * "≈" ile ve ipucunda tarihiyle; değişimi yok. `compact`: dar kart — ad kısalır ("Gram"), değer
- * kesilmez.
- */
 export function MarketRow({ row, loading, indicativeHint, compact = false }) {
   const { t, locale } = useLocale()
   const names = rowNames(row, t, locale)
   const label = compact ? names.tiny : names.short
-  // Değer değişince yönüyle bir "tik" (önceki değer çizim sırasında saklanır; ilk gelişte yok).
   const [last, setLast] = useState(row.value)
   const [tick, setTick] = useState(null)
   if (row.value !== last) {

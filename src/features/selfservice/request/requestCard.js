@@ -12,16 +12,8 @@ const label = (t, locale, key, name, value) =>
   value == null ? null : capFirst(optionLabel(t, SLOTS(key)[name], value), locale)
 const line = (parts) => parts.filter(Boolean).join(" · ")
 
-/** Formdaki izin türünün adı ("Babalık izni"); ERP'nin adı farklı olabilir (TR03 "Doğum İzni"). */
 export const leaveKindLabel = (t, locale, kind) => label(t, locale, "leaveRequest", "kind", kind)
 
-/**
- * Sohbetteki talep kartının özeti (gönderim anında, kişinin dilinde): iki satır ve fiş sayısı.
- * İzin: "Yıllık izin · 26–30 Eki 2026" / "3,5 iş günü · bakiye 11 → 7,5"; avans: "₺15.000,00 ·
- * Fuar · Hamburg" / "TYTR · Banka · Belgeli"; masraf: "3 kalem · ₺4.150,00" / "Ayşe
- * Demir · TYTC · TYRO TECH… · Ekim 26 | TYRO Self Servis | Ayşe Demir" (`me.name`:
- * "Kendim" yerine ad; şirket listedeki seçimi). Kartla birlikte sohbet geçmişine yazılır: düz JSON.
- */
 export function requestCard(kind, { t, locale, form, owners = [], me = null, balance = null }) {
   const v = form.values
   if (kind === "leave") {
@@ -78,7 +70,6 @@ export function requestCard(kind, { t, locale, form, owners = [], me = null, bal
   return {
     kind,
     facts: [line([sum.lines, sum.sums]), line([owner, company, titleOf(head, form.defaultTitle)])],
-    // Fişler masrafın başlığında: tek liste.
     receipts: form.expense.receipts.length,
   }
 }

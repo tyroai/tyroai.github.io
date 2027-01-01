@@ -13,24 +13,11 @@ import { useDraftKinds } from "../request/useDraftKinds"
 import { useNewKinds } from "./useNewKinds"
 import "./newRequestMenu.css"
 
-// Anlat'ın ilk açılış ipucu (`CoachTour`) gövdeye çiziliyor: ona basmak menüyü kapatmasın.
 const fromCoach = (e) => {
   const el = e.detail?.originalEvent?.target ?? e.target
   return el instanceof Element && Boolean(el.closest("[data-coach]"))
 }
 
-/**
- * YENİ TALEP — sekme şeridinin sağ ucunda artı simgeli "Yeni" düğmesi (Takvim'in Yeni düğmesi gibi:
- * aynı artı, aynı hap köşe).
- * Basınca Takvim'in Yeni menüsünün aynısı açılır: sağ kenarı düğmede, sola doğru, buzlu cam yüzey
- * (sayfa bulanmaz, yalnız menünün arkası; `common/new-menu`). İçinde talep türleri (izin · masraf ·
- * iş avansı; politikadaki kişide dördüncü Temsilci ata, `useNewKinds`) tonlu simge, ad ve tek satır
- * açıklamayla; yarım kalan taslağın yanında "taslak". Türkçede en üstte Anlat kutusu (açılınca odak
- * onda): cümle yazılınca seçenekler çekilir, kutunun altında "anladığım" çipleri belirir; Enter formu
- * dolu açar (`onNew(tür, düğme, { values, text })`). Boş kutuda aşağı ok seçeneklere iner. Escape ve
- * dışarı dokunuş kapatır (Escape sohbet rıhtımına geçmez); seçim formu açar (`onNew(tür, düğme)`).
- * Telefondaki karşılığı `NewRequestFab`.
- */
 export function NewRequestWand({ onNew }) {
   const { t } = useLocale()
   const drafts = useDraftKinds()
@@ -44,7 +31,6 @@ export function NewRequestWand({ onNew }) {
   const { setText } = nar
   const ask = nar.enabled
   const typing = ask && nar.text.trim() !== ""
-  // Kapanınca yazı silinir: menü her açılışta boş kutuyla gelir.
   const setOpen = useCallback(
     (next) => {
       setOpenState(next)
@@ -65,7 +51,7 @@ export function NewRequestWand({ onNew }) {
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
-        {/* Sayfanın ana eylemi: Takvim'in "Yeni"si ile aynı (araç çubuğu standardı). */}
+        { }
         <ActionButton
           ref={fabRef}
           data-tour="ss-new"
@@ -86,13 +72,11 @@ export function NewRequestWand({ onNew }) {
         collisionPadding={12}
         aria-label={t("selfService.new.label")}
         className="nm-glass ss-new"
-        // Açılınca odak Anlat kutusunda: menü açılır açılmaz yazılabilir.
         onOpenAutoFocus={(e) => {
           if (!ask) return
           e.preventDefault()
           inputRef.current?.focus()
         }}
-        // Sohbet rıhtımı pencerede Escape dinliyor: menüyü kapatan Escape rıhtımı da kapatmasın.
         onEscapeKeyDown={(e) => e.stopPropagation()}
         onInteractOutside={(e) => fromCoach(e) && e.preventDefault()}
       >

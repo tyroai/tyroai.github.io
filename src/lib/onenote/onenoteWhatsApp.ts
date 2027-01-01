@@ -1,12 +1,4 @@
-/**
- * OneNote notunu WHATSAPP METNİNE çevirir (Paylaş › WhatsApp'ta gönder / WhatsApp için kopyala):
- * WhatsApp HTML okumaz ama kendi işaretlerini çizer — `*kalın*`, `_eğik_`, `~üstü çizili~`.
- * Başlıklar kalın, listeler `•` / `1.` (iç içe girintili), yapılacaklar ☐/☑, tablo satırları
- * `a | b`. Bağlantı eklenmez: alıcının deftere erişimi yok, notun kendisi gider.
- * Saf (DOM ayrıştırıcısı dışında bağımlılık yok): testli (`tests/unit/onenoteWhatsApp.test.ts`).
- */
 
-/** `wa.me` adresine sığan metin (karakter); aşan not kesilir, tamamı panoya kopyalanır. */
 export const WHATSAPP_URL_MAX = 3500
 
 const BLOCKS = new Set([
@@ -30,7 +22,6 @@ const BLOCKS = new Set([
 ])
 const DROP = new Set(["SCRIPT", "STYLE", "TEMPLATE", "HEAD", "TITLE", "META", "IMG", "SVG"])
 
-/** İşareti kırpılmış içeriğe sarar; baş/son boşluk dışarıda kalır (WhatsApp yoksa çizmez). */
 function wrap(mark: string, s: string): string {
   const core = s.trim()
   if (!core || core.includes(mark)) return s
@@ -128,7 +119,6 @@ function blocks(root: Element, out: string[]) {
   flush()
 }
 
-/** Notun WhatsApp metni: kalın başlık, eğik defter yolu, ardından biçimli gövde. */
 export function whatsAppText({
   title,
   crumb,
@@ -141,7 +131,6 @@ export function whatsAppText({
   const doc = new DOMParser().parseFromString(html, "text/html")
   const lines: string[] = []
   blocks(doc.body, lines)
-  // Gövdenin ilk satırı çoğu kez başlığın kendisi: ikinci kez yazılmaz.
   const first = lines.findIndex((l) => l.trim())
   if (first >= 0 && lines[first].replace(/^\*|\*$/g, "").trim() === title.trim()) {
     lines.splice(first, 1)
@@ -154,7 +143,6 @@ export function whatsAppText({
   return [head.filter(Boolean).join("\n"), body].filter(Boolean).join("\n\n")
 }
 
-/** `wa.me` adresi; uzun metin satır sınırından kesilir (`cut`: kesildi mi). */
 export function whatsAppUrl(text: string, max = WHATSAPP_URL_MAX): { url: string; cut: boolean } {
   let body = text
   const cut = text.length > max

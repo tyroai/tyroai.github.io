@@ -6,11 +6,6 @@ import { crumbOf } from "@/lib/onenote/onenotePages"
 import { editedLabel } from "./lib/onenoteFormat"
 import { textExcerpt } from "@/lib/onenote/onenoteHtml"
 
-/**
- * Geniş kartın solundaki kâğıt — en son düzenlenen sayfa: defter yolu, başlık, ilk satırları
- * (tek istek, yalnız metin; okuyucu aynı sayfayı açınca içerik bellekte hazır) ve zaman.
- * İçerik okunamazsa ön izleme yalnız düşer; başlık kalır.
- */
 export function OneNoteHero({ page, now, onOpen }) {
   const { t, locale } = useLocale()
   const content = usePageContent(page.id, { images: false })

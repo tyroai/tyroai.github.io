@@ -1,5 +1,3 @@
-/* Planlama sayfası. Arayüz temeli (`.claude/rules/ui-foundation.md`): beyaz yüzey, palet yalnız
-   ana eylemde ve simge kutusunda; satır köşesi 12, kart 20; yazı 11 · 12 · 13 · 14 · 15 · 17. */
 .pl-page,
 .pp {
   --pl-dim: color-mix(in oklab, var(--muted-foreground) 76%, var(--foreground));
@@ -10,7 +8,6 @@
   --pl-tint: color-mix(in oklab, var(--brand-text) 10%, var(--card));
   --pl-tint-hi: color-mix(in oklab, var(--brand-text) 16%, var(--card));
   --pl-wash: color-mix(in oklab, var(--brand-text) 5%, var(--card));
-  /* Kayıt renkleri `--tone-*` (docs/design-tokens.md › Kayıt tonları); burada yalnız takma adlar. */
   --pl-ok: var(--tone-leave-ink);
   --pl-ok-bg: color-mix(in oklab, var(--tone-leave-bg) 60%, var(--card));
   --pl-ok-bg2: var(--tone-leave-bg);
@@ -20,8 +17,6 @@
   --pl-sug-bg-hi: color-mix(in oklab, var(--tone-suggest) 22%, var(--card));
 }
 
-/* Araç çubuğu: hafta gezgini solda, "Oluştur" grubu sağda. TEK SATIR: kap daralınca (yan panel
-   açık, dar pencere) önce ikincil düğmeler yalnız simgeye iner, sonra aralık gizlenir; ikinci satıra yalnız telefonda inilir. */
 .pl-bar {
   display: flex;
   flex-wrap: nowrap;
@@ -64,14 +59,11 @@
     display: none;
   }
 }
-/* Aralık yazısı yarım görünmesin: sığmayacağı kapta hiç çizilmez. */
 @container plan (max-width: 56rem) {
   .pl-bar-range {
     display: none;
   }
 }
-/* En dar masaüstü kabı (yan panel açık, ~490 px): dört oluşturma düğmesi tek "+" menüsüne
-   toplanır, "Bugün" yalnız simge olur, oklar daralır. */
 .pl-tight-ico,
 .pl-new-compact {
   display: none;
@@ -96,7 +88,6 @@
   .pl-tight-label {
     display: none;
   }
-  /* Bugün yalnız simgeye inince Yenile de onunla aynı gri daire (yan yana uyumlu). */
   .pl-refresh {
     border-radius: 999px;
     background: var(--muted);
@@ -109,7 +100,6 @@
     width: 1.75rem;
   }
 }
-/* Dar okun dokunma payı görünmez: yanlara 8 px taşar, satır genişlemez. */
 @media (pointer: coarse) {
   .pl-arrow {
     position: relative;
@@ -124,7 +114,6 @@
   }
 }
 
-/* TYRO düğmesi: hafif palet tonu (paneli açar). */
 .pl-tyro {
   background: var(--pl-tint);
   color: var(--pl-accent);
@@ -135,7 +124,6 @@
   }
 }
 
-/* Renk açıklaması. */
 .pl-legend {
   display: flex;
   flex-wrap: wrap;
@@ -179,8 +167,6 @@
   background: var(--tone-holiday);
 }
 
-/* Filtre çipleri: çerçevesiz gri kapsül (`control-sm`); seçili olan mürekkep dolgu. */
-/* Filtre çipleri solda, arama sağda; telefonda arama açılınca kendi satırında. */
 .pl-filter-row {
   display: flex;
   flex-wrap: wrap;
@@ -201,7 +187,6 @@
 .pl-filter-row[data-phone] .pl-search {
   flex: 1 0 100%;
 }
-/* Telefonda tek çip: panelden gelen etkin filtre, ✕ ile kalkar. */
 .pl-chip-on {
   display: inline-flex;
   align-items: center;
@@ -243,9 +228,6 @@
   }
 }
 
-/* Dar kap: düğmeler başlığın sağında, aynı satırda (girişte ayrı bir düğme sırası yok; telefonda
-   görünüm seçici tek simge, TYRO simge). Filtreler tek satırda yana kayar (satır kırılıp ekranın
-   yarısını yemesin). */
 @container plan (max-width: 40rem) {
   .pl-head {
     flex-wrap: nowrap;
@@ -254,8 +236,6 @@
   .pl-head > :last-child {
     flex-wrap: nowrap;
   }
-  /* Üç simge düğmesi (TYRO, ara, görünüm) kaşın değil başlığın hizasında: kaş tam enle tek satır
-     kalır, başlık ve tarih düğmelere değmesin diye sağdan pay alır. */
   .pl-head-phone {
     position: relative;
   }
@@ -283,8 +263,6 @@
     flex: none;
   }
 }
-/* Telefon (kap ≤ 432 px; masaüstünde en dar kap ~475): araç çubuğu iki satır — üstte gezgin,
-   altta oluştur düğmeleri (dokunmatikte 44 px, tek satıra sığmaz). */
 @container plan (max-width: 27rem) {
   .pl-bar {
     flex-wrap: wrap;
@@ -298,7 +276,6 @@
     display: none;
   }
 }
-/* Dokunmatikte düğmeler 44 px: tablet yatayda kenar paneli açıkken (kap ~440) tek satıra sığmaz. */
 @media (pointer: coarse) {
   @container plan (max-width: 30rem) {
     .pl-bar {
@@ -315,15 +292,12 @@
   }
 }
 
-/* Kutlama çipinde (takvim ve ay) tür simgeyle: dar sütunda yazı kesilse de pasta / madalya görünür. */
 .pg-chip-ico {
   display: inline-block;
   margin-inline-end: 0.25rem;
   vertical-align: -0.125rem;
 }
 
-/* Yatay telefon: liste solda, TYRO paneli sağda (alt çekmeceye gerek kalmadan özet görünür). Panel
-   kendi içinde kayar; sayfa kaydırması listeye kalır. */
 .pl-split[data-on] {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 20rem;
@@ -342,7 +316,6 @@
   box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--foreground) 7%, transparent);
 }
 
-/* Telefonda (yatay dahil) Yenile, Bugün'le aynı gri daire. */
 .pl-refresh-fill {
   border-radius: 999px;
   background: var(--muted);

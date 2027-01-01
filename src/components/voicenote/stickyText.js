@@ -2,10 +2,6 @@ import { getDateTimeFormat } from "@/lib/intl-cache"
 
 const DAY = { day: "numeric", month: "short" }
 
-/**
- * Sesli notun yapışkan not metni: ilk satır başlık ("Sesli not · 27 Kas"), altında seçili maddeler
- * (tarihi varsa yanında); madde yoksa notun kendisi.
- */
 export function stickyText(items, note, t, locale) {
   const fmt = getDateTimeFormat(locale, DAY)
   const head = `${t("voiceNote.title")} · ${fmt.format(new Date())}`

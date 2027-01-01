@@ -11,13 +11,10 @@ import { useNotchSlots } from "./notch/notchSlotStore"
 import { NotchSlots } from "./notch/NotchSlots"
 import { useNotchCounts } from "./useNotchCounts"
 
-// Kabuğun gövde ölçüleri (px): şerit yuva sayısınca ray düğmesi (72 + 2 aralık) + 16 kenar payı ve
-// tutamak; sekme yalnız tutamak. Omuzlar gövdenin iki yanına taşar (`HangingNotchShell`).
 const barOf = (n) => ({ width: n * 74 + 14, height: 104, shoulder: 40 })
 const TAB = { width: 72, height: 22, shoulder: 22 }
 const DELAYS = [0.1, 0.18, 0.26]
 
-/** Aç/kapa çizgisi: yan raydaki tutamağın yatayı — paletin renginde, kapalıyken de seçilir. */
 function Handle({ label, expanded, onClick }) {
   return (
     <button
@@ -30,7 +27,6 @@ function Handle({ label, expanded, onClick }) {
       <span
         aria-hidden="true"
         className="h-[0.1875rem] w-8 rounded-full"
-        // Tek renk (degrade yok): paletin yazı tonu, masaüstü çentiğinin tutamağıyla aynı.
         style={{
           background: "var(--brand-text)",
           boxShadow: "0 0 6px color-mix(in oklch, var(--brand-text) 40%, transparent)",
@@ -40,14 +36,6 @@ function Handle({ label, expanded, onClick }) {
   )
 }
 
-/**
- * Telefon ve tablet çentiği (< 1024 px): header çizgisinin ortasında asılı, yan rayın kıvrımlı
- * silüetiyle (`HangingNotchShell`). Kapalıyken küçük bir sekme; açılınca YATAY şerit — yan rayın
- * AYNI yuvaları (`NotchSlots`: halka, sayı rozeti, aynı paneller; widget yuvası tepsinin telefon
- * davranışıyla alttan çekmece). Çentik varken header'da posta,
- * takvim ve saat düğmesi yok (masaüstüyle aynı). Açık/kapalı oturumluk, varsayılan kapalı: açık
- * şerit içeriğin sağ üstünü örter.
- */
 export function MobileNotch() {
   const { t } = useLocale()
   const [open, setOpen] = useState(false)
@@ -63,7 +51,6 @@ export function MobileNotch() {
     cardVariant: cardStyle === "speakinglight" ? "light" : "gravity",
   }
 
-  // Sayfadan gelen panel isteği (`lib/panelBus`): dar ekranda paneller burada açılır.
   useEffect(() => {
     const claim = (name) => () => {
       if (window.matchMedia("(min-width: 1024px)").matches) return false
@@ -83,7 +70,6 @@ export function MobileNotch() {
     <nav
       data-slot="mobile-notch"
       aria-label={t("notch.aria")}
-      // Ana sütunda ortalı: yanında panel açıkken `--notch-dock` onun genişliği (`useNotchEdge`).
       style={{ left: "calc((100% - var(--notch-dock, 0px)) / 2)" }}
       className="absolute top-0 z-30 -translate-x-1/2"
     >

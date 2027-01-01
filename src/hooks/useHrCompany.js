@@ -5,25 +5,12 @@ import { readCompanyService } from "@/lib/hrService"
 import { isMsalConfigured } from "@/lib/msal"
 import { createSessionCache } from "@/lib/sessionCache"
 
-/**
- * Kişinin şirketi İK görünümünden (`lib/hrCompany.js`: eşleşme kuralı ve ölçümü). Dönüş
- * `{ code, name }` ya da null — null'da çağıran Graph'ın değerini gösterir; hata ekrana çıkmaz.
- *
- * ⚠️ Yalnız bellekte, hesap ve kimlikle anahtarlı; çıkışta düşer (`lib/sessionCache`).
- * Okunamayan cevap önbelleğe yazılmaz (bir sonraki açılış yeniden sorar).
- */
-// anahtar → { code, name } | null (yalnız tamamlanmış cevap)
 const cache = createSessionCache({ name: "hrCompany" })
 
 export function clearHrCompanyCache() {
   cache.clear()
 }
 
-/**
- * Kişinin şirketi — görevliden (numara ve adres görevlide bulunur; tarayıcı ERP'ye gitmez).
- * `personnel` biliniyorsa (Self Servis) eşleşmede o kullanılır. Görevli yoksa ya da okuyamadıysa
- * fırlatır — çağıran yakalar.
- */
 export async function fetchHrCompany({ personnel = "", addresses = [] } = {}) {
   const srv = await readCompanyService(addresses)
   if (!srv) throw new Error("görevli · unavailable")
@@ -45,10 +32,6 @@ function load(key, query) {
   )
 }
 
-/**
- * @param {{ personnel?: string, addresses?: string[], enabled?: boolean }} query
- * @returns {{ status: "idle" | "loading" | "ready", company: { code, name } | null }}
- */
 export function useHrCompany({ personnel = "", addresses = [], enabled = true } = {}) {
   const { accounts } = useMsal()
   const account = accounts[0] ?? null
@@ -64,9 +47,8 @@ export function useHrCompany({ personnel = "", addresses = [], enabled = true } 
     enabled && isMsalConfigured && account && (number || ids.length)
       ? `${account.homeAccountId}|${number}|${ids.join(",")}`
       : null
-  const [state, setState] = useState(null) // { key, value }
+  const [state, setState] = useState(null)
 
-  // Yalnız anahtar değişince sorulur: adres dizisinin her çizimde yeni olması istek doğurmasın.
   useEffect(() => {
     if (!key || cache.has(key)) return undefined
     let alive = true

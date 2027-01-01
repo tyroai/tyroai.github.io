@@ -4,7 +4,6 @@ import { lineWarnings } from "@/features/selfservice/lib/expenseInsights"
 import { LineWarningsContext } from "./lineWarningsContext"
 import { useExpenseHistory } from "./useExpenseHistory"
 
-/** Kalemlerin uyarılarını (`lineWarnings`) altındaki satırlara ve kartlara verir. */
 export function LineWarningsProvider({ rows, children }) {
   const history = useExpenseHistory()
   const { locale } = useLocale()

@@ -10,11 +10,6 @@ import { KIND_LOOK, chipsOf } from "./narrateLook"
 import "../dialogBase.css"
 import "./calendarNarrate.css"
 
-/**
- * "Anladığım": önce türün çipi (Toplantı · İzin · Görev, Yeni menüsündeki seçenekle aynı renkte),
- * ardından her parça kendi simgesiyle bir çip; altında uyarılar. Anlaşılmadıysa örnekli tek satır.
- * Yeni anlaşılan çip kısa bir kayışla gelir (hareketi azaltmada yalnız solma).
- */
 export function CalendarChips({ result }) {
   const { t, locale } = useLocale()
   const today = useToday()
@@ -62,15 +57,8 @@ export function CalendarChips({ result }) {
   )
 }
 
-/**
- * Yeni menüsünün ilk satırı: bir cümleyle toplantı, izin ya da görev (Self Servis'in Anlat kutusu:
- * dönen örnekler, mikrofon, onay oku). Yazılınca altında "anladığım" çipleri çıkar; Enter ya da ok
- * düğmesi doğru formu dolu açar (`onOpen(sonuç)`), hiçbir şey kendiliğinden kaydedilmez.
- * `nar`: `useCalendarNarrate`. `onDown`: boş kutuda aşağı ok (menünün seçeneklerine iner).
- */
 export function CalendarNarrate({ nar, onOpen, onDown, autoFocus = false }) {
   const { t } = useLocale()
-  // Temizle düğmesi odağı kutuya geri verir (kutu boşalınca düğme kalkar, odak sayfa başına düşmesin).
   const inputRef = useRef(null)
   const ok = Boolean(nar.result?.kind)
   return (

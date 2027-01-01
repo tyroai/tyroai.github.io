@@ -10,12 +10,6 @@ import { OneNoteRowAsk } from "./OneNoteRowAsk"
 
 const BADGE = { kind: "file", ext: "one" }
 
-/**
- * OneNote sayfası satırı — dosya satırının (`FileRow`) dili: rozet, başlık (iki satır, aranan
- * metin vurgulu), altında "Defter › Bölüm · ne zaman". Satırın tamamı okuyucuyu açar; TYRO
- * kardeş düğme (iç içe düğme yok). Bölüm grubunun içinde (`crumb={false}`) yer başlıkta yazılı:
- * satırda yalnız zaman.
- */
 export function OneNotePageRow({ page, now, query, onOpen, ask, crumb: showCrumb = true }) {
   const { t, locale } = useLocale()
   const title = page.title || t("onenote.untitled")

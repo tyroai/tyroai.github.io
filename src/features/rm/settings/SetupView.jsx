@@ -9,7 +9,6 @@ import { useRm } from "../shell/RmContext"
 import { Table } from "./RefTable"
 import { TR } from "./table"
 
-/** Kurulum tabloları: ekipler (kapasite grubu), kategoriler, unvanlar, öncelik, durum, ülke. */
 export function SetupView() {
   const { rt } = useRmText()
   const { data, edit, openEditor } = useRm()
@@ -19,7 +18,6 @@ export function SetupView() {
   const lk = st.lk || {}
   const count = (team) => st.resources.filter((r) => r.team === team).length
   const groupOf = (t) => {
-    // Birleşik ekip (AI): kaynak ekiplerin adı değil kapasite grupları yazılır.
     if (t.alias) {
       const list = t.of.map((n) => {
         const r = st.resources.find((x) => x.baseTeam === n)
@@ -111,7 +109,7 @@ export function SetupView() {
                   </button>
                 ) : null}
               </dt>
-              {/* Hap dizisi: uzun liste (ülkeler) yazı duvarı olmasın, göz tek tek tarasın. */}
+              { }
               <dd className="mt-1.5 flex flex-wrap gap-1.5">
                 {v.length
                   ? v.map(([name, tag]) => (

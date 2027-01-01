@@ -1,65 +1,5 @@
-/**
- * Hazır istem İÇERİĞİ. Mantık `src/data/prompts.js`'te.
- *
- * TR ve EN yazılır; RU/AR İngilizceye düşer (freight anahtarlarındaki kararın
- * aynısı — denizcilik/D365 jargonunda makine çevirisi anlamsız çıkıyor).
- *
- * Her istem, o asistanın bağlı olduğu MCP'nin GERÇEKTEN karşılayabildiği bir
- * şey olmalı. Bu katalog araç envanterine bakılarak yazıldı:
- *   • TYRO Office — M365 (posta, takvim, SharePoint dokümanı) VE
- *     tyro-hr-mcp. Bu ikisi aynı asistanda: "İK" konusundaki izin,
- *     masraf, avans ve yetki devri istemleri M365'ten değil HR MCP'sinden
- *     karşılanıyor, "İK dokümanları" ise SharePoint'ten. Bir kez yanlış
- *     okundu ve konu bütünüyle çıkarıldı — bağlı MCP'yi varsaymadan önce
- *     sor.
- *   • TYRO Trader — tyro-project-mcp: sefer, gemi konumu, proje marjı,
- *     bütçe/gerçekleşen, aylık ve segment P&L, bekleyen ödemeler.
- *   • TYRO Sales — tyro-sales-mcp VE tyro-sales365-mcp. İstemler ikisinin
- *     KESİŞİMİNDE tutuldu (hangi agent hangisine bağlıysa çalışsın diye):
- *     revenue/quantity/order_count/avg_price/invoice_revenue metrikleri ve
- *     customer·product·trader·segment·site·origin·incoterms·delivery_mode
- *     kırılımları ikisinde de var. Yalnız birinde olanlara (ay bazlı kırılım,
- *     müşteri grubu, sipariş frekansı analizi) dayanan istem YAZILMADI.
- *   • TYRO HR — tyro-hr-mcp: izin bakiyesi/geçmişi, izin talebi OLUŞTURMA,
- *     masraf ve avans oluşturma, yetki devri, çalışan arama.
- *   • Genel asistanın aracı yok; yazar, çevirir, açıklar, karşılaştırır.
- *
- * Aracı olmayan istem yazmak, kullanıcıya cevaplanamayacak bir soruyu
- * öneren bir kart demek — listedeki en pahalı hata bu.
- *
- * `[köşeli parantez]` doldurulacak yerdir; arayüz ilkini seçili bırakır.
- *
- * `template` (+ isteğe bağlı `preset`) taşıyan istem besteciye düz metin
- * yerine Anasayfa'daki ALANLI cümleyi açar — tarih takvimden, izin türü ·
- * para birimi · kategori · şirket HR MCP'nin listesinden (`lib/promptTemplates.js`).
- * Gönderilen metin o cümledir; karttaki metin yalnız ne yapılacağını anlatır.
- *
- * ⚠️ HIZ SÖZLEŞMESİ (2026-09-18, istek üzerine — "hızlıca yanıt alınabilecek
- * sorular olsun"). Bir kartın maliyeti isteğin sayısı DEĞİL, KONUŞMA TURUdur:
- * ölçüldü (canlı Copilot Studio) — araç çağıran tur medyan 19,6 sn, MCP
- * başlatması o tura düşerse 27,9 sn. Tool içinde 1 istek yerine 3 istek olması
- * saniyenin altında fark eder. Yani:
- *
- *   OKUMA istemi  →  tek soru · tek kaynak · sabit ve küçük kapsam · 0-1 yer
- *                    tutucu. Yasak: "ve" ile ikinci soru (bileşik cümle iki
- *                    tool'a sapar), kişi/öğe başına arama ("katılımcılarıyla",
- *                    "her biri için"), posta × takvim × doküman birleştirmesi,
- *                    açık uçlu pencere ("bu yıl", "son üç ay" — bu araçlarda
- *                    sunucu tarafı tarih filtresi YOK, istemci süzüyor).
- *
- *   YAZMA istemi  →  tool'un ZORUNLU alanlarının HEPSİ istemde olmalı; eksik
- *                    her alan asistanın soracağı bir tur, yani ~20 sn. Bu
- *                    yüzden yazma istemlerinde "en fazla iki yer tutucu"
- *                    kuralı GEÇERSİZ (bugün 3-4 taşıyorlar) — dolu bir kart,
- *                    dört turluk bir diyalogdan iyidir. Okuma istemlerinde
- *                    kural aynen duruyor.
- */
 export const PROMPT_CATALOGUE = {
   office: {
-    // Sıra Anasayfa'nın hazır istem kutucuklarıyla aynı (gün · hafta · İK):
-    // iki yüzey aynı altı soruyu aynı sırada sunar. Haftalık özet posta ×
-    // takvim birleştirmesi yasağının bilinçli istisnası — Anasayfa'daki
-    // kutucuğun birebir sorusu.
     starters: [
       {
         iconHint: "mail",
@@ -654,24 +594,6 @@ export const PROMPT_CATALOGUE = {
       },
     ],
   },
-  /* ── TYRO Sales ────────────────────────────────────────────────────────
-     İki MCP birden kullanılıyor (tyro-sales-mcp ve tyro-sales365-mcp), o
-     yüzden buradaki her istem İKİSİNİN DE karşıladığı bir çağrıya denk
-     gelir: `revenue | quantity | order_count | avg_price | invoice_revenue`
-     metrikleri, `customer · product · trader · segment · site · origin ·
-     incoterms · delivery_mode · currency · company` kırılımları, sipariş
-     başlığı/satırı, tek sipariş detayı ve fatura satırları.
-
-     Bilerek YAZILMAYANLAR — yalnızca bir tarafta var:
-       · ay bazlı kırılım (sales365'in `get_sales_summary`'si),
-       · müşteri grubu kırılımı (yalnız sales365),
-       · sipariş frekansı segmentasyonu (yalnız sales-mcp).
-     Dönem karşılaştırması bunların yerine iki tarih aralığıyla soruluyor;
-     o ikisinde de çalışıyor.
-
-     Para birimi ve birim ASLA toplanmıyor (ikisinin de kuralı) — istemler
-     "para birimi kırılımıyla" diyerek bunu baştan söylüyor, kullanıcı tek
-     bir toplam bekleyip şaşırmasın. */
   sales: {
     starters: [
       {
@@ -913,14 +835,6 @@ export const PROMPT_CATALOGUE = {
       },
     ],
   },
-  /* ── TYRO HR ───────────────────────────────────────────────────────────
-     tyro-hr-mcp. Bu katalogda KAYIT OLUŞTURAN istemler var (izin talebi,
-     masraf, avans, yetki devri) — araçlar gerçekten yazıyor ve onay akışını
-     başlatıyor. O yüzden hepsi tarih/tutar gibi bir yer tutucuyla geliyor:
-     kullanıcı ne kaydedeceğini görmeden göndermesin.
-
-     Eskiden bu konu TYRO Office kataloğunun içindeydi ve orada karşılığı
-     yoktu: Office M365'e bağlı, İK araçları başka bir MCP'de. */
   hr: {
     starters: [
       {

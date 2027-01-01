@@ -9,11 +9,9 @@ import { WidgetOverlay } from "../WidgetOverlay"
 const HorizonAdd = lazy(() => import("./HorizonAdd"))
 const HorizonLists = lazy(() => import("./HorizonLists"))
 
-// Başlık satırının küçük ikon düğmesi: görünüşte 28 px, dokunmatikte görünmez payla 44 px.
 const BTN =
   "relative grid size-7 place-items-center rounded-full text-muted-foreground transition outline-none hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-brand/40 aria-expanded:bg-accent aria-expanded:text-foreground pointer-coarse:after:absolute pointer-coarse:after:-inset-2 [&_svg]:size-4"
 
-/** Yeni hedef penceresi; tetik dışarıdan da verilebilir (boş durumun düğmesi). */
 export function AddMilestone({ horizon, trigger, align = "end" }) {
   const { t } = useLocale()
   const [open, setOpen] = useState(false)
@@ -37,7 +35,6 @@ export function AddMilestone({ horizon, trigger, align = "end" }) {
   )
 }
 
-/** Liste seçimi penceresi; tetik dışarıdan da verilebilir (boş durumun "Tümü" düğmesi). */
 export function PickLists({ horizon, trigger, align = "end" }) {
   const { t } = useLocale()
   const [open, setOpen] = useState(false)
@@ -61,7 +58,6 @@ export function PickLists({ horizon, trigger, align = "end" }) {
   )
 }
 
-/** Başlık satırının işleri: yeni hedef (liste seçiliyse; dar kartta "+n" penceresinde) ve listeler. */
 export function HorizonActions({ horizon, compact = false, className }) {
   return (
     <span className={cn("flex items-center gap-0.5", className)}>

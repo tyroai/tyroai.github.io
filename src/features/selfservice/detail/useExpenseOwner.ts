@@ -3,16 +3,11 @@ import { useMsal } from "@azure/msal-react"
 import { fetchExpenseOwner, type OwnerResult } from "@/features/selfservice/lib/expenseOwner"
 import { createSessionCache } from "@/lib/sessionCache"
 
-// e-posta → sonuç. Başkasının adı, sicili ve yöneticisi: yalnız bellekte, çıkışta düşer.
 const cache = createSessionCache({ name: "expenseOwner" })
 
 const IDLE: OwnerResult = { status: "idle", person: null }
 const LOADING: OwnerResult = { status: "loading", person: null }
 
-/**
- * Masrafın sahibi başkasıysa (`email`, `erpRecord` › `owner`) onun kişi bilgisi; değilse `idle`.
- * Okunamazsa `status` hata, `person` null: form ekrandaki adla basılmaz, düğmeler beklemez.
- */
 export function useExpenseOwner(email: string | null | undefined): OwnerResult {
   const { instance, accounts } = useMsal()
   const account = accounts[0] ?? null

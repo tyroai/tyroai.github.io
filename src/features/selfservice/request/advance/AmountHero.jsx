@@ -14,14 +14,6 @@ import { CHIP, TIP_HIT } from "./advanceUi"
 
 const CURRENCY_SLOT = PROMPT_TEMPLATES.advance.slots.currency
 
-/**
- * Avansın tutarı: formun büyük sayısı, para birimi kutunun içinde. Serbest yazı okunur ("15 bin",
- * "15000 TL", "€2.500" — `lib/amountParse`): alandan çıkınca ya da Enter'da yerel biçime yazılır,
- * yazıdaki para birimi seçiciye geçer ve "₺15.000,00 olarak anladım" görünür. İki anlamlı yazıda
- * ("1,500") iki aday sunulur.
- * Durum alan karolarıyla aynı (`req-tile`): boşken hafif kırmızı çerçeve, okunabilen tutarda
- * etiketin yanında ✓, hatada net kırmızı. Serbest yazının örnekleri etiketin ⓘ balonunda.
- */
 export function AmountHero({ form, idBase, field }) {
   const { t, locale } = useLocale()
   const { values, errors } = form
@@ -34,7 +26,6 @@ export function AmountHero({ form, idBase, field }) {
   const currency = values.currency
   const err = errorText(t, field.slot, errors?.amount)
   const empty = !String(values.amount ?? "").trim()
-  // Yazılmış ama okunamayan tutar "boş" değil: kırmızısız bekler, nedeni altında ve özette.
   const state = fieldState({
     filled: readAdvanceAmount(values, locale).state === "ok",
     required: empty,
@@ -97,7 +88,7 @@ export function AmountHero({ form, idBase, field }) {
           aria-describedby={err ? errorId : echo ? echoId : undefined}
           className="no-ios-zoom min-w-0 flex-1 bg-transparent text-[2rem] font-semibold tracking-[-0.02em] tabular-nums outline-none placeholder:text-muted-foreground/40 pointer-coarse:text-[1.5rem]"
         />
-        {/* Kutuda değil sarmalda: zorunlu boş tutarın kırmızı çerçevesi seçiciye geçmesin. */}
+        { }
         <div className="shrink-0">
           <SlotSelect
             id={`${id}-currency`}

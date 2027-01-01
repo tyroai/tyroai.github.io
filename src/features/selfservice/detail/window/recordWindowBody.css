@@ -1,11 +1,4 @@
-/*
- * KAYIT PENCERESİ › gövde (`RecordWindow`): ilerleme kartının kilometre taşları ve masrafın iki
- * sütunu (kalemler). Kart kabuğu, çubuk ve ayrıntı listesi ortakta (`components/record-window`).
- * DÜZ CSS, tembel parçada.
- */
 
-/* ── İlerleme kartı (ortak `RecordHero` + `RecordMeter`): kilometre taşları ─────────── */
-/* Alt boşluğu adım satırları verir (satır 44 px). */
 .rw-card.rw-progress {
   padding-bottom: 0.375rem;
 }
@@ -64,7 +57,6 @@
   font-weight: 600;
 }
 
-/* ── Onay kimde (`WaitingOn`): süreçte şimdiki adımın altında, izinde kartın üstünde ─── */
 .rw-steps li:has(> .rw-wait) {
   flex-wrap: wrap;
   padding: 0.625rem 0;
@@ -106,7 +98,6 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* ── Masraf: iki sütun ─────────────────────────────────────────────────── */
 .rw-cols {
   display: grid;
   align-items: start;
@@ -130,7 +121,6 @@
   justify-content: space-between;
   gap: 1rem;
 }
-/* macOS'un bölmeli denetimi: gri yuva, seçili parça beyaz ve hafif gölgeli. */
 .rw-segmented {
   display: inline-flex;
   flex-shrink: 0;
@@ -142,7 +132,6 @@
   height: 1.625rem;
   padding: 0 0.75rem;
   border-radius: 0.375rem;
-  /* Tonlu zeminde gri yazı AA için bir tık koyu (ui-foundation). */
   color: color-mix(in oklab, var(--muted-foreground) 76%, var(--foreground));
   font-size: 0.75rem;
   font-weight: 500;

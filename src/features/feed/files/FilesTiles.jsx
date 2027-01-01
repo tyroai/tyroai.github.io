@@ -8,22 +8,6 @@ import { cn } from "@/lib/utils"
 import { CHIP } from "./chipStyle"
 import { useEdgeFade } from "./useEdgeFade"
 
-/**
- * PANONUN ÇİPLERİ (2026-10-01).
- *
- * `TypeChips` — "Son 25 dosyanda: Excel 9 · Word 5…": her çip bir süzgeç
- * kapısı. Nokta satırdaki rozetin Office rengi; rengin tek başına anlam
- * taşımadığı için yanında adı ve sayısı.
- *
- * `FolderChips` — klasör kapıları: aramada "sonuçların bulunduğu klasörler",
- * panoda (2026-10-02'den beri) "sık kullandığın klasörler". Panodaki altı
- * kutucukluk ızgara (`FolderDoorTile`, ~140 px) tek satır çipe döndü —
- * istek: *"çok buton, çok kart göz yorar… tek büyük kart ve sonra listeler"*.
- */
-/**
- * Tür kapıları — çerçevesiz, sessiz bağlantılar ("● Excel 10"); tek satır, sığmazsa yana kayar
- * ve kesik kenar solar. `mix` = `recentTypeMix`; `approx` sayılar sunucunun tahmini ("≈").
- */
 export function TypeChips({ lead, mix, approx = false, onPick, note }) {
   const { t, locale } = useLocale()
   const num = getNumberFormat(locale)
@@ -37,7 +21,6 @@ export function TypeChips({ lead, mix, approx = false, onPick, note }) {
         const type = t(`myfiles.type.${m.id}`)
         const count = approx ? `≈\u00a0${num.format(m.n)}` : num.format(m.n)
         return (
-          // Ad görünen metin ("Excel 10", WCAG 2.5.3); ne yaptığı ipucunda.
           <button
             key={m.id}
             type="button"
@@ -55,7 +38,6 @@ export function TypeChips({ lead, mix, approx = false, onPick, note }) {
   )
 }
 
-/** Klasör kapıları — aynı hap dili; arama sonuçlarının klasörleri (sarar). Panoda `FolderChipsFit`. */
 export function FolderChips({ folders, onPick, pendingKey, labelFor, nameFor, ariaFor, lead }) {
   return (
     <div className="flex flex-wrap items-center gap-1.5">
@@ -79,7 +61,6 @@ export function FolderChips({ folders, onPick, pendingKey, labelFor, nameFor, ar
   )
 }
 
-/** Tek klasör çipi: simge (bekliyorsa dönen), ad, kök (geniş kapsayıcıda) ve sayı. */
 export function FolderChip({ folder, onPick, pending = false, root, name, aria, className }) {
   const { locale } = useLocale()
   const num = getNumberFormat(locale)
@@ -88,7 +69,6 @@ export function FolderChip({ folder, onPick, pending = false, root, name, aria, 
       type="button"
       onClick={() => !pending && onPick?.(folder)}
       aria-busy={pending || undefined}
-      // Ad görünen metin (WCAG 2.5.3); sayının ne olduğu ipucunda.
       title={aria}
       className={cn(CHIP, "shrink-0", pending && "cursor-progress opacity-60", className)}
     >

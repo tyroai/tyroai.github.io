@@ -1,15 +1,10 @@
 import type { DayItem, DayModel } from "./dayModel"
 
-/** Özeti sorulacak en çok bu kadar toplantı (en son bitenler): Graph'ı yormasın. */
 export const RECAP_MAX = 4
 
 type CalEvent = { joinUrl?: string | null; start?: Date; end?: Date } & Record<string, unknown>
 export type RecapCandidate = { item: DayItem; event: CalEvent }
 
-/**
- * Bugün GERÇEKTEN bitmiş (gerçek saate göre, kadran çevrilse de) çevrimiçi toplantılar: katılma
- * bağlantısı olan, en son bitenden geriye `RECAP_MAX` tane. Copilot özeti yalnız bunlarda olabilir.
- */
 export function recapCandidates(
   model: DayModel,
   eventOf: (x: DayItem) => CalEvent | null,

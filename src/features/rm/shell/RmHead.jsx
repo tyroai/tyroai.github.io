@@ -7,7 +7,6 @@ import { useRmText } from "../data/useRmText"
 import { InsightChips } from "../common/InsightChips"
 import { useRm } from "./RmContext"
 
-/** Verinin damgası: "bu rakam ne zamanın?" sorusu kalkar. Okuyana "Salt okunur" da yazar. */
 export function DataStamp({ className }) {
   const { rt, locale } = useRmText()
   const { edit, data } = useRm()
@@ -29,19 +28,12 @@ export function DataStamp({ className }) {
   )
 }
 
-/**
- * Sayfa başı: üst etiket, başlık, altında sayfanın cevabı (tonlu göstergeler `insights` ya da tek
- * cümle `answer`); sağda damga, Yenile ve tek birincil eylem. `stamp={false}`: veri damgası yok.
- * Yenile planı Dataverse'ten (tyro fonksiyonu) bellek atlanarak okur; sayfa geçişindeki ucuz
- * "değişti mi?" sorusu ayrıca sürer (`useRmData` › `checkFresh`).
- */
 export function RmHead({ group, title, answer, insights, actions, stamp = true }) {
   const { rt } = useRmText()
   const { phone, data } = useRm()
   const head = (
     <PageHeading
       eyebrow={
-        // Üst etiket büyük harfle yazılır; marka adı kendi yazımıyla kalır.
         <>
           <span className="normal-case tracking-normal">tyroProject</span>
           {group ? <span className="whitespace-nowrap">· {group}</span> : null}
@@ -63,7 +55,6 @@ export function RmHead({ group, title, answer, insights, actions, stamp = true }
     />
   )
   if (!insights?.length) return head
-  // Göstergeler başlığın altında tam genişlik: eylemlerle aynı sütuna sıkışıp bölünmesin.
   return (
     <div className="flex min-w-0 flex-col gap-3.5">
       {head}

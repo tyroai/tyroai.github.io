@@ -1,10 +1,6 @@
 import { Under } from "./PickName"
 import { useReport } from "./ReportContext"
 
-/**
- * Sinyal satırları: ad, altında ne olduğu, sağda tek rakam. `head`: rakamın neyi saydığını söyleyen sütun
- * adları. Satıra basınca ayrıntı açılır (`onClick` verilirse o); basılamayan satır düz yazıdır.
- */
 export function SignalList({ items, head, ...rest }) {
   const { t, open } = useReport()
   if (!items.length) return <p className="trp-none">{t("tibotReport.signal.none")}</p>

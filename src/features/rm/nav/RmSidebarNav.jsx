@@ -5,9 +5,6 @@ import { useRmAccess } from "../data/useRmAccess"
 import { useRmText } from "../data/useRmText"
 import { lastView, RM_GROUPS, RM_VIEWS, rmHref, viewOf } from "../shell/views"
 
-/**
- * Bölümdeyken sol menü: en üstte "tyroAI'ye geç" hapı, altında tyroProject'in sayfaları (gruplu).
- */
 export default function RmSidebarNav() {
   const { rt } = useRmText()
   const navigate = useNavigate()
@@ -28,7 +25,7 @@ export default function RmSidebarNav() {
   return (
     <>
       <SectionSwitch label={rt("rm.nav.switch")} />
-      {/* Hap kendi grubunda (TYRO'daki gibi): gruplar ondan ayrı başlar. */}
+      { }
       {RM_GROUPS.map((g) => {
         const items = views.filter((v) => v.group === g.key)
         if (!items.length) return null

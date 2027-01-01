@@ -7,21 +7,14 @@ import { flattenOneNoteHtml } from "@/lib/onenote/onenoteHtml"
 import { imageRefs, swapImages } from "@/lib/onenote/onenoteImages"
 import { fetchPageContent } from "@/lib/onenote/onenoteSource"
 
-/**
- * Bir OneNote sayfasının içeriği — okuyucu (`images`: görseller gömülü) ve kartın ön izlemesi
- * (yalnız metin). `id` yoksa istek yok. `retry` aynı sayfayı yeniden ister.
- * Döner: `{ status: "loading" | ready | denied | error, html, raw, retry }`.
- */
 interface ContentState {
   key: string | null
   status: string
   html: string
   raw: string
-  /** Okunamadıysa neden kodu (`ErrorCause`). */
   detail?: string
 }
 
-/** DEV: sahte sayfa, görseller sahte indirmeyle (`worstOneNoteImage`) gerçek akıştaki gibi yerinde. */
 function fakeContent(raw: string): string {
   const html = flattenOneNoteHtml(raw)
   const images = new Map<string, string>()
@@ -43,7 +36,6 @@ export function usePageContent(id: string | null, { images = true }: { images?: 
   })
   const [nonce, setNonce] = useState(0)
   const key = id ? `${id}:${images}:${nonce}` : null
-  // DEV: `?data=…` sahte içerik (src/dev/worstCase); üretimde ölü kod.
   const fake: string | null =
     import.meta.env.DEV && id && worstMode() ? worstOneNoteContent(id) : null
 

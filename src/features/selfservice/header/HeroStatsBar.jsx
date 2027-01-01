@@ -8,8 +8,6 @@ import { day, number } from "../kinds"
 import { FROST_BASE, SOFT_INK } from "./heroStyles"
 import { tenureText } from "./profileText"
 
-// Hücre: değer üstte, etiketi altında; ortalı, eşit en. Dokunulan hücre kendisi tepki verir.
-// Tek satır değer + tek satır etiket, 48 px: kart To-Do'nunkiyle aynı boyda (dokunma hedefi ≥ 44).
 const CELL =
   "flex min-h-12 min-w-0 flex-col items-center justify-center gap-0.5 px-2 py-1.5 text-center"
 const TAP =
@@ -17,7 +15,6 @@ const TAP =
 const VALUE = "flex max-w-full items-center gap-1 text-[0.9375rem] font-semibold leading-tight"
 const CAPTION = cn("max-w-full truncate text-[0.75rem] font-medium leading-tight", SOFT_INK)
 
-// Dar hücrede yalnız ad ("Ayşe", "Mehmet Ali"): soyadı kişi kartında; tek kelimeyse kendisi.
 const givenName = (name) => {
   const words = String(name ?? "")
     .trim()
@@ -25,15 +22,6 @@ const givenName = (name) => {
   return words.length > 1 ? words.slice(0, -1).join(" ") : words[0]
 }
 
-/**
- * DAR KARTIN KİŞİ ŞERİDİ (telefon, tablet, dar pencere) — hizmet süresi · bağlı olunan kişi ·
- * Ekibim, tek cam çubukta eşit hücreler (profil uygulamalarının istatistik şeridi): ayrı haplar
- * telefonda iki satıra düzensiz
- * kırılıyordu. Her hücrede değer ve altında kısa etiket; bağlı olunan kişinin yalnız adı (tam adı
- * kişi kartında ve düğmenin adında). Bağlı olunan kişi kişi kartını açar,
- * Ekibim ekibe geçer (ekip görünümünde "Bilgilerim"e döner); hizmet süresi yalnız bilgi.
- * Bilinmeyen bilgi çizilmez, beklenirken hücrenin yeri tutulur; hücre sayısı kadar sütun.
- */
 export function HeroStatsBar({ profile, team }) {
   const { t, locale } = useLocale()
   const pending = profile?.pending ?? {}
@@ -115,7 +103,7 @@ export function HeroStatsBar({ profile, team }) {
           )}
         </span>
         <span className={CAPTION}>
-          {/* Kısa ad: dar hücrede kesilmesin (Rusçada "Моя команда" sığmıyordu). */}
+          { }
           {t(team.active ? "selfService.view.me" : "selfService.view.teamShort")}
         </span>
       </button>,

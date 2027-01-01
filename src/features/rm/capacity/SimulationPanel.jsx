@@ -24,16 +24,11 @@ import { useRm } from "../shell/RmContext"
 import { useSimulation } from "./useSimulation"
 import { StartsTable, TeamDetail } from "./SimulationTables"
 
-// Adreste olmayan değer "" gelir: sıfır değil, varsayılan.
 const clampInt = (v, lo, hi, d) => {
   const n = v === "" || v == null ? NaN : Math.round(Number(v))
   return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : d
 }
 
-/**
- * Simülasyon: yeni proje hangi tarihte başlarsa kategorinin ekiplerinde kim boş? Plan değişmez;
- * düzenleyici seçili başlangıçla yeni proje açabilir (ardından Kişi ata önerilen saatle).
- */
 export function SimulationPanel() {
   const { rt, locale } = useRmText()
   const { data, params, today, edit, openEditor, people } = useRm()
@@ -57,7 +52,6 @@ export function SimulationPanel() {
       .slice(0, 2)
       .map((r) => `${fullName(people, r.name)} (${day(R.starts[R.release[r.id]], locale)})`)
       .join(", ") || rt("rm.sim.noRelease")
-  // Seçili başlangıçta her ekipten en boş kişi (şartname simgo): yeni proje ve Kişi ata önerisi.
   const pick = R.teams.map((t) => R.fits[sel]?.[t]?.[0]).filter(Boolean)
   const openPlan = () => {
     const name = rt("rm.sim.newName")

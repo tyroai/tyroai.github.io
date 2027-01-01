@@ -1,11 +1,4 @@
-/*
- * Ticket · Pist (`TibotRunwayWidget`). Renkler yalnız token'lardan (ön plan, marka mürekkebi, durum tonları): dört görünümde
- * (Standart · Renkli · Cam · Açık) ve koyu temada doğru ada token'larıyla çizilir. Kart hücresi
- * sabit boyda: her bölümün yüksekliği bütçeli, kırpılan satır yok. Geniş düzen kap sorgusuyla
- * (≥ 22rem).
- */
 
-/* ── Pist ─────────────────────────────────────────────────────────────────────── */
 .tbp {
   position: relative;
   display: flex;
@@ -26,7 +19,6 @@
 .tbp-wide-only {
   display: none;
 }
-/* Dar kartta beş sütun ~36 px: adlar bir kademe küçük, aralık dar (kesilmesin). */
 .tbp-narrow {
   gap: 2px;
 }
@@ -89,7 +81,6 @@
 .tbp-col[data-key="late"]:not(:disabled) .tbp-n {
   color: var(--danger-ink, var(--destructive));
 }
-/* Noktalar alttan yığılır: yığının boyu sayıyı gösterir; beşten fazlası "+n". */
 .tbp-dots {
   display: flex;
   min-height: 0;

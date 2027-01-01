@@ -30,7 +30,6 @@ export function Labeled({ id, label, children, className }) {
   )
 }
 
-/** Proje seçimi: tarihi eksik proje seçilemez; kişinin ekibinde olduğu projeye ✓. */
 export function ProjectSelect({ id, value, onChange, exclude, rid }) {
   const { rt } = useRmText()
   const { data } = useRm()
@@ -58,7 +57,6 @@ export function ProjectSelect({ id, value, onChange, exclude, rid }) {
   )
 }
 
-/** Günlük saat ve hızlı seçimler (şartname: 0 1 2 3 4 5 6 8). */
 export function HoursField({ id, value, onChange, quick = [0, 1, 2, 3, 4, 5, 6, 8], min = 0 }) {
   const { rt } = useRmText()
   return (
@@ -95,7 +93,6 @@ export function HoursField({ id, value, onChange, quick = [0, 1, 2, 3, 4, 5, 6, 
   )
 }
 
-/** Ön izleme: toplam saat ve kapasite durumu; aşımda "N s yap" önerisi. */
 export function LoadLine({ text, ot, dd, peak, suggest, onSuggest }) {
   const { rt, locale } = useRmText()
   return (

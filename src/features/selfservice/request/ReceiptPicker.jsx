@@ -1,8 +1,3 @@
-/**
- * Fişin gizli dosya girdileri: kamera (telefonda arka kamera, `capture`) ve galeri/dosya (görsel
- * ya da PDF, çoklu). Görünür düğmeler (`ref.click()`) başlığın fiş şeridinde ve ilk ekranda;
- * telefonda alt şeritte (`ids`: kimlikle basılır).
- */
 export function ReceiptInputs({ cameraRef, pickRef, onChange, ids = null }) {
   return (
     <>

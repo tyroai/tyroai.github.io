@@ -1,7 +1,3 @@
-// tyroProject plan motoru: şartnamedeki compute() (TyroRM HTML v6.7) ve iki yamasının birebir
-// taşıması. Yalnız kurallar kipi: saatleri atama kuralları ve elle günler üretir, motor
-// kapasiteyi kısmaz (aşım uyarıdır). Otomatik dağıtım veride kullanılmadığı için alınmadı.
-// Davranış tests/unit/rmEngine.test.js'te şartname koduyla hücre hücre karşılaştırılır.
 import { monthKey, toDay, toIso, todayDay, weekday, yearMonth } from "./dates"
 import { makeTeamIndex } from "./teams"
 
@@ -19,7 +15,6 @@ function holidayMaps(holidays) {
   return { hol, holC }
 }
 
-/** Her ayın ilk CD iş günü (hafta içi, TR tatili değil) kapanış desteği günüdür. */
 function closingDays(CD, hol) {
   const closeSet = new Set()
   const done = new Set()
@@ -68,7 +63,6 @@ function projectStats(projects, start, DH) {
   return P
 }
 
-/** Kurallar ve elle günler → OV[kişi][gün][proje] = {h, src}; elle gün (o) kuralı (r) ezer. */
 function fixedHours(st, P, rById, start, hardCap) {
   const OV = {}
   let ovCount = 0
@@ -242,10 +236,6 @@ export function computePlan(st) {
   }
 }
 
-/**
- * Şartname yamaları (v5.3, v6.6): danışmanın destek satırı kişiye özel destek/yazılımcı
- * değeriyle yeniden yazılır; kapanış günü kişinin kendi günlük saatidir ve destek satırı düşer.
- */
 function applyPersonalRows(st, plan, teams) {
   const S = st.settings || {}
   for (const r of st.resources || []) {

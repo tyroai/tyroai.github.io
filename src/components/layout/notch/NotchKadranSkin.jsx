@@ -4,13 +4,6 @@ import "./notchKadran.css"
 const W = 90
 const H = 420
 
-/**
- * Çentiğin Kadran kabuğu: Kadran'daki kartlarla aynı beyaz cam (dikey açık degrade, kenarda ışık
- * çizgisi, yumuşak gölge). Fareyle üstüne gelince imlecin yerinde camın içinde ışık ve kenarda
- * paletin degradesiyle parlama (kartların `useGlassHover`ı gibi). Silüet `NotchShell`in yolu;
- * ışıkların merkezi SVG degradesine doğrudan yazılır (karede bir; React durumu yok). Azaltılmış
- * harekette ışık imleci izlemez, üstte sabit durur.
- */
 export function NotchKadranSkin({ path, layer }) {
   const uid = useId().replace(/:/g, "")
   const svg = useRef(null)

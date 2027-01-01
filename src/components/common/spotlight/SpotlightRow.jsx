@@ -14,16 +14,10 @@ import { SpotlightMark } from "./SpotlightMark"
 
 const TILE = "grid size-8 shrink-0 place-items-center rounded-lg"
 
-/**
- * Spotlight'ın bir satırı — türüne göre glif (foto, ofis türü, sayfa simgesi, dosya rozeti),
- * ad ve tek satır ayrıntı; seçili satırın sonunda ↵. `onSelect` öğeyi açar.
- */
 export function SpotlightRow({ item, query, photo, now, homeTz, onSelect }) {
   const { t, locale } = useLocale()
   const lead = leadFor(item, photo)
   const sub = subFor(item, t, locale, now, homeTz)
-  // Rehber ve dosya verisi Türkçe; geri kalan (sayfa, cevap, ofis türü) arayüz dilinde. Sayfa hep
-  // LTR: Arapça satırın noktalaması kendi yönünde dizilsin diye `dir="auto"`.
   const own = item.kind === "person" || item.kind === "file"
   return (
     <CommandItem

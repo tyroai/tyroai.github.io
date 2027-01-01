@@ -9,10 +9,7 @@ import {
   paletteTokens,
 } from "./paletteTokens"
 
-// Seçeneğin küçük örneği: menüde adın yanında görünümün kendisi (header'ın düzenleme
-// panelinde de seçili görünümün düğmesi).
 export const SWATCH = {
-  // Standart temayı izler: yarısı açık, yarısı koyu (iOS'un "otomatik" simgesi gibi).
   standard: "ring-1 ring-border bg-[linear-gradient(135deg,#fff_50%,#1f1f22_50%)]",
   glass:
     "ring-1 ring-white/80 shadow-inner bg-[linear-gradient(140deg,rgb(255_255_255/0.85),rgb(255_255_255/0.3)),linear-gradient(135deg,var(--brand-from),var(--brand-to))]",
@@ -20,13 +17,11 @@ export const SWATCH = {
   plain:
     "bg-card ring-1 ring-border [background-image:radial-gradient(circle_at_68%_32%,var(--brand-via)_0_24%,transparent_27%)]",
   light: "bg-white ring-1 ring-black/15",
-  // Hibrit: beyaz kart, altta paletin şeridi (öneri kapsülü Renkli).
   hybrid:
     "bg-white ring-1 ring-black/15 [background-image:linear-gradient(to_top,var(--brand-via)_0_40%,transparent_40%)]",
   dark: "bg-[#1f1f22] ring-1 ring-white/15",
 }
 
-/** Paletin dairesi (renk seçici): degrade paletin kaşe renkleri çapraz, düz palet tek renk. */
 export function paletteSwatch(id) {
   const p = getPalette(id)
   return p.group === "solid"
@@ -34,15 +29,9 @@ export function paletteSwatch(id) {
     : { backgroundImage: `linear-gradient(135deg, ${p.swatch.join(", ")})` }
 }
 
-// Örneğin noktası kartın gerçek vurgusu: paletin o kipteki mürekkebi (Koyu'da koyu tema
-// mürekkebi — Black'te beyaz); okunamazsa kaşenin orta rengi.
 const inkOf = (id, mode) => paletteTokens(id, mode)?.["--brand-text"] ?? getPalette(id).swatch[1]
 const dotOf = (color) => `radial-gradient(circle at 68% 32%, ${color} 0 24%, transparent 27%)`
 
-/**
- * Renkli kartın zemini (kartla aynı): paletin beyaz yazıya uydurulmuş degradesi
- * (`lib/renkliGradient`); düz renk paletinde koyu dolgusu. Okunamazsa `null`.
- */
 export function renkliFill(id) {
   if (paletteKind(id) === "solid") {
     const dark = paletteTokens(id, "dark")
@@ -53,12 +42,6 @@ export function renkliFill(id) {
   return swatch ? renkliGradient(renkliStops(swatch)) : null
 }
 
-/**
- * Görünüm seçeneğinin örneği, widget'ın kendi rengiyle — kartın gerçekte nasıl görüneceği:
- * Renkli degradesi (`renkliFill`), Cam kartın renk payıyla (`glassTint`: koyu paletlerde soluk)
- * buz, Standart · Açık · Koyu zeminde paletin o kipteki vurgusu. Renk yoksa uygulamanın paletiyle
- * (`app`; Renkli dışında `SWATCH`).
- */
 export function lookSwatch(base, id, app) {
   if (base === "hybrid") {
     const fill = renkliFill(id ?? app)
@@ -116,17 +99,14 @@ export function lookSwatch(base, id, app) {
   }
 }
 
-/** Rengin adı: paletin adı ya da "Uygulamanın paleti". */
 export const colorName = (t, id) => (id ? t(getPalette(id).labelKey) : t("widgets.look.appPalette"))
 
-/** Görünümün tam adı (erişilebilir ad): "Cam · Green Garden" ya da yalnız "Cam". */
 export function lookName(t, look) {
   const base = t(`widgets.look.${baseLook(look)}`)
   const own = lookPalette(look)
   return own ? `${base} · ${colorName(t, own)}` : base
 }
 
-/** Seçim duyurusu: görünüm değiştiyse görünüm, yalnız renk değiştiyse renk söylenir. */
 export function lookNotice(t, name, prev, next) {
   return baseLook(prev) === baseLook(next)
     ? t("widgets.say.color", { name, color: colorName(t, lookPalette(next)) })

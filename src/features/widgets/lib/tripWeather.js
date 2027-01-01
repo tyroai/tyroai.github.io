@@ -3,13 +3,7 @@ import { STATUS } from "@/lib/graph"
 import { classifySymbol, fetchForecast, localDayKey } from "@/lib/weather"
 import { cached } from "@/lib/widgetCache"
 
-/**
- * Seyahatim'in varış havası — MET Norway (Anasayfa'nın kaynağı, anahtarsız) şehrin merkez
- * koordinatıyla (`data/cityGeo`); kişinin konumu gönderilmez. Günler varış şehrinin SAAT
- * DİLİMİNDE (`parseForecast` tarayıcının gününü kullanıyor: Şanghay'da gün 5 saat önce başlar).
- */
 
-/** Ayrıntıda en çok bu kadar gün; MET'in ufku ~9 gün, ötesi için tahmin yok. */
 export const TRIP_DAYS = 5
 export const FORECAST_HORIZON_DAYS = 9
 const TTL = 4 * 60 * 60_000
@@ -35,14 +29,8 @@ function partsIn(tz) {
   }
 }
 
-/** Anahtar ("YYYY-AA-GG") → o günün öğlesi (UTC) — gün adını saat diliminden bağımsız yazmak için. */
 export const keyNoon = (key) => new Date(`${key}T12:00:00Z`)
 
-/**
- * MET yanıtı → varış saat diliminde günler `{ key, min, max, kind, precip }`. Sembol öğlene en
- * yakın 6 saatlik dilimden; yağış üst üste binmeyen 6 saatlik dilimlerden (UTC 00 · 06 · 12 · 18).
- * Ufkun yarım kalan son günü (öğle dilimi yok) atılır.
- */
 export function parseTripForecast(json, tz) {
   const at = partsIn(tz)
   const days = new Map()
@@ -76,10 +64,6 @@ export function parseTripForecast(json, tz) {
     }))
 }
 
-/**
- * Yolculuğun günleri (anahtar) — bugünden önceki günler düşer, en çok `TRIP_DAYS`. Tüm gün
- * etkinlik bir TAKVİM tarihidir (kişinin günü); saatli etkinlik anlardır, gün varışın diliminde.
- */
 export function tripDayKeys(trip, tz, now) {
   const keys = []
   if (trip.isAllDay) {
@@ -97,7 +81,6 @@ export function tripDayKeys(trip, tz, now) {
   const at = partsIn(tz)
   const today = at(new Date(now)).key
   const last = at(new Date(trip.end.getTime() - 1)).key
-  // Yarım günlük adım: yaz saati geçişindeki 23 saatlik gün atlanmasın.
   for (let t = trip.start.getTime(); keys.length < TRIP_DAYS; t += DAY / 2) {
     const key = at(new Date(t)).key
     if (key > last) break
@@ -106,11 +89,9 @@ export function tripDayKeys(trip, tz, now) {
   return keys
 }
 
-/** Yolculuk tahmin ufkunda mı (başlangıcı ~9 gün içinde ya da sürüyor). */
 export const inForecastRange = (trip, now) =>
   trip.start.getTime() - now < FORECAST_HORIZON_DAYS * DAY
 
-/** Şehrin günlük tahmini (saatte bir; çıkışta silinen widget önbelleğinde) ya da `null`. */
 export async function cityForecast(city) {
   const geo = CITY_GEO[city?.id]
   if (!geo) return null

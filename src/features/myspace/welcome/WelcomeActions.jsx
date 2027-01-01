@@ -8,7 +8,6 @@ import { NEW_ITEMS } from "./newItems"
 import { CHAT_INTENT } from "@/lib/chatIntent"
 import "./welcomeActions.css"
 
-// Seçim kartı düğmenin köşesinden yayla açılır, sekmez (kuvvet yok).
 const MENU = { type: "spring", bounce: 0, duration: 0.26 }
 
 function Face({ icon, children }) {
@@ -22,16 +21,6 @@ function Face({ icon, children }) {
   )
 }
 
-/**
- * Çekmecenin alt kenarına yarı yarıya oturan koyu cam kapsül (referansın "Send · Receive"
- * kapsülü; ürün sahibi: "ilkine Yeni yazalım … sağdaki toplantı yerine de TYRO butonu koy"):
- * - "Yeni" (birincil, beyaz yuva): üstünde küçük seçim kartı — İzin · Masraf · Avans (Self Servis) ·
- *   Görev · Toplantı (Takvim); yalnız kişinin açabildiği sayfanınkiler. Dışarıya dokunmak ya da Esc
- *   yalnız kartı kapatır.
- * - "TYRO" (kenar çubuğundaki sohbet simgesiyle): sohbeti açar. Küre burada yok: TYRO'nun küresi
- *   hemen üstündeki öneri kartında (ürün sahibi: "butonda ise orbu koyma zaten öneride var").
- * Çekmeceyle birlikte kalkar, açıklık azalınca solar.
- */
 export function WelcomeActions({ opacity, access, onNew, onAsk }) {
   const { t } = useLocale()
   const items = NEW_ITEMS.filter((it) => access?.[it.need])
@@ -49,8 +38,6 @@ export function WelcomeActions({ opacity, access, onNew, onAsk }) {
     return () => document.removeEventListener("pointerdown", away, true)
   }, [menu])
 
-  // Açık kartta Esc yalnız kartı kapatır (çekmece açık kalır), odak düğmeye döner; oklar
-  // seçenekler arasında dolaşır (menü kalıbı).
   const onKeyDown = (e) => {
     if (!menu) return
     if (e.key === "Escape") {

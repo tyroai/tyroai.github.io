@@ -7,7 +7,6 @@ import {
 import { useLocale } from "@/hooks/useLocale"
 import { usePalette } from "@/hooks/usePalette"
 
-/** Paletin renk örneği: düz palette tek nokta, degradede üst üste noktalar. */
 export function PaletteSwatch({ colors, solid = false }) {
   if (solid) {
     return (
@@ -30,10 +29,8 @@ export function PaletteSwatch({ colors, solid = false }) {
   )
 }
 
-// Grup adları her dilde İngilizce: büyük harf İngilizce kuralıyla (Türkçede "SOLİD" olmasın).
 const GROUP_LABEL = "text-[0.6875rem] font-medium uppercase tracking-[0.14em] text-muted-foreground"
 
-/** Palet seçenekleri (düz · degrade) — header seçicisi ve kullanıcı menüsü aynı listeyi çizer. */
 export function PaletteOptions() {
   const { t } = useLocale()
   const { palette, setPalette, palettes } = usePalette()

@@ -14,21 +14,8 @@ import { TimelineLegend } from "./TimelineLegend"
 import { cols, ROW } from "./columns"
 import { GroupRow, Row } from "./timelineRows"
 
-// Gün numaraları ancak 6 haftalık pencerede okunur; 3 ayda yalnız hafta başları.
 const DAY_NUMBERS_UPTO = 42
 
-/**
- * EKİP İZİN ÇİZELGESİ (geniş kap) — gezinilen dönem (varsayılan bu haftanın Pazartesi'sinden 6
- * hafta; ‹ › ile pencere boyu kayar, "Bugün" geri getirir, aralık 6 hafta · 3 ay:
- * `TimelineNav`), gün sütunları; her
- * satır bir kişi, izin aralıkları marka tonunda çubuk (bana bağlılarda tür adıyla; çalışılan
- * kayıtlar kesikli, saatlik kayıtlar nokta — yönetici ve ekip arkadaşında yalnız türsüz
- * "İzinde"); doğum günü ve iş yıl dönümü günün sütununda küçük rozet (`Marker`). Alttaki gösterge
- * tür süzgecidir (`TimelineLegend`); satırlar süzülmez, çizelge zıplamasın. İki bölüm varsa
- * bölüm satırlarıyla ayrılır. Hafta sonları soluk, bugünün sütunu vurgulu. Anlamı bir tablo: satır
- * başlığı kişi (basınca kişi bölmesi; ↑/↓ ile satırlar arası), hücresi izinlerin ve günlerin okunur
- * listesi; çubuk ve rozetler süs (`aria-hidden`), ayrıntı ipucunda.
- */
 export function TeamTimeline({
   timeline,
   marks,
@@ -58,12 +45,10 @@ export function TeamTimeline({
   const full = !groups || groups.some((g) => g.id === "reports")
   const sizeOf = new Map((groups ?? []).map((g) => [g.id, others(g.rows)]))
   const dense = n > DAY_NUMBERS_UPTO
-  // Pencerede kaydı olan türler: göstergede düğmesi hep çıkar (kendi saatlik kaydım dahil).
   const kinds = new Set([
     ...timeline.rows.flatMap((r) => r.segments.map(segmentKind)),
     ...[...marks.values()].flat().flatMap((o) => (o.date <= last ? [o.kind] : [])),
   ])
-  // Satırlar bölüm sırasıyla gelir (`teamOverview`); bölüm değişince başlık satırı.
   const body = []
   let lastGroup = null
   let bars = 0
@@ -100,7 +85,7 @@ export function TeamTimeline({
       aria-labelledby={titleId}
       className={cn("overflow-hidden rounded-2xl border border-border/70", className)}
     >
-      {/* `data-tl-*`: Kartlar düzeni başlığı sekmelerle aynı satıra alır (`team/teamCards.css`). */}
+      { }
       <div
         data-tl-head=""
         className="flex flex-wrap items-center gap-x-4 gap-y-1.5 px-4 pb-2 pt-2.5"
@@ -117,7 +102,7 @@ export function TeamTimeline({
             strokeWidth={1.9}
           />
           {t("selfService.team.timeline.title")}
-          {/* Gezinince yeni aralık ekran okuyucuya da söylenir. */}
+          { }
           <span aria-live="polite" className="font-normal tabular-nums text-muted-foreground">
             · {span}
           </span>
@@ -136,7 +121,7 @@ export function TeamTimeline({
         aria-describedby={legendId}
         className="relative border-t border-border/60 [--ncol:9.5rem] @[60rem]/ss:[--ncol:12.5rem]"
       >
-        {/* Gün sütunlarının zemini bir kez, bütün satırların altında: hafta sonu, bugün, hafta ayracı. */}
+        { }
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-y-0 end-0 start-[var(--ncol)] grid"
@@ -184,7 +169,6 @@ export function TeamTimeline({
                     className={cn(
                       "row-start-2 hidden text-center text-[0.6875rem] tabular-nums",
                       !dense && "@[56rem]/ss:block",
-                      // Hafta sonu zemininde de AA: soluk gri değil, yazı renginin %70'i.
                       d.today ? "font-bold text-brand-ink" : "text-foreground/70",
                     )}
                     style={{ gridColumn: i + 1 }}

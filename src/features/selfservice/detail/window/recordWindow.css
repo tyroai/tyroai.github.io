@@ -1,15 +1,8 @@
-/*
- * KAYIT PENCERESİ (Self Servis, `RecordWindow`) — kalıbın kendisi (çatı, şerit, kâğıt, başlık,
- * kart, liste) ortakta: `components/record-window/`. Burada yalnız Self Servis'e özgü olanlar:
- * pencere eni, başlıktaki kod / durum / numara. DÜZ CSS, tembel parçada.
- */
 
-/* Pencere eni: izin ve avans dar ve dikey, masraf geniş ve iki sütun (diyaloğun varsayılanının yerine). */
 @media (min-width: 40rem) {
   .rw-window[data-layout="narrow"] {
     max-width: min(37rem, calc(100vw - 2rem));
   }
-  /* Taslakta şeridin düğmeleri yazılı: kaydın yolu sığsın diye dar pencere genişler. */
   .rw-window[data-layout="narrow"][data-draft] {
     max-width: min(56rem, calc(100vw - 2rem));
   }
@@ -24,7 +17,6 @@
   outline-offset: 2px;
 }
 
-/* ── Başlık ─────────────────────────────────────────────────────────────── */
 .rw-code {
   margin-inline-start: 0.5rem;
   color: var(--muted-foreground);
@@ -33,7 +25,6 @@
   font-weight: 500;
   vertical-align: 0.15em;
 }
-/* Durum rozeti de aynı köşeli etiket biçiminde (kendi tonu ve noktası kalır). */
 .rw-status {
   height: 1.375rem;
   padding: 0 0.5rem;
@@ -44,10 +35,6 @@
   font-size: 0.75rem;
 }
 
-/* ── Başlık: kaydın yolu (`RecordCrumb`) ──────────────────────────────────
- * "Self Servis › Tür" gri, son parça (numara / tarih) koyu. Dar yerde önce kök, sonra tür
- * kısalır; son parça kısalmaz. */
-/* Taslakta başlığın sağında yazılı düğmeler var: kayıt yolu onlara yapışmasın. */
 .rw-window[data-draft] .rw-bar-actions {
   padding-inline-start: 2rem;
 }
@@ -69,7 +56,6 @@
 }
 .rw-crumb-root {
   min-width: 0;
-  /* Yer daralınca önce kök kısalır; son parça (kaydı ayırt eden) en son. */
   flex-shrink: 100;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -82,7 +68,6 @@
   opacity: 0.7;
 }
 .rw-crumb-here {
-  /* Kaydı ayırt eden parça hiç kısalmaz: önce kök, sonra tür kısalır. */
   flex-shrink: 0;
   color: var(--foreground);
   font-weight: 600;
@@ -90,14 +75,9 @@
   text-overflow: ellipsis;
 }
 
-/* ── v2 taslağının Düzenle · Sil'i ─────────────────────────────────────────
- * PC'nin üst şeridinde yazılı kapsül; dokunmatiğin üst şeridinde simge. Telefonun alt şeridinde
- * yer varsa yazılı ve Onaya gönder'le eşit pay alır (tek dev düğme olmasın); dar şeritte (dikey
- * telefon) yine simgeye iner. Sil kırmızı yazıyla. */
 .rw-draft--danger {
   color: var(--danger-ink);
 }
-/* "Silmek için tekrar bas" ve "Siliniyor…": satırın şeridindeki gibi kırmızı dolu. */
 .rw-btn--primary.rw-btn--danger {
   background: var(--destructive);
   color: white;
@@ -107,7 +87,6 @@
     background: color-mix(in oklab, var(--destructive) 90%, black);
   }
 }
-/* İş sürerken: basış anında dönen simge (ERP'nin cevabını beklerken ölü düğme olmasın). */
 .rw-btn[aria-busy="true"] {
   cursor: progress;
 }
@@ -133,7 +112,6 @@
   }
 }
 @media (pointer: coarse) {
-  /* Dokunmatiğin üst şeridinde düğmeler 44 px: yol "Tür › numara"ya iner. */
   .rw-bar .rw-crumb-root,
   .rw-bar .rw-crumb-root + .rw-crumb-sep {
     display: none;

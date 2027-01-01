@@ -35,11 +35,6 @@ function RoundButton({ label, icon, onClick, ...rest }) {
   )
 }
 
-/**
- * tyroProject düzenleme penceresi: başlık (ad, bağlam, araçlar), kayan gövde, yapışık alt şerit.
- * Telefonda tam ekran; geniş pencerede (`size="xl"`) tam ekran düğmesi (`onToggleFull`).
- * `initialFocus`: açılışta odaklanacak alanın seçicisi.
- */
 export function EditWindow({
   open,
   onOpenChange,
@@ -61,7 +56,6 @@ export function EditWindow({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
         showCloseButton={false}
-        // Açılışta odak ilk işe yarayan alana (şartname focusSel); yoksa Radix ilk düğmeye verir.
         onOpenAutoFocus={(e) => {
           if (!initialFocus) return
           e.preventDefault()
@@ -112,7 +106,6 @@ export function EditWindow({
   )
 }
 
-/** Küçük gösterge karosu (Kişi ata ve tarih özeti). */
 export function EditStat({ label, value, detail, tone, action }) {
   return (
     <div className="min-w-0 rounded-2xl bg-foreground/[0.035] px-3.5 py-3 dark:bg-white/[0.05]">

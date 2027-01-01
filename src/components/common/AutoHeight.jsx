@@ -1,12 +1,5 @@
 import { useLayoutEffect, useRef } from "react"
 
-/**
- * İçeriğinin boyunu yumuşakça izleyen kap: içerik değişince (görünüm değişimi, açılan liste,
- * sonradan gelen veri) kutu zıplamaz, yeni boya kayar. Boy içeriğe ölçülüp doğrudan stile yazılır
- * (kare başına React durumu yok); geçişin süresi ve eğrisi kabın CSS'inde (`transition: height`).
- * İlk ölçü geçişsizdir: kap açılırken sıfırdan büyümez. İçteki sarmalayıcı konumlu: çıkan görünüm
- * (`AnimatePresence mode="popLayout"`) ona göre yerinde solar.
- */
 export function AutoHeight({ children, ref, ...rest }) {
   const outer = useRef(null)
   const inner = useRef(null)
@@ -26,7 +19,6 @@ export function AutoHeight({ children, ref, ...rest }) {
       sized = true
       box.style.transition = "none"
       box.style.height = `${height}px`
-      // Geçişsiz boyu işlet, sonra geçişi geri ver.
       void box.offsetHeight
       box.style.transition = ""
     }

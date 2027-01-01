@@ -6,14 +6,6 @@ import { RequestDataContext } from "./requestData"
 import { RequestNote } from "./RequestNote"
 import { DimensionNote } from "./erp/DimensionNote"
 
-/**
- * Talep formunun gövdesi (pencerede ve çekmecede aynı): başında taslak ya da düzenleme notu
- * (`RequestNote`; telefonun özet adımında yok), türün girişleri. ERP kayıtları (`records`) formun
- * derin parçalarına bağlamla gider. `step`: telefonun iki adımı ("form" · "summary") ya da null.
- * `desk`: avans formunun önerileri ve ipuçları (`advance/useAdvanceDesk`). `via`: "Gönder"
- * nereye gider ("erp" · "chat") — masrafın gözden geçirmesi TYRO'ya gidecek mesajı yalnız sohbet
- * yolunda gösterir.
- */
 export function RequestBody({
   kind,
   form,

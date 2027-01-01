@@ -13,11 +13,6 @@ import {
 import { useLocale } from "@/hooks/useLocale"
 import { listIcon } from "../listIcon"
 
-/**
- * Ayrıntının üst şeridi: solda kapat ve görevin listesi (glifiyle), sağda yıldız (önemli aç/kapa)
- * ve "⋯" (Görevi sil). Silme onay kutusu menü kapandıktan SONRA açılır (`onCloseAutoFocus`): odak
- * önce "⋯"e döner, kutu kapanınca da oraya geri gelir.
- */
 export function DetailBar({ task, list, locked, onClose, onToggleStar, onDelete }) {
   const { t } = useLocale()
   const deleting = useRef(false)

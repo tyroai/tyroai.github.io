@@ -10,22 +10,6 @@ import { MAX_ATTACHMENT_BYTES, sendFileMail } from "@/lib/sendFileMail"
 import { showResultToast } from "@/lib/refreshToast"
 import { useLocale } from "@/hooks/useLocale"
 
-/**
- * Dosyayı e-posta ile gönderme kutusu.
- *
- * Posta KULLANICININ KENDİ kutusundan, doğrudan Graph ile gider ve dosya
- * gerçek bir ek olarak eklenir; Gönderilmiş Öğeler'de de durur.
- *
- * Bir süre ikinci bir yol vardı: görevi tyroOffice ajanına devretmek.
- * Kaldırıldı, çünkü ölçüldü — ajan üzerinden gönderim ~90 saniye, buradan
- * birkaç saniye sürüyor. İki yolun tek farkı hızdı ve yavaş olanı seçmek
- * için bir sebep kalmamıştı. Devir mantığı panelin diğer iki menü öğesinde
- * (özetle / üzerinde çalış) yaşamaya devam ediyor.
- *
- * Bunun iki bedeli var ve ikisi de görünür: ek en fazla ~3 MB olabilir
- * (Graph'ın tek istek sınırı) ve alıcının TAM ADRESİ gerekir — adı çözecek
- * bir ajan yok. Bkz. `src/lib/sendFileMail.js`.
- */
 
 export function FileMailDialog({ item, onClose }) {
   return (
@@ -44,20 +28,12 @@ function Body({ item, onClose }) {
   const [to, setTo] = useState([])
   const [cc, setCc] = useState([])
 
-  // Konu ve mesaj HAZIR gelir — "hızlı" olan bu. İkisi de düzenlenebilir,
-  // çünkü kullanıcı ajana ne gittiğini görmeli ve gerekirse tek kelimeyi
-  // değiştirebilmeli.
   const [subject, setSubject] = useState(() => item.name.replace(/\.[^.]+$/, ""))
   const [body, setBody] = useState(() => t("files.mailBodyDefault"))
 
   const canSend = to.length > 0 && subject.trim().length > 0 && !sending
   const tooLarge = item.size != null && item.size > MAX_ATTACHMENT_BYTES
 
-  /**
-   * Doğrudan gönderim — asistanı hiç karıştırmadan, dosyanın kendisini eke
-   * koyarak. Alıcı ADRESİ olmayan satırlar gönderilmez: Exchange'in
-   * çözemeyeceği bir adı yollamak, sessizce yanlış kişiye ulaşmak demektir.
-   */
   async function sendDirect() {
     const missing = unresolvedRecipients([...to, ...cc])
     if (missing.length) {
@@ -87,15 +63,13 @@ function Body({ item, onClose }) {
             ? t("files.mailNeedsAddress", { names: to.map((p) => p.name).join(", ") })
             : res.reason === "no-file"
               ? t("files.mailNoFile")
-              : // Graph'ın kendi cümlesi teşhis için tek kaynak: olduğu gibi.
+              :
                 t("files.mailFailed", { detail: res.detail || "" }),
     )
   }
 
   const ext = item.name.match(/\.([a-z0-9]{1,5})$/i)?.[1] ?? "file"
 
-  // TEK yol: doğrudan gönderim. Ajana devreden ikinci bir düğme ölçülüp kaldırıldı (~90 sn'ye
-  // karşı birkaç saniye): aynı işi iki hızda yapan iki düğme yavaş olanı seçtiriyordu.
   return (
     <MailCompose
       icon={Mail01Icon}

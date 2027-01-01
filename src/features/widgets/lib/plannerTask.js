@@ -3,12 +3,6 @@ import { STATUS, graphGet, graphPatch } from "@/lib/graph"
 const TASKS = ["Tasks.ReadWrite"]
 const pathOf = (id) => `/planner/tasks/${encodeURIComponent(id)}`
 
-/**
- * Planner işinin ilerlemesini yazar (100 = tamam; geri alırken eski değer). Planner güncellemesi
- * işin son sürümünü ister (`If-Match`): başkası arada değiştirdiyse (412) iş yeniden okunur ve bir
- * kez daha denenir; iş zaten o durumdaysa başarı sayılır. Dönüş `{ status, etag }`; iş silinmişse
- * `status: "gone"`.
- */
 export async function setPlannerPercent(instance, account, { id, etag }, percent) {
   const read = async () => {
     const res = await graphGet(instance, account, { path: pathOf(id), scopes: TASKS })
@@ -42,7 +36,6 @@ export async function setPlannerPercent(instance, account, { id, etag }, percent
   return { status: STATUS.ready, etag: res.data?.["@odata.etag"] ?? null }
 }
 
-/** Önbellekteki Planner okumasından işi çıkarır (`updateWidget` için). */
 export const dropPlannerTask = (id) => (value) => {
   const tasks = value.data?.tasks ?? []
   if (!tasks.some((x) => x.id === id)) return value
@@ -54,7 +47,6 @@ export const dropPlannerTask = (id) => (value) => {
 
 const dueTime = (x) => x.due?.getTime() ?? Infinity
 
-/** Geri alınan işi okumaya teslim sırasıyla geri koyar. */
 export const restorePlannerTask = (task) => (value) => {
   const tasks = value.data?.tasks ?? []
   if (tasks.some((x) => x.id === task.id)) return value

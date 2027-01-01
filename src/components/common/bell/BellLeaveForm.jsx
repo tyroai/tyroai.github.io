@@ -11,11 +11,6 @@ import "./bellOof.css"
 
 const DAY = { day: "numeric", month: "short" }
 
-/**
- * ÇANIN İKİNCİ BEKLEYEN SORUSU: izne iki gün kala imzalı formu gönderilmemiş izin (`lib/leaveForms`)
- * — "3–5 Ara izninin formu imza bekliyor". *İmzala* Self Servis'te o izni açar (İmzala & Mail),
- * × "Verdim, sorma" formu gönderilmiş sayar (kâğıtla verilmişse). Otomatik yanıt satırının görünüşü.
- */
 export function BellLeaveForm({ form, onClose }) {
   const { t, locale } = useLocale()
   const navigate = useNavigate()

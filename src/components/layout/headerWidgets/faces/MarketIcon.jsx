@@ -1,14 +1,6 @@
 import { useId } from "react"
 
-/*
- * Piyasa yüzünün kur simgeleri (header'da değerin solunda, 18 px): döviz renkli madeni para ve
- * sembolü ($ yeşil, € mavi …), gram ve has altın külçe, gümüş gümüş külçe, sikke altınları
- * yıldızlı sikke, bilezik altın halka (özgün SVG; renkler sabit, kurun kimliği — açık ve koyu temada
- * aynı). BIST 100 Borsa İstanbul'un yuvarlak logosu (ürün sahibinin verdiği görsel,
- * `public/tyro-market/bist.webp`, şeffaf zemin).
- */
 
-// Dövizin sembolü ve paranın rengi (açık → koyu); `ink` açık zeminde koyu yazı.
 const FX = {
   usd: ["$", "#34b26c", "#167a43"],
   eur: ["€", "#4775e6", "#1f43a8"],
@@ -34,7 +26,6 @@ const BARS = new Set(["gram", "has"])
 const BIST_LOGO = `${import.meta.env?.BASE_URL ?? "/"}tyro-market/bist.webp`
 const COINS = new Set(["quarter", "half", "full", "republic"])
 
-/** Kurun simgesi: `row` Piyasa satırı (`id`, `kind`). */
 export function MarketIcon({ row }) {
   const uid = useId().replace(/:/g, "")
   if (row.kind === "index")
@@ -57,7 +48,6 @@ function Svg({ children }) {
   )
 }
 
-/** Madeni para: üstten ışık alan degrade, iç kenar çizgisi, kabartma sembol. */
 function Coin({ uid, sym, hi, lo, ink }) {
   const g = `mc-${uid}`
   const size = sym.length > 2 ? 6 : sym.length > 1 ? 7.4 : 11
@@ -94,7 +84,6 @@ function Coin({ uid, sym, hi, lo, ink }) {
   )
 }
 
-/** Külçe: önden ve üstten görünen iki yüz, üst kenarda parıltı. */
 function Bar({ uid, c }) {
   const front = `mb-f-${uid}`
   const top = `mb-t-${uid}`
@@ -134,14 +123,12 @@ function Bar({ uid, c }) {
   )
 }
 
-// Beş köşeli yıldız (sikkenin kabartması), merkez (10, 10).
 const STAR = Array.from({ length: 10 }, (_, i) => {
   const r = i % 2 ? 1.35 : 3.1
   const a = (Math.PI / 5) * i - Math.PI / 2
   return `${(10 + r * Math.cos(a)).toFixed(2)},${(10 + r * Math.sin(a)).toFixed(2)}`
 }).join(" ")
 
-/** Sikke altını: altın degrade, iç halka, kabartma yıldız. */
 function GoldCoin({ uid }) {
   const g = `mg-${uid}`
   return (
@@ -167,7 +154,6 @@ function GoldCoin({ uid }) {
   )
 }
 
-/** Bilezik: altın halka, üstünde ince parıltı. */
 function Bangle({ uid }) {
   const g = `mr-${uid}`
   return (

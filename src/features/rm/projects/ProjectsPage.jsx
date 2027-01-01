@@ -31,7 +31,6 @@ import { Count } from "../overview/ScheduleRisk"
 const SIGS = ["risk", "unstaffed", "endingSoon", "startingSoon"]
 const ALL = "__all"
 
-/** Projeler: tek araç satırı, sayılı sekmeler, kartsız liste; ayrıntı sağ kenarda. */
 export function ProjectsPage() {
   const { rt } = useRmText()
   const { derived, params, data, phone, edit, openEditor } = useRm()
@@ -48,8 +47,6 @@ export function ProjectsPage() {
   }
   const rows = useMemo(
     () => sortProjects(filterProjects(derived.rows, f, nameOf)),
-    // f alanları adresten; nesnenin kendisi her çizimde yeni.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
     [derived.rows, f.tab, f.sig, f.cat, f.q, nameOf],
   )
   const counts = Object.fromEntries(

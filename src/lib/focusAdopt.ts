@@ -1,9 +1,4 @@
-/**
- * Öneriden "Bugüne al": To Do'daki bir iş bugünün görevlerine iyimser girer — tarih To Do'ya
- * yazılırken listede hemen görünür (`useFocusTasks` › `adopt`). Saf: testli.
- */
 
-/** Bugünün görevlerinin satırı (`lib/todo` › `toFocusTask` biçimi). */
 export interface FocusTask {
   id: string
   listId: string
@@ -13,11 +8,9 @@ export interface FocusTask {
   overdue: boolean
   created: string
   pending?: boolean
-  /** Satırın kalıcı anahtarı: geçici kimlikle eklenen iş sunucu kimliğine geçince satır yenilenmesin. */
   uiKey?: string
 }
 
-/** Panonun görevinden gerekenler (`lib/todoBoard` › `toBoardTask`). */
 export interface BoardTaskLike {
   id: string
   listId: string
@@ -25,10 +18,6 @@ export interface BoardTaskLike {
   createdAt?: string
 }
 
-/**
- * İşi bugünün listesine ekler: açık işlerin sonuna, bitenlerin önüne (liste "açıklar önce"
- * sıralı). Zaten listedeyse liste aynen döner (çift tıklama, yenilemeyle gelmiş olabilir).
- */
 export function adoptTask(
   list: readonly FocusTask[],
   task: BoardTaskLike,
@@ -50,10 +39,6 @@ export function adoptTask(
     : [...list.slice(0, firstDone), row, ...list.slice(firstDone)]
 }
 
-/**
- * Görünen sıra: açıklar önce, bitenler sonda; yeni biten iş (`settling`) bir an yerinde kalır —
- * tik ve üstü çizilme görünsün, sonra aşağı kayar. Aynı gruptakiler gelen sırayı korur.
- */
 export function shownOrder<T extends { id: string; done: boolean }>(
   list: readonly T[],
   settling: ReadonlySet<string>,
@@ -62,13 +47,8 @@ export function shownOrder<T extends { id: string; done: boolean }>(
   return [...list.filter(open), ...list.filter((x) => !open(x))]
 }
 
-/** Listede satırın anahtarı (React `key`): varsa eklenirkenki geçici kimlik. */
 export const rowKey = (task: { id: string; uiKey?: string }): string => task.uiKey ?? task.id
 
-/**
- * Yeniden okunan listeye eski satır anahtarlarını taşır (`uiKey`): To Do'dan tazelenen liste aynı
- * işleri yeni nesnelerle getirir; anahtar düşerse satır çıkıp yeniden girer (göz kırpar).
- */
 export function keepKeys<T extends { id: string; uiKey?: string }>(
   prev: readonly T[],
   next: readonly T[],

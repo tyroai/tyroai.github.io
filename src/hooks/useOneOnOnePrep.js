@@ -2,13 +2,6 @@ import { useCallback, useState } from "react"
 import { useMsal } from "@azure/msal-react"
 import { useLocale } from "@/hooks/useLocale"
 
-/**
- * "Hazırlan"ın yönetici katmanı (`lib/oneOnOne`): toplantı doğrudan bağlınla 1:1 ise bağlam
- * toplanıp isteme eklenir (en çok birkaç saniye; `busy`), değilse eskisi gibi hemen. Bağlılar
- * listesi ilk basışta sorulur (sessiz, önbellekli) — Anasayfa açılışında istek yok. Toplama kodu
- * (ERP, Planner, toplantı özeti) tıklamada iner: geri sayım penceresi her sayfada ve ilk pakette.
- * `prepare(event, t, locale, extra)`: yüzeyin kendi hazırla işlevi.
- */
 export function useOneOnOnePrep(prepare) {
   const { t, locale } = useLocale()
   const { instance, accounts } = useMsal()
@@ -39,7 +32,6 @@ export function useOneOnOnePrep(prepare) {
           extra = text.oneOnOneContext(person, data, t, locale)
         }
       } catch {
-        // Bağlam toplanamadı: istem eskisi gibi gider.
       } finally {
         setBusy(false)
       }

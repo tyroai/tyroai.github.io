@@ -21,26 +21,16 @@ import "../radio.css"
 import "./disc.css"
 import "./discTile.css"
 
-// Kutucukta disk kartınkinden küçük: alttaki dört satıra yer kalsın, üstte yarım plak görünsün.
-// Yatay kutucukta (orta boy) kartın yatay düzeni: disk soldan taşar, çapı kutucuğun boyu.
 const tileDisc = (box) =>
   box.layout === "row"
     ? box
     : { w: Math.round(Math.min(box.w * 0.72, box.h * 0.88)), h: box.h, layout: "column" }
 
-/**
- * Denetim Merkezi'nin Tyrofy kutucuğu — Disk kartının küçük hâli: kutucuğun üst kenarından yarım
- * disk taşar. Çalarken kanalın görseli döner, altında ses dalgası, tür · yer, ad ve süre; çalmıyorken
- * paletin etiketli plağı, hiç istasyon seçilmediyse "Tyrofy · Radyo seç". İpuçları: kutucuk
- * ne açar, düğme neyi çalar/duraklatır. Kutucuğa dokunmak
- * radyonun sahnesini panelde açar (`onOpen`, eskisi gibi); sağ üstteki düğme çalar ya da duraklatır.
- */
 export default function DiscTile({ onOpen, onIntent, still = false }) {
   const { t, locale } = useLocale()
   const radio = useRadioPlayer()
   const st = radio.station
   const playing = radio.status === "playing"
-  // `still`: canlı yüz durgun (Denetim Merkezi'nin cam görünümü) — disk dönmez, dalga oynamaz.
   const moving = playing && !still
   const busy = radio.status === "loading"
   const active = Boolean(st) && (playing || busy)

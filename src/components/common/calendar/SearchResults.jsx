@@ -2,10 +2,6 @@ import { useLocale } from "@/hooks/useLocale"
 import { AgendaDay } from "./AgendaDay"
 import { StateMessage } from "./StateMessage"
 
-/**
- * Aramanın sonucu: yalnız eşleşen günler (boş gün listelenmez — aranan şey
- * "o gün boş mu" değil) ve üstte kaç sonuç bulunduğu, aramanın kapsamıyla.
- */
 export function SearchResults({ buckets, dayLabel }) {
   const { t } = useLocale()
   const count = buckets.reduce((n, b) => n + b.events.length, 0)

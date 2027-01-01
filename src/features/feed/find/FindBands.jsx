@@ -17,11 +17,6 @@ import { PeopleList } from "./PeopleList"
 const PEOPLE_SHOWN = 4
 const OFFICES_SHOWN = 3
 
-/**
- * "Tümü"de arama dosyalardan önce KİŞİLER ve OFİSLER bandıyla başlar: ilk birkaç eşleşme ve
- * "Tümünü gör" (aynı aramayla o kapsam). Rehber bellekte, eşleşme anında; eşleşme yoksa bant
- * hiç çizilmez (dosya sonuçları yerinde kalır).
- */
 export function FindBands({ text }) {
   const { t, locale } = useLocale()
   const num = getNumberFormat(locale)
@@ -92,7 +87,6 @@ function AllButton({ onClick, children }) {
   )
 }
 
-/** Ofisin tek satırı: tür · ad · adres; basınca Ofisler (aynı arama), sağda haritada aç. */
 function OfficeRow({ office, query, onOpen }) {
   const { t, locale } = useLocale()
   return (

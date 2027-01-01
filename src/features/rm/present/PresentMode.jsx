@@ -17,7 +17,6 @@ import { useOverview } from "../overview/useOverview"
 import { SLIDES } from "./slideList"
 import { ExportButton } from "../common/ExportButton"
 
-// Yazdır: uygulama gizlenir, slaytlar A4 yatay sayfalara dökülür (açık tema, damgalı alt bilgi).
 const PRINT_CSS = `
 .rm-print{display:none}
 @media print{
@@ -27,10 +26,6 @@ const PRINT_CSS = `
   .rm-print-page{break-after:page;width:100%;aspect-ratio:16/9;container-type:inline-size}
 }`
 
-/**
- * Toplantı modu: tam ekran, 16:9, klavyeyle (← → Boşluk, Esc, F) ve düğmelerle gezilir. Genel
- * Bakış'ın filtresini taşır (ekip, kategori…): sunum o dilimi anlatır, kapakta yazar.
- */
 export default function PresentMode() {
   const { rt, locale } = useRmText()
   const { data, params, edit, people, today } = useRm()
@@ -39,7 +34,6 @@ export default function PresentMode() {
   const n = SLIDES.length
   const i = Math.min(n - 1, Math.max(0, Number(params.get("s", "1")) - 1 || 0))
   const go = useCallback((k) => params.update({ s: Math.min(n, Math.max(1, k + 1)) }), [params, n])
-  // Kapatınca Genel Bakış aynı filtreyle açılır.
   const back = JSON.stringify(ovParams(ov.filter))
   const close = useCallback(() => params.go("genel", JSON.parse(back)), [params, back])
   const m0 = ov.grid.months[0]
@@ -96,7 +90,6 @@ export default function PresentMode() {
     stageRef.current?.focus({ preventScroll: true })
   }, [])
 
-  // Kâğıt açık temada basılır: koyu temadaysa yazdırma süresince açığa geçer.
   useEffect(() => {
     const root = document.documentElement
     let had = false

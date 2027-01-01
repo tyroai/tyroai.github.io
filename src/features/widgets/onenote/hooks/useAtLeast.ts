@@ -1,11 +1,6 @@
 import { useLayoutEffect, useState } from "react"
 import type { RefObject } from "react"
 
-/**
- * Öğe en az `px` genişlikte mi. Ölçülene kadar `false`: dar kartta geniş düzen (ve onun içerik
- * isteği) bir kare bile başlamasın. Ölçüm boyamadan önce (`useLayoutEffect`), sonra
- * `ResizeObserver` ile.
- */
 export function useAtLeast(ref: RefObject<HTMLElement | null>, px: number): boolean {
   const [wide, setWide] = useState(false)
   useLayoutEffect(() => {

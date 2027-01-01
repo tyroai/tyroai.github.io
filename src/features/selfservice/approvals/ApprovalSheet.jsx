@@ -21,10 +21,6 @@ import { useApprovalHistory } from "./useApprovalHistory"
 
 const SECONDARY = ["RequestChange", "Delegate"]
 
-/**
- * Pencerenin eylemleri (Self Servis şeridinin sırası): "⋯" (değişiklik iste · yönlendir), Reddet,
- * TEK birincil (Onayla; dönen görevde Yeniden gönder). Yalnız ERP'nin o adımda açtığı işlemler.
- */
 function Actions({ item, working, onAction, foot = false }) {
   const { t } = useLocale()
   const primary = primaryOf(item)
@@ -84,12 +80,6 @@ function Actions({ item, working, onAction, foot = false }) {
   )
 }
 
-/**
- * Görevin penceresi — Self Servis / Ticket kayıt penceresiyle aynı: masaüstünde ortada pencere (üst
- * şerit: tür, eylemler, kapat), telefonda alttan çekmece (eylemler alt şeritte). Kapanınca odak
- * açan satıra döner. İşi başka bir onaycı kapattıysa eylemler çizilmez, pencere kapanınca liste
- * yenilenir (`onStale`). Kapanış hareketi oynasın diye son görev kapanırken de çizilir.
- */
 export function ApprovalSheet({ item, working, onOpenChange: onOpen, onAction, onStale }) {
   const { t } = useLocale()
   const mobile = useIsMobile()

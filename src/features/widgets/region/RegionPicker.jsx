@@ -6,7 +6,6 @@ import { useLocale } from "@/hooks/useLocale"
 import { bcp47 } from "@/lib/intl-cache"
 import { cn } from "@/lib/utils"
 
-/** Bölge seçimi: en çok üç; son kalan bölge çıkarılamaz (kart boş kalmasın). */
 export function RegionPicker({ ids, onToggle }) {
   const { t, locale } = useLocale()
   const country = useMemo(

@@ -13,11 +13,6 @@ const OPTS_DATE = { day: "numeric", month: "long", weekday: "long" }
 const OPTS_SHORT = { day: "numeric", month: "short" }
 const OPTS_WD = { weekday: "long" }
 
-/**
- * Sıradaki resmî tatil — Türkiye takvimi (`lib/holidays`): kaç gün kaldı,
- * yarım günlük arife, köprü önerisi ("Cuma izin alırsan 4 gün") ve ardından
- * gelen iki tatil.
- */
 export function HolidayWidget({ ctx, className }) {
   const { now } = ctx
   const { t, locale } = useLocale()
@@ -39,8 +34,8 @@ export function HolidayWidget({ ctx, className }) {
     >
       {next ? (
         <PageBody pager={pager} as="div" className="flex min-h-0 flex-1 flex-col">
-          {/* Dar kartta (içerik < 16rem) büyük rakam yer kaplıyor, her şey sıkışıyordu:
-              geri sayım tarihin yanında hap, ad en çok iki satır, köprü kutusu sıkı. */}
+          {
+}
           <div className="mt-2 flex items-end justify-between gap-3 @max-[16rem]/widget:mt-1.5 @max-[16rem]/widget:block">
             <span className="min-w-0">
               <span

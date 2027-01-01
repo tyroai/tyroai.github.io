@@ -7,17 +7,9 @@ import { number } from "../../../kinds"
 import { MAX_RECEIPTS } from "../../useExpenseRows"
 import { receiptsAddId, receiptsCameraId, receiptsPickId } from "./headReceipts"
 
-// Alt şeridin yuvarlak düğmesi (ⓘ ve Anlat'ın boyunda: 48 px, ince çerçeve).
 const ROUND =
   "relative grid size-12 shrink-0 place-items-center rounded-full border border-border bg-background text-foreground/85 shadow-xs transition hover:bg-foreground/[0.04] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 disabled:opacity-45 [&_svg]:size-5"
 
-/**
- * TELEFONDA MASRAFIN FİŞ DÜĞMELERİ — alt şeritte "Gözden geçir"in solunda: Fotoğraf çek ve Fiş
- * ekle (yalnız simge; adları ekran okuyucuda). Gövdede fiş kutusu yok: fiş eklenince küçük
- * resimler başlıkta belirir (`ReceiptBar` `footer`). Düğmeler şeridin gizli seçicilerine basar —
- * basışın içinde (Safari sonradan açılan seçiciyi engeller). Fiş ekle'nin köşesinde fiş sayısı;
- * sınır dolunca ikisi de kapanır. `receipts`: akışın fiş nesnesi.
- */
 export function ReceiptFoot({ idBase, receipts }) {
   const { t, locale } = useLocale()
   const n = receipts?.list.length ?? 0
@@ -30,7 +22,6 @@ export function ReceiptFoot({ idBase, receipts }) {
       })}`
     : t("selfService.form.receiptAdd")
   return (
-    // Masraf turunun "Fişler" adımı telefonda burayı gösterir (gövdede fiş kutusu yok).
     <div data-tour="req-receipts" className="flex shrink-0 gap-2">
       <button
         type="button"

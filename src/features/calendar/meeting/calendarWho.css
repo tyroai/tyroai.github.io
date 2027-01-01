@@ -1,10 +1,4 @@
-/*
- * Yeni toplantı penceresinin katılımcı seçicisi (çipler, arama kutusu, öneri listesi) ve müsaitlik
- * satırı. DÜZ CSS (Tailwind'e sınıf eklenmez, bütçe dolu); değişkenler `calendarMeeting.css`teki
- * gibi `.cal-pop` ve `.cal-sheet-body` kökünden gelir. Pencerenin kabuğu ve alanları `calendarMeeting.css`te.
- */
 
-/* ── Katılımcılar: çipler, arama kutusu, öneri listesi ───────────────────────────────────────── */
 .cal-who-tile {
   align-items: flex-start;
   padding-block: 0.625rem;
@@ -46,7 +40,6 @@
   display: inline-grid;
   place-items: center;
   flex: none;
-  /* Hedef en az 24 px: kök yazı boyu alçak pencerede küçülür, rem tek başına 24'ün altına iner. */
   width: max(1.5rem, 24px);
   height: max(1.5rem, 24px);
   padding: 0;
@@ -70,7 +63,6 @@
   outline: 2px solid color-mix(in oklch, var(--brand-text) 70%, transparent);
   outline-offset: 1px;
 }
-/* İsteğe bağlı çip: kesikli çerçeve, zorunludan bir bakışta ayrılır. */
 .cal-who-chip[data-optional] {
   border-style: dashed;
 }
@@ -127,7 +119,6 @@
   white-space: nowrap;
 }
 
-/* ── Zorunlu ve isteğe bağlı seçiciler: alt alta; ikincisi "+ İsteğe bağlı" ile açılır ───────── */
 .cal-who-second {
   margin-block-start: 0.5rem;
 }
@@ -144,7 +135,6 @@
   }
 }
 
-/* ── Müsaitlik satırı: durum paletten bağımsız (yeşil boş, turuncu meşgul, gri bilinmiyor) ───── */
 .cal-avail {
   display: flex;
   flex-wrap: wrap;
@@ -159,7 +149,6 @@
   font-weight: 500;
   line-height: 1.35;
 }
-/* Bilinmeyen müsaitlik (gri ton): `--muted-foreground` bu açık gri zeminde 4,5:1'in altında kalır. */
 :is(.cal-pop, .cal-sheet-body) .cal-avail[data-tone="mute"] {
   --t-ink: var(--cal-mute);
 }
@@ -177,7 +166,6 @@
   font-weight: 400;
 }
 
-/* Dokunmatik: hedefler ≥ 44 px (kişi çipi de 44 px boyunda, kaldır düğmesi çipin ucunda). */
 @media (pointer: coarse) {
   .cal-who-input {
     min-height: 2.75rem;

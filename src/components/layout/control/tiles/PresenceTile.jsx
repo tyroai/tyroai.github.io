@@ -6,11 +6,6 @@ import { usePresence } from "../usePresence"
 import { TileShell } from "./TileShell"
 import { TileTip } from "./TileTip"
 
-/**
- * Teams durumu: simgenin köşesinde durumun rengi, altında durum — Teams'in kendi etkinliği varsa
- * onun adı ("Toplantıda", "Görüşmede"), yoksa durum ("Müsait", "Meşgul" …);
- * izin yoksa "Bağlan". Dokununca seçenekler panelin içinde (`PresenceDetail`).
- */
 export function PresenceTile({ onOpen, ...shell }) {
   const { t } = useLocale()
   const p = usePresence()

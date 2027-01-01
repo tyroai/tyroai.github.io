@@ -5,7 +5,6 @@ import { deviceEngine, translateTexts } from "@/lib/tibot/ticketTranslate"
 export type TranslateStatus = "idle" | "working" | "done" | "unsupported" | "error"
 
 interface State {
-  /** Hangi talebin çevirisi (pencere başka talebe geçince çeviri kendiliğinden kapanır). */
   key: unknown
   on: boolean
   status: TranslateStatus
@@ -15,14 +14,8 @@ interface State {
 
 const OFF: Omit<State, "key"> = { on: false, status: "idle", progress: null, texts: new Map() }
 
-// Son seçilen dil oturum boyunca hatırlanır; varsayılan Türkçe (ürün sahibinin kararı).
 let lastTarget = "tr"
 
-/**
- * Talep penceresinin çevirisi: `translate(dil)` konu ve notları çevirir, `showOriginal()` asıl
- * metne döner, `tx(metin)` ekranda gösterilecek hâli verir. `ready`: cihazda çeviri var mı
- * (`null` = henüz bilinmiyor).
- */
 export function useTicketTranslation(texts: readonly string[], key: unknown) {
   const [ready, setReady] = useState<boolean | null>(null)
   const [target, setTarget] = useState(lastTarget)
@@ -40,7 +33,6 @@ export function useTicketTranslation(texts: readonly string[], key: unknown) {
 
   const current = state.key === key ? state : { key, ...OFF }
 
-  // Çevirinin kendisi: durumu yalnız beklemeden sonra yazar (etkiden de güvenle çağrılır).
   const runTranslation = useCallback(
     async (lang: string): Promise<TranslateStatus | null> => {
       const id = ++runRef.current
@@ -61,7 +53,6 @@ export function useTicketTranslation(texts: readonly string[], key: unknown) {
     [texts, key],
   )
 
-  /** Kişinin bastığı çeviri. Sonuç durumu döner (çağıran bildirim gösterir); yerini yeni çeviri aldıysa `null`. */
   const translate = useCallback(
     (lang: string) => {
       lastTarget = lang
@@ -72,8 +63,6 @@ export function useTicketTranslation(texts: readonly string[], key: unknown) {
     [key, runTranslation],
   )
 
-  // Talep değişir (yeni not, düzenlenen konu): çeviri açıkken henüz çevrilmemiş metin gelirse o da
-  // çevrilir. Öncekiler önbellekten gelir, yalnız yeni metin çevirmene gider.
   const missing =
     current.on &&
     current.status === "done" &&

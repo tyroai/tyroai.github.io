@@ -3,18 +3,11 @@ import { fetchMeetingInsight } from "@/lib/meetingInsights"
 import { VOID_STATUSES } from "@/lib/selfServiceStatus"
 import { fetchTeamLeave } from "@/lib/selfServiceTeamApi"
 
-/**
- * Yönetici paketi — doğrudan bağlınla 1:1'e "Hazırlan": kişinin kalan ve yaklaşan izni (ERP,
- * yalnız bağlın için görünen bakiye), son birebir görüşmenin tarihi ve (izin verildiyse) Copilot
- * özeti, Planner'da ikinizin de atandığı açık işler. Hepsi tıklamada, süre sınırlı; düşen kaynak
- * sessizce atlanır. Bağlam yalnız kişinin kendi sohbetine gider.
- */
 const DAY = 86_400_000
 const LOOKBACK_DAYS = 60
 const lower = (s) => String(s ?? "").toLowerCase()
 const addressesOf = (p) => [p?.address, p?.upn].map(lower).filter(Boolean)
 
-/** Toplantı doğrudan bağlınla 1:1 mi: senden başka tek kişi ve bağlıların arasında. */
 export function oneOnOneReport(event, reports, myAddress) {
   const me = lower(myAddress)
   const others = new Set(
@@ -27,7 +20,6 @@ export function oneOnOneReport(event, reports, myAddress) {
   return (reports ?? []).find((p) => addressesOf(p).includes(only)) ?? null
 }
 
-/** Planner'da ikinizin de atandığı açık işler, teslimi yakın önce (en çok beş). */
 export function sharedTasks(tasks, userId) {
   if (!userId) return []
   return (tasks ?? [])
@@ -37,7 +29,6 @@ export function sharedTasks(tasks, userId) {
     .slice(0, 5)
 }
 
-/** Bugün ya da sonra biten izinler (reddedilen, iptal, taslak düşer), başlangıca göre. */
 export function upcomingLeave(leaves, now) {
   const today = new Date(now)
   today.setHours(0, 0, 0, 0)
@@ -49,7 +40,6 @@ export function upcomingLeave(leaves, now) {
 
 const graphTime = (v) => (v?.dateTime ? new Date(`${v.dateTime.replace(/Z$/, "")}Z`) : null)
 
-/** Kişiyle son birebir görüşme (son 60 gün): `{ start, end, joinUrl }` ya da `null`. */
 async function lastMeetingWith(instance, account, person, now) {
   const p = new URLSearchParams({
     startDateTime: new Date(now - LOOKBACK_DAYS * DAY).toISOString(),
@@ -82,7 +72,6 @@ async function lastMeetingWith(instance, account, person, now) {
 const within = (promise, ms) =>
   Promise.race([promise.catch(() => null), new Promise((r) => setTimeout(() => r(null), ms))])
 
-/** Bağlamın verisi: `{ remain, upcoming, last, recap, tasks }` (bilinmeyen alan `null`). */
 export async function gatherOneOnOne(instance, account, person, now = Date.now()) {
   const [leave, last, tasks] = await Promise.all([
     within(fetchTeamLeave([{ ...person, relation: "report" }]), 6000),

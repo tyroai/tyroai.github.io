@@ -6,7 +6,6 @@ import { useIsMobile } from "@/hooks/use-mobile"
 import { useLocale } from "@/hooks/useLocale"
 import "./flow.css"
 
-/** Akışın kabı: masaüstünde pencere, telefonda alt çekmece (kendi başlığı ve kapatması var). */
 export function FlowWindow({ open, onOpenChange, title, onEscape, children }) {
   const phone = useIsMobile()
   if (phone)
@@ -30,7 +29,6 @@ export function FlowWindow({ open, onOpenChange, title, onEscape, children }) {
   )
 }
 
-/** Üst sıranın kapatma düğmesi (yalnız pencerede; çekmecenin kendi kapatması var). */
 export function FlowClose({ onClose }) {
   const { t } = useLocale()
   const phone = useIsMobile()

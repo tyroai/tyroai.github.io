@@ -1,12 +1,5 @@
 import { useSyncExternalStore } from "react"
 
-/**
- * "Asistan çalışıyor" — sohbetin ilk mesajında bir kez, sohbet başlığının çizgisinin hemen altında
- * geçici şerit (`ChatHeader` › `FirstReplyStrip`). Eskiden Sonner bildirimiydi: sağ panelde sağ
- * üstte ayrı bir kart, sayfada ekranın üstü (ürün sahibi: "başlığın altında geçici şerit gibi
- * çıksın, kapatma tuşu olsun"). Kalıcı tek `ChatScreen` olduğu için durum modül düzeyinde: sayfa ↔
- * panel geçişinde şerit kaybolmaz. `duration` sonra kendiliğinden kalkar; × hemen kaldırır.
- */
 let visible = false
 let timer = null
 const listeners = new Set()

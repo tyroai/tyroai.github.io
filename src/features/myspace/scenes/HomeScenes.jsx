@@ -42,11 +42,9 @@ import "./scenes.css"
 
 const TIME = { hour: "2-digit", minute: "2-digit" }
 const UNDO_MS = 8000
-// Panel panonun yanına bu enden sonra sığar (`scenes.css`teki kap sorgusuyla aynı: 60rem).
 const SIDE_FROM = 960
 const MANUAL = ["manual"]
 
-/** Şeridin eni panelin yana sığacağı kadar mı (kap sorgusunun JS karşılığı). */
 function useWide(ref) {
   const [wide, setWide] = useState(true)
   useLayoutEffect(() => {
@@ -61,16 +59,6 @@ function useWide(ref) {
   return wide
 }
 
-/**
- * SAHNELER — Anasayfa'nın üstünde sahne şeridi (Sabah · Gün içi · Akşam · Yolda, kişinin kurdukları
- * ve "+ Sahne"), altında açık sahnenin panosu (`HomeBoard`, sahnenin kendi kaydıyla; sahne
- * değişince pano baştan kurulur). TYRO sahneyi saate ve takvime göre sessizce açar (not ve Geri al
- * yok, ürün sahibi); elle seçim o dilim boyunca korunur (`lib/scenes`).
- * "Sahneyi düzenle" sahne panelini açar (`ScenePanel`): geniş ekranda panonun yanında sütun, dar
- * ekranda sağ panel, telefonda alt çekmece. Panel yalnız düzenlerken görünür: normal hâlde pano tam
- * genişliktir ve sayfa her açılışta panelsiz gelir (açık/kapalı saklanmaz).
- */
-// Simge değişiminin yayı: Yedek düzendeki "Anasayfayı düzenle" düğmesiyle aynı.
 const SWAP = { type: "spring", stiffness: 420, damping: 28 }
 
 export function HomeScenes({ env, kadran = false, lead = null, calm = null }) {
@@ -79,17 +67,11 @@ export function HomeScenes({ env, kadran = false, lead = null, calm = null }) {
   const { cal, now: nowMs } = env.ctx
   const events = cal?.events
   const signals = useMemo(() => sceneSignals(events, nowMs), [events, nowMs])
-  // Takvim gelmeden karar verilmez: yolculuk ve toplantı kuralları yanlış sahneyi açmasın.
   const ready = cal?.status !== "loading"
-  // Saat kuralı takvimi beklemez: sahne ilk boyamadan önce saate göre açılır (akşam açılan sayfa
-  // önce Gün içi'ni gösterip Akşam'a atlamasın). Takvim gelince aşağıdaki adım yolculuk/toplantı
-  // kurallarını uygular; bu dilimin kilidi (`hold`) ona bırakılır.
   useLayoutEffect(() => {
     const s = readSceneState()
     const next = autoStep(s, sceneSignals([], nowMs), new Date(nowMs))
     if (next && next.scene !== s.scene) writeSceneState({ ...next, hold: s.hold })
-    // Yalnız ilk boyamada.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
   useEffect(() => {
     if (!ready) return
@@ -100,22 +82,17 @@ export function HomeScenes({ env, kadran = false, lead = null, calm = null }) {
   const strip = useRef(null)
   const wide = useWide(strip)
   const phone = useIsMobile()
-  // Panel yalnız "Sahneyi düzenle"ye basınca açılır (geniş ekranda sütun, dar ekranda çekmece).
   const [open, setOpen] = useState(false)
   const names = new Map(state.custom.map((x) => [x.id, x.name]))
   const nameOf = (id) => names.get(id) ?? t(`homeLayout.scenes.${id}`)
   const ruleText = (id) => {
     if (!isBuiltIn(id)) return null
-    // "Elle" seçili sahnenin altında bilgi taşımaz: yalnız TYRO'nun kuralı yazılır.
     const r = ruleOf(state, id)
     return r === "manual" ? null : t(`homeLayout.scenes.rule.${id}.${r}`)
   }
-  // Kadran'da şerit hep "Simgeler" (yalnız seçilinin adı) ve selamlamanın satırında (`lead`).
   const stored = useSyncExternalStore(subscribeSceneStrip, readSceneStrip, readSceneStrip)
-  // Kadran'da düğme kısa ve ayar simgeli ("Düzenle", prototip).
   const editKey = kadran ? "homeLayout.scenes.editShort" : "homeLayout.scenes.editScene"
   const variant = kadran ? "icons" : stored
-  // TYRO'nun sıradaki adımı (seçicide "Sonra ☾ Akşam 17:00"); takvim gelmeden tahmin edilmez.
   const upcoming = useMemo(
     () => (ready ? nextScene(state, signals, new Date(nowMs)) : null),
     [ready, state, signals, nowMs],
@@ -133,7 +110,6 @@ export function HomeScenes({ env, kadran = false, lead = null, calm = null }) {
   const current = state.scene
   const builtIn = isBuiltIn(current)
   const side = wide && open
-  // Yan panel açıkken Escape düzenlemeyi bitirir (açık bir pencere ya da menü yoksa); odak düğmeye döner.
   useEffect(() => {
     if (!side) return undefined
     const onKey = (e) => {
@@ -151,7 +127,6 @@ export function HomeScenes({ env, kadran = false, lead = null, calm = null }) {
     const next = addScene(state, name, id)
     if (!next) return
     copyLayout(current, id)
-    // Yeni sahne elle seçilmiş sayılır: TYRO bu dilimde başka sahneye geçmez.
     writeSceneState(pickScene(next, id, signals, new Date(nowMs)))
   }
   const remove = () => {
@@ -171,14 +146,11 @@ export function HomeScenes({ env, kadran = false, lead = null, calm = null }) {
       },
     })
   }
-  // Yerleşim düzenlemesinde sahne paneli kapanır (geniş ekranda da): sağ üstteki sahne düğmesi
-  // "Bitti"de kalıp düzenleme çubuğunun "Bitti"siyle üst üste gelmesin; ekranda tek "Bitti" olur.
   const arrange = () => {
     setOpen(false)
     setBoardEditing(true)
   }
 
-  // Pano kendi parçalarını verir (`board`); kapsayıcıyı ekranın eni seçer.
   const panel = (board) => {
     const title = t("homeLayout.scenes.panelTitle", { scene: nameOf(current) })
     const body = (close) => (
@@ -201,7 +173,6 @@ export function HomeScenes({ env, kadran = false, lead = null, calm = null }) {
           )
         }
         sceneName={nameOf}
-        // Kural değişince sahne yerinde kalır; TYRO yeni kuralı bir sonraki dilimde uygular.
         onRule={(r) =>
           builtIn &&
           writeSceneState(pickScene(setRule(state, current, r), current, signals, new Date(nowMs)))
@@ -236,7 +207,6 @@ export function HomeScenes({ env, kadran = false, lead = null, calm = null }) {
     )
   }
 
-  // Sade Anasayfa: selam satırı şeritsiz, pano yalnız brifing (`HomeBoard` › `calm`).
   if (calm)
     return (
       <>
@@ -269,14 +239,12 @@ export function HomeScenes({ env, kadran = false, lead = null, calm = null }) {
           }
         />
         <span className="scn-gap" />
-        {/* Düzenleme kipi bakışta okunsun (Yedek düzendeki yüzen düğmenin dili): açıkken düğme
-            paletin dolgusuna döner, simge yay hareketiyle onay işaretine çevrilir, adı "Bitti" olur ve
-            çevresinde palet halesi durur; açılırken hale bir kez genişleyip söner. */}
+        {
+}
         <ActionButton
           tone={open ? "prominent" : "soft"}
           size="toolbar"
           data-board-edit-toggle=""
-          // Anasayfa turunun "düzenle" adımı (Yedek düzende sağ alttaki düğme) burada bu düğmeyi gösterir.
           data-tour="home-edit"
           data-editing={open ? "" : undefined}
           aria-expanded={open}

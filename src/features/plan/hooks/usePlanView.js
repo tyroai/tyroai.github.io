@@ -1,6 +1,5 @@
 import { useCallback, useState } from "react"
 
-// Kişisel veri değil (yalnız görünüm seçimi): çıkışta silinmesi gerekmez.
 const KEY = "tyro-plan-view-v1"
 const VIEWS = new Set(["list", "grid"])
 
@@ -13,10 +12,6 @@ function read() {
   }
 }
 
-/**
- * Planlama'nın görünümü (Liste · Takvim): en son bırakılan hatırlanır (ürün sahibi), sayfa her
- * açılışta oradan başlar. Depo kapalıysa Liste.
- */
 export function usePlanView() {
   const [view, setView] = useState(read)
   const change = useCallback((next) => {
@@ -25,7 +20,6 @@ export function usePlanView() {
     try {
       window.localStorage.setItem(KEY, next)
     } catch {
-      // Depo kapalı: seçim yalnız bu açılışta.
     }
   }, [])
   return [view, change]

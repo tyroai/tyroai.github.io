@@ -1,12 +1,4 @@
-/**
- * Temsilci atamaları — Self Servis'in "Temsilciler" sekmesi (saf model). Satırları görevli okur
- * (`api/lib/selfServiceRecords.js`), yazım F&O OData'ya (`api/lib/selfServiceDelegate.js`).
- * Kişinin verdiği (`out`) ve ona verilen (`in`) atamalar. F&O sonlandırılan atamayı silmez,
- * `Enabled = No` yapar ("Kapatıldı").
- */
-// Dataverse seçenek değeri (`delegateSubmit.js` › `ENABLED_YES`).
 const ENABLED_YES = 200000001
-// Kullanıcı kimliği ERP'de adresin @'ten önceki kısmı; ad ve fotoğraf Graph'tan bu adresle.
 const DOMAIN = "@tyrotech.example"
 const HOUR = 3_600_000
 
@@ -15,13 +7,8 @@ const lower = (v) =>
     .trim()
     .toLowerCase()
 
-/** Adresin ERP kullanıcısı (`delegateSubmit.js` › `aliasOf`). */
 export const userIdOf = (address) => lower(address).split("@")[0]
 
-/**
- * Kaydın takvim günü (yerel gece yarısı). Bitiş 3 saat geri alınır: ERP bitişi `23:59:59Z`
- * yazıyor, İstanbul'da bu ertesi günün 02:59'u — ekranda bir gün fazla görünmesin.
- */
 function dayOf(iso, back = 0) {
   const t = Date.parse(iso ?? "")
   if (!Number.isFinite(t)) return null
@@ -29,11 +16,6 @@ function dayOf(iso, back = 0) {
   return new Date(d.getFullYear(), d.getMonth(), d.getDate())
 }
 
-/**
- * ERP satırları → `[{ id, direction, user, address, start, end, enabled }]`. `direction`: "out"
- * (kişi devretti, `user` temsilci) ya da "in" (kişiye devredildi, `user` devreden). Kişinin
- * kendisine dönük ya da tarihsiz satır düşer.
- */
 export function toDelegations(rows, uid) {
   const me = lower(uid)
   const out = []
@@ -57,7 +39,6 @@ export function toDelegations(rows, uid) {
   return out
 }
 
-/** "active" · "upcoming" · "ended" · "closed" (F&O'da kapatılmış). */
 export function delegationStatus(d, now = new Date()) {
   if (!d.enabled) return "closed"
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate())
@@ -68,7 +49,6 @@ export function delegationStatus(d, now = new Date()) {
 
 const ORDER = { active: 0, upcoming: 1, ended: 2, closed: 3 }
 
-/** Sıra: aktif, yaklaşan (yakın önce), sonra bitmiş ve kapatılmış (yeni önce). */
 export function sortDelegations(items, now = new Date()) {
   return [...(items ?? [])]
     .map((d) => ({ ...d, status: delegationStatus(d, now) }))
@@ -79,6 +59,5 @@ export function sortDelegations(items, now = new Date()) {
     })
 }
 
-/** Sekmenin sayısı: yürürlükteki ve yaklaşan atamalar (iki yön). */
 export const openDelegations = (items, now = new Date()) =>
   (items ?? []).filter((d) => ["active", "upcoming"].includes(delegationStatus(d, now))).length

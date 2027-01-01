@@ -3,12 +3,6 @@ import { bindDrag, bindDragPreview, createAutoScroll, dragThreshold } from "@ui-
 
 const TARGET = "[data-plan-drop]"
 
-/**
- * Görevi bir güne sürükleyip bırakma (Vercel UI SDK): `bindDrag` işaretçiyi izler (eşik, Escape ile
- * vazgeçme), `bindDragPreview` satırın kopyasını imlecin altında taşır, `createAutoScroll` kenara
- * yaklaşınca kaydırır. Hedef `data-plan-drop="yyyy-mm-dd"` taşıyan öğedir; üstündeyken `data-over`.
- * Dönen `handlers(id)` satıra yayılır; sürükleme bittiyse ardından gelen tıklama yutulur.
- */
 export function useTaskDrag(onDrop) {
   const stop = useRef(null)
   const dragged = useRef(false)
@@ -24,9 +18,7 @@ export function useTaskDrag(onDrop) {
         event.stopPropagation()
       },
       onPointerDown: (event) => {
-        // Yalnız fare ve kalem: dokunmada satır kaydırmayı engellemesin.
         if (event.button !== 0 || event.pointerType === "touch") return
-        // Satırın gövdesi de düğme (ayrıntıyı açar): yalnız sondaki eylemler sürüklemeyi başlatmaz.
         if (event.target.closest("[data-no-drag]")) return
         const el = event.currentTarget
         let preview = null
@@ -66,7 +58,6 @@ export function useTaskDrag(onDrop) {
             finish()
             stop.current = null
             if (!canceled && key) onDrop(id, key)
-            // Tıklama olayı gelmezse (öğe dışında bırakma) bayrak takılı kalmasın.
             setTimeout(() => (dragged.current = false), 0)
           },
         })

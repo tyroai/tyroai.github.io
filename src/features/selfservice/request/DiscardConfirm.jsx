@@ -9,21 +9,10 @@ import { useLocale } from "@/hooks/useLocale"
 import { useReturnFocus } from "@/hooks/useReturnFocus"
 import { cn } from "@/lib/utils"
 
-// Sohbet rıhtımı Escape'i pencerede dinliyor: onayı kapatan Escape rıhtımı kapatmasın.
 const keepEscape = (e) => e.stopPropagation()
-// Etiket kırılmaz: uzun dillerde (ru, ar) iki düğme yan yana sığmazsa alt alta geçer. `flex-1`
-// yalnız yan yanayken: dikey dizilimde yüksekliği ezer (düğme yazı boyuna çöker).
 const BUTTON =
   "inline-flex h-11 items-center justify-center gap-2 whitespace-nowrap rounded-full px-4 text-[0.875rem] font-semibold transition min-[400px]:flex-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 focus-visible:ring-offset-2 focus-visible:ring-offset-popover pointer-coarse:h-12 [&_svg]:size-[1.125rem] [&_svg]:shrink-0"
 
-/**
- * "Girdiklerin ne olsun?" — dolu talep formu Escape, ×, Vazgeç ya da Geri ile kapatılmak
- * istenince. Üç yol: taslak olarak saklayıp kapat (ilk odak burada: yıkıcı değil, bir sonraki
- * açılışta form kaldığı yerden döner), forma dön (Escape de), sil ve kapat. Formda ne olduğu tek
- * satırda (`summary`: "3 kalem · ₺4.150,00 · 2 fiş"; `icon`: talebin simgesi) ve açıklamaya
- * dahil, ekran okuyucu da duyurur. `edit`: düzenlenen v2 taslağı — "ERP'ye kaydet" ve
- * "Değişiklikleri at" (taslak ERP'de eski hâliyle kalır). Kapatan iki yolda odak onayı açan öğeye dönmez (form verir).
- */
 export function DiscardConfirm({
   open,
   onKeep,
@@ -38,7 +27,6 @@ export function DiscardConfirm({
   const closing = useRef(false)
   const save = useRef(null)
   const back = useReturnFocus(null, fallback)
-  // Onay kapanırken üst bileşen özeti boşaltır: kapanış animasyonunda kutu yerinde kalsın.
   const [shown, setShown] = useState(summary)
   if (open && summary !== shown) setShown(summary)
   const leave = (fn) => () => {
@@ -63,7 +51,7 @@ export function DiscardConfirm({
           }}
           className="fixed left-1/2 top-1/2 z-[60] w-[calc(100vw-2rem)] max-w-[25rem] -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-[1.5rem] bg-popover p-6 text-popover-foreground shadow-[0_32px_64px_-24px_rgb(0_0_0/0.45),0_12px_24px_-12px_rgb(0_0_0/0.18)] ring-1 ring-foreground/10 duration-200 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-open:slide-in-from-bottom-2 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95 dark:shadow-[0_32px_64px_-24px_rgb(0_0_0/0.8)]"
         >
-          {/* Üstte markanın sakin hâlesi: karar yıkıcı değil, taslak güvende. */}
+          { }
           <span
             aria-hidden="true"
             className="pointer-events-none absolute inset-x-0 top-0 h-32 bg-[radial-gradient(75%_100%_at_12%_0%,color-mix(in_oklab,var(--brand-via)_14%,transparent),transparent)]"

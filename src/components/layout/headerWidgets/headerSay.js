@@ -1,10 +1,5 @@
 import { useSyncExternalStore } from "react"
 
-/**
- * Header'daki widget pencerelerinin duyurusu (görünüm, renk): pencere kapanınca da kalan canlı
- * bölge tepsinin kökünde (`HeaderWidgets`). Aynı metin yeniden duyurulsun diye sıfır genişlikli
- * boşlukla değişir.
- */
 let said = ""
 const subs = new Set()
 

@@ -6,13 +6,6 @@ import { FieldTile } from "../../field/FieldTile"
 import { HeadPicker } from "./HeadPicker"
 import { PILL } from "./headUi"
 
-/**
- * Seçici karo (kimin adına · şirket): solda ikon kutusu (değeri hep dolu: ✓), etiket ve kalın
- * değer; karonun tamamı düğme, basınca altında liste açılır (`HeadPicker`). `pill`: etiketin
- * yanında marka tonlu etiket ("Başkası adına"); `sub`: değerin yanında soluk ek (şirketin
- * unvanı); `swap`: ikon değişince (kendim → başkası) kısa geçiş. Erişilebilir ad etiket + değer;
- * kimlikler `${id}-label` · `${id}-value` (liste adını etiketten alır).
- */
 export function SelectCell({ id, icon, swap, label, value, sub, pill, picker, className }) {
   return (
     <div className={cn("min-w-0", className)}>
@@ -61,12 +54,6 @@ export function SelectCell({ id, icon, swap, label, value, sub, pill, picker, cl
   )
 }
 
-/**
- * Masraf açıklaması karosu: karonun tamamı etiket, içinde yazı alanı (en çok `max` harf); nereye
- * basılsa alan odaklanır. Boşsa varsayılan ("Ekim 26 | TYRO Self Servis | <ad>") gönderilir: karo hep dolu
- * (✓). Ne işe yaradığı (`hint`) ⓘ balonunda — düğme etiketin içinde duramaz, karonun sağ ucuna
- * kardeş olarak oturur (yeri `trailing`de boş tutulur). Sınıra yaklaşınca harf sayısı (`count`).
- */
 export function TitleCell({
   id,
   icon,
@@ -110,7 +97,6 @@ export function TitleCell({
           type="text"
           value={value}
           onChange={(e) => onChange(e.target.value)}
-          // Başlığı yazıp Enter'a basmak formu göndermesin (kalemler daha boş olabilir).
           onKeyDown={(e) => e.key === "Enter" && !e.nativeEvent.isComposing && e.preventDefault()}
           placeholder={placeholder}
           maxLength={max}

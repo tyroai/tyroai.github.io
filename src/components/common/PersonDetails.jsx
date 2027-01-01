@@ -17,20 +17,6 @@ import "./personParts.css"
 
 const telOf = (value) => `tel:${value.replace(/[^\d+]/g, "")}`
 
-/**
- * Kişinin iletişim satırları ve yöneticisi (dizin profili, `usePersonProfile`): e-posta
- * (kopyala), iş ve cep telefonu (`tel:`), şirket · şehir, yöneticisi. `roomy` (bölmede): telefonlar
- * da kopyalanır, dokunmatik hedefler 44 px.
- * Kişi kartı (`PersonCard`) ve Ekibim'in kişi bölmesi paylaşır. Yalnız dizinde olan satırlar
- * çizilir: boş "Telefon —" satırı, telefonu olmadığını değil bilmediğimizi söylerdi. Profil yoksa
- * (yükleniyor, okunamadı) yalnız bilinen adres.
- *
- * `hideCompany`: şirket zaten başlıkta (Ekibim bölmesinin bilgi çipi) — satırda yalnız adres.
- *
- * `className`: iki bloğun (liste, yönetici) her birinin sınıfı. Yönetici satırını çağıran bağlar:
- * `renderManager(manager, row)` (`row(props)` satırı verilen düğme özellikleriyle çizer), yoksa
- * basınca `onManager(manager)`.
- */
 export function PersonDetails({
   profile: p,
   address,
@@ -112,7 +98,6 @@ function RowText({ label, value, lang }) {
   )
 }
 
-/** Telefon satırı: kendisi `tel:` bağlantısı; bölmede sağda kopyala düğmesi (masaüstünde arama yok). */
 function PhoneRow({ icon, label, value, roomy }) {
   return (
     <li className="pc-item">
@@ -125,7 +110,6 @@ function PhoneRow({ icon, label, value, roomy }) {
   )
 }
 
-/** Adres satırı: metin seçilebilir, sağdaki düğme kopyalar. */
 function CopyRow({ icon, label, value, roomy }) {
   return (
     <li className="pc-item">
@@ -147,7 +131,6 @@ function CopyButton({ value, labelKey, roomy }) {
       setCopied(true)
       setTimeout(() => setCopied(false), 1600)
     } catch {
-      // Pano kapalı (izin yok) — satırın kendisi seçilebilir metin, kopyalanabilir.
     }
   }
   const label = copied ? t("person.copied") : t(labelKey)
@@ -162,7 +145,7 @@ function CopyButton({ value, labelKey, roomy }) {
         data-roomy={roomy ? "" : undefined}
         data-copied={copied ? "" : undefined}
       >
-        {/* `key`: simge değişince küçük bir belirme (onay hissi). */}
+        { }
         <HugeiconsIcon
           key={copied ? "ok" : "copy"}
           icon={copied ? Tick02Icon : Copy01Icon}
@@ -177,14 +160,12 @@ function CopyButton({ value, labelKey, roomy }) {
   )
 }
 
-/** Yönetici satırı; `label` verilmezse "kişi kartına geç" (kart içinde yöneticiye geçiş). */
 export function ManagerRow({ manager, label, className, ...props }) {
   const { t } = useLocale()
   const photo = usePeoplePhotos(manager.address ? [manager.address] : []).get(manager.address)
   return (
     <button
       type="button"
-      // Adı satırın görünen yazısı; "karta geç" ipucunda (çağıranın etiketi varsa o).
       aria-label={label}
       title={t("person.openManager", { name: manager.name })}
       {...props}

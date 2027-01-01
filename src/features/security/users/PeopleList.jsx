@@ -10,10 +10,6 @@ import { usePeoplePhotos } from "@/hooks/usePeoplePhotos"
 import { catalogNameKey } from "@/lib/agentName"
 import { PersonRow } from "./PersonRow"
 
-/**
- * Liste klavyesi (Gmail/Linear): ↑/↓ satırlar arası odak, `x` odaktaki satırı seçer (Shift ile
- * aralık); Enter satırın kendi düğmesi.
- */
 function listKeys(e, toggle, canSelect) {
   const rows = [...e.currentTarget.querySelectorAll("[data-person-row]")]
   const at = rows.indexOf(document.activeElement)
@@ -29,7 +25,6 @@ function listKeys(e, toggle, canSelect) {
   rows[Math.min(rows.length - 1, Math.max(0, at + (e.key === "ArrowDown" ? 1 : -1)))]?.focus()
 }
 
-// Kısmi seçim: kutuda tik yerine çizgi (Gmail); ortak kutunun yalnız tikli görünüşü var.
 const MIXED =
   "data-[state=indeterminate]:border-primary data-[state=indeterminate]:bg-primary data-[state=indeterminate]:text-primary-foreground data-[state=indeterminate]:[&_svg]:hidden data-[state=indeterminate]:before:h-0.5 data-[state=indeterminate]:before:w-2 data-[state=indeterminate]:before:rounded-full data-[state=indeterminate]:before:bg-current data-[state=indeterminate]:before:content-['']"
 
@@ -47,10 +42,6 @@ function Skeleton() {
   )
 }
 
-/**
- * Kişiler listesi: başlık satırı (sayfanın hepsini seç + sütun adları), Gmail'in "filtrelenen
- * hepsini seç" bandı, satırlar; yükleniyor iskeleti, boş ve "filtreyle eşleşen yok" durumları.
- */
 export function PeopleList({
   ctx,
   list,
@@ -66,13 +57,11 @@ export function PeopleList({
   const { t, locale } = useLocale()
   const { status, authorizations, known, myUpn } = ctx
   const total = list.filtered.length
-  // Office fotoğrafları yalnız görünen sayfanın satırları için (850 değil, en çok sayfa boyu).
   const photos = usePeoplePhotos(
     list.shown.map((r) => r.upn),
     { size: 64 },
   )
   const { allAgents, allAiApps, businessApps } = useConfig()
-  // Ad → katalog kaydı: çiplerde Anasayfa'daki gerçek logo.
   const logos = useMemo(
     () =>
       new Map(
@@ -107,7 +96,7 @@ export function PeopleList({
           <Button onClick={onReset} variant="outline" className="h-9 px-3 text-[0.8125rem]">
             {t("security.people.clearFilters")}
           </Button>
-          {/* Aranan kişi listede yok: yazılan metinle "Kişi ekle" (M365); kutu adresi önerir. */}
+          { }
           {query.trim() && (
             <Button
               onClick={() => onAdd(query.trim())}
@@ -125,7 +114,7 @@ export function PeopleList({
   const headState = list.pageAllOn ? true : list.pageSomeOn ? "indeterminate" : false
   return (
     <div className="min-w-0">
-      {/* Gmail başlık satırı: sayfanın hepsini seç · sütun adları · sayaç ve sayfa okları. */}
+      { }
       {(showCheck || pager) && (
         <div className="flex min-h-11 items-center border-b border-border/60 pe-2">
           {showCheck &&
@@ -139,7 +128,6 @@ export function PeopleList({
                 />
               </span>
             ) : (
-              // Telefonda başlık satırında yalnız bu var: yazılı etiket, tüm satır dokunulur.
               <label className="flex min-h-11 flex-1 cursor-pointer items-center text-[0.8125rem] font-medium">
                 <span className="grid w-11 shrink-0 place-items-center ps-1">
                   <Checkbox

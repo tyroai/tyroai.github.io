@@ -3,11 +3,6 @@ import { SOURCES, sourceOfLoc } from "@/features/feed/lib/filesLocation"
 import { decodedUrl, under } from "@/features/feed/lib/filesPaths"
 import { STATUS } from "@/lib/graph"
 
-/**
- * Dosyalarım'ın kapsamı — saf: bulunulan konum ya da şeridin seçimi →
- * şeridin ışığı (`source`), aramanın sınırı (`scopeUrl`), hazır mı
- * (`scopeReady`) ve çözülemediyse sebebi (`scopeFailure`).
- */
 export function resolveScope({
   loc,
   rawSource,
@@ -32,7 +27,6 @@ export function resolveScope({
             : loc?.kind === "policyRoot" || loc?.kind === "corporate"
               ? POLICY_ROOT_URL
               : ""
-  // Kaynak şeridinin ışığı: konum varsa konumdan, yoksa adresteki `fsrc`ten.
   const source = loc
     ? (sourceOfLoc(loc) ??
       (loc.driveId && myDrive.id && loc.driveId === myDrive.id
@@ -54,8 +48,6 @@ export function resolveScope({
           : ""
   const scopeNeeded = Boolean(loc) || source !== "all"
   const scopeReady = !scopeNeeded || Boolean(scopeUrl)
-  // Kapsam ÇÖZÜLEMEDİ (D-3): sonsuz iskelet yerine sebebi. Klasör/kitaplık/sitede
-  // konumun okuması, OneDrive/SharePoint kapsamında sürücünün okuması.
   const scopeFailure = scopeReady
     ? null
     : loc && ["folder", "drive", "site"].includes(loc.kind)

@@ -1,9 +1,6 @@
-/* Kartlar düzeninin kimlik kartı (`IdentityCard`): üstte kişi, ortada üç karo, altta simgeli
-   satırlar. Karolar nötr zeminli (seçili kayıt paneliyle aynı ton); palet yalnız simgelerde. */
 .ssc-id {
   gap: 1rem;
 }
-/* Ad ve sicil aynı satırda: ad kısalır, "#sicil" hep görünür. */
 .ssc-id-line {
   display: flex;
   align-items: baseline;
@@ -34,9 +31,6 @@
   color: color-mix(in oklab, var(--muted-foreground) 76%, var(--foreground));
 }
 
-/* Karolar esnek sıra: kaç karo varsa (ekibi olmayanda iki) sırayı onlar doldurur, boş sütun
-   kalmaz; sığmayınca alta inen karo sırayı kaplar. Yönetici bir kademe geniş (ad çoğu zaman en
-   uzun değer), ekip bir kademe dar. */
 .ssc-id-tiles {
   display: flex;
   flex-wrap: wrap;
@@ -91,7 +85,6 @@ button.ssc-id-tile:focus-visible {
     background: color-mix(in oklab, var(--foreground) 8%, transparent);
   }
 }
-/* Yöneticinin adı iki satıra kadar iner (kesilmeden okunur); fotoğraf ilk satırın hizasında. */
 .ssc-id-person b {
   display: -webkit-box;
   -webkit-box-orient: vertical;

@@ -1,13 +1,7 @@
-/*
- * Günün okumasının gövdesi (`InsightBody` + `DayStrip`, tembel parça). Renkler kabın görünümünden
- * (`--ib-*`): koyu ipucunda beyaz mürekkep, cam ipucunda kartın mürekkebi ve paletin tonları.
- * Ölçüler token boylarından (11 · 12 · 13 · 14); satır 52 px, simge kutusu 28 px.
- */
 @layer components {
   .insight-body {
     display: flex;
     flex-direction: column;
-    /* Koyu ipucu (varsayılan): beyaz mürekkep. */
     --ib-fg: white;
     --ib-muted: rgb(255 255 255 / 0.62);
     --ib-track: rgb(255 255 255 / 0.08);
@@ -22,7 +16,6 @@
     --ib-btn: color-mix(in oklch, var(--brand-to) 70%, white);
     --ib-btn-ink: rgb(23 23 23);
   }
-  /* Cam ipucu (`InsightTip look="glass"`): kartın mürekkebi, paletin tonları. */
   .insight-glass .insight-body {
     --ib-fg: var(--foreground);
     --ib-muted: color-mix(in oklch, var(--muted-foreground) 76%, var(--foreground));
@@ -39,7 +32,6 @@
     --ib-btn-ink: var(--brand-on-brand);
   }
 
-  /* ŞERİT: düz iz, saat başı ince çizgi; toplantı dolu blok, önerilen odak kesik çerçeve. */
   .ib-strip {
     margin-top: 0.875rem;
   }
@@ -74,7 +66,6 @@
       background-color 160ms ease,
       box-shadow 160ms ease;
   }
-  /* Ardışık bloklar arasında 2 px ara: ayrı okunsun. */
   .ib-seg[data-kind="busy"] {
     background: var(--ib-busy);
     box-shadow: inset 0 0 0 1px transparent;
@@ -134,7 +125,6 @@
     font-size: var(--text-eyebrow, 0.6875rem);
     font-variant-numeric: tabular-nums;
   }
-  /* Seçili dilimin hikâyesi: tek satır, önünde dilimin rengi. */
   .ib-detail {
     display: flex;
     align-items: center;
@@ -171,7 +161,6 @@
     outline-offset: -1.5px;
   }
 
-  /* HİKÂYE SATIRLARI: tam genişlikte satır; götürdüğü yer varsa ok + üstüne gelince zemin. */
   .ib-rows {
     display: flex;
     flex-direction: column;
@@ -264,7 +253,6 @@
     }
   }
 
-  /* EYLEM: paletin düz dolgusu (geçiş yok); ne yapacağı altında. */
   .insight-body__act {
     display: flex;
     flex-direction: column;
@@ -330,7 +318,6 @@
     line-height: 1.4;
   }
 }
-/* Koyu temada kartın zemini koyu: blokların tonu bir kademe güçlü (iz üstünde seçilsin). */
 .dark .insight-glass .insight-body {
   --ib-busy: color-mix(in oklch, var(--brand-text) 42%, var(--card));
   --ib-busy-on: color-mix(in oklch, var(--brand-text) 64%, var(--card));

@@ -1,18 +1,13 @@
-/* Keşfet'in dar ekran parçaları: başlığın çentik payı, kayan şeritlerin uç gölgesi, hikâye halkası. */
 
 .feed-head {
   padding-top: 0.25rem;
 }
-/* Telefon ve tablet çentiği (< 1024 px) başlık çizgisinin ortasında asılı (22 px): yapışkan
-   başlık onun altında başlar, ortadaki sekme örtülmez. */
 @media (max-width: 1023px) {
   main[data-notch="on"] .feed-head {
     padding-top: 1.625rem;
   }
 }
 
-/* Yatay kayan şerit (çipler, hikâyeler): kaydırma çubuğu yok, sağ uç solar — devamı olduğu
-   kesik uçtan anlaşılır. */
 .feed-strip {
   scrollbar-width: none;
   -webkit-overflow-scrolling: touch;
@@ -25,7 +20,6 @@
   mask-image: linear-gradient(to left, #000 calc(100% - 2rem), transparent);
 }
 
-/* Bugünün hikâyesi: paletin üç durağıyla halka (Instagram'ın "yeni" halkası). */
 .feed-story-ring {
   background: conic-gradient(
     from 210deg,
@@ -36,8 +30,6 @@
   );
 }
 
-/* Ekibinin hikâyesi: her palette paletten ayrı duran yeşil halka (Instagram'ın "Yakın Arkadaşlar"
-   halkası). Bugün değilse soluk — gri halkanın ekipteki karşılığı. */
 .feed-story-ring-team {
   background: conic-gradient(
     from 210deg,
@@ -51,8 +43,6 @@
   background: color-mix(in oklch, var(--success) 50%, transparent);
 }
 
-/* Telefonun araması (`PhoneSearch`): sekme satırının sonunda sade büyüteç, açılınca alan + Vazgeç.
-   Dokunma hedefi 44 px; çerçevesiz — sekmelerin yanında düğme yığını gibi durmasın. */
 .feed-phone-search-btn {
   display: grid;
   place-items: center;
@@ -92,9 +82,6 @@
   outline-offset: -2px;
 }
 
-/* Etik hattı: ortak yüzen düğme (`fab`, 56 px daire); farede üstüne gelince adı yana açılır —
-   genişlik içerikten, dolgu simgeyi daireye ortalar (16 + 24 + 16). Dokunmatikte yalnız simge; ad
-   metni DOM'da kalır (erişilebilir ad). Yeri sayfa kabının sağ altı, `Fab` ile aynı 16 px. */
 .fab.feed-fab {
   display: flex;
   align-items: center;
@@ -114,9 +101,6 @@
   }
 }
 
-/* Dar kabın araç satırı (`NarrowTools`) her bölümde aynı boyda: Popüler'in çip şeridi (çip 2 rem,
-   dokunmatikte 2,25 rem + 0,25 rem pay) kadar. Sana özel'de yalnız arama var; satır kısalınca
-   içerik 4 px kayıyordu. */
 .feed-tools-row {
   min-height: calc(0.5rem + max(2.5rem, var(--spacing-control)));
 }
@@ -125,8 +109,6 @@
     min-height: calc(0.5rem + max(2.75rem, var(--spacing-control)));
   }
 }
-/* Bul'da araç satırı yok, kendi arama satırı onun yerinde: dar kapta öteki bölümlerin araç satırıyla
-   aynı yükseklikte başlar (sekme çizgisinin 0,5 rem altında). Telefonda araç satırı hiç yok. */
 @container feed (max-width: 63.99rem) {
   .feed-head:not([data-phone]) + .feed-grid[data-section="docs"] {
     margin-top: 0;

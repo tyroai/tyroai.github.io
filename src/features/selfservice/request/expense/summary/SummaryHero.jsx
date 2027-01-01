@@ -4,12 +4,9 @@ import { useLocale } from "@/hooks/useLocale"
 import { cn } from "@/lib/utils"
 import { countText, money, range } from "../../../kinds"
 
-// Rakam kutuya sığsın: en uzun satırın karakter sayısına göre kabın enine oranlı, üst sınır
-// `max`. Bir karakter ~0,64em sayılır (rakam, simge, ayraç; payıyla).
 const fit = (chars, max) =>
   `clamp(1.125rem, ${(100 / Math.max(chars * 0.64, 1)).toFixed(2)}cqi, ${max})`
 
-/** Takvim ikonlu tarih aralığı ("13–16 Eki 2026"); ekran okuyucuya adıyla. */
 function Period({ info, className }) {
   const { t, locale } = useLocale()
   if (!info.period) return null
@@ -27,12 +24,6 @@ function Period({ info, className }) {
   )
 }
 
-/**
- * Özetin büyük sayısı: para birimine göre toplamlar (çevrilmez; TRY önce), "3 kalem · 4 fiş" ve
- * kalemlerin tarih aralığı. Tutar yokken ilk kalemin para biriminde soluk sıfır ("₺0,00").
- * Yan panelde (`side`) alt alta ve büyük (birden çok para birimi alt alta), toplamın ne zaman
- * dolacağıyla; sıkı özette tek satır ("₺4.270,40 + $120,00", yanında sayılar).
- */
 export function SummaryHero({ id, info, side, className }) {
   const { t, locale } = useLocale()
   const sums = info.totals.map(([cur, sum]) => [cur, money(sum, cur, locale)])

@@ -6,14 +6,12 @@ import { BUCKETS, DIMENSIONS, isPerson, NO_FILTER, toggle } from "../lib/filters
 
 const MANY = 3
 
-/** Açık filtreler: ne olduğu ve değeri; basınca kalkar. Hiçbiri açık değilse hiçbir şey çizilmez. */
 export function ActiveFilters({ filters, onFilters }) {
   const { t, doc, words } = useReport()
   const chips = []
   for (const key of ["status", "mark", ...DIMENSIONS, ...BUCKETS]) {
     const list = filters[key]
     const person = isPerson(key)
-    // Uzun seçim tek çipte toplanır.
     const groups = list.length > MANY ? [list] : list.map((id) => [id])
     for (const ids of groups) {
       const single = key === "status" || key === "mark"

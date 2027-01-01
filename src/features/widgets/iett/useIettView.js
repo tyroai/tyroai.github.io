@@ -9,13 +9,8 @@ import {
   stripOf,
 } from "@/lib/iett/iettLive"
 
-/** Canlı konum bu kadar eskiyse haritada gösterilmez (otobüs çoktan ilerlemiştir). */
 const LIVE_MAX_AGE_S = 5 * 60
 
-/**
- * Seçili durağın ekrana hazır görünümü (saf türetim, istek yok): sıradaki varışlar (dakika saatten
- * düşer), haritadaki otobüs ve kalan yolu, durak şeridi, tarifeden kalkış bilgisi, duyuru.
- */
 export function useIettView(s, stop, now) {
   return useMemo(() => {
     if (!stop) return null
@@ -24,7 +19,6 @@ export function useIettView(s, stop, now) {
     const arrivals = upcoming(stop, result, now, 4)
       .map((a) => ({ ...a, left: minutesLeft(a.eta, now) }))
       .filter((a) => a.eta == null || a.left != null)
-    // iett.istanbul durak kodu vermiyor: ad ve yönle eşleşir (aynı adlı karşı durak ayrılır).
     const raw = String(stop.name ?? "").split(" - ")[0]
     const towards = stop.towards || splitStopName(stop.name).towards
     const at = locateStop(data.route, stop.code, raw, towards)
@@ -41,7 +35,6 @@ export function useIettView(s, stop, now) {
       bus: bus ? { ...bus, line: stop.line, age: age(bus) } : null,
       strip: stripOf(data.route, stop.code, bus ? bus.stopsAway : null, 3, 1, raw, towards),
       coords: here,
-      // Haritada gerçek yol çizgisi (varsa), yoksa durakları birleştiren çizgi.
       route: at ? (data.route?.lines?.[at.dir] ?? at.stops.map((x) => [x.lon, x.lat])) : null,
       schedule: scheduleNow(data.schedule?.tables, data.route, at?.dir, now),
       notice: result?.notices.find((n) => !stop.line || n.line === stop.line) ?? null,

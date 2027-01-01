@@ -3,18 +3,12 @@ import { resolveManager, type Manager } from "@/lib/erpManager"
 import { MEMBER_SELECT_BASIC } from "@/lib/directReports"
 import { graphGet, STATUS, type MsalAccount, type MsalInstance } from "@/lib/graph"
 
-/**
- * Başkası adına girilen masrafın SAHİBİ (formun "Harcamayı Yapan"ı), Entra'dan (`User.Read.All`,
- * kişi kartının izni; bkz. `buildProfile`) ve onun yöneticisi ("Bağlı Olduğu Kişi"), ERP'den; ERP
- * bilmiyorsa Entra'dan (`lib/erpManager`).
- */
 
 const SELECT = `${MEMBER_SELECT_BASIC},employeeId`
 const SCOPES = ["User.Read.All"]
 
 type GraphUser = Record<string, unknown> | null | undefined
 
-/** Formun kişi kutusu `expenseFormData`ın beklediği biçimde: `{ profile }`. */
 export type OwnerPerson = {
   profile: {
     name: string
@@ -42,10 +36,8 @@ export function ownerPerson(user: GraphUser, manager: Manager | null, email: str
   }
 }
 
-/** `partial`: yöneticisi sorulamadı, kutusu basılmaz; saklanmaz ki sonraki açılış yeniden sorsun. */
 export type OwnerResult = { status: string; person: OwnerPerson | null; partial?: boolean }
 
-/** Sahip + yöneticisi; kişi okunamazsa `person: null` (çağıran adla yetinir). */
 export async function fetchExpenseOwner(
   instance: MsalInstance,
   account: MsalAccount,
@@ -54,7 +46,6 @@ export async function fetchExpenseOwner(
   const id = encodeURIComponent(email)
   const get = (path: string) =>
     graphGet<Record<string, unknown>>(instance, account, { path, scopes: SCOPES })
-  // 404 = Entra'da yönetici atanmamış: ERP de bilmiyorsa kutu basılmaz.
   const entra = get(`/users/${id}/manager?$select=${SELECT}`).then((res) =>
     res.status === STATUS.ready ? managerFromGraph(res.data) : null,
   )

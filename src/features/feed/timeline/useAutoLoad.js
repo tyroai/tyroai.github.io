@@ -1,10 +1,5 @@
 import { useEffect, useRef } from "react"
 
-/**
- * Sonsuz akış: liste sonundaki gözcü öğe görüş alanına yaklaşınca (`margin`) `onLoad` çağrılır.
- * `enabled` false iken (yüklüyor, hata, son sayfa) gözlenmez; düğme yedek olarak durur
- * (klavye ve hata sonrası yeniden deneme).
- */
 export function useAutoLoad({ enabled, onLoad, root, margin = "800px" }) {
   const ref = useRef(null)
   const load = useRef(onLoad)

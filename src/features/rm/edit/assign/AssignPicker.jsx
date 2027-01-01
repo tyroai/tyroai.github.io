@@ -7,7 +7,6 @@ import { useRmText } from "../../data/useRmText"
 import { Avatar } from "../../common/bits"
 import { useRm } from "../../shell/RmContext"
 
-// Doluluk çubuğunun rengi (şartname pctCol): aşım · yoğun · boş · uygun.
 function barTone(p) {
   if (p > 1.0001) return "bg-danger"
   if (p >= 0.85) return "bg-warning"
@@ -15,7 +14,6 @@ function barTone(p) {
   return "bg-success"
 }
 
-/** Ekip sekmeleri ve kişi kartları: dokununca kişi projeye girer ya da çıkar. */
 export function AssignPicker({ a }) {
   const { rt, locale } = useRmText()
   const { data, people: dir } = useRm()

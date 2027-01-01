@@ -14,7 +14,6 @@ import { formatSize, storageTotals } from "./storageInventory"
 import { useAccessGroups } from "./useAccessGroups"
 import { DRILL_STATE } from "./useProfileSection"
 
-/** Satır sağındaki değer önizlemeleri (Apple Ayarlar): alt sayfayı açmadan durum okunur. */
 function usePreviews() {
   const { t, locale } = useLocale()
   const access = useAccessGroups().flatMap((g) => g.items)
@@ -37,7 +36,6 @@ function usePreviews() {
   }
 }
 
-/** Avatar: Graph fotoğrafı, yoksa addan türeyen renkte daire + baş harfler (`UserAvatar`). */
 export function Avatar({ me, className, textClassName }) {
   return (
     <div className={className}>
@@ -50,10 +48,6 @@ export function Avatar({ me, className, textClassName }) {
   )
 }
 
-/**
- * Telefon kökü (iOS Ayarlar): büyük başlık, dokununca Hesap'a inen profil başlığı, gruplu
- * bölüm satırları ve sağda değer önizlemesi. Her satır bir alt sayfaya iner (geçmişe adım).
- */
 export function PhoneRoot({ sections, hrefFor }) {
   const { t } = useLocale()
   const me = useMe()

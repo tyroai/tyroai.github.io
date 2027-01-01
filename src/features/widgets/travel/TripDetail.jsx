@@ -19,7 +19,6 @@ const HEAD = "text-[0.6875rem] font-semibold uppercase tracking-[0.1em] text-for
 const PILL =
   "inline-flex h-8 items-center gap-1.5 rounded-full border border-border bg-background px-3 text-[0.75rem] font-medium transition hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
 
-/** Şehirdeki TYRO yeri — birden çoksa önce merkez, ofis, sonra tesis ve liman. */
 const officeIn = (cityId) =>
   OFFICES.filter((o) => o.city === cityId).sort(
     (a, b) => OFFICE_KINDS.indexOf(a.kind) - OFFICE_KINDS.indexOf(b.kind),
@@ -39,11 +38,6 @@ function ExternalLink({ href, children }) {
   )
 }
 
-/**
- * Yolculuğun ayrıntısı: varış günlerinin tahmini (varışın saat diliminde, en çok 5 gün; MET Norway
- * atfıyla), şehirde TYRO ofisi varsa adres · yol tarifi · harita, şehrin saati ve "Dünya saatine
- * iğnele" (dünya saati widget'ında ve tepside görünür), takvimdeki kayıt.
- */
 export default function TripDetail({ trip, now, forecast }) {
   const { t, locale } = useLocale()
   const clock = useWorldClock()

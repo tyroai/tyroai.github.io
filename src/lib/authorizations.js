@@ -1,43 +1,12 @@
 import { syncTradeAccess } from "./tradeAccessSync"
 import { adminDv, tyroCall } from "./tyroService"
 
-/**
- * ═══════════════════════════════════════════════════════════════════════
- *  YETKİ TABLOLARI — okuma katmanı
- * ═══════════════════════════════════════════════════════════════════════
- *
- * İki Dataverse tablosu (tyro ortamı, `TyroAI` çözümü):
- *
- *   tyro_authorizedapp   kullanıcı başına TEK satır — hangi app'leri
- *                        açabildiği ve yönetici olup olmadığı.
- *                        `tyro_useremail` üzerinde alternate key var, yani
- *                        tekillik SUNUCUDA zorlanıyor.
- *   tyro_requestapp      kullanıcı başına ÇOK satır — her satır bir app
- *                        talebi. Anahtar YOK, tekrar serbest.
- *
- * ⚠️ **`tyro_useremail` GİRİŞ ADRESİDİR (UPN), posta adresi DEĞİL.**
- * Ölçüldü (2026-09-17, TYRO dizini): 801 aktif kullanıcının 237'sinde ikisi
- * farklı — giriş `@tyrotech.example` iken posta `@tyrogroup.example`,
- * `@sunrisefoods.com`, `@yildiztohumculuk.com`… MSAL oturumdan
- * `account.username` olarak UPN veriyor, yani eşleşme ancak UPN ile tutar.
- * Posta adresine göre kurulmuş bir satır o kişiyi SESSİZCE yetkisiz yapar:
- * hata çıkmaz, kullanıcı yalnızca hiçbir şey göremez.
- *
- * ⚠️ Kolonun ARAYÜZDEKİ adı "User Email" — bu bilinçli bir kullanıcı kararı
- * (2026-09-17). Taşıdığı değer yine UPN'dir; kolonun Dataverse açıklaması da
- * bunu yazar. Ad ile içerik arasındaki bu fark buradaki tek tuzaktır.
- */
 
-const AUTH_SET = "tyro_authorizedapps" // entity-set adı (çoğul)
+const AUTH_SET = "tyro_authorizedapps"
 const REQ_SET = "tyro_requestapps"
 
-/** App listesinin ayracı. Tek satırda yönetilebilsin diye metin alanı. */
 export const APP_SEPARATOR = ";"
 
-/**
- * `"TYRO Trader;Power BI"` → `["TYRO Trader", "Power BI"]`.
- * Boş parçalar düşer: sondaki ayraç ya da çift ayraç bir app sayılmamalı.
- */
 export function parseApps(value) {
   if (!value) return []
   return String(value)
@@ -46,7 +15,6 @@ export function parseApps(value) {
     .filter(Boolean)
 }
 
-/** OData string literalinde tek tırnak iki tırnakla kaçırılır. */
 function odataQuote(value) {
   return String(value ?? "").replace(/'/g, "''")
 }
@@ -63,31 +31,10 @@ const REQ_BASE_COLUMNS = [
   "createdon",
 ]
 
-/**
- * ═══════════════════════════════════════════════════════════════════════
- *  NOT KOLONLARI — şemadan ÖNCE gönderilebilir
- * ═══════════════════════════════════════════════════════════════════════
- *
- * `tyro_usernote` talebi açan kişinin gerekçesi, `tyro_adminnote` yöneticinin
- * cevabı. İkisi AYRI kolon, tek bir "açıklama" değil: biri kullanıcının
- * yazdığı ve yöneticinin okuduğu, diğeri yöneticinin yazdığı ve kullanıcının
- * okuduğu metin. Tek alanda tutmak, ikisinden birinin diğerini ezmesi
- * demekti — üstelik kimin yazdığı da kaybolurdu.
- *
- * ⚠️ **KOLONLAR ORTAMDA YOKKEN DE ÇALIŞIR.** Bu sürüm kolonlardan önce
- * yayına çıkabilir: olmayan bir kolonu `$select` etmek Dataverse'te 400
- * verir ve TÜM talep listesini düşürürdü — yani şema gecikmesi, çalışan bir
- * ekranı boş gösterirdi. İlk 400'de kolon adı yanıtta geçiyorsa bayrak
- * kapanır, sorgu notlarsız tekrarlanır ve oturum boyunca öyle devam eder.
- * Kolonlar açıldığında bir sonraki oturum kendiliğinden notlu moda döner —
- * geri alınacak bir şey yok.
- */
 const REQ_NOTE_COLUMNS = ["tyro_usernote", "tyro_adminnote"]
 
 let notesAvailable = true
 
-/** Not kolonları hâlâ elimizdeyken mi çalışıyoruz — arayüz "not alanı
- *  gösterilsin mi" kararını buradan okur. */
 export function areNotesAvailable() {
   return notesAvailable
 }
@@ -97,22 +44,11 @@ function reqSelect() {
   return cols.join(",")
 }
 
-/** 400'ün gövdesinde kolon adı geçiyorsa şema henüz gelmemiş demektir.
- *  Başka bir 400'ü (kötü filtre, kötü GUID) yutmamak için ad aranıyor. */
 function isMissingNoteColumn(err) {
   const msg = String(err?.message ?? "")
   return REQ_NOTE_COLUMNS.some((c) => msg.includes(c))
 }
 
-/** Notlu dener, kolon yoksa bayrağı düşürüp notsuz tekrarlar. */
-/**
- * Notlu dener, kolon yoksa bayrağı düşürüp notsuz tekrarlar.
- *
- * ⚠️ `apiAll` — talep tablosu satır sayısı bakımından yetki tablosundan
- * HIZLI büyüyor (kişi başına tek satır değil, her talep bir satır), yani
- * 5000 sınırına önce burası dayanır. Tek sayfalık `dvApi` ile bırakmak,
- * en çok büyüyen tabloyu sessizce kırpmak olurdu.
- */
 async function reqQuery(build) {
   try {
     return await adminDv(build(reqSelect()))
@@ -141,46 +77,21 @@ function toRequest(r) {
     app: r.tyro_requestedapp ?? "",
     isCompleted: r.tyro_iscompleted === true,
     createdOn: r.createdon ?? null,
-    // Boş dize ile `null` arasındaki fark burada taşınmıyor: ikisi de
-    // "not yok" demek ve arayüzün ayırması gereken bir şey değil.
     userNote: r.tyro_usernote ?? "",
     adminNote: r.tyro_adminnote ?? "",
   }
 }
 
-/** Bütün yetki satırları, giriş adresine göre sıralı. */
-/**
- * Bütün yetki satırları, giriş adresine göre sıralı.
- *
- * ⚠️ `apiAll` — sayfa sınırını AŞARSA takip eder. Dataverse 5000'de
- * kesiyor; bugün ~800 satır var ama bu bir ERİŞİM listesi ve eksik
- * göstermesi, yöneticinin var olan bir kaydı yok sanıp ikincisini açmaya
- * çalışması demek (alternate key onu 412 ile reddeder ve sebebi görünmez).
- */
 export async function fetchAuthorizations() {
   const data = await adminDv(`/${AUTH_SET}?$select=${AUTH_SELECT}&$orderby=tyro_useremail asc`)
   return (data?.value ?? []).map(toAuthorization)
 }
 
-/**
- * Bütün talepler, EN YENİ ÖNCE. Sıra `createdon`dan geliyor — ayrı bir
- * "talep tarihi" kolonu açmadık, Dataverse zaten her kayda bu damgayı
- * yazıyor ve ikinci bir tarih alanı aynı bilgiyi iki yerde tutmak olurdu.
- */
 export async function fetchRequests() {
   const data = await reqQuery((sel) => `/${REQ_SET}?$select=${sel}&$orderby=createdon desc`)
   return (data?.value ?? []).map(toRequest)
 }
 
-/**
- * Tek kullanıcının yetki satırı — yönetici kapısı bunu okur.
- *
- * Sorgu SUNUCUDA süzülür (`$filter`), bütün tabloyu çekip istemcide aramaz:
- * kapı her mount'ta çalışıyor ve tablo zamanla büyüyecek. `$top=1` çünkü
- * alternate key tekilliği zaten garanti ediyor.
- *
- * @returns {Promise<object|null>} satır yoksa `null` — "kayıtlı değil".
- */
 export async function fetchAuthorizationFor(upn) {
   const key = odataQuote(upn)
   if (!key) return null
@@ -191,65 +102,17 @@ export async function fetchAuthorizationFor(upn) {
   return row ? toAuthorization(row) : null
 }
 
-/**
- * Oturumun KENDİ yetki satırı, görevliden (`api/tyro` › me): kişi kimlik belgesinden bulunur,
- * tarayıcı yetki tablosuna kendi belirteciyle gitmez. Satır yoksa `null`.
- */
 export async function fetchMyAuthorization() {
   const out = await tyroCall("me")
   return out?.row ? toAuthorization(out.row) : null
 }
 
-/**
- * ═══════════════════════════════════════════════════════════════════════
- *  YAZMA — yalnız iki alan
- * ═══════════════════════════════════════════════════════════════════════
- *
- * Yönetim sayfasının değiştirebildiği üç şey: bir kullanıcının app listesi,
- * yöneticilik bayrağı ve bir talebin tamamlandı bayrağı.
- *
- * Kullanıcı adının kendisi (`tyro_useremail`) BİLEREK yazılabilir değil —
- * o bir kimlik ve üzerinde tekillik anahtarı var; ekrandan düzeltilebilir
- * olsaydı bir harf hatası kişiyi sessizce başka biri yapardı.
- *
- * ⚠️ **YÖNETİCİLİKTE TEK KURAL: KİŞİ KENDİNİNKİNİ KALDIRAMAZ** (kapı
- * `AuthorizationsPage`te). Kaldırabilseydi tek tıkla bu sayfaya bir daha
- * giremez ve geri almak maker portal gerektirirdi. Başkasınınki
- * kaldırılabildiği için kural kimseyi kilitlemiyor; yan etkisi de faydalı —
- * en az bir yönetici her zaman ayakta kalır.
- */
 
-/**
- * ═══════════════════════════════════════════════════════════════════════
- *  YETKİ SATIRI — oluştur · kimliği düzelt · sil
- * ═══════════════════════════════════════════════════════════════════════
- *
- * ⚠️ **SATIR AÇMAK ARTIK EKRANDAN YAPILIYOR** (2026-09-17, istek üzerine).
- * Önce yalnız `approveRequest` satır açabiliyordu, yani bir kişiye yetki
- * vermek için önce ONUN talep açmasını beklemek gerekiyordu. Yeni gelen
- * birine peşin yetki vermenin yolu yoktu.
- *
- * ⚠️ **TEKİLLİK SUNUCUDA.** `tyro_useremail` üzerinde alternate key var;
- * aynı adresle ikinci satır Dataverse tarafından reddedilir. İstemcide
- * ayrıca kontrol ETMİYORUZ — iki istemci aynı anda yazarsa istemci
- * kontrolü zaten geç kalır, sunucununki kalmaz. Hata `DV_DUPLICATE_UPN`
- * koduyla yukarı çıkar ki arayüz "bu kişinin zaten satırı var" diyebilsin.
- */
 
-/** Dataverse'in tekillik ihlali yanıtı — arayüz bunu ayrı bir cümleye
- *  çevirebilsin diye kendi kodunu taşıyor. */
 export const DV_DUPLICATE_UPN = "duplicate-upn"
 
 function asDuplicate(err) {
   const msg = String(err?.message ?? "")
-  // ⚠️ **DURUM KODU BAŞTAN EŞLEŞİR, GÖVDEDEN DEĞİL.** Önce `msg.includes("412")`
-  // yazılmıştı ve bu yanlıştı: hata metni `Dataverse <durum>: <gövde>` ve
-  // gövdede GUID'ler var — `...aaad-7ced8d412...` gibi bir kayıt kimliği
-  // içinde "412" geçtiği an alakasız bir hata "bu kişinin zaten kaydı var"
-  // diye gösterilirdi. `dvApi`nin ürettiği önek sabit, onu bağlıyoruz.
-  //
-  // Dataverse tekillik ihlalini duruma göre 412 ya da 400 + `duplicate`
-  // metniyle döndürüyor; ikisi de burada.
   const isPrecondition = /^Dataverse 412:/.test(msg)
   const saysDuplicate = /duplicate|0x80040237|0x8004025[0-9a-f]/i.test(msg)
   if (isPrecondition || saysDuplicate) {
@@ -261,10 +124,6 @@ function asDuplicate(err) {
   return err
 }
 
-/**
- * Yeni yetki satırı. `upn` zorunlu ve KIRPILIR; app listesi boş olabilir
- * (yetkisi olmayan ama yönetici olan bir kayıt anlamlı).
- */
 export async function createAuthorization({ upn, apps = [], isAdmin = false }) {
   const key = String(upn ?? "").trim()
   if (!key) throw new Error("UPN bos olamaz")
@@ -285,16 +144,6 @@ export async function createAuthorization({ upn, apps = [], isAdmin = false }) {
   }
 }
 
-/**
- * Satırın KİMLİĞİNİ değiştirir.
- *
- * ⚠️ **BU SATIRIN SAHİBİNİ DEĞİŞTİRİR, bir yazım düzeltmesi değil.** Uzun
- * süre bilinçli olarak yazılamaz tutuldu (bir harf hatası kişiyi sessizce
- * başka biri yapar). 2026-09-17'de açıldı, çünkü satır açmak da ekrana
- * geldi: yanlış yazılmış bir UPN'i düzeltmenin tek yolu sil-yeniden-aç
- * olurdu ve o yol yetkiyi ve yöneticilik bayrağını da beraberinde siler.
- * Arayüz bunu ayrı bir onayla soruyor — kimlik alanı, ad alanı değil.
- */
 export async function updateAuthorizationUpn(id, upn) {
   const key = String(upn ?? "").trim()
   if (!key) throw new Error("UPN bos olamaz")
@@ -310,36 +159,17 @@ export async function updateAuthorizationUpn(id, upn) {
   if (before) await syncTradeAccess(before, { ...before, upn: key })
 }
 
-/**
- * Satırı siler.
- *
- * ⚠️ Kişinin TALEPLERİ silinmez — onlar ayrı tablo ve ayrı bir kayıt: kimin
- * ne istediği, yetkisi kaldırıldığında da tarihin parçası. Talep listesi
- * zaten kendi sekmesinden temizlenebiliyor.
- *
- * "Kendi satırını silememe" kuralı ÇAĞIRANDA (`useAuthorizationsAdmin`),
- * yöneticilik bayrağındaki kuralla aynı yerde — veri katmanının oturumdan
- * haberi yok.
- */
 export async function deleteAuthorization(id) {
   const before = await readForSync(id)
   await adminDv(`/${AUTH_SET}(${id})`, { method: "DELETE" })
   if (before) await syncTradeAccess(before, null)
 }
 
-/**
- * Yazmadan ÖNCEKİ hâl — tyroTrade eşitlemesi (`tradeAccessSync.js`) app'in eklenip
- * çıkarıldığını ve adres değişimini buradan anlar. Okunamazsa eşitleme atlanır, tyro'nun
- * işi düşmez.
- */
 async function readForSync(id) {
   const r = await adminDv(`/${AUTH_SET}(${id})?$select=tyro_useremail,tyro_apps`).catch(() => null)
   return r ? { upn: r.tyro_useremail ?? "", apps: parseApps(r.tyro_apps) } : null
 }
 
-/** Seçilen app adlarını `;` ile birleştirip yazar. Boş seçim alanı
- *  gerçekten BOŞALTIR (`null`), boş dize bırakmaz — aradaki fark
- *  "app atanmamış" ile "bir şey yazılmış ama boş" ayrımıdır. */
 export async function updateAuthorizedApps(id, apps) {
   const value = apps.length ? apps.join(APP_SEPARATOR) : null
   const before = await readForSync(id)
@@ -350,15 +180,6 @@ export async function updateAuthorizedApps(id, apps) {
   if (before) await syncTradeAccess(before, { ...before, apps })
 }
 
-/**
- * Yöneticinin cevabı. Boş kutu alanı gerçekten BOŞALTIR (`null`) — "not
- * yazılmamış" ile "yazılmış ama silinmiş" ayrımı tutulmuyor, çünkü ekranda
- * ikisi de aynı şeyi söylerdi.
- *
- * ⚠️ Kolon yoksa SESSİZ DÜŞMEZ, hata fırlatır: okuma tarafı notsuz çalışmaya
- * devam edebilir ama yöneticinin YAZDIĞI bir notu yutmak, yazdığını sanan
- * birini yanıltmak olurdu.
- */
 export async function setRequestAdminNote(id, note) {
   const value = String(note ?? "").trim()
   await adminDv(`/${REQ_SET}(${id})`, {
@@ -367,7 +188,6 @@ export async function setRequestAdminNote(id, note) {
   })
 }
 
-/** Talebin tamamlandı bayrağı. */
 export async function setRequestCompleted(id, completed) {
   await adminDv(`/${REQ_SET}(${id})`, {
     method: "PATCH",
@@ -375,23 +195,12 @@ export async function setRequestCompleted(id, completed) {
   })
 }
 
-/**
- * Bir app için talep oluşturur. Aynı kullanıcının aynı app için AÇIK
- * (tamamlanmamış) talebi varsa ikincisi yazılmaz — kilitli karta iki kez
- * basmak talep kuyruğunu şişirmemeli.
- *
- * @returns {Promise<{created: boolean}>} `false` → zaten açık talebi vardı.
- */
 export async function createRequest(upn, app, userNote) {
   if (!odataQuote(upn) || !odataQuote(app)) return { created: false, row: null }
-  // Görevli (`api/tyro`): talebi kimlik belgesindeki kişi adına açar; açık talep varsa onu döner.
   const out = await tyroCall("request", { app, note: String(userNote ?? "").trim() })
   return { created: out.created === true, row: out.row ? toRequest(out.row) : null }
 }
 
-/** Yöneticilik bayrağı. Kendi satırını kapatma kuralı ÇAĞIRANDA
- *  (`AuthorizationsPage`) — kural bir arayüz kararı, veri katmanının
- *  oturumdan haberi yok. */
 export async function setAuthorizationAdmin(id, isAdmin) {
   await adminDv(`/${AUTH_SET}(${id})`, {
     method: "PATCH",
@@ -399,19 +208,6 @@ export async function setAuthorizationAdmin(id, isAdmin) {
   })
 }
 
-/**
- * Talebi ONAYLAR: istenen app kişinin yetki listesine eklenir ve talep
- * tamamlandı işaretlenir. Kişinin hiç satırı yoksa oluşturulur — talep
- * eden çoğu kişinin zaten satırı olmayacak, ve iki adıma bölmek yöneticiyi
- * "önce kaydı aç, sonra onayla" diye gereksiz bir sıraya sokardı.
- *
- * ⚠️ Sıra ÖNEMLİ: önce yetki yazılır, sonra talep kapatılır. Ters olsaydı
- * yetki yazımı düşen bir turda talep "tamamlandı" görünür ama kişi app'i
- * hâlâ açamazdı — sessiz ve bulunması zor bir yanlış.
- *
- * ⚠️ Yeni açılan satır `tyro_isadmin: false` ile açılır: bir app talebini
- * onaylamak kimseyi yönetici yapmamalı.
- */
 export async function approveRequest({ upn, app, requestId }) {
   const row = await fetchAuthorizationFor(upn)
   if (row) {
@@ -432,25 +228,11 @@ export async function approveRequest({ upn, app, requestId }) {
   await setRequestCompleted(requestId, true)
 }
 
-/** Talebi siler. Onaylamak ile silmek AYRI: onaylamak yetki verir ve izi
- *  bırakır, silmek yalnız kaydı kaldırır (yanlış ya da geçersiz talep). */
 export async function deleteRequest(id) {
   await adminDv(`/${REQ_SET}(${id})`, { method: "DELETE" })
 }
 
-/**
- * BEKLEYEN talep sayısı — yalnız sayı, satır çekilmez.
- *
- * Sidebar'daki kullanıcı düğmesi ve sekme rozeti bunu okuyor. `$top=0` ile
- * hiç satır getirilmiyor; tablo büyüdükçe bu sorgu aynı kalır. Tam listeyi
- * çeken `fetchRequests` yönetim sekmesinin işi ve sayfa açılmadan
- * koşturulmamalı — bir rozet için iki tablo indirmek olurdu.
- */
 export async function countOpenRequests() {
-  // ⚠️ `$top=0` ile `$count` ÇALIŞMIYOR (Dataverse 400 veriyor, ölçüldü
-  // 2026-09-17). `$top=1` sayıyı bozmuyor — `@odata.count` süzgecin
-  // TAMAMINI sayar, sayfanın uzunluğunu değil — ve tek bir kimlik alanı
-  // dönüyor. Tablo büyüdükçe bu sorgu aynı kalır.
   const data = await adminDv(
     `/${REQ_SET}?$select=tyro_requestappid&$count=true&$top=1` +
       `&$filter=tyro_iscompleted eq false`,
@@ -458,19 +240,8 @@ export async function countOpenRequests() {
   return Number(data?.["@odata.count"] ?? 0)
 }
 
-/**
- * Kişinin AÇIK (tamamlanmamış) talepleri — TAM satırlar.
- *
- * Kilitli kart bunu iki iş için okuyor: rozet "Kilitli" mi "Talep
- * inceleniyor" mu diyecek, ve kart tıklandığında açılan detay kutusu
- * talebin tarihini, kullanıcının gerekçesini ve yöneticinin notunu
- * gösterecek. Eskiden yalnız app ADI çekiliyordu; detay kutusu gelince
- * ad tek başına yetmez oldu ve ikinci bir tur atmaktansa aynı sorgu
- * genişletildi — satır sayısı kişi başına birkaç tane.
- */
 export async function fetchMyOpenRequests(upn) {
   if (!odataQuote(upn)) return []
-  // Görevli kişiyi kimlik belgesinden bulur; `upn` yalnız oturum yoksa erken dönmek için.
   const data = await tyroCall("my-requests")
   return (data?.value ?? []).map(toRequest).filter((r) => r.app)
 }

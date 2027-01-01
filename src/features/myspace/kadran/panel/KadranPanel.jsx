@@ -8,7 +8,6 @@ import "./panel.css"
 
 const TABS = ["ozet", "akis"]
 const EASE = [0.23, 1, 0.32, 1]
-// Görünüm değişimi yönlü (arayüz temeli): ileri sağdan, geri soldan; giriş 200, çıkış 90 ms.
 const SLIDE = {
   enter: (d) => ({ opacity: 0, x: d * 10 }),
   on: { opacity: 1, x: 0, transition: { duration: 0.2, ease: EASE } },
@@ -20,10 +19,6 @@ const FADE = {
   exit: { opacity: 0, transition: { duration: 0.09 } },
 }
 
-/**
- * GÜN PANELİ (kadran kartının sağı): Özet · Akış sekmeleri (cam kapsülde iki çip; sağda mesai
- * simgesi). Panel kadranla tek durumu paylaşır (kart tutar): sekme, seçili iş, vurgu.
- */
 export function KadranPanel({
   model,
   events,
@@ -41,10 +36,8 @@ export function KadranPanel({
   const reduce = useReducedMotion()
   const uid = useId()
   const [filter, setFilter] = useState("all")
-  // Satırın takvim kaydı (toplantı önizlemesi için).
   const byId = useMemo(() => new Map((events ?? []).map((e) => [e.id, e])), [events])
   const eventOf = (x) => (x.source?.type === "event" ? (byId.get(x.source.id) ?? null) : null)
-  // Seçili sekmenin altında kayan beyaz başparmak (prototipteki gibi); yön içerik geçişini belirler.
   const seg = useRef(null)
   const thumb = useRef(null)
   const [dir, setDir] = useState(1)
@@ -63,7 +56,6 @@ export function KadranPanel({
     setDir(TABS.indexOf(id) > TABS.indexOf(tab) ? 1 : -1)
     setTab(id)
   }
-  // Sekme listesi: ok tuşları, Home/End (ARIA sekme kalıbı); seçim odakla birlikte.
   const onKey = (e) => {
     const i = TABS.indexOf(tab)
     const to =
@@ -89,7 +81,6 @@ export function KadranPanel({
         : [],
     [focus],
   )
-  // Özet'te bir türe dokununca Akış o türle açılır.
   const onKind = (kind) => {
     setFilter(kind === "accent" ? "all" : kind)
     setPicked(null)
@@ -117,7 +108,7 @@ export function KadranPanel({
             </button>
           ))}
         </div>
-        {/* Kadran çevrilirken simge de seçilen ana göre (prototip). */}
+        { }
         <WorkIcon model={model} now={ctx.now} />
       </div>
       <div

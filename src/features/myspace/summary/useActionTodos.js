@@ -5,11 +5,6 @@ import { TODO_SCOPES, describeFailure } from "@/lib/todo"
 import { addTodo } from "@/features/myspace/lib/todoFromMeeting"
 import { showResultToast } from "@/lib/refreshToast"
 
-/**
- * Özetin yapılacaklarını To Do'ya ekler. Satır başına durum: yok · `busy` ·
- * `done`. Görevin notunda açıklama, sorumlu ve toplantının adı. İzin yoksa
- * (`Tasks.ReadWrite`) düğmeye basan kişiye bir kez sorulur.
- */
 export function useActionTodos(actions, subject, t) {
   const { instance, accounts } = useMsal()
   const [state, setState] = useState({})
@@ -49,7 +44,6 @@ export function useActionTodos(actions, subject, t) {
     if (added === indexes.length) {
       showResultToast({ title: t("meetingSummary.todoAddedToast", { n: added }) })
     } else {
-      // Teknik neden (HTTP kodu · çağrı) bildirimde: sahadaki hata tahminsiz okunsun.
       showResultToast({
         state: "error",
         title: t("meetingSummary.todoFailed"),
@@ -65,7 +59,6 @@ export function useActionTodos(actions, subject, t) {
     add: (i) => run([i]),
     addAll: () => run(open(all)),
     allDone: actions.length > 0 && actions.every((_, i) => state[i] === "done"),
-    // Bir bölümü ekle (ör. yalnız kişiye düşenler, `lib/actionOwner`).
     addSome: (indexes) => run(open(indexes)),
     doneIn: (indexes) => indexes.length > 0 && indexes.every((i) => state[i] === "done"),
   }

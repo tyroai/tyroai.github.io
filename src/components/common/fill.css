@@ -1,13 +1,8 @@
-/* Halka ve çubuk açılışta dolar (Apple'ın halkaları gibi): yay sıfırdan kendi boyuna, çubuk
-   başından. Değer sonra değişirse yumuşak geçer. Azaltılmış harekette düz. Bileşenle birlikte
-   tembel parçada (`TodoKpiBar`, `TodoProgress`, `LeaveRing`, `RmPulseWidget`,
-   Ufukta'nın `MilestoneMeta`sı, `RhythmBar`). */
 @keyframes fx-ring-fill {
   from {
     stroke-dasharray: 0 1000;
   }
 }
-/* Sütun yüksekliği değil kırpma açılır (yerleşim değişmez); yuvarlak uç ezilmez. */
 @keyframes fx-col-grow {
   from {
     clip-path: inset(100% 0 0 0 round 9999px);
@@ -30,7 +25,6 @@
   animation: fx-bar-fill 0.9s cubic-bezier(0.2, 0.9, 0.25, 1) both;
   transition: width 0.3s cubic-bezier(0.23, 1, 0.32, 1);
 }
-/* Sütun (Toplantı ritmi): tabandan kendi boyuna; sırayı `animation-delay` satır içinde verir. */
 .fx-col {
   animation: fx-col-grow 0.45s cubic-bezier(0.23, 1, 0.32, 1) both;
 }

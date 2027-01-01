@@ -4,11 +4,6 @@ import { cn } from "@/lib/utils"
 import { hashtag } from "../feedText"
 import { ROW, ROW_OFF, ROW_ON } from "./railStyles"
 
-/**
- * Kanallar: hashtag, gönderi sayısı ve akıştaki payı; ÇOKTAN AZA, KIRPILMADAN (ray aşağı uzar).
- * Oran çubuğu süs değil ölçü: payda akışta görünen gönderilerin toplamı, çubuklar %100 eder.
- * Sayı yoksa çubuk da yok. Seçili kanal yeniden basınca süzgeci kaldırır.
- */
 export function ChannelRows({ rows, total, tag, onTagChange }) {
   const { t, locale } = useLocale()
   return (

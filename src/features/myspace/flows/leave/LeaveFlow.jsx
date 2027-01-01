@@ -16,24 +16,15 @@ import { LeaveScene } from "./LeaveScene"
 import "./leave.css"
 
 const KEY = "leaveRequest"
-// İzin en erken iki hafta geriye, en geç altı ay ileriye seçilir.
 const BACK = 14
 const AHEAD = 183
 
-/** İzinden sonraki ilk iş günü. */
 function returnDay(end) {
   let d = addDays(end, 1)
   for (let i = 0; i < 14 && dayInfo(d).weight === 0; i += 1) d = addDays(d, 1)
   return d
 }
 
-/**
- * İZİN AKIŞI — sohbet çubuğundaki "İzin talebi": avans akışının dili, haritanın yerinde
- * tür illüstrasyonu ve takvim şeridi (`LeaveScene`). Üstte izin türü (illüstrasyonlu seçim), cümlede başlangıç ve bitiş (gün
- * şeridi; başlangıç seçilince bitiş açılır, bitiş başlangıçtan önce seçilemez), altında tahmini iş
- * günü ve işe dönüş günü. Alanlar şablonla birebir (tür · başlangıç · bitiş; günlük izin), gönderilen
- * cümle aynı (`composeTemplate`). Kesin süreyi ERP hesaplar: sayı ön izlemedir.
- */
 export default function LeaveFlow({ open, onOpenChange, onSend }) {
   const [view, act, body] = useFlow(KEY)
   const { t, locale, values, today, card, text, lead, slots } = view

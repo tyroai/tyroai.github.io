@@ -14,14 +14,12 @@ import { Avatar } from "../../common/bits"
 import { useRm } from "../../shell/RmContext"
 import { DayChips } from "../DayChips"
 
-// Tek DOM, iki düzen: dar pencerede kart (alanlar alt alta), genişte tablo satırı.
 const GRID = cn(
   "grid items-center gap-x-3 gap-y-2 grid-cols-6",
   "[grid-template-areas:'who_who_who_who_star_del'_'from_from_from_to_to_to'_'days_days_days_days_hrs_hrs'_'tot_tot_st_st_st_st']",
   "@[60rem]/edit:grid-cols-[minmax(10rem,1.3fr)_2.75rem_9.5rem_9.5rem_auto_4.75rem_4.5rem_minmax(8.5rem,1fr)_2.75rem]",
   "@[60rem]/edit:[grid-template-areas:'who_star_from_to_days_hrs_tot_st_del']",
 )
-// Dokunmatikte 44 px; masaüstünde Input'un sm:h-7'si yerine 36 px.
 const FIELD = "h-9 sm:h-9 tabular-nums pointer-coarse:h-11 sm:pointer-coarse:h-11"
 const SMALL_LABEL = "mb-1 block text-[0.6875rem] text-muted-foreground @[60rem]/edit:hidden"
 
@@ -195,13 +193,11 @@ function Row({ a, x, first }) {
   )
 }
 
-/** Projenin ekibi, ekip ekip: tarih aralığı, çalışma günleri, günlük saat, toplam, kapasite. */
 export function AssignRows({ a }) {
   const { rt, locale } = useRmText()
   const groups = groupRows(a.rows, a.teamOf, a.order)
   const heads = [
     ["who", rt("rm.assign.person")],
-    // Dar sütunda kelime kesilmesin: başlık yıldız (satırdaki düğmenin adı ayrıca okunur).
     ["star", "★"],
     ["from", rt("rm.assign.from")],
     ["to", rt("rm.assign.to")],

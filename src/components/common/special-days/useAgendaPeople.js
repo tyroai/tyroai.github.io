@@ -6,12 +6,6 @@ import { peopleOn } from "./dayMath"
 export const KINDS = ["birthday", "anniversary", "joiner"]
 const RANK = { team: 0, department: 1, none: 2 }
 
-/**
- * Bir günün kutlananları, türe göre (doğum günü · iş yıl dönümü · aramıza katılan); ekibinden ve
- * departmanından olanlar her grubun başında (`circle`). `offset` bugüne göre gün farkı; kütük
- * yalnız önümüzdeki `windowDays` günü taşır: dışındaki gün için `groups` boş değil `null`
- * (BİLİNMİYOR). Fotoğraflar burada istenir: kanca yalnız panel AÇIKKEN çalışır.
- */
 export function useAgendaPeople({ people, peopleKnown, offset, windowDays }) {
   const circle = useMyCircle(peopleKnown)
   const raw = peopleKnown ? peopleOn(people, offset, windowDays) : null

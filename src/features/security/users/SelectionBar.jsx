@@ -6,10 +6,6 @@ import { cn } from "@/lib/utils"
 const ACTION =
   "inline-flex h-9 shrink-0 items-center rounded-lg px-3 text-[0.8125rem] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 pointer-coarse:h-11"
 
-/**
- * Seçim çubuğu (Gmail / Linear): seçim varken listenin altında yapışkan; telefonda ekranın
- * altında başparmak bölgesinde. Sayı · Uygulama ver · Uygulama al · Seçimi temizle.
- */
 export function SelectionBar({ count, onGrant, onRevoke, onClear, phone }) {
   const { t, locale } = useLocale()
   return (
@@ -17,7 +13,6 @@ export function SelectionBar({ count, onGrant, onRevoke, onClear, phone }) {
       role="region"
       aria-label={t("security.sel.label")}
       className={cn(
-        // Koyu temada beyaz hap sayfanın en parlak şeyi olurdu: yükseltilmiş koyu yüzey.
         "z-30 flex items-center gap-1 rounded-2xl bg-foreground px-2 py-1.5 text-background shadow-lg dark:bg-popover dark:text-popover-foreground dark:shadow-[0_0_0_1px_var(--border),0_10px_30px_-10px_rgb(0_0_0/0.6)]",
         phone
           ? "fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))]"

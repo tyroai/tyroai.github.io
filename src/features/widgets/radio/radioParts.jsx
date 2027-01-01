@@ -11,16 +11,8 @@ const ART = {
   lg: { box: "size-24 rounded-2xl text-[1.375rem]", min: 40 },
 }
 
-// Yüklenmiş kapaklar (adres → yeterince büyük mü): yeniden açılan yerde (hapın kartı) logo
-// yedekten yeniden solarak gelmesin.
 const LOADED = new Map()
 
-/**
- * İstasyonun kapağı: logo, yedek kapağın ÜSTÜNDE ve ancak yüklenip yeterince büyük çıkınca
- * belirir (bozuk adres ya da bulanık kalacak kadar küçük favicon boş kutu bırakmaz). Yedek kapak
- * Tyrofy koleksiyonundan, istasyona göre sabit bir görsel ve üstünde baş harfleri — resimsiz
- * kanal yok (`stage/stageArt` › `stationFallbackArt`).
- */
 export function StationArt({ station, size = "md", className }) {
   const s = ART[size]
   const src = station?.favicon || ""
@@ -80,11 +72,6 @@ export function StationArt({ station, size = "md", className }) {
 
 const BARS = [0, 1, 2, 3]
 
-/**
- * Çalarken dans eden çubuklar (süs); azaltılmış harekette durur, çalmıyorsa alçak. Dans CSS'te
- * (`radio.css` › `radio-eq-*`): bileştiricide döner ve dinlenme kipinde durur — `motion`un kare
- * döngüsü radyo çaldıkça her karede stil yazıyordu (docs/performance.md).
- */
 export function Equalizer({ playing, className, bar = "bg-(--r-eq)" }) {
   return (
     <span
@@ -99,7 +86,6 @@ export function Equalizer({ playing, className, bar = "bg-(--r-eq)" }) {
   )
 }
 
-/** "CANLI" hapı: kırmızı nabız (yayın dili) — koyu kartta. */
 export function LiveBadge({ label }) {
   return (
     <span className="inline-flex h-5 shrink-0 items-center gap-1.5 rounded-full bg-(--r-hover) px-2 text-[0.6875rem] font-bold uppercase tracking-[0.1em] text-(--r-fg)">
@@ -114,9 +100,7 @@ export function LiveBadge({ label }) {
 
 const pad = (n) => String(n).padStart(2, "0")
 
-/** Dinleme süresi (d:ss, bir saatten sonra s:dd:ss) — saniyede bir, yalnız çalarken. */
 export function Elapsed({ since, className }) {
-  // Şimdiden başlar: sonradan açılan yerde (hapın kartı) bir an "0:00" görünmesin.
   const [now, setNow] = useState(() => Date.now())
   useEffect(() => {
     if (!since) return undefined
@@ -131,10 +115,6 @@ export function Elapsed({ since, className }) {
   return <span className={cn("tabular-nums", className)}>{text}</span>
 }
 
-/**
- * İnce canlı yayın çizgisi: paletin degradesi (Renkli görünümde zemin zaten degrade:
- * mürekkep renginde, `solid`); çalarken üzerinde ışık akar.
- */
 export function LiveLine({ playing, solid, className }) {
   return (
     <span

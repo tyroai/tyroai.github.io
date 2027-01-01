@@ -1,11 +1,6 @@
 import { useEffect, useState } from "react"
 import { loadTicket, peekTicket } from "@/lib/tibot/tibotApi"
 
-/**
- * Tek talebin ayrıntısı + notlar (akışın `detail` işlemi; 5 dk bellek, aynı anda tek istek). Talep
- * penceresi ve üzerine gelince açılan kart aynı belleği kullanır: kartta görülen talep pencerede
- * anında açılır. Durum: `loading` · `ready` · `notFound` · `error`.
- */
 export function useTicket(row) {
   const id = row?.requestId ?? null
   const [state, setState] = useState({ id: null })

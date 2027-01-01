@@ -2,13 +2,6 @@ import { cn } from "@/lib/utils"
 import "./recordWindow.css"
 import "./recordBody.css"
 
-/**
- * Kaydın TEK sayısının kartı — kişinin pencereyi açma nedeni (gün · tutar · saat · adım): solda
- * başlık ve gri açıklama, sağda büyük değer, altında `caption`. `value` dizi olabilir: ilki büyük,
- * ötekiler altında "+ …" (ör. para birimleri). `stacked`: değer başlığın altında, sola hizalı (dar
- * sütun). `tone` (brand · success · warning · danger · neutral) ve `past` çubuğu ve içerideki
- * işaretleri boyar (`--tone`, `--tone-ink`, `--done`). `children`: çubuk (`RecordMeter`), adımlar.
- */
 export function RecordHero({
   title,
   sub,
@@ -51,10 +44,6 @@ export function RecordHero({
   )
 }
 
-/**
- * Parçalı çubuk: `done` biten (dolu, `--done`), `now` şimdiki (kartın tonunda çizgili), kalan
- * kesikli gri; paylar 0–1. Süs: sayı kartta yazılı, çubuk ekran okuyucuya gizli.
- */
 export function RecordMeter({ done = 0, now = 0 }) {
   const rest = Math.max(0, 1 - done - now)
   return (

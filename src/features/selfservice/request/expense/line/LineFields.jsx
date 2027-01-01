@@ -17,33 +17,19 @@ import { INPUT, RULE } from "./lineUi"
 import "./lineList.css"
 
 const SLOTS = PROMPT_TEMPLATES.expense.slots
-// Açılan liste kaydırma alanının altında kalmasın (telefonda kalemin altı dar).
 const REVEAL = revealList()
-// Telefon klavyesinin hâli: fiş no büyük harfle ve düzeltmesiz (numarayı "düzeltmesin"), firma
-// adı her kelime büyük, açıklama cümle başı büyük.
 const KEYBOARD = {
   receipt: { autoCapitalize: "characters", autoCorrect: "off" },
   firm: { autoCapitalize: "words", autoCorrect: "on" },
 }
-// Tutar: kalemin büyük sayısı (alan ve dinlenirken biçimli görünüşü aynı yazıyla).
 const FIGURE = "text-[1rem] font-semibold tracking-[-0.01em] tabular-nums"
 
-/**
- * Açık kalemin ana alanları — gruplu liste: Tarih · Tutar (kalemin büyük sayısı, yanında para
- * birimi; dinlenirken yerel biçimde, "1.234.567,89") · Kategori (en üstte "Son kullandıkların";
- * altında öneri, ileri tarih ya da olası mükerrer uyarısı) · Açıklama · Fiş no · Firma adı. Dar
- * kartta alt alta, geniş kartta iki sütun. Boş zorunlu alan (tutar, kategori, fiş no, firma adı)
- * hafif kırmızı çerçeveli; hatalar gönderme denemesinden sonra (`errors`). Enter sonraki alana
- * geçer, formu göndermez.
- */
 export function LineFields({ row, base, errors, onSet }) {
   const { t, locale } = useLocale()
   const v = row.values
   const field = (name) => {
     const id = `${base}-${name}`
     const error = errorText(t, SLOTS[name], errors?.[name])
-    // Zorunlu boş alan hafif kırmızı çerçeveli (`lineList.css`); dolu alanda ✓ yok: kalemin
-    // tamamlandığını numarasındaki ✓ söyler.
     const state = fieldState({ filled: isFilled(v[name]), required: true, error })
     return {
       need: state === "need" ? state : undefined,
@@ -65,7 +51,6 @@ export function LineFields({ row, base, errors, onSet }) {
   const note = field("note")
   const receipt = field("receipt")
   const firm = field("firm")
-  // Zorunlu yazı alanı (fiş no, firma adı): boşken hafif kırmızı çerçeve kutuda.
   const text = (f, name, extra) => (
     <ListCell {...f.cell} {...extra}>
       <div className="min-w-0 flex-1" data-field={f.need}>
@@ -153,15 +138,13 @@ export function LineFields({ row, base, errors, onSet }) {
             onPick={(c) => onSet("category", c)}
             error={category.cell.error}
             errorId={`${category.cell.id}-error`}
-            // Zorunlu boşun kırmızı tonlu zemininde de AA: soluk gri yerine biraz koyu.
             placeholder={<span className="text-foreground/70">{t("selfService.form.choose")}</span>}
-            // Liste kalemin sağından sola açılır: dar ekranda taşmasın.
             panelWidth={320}
             align="end"
           />
         </div>
       </ListCell>
-      {/* Kategorinin ipucu (öneri, ileri tarih ya da mükerrer); yoksa satır hiç yer tutmaz. */}
+      { }
       <div className="px-4 pb-3 empty:hidden @[36rem]/line:order-last @[36rem]/line:col-span-2">
         <RowHint row={row} onPick={(c) => onSet("category", c)} focusId={category.cell.id} />
       </div>

@@ -11,7 +11,6 @@ import { capFirst } from "../../formUi"
 import { choiceIcon } from "../advanceLooks"
 import { SECTION } from "./panelUi"
 
-/** Bir bilgi satırı: ikon · metin (+ altında not). */
 function Row({ icon, note, className, children }) {
   return (
     <div className={cn("flex items-start gap-3 py-1", className)}>
@@ -28,10 +27,6 @@ function Row({ icon, note, className, children }) {
   )
 }
 
-/**
- * Kapatılmamış avanslar (ERP'nin mahsup edilmemiş kalanı): tek avansta numara · yer · kalan,
- * birden çokta sayı ve para birimine göre toplamlar. Bilgi verir; formu engellemez.
- */
 export function OpenAdvances({ list }) {
   const { t, locale } = useLocale()
   if (!list.length) return null
@@ -68,11 +63,6 @@ export function OpenAdvances({ list }) {
   )
 }
 
-/**
- * Seçimlerin sonucu: yansıtma şirketi (kod · unvan), ödemenin ve belgenin ne demek olduğu.
- * Şirket seçilmemişse satırı yok: "Eksikler" çipi zaten söylüyor. Ödeme ve belge sonucu karoda
- * yalnız ⓘ balonunda (`Segmented`); burada her boyda yazılı.
- */
 export function Outcomes({ company, values }) {
   const { t, locale } = useLocale()
   if (!company && !values.payment && !values.document) return null
@@ -100,11 +90,6 @@ export function Outcomes({ company, values }) {
   )
 }
 
-/**
- * Son avans (iptal, ret ve taslak sayılmaz): tutar · amaç · yer, altında "Son avansın: tarih ·
- * numara" — tutarı yazarken karşılaştırılacak gerçek kayıt. Kapatılmamışsa yazılmaz: üstteki
- * uyarı aynı kaydı söylüyor (`open`).
- */
 export function LastAdvance({ last, open = [] }) {
   const { t, locale } = useLocale()
   if (!last?.amount || open.some((a) => a.id === last.id)) return null

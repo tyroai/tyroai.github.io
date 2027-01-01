@@ -10,17 +10,10 @@ export interface Suggestion {
 }
 
 interface Options {
-  /** En çok kaç öneri. */
   max?: number
-  /** Bir önerinin süresi (dk). */
   minutes?: number
 }
 
-/**
- * Yer bekleyen görevlere boş saat önerir: bugünden haftanın sonuna, mesaideki boşluklar (öğle arası
- * ve izinli gün hariç) `minutes`lik dilimlere bölünür, görevler sırayla yerleşir. Üretim yok, saf
- * hesap; aynı girdiler aynı öneriyi verir.
- */
 export function suggestSlots(
   tasks: readonly PlanTask[],
   events: readonly PlanEvent[],
@@ -50,10 +43,6 @@ export function suggestSlots(
   return out
 }
 
-/**
- * Bir günde `minutes`lik işin başlayabileceği saatler: mesaideki boşlukların içinde, `step` dakikada
- * bir (öğle arası ve dolu saatler hariç; bugünse şimdiden sonrası).
- */
 export function slotStarts(
   events: readonly PlanEvent[],
   day: Date,
@@ -63,7 +52,6 @@ export function slotStarts(
 ): Date[] {
   const out: Date[] = []
   for (const w of freeWindows(events, day, now, { min: minutes })) {
-    // Yarım saate hizala: 13:15'te açılan boşluğun ilk seçeneği 13:30.
     const first = Math.ceil(w.start.getTime() / (step * 60_000)) * step * 60_000
     for (let t = first; t + minutes * 60_000 <= w.end.getTime(); t += step * 60_000)
       out.push(new Date(t))
@@ -77,7 +65,6 @@ export interface Placed<T> {
   lanes: number
 }
 
-/** Örtüşen blokları yan yana şeritlere dizer (takvim ızgarası): her küme kendi şerit sayısını alır. */
 export function layoutLanes<T extends { start: Date; end: Date }>(
   items: readonly T[],
 ): Placed<T>[] {

@@ -1,5 +1,3 @@
-/* Kur değişince satır bir an yönünün renginde parlar (borsa ekranlarının "tik"i): tek seferlik
-   sönüm, metnin altında; rakam aynı anda kayar (`RollText`). Azaltılmış harekette yok. */
 .market-flash {
   position: absolute;
   inset: 0;
@@ -28,8 +26,6 @@
   }
 }
 
-/* En dar kartta (içerik < 10.5rem: 1366'da mini kart) değişim hapı yalnız ok; yüzde ekran okuyucuda
-   kalır. Ad ("USD", "Gram") ve değer kesilmesin diye. */
 @container widget (max-width: 10.5rem) {
   .market-chg {
     padding-inline: 0.25rem;

@@ -1,5 +1,3 @@
-/* Düzenlerken header'daki tepsi: kesik çizgili kutu yerine sakin, dolgulu bir kapsül (kartların
-   kesik çizgisi panoya ait); "+" paletin degradesinde küçük disk. Tepsiyle tembel iner. */
 .tray-edit {
   display: flex;
   flex-shrink: 0;
@@ -58,7 +56,6 @@
 .tray-add:active .tray-add__disk {
   scale: 0.92;
 }
-/* Dokunmatikte 44 px'e görünmez pay; görünen boy header'ın düğmeleriyle aynı kalır. */
 @media (pointer: coarse) {
   .tray-add::after {
     content: "";

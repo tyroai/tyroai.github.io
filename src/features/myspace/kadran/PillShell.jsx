@@ -3,20 +3,11 @@ import { useIsMobile } from "@/hooks/use-mobile"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { SidePreview } from "../preview/SidePreview"
 
-/**
- * Alt çubuğun kabı ve ayrıntısı (ürün sahibi: üstüne gelince detay çıksın): takvim kaydında
- * (toplantı, odak) farede kısa bir an durunca uygulamanın toplantı önizlemesi açılır — çubuğun
- * üstünde, sığmazsa yanında (`SidePreview`: katılımcılar, konum, gövde, Katıl). Öteki işlerde
- * (görev, TYRO önerisi) adın üstünde ipucu: tam ad ve ikinci satır (çubukta ad kesilebiliyor).
- * Önizleme yalnız yazının (ad, saat, simge) üstünde durunca: düğmelerin (Katıl, Özet, ×, sayfa
- * okları) üstündeyken sayaç başlamaz, yazıya dönünce yeniden başlar. Telefonda önizleme yok.
- */
 export function PillShell({ x, eventOf, className = "kd-next", children, ...rest }) {
   const mobile = useIsMobile()
   const [open, setOpen] = useState(false)
   const event = x && !("at" in x) ? (eventOf?.(x) ?? null) : null
   const armed = useRef(false)
-  // Düğmeyi ayıran üstüne gelme: SidePreview'un bekleme sayacı yalnız yazı alanında kurulur.
   const textOnly = (hover) =>
     hover && {
       onPointerMove: (e) => {
@@ -57,7 +48,6 @@ export function PillShell({ x, eventOf, className = "kd-next", children, ...rest
   )
 }
 
-/** Adın ipucu (takvim kaydı olmayan iş): tam ad ve ikinci satır. */
 export function PillName({ x, children }) {
   const mobile = useIsMobile()
   if (mobile || !x) return children

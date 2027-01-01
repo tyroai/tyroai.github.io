@@ -2,13 +2,6 @@ import { memo } from "react"
 import { cn } from "@/lib/utils"
 import { PERIOD } from "./periods"
 
-/**
- * Bir şehrin 24 saatlik şeridi (ana şehrin seçili gününe hizalı). Gece
- * yarısı hücresi ayı ve günü taşır (şehrin kendi takviminden; `monthFmt`
- * UTC'de biçimler); günler ayrı "hap" gibi okunsun diye gün
- * sınırında köşe yuvarlanır. Ana şehrin şeridi düğmelerden oluşur (klavyeyle
- * saat seçimi); ötekilerde hücreye fareyle basmak da aynı saati seçer.
- */
 export const HourStrip = memo(function HourStrip({
   strip,
   monthFmt,

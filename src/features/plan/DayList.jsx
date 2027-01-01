@@ -22,7 +22,6 @@ import { clock, dayLong, monthShort, weekdayLong } from "./lib/planText"
 
 const minutesOf = (a, b) => Math.round((b - a) / 60_000)
 
-/** Satırın tıklanan gövdesi: simge kutusu + iki satır yazı; ayrıntıyı açar. */
 function Open({ icon, title, meta, kind, onOpen, label }) {
   return (
     <button type="button" className="pl-open" onClick={onOpen} aria-label={label}>
@@ -136,12 +135,10 @@ function AllDayRow({ item, onOpen, onHolidays }) {
   )
 }
 
-/** Ekip arkadaşının izni ya da kutlaması: tıklanmaz, yalnız bilgi. */
 function PeopleRow({ item }) {
   const { t } = useLocale()
   const p = item.person
   const cake = p.icon === "cake"
-  // Kutlama: doğum günü mü iş yıl dönümü mü, kaçıncı yıl; ekip izni Takvim'in kuyruğuyla.
   const cele = item.kind === "celebration" ? celebrationText(item, t) : null
   const title = cele ? cele.title : item.title
   const meta = cele ? [cele.what] : [t(`plan.legend.${item.kind}`), p.tail]
@@ -265,10 +262,8 @@ function countText(t, rows) {
   return parts.join(" · ")
 }
 
-/** Liste: seçili günden haftanın sonuna, gün gün; boş gün (ilk gün dışında) çizilmez. */
 export function DayList({ data, filter, query, act, failed, now, slot, onOpen, onHolidays }) {
   const { t, locale } = useLocale()
-  // Hazırlık notu şeridi: bugünün sıradaki (henüz başlamamış) çok katılımcılı toplantısında.
   const prepId =
     data.allSections
       .find((s) => s.key === data.todayKey)
@@ -292,8 +287,6 @@ export function DayList({ data, filter, query, act, failed, now, slot, onOpen, o
         </ActionButton>
       </div>
     )
-  // Görevler filtresinde günü geçmiş görevler en üstte kendi bölümünde (brifingin "gecikmiş
-  // görev" vurgusu buraya getirir; gün bölümlerinde yer almazlar).
   const late =
     filter === "tasks"
       ? data.waiting
@@ -302,7 +295,6 @@ export function DayList({ data, filter, query, act, failed, now, slot, onOpen, o
       : []
   const lateDays = (dueKey) =>
     Math.round((new Date(`${data.todayKey}T00:00:00`) - new Date(`${dueKey}T00:00:00`)) / 864e5)
-  // Arama: görünen aralığın tamamında (seçili günden önceki günler dahil), eşleşmeyen gün düşer.
   const searching = Boolean(query?.trim())
   const sections = searching
     ? searchSections(data.allSections, query)
@@ -353,7 +345,7 @@ export function DayList({ data, filter, query, act, failed, now, slot, onOpen, o
           </span>
           {!s.late && <span className="pl-list-sub">{dayLong(s.date, locale)}</span>}
         </h2>
-        {/* Sayı görünenleri sayar: filtreli günde başlık ile boş mesajı çelişmesin. */}
+        { }
         {s.shown.length > 0 && <span className="pl-list-count">{countText(t, s.shown)}</span>}
       </div>
       {s.shown.length === 0 ? (

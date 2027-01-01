@@ -21,12 +21,6 @@ const ENDS = [
   { name: "end", icon: CalendarCheckOut01Icon },
 ]
 
-/**
- * İzin formunun dört alanı karo olarak: tür (kendi ikonu ve tonuyla; basınca ikonlu liste) ·
- * süre (tam gün · öğleden önce · öğleden sonra) · başlangıç · bitiş. Uç karoları takvimin hangi
- * ucu seçtiğini gösterir (`active`, marka çerçevesi); boş uç hafif kırmızı, dolu uçta ✓. Geniş
- * sütunda dördü tek satırda, darda ikişerli (tür · süre, başlangıç · bitiş).
- */
 export function LeaveFields({ idBase, fields, values, errors, onKind, onHalf, active, onActive }) {
   const { t, locale } = useLocale()
   const kindSlot = fields.kind.slot
@@ -95,7 +89,6 @@ export function LeaveFields({ idBase, fields, values, errors, onKind, onHalf, ac
         const value = values[name]
         const empty =
           name === "end" && values.start ? "selfService.leave.pickEnd" : "selfService.form.pickDate"
-        // Yarım günde bitiş başlangıcın kendisi: düğme değil, kilitli değer.
         const locked = name === "end" && Boolean(values.half)
         const lockNote = locked ? t("selfService.leave.endLocked") : null
         return (

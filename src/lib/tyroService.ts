@@ -5,17 +5,8 @@ import { suspectSession } from "@/lib/sessionHealth"
 import { reportClientError } from "@/lib/clientErrors"
 import { shouldRetryRead, waitBeforeRetry } from "@/lib/readRetry"
 
-/**
- * tyro tablolarının görevlisi — tarayıcı tarafı (`api/tyro`, ADR 0016). Katalog, yetki satırım ve
- * taleplerim tarayıcının Dataverse belirteciyle değil görevliden gelir: konsoldaki biri bu
- * tablolara kendi belirteciyle sorgu atamasın. Görevli kişiyi kimlik belgesinden bulur.
- *
- * Hata, eski Dataverse istemcisinin sözleşmesini taşır (`detail` neden kodu; 401'de `code`
- * oturum, 403'te yetki): ekranlar aynı cümleyi ve aynı düğmeyi seçer.
- */
 
 const BASE = "/api/tyro"
-// Görevlinin üst sınırı; Dataverse bazen yavaş uyanıyor.
 const TIMEOUT_MS = 30_000
 
 export type TyroBody = Record<string, unknown>
@@ -32,7 +23,6 @@ export class TyroServiceError extends Error {
   }
 }
 
-// `dataverse.js` ile aynı kodlar: ekranlar oturum ve yetki hatasını ayırıyor.
 export const TYRO_SESSION_EXPIRED = "session-expired"
 export const TYRO_FORBIDDEN = "forbidden"
 
@@ -48,7 +38,6 @@ async function send(path: string, init: RequestInit, token: string): Promise<Res
   try {
     return await attempt()
   } catch (first) {
-    // Okumada anlık kopma bir kez sessizce yeniden denenir (`lib/readRetry`).
     let err = first
     if (shouldRetryRead(init, err, startedAt)) {
       await waitBeforeRetry()
@@ -63,7 +52,6 @@ async function send(path: string, init: RequestInit, token: string): Promise<Res
   }
 }
 
-/** Görevliye tek istek; belge süresi dolmuşsa (401) bir kez tazelenip yeniden. */
 export async function tyroCall(
   op: string,
   body?: TyroBody,
@@ -82,7 +70,6 @@ export async function tyroCall(
   const auth = (await gorevliIdToken(false)) ?? ""
   let res = await send(path, init, auth)
   if (res.status === 401) res = await send(path, init, (await gorevliIdToken(true)) ?? "")
-  // Tazelenmiş belgeyle de 401: oturum düşmüş olabilir — sınanır, düştüyse her sayfadaki şerit.
   if (res.status === 401) suspectSession(msalInstance).catch(() => {})
   const json = ((await res.json().catch(() => null)) ?? {}) as TyroBody
   if (res.ok) return json
@@ -109,11 +96,6 @@ export async function tyroCall(
   )
 }
 
-/**
- * Yönetici ekranlarının Dataverse isteği, görevliden (`api/tyro` › admin): eski `dvApi` ile aynı
- * imza (`path`, `{ method, body, headers.Prefer }`), aynı dönüş (204'te `null`). Görevli kişinin
- * uygulama yöneticisi olduğunu ve tablonun beyaz listede olduğunu kendisi denetler.
- */
 export async function adminDv(
   path: string,
   init: { method?: string; body?: string; headers?: Record<string, string> } = {},

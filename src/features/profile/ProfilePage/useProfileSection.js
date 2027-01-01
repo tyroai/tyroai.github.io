@@ -3,17 +3,10 @@ import { useLocation, useNavigate } from "react-router-dom"
 import { useIsAppAdmin } from "@/hooks/useAuthorizations"
 import { DEFAULT_SECTION, resolveSection, searchWithTab, visibleSections } from "./sections"
 
-// Telefonda alt sayfaya inen adımın işareti (react-router durumu `history.state.usr`'de).
 export const DRILL_STATE = { profileDrill: true }
 const drilled = () =>
   typeof window !== "undefined" && Boolean(window.history.state?.usr?.profileDrill)
 
-/**
- * Adres (`?tab=`) ↔ bölüm. Masaüstünde bölüm değiştirmek gezinme değil (`replace`: üç bölüme
- * bakan kişi Geri'ye üç kez basmasın); telefonda alt sayfaya inmek bir adım, Geri köke döner.
- * Telefonda derin bağlantı (`?tab=x` ile gelinirse) kök listeyi altına yazar: Geri sayfadan
- * çıkarmaz, köke döner.
- */
 export function useProfileSection(compact) {
   const navigate = useNavigate()
   const { pathname, search } = useLocation()
@@ -40,12 +33,9 @@ export function useProfileSection(compact) {
   }, [navigate, hrefFor])
 
   useEffect(() => {
-    // `history.state` taze okunur: StrictMode'un ikinci koşusu adımı iki kez eklemesin.
     if (!compact || !section || drilled()) return
     navigate(hrefFor(null), { replace: true })
     navigate(hrefFor(section), { state: DRILL_STATE })
-    // Yalnız düzen ya da bölüm değişince; `hrefFor` her adreste yenilenir.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [compact, section])
 
   return {

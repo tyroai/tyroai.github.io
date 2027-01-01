@@ -1,9 +1,6 @@
-// Genel Bakış'ın ikinci bölümü (şartname panosundaki iş kartları): aylık kapasite, proje saat
-// dağılımı, kişi yükü (aşımda · boş kapasite), yapılacak işler. Hepsi plandan hesaplanır.
 import { monthEnd, monthStart } from "./engine/dates"
 import { monthsBetween, personBuckets, ratio, sumBuckets } from "./metrics"
 
-/** Bu aydan başlayan `n` ay: kapasite, atanan ve doluluk (tüm IT). */
 export function monthlyCapacity(st, plan, today, n = 6) {
   const months = monthsBetween(monthStart(today), monthEnd(monthStart(today) + 31 * (n - 1)))
   const people = st.resources.map((r) => personBuckets(st, plan, r, months))
@@ -13,17 +10,12 @@ export function monthlyCapacity(st, plan, today, n = 6) {
   })
 }
 
-/** Dönemin proje kapasitesi (ayların toplamı): atanan, boş saat ve doluluk. */
 export function periodCapacity(months) {
   const cap = months.reduce((s, m) => s + m.cap, 0)
   const pj = months.reduce((s, m) => s + m.pj, 0)
   return { cap, pj, free: Math.max(0, cap - pj), x: cap ? pj / cap : null }
 }
 
-/**
- * Bugünden `to`ya (varsayılan: üç ayın sonu) planlı saatin projelere dağılımı: ilk `top` proje +
- * diğerleri.
- */
 export function hoursMix(st, plan, today, top = 6, to = monthEnd(monthStart(today) + 62)) {
   const list = st.projects
     .map((p) => {
@@ -54,10 +46,6 @@ function topProjects(st, plan, r, from, to, n = 3) {
     .map((x) => x[0])
 }
 
-/**
- * Kişi yükü: bu ay ya da gelecek ay kapasitesi aşılanlar (en yüksek önce) ve bu ay %50'nin
- * altında dolu olanlar (en çok boş saati olan önce; boş adam-gün ile).
- */
 export function peopleLoad(st, plan, today) {
   const m0 = monthStart(today)
   const months = monthsBetween(m0, monthEnd(monthEnd(m0) + 1))
@@ -79,7 +67,6 @@ export function peopleLoad(st, plan, today) {
   return { months, over, idle }
 }
 
-/** Açık projelerin yapılacak işleri: kalan işi çok olan önce. */
 export function todoProgress(rows) {
   return rows
     .filter((r) => r.phase !== "done" && r.todo.total > 0)

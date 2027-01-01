@@ -15,7 +15,6 @@ import { FeedStateCard } from "./FeedStateCard"
 import { useAutoLoad } from "./useAutoLoad"
 import { useProgressiveCount } from "./useProgressiveCount"
 
-/** Satırla aynı ölçüde iskelet: avatar · iki satır · özet — yükleme bitince zıplama olmaz. */
 function TimelineSkeleton({ social }) {
   return (
     <div
@@ -47,10 +46,6 @@ function TimelineSkeleton({ social }) {
   )
 }
 
-/**
- * Akış zaman çizgisi (Keşfet › Akış): durumlar, Twitter tarzı satırlar (tek yüzey, ince
- * ayraç), "Buradan sonrasını görmüştün" ayracı ve sonsuz akış (gözcü + yedek düğme).
- */
 export function FeedTimeline({
   status,
   posts,
@@ -73,18 +68,15 @@ export function FeedTimeline({
 }) {
   const { t } = useLocale()
   const { social } = useFeedLayout()
-  // Damga açılışta ileri çekilir: ayraç için ilk çizimdeki değer tutulur.
   const [seenAtOpen] = useState(readFeedSeen)
   const ready = status === STATUS.ready
   const drawn = useProgressiveCount(posts.length)
   const sentinel = useAutoLoad({
-    // Kartların hepsi çizilmeden sonraki sayfa istenmez: kısa liste tetikleyiciyi erken gösterirdi.
     enabled: ready && hasMore && !hold && !loadingMore && !loadError && drawn === posts.length,
     onLoad: loadMore,
     root: scrollerRef,
   })
   const divider = seenDividerIndex(posts, seenAtOpen)
-  // İzin yok mu, oturum mu yenilenemedi: başlık gerçek nedeni söyler (çare aynı: Bağlan).
   const reauth = causeOf(detail ? String(detail) : "")?.kind === "reauth"
 
   return (
@@ -129,8 +121,6 @@ export function FeedTimeline({
         <FeedStateCard icon={AiArtIcon} title={t("feed.empty")} body={t("feed.emptyBody")} />
       )}
       {ready && !hold && Boolean(total) && !posts.length && (
-        // Arama yalnız YÜKLENMİŞ gönderilerde: bunu söylemek zorunda, yoksa "böyle bir
-        // duyuru yok" demiş olurdu.
         <FeedStateCard
           icon={Search01Icon}
           title={t("feed.searchEmpty")}
@@ -139,7 +129,6 @@ export function FeedTimeline({
       )}
 
       {!hold && posts.length > 0 && (
-        // Telefonda akış kenardan kenara: yan çerçeve ve köşe yok. Sosyal kipte her gönderi kendi kartı.
         <div
           className={cn(
             social
@@ -170,8 +159,6 @@ export function FeedTimeline({
 
       <div ref={sentinel} aria-hidden="true" className="h-px" />
       {ready && hasMore && !hold && (
-        // `disabled` değil `aria-busy`: disabled düğme odağı kaybettirir (klavyeyle sayfalayan
-        // kişi listenin başına dönerdi). Tekrar tıklama `loadMore` içinde engelli.
         <button
           type="button"
           onClick={loadMore}

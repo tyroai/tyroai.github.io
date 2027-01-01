@@ -21,18 +21,6 @@ import "../radio.css"
 import "./stage.css"
 import { useCardRefresh } from "@/components/common/cardRefresh/cardRefresh"
 
-/**
- * TYROFY SAHNESİ — header'daki Tyrofy'a basınca açılan kart (Spotify'ın "Daily Mix"
- * kartının dili): bulanık müzik görseli ve gren, üstte aralıklı "TYROFY", altında iki tonlu
- * büyük istasyon adı; ortada çalanın halkası, solda önceki, sağda sonraki (kenarlarda küçük
- * çiftler); en altta sesi ayarlayan kadran. Sağ üstteki düğme istasyon listesini (yer, favoriler)
- * kartın içinde açar. Sıra Pano kartınınkiyle aynı (`rankStations`), çalar ortak
- * (`lib/radioPlayer`): sonraki/önceki ve medya tuşları aynı sırada yürür.
- *
- * `variant`: `panel` header penceresi (sabit oran, squircle köşe, dışa taşan hale) · `card`
- * panonun "Tyrofy Sahne" widget'ı (hücreyi doldurur, panonun köşesi, hale yok). Düzen kartın
- * oranından (`useStageLayout`): mini kartta dikey sahne, büyük kartta yatay sahne şeridi.
- */
 export default function RadioStage({ variant = "panel", className }) {
   const { t, locale } = useLocale()
   const prefs = useRadioPrefs()
@@ -48,7 +36,6 @@ export default function RadioStage({ variant = "panel", className }) {
     if (list.length) setRadioQueue(list)
   }, [list])
 
-  // Başka yerin listesinden çalan istasyon halkanın başına: sonraki listenin ilki, önceki sonuncusu.
   const playing = radio.station
   const ring = useMemo(
     () => (!playing || list.some((s) => s.id === playing.id) ? list : [playing, ...list]),
@@ -63,19 +50,16 @@ export default function RadioStage({ variant = "panel", className }) {
   const current = ring[index] ?? null
   const [sheet, setSheet] = useState(false)
   const listBtn = useRef(null)
-  // Liste kapanınca odak listeyi açan düğmeye döner.
   const closeSheet = useCallback(() => {
     setSheet(false)
     listBtn.current?.focus({ preventScroll: true })
   }, [])
   const loading = !place.ready || data.status === "loading"
-  // Arka plan koleksiyondan, tekrarsız rastgele: açılışta bir, istasyon her değiştiğinde yenisi.
   const [art, setArt] = useState(nextStageArt)
   const artFor = useRef(current?.id ?? null)
   useEffect(() => {
     const id = current?.id ?? null
     if (artFor.current === id) return
-    // Liste yüklenip ilk istasyon gelince açılıştaki görsel kalır (iki görsel art arda inmesin).
     const first = artFor.current === null
     artFor.current = id
     if (!first) setArt(nextStageArt())
@@ -161,11 +145,6 @@ export default function RadioStage({ variant = "panel", className }) {
   )
 }
 
-/**
- * İki tonlu istasyon adı (tasarımın "ENDLESS / VIBES"i): ilk satır beyaz, ikincisi soluk; uzun ad
- * küçülür. İstasyon değişince eskisi yukarı süzülüp solar, yenisi alttan gelir. Yayın düşerse altında
- * kısa not.
- */
 function StageTitle({ station, loading, radio }) {
   const { t } = useLocale()
   if (loading || !station)
@@ -178,14 +157,13 @@ function StageTitle({ station, loading, radio }) {
         <motion.h2
           key={station.id}
           className="stage-title"
-          // Dikey sahnede iki satır, yatayda tek satır (iki ton yan yana): boyu `stage.css` seçer.
           style={{ "--title-n": titleSize(lines), "--line-n": titleLineSize(lines.join(" ")) }}
           initial={{ opacity: 0, y: 14, filter: "blur(6px)" }}
           animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
           exit={{ opacity: 0, y: -10, filter: "blur(6px)" }}
           transition={{ type: "spring", bounce: 0, duration: 0.45 }}
         >
-          {/* Satırlar arasında gerçek boşluk: yatay sahnede yan yana, ekran okuyucu tek ad okur. */}
+          { }
           {lines.map((line, i) => (
             <Fragment key={i}>
               {i > 0 && " "}

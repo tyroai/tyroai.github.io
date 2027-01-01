@@ -18,18 +18,6 @@ const ROW_SHOWN = { opacity: 1, y: 0 }
 const ROW_OUT = { opacity: 0, height: 0, overflow: "hidden" }
 const ROW_TIME = { duration: 0.18 }
 
-/**
- * MASRAF IZGARASI — masaüstünde 1–20 kalemin girişi (dar pencere ve telefonda kartlar). Her kalem
- * bir satır, hepsi aynı anda görünür; dinlenen satır sakin bir liste, yazılan satırın alanları
- * kutu olur. Sütunlar kişinin ("Sütunlar" menüsü); ızgarada olmayan isteğe bağlı alanlar kalemin
- * "Ayrıntı"sında. Başlık ve alt şerit (Kalem ekle · geri al · toplam) kartın içinde yapışık;
- * altında klavye ipucu. Klavye ve kalem işlemleri `useGridApi`de; ızgara en dar genişliğinin altına
- * inmez (`columns.minRem`: tutar ve para birimi hiç daralmaz), sığmazsa gövde yana kayar.
- * Excel'den yapıştırılan satırlar kalem olur (`paste`: gövdenin `usePasteRows`u; ilk ekrandan
- * yapıştırmanın sonucu da ızgaraya taşınır). Satırların giriş-çıkışı yerleşimi etkilemez
- * (`presenceAffectsLayout`): her tuşta bütün satırların hareketli alt ağacı yeniden çizilmesin,
- * `memo` yalnız yazılan kalemi çizsin.
- */
 export function ExpenseTable({ form, idBase, columns, paste }) {
   const { t } = useLocale()
   const { rows, details } = form.expense
@@ -47,7 +35,6 @@ export function ExpenseTable({ form, idBase, columns, paste }) {
   const titleId = `${idBase}-lines`
 
   return (
-    // Klavye (Enter, Alt+N, Ctrl/⌘+Z) ve Excel'den yapıştırma bütün bölümde: "Sütunlar"dan da.
     <section
       aria-labelledby={titleId}
       data-tour="req-lines"
@@ -80,7 +67,6 @@ export function ExpenseTable({ form, idBase, columns, paste }) {
                 animate={ROW_SHOWN}
                 exit={ROW_OUT}
                 transition={ROW_TIME}
-                // Ayraç numaradan sonra başlar (iOS listesi gibi içeriden).
                 className="xg-line relative before:pointer-events-none before:absolute before:end-0 before:start-[2.75rem] before:top-0 before:z-[1] before:h-px before:bg-black/[0.06] first:before:hidden has-[[data-morph-open]]:z-30 dark:before:bg-white/[0.07]"
               >
                 <ExpenseTableRow

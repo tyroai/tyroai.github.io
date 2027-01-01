@@ -44,7 +44,6 @@ function OpenList({ kind, items }) {
   )
 }
 
-/** Ne bekliyor: şu an açık iş, yaşı ve ay sonlarındaki seyri; kimde, hangi konuda, en eskiler. */
 export function BacklogTab({ model }) {
   const { t, doc, words, open } = useReport()
   const { all, backlog } = model

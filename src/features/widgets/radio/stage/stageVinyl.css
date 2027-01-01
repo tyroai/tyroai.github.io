@@ -1,17 +1,7 @@
-/*
- * Tyrofy sahnesi · plak (`StageVinyl`). Durum halkanın `data-state`inden:
- *   loading · playing → görsel etikete küçülür, siyah plak görünür; playing → plak döner.
- *
- * Dönüş iki katman: dış katman sabit hızla döner (33⅓ devir/dk = 1,8 sn), iç katman kalkışta ve
- * duruşta açı farkını "ease-out quad" geçişle kapatır. İkisinin toplamında hız DOĞRUSAL artar ve
- * azalır (pikap motoru gibi, sıçramasız): fark açısı = hız × süre / 2 = 200°/sn × 1,2 sn / 2.
- * Testli (`tests/unit/radioStage.test.js` › plak). Yalnız transform ve opaklık canlanır.
- */
 .stage-vinyl {
   --vinyl-turn: 1.8s;
   --vinyl-ramp: 1.2s;
   --vinyl-kick: -120deg;
-  /* Etiketin plağa oranı (7" plakta ~%50, LP'de ~%33): logo okunsun diye ikisinin arası. */
   --vinyl-label: 0.46;
   position: relative;
   display: block;
@@ -40,7 +30,6 @@
   }
 }
 
-/* Plağın yüzü: ortada pürüzsüz bitiş bandı, şarkı araları, ince oluklar, ışık alan kenar. */
 .stage-vinyl-grooves {
   background:
     radial-gradient(closest-side, #17171b 0 51.5%, transparent 52.2%),
@@ -62,18 +51,15 @@
     repeating-radial-gradient(closest-side, rgb(255 255 255 / 0.05) 0 1.1%, transparent 1.1% 2.2%),
     #0b0b0e;
   opacity: 0;
-  /* Duraklayınca görsel plağı örttükten sonra gizlenir (kenarda koyu saçak kalmasın). */
   transition: opacity 0.2s linear 1.6s;
 }
 .stage-vinyl-label {
   transition: transform 0.6s cubic-bezier(0.32, 0.72, 0, 1) 0.9s;
 }
-/* Etiket kâğıt: görselin kendi kenar çizgisi yok (düz halkada da yoktu). */
 .stage-vinyl-label > * {
   box-shadow: none;
 }
 
-/* Işık: iki karşılıklı yansıma, yalnız plakta (etiket mat). Dönmez. */
 .stage-vinyl-sheen {
   background: conic-gradient(
     rgb(255 255 255 / 0) 0deg 92deg,
@@ -105,7 +91,6 @@
   transition: opacity 0.4s ease 0.9s;
 }
 
-/* Plak açık: bağlanırken ve çalarken. Açılış beklemesiz; kapanış plak durduktan sonra. */
 .stage-orb:is([data-state="loading"], [data-state="playing"]) .stage-vinyl-label {
   transform: scale(var(--vinyl-label));
   transition-delay: 0s;
@@ -121,7 +106,6 @@
 .stage-orb[data-state="playing"] .stage-vinyl-kick {
   transform: rotate(var(--vinyl-kick));
 }
-/* Liste açıkken (buzlu cam üstte) plak bekler: camın bulanıklığı her karede yeniden hesaplanmasın. */
 .stage:has(.stage-sheet) .stage-vinyl-disc {
   animation-play-state: paused;
 }

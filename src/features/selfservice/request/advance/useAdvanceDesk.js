@@ -8,20 +8,11 @@ import { capFirst } from "../formUi"
 import { purposeIcon, purposeTone } from "./advanceLooks"
 import { useAdvanceHints } from "./useAdvanceHints"
 
-/**
- * Avans formunun masası: öneriler (takvimden yolculuk, önceki üç avans), uygulanınca "Geri al" ve
- * özetin okuduğu ipuçları. Form kabı (`RequestDialog`) bir kez kurar, çünkü öneriler telefonda
- * çekmecenin üst satırında (`PastAdvances`), masaüstünde ve yatay telefonda alanların başında
- * (`Suggestions`) durur — ikisi aynı durumu paylaşır. `enabled` false (izin, masraf): hiçbir şey
- * istenmez. Dönüş: `suggest` (iki bileşenin ortak girdisi), `available` (gösterecek bir şey var),
- * `hints`, `today`, `company` (son avansın şirketi).
- */
 export function useAdvanceDesk({ form, advances, enabled }) {
   const { t, locale } = useLocale()
   const today = useToday()
   const hints = useAdvanceHints({ advances, today, enabled })
   const { values } = form
-  // Uygulanan önerinin önceki değerleri: "Geri al" yalnız onları geri koyar.
   const [undo, setUndo] = useState(null)
 
   const apply = (patch) => {
@@ -36,7 +27,6 @@ export function useAdvanceDesk({ form, advances, enabled }) {
   }
 
   const { last, trip } = hints
-  // Önceki avanslar (en çok üç, aynı içerik bir kez): çipte amaç · yer · tutar.
   const past = useMemo(
     () =>
       (enabled ? recentAdvances(advances) : []).map((r) => {
@@ -57,7 +47,6 @@ export function useAdvanceDesk({ form, advances, enabled }) {
       }),
     [enabled, advances, t, locale],
   )
-  // Takvimden öneri: yer yalnız lokasyon listesindeyse dolar; değiştireceği bir şey yoksa çip yok.
   const tripPatch = trip
     ? { purpose: trip.purpose, ...(trip.destination && { destination: trip.destination }) }
     : null

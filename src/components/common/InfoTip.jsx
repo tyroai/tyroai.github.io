@@ -4,14 +4,8 @@ import InformationCircleIcon from "@hugeicons/core-free-icons/InformationCircleI
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { cn } from "@/lib/utils"
 
-/**
- * Uzun açıklama yerine küçük "i" düğmesi: metin üstüne gelince (ya da odakta) balonda. Dokunmatikte
- * üstüne gelme yok: dokunuş açar/kapar, dışarı dokunuş kapatır. Fareyle tık açık tutar.
- * `contentClassName`: balonun sınıfı (ör. üst katmandaki bir pencerenin üstünde kalsın diye z).
- */
 export function InfoTip({ text, label, className, contentClassName }) {
   const [open, setOpen] = useState(false)
-  // Dokunuşta odak balonu tıktan önce açar: aç/kapa dokunuştan önceki duruma göre.
   const was = useRef(false)
   if (!text) return null
   return (
@@ -22,7 +16,6 @@ export function InfoTip({ text, label, className, contentClassName }) {
           data-info-tip=""
           onPointerDown={() => (was.current = open)}
           onClick={(e) => {
-            // Radix tıkta balonu kapatır; dokunuşta aç/kapa, fare ve klavyede açık kalsın.
             e.preventDefault()
             setOpen(e.nativeEvent.pointerType === "touch" ? !was.current : true)
           }}

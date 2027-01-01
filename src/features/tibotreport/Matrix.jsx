@@ -3,19 +3,12 @@ import { useMediaQuery } from "@/hooks/useMediaQuery"
 import { Under } from "./PickName"
 import { useReport } from "./ReportContext"
 
-/** Hücrenin koyuluğu: satırın en yükseğine göre; en koyusu da yazıyı okutur. */
 const DEEPEST = 46
 
-/**
- * Isı tablosu: satır kalem, sütun ay ya da konu; koyu hücre çok. Her satır kendi en yükseğine göre
- * boyanır, böylece küçük departmanın yoğun ayı da görünür. Fareyle hücreye basınca o kesişim açılır;
- * dokunmatikte hücre küçük, satır adı açar. `peak`: satırın en yüksek hücresi turuncu.
- */
 export function Matrix({ columns, rows, format, onRow, onCell, end, peak, title }) {
   const { t } = useReport()
   const fine = !useMediaQuery("(pointer: coarse)")
   const box = useRef(null)
-  // Aylar soldan sağa: sığmazsa son aylar açık başlar.
   useLayoutEffect(() => {
     if (end) box.current.scrollLeft = box.current.scrollWidth
   }, [end, columns.length])

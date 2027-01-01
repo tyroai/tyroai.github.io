@@ -1,12 +1,3 @@
-/**
- * Okuma isteğinde bağlantı koptuğunda TEK sessiz yeniden deneme (görevli istemcileri:
- * `tyroService`, `leaveService`). Anlık kopma (Wi-Fi değişimi, VPN, uykudan uyanma) aynı anda
- * bütün istekleri düşürüyor; ikinci deneme genelde geçer, kişi hata kartı görmez, hata kaydı
- * gürültüyle dolmaz. Yazma (POST) asla tekrarlanmaz: aynı izin iki kez gitmesin.
- *
- * Zaman aşımı yalnız istek sürerken bağlantı değiştiyse (`online` ya da sekme görünür oldu)
- * tekrarlanır: gerçekten yavaş bir ERP'de kişiyi iki kez bekletmeyiz.
- */
 
 export const READ_RETRY_DELAY_MS = 1500
 
@@ -22,13 +13,11 @@ if (typeof window !== "undefined") {
   })
 }
 
-/** Yöntemi yok, GET ya da HEAD olan istek okumadır. */
 export function isRead(init: RequestInit | undefined): boolean {
   const method = (init?.method ?? "GET").toUpperCase()
   return method === "GET" || method === "HEAD"
 }
 
-/** Okuma isteği bu hatayla düştüyse bir kez daha denensin mi. */
 export function shouldRetryRead(
   init: RequestInit | undefined,
   err: unknown,
@@ -44,7 +33,6 @@ export function shouldRetryRead(
 export const waitBeforeRetry = (ms: number = READ_RETRY_DELAY_MS) =>
   new Promise<void>((resolve) => setTimeout(resolve, ms))
 
-/** Testler için: son bağlantı değişimini elle işaretle. */
 export function __markConnectionChange(at: number = Date.now()): void {
   lastChange = at
 }

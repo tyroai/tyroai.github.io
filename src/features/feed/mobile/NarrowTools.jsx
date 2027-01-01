@@ -20,16 +20,9 @@ import { CustomizeList } from "../FeedCustomize"
 import { hiddenCount } from "../useFeedHidden"
 import { FeedChips } from "./FeedChips"
 
-// Araç çubuğu standardı: yalnız simgeli düğme zeminsiz daire (macOS araç çubuğu simgesi).
 const ICON_BTN =
   "relative grid size-control shrink-0 place-items-center rounded-full text-muted-foreground transition hover:bg-accent/60 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 data-[state=open]:bg-accent"
 
-/**
- * Dar ekranın araç satırı (sekmelerin altında; genişte araçlar sekmelerin sağında). Popüler'de:
- * kanal çipleri · arama (telefonda büyüteçle açılır, çiplerin yerine geçer; tablette hep açık) ·
- * Trendler (sağ rayın içeriği bir pencerede, `onTrends`) · "⋯" (Yenile, Özelleştir — tür listesi
- * alttan açılan pencerede). Sana özel'de arama + Yenile. Bul'un kendi araç çubuğu var.
- */
 export function NarrowTools({
   section,
   counts,

@@ -3,13 +3,6 @@ import { ymd } from "@/lib/leaveDays"
 import { extraValue } from "@/lib/selfServiceFields"
 import { statusText } from "@/lib/selfServiceStatus"
 
-/**
- * Self Servis — süzülmüş listenin CSV'si (saf, istemcide). Excel uyumu: UTF-8 BOM (Türkçe harfler
- * bozulmasın), ";" ayraç ve virgüllü ondalık (TR Excel'inin beklediği), satır sonu CRLF, ISO
- * tarih. Masrafta her satır bir KALEM (rapor no. ve durum tekrar eder). Başlıklar dört dilde
- * (`selfService.field.*`). Metin hücresi "=", "+", "-", "@" ile başlıyorsa önüne "'" konur:
- * ERP'deki açıklama Excel'de formül olarak çalışmasın.
- */
 
 const BOM = "\uFEFF"
 
@@ -25,7 +18,6 @@ function cell(value) {
   return /[;"\r\n]/.test(s) || s !== s.trim() ? `"${s.replace(/"/g, '""')}"` : s
 }
 
-/** Satırlar (dizi dizisi) → CSV metni (BOM'lu). */
 export function toCsv(rows) {
   return BOM + rows.map((row) => row.map(cell).join(";")).join("\r\n") + "\r\n"
 }
@@ -105,18 +97,15 @@ function rowsOf(tab, r, t) {
   ])
 }
 
-/** Sekmenin CSV satırları: başlık + kayıtlar (masrafta kalemler). Kayıtlar `withNames`ten geçmiş. */
 export function csvRows(tab, records, t) {
   const header = COLUMNS[tab].map((key) => t(`selfService.field.${key}`))
   return [header, ...(records ?? []).flatMap((r) => rowsOf(tab, r, t))]
 }
 
-/** Sekmenin CSV metni. */
 export function csvFor(tab, records, t) {
   return toCsv(csvRows(tab, records, t))
 }
 
-/** Dosya adı: "self-servis-masraflar-2026.csv" (dile göre; yıl yoksa "tum-yillar"). */
 export function csvFileName(tab, year, t) {
   return t("selfService.csv.fileName", {
     tab: t(`selfService.csv.tab.${tab}`),

@@ -11,7 +11,6 @@ const read = () => {
   }
 }
 
-/** Sunumda istemediğin slaytlar; bu tarayıcıda hatırlanır (kişisel veri değil, yalnız slayt adları). */
 export function useHiddenSlides() {
   const [hidden, setHidden] = useState(read)
   const toggle = useCallback((key) => {
@@ -20,7 +19,6 @@ export function useHiddenSlides() {
       try {
         localStorage.setItem(KEY, JSON.stringify(next))
       } catch {
-        // Depo kapalıysa seçim yalnız bu açılışta geçerli.
       }
       return next
     })

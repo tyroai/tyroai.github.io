@@ -7,28 +7,7 @@ import { reportClientError } from "@/lib/clientErrors"
 import { LocaleContext } from "@/providers/LocaleProvider"
 import { cn } from "@/lib/utils"
 
-/**
- * ═══════════════════════════════════════════════════════════════════════
- *  HATA SINIRI — iki katman, tek bileşen
- * ═══════════════════════════════════════════════════════════════════════
- *
- *   scope="page" → App.jsx'te `<Routes>`u sarar. Sayfa çökse de sidebar,
- *                  header ve sohbet rıhtımı ayakta kalır; rota değişince
- *                  sınır kendini sıfırlar (`resetKey`).
- *   scope="app"  → main.jsx'te EN DIŞTA: sağlayıcılar dahil her şeyin son
- *                  savunması. Router'ın ve LocaleProvider'ın DIŞINDA — `t`
- *                  yok (Türkçe sabitler), `navigate` yok (tam sayfa geçişi),
- *                  `.dark` sınıfı da hiç yazılmamış olabilir.
- *
- * ⚠️ Bundan önce uygulamada HİÇ sınır yoktu: React 19'da yakalanmayan bir
- * render hatası kök ağacı söküyor ve açılış bekçisi (index.html)
- * `__tyroBootOk()`tan sonra devrede değil — sonuç kalıcı boş ekrandı.
- *
- * Yakalamadıkları (React kuralı): olay işleyicileri, zamanlayıcılar ve
- * reddedilen Promise'ler. Onlar kendi `catch`lerinde kalır.
- */
 
-/** LocaleProvider yokken çizilen metin — `strings.tr.js` ile BİREBİR aynı. */
 const TR = {
   "error.boundary.title": "Bu sayfa açılamadı",
   "error.boundary.appTitle": "TYRO AI bir hatayla karşılaştı",
@@ -41,17 +20,13 @@ const TR = {
   "error.boundary.reloading": "Sayfa yenileniyor…",
 }
 
-/** main.jsx'in redirect sonrası kullandığı adresle aynı kurgu. */
 const HOME_HREF = `${import.meta.env.BASE_URL}myspace`
 
-/** Panelde gösterilen mesajın tavanı: Graph/Dataverse gövdeleri uzun olabiliyor. */
 const MAX_MESSAGE = 600
 
-/** Sekme başına, SÜRÜM başına tek otomatik yenileme (bkz. reloadOnceForChunkError). */
 const CHUNK_RELOAD_KEY = "tyro-chunk-reload"
 let reloadScheduled = false
 
-/** Çalışan paketin kimliği: giriş betiğinin hash'li adresi, her deploy'da değişir. */
 function currentBuildId() {
   try {
     return document.querySelector('script[type="module"][src]')?.src || "unknown"
@@ -60,16 +35,6 @@ function currentBuildId() {
   }
 }
 
-/**
- * Deploy sonrası bayat parça → sayfayı BİR KEZ yenile. `true` = yenileme başladı.
- *
- * ⚠️ İşaret zaman değil SÜRÜM tutar. Aynı paketle yenilenip yine düşülürse
- * (HTML önbellekten geldi ya da deploy gerçekten bozuk) ikinci tur YOK →
- * panel; yavaş bir döngü bile kurulamaz. Yeni deploy yeni kimlik demek:
- * sabahtan akşama açık kalan sekme her sürümde bir kez kendini onarır.
- * ⚠️ İşaret yazılamıyorsa hiç denenmez (index.html bekçisinin kuralı):
- * sonsuz yenileme döngüsü panelden beterdir. Çevrimdışıyken de denenmez.
- */
 function reloadOnceForChunkError() {
   if (reloadScheduled) return true
   if (typeof navigator !== "undefined" && navigator.onLine === false) return false
@@ -85,14 +50,6 @@ function reloadOnceForChunkError() {
   return true
 }
 
-/**
- * TELEMETRİ KANCASI — konsol + hata kaydı (`lib/clientErrors`; bayat parça yazılmaz, sayfa
- * zaten yenileniyor).
- * ⚠️ Senkron kalmalı (gerekirse `navigator.sendBeacon`): bayat parçada hemen
- * ardından sayfa yenileniyor ve bekleyen bir fetch onunla ölür.
- * Not: React 19 üretimde yakalanan hatayı zaten bir kez `console.error`
- * ile basıyor (`defaultOnCaughtError`); bu satır bağlamı ekliyor.
- */
 function reportBoundaryError(error, context) {
   console.error(`[ErrorBoundary:${context.scope}]`, error, context)
   if (context.kind === "chunk") return
@@ -105,13 +62,11 @@ function reportBoundaryError(error, context) {
   })
 }
 
-/** Yalnız mesaj satırı — yığın üretimde gösterilmez. Atılan şey Error olmayabilir. */
 function messageOf(error) {
   try {
     const text = error instanceof Error ? `${error.name}: ${error.message}` : String(error)
     return text.length > MAX_MESSAGE ? `${text.slice(0, MAX_MESSAGE)}…` : text
   } catch {
-    // `String(Object.create(null))` bile fırlatır; panel bunun yüzünden düşmesin.
     return "Unknown error"
   }
 }
@@ -124,13 +79,8 @@ function isAtHome() {
   }
 }
 
-/**
- * scope="app": ThemeProvider sökülmüş, ilk render'da çöktüyse `.dark` hiç
- * yazılmamış olabilir — açılış panelinin okuduğu yerden okunur.
- */
 function prefersDark() {
   try {
-    // Seçim yoksa açık: ThemeProvider'ın varsayılanı (sistem tercihi izlenmez).
     return window.localStorage.getItem("tyro-theme") === "dark"
   } catch {
     return false
@@ -139,20 +89,12 @@ function prefersDark() {
 
 const INITIAL = { didCatch: false, error: null, reloading: false, componentStack: null }
 
-/**
- * Props:
- *   scope     "page" (varsayılan) | "app"
- *   resetKey  değişince hata durumu sıfırlanır — App'te `location.pathname`
- *   onHome    "Anasayfa'ya dön" için SPA geçişi; verilmezse tam sayfa geçişi
- */
 export class ErrorBoundary extends Component {
-  // `useLocale` sağlayıcı yokken FIRLATIR; bağlamı doğrudan okumak `null` verir.
   static contextType = LocaleContext
 
   state = INITIAL
 
   static getDerivedStateFromError(error) {
-    // Saf kalmalı — yenileme (yan etki) componentDidCatch'te.
     return { didCatch: true, error, reloading: isChunkLoadError(error) }
   }
 
@@ -164,8 +106,6 @@ export class ErrorBoundary extends Component {
       path: window.location.pathname,
       componentStack: info?.componentStack ?? null,
     })
-    // Yenilenemiyorsa (aynı sürümde denendi / çevrimdışı) panel çizilir.
-    // Commit içindeki setState boyamadan önce işlenir: ara hâl görünmez.
     this.setState({
       reloading: chunk && reloadOnceForChunkError(),
       componentStack: import.meta.env.DEV ? (info?.componentStack ?? null) : null,
@@ -173,10 +113,6 @@ export class ErrorBoundary extends Component {
   }
 
   componentDidUpdate(prevProps, prevState) {
-    // ⚠️ `key` DEĞİL `resetKey`: sağlıklı ağaç her rota değişiminde yeniden
-    // kurulmasın. `prevState.didCatch` şartı: hatayı doğuran render anahtarı
-    // da değiştirdiyse ilk güncellemede sıfırlayıp aynı hatayı yeniden
-    // fırlatmasın.
     if (
       this.state.didCatch &&
       prevState.didCatch &&
@@ -186,7 +122,6 @@ export class ErrorBoundary extends Component {
     }
   }
 
-  /** `t` varsa onu, yoksa Türkçe sabiti kullanır; çeviri hatası paneli düşürmez. */
   text(key) {
     const fallback = TR[key]
     try {
@@ -202,8 +137,6 @@ export class ErrorBoundary extends Component {
   }
 
   goHome = () => {
-    // Sayfa sınırı SPA ile gider: kabuk ve akan sohbet cevabı ölmez, rota
-    // değişince sınır kendini sıfırlar. Kök sınırda router yok → tam geçiş.
     if (typeof this.props.onHome === "function") this.props.onHome()
     else window.location.assign(HOME_HREF)
   }
@@ -232,7 +165,6 @@ export class ErrorBoundary extends Component {
     }
 
     const chunk = isChunkLoadError(error)
-    // Yığın yalnız geliştirmede; üretimde panel yalnız mesaj satırını taşır.
     const stack = import.meta.env.DEV
       ? [error?.stack, componentStack].filter(Boolean).join("\n\n")
       : ""
@@ -263,7 +195,7 @@ export class ErrorBoundary extends Component {
             >
               {this.text("error.boundary.reload")}
             </Button>
-            {/* Zaten Anasayfa'daysa ikinci bir "yenile" olurdu — gizli. */}
+            { }
             {!isAtHome() && (
               <Button
                 type="button"

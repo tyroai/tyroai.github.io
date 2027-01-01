@@ -3,13 +3,10 @@ import { renderMascot } from "@/components/brand/mascot/mascot.mjs"
 import { mascotColorsForPalette } from "@/components/brand/mascot/mascotPalette"
 import { PaletteContext } from "@/providers/PaletteProvider"
 
-/** Kürenin merkezi kadranın %46,7'sinde (imlecin açısı buradan ölçülür). */
 const ORB_Y = 0.467
 
-// Yardım kartının küresiyle aynı kostüm: doğum gününde parti şapkası, iş yılında silindir şapka.
 const COSTUME = { birthday: { hat: "party" }, anniversary: { hat: "tophat" } }
 
-/** Gözler bakılan yöne kayar (maskotun tuvalinde ±11 / ±8 birim; geçiş CSS'te). */
 function placeLook(node, angle) {
   const look = node?.querySelector("[data-look]")
   if (!look) return
@@ -17,12 +14,6 @@ function placeLook(node, angle) {
   look.style.transform = `translate(${(11 * Math.sin(r)).toFixed(1)}px, ${(-8 * Math.cos(r)).toFixed(1)}px)`
 }
 
-/**
- * TYRO maskotu (uygulamanın `mascot.mjs`i, birebir): durum, ifade, gözlük, kostüm ya da ışıltı
- * değişince SVG bir kez yeniden yazılır; aynı dizgi gelirse DOM'a dokunulmaz (keyframe'ler baştan
- * başlamasın). Bakış `[data-look]` grubunu doğrudan kaydırır — üstüne gelinen işe (`aim`), yoksa
- * imlece (kadranın kartı boyunca, yalnız fare), yoksa sıradaki işe (`rest`); React durumu yok.
- */
 export function TyroFace({ face, mood, aim, rest, reduce }) {
   const id = `kd-tyro-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`
   const palette = useContext(PaletteContext)?.palette ?? "fiesta"
@@ -58,7 +49,6 @@ export function TyroFace({ face, mood, aim, rest, reduce }) {
     placeLook(box.current, aim ?? pointer.current ?? rest ?? 180)
   }, [aim, rest])
 
-  // İmleci izle: kadranın kartı boyunca (`.kd-root`), yalnız fare; karede en çok bir yazma.
   useEffect(() => {
     const node = box.current
     const dial = node?.parentElement

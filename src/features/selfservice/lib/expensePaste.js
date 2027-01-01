@@ -2,19 +2,9 @@ import { CURRENCIES, EXPENSE_CATEGORY_PAIRS } from "@/data/hrValues"
 import { formatAmount, parseAmount } from "@/lib/amountParse"
 import { suggestCategories } from "@/features/selfservice/lib/expenseHints"
 
-/**
- * EXCEL'DEN YAPIŞTIRMA — masraf kalemleri (saf). Panodaki metin (Excel ya da Google Sheets'in
- * sekmeli metni; sekme yoksa `;`, belirsiz değilse `,` ayraçlı CSV) satır satır kalem değerine
- * çevrilir. İlk satır TR/EN başlıksa sütunlar adından, değilse ızgaranın görünür sütun sırasıyla
- * eşlenir (tutarın ardındaki para birimi sütunu isteğe bağlı). Tahmin yok: okunamayan hücre boş
- * kalır (formun eksik alan göstergesi onu gösterir), kategori yalnız listeyle eşleşirse ya da tek
- * öneri varsa, iki okunuşlu tutar sütundaki öteki tutarlar ayracı belli etmezse boş. Hiçbir
- * değeri okunamayan satır ve "Toplam" satırı atlanır.
- */
 
 const LIMITS = { note: 160, receipt: 40, firm: 120 }
 
-/** Karşılaştırma anahtarı: küçük harf, Türkçe harfler sade ("Açıklama" → "aciklama"), noktalama boşluk. */
 export function foldKey(text) {
   return String(text ?? "")
     .toLocaleLowerCase("tr")
@@ -50,7 +40,6 @@ const CURRENCY_OF = new Map(
   Object.entries(CURRENCY_WORDS).flatMap(([code, words]) => words.map((w) => [w, code])),
 )
 
-/** Hücredeki para birimi kodu (şablonun listesinden) ya da null. */
 export function currencyOf(text) {
   const raw = String(text ?? "").trim()
   if (!raw) return null
@@ -64,17 +53,12 @@ const LOCATION_OF = new Map([
   ...["yurtdisi", "yurt disi", "abroad", "international", "foreign"].map((w) => [w, "abroad"]),
 ])
 
-// Kelime sırası önemsiz: "Yurtiçi ulaşım" da "Ulaşım (Yurtiçi)" da aynı kategori.
 const sortedKey = (key) => key.split(" ").sort().join(" ")
 const CATEGORY_OF = new Map()
 for (const [title, value] of EXPENSE_CATEGORY_PAIRS)
   for (const k of [title, value].map((s) => sortedKey(foldKey(s))))
     if (!CATEGORY_OF.has(k)) CATEGORY_OF.set(k, title)
 
-/**
- * Kategori başlığı: listedeki başlık ya da ERP değeriyle (büyük-küçük harf, noktalama ve kelime
- * sırası önemsiz); değilse yalnız TEK öneri varsa o (`suggestCategories`). Yoksa null.
- */
 export function categoryOf(text, currency = "TRY") {
   const key = foldKey(text)
   if (!key) return null
@@ -96,12 +80,10 @@ const MONTH_OF = new Map(
   ),
 )
 MONTH_OF.set("sept", 9)
-// Excel'in seri günü (1900 tarih sistemi): 32874 = 1 Ocak 1990, 73050 = 31 Aralık 2099.
 const EXCEL_EPOCH = Date.UTC(1899, 11, 30)
 const SERIAL_MIN = 32874
 const SERIAL_MAX = 73050
 
-// Formun tarihleri gibi yerel gece yarısı; olmayan gün (31.02) null.
 function makeDate(y, m, d) {
   const year = y < 100 ? 2000 + y : y
   if (year < 1990 || year > 2099) return null
@@ -125,10 +107,6 @@ const TIME = String.raw`(?:[ T]\d{1,2}[:.]\d{2}(?:[:.]\d{2})?\S*)?`
 const ISO = new RegExp(String.raw`^(\d{4})[-./](\d{1,2})[-./](\d{1,2})${TIME}$`)
 const DMY = new RegExp(String.raw`^(\d{1,2})[-./](\d{1,2})[-./](\d{4}|\d{2})${TIME}$`)
 
-/**
- * Hücredeki tarih: 15.10.2026 · 15/10/2026 · ISO (yıl-ay-gün) · 5.1.26 · "15 Eki 2026" · Excel seri
- * günü (46310). `order` "mdy" ise 10/15/2026 gibi ay önde. Okunamazsa null.
- */
 export function readDate(text, order = "dmy") {
   const s = String(text ?? "").trim()
   let m = ISO.exec(s)
@@ -144,7 +122,6 @@ export function readDate(text, order = "dmy") {
   return namedDate(s)
 }
 
-// Sütundaki tarihler ay önde mi (10/15/2026): yalnız öyle okunabilen tarih varsa ve tersi yoksa.
 function dateOrder(cells) {
   let dmy = 0
   let mdy = 0
@@ -156,10 +133,8 @@ function dateOrder(cells) {
   return mdy && !dmy ? "mdy" : "dmy"
 }
 
-// "1 250,00" (boşluk binlik ayracı; `\s` bölünmez boşluğu da kapsar) tek sayı olsun.
 const GROUP_SPACE = /(\d)\s(?=\d{3}(?!\d))/g
 
-// Sütunun ondalık ayracı, ayracı belli eden tutarlardan ("1.250,00", "12,5"); belli değilse null.
 function decimalHint(cells) {
   const votes = { ",": 0, ".": 0 }
   for (const c of cells) {
@@ -172,21 +147,18 @@ function decimalHint(cells) {
   return votes[","] > votes["."] ? "," : "."
 }
 
-/** Hücredeki tutar `{ value, currency }`: ayraç sütundan belliyse o, değilse dilin ayracı. */
 function amountOf(text, locale, hint) {
   const got = parseAmount(
     text.replace(GROUP_SPACE, "$1"),
     hint ? (hint === "," ? "tr" : "en") : locale,
   )
   if (!got) return null
-  // İki okunuşlu tutar ("1,500"): sütunun ayracı belliyse ondalık okunuşu, değilse boş kalır.
   const value = got.value ?? (hint ? got.ambiguous[0] : null)
   return value ? { value, currency: got.currency } : null
 }
 
 const TOTALS = new Set(["toplam", "genel toplam", "ara toplam", "total", "grand total", "subtotal"])
 
-/** Pano metninin ayracı: sekme; yoksa `;`; virgül yalnız sayının içinde değilse ve her satırda eşitse. */
 function separatorOf(text) {
   const bare = text.replace(/"(?:[^"]|"")*"/g, '""')
   if (bare.includes("\t")) return "\t"
@@ -197,7 +169,6 @@ function separatorOf(text) {
   return null
 }
 
-// Tırnaklı hücre (Excel: içinde satır sonu, sekme ya da tırnak varsa) tek hücre; "" → ".
 function splitCells(text, sep) {
   const rows = [[""]]
   let quoted = false
@@ -231,14 +202,12 @@ function readGrid(text) {
   return { rows, sep }
 }
 
-/** Yapıştırılan metin tablo mu: en az iki dolu satır ya da sekmeyle ayrılmış en az iki dolu hücre. */
 export function isTabularText(text) {
   if (!String(text ?? "").trim()) return false
   const { rows, sep } = readGrid(text)
   return rows.length >= 2 || (sep === "\t" && rows[0]?.cells.filter(Boolean).length >= 2)
 }
 
-// Başlık hücresi: "Tutar (EUR)" gibi para birimli başlık o sütunun para birimini de verir.
 function headerOf(cell) {
   let currency = null
   const words = cell.split(/[\s()[\]/]+/).filter((w) => {
@@ -250,7 +219,6 @@ function headerOf(cell) {
   return field ? { field, currency } : null
 }
 
-// İlk satır başlık mı: rakam yok, dolu hücrelerin en az yarısı tanınan sütun adı.
 function headerFields(cells) {
   const filled = cells.filter(Boolean)
   if (!filled.length || filled.some((c) => /\d/.test(c))) return null
@@ -265,7 +233,6 @@ function headerFields(cells) {
   return known && known * 2 >= filled.length ? fields : null
 }
 
-// Hücrenin sütuna uyumu (sıra seçimi için): doğru tür +1, yanlış tür -1, serbest metin 0.
 function fit(field, cell, col, locale) {
   if (!cell || !field) return 0
   const yes = (ok) => (ok ? 1 : -1)
@@ -278,7 +245,6 @@ function fit(field, cell, col, locale) {
   return 0
 }
 
-// Görünür sütunlar sırayla; para birimi tutarın ardında, yalnız o sütun para birimiyse.
 function positional(cols, seq, at) {
   const out = []
   let k = at
@@ -290,11 +256,6 @@ function positional(cols, seq, at) {
   return out
 }
 
-/**
- * Başlıksız metinde sütunlar: odaklı hücreden ya da ilk sütundan başlayarak — değerlere hangisi
- * daha iyi uyuyorsa (eşitse odaklı hücre). Kişi kategori hücresindeyken tam satır yapıştırırsa
- * tarih tarih sütununa düşer; açıklama hücresinde tek sütun yapıştırırsa açıklamaya.
- */
 function guessFields(cols, ctx, visible, start, locale) {
   const seq = visible.flatMap((id) => (id === "amount" ? ["amount", "currency"] : [id]))
   const at = start ? seq.indexOf(start) : -1
@@ -323,7 +284,6 @@ function readRow(cells, fields, ctx, locale) {
   const colCur = cur.text ? currencyOf(cur.text) : null
   const fixed = colCur ?? fields[amount.i]?.currency ?? fields[cur.i]?.currency ?? null
   const got = amount.text ? amountOf(amount.text, locale, ctx[amount.i].hint) : null
-  // Tanınmayan ya da çelişen para birimi: tutar boş kalır (yanlış birimle gitmesin).
   const clash = (cur.text && !colCur) || (got?.currency && colCur && got.currency !== colCur)
   if (got && !clash) {
     v.amount = formatAmount(got.value, locale)
@@ -347,13 +307,6 @@ function readRow(cells, fields, ctx, locale) {
 
 const READABLE = ["amount", "category", "note", "receipt", "firm"]
 
-/**
- * Yapıştırılan metin → `{ rows: [kalem değerleri], skipped: [{ line, reason }], header }`.
- * `columns`: ızgaranın görünür sütunları (başlıksız metinde sıra), `start`: odaklı sütun, `locale`:
- * tutarın biçimi. Değerler formun saklama biçiminde: tarih yerel gece yarısı, tutar yerel yazı
- * ("1.250,5"), kategori listedeki başlık; isteğe bağlı alanlar yalnız doluysa. `reason`:
- * "unreadable" (hiçbir değer okunamadı) ya da "total" (toplam satırı).
- */
 export function parseExpensePaste(text, { columns = [], start = null, locale = "tr" } = {}) {
   const { rows } = readGrid(text)
   const head = rows.length ? headerFields(rows[0].cells) : null

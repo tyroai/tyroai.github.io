@@ -66,11 +66,6 @@ function TaskDetail({ task, act, onClose }) {
   )
 }
 
-/**
- * Satırın ayrıntısı: toplantı, odak ve tüm gün kayıtlarında uygulamanın ortak toplantı kartı
- * (`EventDetailCard`: yanıt, katılımcılar, Katıl, Hazırlan); görevde kısa görev kartı. Geniş ekranda
- * pencere, telefonda alt çekmece. Kendi iznim (Self Servis) yalnız bilgi kartı.
- */
 export function PlanDetail({ item, phone, now, act, onClose }) {
   const { t } = useLocale()
   const isTask = item?.kind === "task"

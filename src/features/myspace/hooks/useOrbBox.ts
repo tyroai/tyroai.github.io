@@ -1,12 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react"
 import type { RefObject } from "react"
 
-/**
- * Yardım kartının kutusu: genişlik, yükseklik, başlığın altı ve kök yazı boyu (`rem`; 1280 ve
- * 1440'ta küçülüyor, sahne kartının satır bütçesi ona göre). Başlık sonradan uzayabilir
- * (kutlama satırları), o da gözlenir. `sig`: dönen öneriler aynı kaldıkça başlığın en uzun hâli
- * tutulur — küre her geçişte büyüyüp küçülmesin.
- */
 export interface OrbBox {
   w: number
   h: number
@@ -52,21 +46,11 @@ export function useOrbBox(
   return box
 }
 
-/**
- * Kutunun yüksekliği / küre çapı — iki görünüm farklı: maskotun tuvali 440×470 ve küre r=171,
- * kürenin (`PastelVoiceOrb`) kutusu halesi ve dalgasıyla kare ve ~1,78 kat.
- */
 const ORB_BOX_H = { mascot: (470 / 440) * (440 / 342), sphere: 1.775 }
-/** Kutunun ALTTAN ne kadarı kartın dışında kalır — gözün hemen altı. */
 const ORB_HIDDEN = 0.4
-/**
- * Kişinin kendi günü: maskot tuvalinin %26'sı dışarıda (gözler görünür, küre her günkünden büyük);
- * şapkanın tuvali aşan payı çapın %22'si.
- */
 const SCENE_HIDDEN = 0.26
 const SCENE_TOP = 76 / 342
 
-/** Başlık kipinde ve kutlamada kürenin çapı (öneri sahneleri kendi çapını `sceneLayout`tan alır). */
 export function orbSizeFor(
   box: OrbBox | null,
   {
@@ -76,8 +60,6 @@ export function orbSizeFor(
   }: { view: "mascot" | "sphere"; scene: string | null; takeover: "install" | "colleagues" | null },
 ): number {
   if (!box) return 0
-  // Kutlamada ve kurulumda maskot kenarda, kartı uzatan köşede: boy genişliğe göre. Kurulumda bir
-  // kademe büyük (ürün sahibi): kartın dibinde yer var, düğmeler başta.
   if (takeover === "install") return Math.round(Math.min(128, box.w * 0.44))
   if (takeover) return Math.round(Math.min(108, box.w * 0.36))
   const hidden = scene ? SCENE_HIDDEN : ORB_HIDDEN

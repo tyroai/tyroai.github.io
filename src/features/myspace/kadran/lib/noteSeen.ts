@@ -1,9 +1,3 @@
-/**
- * Kadran notlarının "gördüm" kaydı (`tyro-kadran-seen-v1`): kişi notun eylemine bastıysa (Gör,
- * Özet, Takvim) o not bir daha çıkmaz. Anahtar notun konusu (`st:leave:123:approved`,
- * `follow:<etkinlik>`, `week:<pazartesi>`) — ad, tarih ya da metin değil. Kişisel sayılır (çıkışta
- * silinir); kayıt 30 günde düşer.
- */
 const KEY = "tyro-kadran-seen-v1"
 const EVENT = "tyro:kadran-seen"
 const KEEP_MS = 30 * 86_400_000

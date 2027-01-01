@@ -1,5 +1,3 @@
-/* Ticket kutusunun ayrıntısında "Şu an" kutucukları: renkli zeminde sayı ve ad (soldaki
-   kutuların sakin renkleri; tonlar Self Servis'in durum dilinden). */
 .tbt-nows {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

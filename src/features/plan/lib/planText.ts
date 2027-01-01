@@ -1,6 +1,5 @@
 type T = (key: string, vars?: Record<string, string | number>) => string
 
-/** "2 sa 30 dk" — sıfır olan parça yazılmaz. */
 export function loadText(t: T, minutes: number): string {
   const h = Math.floor(minutes / 60)
   const m = minutes % 60

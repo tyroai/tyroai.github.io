@@ -26,22 +26,15 @@ import { cn } from "@/lib/utils"
 import { hostOf, isShown } from "./catalogLogic"
 
 const ICON = "size-4 text-muted-foreground"
-// Kısayol etiketi platformun diliyle (Self Servis › ShortcutHelp ile aynı): Mac'te ⌥.
 const ALT =
   typeof navigator !== "undefined" &&
   /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent || "")
     ? "⌥"
     : "Alt "
-// Dokunmatikte 44 px satır (geniş dokunmatik ekranda açılır menü kalır); yazı formla aynı boyda.
 const ITEM = "gap-2.5 py-1.5 text-[0.8125rem] pointer-coarse:min-h-11"
 const TRIGGER =
   "grid size-8 shrink-0 place-items-center rounded-lg text-muted-foreground transition hover:bg-foreground/[0.06] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 data-[state=open]:bg-foreground/[0.06] data-[state=open]:text-foreground pointer-coarse:size-11"
 
-/**
- * Menünün işleri, gruplu (ayraçla ayrılır). `now`: dokunuşun içinde hemen çalışmalı — pano
- * yazma ve yeni sekme kullanıcı hareketi ister; öteki işler (yeni çekmece/kutu, sayfa geçişi)
- * telefonda menü çekmecesinin Geri adımı geri alındıktan sonra çalışır.
- */
 function rowActions(p, t) {
   const shown = isShown(p.item)
   const ids =
@@ -56,7 +49,6 @@ function rowActions(p, t) {
         label: t("settings.catalog.row.duplicate"),
         run: p.onDuplicate,
       },
-      // Denemek için: uygulamanın adresi yeni sekmede, açık asistan sohbette.
       p.kind !== "agents" &&
         hostOf(p.item.url) && {
           key: "link",
@@ -131,7 +123,6 @@ function rowActions(p, t) {
     .filter((group) => group.length)
 }
 
-/** Telefonda menü bir eylem çekmecesi (iOS): başparmak bölgesinde, başlıkta kaydın adı. */
 function RowSheet({ item, label, groups }) {
   const [open, setOpen] = useState(false)
   const select = (a) => {
@@ -182,11 +173,6 @@ function RowSheet({ item, label, groups }) {
   )
 }
 
-/**
- * Satırın ⋯ menüsü: ikincil işler burada (aşamalı açılma) — dene, sıra, gizle/göster, kimlik
- * kopyalama, silme. Kimlikler yalnız doluysa; yukarı/aşağı ucu olmayan satırda yok. Masaüstünde
- * açılır menü, telefonda alttan eylem çekmecesi.
- */
 export function RowMenu({ phone = false, ...props }) {
   const { t } = useLocale()
   const groups = rowActions(props, t)

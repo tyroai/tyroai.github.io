@@ -1,18 +1,8 @@
 import { fold } from "@/lib/fold"
 
-/**
- * Bul › Kişiler — şirket rehberinde arama (saf). Graph'ın `$search`i yalnız adda kelime arıyor,
- * unvan, departman ve telefonda yalnız "ile başlar"; rehber bellekte olduğu için her alanda,
- * Türkçe harf duyarsız ve anında aranır.
- *
- * Her kelime en az bir alanda eşleşmeli (VE). Puan: adın başı > ad kelimesinin başı > posta
- * adresi > unvan · departman · ofis > şirket · şehir > kelimenin içi. Yalnız rakamlı sorgu
- * telefon araması: ülke kodu ve baştaki 0 düşer, "0532 123" ile "+90 532 123 45 67" buluşur.
- */
 
 const SPLIT = /[\s,.;:/\\|()[\]{}"'’`+_–—-]+/
 const MIN_DIGITS = 3
-// Kelimenin İÇİNDE eşleşme yalnız bu uzunluktan itibaren ("ka" her ikinci adı getirirdi).
 const MIN_INFIX = 3
 
 const FIELDS = [
@@ -25,17 +15,12 @@ const FIELDS = [
 
 const words = (s) => s.split(SPLIT).filter(Boolean)
 
-/** Türkçe katlama + öbür aksanlar (José, Mărăcineni): yabancı adlar da düz harfle bulunur. */
 export function foldAll(value) {
   return fold(value)
     .normalize("NFD")
     .replace(/\p{M}+/gu, "")
 }
 
-/**
- * Telefonun karşılaştırma anahtarı: yalnız rakam; uluslararası önek (+ ya da 00), Türkiye'nin
- * 90'ı ve baştaki 0 düşer — "+90 532", "0532" ve "532" aynı anahtar.
- */
 export function phoneKey(value) {
   const s = String(value ?? "").trim()
   let d = s.replace(/\D/g, "")
@@ -46,7 +31,6 @@ export function phoneKey(value) {
   return d
 }
 
-/** Rehber kaydı → arama girdisi (alanlar bir kez katlanır). */
 function entryOf(person) {
   const name = foldAll(person.name)
   const mail = foldAll(String(person.address ?? "").split("@")[0])
@@ -74,7 +58,6 @@ export function indexPeople(people) {
   return (people ?? []).filter((p) => p?.name).map(entryOf)
 }
 
-/** Bir kelimenin bu kayıttaki en iyi eşleşmesi: `{ score, field }` ya da `null`. */
 function tokenHit(e, token) {
   if (e.name.startsWith(token)) return { score: 100, field: "name" }
   let best = null
@@ -112,7 +95,6 @@ function phoneHit(e, digits) {
   return best
 }
 
-/** Rakamdan başka anlamlı harf yoksa telefon araması. */
 export function phoneQuery(query) {
   const q = String(query ?? "").trim()
   if (!q || /[\p{L}]/u.test(q)) return null
@@ -122,10 +104,6 @@ export function phoneQuery(query) {
 
 const collator = new Intl.Collator("tr", { sensitivity: "base" })
 
-/**
- * Sorguya uyan kişiler, en iyisi başta. Her sonuç `{ person, score, field, phone? }`; `field`
- * eşleşmenin göründüğü alan — satır, ad dışında bir alan eşleştiyse onu gösterir.
- */
 export function searchPeople(index, query) {
   const digits = phoneQuery(query)
   const tokens = digits ? [] : words(foldAll(query))
@@ -147,21 +125,15 @@ export function searchPeople(index, query) {
         break
       }
       score += hit.score
-      // Satırda gösterilecek alan: addan başka bir alan eşleştiyse o (kişinin neden geldiği).
       if (hit.field !== "name" && field === "name") field = hit.field
     }
     if (!ok) continue
-    // Tam ad sorgunun kendisiyle başlıyorsa en üste ("ahmet yıl" → Ahmet Yılmaz).
     if (tokens.length > 1 && e.name.startsWith(tokens.join(" "))) score += 50
     out.push({ person: e.person, score, field })
   }
   return out.sort((a, b) => b.score - a.score || collator.compare(a.person.name, b.person.name))
 }
 
-/**
- * Bir alanın değerleri ve kişi sayıları (departmanlar, ofisler), kalabalıktan aza. Yazımları
- * farklı aynı değer ("Bilgi Teknolojileri" / "BİLGİ TEKNOLOJİLERİ") tek satır; en sık yazım görünür.
- */
 export function facetOf(people, key) {
   const groups = new Map()
   for (const p of people ?? []) {
@@ -182,7 +154,6 @@ export function facetOf(people, key) {
     .sort((a, b) => b.count - a.count || collator.compare(a.name, b.name))
 }
 
-/** Alanı verilen değerde olanlar (katlanmış karşılaştırma), ada göre. */
 export function peopleWith(people, key, id) {
   return (people ?? [])
     .filter((p) => foldAll(p?.[key] ?? "") === id)

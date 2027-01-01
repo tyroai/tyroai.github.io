@@ -1,13 +1,8 @@
 import { hasApp, isStale } from "@/lib/authzView"
 import { fold } from "@/lib/fold"
 
-/** Kişiler listesinin rol filtresi değerleri (URL'de `role`). */
 export const ROLES = ["all", "admins", "stale"]
 
-/**
- * Kişiler listesi: rol ("all" · "admins" · "stale"), uygulamalar (biri yeterli — VEYA) ve arama
- * (adres + uygulama adları, harf/aksan duyarsız). Sıra korunur (kayıtlar adrese göre sıralı gelir).
- */
 export function filterPeople(rows, { query = "", role = "all", apps = [], known }) {
   const needle = fold(query.trim())
   return (rows ?? []).filter((r) => {
@@ -18,7 +13,6 @@ export function filterPeople(rows, { query = "", role = "all", apps = [], known 
   })
 }
 
-/** Sayfa dilimi: `page` 1'den başlar ve aralığa sıkıştırılır; `from`/`to` 1 tabanlı. */
 export function pageOf(list, page, size) {
   const pageCount = Math.max(1, Math.ceil(list.length / size))
   const at = Math.min(Math.max(1, page), pageCount)
@@ -32,10 +26,6 @@ export function pageOf(list, page, size) {
   }
 }
 
-/**
- * Shift-tık aralığı (Gmail): `ids` görünür sıra, `anchor` son tıklanan, `target` şimdiki.
- * Çapa listede yoksa yalnız hedef döner.
- */
 export function rangeIds(ids, anchor, target) {
   const a = ids.indexOf(anchor)
   const b = ids.indexOf(target)
@@ -44,7 +34,6 @@ export function rangeIds(ids, anchor, target) {
   return ids.slice(Math.min(a, b), Math.max(a, b) + 1)
 }
 
-/** Giriş adresinden baş harfler ("ayse.yilmaz@…" → "AY"); avatar için, uydurma ad yok. */
 export function initialsOf(upn) {
   const local = String(upn ?? "").split("@")[0]
   const parts = local.split(/[._\-\s]+/).filter(Boolean)
@@ -54,14 +43,6 @@ export function initialsOf(upn) {
   return letters.toLocaleUpperCase("tr").slice(0, 2) || "?"
 }
 
-/**
- * Süzülmüş listenin CSV'si (denetim için dışa aktarım): `;` ayraçlı ve BOM'lu — Türkçe Excel
- * ikisini de bekliyor. Hücreler tırnaklı, içteki tırnak ikilenir; formül enjeksiyonuna karşı
- * `= + - @` ile başlayan hücre kesmeyle başlar.
- *
- * @param {{ upn: string, apps: string[], isAdmin: boolean }[]} rows
- * @param {{ header: [string, string, string], yes: string, no: string }} labels
- */
 export function peopleCsv(rows, { header, yes, no }) {
   const cell = (v) => {
     const text = String(v ?? "")

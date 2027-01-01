@@ -1,5 +1,3 @@
-/* Süren işin kalan süre halkası (`LiveRing`): alt çubukta simge kutusunun yerinde, aynı boy (32 px). Renk türün tonu; kalan oran
-   azaldıkça (`--left` 1 → 0) ton griye doğru solar. Dakikada bir adım, 600 ms yumuşak geçiş. */
 .kd-live {
   --tone: var(--kd-meet);
   position: relative;

@@ -13,16 +13,8 @@ import { TyroRing } from "./TyroRing"
 import "./tyroLayer.css"
 
 const HOLD_MS = 450
-// Açılış balonu ("Hızlı aksiyonlar için TYRO küresine tıkla"): uygulamanın her açılışında bir kez,
-// INTRO_MS sonra günün balonlarına geçer. Bellekte: sayfalar arası gezinmede tekrar çıkmaz.
 const INTRO_MS = 8000
 let introShown = false
-/**
- * Tyro kadranının HTML katmanı (`DialFrame`in çocuğu): ortada TYRO maskotu, altında konuşan
- * balon, küreye dokununca hızlı eylemler; basılı tutunca dinler, bırakınca `onTalk`. Maskotun
- * ruh hâli günden (`tyroMood`), kısa anlar ve uyku `useTyroMoment`ten. Gezinirken balon susar,
- * maskot o saate bakar.
- */
 export function TyroLayer({
   ctx,
   hoverId,
@@ -67,7 +59,6 @@ export function TyroLayer({
     setIntro(false)
   }, [])
   const say = tm.moment && (tm.moment.say ?? (tm.moment.sayKey ? t(tm.moment.sayKey) : null))
-  // Süre yalnız balon ekrandayken işler: açılış selamı ya da üstüne gelinen kayıt önce konuşur.
   const introOnScreen = intro && !say && !hovered && !scrubbing && !dragging && !menuOpen
   useEffect(() => {
     if (!introOnScreen) return
@@ -85,7 +76,6 @@ export function TyroLayer({
     return bubItems(model, now, line, t)
   }, [say, tm.asleep, hovered, intro, touch, model, now, line, t])
 
-  // Kürenin halkasındaki dilimler: "Yeni" kısayolları (izin, masraf, avans, toplantı, görev, not).
   const access = usePageAccess()
   const navigate = useNavigate()
   const creates = useMemo(() => newActions(access, t, navigate), [access, t, navigate])
@@ -106,7 +96,6 @@ export function TyroLayer({
     if (refocus) orbRef.current?.focus()
   }, [])
 
-  // Küre: dokun → hızlı eylemler; basılı tut → dinler, bırakınca konuşma açılır.
   const onDown = (e) => {
     if (e.button) return
     held.current = false

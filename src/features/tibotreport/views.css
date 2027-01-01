@@ -1,9 +1,7 @@
-/* Kayıtlı görünümler: araç düğmesi, pencere ve satırlar. */
 .trp-app {
   letter-spacing: 0;
   text-transform: none;
 }
-/* Başlık bölünmez: sığmazsa araçlar alt satıra iner. */
 @media (min-width: 641px) {
   .trp-head > :first-child {
     min-width: max-content;

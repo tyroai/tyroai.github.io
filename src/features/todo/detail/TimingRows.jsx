@@ -12,10 +12,6 @@ import { ReminderBody, RepeatOptions } from "../TaskTiming"
 
 const OPTS_STAMP = { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }
 
-/**
- * Değer düğmesi + açılır: macOS'un açılır düğmesi gibi değer ve küçük ok. Boşken gri "Ekle".
- * Düğmenin adı etiketi de söyler ("Son tarih: Yarın") — `dt` ile bağı yok.
- */
 function Pick({ label, value, disabled, width, children }) {
   const { t } = useLocale()
   const [open, setOpen] = useState(false)
@@ -47,11 +43,6 @@ function Pick({ label, value, disabled, width, children }) {
   )
 }
 
-/**
- * Zamanlama satırları — etiket | değer: son tarih · hatırlatıcı · tekrar. Gövdeler satır menüsüyle
- * aynı (`DueBody`, `ReminderBody`, `RepeatOptions`): iki yüzey aynı kuralla yazar. Biten görevde
- * hatırlatıcı ve tekrar kapalı (önceki panelle aynı).
- */
 export function TimingRows({ task, onChange }) {
   const { t, locale } = useLocale()
   const reminder = task.reminderAt ? new Date(task.reminderAt) : null

@@ -20,7 +20,6 @@ import "./KpiTiles.css"
 
 const FILL = { over: "bg-danger", high: "bg-warning", ok: "bg-brand", none: "bg-foreground/20" }
 
-/** İki dilimli ince şerit (ör. süren · sırada). */
 function Split({ a, b, label }) {
   const t = a + b
   return (
@@ -50,13 +49,11 @@ function Fill({ x, label }) {
   )
 }
 
-/** Göstergenin verisi: kutu ve telefondaki özet aynı listeden. */
 function useKpis(ov) {
   const { rt, locale } = useRmText()
   const { people } = useRm()
   const o = ov.ov
   const names = o.overPeople.map((r) => fullName(people, r.name))
-  // Aylık kapasite kartının alt satırıyla aynı toplam (dönemin ayları).
   const cap = periodCapacity(ov.months)
   return [
     {
@@ -184,12 +181,6 @@ function Tile({ s, onPick }) {
   )
 }
 
-/**
- * Genel Bakış'ın beş göstergesi (açık proje, bu ay doluluk, aşımdaki kişi, dönemin proje
- * kapasitesi, 30 günde biten) tek kartta, aralarında ince ayraç: renkli ikon, sayaçla dönen
- * değer, tek satır açıklama, altta küçük görsel (dilim, doluluk, avatarlar). Basınca ayrıntı sağdaki panelde açılır; telefonda
- * tek satır özet + çekmece (gövde alanı kartlara kalsın).
- */
 export function KpiTiles({ ov, onPick }) {
   const { rt } = useRmText()
   const { phone } = useRm()
@@ -199,7 +190,6 @@ export function KpiTiles({ ov, onPick }) {
     <div
       role="group"
       aria-label={rt("rm.kpi.label")}
-      // shrink-0: sayfa kabı yüksekliği sabit bir esnek sütun; taşma gizli öğe aksi hâlde ezilir.
       className="rm-kpis grid min-w-0 shrink-0 grid-cols-2 overflow-hidden rounded-3xl border border-border/60 bg-card shadow-xs @[44rem]/rm:grid-cols-3 @[64rem]/rm:grid-cols-5"
     >
       {stats.map((s) => (

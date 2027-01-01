@@ -17,7 +17,6 @@ const lower = (s) =>
     .trim()
     .toLowerCase()
 
-/** Kişinin kendisi, ekip kişisi biçiminde (`relation: "self"`): kendi doğum günüm de takvimde. */
 function useMeMember() {
   const { accounts } = useMsal()
   const account = accounts[0] ?? null
@@ -36,12 +35,6 @@ function useMeMember() {
   }, [details, account])
 }
 
-/**
- * Takvimin kutlamaları: ben + ekip (İK tarihleri, istenen herhangi bir pencere) ve departman
- * arkadaşları (şirket listesinin bugünden 14 günlük dilimi: ek istek yok, daha ötesi bilinmiyor).
- * İK görünümü okunamazsa ekip tarihleri sessizce boş kalır; dönüş `{ entries, status }`
- * (`status`: "ok" · "loading" · "failed" — ekip listesinin durumu).
- */
 export function useCalendarOccasions({ firstMs, lastMs, today }) {
   const team = useMyTeam()
   const me = useMeMember()
@@ -57,7 +50,6 @@ export function useCalendarOccasions({ firstMs, lastMs, today }) {
         : [],
     [people, dates, firstMs, lastMs, today],
   )
-  // `useCelebrations` her çizimde yeni nesne döner: içerik özetinin dizesi anahtar.
   const signature = celebrationSignature(company, (mail) => circleOf(circle, mail) === "department")
   const departmentEntries = useMemo(
     () => occasionsFromSignature(signature, today),

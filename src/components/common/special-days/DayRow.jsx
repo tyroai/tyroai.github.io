@@ -1,10 +1,5 @@
 import { countdownLabel, parseIso } from "./dayMath"
 
-/**
- * Bir özel günün yıl listesindeki satırı; basınca o gün takvimde seçilir. Yaklaşan (bu ya da
- * gelecek hafta) satırın sonunda marka noktası durur; geçmiş satır soluk. Aralık `formatRange`
- * ile: ay/gün sırası dilin kararı ("March 20–22").
- */
 export function DayRow({ entry, todayIso, fmtDayMonth, fmtWeekday, t, onPick, dim, highlight }) {
   const from = parseIso(entry.from)
   const when = countdownLabel(entry, todayIso, t)

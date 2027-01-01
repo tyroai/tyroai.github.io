@@ -13,7 +13,6 @@ const K = 4.1
 const MINI_W = MAP_W * K
 const MINI_H = MAP_H * K
 
-/** Şehrin küçük haritası: soluk Türkiye, şehrin yerinde palet noktası (görsel, okuyucuya gizli). */
 function MiniMap({ code, land }) {
   const c = CITY_COORDS[code]
   if (!c)
@@ -35,7 +34,6 @@ function MiniMap({ code, land }) {
   )
 }
 
-/** Dairenin içi: şehrin fotoğrafı; yoksa ya da inmezse küçük harita ("Diğer"de üç nokta). */
 function Disc({ code, land }) {
   const photo = cityPhoto(code)
   const [failed, setFailed] = useState(false)
@@ -54,10 +52,6 @@ function Disc({ code, land }) {
   )
 }
 
-/**
- * Gidilecek yer: arama + ERP'nin lokasyonları, her biri simge yapısının fotoğrafıyla (yapının adı üstüne gelince ipucu)
- * ("Diğer" sonda). Üstüne gelinen şehir kubbede önizlenir (`onPreview`).
- */
 export function CityPicker({ options, value, onPick, onPreview }) {
   const { t } = useLocale()
   const [q, setQ] = useState("")
@@ -103,7 +97,6 @@ export function CityPicker({ options, value, onPick, onPreview }) {
               type="button"
               className="af-city-item"
               aria-pressed={o.code === value}
-              // Fotoğraftaki yapının adı yalnız üstüne gelince (ipucu).
               title={cityPhoto(o.code)?.what}
               onClick={() => onPick(o.code)}
               onPointerEnter={() => onPreview(o.code)}

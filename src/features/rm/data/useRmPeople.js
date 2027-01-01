@@ -8,11 +8,6 @@ import {
   subscribePeople,
 } from "@/features/rm/lib/peopleDirectory"
 
-/**
- * RM adı → Graph kişi kaydı ({ name, address, title }): kişiler, yöneticiler, PM'ler, sorumlular
- * ve iş sahipleri (`planNames`). Ağaç oturumda bir kez okunur; oturum yoksa (geliştirme
- * kestirmesi) boş döner ve avatarlar baş harfle kalır.
- */
 export function useRmPeople(st) {
   const { instance, accounts } = useMsal()
   const account = accounts[0]

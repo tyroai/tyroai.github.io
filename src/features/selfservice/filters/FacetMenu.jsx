@@ -14,22 +14,10 @@ import { useLocale } from "@/hooks/useLocale"
 import { foldText } from "@/lib/selfServiceStatus"
 import { cn } from "@/lib/utils"
 
-/** Uzun listede arama kutusu çıkar (kısa listede gürültü). */
 const SEARCH_FROM = 8
 
-// Aksan ve büyük/küçük harf duyarsız ("yillik" → "Yıllık İzin"); cmdk'nin bulanık puanı
-// Türkçe "ı/i"yi ayırıyordu.
 const filter = (value, search) => (foldText(value).includes(foldText(search)) ? 1 : 0)
 
-/**
- * Süzgeç seçicisi (izin türü · masraf kategorisi · avans türü · ay): sade tetik — boşken etiket,
- * seçiliyken değer ve yanında kaldıran ×. Açılan liste başlığıyla ve sayılarıyla; uzun listede
- * aramalı (klavyeyle ok tuşları, Enter). Seçim `onSelect(key)`; "Tümü" `onSelect(null)`.
- * `compact`: dar kapta (< 30rem) boşken yalnız ikon (aramanın yanına sığsın; ad ekran
- * okuyucuda ve açılan listenin başlığında), seçiliyken değer görünür.
- *
- * @param {{ key: string, label: string, count: number }[]} p.options
- */
 export function FacetMenu({
   icon,
   label,
@@ -48,14 +36,10 @@ export function FacetMenu({
     setOpen(false)
     onSelect(key)
   }
-  // Boş ve dar: kare ikon düğmesi; genişte etiket ve ok.
   const bare = compact && !current
   return (
     <span
       className={cn(
-        // Sade açılır menü: boşken çerçevesiz yazı, seçiliyken hafif vurgu zemini (tek vurgu rengi).
-        // Düğmeler kabın tam boyunu alır, dokunmatikte hedef 44 px.
-        // `facet-menu`: düzenin kendi giysisi için kanca (Kartlar düzeni gri kapsül yapar).
         "facet-menu inline-flex h-9 min-w-0 max-w-full shrink-0 items-stretch overflow-hidden rounded-full text-[0.8125rem] transition pointer-coarse:h-11",
         current
           ? "bg-brand/[0.1] font-semibold text-foreground"
@@ -96,7 +80,6 @@ export function FacetMenu({
         <PopoverContent
           align="start"
           className="w-[min(18rem,calc(100vw-2rem))] gap-0 p-0"
-          // Sohbet rıhtımı pencerede Escape dinliyor: menüyü kapatan Escape rıhtımı kapatmasın.
           onEscapeKeyDown={(e) => e.stopPropagation()}
         >
           <Command filter={filter} label={label}>

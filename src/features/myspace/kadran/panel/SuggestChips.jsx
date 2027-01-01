@@ -9,12 +9,6 @@ import { useLocale } from "@/hooks/useLocale"
 import { hhmm } from "../lib/dayModel"
 import { ConfirmCard } from "./ConfirmCard"
 
-/**
- * Hızlı eylem çipleri (TYRO'ya sor çubuğunun üstünde, cam kapsül): yalnız uygulamanın gerçekten
- * yaptığı işler — boş pencereye odak bloğu, sıradaki kalabalık toplantıya hazırlık, ekipten bugünkü
- * günün özeti. İş yapan çip önce sorar (vizyon prototipinin varsayılanı "Önce
- * sor"): yerinde onay kartı açılır (`ConfirmCard`); sohbete giden çip doğrudan sohbete gider.
- */
 export function SuggestChips({ model, actions, env }) {
   const { t } = useLocale()
   const [asking, setAsking] = useState(null)
@@ -45,8 +39,6 @@ export function SuggestChips({ model, actions, env }) {
         run: () => actions.ask(x.act.prompt),
       })
   }
-  // Hazır günlük özet bir soru metni değil, özet kaydıdır: sohbete Anasayfa çipiyle aynı yoldan
-  // (`onNewChat`) gider; düz soru gibi bırakılırsa sohbet boş açılır.
   if (env.briefCta?.ask && env.onNewChat)
     chips.push({
       id: "brief",
@@ -54,7 +46,6 @@ export function SuggestChips({ model, actions, env }) {
       label: t("kadran.chip.brief"),
       run: () => env.onNewChat(env.briefCta.ask),
     })
-  // Sesli not: konuş ya da yaz, TYRO maddelere ayırıp To Do'ya eklesin (pano hazırsa).
   const board = env.ctx?.board
   if (board?.addTask)
     chips.push({
@@ -78,7 +69,6 @@ export function SuggestChips({ model, actions, env }) {
         }}
         onCancel={() => {
           setAsking(null)
-          // Odak, vazgeçilen çipe döner.
           requestAnimationFrame(() =>
             row.current?.querySelector(`[data-chip="${CSS.escape(open.id)}"]`)?.focus(),
           )

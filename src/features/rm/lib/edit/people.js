@@ -1,6 +1,3 @@
-// Kaynaklar düzenlemesi (şartname çekirdek rRes/addR + v5.3 kişiye özel saatler): kişi ekle,
-// alanlarını değiştir (ad değişince projelerdeki ad geçen alanlar da), sil (ekip, kural ve elle
-// günlerden de çıkar). Hepsi taslağı yerinde değiştirir.
 import { makeTeamIndex } from "@/lib/rm/engine/teams"
 import { KNOWN_NAMES } from "../peopleDirectory"
 import { uid } from "./ops"
@@ -13,14 +10,12 @@ export const splitNames = (v) =>
     .map((x) => x.trim())
     .filter((x) => x && x !== "—" && x !== "-")
 
-// Şartname slug: Türkçe harfler katlanır, harf-rakam dışı düşer.
 const FOLD = { ı: "i", ş: "s", ğ: "g", ü: "u", ö: "o", ç: "c" }
 const slug = (s) =>
   lower(s)
     .replace(/[ışğüöç]/g, (c) => FOLD[c])
     .replace(/[^a-z0-9]/g, "")
 
-/** Ad hatası: "required" · "taken" ya da null (aynı ad büyük/küçük harf duyarsız). */
 export function nameError(S, name, exceptId = null) {
   const n = String(name || "").trim()
   if (!n) return "required"
@@ -28,7 +23,6 @@ export function nameError(S, name, exceptId = null) {
   return null
 }
 
-/** Yeni kişi; kimlik addan (çakışırsa sona alt çizgi). Döner: kimlik. */
 export function addPerson(S, { name, team, role, manager }) {
   const n = String(name).trim()
   let id = `r_${slug(n) || uid()}`
@@ -44,10 +38,6 @@ export function addPerson(S, { name, team, role, manager }) {
   return id
 }
 
-/**
- * Bir adı planın her yerinde değiştirir: kişi adı, kişilerin yöneticisi, yönetici listesi, projenin
- * PM'i ve sorumluları (virgüllü liste), aksiyonun sahibi ve takipçisi, BT işinin sorumlusu.
- */
 export function renameEverywhere(S, old, nv) {
   const ren = (v) =>
     splitNames(v)
@@ -69,7 +59,6 @@ export function renameEverywhere(S, old, nv) {
   for (const o of S.ops || []) if (o.assignee === old) o.assignee = nv
 }
 
-/** Planda kişi adı geçen her değer (tekrarlarıyla): ad, yönetici, PM, sorumlu, sahip, iş sahibi. */
 function nameUses(S) {
   const out = []
   for (const r of S.resources) out.push(r.name, r.manager)
@@ -83,15 +72,10 @@ function nameUses(S) {
   return out.map((x) => String(x || "").trim()).filter((x) => x && x !== "—" && x !== "-")
 }
 
-/** Planda geçen farklı kişi adları (Graph eşleşmesi bunların hepsine yapılır). */
 export function planNames(S) {
   return [...new Set(nameUses(S))]
 }
 
-/**
- * Planda kısa yazılan adlar → Graph'taki ad soyad (`people`: ad → kayıt; yoksa bilinen tam ad).
- * Yalnız farklı olanlar; yeni ad başka bir kişinin adıyla çakışıyorsa atlanır. `uses`: kaç yerde.
- */
 export function namePairs(S, people) {
   const count = new Map()
   for (const x of nameUses(S)) count.set(x, (count.get(x) || 0) + 1)
@@ -107,15 +91,10 @@ export function namePairs(S, people) {
   return out.sort((a, b) => a.nv.localeCompare(b.nv, "tr"))
 }
 
-/** Çiftleri planın her yerine uygular (`namePairs`). */
 export function migrateNames(S, pairs) {
   for (const { old, nv } of pairs) renameEverywhere(S, old, nv)
 }
 
-/**
- * Kişinin alanlarını yazar. Ad değişince ad geçen her alan da yeni ada geçer
- * (`renameEverywhere`); tam gün ekibe geçen kişide kapanış desteği kalkar.
- */
 export function updatePerson(S, id, patch) {
   const r = S.resources.find((x) => x.id === id)
   if (!r) return
@@ -128,10 +107,6 @@ export function updatePerson(S, id, patch) {
   if ("team" in patch && makeTeamIndex(S).isFullDay(r)) r.closing = false
 }
 
-/**
- * Kişiye özel saatlerin hatası: { alan: kod } (`rm.people.err.*`). Danışmanda destek +
- * yazılımcıyla çalışma günlük saatten az olmalı; günlük saat en az 1 (şartname v5.3).
- */
 export function hoursErrors(S, r, x) {
   const e = {}
   const full = makeTeamIndex(S).isFullDay(r)
@@ -153,7 +128,6 @@ export function hoursErrors(S, r, x) {
   return e
 }
 
-/** Kişiyi siler; proje ekiplerinden, ad geçen alanlardan, kurallardan ve elle günlerden de çıkar. */
 export function deletePerson(S, id) {
   const r = S.resources.find((x) => x.id === id)
   if (!r) return

@@ -1,11 +1,3 @@
-/**
- * Self Servis — ERP durum etiketi kalıpları (veri; mantık `selfServiceStatus.js`te). Sıralı: ilk
- * eşleşen kazanır. Olumsuz biçimler ("Not submitted", "Onaylanmadı", "Не утверждено",
- * "غير معتمد") olumlu kökü içerdiği için önce; "iptal bekliyor", "tamamlanma bekliyor" gibi
- * bileşikler "bekliyor"dan önce; onaylı ve ödendi kalıpları en sonda. Sözcükler doğal yazımla
- * durur, karşılaştırmadan önce katlanır (küçük harf, aksansız, ı/İ, ё, Arapça hemze); düzenli
- * ifade KATLANMIŞ metne uygulanır (Türkçe harfler ASCII: "degil", "-medi").
- */
 export const STATUS_RULES = [
   [
     "draft",
@@ -56,13 +48,10 @@ export const STATUS_RULES = [
       "kısmen kapatıldı",
     ],
   ],
-  // Tanınmayan bir olumsuzluk da olumlu sayılmasın: "not …", "-medi/-madı/-memiş", "değil",
-  // "не …", "غير/لم/لا …".
   [
     "other",
     /\b(not|non)\b|\bdegil\b|\w+m[ae](di|mis)\b|(^|\s)не(\s|[а-я])|(^|\s)(غير|لم|لا)(\s|$)/,
   ],
-  // Geri çekme belgeyi taslağa döndürür; iptal değildir.
   [
     "draft",
     [

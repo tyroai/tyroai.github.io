@@ -13,21 +13,12 @@ import { fieldState } from "../field/fieldState"
 import { IconTile } from "../field/IconTile"
 import { capFirst } from "../formUi"
 
-// Boş değer tam gündür (kayda girmez); "am" / "pm" şablonun yarım gün alanı.
-// `short`: dar kapta karonun değeri (yarım karoya "Öğleden sonra" sığmıyor); listede tam ad.
 const CHOICES = [
   { value: "full", icon: Calendar03Icon, key: "selfService.leave.fullDay" },
   { value: "am", icon: SunriseIcon, key: "myspace.half.am", short: "selfService.leave.amShort" },
   { value: "pm", icon: SunsetIcon, key: "myspace.half.pm", short: "selfService.leave.pmShort" },
 ]
 
-/**
- * İzinde süre karosu, türün yanında: tam gün · öğleden önce · öğleden sonra (ERP'nin yarım gün
- * alanları). Tür karosunun aynısı — basınca ikonlu liste. Tam ad karoya sığmazsa (ölçülür) karo
- * kısaltmayı yazar ("Ö.S."); listede tam ad. Gizli kopya yerine ölçü: erişilebilir ad ekranda
- * görünenle aynı kalsın. Yarım gün seçilince çağıran aralığı tek güne indirir;
- * aralık uzayınca yarım günü siler.
- */
 export function HalfDayField({ idBase, value, onPick }) {
   const { t, locale } = useLocale()
   const options = useMemo(
@@ -49,7 +40,7 @@ export function HalfDayField({ idBase, value, onPick }) {
   const shown = choice.short && !fits ? t(choice.short) : full
   return (
     <div ref={boxRef} className="relative min-w-0">
-      {/* Ölçü kopyası: değerin yazısı + karonun ikon, boşluk ve ok payı (~100 px). */}
+      { }
       <span
         ref={ghostRef}
         aria-hidden="true"

@@ -20,15 +20,9 @@ import { useTibotStats } from "./useTibotStats"
 import "./tibotWidget.css"
 import "./tibotRings.css"
 
-// Dış halka bana atanan, ortası tarafımdan açılanlar, içi ekibim (kovaların sırası). İnce halkalar
-// ve geniş iç boşluk: ortadaki sayı halkaya binmesin.
 const RADIUS = { assigned: 54, mine: 45, team: 36 }
 const ring = (r) => 2 * Math.PI * r
 
-/**
- * İç içe halkalar: dolu kısım gecikmiş payı (`lateShare`), iz kovanın renginde soluk; seçili halka
- * öne çıkar, ortada yalnız onun sayısı (yüzde kovanın satırında). Dolu kısmın anlamı ipucunda.
- */
 function Rings({ views, pick, onPick }) {
   const { t } = useLocale()
   const reduce = useReducedMotion()
@@ -75,10 +69,6 @@ function Rings({ views, pick, onPick }) {
   )
 }
 
-/**
- * Kovanın satırı: renk · kısa ad · sayı · gecikmiş payı (saat + kırmızı yüzde, halkanın dolu
- * kısmıyla aynı; gecikmiş yoksa boş).
- */
 function KeyText({ view }) {
   const { t, locale } = useLocale()
   const late = latePct(view, locale)
@@ -100,7 +90,6 @@ function KeyText({ view }) {
   )
 }
 
-/** Dar kart: lejant — renk · kısa ad · sayı; basınca o kovanın talepleri (`TibotStatPop`). */
 function Legend({ views, onOpen }) {
   const { t } = useLocale()
   return (
@@ -128,7 +117,6 @@ function Legend({ views, onOpen }) {
   )
 }
 
-/** Geniş kart: halkanın altında kova seçimi (lejant gibi: renk · ad · sayı). */
 function Picks({ views, pick, onPick }) {
   const { t } = useLocale()
   return (
@@ -151,12 +139,10 @@ function Picks({ views, pick, onPick }) {
   )
 }
 
-/** Geniş kart: seçilen kovanın talepleri, kart içinde kayar. */
 function List({ views, pick, onOpen }) {
   const { t } = useLocale()
   const view = views.find((v) => v.id === pick)
   return (
-    // Sekme paneli listeyi saran kap: rol `ul`a verilince liste anlamı siliniyordu (axe).
     <div className="tbg-list" role="tabpanel" aria-label={t(`tibot.bucket.${pick}`)}>
       {view?.items.length ? (
         <ul className="tbw-scroll tbg-rows">
@@ -171,13 +157,6 @@ function List({ views, pick, onOpen }) {
   )
 }
 
-/**
- * TIBOT TALEPLER · HALKA — kovalar iç içe halkalarda (dış bana atanan, orta tarafımdan açılanlar,
- * iç ekibim; renkler Ticket'ın çipleriyle aynı, `BUCKET_COLOR`). Halkanın dolu kısmı gecikmiş
- * payı; ortada seçili kovanın sayısı, satırında aynı pay yüzdeyle. Genişte halkanın altında kova seçimi,
- * sağda seçilenin talepleri (kart içinde kayar, üstüne gelince son not kartı); dar kartta lejant,
- * basınca talepler. Halkaya ya da ada basmak kovayı seçer; talebe basınca ayrıntı penceresi.
- */
 export default function TibotRingsWidget({ className }) {
   const { t } = useLocale()
   const now = useMinuteNow().getTime()

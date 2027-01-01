@@ -24,10 +24,8 @@ import { SpotlightRow } from "./SpotlightRow"
 import { SCOPES, useSpotlightGroups } from "./useSpotlightGroups"
 
 const PEOPLE_PAGE = "/find?fsrc=people"
-// Son açılanlara yazılan türler; soru, cevap, dosya ve "tümü" satırı tek seferlik.
 const RECENT_KINDS = new Set(["person", "office", "page", "external", "action"])
 
-/** Değer `ms` boyunca değişmezse döner — ok tuşuyla gezerken önizleme her satırda istek atmasın. */
 function useSettled(value, ms) {
   const [settled, setSettled] = useState(value)
   useEffect(() => {
@@ -37,19 +35,6 @@ function useSettled(value, ms) {
   return settled
 }
 
-/**
- * ═══════════════════════════════════════════════════════════════════════
- *  SPOTLIGHT — header'daki Ara… ve Ctrl/⌘+K'nin tek penceresi
- * ═══════════════════════════════════════════════════════════════════════
- *
- * Kutu boşken son açılanlar, sayfalar, eylemler; yazınca kişiler (rehber), ofisler, sayfalar ve
- * alt yerler, Yardım cevapları, dosyalar ve sonda "TYRO'ya sor" (`useSpotlightGroups`). Geniş
- * ekranda sağda seçili sonucun önizlemesi; Enter açar: kişi ve ofis kartı listenin yerinde
- * (`SpotlightPane`, Esc listeye döner), sayfa gider, dosya yeni sekmede, soru sohbete.
- *
- * cmdk süzmez (`shouldFilter=false`): sıra ve gruplar bizim aramamızın. Önizleme cmdk kökünün
- * İÇİNDE ama tuşları köke ulaşmaz — kök Enter'ı yakalayıp düğmeleri çalışmaz yapardı.
- */
 export function Spotlight({ open, onOpenChange, onNavigate, onNewChat }) {
   const { t, toggle: toggleLocale } = useLocale()
   const { toggle: toggleTheme } = useTheme()
@@ -77,7 +62,6 @@ export function Spotlight({ open, onOpenChange, onNavigate, onNewChat }) {
     () => new Map(groups.flatMap((g) => g.items.map((it) => [it.key, it]))),
     [groups],
   )
-  // Seçim listede yoksa (sorgu değişti) ilk sonuç seçilir.
   const first = groups[0]?.items[0]?.key ?? ""
   if (!byKey.has(selected) && selected !== first) setSelected(first)
   const settled = useSettled(selected, 140)
@@ -100,7 +84,6 @@ export function Spotlight({ open, onOpenChange, onNavigate, onNewChat }) {
     go(PEOPLE_PAGE)
   }
   const act = (item) => {
-    // Son açılanlardaki satır kendi kimliğiyle (`recent:`) çizilir; hatırlanan asıl öğe.
     if (RECENT_KINDS.has(item.kind)) rememberRecent({ ...item, key: item.of ?? item.key })
     switch (item.kind) {
       case "person":
@@ -138,16 +121,13 @@ export function Spotlight({ open, onOpenChange, onNavigate, onNewChat }) {
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
         showCloseButton={false}
-        // ⌘K günde defalarca açılır: açılış ve kapanış hareketsiz (windows.css › data-instant).
         data-instant=""
-        // Kart açıkken Esc listeye döner, pencereyi kapatmaz.
         onEscapeKeyDown={(e) => {
           if (!pane) return
           e.preventDefault()
           setPane(null)
         }}
         className={cn(
-          // Pencerenin alt dolgusu yok: alt şerit kenara oturur (telefonda yalnız güvenli alan).
           "flex flex-col gap-0 overflow-hidden p-0 pb-[env(safe-area-inset-bottom)] sm:max-w-[46rem] sm:pb-0",
           "max-sm:inset-0 max-sm:top-0 max-sm:left-0 max-sm:h-dvh max-sm:max-h-none max-sm:max-w-none max-sm:translate-x-0 max-sm:translate-y-0 max-sm:rounded-none",
           "sm:top-[12dvh] sm:translate-y-0",
@@ -277,7 +257,6 @@ function Pending({ text }) {
   )
 }
 
-/** Kapsam: Tümü · Kişiler · Ofisler · Dosyalar · Sayfalar · Yardım (yalnız yazınca). */
 function ScopeChips({ value, onChange }) {
   const { t } = useLocale()
   return (
@@ -307,7 +286,6 @@ function ScopeChips({ value, onChange }) {
   )
 }
 
-/** Alt şerit: klavye kısayolları (yalnız geniş ekran). */
 function Legend() {
   const { t } = useLocale()
   return (

@@ -32,7 +32,6 @@ import { MEASURES, PERIODS, useCapacity } from "./useCapacity"
 const ALL = "__all"
 const norm = (s) => String(s || "").toLocaleLowerCase("tr-TR")
 
-/** Kapasite: kim ne zaman dolu? Satır kişi, sütun ay; renk yalnız dikkatte. */
 export function CapacityPage() {
   const { rt, locale } = useRmText()
   const { data, params, today, phone, people } = useRm()
@@ -54,7 +53,6 @@ export function CapacityPage() {
     const [y, m] = yearMonth(n)
     return monthLabel(y, m, locale, { long: true })
   }
-  // Seçeneklerin ipucu: dönemin ay aralığı, ölçünün hesabı (ayarlardaki saatlerle).
   const periodTip = (p) => {
     const { from, to } = periodRange(st, plan, p, today)
     const key = p === "all" ? "rm.capacity.tip.periodAll" : "rm.capacity.tip.periodN"
@@ -65,7 +63,6 @@ export function CapacityPage() {
     body: rt(`rm.capacity.tip.${m}`, { net, dh: S.dayHours }),
   })
 
-  // Ağaç: arama ve "yalnız aşımdakiler" üyeleri filtreler; boş kalan ekip gizlenir. Ton sırası sabit.
   const order = teamNames
   const q = norm(params.get("q"))
   const overOnly = params.get("over") === "1"
@@ -185,7 +182,7 @@ export function CapacityPage() {
                 className="ms-auto w-auto min-w-[9rem] rounded-full data-[size=default]:h-9 pointer-coarse:data-[size=default]:h-11"
                 aria-label={rt("rm.capacity.team")}
               >
-                {/* Düğmede yalnız ekibin adı; sayılar listede. */}
+                { }
                 <SelectValue>{team || rt("rm.capacity.teamAll")}</SelectValue>
               </SelectTrigger>
               <SelectContent>

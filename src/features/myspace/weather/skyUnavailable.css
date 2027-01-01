@@ -1,5 +1,3 @@
-/* Hava alınamadığında kartın ortası (`SkyUnavailable`). Katmansız: `skyCard.css` katmanının
-   okuma alanı kurallarını (dar en, alt boşluk) bilerek ezer. */
 .sky-weather[data-state="error"] .sky-weather__unavailable {
   display: flex;
   flex-direction: column;
@@ -17,7 +15,6 @@
     0 1px 3px rgb(12 40 60 / 0.55),
     0 0 12px rgb(12 40 60 / 0.3);
 }
-/* Okuma alanı tıklamayı kapatıyor (`__main`, skyCard.css): düğme kendisi açar. */
 .sky-weather__retry {
   position: relative;
   pointer-events: auto;
@@ -50,7 +47,6 @@
   width: 14px;
   height: 14px;
 }
-/* Dokunmatikte görünmez pay: 44 px vuruş alanı. */
 @media (pointer: coarse) {
   .sky-weather__retry::after {
     content: "";
@@ -58,7 +54,6 @@
     inset: -7px -2px;
   }
 }
-/* Yer adı yokken saatin ayırıcısı boşta kalır. */
 .sky-weather[data-state="error"] .sky-weather__clock {
   margin-left: 0;
   padding-left: 0;

@@ -6,11 +6,6 @@ import { mm, ratioText, STATE_TONE } from "./regionFormat"
 
 const RegionDetail = lazy(() => import("./RegionDetail"))
 
-/**
- * Bölge satırı: ad ve önümüzdeki yedi günün yağışı; sağda son 30 günün normale göre yüzdesi ve
- * durumu (çok kuru · kuru · olağan · yağışlı). En dar kartta değer adın altında, tahmin ayrıntıda.
- * Basınca ayrıntı: günlük yağış, toprak nemi, tahmin.
- */
 export function RegionRow({ v, tight }) {
   const { t, locale } = useLocale()
   const [open, setOpen] = useState(false)

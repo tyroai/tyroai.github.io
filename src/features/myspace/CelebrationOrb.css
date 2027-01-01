@@ -1,8 +1,3 @@
-/*
- * KUTLAMA SAHNESİ — yardım kartının o günkü küresi (`CelebrationOrb`).
- * Üç katman aynı kutuda, aynı 440×470'lik tuvalde: arka SVG · maskot · ön SVG.
- * ⚠️ `overflow: visible`: balonların tepesi ve şapka kutunun üstüne taşar.
- */
 .celo {
   position: relative;
   isolation: isolate;
@@ -104,7 +99,6 @@
   }
 }
 
-/* ── Kartın kutlama katmanı (`CelebrationDecor`) ──────────────────────── */
 .celd {
   position: absolute;
   inset: 0;
@@ -124,9 +118,6 @@
   height: 100%;
   overflow: visible;
 }
-/* Balon kutusu: genişlik kartın %21'i (en çok 4.25rem), boy 2,2 katı — balonun
-   kendisi kutunun üst %50'si, gerisi kartın kenarına inen ip. Kutunun tepesi
-   kartın alt %58'inde kalır, yani başlığın satırına hiçbir balon çıkmaz. */
 .celd-left {
   left: 4%;
   width: min(21cqi, 4.25rem, 26cqh);

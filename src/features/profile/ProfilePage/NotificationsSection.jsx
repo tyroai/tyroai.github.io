@@ -11,22 +11,13 @@ import { permissionLabel, permissionState } from "./status"
 
 const TONE = { granted: "success", denied: "danger", default: "muted", unsupported: "muted" }
 
-/**
- * Bildirimler — tek durum satırı + doğru sonraki eylem. "Hiç bildirim gelmiyor" üç arızanın
- * ortak görüntüsü (izin yok · tarayıcı engelledi · işletim sistemi kapattı); test düğmesi sohbetin
- * koşullarını atlayıp doğrudan gösterir. `shown:true` yalnız "tarayıcı kabul etti" demek —
- * OS'in yutup yutmadığı JS'ten okunmaz, o yüzden cevap kullanıcıdan alınır.
- */
 export function NotificationsSection() {
   const { t } = useLocale()
   const [permission, setPermission] = useState(permissionState)
   const [testing, setTesting] = useState(false)
-  // null → sorulmadı · "ask" → "göründü mü?" · "help" → görünmedi, tarif göster
   const [verify, setVerify] = useState(null)
   const osTarget = osNotificationSettings()
 
-  // İzin adres çubuğundaki kilitten ya da OS ayarından değişir: sekmeye dönünce yeniden okunur,
-  // yoksa "Tarayıcı engelledi" çipi izin açıldıktan sonra da kalırdı.
   useEffect(() => {
     const reread = () => {
       if (document.visibilityState === "visible") setPermission(permissionState())
@@ -68,7 +59,6 @@ export function NotificationsSection() {
         {t(osTarget.hintKey, t("settings.notify.osHint", ""))}
       </p>
       {osTarget.url ? (
-        // Şema resmî belgeli değil ve tarayıcı onay ister: yazılı tarif üstte, düğme tek yol değil.
         <a
           href={osTarget.url}
           className="inline-flex min-h-9 items-center gap-1.5 text-xs font-medium text-foreground underline-offset-4 hover:underline pointer-coarse:min-h-11"

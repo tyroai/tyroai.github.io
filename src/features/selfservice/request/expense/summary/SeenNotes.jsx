@@ -4,11 +4,6 @@ import { LineChips, Warn } from "./WarnRow"
 import { TXT_BTN } from "./summaryUi"
 import { SEEN_ONE_BY_ONE } from "./warnCount"
 
-/**
- * ERP'de eşi olabilecek kalemler (`expenseInsights().submitted`): "Kalem 2 daha önce girilmiş
- * olabilir" ve altında eşi (15 Eki · Ulaşım (Yurtiçi) · ₺450,00 · EXP-0310), "Göster" kalemin
- * tutarına götürür. Çoksa tek satır ve kalem numaraları. Engellemez.
- */
 export function SeenNotes({ list, onField }) {
   const { t, locale } = useLocale()
   if (!list?.length) return null

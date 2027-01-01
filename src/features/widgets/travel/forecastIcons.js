@@ -10,7 +10,6 @@ import Sun03Icon from "@hugeicons/core-free-icons/Sun03Icon"
 import SunCloud02Icon from "@hugeicons/core-free-icons/SunCloud02Icon"
 import SunCloudLittleRain02Icon from "@hugeicons/core-free-icons/SunCloudLittleRain02Icon"
 
-/** Hava türü (`lib/weather` › `KINDS`) → günün simgesi (gündüz; günlük tahmin öğle dilimi). */
 export const FORECAST_ICON = {
   clear: Sun03Icon,
   partly: SunCloud02Icon,

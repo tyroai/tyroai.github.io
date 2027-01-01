@@ -19,12 +19,10 @@ import { LookMenu } from "./LookMenu"
 import { SizeGlyph } from "./SizeChoices"
 import { SIZES } from "./sizes"
 
-// Dokunmatikte 44px (HIG/WCAG 2.5.5); fare için 28px yeter (WCAG 2.5.8 ≥ 24).
 const CTL =
   "grid size-7 place-items-center rounded-full text-foreground/70 transition pointer-coarse:size-11 hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/50 aria-disabled:cursor-default aria-disabled:opacity-30 aria-disabled:hover:bg-transparent"
 const ICON = "size-4 pointer-coarse:size-5"
 
-// Sıra okları tek sütunda yukarı/aşağı, çok sütunda sola/sağa döner.
 const backIcon = (
   <>
     <HugeiconsIcon
@@ -54,20 +52,6 @@ const forwardIcon = (
   </>
 )
 
-/**
- * Kart başına düzen şeridi — WAI-ARIA toolbar kalıbı: tek sekme durağı, içinde
- * oklarla gezinme (Home/End). Kenardaki düğme `disabled` değil `aria-disabled`:
- * kart başa gelince odak düğmede kalır, sayfanın başına düşmez. Tek sütunda
- * sıra yukarı/aşağıdır, oklar da öyle döner. Bölgenin ucunda ok kartı komşu
- * bölgeye geçirir (`crossBack` · `crossForward`: o bölgenin adı, düğmenin adı
- * "… ana bölüme taşı"). Sol sütunda genişlik yok (sütunun genişliği sabit);
- * ana bölümde "öncekinin üstüne koy" (yığın) ve yığında "yığından ayır".
- * Kartın ayarı (`toggle`: havada "Selamlama") basılı/basılmamış düğme.
- * "Görünüm" (`looks` birden çoksa): standart · cam … menüsü (`LookMenu`). "Header'a taşı"
- * (`canHeader`): kart header'daki widget tepsisine geçer.
- * Düğmeler `data-ctl` taşır: kart yeniden kurulunca odak aynı düğmeye döner.
- * (Belge yönü dört dilde de ltr.)
- */
 export function WidgetToolbar({
   name,
   wide,
@@ -94,8 +78,6 @@ export function WidgetToolbar({
   sizeOptions = null,
 }) {
   const { t } = useLocale()
-  // Sekme durağı düğmenin kimliğiyle tutulur: bir düğme kalkınca (ör. header'a kopyalanınca
-  // "Header'a taşı…") durak dizindeki komşuya — belki "Kaldır"a — kaymaz, başa döner.
   const [activeCtl, setActiveCtl] = useState(null)
   const refs = useRef([])
   const controls = [
@@ -117,7 +99,6 @@ export function WidgetToolbar({
       run: () => onMove(1),
       icon: forwardIcon,
     },
-    // Boy seçimi olan panoda (Kadran) genişlik düğmesi yerine üç boy: Küçük · Orta · Büyük.
     ...(onSize
       ? (sizeOptions ?? SIZES).map((v) => ({
           ctl: `size-${v}`,
@@ -133,7 +114,6 @@ export function WidgetToolbar({
         ctl: "resize",
         label: t(wide ? "widgets.ctl.narrow" : "widgets.ctl.wide", { name }),
         run: onResize,
-        // Tek sütunda genişlik bir şey değiştirmez: düğme orada hiç çıkmaz.
         className: "hidden @[34rem]/myspace:grid",
         icon: (
           <HugeiconsIcon
@@ -187,9 +167,7 @@ export function WidgetToolbar({
   )
 
   function onKeyDown(e) {
-    // Açık görünüm menüsünün tuşları portaldan buraya da kabarır: yalnız şeridinkiler.
     if (!e.currentTarget.contains(e.target)) return
-    // Gizli düğme (tek sütunda genişlik) atlanır.
     const shown = controls.map((_, i) => i).filter((i) => refs.current[i]?.offsetParent)
     const at = Math.max(0, shown.indexOf(active))
     const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key]
@@ -211,7 +189,7 @@ export function WidgetToolbar({
       onKeyDown={onKeyDown}
       className="absolute top-0 left-1/2 z-10 flex -translate-x-1/2 -translate-y-1/2 items-center gap-0.5 rounded-full bg-background p-0.5 shadow-md ring-1 ring-border"
     >
-      {/* Sürükleme yalnız fareyle; dokunmatikte oklar yeter, tutamak yanıltmasın. */}
+      { }
       <span
         aria-hidden="true"
         title={t("widgets.ctl.drag")}

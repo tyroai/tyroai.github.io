@@ -32,10 +32,6 @@ function Chips({ label, items }) {
   )
 }
 
-/**
- * Filtrenin içi: tek arama kutusu, seçilenler, hazır seçimler; sonra soruya göre gruplar (kimden, ne
- * hakkında, BT tarafında, süre). Karşılığı kalmayan çip basılmaz.
- */
 export function FilterBody({ draft, setDraft, counts, period }) {
   const { t, words } = useReport()
   const [query, setQuery] = useState("")

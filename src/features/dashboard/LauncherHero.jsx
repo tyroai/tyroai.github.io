@@ -13,7 +13,6 @@ import { useDailyBriefCta } from "@/hooks/useDailyBriefCta"
 import { cn } from "@/lib/utils"
 import { BrandOrb } from "@/components/brand/BrandOrb"
 
-// Word-by-word reveal: smooth blur+rise stagger
 const wordVariants = {
   hidden: { opacity: 0, y: 18, filter: "blur(8px)" },
   visible: {
@@ -34,14 +33,12 @@ export function HeroSection({ onNewChat, briefAgent }) {
   const isMobile = useIsMobile()
   const me = useMe()
   const greetHour = new Date().getHours()
-  // Gün özeti kararı Akışım'ın öneri çipiyle ORTAK — gerekçe kancada.
   const { label: ctaLabel, ask: ctaAsk } = useDailyBriefCta(briefAgent)
   const feedOpen = usePageAccess().feed
   const firstName = (me.name || "").split(" ")[0]
   const greetingText = t(greetingKey(greetHour))
   const greetingWords = greetingText.split(" ")
 
-  // Mouse parallax — orb subtly follows cursor (desktop only)
   const mouseX = useMotionValue(0)
   const mouseY = useMotionValue(0)
   const springConfig = { stiffness: 70, damping: 18, mass: 0.6 }
@@ -63,7 +60,7 @@ export function HeroSection({ onNewChat, briefAgent }) {
   return (
     <section className="relative">
       <div className="grid grid-cols-1 items-center gap-10 pt-10 pb-4 md:grid-cols-[1.4fr_1fr] md:gap-12 md:pt-14 md:pb-6">
-        {/* LEFT — greeting + CTA */}
+        { }
         <div className="space-y-5">
           <motion.h1
             initial="hidden"
@@ -86,7 +83,7 @@ export function HeroSection({ onNewChat, briefAgent }) {
             >
               {firstName}
             </motion.span>
-            {/* ÜNLEM, nokta değil — Anasayfa'nın selamlamasıyla aynı. */}
+            { }
             <motion.span variants={wordVariants} className="inline-block">
               !
             </motion.span>
@@ -120,14 +117,8 @@ export function HeroSection({ onNewChat, briefAgent }) {
                 "transition-shadow duration-200 hover:shadow-lg hover:brightness-110",
               )}
             >
-              {/* Renk VERİLMEDİ, bilerek: bu bileşen `currentColor` ile
-                  çiziyor ve butonun kendisi `text-white` taşıyor, yani
-                  yazıyla aynı mürekkebi kendiliğinden alıyor. Sabit bir renk
-                  yazmak, yazı rengi değiştiği gün ikisini ayrıştırırdı.
-
-                  Boyut 20, 24 değil: 24 butonu 40px'ten 44px'e çıkarıyor.
-                  20'de buton kendi yüksekliğinde kalıyor ve glif 14px
-                  yazının yanında orantılı duruyor. */}
+              {
+}
               <InlineLoader variant="fold" size={20} speed={0.75} />
               {ctaLabel}
               <HugeiconsIcon
@@ -136,14 +127,8 @@ export function HeroSection({ onNewChat, briefAgent }) {
                 strokeWidth={2}
               />
             </motion.button>
-            {/* ⚠️ İKİNCİL EYLEM KEŞFET'E GİDER.
-                Eskiden aynı sayfanın `#apps` çapasıydı — kullanıcıyı zaten
-                baktığı ızgaraya indiriyordu, yani "gör" dediği şey ekranın
-                altındaydı. Şimdi başka bir yere, şirketin akışına götürüyor.
-                ⚠️ Kapı `usePageAccess().feed` (şalter + kitle): Keşfet'i
-                açamayan kişide rota onu sessizce dashboard'a geri atardı —
-                düğme o hâlde eski çapasına dönüyor. Bugün önizleme ekibi
-                dışındaki herkes bu dalda. */}
+            {
+}
             {feedOpen ? (
               <Link
                 to="/feed"
@@ -162,7 +147,7 @@ export function HeroSection({ onNewChat, briefAgent }) {
           </motion.div>
         </div>
 
-        {/* RIGHT — orb with parallax + entrance breath */}
+        { }
         <div className="flex justify-center md:justify-end">
           <motion.div
             initial={{ opacity: 0, scale: 0.65, filter: "blur(12px)" }}
@@ -182,9 +167,6 @@ export function HeroSection({ onNewChat, briefAgent }) {
               onClick={() => onNewChat(ctaAsk)}
               role="button"
               tabIndex={0}
-              /* Sabit Türkçe metin gitti: etiket dinamikleşince o ihlal
-                 görünür bir hataya dönerdi (ekran okuyucu "Yeni sohbet
-                 başlat" derken düğme "Sabah özeti hazırla" yazıyor). */
               aria-label={ctaLabel}
               className="cursor-pointer rounded-full outline-none focus-visible:ring-2 focus-visible:ring-brand-via/40"
               style={{ WebkitTapHighlightColor: "transparent" }}

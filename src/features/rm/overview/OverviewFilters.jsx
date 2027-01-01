@@ -30,7 +30,6 @@ const ICONS = {
   countries: GlobalIcon,
 }
 
-/** Çok seçimli filtre hapı: seçilince marka tonunda dolar, yanında × belirir. */
 function MultiChip({ k, label, options, value, onChange }) {
   const { rt, locale } = useRmText()
   const active = value.length > 0
@@ -41,7 +40,6 @@ function MultiChip({ k, label, options, value, onChange }) {
   return (
     <span
       className={cn(
-        // Çerçeve halka (ring): yer kaplamaz, dokunma hedefi tam 44 px kalır.
         "inline-flex h-9 max-w-full shrink-0 items-stretch overflow-hidden rounded-full text-[0.8125rem] ring-1 ring-inset transition-colors pointer-coarse:h-11",
         active
           ? "bg-brand/[0.08] font-medium ring-brand/40"
@@ -77,7 +75,6 @@ function MultiChip({ k, label, options, value, onChange }) {
             <DropdownMenuCheckboxItem
               key={o.value}
               checked={value.includes(o.value)}
-              // Menü açık kalsın: birden çok değer seçilir.
               onSelect={(e) => e.preventDefault()}
               onCheckedChange={(on) =>
                 onChange(on ? [...value, o.value] : value.filter((v) => v !== o.value))
@@ -105,10 +102,6 @@ function MultiChip({ k, label, options, value, onChange }) {
   )
 }
 
-/**
- * Genel Bakış filtresi: dönem (3 · 6 · 12 ay) ve çok seçimli ekip, kategori, öncelik, durum,
- * ülke. Her seçenekte kaç proje (ekipte kaç kişi) olduğu yazar.
- */
 export function OverviewFilters({ ov }) {
   const { rt, locale } = useRmText()
   const { data, derived, phone } = useRm()
@@ -184,7 +177,6 @@ export function OverviewFilters({ ov }) {
       {projectFilter && <InfoTip text={rt("rm.of.peopleNote")} />}
     </span>
   )
-  // Telefonda iki satır: dönem ve sonuç; altında yana kayan haplar (gövde alanı kartlara).
   if (phone) {
     return (
       <div role="group" aria-label={rt("rm.of.label")} className="flex flex-col gap-2">

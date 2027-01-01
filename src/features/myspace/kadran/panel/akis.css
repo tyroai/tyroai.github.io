@@ -1,4 +1,3 @@
-/* Akış görünümü (gün paneli): geçmiş düğmesi, Şimdi çizgisi, boş durum. Satırlar `panel.css`te. */
 .kd-akis {
   display: flex;
   flex: 1;
@@ -6,8 +5,6 @@
   gap: 8px;
   min-height: 0;
 }
-/* Akış'ın kaydırıcısı: ince, açık, yuvarlak çubuk (premium); satırın düğmelerine binmesin diye
-   kendi oluğu ve sağda küçük pay. Çubuk üstüne gelince bir tık belirginleşir. */
 .kd-akis .kd-rail {
   overflow: auto;
   overscroll-behavior: contain;
@@ -36,7 +33,6 @@
   border: 0;
   border-radius: 999px;
   font: 500 12px var(--font-sans, inherit);
-  /* Tonlu zeminde AA için bir tık koyu (arayüz temeli). */
   color: color-mix(in oklab, var(--kd-muted) 76%, var(--kd-ink));
   background: var(--kd-fill);
   cursor: pointer;
@@ -48,7 +44,6 @@
   margin: 4px 0;
   font-size: 11px;
   font-weight: 600;
-  /* 11 px kırmızı yazı beyazda AA tutsun diye ön plana doğru koyulur; çizgi aynı tonda kalır. */
   color: color-mix(in oklab, var(--kd-danger) 78%, var(--kd-ink));
 }
 .kd-nowline::after {
@@ -63,8 +58,6 @@
   color: var(--kd-muted);
 }
 
-/* Akış'ın türleri (prototip "Sekme + çip"): Özet · Akış ile aynı cam şeritte; seçili beyaz hap. */
-/* Akış'a geçince türler Akış sekmesinin altından soldan sağa açılır (sekmeye bağlı his; 260 ms). */
 .kd-fchips {
   position: relative;
   animation: kd-fchips-in 260ms cubic-bezier(0.23, 1, 0.32, 1) both;
@@ -149,8 +142,6 @@
   opacity: 1;
 }
 
-/* TYRO'nun notları (saati yok): rayın başında kendi bölümü, altında saatli işler. Ayraç çizgisi yok,
-   boşluk ayırır. */
 .kd-akis-notes {
   list-style: none;
   display: flex;

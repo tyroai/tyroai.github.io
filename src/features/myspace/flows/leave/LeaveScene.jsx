@@ -2,15 +2,9 @@ import { useMemo } from "react"
 import { getDateTimeFormat } from "@/lib/intl-cache"
 import { leaveStrip } from "./lib/leaveStrip"
 
-// Türkçe ve İngilizcede kısa ad sığar ve ayırt eder ("Paz"/"Pzt"); ötekilerde tek harf.
 const SHORT = { weekday: "short" }
 const NARROW = { weekday: "narrow" }
 
-/**
- * İzin sahnesi: seçilen türün büyük illüstrasyonu (hafifçe süzülür, tür değişince yerine oturur) ve
- * altında izin günlerinin takvim şeridi — izin günleri dolu, hafta sonu ve tatil soluk. Süs: aynı
- * bilgi altındaki satırda yazıyla var, o yüzden ekran okuyucudan gizli.
- */
 export function LeaveScene({ kind, src, start, end, today, locale, badge }) {
   const cells = useMemo(() => leaveStrip(start, end, today), [start, end, today])
   const weekday = getDateTimeFormat(locale, /^(tr|en)/.test(locale) ? SHORT : NARROW)

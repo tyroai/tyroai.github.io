@@ -12,7 +12,6 @@ import { notify } from "@/lib/notify"
 import { cn } from "@/lib/utils"
 import { draftState } from "./detailDraft"
 
-// Korumalı eylemler `disabled` değil: tıklama kabul edilir, sebep söylenir (dokunmatikte de).
 const guard = (message) => notify.info(message, { id: "authz-self-guard" })
 const GROUP_TITLE =
   "mb-2 px-1 text-[0.6875rem] font-medium uppercase tracking-[0.08em] text-muted-foreground"
@@ -35,7 +34,6 @@ function Group({ title, aside, children }) {
   )
 }
 
-/** Rol anahtarı (Apple ayar satırı): kendi yöneticiliğini kaldıramazsın — sebep söylenir. */
 function RoleSwitch({ ctx, row, self, busy }) {
   const { t } = ctx
   const on = row.isAdmin
@@ -75,10 +73,6 @@ function RoleSwitch({ ctx, row, self, busy }) {
   )
 }
 
-/**
- * Yöneticide uygulama listesi erişimi belirlemiyor (kilidi atlar): önce bunu söyleyen kart, liste
- * katlı. Liste silinmez — yöneticilik kalkarsa geçerli olur, o yüzden açılıp düzenlenebilir.
- */
 function AdminApps({ children }) {
   const { t } = useLocale()
   const [open, setOpen] = useState(false)
@@ -109,7 +103,6 @@ function AdminApps({ children }) {
   )
 }
 
-/** Giriş adresi + "Adresi değiştir" (kendi satırında değil; sebep söylenir). */
 function Address({ ctx, row, busy }) {
   const { t, upnDraft, setUpnDraft, saveUpn, canEditUpn } = ctx
   const editing = upnDraft.id === row.id
@@ -168,7 +161,6 @@ function Address({ ctx, row, busy }) {
   )
 }
 
-/** Kişinin talepleri (Talepler sekmesindeki kayıtların bu kişiye ait olanları). */
 function Requests({ ctx, row }) {
   const { t, requests } = ctx
   const mine = useMemo(() => {
@@ -199,7 +191,7 @@ function Requests({ ctx, row }) {
               >
                 {r.isCompleted ? t("authz.filter.done") : t("authz.filter.pending")}
               </span>
-              {/* Bekleyen talep burada da onaylanır: kişiyi düzenlerken sekme değiştirmeden. */}
+              { }
               {!r.isCompleted && (
                 <button
                   type="button"
@@ -220,7 +212,6 @@ function Requests({ ctx, row }) {
   )
 }
 
-/** Kaydet şeridi: "Kaydedilmemiş değişiklik · Vazgeç · Kaydet" (yalnız taslak kayıttan farklıyken). */
 export function SaveBar({ ctx, row }) {
   const { t, setDraft, busyId } = ctx
   const busy = busyId === row.id
@@ -248,12 +239,6 @@ export function SaveBar({ ctx, row }) {
   )
 }
 
-/**
- * KİŞİNİN AYRINTISI — adres, rol, gruplu uygulamalar (arama, Tümünü seç / Temizle; katalog dışı
- * adlar ayrı grupta, kaldırılabilsin), talepleri ve en altta silme. Uygulama seçimi taslakta
- * (`ctx.draft`); yalnız değişince kaydet şeridi belirir (telefonda çekmecenin kaymayan alt
- * şeridinde: `footerOutside`). Rol anında yazılır.
- */
 export function PersonDetail({ ctx, row, footerOutside = false }) {
   const { t, myUpn, setDraft, busyId, canDelete, setConfirmDeleteAuth } = ctx
   const busy = busyId === row.id

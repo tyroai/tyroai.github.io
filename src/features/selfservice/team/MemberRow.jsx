@@ -29,7 +29,6 @@ function Status({ line, className }) {
   )
 }
 
-/** "Yöneticim" etiketi — ekip arkadaşları bölümünde yöneticinin satırı. */
 export function ManagerTag({ className }) {
   const { t } = useLocale()
   return (
@@ -44,13 +43,6 @@ export function ManagerTag({ className }) {
   )
 }
 
-/**
- * Ekip listesinin satırı (bütünü bir düğme → kişi bölmesi): avatar ve varlık noktası, ad
- * (yöneticide "Yöneticim" etiketi), unvan, sicil; şu anki durum ("Bugün izinde · son gün 16 Eki"
- * / "Sıradaki izin 3 Kas"), kalan yıllık izin (kalan / hak — YALNIZ bana bağlıda), hizmet süresi.
- * Genişte sütunlar, telefonda iki-üç satır. `wide`: bakiye sütunu olmayan bölümde durum sütunu
- * onun yerini de alır (iki bölüm hizalı).
- */
 export function MemberRow({ row, photo, presence, status, onOpen, wide = false }) {
   const { t, locale } = useLocale()
   const phone = usePhone()
@@ -63,7 +55,6 @@ export function MemberRow({ row, photo, presence, status, onOpen, wide = false }
     row.balance?.claim > 0
       ? Math.min(Math.max((row.balance.used ?? 0) / row.balance.claim, 0), 1)
       : 0
-  // Graph'ta işe giriş yoksa İK'nın kıdem tarihi (`withOccasions` › `since`).
   const tenure = tenureText(row.since ?? hireDayOf(p.employeeHireDate), t, locale)
   const skeleton = <span aria-hidden="true" className="ms-skeleton block h-4 w-24 rounded" />
   return (
@@ -74,7 +65,6 @@ export function MemberRow({ row, photo, presence, status, onOpen, wide = false }
         onClick={() => onOpen(row.key)}
         className={cn(
           "flex w-full min-w-0 items-center gap-3 py-2.5 text-start transition-colors hover:bg-accent/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand/40 pointer-coarse:min-h-14",
-          // Telefonda kartsız liste: vurgu zemini metnin iki yanından biraz taşar.
           phone ? "-mx-2 w-[calc(100%+1rem)] rounded-xl px-2" : "px-3 @[40rem]/ss:px-4",
         )}
       >
@@ -109,7 +99,6 @@ export function MemberRow({ row, photo, presence, status, onOpen, wide = false }
               </span>
             )}
             {tenure && (
-              // Ayraç yalnız önünde bir şey varsa: unvan ve sicil yokken satır "· 32,4 yıl" diye başlamasın.
               <span className="@[56rem]/ss:hidden">
                 {(p.title || row.personnel) && " · "}
                 {tenure}
@@ -118,7 +107,7 @@ export function MemberRow({ row, photo, presence, status, onOpen, wide = false }
           </span>
           {line && <Status line={line} className="mt-1 @[56rem]/ss:hidden" />}
         </span>
-        {/* Bakiyeli satır (kendi satırım) geniş bölümde de dar durum + bakiye: toplam en aynı. */}
+        { }
         <span className={wide && !report ? COL.statusWide : COL.status}>
           {loading ? (
             skeleton

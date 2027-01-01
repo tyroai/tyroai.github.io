@@ -1,8 +1,4 @@
-/* Denetim Merkezi'nin Microsoft 365 araçları (`control.css`ın devamı): Teams durumu, otomatik yanıt,
-   Odak modunun bağları. Panelin tembel parçasıyla iner. Durum renkleri paletten bağımsız tek dil
-   (success · warning · danger). */
 
-/* ── Teams durumu: simgenin köşesinde, satırın başında renkli nokta ─────────────────────── */
 .cc-presence {
   position: relative;
 }
@@ -37,8 +33,6 @@
   border-radius: 999px;
   background: var(--cc-dot);
 }
-/* Teams durumunun "şu an" satırı: durum ve onu kimin koyduğu (Teams · sen · Odak modu). Seçenek
-   değil, bilgi: zemin ve hover yok; nokta ilk satırın ortasında. */
 .cc-now {
   display: flex;
   align-items: flex-start;
@@ -65,7 +59,6 @@
   color: var(--muted-foreground);
   text-wrap: pretty;
 }
-/* Rahatsız etmeyin: noktanın ortasında beyaz çizgi (Teams'in işareti). */
 .cc-dot[data-tone="dnd"] {
   background-image: linear-gradient(#fff, #fff);
   background-position: center;
@@ -73,8 +66,6 @@
   background-size: 60% 2px;
 }
 
-/* ── Süre seçenekleri: yan yana kapsüller ──────────────────────────────────────────────── */
-/* Ritim: liste → süre 12 px, süre → bitiş saati 8 px, süre/saat → sonraki grup 12 px. */
 .cc-chips {
   display: flex;
   flex-wrap: wrap;
@@ -84,7 +75,6 @@
 :is(.cc-chips, .cc-until) + .cc-list {
   margin-top: 0.75rem;
 }
-/* "Saat seç": bitiş saati kapsüllerin altında, etiketiyle tek satır. */
 .cc-until {
   display: flex;
   align-items: center;
@@ -94,7 +84,6 @@
   font-size: var(--text-footnote);
   color: var(--muted-foreground);
 }
-/* Genişlik saatin biçiminden (24 saat · ÖÖ/ÖS): sabit en "11:00 PM"i kesiyordu. */
 .cc-until .cc-input {
   flex: none;
   width: auto;
@@ -105,7 +94,6 @@
   font-size: var(--text-footnote);
   font-variant-numeric: tabular-nums;
 }
-/* Koyu temada saat simgesi de açık renk (yerel seçici koyu çizilir). */
 .dark .cc-until .cc-input {
   color-scheme: dark;
 }
@@ -128,7 +116,6 @@
   box-shadow: 0 0 0 2px color-mix(in oklab, var(--brand-text) 45%, transparent);
 }
 
-/* ── Anahtar (iOS gibi): satırın sonunda ─────────────────────────────────────────────────── */
 .cc-switch {
   display: flex;
   align-items: center;
@@ -178,7 +165,6 @@
   box-shadow: 0 0 0 2px color-mix(in oklab, var(--brand-text) 45%, transparent);
 }
 
-/* ── Otomatik yanıt: durum, tarihler, metinler, düğmeler ───────────────────────────────── */
 .cc-oof-status {
   margin: 0 0.25rem;
   font-size: var(--text-callout);

@@ -37,7 +37,6 @@ const LEGEND = [
 ]
 const FILTERS = ["all", "meetings", "tasks", "suggestions"]
 
-/** Araç çubuğu: hafta gezgini solda, "Oluştur" grubu sağda; altında renk açıklaması. */
 export function PlanBar({
   days,
   day,
@@ -54,8 +53,6 @@ export function PlanBar({
 }) {
   const { t, locale } = useLocale()
   const [focusOpen, setFocusOpen] = useState(false)
-  // Menüden "Odak" seçildi: saat seçici menü kapanıp odak döndükten SONRA açılır (aksi hâlde
-  // menünün odağı geri vermesi yeni açılan kartı kapatır).
   const wantFocus = useRef(false)
   const scopes = ["day", "week", "month"].map((value) => ({
     value,
@@ -116,14 +113,14 @@ export function PlanBar({
         </div>
         {!phone && (
           <div className="pl-bar-new pl-new-full" role="group" aria-label={t("plan.new.label")}>
-            {/* Anlat renkli ana düğme ve başta; Toplantı ikinci, yalnız simge (ürün sahibi). */}
+            { }
             <PlanNarrateButton narrate={create.narrate} />
             <IconTip label={t("plan.new.meetingTip")}>
               <ActionButton iconOnly onClick={create.meeting} aria-label={t("plan.new.meeting")}>
                 <HugeiconsIcon icon={CalendarAdd01Icon} />
               </ActionButton>
             </IconTip>
-            {/* Dar kapta yalnız simge: ad `aria-label` ve ipucunda kalır, satır kırılmaz. */}
+            { }
             <IconTip label={t("plan.new.taskTip")}>
               <ActionButton
                 className="pl-new"
@@ -160,7 +157,7 @@ export function PlanBar({
             )}
           </div>
         )}
-        {/* En dar masaüstü kabı: dört düğme tek "+" menüsünde (satır kırılmasın). */}
+        { }
         {!phone && (
           <div className="pl-bar-new pl-new-compact">
             <PlanNarrateButton narrate={create.narrate} iconOnly />
@@ -227,11 +224,6 @@ export function PlanBar({
   )
 }
 
-/**
- * Listenin filtre çipleri ve araması ("/" ile odak). Telefonda çip yok (ürün sahibi): yalnız
- * panelden gelen etkin filtre tek çip olarak görünür ve ✕ ile kalkar; arama başlıktaki büyüteçle
- * açılır (`searching`), kutu boşken odağı kaybedince kapanır.
- */
 export function PlanFilters({
   value,
   onChange,

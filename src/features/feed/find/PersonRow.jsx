@@ -12,7 +12,6 @@ import { teamsChat } from "@/lib/celebrate"
 import { Highlighted } from "../files/FileRow"
 import { useOrgNav } from "./useOrgNav"
 
-// Ad dışında eşleşen alan satırın üçüncü satırında görünür: kişi NEDEN geldi.
 const EXTRA = {
   office: { icon: Location01Icon, value: (p) => p.office },
   city: { icon: Location01Icon, value: (p) => p.city },
@@ -20,12 +19,6 @@ const EXTRA = {
   mail: { icon: Mail01Icon, value: (p) => p.address },
 }
 
-/**
- * Bul'un kişi satırı: foto (canlı durumla) · ad · unvan · departman; basınca kişi kartı
- * (`PersonPopover` — dört eylem, telefonlar, yönetici). Geniş kapsayıcıda sağda Teams, e-posta
- * ve organizasyon kısayolu; dar ekranda kart yeter (kartta "Organizasyonda gör" var).
- * `tag`: adın yanında küçük etiket (ekipte "Yöneticin" gibi).
- */
 export function PersonRow({ person, photo, presence, query = "", field, phone, tag }) {
   const { t } = useLocale()
   const sub = [person.title, person.department].filter(Boolean).join(" · ")
@@ -112,7 +105,6 @@ export function PersonRow({ person, photo, presence, query = "", field, phone, t
 const QUICK =
   "grid size-9 place-items-center rounded-full text-muted-foreground transition hover:bg-brand/[0.09] hover:text-brand-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
 
-/** Kısayol: `href` dış bağlantı (yeni sekme), `onClick` uygulama içi (organizasyon). */
 function Quick({ href, onClick, icon, label }) {
   const glyph = (
     <HugeiconsIcon icon={icon} className="size-4" strokeWidth={1.9} aria-hidden="true" />

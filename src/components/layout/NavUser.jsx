@@ -23,21 +23,11 @@ import { PaletteSheet } from "./user-menu/PaletteSheet"
 import { UserMenuContent } from "./user-menu/UserMenuContent"
 import { loadWhatsNewRow } from "./user-menu/whatsNewRow"
 
-/**
- * Kenar çubuğunun altındaki kullanıcı düğmesi: avatar (üstünde rozet) · ad · ünvan (yoksa
- * e-posta) · aç/kapa oku; menüsü `UserMenuContent`. Rozet iki sayıyı toplar (okunmamış
- * yenilik + bekleyen talep) — hangisi olduğunu menünün satırları söyler; kenar çubuğu
- * daralınca yalnız avatar kalır ve rozet orada görünür. Talep varsa kehribar.
- *
- * @param unreadChangelog okunmamış yenilik sayısı (`Sidebar` sayar, tek sayaç).
- */
 export function NavUser({ unreadChangelog = 0 }) {
   const { isMobile, setOpenMobile } = useSidebar()
   const { t } = useLocale()
   const me = useMe()
   const { details } = useMyProfileDetails()
-  // Güvenlik yalnız uygulama yöneticisine (`tyro_isadmin`; `lib/pageAccess.js` › `security`);
-  // bekleyen talep varsa doğrudan o sekmeye gider. Entra grubu yalnız rol etiketini çizer.
   const isAuthzAdmin = useIsAppAdmin() === true
   const isAdmin = isAuthzAdmin
   const openRequests = useOpenRequestCount()
@@ -47,19 +37,15 @@ export function NavUser({ unreadChangelog = 0 }) {
       ? "/security?tab=requests"
       : "/security"
     : null
-  // Self Servis (DV): Dataverse yolunun kıyas sayfası, yalnız yöneticilere (menüde, sidebar'da değil).
   const selfServiceDv = usePageAccess().selfServiceDv === true
   const navigateTo = useNavigate()
-  // Telefonda çekmece de kapanır; aynı sayfa seçilince rota değişmez, Sidebar'ın kuralı tetiklenmez.
   const navigate = (to) => {
     navigateTo(to)
     if (isMobile) setOpenMobile(false)
   }
   const handleSignOut = useSignOut()
   const prefetch = () => void loadWhatsNewRow().catch(() => {})
-  // İpucu menü açıkken susar (ikisi aynı köşeden açılır).
   const [menuOpen, setMenuOpen] = useState(false)
-  // Telefonda Tema çekmecede: menü kapanırken açılır (menünün odağı geri verişi bitsin).
   const [paletteSheet, setPaletteSheet] = useState(false)
   const [languageSheet, setLanguageSheet] = useState(false)
 

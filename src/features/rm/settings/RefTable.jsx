@@ -1,6 +1,5 @@
 import { TH } from "./table"
 
-/** Ayarlar tablosu: başlık satırı ve gövde; başlık ekran okuyucuya. */
 export function Table({ head, rows, caption }) {
   return (
     <div className="overflow-x-auto">

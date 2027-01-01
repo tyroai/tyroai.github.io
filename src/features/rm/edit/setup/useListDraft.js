@@ -20,11 +20,6 @@ function validTz(tz) {
   }
 }
 
-/**
- * Kurulum listesinin taslağı (tek kayıtla yazılır): satır ekle, adını ya da alanlarını değiştir,
- * sırala, sil. Kullanılan değer silinirken kayıtların taşınacağı değer seçilir (şartname
- * "Taşı ve sil"). Satır: { k, orig (kayıttaki asıl anahtar ya da null), ...alanlar }.
- */
 export function useListDraft(S, kind) {
   const [rows, setRows] = useState(() =>
     (S.lk?.[kind] || []).map((x) => ({ ...x, k: uid(), orig: lkKey(kind, x) })),
@@ -63,7 +58,6 @@ export function useListDraft(S, kind) {
   const setTo = (k, to) => setGone((g) => g.map((y) => (y.k === k ? { ...y, to } : y)))
   const add = (o) => setRows((rs) => [...rs, { ...o, k: uid(), orig: null }])
 
-  /** Satır hataları: { k: kod } (`rm.setup.err.*`) ve taşıma eksikleri. */
   const errors = useMemo(() => {
     const e = {}
     const seen = new Map()
@@ -81,7 +75,6 @@ export function useListDraft(S, kind) {
     return e
   }, [rows, gone, kind, use])
 
-  /** Kaydetmenin etkisi: ad değişen, silinen, taşınan kayıt sayıları. */
   const summary = useMemo(() => {
     let renamed = 0
     let moved = 0
@@ -104,7 +97,6 @@ export function useListDraft(S, kind) {
     use,
     errors,
     summary,
-    // Birleşen ekibin kaynakları (AI Danışman, AI Yazılım) da kilitli: adı değişirse birleşme bozulur.
     locked: (x) =>
       x.orig != null &&
       (lkLocked(kind, { name: x.orig, code: x.orig }) ||
@@ -118,11 +110,6 @@ export function useListDraft(S, kind) {
   }
 }
 
-/**
- * Taslağı plana uygular. Sıra önemli: önce silinenlerin kayıtları hedefin ESKİ anahtarına taşınır
- * (hedefin adı da değişiyorsa onlar da onunla gider), sonra ad değişiklikleri iki adımda (geçici
- * ada; A↔B takası ya da silinenin adını alan satır kayıtları birleştirmesin), en son sıra.
- */
 export function applyListDraft(S, kind, rows, gone, rewrite) {
   for (const g of gone) {
     const target = g.to && rows.find((x) => x.k === g.to)

@@ -3,10 +3,6 @@ import { useLocale } from "@/hooks/useLocale"
 
 const KINDS = ["meet", "focus", "task", "invite", "tyro"]
 
-/**
- * Kartın sağ üstünde türlerin küçük açıklaması (kadrandaki renklerin anlamı). Ticket kayıtları
- * yalnız Ticket kitlesinde Kadran'a gelir (`lib/tibotPolicy`): lejant da yalnız onlarda söyler.
- */
 export function KindLegend() {
   const { t } = useLocale()
   const { tibot } = usePageAccess()

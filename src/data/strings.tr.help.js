@@ -1,5 +1,4 @@
 export const strings = {
-  // Help page
   "help.eyebrow": "Yardım Merkezi",
   "help.title": "Nasıl yardımcı olabiliriz?",
   "help.subtitle": "TYRO kılavuzları, sık sorulanlar ve destek kişileri.",

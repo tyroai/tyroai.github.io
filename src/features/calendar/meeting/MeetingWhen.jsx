@@ -14,7 +14,6 @@ const STEP = 15
 const FIRST = 6 * 60
 const LAST = 22 * 60
 
-/** Açılışta ay: seçili gün (her açılış taze; içerik kapanınca sökülür). */
 function DateBody({ value, onPick }) {
   const [month, setMonth] = useState(() => value)
   const step = (n) => setMonth((m) => new Date(m.getFullYear(), m.getMonth() + n, 1))
@@ -31,7 +30,6 @@ function DateBody({ value, onPick }) {
   )
 }
 
-/** 15 dakikalık saat listesi; açılışta seçili saat ortada ve odakta. `after`: bitişte süre yazılır. */
 function TimeList({ value, after, date, onPick }) {
   const { t, locale } = useLocale()
   const list = useRef(null)
@@ -89,12 +87,6 @@ function TimeList({ value, after, date, onPick }) {
   )
 }
 
-/**
- * Toplantının tarih ve saatleri: tarayıcının eski kutuları yerine uygulamanın seçicileri — tarih
- * açılır ay takviminde (ortak `CalendarMonthGrid`), başlangıç ve bitiş 15 dakikalık listede (bitişte
- * süre yazar). Başlangıç kayınca bitiş süreyi korur (`setFrom`). `Tile`: formun alan karosu
- * (çağıran verir; özellikler arası doğrudan bağ yok).
- */
 export function MeetingWhen({ form, timeError, Tile: FieldTile }) {
   const { t, locale } = useLocale()
   const { v, set, setFrom, idBase } = form

@@ -7,18 +7,10 @@ import { cn } from "@/lib/utils"
 import { FROST_BASE } from "../header/heroStyles"
 import { TibotTeamStrip } from "./TibotTeamStrip"
 
-// Kişi kartının cam hapı (`HeroPeople` ile aynı ölçü); bilgi, düğme değil: üstüne gelince değişmez.
 const PILL =
   "inline-flex min-h-9 min-w-0 items-center gap-2 rounded-full px-3 text-[0.8125rem] font-semibold pointer-coarse:min-h-11"
 const MAX = 3
 
-/**
- * Ticket sayfasında kişi kartının alt şeridi: Ticket'ta üyesi olduğun ekipler (akışın `list`
- * cevabı, `teams`) cam haplar hâlinde — yöneticin yerine, bu sayfada önemli olan hangi ekiplerin
- * taleplerini gördüğün. Aynı öneki paylaşanlar tek hapta ("Kurumsal Sistemler · GNL · SCM");
- * ilk üç hap, fazlası "+n" (adlar ipucunda). `compact` (dar kart: telefon, tablet, dar pencere):
- * haplar yerine tek cam şerit, basınca tam liste (`TibotTeamStrip`).
- */
 export function TibotTeams({ teams, loading, compact = false }) {
   const { t } = useLocale()
   if (loading && compact)

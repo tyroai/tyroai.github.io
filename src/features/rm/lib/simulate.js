@@ -1,14 +1,10 @@
-// Simülasyon (şartname rSim/simCalc): yeni bir proje hangi tarihte başlarsa kategorinin
-// ekiplerinde günde `h` saat ayırabilecek kimse var? Plan değişmez; mevcut atamalara göre.
 import { capOf } from "@/lib/rm/engine/capacity"
 import { toDay, toIso, weekday } from "@/lib/rm/engine/dates"
 
-/** En yakın pazartesi (bugün pazartesiyse bugün). */
 export function nextMonday(today) {
   return weekday(today) === 0 ? today : today - weekday(today) + 7
 }
 
-/** Kategorilerin ekipleri; ekibi tanımsız kategori varsa tüm ekipler (`partial`). */
 export function categoryTeams(st, cats, order = []) {
   const used = [...new Set(st.resources.map((r) => r.team))]
   const all = order.length
@@ -22,11 +18,6 @@ export function categoryTeams(st, cats, order = []) {
   return { teams: all.filter((t) => sets.some((s) => s.includes(t))), open: false, partial: [] }
 }
 
-/**
- * @param {{ cats: string[], weeks: number, h: number, from: string, hor: number }} v
- * @returns aday başlangıçlar, her aday için ekip ekip uygun kişiler, önerilen aday, kişilerin
- *   ilk uygun olduğu aday (boşa çıkma).
- */
 export function simulate(st, plan, v, today) {
   const CT = categoryTeams(
     st,

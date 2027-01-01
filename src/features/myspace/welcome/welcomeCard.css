@@ -1,5 +1,3 @@
-/* Karşılama kartı (WelcomeCard): çekmecenin paneli kartın kendi boyunda — dört köşe yuvarlak, üst
-   sırada tarih · saat · konum ve hava, yazı kutuya sığar (useFitText 17 → 11 px). */
 .welcome-card {
   position: relative;
   height: 100%;
@@ -16,10 +14,6 @@
 .welcome-card .welcome-panel::after {
   display: none;
 }
-/* Üst sıra iki sütun, iki satır: solda selamlama (iki ton, iki satıra kadar dengeli kırılır),
-   altında konum; sağda simge + derece selamlamanın ilk satırının boyunda ve ortasında, altında
-   hava. Satır aralığı iki sütunda aynı: tek satırlık selamlamada konum ile hava aynı hizada.
-   Yazı paletten ölçülen koyu tonda (`--welcome-base`), ad beyaz (`Mark`). */
 .welcome-card__top {
   --welcome-hello-size: 1.375rem;
   --welcome-hello-line: calc(var(--welcome-hello-size) * 1.12);
@@ -96,7 +90,6 @@
 .welcome-card__wx:active {
   transform: scale(0.97);
 }
-/* Dokunmatikte 44 px hedef: tek satırlık düğme görünmez payla büyür (yerleşim değişmez). */
 @media (pointer: coarse) {
   .welcome-card__wx {
     position: relative;
@@ -111,7 +104,6 @@
   outline: 2px solid currentColor;
   outline-offset: 1px;
 }
-/* Simge kırpılmaz: güneşin parıltısı kare kesiliyordu. */
 .welcome-card__sym {
   position: relative;
   width: 1.375rem;
@@ -121,8 +113,6 @@
   width: 1.375rem;
   height: 1.375rem;
 }
-/* Küçük simgede güneşin dış parıltısı yok: kartın düz zemininde sarı bir leke gibi duruyordu
-   (ürün sahibi). Hava kartının büyük göğünde parıltı yerinde. */
 .welcome-card__sym .sky-weather__sun {
   box-shadow: inset 0 0 3px 1px #fff5bd99;
 }
@@ -143,14 +133,9 @@
   white-space: nowrap;
   opacity: 0.8;
 }
-/* Gövde üst sıradan nefesle başlar; satırlar ve öneri kalan boşluğa sığar (büyüyebildiği kadar
-   büyür, selamlama üst sırada olduğu için daha rahat). */
 .welcome-card__body {
   padding: 0.625rem 1rem 0.875rem;
 }
-/* Veri gelene dek sakin şekiller: iki satır (simge + çubuk) ve öneri kapsülü, gerçeklerinin
-   ölçüsünde — içerik gelince yerleşim kaymaz. Hafif nabız yalnız opaklık (dinlenmede durur);
-   azaltılmış harekette durağan. Renk kartın vurgu mürekkebinden: Renkli'de beyaz, ötekilerde palet. */
 .welcome-hold {
   display: flex;
   flex-direction: column;
@@ -196,19 +181,12 @@
     animation: none;
   }
 }
-/* Telefonda (tek sütun pano, sabit satır yok) masaüstündeki ilk satır boyunda: selamlama avatar
-   sırasına değmesin. */
 @container myspace (width < 34rem) {
   .welcome-card {
     min-height: 14.5rem;
   }
 }
 
-/* ── Görünüm seçenekleri (••• › Görünüm): Renkli (varsayılan, paletin gradyanı; kartın kendi
-   paleti seçilebilir), Açık (beyaz kart), Hibrit (beyaz kart, Renkli öneri kapsülü) ve Cam (beyazdan
-   paletin hafif tonuna). Açık, Hibrit ve Camda Renkli'nin zemini yok; yazı kartın mürekkebinde,
-   vurgu paletin mürekkebinde. Camda bulanıklık yok: içinde küre sürekli hareket ediyor
-   (performance.md). */
 :is([data-widget-look="light"], [data-widget-look="hybrid"], [data-widget-look="glass"])
   .welcome-card {
   --welcome-base: color-mix(in oklch, var(--foreground) 74%, transparent) !important;
@@ -225,10 +203,6 @@
     0 0 0 1px color-mix(in oklch, var(--foreground) 8%, transparent),
     0 22px 44px -30px color-mix(in oklch, var(--foreground) 40%, transparent);
 }
-/* Cam (ürün sahibinin referansı, piksel ölçüldü: "çok sade, gözü yormuyor, dağılımı temiz ve
-   ferah"): üstün ~%20'si saf beyaz, oradan alta düz dikey geçişle paletin ~%16'sı beyaza karışmış
-   açık ton (referansta #fefefe → #e0e6fc, parlaklık 0,99 → 0,80). Radyal parıltı, desen, bulanıklık
-   yok; çerçeve yok denecek kadar hafif. Ton seçili paletten (kartın kendi rengi ya da uygulamanınki). */
 [data-widget-look="glass"] .welcome-card .welcome-card__panel {
   background: linear-gradient(
     180deg,
@@ -240,7 +214,6 @@
     0 0 0 1px color-mix(in oklch, var(--foreground) 5%, transparent),
     0 18px 40px -34px color-mix(in oklch, var(--brand-via) 55%, transparent);
 }
-/* Koyu temada aynı düzen kartın kendi koyu yüzeyinden: üst düz, alta paletin hafif tonu. */
 .dark [data-widget-look="glass"] .welcome-card .welcome-card__panel,
 [data-widget-look="glass"].dark .welcome-card .welcome-card__panel {
   background: linear-gradient(
@@ -253,7 +226,6 @@
     0 0 0 1px rgb(255 255 255 / 0.08),
     0 22px 44px -30px rgb(0 0 0 / 0.6);
 }
-/* Öneri kapsülü renkli alt bölgede: referanstaki beyaz kart gibi buzlu beyaz, ince palet kenarı. */
 [data-widget-look="glass"] .welcome-card .welcome-offer {
   background: rgb(255 255 255 / 0.66);
   box-shadow:
@@ -265,7 +237,6 @@
   background: rgb(255 255 255 / 0.06);
   box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1);
 }
-/* Satır simgesi ve öneri kartı beyaz cam yerine paletin hafif tonunda. */
 :is([data-widget-look="light"], [data-widget-look="hybrid"], [data-widget-look="glass"])
   .welcome-card
   .welcome-row-ic[data-glass] {
@@ -290,11 +261,6 @@
   border-top-color: color-mix(in oklch, var(--foreground) 9%, transparent);
 }
 
-/* Hibrit (ürün sahibi: "kart beyaz olsun ama pill önerisi renkli … hafif renkli glass, liquid
-   glass"): öneri kapsülü paletin hafif tonunda sıvı cam — renk sezilir, yoğun değil. Bulanıklık yok
-   (içinde küre hareket ediyor, zemin zaten beyaz): cam ışık katmanlarıyla çizilir — köşede
-   parıltı, üstte parlak kenar, altta paletin tonunda derinlik. Yazı Açık'ın mürekkebinde: açık camda
-   Renkli'nin beyaz vurgusu (koyu paletlerde yazısı da) okunmazdı. */
 [data-widget-look="hybrid"] .welcome-card .welcome-offer {
   background:
     radial-gradient(120% 160% at 0% 0%, rgb(255 255 255 / 0.7), transparent 46%),
@@ -313,8 +279,6 @@
     0 10px 24px -18px color-mix(in oklch, var(--welcome-g6, var(--brand-via)) 60%, transparent);
 }
 
-/* Dokunmatikte 44 px hedef: kartta yazı küçülünce öneri kartı da küçülüyor; görünmez pay eklenir
-   (yerleşim değişmez). */
 @media (pointer: coarse) {
   .welcome-card .welcome-offer {
     position: relative;
@@ -326,7 +290,6 @@
   }
 }
 
-/* Doğum günü emojileri kendi renklerinde: başlığın yazı tonu (karışım/saydamlık) onlara bulaşmasın. */
 .welcome-cheer {
   color: initial;
   opacity: 1;

@@ -4,14 +4,6 @@ import { cn } from "@/lib/utils"
 
 const mac = () => /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent || "")
 
-/**
- * "Kalem 3 silindi · Geri al" — ızgaranın alt şeridinde, silmeden sonra 8 saniye (`useRowUndo`).
- * Kaldırılan fişte de aynısı ("Fiş kaldırıldı · Geri al", `text`); Excel'den yapıştırmada
- * "5 kalem yapıştırıldı · Geri al" ve ardında sessiz not (`note`: sınıra takılan, okunamayan
- * satırlar). `onUndo` yoksa düğme çizilmez. Canlı bölge hep çizili (boşken de): ekran okuyucu
- * duyar — duyuruyu başka bir bölge yapıyorsa `announce` kapalı. Üstündeyken ya da odak içindeyken
- * süre durur; kısayolu (Ctrl/⌘+Z) yalnız kalemde yazılı (`keys`).
- */
 export function UndoStrip({ undo, onUndo, text, note, keys = true, announce = true, className }) {
   const { t } = useLocale()
   const last = undo.last

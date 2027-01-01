@@ -1,15 +1,8 @@
 import { call, LeaveServiceError, oboAssertion, serviceAllowedNow } from "@/lib/leaveService"
 
-/**
- * Self Servis görevlisinin MASRAF istemcisi (ADR 0014). Masraf adım adım gider (başlık →
- * kalemler → onay akışı → fişler); başlık kişiye ve masraf numarasına bağlı imzalı bir fiş
- * döndürür, sonraki adımlar onu taşır. Hepsi kullanıcı adına (OBO).
- */
 
-/** Masraf girebileceğim kişilerin ham yetki satırları ve ERP adları. */
 export type OwnersBody = { rows: unknown[]; names: Record<string, string> }
 
-/** Yetki satırları görevliden; görevli bu kişide kullanılmıyorsa null (bugünkü yol). */
 export async function readOwnersService(): Promise<OwnersBody | null> {
   if (!(await serviceAllowedNow())) return null
   try {
@@ -33,7 +26,6 @@ async function post(op: string, input: unknown): Promise<Record<string, unknown>
   return res.body as unknown as Record<string, unknown>
 }
 
-/** Masraf başlığı: `owner` kişinin kendisi ya da ona yetki devretmiş biri (görevli denetler). */
 export async function createExpenseHeader(input: {
   owner: string
   company: string
@@ -43,7 +35,6 @@ export async function createExpenseHeader(input: {
   return { number: (body.number as string) ?? null, ticket: (body.ticket as string) ?? null }
 }
 
-/** Kalem, onay akışı ya da fiş — başlığın fişiyle. */
 export async function createExpenseStep(
   op: "expense-line" | "expense-workflow" | "expense-file",
   input: Record<string, unknown>,

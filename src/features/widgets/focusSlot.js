@@ -1,9 +1,5 @@
 import { focusBoardEditEntry } from "@/lib/boardEdit"
 
-/**
- * Kartın şeridine odak (`ctl` verilmişse o düğmeye — ör. düzenleme dışında tutamak); kart yoksa
- * düzenleme düğmesine. Kart görünür alana kaydırılır.
- */
 export function focusSlot(next) {
   const scope = next.zone ? `[data-zone="${next.zone}"] ` : ""
   const el = next.id ? document.querySelector(`${scope}[data-widget-slot="${next.id}"]`) : null

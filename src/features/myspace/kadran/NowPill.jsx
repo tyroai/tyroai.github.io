@@ -4,11 +4,6 @@ import RotateCcwIcon from "@hugeicons/core-free-icons/RotateCcwIcon"
 import RotateCwIcon from "@hugeicons/core-free-icons/RotateCwIcon"
 import { useLocale } from "@/hooks/useLocale"
 
-/**
- * Gezinirken kadranın içinde "Şimdi" kapsülü (gerçek saatle): basınca kadran yumuşakça gerçek
- * saate döner. Simge dönüşün yönünü söyler (ileri gezildiyse geri dönüş). Yeri yüze göre: kadranın
- * yazısız bölgesi (`face.pill`).
- */
 export function NowPill({ time, future, y, vb, onBack }) {
   const { t } = useLocale()
   const ref = useRef(null)

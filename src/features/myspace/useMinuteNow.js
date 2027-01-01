@@ -1,10 +1,5 @@
 import { useEffect, useState } from "react"
 
-/**
- * Dakika saati — bir sonraki DAKİKA SINIRINA kurulur ve sekmeye dönüşte anında
- * tazelenir (tarih hapının kuralı): mount anından 60 sn'de bir yürüyen bir saat
- * 59 saniyeye kadar geride kalırdı.
- */
 export function useMinuteNow() {
   const [now, setNow] = useState(() => Date.now())
   useEffect(() => {

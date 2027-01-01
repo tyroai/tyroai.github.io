@@ -1,21 +1,10 @@
-/* tyro Energy Overview: iki görünümün (Widget · Keskin) ortak stilleri. Sayfanın tembel parçasıyla
-   iner; ilk yükleme stiline binmez. Renkler uygulama token'larından, ölçüler rem.
 
-   Renk kuralı (60-30-10): %60 beyaz zemin ve kart; %30 NÖTR mürekkep (yazı, plan serisi: bütçe ve
-   tahmin, bakiye, çizgiler); %10 VURGU, seçili PALETİN rengi (gerçekleşen serisi, ana rakam, TYRO
-   işareti). Bunların dışında yalnız anlam taşıyan renk var: artı/eksi işaretli küçük değerlerde
-   yeşil/kırmızı, gider riskinde (demuraj, detention) kehribar. Palet değişince vurgu değişir,
-   anlam renkleri yerinde kalır. */
-
-/* Değişkenler kökte de tanımlı: gövdeye taşınan çekmece ve pencereler de aynı renkleri okur. */
 .eo, .eo-scope, html[data-eo-page] {
-  /* Vurgu: paletin okunur tonu (`--brand-text`); açık renkli paletlerde de 3:1'i tutar. */
   --eo-accent: var(--brand-text);
   --eo-accent-ink: var(--brand-ink, var(--brand-text));
   --eo-accent-tint: color-mix(in oklab, var(--brand-text) 10%, transparent);
   --eo-real: var(--pl-pos);
   --eo-real-tint: color-mix(in oklab, var(--pl-pos) 11%, transparent);
-  /* Küçük yazı ve ton zemini için koyulaştırılmış mürekkep (4,5:1); çubuk ve dolgular ana rengi kullanır. */
   --eo-real-ink: color-mix(in oklab, var(--pl-pos) 76%, var(--foreground));
   --eo-warn-ink: color-mix(in oklab, var(--warning) 48%, var(--foreground));
   --eo-neg: var(--pl-neg);
@@ -33,10 +22,7 @@
   --eo-raise: linear-gradient(180deg, var(--card), color-mix(in oklab, var(--foreground) 1.6%, var(--card)));
 }
 .dark .eo, .dark .eo-scope, html.dark[data-eo-page] { --eo-hi: rgb(255 255 255 / 0.06); }
-/* Plan serisi (tahmin, bütçe) ortak çekmecelerde marka renginden okunur; palet yeşilken gerçekleşenle
-   karışır. Bu sayfada nötr mürekkebe çekilir: renk kuralı çekmecelerde de aynı kalır. */
 html[data-eo-page] { --series-projected: color-mix(in oklab, var(--foreground) 72%, var(--background)); --series-realized: var(--brand-text); }
-/* Kompakt K&Z tablosu (E.M Bakış'ın bileşeni) çekmecede aynı sade başlığı giyer. */
 .eo-sheet .uppercase { letter-spacing: 0; text-transform: none; }
 .eo, .eo-scope { font-size: 0.875rem; line-height: 1.45; }
 .eo { container-type: inline-size; padding: 1.25rem 1.25rem 1.75rem; }
@@ -53,8 +39,6 @@ html[data-eo-page] { --series-projected: color-mix(in oklab, var(--foreground) 7
 .eo-row { display: flex; align-items: center; gap: 0.625rem; }
 .eo-sp { flex: 1; min-width: 0; }
 
-/* Kart: iki görünümde de tek davranış. Her kart üstüne gelince aynı şekilde yükselir; yalnız
-   tıklanabilir olan basınca küçülür ve el imleci taşır. */
 .eo-card {
   min-width: 0;
   background: var(--eo-raise);
@@ -66,7 +50,6 @@ html[data-eo-page] { --series-projected: color-mix(in oklab, var(--foreground) 7
 .eo-card { transition: box-shadow 0.2s, border-color 0.2s, transform 0.16s var(--eo-out); }
 button.eo-card, .eo-card.eo-click { cursor: pointer; }
 .eo-card.eo-click:active { transform: scale(0.985); }
-/* Kart başlığındaki ok: kartı açan gerçek düğme (24px hedef), görünüşü öteki kartlardaki okla aynı. */
 .eo-iconbtn { display: grid; place-items: center; flex: none; width: 1.5rem; height: 1.5rem; border-radius: 0.5rem; cursor: pointer; }
 .eo-iconbtn:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
 button.eo-card:active { transform: scale(0.985); }
@@ -122,14 +105,11 @@ button.eo-card:focus-visible, .eo-ins:focus-visible, .eo-vx:focus-visible, .eo-g
 }
 @media (hover: hover) { .eo-ghost:hover { background: var(--eo-fill); border-color: var(--eo-card-line-h, var(--eo-line)); } }
 
-/* Ortak etkileşim: her hap düğme basınca %97'ye iner; her satır üstüne gelince dolgu alır, basınca
-   bir ton koyulaşır; hepsinde aynı odak halkası. Kartlar yukarıda (gölge + %98,5). */
 :is(.eo-ghost, .eo-ask button, .eo-ctl > button, .eo-menu button) { transition: background-color 0.12s, border-color 0.12s, transform 0.16s var(--eo-out); }
 :is(.eo-ghost, .eo-ask button, .eo-ctl > button, .eo-menu button):active:not(:disabled) { transform: scale(0.97); }
 :is(.eo-ins, .eo-vx, .eo-rowlink, .eo-table tbody tr, .eo-strip > button):active { background: color-mix(in oklab, var(--foreground) 10%, transparent); }
 .eo-ctl :is(button, [role="status"] button):focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
 
-/* Giriş: yalnız sayfa ilk açıldığında, kartlar sırayla yerleşir. */
 .eo-rise { animation: eo-rise 0.24s var(--eo-out) both; animation-delay: calc(min(var(--i, 0), 6) * 30ms); }
 @keyframes eo-rise { from { opacity: 0; transform: translateY(0.625rem); } }
 @keyframes eo-growx { from { transform: scaleX(0); } }
@@ -137,11 +117,9 @@ button.eo-card:focus-visible, .eo-ins:focus-visible, .eo-vx:focus-visible, .eo-g
 @keyframes eo-draw { to { stroke-dashoffset: 0; } }
 @keyframes eo-fade { from { opacity: 0; } }
 
-/* Yan yana kartlar her zaman eşit yükseklikte: ızgara satırı esnetir, kart satırı doldurur. */
 .eo-g3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--eo-gap); align-items: stretch; }
 @container (max-width: 47.5rem) { .eo-g3 { grid-template-columns: minmax(0, 1fr); } }
 
-/* Bütçe çubuğu: tam uzunluk yıllık bütçe; dolu yeşil gerçekleşen, taralı tahmin, çizgi bugüne kadarki bütçe. */
 .eo-bt { position: relative; height: 0.75rem; border-radius: 0.375rem; background: var(--eo-fill); }
 .eo-bt i { position: absolute; inset: 0 auto 0 0; border-radius: 0.375rem; transform-origin: 0 50%; }
 .eo-bt .fc { background: repeating-linear-gradient(135deg, var(--eo-plan) 0 2px, transparent 2px 5px); animation: eo-growx 0.25s var(--eo-out) both; }
@@ -171,7 +149,6 @@ button.eo-card:focus-visible, .eo-ins:focus-visible, .eo-vx:focus-visible, .eo-g
 .eo-spark .hit { fill: transparent; }
 .eo-sparkwrap { position: relative; }
 
-/* Bütçe ve gerçekleşen grafiği */
 .eo-chart { position: relative; margin-top: auto; }
 .eo-chart svg { display: block; width: 100%; height: auto; overflow: visible; }
 .eo-chart text { font-size: 0.71875rem; fill: var(--eo-muted); font-variant-numeric: tabular-nums; }
@@ -191,14 +168,12 @@ button.eo-card:focus-visible, .eo-ins:focus-visible, .eo-vx:focus-visible, .eo-g
 .eo-tip b { display: block; margin-bottom: 0.25rem; }
 .eo-tip div { display: flex; justify-content: space-between; gap: 0.875rem; opacity: 0.78; }
 .eo-tip div span:last-child { font-variant-numeric: tabular-nums; }
-/* Geniş ipucu: sabit genişlik (rakam değiştikçe titremesin); eksenin üstünden yukarı büyür, kartın altına taşmaz. */
 .eo-tip[data-rich] { top: auto; bottom: 1.5rem; width: 15rem; }
 .eo-tip .h { opacity: 1; font-weight: 600; margin-top: 0.375rem; padding-top: 0.375rem; border-top: 1px solid color-mix(in oklab, var(--background) 22%, transparent); }
 .eo-tip .h > span:first-child { display: inline-flex; align-items: center; min-width: 0; }
 .eo-tip .eo-dot { flex: none; background: color-mix(in oklab, var(--background) 55%, transparent); }
 .eo-tip .eo-dot[data-k="re"] { background: var(--eo-accent); }
 .eo-tip .na { margin: 0.375rem 0 0; opacity: 0.6; }
-/* Boş mali yıl: grafiğin yerini tutar (kart zıplamasın), tek eylem sessiz hap düğme. */
 .eo-empty { display: flex; flex-direction: column; align-items: center; gap: 0.375rem; margin: auto 0; padding: 1.5rem 1rem; text-align: center; font-size: 0.78125rem; color: var(--eo-muted); }
 .eo-empty b { margin-top: 0.25rem; font-size: 0.875rem; color: var(--foreground); }
 .eo-empty p { margin: 0; max-width: 22rem; }
@@ -218,7 +193,6 @@ button.eo-card:focus-visible, .eo-ins:focus-visible, .eo-vx:focus-visible, .eo-g
 .eo-meter i { display: block; height: 100%; border-radius: 0.125rem; background: var(--eo-warn); transform-origin: 0 50%; animation: eo-growx 0.5s var(--eo-out) both; }
 .eo-meter[data-tone="ink"] i { background: var(--eo-ink); }
 
-/* TYRO bulguları */
 .eo-tyro { display: flex; flex-direction: column; height: 100%; }
 .eo-tyro b.name { font-size: 0.78125rem; letter-spacing: 0.02em; }
 .eo-ins { display: flex; gap: 0.75rem; align-items: flex-start; width: 100%; padding: 0.6875rem 0.5rem; margin: 0 -0.5rem; border-top: 1px solid var(--eo-line); border-radius: 0.625rem; font-size: 0.8125rem; text-align: start; cursor: pointer; transition: background-color 0.12s; }
@@ -231,7 +205,6 @@ button.eo-card:focus-visible, .eo-ins:focus-visible, .eo-vx:focus-visible, .eo-g
 .eo-ask { display: flex; flex-wrap: wrap; gap: 0.375rem; margin-top: auto; padding-top: 0.75rem; border-top: 1px solid var(--eo-line); }
 .eo-ask button { display: inline-flex; align-items: center; min-height: 1.875rem; padding: 0.25rem 0.75rem; border: 1px solid var(--eo-line); border-radius: 999px; font-size: 0.75rem; font-weight: 500; text-align: start; cursor: pointer; transition: background-color 0.12s; }
 
-/* Gemi bazında açık kalemler */
 .eo-vx { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 2fr) auto; gap: 0.375rem 0.75rem; align-items: center; width: 100%; padding: 0.5625rem 0.5rem; margin: 0 -0.5rem; border-top: 1px solid var(--eo-line); border-radius: 0.625rem; font-size: 0.8125rem; text-align: start; cursor: pointer; transition: background-color 0.12s; }
 .eo-vx:first-of-type { border-top-color: transparent; }
 @media (hover: hover) { .eo-ins:hover, .eo-vx:hover, .eo-ask button:hover, .eo-rowlink:hover { background: var(--eo-fill); } }
@@ -241,8 +214,6 @@ button.eo-card:focus-visible, .eo-ins:focus-visible, .eo-vx:focus-visible, .eo-g
 .eo-stack .det { background: color-mix(in oklab, var(--eo-warn) 45%, transparent); }
 .eo-stack .pay { background: var(--eo-ink); }
 
-/* Özet şeridi (KPI): çerçevesiz; alanlar arasında kısa, ince ayraç. Etiket küçük ve soluk, rakam büyük.
-   Renk yalnız anlam taşıyan rakamda (işaret ya da sayfanın ana rakamı). Pencerede ve çekmecede aynı. */
 .eo-kpis { display: grid; grid-template-columns: repeat(var(--n, 4), minmax(0, 1fr)); margin: 0.25rem 0 1.75rem; }
 .eo-kpis > div { position: relative; min-width: 0; padding: 0.125rem 1.125rem; }
 .eo-kpis > div:first-child { padding-inline-start: 0; }
@@ -257,20 +228,14 @@ button.eo-card:focus-visible, .eo-ins:focus-visible, .eo-vx:focus-visible, .eo-g
   .eo-kpis > div:nth-child(odd)::before { display: none; }
 }
 .eo-accent { color: var(--eo-accent-ink); }
-/* Etiket: segment adı ve adet; vurgu renginin soluk tonu. */
 .eo-tag { display: inline-flex; align-items: center; padding: 0 0.4375rem; border-radius: 999px; background: var(--eo-accent-tint); color: var(--eo-accent-ink); font-size: 0.6875rem; font-weight: 600; line-height: 1.5; }
 .eo-tags { display: flex; flex-wrap: wrap; align-items: center; gap: 0.375rem; }
 
-/* Çekmece iskeleti: bütün sağ çekmeceler aynı başlık, araç çubuğu, gövde ve bölüm düzenini kullanır. */
 .eo-sheet { display: flex; flex-direction: column; gap: 0; width: 100%; max-width: 34rem; padding: 0; overflow: hidden; background: var(--card); border-inline-start: 1px solid var(--eo-line); border-start-start-radius: 1.5rem; border-end-start-radius: 1.5rem; box-shadow: 0 30px 80px -24px rgb(0 0 0 / 0.35); }
 .eo-sheet[data-size="lg"] { max-width: 42rem; }
 .eo-sheet[data-size="xl"] { max-width: 60rem; }
-/* Telefonda tam ekran: köşe, kenar çizgisi ve gölge yok (ortak kural surfaces.css'te; bu sayfanın
-   kendi köşesi ondan güçlü olduğu için burada da söylenir). */
 @media (max-width: 639.98px) {
   .eo-sheet { border-inline-start: 0; border-radius: 0; box-shadow: none; }
-  /* Başlık tam genişlik (sağda yalnız kapatma payı); eylemler alt satırda, eşit boyda. Başlığın
-     yanına sıkışan eylemler adı dört satıra kırıyordu. Üç bölüm de aynı yatay payla hizalı. */
   .eo-sheet-head { flex-wrap: wrap; row-gap: 0.875rem; padding: 1rem 1.25rem 0.875rem; }
   .eo-sheet-head > .eo-sp { flex: 1 1 100%; padding-inline-end: 3rem; }
   .eo-sheet-head > .eo-seg { flex: 1 1 auto; }
@@ -283,13 +248,10 @@ button.eo-card:focus-visible, .eo-ins:focus-visible, .eo-vx:focus-visible, .eo-g
 .eo-sheet-bar { display: flex; align-items: center; gap: 0.75rem; flex: none; padding: 0.875rem 1.75rem; border-bottom: 1px solid var(--eo-line); }
 .eo-sheet-body { flex: 1; min-height: 0; padding: 1.625rem 1.75rem 2.5rem; overflow-y: auto; overscroll-behavior: contain; container-type: inline-size; }
 html[data-eo-page] [data-slot="dialog-content"] .eo-scope { container-type: inline-size; }
-/* Arama: beyaz kutu, ince çizgi, solda büyüteç; odakta vurgu renginde çizgi. */
 .eo-search { display: flex; flex: 1; align-items: center; gap: 0.5rem; min-width: 0; height: 2.125rem; padding: 0 0.75rem; border: 1px solid var(--eo-line); border-radius: 0.625rem; background: var(--card); color: var(--eo-muted); transition: border-color 0.12s, box-shadow 0.12s; }
 .eo-search input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font-size: 0.8125rem; color: var(--foreground); }
 .eo-search:focus-within { border-color: var(--eo-accent); box-shadow: 0 0 0 3px var(--eo-accent-tint); }
-/* Arama çubuğundaki düğme kutuyla aynı kalıpta: aynı boy, köşe ve çizgi (hap + gölge yanında uyumsuzdu). */
 .eo-sheet-bar .eo-ghost { height: 2.125rem; border-radius: 0.625rem; box-shadow: none; }
-/* Kopyala: onayda yeşil ton ve ikon küçük bir yayla belirir. */
 .eo-copy { transition: background-color 0.2s, color 0.2s, border-color 0.2s; }
 .eo-copy[data-done] { color: var(--eo-real-ink); border-color: color-mix(in oklab, var(--eo-real-ink) 35%, transparent); background: color-mix(in oklab, var(--eo-real-ink) 10%, var(--card)); }
 .eo-copy[data-done] svg { animation: eo-pop 0.3s cubic-bezier(0.34, 1.56, 0.64, 1); }
@@ -299,8 +261,6 @@ html[data-eo-page] [data-slot="dialog-content"] .eo-scope { container-type: inli
 .eo-seg button { height: 1.625rem; padding: 0 0.75rem; border-radius: 999px; font-size: 0.75rem; font-weight: 500; color: var(--eo-muted); cursor: pointer; transition: background-color 0.12s, color 0.12s; }
 .eo-seg button[aria-selected="true"] { background: var(--card); box-shadow: 0 1px 2px rgb(0 0 0 / 0.12); font-weight: 600; color: var(--eo-accent-ink); }
 .eo-seg button:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
-/* Bölüm başlığı tablo başlığından AYRI okunur: daha büyük ve koyu, önünde seri işareti, yanında
-   vurgu tonunda adet, sağda toplam; altındaki tablo başlığı küçük ve soluk kalır. */
 .eo-sec { margin-top: 2.5rem; }
 .eo-sec:first-child { margin-top: 0; }
 .eo-sec-head { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.875rem; }
@@ -318,7 +278,6 @@ html[data-eo-page] [data-slot="dialog-content"] .eo-scope { container-type: inli
 .eo-table tr.sub td { padding-block: 0.375rem; font-size: 0.78125rem; color: var(--eo-muted); background: color-mix(in oklab, var(--eo-accent) 3.5%, transparent); }
 .eo-table tr[data-open] td { font-weight: 600; background: var(--eo-accent-tint); }
 .eo-sec .eo-table tr.sub td:first-child { padding-inline-start: 2rem; font-weight: 500; }
-/* Ara toplam (Regional Desks): chevron segment adının hizasını korusun diye 1rem geri çekilir; çocuklar bir ray içeride. */
 .eo-sec .eo-table tr.sub[data-group] { cursor: pointer; }
 .eo-sec .eo-table tr.sub[data-group] td:first-child { padding-inline-start: 1rem; font-weight: 600; color: var(--foreground); }
 .eo-sec .eo-table tr.sub.child td:first-child { padding-inline-start: 3.25rem; }
@@ -326,10 +285,7 @@ html[data-eo-page] [data-slot="dialog-content"] .eo-scope { container-type: inli
 .eo-table tr[data-focus] td { background: var(--eo-accent-tint); }
 .eo-table .eo-chev { transition: opacity 0.12s, transform 0.2s var(--eo-out); }
 .eo-say { display: flex; gap: 0.75rem; align-items: flex-start; margin-bottom: 1.75rem; padding: 0.875rem 1rem; border-radius: 0.875rem; background: var(--eo-accent-tint); font-size: 0.8125rem; }
-/* Satır: üstüne gelince köşeli dolgu; ayraç satırın KENDİ kenarlığı değil, içeride düz bir çizgi
-   (yuvarlak köşeli öğenin kenarlığı uçlarda kıvrılıyordu). */
 .eo-say p { margin: 0; }
-/* Grafik kartındaki not: sıkı, iki satıra kadar; ay değişince kart zıplamasın diye yüksekliği sabit. */
 .eo-chartnote { min-height: 3.5rem; margin-bottom: 0.5rem; }
 .eo-chartnote .eo-say { margin: 0; padding: 0.5rem 0.75rem; border-radius: 0.75rem; font-size: 0.78125rem; }
 .eo-say p + p { margin-top: 0.375rem; }
@@ -339,7 +295,6 @@ html[data-eo-page] [data-slot="dialog-content"] .eo-scope { container-type: inli
 .eo-kv { display: flex; justify-content: space-between; gap: 0.75rem; padding: 0.5rem 0; border-top: 1px solid var(--eo-line); font-size: 0.8125rem; }
 .eo-kv span:last-child { font-weight: 600; font-variant-numeric: tabular-nums; text-align: end; }
 .eo-note { margin: 0.75rem 0 0; font-size: 0.75rem; color: var(--eo-muted); }
-/* Başlık düğmeleri: tazelik, dönem, sunum ve karttaki düğmeler aynı hap (yükseklik, çizgi, yazı). */
 .eo-ctl { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
 .eo-ctl > [role="status"], .eo-ctl > button {
   display: inline-flex;
@@ -361,18 +316,14 @@ html[data-eo-page] [data-slot="dialog-content"] .eo-scope { container-type: inli
   transition: background-color 0.12s, border-color 0.12s;
 }
 .eo-ctl > [role="status"] { padding-inline-end: 0.25rem; }
-/* Dar alanda satır sarmaz: damga daralıp kırpılır, dönem ve sunum düğmeleri yerinde kalır. */
 @container (max-width: 40rem) {
   .eo-ctl { flex-wrap: nowrap; }
   .eo-ctl > [role="status"] { flex: 0 1 auto; }
   .eo-ctl > button { flex: none; }
 }
 .eo-ctl > [role="status"] button { border-radius: 999px; }
-/* Yalnız "Yenile" düğmesi (telefon): bütün hap düğme; 375 px'lik ekranda yazı düşer, daire kalır. */
 .eo-ctl > [data-button-only] { padding: 0; }
 .eo-ctl > [data-button-only] button { display: flex; gap: 0.375rem; width: 100%; height: 100%; padding: 0 0.875rem 0 0.75rem; color: var(--foreground); }
-/* Telefonda üç kontrol TEK kapsül (iOS gruplu kontrol): ayrı haplar arası boşluk dağınık duruyordu.
-   Bölümler aralarında kıl payı çizgiyle, genişlik içeriğe göre paylaşılır; odak halkası içeride. */
 @container (max-width: 40rem) {
   .eo-ctl { width: 100%; gap: 0; overflow: hidden; border: 1px solid var(--eo-line); border-radius: 999px; background: var(--card); box-shadow: var(--eo-kpi-s); }
   .eo-ctl > [role="status"], .eo-ctl > button { flex: 1 1 auto; justify-content: center; min-height: 2.75rem; border: 0; border-radius: 0; background: transparent !important; box-shadow: none !important; }
@@ -386,8 +337,6 @@ html[data-eo-page] [data-slot="dialog-content"] .eo-scope { container-type: inli
 @media (hover: hover) { .eo-ctl > button:hover { background: var(--eo-fill) !important; } }
 @media (pointer: coarse) { .eo-ghost, .eo-ctl > [role="status"], .eo-ctl > button { min-height: 2.75rem; } }
 
-/* Sunum penceresi: küçük harf etiket, mürekkep seçili durum (dönem menüsündeki yıl çipleriyle aynı),
-   mürekkep birincil düğme. Dönem menüsü kendi kurallarını taşır, bu kabuk ona uygulanmaz. */
 html[data-eo-page] [data-slot="popover-content"]:not(:has(.eo-menu)) .uppercase { font-size: 0.75rem; font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--eo-muted); }
 html[data-eo-page] [data-slot="popover-content"]:not(:has(.eo-menu)) div:has(> button[aria-pressed]):not([role="group"]) { gap: 0.375rem; padding: 0; background: transparent; }
 html[data-eo-page] [data-slot="popover-content"]:not(:has(.eo-menu)) button[aria-pressed] { border: 1px solid var(--eo-line); border-radius: 999px; background: var(--card); box-shadow: none; font-weight: 500; color: var(--foreground) !important; }
@@ -400,7 +349,6 @@ html[data-eo-page] [data-slot="popover-content"]:not(:has(.eo-menu)) button.bg-p
   html[data-eo-page] [data-slot="popover-content"]:not(:has(.eo-menu)) button.bg-primary:not(:disabled):hover { background: color-mix(in oklab, var(--foreground) 86%, var(--background)); }
 }
 
-/* Dönem menüsü: satırlar 4px arayla, seçili satır dolgulu; yıl çipleri seçili satırın altında girintili. */
 .eo-menu { display: grid; gap: 0.25rem; }
 .eo-menu > button { display: flex; align-items: center; gap: 0.5rem; min-height: 2.25rem; padding: 0 0.75rem; border-radius: 0.625rem; font-size: 0.8125rem; text-align: start; cursor: pointer; transition: background-color 0.12s; }
 .eo-menu > button[aria-pressed="true"] { font-weight: 600; background: var(--eo-fill); }
@@ -411,8 +359,6 @@ html[data-eo-page] [data-slot="popover-content"]:not(:has(.eo-menu)) button.bg-p
 @media (pointer: coarse) { .eo-menu > button { min-height: 2.75rem; } .eo-menu .years button { height: 2.25rem; } }
 .eo-menu .eo-note { margin: 0.5rem 0.75rem 0.25rem; padding-top: 0.625rem; border-top: 1px solid var(--eo-line); }
 
-/* Canlı K&Z tablosu: gruplu sütunlar, plan nötr, gerçekleşen renkli, son sütunda oran çubuğu. */
-/* Canlı K&Z, dar ekran: tablo yerine ay kartları (yalnız en önemli dört rakam; ayrıntı ay çekmecesinde). */
 .eo-pl-list { display: none; margin: 0; padding: 0; list-style: none; }
 .eo-pl-list .row { display: grid; gap: 0.3125rem; width: 100%; padding: 0.75rem 0; border: 0; background: none; color: inherit; font: inherit; text-align: start; border-bottom: 1px solid var(--eo-line); }
 .eo-pl-list li[data-total] .row { border-bottom: 0; padding-bottom: 0; }
@@ -440,7 +386,6 @@ html[data-eo-page] [data-slot="popover-content"]:not(:has(.eo-menu)) button.bg-p
 .eo-table tbody td { border-bottom: 1px solid var(--eo-line); }
 .eo-table tbody tr { cursor: pointer; transition: background-color 0.12s; }
 .eo-table tbody tr[data-dim] td { color: var(--eo-muted); }
-/* Ayrıntısı olmayan tablo (Power BI sürümü): satır bir düğme değil. */
 .eo-table tbody tr[data-static] { cursor: default; }
 @media (hover: hover) { .eo-table tbody tr[data-static]:hover { background: none; } }
 .eo-table tbody tr[data-static]:active { background: none; }
@@ -456,11 +401,9 @@ html[data-eo-page] [data-slot="popover-content"]:not(:has(.eo-menu)) button.bg-p
 .eo-ratio .bar i[data-tone="good"] { background: var(--eo-real); }
 .eo-ratio .bar i[data-tone="bad"] { background: var(--eo-neg); }
 
-/* Pencere başlığı: çekmece başlığıyla aynı yazı. */
 :is(.eo-sheet, html[data-eo-page] [data-slot="dialog-content"]) :is([data-slot="sheet-title"], [data-slot="dialog-title"]) { font-size: 1.0625rem; font-weight: 600; letter-spacing: -0.01em; line-height: 1.3; }
 :is(.eo-sheet, html[data-eo-page] [data-slot="dialog-content"]) :is([data-slot="sheet-description"], [data-slot="dialog-description"]) { margin-top: 0.125rem; font-size: 0.75rem; line-height: 1.4; color: var(--eo-muted); }
 
-/* ── Widget görünümü ── */
 .eo[data-view="widget"], .eo-scope[data-view="widget"] {
   --eo-r: 1.5rem; --eo-pad: 1.25rem; --eo-gap: 0.875rem;
   --eo-card-line: color-mix(in oklab, var(--foreground) 8%, transparent); --eo-card-line-h: color-mix(in oklab, var(--foreground) 14%, transparent);
@@ -470,10 +413,7 @@ html[data-eo-page] [data-slot="popover-content"]:not(:has(.eo-menu)) button.bg-p
 .eo-hello { margin: 0 0.25rem 1.125rem; display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0.75rem; }
 .eo-hello > .eo-sp { flex: 1 1 20rem; }
 .eo-hello :is(h1, h2) { margin: 0.125rem 0 0.25rem; font-size: 1.625rem; font-weight: 700; letter-spacing: -0.03em; }
-/* Telefonda Yenile · dönem · sunum satırı durum şeridinin altında, ilk kartın hemen üstünde: kartları
-   yöneten düğmeler kartlara yakın dursun. */
 @container (max-width: 40rem) { .eo-hello > .eo-ctl { order: 3; } .eo-hello > .eo-stages { order: 2; } }
-/* Durum şeridi: aşamalar vurgu renginin üç tonu, kalan projeler nötr. Rakam solda; nokta ve ad sağında. */
 .eo-stages { flex: 1 1 100%; --st1: color-mix(in oklab, var(--eo-accent) 78%, #000); --st2: var(--eo-accent); --st3: color-mix(in oklab, var(--eo-accent) 55%, var(--background)); }
 .eo-stage-track { display: flex; gap: 0.1875rem; height: 0.5rem; }
 .eo-stage-track i { border-radius: 0.25rem; background: var(--eo-fill); min-width: 0.5rem; }
@@ -493,7 +433,6 @@ html[data-eo-page] [data-slot="popover-content"]:not(:has(.eo-menu)) button.bg-p
 .eo-kp { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.625rem; margin-top: auto; padding-top: 0.875rem; border-top: 1px solid var(--eo-line); }
 .eo-kp b { display: block; font-size: 1.0625rem; font-weight: 600; }
 
-/* ── Keskin görünümü ── */
 .eo[data-view="sharp"], .eo-scope[data-view="sharp"] {
   --eo-r: 0.625rem; --eo-pad: 1rem; --eo-gap: 0.875rem; --eo-big: 1.5rem;
   --eo-card-line: var(--eo-line); --eo-card-line-h: color-mix(in oklab, var(--foreground) 28%, transparent);
@@ -519,7 +458,6 @@ html[data-eo-page] [data-slot="popover-content"]:not(:has(.eo-menu)) button.bg-p
   .eo-strip > button:nth-child(3) { border-inline-start: 0; }
   .eo-strip > button:nth-child(n + 3) { border-top: 1px solid var(--eo-line); }
 }
-/* Satır: solda geniş kart, sağda üst üste iki kart; sağdakiler satırın yüksekliğini eşit paylaşır. */
 .eo-pair { display: grid; grid-template-columns: minmax(0, 1fr) 23.75rem; gap: var(--eo-gap); margin-top: var(--eo-gap); align-items: stretch; }
 @container (max-width: 61.25rem) { .eo-pair { grid-template-columns: minmax(0, 1fr); } }
 .eo-side { display: flex; flex-direction: column; gap: var(--eo-gap); min-width: 0; }
@@ -530,7 +468,6 @@ html[data-eo-page] [data-slot="popover-content"]:not(:has(.eo-menu)) button.bg-p
   .eo-spark .l { animation: none; stroke-dashoffset: 0; }
 }
 
-/* Kart başı (telefon): ad tek satır, alt satır kısa; yenile başlıkla aynı hizada dolgulu daire. */
 @container (max-width: 40rem) {
   .eo-tile-head .eo-sp { min-width: 0; }
   .eo-tile-head .eo-eyebrow, .eo-tile-head .eo-sub { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

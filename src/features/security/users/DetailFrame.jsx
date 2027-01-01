@@ -12,10 +12,6 @@ import { Initials } from "./PersonRow"
 
 const BADGE = "inline-flex h-6 items-center rounded-full px-2 text-xs font-semibold"
 
-/**
- * Kişinin kartı (M365 kullanıcı kartı): Office fotoğrafı, dizindeki ad, unvan · departman, giriş
- * adresi ve rozetler. Dizin okunamazsa ad yerine adresin yerel kısmı — uydurma ad yok.
- */
 function Head({ row, self, onClose, Title = "h2" }) {
   const { t } = useLocale()
   const { profile } = usePersonProfile({ address: row.upn }, true)
@@ -65,17 +61,11 @@ function Head({ row, self, onClose, Title = "h2" }) {
   )
 }
 
-/**
- * Ayrıntının çerçevesi — geniş pencerede kabuğun kenar panelinde, sohbet paneli gibi (modal değil,
- * liste tam genişlikte ve tıklanabilir kalır; kenar tek panel taşır, sohbet açılınca kapanır), dar
- * masaüstünde sağdan yan pencere, telefonda tam boy alt çekmece (Geri kapatır). Esc paneli kapatır.
- */
 export function DetailFrame({ ctx, row, mode, onClose }) {
   const { t } = useLocale()
   const self = row ? row.upn.trim().toLowerCase() === ctx.myUpn : false
   const stopEscape = (e) => e.stopPropagation()
   const paneRef = useRef(null)
-  // Bölme açılınca odak içine (Entra): Tab elli satırı dolaşmadan ayrıntıya varır.
   useEffect(() => {
     if (mode === "dock" && row?.id) paneRef.current?.focus({ preventScroll: true })
   }, [mode, row?.id])

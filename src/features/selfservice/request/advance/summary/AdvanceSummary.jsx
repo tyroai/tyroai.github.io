@@ -13,24 +13,9 @@ import { MissingFields } from "./MissingFields"
 import { NEED_INK, OK_INK, SECTION, TOGGLE } from "./panelUi"
 import { LastAdvance, OpenAdvances, Outcomes } from "./SummaryRows"
 
-/**
- * AVANS ÖZETİ — izin formunun etki kartının, masraf özetinin avanstaki karşılığı; canlı ve
- * yalnız formdan ve kişinin avans kayıtlarından (`features/selfservice/lib/advanceInsights`, `useAdvanceHints`):
- * tutar nasıl anlaşıldıysa, amaç · yer, talep tarihi; kapatılmamış avanslar; "Eksikler" (alana
- * götüren çipler); şirket, ödemenin ve belgenin sonucu; son avans; yönetici. ("Ne olacak?" alt
- * şeridin bilgi düğmesinde.)
- * Geniş pencerede (form ≥ 52rem) girişlerin sağında yapışık sütun, hepsi açık. Dar pencerede ve
- * telefonda girişlerin altında sıkı kart: tutar, kapatılmamış avans ve durum satırı ("2 eksik
- * alan · Ayrıntı"); ayrıntısı açılır. Tek DOM, iki boy kabın sorgusuyla (`@[52rem]/form`).
- * Telefonun özet adımında (`expanded`) ayrıntı hep açık, düğmesi yok.
- * Durum renkleri: eksik kırmızı (hafif; gönderme denenince koyulaşır), uyarı (kapatılmamış avans)
- * sarı, hazır yeşil. Eksik sayısı ekran okuyucuya kendiliğinden okunur; hata cümlesi ("Eksik ya
- * da hatalı alan: n") yalnız alt şeritte — ne yazılır ne okunur iki kez.
- */
 export function AdvanceSummary({ form, idBase, hints, today, expanded = false }) {
   const { t, locale } = useLocale()
   const [open, setMore] = useState(false)
-  // Telefonun özet adımında ayrıntı hep açık (`expanded`): adımın kendisi özet.
   const more = open || expanded
   const { values } = form
   const info = useMemo(() => advanceInsights(values, { locale }), [values, locale])

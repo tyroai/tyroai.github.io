@@ -18,10 +18,6 @@ import { AssignRows } from "./AssignRows"
 import { OverloadChoice } from "./OverloadChoice"
 import { useAssign } from "./useAssign"
 
-/**
- * Kişi ata (şartname v6.2): ekipten kişi seç, satır satır tarih aralığı, çalışma günleri ve
- * günlük saat; ★ proje yöneticisi. Kaydederken kapasite denetlenir; aşım varsa karar adımı.
- */
 export default function AssignDialog({ pid, pend = null, onClose, onDates }) {
   const { rt, locale } = useRmText()
   const { data, people: dir } = useRm()

@@ -12,12 +12,6 @@ import { buildTeam, teamCounts } from "@/lib/teamCircle"
 const SCOPES = ["User.Read.All"]
 const IDLE = { status: "loading", people: [], failed: [], subject: null }
 
-/**
- * TEST GÖRÜNÜMÜ — Ekibim'i başka bir kişinin gözünden kurar (yalnız uygulama yöneticisi açar;
- * kapı çağıranda): kişinin yöneticisi, aynı yöneticiye bağlılar ve kişiye bağlılar, Graph'tan
- * (`/users/{upn}` · `/manager` · `/directReports`). Veri yalnız bileşen durumunda; önbellek yok.
- * Dönüş `useMyTeam` biçiminde (`status`, `people`, `counts`, `failed`, `retry`) + `subject`.
- */
 export function useTeamAs(upn, enabled = true) {
   const { instance, accounts } = useMsal()
   const account = accounts[0] ?? null
@@ -60,7 +54,6 @@ export function useTeamAs(upn, enabled = true) {
     }
   }, [enabled, upn, account, instance, attempt])
 
-  // Oturum yoksa soru hiç sorulamaz: "yükleniyor"da kalmasın.
   const value = !account
     ? { ...IDLE, status: STATUS.unauthenticated }
     : state.upn === upn

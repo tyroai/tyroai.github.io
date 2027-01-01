@@ -33,10 +33,6 @@ import { BTN } from "../ui"
 const SELECT = "w-full text-sm data-[size=default]:h-10 pointer-coarse:data-[size=default]:h-11"
 const asText = (v) => (v == null ? "" : String(v))
 
-/**
- * Kişi ekle ya da düzenle (şartname Kaynaklar + v5.3 kişiye özel saatler). Ekip seçimi asıl
- * ekiplerden (görünümde birleşen "AI" değil): kapasite kuralı ona bağlı. Boş saat = varsayılan.
- */
 export default function PersonDialog({ rid = null, onClose }) {
   const { rt, locale } = useRmText()
   const { data, params, people } = useRm()
@@ -44,10 +40,8 @@ export default function PersonDialog({ rid = null, onClose }) {
   const raw = data.raw
   const r0 = rid ? raw.resources.find((x) => x.id === rid) : null
   const teams = useMemo(() => makeTeamIndex(raw), [raw])
-  // Birleşen ekipler (AI Danışman + AI Yazılım) tek "AI" seçeneği; asıl ekip kapasite grubundan.
   const teamOpts = useMemo(() => teamOptions(teams.list.map((t) => t.name)), [teams])
   const S0 = raw.settings || {}
-  // Ad ve yönetici Graph'taki ad soyadla açılır: kaydedince kısa ad her yerde tam ada geçer.
   const [f, setF] = useState(() => ({
     name: r0 ? fullName(people, r0.name) : "",
     team: r0?.team ?? teams.list[0]?.name ?? "FI",
@@ -69,7 +63,6 @@ export default function PersonDialog({ rid = null, onClose }) {
   const hErr = hoursErrors(raw, { team: f.team }, f)
   const valid = !nErr && !Object.keys(hErr).length
   const titles = (raw.lk?.titles || []).map((x) => x.name).filter(Boolean)
-  // Öneriler Graph'taki kişilerden (IT ağacı); yöneticide plandaki yöneticiler de.
   const dir = useSyncExternalStore(subscribePeople, peopleState)
   const graphNames = useMemo(
     () =>
@@ -91,7 +84,6 @@ export default function PersonDialog({ rid = null, onClose }) {
   const cap = full
     ? dh
     : Math.max(0, dh - (f.sup === "" ? +S0.support : +f.sup) - (f.dev === "" ? +S0.dev : +f.dev))
-  // Varsayılana eşit değer kişiye özel tutulmaz (şartname: nv === def → null).
   const own = (v, def) => (v === "" || +v === +def ? null : Math.round(+v))
 
   async function run(fn, label, after) {

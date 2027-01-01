@@ -29,7 +29,6 @@ import TestTube01Icon from "@hugeicons/core-free-icons/TestTube01Icon"
 import UserGroupIcon from "@hugeicons/core-free-icons/UserGroupIcon"
 import { foldText } from "@/lib/selfServiceStatus"
 
-/** Ayrıntı alanının simgesi (`selfService.field.<key>` ile aynı anahtar); bilinmeyen → not. */
 const FIELD = {
   company: Building03Icon,
   sourceCompany: Building03Icon,
@@ -57,7 +56,6 @@ const FIELD = {
 }
 export const fieldIcon = (key) => FIELD[key] ?? Note01Icon
 
-// Kategori adındaki sözcük → simge; ilk uyan kazanır ("Taşıt Akaryakıt" yakıt, "Taşıt Kira" araç).
 const CATEGORY = [
   [["akaryakit", "yakit", "fuel"], FuelStationIcon],
   [["otopark", "parking"], ParkingAreaCircleIcon],
@@ -73,7 +71,6 @@ const CATEGORY = [
   [["analiz"], TestTube01Icon],
 ]
 
-/** Masraf kaleminin kategori simgesi (ERP kodu ya da adı üzerinden); tanınmazsa fatura. */
 export function categoryIcon(line) {
   const text = foldText(`${line?.categoryName ?? ""} ${line?.category ?? ""}`)
   return CATEGORY.find(([words]) => words.some((w) => text.includes(w)))?.[1] ?? Invoice01Icon

@@ -17,7 +17,6 @@ import TicketsPanel from "./TicketsPanel"
 const THIS_YEAR = new Date().getFullYear()
 const YEARS = [THIS_YEAR, THIS_YEAR - 1, THIS_YEAR - 2]
 
-/** Adresteki dönem: `?year=2025` · `?year=all` (Tümü); yoksa bu yıl. */
 function readYear(params) {
   const raw = params.get("year")
   if (raw === "all") return null
@@ -25,13 +24,6 @@ function readYear(params) {
   return YEARS.includes(y) ? y : THIS_YEAR
 }
 
-/**
- * TİBOTLAR — Self Servis'in Ticket sürümü, yalnız okuma (kitle `lib/tibotPolicy`). Aynı kişi
- * kartı (`SelfHero`, Graph'tan; alt şeritte yönetici yerine Ticket ekiplerin, `TibotTeams`), kartın beyaz tepsisinde dört kutu
- * (`TibotTray`: bende bekleyen · ekibimde · açtığım · dönemde kapanan) ve altında talepler
- * (`TicketsPanel`: kova çipleri, filtreler, arama, aylık gruplar, ayrıntı penceresi). Dar ve
- * kısa kapta tepsi kartın altında; telefonda kutular tek düğme → çekmece. Dönem adreste.
- */
 export function TibotPage() {
   const { t } = useLocale()
   const box = useRef(null)
@@ -75,7 +67,7 @@ export function TibotPage() {
         >
           <PageShell className="pb-28">
             <div ref={box} className="@container/ss" data-private="">
-              {/* Sayfa başlığı en üstte (öteki sayfalar gibi); telefonda üst çubuk sayfanın adını taşır. */}
+              { }
               {phone ? (
                 <h1 className="sr-only">{t("nav.tibot")}</h1>
               ) : (

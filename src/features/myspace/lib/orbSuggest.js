@@ -1,38 +1,18 @@
 import { isWeekend } from "@/lib/brief"
 
 const H = 3_600_000
-/** Kartta sırayla gezilen en çok öneri ("Başka öneri"); kurulum önerisi bunun dışında. */
 export const ORB_MAX = 6
-/** Kendiliğinden geçişte her slaytın süresi (ürün sahibinin kararı: 5 sn). */
 export const ORB_ROTATE_MS = 5000
 
 const LOAD_MIN = 15 * 60
 const LOAD_SOLO = 20 * 60
 const LOAD_RISE = 1.25
 
-/**
- * Toplantı yükü ağır mı: bu hafta en az 15 saat ve geçen haftadan en az %25 fazla; geçen hafta
- * boşsa (ya da takvim aralığının dışındaysa) en az 20 saat. `week`: `{ minutes, last }`.
- */
 export const heavyWeek = (week) =>
   Boolean(week) &&
   week.minutes >= LOAD_MIN &&
   (week.last > 0 ? week.minutes >= week.last * LOAD_RISE : week.minutes >= LOAD_SOLO)
 
-/**
- * Küre kartının önerileri ("Sana nasıl yardımcı olabilirim?" — eski "TYRO öneriyor" kartıyla tek
- * kart): o an gerçekten ilgili adımlar, önem sırasıyla; ilki görünür, ötekiler "Başka öneri"yle
- * gezilir. Saf, testli. Girdiler hazır hesaplanmış gelir (`useOrbSuggestions`).
- *
- * Hafta içi sıra: zamanı daralan (2 saat içindeki toplantıya hazırlık, 3 saat içinde biten Teams
- * toplantısının özeti) · 3 gün içinde seyahat · ağır toplantı haftası (pazartesi–perşembe,
- * `heavyWeek`) · bugün ≥ 90 dk boş odak · 21 gün içinde köprü tatili · günün dilimi (pazartesi
- * sabahı hafta planı, cuma öğleden sonra hafta özeti, sabah günü planla, akşam yarını planla) ·
- * Keşfet'te ≥ 3 yeni. Davet, posta ve To-Do işleri öneri DEĞİL: TYRO brifingi onları zaten
- * gösteriyor (ürün sahibinin kararı) — küre brifingin tekrarı olmasın.
- * Hafta sonu: seyahat, köprü, hafta özeti. Uygulama yüklü değilse (`install`) "Yükle" HEP İLK kart
- * (ürün sahibinin kararı) — sınırın dışında, iş önerisi onu itmez.
- */
 export function orbSuggestions({
   now,
   events = [],
@@ -72,11 +52,6 @@ export function orbSuggestions({
   return list
 }
 
-/**
- * Kartın slaytları: kurulum önerisi varsa o ilk, sonra o gün çevrede kutlama varsa o
- * (`colleagues`), sonra öneriler kendi sırasıyla. Kişinin kendi günü (sahne) slayt değil, kartın
- * tamamı.
- */
 export function orbSlides(list, colleagues) {
   if (!colleagues) return list
   const [first, ...rest] = list
@@ -85,5 +60,4 @@ export function orbSlides(list, colleagues) {
     : [{ kind: "colleagues" }, ...list]
 }
 
-/** Zamanı daralan öneri mi (kutlama kartının da önüne geçer). */
 export const isUrgent = (s) => s?.kind === "prepare" || s?.kind === "recap"

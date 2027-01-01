@@ -12,20 +12,11 @@ import { useNotchSlots } from "./notchSlotStore"
 import { RailButton } from "./RailButton"
 import { ClocksButton } from "./ClocksButton"
 
-// Widget yuvası tepsinin parçalarıyla çizilir: kod yalnız widget yuvası olana iner.
 const NotchWidgetSlot = lazy(() => import("./NotchWidgetSlot"))
 
-// Sayfanın panel isteği (`panelBus`) yuvası kaldırılmış bir panele gelirse çentiğe bağlı görünmez
-// çapadan açılır: yan rayda solun ortası, şeritte altın ortası.
 const GHOST = { left: "absolute left-0 top-1/2", bottom: "absolute bottom-0 left-1/2" }
 const PANEL = { mail: MailPopover, calendar: CalendarPopover }
 
-/**
- * Çentiğin yuvaları, kişinin sırasıyla (`notchSlotStore`): Posta ve Takvim header'ın AYNI
- * panellerini (`side` yönünde), Saatler dünya saati penceresini açar; widget yuvası widget'ı
- * tepsinin açtığı gibi açar. Halka rengi kimliğe bağlı (posta 1, takvim 2), hareket sırası yere.
- * `panel`: açık panel (sayfa isteği için denetimli), `delays`: halkaların sırayla dolması.
- */
 export function NotchSlots({ side, mobile, panel, onPanel, counts, delays }) {
   const { t } = useLocale()
   const items = useNotchSlots()

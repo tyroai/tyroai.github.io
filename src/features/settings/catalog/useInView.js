@@ -1,9 +1,5 @@
 import { useEffect, useState } from "react"
 
-/**
- * Öğe görüntü alanında mı. Telefondaki yüzen "Yeni" yalnız katalog görünürken durur: profil
- * bölümleri tek sayfada art arda dursa da düğme başka bölümün üstünde yüzmez.
- */
 export function useInView(ref) {
   const [inView, setInView] = useState(true)
   useEffect(() => {

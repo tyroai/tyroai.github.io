@@ -1,11 +1,8 @@
 import { useEffect, useState } from "react"
 
-// Çerçeve oranı görselin kendi oranı, uçlarda sınırlı: dikey afiş akışı boydan boya
-// kaplamasın, ince şerit (e-posta başlığı) çizgiye dönmesin.
 const MIN_RATIO = 4 / 5
 const MAX_RATIO = 4
 
-/** Görselin doğal oranı — `data:` dizgesi bellekte, çözümleme anlık. */
 function useNaturalRatio(src) {
   const [state, setState] = useState(null)
   useEffect(() => {
@@ -23,12 +20,6 @@ function useNaturalRatio(src) {
   return state?.src === src ? state.ratio : null
 }
 
-/**
- * Akış kartının kapak görseli. Kurumsal görseller çoğu zaman metin taşır (afiş,
- * takvim): görsel KIRPILMAZ (`object-contain`); çerçeveye sığmayan payı görselin
- * bulanık kopyası doldurur. Oran bilinene kadar çizilmez — kart iki kez zıplamasın. `ratio`
- * indirmede ölçülmüşse (`lib/mailImages`) ilk çizimde hazırdır.
- */
 export function PostMedia({ src, ratio: known = null }) {
   const measured = useNaturalRatio(known ? null : src)
   const ratio = known ?? measured

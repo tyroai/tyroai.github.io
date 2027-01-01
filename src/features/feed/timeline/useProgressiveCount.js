@@ -1,12 +1,8 @@
 import { useEffect, useState } from "react"
 
-// İlk ekran hemen çizilir; kalanı boşta, birkaç kart birden. Kartlar listenin SONUNA eklendiği
-// için görünen içerik kaymaz. 20–25 kartı tek seferde çizmek telefonda ~1 sn'lik tek uzun işti
-// (Lighthouse TBT); parçalara bölünce her biri kısa kalır.
 export const EAGER_POSTS = 6
 const STEP = 4
 
-/** Şu an çizilecek kart sayısı (`total`e kadar boşta artar). */
 export function useProgressiveCount(total) {
   const [count, setCount] = useState(EAGER_POSTS)
   useEffect(() => {

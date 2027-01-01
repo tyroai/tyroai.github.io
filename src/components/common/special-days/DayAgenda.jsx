@@ -12,12 +12,6 @@ const STEPS = [
   [1, ArrowRight01Icon, "special.nextDay"],
 ]
 
-/**
- * Takvimde seçili günün özeti (varsayılan bugün): o günün özel günü, doğum günleri, iş yıl
- * dönümleri, aramıza katılanlar — her biri kendi başlığıyla. Kutlama kütüğü yalnız önümüzdeki
- * `windowDays` günü taşıyor; dışındaki gün için "bilinmiyor" notu düşülür, boş liste gibi
- * okunmasın.
- */
 export function DayAgenda({
   day,
   todayIso,

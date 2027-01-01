@@ -1,9 +1,4 @@
-/**
- * Sistem sekmesinin saf hesapları: dikkat sebepleri ve destek turu için düz metin döküm.
- * Her olgu çağıran tarafından ÇALIŞMA ANINDA okunup verilir; burada sabit bir değer yok.
- */
 
-/** Dikkat sebepleri (anahtar listesi). Boşsa durum satırı sessiz kalır. Çok hesaplı tarayıcı arıza değil. */
 export function healthReasons({ signedOutMarker, source, msalConfigured }) {
   const out = []
   if (signedOutMarker) out.push("security.health.sso")
@@ -12,11 +7,6 @@ export function healthReasons({ signedOutMarker, source, msalConfigured }) {
   return out
 }
 
-/**
- * Kopyalanan döküm — harf harf okunabilsin diye düz metin (ekran görüntüsünde küçük-L / büyük-i
- * karışıyor). `f`: `{ session, isAdmin, scopes, source, dataverseUrl, openAgents,
- * totalAgents, copilotScope }`.
- */
 export function reportLines(t, f) {
   const yesNo = f.isAdmin === true ? t("security.yes") : t("security.no")
   return [

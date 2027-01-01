@@ -27,7 +27,6 @@ const GROUP =
   "divide-y divide-border/60 overflow-hidden rounded-2xl bg-muted/40 dark:bg-white/[0.04]"
 const local = (upn) => upn.split("@")[0]
 
-/** Uyarı/bilgi notu (katalog dışı ad, kilitsiz uygulama) — açık olmayan bilgi, tek cümle. */
 function Note({ tone, children }) {
   return (
     <p
@@ -51,11 +50,6 @@ function Note({ tone, children }) {
   )
 }
 
-/**
- * Bir uygulamanın ayrıntısı: bekleyen talepleri (Onayla), kişi ekleme, erişimi olanlar
- * (kaldırma onaylı), kilidi atlayan yöneticiler (AYRI liste — onlara bu uygulama verilmedi,
- * yalnız kilit uygulanmıyor) ve Kişiler sekmesine geçiş.
- */
 export function AppDetail({ ctx, app, onShowUsers }) {
   const { t } = useLocale()
   const { busy, run } = useAuthzAction(ctx)
@@ -69,15 +63,12 @@ export function AppDetail({ ctx, app, onShowUsers }) {
   const [query, setQuery] = useState("")
   const [limit, setLimit] = useState(PAGE)
   const [confirm, setConfirm] = useState(null)
-  // Kaldırınca odak sıradaki kişiye, kutudan vazgeçince açan düğmeye (gövdeye düşmesin).
   const listRef = useRef(null)
   const headRef = useRef(null)
   const returnRef = useRef(null)
   const { neighbors, refocus, returnTo } = useFocusNext(listRef, headRef, "member")
 
   const plan = addPlan(rows, upn, app.key)
-  // Kilitli olan yalnız katalogdaki asistan ve AI ürünü: iş uygulaması herkese açık, katalog
-  // dışı ad hiçbir şey açmıyor — ikisinde kişi eklemek ve "yöneticiler" listesi anlamsız.
   const lockable = app.group === "agents" || app.group === "ai"
   const needle = fold(query)
   const shown = needle ? members.filter((r) => fold(r.upn).includes(needle)) : members

@@ -11,23 +11,15 @@ import { TIBOT_PATH } from "@/lib/tibotPolicy"
 
 const OPTS_TIME = { hour: "2-digit", minute: "2-digit", hourCycle: "h23" }
 
-/**
- * Brifing maddelerinin ipuçları — Anasayfa özetinin kapı davranışı: ilk kayıtlar,
- * kayda basınca önizleme, dipte ilgili yer (panel, To-Do, Keşfet). TYRO brifingi
- * ve Karşılama kartı ortak. `dialog`: telefonda önizleme penceresi, kartın
- * içine çizilir. `meetingsTip(list, title)`: cümledeki toplantı ifadesinin ipucu
- * (Anasayfa özetinin aynısı — listeden önizleme, dipte takvim).
- */
 export function useBriefTips(data) {
   const { t, locale } = useLocale()
   const [preview, setPreview] = useState(null)
-  const [ticket, setTicket] = useState(null) // ipucundan açılan Ticket talebi
+  const [ticket, setTicket] = useState(null)
   const { invites, unreadMail, tasks, feedItems, todoOpen, todoSynced, tibot } = data
   const openWith = (close, kind) => (item) => {
     close()
     requestAnimationFrame(() => setPreview({ kind, item }))
   }
-  // Ticket ipucunun talepleri: ilk üçü, "+n daha"; talebe basınca pencere (ipucu önce kapanır).
   const ticketList = (kind) => (close) => (
     <TicketTipListLazy
       kind={kind}
@@ -93,19 +85,16 @@ export function useBriefTips(data) {
       list: taskList(tasks.filter((x) => !x.done && !x.overdue)),
       action: todoAction,
     },
-    // Açık işlerin tamamı (gecikenler dahil): Karşılama kartının "n iş teslim" yazısı.
     openTasks: {
       title: t("myspace.tip.tasks.title"),
       kicker: t("myspace.tasks.title"),
       list: taskList(tasks.filter((x) => !x.done)),
       action: todoAction,
     },
-    // Ticket (yalnız kitlede): sayılar listenin son okumasından; ayrıntı Self Servis › Ticket'ta.
     tibot: {
       title: t("widgets.brief.item.tibot"),
       kicker: "Ticket",
       list: ticketList("onMe"),
-      // Sıfır yan cümle yazılmaz ("0 tanesinin hedefi geçti" bilgi değil, gürültü).
       note: tibot?.late
         ? t("widgets.brief.tibotNote", { n: tibot.assigned, late: tibot.late })
         : t("widgets.brief.tibotNoteOnly", { n: tibot?.assigned ?? 0 }),

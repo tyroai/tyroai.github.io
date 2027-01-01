@@ -13,10 +13,6 @@ import { NarrateField } from "@/components/narrate/NarrateField"
 import { useNarrate } from "./useNarrate"
 
 const KINDS = ["leave", "advance", "expense"]
-// Alt şeritte düğmenin yalnız simgeye döndüğü kap genişlikleri. Ölçüldü (TR): ⓘ 48 + Anlat 93 +
-// boşluklar 16 + birincil düğme — Devam 104, Gözden geçir 147, TYRO'ya gönder 166 — yani etiketli
-// hâl en az 261 · 304 · 323 px ister; eşikler (312 · 336) pay bırakır. Sınıflar sabit yazılır
-// (Tailwind dinamik adı üretmez).
 const NARROW = {
   short: {
     box: "@max-[19.5rem]/foot:w-12 @max-[19.5rem]/foot:px-0",
@@ -32,7 +28,6 @@ const PLACEHOLDER = {
   expense: "selfService.narrate.placeholderExpense",
 }
 
-/** Telefonda Anlat kutusunun arkası: bulanık, hafif donuk; çekmecenin de üstünde, kutunun altında. */
 function Veil({ show }) {
   const calm = useReducedMotion()
   return createPortal(
@@ -53,19 +48,6 @@ function Veil({ show }) {
   )
 }
 
-/**
- * Açık formun "Anlat"ı (izin, avans, masraf; Türkçe): basınca altında yazı kutusu ve "anladığım"
- * çipleri; Enter yalnız anlaşılan alanları doldurur, öteki alanlara dokunmaz (masrafta kalemleri
- * ekler, tek ve boş kalemin yerine geçer; başlık okunduysa ve açıklama boşsa onu da yazar).
- * Doldurunca kutu açık kalır: "n alan dolduruldu · Geri al" / "n kalem eklendi · Geri al" (geri al
- * yalnız o değişikliği geri koyar).
- * `placement`: "header" masaüstünde pencerenin başlığı (kutu aşağı açılır); "footer" telefonda alt
- * şerit (`RequestFooter`: ⓘ · Anlat · birincil; kutu yukarı açılır, her zaman aşağıda). Alt şeritte
- * düğme dar kapta (`@container/foot`) yalnız simge: `compact` hep (Geri yanında yer yok), `long`
- * birincil düğmenin adı uzunsa ("TYRO'ya gönder") daha geniş kapta bile; ad ekran okuyucuda kalır.
- * Telefonda kutu açıkken formun arkası bulanık ve hafif donuk (`Veil`): dikkat Anlat'ta kalsın;
- * bulanığa dokunmak kutuyu kapatır, altındaki düğmelere basmaz.
- */
 export function FormNarrate({ kind, form, placement = "header", compact = false, long = false }) {
   const { t, locale } = useLocale()
   const foot = placement === "footer"
@@ -80,7 +62,6 @@ export function FormNarrate({ kind, form, placement = "header", compact = false,
     if (!r?.parts.length) return
     if (kind === "expense") {
       const res = form.expense.appendRows(r.rows)
-      // Kişinin yazdığı açıklamanın üstüne yazılmaz.
       const title = r.head?.title && !String(form.head.title ?? "").trim() ? r.head.title : null
       if (title) form.setHead({ title })
       if (res.ids.length || title)
@@ -145,7 +126,6 @@ export function FormNarrate({ kind, form, placement = "header", compact = false,
         sideOffset={foot ? 12 : 8}
         collisionPadding={12}
         aria-label={t("selfService.narrate.button")}
-        // Sohbet rıhtımı Escape'i pencerede dinliyor: kutuyu kapatan Escape formu kapatmasın.
         onEscapeKeyDown={(e) => e.stopPropagation()}
         onOpenAutoFocus={(e) => {
           e.preventDefault()

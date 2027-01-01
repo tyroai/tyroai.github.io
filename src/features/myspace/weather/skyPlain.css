@@ -1,6 +1,3 @@
-/* Selamlamasız hava kartı (Pano'nun "Hava durumu"su, `data-greeting="off"`): göz konum satırının
-   ucunda durur — satır iki yanda gözün yerini ayırır, yazı gözün altına girmez. Mini kartta
-   (< 16rem) satır ikiye bölünür: üstte yer, altta saat ve yağmur; hiçbiri kesilmez. */
 .sky-weather[data-greeting="off"] .sky-weather__location {
   max-width: calc(100% - 40px);
   margin-inline: auto;
@@ -25,8 +22,6 @@
     border-left: 0;
   }
 }
-/* Dar kartta (≤ 15rem) dipteki gün doğumu ve batımı düşer: ortadaki hava durumu ("Kuvvetli
-   yağmur") iki saatin arasına sığmıyor, üstlerine biniyordu. Yay güneşin yolunu yine gösterir. */
 @container (max-width: 15rem) {
   .sky-weather[data-greeting="off"] .sky-weather__daylight {
     display: none;

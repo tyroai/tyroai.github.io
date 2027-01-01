@@ -9,12 +9,6 @@ import { formatCountdown } from "@/features/meeting-alert/lib/meetingAlert"
 import { cn } from "@/lib/utils"
 import { CountdownRing } from "./CountdownRing"
 
-/**
- * Küçültülmüş geri sayım: sağ altta belirgin kart — halka, iri süre, konu ve
- * doğrudan Katıl. Kartın kendisine basınca pencere yeniden açılır. Son
- * dakikada turuncu, kenarı nabız gibi atar. Yerini aynı köşedeki yüzen öğelere bildirir
- * (`useFloatStack`): Self Servis'in sihirbaz değneği kartın üstüne çıkar, altında kalmaz.
- */
 export function MeetingCountdownPill({ alert }) {
   const { t } = useLocale()
   const { event, msLeft, phase } = alert

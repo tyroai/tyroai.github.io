@@ -1,9 +1,3 @@
-/**
- * Tyro — Anasayfa'nın varsayılan kadranı: ortada TYRO maskotu (HTML katmanı `TyroLayer`), çevresinde
- * günün tek halkası. Her saate küçük çentik, dört ana saat yazısı, şu anki saat dilimi halkada hafif
- * bant, merkezden şimdiye kesik çizgili el; işler halkada yay ya da boncuk, TYRO'nun önerileri
- * halkanın dışında küçük boncuk. Maskot ve balon SVG'de değil: ifade, bakış ve konuşma React'te.
- */
 import { angS, arcS, laneGeom, pt } from "../lib/geometry"
 import { el, group } from "../lib/svg"
 import { bead, defs, hit, nightBadge, nowGhost, taskDot } from "./parts"
@@ -11,13 +5,10 @@ import { drawWorkRing } from "./workRing"
 import type { DialCtx, DialFace } from "./types"
 import "./tyro.css"
 
-// Gün halkası Klasik'le aynı kalınlıkta (12; ürün sahibi: çubuklar ve noktalar Klasik gibi);
-// öneri boncukları halkanın dışında, mesai merceğinin (≥ 157) içinde.
 const IR = 141
 const W = 12
 const TYRO_R = 152.5
 const LABEL_R = 118
-/** Dört ana saat: yazıları hep görünür; şu anki saat onlardan biriyse o vurgulanır. */
 const FIXED: [number, string][] = [
   [12, "12"],
   [15, "15"],
@@ -79,7 +70,6 @@ function drawArcs(g: SVGGElement, ctx: DialCtx) {
   }
   for (const a of model.tyro) {
     const at = pt(TYRO_R, angS(a.at))
-    // Öneri boncuğu dört kadranda aynı boyda (ürün sahibi: 4 küçük kalıyordu).
     bead(g, "tyro", a.id, at, 5.4, a.at <= now && a.status === "ok" ? " past" : "")
     hit(g, a.id, at, 18)
   }
@@ -90,10 +80,6 @@ function drawArcs(g: SVGGElement, ctx: DialCtx) {
   )
 }
 
-/**
- * Şu anki saat: el, şimdi boncuğu, saatin sayısı vurgulu. Saat dilimi bandı (içinde bulunulan saat
- * halkada soluk mor) kaldırıldı: toplantı ya da öneri sanılıyordu (ürün sahibi: "kafa karıştırıyor").
- */
 function drawNow(svg: SVGSVGElement, ctx: DialCtx) {
   const { now } = ctx
   const h0 = Math.floor(now / 60) * 60
@@ -106,7 +92,6 @@ function drawNow(svg: SVGSVGElement, ctx: DialCtx) {
   el("line", { class: "in-hand", x1, y1, x2, y2 }, nw)
   const [nx, ny] = pt(IR, a)
   el("circle", { class: "in-now", cx: nx, cy: ny, r: 5.2 }, nw)
-  // Ana saatin yerine düşen saat (21 → 09'un yeri) o yazının yerine geçer: iki sayı üst üste binmez.
   let fixed = false
   for (const t of svg.querySelectorAll<SVGTextElement>(".in-hl[data-h]")) {
     const same = Number(t.dataset.h) % 12 === hh % 12
@@ -137,7 +122,6 @@ export const tyro: DialFace = {
     drawNow(svg, ctx)
     const it = svg.querySelector("#kd-in-time")
     if (it) {
-      // Saat · iki nokta (vurgu tonunda, `tyro.css`) · dakika.
       if (!it.querySelector(".in-colon")) {
         it.textContent = ""
         el("tspan", { class: "in-h" }, it)
@@ -147,7 +131,6 @@ export const tyro: DialFace = {
       const [h, , m] = it.children
       h.textContent = pad(Math.floor(ctx.now / 60) % 24)
       m.textContent = pad(Math.floor(ctx.now % 60))
-      // Doğum günü şapkası saatin üstüne biner: saat şapkanın soluna kayar.
       it.setAttribute("x", ctx.special === "birthday" ? "-38" : "0")
     }
     drawWorkRing(svg, ctx, svg.querySelector("#kd-in-arcs"))

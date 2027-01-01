@@ -1,13 +1,9 @@
-/* Karşılamanın bilgi satırları ve öneri kartı (WelcomeRow). Ölçüler em: yazı kutuya sığdırılırken
-   (useFitText) simgeler ve kart da aynı oranda küçülür. Cam katmanlarla (avatar ve çanın malzemesi),
-   backdrop-filter yok: altında ışık süzülüyor. */
 .welcome-row {
   display: flex;
   align-items: flex-start;
   gap: 0.63em;
   padding-block: 0.53em;
 }
-/* Ardışık satırların arasında ince çizgi (Apple Hava'daki liste gibi); renk yazının vurgu tonundan. */
 .welcome-line[data-kind="row"] + .welcome-line[data-kind="row"] .welcome-row {
   border-top: 1px solid color-mix(in oklch, var(--welcome-mark) 20%, transparent);
 }
@@ -20,7 +16,6 @@
   height: 1.58em;
   border-radius: 9999px;
 }
-/* Cümle simgenin ortasıyla aynı hizada başlar: ilk satırın yarısı simgenin yarısına denk. */
 .welcome-row-txt {
   min-width: 0;
   padding-top: 0.14em;
@@ -39,7 +34,6 @@
 .welcome-row-ic[data-glass] svg {
   filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.14));
 }
-/* Hava incisi satırda simge diskinin yerini doldurur (satır içi hizası burada gerekmez). */
 .welcome-row-ic .welcome-pearl {
   top: 0;
   width: 100%;
@@ -52,8 +46,6 @@
   height: 0.9em;
 }
 
-/* Öneri kartı: satırlardan ayrı cam yüzey, tam genişlik. Küre cümlenin iki satırı boyunda (2,5em;
-   ürün sahibi: "orb çok küçük kalmış"). */
 .welcome-offer {
   display: flex;
   align-items: center;
@@ -91,7 +83,6 @@
   height: 2.5em;
   margin: 0;
 }
-/* Okuyan küre sağa döner (`[data-mascot-read]`); sağdan sola dilde cümle solunda: küre aynalanır. */
 .welcome-offer:dir(rtl) .welcome-orbtok {
   scale: -1 1;
 }

@@ -16,24 +16,12 @@ import { useArrivalCue } from "./useArrivalCue"
 const ACTION =
   "inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full px-3 text-[0.75rem] font-semibold text-brand-ink transition hover:bg-brand/[0.09] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 disabled:opacity-60 pointer-coarse:h-11 pointer-coarse:px-4"
 
-/** Yeni kaydın kısa adı: masraf ve avansta numara; izinde tür · tarih aralığı (kimliği okunmaz). */
 function arrivalName(record, t, locale) {
   if (record.kind !== "leave" && record.number) return record.number
   const { title, sub } = describe(record, t, locale)
   return `${title} · ${sub}`
 }
 
-/**
- * Profil başlığının altındaki ince durum satırı — yeni talep sohbette başlatıldıktan sonra
- * (`useNewRecordWatch`): beklerken "Talebin TYRO'da… · Yenile", kayıt ERP'den gelince
- * "Yeni kayıt: TYIK-062415 · Aç" (ayrıntıyı açar). × satırı kapatır ve yoklamayı bitirir.
- * `failed`: son yoklama okunamadı — sayfa yerinde kalır, satır bunu ve nedenini (`failDetail`) söyler.
- * `via`: "erp" — talep sohbete uğramadan ERP'ye yazıldı ("ERP'ye işlendi…").
- * Kayıt gelince satır başka bir hâle geçer (yeşil ton, dolu "Aç"), bir kez canlanır; satır gözden
- * uzaksa bildirim de çıkar (`useArrivalCue`).
- */
-// Gelen kaydın "Aç"ı: satırdaki tek dolu düğme, durumun (başarı) renginde; yazı AA (açıkta koyu
-// yeşil zemin + beyaz, koyuda açık yeşil zemin + koyu yazı).
 const OPEN =
   "inline-flex h-8 shrink-0 items-center rounded-full bg-success-ink px-3.5 text-[0.75rem] font-semibold text-white transition-[background-color] hover:bg-success-ink/90 dark:bg-success dark:text-background dark:hover:bg-success/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-success/40 pointer-coarse:h-11 pointer-coarse:px-4"
 
@@ -48,7 +36,6 @@ export function RequestWatchLine({
   onDismiss,
 }) {
   const { t, locale } = useLocale()
-  // Telefonda sayfanın dili: çerçevesiz dolgu ve bölüm arası 16 px.
   const phone = usePhone()
   const calm = useReducedMotion()
   const box = useRef(null)
@@ -57,7 +44,6 @@ export function RequestWatchLine({
   return (
     <motion.div
       ref={box}
-      // Kayıt gelince bir kez: hafif büyüyüp yerine oturur (yalnız gelişte; bekleme sessiz).
       key={arrived ? `arrived-${arrived.id}` : "waiting"}
       initial={arrived && !calm ? { scale: 0.97 } : false}
       animate={{ scale: 1 }}
@@ -73,7 +59,6 @@ export function RequestWatchLine({
       )}
     >
       {arrived && !calm && (
-        // Gelişin parıltısı: zemin bir an koyulaşıp söner (tek sefer).
         <motion.span
           aria-hidden="true"
           initial={{ opacity: 1 }}
@@ -95,7 +80,7 @@ export function RequestWatchLine({
           className="size-4"
         />
       </span>
-      {/* Sayfa hep LTR; Arapça cümlenin noktalaması kendi yönünde dizilsin (`dir="auto"`). */}
+      { }
       <div role="status" dir="auto" className="relative min-w-0 flex-1 py-1 text-left leading-snug">
         {arrived ? (
           <>

@@ -3,12 +3,6 @@ import { useLocale } from "@/hooks/useLocale"
 import { hhmm } from "./lib/dayModel"
 import { ConfirmCard } from "./panel/ConfirmCard"
 
-/**
- * "Önce sor" (varsayılan) kadranın her yerindeki odak eklemesinde: TYRO balonunun Ekle'si, küre
- * menüsü, Akış satırı. Kartın üstünde yüzen onay kartı (öneri çipinin kartının aynısı) — odak
- * aralığını söyler, Vazgeç · Onayla. Telefonda alt çubuğun üstünde. `mode="skip"`: önerinin ×'ı —
- * "istemiyorum" denirse o boşlukta odak bir daha önerilmez.
- */
 export function FocusConfirm({ model, mode = "add", onOk, onCancel }) {
   const { t } = useLocale()
   const win = model.items.find((x) => x.prop && x.kind === "focus")

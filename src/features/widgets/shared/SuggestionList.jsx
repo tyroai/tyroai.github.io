@@ -3,7 +3,6 @@ import Add01Icon from "@hugeicons/core-free-icons/Add01Icon"
 import { PersonAvatar } from "@/components/common/PersonAvatar"
 import { useLocale } from "@/hooks/useLocale"
 
-/** Outlook'ta seninle paylaşılmış ama listede olmayan takvimler — "Ekle". */
 export function SuggestionList({ suggestions, onAdd, label, limit = 3 }) {
   const { t } = useLocale()
   return (

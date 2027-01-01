@@ -1,12 +1,5 @@
 import { makeId } from "@/features/chat/lib/makeId"
 
-/**
- * Ön-ısıtılmış konuşmayı devralır (bkz. lib/warmStart.js): hazır client'ı ve selamlamayı
- * olduğu gibi alır, ağa çıkmaz. Kullanıcı "Sabah özeti"ne bastıysa hazırlanmış özeti de
- * ekrana basar. `initConversation`ın parçası; aynı ctx'i paylaşır.
- *
- * @returns {Promise<{ client, greeting: { text, attachments, suggestedActions } }>}
- */
 export async function adoptWarmConversation(
   ctx,
   warmed,
@@ -24,8 +17,6 @@ export async function adoptWarmConversation(
     attachments: warmed.greeting.attachments,
     suggestedActions: warmed.greeting.suggestedActions,
   }
-  // ⚠️ ISITMA ROZETİ MESAJ DEĞİL, İŞARET: ısıtma turu döküme yazılmaz (kullanıcının sormadığı
-  // soru konuşmayı yalan söyletir); ölçü bir sonraki GERÇEK cevabın eylem satırına iliştirilir.
   refs.startBadgeRef.current = refs.startBadgeAllowedRef.current
     ? { kind: "warm", ...(warmed.warm ?? { handshakeMs: null, warmTurnMs: null }) }
     : null
@@ -49,9 +40,6 @@ export async function adoptWarmConversation(
     setMessages((m) => m.filter((msg) => msg.id !== greetingId))
   }
 
-  // ── GÜN ÖZETİ: "ısıtma sohbete yazılmaz" kuralının TEK istisnası, koşulu düğmeye basılmış
-  // olması. Tazelik tavanı aşan tampon etiketlenmez, düşürülür; metinsiz düşmüş tur basılmaz
-  // (ikisi de park salıvermede canlı gönderilir).
   const brief = warmed.brief
   if (
     brief &&
@@ -69,8 +57,6 @@ async function showBrief(ctx, brief, briefWanted, turnPromise) {
   const { port, agent, refs, setters, notifier } = ctx
   const { setMessages, setOrbState } = setters
   refs.briefAdoptedRef.current = briefWanted
-  // Damga tam burada "kullanıldı" olur: basılmadan yenilenen özet kaybolur ve pencerenin bir
-  // deneme hakkı daha kalmalı (bkz. DAILY_BRIEF.maxArms).
   port.markBriefUsed(briefWanted)
   const askId = makeId()
   const ansId = makeId()
@@ -81,7 +67,6 @@ async function showBrief(ctx, brief, briefWanted, turnPromise) {
       role: "user",
       content: brief.question,
       attachments: [],
-      // Soru GERÇEKTEN o an gitti — saat uydurulmuyor.
       time: new Date(brief.startedAt),
     },
     {
@@ -93,7 +78,6 @@ async function showBrief(ctx, brief, briefWanted, turnPromise) {
       suggestedActions: brief.suggestedActions,
       time: new Date(),
       activity: brief.activity,
-      // Rozet BU balona: özet, bu konuşmanın ilk gerçek cevabı.
       start: refs.startBadgeRef.current,
     },
   ])
@@ -101,8 +85,6 @@ async function showBrief(ctx, brief, briefWanted, turnPromise) {
   refs.startBadgeRef.current = null
 
   if (brief.state !== "running") return
-  // Tur hâlâ akıyor: busy/küre init'in kendi kilidiyle yönetiliyor; burada beklemek ilerleme
-  // arayüzünü ve hazır kapısını bedava doğru yapar.
   notifier.armTurn(brief.question)
   const unsub = port.subscribeWarm(() =>
     setMessages((m) =>
@@ -133,7 +115,6 @@ async function showBrief(ctx, brief, briefWanted, turnPromise) {
   const failed = capped || brief.state === "failed"
   notifier.resolveTurn({ answer: brief.text, failed })
   if (failed) {
-    // Yarım özeti tam cevap gibi göstermek yalan olur: "tamamlanmadı" + Tekrar dene.
     setMessages((m) =>
       m.map((msg) =>
         msg.id === ansId

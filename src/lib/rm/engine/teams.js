@@ -1,5 +1,3 @@
-// Ekip grubu kapasite kuralını seçer: "cons" danışman (gün − destek − yazılımcıyla çalışma),
-// "dev" ve "pmo" tam gün. Kurulum tablosu (lk.teams) yoksa şartnamenin varsayılan ekipleri.
 const DEFAULT_TEAMS = [
   ["FI", "cons"],
   ["SCM", "cons"],
@@ -20,10 +18,6 @@ function teamList(st) {
   return DEFAULT_TEAMS.map(([name, grp]) => ({ name, grp }))
 }
 
-/**
- * Belgeye göre ekip dizini. Şartnamede tam gün ekipleri (DEV_TEAMS) kurulum tablosunda
- * grubu dev ya da pmo olanlardır; tabloda olmayan ekip danışman sayılır.
- */
 export function makeTeamIndex(st) {
   const list = teamList(st)
   const byName = new Map(list.map((t) => [t.name, t]))
@@ -39,9 +33,7 @@ export function makeTeamIndex(st) {
     color(team) {
       return byName.get(team)?.color || null
     },
-    /** Tam gün ekipte mi (yazılım, BI, PMO, yönetim)? */
     isFullDay(r) {
-      // Görünümde birleşen ekipte kural kişinin asıl ekibinden (`features/rm/lib/teamAliases.js`).
       return !!r && fullDay.has(r.baseTeam ?? r.team)
     },
   }

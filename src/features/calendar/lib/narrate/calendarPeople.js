@@ -1,42 +1,23 @@
 import { HONORIFICS, MEETING_WORDS, VERB_STEMS, hasRoot, nameLike } from "./calendarWords"
 import { fold } from "@/lib/narrate/text"
 
-/**
- * Takvim Anlat'ının katılımcı adları (saf). Ad iki yerden okunur: "Ahmet ile", "Ahmet Yılmaz ve Ayşe
- * ile", "Ahmet, Ayşe ve Mehmet ile" (adlar "ve" ya da virgülle bağlı) ve ek taşıyan kelime: "Ahmet'le",
- * "Ayşe'yle", "ahmetle" (ünlü uyumu ve kelime boyu denetlenir: "kale", "bile", "kolaylıkla" ad değil).
- * Birden çok sözcüklü ad (en çok 3) büyük harfle yazılmışsa ya da cümlede hiç büyük harf yoksa
- * birleşir ("Ahmet Yılmaz", "ahmet yılmaz"); büyük harfli cümlede küçük harfli komşu alınmaz.
- * Kesmesiz küçük harfli "-le/-la" ("ahmetle") fiillerle ("ayarla", "hazırla") karışır: yalnız
- * ardından bir kelime gelir ve gövde bilinen fiil gövdesi değilse ad sayılır. Ekip, müşteri gibi
- * öbekler, "benimle" ve toplantı kelimeleri ad değildir (konuda kalır). "ile ilgili" ad aramaz.
- * `toks`: `{ raw, f }` (özgün ve katlanmış kelime), `dead`: tarih/saat/süre ile tüketilmiş kelime
- * sıraları. Dönen `{ names, used }`: adlar (özgün yazımla, ilk harf büyük) ve konudan atılacak sıralar.
- */
 
 const FRONT = /[eiöü]/
 const BACK = /[aıou]/
 const trim = (s) => s.replace(/[,;:!?.]+$/u, "")
 const isCap = (s) => /^\p{Lu}/u.test(s)
 const lower = (s) => s.toLocaleLowerCase("tr")
-// Küçük harfle yazılmış sözcüğün ilk harfi büyür ("ahmet yılmaz" → "Ahmet Yılmaz"); yazıldığı gibi büyükler kalır.
 const title = (words) =>
   words
     .map((w) => (w === lower(w) ? w.charAt(0).toLocaleUpperCase("tr") + w.slice(1) : w))
     .join(" ")
 
-/**
- * Kelime "ad + le/la" ise adın özgün ve katlanmış gövdesi, değilse null. Kesmeli ("Ahmet'le") ve
- * "-yle/-yla" yazımda kesinlik var; kesmesiz "-le/-la"da (`loose`) ünlü uyumu, gövde boyu ve
- * "-lık/-lik + la" (zarf) elemesi aranır, bağlama bakılır (aşağıda).
- */
 function suffixStem(tok) {
   const raw = trim(tok.raw)
   const apos = raw.search(/['’`´]/)
   if (apos > 0) {
     return /^y?l[ae]$/i.test(raw.slice(apos + 1)) ? stemOf(raw.slice(0, apos)) : null
   }
-  // "yle/yla" ünlüden sonra ("ayşe" + yle), "le/la" ünsüzden sonra ("ahmet" + le).
   const m = /^(.+?)(y?)(l[ae])$/iu.exec(raw)
   if (!m) return null
   const [, body, glide, ending] = m
@@ -57,10 +38,8 @@ export function readPeople(toks, dead) {
   const stems = toks.map(suffixStem)
   const coreOf = (i, asStem) => (asStem ? stems[i] : { raw: trim(toks[i].raw), f: trim(toks[i].f) })
   const commaEnd = (i) => /,$/.test(toks[i].raw)
-  // Kesmeli kelime ("Ankara'da", "Ahmet'in") çekimli addır, ad öbeğinin parçası değil.
   const inflected = (i) => /['’`´]/.test(toks[i].raw)
 
-  // `end`ten sola bir ad öbeği: ünvanlar atlanır, büyük harfli komşular birleşir (en çok 3 sözcük).
   const segment = (end, asStem) => {
     let i = end
     const idx = []
@@ -87,7 +66,6 @@ export function readPeople(toks, dead) {
     return { idx, words, left: i }
   }
 
-  // Bir ada bağlı öncekiler: "Ahmet, Ayşe ve Mehmet" sağdan sola.
   const chain = (end, asStem) => {
     const found = []
     let i = end
@@ -109,8 +87,6 @@ export function readPeople(toks, dead) {
     return found
   }
 
-  // Kesmesiz küçük harfli "-le/-la" ("tatile", "okula", "ayarla" ad değil): yalnız hemen ardından bir toplantı
-  // kelimesi gelirse ("ahmetle toplantı"); başta büyük harf (ad) varsa ardından herhangi bir kelime yeter.
   const looseOk = (i) => {
     const next = i + 1
     if (VERB_STEMS.has(stems[i].f)) return false

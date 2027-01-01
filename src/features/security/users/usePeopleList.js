@@ -3,12 +3,6 @@ import { filterPeople, pageOf, rangeIds } from "@/features/security/lib/authzPeo
 
 export const PAGE_SIZE = 50
 
-/**
- * Kişiler listesinin durumu: URL'deki filtrelerle süzülmüş liste (bellekte, 850 satırda anlık),
- * sayfa (masaüstü 50'lik sayfa; telefonda "Daha fazla" ile büyüyen dilim) ve seçim (Gmail:
- * kutu, Shift aralığı, "filtrelenen hepsini seç"). Filtre değişince sayfa başa döner; seçim
- * korunur (seçili kişi süzülse de seçili kalır — çubuk toplamı söyler).
- */
 export function usePeopleList({ rows, view, known, phone }) {
   const [page, setPage] = useState(1)
   const [phoneLimit, setPhoneLimit] = useState(PAGE_SIZE)
@@ -16,7 +10,6 @@ export function usePeopleList({ rows, view, known, phone }) {
   const [anchor, setAnchor] = useState(null)
   const filterKey = `${view.q}\n${view.role}\n${view.apps.join("\n")}`
   const [seenKey, setSeenKey] = useState(filterKey)
-  // Filtre değişti: sayfa başa (render sırasında, efekt turu beklemeden).
   if (seenKey !== filterKey) {
     setSeenKey(filterKey)
     setPage(1)
@@ -28,14 +21,12 @@ export function usePeopleList({ rows, view, known, phone }) {
     [rows, view.q, view.role, view.apps, known],
   )
   const paged = useMemo(() => pageOf(filtered, page, PAGE_SIZE), [filtered, page])
-  // Kararlı dizi: satırların `memo`su ve seçim geri çağrısı her çizimde bozulmasın.
   const shown = useMemo(
     () => (phone ? filtered.slice(0, phoneLimit) : paged.slice),
     [phone, filtered, phoneLimit, paged],
   )
   const shownIds = useMemo(() => shown.map((r) => r.id), [shown])
 
-  // Silinen kayıt seçimde kalmasın.
   const liveSelected = useMemo(() => {
     const ids = new Set(rows.map((r) => r.id))
     return new Set([...selected].filter((id) => ids.has(id)))

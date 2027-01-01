@@ -28,7 +28,6 @@ const WEEKDAY = { weekday: "short", hour: "2-digit", minute: "2-digit" }
 const SWIPE = 48
 const DOTS = 5
 
-/** Kartın zaman ifadesi ve tonu: gecikme · bugün/yarın saati · kalan gün · senden yanıt. */
 function when(card, now, t, locale) {
   if (card.kind === "reply") return { tone: "warning", text: t("tibot.next.reply") }
   if (card.kind === "open")
@@ -49,7 +48,6 @@ function when(card, now, t, locale) {
   return { tone: "brand", text: t("tibot.next.left", { n: delta }) }
 }
 
-/** Destenin başrolü: zaman ifadesi, konu (üç satır), numara · karşı taraf. */
 function Hero({ card, now, index, total, onOpen, dragged }) {
   const { t, locale } = useLocale()
   const w = when(card, now, t, locale)
@@ -81,7 +79,6 @@ function Hero({ card, now, index, total, onOpen, dragged }) {
   )
 }
 
-/** Destenin sonundaki tek kart: 14 günden eski gecikenler (her gün başrolde kalmasın). */
 function StaleCard({ items, index, total, onOpen }) {
   const { t } = useLocale()
   return (
@@ -101,7 +98,6 @@ function StaleCard({ items, index, total, onOpen }) {
   )
 }
 
-/** Genişte sağda sıradaki kartlar (eski gecikenlerin kartı dahil): basınca başrole geçer. */
 function Side({ items, start, stale, now, onPick }) {
   const { t, locale } = useLocale()
   return (
@@ -148,13 +144,6 @@ function AllClear({ waiting, unclaimed }) {
   )
 }
 
-/**
- * TIBOT · SIRA SENDE — benden hamle bekleyen talepler bir deste: senden yanıt bekleyenler, yakın
- * gecikenler, yaklaşan hedefler, hedefsizler (`tibotDeck.deck`); 14 günden eski gecikenler sonda
- * tek kart. Başroldeki kart talebin kendisi (zaman · konu · numara); arkasında destenin kenarı
- * görünür. Oklar, ok tuşları ya da kaydırma sıradakine geçer (kendiliğinden dönmez). Genişte sağda
- * sıradaki iki kart. Hepsi tamamsa küre ve tek satır. Yalnız Ticket kitlesinde.
- */
 export default function TibotNextWidget({ className }) {
   const { t } = useLocale()
   const reduce = useReducedMotion()
@@ -182,7 +171,6 @@ export default function TibotNextWidget({ className }) {
     e.preventDefault()
   }
   const current = cards[index]
-  // Destenin sırası: kartlar, varsa sonda eski gecikenler (`null`).
   const order = stale.length ? [...cards, null] : cards
   const side = order.slice(index + 1, index + 3)
   const rest = order.length - (index + 1 + side.length)
@@ -212,7 +200,6 @@ export default function TibotNextWidget({ className }) {
         ) : total === 0 ? (
           <AllClear waiting={stats.waiting.count} unclaimed={stats.unclaimed.count} />
         ) : (
-          // Ok tuşları destenin içindeyken sıradakine geçer.
           <div className="tbn" onKeyDown={onKey}>
             <div className="tbn-main">
               <div className="tbn-stack" data-depth={Math.min(total - 1, 2)}>

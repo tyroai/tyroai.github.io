@@ -11,14 +11,6 @@ import { MemberLeaves } from "./MemberLeaves"
 import { MemberSoon } from "./MemberSoon"
 import { relationTitle } from "./teamText"
 
-/**
- * KİŞİ BÖLMESİ'nin gövdesi (bölme ve çekmece ortak), ayrı bir kişi kartı olmadan tek yerde: profil
- * başlığı (Graph; sicil ERP'den tamamlanır), dört eylem (Sohbet · E-posta · Ara · Toplantı),
- * "Yaklaşanlar" (sıradaki izin, doğum günü, iş yıl dönümü), "İletişim" (kişi kartının satırları ve
- * yöneticisi), izinler (`MemberLeaves`: bakiye ve tür yalnız bana bağlıda) ve tek "TYRO'ya sor".
- * Ekibin masrafı, avansı ve izin açıklaması gösterilmez. `focusOnMount`: bölme başka bir üyeye
- * geçtiyse (yönetici satırı) odak ve kaydırma yeni kişinin başına.
- */
 export function MemberBody({ row, rows, today, status, onAsk, onClose, onSwitch, focusOnMount }) {
   const { t } = useLocale()
   const rootRef = useRef(null)
@@ -30,9 +22,7 @@ export function MemberBody({ row, rows, today, status, onAsk, onClose, onSwitch,
       ...buildProfile({
         graph: p,
         worker: row.personnel ? { personnel: row.personnel } : null,
-        // Graph'ta işe giriş yoksa İK'nın kıdem tarihi: kişi bölmesinde de hizmet süresi görünsün.
         employment: row.since ? { start: row.since } : null,
-        // Şirket İK görünümünden (`teamOccasions` › `memberCompany`); yoksa Graph'ınki.
         hrCompany: row.company ?? null,
       }),
       status: "ready",
@@ -81,7 +71,7 @@ export function MemberBody({ row, rows, today, status, onAsk, onClose, onSwitch,
         </div>
       )}
       <ProfileHeader profile={profile} level={2} self={false} wrapMeta className="rounded-2xl" />
-      {/* Kendine sohbet, posta, arama ve toplantı anlamsız: eylemler yalnız başkasında. */}
+      { }
       {!self && <PersonActions address={p.address} upn={p.upn} className="mt-2" />}
       <MemberSoon row={row} today={today} status={status} />
       <MemberContact person={p} rows={rows} onSwitch={onSwitch} />

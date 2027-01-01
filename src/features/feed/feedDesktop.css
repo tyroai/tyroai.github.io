@@ -1,6 +1,4 @@
-/* Keşfet'in masaüstü (sosyal) parçaları: hikâye şeridinin iki uçlu solması ve görüntüleyicinin ilerleme çubuğu. */
 
-/* Yatay şerit, iki ucu devamı olan yanda solar (`useStripScroll` payları kurar). */
 .feed-strip-x {
   scrollbar-width: none;
   mask-image: linear-gradient(
@@ -15,8 +13,6 @@
   display: none;
 }
 
-/* Görüntüleyicide şimdiki hikâyenin ilerleme çubuğu: süre CSS animasyonu, duraklatma
-   `animation-play-state`; hareketi azalt'ta çubuk doludur, süre işlemez. */
 .feed-story-fill {
   transform-origin: left center;
   animation: feed-story-fill linear forwards;

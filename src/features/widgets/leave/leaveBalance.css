@@ -1,7 +1,3 @@
-/* İzin bakiyem (`LeaveBalanceWidget`). Düzen kartın genişliğine (`@container widget`) ve
-   yuvanın boyuna göre (`data-size`: mini · big; pano dışında yok → büyük gibi): mini kart tek
-   bilgi satırı, büyük kart hepsi. Kurallar burada, ilk CSS'te değil: yeni Tailwind sınıfı ilk
-   pakete girerdi. Satırlar 15rem: dar büyük kartta (yan yana değil, alt alta) iki satır sığar. */
 .lv-body {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -26,14 +22,12 @@
   color: var(--muted-foreground);
 }
 
-/* Halka: iz soluk, onaydaki yay sarı (kullanılan yay paletin degradesi, `LeaveRing`). */
 .lv-track {
   stroke: color-mix(in oklab, var(--foreground) 8%, transparent);
 }
 .lv-pending {
   stroke: var(--warning);
 }
-/* Renkli görünümde zemin zaten paletin degradesi: yaylar kartın mürekkebiyle. */
 [data-widget-look="palette"] .lv-track {
   stroke: color-mix(in oklab, var(--foreground) 22%, transparent);
 }
@@ -61,7 +55,6 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-/* Mini kart yalnız ilk bilgiyi gösterir; büyük kart dar hâlde ilk ikisini. */
 .lv-fact:nth-child(n + 2) {
   display: none;
 }
@@ -72,7 +65,6 @@
   display: none;
 }
 
-/* Dokunmatikte bilgi satırı parmak boyunda; halka biraz küçülür, satır yine 15rem'e sığar. */
 @media (pointer: coarse) {
   .lv-fact-link {
     min-height: 2.75rem;
@@ -83,8 +75,6 @@
   }
 }
 
-/* Çok dar kart: halka üstte, yazı altında; bilgi satırı yok, başlık "İzin iste"ye yer açar
-   (halka zaten Self Servis'e gider). */
 @container widget (max-width: 12rem) {
   .lv-action {
     display: none;
@@ -106,7 +96,6 @@
   }
 }
 
-/* Geniş kart: solda halka ve bakiye, sağda bilgi satırları (büyükte üçü). */
 @container widget (min-width: 30rem) {
   .lv-body {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -123,7 +112,6 @@
   .lv-body:not([data-size="mini"]) .lv-fact {
     display: flex;
   }
-  /* Sağ sütun dar kalabilir: uzun bilgi (köprü) kesilmez, iki satıra iner. */
   .lv-fact-value {
     display: -webkit-box;
     -webkit-box-orient: vertical;
@@ -132,7 +120,6 @@
   }
 }
 
-/* Başlıktaki "İzin iste" dokunmatikte parmak boyunda (görünmez pay; satır büyümez). */
 @media (pointer: coarse) {
   .lv-action {
     position: relative;

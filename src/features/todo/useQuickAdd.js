@@ -2,12 +2,6 @@ import { useState } from "react"
 import { useLocale } from "@/hooks/useLocale"
 import { showResultToast } from "@/lib/refreshToast"
 
-/**
- * Bugüne hızlı ekleme — To-Do sayfasının kartı ve To-Do widget'ı aynı kuralı okur: varsayılan
- * listeye bugünün tarihiyle, yani iş Anasayfa'nın "Bugünün odağı"nda da görünür. `busy`
- * eklenirken maskotu çalıştırır; sonuç bildirimle söylenir (kartta ipucu satırı yok).
- * `quickAdd` eklemeye başladıysa `true` döner (alan o zaman boşalır).
- */
 export function useQuickAdd(board, today) {
   const { t } = useLocale()
   const [busy, setBusy] = useState(false)

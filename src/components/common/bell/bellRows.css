@@ -1,6 +1,3 @@
-/* Bildirim panelinin satırı (kişi · tatil · Keşfet bildirimi): 52 px, başta 36 px fotoğraf ya da
-   ikon kutusu, iki satır yazı, sonda ayırt eden bilgi. İki görünüm de kullanır; değişkenler
-   (`--bn-*`) panelden gelir (`bell.css`). */
 
 .bn-row {
   display: flex;
@@ -39,7 +36,6 @@
   background: color-mix(in oklab, var(--brand-from) 14%, transparent);
   color: var(--brand-text);
 }
-/* Ekibinden ya da departmanından biri: fotoğrafın çevresinde marka halkası. */
 .bn-lead[data-circle] {
   box-shadow:
     0 0 0 2px var(--bn-surface),
@@ -116,7 +112,6 @@
   background: var(--brand-solid);
 }
 
-/* "N kişi daha" ve "Geçmiş günler": metin sütunuyla hizalı küçük kapsül. */
 .bn-more {
   position: relative;
   display: inline-flex;
@@ -152,8 +147,6 @@
   transform: scale(0.97);
 }
 
-/* Onay görevi: türün tonu (izin, masraf, avans…) simge kutusunda; bekleme süresi gecikince
-   uyarı, süresi geçince tehlike tonunda. */
 .bn-lead[data-ap-tone] {
   background: var(--bn-ap-bg);
   color: var(--bn-ap-ink);

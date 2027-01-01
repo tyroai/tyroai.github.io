@@ -19,7 +19,6 @@ import UserGroupIcon from "@hugeicons/core-free-icons/UserGroupIcon"
 import Wrench01Icon from "@hugeicons/core-free-icons/Wrench01Icon"
 import Exchange01Icon from "@hugeicons/core-free-icons/Exchange01Icon"
 
-/** Konu sırası `lib/doc.ts` › TOPIC_KEYS. */
 export const TOPIC_ICONS = [
   Layers01Icon,
   Key01Icon,

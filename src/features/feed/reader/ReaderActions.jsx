@@ -7,12 +7,6 @@ import { actionButtonClass } from "@/components/common/actionButtonClass"
 import { useLocale } from "@/hooks/useLocale"
 import { PostActions } from "../actions/PostActions"
 
-/**
- * Okuma bölmesinin ALT çubuğu (masaüstü ve tablet; telefonda `PhoneReader`): okuduktan sonra
- * yapılan işler başparmağın/gözün bittiği yerde — solda kartın satırı (Beğen · TYRO ile özetle ·
- * Paylaş · Kaydet, durum ortak), sağda önceki · "3 / 24" · sonraki ve "Outlook'ta aç". Ürün sahibi:
- * eylemler ve gezinme üstte durunca sosyal okuyucu hissi yoktu. Bölmenin dibine yapışık.
- */
 export function ReaderFooter({ post, onAsk, at, total, prev, next, onNavigate }) {
   const { t } = useLocale()
   const outlook = post.webLink ?? "https://outlook.office.com/mail/"

@@ -19,11 +19,8 @@ import { CelebrationBurst } from "./CelebrationBurst"
 import { cn } from "@/lib/utils"
 import "./intro.css"
 
-/* ─── Sana nasıl yardımcı olabilirim? ───────────────────────────────── */
 
-/** Açılışta TEK sevinç zıplaması (maskotun `success`i ~1,3 sn), sonra her zamanki hâl. */
 const CHEER_MS = 1700
-/** Küre köşeyle orta arasında yer değiştirirken önce söner, yeni yerinde belirir (sıçramasın). */
 const ORB_FADE = { duration: 0.15 }
 const NO_SLIDES = []
 const loadScene = () => import("./orb/OrbScene")
@@ -33,32 +30,16 @@ const CelebrationDecor = lazy(() =>
   import("./CelebrationOrb").then((m) => ({ default: m.CelebrationDecor })),
 )
 
-/**
- * Anasayfa'nın yardım kartı ("Sana nasıl yardımcı olabilirim?") — paletin gradyanı ve GERÇEK
- * küre (`BrandOrb`). Kartın kendisine basmak her hâlde sohbeti açar (kartı kaplayan ayrı düğme;
- * küre `inert` + `aria-hidden` bir katmanda, iç içe düğme yok).
- *
- * Kipler (`useOrbDeck`): slayt yoksa başlık ve alttan yükselen büyük küre; çevrede kutlama varsa
- * maskot tebrik kartını uzatır; anın önerileri SAHNE olarak gelir (`orb/OrbScene`: her sınıf aynı
- * beyaz kartta, kürenin yeri, boyu ve hâli sınıfa göre); kurulum önerisi bugünkü zengin kartıyla.
- * Kişinin kendi günü (sahne) slayt değil, kartın tamamı. Ayrıntı:
- * docs/features/anasayfa-kutlamalar.md › Yardım kartı.
- *
- * `anchorRef`: Anasayfa sağ kenar çentiğini bu karta hizalıyor. `ctx`: panonun verisi.
- */
 export function HelpOrbCard({ className, anchorRef, scene = null, ctx = null, firstName = "" }) {
   const { t, locale } = useLocale()
   const [live, setLive] = useState(false)
   const hostRef = useRef(null)
   const titleRef = useRef(null)
-  // Kişinin kendi gününde soru yerine kutlama yazısı (gün boyu).
   const label = helpTitle(t, locale, scene, firstName)
-  // İlk açılışta küre dışarıdan zıplar (1,5 sn), ardından başlık harf harf yazılır.
   const intro = useIntroOnce("help-orb")
   const colleagues = useCircleCelebrations()
   const orb = useOrbSuggestions(ctx)
   const coarse = useMediaQuery("(pointer: coarse)")
-  // Kart üstündeyken ya da içinde odak varken dönüş durur (`useOrbDeck`).
   const [focused, setFocused] = useState(false)
   const deck = useOrbDeck(
     scene ? NO_SLIDES : orb.list,
@@ -77,7 +58,6 @@ export function HelpOrbCard({ className, anchorRef, scene = null, ctx = null, fi
   const takeover = mode === "colleagues" || mode === "install"
   const box = useOrbBox(hostRef, titleRef, mode)
   const chosen = useOrbStyle() === "mascot" ? "mascot" : "sphere"
-  // Kendi gününde küre seçen kişide de maskot: pastayı tutacak eller yalnız maskotta (o gün).
   const view = scene ? "mascot" : chosen
   const orbSize = orbSizeFor(box, {
     view,
@@ -85,8 +65,6 @@ export function HelpOrbCard({ className, anchorRef, scene = null, ctx = null, fi
     takeover: takeover ? mode : null,
   })
 
-  // Sahne parçası tembel ama kart takılınca iner: öneriler takvimden sonra gelir, ilk sahne
-  // parça inmeden çizilirse kart bir an boş kalırdı.
   useEffect(() => {
     loadScene()
   }, [])
@@ -99,7 +77,6 @@ export function HelpOrbCard({ className, anchorRef, scene = null, ctx = null, fi
     [anchorRef],
   )
 
-  // Sevinç bir kez, ve kıyafet değişirse (önizlemede) yeniden; zamanlayıcı efektin içinde.
   const cheerKey = scene ? scene.scene : null
   const [cheered, setCheered] = useState(null)
   const cheering = !!cheerKey && cheered !== cheerKey && orbSize > 0
@@ -130,7 +107,7 @@ export function HelpOrbCard({ className, anchorRef, scene = null, ctx = null, fi
         aria-hidden="true"
         className="absolute inset-0 -z-10 bg-gradient-to-b from-brand-from via-brand-via to-brand-to"
       />
-      {/* Kürenin arkasındaki ışık alt kenara oturmuş: küre paletin renklerinden, zemin de. */}
+      { }
       <span
         aria-hidden="true"
         className="absolute inset-x-0 bottom-0 -z-10 h-3/4 bg-[radial-gradient(60%_55%_at_50%_100%,rgb(255_255_255/0.5),transparent_75%)]"
@@ -140,7 +117,7 @@ export function HelpOrbCard({ className, anchorRef, scene = null, ctx = null, fi
           <CelebrationDecor scene={scene.scene} years={scene.years} />
         </Suspense>
       )}
-      {/* Başlık ya da kutlama bloğu ölçülür: küre altına sığar. Kap tıklamayı alttaki düğmeye bırakır. */}
+      { }
       <div ref={titleRef} className="pointer-events-none relative z-20 min-w-0">
         {mode === "colleagues" ? (
           <HelpCardColleagues people={colleagues} />
@@ -155,7 +132,7 @@ export function HelpOrbCard({ className, anchorRef, scene = null, ctx = null, fi
             aria-hidden="true"
             className="help-orb-title max-w-[11rem] text-[1.3125rem] font-semibold leading-[1.15] tracking-[-0.02em] text-brand-on-ramp [text-shadow:0_1px_2px_rgb(0_0_0/0.18)]"
           >
-            {/* Tam metin yer tutar (küre başlığın boyuna göre ölçülür), yazılan üstünde. */}
+            { }
             <span className="relative block">
               <span className={intro ? "invisible" : undefined}>{label}</span>
               {intro && (
@@ -182,8 +159,8 @@ export function HelpOrbCard({ className, anchorRef, scene = null, ctx = null, fi
           />
         </Suspense>
       )}
-      {/* Köşe (kutlama, kurulum) ile orta arasında küre yeniden kurulur: eskisi söner, yenisi
-          yerinde belirir. Öneri sahnesinde küre sahnenin kendi oyuncusu. */}
+      {
+}
       <AnimatePresence mode="wait" initial={false}>
         {mode !== "suggestion" && (
           <motion.div
@@ -208,7 +185,6 @@ export function HelpOrbCard({ className, anchorRef, scene = null, ctx = null, fi
           >
             <div className={intro && !deck.moved ? "ms-orb-enter" : undefined}>
               {orbSize > 0 && scene && (
-                // Kutlama günü: o günün sahnesi (tembel). Gözler sevinçten kısık, üstüne gelince dinler.
                 <Suspense fallback={null}>
                   <CelebrationOrb
                     bare

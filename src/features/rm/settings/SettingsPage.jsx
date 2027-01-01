@@ -15,7 +15,6 @@ import { cn } from "@/lib/utils"
 
 const TABS = ["data", "assumptions", "holidays", "setup"]
 
-/** Ayarlar › Veri (yalnız düzenleyen): şu anki plan, içe aktar, plan geçmişi, dışa aktar. */
 export default function SettingsPage() {
   const { rt } = useRmText()
   const { data, edit, params, phone } = useRm()

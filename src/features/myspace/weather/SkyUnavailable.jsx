@@ -3,12 +3,6 @@ import RefreshIcon from "@hugeicons/core-free-icons/RefreshIcon"
 import { useLocale } from "@/hooks/useLocale"
 import "./skyUnavailable.css"
 
-/**
- * Hava alınamadığında kartın ortası (derecenin yeri): kısa not + "Yeniden dene". Kart yine o
- * saatin göğüyle çizilir (selamlama, saat, yay); boş beyaz bir kutuya düşmez. Konum zinciri
- * merkez ofise kadar iniyor (`homePlace`), yani bu yüz pratikte yalnız tahmin servisi
- * engelliyken görünür.
- */
 export function SkyUnavailable({ onRetry }) {
   const { t } = useLocale()
   return (

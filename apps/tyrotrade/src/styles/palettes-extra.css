@@ -1,12 +1,4 @@
-/* Cobalt Sky · Evergreen · Periwinkle paletleri (tyroAI'dan uyarlandı). index.css'in kalite tabanı
-   dolu olduğundan ayrı dosyada; `main.jsx` bunu index.css'ten SONRA yükler, eşit özgüllükte (açık tema
-   `:root[data-palette]`, koyu `.dark[data-palette]`) bu dosyadaki sıra belirler: açık, orb, koyu.
-   tyroAI'daki `--brand-text-from/to`, `--brand-on-soft` ve `--brand-solid` belirteçleri burada YOK:
-   tyro Trade o belirteçleri okumuyor. */
 
-/* Cobalt Sky — kart degradesi gök mavisinden kobalta (#8EB0E2 · #3E6DB8 · #2A58A4). Rampa
-   koyu uçtan başlar: beyaz yazı `from` üstünde 6,9:1, `via` üstünde 5,1:1; açık uç yalnız köşe
-   parıltısı (beyazda 2,2:1). Beyaz düğmenin lacivert yazısı `--brand-deep` (#1E4B96). */
 :root[data-palette="cobalt-sky"] {
     --brand-from: #2a58a4;
     --brand-via: #3e6db8;
@@ -14,8 +6,6 @@
     --brand-soft: #e1ecfc;
     --brand-deep: #1e4b96;
     --brand-text: #2a58a4;
-    /* Rozet: varsayılan çift (açık uç + `--brand-deep`) 3,8:1 veriyordu; orta ton dolgu + beyaz
-       rakam 5,1:1 ve iki temada da sayfadan ayrışır. */
     --badge: #3e6db8;
     --badge-foreground: #ffffff;
     --brand-orb-0: #ffffff;
@@ -23,29 +13,22 @@
     --brand-orb-2: #8eb0e2;
     --brand-orb-3: #3e6db8;
     --brand-orb-4: #1e4b96;
-    /* Logo açık ucu (#8EB0E2) beyazda 2,2:1'di; bir kademe koyusu 3,1:1. */
     --brand-logo-1: #6793d8;
     --brand-logo-2: #3e6db8;
     --brand-logo-3: #2a58a4;
     --brand-logo-4: #3e6db8;
     --brand-logo-5: #15386f;
-    /* Açık uç beyazda 3,1:1, koyu uç 11,5:1; iki seri arası 3,7. */
     --chart-1: #6793d8;
     --chart-2: #15386f;
 }
 
-/* Evergreen — kart degradesi açık yeşilden koyu yeşile (#4F9C79 → #1F5E43). Rampa koyu uçtan
-   başlar (beyaz yazı `from` üstünde 7,7:1, `via` üstünde 5,2:1); #4F9C79 açık uç. İç kutuların
-   rengi (#1D5A40) `--brand-deep`, düz düğme (#2E7A57) `via`. */
 :root[data-palette="evergreen"] {
     --brand-from: #1f5e43;
     --brand-via: #2e7a57;
     --brand-to: #4f9c79;
     --brand-soft: #ddf1e6;
     --brand-deep: #1d5a40;
-    /* Mürekkep #2E7A57'nin bir kademe koyusu: aynı rengin kendi %12 tonunda 4,4:1 veriyordu. */
     --brand-text: #2b7452;
-    /* Rozet: açık uç + `--brand-deep` 2,5:1 veriyordu; orta ton dolgu + beyaz rakam 5,2:1. */
     --badge: #2e7a57;
     --badge-foreground: #ffffff;
     --brand-orb-0: #ffffff;
@@ -58,13 +41,10 @@
     --brand-logo-3: #1f5e43;
     --brand-logo-4: #2e7a57;
     --brand-logo-5: #0d3022;
-    /* Çubuk ve onay rengi #2E7D5B beyazda 5,0:1; koyu seri onunla 2,9:1 ayrışır. */
     --chart-1: #2e7d5b;
     --chart-2: #0d3022;
 }
 
-/* Periwinkle — tek renkli (logo rengi). Dolgu ana rengin bir tık koyusu: beyaz yazı #6d74b5'te
-   4,36:1, burada 4,63:1. Bütün duraklar aynı olduğundan rozet açık zemin + metin tonuyla çizilir. */
 :root[data-palette="periwinkle"] {
     --brand-from: #6970af;
     --brand-via: #6970af;
@@ -89,18 +69,18 @@
 }
 
 :root[data-palette="cobalt-sky"] {
-    --voiceorb-c1: 62, 109, 184;   /* dominant kobalt  (#3E6DB8) */
-    --voiceorb-c2: 142, 176, 226;  /* dalga            (#8EB0E2) */
-    --voiceorb-c3: 30, 75, 150;    /* derin lacivert   (#1E4B96) */
-    --voiceorb-c4: 198, 216, 241;  /* sis              (#C6D8F1) */
-    --voiceorb-c5: 225, 236, 252;  /* parlama          (#E1ECFC) */
+    --voiceorb-c1: 62, 109, 184;
+    --voiceorb-c2: 142, 176, 226;
+    --voiceorb-c3: 30, 75, 150;
+    --voiceorb-c4: 198, 216, 241;
+    --voiceorb-c5: 225, 236, 252;
 }
 :root[data-palette="evergreen"] {
-    --voiceorb-c1: 46, 122, 87;    /* dominant yeşil   (#2E7A57) */
-    --voiceorb-c2: 79, 156, 121;   /* dalga            (#4F9C79) */
-    --voiceorb-c3: 29, 90, 64;     /* derin yeşil      (#1D5A40) */
-    --voiceorb-c4: 183, 220, 201;  /* sis              (#B7DCC9) */
-    --voiceorb-c5: 221, 241, 230;  /* parlama          (#DDF1E6) */
+    --voiceorb-c1: 46, 122, 87;
+    --voiceorb-c2: 79, 156, 121;
+    --voiceorb-c3: 29, 90, 64;
+    --voiceorb-c4: 183, 220, 201;
+    --voiceorb-c5: 221, 241, 230;
 }
 :root[data-palette="periwinkle"] {
     --voiceorb-c1: 136, 143, 197;
@@ -110,23 +90,19 @@
     --voiceorb-c5: 216, 219, 237;
 }
 
-/* Koyu temada mürekkep paletin açık ucu: koyu kartta 8,1:1. */
 .dark[data-palette="cobalt-sky"] {
     --brand-text: #8eb0e2;
 }
 
-/* #4F9C79 koyu kartta 5,4:1, tonlu zeminde sınırda kalıyordu: bir kademe açığı 6,2:1. */
 .dark[data-palette="evergreen"] {
     --brand-text: #5aa683;
 }
 
-/* Periwinkle koyu temada: mürekkep ana rengin açığı, yumuşak zemin koyu bir ton. */
 .dark[data-palette="periwinkle"] {
     --brand-text: #8a91c6;
     --brand-soft: #262944;
 }
 
-/* Avatar baş harfi: bu paletlerin orb'u koyu uçlu (orb-4 koyu), harf açık tonda okunur. */
 :root[data-palette="periwinkle"],
 :root[data-palette="cobalt-sky"],
 :root[data-palette="evergreen"] {

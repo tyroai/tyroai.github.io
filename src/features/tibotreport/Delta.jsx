@@ -6,7 +6,6 @@ import { useReport } from "./ReportContext"
 
 const FEW = 10
 
-/** Değişim hapı: ok, yüzde (öncesi 10'un altındaysa fark: 5'ten 115'e çıkana "%2.200" denmesin). `tone` verilmezse nötr — talep artışı tek başına iyi ya da kötü değil. */
 export function Delta({ now, before, tone = "calm" }) {
   const { t, words } = useReport()
   if (before == null) return null

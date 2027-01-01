@@ -12,7 +12,6 @@ import { rank } from "../lib/stats"
 const ROWS = 8
 const MONTHS = 12
 
-/** Kimden geliyor: departmanlar yan yana, hangi ay yoğunlaştıkları, ülkeler ve en çok açanlar. */
 export function DeptsTab({ model }) {
   const { t, doc, words, open } = useReport()
   const { rows, previous, depts, all, hiddenDept } = model

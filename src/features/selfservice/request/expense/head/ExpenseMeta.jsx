@@ -13,13 +13,6 @@ import { TITLE_MAX, titleCount } from "./headTitle"
 import { MetaPill, NameTip, PILL_BOX, PILL_VALUE, PillIcon } from "./MetaPill"
 import { useHeadOptions } from "./useHeadOptions"
 
-/**
- * Masaüstü pencerenin başlığında masrafın başlık bilgileri, hap hap tek satır: kimin adına ·
- * şirket (ikisi de basınca liste; şirket aramalı) · masraf açıklaması (hapın içinde yazılır, en
- * çok 120 harf, sınıra yaklaşınca sayaç; ne olduğu ⓘ balonunda). Gövdede ayrı bir alan bloğu yer
- * kaplamasın, kalemlere yer kalsın. Üçünün değeri hep dolu (varsayılanlar): ✓. Kimlikler gövdedeki
- * karolarla aynı (`${idBase}-head-owner` …): gözden geçirmeden dönüşte odak "Kimin adına"ya gelir.
- */
 export function ExpenseMeta({ head, setHead, defaultTitle, idBase, owners }) {
   const { t, locale } = useLocale()
   const id = (name) => `${idBase}-head-${name}`
@@ -80,8 +73,8 @@ export function ExpenseMeta({ head, setHead, defaultTitle, idBase, owners }) {
       </HeadPicker>
       <span className="flex min-w-0 shrink items-center gap-0.5">
         <NameTip name={t("selfService.form.head.title")}>
-          {/* Hapın tamamı etiket: nereye basılsa yazı alanı odaklanır. Eni yazı kadar (ızgaradaki
-              görünmez ikiz), sığmazsa alan kendi içinde kayar. */}
+          {
+}
           <label htmlFor={titleId} className={cn(PILL_BOX, "max-w-[26rem] cursor-text")}>
             <PillIcon icon={Note01Icon} />
             <span id={`${titleId}-label`} className="sr-only">
@@ -99,7 +92,6 @@ export function ExpenseMeta({ head, setHead, defaultTitle, idBase, owners }) {
                 type="text"
                 value={title}
                 onChange={(e) => setHead({ title: e.target.value })}
-                // Başlığı yazıp Enter'a basmak formu göndermesin (kalemler daha boş olabilir).
                 onKeyDown={(e) =>
                   e.key === "Enter" && !e.nativeEvent.isComposing && e.preventDefault()
                 }

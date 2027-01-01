@@ -33,11 +33,6 @@ function DateField({ id, label, value, onChange, invalid, inputRef }) {
   )
 }
 
-/**
- * Tarihleri değiştir (şartname v6.1): her kişinin bu projedeki toplam işi korunur, günlük saat
- * yeni süreye göre yeniden hesaplanır; önce/sonra canlı ön izlenir, kayıttan sonra özet çıkar.
- * `after="assign"`: Kişi ata'dan gelindi, bitince oraya dönülür.
- */
 export default function DatesDialog({ pid, after = null, onClose, onAssign }) {
   const { rt, locale } = useRmText()
   const { data } = useRm()

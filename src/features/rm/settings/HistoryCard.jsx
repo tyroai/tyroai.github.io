@@ -17,7 +17,6 @@ import { useRmText } from "../data/useRmText"
 import { RmCard } from "../common/RmCard"
 import { useRm } from "../shell/RmContext"
 
-/** Plan geçmişi: kayıt öncesi anlık görüntüler; düzenleyen birini geri yükler. */
 export function HistoryCard() {
   const { rt, t, locale } = useRmText()
   const { data, edit } = useRm()

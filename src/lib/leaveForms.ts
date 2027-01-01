@@ -1,9 +1,3 @@
-/**
- * İZİN FORMU İMZA BEKLİYOR — Self Servis'teki izin talebinin imzalı formu İK'ya gitti mi?
- * ERP bunu bilmez; uygulama "İmzala & Mail" ile gönderilen ya da kişinin "Verdim" dediği izinleri
- * bu tarayıcıda hatırlar (`tyro-leave-form-sent-v1`, kişisel: çıkışta silinir). Kural tek yerde:
- * Kadran'ın notları, çanın sorusu ve Planlama'nın önerisi aynı listeyi kullanır.
- */
 
 export interface FormLeave {
   id: string
@@ -20,13 +14,9 @@ export interface DueForm {
 
 const KEY = "tyro-leave-form-sent-v1"
 const EVENT = "tyro:leave-form-sent"
-// İptal, ret ve geri çekilen talebin formu yok.
 const VOID = /cancel|reject|declin|void|iptal|red/i
-/** Form bu kadar gün öncesinden sorulur (Planlama'nın ufku). */
 export const FORM_HORIZON_DAYS = 30
-/** Çan izne bu kadar gün kala sorar. */
 export const FORM_SOON_DAYS = 2
-// Kayıt bu kadar gün sonra düşer: depo büyümesin.
 const KEEP_MS = 180 * 86_400_000
 
 const dayStart = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate())
@@ -41,7 +31,6 @@ function readRaw(): Record<string, number> {
   }
 }
 
-/** Deponun ham dizgisi (`useSyncExternalStore` için kararlı anlık görüntü). */
 export function readSentFormsRaw(): string {
   try {
     return window.localStorage.getItem(KEY) ?? ""
@@ -50,7 +39,6 @@ export function readSentFormsRaw(): string {
   }
 }
 
-/** Ham dizgiden kimlikler. */
 export function parseSentForms(raw: string): ReadonlySet<string> {
   try {
     const v = raw ? JSON.parse(raw) : {}
@@ -60,12 +48,10 @@ export function parseSentForms(raw: string): ReadonlySet<string> {
   }
 }
 
-/** Formu gönderilmiş izinlerin kimlikleri. */
 export function readSentForms(): ReadonlySet<string> {
   return new Set(Object.keys(readRaw()))
 }
 
-/** Formu gönderildi say (İmzala & Mail bitti ya da kişi "Verdim" dedi). */
 export function markLeaveFormSent(id: string, now = Date.now()): void {
   if (!id) return
   const next: Record<string, number> = {}
@@ -88,10 +74,6 @@ export function subscribeSentForms(callback: () => void): () => void {
   }
 }
 
-/**
- * Formu bekleyen izinler (en yakını önce): iptal/ret değil, henüz başlamamış, önümüzdeki 30 gün
- * içinde ve formu gönderilmemiş.
- */
 export function dueLeaveForms(
   leaves: readonly FormLeave[] | null | undefined,
   sent: ReadonlySet<string>,
@@ -113,7 +95,6 @@ export function dueLeaveForms(
   return out.sort((a, b) => a.start.getTime() - b.start.getTime())
 }
 
-/** Çanın sorusu: izne en çok iki gün kalan ilk form (yoksa null). */
 export function soonLeaveForm(due: readonly DueForm[], now: Date): DueForm | null {
   const limit = dayStart(now)
   limit.setDate(limit.getDate() + FORM_SOON_DAYS)

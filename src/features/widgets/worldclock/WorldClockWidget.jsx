@@ -7,16 +7,12 @@ import { FrameAction, WidgetFrame } from "../WidgetFrame"
 import { ClockDial } from "./ClockDial"
 import { pickShown, useCityTimes } from "./useCityTimes"
 
-// Gün diliminin noktası — dünya saati penceresinin lejantıyla aynı renkler (mesai krem sarısı,
-// sabah erken/akşam açık mavi, hafta sonu ve tatil soluk, gece gri): "orası şu an mesaide mi" bir bakışta.
 const DOT = {
   work: "bg-amber-400",
   edge: "bg-sky-400",
   off: "wc-dot-off",
   night: "bg-slate-400 dark:bg-slate-500",
 }
-// Geniş kartta kadran sütunları şehir sayısına göre (sınıflar sabit yazılır, Tailwind dinamik
-// adı üretmez).
 const COLS = {
   1: "grid-cols-1",
   2: "grid-cols-2",
@@ -26,7 +22,6 @@ const COLS = {
   6: "grid-cols-6",
 }
 
-/** "−2 sa" · "+5 sa · Yarın" — ana şehre göre fark ve gün işareti. */
 function shiftText(t, c) {
   const day =
     c.dayShift > 0
@@ -37,7 +32,6 @@ function shiftText(t, c) {
   return [t("widgets.worldClock.offset", { offset: c.offset }), day].filter(Boolean).join(" · ")
 }
 
-/** Ana şehrin etiketi: tarayıcının saat dilimindeyse "Yerel saat", değilse "Ana şehir". */
 const homeLabel = (t, c) => (c.isLocal ? t("widgets.worldClock.local") : t("worldClock.home"))
 
 function CityRow({ c, t }) {
@@ -60,7 +54,6 @@ function CityRow({ c, t }) {
   )
 }
 
-/** Dar kart: ana şehir büyük, yanında kadranı; altında en çok üç şehir satırı. */
 function Compact({ home, others, shown, t }) {
   return (
     <div className="mt-2 flex min-h-0 flex-1 flex-col @[20rem]/widget:hidden">
@@ -70,7 +63,7 @@ function Compact({ home, others, shown, t }) {
             <span lang="tr" className="truncate">
               {home.name}
             </span>
-            {/* Mini kartta şehir adı kesilmesin: etiket düşer (saatin yerini ad söyler). */}
+            { }
             <span aria-hidden="true" className="@max-[16rem]/widget:hidden">
               ·
             </span>
@@ -114,10 +107,6 @@ function Compact({ home, others, shown, t }) {
   )
 }
 
-/**
- * Geniş kart: kadran sırası — ana şehir ve 3 şehir; ≥ 40rem kapta 5 şehir. Şehirler kişinin
- * iğneledikleri (dünya saati penceresi), yoksa saat dilimlerine yayılan seçim.
- */
 function Dials({ home, others, shown, t }) {
   return (
     <>
@@ -161,12 +150,6 @@ function DialRow({ rows, t, className }) {
   )
 }
 
-/**
- * Dünya saati — dünya saati penceresinin şehirleri (`useWorldClock`, aynı liste; pencerede
- * eklenen şehir burada da görünür). Dar kartta ana şehir büyük ve şehir satırları (fark, gün,
- * mesai noktası); genişte analog kadranlar. "Planla" pencereyi açar (24 saatlik şerit, en uygun
- * toplantı saati). Saat dakikada bir yürür (`ctx.now`).
- */
 export function WorldClockWidget({ ctx, className }) {
   const { t } = useLocale()
   const clock = useWorldClock()

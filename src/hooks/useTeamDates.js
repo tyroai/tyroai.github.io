@@ -6,16 +6,7 @@ import { readTeamDatesService } from "@/lib/hrService"
 import { teamDatesFrom } from "@/lib/teamOccasions"
 import { worstTeamDates } from "@/dev/worstCase/team"
 
-/**
- * Ekibin İK tarihleri (doğum gününün gün-ayı, kıdem tarihi) — Anasayfa'nın tebrikleriyle aynı İK
- * görünümü, yalnız ekibin adresleriyle (görevli okur). Dönüş `{ [adres]: { birth, since } }`;
- * okunamazsa (yetki yok, ağ) boş nesne: ekranda doğum günü yok, hata da yok.
- *
- * ⚠️ Yalnız bellekte, hesap ve adres kümesiyle anahtarlı; çıkışta düşer
- * (`lib/sessionCache`). Doğum yılı tutulmaz (`teamDatesFrom`).
- */
 const EMPTY = Object.freeze({})
-// anahtar → { [adres]: … } (yalnız başarılı cevap)
 const cache = createSessionCache({ name: "teamDates" })
 
 export function clearTeamDatesCache() {
@@ -23,7 +14,6 @@ export function clearTeamDatesCache() {
 }
 
 async function fetchTeamDates(addresses) {
-  // Görevliden (doğum yılı orada silinir; tarayıcı ERP'ye gitmez). Görevli yoksa hata: boş nesne.
   const srv = await readTeamDatesService(addresses)
   if (!srv) throw new Error("görevli · unavailable")
   return teamDatesFrom(srv)
@@ -55,10 +45,8 @@ export function useTeamDates(people, enabled = true) {
     enabled && isMsalConfigured && account && addresses.length
       ? `${account.homeAccountId}|${addresses.join(",")}`
       : null
-  const [state, setState] = useState(null) // { key, value }
+  const [state, setState] = useState(null)
 
-  // Yalnız anahtar değişince sorulur (adres listesi anahtarın içinde): liste dizisinin her
-  // çizimde yeni olması yeniden istek ya da döngü doğurmasın.
   useEffect(() => {
     if (!key) return undefined
     let alive = true
@@ -72,7 +60,6 @@ export function useTeamDates(people, enabled = true) {
     }
   }, [key])
 
-  // DEV: `?data=worst` en kötü veri (src/dev/worstCase); üretimde ölü kod.
   const worst = import.meta.env.DEV ? worstTeamDates() : null
   if (worst) return worst
   if (!key) return EMPTY

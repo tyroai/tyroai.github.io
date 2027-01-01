@@ -3,7 +3,6 @@ import { readBrandStops } from "@/lib/gradientInk"
 import { welcomeInk } from "./welcomeInk"
 
 const TOKENS = ["--brand-from", "--brand-via", "--brand-to", "--brand-deep"]
-// Ölçülemezse (canvas yok) CSS'teki palet karışımları ve soluk beyaz + beyaz.
 const FALLBACK = {
   scheme: "light",
   base: "rgb(255 255 255 / 0.78)",
@@ -17,12 +16,6 @@ function measure(el) {
   return stops ? welcomeInk(...stops) : FALLBACK
 }
 
-/**
- * Karşılama yazısının iki tonu ve zeminin durakları (`welcomeInk`), palet ya da tema değişince
- * yeniden ölçülür:
- * `<html>`in `data-palette` ve `class` özniteliği izlenir (`useGradientInk` ile aynı yol). `ref`
- * verilirse (karşılama kartı) tonlar o öğeden okunur: kartın kendi paleti de geçerli olur.
- */
 export function useWelcomeInk(ref = null) {
   const [ink, setInk] = useState(() => measure(null))
   useEffect(() => {
@@ -39,7 +32,6 @@ export function useWelcomeInk(ref = null) {
       attributes: true,
       attributeFilter: ["data-palette", "class"],
     })
-    // Karşılama kartında kartın kendi paleti (görünüm seçeneği) sarmalayıcıda: o da izlenir.
     const own = ref?.current?.closest("[data-widget-look]")
     if (own)
       observer.observe(own, { attributes: true, attributeFilter: ["data-widget-palette", "style"] })

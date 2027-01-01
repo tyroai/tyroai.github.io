@@ -1,15 +1,3 @@
-/**
- * Son sayfaları PARÇA PARÇA okuma (testli: `tests/unit/onenoteRecent.test.ts`).
- *
- * Hesap genelindeki `/me/onenote/pages` büyük hesapta hesabı aşar (çok bölüm → 20266, kütüphanede çok
- * öğe → 10008/10013, zaman aşımı); Microsoft böyle hesaplar için sayfaları BİR BÖLÜM BİR BÖLÜM okumayı
- * önerir. Burada bölümler en son düzenlenene göre sıralı, her bölümün sayfaları küçük parçalarla (`CHUNK`)
- * okunur ve liste GENEL yenilik sırasıyla tembel birleştirilir: bir sonraki sayfa, bölümlerin ön
- * belleklerindeki en yeni olandır; bir bölümün tarihi o anki adaydan yeniyse (bölümün sayfaları ondan
- * yeni olabilir) o bölüm AÇILIR. Yani ilk parça için tek-iki bölüm okunur, gerisi liste kaydırılıp
- * `next()` çağrıldıkça gelir; sıra hiç bozulmaz, yalnız sona eklenir. Hesapta bir milyon not olsa da
- * istek sayısı gösterilen not sayısıyla orantılıdır.
- */
 import { GRAPH_BASE, graphRequest, STATUS } from "@/lib/graphRequest"
 import type { GraphFailure, GraphResult, MsalAccount, MsalInstance } from "@/lib/graphRequest"
 import { NOTES_SCOPES } from "./onenoteScopes"
@@ -29,27 +17,21 @@ import type { OneNotePage, RawOneNotePage, RawOneNoteSection } from "./onenotePa
 
 const SECTION_LIST_TIMEOUT_MS = 15_000
 const SECTION_PAGES_TIMEOUT_MS = 20_000
-/** Aynı anda açılan bölüm: OneNote'un eş zamanlı istek sınırı düşük (ana istek de açıkken ≤ 4 istek). */
 const WAVE = 3
-/** Bir bölümün parçası bu kadar kez düşerse bırakılır. */
 const MAX_FAILS = 2
-/** Tek `next()` çağrısında en çok kaç tur: Graph'ın bozuk bir `nextLink` döngüsü sonsuz istek açmasın. */
 const MAX_ROUNDS = 40
 
 export type RecentNext =
   | { status: "ready"; pages: OneNotePage[]; done: boolean }
   | { status: "error"; failure: GraphFailure }
 
-/** Sıradaki en çok `CHUNK` sayfayı genel yenilik sırasıyla verir; `done`: başka sayfa kalmadı. */
 export interface RecentSource {
   next(): Promise<RecentNext>
 }
 
 interface Stream {
   section: RawOneNoteSection
-  /** İlk parçanın adresi; `$skip` yedeği bunun üstüne yazılır. */
   first: string
-  /** Sıradaki parçanın adresi; `null` = bölümün sayfası bitti. */
   next: string | null
   buffer: RawOneNotePage[]
   loaded: number
@@ -60,12 +42,10 @@ const stampOf = (p: RawOneNotePage): number =>
   Date.parse(p.lastModifiedDateTime ?? p.createdDateTime ?? "") || 0
 const sectionStamp = (s: RawOneNoteSection): number => Date.parse(s.lastModifiedDateTime ?? "") || 0
 
-/** Yalnız Graph'ın kendi adresi izlenir: yetki belirteci başka bir adrese gitmesin. */
 function safeNext(href: unknown): string | null {
   return typeof href === "string" && href.startsWith(`${GRAPH_BASE}/`) ? href : null
 }
 
-/** Sıralı bölümlerden, tembel birleştiren kaynak (bölümler en son düzenlenen önce olmalı). */
 export function createRecentSource(
   instance: MsalInstance,
   account: MsalAccount,
@@ -103,7 +83,6 @@ export function createRecentSource(
     s.buffer.push(...withParents(value, s.section).sort((a, b) => stampOf(b) - stampOf(a)))
     s.loaded += value.length
     s.fails = 0
-    // Sunucu `nextLink` vermezse ama parça doluysa devamı `$skip` ile istenir.
     s.next =
       safeNext(r.data?.["@odata.nextLink"]) ??
       (value.length >= CHUNK ? `${s.first}&$skip=${s.loaded}` : null)
@@ -122,17 +101,14 @@ export function createRecentSource(
         failure ??= f
       }
       for (let round = 0; out.length < CHUNK && round < MAX_ROUNDS; round++) {
-        // Aday: ön belleklerdeki en yeni sayfa.
         let head: Stream | null = null
         for (const s of streams)
           if (s.buffer.length && (!head || stampOf(s.buffer[0]) > stampOf(head.buffer[0]))) head = s
         const t = head ? stampOf(head.buffer[0]) : -Infinity
         const tasks: Promise<void>[] = []
-        // Ön belleği boşalmış bölümler adaydan yeni sayfa saklıyor olabilir: sıradaki parçayı getir.
         for (const s of streams)
           if (!s.buffer.length && s.next !== null && s.fails < MAX_FAILS && !failedNow.has(s))
             tasks.push(load(s, failedNow, fail))
-        // Henüz açılmamış bölümün tarihi adaydan yeniyse sayfaları adaydan yeni olabilir: aç.
         for (
           let woke = 0;
           cursor < sections.length && woke < WAVE && sectionStamp(sections[cursor]) > t;
@@ -152,7 +128,6 @@ export function createRecentSource(
   }
 }
 
-/** Bölümleri defter üzerinden toplar (`NOTEBOOK_QUERIES`); hiçbir şey gelmezse `null`. */
 async function sectionsViaNotebooks(
   instance: MsalInstance,
   account: MsalAccount,
@@ -192,11 +167,6 @@ async function sectionsViaNotebooks(
   return out.length ? out : null
 }
 
-/**
- * İlk parçayı okur: bölüm listesi (en son düzenlenen `MAX_SECTIONS`), sonra ilk `CHUNK` sayfa. `source`
- * sonraki parçalar için (yoksa liste bitti). Bölüm listesi de hesabı aşarsa bölümler defter üzerinden
- * bulunur (`sectionsViaNotebooks`); izin hatasında bu yol denenmez.
- */
 export async function openRecentPages(
   instance: MsalInstance,
   account: MsalAccount,

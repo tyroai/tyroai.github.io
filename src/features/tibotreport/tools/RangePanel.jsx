@@ -11,11 +11,6 @@ import { dateOf, monthOf, monthWeeks } from "../lib/period"
 
 const STEPS = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }
 
-/**
- * Tarih aralığı: ilk basış başlangıç, ikinci basış bitiş (daha erken bir gün yeni başlangıç olur).
- * Verinin olmadığı günler kapalı. Klavye: oklar gün ve hafta, Enter seçer.
- * `spanFrom(gün)` verilirse uzunluk bellidir: tek basış bütün aralığı seçer. `last`: basılabilen son gün.
- */
 export function RangePanel({ range, onApply, spanFrom, last: limit, hint }) {
   const { t, doc, words } = useReport()
   const { locale } = useLocale()
@@ -31,7 +26,6 @@ export function RangePanel({ range, onApply, spanFrom, last: limit, hint }) {
   const weeks = useMemo(() => monthWeeks(base, month, firstDay), [base, month, firstDay])
   const names = useMemo(() => {
     const format = (weekday) => new Intl.DateTimeFormat(locale, { weekday, timeZone: "UTC" })
-    // Pazar gününden başlayan sabit bir hafta.
     return Array.from({ length: 7 }, (_, i) => {
       const d = new Date(Date.UTC(2023, 0, 1 + ((firstDay + i) % 7)))
       return { short: format("short").format(d), long: format("long").format(d) }
@@ -39,7 +33,6 @@ export function RangePanel({ range, onApply, spanFrom, last: limit, hint }) {
   }, [locale, firstDay])
   const last = monthOf(base, final)
   const days = weeks.flat().filter((d) => d !== null)
-  // Tek sekme durağı: odaktaki gün bu ayda değilse ayın ilk günü.
   const stop = days.includes(focus) ? focus : days[0]
 
   useEffect(() => {

@@ -9,7 +9,6 @@ import { FLAG } from "../lib/doc"
 import { SPEED_KEYS } from "../lib/filters"
 import { rank } from "../lib/stats"
 
-/** Kim çözüyor: ekipler yan yana, ne kadar sürede kapanıyor, hangi gün geliyor, kimin üstünde. */
 export function TeamsTab({ model }) {
   const { t, doc, words, open } = useReport()
   const { rows, previous } = model

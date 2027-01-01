@@ -1,9 +1,7 @@
 import { useEffect, useRef } from "react"
 
-// Büyükken bir ok basışında kayan pay (çerçevenin oranı).
 const PAN = 0.15
 
-/** Basılan tuşun işi; yoksa null. R tuşun yerine bakar: Rusça düzende de çalışsın. */
 function actionOf(e, rotate, zoom) {
   if (rotate && e.code === "KeyR") return () => rotate(e.shiftKey ? -90 : 90)
   if (!zoom?.enabled) return null
@@ -18,13 +16,6 @@ function actionOf(e, rotate, zoom) {
   return step ? () => zoom.panBy(step[0] * f.width * PAN, step[1] * f.height * PAN) : null
 }
 
-/**
- * Işık kutusunun araç tuşları: R / Shift+R döndürür, + / − yakınlaştırır, 0 sığdırır; büyükken
- * oklar görseli kaydırır (1×'te oklar görsel değiştirir — o iş `ImageLightbox`ta, burada
- * işlenen tuşun varsayılanı engellenir, o da onu atlar). ⌘/Ctrl/Alt'lı tuşlara dokunulmaz
- * (⌘R sayfayı yeniler, ⌘+ tarayıcıyı büyütür). Dinleyici pencerenin kendisinde (`frameRef`in
- * içinde olduğu diyalog): odak hangi düğmede olursa olsun çalışır.
- */
 export function useLightboxKeys(frameRef, { rotate, zoom }) {
   const latest = useRef({ rotate, zoom })
   useEffect(() => {

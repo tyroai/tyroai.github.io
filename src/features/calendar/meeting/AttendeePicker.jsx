@@ -17,17 +17,6 @@ import { useSpokenAttendees } from "./useSpokenAttendees"
 const lower = (s) => String(s ?? "").toLowerCase()
 const NO_NAMES = []
 
-/**
- * Katılımcı seçici: kişi çipleri (avatar, ad, taşı, kaldır) ve arama kutusu; öneriler yazıştıkların ve
- * şirket rehberi (unvanıyla), rehber okunamazsa People araması. `optional`: isteğe bağlı seçici
- * (etiketi ve çipleri ayrı), `onMove`: çipteki "öbür türe taşı" düğmesi. Kutu bir birleşik kutu (combobox):
- * ↑ ↓ ile gezilir, Enter ya da virgül ekler, Esc yalnız listeyi kapatır, boşken Geri tuşu son çipi
- * siler. Enter hiçbir zaman formu göndermez (davet geri alınamaz). Rehber ve yazıştıklar kutuya ilk
- * odakta yüklenir. `status`: adres → müsaitlik (çipin avatarında nokta), `text`: yazılan metin
- * (form gönderirken yazılı ama seçilmemiş adı yakalasın diye yukarıda tutulur). `spoken`: Anlat'ın
- * söylediği adlar (`useSpokenAttendees`): kaynaklar baştan yüklenir, tek kişiye uyanlar çip olur,
- * kalanlar kutuya yazılır ve öneri listesi açılır.
- */
 export function AttendeePicker({
   id,
   optional = false,
@@ -80,7 +69,6 @@ export function AttendeePicker({
     onText,
     onOpen: () => setOpen(true),
   })
-  // Anlat'ın açtığı liste odak olmadan açıldı: dışarı basış kapatır (odakla açılan listeyi blur kapatır).
   useEffect(() => {
     if (!open) return undefined
     const onDown = (e) => !root.current?.contains(e.target) && setOpen(false)
@@ -188,7 +176,6 @@ export function AttendeePicker({
               aria-selected={i === active}
               className="cal-who-opt"
               data-active={i === active || undefined}
-              // Odak kutuda kalır: tıklama tamamlanmadan blur listeyi kapatırdı.
               onMouseDown={(e) => e.preventDefault()}
               onMouseMove={() => setActive(i)}
               onClick={() => add(p)}

@@ -1,14 +1,9 @@
-/**
- * Kadran yüzlerinin ortak parçaları (prototipten): cam boncuk, görev noktası / sayılı rozet, mesai
- * dışı ay işareti ve gece rozeti, gezinirken gerçek "şimdi"nin soluk çentiği, SVG tanımları.
- */
 import { angS, pt, type Point } from "../lib/geometry"
 import type { DayItem, DayModel } from "../lib/dayModel"
 import { el } from "../lib/svg"
 
 const MOON = "M19.5 14.5A7.5 7.5 0 0 1 9.5 4.5a7.5 7.5 0 1 0 10 10z"
 
-/** Tanımlar bir kez: taralı desen (mesai sonrası), boncuk ışığı, ay simgesi. */
 export function defs(svg: SVGSVGElement): void {
   if (svg.querySelector("#kd-bead")) return
   const d = el("defs", {}, svg)
@@ -33,7 +28,6 @@ export function defs(svg: SVGSVGElement): void {
   el("path", { d: MOON }, sym)
 }
 
-/** Cam boncuk: türün renginde çekirdek, beyaz kenar, üstte ışık. */
 export function bead(g: Element, kind: string, id: string, [cx, cy]: Point, r: number, cls = "") {
   const b = el("g", { class: `bead k-${kind}${cls}`, "data-id": id }, g)
   el("circle", { class: "bead-c", cx, cy, r, "data-id": id }, b)
@@ -41,22 +35,18 @@ export function bead(g: Element, kind: string, id: string, [cx, cy]: Point, r: n
   return b
 }
 
-/** Dokunma payı: görünmez kalın halka (parmak 44 px'e yakın). */
 export function hit(g: Element, id: string, [cx, cy]: Point, width = 22) {
   el("circle", { class: "hit", cx, cy, r: 3, "stroke-width": width, "data-id": id }, g)
 }
 
-/** Görev noktası; aynı saatteki görevler beyaz cam rozette sayıyla (grubun ilkinde). */
 export function taskDot(g: Element, model: DayModel, x: DayItem, at: Point, r: number) {
   if (x.group && x.group[0] !== x.id) return
   const n = x.group ? x.group.length : 1
-  // Rozet açık görevleri sayar: tamamlanan düşer (hepsi bittiyse toplam, soluk).
   const open = x.group
     ? x.group.filter((id) => !model.items.find((y) => y.id === id)?.done).length
     : x.done
       ? 0
       : 1
-  // Açık görev saati geçse de soluk çizilmez (gecikmiş iş hâlâ yapılacak); yalnız biten.
   const allDone = open === 0
   const [cx, cy] = at
   if (n > 1) {
@@ -68,14 +58,12 @@ export function taskDot(g: Element, model: DayModel, x: DayItem, at: Point, r: n
   hit(g, x.id, at)
 }
 
-/** Mesai dışı toplantının başında küçük ay. */
 export function nightMark(g: Element, [cx, cy]: Point, id: string) {
   const m = el("g", { class: "night-mk", "data-id": id }, g)
   el("circle", { cx, cy, r: 6.4 }, m)
   el("use", { href: "#kd-moon", x: cx - 4.2, y: cy - 4.2, width: 8.4, height: 8.4 }, m)
 }
 
-/** 20:00 sonrası işler (12 saatlik kadranda sabahın üstüne binerdi): 8 hizasında sayılı ay rozeti. */
 export function nightBadge(g: Element, [cx, cy]: Point, list: DayItem[]) {
   if (!list.length) return
   const b = el("g", { class: "night-bd", "data-id": list[0].id }, g)
@@ -85,7 +73,6 @@ export function nightBadge(g: Element, [cx, cy]: Point, list: DayItem[]) {
   hit(g, list[0].id, [cx, cy], 26)
 }
 
-/** Gezinirken gerçek "şimdi"nin yeri soluk bir çentik: nereye döneceğin görünür. */
 export function nowGhost(
   svg: SVGSVGElement,
   scrubbing: boolean,

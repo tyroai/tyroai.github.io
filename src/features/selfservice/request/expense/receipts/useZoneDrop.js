@@ -2,11 +2,6 @@ import { useState } from "react"
 import { useLocale } from "@/hooks/useLocale"
 import { acceptReceipts, hasFiles } from "../acceptReceipts"
 
-/**
- * Kendi bırakma yeri olan alan (başlığın fiş şeridi): üstüne dosya sürüklenince `over`,
- * bırakılan görsel ya da PDF `onFiles`a. Kap `data-drop-zone` taşır: gövdenin katmanı orada
- * görünmez (`useBodyDrop`), olay burada işlenir, gövde ikinci kez eklemez.
- */
 export function useZoneDrop(onFiles) {
   const { t } = useLocale()
   const [over, setOver] = useState(false)

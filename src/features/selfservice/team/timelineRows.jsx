@@ -6,7 +6,6 @@ import { cols, ROW } from "./columns"
 import { covered } from "./timelineLayout"
 import { Bar, Marker } from "./timelineParts"
 
-/** Kişinin kendi satırında "Sen" — marka tonunda küçük etiket. */
 export function SelfTag({ label, className }) {
   return (
     <span
@@ -21,10 +20,6 @@ export function SelfTag({ label, className }) {
 }
 const DAY = 86400000
 
-/**
- * Bölüm satırı (iki bölüm varken): "Bana bağlı olanlar" · "Ekip arkadaşlarım". Boyu sabit (h-8):
- * yükleme iskeleti bölüm satırlarını da bu boyla sayar (`TeamView`).
- */
 export function GroupRow({ id, count }) {
   const { t, locale } = useLocale()
   return (
@@ -42,7 +37,6 @@ export function GroupRow({ id, count }) {
   )
 }
 
-/** Pencere içindeki doğum günü ve yıl dönümleri → sütunu ve o gün izin çubuğu var mı. */
 function marksOf(occasions, segments, first, last) {
   return (occasions ?? [])
     .filter((o) => o.date >= first && o.date <= last)
@@ -52,7 +46,6 @@ function marksOf(occasions, segments, first, last) {
     })
 }
 
-/** `filtered`: tür süzgeci açık — boş satır "izin yok" demez, yalnız seçilen tür yoktur. */
 export function Row({
   row,
   occasions,
@@ -73,7 +66,6 @@ export function Row({
     ...segments.map((s) => leaveLine(s.record, t, locale)),
     ...marks.map((m) => occasionLine(m.occasion, t, locale)),
   ]
-  // Dar kişi sütununda etiket adı keserdi: yönetici bölümün başında, "Yöneticim" okunur adında.
   const self = row.relation === "self"
   const tag =
     row.relation === "manager"
@@ -100,7 +92,7 @@ export function Row({
           <span lang="tr" className="min-w-0 truncate text-[0.8125rem] font-medium">
             {p.name}
           </span>
-          {/* Kişi kendini çizelgede hemen bulsun (yönetici etiketi dar sütunda keserdi). */}
+          { }
           {self && <SelfTag label={tag} />}
         </button>
       </span>

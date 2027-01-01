@@ -1,9 +1,5 @@
 import { fold } from "@/lib/fold"
 
-/**
- * Güvenlik › Oturumlar — saf mantık: görevlinin satırı (`api/lib/tyroSessions.js › rowOf`),
- * filtre, kişiye göre gruplama, özet ve süre biçimi. Bileşenler yalnız çizer.
- */
 
 export interface SessionRow {
   id: string
@@ -36,14 +32,12 @@ export interface PersonGroup {
   active: number
   visible: number
   lastSeenOn: string | null
-  /** Uygulama → etkin saniye, çoktan aza. */
   apps: [string, number][]
 }
 
 const num = (v: unknown) => (typeof v === "number" && Number.isFinite(v) && v > 0 ? v : 0)
 const str = (v: unknown) => (typeof v === "string" && v ? v : null)
 
-/** Görevliden gelen satır; eksik ya da bozuk alan boş sayılır. */
 export function toRow(raw: Record<string, unknown>): SessionRow {
   const pages =
     raw.pages && typeof raw.pages === "object" ? (raw.pages as Record<string, number>) : null
@@ -77,7 +71,6 @@ export function toRow(raw: Record<string, unknown>): SessionRow {
   }
 }
 
-/** Listede geçen uygulamalar, en çok oturumu olan önce. */
 export function appsOf(rows: SessionRow[]): string[] {
   const count = new Map<string, number>()
   for (const r of rows) if (r.app) count.set(r.app, (count.get(r.app) ?? 0) + 1)
@@ -99,7 +92,6 @@ export function filterRows(
 
 const later = (a: string | null, b: string | null) => (!a ? b : !b ? a : a > b ? a : b)
 
-/** Kişi başına: oturumlar, toplam süreler, son görülme; en çok etkin olan önce. */
 export function groupByPerson(rows: SessionRow[]): PersonGroup[] {
   const map = new Map<string, PersonGroup & { appMap: Map<string, number> }>()
   for (const r of rows) {
@@ -140,7 +132,6 @@ export function summaryOf(rows: SessionRow[]) {
   }
 }
 
-/** Saniye → { h, m } (dakikaya yuvarlanır); bir dakikadan azı { h: 0, m: 0, under: true }. */
 export function durationParts(seconds: number) {
   const total = Math.round(num(seconds) / 60)
   return { h: Math.floor(total / 60), m: total % 60, under: num(seconds) > 0 && total === 0 }
@@ -148,14 +139,12 @@ export function durationParts(seconds: number) {
 
 type Translate = (key: string, vars?: Record<string, string | number>) => string
 
-/** "1 sa 5 dk" · "12 dk" · "1 dk'dan az" — sözlükten. */
 export function formatDuration(seconds: number, t: Translate): string {
   const { h, m, under } = durationParts(seconds)
   if (under) return t("security.sessions.dur.lt1")
   return h ? t("security.sessions.dur.hm", { h, m }) : t("security.sessions.dur.m", { m })
 }
 
-/** Sayfa süreleri, çoktan aza. */
 export function pagesOf(row: SessionRow): [string, number][] {
   return Object.entries(row.pages ?? {})
     .filter(([, s]) => num(s) > 0)

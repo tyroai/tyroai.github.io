@@ -1,9 +1,3 @@
-/**
- * Excel hücre biçimi (saf): sayı biçimi kodundan hücrenin GÖRÜNÜŞÜ ve tarih seri numarası. Ek
- * önizlemesi (`features/feed/lib/xlsxRead`) hücreleri Excel'deki gibi göstermeye çalışır: "#,##0.00" ayraçlı
- * iki ondalık, "0%" yüzde, tarih biçimleri tarih. Karmaşık biçimler (koşullar, kesirler, bilimsel
- * gösterim) sadeleşir — hızlı önizlemenin sınırı; tam görünüm için dosya indirilir.
- */
 const BUILTIN = {
   0: "General",
   1: "0",
@@ -40,7 +34,6 @@ const BUILTIN = {
   49: "@",
 }
 
-/** Biçim kodunun ilk bölümü (`;` ile ayrılanların ilki; tırnak içindeki `;` sayılmaz). */
 function firstSection(code) {
   let quoted = false
   for (let i = 0; i < code.length; i++) {
@@ -50,11 +43,6 @@ function firstSection(code) {
   return code
 }
 
-/**
- * Biçim kodunun anlamı: `{ kind: "general" | "text" | "number" | "date", decimals, group,
- * percent, prefix, suffix, date, time, seconds, monthName }`. `id`: yerleşik biçim numarası;
- * `custom`: dosyanın kendi biçim kodu (varsa yerleşiğin yerine geçer).
- */
 export function describeFormat(id, custom) {
   const code = custom ?? BUILTIN[id] ?? "General"
   if (/^general$/i.test(code.trim())) return { kind: "general" }
@@ -67,7 +55,6 @@ export function describeFormat(id, custom) {
     if (digits) suffix += text
     else prefix += text
   }
-  // Tırnaklı yazı, kaçışlı karakter ve [..] etiketleri ayrıştırılır; kalanı biçimin iskeletidir.
   for (let i = 0; i < section.length; i++) {
     const c = section[i]
     if (c === '"') {
@@ -80,13 +67,13 @@ export function describeFormat(id, custom) {
       i = end < 0 ? section.length : end
       const money = /^\$([^-\]]*)/.exec(tag)?.[1]
       if (money) literal(money)
-      else if (/^[hms]+$/i.test(tag)) bare += tag.toLowerCase() // [h]:mm → süre
+      else if (/^[hms]+$/i.test(tag)) bare += tag.toLowerCase()
     } else if (c === "\\") {
       const next = section[i + 1] ?? ""
       i += 1
       if (next === " " || /[$€£₺¥]/.test(next)) literal(next)
     } else if (c === "_" || c === "*") {
-      i += 1 // boşluk ve dolgu karakteri
+      i += 1
     } else if (c === " " || /[$€£₺¥]/.test(c)) {
       literal(c)
     } else {
@@ -119,13 +106,11 @@ export function describeFormat(id, custom) {
   }
 }
 
-/** Excel seri numarası → UTC `Date` (1900 sistemi; `date1904` işaretli çalışma kitabında 1904). */
 export function serialToDate(serial, date1904 = false) {
   const base = date1904 ? Date.UTC(1904, 0, 1) : Date.UTC(1899, 11, 30)
   return new Date(base + Math.round(serial * 86400000))
 }
 
-/** Ayraçlı/ayraçsız sayı: ondalık sayısı biçimin dediği; General'de en çok 10 anlamlı basamak. */
 function number(value, desc, locale) {
   if (desc.kind === "general") {
     return new Intl.NumberFormat(locale, {
@@ -142,7 +127,6 @@ function number(value, desc, locale) {
   return `${desc.prefix}${body}${desc.percent ? "%" : ""}${desc.suffix}`
 }
 
-/** Hücre değeri → görünür metin (`desc`: `describeFormat`). Okunamayan sayı olduğu gibi döner. */
 export function formatValue(raw, desc, { locale = "tr", date1904 = false } = {}) {
   const value = Number(raw)
   if (raw === "" || raw == null || !Number.isFinite(value)) return String(raw ?? "")

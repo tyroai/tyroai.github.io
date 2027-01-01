@@ -1,6 +1,5 @@
 import { createContext, useContext, useSyncExternalStore } from "react"
 
-// Göreli parlaklık (WCAG): sRGB 0–255 → 0–1.
 function luminance(r, g, b) {
   const ch = (v) => {
     const s = v / 255
@@ -9,7 +8,6 @@ function luminance(r, g, b) {
   return 0.2126 * ch(r) + 0.7152 * ch(g) + 0.0722 * ch(b)
 }
 
-/** Saf karar: iki tonun parlaklığından mürekkep, gölge gücü ve ortalama açıklık (testli). */
 export function inkFor(from, via, threshold = 0.36) {
   const avg = (from + via) / 2
   return {
@@ -25,7 +23,6 @@ const subs = new Set()
 let stop = null
 
 let pen = null
-/** Renk hex de oklch de olabildiği için 1 piksellik tuvale boyanır, oradan okunur. */
 function lum(color) {
   if (!color) return null
   if (!pen) {
@@ -42,7 +39,6 @@ function lum(color) {
   return luminance(r, g, b)
 }
 
-/** Verilen iki tonun mürekkebi (widget'ın kendi paleti için). */
 export function inkOfColors(fromColor, viaColor) {
   const from = lum(fromColor)
   const via = lum(viaColor)
@@ -63,7 +59,6 @@ function read() {
 function subscribe(fn) {
   subs.add(fn)
   if (!stop) {
-    // Tek gözlemci bütün kartlara yeter: palet ya da tema değişince bir kez okunur.
     const id = requestAnimationFrame(read)
     const mo = new MutationObserver(read)
     mo.observe(document.documentElement, {
@@ -82,16 +77,8 @@ function subscribe(fn) {
   }
 }
 
-/** Kendi paleti olan kartın mürekkebi (kabuk verir); yoksa uygulamanınki. */
 export const CardInkContext = createContext(null)
 
-/**
- * Marka degradesinin üstündeki yazı beyaz mı, koyu mu olmalı: yazının durduğu tonlar
- * (`--brand-from` ile `--brand-via`nın ortalaması) açıksa koyu mürekkep. `veil`: beyaz yazının
- * altındaki koyu gölgenin gücü — zaten koyu paletlerde hafif (renk canlı kalsın), orta tonlarda
- * güçlü (kontrast AA). Bütün kartlar tek ölçümü paylaşır; palet ya da tema değişince yeniden.
- * Kendi paleti olan kartın içinde (`CardInkContext`) o paletin mürekkebi.
- */
 export function useBrandInk() {
   const local = useContext(CardInkContext)
   const global = useSyncExternalStore(

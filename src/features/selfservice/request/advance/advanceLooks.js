@@ -8,10 +8,6 @@ import MoreHorizontalCircle01Icon from "@hugeicons/core-free-icons/MoreHorizonta
 import Presentation01Icon from "@hugeicons/core-free-icons/Presentation01Icon"
 import Store01Icon from "@hugeicons/core-free-icons/Store01Icon"
 
-/**
- * Avans alanlarının seçime göre ikonu (yalnız formda): amaç, ödeme ve belge adını okumadan
- * tanınsın. Amaçların kendi tonu da var (izin türleri gibi); ödeme ve belge markanın tonunda.
- */
 const PURPOSE = {
   business: Briefcase01Icon,
   fair: Store01Icon,
@@ -20,7 +16,6 @@ const PURPOSE = {
   other: MoreHorizontalCircle01Icon,
 }
 
-// Amaç tonları: yeşil, sarı ve kırmızı yok — onlar durum renkleri.
 const PURPOSE_TONE = {
   business: "indigo",
   fair: "fuchsia",
@@ -36,11 +31,8 @@ const CHOICE = {
   undocumented: FileRemoveIcon,
 }
 
-/** Amacın ikonu; bilinmeyen (şablona sonradan eklenen) amaçta çanta. */
 export const purposeIcon = (key) => PURPOSE[key] ?? Briefcase01Icon
 
-/** Amacın ikon kutusu tonu; bilinmeyende markanınki. */
 export const purposeTone = (key) => PURPOSE_TONE[key] ?? "brand"
 
-/** Ödeme ya da belge seçeneğinin ikonu; seçim yoksa alanın ilk seçeneğininki. */
 export const choiceIcon = (value, fallback) => CHOICE[value] ?? CHOICE[fallback] ?? BankIcon

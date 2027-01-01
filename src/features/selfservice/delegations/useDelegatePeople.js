@@ -5,11 +5,6 @@ import { cachedPerson, fetchPerson, personKey } from "@/lib/personDirectory"
 
 const profileOf = (address) => cachedPerson(personKey({ address }))?.profile ?? null
 
-/**
- * Atamalardaki kişilerin adı ve fotoğrafı — kişi kartının önbelleğinden (`personDirectory`):
- * satıra basınca açılan kart beklemeden dolu gelir. Sekme açılınca bir kez, kişi başına bir tur;
- * bulunamayan kişi ERP kimliğinden üretilen adla kalır. Dönüş: adres → `{ name, photo }`.
- */
 export function useDelegatePeople(addresses) {
   const { instance, accounts } = useMsal()
   const account = accounts[0] ?? null
@@ -26,8 +21,6 @@ export function useDelegatePeople(addresses) {
     return () => {
       alive = false
     }
-    // Hesap nesnesi her çizimde yeni; kimliği yeter.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key, account?.homeAccountId, instance])
 
   const out = new Map()
@@ -38,7 +31,6 @@ export function useDelegatePeople(addresses) {
   return out
 }
 
-/** ERP kimliğinden okunur ad: "pinar.Demir" → "Ayşe Demir" (Graph adı gelene dek). */
 export function nameFromId(id, locale = "tr") {
   return String(id ?? "")
     .split(/[._-]+/)

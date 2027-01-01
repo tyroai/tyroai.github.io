@@ -2,13 +2,6 @@ import { Link } from "react-router-dom"
 import { HugeiconsIcon } from "@hugeicons/react"
 import { cn } from "@/lib/utils"
 
-/**
- * Bütün widget'ların ortak kabuğu — kart dili tek: solda ikon + sessiz
- * başlık, sağ üstte sayfa çevirici (`pager`, liste kartlarında) ve TEK eylem,
- * altında gövde (dar kartta isteğe bağlı kısa başlık, `shortTitle`). Yeni bir widget yalnız gövdesini
- * yazar; ileride ekle/çıkar/sürükle bu kabuğun üstüne kurulacak
- * (`data-widget` kimlik).
- */
 export function WidgetFrame({
   id,
   title,
@@ -27,7 +20,6 @@ export function WidgetFrame({
     <section
       data-widget={id}
       data-tour={tour}
-      // Kişisel veri: Sunum modunda rakamları gizlenir (`styles/private.css`).
       data-private={personal ? "" : undefined}
       aria-label={title}
       aria-busy={busy || undefined}
@@ -45,8 +37,8 @@ export function WidgetFrame({
               strokeWidth={1.8}
             />
           )}
-          {/* `heading`: başlığın yerine düğme (OneNote'un defter seçimi); `title` etiket kalır.
-              `shortTitle`: dar kartta (içerik < 16rem) başlık kesilmesin diye kısa ad. */}
+          {
+}
           {heading ?? (
             <span className={cn("truncate", shortTitle && "@max-[16rem]/widget:hidden")}>
               {title}
@@ -68,7 +60,6 @@ export function WidgetFrame({
   )
 }
 
-/** Başlık satırındaki tek eylem: küçük, sessiz bir hap (`to` → iç bağlantı, `href` → dış). */
 export function FrameAction({ children, className, ...rest }) {
   const Tag = rest.to ? Link : rest.href ? "a" : "button"
   return (

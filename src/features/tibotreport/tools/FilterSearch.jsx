@@ -6,7 +6,6 @@ import { Option } from "./Option"
 
 const SHOWN = 12
 
-/** Tek kutudan bütün listeler: adı ya da yeri eşleşenler, türüyle birlikte, çoktan aza. */
 export function FilterSearch({ query, counts, draft, onPick }) {
   const { t, doc, words } = useReport()
   const found = useMemo(() => {
@@ -19,7 +18,6 @@ export function FilterSearch({ query, counts, draft, onPick }) {
         const under = words.underOf(doc, { kind: dim, id })
         if (fold(`${name} ${under}`).includes(q)) out.push({ dim, id, count, name, under })
       }
-    // Baştan eşleşen önce.
     const starts = (o) => (fold(o.name).startsWith(q) ? 1 : 0)
     return out.sort((a, b) => starts(b) - starts(a) || b.count - a.count).slice(0, SHOWN)
   }, [query, counts, doc, words])

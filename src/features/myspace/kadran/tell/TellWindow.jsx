@@ -21,14 +21,6 @@ import "./tell.css"
 
 const SELF = new Set(["leave", "expense", "advance"])
 
-/**
- * "TYRO'ya anlat" (kürenin menüsü): Self Servis'in ve Takvim'in Anlat'ı tek pencerede. Kişi ne
- * istediğini yazar ya da söyler; TYRO anladıklarını formdaki alanların çipleriyle gösterir, formda
- * doldurulması gerekenleri (eksik) ve uyarıları söyler; "Formu aç" doğru formu bu değerlerle açar
- * (izin · masraf · avans Self Servis'te, toplantı · görev Takvim'de). Gönderim formun kendi
- * denetiminden geçer. Değerler adrese değil belleğe (`lib/narrateHandoff`). Kutu boşken her türden
- * örnek: dokununca kutuya yazılır.
- */
 export default function TellWindow({ open, onOpenChange }) {
   const { t, locale } = useLocale()
   const navigate = useNavigate()
@@ -68,7 +60,7 @@ export default function TellWindow({ open, onOpenChange }) {
       title={t("kadran.tell.title")}
     >
       <div className="kd-tell">
-        {/* Telefonda başlık çekmecenin kendisinde: burada yalnız açıklama. */}
+        { }
         {phone ? (
           <p className="kd-tell-sub">{t("kadran.tell.sub")}</p>
         ) : (

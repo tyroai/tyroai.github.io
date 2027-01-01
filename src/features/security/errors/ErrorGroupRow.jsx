@@ -10,11 +10,6 @@ import { useErrorLabels } from "./useErrorLabels"
 
 const CHECK = "mt-1 pointer-coarse:after:-inset-x-3.5 pointer-coarse:after:-inset-y-3.5"
 
-/**
- * Gruplu görünümde tek hata: ileti · tür · nerede; sağda kaç kişide, kaç kez ve son görülme.
- * Açınca kimlerde görüldüğü (kişi başı sayı + "Yetkilerine bak"), sayfalar, sürümler ve son
- * kaydın ayrıntısı. Seçim kutusu grubun bütün kayıtlarını seçer. Kişisel veri: `data-private`.
- */
 export function ErrorGroupRow({ group, picked, onSelect, open, onToggle, onShowPerson, timeFmt }) {
   const { t, locale } = useLocale()
   const label = useErrorLabels()
@@ -67,7 +62,7 @@ export function ErrorGroupRow({ group, picked, onSelect, open, onToggle, onShowP
               {where}
             </span>
             <span className="mt-0.5 block text-footnote font-medium text-foreground/80 tabular-nums [overflow-wrap:anywhere]">
-              {/* `bdi`: sağdan sola ad, ardındaki sayıyla yer değiştirmesin. */}
+              { }
               <bdi>{who}</bdi>
               {times ? ` · ${times}` : ""}
             </span>

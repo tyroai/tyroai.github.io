@@ -1,10 +1,6 @@
 import { inYear } from "@/lib/selfServiceModel"
 import { statusKind } from "@/lib/selfServiceStatus"
 
-/**
- * "TYRO özeti"nin verisi (Kartlar düzeni): seçili dönemin kayıtlarından ilgi isteyenler sayılır.
- * Cümle model üretimi değil, bu sayılardan kurulur: ekranda yazan her sayı listede bulunur.
- */
 interface RecordLike {
   date?: Date | null
   status?: string | null
@@ -26,7 +22,6 @@ export interface StoryLine {
   id: "drafts" | "pending" | "calm" | "balance" | "accrual" | "records"
   n?: number
 }
-/** Listeyi süzen tek eylem: hangi sekme, hangi durum. */
 export interface StoryFocus {
   id: "drafts" | "pending"
   tab: StoryTab
@@ -63,12 +58,6 @@ export function storyFacts(data: StoryData | null | undefined, year: number | nu
   return out
 }
 
-/**
- * Özetin cümleleri, prototipteki anlatı sırasıyla: dönemin kayıtları ve onaydakiler, kalan izin
- * ve sonraki hak ediş, sonra gönderilmeyen masraf raporları. Bekleyen hiçbir şey yoksa sonda sakin
- * cümle. İade edilen kayıtlar için cümle ya da öneri YOK (ürün sahibi); sayılır ama yalnız sakin
- * cümleyi susturur ("bekleyen işin yok" yanlış olmasın). Her cümle gerçek bir sayıya dayanır.
- */
 export function storyLines(
   facts: StoryFacts,
   { hasBalance = false, hasAccrual = false }: { hasBalance?: boolean; hasAccrual?: boolean } = {},
@@ -85,7 +74,6 @@ export function storyLines(
   return lines
 }
 
-/** En önemli bekleyen işin listesi; bekleyen yoksa null. İade edilenler için düğme önerilmez. */
 export function storyFocus(facts: StoryFacts): StoryFocus | null {
   if (facts.drafts) return { id: "drafts", tab: "expense", status: "draft" }
   if (sum(facts.pending)) return { id: "pending", tab: firstTab(facts.pending), status: "pending" }

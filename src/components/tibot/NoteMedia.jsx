@@ -7,17 +7,10 @@ import { useLocale } from "@/hooks/useLocale"
 import { formatBytes } from "@/lib/filesFormat"
 import { noteMedia } from "@/lib/tibot/tibotNotes"
 
-/**
- * Notun ekleri, talep penceresinde: görseller notun içinde; basınca uygulamanın görüntüleyicisi
- * (`ImageLightbox`: yakınlaştırma, oklar, Escape ya da dışarı basınca kapanır; yeni sekme açılmaz,
- * kurulu uygulamada sekme kapatılamıyordu). Satır içi olmayan dosyalar çip. Adres Ticket'ın süreli bağlantısı (detayla gelir); adresi
- * olmayan ya da yüklenemeyen görsel eski satıra düşer ("Görsel ek: n (Ticket'ta)").
- * Boyut biliniyorsa (`width`/`height`) yer önceden ayrılır, görsel gelince pencere kaymaz.
- */
 export function NoteMedia({ refs, attachments }) {
   const { t, locale } = useLocale()
   const [failed, setFailed] = useState(() => new Set())
-  const [viewing, setViewing] = useState(null) // görüntüleyicide açık görselin anahtarı
+  const [viewing, setViewing] = useState(null)
   const { images, files, missing } = noteMedia(refs, attachments)
   const shown = images.filter((im) => !failed.has(im.key))
   const lost = missing + images.length - shown.length

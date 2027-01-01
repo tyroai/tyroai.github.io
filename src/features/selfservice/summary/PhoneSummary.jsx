@@ -7,12 +7,6 @@ import { SummarySheet } from "./SummarySheet"
 import { useSummaryTiles } from "./useSummaryTiles"
 import "./phoneStats.css"
 
-/**
- * TELEFONUN ÖZETİ — üstte dönem seçicisi ("2026 ▾") ve "⋯" (Yenile, Dışa aktar); altında tek
- * kartta üç değer (izin bakiyesi · masraflar · avanslar): yalnız ad + büyük değer. Alt bilgiler
- * (öteki para birimleri, sonraki hak ediş, toplam dışılar) değere dokununca açılan çekmecede
- * (`SummarySheet`, yalnız o değerin ayrıntısı). Veri geniş özet kartıyla aynı (`useSummaryTiles`).
- */
 export function PhoneSummary({
   data,
   summary,
@@ -28,7 +22,6 @@ export function PhoneSummary({
   className,
 }) {
   const { t, locale } = useLocale()
-  // Açıkken hangi değer: kapanırken içerik değişmesin diye kimlik kapanışta silinmez.
   const [sheet, setSheet] = useState({ open: false, only: null })
   const box = useSummaryTiles({ data, summary, year, accrual })
   return (

@@ -1,8 +1,3 @@
-/* Hava kartının cümlesi (`SkyCard` › `__insight`, selamlamanın eski yeri): selamlamadan küçük,
-   yarı kalın; masaüstünde tek satır, dar kartta en çok iki (kırılırsa `data-wrap`, kart bugünkü
-   uzun düzeninde kalır). Katmansız ve özgül: `estate.css`in katmansız selamlama boyunu ezer. */
-/* Boy tek değişkende: başlığın hizası da bundan hesaplanır (`skyCard.css` › `.sky-weather__welcome`).
-   Bir kademe büyük (ürün sahibi: "küçük kaldı"): 14–16 px. */
 .sky-weather {
   --sky-insight-size: clamp(14px, 4.3cqi, 16px);
 }
@@ -19,7 +14,6 @@
   text-wrap: balance;
   overflow-wrap: normal;
 }
-/* Yüklenirken cümlenin hayaleti (kart zıplamasın). */
 .sky-weather .sky-weather__skel.sky-weather__insight-skel {
   position: static;
   width: 62%;

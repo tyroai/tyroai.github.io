@@ -1,5 +1,3 @@
-/* Keşfet'in telefon okuyucusu (`PhoneReader`): tam ekran, üst çubuk · yatay sayfalar · alt eylem
-   çubuğu. Okuyucuyla birlikte tembel iner; ilk CSS'e girmez. Ölçüler `docs/design-tokens.md`. */
 
 .fr-sheet {
   height: 100vh;
@@ -10,7 +8,6 @@
   line-height: var(--text-body--line-height);
 }
 
-/* ÜST ÇUBUK — aşağı çekince okuyucu kapanır (`useSheetDrag`); tutamak bunu söyler. */
 .fr-top {
   position: relative;
   display: flex;
@@ -71,7 +68,6 @@
   pointer-events: none;
 }
 
-/* SAYFALAYICI — tarayıcının yapışkan kaydırması; sayfalar arası ince boşluk (Fotoğraflar gibi). */
 .fr-pager {
   display: flex;
   flex: 1;
@@ -100,7 +96,6 @@
   background: var(--background);
 }
 
-/* SAYFANIN ÜST BİLGİSİ — X'in gönderi ayrıntısı: gönderen satırı, konu, alıcılar, ekler. */
 .fr-head {
   padding: 1rem max(env(safe-area-inset-right), var(--spacing-gutter)) 0.75rem
     max(env(safe-area-inset-left), var(--spacing-gutter));
@@ -163,8 +158,6 @@
   outline-offset: 2px;
 }
 
-/* GÖVDE — sayfa boyunda; üst bilgi görünürken dokunma sayfanın (bkz. `ReaderPane`). */
-/* Gövde içeriği kadar uzar (`FitFrame`): sayfanın tek kaydırması; ev çubuğuna pay. */
 .fr-body {
   padding-bottom: env(safe-area-inset-bottom);
 }
@@ -174,13 +167,11 @@
   color: color-mix(in oklab, var(--foreground) 80%, transparent);
 }
 
-/* ALT EYLEM ÇUBUĞU — başparmağın altında, ev çubuğunun üstünde; dört eylem eşit aralıklı. */
 .fr-bar {
   display: flex;
   flex-shrink: 0;
   align-items: center;
   justify-content: space-around;
-  /* Yatay telefonda dört düğme ekrana dağılmaz: orta 30rem'de toplanır. */
   padding: 0.25rem max(env(safe-area-inset-right), 0.5rem, calc((100% - 30rem) / 2))
     calc(env(safe-area-inset-bottom) + 0.25rem)
     max(env(safe-area-inset-left), 0.5rem, calc((100% - 30rem) / 2));
@@ -202,7 +193,6 @@
   height: 1.5rem;
 }
 
-/* Basınca hafifçe çöker (iOS düğmesi); hareket azaltılmışsa yok. */
 @media (prefers-reduced-motion: no-preference) {
   .fr-icon,
   .fr-act {
@@ -220,7 +210,6 @@
   background: color-mix(in oklab, var(--foreground) 7%, transparent);
 }
 
-/* Yatay telefon: kısa ekranda çubuklar incelir, gövdeye yer kalır. */
 @media (max-height: 500px) {
   .fr-top {
     padding-top: calc(env(safe-area-inset-top) + 0.25rem);

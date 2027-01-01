@@ -5,10 +5,6 @@ import { useLocale } from "@/hooks/useLocale"
 import { HORIZON_MAX_LISTS } from "@/lib/horizon"
 import { cn } from "@/lib/utils"
 
-/**
- * Ufukta'nın ayarı: hangi To Do listeleri (en çok 6, işaretli e-postalar en sonda) ve
- * tamamlananlar da görünsün mü. Değişiklik anında karta yansır; yalnız yeni eklenen liste sorulur.
- */
 export default function HorizonLists({ horizon }) {
   const { t } = useLocale()
   const chosen = horizon.selected.map((l) => l.id)

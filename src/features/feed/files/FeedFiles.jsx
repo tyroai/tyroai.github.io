@@ -48,35 +48,6 @@ import { useFilesHrefs } from "./useFilesHrefs"
 import { useSlashFocus } from "./useSlashFocus"
 import { FindBands } from "../find/FindBands"
 
-/**
- * ═══════════════════════════════════════════════════════════════════════
- *  KEŞFET › BUL › DOSYALAR — OneDrive + SharePoint + şirket belgeleri, tek yer
- * ═══════════════════════════════════════════════════════════════════════
- *
- *   KUTU    her zaman en üstte; bulunduğun yerin İÇİNDE arar (alt klasörler
- *           dahil — `path:`), "Tüm dosyalarında ara" tek dokunuş.
- *   ŞERİT   Tümü · Kişiler · Ofisler | OneDrive · SharePoint · Şirket · E-posta ekleri · OneNote.
- *   KONUM   klasöre girmek GEZİNME (geçmişe yazılır, geri tuşu üst klasör).
- *   SÜZGEÇ  Tür · Tarih · Kişi tek "Filtreler" düğmesinde (`FilesFilter`); sıralama
- *           görünümün başlığında, YALNIZ sıralanabilen yerde (D-15).
- *   AÇILIŞ  sık klasörler + son dosyaların; liste çizilemezse sebep ve çare
- *           listenin yerinde (`FilesHome`).
- *
- * ⚠️ **KAPI KURALI (D-12):** bir çip, kutucuk ya da bağlantı bir YER açar →
- * `floc` PUSH (geri tuşu panoya döner); şerit ve süzgeçler REPLACE. Tür
- * çipleri bir süzgeç kapısı (`door`): süzgeci kurar, sonuç başlığına odaklanır.
- * ⚠️ **"TEKRAR DENE" ≠ "BAĞLAN" (D-1):** `retry` yalnız sayacı artırır;
- * izin penceresi yalnız `denied` hâlinin "Bağlan"ı açar.
- *
- * Kurallar: "soramadık ≠ dosya yok" (her kaynak kendi durumunu çizer); adreste
- * yalnız opak belirteç (`features/feed/lib/filesLocation.js`), adlar ve arama metni
- * bellekte (`lib/filesNav.js`); hiçbir önbellek diske yazılmaz; hover'a bağlı
- * bilgi yok; kapsayıcı sorguları (`@container/files`), `lg:` DEĞİL.
- *
- * Parçalar: görünümler `SearchView` · `BrowseView` (`SitesRootView`) · `FilesHome`;
- * arama satırı `FilesSearchBar`; kancalar `useFileActions` · `useFilesCrumbs` ·
- * `useFilePlace` · `useFilesRefresh`; kapsam `features/feed/lib/filesScope.js` (saf, testli).
- */
 
 export function FeedFiles({ scrollerRef, now }) {
   const { t, locale } = useLocale()
@@ -88,7 +59,6 @@ export function FeedFiles({ scrollerRef, now }) {
   const navigate = useNavigate()
   const location = useLocation()
   const [nonce, setNonce] = useState(0)
-  // Sürücü de "Tekrar dene"yi duyar: okunamayan OneDrive kökü yeniden sorulsun (D-3).
   const myDrive = useMyDrive({ nonce })
   const myRoot = myDrive.webUrl
   const spRoot = useMemo(() => spRootFrom(myRoot), [myRoot])
@@ -98,7 +68,6 @@ export function FeedFiles({ scrollerRef, now }) {
   const rawSource = params.get("fsrc")
   const filters = useMemo(() => parseFilterParams(params), [params])
 
-  /* ── metin (adreste DEĞİL, bellekte) ── */
   const [text, setText] = useState(() => lastQuery())
   const [q, setQ] = useState(() => lastQuery().trim())
   useEffect(() => {
@@ -115,7 +84,6 @@ export function FeedFiles({ scrollerRef, now }) {
   const searching = (hasText || contentFilters) && rawSource !== "onenote"
   const staticOnly = loc?.kind === "cdnRoot" || loc?.kind === "cdnFolder"
 
-  /* ── konum ── */
   const meta = useLocationMeta(loc, nonce)
   const policy =
     loc?.kind === "policy" ? (POLICY_ITEMS.find((p) => p.policyId === loc.policyId) ?? null) : null
@@ -135,7 +103,6 @@ export function FeedFiles({ scrollerRef, now }) {
     policyFolder,
   })
 
-  /* ── sıralama ── */
   const sortOptions = searching
     ? hasText
       ? ["relevance", "modified", "name", "size"]
@@ -143,7 +110,6 @@ export function FeedFiles({ scrollerRef, now }) {
     : ["name", "modified", "size"]
   const sort = sortOptions.includes(filters.sort) ? filters.sort : sortOptions[0]
 
-  /* ── veri ── */
   const scopeKql = scopeUrl ? [pathKql(scopeUrl)] : []
   const searchReq =
     searching && !staticOnly && scopeReady
@@ -160,8 +126,6 @@ export function FeedFiles({ scrollerRef, now }) {
         }
       : null
   const results = useFilesSearch(searchReq, { nonce })
-  // Klasör isteği kişi kısıtı TAŞIMAZ (§12.10): "Sen" süzgeci dosyaları
-  // daraltır; klasörü kimin değiştirdiği aradığın şeyin yerini söylemez.
   const folderReq =
     hasText && q.length >= 3 && !filters.types.length && !filters.date && !staticOnly && scopeReady
       ? { text: q, scope: scopeKql, kind: "folders" }
@@ -176,10 +140,7 @@ export function FeedFiles({ scrollerRef, now }) {
     nonce,
     firstPage: FILES_PAGE.homeFirst,
   })
-  // "Tümü" bütün kaynakları gösterir: e-posta ekleri aynı zaman çizgisinde.
   const mail = useMailAttachments(home, nonce)
-  // Ekipler yalnız SharePoint kökünde (§7.6: açılış ≤ 4 istek); kök ve takip
-  // okuması iki görünümde aynı parça önbelleğinden.
   const spHome = (!loc && !searching && source === "sharepoint") || loc?.kind === "sites"
   const sitesList = useFilesListing(
     spHome ? { kind: "sites", teams: true } : home ? { kind: "sites" } : null,
@@ -200,12 +161,8 @@ export function FeedFiles({ scrollerRef, now }) {
           ? { kind: "onedrive" }
           : null
   const listing = useFilesListing(listingLoc, { sort, nonce })
-  // ⚠️ SIRALAMA YALNIZ SIRALANABİLEN YERDE (D-5 · D-15): SharePoint kökü, sitenin
-  // kitaplık listesi ve kurumsal kökler sıralamayı yok sayıyordu — menü
-  // değişiyor, liste değişmiyordu.
   const showSort = searching ? !staticOnly : Boolean(listingLoc) && loc?.kind !== "site"
 
-  /* ── kimlik basamağı: OneDrive basamağında "Başkaları" sorulamaz ── */
   const mineRung = useMineRung()
   const canOthers = othersAvailable(mineRung)
   const personOptions = canOthers ? ["any", "me", "others"] : ["any", "me"]
@@ -214,10 +171,7 @@ export function FeedFiles({ scrollerRef, now }) {
     setParams(writeFilterParams(params, { ...filters, person: "" }), { replace: true })
   }, [canOthers, filters, params, setParams])
 
-  /* ── adres yazıcıları ── */
   const { hrefWith, hrefFor, hrefs } = useFilesHrefs(params, location.pathname)
-  // Tarayıcının GÜNCEL adresinden kurulur (BrowserRouter onu anında yazar; kancanın `params`ı bir
-  // çizim geriden gelir): süzgeçte art arda iki seçim (Tür, hemen ardından Tarih) birbirini ezmesin.
   function setFilter(patch) {
     const cur = new URLSearchParams(window.location.search)
     setParams(writeFilterParams(cur, { ...parseFilterParams(cur), ...patch }), { replace: true })
@@ -242,11 +196,6 @@ export function FeedFiles({ scrollerRef, now }) {
     p.delete("fsrc")
     setParams(p, { replace: false })
   }
-  /**
-   * Süzgeç KAPISI (panonun tür çipleri): süzgeci kurar (replace — bir süzgeç
-   * gezinme değil), sonuç görünümü çizilince başa kaydırır ve başlığa
-   * odaklanır; ekran okuyucu nereye gelindiğini duyar.
-   */
   const pendingFocus = useRef(false)
   function door(patch) {
     pendingFocus.current = true
@@ -269,15 +218,12 @@ export function FeedFiles({ scrollerRef, now }) {
     t,
   })
 
-  /* ── gezinme yan etkileri ── */
   const onNavigate = useCallback(
     (item) => {
       const tk = tokenFor(item)
       if (!tk) return
       rememberMeta(tk, { name: item.name, webUrl: item.webUrl })
       if (current) rememberStep(current, { token: tk, name: item.name })
-      // Bir klasöre girmek "burayı gez" demek: arama metni temizlenir,
-      // süzgeçler kalır (süzgeç + klasör = o klasörün altını süz).
       setText("")
       setQ("")
     },
@@ -291,7 +237,6 @@ export function FeedFiles({ scrollerRef, now }) {
     titleRef.current?.focus({ preventScroll: true })
   }, [token, scrollerRef])
 
-  // Tek kitaplıklı site doğrudan kitaplığa: bir tık az, geri tuşu da sekmez (replace).
   useEffect(() => {
     if (loc?.kind !== "site" || listing.status !== STATUS.ready || listing.items.length !== 1)
       return
@@ -335,13 +280,9 @@ export function FeedFiles({ scrollerRef, now }) {
     inputRef,
   })
 
-  /* ── konum satırı ("OneDrive'ım › Finans") ── */
   const placeOf = useFilePlace({ sitesItems: sitesList.items, myRoot, t })
 
-  /* ── görünümün verisi ── */
   const firstDay = firstDayOfWeek(locale)
-  // ⚠️ BAYAT SONUÇ SOLUK (D-7): yeni sorgu yoldayken önceki hazır sonuç yerinde
-  // kalır ve soluklaşır — her tuşta iskelete düşüp listeyi zıplatmak yerine.
   const view = results.status === "loading" && results.stale && scopeReady ? results.stale : results
   const dimmed = view !== results
   const fileHits = useMemo(
@@ -388,7 +329,6 @@ export function FeedFiles({ scrollerRef, now }) {
     [searching, staticOnly, fileHits],
   )
 
-  /* ── yenile ── */
   const active = searching
     ? results
     : home
@@ -400,7 +340,6 @@ export function FeedFiles({ scrollerRef, now }) {
           : null
   const { rf, onRefresh } = useFilesRefresh({ active, nonce, setNonce, t })
 
-  /* ── yer tutucu ── */
   const placeholder = loc
     ? t("myfiles.search.in", { place: current?.name || "…" })
     : t(`myfiles.search.placeholder.${source}`)
@@ -421,10 +360,6 @@ export function FeedFiles({ scrollerRef, now }) {
     ownDriveId: myDrive.id,
   }
 
-  // Tür sayıları (§12.16): aramada sunucunun kümelemesinden ya da yüklenenlerden;
-  // gezinmede klasörün yüklenen satırlarından. Açılışta YOK (D-6): menü
-  // "Son 25 dosyandan" sayardı ama süzgeç bütün dosyaları süzüyor — sayılar
-  // açılışın kendi tür çiplerinde, ne saydıklarını söyleyerek.
   const hasListing = Boolean(listingLoc)
   const listingCounts = useMemo(
     () =>
@@ -442,7 +377,6 @@ export function FeedFiles({ scrollerRef, now }) {
     <SortMenu sort={sort} options={sortOptions} onSort={(s) => setFilter({ sort: s })} />
   ) : null
 
-  /* ── çizim ── */
   const toolbar = (
     <FilesSearchBar
       {...{ t, text, setText, setQ, placeholder, inputRef, source, setSource }}
@@ -473,7 +407,6 @@ export function FeedFiles({ scrollerRef, now }) {
   }
   let body
   let canvas
-  // E-posta ekleri ayrı bir kaynak: arama ve süzgeç o görünümün içinde (istemcide).
   if (source === "mail") {
     canvas = "mail"
     body = <MailAttachmentsView text={q} {...{ filters, now, firstDay, nonce }} />
@@ -484,7 +417,7 @@ export function FeedFiles({ scrollerRef, now }) {
     canvas = "search"
     body = (
       <>
-        {/* "Tümü" her yerde arar: kişiler, ofisler ve e-posta ekleri dosya sonuçlarının üstünde. */}
+        { }
         {hasText && source === "all" && !loc && !contentFilters && <FindBands text={q} />}
         {hasText && source === "all" && !loc && !filters.person && (
           <MailMatchesBand text={q} {...{ filters, now, nonce }} onAll={() => setSource("mail")} />
@@ -570,7 +503,7 @@ export function FeedFiles({ scrollerRef, now }) {
   return (
     <div className="@container/files flex min-w-0 flex-col gap-5">
       {toolbar}
-      {/* Tuval görünüm değişince kısa bir geçişle gelir (yazarken değil — aynı görünümde anahtar sabit). */}
+      { }
       <div
         key={canvas}
         className="min-w-0 motion-safe:animate-in motion-safe:fade-in-0 motion-safe:duration-200"
@@ -585,7 +518,7 @@ export function FeedFiles({ scrollerRef, now }) {
         onActiveIdChange={(id) => setLightbox((l) => ({ ...l, id }))}
         onClose={() => setLightbox({ items: [], id: null })}
       />
-      {/* Etik Hattı hapı sağ alt köşede: son satırın ⋯'u onun altında kalmasın. */}
+      { }
       <div aria-hidden="true" className="h-16 [@media(pointer:coarse)]:h-20" />
     </div>
   )

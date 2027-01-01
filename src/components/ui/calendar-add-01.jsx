@@ -4,7 +4,6 @@ import { forwardRef } from 'react';
 import { useIconAnimation } from '@/lib/use-icon-animation';
 import { cn } from '@/lib/utils';
 
-// the calendar flips forward on its rings and the add mark stamps the new day
 const calendarVariants = {
   normal: { transform: 'translateY(0px)' },
   animate: {

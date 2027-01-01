@@ -4,14 +4,7 @@ import { SORTS } from "@/lib/filesRequest"
 import { folderOfUrl } from "@/lib/filesResults"
 import { KNOWN_FAMILIES, typeFamily } from "@/lib/filesTypes"
 
-/** İstemci süzgeci ve sıralama + adres sözleşmesi (`ft` · `fd` · `fp` · `fs`) — `lib/filesQuery.js`in parçası. */
 
-/**
- * Kimlik (`{ id, email, name }`) "ben" mi? Sırayla: kimlik (Entra oid = MSAL
- * `localAccountId`, büyük/küçük harf duyarsız), adres (UPN YA DA posta —
- * `me.upn`, `me.email`, `me.mail`; 237/801 kişide ikisi farklı), en son
- * katlanmış görünen ad. Herhangi biri tutarsa `true`.
- */
 function isMe(who, me) {
   if (!me) return false
   const id = String(who.id ?? "")
@@ -29,36 +22,18 @@ function isMe(who, me) {
   return Boolean(who.name && me.name && fold(who.name) === fold(me.name))
 }
 
-/** Son değiştiren ben miyim? Satırın "Sen · 2 saat önce" etiketi BUNU sorar. */
 export function isModifiedByMe(item, me) {
   return isMe({ id: item.modifiedById, email: item.modifiedByEmail, name: item.modifiedBy }, me)
 }
 
-/** Oluşturan ben miyim? */
 export function isCreatedByMe(item, me) {
   return isMe({ id: item.createdById, email: item.createdByEmail, name: item.createdBy }, me)
 }
 
-/**
- * "Benim dosyam" = OLUŞTURAN YA DA SON DEĞİŞTİREN benim (§8) — "Kişi = Sen"
- * süzgecinin ve sunucu kısıtının (`EditorOWSUSER OR AuthorOWSUSER`) tanımı.
- * ⚠️ Satırın meta etiketi ("Sen · 2 saat önce") için `isModifiedByMe`:
- * oluşturduğum ama Ayşe'nin değiştirdiği dosyada "Sen" yazmak yanlış olurdu.
- */
 export function isMine(item, me) {
   return isModifiedByMe(item, me) || isCreatedByMe(item, me)
 }
 
-/**
- * Süzgeç durumu: `{ types: string[], date: string, person: string,
- * folder: string (klasör adresi) }`. Klasörler (gezilecek yer) tür/tarih/kişi
- * süzgecinden ETKİLENMEZ — `keepFolders` açıkken; süzgeç dosyayı daraltır,
- * yolu kapatmaz.
- *
- * `personApplied`: sunucu kişi kısıtını UYGULADI (`useFilesSearch` sonucunun
- * aynı adlı alanı) → kişi yeniden SINANMAZ. Tür ve tarih her zaman yeniden
- * sınanır.
- */
 export function matchesFilters(
   item,
   f,
@@ -76,7 +51,6 @@ export function matchesFilters(
   return true
 }
 
-/** Metin süzgeci (istemci): kelimeler AND, Türkçe duyarsız. */
 export function matchesText(item, text) {
   const words = fold(text).split(/\s+/).filter(Boolean)
   if (!words.length) return true
@@ -101,19 +75,11 @@ export function sortItems(items, sort, { foldersFirst = true } = {}) {
   })
 }
 
-/**
- * En yeni üstte (§12.17). Sunucu sıralayamadıysa (`clientSorted`) yüklenen
- * sayfa gün bantlarına bölünmeden ÖNCE bununla sıralanır — `groupByDay`
- * yalnız ARDIŞIK aynı bantları birleştiriyor, sırasız bir listede "Bugün"
- * iki kez çıkardı. Tarihsiz öğe sona.
- */
 export function sortByModified(items) {
   return sortItems(items ?? [], "modified", { foldersFirst: false })
 }
 
-/* ─────────── Adres sözleşmesi ─────────── */
 
-/** Süzgeç parametreleri — hepsi SAYILABİLİR değer, ad/yol yok. */
 export function parseFilterParams(params) {
   const types = (params.get("ft") ?? "").split(",").filter((t) => KNOWN_FAMILIES.has(t))
   const date = DATE_PRESETS.includes(params.get("fd")) ? params.get("fd") : ""

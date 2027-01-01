@@ -3,12 +3,6 @@ import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog"
 import { PreviewContent } from "./PreviewContent"
 import { previewLabel } from "./previewKinds"
 
-/**
- * Telefonda özetin ipucundan açılan önizleme (`preview`: { kind, item } —
- * toplantı · posta · Keşfet bildirimi · görev); masaüstünde aynı içerik
- * ipucunun yanında açılır (`SidePreview`). Pencere ekrana sığar ve kendi
- * içinde kayar; kapanış animasyonu bitene kadar son içerik çizilir.
- */
 export function PreviewDialog({ preview, onClose }) {
   const [last, setLast] = useState(null)
   if (preview && preview !== last) setLast(preview)

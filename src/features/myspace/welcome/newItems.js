@@ -6,10 +6,6 @@ import MoneyReceive01Icon from "@hugeicons/core-free-icons/MoneyReceive01Icon"
 import TaskAdd01Icon from "@hugeicons/core-free-icons/TaskAdd01Icon"
 import { requestVoiceNote } from "@/components/voicenote/voiceIntent"
 
-/**
- * "Yeni"nin seçenekleri: Self Servis'in üç talebi, görev ve toplantı (Takvim'de açılır). Kısa adlar.
- * Karşılama çekmecesinin kapsülü ve Kadran'ın telefon çubuğundaki küre aynı listeyi kullanır.
- */
 export const NEW_ITEMS = [
   { kind: "leave", label: "insight.welcome.menu.leave", icon: Beach02Icon, need: "selfService" },
   {
@@ -33,17 +29,11 @@ export const NEW_ITEMS = [
   },
 ]
 
-/** Talebin açıldığı adres: görev ve toplantı Planlama'da, gerisi Self Servis'te. */
 export const newItemPath = (kind) =>
   kind === "task" || kind === "meeting" ? `/plan?new=${kind}` : `/self-service?new=${kind}`
 
-// Kadran'ın sırası (ürün sahibinin söylediği): izin, masraf, avans, toplantı, görev, sesli not.
 const KADRAN_ORDER = ["leave", "expense", "advance", "meeting", "task"]
 
-/**
- * Kadran'ın "Yeni" kısayolları (kürenin menüsü ve telefonun küresi): kişinin açabildiği talepler,
- * toplantı ve görev (adresle), sonda sesli not (header'daki pencere; To Do'yu görene). Kısa adlar.
- */
 export function newActions(access, t, navigate) {
   const byKind = Object.fromEntries(NEW_ITEMS.map((it) => [it.kind, it]))
   const out = KADRAN_ORDER.map((k) => byKind[k])

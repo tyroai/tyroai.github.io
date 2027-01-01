@@ -1,9 +1,5 @@
 import { useCallback, useState } from "react"
 
-/**
- * localStorage'da tutulan açık/kapalı tercihi (ör. katlanan bir kartın durumu). Depolama
- * kapalıysa (gizli pencere, kota) tercih yalnız bu oturumda yaşar; hata fırlatılmaz.
- */
 export function useStoredFlag(key, initial) {
   const [value, setValue] = useState(() => {
     try {
@@ -19,7 +15,6 @@ export function useStoredFlag(key, initial) {
       try {
         window.localStorage.setItem(key, next ? "1" : "0")
       } catch {
-        /* yalnız oturumluk */
       }
     },
     [key],

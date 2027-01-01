@@ -1,23 +1,11 @@
-/* Telefonda karşılama çekmecesi (WelcomeDrawer). Boyu ekranın ~%58'i (ürün sahibinin örneği);
-   kısa telefonda en az 22rem, uzunda en çok 36rem. Üstte cam avatar ve cam çan, ortada büyük
-   selamlama + simgeli satırlar + öneri kartı (welcomeRows.css), altta tutamak ve koyu cam kapsül
-   (welcomeActions.css). Yazı boyu JS'te kutuya sığdırılır (useFitText, 19 → 15 px; selamlama 1,8em);
-   iki ton ve zeminin durakları paletten ölçülür (useWelcomeInk → --welcome-base · --welcome-mark ·
-   --welcome-g0…6). Zemin welcomeBackdrop.css'te, pullar welcomeTokens.css'te. Cam yüzeyde
-   backdrop-filter yok: altında ışık süzülüyor. */
 .welcome-root {
   position: fixed;
   inset: 0;
   z-index: 80;
   overscroll-behavior: contain;
-  /* Başka bir modal pencere gövdeyi dokunmaya kapatsa da (Radix: body pointer-events none) çekmece
-     sürüklenir ve kapanır: karşılama açıkken en etkin yüzey o. */
   pointer-events: auto;
 }
 
-/* Çekmecenin dışı bulanık: dikkat çekmecede, arkadaki sayfa karışmaz. Bulanıklık yarıçapı sabit;
-   görünürlüğü açıklıkla (`progress`, satır içi opacity) gelir ve gider — sürükleyip kapatırken
-   parmakla birlikte kalkar. Yarıçap canlandırılmaz (her karede yeniden hesap, performance.md). */
 .welcome-scrim {
   position: absolute;
   inset: 0;
@@ -28,7 +16,6 @@
 .dark .welcome-scrim {
   background: rgb(0 0 0 / 0.45);
 }
-/* Saydamlık azaltılmışsa bulanıklık yok, karartı biraz koyu. */
 @media (prefers-reduced-transparency: reduce) {
   .welcome-scrim {
     -webkit-backdrop-filter: none;
@@ -58,7 +45,6 @@
     0 30px 60px -30px color-mix(in oklch, var(--welcome-g6, var(--brand-via)) 75%, transparent),
     0 10px 24px -18px rgb(0 0 0 / 0.45);
 }
-/* Alt kenarda ince ışık çizgisi: kalın bir camın kenarı gibi. */
 .welcome-panel::after {
   content: "";
   position: absolute;
@@ -69,17 +55,12 @@
   pointer-events: none;
 }
 
-/* Üst sıra: solda TYRO'nun küresi (yuvasız, sohbet), sağda cam çan; ikisinin merkezi aynı çizgide,
-   kürenin sol kenarı yazının sol kenarıyla aynı hizada (örnekteki gibi). */
 .welcome-top {
   display: flex;
   align-items: center;
   justify-content: space-between;
   padding: calc(env(safe-area-inset-top) + 0.625rem) 1.3125rem 0;
 }
-/* Sol üstte kişinin avatarı, camın kendisi (ürün sahibi: "avatarı direk cam yap"): 36 px (çanla aynı),
-   dokunma alanı 44 px. Fotoğraf tam boy, üstüne camın ışık kenarı ve hafif parlaklığı biner
-   (`data-over`); fotoğraf yoksa baş harfler beyaz, cam diskin üstünde. */
 .welcome-avatar {
   position: relative;
   display: grid;
@@ -111,16 +92,12 @@ img.welcome-avatar-face {
   width: 2.25rem;
   height: 2.25rem;
 }
-/* Fotoğrafın üstündeki cam: dolgu yalnız üst yarıda hafif parlaklık (fotoğraf soluklaşmasın). */
 .welcome-glass[data-over] {
   background: linear-gradient(180deg, rgb(255 255 255 / 0.26), rgb(255 255 255 / 0) 55%);
 }
 .welcome-avatar:active {
   transform: scale(0.94);
 }
-/* CAM (avatar ve çan): bulanıklık yok — altında ışık süzülüyor, her karede yeniden bulanıklaşırdı
-   (`.claude/rules/performance.md`); cam katmanlarla: yukarıdan aşağı solan dolgu, üstte keskin ışık
-   kenarı, ince beyaz kıyı, altta yansıma ve yumuşak gölge (Apple'ın cam düğmeleri gibi). */
 .welcome-glass {
   position: absolute;
   inset: 0.25rem;
@@ -134,8 +111,6 @@ img.welcome-avatar-face {
   pointer-events: none;
   transition: background-color 150ms ease;
 }
-/* Cam çan: görünen daire 36 px (avatarla aynı), dokunma alanı 44 px; görünen kenarı sağ kenara,
-   avatarınki sol kenara aynı uzaklıkta. */
 .welcome-btn {
   position: relative;
   display: grid;
@@ -171,22 +146,15 @@ img.welcome-avatar-face {
   outline-offset: 2px;
 }
 
-/* Yazı üst sıra ile tutamağın arasında ortalı (örnekte yüksekliğin ~%40–70'i): üstte hava payı. */
 .welcome-body {
   display: flex;
   flex: 1 1 auto;
   flex-direction: column;
-  /* Taşarsa yukarı değil aşağı taşar: selamlama avatar sırasına binmez. */
   justify-content: safe center;
   min-height: 0;
-  /* Üst sıradaki avatar ve çandan nefes payı: selamlama onlara bitişik duruyordu (ürün sahibi). */
   padding: 0.875rem 1.375rem 0.75rem;
 }
 
-/* İki ton yalnız renkle (örnekteki gibi kalınlık aynı): normal yazı zeminin koyu tonunda
-   (--welcome-base, yarı saydam: zemin değiştikçe tonu da değişir), ad ve değerler beyaz
-   (--welcome-mark); değerin kesri küçük. Hiyerarşi boy ve ağırlıkla (Apple): selamlama büyük, sıkı
-   satır ve eksi harf aralığı; satırlar bir boy küçük, rahat satır aralığı. */
 .welcome-text {
   font-size: 19px;
   font-weight: 600;
@@ -209,8 +177,6 @@ img.welcome-avatar-face {
 .welcome-mark {
   color: var(--welcome-mark);
 }
-/* Ayrıntısı olan vurgu (kartta): noktalı alt çizgi tıklanabildiğini söyler; üstüne gelince ve
-   ipucu açıkken hafif zemin. Dokunmatikte görünmez pay hedefi 44 px'e tamamlar. */
 .welcome-mark-tip {
   position: relative;
   display: inline;
@@ -250,9 +216,6 @@ img.welcome-avatar-face {
 .welcome-nowrap {
   white-space: nowrap;
 }
-/* Kesir küçük ama değerin renginde (yarısı beyaz yarısı koyu saat tek parça okunmuyordu): saatin
-   dakikası tabanda; derecenin işareti üstte, üst kenarı rakamın üstüyle aynı hizada (ölçüldü: 0,52em'de
-   1,2 px yukarı taşıyordu). */
 .welcome-minor {
   color: inherit;
   font-size: 0.6em;
@@ -273,7 +236,6 @@ img.welcome-avatar-face {
   background: color-mix(in oklch, var(--welcome-mark) 22%, transparent);
 }
 
-/* Tutamak kapsülün üstünde: çizilen çubuk sürüklenir (çekmecenin her yeri gibi), dokununca kapanır. */
 .welcome-grip {
   display: grid;
   place-items: center;

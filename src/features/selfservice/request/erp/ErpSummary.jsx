@@ -18,7 +18,6 @@ import { capFirst } from "../formUi"
 import { leaveKindLabel } from "../requestCard"
 import { CARD, RULE } from "../expense/summary/summaryUi"
 
-// Masraf penceresinin dili: bölüm adı (gözden geçirme adımı), büyük toplam (özet kartı).
 const EYEBROW = "text-[0.75rem] font-semibold uppercase tracking-[0.07em] text-muted-foreground"
 const FIGURE = "font-semibold leading-[1.15] tracking-[-0.025em] tabular-nums"
 
@@ -27,7 +26,6 @@ const dateOf = (iso) => {
   return new Date(y, m - 1, d)
 }
 
-/** Etiket · değer satırları (masraf sahibi, şirket, açıklama…). */
 function Facts({ items }) {
   return (
     <dl className="grid grid-cols-1 gap-x-5 gap-y-2 text-[0.875rem] min-[480px]:grid-cols-[minmax(0,8.5rem)_1fr] min-[480px]:gap-y-2">
@@ -49,8 +47,6 @@ function LeaveCard({ plan }) {
   const start = dateOf(r.start)
   const end = dateOf(r.end)
   const days = withHalf(leaveWorkdays(start, end), r.half)
-  // Kişinin seçtiği ad başlıkta; ERP'nin adı farklıysa koduyla yanında (babalık izni ERP'de
-  // "Doğum İzni", TR03 — annenin izni "Analık Doğum İzni", TR04).
   const erpName = t(`selfService.leaveType.${plan.code}`)
   const chosen = leaveKindLabel(t, locale, plan.kind) ?? erpName
   const same = chosen.toLocaleLowerCase(locale) === erpName.toLocaleLowerCase(locale)
@@ -101,7 +97,6 @@ function LeaveCard({ plan }) {
   )
 }
 
-/** İş avansı: büyük tutar, altında ERP'ye giden alanlar (kişi, tarih, amaç, yer, şirket…). */
 function AdvanceCard({ plan }) {
   const { t, locale } = useLocale()
   const r = plan.record
@@ -120,7 +115,6 @@ function AdvanceCard({ plan }) {
   )
 }
 
-/** Temsilci: kimin, hangi tarihler arası, kapsam. */
 function DelegateCard({ plan }) {
   const { t, locale } = useLocale()
   const days = leaveWorkdays(plan.start, plan.end)
@@ -168,7 +162,6 @@ function DelegateCard({ plan }) {
   )
 }
 
-/** Bir kalem: "12 Eki · Ulaşım (Yurtiçi)" ve tutarı; altında yer, fiş no, firma, açıklama. */
 function Line({ n, line }) {
   const { t, locale } = useLocale()
   const r = line.record
@@ -258,11 +251,6 @@ function ExpenseCard({ plan, files, ownerName }) {
   )
 }
 
-/**
- * ERP'ye yazılacak değerlerin kartı — masraf penceresinin özet kartıyla aynı dil: izinde ERP'nin
- * izin türü (kodu yanında), tarih ve iş günü; masrafta büyük toplam, başlık bilgileri, kalemler
- * ve fişler. Değerler `plan`dan (`erpPayloads.js`): ekranda görünen, ERP'ye giden kayıttır.
- */
 export function ErpSummary({ kind, state, dim = false }) {
   return (
     <div className={cn("transition-opacity duration-300", dim && "opacity-55")}>

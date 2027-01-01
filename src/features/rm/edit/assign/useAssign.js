@@ -15,10 +15,6 @@ import { rowSig, saveTeam } from "@/features/rm/lib/edit/ops"
 
 const sum = (m) => Object.values(m).reduce((a, b) => a + b, 0)
 
-/**
- * Kişi ata penceresinin durumu (şartname v6.2): satırlar, ★ yöneticiler, ekip sekmesi; satır
- * toplamı ve kapasite durumu; kaydetmeye hazırlık (doğrulama + aşım denetimi + yazma işlemi).
- */
 export function useAssign({ st, plan, pid, pend = null }) {
   const p = st.projects.find((x) => x.id === pid)
   const kit = useMemo(() => loadKit(st, plan), [st, plan])
@@ -37,7 +33,6 @@ export function useAssign({ st, plan, pid, pend = null }) {
   const [tab, setTab] = useState(() => (!cats.open && cats.teams[0]) || allTeams[0])
   const [bad, setBad] = useState(null)
 
-  // Proje tarihlerinde boş saat ve doluluk: seçicide sıralama ve "… s öner".
   const free = useMemo(() => {
     const out = new Map()
     for (const o of kit.suggest(pid, PS, PE, null, "")) out.set(o.r.id, { avg: o.avg, pct: o.pct })
@@ -59,7 +54,6 @@ export function useAssign({ st, plan, pid, pend = null }) {
     [kit, unchangedManual, st, pid],
   )
 
-  /** Satırın kapasite durumu: none · manual · suggest {h, free} · ot {ot} · ok. */
   const rowLoad = useCallback(
     (x) => {
       if (!x.from || !x.to || x.to < x.from) return { kind: "none" }
@@ -136,7 +130,6 @@ export function useAssign({ st, plan, pid, pend = null }) {
     })
   }, [])
 
-  /** Kaydetmeye hazırlık: { bad } ya da { check (aşım ya da null), op(res) → yazma işlemi }. */
   const prepare = useCallback(() => {
     const err = validateRows(rows, PS, PE)
     if (err) {

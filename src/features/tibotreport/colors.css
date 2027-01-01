@@ -1,6 +1,3 @@
-/* tyroTicket renk dili. Ana renk: seçili dönem. Turuncu: dikkat. Yeşil: iyi. Kırmızı: yalnız en kötü dilim.
-   Konunun rengi her sekmede aynıdır; yanında hep adı yazar, renk tek başına bir şey söylemez.
-   Sıra, yan yana gelen renkler renk körlüğünde de ayrılsın diye ölçülerek seçildi. */
 [data-topic="0"] {
   --trp-hue: color-mix(in oklab, var(--foreground) 42%, var(--card));
 }
@@ -61,7 +58,6 @@
   font-weight: 600;
 }
 
-/* Tabloda departman ve ekip çubuğu: turuncu uç, üç günü aşan kısım. */
 .trp-split {
   display: flex;
   gap: 2px;
@@ -102,7 +98,6 @@
   gap: 0.375rem;
 }
 
-/* Çubuklar: en yüksek ay ve olağan dışı hafta turuncu. */
 .trp-bar[data-peak] .trp-bar-fill {
   background: var(--tone-warn);
 }
@@ -122,7 +117,6 @@
   stroke: var(--success);
 }
 
-/* Kapanma süresi: hızlıdan yavaşa yeşilden kırmızıya. */
 .trp-shares [data-level] .trp-row-track span {
   background: var(--trp-level);
 }

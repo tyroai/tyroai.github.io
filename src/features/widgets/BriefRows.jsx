@@ -25,7 +25,6 @@ const TONE = {
   tibot: "bg-violet-500/12 text-violet-600 dark:text-violet-400",
   tibotWaiting: "bg-violet-500/12 text-violet-600 dark:text-violet-400",
 }
-// "Ayrıca" satırında zemin yok: ikon ve sayı satırlarla aynı tonda (küçük yazıda AA için 700).
 const INK = {
   invites: "text-brand",
   mail: "text-sky-700 dark:text-sky-400",
@@ -35,30 +34,13 @@ const INK = {
   tibot: "text-violet-700 dark:text-violet-400",
   tibotWaiting: "text-violet-700 dark:text-violet-400",
 }
-// Eşit genişlikli haplar (sütunu doldurur): sayılar ve düğmeler alt alta hizalı.
-// Dokunmatikte hap satırın boyunca basılır (32px), görünüşü aynı.
-// Sığmayan kartta (içerik < 360px: telefon, mini kart) adlar kısa ("Posta"), "Ayrıca" satırı
-// ikon ve sayı; en darda (< 240px) kısayol sütunu da yok — satırın kendisi ayrıntıyı açar.
-// Izgara satır içi stille üç sütuna iner (yeni sınıf yok).
 const COMPACT_PX = 360
 const NARROW_PX = 240
-// En dar kartta (liste < 180px: 1366–1440'ta mini kart) "Ayrıca:" etiketi ekran okuyucuya: üç
-// ikon ve sayı ancak sığıyor.
 const TINY_PX = 180
 const span = (narrow, n) => (narrow ? { gridColumn: `span ${n - 1} / span ${n - 1}` } : undefined)
 const ACTION =
   "relative inline-flex h-6 w-full items-center justify-center rounded-full border border-border bg-background/60 px-2 text-[0.6875rem] font-medium text-foreground/80 transition after:absolute after:inset-x-0 after:-inset-y-1 pointer-coarse:after:content-[''] hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
 
-/**
- * Brifing satırları — Anasayfa özetinin kapı davranışı: satırın etiketi ve
- * sayısı tek bir tetik; üstüne gelince (farede) ya da basınca ilk kayıtları
- * gösteren ipucu açılır, kayda basınca önizleme, dipte ilgili yer (panel,
- * To-Do, Keşfet). Sağdaki hap o işin kısayolu. "Ayrıca" satırındaki her terim
- * de aynı ipucunu açar. Izgara alt ızgaralı: sayı ve hap sütunları her
- * satırda aynı yerde. İpuçları (`tips`) kartın `useBriefTips`inden: cümledeki
- * toplantılarla aynı önizleme penceresi. `oof`: başta "otomatik yanıtın hâlâ açık" satırı
- * (`OofRow`).
- */
 export function BriefRows({ shown, rest, tips: TIP, todoOpen, fresh, oof }) {
   const { t, locale } = useLocale()
   const list = useRef(null)
@@ -66,8 +48,6 @@ export function BriefRows({ shown, rest, tips: TIP, todoOpen, fresh, oof }) {
   const narrow = useNarrow(list, NARROW_PX)
   const tiny = useNarrow(list, TINY_PX)
   const shortcut = (item) => {
-    // Satırın kendi ipucunun aynısı: davet listesi koyu yüzey için tasarlandı (beyaz
-    // açılır kutuda yazıları görünmüyordu); telefonda alttan panel.
     if (item.id === "invites")
       return (
         <InsightTip {...TIP.invites} side="bottom" align="end">
@@ -142,8 +122,8 @@ export function BriefRows({ shown, rest, tips: TIP, todoOpen, fresh, oof }) {
                   </span>
                 )}
               </span>
-              {/* Yeni veri gelince kart yeniden girmez: yalnız değişen rakam yerinde kayar. Sayının
-                  altçizgisi yok: tıklanan satırın tamamı (Anasayfa denetimi B-13). */}
+              {
+}
               <span className="text-end text-[0.9375rem] font-semibold tabular-nums">
                 <RollText text={formatCount(locale, item.n)} />
               </span>
@@ -152,7 +132,7 @@ export function BriefRows({ shown, rest, tips: TIP, todoOpen, fresh, oof }) {
           {!narrow && <span className="ps-1">{shortcut(item)}</span>}
         </li>
       ))}
-      {/* Fazlası tek satırda; her terim kendi ipucunu açar. */}
+      { }
       {rest.length > 0 && (
         <AlsoRow rest={rest} tips={TIP} narrow={narrow} tiny={tiny} compact={compact} />
       )}
@@ -160,10 +140,6 @@ export function BriefRows({ shown, rest, tips: TIP, todoOpen, fresh, oof }) {
   )
 }
 
-/**
- * "Ayrıca" satırı. Adlar sığmazsa (büyük sayı, uzun dil) ikon ve sayıya iner: yazı kartın
- * kenarında yarıda kesilmez. Ölçü kopyası görünmez ve etkileşimsiz (`useFits`).
- */
 function AlsoRow({ rest, tips: TIP, narrow, tiny, compact }) {
   const { t, locale } = useLocale()
   const box = useRef(null)
@@ -177,7 +153,7 @@ function AlsoRow({ rest, tips: TIP, narrow, tiny, compact }) {
       className="relative col-span-4 flex h-8 min-w-0 items-center gap-x-3 overflow-hidden rounded-xl bg-muted/40 px-2.5 text-[0.75rem] text-muted-foreground"
     >
       <span className={cn("shrink-0", tiny && "sr-only")}>{t("widgets.brief.alsoLabel")}</span>
-      {/* Terimler satırlardaki gibi ikonlu ve renkli: ayraç noktası gerekmez. */}
+      { }
       {rest.map((x) => (
         <span key={x.id} className="inline-flex shrink-0 items-center gap-1">
           <HugeiconsIcon
@@ -187,7 +163,7 @@ function AlsoRow({ rest, tips: TIP, narrow, tiny, compact }) {
             strokeWidth={2}
           />
           <InsightTerm tone="via" {...TIP[x.id]}>
-            {/* Dar kartta ikon ve sayı: ad ekran okuyucuya, ipucu dokununca. */}
+            { }
             <span className={cn(short && "sr-only")}>{t(`widgets.brief.item.${x.id}`)} </span>
             <span className={cn("font-semibold tabular-nums", INK[x.id])}>
               {formatCount(locale, x.n)}
@@ -213,11 +189,6 @@ function AlsoRow({ rest, tips: TIP, narrow, tiny, compact }) {
   )
 }
 
-/**
- * Otomatik yanıt hatırlatması — satırların biçiminde, sayısız ve ipuçsuz. Kapatmak Outlook'ta
- * (yeni sekme; yazma izni istemiyoruz): hap gideceği yeri adıyla ve oklu simgeyle söyler — "To-Do"
- * hapı gibi; her dilde aynı genişlik.
- */
 function OofRow({ narrow }) {
   const { t } = useLocale()
   return (

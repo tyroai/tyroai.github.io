@@ -4,23 +4,6 @@ import ArrowUpRight01Icon from "@hugeicons/core-free-icons/ArrowUpRight01Icon"
 import { useLocale } from "@/hooks/useLocale"
 import { cn } from "@/lib/utils"
 
-/**
- * BENTO PARÇALARI — Akışım ve To-Do'nun kart dili, Keşfet'in iki panosu için
- * tek yerde (2026-10-01: Dosyalarım ve Sana özel). Kaynak To-Do'nun karşılama
- * panosu (`TodoHero.jsx`); kurallar orada yazılı:
- *
- * - `.ms-surface` kabuk, 28px köşe, 20px dolgu, sessiz 13px başlık.
- * - Renkli kart TEK (karşılama); gerisi beyaz — hiyerarşiyi o kuruyor.
- * - Her KPI kartı bir KAPI: basınca aşağıdaki liste o görünüme geçer.
- * - "Soramadık ≠ sıfır": okunamayan sayı "—" ve tek cümle (`KpiUnavailable`).
- *
- * ⚠️ To-Do ve Akışım BU MODÜLE TAŞINMADI: ikisi kendi kopyalarını taşıyor ve
- * taşımak piksel karşılaştırması isteyen ayrı bir iş.
- * ⚠️ Kart başlığı bir DÜĞMENİN içindeyse `as="span"`: `<button>` içinde `h3`
- * geçersiz HTML (ekran okuyucu başlık listesinde düğmenin yarısını okur).
- * ⚠️ Yalnız bileşen ihraç eder (React Refresh); mürekkep sabiti
- * `lib/gradientInk.js` › `HERO_INK`.
- */
 
 export function BentoCard({ as: Tag = "section", children, className, ...rest }) {
   return (
@@ -54,10 +37,6 @@ export function BentoTitle({ as: Tag = "h3", children, icon, action, className }
 const KPI =
   "ms-surface group/kpi relative flex min-w-0 flex-col rounded-[1.75rem] p-5 text-left outline-none transition focus-visible:ring-2 focus-visible:ring-brand/40 hover:bg-accent/30"
 
-/**
- * Kartın tamamı bir düğme (içinde başka etkileşimli öğe YOK). `aria-pressed`
- * verilirse seçili kart halkayla işaretlenir (süzgeç kapısı).
- */
 export function KpiButton({ onClick, label, className, children, ...rest }) {
   return (
     <button
@@ -76,7 +55,6 @@ export function KpiButton({ onClick, label, className, children, ...rest }) {
   )
 }
 
-/** Kartın tamamı bir bağlantı (uygulama içi gezinme — geçmişe YAZILIR). */
 export function KpiLink({ to, onClick, label, className, children, ...rest }) {
   return (
     <Link {...rest} to={to} onClick={onClick} aria-label={label} className={cn(KPI, className)}>
@@ -85,11 +63,6 @@ export function KpiLink({ to, onClick, label, className, children, ...rest }) {
   )
 }
 
-/**
- * Kartın sağ üstündeki tek ok — Anasayfa'nın "Bugünün odağı" kartının oku
- * (`FocusCard` › `todoArrow`). Kartın gövdesi başka bir iş yapıyorsa
- * (satırlar, düğmeler) "hepsini aç" bu oktur.
- */
 export function CardArrow({ to, label, onClick, className }) {
   return (
     <Link
@@ -111,12 +84,6 @@ export function Skel({ className }) {
   return <span aria-hidden="true" className={cn("ms-skeleton block rounded-full", className)} />
 }
 
-/**
- * Bir METİN SATIRININ iskeleti: kutusu gerçek satırla aynı yükseklikte, çünkü
- * içinde aynı yazı sınıfıyla görünmez bir boşluk duruyor (`text` gerçek
- * satırın sınıfı). Çıplak `h-3` çubuk satırdan 4-5px kısa kalıyor ve içerik
- * gelince kart o kadar uzuyordu (To-Do'nun ölçülmüş dersi).
- */
 export function SkelLine({ text = "text-[0.75rem] leading-snug", width = "w-24", className }) {
   return (
     <span aria-hidden="true" className={cn("relative block", text, width, className)}>
@@ -126,11 +93,10 @@ export function SkelLine({ text = "text-[0.75rem] leading-snug", width = "w-24",
   )
 }
 
-/** Sayı SORULAMADI: sahte bir "0" değil "—" ve sebebin tek cümlesi. */
 export function KpiUnavailable({ label, big = "text-[2.5rem]", className }) {
   return (
     <div className={cn("mt-auto pt-6", className)}>
-      {/* Boy ÖNCE: tailwind-merge sonra gelen yazı boyu sınıfıyla `leading-none`ı siliyordu. */}
+      { }
       <span
         className={cn(
           big,
@@ -144,11 +110,6 @@ export function KpiUnavailable({ label, big = "text-[2.5rem]", className }) {
   )
 }
 
-/**
- * Bölüm kaşı — büyük harfle çizildiği için `lang` taşır ("İ" Türkçede noktalı
- * kalsın). ⚠️ Marka adı taşıyan kaşta `lang="en"` verilir: Türkçe büyük harf
- * kuralı "OneDrive"ı "ONEDRİVE" yapıyordu (ekran görüntüsüyle görüldü).
- */
 export function Eyebrow({ children, className, lang }) {
   const { locale } = useLocale()
   return (
@@ -165,7 +126,6 @@ export function Eyebrow({ children, className, lang }) {
   )
 }
 
-/** Listenin üstündeki not: kehribar (kısmi sonuç) ya da soluk (kapsam). */
 export function BentoNotice({ tone = "muted", children, className }) {
   return (
     <p

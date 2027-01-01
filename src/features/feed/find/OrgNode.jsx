@@ -13,10 +13,6 @@ const PILL =
 
 const cardPerson = (p) => ({ name: p.name, address: p.address, title: p.title })
 
-/**
- * Ağacın bir düğümü: basınca ağaç o kişiye taşınır; sağdaki kart düğmesi kişi kartını açar
- * (iki KARDEŞ düğme, iç içe değil). `line`: zincirde bir alttaki düğüme inen çizgi.
- */
 export function OrgNode({ person, photo, onFocus, line = false }) {
   const { t } = useLocale()
   const sub = [person.title, person.department].filter(Boolean).join(" · ")
@@ -73,7 +69,6 @@ export function OrgNode({ person, photo, onFocus, line = false }) {
   )
 }
 
-/** Ağacın odağındaki kişi: zincirin sonunda, marka yıkamalı kart; kart · sohbet · e-posta. */
 export function OrgFocus({ person, photo, presence }) {
   const { t } = useLocale()
   const where = [person.department, person.office].filter(Boolean).join(" · ")

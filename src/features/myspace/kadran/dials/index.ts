@@ -4,7 +4,6 @@ import { smart } from "./smart"
 import { tyro } from "./tyro"
 import type { DialFace, DialId } from "./types"
 
-/** Dört kadran yüzü (seçicideki sırayla). Varsayılan Tyro (ürün sahibi). */
 export const DIALS: Record<DialId, DialFace> = {
   saat: classic,
   dijital: digital,

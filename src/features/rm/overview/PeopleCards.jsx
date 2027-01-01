@@ -31,13 +31,10 @@ function MonthChip({ x, label, locale }) {
   )
 }
 
-// Kartta üç kişi; gerisi okla sayfalanır (Ekip kapasitesi kartı gibi). Son sayfa kısa kalsa da
-// liste üç satır boyunu korur: altlık yerinden oynamaz.
 const PAGE = 3
 const LIST = "flex flex-col"
 const FULL = "min-h-[9.125rem]"
 
-/** Kişi kartının altlığı: "1–3 / 8 kişi", noktalar, ‹ ›. */
 function PeoplePager({ pg, total }) {
   const { rt } = useRmText()
   if (pg.pages < 2) return null
@@ -73,7 +70,6 @@ function PersonRow({ o, people, onOpen, children, sub }) {
   )
 }
 
-/** Aşırı yüklenen kişiler: bu ay ya da gelecek ay kapasitesi aşılanlar, en yüksek önce. */
 export function OverloadedCard({ ov, onPerson }) {
   const { rt, locale } = useRmText()
   const { params, people } = useRm()
@@ -116,7 +112,6 @@ export function OverloadedCard({ ov, onPerson }) {
   )
 }
 
-/** Boş kapasitesi olanlar: bu ay yarıdan az dolu, en çok boş günü olan önce. */
 export function IdleCard({ ov, onPerson }) {
   const { rt, locale } = useRmText()
   const { params, people } = useRm()
@@ -162,7 +157,6 @@ export function IdleCard({ ov, onPerson }) {
   )
 }
 
-/** Yapılacak işler: açık projelerde biten / toplam iş; kalan işi çok olan önce. */
 export function TodoCard({ ov, onProject }) {
   const { rt } = useRmText()
   const { params } = useRm()
@@ -180,7 +174,6 @@ export function TodoCard({ ov, onProject }) {
       {list.length === 0 ? (
         <CardEmpty>{rt("rm.detail.todo.empty")}</CardEmpty>
       ) : (
-        // İlk beş iş görünür; komşu kart uzunsa liste onu doldurur, gerisi kaydırılır.
         <ul ref={capRef} className="flex grow flex-col overflow-y-auto [scrollbar-width:thin]">
           {list.slice(0, 10).map((r) => (
             <li key={r.id} data-row className="border-b border-border/50 last:border-0">

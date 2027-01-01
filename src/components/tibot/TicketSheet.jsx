@@ -16,13 +16,11 @@ import { TicketTranslate } from "./translate/TicketTranslate"
 import { useTicketTranslation } from "./translate/useTicketTranslation"
 import "./tibot.css"
 
-/** Ticket'ta aç: uzman (atanan ya da ekipte) talep ekranına, talep eden self servis ekranına. */
 function useOpenInXurrent(row, ticket) {
   const staff = ticket.data?.staff ?? row?.bucket !== "mine"
   return () => window.open(ticketUrl(row.requestId, staff), "_blank", "noopener,noreferrer")
 }
 
-/** Çevrilecek metinler: konu ve notların yazısı (görsel ve bağlantı işaretleri ayıklanmış). */
 function useTicketTexts(head, notes) {
   return useMemo(
     () => [head?.subject ?? "", ...(notes ?? []).map((n) => noteText(n.text).text)],
@@ -30,11 +28,6 @@ function useTicketTexts(head, notes) {
   )
 }
 
-/**
- * Talebin ayrıntısı — Self Servis kaydının penceresiyle aynı: masaüstünde ortada pencere (üst
- * şerit: kapat, "Ticket talebi", "Ticket'ta aç"), telefonda alttan çekmece (eylem alt şeritte).
- * `row` listeden gelir (`bucket` alanıyla); kapanınca odak açan satıra döner.
- */
 export function TicketSheet({ row, onOpenChange }) {
   const { t } = useLocale()
   const mobile = useIsMobile()
@@ -51,7 +44,6 @@ export function TicketSheet({ row, onOpenChange }) {
       notes={notes}
       status={ticket.status}
       tx={tr.tx}
-      // Kendi açtığın ve işini yapmadığın talep: "Senden yanıt bekleniyor".
       mine={row.bucket === "mine" && !ticket.data?.staff}
     />
   )
@@ -76,7 +68,7 @@ export function TicketSheet({ row, onOpenChange }) {
         className="max-h-[92dvh] data-[side=bottom]:h-[92dvh]"
         footer={
           <div className="rw-foot flex gap-2">
-            {/* Telefonda tarayıcı çoğu zaman cihazda çeviremez: yalnız destek varsa görünür. */}
+            { }
             {tr.ready && <TicketTranslate tr={tr} disabled={ticket.status === "loading"} />}
             {action("flex-1 justify-center")}
           </div>

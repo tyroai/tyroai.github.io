@@ -6,16 +6,6 @@ import { ORB_ROTATE_MS } from "@/features/myspace/lib/orbSuggest"
 import { cn } from "@/lib/utils"
 import "./orbNext.css"
 
-/**
- * Küre kartının oku ("Başka öneri", `useOrbDeck`): sahne kartlarında üst satırın sonunda,
- * kutlama slaytında kartın sol alt köşesinde (`corner`). Kendiliğinden dönüşte çevresinde dolan
- * halka sıradakine kalan süreyi gösterir. Oka basıldıysa yeni slaytın oku takılınca odağı alır
- * (`deck.claimFocus`): yeni kart eskisi çekildikten sonra gelir. Sıra ve sayı adında
- * ("Başka öneri (2/5)"). Tek slaytta yok. Bulanık cam yok: camın içinde dolan halka her karede
- * bulanıklığı yeniden hesaplatırdı (docs/performance.md). `onCard`: beyaz kartın içinde marka
- * tonu. `slop`: dokunmatikte görünür boy 32 px kalır, dokunma alanı görünmez bir payla 44 px
- * (kartın üst satırı büyümesin).
- */
 export function OrbNext({ deck, corner = false, onCard = false, slop = false }) {
   const { t } = useLocale()
   const ref = useRef(null)
@@ -35,7 +25,6 @@ export function OrbNext({ deck, corner = false, onCard = false, slop = false }) 
       onClick={deck.next}
       aria-label={label}
       title={label}
-      // Köşe konumu satır içi (başlangıç CSS'ine yeni sınıf girmesin).
       style={{
         "--orb-rotate": `${ORB_ROTATE_MS}ms`,
         ...(corner ? { bottom: "0.75rem", insetInlineStart: "0.75rem" } : null),

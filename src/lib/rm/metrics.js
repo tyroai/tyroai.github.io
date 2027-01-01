@@ -1,6 +1,3 @@
-// Kapasite ölçüleri (şartname "Kapasite analizi"): kişi × ay kovası. İki ölçü:
-// proje doluluğu = (proje + PMO yönetimi) ÷ proje kapasitesi (varsayılan);
-// toplam iş yükü = proje + destek + yazılımcıyla çalışma + kapanış + proje dışı iş ÷ çalışma saati.
 import { capOf, personHours } from "./engine/capacity"
 import { monthEnd, monthKey, monthStart, toDay, todayDay, yearMonth } from "./engine/dates"
 
@@ -20,7 +17,6 @@ const zero = () => ({
   per: {},
 })
 
-/** [from, to] aralığındaki aylar: { key, from, to, y, m }. */
 export function monthsBetween(from, to) {
   const out = []
   let [y, m] = yearMonth(from)
@@ -38,7 +34,6 @@ export function monthsBetween(from, to) {
   return out
 }
 
-/** Dönem: "3" | "6" | "12" ay (bu aydan) ya da "all" (projelerin tamamı). */
 export function periodRange(st, plan, period, today = todayDay()) {
   if (["3", "6", "12"].includes(String(period))) {
     let [y, m] = yearMonth(today)
@@ -60,7 +55,6 @@ export function periodRange(st, plan, period, today = todayDay()) {
   return { from: monthStart(a), to: monthEnd(Math.max(a, b)) }
 }
 
-/** Kaynak türü: PMO/Yönetim projeleri yönetir, yazılım tam gün geliştirir, danışman destek verir. */
 export function kindOf(plan, r) {
   if (plan.teams.group(r.baseTeam ?? r.team) === "pmo") return "pmo"
   return plan.teams.isFullDay(r) ? "dev" : "cons"
@@ -86,7 +80,6 @@ function finish(b) {
   return b
 }
 
-/** Kişinin ay ay saatleri ve dönem toplamı: { M: {ay: kova}, T: toplam, kind }. */
 export function personBuckets(st, plan, r, months) {
   const M = {}
   for (const mo of months) M[mo.key] = zero()
@@ -148,14 +141,12 @@ export function personBuckets(st, plan, r, months) {
   return { M, T: finish(T), kind }
 }
 
-/** Kovaların toplamı (ekip ya da tüm IT). */
 export function sumBuckets(list) {
   const out = zero()
   for (const b of list) for (const f of FIELDS) out[f] += b[f] || 0
   return finish(out)
 }
 
-/** Doluluk oranı (0–∞); kapasite yoksa null. `measure`: "project" | "load". */
 export function ratio(b, measure = "project") {
   if (!b) return null
   if (measure === "load") return b.wh > 0 ? b.load / b.wh : null
@@ -163,7 +154,6 @@ export function ratio(b, measure = "project") {
   return b.pj > 0 ? Infinity : null
 }
 
-/** Dikkat düzeyi: yalnız dikkat isteyen hücre renk alır. */
 export function level(x) {
   if (x == null) return "none"
   if (x > 1.0001) return "over"
@@ -171,21 +161,15 @@ export function level(x) {
   return "ok"
 }
 
-/**
- * Ölçünün payı ve paydası: proje doluluğunda proje saati ÷ proje kapasitesi (rutin işler düşülmüş),
- * toplam iş yükünde proje + rutin iş ÷ mesai. Sayfa, ağaç, panel ve ipuçları aynı sayıyı söyler.
- */
 export function partsOf(b, measure = "project") {
   return measure === "load" ? { a: b?.load ?? 0, c: b?.wh ?? 0 } : { a: b?.pj ?? 0, c: b?.cap ?? 0 }
 }
 
-/** Aşım: pay paydayı geçer. Paydası 0 olan ay (tatil, kapanış) aşım sayılmaz. */
 export function isOver(b, measure = "project") {
   const { a, c } = partsOf(b, measure)
   return c > 0 && a > c + 1e-9
 }
 
-/** Açık (+) ya da eksik (−) adam-gün: payda − pay (kapasite − proje ya da mesai − iş), günlük saate bölünmüş. */
 export function openManDays(b, dayHours, measure = "project") {
   if (!b || !dayHours) return 0
   const { a, c } = partsOf(b, measure)

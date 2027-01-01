@@ -4,7 +4,6 @@ import ArrowRight01Icon from "@hugeicons/core-free-icons/ArrowRight01Icon"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { cn } from "@/lib/utils"
 
-// Ton: nötr bilgi, marka (yaklaşan iş), tamam, dikkat, risk. Zemin hafif, ikon kutusu daha koyu.
 const TONE = {
   neutral: {
     chip: "border-border/70 bg-card text-foreground/80",
@@ -33,10 +32,8 @@ const TONE = {
   },
 }
 
-// Sayı yer tutucuları kalın: göz önce rakamı yakalasın.
 const BOLD = new Set(["n", "pct"])
 
-/** Şablonu doldurur (`{ad}`); sayılar kalın. Dil sırası şablonda kalır. */
 function fill(template, vars) {
   return String(template)
     .split(/(\{\w+\})/g)
@@ -59,7 +56,6 @@ const plain = (template, vars) =>
 
 function Chip({ icon, text, vars, tone = "neutral", tip, onClick }) {
   const [open, setOpen] = useState(false)
-  // Dokunuşta odak balonu tıktan önce açar: aç/kapa dokunuştan önceki duruma göre (InfoTip gibi).
   const was = useRef(false)
   const t = TONE[tone] ?? TONE.neutral
   const act = typeof onClick === "function"
@@ -121,23 +117,15 @@ function Chip({ icon, text, vars, tone = "neutral", tip, onClick }) {
   )
 }
 
-/**
- * Sayfa başlığının altındaki göstergeler: tonlu, ikonlu çipler. Açıklaması olan çip üstüne
- * gelince (dokunmatikte dokununca) ne demek olduğunu söyler; eylemi olan çip filtreyi açar.
- * Öğe: { key, icon, text (ham şablon, `rt(anahtar)`), vars?, tone?, tip?, onClick? }. `scroll`:
- * telefonda tek satır, yana kayan dizi.
- */
 export function InsightChips({ items, label, scroll = false, className }) {
   const list = (items || []).filter(Boolean)
   if (!list.length) return null
   return (
     <ul
       aria-label={label}
-      // Yana kayan dizi klavyeyle de kaydırılabilsin (içinde düğme olmayabilir).
       tabIndex={scroll ? 0 : undefined}
       className={cn(
         "flex gap-2",
-        // Telefonda tek satır, yana kayar: gövde alanı göstergelere gitmesin.
         scroll ? "-mx-4 overflow-x-auto px-4 no-scrollbar" : "flex-wrap",
         className,
       )}

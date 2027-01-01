@@ -11,14 +11,8 @@ import { formatCount } from "@/lib/intl-cache"
 import { KIND_ICON, KIND_TONE } from "../approvals/approvalKind"
 import { BellSection } from "./BellSection"
 
-// Panelde en çok bu kadar görev; fazlası başlıktaki sayıda ve "Onaylarım'da aç"ta.
 const SHOWN = 3
 
-/**
- * ONAYLARIM bölümü (bildirim paneli): onayını bekleyen işler, önem sırasıyla (süresi geçen, uzun
- * bekleyen, en eski) — Onaylarım'ın ortak listesi (`lib/approvals/store`), ek istek yok. Satır
- * Onaylarım'da o görevi açar; kişiye geri dönen talepler burada yok. Hiç iş yoksa bölüm çizilmez.
- */
 export function ApprovalNotices({ items, onNavigate }) {
   const { t, locale } = useLocale()
   const now = useMemo(() => new Date(), [])

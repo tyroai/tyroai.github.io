@@ -1,8 +1,6 @@
-// Bir sayının arkasındaki talepler: en yeniler ya da en uzun sürenler.
 import type { ReportDoc } from "./doc"
 
 export type Order = "new" | "long"
-/** Açık talebin yaşı, kapananın süresi (saat). */
 export const ageOf = ({ cols, today }: ReportDoc, i: number) =>
   cols.hours[i] < 0 ? (today - cols.day[i]) * 24 : cols.hours[i]
 

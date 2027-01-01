@@ -1,5 +1,3 @@
-/* ═══ ÖLÇÜLER VE RENKLER — tyro web ve tyro care ile aynı. Yazı boyu yalnızca buradan: var(--fs-…) ═══
-   Ölçüler rem: alçak masaüstü penceresinde kök yazı kademeyle küçülür, her şey aynı oranda iner. Temaya bağlı renkler lib/prefs.js'ten gelir. */
 :root {
   --fs-display: 2.125rem; --lh-display: 2.5rem;
   --fs-page-title: 1.75rem; --lh-page-title: 2.125rem;

@@ -1,5 +1,3 @@
-/* tyroTicket sekmeleri. Tek ızgara: tam en · altın oran (1,618 : 1) · eş ikili · üçlü. Aynı sıradaki
-   kartlar aynı boyda. Kap kırılımları dosyanın sonunda. */
 .trp-stack,
 .trp-golden,
 .trp-thirds {
@@ -40,7 +38,6 @@
   color: var(--tone-warn-ink);
 }
 
-/* Karşılaştırma sahnesi */
 .trp-versus {
   display: flex;
   flex-direction: column;
@@ -140,7 +137,6 @@
   color: var(--trp-soft);
 }
 
-/* Haftalar */
 .trp-weeks {
   flex: 1;
   align-items: stretch;
@@ -161,7 +157,6 @@
   white-space: nowrap;
 }
 
-/* Karşılaştırma tablosu */
 .trp-compare table {
   width: calc(100% + 1rem);
   margin-inline: -0.5rem;
@@ -256,7 +251,6 @@
   }
 }
 
-/* Isı tablosu */
 .trp-matrix {
   margin-top: 0.75rem;
   overflow-x: auto;
@@ -282,7 +276,6 @@
   vertical-align: bottom;
   color: var(--trp-soft);
 }
-/* Köşe de sabit: aylar kayarken adların üstüne binmesin. */
 .trp-matrix thead th:first-child {
   position: sticky;
   z-index: 2;
@@ -328,7 +321,6 @@
   }
 }
 
-/* Pay çubukları */
 .trp-shares {
   display: grid;
   flex: 1;
@@ -356,7 +348,6 @@
   text-align: end;
 }
 
-/* Bekleyenler */
 .trp-open {
   display: grid;
   align-content: center;
@@ -398,7 +389,6 @@
   }
 }
 
-/* İzlenen başlıklar */
 .trp-trend {
   width: 100%;
   align-items: flex-start;
@@ -433,7 +423,6 @@
     box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--foreground) 22%, transparent);
   }
 }
-/* Dokunmatikte kart başındaki "i" parmak boyunda. */
 @media (pointer: coarse) {
   .trp-card-head [data-info-tip] {
     width: 44px;

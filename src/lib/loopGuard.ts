@@ -1,14 +1,3 @@
-/**
- * Döngü sigortası. Aynı istek kısa sürede olağan dışı sık tekrarlanıyorsa (bir kancanın kendi
- * cevabıyla kendini yeniden tetiklemesi gibi) durdurulur: gözden kaçan bir döngü Graph'ı boğup
- * kullanıcının — ve aynı uygulama kimliğiyle bütün kiracının — kısıtlanmasına yol açmasın.
- *
- * - Sınır: aynı yöntem + adres + gövde 1 dakikada 20'den fazla. Gerçek akışlarda aynı isteğin
- *   bu sıklıkta tekrarı yok (sayfalama adres değiştirir, yeniden deneme tek çağrının içinde).
- * - Durdurulan çağrı da sayılır: döngü sürdükçe sigorta kapalı kalır, durunca pencere boşalır.
- * - Bellekte yalnız özet (FNV-1a) tutulur, adres değil; uyarıdaki yolda kimlik ve adresler gizli
- *   (kişisel veri loglanmaz).
- */
 export const LOOP_WINDOW_MS = 60_000
 export const LOOP_MAX = 20
 
@@ -24,7 +13,6 @@ function fnv1a(text: string): number {
   return h >>> 0
 }
 
-/** Uyarı için yol: sorgu atılır, kimlik ve adres parçaları `:id` olur. */
 export function maskPath(url: string): string {
   const path = url.replace(/^https?:\/\/[^/]+/, "").split("?")[0]
   return path
@@ -39,7 +27,6 @@ export function maskPath(url: string): string {
     .join("/")
 }
 
-/** Bu çağrı durdurulmalı mı? Her çağrıda bir kez çağrılır (yeniden denemeler sayılmaz). */
 export function loopTripped(method: string, url: string, body: unknown, now = Date.now()): boolean {
   const key = fnv1a(`${method} ${url} ${body === undefined ? "" : JSON.stringify(body)}`)
   const recent = (hits.get(key) ?? []).filter((t) => now - t < LOOP_WINDOW_MS)
@@ -58,7 +45,6 @@ export function loopTripped(method: string, url: string, body: unknown, now = Da
   return true
 }
 
-/** Testler için. */
 export function resetLoopGuard(): void {
   hits.clear()
   warned.clear()

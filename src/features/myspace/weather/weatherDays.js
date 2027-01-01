@@ -1,6 +1,5 @@
 import { firstDayOfWeek } from "@/lib/weekStart"
 
-/** Bu haftanın kalan günleri + gelecek haftanın yedi günü (dilin hafta başına göre). */
 export function weekKeys(locale, now = new Date()) {
   const start = new Date(now)
   start.setHours(0, 0, 0, 0)
@@ -19,14 +18,8 @@ export function weekKeys(locale, now = new Date()) {
   return { thisWeek, nextWeek }
 }
 
-/** Gün anahtarı ("YYYY-AA-GG") → o günün yerel öğlesi (gün adı ve tarih biçimi için). */
 export const dateOfKey = (key) => new Date(`${key}T12:00`)
 
-/**
- * Yayın iki ucunun etiketleri — sol uç evrenin başı, sağ uç sonu: gündüz
- * "Gün doğumu · Gün batımı", gece "Gün batımı (son) · Gün doğumu (sıradaki)". Yay yoksa (kutup günü/gecesi, koordinat yok, seçilen gün) o
- * yerel günün doğuşu ve batışı — `sunTimes`.
- */
 export function arcEnds(arc, sun, t) {
   const rise = (at) => ({ key: "rise", label: t("myspace.weather.tyro-foods"), at })
   const set = (at) => ({ key: "set", label: t("myspace.weather.sunset"), at })

@@ -16,7 +16,6 @@ const FROM = 8
 const TO = 19
 const HOUR = 72
 const CHIPS = 3
-// Gün sütununun en dar okunur eni ve saat sütunu: hafta sığmazsa seçili günden üç gün.
 const COL_MIN = 96
 const HOURS_COL = 56
 const FEW = 3
@@ -25,7 +24,6 @@ const minuteOf = (d) => d.getHours() * 60 + d.getMinutes()
 const top = (d) => ((minuteOf(d) - FROM * 60) / 60) * HOUR
 const clamp = (v) => Math.max(0, Math.min(SPAN, v))
 
-/** Boş alandaki imleç: yarım saate yuvarlanmış başlangıç (gün başından dakika). */
 function slotMinute(e) {
   const box = e.currentTarget.getBoundingClientRect()
   const y = Math.max(0, Math.min(SPAN - 1, e.clientY - box.top))
@@ -34,11 +32,6 @@ function slotMinute(e) {
 const hm = (m) =>
   `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`
 
-/**
- * Takvim görünümü: saat ızgarası (saat başına 72 px, yarım saat çizgili). Kayıtlar zengin kartlar
- * (`PlanBlock`); boş bir saate basınca küçük menü açılır (o saatte toplantı ya da o güne görev),
- * imlecin altındaki yarım saat hayalet olarak görünür (DOM'a doğrudan yazılır: her harekette React çizimi yok).
- */
 export function PlanGrid({
   data,
   now,
@@ -55,7 +48,6 @@ export function PlanGrid({
   const { t, locale } = useLocale()
   const [menu, setMenu] = useState(null)
   const hours = useMemo(() => Array.from({ length: TO - FROM }, (_, i) => FROM + i), [])
-  // Dar kap (tablet dikey, kenar paneli açık): hafta sığmazsa seçili günden üç gün, günler şeritte.
   const box = useRef(null)
   const width = useWidth(box)
   const cells = data.week.cells
@@ -83,7 +75,6 @@ export function PlanGrid({
           })
         return {
           cell: c,
-          // Resmî tatil çip değil, saat ızgarasında mesai boyu bant (aşağıda).
           chips: rows.filter(
             (r) =>
               !r.holiday &&
@@ -108,7 +99,7 @@ export function PlanGrid({
   const ghostOut = (e) => e.currentTarget.querySelector(".pg-ghost")?.removeAttribute("data-on")
   return (
     <>
-      {/* Telefon ve dar kap: hafta sığmaz; günler şeritte, seçili gün(ler) aşağıda. */}
+      { }
       {(strip || few) && (
         <div
           className="pg-strip"
@@ -150,7 +141,7 @@ export function PlanGrid({
           <span />
           {cols.map(({ cell: c, chips }) => (
             <div key={c.key} className="pg-day" data-today={c.today ? "" : undefined}>
-              {/* Şerit varken gün zaten üstte seçili: sütun başlığı tekrar etmez. */}
+              { }
               {!strip && (
                 <button type="button" className="pg-day-btn" onClick={() => onPick(c.key)}>
                   <span className="pg-day-wd">{weekdayShort(c.date, locale)}</span>

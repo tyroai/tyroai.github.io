@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react"
 
-/** Fare ve klavye bu kadar süredir durgun mu; ilk kıpırtıda `false`. */
 export function useIdle(ms) {
   const [idle, setIdle] = useState(false)
   useEffect(() => {

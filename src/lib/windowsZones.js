@@ -1,11 +1,5 @@
 import { isValidZone } from "@/lib/worldClock"
 
-/**
- * Windows saat dilimi adı → IANA. Graph'ın `workingHours.timeZone.name`i çoğu zaman Windows adı
- * ("Turkey Standard Time"). Karşılıklar CLDR `windowsZones`ten; aynı kurallı birkaç dilimde
- * TYRO ofisinin şehri seçildi (W. Europe → Amsterdam, GTB → Bükreş, W. Central Africa →
- * Lagos/Suleja, Greenwich → Akra): kişinin yanında yazan şehir ofisi anlatsın.
- */
 const MAP = {
   "Dateline Standard Time": "Etc/GMT+12",
   "Hawaiian Standard Time": "Pacific/Honolulu",
@@ -73,7 +67,6 @@ const MAP = {
   "New Zealand Standard Time": "Pacific/Auckland",
 }
 
-/** Windows adı ya da IANA → geçerli IANA; bilinmiyorsa null. */
 export function ianaOf(name) {
   const raw = String(name ?? "").trim()
   if (!raw) return null

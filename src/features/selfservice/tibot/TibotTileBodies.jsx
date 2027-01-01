@@ -6,11 +6,9 @@ import { number, TONE_DOT } from "../kinds"
 import { MixBar, Row, Section } from "../summary/TileDetail"
 import "./tibotTile.css"
 
-// Bilgi tonunun noktası marka rengi (sayfada zaten görünen); öteki tonlar Self Servis'in dili.
 const dotOf = (status) => TONE_DOT[statusTone(status)] ?? "bg-brand"
 const colorOf = (r) => ({ className: dotOf(r.key) })
 
-/** Renkli zeminde sayı ve ad (Self Servis kutularının ayrıntısıyla aynı dil). */
 function Now({ value, label, tone }) {
   return (
     <div className="tbt-now" data-tone={tone}>
@@ -25,7 +23,6 @@ function Empty() {
   return <p className="text-[0.8125rem] text-muted-foreground">{t("tibot.pt.empty")}</p>
 }
 
-/** Duruma göre: renkli dağılım çubuğu + noktalı satırlar. `mine`: açtığım (durum adı "Senden"). */
 function ByStatus({ items, mine = false }) {
   const { t, locale } = useLocale()
   const mix = statusMix(items)
@@ -58,7 +55,6 @@ function Oldest({ items, now }) {
   )
 }
 
-/** Bende bekleyen: şu an (sayı · hedefi geçen · 7 günde dolan), duruma göre, en eski. */
 export function OnMeBody({ stats, now }) {
   const { t, locale } = useLocale()
   const items = stats.onMe.items
@@ -87,7 +83,6 @@ export function OnMeBody({ stats, now }) {
   )
 }
 
-/** Ekibimde: kimde kaç talep (sahipsizler ayrı), duruma göre. */
 export function TeamBody({ items }) {
   const { t, locale } = useLocale()
   if (!items.length) return <Empty />
@@ -114,7 +109,6 @@ export function TeamBody({ items }) {
   )
 }
 
-/** Açtığım: duruma göre (senden yanıt bekleyen önce gelir), en eski açık talep. */
 export function MineBody({ items, now }) {
   if (!items.length) return <Empty />
   return (

@@ -15,7 +15,6 @@ interface Ready {
   doc: ReportDoc
   saved: Saved | null
 }
-// Sayfadan çıkıp dönünce depo yeniden açılmasın; çıkışta silinir.
 const cache = createSessionCache<string, Ready>({
   ttlMs: 24 * 3_600_000,
   maxEntries: 1,
@@ -27,13 +26,10 @@ const account = () => msalInstance.getActiveAccount()?.homeAccountId ?? ""
 const read = async (query: Record<string, string>) =>
   (await tyroCall("tibot-rows", undefined, {
     query,
-    // BT grubunun üyeliği kimlik belgesine sığmadıysa görevli onu kişi adına sorar.
     obo: await gorevliOboToken(),
   })) as unknown as Page
 
-/** Bu tarayıcıda duran rapor; yoksa `null`. */
 async function openSaved(): Promise<Ready | null> {
-  // Geliştirmede oturumsuz gezme: uydurma belge. Üretimde bu dal pakete girmez.
   if (import.meta.env.DEV && readDevAuthBypass()) {
     const doc = (await import("./lib/sampleDoc")).sampleDoc()
     return doc && { doc, saved: null }
@@ -44,14 +40,9 @@ async function openSaved(): Promise<Ready | null> {
 
 export type Problem = "failed" | "no-key" | null
 
-/**
- * Yönetici raporu: veri Ticket'tan (görevli iletir), bu tarayıcıda saklanır. Kendiliğinden hiçbir
- * istek gitmez; `refresh` ilk kez bütün talepleri, sonra yalnız değişenleri çeker.
- */
 export function useTibotReport() {
   const [doc, setDoc] = useState<ReportDoc | null>(() => cache.get(KEY)?.doc ?? null)
   const [opened, setOpened] = useState(doc !== null)
-  // İlk çekimin ayları; ekran çizimini bitirince (`settle`) boşalır.
   const [jobs, setJobs] = useState<Job[] | null>(null)
   const [problem, setProblem] = useState<Problem>(null)
   const busy = useRef(false)

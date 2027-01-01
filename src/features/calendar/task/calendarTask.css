@@ -1,18 +1,8 @@
-/*
- * Yeni görev penceresi (`TaskDialog`): kabuk, alan girdileri ve anahtar `meeting/calendarMeeting.css`ten
- * (aynı sınıflar); burada yalnız göreve özgü parçalar: liste seçimi, son tarih, adım satırları.
- * DÜZ CSS: Tailwind'e sınıf eklenmez (bütçe dolu). Renk ve çizgi değişkenleri `.cal-pop` ve
- * `.cal-sheet-body` kökünden gelir (`dialogBase.css`); pencere portalda, sayfanın dışında.
- */
 
-/* Boy sabit (adım eklenince ortalı pencere kaymasın) ama toplantıdan alçak: alanlar daha az. */
 .cal-pop.cal-meet.cal-task-dlg {
   height: min(42rem, calc(100dvh - 2rem));
   max-height: min(42rem, calc(100dvh - 2rem));
 }
-/* `fieldset` varsayılanları sıfırlanır (en küçük genişlik içeriğe kadar, çerçeve, boşluk). Tek
-   sütun kabın genişliğini aşmaz: çok uzun bir liste adı gibi kısaltılan metinler karoları (ve
-   pencereyi) genişletmesin. */
 .cal-task-fields {
   grid-template-columns: minmax(0, 1fr);
   min-width: 0;
@@ -26,7 +16,6 @@
 .cal-task-fields:disabled {
   opacity: 0.65;
 }
-/* Liste ve son tarih yan yana; sığmazsa (telefon, dar pencere) alt alta. */
 .cal-task-row {
   display: flex;
   flex-wrap: wrap;
@@ -37,7 +26,6 @@
   min-width: 0;
 }
 
-/* ── Liste: görünmez seçim kutusu karonun tamamını örter ─────────────────────────────────────── */
 .cal-task-chev {
   flex: none;
   color: var(--cal-mute);
@@ -52,7 +40,6 @@
   border-radius: inherit;
   opacity: 0;
   cursor: pointer;
-  /* 16 px: iOS odaklanınca yakınlaştırmasın. */
   font: inherit;
   font-size: 1rem;
 }
@@ -60,7 +47,6 @@
   color-scheme: dark;
 }
 
-/* ── Son tarih: kaldır düğmesi karonun ucunda ────────────────────────────────────────────────── */
 .cal-task-due {
   position: relative;
 }
@@ -74,7 +60,6 @@
   transform: translateY(-50%);
 }
 
-/* ── Adımlar ─────────────────────────────────────────────────────────────────────────────────── */
 .cal-task-tile {
   align-items: flex-start;
   padding-block: 0.625rem;
@@ -121,7 +106,6 @@
   display: inline-grid;
   place-items: center;
   flex: none;
-  /* Hedef en az 24 px: kök yazı boyu alçak pencerede küçülür, rem tek başına 24'ün altına iner. */
   width: max(1.5rem, 24px);
   height: max(1.5rem, 24px);
   padding: 0;
@@ -158,7 +142,6 @@
   }
 }
 
-/* Dokunmatik: hedefler ≥ 44 px (satır, kaldır, ekle, tarihi kaldır). */
 @media (pointer: coarse) {
   .cal-step {
     min-height: 2.75rem;

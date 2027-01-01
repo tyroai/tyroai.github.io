@@ -1,4 +1,3 @@
-/* TYRO'ya sor çubuğu (gün paneli, telefonda Özet): prototipin sıvı camı — malzeme `styles/kadran-glass.css`. */
 .kd-ask {
   position: relative;
   isolation: isolate;
@@ -8,7 +7,6 @@
   height: 46px;
   padding: 0 6px 0 12px;
 }
-/* Mikrofon varsa iki uç simetrik: mikrofon solda, gönder sağda, ikisi de kenardan 6 px. */
 .kd-ask:has(.kd-ask-mic) {
   padding-left: 6px;
   border: 1px solid transparent;
@@ -17,7 +15,6 @@
   box-shadow: var(--kd-capsule-sh);
   transition: box-shadow 180ms cubic-bezier(0.23, 1, 0.32, 1);
 }
-/* Üstte ince ışık yansıması (prototipin sıvı camı). */
 .kd-ask::before {
   content: "";
   position: absolute;
@@ -34,8 +31,6 @@
 .kd-ask:focus-within {
   box-shadow: var(--kd-capsule-sh-focus);
 }
-/* Mikrofon: solda yuvarlak, zeminsiz; dinlerken kırmızı dolgu ve yavaş nabız (yalnız opacity/
-   transform). Dokunmatikte görünmez pay 44 px. */
 .kd-ask-mic {
   position: relative;
   display: grid;
@@ -53,7 +48,6 @@
     background-color 150ms ease,
     color 150ms ease;
 }
-/* Simge kutunun tam ortasında (gönderin okuyla aynı boy). */
 .kd-ask-mic svg {
   display: block;
   width: 17px;
@@ -134,7 +128,6 @@
   width: 16px;
   height: 16px;
 }
-/* Boşken de siyah cam (prototip); basılmaz. */
 .kd-send:disabled {
   cursor: default;
 }

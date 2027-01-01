@@ -4,15 +4,6 @@ import { cn } from "@/lib/utils"
 import { ProgressTile } from "./field/ProgressTile"
 import { keepEscape } from "./formUi"
 
-/**
- * Talep formunun telefondaki hâli: tam boy alt çekmece, kaymayan alt şeritte gönder ("Anlat" da
- * orada, `RequestFooter`). Gövdenin başında tek satır: `lead` (avansın "Önceki avansların" hapı),
- * yoksa bağlam çipi ("Kalan yıllık izin 11 gün"), o da yoksa açıklama — form ilk açılışta
- * olabildiğince sığsın (açıklama çekmecenin adında da var: ekran okuyucu iki kez okumasın). İzin ve
- * avansta (`step`: 1 · 2) sağında iki adımlı ilerleme. Yatay telefonda (`shortest`) satır yok.
- * Çekmecenin adının solunda pencerenin ikon kutusu ve doluluk halkası (`ProgressTile`, `icon` ·
- * `progress`): masaüstündeki başlıkla aynı kimlik, ek satır kaplamaz.
- */
 export function RequestSheet({
   open,
   onOpenChange,
@@ -61,7 +52,6 @@ export function RequestSheet({
             className="flex min-w-0 flex-1 items-center text-[0.8125rem] text-muted-foreground"
           >
             {context ? (
-              // Uzun bağlam ("… adına · 12 kalem · ₺… + $…") çekmeceden taşmasın: tek satır, kesilir.
               <span className="inline-block h-6 max-w-full truncate rounded-full bg-muted px-2.5 text-[0.75rem] font-medium leading-6 text-foreground/80">
                 {context}
               </span>

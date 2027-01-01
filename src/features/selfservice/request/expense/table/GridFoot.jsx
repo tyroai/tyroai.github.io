@@ -8,11 +8,6 @@ import { MAX_ROWS } from "../../useExpenseRows"
 import { PasteStrip } from "../paste/PasteStrip"
 import { UndoStrip } from "./UndoStrip"
 
-/**
- * Izgaranın alt şeridi — kartın içinde, kaydırınca altta yapışık cam: solda "Kalem ekle" (20'de
- * kapalı, "En çok 20 kalem"), silinen kalemin ve Excel'den yapıştırmanın (`paste`) geri alınması;
- * sağda "Toplam · n kalem" ve para birimine göre toplamlar (TRY önce, çevrilmez: kur kaynağı yok).
- */
 export function GridFoot({ rows, onAdd, undo, onUndo, paste }) {
   const { t, locale } = useLocale()
   const full = rows.length >= MAX_ROWS

@@ -8,11 +8,6 @@ import "@/lib/i18n/widgetEdit"
 import { NOTCH_SLOT_MAX } from "@/lib/notchSlots"
 import { slotIcon } from "./slotMeta"
 
-/**
- * Çentiğin üç yuvası, çentikteki gibi yan yana (çember + ad): tutup sürükleyerek sıra, şeridin
- * dışına bırakınca çıkar; köşedeki × de çıkarır. Klavyede yuvada sol/sağ (ya da yukarı/aşağı) ok.
- * Sürüklerken hedef yuva vurgulanır; doluyken yeni öğe gelirse şerit uyarı tonuna geçer.
- */
 export function SlotWells({ items, name, drag, hint, onBegin, onMove, onRemove }) {
   const { t } = useLocale()
   const incoming = drag && drag.from === "list"
@@ -97,7 +92,6 @@ export function SlotWells({ items, name, drag, hint, onBegin, onMove, onRemove }
   )
 }
 
-/** İşaretçiyi izleyen kopya (gövdede, pencerenin dönüşümünden bağımsız). */
 export function DragGhost({ drag, x, y, name, full }) {
   const { t } = useLocale()
   if (!drag) return null

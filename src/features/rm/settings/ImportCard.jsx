@@ -49,10 +49,6 @@ function Diff({ diff, rt, locale }) {
   )
 }
 
-/**
- * İçe aktar (köprü): dosya seçilir, önce kuru çalıştırma raporu görünür (sayılar, veri uyarıları,
- * düzeltmeler, mevcut plana göre fark); "Planın yerine koy" önce anlık görüntü alır.
- */
 export function ImportCard() {
   const { rt, t, locale } = useRmText()
   const { data, params } = useRm()

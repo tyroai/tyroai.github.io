@@ -26,11 +26,6 @@ import { useStickyCount } from "@/lib/stickyCount"
 import { useTibotPeek } from "@/lib/tibot/tibotPeek"
 import { RailButton } from "./RailButton"
 
-/*
- * Çentik yuvasının kısa göstergesi (posta ve takvimin sayısı gibi). Her widget'ın kaynağı TEPSİNİN
- * aynı verisini okur (`headerWidgets/*Labels`'ın `…Indicator` bileşenleri, değeri çocuğa verir):
- * yeni istek, yeni yoklama yok; değer widget'ın kendi temposunda tazelenir. Anlamlı değer yoksa gösterge yok (boş hap çizilmez). Türü `lib/notchIndicator`.
- */
 
 function useWeatherIndicator(face) {
   const { t } = useLocale()
@@ -49,14 +44,12 @@ function useWeatherIndicator(face) {
   return text ? { text, sr: t("notchInd.temp", { n: Math.round(w.forecast.current.temp) }) } : null
 }
 
-/** Radyo yalnız çalarken: canlı nokta (küre zaten dinliyor; nokta uzaktan da okunur). */
 function useRadioIndicator() {
   const { t } = useLocale()
   const radio = useRadioPlayer()
   return radio.status === "playing" ? { dot: true, sr: t("notchInd.playing") } : null
 }
 
-/** To-Do: bugünün "3/7"si (gecikmiş varsa sıcak) ya da yüz "gecikenler"se gecikme sayısı. */
 function useTodoIndicator(face) {
   const { t } = useLocale()
   const tally = focusTally(useFocusPeek())
@@ -71,17 +64,12 @@ function useTodoIndicator(face) {
   }
 }
 
-/** Planner: bana atanmış, bitmemiş işler — kartın son okumasından (sayı rozeti). */
 function usePlannerIndicator() {
   const { t } = useLocale()
   const n = useWidgetPeek("planner")?.total ?? 0
   return n > 0 ? { count: n, sr: t("notchInd.planner", { n }) } : null
 }
 
-/**
- * Taleplerim: onaydaki talepler — Self Servis'in bu oturumdaki son tam okumasından (sayfa ya da
- * kart açıldıysa); ERP'ye istek atmaz. Önbelleğin haberi yok: dakika saatiyle yeniden bakılır.
- */
 function useRequestsIndicator() {
   const { t } = useLocale()
   const { accounts } = useMsal()
@@ -91,14 +79,12 @@ function useRequestsIndicator() {
   return n > 0 ? { count: n, sr: t("notchInd.requests", { n }) } : null
 }
 
-/** Yapışkan notlar: not sayısı — listenin bu oturumdaki son okumasından (`stickyCount`). */
 function useStickyIndicator() {
   const { t } = useLocale()
   const n = useStickyCount()
   return n > 0 ? { count: n, sr: t("notchInd.sticky", { n }) } : null
 }
 
-/** Ticket: sana atanan açık talep sayısı — listenin bu oturumdaki son okumasından (`tibotPeek`). */
 function useTibotIndicator() {
   const { t } = useLocale()
   const peek = useTibotPeek()
@@ -110,13 +96,11 @@ function useTibotIndicator() {
 
 const useFocusIndicator = (face) => useTodoIndicator({ ...face, show: "value" })
 
-/** Bu dosyadaki kancadan kaynak bileşeni (dışarıdakilerle aynı biçim: `{ face, children }`). */
 const fromHook = (useInd) =>
   function HookSource({ face, children }) {
     return children(useInd(face))
   }
 
-/** Widget → göstergesinin kaynağı. Listede olmayanın göstergesi yok (ikon ve ad yeter). */
 const SOURCES = {
   weather: fromHook(useWeatherIndicator),
   radio: fromHook(useRadioIndicator),
@@ -140,7 +124,6 @@ function makeButton(id, Source) {
   return forwardRef(function IndicatorButton({ face, label, count, ...props }, ref) {
     const { t } = useLocale()
     const f = faceOf(id, face)
-    // Tepside "yalnız simge" seçildiyse çentikte de bilgi yok (yüz tek seçim).
     const quiet = faceOptionsOf(id).shows.length > 0 && f.show === "icon"
     return (
       <Source face={f}>
@@ -164,15 +147,10 @@ function makeButton(id, Source) {
   })
 }
 
-// Modül düzeyinde bir kez: her çizimde yeni bileşen olsa düğme (ve Radix'in ref'i) yeniden doğardı.
 const BUTTONS = Object.fromEntries(
   Object.entries(SOURCES).map(([id, Source]) => [id, makeButton(id, Source)]),
 )
 
-/**
- * Ray düğmesi + yuvanın göstergesi. `indicator`: widget kimliği; `face` tepsideki
- * yüz seçimi. Göstergesi olmayan widget'ta düz `RailButton`. Ref Radix tetikleyicisine geçer.
- */
 export const IndicatorRailButton = forwardRef(function IndicatorRailButton(
   { indicator, face, ...props },
   ref,

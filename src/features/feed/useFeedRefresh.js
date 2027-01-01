@@ -3,12 +3,6 @@ import { causeText, withCause } from "@/lib/causeText"
 import { STATUS } from "@/lib/graph"
 import { showResultToast } from "@/lib/refreshToast"
 
-/**
- * Keşfet'in Yenile düğmesi — sonucu SÖYLER: yeni gönderi varsa sayısı, yoksa "güncel".
- * Hata bildirimi yalnız liste yerinde kaldıysa (liste boşsa hata kartı zaten ekranda).
- * Popüler duyuruları ve işaretli postaları birlikte tazeler (yeni sayı ikisinin toplamı);
- * Sana özel yalnız kendininkini. Dönüş `true` ise düğme onay işareti gösterir.
- */
 export function useFeedRefresh({ section, feed, important }) {
   const { t } = useLocale()
 

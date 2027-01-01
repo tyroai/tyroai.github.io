@@ -20,10 +20,6 @@ export function IconPicker({ value, onChange, disabled }) {
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState("")
 
-  // ⚠️ TAM SET AÇILINCA İNER, ÖNCESİNDE DEĞİL. 12.920 ikonu giriş paketinden
-  // çıkarmanın bedeli bu: seçici açıldığı an ayrı bir chunk indirilir
-  // (bkz. `iconRegistry`). `ready` yalnız yeniden çizim içindir — set
-  // geldiğinde `searchIcons` artık tamamını tarar.
   const [ready, setReady] = useState(isFullIconSetLoaded)
   useEffect(() => {
     if (!open || ready) return
@@ -31,7 +27,6 @@ export function IconPicker({ value, onChange, disabled }) {
     loadFullIconSet()
       .then(() => alive && setReady(true))
       .catch(() => {
-        // İnmezse seçici kayıttaki adlarla çalışmaya devam eder.
       })
     return () => {
       alive = false

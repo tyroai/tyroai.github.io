@@ -16,16 +16,11 @@ const PARTS = [
   ["act", CheckListIcon],
 ]
 
-/**
- * Yol gösteren: solda adımlar (en çok talebi etkileyen önce), sağda seçili adımın gerekçesi.
- * Küre gerçek küredir ama basılmaz; anlatanın TYRO olduğunu söyler.
- */
 export function GuidePanel({ advice }) {
   const { t, words, open, step } = useReport()
   const { facts, titleOf, kindOf } = useAdviceText()
   const [chosen, setChosen] = useState(step)
   const talk = useRef(null)
-  // Telefonda açıklama adımların altında: seçilince görünür olsun.
   useEffect(() => {
     if (chosen) talk.current?.scrollIntoView?.({ block: "nearest", behavior: "smooth" })
   }, [chosen])

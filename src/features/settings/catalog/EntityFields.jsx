@@ -9,7 +9,6 @@ import { IconPicker } from "../IconPicker"
 import { LogoUpload } from "../LogoUpload"
 import { LogoBox } from "./CatalogRow"
 
-/** Apple'ın gruplu listesi, sade giysiyle: küçük büyük harfli grup adı, çerçevesiz gövde. */
 function Group({ title, children }) {
   const { locale } = useLocale()
   return (
@@ -27,7 +26,6 @@ function Group({ title, children }) {
   )
 }
 
-/** Grup içindeki alan: etiket, denetim, satır içi hata. */
 function Field({ id, label, error, hint, children }) {
   const { t } = useLocale()
   return (
@@ -47,7 +45,6 @@ function Field({ id, label, error, hint, children }) {
   )
 }
 
-/** Kimlik alanı: tek aralıklı yazı; doluysa yanında kopyala. */
 function IdInput({ id, value, placeholder, onChange, onCopy, label }) {
   const { t } = useLocale()
   return (
@@ -75,7 +72,6 @@ function IdInput({ id, value, placeholder, onChange, onCopy, label }) {
   )
 }
 
-/** Açık/kapalı anahtarı — satırın tamamı dokunma hedefi. */
 function ActiveSwitch({ checked, onChange }) {
   const { t } = useLocale()
   return (
@@ -112,10 +108,6 @@ function ActiveSwitch({ checked, onChange }) {
   )
 }
 
-/**
- * Kayıt formunun alanları, dört grupta: Kimlik · Bağlantı · Görünüm · Durum. Yalnız tablodaki
- * alanlar (ad, açıklama, adres ya da Tenant/Client/Agent ID, ikon, logo, açık/kapalı).
- */
 export function EntityFields({ kind, form, errors, update, onCopy, onDelete }) {
   const { t } = useLocale()
   const isAgent = kind === "agents"
@@ -184,7 +176,7 @@ export function EntityFields({ kind, form, errors, update, onCopy, onDelete }) {
       </Group>
 
       <Group title={t("settings.catalog.form.groupLook")}>
-        {/* Önizleme: kartta nasıl görüneceği — logo ikonun yerine geçer. */}
+        { }
         <div className="flex items-center gap-3 px-4 py-3" aria-hidden="true">
           <LogoBox item={form} kind={kind} className="size-11 rounded-xl" />
           <span className="min-w-0">
@@ -203,7 +195,7 @@ export function EntityFields({ kind, form, errors, update, onCopy, onDelete }) {
             )}
           </span>
         </div>
-        {/* Etiket denetime bağlı (grup): ekran okuyucu "Robot01Icon" yerine "İkon" bağlamını duyar. */}
+        { }
         <div role="group" aria-labelledby="entity-icon-label" className="grid gap-1.5 px-4 py-3">
           <span id="entity-icon-label" className="text-[0.8125rem] font-medium">
             {t("settings.catalog.form.icon")}
@@ -223,7 +215,6 @@ export function EntityFields({ kind, form, errors, update, onCopy, onDelete }) {
       </Group>
 
       {onDelete && (
-        // Tehlikeli iş formun sonunda, ayrı (Vercel/Shopify): kaydetme şeridinde değil.
         <button
           type="button"
           onClick={onDelete}

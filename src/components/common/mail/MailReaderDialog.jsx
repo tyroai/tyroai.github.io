@@ -25,26 +25,14 @@ import { Recipients } from "./Recipients"
 const ICON_BTN =
   "grid size-8 place-items-center rounded-lg text-muted-foreground transition hover:bg-accent/60 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 [@media(pointer:coarse)]:size-11"
 
-/**
- * Postanın GENİŞ okuyucusu — Keşfet'in okuma bölmesinin kabuğu ve gövdesi: konu · gönderen
- * kartı (Kime/Bilgi, tarih) · eylemler · kâğıt gövde; masaüstünde sağdan açılan bölme
- * (genişlet/daralt düğmesiyle), telefonda tam ekran.
- *
- * ⚠️ **KONUM ZORUNLU.** `MailPopover`in KÖKÜNDE çizilir, panelin içinde değil: düğmeye basınca
- * odak bölmeye geçiyor, açılır panel kapanıyor ve Radix içeriğini söküyor — panelin içindeki
- * bir bölme doğar doğmaz ölürdü.
- */
 export function MailReaderDialog({ mail, photo, onOpenChange }) {
   if (!mail) return null
-  // `key`: her posta kendi durumuyla (geniş görünüm, alıcı listesi) açılır.
   return <ReaderSheet key={mail.id} mail={mail} photo={photo} onOpenChange={onOpenChange} />
 }
 
 function ReaderSheet({ mail, photo, onOpenChange }) {
   const { t, locale } = useLocale()
-  // Geniş görünüm bölmeyi büyütür (bülten tabloları 600–800 px) — Keşfet'in düğmesi.
   const [wide, setWide] = useState(false)
-  // Telefonda tam ekran: Geri tuşu ve sol kenardan sağa kaydırma kapatır (iOS geri hareketi gibi).
   const phone = useIsMobile()
   useBackToClose(phone, () => onOpenChange(false))
   const { contentRef, overlayRef, edge } = useEdgeSwipe(() => onOpenChange(false))
@@ -62,7 +50,6 @@ function ReaderSheet({ mail, photo, onOpenChange }) {
         overlayRef={overlayRef}
         side="right"
         showCloseButton={false}
-        // Sohbet rıhtımı da Escape dinliyor: bölmeyi kapatan Escape rıhtımı kapatmasın.
         onEscapeKeyDown={(e) => e.stopPropagation()}
         className={cn(
           "gap-0 overflow-hidden p-0 text-[0.8125rem] transition-[width] data-[side=right]:w-full data-[side=right]:sm:max-w-none sm:rounded-l-2xl",
@@ -108,7 +95,7 @@ function ReaderSheet({ mail, photo, onOpenChange }) {
               )}
             </div>
             <div className="-mr-1.5 -mt-0.5 flex shrink-0 items-center gap-0.5">
-              {/* Yalnız `sm` üstünde: telefonda bölme zaten ekranın tamamı. */}
+              { }
               <button
                 type="button"
                 onClick={() => setWide((v) => !v)}
@@ -134,11 +121,11 @@ function ReaderSheet({ mail, photo, onOpenChange }) {
             </div>
           </div>
 
-          {/* GÖNDEREN KARTI — foto · ad <adres> · Kime / Bilgi · sağda tarih (Keşfet'in bölmesi). */}
+          { }
           <PersonPopover person={{ name: sender, address: mail.fromAddress }}>
             {(trigger) => (
               <div className="mt-4 flex items-start gap-3">
-                {/* Foto, adla AYNI kartı açan fare kısayolu: klavye ve ekran okuyucu adı kullanır. */}
+                { }
                 <button
                   {...trigger}
                   tabIndex={-1}
@@ -197,7 +184,7 @@ function ReaderSheet({ mail, photo, onOpenChange }) {
             )}
           </PersonPopover>
 
-          {/* Eylemler — kartın ikilisi: asistanla yanıt ve Outlook (birincil, sağda). */}
+          { }
           <div className="mt-3 flex flex-wrap items-center gap-2 max-sm:mb-2">
             <button
               type="button"

@@ -1,6 +1,3 @@
-/* İş avansı akışı (`AdvanceFlow`, deneysel): ölçüler onaylanan referanstan (uçuş arama ekranı) —
-   kubbe panelin ~%74'ü, cümle 24/46, kartlar 28 px köşe, gönder 60 px siyah kapsül. Renk sayfadan:
-   referansın mavisi yerine paletin tonu (kubbe, davet sözcükleri, iğne). */
 .af-window {
   width: min(34rem, calc(100vw - 2rem));
   max-width: none;
@@ -9,8 +6,6 @@
   overflow: hidden auto;
 }
 .af {
-  /* Referansın küre mavisi: harita ve deniz gerçekçi dursun diye palet yerine sabit ton (ürün
-     sahibinin isteği: referansla aynı görünüm). Davet sözcükleri, iğne ve seçimler de bu tonda. */
   --af-accent: #2b84c6;
   --af-sea-top: #9cc2e9;
   --af-sea-mid: #bfd8f1;
@@ -24,7 +19,6 @@
   container: af / inline-size;
 }
 
-/* ---------- Üst sıra: amaç hapı + ödeme ---------- */
 .af-top {
   display: flex;
   align-items: center;
@@ -53,7 +47,6 @@
   height: 1rem;
   color: var(--muted-foreground);
 }
-/* Tür ya da kategori hapı: başında küçük illüstrasyon. */
 .af-pill--photo {
   padding-inline-start: 0.4375rem;
 }
@@ -98,7 +91,6 @@
   box-shadow: 0 0 0 2px color-mix(in oklab, var(--ring) 70%, transparent);
 }
 
-/* ---------- Bölmeli seçim ---------- */
 .af-seg {
   display: inline-flex;
   min-width: 0;
@@ -142,7 +134,6 @@
   box-shadow: none;
 }
 
-/* ---------- Bilgi satırı, başlık, cümle ---------- */
 .af-info {
   display: flex;
   align-items: baseline;
@@ -230,7 +221,6 @@
   box-shadow: inset 0 -2px 0 var(--af-accent);
 }
 
-/* ---------- Gönder ---------- */
 .af-send {
   width: 100%;
   height: 3.75rem;
@@ -266,7 +256,6 @@
   }
 }
 @media (pointer: coarse) {
-  /* Cümledeki sözcük satır boyunda kalır; dokunma alanı görünmez payla 44 px. */
   .af-token {
     position: relative;
   }
@@ -284,7 +273,6 @@
     width: 2.75rem;
   }
 }
-/* Dar panel (telefon): pay ve cümle küçülür, şehirler üç sütun. */
 @container af (max-width: 26rem) {
   .af-sentence {
     column-gap: 0.625rem;

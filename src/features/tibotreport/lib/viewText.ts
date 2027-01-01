@@ -1,4 +1,3 @@
-// Kayıtlı görünümün tek satırlık anlatımı ve kaydederken önerilen adı.
 import type { ReportDoc } from "./doc"
 import { BUCKETS, DIMENSIONS, isPerson } from "./filters"
 import { readView } from "./link"

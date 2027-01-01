@@ -2,30 +2,19 @@ import { useEffect, useMemo, useRef, useState } from "react"
 import { anchorPan, clampPan, clampZoom, MAX_ZOOM, TAP_ZOOM, ZOOM_STEP } from "@/lib/imageRotate"
 
 const REST = { s: 1, x: 0, y: 0 }
-// Dokunuşun "kıpırdamadı" sayıldığı yol ve çift dokunuşun aralığı.
 const STILL = 10
 const DOUBLE_MS = 320
-// Yatay kaydırmayla görsel değiştirme (yalnız 1×'te, dokunmatik).
 const SWIPE = 56
 
 const mid = (a, b) => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 })
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y) || 1
 
-/**
- * Işık kutusunda yakınlaştırma ve kaydırma (görsel `frameRef` çerçevesinin ortasında durur;
- * sınırlar ve yakınlaştırma noktası ona göre). Çift tık / çift dokunuş 1× ↔ 2,5× (dokunulan yer
- * yerinde kalır), ctrl/⌘ + tekerlek ve iki parmak yakınlaştırır, büyükken sürükleme ve tekerlek
- * kaydırır. Düğme ve tuş adımları yumuşak (`ease`), el hareketleri anlık. `size`: görselin
- * ölçeksiz kutusu. `resetKey` değişince (başka görsel, döndürme, çerçeve boyu) 1×'e döner.
- * `onSwipe(±1)`: 1×'te parmakla yana kaydırma.
- */
 export function useZoomPan({ frameRef, size, resetKey, enabled, onSwipe }) {
   const [z, setZ] = useState({ key: resetKey, ...REST, ease: false })
   const [dragging, setDragging] = useState(false)
   const view = z.key === resetKey ? z : { key: resetKey, ...REST, ease: false }
   if (view !== z) setZ(view)
 
-  // El hareketi olayları çizimler arasında da gelir: güncel değerler ref'te.
   const live = useRef(view)
   const env = useRef({ size, onSwipe })
   useEffect(() => {
@@ -83,16 +72,11 @@ export function useZoomPan({ frameRef, size, resetKey, enabled, onSwipe }) {
     }
   }, [frameRef])
 
-  // Parmaklar ve sürmekte olan hareket (sürükleme ya da iki parmak).
   const pts = useRef(new Map())
   const gesture = useRef(null)
   const lastTap = useRef(null)
   const pointerType = useRef("mouse")
-  // Bu dokunuş dizisinde iki parmak oldu mu: iki parmak bitince kalan parmak dokunuş ya da
-  // kaydırma sayılmasın.
   const multi = useRef(false)
-  // Çift dokunuştan hemen sonra gelen tık: görsel 1×'e küçülünce altına düşen örtüye değip
-  // pencereyi kapatmasın.
   const swallowUntil = useRef(0)
 
   const begin = () => {
@@ -129,7 +113,6 @@ export function useZoomPan({ frameRef, size, resetKey, enabled, onSwipe }) {
         const m = mid(a, b)
         const s = clampZoom((g.s * dist(a, b)) / g.d)
         const f = api.frame()
-        // İki parmağın başta tuttuğu yer, ortaları nereye giderse oraya gelir.
         const x = m.x - f.cx - (s / g.s) * (g.m.x - f.cx - g.x)
         const y = m.y - f.cy - (s / g.s) * (g.m.y - f.cy - g.y)
         api.set({ s, x, y }, false)
@@ -140,7 +123,6 @@ export function useZoomPan({ frameRef, size, resetKey, enabled, onSwipe }) {
     onPointerUp: (e) => end(e, true),
     onPointerCancel: (e) => end(e, false),
     onDoubleClick: (e) => {
-      // Dokunmatikte çift dokunuşu `end` yakalar; tarayıcının ardından gelen dblclick'i yok say.
       if (pointerType.current === "mouse") api.toggle({ x: e.clientX, y: e.clientY })
     },
   }
@@ -167,8 +149,6 @@ export function useZoomPan({ frameRef, size, resetKey, enabled, onSwipe }) {
     begin()
   }
 
-  // ctrl/⌘ + tekerlek (dokunmatik yüzeyde iki parmak) yakınlaştırır; büyükken tekerlek kaydırır.
-  // Pasif olmayan dinleyici: tarayıcının sayfa yakınlaştırmasını durdurmak için.
   useEffect(() => {
     const host = enabled ? frameRef.current?.closest("[role=dialog]") : null
     if (!host) return
@@ -178,7 +158,6 @@ export function useZoomPan({ frameRef, size, resetKey, enabled, onSwipe }) {
       const dy = e.deltaY * unit
       if (e.ctrlKey || e.metaKey) {
         e.preventDefault()
-        // Fare tekerinin bir çentiği ~100, dokunmatik yüzeyin iki parmağı birkaç birim.
         const k = Math.abs(dy) < 50 ? 0.01 : 0.0025
         api.zoomTo(live.current.s * Math.exp(-dy * k), { x: e.clientX, y: e.clientY }, false)
       } else if (live.current.s > 1) {

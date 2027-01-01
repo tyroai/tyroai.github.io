@@ -1,27 +1,5 @@
 import { tidyPersonName } from "@/lib/personName"
 
-/**
- * İK duyurusunun konusundan KİŞİ ADLARINI ayıklar — ya hepsini, ya hiçbirini.
- *
- * Bu depo uzun süre konu satırından ad çıkarmayı REDDETTİ ve gerekçesi
- * hâlâ geçerli: yanlış ayıklanan bir parça tam da bir insanın adında
- * görünür. Değişen şey, kalıbın ÖLÇÜLMÜŞ olması (gerçek kutuda):
- *
- *   "İYİ Kİ ARAMIZA KATILDINIZ - WE ARE SO GLAD YOU'VE JOINED US //
- *    AİDA BEKTAYEVA // SENA AKDAŞ // ÇAĞDAŞ GÖKGÖL // İREM SU ÖZAY"
- *
- * İlk `//`den sonrası adlar, aralarında yine `//`. Kalıp bu kadar net
- * olunca ayıklamak tahmin değil okuma oluyor.
- *
- * ⚠️ **HEPSİ YA DA HİÇBİRİ.** Parçalardan BİRİ ada benzemiyorsa fonksiyon
- * BOŞ döner ve panel eski hâline — duyurunun konusuna — düşer. Yarısı ad
- * yarısı çöp bir liste, hiç ad göstermemekten kötüdür.
- *
- * ⚠️ **2-3 KELİME ŞARTI ve bu bir ölçüm.** Doğum günü duyurusunun kuyruğu
- * "EYLÜL AYI DOĞUM GÜNLERİ" (4 kelime) ve ad DEĞİL; üst sınır onu eliyor,
- * eleyince de kalıp bozulduğu için o kayıt bütünüyle konu satırına düşüyor.
- * Alt sınır 2, çünkü tek kelimelik bir kuyruk ("DUYURU") ad sanılırdı.
- */
 const NAME_PART = /^[\p{L}][\p{L}\-'’.]*$/u
 
 export function namesFromSubject(subject) {
@@ -39,14 +17,6 @@ export function namesFromSubject(subject) {
   return names
 }
 
-/**
- * Kişi panellerinin satırları: duyurulardan ÇIKARILABİLEN adlar, yoksa
- * duyurunun kendi konusu.
- *
- * Dönen satır her iki hâlde de aynı şekli taşıyor (`{ key, postId, label,
- * received, isPerson }`), yani panel tek bir döngüyle çiziliyor ve
- * "ad mı konu mu" ayrımı YALNIZ görünümde kalıyor (avatar mı, metin mi).
- */
 export function peopleRows(posts, limit) {
   const rows = []
   for (const post of posts) {
@@ -56,7 +26,6 @@ export function peopleRows(posts, limit) {
         rows.push({
           key: `${post.id}:${name}`,
           postId: post.id,
-          // İK duyurularında ad çoğu zaman BÜYÜK harfle yazılıyor.
           label: tidyPersonName(name),
           received: post.received,
           isPerson: true,

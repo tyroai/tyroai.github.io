@@ -1,4 +1,3 @@
-/* tyroTicket yükleme sahnesi: iki temada da gece; renkler paletten ve konu renklerinden. */
 .trl {
   --foreground: white;
   --card: color-mix(in oklab, var(--brand-fill-deep) 26%, black);
@@ -152,7 +151,6 @@
   line-height: 1.45;
   color: var(--trl-soft);
 }
-/* Gece sahnesinde ana düğme beyaz: koyu palet rengi zeminde kayboluyordu. */
 .trl-start button {
   background: white;
   color: black;

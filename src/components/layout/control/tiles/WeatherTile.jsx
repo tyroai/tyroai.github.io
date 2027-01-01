@@ -9,19 +9,11 @@ import { TileShell } from "./TileShell"
 import { TileTip } from "./TileTip"
 import { WidgetTile } from "./WidgetTile"
 
-// Hava kartının renkli işareti (gök renkleri ve stilleri onunla iner; header'ın yüzü de bu).
 const WeatherSymbol = lazy(() => import("../../headerWidgets/faces/WeatherSymbol"))
 
 const condKey = (kind, night) =>
   kind === "clear" && night ? "myspace.weather.c.clearNight" : `myspace.weather.c.${kind}`
 
-/**
- * Hava kutucuğu — header'daki ve Anasayfa'daki havanın görselliği: kutucuğun zemini kartın göğü
- * (`.wxd-sky`: saat ve havaya göre), renkli işaret, derece büyük, yanında durum ("Parçalı
- * bulutlu"), altında günün en yüksek / en düşüğü. Dokununca panel kapanır, hava ayrıntı penceresi
- * açılır (Anasayfa'daki hava kartının açtığı pencere, `lib/weatherDetailBus`; ürün sahibi: hava kartı
- * Master karta yerini bırakınca ayrıntı buradan). Hava okunamadıysa düz widget kutucuğu.
- */
 export function WeatherTile({ onOpen, ...shell }) {
   const { t } = useLocale()
   const w = useWeather()

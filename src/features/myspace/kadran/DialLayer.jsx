@@ -1,9 +1,5 @@
 import { TyroLayer } from "./dials/TyroLayer"
 
-/**
- * Kadranın üstündeki HTML katmanı (yüze özgü): Tyro'nun maskotu, balonu ve hızlı menüsü. Öteki
- * yüzlerde katman yok. Küreden "TYRO'ya anlat" (Türkçede; öteki dillerde "TYRO'ya sor") ve basılı tutup bırakmak kartın sohbet çubuğuna gider.
- */
 export function DialLayer({ dialId, ctx, hoverId, dragging, actions, moment }) {
   if (dialId !== "insan") return null
   return (

@@ -9,11 +9,6 @@ import { canAll } from "@/lib/approvals/model"
 
 const EASE = [0.23, 1, 0.32, 1]
 
-/**
- * Toplu işlem çubuğu — satırlar seçilince sayfanın altından yükselir (yüzen panel): kaç talep
- * seçili, seçimi kaldır, Reddet ve Onayla. Seçilenlerin hepsinde açık olmayan işlem kapalı ve
- * nedeni ipucunda. Yalnız masaüstü (dokunmatikte seçim kutusu yok).
- */
 export function BulkBar({ items, onClear, onAction, busy }) {
   const { t, locale } = useLocale()
   const reduce = useReducedMotion()

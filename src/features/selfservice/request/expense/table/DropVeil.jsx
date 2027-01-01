@@ -5,12 +5,6 @@ import { cn } from "@/lib/utils"
 import { number } from "../../../kinds"
 import { MAX_RECEIPTS } from "../../useExpenseRows"
 
-/**
- * Masraf gövdesine dosya sürüklenirken (fiş alanlarının üstü dışında) beliren durgun katman:
- * "Bırak; fişler masrafa eklenir" — formun neresine bırakılırsa bırakılsın fişler başlığa gider
- * (`useBodyDrop`). `full`: masrafın fişleri dolu (en çok 10), sınır yazar. Olayları alttaki
- * öğelere bırakır (`pointer-events-none`); yazısı uzun listede de görünür yerde (yapışık).
- */
 export function DropVeil({ full }) {
   const { t, locale } = useLocale()
   return (

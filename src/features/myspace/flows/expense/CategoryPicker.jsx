@@ -7,10 +7,6 @@ import { fold } from "@/lib/fold"
 import { PhotoPicker } from "../shared/PhotoPicker"
 import { quickCategories } from "./expenseArt"
 
-/**
- * Masraf kategorisi: arama, altında sık kullanılanlar illüstrasyonlu dairelerle (yalnız arama boşken)
- * ve ERP'nin bütün kategorileri liste olarak. Enter ilk eşleşeni seçer.
- */
 export function CategoryPicker({ options, value, onPick }) {
   const { t } = useLocale()
   const [q, setQ] = useState("")

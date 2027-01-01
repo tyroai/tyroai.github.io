@@ -1,17 +1,3 @@
-/**
- * Oturum saati — saf hesap. Tarayıcı olayları (`sessionTracker`) her durum değişiminde `advance`
- * çağırır; geçen aralık, aralık boyunca geçerli olan duruma göre sayılır:
- *
- * - Açık süre: sekme önde ve oturum canlı (son hareketten bu yana 30 dk geçmemiş).
- * - Etkin süre: sekme önde, pencere seçili ve son 3 dk içinde hareket var.
- *
- * Aynı tarayıcıdaki sekmeler TEK oturumu paylaşır (durum localStorage'da, hesap başına): saat ortak
- * olduğu için yan yana iki pencere aynı aralığı iki kez sayamaz. Arkadaki sekme saati ilerletmez;
- * öne gelen sekme aradaki süreyi görünmez sayar ve sayfayı kendi sayfasına çevirir (`show`).
- *
- * Zamanlayıcı yok: süre yalnız olay anında hesaplanır, gönderim de olaya bağlı.
- * Belge: docs/features/oturum-kaydi.md.
- */
 
 export const ACTIVE_WINDOW_MS = 3 * 60_000
 export const SESSION_GAP_MS = 30 * 60_000
@@ -29,15 +15,11 @@ export interface SessionState {
   pageviews: number
   entry: string
   page: string
-  /** Sayfa → etkin milisaniye. */
   pages: Record<string, number>
   login: LoginKind
   pings: number
-  /** Oturumun sahibi (hesap kimliği): başka hesap girerse oturum yeniden açılır. */
   owner: string
-  /** Açık sekmeler: son sekme kapanınca oturum "kapatıldı" sayılır. */
   tabs: string[]
-  /** Son gönderim (sekmeler arası: arkaya geçen her sekme ayrı göndermesin). */
   sentAt: number
 }
 
@@ -90,7 +72,6 @@ export function newSession(
 
 const span = (from: number, until: number, now: number) => Math.max(0, Math.min(now, until) - from)
 
-/** `lastTick`ten `now`a kadar geçen süreyi, o aralıktaki duruma (`was`) göre sayar. */
 export function advance(s: SessionState, now: number, was: Presence): SessionState {
   if (now <= s.lastTick) return s
   if (!was.visible) return { ...s, lastTick: now }
@@ -105,12 +86,10 @@ export function advance(s: SessionState, now: number, was: Presence): SessionSta
   }
 }
 
-/** Hareket: önce aralık sayılır, sonra son hareket anı ilerler. */
 export function touch(s: SessionState, now: number, was: Presence): SessionState {
   return { ...advance(s, now, was), lastActivity: Math.max(s.lastActivity, now) }
 }
 
-/** Sayfa değişti: aralık eski sayfaya yazılır; aynı sayfa sayılmaz. */
 export function visit(s: SessionState, now: number, page: string, was: Presence): SessionState {
   const next = touch(s, now, was)
   return page === s.page ? next : { ...next, page, pageviews: next.pageviews + 1 }
@@ -118,10 +97,6 @@ export function visit(s: SessionState, now: number, page: string, was: Presence)
 
 const HIDDEN: Presence = { visible: false, focused: false }
 
-/**
- * Sekme öne geldi ya da seçildi: aradaki süre görünmez sayılır (o sırada başka bir sekme öndeyse
- * kendi olaylarında saymıştır), sayfa bu sekmenin sayfası olur. Sayfa görüntüleme artmaz.
- */
 export function show(
   s: SessionState,
   now: number,
@@ -139,7 +114,6 @@ export const leaveTab = (s: SessionState, tab: string): SessionState => ({
   tabs: s.tabs.filter((t) => t !== tab),
 })
 
-/** 30 dk hareket yoksa oturum bitmiştir; sonraki hareket yenisini açar. */
 export const expired = (s: SessionState, now: number) => now - s.lastActivity > SESSION_GAP_MS
 
 const secs = (ms: number) => Math.round(ms / 1000)
@@ -163,11 +137,9 @@ export function payloadOf(s: SessionState, app: string, end?: EndReason): Sessio
   }
 }
 
-/** Gönderilecek bir şey değişti mi (sayaçlar, sayfa, bitiş): aynıysa istek atılmaz. */
 export const signatureOf = (p: SessionPayload) =>
   [p.active, p.visible, p.pageviews, p.last, p.login, p.end ?? ""].join("|")
 
-/** Depodan geri okunan durum: biçimi bozuksa `null`. */
 export function restore(raw: string | null): SessionState | null {
   if (!raw) return null
   try {

@@ -36,7 +36,6 @@ function insertNear(list, item, anchor, after) {
 }
 const wide = (list) => list.map((x) => `${x.id}${x.wide ? "+" : ""}`).join(" ")
 
-// Eski varsayılanlar: kişi düzenine hiç dokunmadıysa doğrudan bugünün varsayılanı gelir.
 const V6_DEFAULT =
   "weather brief+ next-meeting ask+ rhythm+ nudge week+ focus pending-mail+ planner " +
   "recent-files team-today+ suggest holiday market+ travel focus-window outcomes+ feed-picks+"
@@ -44,19 +43,6 @@ const V5_DEFAULT =
   "brief+ next-meeting rhythm+ nudge pending-mail planner recent-files suggest team-today+ " +
   "holiday travel market+ week focus outcomes+ focus-window feed-picks"
 
-/**
- * Eski kaydı bugünün düzenine taşır; kişinin sırası ve seçimleri korunur.
- * v2: Toplantı ritmi eklendi, öneri kartı tek sütuna döndü.
- * v3: Haftam tek sütun, Seyahat yeniden görünür (v2 onu varsayılandan çıkarmıştı).
- * v4: ritim ve öneri üst bölüme çıktı; yerlerine Piyasa ve Bugünün odağı geçer
- * (yer yoksa sona — üst bölümden inen kart gizli kalmasın).
- * v5: üst bölüm de düzenin parçası — sabit dört kartı listenin başına girer.
- * v6: tek ızgara — hava ve soru kutusu da widget. Dokunulmamış düzen bugünün
- * varsayılanı olur; kişiselleştirilmişe hava başa, soru kutusu üçüncü sıraya girer.
- * v7: üç bölge (sol sütun · ana bölüm · diğer) ve yığınlar. Dokunulmamış v6
- * bugünün varsayılanı; kişiselleştirilmişte hava ve soru sol sütuna, brifing ·
- * sıradaki toplantı · ritim · öneri ana bölüme, gerisi diğerlerine.
- */
 export function migrateLayout(items, v) {
   let next = items.filter(Boolean)
   if (v < 2) {
@@ -101,16 +87,8 @@ export function migrateLayout(items, v) {
 }
 
 const HOME_DROPPED = new Set(["day-summary", "focus"])
-// v3: hava kartı (selamlamalı ya da sade) yerini Master karta bırakır (ürün sahibi: "mevcut weather
-// card yerini bu alacak"); hava kartı katalogda kalır, isteyen yeniden ekler.
 const WEATHER_CARDS = new Set(["weather", "weather-plain"])
 
-/**
- * Anasayfa düzeni göçü (`BOARDS.home`). v2: üst sırada TYRO brifingi (geniş) + sıradaki
- * toplantı; özet balonu ve Bugünün odağı çıktı (yığınlardan da). v3: hava kartının yuvasına Master
- * kart (ilk hava kartı; yığındaki hava kartına dokunulmaz). v4: Master kart yerinde Karşılama kartına
- * döner (yeni varsayılan). Kişinin eklediği öteki kartlar yerinde kalır.
- */
 export function migrateHomeLayout(items, v) {
   let next = items.filter(Boolean)
   if (v < 2) {
@@ -134,7 +112,6 @@ export function migrateHomeLayout(items, v) {
       ...rest.filter((x) => x.zone !== "left"),
     ]
   }
-  // Karşılama kartı zaten panodaysa hava kartı da yerinde kalır (iki karşılama kartı olmasın).
   if (v < 3 && !next.some((x) => x.id === "tyro-master" || x.id === "tyro-welcome")) {
     let placed = false
     next = next
@@ -145,8 +122,6 @@ export function migrateHomeLayout(items, v) {
       })
       .filter(Boolean)
   }
-  // v4: varsayılan ilk kart Karşılama kartı oldu (ürün sahibi) — Master kart yerinde ona döner;
-  // Karşılama kartı zaten panodaysa dokunulmaz.
   if (v < 4 && !next.some((x) => x.id === "tyro-welcome")) {
     next = next.map((x) => (x.id === "tyro-master" ? { ...x, id: "tyro-welcome" } : x))
   }
@@ -155,15 +130,9 @@ export function migrateHomeLayout(items, v) {
 
 const MIGRATIONS = { pano: migrateLayout, home: migrateHomeLayout }
 
-/**
- * Kayıttan gelen düzeni temizler: tanınmayan ya da ikinci kez geçen widget
- * düşer, bölgesi panoda yoksa yeni widget'ın bölgesine (Pano "diğer", Anasayfa
- * ana bölüm), yığın tek kalırsa çözülür.
- */
 export function sanitizeLayout(list, board = BOARDS.pano) {
   const seen = new Set()
   const out = []
-  // Birleşen kart, hedefi düzende yoksa onun yerine geçer; hedef varsa düşer (hedef yerinde).
   const present = new Set(
     list.flatMap((x) => (x ? (Array.isArray(x.stack) ? x.stack : [x.id]) : [])),
   )
@@ -180,7 +149,6 @@ export function sanitizeLayout(list, board = BOARDS.pano) {
     if (!ids.length) continue
     const zone = board.zones.includes(x.zone) ? x.zone : board.addZone
     const base = { id: ids[0], zone, wide: Boolean(x.wide) }
-    // Büyük boy (iki sütun × iki sıra) yalnız geniş kartta anlamlı; Kadran'ın boy seçimi yazar.
     if (x.wide && x.tall) base.tall = true
     out.push(
       ids.length > 1
@@ -191,11 +159,6 @@ export function sanitizeLayout(list, board = BOARDS.pano) {
   return grouped(out)
 }
 
-/**
- * Kayıtlı görünümler `{ [widget]: görünüm }`: tanınmayan widget ya da seçenek düşer,
- * varsayılan saklanmaz — panonun varsayılanı (`defaults`, ör. sahnelerde karşılama "Açık") ya da
- * yoksa listenin ilki.
- */
 export function sanitizeLooks(raw, defaults = {}) {
   const out = {}
   if (!raw || typeof raw !== "object") return out
@@ -204,18 +167,11 @@ export function sanitizeLooks(raw, defaults = {}) {
     const id = merged ?? RENAMED[rawId] ?? rawId
     const options = looksOf(id)
     if (!CATALOG[id] || !validLook(id, look) || look === (defaults[id] ?? options[0])) continue
-    // Yeni kimliğe taşınan görünüm, eski kimliğin aynı adlı kaydından önce gelir; birleşen kartın
-    // görünümü ise hedefin kendi kaydı yoksa geçer.
     if (merged ? !(merged in raw) && !(id in out) : RENAMED[rawId] || !(id in out)) out[id] = look
   }
   return out
 }
 
-/**
- * Kayıtlı düzen, görünümler ve zemin; bozuk ya da tanınmayan kimlik ayıklanır, yoksa varsayılan.
- * Zemin eskiden cam kart varken kendiliğinden geliyordu: alanı olmayan eski kayıtta cam kart
- * varsa açık başlar (görünüş değişmesin), yeni panoda kapalı.
- */
 function load(board) {
   const fresh = { items: board.defaults, looks: {}, ambient: false }
   try {
@@ -230,21 +186,12 @@ function load(board) {
         ? raw.ambient
         : Object.values(looks).some((look) => baseLook(look) === "glass")
     const placed = sanitizeLayout(items, board)
-    // Eski kayıttaki `min` (Küçült rafı, kaldırıldı) okunmaz: o kartlar yerlerinde görünür.
     return { items: placed, looks, ambient }
   } catch {
     return fresh
   }
 }
 
-/**
- * Bir panonun kişisel düzeni (`board`: `BOARDS.pano` · `BOARDS.home`): bölge, sıra,
- * genişlik, yığın, yığında görünen ve widget başına görünüm (standart · cam …). Bu
- * tarayıcıda saklanır (yalnız widget kimlikleri — kişisel veri değil); cihazlar arası
- * taşımak ayrı bir iş. `available`: bu kişiye açık widget'lar. Geri alma ve varsayılana
- * dönüş düzenle görünümü BİRLİKTE taşır (`remove` · `reset` önceki hâli döndürür,
- * `restore` kurar).
- */
 export function useWidgetLayout(available, board = BOARDS.pano) {
   const [state, setState] = useState(() => load(board))
   const { items, looks, ambient } = state
@@ -254,7 +201,6 @@ export function useWidgetLayout(available, board = BOARDS.pano) {
       try {
         localStorage.setItem(board.key, JSON.stringify({ v: board.version, ...next }))
       } catch {
-        /* gizli pencere: düzen yalnız bu oturumda */
       }
     },
     [board],
@@ -265,21 +211,16 @@ export function useWidgetLayout(available, board = BOARDS.pano) {
   const { open: visible, closed } = splitOpen(items, (id) => available.has(id))
   const placed = new Set(items.flatMap(members))
   const hidden = catalogIds(Object.keys(CATALOG).filter(onBoard), available, placed, TWINS)
-  // İşlem görünenler üzerinde; şu an açık olmayanlar (ör. Keşfet erişimi gidip
-  // gelen) bölgelerinin sonunda düzende kalır.
   const apply = (fn) => commit(grouped([...fn(visible), ...closed]))
-  // Panonun varsayılan görünümü (`board.defaultLooks`), yoksa widget'ın ilki.
   const lookOf = (id) => looks[id] ?? board.defaultLooks?.[id] ?? looksOf(id)[0]
   return {
     items: visible,
     hidden,
     looks,
     lookOf,
-    /** Panoda cam görünümlü bir kart var mı (zemin kapalıyken düzenleme çubuğu bunu söyler). */
     hasGlass: Object.entries(looks).some(
       ([id, look]) => baseLook(look) === "glass" && placed.has(id),
     ),
-    /** Zemin: panonun arkasında paletin yumuşak ışıkları (cam kartlar onunla belirginleşir). */
     ambient,
     setAmbient: (on) => save({ items, looks, ambient: Boolean(on) }),
     zones: board.zones,
@@ -302,7 +243,6 @@ export function useWidgetLayout(available, board = BOARDS.pano) {
       else next[id] = look
       commit(items, next)
     },
-    /** Geri alınabilsin diye önceki hâli döndürür; kaldırılanın görünümü de düşer. */
     remove(slotId, memberId) {
       const gone = memberId ?? slotId
       const rest = { ...looks }
@@ -316,7 +256,6 @@ export function useWidgetLayout(available, board = BOARDS.pano) {
     add(id, zone = board.addZone) {
       commit(addTo(items, id, zone, CATALOG[id]))
     },
-    /** Katalogdan çoklu ekleme, tek kayıtta (art arda `add` eski listeyi görürdü); önceki hâli döndürür. */
     addMany(ids, zone = board.addZone) {
       commit(addAll(items, ids, zone, CATALOG))
       return state
@@ -324,9 +263,7 @@ export function useWidgetLayout(available, board = BOARDS.pano) {
     resize(slotId) {
       commit(items.map((x) => (x.id === slotId ? { ...x, wide: !x.wide, tall: undefined } : x)))
     },
-    /** Panonun boy seçimi var mı (Kadran: Küçük · Orta · Büyük). */
     sizes: Boolean(board.sizes),
-    /** Boy: "s" (dar) · "m" (geniş) · "l" (geniş ve iki sıra). */
     setSize(slotId, size) {
       commit(
         items.map((x) => {
@@ -338,7 +275,6 @@ export function useWidgetLayout(available, board = BOARDS.pano) {
         }),
       )
     },
-    /** İkizine çevirir (hava ↔ selamlamasız); yuvanın yeni kimliğini döndürür. */
     swap(slotId, from, to) {
       save({ items: swapMember(items, slotId, from, to), looks, ambient })
       return slotId === from ? to : slotId
@@ -347,7 +283,6 @@ export function useWidgetLayout(available, board = BOARDS.pano) {
       try {
         localStorage.removeItem(board.key)
       } catch {
-        /* yok say */
       }
       setState({ items: board.defaults, looks: {}, ambient: false })
       return state

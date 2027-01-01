@@ -21,11 +21,6 @@ import { useMatrixGroups } from "./useMatrixGroups"
 const MODES = ["project", "team", "person"]
 const HINT = { project: "rm.cell.hint", team: "rm.cell.hintTeam", person: "rm.cell.hint" }
 
-/**
- * Matris: kim hangi projede, hangi gün kaç saat? Proje, ekip ya da kişi bazlı; gün, hafta ya da ay.
- * Düzenleyici gün ve hafta hücresine saat yazar, satırın ⋮ menüsünden zamanlama, taşıma, çıkarma
- * yapar. Tam ekran aynı ağacı yerinde büyütür (kaydırma ve odak korunur); Excel ekrandakini indirir.
- */
 export function MatrixPage() {
   const { rt, locale } = useRmText()
   const { data, derived, params, today, people: dir, edit, openEditor } = useRm()
@@ -68,7 +63,6 @@ export function MatrixPage() {
   const teams = [...new Set(st.resources.map((r) => r.team))]
   const selectedProject = derived.rows.find((r) => r.id === params.get("p")) ?? null
   const selectedPerson = st.resources.find((r) => r.id === params.get("person")) ?? null
-  // Ayrıntı paneli sayfada açılır: tam ekranın altında kalmasın diye önce tam ekrandan çıkılır.
   const openProject = (id) => {
     fs.exit()
     params.update({ p: id, person: null })

@@ -5,12 +5,6 @@ import { NavList } from "@/components/common/NavList"
 import { useLocale } from "@/hooks/useLocale"
 import { SHORTCUTS_ID, SUPPORT_ID, TOURS_ID, pageDomId } from "./helpContent"
 
-/**
- * Masaüstü sol menüsü (iki bölmeli düzen): "Sayfalar" grubunda bu kişinin görebildiği sayfalar
- * (sayfa ikonlarıyla; yönetim sayfaları yalnız açabilene), altında Rehber turları, Kısayollar
- * (yalnız ince işaretçide, bölümün kendisi gibi) ve Destek. Kimlikler sayfadaki blok kimlikleridir;
- * tıklamayı sayfa yönetir (kendi kaydırıcısını kaydırır, bloğu açar).
- */
 export function HelpNav({ current, onSelect, pages, shortcuts }) {
   const { t } = useLocale()
   const groups = [

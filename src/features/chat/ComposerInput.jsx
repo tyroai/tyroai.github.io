@@ -1,14 +1,6 @@
 import { Textarea } from "@/components/ui/textarea"
 import { useLocale } from "@/hooks/useLocale"
 
-/**
- * Bestecinin yazı alanı + canlı dikte katmanı (`ChatComposer`'dan bölündü).
- *
- * Katman `aria-hidden`, `pointer-events-none` ve yazı alanıyla aynı tipografide;
- * görünmez bir ikiz, onaylanmış `value` kadar yer tutup ara metni tam imlecin
- * durduğu yere iter — kelimeler `isFinal`de yerinde "katılaşır". Ara metni
- * yazı alanına yazmak her olayda seçimi sıfırlar ve Android IME'yi bozardı.
- */
 export function ComposerInput({ ref, value, onChange, picker, speech, onKeyDown, onPaste }) {
   const { t } = useLocale()
   return (
@@ -20,17 +12,11 @@ export function ComposerInput({ ref, value, onChange, picker, speech, onKeyDown,
           onChange?.(e.target.value)
           picker.syncPicker(e.target.value, e.target.selectionStart ?? e.target.value.length)
         }}
-        // İmleç tuş ya da tıklamayla da taşınıyor: seçici açıkken sorgu
-        // aralığından çıkan imleç menüyü kapatmalı.
         onKeyUp={(e) => picker.syncPicker(e.target.value, e.target.selectionStart ?? 0)}
         onClick={(e) => picker.syncPicker(e.target.value, e.target.selectionStart ?? 0)}
         onKeyDown={onKeyDown}
         onPaste={onPaste}
         placeholder={
-          // While listening: show a dedicated hint UNTIL the interim
-          // overlay starts rendering words, then clear it so the
-          // overlay's transcript has the field to itself (the muted
-          // placeholder + muted interim clash).
           speech.isListening
             ? speech.interim
               ? ""
@@ -45,9 +31,6 @@ export function ComposerInput({ ref, value, onChange, picker, speech, onKeyDown,
         spellCheck
         aria-multiline="true"
         aria-label={t("chat.placeholder")}
-        // Roller YALNIZCA seçici açıkken: `role="combobox"` kalıcı
-        // olduğunda `aria-multiline` düşüyor ve ekran okuyucu sıradan bir
-        // sohbet kutusunu "combobox, collapsed" diye okuyordu.
         role={picker.pickerOpen ? "combobox" : undefined}
         aria-expanded={picker.pickerOpen ? true : undefined}
         aria-controls={picker.pickerOpen ? "ref-list" : undefined}

@@ -1,7 +1,3 @@
-// Genel Bakış filtresi: dönem, ekip ve proje alanları (kategori, öncelik, durum, ülke).
-// Ekip kişileri daraltır (ve o ekibin çalıştığı projeleri); proje alanları projeleri daraltır,
-// kişi kartlarında yalnız o projelerde saati olanlar kalır. Kişinin yükü her zaman tüm işidir:
-// kategori seçmek kimsenin doluluğunu küçültmez.
 import { openManDays, periodRange, ratio } from "@/lib/rm/metrics"
 import { hoursMix, monthlyCapacity, peopleLoad, todoProgress } from "@/lib/rm/overviewDetails"
 import { overview, teamGrid } from "@/lib/rm/portfolio"
@@ -12,26 +8,22 @@ const PROJECT_LISTS = ["cats", "prios", "statuses", "countries"]
 
 const split = (v) => (v ? String(v).split(",").filter(Boolean) : [])
 
-/** Adresten filtre: `period` ve virgüllü listeler (`teams`, `cats`, …). */
 export function readOvFilter(get) {
   const f = { period: OV_PERIODS.includes(get("period")) ? get("period") : "6" }
   for (const k of OV_LISTS) f[k] = split(get(k))
   return f
 }
 
-/** Filtrenin adres parçaları (boşlar ve varsayılan dönem yok): sayfalar arası taşınır. */
 export function ovParams(f) {
   const out = f.period && f.period !== "6" ? { period: f.period } : {}
   for (const k of OV_LISTS) if (f[k]?.length) out[k] = f[k].join(",")
   return out
 }
 
-/** Seçili değer sayısı (dönem hariç). */
 export function ovCount(f) {
   return OV_LISTS.reduce((s, k) => s + f[k].length, 0)
 }
 
-/** Seçenekler: kurulum listelerinin sırası, listede olmayan ama kullanılan değerler sonda. */
 export function ovOptions(st, teamOrder) {
   const used = (pick) => [...new Set(st.projects.map(pick).filter(Boolean))]
   const merge = (list, extra) => [...list, ...extra.filter((x) => !list.includes(x))]
@@ -69,10 +61,6 @@ function matches(r, f) {
   )
 }
 
-/**
- * Filtrelenmiş Genel Bakış: projeler, kişiler, ekip × ay ızgarası, sayılar ve kartların verisi.
- * Filtre boşsa sonuç filtresiz hesapla aynıdır.
- */
 export function overviewSlice(st, plan, today, rows, f) {
   let projects = rows.filter((r) => matches(r, f))
   let people = f.teams.length ? st.resources.filter((r) => f.teams.includes(r.team)) : st.resources
@@ -91,8 +79,6 @@ export function overviewSlice(st, plan, today, rows, f) {
   const n = Number(f.period)
   const load = peopleLoad(stPeople, plan, today)
   const ov = overview(stPeople, plan, today, projects, grid)
-  // Aşımdakiler Aşırı yüklenen kartıyla aynı sırada (en yüksek yük önce): göstergenin ilk adı
-  // kartın ilk satırı olsun.
   const rank = new Map(load.over.map((o, i) => [o.r.id, i]))
   const at = (r) => rank.get(r.id) ?? rank.size
   return {
@@ -115,7 +101,6 @@ export function overviewSlice(st, plan, today, rows, f) {
   }
 }
 
-/** Ekip kapasitesi (dönem): kapasite, atanan, doluluk, boş/eksik adam-gün; en dolu önce. */
 export function teamCapacity(grid, dayHours) {
   return grid.rows
     .map((row) => ({

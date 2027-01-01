@@ -4,12 +4,6 @@ import { useLocale } from "@/hooks/useLocale"
 import { cn } from "@/lib/utils"
 import { EventSidePreview } from "./EventSidePreview"
 
-/**
- * Özetin "bugün kalan toplantılar" ipucundaki liste — saat · konu. Satıra
- * basınca toplantı önizlemesi açılır (davetlerle aynı): masaüstünde ipucunun
- * yanında (`EventSidePreview`), telefonda pencerede (`onOpen`). İlk `limit`
- * satır + "+n daha" (basınca hepsi, uzunsa kayar).
- */
 export function MeetingList({ meetings, timeFmt, onOpen, limit = 3 }) {
   const { t } = useLocale()
   const isMobile = useIsMobile()
@@ -36,7 +30,6 @@ export function MeetingList({ meetings, timeFmt, onOpen, limit = 3 }) {
             mobile={isMobile}
           >
             {(wrap, hover) => (
-              // Satırın tamamı önizlemeyi açar (konu düğmesinin `::after`'ı satırı kaplar).
               <li
                 {...hover}
                 className="group/mt relative -mx-2 grid grid-cols-[3rem_minmax(0,1fr)] items-baseline gap-x-3 rounded-lg px-2 py-1.5 transition-colors hover:bg-white/[0.07] has-[[data-state=open]]:bg-white/[0.1]"

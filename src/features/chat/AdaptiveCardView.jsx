@@ -5,10 +5,6 @@ import { useTheme } from "@/hooks/useTheme"
 import { normalizeBotMarkdown } from "@/features/chat/lib/markdown"
 import { safeExternalUrl } from "@/lib/utils"
 
-// Markdown processor — Copilot Studio TextBlocks frequently contain markdown
-// (**bold**, lists, links). The official renderer leaves text raw unless a
-// global markdown processor is wired up; markdown-it is the processor
-// Microsoft's own samples recommend.
 const md = new MarkdownIt({ html: false, linkify: true, breaks: true })
 AC.AdaptiveCard.onProcessMarkdown = (text, result) => {
   result.outputHtml = md.render(normalizeBotMarkdown(text))
@@ -19,11 +15,6 @@ function readVar(el, name) {
   return getComputedStyle(el).getPropertyValue(name).trim()
 }
 
-// Copilot Studio butonları ikonları gerçek URL yerine "icon:Eye" gibi bir
-// Fluent System Icon referansıyla gönderir. Microsoft'un kendi host'u (WebChat)
-// bu şemayı çözer; standart adaptivecards SDK'sı ise onu URL sanıp
-// ERR_UNKNOWN_URL_SCHEME ile kırık görsel basar. "icon:<Ad>"ı Fluent System
-// Icons SVG CDN URL'sine çeviriyoruz: "CursorClick" → cursor_click_24_regular.svg
 const FLUENT_SVG_BASE = "https://unpkg.com/@fluentui/svg-icons/icons/"
 function fluentIconUrl(name) {
   const snake = name
@@ -32,7 +23,6 @@ function fluentIconUrl(name) {
     .toLowerCase()
   return `${FLUENT_SVG_BASE}${snake}_24_regular.svg`
 }
-// Kart ağacını gezip iconUrl/url alanlarındaki "icon:" şemasını yeniden yazar.
 function rewriteIconScheme(node) {
   if (Array.isArray(node)) {
     node.forEach(rewriteIconScheme)
@@ -54,26 +44,10 @@ function rewriteIconScheme(node) {
   }
 }
 
-// SDK, isMultiSelect'i parseBool ile okur ("true"/"false" string'leri de kabul) —
-// aynı semantiği yansıt ki string "false" taşıyan kart çeviriyi engellemesin.
 function isTruthyFlag(v) {
   return v === true || (typeof v === "string" && v.toLowerCase() === "true")
 }
 
-// "filtered" (typeahead) ChoiceSet, dokunmatik cihazda metin kutusu + klavye +
-// otomatik-tamamlama olarak açılıyor — kötü bir mobil deneyim. Statik seçeneği
-// olan filtered ChoiceSet'leri compact'e çevirerek native <select> picker'ı
-// yaptırıyoruz (Para Birimi/Lokasyon gibi: dokununca temiz bir liste).
-// Yalnızca dokunmatik cihazda; masaüstünde yazarak-arama kalsın.
-// Üç incelik (SDK adaptivecards@3.x, doğrulanmış):
-// 1. style parse'ı case-INsensitive (ValueSetProperty.parse toLowerCase karşılaştırır)
-//    → "Filtered" yazımını da yakalamak için biz de lowercase kıyaslıyoruz.
-// 2. isDynamicTypeahead() internalRender'da style'dan ÖNCE kontrol edilir; kart
-//    "choices.data" (Data.Query) taşıyorsa style'ı değiştirmek TEK BAŞINA etkisiz —
-//    statik seçenek varsa choices.data'yı da silmek şart. Statik seçeneği OLMAYAN
-//    dinamik lookup'a dokunmuyoruz (select'i dolduracak liste yok).
-// 3. filtered'ın varsayılan değeri choice.title ile eşleşebilirken compact yalnızca
-//    choice.value eşleşmesini seçer → title-şekilli varsayılanı value'ya çevir.
 function compactifyChoiceSets(node, stats) {
   if (Array.isArray(node)) {
     node.forEach((n) => compactifyChoiceSets(n, stats))
@@ -103,9 +77,6 @@ function compactifyChoiceSets(node, stats) {
   }
 }
 
-// Build a HostConfig from the app's live CSS variables so the card inherits
-// the active palette + light/dark theme (oklch values are valid CSS colors
-// and the renderer applies them as inline styles).
 function buildHostConfig(rootEl) {
   const fg = readVar(rootEl, "--foreground") || "#1a1a1a"
   const subtle = readVar(rootEl, "--muted-foreground") || "#6b7280"
@@ -148,16 +119,9 @@ function buildHostConfig(rootEl) {
   })
 }
 
-// Renders a Copilot Studio Adaptive Card via Microsoft's official SDK.
-// Handles the full card schema (every input type, action, layout) so we
-// don't maintain a partial hand-rolled renderer. onAction fires with the
-// merged input values when the user submits.
 export function AdaptiveCardView({ card, onAction }) {
   const containerRef = useRef(null)
   const { theme } = useTheme()
-  // Keep the callback in a ref so a new function identity from the parent
-  // doesn't re-run the render effect (which would wipe in-progress input
-  // state). Synced in its own effect to satisfy the no-ref-write-in-render rule.
   const onActionRef = useRef(onAction)
   useEffect(() => {
     onActionRef.current = onAction
@@ -172,7 +136,6 @@ export function AdaptiveCardView({ card, onAction }) {
     adaptiveCard.hostConfig = buildHostConfig(document.documentElement)
     adaptiveCard.onExecuteAction = (action) => {
       if (action instanceof AC.OpenUrlAction) {
-        // Bot'un adresi içerikten gelebilir: `javascript:` gibi şemalar açılmaz.
         const href = safeExternalUrl(action.getHref?.() || action.url)
         if (href !== "#") window.open(href, "_blank", "noopener,noreferrer")
         return
@@ -185,35 +148,23 @@ export function AdaptiveCardView({ card, onAction }) {
     }
 
     try {
-      // "icon:" şemasını Fluent SVG URL'sine çevir (orijinali bozma → klonla).
       const cardJson = JSON.parse(JSON.stringify(card))
       rewriteIconScheme(cardJson)
-      // Dokunmatik cihazda filtered lookup'ları native <select>'e çevir
-      // (mobilde klavye+otomatik-tamamlama yerine Para Birimi gibi temiz picker).
       if (typeof window !== "undefined" && window.matchMedia?.("(pointer: coarse)")?.matches) {
         const stats = { converted: 0 }
         compactifyChoiceSets(cardJson, stats)
-        // BİLEREK DEV-gate'siz: cihazda (Web Inspector / eruda) çevirinin gerçekten
-        // çalıştığını ve doğru bundle'ın yüklü olduğunu tek bakışta doğrulamak için.
         if (stats.converted > 0) console.info("[AdaptiveCard] filtered→compact:", stats.converted)
       }
       adaptiveCard.parse(cardJson)
       const rendered = adaptiveCard.render()
       if (rendered) {
         container.appendChild(rendered)
-        // Kart/buton ikonları (Action.iconUrl, Image) yüklenemezse tarayıcı
-        // çirkin kırık-görsel (default) placeholder'ı basıyor. Yükleme
-        // başarısız olanı gizle ve hangi URL'in patladığını konsola yaz ki
-        // kök sebebi (404 / 401-auth / geçersiz URL) teşhis edebilelim.
         container.querySelectorAll("img").forEach((img) => {
           img.addEventListener("error", () => {
             console.warn("[AdaptiveCard] görsel yüklenemedi:", img.src)
             img.style.display = "none"
           })
         })
-        // DEV: her input alanının render biçimini dök. ChoiceSet "compact" →
-        // <select>, "filtered" → <input type=text>+datalist olarak gelir;
-        // chevron ikonunun neden bazı alanlarda eksik olduğunu buradan görürüz.
         if (import.meta.env?.DEV) {
           const fields = [...container.querySelectorAll("input, select, textarea")].map((el) => ({
             label:
@@ -239,7 +190,6 @@ export function AdaptiveCardView({ card, onAction }) {
     return () => {
       container.innerHTML = ""
     }
-    // theme drives a HostConfig rebuild so colors follow light/dark + palette.
   }, [card, theme])
 
   return <div ref={containerRef} className="ac-host" />

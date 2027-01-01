@@ -5,16 +5,9 @@ import { MotionConfig, motion } from "motion/react"
 import { useLocale } from "@/hooks/useLocale"
 import { cn } from "@/lib/utils"
 
-// Görünüşte 24px; dokunmatikte basılan alan 40px (komşusuna taşmaz, arada sayaç var).
 const BTN =
   "relative grid size-6 place-items-center rounded-full text-muted-foreground transition after:absolute after:-inset-2 pointer-coarse:after:content-[''] hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 aria-disabled:cursor-default aria-disabled:opacity-30 aria-disabled:hover:bg-transparent"
 
-/**
- * Başlık satırındaki sayfa çevirici: ‹ 2/3 ›. Tek sayfada hiç çizilmez. En dar
- * kartta sayaç yalnız ekran okuyucuya kalır, başlık kırpılmasın.
- * Kenardaki ok `aria-disabled` (odak kaybolmasın); sayaç değişince ekran
- * okuyucu duyar.
- */
 export function Pager({ pager, label }) {
   const { t } = useLocale()
   if (pager.pages < 2) return null
@@ -50,10 +43,6 @@ export function Pager({ pager, label }) {
   )
 }
 
-/**
- * Sayfanın içeriği: sayfa değişince yeni sayfa geldiği yönden kısa bir
- * kaymayla girer (azaltılmış harekette yalnız belirir). `swipe` olayları burada.
- */
 export function PageBody({ pager, as = "ul", className, children, ...rest }) {
   const Tag = motion[as]
   return (

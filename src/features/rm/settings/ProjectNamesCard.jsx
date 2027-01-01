@@ -8,10 +8,6 @@ import { useRmText } from "../data/useRmText"
 import { RmCard } from "../common/RmCard"
 import { useRm } from "../shell/RmContext"
 
-/**
- * Proje adları: alt çizgili, eğik çizgili ya da "Uygulama Projesi" ekli adlara kısa öneri
- * (`cleanProjectName`); öneri düzenlenebilir, tek düğme hepsini tek kayıtta yazar (Geri al'lı).
- */
 export function ProjectNamesCard() {
   const { rt } = useRmText()
   const { data } = useRm()

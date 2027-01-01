@@ -1,4 +1,3 @@
-/* Bütün hareket köşk katmanında; gece ışıklar ve yağış daha soluk kalır. */
 .sky-estate {
   --effect-opacity: 0.48;
   --mist-color: 205 221 234;
@@ -9,7 +8,6 @@
   --mist-color: 114 145 178;
   --flash-opacity: 0.13;
 }
-/* Köşksüz gökte (`WeatherFx`, göz kapalı) fotoğraf yok: efekt düz degradede silik kalıyordu. */
 .sky-estate--fx {
   --effect-opacity: 0.62;
 }
@@ -23,11 +21,8 @@
 .sky-estate__snow {
   overflow: hidden;
   opacity: var(--effect-opacity);
-  /* Başlık ve dip satırındaki hareketi hafifletir. */
   mask-image: linear-gradient(transparent, #000 24%, #000 78%, #0007);
 }
-/* Yağmur satır içi SVG desen (`WeatherFx` › Rain): CSS resmi (maske/arka plan) Chromium'da LCP
-   adayı oluyordu — süs katmanı açılış ölçümünü 3,3 sn'ye çekiyordu. Hareket yalnız transform. */
 .sky-estate__rain-layer {
   position: absolute;
   left: -30px;
@@ -155,7 +150,6 @@
     transform: translate3d(7%, -3%, 0);
   }
 }
-/* Farklı aralıkta üç kısa olay; yalnız gökyüzü aydınlanır. */
 @keyframes estate-lightning {
   0%,
   18%,

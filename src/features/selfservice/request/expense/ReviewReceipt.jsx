@@ -22,13 +22,6 @@ const STAMP = {
   minute: "2-digit",
 }
 
-/**
- * Gözden geçirmenin sol yarısı: gönderilecek masrafın FİŞİ (`ReceiptPrinter`, EasyUI'nin
- * yazıcısı). Kâğıdın başında açıklama ve şirket, kimin adına · tarih · eklenen fiş sayısı, kalemler
- * (kategori, tutar; altında tarih ve açıklama), kalem sayısı ve para birimine göre toplam. Henüz
- * numara yok: barkodun altında "Taslak". Yazıcının "Tekrar yazdır / Kopyala" düğmeleri yok:
- * bölme fişe kalsın.
- */
 export function ReviewReceipt({ form, owners }) {
   const { t, locale } = useLocale()
   const { rows, receipts } = form.expense

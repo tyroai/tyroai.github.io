@@ -1,11 +1,4 @@
-/*
- * To-Do görev ayrıntısı — kayıt penceresi kalıbının (`components/record-window`) üstüne yalnız
- * bu ekrana ait parçalar: şeritte liste adı ve yıldız, düzenlenebilir başlık, değer düğmeleri,
- * adımlar, not ve bağlı içerik. Ortak `rw-*` ölçüleri değişmez (kalıp: docs/design-system.md).
- * DÜZ CSS, To-Do'nun tembel parçasında: ilk yükleme stil bütçesi dolu.
- */
 
-/* ── Şerit ─────────────────────────────────────────────────────────────── */
 .td-bar-list {
   display: flex;
   min-width: 0;
@@ -29,12 +22,10 @@
 .rw-btn.td-star[data-on] svg {
   fill: currentColor;
 }
-/* Kayıt beklerken (görev yazılıyor) şerit düğmeleri soluk. */
 .td-detail .rw-btn:disabled {
   opacity: 0.45;
 }
 
-/* ── Başlık: tamamla kutusu başlığın ilk satırına hizalı, ad yerinde düzenlenir ─ */
 .td-lead {
   display: flex;
   padding-top: 0.0625rem;
@@ -62,14 +53,10 @@
   text-decoration-color: color-mix(in oklab, var(--foreground) 30%, transparent);
 }
 
-/* ── Kart: sayı anlamın renginde (gecikme sarı, bitiş yeşil, bugün marka) ─ */
 .rw-card.td-hero .rw-big strong {
   color: var(--tone-ink);
 }
 
-/* ── Değer düğmesi (satırın sağı): macOS açılır düğmesi gibi değer + küçük ok ─ */
-/* Yatay eksi boşluk değeri sağa yaslar; dd'nin içerik genişliği düğmeden 1rem dar ölçüldüğü için
-   üst sınır da o kadar geniş — yoksa kısa değer bile "26 Ek…" diye kesilir. */
 .td-pick {
   display: inline-flex;
   max-width: calc(100% + 1rem);
@@ -102,7 +89,6 @@
 .td-pick:disabled {
   opacity: 0.5;
 }
-/* Zemin koyulaşınca gri "Ekle" de koyulaşır: soluk zeminde gri yazı 4,5:1'in altına iner. */
 @media (hover: hover) {
   .td-pick:not(:disabled):hover {
     background: var(--rw-faint);
@@ -120,7 +106,6 @@
   }
 }
 
-/* ── Bölüm: gri başlık + içerik (adımlar, not, bağlı içerik) ──────────── */
 .td-section {
   display: flex;
   flex-direction: column;
@@ -159,8 +144,6 @@
   line-height: var(--text-callout--line-height);
 }
 
-/* Adımlar: ince ayırıcılı satırlar, sonda "Adım ekle". Uzun ad alt satıra kayar; kutu ve ×
-   ilk satıra hizalı (satır 20 px + 8 px üst boşluk). */
 .td-step,
 .td-step-add {
   display: flex;
@@ -190,7 +173,6 @@
   border-radius: 999px;
   transition: border-color 0.15s;
 }
-/* Görünen kutu 18 px, basılan alan 44 px. */
 .td-step-check::before {
   position: absolute;
   inset: -0.8125rem;
@@ -268,7 +250,6 @@
   opacity: 0.85;
 }
 
-/* Not: soluk zeminli alan, odakta marka halkası. */
 .td-note {
   min-height: 4.5rem;
   padding: 0.75rem 0.875rem;
@@ -282,7 +263,6 @@
   box-shadow: 0 0 0 2px color-mix(in oklab, var(--brand-text) 35%, transparent);
 }
 
-/* Bağlı içerik: satır başına bir bağlantı, sonda ↗. */
 .td-link {
   display: flex;
   min-height: 2.5rem;
@@ -314,8 +294,6 @@
   }
 }
 
-/* Klavye halkası: panelin tüm düğmelerinde aynı, zeminle 3:1 üstü (yarı saydam marka 2:1'de
-   kalıyordu; değer düğmelerinde tarayıcının soluk halkası vardı). */
 .td-pick:focus-visible,
 .td-step-check:focus-visible,
 .td-step-remove:focus-visible,
@@ -324,10 +302,7 @@
   outline-offset: 2px;
 }
 
-/* ── Dokunmatik: her hedef 44 px (design-tokens kural 6) ─────────────────
-   DOSYANIN SONUNDA: aynı özgüllükteki taban kuralları (`.td-note` yazı boyu dahil) ezsin diye. */
 @media (pointer: coarse) {
-  /* Tamamla dairesi 24 px görünür, basılan alan 44 px. */
   .td-lead button {
     position: relative;
   }
@@ -341,8 +316,6 @@
   .td-link {
     min-height: 2.75rem;
   }
-  /* `no-ios-zoom` ile aynı: 16 px altı girişe odakta iOS sayfayı büyütür. Satır 24 px + 10 px
-     üst/alt = 44 px; kutu ve × ilk satıra yeniden hizalı. */
   .td-step-input,
   .td-note {
     font-size: 16px;

@@ -16,9 +16,6 @@ import {
   InputGroupAddon,
 } from "@/components/ui/input-group"
 import { HugeiconsIcon } from "@hugeicons/react"
-// ⚠️ `SearchIcon` PAKETTE YOK — barrel'dan gelen bu ad `undefined`dı ve
-// arama kutusunun ikonu sessizce hiç çizilmiyordu. Derin import'a geçerken
-// çıktı; gerçek ad `Search01Icon`.
 import SearchIcon from "@hugeicons/core-free-icons/Search01Icon"
 import Tick02Icon from "@hugeicons/core-free-icons/Tick02Icon"
 

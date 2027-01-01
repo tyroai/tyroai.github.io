@@ -1,5 +1,3 @@
-// En'ler sekmesinin kutuları: her biri tek bir sıralama. Kutunun koşulu basılan satıra da taşınır,
-// açılan ayrıntı yazan sayının kendisidir.
 import { isTeamed } from "./advice"
 import type { ReportDoc } from "./doc"
 import { matching, type Dimension, type Where } from "./filters"
@@ -13,16 +11,12 @@ export interface Box {
   group: (typeof BOX_GROUPS)[number]
   kind: Dimension
   where?: Where
-  /** Açılışa değil kapanışa göre sayılır. */
   by?: "done"
-  /** `rise`: karşılaştırmaya göre artış · `fast`: tipik çözüm süresi, kısadan uzuna. */
   order?: "rise" | "fast"
-  /** Kutunun rengi, yan yana ve alt alta duranlar ayrı. Turuncu yalnız dikkat isteyende, yeşil iyide. */
   hue: "blue" | "violet" | "pink" | "cyan" | "watch" | "good"
 }
 
 const OPEN: Where = { status: "open" }
-/** Her grupta üçün katı kadar kutu: üçlü ızgarada boş yer kalmaz. */
 export const BOXES: Box[] = [
   { key: "took", group: "people", hue: "blue", kind: "agent" },
   { key: "closed", group: "people", hue: "violet", kind: "agent", by: "done" },
@@ -49,7 +43,6 @@ export const BOXES: Box[] = [
 export const boxOf = (key: string) => BOXES.find((b) => b.key === key)!
 
 export interface BoxItem extends Ranked {
-  /** Sıralamanın ölçüsü: adet, artış ya da saat. */
   value: number
 }
 interface Source {
@@ -62,7 +55,6 @@ interface Source {
 }
 
 function skipOf(doc: ReportDoc, kind: Dimension, hiddenDept: Source["hiddenDept"]) {
-  // Departmanı girilmemiş kişiler bir departman değil: sıralamada yeri yok.
   if (kind === "dept") return (id: number) => hiddenDept(id) || !isTeamed(doc, id)
   if (kind === "topic" || kind === "error") return () => false
   return (id: number) => !doc.names[kind][id]
@@ -101,5 +93,4 @@ function ordered(doc: ReportDoc, rows: number[], ranked: Ranked[], box: Box): Bo
     .sort((a, b) => a.value - b.value)
 }
 
-/** Kutunun satırına basınca açılan. */
 export const pickOf = ({ kind, where, by }: Box, id: number) => ({ kind, id, where, by }) as Pick

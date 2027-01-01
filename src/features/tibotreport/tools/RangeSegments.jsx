@@ -8,10 +8,6 @@ import { useReport } from "../ReportContext"
 
 const CUSTOM = "custom"
 
-/**
- * Sabit seçenekler ve sonunda takvim. `value` sabitlerden biri değilse takvim seçilidir; ona yeniden
- * basınca panel açılıp kapanır. Panel telefonda çekmece. `panel(close)`: takvimin içi.
- */
 export function RangeSegments({
   label,
   value,
@@ -69,7 +65,6 @@ export function RangeSegments({
         align={align ?? "end"}
         aria-label={heading}
         className="w-auto p-4"
-        // Çubuğun kendi düğmesi aç/kapa yapar; dışarı basış sayılırsa kapanıp yeniden açılırdı.
         onInteractOutside={(e) => bar.current?.contains(e.target) && e.preventDefault()}
       >
         <div className="trp-root trp-range-box">{body}</div>

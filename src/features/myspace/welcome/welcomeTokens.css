@@ -1,6 +1,3 @@
-/* Karşılamanın satır içi pulları (WelcomeTokens): yazı boyunda, beyaz halkalı, ışığı sol üstten
-   alan küçük küreler (ürün sahibinin örneğindeki pullar gibi). Renkler paletin küre renklerinden
-   (--brand-orb-*): yeni ton yok. Değeri destekler, kendisi okunmaz (aria-hidden). */
 .welcome-pearl,
 .welcome-coin {
   position: relative;
@@ -11,17 +8,12 @@
   border-radius: 9999px;
 }
 
-/* Satır içi hiza içerikten bağımsız: tarayıcı simgenin ya da baş harfin tabanını kullanınca inci 5 px,
-   pullar 11 px aşağı sarkıyordu (ölçüldü). Pul hep bir rakamın yanında ("8°", "3 toplantın"): merkezi
-   rakamın ortasında (büyük harf boyunun yarısı, 0,364em), rakamın üstünden ve altından eşit taşar.
-   `middle` merkezi tabanın x-yüksekliğinin yarısı kadar üstüne koyar (0,273em), fark yukarı kaydırılır. */
 .welcome-pearl,
 .welcome-coins {
   top: -0.091em;
   vertical-align: middle;
 }
 
-/* İnci: havanın simgesi, parlak beyaz ve hafif ışık saçan (örnekteki maskot pulu gibi). */
 .welcome-pearl {
   margin-inline: 0.06em 0.16em;
   color: var(--brand-deep);
@@ -37,8 +29,6 @@
   height: 0.6em;
 }
 
-/* Pullar: hafifçe üst üste biner (baş harfler okunur kalsın); her biri kendi renginde, tepeden ışık
-   ve alttan gölgeyle. */
 .welcome-coins {
   position: relative;
   display: inline-flex;
@@ -79,9 +69,6 @@
   --coin: color-mix(in oklch, var(--brand-orb-2) 52%, white);
 }
 
-/* TYRO'nun küresi (öneri kartında; boyu welcomeRows.css'te). Küre sabit pikselde çizilir, yazı
-   küçülünce aynı oranda küçülür (`--welcome-scale`); maskotun gövdesi çizimde biraz yukarıda: 0,04em
-   aşağı. */
 .welcome-orbtok {
   position: relative;
   display: inline-block;

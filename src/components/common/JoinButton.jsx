@@ -3,12 +3,6 @@ import { notify } from "@/lib/notify"
 import { joinInTeams } from "@/lib/teamsJoin"
 import { cn, safeExternalUrl } from "@/lib/utils"
 
-/**
- * Katıl düğmesi (`useJoinUrl` sonucuyla): link varsa toplantıyı Teams'te açar
- * (`joinInTeams` — önce masaüstü uygulaması). Link aranırken bekler; hiç link
- * yoksa soluk ve pasif, nedeni `title`da ve basınca bildirimde.
- * `activeClassName` yalnız tıklanabilirken eklenir (hover, vurgu gölgesi).
- */
 export function JoinButton({ url, pending, className, activeClassName, onJoin, children }) {
   const { t } = useLocale()
   const href = url ? safeExternalUrl(url) : "#"
@@ -35,7 +29,6 @@ export function JoinButton({ url, pending, className, activeClassName, onJoin, c
       </span>
     )
   }
-  // Pasif ama odaklanabilir: dokunmatikte `title` görünmez, basınca neden yazar.
   return (
     <button
       type="button"

@@ -16,19 +16,9 @@ import { useDraftKinds } from "../request/useDraftKinds"
 
 const EASE_OUT = "cubic-bezier(0.22, 1, 0.36, 1)"
 const EASE_IN = "cubic-bezier(0.55, 0, 0.75, 0.2)"
-// Simge geçişi: artı 45° dönüp × olur (tek simge).
-// Tailwind 4'te rotate/scale ayrı CSS özellikleri: geçiş onları adıyla anar.
 const ICON =
   "absolute inset-0 m-auto size-6 transition-[rotate,scale,opacity] duration-300 motion-reduce:transition-none"
 
-/**
- * TELEFONDA YENİ TALEP — ortak yüzen düğme (`Fab`, her sayfada aynı; yeri `fab-dock`), yalnız artı. Basınca üç talep (izin · masraf · iş avansı) düğmenin üstünde
- * sağa yaslı haplar olarak sırayla yükselir (izin düğmeye en yakın), sayfa perdelenir, artı dönüp
- * × olur; perde, Escape ve seçim kapatır. Sayfanın kabı kap sorgulu (`@container`, sabit konumlu
- * çocuğun kabı olur): düğme `body`'ye taşınır. Kapalıyken haplar etkileşimsiz (`inert`).
- * Türkçede hapların en üstünde "Anlat": basınca alt çekmecede yazı kutusu (klavye açılınca çekmece
- * onun üstüne oturur: `BottomSheet`); "Formu aç" ya da Enter formu dolu açar. Masaüstündeki karşılığı `NewRequestWand`.
- */
 export function NewRequestFab({ onNew }) {
   const { t } = useLocale()
   const drafts = useDraftKinds()
@@ -41,7 +31,6 @@ export function NewRequestFab({ onNew }) {
   const nar = useNarrate(null, { delegate: canDelegate })
   const label = t("selfService.new.label")
 
-  // Escape kapatır, odak düğmeye döner; sohbet rıhtımına geçmez.
   useEffect(() => {
     if (!open) return undefined
     const onKey = (e) => {
@@ -74,8 +63,6 @@ export function NewRequestFab({ onNew }) {
     <div
       role="group"
       aria-label={label}
-      // Kap dokunuşu geçirir: kapalı hapların kutusu sağ altta (başparmağın kaydırdığı yerde) sayfanın
-      // kaymasını yutuyordu. Dokunuşu yalnız düğme, açıkken haplar ve perde alır.
       className="fab-dock pointer-events-none flex flex-col-reverse items-end gap-3"
     >
       <div
@@ -115,7 +102,6 @@ export function NewRequestFab({ onNew }) {
             "inline-flex h-12 items-center gap-2.5 whitespace-nowrap rounded-full bg-brand-fill-deep pe-5 ps-4 text-[0.9375rem] font-semibold text-brand-on-brand shadow-[0_10px_24px_-10px_rgb(0_0_0/0.45)] outline-none ring-1 ring-inset ring-white/15 transition-[transform,opacity] focus-visible:ring-2 focus-visible:ring-white/80 focus-visible:ring-offset-2 focus-visible:ring-offset-brand-fill-deep motion-reduce:transition-none",
           )}
           style={{
-            // Açılış: düğmeden sırayla yükselir; kapanış: ters sırayla düğmeye iner.
             transform: open ? "none" : `translateY(${(i + 1) * 14}px) scale(0.9)`,
             opacity: open ? 1 : 0,
             transformOrigin: "bottom right",
@@ -126,7 +112,7 @@ export function NewRequestFab({ onNew }) {
         >
           <HugeiconsIcon icon={item.cta} aria-hidden="true" className="size-5" strokeWidth={1.9} />
           {t(`selfService.cta.${item.id}`)}
-          {/* Yarım kalan taslak: form onunla açılır. */}
+          { }
           {drafts.includes(item.id) && (
             <span className="rounded-full bg-white/20 px-1.5 py-px text-[0.6875rem] font-semibold">
               {t("selfService.new.draft")}

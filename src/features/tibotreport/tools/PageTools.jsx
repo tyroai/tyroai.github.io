@@ -10,8 +10,6 @@ import { PeriodBar } from "./PeriodBar"
 import { ShareMenu } from "./ShareMenu"
 import { ViewsMenu } from "./ViewsMenu"
 
-/** Her sekmede aynı araçlar: dönem, Filtre, Görünümlerim (telefonda alttaki satırda), Sunum
- * (telefonda Paylaş'ın içinde), Paylaş, Yenile. */
 export function PageTools({
   period,
   onPeriod,
@@ -24,7 +22,6 @@ export function PageTools({
 }) {
   const { t, words } = useReport()
   const phone = useIsMobile()
-  // Dar masaüstünde başlık bölünmesin: Filtre dışındakiler yalnız simge.
   const tight = useMediaQuery("(max-width: 1535px)")
   return (
     <div className="trp-tools">

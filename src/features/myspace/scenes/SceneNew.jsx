@@ -9,12 +9,6 @@ import { useLocale } from "@/hooks/useLocale"
 import "@/lib/i18n/homeLayout"
 import { NAME_MAX } from "../lib/scenes"
 
-/**
- * "+ Sahne" — kendi sahneni kurar: ad yazılır, sahne açık olanın kopyası olarak başlar (`from`:
- * açık sahnenin adı). Masaüstünde düğmeden açılan küçük kart, telefonda alt çekmece. `anchor`
- * verilirse kendi düğmesi çizilmez: kart o öğeye tutunur, açılış dışarıdan yönetilir (`open`,
- * `onOpenChange`; seçici biçiminde menüdeki "Yeni sahne").
- */
 export function SceneNew({ phone, from, onCreate, anchor, open: outer, onOpenChange }) {
   const { t } = useLocale()
   const [own, setOwn] = useState(false)

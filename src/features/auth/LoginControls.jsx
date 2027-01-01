@@ -20,9 +20,6 @@ import { ABOUT_PATH, TEAM_PATH, publicPagePath } from "@/lib/publicPages"
 import { LOCALES } from "@/providers/LocaleProvider"
 import { cn } from "@/lib/utils"
 
-// Giriş ve tanıtım sayfalarının başlığındaki her denetimin ortak yüzü: çerçevesiz,
-// aynı üstüne gelme zemini ve klavye halkası. Hedef telefonda 36, geniş ekranda
-// 40 px — iki bağlantı + üç ayar dar telefonda ancak böyle sığıyor.
 function controlTone(isDark) {
   return cn(
     "rounded-full transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40",
@@ -63,11 +60,6 @@ export function LoginThemeToggle({ isDark }) {
   )
 }
 
-/**
- * Dil: ŞU ANKİ dili gösterir (🌐 TR ▾), açılınca dört dil KENDİ adıyla. Hedef
- * dili yazan iki konumlu düğmede "EN"in şu anki mi gidilecek mi olduğu belli
- * değildi ve Rusça, Arapça girişten seçilemiyordu. Bayrak yok: dil ülke değil.
- */
 export function LoginLanguageMenu({ isDark }) {
   const { locale, setLocale, t } = useLocale()
   const label = t("header.language")
@@ -123,16 +115,8 @@ const NAV = [
   { to: TEAM_PATH, icon: AiCoEditingIcon, label: "team.nav" },
 ]
 
-/**
- * Gidilecek yerler: Hakkımızda · Ekibimiz. Ayar değil SAYFA — o yüzden kümenin
- * başında ve geniş ekranda METİNLİ. 768 px altında iki ad birden sığmıyor
- * (Türkçesi uzun): yalnız ikon, adı `aria-label`da ve ipucunda. Bulunulan sayfa
- * `aria-current` ile işaretli ve zemini dolu.
- */
 export function LoginNavLinks({ isDark }) {
   const { t } = useLocale()
-  // Etkin sayfa elle: ipucunun `asChild`i (Radix Slot) NavLink'in fonksiyon
-  // `className`ini birleştiremiyor, sınıflar düşüyordu. `aria-current`ı NavLink yazar.
   const { pathname } = useLocation()
   return NAV.map(({ to, icon, label }) => (
     <Tooltip key={to}>
@@ -149,9 +133,6 @@ export function LoginNavLinks({ isDark }) {
         >
           <HugeiconsIcon
             icon={icon}
-            // Yerleşik eşleşme (shadcn · Primer · Linear): 13 px yazının yanında 16 px
-            // ikon, ikisi aynı eksende ortalı, ikona özel piksel kaydırma yok. 18 px
-            // ikon yazıya göre büyük kalıyor, altı ağır çizimler aşağıda görünüyordu.
             className="size-4 shrink-0"
             strokeWidth={1.7}
           />
@@ -163,7 +144,6 @@ export function LoginNavLinks({ isDark }) {
   ))
 }
 
-/** Gezinme ile ayarları ayıran ince çizgi. */
 export function HeaderDivider({ isDark }) {
   return (
     <span

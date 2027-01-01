@@ -21,7 +21,6 @@ import { BTN, BTN_QUIET } from "../requests/buttons"
 import { Chips, CodeChip, InsetGroup, InsetRow, Verdict } from "./InsetGroup"
 import { healthReasons, reportLines } from "./systemReport"
 
-/** Durum satırı — önce cevap. Sağlamken sessiz (renk yalnız dikkat gerekince); Kopyala hep burada. */
 function StatusSummary({ upn, reasons, copied, onCopy, catalogDetail }) {
   const { t } = useLocale()
   const attention = reasons.length > 0
@@ -74,13 +73,6 @@ function StatusSummary({ upn, reasons, copied, onCopy, catalogDetail }) {
   )
 }
 
-/**
- * Sistem sekmesi — oturumun erişim dökümü, SALT OKUNUR: politika kaynakta (grup `constants.js`,
- * kapsamlar `msal.js`, katalog Dataverse) ve değişiklik kod incelemesinden geçer. Her satır
- * ÇALIŞMA ANINDA okunur. Gruplama sisteme göre: Entra ID · Dataverse · Copilot Studio · bu
- * tarayıcı ("hangi sistemi açıp düzelteceğim"). Kapı uygulama yöneticisi (`tyro_isadmin`), Güvenlik
- * sayfasının kendi kapısıyla aynı.
- */
 export function SystemPanel() {
   const { t } = useLocale()
   const me = useMe()
@@ -135,7 +127,6 @@ export function SystemPanel() {
       setCopied(true)
       setTimeout(() => setCopied(false), 1800)
     } catch {
-      // Pano reddederse sessiz: istenmeyen bir uyarı kopyalayamamaktan kötü.
     }
   }
 
@@ -187,7 +178,7 @@ export function SystemPanel() {
         title={t("security.sec.dataverse")}
         hint={t("security.sec.dataverse.hint")}
       >
-        {/* Kataloğun kaynağı en üstte: "dataverse" değilse aşağısı canlı değil, önbellek. */}
+        { }
         <InsetRow label={t("security.storage.catalogSource")}>
           <Verdict
             value={source === "dataverse"}

@@ -13,17 +13,6 @@ import {
 } from "@/lib/todo"
 import { readBoardList, stepsInline, toBoardList, toBoardTask } from "@/lib/todoBoard"
 
-/**
- * TEK GÖREV TARAMASI. Anasayfa'da "Bugünün görevleri" (odak) ile To Do kartları ve brifing (tablo)
- * aynı listeleri ayrı ayrı tarıyordu: liste başına iki açık + iki tamamlanan sorgusu. To Do
- * yavaşlayınca (ölçüldü: 40 sn'de 30'dan çok görev okuması) bu ikilik beklemeyi uzatıyordu. Şimdi
- * tek tarayıcı var (`readBoardList`; açık görevler adımlarıyla + tamamlananlar): tablo DERİN okur
- * (tamamlanan geçmiş), odak SIĞ (tamamlananların ilk sayfası — bugün bitenler en yeniler arasında).
- *
- * Uçuştaki taramaya bağlanılır: sığ istek uçuştaki derine ya da sığa, derin yalnız derine. Arada bir
- * Graph yazması olduysa (`graphWriteEpoch`) bağlanılmaz — yeni görev taramada görünsün. Önbellek
- * değil: tarama bitince kayıt silinir (kancaların kendi önbellekleri var).
- */
 const MAX_LISTS = 25
 
 type Raw = Record<string, unknown> & { id?: string }
@@ -54,7 +43,6 @@ async function runScan(instance: MsalInstance, account: MsalAccount, deep: boole
   return { status: STATUS.ready, all, scan, results }
 }
 
-/** Listeler ve her listenin ham görevleri; uçuştaki uygun taramaya bağlanır. */
 export function scanTodoLists(
   instance: MsalInstance,
   account: MsalAccount,
@@ -75,7 +63,6 @@ export function scanTodoLists(
   return entry.job
 }
 
-/** Hepsi düştüyse kısmi sonuç yok: ilk düşenin özeti (izin reddi her listedeyse izin durumu). */
 function allFailed(results: ListRead[]) {
   const failures = results.filter((r) => r.failed)
   if (!results.length || failures.length !== results.length) return null
@@ -106,11 +93,6 @@ const skippedOf = (results: ListRead[]) => {
 const defaultIdOf = (lists: Raw[]) =>
   (lists.find((l) => l.wellknownListName === "defaultList") ?? lists[0])?.id ?? null
 
-/**
- * Bütün tablo (To-Do sayfası, To Do kartları, brifing). Dönen: `{ status, lists, tasks,
- * defaultListId, skipped, detail, doneMissing, truncated, stepsInline }` — `skipped` okunamayan
- * liste sayısı (kart SÖYLÜYOR), `doneMissing` tamamlananları okunamayan liste var mı.
- */
 export async function fetchBoard(instance: MsalInstance, account: MsalAccount) {
   const res = await scanTodoLists(instance, account, { deep: true })
   if (!isReady(res)) return res
@@ -133,15 +115,10 @@ export async function fetchBoard(instance: MsalInstance, account: MsalAccount) {
     ...skippedOf(results),
     doneMissing: results.some((r) => !r.failed && r.doneMissing),
     truncated: results.some((r) => !r.failed && r.truncated),
-    // Adımlar sorguyla gelmediyse satırlar onları kendisi sorar.
     stepsInline: stepsInline(),
   }
 }
 
-/**
- * Bugünün odağı: bütün listelerde teslimi bugün/geçmiş açık görevler + bugün bitenler. Dönen:
- * `{ status, tasks, defaultListId, skipped, detail }`.
- */
 export async function fetchFocusTasks(
   instance: MsalInstance,
   account: MsalAccount,

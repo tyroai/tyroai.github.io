@@ -1,6 +1,5 @@
 import { useState } from "react"
 
-/** Tutamağın etkin hâli: fareyle üstünde ya da klavyeyle odakta. */
 export function useHandleActive() {
   const [hover, setHover] = useState(false)
   const [focus, setFocus] = useState(false)

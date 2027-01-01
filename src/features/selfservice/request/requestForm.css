@@ -1,10 +1,3 @@
-/*
- * Talep formları (izin · masraf · avans) — Apple düzeni. Katmansız kural, Tailwind'in katmanlı
- * sınıflarını ezer (alan kutusu `req-ctl`, seçici `data-ms-shape`).
- *
- * Form alanları: içi beyaz, çok ince çizgi, minik gölge; odakta marka çizgisi + yumuşak halka.
- * Masraf ızgarasının satır içi hücreleri kendi dosyasında (`expense/table/grid.css`).
- */
 .req-form .req-ctl {
   background: var(--background);
   border-color: color-mix(in oklab, var(--foreground) 11%, transparent);
@@ -56,8 +49,6 @@
   border-color: color-mix(in oklab, var(--brand-text) 55%, transparent);
 }
 
-/* Zorunlu ama boş alan (`data-field="need"`, `field/fieldState`): hafif kırmızı çerçeve; üstünde
-   biraz koyulaşır, odakta marka çizgisi ezer. Tutarın yanındaki para birimi seçicisi etkilenmez. */
 .req-form [data-field="need"] .req-ctl:not(:focus):not([aria-expanded="true"]) {
   border-color: color-mix(in oklab, var(--danger) 36%, transparent);
 }
@@ -73,8 +64,6 @@
   border-color: color-mix(in oklab, var(--danger) 36%, transparent);
 }
 
-/* Telefon: alan kutuları gölgesiz; zorunlu boş alan dinlenirken nötr (eksik, ileri basınca
-   `aria-invalid` ile kırmızı). Kalabalık, kutuların gölgesi ve kırmızı çerçevelerinden geliyordu. */
 @media (pointer: coarse) {
   .req-form .req-ctl,
   .req-form [data-ms-root]:not([data-morph-open]) [data-ms-shape] {
@@ -93,8 +82,6 @@
   }
 }
 
-/* Masrafın gözden geçirmesi: geniş formda solda fiş, sağda özet (imzala & gönder penceresinin
-   önizleme düzeni); dar formda yalnız özet. Kapsayıcı, formun kendisi (`@container/form`). */
 @container form (min-width: 60rem) {
   .req-review {
     display: grid;
@@ -106,7 +93,6 @@
   .req-review-receipt {
     display: flex;
   }
-  /* Özet fiş bölmesinin kaşıyla aynı hizadan başlasın, pencerenin tepesine yapışmasın. */
   .req-review-main {
     padding-top: 1.125rem;
   }

@@ -1,9 +1,7 @@
-/* Temel token'lar (shadcn) ve @layer base — index.css'ten bölündü; sıra index.css'teki @import sırasıdır. */
 
 :root {
   --background: oklch(1 0 0);
   --foreground: oklch(0.145 0 0);
-  /* Logodaki "tyro" yazısının kurumsal laciverti; koyu temada yazı rengi. */
   --brand-word: #1e467b;
   --card: oklch(1 0 0);
   --card-foreground: oklch(0.145 0 0);
@@ -35,8 +33,6 @@
   --sidebar-accent-foreground: oklch(0.205 0 0);
   --sidebar-border: oklch(0.922 0 0);
   --sidebar-ring: oklch(0.708 0 0);
-  /* Durum renkleri: paletten bağımsız, her ekranda aynı — tamam · uyarı · eksik/hata. Zemin ve
-     çizgi ana tondan (`bg-success/10`), yazı `-ink` tonundan (açık zeminde ≥ 4,5:1). */
   --success: oklch(0.596 0.145 163.225);
   --success-ink: oklch(0.508 0.118 165.612);
   --warning: oklch(0.769 0.188 70.08);
@@ -92,37 +88,18 @@
   }
   html {
     @apply font-sans;
-    /* Kill iOS Safari's auto-zoom on inputs; let users still pinch-zoom */
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
-    /* Kill the blue tap-flash on iOS / Android Chrome */
     -webkit-tap-highlight-color: transparent;
-    /* PWA standalone: the html root paints the safe-area gutters (under
-       the notch / home indicator regions where viewport-fit=cover lets
-       content show through). Without this they default to white. */
     background-color: var(--background);
   }
   body {
     @apply bg-background text-foreground;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    /* Prevent Android Chrome pull-to-refresh from reloading the SPA + iOS
-       rubber-band revealing white background. Per-surface scrollers use
-       Tailwind's `overscroll-contain` for the same effect. */
     overscroll-behavior-y: none;
-    /* Fill the full viewport — otherwise the safe-area gutters can paint
-       white when the page content is dark. Browser tabs use 100dvh (tracks
-       the URL bar); the standalone override below switches to 100vh because
-       iOS miscomputes the DYNAMIC viewport (dvh) on a freshly-launched PWA's
-       first paint, leaving a bottom gap until the first scroll — whereas the
-       static LARGEST viewport (vh) equals the full screen from the first
-       frame. (Proven by the tyrostrategy PWA, which uses h-screen/100vh.) */
     min-height: 100dvh;
   }
-  /* PWA standalone: there's no URL bar for dvh to track, and dvh's first-paint
-     miscalculation is exactly what caused the bottom gap. 100vh is the stable
-     full-screen height here. Pairs with the `h-[100dvh] pwa:h-screen` shells
-     in DashboardLayout / LoginPage. */
   @media (display-mode: standalone) {
     body {
       min-height: 100vh;
@@ -132,8 +109,6 @@
   [role="button"]:not(:disabled) {
     cursor: pointer;
   }
-  /* Anything clickable: disable the 300ms tap delay and prevent double-tap
-     to zoom on buttons/links (pinch-zoom on the page still works). */
   button,
   [role="button"],
   a,
@@ -142,8 +117,6 @@
   input[type="radio"] {
     touch-action: manipulation;
   }
-  /* Uzun basınca kontrol yazısı seçilmesin, iOS kopyala/paylaş balonu açılmasın: düğme metni
-     içerik değil. Sayfa metni (adres, hata kodu, sipariş no) seçilebilir kalır. */
   button,
   [role="button"],
   [role="tab"] {
@@ -153,9 +126,6 @@
   }
 }
 
-/* iOS, 16 px'ten küçük yazı alanına odaklanınca sayfayı yakınlaştırıyor ve geri dönmüyor.
-   Dokunmatikte yazı alanları en az 16 px. Katmansız: araç sınıflarını (text-sm…) geçer.
-   Yakınlaştırma kapatılmaz (maximum-scale yok) — erişilebilirlik. */
 @media (pointer: coarse) {
   input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"]),
   textarea,

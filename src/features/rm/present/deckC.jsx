@@ -7,7 +7,6 @@ import { Frame, Label } from "./kit"
 
 const FILL = { over: "bg-danger", high: "bg-warning", ok: "bg-brand", none: "bg-foreground/20" }
 
-/** Proje satırı: renk, kod, ad (en çok iki satır, kesilmez), tarih. */
 function ProjectLine({ r, locale, date }) {
   return (
     <li className="flex items-center gap-[1.2cqw] border-b border-border/60 py-[0.85cqw] text-[1.35cqw] last:border-0">
@@ -21,10 +20,8 @@ function ProjectLine({ r, locale, date }) {
   )
 }
 
-/** Yaklaşanlar: 60 günde başlayan ve 30 günde biten projeler. */
 export function UpcomingSlide({ ctx, foot }) {
   const { deck, rt, locale } = ctx
-  // Yedi satır: iki satırlık adlarla da altlığa değmez.
   const col = (title, list, date) => (
     <div className="min-w-0">
       <Label aside={list.length}>{title}</Label>
@@ -50,7 +47,6 @@ export function UpcomingSlide({ ctx, foot }) {
   )
 }
 
-/** Zaman çizelgesi: en büyük projeler, ay çizgileri ve bugün işareti. */
 export function TimelineSlide({ ctx, foot }) {
   const { ov, rt, locale, today } = ctx
   const open = ov.rows
@@ -68,7 +64,6 @@ export function TimelineSlide({ ctx, foot }) {
   const b = Math.max(...shown.map((r) => r.end))
   const span = Math.max(1, b - a)
   const pos = (n) => `${((n - a) / span) * 100}%`
-  // Ay başları (çizgi + etiket); çok sıksa her ikinci ay.
   const ticks = []
   let [y, m] = yearMonth(a)
   for (let g = 0; g < 40; g++) {
@@ -96,7 +91,7 @@ export function TimelineSlide({ ctx, foot }) {
       }
       foot={foot}
     >
-      {/* Ad soldaki sütunda (kod + ad): kısa çubukta kesilmez; çubuk yalnız takvimi gösterir. */}
+      { }
       <div className="relative grid h-full grid-cols-[19cqw_1fr] grid-rows-[auto_1fr] gap-x-[1.2cqw]">
         <div className="relative col-start-2 row-start-1 h-[2cqw]">
           {ticks.map((t, i) =>
@@ -139,7 +134,7 @@ export function TimelineSlide({ ctx, foot }) {
             </li>
           ))}
         </ul>
-        {/* Bugün çizgisi ızgaranın dışında: hücre kaplarsa satırlar yer değiştirir. */}
+        { }
         {today >= a && today <= b && (
           <span
             aria-hidden="true"
@@ -160,7 +155,6 @@ export function TimelineSlide({ ctx, foot }) {
   )
 }
 
-/** Kapasite öngörüsü: aylık kapasite ve atanan saat, boş/eksik gün; ekiplerin ilk boşluğu. */
 export function ForecastSlide({ ctx, foot }) {
   const { deck, rt, locale, periodLabel } = ctx
   const months = deck.forecast
@@ -175,7 +169,7 @@ export function ForecastSlide({ ctx, foot }) {
       sub={rt("rm.deck.fc.sub")}
       foot={foot}
     >
-      {/* Satır sınırlı: grafik altlığa taşmaz. */}
+      { }
       <div className="grid h-full grid-cols-[1.5fr_1fr] grid-rows-[minmax(0,1fr)] gap-[3cqw]">
         <ul
           className="grid h-full min-h-0 items-end gap-[0.8cqw] pb-[0.4cqw]"

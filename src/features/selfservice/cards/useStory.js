@@ -5,13 +5,6 @@ import { useLocale } from "@/hooks/useLocale"
 import { countText, day, number } from "../kinds"
 import { storyFacts, storyFocus, storyLines } from "../lib/storyFacts"
 
-/**
- * TYRO özetinin içeriği (Kartlar düzeni, Bilgilerim): seçili dönemin kayıtlarından kurulan birkaç
- * cümle — önce iş bekleyenler, sonra kalan izin ve sonraki hak ediş (`lib/storyFacts`) — ve en çok
- * üç eylem: bekleyenleri listede göster, izin talebi oluştur, TYRO'ya özet sor. Sayılar listedekiyle
- * aynı kaynaktan; cümle model üretimi değil. Geniş ekranda kart (`StoryCard`), telefonda tek satır
- * + çekmece (`StoryPhone`) aynı içeriği çizer.
- */
 export function useStory({ data, year, balance, accrual, onFocus, onNew, onAsk }) {
   const { t, locale } = useLocale()
   const facts = useMemo(() => storyFacts(data, year), [data, year])
@@ -42,7 +35,6 @@ export function useStory({ data, year, balance, accrual, onFocus, onNew, onAsk }
       (line) => ({ id: line.id, text: text(line) }),
     ),
     actions: [
-      // Bekleyen iş varsa ilk düğme ana eylem (paletin rampasında).
       focus && {
         id: "focus",
         main: true,

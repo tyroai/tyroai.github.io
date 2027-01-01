@@ -37,10 +37,6 @@ function Head({ title, sub, badges, lead, onClose, Title = "h2" }) {
   )
 }
 
-/**
- * Ayrıntı çerçevesi (Güvenlik'teki gibi): geniş pencerede kabuğun kenar panelinde (liste
- * tıklanabilir kalır), dar masaüstünde sağdan yan pencere, telefonda alttan çekmece.
- */
 export function RmDetailFrame({ open, id, title, sub, badges, lead, label, onClose, children }) {
   const { phone } = useRm()
   const dockable = useMediaQuery(DOCK_QUERY)
@@ -58,7 +54,6 @@ export function RmDetailFrame({ open, id, title, sub, badges, lead, label, onClo
           <div
             ref={paneRef}
             tabIndex={-1}
-            // Escape paneli kapatır; panel içinden açılan liste (portal) kendi Escape'ini alır.
             onKeyDown={(e) => {
               if (e.key !== "Escape" || e.defaultPrevented) return
               if (!paneRef.current?.contains(e.target)) return
@@ -111,7 +106,6 @@ export function RmDetailFrame({ open, id, title, sub, badges, lead, label, onClo
   )
 }
 
-/** Panel içi bölüm: başlık (istenirse sayı ve sağda not) + içerik; bölümler ince çizgiyle ayrılır. */
 export function DetailSection({ title, children, aside }) {
   return (
     <section className="border-b border-border/50 px-4 py-5 last:border-0 @[30rem]/detail:px-5">
@@ -132,7 +126,6 @@ const STAT_TONE = {
   ok: "text-success-ink",
 }
 
-/** Panelin özeti: başın altında yan yana kısa sayılar (doluluk, saat, boş gün…). */
 export function PanelStats({ items }) {
   const list = items.filter(Boolean)
   return (

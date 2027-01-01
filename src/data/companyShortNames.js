@@ -1,4 +1,3 @@
-/** Şirket kısa adları (kurgusal grup): kod → [ekranda yazılan ad, ERP'deki tam ünvan]. */
 export const COMPANY_SHORT_NAMES = {
   "TYAG": [
     "TYRO Tarım",

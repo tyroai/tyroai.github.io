@@ -1,13 +1,8 @@
 import { onSessionClear } from "@/lib/sessionCache"
-/**
- * Spotlight'ta son açılanlar. Sayfa, eylem ve ofis kimlikleri tarayıcıda kalır (kişisel değil);
- * kişiler yalnız bellekte (başkasının adı ve unvanı diske yazılmaz) ve çıkışta silinir
- * (`clearSpotlightPeople`, `lib/sessionCache`).
- */
 const KEY = "tyro-spotlight-recent"
 const MAX = 6
 
-let people = [] // [{ kind: "person", key, person }]
+let people = []
 
 function readStored() {
   try {
@@ -18,12 +13,10 @@ function readStored() {
   }
 }
 
-/** Son açılanlar, en yenisi başta: `{ kind, key, at, person? }`. */
 export function recentItems() {
   return [...people, ...readStored()].sort((a, b) => b.at - a.at).slice(0, MAX)
 }
 
-/** Seçileni hatırla; aynı öğe başa taşınır. */
 export function rememberRecent(item) {
   const entry = { kind: item.kind, key: item.key, at: Date.now() }
   if (item.kind === "person") {
@@ -37,7 +30,6 @@ export function rememberRecent(item) {
     const next = [entry, ...readStored().filter((x) => x.key !== item.key)].slice(0, MAX)
     localStorage.setItem(KEY, JSON.stringify(next))
   } catch {
-    // Depo kapalı: son açılanlar bu oturumda tutulmaz.
   }
 }
 

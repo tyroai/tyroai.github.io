@@ -3,9 +3,7 @@ import { RAIN_DAY_MM } from "@/features/widgets/lib/regionWeather"
 import { cn } from "@/lib/utils"
 import { dayMonth, mm, pct, ratioText, STATE_TONE, weekday } from "./regionFormat"
 
-// Yağış ve nem tek renkte: kartlardaki yağmur mavisi (iki temada da yüzeye 3:1'in üstünde).
 const RAIN = "text-sky-700 dark:text-sky-400"
-// Sütunun ucu yuvarlak, tabanı düz.
 const CAP = { borderRadius: "3px 3px 0 0" }
 
 function Section({ title, aside, children }) {
@@ -20,7 +18,6 @@ function Section({ title, aside, children }) {
   )
 }
 
-/** Son 30 günün günlük yağışı; normal metinde (günlük ortalaması sütunların dibinde kalıyordu). */
 function Last30({ rain, state, t, locale }) {
   const top = Math.max(...rain.daily.map((d) => d.rain), 5)
   return (
@@ -64,7 +61,6 @@ function Last30({ rain, state, t, locale }) {
   )
 }
 
-/** Kök bölgesi nemi: dolgu bugünkü değer (normalin belirgin altındaysa uyarı rengi), çentik normal. */
 function Soil({ soil, t, locale }) {
   const dry = soil.ratio != null && soil.ratio < 0.85
   return (
@@ -104,7 +100,6 @@ function Soil({ soil, t, locale }) {
   )
 }
 
-/** Önümüzdeki günler: yağışlı günün üstünde miktarı, altında gün adı. */
 function Ahead({ ahead, t, locale }) {
   const top = Math.max(...ahead.days.map((d) => d.precip), 10)
   return (
@@ -157,7 +152,6 @@ function Ahead({ ahead, t, locale }) {
   )
 }
 
-/** Bölge ayrıntısı: son 30 gün, toprak nemi, önümüzdeki günler ve kaynak. */
 export default function RegionDetail({ v, crops }) {
   const { t, locale } = useLocale()
   return (

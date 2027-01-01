@@ -1,9 +1,4 @@
-/**
- * Döviz çeviricinin saf hesabı: seçenekler Piyasa'nın verisinden (Truncgil; TL karşılığı), hesap
- * TL üzerinden çapraz kur. Yeni istek yok — kartla aynı önbellek (`useMarketData`).
- */
 
-/** Piyasa verisinin bir satırı (`features/widgets/lib/market` › `parseTruncgil`). */
 export interface MarketRowLike {
   id: string
   kind: string
@@ -11,7 +6,6 @@ export interface MarketRowLike {
   unit?: number
 }
 
-/** Çevirici seçeneği: `perUnit` bir biriminin TL karşılığı (TL için 1). */
 export interface FxOption {
   id: string
   kind: "try" | "fx" | "gold"
@@ -19,10 +13,8 @@ export interface FxOption {
 }
 
 export const TRY_ID = "try"
-/** Gramla çevrilebilen değerli madenler (çeyrek, cumhuriyet gibi adetle satılanlar değil). */
 const METALS = new Set(["gram", "silver"])
 
-/** Seçenekler: önce TL, sonra piyasa verisindeki dövizler (katalog sırası), en sonda gram altın ve gümüş. */
 export function fxOptions(rows: readonly MarketRowLike[] | null | undefined): FxOption[] {
   const out: FxOption[] = [{ id: TRY_ID, kind: "try", perUnit: 1 }]
   const ok = (r: MarketRowLike) => Number.isFinite(r.value) && r.value > 0
@@ -34,7 +26,6 @@ export function fxOptions(rows: readonly MarketRowLike[] | null | undefined): Fx
   return out
 }
 
-/** `amount` `from` biriminden `to` birimine; eksik girdi ya da seçenekte `null`. */
 export function convert(
   amount: number | null | undefined,
   from: FxOption | null | undefined,
@@ -44,10 +35,6 @@ export function convert(
   return (amount * from.perUnit) / to.perUnit
 }
 
-/**
- * Sonucun ondalık sayısı: büyük tutarda 2, birden küçükte anlamlı basamak kalsın (0,0199 USD).
- * Yen ve ruble gibi küçük birimler de okunur kalır.
- */
 export function fractionDigits(value: number | null): number {
   const v = Math.abs(value ?? 0)
   if (v === 0 || v >= 1) return 2
@@ -55,7 +42,6 @@ export function fractionDigits(value: number | null): number {
   return 6
 }
 
-/** Kayıtlı çifti doğrular: seçenekte olmayan düşer (TL ↔ ilk döviz), ikisi aynıysa hedef değişir. */
 export function sanitizePair(
   pair: { from?: unknown; to?: unknown } | null | undefined,
   options: readonly FxOption[],

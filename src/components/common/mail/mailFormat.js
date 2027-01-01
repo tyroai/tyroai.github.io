@@ -1,7 +1,6 @@
 import { startOfDay } from "@/lib/leaveDays"
 import { getDateTimeFormat } from "@/lib/intl-cache"
 
-// 24-hour throughout, same reasoning as the calendar rows.
 const OPTS_TIME = { hour: "2-digit", minute: "2-digit", hourCycle: "h23" }
 const OPTS_DATE_SHORT = { day: "numeric", month: "short" }
 export const OPTS_DAY_LONG = { weekday: "long", day: "numeric", month: "long" }
@@ -16,7 +15,6 @@ export const OPTS_FULL_STAMP = {
 
 export { startOfDay }
 
-/** Messages in received order, split into day sections. */
 export function groupByDay(messages) {
   const out = []
   for (const m of messages) {
@@ -28,9 +26,6 @@ export function groupByDay(messages) {
   return out
 }
 
-/** Today → clock, otherwise a short date. Avoids src/lib/date.js's
- *  formatRelative, whose tables only cover tr/en and fall back to Turkish
- *  for ru/ar. */
 export function stamp(date, locale) {
   if (!date) return ""
   const now = new Date()

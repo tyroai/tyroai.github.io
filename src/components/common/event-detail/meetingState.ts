@@ -1,17 +1,12 @@
-/** Toplantının saate göre evresi: kartın tek sayısının altındaki durum ve birincil eylem buna bakar. */
 export type MeetingPhase = "upcoming" | "soon" | "live" | "ended"
 
 export interface MeetingState {
   phase: MeetingPhase
-  /** Başlamasına kalan dakika (yukarı yuvarlı; başladıysa 0). */
   minutesToStart: number
-  /** Bitmesine kalan dakika (yukarı yuvarlı; bittiyse 0). */
   minutesLeft: number
-  /** Geçen pay, 0–1 (çubuk için). */
   elapsed: number
 }
 
-// "Yakında" eşiği header'daki `isImminent` ile aynı: 15 dk kala Katıl öne çıkar.
 export const SOON_MS = 15 * 60_000
 
 export function meetingState(start: Date, end: Date, now: number): MeetingState {

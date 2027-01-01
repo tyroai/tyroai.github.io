@@ -23,38 +23,23 @@ const DAY = 86_400_000
 const WINDOW_DAYS = 14
 const MAX_MEETINGS = 20
 const OPTS_WHEN = { weekday: "short", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }
-// Dar kart (içerik < 22rem): sayfada TEK toplantı — eylemler alt satıra iner.
 const NARROW_PX = 352
 const BTN =
   "inline-flex h-7 shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-2.5 text-[0.75rem] font-semibold transition pointer-coarse:h-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 disabled:opacity-60"
 const CTA =
   "inline-flex h-8 items-center rounded-full bg-brand-fill-deep px-3.5 text-[0.75rem] font-semibold text-brand-on-brand transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
 
-/**
- * Bir toplantının özet durumunu yukarı bildirir, kendisi bir şey çizmez:
- * sayfa değişince satırlar yeniden kurulsa da sorgu ve sonucu burada kalır.
- * "Soramadık" ayrı ayrı: izin gerekiyor · Graph reddetti · hata.
- */
 function Probe({ event, onState }) {
   const res = useMeetingInsight(event)
   const { state, data } = outcomeState(res)
   const insight = res.insight
-  // `data` her çizimde yeni; değişimi durum ve özetin kendisi taşır.
   useEffect(
     () => onState(event.id, state, data),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
     [event.id, state, insight, onState],
   )
   return null
 }
 
-/**
- * Bir toplantı: adı tam genişlikte (basınca özet açılır), altında zaman ve yapılacak
- * sayısı, sağda eylemler. Üç satırlık eski düzende ad eylemlerin arasında kesiliyor,
- * son satır kartın dibine değiyordu.
- * Görevlerden biri kişiye düşüyorsa (ad kesin eşleşince, `lib/actionOwner`) rozet "Sana 2 ·
- * Diğer 5" der ve düğme yalnız kişiye düşenleri ekler; öbürleri özette. Eşleşme yoksa hepsi.
- */
 function Row({ event, actions, names }) {
   const { t, locale } = useLocale()
   const todos = useActionTodos(actions, event.subject, t)
@@ -73,8 +58,8 @@ function Row({ event, actions, names }) {
         {title}
       </button>
       <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-2">
-        {/* Dar kartta saat ve rozet kendi satırında, eylemler altında alt alta tam
-            genişlik: sığmayınca rozet düğmenin altına giriyor, etiket kırılıyordu. */}
+        {
+}
         <span className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5 text-[0.75rem] text-muted-foreground @max-[22rem]/widget:basis-full">
           <span className="truncate">{when}</span>
           {actions.length ? (
@@ -123,12 +108,6 @@ function Row({ event, actions, names }) {
   )
 }
 
-/**
- * Toplantı içgörüleri — son iki haftanın biten Teams toplantılarından YALNIZ
- * Copilot özeti olanlar (en yenisi önce, sayfa başına 2; dar kartta 1): yapılacak sayısı (kişiye
- * düşenler ayrı), tek tıkla To Do'ya ekleme ve özet penceresi. Özet sorulamadıysa bunu söyler
- * (izin ver · erişim yok · tekrar dene), "özetli toplantı yok" demez.
- */
 export function OutcomesWidget({ ctx, className }) {
   const { cal, now } = ctx
   const { t } = useLocale()
@@ -166,7 +145,6 @@ export function OutcomesWidget({ ctx, className }) {
     setStates({})
     setRound((n) => n + 1)
   }
-  // Yenile: yeni biten toplantılar için takvim ve özet durumları yeniden sorulur.
   useCardRefresh(() => {
     cal.refresh?.()
     again()

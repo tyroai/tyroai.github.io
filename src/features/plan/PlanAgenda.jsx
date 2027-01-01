@@ -28,7 +28,6 @@ const NUDGE_ICON = {
 }
 const cap = (s, locale) => s.charAt(0).toLocaleUpperCase(locale) + s.slice(1)
 
-/** Sade satır: simge · iki satır yazı · sonda yazı düğmesi · üstüne gelince kapat. */
 function Row({ tone, icon, title, meta, onOpen, action, onDismiss, dismissLabel, drag }) {
   return (
     <li className={drag ? "pa-row pp-wait" : "pa-row"} data-tone={tone} {...(drag ?? null)}>
@@ -58,11 +57,6 @@ function Row({ tone, icon, title, meta, onOpen, action, onDismiss, dismissLabel,
 const daysLate = (dueKey, todayKey) =>
   Math.round((new Date(`${todayKey}T00:00:00`) - new Date(`${dueKey}T00:00:00`)) / 864e5)
 
-/**
- * "Senin için": hatırlatmalar ve yer bekleyen görevler tek listede. Her görev bir kez: TYRO saat
- * önerdiyse "Cuma 08:00 için öneri" (basınca saat seçici) ve Ekle, yoksa gecikme ve Yer bul. Görev
- * satırları sürüklenip bir güne bırakılır.
- */
 export function PlanAgenda({ data, act, go, slot, drag, onOpen }) {
   const { t, locale } = useLocale()
   const view = useNudgeView({ act, go, onOpen })
@@ -71,7 +65,6 @@ export function PlanAgenda({ data, act, go, slot, drag, onOpen }) {
   const dayName = (d) =>
     localDayKey(d) === data.todayKey ? t("plan.day.todayLong") : cap(weekdayLong(d, locale), locale)
   const bySuggest = new Map(data.suggestions.map((s) => [s.task.id, s]))
-  // Önerisi olan görev önce (önerinin sırasıyla), sonra öteki bekleyenler.
   const tasks = [
     ...data.suggestions.map((s) => s.task),
     ...data.waiting.filter((x) => !bySuggest.has(x.id)),
@@ -85,7 +78,6 @@ export function PlanAgenda({ data, act, go, slot, drag, onOpen }) {
   }))
   const items = [...nudges, ...taskItems]
   if (!items.length) return null
-  // İlk görünüm: en çok 3 hatırlatma ve 4 görev (görevler hatırlatmaların altında kaybolmasın).
   const shown = all ? items : [...nudges.slice(0, NUDGES), ...taskItems.slice(0, TASKS)]
   const openTask = (task) => onOpen({ kind: "task", id: task.id, title: task.title, task })
   return (
@@ -108,7 +100,6 @@ export function PlanAgenda({ data, act, go, slot, drag, onOpen }) {
                 onOpen={v.run}
                 dismissLabel={v.done ?? dismissLabel}
                 onDismiss={() => {
-                  // İzin formunda "İlettim": form gönderilmiş sayılır (Kadran ve çan da susar).
                   if (it.n.kind === "leaveForm") markLeaveFormSent(it.n.leave.id)
                   act.dismiss(it.n.id)
                 }}

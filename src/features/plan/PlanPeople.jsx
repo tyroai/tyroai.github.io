@@ -6,11 +6,6 @@ import { uniqueAttendees } from "@/lib/calendarPeople"
 
 const MAX = 5
 
-/**
- * Toplantının kişileri tek avatar grubunda: ilk yüz düzenleyen (palet halkasıyla ayrışır), ardından
- * katılımcılar; düzenleyenin adı grubun yanında yazıyla. Her yüz kişi kartını açar; sığmayanlar
- * "+n" ile toplantının ayrıntısına gider.
- */
 export function PlanPeople({ event, onMore }) {
   const { t } = useLocale()
   const same = (a, b) => Boolean(a) && Boolean(b) && a.toLowerCase() === b.toLowerCase()

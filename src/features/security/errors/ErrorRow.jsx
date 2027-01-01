@@ -7,11 +7,6 @@ import { useLocale } from "@/hooks/useLocale"
 import { cn } from "@/lib/utils"
 import { useErrorLabels } from "./useErrorLabels"
 
-/**
- * Tek hata kaydı: seçim kutusu · kişi + tür + nerede · saat. Satıra basınca ayrıntı açılır
- * (ileti, kod yığını, tarayıcı, sürüm) ve "Yetkilerine bak" kişiyi Kullanıcılar'da açar.
- * Kişisel veri: `data-private` (Sunum modu).
- */
 export function ErrorRow({ row, selected, onSelect, open, onToggle, onShowPerson, timeFmt }) {
   const { t } = useLocale()
   const label = useErrorLabels()

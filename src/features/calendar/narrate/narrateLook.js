@@ -12,17 +12,14 @@ import { dayKey } from "@/features/calendar/lib/range"
 import { addDays } from "@/lib/leaveDays"
 import { dayFull } from "../format"
 
-// En çok bu kadar katılımcı çipi; fazlası tek çipte sayı.
 const WHO = 3
 
-/** Türün simgesi, adı ve rengi (Yeni menüsündeki seçenekle aynı: `data-tone`). */
 export const KIND_LOOK = {
   meeting: { icon: CalendarAdd01Icon, label: "calendar.page.kind.meeting", tone: "meeting" },
   task: { icon: TaskAdd01Icon, label: "calendar.page.kind.task", tone: "task" },
   leave: { icon: Beach02Icon, label: "calendar.page.kind.myLeave", tone: "myLeave" },
 }
 
-/** "Bugün", "Yarın", yoksa "29 Ekim Perşembe". */
 export function dayLabel(date, today, t, locale) {
   if (dayKey(date) === dayKey(today)) return t("calendar.today")
   if (dayKey(date) === dayKey(addDays(today, 1))) return t("calendar.tomorrow")
@@ -48,13 +45,11 @@ function partLook(part, { t, locale, today }) {
       return { icon: Location01Icon, text: part.value }
     case "title":
       return { icon: Edit02Icon, text: part.value }
-    // İzin: Self Servis'in Anlat'ıyla aynı çipler (tür, tarih · iş günü).
     default:
       return leavePartLook(part, t, locale)
   }
 }
 
-/** Anlaşılan parçaların çipleri: `{ id, icon, tone?, text }`. Katılımcılar üçten sonra "+n". */
 export function chipsOf(result, ctx) {
   const who = result.parts.filter((p) => p.key === "who")
   const shown = result.parts.filter((p) => p.key !== "who" || who.indexOf(p) < WHO)

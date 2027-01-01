@@ -7,11 +7,6 @@ import { Chevron, DurationList } from "./SessionRow"
 
 const RECENT_MAX = 8
 
-/**
- * Kişi satırı (Kişiler görünümü): aralıktaki oturum sayısı, toplam etkin ve açık süre, en çok
- * kullandığı uygulamalar, son görülme. Açınca uygulama başına süre ve son oturumlar.
- * Kişisel veri: `data-private`.
- */
 export function PersonRow({ group, open, onToggle, onShowPerson, timeFmt }) {
   const { t } = useLocale()
   const detailId = useId()

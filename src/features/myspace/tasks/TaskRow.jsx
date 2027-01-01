@@ -16,7 +16,6 @@ const dayOf = (key) => {
   return new Date(y, m - 1, d)
 }
 
-/** Yeni gelen satırı kartın kaydırma alanında görünür yapar; sayfa kaymaz. */
 function reveal(row) {
   const box = row?.closest(".tasks-scroll")
   if (!box) return
@@ -26,12 +25,6 @@ function reveal(row) {
   else if (r.top < b.top) box.scrollTop -= b.top - r.top + 8
 }
 
-/**
- * Bugünün görevlerinin bir satırı: daire (tamamla), başlık (ayrıntıyı açar), gecikme ve önem işareti,
- * masaüstünde üstüne gelince "Bugünden çıkar". Sonradan gelen satır (eklenen, öneriden alınan) kısa
- * bir marka tonuyla belirir ve kaydırma alanında görünür olur; ilk çizimdekiler sessiz
- * (`AnimatePresence initial={false}`). Telefonda başlık alttan çekmeceyi açar (`detail` yok).
- */
 export function TaskRow({
   task,
   todo,
@@ -110,7 +103,6 @@ export function TaskRow({
               sideOffset={6}
               collisionPadding={12}
               className="tasks-pop"
-              // Odak "Tamamla"ya düşmesin (ikinci Enter işi bitirirdi): pencerenin kendisine.
               onOpenAutoFocus={(e) => {
                 e.preventDefault()
                 panel.current?.focus({ preventScroll: true })

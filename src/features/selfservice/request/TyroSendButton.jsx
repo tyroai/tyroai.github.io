@@ -3,12 +3,6 @@ import AiChat02Icon from "@hugeicons/core-free-icons/AiChat02Icon"
 import { useLocale } from "@/hooks/useLocale"
 import { cn } from "@/lib/utils"
 
-/**
- * "TYRO'ya gönder" simgesi — "Gönder" ERP'ye yazan formlarda (izin, masraf) yalnız uygulama
- * yöneticisine, talebi eskisi gibi sohbete yollamak için. Masaüstünde pencerenin başlığında
- * "Anlat"ın solunda (`placement` "header"), telefonda alt şeritte (`"footer"`). `onClick`: formun
- * TYRO gönderimi (`useRequestSubmit.submit`).
- */
 export function TyroSendButton({ onClick, busy = false, placement = "header" }) {
   const { t } = useLocale()
   const label = t("selfService.form.sendTyro")

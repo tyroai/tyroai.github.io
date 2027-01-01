@@ -7,14 +7,8 @@ import { cn } from "@/lib/utils"
 import { TextTabs } from "../board/TextTabs"
 import { GHOST, ICON } from "../chips"
 
-// Kapalı düğme odağı düşürmesin (`disabled` değil `aria-disabled`): sınırda klavye yerinde kalır.
 const OFF = "aria-disabled:pointer-events-none aria-disabled:opacity-40"
 
-/**
- * Çizelgenin dönem gezinmesi — ‹ önceki · Bugün · sonraki › ve (verilirse) aralık seçimi
- * (6 hafta · 3 ay). `window`: `timelineWindow` çıktısı (`prev` null → okunan ilk güne gelindi);
- * `onNav(ilkGün | null)`: null bu haftaya döner; `onWeeks(hafta)`: aralık.
- */
 export function TimelineNav({ window: win, weeks, onNav, onWeeks, className }) {
   const { t } = useLocale()
   const ranges = Object.entries(TIMELINE_RANGES).map(([key, value]) => ({

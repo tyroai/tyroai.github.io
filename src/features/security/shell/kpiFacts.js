@@ -1,10 +1,5 @@
 import { catalogNameKey } from "@/lib/agentName"
 
-/**
- * Özet kutularının alt satırları için ham bilgiler (metin bileşende `t` ile): yönetici olmayan
- * kullanıcı başına ortalama uygulama, en eski bekleyen talebin tarihi, en çok verilen uygulama.
- * Yönetici sayılmaz: kilidi atladığı için listesi erişimi belirlemiyor.
- */
 export function kpiFacts({ authorizations = [], requests = [] }) {
   const users = authorizations.filter((r) => !r.isAdmin)
   const total = users.reduce((sum, r) => sum + (r.apps?.length ?? 0), 0)

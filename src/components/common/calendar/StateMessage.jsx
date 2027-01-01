@@ -1,6 +1,5 @@
 import { HugeiconsIcon } from "@hugeicons/react"
 
-/** Takvim panelinin boş/izin/hata durumu: ikon, başlık, açıklama, tek eylem. */
 export function StateMessage({ icon, title, body, action, onAction }) {
   return (
     <div className="px-6 py-8 text-center">

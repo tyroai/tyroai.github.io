@@ -1,10 +1,5 @@
 import { useLayoutEffect } from "react"
 
-/**
- * Yapışık başlık ve alt şerit kaydırma kutusunun tam kenarına yapışsın: tarayıcı yapışık öğeyi
- * kutunun iç boşluğunun içinde tutuyor, aradaki şeritten kayan satırlar görünüyordu. Boşluk
- * ölçülür; `--xg-top` ve `--xg-bottom` onun eksisi olur (kök yazı boyu değişince yeniden).
- */
 export function useStickyEdges(ref) {
   useLayoutEffect(() => {
     const el = ref.current

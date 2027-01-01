@@ -1,6 +1,5 @@
 import { useCallback, useState } from "react"
 
-/** Grupların aç/kapa durumu: kapalı grup anahtarları; hepsini aç ya da kapat. */
 export function useCollapse() {
   const [closed, setClosed] = useState(() => new Set())
   const toggle = useCallback(
@@ -17,10 +16,6 @@ export function useCollapse() {
   return { closed, toggle, setAll }
 }
 
-/**
- * Tablo hücrelerinin ipucu: tek balon, olay tablodan dinlenir (yüzlerce hücreye ayrı balon
- * kurulmaz). Hücre `data-tip` (başlık) ve `data-tip-sub` (ayrıntı) taşır.
- */
 export function useCellTip() {
   const [tip, setTip] = useState(null)
   const onMouseOver = useCallback((e) => {

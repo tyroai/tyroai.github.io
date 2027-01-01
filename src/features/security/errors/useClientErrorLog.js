@@ -2,11 +2,6 @@ import { useCallback, useEffect, useRef, useState } from "react"
 import { tyroCall } from "@/lib/tyroService"
 import { toRow } from "./errorsModel"
 
-/**
- * Hata kaydı listesi, görevliden (`api/tyro` › errors, yalnız uygulama yöneticisi). Sekme açılınca
- * ve aralık (`day` son 24 saat · `all`) değişince bir kez okunur; otomatik yenileme yok.
- * `remove(ids)`: seçilenleri siler, silinenleri listeden çıkarır.
- */
 export function useClientErrorLog(range) {
   const [state, setState] = useState({ status: "idle", rows: [], more: false, error: null })
   const seq = useRef(0)

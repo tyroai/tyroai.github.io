@@ -9,12 +9,6 @@ import { ago } from "../format"
 
 const numbersOf = (alert) => (alert.numbers ?? []).filter(Boolean).join(", ")
 
-/**
- * Satırın görünüşü ve tek eylemi: `{ icon, tone, title, sub, action, to | ask }` — `to` Self
- * Servis'te bir yer (`requestTarget`), `ask` tyroOffice'e giden soru (Self Servis'teki uyarı
- * çipinin sorusu). Ton: `warning` iş bekliyor · `info` hatırlatma · `neutral` onayda.
- * Cümleler Self Servis'in uyarı metinleri (`alertText`), kayıt parçaları liste satırınınki.
- */
 export function requestRow(item, { t, locale }) {
   const to = requestTarget(item)
   const open = t("widgets.requests.open")
@@ -30,7 +24,6 @@ export function requestRow(item, { t, locale }) {
   if (item.type === "unsubmitted" || item.type === "unsettledAdvance") {
     const [one] = item.alert.records
     const balance = extraValue(one?.extra, "balance")
-    // Tek avansta kalan tutar da: "AVN-1 · 15.000 ₺".
     const sub =
       item.type === "unsettledAdvance" && item.alert.count === 1 && balance != null
         ? `${one.number} · ${money(balance, one.currency, locale)}`

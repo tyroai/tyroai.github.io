@@ -5,13 +5,6 @@ import StopIcon from "@hugeicons/core-free-icons/StopIcon"
 import { useLocale } from "@/hooks/useLocale"
 import "./ask.css"
 
-/**
- * TYRO'ya sor — Kadran'ın tek sohbet girişi, sade kapsül: solda mikrofon, yazı alanı ve siyah cam
- * gönder. Motor Anasayfa'nın sohbet çubuğuyla ortak (`useKadranAsk`): soru asistana park edilir,
- * pano komutları panoyu değiştirir. Mikrofona basınca sesle yazdırma başlar (dinlerken kırmızı),
- * söz yazı alanına akar; yeniden basınca ya da gönderince durur. Tarayıcı desteklemiyorsa
- * mikrofon çizilmez (ürün sahibi: küre yerine mikrofon). Kadranın küresine basılı tutmak da dinletir.
- */
 export function KadranAsk({ ask }) {
   const { t } = useLocale()
   const { prompt, setPrompt, send, voice, input } = ask

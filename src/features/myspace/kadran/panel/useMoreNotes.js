@@ -16,12 +16,6 @@ const none = () => ""
 const ymd = (d) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`
 
-/**
- * TYRO'nun ek notları, metin ve eylemleriyle (kurallar `lib/moreNotes`, `lib/requestWatch`):
- * `top` listenin başına (izin öncesi, talep haberi, çakışan davet), `mid` davetlerden sonra
- * (toplantı takibi, önemli posta), `end` sona (uzun onay, pazartesi özeti). `skipInvites`: çakışma
- * notunda gösterilen davetler genel davet notunda sayılmaz.
- */
 export function useMoreNotes({ model, real, nowMs, env, leaves, actions, navigate }) {
   const { t, locale } = useLocale()
   const { accounts } = useMsal()

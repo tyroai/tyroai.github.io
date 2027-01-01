@@ -19,7 +19,6 @@ import { RollText } from "@/components/common/RollText"
 const CHIP =
   "hc-chip inline-flex h-7 shrink-0 items-center gap-1 rounded-full border border-border bg-background px-2.5 text-[0.75rem] font-medium transition hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 pointer-coarse:h-9"
 
-/** Seçilen kurun büyük karosu: kısa ad, değer (kayarak değişir) ve değişim hapı. */
 function QuoteTile({ row, wide, delay }) {
   const { t, locale } = useLocale()
   const reduce = useReducedMotion()
@@ -42,12 +41,6 @@ function QuoteTile({ row, wide, delay }) {
   )
 }
 
-/**
- * Header'daki Piyasa'nın kendi penceresi: header'da görünen kurlar büyük karolarda (değer kayarak
- * değişir), sonra header'da
- * hangi kurların görüneceği (en çok iki — tepsiye anında geçer) ve listenin geri kalanı;
- * güncelleme saati ve yenile. Veri kartla aynı önbellekten.
- */
 export default function MarketPanel({ look }) {
   const [lookProps, ink] = useLookProps("market", look, "flex flex-col")
   return (

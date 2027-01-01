@@ -12,11 +12,6 @@ import { PaperPages } from "./PaperPages"
 const OUT = { duration: 0.12, ease: [0.4, 0, 1, 1] }
 const SPRING = (duration, bounce, delay) => ({ type: "spring", duration, bounce, delay })
 
-/**
- * Kartın elden ele geçişi, sahneye göre: köşe ve kenar sahnelerinde küreden uzatılır, yükselen
- * ailede küre çıktıktan sonra başına konur, süzülen sahnede önce kart gelir. Çıkışta kart
- * küreye geri alınır. `delay` ilk açılışın zıplamasını bekletir.
- */
 function cardMotion(preset, kind, tilt, rtl, delay) {
   const toward = (preset === "mirror" || preset === "mirrorUp") !== rtl ? -6 : 6
   const base = { opacity: 1, x: 0, y: 0, scale: 1, rotate: tilt }
@@ -80,13 +75,6 @@ function cardMotion(preset, kind, tilt, rtl, delay) {
   }
 }
 
-/**
- * Maskotun uzattığı sahne kartı: üst satır (kaş + ok), tek bakışlık başlık, alt satır, görsel
- * ve tek düğme. Boyu ölçülmez, sahnenin rem bütçesi (`sceneLayout`) satırları seçer. Kartın
- * metni ekran okuyucudan gizli; düğme önerinin tam cümlesini ve ne yapacağını (`tip`, fareyle
- * üstüne gelince balonda) açıklama olarak taşır. Karta basmak (yazıya) alttaki büyük düğmeye
- * düşer: sohbet açılır.
- */
 export function SceneCard({
   layout,
   copy,
@@ -117,13 +105,9 @@ export function SceneCard({
   const supLines = card.rows.includes("sup2") ? 2 : 1
   const showSup = copy.sup && card.rows.some((r) => r.startsWith("sup"))
   const showVis = visual && card.rows.includes("vis")
-  // Görsel, satır listesinde alt satırdan önceyse önce çizilir (köprü: gün şeridi, sonra izin günü).
   const supAt = card.rows.findIndex((r) => r.startsWith("sup"))
   const visFirst = supAt >= 0 && card.rows.indexOf("vis") >= 0 && card.rows.indexOf("vis") < supAt
 
-  // Geliştirmede: düğmenin adı payına sığmadıysa söyle (bütçe yanlış demektir).
-  // Kesilen yazı düğmenin içindeki `truncate`; giriş hareketi bitince ölçülür (açılışta kart henüz
-  // boyunu almamışken yanlış uyarı veriyordu).
   useEffect(() => {
     if (!import.meta.env.DEV) return
     const id = setTimeout(() => {
@@ -138,15 +122,14 @@ export function SceneCard({
     left: card.x,
     width: card.width,
     ...(card.anchor === "top" ? { top: card.top } : { bottom: `calc(100% - ${card.bottom}px)` }),
-    // Kurulum kartının oranı: kartın dibi kürenin tepesine biner, düğme dipte.
     height: card.height,
   }
   const origin = { transformOrigin: card.origin }
 
   return (
     <div className="orb-card-wrap" style={place}>
-      {/* Ataşın arka parçası (kağıdın arkasında) ve arkadaki sayfalar (deste: kart birden çok
-          öneriyi sırayla gösterir); ataşın ön parçası kağıttan sonra. */}
+      {
+}
       <PaperClip part="back" after={m.transition.delay ?? 0} />
       <PaperPages delay={delay} exit={{ opacity: 0, transition: reduce ? { duration: 0 } : OUT }} />
       <motion.div {...anim} style={origin} className="orb-card">
@@ -205,7 +188,6 @@ export function SceneCard({
                   type="button"
                   onClick={onAct}
                   aria-describedby={descId}
-                  // Ok düğmenin yanında (ürün sahibi): onun yeri (2 rem + aralık) düğmenin payından düşer.
                   style={{
                     maxWidth: next ? `calc(${card.actionMax}px - 2.375rem)` : card.actionMax,
                   }}

@@ -6,16 +6,6 @@ import { cn } from "@/lib/utils"
 
 const GROUP_LABEL = "text-[0.6875rem] font-medium uppercase tracking-[0.08em] text-muted-foreground"
 
-/**
- * Sol bölüm menüsü (Profil `SectionNav` ile aynı görünüş): seçili satır = marka mürekkebi + ince sol
- * çubuk + soluk zemin, uygulamada tek "seçili" dili. İki kip:
- * - `jump`: sayfa içi bölümlere iner; gerçek bağlantı (`#id`, `aria-current="location"`), tıklamayı
- *   `onSelect` yönetir (sayfa kendi kaydırıcısını kaydırır, tarayıcının çapa kaydırması değil).
- * - `filter`: tek seçimli süzgeç; düğme (`aria-pressed`).
- * `item.children` alt satırlardır (girintili, simgesiz): içlerinden biri seçiliyse üst satır dolu
- * seçili görünür, alt satır yalnız marka yazısı alır. `current` boş/`null` ise hiçbir şey seçili değil.
- * Oklar odağı satırlar arasında taşır (Home/End uçlara).
- */
 export function NavList({ label, groups, current, onSelect, mode = "jump", className }) {
   const { locale } = useLocale()
   const refs = useRef([])

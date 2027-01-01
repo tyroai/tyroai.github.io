@@ -7,10 +7,8 @@ import { cn } from "@/lib/utils"
 import { range, TONE_CLASS, TONE_DOT } from "../kinds"
 import { usePhone } from "../layout/phone"
 
-// Durum → ton: yürürlükte yeşil, başlayacak kehribar (henüz etkin değil), bitmiş ve kapatılmış sakin.
 const TONE = { active: "success", upcoming: "warning", ended: "neutral", closed: "neutral" }
 
-/** Atamanın durum hapı — kayıt satırlarının hapıyla aynı biçim (`StatusPill`). */
 function DelegationPill({ status }) {
   const { t } = useLocale()
   const tone = TONE[status]
@@ -27,18 +25,11 @@ function DelegationPill({ status }) {
   )
 }
 
-/**
- * Tek atama: kişi (foto ya da baş harfler) · ad · tarih aralığı · durum. Satıra basınca kişinin
- * kartı (`PersonPopover`: sohbet, e-posta, arama) — atamanın kendi ayrıntı penceresi yok.
- * `onEnd`: kapatılabilen atamada (kişinin verdiği, yürürlükte ya da başlayacak) satırın sonunda
- * "Sonlandır" — masaüstünde yazılı, telefonda simge (44 px); onayı panel açar.
- */
 export function DelegationRow({ item, person, onEnd = null }) {
   const { t, locale } = useLocale()
   const phone = usePhone()
   const name = person.name
   return (
-    // Ayraç içeriden başlar (fotoğrafın hizasından), ilk satırda yok — kayıt satırlarıyla aynı.
     <li
       data-private
       className="relative [&:not(:first-child)]:before:pointer-events-none [&:not(:first-child)]:before:absolute [&:not(:first-child)]:before:start-3 [&:not(:first-child)]:before:end-3 [&:not(:first-child)]:before:top-0 [&:not(:first-child)]:before:h-px [&:not(:first-child)]:before:bg-border/70"

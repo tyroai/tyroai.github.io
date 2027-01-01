@@ -1,14 +1,9 @@
-// Düzenlemenin hesap çekirdeği: şartname v5.8 › "HESAP ÇEKİRDEĞİ" birebir. Kişi ata ve tarih
-// değiştirme bununla boş kapasiteyi, aşımı, sığdırmayı ve ötelemeyi hesaplar.
-// `ex` hariç tutulan proje(ler): kişinin o projedeki saati "başka iş" sayılmaz.
 import { capOf } from "@/lib/rm/engine/capacity"
 import { toDay, toIso, weekday } from "@/lib/rm/engine/dates"
 
 export const WD5 = [0, 1, 2, 3, 4]
-// fitMap ve ötelemede sonsuz döngü bekçisi (şartnamede 900 gün).
 const GUARD = 900
 
-/** Planın üzerine kurulu hesap takımı; `st` ve `plan` aynı hesaplamadan gelmeli. */
 export function loadKit(st, plan) {
   const rById = new Map((st.resources || []).map((r) => [r.id, r]))
   const dType = (n) => plan.DT?.[n] || plan.hol?.[toIso(n)] || "Normal"
@@ -22,7 +17,6 @@ export function loadKit(st, plan) {
   const capN = (r, n) => capOf(st, plan, r, n)
   const freeN = (ex, r, n) => Math.max(0, capN(r, n) - otherL(ex, r.id, n))
 
-  /** Kural → { gün: saat }; arifede yarım. `into` verilirse üstüne toplar. */
   function ruleMap(F, T, days, h, into = {}) {
     const f = toDay(F)
     const e = toDay(T)
@@ -44,7 +38,6 @@ export function loadKit(st, plan) {
     return c
   }
 
-  /** Haritanın yükü: fazla mesai (ot), aşım günü (dd), en yoğun gün, toplam. */
   function evalLoad(ex, rid, map) {
     const r = rById.get(rid)
     let ot = 0
@@ -72,7 +65,6 @@ export function loadKit(st, plan) {
     return { ot, dd, peak, tot, first, last, capT }
   }
 
-  /** `need` saati, günde en çok `h` ve boş kapasite kadar, başlangıçtan ileri doğru yerleştirir. */
   function fitMap(ex, rid, startN, days, h, need) {
     const r = rById.get(rid)
     const map = {}
@@ -94,7 +86,6 @@ export function loadKit(st, plan) {
     return { map, finish: left > 0 ? null : fin, left }
   }
 
-  /** Aynı tarihlerde kapasiteye kırpar; sığmayan saat `lost`. */
   function clipFit(ex, rid, map) {
     const r = rById.get(rid)
     const out = {}
@@ -108,7 +99,6 @@ export function loadKit(st, plan) {
     return { map: out, lost }
   }
 
-  /** Proje tarihlerinde kişilerin boş saati: en boştan doluya. */
   function suggest(pid, F, T, excl, team) {
     const out = []
     const f = toDay(F)

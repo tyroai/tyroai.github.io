@@ -14,24 +14,17 @@ function fromProject(p) {
     start: p.start || "",
     end: p.end || "",
     sponsor: p.sponsor || "",
-    // "Belirlenecek" seçilmemiş demek (şartname): listede "— Seçilmedi —".
     pm: p.pm === "Belirlenecek" ? "" : p.pm || "",
     desc: p.desc || "",
     todo: todoOf(p),
   }
 }
 
-/**
- * Proje formunun durumu. Yeni projede kod, ad yazıldıkça boş bir koddan önerilir (kişi kodu
- * kendisi yazana dek). `pre`: simülasyondan gelen başlangıç değerleri (tarihler, kategoriler,
- * ekip). Hatalar ilk kaydetme denemesinden sonra gösterilir (`shown`).
- */
 export function useProjectForm({ st, plan, pid, pre = null }) {
   const p = pid ? st.projects.find((x) => x.id === pid) : null
   const [f, setF] = useState(() =>
     p ? fromProject(p) : { ...blankProject(st, toIso(plan.start)), ...(pre || {}) },
   )
-  // Simülasyon kodu kategoriden önerir: ad yazıldıkça değişmesin.
   const [codeTouched, setCodeTouched] = useState(Boolean(p || pre?.code))
   const [shown, setShown] = useState(false)
   const errors = useMemo(() => projectErrors(st, pid, f), [st, pid, f])
@@ -53,7 +46,6 @@ export function useProjectForm({ st, plan, pid, pre = null }) {
     (name) =>
       setF((prev) => ({
         ...prev,
-        // Seçim sırası korunur: ilk seçilen kategori projenin rengini verir.
         cats: prev.cats.includes(name) ? prev.cats.filter((c) => c !== name) : [...prev.cats, name],
       })),
     [],

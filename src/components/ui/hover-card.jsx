@@ -24,7 +24,6 @@ function HoverCardContent({ className, style, align = "start", sideOffset = 8, .
         data-slot="hover-card-content"
         align={align}
         sideOffset={sideOffset}
-        // Tetikleyiciden büyür, aynı yoldan kapanır; hareket ve yüzey `styles/floating.css`te.
         style={{ transformOrigin: "var(--radix-hover-card-content-transform-origin)", ...style }}
         className={cn(
           "z-50 w-72 bg-popover p-3 text-popover-foreground outline-none",

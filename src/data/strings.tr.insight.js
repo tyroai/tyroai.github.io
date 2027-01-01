@@ -1,5 +1,3 @@
-// Anasayfa'nın günün okuması ve hava kartının cümlesi (Türkçe) — yalnız Anasayfa ve Pano
-// parçasıyla iner (`lib/i18n/insight`); EN/RU/AR her zamanki sözlüklerde.
 export const strings = {
   "insight.streak": "{start}–{time} arası **{n} toplantı arka arkaya**.",
   "insight.packed": "{day} {n} toplantı arasında **bir saatlik boşluk yok**.",

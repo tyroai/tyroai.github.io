@@ -8,11 +8,6 @@ import { LocationMenu } from "../LocationMenu"
 import { StationList } from "../StationList"
 import { useStationScroll } from "../useStationScroll"
 
-/**
- * Sahnenin istasyon listesi: kartın içinde buzlu katman — yer seçimi, bütün istasyonlar ve
- * favori kalpleri (Pano kartının listesi, aynı kurallar). Satıra basmak çalar ve katmanı kapatır
- * (halka o istasyona süzülür). Escape önce katmanı kapatır, pencereyi değil.
- */
 export function StageStations({ list, radio, place, placeId, onPlace, onFavorite, onClose }) {
   const { t } = useLocale()
   const scroll = useStationScroll(list.length, 6, `${place.cc}|${placeId}`)
@@ -20,7 +15,6 @@ export function StageStations({ list, radio, place, placeId, onPlace, onFavorite
 
   useEffect(() => {
     close.current?.focus({ preventScroll: true })
-    // Pencere Escape'i belgede dinliyor (Radix): pencere aşamasında önce davranıp yayılmayı kes.
     const onKey = (e) => {
       if (e.key !== "Escape") return
       e.preventDefault()
@@ -57,7 +51,6 @@ export function StageStations({ list, radio, place, placeId, onPlace, onFavorite
       </header>
       <StationList
         stations={list}
-        // Dokunmatikte liste dikey kayar (Pano kartında yatay çekme sayfa çevirir; burada yok).
         scroll={{ ...scroll, swipe: {} }}
         radio={radio}
         onPlay={(st) => {

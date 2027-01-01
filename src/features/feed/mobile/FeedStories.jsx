@@ -21,7 +21,6 @@ import "../feedDesktop.css"
 
 const PHOTO = { size: 120 }
 
-/** Şeridin kenar oku (yalnız masaüstü): devamı olan yanda, avatarların hizasında. */
 function StripArrow({ icon, label, onClick, className }) {
   return (
     <button
@@ -38,29 +37,17 @@ function StripArrow({ icon, label, onClick, className }) {
   )
 }
 
-/**
- * Popüler'in tepesindeki tebrik şeridi: doğum günleri, iş yıl dönümleri, yeni katılanlar.
- * Ekibindekiler en önde ve yeşil halkalı, bugünkünün halkası paletin renginde (`storyRing`).
- * Basınca hikâye görüntüleyicisi açılır (`stories/StoryViewer`): telefonda tam ekran, masaüstünde
- * (`social`, `feedLayout.js`) ortada kart. Sondaki "Tümü" bütün listeleri (`people`: rayın kartları)
- * telefonda alttan açılan, masaüstünde ortada bir pencerede gösterir; masaüstünde şerit kenar
- * oklarıyla kayar. Kimse yoksa şerit çizilmez.
- */
 export function FeedStories({ celebrations, posts, now, onOpen, people, empty, initialOpen }) {
   const { t, locale } = useLocale()
   const { social } = useFeedLayout()
   const [sheet, setSheet] = useState(Boolean(initialOpen))
-  // Açık hikâye ANAHTARLA tutulur: ekip bilgisi sonradan gelip sırayı değiştirirse görüntüleyici
-  // aynı kişide kalır.
   const [viewing, setViewing] = useState(null)
   const circle = useMyCircle(celebrations.status === STATUS.ready)
   const stories = useStories(celebrations, posts, now, circle)
   const shown = stories.slice(0, MAX_STORIES)
-  // 52 px avatar 3× ekranda ~156 px ister: 48'lik fotoğraf bulanık kalıyordu (kişi kartı 120 kullanır).
   const photos = usePeoplePhotos(shown.map((s) => s.mail).filter(Boolean), PHOTO)
   const loading = celebrations.status === "loading"
   const stripRef = useRef(null)
-  // Radix Dialog tetiksiz açıldığı için kapanışta odağı kendimiz geri veririz.
   const returnTo = useRef(null)
   const allRef = useRef(null)
   const scroll = useStripScroll(stripRef, shown.length + (loading ? 1 : 0), social)

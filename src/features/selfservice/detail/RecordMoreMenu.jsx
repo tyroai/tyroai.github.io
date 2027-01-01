@@ -16,16 +16,8 @@ import { ActionTip } from "../request/field/ActionTip"
 
 const icon = (i) => <HugeiconsIcon icon={i} aria-hidden="true" strokeWidth={1.8} />
 
-// Menü satırı dokunmatikte 44 px (taban 28 px).
 const ITEM = "pointer-coarse:min-h-11"
 
-/**
- * Kaydın "⋯" menüsü — kayıt penceresinde, telefon çekmecesinde ve listedeki satırda AYNI menü:
- * Bağlantıyı kopyala · ERP'de göster · Formu yazdır (formu olan kayıtta). ERP'nin bağlantısı formu
- * açar, kaydı değil: numarası olan kayıtta numara panoya kopyalanır, kişi ERP'nin aramasına
- * yapıştırır. `trigger`: tetik düğmesi (`asChild`); `form`: `useRecordForm` sonucu; `tip`: yalnız
- * simgeli tetiğin balonu.
- */
 export function RecordMoreMenu({ record, form, trigger, tip, onOpenChange }) {
   const { t } = useLocale()
   const erp = erpRecordUrl(record)

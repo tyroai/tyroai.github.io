@@ -23,7 +23,6 @@ function NameForm({ start, label, submit, onSubmit, onCancel }) {
         if (name.trim()) onSubmit(name)
       }}
       onKeyDown={(e) => {
-        // Esc yalnız adı değiştirmekten vazgeçer, pencereyi kapatmaz.
         if (e.key !== "Escape" || !onCancel) return
         e.stopPropagation()
         onCancel()
@@ -45,14 +44,12 @@ function NameForm({ start, label, submit, onSubmit, onCancel }) {
   )
 }
 
-/** Kaydın ne gösterdiği; adı zaten bunu söylüyorsa yazılmaz. */
 function ViewDetail({ view }) {
   const { t, doc, words } = useReport()
   const text = viewDetail(doc, words, t, view.query)
   return text === view.name ? null : <span>{text}</span>
 }
 
-/** Şu anki görünümü adıyla kaydet; kayıtlıları aç, adını değiştir, sil. */
 export function ViewsPanel({ query, filters, onDone }) {
   const { t, doc, words } = useReport()
   const { views, active } = useSavedViews()

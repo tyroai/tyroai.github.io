@@ -1,6 +1,3 @@
-/* Bugünün görevleri (`FocusCard`): başlık · tek kaydırma alanı (görevler + öneriler) · dipte sabit
-   ekleme alanı. Renkler temanın jetonlarından: kartın görünümleri (standart · açık · koyu · cam ·
-   renkli) kendiliğinden uyar; renkli görünümde marka mürekkebi beyaza döner (zemin zaten marka). */
 .tasks {
   --tasks-accent: var(--brand-text);
   --tasks-tint: color-mix(in oklab, var(--brand-text) 13%, transparent);
@@ -21,7 +18,6 @@
   }
 }
 
-/* ── Başlık: To-Do sayfası oku ve ilerleme kapsülü ──────────────────────────────────────── */
 .tasks-open {
   display: grid;
   place-items: center;
@@ -50,7 +46,6 @@
   outline-offset: 1px;
 }
 
-/* İlerleme kapsülün dolgusu: bitenlerin oranı kadar marka tonu (sayı ile dolgu aynı bilgi, tek öğe). */
 .tasks-progress {
   position: relative;
   isolation: isolate;
@@ -99,7 +94,6 @@
   color: var(--brand-solid);
 }
 
-/* ── Kaydırma alanı: kartın boyuna göre büyür/küçülür; doğal boyu en çok ~3 satır ───────────── */
 .tasks-scroll {
   position: relative;
   display: flex;
@@ -111,7 +105,6 @@
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-width: thin;
-  /* Devamı olan kenar solar (`useScrollFade`): dokunmatikte kaydırma çubuğu görünmüyor. */
   mask-image: linear-gradient(
     to bottom,
     transparent,
@@ -120,8 +113,6 @@
     transparent
   );
 }
-/* Çubuk yalnız üstündeyken ya da içinde odak varken: devamı kenar solmasıyla belli (macOS'un
-   "her zaman göster" ayarında kartın içinde kalıcı çubuk durmasın). */
 .tasks-scroll:not(:hover, :focus-within) {
   scrollbar-color: transparent transparent;
 }
@@ -133,7 +124,6 @@
   gap: 0.0625rem;
 }
 
-/* ── Satır ──────────────────────────────────────────────────────────────────────────────── */
 .tasks-row {
   position: relative;
   display: flex;
@@ -152,7 +142,6 @@
 .tasks-row[data-pending] {
   opacity: 0.6;
 }
-/* Sonradan gelen satırın kısa marka tonu (motion söndürür; ilk çizimde hiç görünmez). */
 .tasks-fresh {
   position: absolute;
   inset: 0;
@@ -162,7 +151,6 @@
   pointer-events: none;
 }
 
-/* Daire: basınca hafif içe çöker, bitince marka dolgusu ve tik (yaylı büyüme). */
 .tasks-check {
   position: relative;
   display: grid;
@@ -232,7 +220,6 @@
   }
 }
 
-/* Başlık: iki satıra kadar; biten işin çizgisi solarak gelir (çok satırda da). */
 .tasks-title {
   display: -webkit-box;
   flex: 1;
@@ -252,7 +239,6 @@
     color 0.2s,
     text-decoration-color 0.3s;
 }
-/* Çizgi yalnız bitende (açık işte saydam çizgi bile Arapça yazının bağıyla karışıyordu). */
 .tasks-row[data-done] .tasks-title {
   color: var(--muted-foreground);
   text-decoration-line: line-through;
@@ -266,8 +252,6 @@
   color: var(--tasks-accent);
 }
 
-/* Sağ uç: gecikme/önem işareti ve "Bugünden çıkar" AYNI yerde — fareyle üstüne gelince yer
-   değiştirirler (başlık daralmaz). Dokunmatikte çıkarma ayrıntıda: × yok. */
 .tasks-trail {
   display: grid;
   flex: none;
@@ -313,8 +297,6 @@
 .dark .tasks-chip[data-tone="late"] {
   color: rgb(252 211 77);
 }
-/* Çarpı rozetin ÜSTÜNDE: soluklaşan (`opacity` < 1) rozet kendi katmanına çıkıyor ve görünmezken
-   tıklamayı yutuyordu (tarihi geçmiş işlerde × çalışmıyordu). */
 .tasks-remove {
   position: relative;
   z-index: 1;
@@ -335,7 +317,6 @@
   height: 0.875rem;
 }
 @media (hover: hover) {
-  /* Klavyeyle gezerken de (fareyle tıklanan daire × göstermesin: `:focus-visible`). */
   .tasks-row:hover .tasks-remove,
   .tasks-row:has(:focus-visible) .tasks-remove {
     opacity: 1;

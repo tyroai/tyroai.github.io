@@ -1,11 +1,6 @@
 import { useCallback, useSyncExternalStore } from "react"
 import { likeStore, recordOf } from "@/features/feed/lib/feedReactions"
 
-/**
- * Gönderinin beğenisi: `{ liked, count, toggle }`. Kart, okuma bölmesi ve Sana özel aynı
- * depoya abone — birinde beğenmek ötekinde anında görünür. `count` deponun sayısı; yerel
- * depoda `null` (sayı çizilmez). `toggle()` yeni durumu döner (kalp yalnız beğenince atar).
- */
 export function useFeedLike(post) {
   const { items } = useSyncExternalStore(
     likeStore.subscribe,

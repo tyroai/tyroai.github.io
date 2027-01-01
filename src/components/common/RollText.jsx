@@ -2,11 +2,6 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react"
 
 const SPRING = { type: "spring", stiffness: 520, damping: 38, mass: 0.6 }
 
-/**
- * Değişen değer yerinde kayar (iOS'un sayılarındaki gibi): yalnız değişen karakter oynar — eski
- * yukarı çıkar, yeni aşağıdan gelir. Azaltılmış harekette düz metin. Görünen kopya süs; değerin
- * kendisi ekran okuyucuda (`sr-only`), kayarken iki kez okunmasın.
- */
 export function RollText({ text }) {
   const reduce = useReducedMotion()
   const value = String(text ?? "")

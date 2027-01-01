@@ -9,7 +9,6 @@ import { isPerson } from "./lib/filters"
 
 const ROWS = 5
 
-/** Sıralamanın satırları; kutuda ilk beş, tam listede hepsi aynı görünür. `ranks`: aranınca da asıl sırası. */
 export function StatRows({ box, items, top, ranks }) {
   const { words, open } = useReport()
   const say = (v) =>
@@ -32,12 +31,10 @@ export function StatRows({ box, items, top, ranks }) {
   )
 }
 
-/** Bir sıralama: başlığa (ya da boş yere) basınca tam liste, satıra basınca o talepler. */
 export function StatBox({ box, data, tip }) {
   const { t, open } = useReport()
   const title = t(`tibotReport.stat.${box.key}`)
   const items = data.slice(0, ROWS)
-  // Ok, başlığın son sözcüğünden kopup alt satıra tek başına düşmesin.
   const cut = title.lastIndexOf(" ") + 1
   const top = Math.max(...items.map((r) => r.value), 1e-9)
   return (

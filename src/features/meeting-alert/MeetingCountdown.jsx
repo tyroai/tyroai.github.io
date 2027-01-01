@@ -24,7 +24,6 @@ import { cn } from "@/lib/utils"
 import { AttendeeStack } from "./AttendeeStack"
 import { CountdownRing } from "./CountdownRing"
 
-// Geri sayım her sayfada (ilk paket): "Geç kalıyorum" menüsü ancak penceresi gelince iner.
 const LateMenu = lazy(() =>
   import("@/components/common/late/LateMenu").then((m) => ({ default: m.LateMenu })),
 )
@@ -32,13 +31,6 @@ const LateMenu = lazy(() =>
 const BTN =
   "inline-flex h-10 items-center justify-center gap-1.5 rounded-xl px-4 text-[0.8125rem] font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
 
-/**
- * Sıradaki toplantının geri sayım penceresi (ekranın ortası). Halka 15 dk'dan
- * boşalır; son dakikada turuncuya döner, rakamlar nefes alır, kartın çevresi
- * nabız gibi parlar; sıfırda "Toplantı başladı" ve Katıl öne çıkar.
- * × küçültür (sağ altta hap), "Bu toplantı için gösterme" tümden kapatır. Düğmelerin altında
- * "Geç kalıyorum" (düzenleyene hazır posta, `lib/runningLate`) — koşulları tutuyorsa.
- */
 export function MeetingCountdown({ alert }) {
   const { t, locale } = useLocale()
   const prep = useOneOnOnePrep(prepareMeeting)
@@ -65,12 +57,10 @@ export function MeetingCountdown({ alert }) {
     <Dialog open onOpenChange={(open) => !open && alert.minimize()}>
       <DialogContent
         showCloseButton={false}
-        // Yalnız kişinin eylemi küçültür (Esc, ×, arka plana tıklama): başka bir
-        // pencere ya da kompozitör odağı alınca kart sessizce küçülmesin.
         onFocusOutside={(e) => e.preventDefault()}
         className="w-[min(26rem,calc(100vw-2rem))] gap-0 overflow-visible p-0 sm:max-w-[26rem]"
       >
-        {/* Son dakikada kartın çevresi nabız gibi parlar. */}
+        { }
         {final && !still && (
           <motion.span
             aria-hidden="true"
@@ -208,7 +198,6 @@ export function MeetingCountdown({ alert }) {
               )}
             </div>
             {late && (
-              // Yer tutucu düğmenin boyunda: menü inerken pencere zıplamaz.
               <Suspense fallback={<span aria-hidden="true" className={cn(BTN, "mt-2 w-full")} />}>
                 <LateMenu
                   event={event}

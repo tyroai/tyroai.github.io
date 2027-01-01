@@ -3,7 +3,6 @@ import { PRESETS, periodOfDays, presetOf, presetPeriod, rangeOf } from "../lib/p
 import { RangePanel } from "./RangePanel"
 import { RangeSegments } from "./RangeSegments"
 
-/** Dönem: beş sabit seçenek ve kendi tarih aralığın. Çubuktan seçilen ay da son seçenekte yazar. */
 export function PeriodBar({ period, onPeriod }) {
   const { t, doc, words } = useReport()
   const { base, today } = doc

@@ -5,18 +5,15 @@ import { useWeather } from "@/hooks/useWeather"
 import { fetchStations, playableStations, withFeatured } from "@/lib/radio"
 import { getRadioPrefs, subscribeRadioPrefs } from "@/lib/radioPrefs"
 
-/** Radyo tercihleri (yer, favoriler, ses) — kartlar arasında ortak (`lib/radioPrefs.js`). */
 export function useRadioPrefs() {
   return useSyncExternalStore(subscribeRadioPrefs, getRadioPrefs, getRadioPrefs)
 }
 
-// İstasyon listesi herkese açık veri: bellekte ülke başına 6 saat (kişisel veri değil).
 const TTL_MS = 6 * 60 * 60 * 1000
 const cache = new Map()
 const inflight = new Map()
 let hls = null
 
-/** Tarayıcı HLS'yi kendisi çalabiliyor mu (Safari, güncel Chrome/Edge evet; Firefox hayır). */
 export function canHls() {
   if (hls === null) {
     try {
@@ -44,7 +41,6 @@ function load(cc) {
   return inflight.get(cc)
 }
 
-/** Ülkenin çalınabilir istasyonları — `{ status, stations, retry }`. */
 export function useRadioStations(cc) {
   const [state, setState] = useState({ cc: null, status: "loading", stations: [] })
   const [nonce, setNonce] = useState(0)
@@ -67,24 +63,17 @@ export function useRadioStations(cc) {
   return { ...value, retry }
 }
 
-/** Hava okunamazsa ülke: saat dilimi bir ofisinkiyse o, yoksa dilin bölgesi, yoksa TR. */
 export function fallbackCountry() {
   try {
     const tz = Intl.DateTimeFormat().resolvedOptions().timeZone
     const office = OFFICE_CITIES.find((c) => c.tz === tz)
     if (office) return office.cc
   } catch {
-    // saat dilimi okunamadı
   }
   const region = String(globalThis.navigator?.language ?? "").split("-")[1] ?? ""
   return /^[a-z]{2}$/i.test(region) ? region.toUpperCase() : "TR"
 }
 
-/**
- * Radyonun yeri: kişi bir ofis seçtiyse o (ülke + şehir adı); yoksa hava kartının yeri
- * (IP'den yaklaşık şehir, izin verilmişse tam konum — `useWeather`, aynı önbellek).
- * `{ cc, city, region, lat, lon, approx, source, ready, locateMe, locating, notice }`
- */
 export function useRadioPlace(placeId) {
   const { locale } = useLocale()
   const office = placeId && placeId !== "auto" ? OFFICE_CITIES.find((c) => c.id === placeId) : null

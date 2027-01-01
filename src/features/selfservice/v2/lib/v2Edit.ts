@@ -1,15 +1,9 @@
 import type { V2Drafts, V2Line } from "@/features/selfservice/v2/lib/v2Api"
 
-/**
- * Taslak düzenleme: ekrandaki alanlar → v2 görevlisinin girdisi. Görevli kaydı baştan doğrular
- * (bugünkü Self Servis'in kuralları) ve ERP formun kurallarını uygular; burada yalnız taslağın
- * değişmeyen alanları korunur ve seçenek değerleri ERP'nin beklediği biçime çevrilir.
- */
 
 type Advance = V2Drafts["advances"][number]
 type Values = Record<string, string>
 
-// Seçenek değerleri (`erpPayloads.js` › PAYMENT_VALUE, UNDOCUMENTED_VALUE, LOCATION_VALUE).
 const BANK = 200000000
 const CASH = 200000001
 const DOCUMENTED = 200000000
@@ -17,7 +11,6 @@ const UNDOCUMENTED = 200000001
 const ABROAD = 200000000
 const DOMESTIC = 200000001
 
-/** "1.234,5" ya da "1234.5" → 1234.5; boş ya da bozuksa `null`. */
 export function numberOf(text: unknown): number | null {
   const s = String(text ?? "")
     .trim()
@@ -35,7 +28,6 @@ export const advanceValues = (a: Advance): Values => ({
   destination: a.destination,
 })
 
-/** Avansın tamamı (görevli bütün alanları ister); değişen yalnız formdakiler. */
 export function advanceInput(a: Advance, v: Values) {
   const currency = (v.currency || a.currency || "TRY").trim().toUpperCase()
   return {
@@ -48,7 +40,6 @@ export function advanceInput(a: Advance, v: Values) {
     company: a.company,
     payment: a.payment === "cash" ? CASH : BANK,
     undocumented: a.undocumented ? UNDOCUMENTED : DOCUMENTED,
-    // TRY'de kur gönderilmez (formda da yok); boş = sistem kuru.
     ...(currency !== "TRY" && numberOf(v.rate) ? { rate: numberOf(v.rate) } : {}),
   }
 }

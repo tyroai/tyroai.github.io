@@ -1,7 +1,3 @@
-/* Kartın üstündeki soru (`CardChoice`): ölçüler kartın genişliğine göre (kendi kabı, `card-choice`).
-   Dar kartta açıklama gizli, seçenekler alt alta ve tam genişlik. Kısa kartta (telefonda 100 px'lik
-   boş durum) katman kırpılmaz, aşağı doğru büyür: seçenekler ve Vazgeç hep görünür.
-   Bileşenle birlikte tembel iner (ilk CSS'e girmez). */
 .card-choice {
   container: card-choice / inline-size;
   bottom: auto;

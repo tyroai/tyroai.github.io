@@ -1,23 +1,14 @@
-/**
- * Bekleyen postalar › takip masası — saf kurallar (testli):
- * - bayraklı postalar vadesine göre: önce gecikenler (en çok geciken başta), sonra bugün, sonra
- *   yaklaşanlar; vadesizler sonda, en uzun bekleyen önce;
- * - "yanıt bekleyen": son 14 günde gönderdiğin, en az iki gündür kimsenin yanıtlamadığı postalar.
- */
 export const AWAIT_DAYS = 14
 export const AWAIT_MIN_DAYS = 2
 export const AWAIT_MAX = 12
-// Toplu gönderim (duyuru, bülten) takip sayılmaz.
 const MAX_RECIPIENTS = 10
 const DAY_MS = 86_400_000
 
-/** Bayrağın vade günü: `YYYY-MM-DD` ya da `null` (Outlook vadeyi günün başı olarak yazar). */
 export function flagDueKey(flag) {
   const raw = flag?.dueDateTime?.dateTime
   return typeof raw === "string" && /^\d{4}-\d{2}-\d{2}/.test(raw) ? raw.slice(0, 10) : null
 }
 
-/** Bayraklıların takip sırası. */
 export function sortFlagged(items) {
   const dated = items
     .filter((m) => m.due)
@@ -30,10 +21,6 @@ export function sortFlagged(items) {
 
 const lower = (s) => String(s ?? "").toLowerCase()
 
-/**
- * Gönderilmişlerden takip adayları: toplantı yanıtı değil, kendine değil, toplu değil, en az iki
- * günlük; aynı konuşmada yalnız en son gönderdiğin. `me`: kişinin adresleri (küçük harf).
- */
 export function awaitCandidates(sent, me, now) {
   const seen = new Set()
   const out = []
@@ -59,7 +46,6 @@ export function awaitCandidates(sent, me, now) {
   return out
 }
 
-/** Konuşmada gönderimden sonra başkasından gelen bir posta var mı (yanıtlanmış). */
 export function hasReply(thread, sentAt, me) {
   return thread.some(
     (m) =>

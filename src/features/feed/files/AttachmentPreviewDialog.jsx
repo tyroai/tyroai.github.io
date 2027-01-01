@@ -20,15 +20,6 @@ import { getDateTimeFormat } from "@/lib/intl-cache"
 import { notify } from "@/lib/notify"
 import { cn } from "@/lib/utils"
 
-/**
- * E-POSTA EKİNİN BÜYÜK ÖNİZLEMESİ — dosyaların önizleme penceresinin (`FilePreviewDialog`)
- * posta eki karşılığı: satıra basınca açılır, indirme yerine içeriği gösterir. Posta ekinde
- * Office Online yok (yalnız OneDrive/SharePoint dosyası için); ek bayt olarak okunup tarayıcıda
- * çizilir (`useAttachmentContent`): resim, PDF, düz yazı, HTML (kilitli çerçeve) ve Word · Excel ·
- * PowerPoint için hızlı önizleme (`OfficeQuickLook`: yazı ve tablo). Önizlenemeyen
- * ya da çok büyük ekte pencere boş kalmaz: tür rozeti, nedeni ve aynı eylemler ortada durur.
- * Eylemler: İndir ve "Postayı Outlook'ta aç"; darda başlığın altında kendi satırında.
- */
 export function AttachmentPreviewDialog({ item, onClose }) {
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
@@ -42,8 +33,8 @@ function Actions({ item, onDownload, busy, openUrl = null, fill = false }) {
   const grow = fill ? "min-w-0" : ""
   return (
     <>
-      {/* Resim ve PDF'in nesne adresi yeni sekmede tarayıcının kendi görüntüleyicisinde açılır
-          (telefonda tam sayfa; gömülü görünüm yetmezse). */}
+      {
+}
       {openUrl && (
         <a
           href={openUrl}
@@ -84,7 +75,6 @@ function Actions({ item, onDownload, busy, openUrl = null, fill = false }) {
   )
 }
 
-/** Düz yazı: boşluklar korunur, uzun satır kayar değil sarılır. */
 function TextView({ text, cut }) {
   const { t } = useLocale()
   return (
@@ -130,8 +120,6 @@ function Body({ item, onClose }) {
     () => (content.kind === "html" ? htmlPreviewDoc(content.text, { scripts: false }) : ""),
     [content.kind, content.text],
   )
-  // Tarayıcı PDF'i sayfada göstermiyorsa (Android Chrome gibi) gömülü çerçeve boş kalır:
-  // kart ve "Yeni sekmede aç" gösterilir.
   const noPdfViewer =
     content.kind === "pdf" &&
     typeof navigator !== "undefined" &&
@@ -150,7 +138,6 @@ function Body({ item, onClose }) {
     <DialogContent
       showCloseButton={false}
       data-files-layer=""
-      // Sohbet rıhtımı pencerede Escape dinliyor: pencereyi kapatan Escape rıhtımı kapatmasın.
       onEscapeKeyDown={(e) => e.stopPropagation()}
       className="flex h-[min(92dvh,56rem)] w-[min(78rem,calc(100vw-2rem))] max-w-none flex-col gap-0 overflow-hidden p-0 sm:max-h-none sm:max-w-none sm:pb-0"
     >

@@ -10,7 +10,6 @@ import { attachmentDownloadUrl, htmlOf, isPrintableHtml, printHtmlAttachment } f
 import { isFillableExpenseForm } from "@/lib/expenseFormFill"
 import { canSignAttachment } from "@/features/chat/lib/signedForm"
 
-// Kutu ve PDF çizici yalnız "İmzala ve gönder"e ya da "Mail gönder"e basılınca iner.
 const SignFormDialog = lazy(() =>
   import("./sign/SignFormDialog").then((m) => ({ default: m.SignFormDialog })),
 )
@@ -18,17 +17,8 @@ const SignFormDialog = lazy(() =>
 const CHIP =
   "inline-flex max-w-full items-center gap-2 rounded-xl border border-border bg-card px-3 py-2 text-sm transition hover:border-brand-via/50 hover:bg-brand-soft/20"
 
-/**
- * Botun gönderdiği bir dosyayı indirilebilir çip olarak gösterir. Yazdırılabilir
- * bir belgeyse (araçtan gelen HTML, bkz. botFiles) yanında bir Yazdır düğmesi
- * durur: belge indirilmeden doğrudan yazıcı penceresi açılır. Belgede personel
- * imza satırı varsa (izin formu) "İmzala ve gönder" de çıkar (bkz. signedForm). Masraf formunda
- * imza yok; Self Servis'teki gibi "Mail gönder" çıkar ve aynı pencere imzasız açılır
- * (`useRecordForm`: izinde İmzala & Mail, masrafta Mail gönder).
- */
 export function BotFileAttachment({ att }) {
   const { t } = useLocale()
-  // Açık pencerenin kipi: "sign" (izin formu) · "mail" (masraf formu) · null.
   const [dialog, setDialog] = useState(null)
   const signable = useMemo(() => canSignAttachment(att), [att])
   const mailable = useMemo(
@@ -37,8 +27,6 @@ export function BotFileAttachment({ att }) {
   )
   const url = attachmentDownloadUrl(att)
   const name = att.name || att.content?.name || t("chat.attach.file")
-  // İçeriği sohbet kaydına sığmayan dosya (büyük ek): yenilemeden sonra
-  // indirilecek bir şey kalmıyor. Boşluk yerine ne olduğunu söyle.
   if (!url) {
     return (
       <p className="inline-flex max-w-full items-center gap-2 rounded-xl border border-dashed border-border px-3 py-2 text-[0.8125rem] text-muted-foreground">

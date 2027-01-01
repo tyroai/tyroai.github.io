@@ -5,10 +5,6 @@ import ArrowUp02Icon from "@hugeicons/core-free-icons/ArrowUp02Icon"
 import { useLocale } from "@/hooks/useLocale"
 import { useMediaQuery } from "@/hooks/useMediaQuery"
 
-/**
- * Uzun akışta "Başa dön" (dokunmatik): bir buçuk ekran aşağı inince sağ altta belirir, basınca akışın
- * başına kayar (yapışkan başlık da geri gelir). Masaüstünde yok: klavyenin Home'u, tekerlek var.
- */
 export function BackToTop({ scrollerRef }) {
   const { t } = useLocale()
   const coarse = useMediaQuery("(pointer: coarse)")

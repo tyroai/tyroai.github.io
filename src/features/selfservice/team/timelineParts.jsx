@@ -6,16 +6,10 @@ import { OCCASION_ICON } from "./occasionIcons"
 import { tabOf } from "../kinds"
 import { leaveLabel, leaveLine, occasionLine } from "./teamText"
 
-// Bilgilerim'deki izin ikonunun aynısı.
 const LEAVE_ICON = tabOf("leave").icon
 
-// Çubuğun içine tür adı ancak bu kadar gün sığar (dar sütunda yalnız ipucu).
 const LABEL_DAYS = 4
 
-/**
- * Çubuk ve işaretin ipucu: ilk parça kalın başlık ("Yıllık İzin"), kalanı altında ("12–16 Eki · 5 gün").
- * Tarayıcının `title`ı geç açılıyor ve tek satır; bu hemen açılır. Ekran okuyucu metni ayrı (tablo).
- */
 function Tip({ line, icon, children }) {
   const [head, ...rest] = String(line).split(" · ")
   return (
@@ -56,7 +50,6 @@ export function Bar({ segment, first, last, label = true, onOpen }) {
         />
       </Tip>
     )
-  // Pencerenin dışına taşan izin kenarda düz biter: "devam ediyor".
   const cutStart = record.start < first
   const cutEnd = (record.end ?? record.start) > last
   return (
@@ -65,10 +58,7 @@ export function Bar({ segment, first, last, label = true, onOpen }) {
         onClick={onOpen}
         style={style}
         className={cn(
-          // Çubuk ortasında izin ikonu: ince bir şerit çizelgede gözden kaçıyordu; satır 40px, çubuk
-          // 28px ve ikon 16px — küçükken anlaşılmıyordu.
           "mx-px flex h-7 min-w-0 cursor-pointer items-center justify-center gap-1 overflow-hidden rounded-md px-1 text-[0.6875rem] font-semibold",
-          // Onaydaki izin kesik amber: henüz izin değil, talep.
           pending
             ? "border-[1.5px] border-dashed border-amber-500 bg-amber-400/25 text-amber-800 dark:text-amber-300"
             : absence
@@ -78,7 +68,7 @@ export function Bar({ segment, first, last, label = true, onOpen }) {
           cutEnd && "me-0 rounded-e-none",
         )}
       >
-        {/* Çakışan kısa çubuğun simgesi uzun çubuğun etiketinin üstüne biniyordu: o da gizli (ipucu tam). */}
+        { }
         {label && (
           <HugeiconsIcon
             icon={LEAVE_ICON}
@@ -95,11 +85,6 @@ export function Bar({ segment, first, last, label = true, onOpen }) {
   )
 }
 
-/**
- * Doğum günü / iş yıl dönümü işareti: günün sütununda rozet (24px, ikon 16px — küçükken
- * anlaşılmıyordu). 3 aylık pencerede (`dense`, gün sütunu ~10px) küçük kalır, komşu güne taşmasın.
- * O gün bir izin çubuğu varsa daha küçük ve çubuğun üst kenarında (`stacked`), çubuğu örtmez.
- */
 export function Marker({ occasion, col, stacked, dense, onOpen }) {
   const small = dense || stacked
   const { t, locale } = useLocale()

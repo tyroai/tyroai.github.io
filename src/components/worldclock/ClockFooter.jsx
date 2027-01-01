@@ -8,11 +8,9 @@ const PILL =
   "inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-[0.75rem] font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
 const MEETING_MS = 30 * 60000
 
-/** Teams'in toplantı planlama bağlantısı — seçili saatten 30 dakika. */
 const teamsMeeting = (at) =>
   `https://teams.microsoft.com/l/meeting/new?startTime=${encodeURIComponent(at.toISOString())}&endTime=${encodeURIComponent(new Date(at.getTime() + MEETING_MS).toISOString())}`
 
-/** Renklerin anlamı: gün dilimleri + şu an çizgisi + seçili saat. */
 function Legend({ t }) {
   const swatch = "inline-block h-3 w-4 rounded-[0.25rem]"
   return (
@@ -37,12 +35,6 @@ function Legend({ t }) {
   )
 }
 
-/**
- * Pencerenin dibi: saat seçili değilken lejant, önümüzdeki haftada saat değişimi varsa onun
- * satırı ("1 Kas · saat değişimi: Chicago −8 → −9 sa") ve kısa not; seçiliyken seçilen
- * saat ve eylemleri (Teams'te toplantı oluştur · saatleri kopyala · seçimi
- * kaldır). Sağda her zaman "Varsayılan şehirler".
- */
 export function ClockFooter({
   pinnedAt,
   homeName,

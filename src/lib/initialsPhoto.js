@@ -1,26 +1,9 @@
-/**
- * Graph'tan gelen profil fotoğrafını veri adresine çevirir — "fotoğraf" diye yüklenmiş bir
- * HARF RESMİ değilse. Bazı hesapların Microsoft 365 fotoğrafı, baş harflerin açık bir
- * zemine yazıldığı bir resim; olduğu gibi çizilince bizim baş harf avatarlarımızın
- * arasında başka yazı tipi, başka boy ve bulanık bir kenarla bozuk görünüyordu. Tanınan
- * resim fotoğraf sayılmaz, avatar kendi harflerini çizer (`PersonAvatar`).
- *
- * Ölçüt: renkler 3 bitlik kutulara (512) iner. Harf resmi zemin + yazıdan ibaret, birkaç
- * kutuda toplanır; gerçek fotoğraf (yüz, saç, giysi, arka plan) onlarca kutuya yayılır.
- * Ölçüm (ekran görüntüsünden): harf resminde zemin %66 ve 6 kutu piksellerin %92'si;
- * gerçek fotoğrafta en büyük kutu %20, %92 için 18 kutu. Düz renkli bir logo da harf
- * resmi sayılır — kişiyi tanıtan zaten adı ve baş harfleri.
- */
 
 const SIZE = 24
 const MIN_TOP_SHARE = 0.4
 const MAX_BINS = 8
 const COVER = 0.92
 
-/**
- * Saf ölçüt: `rgba` kare bir resmin pikselleri (`size × size × 4`). Yalnız iç çember
- * sayılır, çünkü köşeler avatarda kırpılıyor; saydam pikseller zemin sayılmaz.
- */
 export function isInitialsPicture(rgba, size = SIZE) {
   const r = size / 2
   const limit = (r * 0.9) ** 2
@@ -38,7 +21,6 @@ export function isInitialsPicture(rgba, size = SIZE) {
       total++
     }
   }
-  // Neredeyse tamamı saydam bir resim hakkında karar verilmez: fotoğraf korunur.
   if (total < size) return false
   const counts = [...bins.values()].sort((a, b) => b - a)
   if (counts[0] / total < MIN_TOP_SHARE) return false
@@ -66,7 +48,6 @@ async function looksLikeInitials(dataUrl) {
     ctx.drawImage(img, 0, 0, SIZE, SIZE)
     return isInitialsPicture(ctx.getImageData(0, 0, SIZE, SIZE).data, SIZE)
   } catch {
-    // Çözülemeyen resim hakkında karar yok: fotoğraf olduğu gibi kalır.
     return false
   }
 }
@@ -80,7 +61,6 @@ function blobToDataUrl(blob) {
   })
 }
 
-/** Fotoğraf gövdesi → veri adresi; harf resmiyse ya da okunamazsa `null` (avatar harf çizer). */
 export async function photoFromBlob(blob) {
   const dataUrl = await blobToDataUrl(blob)
   if (!dataUrl) return null

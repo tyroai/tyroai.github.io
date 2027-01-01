@@ -7,10 +7,8 @@ import { useLightboxKeys } from "./useLightboxKeys"
 import { useSpin } from "./useSpin"
 import { useZoomPan } from "./useZoomPan"
 
-// Dönüş ve düğmeyle yakınlaştırma kısa ve yumuşak; azaltılmış harekette anlık.
 const EASE = "transition-transform duration-200 ease-out motion-reduce:transition-none"
 
-/** Çerçevenin ölçüsü (düzen ölçüsü: açılış canlandırmasının ölçeği karışmaz). */
 function useBoxSize(ref) {
   const [size, setSize] = useState(null)
   useEffect(() => {
@@ -26,18 +24,10 @@ function useBoxSize(ref) {
   return size
 }
 
-/**
- * Araçlı ışık kutusunun gövdesi (`ImageLightbox` `onRotate` ya da `zoomable` alınca). Görsel
- * sabit bir çerçevenin ortasında, araç hapı ve alt yazı altta sabit: döndürünce ya da görsel
- * değişince düğmeler yerinden oynamaz (art arda basılabilir). Döndürme görselin `rotate`
- * değerinden gelir; yan yatınca kutu ölçüsü yer değiştirir, görsel yine sığar. Yalnız dönüşüm
- * canlanır (döndürme açısı + sığma ölçeği), düzen sıçramaz. Yakınlaştırma: `useZoomPan`.
- */
 export function LightboxFigure({ view, many, onRotate, zoomable, onStep }) {
   const frameRef = useRef(null)
   const frame = useBoxSize(frameRef)
   const { item } = view
-  // Doğal ölçüler adrese göre tutulur: geri dönülen görsel beklemeden çizilir.
   const [naturals, setNaturals] = useState({})
   const natural = naturals[item.url]
   const angle = normalizeAngle(item.rotate)
@@ -59,9 +49,8 @@ export function LightboxFigure({ view, many, onRotate, zoomable, onStep }) {
   }
 
   return (
-    // Alçak ekranda (yatay telefon) araç hapı ile alt yazı yan yana: görsele yer kalsın.
     <figure className="relative z-10 m-0 grid size-full grid-cols-1 grid-rows-[minmax(0,1fr)_auto_auto] justify-items-center gap-x-3 shortest:grid-cols-[1fr_auto_auto_1fr] shortest:grid-rows-[minmax(0,1fr)_auto]">
-      {/* Boş yere tıklayınca kapanır: çerçeve tıklamayı alttaki örtüye geçirir. */}
+      { }
       <div
         ref={frameRef}
         className="pointer-events-none relative col-span-full grid size-full min-h-0 place-items-center justify-self-stretch"
@@ -87,7 +76,6 @@ export function LightboxFigure({ view, many, onRotate, zoomable, onStep }) {
             }}
           >
             <img
-              // Görsel değişince yenisi ilk çiziminde yerinde: öncekinin dönüşü ona canlanmaz.
               key={item.id}
               src={item.url}
               alt={item.name || ""}
@@ -106,7 +94,6 @@ export function LightboxFigure({ view, many, onRotate, zoomable, onStep }) {
             />
           </div>
         ) : (
-          // Ölçü bilinmeden çizilmez: yan yatık fiş önce düz görünüp sonra dönmesin.
           <img
             key={item.id}
             src={item.url}

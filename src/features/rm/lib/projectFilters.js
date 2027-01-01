@@ -1,4 +1,3 @@
-// Projeler sayfasının filtreleri adreste durur: sekme (evre), dikkat, kategori, arama.
 const RISK = ["overdue", "late", "unstaffed"]
 
 export const PROJECT_TABS = ["open", "active", "upcoming", "done"]
@@ -22,7 +21,6 @@ const norm = (s) =>
     .normalize("NFD")
     .replace(/\p{M}/gu, "")
 
-/** Kod, ad, PMO, sponsor ve ekip adlarında arar (aksan ve büyük harf duyarsız). */
 export function textMatch(row, q, nameOf) {
   if (!q) return true
   const hay = norm(
@@ -44,7 +42,6 @@ export function filterProjects(rows, { tab = "open", sig = "", cat = "", q = "" 
   )
 }
 
-/** Sıra: dikkat isteyen önce, sonra öncelik, sonra bitiş. */
 export function sortProjects(rows) {
   const prio = (p) => (/^P(\d)$/.exec(p)?.[1] ? Number(/^P(\d)$/.exec(p)[1]) : 9)
   return [...rows].sort(

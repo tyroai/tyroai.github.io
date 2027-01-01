@@ -1,23 +1,13 @@
 import { useEffect, useRef } from "react"
 
-// Geri alınan adımın `popstate`i beklenirken yeni adım eklenmez: menü çekmecesi kapanıp form
-// açılırken eklenen adımı, geri alınan eski adımın yolculuğu yemesin.
 let settling = null
 
-/** Geçerli geçmiş adımı açık bir çekmecenin mi: oradan başka sayfaya geçiş o adımın yerine yazılır. */
 export const onBackStep = () => Boolean(window.history.state?.backToClose)
 
-/** Bekleyen geri adım varsa bittikten sonra çalıştırır (adresi değiştiren seçim). */
 export function afterBackSettles(fn) {
   setTimeout(() => (settling ?? Promise.resolve()).then(fn), 0)
 }
 
-/**
- * Telefonda açık çekmeceyi Geri tuşu kapatsın, sayfadan çıkarmasın: açılınca aynı adrese bir
- * geçmiş adımı eklenir; Geri o adımı yer ve `onBack()` çağrılır. `onBack` `false` dönerse (ör.
- * silinecek veri için onay soruluyor) adım yeniden eklenir, sonraki Geri de yakalanır. Çekmece
- * başka yoldan kapanırsa eklenen adım geri alınır: fazladan "boş" Geri kalmaz.
- */
 export function useBackToClose(active, onBack) {
   const cb = useRef(onBack)
   useEffect(() => {
@@ -32,7 +22,6 @@ export function useBackToClose(active, onBack) {
       if (!ours() && cb.current?.() === false) push()
     }
     let live = true
-    // Ertelenir: StrictMode'un kur → sök → kur'u iki adım ekleyip birini geri almasın.
     afterBackSettles(() => {
       if (!live) return
       push()

@@ -23,17 +23,8 @@ import "./expense.css"
 
 const KEY = "expense"
 const EXTRA = ["note", "firm", "receipt", "location", "people", "company"]
-// Kategori kartı uzun (arama + illüstrasyonlar + liste): gerekirse panelin tepesinden açılır.
 const TALL = { category: 560, extras: 420, company: 380 }
 
-/**
- * MASRAF AKIŞI — sohbet çubuğundaki "Masraf girişi": avans akışının dili, haritanın
- * yerinde Self Servis'in fiş yazıcısı (`ReceiptPrinter`). Açılışta taslak fiş yazdırılır,
- * seçtikçe canlı dolar (kategori, tarih, tutar, açıklama, firma). Üstte kategori (illüstrasyonlu sık
- * kullanılanlar + aramalı tam liste), cümlede tarih ve tutar, "ayrıntı ekle"de şablonun isteğe bağlı
- * alanları. Alanlar şablonla birebir, gönderilen cümle aynı (`composeTemplate`): dokunulmayan
- * isteğe bağlı alan cümleye girmez.
- */
 export default function ExpenseFlow({ open, onOpenChange, onSend }) {
   const [view, act, body] = useFlow(KEY, { tall: TALL })
   const { t, locale, values, today, card, lead, choices, slots } = view
@@ -47,7 +38,6 @@ export default function ExpenseFlow({ open, onOpenChange, onSend }) {
   const photo = categoryArt(category)
   const note = String(values.note ?? "").trim()
   const firm = String(values.firm ?? "").trim()
-  // Asistanın varsayılanları (şablonun `addDefault`ı): kartta soluk görünür, cümleye girmez.
   const defaults = {
     location: slots.location.addDefault(values),
     people: "1",
@@ -99,7 +89,7 @@ export default function ExpenseFlow({ open, onOpenChange, onSend }) {
         </div>
 
         <div className="af-receipt" data-private="" aria-hidden="true" inert>
-          {/* Açılışta taslak fiş çıkar; kategori seçilince yeniden bağlanır ve baştan yazdırılır. */}
+          { }
           <ReceiptPrinter
             key={category ?? "empty"}
             autoPrint

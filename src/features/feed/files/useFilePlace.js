@@ -8,7 +8,6 @@ import { POLICY_ROOT_URL } from "@/features/feed/lib/corporateFiles"
 import { decodedUrl, under } from "@/features/feed/lib/filesPaths"
 import { joinSegments, locationParts } from "@/lib/filesQuery"
 
-/** Satırın konum satırı ("OneDrive'ım › Finans"): ikon + okunur yol. */
 export function useFilePlace({ sitesItems, myRoot, t }) {
   const siteNames = useMemo(() => {
     const m = new Map()

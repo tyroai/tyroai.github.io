@@ -17,20 +17,6 @@ const ICON = { birthday: BirthdayCakeIcon, anniversary: Award01Icon }
 const FOCUS = "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/50"
 const KICKER = "text-[0.6875rem] font-semibold uppercase tracking-[0.12em] text-brand"
 
-/**
- * Yakın çevrenin kutlama günü yardım kartını DEVRALIR: başlık çekilir ve
- * kenardaki maskot bir TEBRİK KARTI uzatır (açılışta maskotun arkasından
- * çıkar; hareketi azaltmada düz).
- *
- * Kart dar (1280'de ~176 px'e iner): yan yana sıkıştırmak yerine dikey ve
- * tekrarsız — "Bugün" yalnız üstte, ad tam genişlikte (iki satıra kadar,
- * kesilmez), eylemler kısa: "Kutla" + TYRO simgesi. Son satır maskotun
- * altında kalmasın diye sağdan boşluklu.
- * - Tek kişi: fotoğraf + "BUGÜN EKİBİNDE / 🎂 Doğum günü", ad, eylemler
- *   ("Kutla" Teams · Outlook · WhatsApp sorar — `CelebrateMenu`).
- * - Birden çok: avatar grubu, "Ameliya, Emre ve 1 kişi daha", "birini seç".
- * Fotoğrafa/ada gelince kişi kartı açılır (`PersonPopover hover`).
- */
 export function HelpCardColleagues({ people }) {
   const { t } = useLocale()
   const reduce = useReducedMotion()
@@ -102,7 +88,7 @@ function Single({ p, photoOf, label, card, heading, t }) {
                   strokeWidth={2}
                   aria-hidden="true"
                 />
-                {/* Kesilmez, gerekirse alt satıra iner (Rusçada "День рождения" dar kartta sığmıyordu). */}
+                { }
                 <span>{label(p)}</span>
               </p>
             </div>
@@ -116,7 +102,6 @@ function Single({ p, photoOf, label, card, heading, t }) {
           </button>
           <div className="mt-3.5 flex items-center gap-1.5 pe-14">
             {p.mail && (
-              // Kutla: Teams · Outlook · WhatsApp seçimi (kişi kartıyla aynı menü).
               <CelebrateMenu
                 person={{ name: p.name, address: p.mail }}
                 kind={p.kind}
@@ -169,9 +154,8 @@ function Many({ people, photoOf, label, card, heading, t }) {
   return (
     <>
       <p className={KICKER}>{heading}</p>
-      {/* Avatar grubu: her fotoğraf öncekinin yarısına biner; üstüne gelinen öne çıkar.
-          Halka avatarın KENDİSİNDE, düğme `grid`: fotoğraflı avatarda satır payı düğmeyi
-          uzatıyor, halka boşluğa sarkıyordu (çift halka; docs/features/anasayfa-kutlamalar.md). */}
+      {
+}
       <div className="mt-3 flex items-center -space-x-3">
         {shown.map((p) => (
           <PersonPopover key={`${p.kind}:${p.key}`} hover {...card(p)}>

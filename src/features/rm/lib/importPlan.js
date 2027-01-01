@@ -1,15 +1,10 @@
-// İçe aktarma (köprü): HTML'den dışa aktarılan plan JSON'u okunur, kuru çalıştırma raporu
-// çıkar (sayılar, veri uyarıları, düzeltmeler, mevcut plana göre fark) ve onaylanınca belge olur.
-// Plan olduğu gibi saklanır; HTML'ye geri dönüş de kayıpsız kalsın.
 import { computePlan } from "@/lib/rm/engine/compute"
 import { toDay, weekday } from "@/lib/rm/engine/dates"
 
 export const DOC_FORMAT = "tyrorm"
 
-/** Ürün sahibinin kararı: bu ekipler danışman değil, tam gün çalışır. */
 export const FULL_DAY_TEAMS = ["Oracle"]
 
-/** Belgeden plan; eski (sarmalanmamış) biçimi de tanır. */
 export function planOf(doc) {
   if (doc?.format === DOC_FORMAT) return doc.plan ?? null
   return Array.isArray(doc?.projects) ? doc : null
@@ -19,7 +14,6 @@ export function wrapPlan(plan, source) {
   return { format: DOC_FORMAT, v: 1, source, plan }
 }
 
-/** Metin → { ok, plan } ya da { ok: false, error: "json" | "shape" }. */
 export function readPlanText(text) {
   let data
   try {
@@ -53,7 +47,6 @@ function fixesFor(plan) {
   return fix
 }
 
-/** Seçili düzeltmeleri uygular; girdiyi değiştirmez. */
 export function applyFixes(plan, ids) {
   const out = structuredClone(plan)
   if (ids.includes("fullDayTeams") && out.lk?.teams) {
@@ -64,7 +57,6 @@ export function applyFixes(plan, ids) {
   return out
 }
 
-/** Veri uyarıları (içe aktarma raporu ve düzenleyenin "düzeltilecekler" şeridi). */
 export function planWarnings(plan, computed) {
   const w = []
   if (plan.planMode === "auto") w.push({ key: "autoMode" })
@@ -114,10 +106,6 @@ function diffFor(next, nextComputed, current) {
   }
 }
 
-/**
- * Kuru çalıştırma raporu. `current`: tablodaki plan (yoksa ilk yükleme). `fileModified`:
- * dosyanın değişme zamanı (ms); yüklü plandan eskiyse `older` döner.
- */
 export function inspectPlan(
   plan,
   { current = null, currentSource = null, fileModified = null } = {},

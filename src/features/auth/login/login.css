@@ -1,7 +1,3 @@
-/* Giriş ekranı "TYRO ile tanış" (`/login`) — WorkOS Atlas açılışının düzeni. Ölçüler Atlas'tan
-   ölçüldü (1440 px: başlık 84/86 px, 600, -0.02em; alt yazı 18/28, 500, en çok 560 px, başlığın
-   24 px altında; üst şerit 40 px kenar payı). Sayfa hep beyaz (`lib/publicPages` › isLightOnlyPage):
-   renkler sabit, tema tokenı değil. Yeni Tailwind sınıfı yok — her kural burada, sayfanın parçasında. */
 .login-page {
   position: relative;
   display: flex;
@@ -12,7 +8,6 @@
   color: #0a0a0a;
 }
 
-/* ── Üst şerit ───────────────────────────────────────────────────────────── */
 .login-head {
   display: flex;
   height: 5.75rem;
@@ -22,8 +17,6 @@
   gap: 0.75rem;
   padding: 0 max(2.5rem, env(safe-area-inset-right)) 0 max(2.5rem, env(safe-area-inset-left));
 }
-/* Marka bloğu önceki girişin sol üstüyle aynı ölçüde: 42 px işaret, 23 px "tyro", altında 10 px
-   aralıklı büyük harf alt satır (telefonda 34 px işaret, alt satır yok). */
 .login-brand-row {
   display: flex;
   min-width: 0;
@@ -47,7 +40,6 @@
 }
 .login-subbrand {
   margin-top: 0.625rem;
-  /* AA (4,5:1) küçük yazıda: açık zeminde ~5,5:1 (%50'de 3,4:1 kalıyordu). */
   color: rgb(26 26 26 / 0.66);
   font-size: 0.6875rem;
   font-weight: 500;
@@ -60,7 +52,6 @@
     padding-inline: max(3.5rem, env(safe-area-inset-left)) max(3.5rem, env(safe-area-inset-right));
   }
 }
-/* Girişin denetimleri bu sayfanın ölçüsünde: Atlas'ın şerit yazısı gibi 15 px, yarı kalın. */
 .login-nav {
   display: flex;
   flex-shrink: 0;
@@ -84,7 +75,6 @@
   }
 }
 
-/* ── Sahne ───────────────────────────────────────────────────────────────── */
 .login-main {
   display: flex;
   flex: 1;
@@ -93,15 +83,12 @@
   padding: 1rem 1.5rem 1.5rem;
   text-align: center;
 }
-/* Başlık ve alt yazı maskotun önünde: açılışta büyük maskot yerine çekilirken yazı onun
-   üstünden akar (Atlas'ta da yazı robotun önünde). */
 :is(.login-title, .login-sub) {
   position: relative;
   z-index: 1;
 }
 .login-title {
   margin: 0;
-  /* Atlas'ın 84 px'inden bir kademe küçük (ürün sahibi): masaüstünde 72, telefonda 36. */
   font-size: clamp(2.25rem, 1rem + 4.4vw, 4.5rem);
   font-weight: 600;
   line-height: 1.04;
@@ -110,11 +97,9 @@
 .login-line {
   display: block;
 }
-/* Kelime kelime akar (`wordReveal`): dönüşüm satır içi kutuda çalışır. */
 .login-word {
   display: inline-block;
 }
-/* "TYRO" paletin renginde: mor-maviden pembeye (sarı uç beyazda okunmaz, geçişte yok). */
 .login-name {
   padding-inline-end: 0.03em;
   background: linear-gradient(
@@ -137,7 +122,6 @@
   letter-spacing: -0.01em;
   text-wrap: balance;
 }
-/* Geniş ekranda alt yazı tek satır (ürün sahibi); dar ekranda dengeli iki satır. */
 @media (min-width: 48rem) {
   .login-sub {
     max-width: none;
@@ -148,9 +132,6 @@
   position: relative;
   margin-top: 0.75rem;
 }
-/* Açılışta ve Bağlan'da hareket eden katman: maskot ve "CONNECTING TO TYRO" birlikte. Katman
-   sabit (`will-change`): açılış bitip dönüşüm kalkınca katman düşüp yeniden çizilir, maskot yarım
-   piksel sıçrardı. */
 .login-move {
   position: relative;
   will-change: transform;
@@ -168,7 +149,6 @@
   pointer-events: none;
 }
 
-/* ── Bağlan: Atlas'ın siyah kapsülü ──────────────────────────────────────── */
 .login-cta {
   display: inline-flex;
   min-width: 11rem;
@@ -227,25 +207,21 @@
   }
 }
 
-/* 320 px telefonda en uzun metin (Arapça) tek satırda kalsın. */
 @media (max-width: 360px) {
   .login-cta {
     padding-inline: 1rem;
   }
 }
 
-/* ── Telif: girişin satırı, sayfanın dibinde sakin ───────────────────────── */
 .login-foot {
   flex-shrink: 0;
   padding: 0.75rem 1.5rem max(1rem, env(safe-area-inset-bottom));
-  /* AA küçük yazıda (~5,7:1); %45'te 3,4:1 kalıyordu (CI'nın tablet denetimi yakaladı). */
   color: rgb(0 0 0 / 0.6);
   font-size: 0.75rem;
   letter-spacing: 0.02em;
   text-align: center;
 }
 
-/* ── Telefon: Atlas'ın telefon ölçüleri (alt yazı 16/24) ────────────────── */
 @media (max-width: 640px) {
   .login-head {
     height: 4rem;
@@ -270,7 +246,6 @@
   .login-nav a {
     padding-inline: 0.625rem;
   }
-  /* Telefonda sahne başlıkla telif arasında dikeyde ortalı (ürün sahibi: altı boş kalıyordu). */
   .login-main {
     justify-content: center;
     padding-top: 1rem;
@@ -286,7 +261,6 @@
     display: none;
   }
 }
-/* Alçak pencere (dizüstü, yatay telefon): başlık bir kademe küçük, düğme ilk ekranda kalsın. */
 @media (max-height: 800px) and (min-width: 641px) {
   .login-head {
     height: 5rem;
@@ -322,7 +296,6 @@
   }
 }
 
-/* ── Yeni logo (demo/new-logo.mjs) ── Yazı küreyi taşır; işaret yalnız yazı gizlenince (≤360 px). */
 .login-logo {
   display: none;
 }

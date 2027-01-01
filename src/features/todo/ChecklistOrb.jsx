@@ -4,31 +4,6 @@ import { mascotColorsForPalette } from "@/components/brand/mascot/mascotPalette"
 import { usePalette } from "@/hooks/usePalette"
 import "./ChecklistOrb.css"
 
-/**
- * PANOLU MASKOT — küre elinde bir yapılacaklar panosu tutuyor (To-Do
- * sayfasının karşılaması, 2026-09-30; istek: *"to-do'ya uygun yaratıcı bir orb
- * maskot bento karşılama bul"*).
- *
- * `ReadingOrb`un (Yenilikler'in gazete okuyan küresi) kardeşi ve aynı
- * kuralları taşıyor — gerekçeleri orada yazılı:
- * - maskotun kendisi depodaki TEK çizici (`MascotOrb` tembel sınırı);
- * - renk paletten (`usePalette` → `mascotColorsForPalette`), eller de;
- * - `size` KÜRENİN çapı, kutu ölçülüp `kutu × ORB_RATIO` veriliyor.
- *
- * ⚠️ **PANONUN ÜÇ SATIRI ÖLÇÜ** (`checked`, 0–3): bugünün ilerlemesi üç
- * satıra yuvarlanmış hâli. İş bitince bir satır daha işaretleniyor; süs
- * değil, halkadaki oranın elle tutulur hâli.
- *
- * ⚠️ **DURUM İŞİN KENDİSİNDEN**: bir iş bitince `celebrate` (maskotun
- * `success` durumu — kısa bir sevinç, pano havaya kalkar), eklenirken `busy`
- * (`working`), gerisinde `idle` ve gözler sayfadaki imleci izliyor
- * (`followPointer="page"` — Akışım'ın yardım küresinin aynısı).
- *
- * ⚠️ **YUVARLAK GÖZLÜKLÜ** (aynı gün, istek: *"yuvarlak gözlüğü ile
- * baksın"*): gözlük maskotun KENDİ çizicisinde (`glasses`), bakış grubunun
- * içinde — üstüne bindirilmiş bir HTML katmanı imleci izleyen gözlerden
- * ayrışırdı.
- */
 const ORB_RATIO = 342 / 440
 
 export function ChecklistOrb({ checked = 0, celebrate = false, busy = false }) {
@@ -51,8 +26,6 @@ export function ChecklistOrb({ checked = 0, celebrate = false, busy = false }) {
   const state = celebrate ? "success" : busy ? "working" : "idle"
 
   return (
-    // Süs: sayılar kartın metninde ve halkada yazılı; sahne onları tekrar
-    // etmiyor, `aria-hidden`.
     <div
       ref={boxRef}
       className="tyro-todo-orb"
@@ -86,8 +59,8 @@ export function ChecklistOrb({ checked = 0, celebrate = false, busy = false }) {
             <span className="todo-line" />
           </div>
         ))}
-        {/* Eller PANONUN çocuğu: pano sallanınca ve sevinçte havaya kalkınca
-            onunla birlikte gitsinler (okuyan maskotun gazetesiyle aynı). */}
+        {
+}
         <span className="todo-grip todo-grip-left" />
         <span className="todo-grip todo-grip-right" />
       </div>

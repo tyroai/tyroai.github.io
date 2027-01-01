@@ -36,7 +36,6 @@ function EditorRow({ item, data, checked, blocked, hint, onToggle, indicativeHin
             checked
               ? "border-transparent bg-gradient-to-br from-brand-from via-brand-via to-brand-to text-brand-on-ramp"
               : "border-foreground/25",
-            // Kilitli satırda yalnız kutu soluk: panel ofis kurlarını okumak için de açılıyor.
             blocked && "opacity-40",
           )}
         >
@@ -76,11 +75,6 @@ function EditorRow({ item, data, checked, blocked, hint, onToggle, indicativeHin
   )
 }
 
-/**
- * Piyasa listesini seç: ofis kurları (şehriyle; Nijerya, Gana, Venezuela "gösterge"), öteki kurlar,
- * altın-gümüş-endeks — canlı değerleriyle. En çok `MAX_ROWS` satır, en az bir; dolunca seçilmemiş
- * satırlar kilitlenir ve nedenini söyler.
- */
 export default function MarketEditor({ list, byId, indicativeHint, source }) {
   const { t } = useLocale()
   const hint = t("widgets.market.edit.full", { max: MAX_ROWS })

@@ -10,7 +10,6 @@ const path = (values, last, top) =>
     )
     .join(" ")
 
-/** Biriken talep: bu dönem düz çizgi, karşılaştırma kesik. Üstünde gezinince o günün iki toplamı. */
 export function RaceChart({ model }) {
   const { t, doc, words } = useReport()
   const { range, comparison, rows, previous } = model

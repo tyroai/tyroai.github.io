@@ -9,10 +9,6 @@ import { longDate } from "./horizonFormat"
 
 const MAX_TITLE = 255
 
-/**
- * Yeni hedef: ad, tarih (ay ızgarası; geçmiş gün seçilmez) ve — birden çok liste izleniyorsa —
- * hangi listeye. To Do'ya o günün tarihli görevi olarak yazılır, kartta hemen görünür.
- */
 export default function HorizonAdd({ horizon, onDone }) {
   const { t, locale } = useLocale()
   const mobile = useIsMobile()
@@ -39,7 +35,6 @@ export default function HorizonAdd({ horizon, onDone }) {
         onChange={(e) => setTitle(e.target.value.slice(0, MAX_TITLE))}
         placeholder={t("widgets.horizon.addPlaceholder")}
         aria-label={t("widgets.horizon.addName")}
-        // Pencere bu alan için açıldı; telefonda klavye çekmeceyi kaplamasın diye kendiliğinden açılmaz.
         autoFocus={!mobile}
         className="h-10 w-full rounded-xl border border-input bg-transparent px-3 text-[0.875rem] outline-none placeholder:text-muted-foreground focus-visible:border-brand/50 focus-visible:ring-2 focus-visible:ring-brand/25 pointer-coarse:h-11"
       />

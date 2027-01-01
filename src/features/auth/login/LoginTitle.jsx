@@ -5,10 +5,6 @@ import { EASE, HANDOFF, wordReveal } from "./loginMotion"
 
 const words = (text) => text.split(/\s+/).filter(Boolean)
 
-/**
- * "TYRO"nın çevresi: ada yapışık noktalama (", " · "،") adın kelimesinde kalır ama geçişe girmez.
- * `{brand}` sözlükte yer tutucu; adın kendisi çevrilmez.
- */
 function firstLine(template) {
   const [before = "", after = ""] = template.split("\u0000")
   const pre = before.match(/\S*$/)[0]
@@ -20,10 +16,6 @@ function firstLine(template) {
   ]
 }
 
-/**
- * İki satırlık başlık — kelime kelime akar (`wordReveal`): Atlas'ın yazısı gibi aşağıdan ve
- * bulanıktan süzülür, "çat" diye gelmez. Bağlan'da bütün başlık birlikte söner.
- */
 export function LoginTitle({ reduce, leaving, at }) {
   const { t, locale } = useLocale()
   const lines = [firstLine(t("meet.title1", { brand: "\u0000" })), words(t("meet.title2"))]

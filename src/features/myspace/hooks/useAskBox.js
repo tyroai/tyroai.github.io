@@ -15,16 +15,6 @@ import { usePromptTemplate } from "@/hooks/usePromptTemplate"
 import { setPendingAsk, requestOpenChat } from "@/lib/chatBus"
 import { isTemplate } from "@/lib/promptTemplates"
 
-/**
- * Hazır sorular. `agent` bir AD (GUID değil — Dataverse ortamları arasında değişiyor);
- * `ChatScreen` adı normalize edip çözüyor, bulamazsa mevcut asistana düşüyor.
- *
- * Toplantı ve posta özeti çipi yok: bugünün toplantılarını ve postalarını brifing söylüyor.
- * Günün özeti ile Haftalık özet yan yana: biri bugünü, öteki haftayı anlatır; haftalık özet
- * ısıtılmaz (haftada bir sorulan soruya her açılışta tur harcanmaz).
- * Bütün çipler birincil asistan tyroOffice'e gider (izin, masraf, avans araçları onda); eşleşme
- * "Office" anahtarıyla (`lib/agentName.js`).
- */
 export const OFFICE = "tyroOffice"
 const CHIPS_LEAD = [{ k: "weekSummary", agent: OFFICE, icon: Calendar03Icon }]
 const CHIPS_HR = [
@@ -34,38 +24,20 @@ const CHIPS_HR = [
   { k: "advance", agent: OFFICE, icon: MoneyReceive01Icon },
 ]
 
-/**
- * Çip gösterilsin mi: asistanı katalogda var ve kişiye kilitliyse hayır (soru kilitli asistana
- * gidemez). Adı katalogda yoksa çip kalır — soru açık asistana düşer ve cevaplanır.
- */
 function useChipAccess() {
   const { agents } = useConfig()
   const { openAgents, ready } = useAgentAccess()
   return (name) => agentOpenByName(name, { agents, openAgents, ready })
 }
 
-/**
- * Anasayfa soru kutusunun mantığı — iki görünüm aynı kancayı kullanır: kart (`AskBox`) ve
- * sayfanın altındaki yüzen çubuk (`shelf/DockAsk`).
- *
- * Soru burada cevaplanmaz, sohbete park edilir: `setPendingAsk` + rıhtım açılır, cevap gerçek
- * asistandan gelir, sayfa yerinde kalır. Çip ya kutuya metin koyar ya da alanlı cümle (şablon,
- * `usePromptTemplate`, sohbet bestecisiyle ortak durum) açar. `onCommand`: cümle bir pano
- * komutuysa ("piyasayı göster") sohbete gitmez.
- *
- * Kutu içeriğe göre büyür: boşken tek satır, metin uzadıkça en çok beş satır (`field-sizing`
- * Safari'de yok; boy her değişimde `scrollHeight`ten kurulur).
- */
 export function useAskBox({ briefCta, onNewChat, onCommand = null }) {
   const { t } = useLocale()
   const [prompt, setPrompt] = useState("")
-  // Çipin asistanı; kutu boşalınca düşer (elle yazılan yeni soru çipin asistanına gitmesin).
   const [chipAgent, setChipAgent] = useState(null)
   const inputRef = useRef(null)
   const formRef = useRef(null)
   const draft = usePromptTemplate(formRef)
   const { tpl, setTpl } = draft
-  // Soru yazılmaya ya da şablon seçilmeye başlandı: Copilot konuşması şimdiden ısınsın (lib/chatIntent).
   const asking = prompt.trim().length >= 2 || !!tpl
   useEffect(() => {
     if (asking) markChatIntent()
@@ -79,7 +51,6 @@ export function useAskBox({ briefCta, onNewChat, onCommand = null }) {
     const line = parseFloat(cs.lineHeight) || 20
     const padY = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom)
     const borderY = parseFloat(cs.borderTopWidth) + parseFloat(cs.borderBottomWidth)
-    // Boş kutu tek satır: `scrollHeight` okumak açılışta sayfayı zorla yerleştirirdi.
     if (!prompt) {
       el.style.height = `${Math.max(Math.round(line + padY) - padY, line) + padY + borderY}px`
       el.style.overflowY = "hidden"
@@ -91,7 +62,6 @@ export function useAskBox({ briefCta, onNewChat, onCommand = null }) {
     el.style.overflowY = content > line * 5 ? "auto" : "hidden"
   }, [prompt, tpl])
 
-  /** Soruyu sohbete bırakır, rıhtımı açar ve kutuyu boşaltır. */
   function park(question, agent) {
     setPendingAsk(agent ? { question, agent } : { question })
     requestOpenChat({})
@@ -102,7 +72,6 @@ export function useAskBox({ briefCta, onNewChat, onCommand = null }) {
   function send(e) {
     e?.preventDefault()
     if (tpl) {
-      // Eksik zorunlu alanla gönderilmez: kanca o alanı açar ya da odaklar.
       const question = draft.submit()
       if (!question) return
       setPendingAsk(tpl.agent ? { question, agent: tpl.agent } : { question })
@@ -120,10 +89,6 @@ export function useAskBox({ briefCta, onNewChat, onCommand = null }) {
     park(question, chipAgent)
   }
 
-  /**
-   * İmleç sona değil, ilk `[yer tutucuya]`: sona konan imleçte uzun şablonun başı görünmezdi.
-   * Şablon bir `[tutar]` taşıyorsa o parça seçili gelir, yazan onun yerine yazar.
-   */
   function suggest(text, agent) {
     setTpl(null)
     setPrompt(text)
@@ -139,9 +104,7 @@ export function useAskBox({ briefCta, onNewChat, onCommand = null }) {
     })
   }
 
-  /** Çip: şablonu olan soru alanlı cümle açar, olmayan metni kutuya koyar. */
   function pick(k, agent) {
-    // Açık şablonun çipine tekrar basmak seçilen alanları sıfırlamaz.
     if (tpl?.key === k) return
     if (!isTemplate(k)) {
       suggest(t(`myspace.prompt.${k}`), agent)
@@ -152,13 +115,11 @@ export function useAskBox({ briefCta, onNewChat, onCommand = null }) {
     draft.start(k, { agent: agent ?? null })
   }
 
-  /** Alanlı cümleyi serbest metne çevirir; seçilenler yerinde, boşlar `[etiket]`. */
   function editTemplateAsText() {
     if (!tpl) return
     suggest(draft.asText(), tpl.agent)
   }
 
-  /** Şablonu kapatır, kutuyu boşaltır ve odağı metin kutusuna verir. */
   function clearTemplate() {
     setTpl(null)
     setPrompt("")
@@ -166,12 +127,6 @@ export function useAskBox({ briefCta, onNewChat, onCommand = null }) {
     requestAnimationFrame(() => inputRef.current?.focus())
   }
 
-  /**
-   * Çipler, niyet sırasıyla: önce özetler (gün · hafta), sonra İK işleri. "Günün özeti" hep ilk:
-   * pencere açıkken (sabah · akşam, önceden hazırlanmış özet) marka tonunda, sohbeti doğrudan
-   * açar ve dashboard'un düğmesiyle aynı soruyu gönderir (`briefCta.ask`, ısıtılmış cevabı
-   * devralmak için); kapalıyken öteki çipler gibi istemi kutuya doldurur.
-   */
   const chips = []
   if (chipOpen(OFFICE)) {
     const brief = briefCta?.brief
@@ -198,7 +153,6 @@ export function useAskBox({ briefCta, onNewChat, onCommand = null }) {
     })
   }
 
-  /** Çipe basınca: hazır özet sohbeti doğrudan açar, ötekiler kutuyu ya da şablonu doldurur. */
   function choose(chip) {
     if (chip.k === "brief") onNewChat(briefCta.ask)
     else pick(chip.k, chip.agent)

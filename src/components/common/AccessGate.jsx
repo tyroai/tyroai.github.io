@@ -11,11 +11,6 @@ import { isMsalConfigured, msalInstance } from "@/lib/msal"
 import { notify } from "@/lib/notify"
 import { returnPath } from "@/lib/sections"
 
-/**
- * Bölümün kapısı: yetkisiz ya da yetkisi okunamayan kişiye ret değil, bir sonraki adım. `app`: yetki
- * talebinin yazılacağı uygulama adı. `text(key)`: title · body · unknownTitle · unknownBody · back · retry ·
- * request · sent.
- */
 export function AccessGate({ app, state, detail, text }) {
   const { t } = useLocale()
   const navigate = useNavigate()

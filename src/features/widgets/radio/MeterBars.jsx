@@ -4,20 +4,10 @@ import { useRest } from "@/lib/restMode"
 import { cn } from "@/lib/utils"
 import { Equalizer } from "./radioParts"
 
-// Gerçek veriye geçiş ve dönüş (kare): şarkı arasındaki kısa sessizlik dansı bozmasın.
 const ON_FRAMES = 3
 const OFF_FRAMES = 90
 const BARS = [0, 1, 2, 3]
 
-/**
- * Header'daki çubuklar MÜZİĞE GÖRE: bas · alt orta · üst orta · tiz (`radioMeter`). Her bant
- * kendi son birkaç saniyesine göre ölçeklenir (yavaş düşen tepe, yavaş yükselen taban): müzik
- * bantları hep yüksek seyrediyor, sabit ölçekte çubuklar tavana yapışıyordu. Ölçülemiyorsa
- * (Safari/Firefox, CORS'suz yayın, ilk an) `Equalizer`ın kendi dansı; çalmıyorken, sessizken ve
- * azaltılmış harekette alçak ve durgun. Çubuklar React'e uğramadan her karede (`transform`):
- * yumuşatma burada (CSS geçişi her karede yeni bir geçiş kurup atıyordu), değişmeyen çubuğa
- * yazılmaz. Dinlenme kipinde (`lib/restMode`) döngü durur, çubuklar yerinde kalır.
- */
 export function MeterBars({ playing, className, bar }) {
   const box = useRef(null)
   const [real, setReal] = useState(false)

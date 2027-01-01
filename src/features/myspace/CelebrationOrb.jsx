@@ -5,40 +5,8 @@ import { usePalette } from "@/hooks/usePalette"
 import { mix } from "./lib/colorMix"
 import "./CelebrationOrb.css"
 
-/**
- * ═══════════════════════════════════════════════════════════════════════
- *  KUTLAMA SAHNESİ — "Sana nasıl yardımcı olabilirim?" kartının o günkü küresi
- * ═══════════════════════════════════════════════════════════════════════
- *
- * İstek (ilk turun ardından): *"kart rezalet olmuş, dümdüz, kalitesiz, çok
- * uydurma duruyor"*. İlk tur kürenin üstüne bir külah ve papyon yapıştırmıştı
- * — bir çıkartma. Burası bir SAHNE: To-Do'nun panolu ve Sana özel'in zarflı
- * küresinin kardeşi (`ChecklistOrb` · `MailOrb`), maskot iki eliyle bir şey
- * tutuyor ve çevresinde ne kutlandığını söyleyen nesneler var.
- *
- * | gün | maskot | elinde | kartın köşelerinde (`CelebrationDecor`) |
- * |---|---|---|---|
- * | doğum günü | külah | mumları yanan pasta | iki parlak balon + konfeti |
- * | iş yıl dönümü | silindir şapka | yılı yazan ahşap-altın PLAKET | yıldız balon + altın balon + ışıltı |
- * | ikisi | külah | pasta | balon + altın rakam balonu + konfeti |
- *
- * ⚠️ **SAHNE İKİ PARÇA.** Maskot ve elindeki (`CelebrationOrb`) maskotun
- * 440×470'lik tuvalinde — koordinatlar gözlerle (y ≈ 220–264) ve küreyle
- * (merkez 220,221 · r 171) birebir hizalı; ön SVG (eller, pasta, alevler)
- * maskotun ÜSTÜNDE. Balonlar ise KARTIN köşelerinde (`CelebrationDecor`,
- * kartın kendi ölçüsüyle — `cqi`): ilk denemede tuvaldeydiler ve geniş kartta
- * maskota yapışık kalıp kartın yarısını boş bırakıyorlardı (1920'de ölçüldü).
- * Taşan parça (şapka) `overflow: visible`; yer açmak çağıranın işi.
- * ⚠️ **MUMLARIN ALEVİ GÖZLERİN ALTINDA BİTER** (uç y ≈ 284, gözlerin altı 264):
- * pasta yukarıda dursa alevler gözlerin önüne düşerdi.
- * ⚠️ **RENKLER**: balonlar, kremanın şeridi, eller paletten (maskotun üç rengi,
- * `mascotColorsForPalette`); pasta, alev, altın NESNENİN KENDİ rengi.
- * ⚠️ **YAŞ YOK.** Pastada rakam mumu yok; rakam balonu yalnız İŞ yılı.
- * ⚠️ Hareket yalnız `prefers-reduced-motion: no-preference` (CSS).
- */
 const ORB_RATIO = 342 / 440
 
-/** Pastanın ön kenarında kremanın damlaları: [x, uzunluk]. */
 const DRIPS = [
   [114, 16],
   [130, 26],
@@ -55,7 +23,6 @@ const DRIPS = [
   [306, 28],
   [322, 15],
 ]
-/** Kremanın üstündeki şeker: [x, y, açı, renk anahtarı]. */
 const SPRINKLES = [
   [150, 300, 30, "a"],
   [170, 312, -40, "w"],
@@ -70,9 +37,6 @@ const SPRINKLES = [
   [178, 290, 15, "g"],
   [262, 316, -30, "c"],
 ]
-/* Pasta: üst yüzeyin merkezi y=302, yarıçaplar 112 × 20; gövde y=402'ye iner.
-   Mumların alevi y ≈ 254'te biter — sevinçli gözlerin (`happy`, y 218–247)
-   hemen altında. */
 const CAKE = { cy: 302, rx: 112, ry: 20, bottom: 402 }
 const CANDLES = [182, 220, 258]
 const CAKE_BODY = `M108 ${CAKE.cy}V${CAKE.bottom - 14}Q220 ${CAKE.bottom + 14} 332 ${CAKE.bottom - 14}V${CAKE.cy}Z`
@@ -112,11 +76,6 @@ function Sparkle({ x, y, r, delay, color = "#fff4c2" }) {
   )
 }
 
-/**
- * Kartın KUTLAMA KATMANI — balonlar köşelerde, konfeti ve ışıltı kartın alt
- * yarısında (başlığın satırına hiçbir parça çıkmaz: balonların tepesi kartın
- * alt %58'inde kalır). Maskotun ARKASINDA (`-z-[5]`), gradyanın ÖNÜNDE.
- */
 export { CelebrationDecor } from "./CelebrationDecor"
 
 export default function CelebrationOrb({
@@ -134,8 +93,6 @@ export default function CelebrationOrb({
   const cake = scene !== "anniversary"
   const width = Math.round(size / ORB_RATIO)
   const height = Math.round((width * 470) / 440)
-  // Yıl dönümünde madalya YOK: maskot yılı yazan bir PLAKET tutuyor (istek:
-  // *"madalyon yerine plaket olsun elinde"*).
   const costume = cake
     ? { hat: "party", outfit: null, years }
     : { hat: "tophat", outfit: null, years }
@@ -208,7 +165,7 @@ export default function CelebrationOrb({
 
   return (
     <div className="celo" aria-hidden="true" style={{ width, height }}>
-      {/* ── MASKOT ── */}
+      { }
       <div className="celo-mascot">
         <MascotOrb
           paletteId={palette}
@@ -223,13 +180,13 @@ export default function CelebrationOrb({
         />
       </div>
 
-      {/* Yardım kartında yalnız kostümlü küre (`bare`): eller, pasta ve plaket yok. */}
+      { }
       {!bare && (
         <svg className="celo-layer celo-front" viewBox="0 0 440 470">
           {defs}
           {cake ? (
             <>
-              {/* mumların ışığı yüze vurur */}
+              { }
               <ellipse
                 className="celo-warm"
                 cx="220"
@@ -326,8 +283,8 @@ export default function CelebrationOrb({
             </>
           ) : (
             <>
-              {/* PLAKET — ahşap zemin, altın çerçeve, altın plakada yıl ve iki defne
-                dalı. Gözlerin (kısık: y 218–247) altından başlar. */}
+              {
+}
               <ellipse cx="220" cy="376" rx="96" ry="10" fill="#000000" opacity=".22" />
               <rect
                 x="126"

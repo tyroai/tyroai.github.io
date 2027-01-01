@@ -1,13 +1,5 @@
-/*
- * Anasayfa'nın giriş hareketleri. Kartlar sırayla yükselir, özetin satırları
- * birer birer gelir; yardım kartının küresi dışarıdan zıplayıp yerine konar
- * (`HelpOrbCard`, yükleme başına bir kez). Hepsi yalnız hareket tercihi
- * açıkken; dolgu `backwards` — bitince kalıcı transform kalmaz.
- */
 @layer components {
   @media (prefers-reduced-motion: no-preference) {
-    /* Kartlar yükleme başına bir kez (`useIntroOnce`), kısa ve sıkı: günde onlarca kez dönülen
-       sayfada her dönüşte 1 sn'lik gösteri yoruyordu. Özetin satırları `daySummary.css` (`ds-reveal`). */
     .ms-stagger > * {
       animation: ms-rise 320ms cubic-bezier(0.23, 1, 0.32, 1) backwards;
     }
@@ -32,8 +24,6 @@
     }
   }
 
-  /* Daktilo (`TypewriterText`): her harf kendi gecikmesine kadar gizli; imleç yalnız o harf
-     açılınca bir adım görünür — yazı bitince kendiliğinden kaybolur, React çizimi yok. */
   .ms-type-char {
     position: relative;
     animation: ms-type-in 0s var(--type-at) backwards;
@@ -64,7 +54,6 @@
     transform: translateX(-8px);
   }
 }
-/* Sağ üstten kavisle zıplar, yere basınca ezilir, küçük bir sekme ve yerinde. */
 @keyframes ms-orb-jump {
   0% {
     opacity: 0;
@@ -104,7 +93,6 @@
   }
 }
 
-/* Sağdan sola dilde kürenin sağ üstten zıplaması ters yönden gelirdi: oynamaz. */
 [dir="rtl"] .ms-orb-enter {
   animation-name: none;
 }

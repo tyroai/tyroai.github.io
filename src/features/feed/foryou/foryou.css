@@ -1,11 +1,3 @@
-/*
- * SANA ÖZEL — panonun küçük hareketleri (2026-10-01).
- *
- * Giriş kademesi: karşılama ve üç kutucuk 6px yükselerek, 40 ms arayla.
- * To-Do'ya devredilen satırın kısa marka ışığı — renk `--brand-text`
- * (`--brand` diye bir değişken YOK; To-Do'nun `todo-fresh`i bu yüzden hiç
- * görünmüyordu). Hareketi azalt tercihinde ikisi de yok.
- */
 @keyframes foryou-rise {
   from {
     opacity: 0;

@@ -13,23 +13,14 @@ import { EventDetailCard } from "./event-detail/EventDetailCard"
 import { ATTENTION, OPTS_TIME, duration } from "./event-detail/eventFormat"
 import { joinInTeams } from "@/lib/teamsJoin"
 
-/** Live now, or starting within the next 15 minutes. */
 function isImminent(event) {
   const now = Date.now()
   if (event.isAllDay) return false
   return now >= event.start.getTime() - 15 * 60000 && now < event.end.getTime()
 }
 
-// Bitmiş toplantıya katılınmaz; kartta yerini Sohbet · Özet alır.
 const hasEnded = (event) => event.end.getTime() < Date.now()
 
-/**
- * The rail is the RSVP, exactly as Outlook draws it: a solid bar means this
- * meeting is settled on my calendar (accepted, or mine), diagonal stripes mean
- * it is still waiting on me. The waiting colour is the app's one
- * palette-independent dark orange (--chart-4) so it reads as attention in
- * every palette without becoming an error red.
- */
 function railProps(event) {
   if (event.isCancelled || event.myResponse === "declined") {
     return { className: "bg-muted-foreground/30" }
@@ -61,16 +52,11 @@ export function CalendarEventRow({ event }) {
   const ended = hasEnded(event)
   const people = uniqueAttendees(event)
 
-  // Photos for what the ROW shows; the detail card asks for its own longer
-  // list when it opens. The module cache makes the overlap free.
   const photos = usePeoplePhotos([
     ...people.slice(0, 5).map((a) => a.address),
     event.organizerAddress,
   ])
   const photoOf = (address) => photos.get((address || "").toLowerCase())
-  // Çevrimiçi durum "şu an"ı anlatır: yalnız bugünkü, bitmemiş toplantıda ve satırda görünen ilk beş
-  // kişiyle düzenleyen için sorulur. Eskiden 14 günlük ajandanın her katılımcısı için ayrı istek
-  // gidiyordu (pencere her açılışta yüzlerce Graph çağrısı).
   const presence = usePresence(
     !ended && isSameLocalDay(event.start)
       ? [...people.slice(0, 5).map((a) => a.address), event.organizerAddress]
@@ -120,9 +106,8 @@ export function CalendarEventRow({ event }) {
             >
               {event.subject || t("calendar.noSubject")}
             </p>
-            {/* Başkasının takviminden gelen etkinlik İŞARETLENİR. Kendi
-                etkinliklerinle aynı listede karışmaları, "bu toplantı benim
-                mi" sorusunu her satırda sordururdu. */}
+            {
+}
             {event.owner && (
               <p
                 data-private=""
@@ -168,9 +153,8 @@ export function CalendarEventRow({ event }) {
             )}
           </div>
 
-          {/* Join sits on the row itself so it's one click from the list.
-              Always visible while the meeting is live — that's when it matters
-              and hunting for a hover target is the wrong ask. */}
+          {
+}
           {event.joinUrl && !ended && (
             <a
               href={event.joinUrl}
@@ -193,8 +177,8 @@ export function CalendarEventRow({ event }) {
         </li>
       </HoverCardTrigger>
 
-      {/* Boy kalan alanla sınırlı, içeride kayar (`ev-hover`, kartın CSS'inde): çok katılımcılı
-          toplantıda kart ekranın altından taşmasın. */}
+      {
+}
       <HoverCardContent side="left" align="start" className="ev-hover w-[21.5rem] p-0">
         <EventDetailCard event={event} live={live} />
       </HoverCardContent>

@@ -1,10 +1,8 @@
 export const strings = {
-  // Brand
   "brand.name": "tyro",
   "brand.tag": "Internal",
   "brand.fullName": "TYRO AI · TYRO Tech",
 
-  // Nav
   "nav.dashboard": "Çözümler",
   "nav.appsBusiness": "İş",
   "nav.appsAI": "AI",
@@ -89,7 +87,6 @@ export const strings = {
   "nav.showMore": "{count} tane daha",
   "nav.showLess": "Daha az göster",
 
-  // Header
   "header.search": "Ara…",
   "header.more": "Diğer seçenekler",
   "header.searchAria": "Tüm TYRO'da arama yap",
@@ -134,25 +131,20 @@ export const strings = {
   "palette.evergreen": "Evergreen",
   "header.openMenu": "Menüyü aç",
 
-  // Hero
 
-  // Stats
   "sheet.close": "Kapat",
   "sheet.keyboardBar": "Yazma araçları",
   "sheet.prevField": "Önceki alan",
   "sheet.nextField": "Sonraki alan",
   "sheet.doneTyping": "Bitti",
 
-  // Apps section
   "apps.title": "Uygulamalar",
   "apps.openExternal": "Yeni sekmede aç",
   "favorites.add": "Favorilere ekle",
   "favorites.remove": "Favorilerden çıkar",
   "favorites.empty": "Kartların üzerindeki ♥ ile ekle",
 
-  // Activity
 
-  // CommandPalette
   "cmd.empty": "Sonuç bulunamadı.",
   "spotlight.title": "Ara",
   "spotlight.placeholder": "Kişi, ofis, dosya ya da sayfa ara…",
@@ -195,7 +187,6 @@ export const strings = {
   "cmd.actionToggleLocale": "Dili değiştir",
   "cmd.openShortcut": "Aç",
 
-  // Notifications
   "notif.title": "Bildirimler",
   "notif.empty": "Yeni bildirim yok.",
   "notif.markAllRead": "Tümünü okundu say",
@@ -218,7 +209,6 @@ export const strings = {
   "update.safe": "Oturumun, tercihlerin ve kayıtlı sohbetlerin yerinde kalır.",
   "update.applying": "Yenileniyor…",
 
-  // User menu
   "user.profile": "Profil",
   "user.preferences": "Tercihler",
   "user.signout": "Çıkış yap",
@@ -226,7 +216,6 @@ export const strings = {
   "user.badge.news": "Okunmamış yenilik: {n}",
   "user.badge.requests": "Bekleyen talep: {n}",
 
-  // Profilim (/profile)
   "profile.title": "Profilim",
   "profile.subtitle": "Hesabın, erişimin ve bu tarayıcıdaki tercihlerin.",
   "profile.admin": "Yönetici",
@@ -272,13 +261,11 @@ export const strings = {
   "profile.notify.scopeNote":
     "Bildirim izni tarayıcı ve cihaz başınadır — telefonunda ayrıca izin vermen gerekir. İzin verilmemişse yanıt geldiğinde sekme başlığı ve rozetle haber veriyoruz.",
 
-  // Locale switcher
   "locale.tr": "Türkçe",
   "locale.en": "English",
   "locale.ru": "Русский",
   "locale.ar": "العربية",
 
-  // Chat
   "chat.greeting.morning": "Günaydın",
   "chat.greeting.afternoon": "İyi günler",
   "chat.greeting.evening": "İyi akşamlar",
@@ -357,7 +344,6 @@ export const strings = {
   "chat.scrollToLatest": "En son mesaja in",
   "chat.newMessagePill": "{count} yeni mesaj",
   "chat.status.thinking": "Yazıyor…",
-  // Yanıt bildirimleri — kullanıcı başka sayfada/sekmedeyken haber verme
   "chat.notify.readyTitle": "Yanıtınız hazır",
   "chat.notify.failTitle": "Yanıt alınamadı",
   "chat.notify.failBody": "Soru yanıtlanamadı. Sohbeti açıp tekrar deneyin.",
@@ -450,7 +436,6 @@ export const strings = {
   "chat.retry.confirm": "Gönder",
   "chat.retry.cancel": "Vazgeç",
 
-  // App Launcher (Dashboard)
   "launcher.title": "TYRO AI Platformu",
   "launcher.subtitle": "İhtiyacın olan her şey tek bir yerden ulaşılabilir.",
   "dashboard.hero.eyebrow": "TYRO AI Platformu",
@@ -502,7 +487,6 @@ export const strings = {
   "pwa.ios.step2Hint": "Gerekirse listeyi kaydır, sonra Ekle'ye dokun.",
   "pwa.ios.done": "Anladım",
 
-  // Login page
   "login.motto": "Yapay zeka iş asistanları ve kurumsal yapay zeka ürünlerine",
   "login.mottoEnd": "anında eriş.",
   "login.subBrand": "powered by TYRO Tech",
@@ -558,10 +542,8 @@ export const strings = {
   "login.error": "Giriş yapılamadı, lütfen tekrar dene.",
   "login.connectingTitle": "TYROVERSE'e bağlanılıyor",
 
-  /* ─── Posta / Takvim / Dosyalar başlık panelleri ─── */
   "header.mail": "Posta",
 
-  // ── Gündem Akışı ──────────────────────────────────────────────────
   "feed.eyebrow": "Şirket gündemi",
   "feed.important.eyebrow": "Outlook · Posta",
   "myfiles.eyebrow": "Kişiler · Ofisler · Dosyalar",
@@ -1354,7 +1336,6 @@ export const strings = {
   "mail.unreadTag": "Okunmadı",
   "mail.hasAttachment": "Ek içeriyor",
 
-  /* ─── SharePoint / OneDrive paneli ─── */
   "files.title": "Dosyalar",
   "files.secFolders": "Klasörler",
   "files.secFiles": "Dosyalar",
@@ -1391,7 +1372,6 @@ export const strings = {
   "files.errorBody": "Bağlantı kurulamadı. Tekrar dene.",
   "files.signedOut": "Dosyalar için giriş yapmalısın",
 
-  /* ─── Yan paneldeki sohbet ─── */
   "chatDock.title": "TYRO Sohbet",
   "chatDock.toggle": "Sohbeti yan panelde aç",
   "chatDock.close": "Paneli kapat",
@@ -1400,7 +1380,6 @@ export const strings = {
   "chatDock.openFull": "Tam ekranda aç",
   "chatDock.resize": "Panel genişliğini ayarla",
 
-  /* ─── Dosya postalama + paylaşılan takvimler ─── */
   "calendar.sharedAdd": "Paylaşılan takvim ekle",
   "calendar.sharedAddHint": "Takvimini seninle paylaşan kişileri buraya ekle",
   "calendar.sharedAddMore": "Kişi ekle",
@@ -1732,8 +1711,6 @@ export const strings = {
     "Dosyanın yanındaki görseller ve stil dosyaları önizlemede yüklenmez; form gönderimi kapalı.",
   "files.html.tooLarge": "Bu HTML dosyası önizleme için çok büyük (5 MB üstü).",
 
-  /* Hazır öneriler — öneri şeridi ve Öneri Laboratuvarı. İSTEM İÇERİĞİ burada değil,
-     `src/data/promptCatalogue.js`'te: bunlar arayüz metni, o bir içerik kataloğu. */
   "prompts.labTitle": "Öneri Laboratuvarı",
   "prompts.labSubtitle": "{agent} için hazır öneriler",
   "prompts.assistant": "asistan",
@@ -1761,8 +1738,6 @@ export const strings = {
   "prompts.topicPrompts": "{topic} önerileri",
   "prompts.noResultsHint": "Başka bir kelime dene ya da aramayı temizle.",
 
-  /* Hazır öneriler — öneri şeridi ve Öneri Laboratuvarı. İSTEM İÇERİĞİ burada değil,
-     `src/data/promptCatalogue.js`'te: bunlar arayüz metni, o bir içerik kataloğu. */
   "ref.button": "Referans ekle",
   "ref.search": "{tab} içinde ara",
   "ref.clearSearch": "Aramayı temizle",
@@ -2366,7 +2341,6 @@ export const strings = {
   "myspace.half.am": "öğleden önce",
   "myspace.half.pm": "öğleden sonra",
 
-  // Görevler (`/todo`) ve Keşfet › Önemli — 2026-09-30
   "nav.todo": "Görevler",
   "nav.selfService": "Self Servis",
   "nav.widgets": "Pano",
@@ -2774,7 +2748,6 @@ export const strings = {
   "person.error": "Dizin şu an okunamadı",
   "person.retry": "Tekrar dene",
 
-  // Hata ekranı (ErrorBoundary)
   "error.boundary.title": "Bu sayfa açılamadı",
   "error.boundary.appTitle": "TYRO AI bir hatayla karşılaştı",
   "error.boundary.body": "Beklenmedik bir hata oluştu. Sayfayı yenilemek çoğu zaman sorunu çözer.",

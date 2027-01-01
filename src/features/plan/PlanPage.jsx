@@ -40,7 +40,6 @@ import { useUrlCommand } from "@/hooks/useUrlCommand"
 
 const isPlanFilter = (v) => v === "tasks" || v === "meetings" || v === "suggestions"
 
-// Kabuğun kenar paneli bu genişlikten itibaren sayfayı ezmeden sığar (Güvenlik'le aynı eşik).
 const DOCK_QUERY = "(min-width: 1180px)"
 const NO_LEAVES = []
 
@@ -51,19 +50,15 @@ export function PlanPage() {
   const now = useMinuteNow()
   const phone = useIsMobile()
   const dockable = useMediaQuery(DOCK_QUERY) && !phone
-  // Yatay telefon: genişlik var, boy yok — ızgara sığan kadar gün, listenin yanında TYRO paneli.
   const wide = useMediaQuery("(orientation: landscape)") && phone
 
   const [view, setView] = usePlanView()
   const [filter, setFilter] = useState("all")
   const [query, setQuery] = useState("")
-  // Telefonda arama başlıktaki büyüteçle açılır (filtre satırı yok).
   const [searching, setSearching] = useState(false)
   const { scope, setScope, day, span, shift, goToday, pickDay, openDay } = usePlanCursor(today)
 
-  // Self Servis izin kayıtları (liste ve takvimde izin, imzalı form hatırlatması); yalnız yetkilide.
   const [leaves, setLeaves] = useState(NO_LEAVES)
-  // Ekibin izinleri (Self Servis kapısı açıksa) ve kutlamalar: Takvim'in kaynakları.
   const people = usePeopleDays({
     first: span[0],
     last: span[span.length - 1],
@@ -71,7 +66,6 @@ export function PlanPage() {
     team: Boolean(access.selfService),
   })
   const peopleDays = people.days
-  // Sayfanın Yenile'si kendi izinlerini de (Self Servis) yeniden okusun: `PlanLeaves` bu sayaca bakar.
   const [leaveTick, setLeaveTick] = useState(0)
   const actions = usePlanActions()
   const data = usePlanData({
@@ -87,7 +81,6 @@ export function PlanPage() {
     peopleDays,
   })
   const { board, days } = data
-  // Saat seçicinin ortak girdisi (odak zamanı ve önerilerin "Başka saat"i).
   const slot = useMemo(
     () => ({ events: data.events, days, now, day }),
     [data.events, days, now, day],
@@ -100,7 +93,6 @@ export function PlanPage() {
   const { moveTask } = actions
   const drag = useTaskDrag(useCallback((id, key) => moveTask(board, id, key), [moveTask, board]))
 
-  // Planlama'nın ana verisi: takvim, görevler, kendi izinlerin ve ekibin izinleri (kutlamalar günlük).
   const refreshCal = data.refresh
   const refreshBoard = board.refresh
   const refreshTeam = people.refresh
@@ -111,27 +103,21 @@ export function PlanPage() {
     setLeaveTick((n) => n + 1)
   }, [refreshCal, refreshBoard, refreshTeam])
 
-  // Yeni toplantı ve yeni görev: Takvim'in pencereleri, bu sayfanın üstünde.
   const { create, meeting, task, closeMeeting, closeTask } = usePlanCreate({
     day,
     today,
     addFocus: actions.addFocus,
     selfService: access.selfService,
   })
-  // Yuvadaki bileşen kabukta bir kez kaydedilir (sabit tür); `createElement` ile çizilir.
   const meetingDialog = widgetSlot("calendar-meeting-dialog")
   const taskDialog = widgetSlot("calendar-task-dialog")
 
-  // Tıklanan satırın ayrıntısı (toplantı kartı ya da görev kartı).
   const [detail, setDetail] = useState(null)
   const closeDetail = useCallback(() => setDetail(null), [])
   const openHolidays = useCallback((year) => setDetail({ kind: "holidays", year }), [])
 
-  // Geniş pencerede panel açık başlar; dar pencerede ve telefonda düğmeyle açılır.
   const [panel, setPanel] = useState(true)
   const [sheet, setSheet] = useState(false)
-  // Panelin özeti sayfayı yönetir: güne gider, listeyi filtreler. Telefonda çekmece kapanır: sonuç
-  // altında görünsün.
   const go = useMemo(
     () => ({
       day: (key) => {
@@ -146,7 +132,6 @@ export function PlanPage() {
     }),
     [pickDay, setView],
   )
-  // `?filter=tasks|meetings|suggestions` (aramanın "Gecikmiş görevler"i): listeyi o filtreyle açar.
   useUrlCommand("filter", isPlanFilter, go.filter)
   const closePanel = useCallback(() => setPanel(false), [])
   const label = t("plan.panel.label")
@@ -180,8 +165,8 @@ export function PlanPage() {
                   {!phone && <span>TYRO</span>}
                 </ActionButton>
               )}
-              {/* Telefonda görünüm seçici tek simge düğmesi (öbür görünüme geçer): başlığın yanında
-                  TYRO'yla tek satır, girişte iki sıra düğme olmasın. */}
+              {
+}
               {phone && (
                 <ActionButton
                   iconOnly

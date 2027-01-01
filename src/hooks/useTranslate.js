@@ -4,12 +4,6 @@ import { detectLanguage, pickTarget, translateOnDevice } from "@/lib/onDeviceTra
 
 const IDLE = { status: "idle" }
 
-/**
- * Çeviri durumu: `idle` · `working` (`progress`: dil paketi iniyorsa 0–1; dil biliniyorsa `source`,
- * `target`) · `done` (`source`, `target`, `text`) · `unknown` (dil anlaşılamadı) · `unsupported`
- * (çift cihazda yok) · `error`.
- * Sonradan başlayan çeviri öncekinin sonucunu geçersiz kılar (hedef dil değişince).
- */
 export function useTranslate() {
   const { locale } = useLocale()
   const [state, setState] = useState(IDLE)

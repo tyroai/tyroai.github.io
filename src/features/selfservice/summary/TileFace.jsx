@@ -2,7 +2,6 @@ import { motion, useReducedMotion } from "motion/react"
 import { AnimatedCounter } from "@/components/common/AnimatedCounter"
 import { useLocale } from "@/hooks/useLocale"
 
-/** İzin bakiyesinin ince çizgisi: kullanılan / hak; ilk çizimde dolarak gelir. */
 function UsedLine({ share }) {
   const reduce = useReducedMotion()
   return (
@@ -20,12 +19,6 @@ function UsedLine({ share }) {
   )
 }
 
-/**
- * Kutunun yüzü — sade stat: küçük büyük harfli ad, büyük değer, tek soluk alt satır (izinde
- * varsa sonraki hak ediş, yoksa hak/kullanılan; parada sayılar ve "toplam dışı"). Yalnız metin
- * ve şekil (span'ler: düğmenin içinde de geçerli). `counter` verilirse değer sayaçla döner
- * (dönem değişince); `value` sayacın düz metni ve yedeği. `progress`: izin bakiyesinin çizgisi.
- */
 export function TileFace({
   title,
   short,
@@ -42,7 +35,7 @@ export function TileFace({
   return (
     <span className="block min-w-0">
       <span className="block truncate text-[0.6875rem] font-semibold uppercase tracking-[0.08em] text-foreground/65">
-        {/* Dar kapta kısa ad (yılsız): üç kutu tek satırda. */}
+        { }
         <span className="ss-tile-short @[44rem]/ss:hidden">{short ?? title}</span>
         <span className="ss-tile-full hidden @[44rem]/ss:inline">{title}</span>
       </span>
@@ -50,7 +43,6 @@ export function TileFace({
         <span className="ms-skeleton mt-2 block h-7 w-24 rounded-md" />
       ) : (
         <span
-          // Kısaltılmış tutarın ("₺12,3 Mn") tamamı fare ipucunda ve ekran okuyucuda.
           title={full}
           data-private=""
           className="ss-tile-value mt-1 block truncate text-[1.125rem] font-semibold leading-tight tabular-nums tracking-[-0.025em] text-foreground @[44rem]/ss:mt-1.5 @[44rem]/ss:text-[1.75rem]"
@@ -62,12 +54,12 @@ export function TileFace({
         </span>
       )}
       {progress != null && !loading && <UsedLine share={progress} />}
-      {/* Tutarlar kırpılmaz (kutuda üç satıra kadar iner); tamamı fare ipucunda ve ayrıntı kartında. */}
+      { }
       <span
         title={[note, caption].filter(Boolean).join(" · ")}
         className="mt-1.5 hidden text-[0.75rem] text-foreground/65 @[44rem]/ss:block"
       >
-        {/* İç kap: `line-clamp` `display`i değiştirir, dıştaki `hidden`/`block` geçişini bozmasın. */}
+        { }
         <span data-private="" className="ss-tile-note line-clamp-3 break-words">
           {note ?? caption}
         </span>

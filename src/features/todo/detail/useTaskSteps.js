@@ -1,11 +1,6 @@
 import { useEffect, useRef, useState } from "react"
 import { STATUS } from "@/lib/graph"
 
-/**
- * Görevin adımları (kontrol listesi): panel açılınca okunur; ekle · işaretle · adı düzelt · sil
- * iyimser, To Do reddederse geri döner. Okunmuş hâl her değişiklikte satıra da yazılır
- * (`setTaskSteps`): satırın "Adımları göster"i aynı adımları göstersin.
- */
 export function useTaskSteps(board, task) {
   const [state, setState] = useState({ status: "loading", steps: [] })
 
@@ -22,8 +17,6 @@ export function useTaskSteps(board, task) {
     return () => {
       cancelled = true
     }
-    // Yalnız görev değişince — `board` her render'da yeni bir nesne.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [task.id])
 
   const patch = (fn) => setState((s) => ({ ...s, steps: fn(s.steps) }))
@@ -49,7 +42,6 @@ export function useTaskSteps(board, task) {
       patch((steps) => steps.map((x) => (x.id === step.id ? step : x)))
   }
 
-  // Adım adının DÜZENLEMEDEN ÖNCEKİ hâli — boş bırakılırsa ya da To Do reddederse ona dönülür.
   const before = useRef({})
   const edit = (stepId, title) =>
     patch((steps) => steps.map((x) => (x.id === stepId ? { ...x, title } : x)))
@@ -77,7 +69,6 @@ export function useTaskSteps(board, task) {
       })
   }
 
-  // Yalnız okunmuş hâl yazılır; geçici kimlikliler dahil.
   const sync = board.setTaskSteps
   useEffect(() => {
     if (state.status === "ready")
@@ -91,8 +82,6 @@ export function useTaskSteps(board, task) {
           pending,
         })),
       )
-    // `sync` her çizimde yeni olabilir; yalnız adımlar değişince yaz.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state, task.id])
 
   return { ...state, add, toggle, edit, startEdit, rename, remove }

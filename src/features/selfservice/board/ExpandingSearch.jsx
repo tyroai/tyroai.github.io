@@ -7,17 +7,10 @@ import { cn } from "@/lib/utils"
 import { GHOST, ICON } from "../chips"
 import "./boardToolbar.css"
 
-/** Odak bir yazı alanındayken "/" yazıdır, kısayol değil. */
 const typing = (el) =>
   el instanceof Element &&
   Boolean(el.closest("input, textarea, select, [contenteditable=''], [contenteditable='true']"))
 
-/**
- * Self Servis sekmelerinin araması: kapalıyken yalnız büyüteç (araç çubuğu sade kalır); basınca
- * ya da "/" ile genişler ve imleç kutuya geçer. Boşken dışarı çıkınca ya da Escape'te yeniden
- * simge olur (odak simgeye döner); içinde arama varken açık kalır. Kutu `SearchField` —
- * uygulamanın tek arama kutusu; `className` açıkken kutunun eni.
- */
 export function ExpandingSearch({
   value,
   onChange,
@@ -32,12 +25,10 @@ export function ExpandingSearch({
   const button = useRef(null)
   const expanded = open || Boolean(value)
 
-  // Açılınca imleç kutuya (kutu bu çizimde doğdu).
   useEffect(() => {
     if (open) input.current?.focus()
   }, [open])
 
-  // Kapalıyken "/" da açar (açıkken kısayolu kutunun kendisi dinler).
   useEffect(() => {
     if (!shortcut || expanded) return undefined
     const onKey = (e) => {
@@ -51,7 +42,6 @@ export function ExpandingSearch({
     return () => window.removeEventListener("keydown", onKey)
   }, [shortcut, expanded])
 
-  // Boşken kutunun dışına basılınca da kapanır (odak olayı gelmese bile: pencere arkadayken).
   const box = useRef(null)
   const empty = !value
   useEffect(() => {
@@ -89,11 +79,9 @@ export function ExpandingSearch({
       ref={box}
       className={cn("ss-search-open min-w-0", className)}
       onBlur={(e) => {
-        // Odak kutunun dışına çıktı ve arama boş: simgeye dön.
         if (!value && !e.currentTarget.contains(e.relatedTarget)) collapse(false)
       }}
       onKeyDown={(e) => {
-        // Dolu kutuda Escape kutunun kendisinde temizler; boşken kapatır.
         if (e.key === "Escape" && !value) {
           e.stopPropagation()
           collapse(true)

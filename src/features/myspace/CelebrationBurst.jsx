@@ -16,10 +16,6 @@ const store = () => {
   }
 }
 
-/**
- * Kişinin kendi gününde, günün ilk açılışında bir kez konfeti: kürenin arkasından yukarı saçılır,
- * 1,7 sn sonra kalkar. Azaltılmış harekette yok. Konumu ebeveyn verir (`style`).
- */
 export function CelebrationBurst({ style }) {
   const reduce = useReducedMotion()
   const { palette } = usePalette()
@@ -27,7 +23,6 @@ export function CelebrationBurst({ style }) {
   const [on, setOn] = useState(() => !reduce && burstDue(store(), new Date()))
   useEffect(() => {
     if (!on) return
-    // Sayfada iki kutlama yüzeyi (kadran ve yardım kartı) varsa yalnız ilki patlar.
     owner ??= self
     const first = owner === self
     markBurst(store(), new Date())

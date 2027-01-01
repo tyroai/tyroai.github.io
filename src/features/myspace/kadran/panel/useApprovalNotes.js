@@ -10,16 +10,9 @@ import { quickApprove } from "@/lib/approvals/quick"
 import { getDateTimeFormat, pluralKey } from "@/lib/intl-cache"
 import { notify } from "@/lib/notify"
 
-// Notlarda en çok bu kadar talep; fazlası tek "Onaylarım'da +N daha" notunda.
 const SHOWN = 2
 const DAY = { day: "numeric", month: "short" }
 
-/**
- * Onayını bekleyen talepler TYRO'nun notlarında (Özet'in "N notu", Akış'ın notları): önem
- * sırasıyla (süresi geçen, uzun bekleyen, en eski), Onaylarım'ın ortak listesinden — ek istek yok.
- * Üstüne gelince ayrıntı; Onayla önce sorar ve kişinin kendi kimliğiyle ERP'ye gider, Aç
- * Onaylarım'da o talebi açar (reddetme gerekçe ister, o yüzden yalnız orada).
- */
 export function useApprovalNotes() {
   const { t, locale } = useLocale()
   const list = useApprovalsList()
@@ -52,14 +45,12 @@ export function useApprovalNotes() {
       return {
         id: `ap:${x.id}`,
         kind: "accent",
-        // Ad başlıkta; tür, tutar ve bekleme alt satırda — dar ekranda ad kısalsa da ne olduğu okunur.
         title: who,
         meta: [what, wait.text].filter(Boolean).join(" · "),
         ids: [],
         detail: {
           title: x.subject || x.document,
           lines: [
-            // Belge satırı konuyu tekrarlıyorsa (konu belgeyle başlar) yalnız şirket kalır.
             [x.subject?.startsWith(x.document) ? "" : x.document, x.company]
               .filter(Boolean)
               .join(" · "),

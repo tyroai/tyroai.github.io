@@ -1,15 +1,7 @@
-/**
- * Tur ölçüleri (DOM'a bakar, saf değil): hedefleri bul, delikleri çıkar, hedefi görünür kıl, kartın
- * yerini seç. Hedef bir ad ya da ad listesi — listede İLK GÖRÜNEN alınır (masaüstünde kenar çubuğu,
- * telefonda onu açan düğme); görünür hedefi olmayan adım atlanır. Ad: `data-tour` değeri,
- * `widget:<kimlik>` (panodaki kart), `sel:<seçici>` ya da "notch".
- */
-export const PAD = 8 // vurgunun hedef çevresindeki payı
-const GAP = 12 // vurgu ile kart arası
-const EDGE = 12 // kartın ekran kenarına en yakın mesafesi
+export const PAD = 8
+const GAP = 12
+const EDGE = 12
 
-// Ad → seçici: `widget:<kimlik>` panodaki kart (`data-widget`), `sel:<seçici>` hazır bir öğe (dev
-// dosyaya işaret eklemeden; ör. ilk bildirim kartı), "notch" çentik, gerisi `data-tour`.
 function selectorOf(name) {
   if (name === "notch") return '[data-slot="edge-notch"]'
   if (name.startsWith("widget:")) return `[data-widget="${name.slice(7)}"]`
@@ -17,7 +9,6 @@ function selectorOf(name) {
   return `[data-tour="${name}"]`
 }
 
-/** Adla görünen ilk öğe (sıfır boylu, gizli ya da saydam olan sayılmaz). */
 export function visibleEl(name) {
   const sel = selectorOf(name)
   for (const el of document.querySelectorAll(sel)) {
@@ -30,7 +21,6 @@ export function visibleEl(name) {
   return null
 }
 
-/** Adımın görünen hedefleri: `[{ name, el }]`; listeli hedefte ilk görünen. */
 export function resolveTargets(step) {
   const out = []
   for (const target of step.targets) {
@@ -51,7 +41,6 @@ const inside = (o, h) =>
   h.left + h.width <= o.left + o.width + 1 &&
   h.top + h.height <= o.top + o.height + 1
 
-/** Delikler: ekrana kırpılmış; iç içe olanın halkası çift çizilmesin diye ayıklanmış. */
 export function holesOf(targets) {
   const vw = window.innerWidth
   const vh = window.innerHeight
@@ -68,7 +57,6 @@ export function holesOf(targets) {
   return raw.filter((h, i) => !raw.some((o, j) => j < i && inside(o, h)))
 }
 
-// En yakın dikey kaydırıcı (Anasayfa'nın, Self Servis'in… kendi kaydırıcısı).
 function scrollParent(el) {
   for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) {
     const { overflowY } = getComputedStyle(p)
@@ -77,11 +65,6 @@ function scrollParent(el) {
   return null
 }
 
-/**
- * Hedefleri kartla birlikte görünür kıl: ilk hedefin kaydırıcısındaki hedefler + altlarındaki kart
- * bir blok gibi ortalanır; sığmazsa hedeflerin başı üste hizalanır. Sabit öğeler (kenar çubuğu,
- * üst çubuk) kaydırılmaz.
- */
 export function bringIntoView(targets, cardH, reduce) {
   const scroller = targets.length ? scrollParent(targets[0].el) : null
   if (!scroller) return
@@ -89,7 +72,6 @@ export function bringIntoView(targets, cardH, reduce) {
     .filter((x) => scroller.contains(x.el))
     .map((x) => x.el.getBoundingClientRect())
   const box = scroller.getBoundingClientRect()
-  // Yapışkan başlığın altı (kaydırıcının `scroll-padding-top`u): hedef onun altında kalmasın.
   const inset = parseFloat(getComputedStyle(scroller).scrollPaddingTop) || 0
   const sr = { top: box.top + inset, height: box.height - inset }
   const top = Math.min(...rects.map((r) => r.top))
@@ -99,7 +81,6 @@ export function bringIntoView(targets, cardH, reduce) {
   scroller.scrollBy({ top: top - want, behavior: reduce ? "auto" : "smooth" })
 }
 
-/** Kartın yeri: ilk hedefin altı · üstü · sağı · solu; hiçbiri olmazsa ekranın dibi ya da tepesi. */
 export function placeCard(holes, w, h) {
   const vw = window.innerWidth
   const vh = window.innerHeight

@@ -11,11 +11,6 @@ import { showResultToast } from "@/lib/refreshToast"
 import { worstMode } from "@/dev/worstCase/mode"
 import { worstOneNoteContent } from "@/dev/worstCase/onenote"
 
-/**
- * Satırdan TYRO'ya: sayfanın düz metni (görselsiz, okuyucunun önbelleğinden ya da tek istek)
- * okunur, okuyucunun "TYRO" menüsüyle AYNI soru tyroOffice'e park edilir ve sohbet açılır.
- * Okunamazsa soru gitmez (boş metinle özet istenmesin), kısa uyarı çıkar.
- */
 export function useAskPage() {
   const { instance, accounts } = useMsal()
   const account = accounts[0] ?? null
@@ -25,7 +20,6 @@ export function useAskPage() {
   const ask = useCallback(
     async (page, mode) => {
       setBusyId(page.id)
-      // DEV: `?data=…` sahte içerik (src/dev/worstCase); üretimde ölü kod.
       const fake = import.meta.env.DEV && worstMode() ? worstOneNoteContent(page.id) : null
       const res = fake
         ? { status: STATUS.ready, html: flattenOneNoteHtml(fake) }

@@ -26,7 +26,6 @@ import {
 } from "@/lib/tibot/tibotModel"
 
 const DAY = 24 * 60 * 60 * 1000
-// Kayıt penceresinin tonları (`components/record-window`): bilgi = marka.
 const RW_TONE = {
   info: "brand",
   warning: "warning",
@@ -50,7 +49,6 @@ const IMPACTS = ["low", "medium", "high", "top"]
 const stamp = (iso, locale, opts = { dateStyle: "medium", timeStyle: "short" }) =>
   iso ? getDateTimeFormat(locale, opts).format(new Date(iso)) : null
 
-/** Metindeki adresler tıklanır, gerisi düz metin (HTML yorumlanmaz). */
 function Linked({ text }) {
   return splitLinks(text).map(([part, link], i) =>
     link ? (
@@ -63,7 +61,6 @@ function Linked({ text }) {
   )
 }
 
-/** Hedef kartı (kaydın tek sayısı): hedef tarih, kaç gün kaldı ya da geçti. */
 function TargetCard({ row, mine }) {
   const { t, locale } = useLocale()
   const today = useToday()
@@ -134,11 +131,6 @@ function infoRows(row, t, locale) {
   return rows.filter((r) => r && r.value)
 }
 
-/**
- * Talebin içi — Self Servis kaydının kalıbında (`components/record-window`): başlık (simge, konu,
- * numara, durum etiketleri, talep sahibi), hedef kartı, ayrıntılar ve notlar. Pencerede ve telefon
- * çekmecesinde aynı. `row` listeden anında, `notes` detay gelince.
- */
 export function TicketContent({ row, notes, status, mine = false, tx = (s) => s }) {
   const { t, locale } = useLocale()
   const key = statusKey(row)
@@ -210,7 +202,6 @@ function Note({ note, tx }) {
   )
 }
 
-/** Notlar: en yenisi üstte (son durum ilk bakışta), iç notlar işaretli. */
 function TicketNotes({ notes, status, tx }) {
   const { t } = useLocale()
   return (

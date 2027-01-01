@@ -1,9 +1,4 @@
-/**
- * Hata kaydı satırları (`tyro_clienterrors`, görevliden) → ekranın biçimi; filtre ve özet.
- * Saf: test edilir (`tests/unit/clientErrorsModel.test.js`).
- */
 
-/** Sözlükte etiketi olan bölüm ve türler; ötekiler ham yazılır. */
 export const AREAS = ["selfservice", "tyro", "graph", "page", "app", "widget"]
 export const KINDS = [
   "crash",
@@ -40,7 +35,6 @@ export function toRow(r) {
 
 const fold = (s) => String(s ?? "").toLocaleLowerCase("tr")
 
-/** Bölüm (`"all"` hepsi) ve serbest arama (kişi, posta, sayfa, işlem, ileti). */
 export function filterRows(rows, { area = "all", query = "" } = {}) {
   const q = fold(query.trim())
   return rows.filter(
@@ -50,14 +44,12 @@ export function filterRows(rows, { area = "all", query = "" } = {}) {
   )
 }
 
-/** Listede görünen bölümler, sık olandan seyreğe. */
 export function areasOf(rows) {
   const n = new Map()
   for (const r of rows) n.set(r.area, (n.get(r.area) ?? 0) + 1)
   return [...n.entries()].sort((a, b) => b[1] - a[1]).map(([area]) => area)
 }
 
-/** Kayıt ve kişi sayısı (aynı kişinin tekrarları bir kişi). */
 export function summaryOf(rows) {
   return { count: rows.length, people: new Set(rows.map((r) => r.email || r.name)).size }
 }

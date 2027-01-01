@@ -19,7 +19,6 @@ import { headerDescKey, headerLooksOf, headerTitleKey } from "../headerStore"
 import { HeaderStrip } from "./HeaderStrip"
 
 const LABEL = "text-[0.75rem] font-medium text-muted-foreground"
-// Seçili hâli `headerCatalog.css`te (`.hc-chip[aria-pressed]`): ilk CSS'e sınıf eklenmesin.
 const CHIP =
   "hc-chip inline-flex h-8 shrink-0 items-center gap-1 rounded-full border border-border bg-background px-3 text-[0.75rem] font-medium transition hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
 
@@ -32,7 +31,6 @@ function Field({ label, children }) {
   )
 }
 
-/** Dünya saatinin şehirleri (widget'ın listesi): kendiliğinden ya da biri. Denetim Merkezi de kullanır. */
 export function CityPick({ value, onChange }) {
   const { t } = useLocale()
   const clock = useWorldClock()
@@ -57,11 +55,6 @@ export function CityPick({ value, onChange }) {
   )
 }
 
-/**
- * Kataloğun ayrıntısı: büyük önizleme (gerçek verinle), görünüm (kapsül), gösterilen bilgi, piyasada
- * kurlar (en çok iki), dünya saatinde şehir; header'a ekle ya da kaldır. Header'da olmayan widget'ın
- * seçimleri eklenince kaydedilir (`onAdd`).
- */
 export function HeaderFaceSettings({
   id,
   inHeader,

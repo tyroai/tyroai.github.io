@@ -1,5 +1,3 @@
-/* Taleplerim (`RequestsWidget`). Kurallar burada: ilk CSS'e yeni Tailwind sınıfı girmesin.
-   Başlık tek satır; ayrıntısı olmayan satırda (yıl sonu) iki satır. */
 .rq-title {
   overflow: hidden;
   text-overflow: ellipsis;
@@ -12,8 +10,6 @@
   white-space: normal;
 }
 
-/* Eylemin yazısı ("TYRO ile gönder") ancak genişçe kartta görünür; dar kartta yalnız ekran
-   okuyucuya kalır, ok görünür — başlık kesilmesin. */
 @container widget (max-width: 22rem) {
   .rq-action {
     position: absolute;
@@ -25,7 +21,6 @@
   }
 }
 
-/* Çok dar kart: ikon ve ayrıntı yok, başlık iki satır — cümle okunsun. */
 @container widget (max-width: 12rem) {
   .rq-icon,
   .rq-sub {

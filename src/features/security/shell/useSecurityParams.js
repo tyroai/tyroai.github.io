@@ -2,14 +2,8 @@ import { useCallback, useMemo } from "react"
 import { useSearchParams } from "react-router-dom"
 import { ROLES } from "@/features/security/lib/authzPeople"
 
-/** Sekmeler (URL `tab`); "app" = Sistem, eski bağlantılar ve `/authorizations` yönlendirmesi için. */
 export const TABS = ["users", "apps", "requests", "errors", "sessions", "app"]
 
-/**
- * Sayfanın URL durumu: sekme + Kişiler listesinin araması (`q`), rolü (`role`) ve uygulamaları
- * (`app`, tekrarlı). Paylaşılan bağlantı aynı listeyi açar; Geri tuşu geçmişi şişirmesin diye
- * değişiklikler yerinde yazılır (`replace`).
- */
 export function useSecurityParams() {
   const [params, setParams] = useSearchParams()
   const rawTab = params.get("tab")
@@ -18,7 +12,6 @@ export function useSecurityParams() {
   const appsKey = params.getAll("app").join("\n")
   const apps = useMemo(() => (appsKey ? appsKey.split("\n") : []), [appsKey])
 
-  // `patch`: { tab?, q?, role?, apps? } — boş değer anahtarı siler (temiz URL).
   const update = useCallback(
     (patch) =>
       setParams(

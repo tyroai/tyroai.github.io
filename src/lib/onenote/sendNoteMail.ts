@@ -4,7 +4,6 @@ import { STATUS } from "@/lib/graphRequest"
 import { MAIL_SEND_SCOPES, toRecipients } from "@/lib/mailSend"
 import type { NoteMail } from "./onenoteMail"
 
-/** Graph'ın tek istek sınırı ~4 MB: gövde + gömülü görseller (base64) bunun altında kalmalı. */
 export const MAX_REQUEST_CHARS = 3.75 * 1024 * 1024
 
 interface Person {
@@ -21,11 +20,6 @@ export type SendNoteResult =
       cause?: string
     }
 
-/**
- * Notu kullanıcının KENDİ kutusundan HTML posta olarak gönderir (`/me/sendMail`, `Mail.Send`;
- * Gönderilmiş Öğeler'de durur). `mail`: `noteMail` çıktısı. İzin onayı çağıranda
- * (`sendWithConsent`).
- */
 export async function sendNoteMail(
   instance: MsalInstance,
   account: MsalAccount,

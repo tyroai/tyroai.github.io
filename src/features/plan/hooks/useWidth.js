@@ -1,6 +1,5 @@
 import { useLayoutEffect, useState } from "react"
 
-/** Öğenin genişliği (px); kap boyu değişince yeniden ölçülür. Ölçülmeden önce `Infinity`. */
 export function useWidth(ref) {
   const [width, setWidth] = useState(Infinity)
   useLayoutEffect(() => {

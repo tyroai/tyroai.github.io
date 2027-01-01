@@ -3,10 +3,6 @@ import { notify } from "@/lib/notify"
 import { returnDay } from "./oofModel"
 import { oofTexts, rangeText } from "./oofText"
 
-/**
- * "Kur" (şerit ve bildirim): hazır metinle tek dokunuşta planlar, "Geri al"lı bildirim verir.
- * İzin gerekiyorsa `schedule` onu kişinin bu dokunuşuyla ister.
- */
 export async function setUpOof(oof, leave, t, locale) {
   const texts = oofTexts(t, locale, leave, returnDay(leave.end))
   const res = await oof.schedule(leave, { ...texts, audience: "all" })
@@ -20,7 +16,6 @@ export async function setUpOof(oof, leave, t, locale) {
   return res
 }
 
-/** "Kaldır" (şerit, çan, günlük soru): izni kalmayan yanıtı kapatır; olmazsa söyler. */
 export async function removeOof(oof, t) {
   const res = await oof.turnOff()
   if (res.status === STATUS.ready) notify.success(t("control.oof.savedOff"))
@@ -28,6 +23,5 @@ export async function removeOof(oof, t) {
   return res
 }
 
-/** Planlı yanıtın gösterilecek aralığı: başlangıç → bitişten önceki gün (bitiş dönüş sabahı). */
 export const shownRange = (locale, state) =>
   rangeText(locale, state.start, new Date(state.end.getTime() - 60_000))

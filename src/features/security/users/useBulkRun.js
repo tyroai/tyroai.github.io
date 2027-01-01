@@ -13,17 +13,11 @@ const IDLE = {
   failDetail: null,
 }
 
-/**
- * Toplu yazmanın koşucusu: planın değişikliklerini en çok 4 eşzamanlı yazar (satır başına mevcut
- * `updateAuthorizedApps`), ilerlemeyi sayar, durdurulabilir; bitince listeyi BİR KEZ tazeler.
- * Hata alanlar "Tekrar dene" ile yalnız onları yeniden dener.
- */
 export function useBulkRun(reload) {
   const [state, setState] = useState(IDLE)
   const abortRef = useRef(null)
 
   const start = useCallback(
-    // `retry`: önceki turun başarılıları sonuçta kalır (tekrar denenen yalnız hatalılar).
     async (changes, { retry = false } = {}) => {
       const controller = new AbortController()
       abortRef.current = controller
@@ -42,7 +36,6 @@ export function useBulkRun(reload) {
       try {
         await reload()
       } catch {
-        // Tazeleme düşerse liste kendi hata şeridini gösterir; sonuç yine söylenir.
       }
       setState((s) => ({
         ...s,
@@ -50,7 +43,6 @@ export function useBulkRun(reload) {
         ok: [...s.ok, ...results.filter((r) => r.ok).map((r) => r.item)],
         failed: results.filter((r) => !r.ok).map((r) => r.item),
         cancelled,
-        // İlk hatanın neden kodu: aynı yetki eksiği hepsinde aynı nedenle düşer.
         failDetail: failed ? errorCause("dataverse", failed.error) : null,
       }))
     },

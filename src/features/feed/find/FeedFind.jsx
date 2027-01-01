@@ -6,18 +6,6 @@ import { verticalOf } from "@/lib/findScope"
 import { FeedFiles } from "../files/FeedFiles"
 import { FindVertical } from "./FindVertical"
 
-/**
- * ═══════════════════════════════════════════════════════════════════════
- *  KEŞFET › BUL — kişiler, ofisler ve dosyalar tek kutuda
- * ═══════════════════════════════════════════════════════════════════════
- *
- * Kapsam şeridi (`fsrc`): Tümü · Kişiler · Ofisler · OneDrive · SharePoint · Şirket · E-posta
- * ekleri · OneNote. Kişiler ve Ofisler kendi görünümü (`FindVertical`); öbürleri Dosyalarım'ın kaynakları
- * (`FeedFiles`) — Tümü'de arama kişi ve ofis bantlarıyla başlar (`FindBands`), açılışta son
- * dosyaların. Ayrıntı `docs/features/kesfet-bul.md`.
- *
- * Sekme açılınca rehber boşta bir kez okunur: "Tümü"de ilk harfte kişiler hazır olsun.
- */
 export function FeedFind({ scrollerRef, now }) {
   const [params] = useSearchParams()
   const vertical = verticalOf(params.get("fsrc"))

@@ -1,38 +1,16 @@
-/**
- * Piyasa verisi — Türkiye bazlı, ücretsiz ve tarayıcıdan okunabilen (CORS)
- * kaynaklardan; hava durumu gibi kişisel veri taşımaz.
- *
- * - Birincil: Truncgil Finans (`finans.truncgil.com/v4/today.json`) — döviz
- *   (alış · satış · % değişim), gram/çeyrek altın, gümüş, BIST 100; gün içinde
- *   güncellenir.
- * - Yedek: Frankfurter (Avrupa Merkez Bankası, günlük) — yalnız döviz.
- *
- * CBOT vadelileri (buğday, mısır, soya) tarayıcıdan ücretsiz okunamıyor (CME
- * engelliyor, diğer kaynaklar CORS vermiyor); kart onlar için bağlantı verir.
- */
 
 import { MARKET_CATALOG } from "@/lib/marketCatalog"
 
 const TRUNCGIL = "https://finans.truncgil.com/v4/today.json"
 const ECB = "https://api.frankfurter.dev/v1/latest?base=TRY&symbols=USD,EUR"
 const TTL = 5 * 60_000
-// Veri eskiyse (birincil düştü) ya da yedekteysek birincil dakikada bir yeniden denenir: kart
-// Truncgil döner dönmez kendini toparlar.
 const RETRY_TTL = 60_000
-// Bir istek takılırsa (kopan bağlantıda tarayıcı dakikalarca bekleyebiliyor) "Yenile" aynı bekleyen
-// isteğe bağlanıp hiçbir şey yapmıyordu: her deneme bu sürede kesilir.
 const TIMEOUT_MS = 5000
-// Birincilin son verisi bu süreden tazeyse yedeğe düşülmez (yedek yalnız iki kur gösterir); hafta
-// sonunu kapsar. Kart saatin yanında günü de yazar, "Güncellenemedi" der.
 const KEEP_PRIMARY = 3 * 24 * 60 * 60_000
-// Son birincil veri tarayıcıda (herkese açık piyasa verisi, kişisel değil): sayfa Truncgil'in kopuk
-// olduğu bir anda açılsa da kart altı satırla gelir.
 const KEY = "tyro-market-v1"
 
-// Truncgil'in okunan satırları: kişinin seçebileceği her şey (`lib/marketCatalog`).
 const TRUNCGIL_ROWS = MARKET_CATALOG.filter((r) => r.key)
 
-/** CBOT için dış bağlantılar (veri çekilmez; yeni sekmede açılır). */
 export const CBOT_LINKS = [
   { id: "wheat", href: "https://www.tradingview.com/symbols/CBOT-ZW1!/" },
   { id: "corn", href: "https://www.tradingview.com/symbols/CBOT-ZC1!/" },
@@ -44,11 +22,6 @@ const num = (v) => {
   return Number.isFinite(n) ? n : null
 }
 
-/**
- * Truncgil yanıtı → katalogdaki bütün satırlar (küçük birimli kur `unit` başına). Fiyatı olmayan
- * (0) satır düşer. `Update_Date` Türkiye saatiyle gelir ("YYYY-AA-GG SS:DD:ss"): tarayıcının saat
- * dilimi sanılırsa yurt dışında kayar.
- */
 export function parseTruncgil(data) {
   const rows = TRUNCGIL_ROWS.map((r) => {
     const raw = data?.[r.key]
@@ -62,7 +35,6 @@ export function parseTruncgil(data) {
   return { rows, at: at && !Number.isNaN(at.getTime()) ? at : null, source: "truncgil" }
 }
 
-/** Frankfurter (TRY tabanlı) → döviz satırları (değişim bilinmiyor). */
 export function parseEcb(data) {
   const rates = data?.rates ?? {}
   const rows = TRUNCGIL_ROWS.filter((r) => r.kind === "fx")
@@ -72,7 +44,7 @@ export function parseEcb(data) {
   return { rows, at, source: "ecb" }
 }
 
-let cache = null // { value, fetchedAt } — fetchedAt: son denemenin anı
+let cache = null
 let inflight = null
 
 async function getJson(url) {
@@ -87,13 +59,8 @@ async function getJson(url) {
   }
 }
 
-// Truncgil today.json'u on yıllık önbellek süresiyle sunuyor (max-age=315360000): araya giren bir
-// önbellek (kurum vekil sunucusu) eski kopyayı verebilir. Adres dakikada bir değişir.
 const fresh = () => `${TRUNCGIL}?t=${Math.floor(Date.now() / 60_000)}`
 
-// Truncgil ara ara kısa sürelerle bağlantıyı kesiyor (ölçüldü: bir dakika içinde dört istekten
-// dördü düştü, sonraki altısı geldi): iki kez, artan aralıkla yeniden denenir. Zaman aşımında
-// denenmez — takılan sunucu iki saniyede toparlanmıyor, Yenile boşuna 18 sn bekliyordu.
 const RETRY_MS = [600, 2000]
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 
@@ -135,22 +102,13 @@ function saveLast(value) {
   try {
     localStorage.setItem(KEY, JSON.stringify(value))
   } catch {
-    // Depo kapalı: son veri yalnız bu oturumda kalır.
   }
 }
 
-/** Elde ne varsa — ağa çıkmadan (kartın ilk boyaması): bellekteki ya da saklanan son veri. */
 export function peekMarket() {
   return cache?.value ?? loadLast()
 }
 
-/**
- * Satırlar + güncelleme anı. Birincil (Truncgil) düşerse son birincil veri kalır ve `stale` ile
- * işaretlenir — "Yenile" tek bir kopuşta kartı iki dövizlik günlük yedeğe indirmesin; son veri de
- * yoksa (ya da üç günden eskiyse) yedek (Avrupa Merkez Bankası). Hiçbiri yoksa `null`.
- */
-// Birincil kaynak art arda düşerse yeniden deneme aralığı büyür (1 → 2 → 4 → … en çok 15 dk):
-// kesinti uzarsa açık her sekme dakikada bir sormasın.
 let misses = 0
 const retryTtl = () => Math.min(RETRY_TTL * 2 ** Math.max(0, misses - 1), 15 * 60_000)
 
@@ -181,7 +139,6 @@ export function fetchMarket({ force = false } = {}) {
   return inflight
 }
 
-/** Testler için: önbelleği boşaltır. */
 export function resetMarketCache() {
   misses = 0
   cache = null

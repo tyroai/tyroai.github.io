@@ -2,11 +2,6 @@ import { SkelLine } from "@/components/common/bento"
 import { useLocale } from "@/hooks/useLocale"
 import "./foryou.css"
 
-/**
- * SANA ÖZEL İSKELETİ — listenin GERÇEK kabuklarıyla: liste başı, iki raf kartı, üç satır. Üstteki
- * özet kartı istek üzerine kalktı; iskelet de onu çizmez (yüklenince yer değişmesin).
- * İki iş görüyor: tembel parça inerken `Suspense` yedeği (`FeedPage`) ve panonun yükleme hâli.
- */
 export function ForYouSkeleton() {
   const { t } = useLocale()
   return (

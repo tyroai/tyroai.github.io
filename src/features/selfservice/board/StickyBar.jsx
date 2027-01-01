@@ -1,13 +1,6 @@
 import { useEffect, useRef, useState } from "react"
 import { cn } from "@/lib/utils"
 
-/**
- * Telefonun yapışkan şeridi (sekmeler): liste kayarken sayfanın kayan kabının tepesinde (header'ın
- * hemen altında) kalır. Kenardan kenara zemin; üst dolgu bölüm arası boşluğun yerini tutar ve
- * yapışınca header çizgisindeki çentiğin sekmesine yer bırakır. Yapışınca altına ince çizgi ve
- * gölge (`IntersectionObserver` ile; kaydırırken yeniden çizim yok). Kısa ekranda (yatay telefon)
- * yapışmaz: kayan alanın dörtte birini kaplardı.
- */
 export function StickyBar({ children, className }) {
   const sentinel = useRef(null)
   const [stuck, setStuck] = useState(false)
@@ -29,8 +22,6 @@ export function StickyBar({ children, className }) {
       <div ref={sentinel} aria-hidden="true" className="-mb-px h-px" />
       <div
         className={cn(
-          // Yan payı sayfanın yan boşluğuyla aynı (telefon düzeni < 1024 px): zemin ekranın iki
-          // kenarına uzanır.
           "sticky top-0 z-20 -mx-4 bg-background px-4 pb-2 pt-5 transition-shadow duration-200 motion-reduce:transition-none sm:-mx-8 sm:px-8 shortest:static",
           stuck && "shadow-sm",
           className,

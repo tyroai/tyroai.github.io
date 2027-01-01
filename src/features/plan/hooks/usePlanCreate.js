@@ -6,12 +6,6 @@ import { localDayKey } from "@/lib/todo"
 
 const dayOf = (key) => new Date(`${key}T00:00:00`)
 
-/**
- * "Oluştur" grubunun eylemleri ve yeni toplantı/görev pencerelerinin hedefi. Her açılış taze form
- * (`seq`); `initial`: Anlat'ın doldurduğu alanlar. `?new=meeting|task` başka yerden (Denetim
- * Merkezi, karşılama çekmecesi, Kadran'ın "TYRO'ya anlat"ı) pencereyi açar; Anlat'tan gelince
- * değerler bellekten okunur (`lib/narrateHandoff`). İzin talebi Self Servis'te açılır.
- */
 export function usePlanCreate({ day, today, addFocus, selfService }) {
   const navigate = useNavigate()
   const seq = useRef(0)
@@ -32,8 +26,6 @@ export function usePlanCreate({ day, today, addFocus, selfService }) {
       taskAt: (key) => setTask(at(dayOf(key))),
       focus: addFocus,
       leave: selfService ? () => navigate(`/self-service?new=leave&day=${localDayKey(day)}`) : null,
-      // Anlat (Takvim'inkiyle aynı kutu): cümleden toplantı/görev penceresi ya da izin formu dolu
-      // açılır. İzin değerleri adrese değil belleğe.
       narrate: {
         target: { day, minute: null },
         kinds: { leave: Boolean(selfService), task: true },

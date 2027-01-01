@@ -8,13 +8,6 @@ import { useCalendarOccasions } from "./useCalendarOccasions"
 
 const EMPTY = []
 
-/**
- * Takvim'in kişi günleri, başka sayfalar için (Planlama): ekibin izinleri (`team`: Self Servis kapısı
- * açıksa) ve kutlamalar (doğum günü, iş yıl dönümü). Takvim'in kayıt biçimiyle döner
- * (`kind`: "teamLeave" · "celebration", `title`, `tail`, `firstKey`, `lastKey`, `icon`).
- * Dönüş `{ days, refresh }`: `refresh` ekibin izinlerini ERP'den yeniden okur (sayfanın Yenile'si);
- * kutlamalar günlük, yenilenmez.
- */
 export function usePeopleDays({ first, last, today, team: withTeam = false }) {
   const { t } = useLocale()
   const todayKey = dayKey(today)
@@ -32,7 +25,6 @@ export function usePeopleDays({ first, last, today, team: withTeam = false }) {
       ...occasions.entries.map((o) => fromOccasion(o, ctx)),
     ]
   }, [members, occasions.entries, t, todayKey])
-  // `team.refresh` her çizimde yeni işlev: sabit `refresh` için son hâli ref'te.
   const teamRef = useRef(team)
   useEffect(() => {
     teamRef.current = team

@@ -56,6 +56,12 @@ const EMAIL_OK = (d) =>
   /(^|\.)tyrotech\.example$/i.test(d)
 const GUID_RE = /\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b/gi
 
+// Tiresiz yazım: 32 hane ya da "30 hane.2 hane"
+const HEX_ID_RE = /(?<![0-9a-f])([0-9a-f]{30})\.?([0-9a-f]{2})(?![0-9a-f])/gi
+const dashed = (h) => `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`
+// Başında ad olmayan "@alan" (yorumda, süzgeçte) e-posta kuralına takılmaz
+const BARE_DOMAIN = /(?<![A-Za-z0-9._%+-])@((?:[a-z0-9-]+\.)+(?:com|net|org|biz|info|tr|ae|eu))\b/gi
+
 const hits = []
 function add(file, line, kind, sample) {
   hits.push({ file: relative(ROOT, file), line, kind, sample: sample.slice(0, 90) })
@@ -78,6 +84,9 @@ function scanFile(file) {
     for (const m of ln.matchAll(EMAIL)) if (!EMAIL_OK(m[1])) add(file, i + 1, "gerçek e-posta alanı", m[0])
     for (const m of ln.matchAll(GUID_RE))
       if (GUIDS.has(sha1(m[0].toLowerCase()))) add(file, i + 1, "gerçek kimlik kodu", "<kod>")
+    for (const m of ln.matchAll(HEX_ID_RE))
+      if (GUIDS.has(sha1(dashed((m[1] + m[2]).toLowerCase())))) add(file, i + 1, "gerçek kimlik kodu (tiresiz)", "<kod>")
+    for (const m of ln.matchAll(BARE_DOMAIN)) if (!EMAIL_OK(m[1])) add(file, i + 1, "gerçek alan adı", m[0])
     for (const m of ln.matchAll(/\b[0-9a-f]{8}\b/gi))
       if (GUID_PREFIXES.has(sha1(m[0].toLowerCase()))) add(file, i + 1, "gerçek kimlik kodu öneki", "<önek>")
     if (CODES.size && ln.length < 200000)

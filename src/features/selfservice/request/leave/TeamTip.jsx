@@ -1,15 +1,8 @@
 import { motion } from "motion/react"
 import { useLocale } from "@/hooks/useLocale"
 
-// Kenar sütunlarda balon içeri kayar (kabın dışına taşmasın); ok yine günün üstünde kalır.
-// Konum ekran koordinatıyla ölçülür: yön (RTL) fark etmez.
 const SHIFT = { center: "-50%", left: "-0.875rem", right: "calc(-100% + 0.875rem)" }
 
-/**
- * Ekip işaretli günün üstünde ince bir balon: o gün izinli olanların adları (onaydaysa "onayda").
- * Yalnız ince işaretçide (fare); dokunmatikte ve ekran okuyucuda aynı bilgi günün adında.
- * `tip`: `{ x, y, align, people }` — kaba göre px (günün üst ortası); `align`: center · left · right.
- */
 export function TeamTip({ tip }) {
   const { t } = useLocale()
   if (!tip) return null

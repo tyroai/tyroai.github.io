@@ -4,7 +4,6 @@ import { Checkbox } from "@/components/ui/checkbox"
 import { useLocale } from "@/hooks/useLocale"
 import { cn } from "@/lib/utils"
 
-/** Yeni yetki kutusunda "Yetkileri yönetebilsin" seçeneği (işaretlenince uygulama seçimi gereksizleşir). */
 export function AdminToggle({ checked, onChange, disabled }) {
   const { t } = useLocale()
   return (

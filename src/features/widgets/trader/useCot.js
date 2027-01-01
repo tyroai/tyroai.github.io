@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react"
 import { fetchCot, peekCot } from "@/features/widgets/lib/cot"
 
-/** COT verisi (`features/widgets/lib/cot`): elde olan hemen, gerekiyorsa haftalık okuma. `enabled` değilse istek yok. */
 export function useCot(enabled) {
   const [state, setState] = useState(() => ({ data: peekCot(), settled: false }))
   useEffect(() => {

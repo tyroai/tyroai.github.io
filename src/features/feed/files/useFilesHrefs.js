@@ -3,11 +3,6 @@ import { ORG_CHART_URL } from "@/data/companyDocs"
 import { CDN_IMAGE_COUNT, POLICY_ITEMS } from "@/features/feed/lib/corporateFiles"
 import { tokenFor } from "@/features/feed/lib/filesLocation"
 
-/**
- * Dosyalarım'ın adres yazıcıları: `hrefWith(patch)` (Dosyalarım bölümünde kalan adres),
- * `hrefFor(item)` (bir yere giden bağlantı) ve kapıların hazır adresleri (`hrefs`). Yer kapıları
- * bir YER açar → push (D-12).
- */
 export function useFilesHrefs(params, pathname) {
   const hrefWith = useCallback(
     (patch) => {

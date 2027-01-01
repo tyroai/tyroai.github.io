@@ -18,11 +18,6 @@ const BUTTON =
 const PRIMARY = cn(BUTTON, "bg-brand-fill-deep text-brand-on-brand shadow-sm")
 const SECONDARY = cn(BUTTON, "border border-border bg-card text-foreground/85 hover:bg-accent/60")
 
-/**
- * Seçili sonucun önizlemesi (geniş ekran, listenin sağında): kişinin kartı, ofisin kartı, Yardım
- * cevabının kendisi, dosyanın ayrıntısı; sayfa ve eylemde büyük glif. Açmadan görülsün diye —
- * `act(item)` öğeyi açar (listedeki ↵ ile aynı), `close` pencereyi kapatır.
- */
 export function SpotlightPreview({ item, query, now, homeTz, act, close, onPeople }) {
   const { t, locale } = useLocale()
   const dir = useCompanyDirectory(false)

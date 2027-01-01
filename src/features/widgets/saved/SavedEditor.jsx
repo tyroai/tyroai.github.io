@@ -6,10 +6,6 @@ import { MAX_SAVED } from "@/features/widgets/lib/savedSearch"
 import { FrameAction } from "../WidgetFrame"
 import { SavedPinForm } from "./SavedPinForm"
 
-/**
- * Kayıtlı aramaları yönet: her aramayı Bul'da aç ya da kaldır; yer varsa yenisini iğnele.
- * Bul bağlantısı yalnız Keşfet'e erişimi olana (`onOpen` yoksa çizilmez).
- */
 export function SavedEditor({ saved, onPin, onRemove, onOpen }) {
   const { t } = useLocale()
   return (

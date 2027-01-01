@@ -1,5 +1,3 @@
-// Durum renkleri — tepsi ve çekmece (`TodoStatusTiles`) ile KPI çubuğu (`TodoKpiBar`) aynı tonu taşır.
-// Bileşen dosyasından sabit ihraç edilmez (fast refresh), bu yüzden ayrı modül.
 export const STATUS_TONES = {
   overdue: {
     chip: "bg-amber-500/15 text-amber-600 dark:text-amber-400",
@@ -13,7 +11,6 @@ export const STATUS_TONES = {
   },
 }
 
-/** İleri tarihli açık işler, en yakını önce (Planlanan). */
 export function plannedTasks(tasks, today) {
   return tasks
     .filter((x) => !x.done && x.dueKey && x.dueKey > today)

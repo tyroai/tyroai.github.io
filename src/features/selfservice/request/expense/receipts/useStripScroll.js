@@ -2,16 +2,8 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
 
 const calm = () => Boolean(window.matchMedia?.("(prefers-reduced-motion: reduce)").matches)
 const EMPTY = { overflow: false, prev: false, next: false, after: 0 }
-// Kesirli piksel ve yakalama payı: uca 2 px kala uç sayılır.
 const EDGE = 2
 
-/**
- * Fiş şeridinin kaydırması: küçük resimler tek satırda, sığmayanlar oklarla (‹ ›) sayfa sayfa.
- * `overflow`: sığmayan var (oklar görünür); `prev`/`next`: o yöne gidilebilir (uçlarda kapalı);
- * `after`: ileride kalan (tamamı görünmeyen) fiş sayısı ("+7"). Sağdan sola yazımda yönler
- * aynalanır. Yeni fiş eklenince şerit sona kayar: kişi eklenenleri görür (taslaktan açılışta değil).
- * `count`: fiş sayısı. Dönüş: kaydırıcıya `ref`, `state`, `measure` (kaydırınca) ve `page(±1)`.
- */
 export function useStripScroll(count) {
   const ref = useRef(null)
   const [state, setState] = useState(EMPTY)
@@ -41,7 +33,6 @@ export function useStripScroll(count) {
     )
   }, [])
 
-  // Liste değişince (eklenen, kaldırılan) ve kap boyu değişince yeniden ölçülür.
   useLayoutEffect(() => measure(), [measure, count])
   useEffect(() => {
     const el = ref.current
@@ -61,7 +52,6 @@ export function useStripScroll(count) {
     el.scrollTo({ left: rtl ? -end : end, behavior: calm() ? "auto" : "smooth" })
   }, [count])
 
-  /** Bir sayfa ileri (`1`) ya da geri (`-1`): görünen enin bir küçük resim eksiği kadar. */
   const page = (dir) => {
     const el = ref.current
     if (!el) return

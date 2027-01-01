@@ -8,7 +8,6 @@ import {
 import { useLocale } from "@/hooks/useLocale"
 import { cn } from "@/lib/utils"
 
-/** Hafta seçici (büyük ve küçük kartta aynı): Radix `Select`, açılan listede üç hafta. */
 export function WeekSelect({ value, onChange, weeks, className }) {
   const { t } = useLocale()
   return (
@@ -26,7 +25,6 @@ export function WeekSelect({ value, onChange, weeks, className }) {
         position="popper"
         align="end"
         sideOffset={6}
-        // Escape rıhtıma kaçmaz (sohbet rıhtımı pencerede Escape dinliyor).
         onEscapeKeyDown={(e) => e.stopPropagation()}
         className="min-w-[9.5rem]"
       >

@@ -5,10 +5,6 @@ import { useLocale } from "@/hooks/useLocale"
 import { requestGraphScopes, STATUS } from "@/lib/graph"
 import { StateRow } from "../files/FilesStates"
 
-/**
- * Rehber okunamadı — sebep ve çare listenin yerinde. İzin yoksa "Bağlan" (izin penceresi; çoğu
- * zaman yalnız eski oturumun belirteci yenilenir), ağ ya da sunucu düştüyse "Tekrar dene".
- */
 export function DirectoryStatus({ dir }) {
   const { t } = useLocale()
   const { instance, accounts } = useMsal()
@@ -31,7 +27,6 @@ export function DirectoryStatus({ dir }) {
         }}
       />
     )
-  // Neden kodu (`dir.detail`) ErrorCause'ta; yoksa eski HTTP satırı kalır.
   const detail = dir.detail
     ? ""
     : [dir.httpStatus && `HTTP ${dir.httpStatus}`, dir.code].filter(Boolean).join(" · ")

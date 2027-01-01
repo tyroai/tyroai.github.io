@@ -6,17 +6,11 @@ import { counterpart, isOverdue, statusKey, statusLabel, statusTone } from "@/li
 
 const DAY = 24 * 60 * 60 * 1000
 
-/** Hedefi kaç gün geçti (geciken satırın sağındaki kırmızı rozet). */
 function daysLate(row, now) {
   const at = Date.parse(row.nextTargetAt ?? "") || Date.parse(row.resolutionTargetAt ?? "")
   return Number.isNaN(at) ? 0 : Math.max(1, Math.floor((now - at) / DAY))
 }
 
-/**
- * Kart satırı: solda durum tonunda ince şerit (gecikende kırmızı), konu tek satır, altında durum
- * · karşı taraf · ne zaman; gecikende sağda "57 g" rozeti. Basınca ayrıntı. `peek`: üzerine
- * gelince kart (açılır listenin içinde kapalı).
- */
 export function TibotRow({ row, bucket, onOpen, peek = true }) {
   const { t, locale } = useLocale()
   const today = useToday()

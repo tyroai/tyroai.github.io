@@ -2,14 +2,9 @@ import { PERSONAL_STORAGE } from "@/lib/sessionCache"
 import { fnv1a } from "@/lib/snapshot"
 import type { Method, Row } from "./rows"
 
-// Raporun talepleri yalnız bu tarayıcıda durur: sıkıştırılmış (~300 KB), hesaba bağlı, çıkışta
-// silinir (`PERSONAL_STORAGE`). Depo dolu ya da kapalıysa rapor o oturumda bellekten çalışır.
 const KEY = PERSONAL_STORAGE.tibotReport.key
-// Satırın biçimi ya da konu kuralı değişince artar: eski kayıt okunmaz, baştan çekilir.
 const VERSION = 4
-/** Satırda metin duran sütunlar: depoda sözlükle yazılır. */
 const TEXT = new Set([3, 4, 6, 7, 10, 11, 12, 13, 14])
-/** Artan sayılar (talep no, açılış): farkları yazılır, daha iyi sıkışır. */
 const RISING = new Set([0, 1])
 const WIDTH = 15
 
@@ -48,7 +43,6 @@ export async function pack({ rows, asOf, method }: Saved, who: string): Promise<
   return btoa(out)
 }
 
-/** Kaydı açar; başka hesabın, eski biçimin ya da bozuk kayıtta `null`. */
 export async function unpack(data: string, who: string): Promise<Saved | null> {
   try {
     const bytes = Uint8Array.from(atob(data), (c) => c.charCodeAt(0))
@@ -77,12 +71,10 @@ export async function readSaved(account: string): Promise<Saved | null> {
   }
 }
 
-/** `still()`: yazmadan hemen önce sorulur — sıkıştırma sürerken çıkış yapıldıysa yazılmaz. */
 export async function writeSaved(account: string, saved: Saved, still: () => boolean) {
   try {
     const data = await pack(saved, fnv1a(account))
     if (still()) window.localStorage.setItem(KEY, data)
   } catch {
-    // Depo dolu ya da kapalı: rapor bellekte, sonraki açılışta yeniden çekilir.
   }
 }

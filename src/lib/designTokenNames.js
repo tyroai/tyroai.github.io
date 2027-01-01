@@ -1,5 +1,3 @@
-// ÜRETİLMİŞ DOSYA — elle düzenleme. Kaynak: docs/design-tokens.md (`npm run tokens`).
-// `cn()` (tailwind-merge) ortak ölçü sınıflarını tanısın: `text-callout` bir yazı boyudur, renk değil.
 export const DESIGN_TOKEN_NAMES = {
   "text": [
     "display",

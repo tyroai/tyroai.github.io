@@ -3,8 +3,6 @@ import { motion } from "motion/react"
 import { useLocale } from "@/hooks/useLocale"
 import { greetingKey } from "@/lib/greeting"
 
-// Boş ekran karşılaması — panodaki kahramanla (AppLauncher.jsx) aynı hareket dili: her
-// kelime sırayla belirir, yükselir ve netleşir.
 const wordVariants = {
   hidden: { opacity: 0, y: 18, filter: "blur(8px)" },
   visible: {
@@ -20,15 +18,11 @@ const greetingLineVariants = {
 }
 const subtitleLineVariants = {
   hidden: {},
-  // Subtitle starts after the greeting line is largely revealed so it
-  // feels like one continuous wave instead of two parallel runs.
   visible: { transition: { staggerChildren: 0.08, delayChildren: 0.95 } },
 }
 
-/** Sohbetin boş ekranındaki selamlama ve alt başlık (kelime kelime dalga). */
 export function ChatWelcome({ greetHour, firstName }) {
   const { t } = useLocale()
-  // Her render'da bölünür ki dil değişince doğru kelimeler çizilsin.
   const greetingWords = t(greetingKey(greetHour)).split(" ")
   const leadWords = t("chat.subtitle.lead").split(" ")
   return (

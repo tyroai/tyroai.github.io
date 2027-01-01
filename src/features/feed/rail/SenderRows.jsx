@@ -5,14 +5,8 @@ import { cn } from "@/lib/utils"
 import { hashtag } from "../feedText"
 import { MORE, ROW, ROW_OFF, ROW_ON } from "./railStyles"
 
-/** Kısa listede görünen gönderen sayısı; gerisi düğmeyle (uzun kuyruk rayı yutmasın). */
 const VISIBLE = 6
 
-/**
- * "#SanaÖzel" ve altında gönderene göre grupları ("agent · 5"). Üst satır Sana özel bölümüne
- * götürür; gönderen satırı akışı yerinde o göndericiye süzer, yeniden basmak süzgeci kaldırır.
- * Ad ve adres postadan okunur (Graph `from`); adres yalnız addan farklıysa ikinci satırda.
- */
 export function SenderRows({
   groups,
   total,
@@ -25,7 +19,6 @@ export function SenderRows({
 }) {
   const { t, locale } = useLocale()
   const [expanded, setExpanded] = useState(false)
-  // Süzgeçteki gönderen kısa listenin dışında kalsa da görünür: hangi süzgeçte olduğun silinmesin.
   const pick = active ? groups.findIndex((g) => g.address === active) : -1
   const rows = expanded ? groups : groups.filter((g, i) => i < VISIBLE || i === pick)
   const hidden = groups.length - rows.length
@@ -75,7 +68,7 @@ export function SenderRows({
                 onClick={() => (on ? onClear() : onSelect(g.address))}
                 className={cn(ROW, "gap-2 py-1", on ? ROW_ON : ROW_OFF)}
               >
-                {/* Baş harfler dekor: düğmenin adı ad + adres + sayı. */}
+                { }
                 <span aria-hidden="true" className="flex shrink-0">
                   <PersonAvatar
                     name={g.name}

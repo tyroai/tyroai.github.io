@@ -11,13 +11,6 @@ import { AskTyro } from "./AskTyro"
 const SOFT =
   "inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full bg-brand/[0.09] px-3 text-[0.75rem] font-semibold text-brand-ink transition hover:bg-brand/[0.15] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 pointer-coarse:h-11 [&_svg]:size-4"
 
-/**
- * Başlıktaki "TYRO'ya sor" düğmesi ve açılan kutu (Ekibim): masaüstünde düğmenin altında küçük
- * pencere (odak yazı alanında), telefonda alttan çekmece. İçerik `AskTyro` — yazı alanı +
- * sekmenin (`tab`, ör. `team`) hazır soruları. Soru gidince kutu kapanır ve odak düğmeye
- * dönmez: sohbet rıhtımı açılıyor. `compact` (telefon düzeni): zeminsiz metin düğmesi, kısa ad
- * ("Sor"; tam ad ekran okuyucuda) — başlık satırında ekip adı kesilmesin.
- */
 export function AskPopover({ tab, onAsk, compact = false }) {
   const { t } = useLocale()
   const mobile = useIsMobile()

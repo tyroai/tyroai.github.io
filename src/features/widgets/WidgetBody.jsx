@@ -3,14 +3,6 @@ import { useLocale } from "@/hooks/useLocale"
 import { STATUS } from "@/lib/graph"
 import { WidgetEmpty } from "./WidgetEmpty"
 
-/**
- * Widget gövdesinin ortak durumları: yükleniyor (satır iskeleti) · izin yok ·
- * okunamadı · hazır (`children`). Her widget aynı dili konuşsun.
- *
- * Kaynağın kendi durum sözlüğü doğrudan verilir (Graph `STATUS`, Self Servis `signedOut` ·
- * `error`, ortak saat): hazır, yükleniyor ve izin yok dışındaki her şey "okunamadı" — widget'ta
- * elle çeviri gerekmez. `notFound` gibi boş durumu widget kendisi çizer.
- */
 export function WidgetBody({ status, rows = 3, children }) {
   const { t } = useLocale()
   if (status === "loading")

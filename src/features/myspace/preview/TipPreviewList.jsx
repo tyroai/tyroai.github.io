@@ -4,15 +4,6 @@ import { useLocale } from "@/hooks/useLocale"
 import { cn } from "@/lib/utils"
 import { SidePreview } from "./SidePreview"
 
-/**
- * Özetin ipucundaki satır listesi (posta · açık işler · Keşfet bildirimleri):
- * etiket · değer; satıra basınca o kaydın önizlemesi açılır — masaüstünde
- * ipucunun yanında (`SidePreview`), telefonda pencerede (`onOpen`). İlk
- * `limit` satır + "+n daha" (basınca hepsi, uzunsa kayar).
- *
- * `label(item)`, `value(item)`: satırın iki sütunu; `labelClass`: etiket
- * sütununun genişliği (gönderen adı ile sıra numarası aynı genişlikte olmaz).
- */
 export function TipPreviewList({
   kind,
   items,
@@ -49,7 +40,6 @@ export function TipPreviewList({
             mobile={isMobile}
           >
             {(wrap, hover) => (
-              // Satırın tamamı önizlemeyi açar (değer düğmesinin `::after`'ı satırı kaplar).
               <li
                 {...hover}
                 className="group/tp relative -mx-2 flex items-baseline gap-3 rounded-lg px-2 py-1.5 transition-colors hover:bg-white/[0.07] has-[[data-state=open]]:bg-white/[0.1]"

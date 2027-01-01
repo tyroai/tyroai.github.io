@@ -36,10 +36,6 @@ import Target02Icon from "@hugeicons/core-free-icons/Target02Icon"
 import Timer02Icon from "@hugeicons/core-free-icons/Timer02Icon"
 import UserGroupIcon from "@hugeicons/core-free-icons/UserGroupIcon"
 
-/**
- * Widget'ların ikonu — header tepsisi ve header'ın ekleme menüsü (kartın kendi başlık ikonu
- * kartta). Katalogda değil: `layout.js` her sayfada hafif kalsın, ikonlar yalnız tepsiyle insin.
- */
 export const WIDGET_ICON = {
   weather: SunCloud02Icon,
   "weather-plain": SunCloud02Icon,
@@ -83,22 +79,15 @@ export const WIDGET_ICON = {
   horizon: MilestoneIcon,
 }
 
-/**
- * Tepside canlı yüzü olan widget'lar (radyonun kapsülü gibi): yüzün parçası yalnız header'da
- * istenince iner (`headerWidgets/faces/LiveCapsule`). Bileşen değil yükleyici: dosya hafif kalır.
- */
-// Header'da kendi penceresi olan widget'lar (kart yerine): Tyrofy'ın sahnesi.
 export const TRAY_PANEL = {
   radio: () => import("./radio/stage/RadioStage"),
 }
 
-// Denetim Merkezi'nde kendi kutucuk yüzü olan widget'lar: Tyrofy'ın plaklı diski.
 export const TRAY_TILE = {
   radio: () => import("./radio/disc/DiscTile"),
 }
 
 export const TRAY_LIVE = {
   sticky: () => import("./sticky/StickyTrayFace"),
-  // Ticket: listeyi bir kez okur; halkanın sayı rozeti ve çentik göstergesi `tibotPeek`ten.
   "tibot-rings": () => import("./tibot/TibotTrayFace"),
 }

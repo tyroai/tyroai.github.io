@@ -21,76 +21,6 @@ import { cn } from "@/lib/utils"
 import "@/components/common/fab.css"
 import "./mobile/feedMobile.css"
 
-/**
- * ═══════════════════════════════════════════════════════════════════════
- *  ETİK HATTI — sağ alttaki hap, üstüne gelince açılan etiket
- * ═══════════════════════════════════════════════════════════════════════
- *
- * Politika ve gönderim `features/feed/lib/ethicsLine.js`te: alıcı, konu kalıbı ve
- * "anonim değil" gerçeği orada yazılı. Bu dosya yalnız yüzey.
- *
- * ── KONUM: SAYFA KOLONUNA GÖRE, GÖRÜNTÜ ALANINA DEĞİL ──────────────────
- * ⚠️ `position: fixed` DENENMEZ. Sohbet rıhtımı `<main>`in KARDEŞİ
- * (`DashboardLayout`) — açıldığında sayfayı daraltıyor ama GÖRÜNTÜ ALANI
- * aynı kalıyor, yani ekrana çakılı bir hap rıhtım açıkken sohbetin
- * bestecisinin üstüne otururdu. Keşfet'in kolonlarının kapsayıcı
- * sorgularıyla aynı tuzak. Hap bu yüzden sayfanın KENDİ `relative`
- * kabuğuna `absolute` ile bağlı: rıhtım açılınca hap da onunla birlikte
- * sola kayıyor.
- *
- * ⚠️ **SAĞ KENAR ÇENTİĞİYLE ÇAKIŞMIYOR** ve bu ölçülebilir bir gerçek,
- * bir şans değil: çentik dikeyde `max(50% − 4.125rem, 25.25rem)`ten
- * başlayıp 18.625rem sürüyor (`lib/edgeNotchGeometry.js`), yani ekranın
- * ORTA bandında. Hap alt kenardan 1rem yukarıda. Çentik bir gün aşağı
- * inerse bu iki sayı birlikte okunmalı.
- *
- * ── ETİKET: HOVER'DA AÇILIR, DOKUNMATİKTE YALNIZ SİMGE ─────────────────
- * Dokunmatikte hap 56 px yuvarlak, yalnız simge (`feed-fab`, mobil FAB kuralı);
- * panel başlığı ne olduğunu söyler. İmleçli cihazda hap daire olarak duruyor,
- * üstüne gelince (ya da klavye odağında, ya da panel açıkken) genişliyor. Metin her durumda DOM'da: kırpılmış da
- * olsa ekran okuyucunun okuduğu ad odur, o yüzden ayrıca `aria-label`
- * YAZILMAZ — iki ad bir düğmeye iki kez söylenirdi.
- *
- * ⚠️ Genişleme `max-width` ile, `width: auto` ile değil: `auto`ya geçiş
- * animasyonlanmıyor. Dolgu DIŞ kutuda değil İÇTEKİ metinde — dış kutuda
- * olsaydı `max-w-0` bile dolgu kadar bir şerit bırakır ve hap daire
- * olmaktan çıkardı (kenar kutusu dolgunun altına inemiyor).
- *
- * ── RENK: DÜZ DOLGU, GRADYAN DEĞİL (2026-09-23, istek üzerine) ─────────
- * Hap ve "Gönder" `bg-brand-fill-deep` + `text-brand-on-brand` — deponun
- * İŞ UYGULAMALARI karolarında zaten sevk ettiği düz marka dolgusu. Yeni
- * hue YOK, yeni token YOK.
- *
- * ⚠️ `--brand-deep` DEĞİL `--brand-fill-deep`: birincisi aynı zamanda
- * MÜREKKEP ve "black" paletinin koyu temasında beyaza dönüyor; dolgu
- * olarak kullanmak o palette beyaz üstüne beyaz yazardı (`index.css` bu
- * ayrımın gerekçesini taşıyor).
- *
- * ⚠️ `ring-1 ring-foreground/15` SÜS DEĞİL, ÖLÇÜLMÜŞ İHTİYAÇ: dolgunun
- * sayfa zeminine kontrastı KOYU temada dört palette 1,04-1,31e düşüyor
- * (fiery-red · chocolate-delight · ocean-breeze-v2 · black) ve gölge koyu
- * zeminde görünmüyor. Kenarı halka tanımlıyor; açık temada dolgu zaten
- * ayrışık, halka görünmez kalıyor.
- *
- * ⚠️ **BİLİNEN SINIR, YAZILI**: beyaz mürekkebin dolguya kontrastı
- * sky (2,77) · amber (3,19) · navy-koyu (3,68) · violet (4,23) ve
- * sunset (4,31) paletlerinde AA tabanının (4,5) ALTINDA. Bu hapa özgü
- * DEĞİL — aynı çift uygulamanın bütün marka dolgularında kullanılıyor.
- * Yerini aldığı GRADYAN daha kötüydü: mürekkep `--brand-via`nın üstünden
- * de geçiyordu (en kötü 1,88). Düzeltmenin yeri bu bileşen değil, marka
- * dolgusu için ayrı bir mürekkep tokeni.
- *
- * ── PANEL ──────────────────────────────────────────────────────────────
- * Radix `Popover`, `side="top" align="end"` — yani hapın SOL ÇAPRAZ
- * ÜSTÜNE açılıyor. Dışarı tıklama, Escape ve odak yönetimi Radix'in işi;
- * elle kurulan bir kutu bu üçünü de yeniden yazmak demekti (deponun öteki
- * dört paneli de aynı primitifi kullanıyor).
- *
- * ⚠️ **TASLAK KAPANINCA SİLİNMEZ.** "İptal" paneli kapatır, metni TUTAR:
- * dışarı yanlışlıkla tıklayan birinin yazdığı bildirimi çöpe atmak, bu
- * ekranın yapabileceği en pahalı hata. Metin yalnız gönderim BAŞARILI
- * olunca temizlenir; sayfadan ayrılınca zaten bellekte kalmaz.
- */
 export function EthicsHotline() {
   const { t, locale } = useLocale()
   const { instance, accounts } = useMsal()
@@ -111,10 +41,6 @@ export function EthicsHotline() {
     setSending(true)
     const payload = { reporter: me.fullName, message: text }
     let res = await sendEthicsReport(instance, accounts[0], payload)
-    // Kapsam giriş listesinde (`msal.js` › loginRequest) ama ondan ÖNCE
-    // açılmış bir oturum onu taşımıyor olabilir; sessiz yenileme gizli
-    // iframe'e düşüp üçüncü taraf çerez kurallarına takılıyor. Tıklamayla
-    // açılan onay bundan muaf — `FileMailDialog`in aynı kurtarma yolu.
     if (!res.ok && res.reason === "denied") {
       const granted = await requestGraphScopes(instance, accounts[0], ETHICS_MAIL_SCOPES)
       if (granted) res = await sendEthicsReport(instance, accounts[0], payload)
@@ -147,7 +73,6 @@ export function EthicsHotline() {
       <PopoverTrigger asChild>
         <button
           type="button"
-          // Ortak yüzen düğmenin görünüşü ve boyu (`fab`, 56 px); farede adı açılır (`feed-fab`).
           className="fab feed-fab group/eth"
         >
           <HugeiconsIcon
@@ -175,9 +100,6 @@ export function EthicsHotline() {
       <PopoverContent
         side="top"
         align="end"
-        /* Radix bu kutuya `role="dialog"` veriyor; adını başlıktaki
-           metin DEĞİL bu öznitelik taşır — başlık `PopoverTitle`in içinde
-           sıradan bir `div` ve kutuyla ilişkilendirilmiş değil. */
         aria-label={t("ethics.title")}
         sideOffset={12}
         collisionPadding={16}
@@ -210,9 +132,8 @@ export function EthicsHotline() {
             placeholder={t("ethics.placeholder")}
             className="max-h-44 min-h-22 text-[0.8125rem] leading-relaxed"
           />
-          {/* Sayaç yalnız SON 200 karakterde çıkar: kalıcı bir sayaç, kısa
-              bir cümle yazan herkese olmayan bir sınırı hatırlatırdı; hiç
-              olmaması ise tavanı sessiz bir duvara çevirirdi. */}
+          {
+}
           {remaining <= 200 && (
             <p className="text-right text-[0.6875rem] text-muted-foreground">
               {t("ethics.remaining", { count: remaining })}
@@ -229,8 +150,8 @@ export function EthicsHotline() {
           </>
         )}
 
-        {/* Hattın ANONİM OLMADIĞINI söyleyen tek satır. Gerekçesi
-            `features/feed/lib/ethicsLine.js`te: vermediğimiz bir sözü vermiş olmamak. */}
+        {
+}
         <p className="text-[0.6875rem] leading-snug text-muted-foreground">{t("ethics.note")}</p>
 
         <div className="flex items-center justify-end gap-2">
@@ -241,10 +162,8 @@ export function EthicsHotline() {
           >
             {t("ethics.cancel")}
           </button>
-          {/* ⚠️ `disabled` DEĞİL `aria-disabled`: gönderim sürerken odağı
-              kaybeden bir düğme klavyeyle yazan kişiyi panelin başına
-              atardı (deponun "korumalı eylemler disabled değil" kuralı).
-              Tekrar tıklama `send`in ilk satırında zaten engelleniyor. */}
+          {
+}
           <button
             type="button"
             onClick={send}
