@@ -4,7 +4,7 @@ import { SIGNATURES } from "../signatures/index.js"
 import { LiveSignature } from "../desk/Live.jsx"
 
 /** Şeritte görünen kesit: tasarımı ele veren yer (0 sol, 1 sağ) */
-const FOCUS = { cizgi: 0.34, kunye: 0.5, muhur: 1 }
+const FOCUS = { cizgi: 0.34, kunye: 0.5, karekod: 1 }
 const Slip = memo(function Slip({ me, s, on, stop, k, onPick }) {
   const i = useMemo(() => ({ ...me, signature: s.id, hidden: me.hidden.includes("banner") ? me.hidden : [...me.hidden, "banner"] }), [me, s.id])
   const down = (e) => {

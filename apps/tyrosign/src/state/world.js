@@ -17,9 +17,9 @@ export const BRAND0 = {
   no: 14, at: W(23), required: ["name", "role", "company", "phone", "mail"],
   companies: {
     TYTC: { palette: "muhur", signature: "cizgi", card: "ufuk", art: "demet" }, TYBO: { palette: "lale", signature: "portre", card: "perde", art: "murekkep" },
-    TYYK: { palette: "kestane", signature: "ters", card: "damga", art: "dokuma" }, TYIZ: { palette: "zeytin", signature: "pasaport", card: "pencere", art: "topografya" },
+    TYYK: { palette: "kestane", signature: "ters", card: "damga", art: "dokuma" }, TYIZ: { palette: "zeytin", signature: "kurumsal", card: "pencere", art: "topografya" },
     TYLJ: { palette: "safran", signature: "kunye", card: "dikey", art: "halka" }, TYDZ: { palette: "bogaz", signature: "afis", card: "ufuk", art: "dalga" },
-    TYEN: { palette: "cini", signature: "muhur", card: "pencere", art: "cini" }, TYHL: { palette: "gece", signature: "fisilti", card: "kolofon", art: "takimyildiz" },
+    TYEN: { palette: "cini", signature: "kartvizit", card: "pencere", art: "cini" }, TYHL: { palette: "gece", signature: "fisilti", card: "kolofon", art: "takimyildiz" },
   },
 }
 /** Marka mühürlerinin geçmişi (en yeni sonda); kullanıcının bastıkları depoda eklenir */
@@ -58,7 +58,7 @@ function seals(p, r) {
     { no: 2, brandNo: 12, at: W(236), by, reason: "Yeni unvan", was: { palette: "bogaz", signature: "fisilti", card: "kolofon", art: "dalga", banner: "auto" } },
     { no: 3, brandNo: 12, at: W(180), by, reason: "Künye denemesi", was: { palette: "bogaz", signature: "kunye", card: "kolofon", art: "topografya", banner: "auto" } },
     { no: 4, brandNo: 13, at: W(118), by, reason: "Palet ailesi", was: { palette: "cini", signature: "kunye", card: "pencere", art: "cini", banner: "auto" } },
-    { no: 5, brandNo: 14, at: W(21), by, reason: "Yeni işaretler", was: { signature: "pasaport", banner: "auto" } },
+    { no: 5, brandNo: 14, at: W(21), by, reason: "Yeni işaretler", was: { signature: "kurumsal", banner: "auto" } },
     { no: 6, brandNo: 14, at: W(16), by, reason: "Ön sipariş afişi", was: {} },
   ]
   const brandNo = BEHIND.get(p.name) ?? 14, old = OLD_ROLE[p.name], n = r.int(1, 4)

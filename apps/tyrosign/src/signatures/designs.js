@@ -1,9 +1,9 @@
 // On imzanın kuruluşu. Kural: yalnız <table>, satır içi stil, sistem yazı tipi, sabit genişlik ≤ 600; eski Outlook'ta da aynı durur.
-import { fold } from "@tyro/ui"
 import { pal } from "../brand/palettes.js"
 import { tall } from "./images.js"
+import { cardPlan, codePlan, facePlan, split } from "./plan.js"
 
-export const SANS = "'Segoe UI', Helvetica, Arial, sans-serif", LIGHT = "'Segoe UI Light', 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif", SERIF = "Georgia, 'Times New Roman', serif", MONO = "Consolas, Menlo, 'Courier New', monospace"
+export const SANS = "'Segoe UI', Helvetica, Arial, sans-serif", LIGHT = "'Segoe UI Light', 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif", SERIF = "Georgia, 'Times New Roman', serif"
 export const esc = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;")
 export const T = (w, rows, o = "") => `<table role="presentation" cellpadding="0" cellspacing="0" border="0"${w ? ` width="${w}"` : ""} style="border-collapse:collapse;${w ? `width:${w}px;` : ""}${o}">${rows}</table>`
 const S = (font, size, line, color, more = "") => `font-family:${font};font-size:${size}px;line-height:${line}px;mso-line-height-rule:exactly;color:${color};${more}`
@@ -20,7 +20,8 @@ const whole = (r) => (["role", "company"].includes(r.part) ? "" : "white-space:n
 const SEP = "&nbsp;&nbsp; ", DOT = "&nbsp;&nbsp;&middot;&nbsp; "
 const bit = (r, color, css = "") => `<span data-part="${r.part}" style="${whole(r)}color:${color}">${link(r, color, css)}</span>`
 const name = (i, css) => td(css, esc(i.name), 'data-part="name"')
-const HEAD = ["role", "company"], split = (rows) => [rows.filter((r) => HEAD.includes(r.part)), rows.filter((r) => !HEAD.includes(r.part))]
+/** Çerçeveli kart: kenarı ince, köşesi yuvarlak; klasik Outlook köşeyi düz çizer, ölçü değişmez */
+const frame = (w, p, rows, r, ground = "#ffffff") => T(w, rows, `border-collapse:separate;border-spacing:0;border:1px solid ${p.line};border-radius:${r}px;background-color:${ground}`).replace("<table ", `<table bgcolor="${ground}" `)
 /** Künye satırları: sığdıkça yan yana, uzun olan tek başına */
 const pack = (l, max) => l.reduce((o, r) => { const last = o[o.length - 1], n = last ? last.reduce((a, x) => a + x.text.length + 4, 0) + r.text.length : 99; if (n <= max) last.push(r); else o.push([r]); return o }, [])
 /** Satırları iki sütuna böl: kısa olanlar yan yana, adres hep tek başına */
@@ -46,16 +47,6 @@ export const DRAW = {
       + who.filter((r) => r.part === "company").map((r) => tr(td(S(SERIF, 12, 20, p.ink, "text-align:center"), link(r, p.ink), 'data-part="company"'))).join("")
       + pack(how, 56).map((l) => tr(td(S(SERIF, 12, 21, p.muted, "text-align:center"), l.map((r) => bit(r, p.muted)).join(dot)))).join(""))
   },
-  // Belgenin altı: imza çizgisi ve üstüne basılmış mühür
-  muhur({ i, p, rows, im, full, on }) {
-    const [who, how] = split(rows)
-    if (!full) return T(380, tr(on("mark") ? td("", img("mark", im.mark, 46, 46, i.companyName), 'width="46" valign="middle"') + sp(14) : "", td("", T(0, tr(name(i, S(SANS, 14, 20, p.ink, "font-weight:700"))) + tr(td(S(SANS, 12, 18, p.muted), [...who, ...how].filter((r) => r.part !== "company").map((r) => bit(r, r.part === "role" ? p.accentInk : p.muted)).join(SEP)))), 'valign="middle"')))
-    return T(520, tr(
-      td("", T(382, tr(name(i, S(SANS, 22, 30, p.ink, `font-weight:700;letter-spacing:-0.3px`))) + who.filter((r) => r.part === "role").map((r) => tr(td(S(SANS, 14, 21, p.accentInk, "padding-bottom:12px"), link(r, p.accentInk), 'data-part="role"'))).join("") + gap(12, `border-top:1px solid ${p.ink}`)
-        + who.filter((r) => r.part === "company").map((r) => tr(td(S(SANS, 12, 19, p.ink, "font-weight:600"), link(r, p.ink), 'data-part="company"'))).join("")
-        + tr(td(S(SANS, 12, 20, p.muted), how.map((r) => bit(r, p.muted)).join("&nbsp;&nbsp;&nbsp; ")))), 'width="382" valign="top"'),
-      td("", on("mark") ? img("mark", im.mark, 138, 138, i.companyName) : "&nbsp;", 'width="138" valign="top"')))
-  },
   // Önce yüz: ışığı tutulmuş dairede portre, yanında iri ad
   portre({ i, p, rows, im, full, on }) {
     const [who, how] = split(rows), face = (s) => (on("photo") ? td("", img("photo", im.photo, s, s, i.name, `border-radius:${s / 2}px`), `width="${s}" valign="middle"`) + sp(s > 60 ? 28 : 14) : "")
@@ -65,17 +56,6 @@ export const DRAW = {
       tr(name(i, S(SANS, 28, 34, p.ink, "font-weight:600;letter-spacing:-0.8px"))) + who.filter((r) => r.part === "role").map((r) => tr(td(S(SANS, 15, 24, p.accentInk), link(r, p.accentInk), 'data-part="role"'))).join("") + gap(10)
       + tr(td("", T(0, tr(col(a, 196) + sp(14), col(b, 180))))) + wide.map((r) => tr(td(S(SANS, 12, 20, p.muted), link(r, p.muted), 'data-part="address"'))).join("")
       + who.filter((r) => r.part === "company").map((r) => tr(td("padding-top:8px", T(0, tr(on("mark") ? td("", img("mark", im.mark, 18, 18, i.companyName), 'width="18" valign="middle"') + sp(8) : "", td(S(SANS, 11, 18, p.muted), link(r, p.muted), 'data-part="company" valign="middle"')))))).join("")), 'valign="middle"')))
-  },
-  // Kimlik sayfası: etiketli alanlar ve makinenin okuduğu iki satır
-  pasaport({ i, p, rows, im, full, on }) {
-    const code = (s) => fold(String(s ?? "")).toUpperCase().replace(/[^A-Z0-9]+/g, "<"), line = (s) => esc(s.slice(0, 44).padEnd(44, "<")), mrz = S(MONO, 12, 18, p.muted, "letter-spacing:3.7px;white-space:nowrap")
-    const l1 = line(`K<TYR${code(i.last)}<<${code(i.first)}`), l2 = line(`${i.companyId}${i.ext || ""}<<${code(i.city)}<<<<<<<<<<<<<<<<<<<<<<<<<<<<`.padEnd(44, "<").slice(0, 40) + `<${String(i.seal?.no ?? 0).padStart(3, "0")}`)
-    if (!full) return T(400, tr(on("photo") ? td("", img("photo", im.photo, 36, 44, i.name), 'width="36" valign="middle"') + sp(12) : "", td("", T(0, tr(td(S(SANS, 13, 19, p.ink), `<b data-part="name" style="font-weight:600">${esc(i.name)}</b>${rows.filter((r) => r.part !== "company").map((r) => `${SEP}${bit(r, p.muted)}`).join("")}`)) + tr(td(S(MONO, 11, 18, p.muted, "letter-spacing:1.6px;white-space:nowrap"), l1.replace(/(&lt;){20}$/, "")))), 'valign="middle"')))
-    const f = (part, label, body, w, span = 1) => td(`padding:0 12px 8px 0;${whole({ part })}`, `<span style="${S(SANS, 10, 14, p.muted, "display:block")}">${esc(label)}</span><span style="${S(SANS, 13, 18, p.ink, part === "name" ? "font-weight:600;display:block" : "display:block")}">${body}</span>`, `data-part="${part}"${span > 1 ? ' colspan="2"' : ` width="${w}"`} valign="top"`)
-    const cells = [{ part: "name", label: i.lang === "en" ? "Name" : "Ad", text: i.name }, ...rows], out = []
-    for (let k = 0; k < cells.length;) { const a = cells[k], b = cells[k + 1], solo = ["company", "address"].includes(a.part) || !b || ["company", "address"].includes(b.part); out.push(tr(solo ? f(a.part, a.label, link(a, p.ink), 0, 2) : f(a.part, a.label, link(a, p.ink), 200) + f(b.part, b.label, link(b, p.ink), 170))); k += solo ? 1 : 2 }
-    return T(540, tr(td(`background-color:${p.ground};padding:20px 20px 9px 20px`, T(500, tr(on("photo") ? td("", img("photo", im.photo, 108, 136, i.name) + (on("mark") ? `<div style="font-size:0;line-height:0;height:14px">&nbsp;</div>${img("mark", im.mark, 22, 22, i.companyName)}` : ""), 'width="108" valign="top"') + sp(22) : "", td("", T(0, out.join("")), 'valign="top"'))), `bgcolor="${p.ground}"`))
-      + tr(td(`background-color:${p.tint};padding:9px 20px 10px 20px`, T(500, tr(td(mrz + `color:${p.ink}`, l1)) + tr(td(mrz + `color:${p.ink}`, l2))), `bgcolor="${p.tint}"`)))
   },
   // Gece hâli: vurgu karosundan taşan işaret, koyu zeminde açık yazı
   ters({ i, rows, im, full, on }) {
@@ -101,22 +81,41 @@ export const DRAW = {
     const first = td(S(SANS, 14, 22, p.ink), `<span data-part="name" style="font-weight:600">${esc(i.name)}</span>${(full ? who : [...who.filter((r) => r.part === "role"), ...how]).map((r) => `<span style="color:${p.muted}">, ${bit(r.part === "company" ? { ...r, text: i.companyName } : r, p.muted)}</span>`).join("")}`)
     return T(full ? 460 : 340, tr(orb, first) + (full ? tr(orb ? sp(10) + sp(10) : "", td(S(SANS, 12, 20, p.muted), how.slice(0, 3).map((r) => bit(r, p.accentInk)).join("&nbsp;&nbsp;&nbsp;&nbsp; "))) : ""))
   },
-  // Gazetenin başlığı: ad manşet, altında üç sütun haber
-  manset({ i, p, rows, im, full, on }) {
-    const [who, how] = split(rows), thick = `border-top:3px solid ${p.ink}`, thin = `border-top:1px solid ${p.ink}`
-    if (!full) return T(380, gap(6, `border-top:2px solid ${p.ink}`) + tr(td(S(SERIF, 13, 20, p.ink), `<b data-part="name">${esc(i.name)}</b>&nbsp; ${[...who.filter((r) => r.part === "role"), ...how].map((r) => bit(r, p.muted)).join("&nbsp; ")}`)))
-    const role = who.filter((r) => r.part === "role"), co = who.filter((r) => r.part === "company"), a = how.filter((r) => ["phone", "office", "mail"].includes(r.part)), b = how.filter((r) => !["phone", "office", "mail"].includes(r.part))
-    const deck = (role[0]?.text.length ?? 0) > 38, col = (l, w, o = "", a = "") => td(o, l.map((r) => `<span data-part="${r.part}" style="display:block;color:${p.ink}${r.part === "address" ? "" : ";white-space:nowrap"}">${link(r, p.ink)}</span>`).join(""), `${a} width="${w}" valign="top"`), body = S(SERIF, 12, 19, p.ink)
-    return T(560, gap(5, thick, 3) + tr(td(S(SERIF, 11, 16, p.muted), co.map((r) => `<span data-part="company">${link(r, p.muted)}</span>`).join(""), 'colspan="2"'), td(S(SERIF, 11, 16, p.muted, "text-align:right"), on("mark") ? img("mark", im.mark, 18, 18, i.companyName, "margin:0 0 0 auto") : "&nbsp;", 'align="right"')) + gap(5, "", 3)
-      + tr(td(S(SERIF, 42, 50, p.ink, `font-weight:700;letter-spacing:-1.4px;${thin};padding:4px 0 6px 0`), esc(i.name), 'data-part="name" colspan="3"')) + gap(10, thin, 3)
-      + (deck && role.length ? tr(td(S(SERIF, 16, 24, p.accentInk, "font-style:italic"), role.map((r) => link(r, p.accentInk)).join(""), 'data-part="role" colspan="3"')) + gap(10, "", 3) + gap(10, thin, 3) : "")
-      + tr(deck || !role.length ? "" : td(S(SERIF, 15, 21, p.accentInk, "padding-right:16px;font-style:italic"), role.map((r) => link(r, p.accentInk)).join(""), 'data-part="role" width="150" valign="top"'), col(a, deck ? 280 : 202, deck || !role.length ? `${body}padding-right:16px` : `${body}padding:0 16px;border-left:1px solid ${p.line}`), col(b, deck ? 264 : 208, `${body}padding-left:16px;border-left:1px solid ${p.line}`, deck || !role.length ? 'colspan="2"' : "")))
-  },
-  // Baş harfler: dev, incecik, ışık renginde; bilgi harfin dibine yaslanır
-  harf({ i, p, rows, im, full, on }) {
+  // Kartvizitin kendisi: solda boydan boya portre, sağda tek eksende ad ve ikonlu bilgiler
+  kartvizit({ i, p, rows, im, full, on }) {
     const [who, how] = split(rows)
-    if (!full) return T(380, tr(on("mark") ? td("", img("mark", im.mark, 58, 48, i.companyName), 'width="58" valign="middle"') + sp(8) : "", td("", T(0, tr(name(i, S(SANS, 14, 19, p.ink, "font-weight:600"))) + tr(td(S(SANS, 12, 18, p.muted), [...who.filter((r) => r.part === "role"), ...how].map((r) => bit(r, p.muted)).join(SEP)))), 'valign="middle"')))
-    return T(560, tr(on("mark") ? td("", img("mark", im.mark, 152, 132, i.companyName), 'width="152" valign="bottom"') + sp(24) : "",
-      td("padding-bottom:6px", T(0, tr(name(i, S(SANS, 16, 22, p.ink, "font-weight:600"))) + who.map((r) => tr(td(S(SANS, r.part === "role" ? 13 : 11, r.part === "role" ? 20 : 17, r.part === "role" ? p.accentInk : p.muted), link(r, p.accentInk), `data-part="${r.part}"`))).join("") + gap(9) + tr(td(S(SANS, 12, 20, p.ink), how.map((r) => bit(r, p.ink)).join("&nbsp;&nbsp;&nbsp; ")))), 'valign="bottom"')))
+    if (!full) return frame(420, p, tr(on("photo") ? td("", img("photo", im.photo, 52, 52, i.name, "border-radius:9px 0 0 9px"), 'width="52" valign="top"') : "", sp(14), td("", T(0, gap(7) + tr(name(i, S(SANS, 14, 19, p.ink, "font-weight:600"))) + tr(td(S(SANS, 12, 17, p.muted), [...who.filter((r) => r.part === "role"), ...how].map((r) => bit(r, r.part === "role" ? p.accentInk : p.muted)).join(SEP))) + gap(7)), 'height="52" valign="middle"'), on("mark") ? td("", img("mark", im.mark, 22, 22, i.companyName), 'width="22" valign="middle"') + sp(14) : ""), 10)
+    const c = cardPlan(i, rows), lead = who.map((r) => tr(td(S(SANS, r.part === "role" ? 13 : 11, r.part === "role" ? 20 : 17, r.part === "role" ? p.accentInk : p.muted), link(r, r.part === "role" ? p.accentInk : p.muted), `data-part="${r.part}"`))).join("")
+    const cell = (r, w, span) => td("", img("ico", im[`ico_${r.part}`], 14, 14, r.label), 'width="14" valign="middle"') + sp(8) + td(`${S(SANS, 12, 20, p.ink)}${whole(r)}`, link(r, p.ink), `data-part="${r.part}" ${span ? 'colspan="4"' : `width="${w}"`} valign="middle"`)
+    const body = c.list.map(([a, b]) => tr(b ? cell(a, c.col - 22) + cell(b, c.text - c.col - 22) : cell(a, 0, true))).join("")
+    return frame(c.w, p, tr(on("photo") ? td(`background-color:${p.tint};border-radius:11px 0 0 11px`, img("photo", im.photo, c.photo, c.h, i.name, "border-radius:11px 0 0 11px"), `width="${c.photo}" valign="top" bgcolor="${p.tint}"`) : "", sp(24), td("", T(c.text, gap(20) + tr(td("", T(c.text, tr(td("", T(0, tr(name(i, S(SANS, 22, 27, p.ink, "font-weight:600;letter-spacing:-0.4px"))) + lead), 'valign="top"'), on("mark") ? td("", img("mark", im.mark, 30, 30, i.companyName, "margin:0 0 0 auto"), 'width="46" align="right" valign="top"') : ""))))
+      + (body ? gap(11) + gap(11, `border-top:1px solid ${p.line}`) + tr(td("", T(c.text, body))) : "") + gap(20)), `width="${c.text}" valign="top"`), sp(22)), 12)
+  },
+  // Klasik kurumsal: solda amblem ve kurum, ince çizgi, sağda etiketi ve değeri hizalı künye
+  kurumsal({ i, p, rows, im, full, on }) {
+    const [who, how] = split(rows), rule = (h) => td(`background-color:${p.accent}`, `<div style="width:2px;height:${h}px;font-size:0;line-height:0">&nbsp;</div>`, `width="2" bgcolor="${p.accent}"`)
+    if (!full) return T(380, tr(on("mark") ? td("", img("mark", im.mark, 32, 32, i.companyName), 'width="32" valign="middle"') + sp(14) : "", rule(38), sp(14), td("", T(0, tr(name(i, S(SANS, 14, 20, p.ink, "font-weight:600"))) + tr(td(S(SANS, 12, 18, p.muted), [...who.filter((r) => r.part === "role"), ...how].map((r) => bit(r, p.muted)).join(SEP)))), 'valign="middle"')))
+    const logo = on("mark"), text = logo ? 412 : 480
+    return T(logo ? 560 : 500, tr(logo ? td("", T(104, tr(td("", img("mark", im.mark, 64, 64, i.companyName, "margin:0 auto"), 'align="center"')) + gap(12) + tr(td(S(SANS, 13, 18, p.ink, "font-weight:600;text-align:center"), esc(i.companyName), 'align="center"'))), 'width="104" valign="middle"') + sp(20) : "", rule(1), sp(20),
+      td("", T(text, tr(name(i, S(SANS, 20, 26, p.ink, "font-weight:600;letter-spacing:-0.3px"))) + who.filter((r) => r.part === "role").map((r) => tr(td(S(SANS, 13, 20, p.accentInk), link(r, p.accentInk), 'data-part="role"'))).join("") + gap(10)
+        + tr(td("", T(text, [...who.filter((r) => r.part === "company"), ...how].map((r) => tr(td(`${S(SANS, 11, 19, p.muted)}white-space:nowrap;`, esc(r.label), 'width="64" valign="top"'), td(`${S(SANS, 12, 19, p.ink)}${whole(r)}`, link(r, p.ink), `data-part="${r.part}" width="${text - 64}" valign="top"`))).join(""))))), `width="${text}" valign="middle"`)))
+  },
+  // Kartın iki yüzü yan yana: önde kişinin eseri ve kurum, arkada bilgi
+  ikiyuz({ i, p, rows, im, full, on }) {
+    const [who, how] = split(rows)
+    if (!full) return T(400, tr(on("mark") ? td("", img("mark", im.face, 76, 48, i.companyName, "border-radius:8px"), 'width="76" valign="middle"') + sp(14) : "", td("", T(0, tr(name(i, S(SANS, 14, 20, p.ink, "font-weight:600"))) + tr(td(S(SANS, 12, 18, p.muted), [...who.filter((r) => r.part === "role"), ...how].map((r) => bit(r, r.part === "role" ? p.accentInk : p.muted)).join(SEP)))), 'valign="middle"')))
+    const c = facePlan(i, rows), line = (r, size, lh, color, css = "") => tr(td(`${S(SANS, size, lh, color, css)}${whole(r)}`, link(r, color), `data-part="${r.part}"`))
+    return T(600, tr(td("", img("mark", im.face, c.w, c.h, i.companyName, "border-radius:12px"), `width="${c.w}" valign="top"`), sp(12), td("", frame(c.w, p, tr(sp(21), td("", T(c.text, gap(20) + tr(name(i, S(SANS, 19, 25, p.ink, "font-weight:600;letter-spacing:-0.3px"))) + (c.role ? line(c.role, 13, 19, p.accentInk) : "") + (c.co ? line({ ...c.co, text: i.companyName }, 12, 18, p.muted) : "") + gap(12)
+      + c.flat.map((r) => line(r, 12, 19, p.ink)).join("") + (c.adr ? gap(5) + tr(td(S(SANS, 11, 16, p.muted), link(c.adr, p.muted), 'data-part="address"')) : "")), `width="${c.text}" height="${c.h - 2}" valign="top"`), sp(21)), 12), `width="${c.w}" valign="top"`)))
+  },
+  // Telefon okur, kişi kaydolur: sakin zeminde bilgi, sağda karekod
+  karekod({ i, p, rows, im, full, on }) {
+    const [who, how] = split(rows)
+    if (!full) return frame(420, p, tr(sp(16), on("mark") ? td("", img("mark", im.mark, 24, 24, i.companyName), 'width="24" valign="middle"') + sp(12) : "", td("", T(0, gap(7) + tr(name(i, S(SANS, 14, 19, p.ink, "font-weight:600"))) + tr(td(S(SANS, 12, 17, p.muted), [...who.filter((r) => r.part === "role"), ...how].map((r) => bit(r, r.part === "role" ? p.accentInk : p.muted)).join(SEP))) + gap(7)), 'height="54" valign="middle"'), sp(16)), 12, p.ground)
+    const c = codePlan(i, rows), co = who.find((r) => r.part === "company"), cell = (r, w, span) => td(`${S(SANS, 12, 20, p.ink)}${whole(r)}`, link(r, p.ink), `data-part="${r.part}" ${span ? 'colspan="2"' : `width="${w}"`} valign="top"`)
+    const tile = c.code ? sp(24) + td("", T(c.size, tr(td("", img("qr", im.qr, c.size, c.size, i.lang === "en" ? "QR code: save contact" : "Karekod: kişiyi kaydet", "border-radius:10px"))) + gap(8) + tr(td(S(SANS, 11, 15, p.muted, "text-align:center"), i.lang === "en" ? "Save contact" : "Kişiyi kaydet", 'align="center"'))), `width="${c.size}" valign="middle"`) : ""
+    return frame(c.w, p, tr(sp(26), td("", T(c.text, gap(22) + (co || on("mark") ? tr(td("", T(0, tr((on("mark") ? td("", img("mark", im.mark, 20, 20, i.companyName), 'width="20" valign="middle"') + sp(8) : "") + td(S(SANS, 12, 20, p.ink), co ? link(co, p.ink) : esc(i.companyName), `${co ? 'data-part="company" ' : ""}valign="middle"`))))) + gap(10) : "")
+      + tr(name(i, S(LIGHT, 27, 33, p.ink, "font-weight:300;letter-spacing:-0.5px"))) + who.filter((r) => r.part === "role").map((r) => tr(td(S(SANS, 14, 21, p.accentInk), link(r, p.accentInk), 'data-part="role"'))).join("") + gap(12)
+      + tr(td("", T(c.text, c.list.map(([a, b]) => tr(b ? cell(a, c.col) + cell(b, c.col) : cell(a, 0, true))).join("")))) + gap(22)), `width="${c.text}" valign="middle"`), tile, sp(26)), 14, p.ground)
   },
 }

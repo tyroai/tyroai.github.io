@@ -14,7 +14,7 @@ Tarayıcı konsolunda `sign.*` bütün seçici ve eylemlerdir (yalnız geliştir
 Kendi adınla başlayan yeni dosya açabilirsin (`Desk.lamp.jsx` gibi). CSS öneki: masa `sgm-` · imza `sgi-` · kartvizit `sgk-` · sosyal `sgs-` · dijital kart `sgd-` · ekip `sge-` · kişi merceği `sgp-` · kampanya `sgc-` · marka `sgb-` · ortak `sg-` (`sign.css`: `.sg-dot[data-status]`, `.sg-face`, `.sg-sign`).
 
 ## Sözcükler
-**Mühür** yalnız balmumu nesnedir ve onun eylemidir: Mühürle, mührün çatlağı, mühürlendi. **Sürüm** yayımlanan kayıttır: "Sürüm 6", "3. sürüme dönüldü", "Marka sürümü 14"; masada da ekipte de aynı ad. Renk **palet**, kalıp **tasarım**, durum **güncel / eski / eksik**. Ekrandaki adlar: `muhur` paleti "Kızıl", `muhur` imzası "Damga" (kimlikler değişmez, kayıtlar bozulmaz). Eksik numara için "cep numarası eksik"; "cebi boş" yazma. Mühürle düğmesinin ipucu ne olacağını söyler: "2 değişikliği yayına al".
+**Mühür** yalnız balmumu nesnedir ve onun eylemidir: Mühürle, mührün çatlağı, mühürlendi. **Sürüm** yayımlanan kayıttır: "Sürüm 6", "3. sürüme dönüldü", "Marka sürümü 14"; masada da ekipte de aynı ad. Renk **palet**, kalıp **tasarım**, durum **güncel / eski / eksik**. Ekrandaki adlar: `muhur` paleti "Kızıl" (kimlikler değişmez, kayıtlar bozulmaz). Eksik numara için "cep numarası eksik"; "cebi boş" yazma. Mühürle düğmesinin ipucu ne olacağını söyler: "2 değişikliği yayına al".
 
 ## Adresler
 Sayfa bileşeni `default export`, özellikleri `{ parts, query, go }`. Mercek adresten açılır, sayfanın kendi içinde çizilir.
