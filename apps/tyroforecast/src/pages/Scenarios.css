@@ -66,7 +66,7 @@ button.sn-sign:hover { background: var(--ty-hover); }
   .sn-desk { scroll-snap-type: x mandatory; }
   .sn-strip { flex: 0 0 86%; scroll-snap-align: center; }
   .sn-sign b { max-width: 5rem; }
-  .sn-stage .ty-dock { position: absolute; bottom: 0.5rem !important; }
+  .sn-stage .ty-dock { position: absolute !important; bottom: 0.5rem !important; }
   .sn-sign { font-size: 0.6875rem; padding: 0.125rem 0.25rem; }
   .sn-sign[data-on] b { font-size: 0.75rem; }
 }

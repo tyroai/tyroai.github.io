@@ -3,12 +3,13 @@ import "./Plan.css"
 import { useEffect, useMemo, useRef, useState } from "react"
 import CalendarSyncIcon from "@hugeicons/core-free-icons/Calendar03Icon"
 import FileExportIcon from "@hugeicons/core-free-icons/FileExportIcon"
-import { Button, Delta, Dock, Hero, Num, Orb, Segmented, Stage, Why, isCalm, lightTarget, linear, month, slug, toast, useKeys, usePhone, useReveal, useRoute, useSize, useTheme } from "@tyro/ui"
-import { FAMILIES, WHY, clearCell, editCell, fmt, followCalendar, numOf, shortFamily, store, toggleLock, usePlan, useView, view, worldOf } from "../state/index.js"
+import { Button, Delta, Dock, Hero, Num, Orb, Segmented, Stage, Why, isCalm, lightTarget, linear, month, slug, toast, useKeys, usePhone, useReveal, useRoute, useSize, useSpring, useTheme } from "@tyro/ui"
+import { FAMILIES, WHY, clearCell, editCell, fmt, followCalendar, numOf, refocus, shortFamily, store, toggleLock, usePlan, useView, view, worldOf } from "../state/index.js"
 import { exportPlan } from "../state/commands.js"
 import { paletteOf, smooth } from "../ufuk/paint.js"
 import { hazeOf, paintCols } from "./Plan.cols.js"
 import { Book } from "./Plan.Book.jsx"
+import { Relief } from "./Plan.Relief.jsx"
 import { Chain } from "./Plan.Chain.jsx"
 import { EditPop, Edits } from "./Plan.Edit.jsx"
 
@@ -29,12 +30,13 @@ export default function Plan() {
   const w = usePlan(), s = store.use(), { unit } = useView(), phone = usePhone(), { query, go } = useRoute("ufuk"), f = fmt(unit)
   const [edit, setEdit] = useState(null), [hover, setHover] = useState([null, null]), last = useRef(WHY[0]), grabbed = useRef(null)
   // Sürüklerken ve yazarken bütün sayfa taslak dünyayı gösterir: sütun, toplam ve defter birlikte oynar
-  const live = useMemo(() => { if (!edit?.value) return w; const key = `${edit.month}|${edit.family}`; return worldOf({ ...w.what, cells: { ...w.what.cells, [key]: { ...(w.what.cells[key] ?? { why: "" }), k: Math.min(3, Math.max(0.2, w.factorFor(edit.month, edit.family, edit.value, unit))) } } }) }, [w, edit?.month, edit?.family, edit?.value, unit]) // eslint-disable-line
+  const live = useMemo(() => { if (!edit?.value) return w; const key = `${edit.month}|${edit.family}`, had = w.ledger(unit).find((m) => m.key === edit.month).cells[edit.q]; if (!had.edit && Math.abs(edit.value / had.value - 1) < 0.0006) return w; return worldOf({ ...w.what, cells: { ...w.what.cells, [key]: { ...(w.what.cells[key] ?? { why: "" }), k: Math.min(3, Math.max(0.2, w.factorFor(edit.month, edit.family, edit.value, unit))) } } }) }, [w, edit?.month, edit?.family, edit?.value, unit]) // eslint-disable-line
   const rows = live.ledger(unit), t = live.sums({}, unit, 12), months = rows.map((m) => m.key), asked = months.includes(query.ay) ? query.ay : null, on = asked ?? (phone ? months.find((k) => !s.locks[k]) ?? months[0] : null)
-  const pick = (ay) => go("plan", { ...query, ay: ay ?? undefined }, { replace: true })
+  const dry = useDry(months, s.locks), pick = (ay) => go("plan", { ...query, ay: ay ?? undefined }, { replace: true })
   const over = (m, q) => setHover((h) => (h[0] === m && h[1] === q ? h : [m, q]))
 
   // ── Hücre ──
+  const home = (m, q) => refocus(`.pl-cell[data-c="${m}|${q}"]`)
   const closed = (key) => toast("Ay kilitli", { action: { label: "Kilidi aç", run: () => toast("Kilit açıldı", { undo: toggleLock(key) }) } })
   const open = (m, q, el, typed) => { const key = months[m]; if (s.locks[key]) { closed(key); return } const c = w.ledger(unit)[m].cells[q]; setEdit({ m, q, month: key, family: FAMILIES[q], value: c.value, el: { current: el }, typed, pop: true, why: c.edit?.why ?? last.current }) }
   const grab = {
@@ -43,12 +45,12 @@ export default function Plan() {
     end: (el) => { const g = grabbed.current; grabbed.current = null; if (!g?.value) return; cancelAnimationFrame(g.raf); setEdit({ m: g.m, q: g.q, month: g.month, family: g.family, value: g.value, el: { current: el }, pop: true, why: g.c.edit?.why ?? last.current }) },
     cancel: () => { grabbed.current = null; setEdit(null) },
   }
-  const apply = (why) => { const e = edit; setEdit(null); if (!e) return; const c = w.ledger(unit)[e.m].cells[e.q]; if (!e.value || (Math.abs(e.value / c.value - 1) < 0.0006 && (c.edit?.why ?? why) === why)) return; last.current = why; const undo = editCell(e.month, e.family, w.factorFor(e.month, e.family, e.value, unit), why); if (undo) toast(`${month(rows[e.m].date)} ${shortFamily(e.family)}: ${f(e.value)}`, { undo }) }
-  const clear = (m, q) => { const key = months[m]; if (!w.ledger(unit)[m].cells[q].edit) return; if (s.locks[key]) { closed(key); return } setEdit(null); toast("Sisteme döndü", { undo: clearCell(key, FAMILIES[q]) }) }
+  const apply = (why) => { const e = edit; setEdit(null); if (!e) return; home(e.m, e.q); const c = w.ledger(unit)[e.m].cells[e.q]; if (!e.value || (Math.abs(e.value / c.value - 1) < 0.0006 && (c.edit?.why ?? why) === why)) return; last.current = why; const undo = editCell(e.month, e.family, w.factorFor(e.month, e.family, e.value, unit), why); if (undo) toast(`${month(rows[e.m].date)} ${shortFamily(e.family)}: ${f(e.value)}`, { undo }) }
+  const clear = (m, q) => { const key = months[m]; if (!w.ledger(unit)[m].cells[q].edit) return; if (s.locks[key]) { closed(key); return } setEdit(null); home(m, q); toast("Sisteme döndü", { undo: clearCell(key, FAMILIES[q]) }) }
   const lock = (key) => toast(s.locks[key] ? "Kilit açıldı" : "Ay kilitlendi", { undo: toggleLock(key) })
   const find = (key, family) => { if (phone) pick(key); setTimeout(() => document.querySelector(`[data-light="ay-${key}-${slug(family)}"]`)?.focus(), 60) }
   useKeys({
-    escape: () => { if (edit) { grab.cancel(); return undefined } if (!asked || query.mercek) return false; pick(null); return undefined },
+    escape: () => { if (edit) { if (edit.pop) home(edit.m, edit.q); grab.cancel(); return undefined } if (!asked || query.mercek) return false; pick(null); return undefined },
     "mod+z": (e) => { if (e.target.closest?.("input")) return false; const l = store.undo(); if (l) toast(`${l} geri alındı`); return undefined },
   })
 
@@ -56,28 +58,31 @@ export default function Plan() {
   return (
     <div className="pl">
       <Stage className="pl-stage" height={phone ? "19rem" : "max(19rem, calc(100dvh - 12.5rem - 9 * var(--pl-row)))"}>
-        <Columns rows={rows} haze={hazeOf(w, unit)} dry={useDry(months, s.locks)} on={on ? months.indexOf(on) : null} hover={edit ? edit.m : hover[0]} family={edit ? edit.q : hover[1] ?? -1} onPick={(i) => pick(months[i] === asked && !phone ? null : months[i])} onHover={over} format={f} phone={phone} still={!!edit} />
+        <Columns rows={rows} haze={hazeOf(w, unit)} dry={dry} on={on ? months.indexOf(on) : null} hover={edit ? edit.m : hover[0]} family={edit ? edit.q : hover[1] ?? -1} onPick={(i) => pick(months[i] === asked && !phone ? null : months[i])} onHover={over} format={f} phone={phone} still={!!edit} />
         <Hero sub={<><b className="pl-gap" data-down={t.gap < 0 || undefined}>{t.gap > 0 ? "+" : ""}{f(t.gap)}</b><span>hedefe</span><Edits rows={rows} unit={unit} onFind={find} /></>}>
-          <Why rows={[...why, { label: "Plan", text: f(t.mid, unit === "lira" ? 2 : undefined), total: true }]} source="Gerçekleşen, tahmin ve düzeltme"><Num className="ty-big" v={t.mid} {...numOf(unit)} digits={unit === "lira" ? 2 : undefined} still={!!edit} /></Why>
+          <Why rows={[...why, { label: "Plan", text: f(t.mid), total: true }]} source="Gerçekleşen, tahmin ve düzeltme"><Num className="ty-big" v={t.mid} {...numOf(unit, t.mid)} still={!!edit} /></Why>
         </Hero>
         {!phone && <div className="ty-hero-side"><Chain /></div>}
       </Stage>
+      {phone && <div className="pl-map" onPointerDown={(e) => { const b = e.currentTarget.getBoundingClientRect(); pick(months[Math.min(11, Math.max(0, Math.floor(((e.clientX - b.left) / b.width) * 12)))]) }}><Relief bare draft={!!edit} gaps={FAMILIES.map((_, q) => rows.map((m) => m.cells[q].value / m.cells[q].target - 1))} dry={dry} /><i style={{ left: `${(months.indexOf(on) / 12) * 100}%` }} /></div>}
       {phone && <div className="pl-chain-row"><Chain phone /></div>}
-      <div className="pl-sheet"><Book rows={rows} unit={unit} locks={s.locks} on={on} live={edit ? [edit.m, edit.q] : null} phone={phone} onMonth={pick} onLock={lock} onHover={over} grab={grab} open={open} onClear={clear} /></div>
+      <div className="pl-sheet"><Book rows={rows} unit={unit} locks={s.locks} dry={dry} on={on} live={edit ? [edit.m, edit.q] : null} phone={phone} onMonth={pick} onLock={lock} onHover={over} grab={grab} open={open} onClear={clear} /></div>
       <Dock flow>
         <Segmented label="Birim" value={unit} onChange={(u) => { setEdit(null); view.set({ unit: u }) }} options={[{ id: "lira", label: "₺" }, { id: "ton", label: "ton" }]} /><hr />
         {s.byCalendar ? <Button kind="ghost" icon={CalendarSyncIcon} lit aria-pressed tip="Hedef bu yılın bayramlarında" onClick={() => toast("Hedef eski takvimde", { undo: followCalendar(false) })}>{phone ? "Takvim" : "Takvime uydu"}</Button>
           : <Button kind="light" size="sm" tip="Hedefi bu yılın bayramlarına dağıt" onClick={() => toast("Hedef takvime uydu", { undo: followCalendar() })}><Orb size={16} follow={false} />{phone ? "Takvim" : "Takvime uydur"}</Button>}<hr />
         <Button kind="ghost" icon={FileExportIcon} tip={phone ? undefined : "Excel indir"} aria-label="Planı Excel olarak indir" onClick={exportPlan}>{!phone && "XLSX"}</Button>
       </Dock>
-      {edited && <EditPop key={`${edit.m}|${edit.q}`} el={edit.el} title={`${month(rows[edit.m].date, true)}, ${shortFamily(edit.family).toLocaleLowerCase("tr")}`} unit={unit} cell={edited} value={edit.value ?? edited.value} typed={edit.typed} why={edit.why} onValue={(value) => setEdit((e) => e && { ...e, value })} onApply={apply} onCancel={() => setEdit(null)} onReset={() => clear(edit.m, edit.q)} />}
+      {edited && <EditPop key={`${edit.m}|${edit.q}`} el={edit.el} title={`${month(rows[edit.m].date, true)}, ${shortFamily(edit.family).toLocaleLowerCase("tr")}`} unit={unit} cell={edited} value={edit.value ?? edited.value} typed={edit.typed} why={edit.why} onValue={(value) => setEdit((e) => e && { ...e, value })} onApply={apply} onCancel={() => { setEdit(null); home(edit.m, edit.q) }} onReset={() => clear(edit.m, edit.q)} />}
     </div>
   )
 }
 
 /** Sütunlar: defterin sütunlarıyla aynı hizada */
-function Columns({ rows, haze, dry, on, hover, family, onPick, onHover, format, phone, still }) {
-  const [ref, { w, h }] = useSize(), cv = useRef(null), [theme] = useTheme(), reveal = useReveal(1400, w > 0 ? 1 : 0), rem = 16, gut = phone ? 12 : 30 + 6.25 * rem, end = phone ? 12 : 30 + 5 * rem, step = (w - gut - end) / 12, base = h - (phone ? 26 : 2), top = phone ? 138 : 138
+function Columns({ rows: raw, haze, dry, on, hover, family, onPick, onHover, format, phone, still }) {
+  const [ref, { w, h }] = useSize(), cv = useRef(null), [theme] = useTheme(), reveal = useReveal(1250, w > 0 ? 1 : 0), rem = 16, gut = phone ? 12 : 30 + 6.25 * rem, end = phone ? 12 : 30 + 5 * rem, step = (w - gut - end) / 12, base = h - (phone ? 26 : 2), top = phone ? 138 : 164
+  // Hedef değişince tel yerine yaylanır
+  const year = raw.reduce((a, m) => a + (m.target ?? 0), 0) || 1, wire = useSpring(raw.map((m) => (m.target ?? 0) / year), { stiffness: 150, damping: 20 }), rows = raw.map((m, i) => ({ ...m, aim: m.target == null ? null : wire[i] * year }))
   const roof = Math.max(...rows.map((m) => Math.max(m.target ?? 0, m.value * 1.03))), held = useRef(roof); if (!still) held.current = roof
   const y = linear([0, Math.max(held.current, roof)], [base, top]), x = (i) => gut + i * step
   useEffect(() => {

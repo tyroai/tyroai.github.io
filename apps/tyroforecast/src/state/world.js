@@ -30,11 +30,13 @@ function build(what) {
   const weekly = (sel = {}, unit = "lira", n = N) => once(`w${n}${unit}${selKey(sel)}`, () => { const out = new Array(H).fill(0); for (const [f, v] of raw(sel, unit, n)) for (let i = 0; i < H; i++) out[i] += v[i] * kw(f, i, n); return out })
   /** Işık: { at, weeks, mid, lo, hi, paths }; n: tahminin çıktığı hafta (N: bugün), h: hafta sayısı */
   const run = (sel = {}, unit = "lira", n = N, h = H) => once(`u${n}${h}${unit}${selKey(sel)}`, () => ({ at: n, weeks: ALL.slice(n, n + h), ...spread(weekly(sel, unit, n).slice(0, h), noiseOf(sel, unit === "kar" ? "lira" : unit, n), h) }))
-  const actual = (sel, unit, key) => { const { v } = seriesOf(sel, unit); return sum(weeksOfMonth(key), ([i, f]) => (i < N ? v[i] * f : 0)) }
+  /** Ayın gerçekleşen kârı: satış × (o günkü net fiyat − maliyet) */
+  const earned = (sel, key) => sum(weeksOfMonth(key), ([i, f]) => (i < N ? f * sum(pick(sel), (c) => CELLS[c].kg[i] * (NET[CELLS[c].pi][i] - ITEMS[CELLS[c].pi].cost)) : 0))
+  const actual = (sel, unit, key) => { if (unit === "kar") return earned(sel, key); const { v } = seriesOf(sel, unit); return sum(weeksOfMonth(key), ([i, f]) => (i < N ? v[i] * f : 0)) }
 
   /** 12 ay: { key, date, value (gerçekleşen + tahmin), sistem (düzeltmesiz), done (gerçekleşen kısım), last (geçen yıl), target, k } */
   const months = (sel = {}, unit = "lira") => once(`m${unit}${selKey(sel)}`, () => MONTHS.map((m) => {
-    const done = unit === "kar" ? 0 : actual(sel, unit, m.key), ws = weeksOfMonth(m.key).filter(([i]) => i >= N)
+    const done = actual(sel, unit, m.key), ws = weeksOfMonth(m.key).filter(([i]) => i >= N)
     let value = done, sistem = done
     for (const [f, v] of raw(sel, unit)) { const s = sum(ws, ([i, q]) => v[i - N] * q); sistem += s; value += s * K[f * 12 + m.i] }
     return { ...m, value, sistem, done, k: sistem > done ? (value - done) / (sistem - done) : 1, last: unit === "kar" ? null : sum(weeksOfMonth(yearBefore(m.key)), ([i, f]) => (i < N ? seriesOf(sel, unit).v[i] : weekly(sel, unit)[i - N]) * f), target: unit === "kar" ? null : targetOf(sel, unit, m.i, what.byCalendar) }
@@ -52,7 +54,7 @@ function build(what) {
   /** Kahraman rakam: { mid, lo, hi, last, yoy, target, gap, odds (hedefi aşma olasılığı), width (yarı aralık / orta) } */
   const total = (sel = {}, unit = "lira", m = 12) => once(`t${m}${unit}${selKey(sel)}`, () => { const s = sums(sel, unit, m), a = pathSums(sel, unit, m), lo = a[PATHS * 0.1], hi = a[PATHS * 0.9 - 1]; return { ...s, lo, hi, width: (hi - lo) / 2 / s.mid, odds: a.filter((x) => x >= s.target).length / PATHS } })
   /** Dört ölçü bir arada: { ton, lira, kar, marj } */
-  const measures = (sel = {}, m = 12) => { const ton = sums(sel, "ton", m).mid, lira = sums(sel, "lira", m).mid, kar = sums(sel, "kar", m).mid, fut = lira - sum(months(sel, "lira").slice(0, m), (x) => x.done); return { ton, lira, kar, marj: kar / fut } }
+  const measures = (sel = {}, m = 12) => { const ton = sums(sel, "ton", m).mid, lira = sums(sel, "lira", m).mid, kar = sums(sel, "kar", m).mid; return { ton, lira, kar, marj: kar / lira } }
   /** Son 13 hafta (ton) geçen yılın aynı haftalarına göre */
   const pulse = (sel = {}) => pulseOf(sel)
 
@@ -77,8 +79,8 @@ function build(what) {
       for (const c of pick(sel)) { const x = CELLS[c], j = c * H + i, b = N + i - 52, u0 = unit === "ton" ? 0.001 : NET[x.pi][b], k = KW[x.fi * H + i], v1 = p.kg[j] * k * (unit === "ton" ? 0.001 : p.net[j]), o = pastParts(c, b), a = p.parts.subarray(j * L, j * L + L), z = w * logMean(v1, x.kg[b] * u0)
         g.egilim += z * (a[1] - o[1]); g.takvim += z * (a[3] - o[3]); g.fiyat += z * (a[4] - o[4]); g.kampanya += z * (a[5] - o[5]); g.duzeltme += z * (a[6] + Math.log(k))
         if (unit !== "ton") { const s = Math.log(1 - p.off[j]), s0 = Math.log(1 - 0.08 * ITEMS[x.pi].promo[b]); g.kampanya += z * (s - s0); g.fiyat += z * (Math.log(p.net[j] / u0) - s + s0) } } }
-    const name = { egilim: "Eğilim", takvim: "Takvim", fiyat: "Fiyat", kampanya: "Kampanya", duzeltme: "Düzeltme" }
-    return [{ key: "gecen", label: "Geçen yıl", v: t.last }, ...Object.entries(g).filter(([k, v]) => k !== "duzeltme" || Math.abs(v) > 1e-9).map(([key, v]) => ({ key, label: name[key], v })), { key: "diger", label: "Açıklanamayan", v: t.mid - t.last - sum(Object.values(g)) }, { key: "tahmin", label: "Tahmin", v: t.mid }]
+    const name = { egilim: "Talep", takvim: "Takvim", fiyat: "Fiyat", kampanya: "Kampanya", duzeltme: "Düzeltme" }
+    return [{ key: "gecen", label: "Geçen yıl", v: t.last }, ...Object.entries(g).filter(([k, v]) => k !== "duzeltme" || Math.abs(v) > 1e-9).map(([key, v]) => ({ key, label: name[key], v })), { key: "diger", label: "Kalan", v: t.mid - t.last - sum(Object.values(g)) }, { key: "tahmin", label: "Tahmin", v: t.mid }]
   })
 
   /** Ürün satırları: { code, name, family, value, last, yoy, lo, hi, width, share, pulse, esneklik } */

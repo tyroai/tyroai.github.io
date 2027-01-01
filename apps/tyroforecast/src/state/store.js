@@ -38,13 +38,10 @@ export const view = createStore({ unit: "lira", months: 12, prism: false }, { ke
 /** Kaydetmeden deneme (sürüklerken): { levers?, event?: { id, date?, len?, pct? } | null } */
 export const draft = createStore({ levers: null, event: null })
 
-/** Yalnız değişen alanları geri alan eylem: araya başka eylem girse de doğru çalışır */
+/** Yalnız kendi değiştirdiğini geri alan eylem (sonrakilere dokunmaz); hiçbir şey değişmediyse null. Ad "… geri alındı" diye okunur */
 function act(label, fn) {
-  const was = store.get(), next = { ...was, ...fn(was) }, keys = Object.keys(next).filter((k) => next[k] !== was[k])
-  if (!keys.length) return null
-  store.commit(next, label)
-  const mine = store.get()
-  return () => { if (store.get() === mine) store.undo(); else store.commit((s) => ({ ...s, ...Object.fromEntries(keys.map((k) => [k, was[k]])) }), `${label} geri alındı`) }
+  const was = store.get(), patch = fn(was) ?? {}, next = { ...was, ...patch }
+  return Object.keys(patch).every((k) => JSON.stringify(next[k]) === JSON.stringify(was[k])) ? null : store.commit(next, label)
 }
 const without = (o, k) => { const { [k]: _, ...rest } = o; return rest }
 /** Onaydan sonra değişen plan yeniden onay ister */
@@ -56,54 +53,54 @@ const inside = (date) => iso(ALL[clamp(weekIndex(date), N, N + H - 6)])
 // ── Kollar ──
 /** Kaydırırken: setLevers yalnız dener (geri alma geçmişine girmez) */
 export const tryLevers = (patch) => draft.set((d) => ({ ...d, levers: patch ? { ...(d.levers ?? store.get().levers), ...patch } : null }))
-export const commitLevers = (patch) => { const l = { ...store.get().levers, ...(draft.get().levers ?? {}), ...patch }; draft.set({ levers: null }); return act("Kol oynadı", () => ({ levers: l })) }
+export const commitLevers = (patch) => { const l = { ...store.get().levers, ...(draft.get().levers ?? {}), ...patch }; draft.set({ levers: null }); return act("Kol", () => ({ levers: l })) }
 /** Denemeyi bırak: kollar plandaki hâline döner */
-export const dropTrial = () => { draft.set({ levers: null }); return act("Deneme bırakıldı", (s) => ({ levers: s.base })) }
+export const dropTrial = () => { draft.set({ levers: null }); return act("Bırakma", (s) => ({ levers: s.base })) }
 /** Ufuk'taki denemeyi plana al */
-export const adoptTrial = () => act("Deneme plana alındı", (s) => ({ base: s.levers, adopted: null, ...reopen(s) }))
+export const adoptTrial = () => act("Plana alma", (s) => ({ base: s.levers, adopted: null, ...reopen(s) }))
 
 // ── Olaylar ──
 /** ev: { kind: "kampanya" | "zam", date | week (mutlak hafta), len, pct, name?, code?, family?, region? } → { id, undo } */
 export function addEvent(ev) {
   const id = uid(ev.kind), date = inside(ev.date ?? iso(ALL[clamp(ev.week, N, N + H - 1)]))
-  const undo = act(ev.kind === "zam" ? "Zam eklendi" : "Kampanya eklendi", (s) => ({ events: [...s.events, { len: ev.kind === "zam" ? 1 : 3, pct: ev.kind === "zam" ? 0.05 : 0.08, name: ev.kind === "zam" ? "Zam" : "Kampanya", by: ME.name, ...ev, week: undefined, id, date }].sort((a, b) => (a.date < b.date ? -1 : 1)), ...reopen(s) }))
+  const undo = act(ev.kind === "zam" ? "Zam" : "Kampanya", (s) => ({ events: [...s.events, { len: ev.kind === "zam" ? 1 : 3, pct: ev.kind === "zam" ? 0.05 : 0.08, name: ev.kind === "zam" ? "Zam" : "Kampanya", by: ME.name, ...ev, week: undefined, id, date }].sort((a, b) => (a.date < b.date ? -1 : 1)), ...reopen(s) }))
   return { id, undo }
 }
 /** Sürüklerken dene: tryEvent(id, { weeks: +2 }) ya da { len, pct }; bırakınca commitEvent aynı yamayla */
 const patched = (e, { weeks = 0, ...p }) => ({ ...e, ...p, ...(weeks ? { date: inside(addDays(new Date(`${e.date}T00:00`), weeks * 7)) } : null), ...(p.len ? { len: clamp(Math.round(p.len), 1, 12) } : null) })
 export const tryEvent = (id, patch) => { const e = store.get().events.find((x) => x.id === id); draft.set({ event: e && patch ? patched(e, patch) : null }) }
-export const commitEvent = (id, patch) => { draft.set({ event: null }); return act("Olay değişti", (s) => ({ events: s.events.map((e) => (e.id === id ? patched(e, patch) : e)), ...reopen(s) })) }
-export const removeEvent = (id) => { draft.set({ event: null }); return act("Olay silindi", (s) => ({ events: s.events.filter((e) => e.id !== id), ...reopen(s) })) }
+export const commitEvent = (id, patch) => { draft.set({ event: null }); return act("Olay değişikliği", (s) => ({ events: s.events.map((e) => (e.id === id ? patched(e, patch) : e)), ...reopen(s) })) }
+export const removeEvent = (id) => { draft.set({ event: null }); return act("Kaldırma", (s) => ({ events: s.events.filter((e) => e.id !== id), ...reopen(s) })) }
 
 // ── Senaryolar ──
 /** Ufuk'taki denemeyi adla kaydet → { id, undo } */
-export function saveScenario(name, levers = store.get().levers, extra = []) { const id = uid("sen"); return { id, undo: act("Senaryo kaydedildi", (s) => ({ scenarios: [...s.scenarios, { id, name: name.trim() || "Adsız", levers: { ...levers }, extra, by: ME.name, made: iso(today()) }] })) } }
-export const editScenario = (id, patch) => act("Senaryo değişti", (s) => ({ scenarios: s.scenarios.map((x) => (x.id === id ? { ...x, ...patch, levers: { ...x.levers, ...patch.levers } } : x)) }))
-export const removeScenario = (id) => act("Senaryo silindi", (s) => ({ scenarios: s.scenarios.filter((x) => x.id !== id) }))
+export function saveScenario(name, levers = store.get().levers, extra = []) { const id = uid("sen"); return { id, undo: act("Senaryo", (s) => ({ scenarios: [...s.scenarios, { id, name: name.trim() || "Adsız", levers: { ...levers }, extra, by: ME.name, made: iso(today()) }] })) } }
+export const editScenario = (id, patch) => act("Senaryo değişikliği", (s) => ({ scenarios: s.scenarios.map((x) => (x.id === id ? { ...x, ...patch, levers: { ...x.levers, ...patch.levers } } : x)) }))
+export const removeScenario = (id) => act("Senaryo silme", (s) => ({ scenarios: s.scenarios.filter((x) => x.id !== id) }))
 /** Senaryoyu plana al: kolları ve ek olayları planın olur */
-export const adoptScenario = (id) => act("Senaryo plana alındı", (s) => { const x = s.scenarios.find((q) => q.id === id); return x && { base: x.levers, levers: x.levers, adopted: id, events: [...s.events, ...x.extra.filter((e) => !s.events.some((q) => q.id === e.id))], ...reopen(s) } })
+export const adoptScenario = (id) => act("Plana alma", (s) => { const x = s.scenarios.find((q) => q.id === id); return x && { base: x.levers, levers: x.levers, adopted: id, events: [...s.events, ...x.extra.filter((e) => !s.events.some((q) => q.id === e.id))], ...reopen(s) } })
 /** Planı kolsuz hâline döndür */
-export const clearBase = () => act("Plan sistem tahminine döndü", (s) => ({ base: ZERO, levers: ZERO, adopted: null, events: s.events.filter((e) => !s.scenarios.some((x) => x.extra.some((q) => q.id === e.id))), ...reopen(s) }))
+export const clearBase = () => act("Sisteme dönüş", (s) => ({ base: ZERO, levers: ZERO, adopted: null, events: s.events.filter((e) => !s.scenarios.some((x) => x.extra.some((q) => q.id === e.id))), ...reopen(s) }))
 
 // ── Plan ──
 export const WHY = ["Proje siparişi", "Rakip girdi", "Bayi sözü", "Stok yok", "Hava koşulu", "Kampanya payı"]
 /** Hücreyi düzelt. k: sistem tahmininin çarpanı (değerden bulmak için dünya.factorFor). Kilitli ayda null döner. */
-export const editCell = (month, family, k, why = WHY[0]) => (store.get().locks[month] || !Number.isFinite(k) ? null : act("Hücre düzeltildi", (s) => ({ cells: { ...s.cells, [`${month}|${family}`]: { k: clamp(k, 0.2, 3), why, by: ME.name, at: iso(today()) } }, ...reopen(s) })))
-export const clearCell = (month, family) => (store.get().locks[month] ? null : act("Hücre sisteme döndü", (s) => ({ cells: without(s.cells, `${month}|${family}`), ...reopen(s) })))
-export const toggleLock = (month) => act("Kilit değişti", (s) => ({ locks: s.locks[month] ? without(s.locks, month) : { ...s.locks, [month]: true } }))
+export const editCell = (month, family, k, why = WHY[0]) => (store.get().locks[month] || !Number.isFinite(k) ? null : act("Hücre", (s) => ({ cells: { ...s.cells, [`${month}|${family}`]: { k: clamp(k, 0.2, 3), why, by: ME.name, at: iso(today()) } }, ...reopen(s) })))
+export const clearCell = (month, family) => (store.get().locks[month] ? null : act("Sisteme dönüş", (s) => ({ cells: without(s.cells, `${month}|${family}`), ...reopen(s) })))
+export const toggleLock = (month) => act("Kilit", (s) => ({ locks: s.locks[month] ? without(s.locks, month) : { ...s.locks, [month]: true } }))
 /** Onay zinciri; ilk kişi planı hazırlar ve gönderir */
 export const CHAIN = [["Ömer Gümüş", "Hazırladı"], ["Selin Aydın", "Satış"], ["Can Yıldız", "Finans"], ["Mert Aksoy", "Operasyon"], ["Haluk Erim", "Son onay"]].map(([name, duty]) => ({ person: person(name), duty }))
 /** Sıradaki kişi onaylar (ilk basış: onaya gönder). Son onayda bütün aylar kilitlenir. */
-export const approveNext = () => act("Onay ilerledi", (s) => { const { step } = s.round; if (step >= CHAIN.length) return {}; const done = step + 1 === CHAIN.length; return { round: { step: step + 1, log: [...(step ? s.round.log : []), { who: CHAIN[step].person.name, at: iso(today()) }] }, ...(done ? { locks: Object.fromEntries(MONTHS.map((m) => [m.key, true])) } : null) } })
-export const recallPlan = () => act("Plan geri çekildi", () => ({ round: { step: 0, log: [] }, locks: { [MONTHS[0].key]: true } }))
+export const approveNext = () => act("Onay", (s) => { const { step } = s.round; if (step >= CHAIN.length) return {}; const done = step + 1 === CHAIN.length; return { round: { step: step + 1, log: [...(step ? s.round.log : []), { who: CHAIN[step].person.name, at: iso(today()) }] }, ...(done ? { locks: Object.fromEntries(MONTHS.map((m) => [m.key, true])) } : null) } })
+export const recallPlan = () => act("Geri çekme", () => ({ round: { step: 0, log: [] }, locks: { [MONTHS[0].key]: true } }))
 /** Hedefin aylara dağılımını bu yılın bayram takvimine uydur */
-export const followCalendar = (on = true) => act("Hedef takvime uydu", (s) => ({ byCalendar: on, ...reopen(s) }))
+export const followCalendar = (on = true) => act("Hedef takvimi", (s) => ({ byCalendar: on, ...reopen(s) }))
 
 // ── TYRO düzeltmeleri ──
-export const applyFix = (code, push) => act("Düzeltme uygulandı", (s) => ({ fixes: { ...s.fixes, [code]: push }, ...reopen(s) }))
-export const clearFix = (code) => act("Düzeltme kaldırıldı", (s) => ({ fixes: without(s.fixes, code), ...reopen(s) }))
-export const applyFixes = (map) => act("Düzeltmeler uygulandı", (s) => ({ fixes: { ...s.fixes, ...map }, ...reopen(s) }))
+export const applyFix = (code, push) => act("Düzeltme", (s) => ({ fixes: { ...s.fixes, [code]: push }, ...reopen(s) }))
+export const clearFix = (code) => act("Düzeltmeyi kaldırma", (s) => ({ fixes: without(s.fixes, code), ...reopen(s) }))
+export const applyFixes = (map) => act("Düzeltmeler", (s) => ({ fixes: { ...s.fixes, ...map }, ...reopen(s) }))
 /** Belirsiz üründe temkinli pay: ln çarpan (ör. −0,08) */
 export const setGuard = (code, v) => act("Temkinli pay", (s) => ({ guards: v ? { ...s.guards, [code]: v } : without(s.guards, code), ...reopen(s) }))
 /** Demoyu başa al */
-export const resetAll = () => { draft.set({ levers: null, event: null }); return act("Baştan başladı", () => first()) }
+export const resetAll = () => { draft.set({ levers: null, event: null }); return act("Sıfırlama", () => first()) }

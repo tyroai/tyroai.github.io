@@ -62,8 +62,9 @@ export function ground({ g, w, orb, x, y, base, top, c, reveal, quiet, ahead }, 
 }
 /** Işık havuzu: küreden ileri açılan yumuşak koni ve kürenin çevresindeki hale */
 export function pool({ g, w, h, base, orb, dark, c, reveal, quiet }) {
-  const R = Math.max(w - orb.x, 260) * 1.05, cone = light2d(w, h, (q) => {
-    const p = stops(q.createRadialGradient(orb.x, orb.y, 4, orb.x, orb.y, R), [[0, alpha(c.hi, dark ? 0.36 : 0.62)], [0.3, alpha(c.hi, dark ? 0.15 : 0.24)], [1, alpha(c.hi, dark ? 0.02 : 0.03)]])
+  // Yanış: ışık bir an parlar, sonra yerine oturur
+  const flare = 1 + 0.75 * Math.sin(Math.PI * Math.min(1, reveal)) ** 2, lit = (a) => Math.min(1, a * flare), R = Math.max(w - orb.x, 260) * 1.05, cone = light2d(w, h, (q) => {
+    const p = stops(q.createRadialGradient(orb.x, orb.y, 4, orb.x, orb.y, R), [[0, alpha(c.hi, lit(dark ? 0.36 : 0.62))], [0.3, alpha(c.hi, lit(dark ? 0.15 : 0.24))], [1, alpha(c.hi, dark ? 0.02 : 0.03)]])
     q.fillStyle = p; q.fillRect(0, 0, w, h)
     q.globalCompositeOperation = "destination-in"
     q.fillStyle = stops(q.createConicGradient(-Math.PI, orb.x, orb.y), [[0, 0], [0.22, 0], [0.33, 0.55], [0.43, 1], [0.57, 1], [0.67, 0.55], [0.78, 0], [1, 0]].map(([t, v]) => [t, `rgba(0,0,0,${v})`]))
@@ -71,15 +72,16 @@ export function pool({ g, w, h, base, orb, dark, c, reveal, quiet }) {
     q.fillStyle = stops(q.createLinearGradient(0, base - 90, 0, h - 12), [[0, "#000"], [1, "rgba(0,0,0,0)"]]); q.fillRect(0, 0, w, h)
   })
   g.save(); g.globalAlpha = reveal * (1 - 0.72 * quiet); g.drawImage(cone, 0, 0, w, h); g.globalAlpha = reveal
-  g.fillStyle = stops(g.createRadialGradient(orb.x, orb.y, 8, orb.x, orb.y, 150), [[0, alpha(c.hi, dark ? 0.5 : 0.7)], [0.35, alpha(c.hi, dark ? 0.16 : 0.22)], [1, alpha(c.hi, 0)]])
+  g.fillStyle = stops(g.createRadialGradient(orb.x, orb.y, 8, orb.x, orb.y, 150), [[0, alpha(c.hi, lit(dark ? 0.5 : 0.7))], [0.35, alpha(c.hi, lit(dark ? 0.16 : 0.22))], [1, alpha(c.hi, 0)]])
   g.fillRect(orb.x - 150, orb.y - 150, 300, 300); g.restore()
 }
 /** Işık demeti: yüzlerce olası yol, ortasında en olası yolun çekirdeği. front: tayf dalgasının geldiği yer; onun solu artık demet değildir */
 export function beam(s, run, tone, { strong = true, front = 0, n = run.paths.length } = {}) {
   const { g, w, h, at, ahead, x, y, orb, dark, c, reveal } = s, edge = orb.x + (w - orb.x) * reveal + 2, end = Math.min(ahead + 2, run.mid.length), WAVE = 90
   if (front > w + WAVE) return
-  const keep = (px) => (front ? smooth((px - front + WAVE) / WAVE) : 1), span = w - orb.x || 1
-  const grade = (f) => { const gr = g.createLinearGradient(orb.x, 0, w, 0); for (let q = 0; q <= 14; q++) { const t = q / 14; gr.addColorStop(t, f(t, keep(orb.x + t * span))) } return gr }
+  // Açılışta ışığın ucu dik kesilmez: karanlığa doğru erir
+  const tip = (px) => (reveal < 1 ? smooth((edge - px) / mix(40, 190, Math.sin(Math.PI * reveal))) : 1), keep = (px) => tip(px) * (front ? smooth((px - front + WAVE) / WAVE) : 1), span = w - orb.x || 1, STOPS = reveal < 1 ? 28 : 14
+  const grade = (f) => { const gr = g.createLinearGradient(orb.x, 0, w, 0); for (let q = 0; q <= STOPS; q++) { const t = q / STOPS; gr.addColorStop(t, f(t, keep(orb.x + t * span))) } return gr }
   g.save(); g.beginPath(); g.rect(orb.x - 40, 0, edge - orb.x + 40, h); g.clip()
   g.lineJoin = "round"; g.lineCap = "round"
   g.save()

@@ -2,18 +2,19 @@
 import { memo, useRef, useState } from "react"
 import LockKeyholeIcon from "@hugeicons/core-free-icons/LockKeyholeIcon"
 import LockKeyholeOpenIcon from "@hugeicons/core-free-icons/LockKeyholeOpenIcon"
-import { Icon, clamp, month, monthYear, pct, slug } from "@tyro/ui"
+import { Icon, clamp, month, monthYear, pct, signedPct, slug } from "@tyro/ui"
 import { FAMILIES, fmt, shortFamily } from "../state/index.js"
 import { cellText } from "./Plan.Edit.jsx"
+import { Relief } from "./Plan.Relief.jsx"
 
-const FULL = 0.14 // çubuğun dolduğu fark
+const DAMP = [0], FULL = 0.14 // çubuğun dolduğu fark
 const Bar = ({ gap }) => { const a = Math.min(1, Math.abs(gap) / FULL) * 50; return <i className="pl-bar" data-down={gap < 0 || undefined}><u style={{ width: `${a}%`, left: gap < 0 ? `${50 - a}%` : "50%" }} /></i> }
 const Cell = memo(function Cell({ id, text, gap, label, tip, edited, locked, on, live, tab, light }) {
   return <button type="button" role="gridcell" className="pl-cell" data-c={id} data-light={light} data-edited={edited || undefined} data-locked={locked || undefined} data-on={on || undefined} data-live={live || undefined} tabIndex={tab ? 0 : -1} aria-label={label} aria-readonly={locked || undefined} data-tip={tip}><span>{text}</span><Bar gap={gap} /></button>
 })
 
 /** grab: { start(m, f), move(oran), end(el) } sürüklerken; open(m, f, el, yazılan) pencere */
-export function Book({ rows, unit, locks, on, live, phone, onMonth, onLock, onHover, grab, open, onClear }) {
+export function Book({ rows, unit, locks, dry, on, live, phone, onMonth, onLock, onHover, grab, open, onClear }) {
   const box = useRef(null), drag = useRef(null), [at, setAt] = useState([Math.max(0, rows.findIndex((m) => !locks[m.key])), 0]), f = fmt(unit)
   const col = Math.max(0, rows.findIndex((m) => m.key === on)), year = FAMILIES.map((family, q) => { const v = rows.reduce((a, m) => [a[0] + m.cells[q].value, a[1] + m.cells[q].target], [0, 0]); return { family, v: v[0], gap: v[0] / v[1] - 1 } })
   const cellOf = (e) => { const el = e.target.closest?.(".pl-cell"); return el && { el, pos: el.dataset.c.split("|").map(Number) } }
@@ -33,7 +34,7 @@ export function Book({ rows, unit, locks, on, live, phone, onMonth, onLock, onHo
     else if (e.key === "Delete" || e.key === "Backspace") { e.preventDefault(); onClear(m, q) } else if (e.key.toLowerCase() === "l" && !e.metaKey && !e.ctrlKey) { e.preventDefault(); onLock(rows[m].key) }
   }
   const cell = (m, i, q) => { const c = m.cells[q], g = c.value / c.target - 1, locked = !!locks[m.key], isLive = live?.[0] === i && live[1] === q
-    return <Cell key={m.key} id={`${i}|${q}`} text={cellText(unit, c.value)} gap={g} locked={locked} edited={!!c.edit} on={on === m.key} live={isLive} tab={phone ? q === at[1] : at[0] === i && at[1] === q} light={`ay-${m.key}-${slug(c.family)}`} label={`${monthYear(m.date)}, ${c.family}: ${f(c.value)}, hedefe ${pct(g, 1)}${locked ? ", kilitli" : ""}`} tip={isLive ? undefined : c.edit ? `${c.edit.why} · ${c.edit.by}` : `Hedef ${f(c.target)}`} /> }
+    return <Cell key={m.key} id={`${i}|${q}`} text={cellText(unit, c.value)} gap={g} locked={locked} edited={!!c.edit} on={on === m.key} live={isLive} tab={phone ? q === at[1] : at[0] === i && at[1] === q} light={`ay-${m.key}-${slug(c.family)}`} label={`${monthYear(m.date)}, ${c.family}: ${f(c.value)}, hedefe ${pct(g, 1)}${locked ? ", kilitli" : ""}`} tip={isLive ? undefined : c.edit ? `${c.edit.why} · ${c.edit.by}` : `Hedef ${f(c.target)} · ${signedPct(g, 1)}`} /> }
   const bind = { ref: box, onPointerDown: down, onPointerMove: move, onPointerUp: up, onPointerCancel: up, onPointerLeave: () => !drag.current && onHover(null, null), onClick: click, onKeyDown: keys }
   if (phone) {
     const m = rows[col]
@@ -44,12 +45,13 @@ export function Book({ rows, unit, locks, on, live, phone, onMonth, onLock, onHo
   }
   return (
     <div className="pl-book" role="grid" aria-label="Plan defteri" {...bind}>
+      <Relief gaps={FAMILIES.map((_, q) => rows.map((m) => m.cells[q].value / m.cells[q].target - 1))} dry={dry} draft={!!live} /><Relief side gaps={year.map((y) => [y.gap])} dry={DAMP} />
       <div role="row" className="pl-head"><span />{rows.map((m) => (
         <span key={m.key} role="columnheader" data-on={on === m.key || undefined} data-locked={!!locks[m.key] || undefined}>
           <button type="button" aria-pressed={on === m.key} onClick={() => onMonth(on === m.key ? null : m.key)} onPointerEnter={() => onHover(rows.indexOf(m), null)}><b>{month(m.date)}{m.date.getMonth() === 0 && ` ${String(m.date.getFullYear()).slice(2)}`}</b><span>{cellText(unit, m.value)}</span></button><Lock m={m} locks={locks} onLock={onLock} />
         </span>))}<span className="pl-unit">{unit === "ton" ? "ton" : "Mn ₺"}</span></div>
       {FAMILIES.map((family, q) => <div key={family} role="row" className="pl-row" data-lit={live?.[1] === q || undefined}>
-        <span role="rowheader">{shortFamily(family)}</span>{rows.map((m, i) => cell(m, i, q))}<span className="pl-year"><b>{cellText(unit, year[q].v)}</b><Bar gap={year[q].gap} /></span>
+        <span role="rowheader">{shortFamily(family)}</span>{rows.map((m, i) => cell(m, i, q))}<span className="pl-year"><b data-tip={`Hedefe ${signedPct(year[q].gap, 1)}`}>{cellText(unit, year[q].v)}</b></span>
       </div>)}
     </div>
   )

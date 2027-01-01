@@ -24,7 +24,7 @@
 .me-row { position: absolute; left: 0; top: 0; display: grid; height: 2.75rem; margin-top: -1.375rem; align-content: center; text-align: left; line-height: 1.35; white-space: nowrap; outline: 0; }
 .me-row span { font-size: 0.875rem; font-weight: 520; letter-spacing: -0.015em; overflow: clip; text-overflow: ellipsis; max-width: 15rem; }
 .me-row i { display: flex; gap: 0.5rem; align-items: center; font-style: normal; font-size: 0.75rem; color: var(--ty-ink-3); font-variant-numeric: tabular-nums; }
-.me-row:is(:hover, :focus-visible) span { color: var(--ty-light-ink); }
+.me-row:is(:hover, :focus-visible, [data-on]) span { color: var(--ty-light-ink); }
 @media (max-width: 760px) {
   .me-list { left: 1rem; right: 1rem; top: auto; bottom: calc(8.25rem + env(safe-area-inset-bottom)); display: grid; gap: 0.25rem; }
   .me-row { position: relative; height: 1.75rem; margin: 0; display: flex; justify-content: space-between; align-items: center; padding-left: 0.5rem; }

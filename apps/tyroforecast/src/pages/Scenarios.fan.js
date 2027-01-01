@@ -28,9 +28,11 @@ export function blend(a, b, t) {
   const mix = (p, q) => q.map((x, i) => p[i] + (x - p[i]) * t)
   return { ...b, goal: b.goal && a.goal ? mix(a.goal, b.goal) : b.goal, beams: b.beams.map((n) => { const o = a.beams.find((x) => x.id === n.id) ?? { mid: n.mid.map(() => 0), paths: n.paths.map((p) => p.map(() => 0)), ends: n.ends.map(() => 0) }; return { ...n, mid: mix(o.mid, n.mid), ends: mix(o.ends, n.ends), paths: n.paths.map((p, j) => (j % 2 && !n.lit ? p : mix(o.paths[j], p))) } }) }
 }
-export function domainOf({ beams, goal }) {
+/** room: küre kahraman rakamın altında kalsın diye sıfırın üstünde açılan pay */
+export function domainOf({ beams, goal }, room = 1) {
   const all = [0, ...beams.flatMap((b) => [b.ends[11], b.ends[148]]), ...(goal ?? [])], a = Math.min(...all), b = Math.max(...all), r = Math.max(b - a, 1)
-  return [a - r * 0.05, b + r * 0.05]
+  const lo = a - r * 0.05
+  return [lo, Math.max(b + r * 0.05, lo - lo * room)]
 }
 
 /**
@@ -82,6 +84,8 @@ export function paintFan(s, fan, focus, format, bump) {
   for (const b of fan.beams) if (b !== lit) { line(way(b.mid), alpha(c.paper, 0.7), 4); line(way(b.mid), c.ink3, 1.9) }
   if (lit) { g.save(); g.shadowColor = alpha(c.hi, 0.95); g.shadowBlur = 16; line(way(lit.mid), alpha(c.hi, 0.8), 6); g.restore(); line(way(lit.mid), c.core, 2.3) }
   if (fan.goal) { line(way(fan.goal), alpha(c.paper, 0.7), 4); line(way(fan.goal), c.ink, 1.35, [6, 5]) }
+  // Açılışta ışığın ucu karanlığa erir
+  if (reveal < 1) { const d = 30 + 190 * Math.sin(Math.PI * reveal); g.globalCompositeOperation = "destination-out"; g.fillStyle = grad(g, edge - d, 0, edge, 0, [[0, "rgba(0,0,0,0)"], [1, "#000"]]); g.fillRect(edge - d, 0, d + 2, h) }
   g.restore()
   // Taşan teller yukarıda ve aşağıda erir
   const far = Math.min(h, base + 150)

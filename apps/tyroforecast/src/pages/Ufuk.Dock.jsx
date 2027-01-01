@@ -9,7 +9,7 @@ import SlidersHorizontalIcon from "@hugeicons/core-free-icons/SlidersHorizontalI
 import Tick02Icon from "@hugeicons/core-free-icons/Tick02Icon"
 import UndoIcon from "@hugeicons/core-free-icons/Undo02Icon"
 import { Button, Dock, Input, Orb, Pop, Segmented, Slider, go, pct, signedPct, toast, useKeys } from "@tyro/ui"
-import { LEVERS, adoptTrial, bestWeek, commitLevers, dropTrial, fmt, saveScenario, store, tryLevers, view, worldOf } from "../state/index.js"
+import { LEVERS, adoptTrial, bestWeek, commitLevers, dropTrial, fmt, refocus, saveScenario, store, tryLevers, view, worldOf } from "../state/index.js"
 import { reach } from "../ufuk/reach.js"
 
 const read = (l, v) => (l.kind === "week" ? `${v} hf` : v ? signedPct(v, 0) : "%0")
@@ -20,7 +20,7 @@ export const nameOf = (l) => LEVERS.filter((x) => l[x.id]).sort((a, b) => Math.a
 export function UfukDock({ w, sel, unit, months, levers, trial, prism, exam, desk, onDesk, onPrism, onAdd, onToday, phone }) {
   const [pop, setPop] = useState(null), kol = useRef(null), kayit = useRef(null), [name, setName] = useState("")
   const toggle = (k) => (k === "kol" ? onDesk(!desk) : setPop((p) => (p === k ? null : k)))
-  const save = () => { const { undo } = saveScenario(name || nameOf(levers)); setPop(null); toast("Senaryo kaydedildi", { undo, action: { label: "Aç", run: () => go("senaryolar") } }) }
+  const save = () => { const { undo } = saveScenario(name || nameOf(levers)); setPop(null); refocus('[aria-label="Kaydet"]'); toast("Senaryo kaydedildi", { undo, action: { label: "Aç", run: () => go("senaryolar") } }) }
   const text = !phone
   return (
     <>
@@ -35,12 +35,12 @@ export function UfukDock({ w, sel, unit, months, levers, trial, prism, exam, des
           <Button kind="ghost" icon={PrismIcon} lit={prism} aria-pressed={!!prism} tip={text ? "Işığı ayır" : "Tayf"} tipKey={text ? "Y" : undefined} aria-label="Tayf" data-light="tayf-ac" onClick={() => onPrism(!prism)}>{text && "Tayf"}</Button>
           {trial && <span className="uf-trial"><hr />
             <span ref={kayit}><Button kind="ghost" icon={BookmarkAdd01Icon} tip="Senaryo olarak kaydet" aria-label="Kaydet" aria-expanded={pop === "kayit"} onClick={() => { setName(nameOf(levers)); toggle("kayit") }} /></span>
-            <Button kind="ink" size="sm" icon={text ? undefined : Tick02Icon} aria-label="Plana al" onClick={() => { setPop(null); toast("Plana alındı", { undo: adoptTrial() }) }}>{text && "Plana al"}</Button>
-            <Button kind="ghost" icon={Cancel01Icon} tip="Denemeyi bırak" aria-label="Denemeyi bırak" onClick={() => { setPop(null); toast("Deneme bırakıldı", { undo: dropTrial() }) }} /></span>}
+            <Button kind="ink" size="sm" icon={text ? undefined : Tick02Icon} aria-label="Plana al" onClick={() => { setPop(null); toast("Plana alındı", { undo: adoptTrial() }); refocus('[aria-label="Kollar"]') }}>{text && "Plana al"}</Button>
+            <Button kind="ghost" icon={Cancel01Icon} tip="Denemeyi bırak" aria-label="Denemeyi bırak" onClick={() => { setPop(null); toast("Deneme bırakıldı", { undo: dropTrial() }); refocus('[aria-label="Kollar"]') }} /></span>}
         </>}
       </Dock>
-      {desk && !exam && <Levers {...{ w, sel, unit, months, levers, phone }} onClose={() => { onDesk(false); kol.current?.querySelector("button").focus({ preventScroll: true }) }} />}
-      <Pop anchor={kayit} open={pop === "kayit" && trial} onClose={() => setPop(null)} side="top" align="center" pad label="Senaryo kaydet">
+      {desk && !exam && <Levers {...{ w, sel, unit, months, levers, trial, phone }} onClose={() => { onDesk(false); kol.current?.querySelector("button").focus({ preventScroll: true }) }} />}
+      <Pop anchor={kayit} open={pop === "kayit" && trial} onClose={() => { setPop(null); refocus('[aria-label="Kaydet"]') }} side="top" align="center" pad label="Senaryo kaydet">
         <form className="uf-save" onSubmit={(e) => { e.preventDefault(); save() }}><Input autoFocus aria-label="Senaryonun adı" value={name} onChange={setName} onFocus={(e) => e.target.select()} /><Button kind="ink" type="submit">Kaydet</Button></form>
       </Pop>
     </>
@@ -51,7 +51,7 @@ export function UfukDock({ w, sel, unit, months, levers, trial, prism, exam, des
  * Dört kol: dok'un üstünde açılan konsol. Masada açık kalır, sahne ona yer açar ve canlı kalır. Esc kapatır.
  * Her kolun altında tek başına getirdiği; sonda TYRO hedefe giden en kısa yolu bulur.
  */
-function Levers({ w, sel, unit, months, levers, phone, onClose }) {
+function Levers({ w, sel, unit, months, levers, trial, phone, onClose }) {
   const s = store.use(), f = fmt(unit), still = levers === s.levers, find = useMemo(() => (still ? reach(w, sel, unit, months) : null), [still, w, sel, unit, months]), [back, setBack] = useState([])
   useKeys({ escape: onClose })
   // Kol bırakılınca: o kol olmasaydı toplam ne olurdu
@@ -61,7 +61,7 @@ function Levers({ w, sel, unit, months, levers, phone, onClose }) {
   const t = still ? w.total(sel, unit, months) : null, seen = useRef(null); if (t) seen.current = t.odds
   const body = (
     <section className={`uf-levers${phone ? " ty ty-float" : ""}`} aria-label="Kollar" onPointerMove={(e) => e.stopPropagation()}>
-      {phone && <div className="uf-levers-x">{back.length > 0 && <Button size="sm" icon={UndoIcon} aria-label="Geri al" onClick={() => { back[back.length - 1](); setBack((b) => b.slice(0, -1)) }} />}<Button size="sm" icon={Cancel01Icon} aria-label="Kapat" onClick={onClose} /></div>}
+      {phone && <div className="uf-levers-x">{trial && still && <Button kind="ink" size="sm" onClick={() => { onClose(); toast("Plana alındı", { undo: adoptTrial() }) }}>Plana al</Button>}{back.length > 0 && <Button size="sm" icon={UndoIcon} aria-label="Geri al" onClick={() => { back[back.length - 1](); setBack((b) => b.slice(0, -1)) }} />}<Button size="sm" icon={Cancel01Icon} aria-label="Kapat" onClick={onClose} /></div>}
       {LEVERS.map((l) => { const v = levers[l.id], g = last.current[l.id]; return (
         <label key={l.id} className="uf-lever" data-on={v !== 0 || undefined}>
           <span>{l.label}</span><b>{read(l, v)}</b>

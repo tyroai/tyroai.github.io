@@ -32,5 +32,7 @@ export function useProductLens() {
   return { item, region: find(REGIONS, r), close }
 }
 export function openProduct(code, region) { const [p, q] = window.location.hash.replace(/^#\/?/, "").split("?"); go((p || "ufuk").split("/")[0], { ...Object.fromEntries(new URLSearchParams(q)), mercek: region ? `${code}.${slug(region)}` : code }) }
+/** Kapanan pencere ya da silinen öğe odağı düşürdüyse ilk bulunana ver */
+export const refocus = (...where) => setTimeout(() => { if (document.activeElement && document.activeElement !== document.body) return; where.map((q) => document.querySelector(q)).find(Boolean)?.focus({ preventScroll: true }) }, 90)
 /** Birim ve ufuk (kalıcı): { unit, months, prism } */
 export const useView = () => view.use()

@@ -4,13 +4,14 @@ import { Icon, day, hideTip, lightTarget, month, pct, showTip, signedPct, slug, 
 import { ALL, N, REGIONS, aheadOf, fmt, notches } from "../state/index.js"
 import { iconOf } from "../ufuk/Stones.jsx"
 import { paletteOf } from "../ufuk/paint.js"
-import { BACK, createRange, ridgeOf } from "./Products.scene.js"
+import { BACK, createRange, ridgeOf, rise } from "./Products.scene.js"
 
 export function Ridges({ w, rows, unit, months, region, cell, onCell, onOpen, onRegion, place, lens, sort, measure, phone }) {
   const [ref, { w: W, h: H }] = useSize(), cv = useRef(null), scene = useRef(null), list = useRef(null), knob = useRef(null), drag = useRef(null), [theme] = useTheme(), ahead = aheadOf(months), back = Math.min(44, Math.max(14, Math.round(ahead * (phone ? 0.64 : 0.62))))
-  const pad = useMemo(() => (phone ? { l: 132, r: 66, top: 214, bottom: 190 } : { l: 216, r: 92, top: 218, bottom: 116 }), [phone]), right = lens && !phone ? 420 : 0, f = fmt(unit), focus = cell?.code ?? null
-  // Kabartmanın tepeleri: yükseklik satış (ürünün bölge ortalaması 1), ton son 13 haftanın farkı
-  const ridges = useMemo(() => { const g = w.grid(unit, months), by = new Map(); for (const x of g) { if (!by.has(x.code)) by.set(x.code, []); by.get(x.code).push(x) } return rows.map((r) => { const parts = by.get(r.code), mean = parts.reduce((s, x) => s + x.value, 0) / parts.length; return { ...r, parts: parts.map((x) => ({ ...x, h: (x.value / mean) * 0.64, share: x.value / mean / parts.length, off: region && region !== x.region })) } }) }, [w, rows, unit, months, region])
+  const pad = useMemo(() => (phone ? { l: 112, r: 14, top: 196, bottom: 188 } : { l: 216, r: 92, top: 218, bottom: 116 }), [phone]), right = lens && !phone ? 420 : 0, f = fmt(unit), focus = cell?.code ?? null
+  // Kabartma: kot son 13 haftanın farkı, parselin genişliği bölgenin satışı (dar ekranda dokunulacak kadar yer kalsın diye yumuşatılır)
+  const ridges = useMemo(() => { const g = w.grid(unit, months), by = new Map(); for (const x of g) { if (!by.has(x.code)) by.set(x.code, []); by.get(x.code).push(x) } return rows.map((r) => { const parts = by.get(r.code), mean = parts.reduce((s, x) => s + x.value, 0) / parts.length; return { ...r, parts: parts.map((x) => ({ ...x, h: rise(x.pulse), share: x.value / mean / parts.length, off: region && region !== x.region })) } }) }, [w, rows, unit, months, region])
+  const cols = useMemo(() => { const v = REGIONS.map((r) => w.sums({ region: r }, unit, months).mid), all = v.reduce((a, b) => a + b, 0), k = phone ? 0.3 : 0.55; return v.map((x) => (x / all) * k + (1 - k) / v.length) }, [w, unit, months, phone])
   const worstOf = (r) => r.parts.filter((x) => !x.off).reduce((a, b) => (b.pulse < a.pulse ? b : a)), rest = useMemo(() => { const all = ridges.filter((r) => !r.out).flatMap((r) => r.parts.filter((x) => !x.off)), x = all.reduce((a, b) => ((sort === "buyuyen" ? b.pulse > a.pulse : b.pulse < a.pulse) ? b : a), all[0]); return x && { code: x.code, region: x.region } }, [ridges, sort])
   const live = useRef({}); live.current = { rows: ridges, unit, region, w, f, place }
 
@@ -22,7 +23,7 @@ export function Ridges({ w, rows, unit, months, region, cell, onCell, onOpen, on
     s.worst((code) => { const r = live.current.rows.find((x) => x.code === code); return r && worstOf(r).region }); scene.current = s
     return () => { s.stop(); hideTip() }
   }, []) // eslint-disable-line
-  useLayoutEffect(() => { scene.current.set({ c: paletteOf(cv.current, theme), dark: theme === "dark", pad, to: { back, ahead, right, face: place ? 1 : 0, mist: sort === "belirsiz" ? 1 : 0 } }) }, [theme, pad, back, ahead, right, sort, place])
+  useLayoutEffect(() => { scene.current.set({ c: paletteOf(cv.current, theme), dark: theme === "dark", pad, cols, to: { back, ahead, right, face: place ? 1 : 0, mist: sort === "belirsiz" ? 1 : 0 } }) }, [theme, pad, cols, back, ahead, right, sort, place])
   useLayoutEffect(() => { scene.current.set({ w, rows: ridges, unit, region, rest }) }, [w, ridges, unit, region, rest])
   useLayoutEffect(() => { if (W && H) scene.current.size(W, H) }, [W, H])
   useEffect(() => { scene.current.point(cell?.code, cell?.region) }, [cell?.code, cell?.region])
@@ -35,7 +36,7 @@ export function Ridges({ w, rows, unit, months, region, cell, onCell, onOpen, on
 
   const tip = (to, px) => {
     const { w: u, unit: k, region: z, f: q, rows: rs, place: p } = live.current, s = scene.current, j = s.weekAt(px), i = N - BACK + j, r = rs.find((x) => x.code === to?.code), b = ref.current.getBoundingClientRect()
-    if (p) { const c = r?.parts.find((x) => x.region === to.region); if (!c) { hideTip(); return } const at = s.spot(to.code, to.region); showTip(b.left + at.left + at.width / 2, b.top + at.top - 8, tipBox(`${r.name}, ${c.region}`, [["Son 13 hafta", signedPct(c.pulse, 0), c.pulse < 0 ? "var(--ty-ink)" : "var(--ty-light)"], ["Beklenen", q(c.value)], ["Ürün içinde", pct(c.share)]])); return }
+    if (p) { const c = r?.parts.find((x) => x.region === to.region); if (!c) { hideTip(); return } const at = s.spot(to.code, to.region); showTip(b.left + at.left + at.width / 2, b.top + at.top - 46, tipBox(`${r.name}, ${c.region}`, [["Son 13 hafta", signedPct(c.pulse, 0), c.pulse < 0 ? "var(--ty-ink)" : "var(--ty-light)"], ["Beklenen", q(c.value)], ["Ürün içinde", pct(c.share)]])); return }
     if (!r || i < N - back || i > N + ahead - 1 || px < pad.l * 0.7 || px > W - pad.r - right) { hideTip(); return }
     const d = ridgeOf(u, { code: r.code, region: z }, k), c = s.crest(r.code, s.xs().x(j))
     showTip(b.left + c.x, b.top + c.y - 6, tipBox(`${day(ALL[i])} haftası`, [[i < N ? "Satış" : "Beklenen", q(d.v[j] * d.mean), i < N ? "var(--ty-ink)" : "var(--ty-light)"], ...(i >= N ? [["Aralık", `${q(d.lo[j - BACK] * d.mean)} – ${q(d.hi[j - BACK] * d.mean)}`]] : []), ["Geçen yıl", q(d.last[j] * d.mean)]]))
@@ -55,7 +56,7 @@ export function Ridges({ w, rows, unit, months, region, cell, onCell, onOpen, on
     if (e.target.closest?.("[data-code]") && !touch) return
     drag.current = { x: e.clientX, y: e.clientY, knob: k, touch, again: touch && to && cell?.code === to.code && cell?.region === to.region }; if (k || touch) e.currentTarget.setPointerCapture(e.pointerId); if (touch && !k) choose(to, local(e)[0])
   }
-  const up = (e) => { const d = drag.current; drag.current = null; if (!d) return; if (!d.moved && !d.knob) { const to = scene.current.hit(...local(e)); if (to && (!d.touch || d.again)) { hideTip(); onOpen(to.code, to.region) } } if (d.touch) setTimeout(hideTip, 1400) }
+  const up = (e) => { const d = drag.current; drag.current = null; if (!d) return; if (!d.moved) { const to = d.knob ? cell : scene.current.hit(...local(e)); if (to && (d.knob || !d.touch || d.again)) { hideTip(); onOpen(to.code, to.region) } } if (d.touch) setTimeout(hideTip, 1400) }
   const walk = (e) => {
     const order = scene.current.order(), now = cell ?? (place ? rest : null), i = now ? order.indexOf(now.code) : order.length, to = { ArrowUp: i + 1, ArrowDown: i - 1, PageUp: i + 5, PageDown: i - 5, Home: 0, End: order.length - 1 }[e.key], side = place && { ArrowLeft: -1, ArrowRight: 1 }[e.key]
     if (to === undefined && !side) { if (e.key === "Enter" && now) { e.preventDefault(); onOpen(now.code, now.region) } return }
@@ -69,8 +70,8 @@ export function Ridges({ w, rows, unit, months, region, cell, onCell, onOpen, on
       <Names ref={list} rows={rows} measure={measure} focus={focus} phone={phone} onFocus={(code) => onCell({ code })} onOpen={onOpen} onKey={walk} />
       <button ref={knob} type="button" className="ur-knob" role="slider" aria-orientation="vertical" aria-label="Sıradağda yürü" aria-valuemin={1} aria-valuemax={rows.length} aria-valuenow={focus ? rows.findIndex((r) => r.code === focus) + 1 : rows.length} aria-valuetext={[rows.find((r) => r.code === focus)?.name ?? "Hepsi", cell?.region].filter(Boolean).join(", ")} data-tip={focus || phone ? undefined : place ? "En sert düşüş burada" : "Sırtların arasında yürüt"} onKeyDown={walk} onBlur={hideTip} />
       {W > 0 && (place ? (
-        <div className="ur-regions" style={{ left: pad.l + 6, top: H - pad.bottom + 8, width: W - pad.l - pad.r - right - 10 }}>
-          {REGIONS.map((r) => <button key={r} type="button" aria-pressed={region === r} data-on={cell?.region === r || undefined} aria-label={r} data-tip={`${r} · ${f(w.sums({ region: r }, unit, months).mid)}`} onClick={() => onRegion(r)}>{(phone ? TINY : SHORT)[r] ?? r}</button>)}
+        <div className="ur-regions" style={{ left: pad.l + 6, top: H - pad.bottom + 8, width: W - pad.l - pad.r - right - 10, gridTemplateColumns: cols.map((v) => `minmax(0, ${v}fr)`).join(" ") }}>
+          {REGIONS.map((r) => <button key={r} type="button" aria-pressed={region === r} data-on={cell?.region === r || undefined} aria-label={r} data-tip={`${r} · ${f(w.sums({ region: r }, unit, months).mid)}`} onClick={() => onRegion(r)}>{(W - pad.l - pad.r - right < 620 ? TINY : SHORT)[r] ?? r}</button>)}
         </div>) : <Axis W={W} H={H} pad={pad} back={back} ahead={ahead} right={right} phone={phone} />)}
     </div>
   )

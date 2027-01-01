@@ -16,7 +16,7 @@ export function Board({ arrows, on, lit, onPick, onHover, pull, still, phone, no
   const fly = useRef(new Map()), seen = useRef({ round, R })
   useEffect(() => {
     const now = performance.now(), slide = seen.current.round !== round, jump = seen.current.R !== R || still || isCalm(); seen.current = { round, R }
-    placed.forEach((a, i) => { const f = fly.current.get(a.code); if (!f) fly.current.set(a.code, { x: a.px, y: a.py, fx: a.px, fy: a.py, t0: now + (isCalm() ? -9e3 : 260 + i * 38), ms: 420, shot: true }); else if (Math.hypot(f.x - a.px, f.y - a.py) > 0.5) fly.current.set(a.code, { x: a.px, y: a.py, fx: f.x, fy: f.y, t0: jump ? now - 9e3 : now, ms: slide || Math.hypot(f.x - a.px, f.y - a.py) < 14 ? 520 : 760, shot: !slide && Math.hypot(f.x - a.px, f.y - a.py) >= 14 }) })
+    placed.forEach((a, i) => { const f = fly.current.get(a.code); if (!f) fly.current.set(a.code, { x: a.px, y: a.py, fx: a.px, fy: a.py, t0: now + (isCalm() ? -9e3 : 110 + i * 27), ms: 400, shot: true }); else if (Math.hypot(f.x - a.px, f.y - a.py) > 0.5) fly.current.set(a.code, { x: a.px, y: a.py, fx: f.x, fy: f.y, t0: jump ? now - 9e3 : now, ms: slide || Math.hypot(f.x - a.px, f.y - a.py) < 14 ? 520 : 760, shot: !slide && Math.hypot(f.x - a.px, f.y - a.py) >= 14 }) })
     let id; const loop = (t) => { tick((n) => n + 1); if ([...fly.current.values()].some((f) => t < f.t0 + f.ms)) id = requestAnimationFrame(loop) }
     id = requestAnimationFrame(loop); return () => cancelAnimationFrame(id)
   }, [placed]) // eslint-disable-line
@@ -26,8 +26,8 @@ export function Board({ arrows, on, lit, onPick, onHover, pull, still, phone, no
   useEffect(() => { if (base.current && R > 20) paintBoard({ g: fit(base.current), w, h, cx, cy, R, dark, c: paletteOf(base.current, theme), reveal: 1 }) }, [w, h, R, cx, cy, theme]) // eslint-disable-line
   const focus = drag.current?.go ? drag.current.code : hover ?? on, put = (q) => { const [x, y] = spotOf(q); return [cx + x * R, cy + y * R] }
   useEffect(() => {
-    const el = top.current; if (!el || R < 20) return; const g = fit(el), c = paletteOf(el, theme), s = { g, R, dark, c }
-    const TONE = { sade: dark ? ["#8d8d9b", "#5c5c69", "#d8d8e2"] : ["#b9b9c4", "#83838f", "#0f0f16"], isik: [c.hi, c.light, c.core, 1], duzgun: dark ? ["#8d8d9b", "#5c5c69", c.hi] : ["#b9b9c4", "#83838f", c.light] }
+    const el = top.current; if (!el || R < 20) return; const g = fit(el), c = paletteOf(el, theme), s = { g, R, cx, cy, dark, c }
+    const TONE = { sade: dark ? ["#b9a98f", "#5f564b", "#f3e6cf"] : ["#b9b9c4", "#83838f", "#0f0f16"], isik: [c.hi, c.light, c.core, 1], duzgun: dark ? ["#8d8d9b", "#5c5c69", c.hi] : ["#b9b9c4", "#83838f", c.light] }
     const list = [...placed].sort((a, b) => (a.code === focus) - (b.code === focus) || a.py - b.py), me = placed.find((a) => a.code === focus)
     // Notlara giden ince teller
     for (const n of notes ?? []) { const a = placed.find((q) => q.code === n.code); if (!a || reveal < 1) continue; const { x, y } = at(a), quiet = focus && focus !== n.code; g.strokeStyle = c.light; g.globalAlpha = quiet ? 0.15 : 0.5; g.lineWidth = 1; const ex = n.x - 12; g.beginPath(); g.moveTo(x + 7, y); g.bezierCurveTo(x + (ex - x) * 0.45, y, ex - (ex - x) * 0.35, n.y, ex, n.y); g.stroke(); g.globalAlpha = 1 }
@@ -48,7 +48,7 @@ export function Board({ arrows, on, lit, onPick, onHover, pull, still, phone, no
       onPointerDown={(e) => { if (e.button || e.target.closest("button:not(.is-ok)")) return; const a = find(e); if (!a) { if (on && e.target.tagName === "CANVAS") onPick(null); return } e.currentTarget.setPointerCapture(e.pointerId); drag.current = { code: a.code, x: spot(e)[0], px: a.px } }}>
       <canvas ref={base} data-light="hedef" /><canvas ref={top} />
       {R > 20 && <><span className="is-eye" style={{ left: cx, top: cy }}><Orb size={phone ? 22 : Math.round(R * 0.15)} shadow /></span>
-        {[["Eksik", -1, 0], ["Fazla", 1, 0], ["İyileşen", 0, -1], ["Kötüleşen", 0, 1]].map(([t, a, b]) => <span key={t} className="is-side" style={{ left: cx + a * R * 0.988, top: cy + b * R * 0.988 }}>{t}</span>)}</>}
+        {[["Eksik", -1, 0], ["Fazla", 1, 0], ["İyileşen", 0, -1], ["Kötüleşen", 0, 1]].map(([t, a, b]) => <span key={t} className="is-side" style={{ left: cx + a * R * (phone ? 0.9 : 0.988), top: cy + (phone && a ? 0.4 : b * 0.988) * R }}>{t}</span>)}</>}
       {placed.map((a, i) => <button key={a.code} type="button" className="is-ok" style={{ left: a.px, top: a.py }} tabIndex={on ? (on === a.code ? 0 : -1) : i === 0 ? 0 : -1} aria-pressed={on === a.code} aria-label={`${a.name}, isabet ${pct(a.isabet, 1)}, yanlılık ${signedPct(a.sapma)}`}
         onKeyDown={(e) => { const d = { ArrowDown: 1, ArrowUp: -1 }[e.key], s = { ArrowRight: 0.01, ArrowLeft: -0.01 }[e.key]; if (d) { e.preventDefault(); const n = placed[(i + d + placed.length) % placed.length]; onPick(n.code, true); ref.current.querySelectorAll(".is-ok")[placed.indexOf(n)].focus({ preventScroll: true }) } else if (s && pull) { e.preventDefault(); pull.nudge(a.code, s) } else if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onPick(a.code) } }} />)}
     </div>

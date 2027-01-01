@@ -39,7 +39,7 @@ export function Horizon({ past, run, other, at, onAt, actual, back: backRaw = 60
   useEffect(() => {
     if (isCalm() || !w) return undefined
     let id; const t0 = performance.now()
-    const f = (t) => { const p = Math.min(1, (t - t0) / 1500); setReveal(1 - (1 - p) ** 3); if (p < 1) id = requestAnimationFrame(f) }
+    const f = (t) => { const p = Math.min(1, (t - t0) / 1250); setReveal(1 - (1 - p) ** 3); if (p < 1) id = requestAnimationFrame(f) }
     id = requestAnimationFrame(f)
     return () => cancelAnimationFrame(id)
   }, [w > 0]) // eslint-disable-line

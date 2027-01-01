@@ -1,4 +1,4 @@
-// Ürünler: sis içinde 21 sırt. Aynı dağın iki yüzü: zamanda (sırtlar) ya da bölgelerde (kabartma). En önde, sorulanın cevabı durur.
+// Ürünler: sis içinde 21 sırt. Aynı arazinin iki yüzü: zamanda (sırtlar) ya da bölgelerde (kabartma: tepe artan, çukur düşen). En önde, sorulanın cevabı durur.
 import "./Ufuk.css"
 import "./Products.css"
 import { useCallback, useEffect, useMemo, useState } from "react"

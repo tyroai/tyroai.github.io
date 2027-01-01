@@ -6,7 +6,7 @@ import { paletteOf } from "../ufuk/paint.js"
 import { blend, domainOf, paintFan, scaleOf, spread } from "./Scenarios.fan.js"
 
 export function Fan({ fan, names, focus, onFocus, pull, direct, format, full, phone }) {
-  const [ref, { w, h }] = useSize(), cv = useRef(null), [theme] = useTheme(), reveal = useReveal(1500, w > 0 ? 1 : 0), [hover, setHover] = useState(null), drag = useRef(null)
+  const [ref, { w, h }] = useSize(), cv = useRef(null), [theme] = useTheme(), reveal = useReveal(1250, w > 0 ? 1 : 0), [hover, setHover] = useState(null), drag = useRef(null)
   // Sürüklerken anında, yoksa yumuşak: demet eskisinden yenisine döner
   const seen = useRef(fan), from = useRef(fan), [t, setT] = useState(1)
   useEffect(() => {
@@ -15,9 +15,10 @@ export function Fan({ fan, names, focus, onFocus, pull, direct, format, full, ph
     setT(0); id = requestAnimationFrame(step); return () => cancelAnimationFrame(id)
   }, [fan]) // eslint-disable-line
   const now = direct ? fan : blend(from.current, fan, t); seen.current = now
-  const held = useRef(null), dom = domainOf(fan); if (drag.current) { held.current ??= dom; dom[0] = Math.min(dom[0], held.current[0]); dom[1] = Math.max(dom[1], held.current[1]) } else held.current = null
+  const left = phone ? 34 : clamp(w * 0.07, 60, 150), wall = w - (phone ? 128 : w > 1500 ? 320 : 262), top = phone ? 126 : 56, base = h - (phone ? 92 : 104), bump = phone ? 34 : w > 1500 ? 110 : 84
+  const held = useRef(null), dom = domainOf(fan, (base - top) / Math.max(40, base - (phone ? 156 : 232))); if (drag.current) { held.current ??= dom; dom[0] = Math.min(dom[0], held.current[0]); dom[1] = Math.max(dom[1], held.current[1]) } else held.current = null
   const dm = useSpring(dom, { stiffness: 130, damping: 24 })
-  const left = phone ? 34 : clamp(w * 0.07, 60, 150), wall = w - (phone ? 128 : w > 1500 ? 320 : 262), top = phone ? 126 : 56, base = h - (phone ? 92 : 104), bump = phone ? 34 : w > 1500 ? 110 : 84, { x, y } = scaleOf(fan.h, dm, { left, wall, top, base }), rest = scaleOf(fan.h, dom, { left, wall, top, base }).y, orb = { x: left, y: y(0) }
+  const { x, y } = scaleOf(fan.h, dm, { left, wall, top, base }), rest = scaleOf(fan.h, dom, { left, wall, top, base }).y, orb = { x: left, y: y(0) }
 
   useEffect(() => {
     const el = cv.current; if (!el || !w || !h) return

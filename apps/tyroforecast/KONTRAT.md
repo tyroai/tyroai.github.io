@@ -39,7 +39,7 @@ Kahraman rakam **takvim ayıdır**: bu ayın gerçekleşeni + tahmin. Ufuk ve Pl
 | `run(sel, unit)` | Horizon'un `run`'ı: `{ at, weeks, mid, lo, hi, paths: Float64Array[160] }` |
 | `goal(sel, unit)` | `number[60]` hedef çizgisi (Horizon `goal`) |
 | `layers(sel, unit)` | Tayf: 7 × `{ key, label, v: number[60] }` (duzey, egilim, mevsim, takvim, fiyat, kampanya, duzeltme); `v` eksi olabilir, toplamı tam `weekly` |
-| `bridge(sel, unit, m)` | "Neden?": `[{ key: "gecen", label, v }, egilim, takvim, fiyat, kampanya, duzeltme?, diger, { key: "tahmin", v }]` |
+| `bridge(sel, unit, m)` | "Neden?": `[{ key: "gecen", label, v }, egilim (adı "Talep"), takvim, fiyat, kampanya, duzeltme?, diger, { key: "tahmin", v }]` |
 | `products(unit, m, bölge?)` | 21 × `{ code, name, family, value, share, pulse, esneklik, …total }` |
 | `families(unit, m, bölge?)`, `regions(unit, m, sel?)` | `{ family | region, value, share, pulse, …total }` |
 | `grid(unit, m)` | 147 × `{ code, name, family, region, value, last, yoy, pulse, index (1: ortalama yoğunluk) }` |
@@ -54,11 +54,11 @@ Kahraman rakam **takvim ayıdır**: bu ayın gerçekleşeni + tahmin. Ufuk ve Pl
 Geçmiş: `seriesOf(sel, unit)` → `{ weeks, v: number[209], next }`.
 İsabet: `board(w)` → `{ rows: 21 × { code, name, family, isabet: 0.88, sapma: 0.11 (+ fazla tahmin), kapsama, series[6], fix }, all, byProduct }` · `score(w, sel)` → `{ isabet, sapma, kapsama, rounds: exam[6] }` · `exam(w, sel, unit, at, h)` → `{ at, date, run, actual, sum: { tahmin, gercek }, isabet, sapma, kapsama }` (küre geçmişteyken de bu; `h`yi `aheadOf(months)` ver) · `fixesOf(w)` → en çok 3 × `{ …ürün, push, before, after, sapma }` · `lastYear(w, sel)`. Genel isabet için hep `board(w).all.isabet` (%96,4); düzeltmenin kazancı `byProduct`ta belirgindir (%94,1 → %95,0).
 Mevsim: `rings(w, unit, sel?)` → 9 × `{ family, byYear: { 2026: (number|null)[52] }, mean, peak: { slot, v } }` · `YEARS` · `HERE` `{ year, at: 0…1, slot }` · `notches(yıl)` → `{ key, label, a, b (0…1), from, to }` · `topOf(w, yıl, dilim, unit)` → `{ …ürün, value, lift, ahead }` · `slotDate(yıl, dilim)`.
-Hikâye: `falling(w)`, `rising(w)`, `kurban(w)`, `hike(w)`, `riskiest(w)`, `widestGap(w)`, `bestWeek(w, sel)`.
-Biçim: `fmt(unit)(v)`, `<Num v {...numOf(unit)} />`, `shortFamily`, `familyTurn(aile)` (0…1 açı), `toMonth(tarih)` ("Haziran'a"), `LEVERS` (kol sınırları).
+Hikâye: `falling(w)`, `rising(w)`, `kurban(w)`, `hike(w)`, `riskiest(w)`, `widestGap(w)`, `bestWeek(w, sel)` (seçime dokunan kampanyanın üstüne binmez), `touches(olay, sel)`. Kapanan pencere odağı düşürürse `refocus(seçici…)`.
+Biçim: `fmt(unit)(v)`, `<Num v {...numOf(unit, v)} />` (milyar iki hane), `shortFamily`, `familyTurn(aile)` (0…1 açı), `toMonth(tarih)` ("Haziran'a"), `LEVERS` (kol sınırları).
 
 ## Eylemler
-Hepsi **geri alma işlevi** döndürür: `toast("Plana alındı", { undo: adoptScenario(id) })`. Değişiklik yoksa `null`. `addEvent` ve `saveScenario` `{ id, undo }` verir.
+Hepsi **geri alma işlevi** döndürür: `toast("Plana alındı", { undo: adoptScenario(id) })`. Yalnız kendi işini geri alır, sonrakilere dokunmaz; değişiklik yoksa `null`. Eylemin adı "… geri alındı" diye okunur, isim yaz. `addEvent` ve `saveScenario` `{ id, undo }` verir.
 - Kol: `tryLevers({ fiyat: 0.05 })` (kaydırırken) → `commitLevers({ fiyat: 0.05 })` (bırakınca) · `dropTrial()` · `adoptTrial()`. Kollar oran (`fiyat, kur, buyume`), `kampanya` yılda hafta.
 - Olay: `addEvent({ kind: "kampanya", code?, family?, region?, week | date, len: 3, pct: 0.08, name })` · sürüklerken `tryEvent(id, { weeks: 2 })` ya da `{ len }`, `{ pct }` → `commitEvent(id, aynı yama)`; vazgeçince `tryEvent(id, null)` · `removeEvent(id)`.
 - Senaryo: `saveScenario(ad, levers?)` · `editScenario(id, { name | levers })` · `removeScenario(id)` · `adoptScenario(id)` · `clearBase()`.
@@ -71,6 +71,15 @@ Olay `{ id: "kampanya-bahar", kind, name: "Bahar cephesi", family: "Dış Cephe"
 
 ## Işık hedefleri (`data-light` ya da `lightTarget`; içgörüler bunları arar, koymak zorunlu)
 `ufuk`, `bugun`, `gelecek`, `olay-<id>` (Horizon taşları; ör. `olay-kurban-2027`), `kollar`, `aile-<slug>` · `urun-<kod>` · `hucre-<kod>-<bölge slug>` · `cark` · `esneklik` (mercek) · `senaryo-<id>` · `ay-<2027-05>`, `ay-<2027-05>-<aile slug>` · `hedef`, `ok-<kod>`
+
+## Görsel diller (hepsi bir veriyi söyler)
+- **Plan, kabartma kâğıt** (`Plan.Relief.jsx`): hücrenin kotu hedefe fark. Aşan kabarır ve ışır, altında kalan çöker; her eş çizgi %3. Sürüklerken 1x, durunca ekran çözünürlüğünde çizilir; hedef değişince 0,6 sn'de oturur.
+- **Plan, telefon**: aynı arazi rakamsız (`bare`) küçük harita olur; dokunulan sütun aşağıdaki ay listesini açar.
+- **Senaryolar**: demetin dikey aralığı küre kahraman rakamın altında kalacak kadar açılır (`domainOf(fan, room)`).
+- **Mevsim, üst üste yıllar**: yıl etiketi kendi çizgisinde durur, çakışırsa çizgi boyunca kayar; aile adları o sırada çekilir.
+- **Ürünler, kabartma** (`Products.scene.js`, `rise`, `pits`): parselin genişliği bölgenin satışı, tepe artan, çukur düşen (son 13 hafta). Küre en derin çukurda bekler. `grid().index` artık çizimde kullanılmaz.
+- **Gece**: çark fenerdir (ışık dipten kâğıt kenarlarına vurur), hedef tahtasında tek ışık küre (gölgeler ondan kaçar), sırtların kenarı ışır.
+- **Açılış**: her sahne ilk kareden sonra en çok 1,3 sn; ışığın ucu dik kesilmez, erir.
 
 ## Dikkat
 - Kitin `sum(dizi, f)` işlevi sıra numarası vermez.

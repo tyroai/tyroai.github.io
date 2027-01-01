@@ -1,6 +1,6 @@
 // TYRO'nun gördükleri: hepsi dünyadan hesaplanır, hiçbiri yazılı değildir. Metin ve düğme insights.jsx'te.
 import { sum } from "@tyro/ui"
-import { ALL, KURBAN, MONTHS, N, aheadOf } from "../ufuk/calendar.js"
+import { ALL, KURBAN, MONTHS, N, aheadOf, weekIndex } from "../ufuk/calendar.js"
 import { PRODUCTS, seriesOf } from "../ufuk/data.js"
 import { worldOf } from "./world.js"
 
@@ -9,8 +9,16 @@ export const falling = (w) => w.once("dusen", () => {
   const all = w.sums({}).mid, c = w.grid().filter((x) => x.last > all * 0.001).reduce((a, b) => (b.pulse < a.pulse ? b : a)), { v } = seriesOf({ code: c.code, region: c.region })
   return { ...c, lost: sum(v.slice(N - 13)) - sum(v.slice(N - 65, N - 52)), when: bestWeek(w, { code: c.code, region: c.region }) }
 })
-/** Üç haftalık kampanyanın en çok satış ekleyeceği başlangıç (önümüzdeki 26 hafta, mutlak hafta) */
-export function bestWeek(w, sel, len = 3) { const v = w.weekly(sel, "ton"); let best = 2, top = 0; for (let i = 2; i < 26; i++) { const s = sum(v.slice(i, i + len)); if (s > top) { top = s; best = i } } return N + best }
+const kin = (code) => PRODUCTS.find((p) => p.code === code)?.family, clash = (a, b) => a && b && a !== b
+/** Olay seçimdeki satışa dokunuyor mu (ailesi, ürünü, bölgesi tutuyor mu) */
+export const touches = (e, sel) => !e || !(clash(e.region, sel.region) || clash(e.code, sel.code) || clash(e.family ?? kin(e.code), sel.family ?? kin(sel.code)))
+/** Kampanyanın en çok satış ekleyeceği boş başlangıç: önümüzdeki 26 hafta, seçime dokunan kampanyanın üstüne binmez (mutlak hafta) */
+export function bestWeek(w, sel, len = 3) {
+  const v = w.weekly(sel, "ton"), full = w.what.events.filter((e) => e.kind === "kampanya" && touches(e, sel)).map((e) => { const a = weekIndex(e.date) - N; return [a, a + e.len] })
+  let best = 2, top = 0
+  for (let i = 2; i < 26; i++) { if (full.some(([a, b]) => i < b && i + len > a)) continue; const s = sum(v.slice(i, i + len)); if (s > top) { top = s; best = i } }
+  return N + best
+}
 /**
  * Kurban'ın öne kayması: aynı plan, bayram geçen yılın tarihinde olsaydı ne olurdu?
  * { next, prev, days (−11), week (mutlak), peak: { date, was, weeks }, months: [{ key, diff ₺ }], up, down, moved (yer değiştiren ₺) }

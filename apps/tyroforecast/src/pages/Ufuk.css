@@ -65,7 +65,7 @@
 
 /* Aile rafı: tek zemin, dokuz ufuk; genişlik pay */
 .uf-under { padding: 0.5rem 1.875rem 1.25rem; }
-.uf-raf { display: flex; gap: 0.875rem; }
+.uf-raf { position: relative; display: flex; gap: 0.875rem; }
 .uf-raf > div { flex: var(--w) 1 0; min-width: 4.875rem; }
 .uf-raf button { display: grid; justify-items: start; width: 100%; text-align: left; cursor: pointer; border-radius: 0.5rem; transition: opacity 260ms; outline-offset: 4px; }
 .uf-raf button > div { width: 100%; border-bottom: 1px solid var(--ty-line-2); transition: transform 380ms var(--ty-ease), border-color 200ms; transform-origin: 50% 100%; }

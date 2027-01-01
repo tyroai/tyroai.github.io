@@ -23,7 +23,7 @@ export function paintCols(s, rows, haze, { dry, family, on, hover }) {
   rows.forEach((m, i) => {
     const X = x(i) + pad, k = grow(i), H = (base - y(m.value)) * k, T = base - H, d = dry[i], body = pipe(X, T, tw, H, 2), focus = on === i || hover === i, seam = (v) => base - (base - y(v)) * k
     // Hedefe kalan boşluk: kalıbın boş kısmı
-    if (m.target) { const ty = seam(m.target); if (ty < T - 1) { g.fillStyle = alpha(c.ink, dark ? 0.09 : 0.055); g.fill(pipe(X, ty, tw, T - ty, 2)) } }
+    if (m.aim) { const ty = seam(m.aim); if (ty < T - 1) { g.fillStyle = alpha(c.ink, dark ? 0.09 : 0.055); g.fill(pipe(X, ty, tw, T - ty, 2)) } }
     if (d < 1) {
       g.save(); g.globalAlpha = 1 - d
       // Kalıbın içi ışık telleri: ortası sık ve parlak bir demet; uçta her tel kendi olasılığında biter
@@ -52,7 +52,7 @@ export function paintCols(s, rows, haze, { dry, family, on, hover }) {
   })
   if (!rows[0].target) return
   // Hedef teli: her ayda düz durur, aralarda gerilir
-  const way = new Path2D(); rows.forEach((m, i) => { const ty = y(m.target), a = x(i) + pad - 5, b = x(i) + pad + tw + 5; if (i) way.lineTo(a, ty); else way.moveTo(a, ty); way.lineTo(b, ty) })
+  const way = new Path2D(); rows.forEach((m, i) => { const ty = y(m.aim), a = x(i) + pad - 5, b = x(i) + pad + tw + 5; if (i) way.lineTo(a, ty); else way.moveTo(a, ty); way.lineTo(b, ty) })
   g.save(); g.beginPath(); g.rect(0, 0, x(0) + (x(12) - x(0)) * smooth(clamp(reveal * 1.6 - 0.5, 0, 1)), h); g.clip(); g.lineJoin = "round"; g.strokeStyle = alpha(c.paper, 0.85); g.lineWidth = 4; g.stroke(way)
   g.shadowColor = dark ? "rgba(0,0,0,.9)" : "rgba(15,15,28,.35)"; g.shadowBlur = 4; g.shadowOffsetX = 2; g.shadowOffsetY = 5; g.strokeStyle = c.ink; g.lineWidth = 1.5; g.stroke(way); g.restore()
 }

@@ -2,10 +2,12 @@
 import { FAMILIES } from "@tyro/world"
 import { compact, money } from "@tyro/ui"
 
-/** fmt("lira")(v) → ₺48,6 Mn · fmt("ton")(v) → 14,8 bin ton */
-export const fmt = (unit) => (unit === "ton" ? (v, d) => `${compact(v, d)} ton` : (v, d) => money(v, "TRY", d))
-/** <Num {...numOf("lira")} v={…} /> için: money | num + birim */
-export const numOf = (unit) => (unit === "ton" ? { kind: "num", unit: "ton" } : { kind: "money" })
+/** Milyar iki hane: aynı rakam her ekranda aynı okunur */
+const fine = (v) => (Math.abs(v ?? 0) >= 1e9 ? 2 : undefined)
+/** fmt("lira")(v) → ₺48,6 Mn, ₺7,46 Mr · fmt("ton")(v) → 14,8 bin ton */
+export const fmt = (unit) => (unit === "ton" ? (v, d) => `${compact(v, d)} ton` : (v, d = fine(v)) => money(v, "TRY", d))
+/** <Num {...numOf("lira", v)} v={v} /> için: money | num + birim */
+export const numOf = (unit, v) => (unit === "ton" ? { kind: "num", unit: "ton" } : { kind: "money", digits: fine(v) })
 /** Kısa aile adı (dar yer) */
 export const FAMILY_SHORT = { "Ahşap ve Metal": "Ahşap, metal", "Derz Dolgusu": "Derz", "Su Yalıtımı": "Su", "Isı Yalıtımı": "Isı", "İç Cephe": "İç cephe", "Dış Cephe": "Dış cephe" }
 export const shortFamily = (f) => FAMILY_SHORT[f] ?? f

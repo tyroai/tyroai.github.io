@@ -7,7 +7,7 @@ import { hump } from "../pages/Products.scene.js"
 
 const SHORT = { "Güneydoğu Anadolu": "Güneydoğu", "Doğu Anadolu": "Doğu", "İç Anadolu": "İç Anad." }
 
-/** Bölgeler: kabartmanın bu ürüne ait dilimi. Yükseklik pay, ışık artan, mürekkep düşen */
+/** Bölgeler: ürünün satışı nerede. Yükseklik pay, ışık artan, mürekkep düşen */
 export function Places({ w, code, region, unit, months, onPick }) {
   const list = w.regions(unit, months, { code }), [ref, { w: W }] = useSize(), up = useReveal(800, W > 0 ? 1 : 0), f = fmt(unit), high = 78, max = Math.max(...list.map((r) => r.share)), cell = W / list.length
   const shape = (q, s) => { const c = (q + 0.5) * cell, k = cell * 0.74; let d = `M${c - k} ${high}`; for (let i = 0; i <= 28; i++) { const u = -1 + i / 14; d += `L${(c + u * k).toFixed(1)} ${(high - hump(u) * s * (high - 14) * up).toFixed(1)}` } return `${d}Z` }

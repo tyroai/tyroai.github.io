@@ -1,2 +1,10 @@
 /* Uygulama geneli: fc- önekli ortak parçalar. Ekranlar kendi önekini kendi CSS dosyasında kullanır. */
 .fc-wait { display: grid; place-items: center; min-height: 60vh; }
+
+/* Bildirim işin üstünü örtmesin: telefonda yalnız sonuncusu; altta konsol, masa ya da TYRO notu varken yukarıda */
+@media (max-width: 760px) {
+  .ty-toasts > .ty-toast:not(:last-child) { display: none; }
+  body:has(.sn-desk) .ty-toasts { bottom: 23rem; }
+}
+body:has(.ty-lit-note) .ty-toasts { bottom: auto; top: 4.125rem; }
+@media (max-width: 760px) { body:is(:has(.ty-lit-note), :has(.uf-levers)) .ty-toasts { bottom: auto; top: calc(0.4375rem + env(safe-area-inset-top)); } }

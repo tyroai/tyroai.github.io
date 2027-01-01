@@ -1,15 +1,17 @@
 // Sıradağın sahnesi: her ürün sisin içinde bir sırt. Aynı dağın iki yüzü var:
 //   zaman: solu mürekkep (geçmiş), sağı ışık (beklenen); puslu tepe belirsizlik
-//   yer (kabartma): yedi bölge yedi tepe; yükseklik satış, ışık artan, mürekkep düşen bölge
+//   yer (kabartma): yedi bölge yedi parsel; genişlik satış, tepe artan (ışık), çukur düşen (mürekkep) bölge
 // Ölçü ürünün kendi yılıdır. Çizim ve hareket burada, React yalnız hedef verir.
 import { clamp, isCalm } from "@tyro/ui"
 import { N, REGIONS, seriesOf } from "../state/index.js"
-import { alpha, mix } from "../ufuk/paint.js"
+import { alpha, mix, smooth } from "../ufuk/paint.js"
 import { ball, blend } from "./Products.ball.js"
 
 export const BACK = 60, AHEAD = 60, SPAN = BACK + AHEAD
-const Q = REGIONS.length, GRID = 7, ease = (t) => 1 - (1 - clamp(t, 0, 1)) ** 3
+const Q = REGIONS.length, FLOOR = 0.34, GRID = 7, ease = (t) => 1 - (1 - clamp(t, 0, 1)) ** 3
 export const hump = (t) => (Math.abs(t) >= 1 ? 0 : (1 - t * t) ** 2)
+/** Değişim → yerin kotu: artan tepe olur, düşen ovaya oyulur */
+export const rise = (p) => clamp(p * 1.9, 0.03 - FLOOR, 1.3)
 
 /** Ürünün sırtı: kendi ortalamasına oranla haftalık yükseklik { v, lo, hi, last, mean, run } */
 export const ridgeOf = (w, sel, unit) => w.once(`sirt${unit}${sel.code}${sel.region ?? ""}`, () => {
@@ -25,7 +27,7 @@ function pull(s, to, dt, k = 150, d = 23) {
 }
 const spring = (x) => ({ x, v: 0 })
 /** Bölgenin tonu: artan ışık, düşen mürekkep, yerinde sayan kum */
-export const toneOf = (p, c, dark) => { const t = clamp(Math.abs(p) / 0.27, 0, 1) ** 0.85; return p >= 0 ? blend(dark ? "#4a4038" : "#ecdcc0", dark ? c.light : blend(c.light, c.hi, 0.16), t) : blend(dark ? "#44444f" : "#cfcdd2", dark ? "#d5d5e2" : "#0d0d17", clamp(t * 1.25, 0, 1)) }
+export const toneOf = (p, c, dark) => { const t = clamp(Math.abs(p) / 0.27, 0, 1) ** 0.85; return p >= 0 ? (dark ? blend(blend("#241d17", c.light, Math.min(1, t * 1.1)), c.hi, clamp((t - 0.7) / 0.9, 0, 0.3)) : blend("#ecdcc0", blend(c.light, c.hi, 0.42), t)) : blend(dark ? "#44444f" : "#cfcdd2", dark ? "#d5d5e2" : "#0d0d17", clamp(t * 1.25, 0, 1)) }
 
 export function createRange(canvas, { onPlace }) {
   const S = { ridges: new Map(), order: [], pad: { l: 190, r: 90, top: 150, bottom: 120 }, back: spring(30), ahead: spring(52), right: spring(0), z: spring(99), ox: spring(0), sun: spring(1), face: spring(0), mist: spring(0), at: {}, lit: null, rest: null, look: { x: 0, y: 0 }, w: 0, h: 0, born: 0 }, calm = isCalm()
@@ -35,15 +37,17 @@ export function createRange(canvas, { onPlace }) {
   /** Sıranın yeri: öndekiler seyrek, arkadakiler sık (bakış açısı) */
   const baseOf = (rank) => { const d = depth(rank); return S.h - S.pad.bottom - tall() * (d + 0.3 * d * (1 - d)) }
   const unitOf = (rank) => clamp(tall() * 0.125, 30, 76) * (1 - 0.24 * depth(rank))
-  const xOf = () => { const r = S.w - S.pad.r * 0.55 - S.right.x, l = S.pad.l * 0.62, per = (r - l) / (S.back.x + S.ahead.x), ox = l + S.back.x * per, a = S.pad.l + 6, b = S.w - S.pad.r - S.right.x - 4, cw = (b - a) / Q; return { per, ox, r, a, cw, x: (j) => ox + (j + 0.5 - BACK) * per, inv: (px) => (px - ox) / per + BACK - 0.5, mid: (q) => a + (q + 0.5) * cw, cell: (px) => Math.floor((px - a) / cw) } }
+  const xOf = () => { const r = S.w - S.pad.r * 0.55 - S.right.x, l = S.pad.l * 0.62, per = (r - l) / (S.back.x + S.ahead.x), ox = l + S.back.x * per, a = S.pad.l + 6, b = S.w - S.pad.r - S.right.x - 4, ed = [a]; (S.cols ?? REGIONS.map(() => 1 / Q)).forEach((f) => ed.push(ed[ed.length - 1] + f * (b - a))); const cell = (px) => { let q = -1; while (q < Q && px >= ed[q + 1]) q++; return q }; return { per, ox, r, a, ed, x: (j) => ox + (j + 0.5 - BACK) * per, inv: (px) => (px - ox) / per + BACK - 0.5, mid: (q) => (ed[q] + ed[q + 1]) / 2, wide: (q) => ed[q + 1] - ed[q], cell } }
   const at = (v, j) => { const i = clamp(Math.floor(j), 0, SPAN - 2), f = clamp(j - i, 0, 1), a = v[Math.max(0, i - 1)], b = v[i], c = v[i + 1], d = v[Math.min(SPAN - 1, i + 2)]; return b + 0.5 * f * (c - a + f * (2 * a - 5 * b + 4 * c - d + f * (3 * (b - c) + d - a))) }
-  const hills = (p, X, px) => { const u = (px - X.a) / X.cw, q = Math.floor(u); let s = 0.05; for (let i = q - 1; i <= q + 1; i++) if (i >= 0 && i < Q) s += p[i] * hump((u - i - 0.5) / 0.66); return s }
+  /** Ova: iki ucu toprağa iner */
+  const plain = (X, px) => FLOOR * smooth((px - X.a + 26) / 70) * smooth((X.ed[Q] + 26 - px) / 70)
+  const hills = (p, X, px) => { const q = X.cell(px); let s = plain(X, px); for (let i = Math.max(0, q - 1); i <= Math.min(Q - 1, q + 1); i++) s += p[i] * hump((px - X.mid(i)) / (Math.min(X.wide(i), 150) * 0.56)); return s }
   /** Sırtın o noktadaki yüksekliği (iki yüzün arası karışır) */
   const crestAt = (v, p, X, px, m) => (m <= 0 ? at(v, X.inv(px)) : m >= 1 ? hills(p, X, px) : mix(at(v, X.inv(px)), hills(p, X, px), m))
 
   function set(next) {
     const fresh = !S.order.length
-    for (const k of ["pad", "c", "dark", "rest"]) if (next[k] !== undefined) S[k] = next[k]
+    for (const k of ["pad", "c", "dark", "rest", "cols"]) if (next[k] !== undefined) S[k] = next[k]
     S.to = { ...S.to, ...next.to }
     if (next.rows) {
       S.order = next.rows.map((r) => r.code)
@@ -66,7 +70,7 @@ export function createRange(canvas, { onPlace }) {
   }
   const weekAt = (px) => Math.round(xOf().inv(px))
   /** Sırtın ya da hücrenin ekrandaki yeri (ışık hedefi) */
-  const spot = (code, region) => { const r = S.ridges.get(code); if (!r || !S.w) return null; const X = xOf(), q = REGIONS.indexOf(region), u = unitOf(r.rank) * r.amp.x, peak = S.to.face ? (region ? r.p[q] : Math.max(...r.p)) : Math.max(...r.v.slice(BACK, BACK + Math.round(S.ahead.x))), top = Math.max(18, peak * u); return { left: region ? X.a + q * X.cw : 16, top: r.y.x - top - 6, width: region ? X.cw : S.w - 32 - S.right.x, height: top + 14 } }
+  const spot = (code, region) => { const r = S.ridges.get(code); if (!r || !S.w) return null; const X = xOf(), q = REGIONS.indexOf(region), u = unitOf(r.rank) * r.amp.x, peak = S.to.face ? FLOOR + Math.max(0, region ? r.p[q] : Math.max(...r.p)) : Math.max(...r.v.slice(BACK, BACK + Math.round(S.ahead.x))), top = Math.max(18, peak * u); return { left: region ? X.ed[q] : 16, top: r.y.x - top - 6, width: region ? X.wide(q) : S.w - 32 - S.right.x, height: top + 14 } }
   const crest = (code, px) => { const r = S.ridges.get(code), X = xOf(); return { x: px, y: r.y.x - unitOf(r.rank) * r.amp.x * crestAt(r.v, r.p, X, px, S.face.x) } }
   /** Dikey yerden sıraya (küre sürüklenirken): 0 en ön, n hepsinin ardı */
   const rankAt = (py) => { const n = S.order.length; for (let i = 0; i < n; i++) if (py > (baseOf(i) + baseOf(i + 1)) / 2) return i; return n }
@@ -87,14 +91,14 @@ export function createRange(canvas, { onPlace }) {
     const X = xOf()
     step(S.mist, S.to.mist ?? 0); step(S.z, f ? f.rank : n - 0.4, 90, 19); step(S.sun, f ? 0 : 1); step(S.ox, region ? X.mid(REGIONS.indexOf(region)) : X.ox, 90, 17)
     draw(t)
-    if (t - S.born < 2400) quiet = false
+    if (t - S.born < 1400) quiet = false
     id = quiet ? 0 : requestAnimationFrame(frame)
   }
 
   function draw(t) {
     const { w, h, c } = S
     if (!w || !c || !S.order.length) return
-    const g = canvas.getContext("2d"), X = xOf(), n = S.order.length, m = S.face.x, age = t - S.born, sweep = ease((age - 500) / 1500), edge = X.ox + (w - X.ox + 160) * sweep, grown = (r) => ease((age - 90 - (n - 1 - r.rank) * 34) / 950), top = (r, px) => r.y.x - unitOf(r.rank) * r.amp.x * grown(r) * crestAt(r.v, r.p, X, px, m)
+    const g = canvas.getContext("2d"), X = xOf(), n = S.order.length, m = S.face.x, age = t - S.born, sweep = ease((age - 160) / 1150), edge = X.ox + (w - X.ox + 160) * sweep, grown = (r) => ease((age - 30 - (n - 1 - r.rank) * 17) / 760), top = (r, px) => r.y.x - unitOf(r.rank) * r.amp.x * grown(r) * crestAt(r.v, r.p, X, px, m)
     g.setTransform(S.k, 0, 0, S.k, 0, 0); g.clearRect(0, 0, w, h)
     // Kürenin yeri: iki sırtın arasında yürür; boştayken en arkadaki sırtın ardından doğar
     const z = clamp(S.z.x, 0, n), near = clamp(Math.floor(z), 0, n - 1), a = S.ridges.get(S.order[near]), b = S.ridges.get(S.order[Math.min(n - 1, near + 1)]), r0 = mix(20, 13.5, clamp(z / n, 0, 1)) * (w < 600 ? 0.86 : 1), ox = S.ox.x
@@ -103,7 +107,7 @@ export function createRange(canvas, { onPlace }) {
     for (const r of list) paint(g, r, X, edge, grown(r))
     // İki yanda sırtlar sise karışır: adlar ve rakamlar orada durur, kahraman rakamın gökyüzü açık kalır
     g.save(); g.globalCompositeOperation = "destination-out"
-    for (const [x0, x1] of [[S.pad.l * mix(0.5, 0.9, m), S.pad.l * mix(w < 600 ? 1.2 : 1.36, 1.12, m)], [w - S.pad.r * 0.66 - S.right.x, w - S.pad.r * mix(2.3, 1.2, m) - S.right.x]]) { const q = g.createLinearGradient(x0, 0, x1, 0); q.addColorStop(0, "rgba(0,0,0,1)"); q.addColorStop(0.35, "rgba(0,0,0,.82)"); q.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = q; if (x0 < x1) g.fillRect(0, 0, x1, h); else g.fillRect(x1, 0, w - x1, h) }
+    for (const [x0, x1] of w < 600 ? [[S.pad.l * mix(0.34, 0.7, m), S.pad.l * mix(1.2, 1.28, m)], [w + 6, w - mix(54, 30, m)]] : [[S.pad.l * mix(0.5, 0.9, m), S.pad.l * mix(1.36, 1.12, m)], [w - S.pad.r * 0.66 - S.right.x, w - S.pad.r * mix(2.3, 1.2, m) - S.right.x]]) { const q = g.createLinearGradient(x0, 0, x1, 0); q.addColorStop(0, "rgba(0,0,0,1)"); q.addColorStop(0.35, "rgba(0,0,0,.82)"); q.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = q; if (x0 < x1) g.fillRect(0, 0, x1, h); else g.fillRect(x1, 0, w - x1, h) }
     const hero = g.createRadialGradient(S.pad.l * 0.9, 84, 60, S.pad.l * 0.9, 84, (w < 600 ? 190 : 330) * (1 - 0.26 * m)); hero.addColorStop(0, "rgba(0,0,0,1)"); hero.addColorStop(0.5, "rgba(0,0,0,.8)"); hero.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = hero; g.fillRect(0, 0, 640, 420); g.restore()
     // Önündeki sırt küreyi örter
     const veil = S.ridges.get(S.order[Math.ceil(z) - 1])
@@ -129,20 +133,32 @@ export function createRange(canvas, { onPlace }) {
     const body = new Path2D(), ridge = new Path2D(), top = (px) => y(crestAt(r.v, r.p, X, px, m)); body.moveTo(x0, base + 1); body.lineTo(trace(body, top, x0, x1), base + 1); body.closePath(); trace(ridge, top, x0, x1, true)
     const ink = blend(dark ? "#a9a9bb" : "#0d0d17", c.paper, fog), sunlit = blend(blend(c.light, c.hi, dark ? 0.1 + 0.25 * d : 0.08 + 0.72 * d), c.paper, fog * (dark ? 0.9 : 0.8)), pale = blend(ink, c.paper, 0.55), high = base - Math.max(8, u * mix(1.75, 1.9, m)), s = (px) => clamp(px / S.w, 0, 1)
     const along = (past, next, rest) => { const q = g.createLinearGradient(0, 0, S.w, 0); q.addColorStop(0, past); q.addColorStop(s(X.ox - 74), past); q.addColorStop(s(X.ox - 8), blend(past, next, 0.72)); q.addColorStop(s(Math.min(edge, X.ox + 26)), next); q.addColorStop(s(edge), next); if (edge < S.w) q.addColorStop(s(edge + 120), rest); return q }
-    const across = (f, k) => { const q = g.createLinearGradient(0, 0, S.w, 0); for (let i = 0; i < Q; i++) { const t = blend(f(toneOf(r.data.tone[i], c, dark)), c.paper, r.data.off[i] ? 0.9 : fog * k); q.addColorStop(s(X.mid(i) - X.cw * 0.24), t); q.addColorStop(s(X.mid(i) + X.cw * 0.24), t) } return q }
+    // Kabartmada ışık sol üstten: tepenin sol yamacı aydınlık, sağ yamacı gölgede
+    const across = (f, k, side = 0) => { const q = g.createLinearGradient(0, 0, S.w, 0); for (let i = 0; i < Q; i++) { const keep = r.data.off[i] ? 0.9 : fog * k, t = f(toneOf(r.data.tone[i], c, dark)), mid = X.mid(i), put = (at, v) => q.addColorStop(s(mid + X.wide(i) * at), blend(v, c.paper, keep)); put(-0.36, t); if (side) { put(-0.2, blend(t, dark ? "#ffe7bd" : "#ffffff", 0.3 * side)); put(0.02, t); put(0.24, blend(t, dark ? "#000000" : c.core, 0.34 * side)) } put(0.38, t) } return q }
     // Pus: beklenenin üst sınırına kadar; belirsiz ürünün tepesi sisin içinde erir
     const haze = ((1 - fog) * (dark ? 0.16 : 0.2) + S.mist.x * 0.16) * (1 - m), hi = (px) => { const i = X.inv(px) - BACK, e = clamp((i + 1) / 5, 0, 1); return (at(r.hi, clamp(i, 0, AHEAD - 1.01)) - at(r.v, i + BACK)) * e }
     if (haze > 0.01) { g.save(); g.beginPath(); g.rect(X.ox, 0, Math.max(0, edge - X.ox), S.h); g.clip(); g.fillStyle = alpha(c.hi, haze); for (const k of [1.25, 0.85, 0.45]) { const p = new Path2D(); p.moveTo(X.ox, base); p.lineTo(trace(p, (px) => y(at(r.v, X.inv(px)) + Math.max(0, hi(px)) * k), X.ox, x1), base); g.fill(p) } g.restore() }
     const fill = (style, k) => { if (k <= 0) return; g.globalAlpha = k; g.fillStyle = style; g.fill(body); g.globalAlpha = 1 }
-    fill(c.paper, 1); fill(along(ink, sunlit, pale), 1); fill(across((x) => x, 0.9), m)
+    fill(c.paper, 1); fill(along(ink, sunlit, pale), 1); fill(across((x) => x, dark ? 0.7 : 0.9, 1), m)
     const feet = g.createLinearGradient(0, high, 0, base), deep = mix(dark ? 0.55 : 0.1, 0.34, d) * (1 - 0.6 * lift) * (1 - 0.55 * m)
-    feet.addColorStop(0, alpha(c.paper, mix(deep, 0, m))); feet.addColorStop(0.5, alpha(c.paper, mix(mix(deep, 1, dark ? 0.62 : 0.5), dark ? 0.3 : 0.16, m))); feet.addColorStop(0.82, alpha(c.paper, mix(mix(deep, 1, dark ? 0.86 : 0.82), dark ? 0.55 : 0.42, m))); feet.addColorStop(1, alpha(c.paper, 1)); g.fillStyle = feet; g.fill(body)
+    feet.addColorStop(0, alpha(c.paper, mix(deep, 0, m))); feet.addColorStop(0.5, alpha(c.paper, mix(mix(deep, 1, dark ? 0.62 : 0.5), 0.02, m))); feet.addColorStop(0.82, alpha(c.paper, mix(mix(deep, 1, dark ? 0.86 : 0.82), 0.2, m))); feet.addColorStop(1, alpha(c.paper, 1)); g.fillStyle = feet; g.fill(body)
+    if (m > 0.02) pits(g, r, X, y, base, m * (1 - fog))
     g.lineJoin = "round"; g.lineCap = "round"
     if (lift > 0.02 && m < 0.98) beam(g, r, X, edge, y, lift * (1 - m))
     g.lineWidth = mix(mix(1.5, 0.9, d), 2.3, lift)
+    // Gece: doğan ışık sırtın kenarında ışır
+    if (dark && m < 0.98 && grow > 0.1) { const q = g.createLinearGradient(0, 0, S.w, 0), k = (1 - m) * (1 - fog) * (1 - 0.6 * lift); q.addColorStop(s(X.ox - 30), alpha(c.hi, 0)); q.addColorStop(s(X.ox + 90), alpha(c.hi, 0.5 * k)); q.addColorStop(s(edge), alpha(c.hi, 0.42 * k)); if (edge < S.w) q.addColorStop(s(edge + 60), alpha(c.hi, 0)); g.save(); g.globalCompositeOperation = "lighter"; g.strokeStyle = q; for (const [lw, a] of [[11, 0.2], [5, 0.45]]) { g.lineWidth = lw; g.globalAlpha = a; g.stroke(ridge) } g.restore() }
+    if (dark && m > 0.02) { const q = g.createLinearGradient(0, 0, S.w, 0); for (let i = 0; i < Q; i++) for (const e of [-0.3, 0.3]) q.addColorStop(s(X.mid(i) + X.wide(i) * e), alpha(c.hi, clamp(r.data.tone[i] * 2.4, 0, 0.75) * (r.data.off[i] ? 0.1 : 1) * (1 - fog) * m)); g.save(); g.globalCompositeOperation = "lighter"; g.strokeStyle = q; for (const [lw, a] of [[12, 0.22], [5, 0.5]]) { g.lineWidth = lw; g.globalAlpha = a; g.stroke(ridge) } g.restore() }
     if (m < 1) { g.globalAlpha = 1 - m; g.strokeStyle = along(blend(dark ? "#f3f3f7" : c.ink, c.paper, fog * 0.86), blend(dark ? c.hi : c.light, c.paper, fog * 0.78), pale); g.stroke(ridge) }
     if (m > 0) { g.globalAlpha = m; g.strokeStyle = across((x) => blend(x, dark ? "#ffffff" : c.ink, dark ? 0.25 : 0.14), 0.7); g.stroke(ridge) }
     g.globalAlpha = 1
+  }
+  /** Çukur: düşen bölgede ovanın ağzından içeri gölge dolar; ışık oraya girmez */
+  function pits(g, r, X, y, base, k) {
+    const { dark, c } = S
+    for (let i = 0; i < Q; i++) { const p = r.p[i]; if (p > -0.012 || r.data.off[i]) continue; const a = X.mid(i) - Math.min(X.wide(i), 150) * 0.56, b = 2 * X.mid(i) - a, hole = new Path2D(), lip = y(FLOOR), deep = Math.min(1, -p / 0.24)
+      hole.moveTo(a, y(plain(X, a))); for (let px = a; px <= b; px += 4) hole.lineTo(px, y(Math.min(plain(X, px), hills(r.p, X, px)))); for (let px = b; px >= a; px -= 8) hole.lineTo(px, y(plain(X, px))); hole.closePath()
+      const q = g.createLinearGradient(0, lip, 0, y(FLOOR + p) + 1); q.addColorStop(0, alpha(dark ? "#000000" : c.ink, 0.12 * k * deep)); q.addColorStop(1, alpha(dark ? "#000000" : c.ink, (dark ? 0.9 : 0.78) * k * deep)); g.fillStyle = q; g.fill(hole) }
   }
   /** Öne çıkan sırtın ışığı: olası yollar, üstünde geçen yılın izi */
   function beam(g, r, X, edge, y, k0) {

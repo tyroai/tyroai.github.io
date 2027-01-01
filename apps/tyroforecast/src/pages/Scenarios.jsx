@@ -3,7 +3,7 @@ import "./Ufuk.css"
 import "./Scenarios.css"
 import { useEffect, useMemo, useRef, useState } from "react"
 import { Button, Delta, Dock, Empty, Hero, Num, Orb, Segmented, Stage, pct, toast, useKeys, usePhone, useRoute } from "@tyro/ui"
-import { LEVERS, adoptScenario, editScenario, fmt, numOf, removeScenario, saveScenario, scenarioWorld, store, usePlan, useScope, useView, view } from "../state/index.js"
+import { LEVERS, adoptScenario, editScenario, fmt, numOf, refocus, removeScenario, saveScenario, scenarioWorld, store, usePlan, useScope, useView, view } from "../state/index.js"
 import { Scope } from "./Ufuk.Scope.jsx"
 import { Desk, read } from "./Scenarios.Desk.jsx"
 import { Fan } from "./Scenarios.Fan.jsx"
@@ -13,7 +13,7 @@ const MAX = 3, same = (a, b) => LEVERS.every((l) => Math.abs(a[l.id] - b[l.id]) 
 
 export default function Scenarios() {
   const w = usePlan(), s = store.use(), [sel, setSel] = useScope(), { unit: base, months } = useView(), phone = usePhone(), { query, go } = useRoute("ufuk")
-  const unit = query.olcu === "kar" ? "kar" : base, f = fmt(unit), full = (v) => f(v, v >= 1e9 ? 2 : undefined), [trial, setTrial] = useState(null), [naming, setNaming] = useState(null), wait = useRef(0), pulling = useRef(null)
+  const unit = query.olcu === "kar" ? "kar" : base, f = fmt(unit), full = f, [trial, setTrial] = useState(null), [naming, setNaming] = useState(null), wait = useRef(0), pulling = useRef(null)
   const put = (patch) => go("senaryolar", { ...query, ...patch }, { replace: true })
   // Sahnedekiler adreste durur; sonuncusu öndedir. "-" hepsi sönük
   const all = useMemo(() => s.scenarios.map((x) => (trial?.id === x.id ? { ...x, levers: { ...x.levers, ...trial.levers } } : x)), [s.scenarios, trial])
@@ -41,7 +41,7 @@ export default function Scenarios() {
 
   // ── Senaryolar ──
   const create = (from) => { let n = 1; while (s.scenarios.some((q) => q.name === `Senaryo ${n}`)) n++; const { id, undo } = saveScenario(from ? `${from.name} 2` : `Senaryo ${n}`, from?.levers ?? s.base, from?.extra ?? []); setNaming(id); lift(id); toast(from ? "Kopyalandı" : "Masaya eklendi", { undo }) }
-  const drop = (q) => { const undo = removeScenario(q.id); toast(`${q.name} silindi`, { undo }); if (on.includes(q.id)) show(on.filter((i) => i !== q.id)) }
+  const drop = (q) => { const undo = removeScenario(q.id); toast(`${q.name} silindi`, { undo }); if (on.includes(q.id)) show(on.filter((i) => i !== q.id)); refocus(".sn-lamp", ".sn-under .ty-btn") }
   const isIn = (q) => s.adopted === q.id && same(q.levers, s.base), adopt = (id) => { const undo = adoptScenario(id); if (undo) toast(`${facts[id].name} plana alındı`, { undo }) }
   useEffect(() => { if (naming) { const id = setTimeout(() => setNaming(null), 400); return () => clearTimeout(id) } return undefined }, [naming])
   useKeys({
@@ -56,7 +56,7 @@ export default function Scenarios() {
       <Stage className="sn-stage" height={phone ? "max(25rem, calc(100dvh - 21.25rem))" : "max(27rem, calc(100dvh - 17.75rem))"}>
         <Fan fan={fan} names={facts} focus={focus} onFocus={lift} pull={pull} direct={!!trial} format={f} full={full} phone={phone} />
         <Hero sub={me ? <>{Math.abs(me.diff) >= 1 && <b className="sn-diff" data-down={me.diff < 0 || undefined}>{plus(me.diff)}{f(me.diff)}</b>}{me.odds != null && <span className="uf-odds" data-tip="Hedefi aşma olasılığı"><i style={{ "--v": me.odds }} />{pct(me.odds)} hedef</span>}</> : <Delta v={plan.yoy} />}>
-          {me && <span className="sn-who">{me.name}</span>}<Num className="ty-big" v={me?.mid ?? plan.mid} {...numOf(unit)} digits={(me?.mid ?? plan.mid) >= 1e9 ? 2 : undefined} still={!!trial} />
+          {me && <span className="sn-who">{me.name}</span>}<Num className="ty-big" v={me?.mid ?? plan.mid} {...numOf(unit, me?.mid ?? plan.mid)} still={!!trial} />
         </Hero>
         <Dock>
           <Segmented label="Ufuk" value={months} onChange={(m) => view.set({ months: m })} options={[3, 6, 12].map((id) => ({ id, label: phone ? String(id) : `${id} ay`, tip: phone ? `${id} ay` : undefined }))} /><hr />

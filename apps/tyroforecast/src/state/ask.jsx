@@ -11,7 +11,7 @@ import { seriesOf } from "../ufuk/data.js"
 import { Bridge, Dip, LeverCurve, MiniHorizon, Odds } from "../ufuk/Mini.jsx"
 import { reach } from "../ufuk/reach.js"
 import { exportPlan } from "./commands.js"
-import { lastYear, exam } from "./exam.js"
+import { board, exam, lastYear } from "./exam.js"
 import { LEVERS, fmt, shortFamily } from "./format.js"
 import { openProduct } from "./hooks.js"
 import { bestWeek, falling, hike, riskiest, rising } from "./stories.js"
@@ -21,6 +21,17 @@ import { worldOf } from "./world.js"
 const MONTH = ["ocak", "subat", "mart", "nisan", "mayis", "haziran", "temmuz", "agustos", "eylul", "ekim", "kasim", "aralik"]
 const KEY = { ramazan: "ramazan", kurban: "kurban", bayram: "bayram", yilbasi: "yilbasi" }
 /** "%8", "yüzde 8", "8 hafta" → sayı */
+const words = (s) => fold(s).split(/[^a-z0-9]+/).filter(Boolean), wordsOf = new Map(PRODUCTS.map((p) => [p.code, words(p.name)]))
+/** Aileyi anlatan ya da hepsinde geçen sözcük tek başına ürünü seçmez */
+const COMMON = new Set([...FAMILIES.flatMap(words), "boyasi", "boya", "kaplamasi", "dolgusu", "esasli", "yalitim", "yapistiricisi", "levha"]), rare = new Map()
+for (const list of wordsOf.values()) for (const t of new Set(list)) rare.set(t, (rare.get(t) ?? 0) + 1)
+const same = (a, b) => a === b || (b.length > 3 && (a.startsWith(b) || (b.endsWith("k") && a.startsWith(`${b.slice(0, -1)}g`)))) || (a.length > 3 && b.startsWith(a))
+/** Ürünü ayırt eden sözcüğünden bul: "akrilik ege" → Akrilik Dış Cephe Boyası. İki ürüne eşit uyuyorsa seçmez */
+function productIn(q) {
+  const ask = words(q), rows = PRODUCTS.map((p) => { const hit = wordsOf.get(p.code).filter((t) => ask.some((a) => same(a, t))); return { p, own: q.includes(p.code) || hit.some((t) => !COMMON.has(t)), n: q.includes(p.code) ? 99 : hit.reduce((s, t) => s + 1 / rare.get(t), 0) } }).filter((r) => r.own).sort((a, b) => b.n - a.n)
+  return rows[0] && rows[0].n > (rows[1]?.n ?? 0) + 1e-6 ? rows[0].p : undefined
+}
+const KIN = [["Dış Cephe", /\bdis\b/], ["İç Cephe", /\bic\b/], ["Tavan", /\btavan/], ["Ahşap ve Metal", /ahsap|ahsab|\bmetal/], ["Yapıştırıcı", /yapistir/], ["Derz Dolgusu", /\bderz/], ["Su Yalıtımı", /\bsu\b/], ["Isı Yalıtımı", /\bisi\b|mantolama/], ["Zemin", /\bzemin/]]
 const share = (q) => { const m = q.match(/%\s*(\d+(?:[.,]\d+)?)|yuzde\s*(\d+)|(\d+)\s*%/); return m ? Number((m[1] ?? m[2] ?? m[3]).replace(",", ".")) / 100 : null }
 const weeksIn = (q) => { const m = q.match(/(\d+)\s*hafta/); return m ? Math.min(12, Number(m[1])) : null }
 const beam = (w, sel, unit) => <MiniHorizon past={seriesOf(sel, unit).v} run={w.run(sel, unit)} height={104} back={30} n={60} from={0.6} />
@@ -44,8 +55,8 @@ export const askOf = (w, go) => {
       { id: "xlsx", group: "Komut", label: "Planı indir", words: "excel xlsx", icon: FileExportIcon, run: exportPlan },
     ],
     answer: (_, q) => {
-      const unit = view.get().unit, f = fmt(unit), lira = fmt("lira")
-      const region = REGIONS.find((r) => q.includes(fold(r))), item = PRODUCTS.find((p) => q.includes(p.code) || q.includes(fold(p.name))), family = item ? undefined : FAMILIES.find((x) => q.includes(fold(x)) || (fold(x).split(" ").length === 1 && q.includes(fold(x)))) ?? (/\bdis\b/.test(q) ? "Dış Cephe" : /\bic\b/.test(q) ? "İç Cephe" : undefined)
+      const unit = /\bton/.test(q) ? "ton" : /\blira|\bciro/.test(q) ? "lira" : view.get().unit, f = fmt(unit), lira = fmt("lira")
+      const region = [...REGIONS].sort((a, b) => b.length - a.length).find((r) => q.includes(fold(r))), rest = region ? q.replace(fold(region), " ") : q, item = productIn(rest), family = item ? undefined : KIN.find(([, test]) => test.test(rest))?.[0]
       const sel = { ...(item && { code: item.code }), ...(family && { family }), ...(region && { region }) }, who = [item?.name ?? (family && shortFamily(family)), region].filter(Boolean).join(", "), p = share(q), down = /dus|azal|indir|ucuz/.test(q) ? -1 : 1, at = MONTH.findIndex((m) => q.includes(m))
 
       // Bayram: olmasaydı çizgisi ile beklenen arasındaki çukur
@@ -57,9 +68,10 @@ export const askOf = (w, go) => {
       const kampanya = /kampanya/.test(q) ? weeksIn(q) : null, what = kampanya ? { kampanya } : p && /kur|dolar|doviz/.test(q) ? { kur: p * down } : p && /buyu/.test(q) ? { buyume: p * down } : p && !item && /\bzam(?!an)|fiyat|indirim/.test(q) ? { fiyat: p * (/indirim/.test(q) ? -1 : down) } : null
       if (what) { const [id, asked] = Object.entries(what)[0], l = LEVERS.find((x) => x.id === id), to = clamp(asked, l.min, l.max), levers = { ...w.what.levers, [id]: to }, cap = to !== asked ? `En çok ${readLever(id)(to)}: ` : "", o = worldOf({ ...w.what, levers }), a = o.sums(sel, unit).mid - w.sums(sel, unit).mid, k = o.measures(sel).kar - w.measures(sel).kar
         return { visual: <LeverCurve pts={along(w, sel, id)} now={w.what.levers[id]} to={to} read={readLever(id)} height={112} label="Kâra etkisi" />, text: `${cap}${unit === "ton" ? "satış" : "ciro"} ${a >= 0 ? "+" : ""}${f(a)}, kâr ${k >= 0 ? "+" : ""}${lira(k)}.`.replace(/^./, (x) => x.toLocaleUpperCase("tr")), actions: [{ label: "Dene", run: () => { go("ufuk", { ...scope(sel), kol: 1 }); toast("Yeni ışık yandı", { undo: commitLevers(levers) }) } }] } }
-      if (/\bzam(?!an)|fiyat|indirim/.test(q)) { const best = item ?? hike(w), c = w.curve({ code: best.code, region }), to = clamp(p ?? 0.05, -0.2, 0.3) * (/indirim|dusur/.test(q) ? -1 : 1), kar = (c.points[20 + Math.round(to * 100)] ?? c.now).kar - c.now.kar
-        return { visual: <LeverCurve pts={c.points.map((q) => ({ p: q.p, v: q.kar }))} to={to} read={readLever("fiyat")} height={112} label="Fiyat ve kâr" />, text: `${item ? item.name : `En rahatı ${best.name}`}: ${to < 0 ? `${pct(-to)} indirim` : `${pct(to)} zam`}, ${kar >= 0 ? "+" : ""}${lira(kar)} kâr.`, actions: [{ label: "Ürünü aç", run: () => openProduct(best.code, region) }, ...(to > 0 ? [{ label: "Zammı koy", run: () => toast("Zam takvime girdi", { undo: addEvent({ kind: "zam", name: "Ek zam", code: best.code, week: N + 4, pct: to }).undo }) }] : [])] } }
+      if (/\bzam(?!an)|fiyat|indirim/.test(q)) { const cut = /indirim|dusur|dusse|ucuz/.test(q), to = clamp(p ?? 0.05, 0.01, cut ? 0.2 : 0.3) * (cut ? -1 : 1), gain = (x) => { const c = w.curve({ code: x.code, region }); return c.points[20 + Math.round(to * 100)].kar - c.now.kar }, best = item ?? (cut ? PRODUCTS.reduce((a, b) => (gain(b) > gain(a) ? b : a)) : hike(w)), c = w.curve({ code: best.code, region }), kar = (c.points[20 + Math.round(to * 100)] ?? c.now).kar - c.now.kar
+        return { visual: <LeverCurve pts={c.points.map((q) => ({ p: q.p, v: q.kar }))} to={to} read={readLever("fiyat")} height={112} label="Fiyat ve kâr" />, text: `${item ? item.name : `${kar < 0 ? "En az kaybettiren" : "En rahatı"} ${best.name}`}: ${to < 0 ? `${pct(-to)} indirim` : `${pct(to)} zam`}, ${kar >= 0 ? "+" : ""}${lira(kar)} kâr.`, actions: [{ label: "Ürünü aç", run: () => openProduct(best.code, region) }, ...(to > 0 ? [{ label: "Zammı koy", run: () => toast("Zam takvime girdi", { undo: addEvent({ kind: "zam", name: "Ek zam", code: best.code, week: N + 4, pct: to }).undo }) }] : [])] } }
 
+      if (/isabet|dogruluk/.test(q) && !/gecen/.test(q) && !who) { const b = board(w), x = lastYear(w, {}, unit); return { visual: <MiniHorizon past={seriesOf({}, unit).v} run={x.run} at={N - 52} actual={x.actual} height={112} back={30} n={60} from={0.6} />, text: `Son altı sınavda isabet ${pct(b.all.isabet, 1)}.`, actions: [{ label: "İsabeti aç", run: () => go("isabet") }] } }
       if (/gecen yil|gecen sene|tutturdu|isabet|dogru/.test(q)) { const x = who ? exam(w, sel, unit, N - 52, 52) : lastYear(w, {}, unit), ok = Math.abs(x.sapma) < 0.05
         return { visual: <MiniHorizon past={seriesOf(sel, unit).v} run={x.run} at={N - 52} actual={x.actual} height={112} back={30} n={60} from={0.6} />, text: `${ok ? "Evet" : "Tam değil"}: tahmin ${f(x.sum.tahmin)}, gerçek ${f(x.sum.gercek)}.`, actions: [{ label: "Işığı gör", run: () => go("ufuk", { ...scope(sel), an: N - 52 }) }, { label: "İsabet", run: () => go("isabet") }] } }
       if (/hedef|tutar mi|tuttur/.test(q)) { const t = w.total(sel, unit), r = reach(w, sel, unit)
