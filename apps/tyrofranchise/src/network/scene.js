@@ -32,7 +32,7 @@ export class Scene {
   }
   /** see: { metric, region, plate, dealer, as, regionOf } */
   look(see) { this.see = see; this.wake() }
-  resize(w, h, pad) { if (!w || !h) return; this.cam.resize(w, h, pad); this.size = [w, h]; this.full = Math.min(2, devicePixelRatio || 1); this.sharp(this.full); this.ready = true; this.wake() }
+  resize(w, h, pad, clear) { if (!w || !h) return; this.cam.resize(w, h, pad, clear, [HQ.x, HQ.y, 2]); this.size = [w, h]; this.full = Math.min(2, devicePixelRatio || 1); this.sharp(this.full); this.ready = true; this.wake() }
   /** Yavaş makinede hareket sürerken çözünürlük düşer, durunca tam çözünürlükte bir kez daha çizilir */
   sharp(dpr) { if (this.dpr === dpr && this.drawn === this.size) return; this.dpr = dpr; this.drawn = this.size; this.paint.resize(...this.size, dpr) }
   theme(colors, dark) { this.paint.theme(colors, dark); this.wake() }

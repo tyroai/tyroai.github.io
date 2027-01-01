@@ -37,7 +37,8 @@ export const renewContract = (dealerId, days = 1095) => act("Sözleşme", { cont
 const pay = (label, ids, f) => act(label, { payout: Object.fromEntries(list(ids).map((id) => [id, { ...ops.get().payout[id], ...f(payout(id)) }])) })
 /** Bir adım ilerlet (onay → ödeme → ödendi). İtirazda ve incelemede olan atlanır */
 export const approve = (ids) => pay("Onay", list(ids).filter((id) => { const p = payout(id); return p && !p.hold && p.status !== "itiraz" && p.step >= 0 && p.step < STEPS.length - 1 }), (p) => ({ step: p.step + 1 }))
-export const hold = (id, on = true) => pay("İnceleme", id, () => ({ hold: on }))
+/** İncelemeye al; bitirince (on: false) hakediş bakılmış sayılır ve olağan onaya döner */
+export const hold = (id, on = true) => pay("İnceleme", id, () => (on ? { hold: true } : { hold: false, checked: true }))
 export const dispute = (id, { reason, amount }) => pay("İtiraz", id, (p) => ({ dispute: { reason, amount: Math.round(amount), state: "acik", by: dealer(p.dealer)?.owner } }))
 /** İtirazı karara bağla: kabulde tutar (ya da `amount`) nete eklenir */
 export const settle = (id, accept, amount) => pay("Karar", id, (p) => ({ dispute: { ...p.dispute, state: accept ? "kabul" : "ret" }, adjust: accept ? Math.round(amount ?? p.dispute.amount) : 0 }))

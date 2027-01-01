@@ -30,12 +30,26 @@ export const province = (plate) => provinces().find((p) => p.plate === +plate) ?
 export const hollows = memo(() => provinces().filter((p) => p.empty).sort((a, b) => b.gap - a.gap))
 export const spot = (name, plate) => SPOTS.find((s) => s[0] === name && s[1] === plate)
 
-/** Aday uygunluğu (100): boşluk 40 + deneyim 25 + sermaye 20 + belge 15; koruma alanında 0. place: { plate, lat, lon } verilirse orada sınanır */
+/** Hattaki adaylar, yeri ve adımıyla; uyum burada yok */
+const hopefuls = memo(() => {
+  if (view.get().dealer) return []
+  const o = ops.get()
+  return CANDIDATES.filter((c) => !o.opened[c.id] && !o.cand[c.id]?.out).map((c) => {
+    const own = o.cand[c.id], x = { ...c, ...own, since: own?.at ? offsetOf(parseIso(own.at)) : c.since, docs: { ...c.docs, ...own?.docs } }, at = spot(x.spot, x.plate), city = cityByPlate.get(x.plate)
+    return { ...x, city: city.name, lat: x.lat ?? at?.[2] ?? city.lat, lon: x.lon ?? at?.[3] ?? city.lon }
+  })
+}, ["opened", "cand"])
+/** Yeri söz verilmiş adaylar: sözleşme ve eğitim adımındakiler. Başkası için artık orada bir dükkân var sayılır */
+const PROMISE = STAGES.findIndex((s) => s.id === "sozlesme")
+export const promised = (except) => hopefuls().filter((c) => c.stage >= PROMISE && c.id !== except)
+
+/** Uyum (100): boşluk 40 + deneyim 25 + sermaye 20 + belge 15; koruma alanında 0. Boşluk, ildeki bayilerle ve yeri söz verilmiş adaylarla bölüşülür. place: { plate, lat, lon } verilirse orada sınanır */
 export function fit(c, place = c) {
-  const p = province(place.plate), near = allDealers().map((d) => ({ id: d.id, name: d.name, km: km(place.lat, place.lon, d.lat, d.lon) })).sort((a, b) => a.km - b.km)[0]
-  const best = Math.max(...provinces().map((x) => (x.empty ? x.gap : x.gap / (x.dealers.length + 1)))), clash = near && near.km < PROTECT_KM ? near : null
-  const parts = [{ id: "bosluk", label: "Bölge boşluğu", max: 40, got: Math.round(40 * clamp((p.empty ? p.gap : p.gap / (p.dealers.length + 1)) / best, 0, 1)) }, { id: "deneyim", label: "Deneyim", max: 25, got: Math.round(25 * clamp(c.years / 10, 0, 1)) }, { id: "sermaye", label: "Sermaye", max: 20, got: c.capital * 5 }, { id: "belge", label: "Belge", max: 15, got: Math.round((15 * DOCS.filter(([k]) => c.docs[k]).length) / DOCS.length) }]
-  return { score: clash ? 0 : parts.reduce((s, x) => s + x.got, 0), parts, clash, near, province: p }
+  const p = province(place.plate), words = promised(c.id), far = (x) => km(place.lat, place.lon, x.lat, x.lon)
+  const near = [...allDealers().map((d) => ({ id: d.id, name: d.name, km: far(d) })), ...words.map((x) => ({ id: x.id, name: x.name, km: far(x), hopeful: true }))].sort((a, b) => a.km - b.km)[0]
+  const best = Math.max(...provinces().map((x) => x.gap / (x.dealers.length + 1))), clash = near && near.km < PROTECT_KM ? near : null, mates = words.filter((x) => x.plate === p.plate).map((x) => ({ id: x.id, name: x.name, km: far(x), hopeful: true })).sort((a, b) => a.km - b.km), share = p.dealers.length + mates.length + 1
+  const parts = [{ id: "bosluk", label: "Bölge boşluğu", max: 40, got: Math.round(40 * clamp(p.gap / share / best, 0, 1)) }, { id: "deneyim", label: "Deneyim", max: 25, got: Math.round(25 * clamp(c.years / 10, 0, 1)) }, { id: "sermaye", label: "Sermaye", max: 20, got: c.capital * 5 }, { id: "belge", label: "Belge", max: 15, got: Math.round((15 * DOCS.filter(([k]) => c.docs[k]).length) / DOCS.length) }]
+  return { score: clash ? 0 : parts.reduce((s, x) => s + x.got, 0), parts, clash, near, rival: mates[0] ?? null, province: p } // rival: aynı ilde yeri söz verilmiş aday
 }
 /** Haritaya bırakılan nokta: { plate, lat, lon, spot } ya da null (deniz, yurt dışı) */
 export function placeAt(lon, lat) {
@@ -44,15 +58,14 @@ export function placeAt(lon, lat) {
   const s = SPOTS.filter((x) => x[1] === plate).map((x) => ({ n: x[0], km: km(lat, lon, x[2], x[3]) })).sort((a, b) => a.km - b.km)[0]
   return { plate, lat, lon, spot: s && s.km < 25 ? s.n : "Merkez" }
 }
-/** Açık adaylar, uygunluğa göre: [{ id, name, spot, plate, city, lat, lon, stage, stageName, wait, late, years, capital, docs, missing, source, phone, fit }] */
-export const candidates = memo(() => {
-  if (view.get().dealer) return []
-  const o = ops.get()
-  return CANDIDATES.filter((c) => !o.opened[c.id] && !o.cand[c.id]?.out).map((c) => {
-    const own = o.cand[c.id], x = { ...c, ...own, since: own?.at ? offsetOf(parseIso(own.at)) : c.since, docs: { ...c.docs, ...own?.docs } }, at = spot(x.spot, x.plate), city = cityByPlate.get(x.plate), y = { ...x, city: city.name, lat: x.lat ?? at?.[2] ?? city.lat, lon: x.lon ?? at?.[3] ?? city.lon }
-    return { ...y, stageName: STAGES[y.stage].label, wait: -y.since, sinceDate: dateOf(y.since), late: -y.since > STAGES[y.stage].days, missing: DOCS.filter(([k]) => !y.docs[k]).map(([, l]) => l), fit: fit(y) }
-  }).sort((a, b) => b.fit.score - a.fit.score)
-}, ["paid", "grace", "gone", "opened", "cand"])
+/** Bu adaya en uygun yer: bilinen yerler ve boş il merkezleri içinde, başka adayın beklemediği illerden */
+export function bestPlace(c) {
+  const taken = new Set(hopefuls().filter((x) => x.id !== c.id).map((x) => x.plate))
+  const all = [...SPOTS.map(([name, plate, lat, lon]) => ({ spot: name, plate, lat, lon })), ...provinces().filter((p) => p.empty).map((p) => ({ spot: "Merkez", plate: p.plate, lat: p.lat, lon: p.lon }))].filter((p) => !taken.has(p.plate))
+  return all.map((p) => ({ ...p, ...fit(c, p) })).sort((a, b) => b.score - a.score)[0]
+}
+/** Açık adaylar, uyuma göre: [{ id, name, spot, plate, city, lat, lon, stage, stageName, wait, late, years, capital, docs, missing, source, phone, fit }] */
+export const candidates = memo(() => hopefuls().map((y) => ({ ...y, stageName: STAGES[y.stage].label, wait: -y.since, sinceDate: dateOf(y.since), late: -y.since > STAGES[y.stage].days, missing: DOCS.filter(([k]) => !y.docs[k]).map(([, l]) => l), fit: fit(y) })).sort((a, b) => b.fit.score - a.fit.score), ["paid", "grace", "gone", "opened", "cand"])
 export const candidate = (id) => candidates().find((c) => c.id === id) ?? null
 /** Bir ile uyan adaylar */
 export const candidatesFor = (plate) => candidates().filter((c) => c.plate === +plate)

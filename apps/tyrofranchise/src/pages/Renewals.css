@@ -9,6 +9,7 @@
 .gg-stage .ty-hero, .gg-stage .ty-hero > * { pointer-events: none; }
 .gg-stage .ty-hero .ty-why, .gg-side .ty-why { pointer-events: auto; }
 .gg-today { color: var(--ty-light-ink); font-weight: 520; }
+.gg-side { transition: right 320ms var(--ty-ease); } @media (min-width: 1001px) { .gg-stage[data-lens] .gg-side { right: 28.25rem; } } /* mercek açıkken kurtarılan rakam yanında durur: damlalar oraya uçar; tablette merceğin altında kalır */
 .gg-side { gap: 0.4375rem; align-items: baseline; padding: 0.375rem 0.75rem; margin: -0.375rem -0.75rem; border-radius: 99px; }
 .gg-risk { color: var(--ty-light-ink); }
 .gg-tick { position: absolute; transform: translateX(-50%); font-size: 0.71875rem; color: var(--ty-ink-3); white-space: nowrap; pointer-events: none; }

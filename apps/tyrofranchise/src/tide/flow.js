@@ -1,7 +1,7 @@
 // Hakediş akışı: her tel sabit bir tutar. Satış mürekkep olarak küreye girer, pay ışık olarak bayilere çıkar.
 // Eksenler: u akış yönü, v akışa dik (telefonda u aşağı akar). Işığın vardığı yer, onay zincirinin neresinde olduğudur.
 import { rng, sum } from "@tyro/ui"
-import { STEPS, TIERS } from "@/state/index.js"
+import { needsEye, STEPS, TIERS } from "@/state/index.js"
 
 const NICE = [5, 10, 20, 25, 50, 100, 200, 250, 500, 750, 1000, 2000]
 /** Bir telin değeri (₺): akışta ~900 tel olsun */
@@ -79,8 +79,8 @@ export function paint(cv, s) {
   // Çıkan ışık
   if (dark) g.globalCompositeOperation = "lighter"
   for (const l of flow.lanes) {
-    const { p } = l, on = s.focus === p.id, u1 = Math.min(at(l), reach), done = p.step >= 3 && !s.preview.has(p.id), mine = p.status === "onay" || s.preview.has(p.id), q = g.createLinearGradient(o.u, 0, f.fan + flow.step, 0)
-    const tone = p.status === "itiraz" ? c.warn : p.hold ? c.bad : done ? c.ink : c.light
+    const { p } = l, on = s.focus === p.id, u1 = Math.min(at(l), reach), done = p.step >= 3 && !s.preview.has(p.id), mine = (p.status === "onay" && !p.odd) || s.preview.has(p.id), q = g.createLinearGradient(o.u, 0, f.fan + flow.step, 0)
+    const tone = p.status === "itiraz" ? c.warn : needsEye(p) ? c.bad : done ? c.ink : c.light
     q.addColorStop(0, c.a(c.hi, dark ? 0.6 : 0.9)); q.addColorStop(0.34, c.a(done ? c.light : tone, dark ? 0.34 : 0.55)); q.addColorStop(1, c.a(tone, done ? (dark ? 0.5 : 0.72) : mine ? (dark ? 0.46 : 0.82) : dark ? 0.24 : 0.36))
     g.strokeStyle = q; g.lineWidth = on ? 1.5 : 1; g.globalAlpha = dim(l)
     three(l, (t) => { if (t.fate !== "net") return false; g.moveTo(o.u, t.o); g.bezierCurveTo(o.u + (f.fan - o.u) * 0.52, t.o, o.u + (f.fan - o.u) * 0.5, t.v, f.fan, t.v); if (u1 > f.fan) g.lineTo(u1, t.v); return true })
@@ -90,11 +90,11 @@ export function paint(cv, s) {
   g.globalCompositeOperation = "source-over"
   // Cam kanalın sol üstten aldığı parlama: telleri boruya toplar
   for (const l of flow.lanes) { const th = l.v1 - l.v0, u1 = Math.min(at(l), reach); if (th < 3.4 || u1 <= f.fan) continue; const q = g.createLinearGradient(0, l.v0, 0, l.v1); q.addColorStop(0, "rgba(255,255,255,0)"); q.addColorStop(0.2, `rgba(255,255,255,${dark ? 0.2 : 0.42})`); q.addColorStop(0.5, "rgba(255,255,255,0)"); q.addColorStop(1, `rgba(0,0,0,${dark ? 0.3 : 0.14})`); g.globalAlpha = dim(l); g.fillStyle = q; g.fillRect(f.fan - 6, l.v0, u1 - f.fan + 6, th) }
-  // İtiraz düğüm olur, inceleme kelepçe
+  // İtiraz düğüm olur, inceleme kelepçe, sıra dışı iade halka: üçü de topluca geçmez
   for (const l of flow.lanes) {
-    if (l.p.status !== "itiraz" && !l.p.hold) continue
-    const u = at(l) - 15, v = l.mid, r = Math.max(4.2, Math.min(9, (l.v1 - l.v0) * 0.42)); g.globalAlpha = dim(l); g.strokeStyle = l.p.hold ? c.bad : c.warn; g.fillStyle = c.paper
-    if (l.p.hold) { g.lineWidth = 2.4; g.beginPath(); g.moveTo(u - 3, v - r - 3); g.lineTo(u - 3, v + r + 3); g.moveTo(u + 3, v - r - 3); g.lineTo(u + 3, v + r + 3); g.stroke() } else { g.beginPath(); g.arc(u, v, r + 1.5, 0, 7); g.fill(); g.lineWidth = 1.5; for (let i = 0; i < 3; i++) { g.beginPath(); g.ellipse(u, v, r, r * 0.42, (i * Math.PI) / 3 + 0.3, 0, 7); g.stroke() } }
+    if (!needsEye(l.p)) continue
+    const u = at(l) - 15, v = l.mid, r = Math.max(4.2, Math.min(9, (l.v1 - l.v0) * 0.42)); g.globalAlpha = dim(l); g.strokeStyle = l.p.status === "itiraz" ? c.warn : c.bad; g.fillStyle = c.paper
+    if (l.p.hold) { g.lineWidth = 2.4; g.beginPath(); g.moveTo(u - 3, v - r - 3); g.lineTo(u - 3, v + r + 3); g.moveTo(u + 3, v - r - 3); g.lineTo(u + 3, v + r + 3); g.stroke() } else if (l.p.status !== "itiraz") { g.beginPath(); g.arc(u, v, r + 1, 0, 7); g.fill(); g.lineWidth = 2; g.stroke(); g.fillStyle = c.bad; g.beginPath(); g.arc(u, v, Math.max(1.5, r * 0.3), 0, 7); g.fill() } else { g.beginPath(); g.arc(u, v, r + 1.5, 0, 7); g.fill(); g.lineWidth = 1.5; for (let i = 0; i < 3; i++) { g.beginPath(); g.ellipse(u, v, r, r * 0.42, (i * Math.PI) / 3 + 0.3, 0, 7); g.stroke() } }
   }
   g.restore()
 }

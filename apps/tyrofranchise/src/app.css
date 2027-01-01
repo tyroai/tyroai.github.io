@@ -2,3 +2,10 @@
 .fr-hold { min-height: calc(100dvh - 9rem); display: grid; place-content: center; justify-items: center; gap: 0.75rem; padding: 1.5rem; }
 /* Dokunmada odak halkası yok; klavyede kalır */
 @media (hover: none) { [role="slider"]:focus-visible { outline: none; } }
+/* Mercek açıkken dok kalan boşluğa sığar, taşanı kendi içinde kayar (1280'den sonra zaten sığıyor) */
+@media (min-width: 761px) and (max-width: 1279px) { .ty-paper:has(.ty-lens) :is(.gg-cash, .gg-pay, .gg-stage) .ty-dock:not([data-flow]) { left: calc(50% - 13.125rem); max-width: calc(100% - 28rem); overflow: auto hidden; scrollbar-width: none; justify-content: flex-start; }
+  .ty-paper:has(.ty-lens) :is(.gg-cash, .gg-pay, .gg-stage) .ty-dock:not([data-flow]) > * { flex: none; }
+  .ty-paper:has(.ty-lens) .by-dealers > .ty-dock { max-width: calc(100% - 28rem); overflow: auto hidden; scrollbar-width: none; justify-content: flex-start; } .ty-paper:has(.ty-lens) .by-dealers > .ty-dock > * { flex: none; }
+  .ty-paper:has(.ty-lens) .by-dealers:not([data-lens]) > .ty-dock { align-self: flex-start; margin-left: 1rem; } }
+/* Çarşının dok'u altı parça: mercek yanındayken araları sıkışır, son düğme kesilmez */
+@media (min-width: 761px) and (max-width: 1240px) { .ty-paper:has(.ty-lens) .by-dealers > .ty-dock { gap: 0; } .ty-paper:has(.ty-lens) .by-dealers > .ty-dock > hr { margin: 0 1px; } }

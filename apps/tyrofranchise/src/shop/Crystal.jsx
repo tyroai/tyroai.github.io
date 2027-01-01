@@ -10,8 +10,8 @@ import { Icon, money, num, signedPct } from "@tyro/ui"
 
 /** Paketin işareti: yazısız da tanınır */
 export const SIGNS = { asistan: AiChat02Icon, kasa: CreditCardPosIcon, stok: PackageIcon, randevu: Calendar03Icon, sadakat: GiftCardIcon, rapor: ChartLineData01Icon }
-/** p: paket · x, y: ön sol alt köşe · kx: px/abone, ky: px/₺ · deep: [dx, dy] · now: priceImpact · best: bestPrice */
-export const Crystal = memo(function Crystal({ p, x, y, kx, ky, deep: [dx, dy], tight, now, best, on, fixed, onPrice, onCommit, onOpen, onPoint }) {
+/** p: paket · x, y: ön sol alt köşe · kx: px/abone, ky: px/₺ · deep: [dx, dy] · sign: adın ortası, count: abone sayısı adın yanında, altında ya da yok · now: priceImpact · best: bestPrice */
+export const Crystal = memo(function Crystal({ p, x, y, kx, ky, deep: [dx, dy], sign, count, now, best, on, fixed, onPrice, onCommit, onOpen, onPoint }) {
   const grab = useRef(null), w = Math.max(6, Math.max(now.live, p.live) * kx), h = now.to * ky, trial = now.to !== p.list, mid = x + w / 2
   const snap = (v) => { const r = Math.round(v / 10) * 10, hit = [p.list, best.to].find((q) => Math.abs(q - v) < 12); return Math.max(Math.round(p.list * 0.7 / 10) * 10, Math.min(Math.round(p.list * 1.4 / 10) * 10, hit ?? r)) }
   const down = (e) => { if (e.button) return; e.preventDefault(); e.currentTarget.focus({ preventScroll: true, focusVisible: false }); e.currentTarget.setPointerCapture(e.pointerId); grab.current = { y: e.clientY, from: now.to, last: now.to } }
@@ -31,7 +31,7 @@ export const Crystal = memo(function Crystal({ p, x, y, kx, ky, deep: [dx, dy], 
         onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onKeyDown={keys} onDoubleClick={() => onCommit(p.id, null)}><i style={{ bottom: 15, left: 4, width: w }} /></button>}
       <div className="by-price" data-lit={trial || undefined} style={{ left: Math.max(dx < 20 ? 30 : 0, w < 56 ? mid : x + Math.min(44, w * 0.3)), top: y - h + 4 }}><b>₺{num(now.to)}</b>{trial && <small>{signedPct(now.change, 0)}</small>}</div>
       {trial && <div className="by-effect" data-good={now.delta >= 0 || undefined} style={{ left: Math.max(44, x + (w + dx) / 2), top: y - h - dy - 42 }}>{now.delta >= 0 ? "+" : "−"}{money(Math.abs(now.delta))}</div>}
-      <div className="by-name" data-on={on || undefined} style={{ left: Math.max(dx < 20 ? 40 : tight ? 52 : 74, mid), top: y + 15 }}><Icon of={SIGNS[p.id]} size={17} weight={1.5} /><b>{p.name}</b>{!tight && <span>{num(now.live)}</span>}</div>
+      <div className="by-name" data-on={on || undefined} data-count={count || undefined} style={{ left: sign, top: y + (count === "alt" ? 11 : 15) }}><Icon of={SIGNS[p.id]} size={17} weight={1.5} /><b>{p.name}</b>{count && <span>{num(now.live)}</span>}</div>
     </>
   )
 })

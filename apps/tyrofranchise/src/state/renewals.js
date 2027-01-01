@@ -1,4 +1,4 @@
-// Yenileme kuyruğu ve gelgit. Kurallar: canlı = vadesi en çok 7 gün geçmiş · yaklaşan = 15 gün içinde · 8. gün kayıp.
+// Yenileme kuyruğu ve gelgit. Kurallar: canlı = vadesi en çok GRACE gün geçmiş · yaklaşan = SOON gün içinde · hoşgörü dolunca kayıp.
 import { money, pct } from "@tyro/ui/lib/format.js"
 import { person } from "@tyro/world/people.js"
 import { GRACE, HORIZON, PACKAGES, SOON, TYPES } from "../data/catalog.js"
@@ -8,6 +8,8 @@ import { dateOf } from "../data/time.js"
 import { cell, facts, mine } from "./facts.js"
 import { memo, ops } from "./store.js"
 
+/** "Riskte" sözü her yerde bu pencereyi söyler: gecikenler + önümüzdeki 30 gün, tutar × kaçma olasılığı */
+export const RISK_DAYS = 30
 /** Gün → durum: kacti · gecikti · bugun · yaklasan · aktif */
 export const stateOf = (due) => (due < -GRACE ? "kacti" : due < 0 ? "gecikti" : due === 0 ? "bugun" : due <= SOON ? "yaklasan" : "aktif")
 export const STATES = { kacti: { label: "Kaçtı", tone: "bad" }, gecikti: { label: "Kurtarılabilir", tone: "warn" }, bugun: { label: "Bugün", tone: "light" }, yaklasan: { label: "Yaklaşan", tone: "light" }, aktif: { label: "Aktif", tone: "good" } }
@@ -41,10 +43,10 @@ const all = memo(() => {
   }
   return out.sort((a, b) => a.due - b.due || b.amount - a.amount)
 }, ["paid", "grace", "gone", "remind", "assign"])
-/** Yenileme kuyruğu. Varsayılan pencere −7…45; { from, to, dealer, pkg, plan, minRisk } */
+/** Yenileme kuyruğu. Varsayılan pencere −GRACE…HORIZON; { from, to, dealer, pkg, plan, minRisk } */
 export const renewals = memo(({ from = -GRACE, to = HORIZON, dealer, pkg, plan, minRisk = 0 } = {}) => all().filter((r) => r.due >= from && r.due <= to && (!dealer || r.dealer === dealer) && (!pkg || r.pkg === pkg) && (!plan || r.plan === plan) && r.risk >= minRisk), ["paid", "grace", "gone", "remind", "assign"])
 export const renewal = (id) => all().find((r) => r.id === id) ?? null
-/** Kaçanlar (8-60 gün): geri kazanılabilir */
+/** Kaçanlar (hoşgörüsü dolmuş, 60 güne kadar): geri kazanılabilir */
 export const lostOnes = () => renewals({ from: -60, to: -GRACE - 1 })
 
 /** Gelgit: gün gün [{ d, date, n, amount, risk, open, saved, lost, items }] (−21…45). amount = o gün vadesi gelen her şey */
@@ -65,10 +67,25 @@ export const rescued = memo(() => {
   }
   return { amount, n, today }
 }, ["paid", "grace", "gone"])
-/** Bayi bayi kaçma tehlikesi (önümüzdeki `days` gün + gecikenler), en değerliden: [{ dealer, name, n, amount, risk, ids }] */
-export const clusters = memo((days = 7, minRisk = 0.3) => {
+/** Adı yazılacak ve TYRO'nun söyleyeceği kadar büyük öbek (₺, riskteki tutar) */
+export const SWELL = 4500
+/** Öbekler: aynı kıyıda (bayi ya da paket), araları en çok 3 gün olan abonelikler. Denizdeki rozet de TYRO'nun bulgusu da bunu okur, ikisi aynı tutarı söyler: [{ id, lane, items, from, to, amount, risk, lost }], tehlikedekine göre */
+export function swellsOf(rows, laneOf = (r) => r.dealer) {
+  const by = new Map(), out = [], total = (xs, f) => xs.reduce((s, r) => s + f(r), 0)
+  for (const r of rows) { const k = `${laneOf(r)}|${r.state === "kacti" ? 1 : 0}`; by.has(k) ? by.get(k).push(r) : by.set(k, [r]) }
+  const close = (lane, xs) => out.push({ id: `${lane}.${xs[0].due}`, lane, items: xs, from: xs[0].due, to: xs[xs.length - 1].due, amount: total(xs, (r) => r.amount), risk: total(xs, (r) => r.amount * r.risk), lost: xs[0].state === "kacti" })
+  for (const [k, xs] of by) {
+    const lane = k.split("|")[0]
+    let cur = []
+    for (const r of [...xs].sort((a, b) => a.due - b.due)) { if (cur.length && (r.due - cur[cur.length - 1].due > 3 || r.due - cur[0].due > 9)) { close(lane, cur); cur = [] } cur.push(r) }
+    if (cur.length) close(lane, cur)
+  }
+  return out.sort((a, b) => b.risk - a.risk)
+}
+/** Bayi bayi riskteki tutar, her yerdeki 30 günlük tabanla (gecikenler dahil), en değerliden: [{ dealer, name, n, amount, risk, ids }] */
+export const clusters = memo((days = RISK_DAYS) => {
   const m = new Map()
-  for (const r of renewals({ to: days, minRisk })) { if (r.reminded) continue; const c = m.get(r.dealer) ?? m.set(r.dealer, { dealer: r.dealer, name: r.dealerName, n: 0, amount: 0, risk: 0, ids: [], s: [] }).get(r.dealer); c.n++; c.amount += r.amount; c.risk += r.amount * r.risk; c.ids.push(r.id); c.s.push(r.s) }
+  for (const r of renewals({ to: days })) { const c = m.get(r.dealer) ?? m.set(r.dealer, { dealer: r.dealer, name: r.dealerName, n: 0, amount: 0, risk: 0, ids: [], s: [] }).get(r.dealer); c.n++; c.amount += r.amount; c.risk += r.amount * r.risk; c.ids.push(r.id); c.s.push(r.s) }
   return [...m.values()].sort((a, b) => b.risk - a.risk)
 })
 /** Bir aboneliğin riski: <Why> satırları */

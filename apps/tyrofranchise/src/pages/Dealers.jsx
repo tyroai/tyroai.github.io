@@ -11,7 +11,7 @@ import "./Dealers.css"
 
 const ORDERS = [
   { id: "boy", label: "Büyüklük", by: (a, b) => b.live - a.live },
-  { id: "isik", label: "Işık", by: (a, b) => b.score - a.score },
+  { id: "isik", label: "Puan", tip: "Işığı parlak olan önde", by: (a, b) => b.score - a.score },
   { id: "ziyaret", label: "Ziyaret", tip: "Gidilmeyen önde", by: (a, b) => (b.seen ?? -1) - (a.seen ?? -1) },
   { id: "bolge", label: "Bölge", by: (a, b) => a.region.localeCompare(b.region, "tr") || b.live - a.live },
 ]
@@ -41,7 +41,7 @@ export function Dealers({ parts, query }) {
   if (!all.length) return <Empty>Henüz bayi yok</Empty>
   const hero = (
     <div className="by-hero">
-      <Num v={shown.length} className="ty-big" />
+      <Num v={shown.length} unit="bayi" className="ty-big" />
       <div className="by-moods" role="group" aria-label="Bayinin hâli">{HALLER.map((h) => <button key={h} type="button" aria-pressed={hal === h} disabled={!count[h] && hal !== h} data-hal={h} data-tip={HINT[h]} onClick={() => setQuery({ hal: hal === h ? null : h })}><i /><span>{MOODS[h].label}</span><b>{count[h] ?? 0}</b></button>)}</div>
     </div>
   )
@@ -59,4 +59,4 @@ export function Dealers({ parts, query }) {
     </div>
   )
 }
-const HINT = { parlak: "Işığı 74 ve üstü", dengeli: "Işığı 48 ile 74 arası", sonuyor: "Işığı 48 altında ya da satışıyla yenilemesi düşüyor", tomurcuk: "İlk yenilemesi henüz gelmedi" }
+const HINT = { parlak: "Puanı 74 ve üstü", dengeli: "Puanı 48 ile 74 arası", sonuyor: "Puanı 48 altında ya da satışıyla yenilemesi düşüyor", tomurcuk: "İlk yenilemesi henüz gelmedi" }

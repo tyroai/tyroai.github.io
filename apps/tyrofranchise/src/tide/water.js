@@ -1,4 +1,5 @@
 // Suyun motoru: WebGL2, yalnız bir şey değişince çizer (boşta dönmez). WebGL yoksa aynı veriyi sade 2B lekelerle gösterir.
+import { GRACE } from "@/state/index.js"
 import { DAYS, FROM, ROWS } from "./field.js"
 import { FRAG, VERT } from "./shader.js"
 
@@ -54,7 +55,7 @@ function plain(canvas) {
       g.setTransform(s.dpr, 0, 0, s.dpr, 0, 0); if (s.phone) g.transform(0, 1, 1, 0, 0, 0)
       const L = s.phone ? s.h : s.w, x0 = s.now + s.shore * s.pd, sea = g.createLinearGradient(x0, 0, L, 0)
       sea.addColorStop(0, css(s.colors.ink, 0.03)); sea.addColorStop(1, css(s.colors.ink, 0.15)); g.fillStyle = sea; g.fillRect(x0, 0, L - x0, s.face)
-      g.fillStyle = css(s.colors.ink, 0.06); g.fillRect(x0 - 7 * s.pd, 0, 7 * s.pd, s.face)
+      g.fillStyle = css(s.colors.ink, 0.06); g.fillRect(x0 - GRACE * s.pd, 0, GRACE * s.pd, s.face)
       for (let c = 0; c < DAYS; c++) for (let y = 2; y < ROWS; y += 4) { // riskli öbek renkli ve dolgun, gerisi suyun hafif kabarığı
         const k = (y * DAYS + c) * 4, a = s.tex[k], v = a > 0.05 ? Math.min(1, (s.tex[k + 1] / a) * 1.6) : 0; if (a <= 0.05) continue
         const x = s.now + (c + FROM) * s.pd, yy = s.top + ((s.low - s.top) * y) / ROWS, R = s.pd * (0.55 + v * 0.35), q = g.createRadialGradient(x, yy, 0, x, yy, R), ink = v > 0.34 ? s.colors.light : s.colors.ink, o = v > 0.34 ? 0.16 + v * a * 0.5 : 0.07 + a * 0.08

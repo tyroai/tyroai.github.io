@@ -12,7 +12,7 @@ function Candidate({ c, best, onOpen, onShow }) {
     <article className="ty-thing ag-aday">
       <button type="button" className="ag-aday-top" onClick={onShow} data-tip="Adayı aç">
         <span><b>{c.name}</b><small>{c.spot === "Merkez" ? `${c.city} merkez` : c.spot}, {c.years} yıl deneyim</small></span>
-        <Num v={c.fit.score} className="ty-mid" />
+        <Num v={c.fit.score} unit="uyum" className="ty-mid" />
       </button>
       <div className="ag-steps" role="img" aria-label={`${c.stageName}, ${c.stage + 1}. adım`}>{STAGES.map((s, k) => <i key={s.id} data-on={k < c.stage || undefined} data-now={k === c.stage || undefined} data-tip={s.label} />)}</div>
       <div className="ty-row">

@@ -4,7 +4,7 @@ import Download04Icon from "@hugeicons/core-free-icons/Download04Icon"
 import LeftToRightListBulletIcon from "@hugeicons/core-free-icons/LeftToRightListBulletIcon"
 import WavesIcon from "@hugeicons/core-free-icons/WavesIcon"
 import { Button, day, Dock, Empty, Face, Find, Hero, Ledger, money, moneyFull, Num, pct, Segmented, Slider, Stage, sum, Tag, useKeys, usePhone, Why } from "@tyro/ui"
-import { dateOf, dealers, HORIZON, kpis, lostOnes, renewals, rescued, riskWhy, seek, setQuery, STATES, tide, useSel, view, why } from "@/state/index.js"
+import { dateOf, dealers, GRACE, HORIZON, kpis, lostOnes, renewals, rescued, RISK_DAYS, riskWhy, seek, setQuery, SOON, STATES, tide, useSel, view, why } from "@/state/index.js"
 import { renewalsXlsx } from "@/export/renewals.js"
 import { Catch } from "@/tide/Catch.jsx"
 import { along, coast, drained, swells } from "@/tide/field.js"
@@ -19,9 +19,9 @@ export function Renewals({ query }) {
   const book = query.gorunum === "defter", by = as || query.kiyi === "paket" ? "paket" : "bolge", near = query.hafta === "2" || (phone && query.hafta !== "6")
   const [threshold, setThreshold] = useState(() => Math.min(0.6, Number(query.risk) || 0)), [ahead, setAhead] = useState(0), sea = useRef(null)
   useEffect(() => setThreshold(Math.min(0.6, Number(query.risk) || 0)), [query.risk]) // geri tuşu ve bağlantı da suyu alçaltır
-  const items = useMemo(() => days.flatMap((d) => (phone && !book && d.d < -8 ? [] : d.items)), [days, phone, book])
+  const items = useMemo(() => days.flatMap((d) => (phone && !book && d.d < -GRACE - 1 ? [] : d.items)), [days, phone, book])
   const shore = useMemo(() => coast(items, ds, by), [by, as]) // eslint-disable-line -- kıyı, iş yaptıkça yerinden oynamaz
-  const range = useMemo(() => (near ? [phone ? -8 : -9, 15] : [phone ? -10 : -21, HORIZON]), [near, phone])
+  const range = useMemo(() => (near ? [-GRACE - (phone ? 1 : 2), SOON] : [phone ? -GRACE - 2 : -21, HORIZON]), [near, phone])
   // Seçim adreste durur: paylaşılan bağlantı aynı öbeği açar
   const asked = query.sec ?? (query.gun != null ? `g${query.gun}` : null)
   const rows = useMemo(() => {
@@ -42,9 +42,11 @@ export function Renewals({ query }) {
   useKeys({ escape: () => { if (!ahead) return false; setAhead(0) } }, ahead > 0 && !rows)
   useEffect(() => { if (rows) setAhead(0) }, [rows])
   const names = [...new Set(rows?.map((r) => (r.dealerName)) ?? [])], title = !rows ? "" : query.gun != null && !query.sec ? day(dateOf(Number(query.gun))) : names.length === 1 ? names[0] : `${names.length} bayi`
-  const gone = useMemo(() => (ahead ? drained(items, ahead) : k.risk30), [items, ahead, k.risk30]), shown = useLate(saved.amount)
-  const hero = <Hero sub={saved.today > 0 ? <span className="gg-today">+{money(saved.today)} bugün</span> : "kurtarılan"}><Why rows={[{ label: "Geç ödeyen", v: saved.amount - saved.today, text: moneyFull(saved.amount - saved.today) }, { label: "Bugün yenilenen", v: saved.today, text: moneyFull(saved.today), op: "+", tone: "var(--ty-light)" }, { label: "Kurtarılan", text: moneyFull(saved.amount), total: true }]} source="Son 30 gün, vadesinden sonra, güncel fiyatla, KDV hariç"><span id="gg-saved"><Num v={shown} kind="money" className="ty-big" /></span></Why></Hero>
-  const side = <div className="ty-hero-side gg-side"><Why {...why("risk")} align="end"><Num v={gone} kind="money" className="ty-mid gg-risk" /></Why><span className="ty-3 ty-s">{ahead ? "dokunmazsan kaçar" : "30 günde riskte"}</span></div>
+  const flood = useMemo(() => (ahead ? drained(items, ahead) : null), [items, ahead]), shown = useLate(saved.amount)
+  // Asıl soru önde: kaçmak üzere olan para. Küre ileri çekilince aynı rakam "dokunmazsan" der. Kurtarılan sağda durur, mercek açılınca yanına kayar
+  const whyGone = flood ? { rows: [{ label: "Vadesi dolacak", v: flood.all, text: moneyFull(flood.all) }, { label: "Yenilenmesi beklenen", v: flood.all - flood.gone, text: moneyFull(flood.all - flood.gone), op: "−" }, { label: "Kaçar", text: moneyFull(flood.gone), total: true }], source: `${day(dateOf(ahead))} gününe dek kimse dokunmazsa` } : why("risk")
+  const hero = <Hero sub={flood ? <span className="gg-today">dokunmazsan kaçar</span> : `${RISK_DAYS} günde riskte`}><Why {...whyGone}><Num v={flood ? flood.gone : k.risk30} kind="money" still={ahead > 0} className={`ty-big${flood ? " gg-risk" : ""}`} /></Why></Hero>
+  const side = <div className="ty-hero-side gg-side"><Why align="end" rows={[{ label: "Geç ödeyen", v: saved.amount - saved.today, text: moneyFull(saved.amount - saved.today) }, { label: "Bugün yenilenen", v: saved.today, text: moneyFull(saved.today), op: "+", tone: "var(--ty-light)" }, { label: "Kurtarılan", text: moneyFull(saved.amount), total: true }]} source="Son 30 gün, vadesinden sonra, güncel fiyatla, KDV hariç"><span id="gg-saved"><Num v={shown} kind="money" className="ty-mid" /></span></Why>{saved.today > 0 ? <span className="gg-today ty-s">+{money(saved.today)} bugün</span> : <span className="ty-3 ty-s">30 günde kurtarılan</span>}</div>
   const dock = (
     <Dock flow={book}>
       <Segmented label="Görünüm" value={book ? "defter" : "deniz"} onChange={(v) => setQuery({ gorunum: v === "defter" ? v : null })} options={[{ id: "deniz", icon: WavesIcon, tip: "Deniz" }, { id: "defter", icon: LeftToRightListBulletIcon, tip: "Defter" }]} />

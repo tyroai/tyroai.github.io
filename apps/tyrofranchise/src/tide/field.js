@@ -1,7 +1,7 @@
 // Gelgitin alanı: abonelikler gün × kıyı düzlemine dökülür. Kıyı boyu bayilerdir (payı büyük olanın kıyısı uzun), her gün bir dalgadır.
 import { clamp, fold, hash, sum } from "@tyro/ui"
 import { REGIONS } from "@tyro/world"
-import { PACKAGES } from "@/state/index.js"
+import { GRACE, PACKAGES, swellsOf } from "@/state/index.js"
 
 export const FROM = -21, TO = 45, DAYS = TO - FROM + 1, ROWS = 384
 
@@ -52,20 +52,9 @@ export const peakOf = (day) => { let m = 1; for (let k = 0; k < day.length; k +=
 /** Kıyı çizgisinin ve dalgaların kıvrımı (gün). Gölgelendiricideki `warp` ile birebir aynı */
 export const warp = (x, y) => 0.3 * Math.sin(y * 0.0105 + 0.6) + 0.17 * Math.sin(y * 0.027 + x * 0.0045 + 2.1) + 0.08 * Math.sin(y * 0.061 - x * 0.008)
 
-/** Öbekler: aynı kıyıda, araları en çok 3 gün olan abonelikler. Tehlikedeki tutara göre sıralı */
-export function swells(items, shore, threshold = 0) {
-  const by = new Map(), out = []
-  for (const r of items) { if (r.risk < threshold && r.state !== "kacti") continue; const k = `${shore.by === "paket" ? r.pkg : r.dealer}|${r.state === "kacti" ? 1 : 0}`; by.has(k) ? by.get(k).push(r) : by.set(k, [r]) }
-  const close = (lane, xs) => out.push({ id: `${lane}.${xs[0].due}`, lane, name: shore.lanes.get(lane)?.name ?? "", items: xs, from: xs[0].due, to: xs[xs.length - 1].due, amount: sum(xs, (r) => r.amount), risk: sum(xs, (r) => r.amount * r.risk), lost: xs[0].state === "kacti" })
-  for (const [k, xs] of by) {
-    const lane = k.split("|")[0]
-    let cur = []
-    for (const r of [...xs].sort((a, b) => a.due - b.due)) { if (cur.length && (r.due - cur[cur.length - 1].due > 3 || r.due - cur[0].due > 9)) { close(lane, cur); cur = [] } cur.push(r) }
-    if (cur.length) close(lane, cur)
-  }
-  return out.sort((a, b) => b.risk - a.risk)
-}
-/** Küre ileri çekilirse: o güne dek kimse dokunmazsa kaçması beklenen tutar */
-export const drained = (items, day) => sum(items, (r) => (r.state !== "kacti" && r.due < day - 7 ? r.amount * r.risk : 0))
+/** Kıyıdaki öbekler, adlarıyla (kural state/renewals.js swellsOf: TYRO da aynı öbeği söyler) */
+export const swells = (items, shore, threshold = 0) => swellsOf(items.filter((r) => r.state === "kacti" || r.risk >= threshold), (r) => (shore.by === "paket" ? r.pkg : r.dealer)).map((s) => ({ ...s, name: shore.lanes.get(s.lane)?.name ?? "" }))
+/** Küre ileri çekilirse: o güne dek kimse dokunmazsa kaçması beklenen tutar: { all: vadesi dolacak, gone: kaçacak } */
+export const drained = (items, day) => { const xs = items.filter((r) => r.state !== "kacti" && r.due < day - GRACE); return { all: sum(xs, (r) => r.amount), gone: sum(xs, (r) => r.amount * r.risk) } }
 /** Nokta çokgenin içinde mi */
 export function within(poly, x, y) { let on = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const [a, b] = poly[i], [c, d] = poly[j]; if (b > y !== d > y && x < ((c - a) * (y - b)) / (d - b) + a) on = !on } return on }

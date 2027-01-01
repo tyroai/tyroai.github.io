@@ -40,7 +40,11 @@ export const payments = memo(({ q = "", month, dealer, pkg, plan, kind, state } 
     return words.every((w) => r.text.includes(w))
   })
 })
-/** Seçili satırların toplamı: { n, gross, vat, net, refunded } (iade edilen satırlar ayrı) */
-export const paySum = memo((filter = {}) => payments(filter).reduce((t, p) => { const r = payRow(p); t.n++; if (r.state === "iade") t.refunded += r.gross; else { t.gross += r.gross; t.vat += r.vat; t.net += r.net } return t }, { n: 0, gross: 0, vat: 0, net: 0, refunded: 0 }))
+/** Seçili satırların toplamı. Ödemeler: { n, gross, vat, net } · iade edilenler ayrı: back { n, gross, vat, net } */
+export const paySum = memo((filter = {}) => {
+  const zero = () => ({ n: 0, gross: 0, vat: 0, net: 0 }), out = { ...zero(), back: zero() }
+  for (const p of payments(filter)) { const r = payRow(p), t = r.state === "iade" ? out.back : out; t.n++; t.gross += r.gross; t.vat += r.vat; t.net += r.net }
+  return out
+})
 /** Aylık tahsilat eğrisi (KDV dahil): [{ m, key, gross, refunded, net }] 25 nokta. gross: tahsil edilen · refunded: o ay iade edilen · net: gross − refunded */
 export const collections = memo(() => Array.from({ length: NOW + 1 }, (_, m) => { const gross = total("gross", m), refunded = total("refundGross", m); return { m, key: monthKey(m), gross, refunded, net: gross - refunded } }))

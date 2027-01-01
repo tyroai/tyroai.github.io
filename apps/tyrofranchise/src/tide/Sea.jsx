@@ -1,6 +1,6 @@
 import { forwardRef, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState } from "react"
 import { clamp, day as dayText, hideTip, isCalm, lightTarget, money, num, Orb, pct, showTip, sum, tipBox, usePhone, useSize, useSpring, useTheme } from "@tyro/ui"
-import { dateOf, riskCluster, useSel } from "@/state/index.js"
+import { dateOf, GRACE, riskCluster, SWELL, useSel } from "@/state/index.js"
 import { FROM, peakOf, pour, swells, TO, warp, within } from "./field.js"
 import { place, sketch } from "./sketch.js"
 import { createWater, rgb } from "./water.js"
@@ -36,7 +36,7 @@ export const Sea = forwardRef(function Sea({ items, shore, threshold = 0, range,
   const owner = useMemo(() => { const m = new Map(); groups.forEach((s) => s.items.forEach((r) => m.set(r.id, s))); return m }, [groups])
 
   // Seçim merceğin altında kalıyorsa maket sola kayar
-  const slide = useMemo(() => { if (phone || !picked.size || w < 860) return 0; let x = -1; for (const r of items) if (picked.has(r.id)) x = Math.max(x, at.get(r.id)[0]); return clamp(x + 40 - (w - 418), 0, 410) }, [picked, at, w, phone]) // eslint-disable-line
+  const slide = useMemo(() => { if (phone || !picked.size || w < 680) return 0; let x = -1; for (const r of items) if (picked.has(r.id)) x = Math.max(x, at.get(r.id)[0]); return clamp(x + 40 - (w - 418), 0, 410) }, [picked, at, w, phone]) // eslint-disable-line
 
   // ── Çizim döngüsü: yalnız bir şey değişirken döner ──
   const now = useRef({}); now.current = { w, h, geo, theme, items, at, threshold, picked, nets, day, wet, shore }
@@ -53,7 +53,7 @@ export const Sea = forwardRef(function Sea({ items, shore, threshold = 0, range,
     if (st.mix < 1) { st.mix = Math.min(1, st.mix + dt / (calm ? 1 : 900)); const e = 1 - (1 - st.mix) ** 3; for (const [cur, from, to] of [[st.cur, st.from, st.to], [st.day, st.dayFrom, st.dayTo]]) for (let i = 0; i < cur.length; i++) cur[i] = from[i] + (to[i] - from[i]) * e; st.ver++; busy = true }
     const goalSel = s.picked.size ? 1 : 0
     if (Math.abs(goalSel - st.sel) > 0.004) { st.sel += (goalSel - st.sel) * (calm ? 1 : Math.min(1, dt / 110)); busy = true } else st.sel = goalSel
-    if (st.drops.length) { st.drops.forEach((d) => { d.t += dt / d.ms }); st.drops = st.drops.filter((d) => d.t < 1); busy = true }
+    if (st.drops.length) { const to = aim(); st.drops.forEach((d) => { d.t += dt / d.ms; if (to) { d.tx = to[0]; d.ty = to[1] } }); st.drops = st.drops.filter((d) => d.t < 1); busy = true }
     // Yavaş ekran kartında su seyrelir, hareket akıcı kalır; durunca tam çözünürlükte bir kez daha çizilir
     if (st.run && gap > 0) { st.pace = st.pace * 0.8 + gap * 0.2; if (st.pace > 34) { st.scale = Math.max(0.4, st.scale * 0.8); st.pace = 20 } }
     const full = Math.min(2, devicePixelRatio || 1), dpr = busy ? full * st.scale : full, e = 1 - (1 - st.flood) ** 3, dark = s.theme === "dark"
@@ -70,11 +70,13 @@ export const Sea = forwardRef(function Sea({ items, shore, threshold = 0, range,
   }, [water]) // eslint-disable-line
   useEffect(() => { st.colors = colors; wake() })
 
+  /** Damlaların varacağı yer: mercek açılıp kapanırken rakam da maket de kayar, her karede yeniden bakılır */
+  const aim = () => { const el = document.querySelector(goal), base = box.current?.getBoundingClientRect(), r = el?.getBoundingClientRect(); return r && base ? [r.left - base.left + Math.min(r.width * 0.5, 130), r.top - base.top + r.height * 0.5] : null }
   useImperativeHandle(api, () => ({
     /** Kurtarılan abonelikler damla olup rakama uçar */
     lift(rows) {
-      const el = document.querySelector(goal), base = box.current?.getBoundingClientRect(); if (!el || !base || calm) return
-      const r = el.getBoundingClientRect(), tx = r.left - base.left + Math.min(r.width * 0.5, 130), ty = r.top - base.top + r.height * 0.5
+      const to = aim(); if (!to || calm) return
+      const [tx, ty] = to
       const list = rows.slice(0, 70); st.drops.push(...list.map((x, i) => { const p = now.current.at.get(x.id) ?? [w / 2, h / 2]; return { x: p[0], y: p[1], cx: (p[0] + tx) / 2 + (i % 5) * 14 - 28, cy: Math.min(p[1], ty) - 60 - (i % 7) * 12, tx, ty, r: 3 + 5 * Math.sqrt(x.amount / 10400), t: -(i / list.length) * 0.55, ms: 950 } })); wake()
     },
   }), [w, h, goal]) // eslint-disable-line
@@ -86,7 +88,7 @@ export const Sea = forwardRef(function Sea({ items, shore, threshold = 0, range,
   const inFace = (p) => logic(p)[1] > geo.bot + 6, ofDay = (d) => items.filter((r) => r.due === d && (r.state === "kacti" || r.risk >= threshold))
   const crown = (s) => { const b = box.current.getBoundingClientRect(), q = s.items.map((r) => at.get(r.id)), xs = q.map((p) => p[0]); return [b.left + (Math.min(...xs) + Math.max(...xs)) / 2, b.top + Math.min(...q.map((p) => p[1])) - 8] } // ipucu öbeğin üstünde durur, örtmez
   const tell = (s) => (s ? showTip(...crown(s), tipBox(s.name, [[span(s.from, s.to), `${num(s.items.length)} abonelik`], ["Tutar", money(s.amount)], s.lost ? ["Kaçtı", "geri kazanılabilir"] : ["Kaçabilir", money(s.risk), "var(--ty-light)"]])) : hideTip())
-  const tellDay = (e, d) => { const xs = ofDay(d), lost = d < -7; if (d < FROM || d > TO) return hideTip(); showTip(e.clientX, e.clientY, tipBox(dayText(dateOf(d)), xs.length ? [["Abonelik", num(xs.length)], [lost ? "Kaçtı" : "Bekleyen", money(sum(xs, (r) => r.amount))], ...(lost ? [] : [["Kaçabilir", money(sum(xs, (r) => r.amount * r.risk)), "var(--ty-light)"]])] : [["Bekleyen", "yok"]])) }
+  const tellDay = (e, d) => { const xs = ofDay(d), lost = d < -GRACE; if (d < FROM || d > TO) return hideTip(); showTip(e.clientX, e.clientY, tipBox(dayText(dateOf(d)), xs.length ? [["Abonelik", num(xs.length)], [lost ? "Kaçtı" : "Bekleyen", money(sum(xs, (r) => r.amount))], ...(lost ? [] : [["Kaçabilir", money(sum(xs, (r) => r.amount * r.risk)), "var(--ty-light)"]])] : [["Bekleyen", "yok"]])) }
   const move = (e) => {
     const p = local(e), s = press.current
     if (s) {
@@ -119,19 +121,19 @@ export const Sea = forwardRef(function Sea({ items, shore, threshold = 0, range,
   // ── Yazılar: haftalar, bölgeler, en tehlikeli öbekler ──
   const every = b - a > 34 ? 7 : phone ? 3 : 2, ticks = []
   for (let d = Math.ceil(a / every) * every; d <= b; d += every) { const x = geo.now + geo.pd * d; if (d !== 0 && Math.abs(d - orbAt) * geo.pd > 30 && x > (phone ? 128 : 34) && x < (phone ? h - 130 : w - 24)) ticks.push({ d, x }) }
+  const prey = useSel(riskCluster) // TYRO'nun gösterdiği öbek: rozeti hep yazılır, ikisi aynı tutarı söyler
   const lit = useMemo(() => {
-    const out = []
-    for (const s of groups) {
-      if (s.lost || out.length >= names || s.risk < 4500) continue
+    const out = [], first = prey && shore.by !== "paket" && groups.find((s) => !s.lost && s.items.some((r) => r.id === prey.ids[0]))
+    for (const s of first ? [first, ...groups.filter((x) => x !== first)] : groups) {
+      if (s.lost || out.length >= names || s.risk < SWELL || out.some((o) => o.s.lane === s.lane)) continue // bir bayinin adı bir kez, en büyük öbeğinde
       const q = s.items.map((r) => at.get(r.id)), x = (Math.min(...q.map((p) => p[0])) + Math.max(...q.map((p) => p[0]))) / 2, y = Math.min(...q.map((p) => p[1])) - 25, along2 = phone ? y : x
-      if (along2 < geo.now - 10 || x < 60 || x > w - (phone ? 70 : 120) || y < 96 || y > h - 150 || out.some((o) => Math.abs(o.x - x) < 104 && Math.abs(o.y - y) < 32)) continue
+      if (along2 < geo.now - 10 || x < 60 || x > w - (phone ? 70 : 140) || y < 96 || y > h - 150 || out.some((o) => Math.abs(o.x - x) < 104 && Math.abs(o.y - y) < 32)) continue
       out.push({ s, x, y })
     }
     return out
-  }, [groups, at, w, h, names, phone, geo])
-  useEffect(() => lightTarget("gelgit-hafta", () => { const r = box.current?.getBoundingClientRect(); if (!r) return null; const x0 = geo.now - 7 * geo.pd, len = 14.6 * geo.pd; return phone ? { left: r.left + geo.top, top: r.top + x0, width: geo.face - geo.top, height: len } : { left: r.left + x0, top: r.top + geo.top - 10, width: len, height: geo.face - geo.top + 10 } }), [geo, phone]) // eslint-disable-line
-  // TYRO'nun gösterdiği öbek: ışık haftanın tamamına değil, o bayinin riskli damlalarına düşer
-  const prey = useSel(riskCluster)
+  }, [groups, prey, at, w, h, names, phone, geo, shore.by])
+  useEffect(() => lightTarget("gelgit-hafta", () => { const r = box.current?.getBoundingClientRect(); if (!r) return null; const x0 = geo.now - GRACE * geo.pd, len = (GRACE + 7.6) * geo.pd; return phone ? { left: r.left + geo.top, top: r.top + x0, width: geo.face - geo.top, height: len } : { left: r.left + x0, top: r.top + geo.top - 10, width: len, height: geo.face - geo.top + 10 } }), [geo, phone]) // eslint-disable-line
+  // Işık haftanın tamamına değil, o öbeğin damlalarına düşer
   useEffect(() => lightTarget("gelgit-obek", () => {
     const r = box.current?.getBoundingClientRect(), q = (prey?.ids ?? []).map((id) => at.get(id)).filter(Boolean)
     if (!r || !q.length) return null

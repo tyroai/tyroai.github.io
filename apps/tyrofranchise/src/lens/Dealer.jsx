@@ -20,10 +20,10 @@ const copy = (text, what) => navigator.clipboard?.writeText(text).then(() => toa
 
 /** Cephe sahnesi: ortada bayi, iki yanında komşu dükkânlar (dokununca ona geçilir) */
 function Scene({ d, next, prev, after, why }) {
-  const h = houseOf(d), extra = next ? 22 : 0, s = Math.min(2.75, 236 / h.w, 196 / (h.h + extra)), side = (x, dir) => { if (!x) return null; const q = houseOf(x), k = s * 0.8; return <button type="button" className="by-next-door" data-dir={dir} data-tip={x.name} data-tip-k={dir < 0 ? "J" : "K"} aria-label={x.name} style={{ width: (q.w + 19) * k, [dir < 0 ? "right" : "left"]: `calc(50% + ${(h.w / 2 + 11) * s}px)` }} onClick={() => openDealer(x.id)}><Shop house={q} /></button> }
+  const h = houseOf(d), extra = next ? 22 : 0, s = Math.min(2.75, 236 / h.w, 187 / (h.h + extra)), side = (x, dir) => { if (!x) return null; const q = houseOf(x), k = s * 0.8; return <button type="button" className="by-next-door" data-dir={dir} data-tip={x.name} data-tip-k={dir < 0 ? "J" : "K"} aria-label={x.name} style={{ width: (q.w + 19) * k, [dir < 0 ? "right" : "left"]: `calc(50% + ${(h.w / 2 + 11) * s}px)` }} onClick={() => openDealer(x.id)}><Shop house={q} /></button> }
   return (
     <div className="by-scene" data-mood={d.mood}>
-      <div className="by-score">{d.live > 0 && <Why rows={why} source="Ölçülemeyen parça puanı düşürmez" label="Neden bu puan?"><Num v={d.score} className="ty-big" /></Why>}<Tag tone={MOODS[d.mood].tone}>{d.live ? MOODS[d.mood].label : "Bugün açıldı"}</Tag></div>
+      <div className="by-score">{d.live > 0 && <Why rows={why} source="Ölçülemeyen parça puanı düşürmez" label="Neden bu puan?"><Num v={d.score} unit="puan" className="ty-big" /></Why>}<Tag tone={MOODS[d.mood].tone}>{d.live ? MOODS[d.mood].label : "Bugün açıldı"}</Tag></div>
       {side(prev, -1)}{side(after, 1)}
       <div key={d.id} className="by-hero-shop" style={{ width: (h.w + 19) * s, marginBottom: -12 * s + 30 }}><Shop house={h}>{next && <NextFloor w={h.w} h={h.h} next={next} />}{d.live > 0 && <Lamps w={h.w} parts={d.parts} />}</Shop></div>
     </div>
@@ -45,11 +45,11 @@ export function DealerLens({ id, onClose }) {
   const row = useMemo(() => [...all].sort((a, b) => b.live - a.live), [all]), i = row.findIndex((x) => x.id === id), prev = row[i - 1], after = row[i + 1]
   useKeys({ j: () => prev && openDealer(prev.id), k: () => after && openDealer(after.id) })
   if (!d) return null
-  const why = [...d.parts.map((p) => ({ label: `${p.label}, ${partText(p)}`, v: p.got, text: `${num(p.got)} / ${num(p.max)}`, op: "+", tone: p.got / p.max < 0.5 ? "var(--ty-ink-4)" : "var(--ty-light)" })), { label: "Işık", text: num(d.score), total: true }]
+  const why = [...d.parts.map((p) => ({ label: `${p.label}, ${partText(p)}`, v: p.got, text: `${num(p.got)} / ${num(p.max)}`, op: "+", tone: p.got / p.max < 0.5 ? "var(--ty-ink-4)" : "var(--ty-light)" })), { label: "Puan", text: num(d.score), total: true }]
   const last = d.visits[0], who = last && person(last.who), first = (n) => n.split(" ")[0], term = LAST
   const menu = [
     { label: "Telefon", hint: d.phone, icon: Copy01Icon, run: () => copy(d.phone, "Telefon") }, { label: "E-posta", hint: d.mail.split("@")[0], icon: Copy01Icon, run: () => copy(d.mail, "E-posta") }, "-",
-    { label: "Yenilemeleri", icon: WavesIcon, run: () => go("yenileme", { bayi: null, sec: renewals({ from: -7, to: 45, dealer: d.id }).map((r) => r.s.toString(36)).join(".") || null }) }, { label: "Hakedişi", icon: Coins01Icon, run: () => go(`hakedis/${monthKey(term)}/${d.id}`) },
+    { label: "Yenilemeleri", icon: WavesIcon, run: () => go("yenileme", { bayi: null, sec: renewals({ dealer: d.id }).map((r) => r.s.toString(36)).join(".") || null }) }, { label: "Hakedişi", icon: Coins01Icon, run: () => go(`hakedis/${monthKey(term)}/${d.id}`) },
     ...(own ? [] : ["-", { label: "Bayi gözüyle bak", icon: EyeIcon, run: () => lookAs(d.id) }]),
   ]
   return (
@@ -59,9 +59,9 @@ export function DealerLens({ id, onClose }) {
       <ShopDefs />
       <Scene d={d} next={next} prev={prev} after={after} why={why} />
       {d.live > 0 && <><div className="by-facts">
-        <div data-tip="Canlı abonelik"><Num v={d.live} className="ty-mid" /><Delta v={d.growth} /></div>
-        <div data-tip="Son bir yılın yenileme oranı"><Num v={d.breath} kind="pct" className="ty-mid" />{d.breath == null ? <span className="ty-3 ty-s">ilk yılı</span> : <Delta v={d.breathDelta} />}</div>
-        <div data-tip="Yıllık ciro, KDV hariç"><Num v={d.arr} kind="money" className="ty-mid" /></div>
+        <div data-tip="Canlı abonelik, üç ayda değişimi"><Num v={d.live} className="ty-mid" /><span className="by-unit"><span className="ty-3 ty-s">abonelik</span><Delta v={d.growth} /></span></div>
+        <div data-tip="Son bir yılda yenileyenlerin payı"><Num v={d.breath} kind="pct" className="ty-mid" /><span className="by-unit"><span className="ty-3 ty-s">{d.breath == null ? "ilk yılı" : "yenileme"}</span>{d.breath != null && <Delta v={d.breathDelta} />}</span></div>
+        <div data-tip="Canlı aboneliklerin yıllık tutarı, KDV hariç"><Num v={d.arr} kind="money" className="ty-mid" /><span className="ty-3 ty-s">yıllık ciro</span></div>
       </div>
       <Mix mix={d.mix} />
       <Pulse id={id} /></>}

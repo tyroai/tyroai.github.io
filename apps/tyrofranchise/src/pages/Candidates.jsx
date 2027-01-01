@@ -1,23 +1,25 @@
-// Adaylar: boş iller ülkenin eksik parçası, adaylar o parçanın üstünde yükselen dükkân. Adayı tut, boşluğa bırak; puanı büyüteçte canlı döner.
+// Adaylar: boş iller ülkenin eksik parçası, adaylar o parçanın üstünde yükselen dükkân. Adayı tut, boşluğa bırak; uyumu büyüteçte canlı döner.
 // Adres: #/adaylar/a-01?il=45
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
-import { Empty, hideTip, Num, toast, useKeys, usePhone } from "@tyro/ui"
+import { Empty, hideTip, money, num, Num, toast, useKeys, Why } from "@tyro/ui"
 import { candidates, fit, hollows, dealer, placeCandidate, province, setQuery, setStage, STAGES, useSel } from "@/state/index.js"
 import { carry } from "@/shop/carry.js"
 import { Land } from "@/shop/Land.jsx"
 import { Queue } from "@/shop/Queue.jsx"
 import { CandidateLens } from "@/shop/CandidateLens.jsx"
+import { kmText } from "@/shop/fitness.js"
+import { useNarrow } from "@/shop/narrow.js"
 import { ShopDefs } from "@/shop/Shop.jsx"
 import "./Candidates.css"
 
 export function Candidates({ parts, query, go }) {
-  const list = useSel(candidates), empty = useSel(hollows), phone = usePhone(), land = useRef(null), [birth, setBirth] = useState(null), [over, setOver] = useState(null)
+  const list = useSel(candidates), empty = useSel(hollows), narrow = useNarrow(), land = useRef(null), [birth, setBirth] = useState(null), [over, setOver] = useState(null)
   const active = parts[1] && list.some((c) => c.id === parts[1]) ? parts[1] : null, il = query.il ? province(query.il) : null, there = over ?? il, guest = useSel(dealer, query.bayi ?? null)
   const onOpen = useCallback((id) => { hideTip(); go(`adaylar/${id}`, query) }, [go, query])
   const onIl = useCallback((plate) => setQuery({ il: plate && String(plate) !== query.il ? plate : null }), [query.il])
-  // Seçili ile kim uyar: herkesin puanı o il için yeniden hesaplanır, ilk üç aydınlık kalır
-  const scores = useMemo(() => (il ? new Map(list.map((c) => [c.id, fit(c, { plate: il.plate, lat: il.lat, lon: il.lon }).score])) : null), [il?.plate, list]) // eslint-disable-line
-  const best = useMemo(() => scores && new Set([...scores].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([id]) => id)), [scores])
+  // Seçili ile kim uyar: herkesin uyumu o il için yeniden hesaplanır (oradaki kendi yerinde kalır), ilk üç aydınlık kalır
+  const scores = useMemo(() => (il ? new Map(list.map((c) => [c.id, c.plate === il.plate ? c.fit : fit(c, { plate: il.plate, lat: il.lat, lon: il.lon })])) : null), [il?.plate, list]) // eslint-disable-line
+  const best = useMemo(() => scores && new Set([...scores].sort((a, b) => b[1].score - a[1].score).slice(0, 3).map(([id]) => id)), [scores])
   useKeys({ escape: () => { if (active || !il || document.querySelector(".ty-pop, .ty-ask, .ty-lit, .ty-lens")) return false; setQuery({ il: null }); return true } })
   useEffect(() => { if (!birth) return undefined; const id = setTimeout(() => setBirth(null), 2600); return () => clearTimeout(id) }, [birth])
 
@@ -33,7 +35,7 @@ export function Candidates({ parts, query, go }) {
       move: (x, y) => { at = land.current.move(x, y); const s = at.place ? null : step(x, y); mark(s); const p = at.place?.plate ?? null; if (p !== plate) { plate = p; setOver(p ? province(p) : null) } },
       drop: (x, y) => {
         const { place, fit: f } = land.current.move(x, y)
-        if (place) { if (f.clash) { toast(`${f.clash.name} koruma alanında, ${f.clash.km.toFixed(1).replace(".", ",")} km`); return false } toast(`${c.name}, ${province(place.plate).name}: ${f.score} puan`, { undo: placeCandidate(c.id, place) }); return true }
+        if (place) { if (f.clash) { toast(`${f.clash.name} koruma alanında, ${kmText(f.clash.km)}`); return false } toast(`${c.name}, ${province(place.plate).name}: uyum ${f.score}`, { undo: placeCandidate(c.id, place) }); return true }
         const s = step(x, y), n = s && +s.dataset.step
         if (s && n !== c.stage) { toast(`${c.name}, ${STAGES[n].label.toLocaleLowerCase("tr")}`, { undo: setStage(c.id, n) }); return true }
         return false
@@ -44,14 +46,17 @@ export function Candidates({ parts, query, go }) {
 
   // Hattaki aday ile haritadaki parçası aynı şey: birine gelince ikisi birden kalkar
   const near = (e) => { const id = e?.target.closest?.("[data-cand]")?.dataset.cand; for (const el of document.querySelectorAll(".by-cands [data-cand]")) el.toggleAttribute("data-near", el.dataset.cand === id) }
-  const worth = empty.reduce((s, p) => s + p.worth, 0)
+  const worth = empty.reduce((s, p) => s + p.worth, 0), lead = empty.slice(0, 4), tail = empty.slice(4)
+  const why = there
+    ? { rows: [{ label: "Ulaşılmamış işletme", text: num(there.gap) }, { label: "İşletme başına ciro", text: money(there.worth / Math.max(1, there.gap)), op: "×" }, { label: "Kazanılabilir", text: money(there.worth), total: true }], source: "Yıllık, KDV hariç" }
+    : { rows: [...lead.map((p, i) => ({ label: p.name, v: p.worth, text: money(p.worth), op: i ? "+" : "" })), ...(tail.length ? [{ label: `Öteki ${tail.length} il`, v: tail.reduce((s, p) => s + p.worth, 0), text: money(tail.reduce((s, p) => s + p.worth, 0)), op: "+" }] : []), { label: "Kazanılabilir", v: worth, text: money(worth), total: true }], source: "Boş illerde ulaşılmamış işletme, yıllık ciro" }
   return (
-    <div className="by-cands" data-lens={((active || guest) && !phone && innerWidth > 1080) || undefined} onPointerOver={near} onPointerLeave={() => near()} onFocus={near}>
+    <div className="by-cands" data-lens={((active || guest) && innerWidth > 1080) || undefined} onPointerOver={near} onPointerLeave={() => near()} onFocus={near}>
       <ShopDefs />
-      <div className="by-hero by-land-hero"><Num v={there ? there.worth : worth} kind="money" className="ty-big" /><span className="ty-3">{there ? <><b>{there.name}</b> {there.gap} işletme</> : `${empty.length} boş ilde, yıllık`}</span></div>
-      <Land ref={land} list={list} il={il?.plate ?? null} onIl={onIl} onGrab={onGrab} onOpen={onOpen} active={active} birth={birth} top={phone ? 0 : 104} />
+      <div className="by-hero by-land-hero"><Why {...why} align="start"><Num v={there ? there.worth : worth} kind="money" className="ty-big" /></Why><span className="ty-3">{there ? <><b>{there.name}</b> {num(there.gap)} işletme, yıllık</> : `kazanılabilir, ${empty.length} boş ilde, yıllık`}</span></div>
+      <Land ref={land} list={list} il={il?.plate ?? null} onIl={onIl} onGrab={onGrab} onOpen={onOpen} active={active} birth={birth} top={narrow ? 0 : 104} />
       {list.length ? <Queue list={list} scores={scores} best={best} active={active} onGrab={onGrab} onOpen={onOpen} /> : <Empty>Hatta aday kalmadı</Empty>}
-      {active && !guest && <CandidateLens id={active} onClose={() => go("adaylar", { ...query, bayi: null })} onBirth={(c) => { setBirth({ key: c.id, lon: c.lon, lat: c.lat }); go("adaylar", { il: null, bayi: `b-${c.id}` }) }} />}
+      {active && !guest && <CandidateLens id={active} onOpen={onOpen} onClose={() => go("adaylar", { ...query, bayi: null })} onBirth={(c) => { setBirth({ key: c.id, lon: c.lon, lat: c.lat }); go("adaylar", { il: null, bayi: `b-${c.id}` }) }} />}
     </div>
   )
 }

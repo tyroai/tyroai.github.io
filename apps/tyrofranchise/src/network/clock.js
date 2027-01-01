@@ -10,15 +10,17 @@ export function createClock(t = 0) {
     t, playing: false, glide: null, onEnd: null,
     subscribe: (f) => { subs.add(f); return () => subs.delete(f) },
     set(v) { c.playing = false; c.glide = null; c.t = clamp(v, FIRST, 0); tell() },
-    /** Yumuşak geçiş: ms içinde verilen güne */
-    to(v, ms = 700, then) { c.playing = false; c.glide = { a: c.t, b: clamp(v, FIRST, 0), p: 0, ms, then }; tell() },
+    /** Yumuşak geçiş: ms içinde verilen güne. Yoldayken hedef değişirse hız kesilmez (baştan hızlanmaz, yalnız yavaşlar) */
+    to(v, ms = 700, then) { c.glide = { a: c.t, b: clamp(v, FIRST, 0), p: 0, ms, then, rolling: c.playing || !!c.glide }; c.playing = false; tell() },
+    /** Küre nereye gidiyor: duruyorsa olduğu gün */
+    get aim() { return c.glide?.b ?? c.t },
     /** Oynat: sondaysa önce başa sarar (ışıklar geri geri söner), sonra bir bir yakar */
     play() { const go = () => { c.glide = null; c.playing = true; tell() }; if (c.t > -20) c.to(FIRST, 1100, go); else go() },
     stop() { c.playing = false; c.glide = null; tell() },
     get busy() { return c.playing || !!c.glide },
     tick(dt) {
       if (c.glide) {
-        const g = c.glide; g.p = Math.min(1, g.p + (dt * 1000) / g.ms); const e = g.p < 0.5 ? 4 * g.p ** 3 : 1 - (-2 * g.p + 2) ** 3 / 2
+        const g = c.glide; g.p = Math.min(1, g.p + (dt * 1000) / g.ms); const e = g.rolling ? 1 - (1 - g.p) ** 3 : g.p < 0.5 ? 4 * g.p ** 3 : 1 - (-2 * g.p + 2) ** 3 / 2
         c.t = g.a + (g.b - g.a) * e
         if (g.p >= 1) { c.glide = null; g.then?.() }
         tell()

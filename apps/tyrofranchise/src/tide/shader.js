@@ -1,5 +1,7 @@
 // Su: kıyının havadan görünüşü ve ön kesiti. Her gün bir dalga; boyu o günün tutarı, boyası kaçma riski.
-// Kürenin soluna geçen dalga ıslak kumda göl olur (7 gün kurtarılabilir), sonra çukur kalır (kayıp).
+// Kürenin soluna geçen dalga ıslak kumda göl olur (hoşgörü süresince kurtarılabilir), sonra çukur kalır (kayıp).
+import { GRACE } from "@/state/index.js"
+
 export const VERT = `#version 300 es
 in vec2 p; void main() { gl_Position = vec4(p, 0., 1.); }`
 
@@ -9,7 +11,7 @@ uniform vec2 uRes; uniform float uDpr, uNow, uPd, uShore, uTop, uLow, uBot, uFac
 uniform vec3 uPaper, uInk, uLight, uHi;
 uniform sampler2D uT, uD;
 out vec4 o;
-const float FROM = -21., DAYS = 67.;
+const float FROM = -21., DAYS = 67., GRACE = ${GRACE}.; // GRACE: kumun ıslak kaldığı gün sayısı
 
 float hash(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 float noise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y); }
@@ -40,7 +42,7 @@ Sea sea(vec2 p) {
 vec4 shoreMarks(vec2 p) {
   float u = (p.x - uNow) / uPd + warp(p), v = (p.y - uTop) / (uLow - uTop), k0 = floor(u + .5); vec4 r = vec4(0.);
   for (int i = -1; i <= 1; i++) {
-    float k = k0 + float(i), s = u - k, w = exp(-s * s * 4.2), dry = 1. - smoothstep(uShore - .8, uShore + .2, k), old = 1. - smoothstep(uShore - 8.4, uShore - 7.4, k);
+    float k = k0 + float(i), s = u - k, w = exp(-s * s * 4.2), dry = 1. - smoothstep(uShore - .8, uShore + .2, k), old = 1. - smoothstep(uShore - GRACE - 1.4, uShore - GRACE - .4, k);
     vec4 t = T(k, v) * dry * uFlood;
     r += vec4(t.r * (1. - old), t.g * (1. - old), t.b + t.g * old, t.a) * w;
   }
@@ -94,13 +96,13 @@ void main() {
     alpha = smoothstep(-.02, .06, d);
   } else {
     // ── Kum ──
-    float hi7 = d + 7. + .22 * sin(p.y * .045) + .12 * sin(p.y * .11 + 1.), wet = smoothstep(-.12, .55, hi7), near = smoothstep(-2.6, 0., d);
+    float hi7 = d + GRACE + .22 * sin(p.y * .045) + .12 * sin(p.y * .11 + 1.), wet = smoothstep(-.12, .55, hi7), near = smoothstep(-2.6, 0., d);
     float rip = sin((p.x + 6. * noise(p * .02) * 3.) * .62 + noise(p * vec2(.03, .012)) * 9.) * .5 + .5;
     vec4 m = shoreMarks(p), mx = shoreMarks(p + vec2(1.5, 0)), my = shoreMarks(p + vec2(0, 1.5));
     vec2 gc = vec2(mx.b - m.b, my.b - m.b) / 1.5 * uPd * .8;
     float shade = 0.;
     // kurumuş kumun ince dalgası ve çukurların gölgesi
-    float soak = smoothstep(-7.2, 0., d), sheen = wet * smoothstep(.46, .78, noise(vec2(p.x * .03 + 7., p.y * .011)) * .55 + noise(vec2(p.x * .012, p.y * .05)) * .45) * (.35 + .65 * soak);
+    float soak = smoothstep(-GRACE - .2, 0., d), sheen = wet * smoothstep(.46, .78, noise(vec2(p.x * .03 + 7., p.y * .011)) * .55 + noise(vec2(p.x * .012, p.y * .05)) * .45) * (.35 + .65 * soak);
     vec3 nn = normalize(vec3(gc, 1.)); float cl = dot(nn, L) - L.z;
     float ink = (1. - wet) * (.012 * rip + .02 * grain * grain) + wet * (.03 + .135 * soak * soak + .03 * near + .02 * grain);
     float pit = smoothstep(.15, .27, m.b), brim = smoothstep(.07, .15, m.b) - pit; ink += max(-cl, 0.) * .3 + pit * (.07 + .1 * smoothstep(.6, .2, m.b)); float white = max(cl, 0.) * (uDark > .5 ? .16 : .8) + brim * (uDark > .5 ? .07 : .9) * clamp(.5 + cl * 6., 0., 1.) + sheen * (uDark > .5 ? .09 : .24);
@@ -127,8 +129,8 @@ void main() {
   // ── Ön kesit: kumun üstündeki su sütunu, günün tutarı kadar yüksek ──
   vec4 day = D(u) * uFlood; float ground = uBot + 12.;
   float bed = d < 0. ? ground : mix(ground, uFace - 9., 1. - exp(-d / 8.));
-  float open = day.r * uGain, risk = day.g * uGain * 1.25, late = d < 0. && d > -7.6 ? 1. : 0.;
-  float gone = d < -7.4 ? day.g * uGain * .7 : 0.;
+  float open = day.r * uGain, risk = day.g * uGain * 1.25, late = d < 0. && d > -GRACE - .6 ? 1. : 0.;
+  float gone = d < -GRACE - .4 ? day.g * uGain * .7 : 0.;
   float level = d < 0. ? ground : ground - 3. - open;
   if (d < 0.) bed += late * min(open * .95, uFace - ground - 12.) + min((day.b * uGain * .55 + gone) , uFace - ground - 12.);
   float surf = min(level, bed), y = p.y;
@@ -148,7 +150,7 @@ void main() {
         if (uSel > .01) f = mix(mix(f, uPaper, uSel * .5), f, clamp(day.a / max(day.r, .01) * 2.5, 0., 1.));
       }
     } else {
-      float in2 = y - bed, strata = noise(vec2(p.x * .012, y * .32 + p.x * .002)) , wetF = smoothstep(-7.4, -5.5, d);
+      float in2 = y - bed, strata = noise(vec2(p.x * .012, y * .32 + p.x * .002)) , wetF = smoothstep(-GRACE - .4, -GRACE + 1.5, d);
       vec3 s1 = uDark > .5 ? vec3(.135, .128, .145) : vec3(.918, .906, .914), s2 = uDark > .5 ? vec3(.082, .078, .092) : vec3(.845, .828, .842);
       f = mix(s1, s2, wetF) + (strata - .5) * (uDark > .5 ? .035 : .05) + (grain - .5) * .035;
       f = mix(f, uDark > .5 ? vec3(.3, .28, .31) : vec3(1.), smoothstep(2., .4, in2) * (d < 0. ? .85 : .2)); f *= 1. - .1 * smoothstep(uFace - 26., uFace, y);

@@ -1,7 +1,8 @@
 // Kabartma ülke: boş iller delik, adaylar o deliğin üstünde asılı parça. Taşınırken büyüteç altında gerçek yer ve koruma alanı görünür.
 import { forwardRef, memo, useEffect, useImperativeHandle, useMemo, useRef, useState } from "react"
 import { lightTarget, money, num, showTip, hideTip, tipBox, useSize, useTheme } from "@tyro/ui"
-import { allDealers, B, bizPoints, fit, placeAt, plateAt, PROTECT_KM, province, provinces, SHAPES, SPOTS, useSel } from "@/state/index.js"
+import { allDealers, B, bizPoints, fit, placeAt, plateAt, promised, PROTECT_KM, province, provinces, SHAPES, SPOTS, useSel } from "@/state/index.js"
+import { fitTip, kmText } from "./fitness.js"
 import { siteOf } from "./house.js"
 import { Site } from "./Site.jsx"
 import { PAD, paintPiece, paintUnder, piecesOf } from "./pieces.js"
@@ -9,12 +10,12 @@ import { paintGlow, paintLand, pathOf, project, rgb } from "./relief.js"
 
 const DPR = () => Math.min(2, devicePixelRatio || 1), GLASS = 184, ZOOM = 640
 const inks = (el) => { const c = getComputedStyle(el), v = (n) => c.getPropertyValue(n).trim(); return { hi: rgb(v("--by-warm")), core: rgb(v("--ty-light")), hot: rgb(v("--by-hot")), deep: rgb(v("--by-deep")), bad: v("--ty-bad"), ink: v("--ty-ink"), paper: v("--ty-paper"), ink3: v("--ty-ink-3") } }
-/** Bir adayın her ile konursa alacağı puan */
+/** Bir adayın her ilde alacağı uyum */
 export const scoresOf = (c) => new Map(provinces().map((p) => [p.plate, fit(c, { plate: p.plate, lat: p.lat, lon: p.lon }).score]))
 
 const noise = (a, b) => { const x = Math.sin(a * 157.31 + b * 311.7) * 43758.5453; return x - Math.floor(x) }
-/** Büyütecin içi: ulaşılmamış işletmeler (sönük), müşteriler (yanık), il sınırı, komşu bayiler, 6 km'lik koruma alanı, bilinen yerler */
-function paintGlass(g, lon, lat, dark, tone, f) {
+/** Büyütecin içi: ulaşılmamış işletmeler (sönük), müşteriler (yanık), il sınırı, komşu bayiler, yeri söz verilmiş adaylar (içi boş), 6 km'lik koruma alanı, bilinen yerler */
+function paintGlass(g, lon, lat, dark, tone, f, id) {
   const d = DPR(), R = GLASS / 2, KX = Math.cos((39 * Math.PI) / 180), m = { x: (x) => R + (x - lon) * KX * ZOOM, y: (y) => R - (y - lat) * ZOOM }, span = R / ZOOM * 1.5
   g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, GLASS, GLASS); g.save(); g.beginPath(); g.arc(R, R, R, 0, 7); g.clip()
   g.fillStyle = dark ? "#0c0b11" : "#d9d7e2"; g.fillRect(0, 0, GLASS, GLASS)
@@ -30,12 +31,12 @@ function paintGlass(g, lon, lat, dark, tone, f) {
   for (let i = 0; i < B.n; i++) { if (Math.abs(pts.lon[i] - lon) > span || Math.abs(pts.lat[i] - lat) > span) continue; g.beginPath(); g.arc(m.x(pts.lon[i]), m.y(pts.lat[i]), 1.7, 0, 7); g.fill() }
   const ring = (PROTECT_KM / 111.2) * ZOOM
   for (const [n, , y, x] of SPOTS) { const a = m.x(x), b = m.y(y); if (Math.hypot(a - R, b - R) > R + 20) continue; g.strokeStyle = tone.ink3; g.lineWidth = 1; g.beginPath(); g.moveTo(a - 3, b); g.lineTo(a + 3, b); g.moveTo(a, b - 3); g.lineTo(a, b + 3); g.stroke(); if (n !== "Merkez") { g.fillStyle = tone.ink3; g.font = "500 10px Onest Variable, sans-serif"; g.textAlign = "center"; g.fillText(n, a, b + 14) } }
-  for (const x of allDealers()) {
+  for (const x of [...allDealers(), ...promised(id).map((c) => ({ id: c.id, name: c.name, lon: c.lon, lat: c.lat, hopeful: true }))]) {
     const a = m.x(x.lon), b = m.y(x.lat); if (Math.hypot(a - R, b - R) > R + ring) continue
     const hit = f?.clash?.id === x.id, q = g.createRadialGradient(a, b, 0, a, b, ring)
     q.addColorStop(0, `rgba(${tone.hi},${hit ? 0.9 : 0.55})`); q.addColorStop(1, `rgba(${tone.hi},${hit ? 0.3 : 0.06})`); g.fillStyle = q; g.beginPath(); g.arc(a, b, ring, 0, 7); g.fill()
     g.strokeStyle = hit ? tone.bad : `rgba(${tone.core},.55)`; g.lineWidth = hit ? 2 : 1; g.setLineDash(hit ? [] : [3, 3]); g.stroke(); g.setLineDash([])
-    g.fillStyle = `rgb(${tone.core})`; g.beginPath(); g.arc(a, b, 3.4, 0, 7); g.fill(); g.fillStyle = tone.ink; g.font = "560 11px Onest Variable, sans-serif"; g.textAlign = "center"; g.fillText(x.name, a, b - 8)
+    g.fillStyle = x.hopeful ? tone.paper : `rgb(${tone.core})`; g.beginPath(); g.arc(a, b, 3.4, 0, 7); g.fill(); if (x.hopeful) { g.strokeStyle = `rgb(${tone.core})`; g.lineWidth = 1.5; g.stroke() } g.fillStyle = tone.ink; g.font = "560 11px Onest Variable, sans-serif"; g.textAlign = "center"; g.fillText(x.name, a, b - 8)
   }
   if (here) { g.setLineDash([2, 4]); g.strokeStyle = f?.clash ? tone.bad : tone.ink; g.globalAlpha = 0.5; g.lineWidth = 1; g.beginPath(); g.arc(R, R, ring, 0, 7); g.stroke(); g.setLineDash([]); g.globalAlpha = 1; g.fillStyle = tone.ink; g.beginPath(); g.ellipse(R, R, 4.5, 2, 0, 0, 7); g.fill() }
   g.restore()
@@ -47,7 +48,7 @@ const Piece = memo(function Piece({ q, n, theme, mini, active, onGrab, onOpen })
   return (
     <div className="by-piece" data-pad={q.pad || undefined} style={{ left: q.box[0] - PAD, top: q.box[1] - PAD, "--lx": `${q.lift[0].toFixed(1)}px`, "--ly": `${q.lift[1].toFixed(1)}px`, animationDelay: `${n * 28}ms` }}>
       <canvas ref={ref} aria-hidden="true" />
-      {q.list.map(({ c, x, y }) => { const s = siteOf(c); return <button key={c.id} type="button" tabIndex={-1} className="by-pin" data-cand={c.id} data-on={active === c.id || undefined} aria-label={`${c.name}, ${c.city}`} style={{ left: x - q.box[0] + PAD, top: y - q.box[1] + PAD, width: (s.w + 19) * mini }} onPointerDown={(e) => onGrab(e, c)} onClick={(e) => e.detail === 0 && onOpen(c.id)} data-tip={`${c.name}, ${c.city} ${c.fit.score}`}><Site house={s} sign={false} /></button> })}
+      {q.list.map(({ c, x, y }) => { const s = siteOf(c); return <button key={c.id} type="button" tabIndex={-1} className="by-pin" data-cand={c.id} data-on={active === c.id || undefined} aria-label={`${c.name}, ${c.city}`} style={{ left: x - q.box[0] + PAD, top: y - q.box[1] + PAD, width: (s.w + 19) * mini }} onPointerDown={(e) => onGrab(e, c)} onClick={(e) => e.detail === 0 && onOpen(c.id)} data-tip={fitTip(c)}><Site house={s} sign={false} /></button> })}
     </div>
   )
 })
@@ -75,7 +76,7 @@ export const Land = forwardRef(function Land({ list, il, onIl, onGrab, onOpen, a
     move(x, y) {
       const [a, b] = local(x, y), inside = a > 0 && b > 0 && a < w && b < h, lon = m.lon(a), lat = m.lat(b), place = inside ? placeAt(lon, lat) : null, f = place ? fit(held.current, place) : null, el = lens.current
       el.dataset.on = inside ? "1" : ""; el.dataset.bad = f?.clash ? "1" : ""; el.style.transform = `translate3d(${a - GLASS / 2}px, ${b - GLASS / 2}px, 0)`
-      if (inside) { paintGlass(glass.current.getContext("2d"), lon, lat, theme === "dark", tone.current, f); score.current.textContent = f ? (f.clash ? `${num(f.clash.km, 1)} km` : f.score) : "–"; score.current.dataset.v = f && f.score >= 70 ? "hi" : "" }
+      if (inside) { paintGlass(glass.current.getContext("2d"), lon, lat, theme === "dark", tone.current, f, held.current.id); const b = score.current; b.textContent = f ? (f.clash ? kmText(f.clash.km) : f.score) : "–"; b.dataset.v = f && f.score >= 70 ? "hi" : ""; if (f && !f.clash) b.dataset.u = "uyum"; else delete b.dataset.u }
       return { place, fit: f }
     },
     end() { held.current = null; if (lens.current) lens.current.dataset.on = ""; shine(il ? new Map([[il, 0.9]]) : null, !!il) },
@@ -87,7 +88,7 @@ export const Land = forwardRef(function Land({ list, il, onIl, onGrab, onOpen, a
     if (e.target !== e.currentTarget) { setHot(null); return } // şantiyenin kendi ipucu var
     const [a, b] = local(e.clientX, e.clientY), plate = m && plateAt(m.lon(a), m.lat(b)), p = plate && province(plate)
     if (plate !== hot) setHot(plate || null)
-    if (p) showTip(e.clientX, e.clientY, tipBox(p.name, p.empty ? [["Boşluk", `${num(p.gap)} işletme`], ["Yıllık", money(p.worth)]] : [["Bayi", num(p.dealers.length)], ["Canlı", num(p.live)], ["Boşluk", `${num(p.gap)} işletme`]])); else hideTip()
+    if (p) showTip(e.clientX, e.clientY, tipBox(p.name, p.empty ? [["Boşluk", `${num(p.gap)} işletme`], ["Yıllık", money(p.worth)]] : [["Bayi", num(p.dealers.length)], ["Abonelik", num(p.live)], ["Boşluk", `${num(p.gap)} işletme`]])); else hideTip()
   }
   const edge = hot ?? il
   return (

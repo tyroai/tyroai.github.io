@@ -7,12 +7,14 @@ import { Shop, ShopDefs } from "./Shop.jsx"
 
 /** Raf etiketinde yazan değer: sıranın ölçüsü */
 const LABEL = { boy: (d) => num(d.live), isik: (d) => num(d.score), bolge: () => null, ziyaret: (d) => (d.seen == null ? "yeni" : `${d.seen} g`) }
+/** Ölçünün adı bir kez, sokağın ilk dükkânında */
+const NAMED = { boy: (d) => `${num(d.live)} abonelik`, isik: (d) => `${num(d.score)} puan`, ziyaret: (d) => (d.seen == null ? "yeni" : d.seen ? `${d.seen} gün önce` : "bugün") }
 
 const Dealer = memo(function Dealer({ d, house, x, y, s, i, tag, dim, on, onOpen, tab }) {
   const next = d.plans.find((v) => v.day >= 0), who = next && person(next.who)
-  const tip = (e) => { if (document.documentElement.classList.contains("by-carrying")) return; const r = e.currentTarget.getBoundingClientRect(); showTip(r.left + r.width / 2, r.top + 4, tipBox(`${d.name}, ${d.city}`, [["Işık", `${d.score}`], ["Canlı", num(d.live)], ["Büyüme", signedPct(d.growth, 0)], ["Yenileme", d.breath == null ? "ilk yılı" : pct(d.breath)], ["Hedef", `${d.fresh90}/${d.target}`]])) }
+  const tip = (e) => { if (document.documentElement.classList.contains("by-carrying")) return; const r = e.currentTarget.getBoundingClientRect(); showTip(r.left + r.width / 2, r.top + 4, tipBox(`${d.name}, ${d.city}`, [["Puan", `${d.score}`], ["Abonelik", num(d.live)], ["Büyüme", signedPct(d.growth, 0)], ["Yenileme", d.breath == null ? "ilk yılı" : pct(d.breath)], ["Hedef", `${d.fresh90}/${d.target}`]])) }
   return (
-    <button type="button" className="by-shop" data-id={d.id} data-light={`dukkan-${d.id}`} data-dim={dim || undefined} data-on={on || undefined} tabIndex={tab ? 0 : -1} aria-label={`${d.name}, ışık ${d.score}, ${d.live} abonelik`}
+    <button type="button" className="by-shop" data-id={d.id} data-light={`dukkan-${d.id}`} data-dim={dim || undefined} data-on={on || undefined} tabIndex={tab ? 0 : -1} aria-label={`${d.name}, puan ${d.score}, ${d.live} abonelik`}
       style={{ transform: `translate(${x}px, ${y}px)`, width: house.w * s, height: house.h * s, "--i": i, zIndex: 100 - i }} onClick={() => { hideTip(); onOpen(d.id) }} onPointerEnter={(e) => e.pointerType !== "touch" && tip(e)} onPointerLeave={hideTip} onFocus={(e) => e.currentTarget.matches(":focus-visible") && tip(e)} onBlur={hideTip}>
       <span className="by-lift" style={{ width: (house.w + 19) * s, left: -7 * s, bottom: -12 * s }}><Shop house={house} /></span>
       {who && <span className="by-guest" data-tip={`${who.name}, ${next.day ? `${next.day} gün sonra` : "bugün"}`}><Face name={who.name} photo={who.photo} size={18} tip={false} /></span>}
@@ -45,8 +47,8 @@ export function Street({ list, order, breaks, dim, open, onOpen, hero, room, lea
       {!phone && hero}
       {plan?.rows.map((r, i) => <span key={i} className="by-ledge" style={{ top: r.y - 4, "--pave": `${r.pave + 4}px` }} />)}
       <div ref={box} role="group" aria-label="Bayiler" className="by-shops" style={{ left: pad }} onKeyDown={keys}>
-        {plan && list.map((d, i) => { const at = plan.at.get(d.id); return <Dealer key={d.id} d={d} house={houses[i]} x={at.x} y={at.y - houses[i].h * plan.s} s={plan.s} i={i} tag={tag(d)} dim={dim?.(d)} on={open === d.id} onOpen={onOpen} tab={open ? open === d.id : i === 0} /> })}
-        {signs.map((g) => <span key={g.label} className="by-region" style={{ transform: `translate(${g.x}px, ${g.y + plan.rows[g.row].pave}px)` }}>{g.label}<b>{num(g.n)}</b></span>)}
+        {plan && list.map((d, i) => { const at = plan.at.get(d.id); return <Dealer key={d.id} d={d} house={houses[i]} x={at.x} y={at.y - houses[i].h * plan.s} s={plan.s} i={i} tag={(i ? tag : NAMED[order] ?? tag)(d)} dim={dim?.(d)} on={open === d.id} onOpen={onOpen} tab={open ? open === d.id : i === 0} /> })}
+        {signs.map((g, i) => <span key={g.label} className="by-region" style={{ transform: `translate(${g.x}px, ${g.y + plan.rows[g.row].pave}px)` }}>{g.label}<b>{num(g.n)}{i ? "" : " abonelik"}</b></span>)}
       </div>
     </div>
   )

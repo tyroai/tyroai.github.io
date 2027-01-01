@@ -9,7 +9,7 @@ export const AGO = POINTS            // 90 gün önceki sütun
 const N = DEALERS.length, AT = [...END, -90]
 const grid = () => new Float64Array(N * COLS)
 
-/** Vade günü (0 = bugün) → "canlı mı": son ödeme vadesi en çok 7 gün geçmiş */
+/** Vade günü (0 = bugün) → "canlı mı": son ödemenin vadesi en çok GRACE gün geçmiş */
 export const isLive = (due, stop = NONE) => Math.min(due + GRACE, stop - 1) >= 0
 export const lenOf = (s) => (S.plan[s] ? MONTHLY : YEAR)
 export const vatOf = (net) => Math.round(net * VAT)

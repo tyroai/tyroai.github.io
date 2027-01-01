@@ -33,10 +33,10 @@ export function PackageLens({ p, fixed, now, best, rows, onPrice, onCommit, onCl
   const why = [{ label: "Bugün", v: p.arr, text: money(p.arr) }, { label: `Fiyat ${signedPct(now.change, 0)}`, v: p.arr * now.change, text: money(Math.abs(p.arr * now.change)), op: now.change < 0 ? "−" : "+", tone: "var(--ty-light)" }, { label: `${num(Math.abs(now.lost))} abone ${now.lost < 0 ? "gelir" : "gider"}`, v: now.next - p.arr * (1 + now.change), text: money(Math.abs(now.next - p.arr * (1 + now.change))), op: now.lost < 0 ? "+" : "−", tone: "var(--ty-ink-4)" }, { label: "Yıllık ciro", text: money(now.next), total: true }]
   return (
     <Lens open id={p.id} title={p.name} sub={p.note} onClose={onClose} foot={fixed ? null : trial ? <Button kind="soft" onClick={() => onCommit(p.id, null)}>Listeye dön</Button> : best.delta > 0 ? <Button kind="light" onClick={() => onCommit(p.id, best.to)}>₺{num(best.to)} dene</Button> : null}>
-      <div className="by-lens-top"><Why rows={why} source="Abone tepkisi paketin fiyat esnekliğinden"><Num v={now.next} kind="money" className="ty-big" /></Why><span>{trial ? <Delta v={now.next / now.arr - 1} /> : null}<b>₺{num(now.to)}</b><span className="ty-3">aylık</span></span></div>
+      <div className="by-lens-top"><Why rows={why} source="Abone tepkisi paketin fiyat esnekliğinden"><Num v={now.next} kind="money" className="ty-big" /></Why><span><span className="ty-3">yıllık ciro</span>{trial ? <Delta v={now.next / now.arr - 1} /> : null}<i className="ty-gap" /><b>₺{num(now.to)}</b><span className="ty-3">aylık</span></span></div>
       {!fixed && <Curve p={p} now={now} best={best} onPrice={onPrice} onCommit={onCommit} />}
       <div className="by-facts">
-        <div data-tip="Canlı abonelik"><Num v={now.live} className="ty-mid" /><span className="ty-3 ty-s">{p.fresh90} yeni, 90 gün</span></div>
+        <div data-tip={`Son 90 günde ${num(p.fresh90)} yeni`}><Num v={now.live} className="ty-mid" /><span className="ty-3 ty-s">abonelik</span></div>
         <div data-tip="Son bir yılın yenileme oranı"><Num v={p.breath} kind="pct" className="ty-mid" /><span className="ty-3 ty-s">yenileme</span></div>
         <div data-tip={`${num(p.yearlyN)} yıllık, ${num(p.monthlyN)} aylık`}><Num v={p.yearlyN / Math.max(1, p.live)} kind="pct" className="ty-mid" /><span className="ty-3 ty-s">yıllık öder</span></div>
       </div>

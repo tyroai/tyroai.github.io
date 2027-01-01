@@ -9,7 +9,7 @@ export function Pulse({ id, height = 132 }) {
   const at = Math.max(0, all.findIndex((x) => x.live > 0) - 1), data = all.slice(at), n = data.length
   const x = linear([0, Math.max(1, n - 1)], [6, w - 8]), lo = Math.min(...data.map((d) => d.live)), hi = Math.max(...data.map((d) => d.live), lo + 1), y = linear([Math.max(0, lo - (hi - lo) * 0.3), hi], [66, 10])
   const most = Math.max(...data.map((d) => Math.max(d.fresh, d.lost)), 1), base = 104, k = 26 / most, bw = Math.min(9, Math.max(3, (w / n) * 0.5)), pts = data.map((d, i) => [x(i), y(d.live)])
-  const tip = (e) => { const r = e.currentTarget.getBoundingClientRect(), i = Math.max(0, Math.min(n - 1, Math.round(x.invert(e.clientX - r.left)))), d = data[i]; showTip(r.left + x(i), r.top + y(d.live) - 4, tipBox(monthYear(monthDate(d.m)), [["Canlı", num(d.live)], ["Yeni", num(d.fresh)], ["Kaçan", num(d.lost)], ["Ciro", money(d.ciro)]])) }
+  const tip = (e) => { const r = e.currentTarget.getBoundingClientRect(), i = Math.max(0, Math.min(n - 1, Math.round(x.invert(e.clientX - r.left)))), d = data[i]; showTip(r.left + x(i), r.top + y(d.live) - 4, tipBox(monthYear(monthDate(d.m)), [["Abonelik", num(d.live)], ["Yeni", num(d.fresh)], ["Kaçan", num(d.lost)], ["Ciro", money(d.ciro)]])) }
   return (
     <div ref={ref} className="by-pulse" style={{ height }}>
       {w > 0 && (

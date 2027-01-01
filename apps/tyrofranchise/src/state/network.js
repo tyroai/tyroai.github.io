@@ -1,19 +1,19 @@
 // Ağ: 25 noktalık zaman, ölçüler, genel rakamlar. Harita, kahraman rakam ve Sor aynı işlevlerden okur.
 import { money, num, pct, signedPct } from "@tyro/ui/lib/format.js"
-import { HORIZON, SOON } from "../data/catalog.js"
+import { GRACE, HORIZON, SOON } from "../data/catalog.js"
 import { DEALERS } from "../data/world.js"
 import { NOW } from "../data/time.js"
 import { AGO, breathOf, facts, total } from "./facts.js"
 import { allDealers, dealers } from "./dealers.js"
-import { renewals } from "./renewals.js"
+import { renewals, RISK_DAYS } from "./renewals.js"
 import { memo } from "./store.js"
 
-/** Ölçüler. good: artış iyi mi */
+/** Ölçüler. good: artış iyi mi · span: rakamın dönemi (kahraman rakamın altında yazılır; geçmiş ayda yerini ayın adı alır) */
 export const METRICS = [
   { id: "abonelik", label: "Abonelik", tip: "Bugün canlı abonelik", format: (v) => num(v), kind: "num", good: true },
-  { id: "ciro", label: "Ciro", tip: "Son 30 gün, KDV hariç", format: (v) => money(v), kind: "money", good: true },
-  { id: "buyume", label: "Büyüme", tip: "90 gün öncesine göre", format: (v) => signedPct(v), kind: "pct", good: true },
-  { id: "kayip", label: "Kayıp", tip: "Son 30 günde kaçan", format: (v) => num(v), kind: "num", good: false },
+  { id: "ciro", label: "Ciro", tip: "Son 30 gün, KDV hariç", span: "son 30 gün", format: (v) => money(v), kind: "money", good: true },
+  { id: "buyume", label: "Büyüme", tip: "90 gün öncesine göre", span: "90 günde", format: (v) => signedPct(v), kind: "pct", good: true },
+  { id: "kayip", label: "Kayıp", tip: "Son 30 günde kaçan", span: "son 30 gün", format: (v) => num(v), kind: "num", good: false },
 ]
 export const metric = (id) => METRICS.find((x) => x.id === id) ?? METRICS[0]
 
@@ -46,14 +46,16 @@ export const kpis = memo(() => {
     dealers: list.length, dealersFresh: list.filter((d) => d.fresh).length, biz: sum(list, (d) => d.biz), term: sum(list, (d) => d.term), quiet: sum(list, (d) => d.quiet),
     arr: sum(list, (d) => d.arr), rev30: total("rev30", NOW), rev30Was: total("rev30", NOW - 1), breath: now.rate, breathWas: then.rate,
     soon: ahead.filter((r) => r.due <= SOON).length, soonAmount: sum(ahead.filter((r) => r.due <= SOON), (r) => r.amount), late: late.length, lateAmount: sum(late, (r) => r.amount),
-    ahead: ahead.length, aheadAmount: sum(ahead, (r) => r.amount), risk: sum(queue, (r) => r.amount * r.risk), risk30: sum(queue.filter((r) => r.due <= 30), (r) => r.amount * r.risk),
+    ahead: ahead.length, aheadAmount: sum(ahead, (r) => r.amount), risk: sum(queue, (r) => r.amount * r.risk), risk30: sum(queue.filter((r) => r.due <= RISK_DAYS), (r) => r.amount * r.risk),
   }
 })
+/** Canlı sayılan: dökümlerin dayanağı */
+export const LIVE = `Vadesi en çok ${GRACE} gün geçmiş abonelik`
 /** "Neden?" satırları (kitin <Why rows source>): why("live") … */
 export function why(id) {
   const k = kpis()
-  if (id === "live") return { rows: [{ label: "90 gün önce", v: k.was, text: num(k.was) }, { label: "Yeni", v: k.fresh90, text: num(k.fresh90), op: "+", tone: "var(--ty-good)" }, { label: "Kaçan", v: k.lost90, text: num(k.lost90), op: "−", tone: "var(--ty-bad)" }, { label: "Canlı", text: num(k.live), total: true }], source: "Vadesi en çok 7 gün geçmiş abonelik" }
+  if (id === "live") return { rows: [{ label: "90 gün önce", v: k.was, text: num(k.was) }, { label: "Yeni", v: k.fresh90, text: num(k.fresh90), op: "+", tone: "var(--ty-good)" }, { label: "Kaçan", v: k.lost90, text: num(k.lost90), op: "−", tone: "var(--ty-bad)" }, { label: "Abonelik", text: num(k.live), total: true }], source: LIVE }
   if (id === "breath") { const a = total("ren12", NOW), b = total("lap12", NOW); return { rows: [{ label: "Yenilenen", v: a, text: num(a), tone: "var(--ty-good)" }, { label: "Kaçan", v: b, text: num(b), op: "+", tone: "var(--ty-bad)" }, { label: "Yenileme oranı", text: pct(k.breath, 1), total: true }], source: "Son 365 gün, yıllık abonelikler" } }
-  if (id === "risk") { const all = renewals({ to: 30 }).reduce((s, r) => s + r.amount, 0), safe = all - k.risk30; return { rows: [{ label: "Vadesi gelen", v: all, text: money(all) }, { label: "Yenilenmesi beklenen", v: safe, text: money(safe), op: "−" }, { label: "Riskte", text: money(k.risk30), total: true }], source: "Tutar × kaçma olasılığı, 30 gün" } }
+  if (id === "risk") { const all = renewals({ to: RISK_DAYS }).reduce((s, r) => s + r.amount, 0), safe = all - k.risk30; return { rows: [{ label: "Vadesi gelen", v: all, text: money(all) }, { label: "Yenilenmesi beklenen", v: safe, text: money(safe), op: "−" }, { label: "Riskte", text: money(k.risk30), total: true }], source: `Tutar × kaçma olasılığı, ${RISK_DAYS} gün` } }
   return null
 }

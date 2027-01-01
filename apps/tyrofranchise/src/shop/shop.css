@@ -69,8 +69,9 @@
 .by-scaf path { fill: none; stroke: color-mix(in oklab, var(--by-frame-c) 72%, var(--by-topface)); stroke-width: 0.65; }
 [data-ty-theme="dark"] .by-scaf path { stroke: #7d7a8c; }
 .by-scaf .by-plank { stroke: var(--by-topface); stroke-width: 1.5; }
-.by-raw rect { fill: var(--by-topface); stroke: var(--by-line); stroke-width: 0.4; stroke-dasharray: 1.6 1.2; }
-.by-raw text { text-anchor: middle; font-weight: 560; fill: color-mix(in oklab, var(--by-letter) 52%, var(--by-topface)); }
+.by-raw rect { fill: var(--by-topface); stroke: var(--by-line); stroke-width: 0.4; }
+.by-raw path { fill: none; stroke: var(--by-frame-c); stroke-width: 0.7; stroke-linecap: round; }
+.by-raw text { text-anchor: middle; font-weight: 560; fill: color-mix(in oklab, var(--by-letter) 82%, var(--by-topface)); }
 
 /* ortak: raf, etiket, kahraman rakam, taşınan nesne */
 [data-ty-app] { --by-lip-a: #f7f6fa; --by-lip-b: #e2e1e9; --by-lip-edge: #fff; --by-under: 0.13; }

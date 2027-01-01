@@ -1,7 +1,7 @@
 // Paketler, kademeler, oranlar ve adımlar: bütün kurallar burada. Fiyatlar KDV hariç, aylık bedel; yıllık = 10 ay.
 export const VAT = 0.2
-export const GRACE = 7   // vadesi en çok 7 gün geçen abonelik hâlâ canlıdır
-export const SOON = 15   // vadesine en çok 15 gün kalan "yaklaşan"dır
+export const GRACE = 10  // hoşgörü: vadesi en çok bu kadar gün geçen abonelik hâlâ canlıdır, ertesi gün kayıptır
+export const SOON = 14   // vadesine en çok bu kadar gün kalan "yaklaşan"dır (ekrandaki "2 hafta" ufku)
 export const HORIZON = 45 // yenileme kuyruğunun ufku
 export const YEAR = 365, MONTHLY = 30 // dönem boyu (gün)
 

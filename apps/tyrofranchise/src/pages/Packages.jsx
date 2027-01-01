@@ -19,7 +19,14 @@ function seat(list, w, h, phone) {
   const kx = Math.min(...lines.map((l) => (w - pad * 2 - DX * l.length - gap * (l.length - 1)) / l.reduce((s, p) => s + p.live, 0))), out = new Map(), grounds = []
   let y = 0
   lines.forEach((l, r) => { y += tall[r] * head * ky + (phone ? 40 : 60); grounds.push(y); const used = l.reduce((s, p) => s + p.live * kx + DX, 0), air = Math.min(r || phone ? 44 : 90, (w - pad * 2 - used) / Math.max(1, l.length - 1)); let x = pad; l.forEach((p) => { out.set(p.id, { x, y }); x += p.live * kx + DX + air }); y += 44 })
-  return { kx, ky, at: out, grounds, deep }
+  return { kx, ky, at: out, grounds, deep, ...signs(lines, out, kx, phone) }
+}
+/** Adların yeri: abone sayısı adın yanında, yer daralınca hepsinde altında (telefonda yok). Komşusuna değen ad sağa kayar */
+function signs(lines, at, kx, phone) {
+  const wide = (p, row) => 22 + p.name.length * (phone ? 6.8 : 7.4) + (row ? 5 + num(p.live).length * 7 : 0)
+  const lay = (row) => { const names = new Map(); let tight = false; for (const l of lines) { let end = phone ? 4 : 16; for (const p of l) { const n = wide(p, row), c = at.get(p.id).x + Math.max(6, p.live * kx) / 2, x = Math.max(c, end + n / 2); if (end > 16 && x > c + 1) tight = true; names.set(p.id, x); end = x + n / 2 + (phone ? 6 : 12) } } return { names, tight } }
+  const row = phone ? null : lay(true)
+  return row && !row.tight ? { names: row.names, count: "yan" } : { names: lay(false).names, count: phone ? null : "alt" }
 }
 
 export function Packages({ parts, query, go }) {
@@ -51,7 +58,7 @@ export function Packages({ parts, query, go }) {
       <div ref={box} className="by-crystals" data-light="paket-raf">
         {plan?.grounds.map((y) => <span key={y} className="by-floor" style={{ top: y - plan.deep[1] * 2.2 }} />)}
         {plan && <Vitrine w={w} h={h} kx={plan.kx} deep={plan.deep} grounds={plan.grounds} mirror={phone ? 26 : 42} dim={!!hot} pointer={pointer} items={list.map((p, i) => { const s = plan.at.get(p.id), n = nows[i], trial = n.to !== p.list, w0 = p.live * plan.kx; return { id: p.id, seed: i + 1, live: p.live, breath: p.breath, x: s.x, y: s.y, w0, w: Math.max(6, w0, n.live * plan.kx), h: n.to * plan.ky, keep: n.live / p.live, trial, on: active?.id === p.id, mark: marks(i), room: !trial && !own && bests[i].delta > 20000 ? (bests[i].to - p.list) * plan.ky : 0 } })} />}
-        {plan && list.map((p, i) => { const s = plan.at.get(p.id); return <Crystal key={p.id} p={p} x={s.x} y={s.y} kx={plan.kx} ky={plan.ky} deep={plan.deep} tight={plan.kx < 0.19} now={nows[i]} best={bests[i]} on={active?.id === p.id} fixed={!!own} onPrice={onPrice} onCommit={onCommit} onOpen={onOpen} onPoint={onPoint} /> })}
+        {plan && list.map((p, i) => { const s = plan.at.get(p.id); return <Crystal key={p.id} p={p} x={s.x} y={s.y} kx={plan.kx} ky={plan.ky} deep={plan.deep} sign={plan.names.get(p.id)} count={plan.count} now={nows[i]} best={bests[i]} on={active?.id === p.id} fixed={!!own} onPrice={onPrice} onCommit={onCommit} onOpen={onOpen} onPoint={onPoint} /> })}
       </div>
       {!own && <Punch rows={matrix} share={share} hot={hot} onHot={setHot} onOpen={openDealer} pkg={active ? active.i : null} />}
       {active && !guest && <PackageLens p={active} fixed={!!own} now={nows[active.i]} best={bests[active.i]} rows={matrix} onPrice={onPrice} onCommit={onCommit} onClose={() => go("paketler")} />}

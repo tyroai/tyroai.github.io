@@ -23,7 +23,10 @@ export function Relief({ ref, clock, see, focus, pad, tags, onPick, tipOf, rev, 
     return () => { s.close(); scene.current = null }
   }, [phone, clock])
   useEffect(() => { scene.current?.theme(readColors(cv.current), theme === "dark") }, [theme, phone])
-  useEffect(() => { scene.current?.resize(w, h, pad) }, [w, h, pad, phone])
+  useEffect(() => { // kahraman rakam ve altındaki satır engeldir (satırın en uzun hâli kadar): küre para uyarısını örtmez
+    const el = phone ? null : box.current.parentElement.querySelector(".ty-hero")
+    scene.current?.resize(w, h, pad, el && [el.offsetLeft + Math.max(21 * parseFloat(getComputedStyle(document.documentElement).fontSize), el.offsetWidth), el.offsetTop + el.offsetHeight])
+  }, [w, h, pad, phone]) // eslint-disable-line
   useEffect(() => { scene.current?.data() }, [rev, phone])
   useEffect(() => { scene.current?.look(see) }, [see, phone])
   useEffect(() => {

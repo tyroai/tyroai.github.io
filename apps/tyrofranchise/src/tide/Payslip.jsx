@@ -8,7 +8,7 @@ import PauseIcon from "@hugeicons/core-free-icons/PauseIcon"
 import PrinterIcon from "@hugeicons/core-free-icons/PrinterIcon"
 import { Button, Chip, day, Face, Lens, Menu, money, moneyFull, monthYear, Num, pct, Slider, sum, Tag, toast, useSize } from "@tyro/ui"
 import { PEOPLE } from "@tyro/world"
-import { approve, dispute as openDispute, DISPUTES, hold, monthDate, openDealer, PAYOUT_STATES, payoutLines, payoutSeries, settle, STEPS, useSel, view } from "@/state/index.js"
+import { approve, dispute as openDispute, DISPUTES, hold, monthDate, needsEye, openDealer, PAYOUT_STATES, payoutLines, payoutSeries, settle, STEPS, useSel, view } from "@/state/index.js"
 import { payoutXlsx } from "@/export/payouts.js"
 import { Months } from "./Months.jsx"
 
@@ -17,17 +17,19 @@ const ROW = 46, face = (n) => PEOPLE.find((p) => p.name === n) ?? { name: n }
 export function Payslip({ p, onClose, onMonth, onPrint }) {
   const lines = useSel(payoutLines, p.id), past = useSel(payoutSeries, p.dealer), [kind, setKind] = useState(null), [all, setAll] = useState(false), [ask, setAsk] = useState(null)
   useEffect(() => { setKind(null); setAll(false); setAsk(null) }, [p.id])
+  const odd = needsEye(p) && p.odd && !p.hold // iadesi sıra dışı: önce inceleme, onay ikinci sırada
   const closed = p.step >= STEPS.length - 1, free = p.step >= 0 && !closed, open = p.dispute?.state === "acik", shown = kind ? lines.filter((l) => l.kind === kind) : lines
   const own = view.use((v) => v.dealer) != null // bayi gözünde onay ve karar merkezin: yalnız itiraz kalır
   const act = (text, undo) => toast(text, { undo })
+  const stop = () => act(`${p.name} incelemede`, hold(p.id)), pass = () => act(`${p.name}: ${STEPS[p.step + 1].label.toLocaleLowerCase("tr")}`, approve(p.id))
   const next = p.step === 2 ? "Onayla" : p.step === 3 ? "Ödendi say" : "Sıradaki adıma geç"
   return (
     <Lens open id={p.id} onClose={onClose} title={p.name} sub={`${monthYear(monthDate(p.m))} · ${p.tier}`} label={`${p.name} hakedişi`} actions={<Button size="sm" kind="ghost" onClick={() => openDealer(p.dealer)}>Bayi</Button>}
       foot={<>
-        {p.hold && !own ? <Button kind="ink" icon={CheckmarkCircle02Icon} onClick={() => act("İnceleme bitti", hold(p.id, false))}>İncelemeyi bitir</Button> : free && !open && !own ? <Button kind="ink" icon={CheckmarkCircle02Icon} onClick={() => act(`${p.name}: ${STEPS[p.step + 1].label.toLocaleLowerCase("tr")}`, approve(p.id))}>{next}</Button> : <Tag tone={PAYOUT_STATES[p.status].tone}>{PAYOUT_STATES[p.status].label}</Tag>}
+        {p.hold && !own ? <Button kind="ink" icon={CheckmarkCircle02Icon} onClick={() => act("İnceleme bitti", hold(p.id, false))}>İncelemeyi bitir</Button> : free && !open && !own ? <>{odd && <Button kind="ink" icon={PauseIcon} onClick={stop}>İncelemeye al</Button>}<Button kind={odd ? "ghost" : "ink"} icon={odd ? undefined : CheckmarkCircle02Icon} onClick={pass}>{next}</Button></> : <Tag tone={PAYOUT_STATES[p.status].tone}>{PAYOUT_STATES[p.status].label}</Tag>}
         <span className="ty-gap" />
         <Button kind="ghost" icon={PrinterIcon} tip="Yazdır" onClick={() => onPrint(p)} />
-        <Menu align="end" side="top" label="Diğer işlemler" items={[...(free && !p.hold && !own ? [{ id: "tut", label: "İncelemeye al", icon: PauseIcon, run: () => act(`${p.name} incelemede`, hold(p.id)) }] : []), ...(free && !open ? [{ id: "itiraz", label: "İtiraz kaydet", icon: Alert02Icon, run: () => setAsk({ reason: DISPUTES[0], amount: Math.round(p.gross * 0.08) }) }] : []), { id: "xlsx", label: "Excel indir", icon: Download04Icon, run: () => payoutXlsx(p, lines) }]}><Button kind="ghost" icon={MoreHorizontalIcon} tip="Diğer" /></Menu>
+        <Menu align="end" side="top" label="Diğer işlemler" items={[...(free && !p.hold && !own && !odd ? [{ id: "tut", label: "İncelemeye al", icon: PauseIcon, run: stop }] : []), ...(free && !open ? [{ id: "itiraz", label: "İtiraz kaydet", icon: Alert02Icon, run: () => setAsk({ reason: DISPUTES[0], amount: Math.round(p.gross * 0.08) }) }] : []), { id: "xlsx", label: "Excel indir", icon: Download04Icon, run: () => payoutXlsx(p, lines) }]}><Button kind="ghost" icon={MoreHorizontalIcon} tip="Diğer" /></Menu>
       </>}>
       <Cascade p={p} kind={kind} onKind={(k) => { setKind(k === kind ? null : k); setAll(false) }} />
       {open && !own && <Verdict key={p.dispute.amount} p={p} act={act} />}
@@ -54,7 +56,7 @@ function Cascade({ p, kind, onKind }) {
   const [box, { w }] = useSize()
   const steps = useMemo(() => [
     { id: "İlk satış", v: p.first, note: `${moneyFull(p.sales)} × ${pct(p.rates.first)}` }, { id: "Yenileme", v: p.renew, note: `${moneyFull(p.renewals)} × ${pct(p.rates.renew)}` }, ...(p.bonus ? [{ id: "Prim", v: p.bonus, note: `Yenileme ${pct(p.rate)}` }] : []),
-    ...(p.adjust > 0 ? [{ id: "Düzeltme", v: p.adjust, note: "Kabul edilen itiraz" }] : []), { id: "Marka katkısı", v: -p.brand, note: "Cironun %4,5'i" }, ...(p.claw ? [{ id: "İade", v: -p.claw, note: `${moneyFull(p.refunds)} geri ödendi`, bad: true }] : []), ...(p.adjust < 0 ? [{ id: "Düzeltme", v: p.adjust }] : []), ...(p.carry ? [{ id: "Devir", v: p.carry, note: p.carry > 0 ? "Sonraki aydan düşer" : "Önceki ayın açığı" }] : []),
+    ...(p.adjust > 0 ? [{ id: "Düzeltme", v: p.adjust, note: "Kabul edilen itiraz" }] : []), { id: "Marka katkısı", v: -p.brand, note: "Cironun %4,5'i" }, ...(p.claw ? [{ id: "İade", v: -p.claw, note: p.times >= 2.5 ? `Olağanın ${Math.round(p.times)} katı` : `${moneyFull(p.refunds)} geri ödendi`, tip: `${moneyFull(p.refunds)} geri ödendi`, bad: true }] : []), ...(p.adjust < 0 ? [{ id: "Düzeltme", v: p.adjust }] : []), ...(p.carry ? [{ id: "Devir", v: p.carry, note: p.carry > 0 ? "Sonraki aydan düşer" : "Önceki ayın açığı" }] : []),
   ], [p])
   const X = 142, room = Math.max(40, w - X - 118), k = room / Math.max(1, p.gross + Math.max(0, p.adjust)), H = steps.length * ROW + 14
   let run = 0
@@ -80,7 +82,7 @@ function Cascade({ p, kind, onKind }) {
           <rect x={X} y={0} width={room} height={H} fill="url(#gg-thr)" style={{ mixBlendMode: "overlay" }} />
           <rect x={X} y={H - 3} width={Math.max(1.5, (parts[parts.length - 1]?.end ?? X) - X)} height="3" rx="1.5" className="gg-pool" />
         </svg>}
-        {parts.map((s) => { const can = ["İlk satış", "Yenileme", "İade"].includes(s.id), In = can ? "button" : "div"; return <In key={s.id} type={can ? "button" : undefined} className="gg-step" aria-pressed={can ? kind === s.id : undefined} onClick={can ? () => onKind(s.id) : undefined}><span>{s.id}<small>{s.note}</small></span><b data-bad={s.bad || undefined}>{s.v < 0 ? "−" : i0(s.i)}{moneyFull(Math.abs(s.v))}</b></In> })}
+        {parts.map((s) => { const can = ["İlk satış", "Yenileme", "İade"].includes(s.id), In = can ? "button" : "div"; return <In key={s.id} type={can ? "button" : undefined} className="gg-step" data-tip={s.tip} aria-pressed={can ? kind === s.id : undefined} onClick={can ? () => onKind(s.id) : undefined}><span>{s.id}<small data-bad={(s.bad && p.times >= 2.5) || undefined}>{s.note}</small></span><b data-bad={s.bad || undefined}>{s.v < 0 ? "−" : i0(s.i)}{moneyFull(Math.abs(s.v))}</b></In> })}
       </div>
       <div className="gg-net"><span className="ty-3 ty-s">Net</span><Num v={p.net} kind="money" full className="ty-mid" /></div>
     </div>

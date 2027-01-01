@@ -1,5 +1,6 @@
 /* Bayiler: çarşı sahnesi, raflar, defter (by-) */
-.by-dealers { position: relative; min-height: calc(100dvh - 4.5rem); display: flex; flex-direction: column; animation: ty-fade 260ms ease-out; }
+/* kendi katmanı: dükkânların sıra numaraları (100'e kadar) merceğin önüne geçmez */
+.by-dealers { position: relative; isolation: isolate; min-height: calc(100dvh - 4.5rem); display: flex; flex-direction: column; animation: ty-fade 260ms ease-out; }
 .by-dealers > .ty-dock { position: sticky; bottom: 1.125rem; left: auto; transform: none; align-self: center; margin-top: auto; z-index: 200; }
 .by-street { user-select: none; position: relative; margin-top: 1.25rem; transition: margin-right 560ms var(--ty-ease); }
 .by-dealers[data-lens] .by-street, .by-dealers[data-lens] > .ty-dock { margin-right: 26.5rem; }

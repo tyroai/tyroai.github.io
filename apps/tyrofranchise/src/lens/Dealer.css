@@ -5,7 +5,7 @@
 .by-scene::after { content: ""; position: absolute; z-index: -2; inset: 0; background: radial-gradient(70% 60% at 50% 86%, color-mix(in oklab, var(--ty-light-hi) 26%, transparent), transparent); }
 .by-scene[data-mood="sonuyor"]::after { opacity: 0.15; }
 .by-score { position: absolute; z-index: 3; left: 1.125rem; top: 0; display: grid; justify-items: start; gap: 0.125rem; }
-.by-score .ty-big { font-size: 3.25rem; }
+.by-score .ty-big { font-size: 3.25rem; } .by-score .ty-big small { font-size: 0.8125rem; letter-spacing: -0.01em; }
 .by-hero-shop { position: relative; z-index: 2; flex: none; animation: by-rise 560ms var(--ty-ease); }
 @keyframes by-rise { from { transform: translateY(10px) scale(0.965); opacity: 0; } }
 .by-hero-shop .by-inside { animation: by-lamp 700ms 200ms ease-out backwards; }
@@ -22,7 +22,8 @@
 .by-next rect:not(.by-next-line, [data-ok]) { fill: color-mix(in oklab, var(--ty-ink-4) 26%, transparent); }
 
 .by-facts { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; margin-top: -0.25rem; }
-.by-facts > div { display: grid; gap: 0.125rem; justify-items: start; }
+.by-facts > div { display: grid; gap: 0.125rem; justify-items: start; align-content: start; }
+.by-unit { display: inline-flex; align-items: baseline; gap: 0.4375rem; }
 .by-mix { display: grid; grid-template-columns: repeat(6, 1fr); gap: 0.25rem; }
 .by-mix span { display: grid; justify-items: center; font-size: 0.6875rem; color: var(--ty-ink-3); }
 .by-mix b { font-size: 0.8125rem; font-weight: 540; color: var(--ty-ink); font-variant-numeric: tabular-nums; }

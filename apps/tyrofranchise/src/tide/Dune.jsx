@@ -44,7 +44,7 @@ export const Dune = forwardRef(function Dune({ rows, all, month, picked, slim, o
     const goal = clamp(xOf(st.day, s.g), s.g.x0, s.g.x1); if (st.x == null || calm || st.grip) st.x = goal; else st.x += (goal - st.x) * Math.min(1, dt / 90)
     const y = s.sand.crest[clamp(Math.round(st.x), 0, s.sand.crest.length - 1)], size = s.phone ? 15 : 16
     st.y = st.y == null || calm ? y : st.y + (y - st.y) * Math.min(1, dt / 70)
-    orb.current.style.transform = `translate(${st.x}px, ${st.y - size}px) translate(-50%, -50%)`
+    orb.current.style.transform = `translate(${st.x}px, ${st.y - size}px) translate(-50%, -50%)`; orb.current.setAttribute("aria-valuenow", st.day); orb.current.setAttribute("aria-valuetext", day(dateOf(st.day)))
     return Math.abs(goal - st.x) > 0.3 || Math.abs(y - st.y) > 0.3
   }
   const paint = (t) => {
@@ -72,7 +72,7 @@ export const Dune = forwardRef(function Dune({ rows, all, month, picked, slim, o
   const hover = (e) => { if (st.grip || e.pointerType === "touch") return; const i = near(e); if (i === st.hover) return; st.hover = i; box.current.style.cursor = i >= 0 ? "pointer" : ""; wake(); if (i < 0) return hideTip(); const p = payRow(sand.no[i]), r = box.current.getBoundingClientRect(); showTip(r.left + sand.x[i], r.top + sand.y[i] - 8, tipBox(p.biz, [[`${day(p.date)}, ${p.pkgName}`, money(p.gross)], [p.dealerName, PAY_STATES[p.state].label]])) }
   const drag = (e) => { const d = clamp(dayAt(local(e)[0], g), offsetOf(monthDate(0)), 0); st.day = d; wake(); onDay(d) }
   const monthAt = (d) => { let i = NOW; while (i > 0 && offsetOf(monthDate(i)) > d) i--; return i }
-  const label = (m) => (m.m === NOW ? "" : phone ? (m.m % 6 === 0 ? monthText(monthDate(m.m)) : "") : m.m % 3 === 0 ? (monthDate(m.m).getMonth() === 0 ? String(monthDate(m.m).getFullYear()) : monthText(monthDate(m.m))) : "")
+  const label = (m) => (m.m === NOW ? "" : m.m % (phone ? 6 : 3) ? "" : !monthDate(m.m).getMonth() || !m.m ? String(monthDate(m.m).getFullYear()) : monthText(monthDate(m.m))) // ilk ay ve ocaklar yılı söyler
   return (
     <div ref={box} className="gg-dune" data-light="tahsilat-egri" onPointerMove={hover} onPointerLeave={() => { st.hover = -1; hideTip(); wake() }} onClick={(e) => { const i = near(e); if (i >= 0) { hideTip(); onPick(sand.no[i]) } }}>
       <canvas ref={base} aria-hidden="true" /><canvas ref={top} aria-hidden="true" />

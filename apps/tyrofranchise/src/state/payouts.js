@@ -11,30 +11,35 @@ import { memo, ops } from "./store.js"
 
 /** Tohum: son kapanan ayda kim hangi adımda, kim itirazda */
 const seed = DEALERS.map((d) => { const r = rng(`hakedis:${d.name}`); return { step: d.story.iade ? 2 : r.weighted([[2, 62], [1, 20], [3, 18]]), dispute: r.chance(0.07), cut: r.between(0.04, 0.16), reason: r.int(0, DISPUTES.length - 1) } })
+const GATE = STEPS.findIndex((s) => s.id === "onay") // satış yöneticisinin tarağı
 const at = (month) => (typeof month === "string" ? monthFrom(month) : month) ?? LAST
 
 /** Bir ayın hakediş satırları (varsayılan: son kapanan ay). month: sıra ya da "2026-12" */
 const build = memo((m) => {
   const { M } = facts(), o = ops.get(), owed = new Map(m > 0 ? build(m - 1).map((p) => [p.dealer, p.owed]) : [])
-  return dealers().filter((d) => cell(M.live, d.i, m) + cell(M.gross, d.i, m) > 0).map((d) => {
+  const rows = dealers().filter((d) => cell(M.live, d.i, m) + cell(M.gross, d.i, m) > 0).map((d) => {
     const key = `${d.id}:${monthKey(m)}`, mine = o.payout[key] ?? {}, s = seed[d.i], tier = tierOf(m === NOW ? d.tier : DEALERS[d.i].tier), g = (k) => cell(M[k], d.i, m)
     const ren = g("ren"), dec = ren + g("lap"), rate = dec ? ren / dec : null, won = dec >= BONUS.min && rate >= BONUS.over
     const first = Math.round(g("first") * tier.first), renew = Math.round(g("renew") * tier.renew), bonus = won ? Math.round(g("renew") * BONUS.rate) : 0
     const brand = Math.round((g("first") + g("renew")) * BRAND), claw = Math.round(g("claw") * tier.first), gross = first + renew + bonus, cut = brand + claw, adjust = mine.adjust ?? 0
     const base = m === LAST && s.dispute ? { reason: DISPUTES[s.reason], amount: Math.round(gross * s.cut), state: "acik", by: d.owner } : null
     const dispute = mine.dispute === undefined ? base : mine.dispute, debt = owed.get(d.id) ?? 0, due = gross - cut + adjust - debt, left = Math.max(0, -due), carry = left - debt, step = m === NOW ? -1 : (mine.step ?? (m === LAST ? s.step : STEPS.length - 1))
-    return { id: key, m, month: monthKey(m), dealer: d.id, name: d.name, region: d.region, tier: tier.id, rates: tier, sales: g("first"), renewals: g("renew"), ciro: g("first") + g("renew") - g("refund"), refunds: g("claw"), rate, decisions: dec, first, renew, bonus, brand, claw, gross, cut, adjust, carry, owed: left, net: Math.max(0, due), step, status: m === NOW ? "birikiyor" : mine.hold ? "incelemede" : dispute?.state === "acik" ? "itiraz" : STEPS[step].id, hold: !!mine.hold, dispute }
+    return { id: key, m, month: monthKey(m), dealer: d.id, name: d.name, region: d.region, tier: tier.id, rates: tier, sales: g("first"), renewals: g("renew"), ciro: g("first") + g("renew") - g("refund"), refunds: g("claw"), rate, decisions: dec, first, renew, bonus, brand, claw, gross, cut, adjust, carry, owed: left, net: Math.max(0, due), step, status: m === NOW ? "birikiyor" : mine.hold ? "incelemede" : dispute?.state === "acik" ? "itiraz" : STEPS[step].id, hold: !!mine.hold, checked: !!mine.checked, dispute }
   }).sort((a, b) => b.net - a.net)
+  // İade kesintisi ayın olağan payının kaç katı? Büyük ve çok üstündeyse sıra dışıdır: topluca onaylanmaz, incelemesi bitince olağana döner
+  const usual = rows.reduce((s, r) => s + r.claw, 0) / Math.max(1, rows.reduce((s, r) => s + r.gross, 0))
+  for (const r of rows) { r.times = usual ? r.claw / Math.max(1, r.gross) / usual : 0; r.odd = !r.checked && r.claw > 8000 && r.times > 2.5 }
+  return rows
 })
 export const payouts = (month = LAST) => build(at(month))
 export const payout = (id) => { const [b, k] = String(id).split(":"); return payouts(k).find((p) => p.dealer === b) ?? null }
 export const PAYOUT_STATES = { birikiyor: { label: "Birikiyor", tone: "off" }, hazir: { label: "Hazırlandı", tone: "off" }, bayi: { label: "Bayi Geliştirme", tone: "off" }, onay: { label: "Onay bekliyor", tone: "light" }, odeme: { label: "Ödemede", tone: "good" }, odendi: { label: "Ödendi", tone: "good" }, itiraz: { label: "İtiraz", tone: "warn" }, incelemede: { label: "İncelemede", tone: "bad" } }
 
-/** Ay toplamı: { n, sales, renewals, first, renew, bonus, brand, claw, gross, cut, adjust, carry, net, waiting, waitingNet, disputes, byTier } */
+/** Ay toplamı: { n, sales, renewals, first, renew, bonus, brand, claw, gross, cut, adjust, carry, net, waiting, disputes, byTier }. waiting: satış yöneticisinin önünde duran her hakediş, itirazlısı da */
 export const payoutTotals = memo((month = LAST) => {
-  const rows = payouts(month), t = { n: rows.length, waiting: 0, waitingNet: 0, disputes: 0, byTier: {} }
+  const rows = payouts(month), t = { n: rows.length, waiting: 0, disputes: 0, byTier: {} }
   for (const k of ["sales", "renewals", "ciro", "first", "renew", "bonus", "brand", "claw", "gross", "cut", "adjust", "carry", "net"]) t[k] = rows.reduce((s, r) => s + r[k], 0)
-  for (const r of rows) { if (r.status === "onay") { t.waiting++; t.waitingNet += r.net } if (r.status === "itiraz") t.disputes++; t.byTier[r.tier] = (t.byTier[r.tier] ?? 0) + r.net }
+  for (const r of rows) { if (r.step === GATE) t.waiting++; if (r.status === "itiraz") t.disputes++; t.byTier[r.tier] = (t.byTier[r.tier] ?? 0) + r.net }
   return t
 })
 /** 25 ayın net hakedişi: [{ m, key, net, gross }] */
@@ -58,7 +63,11 @@ export const payoutLines = memo((id) => {
   return out.sort((a, b) => b.day - a.day)
 })
 /** İade kesintisi olağanın çok üstünde olanlar: [{ …hakediş, times }] */
-export const oddPayouts = memo((month = LAST) => {
-  const rows = payouts(month), usual = rows.reduce((s, r) => s + r.claw, 0) / Math.max(1, rows.reduce((s, r) => s + r.gross, 0))
-  return rows.filter((r) => r.claw > 8000 && r.claw / Math.max(1, r.gross) > usual * 2.5).map((r) => ({ ...r, times: r.claw / r.gross / usual })).sort((a, b) => b.claw - a.claw)
+export const oddPayouts = memo((month = LAST) => payouts(month).filter((r) => r.odd).sort((a, b) => b.claw - a.claw))
+/** Karar ister mi: itirazlı, incelemede ya da iadesi sıra dışı. Topluca onaylanmaz, tek tek bakılır */
+export const needsEye = (r) => r.step >= 0 && r.step < STEPS.length - 1 && (r.status === "itiraz" || r.hold || (r.odd && r.step === GATE))
+/** Satış yöneticisinin masası: { ready: tek basışla geçecekler, decide: karar isteyenler }. Kendi tarağı boşalınca başka tarakta kalan itiraza bakar */
+export const payoutDesk = memo((month = LAST) => {
+  const rows = payouts(month), eye = rows.filter(needsEye), mine = eye.filter((r) => r.step === GATE)
+  return { ready: rows.filter((r) => r.status === "onay" && !r.odd), decide: mine.length ? mine : eye }
 })

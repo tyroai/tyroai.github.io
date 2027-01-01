@@ -6,7 +6,7 @@ import Store01Icon from "@hugeicons/core-free-icons/Store01Icon"
 import UserAdd01Icon from "@hugeicons/core-free-icons/UserAdd01Icon"
 import { Bars, fold, go, money, monthYear, num, Num, pct, Ring, signedPct, Spark, sum, toast } from "@tyro/ui"
 import { REGIONS } from "@tyro/world"
-import { bestGap, candidates, dealers, hollows, HORIZON, kpis, LAST, monthDate, NOW, openDealer, packages, payout, PAYOUT_STATES, payoutSeries, payoutTotals, renewals, monthKey, planVisit, provinces, pulse, series, setQuery, tide, totalsAt, touchList, useSel, view } from "@/state/index.js"
+import { bestGap, candidates, dealers, hollows, kpis, LAST, monthDate, NOW, openDealer, packages, payout, PAYOUT_STATES, payoutSeries, payoutTotals, renewals, RISK_DAYS, monthKey, planVisit, provinces, pulse, series, setQuery, tide, totalsAt, touchList, useSel, view } from "@/state/index.js"
 import { pickDealer } from "@/state/dealerView.jsx"
 import { visit } from "@/network/glance.js"
 import { AshDays, LampRow, PayBar, PitRow } from "@/network/Sketch.jsx"
@@ -46,8 +46,8 @@ const payOf = (d) => {
   return p ? { visual: <><Num v={p.net} kind="money" className="ty-big" /><PayBar t={p} /><Spark data={payoutSeries(d.id).slice(0, -1).map((x) => x.net)} /></>, text: `${d.name}, ${monthYear(monthDate(LAST))}: ${PAYOUT_STATES[p.status].label.toLocaleLowerCase("tr")}.`, actions: [{ label: "Hakedişi aç", run: () => go(`hakedis/${p.month}/${d.id}`) }] } : { text: `${d.name} için kapanmış hakediş yok.` }
 }
 const losingOf = (d) => {
-  const list = renewals({ to: 30, dealer: d.id }), risk = sum(list, (r) => r.amount * r.risk)
-  return list.length ? { visual: <Num v={risk} kind="money" className="ty-big" />, text: `${d.name}: 30 günde ${num(list.length)} yenilemeden kaçabilecek tutar.`, light: show(d, `${d.name} burada.`), actions: [{ label: "Yenilemeleri aç", run: () => go("yenileme", { sec: list.map((r) => r.s.toString(36)).join(".") }) }] } : { text: `${d.name} için 30 günde bekleyen yenileme yok.` }
+  const list = renewals({ to: RISK_DAYS, dealer: d.id }), risk = sum(list, (r) => r.amount * r.risk)
+  return list.length ? { visual: <Num v={risk} kind="money" className="ty-big" />, text: `${d.name}: ${RISK_DAYS} günde ${num(list.length)} yenilemeden kaçabilecek tutar.`, light: show(d, `${d.name} burada.`), actions: [{ label: "Yenilemeleri aç", run: () => go("yenileme", { sec: list.map((r) => r.s.toString(36)).join(".") }) }] } : { text: `${d.name} için ${RISK_DAYS} günde bekleyen yenileme yok.` }
 }
 const size = (region, m = NOW) => {
   const t = totalsAt(m, "abonelik", region), data = series("abonelik", region)
@@ -59,7 +59,7 @@ const renewing = () => {
 }
 const visits = () => {
   const list = touchList(5), all = dealers(), d = list[0] && all.find((x) => x.id === list[0].dealer)
-  return d && { visual: <LampRow list={list.map((c) => ({ id: c.dealer, name: c.name, risk: c.risk, growth: all.find((x) => x.id === c.dealer)?.growth }))} pick={d.id} by={(x) => x.risk} format={money} />, text: `Önce ${d.name}: ${HORIZON} günde ${num(list[0].n)} yenilemede ${money(list[0].risk)} riskte.`, light: show(d, `${d.name} ilk durak.`), actions: [{ label: "Ziyaret planla", run: () => toast(`${d.repName}, ${d.name} ziyaretinde`, { undo: planVisit(d.id, { kind: "Kurtarma" }) }) }] }
+  return d && { visual: <LampRow list={list.map((c) => ({ id: c.dealer, name: c.name, risk: c.risk, growth: all.find((x) => x.id === c.dealer)?.growth }))} pick={d.id} by={(x) => x.risk} format={money} />, text: `Önce ${d.name}: ${RISK_DAYS} günde ${num(list[0].n)} yenilemede ${money(list[0].risk)} riskte.`, light: show(d, `${d.name} ilk durak.`), actions: [{ label: "Ziyaret planla", run: () => toast(`${d.repName}, ${d.name} ziyaretinde`, { undo: planVisit(d.id, { kind: "Kurtarma" }) }) }] }
 }
 const selling = () => { const list = [...packages()].sort((a, b) => b.live - a.live), p = list[0]; return { visual: <Bars height={130} data={list.map((x) => ({ label: x.name, v: x.live, on: x === p }))} format={num} />, text: `${p.name} önde: aboneliklerin ${pct(p.share)} payı.`, actions: [{ label: "Paketi aç", run: () => go(`paketler/${p.id}`) }] } }
 const one = (d) => ({ visual: <><Num v={d.live} className="ty-big" /><Spark data={pulse(d.id).map((x) => x.live)} /></>, text: `${d.name}, ${d.city}: ${d.growth == null ? "yeni bayi" : `üç ayda ${signedPct(d.growth, 0)}`}, ${d.score} puan.`, light: show(d, `${d.name} burada.`), actions: [{ label: "Bayiyi aç", run: () => openDealer(d.id) }] })

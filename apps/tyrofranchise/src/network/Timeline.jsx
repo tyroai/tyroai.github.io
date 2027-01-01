@@ -14,7 +14,7 @@ function riser(p) {
   return (x) => { let i = 0; while (i < n - 2 && p[i + 1][0] < x) i++; const h = dx[i] || 1e-9, u = clamp((x - p[i][0]) / h, 0, 1), a = 1 - u; return p[i][1] * (1 + 2 * u) * a * a + t[i] * h * u * a * a + p[i + 1][1] * u * u * (3 - 2 * u) - t[i + 1] * h * u * u * a }
 }
 export function Timeline({ clock, data, births, format, onSettle, onToggle }) {
-  const [ref, { w, h }] = useSize(), orb = useRef(null), past = useRef(null), next = useRef(null), rods = useRef(null), drag = useRef(false)
+  const [ref, { w, h }] = useSize(), orb = useRef(null), past = useRef(null), next = useRef(null), rods = useRef(null), drag = useRef(false), later = useRef(0)
   const pad = 16, base = h - 21, x = useMemo(() => linear([FIRST, 0], [pad, w - pad]), [w])
   const pts = useMemo(() => {
     const v = data.map((q) => q ?? data.find((z) => z != null) ?? 0), lo = Math.min(...v), hi = Math.max(...v), y = linear([lo, hi === lo ? lo + 1 : hi], [base - 26, 16])
@@ -35,15 +35,17 @@ export function Timeline({ clock, data, births, format, onSettle, onToggle }) {
     return clock.subscribe(paint)
   }, [clock, x, rise, w, births, data, format, ref])
   const to = (e) => { const r = ref.current.getBoundingClientRect(); clock.set(x.invert(e.clientX - r.left)) }
-  const step = (n) => { const m = clamp(Math.round(monthAt(clock.t)) + n, 0, NOW); clock.to(dayAt(m), 420); onSettle(m) }
+  // Basılı tutulan okta her tekrar bir ay: adım kürenin o anki yerinden değil, gittiği yerden sayılır; adres durunca bir kez yazılır
+  const step = (n) => { const m = clamp(Math.round(monthAt(clock.aim)) + n, 0, NOW); clock.to(dayAt(m), 420); clearTimeout(later.current); later.current = setTimeout(() => onSettle(m), 200) }
+  useEffect(() => () => clearTimeout(later.current), [])
   const keys = (e) => {
     const k = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1, PageDown: -6, PageUp: 6, Home: -99, End: 99 }[e.key]
-    if (k) { e.preventDefault(); step(k) } else if (e.key === " " || e.key === "Enter") { e.preventDefault(); onToggle() }
+    if (k) { e.preventDefault(); step(k) } else if (e.key === " " || e.key === "Enter") { e.preventDefault(); clearTimeout(later.current); onToggle() }
   }
   const marks = useMemo(() => { const out = []; for (let m = 1; m <= NOW; m++) { const dt = monthDate(m), px = x(offsetOf(dt)); if (dt.getMonth() % 3 === 0 && px > 14 && px < w - 12) out.push({ px, text: dt.getMonth() ? monthText(dt) : dt.getFullYear(), year: !dt.getMonth() }) } return out }, [x, w])
   return (
     <div ref={ref} className="ag-time" data-light="ag-zaman" role="slider" tabIndex={0} aria-label="Gösterilen ay" aria-valuemin={0} aria-valuemax={NOW} onKeyDown={keys}
-      onPointerDown={(e) => { if (e.button) return; e.preventDefault(); e.currentTarget.focus({ preventScroll: true }); drag.current = true; e.currentTarget.setPointerCapture(e.pointerId); to(e) }} onPointerMove={(e) => drag.current && to(e)}
+      onPointerDown={(e) => { if (e.button) return; e.preventDefault(); clearTimeout(later.current); e.currentTarget.focus({ preventScroll: true }); drag.current = true; e.currentTarget.setPointerCapture(e.pointerId); to(e) }} onPointerMove={(e) => drag.current && to(e)}
       onPointerUp={(e) => { if (!drag.current) return; drag.current = false; const t = snapDay(clock.t); clock.to(t, 260); onSettle(Math.round(monthAt(t))) }} onPointerCancel={() => { drag.current = false }}>
       {w > 0 && (
         <svg width={w} height={h} aria-hidden="true">

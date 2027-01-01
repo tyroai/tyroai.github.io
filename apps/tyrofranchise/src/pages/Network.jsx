@@ -29,10 +29,10 @@ export function Network({ query, go }) {
   const hero = useSel(heroOf, m, metric, region), why = useSel(whyOf, m, metric, region), risk = useSel(riskOf, region), line = useSel(series, metric, region), empty = useSel(hollows), waiting = useSel(candidatesFor, plate ?? 0)
   const a = useSel(lamps), b = useSel(pits), c = useSel(sparks), d = useSel(shapeAt, metric), rev = useMemo(() => ({}), [a, b, c, d]) // eslint-disable-line
 
-  // Adres ↔ saat: sürükleme bitince yazılır; Sor ya da geri tuşu değiştirince levha oraya akar
-  const settle = useCallback((month) => setQuery({ m: month === NOW ? null : month }), [])
+  // Adres ↔ saat: sürükleme bitince yazılır; Sor ya da geri tuşu değiştirince levha oraya akar. Kendi yazdığını dışarıdan gelmiş sanmaz: o arada basılan ok geri sarılmaz
   const heard = useRef(asked)
-  useEffect(() => { if (heard.current === asked) return; heard.current = asked; if (Math.round(monthAt(clock.glide?.b ?? clock.t)) !== asked && !clock.playing) clock.to(dayAt(asked), 800) }, [asked, clock])
+  const settle = useCallback((month) => { heard.current = month; setQuery({ m: month === NOW ? null : month }) }, [])
+  useEffect(() => { if (heard.current === asked) return; heard.current = asked; if (Math.round(monthAt(clock.aim)) !== asked && !clock.playing) clock.to(dayAt(asked), 800) }, [asked, clock])
   useEffect(() => { clock.onEnd = () => settle(NOW); return () => { clock.onEnd = null } }, [clock, settle])
   useEffect(() => { if (query.oynat) { setQuery({ oynat: null, m: null, il: null, bayi: null }); clock.play() } }, [query.oynat, clock])
   const toggle = useCallback(() => { hideTip(); if (playing) { clock.stop(); settle(Math.round(monthAt(clock.t))) } else { setQuery({ il: null, bayi: null }); clock.play() } }, [playing, clock, settle])
@@ -68,7 +68,7 @@ export function Network({ query, go }) {
   return (
     <Stage className="ag-stage" data-near={focus ? "" : undefined} data-lens={(plate || open) && !phone ? "" : undefined}>
       <Relief ref={relief} clock={clock} see={see} focus={focus} pad={pad} tags={tags} onPick={pick} tipOf={tip} rev={rev} label={`Bayi ağı haritası: ${num(hero.dealers)} bayi. Oklarla bayiler arasında gezin, Enter ile açın.`} />
-      <Hero sub={<>{m !== NOW && <b className="ty-2">{monthYear(monthDate(m))}</b>}{hero.change != null && <span data-tip={m === NOW ? "90 gün öncesine göre" : "Üç ay öncesine göre"}><Delta v={hero.change} good={hero.good} /></span>}{!own && <span>{num(hero.dealers)} bayi</span>}{m === NOW && <button type="button" className="ag-risk" data-tip="30 günde kaçması beklenen yenileme" onClick={() => go("yenileme")}>{money(risk)} riskte</button>}</>}>
+      <Hero sub={<>{m !== NOW ? <b className="ty-2">{monthYear(monthDate(m))}</b> : metricOf(metric).span && <span>{metricOf(metric).span}</span>}{hero.change != null && <span data-tip={m === NOW ? "90 gün öncesine göre" : "Üç ay öncesine göre"}><Delta v={hero.change} good={hero.good} /></span>}{!own && <span>{num(hero.dealers)} bayi</span>}{m === NOW && <button type="button" className="ag-risk" data-tip="30 günde kaçması beklenen yenileme" onClick={() => go("yenileme")}>{money(risk)} riskte</button>}</>}>
         <Why {...why} align="start"><Num v={hero.value} kind={hero.kind} digits={hero.kind === "pct" ? 1 : undefined} unit={metric === "abonelik" ? "abonelik" : undefined} className="ty-big" /></Why>
       </Hero>
       <Timeline clock={clock} data={line} births={births} format={metricOf(metric).format} onSettle={settle} onToggle={toggle} />
