@@ -1,4 +1,4 @@
-// Ürün adları ("forecast", "stock", "project", "sign", "trade") logonun "tyr" harfleriyle AYNI iskelette ama
+// Ürün adları ("forecast", "stock", "franchise"…) logonun "tyr" harfleriyle AYNI iskelette ama
 // İNCE çizgiyle: "tyro" ana isim, ürün adı onun yanında sakin durur (aynı kalınlıkta ikisi yarışıyordu).
 // Düzlem logo kitiyle aynı (`tyroWordmark.js`): x-yüksekliği 86→186, çıkıntı 40, iniş ~246. Harfler orta
 // çizgi olarak tanımlı, `stroke` ile çizilir.
@@ -15,6 +15,7 @@ const GLYPHS = {
   e: { d: "M0 136H100A50 50 0 1 0 88.3 168.1", w: 100 },
   f: { d: "M28 186V70A30 30 0 0 1 58 40H76M0 86H68", w: 76 },
   g: { d: "M0 136A50 50 0 1 1 100 136A50 50 0 1 1 0 136M100 86V200C100 236 74 248 50 248C32 248 16 240 8 228", w: 100 },
+  h: { d: "M0 40V186M0 132A46 46 0 0 1 92 132V186", w: 92 },
   i: { d: "M0 86V186M0 44L0 44.01", w: 0 },
   j: { d: "M0 86V220C0 240 -8 248 -26 248M0 44L0 44.01", w: 0 },
   k: { d: "M0 40V186M72 86L4 148M34 122L76 186", w: 76 },

@@ -4,9 +4,11 @@
  */
 export const PRODUCT_COLOR = "#5b4bb8"
 export const PRODUCT_COLORS = {
-  forecast: "#c8641b",
+  forecast: "#bd6a00",
   stock: "#0d8a6a",
-  project: "#6d5aa8",
-  sign: "#5f67ad",
+  project: "#6552c9",
+  sign: "#d4401f",
   trade: "#0077b6",
+  franchise: "#b02a63",
+  ticket: "#5c7a1f",
 }

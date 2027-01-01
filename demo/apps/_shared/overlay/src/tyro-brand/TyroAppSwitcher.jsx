@@ -19,7 +19,7 @@ const CSS = `
 .tys-pop{position:fixed;z-index:2147482000;width:272px;padding:6px;border-radius:16px;
   background:rgba(255,255,255,.82);backdrop-filter:blur(28px) saturate(1.6);-webkit-backdrop-filter:blur(28px) saturate(1.6);
   box-shadow:0 24px 60px -12px rgba(15,15,30,.28),0 0 0 1px rgba(15,15,30,.08);
-  font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  font-family:"Onest Variable","Inter Variable",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
   transform-origin:top left;animation:tys-in .18s cubic-bezier(.22,1,.36,1)}
 .tys-lbl{padding:8px 12px 4px;font-size:11px;font-weight:600;letter-spacing:.02em;color:rgba(11,11,18,.45)}
 .tys-row{display:flex;align-items:center;gap:12px;width:100%;padding:10px 12px;border:0;border-radius:11px;background:transparent;
@@ -76,7 +76,8 @@ export function TyroAppSwitcher({ current, navigate, className = "" }) {
   const pick = (app) => {
     setOpen(false)
     if (app.id === current) return
-    const internal = navigate && !/^\/tyro/.test(app.path) && window.location.pathname.indexOf("/tyro") !== 0
+    const home = (a) => !a || a.path === "/" || a.inside // ana uygulamanın içinde mi
+    const internal = navigate && home(app) && home(TYRO_APPS.find((a) => a.id === current))
     openTyroApp(app.id, internal ? { go: navigate } : undefined)
   }
 

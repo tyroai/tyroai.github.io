@@ -1,0 +1,127 @@
+/* tyro "Işık" dilinin değişkenleri. Uygulama kimliği: <html data-ty-app="forecast" data-ty-theme="light">.
+   Işık sol üstten gelir: gölgeler sağa ve aşağı düşer. */
+@import "@fontsource-variable/onest";
+
+[data-ty-app] {
+  color-scheme: light;
+  --ty-font: "Onest Variable", "Inter Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  /* kâğıt ve mürekkep */
+  --ty-canvas: #f4f4f7;
+  --ty-paper: #ffffff;
+  --ty-raise: #ffffff;
+  --ty-knob: #ffffff;
+  --ty-well: #ececf0;
+  --ty-ink: #0f0f16;
+  --ty-ink-2: #484856;
+  --ty-ink-3: #6d6d7b;
+  --ty-ink-4: #a8a8b4;
+  --ty-line: rgb(15 15 22 / 0.085);
+  --ty-line-2: rgb(15 15 22 / 0.17);
+  --ty-hover: rgb(15 15 22 / 0.045);
+  --ty-press: rgb(15 15 22 / 0.08);
+  --ty-shade: 15 15 28;
+
+  /* cam */
+  --ty-glass: rgb(255 255 255 / 0.74);
+  --ty-glass-2: rgb(255 255 255 / 0.9);
+  --ty-edge: rgb(255 255 255 / 0.95);
+
+  /* durum: her zaman simge ya da etiketle */
+  --ty-good: #14805e;
+  --ty-good-wash: rgb(20 128 94 / 0.1);
+  --ty-warn: #a86200;
+  --ty-warn-wash: rgb(214 138 0 / 0.14);
+  --ty-bad: #c4342c;
+  --ty-bad-wash: rgb(196 52 44 / 0.1);
+
+  /* kategori: sıra sabit, renk körlüğü denetiminden geçti */
+  --ty-c1: #0077b6;
+  --ty-c2: #c98500;
+  --ty-c3: #b02a63;
+  --ty-c4: #6552c9;
+  --ty-c5: #0d8a6a;
+  --ty-c0: #a8a8b4;
+
+  /* uygulamanın ışığı */
+  --ty-light: #6d4fd8;
+  --ty-light-ink: #5a3fc0;
+  --ty-light-hi: #b9a6ff;
+  --ty-light-wash: color-mix(in oklab, var(--ty-light) 9%, transparent);
+  --ty-light-line: color-mix(in oklab, var(--ty-light) 34%, transparent);
+
+  /* gölge: temas + ortam */
+  --ty-sh-1: inset 0 1px 0 var(--ty-edge), 0 0 0 1px rgb(var(--ty-shade) / 0.06), 0.5px 1px 2px rgb(var(--ty-shade) / 0.08);
+  --ty-sh-2: inset 0 1px 0 var(--ty-edge), 0 0 0 1px rgb(var(--ty-shade) / 0.055), 1px 2px 3px rgb(var(--ty-shade) / 0.06),
+    5px 14px 28px -10px rgb(var(--ty-shade) / 0.17);
+  --ty-sh-3: inset 0 1px 0 var(--ty-edge), 0 0 0 1px rgb(var(--ty-shade) / 0.07), 2px 5px 10px -2px rgb(var(--ty-shade) / 0.09),
+    12px 30px 64px -14px rgb(var(--ty-shade) / 0.3);
+  --ty-sh-well: inset 0.5px 1px 2.5px rgb(var(--ty-shade) / 0.13), inset 0 0 0 1px rgb(var(--ty-shade) / 0.03), 0 1px 0 var(--ty-edge);
+  --ty-sh-ink: inset 0 1px 0 rgb(255 255 255 / 0.22), inset 0 -1px 0 rgb(0 0 0 / 0.4), 1px 3px 8px -1px rgb(var(--ty-shade) / 0.32);
+
+  --ty-r-1: 0.5rem;
+  --ty-r-2: 0.75rem;
+  --ty-r-3: 1.125rem;
+  --ty-r-4: 1.5rem;
+
+  --ty-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --ty-spring: cubic-bezier(0.34, 1.4, 0.5, 1);
+  --ty-side: 15rem;
+}
+
+[data-ty-app="forecast"] { --ty-light: #bd6a00; --ty-light-ink: #925000; --ty-light-hi: #ffbf57; }
+[data-ty-app="sign"] { --ty-light: #d4401f; --ty-light-ink: #b3311a; --ty-light-hi: #ff9473; }
+[data-ty-app="project"] { --ty-light: #6552c9; --ty-light-ink: #5241b3; --ty-light-hi: #b3a2ff; }
+[data-ty-app="franchise"] { --ty-light: #b02a63; --ty-light-ink: #9a2155; --ty-light-hi: #ff93bd; }
+[data-ty-app="trade"] { --ty-light: #0077b6; --ty-light-ink: #00629a; --ty-light-hi: #6fd0ff; }
+[data-ty-app="stock"] { --ty-light: #0d8a6a; --ty-light-ink: #0a6f55; --ty-light-hi: #74e2bf; }
+
+[data-ty-app][data-ty-theme="dark"],
+[data-ty-app].dark,
+.dark [data-ty-app] {
+  color-scheme: dark;
+  --ty-canvas: #08080b;
+  --ty-paper: #111116;
+  --ty-raise: #1b1b22;
+  --ty-knob: #30303b;
+  --ty-well: #0b0b0f;
+  --ty-ink: #f3f3f7;
+  --ty-ink-2: #bdbdc9;
+  --ty-ink-3: #9090a0;
+  --ty-ink-4: #5e5e6c;
+  --ty-line: rgb(255 255 255 / 0.085);
+  --ty-line-2: rgb(255 255 255 / 0.17);
+  --ty-hover: rgb(255 255 255 / 0.055);
+  --ty-press: rgb(255 255 255 / 0.1);
+  --ty-shade: 0 0 0;
+  --ty-glass: rgb(28 28 36 / 0.72);
+  --ty-glass-2: rgb(28 28 36 / 0.92);
+  --ty-edge: rgb(255 255 255 / 0.1);
+  --ty-good: #3cc495;
+  --ty-good-wash: rgb(60 196 149 / 0.14);
+  --ty-warn: #e8a33d;
+  --ty-warn-wash: rgb(232 163 61 / 0.15);
+  --ty-bad: #ff7a70;
+  --ty-bad-wash: rgb(255 122 112 / 0.14);
+  --ty-c1: #2f93d6;
+  --ty-c2: #c08320;
+  --ty-c3: #d4568a;
+  --ty-c4: #8674e6;
+  --ty-c5: #1f9f79;
+  --ty-c0: #6a6a78;
+  --ty-light: #a08bff;
+  --ty-light-ink: #b9a9ff;
+  --ty-light-hi: #cfc2ff;
+  --ty-sh-1: inset 0 1px 0 var(--ty-edge), 0 0 0 1px rgb(255 255 255 / 0.05), 0.5px 1px 2px rgb(0 0 0 / 0.5);
+  --ty-sh-2: inset 0 1px 0 var(--ty-edge), 0 0 0 1px rgb(255 255 255 / 0.05), 1px 2px 3px rgb(0 0 0 / 0.4), 5px 14px 28px -10px rgb(0 0 0 / 0.7);
+  --ty-sh-3: inset 0 1px 0 rgb(255 255 255 / 0.14), 0 0 0 1px rgb(255 255 255 / 0.07), 2px 5px 10px -2px rgb(0 0 0 / 0.5),
+    12px 30px 64px -14px rgb(0 0 0 / 0.85);
+  --ty-sh-well: inset 0.5px 1px 3px rgb(0 0 0 / 0.7), inset 0 0 0 1px rgb(255 255 255 / 0.03), 0 1px 0 rgb(255 255 255 / 0.05);
+  --ty-sh-ink: inset 0 1px 0 rgb(255 255 255 / 0.9), 1px 3px 10px -1px rgb(0 0 0 / 0.6);
+}
+[data-ty-app="forecast"]:is([data-ty-theme="dark"], .dark, .dark *) { --ty-light: #eda23a; --ty-light-ink: #ffbb5c; --ty-light-hi: #ffd391; }
+[data-ty-app="sign"]:is([data-ty-theme="dark"], .dark, .dark *) { --ty-light: #ff6d4b; --ty-light-ink: #ff8a6d; --ty-light-hi: #ffb09b; }
+[data-ty-app="project"]:is([data-ty-theme="dark"], .dark, .dark *) { --ty-light: #9583ff; --ty-light-ink: #ae9fff; --ty-light-hi: #cabfff; }
+[data-ty-app="franchise"]:is([data-ty-theme="dark"], .dark, .dark *) { --ty-light: #ee6a9d; --ty-light-ink: #ff8bb6; --ty-light-hi: #ffb3cf; }
+[data-ty-app="trade"]:is([data-ty-theme="dark"], .dark, .dark *) { --ty-light: #3cb0ee; --ty-light-ink: #63c3f7; --ty-light-hi: #9adcff; }
+[data-ty-app="stock"]:is([data-ty-theme="dark"], .dark, .dark *) { --ty-light: #35c397; --ty-light-ink: #57d6ae; --ty-light-hi: #98ecd1; }

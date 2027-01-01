@@ -9,6 +9,20 @@ import { tyroPassage } from "./passagePlugin.mjs"
 
 const at = (rel) => fileURLToPath(new URL(`../../${rel}`, import.meta.url))
 
+/** Ortak kit, kurgusal dünya ve marka: yerli uygulamalar `@tyro/ui`, `@tyro/world`, `@tyro/brand/…` diye alır. */
+export const SHARED = [
+  { find: /^@tyro\/ui$/, replacement: at("packages/tyro-ui/src/index.js") },
+  { find: /^@tyro\/ui\//, replacement: `${at("packages/tyro-ui/src")}/` },
+  { find: /^@tyro\/world$/, replacement: at("packages/tyro-world/src/index.js") },
+  { find: /^@tyro\/world\//, replacement: `${at("packages/tyro-world/src")}/` },
+  // Bütün ailede tek yazı tipi: Inter isteyen kaynak da Onest alır (ölçüleri Inter'e göre ayarlı)
+  { find: /^@fontsource-variable\/inter$/, replacement: at("packages/tyro-ui/src/inter.css") },
+  { find: /^@tyro\/brand\//, replacement: `${at("demo/apps/_shared/overlay/src/tyro-brand")}/` },
+]
+
+/** Yerli uygulama: kaynağı doğrudan bu depodaki `apps/<kimlik>/src` (eşitlenmez), ortak kitle yazılır. */
+export const nativeApp = (id, port) => appConfig(id, { port, tailwind: false, extra: { cacheDir: at(`node_modules/.vite-${id}`) } })
+
 export function appConfig(id, { port, tailwind = true, extra = {} } = {}) {
   return defineConfig({
     root: at(`apps/${id}`),
@@ -18,6 +32,7 @@ export function appConfig(id, { port, tailwind = true, extra = {} } = {}) {
     resolve: {
       alias: [
         { find: /^@\//, replacement: `${at(`apps/${id}/src`)}/` },
+        ...SHARED,
         { find: /^@azure\/msal-browser$/, replacement: at("demo/shims/msal-browser.js") },
         { find: /^@microsoft\/agents-copilotstudio-client$/, replacement: at("demo/shims/copilot-client.js") },
       ],
