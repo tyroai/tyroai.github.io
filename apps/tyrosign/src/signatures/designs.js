@@ -108,15 +108,17 @@ export const DRAW = {
       td("", T(text, tr(name(i, S(SANS, 20, 26, p.ink, "font-weight:600;letter-spacing:-0.3px"))) + who.filter((r) => r.part === "role").map((r) => tr(td(S(SANS, 13, 20, p.accentInk), link(r, p.accentInk), 'data-part="role"'))).join("") + gap(10)
         + tr(td("", T(text, [...who.filter((r) => r.part === "company"), ...how].map((r) => tr(td(`${S(SANS, 11, 19, p.muted)}white-space:nowrap;`, esc(r.label), 'width="64" valign="top"'), td(`${S(SANS, 12, 19, p.ink)}${whole(r)}`, link(r, p.ink), `data-part="${r.part}" width="${text - 64}" valign="top"`))).join(""))))), `width="${text}" valign="middle"`)))
   },
-  // Koyu, ince bir kart: solda bilgi, sağdan giren ışık ve altında iki düğme
+  // Koyu, ince bir kart: solda bilgi, sağda koyu küreden çıkan demet, sağ alt köşede düğmeler
   gecekart({ i, rows, im, full, on }) {
     const p = pal(i.palette, true), [who, how] = split(rows), q = { ...p, line: p.tint }
     if (!full) return frame(420, q, tr(sp(16), on("mark") ? td("", img("mark", im.mark, 22, 22, i.companyName), 'width="22" valign="middle"') + sp(13) : "", td("", T(0, tr(name(i, S(SANS, 14, 19, p.ink, "font-weight:600"))) + tr(td(S(SANS, 12, 18, p.muted), [...who.filter((r) => r.part === "role"), ...how].map((r) => bit(r, r.part === "role" ? p.accentInk : p.muted)).join(SEP)))), 'height="52" valign="middle"'), sp(16)), 13, p.ground)
-    const [say, go] = knobsOf(how), W = 500, A = 168, text = W - 2 - 24 - 12 - A, adr = say.filter((r) => r.part === "address"), lines = pack(say.filter((r) => r.part !== "address"), 44), B = go.length * 26 + (go.length - 1) * 8
-    return frame(W, q, tr(sp(24), td("", T(text, gap(13)
+    const [say, go] = knobsOf(how), W = 500, A = 168, text = W - 2 - 24 - 12 - A, adr = say.filter((r) => r.part === "address"), lines = pack(say.filter((r) => r.part !== "address"), 44), B = go.length * 26 + (go.length - 1) * 8, TWO = 'rowspan="2"'
+    // Sağ sütun iki sıra: ışık üstte, düğmeler kartın sağ altında; soldaki yazı ne kadar uzarsa uzasın köşede kalırlar
+    return frame(W, q, tr(sp(24, TWO), td("", T(text, gap(13)
       + tr(name(i, S(LIGHT, 22, 28, p.ink, "font-weight:300;letter-spacing:-0.3px"))) + (who.length ? tr(td(S(SANS, 12, 18, p.muted), who.map((r) => bit(r.part === "company" ? { ...r, text: i.companyName } : r, r.part === "role" ? p.accentInk : p.muted)).join(DOT))) : "") + (say.length ? gap(9) : "")
-      + lines.map((l) => tr(td(S(SANS, 12, 19, p.ink), l.map((r) => bit(r, p.ink)).join("&nbsp;&nbsp;&nbsp;&nbsp; ")))).join("") + adr.map((r) => tr(td(S(SANS, 11, 17, p.muted), link(r, p.muted), 'data-part="address"'))).join("") + gap(13)), `width="${text}" valign="middle"`), sp(12),
-      td("", T(A, tr(td("", img("mark", im.mark, A, 84, i.companyName, "border-radius:0 15px 0 0"), 'colspan="2" height="84" valign="top"')) + (go.length ? tr(td("", T(B, tr(inRow(go, im, 26, 8)), "margin:0 0 0 auto"), `width="${A - 18}" align="right"`), sp(18)) + gap(16, "", 2) : "")), `width="${A}" valign="top"`)), 16, p.ground)
+      + lines.map((l) => tr(td(S(SANS, 12, 19, p.ink), l.map((r) => bit(r, p.ink)).join("&nbsp;&nbsp;&nbsp;&nbsp; ")))).join("") + adr.map((r) => tr(td(S(SANS, 11, 17, p.muted), link(r, p.muted), 'data-part="address"'))).join("") + gap(13)), `${TWO} width="${text}" valign="middle"`), sp(12, TWO),
+      td("", img("mark", im.mark, A, 84, i.companyName, "border-radius:0 15px 0 0"), `width="${A}" height="84" valign="top"`))
+      + tr(td("", go.length ? T(A, tr(td("", T(B, tr(inRow(go, im, 26, 8)), "margin:0 0 0 auto"), `width="${A - 18}" align="right"`), sp(18)) + gap(18, "", 2)) : "&nbsp;", `width="${A}" valign="bottom"`)), 16, p.ground)
   },
   // Telefon okur, kişi kaydolur: sakin zeminde bilgi, sağda karekod
   karekod({ i, p, rows, im, full, on }) {

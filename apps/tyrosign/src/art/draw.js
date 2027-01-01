@@ -18,14 +18,15 @@ function hush(c, q, p, w, h) {
 }
 /**
  * Tuvale çiz (0,0)-(w,h). kind: aile · seed: tohum metni · palette: palet kimliği · dark: koyu karşılık
+ * from: { x, y, r } (0..1) ışık demetinin çıktığı kürenin yeri ve kısa kenara göre yarıçapı
  * quiet: { x, y, w, h } (0..1) yazı gelecek bölge, orada eser zemine doğru söner · ground:false → saydam zemin
  */
-export function drawArt(ctx, { kind = "demet", seed = "tyro", palette = "muhur", w, h, dark = false, quiet = null, ground = true }) {
+export function drawArt(ctx, { kind = "demet", seed = "tyro", palette = "muhur", w, h, dark = false, quiet = null, ground = true, from = null }) {
   const p = pal(palette, dark), r = rng(`eser:${kind}:${seed}`)
   ctx.save(); ctx.beginPath(); ctx.rect(0, 0, w, h); ctx.clip()
   if (ground) { ctx.fillStyle = p.ground; ctx.fillRect(0, 0, w, h) }
   ctx.lineCap = "round"
-  ctx.save(); (FAMILY[kind] ?? demet)(ctx, r, p, w, h, seed); ctx.restore()
+  ctx.save(); (FAMILY[kind] ?? demet)(ctx, r, p, w, h, seed, from); ctx.restore()
   if (quiet) hush(ctx, quiet, p, w, h)
   grain(ctx, w, h, dark)
   ctx.restore()
@@ -33,7 +34,7 @@ export function drawArt(ctx, { kind = "demet", seed = "tyro", palette = "muhur",
 const urls = new Map()
 /** Eser → JPEG data adresi (önbellekli). SVG içine `<image href>` ile gömülür. Ölçü w×h piksel. */
 export function artUrl(o) {
-  const k = JSON.stringify([o.kind, o.seed, o.palette, o.w, o.h, !!o.dark, o.quiet])
+  const k = JSON.stringify([o.kind, o.seed, o.palette, o.w, o.h, !!o.dark, o.quiet, o.from])
   if (!urls.has(k)) {
     if (urls.size > 240) urls.delete(urls.keys().next().value)
     const c = document.createElement("canvas"); c.width = o.w; c.height = o.h

@@ -41,12 +41,16 @@ function badge(i, size) {
   const p = pal(i.palette), on = !i.hidden.includes("mark"), r = size * 0.15, c = size - r - size * 0.07
   return { w: size, h: size, type: JPG, photo: true, svg: svg(size, size, `<rect width="${size}" height="${size}" fill="${p.tint}"/><image href="${pic(i)}" width="${size}" height="${size}" preserveAspectRatio="xMidYMid slice"/>${on && size > 60 ? `<circle cx="${c}" cy="${c}" r="${r}" fill="#fff"/>${at(i.companyId, c - r * 0.68, c - r * 0.68, r * 1.36, p.accent)}` : ""}`) }
 }
-/** Gece kartının ışığı: kişinin eseri sağdan girer, sola ve aşağıya doğru zemine karışır */
+/** Koyu küre: sol üstten hafif parlar, sağına demetin ışığı vurur. Koyu zeminde o ışıkla ve ince kenarıyla seçilir */
+const dusk = (x, y, r, p) => ({
+  body: `<circle cx="${x}" cy="${y}" r="${r}" fill="url(#ob)"/><circle cx="${x}" cy="${y}" r="${r}" fill="url(#ol)"/><circle cx="${x}" cy="${y}" r="${r - 0.3}" fill="none" stroke="url(#or)" stroke-width=".7"/>`,
+  defs: `<radialGradient id="ob" cx=".32" cy=".27" r=".82"><stop offset="0" stop-color="#4b4b57"/><stop offset=".34" stop-color="#1f1f26"/><stop offset="1" stop-color="#060608"/></radialGradient><radialGradient id="ol" cx="1.06" cy=".54" r=".74"><stop offset="0" stop-color="${p.accent}" stop-opacity=".95"/><stop offset=".4" stop-color="${p.accent}" stop-opacity=".42"/><stop offset="1" stop-color="${p.accent}" stop-opacity="0"/></radialGradient><linearGradient id="or" x1="0" y1="0" x2="1" y2=".7"><stop offset="0" stop-color="#fff" stop-opacity=".34"/><stop offset=".5" stop-color="#fff" stop-opacity=".06"/><stop offset="1" stop-color="${p.accent}" stop-opacity=".9"/></linearGradient>` })
+/** Gece kartının ışığı: koyu küreden çıkar, sağa açılır, aşağıda zemine karışır. Eser ışık demeti değilse küre onun önünde durur */
 function glow(i, w, h) {
-  const p = pal(i.palette, true), on = !i.hidden.includes("mark")
-  const href = artUrl({ kind: i.art, seed: i.seed, palette: i.palette, w: w * 3, h: h * 3, dark: true, quiet: { x: 0, y: 0, w: 0.3, h: 1 } })
-  const fade = (id, x2, y2, a, b) => `<linearGradient id="${id}" x2="${x2}" y2="${y2}"><stop offset="${a}" stop-color="${p.ground}"/><stop offset="${b}" stop-color="${p.ground}" stop-opacity="0"/></linearGradient>`
-  return { w, h, type: JPG, svg: svg(w, h, `<rect width="${w}" height="${h}" fill="${p.ground}"/><image href="${href}" width="${w}" height="${h}" preserveAspectRatio="xMidYMid slice"/><rect width="${w}" height="${h}" fill="url(#l)"/><rect width="${w}" height="${h}" fill="url(#b)"/>${on ? `<circle cx="${w - 30}" cy="29" r="19" fill="${p.ground}" fill-opacity=".62"/>${at(i.companyId, w - 42, 17, 24, p.ink)}` : ""}`, `${fade("l", 1, 0, 0.02, 0.5)}<linearGradient id="b" x2="0" y2="1"><stop offset=".5" stop-color="${p.ground}" stop-opacity="0"/><stop offset=".98" stop-color="${p.ground}"/></linearGradient>`) }
+  const p = pal(i.palette, true), on = !i.hidden.includes("mark"), from = { x: 0.27, y: 0.52, r: 0.26 }
+  const href = artUrl({ kind: i.art, seed: i.seed, palette: i.palette, w: w * 3, h: h * 3, dark: true, from, quiet: i.art === "demet" ? null : { x: 0, y: 0, w: 0.3, h: 1 } })
+  const fade = (id, x2, y2, a, b) => `<linearGradient id="${id}" x2="${x2}" y2="${y2}"><stop offset="${a}" stop-color="${p.ground}"/><stop offset="${b}" stop-color="${p.ground}" stop-opacity="0"/></linearGradient>`, o = dusk(w * from.x, h * from.y, h * from.r, p)
+  return { w, h, type: JPG, svg: svg(w, h, `<rect width="${w}" height="${h}" fill="${p.ground}"/><image href="${href}" width="${w}" height="${h}" preserveAspectRatio="xMidYMid slice"/><rect width="${w}" height="${h}" fill="url(#l)"/><rect width="${w}" height="${h}" fill="url(#b)"/>${o.body}${on ? `<circle cx="${w - 31}" cy="31" r="17" fill="${p.ground}" fill-opacity=".72"/>${at(i.companyId, w - 42, 20, 22, p.ink)}` : ""}`, `${fade("l", 1, 0, 0.01, i.art === "demet" ? 0.24 : 0.5)}<linearGradient id="b" x2="0" y2="1"><stop offset=".62" stop-color="${p.ground}" stop-opacity="0"/><stop offset=".99" stop-color="${p.ground}"/></linearGradient>${o.defs}`) }
 }
 /** Karekod karosu: kısa adreste ortasında işaret durur (yüksek düzeltme), uzun adreste yalın kalır */
 function tileQr(i, size) {

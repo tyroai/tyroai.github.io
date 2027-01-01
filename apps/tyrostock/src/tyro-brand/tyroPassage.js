@@ -7,6 +7,9 @@
  *   varış (yeni sayfa)   → `arriveTyroApp`: aynı kare ilk boyamada durur (index.html'deki satır içi betik,
  *                          `demo/apps/passagePlugin.mjs`), uygulama çizilince logo yerine uçar
  *
+ * Hız: yeni sayfa tıklandığı anda arkada, ayrı süreçte açılmaya başlar (`ahead`); kalkış biterken hazırdır ve
+ * çizimi hareketi takmaz. Desteklemeyen tarayıcıda (Safari, Firefox) yalnız dosyaları önden iner.
+ *
  * Çerçevesiz ve bağımsız: React yok, kendi CSS'i var, `<html>`e eklenir. Hareketli her katman yalnız
  * transform/opacity kullanır (yeni uygulama açılırken ana iş parçacığı doluyken de akıcı kalsın diye).
  */
@@ -153,6 +156,22 @@ export function warmTyroApp(app) {
     .catch(() => warmed.delete(app.path))
 }
 
+/** Yeni sayfayı arkada açtırır (Chromium: speculation rules). Geçiş işareti önce yazılır ki oradaki perde ilk karede hazır olsun. */
+function ahead(path) {
+  if (!HTMLScriptElement.supports?.("speculationrules")) return
+  const s = document.createElement("script")
+  s.type = "speculationrules"
+  s.textContent = JSON.stringify({ prerender: [{ source: "list", urls: [path], eagerness: "immediate" }] })
+  document.head.appendChild(s)
+}
+const note = (id, dark) => {
+  try {
+    sessionStorage.setItem(KEY, JSON.stringify({ id, dark, t: Date.now() }))
+  } catch {
+    /* depolama kapalıysa yeni sayfa geçişsiz açılır */
+  }
+}
+
 let live = null
 const clear = () => {
   live?.el.remove()
@@ -169,19 +188,19 @@ export async function openTyroApp(id, { go } = {}) {
   const dark = isDarkPage()
   const from = findHome()
   const st = (live = buildStage(app, dark))
-  if (!go) warmTyroApp(app)
   document.documentElement.appendChild(st.el)
+  if (!go) {
+    note(id, dark)
+    warmTyroApp(app)
+    ahead(app.path)
+  }
   await (reduced() ? fadeIn(st) : depart(st, from))
   if (go) {
     go(app.path)
     await arrive(st)
     return
   }
-  try {
-    sessionStorage.setItem(KEY, JSON.stringify({ id, dark, t: Date.now() }))
-  } catch {
-    /* depolama kapalıysa yeni sayfa geçişsiz açılır */
-  }
+  note(id, dark)
   window.location.assign(app.path)
   setTimeout(clear, 8000) // sayfa değişmezse perde kalmasın
 }
@@ -201,13 +220,13 @@ async function depart(st, from) {
   const run = (target, frames, o) => target.animate(frames, { fill: "both", easing: "linear", ...o })
 
   // 1 · Işık küreden yayılır, arayüzün üstünden geçer.
-  run(wash, [{ transform: "scale(0)" }, { transform: "scale(1)" }], { delay: 40, duration: 700, easing: "cubic-bezier(.55,.06,.3,1)" })
+  run(wash, [{ transform: "scale(0)" }, { transform: "scale(1)" }], { duration: 440, easing: "cubic-bezier(.5,.06,.3,1)" })
 
   // 2 · Küre toplanıp sıçrar; yatay ve dikey yol ayrı eğrilerde, yani yay çizer. Ortada büyür, sonra
   //     durmadan logodaki yerine ("o") küçülür.
-  const GO = 70
-  const MID = 600
-  const END = 1020
+  const GO = 40
+  const MID = 340
+  const END = 640
   const o = (t) => t / END
   const dur = { duration: END }
   const mx = W / 2
@@ -230,7 +249,7 @@ async function depart(st, from) {
   run($(".tg-orb"), [
     { transform: `scale(${k0})`, offset: 0, easing: "ease-out" },
     { transform: `scale(${k0 * 1.1},${k0 * 0.84})`, offset: o(GO), easing: "cubic-bezier(.4,.1,.2,1)" },
-    { transform: `rotate(${tilt * 7}deg) scale(${0.62},${0.57})`, offset: o(330), easing: "cubic-bezier(.2,.5,.3,1)" },
+    { transform: `rotate(${tilt * 7}deg) scale(${0.62},${0.57})`, offset: o(185), easing: "cubic-bezier(.2,.5,.3,1)" },
     { transform: "rotate(0deg) scale(1)", offset: o(MID), easing: OUT },
     { transform: `scale(${at.k})`, offset: 1 },
   ], dur)
@@ -244,14 +263,13 @@ async function depart(st, from) {
 
   // 3 · Işığın rengi değişir: leylak söner, uygulamanın rengi yanar.
   if (app.word) {
-    run($(".tg-lit-a"), [{ opacity: 1 }, { opacity: 0 }], { delay: 360, duration: 420 })
-    run($(".tg-lit-t"), [{ opacity: 0 }, { opacity: 1 }], { delay: 320, duration: 420 })
+    run($(".tg-lit-a"), [{ opacity: 1 }, { opacity: 0 }], { delay: 190, duration: 260 })
+    run($(".tg-lit-t"), [{ opacity: 0 }, { opacity: 1 }], { delay: 160, duration: 260 })
   }
 
   // 4 · "t", "y", "r" kürenin arkasından yelpaze gibi açılır: küreyle aynı anda, aynı eğriyle yola çıkar,
   //     yani hiçbir harf kürenin öbür yanından taşmaz.
-  const T = MID - 20
-  const mid = mx / st.S + box.x
+    const mid = mx / st.S + box.x
   el.querySelectorAll(".tg-l").forEach((p) => {
     const b = p.getBBox()
     const dx = mid - (b.x + b.width / 2)
@@ -260,34 +278,34 @@ async function depart(st, from) {
 
   // 5 · Ürün adı tek kalemde yazılır; gözler kalemi izler.
   const pens = [...el.querySelectorAll(".tg-ink path")]
-  const start = T + 130
-  let end = T + 440
+  const start = MID + 70
+  let end = MID + 260
   if (pens.length) {
     const len = pens.map((p) => Math.max(1, p.getTotalLength()))
     const total = len.reduce((a, b) => a + b, 0)
-    const span = Math.min(600, 260 + total * 0.13)
+    const span = Math.min(330, 150 + total * 0.07)
     let done = 0
     pens.forEach((p, i) => {
       const L = len[i]
       const a = start + (done / total) * span
       p.style.strokeDasharray = `${L} ${L + STROKE * 2}`
-      run(p, [{ strokeDashoffset: L, opacity: 0 }, { opacity: 1, offset: 0.06 }, { strokeDashoffset: 0, opacity: 1 }], { delay: a, duration: Math.max(90, (L / total) * span * 1.5), easing: "cubic-bezier(.35,.1,.3,1)" })
+      run(p, [{ strokeDashoffset: L, opacity: 0 }, { opacity: 1, offset: 0.06 }, { strokeDashoffset: 0, opacity: 1 }], { delay: a, duration: Math.max(70, (L / total) * span * 1.5), easing: "cubic-bezier(.35,.1,.3,1)" })
       done += L
     })
-    end = start + span + 60
+    end = start + span + 30
   }
-  const all = end + 60
+  const all = end + 20
   const e = (t) => Math.min(1, t / all)
   const look = Math.hypot(mx - (x0 - left), my - (y0 - top)) || 1
   const lx = ((mx - (x0 - left)) / look) * 9
   const ly = ((my - (y0 - top)) / look) * 7
   run($(".tg-eyes"), [
     { transform: "none", offset: 0 },
-    { transform: `translate(${lx}%,${ly}%)`, offset: e(170), easing: "ease-out" },
-    { transform: `translate(${lx * 0.6}%,${ly * 0.4}%)`, offset: e(MID - 120), easing: "ease-in-out" },
+    { transform: `translate(${lx}%,${ly}%)`, offset: e(100), easing: "ease-out" },
+    { transform: `translate(${lx * 0.6}%,${ly * 0.4}%)`, offset: e(MID - 70), easing: "ease-in-out" },
     { transform: "none", offset: e(MID), easing: "ease-in-out" },
     { transform: app.word ? "translate(5%,1%)" : "none", offset: e(start + 30), easing: "ease-in-out" },
-    { transform: app.word ? "translate(12%,0)" : "none", offset: e(end - 90), easing: "ease-in-out" },
+    { transform: app.word ? "translate(12%,0)" : "none", offset: e(end - 50), easing: "ease-in-out" },
     { transform: "none", offset: 1 },
   ], { duration: all })
   blink(st, MID - 60)
@@ -312,11 +330,25 @@ export function arriveTyroApp() {
   }
   const app = s && Date.now() - s.t < 15000 ? tyroApp(s.id) : null
   if (!app) return
-  live = buildStage(app, s.dark)
-  live.el.style.background = "var(--paper)"
-  live.$(".tg-wash").style.display = "none"
-  document.documentElement.appendChild(live.el)
-  arrive(live)
+  const put = () => {
+    clear()
+    live = buildStage(app, s.dark)
+    live.el.style.background = "var(--paper)"
+    live.$(".tg-wash").style.display = "none"
+    document.documentElement.appendChild(live.el)
+  }
+  put()
+  if (!document.prerendering) return void arrive(live)
+  // Sayfa arkada açılıyor: perde hazır bekler, öne gelince varış başlar
+  document.addEventListener("prerenderingchange", () => {
+    try {
+      sessionStorage.removeItem(KEY)
+    } catch {
+      /* depolama kapalı */
+    }
+    if (live?.vw !== window.innerWidth || live?.vh !== window.innerHeight) put()
+    arrive(live)
+  }, { once: true })
 }
 
 /** Uygulamanın logosu çizilip yerinde durana kadar bekler; ışık bu sırada kürenin kenarında döner. */
@@ -325,7 +357,7 @@ async function waitHome(st) {
   const age = () => performance.now() - t0
   const rim = st.$(".tg-rim")
   rim.animate([{ transform: "rotate(-40deg)" }, { transform: "rotate(320deg)" }], { duration: 1150, iterations: Infinity, easing: "linear" })
-  rim.animate([{ opacity: 0 }, { opacity: 1 }], { delay: 180, duration: 320, fill: "both" })
+  rim.animate([{ opacity: 0 }, { opacity: 1 }], { delay: 260, duration: 260, fill: "both" })
   let last = ""
   let still = 0
   let nextBlink = 1300
@@ -340,11 +372,11 @@ async function waitHome(st) {
     }
     const home = findHome(st.app.word ?? "tyro")
     // Dar kenar çubuğunda yalnız küre var: yazının geç çizilmediğinden emin olmak için biraz beklenir.
-    const ok = home && (home.kind === "word" || age() > 900)
+    const ok = home && (home.kind === "word" || age() > 500)
     const key = ok ? `${Math.round(home.r.left)}|${Math.round(home.r.top)}|${Math.round(home.r.width)}` : ""
     still = ok && key === last ? still + 1 : 0
     last = key
-    if (still > 6 && age() > 240) return home
+    if (still > 2) return home
     // Giriş sayfasında kenar çubuğu yok: bekleme, perde sakince kalksın.
     if (loaded !== null && age() - loaded > (/\/login\/?$/.test(location.pathname) ? 350 : 3400)) return null
     if (age() > 12000) return null
@@ -356,12 +388,12 @@ async function arrive(st) {
   if (live !== st) return
   const { $, el, H } = st
   const run = (target, frames, o) => target.animate(frames, { fill: "both", ...o })
-  $(".tg-rim").animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: "both" })
+  $(".tg-rim").animate([{ opacity: 1 }, { opacity: 0 }], { duration: 120, fill: "both" })
   const wash = $(".tg-wash")
   wash.style.display = ""
   wash.getAnimations().forEach((a) => a.cancel())
   if (!home || reduced()) {
-    await settled(run(el, [{ opacity: 1 }, { opacity: 0 }], { duration: 320, easing: "ease-out" }))
+    await settled(run(el, [{ opacity: 1 }, { opacity: 0 }], { duration: 220, easing: "ease-out" }))
     clear()
     return
   }
@@ -379,10 +411,10 @@ async function arrive(st) {
   const box0 = fly.getBoundingClientRect()
   const tx = word ? home.r.left - box0.left : home.x - box0.left - st.at.x * k
   const ty = word ? home.r.top - box0.top : home.y - box0.top - st.at.y * k
-  const FLY = 720
+  const FLY = 460
   home.el.style.opacity = "0"
   const moved = run(fly, [{ transform: "none" }, { transform: `translate(${tx}px,${ty}px) scale(${k})` }], { duration: FLY, easing: GLIDE })
-  run(wash, [{ transform: "scale(1)" }, { transform: "scale(0)" }], { delay: 70, duration: FLY, easing: "cubic-bezier(.6,.02,.24,1)" })
+  run(wash, [{ transform: "scale(1)" }, { transform: "scale(0)" }], { delay: 20, duration: FLY, easing: "cubic-bezier(.6,.02,.24,1)" })
   run($(".tg-eyes"), [{ transform: "none" }, { transform: "translate(-9%,-6%)", offset: 0.35 }, { transform: "none" }], { duration: FLY, easing: "ease-in-out" })
   if (word) {
     // Harfler ve ad, varacağı yerin rengine döner (koyu başlıkta beyaz gibi).
@@ -396,11 +428,11 @@ async function arrive(st) {
   }
   await settled(moved)
   // Teslim: gerçek logo belirir, taşınan silinir.
-  home.el.style.transition = "opacity .14s linear"
+  home.el.style.transition = "opacity .09s linear"
   home.el.style.opacity = ""
   blink(st)
-  await wait(120)
-  await settled(run(fly, [{ opacity: 1 }, { opacity: 0 }], { duration: 160, easing: "linear" }))
+  await wait(70)
+  await settled(run(fly, [{ opacity: 1 }, { opacity: 0 }], { duration: 110, easing: "linear" }))
   home.el.style.transition = ""
   clear()
 }

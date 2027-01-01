@@ -3,9 +3,9 @@ import { rgba } from "../brand/palettes.js"
 import { DEG, letters, ok, orb, ramp, words } from "./util.js"
 
 /** Işık sol üstten küreye girer, yedi kola ayrılır; kolların gücü addaki harflerden */
-export function demet(c, r, p, w, h, seed) {
-  const q = w / h, m = Math.min(w, h), R = m * (q > 2.4 ? 0.15 : 0.12), x = w * (q > 2.4 ? 0.63 : q > 1.15 ? 0.33 : 0.3), y = h * (q > 1.15 ? 0.44 : 0.32)
-  const l = letters(seed), axis = r.between(6, 26) * DEG, fan = r.between(50, 70) * DEG, far = Math.hypot(w, h) * 1.05, tone = ramp(p.dark ? [p.second, ok(p.second, p.accent, 0.6), p.accent, ok(p.accent, "#ffffff", 0.3)] : [p.second, ok(p.second, "#ffffff", 0.2), ok(p.accent, "#ffffff", 0.35), p.accent, p.accent])
+export function demet(c, r, p, w, h, seed, from) {
+  const q = w / h, m = Math.min(w, h), R = m * (from?.r ?? (q > 2.4 ? 0.15 : 0.12)), x = w * (from?.x ?? (q > 2.4 ? 0.63 : q > 1.15 ? 0.33 : 0.3)), y = h * (from?.y ?? (q > 1.15 ? 0.44 : 0.32))
+  const l = letters(seed), axis = (r.between(6, 26) - (from ? 14 : 0)) * DEG, fan = r.between(50, 70) * DEG, far = Math.hypot(w, h) * 1.05, tone = ramp(p.dark ? [p.second, ok(p.second, p.accent, 0.6), p.accent, ok(p.accent, "#ffffff", 0.3)] : [p.second, ok(p.second, "#ffffff", 0.2), ok(p.accent, "#ffffff", 0.35), p.accent, p.accent])
   let g = c.createRadialGradient(x, y, 0, x, y, far * 0.8)
   g.addColorStop(0, rgba(p.tint, 0.85)); g.addColorStop(0.4, rgba(p.tint, 0.32)); g.addColorStop(1, rgba(p.tint, 0)); c.fillStyle = g; c.fillRect(0, 0, w, h)
   c.globalCompositeOperation = p.dark ? "lighter" : "multiply"
