@@ -8652,6 +8652,7 @@ export const strings = {
   "tibotReport.views.removeShort": "حذف",
   "tibotReport.views.removed": "حُذف: {v}",
   "tibotReport.views.undo": "تراجع",
+  "spotlight.group.apps": "Apps",
   "team.member.deniz.role": "Product Manager",
   "team.member.deniz.bio": "Sets the product direction for tyro, working with sales and operations teams.",
   "team.member.elif.role": "AI Engineer",

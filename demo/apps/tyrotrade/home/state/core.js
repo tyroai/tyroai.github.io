@@ -169,7 +169,7 @@ export function worldLegs() {
   const usd = (t) => Number(/^(?:Detention )?([\d.]+) USD/.exec(t ?? "")?.[1] ?? 0)
   return tradeWorld().leaves.map(({ row: r, meta: m }) => ({
     no: m.projid, vessel: r.mserp_vesselname, segment: m.segment, product: m.product, from: m.from, to: m.to, tons: r.mserp_cargoquantity,
-    dates: ["mserp_tryestimatedtimeofarrival", "mserp_trynoraccepteddate", "mserp_tryloadstartdate", "mserp_tryloadenddate", "mserp_trydeparturedatebl", "mserp_arrivaldate", "mserp_tryarrivalconfirmdate", "mserp_trydischargestartdate", "mserp_trydischargeenddate"].map((k) => day(r[k])),
-    demUsd: usd(r.mserp_trydischargedemurragedesc), detUsd: 0, payUsd: Number((/^Pending - \$([\d.]+)/.exec(r.mserp_trypaymentstatus)?.[1] ?? "0").replaceAll(".", "")), docDate: null, est: null, costs: [],
+    dates: ["mserp_dmoestimatedtimeofarrival", "mserp_dmonoraccepteddate", "mserp_dmoloadstartdate", "mserp_dmoloadenddate", "mserp_dmodeparturedatebl", "mserp_arrivaldate", "mserp_dmoarrivalconfirmdate", "mserp_dmodischargestartdate", "mserp_dmodischargeenddate"].map((k) => day(r[k])),
+    demUsd: usd(r.mserp_dmodischargedemurragedesc), detUsd: 0, payUsd: Number((/^Pending - \$([\d.]+)/.exec(r.mserp_dmopaymentstatus)?.[1] ?? "0").replaceAll(".", "")), docDate: null, est: null, costs: [],
   }))
 }

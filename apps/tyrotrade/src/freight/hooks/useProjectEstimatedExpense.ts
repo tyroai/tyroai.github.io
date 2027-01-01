@@ -4,7 +4,7 @@ import { readCache, writeCache } from "@/freight/lib/storage/entityCache";
 import { EXPENSE_COLUMNS } from "@/freight/lib/dataverse/columnOrder";
 import { projectEstimateSplit } from "@/freight/lib/dataverse/v2/estimate";
 
-const ENTITY_SET = "mserp_tryaiotherexpenseentities";
+const ENTITY_SET = "mserp_dmoaiotherexpenseentities";
 
 export interface UseProjectEstimatedExpenseReturn {
   rows: Record<string, unknown>[];
@@ -20,7 +20,7 @@ async function legacyEstimateSplit(projectNo: string) {
       $filter: `${fk} eq '${projectNo}'`,
       $select: EXPENSE_COLUMNS.join(","),
     });
-  const [planRes, headerRes] = await Promise.all([query("mserp_tryplanprojectid"), query("mserp_etgtryprojid")]);
+  const [planRes, headerRes] = await Promise.all([query("mserp_dmoplanprojectid"), query("mserp_extdmoprojid")]);
   return { plan: planRes.value, header: headerRes.value };
 }
 
@@ -79,8 +79,8 @@ export function useProjectEstimatedExpense(
     }
     const projectRows = all.filter(
       (r) =>
-        r["mserp_tryplanprojectid"] === projectNo ||
-        r["mserp_etgtryprojid"] === projectNo
+        r["mserp_dmoplanprojectid"] === projectNo ||
+        r["mserp_extdmoprojid"] === projectNo
     );
     return {
       rows: projectRows,

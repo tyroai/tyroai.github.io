@@ -81,7 +81,7 @@ export function composeProjects(input: ComposeInput): ComposeResult {
 
   const shipByProjid = new Map<string, Record<string, unknown>>();
   for (const r of shipRows) {
-    const id = readString(r, "mserp_tryshipprojid");
+    const id = readString(r, "mserp_dmoshipprojid");
     if (id && !shipByProjid.has(id)) shipByProjid.set(id, r);
   }
 
@@ -113,7 +113,7 @@ export function composeProjects(input: ComposeInput): ComposeResult {
     }
   >();
   for (const r of salesAggregateRows ?? []) {
-    const pid = readString(r, "mserp_etgtryprojid");
+    const pid = readString(r, "mserp_extdmoprojid");
     if (!pid) continue;
     const cur = readString(r, "mserp_currencycode") || "USD";
     const total = num(r["total"]);
@@ -211,7 +211,7 @@ export function composeProjects(input: ComposeInput): ComposeResult {
       if (sum > 0) vesselPlan.cargoValueUsd = Math.round(sum);
     }
 
-    const segment = readString(parent, "mserp_tryprojectsegment") || null;
+    const segment = readString(parent, "mserp_dmoprojectsegment") || null;
 
     const projectDate = sub
       ? isoDate(sub["mserp_startdate"]) ??
@@ -373,9 +373,9 @@ function toVesselPlan(
   s: Record<string, unknown>,
   projectName: string = ""
 ): VesselPlan {
-  const lpName = readString(s, "mserp_tryloadingport");
+  const lpName = readString(s, "mserp_dmoloadingport");
   const lpCountry = readString(s, "mserp_loadingcountryregionid");
-  const dpName = readString(s, "mserp_trydischargeport");
+  const dpName = readString(s, "mserp_dmodischargeport");
   const dpCountry = readString(s, "mserp_dischargecountryregionid");
 
   const lp =
@@ -399,19 +399,19 @@ function toVesselPlan(
   const actual = num(s["mserp_outturnquantity"]) || planned;
 
   const milestones: VesselMilestones = {
-    lpEta: isoDate(s["mserp_tryestimatedtimeofarrival"]),
-    lpNorAccepted: isoDate(s["mserp_trynoraccepteddate"]),
-    lpSd: isoDate(s["mserp_tryloadstartdate"]),
-    lpEd: isoDate(s["mserp_tryloadenddate"]),
-    blDate: isoDate(s["mserp_trydeparturedatebl"]),
+    lpEta: isoDate(s["mserp_dmoestimatedtimeofarrival"]),
+    lpNorAccepted: isoDate(s["mserp_dmonoraccepteddate"]),
+    lpSd: isoDate(s["mserp_dmoloadstartdate"]),
+    lpEd: isoDate(s["mserp_dmoloadenddate"]),
+    blDate: isoDate(s["mserp_dmodeparturedatebl"]),
     dpEta: isoDate(s["mserp_arrivaldate"]),
-    dpNorAccepted: isoDate(s["mserp_tryarrivalconfirmdate"]),
-    dpSd: isoDate(s["mserp_trydischargestartdate"]),
-    dpEd: isoDate(s["mserp_trydischargeenddate"]),
+    dpNorAccepted: isoDate(s["mserp_dmoarrivalconfirmdate"]),
+    dpSd: isoDate(s["mserp_dmodischargestartdate"]),
+    dpEd: isoDate(s["mserp_dmodischargeenddate"]),
   };
 
   const supplier =
-    readString(s, "mserp_tryseller") ||
+    readString(s, "mserp_dmoseller") ||
     readString(s, "mserp_charterepartyname") ||
     "";
 
@@ -443,9 +443,9 @@ function toVesselPlan(
   const deliveryTerm = pickFriendly("mserp_dlvtermid");
   const paymentTerm = pickFriendly("mserp_paymtermid");
   const paymentSchedule = pickFriendly("mserp_paymentsched");
-  const paymentStatus = pickFriendly("mserp_trypaymentstatus");
-  const rowId = readString(s, "mserp_tryaiprojectshiprelationentityid") || null;
-  const voyageType = pickFriendly("mserp_tryexpenseprojecttype");
+  const paymentStatus = pickFriendly("mserp_dmopaymentstatus");
+  const rowId = readString(s, "mserp_dmoaiprojectshiprelationentityid") || null;
+  const voyageType = pickFriendly("mserp_dmoexpenseprojecttype");
   const netFreightAmount = num(s["mserp_netfreightamount"]);
 
   const isUsableVesselString = (v: string | undefined | null): v is string =>
@@ -474,10 +474,10 @@ function toVesselPlan(
     voyage:
       Number(readString(s, "mserp_vesselvoyagenumber") || "1") || 1,
     vesselStatus: normaliseVesselStatus(s),
-    operationStatus: readString(s, "mserp_tryshipmentstatus") || "",
+    operationStatus: readString(s, "mserp_dmoshipmentstatus") || "",
     supplier,
-    buyer: readString(s, "mserp_trybuyer") || "",
-    cargoProduct: readString(s, "mserp_trycargogoods") || "",
+    buyer: readString(s, "mserp_dmobuyer") || "",
+    cargoProduct: readString(s, "mserp_dmocargogoods") || "",
     voyageTotalTonnage: planned,
     actualQuantity: actual,
     cargoValueUsd: undefined,
@@ -504,7 +504,7 @@ function toVesselPlan(
 }
 
 function readVesselDescription(s: Record<string, unknown>): string | null {
-  const raw = readString(s, "mserp_trydescription").trim();
+  const raw = readString(s, "mserp_dmodescription").trim();
   if (raw.length === 0) return null;
   const lower = raw.toLowerCase();
   if (lower === "-" || lower === "—" || lower === "null") return null;
@@ -532,8 +532,8 @@ function readDemurrageNotes(
   };
 
   const notes: VesselDemurrageNotes = {
-    loadingDescription: pickText("mserp_trydemurragereasondesc"),
-    dischargeDescription: pickText("mserp_trydischargedemurragedesc"),
+    loadingDescription: pickText("mserp_dmodemurragereasondesc"),
+    dischargeDescription: pickText("mserp_dmodischargedemurragedesc"),
   };
 
   const hasAny = notes.loadingDescription || notes.dischargeDescription;
@@ -545,7 +545,7 @@ function normaliseVesselStatus(
 ): VesselStatus | undefined {
   const fv =
     getFormattedValue(s, "mserp_voyagestatus") ||
-    getFormattedValue(s, "mserp_tryshipmentstatus") ||
+    getFormattedValue(s, "mserp_dmoshipmentstatus") ||
     readString(s, "mserp_voyagestatus") ||
     "";
   if (!fv) return undefined;
@@ -599,9 +599,9 @@ function toProjectLine(r: Record<string, unknown>): ProjectLine {
     unitPrice: num(r["mserp_unitprice"]),
     purchasePrice: num(r["mserp_salesprice"]),
     currency: readString(r, "mserp_currencycode") || "USD",
-    level1: readString(r, "mserp_etgproductlevel01"),
-    level2: readString(r, "mserp_etgproductlevel02"),
-    level3: readString(r, "mserp_etgproductlevel03"),
+    level1: readString(r, "mserp_extproductlevel01"),
+    level2: readString(r, "mserp_extproductlevel02"),
+    level3: readString(r, "mserp_extproductlevel03"),
     qualityClass: readString(r, "mserp_qualitycategoryid"),
   };
 }

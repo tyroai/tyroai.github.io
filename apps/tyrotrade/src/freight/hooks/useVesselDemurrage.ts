@@ -35,9 +35,9 @@ function windowKey(w: DemurrageWindow | null): string {
   return w ? `${DEMURRAGE_CACHE}_${w.from}_${w.to}` : `${DEMURRAGE_CACHE}_all`;
 }
 
-export const SHIP_ENTITY_SET = "mserp_tryaiprojectshiprelationentities";
-export const PROJECT_ENTITY_SET = "mserp_etgtryprojecttableentities";
-export const SUBPROJECT_ENTITY_SET = "mserp_trysubprojectentities";
+export const SHIP_ENTITY_SET = "mserp_dmoaiprojectshiprelationentities";
+export const PROJECT_ENTITY_SET = "mserp_extdmoprojecttableentities";
+export const SUBPROJECT_ENTITY_SET = "mserp_dmosubprojectentities";
 
 export const DEMURRAGE_TRADER = "TRD-OGM";
 
@@ -203,7 +203,7 @@ export function composeDemurrage(input: {
   const skipped: string[] = [];
   if (invoiceRows) {
     for (const s of shipRows) {
-      const projectNo = readStr(s, "mserp_tryshipprojid").trim();
+      const projectNo = readStr(s, "mserp_dmoshipprojid").trim();
       if (!projectNo || !inScope(projectNo)) continue;
       for (const side of NOTE_SIDES) {
         const parsed = parseDemurrageNote(readStr(s, side.field));

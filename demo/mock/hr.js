@@ -180,7 +180,7 @@ export function expenses(now = new Date()) {
       mserp_explanation: text,
       mserp_referencedataareaid: "TYTC",
       mserp_companyname: vendor,
-      mserp_trydocumentnumber: `F-${String(Number(no.slice(-4)) * 3 + i * 17).padStart(5, "0")}`,
+      mserp_dmodocumentnumber: `F-${String(Number(no.slice(-4)) * 3 + i * 17).padStart(5, "0")}`,
       mserp_numberofpeople: /yemek|Ağırlama/.test(cost) ? "4" : "1",
     }))
   const header = (no, d0, status, label, text) => ({

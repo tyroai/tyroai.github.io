@@ -14,7 +14,7 @@ import {
   internalHalfOrderIds,
 } from "@/freight/lib/dataverse/intercompanyPairs";
 
-const ENTITY_SET = "mserp_tryaivendinvoicetransentities";
+const ENTITY_SET = "mserp_dmoaivendinvoicetransentities";
 
 export interface UseProjectPurchasesReturn {
   rows: Record<string, unknown>[];

@@ -43,7 +43,7 @@ export function buildVesselLabelLookup(
 ): Map<string, string> {
   const out = new Map<string, string>();
   for (const s of shipRows) {
-    const projectNo = readStr(s, "mserp_tryshipprojid").trim();
+    const projectNo = readStr(s, "mserp_dmoshipprojid").trim();
     if (!projectNo || out.has(projectNo)) continue;
     const fv = s["mserp_vessel@OData.Community.Display.V1.FormattedValue"];
     const label = [

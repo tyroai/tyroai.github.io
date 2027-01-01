@@ -3,7 +3,7 @@ import { getDataverseClient } from "@/freight/lib/dataverse";
 import { readCache, writeCache } from "@/freight/lib/storage/entityCache";
 import { BUDGET_COLUMNS } from "@/freight/lib/dataverse/columnOrder";
 
-const ENTITY_SET = "mserp_tryaiprojectbudgetlineentities";
+const ENTITY_SET = "mserp_dmoaiprojectbudgetlineentities";
 
 export interface UseSegmentBudgetReturn {
   rows: Record<string, unknown>[];

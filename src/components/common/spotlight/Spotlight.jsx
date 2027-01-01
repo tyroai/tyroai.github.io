@@ -21,6 +21,7 @@ import { SpotlightPane } from "./SpotlightPane"
 import { SpotlightPreview } from "./SpotlightPreview"
 import { rememberRecent } from "./spotlightRecent"
 import { SpotlightRow } from "./SpotlightRow"
+import { openAppUrl } from "@/lib/appLink"
 import { SCOPES, useSpotlightGroups } from "./useSpotlightGroups"
 
 const PEOPLE_PAGE = "/find?fsrc=people"
@@ -95,6 +96,9 @@ export function Spotlight({ open, onOpenChange, onNavigate, onNewChat }) {
       case "more":
         rememberQuery(query.trim())
         return go(PEOPLE_PAGE)
+      case "app":
+        close()
+        return openAppUrl(item.path)
       case "external":
         window.open(item.href, "_blank", "noopener,noreferrer")
         return close()

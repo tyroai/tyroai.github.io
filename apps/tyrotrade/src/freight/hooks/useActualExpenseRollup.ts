@@ -92,10 +92,10 @@ export function useActualExpenseRollup(): UseActualExpenseRollupReturn {
           projids = [...new Set(projidsOverride.filter(Boolean))];
         } else {
           const projidCache = readCache<Record<string, unknown>>(
-            "mserp_etgtryprojecttableentities"
+            "mserp_extdmoprojecttableentities"
           );
           const subProjidCache = readCache<Record<string, unknown>>(
-            "mserp_trysubprojectentities"
+            "mserp_dmosubprojectentities"
           );
           const idSet = new Set<string>();
           for (const r of projidCache?.value ?? []) {

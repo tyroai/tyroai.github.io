@@ -16,13 +16,13 @@ export interface ActualExpenseRollupRow {
 }
 
 const INVENTDIMB_ENTITY = "mserp_inventdimbientities";
-const DIST_ENTITY = "mserp_tryaifrtexpenselinedistlineentities";
-const EXPENSE_ENTITY = "mserp_tryaiexpenselineentities";
-const EXPENSE_TABLE_ENTITY = "mserp_tryaiexpensetableentities";
+const DIST_ENTITY = "mserp_dmoaifrtexpenselinedistlineentities";
+const EXPENSE_ENTITY = "mserp_dmoaiexpenselineentities";
+const EXPENSE_TABLE_ENTITY = "mserp_dmoaiexpensetableentities";
 
 export const ACCOUNT_TYPE_CUSTOMER = 200000001;
 export const COST_ACCOUNT_TYPES = new Set<number>([200000003, 200000000, 200000002]);
-const REFMAP_ENTITY = "mserp_tryaiotherexpenseprojectlineentities";
+const REFMAP_ENTITY = "mserp_dmoaiotherexpenseprojectlineentities";
 
 import { NON_VOYAGE_CODES } from "@/lib/fixtures/world";
 export const EXCLUDED_EXPENSE_IDS = new Set<string>(NON_VOYAGE_CODES);
@@ -94,8 +94,8 @@ export type ProgressCallback = (p: RollupProgress) => void;
 
 
 const EXTRACOST_ROLLUP_APPLY =
-  "filter(mserp_trysubprojectid ne null and mserp_trysubprojectid ne '')" +
-  "/groupby((mserp_trysubprojectid,mserp_expenseid,mserp_expensename)," +
+  "filter(mserp_dmosubprojectid ne null and mserp_dmosubprojectid ne '')" +
+  "/groupby((mserp_dmosubprojectid,mserp_expenseid,mserp_expensename)," +
   "aggregate(mserp_distribuitionamountreporting with sum as totalusd,$count as rowcount))";
 
 export async function fetchExtraCostRollupForAllProjects(
@@ -111,7 +111,7 @@ export async function fetchExtraCostRollupForAllProjects(
 
   const out: ActualExpenseRollupRow[] = [];
   for (const g of res.value) {
-    const projectNo = String(g.mserp_trysubprojectid ?? "").trim();
+    const projectNo = String(g.mserp_dmosubprojectid ?? "").trim();
     if (!projectNo || !wanted.has(projectNo)) continue;
     const totalUsd = Number(g.totalusd);
     if (!Number.isFinite(totalUsd)) continue;
@@ -162,10 +162,10 @@ export async function fetchActualExpenseRollupForAllProjects(
     listAllByInChunked<Record<string, unknown>>(
       client,
       REFMAP_ENTITY,
-      "mserp_etgtryprojid",
+      "mserp_extdmoprojid",
       projids,
       {
-        $select: "mserp_etgtryprojid,mserp_tryexpensetype,mserp_refexpenseid",
+        $select: "mserp_extdmoprojid,mserp_dmoexpensetype,mserp_refexpenseid",
       }
     ),
     listAllByInChunked<Record<string, unknown>>(
@@ -200,8 +200,8 @@ export async function fetchActualExpenseRollupForAllProjects(
   const projRefMap = new Map<string, Map<string, string>>();
   if (refMapSettled.status === "fulfilled") {
     for (const r of refMapSettled.value.value) {
-      const pid = String(r.mserp_etgtryprojid ?? "").trim();
-      const type = String(r.mserp_tryexpensetype ?? "").trim();
+      const pid = String(r.mserp_extdmoprojid ?? "").trim();
+      const type = String(r.mserp_dmoexpensetype ?? "").trim();
       const ref = String(r.mserp_refexpenseid ?? "").trim();
       if (!pid || !type || !ref) continue;
       if (!projRefMap.has(pid)) projRefMap.set(pid, new Map());

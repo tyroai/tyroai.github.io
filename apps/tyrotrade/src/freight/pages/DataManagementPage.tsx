@@ -80,19 +80,19 @@ import {
 
 
 const ENTITY_SETS = {
-  projects: "mserp_etgtryprojecttableentities",
-  subProject: "mserp_trysubprojectentities",
-  subProjectDetail: "mserp_trysubprojectdetailsentities",
-  ship: "mserp_tryaiprojectshiprelationentities",
-  lines: "mserp_tryaiprojectlineentities",
-  expense: "mserp_tryaiotherexpenseentities",
-  actualExpense: "mserp_tryaifrtexpenselinedistlineentities",
-  purchase: "mserp_tryaivendinvoicetransentities",
-  sales: "mserp_tryaicustinvoicetransentities",
-  salesTable: "mserp_tryaisalestableentities",
-  purchTable: "mserp_tryaipurchtableentities",
-  vesselTable: "mserp_tryvlxvesseltableentities",
-  budget: "mserp_tryaiprojectbudgetlineentities",
+  projects: "mserp_extdmoprojecttableentities",
+  subProject: "mserp_dmosubprojectentities",
+  subProjectDetail: "mserp_dmosubprojectdetailsentities",
+  ship: "mserp_dmoaiprojectshiprelationentities",
+  lines: "mserp_dmoaiprojectlineentities",
+  expense: "mserp_dmoaiotherexpenseentities",
+  actualExpense: "mserp_dmoaifrtexpenselinedistlineentities",
+  purchase: "mserp_dmoaivendinvoicetransentities",
+  sales: "mserp_dmoaicustinvoicetransentities",
+  salesTable: "mserp_dmoaisalestableentities",
+  purchTable: "mserp_dmoaipurchtableentities",
+  vesselTable: "mserp_dmofleetvesseltableentities",
+  budget: "mserp_dmoaiprojectbudgetlineentities",
 } as const;
 
 
@@ -176,7 +176,7 @@ export function DataManagementPage() {
     );
   }, [projects.rows, selectedProjId]);
   const selectedSegment =
-    (selectedProject?.["mserp_tryprojectsegment"] as string | undefined) ??
+    (selectedProject?.["mserp_dmoprojectsegment"] as string | undefined) ??
     null;
 
   const expense = useProjectEstimatedExpense(selectedProjId);
@@ -185,7 +185,7 @@ export function DataManagementPage() {
   const salesQuery = React.useMemo(() => {
     if (!selectedProjId) return { $top: 0 };
     return {
-      $filter: `mserp_etgtryprojid eq '${selectedProjId}' and (${salesIntercompanyFilter([selectedProjId])})`,
+      $filter: `mserp_extdmoprojid eq '${selectedProjId}' and (${salesIntercompanyFilter([selectedProjId])})`,
       $select: SALES_COLUMNS.join(","),
       $orderby: "mserp_invoicedate desc",
       $count: true,
@@ -229,7 +229,7 @@ export function DataManagementPage() {
     purchase.fetchedAt,
   ]);
   const budget = useSegmentBudget(
-    selectedSegment ?? (projects.rows[0]?.["mserp_tryprojectsegment"] as string | undefined) ?? null
+    selectedSegment ?? (projects.rows[0]?.["mserp_dmoprojectsegment"] as string | undefined) ?? null
   );
 
   const { projects: domainProjects, byScope } = useInspectorSegmentScope(allDomainProjects, projects.rows, subProjects.rows);
@@ -252,7 +252,7 @@ export function DataManagementPage() {
       },
       {
         name: t("dm.excel.sheet.ship"),
-        rows: byScope(ship.rows, "mserp_tryshipprojid"),
+        rows: byScope(ship.rows, "mserp_dmoshipprojid"),
         columns: SHIP_DISPLAY_COLUMNS,
       },
       {
@@ -397,14 +397,14 @@ export function DataManagementPage() {
             listAllByInChunked<Record<string, unknown>>(
               client,
               ENTITY_SETS.expense,
-              "mserp_tryplanprojectid",
+              "mserp_dmoplanprojectid",
               projids,
               { $select: EXPENSE_COLUMNS.join(","), $count: true }
             ),
             listAllByInChunked<Record<string, unknown>>(
               client,
               ENTITY_SETS.expense,
-              "mserp_etgtryprojid",
+              "mserp_extdmoprojid",
               projids,
               { $select: EXPENSE_COLUMNS.join(","), $count: true }
             ),
@@ -466,7 +466,7 @@ export function DataManagementPage() {
         refetch: async () => {
           const client = getDataverseClient();
           const result = await client.listAll<Record<string, unknown>>(
-            "mserp_tryaiprojectbudgetlineentities",
+            "mserp_dmoaiprojectbudgetlineentities",
             { $select: BUDGET_COLUMNS.join(","), $count: true }
           );
           writeCache(SEGMENT_BUDGET_BY_MONTH_CACHE, {
@@ -528,7 +528,7 @@ export function DataManagementPage() {
     () => {
       if (!selectedProjId) return [];
       let rows = ship.rows.filter(
-        (r) => r["mserp_tryshipprojid"] === selectedProjId
+        (r) => r["mserp_dmoshipprojid"] === selectedProjId
       );
       if (deferredSearch.trim()) rows = rows.filter(matchesSearch);
       return rows;
@@ -538,7 +538,7 @@ export function DataManagementPage() {
   const expenseCodeList = React.useMemo(
     () =>
       [...new Set(
-        (expense.rows ?? []).map((r) => String(r["mserp_tryexpensetype"] ?? "").trim()),
+        (expense.rows ?? []).map((r) => String(r["mserp_dmoexpensetype"] ?? "").trim()),
       )].filter(Boolean),
     [expense.rows],
   );
@@ -554,7 +554,7 @@ export function DataManagementPage() {
     () =>
       childExpense.map((r) => {
         void expenseNamesVersion;
-        const code = String(r["mserp_tryexpensetype"] ?? "").trim();
+        const code = String(r["mserp_dmoexpensetype"] ?? "").trim();
         const label = code ? expenseLabel("", code) : "";
         return { ...r, mserp_expensename: label === code ? "" : label };
       }),
@@ -573,7 +573,7 @@ export function DataManagementPage() {
   const childSales = React.useMemo(() => {
     if (!selectedProjId) return [];
     const projectRows = sales.rows.filter(
-      (r) => r["mserp_etgtryprojid"] === selectedProjId
+      (r) => r["mserp_extdmoprojid"] === selectedProjId
     );
     const financingSet = getFinancingSalesIdSet();
     return financingSet.size > 0
@@ -781,9 +781,9 @@ export function DataManagementPage() {
                   rows={childExpenseNamed}
                 columnOrderId="expense"
                   columns={[
-                    "mserp_tryexpensetype",
+                    "mserp_dmoexpensetype",
                     "mserp_expensename",
-                    ...EXPENSE_COLUMNS.filter((c) => c !== "mserp_tryexpensetype"),
+                    ...EXPENSE_COLUMNS.filter((c) => c !== "mserp_dmoexpensetype"),
                   ]}
                   hideColumns={CHILD_PROJECT_ID_COLUMNS}
                   numberColumns={EXPENSE_NUMBER_COLUMNS}
@@ -988,7 +988,7 @@ export function DataManagementPage() {
               mobileSummaryColumns={[
                 "mserp_projid",
                 "mserp_projname",
-                "mserp_tryprojectsegment",
+                "mserp_dmoprojectsegment",
               ]}
               onRowClick={(row) => {
                 const id = row.mserp_projid as string | undefined;

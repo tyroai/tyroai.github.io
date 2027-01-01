@@ -7,14 +7,14 @@ export interface InvoiceSide {
 }
 
 export const SALES_SIDE: InvoiceSide = {
-  entitySet: "mserp_tryaicustinvoicetransentities",
-  projField: "mserp_etgtryprojid",
+  entitySet: "mserp_dmoaicustinvoicetransentities",
+  projField: "mserp_extdmoprojid",
   idField: "mserp_salesid",
   nameField: "mserp_salesname",
 };
 
 export const PURCHASE_SIDE: InvoiceSide = {
-  entitySet: "mserp_tryaivendinvoicetransentities",
+  entitySet: "mserp_dmoaivendinvoicetransentities",
   projField: "mserp_purchtable_etgtryprojid",
   idField: "mserp_purchid",
   nameField: "mserp_purchtable_purchname",

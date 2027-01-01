@@ -1,9 +1,9 @@
 import type { DataverseClient } from "./client";
 
-export const EXTRACOST_ENTITY = "mserp_tryaietgextracostdistributingentities";
+export const EXTRACOST_ENTITY = "mserp_dmoaiextextracostdistributingentities";
 
 const EXTRACOST_COLUMNS = [
-  "mserp_trysubprojectid",
+  "mserp_dmosubprojectid",
   "mserp_extracostentryno",
   "mserp_expensename",
   "mserp_expenseid",
@@ -17,7 +17,7 @@ export async function fetchExtraCostExpenseRows(
   projectNo: string
 ): Promise<Record<string, unknown>[]> {
   const res = await client.listAll<Record<string, unknown>>(EXTRACOST_ENTITY, {
-    $filter: `mserp_trysubprojectid eq '${projectNo}'`,
+    $filter: `mserp_dmosubprojectid eq '${projectNo}'`,
     $select: EXTRACOST_COLUMNS.join(","),
   });
 

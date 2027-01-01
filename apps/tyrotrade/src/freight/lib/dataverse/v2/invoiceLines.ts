@@ -22,8 +22,8 @@ export async function fetchInvoiceLines(
 }
 
 const SALES_RENAME: Readonly<Record<string, string>> = {
-  mserp_etgtryprojid: "mserp_projid",
-  mserp_etgtraderid: "mserp_ordertraderid",
+  mserp_extdmoprojid: "mserp_projid",
+  mserp_exttraderid: "mserp_ordertraderid",
   mserp_salesid: "mserp_orderid",
   mserp_salesname: "mserp_ordername",
   mserp_name: "mserp_itemname",

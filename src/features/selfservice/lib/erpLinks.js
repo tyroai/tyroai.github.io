@@ -3,7 +3,7 @@ export const FNO_URL = import.meta.env.VITE_FNO_URL || "https://demo.operations.
 
 const MENU = Object.freeze({
   leave: "BorAXAllowanceInfoByPersonnel",
-  expense: "TRYEmployeExpenses",
+  expense: "DMOEmployeExpenses",
   advance: "TrvCashAdvances",
 })
 

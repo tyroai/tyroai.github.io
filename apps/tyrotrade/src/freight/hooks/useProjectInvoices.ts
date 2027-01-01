@@ -14,7 +14,7 @@ import {
   internalHalfOrderIds,
 } from "@/freight/lib/dataverse/intercompanyPairs";
 
-const ENTITY_SET = "mserp_tryaicustinvoicetransentities";
+const ENTITY_SET = "mserp_dmoaicustinvoicetransentities";
 
 export interface UseProjectInvoicesReturn {
   invoices: Record<string, unknown>[];
@@ -41,7 +41,7 @@ function legacyProjectInvoices(projectNo: string): Promise<InvoiceResult> {
     const client = getDataverseClient();
     const [result, flaggedPurch] = await Promise.all([
       client.listAll<Record<string, unknown>>(ENTITY_SET, {
-        $filter: `mserp_etgtryprojid eq '${projectNo}' and (${salesIntercompanyFilter([projectNo])})`,
+        $filter: `mserp_extdmoprojid eq '${projectNo}' and (${salesIntercompanyFilter([projectNo])})`,
         $select: SALES_COLUMNS.join(","),
         $orderby: "mserp_invoicedate desc",
         $count: true,
@@ -104,7 +104,7 @@ export function useProjectInvoices(
       return { invoices: [], isFetching, fetchedAt: cached?.fetchedAt ?? null };
     }
     const projectRows = all.filter(
-      (r) => r["mserp_etgtryprojid"] === projectNo
+      (r) => r["mserp_extdmoprojid"] === projectNo
     );
     const financingSet = getFinancingSalesIdSet();
     const filtered =

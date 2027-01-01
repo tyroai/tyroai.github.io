@@ -60,7 +60,7 @@ async function refreshV2(onProgress?: (p: RefreshProgress) => void): Promise<Ref
     done("Döviz Kurları")
   }))
   const budget = started(client
-    .listAll<Row>("mserp_tryaiprojectbudgetlineentities", { $select: BUDGET_COLUMNS.join(",") })
+    .listAll<Row>("mserp_dmoaiprojectbudgetlineentities", { $select: BUDGET_COLUMNS.join(",") })
     .then((res) => {
       writeCache(SEGMENT_BUDGET_BY_MONTH_CACHE, {
         fetchedAt: new Date().toISOString(),
@@ -99,7 +99,7 @@ async function refreshV2(onProgress?: (p: RefreshProgress) => void): Promise<Ref
     }),
   )
   const subShipsP = started(
-    byIds<Row>(client, ENTITY_SETS.ship, "mserp_tryshipprojid", subIds, undefined, {
+    byIds<Row>(client, ENTITY_SETS.ship, "mserp_dmoshipprojid", subIds, undefined, {
       $select: SHIP_COLUMNS.join(","),
     }),
   )

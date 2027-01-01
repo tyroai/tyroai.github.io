@@ -163,7 +163,7 @@ function buildVoyages() {
     const unpaid = call?.unpaid ?? between(0.08, 0.3)
 
     const row = {
-      mserp_tryaivoyageentityid: `00012be9-0000-4000-8000-${pad(i + 1, 12)}`,
+      mserp_dmoaivoyageentityid: `00012be9-0000-4000-8000-${pad(i + 1, 12)}`,
       mserp_projid: projid,
       mserp_projname: projname,
       mserp_projgroupid: p.l2,
@@ -175,36 +175,36 @@ function buildVoyages() {
       mserp_dlvterm: term,
       mserp_dlvtermid: term,
       mserp_vendaccount: recordNo.supplier(1100 + si * 13),
-      mserp_tryprojectsegment: segment,
-      mserp_shiptryprojectsegment: segment,
+      mserp_dmoprojectsegment: segment,
+      mserp_shipdmoprojectsegment: segment,
       mserp_companyid: company,
-      mserp_tryshipprojid: projid,
-      mserp_trylinenum: 1,
+      mserp_dmoshipprojid: projid,
+      mserp_dmolinenum: 1,
       mserp_assignmentid: recordNo.assignment(1400 + i * 3),
-      mserp_tryassignmentid: "",
+      mserp_dmoassignmentid: "",
       mserp_vesselname: vessel,
       mserp_imonumber: imo,
       mserp_vesselvoyagenumber: String(1 + (i % 3)),
-      mserp_trycargogoods: product,
-      mserp_tryloadingport: from,
+      mserp_dmocargogoods: product,
+      mserp_dmoloadingport: from,
       mserp_loadingcountryregionid: PORTS[from][0],
-      mserp_trydischargeport: to,
+      mserp_dmodischargeport: to,
       mserp_dischargecountryregionid: PORTS[to][0],
-      mserp_trybuyer: buyer,
-      mserp_tryseller: seller,
+      mserp_dmobuyer: buyer,
+      mserp_dmoseller: seller,
       mserp_charterepartyname: vessel ? OWNERS[lead % OWNERS.length] : "",
       mserp_charterer: "",
       mserp_paymtermid: i % 3 === 0 ? "CAD" : "LC90",
       mserp_paymentsched: i % 3 === 0 ? "100% at sight" : "30% advance, 70% on B/L",
       // Ödeme durumu: yoldaki birkaç seferde kalan bakiye yazılı
       // Uygulamanın kendi yazım biçimi: "durum - $kalan - gg.aa.yyyy" (`paymentStatus.ts`)
-      mserp_trypaymentstatus:
+      mserp_dmopaymentstatus:
         dischEnd < TODAY
           ? `Completed - ${docDay(blDate + 12 * DAY)}`
           : blDate <= TODAY
             ? `Pending - $${Math.round(qtyT * cfr * unpaid).toLocaleString("de-DE")} - ${docDay(blDate + 2 * DAY)}`
             : "",
-      mserp_trydescription:
+      mserp_dmodescription:
         dischEnd < TODAY
           ? "Discharged and paid in full."
           : waiting
@@ -216,11 +216,11 @@ function buildVoyages() {
                 : ld <= TODAY
                   ? `Loading at ${from}.`
                   : "",
-      mserp_trydemurragereasondesc: demLoad,
-      mserp_trydischargedemurragedesc: demDisch,
-      mserp_trydemurragereasonexp: demDisch && demDisch !== "no demm" ? "Operational – Port/Warehouse-Related Issues" : "No demurrage",
-      mserp_trydischargedemurragereasonexp: demDisch && demDisch !== "no demm" ? "Operational – Port/Warehouse-Related Issues" : "No demurrage",
-      mserp_tryshipmentstatus: status[2],
+      mserp_dmodemurragereasondesc: demLoad,
+      mserp_dmodischargedemurragedesc: demDisch,
+      mserp_dmodemurragereasonexp: demDisch && demDisch !== "no demm" ? "Operational – Port/Warehouse-Related Issues" : "No demurrage",
+      mserp_dmodischargedemurragereasonexp: demDisch && demDisch !== "no demm" ? "Operational – Port/Warehouse-Related Issues" : "No demurrage",
+      mserp_dmoshipmentstatus: status[2],
       mserp_paymentstatus: undefined,
       mserp_primaryfield: recordNo.assignment(1400 + i * 3),
       mserp_refrecid: 7600 + i,
@@ -255,27 +255,27 @@ function buildVoyages() {
     putOpt(row, "mserp_status", booked ? OPT + 1 : OPT, booked ? "Closed" : "Open")
     putOpt(row, "mserp_voyagestatus", status[0], status[1])
     const ept = term === "FOB" ? [OPT + 1, "Purchase"] : [OPT + 2, "Sales"] // ERP seçenekleri hep İngilizce, öteki sütunlar gibi
-    putOpt(row, "mserp_tryexpenseprojecttype", ept[0], ept[1])
-    putOpt(row, "mserp_shiptryexpenseprojecttype", ept[0], ept[1])
+    putOpt(row, "mserp_dmoexpenseprojecttype", ept[0], ept[1])
+    putOpt(row, "mserp_shipdmoexpenseprojecttype", ept[0], ept[1])
     putOpt(row, "mserp_voyageouttype", OPT, "None")
-    putOpt(row, "mserp_trydemurragereason", OPT, "Null")
-    putOpt(row, "mserp_trydischargedemurragereason", OPT, "Null")
+    putOpt(row, "mserp_dmodemurragereason", OPT, "Null")
+    putOpt(row, "mserp_dmodischargedemurragereason", OPT, "Null")
     putDate(row, "mserp_contractdate", contract)
     putDate(row, "mserp_executionperiod", exec)
-    putDate(row, "mserp_tryloadstartdate", done(ld))
-    putDate(row, "mserp_tryloadenddate", done(loadEnd))
-    putDate(row, "mserp_trydeparturedatebl", done(blDate), true)
+    putDate(row, "mserp_dmoloadstartdate", done(ld))
+    putDate(row, "mserp_dmoloadenddate", done(loadEnd))
+    putDate(row, "mserp_dmodeparturedatebl", done(blDate), true)
     putDate(row, "mserp_departuredate", done(blDate), true)
-    putDate(row, "mserp_tryestimatedtimeofdeparture", blDate > TODAY ? blDate : null)
-    // Kilometre taşları (ERP formu): LP-ETA = tryestimatedtimeofarrival, LP-NOR = trynoraccepteddate,
-    // DP-ETA = arrivaldate (planlı da olur), DP-NOR = tryarrivalconfirmdate
-    putDate(row, "mserp_tryestimatedtimeofarrival", call?.loadEta == null ? ld - 2 * DAY : dayMs(call.loadEta))
-    putDate(row, "mserp_trynoraccepteddate", done(ld - DAY))
+    putDate(row, "mserp_dmoestimatedtimeofdeparture", blDate > TODAY ? blDate : null)
+    // Kilometre taşları (ERP formu): LP-ETA = dmoestimatedtimeofarrival, LP-NOR = dmonoraccepteddate,
+    // DP-ETA = arrivaldate (planlı da olur), DP-NOR = dmoarrivalconfirmdate
+    putDate(row, "mserp_dmoestimatedtimeofarrival", call?.loadEta == null ? ld - 2 * DAY : dayMs(call.loadEta))
+    putDate(row, "mserp_dmonoraccepteddate", done(ld - DAY))
     putDate(row, "mserp_arrivaldate", arrival <= TODAY || call ? arrival : eta, true)
     // Boşaltma bitene kadar boş: dolu olunca ekranlar gemiyi limandan ayrılmış sayıyor
-    putDate(row, "mserp_tryarrivalconfirmdate", dischEnd <= TODAY ? arrival + DAY : null, true)
-    putDate(row, "mserp_trydischargestartdate", done(dischStart), true)
-    putDate(row, "mserp_trydischargeenddate", done(dischEnd), true)
+    putDate(row, "mserp_dmoarrivalconfirmdate", dischEnd <= TODAY ? arrival + DAY : null, true)
+    putDate(row, "mserp_dmodischargestartdate", done(dischStart), true)
+    putDate(row, "mserp_dmodischargeenddate", done(dischEnd), true)
     putNum(row, "mserp_cargoquantity", blDate <= TODAY ? round(qtyT * between(0.995, 1.005), 2) : qtyT)
     putNum(row, "mserp_outturnquantity", outturn)
     // ERP'de bu alan yükün tahmini bedeli (miktar × fiyat), navlun değil
@@ -284,7 +284,7 @@ function buildVoyages() {
     putNum(row, "mserp_transittime", transit, 0)
     putNum(row, "mserp_evacuationtime", dischDays, 0)
     putNum(row, "mserp_transfertime", Math.round((dischEnd - contract) / DAY), 0)
-    putNum(row, "mserp_trylinenum", 1, 10)
+    putNum(row, "mserp_dmolinenum", 1, 10)
 
     const base = rowBase(row)
     Object.assign(row, rowPatch(call?.parcel ? out[lead].meta.projid : projid, decided))
@@ -316,9 +316,9 @@ function splitVoyage({ row, meta: m }) {
     parts[1] = `${(qtyT / 1000).toLocaleString("en-US", { maximumFractionDigits: 1 })} kt`
     parts[2] = buyer.split(" ")[0]
     const projname = parts.join(" · ")
-    const r = { ...row, mserp_projid: projid, mserp_tryshipprojid: projid, mserp_projname: projname, mserp_trybuyer: buyer }
+    const r = { ...row, mserp_projid: projid, mserp_dmoshipprojid: projid, mserp_projname: projname, mserp_dmobuyer: buyer }
     // Demuraj notu gemiye aittir: bir kez, ilk partide sayılır.
-    if (k) Object.assign(r, { mserp_trydemurragereasondesc: "", mserp_trydischargedemurragedesc: "no demm", mserp_trydemurragereasonexp: "No demurrage", mserp_trydischargedemurragereasonexp: "No demurrage" })
+    if (k) Object.assign(r, { mserp_dmodemurragereasondesc: "", mserp_dmodischargedemurragedesc: "no demm", mserp_dmodemurragereasonexp: "No demurrage", mserp_dmodischargedemurragereasonexp: "No demurrage" })
     for (const f of ["mserp_cargoquantity", "mserp_outturnquantity", "mserp_netfreightamount"]) putNum(r, f, round(row[f] * share))
     return { row: r, meta: { ...m, projid, projname, buyer, qtyT, parent: m.projid, part: k } }
   })
@@ -346,23 +346,23 @@ function subProjects(leaves) {
       mserp_segmentid: m.segment,
       mserp_subsegmentid: m.p.l2,
       mserp_inventsiteid: m.company,
-      mserp_etgcustchainbranchcode: `B${pad(b + 1, 2)}`,
-      mserp_etgtmsrouteid: `R-${m.projid.slice(3)}`,
-      mserp_portissue: v.mserp_tryloadingport,
-      mserp_portreceipt: v.mserp_trydischargeport,
+      mserp_extcustchainbranchcode: `B${pad(b + 1, 2)}`,
+      mserp_exttmsrouteid: `R-${m.projid.slice(3)}`,
+      mserp_portissue: v.mserp_dmoloadingport,
+      mserp_portreceipt: v.mserp_dmodischargeport,
     }
-    putNum(line, "mserp_trylinenum", m.part + 1, 0)
-    putOpt(line, "mserp_tryexpenseprojecttype", v.mserp_tryexpenseprojecttype, v[`mserp_tryexpenseprojecttype${FV}`])
+    putNum(line, "mserp_dmolinenum", m.part + 1, 0)
+    putOpt(line, "mserp_dmoexpenseprojecttype", v.mserp_dmoexpenseprojecttype, v[`mserp_dmoexpenseprojecttype${FV}`])
     putDate(line, "mserp_startdate", m.ld)
     putDate(line, "mserp_enddate", m.dischEnd)
-    rows.push({ ...line, mserp_trysubprojectentityid: `00012bf1-0000-4000-8000-${pad(rows.length + 1, 12)}` })
+    rows.push({ ...line, mserp_dmosubprojectentityid: `00012bf1-0000-4000-8000-${pad(rows.length + 1, 12)}` })
     const steps = [
       ["Loading & draft survey", m.ld, m.blDate],
       ["Discharge & delivery", m.dischStart, m.dischEnd],
     ]
     steps.forEach(([step, from, to], k) => {
       const det = { ...line, mserp_subprojectdetailsid: `${m.projid}-${k + 1}`, mserp_description: `${step} · ${m.qtyT.toLocaleString("en-US")} t ${m.product}` }
-      putNum(det, "mserp_trylinenum", k + 1, 0)
+      putNum(det, "mserp_dmolinenum", k + 1, 0)
       putDate(det, "mserp_startdate", from)
       putDate(det, "mserp_enddate", to)
       details.push(det)
@@ -375,7 +375,7 @@ function subProjects(leaves) {
 function projLines(vs) {
   return vs.map(({ meta: m }, i) => {
     const r = {
-      mserp_tryaiprojlineentityid: `00012be5-0000-4000-8000-${pad(i + 1, 12)}`,
+      mserp_dmoaiprojlineentityid: `00012be5-0000-4000-8000-${pad(i + 1, 12)}`,
       mserp_projid: m.projid,
       mserp_maintraderid: TRADER,
       mserp_itemid: m.p.item,
@@ -385,9 +385,9 @@ function projLines(vs) {
       mserp_salesprice: m.fob,
       mserp_priceunit: 1,
       mserp_currencycode: "USD",
-      mserp_etgproductlevel01: m.p.l1,
-      mserp_etgproductlevel02: m.p.l2,
-      mserp_etgproductlevel03: m.p.l3,
+      mserp_extproductlevel01: m.p.l1,
+      mserp_extproductlevel02: m.p.l2,
+      mserp_extproductlevel03: m.p.l3,
       mserp_qualitycategoryid: "Q1",
     }
     putDate(r, "mserp_startdate", m.ld)
@@ -414,14 +414,14 @@ function estimates(vs) {
       const [code, name] = EXPENSES[k]
       n++
       out.push({
-        mserp_tryaiprojestexpenseentityid: `00012be6-0000-4000-8000-${pad(n, 12)}`,
+        mserp_dmoaiprojestexpenseentityid: `00012be6-0000-4000-8000-${pad(n, 12)}`,
         mserp_projid: m.projid,
-        mserp_tryplanprojectid: m.projid,
-        mserp_etgtryprojid: "",
+        mserp_dmoplanprojectid: m.projid,
+        mserp_extdmoprojid: "",
         mserp_maintraderid: TRADER,
-        mserp_tryexpensetype: code,
+        mserp_dmoexpensetype: code,
         // Bütçe kartı navlun ve sigortayı bu etiketten ayırır (`composeProjects.ts`)
-        "mserp_tryexpensetype@OData.Community.Display.V1.FormattedValue": name,
+        "mserp_dmoexpensetype@OData.Community.Display.V1.FormattedValue": name,
         mserp_expensename: name,
         mserp_expamountusdd: v,
       })
@@ -454,12 +454,12 @@ function invoiceLines(vs) {
       mserp_currencycode: "USD",
       mserp_imonumber: m.imo,
       mserp_vesselname: m.vessel,
-      mserp_tryprojectsegment: m.segment,
+      mserp_dmoprojectsegment: m.segment,
       mserp_isfinancing: 0,
       mserp_isintercompany: 0,
       mserp_intercompanyinventtransid: null,
       mserp_dataareaid: area,
-      mserp_trydataareaid: area,
+      mserp_dmodataareaid: area,
       mserp_linenum: 1,
     }
     putDate(common, "mserp_executionperiod", m.exec)
@@ -470,7 +470,7 @@ function invoiceLines(vs) {
     const pAmt = round((qtyKg / 1000) * m.fob)
     const pur = {
       ...common,
-      mserp_tryaiprojinvoicelineentityid: `00012beb-0000-4000-8000-${pad(n, 12)}`,
+      mserp_dmoaiprojinvoicelineentityid: `00012beb-0000-4000-8000-${pad(n, 12)}`,
       mserp_side: 2,
       mserp_ordertype: OPT + 2,
       mserp_orderid: recordNo.purchaseOrder(4100 + n * 3),
@@ -490,7 +490,7 @@ function invoiceLines(vs) {
     const sAmt = round((qtyKg / 1000) * m.cfr)
     const sal = {
       ...common,
-      mserp_tryaiprojinvoicelineentityid: `00012beb-0000-4000-8000-${pad(n, 12)}`,
+      mserp_dmoaiprojinvoicelineentityid: `00012beb-0000-4000-8000-${pad(n, 12)}`,
       mserp_side: 1,
       mserp_ordertype: OPT + 2,
       mserp_orderid: recordNo.salesOrder(6200 + n * 3),
@@ -539,7 +539,7 @@ function realizedExpenses(vs) {
       n++
       const amt = round(amount)
       const r = {
-        mserp_tryaiprojrealizedexpenseentityid: `00012bea-0000-4000-8000-${pad(n, 12)}`,
+        mserp_dmoaiprojrealizedexpenseentityid: `00012bea-0000-4000-8000-${pad(n, 12)}`,
         mserp_projid: m.projid,
         mserp_dimprojid: m.projid,
         mserp_projname: m.projname,
@@ -552,7 +552,7 @@ function realizedExpenses(vs) {
         mserp_posted: OPT + 1,
         mserp_isreturned: OPT,
         mserp_dataareaid: area,
-        mserp_trydataareaid: area,
+        mserp_dmodataareaid: area,
         mserp_expensenum: recordNo.expense(10400 + n),
         mserp_documentnum: recordNo.document(820000 + n * 3),
         mserp_expenselinerecid: 9100 + n,
@@ -564,7 +564,7 @@ function realizedExpenses(vs) {
         mserp_expenseid: code,
         mserp_expensename: name,
         mserp_description: desc,
-        mserp_trydescription: "",
+        mserp_dmodescription: "",
         mserp_refexpenseid: "",
         mserp_voucher: "",
         mserp_currencycode: "USD",
@@ -575,7 +575,7 @@ function realizedExpenses(vs) {
         mserp_exchratesecond: 1,
         mserp_imonumber: m.imo,
         mserp_vesselname: m.vessel,
-        mserp_tryprojectsegment: m.segment,
+        mserp_dmoprojectsegment: m.segment,
       }
       putDate(r, "mserp_transdate", when)
       out.push(r)
@@ -600,7 +600,7 @@ function budgetLines() {
       ]
       for (const [id, amount, qty] of lines) {
         out.push({
-          mserp_tryaiprojectbudgetlineentityid: `00012551-0000-4000-8000-${pad(out.length + 1, 12)}`,
+          mserp_dmoaiprojectbudgetlineentityid: `00012551-0000-4000-8000-${pad(out.length + 1, 12)}`,
           mserp_segment: b.segment,
           mserp_year: isoAt(end),
           mserp_projectexpenseid: id,
@@ -666,7 +666,7 @@ function legacyInvoices(lines) {
       mserp_intercompanyinventtransid: null,
     }
     if (l.mserp_side === 1) {
-      cust.push({ ...base, mserp_etgtryprojid: l.mserp_projid, mserp_etgtraderid: TRADER, mserp_salesid: l.mserp_orderid, mserp_salesname: l.mserp_ordername, mserp_salesprice: l.mserp_price, mserp_dlvdate: l.mserp_dlvdate })
+      cust.push({ ...base, mserp_extdmoprojid: l.mserp_projid, mserp_exttraderid: TRADER, mserp_salesid: l.mserp_orderid, mserp_salesname: l.mserp_ordername, mserp_salesprice: l.mserp_price, mserp_dlvdate: l.mserp_dlvdate })
     } else {
       vend.push({ ...base, mserp_purchtable_etgtryprojid: l.mserp_projid, mserp_purchtable_etgtraderid: TRADER, mserp_purchtable_etgmaintraderid: TRADER, mserp_purchid: l.mserp_orderid, mserp_purchtable_purchname: l.mserp_ordername, mserp_purchprice: l.mserp_price })
     }
@@ -693,44 +693,44 @@ export function buildTrade() {
   const subs = subProjects(leaves)
   return {
     // Bölünen seferin gemi planı alt projelerindedir
-    mserp_tryaivoyageentities: voyages.map(({ row, meta }) => (isSplit(meta) ? { ...row, mserp_tryshipprojid: "" } : row)),
+    mserp_dmoaivoyageentities: voyages.map(({ row, meta }) => (isSplit(meta) ? { ...row, mserp_dmoshipprojid: "" } : row)),
     // Gemi planı satır kimlikleri (düzenleme için)
-    mserp_tryaiprojectshiprelationentities: leaves.map((v, i) => ({
+    mserp_dmoaiprojectshiprelationentities: leaves.map((v, i) => ({
       ...v.row,
-      mserp_tryaiprojectshiprelationentityid: `00012553-0000-4000-8000-${pad(i + 1, 12)}`,
+      mserp_dmoaiprojectshiprelationentityid: `00012553-0000-4000-8000-${pad(i + 1, 12)}`,
     })),
-    mserp_etgtryprojecttableentities: voyages.map((v) => {
+    mserp_extdmoprojecttableentities: voyages.map((v) => {
       const r = { ...v.row }
-      r.mserp_etgtryprojecttableentityid = r.mserp_tryaivoyageentityid
+      r.mserp_extdmoprojecttableentityid = r.mserp_dmoaivoyageentityid
       return r
     }),
-    mserp_tryvlxvesseltableentities: voyages.filter((v) => v.meta.vessel && !v.meta.call?.parcel).map((v, i) => ({
-      mserp_tryvlxvesseltableentityid: `000121bb-0000-4000-8000-${pad(i + 1, 12)}`,
+    mserp_dmofleetvesseltableentities: voyages.filter((v) => v.meta.vessel && !v.meta.call?.parcel).map((v, i) => ({
+      mserp_dmofleetvesseltableentityid: `000121bb-0000-4000-8000-${pad(i + 1, 12)}`,
       mserp_vesseltable_recid: v.row.mserp_vessel,
       mserp_vesselname: v.row.mserp_vesselname,
       mserp_imonumber: v.row.mserp_imonumber,
     })),
-    mserp_tryaiprojlineentities: projLines(voyages),
-    mserp_tryaiprojectlineentities: projLines(voyages),
-    mserp_tryaiprojsubprojectentities: subs.rows,
-    mserp_tryaiprojsubprojectdetailentities: subs.details,
-    mserp_trysubprojectentities: subs.rows,
-    mserp_trysubprojectdetailsentities: subs.details,
-    mserp_tryaiprojestexpenseentities: estimated,
-    mserp_tryaiprojinvoicelineentities: invoices,
-    mserp_tryaicustinvoicetransentities: legacy.cust,
-    mserp_tryaivendinvoicetransentities: legacy.vend,
+    mserp_dmoaiprojlineentities: projLines(voyages),
+    mserp_dmoaiprojectlineentities: projLines(voyages),
+    mserp_dmoaiprojsubprojectentities: subs.rows,
+    mserp_dmoaiprojsubprojectdetailentities: subs.details,
+    mserp_dmosubprojectentities: subs.rows,
+    mserp_dmosubprojectdetailsentities: subs.details,
+    mserp_dmoaiprojestexpenseentities: estimated,
+    mserp_dmoaiprojinvoicelineentities: invoices,
+    mserp_dmoaicustinvoicetransentities: legacy.cust,
+    mserp_dmoaivendinvoicetransentities: legacy.vend,
     // Eski (legacy) gider tabloları: v2 gerçekleşen gider tablosu yetiyor, bunlar boş
-    mserp_tryaiexpenselineentities: [],
-    mserp_tryaiexpensetableentities: [],
-    mserp_tryaifrtexpenselinedistlineentities: [],
-    mserp_tryaiotherexpenseentities: [],
-    mserp_tryaiotherexpenseprojectlineentities: [],
-    mserp_tryaietgextracostdistributingentities: [],
-    mserp_tryaisalestableentities: [],
-    mserp_tryaipurchtableentities: [],
-    mserp_tryaiprojrealizedexpenseentities: realized,
-    mserp_tryaiprojectbudgetlineentities: budgetLines(),
+    mserp_dmoaiexpenselineentities: [],
+    mserp_dmoaiexpensetableentities: [],
+    mserp_dmoaifrtexpenselinedistlineentities: [],
+    mserp_dmoaiotherexpenseentities: [],
+    mserp_dmoaiotherexpenseprojectlineentities: [],
+    mserp_dmoaiextextracostdistributingentities: [],
+    mserp_dmoaisalestableentities: [],
+    mserp_dmoaipurchtableentities: [],
+    mserp_dmoaiprojrealizedexpenseentities: realized,
+    mserp_dmoaiprojectbudgetlineentities: budgetLines(),
     mserp_exchangeratebientities: fxRates(),
     mserp_paxexpensesetupentities: expenseSetup(),
     mserp_inventdimbientities: [],

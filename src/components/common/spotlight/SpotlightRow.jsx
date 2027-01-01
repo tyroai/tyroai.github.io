@@ -10,6 +10,7 @@ import { useLocale } from "@/hooks/useLocale"
 import { KIND_ICON } from "@/features/feed/find/officeIcons"
 import { officeCityName, officeClock } from "@/lib/offices"
 import { cn } from "@/lib/utils"
+import { TyroBrandWord } from "@/tyro-brand/TyroBrand"
 import { SpotlightMark } from "./SpotlightMark"
 
 const TILE = "grid size-8 shrink-0 place-items-center rounded-lg"
@@ -38,6 +39,8 @@ export function SpotlightRow({ item, query, photo, now, homeTz, onSelect }) {
             </>
           ) : item.kind === "more" ? (
             item.label
+          ) : item.kind === "app" ? (
+            <TyroBrandWord product={item.word} height={14} fixed={false} className="my-0.5 !h-3.5 !w-auto" />
           ) : (
             <SpotlightMark text={item.label} query={query} />
           )}
@@ -86,6 +89,16 @@ function leadFor(item, photo) {
         <HugeiconsIcon icon={AiChat02Icon} className="size-4" strokeWidth={1.9} />
       </span>
     )
+  if (item.kind === "app")
+    return (
+      <span
+        aria-hidden="true"
+        className={cn(TILE, "text-[var(--tl)] dark:text-[var(--td)]")}
+        style={{ "--tl": item.tone, "--td": item.toneDark, background: "color-mix(in oklab, currentColor 12%, transparent)" }}
+      >
+        <HugeiconsIcon icon={item.icon} className="size-4" strokeWidth={1.9} />
+      </span>
+    )
   const icon =
     item.kind === "office"
       ? KIND_ICON[item.office.kind]
@@ -118,6 +131,7 @@ function subFor(item, t, locale, now, homeTz) {
     }
     case "page":
       return item.parent ?? null
+    case "app":
     case "external":
       return item.sub
     case "faq":

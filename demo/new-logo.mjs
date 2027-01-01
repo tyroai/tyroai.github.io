@@ -32,19 +32,22 @@ const OBSIDIAN_LABEL = { tr: "Obsidyen", en: "Obsidian", ar: "Obsidian", ru: "Ob
 
 /** `POST_PATCHES`e eklenir (aynı biçim: `find` eşleşmezse sync durur). */
 export const NEW_LOGO_PATCHES = [
-  // ── Kenar çubuğu: açıkken yalnız yazı (boyu `sync.config.mjs`te), kapalıyken yalnız küre. Kapalıyken
-  // gizli yazının aralığı küreyi 3 px sola itiyordu; aralık sıfırlanır, küre menü simgeleriyle hizalanır.
+  // ── Kenar çubuğu: açıkken yalnız yazı (boyu `sync.config.mjs`te), kapalıyken yalnız küre: küre alt uygulamalardaki
+  // gibi uygulama menüsünü açar (`TyroAppSwitcher mark`), geçiş her hâlde bir dokunuş uzakta.
   {
     file: "src/components/layout/Sidebar.jsx",
     find: 'className="flex items-center gap-1.5 py-2 pl-[0.1875rem] pr-2 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0"',
-    replace:
-      'className="flex items-center gap-1.5 py-2 pl-[0.1875rem] pr-2 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:gap-0 group-data-[collapsible=icon]:px-0"',
+    replace: 'className="flex items-center gap-1.5 py-2 pl-[0.1875rem] pr-2 group-data-[collapsible=icon]:hidden"',
   },
   {
     file: "src/components/layout/Sidebar.jsx",
-    find: '<TyroLogo size={28} className="size-7 shrink-0" aria-hidden="true" />',
-    replace:
-      '<TyroLogo size={28} className="hidden size-7 shrink-0 group-data-[collapsible=icon]:block group-data-[collapsible=icon]:-translate-x-px" aria-hidden="true" />',
+    find: /\s*<TyroLogo size=\{28\} className="size-7 shrink-0" aria-hidden="true" \/>/,
+    replace: "",
+  },
+  {
+    file: "src/components/layout/Sidebar.jsx",
+    find: 'import { TyroLogo } from "@/components/brand/TyroLogo"\n',
+    replace: "",
   },
   // ── Profil › Görünüm: yazı rengi önizlemesinde işaret yok; altına "Logodaki küre" seçicisi.
   {

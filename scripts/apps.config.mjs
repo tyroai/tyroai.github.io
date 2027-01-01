@@ -315,7 +315,7 @@ export const APPS = {
         file: "src/freight/pages/DataManagementPage.tsx",
         find: "const budget = useSegmentBudget(selectedSegment);",
         replace: `const budget = useSegmentBudget(
-    selectedSegment ?? (projects.rows[0]?.["mserp_tryprojectsegment"] as string | undefined) ?? null
+    selectedSegment ?? (projects.rows[0]?.["mserp_dmoprojectsegment"] as string | undefined) ?? null
   );`,
       },
       // tyro Energy'nin özet ve sefer ekranları demoda kapalı: yalnız Sabit Giderler (adresle açılır).

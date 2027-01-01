@@ -127,9 +127,9 @@ function voyagesAnswer(allMetas) {
 }
 
 function demurrageAnswer(metas, rows) {
-  const dem = rows.filter((r) => /USD/.test(r.mserp_trydischargedemurragedesc ?? ""))
+  const dem = rows.filter((r) => /USD/.test(r.mserp_dmodischargedemurragedesc ?? ""))
   const list = dem
-    .map((r) => `- **${r.mserp_vesselname}** (${r.mserp_tryprojectsegment}): ${prettyUsd(r.mserp_trydischargedemurragedesc)}`)
+    .map((r) => `- **${r.mserp_vesselname}** (${r.mserp_dmoprojectsegment}): ${prettyUsd(r.mserp_dmodischargedemurragedesc)}`)
     .join("\n")
   return {
     match: "demuraj|demurrage|detention",
@@ -177,7 +177,7 @@ const CATEGORY_OF = new Map(ACCOUNTS.flatMap(([acc, , category], i) => [[acc, ca
 
 /** Bu ay bütçesini aşan merkezler: Notifications ve Budget vs Actual ile aynı hesap (bütçesi olan dört kategori). */
 function fixedCostAnswer() {
-  const { mserp_tryaifixedcostlineentities: lines, mserp_tryaimonthlybudgetplanningtableentities: budget } = buildFinance()
+  const { mserp_dmoaifixedcostlineentities: lines, mserp_dmoaimonthlybudgetplanningtableentities: budget } = buildFinance()
   const month = new Date(TODAY).toISOString().slice(0, 7)
   const label = new Map(DEFAULT_CATEGORIES)
   const total = new Map()

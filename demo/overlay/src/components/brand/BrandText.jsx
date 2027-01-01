@@ -5,7 +5,8 @@ import { useLogoOrb } from "@/lib/logoOrb"
 import { wordStops } from "@/lib/wordColor"
 import { cn } from "@/lib/utils"
 import { STROKE, WORD_GAP, productPath } from "@/tyro-brand/productWord"
-import { PRODUCT_COLORS } from "@/tyro-brand/productColors"
+import { ORB_DARK, RING } from "@/tyro-brand/orbTone"
+import { PRODUCT_COLOR_DARK, PRODUCT_COLORS, PRODUCT_COLORS_DARK } from "@/tyro-brand/productColors"
 import { OrbGlyph } from "./TyroOrbGlyph"
 import { TYR, WORDMARK } from "./tyroWordmark"
 
@@ -42,19 +43,19 @@ export function BrandText({ className, suffix = "i", anchor = true }) {
       role="img"
       aria-label={name ? `tyro ${name}` : "tyro"}
       className={cn("h-7 w-auto shrink-0 overflow-visible", className)}
-      style={{ aspectRatio: `${width} / ${box.h}` }}
+      style={{ aspectRatio: `${width} / ${box.h}`, ...(theme === "dark" ? ORB_DARK : null) }}
       data-tyro-word={anchor ? name || "tyro" : undefined}
     >
       <path d={TYR} className={fill ? undefined : "fill-foreground"} fill={fill} />
+      <OrbGlyph cx={orb.cx} cy={orb.cy} r={orb.r} id={uid} variant={orbStyle} />
       {/* Koyu zeminde kürenin kenarı: yoksa "o" harfi kayboluyor (alt uygulamaların logosundaki halkayla aynı) */}
       {theme === "dark" && (
-        <circle cx={orb.cx} cy={orb.cy} r={orb.r + 1.5} fill="none" stroke="#fff" strokeOpacity="0.62" strokeWidth="6" />
+        <circle cx={orb.cx} cy={orb.cy} r={orb.r + RING.grow} fill="none" stroke="#fff" strokeOpacity={RING.opacity} strokeWidth={RING.width} />
       )}
-      <OrbGlyph cx={orb.cx} cy={orb.cy} r={orb.r} id={uid} variant={orbStyle} />
       {extra ? (
         <g
           fill="none"
-          stroke={theme === "dark" ? `color-mix(in srgb, ${tone} 45%, #ffffff)` : tone}
+          stroke={theme === "dark" ? (PRODUCT_COLORS_DARK[name] ?? PRODUCT_COLOR_DARK) : tone}
           strokeWidth={STROKE}
           strokeLinecap="round"
           strokeLinejoin="round"

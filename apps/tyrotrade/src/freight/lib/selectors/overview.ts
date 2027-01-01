@@ -411,15 +411,15 @@ function daysSinceLatest(
 }
 
 const SHIP_MILESTONE_KEYS = [
-  "mserp_trydischargeenddate",
-  "mserp_trydischargestartdate",
-  "mserp_tryarrivalconfirmdate",
+  "mserp_dmodischargeenddate",
+  "mserp_dmodischargestartdate",
+  "mserp_dmoarrivalconfirmdate",
   "mserp_arrivaldate",
-  "mserp_trydeparturedatebl",
-  "mserp_tryloadenddate",
-  "mserp_tryloadstartdate",
-  "mserp_trynoraccepteddate",
-  "mserp_tryestimatedtimeofarrival",
+  "mserp_dmodeparturedatebl",
+  "mserp_dmoloadenddate",
+  "mserp_dmoloadstartdate",
+  "mserp_dmonoraccepteddate",
+  "mserp_dmoestimatedtimeofarrival",
 ] as const;
 
 function docAge(raw: string | null | undefined, now: Date): { docDate: string | null; docDays: number | null } {
@@ -440,8 +440,8 @@ export function selectPendingPaymentsFromShips(
   const byProj = new Map<string, PendingPaymentRow>();
   const labels = buildVesselLabelLookup(shipRows, projectNames);
   for (const s of shipRows) {
-    if (!isPaymentPending(annotatedOrRaw(s, "mserp_trypaymentstatus"))) continue;
-    const projectNo = readStr(s, "mserp_tryshipprojid").trim();
+    if (!isPaymentPending(annotatedOrRaw(s, "mserp_dmopaymentstatus"))) continue;
+    const projectNo = readStr(s, "mserp_dmoshipprojid").trim();
     if (!projectNo) continue;
     const label = labels.get(projectNo) ?? "";
     const amountRaw = s["mserp_netfreightamount"];
@@ -453,8 +453,8 @@ export function selectPendingPaymentsFromShips(
       now
     );
     const statusRaw =
-      readStr(s, "mserp_trypaymentstatus") ||
-      annotatedOrRaw(s, "mserp_trypaymentstatus");
+      readStr(s, "mserp_dmopaymentstatus") ||
+      annotatedOrRaw(s, "mserp_dmopaymentstatus");
     const balance = parsePaymentBalance(statusRaw);
     const age = docAge(statusRaw, now);
     const prev = byProj.get(projectNo);

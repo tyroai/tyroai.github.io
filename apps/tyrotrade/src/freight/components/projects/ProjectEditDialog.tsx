@@ -47,18 +47,18 @@ interface Props {
   onOpenChange: (open: boolean) => void;
 }
 
-const SHIP_ID_FIELD = "mserp_tryaiprojectshiprelationentityid";
+const SHIP_ID_FIELD = "mserp_dmoaiprojectshiprelationentityid";
 
 const MILESTONES = [
-  { field: "mserp_tryestimatedtimeofarrival", chip: "LP-ETA", key: "lpEta" },
-  { field: "mserp_trynoraccepteddate", chip: "LP-NOR", key: "lpNor" },
-  { field: "mserp_tryloadstartdate", chip: "LP-SD", key: "lpSd" },
-  { field: "mserp_tryloadenddate", chip: "LP-ED", key: "lpEd" },
-  { field: "mserp_trydeparturedatebl", chip: "BL", key: "bl" },
+  { field: "mserp_dmoestimatedtimeofarrival", chip: "LP-ETA", key: "lpEta" },
+  { field: "mserp_dmonoraccepteddate", chip: "LP-NOR", key: "lpNor" },
+  { field: "mserp_dmoloadstartdate", chip: "LP-SD", key: "lpSd" },
+  { field: "mserp_dmoloadenddate", chip: "LP-ED", key: "lpEd" },
+  { field: "mserp_dmodeparturedatebl", chip: "BL", key: "bl" },
   { field: "mserp_arrivaldate", chip: "DP-ETA", key: "dpEta" },
-  { field: "mserp_tryarrivalconfirmdate", chip: "DP-NOR", key: "dpNor" },
-  { field: "mserp_trydischargestartdate", chip: "DP-SD", key: "dpSd" },
-  { field: "mserp_trydischargeenddate", chip: "DP-ED", key: "dpEd" },
+  { field: "mserp_dmoarrivalconfirmdate", chip: "DP-NOR", key: "dpNor" },
+  { field: "mserp_dmodischargestartdate", chip: "DP-SD", key: "dpSd" },
+  { field: "mserp_dmodischargeenddate", chip: "DP-ED", key: "dpEd" },
 ];
 
 const OPERATION_STATUSES = [
@@ -195,9 +195,9 @@ function EditForm({
   const { t } = useLocale();
   const canEdit = can(useAccess(), PERMISSIONS.VESSELS_EDIT);
 
-  const currentPayment = typeof raw.mserp_trypaymentstatus === "string" ? raw.mserp_trypaymentstatus : "";
-  const currentOpStatus = typeof raw.mserp_tryshipmentstatus === "string" ? raw.mserp_tryshipmentstatus : "";
-  const currentNote = typeof raw.mserp_trydescription === "string" ? raw.mserp_trydescription : "";
+  const currentPayment = typeof raw.mserp_dmopaymentstatus === "string" ? raw.mserp_dmopaymentstatus : "";
+  const currentOpStatus = typeof raw.mserp_dmoshipmentstatus === "string" ? raw.mserp_dmoshipmentstatus : "";
+  const currentNote = typeof raw.mserp_dmodescription === "string" ? raw.mserp_dmodescription : "";
   const initial = React.useMemo(() => decodePaymentStatus(currentPayment), [currentPayment]);
 
   const [unlocked, setUnlocked] = React.useState<Set<string>>(() => new Set());
@@ -235,9 +235,9 @@ function EditForm({
   const paymentTouched = paymentKeys.some(isOpen) && encoded !== currentPayment.trim();
 
   const patch: Record<string, unknown> = {};
-  if (paymentTouched) patch.mserp_trypaymentstatus = encoded;
-  if (isOpen("opStatus") && opStatus !== currentOpStatus) patch.mserp_tryshipmentstatus = opStatus;
-  if (isOpen("note") && note !== currentNote) patch.mserp_trydescription = note;
+  if (paymentTouched) patch.mserp_dmopaymentstatus = encoded;
+  if (isOpen("opStatus") && opStatus !== currentOpStatus) patch.mserp_dmoshipmentstatus = opStatus;
+  if (isOpen("note") && note !== currentNote) patch.mserp_dmodescription = note;
   for (const m of MILESTONES) {
     if (isOpen(m.field) && dates[m.field] !== datePart(raw[m.field])) {
       patch[m.field] = withErpDay(raw[m.field], dates[m.field]);
@@ -473,7 +473,7 @@ export function ProjectEditDialog({ project, open, onOpenChange }: Props) {
       <DialogContent size="lg">
         {project && rowId && raw ? (
           <EditForm
-            key={`${rowId}::${String(raw.mserp_trypaymentstatus ?? "")}`}
+            key={`${rowId}::${String(raw.mserp_dmopaymentstatus ?? "")}`}
             project={project}
             rowId={rowId}
             raw={raw}

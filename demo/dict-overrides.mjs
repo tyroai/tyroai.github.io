@@ -30,6 +30,7 @@ const tr = {
     "team.member.pinar.bio",
   ],
   add: {
+    "spotlight.group.apps": "Uygulamalar",
     "team.member.deniz.role": "Ürün Yöneticisi",
     "team.member.deniz.bio":
       "tyro'nun ürün yönünü belirliyor; satış ve operasyon ekipleriyle birlikte çalışıyor.",
@@ -61,6 +62,7 @@ const en = {
   },
   drop: tr.drop,
   add: {
+    "spotlight.group.apps": "Apps",
     "team.member.deniz.role": "Product Manager",
     "team.member.deniz.bio":
       "Sets the product direction for tyro, working with sales and operations teams.",

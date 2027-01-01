@@ -3774,6 +3774,7 @@ export const strings = {
   "liveTranslate.open": "Canlı çeviri",
   "liveTranslate.openListening": "Canlı çeviri (dinliyor)",
   "voiceNote.open": "Sesli not",
+  "spotlight.group.apps": "Uygulamalar",
   "team.member.deniz.role": "Ürün Yöneticisi",
   "team.member.deniz.bio": "tyro'nun ürün yönünü belirliyor; satış ve operasyon ekipleriyle birlikte çalışıyor.",
   "team.member.elif.role": "Yapay Zekâ Mühendisi",

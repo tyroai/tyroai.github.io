@@ -20,7 +20,6 @@ import {
   SidebarHeader,
   useSidebar,
 } from "@/components/ui/sidebar"
-import { TyroLogo } from "@/components/brand/TyroLogo"
 import { BrandText } from "@/components/brand/BrandText"
 import { TyroAppSwitcher } from "@/tyro-brand/TyroAppSwitcher"
 import { rememberReturn, sectionOf } from "@/lib/sections"
@@ -166,17 +165,19 @@ export function AppSidebar({
             else onSelectActiveId?.("myspace")
             if (isMobile) setOpenMobile(false)
           }}
-          className="flex items-center gap-1.5 py-2 pl-[0.1875rem] pr-2 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:gap-0 group-data-[collapsible=icon]:px-0"
+          className="flex items-center gap-1.5 py-2 pl-[0.1875rem] pr-2 group-data-[collapsible=icon]:hidden"
         >
           {
 }
-          <TyroLogo size={28} className="hidden size-7 shrink-0 group-data-[collapsible=icon]:block group-data-[collapsible=icon]:-translate-x-px" aria-hidden="true" />
           <span className="flex max-w-[12.5rem] overflow-x-clip opacity-100 transition-[opacity,max-width] duration-200 ease-linear group-data-[collapsible=icon]:max-w-0 group-data-[collapsible=icon]:opacity-0">
             <BrandText suffix={section?.suffix} className="h-[18px]" />
           </span>
         </a>
         <span className="ml-auto pr-1 group-data-[collapsible=icon]:hidden">
           <TyroAppSwitcher current={section ? (section.key === "rm" ? "project" : "ticket") : "tyro"} navigate={navigate} />
+        </span>
+        <span className="hidden group-data-[collapsible=icon]:mx-auto group-data-[collapsible=icon]:block">
+          <TyroAppSwitcher mark={26} current={section ? (section.key === "rm" ? "project" : "ticket") : "tyro"} navigate={navigate} />
         </span>
       </SidebarHeader>
       <SidebarContent>

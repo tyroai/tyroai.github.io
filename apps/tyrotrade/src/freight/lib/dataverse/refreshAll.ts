@@ -41,12 +41,12 @@ import { TERMINAL_SEGMENT } from "@/lib/fixtures/world";
 export const SEGMENT_EXITS = { [TERMINAL_SEGMENT]: "2026-07-01" };
 
 function segmentExitClause(seg: string, effective: string): string {
-  return `not (mserp_tryprojectsegment eq '${seg}' and mserp_executionperiod ge ${effective}T00:00:00Z)`;
+  return `not (mserp_dmoprojectsegment eq '${seg}' and mserp_executionperiod ge ${effective}T00:00:00Z)`;
 }
 
 export const PROJECTS_FILTER = (() => {
   const trader = `mserp_maintraderid eq '${MAIN_TRADER_ID}'`;
-  const segment = "mserp_tryprojectsegment ne null";
+  const segment = "mserp_dmoprojectsegment ne null";
   const orChain = PROJECT_ID_EXCEPTIONS.map(
     (id) => `mserp_projid eq '${id}'`
   ).join(" or ");
@@ -65,7 +65,7 @@ export const PROJECTS_FILTER = (() => {
 export function describeProjectFilter(): string {
   const lines = [
     `• Ana trader (mserp_maintraderid) = ${MAIN_TRADER_ID} — istisnasız`,
-    "• Segment (mserp_tryprojectsegment) dolu (boş olmayan)",
+    "• Segment (mserp_dmoprojectsegment) dolu (boş olmayan)",
   ];
   if (PROJECT_ID_EXCEPTIONS.length > 0) {
     lines.push(
@@ -81,17 +81,17 @@ export function describeProjectFilter(): string {
 }
 
 export const ENTITY_SETS = {
-  projects: "mserp_etgtryprojecttableentities",
-  subProject: "mserp_trysubprojectentities",
-  subProjectDetail: "mserp_trysubprojectdetailsentities",
-  ship: "mserp_tryaiprojectshiprelationentities",
-  lines: "mserp_tryaiprojectlineentities",
-  expense: "mserp_tryaiotherexpenseentities",
-  actualExpense: "mserp_tryaifrtexpenselinedistlineentities",
-  purchase: "mserp_tryaivendinvoicetransentities",
-  salesTable: "mserp_tryaisalestableentities",
-  purchTable: "mserp_tryaipurchtableentities",
-  vesselTable: "mserp_tryvlxvesseltableentities",
+  projects: "mserp_extdmoprojecttableentities",
+  subProject: "mserp_dmosubprojectentities",
+  subProjectDetail: "mserp_dmosubprojectdetailsentities",
+  ship: "mserp_dmoaiprojectshiprelationentities",
+  lines: "mserp_dmoaiprojectlineentities",
+  expense: "mserp_dmoaiotherexpenseentities",
+  actualExpense: "mserp_dmoaifrtexpenselinedistlineentities",
+  purchase: "mserp_dmoaivendinvoicetransentities",
+  salesTable: "mserp_dmoaisalestableentities",
+  purchTable: "mserp_dmoaipurchtableentities",
+  vesselTable: "mserp_dmofleetvesseltableentities",
 } as const;
 
 export const FINANCING_SALES_IDS_CACHE = "financingSalesIds";
@@ -132,9 +132,9 @@ export function reconcileEstimatedExpense(
     for (const row of rows) {
       const projectNo = String(row[fk] ?? "").trim();
       if (!projectNo) continue;
-      const code = String(row.mserp_tryexpensetype ?? "").trim();
+      const code = String(row.mserp_dmoexpensetype ?? "").trim();
       const label = String(
-        row["mserp_tryexpensetype@OData.Community.Display.V1.FormattedValue"] ??
+        row["mserp_dmoexpensetype@OData.Community.Display.V1.FormattedValue"] ??
           code ??
           ""
       ).trim();
@@ -161,8 +161,8 @@ export function reconcileEstimatedExpense(
     }
     return m;
   };
-  const planMap = build(planRows, "mserp_tryplanprojectid");
-  const headerMap = build(headerRows, "mserp_etgtryprojid");
+  const planMap = build(planRows, "mserp_dmoplanprojectid");
+  const headerMap = build(headerRows, "mserp_extdmoprojid");
   const out: EstimatedExpenseAggregateRow[] = [];
   const allProjids = new Set<string>([
     ...planMap.keys(),
@@ -276,7 +276,7 @@ export function salesIntercompanyFilter(
 ): string {
   const exc = intercompanySalesExceptionsIn(projIds);
   if (exc.length === 0) return NON_INTERCOMPANY_FILTER;
-  const ors = exc.map((p) => `mserp_etgtryprojid eq '${p}'`).join(" or ");
+  const ors = exc.map((p) => `mserp_extdmoprojid eq '${p}'`).join(" or ");
   return (
     "(mserp_intercompanyinventtransid eq null" +
     " or mserp_intercompanyinventtransid eq ''" +
@@ -616,14 +616,14 @@ export async function refreshAllEntities(
           listAllByInChunked<Record<string, unknown>>(
             client,
             ENTITY_SETS.expense,
-            "mserp_tryplanprojectid",
+            "mserp_dmoplanprojectid",
             projids,
             { $select: EXPENSE_COLUMNS.join(","), $count: true }
           ),
           listAllByInChunked<Record<string, unknown>>(
             client,
             ENTITY_SETS.expense,
-            "mserp_etgtryprojid",
+            "mserp_extdmoprojid",
             projids,
             { $select: EXPENSE_COLUMNS.join(","), $count: true }
           ),
@@ -683,7 +683,7 @@ export async function refreshAllEntities(
       label: "Bütçe Toplamları",
       run: async () => {
         const result = await client.listAll<Record<string, unknown>>(
-          "mserp_tryaiprojectbudgetlineentities",
+          "mserp_dmoaiprojectbudgetlineentities",
           {
             $select: BUDGET_COLUMNS.join(","),
             $count: true,

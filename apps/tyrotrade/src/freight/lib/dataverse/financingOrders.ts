@@ -10,7 +10,7 @@ export async function fetchFinancingOrderIds(
   idField: "mserp_salesid" | "mserp_purchid"
 ): Promise<string[]> {
   const result = await client.listAll<Record<string, unknown>>(entitySet, {
-    $filter: `mserp_etgordertype eq ${FINANCING_ORDER_TYPE_CODE}`,
+    $filter: `mserp_extordertype eq ${FINANCING_ORDER_TYPE_CODE}`,
     $select: idField,
   });
   return result.value

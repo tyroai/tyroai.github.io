@@ -9,12 +9,12 @@ export interface NoteItem {
 
 export const NOTE_SIDES = [
   {
-    field: "mserp_trydemurragereasondesc",
-    dates: ["mserp_tryloadenddate", "mserp_trydeparturedatebl"],
+    field: "mserp_dmodemurragereasondesc",
+    dates: ["mserp_dmoloadenddate", "mserp_dmodeparturedatebl"],
   },
   {
-    field: "mserp_trydischargedemurragedesc",
-    dates: ["mserp_trydischargeenddate", "mserp_arrivaldate"],
+    field: "mserp_dmodischargedemurragedesc",
+    dates: ["mserp_dmodischargeenddate", "mserp_arrivaldate"],
   },
 ] as const;
 

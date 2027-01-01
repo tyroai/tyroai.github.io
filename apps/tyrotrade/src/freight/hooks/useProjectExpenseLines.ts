@@ -9,11 +9,11 @@ import { projectRealizedRows } from "@/freight/lib/dataverse/v2/realizedLines";
 
 const INVENTDIMB_ENTITY = "mserp_inventdimbientities";
 
-const DIST_ENTITY = "mserp_tryaifrtexpenselinedistlineentities";
+const DIST_ENTITY = "mserp_dmoaifrtexpenselinedistlineentities";
 
-const EXPENSE_ENTITY = "mserp_tryaiexpenselineentities";
+const EXPENSE_ENTITY = "mserp_dmoaiexpenselineentities";
 
-const EXPENSE_TABLE_ENTITY = "mserp_tryaiexpensetableentities";
+const EXPENSE_TABLE_ENTITY = "mserp_dmoaiexpensetableentities";
 
 const ACCOUNT_TYPE_CUSTOMER = 200000001;
 const COST_ACCOUNT_TYPES = new Set<number>([
@@ -31,7 +31,7 @@ function isFixingProject(projectNo: string): boolean {
   return projectNo.startsWith("FIX-");
 }
 
-const EXPENSE_REFMAP_ENTITY = "mserp_tryaiotherexpenseprojectlineentities";
+const EXPENSE_REFMAP_ENTITY = "mserp_dmoaiotherexpenseprojectlineentities";
 
 const IN_CHUNK_SIZE = 50;
 
@@ -70,7 +70,7 @@ function isReturnedYes(raw: unknown, formatted?: unknown): boolean {
   return raw === true || raw === 1 || raw === "1" || raw === 200000001;
 }
 
-const PROJECTS_MASTER_ENTITY = "mserp_etgtryprojecttableentities";
+const PROJECTS_MASTER_ENTITY = "mserp_extdmoprojecttableentities";
 const MAX_CACHE_ENTRIES = 60;
 
 interface CachedExpenseResult {
@@ -122,8 +122,8 @@ async function runExpenseChain(
         $select: "mserp_inventdimid",
       }),
       client.listAll<Record<string, unknown>>(EXPENSE_REFMAP_ENTITY, {
-        $filter: `mserp_etgtryprojid eq '${projectNo}'`,
-        $select: "mserp_tryexpensetype,mserp_refexpenseid",
+        $filter: `mserp_extdmoprojid eq '${projectNo}'`,
+        $select: "mserp_dmoexpensetype,mserp_refexpenseid",
       }),
       client.listAll<Record<string, unknown>>(EXPENSE_ENTITY, {
         $filter: `mserp_projectnum eq '${projectNo}'`,
@@ -160,7 +160,7 @@ async function runExpenseChain(
   const refMap = new Map<string, string>();
   if (refMapSettled.status === "fulfilled") {
     for (const r of refMapSettled.value.value) {
-      const k = String(r.mserp_tryexpensetype ?? "").trim();
+      const k = String(r.mserp_dmoexpensetype ?? "").trim();
       const v = String(r.mserp_refexpenseid ?? "").trim();
       if (k && v && !refMap.has(k)) refMap.set(k, v);
     }

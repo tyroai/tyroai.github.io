@@ -1,4 +1,4 @@
-import { useMemo } from "react"
+import { lazy, Suspense, useMemo } from "react"
 import { HugeiconsIcon } from "@hugeicons/react"
 import AiChat02Icon from "@hugeicons/core-free-icons/AiChat02Icon"
 import ArrowUpRight01Icon from "@hugeicons/core-free-icons/ArrowUpRight01Icon"
@@ -12,6 +12,8 @@ import { getDateTimeFormat } from "@/lib/intl-cache"
 import { peopleByOffice } from "@/lib/offices"
 import { STATUS } from "@/lib/graph"
 import { cn } from "@/lib/utils"
+
+const VitrinTek = lazy(() => import("@/features/dashboard/vitrin/Vitrin").then((m) => ({ default: m.VitrinTek })))
 
 const BUTTON =
   "inline-flex min-h-9 items-center justify-center gap-1.5 rounded-xl px-3 text-[0.75rem] font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11"
@@ -117,6 +119,12 @@ export function SpotlightPreview({ item, query, now, homeTz, act, close, onPeopl
         </div>
       )
     }
+    case "app":
+      return (
+        <Suspense fallback={null}>
+          <VitrinTek key={item.id} id={item.id} onOpen={close} />
+        </Suspense>
+      )
     case "ask":
       return (
         <div className="flex flex-col gap-3 p-4">

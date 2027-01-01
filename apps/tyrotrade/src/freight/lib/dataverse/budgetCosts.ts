@@ -17,7 +17,7 @@ import { normKey } from "@/freight/lib/keyNorm";
 
 export { normKey };
 
-const BUDGET_SET = "mserp_tryaimonthlybudgetplanningtableentities";
+const BUDGET_SET = "mserp_dmoaimonthlybudgetplanningtableentities";
 
 
 
@@ -76,13 +76,13 @@ export function monthLabel(monthKey: string, locale: string): string {
 
 
 interface RawBudgetRow {
-  mserp_trydataareaid?: string | null;
+  mserp_dmodataareaid?: string | null;
   mserp_costcenter?: string | null;
   mserp_ledgercategory?: string | null;
   mserp_fiscalperioddate?: string | null;
   mserp_annualbudgetamount?: number | null;
-  mserp_tryannualbudgetplanning_annualbudgetamount?: number | null;
-  mserp_tryannualbudgetplanning_fiscalperiod?: string | null;
+  mserp_dmoannualbudgetplanning_annualbudgetamount?: number | null;
+  mserp_dmoannualbudgetplanning_fiscalperiod?: string | null;
 }
 
 function monthKeyOf(stamp: string): string {
@@ -100,13 +100,13 @@ function warnOnce(msg: string): void {
 }
 
 const BUDGET_SELECT = [
-  "mserp_trydataareaid",
+  "mserp_dmodataareaid",
   "mserp_costcenter",
   "mserp_ledgercategory",
   "mserp_fiscalperioddate",
   "mserp_annualbudgetamount",
-  "mserp_tryannualbudgetplanning_annualbudgetamount",
-  "mserp_tryannualbudgetplanning_fiscalperiod",
+  "mserp_dmoannualbudgetplanning_annualbudgetamount",
+  "mserp_dmoannualbudgetplanning_fiscalperiod",
 ].join(",");
 
 function fallbackFilter(win: BudgetWindow, scope: CategoryScope): string {
@@ -173,7 +173,7 @@ export async function fetchBudgetCosts(
     if (categories === "open" && isRestrictedCategory(ledgerCategory)) continue;
     const category = isDefault ? ledgerCategory : categoryKey(ledgerCategory);
 
-    const companyCode = (r.mserp_trydataareaid ?? "").trim().toUpperCase();
+    const companyCode = (r.mserp_dmodataareaid ?? "").trim().toUpperCase();
 
     const monthKey = monthKeyOf(r.mserp_fiscalperioddate ?? "");
     if (!monthKey) continue;
@@ -186,10 +186,10 @@ export async function fetchBudgetCosts(
       category,
       ledgerCategory,
       monthKey,
-      fiscalPeriod: (r.mserp_tryannualbudgetplanning_fiscalperiod ?? "").trim(),
+      fiscalPeriod: (r.mserp_dmoannualbudgetplanning_fiscalperiod ?? "").trim(),
       monthlyBudgetUsd: Number(r.mserp_annualbudgetamount ?? 0) || 0,
       annualBudgetUsd:
-        Number(r.mserp_tryannualbudgetplanning_annualbudgetamount ?? 0) || 0,
+        Number(r.mserp_dmoannualbudgetplanning_annualbudgetamount ?? 0) || 0,
     });
   }
 

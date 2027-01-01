@@ -36,9 +36,9 @@ const FIELD_MAP = [
   ['mserp_companyid', 'string'], ['mserp_companyname', 'string'], ['mserp_itemid', 'string'], ['mserp_itemname', 'string'],
   ['mserp_inventcolorid', 'string'], ['mserp_sfilotid', 'string'], ['mserp_inventdimension1', 'string'], ['mserp_inventsizeid', 'string'],
   ['mserp_qty', 'decimal2'], ['mserp_inventsiteid', 'string'], ['mserp_inventsitename', 'string'], ['mserp_inventlocationid', 'string'],
-  ['mserp_inventlocationname', 'string'], ['mserp_inventbatchid', 'string'], ['mserp_vesselassignmentid', 'string'], ['mserp_etgproductlevel01name', 'string'],
-  ['_no_l2_code', 'string'], ['mserp_etgproductlevel02name', 'string'], ['_no_l3_code', 'string'], ['mserp_etgproductlevel03name', 'string'],
-  ['_no_l4_code', 'string'], ['mserp_etgproductlevel04name', 'string'], ['_no_l5_code', 'string'], ['_no_l5_name', 'string'],
+  ['mserp_inventlocationname', 'string'], ['mserp_inventbatchid', 'string'], ['mserp_vesselassignmentid', 'string'], ['mserp_extproductlevel01name', 'string'],
+  ['_no_l2_code', 'string'], ['mserp_extproductlevel02name', 'string'], ['_no_l3_code', 'string'], ['mserp_extproductlevel03name', 'string'],
+  ['_no_l4_code', 'string'], ['mserp_extproductlevel04name', 'string'], ['_no_l5_code', 'string'], ['_no_l5_name', 'string'],
   ['mserp_pricemst', 'decimal2'], ['mserp_pricesec', 'decimal4'], ['mserp_purchweav', 'decimal2'], ['mserp_purchfifo', 'int'],
   ['mserp_purchlifo', 'int'], ['mserp_prodweav', 'int'], ['mserp_prodfifo', 'int'], ['mserp_prodlifo', 'int'], ['mserp_purchfifo', 'int'],
 ];
@@ -79,8 +79,8 @@ export async function fetchErpData(_account, onStatus, onStep) {
 
 // ── Gösterge eğilimi ──
 const fold = (s) => String(s || '').replace(/[İIı]/g, 'i').toLowerCase();
-const FILTER_FIELD = { comp: 'mserp_companyname', urun: 'mserp_itemname', mense: 'mserp_inventcolorid', tesis: 'mserp_inventsitename', l2: 'mserp_etgproductlevel02name', l3: 'mserp_etgproductlevel03name' };
-const SEARCH_FIELDS = ['mserp_companyname', 'mserp_itemname', 'mserp_inventcolorid', 'mserp_inventsitename', 'mserp_inventlocationname', 'mserp_etgproductlevel01name', 'mserp_etgproductlevel02name', 'mserp_etgproductlevel03name', 'mserp_etgproductlevel04name'];
+const FILTER_FIELD = { comp: 'mserp_companyname', urun: 'mserp_itemname', mense: 'mserp_inventcolorid', tesis: 'mserp_inventsitename', l2: 'mserp_extproductlevel02name', l3: 'mserp_extproductlevel03name' };
+const SEARCH_FIELDS = ['mserp_companyname', 'mserp_itemname', 'mserp_inventcolorid', 'mserp_inventsitename', 'mserp_inventlocationname', 'mserp_extproductlevel01name', 'mserp_extproductlevel02name', 'mserp_extproductlevel03name', 'mserp_extproductlevel04name'];
 function filterRecords(f = {}) {
   return buildRawRecords().records.filter((r) => {
     if (!/^[123]/.test(r.mserp_itemid)) return false;

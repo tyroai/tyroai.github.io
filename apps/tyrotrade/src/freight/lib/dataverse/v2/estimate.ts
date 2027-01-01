@@ -5,9 +5,9 @@ import { V2, byProjects, str, withLegacyFallback } from "./core"
 
 const SELECT = [
   "mserp_projid",
-  "mserp_etgtryprojid",
-  "mserp_tryplanprojectid",
-  "mserp_tryexpensetype",
+  "mserp_extdmoprojid",
+  "mserp_dmoplanprojectid",
+  "mserp_dmoexpensetype",
   "mserp_expamountusdd",
   "mserp_expensename",
 ].join(",")
@@ -52,8 +52,8 @@ export function projectEstimateSplit(
     async () => {
       const rows = await fetchProjectEstimateRows(getDataverseClient(), projectNo)
       return {
-        plan: rows.filter((r) => str(r, "mserp_tryplanprojectid") === projectNo),
-        header: rows.filter((r) => str(r, "mserp_etgtryprojid") === projectNo),
+        plan: rows.filter((r) => str(r, "mserp_dmoplanprojectid") === projectNo),
+        header: rows.filter((r) => str(r, "mserp_extdmoprojid") === projectNo),
       }
     },
     () => legacy(projectNo),
@@ -62,5 +62,5 @@ export function projectEstimateSplit(
 }
 
 function rememberNames(rows: Record<string, unknown>[]): void {
-  primeExpenseNames(rows.map((r) => ({ code: str(r, "mserp_tryexpensetype"), name: str(r, "mserp_expensename") })))
+  primeExpenseNames(rows.map((r) => ({ code: str(r, "mserp_dmoexpensetype"), name: str(r, "mserp_expensename") })))
 }

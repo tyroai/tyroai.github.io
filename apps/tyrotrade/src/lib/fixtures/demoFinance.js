@@ -107,7 +107,7 @@ function fixedCostLines(budget) {
           n++
           journal += 3
           const line = {
-            mserp_tryaifixedcostlineentityid: `00012bec-0000-4000-8000-${pad(n, 12)}`,
+            mserp_dmoaifixedcostlineentityid: `00012bec-0000-4000-8000-${pad(n, 12)}`,
             mserp_company: company,
             mserp_companyname: COMPANY_NAMES[company.toUpperCase()] ?? company.toUpperCase(),
             mserp_mainaccountid: accs[Math.floor(R() * accs.length)],
@@ -146,7 +146,7 @@ function fixedCostLines(budget) {
     journal += 3
     const doc = Math.max(TODAY - 6 * DAY, Date.UTC(NOW.getUTCFullYear(), NOW.getUTCMonth(), 1))
     out.push({
-      mserp_tryaifixedcostlineentityid: `00012bec-0000-4000-8000-${pad(n, 12)}`,
+      mserp_dmoaifixedcostlineentityid: `00012bec-0000-4000-8000-${pad(n, 12)}`,
       mserp_company: company,
       mserp_companyname: COMPANY_NAMES[company.toUpperCase()] ?? company.toUpperCase(),
       mserp_mainaccountid: accs[0],
@@ -185,7 +185,7 @@ function moreFixedCostLines(startAt) {
           if (doc > TODAY) continue
           n++
           out.push({
-            mserp_tryaifixedcostlineentityid: `00012bec-0000-4000-8000-${pad(n, 12)}`,
+            mserp_dmoaifixedcostlineentityid: `00012bec-0000-4000-8000-${pad(n, 12)}`,
             mserp_company: company,
             mserp_companyname: COMPANY_NAMES[company.toUpperCase()] ?? company.toUpperCase(),
             mserp_mainaccountid: accs[Math.floor(r() * accs.length)],
@@ -222,14 +222,14 @@ function moreBudgets(startAt) {
         for (const { y, m } of fyMonths(fy)) {
           b++
           out.push({
-            mserp_tryaimonthlybudgetplanningtableentityid: `00012b4a-0000-4000-8000-${pad(b, 12)}`,
-            mserp_trydataareaid: MAIN_AREA,
+            mserp_dmoaimonthlybudgetplanningtableentityid: `00012b4a-0000-4000-8000-${pad(b, 12)}`,
+            mserp_dmodataareaid: MAIN_AREA,
             mserp_costcenter: center,
             mserp_ledgercategory: cat,
             mserp_fiscalperioddate: isoAt(Date.UTC(y, m - 1, 1)),
             mserp_annualbudgetamount: monthly,
-            mserp_tryannualbudgetplanning_annualbudgetamount: round(monthly * 12),
-            mserp_tryannualbudgetplanning_fiscalperiod: `${fy}-${fy + 1}`,
+            mserp_dmoannualbudgetplanning_annualbudgetamount: round(monthly * 12),
+            mserp_dmoannualbudgetplanning_fiscalperiod: `${fy}-${fy + 1}`,
           })
         }
       }
@@ -254,14 +254,14 @@ function plansAndBudgets() {
         months.forEach(({ y, m }, k) => {
           b++
           budget.push({
-            mserp_tryaimonthlybudgetplanningtableentityid: `00012b4a-0000-4000-8000-${pad(b, 12)}`,
-            mserp_trydataareaid: MAIN_AREA,
+            mserp_dmoaimonthlybudgetplanningtableentityid: `00012b4a-0000-4000-8000-${pad(b, 12)}`,
+            mserp_dmodataareaid: MAIN_AREA,
             mserp_costcenter: center,
             mserp_ledgercategory: cat,
             mserp_fiscalperioddate: isoAt(Date.UTC(y, m - 1, 1)),
             mserp_annualbudgetamount: monthly[k],
-            mserp_tryannualbudgetplanning_annualbudgetamount: annual,
-            mserp_tryannualbudgetplanning_fiscalperiod: `${fy}-${fy + 1}`,
+            mserp_dmoannualbudgetplanning_annualbudgetamount: annual,
+            mserp_dmoannualbudgetplanning_fiscalperiod: `${fy}-${fy + 1}`,
           })
           // Plan: geçmiş aylarda yok (gerçekleşen var), bu ay küçük bir kalan, sonraki aylar bütçeye yakın
           const key = monthKey(y, m)
@@ -270,8 +270,8 @@ function plansAndBudgets() {
             n++
             const day = key === CURRENT_KEY ? Math.min(28, NOW.getUTCDate() + 1) : 5 + Math.floor(R() * 20)
             planned.push({
-              mserp_tryaifixedcostprojectentityid: `00012b4c-0000-4000-8000-${pad(n, 12)}`,
-              mserp_trydataareaid: MAIN_AREA,
+              mserp_dmoaifixedcostprojectentityid: `00012b4c-0000-4000-8000-${pad(n, 12)}`,
+              mserp_dmodataareaid: MAIN_AREA,
               mserp_costcenter: center,
               mserp_ledgercategory: cat,
               mserp_fiscalperioddate: isoAt(Date.UTC(y, m - 1, day)),
@@ -468,7 +468,7 @@ function statementLines() {
 }
 
 export const FINANCE_TABLES = [
-  "mserp_tryaifixedcostlineentities", "mserp_tryaifixedcostprojectentities", "mserp_tryaimonthlybudgetplanningtableentities",
+  "mserp_dmoaifixedcostlineentities", "mserp_dmoaifixedcostprojectentities", "mserp_dmoaimonthlybudgetplanningtableentities",
   "mserp_generaljournalaccountentrybientities", "mserp_generaljournalentrybientities", "tyro_tradepnlmonths", "tyro_tradepnlstatementlines",
 ]
 
@@ -478,9 +478,9 @@ export function buildFinance() {
     const { planned, budget } = plansAndBudgets()
     const lines = fixedCostLines(budget)
     return {
-      mserp_tryaifixedcostlineentities: [...lines, ...moreFixedCostLines(20000)],
-      mserp_tryaifixedcostprojectentities: planned,
-      mserp_tryaimonthlybudgetplanningtableentities: [...budget, ...moreBudgets(budget.length)],
+      mserp_dmoaifixedcostlineentities: [...lines, ...moreFixedCostLines(20000)],
+      mserp_dmoaifixedcostprojectentities: planned,
+      mserp_dmoaimonthlybudgetplanningtableentities: [...budget, ...moreBudgets(budget.length)],
       mserp_generaljournalaccountentrybientities: [],
       // Fiş başlıkları yalnız ikinci defter katmanı sorulurken okunur; demoda bütün fişler ana defterde.
       mserp_generaljournalentrybientities: [],
@@ -599,7 +599,7 @@ export function fabricExposure() {
   })
   const demurrage = realized.filter((r) => /demur/i.test(r.mserp_description)).map(line)
   const detention = leaves.flatMap(({ row, meta: m }, i) => {
-    const usd = Number(/Detention (\d+) USD/.exec(row.mserp_trydischargedemurragedesc ?? "")?.[1])
+    const usd = Number(/Detention (\d+) USD/.exec(row.mserp_dmodischargedemurragedesc ?? "")?.[1])
     if (!usd) return []
     return [{
       projectNo: m.projid,

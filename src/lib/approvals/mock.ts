@@ -16,7 +16,7 @@ type Seed = {
 
 const TYPE: Record<Seed["kind"], string> = {
   leave: "BorAXAllowanceTransSelfServiceWFType",
-  expense: "TRYEmployeExpenseWFType",
+  expense: "DMOEmployeExpenseWFType",
   advance: "TrvCashAdvanceWFType",
   role: "FTBXPRMSelfServiceRoleRequestsWFType",
 }

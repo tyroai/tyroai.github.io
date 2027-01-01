@@ -8,7 +8,7 @@ import {
 } from "./demurrage";
 
 
-const ENTITY = "mserp_tryaiexpenselineentities";
+const ENTITY = "mserp_dmoaiexpenselineentities";
 const SELECT = [
   "mserp_expensenum",
   "mserp_expenseid",

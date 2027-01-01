@@ -32,9 +32,9 @@ export interface DemurrageProjectRow {
   invoices: { usd: number; date: string | null }[];
 }
 
-const EXPENSE_ENTITY = "mserp_tryaiexpenselineentities";
-const EXPENSE_TABLE_ENTITY = "mserp_tryaiexpensetableentities";
-const DIST_ENTITY = "mserp_tryaifrtexpenselinedistlineentities";
+const EXPENSE_ENTITY = "mserp_dmoaiexpenselineentities";
+const EXPENSE_TABLE_ENTITY = "mserp_dmoaiexpensetableentities";
+const DIST_ENTITY = "mserp_dmoaifrtexpenselinedistlineentities";
 const INVENTDIMB_ENTITY = "mserp_inventdimbientities";
 
 const FILTER_BUDGET = 2500;
@@ -227,7 +227,7 @@ async function resolveProjectOf(
   for (const d of dist) {
     const num = str(d, "mserp_expensenum");
     if (!num || projByExpenseNum.has(num)) continue;
-    const proj = str(d, "mserp_etgtryprojid");
+    const proj = str(d, "mserp_extdmoprojid");
     if (proj) {
       projByExpenseNum.set(num, proj);
       pendingDims.delete(num);
@@ -279,7 +279,7 @@ const LINE_SELECT = [
   "mserp_amountcur",
   "mserp_projectnum",
 ].join(",");
-const DIST_SELECT = "mserp_expensenum,mserp_etgtryprojid,mserp_inventdimid";
+const DIST_SELECT = "mserp_expensenum,mserp_extdmoprojid,mserp_inventdimid";
 const HEADER_SELECT = [
   "mserp_expensenum",
   "mserp_accounttype",

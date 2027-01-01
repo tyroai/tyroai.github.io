@@ -51,7 +51,10 @@ export function OrbGlyph({ cx, cy, r, id, mono = false, variant = "renk" }) {
     <g>
       <defs>
         <radialGradient id={`${id}-b`} gradientUnits="userSpaceOnUse" cx={cx - 34 * k} cy={cy - 42 * k} r={172 * k}>
-          {s.body.map(stop)}
+          {/* Koyu temada tonlar değişkenle açılır (orbTone.js) */}
+          {s.body.map(([offset, color], i) => (
+            <stop key={i} offset={offset} style={{ stopColor: `var(--tyro-b${i}, ${color})` }} />
+          ))}
         </radialGradient>
         <radialGradient id={`${id}-d`} gradientUnits="userSpaceOnUse" cx={cx - 12 * k} cy={cy - 16 * k} r={118 * k}>
           <stop offset="0.62" stopColor={s.depth} stopOpacity="0" />

@@ -16,7 +16,7 @@ import {
   type BudgetWindow,
 } from "@/freight/lib/dataverse/budgetCosts";
 
-const PLANNED_SET = "mserp_tryaifixedcostprojectentities";
+const PLANNED_SET = "mserp_dmoaifixedcostprojectentities";
 
 export type PlannedCostRow = BudgetCostRow & {
   description: string;
@@ -32,7 +32,7 @@ export { budgetMonthWindow as plannedMonthWindow };
 export type { BudgetWindow as PlannedWindow };
 
 const PLANNED_SELECT = [
-  "mserp_trydataareaid",
+  "mserp_dmodataareaid",
   "mserp_costcenter",
   "mserp_ledgercategory",
   "mserp_fiscalperioddate",
@@ -71,7 +71,7 @@ function warnOnce(msg: string): void {
 }
 
 interface RawPlannedRow {
-  mserp_trydataareaid?: string | null;
+  mserp_dmodataareaid?: string | null;
   mserp_costcenter?: string | null;
   mserp_ledgercategory?: string | null;
   mserp_fiscalperioddate?: string | null;
@@ -140,7 +140,7 @@ export async function fetchPlannedCosts(
     const category = normKey(r.mserp_ledgercategory ?? "");
     if (!CATEGORY_SET.has(category)) continue;
 
-    const companyCode = (r.mserp_trydataareaid ?? "").trim().toUpperCase();
+    const companyCode = (r.mserp_dmodataareaid ?? "").trim().toUpperCase();
 
     const monthKey = monthKeyOf(r.mserp_fiscalperioddate ?? "");
     if (!monthKey) continue;

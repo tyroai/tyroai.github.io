@@ -22,7 +22,7 @@ export async function fetchAccrualInvoices(
   const wanted = ACCRUAL_INVOICES.filter((l) => projids.includes(l.project))
   if (wanted.length === 0) return out
   const $filter = wanted
-    .map((l) => `(mserp_invoiceid eq '${l.invoice}' and mserp_trydataareaid eq '${l.company}')`)
+    .map((l) => `(mserp_invoiceid eq '${l.invoice}' and mserp_dmodataareaid eq '${l.company}')`)
     .join(" or ")
   let lines: Record<string, unknown>[]
   try {
@@ -35,7 +35,7 @@ export async function fetchAccrualInvoices(
     const mine = lines.filter(
       (r) =>
         str(r, "mserp_invoiceid") === l.invoice &&
-        str(r, "mserp_trydataareaid").toLowerCase() === l.company &&
+        str(r, "mserp_dmodataareaid").toLowerCase() === l.company &&
         num(r.mserp_side) === 1,
     )
     if (mine.length === 0 || mine.some((r) => (str(r, "mserp_currencycode").toUpperCase() || "USD") !== "USD")) continue

@@ -4,7 +4,7 @@ import { PROJECT_COLUMNS } from "@/freight/lib/dataverse/columnOrder";
 import { BOARD_COLUMNS, NO_SEGMENT, groupBySegment, isOpen, type Group, type Row } from "./model";
 
 
-export const SEGMENT_FIELD = "mserp_tryprojectsegment";
+export const SEGMENT_FIELD = "mserp_dmoprojectsegment";
 export const COLUMN_ORDER_ID = "projects";
 export const FLAT = "\u0000all";
 export const KEEP_COLUMNS: ReadonlySet<string> = new Set(["mserp_projid", "mserp_projname", "mserp_status"]);

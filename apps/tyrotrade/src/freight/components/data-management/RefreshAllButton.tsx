@@ -73,7 +73,7 @@ export function RefreshAllButton({
       );
     } else {
       const cached = readCache(
-        "mserp_etgtryprojecttableentities"
+        "mserp_extdmoprojecttableentities"
       );
       const projectCount = cached?.totalCount ?? cached?.value.length;
       refreshToast.success({

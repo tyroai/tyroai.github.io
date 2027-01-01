@@ -171,7 +171,7 @@ export function savedDecisions() {
 
 const FV = "@OData.Community.Display.V1.FormattedValue"
 /** Kararın dokunabildiği sütunlar */
-const COLUMNS = ["mserp_arrivaldate", "mserp_tryestimatedtimeofarrival", "mserp_vesselname", "mserp_imonumber", "mserp_vessel", "mserp_vessel_bigint", "mserp_charterepartyname", "mserp_voyagestatus", "mserp_tryshipmentstatus"]
+const COLUMNS = ["mserp_arrivaldate", "mserp_dmoestimatedtimeofarrival", "mserp_vesselname", "mserp_imonumber", "mserp_vessel", "mserp_vessel_bigint", "mserp_charterepartyname", "mserp_voyagestatus", "mserp_dmoshipmentstatus"]
 /** Kararların dokunduğu sütunların karardan önceki hâli. */
 export const rowBase = (row) => Object.fromEntries(COLUMNS.flatMap((c) => [[c, row[c]], ...(`${c}${FV}` in row ? [[`${c}${FV}`, row[`${c}${FV}`]]] : [])]))
 
@@ -186,9 +186,9 @@ export function rowPatch(id, d) {
   }
   const named = d?.vessel?.[id]
   if (named) {
-    Object.assign(out, { mserp_vesselname: named.name, mserp_imonumber: named.imo, mserp_vessel: named.rec, mserp_vessel_bigint: named.rec, mserp_charterepartyname: named.owner, mserp_voyagestatus: 200000001, mserp_tryshipmentstatus: "Vessel nominated, awaiting laycan." })
+    Object.assign(out, { mserp_vesselname: named.name, mserp_imonumber: named.imo, mserp_vessel: named.rec, mserp_vessel_bigint: named.rec, mserp_charterepartyname: named.owner, mserp_voyagestatus: 200000001, mserp_dmoshipmentstatus: "Vessel nominated, awaiting laycan." })
     out[`mserp_voyagestatus${FV}`] = "Nominated"
-    date("mserp_tryestimatedtimeofarrival", named.loadEta, false)
+    date("mserp_dmoestimatedtimeofarrival", named.loadEta, false)
     date("mserp_arrivaldate", named.eta, true)
   }
   if (d?.eta?.[id]) date("mserp_arrivaldate", d.eta[id].to, true)

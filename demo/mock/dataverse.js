@@ -70,7 +70,7 @@ export async function handleDataverse({ url, method, headers, body, ctx }) {
       if (method === "POST") return json({ tyro_chatfileid: uid("file") }, 201)
       return noContent()
     }
-    if (set === "mserp_tryaiemployeexpenseentities" && method === "POST") {
+    if (set === "mserp_dmoaiemployeexpenseentities" && method === "POST") {
       const no = `HRMS-${String(++dv.seq).padStart(6, "0")}`
       const id = uid("exp")
       dv.expenseHeaders.unshift({
@@ -80,11 +80,11 @@ export async function handleDataverse({ url, method, headers, body, ctx }) {
         mserp_transdate: data?.mserp_transdate ?? new Date().toISOString().slice(0, 10),
         mserp_explanation: data?.mserp_explanation ?? "",
       })
-      return json({ mserp_expnumber: no, mserp_tryaiemployeexpenseentityid: id }, 201, {
+      return json({ mserp_expnumber: no, mserp_dmoaiemployeexpenseentityid: id }, 201, {
         "OData-EntityId": `https://${host}/api/data/v9.2/${set}(${id})`,
       })
     }
-    if (set === "mserp_tryaiboraxallowancetransselfentities" && method === "POST") {
+    if (set === "mserp_dmoaipayrollallowancetransselfentities" && method === "POST") {
       const id = uid("leave")
       dv.leaves.push({
         mserp_boraxallowancetransselfserviceentityid: id,
@@ -134,13 +134,13 @@ export async function handleDataverse({ url, method, headers, body, ctx }) {
 
   // ───────── okumalar: İK / F&O ortamı ─────────
   switch (set) {
-    case "mserp_tryaiworkersentities": {
+    case "mserp_dmoaiworkersentities": {
       const aliases = eqValues(url, "mserp_userinfo_networkalias")
       const people = aliases.length ? aliases.map((a) => personByAlias(a.toLowerCase())).filter(Boolean) : []
       const rows = people.length ? people.map((p) => workerRow(p)) : [workerRow()]
       return list(host, rows)
     }
-    case "mserp_tryaiallowancesummaryentities": {
+    case "mserp_dmoaiallowancesummaryentities": {
       const aliases = eqValues(url, "mserp_networkalias")
       const people = aliases.map((a) => personByAlias(a.toLowerCase())).filter(Boolean)
       return list(host, (people.length ? people : [byMail(PERSONA.mail)]).map((p) => allowanceRow(p)))
@@ -153,11 +153,11 @@ export async function handleDataverse({ url, method, headers, body, ctx }) {
       if (ids.length > 1) return list(host, [...dv.leaves, ...dv.teamLeaves])
       return list(host, dv.leaves)
     }
-    case "mserp_tryaiworkflowtrackingstatustableentities":
+    case "mserp_dmoaiworkflowtrackingstatustableentities":
       return list(host, [])
-    case "mserp_tryaiemployeexpensetransentities":
+    case "mserp_dmoaiemployeexpensetransentities":
       return list(host, dv.expenseLines)
-    case "mserp_tryaiemployeexpenseentities":
+    case "mserp_dmoaiemployeexpenseentities":
       return list(host, dv.expenseHeaders)
     case "mserp_trvcashadvanceentities":
       return list(host, dv.advances)
@@ -165,7 +165,7 @@ export async function handleDataverse({ url, method, headers, body, ctx }) {
       return list(host, [
         { mserp_personnelnumber: workerRow().mserp_borax_oldemplid, mserp_legalentityid: "TYTC", mserp_employmentstartdate: `${hiredOn(ME)}T00:00:00Z` },
       ])
-    case "mserp_tryhcmemploymentdetaildomesticactiveviewentities": {
+    case "mserp_dmohcmemploymentdetaildomesticactiveviewentities": {
       const mails = eqValues(url, "mserp_mail").map((x) => x.toLowerCase())
       const pns = eqValues(url, "mserp_personnelnumber")
       let rows = dv.roster
@@ -173,7 +173,7 @@ export async function handleDataverse({ url, method, headers, body, ctx }) {
       else if (pns.length) rows = rows.filter((r) => pns.includes(r.mserp_personnelnumber))
       return list(host, rows)
     }
-    case "mserp_tryaiexpensedelegationentities":
+    case "mserp_dmoaiexpensedelegationentities":
       return list(host, [])
   }
 

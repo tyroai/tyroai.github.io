@@ -1,13 +1,13 @@
 
 export const V2 = {
-  voyage: "mserp_tryaivoyageentities",
-  projectLine: "mserp_tryaiprojlineentities",
-  subProject: "mserp_tryaiprojsubprojectentities",
-  subProjectDetail: "mserp_tryaiprojsubprojectdetailentities",
-  estimate: "mserp_tryaiprojestexpenseentities",
-  invoiceLine: "mserp_tryaiprojinvoicelineentities",
-  realizedExpense: "mserp_tryaiprojrealizedexpenseentities",
-  fixedCostLine: "mserp_tryaifixedcostlineentities",
+  voyage: "mserp_dmoaivoyageentities",
+  projectLine: "mserp_dmoaiprojlineentities",
+  subProject: "mserp_dmoaiprojsubprojectentities",
+  subProjectDetail: "mserp_dmoaiprojsubprojectdetailentities",
+  estimate: "mserp_dmoaiprojestexpenseentities",
+  invoiceLine: "mserp_dmoaiprojinvoicelineentities",
+  realizedExpense: "mserp_dmoaiprojrealizedexpenseentities",
+  fixedCostLine: "mserp_dmoaifixedcostlineentities",
 } as const
 
 export function started<T>(p: Promise<T>): Promise<T> {

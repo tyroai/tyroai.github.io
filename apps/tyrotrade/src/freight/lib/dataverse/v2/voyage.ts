@@ -2,12 +2,12 @@ import type { DataverseClient } from "../client"
 import { PROJECT_COLUMNS, SHIP_COLUMNS, VESSEL_TABLE_COLUMNS } from "../columnOrder"
 import { V2, num, pick, str } from "./core"
 
-const SHIP_ID = "mserp_tryaiprojectshiprelationentityid"
-const OLD_SHIP_SET = "mserp_tryaiprojectshiprelationentities"
+const SHIP_ID = "mserp_dmoaiprojectshiprelationentityid"
+const OLD_SHIP_SET = "mserp_dmoaiprojectshiprelationentities"
 
 const SHIP_RENAME: Readonly<Record<string, string>> = {
-  mserp_tryprojectsegment: "mserp_shiptryprojectsegment",
-  mserp_tryexpenseprojecttype: "mserp_shiptryexpenseprojecttype",
+  mserp_dmoprojectsegment: "mserp_shipdmoprojectsegment",
+  mserp_dmoexpenseprojecttype: "mserp_shipdmoexpenseprojecttype",
 }
 
 export async function fetchVoyages(
@@ -21,11 +21,11 @@ export async function fetchVoyages(
 export async function fetchShipRowIds(client: DataverseClient): Promise<Map<string, string>> {
   try {
     const res = await client.listAll<Record<string, unknown>>(OLD_SHIP_SET, {
-      $select: `${SHIP_ID},mserp_tryshipprojid`,
+      $select: `${SHIP_ID},mserp_dmoshipprojid`,
     })
     const out = new Map<string, string>()
     for (const r of res.value) {
-      const p = str(r, "mserp_tryshipprojid")
+      const p = str(r, "mserp_dmoshipprojid")
       if (p && !out.has(p)) out.set(p, str(r, SHIP_ID))
     }
     return out
@@ -43,7 +43,7 @@ export function toShipRow(
   v: Record<string, unknown>,
   ids: Map<string, string>,
 ): Record<string, unknown> | null {
-  const projId = str(v, "mserp_tryshipprojid")
+  const projId = str(v, "mserp_dmoshipprojid")
   if (!projId) return null
   const row = pick(v, SHIP_COLUMNS.filter((c) => c !== SHIP_ID), SHIP_RENAME)
   row.mserp_vesselname = v.mserp_vesselname ?? null

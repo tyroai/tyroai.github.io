@@ -10,24 +10,24 @@ import { dvFetch, dvViaApi } from "@/lib/dvTransport";
 const dataverseUrl = FREIGHT_DATAVERSE_URL.replace(/\/$/, "");
 
 export const SHIP_DATE_FIELDS = [
-  "mserp_tryestimatedtimeofarrival",
-  "mserp_trynoraccepteddate",
-  "mserp_tryloadstartdate",
-  "mserp_tryloadenddate",
-  "mserp_trydeparturedatebl",
+  "mserp_dmoestimatedtimeofarrival",
+  "mserp_dmonoraccepteddate",
+  "mserp_dmoloadstartdate",
+  "mserp_dmoloadenddate",
+  "mserp_dmodeparturedatebl",
   "mserp_arrivaldate",
-  "mserp_tryarrivalconfirmdate",
-  "mserp_trydischargestartdate",
-  "mserp_trydischargeenddate",
+  "mserp_dmoarrivalconfirmdate",
+  "mserp_dmodischargestartdate",
+  "mserp_dmodischargeenddate",
 ] as const;
 
-export const SHIP_RELATION_SET = "mserp_tryaiprojectshiprelationentities";
+export const SHIP_RELATION_SET = "mserp_dmoaiprojectshiprelationentities";
 
 const WRITABLE: Record<string, ReadonlySet<string>> = {
   [SHIP_RELATION_SET]: new Set<string>([
-    "mserp_trypaymentstatus",
-    "mserp_tryshipmentstatus",
-    "mserp_trydescription",
+    "mserp_dmopaymentstatus",
+    "mserp_dmoshipmentstatus",
+    "mserp_dmodescription",
     ...SHIP_DATE_FIELDS,
   ]),
 };

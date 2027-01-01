@@ -359,7 +359,7 @@ export const POST_PATCHES = [
     file: "src/components/layout/Sidebar.jsx",
     find: '        </a>\n      </SidebarHeader>',
     replace:
-      '        </a>\n        <span className="ml-auto pr-1 group-data-[collapsible=icon]:hidden">\n          <TyroAppSwitcher current={section ? (section.key === "rm" ? "project" : "ticket") : "tyro"} navigate={navigate} />\n        </span>\n      </SidebarHeader>',
+      '        </a>\n        <span className="ml-auto pr-1 group-data-[collapsible=icon]:hidden">\n          <TyroAppSwitcher current={section ? (section.key === "rm" ? "project" : "ticket") : "tyro"} navigate={navigate} />\n        </span>\n        <span className="hidden group-data-[collapsible=icon]:mx-auto group-data-[collapsible=icon]:block">\n          <TyroAppSwitcher mark={26} current={section ? (section.key === "rm" ? "project" : "ticket") : "tyro"} navigate={navigate} />\n        </span>\n      </SidebarHeader>',
   },
   {
     // Uygulama adı kenar çubuğunda alt uygulamalarla aynı boyda (`BRAND_HEIGHT` = 18 px).
@@ -371,6 +371,79 @@ export const POST_PATCHES = [
     file: "src/components/layout/Sidebar.jsx",
     find: 'import { BrandText } from "@/components/brand/BrandText"',
     replace: 'import { BrandText } from "@/components/brand/BrandText"\nimport { TyroAppSwitcher } from "@/tyro-brand/TyroAppSwitcher"',
+  },
+  // Aramada tyro uygulamaları: adla da işle de bulunur ("imza", "gemi"), yanında uygulamanın canlı çizimi
+  // (demo/overlay › spotlight/spotlightApps.js ve vitrin/Vitrin.jsx › VitrinTek).
+  {
+    file: "src/components/common/spotlight/useSpotlightGroups.js",
+    find: "    return { pages, admin, deep, today, external, actions }",
+    replace: "    return { pages, admin, deep, today, external, actions, apps: spotlightApps() }",
+  },
+  {
+    file: "src/components/common/spotlight/useSpotlightGroups.js",
+    find: 'import { recentItems } from "./spotlightRecent"',
+    replace: 'import { spotlightApps } from "./spotlightApps"\nimport { recentItems } from "./spotlightRecent"',
+  },
+  {
+    file: "src/components/common/spotlight/useSpotlightGroups.js",
+    find: '      out.push({ id: "actions", items: catalog.actions })\n',
+    replace: '      out.push({ id: "apps", items: catalog.apps })\n      out.push({ id: "actions", items: catalog.actions })\n',
+  },
+  {
+    file: "src/components/common/spotlight/useSpotlightGroups.js",
+    find: '    if (on("people") && dir.status === STATUS.ready && q.length >= PEOPLE_MIN) {',
+    replace:
+      '    const apps = scope === "all" ? topScored(catalog.apps, (it) => itemScore(it.label, it.keys, q), 3) : []\n    if (apps.length) out.push({ id: "apps", items: apps })\n    if (on("people") && dir.status === STATUS.ready && q.length >= PEOPLE_MIN) {',
+  },
+  {
+    file: "src/components/common/spotlight/Spotlight.jsx",
+    find: '      case "external":\n        window.open(item.href, "_blank", "noopener,noreferrer")\n        return close()\n',
+    replace:
+      '      case "app":\n        close()\n        return openAppUrl(item.path)\n      case "external":\n        window.open(item.href, "_blank", "noopener,noreferrer")\n        return close()\n',
+  },
+  {
+    file: "src/components/common/spotlight/Spotlight.jsx",
+    find: 'import { SCOPES, useSpotlightGroups } from "./useSpotlightGroups"',
+    replace: 'import { openAppUrl } from "@/lib/appLink"\nimport { SCOPES, useSpotlightGroups } from "./useSpotlightGroups"',
+  },
+  {
+    file: "src/components/common/spotlight/SpotlightRow.jsx",
+    find: '            item.label\n          ) : (',
+    replace:
+      '            item.label\n          ) : item.kind === "app" ? (\n            <TyroBrandWord product={item.word} height={14} fixed={false} className="my-0.5 !h-3.5 !w-auto" />\n          ) : (',
+  },
+  {
+    file: "src/components/common/spotlight/SpotlightRow.jsx",
+    find: 'import { SpotlightMark } from "./SpotlightMark"',
+    replace: 'import { TyroBrandWord } from "@/tyro-brand/TyroBrand"\nimport { SpotlightMark } from "./SpotlightMark"',
+  },
+  {
+    file: "src/components/common/spotlight/SpotlightRow.jsx",
+    find: '  const icon =\n    item.kind === "office"',
+    replace:
+      '  if (item.kind === "app")\n    return (\n      <span\n        aria-hidden="true"\n        className={cn(TILE, "text-[var(--tl)] dark:text-[var(--td)]")}\n        style={{ "--tl": item.tone, "--td": item.toneDark, background: "color-mix(in oklab, currentColor 12%, transparent)" }}\n      >\n        <HugeiconsIcon icon={item.icon} className="size-4" strokeWidth={1.9} />\n      </span>\n    )\n  const icon =\n    item.kind === "office"',
+  },
+  {
+    file: "src/components/common/spotlight/SpotlightRow.jsx",
+    find: '    case "external":\n      return item.sub',
+    replace: '    case "app":\n    case "external":\n      return item.sub',
+  },
+  {
+    file: "src/components/common/spotlight/SpotlightPreview.jsx",
+    find: '    case "ask":\n',
+    replace:
+      '    case "app":\n      return (\n        <Suspense fallback={null}>\n          <VitrinTek key={item.id} id={item.id} onOpen={close} />\n        </Suspense>\n      )\n    case "ask":\n',
+  },
+  {
+    file: "src/components/common/spotlight/SpotlightPreview.jsx",
+    find: 'import { useMemo } from "react"',
+    replace: 'import { lazy, Suspense, useMemo } from "react"',
+  },
+  {
+    file: "src/components/common/spotlight/SpotlightPreview.jsx",
+    find: 'const BUTTON =',
+    replace:
+      'const VitrinTek = lazy(() => import("@/features/dashboard/vitrin/Vitrin").then((m) => ({ default: m.VitrinTek })))\n\nconst BUTTON =',
   },
   // İETT widget'ı kaynakta bir sunucu fonksiyonuna (`api/iett`) dayanıyor; demoda yok, katalogda sunulmaz.
   {

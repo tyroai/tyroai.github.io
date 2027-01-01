@@ -215,3 +215,20 @@ export function VitrinSerit({ ids }) {
     </div>
   )
 }
+
+/** Tek pencere (arama önizlemesi): açılır açılmaz uyanık. `onOpen`: geçiş başlayınca arama penceresi kapanır. */
+export function VitrinTek({ id, onOpen }) {
+  const urun = TYRO_APPS.find((a) => a.id === id)
+  const kayit = useCallback((el, hal) => {
+    const s = setTimeout(hal.uyan, 60)
+    return () => clearTimeout(s)
+  }, [])
+  if (!urun || !ENSTRUMAN[id]) return null
+  return (
+    <div className="vt vt-tek" onClick={(e) => !e.metaKey && !e.ctrlKey && !e.shiftKey && onOpen?.()}>
+      <div className="vt-kagit">
+        <Pencere key={id} app={{ id, url: urun.path }} urun={urun} kayit={kayit} yalin />
+      </div>
+    </div>
+  )
+}

@@ -16,7 +16,7 @@ export function useInspectorSegmentScope(all: Project[], projectRows: Row[], sub
     if (scope === "all") return null;
     const projIds = new Set(
       projectRows
-        .filter((r) => scope.has(String(r["mserp_tryprojectsegment"] ?? "")))
+        .filter((r) => scope.has(String(r["mserp_dmoprojectsegment"] ?? "")))
         .map((r) => String(r["mserp_projid"] ?? "")),
     );
     const subIds = new Set(

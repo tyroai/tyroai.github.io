@@ -13,6 +13,7 @@ import { searchOffices } from "@/lib/offices"
 import { searchPeople } from "@/lib/peopleIndex"
 import { ACTIONS, ADMIN_PAGES, DEEP, EXTERNAL, PAGES, TODAY } from "./spotlightCatalog"
 import { faqScore, itemScore, orderGroups, topScored } from "./spotlightMatch"
+import { spotlightApps } from "./spotlightApps"
 import { recentItems } from "./spotlightRecent"
 import { useSpotlightFiles } from "./useSpotlightFiles"
 
@@ -69,7 +70,7 @@ export function useSpotlightGroups({ open, query, scope }) {
       icon: a.icon,
       keys: a.keys,
     }))
-    return { pages, admin, deep, today, external, actions }
+    return { pages, admin, deep, today, external, actions, apps: spotlightApps() }
   }, [t, canOpen, isAuthzAdmin])
 
   const groups = useMemo(() => {
@@ -101,10 +102,13 @@ export function useSpotlightGroups({ open, query, scope }) {
       if (recent.length) out.push({ id: "recent", items: recent })
       if (catalog.today.length) out.push({ id: "today", items: catalog.today })
       out.push({ id: "pages", items: [...catalog.pages, ...catalog.admin] })
+      out.push({ id: "apps", items: catalog.apps })
       out.push({ id: "actions", items: catalog.actions })
       out.push({ id: "external", items: catalog.external })
       return out
     }
+    const apps = scope === "all" ? topScored(catalog.apps, (it) => itemScore(it.label, it.keys, q), 3) : []
+    if (apps.length) out.push({ id: "apps", items: apps })
     if (on("people") && dir.status === STATUS.ready && q.length >= PEOPLE_MIN) {
       const hits = searchPeople(dir.index, q)
       const items = hits.slice(0, limit.people).map((r) => personItem(r.person, r))

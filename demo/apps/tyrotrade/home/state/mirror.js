@@ -6,9 +6,9 @@ import { tradeWorld } from "@/lib/fixtures/demoTrade"
 import { rowPatch } from "@/lib/fixtures/fleet"
 import { EXPENSES } from "@/lib/fixtures/world"
 
-const SHIPS = "mserp_tryaiprojectshiprelationentities"
-const TABLES = ["mserp_tryaivoyageentities", SHIPS, "mserp_etgtryprojecttableentities"]
-const COSTS = "mserp_tryaiprojestexpenseentities", COST_CACHE = "estimatedExpenseAggregateByProject"
+const SHIPS = "mserp_dmoaiprojectshiprelationentities"
+const TABLES = ["mserp_dmoaivoyageentities", SHIPS, "mserp_extdmoprojecttableentities"]
+const COSTS = "mserp_dmoaiprojestexpenseentities", COST_CACHE = "estimatedExpenseAggregateByProject"
 const FREIGHT = EXPENSES.freight[0]
 const round = (v) => Math.round(v * 100) / 100
 
@@ -30,7 +30,7 @@ function cached(wants) {
   const c = readCache(SHIPS)
   let hit = false
   const value = c?.value.map((r) => {
-    const want = wants.get(r.mserp_tryshipprojid)
+    const want = wants.get(r.mserp_dmoshipprojid)
     const diff = Object.entries(want ?? {}).filter(([k, v]) => k.split("@")[0] in r && r[k] !== v)
     if (!diff.length) return r
     hit = true
@@ -40,7 +40,7 @@ function cached(wants) {
 }
 
 function freight(no, usd) {
-  for (const r of getTable(COSTS) ?? []) if (r.mserp_projid === no && r.mserp_tryexpensetype === FREIGHT) r.mserp_expamountusdd = usd
+  for (const r of getTable(COSTS) ?? []) if (r.mserp_projid === no && r.mserp_dmoexpensetype === FREIGHT) r.mserp_expamountusdd = usd
   const c = readCache(COST_CACHE)
   if (c?.value.some((r) => r.projectNo === no && r.expenseTypeCode === FREIGHT && r.totalUnitUsd !== usd))
     writeCache(COST_CACHE, { ...c, value: c.value.map((r) => (r.projectNo === no && r.expenseTypeCode === FREIGHT ? { ...r, totalUnitUsd: usd } : r)) })

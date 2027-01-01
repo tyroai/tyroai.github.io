@@ -53,11 +53,11 @@ export async function fetchRealizedByMonthForProjects(
     listAllByInChunked<Record<string, unknown>>(
       client,
       SALES_SIDE.entitySet,
-      "mserp_etgtryprojid",
+      "mserp_extdmoprojid",
       cleanProjids,
       {
         $select:
-          "mserp_etgtryprojid,mserp_salesid,mserp_salesname,mserp_invoicedate,mserp_qty,mserp_lineamount,mserp_currencycode,mserp_itemid",
+          "mserp_extdmoprojid,mserp_salesid,mserp_salesname,mserp_invoicedate,mserp_qty,mserp_lineamount,mserp_currencycode,mserp_itemid",
       },
       undefined,
       salesIntercompanyFilter(cleanProjids)
@@ -139,7 +139,7 @@ export function bucketRealizedByMonth(
       entry.purchaseUsd += usd;
     }
   };
-  for (const r of sales) add(r, "mserp_etgtryprojid", true);
+  for (const r of sales) add(r, "mserp_extdmoprojid", true);
   for (const r of purchases) add(r, "mserp_purchtable_etgtryprojid", false);
   const rows: RealizedByMonthRow[] = [];
   for (const [key, e] of agg) {

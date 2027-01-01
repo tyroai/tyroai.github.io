@@ -3,10 +3,10 @@ import { PROJECT_COLUMNS, PROJECT_LINE_COLUMNS, SHIP_COLUMNS } from "./columnOrd
 import { replaceCachedRowsFor } from "@/freight/lib/storage/entityCache";
 
 
-const SHIP_SET = "mserp_tryaiprojectshiprelationentities";
-const PROJECT_SET = "mserp_etgtryprojecttableentities";
-const LINES_SET = "mserp_tryaiprojectlineentities";
-const SHIP_ID = "mserp_tryaiprojectshiprelationentityid";
+const SHIP_SET = "mserp_dmoaiprojectshiprelationentities";
+const PROJECT_SET = "mserp_extdmoprojecttableentities";
+const LINES_SET = "mserp_dmoaiprojectlineentities";
+const SHIP_ID = "mserp_dmoaiprojectshiprelationentityid";
 
 function odataString(value: string): string {
   return `'${value.replace(/'/g, "''")}'`;
@@ -25,7 +25,7 @@ export async function refreshProject(projectNo: string): Promise<ProjectRefreshR
   const [ship, project, lines] = await Promise.all([
     client.list<Record<string, unknown>>(SHIP_SET, {
       $select: SHIP_COLUMNS.join(","),
-      $filter: `mserp_tryshipprojid eq ${id}`,
+      $filter: `mserp_dmoshipprojid eq ${id}`,
     }),
     client.list<Record<string, unknown>>(PROJECT_SET, {
       $select: PROJECT_COLUMNS.join(","),
@@ -37,7 +37,7 @@ export async function refreshProject(projectNo: string): Promise<ProjectRefreshR
     }),
   ]);
 
-  replaceCachedRowsFor(SHIP_SET, "mserp_tryshipprojid", projectNo, ship.value, {
+  replaceCachedRowsFor(SHIP_SET, "mserp_dmoshipprojid", projectNo, ship.value, {
     idField: SHIP_ID,
     merge: (fresh, previous) => {
       if (!previous) return fresh;

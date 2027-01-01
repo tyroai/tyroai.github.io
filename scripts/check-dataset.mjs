@@ -36,7 +36,7 @@ const ICONS = new Set([
   "AddInvoiceIcon", "AiBookIcon", "AiBrain02Icon", "AiChipIcon", "AiLaptopIcon", "Analytics01Icon",
   "AnalyticsUpIcon", "ArtificialIntelligenceIcon", "CargoShipIcon", "ChartHistogramIcon",
   "DocumentValidationIcon", "Office365Icon", "Package01Icon", "Robot01Icon", "SignatureIcon",
-  "Target02Icon", "Telescope02Icon",
+  "Store01Icon", "Target02Icon", "Telescope02Icon", "Ticket01Icon", "UserGroupIcon",
 ])
 
 /** Kişi tanımı geçerli mi: kadro adı ya da "Ad Soyad (Firma)" / {name,address}. */

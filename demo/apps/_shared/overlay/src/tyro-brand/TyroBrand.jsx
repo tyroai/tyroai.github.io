@@ -3,6 +3,7 @@ import { OrbGlyph } from "./TyroOrbGlyph"
 import { TYR, WORDMARK } from "./tyroWordmark"
 import { PRODUCT_COLOR, PRODUCT_COLOR_DARK, PRODUCT_COLORS, PRODUCT_COLORS_DARK } from "./productColors"
 import { STROKE, WORD_GAP, productPath } from "./productWord"
+import { ORB_DARK, RING } from "./orbTone"
 
 /**
  * Demo alt uygulamalarının ortak markası: ana uygulamanın "tyr + küre" yazı logosu (aynı çizim,
@@ -20,17 +21,17 @@ export { PRODUCT_COLOR, PRODUCT_COLORS }
  * Koyu temada küre zeminden ayrılsın diye kenarına ince bir halka, ürün adına açılmış ton. Her tyro uygulaması
  * temayı ya `.dark` sınıfıyla ya da `data-ty-theme="dark"` ile söyler; kural markayla birlikte gezer.
  */
-const CSS = `:is(.dark,[data-ty-theme="dark"]) :is([data-tyro-word],[data-tyro-orb]){--tyro-ring:inline;--tyro-tone:var(--tyro-tone-dark)}`
+const CSS = `:is(.dark,[data-ty-theme="dark"]) :is([data-tyro-word],[data-tyro-orb]){--tyro-ring:inline;--tyro-tone:var(--tyro-tone-dark);${Object.entries(ORB_DARK).map(([k, v]) => `${k}:${v}`).join(";")}}`
 if (typeof document !== "undefined") {
   const el = document.getElementById("tyro-marka") ?? document.head.appendChild(Object.assign(document.createElement("style"), { id: "tyro-marka" }))
   el.textContent = CSS
 }
-const Ring = () => <circle cx={orb.cx} cy={orb.cy} r={orb.r + 1.5} fill="none" stroke="#fff" strokeOpacity="0.62" strokeWidth="6" style={{ display: "var(--tyro-ring, none)" }} />
+const Ring = () => <circle cx={orb.cx} cy={orb.cy} r={orb.r + RING.grow} fill="none" stroke="#fff" strokeOpacity={RING.opacity} strokeWidth={RING.width} style={{ display: "var(--tyro-ring, none)" }} />
 
 /** Yalnız küre (kare). */
 export function TyroOrbMark({ size = 28, className = "" }) {
   const id = `tb-${useId().replace(/:/g, "")}`
-  const pad = 4
+  const pad = 7
   return (
     <svg
       viewBox={`${orb.cx - orb.r - pad} ${orb.cy - orb.r - pad} ${2 * (orb.r + pad)} ${2 * (orb.r + pad)}`}
@@ -40,8 +41,8 @@ export function TyroOrbMark({ size = 28, className = "" }) {
       aria-hidden="true"
       data-tyro-orb=""
     >
-      <Ring />
       <OrbGlyph cx={orb.cx} cy={orb.cy} r={orb.r} id={id} variant="obsidyen" />
+      <Ring />
     </svg>
   )
 }
@@ -72,8 +73,8 @@ export function TyroBrandWord({ height: asked = 20, product, onDark = false, col
       data-tyro-word={product ?? "tyro"}
     >
       <path d={TYR} fill={ink} />
-      <Ring />
       <OrbGlyph cx={orb.cx} cy={orb.cy} r={orb.r} id={id} variant="obsidyen" />
+      <Ring />
       {word ? (
         <g
           fill="none"

@@ -14,10 +14,10 @@ import type { Project } from "@/freight/lib/dataverse/entities";
 import { ShipRowsOverrideContext } from "@/freight/data/vesselSource";
 
 export const PROJECT_CACHE_SETS = {
-  projects: "mserp_etgtryprojecttableentities",
-  subProject: "mserp_trysubprojectentities",
-  ship: "mserp_tryaiprojectshiprelationentities",
-  lines: "mserp_tryaiprojectlineentities",
+  projects: "mserp_extdmoprojecttableentities",
+  subProject: "mserp_dmosubprojectentities",
+  ship: "mserp_dmoaiprojectshiprelationentities",
+  lines: "mserp_dmoaiprojectlineentities",
   estimatedExpenseAggregate: "estimatedExpenseAggregateByProject",
   salesAggregate: "salesAggregateByProject",
   purchaseAggregate: "purchaseAggregateByProject",

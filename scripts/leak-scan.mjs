@@ -27,6 +27,8 @@ const CODES = new Set(deny.codes ?? [])
 const CODE_RE = /(?<![\p{L}\p{N}_])[A-Z][A-Z0-9]{2,5}(?![\p{L}\p{N}_])/gu
 const GUIDS = new Set(deny.guidHashes ?? [])
 const GUID_PREFIXES = new Set(deny.guidPrefixHashes ?? [])
+// Kaynak ERP'nin kuruma özel tablo öneki (üç harf)
+const TABLE_PREFIXES = new Set(deny.tablePrefixHashes ?? [])
 
 const SCAN = ["src", "public", "apps", "demo", "packages", "index.html", "README.md", "package.json", "scripts", ".github"]
 // Gitignore'daki bakımcı dosyası ve denetimin kendi veri dosyası taranmaz.
@@ -67,7 +69,14 @@ function add(file, line, kind, sample) {
   hits.push({ file: relative(ROOT, file), line, kind, sample: sample.slice(0, 90) })
 }
 
+// Birleşik sözcüğün parçaları da aranır: "acmeTicket", "TicketAcme", "ACMETicket"
+const CAMEL = /(?<=\p{Ll})(?=\p{Lu})|(?<=\p{Lu})(?=\p{Lu}\p{Ll})/u
 function badToken(tok) {
+  const parts = tok.split(CAMEL)
+  return badWord(tok) || (parts.length > 1 && parts.some((p) => p.length > 3 && badWord(p)))
+}
+
+function badWord(tok) {
   const f = fold(tok)
   if (EXACT.has(sha1(f))) return true
   for (const [n, set] of PREFIX) if (f.length >= n && set.has(sha1(f.slice(0, n)))) return true
@@ -86,6 +95,7 @@ function scanFile(file) {
       if (GUIDS.has(sha1(m[0].toLowerCase()))) add(file, i + 1, "gerçek kimlik kodu", "<kod>")
     for (const m of ln.matchAll(HEX_ID_RE))
       if (GUIDS.has(sha1(dashed((m[1] + m[2]).toLowerCase())))) add(file, i + 1, "gerçek kimlik kodu (tiresiz)", "<kod>")
+    for (const m of ln.matchAll(/mserp_([a-z]{3})/gi)) if (TABLE_PREFIXES.has(sha1(m[1].toLowerCase()))) add(file, i + 1, "kuruma özel tablo öneki", "<önek>")
     for (const m of ln.matchAll(BARE_DOMAIN)) if (!EMAIL_OK(m[1])) add(file, i + 1, "gerçek alan adı", m[0])
     for (const m of ln.matchAll(/\b[0-9a-f]{8}\b/gi))
       if (GUID_PREFIXES.has(sha1(m[0].toLowerCase()))) add(file, i + 1, "gerçek kimlik kodu öneki", "<önek>")

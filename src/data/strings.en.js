@@ -8840,6 +8840,7 @@ export const strings = {
   "tibotReport.views.removeShort": "Delete",
   "tibotReport.views.removed": "{v} deleted",
   "tibotReport.views.undo": "Undo",
+  "spotlight.group.apps": "Apps",
   "team.member.deniz.role": "Product Manager",
   "team.member.deniz.bio": "Sets the product direction for tyro, working with sales and operations teams.",
   "team.member.elif.role": "AI Engineer",

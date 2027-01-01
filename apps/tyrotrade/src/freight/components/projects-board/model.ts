@@ -14,7 +14,7 @@ export const BOARD_COLUMNS = [
   "mserp_projid",
   "mserp_projname",
   "mserp_status",
-  "mserp_tryexpenseprojecttype",
+  "mserp_dmoexpenseprojecttype",
   "mserp_executionperiod",
   "mserp_contractdate",
   "mserp_maintraderid",
@@ -26,7 +26,7 @@ export const BOARD_COLUMNS = [
 ] as const;
 
 export const projId = (r: Row): string => String(r["mserp_projid"] ?? "");
-export const segmentOf = (r: Row): string => String(r["mserp_tryprojectsegment"] ?? "").trim();
+export const segmentOf = (r: Row): string => String(r["mserp_dmoprojectsegment"] ?? "").trim();
 
 export function statusLabel(r: Row): string {
   return getFormattedValue(r, "mserp_status") ?? "";
@@ -44,7 +44,7 @@ export const isClosed = (r: Row): boolean => {
 export function plannedProjects(shipRows: readonly Row[]): Set<string> {
   const out = new Set<string>();
   for (const r of shipRows) {
-    const id = String(r["mserp_tryshipprojid"] ?? "");
+    const id = String(r["mserp_dmoshipprojid"] ?? "");
     if (id) out.add(id);
   }
   return out;

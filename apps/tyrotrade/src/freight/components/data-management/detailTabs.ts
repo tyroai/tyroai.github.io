@@ -37,9 +37,9 @@ export interface DetailTabConfig {
 }
 
 const EXPENSE_VIEW_COLUMNS = [
-  "mserp_tryexpensetype",
+  "mserp_dmoexpensetype",
   "mserp_expensename",
-  ...EXPENSE_COLUMNS.filter((c) => c !== "mserp_tryexpensetype"),
+  ...EXPENSE_COLUMNS.filter((c) => c !== "mserp_dmoexpensetype"),
 ];
 
 export const DETAIL_TABS: Record<ChildTabKey, DetailTabConfig> = {

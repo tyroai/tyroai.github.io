@@ -370,3 +370,15 @@
     transition: none;
   }
 }
+
+/* ── arama önizlemesi: tek pencere ── */
+.vt-tek {
+  padding: 0.75rem;
+}
+.vt-tek .vt-kagit {
+  grid-template-columns: minmax(0, 1fr);
+}
+.vt-tek .vt-kagit .vt-w:nth-child(n) {
+  grid-column: auto;
+  height: 12.5rem;
+}

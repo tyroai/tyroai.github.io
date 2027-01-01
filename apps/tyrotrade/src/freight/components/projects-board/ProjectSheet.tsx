@@ -21,8 +21,8 @@ import { usePjsLocale } from "./strings";
 const NO_NUMBERS: ReadonlySet<string> = new Set();
 
 const FACTS = [
-  "mserp_tryprojectsegment",
-  "mserp_tryexpenseprojecttype",
+  "mserp_dmoprojectsegment",
+  "mserp_dmoexpenseprojecttype",
   "mserp_executionperiod",
   "mserp_contractdate",
   "mserp_projgroupid",

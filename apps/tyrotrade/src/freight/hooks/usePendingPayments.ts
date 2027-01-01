@@ -12,9 +12,9 @@ import {
 import { buildProjectNameLookup } from "@/freight/lib/vesselLabel";
 import { ExposureOverrideContext } from "@/freight/data/exposureSource";
 
-const SHIP_ENTITY_SET = "mserp_tryaiprojectshiprelationentities";
-const PROJECT_ENTITY_SET = "mserp_etgtryprojecttableentities";
-const SUBPROJECT_ENTITY_SET = "mserp_trysubprojectentities";
+const SHIP_ENTITY_SET = "mserp_dmoaiprojectshiprelationentities";
+const PROJECT_ENTITY_SET = "mserp_extdmoprojecttableentities";
+const SUBPROJECT_ENTITY_SET = "mserp_dmosubprojectentities";
 
 const PENDING_PAYMENTS_TRADER = "TRD-OGM";
 
@@ -34,7 +34,7 @@ export function usePendingPayments(): PendingPayments {
       subProjectCache?.value ?? []
     );
     const shipRows = (override?.shipRows ?? shipCache?.value ?? []).filter((s) => {
-      const projectNo = readStr(s, "mserp_tryshipprojid").trim();
+      const projectNo = readStr(s, "mserp_dmoshipprojid").trim();
       const trader = traderByProjectId.get(projectNo);
       return (
         trader?.traderNo === PENDING_PAYMENTS_TRADER ||
