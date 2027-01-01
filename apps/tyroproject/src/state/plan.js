@@ -24,7 +24,7 @@ function revert(before, after) {
     const kept = list.filter((x) => A.has(x.id) || !B.has(x.id)).map((x) => (B.get(x.id) !== A.get(x.id) && A.has(x.id) ? A.get(x.id) : x)), have = new Set(kept.map((x) => x.id))
     return [...kept, ...a.filter((x) => !B.has(x.id) && !have.has(x.id))]
   }
-  plan.commit((s) => ({ ...s, segs: back(s.segs, before.segs, after.segs), stones: back(s.stones, before.stones, after.stones), leaves: back(s.leaves, before.leaves, after.leaves), slide: before.slide === after.slide ? s.slide : before.slide, done: before.done === after.done ? s.done : before.done }), "Geri alındı")
+  plan.commit((s) => ({ ...s, segs: back(s.segs, before.segs, after.segs), stones: back(s.stones, before.stones, after.stones), leaves: back(s.leaves, before.leaves, after.leaves), tasks: back(s.tasks, before.tasks, after.tasks), step: before.step === after.step ? s.step : before.step, slide: before.slide === after.slide ? s.slide : before.slide, done: before.done === after.done ? s.done : before.done }), "Geri alındı")
 }
 /** Saf dönüşümü uygula. say: bildirim metni (false: sessiz) → geri alma işlevi ya da null (değişiklik yoksa) */
 export function act(change, label, { say = label } = {}) {
@@ -50,6 +50,10 @@ export const actions = {
   moveStone: (id, d, why, opt) => { const t = plan.get().stones.find((x) => x.id === id); return act((s) => mv.moveStone(s, id, d, why).state, `${t.name}: ${when(d)}`, opt) },
   shiftProject: (pr, by, why, opt) => act((s) => mv.shiftProject(s, pr, by, why), `${pname(pr)} ${Math.abs(by)} hafta ${by > 0 ? "ileri" : "geri"}`, opt),
   toggleTask: (id, opt) => { const s = plan.get(), t = s.tasks.find((x) => x.id === id), done = derive(s).taskDone(t); return act({ ...s, done: { ...s.done, [id]: !done } }, done ? `${t.name}: açıldı` : `${t.name}: bitti`, opt) },
+  addTask: (t, opt) => act((s) => mv.addTask(s, t), `${t.name}: eklendi`, opt),
+  /** Görevleri değiştir: { step, p, d, by (gün), name } */
+  editTasks: (ids, patch, opt) => { const one = ids.length === 1 && plan.get().tasks.find((x) => x.id === ids[0]), what = patch.step ? { bitti: "bitti", suruyor: "sürüyor", kontrol: "kontrolde", yapilacak: "yapılacaklara döndü" }[patch.step] : patch.p ? `${who(patch.p)} üzerinde` : patch.by ? `${patch.by} gün ertelendi` : patch.d != null ? when(patch.d) : "güncellendi"; return act((s) => mv.editTasks(s, ids, patch), `${one ? one.name : `${ids.length} görev`}: ${what}`, opt) },
+  dropTasks: (ids, opt) => act((s) => mv.dropTasks(s, ids), ids.length === 1 ? "Görev silindi" : `${ids.length} görev silindi`, opt),
   /** Dengele: hesap = previewBalance(); uygula = applyBalance(hesap) */
   previewBalance: (o) => balance(plan.get(), o),
   applyBalance: (b, opt) => act(b.state, `${b.moves.length} iplik taşındı, ${b.before - b.after} kabarma indi`, opt),

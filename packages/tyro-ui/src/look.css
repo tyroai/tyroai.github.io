@@ -21,6 +21,8 @@
 /* Tablo: kit defteri, kartın içinde kayar */
 .fv-scroll { position: relative; flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; }
 .fv-scroll .ty-ledger table { table-layout: fixed; font-variant-numeric: tabular-nums; }
+/* Bulanıklık kartın yuvarlak köşesini siliyordu: başlık düz zeminde */
+.fv-scroll .ty-ledger thead th { background: var(--ty-paper); backdrop-filter: none; -webkit-backdrop-filter: none; }
 .fv-scroll .ty-ledger tbody td { height: 3rem; font-size: .8125rem; overflow: hidden; text-overflow: ellipsis; padding: 0 .625rem; }
 .fv-scroll .ty-ledger[data-dense] tbody td { height: 2.625rem; }
 .fv-scroll .ty-ledger :is(th, td):first-child { padding-left: 1rem; } .fv-scroll .ty-ledger :is(th, td):last-child { padding-right: 1rem; }
@@ -73,6 +75,7 @@
 .fv-balon { position: absolute; z-index: 3; min-width: 12.25rem; padding: .625rem .75rem .6875rem; border-radius: .75rem; background: var(--ty-paper); box-shadow: 0 0 0 1px var(--ty-line), 0 2px 4px rgb(20 28 46 / .06), 0 10px 24px -8px rgb(20 28 46 / .2); transform: translateX(calc(var(--yon) + .875rem)); } .fv-balon[data-sol] { transform: translateX(calc(-100% - .875rem)); } .fv-balon h4 { font-size: .8125rem; font-weight: 580; margin-bottom: .3125rem; }
 .fv-dl { display: grid; grid-template-columns: 1fr auto; gap: .25rem 1rem; font-size: .78125rem; } .fv-dl dt { display: flex; align-items: center; gap: .4375rem; color: var(--ty-ink-2); } .fv-dl dd { text-align: right; font-weight: 540; font-variant-numeric: tabular-nums; } .fv-dl i { width: .625rem; height: .1875rem; border-radius: 2px; background: var(--ty-ink-4); } .fv-dl i[data-tip="t"] { background: var(--fv-cast); } .fv-dl i[data-tip="h"] { height: 2px; background: repeating-linear-gradient(90deg, var(--ty-ink-2) 0 2px, transparent 2px 4px); } .fv-dl i[data-tip="g"] { background: var(--fv-past); }
 /* tablo */
+.fv-lej i[data-tip="tarama"] { height: .625rem; width: .875rem; border: 0; border-radius: 3px; background: repeating-linear-gradient(135deg, var(--r) 0 2.5px, transparent 2.5px 5px); box-shadow: inset 0 0 0 1px var(--r); }
 .fv-lej i[data-tip="nokta"] { width: .6875rem; height: .6875rem; border: 0; border-radius: 99px; background: var(--r); }
 
 .fv-hap { display: inline-flex; align-items: center; gap: .4375rem; height: 2.125rem; padding: 0 .75rem; border-radius: 99px; box-shadow: inset 0 0 0 1px var(--ty-line-2); font-size: .8125rem; font-weight: 520; } .fv-hap:hover { background: var(--ty-hover); } .fv-hap i { width: .5rem; height: .5rem; border-radius: 99px; }

@@ -100,9 +100,12 @@ export function Pop({ anchor, open, onClose, children, side = "bottom", align = 
   const opener = useRef(null)
   if (open) opener.current ??= document.activeElement
   else opener.current = null
-  useOutside([box, anchor?.current !== undefined ? anchor : { current: null }], onClose, open)
+  // İçinden açılan liste (formdaki seçici) gövdeye çizilir ama buranın parçasıdır: orada tıklamak dışarısı sayılmaz
+  const inside = { current: { contains: (t) => { for (let pop = t?.closest?.(".ty-pop"); pop; pop = pop.tyAnchor?.closest?.(".ty-pop")) if (pop === box.current || box.current?.contains(pop.tyAnchor)) return true; return false } } }
+  useOutside([inside, anchor?.current !== undefined ? anchor : { current: null }], onClose, open)
   useLayoutEffect(() => {
     if (!open || !box.current) return undefined
+    box.current.tyAnchor = anchor?.current ?? null
     const place = () => {
       const r = anchor?.current?.getBoundingClientRect() ?? { left: anchor.x, right: anchor.x, top: anchor.y, bottom: anchor.y, width: 0 }
       const b = box.current
@@ -124,7 +127,7 @@ export function Pop({ anchor, open, onClose, children, side = "bottom", align = 
   useEffect(() => {
     if (!open) return undefined
     const back = opener.current
-    const f = (e) => { if (e.key === "Escape") { e.stopPropagation(); onClose() } }
+    const f = (e) => { if (e.key === "Escape" && [...document.querySelectorAll(".ty-pop")].at(-1) === box.current) { e.stopImmediatePropagation(); onClose() } } // iç içeyken yalnız en üstteki kapanır
     document.addEventListener("keydown", f, true)
     const id = role === "dialog" && byKey("Enter", " ", "ArrowDown", "ArrowUp") && requestAnimationFrame(() => { const b = box.current; if (b && !b.contains(document.activeElement)) (b.querySelector('[aria-checked="true"], [aria-pressed="true"]') ?? stops(b)[0] ?? b).focus({ preventScroll: true }) })
     return () => { cancelAnimationFrame(id); document.removeEventListener("keydown", f, true); if (box.current?.contains(document.activeElement) || document.activeElement === document.body) back?.focus?.({ preventScroll: true }) }

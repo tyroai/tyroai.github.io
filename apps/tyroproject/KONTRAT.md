@@ -1,6 +1,6 @@
 # tyro Project · sözleşme
 
-Tek kapı: `import { usePlan, actions, openProject, when, … } from "../state/index.js"`. Ekran hesap yapmaz: rakam `D`'de yoksa sonuca yaz, iki yerde hesaplama.
+Tek kapı: `import { usePlan, actions, openProject, when, … } from "@/state/index.js"`. Ekran hesap yapmaz: rakam `D`'de yoksa sonuca yaz, iki yerde hesaplama.
 
 ## Birimler
 - **w** hafta sırası: 0 bu hafta, geçmiş eksi. Aralık `FIRST=-26 … LAST=39` (`WEEKS=66`). Dizi sırası `at(w)`.
@@ -46,20 +46,30 @@ Kayma (`slips`, `slipDays`, `slipLog`) yalnız ileri giden kararı sayar (`slips
 tone: `good` `warn` `bad` `off`. Yakın ufuk her yerde `NEAR` = 12 hafta.
 `signals(D.s)` → TYRO bulguları `[{ id, kind:"sikisan"|"kopan"|"kapasite"|"kayan", tone, page, light, text, brief:[ad, olgu], p?, pr?, stone?, w0?, w1?, fix:{ label, done, apply(durum), moves? }|null }]`. Sunum'un kararları da buradan. `brief` Sunum'da görünen iki kısa satırdır, `text` ipucunda kalır.
 
-Sıkışmanın rengi her ekranda aynı kordur: Tezgâh `loom/ember.js`, Ekip `motif/spool.js`, Sunum `Deck.paint.js` içindeki `ember`. Açılış da ortaktır: ışık küreden yürür, sahne önünden geçtikçe görünür (`ember.js` → `dawn`, `Milestones.paint.js` → `dawn`), 1,4 saniyeyi aşmaz. Sunum 2 `Deck.cloth.js`: şeridin eni kişinin payı, atkının sıklığı doluluk, aradan geçen ışık boş kapasite.
+## Sayfalar ve görünümler
+Her sayfada üç görünüm vardır; düğmesi sağ üstte, adresi `?gorunum=`. Seçim sayfa başına hatırlanır (`useLook`), arama ve süzgeçler görünüm değişince kalır (`useSift`).
 
-## Ekranların ortak kuralları
-- **Büyük rakam** kitteki `Hero` ve `.ty-big` ile yazılır: sayfa değişince ne yeri ne boyu oynar. Yer sıkışıksa enstrüman itilir, rakam küçülmez (Tezgâh'ın ekseni ve Ekip'in hafta cetveli yerini rakamın boyundan hesaplar).
-- **Taşlar**: bayraklar önce kayabilecek taşlara gider, yer kalırsa en çok kayan ve sıradaki taşlara (`Milestones.flags.js` → `hoist`: direk ve yazı çakışmaz, rakamın bölgesine girmez). Kırmızı halkanın dolan kısmı kayma olasılığı (`paintRisk`); geçmişe sarınca ve Sunum'da halka yoktur. Süzgeç `hepsi | risk | kaydi`.
-- **Sunum'un taş sahnesi**: çizim başlıktaki taşı anlatır (`River star`): öteki projeler soluklaşır, bayraklar o taşın eski sözleri ve bugünkü sözüdür, rakam iki direğin arasındaki ölçü çizgisine yazılır.
-- **Sor**: ekranda yazan her sayının kendi sorusu ve çizimi vardır (sıkışan, geç kalabilecek, doluluk, kişi, kayabilecek taş); soru dönem ya da beceri taşıyorsa sayı ona göre hesaplanır. Yeni bir büyük rakam eklenirse `ask.jsx` de onu bilmelidir.
-- **Ekip** (`motif/racks.js`): herkes her zaman raftadır. Ad sığmıyorsa önce aralık daralır, sonra bir raf daha açılır (bir hafta 13 pikselin altına inmeden), en son ad gizlenir, yüz kalır. Mercek açılınca kimse raf değiştirmez, yalnız sıklaşır.
-- **Tezgâh adları**: dar satırlarda adlar `spread` ile en az 13,5 piksel (telefonda 12) açılır. Ad sütununa parmakla dokunmak en yakın üç kişiyi büyüteçte açar (`Loupe.jsx`): kaydır, bırak ya da büyüyen ada dokun. Satırlar zaten 30 pikselden aralıklıysa kişi doğrudan açılır. Fare ve klavyede adın düğmesi doğrudan açar. Sahipsiz bir kişi değildir, büyüteci açmaz; basılı tutunca ipucu söyler.
-- **Dar duvar** (Projeler, dikey tablet ve yan tutulan telefon): 800 pikselin altında (`data-slim`) zaman ekseni büyük rakamın altına çekilir, kilimler açılır. Biten kilim, altındakinin adına en az 62 piksel yer kalıyorsa onun üstüne asılır.
-- **Alçak pencere** (kitin 560 piksel sınırı): Tezgâh'ta tekerlek ve parmak önce kumaşı, kumaş bitince sayfayı kaydırır; rıhtıma hep ulaşılır. Ekip'te raf sayısını pencerenin boyu değil adlar belirler, sayfa kayar.
-- **Önizleme**: işi verenin adı koyu, devralanın adı ışık renginde; devralanın adından ipliğin konacağı yere ışıktan bir çizgi yürür. Büyük rakam uygulanınca kalacak sayıyı da yazar (4 → 3), tek kişilik öneride de. Telefonda rıhtım tek el değişiminde "Kerem → Defne" yazar, çoksa yalnız sayıyı.
-- **Bitiş tarağı** (`motif/Comb.jsx`): üç nokta `p50` Yarı yarıya, `p80` Olası bitiş, `p90` Onda dokuz. "En geç" denmez, hesap öyle bir söz vermiyor. Proje merceğinde risk sayı değil, üç telli işaret ve tek sözcük (Yolunda, Dikkat, Riskli); yüzdesi dökümde.
-- **Tur** (`state/tour.jsx` → `tourOf(sayfa, D, telefon)`): her sayfa kendini anlatır, en çok 4 adım, sen diliyle. Sahnede karşılığı olmayan adım (kabarma ya da riskli taş yoksa) düşer.
+| Sayfa | Görünümler |
+|---|---|
+| `genel` | `pano` · `yol` Yol haritası · `bugun` Bugün |
+| `projeler` | `liste` · `cizelge` Zaman çizelgesi · `kartlar` |
+| `gorevler` | `liste` · `pano` · `takvim` |
+| `ekip` | `doluluk` · `kisiler` · `tezgah` |
+| `taslar` | `takvim` · `liste` · `baglar` |
+| `butce` | `projeler` · `aylar` · `fark` Fark nereden? |
+| `sunum` | `slaytlar` · `ozet` Tek sayfa · `kararlar` |
+| `projeler/<id>` | `?sekme=` Özet, Görevler, Ekip, Tarihler, Bütçe |
+| `ekip/<id>` | `?sekme=` Özet, Görevler, İzinler |
+
+- Sayfa iskeleti `@tyro/ui/look.jsx` (`Page`, `Card`, `Table`, `Key`), iş parçaları `@tyro/ui/work.jsx` (`SiftBar`, `Pills`, `Lanes`, `PickBar`, `Bridge`…). Bunlar Forecast ve Franchise ile ortaktır: değişince onların ekranlarına da bakılır.
+- Renk tek anlam taşır: kırmızı aşan ya da gecikebilecek, amber dikkat, yeşil yolunda. Kilim deseni projenin kimliğidir, durum anlatmaz; durum hep etiketle yazılır.
+- Aynı rakam her sayfada aynıdır: bütçe toplamları bütün projelerden (`D.totals()`), kayabilecek taş `D.atRisk()`'ten okunur.
+- Tezgâh ve Slaytlar tuvale çizilir (`loom/*`, `pages/Deck.*`); sıkışmanın rengi ikisinde de `loom/ember.js`.
+- **Tur** (`state/tour.jsx` → `tourOf(sayfa, görünüm)`): her görünüm kendini anlatır, en çok 4 adım, adım başına en çok 12 sözcük.
+- **Sor**: ekranda yazan her sayının kendi sorusu ve çizimi vardır.
+
+## Veri setleri (`src/data/sets.js`)
+Üst satırdaki seçici yedi setten birini açar (`demo-dataset`, bütün uygulamalarla ortak). `dress()` tohumu o sektörün diline çevirir: yedi projenin adı, taşları, görevleri, satın almaları değişir; takvim birer hafta oynar. Her setin planı ve görünümü ayrı saklanır (`SET.key`). `draw` çekilişi bilerek seçildi: çakışan bağ yok, sıkışan 4-9 kişi, dört bulgunun da çözümü var. Tohum değişirse yedi set yeniden açılıp sayılır.
 
 ## Eylemler (hepsi kaydeder, bildirim + "Geri al" verir; geri alma işlevi döndürür, değişiklik yoksa null)
 ```js
@@ -75,26 +85,15 @@ Son seçenek `{ say: "metin" | false }`. Özel dönüşüm: `act((s) => yeniDuru
 **Önizleme / sürükleme:** saf dönüşümler `moveSeg, setPct, addLeave, moveStone(s,id,d).state, shiftProject, movable(seg)`; `derive(moveSeg(plan.get(), id, o))`. Yük 0,2 ms; bitiş tahmini ~8-15 ms olduğundan sürüklerken yalnız yük okunur (`cell, fill, bulges, impact`), bırakınca gerisi.
 
 ## Görünüm
-`view` (kalıcı): `{ zoom:"hafta"|"ay"|"ceyrek", by:"kisi"|"proje"|"bolum", tight, sort:"tarih"|"risk"|"butce" }` · `scene` (geçici): `{ pr: parlayan iplik, preview: Dengele hesabı, find: Ekip araması }` · `focusProject(pr)` aç/kapa. Okuma `view.use((v) => v.zoom)`, yazma `view.set({ zoom })`.
+`view` (kalıcı): `{ zoom, by, tight, sort }` Tezgâh ve çizelgelerin ayarı · `scene` (geçici): `{ pr: parlayan iplik, preview: Dengele hesabı }` · `focusProject(pr)` aç/kapa.
 `parse("React bilen ve martta boş olan")` → `{ skill, period:{a,b,label}, p, pr, free, away }`; Ekip araması ve Sor aynısını kullanır.
 Renk: `yarn(pr)` CSS/SVG, `ink(pr, tema)` tuval `{ base, hi, lo, rgb }`. Renk = konu (`AREAS`), ton = aynı konudaki proje.
 
 ## Adresler
-`#/tezgah` · `#/projeler` · `#/projeler/<proje>` · `#/ekip` · `#/ekip/<kişi>` · `#/taslar` · `#/taslar/<taş>` · `#/sunum/<1-6>`. Başka sayfada mercek `?proje=` / `?kisi=`: sahne yerinde kalır. Yardımcılar `openProject, openPerson, openStone, closeLens`.
-Sayfa bileşenleri varsayılan dışa aktarım; `pick` (açık öğe) ve Sunum'da `at` (1-6) alır. Mercekler `{ id, onClose }` alır ve `<Lens open …>` döndürür. Taş merceği gerekiyorsa `Milestones` kendi içinde açar. `tezgah` ve `sunum` tam boy (`fit`): kayacaksa içeride `height:100%; overflow:auto`. Geri alma (⌘Z, ⌘⇧Z) `App.jsx`'te tek yerden bağlıdır, sayfalar ayrıca bağlamaz; ⌘K ve T kabuktadır. Excel her yerden `actions.excel()` ile iner.
+Yardımcılar `openProject(id)`, `openPerson(id)`, `openStone(id)`, `openLoom()`; genel gezinme kitteki `go(sayfa, sorgu)`. Eski adresler yönlenir: `#/tezgah` → `ekip?gorunum=tezgah`, `projeler?proje=` → `projeler/<id>`, `ekip?kisi=` → `ekip/<id>`. Geri alma (⌘Z, ⌘⇧Z) `App.jsx`'te tek yerden bağlıdır; ⌘K ve T kabuktadır.
 
-## Işık hedefleri (`data-light` ya da `lightTarget`)
-Tezgâh: `tezgah, bugun, kabarma, dengele, kisi-<id>, kabarma-<id>` (kabaran haftalar), `proje-<id>` (ipliğin görünen kısmı) · Projeler: `proje-<id>` · Ekip: `kisi-<id>, haftalar, doluluk` · Taşlar: `tas-<id>, irmak` (kendine bağlı taşı olan ilk taş), `gun` (küre) · Sunum: `kumanda`. Satır ekran dışındaysa hedef işlevi önce satırı görünür kılar.
-
-## Dosya sahipliği ve CSS öneki
-| Paket | Dosyalar | Önek |
-|---|---|---|
-| tezgah | `src/loom/*`, `src/pages/Loom.*`, `src/state/insights.jsx`, `ask.jsx`, `tour.jsx` | `pl-` |
-| projeler-ekip | `src/pages/Projects.*`, `src/lens/Project.*`, `src/pages/Team.*`, `src/lens/Person.*`, `src/motif/*` | `pp-` |
-| zaman | `src/pages/Milestones.*`, `src/pages/Deck.*`, `src/export/*` (`exportPlan(D)` imzası kalsın, kişi menüsü çağırır) | `pz-` |
-
-Ortak (dokunma): `App.jsx`, `main.jsx`, `state/` içindeki diğer dosyalar. Her ekran kendi CSS'ini kendi dosyasından alır. Paketler birbirinin dosyasını içe aktarmaz, ekip yüzü kitteki `Faces`.
-Veri şekli değişirse `build.js` içindeki `VERSION` artar.
+## Işık hedefleri (`data-light`)
+Kartın `light` adı hedeftir: `rakam, projeler, isler, doluluk, dengele, taslar, butce, yol, cizelge, kartlar, liste, gorevler, takvim, baglar, aylar, kopru, kagit, kararlar, tezgah, bosluk`; tek öğe için `proje-<id>`, `kisi-<id>`, `tas-<id>`.
 
 ## Veride duran hikâyeler (hangi gün açılırsa açılsın)
 Buse 3 hafta %140 (portal + saha + renk) → Eren devralır · Kerem izindeyken Veri gölü kopar, Çağrı merkezi asistanı bekler → Defne devralır · Çağrı merkezi asistanının yapay zekâ ipliği sahipsiz → 3 hafta kaydır · E-fatura canlı geçişi iki kez kaydı → tahmine göre yeni tarih · E-fatura bütçeyi aşıyor · İpek ve Arda hafif kabarık. Dengele hepsini 4 taşımayla indirir.

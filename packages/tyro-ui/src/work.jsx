@@ -22,7 +22,7 @@ export function SiftBar({ sift, hits, find = "Ara", picks = [], children, end })
   )
 }
 /** Sayılı süzgeç hapları: [{ id, label, n, tone }] */
-export const Pills = ({ items, value, onPick, label }) => <div className="fw-hapla" role="group" aria-label={label}>{items.map((x) => <button key={x.id} type="button" className="fv-hap" aria-pressed={value === x.id} data-tip={x.tip} onClick={() => onPick(value === x.id ? null : x.id)}>{x.tone && <i style={{ background: x.tone }} />}{x.label}<b>{num(x.n)}</b></button>)}</div>
+export const Pills = ({ items, value, onPick, label }) => <div className="fw-hapla" role="group" aria-label={label}>{items.map((x) => <button key={x.id} type="button" className="fv-hap" aria-pressed={value === x.id} data-tip={x.tip} onClick={() => onPick(value === x.id ? null : x.id)}>{x.tone && <i style={{ background: x.tone }} />}{x.label}{x.n != null && <b>{num(x.n)}</b>}</button>)}</div>
 
 export const More = ({ children, onClick, icon }) => <button type="button" className="fv-more" onClick={onClick}>{children}{icon && <Icon of={icon} size={14} />}</button>
 
@@ -60,6 +60,8 @@ export function Bridge({ steps, f = money, onPick, label, from = 0 }) {
   const [ref, { w: room, h: y }] = useSize(), L = 8, R = 8, B = 42, T = 26, g = room && Math.max(room, steps.length * 74)
   let run = 0
   const bars = steps.map((s) => { if (s.kind === "tam") { run = s.v; return { ...s, a: 0, b: s.v } } const a = run; run += s.kind === "az" ? -Math.abs(s.v) : Math.abs(s.v); return { ...s, a: Math.min(a, run), b: Math.max(a, run) } }), top = Math.max(...bars.map((b) => b.b), 1), lo = from * Math.min(...bars.map((b) => (b.kind === "tam" ? b.b : b.a))), step = (g - L - R) / bars.length, w = Math.min(92, step * 0.62), X = (i) => L + (i + 0.5) * step, Y = (v) => T + (1 - (Math.max(v, lo) - lo) / (top - lo || 1)) * (y - T - B)
+  // Uzun ad iki satıra bölünür, yine sığmazsa kısalır
+  const fit = (s) => { const n = Math.floor(step / 6.6), cut = (q) => (q.length > n ? `${q.slice(0, n - 1).trim()}…` : q); if (s.length <= n || !s.includes(" ")) return [cut(s)]; const at = [...s.matchAll(/ /g)].map((q) => q.index).sort((p, q) => Math.abs(p - s.length / 2) - Math.abs(q - s.length / 2))[0]; return [cut(s.slice(0, at)), cut(s.slice(at + 1))] }
   return (
     <div ref={ref} className="fw-sut" data-kay={g > room || undefined}>{g > 0 && y > 60 && <svg width={g} height={y} role="img" aria-label={label}>
       <line x1={L} x2={g - R} y1={Y(lo)} y2={Y(lo)} stroke="var(--ty-line-2)" />
@@ -68,7 +70,7 @@ export function Bridge({ steps, f = money, onPick, label, from = 0 }) {
         {b.kind === "tam" && lo > 0 && <path d={`M${X(i) - w / 2 - 4} ${Y(lo) - 17}l${w / 4 + 2} 6 ${w / 4 + 2} -6 ${w / 4 + 2} 6 ${w / 4 + 2} -6`} fill="none" stroke="var(--ty-paper)" strokeWidth="4" />}
         {i < bars.length - 1 && <line x1={X(i) + w / 2 + 2} x2={X(i + 1) - w / 2 - 2} y1={Y(end)} y2={Y(end)} stroke="var(--ty-ink-4)" strokeDasharray="2 4" />}
         <text x={X(i)} y={t - 8} textAnchor="middle" fontSize="12.500" fontWeight="560" fill="var(--ty-ink)">{b.kind === "art" ? "+" : b.kind === "az" ? "−" : ""}{f(Math.abs(b.v))}</text>
-        <text x={X(i)} y={y - 22} textAnchor="middle" className="fv-eks" style={{ fill: "var(--ty-ink-2)" }}>{b.label}</text>{b.note && <text x={X(i)} y={y - 7} textAnchor="middle" className="fv-eks" fontSize="11">{b.note}</text>}</g> })}
+        <text y={y - 22} textAnchor="middle" className="fv-eks" style={{ fill: "var(--ty-ink-2)" }}>{(b.note ? [b.label] : fit(b.label)).map((s, k) => <tspan key={k} x={X(i)} dy={k * 14}>{s}</tspan>)}</text>{b.note && <text x={X(i)} y={y - 7} textAnchor="middle" className="fv-eks" fontSize="11">{b.note}</text>}</g> })}
     </svg>}</div>
   )
 }

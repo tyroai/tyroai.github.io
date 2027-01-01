@@ -1,9 +1,9 @@
 // Tek hesap yeri: derive(durum) → D. Aynı durum için bir kez kurulur, ağır olanlar ilk sorulduğunda hesaplanır.
 // Ekranlar yalnız D'yi okur; "ya olursa" için derive(başkaDurum) yeter.
 import { holiday } from "@tyro/world"
-import { sum } from "@tyro/ui"
-import { MEMBER, TEAM } from "./build.js"
-import { FIRST, LAST, WEEKS, at, dateAt, inRange, workDays } from "./calendar.js"
+import { hash, sum } from "@tyro/ui"
+import { MEMBER, PROJECT, TEAM } from "./build.js"
+import { FIRST, LAST, TODAY_D, WEEKS, at, dateAt, inRange, workDays } from "./calendar.js"
 import { projectSide } from "./deriveProjects.js"
 import { stoneSide } from "./deriveStones.js"
 
@@ -100,7 +100,11 @@ function make(s) {
 
   /** Parçanın saati; from: bu haftadan sonrası */
   D.hours = (x, from = -99) => { let h = 0; for (let w = Math.max(x.w, from); w < x.w + x.n; w++) h += x.pct * 0.4 * (workDays(w) / 5); return h }
-  D.taskDone = (t) => s.done[t.id] ?? t.d < 0
+  D.taskDone = (t) => s.done[t.id] ?? t.d < -2
+  /** Görevin adımı: yapilacak | suruyor | kontrol | bitti. Elle taşınmadıysa son güne yakınlığından gelir */
+  D.taskStep = (t) => (D.taskDone(t) ? "bitti" : s.step[t.id] ?? (t.d > 17 ? "yapilacak" : hash(t.id) % 4 === 0 && t.d < 8 ? "kontrol" : "suruyor"))
+  /** Bütün görevler, son güne göre: { …, done, step, late, name, prName, who } */
+  D.tasks = lazy(() => s.tasks.map((t) => { const done = D.taskDone(t); return { ...t, done, step: D.taskStep(t), late: !done && t.d < TODAY_D, prName: PROJECT.get(t.pr).name, who: MEMBER.get(t.p)?.name ?? "Sahipsiz" } }).sort((a, b) => a.d - b.d))
   projectSide(D, { memo, lazy })
   stoneSide(D, { memo, lazy })
   return D

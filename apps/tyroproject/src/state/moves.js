@@ -54,6 +54,19 @@ export const addSeg = (s, seg) => ({ ...s, segs: tidy([...s.segs, { ...seg, id: 
 export const dropSeg = (s, id) => ({ ...s, segs: s.segs.filter((x) => x.id !== id) })
 
 export const addLeave = (s, p, d0, d1, kind = "Yıllık izin") => { let n = s.leaves.length, id; do id = `izin${n++}`; while (s.leaves.some((l) => l.id === id)); return { ...s, leaves: [...s.leaves, { id, p, d0: Math.min(d0, d1), d1: Math.max(d0, d1), kind }] } }
+/** Görev: ekle, değiştir (ad, kişi, gün, adım), sil */
+export const addTask = (s, t) => { let n = 1, id; do id = `${t.pr}:y${n++}`; while (s.tasks.some((x) => x.id === id)); return { ...s, tasks: [...s.tasks, { k: 2, ...t, id, d: toWorkday(t.d) }], done: { ...s.done, [id]: false } } }
+export function editTasks(s, ids, { step, by, ...patch }) {
+  const set = new Set(ids), done = { ...s.done }, steps = { ...s.step }
+  if (step) for (const id of ids) { done[id] = step === "bitti"; steps[id] = step === "bitti" ? undefined : step }
+  // Tarihi değişen açık görev açık kalır: bitti sayılması son güne bakmasın
+  const tasks = s.tasks.map((t) => { if (!set.has(t.id)) return t; const d = by ? Math.max(t.d, TODAY_D) + by : patch.d; return { ...t, ...patch, d: d == null ? t.d : toWorkday(d) } })
+  return { ...s, tasks, done, step: steps }
+}
+export const dropTasks = (s, ids) => ({ ...s, tasks: s.tasks.filter((t) => !ids.includes(t.id)) })
+/** Projenin bugünden sonraki görevleri, koşula uyanlar kayar */
+const slideTasks = (s, pr, days, ok = () => true) => s.tasks.map((t) => (t.pr === pr && t.d >= TODAY_D && ok(t) ? { ...t, d: toWorkday(Math.max(TODAY_D, t.d + days)) } : t))
+
 export const dropLeave = (s, id) => ({ ...s, leaves: s.leaves.filter((l) => l.id !== id) })
 
 /** Yeni söz ize yazılır; aynı gün içindeki denemeler tek karardır, eski tarihe dönülürse iz kalmaz */
@@ -70,6 +83,7 @@ export function shiftProject(s, pr, by, why = "Proje kaydırıldı") {
       return x.w >= 0 ? [{ ...x, w: x.w + step }] : [{ ...x, n: -x.w }, { ...x, id: fresh(s, x.id), w: step, n: endOf(x) + 1 }]
     })),
     stones: s.stones.map((t) => (t.pr === pr && t.d >= 0 ? slip(t, toWorkday(t.d + step * 7), why) : t)),
+    tasks: slideTasks(s, pr, step * 7),
     slide: { ...s.slide, [pr]: (s.slide[pr] ?? 0) + step },
   }
 }
@@ -106,6 +120,7 @@ export function moveStone(s, id, d, why = "Tarih değişti") {
     }
     return next
   }
-  return { state: go(s, id, d), moved }
+  const next = go(s, id, d)
+  return { state: moved.reduce((z, m) => { const t = s.stones.find((x) => x.id === m.id); return { ...z, tasks: slideTasks(z, t.pr, m.to - m.from, (x) => x.k === t.k) } }, next), moved }
 }
 export const personBase = (p) => MEMBER.get(p)?.base ?? 100

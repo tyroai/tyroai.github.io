@@ -1,39 +1,13 @@
-// "Nasıl okunur?": açık sayfanın turu, en çok 4 adım, her biri en çok 12 sözcük, sen diliyle. Hedefler `data-light` ya da lightTarget adları (KONTRAT.md).
-import { go } from "@tyro/ui"
-import { scene, view } from "./index.js"
-
-const loom = (more) => () => { go("tezgah"); scene.set({ pr: null, preview: null }); more?.() }
-const at = (page) => () => go(page)
+// "Nasıl okunur?": açık görünüm için en çok 3 adım, her biri en çok 12 sözcük. Hedefler ekrandaki `data-light` adları (KONTRAT.md).
+const LOOK = { at: "gorunum", text: "Aynı sayfa üç ayrı gözle: görünümü buradan değiştir." }, SIFT = { at: "suzgec", text: "Ara ve daralt; görünüm değişse de süzgeç kalır." }
 const TOUR = {
-  tezgah: (D) => [
-    { at: "tezgah", before: loom(() => view.set({ tight: false })), text: "Her satır bir kişi, her renk bir proje." },
-    { at: "bugun", before: loom(), text: "Küre bugün. Solu dokundu, sağı gevşek. Tut, geçmişe sar." },
-    D.bulges()[0] && { at: "kabarma", before: loom(), text: "Payı aşan satır kabarır. İpliği tut, başkasına taşı." },
-    { at: "dengele", before: loom(), text: "Dengele, kabarmaları en az taşımayla indirir." },
-  ],
-  projeler: (D) => {
-    const live = [...D.live()].sort((a, b) => b.finish.late - a.finish.late), read = live.find((p) => p.state === "suruyor") ?? live[0], free = live.find((p) => p.state === "sirada") ?? live.at(-1)
-    return [
-      read && { at: `proje-${read.id}`, before: at("projeler"), text: "Dokunan kısım biten iş, çubuğu aşan saçak gecikme ihtimali." },
-      free && { at: `proje-${free.id}`, before: at("projeler"), text: "Kilimi tut, zamanda kaydır; söz de onunla kayar." },
-    ]
-  },
-  ekip: (D, phone) => {
-    const b = D.bulges(), hot = b.find((x) => D.leavesOf(x.p).some((l) => l.d1 >= 0 && l.d0 < 84)) ?? b[0], who = hot?.p ?? [...D.people()].sort((x, y) => y.occupancy - x.occupancy)[0].id, next = b.find((x) => x.p !== who)?.p
-    return [
-      { at: `kisi-${who}`, before: at("ekip"), text: "Makara kalınlığı doluluk, beyaz tarama izin." },
-      !phone && next && { at: `kisi-${next}`, before: at("ekip"), text: "İpliği çek, başka makaraya bırak; iş ona geçer." },
-      { at: "haftalar", before: at("ekip"), text: "Haftaları seç, o günlerde boş olanlar öne gelsin." },
-    ]
-  },
-  taslar: (D) => {
-    const red = D.atRisk()[0]
-    return [
-      { at: "irmak", before: at("taslar"), text: "Taşı sürükle; ona bağlı olanlar birlikte kayar." },
-      red && { at: `tas-${red.id}`, before: at("taslar"), text: "Kırmızı halka, taşın kayma ihtimali." },
-      { at: "gun", before: at("taslar"), text: "Küreyi geri çek, taşlar o günkü sözüne dönsün." },
-    ]
-  },
-  sunum: (D, phone) => [{ at: "kumanda", text: phone ? "Kaydır, sahne değişsin; rakamlar hep bugünün." : "Okla ilerle, F ile büyüt; rakamlar hep bugünün." }],
+  genel: { pano: [{ at: "rakam", text: "Rakama bas, arkasındaki sayfa açılsın." }, { at: "isler", text: "Bugünün işleri: düğme işi burada bitirir." }, LOOK], yol: [{ at: "yol", text: "Çubuğu çek, proje haftaya otursun; kırmızı kuyruk olası gecikme." }, LOOK], bugun: [{ at: "isler", text: "Önemliden başlar; biten iş listeden düşer." }, { at: "hafta", text: "Güne bas, o günün görevleri altta açılsın." }, LOOK] },
+  projeler: { liste: [SIFT, { at: "liste", text: "Satıra bas, projenin sayfası açılsın." }, LOOK], cizelge: [{ at: "cizelge", text: "Dolu kısım biten iş, kırmızı kuyruk olası gecikme." }, LOOK], kartlar: [{ at: "kartlar", text: "Kumaşın dokunan kısmı, projenin biten kısmı." }, LOOK] },
+  gorevler: { liste: [SIFT, { at: "liste", text: "Birkaçını seç; birlikte devret, ertele ya da bitir." }, LOOK], pano: [{ at: "kolonlar", text: "Kartı sürükle, görev öbür adıma geçsin." }, LOOK], takvim: [{ at: "takvim", text: "Görevi başka güne sürükle, tarihi değişsin." }, LOOK] },
+  ekip: { doluluk: [{ at: "doluluk", text: "Kare bir hafta: koyu dolu, kırmızı payını aşan." }, { at: "dengele", text: "En az taşımayla denge; önce tabloda dene." }, LOOK], kisiler: [SIFT, { at: "liste", text: "Satıra bas, kişinin sayfası açılsın." }, LOOK], tezgah: [{ at: "tezgah", text: "Her satır bir kişi, her renk bir proje." }, { at: "dengele", text: "İpliği elle taşı ya da Dengele'ye bırak." }, LOOK] },
+  taslar: { takvim: [{ at: "kolonlar", text: "Taşı başka aya sürükle; bağlı olanlar birlikte kayar." }, LOOK], liste: [{ at: "liste", text: "Satıra bas; sözü, geçmişi ve bağları yanda." }, LOOK], baglar: [{ at: "baglar", text: "Ok bekleyene gider; taşa bas, yalnız onunkiler kalsın." }, LOOK] },
+  butce: { projeler: [{ at: "liste", text: "Koyu harcanan, açık beklenen, çentik tavan." }, { at: "egri", text: "Seçtiğin projenin harcama eğrisi." }, LOOK], aylar: [{ at: "aylar", text: "Aya bas, hangi projeye gittiği yanda açılsın." }, LOOK], fark: [{ at: "kopru", text: "Tavandan beklenene: kim aşıyor, kim artırıyor." }, LOOK] },
+  sunum: { slaytlar: [{ at: "kumanda", text: "Okla ilerle, F ile büyüt; rakamlar hep bugünün." }, LOOK], ozet: [{ at: "kagit", text: "Tek sayfalık durum; yazdır ya da PDF al." }, LOOK], kararlar: [{ at: "kararlar", text: "Karara bas; uygulanınca ne değişeceği yanda." }, LOOK] },
 }
-export const tourOf = (page, D, phone) => (TOUR[page]?.(D, phone) ?? []).filter(Boolean)
+/** Proje ya da kişi sayfasındayken sekmeleri, listedeyken açık görünümü anlat */
+export const tourOf = (page, look) => (/^#?\/?(projeler|ekip)\/[^?]+/.test(window.location.hash) ? [{ at: "olculer", text: "Son durum; rakama bas, ayrıntısı açılsın." }, { at: "sekmeler", text: "Ayrıntı sekmelerde; geri tuşu listeye döner." }] : TOUR[page]?.[look] ?? Object.values(TOUR[page] ?? {})[0] ?? [])

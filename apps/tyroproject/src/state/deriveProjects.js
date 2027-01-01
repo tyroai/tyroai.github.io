@@ -94,7 +94,7 @@ export function projectSide(D, { memo, lazy }) {
     const hours = sum(segs, (x) => D.hours(x)), past = sum(segs, (x) => { let h = 0; for (let w = x.w; w <= Math.min(0, endOf(x)); w++) h += D.hours({ ...x, w, n: 1 }) * passed(w); return h })
     const state = finish.done ? "bitti" : w0 > 0 ? "sirada" : "suruyor", planned = past / hours
     const who = [...new Set(segs.filter((x) => x.p).map((x) => x.p))].map((p) => { const xs = segs.filter((x) => x.p === p); return { p, hours: sum(xs, (x) => D.hours(x)), ahead: sum(xs, (x) => D.hours(x, 0)), pct: Math.max(...xs.map((x) => x.pct)), w0: Math.min(...xs.map((x) => x.w)), w1: Math.max(...xs.map(endOf)), now: xs.some((x) => x.w <= 0 && endOf(x) >= 0) } }).sort((a, b) => b.hours - a.hours)
-    const tasks = s.tasks.filter((t) => t.pr === id).map((t) => ({ ...t, done: D.taskDone(t), late: !D.taskDone(t) && t.d < TODAY_D }))
+    const tasks = D.tasks().filter((t) => t.pr === id)
     const risk = D.risk(id), cur = segs.filter((x) => x.w <= 0 && endOf(x) >= 0).map((x) => x.k)
     return { ...P, state, w0, w1: Math.max(...segs.map(endOf), weekOfD(end)), start: w0 * 7, end, hours, planned, progress: finish.done ? 1 : planned * (1 - P.debt * (1 - planned)), phase: finish.done ? 4 : cur.length ? Math.min(...cur) : 0, team: who, crewNow: who.filter((x) => x.now), stones, next: stones.find((t) => t.d >= TODAY_D) ?? null, tasks, tasksDone: tasks.filter((t) => t.done).length, finish, budget: D.budget(id), risk, tone: finish.done ? "off" : risk.tone, gap: D.gap(id), before: D.bondsTo(id), after: D.bondsFrom(id) }
   })
@@ -106,7 +106,7 @@ export function projectSide(D, { memo, lazy }) {
     return {
       active: live.filter((p) => p.state === "suruyor").length, waiting: live.filter((p) => p.state === "sirada").length, done: D.projects().length - live.length, people: TEAM.length,
       occupancy: D.occupancy(0, NEAR - 1), squeezed: new Set(b.map((x) => x.p)).size, bulges: b.length, overWeeks: sum(b, (x) => x.w1 - Math.max(0, x.w0) + 1), freeHours: sum(TEAM, (t) => D.room(t.id, 0, NEAR - 1).avg) * NEAR * 0.4,
-      late: live.filter((p) => p.finish.late > 0.5).length, risky: live.filter((p) => p.tone === "bad").length, cap: sum(live, (p) => p.budget.cap), spent: sum(live, (p) => p.budget.spent), eac: sum(live, (p) => p.budget.eac),
+      late: live.filter((p) => p.finish.late > 0.5).length, risky: live.filter((p) => p.tone === "bad").length, cap: sum(D.projects(), (p) => p.budget.cap), spent: sum(D.projects(), (p) => p.budget.spent), eac: sum(D.projects(), (p) => p.budget.eac),
       atRisk: D.atRisk().length, slipped: next.filter((t) => t.slips > 0).length, open: D.openSegs().filter((x) => endOf(x) >= 0).length,
     }
   })
