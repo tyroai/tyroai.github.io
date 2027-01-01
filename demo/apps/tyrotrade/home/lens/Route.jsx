@@ -5,6 +5,7 @@ import { moment } from "../state/view.js"
 import { posAt } from "../state/track.js"
 import { fmtTime, fmtTons, HOUR } from "../state/time.js"
 import { Hull } from "./Hull.jsx"
+import { Vehicle } from "./Vehicle.jsx"
 
 const H = 148, CUT = 20, WATER = 64, SCALE = 0.94, LONG = 150 * SCALE
 const part = (t, a, b) => Math.min(1, Math.max(0, (t - a) / Math.max(1, b - a)))
@@ -44,7 +45,7 @@ export function Route({ ship, now }) {
           {(kind === "load" || (here.s >= 4 && !here.after)) && <path d={here.s >= 4 ? `M${x + LONG / 2 - 3} ${WATER - 12}L${w - 10} ${WATER - 11}` : `M${x - LONG / 2 + 5} ${WATER - 13}L10 ${WATER - 11}`} stroke="var(--ty-ink-2)" strokeWidth="1" />}
           {stops.slice(1, 3).map(([sx, , , k]) => <path key={k} d={`M${sx} ${WATER + 5}V${(k === 1 ? shallow : shallow2) - 4}`} stroke={here.s >= k ? "var(--ty-ink-3)" : "var(--ty-light)"} strokeDasharray="1 3" strokeLinecap="round" strokeWidth="1.400" />)}
           <path d={`M14 ${WATER}H${x}`} stroke="var(--ty-ink)" strokeWidth="1.800" /><path d={`M${x} ${WATER}H${w - 14}`} stroke="var(--ty-light)" strokeWidth="1.800" />
-          <g transform={`translate(${x - LONG / 2} ${y}) scale(${SCALE})`}><Hull fill={fill} cargo={ship.cargo} parts={ship.parcels.map((p) => p.tons / ship.tons)} tips={tips} ghost={ship.stage === "open" && at <= ship.ld} /></g>
+          <g transform={`translate(${x - LONG / 2} ${y}) scale(${SCALE})`}>{ship.mode === "box" ? <Vehicle mode="box" cargo={ship.cargo} fill={fill} ghost={ship.stage === "open" && at <= ship.ld} /> : <Hull fill={fill} cargo={ship.cargo} parts={ship.parcels.map((p) => p.tons / ship.tons)} tips={tips} ghost={ship.stage === "open" && at <= ship.ld} />}</g>
           <path d={`${bed}V${WATER}H0Z`} fill={`url(#${id}p)`} clipPath={`url(#${id}a)`} /><path d={`${bed}V${WATER}H0Z`} fill={`url(#${id}s)`} clipPath={`url(#${id}b)`} />
           <path d={bed} fill="none" stroke="var(--ty-line-2)" />
           {stops.map(([sx, anchor, name, k]) => (

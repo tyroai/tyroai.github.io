@@ -16,7 +16,7 @@ const timeAt = (c, u) => c.start + (u > 0 ? u * c.allowedH + c.except : 0) * HOU
 
 /** Ortadaki tek rakam: yanan para, kalan saat ya da artan süre */
 function core(ship, t) {
-  const c = ship.clock, set = t != null, l = set ? laytime(c, Math.min(t, ship.doneAt)) : null
+  const c = ship.clock, set = t != null, l = set ? laytime(c, Math.min(t, ship.costEnd)) : null
   const by = set ? tx(`${fmtDay(t)} günü`, `by ${fmtDay(t)}`) : null
   if (set ? l.overH > 0 : ship.risk.soFar > 0) return { v: set ? l.usd : ship.risk.soFar, cur: true, sub: by ?? tx("bugüne dek", "so far"), tone: "bad" }
   if (ship.stage === "done") return ship.risk.settled ? { v: ship.risk.settled, cur: true, sub: tx("kapandı", "settled"), tone: "bad" } : { v: ship.despatch?.usd ?? 0, cur: true, sub: tx("kazanıldı", "earned"), tone: "good" }
@@ -36,10 +36,10 @@ export function Coil({ ship, base, now }) {
   const [paint, repaint] = useState(0)
   useEffect(() => { const id = requestAnimationFrame(() => repaint((n) => n + 1)); return () => cancelAnimationFrame(id) }, [theme])
   const arrived = ship.notice <= now
-  const end = Math.min(now, ship.doneAt)
+  const end = Math.min(now, ship.costEnd)
   const past = arrived ? turnAt(c, end) : 0
-  const plan = useSpring(turnAt(c, ship.doneAt), { stiffness: 120, damping: 20 })
-  const ghost = base !== ship ? turnAt(base.clock, base.doneAt) : 0
+  const plan = useSpring(turnAt(c, ship.costEnd), { stiffness: 120, damping: 20 })
+  const ghost = base !== ship ? turnAt(base.clock, base.costEnd) : 0
   const u = clamp(at == null ? past : turnAt(c, at), 0, Math.max(past, plan))
 
   useEffect(() => {
@@ -74,7 +74,7 @@ export function Coil({ ship, base, now }) {
   const key = (e) => {
     const d = { ArrowRight: 6, ArrowUp: 6, ArrowLeft: -6, ArrowDown: -6, PageUp: 24, PageDown: -24 }[e.key], t = at ?? now
     if (e.key === "Home") moment.set({ at: null })
-    else if (d) { const n = clamp(t + d * HOUR, c.start, ship.doneAt); moment.set({ at: Math.abs(n - now) < 3 * HOUR ? null : n }) } else return
+    else if (d) { const n = clamp(t + d * HOUR, c.start, ship.costEnd); moment.set({ at: Math.abs(n - now) < 3 * HOUR ? null : n }) } else return
     e.preventDefault()
   }
   const k = core(ship, at)

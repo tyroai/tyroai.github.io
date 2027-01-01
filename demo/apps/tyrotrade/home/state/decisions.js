@@ -1,9 +1,9 @@
 // Kararlar: sahne anında değişir, her biri geri alınır, yenileyince durur, öteki sayfalar aynı şeyi gösterir.
 // Her eylem o kararı geri alan işlevi döndürür: toast("…", { undo }).
 import { createStore } from "@tyro/ui"
-import { DECISIONS_KEY, localDay, offeredShip } from "@/lib/fixtures/fleet"
-import { OWNERS } from "@/lib/fixtures/world"
+import { carrierOf, DECISIONS_KEY, localDay, offeredShip } from "@/lib/fixtures/fleet"
 import { mirror } from "./mirror.js"
+import { modeOf } from "./modes.js"
 import { fmtDay, isoOf } from "./time.js"
 import { days as span, tx } from "./words.js"
 
@@ -34,10 +34,10 @@ export const moveBerth = (port, ids, ship) => decide("berth", port, ids, ship?.i
 export const markHandled = (ship) => decide("handled", ship.id, Date.now(), ship.id, tx(`${ship.label} ele alındı`, `${ship.label} handled`))
 /** Gemisi olmayan yüke teklif edilen gemiyi bağlar. offer: ship.offers öğesi */
 export const nameVessel = (ship, offer) => decide("vessel", ship.id, {
-  name: offer.name, ...offeredShip(offer.name), owner: OWNERS[offer.owner], delta: offer.delta, loadEta: isoOf(offer.loadEta), eta: isoOf(offer.eta),
-}, ship.id, tx(`${offer.label} ile anlaşıldı`, `${offer.label} named`))
+  name: offer.name, ...offeredShip(offer.name, ship.mode), owner: carrierOf(ship.mode, offer.owner), delta: offer.delta, loadEta: isoOf(offer.loadEta), eta: isoOf(offer.eta),
+}, ship.id, tx(`${offer.label} ile anlaşıldı`, `${offer.label} ${ship.mode === "ship" ? "named" : "booked"}`))
 /** Laycan sonunu gün kadar uzatır (armatör ve satıcıyla) */
-export const extendLaycan = (ship, days) => decide("laycan", ship.id, { days }, ship.id, tx(`Laycan ${span(days)} uzadı`, `Laycan extended ${span(days)}`))
+export const extendLaycan = (ship, days) => decide("laycan", ship.id, { days }, ship.id, tx(`${modeOf(ship).Window} ${span(days)} uzadı`, `${modeOf(ship).Window} extended ${span(days)}`))
 
 /** Eski bir kararı kayıttan geri alır (yenilemeden sonra da). Aynı yerde daha yeni karar varsa önce o alınmalı → null */
 export function revert(key) {

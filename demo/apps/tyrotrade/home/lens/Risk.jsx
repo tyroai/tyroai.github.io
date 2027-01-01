@@ -15,7 +15,7 @@ export function Risk({ onOpen }) {
   const w = useWatch(), { money: m, today } = w
   const W = Math.min(348, innerWidth - 56)
   const [open, set] = useState(false), ref = useRef(null), id = `k${useId().replace(/[^a-z0-9]/gi, "")}`
-  const t0 = Math.min(today - DAY, ...m.ships.map((s) => s.clock.due)), t1 = Math.max(today + DAY, ...m.ships.map((s) => s.doneAt))
+  const t0 = Math.min(today - DAY, ...m.ships.map((s) => s.clock.due)), t1 = Math.max(today + DAY, ...m.ships.map((s) => s.costEnd))
   const x = (t) => ((t - t0) / (t1 - t0)) * W, top = Math.max(1, ...m.ships.map((s) => s.clock.rate)), now = x(today)
   return (
     <>
@@ -27,9 +27,9 @@ export function Risk({ onOpen }) {
           {m.ships.map((s) => {
             const h = 7 + (s.clock.rate / top) * 10, days = []
             // Taneler takvim günüdür: bugünün başlangıcı yanmışla yanacağı tam ayırır
-            for (let t = s.clock.due, q; t < s.doneAt - 1000; t = q) { q = Math.min(s.doneAt, dayStart(t) + DAY); days.push([t, q]) }
+            for (let t = s.clock.due, q; t < s.costEnd - 1000; t = q) { q = Math.min(s.costEnd, dayStart(t) + DAY); days.push([t, q]) }
             return (
-              <button key={s.id} type="button" className="th-risk-row" style={{ height: ROW }} onClick={() => { set(false); onOpen(s.id) }} data-tip={tx(`Günde ${usd(s.clock.rate)}, ${fmtDay(s.clock.due)} → ${fmtDay(s.doneAt)}`, `${usd(s.clock.rate)} a day, ${fmtDay(s.clock.due)} to ${fmtDay(s.doneAt)}`)}>
+              <button key={s.id} type="button" className="th-risk-row" style={{ height: ROW }} onClick={() => { set(false); onOpen(s.id) }} data-tip={tx(`Günde ${usd(s.clock.rate)}, ${fmtDay(s.clock.due)} → ${fmtDay(s.costEnd)}`, `${usd(s.clock.rate)} a day, ${fmtDay(s.clock.due)} to ${fmtDay(s.costEnd)}`)}>
                 <span>{s.label}</span><b>{usd(s.risk.total)}</b>
                 <svg width={W} height="22" aria-hidden="true">
                   <path d={`M0 11H${W}`} stroke="var(--ty-line)" /><path d={`M${now} 0V22`} stroke="var(--ty-ink-4)" strokeDasharray="1.500 2.500" />

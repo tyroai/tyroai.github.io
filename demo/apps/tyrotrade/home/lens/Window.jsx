@@ -1,10 +1,12 @@
-// Laycan penceresi: ışıklı bant kabul edilen günler, her gemi varacağı günde. Bandın içindeyse olur, dışındaysa kaçar.
+// Yükleme penceresi (gemide laycan): ışıklı bant kabul edilen günler, her taşıt varacağı günde. Bandın içindeyse olur, dışındaysa kaçar.
 import { useRef } from "react"
 import { Icon, money, useSize } from "@tyro/ui"
 import Tick02Icon from "@hugeicons/core-free-icons/Tick02Icon"
 import { DAY, dayStart, fmtDay, fmtTime } from "../state/time.js"
 import { days as span, tx } from "../state/words.js"
+import { modeOf } from "../state/modes.js"
 import { Hull } from "./Hull.jsx"
+import { Vehicle } from "./Vehicle.jsx"
 
 const usd = (v) => money(v, "USD"), SHIP = 62
 const late = (at, to) => { const d = Math.ceil((at - dayStart(to)) / DAY); return tx(`${d} gün geç`, `${span(d)} late`) }
@@ -14,7 +16,7 @@ const per = (v) => `${v < 0 ? "−" : "+"}$${tx(Math.abs(v).toFixed(2).replace("
  * lanes: [{ id, label, at, delta, total, until, open }] · to: kayıtlı son gün (ms) · show: gösterilen son (deneme)
  * pick/onPick: teklif seçimi · onDrag(gün)/onDrop: bandın sağ ucunu uzatma
  */
-export function Window({ laycan, show, lanes, pick, onPick, onDrag, onDrop }) {
+export function Window({ mode = "ship", cargo, laycan, show, lanes, pick, onPick, onDrag, onDrop }) {
   const [box, { w }] = useSize()
   const grab = useRef(null)
   const ends = lanes.map((l) => l.at), pad = onPick ? 78 : 8, W = w - pad
@@ -24,10 +26,10 @@ export function Window({ laycan, show, lanes, pick, onPick, onDrag, onDrop }) {
   const days = (e) => Math.max(0, Math.round(((e.clientX - box.current.getBoundingClientRect().left) / W * (t1 - t0) + t0 - base) / DAY))
   const key = (e) => { if (e.key === "Enter") { e.preventDefault(); onDrop(); return } const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (d) { e.preventDefault(); onDrag(Math.max(0, Math.round((show - base) / DAY) + d)) } }
   return (
-    <div ref={box} className="th-window" role={onPick ? "radiogroup" : undefined} aria-label="Laycan">
+    <div ref={box} className="th-window" role={onPick ? "radiogroup" : undefined} aria-label={modeOf(mode).Window}>
       {w > 0 && <>
         <div className="th-band" style={{ left: a, width: b - a }}><time>{fmtDay(laycan.from)}</time><time>{fmtDay(show)}</time></div>
-        {onDrag && <span className="th-band-grip" role="slider" tabIndex={0} aria-label={tx("Laycan kapanışı", "Laycan closes")} aria-valuemin={0} aria-valuemax={14} aria-valuenow={Math.round((show - base) / DAY)} aria-valuetext={fmtDay(show)} style={{ left: b }} data-tip={tx("Uzatmak için çek", "Drag to extend")}
+        {onDrag && <span className="th-band-grip" role="slider" tabIndex={0} aria-label={tx(`${modeOf(mode).Window} kapanışı`, `${modeOf(mode).Window} closes`)} aria-valuemin={0} aria-valuemax={14} aria-valuenow={Math.round((show - base) / DAY)} aria-valuetext={fmtDay(show)} style={{ left: b }} data-tip={tx("Uzatmak için çek", "Drag to extend")}
           onPointerDown={(e) => { grab.current = true; e.currentTarget.setPointerCapture(e.pointerId) }} onPointerMove={(e) => grab.current && onDrag(days(e))} onPointerUp={() => { if (grab.current) { grab.current = null; onDrop() } }} onPointerCancel={() => { grab.current = null }} onKeyDown={key} />}
         {lanes.map((l) => {
           const fits = l.at <= show, px = Math.max(SHIP, x(l.at + DAY / 2) + SHIP / 2), on = pick === l.id, Tag = onPick ? "button" : "div"
@@ -37,7 +39,7 @@ export function Window({ laycan, show, lanes, pick, onPick, onDrag, onDrop }) {
               <svg width={W} height="58" aria-hidden="true">
                 <path d={`M0 44.500H${px - SHIP + 4}`} stroke={fits ? "var(--ty-light)" : "var(--ty-bad)"} strokeWidth="1.400" strokeDasharray={fits ? undefined : "3 3"} />
                 <path d={`M${px} 44.500H${W}`} stroke="var(--ty-line-2)" />
-                <g transform={`translate(${px - SHIP} ${27}) scale(${SHIP / 150})`} opacity={l.open === false ? 0.4 : 1}><Hull fill={0} /></g>
+                <g transform={`translate(${px - SHIP} ${mode === "ship" || mode === "box" ? 27 : mode === "air" ? 29 : 25}) scale(${SHIP / 150})`} opacity={l.open === false ? 0.4 : 1}>{mode === "ship" ? <Hull fill={0} /> : <Vehicle mode={mode} cargo={cargo} fill={0} />}</g>
                 {!fits && <path d={`M${b + 2} 51H${Math.max(b + 8, px - SHIP / 2)}m-3.500-2.500l3.500 2.500l-3.500 2.500`} stroke="var(--ty-bad)" strokeWidth="1.300" fill="none" strokeLinecap="round" />}
                 {!fits && <text x={b + (onDrag ? 11 : 5)} y="17" className="th-stop" style={{ fill: "var(--ty-bad)" }}>{late(l.at, show)}</text>}
               </svg>

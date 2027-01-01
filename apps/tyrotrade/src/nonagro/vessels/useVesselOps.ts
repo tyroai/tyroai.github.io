@@ -35,10 +35,10 @@ function useNow(): Date {
 
 export type ExposureState = "ready" | "loading" | "error";
 
-export function useVesselOps(restore?: (fallback: ProjectFilterState) => ProjectFilterState) {
+export function useVesselOps(restore?: (fallback: ProjectFilterState) => ProjectFilterState, every = false) {
   const { projects: allProjects, isEmpty } = useProjects();
   const access = useAccess();
-  const scoped = React.useMemo(() => scopeProjectsBySegment(allProjects, access) as Project[], [allProjects, access]);
+  const scoped = React.useMemo(() => (scopeProjectsBySegment(allProjects, access) as Project[]).filter((p) => every || p.deliveryMode === "Gemi"), [allProjects, access, every]);
   const now = useNow();
   const today = isoDay(now);
   const live = useVesselsLive();

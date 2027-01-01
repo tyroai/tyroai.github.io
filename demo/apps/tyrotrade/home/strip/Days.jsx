@@ -68,7 +68,7 @@ export function Days({ onOpen }) {
               <button type="button" className="th-buoy" data-warn={e.warn || undefined} data-on={hover === e.ship || undefined}
                 data-tip={`${w.byId[e.ship].label}. ${e.text}, ${fmtTime(e.at)}`} aria-label={`${w.byId[e.ship].label}. ${e.text}, ${fmtTime(e.at)}`}
                 onPointerEnter={(ev) => ev.pointerType !== "touch" && moment.set({ hover: e.ship })} onPointerLeave={() => moment.set({ hover: null })} onFocus={() => moment.set({ hover: e.ship })} onBlur={() => moment.set({ hover: null })}
-                onClick={() => { hideTip(); onOpen(e.ship) }}><Glyph kind={e.kind} /></button>
+                onClick={() => { hideTip(); onOpen(e.ship) }}><Glyph kind={e.kind} mode={w.byId[e.ship].mode} /></button>
               {e.name && !phone && <span className="th-buoy-name" data-edge={e.x < 64 ? "start" : e.x > width - 64 ? "end" : undefined}>{e.name}</span>}
             </li>
           ))}

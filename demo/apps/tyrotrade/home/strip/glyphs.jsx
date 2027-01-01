@@ -1,4 +1,6 @@
 // Şamandıra işaretleri: her olay türü 18 x 18 tek çizgi. Aynı gemi gövdesi, yanında olan şey.
+import { ModeIcon } from "../marks.jsx"
+
 const HULL = "M2 10.500H16L14 15H4.500Z"
 const D = {
   arrive: [HULL, "M9 7V2M6.500 4.700L9 7.200L11.500 4.700"],
@@ -11,4 +13,5 @@ const D = {
   document: ["M4 2H10.500L14 5.500V16H4Z", "M10.500 2V5.500H14M6.500 9H11.500M6.500 12H10"],
   offer: ["M2.500 8.500L8.500 2.500H15.500V9.500L9.500 15.500Z", "M12.300 5.700V5.750"],
 }
-export const Glyph = ({ kind }) => <svg viewBox="0 0 18 18" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.400" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{D[kind].map((d) => <path key={d} d={d} />)}</svg>
+/** Gemi dışında varış, yükleme ve teslim kendi taşıtıyla gösterilir */
+export const Glyph = ({ kind, mode = "ship" }) => mode !== "ship" && ["arrive", "berth", "finish", "loading"].includes(kind) ? <ModeIcon mode={mode} size={19} /> : <svg viewBox="0 0 18 18" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.400" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{D[kind].map((d) => <path key={d} d={d} />)}</svg>

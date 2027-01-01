@@ -13,7 +13,7 @@ export type ProjectStatus = "Açık" | "Kapalı" | string;
 export type TransportMode = "sea" | "road";
 
 export const transportModeFor = (m: DeliveryMode): TransportMode =>
-  m === "Kara" ? "road" : "sea";
+  m === "Gemi" || m === "Konteyner" ? "sea" : "road";
 
 export interface Port {
   name: string;

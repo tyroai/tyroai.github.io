@@ -7,6 +7,7 @@ import { acceptEta, extendLaycan, moveBerth, nameVessel, nudge } from "./decisio
 import { draftFor } from "./drafts.js"
 import { moment, view } from "./view.js"
 import { DAY, fmtSpan, HOUR } from "./time.js"
+import { modeOf, sails } from "./modes.js"
 import { days, tx } from "./words.js"
 
 const usd = (v) => money(v, "USD")
@@ -28,16 +29,16 @@ export function insightsOf(w) {
 
   // Demuraja sürüklenen: süresi en önce dolacak gemi
   const drift = most(waiting.filter((s) => s.clock && !s.clock.over && s.risk.toCome > 0 && !s.nudged), (s) => -s.clock.leftH)
-  if (drift) put("drift", drift, tx(`${drift.label} ${fmtSpan(drift.clock.leftH * HOUR)} sonra demuraja giriyor, toplam ${usd(drift.risk.toCome)}.`, `${drift.label} starts demurrage in ${fmtSpan(drift.clock.leftH * HOUR)}, ${usd(drift.risk.toCome)} in all.`), drift.risk.toCome, { label: tx("Acenteyi uyar", "Nudge the agent"), done: tx(`${drift.agent.name} uyarıldı`, `${drift.agent.name} nudged`), run: () => nudge(drift, draftFor(drift, "agent")) })
+  if (drift) put("drift", drift, tx(sails(drift) ? `${drift.label} ${fmtSpan(drift.clock.leftH * HOUR)} sonra demuraja giriyor, toplam ${usd(drift.risk.toCome)}.` : `${drift.label} için ücretsiz süre ${fmtSpan(drift.clock.leftH * HOUR)} sonra bitiyor, toplam ${usd(drift.risk.toCome)}.`, sails(drift) ? `${drift.label} starts demurrage in ${fmtSpan(drift.clock.leftH * HOUR)}, ${usd(drift.risk.toCome)} in all.` : `${drift.label} runs out of free time in ${fmtSpan(drift.clock.leftH * HOUR)}, ${usd(drift.risk.toCome)} in all.`), drift.risk.toCome, { label: modeOf(drift).nudge, done: tx(`${drift.agent.name} uyarıldı`, `${drift.agent.name} nudged`), run: () => nudge(drift, draftFor(drift, "agent")) })
 
   const miss = most(of((s) => s.stage === "booked" && s.laycan && s.loadEta > s.laycan.to), (s) => -s.laycan.to)
-  if (miss) { const n = Math.ceil((miss.loadEta - miss.laycan.to) / DAY); put("laycan", miss, tx(`${miss.label} laycan'ını ${days(n)} kaçırıyor.`, `${miss.label} misses her laycan by ${days(n)}.`), 0, { label: tx("Laycan'ı uzat", "Extend laycan"), done: tx(`Laycan ${days(n)} uzadı`, `Laycan extended ${days(n)}`), run: () => extendLaycan(miss, n + miss.laycan.extended) }) }
+  if (miss) { const n = Math.ceil((miss.loadEta - miss.laycan.to) / DAY); put("laycan", miss, tx(`${miss.label} ${modeOf(miss).window} için ${days(n)} geç.`, `${miss.label} misses the ${modeOf(miss).window} by ${days(n)}.`), 0, { label: modeOf(miss).extend, done: tx(`${modeOf(miss).Window} ${days(n)} uzadı`, `${modeOf(miss).Window} extended ${days(n)}`), run: () => extendLaycan(miss, n + miss.laycan.extended) }) }
 
   const late = most(of((s) => s.report && !s.report.accepted), (s) => s.report.days)
   if (late) put("eta", late, tx(`${late.label} ${days(late.report.days)} gecikiyor. ${late.report.why}.`, `${late.label} slips ${days(late.report.days)}. ${late.report.why}.`), 0, { label: tx("Yeni varışı kabul et", "Accept the new ETA"), done: tx("Varış güncellendi", "ETA updated"), run: () => acceptEta(late) })
 
   const open = most(of((s) => s.stage === "open").map((s) => ({ s, o: s.offers.find((o) => o.best) })).filter((x) => x.o), (x) => -x.s.laycan.from)
-  if (open) put("vessel", open.s, tx(`${open.s.label} yükünün laycan'ına en düşük navlunla ${open.o.label} uyuyor.`, `${open.o.label} fits the ${open.s.label} laycan at the lowest freight.`), 0, { label: tx("Anlaş", "Name her"), done: tx(`${open.o.label} ile anlaşıldı`, `${open.o.label} named`), run: () => nameVessel(open.s, open.o) })
+  if (open) put("vessel", open.s, tx(`${open.s.label} yüküne en düşük bedelle ${open.o.label} yetişiyor.`, `${open.o.label} makes the ${open.s.label} ${modeOf(open.s).window} at the lowest price.`), 0, { label: modeOf(open.s).name, done: tx(`${open.o.label} ile anlaşıldı`, `${open.o.label} ${sails(open.s) ? "named" : "booked"}`), run: () => nameVessel(open.s, open.o) })
 
   const best = most(of((s) => s.despatch && s.stage === "berth" && !s.nudged), (s) => s.despatch.usd)
   if (best) put("despatch", best, tx(`${best.label} ${fmtSpan(best.despatch.hours * HOUR)} erken bitiyor, ${usd(best.despatch.usd)} despatch kazandırıyor.`, `${best.label} earns ${usd(best.despatch.usd)} despatch, finishing ${fmtSpan(best.despatch.hours * HOUR)} early.`), best.despatch.usd, { label: tx("Despatch iste", "Claim despatch"), done: tx("Despatch talebi gönderildi", "Despatch claim sent"), run: () => nudge(best, draftFor(best, "despatch")) })
@@ -55,7 +56,7 @@ export function useInsights(look) {
       if (moment.get().at != null || moment.get().hover) moment.set({ at: null, hover: null })
       if (view.get().risk && !(ship.needs.length || ship.risk.total > 0)) view.set({ risk: false })
       moment.set({ zone: "dunya" })
-      set((p) => { const n = new URLSearchParams(p); for (const k of ["v", "q", "market", "cargo", "port", "stage"]) n.delete(k); return n }, { replace: true })
+      set((p) => { const n = new URLSearchParams(p); for (const k of ["v", "q", "mode", "market", "cargo", "port", "stage"]) n.delete(k); return n }, { replace: true })
       document.querySelector(".is-pano .p-harita")?.scrollIntoView({ block: "nearest" })
     } }))
   }, [w, drawn]) // eslint-disable-line

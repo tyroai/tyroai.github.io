@@ -1,6 +1,7 @@
 // Bir geminin yolu: çizilecek parçalar, belirsizlik yelpazesi ve "şu anda nerede" sorusu.
 import { DAY, HOUR } from "./time.js"
 import { tx, word } from "./words.js"
+const sails = (s) => s.mode === "ship"
 
 /** Parçalar: kind queue·load·sail·canal·wait·discharge·burn·leave. `burn`: demuraj işleyen süre (working: boşaltırken). */
 function segments(s) {
@@ -20,9 +21,11 @@ function segments(s) {
   put("canal", g0, g1, 1, 1, gate.name)
   put("sail", g1, m0, 1, 2, leg(gate.name, sea.name))
   put("canal", m0, m1, 2, 2, sea.name)
-  put("sail", m1, s.notice, 2, 3, leg(sea.name, s.to))
+  put("sail", m1, s.notice, 2, 3, leg(sea.name, s.at))
   const in0 = Math.max(s.notice, s.berthAt), in1 = in0 + 6 * HOUR
-  split("wait", s.notice, in0, 3, tx(`${s.to} demir yeri`, `${s.to} anchorage`), { hold: s.hold })
+  split("wait", s.notice, in0, 3, sails(s) ? tx(`${s.to} demir yeri`, `${s.to} anchorage`) : s.at, { hold: s.hold })
+  // Gemi dışında serbest kalan yük kapıya yürür; o sırada bedel işlemez
+  if (!sails(s)) { put("deliver", in0, s.doneAt, 4, 5, s.at === s.to ? s.to : leg(s.at, s.to)); return out }
   put("berthing", in0, in1, 3, 4, s.to)
   split("discharge", in1, s.doneAt, 4, s.to)
   put("leave", s.doneAt, s.doneAt + 12 * HOUR, 4, 5, s.to)
@@ -56,11 +59,17 @@ export function posAt(segs, t, knots) {
   return { s: seg.s0 + (seg.s1 - seg.s0) * p, seg, place: seg.place, knots: seg.kind === "sail" ? knots ?? null : 0 }
 }
 
-const DOCS = ["Bill of lading", "Insurance", "Certificate of origin", "Quality certificate", "Weight certificate", "Discharge report"]
+const DOCS = {
+  ship: ["Bill of lading", "Insurance", "Certificate of origin", "Quality certificate", "Weight certificate", "Discharge report"],
+  box: ["Bill of lading", "Insurance", "Certificate of origin", "Quality certificate", "Packing list", "Delivery receipt"],
+  truck: ["CMR waybill", "Insurance", "Certificate of origin", "Export declaration", "Packing list", "Delivery receipt"],
+  rail: ["Rail waybill", "Insurance", "Certificate of origin", "Export declaration", "Packing list", "Delivery receipt"],
+  air: ["Air waybill", "Insurance", "Certificate of origin", "Export declaration", "Packing list", "Delivery receipt"],
+}
 /** Altı belge: durum approved·draft·missing·later, `at` onay ya da beklenen gün. name ekranda, en mektupta. */
 export function docsOf(s, now) {
-  const due = [s.bl, s.bl, s.bl + 3 * DAY, s.bl + 3 * DAY, s.bl + 3 * DAY, s.doneAt + DAY]
-  return DOCS.map((en, i) => {
+  const k = sails(s) || s.mode === "box" ? 3 * DAY : 0, due = [s.bl, s.bl, s.bl + k, s.bl + k, s.bl + k, s.doneAt + (sails(s) ? DAY : 0)]
+  return DOCS[s.mode].map((en, i) => {
     const fixed = s.stage === "done" ? null : s.call.docs?.[en]
     return { name: word(en), en, status: due[i] > now ? "later" : fixed ?? "approved", at: due[i], blocks: s.hold?.kind === "Documents" && fixed === "missing" }
   })

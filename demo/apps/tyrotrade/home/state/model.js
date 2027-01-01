@@ -40,14 +40,14 @@ export const WatchProvider = ({ value, children }) => createElement(Ctx.Provider
 
 /** Yalnız Home çağırır. state: "ready" | "loading" | "empty" | "error" | "locked" */
 export function useWatchSource() {
-  const ops = useVesselOps(withDone)
+  const ops = useVesselOps(withDone, true) // true: gemi dışındaki türler de
   const d = decisions.use(), v = view.use()
   const [now, tick] = useState(() => wall())
   useEffect(() => { const id = setInterval(() => tick(wall()), 60000); return () => clearInterval(id) }, [])
   const ready = ops.exposureState === "ready"
   const legs = useMemo(() => ops.voyages.map((x) => toLeg(x, ready)), [ops.voyages, ready])
   const ships = useMemo(() => buildShips(legs, d, now), [legs, d, now])
-  const fleet = useMemo(() => fleetSummary(rank(ops.voyages.filter((x) => OPS.includes(x.project.vesselPlan?.vesselStatus)), ops.today), ops.today), [ops.voyages, ops.today])
+  const fleet = useMemo(() => fleetSummary(rank(ops.voyages.filter((x) => x.project.deliveryMode === "Gemi" && OPS.includes(x.project.vesselPlan?.vesselStatus)), ops.today), ops.today), [ops.voyages, ops.today])
   return useMemo(() => {
     const today = dayStart(now)
     return {

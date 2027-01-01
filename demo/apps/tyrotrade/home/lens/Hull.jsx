@@ -3,7 +3,7 @@ import { memo, useId } from "react"
 import { CARGO } from "@/lib/fixtures/sets"
 
 /** Yükün kendi rengi: kaolin beyaz, bentonit kum, klinker gri… */
-const STUFF = { "Soda Ash": "#eef1f4", Kaolin: "#efe6d8", "White Cement": "#e6e9ea", Clinker: "#9a9da4", Ilmenite: "#737987", Bentonite: "#cfb188", Barite: "#d9cbb6", Talc: "#e2eadf", Feldspar: "#e6c8b8", "Wood Pellets": "#bd8c58", "Zircon Sand": "#dcb984" }
+const STUFF = { "Soda Ash": "#eef1f4", Kaolin: "#efe6d8", "White Cement": "#e6e9ea", Clinker: "#9a9da4", Ilmenite: "#737987", Bentonite: "#cfb188", Barite: "#d9cbb6", Talc: "#e2eadf", Feldspar: "#e6c8b8", "Wood Pellets": "#bd8c58", "Zircon Sand": "#dcb984", "Glaze Frit": "#a9cfd6", "Ceramic Pigment": "#c8593b", "Cobalt Oxide": "#3d4f8f" }
 export const cargoTone = (cargo) => CARGO[cargo]?.tone ?? STUFF[cargo] ?? "#ddd6c8"
 const HOLDS = [28, 49, 70, 91, 112], BODY = "M3 13L3.500 20Q4 30 12 34L16 39H130Q143 39.500 147 35.500Q149 32.500 142 30.500L150 11.500L137 12.500L136.500 17H25V13Z"
 const hold = (x) => `M${x} 19H${x + 19}V31L${x + 15} 36H${x + 4}L${x} 31Z`

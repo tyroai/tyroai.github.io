@@ -150,6 +150,11 @@ ${body}    return m;
     find: /<span>\s*<i [^>]*\/>\s*\{t\("eo\.bullet\.ytd"[^\n]*\n\s*<\/span>/,
     replace: (all) => `{b.lastMonth && (${all})}`,
   },
+  // Taşıma türleri: demiryolu ve hava da tanınır. Gemi sayfası yalnız gemileri, anasayfa (ikinci değişken) bütün türleri okur.
+  { file: "src/freight/lib/dataverse/composeProjects.ts", find: /  if \(u\.includes\("konteyner"\) \|\| u\.includes\("container"\)\) return "Konteyner";\n/g, replace: (all) => `${all}  if (u.includes("demir")) return "Demiryolu";\n  if (u.includes("hava")) return "Hava";\n` },
+  { file: "src/freight/lib/dataverse/entities.ts", find: 'm === "Kara" ? "road" : "sea"', replace: 'm === "Gemi" || m === "Konteyner" ? "sea" : "road"' },
+  { file: "src/nonagro/vessels/useVesselOps.ts", find: "export function useVesselOps(restore?: (fallback: ProjectFilterState) => ProjectFilterState) {", replace: "export function useVesselOps(restore?: (fallback: ProjectFilterState) => ProjectFilterState, every = false) {" },
+  { file: "src/nonagro/vessels/useVesselOps.ts", find: "() => scopeProjectsBySegment(allProjects, access) as Project[], [allProjects, access]);", replace: '() => (scopeProjectsBySegment(allProjects, access) as Project[]).filter((p) => every || p.deliveryMode === "Gemi"), [allProjects, access, every]);' },
   // İki alıcıya bölünen sefer: ana projenin ürün satırı partilere tonajı oranında yazılır, tahmini boş kalmasın
   {
     file: "src/freight/lib/dataverse/composeProjects.ts",

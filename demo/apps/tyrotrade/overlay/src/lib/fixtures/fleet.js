@@ -4,7 +4,9 @@
  * Süre hesabı (`laytime`) ve kararların gemi satırına yazılışı (`rowPatch`) da burada: fixtures, anasayfa
  * ("The Watch") ve sohbet asistanı aynı işlevi kullanır, aynı rakam iki ayrı yoldan hesaplanmaz.
  */
+import { CARRIERS, DESKS, LOADS } from "./loads.js"
 import { callOf, good, loaded, market, second, setKey } from "./sets.js"
+import { OWNERS } from "./world.js"
 
 const HOUR = 3600000
 const DAY = 24 * HOUR
@@ -21,7 +23,7 @@ export const TURN_HOURS = 12
  * `laycan` [baş, son], `loadEta` yükleme limanına varış, `report` acentenin bildirdiği yeni varış, `docs` bekleyen belge,
  * `offers` gemisiz yükün teklifleri, `parcel` önceki satırdaki geminin ikinci partisi.
  */
-export const VOYAGES = [
+const SHIPS = [
   ["AEGEAN LANTERN", "Philippines Cement", "CLINKER", "Hai Phong", "Manila", 48, -310, 4, "CFR", 1, 3, "TYPH"],
   ["NORDIC TIDE", "Poland", "KAOLIN", "Savannah", "Gdańsk", 32, -280, 16, "CFR", 5, 1, "TYPL"],
   ["CORAL MERIDIAN", "Thailand", "SODA ASH", "Derince", "Laem Chabang", 41, -255, 24, "CFR", 2, 0, "TYSG"],
@@ -83,9 +85,11 @@ export const VOYAGES = [
     { hour: 9, perDay: 5100, rate: 13600, laycan: [20, 25], offers: [["OCHRE PILGRIM", 1, 1.4, 20, 44], ["LINDEN TIDE", 3, -0.4, 23, 27], ["BRASS NIGHTJAR", 0, 3.1, 19, 70]] }],
   ["", "Home Plants", "ILMENITE", "Richards Bay", "Derince", 26, 35, 20, "CFR", 4, 2, "TYDZ",
     { hour: 9, perDay: 5400, rate: 12900, laycan: [33, 38], offers: [["CINDER WREN", 2, 0.8, 32, 60], ["TESSEL DAWN", 1, -1.1, 41, 36], ["HOLLOW LARK", 0, 1.9, 34, 90]] }],
-].map(([vessel, segment, product, from, to, tons, ...rest], i) => {
+]
+/** Bütün seferler: önce gemiler, sonra öteki taşıma türleri (`loads.js`). Tırın ve kutunun aldığı yük sete göre değişmez. */
+export const VOYAGES = [...SHIPS, ...LOADS].map(([vessel, segment, product, from, to, tons, ...rest], i) => {
   const name = vessel || `#${i}`, call = typeof rest.at(-1) === "object" ? rest.pop() : null
-  return [vessel, market(segment), good(product), from, to, loaded(name, tons), ...rest, ...(call ? [callOf(name, call.parcel ? { ...call, parcel: second(call.parcel) } : call)] : [])]
+  return [vessel, market(segment), good(product), from, to, call?.mode ? tons : loaded(name, tons), ...rest, ...(call ? [callOf(name, call.parcel ? { ...call, parcel: second(call.parcel) } : call)] : [])]
 })
 
 /** Yükü iki alıcıya bölünen (bitmiş) seferler: ikinci partinin alıcısı. */
@@ -115,8 +119,8 @@ const WAY = {
   "Kandla>Cape Town": [4650, ["Arabian Sea", 0.2, 0], ["Mozambique Channel", 0.64, 0]],
   "Karachi>Port Klang": [2750, ["Cape Comorin", 0.42, 0], ["Malacca Strait", 0.84, 0]],
 }
-export function wayOf(from, to) {
-  const [nm, gate, sea] = WAY[`${from}>${to}`] ?? [0, ["Coastal waters", 0.2, 0], ["Open sea", 0.55, 0]]
+export function wayOf(from, to, own) {
+  const [nm, gate, sea] = own ?? WAY[`${from}>${to}`] ?? [0, ["Coastal waters", 0.2, 0], ["Open sea", 0.55, 0]]
   return { nm, gate: { name: gate[0], frac: gate[1], days: gate[2] }, sea: { name: sea[0], frac: sea[1], days: sea[2] } }
 }
 
@@ -133,13 +137,17 @@ const AGENTS = {
   Callao: ["Rosa Quintana", "Pacífico Quay Agency", "ops@pacificoquay.example"],
   Karachi: ["Sana Qureshi", "Indus Anchorage Agency", "ops@indusanchorage.example"],
 }
-export const agentOf = (port) => {
-  const [name, firm, mail] = AGENTS[port] ?? ["Duty desk", `${port} Port Agency`, "duty@port-agency.example"]
+export const agentOf = (port, mode = "ship") => {
+  const [name, firm, mail] = (mode === "ship" ? AGENTS[port] : DESKS[port] ?? AGENTS[port]) ?? ["Duty desk", `${port} Port Agency`, "duty@port-agency.example"]
   return { name, firm, mail }
 }
 
+/** Taşıyıcı: gemide armatör, ötekilerde `loads.js`teki şirket */
+export const carrierOf = (mode, i) => { const list = CARRIERS[mode] ?? OWNERS; return list[i % list.length] }
+
 /** Teklif edilen gemi: IMO denetim hanesi bilerek tutmaz, gerçek bir gemiye ait olamaz. */
-export function offeredShip(name) {
+export function offeredShip(name, mode = "ship") {
+  if (mode !== "ship") return { imo: "", rec: 0 }
   const h = [...name].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7)
   const six = String(940000 + (h % 58000))
   const check = [...six].reduce((a, c, k) => a + Number(c) * (7 - k), 0) % 10
@@ -151,9 +159,10 @@ export function offeredShip(name) {
  * İzinli süre = ton / anlaşılan hız. Süre varıştan 12 saat sonra işler, sayılmayan saatler düşülür; dolunca demuraj
  * başlar ve artık hiçbir saat düşülmez. `at`: hesabın anı (ms).
  */
-export function laytime({ notice, tons, perDay, except = 0, rate }, at) {
-  const start = notice + TURN_HOURS * HOUR
-  const allowedH = (tons / perDay) * 24
+export function laytime({ notice, tons, perDay, except = 0, rate, freeH }, at) {
+  // Gemi dışında süre tona bağlı değildir: varışla başlayan ücretsiz gün (`freeH`)
+  const start = notice + (freeH ? 0 : TURN_HOURS) * HOUR
+  const allowedH = freeH ?? (tons / perDay) * 24
   const due = start + (allowedH + except) * HOUR
   const ran = Math.max(0, (at - start) / HOUR)
   const overH = Math.max(0, (at - due) / HOUR)
@@ -192,7 +201,7 @@ export function rowPatch(id, d) {
   }
   const named = d?.vessel?.[id]
   if (named) {
-    Object.assign(out, { mserp_vesselname: named.name, mserp_imonumber: named.imo, mserp_vessel: named.rec, mserp_vessel_bigint: named.rec, mserp_charterepartyname: named.owner, mserp_voyagestatus: 200000001, mserp_dmoshipmentstatus: "Vessel nominated, awaiting laycan." })
+    Object.assign(out, { mserp_vesselname: named.name, mserp_imonumber: named.imo, mserp_vessel: named.rec, mserp_vessel_bigint: named.rec, mserp_charterepartyname: named.owner, mserp_voyagestatus: 200000001, mserp_dmoshipmentstatus: named.imo ? "Vessel nominated, awaiting laycan." : "Booked, awaiting loading." })
     out[`mserp_voyagestatus${FV}`] = "Nominated"
     date("mserp_dmoestimatedtimeofarrival", named.loadEta, false)
     date("mserp_arrivaldate", named.eta, true)

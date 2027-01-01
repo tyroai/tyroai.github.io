@@ -2,6 +2,7 @@
 import { useId } from "react"
 import { hideTip, money, showTip, useReveal, useSize, useSpring } from "@tyro/ui"
 
+import { modeOf } from "../state/modes.js"
 import { tx, word } from "../state/words.js"
 
 const usd = (v) => money(v, "USD")
@@ -17,8 +18,8 @@ function steps(s) {
     { label: tx("Marj", "Margin"), v: margin, to: margin, rows: [[tx("Satış", "Sales"), usd(p.sales)], [tx("Alış", "Purchase"), usd(-p.purchase)]] },
     ...(freight > 0 ? [{ label: word("Freight"), v: -freight, to: margin - freight, rows: [[tx("Ton başına", "Per tonne"), money(freight / s.tons, "USD", 2)]] }] : []), // navlun satıcıdaysa basamak yok
     { label: tx("Diğer", "Other"), v: -other, to: p.est, rows: rest.map((c) => [word(c.name), usd(c.usd)]) },
-    ...(burn > 0 ? [{ label: word("Demurrage"), v: -burn, to: left, mid: p.est - soFar, hot: true, rows: [[tx("Bugüne dek", "So far"), usd(soFar)], [tx("Gelecek", "Still to come"), usd(s.risk.toCome)]] }] : []),
-    { label: left < 0 ? tx("Zarar", "Loss") : tx("Kâr", "Profit"), v: left, to: left, end: true, rows: [[tx("Ton başına", "Per tonne"), money(left / s.tons, "USD", 2)], [tx("Demuraj öncesi", "Before demurrage"), usd(p.est)]] },
+    ...(burn > 0 ? [{ label: modeOf(s).burn, v: -burn, to: left, mid: p.est - soFar, hot: true, rows: [[tx("Bugüne dek", "So far"), usd(soFar)], [tx("Gelecek", "Still to come"), usd(s.risk.toCome)]] }] : []),
+    { label: left < 0 ? tx("Zarar", "Loss") : tx("Kâr", "Profit"), v: left, to: left, end: true, rows: [[tx("Ton başına", "Per tonne"), money(left / s.tons, "USD", 2)], [tx("Bekleme öncesi", "Before waiting"), usd(p.est)]] },
   ]
 }
 

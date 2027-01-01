@@ -1,7 +1,18 @@
 # The Watch: sözleşme
 
 tyro Trade'in anasayfası (`/tyrotrade/dashboard`). Kabuk Trade'indir, görünüşü ailenindir (aşağıda "Kabuk"). İngilizce açılır; kişi Türkçe seçerse sayfa da Türkçe olur.
-Soru: **hangi gemim şimdi beni istiyor ve bana ne kaybettiriyor?**
+Soru: **hangi sevkiyatım şimdi beni istiyor ve bana ne kaybettiriyor?**
+
+## Taşıma türleri
+
+Gemi, konteyner, tır, demiryolu, hava (`ship box truck rail air`): 18 gemi + 17 yük (`fixtures/loads.js`; 6 konteyner, 6 tır, 2 tren, 3 hava). Hepsi aynı listede, aynı hesapla: izinli süre, dolunca günlük bedel.
+
+- Söz tek yerden: `state/modes.js` › `modeOf(s)` (kim bekletiyor, neye para ödenir, düğmede ne yazar). "Gemi", "demuraj", "rıhtım", "laycan" yazmadan önce buraya bak; "she/her" yalnız gemide.
+- Gemide süre tondan çıkar ve boşaltma bitene dek para yakar; ötekilerde süre ücretsiz gündür (`freeH`), yük **serbest kalınca** durur. Bedelin bittiği an `s.costEnd`'dir, `doneAt` değil.
+- Yük sınırda bekleyebilir: `s.at` beklenen yer (Kapıkule, Kars, Calais: `GATES`), `s.to` varış. Serbest kalınca oradan kapıya yürür.
+- Rıhtım sırası, despatch ve "Gemi akışı" yalnız gemide. Vessel Ops yalnız gemileri okur (yama: `useVesselOps.ts`, ikinci değişken `true` ise bütün türler); Projects ve Overview hepsini sayar.
+- İşaretler `marks.jsx`: `Deck` haritada kuşbakışı, `Mark` listede yandan, `ModeIcon` süzgeçte. Mercekte gemi `Hull`, ötekiler `Vehicle`; rota şeridi denizde `Route`, karada ve havada `LandRoute`.
+- Yeni kara yolu elle çizilir: `map/uret.mjs` › `LAND_WAYS`; çizilmemiş yol üretimi durdurur.
 
 ## Üç görünüm
 
@@ -9,11 +20,11 @@ Sağ üstteki **Görünüm** düğmesi (`views/parts.jsx` › `LOOKS`, `useLook`
 
 | `?view=` | Dosya | Ne gösterir |
 |---|---|---|
-| `pano` (ilk) | `views/Dash.jsx` + `map/SeaMap.jsx` | rakamlar, deniz haritası, bugün bekleyen işler, bekleme bedeli, 10 gün, pazar kârı, rıhtım sırası, gemisiz yük, yoldaki mal |
+| `pano` (ilk) | `views/Dash.jsx` + `map/SeaMap.jsx` | rakamlar, harita (süzülen yükler tek bölgedeyse oraya yaklaşır), bugün bekleyen işler, bekleme bedeli, 10 gün, pazar kârı, bekleme sırası, taşıyıcısız yük, yoldaki mal |
 | `gemiler` | `views/Ships.jsx` | durum düğmeleri, sıralanan tablo, satırda sıradaki adım |
-| `zaman` | `views/Time.jsx` | satır çizelgesi (duruma, limana, pazara göre; 6 ya da 14 hafta) · "Akış" düğmesi eski sahneyi açar (`views/Flow.jsx` → `watch/`) |
+| `zaman` | `views/Time.jsx` | satır çizelgesi (duruma, türe, yere, pazara göre; 6 ya da 14 hafta) · "Gemi akışı" düğmesi eski sahneyi yalnız gemilerle açar (`views/Flow.jsx` → `watch/`) |
 
-- Adres: `view, q, market, cargo, port, stage`, mercek `v`. Süzme tek yerden: `useSift` ve `sifted`; akış da süzülmüş gemileri çizer (`WatchProvider value`).
+- Adres: `view, q, mode, market, cargo, port, stage`, mercek `v`. Süzme tek yerden: `useSift` ve `sifted`; akış da süzülmüş gemileri çizer (`WatchProvider value`).
 - Kabuk kittendir: `@tyro/ui/look.jsx` (Page, Card, Table) ve `@tyro/ui/work.jsx` (SiftBar, Pills, Kpi, Jobs). Trade'in renkleri `views/views.css` › `--fv-…`, haritanınkiler `map/map.css` › `--td-…`.
 - Harita kitaplığı yok: `map/geo.js` (Miller izdüşümü, `portAt`, `along`, `spot`), kıyı `land.json`, rotalar `routes.json`; ikisini `map/uret.mjs` üretir. Haritadaki bugünkü para `risk.soFar`'dır, öteki günler aradan hesaplanır.
 - Dışa aktar: `views/ExportShips.jsx` + `lens/save.js` › `saveShips`. Ekrandaki süzülmüş satırları yazar.
@@ -53,7 +64,9 @@ Bütün anlar **ms** ve "ziyaretçinin duvar saati, UTC olarak". `new Date(t).ge
 - `money`: `{ soFar:187260, toCome:603690, total:790951, perDay:41000, unpaid, ships:[riskli gemiler], live:15, waiting:4, over:2, atSea:4, open:3, tons }`. Kahraman rakam `total`.
 - `fleet`: Vessel Ops'un kendi `fleetSummary` sonucu (`count, tons, exposure{totalUsd,payUsd,demUsd}, estPl…`). Oradan bir rakam gerekiyorsa bunu kullan.
 
-### Gemi (18 satır: 3 bitmiş, 4 demirde, 1 rıhtımda, 4 denizde, 1 yüklemede, 2 adlı, 3 gemisiz)
+### Sevkiyat (18 gemi: 3 bitmiş, 4 demirde, 1 rıhtımda, 4 denizde, 1 yüklemede, 2 adlı, 3 gemisiz; 17 öteki tür)
+
+Ortak alanlara ek: `mode`, `units` (kutu, vagon), `at` ve `share` (beklenen yer ve yoldaki payı), `costEnd`.
 
 ```js
 { id:"DZ-1219", nos:["DZ-1219"], name:"EMERALD SEXTANT"|null, label:"Emerald Sextant",   // gemisizde "Kaolin to Gdańsk"
@@ -139,6 +152,8 @@ Listede ve satırlarda ışık tek gemiye düşer, haritada ve akışta limandak
 - Rıhtım: limanda tek rıhtım, sıra değişince gemiler arka arkaya yanaşır. Despatch, demurajın yarısı.
 
 ## Öteki sayfalarla karşılaştırma (1 Ocak 2027, tarayıcıda)
+
+Rakamlar gemilerindir (`?mode=ship`); öteki 17 yük bunların üstüne eklenir ve gemilerin hiçbir rakamını değiştirmez (`fixtures` ayrı tohum kullanır).
 
 | | The Watch | Trade |
 |---|---|---|

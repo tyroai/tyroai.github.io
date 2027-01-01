@@ -32,6 +32,6 @@ export const fmtMonth = (t) => MONTHS[lang()][new Date(t).getUTCMonth()]
 /** 41 h · 6.5 days · 41 sa · 6,5 gün */
 export const fmtSpan = (span) => { const h = Math.abs(span) / HOUR; return h < 72 ? `${Math.round(h)} ${tx("sa", "h")}` : `${dec(Math.round((h / 24) * 10) / 10)} ${tx("gün", "days")}` }
 /** 63600 → 63.6k t · 63,6 bin t */
-export const fmtTons = (t) => (t >= 1000 ? `${dec(Math.round(t / 100) / 10)}${tx(" bin", "k")} t` : `${Math.round(t)} t`)
+export const fmtTons = (t) => (t >= 1000 ? `${dec(Math.round(t / 100) / 10)}${tx(" bin", "k")} t` : `${t < 10 ? dec(Math.round(t * 10) / 10) : Math.round(t)} t`)
 /** EMERALD SEXTANT → Emerald Sextant */
 export const nice = (s) => String(s ?? "").toLowerCase().replace(/(^|[\s.-])\p{L}/gu, (c) => c.toUpperCase()).replace("Sp. Z O.O.", "Sp. z o.o.")

@@ -6,6 +6,7 @@
  * Hem veri üretici (demoTrade, demoFinance, demoData) hem de ekranın sabit tabloları buradan okur
  * (`scripts/apps.config.mjs › tyrotrade` yamaları). Yalnız limanların yeri gerçektir.
  */
+import { PLACES } from "./loads.js"
 import { dressBuyers, dressGoods, dressSellers, market, marketKeys } from "./sets.js"
 
 /* ── Şirketler ── */
@@ -216,6 +217,9 @@ export const PRODUCTS = dressGoods({
   "WHITE CEMENT": { item: "RM-2010", name: "White cement, bulk", l1: "Binder", l2: "Cement", l3: "White", fob: [128, 146] },
   CLINKER: { item: "RM-2040", name: "Cement clinker, grey", l1: "Binder", l2: "Cement", l3: "Clinker", fob: [44, 52] },
   "WOOD PELLETS": { item: "RM-3010", name: "Wood pellets, premium", l1: "Fuel", l2: "Biomass", l3: "Pellet", fob: [168, 190] },
+  "GLAZE FRIT": { item: "RM-1410", name: "Glaze frit, matt", l1: "Glaze", l2: "Frits", l3: "Frit", fob: [880, 960] },
+  "CERAMIC PIGMENT": { item: "RM-1430", name: "Ceramic pigment, red", l1: "Glaze", l2: "Colour", l3: "Pigment", fob: [4200, 4800] },
+  "COBALT OXIDE": { item: "RM-1450", name: "Cobalt oxide, ceramic grade", l1: "Glaze", l2: "Colour", l3: "Oxide", fob: [28500, 31000] },
 })
 
 /* ── Limanlar: ad → [ülke, boylam, enlem] ── */
@@ -258,6 +262,7 @@ export const PORTS = {
   Fremantle: ["Australia", 115.74, -32.05],
   Busan: ["South Korea", 129.05, 35.1],
   Yokohama: ["Japan", 139.66, 35.45],
+  ...PLACES,
 }
 /** Haritanın liman tablosu: anahtar, adın harf ve rakam dışı atılmış küçük hâli. */
 const portKey = (s) => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/ı/g, "i").replace(/[^a-z0-9]/g, "")
@@ -274,7 +279,7 @@ export const BUYERS = dressBuyers([
 export const SELLERS = dressSellers([
   "SALTFLAT SODA WORKS", "WHITECLAY RIVER KAOLIN LLC", "DUNE SANDS MINING (PTY) LTD", "RED DELTA CLINKER JSC", "NORDSTRAND WHITE CEMENT A/S",
   "ATLAS BINDERS & MINERALS SARL", "INDUS TALC & CLAY LTD", "BOREAL PELLET SIA", "SWANSHORE MINERAL SANDS PTY LTD",
-  "MERCAN MINERAL MADENCILIK A.S.",
+  "MERCAN MINERAL MADENCILIK A.S.", "KESTANE FRIT & GLAZE A.S.", "HANBIT PIGMENT CO.", "QINLING OXIDES LTD",
 ])
 export const OWNERS = ["ANCHORLINE SHIPPING B.V.", "MARINUS BULK CARRIERS LTD", "SEAGATE CHARTERING S.A.", "ORION BULK PTE LTD"]
 

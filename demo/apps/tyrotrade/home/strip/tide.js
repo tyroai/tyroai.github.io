@@ -2,10 +2,10 @@
 import { DAY, HOUR } from "../state/time.js"
 
 /** t anında filonun günlük demurajı */
-export const burnAt = (ships, t) => ships.reduce((a, s) => a + (s.stage !== "done" && s.clock && s.notice <= t && t >= s.clock.due && t < s.doneAt ? s.clock.rate : 0), 0)
+export const burnAt = (ships, t) => ships.reduce((a, s) => a + (s.stage !== "done" && s.clock && s.notice <= t && t >= s.clock.due && t < s.costEnd ? s.clock.rate : 0), 0)
 /** Basamaklar: [{ t, v }] değişim anlarıyla */
 export function tideOf(ships, t0, t1) {
-  const cuts = [t0, ...ships.filter((s) => s.stage !== "done" && s.clock).flatMap((s) => [Math.max(s.clock.due, s.notice), s.doneAt]).filter((t) => t > t0 && t < t1).sort((a, b) => a - b)]
+  const cuts = [t0, ...ships.filter((s) => s.stage !== "done" && s.clock).flatMap((s) => [Math.max(s.clock.due, s.notice), s.costEnd]).filter((t) => t > t0 && t < t1).sort((a, b) => a - b)]
   return cuts.map((t) => ({ t, v: burnAt(ships, t) })).filter((p, i, a) => !i || p.v !== a[i - 1].v)
 }
 /** Günün toplamı, günün ortasındaki oranla değil saat saat */

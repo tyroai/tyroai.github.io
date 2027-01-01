@@ -1,4 +1,4 @@
-// tyro Trade'in anasayfası: aynı filo üç gözle. Pano (harita ve işler), Gemiler (liste), Zaman çizelgesi (satırlar ya da akış).
+// tyro Trade'in anasayfası: bütün ticaret (gemi, konteyner, tır, tren, hava) üç gözle. Pano (harita ve işler), Sevkiyatlar (liste), Zaman çizelgesi (satırlar ya da gemi akışı).
 // Görünümler views/, harita map/, gemi merceği lens/, akış çizimi watch/ ve strip/ içinde.
 import { useCallback, useEffect, useLayoutEffect, useMemo, useState } from "react"
 import { createPortal } from "react-dom"
@@ -24,7 +24,7 @@ import { Voyage } from "./lens/Voyage.jsx"
 import { Dash } from "./views/Dash.jsx"
 import { Ships } from "./views/Ships.jsx"
 import { Time } from "./views/Time.jsx"
-import { hitsOf, LOOKS, picksOf, sifted, useLook, useSift } from "./views/parts.jsx"
+import { hitsOf, LOOKS, Modes, picksOf, sifted, useLook, useSift } from "./views/parts.jsx"
 import { ExportShips } from "./views/ExportShips.jsx"
 import "./home.css"
 import "./views/views.css"
@@ -59,14 +59,14 @@ function Scene() {
   const ship = w.byId[params.get("v")]
   const open = useCallback((id) => set((p) => { const n = new URLSearchParams(p); if (id) n.set("v", id); else n.delete("v"); return n }, { replace: !id }), [set])
   const close = useCallback(() => open(null), [open])
-  const pool = useMemo(() => sifted(w.ships ?? [], sift, true), [w.ships, sift]), rows = useMemo(() => sifted(w.ships ?? [], sift), [w.ships, sift])
+  const pool = useMemo(() => sifted(w.ships ?? [], sift, true), [w.ships, sift]), rows = useMemo(() => sifted(w.ships ?? [], sift), [w.ships, sift]), every = useMemo(() => sifted(w.ships ?? [], { ...sift, mode: null }), [w.ships, sift])
   if (w.state !== "ready") return <Stage height="100%" className="th-stage"><Quiet /></Stage>
   return (
     <>
       <Page
-        className={`td-sayfa is-${look}`} name={tx("Filo bugün", "Fleet today")} sub={fmtDayLong(w.today)} looks={LOOKS()} look={look} onLook={(id) => setLook(id)}
+        className={`td-sayfa is-${look}`} name={tx("Ticaret bugün", "Trade today")} sub={fmtDayLong(w.today)} looks={LOOKS()} look={look} onLook={(id) => setLook(id)}
         acts={<><Button kind="ghost" icon={HelpIcon} tip={tx("Nasıl okunur?", "How to read it")} aria-label={tx("Nasıl okunur?", "How to read it")} onClick={() => light(tourOf(w, look))} /><ExportShips rows={rows} /></>}
-        bar={<SiftBar sift={sift} find={tx("Gemi, liman, alıcı ya da yük ara", "Search ship, port, buyer or cargo")} hits={hitsOf(w, open, sift)} picks={picksOf(w.ships)} />}
+        bar={<div className="td-cubuk"><SiftBar sift={sift} find={tx("Gemi, plaka, konteyner, yer ya da alıcı ara", "Search ship, plate, container, place or buyer")} hits={hitsOf(w, open, sift)} picks={picksOf(w.ships)} /><Modes ships={every} sift={sift} /></div>}
       >
         {look === "pano" ? (rows.length ? <Dash rows={rows} open={open} look={setLook} sift={sift} /> : <None onClear={sift.clear} />) : look === "gemiler" ? <Ships rows={rows} pool={pool} sift={sift} open={open} on={ship?.id} /> : <Time rows={rows} sift={sift} open={open} on={ship?.id} />}
       </Page>
@@ -106,6 +106,6 @@ function Quiet() {
   const w = useWatch()
   // Işık yanmadan önce küre yerinde uyur: "şimdi"nin duracağı nokta
   if (w.state === "loading") return <div className="th-quiet th-unlit" aria-busy="true" style={{ "--t": (w.now - w.span.from) / (w.span.to - w.span.from) }}><Orb size={44} mood="sleep" shadow /></div>
-  if (w.state === "error") return <div className="th-quiet"><Empty mood="idle" action={<Button onClick={w.retry}>{tx("Yeniden dene", "Try again")}</Button>}>{tx("Gemiler okunamadı.", "Ships could not be read.")}</Empty></div>
-  return <div className="th-quiet"><Empty>{w.state === "locked" ? tx("Seninle paylaşılan gemi yok.", "No ships are shared with you.") : tx("Bu pencerede gemi yok.", "No ships in this window.")}</Empty></div>
+  if (w.state === "error") return <div className="th-quiet"><Empty mood="idle" action={<Button onClick={w.retry}>{tx("Yeniden dene", "Try again")}</Button>}>{tx("Sevkiyatlar okunamadı.", "Shipments could not be read.")}</Empty></div>
+  return <div className="th-quiet"><Empty>{w.state === "locked" ? tx("Seninle paylaşılan sevkiyat yok.", "No shipments are shared with you.") : tx("Bu pencerede sevkiyat yok.", "No shipments in this window.")}</Empty></div>
 }

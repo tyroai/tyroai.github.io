@@ -702,6 +702,8 @@ function normaliseDeliveryMode(p: Record<string, unknown>): DeliveryMode {
   const u = fv.toLowerCase();
   if (u.includes("kara") || u.includes("road") || u.includes("truck")) return "Kara";
   if (u.includes("konteyner") || u.includes("container")) return "Konteyner";
+  if (u.includes("demir")) return "Demiryolu";
+  if (u.includes("hava")) return "Hava";
   return "Gemi";
 }
 
@@ -715,6 +717,8 @@ function normaliseDeliveryModeFromSub(
   const u = fv.toLowerCase();
   if (u.includes("kara") || u.includes("road") || u.includes("truck")) return "Kara";
   if (u.includes("konteyner") || u.includes("container")) return "Konteyner";
+  if (u.includes("demir")) return "Demiryolu";
+  if (u.includes("hava")) return "Hava";
   return "Gemi";
 }
 
