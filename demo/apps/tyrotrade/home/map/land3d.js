@@ -1,22 +1,8 @@
-// Karanın gövdesi, üç biçimde. `doga`: kıyıdan yükselen kara, üstünde orman, kum ve kar lekeleri, dağlar, ağaçlar. `kat`: kat kat kesilmiş kâğıt, içeriye ve dağlara
-// doğru yükselir. `tas`: altıgen taşlar. Dağ sıraları derinlik içindir, yükseklikleri abartılı ve kabataslaktır. Köşe rengi yerine [ton sırası, duvar mı] taşınır; rengi gölgeleyici koyar.
-import { BufferAttribute, BufferGeometry, ShapeUtils, Vector2 } from "three"
-import { COAST, flat } from "./geo.js"
+// 3B karalar, üç biçimde. `sade`: kıyıdan yükselen gövde ve dağlar. `tas`: altıgen taşlar. `igne`: ince çubuklardan kalın bir levha (Franchise'ın Ağ haritası gibi);
+// veri olan yer kabarır ve renklenir. Köşe rengi yerine [ton sırası, duvar payı] taşınır; rengi gölgelendirici koyar.
+import { BufferAttribute, BufferGeometry, DataTexture, InstancedBufferAttribute, InstancedBufferGeometry, LinearFilter, RedFormat, ShapeUtils, UnsignedByteType, Vector2 } from "three"
 import { BOARD } from "./look.js"
-import { blobAt, field, region, SPOTS } from "./fields.js"
-
-const [X0, Y0, X1, Y1] = BOARD
-const SIDES = [[(p) => p[0] >= X0, (a, b) => cut(a, b, 0, X0)], [(p) => p[0] <= X1, (a, b) => cut(a, b, 0, X1)], [(p) => p[1] >= Y0, (a, b) => cut(a, b, 1, Y0)], [(p) => p[1] <= Y1, (a, b) => cut(a, b, 1, Y1)]]
-function cut(a, b, i, v) { const t = (v - a[i]) / (b[i] - a[i]), p = [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]; p[i] = v; return p }
-const clip = (ring) => SIDES.reduce((q, [inside, hit]) => q.flatMap((p, i) => { const o = q[(i + q.length - 1) % q.length], now = inside(p), was = inside(o); return now ? (was ? [p] : [hit(o, p), p]) : was ? [hit(o, p)] : [] }), ring)
-const border = (p) => p[0] === X0 || p[0] === X1 || p[1] === Y0 || p[1] === Y1
-/** Köşe yumuşatma (Chaikin); levhanın kenarındaki noktalar yerinde kalır */
-const soft = (q) => q.flatMap((p, i) => { const n = q[(i + 1) % q.length]; return border(p) && border(n) ? [p] : [[p[0] * 0.75 + n[0] * 0.25, p[1] * 0.75 + n[1] * 0.25], [p[0] * 0.25 + n[0] * 0.75, p[1] * 0.25 + n[1] * 0.75]] })
-const area = (q) => q.reduce((a, p, i) => { const n = q[(i + 1) % q.length]; return a + p[0] * n[1] - n[0] * p[1] }, 0) / 2
-export const RINGS = COAST.map(clip).filter((q) => q.length > 2 && Math.abs(area(q)) > 0.35).map((q) => { const r = soft(soft(q)); return area(r) < 0 ? r.reverse() : r })
-const BOXES = RINGS.map((q) => [Math.min(...q.map((p) => p[0])), Math.min(...q.map((p) => p[1])), Math.max(...q.map((p) => p[0])), Math.max(...q.map((p) => p[1]))])
-/** Nokta karada mı: taşıt suyun içine gömülmesin, kıyının üstüne çıksın */
-export const onLand = (x, y) => RINGS.some((q, n) => { const b = BOXES[n]; if (x < b[0] || x > b[2] || y < b[1] || y > b[3]) return false; let odd = false; for (let i = 0, j = q.length - 1; i < q.length; j = i++) { const [ax, ay] = q[i], [bx, by] = q[j]; if (ay > y !== by > y && x < ((bx - ax) * (y - ay)) / (by - ay) + ax) odd = !odd } return odd })
+import { border, glow, mask, onLand, RANGES, ridge, RINGS, rnd, tall } from "./relief.js"
 
 /** Üçgen biriktirici: t = ton sırası, wall = duvar payı (0–1). Diziler dolunca ikiye katlanır */
 class Bag {
@@ -46,21 +32,6 @@ export function landBody() {
 /** Kıyı çizgisi parçaları [x, y, z, x, y, z…]: levhanın kesik kenarı kıyı değildir */
 export const coastLines = (h) => RINGS.flatMap((q) => q.flatMap((p, i) => { const n = q[(i + 1) % q.length]; return border(p) && border(n) ? [] : [p[0], h, p[1], n[0], h, n[1]] }))
 
-/** [yol (boylam, enlem), tepe sayısı, boy] */
-const RANGES = [
-  [[[-123, 52], [-115, 46], [-108, 39], [-106, 33]], 11, 1.15], [[[-106, 26], [-101, 20]], 4, 0.8], [[[-76, 5], [-78, -7], [-70, -16], [-68, -26], [-71, -40]], 14, 1.15], [[[-82, 36], [-75, 42]], 4, 0.6],
-  [[[-7, 31.5], [3, 35]], 5, 0.8], [[[-1, 42.7], [2, 42.5]], 2, 0.6], [[[6.5, 45], [13.5, 47]], 4, 1], [[[20, 49], [25, 46]], 3, 0.65], [[[8, 61], [15, 66]], 5, 0.85], [[[31, 37.2], [41, 38.8]], 4, 0.75], [[[41, 43.2], [47, 41.5]], 3, 0.95],
-  [[[46, 35], [54, 29.5]], 5, 0.85], [[[58.5, 52], [60, 65]], 5, 0.7], [[[69, 35.5], [77, 35], [84, 29.5], [95, 28.5]], 12, 1.5], [[[72, 41], [86, 43]], 6, 1.05], [[[88, 50], [99, 51]], 4, 0.85], [[[97, 33], [102, 27]], 4, 1],
-  [[[38, 12], [39, 7]], 4, 0.8], [[[29, -30], [30.500, -25]], 3, 0.65], [[[146, -19], [149, -33]], 5, 0.6], [[[137, 36], [139.500, 37.500]], 2, 0.7], [[[126, 64], [138, 62]], 5, 0.8], [[[106, 56], [118, 57]], 4, 0.7],
-].map(([line, count, size]) => { const way = line.map(flat), xs = way.map((p) => p[0]), ys = way.map((p) => p[1]); return { way, count, size, box: [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)] } })
-const rnd = (i) => { const v = Math.sin(i * 127.1 + 11.7) * 43758.5453; return v - Math.floor(v) }
-/** Dağlık: 0 düz, 1 ve üstü sıradağın sırtı */
-function ridge(x, y, width) {
-  let m = 0
-  for (const { way, size, box: b } of RANGES) { const far = width * size * 2.4; if (x < b[0] - far || x > b[2] + far || y < b[1] - far || y > b[3] + far) continue; for (let i = 1; i < way.length; i++) { const [a, b] = [way[i - 1], way[i]], dx = b[0] - a[0], dy = b[1] - a[1], t = Math.min(1, Math.max(0, ((x - a[0]) * dx + (y - a[1]) * dy) / (dx * dx + dy * dy))), d = Math.hypot(x - a[0] - dx * t, y - a[1] - dy * t) / (width * size); if (d < 2.4) m = Math.max(m, size * Math.exp(-d * d)) } }
-  return m
-}
-
 /** Tepeler. fine: bölgeye yaklaşılınca küçülür ve çoğalır, iri taşlar gibi durmaz */
 export function peaks(fine = false) {
   const bag = new Bag(), K = 6; let n = 0
@@ -79,46 +50,6 @@ export function peaks(fine = false) {
   return bag.done()
 }
 
-/** Eş yükselti bölgesi: üstü y1'de düz, kenarı y0'a iner (y0 == y1: yalnız yüzey) */
-const slab = (bag, f, t, y0, y1, tone) => region(f, t, (q) => bag.top([...q].reverse(), y1, tone), y1 <= y0 ? undefined : (a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1; bag.side([a, b], [-dy / l, 0, dx / l], y0, y1, tone, 0.55) })
-/** Orman, kum, kar: karanın üstüne boyanan düz lekeler (kıyıyı sahne keser) */
-export function patches(box, s) {
-  const bag = new Bag()
-  for (const k of [1, 2, 3]) { const list = SPOTS[k]; slab(bag, field(box, s, (x, y) => blobAt(list, x, y)), 0.5, 1, 1, k) }
-  return bag.done()
-}
-/** Karanın ızgaraya basılmış hâli: kara 1, deniz 0. Binlerce noktayı tek tek kıyıya sormaktan çok daha hızlı */
-function mask(box, s) {
-  const nx = Math.ceil((box[2] - box[0]) / s) + 1, ny = Math.ceil((box[3] - box[1]) / s) + 1, cv = document.createElement("canvas"); cv.width = nx; cv.height = ny
-  const c = cv.getContext("2d", { willReadFrequently: true }); c.setTransform(1 / s, 0, 0, 1 / s, -box[0] / s, -box[1] / s); c.beginPath()
-  for (const q of RINGS) { q.forEach((p, i) => (i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1]))); c.closePath() }
-  c.fill()
-  const px = c.getImageData(0, 0, nx, ny).data, m = new Float32Array(nx * ny); for (let i = 0; i < m.length; i++) m[i] = px[i * 4 + 3] / 255
-  return { m, nx, ny, at: (x, y) => m[Math.floor((y - box[1]) / s) * nx + Math.floor((x - box[0]) / s)] > 0.5 }
-}
-/** Ormanda seyrek ağaçlar */
-export function trees(box, step) {
-  const bag = new Bag(), list = SPOTS[1], K = 5; let n = 0
-  for (let y = box[1]; y < box[3]; y += step) for (let x = box[0]; x < box[2]; x += step) {
-    const a = x + (rnd(++n) - 0.5) * step * 0.9, b = y + (rnd(++n) - 0.5) * step * 0.9
-    if (rnd(++n) > 0.62 || blobAt(list, a, b) < 0.72 || ridge(a, b, 2) > 0.3 || !onLand(a, b)) continue
-    const r = step * (0.17 + rnd(++n) * 0.07), h = r * 2.5, foot = Array.from({ length: K }, (_, q) => [a + Math.cos((q / K) * 6.283) * r, 0, b + Math.sin((q / K) * 6.283) * r])
-    foot.forEach((p, q) => bag.tri(p, foot[(q + 1) % K], [a, h, b], 5))
-  }
-  return bag.done()
-}
-export const STEPS = [1, 1.5, 2.05, 2.75, 3.6] // katların yüksekliği; 1 kıyının kendisi
-/** Katlar: kıyıdan içeri ve sıradağlara doğru yükselen, biri ötekinin üstünde dört kâğıt. spread: kıyıdan kaç derece içeride başlar */
-export function terraces(box, s, spread) {
-  let { m, nx, ny } = mask(box, s)
-  // Üç kutu bulanıklığı: kıyıda yarım, içeride bir
-  const R = Math.max(1, Math.round(spread / s / 1.7)), blur = (a, w, h, dx, dy) => { const o = new Float32Array(a.length); for (let j = 0; j < h; j++) { let sum = 0; const at = (i) => a[j * dy + Math.min(w - 1, Math.max(0, i)) * dx]; for (let i = -R; i <= R; i++) sum += at(i); for (let i = 0; i < w; i++) { o[j * dy + i * dx] = sum / (R * 2 + 1); sum += at(i + R + 1) - at(i - R) } } return o }
-  for (let k = 0; k < 3; k++) { m = blur(m, nx, ny, 1, nx); m = blur(m, ny, nx, nx, 1) }
-  // Sırtlar cetvelle çizilmiş gibi durmasın: yer biraz kaydırılır, boy dalgalanır
-  const wave = (x, y) => Math.sin(x * 0.83 + y * 0.41) + 0.6 * Math.sin(y * 1.27 - x * 0.52) + 0.45 * Math.sin(x * 2.1 + y * 1.7), rise = (x, y) => ridge(x + wave(y * 1.1, x) * spread * 0.34, y + wave(x, y * 0.9) * spread * 0.34, spread * 1.05) * (0.92 + 0.16 * wave(x * 0.7 + 9, y * 0.8))
-  const F = field(box, s, (x, y, i, j) => { const f = Math.max(0, (m[j * nx + i] - 0.5) * 2); return f <= 0 ? 0 : f * 0.5 + Math.min(1, f * 1.6) * rise(x, y) * 0.75 + 0.03 * Math.sin(x * 0.7 + y * 0.45) })
-  return [0.27, 0.47, 0.72, 1.02].map((t, i) => { const bag = new Bag(); slab(bag, F, t, STEPS[i], STEPS[i + 1], i + 1); return bag.done() })
-}
 /** Altıgen taşlar: merkezi karada olan her hücreye bir taş; dağda yükselir, tonu açılır. Yalnız bakana dönük üç yüzü vardır */
 export function stones([x0, y0, x1, y1], p) {
   const bag = new Bag(), dy = p * 0.866, r = (p / Math.sqrt(3)) * 0.9, six = Array.from({ length: 6 }, (_, i) => [Math.sin((i / 6) * 6.2832) * r, Math.cos((i / 6) * 6.2832) * r]), land = mask([x0, y0, x1, y1], p / 4)
@@ -130,4 +61,50 @@ export function stones([x0, y0, x1, y1], p) {
     for (const i of [5, 0, 1]) { const a = q[i % 6], b = q[(i + 1) % 6]; if (b[1] + a[1] < y * 2) continue; const nx = a[1] - b[1], ny = b[0] - a[0], l = Math.hypot(nx, ny) || 1; bag.side([a, b], [Math.abs(nx / l) * Math.sign(a[0] + b[0] - 2 * x), 0, Math.abs(ny / l)], 0, h, tone, 0.6) }
   }
   return bag.done()
+}
+
+// ── İğneler ──
+const SUN = [-0.82, -0.57], STEPS = [1, 2, 3, 4, 6], SIX = [[1, 0], [-1, 0], [0.5, 0.866], [-0.5, 0.866], [0.5, -0.866], [-0.5, -0.866]]
+/** Tek iğne: gövde ve kubbe. y: 0 dip, 1 tepe; cap: kubbenin tepeden taşan payı (yarıçap cinsinden) */
+function needle(K = 8) {
+  const pos = [], nor = [], cap = [], RG = [[1, 0, 0, 0], [1, 1, 0, 0], [0.74, 1, 0.36, 0.7], [0, 1, 0.52, 1]]
+  const put = (i, [r, y, c, up]) => { const a = (i / K) * 6.28319, l = Math.sqrt(1 - up * up); pos.push(Math.cos(a) * r, y, Math.sin(a) * r); nor.push(Math.cos(a) * l, up, Math.sin(a) * l); cap.push(c) }
+  for (let j = 0; j < 3; j++) for (let i = 0; i < K; i++) { put(i, RG[j]); put(i, RG[j + 1]); put(i + 1, RG[j + 1]); if (j < 2 || true) { put(i, RG[j]); put(i + 1, RG[j + 1]); put(i + 1, RG[j]) } }
+  return { pos: new Float32Array(pos), nor: new Float32Array(nor), cap: new Float32Array(cap) }
+}
+/** box: kaplanan yer · p: aralık (harita birimi) · k: birim başına px. `set(spots)` veriyi işler */
+export class Pins {
+  constructor(box, p, k) {
+    const dy = p * 0.866, land = mask(box, p / 3), cols = Math.ceil((box[2] - box[0]) / p) + 1, rows = Math.ceil((box[3] - box[1]) / dy) + 1, map = new Int32Array(cols * rows).fill(-1), xs = [], ys = []
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) { const x = box[0] + (c + (r % 2) * 0.5) * p, y = box[1] + r * dy; if (land.at(x, y)) { map[r * cols + c] = xs.length; xs.push(x); ys.push(y) } }
+    const at = (x, y) => { const r = Math.round((y - box[1]) / dy); if (r < 0 || r >= rows) return -1; const c = Math.round((x - box[0]) / p - (r & 1) * 0.5); return c < 0 || c >= cols ? -1 : map[r * cols + c] }
+    const n = xs.length, mid = [12, -10]
+    Object.assign(this, { n, xs, ys, k, a: new Float32Array(n * 4), b: new Float32Array(n * 4) })
+    this.sun = new Int32Array(n * STEPS.length); this.by = new Int32Array(n * 6)
+    for (let i = 0; i < n; i++) { STEPS.forEach((s, j) => { this.sun[i * 5 + j] = at(xs[i] + SUN[0] * s * p, ys[i] + SUN[1] * s * p) }); SIX.forEach(([u, v], j) => { this.by[i * 6 + j] = at(xs[i] + u * p * 2, ys[i] + v * p * 2) }) }
+    this.rim = Uint8Array.from({ length: n }, (_, i) => SIX.some(([u, v]) => at(xs[i] + u * p, ys[i] + v * p) < 0)); this.step = p * k
+    const g = (this.geo = new InstancedBufferGeometry()), one = needle(); g.setAttribute("position", new BufferAttribute(one.pos, 3)); g.setAttribute("normal", new BufferAttribute(one.nor, 3)); g.setAttribute("cap", new BufferAttribute(one.cap, 1)); g.instanceCount = n
+    g.setAttribute("iP", new InstancedBufferAttribute(this.a, 4)); g.setAttribute("iL", new InstancedBufferAttribute(this.b, 4)); g.setAttribute("iW", new InstancedBufferAttribute(Float32Array.from({ length: n }, (_, i) => Math.hypot(xs[i] - mid[0], ys[i] - mid[1]) / 190 + rnd(i) * 0.05), 1))
+  }
+  set(spots) {
+    if (this.spots === spots) return
+    this.spots = spots
+    const { n, xs, ys, a, b, k, step } = this, h = new Float32Array(n)
+    for (let i = 0; i < n; i++) { h[i] = tall(xs[i], ys[i], spots, k); const o = i * 4, [blue, red] = glow(xs[i], ys[i], spots, k); a[o] = xs[i]; a[o + 1] = ys[i]; a[o + 2] = h[i]; a[o + 3] = this.rim[i] + rnd(i * 1.7) * 0.5; b[o] = blue; b[o + 1] = red }
+    for (let i = 0; i < n; i++) {
+      let shade = 0, sum = 0, m = 0
+      for (let j = 0; j < 5; j++) { const q = this.sun[i * 5 + j]; if (q >= 0) shade = Math.max(shade, Math.min(1, (h[q] - h[i] - STEPS[j] * step * 0.16) * 0.42)) }
+      for (let j = 0; j < 6; j++) { const q = this.by[i * 6 + j]; if (q >= 0) { sum += h[q]; m++ } }
+      b[i * 4 + 2] = shade; b[i * 4 + 3] = m ? Math.min(1, Math.max(-0.5, (sum / m - h[i]) * 0.16)) : 0
+    }
+    this.geo.attributes.iP.needsUpdate = this.geo.attributes.iL.needsUpdate = true
+  }
+}
+/** Karanın zemine düşen yumuşak gölgesi: bulanık maske */
+export function softMask(s = 0.9, spread = 5) {
+  let { m, nx, ny } = mask(BOARD, s)
+  const R = Math.max(1, Math.round(spread / s / 1.7)), blur = (a, w, h, dx, dy) => { const o = new Float32Array(a.length); for (let j = 0; j < h; j++) { let sum = 0; const at = (i) => a[j * dy + Math.min(w - 1, Math.max(0, i)) * dx]; for (let i = -R; i <= R; i++) sum += at(i); for (let i = 0; i < w; i++) { o[j * dy + i * dx] = sum / (R * 2 + 1); sum += at(i + R + 1) - at(i - R) } } return o }
+  for (let k = 0; k < 3; k++) { m = blur(m, nx, ny, 1, nx); m = blur(m, ny, nx, nx, 1) }
+  const t = new DataTexture(Uint8Array.from(m, (v) => Math.round(v * 255)), nx, ny, RedFormat, UnsignedByteType); t.unpackAlignment = 1; t.minFilter = t.magFilter = LinearFilter; t.needsUpdate = true
+  return { map: t, w: nx * s, h: ny * s }
 }

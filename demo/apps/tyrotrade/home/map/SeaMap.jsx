@@ -17,7 +17,8 @@ import { modeOf, sails } from "../state/modes.js"
 import { along, boxOf, portAt, spot, stopOf, wayOf, zoneOf } from "./geo.js"
 import { over, tilted, WORLD } from "./look.js"
 import { paint } from "./paint.js"
-import { STYLES, styleOf, vars } from "./styles.js"
+import { onLand, tall } from "./relief.js"
+import { STYLES, vars } from "./styles.js"
 import "./map.css"
 
 const usd = (v) => money(v, "USD"), TAU = Math.PI * 2
@@ -27,8 +28,8 @@ const state = (m) => { const W = modeOf(m.s); return { plan: tx("Yükleme bekliy
 const moves = (m) => m.stage === "sea" || (m.stage === "berth" && !sails(m.s) && m.stop < 1)
 
 // 3B sahne ayrı paket: sayfa onu beklemez, inince belirir. Açamayan tarayıcıda harita düz kalır
-let SOLID = null, LAND = null
-const loadScene = () => (SOLID ??= Promise.all([import("./scene.js"), import("./land3d.js")]).then(([s, l]) => { LAND = l; return s.SeaScene }))
+let SOLID = null
+const loadScene = () => (SOLID ??= import("./scene.js").then((s) => s.SeaScene))
 const can3d = () => { try { return Boolean(document.createElement("canvas").getContext("webgl2")) } catch { return false } }
 const LIFT = 24 // uçağın seyir yüksekliği (px)
 /** Havadaki yük yükselir, düz gider, alçalır */
@@ -38,7 +39,7 @@ const climb = (f) => Math.min(1, Math.sin(Math.PI * Math.min(1, Math.max(0, f)))
 const BERTH = new Map()
 function berth(at, v, far) {
   const key = `${at}|${v.k.toFixed(1)}|${far}`
-  if (!BERTH.has(key)) { const [x, y] = portAt(at), d = far / v.k; BERTH.set(key, [0.15, 0.3, 0.45, 0, 0.55, 0.85, 0.7, 1].map((t) => [Math.cos(t * TAU) * d, Math.sin(t * TAU) * d * 1.2]).find(([a, b]) => !LAND.onLand(x + a, y + b) && !LAND.onLand(x + a * 0.5, y + b * 0.5)) ?? null) }
+  if (!BERTH.has(key)) { const [x, y] = portAt(at), d = far / v.k; BERTH.set(key, [0.15, 0.3, 0.45, 0, 0.55, 0.85, 0.7, 1].map((t) => [Math.cos(t * TAU) * d, Math.sin(t * TAU) * d * 1.2]).find(([a, b]) => !onLand(x + a, y + b) && !onLand(x + a * 0.5, y + b * 0.5)) ?? null) }
   return BERTH.get(key)
 }
 
@@ -64,12 +65,13 @@ function part(list, flat = 1) {
   }
 }
 
-/** Üç stil, üç örnek: yarısı deniz, yarısı kara */
+/** Stil düğmesi: o stilin küçük bir örneği (zemin, kara, veri) */
+const DOT = [[7, 6.500], [10, 6.500], [13, 6.500], [5.500, 9.200], [8.500, 9.200], [11.500, 9.200], [14.500, 9.200], [7, 11.900], [10, 11.900], [13, 11.900], [8.500, 14.500], [11.500, 14.500]]
 function Stil({ value, dark }) {
   const ids = Object.keys(STYLES), pick = (id) => view.set((m) => ({ ...m, stil: id })), turn = (e) => { const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]; if (!d) return; e.preventDefault(); const id = ids[(ids.indexOf(value) + d + ids.length) % ids.length]; pick(id); e.currentTarget.querySelector(`[data-id="${id}"]`)?.focus() }
   return (
     <span className="td-stil" role="radiogroup" aria-label={tx("Harita stili", "Map style")} onKeyDown={turn}>
-      {ids.map((id) => { const s = STYLES[id], c = dark ? s.dark : s.light; return <button key={id} type="button" role="radio" data-id={id} aria-checked={value === id} tabIndex={value === id ? 0 : -1} aria-label={tx(s.tr, s.en)} data-tip={tx(s.tr, s.en)} onClick={() => pick(id)}><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9.5" fill={c.deep} /><path d="M1 12.500C4 9 7 13 10.500 10.500S16 4 18.700 6.200A9.500 9.500 0 0 1 1 12.500Z" fill={c.land[s.kind === "kat" ? 2 : 0]} /><path d="M4.500 17.700C7 14 10 15.500 13 13.500S17.500 11 19.400 11A9.500 9.500 0 0 1 4.500 17.700Z" fill={c.land[s.kind === "doga" ? 2 : s.kind === "kat" ? 4 : 2]} /><circle cx="10" cy="10" r="9.500" fill="none" stroke="currentColor" strokeOpacity=".18" /></svg></button> })}
+      {ids.map((id) => { const s = STYLES[id], c = dark ? s.dark : s.light; return <button key={id} type="button" role="radio" data-id={id} aria-checked={value === id} tabIndex={value === id ? 0 : -1} aria-label={tx(s.tr, s.en)} data-tip={tx(s.tr, s.en)} onClick={() => pick(id)}><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9.5" fill={c.deep} />{s.kind === "sade" ? <path d="M4.500 12C6 7 10 5 13.500 6.500S16.500 11 14 13.500 6 16.500 4.500 12Z" fill={c.land[0]} stroke={c.coast} /> : DOT.map(([x, y], i) => <circle key={i} cx={x} cy={y} r={s.kind === "tas" ? 1.550 : 1.150} fill={s.kind === "tas" ? c.land[i % 4 === 1 ? 4 : 2] : i === 5 || i === 8 ? c.blue : i === 9 ? c.red : c.land[0]} />)}<circle cx="10" cy="10" r="9.500" fill="none" stroke="currentColor" strokeOpacity=".2" /></svg></button> })}
     </span>
   )
 }
@@ -81,17 +83,26 @@ export function SeaMap({ ships, open, onOpen, onPlace }) {
   // Hepsi tek bölgedeyse (yalnız tırlar gibi) harita oraya yaklaşır
   const home = useMemo(() => zoneOf(ships.map((s) => wayOf(s.from, s.to, s.mode))), [ships]), zone = asked ?? home, near = zone !== "dunya", small = phone && !near ? 0.7 : 1
   const flatten = view.use((m) => m.flat), [fail, setFail] = useState(() => !can3d()), solid = !flatten && !fail, [ready, setReady] = useState(false), scene = useRef(null), gl = useRef(null)
-  const look = view.use((m) => m.stil) ?? "atlas", style = styleOf(look), dark = theme === "dark" || style.night, C = dark ? style.dark : style.light
-  const b = solid && !near && !phone ? WORLD : boxOf(zone), [x0, y0, x1, y1] = useSpring(b, { stiffness: 120, damping: 24 }), v = useMemo(() => (solid ? tilted : over)([x0, y0, x1, y1], W || 1, H || 1), [x0, y0, x1, y1, W, H, solid])
-  const land = solid && ready ? 7 / v.k : 0, high = (m, f) => (m.s.mode === "air" ? (climb(f) * LIFT) / v.k : 0) // karanın ve uçağın yüksekliği, harita biriminde
+  const saved = view.use((m) => m.stil), look = STYLES[saved] ? saved : "porselen", style = STYLES[look], dark = theme === "dark" || style.night, C = dark ? style.dark : style.light
+  const b = solid && !near && !phone ? WORLD : boxOf(zone), [x0, y0, x1, y1] = useSpring(b, { stiffness: 120, damping: 24 }), lean = style.kind === "igne" ? 0.74 : 0.62, v = useMemo(() => (solid ? tilted : over)([x0, y0, x1, y1], W || 1, H || 1, { tilt: lean }), [x0, y0, x1, y1, W, H, solid, lean])
+  const high = (m, f) => (m.s.mode === "air" ? (climb(f) * LIFT) / v.k : 0) // uçağın yüksekliği, harita biriminde
+  // Kabaran yerler: yükün durduğu liman ve sınırlar; para yakan kırmızı. Gün kaydırılınca o günün hâli
+  const day = at == null ? null : Math.round(at / DAY) * DAY
+  const spots = useMemo(() => {
+    const all = new Map(), add = (name, hot, n) => { const g = portAt(name), key = `${name}|${hot}`; if (!g) return; const o = all.get(key) ?? { x: g[0], y: g[1], w: 0, hot }; o.w += n; all.set(key, o) }
+    for (const s of ships) { const way = wayOf(s.from, s.to, s.mode), p = spot(s, day, w.now, stopOf(way, s)); if (!p) continue; if (p.over) add(p.f > 0 ? s.at : s.from, true, 0.5 + Math.min(0.7, p.burnt / 300000)); else if (p.stage === "sea") { add(s.from, false, 0.16); add(s.to, false, 0.22) } else add(p.f > 0 ? s.at : s.from, false, 0.4) }
+    return [...all.values()].map((o) => ({ ...o, w: Math.min(1.3, o.w) }))
+  }, [ships, day, w.now])
+  /** Karanın o noktadaki yüksekliği, harita biriminde */
+  const top = (x, y) => (solid && ready ? (style.kind === "igne" ? tall(x, y, spots, v.k) : 7) / v.k : 0)
   const from = w.today - 14 * DAY, to = w.today + 42 * DAY
   /** Adı yazılacaklar, sırasıyla. Az sevkiyat varsa ya da bölgeye yaklaşıldıysa ötekiler de yer buldukça yazılır */
   const lead = useMemo(() => wants(ships).slice(0, phone ? 4 : 7).map((s) => s.id), [ships, phone]), all = near || ships.length < 9
 
   useLayoutEffect(() => {
     if (!W || !H || solid) return
-    paint(cv.current, { w: W, h: H, v, kind: style.kind, tone: C })
-  }, [W, H, v, C, solid]) // eslint-disable-line
+    paint(cv.current, { w: W, h: H, v, kind: style.kind, tone: C, spots })
+  }, [W, H, v, C, solid, spots]) // eslint-disable-line
 
   // Sahne: ilk 3B bakışta iner, düz bakışa dönünce kapanır
   useEffect(() => {
@@ -104,7 +115,7 @@ export function SeaMap({ ships, open, onOpen, onPlace }) {
   }, [solid])
   useLayoutEffect(() => {
     if (!ready || !scene.current) return
-    scene.current.theme(C, Boolean(dark))
+    scene.current.theme(C, Boolean(dark), style.holo)
   }, [ready, C]) // eslint-disable-line
 
   // Oynat: günde bir adım, sonda durur
@@ -125,16 +136,16 @@ export function SeaMap({ ships, open, onOpen, onPlace }) {
       if (!p) return null
       const q = along(way, p.f), m = { s, ...p, stop, way, q, lead: lead.includes(s.id) }, go = moves(m), big = m.lead || m.over, road = s.mode === "truck" || s.mode === "rail", wet = s.mode === "ship" || s.mode === "box"
       const r = solid ? (big ? (near && !phone ? 19 : 13.5) : near && !phone ? 13 : near ? 10.5 : 8) * small : (big ? 17 : near ? 13 : 9) * small, slip = deep && wet && !go ? berth(p.f > 0 ? s.at : s.from, v, r * 1.5) : null, x = q.x + (slip?.[0] ?? 0), y = q.y + (slip?.[1] ?? 0)
-      const base = deep && (road || LAND.onLand(x, y)) ? land : 0, up = go ? high(m, p.f) : 0, e = v.pt(x, y, base + up), off = go || slip ? 0 : small
+      const base = deep && (road || onLand(x, y)) ? top(x, y) : 0, up = go ? high(m, p.f) : 0, e = v.pt(x, y, base + up), off = go || slip ? 0 : small
       return { ...m, go, big, base, up, r, a: go ? q.a : slip ? -14 : -24, px: e.x, py: e.y, x: e.x + (big ? 13 : 7) * off, y: e.y + (big ? 7 : 4) * off }
     }).filter(Boolean)
     part(list, solid ? 1.7 : 1)
     return list.sort((a, c) => a.lead - c.lead) // adı yazılanlar üstte: üst üste gelince onlara basılır
-  }, [ships, at, w.now, v, lead, near, small, solid, ready])
+  }, [ships, at, w.now, v, lead, near, small, solid, ready, spots, style])
 
   // Adlar: önce seni isteyenler; birbirine ve işaretlere değmeyen ilk yere yazılır. Yakın yer doluysa uzağa, ince bir çizgiyle
   const labels = useMemo(() => {
-    const face = ref.current ? getComputedStyle(ref.current).fontFamily : "sans-serif", taken = [[W - (fail ? 104 : phone ? 236 : 216), 0, W, phone ? 60 : 50], ...marks.map((m) => [m.x - m.r, m.y - m.r + 3, m.x + m.r, m.y + m.r - 3])], out = [], hit = (r) => r[0] < 6 || r[2] > W - 6 || r[1] < 6 || r[3] > H - 6 || taken.some((t) => r[0] < t[2] && r[2] > t[0] && r[1] < t[3] && r[3] > t[1])
+    const face = ref.current ? getComputedStyle(ref.current).fontFamily : "sans-serif", taken = [[W - (fail ? 132 : phone ? 280 : 246), 0, W, phone ? 60 : 50], ...marks.map((m) => [m.x - m.r, m.y - m.r + 3, m.x + m.r, m.y + m.r - 3])], out = [], hit = (r) => r[0] < 6 || r[2] > W - 6 || r[1] < 6 || r[3] > H - 6 || taken.some((t) => r[0] < t[2] && r[2] > t[0] && r[1] < t[3] && r[3] > t[1])
     const rank = (m) => (lead.includes(m.s.id) ? 100 - lead.indexOf(m.s.id) : m.s.needs.length ? 2 : 1)
     for (const m of marks.filter((m) => m.x > 0 && m.x < W && m.y > 0 && m.y < H && (m.lead || all)).sort((a, c) => rank(c) - rank(a))) {
       // Bugün riskteki para (listedekiyle aynı); gün değişince o güne dek yanan
@@ -146,9 +157,9 @@ export function SeaMap({ ships, open, onOpen, onPlace }) {
     }
     // Limanlar: dünyada yalnız nokta (adı ipucunda), yaklaşınca yer buldukça ad
     const ports = new Map(); for (const m of marks) for (const p of new Set([m.s.to, m.s.from, m.s.at])) ports.set(p, (ports.get(p) ?? 0) + 1)
-    const dots = [...ports].sort((a, c) => c[1] - a[1]).map(([name, n]) => { const g = portAt(name), base = land && LAND.onLand(g[0], g[1]) ? land : 0, { x, y } = v.pt(g[0], g[1], base), tw = near ? wide(name, `450 12px ${face}`) : 0, side = near && [[x + 8, "start"], [x - 8 - tw, "end"]].find(([l]) => !hit([l, y - 7, l + tw, y + 7])); if (side) taken.push([side[0], y - 7, side[0] + tw, y + 7]); return { name, n, x, y, g, base, text: side && { x: side[1] === "start" ? side[0] : side[0] + tw, anchor: side[1] } } })
+    const dots = [...ports].sort((a, c) => c[1] - a[1]).map(([name, n]) => { const g = portAt(name), base = solid && onLand(g[0], g[1]) ? top(...g) : 0, { x, y } = v.pt(g[0], g[1], base), tw = near ? wide(name, `450 12px ${face}`) : 0, side = near && [[x + 8, "start"], [x - 8 - tw, "end"]].find(([l]) => !hit([l, y - 7, l + tw, y + 7])); if (side) taken.push([side[0], y - 7, side[0] + tw, y + 7]); return { name, n, x, y, g, base, hot: spots.some((s) => s.hot && s.x === g[0] && s.y === g[1]), text: side && { x: side[1] === "start" ? side[0] : side[0] + tw, anchor: side[1] } } })
     return { ships: out, dots }
-  }, [marks, W, H, v, lead, all, near, at, phone, fail])
+  }, [marks, W, H, v, lead, all, near, at, phone, fail, spots, style, solid, ready])
 
   // Sahneye ver: itilen işaretin yeri ekrandan levhaya geri çevrilir
   useLayoutEffect(() => {
@@ -158,16 +169,16 @@ export function SeaMap({ ships, open, onOpen, onPlace }) {
     const ways = marks.flatMap((m) => {
       const on = now === m.s.id, idle = m.stage === "plan" || m.stage === "load", mid = m.stage === "wait" && m.stop < 1, there = ["wait", "berth"].includes(m.stage) && m.stop === 1
       if (!(m.go || mid || (idle && (near || on)) || (there && on))) return []
-      const road = m.s.mode === "truck" || m.s.mode === "rail", N = m.s.mode === "air" ? 28 : 0, z = (f) => (road ? land : 0) + high(m, f)
+      const road = m.s.mode === "truck" || m.s.mode === "rail", N = m.s.mode === "air" ? 28 : 0, z = (f, q) => (road ? top(q.x, q.y) + 0.6 / v.k : 0) + high(m, f)
       // Gidilen ve kalan pay: yolun kırıkları, tam taşıtın yerinde bölünür; uçağınki yay çizer
-      const piece = (a, c, n = Math.max(1, Math.round(N * (c - a)))) => (N ? Array.from({ length: n + 1 }, (_, i) => a + ((c - a) * i) / n) : [a, ...m.way.len.map((l) => l / m.way.all).filter((f) => f > a && f < c), c]).map((f) => { const q = along(m.way, f); return [q.x, z(f), q.y] })
+      const piece = (a, c, n = Math.max(1, Math.round(N * (c - a)))) => (N ? Array.from({ length: n + 1 }, (_, i) => a + ((c - a) * i) / n) : [a, ...m.way.len.map((l) => l / m.way.all).filter((f) => f > a && f < c), c]).map((f) => { const q = along(m.way, f); return [q.x, z(f, q), q.y] })
       const f = idle ? 0 : there ? 1 : m.f
       return [{ id: m.s.id, tone: idle ? plan : sea, wide: on ? 3.2 : idle ? 1.5 : 2, fade: now && !on ? 0.2 : 1, done: f > 0 ? piece(0, f) : null, left: f < 1 ? piece(f, 1) : null }]
     })
     // Kalabalıkta itilen taşıt gerçek yerine ince bir çizgiyle bağlı kalır
     for (const m of marks) { const c = cars.find((x) => x.id === m.s.id), far = Math.hypot(m.x - m.px, m.y - m.py); if (far > m.r * 1.7) ways.push({ id: `${m.s.id}~`, tone: sea, wide: 1.1, fade: now && now !== m.s.id ? 0.15 : 0.55, done: [[c.x, m.base + 0.02, c.y], (([x, y]) => [x, m.base + 0.02, y])(v.ground(m.px, m.py, m.base))] }) }
     const rings = marks.filter((m) => m.stage === "wait" || m.over).map((m) => { const c = cars.find((x) => x.id === m.s.id); return { id: m.s.id, x: c.x, y: c.y, z: m.base + 0.02, r: m.r * 1.42, tone: m.over ? burn : wait, wide: m.over ? 2.2 + Math.min(1, m.burnt / 400000) * 3.2 : 2, dash: !m.over, fade: now && now !== m.s.id ? 0.4 : 1 } })
-    scene.current.lay(style.kind, zone, b); scene.current.draw(v, W, H, { cars, ways, rings, ports: labels.dots.map((p) => ({ id: p.name, x: p.g[0], y: p.g[1], z: p.base, r: near ? 4.4 : 3.3 })) })
+    scene.current.lay(style.kind, zone, b, tilted(b, W, H, { tilt: lean }).k, spots, phone); scene.current.draw(v, W, H, { cars, ways, rings, ports: labels.dots.map((p) => ({ id: p.name, x: p.g[0], y: p.g[1], z: p.base, n: p.n, hot: p.hot, r: near ? 4.4 : 3.3 })) })
   }, [marks, labels, v, W, H, ready, C, hover, open]) // eslint-disable-line
 
   for (const m of marks) rects.current[m.s.id] = m
