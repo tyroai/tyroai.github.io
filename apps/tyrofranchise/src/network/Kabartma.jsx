@@ -3,19 +3,17 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import PauseIcon from "@hugeicons/core-free-icons/PauseIcon"
 import PlayIcon from "@hugeicons/core-free-icons/PlayIcon"
 import { Button, clamp, Delta, Dock, go, Hero, hideTip, isCalm, money, monthYear, num, Num, Segmented, Select, Stage, useKeys, useLight, usePhone, Why } from "@tyro/ui"
-import { CITIES, REGIONS } from "@tyro/world"
-import { candidatesFor, dealers, hollows, METRICS, metric as metricOf, monthDate, networkAt, NOW, openDealer, province, series, setQuery, shapeOf, useSel, view } from "@/state/index.js"
+import { REGIONS } from "@tyro/world"
+import { candidatesFor, dealers, hollows, METRICS, metric as metricOf, monthDate, networkAt, NOW, openDealer, province, series, setQuery, useSel, view } from "@/state/index.js"
 import { createClock, useMonth, usePlaying } from "./clock.js"
 import { glance } from "./glance.js"
-import { dayAt, FIRST, lamps, monthAt, pits, shapeAt, sparks } from "./model.js"
-import { X, Y } from "./pins.js"
+import { dayAt, FIRST, monthAt } from "./model.js"
 import { heroOf, riskOf, tipOf, whyOf } from "./read.js"
 import { Relief } from "./Relief.jsx"
+import { around, boxOf, platesOf, regionOf, useLamps } from "./shared.js"
 import { Timeline } from "./Timeline.jsx"
 import "./network.css"
 
-const regionOf = new Map(CITIES.map((c) => [c.plate, c.region]))
-const boxOf = (plates) => plates.map((p) => shapeOf.get(p).box).reduce((a, b) => [Math.min(a[0], X(b[0])), Math.min(a[1], Y(b[1])), Math.max(a[2], X(b[2])), Math.max(a[3], Y(b[3]))], [99, 99, -99, -99])
 const askedMonth = (q) => (/^\d+$/.test(q ?? "") ? clamp(+q, 0, NOW) : NOW)
 const firstTime = () => { try { const k = "tyrofranchise.acilis", seen = sessionStorage.getItem(k); sessionStorage.setItem(k, "1"); return !seen } catch { return false } }
 
@@ -24,7 +22,7 @@ export function Kabartma({ metric, region, plate, query, children }) {
   const as = view.use((v) => v.dealer), phone = usePhone(), { on: lit } = useLight(), look = glance.use((g) => g), relief = useRef(null), asked = askedMonth(query.m)
   const [clock] = useState(() => { const c = createClock(dayAt(asked)); if (asked === NOW && !isCalm() && firstTime()) { c.t = FIRST; c.to(0, 1350) } return c })
   const m = useMonth(clock), playing = usePlaying(clock), all = useSel(dealers), own = as ? all[0] : null, line = useSel(series, metric, region), empty = useSel(hollows), waiting = useSel(candidatesFor, plate ?? 0), hero = useSel(heroOf, m, metric, region), why = useSel(whyOf, m, metric, region), risk = useSel(riskOf, region)
-  const a = useSel(lamps), b = useSel(pits), c = useSel(sparks), d = useSel(shapeAt, metric), rev = useMemo(() => ({}), [a, b, c, d]) // eslint-disable-line
+  const [a, rev] = useLamps(metric)
   const heard = useRef(asked), settle = useCallback((month) => { heard.current = month; setQuery({ m: month === NOW ? null : month }) }, [])
   useEffect(() => { if (heard.current === asked) return; heard.current = asked; if (Math.round(monthAt(clock.aim)) !== asked && !clock.playing) clock.to(dayAt(asked), 800) }, [asked, clock])
   useEffect(() => { clock.onEnd = () => settle(NOW); return () => { clock.onEnd = null } }, [clock, settle])
@@ -37,12 +35,12 @@ export function Kabartma({ metric, region, plate, query, children }) {
   useEffect(() => { if (!lit && (look.dealer || look.plate)) glance.set({ dealer: null, plate: null }) }, [lit]) // eslint-disable-line
   const see = useMemo(() => ({ metric, region, plate, dealer: null, as: own?.plate ?? null, regionOf }), [metric, region, plate, own?.plate])
   const focus = useMemo(() => {
-    const lens = plate ? (phone ? { sy: 90 } : { sx: 190 }) : {}, near = (id, r) => { const l = a.find((x) => x.id === id); return l && [l.tx - r, l.ty - r * 0.6, l.tx + r, l.ty + r * 0.6] }
+    const lens = plate ? (phone ? { sy: 90 } : { sx: 190 }) : {}, near = (id, r) => around(a, id, r)
     if (look.dealer && near(look.dealer, 1)) return { box: near(look.dealer, 1.3), max: 3 }
     if (look.plate) return { box: boxOf([look.plate]), max: 2.6 }
     if (plate) return { box: boxOf([plate]), shift: lens, max: 4 }
     if (own) return { box: near(own.id, 0.75), max: 4.2 }
-    if (region) return { box: boxOf(CITIES.filter((x) => x.region === region).map((x) => x.plate)), max: 2.6 }
+    if (region) return { box: boxOf(platesOf(region)), max: 2.6 }
     return null
   }, [look, plate, own?.id, region, a, phone]) // eslint-disable-line
   const tags = useMemo(() => {

@@ -7,11 +7,11 @@ export class Camera {
     this.home = phone ? { x: -0.25, y: 0.42, az: -1.36, tilt: 0.86 } : { x: 0.12, y: -0.1, az: 0, tilt: 0.66 }
     this.at = { ...this.home, zoom: 1, sx: 0, sy: 0 }; this.to = { ...this.at }; this.w = 1; this.h = 1; this.phone = phone
   }
-  /** clear: kahraman rakamın kutusu [sağ, alt] · orb: merkez kulesinin tepesi. Küre yazının üstüne düşüyorsa levha, altında kalana dek alçalır */
+  /** pad: { top, bottom, side, snug } sahnenin çevresinde boş kalan pay; snug: seçilen yer kartı doldurur · clear: kahraman rakamın kutusu [sağ, alt] · orb: merkez kulesinin tepesi. Küre yazının üstüne düşüyorsa levha, altında kalana dek alçalır */
   resize(w, h, pad, clear, orb) {
     this.w = w; this.h = h
     for (let top = pad.top; top < pad.top + 90; top += 4) {
-      this.pad = { ...pad, top }; this.fit = this.phone ? Math.min(w / 8, (h - top - pad.bottom) / 8.6) : Math.min((w - 40) / 16.2, (h - top - pad.bottom) / 5.6)
+      this.pad = { ...pad, top }; this.fit = this.phone ? Math.min(w / 8, (h - top - pad.bottom) / 8.6) : Math.min((w - (pad.side ?? 40)) / 16.2, (h - top - pad.bottom) / 5.6)
       if (!clear || !this.covers(clear, orb)) break
     }
   }
@@ -19,7 +19,7 @@ export class Camera {
   covers([x, y], orb) { const was = this.at; this.at = { ...this.home, zoom: 1, sx: 0, sy: 0 }; this.build(); const p = this.project(...orb); this.at = was; return p.x < x + 24 && p.y < y + 24 }
   /** box: [x0, y0, x1, y1] · shift: ekranın boş kalan yarısına kaydır (px) */
   look({ x = this.home.x, y = this.home.y, zoom = 1, sx = 0, sy = 0, az = this.home.az, tilt = this.home.tilt }) { Object.assign(this.to, { x, y, zoom, sx, sy, az, tilt }) }
-  box([x0, y0, x1, y1], shift = {}, max = 4.6) { const [W, H] = this.phone ? [y1 - y0, x1 - x0] : [x1 - x0, y1 - y0], room = this.w - Math.abs(shift.sx ?? 0) * 2; this.look({ x: (x0 + x1) / 2, y: (y0 + y1) / 2, zoom: clamp(Math.min((room * 0.62) / (W * this.fit), (this.h * 0.4) / (H * this.fit)), 1, max), tilt: this.home.tilt - (this.phone ? 0.34 : 0.1), ...shift }) }
+  box([x0, y0, x1, y1], shift = {}, max = 4.6) { const [W, H] = this.phone ? [y1 - y0, x1 - x0] : [x1 - x0, y1 - y0], room = this.w - Math.abs(shift.sx ?? 0) * 2; this.look({ x: (x0 + x1) / 2, y: (y0 + y1) / 2, zoom: clamp(this.pad.snug ? Math.min((room * 0.8) / W, ((this.h - this.pad.top - this.pad.bottom) * 0.86) / H) / this.fit : Math.min((room * 0.62) / (W * this.fit), (this.h * 0.4) / (H * this.fit)), 1, max), tilt: this.home.tilt - (this.phone ? 0.34 : 0.1), ...shift }) }
   orbit(da, dt) { this.to.az = clamp(this.to.az + da, this.home.az - 0.7, this.home.az + 0.7); this.to.tilt = clamp(this.to.tilt + dt, 0.12, 1.12) }
   step(dt, calm) {
     const k = calm ? 1 : 1 - Math.exp(-dt * 5.2)

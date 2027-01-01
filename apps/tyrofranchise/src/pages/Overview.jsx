@@ -1,11 +1,11 @@
 // Genel bakış: işin bütünü tek bakışta. Pano rakamları, Bugün işleri, Değişim nedenleri gösterir.
-import { useCallback, useMemo, useState } from "react"
+import { useMemo, useState } from "react"
 import { Button, dayLong, go, money, num, pct, Segmented, sum, useRoute, weekday } from "@tyro/ui"
-import { activities, board, brief, dateOf, daily, dealers, flow, KINDS, LAST, monthDate, NOW, payoutDesk, provinces, renewals, reps, setQuery, TODAY, useSel, view, visitPlan } from "@/state/index.js"
+import { activities, board, brief, dateOf, daily, dealers, flow, KINDS, LAST, monthDate, NOW, payoutDesk, renewals, reps, setQuery, TODAY, useSel, view, visitPlan } from "@/state/index.js"
 import { Bar, Big, Card, Dealer, Export, Feed, hitsOf, Key, Mark, More, openRow, Page, Person, Pills, Prod, REGION_PICK, Rows, signed, Up, useLook, useSift } from "@/look/parts.jsx"
 import { Jobs, jobsNow, KINDS_OF } from "@/look/jobs.jsx"
 import { Bar as Fill, Bridge, Columns, Trend } from "@/look/charts.jsx"
-import { shade, Turkey } from "@/look/Turkey.jsx"
+import { Inset } from "@/network/Inset.jsx"
 import { person } from "@tyro/world/people.js"
 import { DEALERS } from "@/data/world.js"
 import { Kpi } from "@tyro/ui/work.jsx"
@@ -35,7 +35,7 @@ export function Overview() {
 // ── Pano ──
 function Board({ sift, only, own }) {
   const k = useSel(brief, only), fl = useSel(flow, only), desk = useSel(payoutDesk), jobs = useSel(jobsNow), feed = useSel(activities), months = yearOf(fl), tip = fl[TIP], was = fl[TIP - 12], tail = (f) => TWELVE.map((m) => f(fl[m])), wait = [...desk.ready, ...desk.decide]
-  const list = useSel(dealers), ok = (d) => (!sift.bolge || d.region === sift.bolge) && (!sift.satisci || d.rep === sift.satisci), mineOnes = list.filter(ok), names = new Set(mineOnes.map((d) => d.id))
+  const list = useSel(dealers), ok = (d) => (!sift.bolge || d.region === sift.bolge) && (!sift.satisci || d.rep === sift.satisci), mineOnes = useMemo(() => list.filter(ok), [list, sift.bolge, sift.satisci]), names = new Set(mineOnes.map((d) => d.id)) // eslint-disable-line
   return (
     <div className="fr-pano">
       <div className="fw-kpis" data-light="rakam">
@@ -49,7 +49,7 @@ function Board({ sift, only, own }) {
       <Card className="p-tahsilat" light="tahsilat" name={<span className="fw-tac"><b>{money(tip.renew + tip.first)}</b><Up v={was.renew + was.first ? (tip.renew + tip.first) / (was.renew + was.first) - 1 : null} /><em>{monthDate(TIP).toLocaleDateString("tr", { month: "long" })} tahsilatı, geçen yıla göre</em></span>} side={MONEY_KEY}>
         <Columns months={months} tones={["var(--fr-renew)", "var(--fr-first)"]} card={monthCard()} label="Aylık tahsilat" onPick={(m) => go("tahsilat", { gorunum: "aylar", ay: m })} />
       </Card>
-      <Card className="p-harita" name="Bayi ağı" light="harita" side={<More onClick={() => go("ag")}>Haritayı aç</More>}><MiniMap list={mineOnes} region={sift.bolge} /></Card>
+      <Card className="p-harita" name="Bayi ağı" light="harita" side={<More onClick={() => go("ag")}>Haritayı aç</More>}><Inset list={mineOnes} region={sift.bolge} /></Card>
       <Card className="p-isler" name={`Yapılacaklar`} light="isler" side={<More onClick={() => setQuery({ gorunum: "bugun" })}>{num(jobs.length)} iş</More>}><div className="fw-govde"><Jobs list={jobs} n={5} /></div></Card>
       <Best only={only} own={own} />
       <Card className="p-urun" name="Ürünler, 90 gün" light="urunler" side={<More onClick={() => go("urunler")}>Tümü</More>}><div className="fw-govde"><ProductRows only={only} /></div></Card>
@@ -60,11 +60,6 @@ function Board({ sift, only, own }) {
 }
 const MOOD_TONE = { parlak: "var(--fv-cast)", dengeli: "var(--fv-cast)", sonuyor: "var(--ty-ink)", tomurcuk: "var(--fr-new)" }
 export const pinOf = (d) => ({ id: d.id, lon: d.lon, lat: d.lat, plate: d.plate, label: d.name, tone: MOOD_TONE[d.mood], tip: `${d.name}: ${num(d.live)} abonelik` })
-function MiniMap({ list, region }) {
-  const ps = useSel(provinces), top = Math.max(1, ...ps.map((p) => p.live)), by = useMemo(() => new Map(ps.map((p) => [p.plate, p])), [ps]), pins = useMemo(() => list.map(pinOf), [list])
-  const rise = useCallback((p) => by.get(p).live / top, [by, top]), tags = useMemo(() => [...ps].filter((p) => p.live && (!region || p.region === region)).sort((a, b) => b.live - a.live).slice(0, 5).map((p) => ({ plate: p.plate, text: num(p.live) })), [ps, region])
-  return <Turkey fill={(p) => shade(by.get(p).live / top)} rise={rise} tags={region ? undefined : tags} region={region} pins={region ? pins : []} onProvince={(p) => go("ag", { il: p })} onPin={(id) => go(`bayiler/${id}`)} tip={(p) => { const x = by.get(p); return x.empty ? `${x.name}: bayi yok` : `${x.name}: ${num(x.live)} abonelik, ${num(x.dealers.length)} bayi` }} legend={["Az", "Çok abonelik", 0]} />
-}
 const TABS = [{ id: "bayi", label: "Bayi" }, { id: "musteri", label: "Müşteri" }, { id: "il", label: "İl" }]
 function Best({ only, own }) {
   const [by, setBy] = useState(own ? "musteri" : "bayi"), list = useSel(board, by, 90, only).slice(0, 5), top = list[0]?.rev || 1

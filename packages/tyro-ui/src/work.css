@@ -188,11 +188,11 @@ button.fw-kim:hover b, .fw-git:hover { color: var(--ty-light-ink); }
 .fw-kpi strong { font-size: 1.625rem; font-weight: 480; letter-spacing: -.035em; line-height: 1.25; white-space: nowrap; }
 .fw-kpi strong small { font-size: .9375rem; font-weight: 440; color: var(--ty-ink-3); margin-left: .1875rem; letter-spacing: -.01em; }
 .fw-kpi p { display: flex; gap: .375rem; min-height: 1.125rem; font-size: .75rem; color: var(--ty-ink-3); white-space: nowrap; overflow: hidden; }
-.fw-kpi p span { overflow: hidden; text-overflow: ellipsis; }
+.fw-kpi p span { overflow: hidden; text-overflow: ellipsis; } .fw-kpi p .fv-ok, .fv-ok svg { flex: none; }
 .fw-kpi .fw-seyir { position: absolute; right: .75rem; top: 2.0625rem; }
-.fw-tac { display: flex; align-items: baseline; gap: .5rem; }
-.fw-tac b { font-size: 1.25rem; font-weight: 520; letter-spacing: -.03em; }
-.fw-tac em { font-size: .78125rem; font-weight: 440; color: var(--ty-ink-3); letter-spacing: 0; }
+.fw-tac { display: flex; align-items: baseline; gap: .5rem; min-width: 0; } .fv-kart > header h3:has(> .fw-tac) { min-width: 0; } .fv-kart > header h3:has(> .fw-tac) + div { flex: none; }
+.fw-tac b { font-size: 1.25rem; font-weight: 520; letter-spacing: -.03em; white-space: nowrap; }
+.fw-tac em { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .78125rem; font-weight: 440; color: var(--ty-ink-3); letter-spacing: 0; }
 .fw-adc { display: grid; gap: .3125rem; min-width: 0; }
 .fw-adc b { font-size: .8125rem; font-weight: 540; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .fw-adc .fw-cubuk { height: .375rem; }

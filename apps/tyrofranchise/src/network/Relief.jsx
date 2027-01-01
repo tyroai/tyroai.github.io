@@ -7,16 +7,17 @@ import { X, Y } from "./pins.js"
 import { Scene } from "./scene.js"
 
 const COLORS = ["light", "hot", "ink", "paper", "ash"]
-const readColors = (el) => { const css = getComputedStyle(el), v = (n) => css.getPropertyValue(n).trim(), dark = document.documentElement.dataset.tyTheme === "dark"; return Object.fromEntries(COLORS.map((k) => [k, { light: v("--ty-light"), hot: v("--ty-light-hi"), ink: v("--ty-ink"), paper: v("--ty-paper"), ash: dark ? "#8b8794" : "#2b2833" }[k]])) }
+const readColors = (el) => { const css = getComputedStyle(el), v = (n) => css.getPropertyValue(n).trim(); return Object.fromEntries(COLORS.map((k) => [k, { light: v("--ty-light"), hot: v("--ty-light-hi"), ink: v("--ty-ink"), paper: v("--ty-paper"), ash: v("--ag-kul") }[k]])) }
 
 /**
- * see: { metric, region, plate, dealer, as, regionOf } · tags: [{ key, at: "bayi:b-17"|"il:45", text, kind }]
+ * see: { metric, region, plate, dealer, as, regionOf } · tags: [{ key, at: "bayi:b-17"|"yer"|"merkez", xy, text, note, kind }]
  * onPick({ id, plate, lon, lat }) · tipOf(hit) → [başlık, satırlar] · rev: veri değişti işareti
+ * inset: kart boyu. Sayfa üstünden kaydırılır (teker ve dikey parmak sayfanındır), levha telefonda da yatay durur
  */
-export function Relief({ ref, clock, see, focus, pad, tags, onPick, tipOf, rev, label, onStep }) {
-  const [box, { w, h }] = useSize(), cv = useRef(null), scene = useRef(null), phone = usePhone(), [theme] = useTheme(), drag = useRef(null), [grab, setGrab] = useState(false), fingers = useRef(new Map()), [news, setNews] = useState([]), [, bind] = useState(0)
+export function Relief({ ref, clock, see, focus, pad, tags, onPick, tipOf, rev, label, onStep, inset = false }) {
+  const [box, { w, h }] = useSize(), cv = useRef(null), scene = useRef(null), phone = usePhone() && !inset, [theme] = useTheme(), drag = useRef(null), [grab, setGrab] = useState(false), fingers = useRef(new Map()), [news, setNews] = useState([]), [, bind] = useState(0)
   useEffect(() => {
-    const s = (scene.current = new Scene(cv.current, phone, clock)); s.theme(readColors(cv.current), document.documentElement.dataset.tyTheme === "dark"); s.data()
+    const s = (scene.current = new Scene(cv.current, phone, clock, inset)); s.theme(readColors(cv.current), document.documentElement.dataset.tyTheme === "dark"); s.data()
     s.onBirth = (l) => { const key = `d-${l.id}-${performance.now() | 0}`; setNews((n) => [...n.slice(-3), { key, at: `bayi:${l.id}`, text: l.name, kind: "dogum" }]); setTimeout(() => setNews((n) => n.filter((x) => x.key !== key)), 1900) }
     bind((n) => n + 1) // sahne yenilendi: etiketler yeniden tutunsun
     if (import.meta.env.DEV) window.__ag = s
@@ -59,7 +60,7 @@ export function Relief({ ref, clock, see, focus, pad, tags, onPick, tipOf, rev, 
   const move = (e) => {
     const s = scene.current, [x, y] = spot(e), d = drag.current, f = fingers.current
     if (!s) return
-    if (d && f.size === 2 && f.has(e.pointerId)) { // iki parmak: aradaki yer parmakların altında kalır, birlikte kayınca levha da kayar
+    if (d && f.size === 2 && f.has(e.pointerId) && !inset) { // iki parmak: aradaki yer parmakların altında kalır, birlikte kayınca levha da kayar
       const see = () => { const [a, b] = [...f.values()]; return [Math.hypot(a[0] - b[0], a[1] - b[1]), (a[0] + b[0]) / 2, (a[1] + b[1]) / 2] }
       const [g0, x0, y0] = see(); f.set(e.pointerId, [e.clientX, e.clientY]); const [g1, x1, y1] = see()
       near(s, x0, y0, x1, y1, (s.cam.to.zoom * g1) / g0); d.far = 99; return
@@ -77,18 +78,19 @@ export function Relief({ ref, clock, see, focus, pad, tags, onPick, tipOf, rev, 
     if (fingers.current.size) { if (d) [d.x, d.y] = [...fingers.current.values()][0]; return } // kalan parmak sıçratmasın
     drag.current = null; setGrab(false)
     if (!s || !d) return
-    if (d.far <= 6) { hideTip(); onPick(s.pick(...spot(e), e.pointerType === "touch" ? 18 : 9)) }
+    if (d.far <= 6 && e.type !== "pointercancel") { hideTip(); onPick(s.pick(...spot(e), e.pointerType === "touch" ? 18 : 9)) } // yarıda kesilen dokunuş (sayfa kaydı) seçim değildir
     s.point(null)
   }
   // Teker sayfayı kaydırmasın: levha yaklaşır, imlecin altı yerinde kalır
   useEffect(() => {
+    if (inset) return undefined
     const el = box.current, f = (e) => {
       const s = scene.current; if (!s) return
       e.preventDefault(); hideTip()
       near(s, e.clientX, e.clientY, e.clientX, e.clientY, s.cam.to.zoom * Math.exp(-e.deltaY * (e.ctrlKey ? 0.012 : 0.0022)))
     }
     el.addEventListener("wheel", f, { passive: false }); return () => el.removeEventListener("wheel", f)
-  }, [box])
+  }, [box, inset])
 
   // Klavye: oklar en yakın bayiye atlar, Enter açar
   const [key, setKey] = useState(null)
@@ -102,12 +104,12 @@ export function Relief({ ref, clock, see, focus, pad, tags, onPick, tipOf, rev, 
     if (next?.s < Infinity) { setKey(next.l.id); const hit = { id: next.l.id, plate: next.l.plate }; s.hover = hit; s.wake(); tell(hit, e); onStep?.(next.l) }
   }
   const all = useMemo(() => [...(tags ?? []), ...news], [tags, news])
-  const where = (t) => (s) => { const [k, id] = t.at.split(":"); if (k === "bayi") return s.tip(id); const x = X(t.xy[0]), y = Y(t.xy[1]); return [x, y, s.high(x, y) + 0.02] }
+  const where = (t) => (s) => { const [k, id] = t.at.split(":"); if (k === "bayi") return s.tip(id); if (k === "merkez") { const q = s.hq(); return [q[0], q[1], q[2] + 0.28] } const x = X(t.xy[0]), y = Y(t.xy[1]); return [x, y, s.high(x, y) + 0.02] }
   return (
     <div ref={box} className="ag-levha" data-grab={grab || undefined} tabIndex={0} role="application" aria-label={label} onKeyDown={keys} onBlur={() => { setKey(null); hideTip(); if (scene.current) scene.current.hover = null }}
       onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onPointerLeave={() => { hideTip(); if (!drag.current) scene.current?.point(null) }} onDoubleClick={(e) => { const s = scene.current, c = s.cam, hit = s.pick(...spot(e)); Object.assign(c.to, { az: c.home.az, tilt: c.home.tilt }, !hit?.id && !hit?.plate && { zoom: 1, x: c.home.x, y: c.home.y }); s.wake() }}>
       <canvas ref={cv} aria-hidden="true" />
-      <span className="ag-hq" aria-hidden="true" ref={(el) => scene.current?.tag("hq", el, (s) => s.hq())}><Orb size={phone ? 22 : 30} /></span>
+      <span className="ag-hq" aria-hidden="true" ref={(el) => scene.current?.tag("hq", el, (s) => s.hq())}><Orb size={inset ? 18 : phone ? 22 : 30} /></span>
       {all.map((t) => <span key={t.key} className="ag-tag" data-kind={t.kind} ref={(el) => scene.current?.tag(t.key, el, where(t))}><i>{t.text}{t.note && <small>{t.note}</small>}</i></span>)}
     </div>
   )

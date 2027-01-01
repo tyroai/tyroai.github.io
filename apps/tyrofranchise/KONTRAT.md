@@ -59,7 +59,7 @@ Süzgeç anahtarları `look/parts.jsx` içindeki `KEYS` listesindedir; "Temizle"
 Ekrandaki `data-light` adları; tur (`state/tour.jsx`) ve öneriler (`state/insights.jsx`) bunları kullanır. Her görünümün hedefi kendi kartındadır (`liste`, `takvim`, `hakedis-dokum`, `tahsilat-ay`…), ortaklar `suzgec`, `gorunum`, `ozet`, `olculer`, `sekmeler`, satırlar `row-<id>`. Kabartma kendisi çizer: `ag-harita`, `ag-zaman`, `bayi-<id>`, `il-<plaka>`.
 
 ## Ekran kuralları
-- **İskelet ortak**: sayfa `Page` (ad, üç görünüm, işler, süzgeç) + `Card`; kit `@tyro/ui/look.jsx`, bu uygulamanın parçaları `look/parts.jsx`, iş masası parçaları (`Strip, Lanes, PickBar, usePicks`) `look/desk.jsx`, grafikler `look/charts.jsx`, harita `look/Turkey.jsx`.
+- **İskelet ortak**: sayfa `Page` (ad, üç görünüm, işler, süzgeç) + `Card`; kit `@tyro/ui/look.jsx`, bu uygulamanın parçaları `look/parts.jsx`, iş masası parçaları (`Strip, Lanes, PickBar, usePicks`) `look/desk.jsx`, grafikler `look/charts.jsx`, harita `look/Turkey.jsx`. Canlı levha `network/Relief.jsx` iki yerde durur: Ağ'da sahne (`network/Kabartma.jsx`), Genel bakış'ta kart (`network/Inset.jsx`, `inset`: teker ve dikey parmak sayfanındır, ekrana gelmeden kurulmaz). Ortak veri ve bakış kutuları `network/shared.js`.
 - **Görünüm değişince süzgeç kalır.** Rakam şeridindeki kutu aynı zamanda süzgeçtir, ikinci basış kaldırır.
 - **Çok kayıt**: tablo kaydırdıkça gelir, kolon 14 kartla başlar ve "n kayıt daha" der, harita noktaları kümelenir. Dar ekranda sütun ezilmez: `Table min={rem}`.
 - **Her iş geri alınır**: eylem geri alma işlevi döndürür, bildirim onu taşır.
