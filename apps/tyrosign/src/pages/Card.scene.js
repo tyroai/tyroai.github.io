@@ -1,5 +1,5 @@
 // 3B sahne: tek ışık altında yeni kart ve arkasında, elde kalan basılı deste (kart sayısı kadar gerçek kart). Yalnız bir şey kımıldarken çizer.
-import { BufferAttribute, BufferGeometry, CanvasTexture, Color, DirectionalLight, DoubleSide, HemisphereLight, Group, InstancedMesh, BoxGeometry, LinearFilter, LinearMipmapLinearFilter, Matrix4, Mesh, MeshBasicMaterial, MeshPhysicalMaterial, NoToneMapping, PerspectiveCamera, PlaneGeometry, PMREMGenerator, Quaternion, Raycaster, Scene, ShadowMaterial, SRGBColorSpace, Vector2, Vector3, VSMShadowMap, WebGLRenderer, Euler } from "three"
+import { BufferAttribute, BufferGeometry, CanvasTexture, Color, DataTexture, DirectionalLight, DoubleSide, HemisphereLight, Group, InstancedMesh, BoxGeometry, LinearFilter, LinearMipmapLinearFilter, Matrix4, Mesh, MeshBasicMaterial, MeshPhysicalMaterial, NoToneMapping, PerspectiveCamera, PlaneGeometry, PMREMGenerator, Quaternion, Raycaster, Scene, ShadowMaterial, SRGBColorSpace, Vector2, Vector3, VSMShadowMap, WebGLRenderer, Euler } from "three"
 import { rng } from "@tyro/ui"
 
 const W = 8.5, H = 5.5, SHEET = 0.035
@@ -28,9 +28,16 @@ function studio(renderer, dark) {
   pm.dispose(); s.traverse((o) => { o.geometry?.dispose(); o.material?.dispose() })
   return t
 }
-const glow = () => { const c = document.createElement("canvas"); c.width = c.height = 256; const x = c.getContext("2d"), g = x.createRadialGradient(128, 128, 0, 128, 128, 128); for (let k = 0; k <= 8; k++) g.addColorStop(k / 8, `rgba(255,255,255,${(Math.cos((k / 8) * Math.PI) + 1) / 2})`); x.fillStyle = g; x.fillRect(0, 0, 256, 256); return new CanvasTexture(c) }
+/** Lambanın masadaki lekesi: renk hep tam beyaz, yalnız saydamlık değişir (tuvalde çizilen yarı saydam beyaz WebKit'te renkli beneğe dönüyor) */
+/** Alfa lekesi. Tuvalden okunmaz: Safari gizli pencerede tuval okumalarına parmak izi gürültüsü katar, saydam yerde renkli benek olur. */
+const stain = (w, h, c, f) => { const d = new Uint8Array(w * h * 4); for (let i = 0; i < w * h; i++) { d[i * 4] = d[i * 4 + 1] = d[i * 4 + 2] = c; d[i * 4 + 3] = Math.round(255 * f(i % w, Math.floor(i / w))) } const t = new DataTexture(d, w, h); t.magFilter = t.minFilter = LinearFilter; t.needsUpdate = true; return t }
+const glow = () => stain(256, 256, 255, (x, y) => (Math.cos(Math.min(1, Math.hypot(x - 127.5, y - 127.5) / 127.5) * Math.PI) + 1) / 2)
+  const n = 256, px = new Uint8Array(n * n * 4).fill(255), t = new DataTexture(px, n, n)
+  for (let k = 0; k < n * n; k++) { const d = Math.min(1, Math.hypot((k % n) + 0.5 - n / 2, Math.floor(k / n) + 0.5 - n / 2) / (n / 2)); px[k * 4 + 3] = Math.round(((Math.cos(d * Math.PI) + 1) / 2) * 255) }
+  t.magFilter = t.minFilter = LinearFilter; t.needsUpdate = true; return t
+}
 /** Destenin masaya değdiği yer: kenardan dışa sönen gölge */
-const contact = () => { const c = document.createElement("canvas"); c.width = 252; c.height = 190; const x = c.getContext("2d"); for (let k = 0; k < 28; k++) { const e = (k / 28) ** 1.5 * 34; x.fillStyle = "rgba(0,0,0,0.0135)"; x.beginPath(); x.roundRect(40 - e, 40 - e, 172 + e * 2, 110 + e * 2, e); x.fill() } return new CanvasTexture(c) }
+const contact = () => stain(252, 190, 0, (x, y) => { const d = Math.hypot(Math.max(0, Math.abs(x - 125.5) - 86), Math.max(0, Math.abs(y - 94.5) - 55)); return d >= 34 ? 0 : 1 - 0.9865 ** (28 * (1 - (d / 34) ** (1 / 1.5))) })
 /** Yaprağın kesim kenarı: altı gölgede, ortası aydınlık; yüz on sekiz ince çizgi böyle okunur */
 const cut = () => { const c = document.createElement("canvas"); c.width = 4; c.height = 32; const x = c.getContext("2d"), g = x.createLinearGradient(0, 32, 0, 0); [[0, "#857b73"], [0.2, "#d3ccc5"], [0.5, "#ffffff"], [0.86, "#f1ece7"], [1, "#a79e96"]].forEach(([k, v]) => g.addColorStop(k, v)); x.fillStyle = g; x.fillRect(0, 0, 4, 32); const t = new CanvasTexture(c); t.colorSpace = SRGBColorSpace; t.anisotropy = 8; return t }
 const tex = (c, color, an) => { const t = new CanvasTexture(c); if (color) t.colorSpace = SRGBColorSpace; t.anisotropy = an; t.minFilter = LinearMipmapLinearFilter; t.magFilter = LinearFilter; return t }
