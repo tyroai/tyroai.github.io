@@ -3,7 +3,7 @@ import "./Ufuk.css"
 import "./Scenarios.css"
 import { useEffect, useMemo, useRef, useState } from "react"
 import LockKeyholeIcon from "@hugeicons/core-free-icons/LockKeyholeIcon"
-import { Button, Delta, Dock, Empty, Hero, Num, Orb, Segmented, Stage, pct, toast, useKeys, usePhone, useRoute } from "@tyro/ui"
+import { Button, Delta, Dock, Empty, Hero, Num, Orb, Segmented, Stage, pct, sayUndo, toast, useKeys, usePhone, useRoute } from "@tyro/ui"
 import { LEVERS, adoptScenario, allLocked, editScenario, fmt, numOf, readLever as read, recallPlan, refocus, removeScenario, saveScenario, scenarioWorld, store, usePlan, useScope, useView, view } from "../state/index.js"
 import { Chance } from "../ufuk/Mini.jsx"
 import { Scope } from "./Ufuk.Scope.jsx"
@@ -48,7 +48,7 @@ export default function Scenarios() {
   useEffect(() => { if (naming) { const id = setTimeout(() => setNaming(null), 400); return () => clearTimeout(id) } return undefined }, [naming])
   useKeys({
     escape: () => { if (pulling.current || trial) { pull.cancel(); return undefined } if (query.mercek || on.length < 2) return false; show([focus]); return undefined },
-    "mod+z": (e) => { if (e.target.closest?.("input")) return false; const l = store.undo(); if (l) toast(`${l} geri alındı`); return undefined },
+    "mod+z": (e) => { if (e.target.closest?.("input")) return false; sayUndo(store.undo()); return undefined },
     ...Object.fromEntries(all.slice(0, 9).map((q, i) => [String(i + 1), () => lamp(q.id)])),
   })
 

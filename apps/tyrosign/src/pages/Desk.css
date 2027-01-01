@@ -79,7 +79,7 @@
 .sgm-who { display: grid; margin-top: 0.55em; line-height: 1.3; }
 .sgm-who b { font-size: 1.12em; font-weight: 600; letter-spacing: -0.025em; }
 .sgm-who span { font-size: 0.74em; color: #3e3e48; }
-.sgm-who small { font-size: 0.66em; color: #80808c; }
+.sgm-who small { font-size: 0.66em; color: #62626e; }
 .sgm-pills { display: flex; gap: 0.4em; margin: 0.8em 0 0.95em; }
 .sgm-pills i { height: 1.55em; flex: 1; border-radius: 99px; background: var(--accent-solid, #17171c); }
 .sgm-pills i + i { background: none; box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.2); }

@@ -3,7 +3,7 @@ import "./Accuracy.css"
 import { useEffect, useMemo, useRef, useState } from "react"
 import SunriseIcon from "@hugeicons/core-free-icons/SunriseIcon"
 import Undo02Icon from "@hugeicons/core-free-icons/Undo02Icon"
-import { Button, Hero, Num, Orb, Stage, day, pct, toast, useKeys, usePhone, useRoute, useSize } from "@tyro/ui"
+import { Button, Hero, Num, Orb, Stage, day, pct, sayUndo, toast, useKeys, usePhone, useRoute, useSize } from "@tyro/ui"
 import { MiniHorizon } from "../ufuk/Mini.jsx"
 import { applyFix, applyFixes, bestFix, board, clearFix, fixesOf, openProduct, score, seriesOf, signed, store, usePlan, useSlim, worldOf } from "../state/index.js"
 import { Board } from "./Accuracy.Board.jsx"
@@ -38,7 +38,7 @@ export default function Accuracy() {
   }
   const all = () => toast(`${fixes.length} ok yeniden atıldı`, { undo: applyFixes(Object.fromEntries(fixes.map((f) => [f.code, f.push]))) })
   const wipe = () => toast("Düzeltmeler kaldırıldı", { undo: applyFixes(Object.fromEntries(Object.keys(fixed).map((k) => [k, 0]))) })
-  useKeys({ escape: () => { if (held.current) pull.cancel(); else if (query.mercek) return false; else if (on) pick(null); else if (round != null) put({ sinav: undefined }); else return false; return undefined }, "mod+z": () => { const l = store.undo(); if (l) toast(`${l} geri alındı`) } })
+  useKeys({ escape: () => { if (held.current) pull.cancel(); else if (query.mercek) return false; else if (on) pick(null); else if (round != null) put({ sinav: undefined }); else return false; return undefined }, "mod+z": () => { sayUndo(store.undo()) } })
 
   const strip = useRef(null)
   useEffect(() => { const el = strip.current; el?.scrollTo({ left: round == null ? el.scrollWidth : (5 - round) * (el.scrollWidth / 6) - 40 }) }, [round, phone])

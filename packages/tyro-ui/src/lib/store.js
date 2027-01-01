@@ -84,9 +84,9 @@ export function createStore(initial, { key, keep = 60 } = {}) {
     get: () => state,
     /** Geçmişe yazmadan (seçim, görünüm) */
     set: (patch) => { state = next(patch); tell() },
-    /** Geçmişe yazarak (kullanıcı eylemi) */
-    commit: (patch, label = "") => {
-      const before = state, mine = { state, label }
+    /** Geçmişe yazarak (kullanıcı eylemi). from: yazarken ya da sürüklerken `set` ile önizlenen işin başındaki durum */
+    commit: (patch, label = "", from = state) => {
+      const before = from, mine = { state: from, label }
       past = [...past.slice(-keep), mine]; ahead = []; state = next(patch); tell(true)
       const after = state
       return () => {

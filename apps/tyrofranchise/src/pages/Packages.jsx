@@ -1,7 +1,7 @@
 // Paketler: altı cam vitrin dolusu ışık teli (tel = aboneler, boy = fiyat, ön yüz = ciro) ve altında kim ne satıyor. Adres: #/paketler/kasa
 import { useCallback, useMemo, useRef, useState } from "react"
 import Undo02Icon from "@hugeicons/core-free-icons/Undo02Icon"
-import { Button, Delta, Empty, hideTip, money, num, Num, toast, usePhone, useSize } from "@tyro/ui"
+import { Button, Delta, Empty, hideTip, money, num, Num, toast, usePhone, useRoomy, useSize } from "@tyro/ui"
 import { act, bestPrice, dealer, openDealer, packageMatrix, packages, priceImpact, setPrice, useSel, view } from "@/state/index.js"
 import { Crystal } from "@/shop/Crystal.jsx"
 import { Punch } from "@/shop/Punch.jsx"
@@ -30,8 +30,8 @@ function signs(lines, at, kx, phone) {
 }
 
 export function Packages({ parts, query, go }) {
-  const list = useSel(packages), matrix = useSel(packageMatrix), phone = usePhone(), [box, { w, h }] = useSize(), [draft, setDraft] = useState(null), [hot, setHot] = useState(null), pointer = useRef(null)
-  const active = list.find((p) => p.id === parts[1]) ?? null, guest = useSel(dealer, query.bayi ?? null), own = view.use((v) => v.dealer), lens = (active || guest) && !phone && innerWidth > 1080
+  const list = useSel(packages), matrix = useSel(packageMatrix), phone = usePhone(), roomy = useRoomy(), [box, { w, h }] = useSize(), [draft, setDraft] = useState(null), [hot, setHot] = useState(null), pointer = useRef(null)
+  const active = list.find((p) => p.id === parts[1]) ?? null, guest = useSel(dealer, query.bayi ?? null), own = view.use((v) => v.dealer), lens = (active || guest) && roomy
   const sold = list.some((p) => p.live > 0)
   const plan = useMemo(() => (w && h && sold ? seat(list, w, h, phone) : null), [list, w, h, phone])
   const nows = list.map((p) => priceImpact(p.id, draft?.id === p.id && draft.price ? draft.price : p.price)), total = nows.reduce((s, x) => s + x.next, 0), base = list.reduce((s, p) => s + p.arr, 0)

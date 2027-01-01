@@ -22,7 +22,8 @@ export function Num({ v, kind = "num", cur = "TRY", unit, digits, full = false, 
       {/* Dönen haneler ekran okuyucuda tek tek okunur; rakam orada tek cümledir */}
       <span className="ty-sr">{pre}{new Intl.NumberFormat(locale(), format).format(size)}{suf}{u && ` ${u}`}</span>
       <NumberFlow aria-hidden="true" value={size} locales={locale()} format={format} prefix={pre} suffix={suf} animated={!still} willChange />
-      {u && <small aria-hidden="true">{u}</small>}
+      {/* Ölçek değişince (bin → Mn) birim, haneler yerine oturduktan sonra belirir: üstlerine binmez */}
+      {u && <small key={u} aria-hidden="true" data-in={still ? undefined : ""}>{u}</small>}
     </span>
   )
 }

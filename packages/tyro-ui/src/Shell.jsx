@@ -37,7 +37,7 @@ function Frame({ app, me, nav, page, onGo, crumbs, actions, tyro = [], tour, ask
   const [over, setOver] = useState(false)
   const snug = useSnug()
   const rail = snug ? !over : slim
-  const [asking, setAsking] = useState(false)
+  const [asking, setAsking] = useState(false), view = useRef(null)
   const [theme, flip] = useTheme()
   const phone = usePhone()
   const { light } = useLight()
@@ -112,6 +112,8 @@ function Frame({ app, me, nav, page, onGo, crumbs, actions, tyro = [], tour, ask
   )
   return (
     <div className="ty ty-app" data-rail={rail || undefined} data-snug={snug || undefined} data-over={(snug && over) || undefined}>
+      {/* Klavyeyle gezen, menüyü her sayfada baştan geçmez */}
+      <button type="button" className="ty-skip" onClick={() => view.current?.focus()}>{tx("İçeriğe geç", "Skip to content")}</button>
       <aside className="ty-side" aria-label={tx("Menü", "Menu")}>
         <div className="ty-side-top">
           {rail ? <TyroAppSwitcher current={app} mark={26} /> : <><TyroBrandWord product={app} color="var(--ty-light)" /><TyroAppSwitcher current={app} /></>}
@@ -141,7 +143,7 @@ function Frame({ app, me, nav, page, onGo, crumbs, actions, tyro = [], tour, ask
           {orb(30)}
           {phone && <Menu items={people} align="end" label={tx("Hesap", "Account")}><button type="button" aria-label={me.name}><Face name={me.name} photo={me.photo} size={30} tip={false} /></button></Menu>}
         </header>
-        <div className="ty-view" data-fit={fit || undefined} key={page}>{children}</div>
+        <div ref={view} className="ty-view" tabIndex={-1} data-fit={fit || undefined} key={page}>{children}</div>
       </main>
       {phone && <nav className="ty-bar" aria-label={tx("Menü", "Menu")}>{mobile.slice(0, 2).map(tab)}{orb(44)}{mobile.slice(2).map(tab)}</nav>}
       <Ask app={app} open={asking} onClose={() => setAsking(false)} items={items} answer={ask?.answer} chips={ask?.chips} />

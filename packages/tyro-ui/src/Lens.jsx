@@ -29,7 +29,7 @@ export function Lens({ open, onClose, id, title, sub, mark, actions, foot, width
   const move = (e) => { if (!drag.current) return; drag.current.d = Math.max(0, e.clientY - drag.current.y); box.current.style.transform = `translateY(${drag.current.d}px)` }
   const up = () => { const d = drag.current?.d ?? 0; drag.current = null; box.current.style.transition = "transform 260ms var(--ty-ease)"; if (d > 90) { box.current.style.transform = "translateY(110%)"; setTimeout(onClose, 200) } else box.current.style.transform = "" }
   return createPortal(
-    <aside ref={box} data-ty-app={floatApp()} className="ty-lens ty-float" data-sheet={phone || undefined} tabIndex={-1} role="dialog" aria-label={label ?? (typeof title === "string" ? title : undefined)} style={width ? { "--lens-w": width } : undefined}>
+    <section ref={box} data-ty-app={floatApp()} className="ty-lens ty-float" data-sheet={phone || undefined} tabIndex={-1} role="dialog" aria-label={label ?? (typeof title === "string" ? title : undefined)} style={width ? { "--lens-w": width } : undefined}>
       <div className="ty-lens-grip" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} />
       <header className="ty-lens-head">
         {mark}
@@ -39,5 +39,5 @@ export function Lens({ open, onClose, id, title, sub, mark, actions, foot, width
       </header>
       <div ref={body} className="ty-lens-body">{children}</div>
       {foot && <footer className="ty-lens-foot">{foot}</footer>}
-    </aside>, (!phone && document.querySelector(".ty-paper")) || document.body)
+    </section>, (!phone && document.querySelector(".ty-paper")) || document.body)
 }

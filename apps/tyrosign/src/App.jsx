@@ -10,7 +10,7 @@ import SignatureIcon from "@hugeicons/core-free-icons/SignatureIcon"
 import SmartPhone01Icon from "@hugeicons/core-free-icons/SmartPhone01Icon"
 import UserGroupIcon from "@hugeicons/core-free-icons/UserGroupIcon"
 import { company, ME } from "@tyro/world"
-import { isCalm, LightProvider, Shell, startOver, Tips, toast, Toasts, useKeys, usePhone, useRoute, useTheme } from "@tyro/ui"
+import { isCalm, LightProvider, sayUndo, Shell, startOver, Tips, toast, Toasts, useKeys, usePhone, useRoute, useTheme } from "@tyro/ui"
 import { campaign, campaigns, cardPath, counts, healthOf, identity, resetAll, SEEDS, surface, undoLast, useSign } from "./state/index.js"
 import { pal } from "./brand/index.js"
 import { PARTS } from "./signatures/list.js"
@@ -34,7 +34,7 @@ function Studio({ route }) {
   const s = useSign(), { parts, query, go } = route, page = PAGES[route.page] ? route.page : "masa", Page = PAGES[page]
   const c = counts(), sick = healthOf(identity(ME.id)).filter((x) => !x.ok).length, live = campaigns().filter((x) => x.phase === "live").length
   const tyro = useInsights(), ask = useAsk(go), phone = usePhone(), tour = useMemo(() => tourOf(page, phone), [page, phone, s]) // eslint-disable-line
-  useKeys({ "mod+z": (e) => { if (e.shiftKey || e.target.closest?.("input, textarea, [contenteditable=true]")) return false; const l = undoLast(); if (l) toast(`Geri alındı: ${l}`); return undefined } })
+  useKeys({ "mod+z": (e) => { if (e.shiftKey || e.target.closest?.("input, textarea, [contenteditable=true]")) return false; sayUndo(undoLast()); return undefined } })
   const nav = [
     { id: "masa", label: "Masa", icon: DeskIcon, bar: true },
     { id: "imza", label: "İmza", icon: SignatureIcon, count: sick, lit: true, bar: true },

@@ -20,6 +20,9 @@ export function toast(text, { undo, action, tone, ms = undo ? 7000 : 3600 } = {}
   tell()
   return id
 }
+/** ⌘Z ve ⇧⌘Z bildirimi, bütün uygulamalarda aynı söz. label: `store.undo()` ya da `store.redo()` ne döndürdüyse */
+export const sayUndo = (label) => toast(label ? tx(`Geri alındı: ${label}`, `Undone: ${label}`) : tx("Geri alınacak işlem yok", "Nothing to undo"))
+export const sayRedo = (label) => label && toast(tx(`Yinelendi: ${label}`, `Redone: ${label}`))
 function One({ t }) {
   useEffect(() => { const id = setTimeout(() => drop(t.id), t.ms); return () => clearTimeout(id) }, [t])
   return (

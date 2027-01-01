@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react"
 import CalendarSyncIcon from "@hugeicons/core-free-icons/Calendar03Icon"
 import FileExportIcon from "@hugeicons/core-free-icons/FileExportIcon"
 import Tick02Icon from "@hugeicons/core-free-icons/Tick02Icon"
-import { Button, Delta, Dock, Hero, Icon, Num, Orb, Pop, Segmented, Stage, Why, hideTip, isCalm, lightTarget, linear, month, showTip, slug, tipBox, toast, useKeys, usePhone, useReveal, useRoute, useSize, useSpring, useTheme } from "@tyro/ui"
+import { Button, Delta, Dock, Hero, Icon, Num, Orb, Pop, Segmented, Stage, Why, hideTip, isCalm, lightTarget, linear, month, showTip, slug, tipBox, sayUndo, toast, useKeys, usePhone, useReveal, useRoute, useSize, useSpring, useTheme } from "@tyro/ui"
 import { FAMILIES, WHY, clearCell, editCell, editCells, fillMonth, fmt, followCalendar, gapText, numOf, planWorld, refocus, shortFamily, store, toggleLock, tryCells, usePlan, useView, view } from "../state/index.js"
 import { exportPlan } from "../state/commands.js"
 import { paletteOf, smooth } from "../ufuk/paint.js"
@@ -56,7 +56,7 @@ export default function Plan() {
   const find = (key, family) => { if (phone) pick(key); setTimeout(() => document.querySelector(`[data-light="ay-${key}-${slug(family)}"]`)?.focus(), 60) }
   useKeys({
     escape: () => { if (edit) { if (edit.pop) home(edit.m, edit.q); grab.cancel(); return undefined } if (!asked || query.mercek) return false; pick(null); return undefined },
-    "mod+z": (e) => { if (e.target.closest?.("input")) return false; const l = store.undo(); if (l) toast(`${l} geri alındı`); return undefined },
+    "mod+z": (e) => { if (e.target.closest?.("input")) return false; sayUndo(store.undo()); return undefined },
   })
 
   const edited = edit?.pop && w.ledger(unit)[edit.m].cells[edit.q], why = [...live.families(unit, 12)].map((q) => ({ label: q.family, v: q.value, text: f(q.value), op: "+", tone: q.gap < 0 ? "var(--ty-ink-3)" : "var(--ty-light)" }))

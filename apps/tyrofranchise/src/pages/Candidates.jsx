@@ -1,7 +1,7 @@
 // Adaylar: boş iller ülkenin eksik parçası, adaylar o parçanın üstünde yükselen dükkân. Adayı tut, boşluğa bırak; uyumu büyüteçte canlı döner.
 // Adres: #/adaylar/a-01?il=45
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
-import { Empty, hideTip, money, num, Num, toast, useKeys, Why } from "@tyro/ui"
+import { Empty, hideTip, money, num, Num, toast, useKeys, useRoomy, Why } from "@tyro/ui"
 import { candidates, fit, hollows, dealer, placeCandidate, province, setQuery, setStage, STAGES, useSel } from "@/state/index.js"
 import { carry } from "@/shop/carry.js"
 import { Land } from "@/shop/Land.jsx"
@@ -13,7 +13,7 @@ import { ShopDefs } from "@/shop/Shop.jsx"
 import "./Candidates.css"
 
 export function Candidates({ parts, query, go }) {
-  const list = useSel(candidates), empty = useSel(hollows), narrow = useNarrow(), land = useRef(null), [birth, setBirth] = useState(null), [over, setOver] = useState(null)
+  const roomy = useRoomy(), list = useSel(candidates), empty = useSel(hollows), narrow = useNarrow(), land = useRef(null), [birth, setBirth] = useState(null), [over, setOver] = useState(null)
   const active = parts[1] && list.some((c) => c.id === parts[1]) ? parts[1] : null, il = query.il ? province(query.il) : null, there = over ?? il, guest = useSel(dealer, query.bayi ?? null)
   const onOpen = useCallback((id) => { hideTip(); go(`adaylar/${id}`, query) }, [go, query])
   const onIl = useCallback((plate) => setQuery({ il: plate && String(plate) !== query.il ? plate : null }), [query.il])
@@ -51,7 +51,7 @@ export function Candidates({ parts, query, go }) {
     ? { rows: [{ label: "Ulaşılmamış işletme", text: num(there.gap) }, { label: "İşletme başına ciro", text: money(there.worth / Math.max(1, there.gap)), op: "×" }, { label: "Kazanılabilir", text: money(there.worth), total: true }], source: "Yıllık, KDV hariç" }
     : { rows: [...lead.map((p, i) => ({ label: p.name, v: p.worth, text: money(p.worth), op: i ? "+" : "" })), ...(tail.length ? [{ label: `Öteki ${tail.length} il`, v: tail.reduce((s, p) => s + p.worth, 0), text: money(tail.reduce((s, p) => s + p.worth, 0)), op: "+" }] : []), { label: "Kazanılabilir", v: worth, text: money(worth), total: true }], source: "Boş illerde ulaşılmamış işletme, yıllık ciro" }
   return (
-    <div className="by-cands" data-lens={((active || guest) && innerWidth > 1080) || undefined} onPointerOver={near} onPointerLeave={() => near()} onFocus={near}>
+    <div className="by-cands" data-lens={((active || guest) && roomy) || undefined} onPointerOver={near} onPointerLeave={() => near()} onFocus={near}>
       <ShopDefs />
       <div className="by-hero by-land-hero"><Why {...why} align="start"><Num v={there ? there.worth : worth} kind="money" className="ty-big" /></Why><span className="ty-3">{there ? <><b>{there.name}</b> {num(there.gap)} işletme, yıllık</> : `kazanılabilir, ${empty.length} boş ilde, yıllık`}</span></div>
       <Land ref={land} list={list} il={il?.plate ?? null} onIl={onIl} onGrab={onGrab} onOpen={onOpen} active={active} birth={birth} top={narrow ? 0 : 104} />

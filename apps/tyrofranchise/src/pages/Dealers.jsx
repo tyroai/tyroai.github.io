@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react"
 import LayoutTable01Icon from "@hugeicons/core-free-icons/LayoutTable01Icon"
 import Store01Icon from "@hugeicons/core-free-icons/Store01Icon"
-import { Dock, Empty, Num, Segmented, toast, usePhone, useKeys } from "@tyro/ui"
+import { Dock, Empty, Num, Segmented, toast, usePhone, useKeys, useRoomy } from "@tyro/ui"
 import { dealers, MOODS, openDealer, planVisit, setQuery, useSel } from "@/state/index.js"
 import { Street } from "@/shop/Street.jsx"
 import { Reps } from "@/shop/Reps.jsx"
@@ -26,13 +26,13 @@ function useRoom() {
 }
 
 export function Dealers({ parts, query }) {
-  const all = useSel(dealers), room = useRoom(), phone = usePhone()
+  const all = useSel(dealers), room = useRoom(), phone = usePhone(), wide = useRoomy()
   const order = ORDERS.find((o) => o.id === query.sira) ?? ORDERS[0], open = parts[1], hal = HALLER.includes(query.hal) ? query.hal : null, rep = query.temsilci ?? null, ledger = query.gorunum === "defter"
   const list = useMemo(() => [...all].sort((a, b) => order.by(a, b) || b.live - a.live), [all, order])
   const breaks = useMemo(() => { if (order.id !== "bolge") return null; const m = new Map(); list.forEach((d, i) => { if (!i || list[i - 1].region !== d.region) m.set(i, d.region) }); return m }, [list, order])
   const dim = useCallback((d) => (hal != null && d.mood !== hal) || (rep != null && d.rep !== rep), [hal, rep])
   const count = useMemo(() => all.filter((d) => !rep || d.rep === rep).reduce((m, d) => ({ ...m, [d.mood]: (m[d.mood] ?? 0) + 1 }), {}), [all, rep])
-  const shown = all.filter((d) => !dim(d)), wide = !phone && innerWidth > 1080
+  const shown = all.filter((d) => !dim(d))
   const visit = useCallback((id, who) => {
     const d = all.find((x) => x.id === id), undo = planVisit(id, { who: who.id, kind: d.mood === "sonuyor" ? "Kurtarma" : "Olağan" })
     toast(`${who.name.split(" ")[0]}, ${d.name} yolunda`, { undo })

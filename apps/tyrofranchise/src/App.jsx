@@ -9,7 +9,7 @@ import ReceiptTextIcon from "@hugeicons/core-free-icons/ReceiptTextIcon"
 import Store01Icon from "@hugeicons/core-free-icons/Store01Icon"
 import UserAdd01Icon from "@hugeicons/core-free-icons/UserAdd01Icon"
 import WavesIcon from "@hugeicons/core-free-icons/WavesIcon"
-import { Shell, startOver, toast, useKeys, useRoute } from "@tyro/ui"
+import { sayUndo, Shell, startOver, useKeys, useRoute } from "@tyro/ui"
 import { ME } from "@tyro/world"
 import { candidate, candidates, closeDealer, kpis, LAST, lookAs, nameOf, packages, payoutTotals, restart, undo, useSel, view } from "@/state/index.js"
 import { useInsights } from "@/state/insights.jsx"
@@ -46,7 +46,7 @@ export function App() {
   ].filter((n) => !as || !HQ.has(n.id)), [k.dealers, k.soon, k.late, due.waiting, waiting, as])
   const move = useCallback((id) => go(id), [go])
   const tyro = useInsights(), ask = useAsk(), tour = tourOf(at)
-  useKeys({ "mod+z": () => { const was = undo(); toast(was ? `${was} geri alındı` : "Geri alınacak işlem yok") } })
+  useKeys({ "mod+z": () => sayUndo(undo()) })
 
   useEffect(() => { const id = setTimeout(() => (window.requestIdleCallback ?? ((f) => f()))(() => LOADS.forEach((f) => f())), 1600); return () => clearTimeout(id) }, [])
 

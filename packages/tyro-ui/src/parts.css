@@ -183,6 +183,11 @@ body:has(.ty-lit-note) .ty-toasts { bottom: auto; top: max(4.125rem, env(safe-ar
   .ty-dock { transition: left 420ms var(--ty-ease); }
   :where(.ty-paper:has(> .ty-lens)) .ty-dock:not([data-flow]) { left: calc(50% - 13.125rem); }
 }
+/* Dizüstü ve tablette merceğin yanında kalan yer dardır: rıhtım oraya sığar, fazlası yana kayar */
+@media (min-width: 761px) and (max-width: 1279px) {
+  :where(.ty-paper:has(> .ty-lens)) .ty-dock:not([data-flow]) { max-width: calc(100% - 28rem); overflow: auto hidden; scrollbar-width: none; justify-content: flex-start; }
+  :where(.ty-paper:has(> .ty-lens)) .ty-dock:not([data-flow]) > * { flex: none; }
+}
 .ty-dock > hr { width: 1px; height: 1.125rem; margin: 0 0.25rem; border: 0; background: var(--ty-line-2); }
 .ty-dock .ty-seg { background: transparent; box-shadow: none; padding: 0; }
 .ty-dock .ty-seg-thumb { top: 0; bottom: 0; }

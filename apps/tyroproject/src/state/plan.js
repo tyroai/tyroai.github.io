@@ -1,5 +1,5 @@
 // Plan deposu ve eylemler. Her eylem kaydedilir, bildirim verir ve geri alınır.
-import { createStore, toast } from "@tyro/ui"
+import { createStore, sayRedo, sayUndo, toast } from "@tyro/ui"
 import { INITIAL, MEMBER, PLAN_KEY, PROJECT, VERSION } from "./build.js"
 import { derive } from "./derive.js"
 import { balance } from "./balance.js"
@@ -55,8 +55,8 @@ export const actions = {
   applyBalance: (b, opt) => act(b.state, `${b.moves.length} iplik taşındı, ${b.before - b.after} kabarma indi`, opt),
   /** Sinyalin önerisini uygula (bildirimi çağıran verir) */
   applyFix: (fix) => act((s) => fix.apply(s), fix.done, { say: false }),
-  undo: () => { const l = plan.undo(); if (l) toast(`Geri alındı: ${l}`); return l },
-  redo: () => { const l = plan.redo(); if (l) toast(`Yinelendi: ${l}`); return l },
+  undo: () => sayUndo(plan.undo()),
+  redo: () => sayRedo(plan.redo()),
   excel: async () => { const { exportPlan } = await import("../export/xlsx.js"); await exportPlan(now()); toast("Excel hazır") },
   reset: () => { const plan = act(INITIAL, "Baştan başla", { say: false }), look = freshView(); return () => { plan?.(); look() } },
 }

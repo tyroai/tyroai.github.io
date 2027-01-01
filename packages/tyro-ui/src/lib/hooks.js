@@ -20,8 +20,11 @@ const mq = (q) => ({ sub: (f) => { const m = matchMedia(q); m.addEventListener("
 const PHONE = mq("(max-width: 760px)")
 // Tablet ve alçak pencere (yan çevrilmiş telefon, büyütülmüş ekran): kenar çubuğu dar durur, açılınca sayfanın üstüne gelir
 const SNUG = mq("(min-width: 761px) and (max-width: 1100px), (min-width: 761px) and (max-height: 480px)")
+// Merceğin yanında sahneye yer kalıyor mu
+const ROOMY = mq("(min-width: 1081px)")
 const CALM = mq("(prefers-reduced-motion: reduce)")
 export const usePhone = () => useSyncExternalStore(PHONE.sub, PHONE.get)
+export const useRoomy = () => useSyncExternalStore(ROOMY.sub, ROOMY.get)
 export const useSnug = () => useSyncExternalStore(SNUG.sub, SNUG.get)
 export const useCalm = () => useSyncExternalStore(CALM.sub, CALM.get)
 export const isCalm = () => CALM.get()

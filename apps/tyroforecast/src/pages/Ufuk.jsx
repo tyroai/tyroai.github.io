@@ -2,7 +2,7 @@
 import "../ufuk/ufuk.css"
 import "./Ufuk.css"
 import { useDeferredValue, useEffect, useMemo, useState } from "react"
-import { Delta, Hero, Num, Stage, Why, clamp, month, pct, toast, useKeys, usePhone, useRoute } from "@tyro/ui"
+import { Delta, Hero, Num, Stage, Why, clamp, month, pct, sayUndo, toast, useKeys, usePhone, useRoute } from "@tyro/ui"
 import { MONTHS, N, addEvent, aheadOf, commitEvent, exam, fmt, numOf, refocus, removeEvent, seriesOf, store, touches, tryEvent, useLive, useScope, useSlim, useView, view, weeksOfMonth } from "../state/index.js"
 import { Horizon } from "../ufuk/Horizon.jsx"
 import { Families } from "../ufuk/Families.jsx"
@@ -32,7 +32,7 @@ export default function Ufuk() {
   const layers = useMemo(() => (glass ? { layers: w.layers(sel, unit), was: moved ? plan.layers(sel, unit) : null } : null), [glass, w, plan, moved, sel, unit])
   useKeys({
     escape: () => { if (desk) return false; if (test) today(); else if (glass) setPrism(false); else return false; return undefined },
-    "mod+z": () => { const l = store.undo(); if (l) toast(`${l} geri alındı`) }, // Küre geçmişteyken Y önce bugüne döner, sonra ışığı ayırır
+    "mod+z": () => { sayUndo(store.undo()) }, // Küre geçmişteyken Y önce bugüne döner, sonra ışığı ayırır
     y: () => { if (!test) return setPrism(!prism); setAt(N); view.set({ prism: true }); return strip("an", "tayf") },
   }, !pick)
 
