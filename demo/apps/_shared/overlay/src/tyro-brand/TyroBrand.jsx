@@ -1,7 +1,7 @@
 import { useId } from "react"
 import { OrbGlyph } from "./TyroOrbGlyph"
 import { TYR, WORDMARK } from "./tyroWordmark"
-import { PRODUCT_COLOR, PRODUCT_COLORS } from "./productColors"
+import { PRODUCT_COLOR, PRODUCT_COLOR_DARK, PRODUCT_COLORS, PRODUCT_COLORS_DARK } from "./productColors"
 import { STROKE, WORD_GAP, productPath } from "./productWord"
 
 /**
@@ -16,6 +16,17 @@ const { box, orb } = WORDMARK
 export const BRAND_HEIGHT = 18
 export { PRODUCT_COLOR, PRODUCT_COLORS }
 
+/**
+ * Koyu temada küre zeminden ayrılsın diye kenarına ince bir halka, ürün adına açılmış ton. Her tyro uygulaması
+ * temayı ya `.dark` sınıfıyla ya da `data-ty-theme="dark"` ile söyler; kural markayla birlikte gezer.
+ */
+const CSS = `:is(.dark,[data-ty-theme="dark"]) :is([data-tyro-word],[data-tyro-orb]){--tyro-ring:inline;--tyro-tone:var(--tyro-tone-dark)}`
+if (typeof document !== "undefined") {
+  const el = document.getElementById("tyro-marka") ?? document.head.appendChild(Object.assign(document.createElement("style"), { id: "tyro-marka" }))
+  el.textContent = CSS
+}
+const Ring = () => <circle cx={orb.cx} cy={orb.cy} r={orb.r + 1.5} fill="none" stroke="#fff" strokeOpacity="0.62" strokeWidth="6" style={{ display: "var(--tyro-ring, none)" }} />
+
 /** Yalnız küre (kare). */
 export function TyroOrbMark({ size = 28, className = "" }) {
   const id = `tb-${useId().replace(/:/g, "")}`
@@ -29,6 +40,7 @@ export function TyroOrbMark({ size = 28, className = "" }) {
       aria-hidden="true"
       data-tyro-orb=""
     >
+      <Ring />
       <OrbGlyph cx={orb.cx} cy={orb.cy} r={orb.r} id={id} variant="obsidyen" />
     </svg>
   )
@@ -41,7 +53,9 @@ export function TyroBrandWord({ height: asked = 20, product, onDark = false, col
   const id = `tb-${useId().replace(/:/g, "")}`
   const ink = onDark ? "#ffffff" : "currentColor"
   const base = color ?? PRODUCT_COLORS[product] ?? PRODUCT_COLOR
-  const tone = onDark ? `color-mix(in srgb, ${base} 45%, #ffffff)` : base
+  // Rengi çağıran vermediyse ton temayla birlikte değişir (bkz. yukarıdaki kural)
+  const own = !color && !onDark
+  const tone = onDark ? `color-mix(in srgb, ${base} 45%, #ffffff)` : own ? `var(--tyro-tone, ${base})` : base
   const word = product ? productPath(product, orb.cx + orb.r + WORD_GAP + STROKE / 2) : null
   const right = word ? word.right + STROKE / 2 + 4 : WORDMARK.right
   const width = right - box.x
@@ -51,15 +65,14 @@ export function TyroBrandWord({ height: asked = 20, product, onDark = false, col
       height={height}
       width={(height * width) / box.h}
       // Satır içi: g, j ve p'nin kuyruğu harf kutusunun altına iner, Tailwind'siz uygulamalarda da kesilmesin
-      style={{ display: "block", flexShrink: 0, overflow: "visible" }}
+      style={{ display: "block", flexShrink: 0, overflow: "visible", ...(own ? { "--tyro-tone-dark": PRODUCT_COLORS_DARK[product] ?? PRODUCT_COLOR_DARK } : null) }}
       className={className}
       role="img"
       aria-label={product ? `tyro ${product}` : "tyro"}
       data-tyro-word={product ?? "tyro"}
     >
       <path d={TYR} fill={ink} />
-      {/* Koyu zeminde kürenin kenarı: temayı bilen taraf `--tyro-ring: inline` verir */}
-      <circle cx={orb.cx} cy={orb.cy} r={orb.r + 1.5} fill="none" stroke="#fff" strokeOpacity="0.62" strokeWidth="6" style={{ display: "var(--tyro-ring, none)" }} />
+      <Ring />
       <OrbGlyph cx={orb.cx} cy={orb.cy} r={orb.r} id={id} variant="obsidyen" />
       {word ? (
         <g

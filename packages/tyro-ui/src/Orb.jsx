@@ -24,7 +24,7 @@ function watch() {
 
 /**
  * TYRO'nun küresi: camsı siyah, kenarında uygulamanın ışığı. Gözleri imleci izler.
- * mood: idle · think · happy · sleep · look ({x,y} yönü `look` ile)
+ * mood: idle · think (kenarındaki ışık yavaşça soluk alır) · happy · sleep · look ({x,y} yönü `look` ile)
  */
 export function Orb({ size = 40, mood = "idle", follow = true, look, shadow = false, className = "", style, title }) {
   const id = `ty${useId().replace(/[^a-z0-9]/gi, "")}`
@@ -51,6 +51,7 @@ export function Orb({ size = 40, mood = "idle", follow = true, look, shadow = fa
         </linearGradient>
         <radialGradient id={`${id}s`}><stop offset="0" stopColor="#fff" stopOpacity=".62" /><stop offset="1" stopColor="#fff" stopOpacity="0" /></radialGradient>
         <clipPath id={`${id}c`}><circle cx="100" cy="100" r="92" /></clipPath>
+        {mood === "think" && <radialGradient id={`${id}t`}><stop offset=".66" style={{ stopColor: "var(--ty-light-hi)" }} stopOpacity="0" /><stop offset=".74" style={{ stopColor: "var(--ty-light-hi)" }} stopOpacity=".95" /><stop offset=".8" style={{ stopColor: "var(--ty-light-hi)" }} stopOpacity=".42" /><stop offset="1" style={{ stopColor: "var(--ty-light-hi)" }} stopOpacity="0" /></radialGradient>}
         {shadow && <radialGradient id={`${id}h`}><stop offset="0" stopColor="#000" stopOpacity=".38" /><stop offset="1" stopColor="#000" stopOpacity="0" /></radialGradient>}
       </defs>
       {shadow && <ellipse cx="112" cy="190" rx="78" ry="15" fill={`url(#${id}h)`} />}
@@ -60,7 +61,7 @@ export function Orb({ size = 40, mood = "idle", follow = true, look, shadow = fa
         <ellipse className="ty-orb-shine" cx="66" cy="48" rx="46" ry="24" transform="rotate(-30 66 48)" fill={`url(#${id}s)`} />
       </g>
       <circle cx="100" cy="100" r="90.6" fill="none" stroke={`url(#${id}r)`} strokeWidth="2.6" />
-      <circle className="ty-orb-think" cx="100" cy="100" r="90" fill="none" strokeWidth="6" strokeLinecap="round" pathLength="100" strokeDasharray="16 84" />
+      {mood === "think" && <circle className="ty-orb-think" cx="100" cy="100" r="124" fill={`url(#${id}t)`} />}
       <g className="ty-orb-eyes">
         <g className="ty-orb-open"><ellipse cx="80.5" cy="110" rx="12" ry="12" /><ellipse cx="121.5" cy="110" rx="12" ry="12" /></g>
         <g className="ty-orb-line"><path d="M69 111h23M110 111h23" /></g>

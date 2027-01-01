@@ -10,20 +10,11 @@ export function downloadBlob(blob, name) {
 }
 export const downloadText = (text, name, type = "text/plain;charset=utf-8") => downloadBlob(new Blob([text], { type }), name)
 
-/** sheets: [{ name, columns: [{ title, key | get, width, format }], rows }] */
+/** Uygulamanın logosunu ve rengini taşıyan Excel. sheets: [{ name, columns: [{ title, key | get, width, format }], rows }] */
 export async function downloadXlsx(file, sheets) {
-  const X = await import("xlsx")
-  const wb = X.utils.book_new()
-  for (const s of sheets) {
-    const get = (c, r) => (c.get ? c.get(r) : r[c.key])
-    const ws = X.utils.aoa_to_sheet([s.columns.map((c) => c.title), ...s.rows.map((r) => s.columns.map((c) => get(c, r) ?? ""))], { cellDates: true })
-    ws["!cols"] = s.columns.map((c) => ({ wch: c.width ?? Math.max(10, String(c.title).length + 4) }))
-    // Tarih biçimindeki noktalar kaçırılır ("dd.mm.yyyy" SheetJS'te hata verir)
-    s.columns.forEach((c, i) => { if (c.format) s.rows.forEach((_, j) => { const cell = ws[X.utils.encode_cell({ r: j + 1, c: i })], day = /[dy]/i.test(c.format); if (cell && (cell.t === "n" || cell.t === "d")) cell.z = day ? c.format.replace(/(^|[^\\])\./g, "$1\\.") : c.format }) })
-    ws["!autofilter"] = { ref: X.utils.encode_range({ s: { r: 0, c: 0 }, e: { r: s.rows.length, c: s.columns.length - 1 } }) }
-    X.utils.book_append_sheet(wb, ws, s.name.slice(0, 31))
-  }
-  X.writeFile(wb, file.endsWith(".xlsx") ? file : `${file}.xlsx`)
+  const [{ default: Excel }, { bookOf, lookOf }] = await Promise.all([import("exceljs"), import("./book.js")])
+  const data = await bookOf(Excel, sheets, await lookOf()).xlsx.writeBuffer()
+  downloadBlob(new Blob([data], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }), file.endsWith(".xlsx") ? file : `${file}.xlsx`)
 }
 export function downloadCsv(file, columns, rows) {
   const q = (v) => { const s = String(v ?? ""); return /[";\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s }

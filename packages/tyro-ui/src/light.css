@@ -22,10 +22,15 @@
 @keyframes ty-ask { from { opacity: 0; transform: translateX(-50%) translateY(-10px) scale(0.98); } }
 .ty-ask-line { display: flex; align-items: center; gap: 0.75rem; height: 3.75rem; padding: 0 1rem 0 0.875rem; flex: none; }
 .ty-ask-line input { flex: 1; min-width: 0; height: 100%; border: 0; background: none; font-size: 1.0625rem; letter-spacing: -0.018em; outline: none; color: var(--ty-ink); }
-.ty-ask-line input::placeholder { color: var(--ty-ink-4); }
+.ty-ask-line input::placeholder { color: var(--ty-ink-3); opacity: 1; }
 .ty-ask-list { flex: 1; min-height: 0; overflow: hidden auto; padding: 0 0.5rem 0.5rem; }
-.ty-ask-list > span { display: block; padding: 0.5rem 0.625rem 0.25rem; font-size: 0.71875rem; color: var(--ty-ink-3); }
+.ty-ask-group { display: block; padding: 0.5rem 0.625rem 0.25rem; font-size: 0.71875rem; color: var(--ty-ink-3); }
 .ty-ask-list .ty-opt { min-height: 2.375rem; }
+.ty-ask-list .ty-ask-app { display: flex; align-items: center; height: 1.5rem; overflow: visible; }
+.ty-ask-none { display: grid; justify-items: center; gap: 0.625rem; padding: 1.25rem 1rem 0.75rem; color: var(--ty-ink-2); animation: ty-fade 260ms ease-out; }
+.ty-ask-none .ty-orb { --fx: calc(1.875rem - min(20rem, 50vw - 0.75rem)); --fy: -5rem; animation: ty-orb-in 620ms var(--ty-spring); }
+.ty-ask-lens { width: 2rem; color: var(--ty-ink-3); }
+.ty-ask-none .ty-ask-chips { justify-content: center; padding-bottom: 0.25rem; }
 .ty-ask-answer { margin: 0 0.5rem 0.5rem; padding: 0.875rem 1rem 1rem; border-radius: 1rem; background: var(--ty-raise); box-shadow: var(--ty-sh-2); display: grid; gap: 0.75rem; animation: ty-rise 340ms var(--ty-ease); }
 .ty-ask-answer > p { font-size: 0.9375rem; font-weight: 480; letter-spacing: -0.014em; text-wrap: pretty; }
 .ty-ask-chips { display: flex; flex-wrap: wrap; gap: 0.375rem; padding: 0.125rem 0.875rem 1rem; }

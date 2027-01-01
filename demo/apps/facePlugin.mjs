@@ -1,4 +1,5 @@
-// Uygulamanın tarayıcıdaki yüzü: sekmede kendi ışığıyla halkalanan küre, yerli uygulamalarda tarayıcı rengi.
+// Uygulamanın tarayıcıdaki ve paylaşımdaki yüzü: sekmede kendi ışığıyla halkalanan küre, yerli uygulamalarda tarayıcı
+// rengi, bağlantı paylaşılınca gerçek ekranıyla kart, telefonun ana ekranında simge (görselleri `scripts/share-cards.mjs` üretir).
 // Tek yerden verilir ki aile aynı çizimi, her üye kendi rengini taşısın.
 import { PRODUCT_COLORS } from "./_shared/overlay/src/tyro-brand/productColors.js"
 
@@ -19,6 +20,26 @@ export function orbIcon(color) {
   )
 }
 
+const SITE = "https://tyroai.github.io"
+
+/** Paylaşım kartı ve ana ekran simgesi; açıklama sayfanın kendi tanımından gelir */
+export function shareFace(html, product, path) {
+  const name = `tyro ${product}`
+  const about = (html.match(/<meta[^>]*name="description"[^>]*content="([^"]*)"/s)?.[1] ?? "").replace(/^tyro \S+\s*[:·-]\s*/i, "").replace(/^./, (c) => c.toLocaleUpperCase("tr"))
+  const og = (k, v) => `<meta property="og:${k}" content="${v}" />`
+  const tags = [
+    `<link rel="apple-touch-icon" href="/share/${product}-icon.png" />`,
+    `<meta name="apple-mobile-web-app-title" content="${name}" />`,
+    og("site_name", "tyro"), og("type", "website"), og("locale", "tr_TR"), og("title", name), og("description", about), og("url", `${SITE}${path}`),
+    og("image", `${SITE}/share/${product}.jpg`), og("image:width", "1200"), og("image:height", "630"), og("image:alt", `${name} ekranı`),
+    `<meta name="twitter:card" content="summary_large_image" />`,
+  ]
+  return html.replace(/\s*<link rel="apple-touch-icon"[^>]*>|\s*<meta name="apple-mobile-web-app-title"[^>]*>/g, "").replace("</head>", () => `    ${tags.join("\n    ")}\n  </head>`)
+}
+
+/** Ana uygulama: kartı ve simgesi */
+export const mainFace = () => ({ name: "tyro-face", transformIndexHtml: (html) => shareFace(html, "ai", "/") })
+
 export function appFace(id) {
   const product = id.replace(/^tyro/, "")
   const color = PRODUCT_COLORS[product]
@@ -31,7 +52,7 @@ export function appFace(id) {
       // Yerli uygulamalar temayı `data-ty-theme`de taşır; tarayıcının çerçevesi de ilk boyamada aynı zeminde olsun.
       if (/data-ty-app=/.test(out) && !/name="theme-color"/.test(out))
         out = out.replace("<script>\n      try { if (localStorage", '<meta name="theme-color" content="#f4f4f6" />\n    <script>\n      try { if (localStorage').replace('dataset.tyTheme = "dark" }', 'dataset.tyTheme = "dark", document.querySelector("meta[name=theme-color]").content = "#08080b" }')
-      return out
+      return shareFace(out, product, `/${id}/`)
     },
   }
 }

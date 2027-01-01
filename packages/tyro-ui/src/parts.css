@@ -16,8 +16,13 @@ a.ty-btn { color: inherit; text-decoration: none; }
 .ty-btn[data-kind="ghost"]:hover:not(:disabled), .ty-btn[data-kind="ghost"][aria-expanded="true"], .ty-btn[data-kind="ghost"][aria-pressed="true"] { background: var(--ty-hover); color: var(--ty-ink); }
 /* yalnız TYRO'nun önerisi: ışıkla dolu */
 .ty-btn[data-kind="light"] {
-  color: #fff; background: radial-gradient(120% 180% at 22% -40%, var(--ty-light-hi), var(--ty-light) 46%, color-mix(in oklab, var(--ty-light) 82%, black));
+  color: #fff; background: radial-gradient(130% 190% at 20% -86%, var(--ty-light-hi), var(--ty-light) 44%, var(--ty-light-ink) 88%);
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.45), inset 0 -1px 0 rgb(0 0 0 / 0.16), 1px 4px 14px -3px color-mix(in oklab, var(--ty-light) 65%, transparent); text-shadow: 0 1px 1px rgb(0 0 0 / 0.16);
+}
+/* koyu temada ışık parlaktır: yazı koyu mürekkep olur */
+[data-ty-theme="dark"] .ty-btn[data-kind="light"], .dark .ty-btn[data-kind="light"] {
+  color: color-mix(in oklab, var(--ty-light) 12%, #0a0a0e); text-shadow: 0 1px 0 rgb(255 255 255 / 0.22);
+  background: radial-gradient(120% 180% at 22% -40%, color-mix(in oklab, var(--ty-light-hi) 82%, white), color-mix(in oklab, var(--ty-light) 86%, white) 52%, var(--ty-light));
 }
 .ty-btn[data-kind="light"]:hover:not(:disabled) { box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.5), 2px 8px 24px -4px color-mix(in oklab, var(--ty-light) 75%, transparent); }
 .ty-btn[data-kind="danger"] { color: var(--ty-bad); }
@@ -62,7 +67,9 @@ a.ty-btn { color: inherit; text-decoration: none; }
   width: 100%; height: 2.125rem; padding: 0 0.75rem !important; border: 0; border-radius: 0.625rem; background: var(--ty-well); box-shadow: var(--ty-sh-well); color: var(--ty-ink); transition: box-shadow 160ms;
 }
 textarea.ty-input { height: auto; min-height: 4.5rem; padding: 0.5625rem 0.75rem !important; resize: vertical; line-height: 1.45; }
-.ty-input::placeholder { color: var(--ty-ink-4); }
+/* iPhone, 16 pikselden küçük yazılı alana dokununca sayfayı yakınlaştırır */
+@media (pointer: coarse) { .ty-input { font-size: max(16px, 1rem); } }
+.ty-input::placeholder { color: var(--ty-ink-3); opacity: 1; }
 .ty-input:focus { outline: none; box-shadow: var(--ty-sh-well), 0 0 0 2px var(--ty-light-line); }
 .ty-find { position: relative; display: block; min-width: 0; }
 .ty-find .ty-i { position: absolute; left: 0.75rem; top: 50%; margin-top: -0.5rem; color: var(--ty-ink-3); pointer-events: none; }
@@ -137,20 +144,30 @@ button.ty-chip:hover { background: var(--ty-press); color: var(--ty-ink); }
 .ty-tip dd { margin: 0; text-align: right; font-weight: 540; font-variant-numeric: tabular-nums; }
 
 /* ── Bildirim ── */
-.ty-toasts { position: fixed; z-index: 110; left: 50%; bottom: 1.5rem; display: grid; justify-items: center; gap: 0.5rem; transform: translateX(-50%); pointer-events: none; }
+/* Yeri tek değişkenden: uygulama `body:has(.sayfam) { --ty-toast-bottom: 11rem }` ile yükseltir */
+:where(body) { --ty-toast-bottom: 1.5rem; }
+:where(body:has(.ty-dock)) { --ty-toast-bottom: 4.75rem; }
+@media (max-width: 760px) {
+  :where(body) { --ty-toast-bottom: calc(5.25rem + env(safe-area-inset-bottom)); }
+  :where(body:has(.ty-dock)) { --ty-toast-bottom: calc(8.25rem + env(safe-area-inset-bottom)); }
+}
+.ty-toasts { position: fixed; z-index: 110; left: 50%; bottom: var(--ty-toast-bottom); display: grid; justify-items: center; gap: 0.5rem; transform: translateX(-50%); pointer-events: none; }
 .ty-toast { display: flex; align-items: center; gap: 0.875rem; height: 2.5rem; padding: 0 1rem; border-radius: 99px; pointer-events: auto; color: #fff; font: 480 0.8125rem/1 var(--ty-font); background: linear-gradient(180deg, #34343f, #101016); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.2), 2px 12px 34px -8px rgb(0 0 0 / 0.55); animation: ty-rise 300ms var(--ty-spring); white-space: nowrap; }
 .ty-toast button { font: inherit; font-weight: 560; color: var(--ty-light-hi); background: none; border: 0; cursor: pointer; }
-body:has(.ty-dock) .ty-toasts { bottom: 4.75rem; }
-@media (max-width: 760px) {
-  .ty-toasts { bottom: calc(5.25rem + env(safe-area-inset-bottom)); }
-  body:has(.ty-dock) .ty-toasts { bottom: calc(8.25rem + env(safe-area-inset-bottom)); }
-  .ty-toasts > .ty-toast:not(:last-child) { display: none; }
-}
+@media (max-width: 760px) { .ty-toasts > .ty-toast:not(:last-child) { display: none; } }
 /* TYRO notu açıkken bildirim yukarıda durur, notu ve ışığı örtmez */
 body:has(.ty-lit-note) .ty-toasts { bottom: auto; top: max(4.125rem, env(safe-area-inset-top)); }
 
 /* ── Sahne ── */
 .ty-stage { position: relative; min-width: 0; min-height: var(--stage-h, 58vh); isolation: isolate; }
+/* Alçak pencere (yan çevrilmiş telefon, büyütülmüş ekran): sahne ezilmez, sayfa kayar. Telefon düzeninde en az küçük bir telefon boyu */
+:root { --ty-stage-min: 31rem; }
+@media (max-width: 760px) { :root { --ty-stage-min: 38rem; } }
+@media (max-height: 560px) {
+  .ty-stage.ty-stage { min-height: max(var(--stage-h, 58vh), var(--ty-stage-min)); }
+  .ty-app .ty-paper > .ty-view { overflow: hidden auto; }
+  .ty-app .ty-paper > .ty-view[data-fit] { grid-template-rows: minmax(var(--ty-stage-min), 1fr); }
+}
 .ty-stage > canvas, .ty-stage > svg.ty-draw { position: absolute; inset: 0; width: 100%; height: 100%; }
 .ty-hero { position: absolute; z-index: 2; left: 1.875rem; top: 1.375rem; display: grid; justify-items: start; gap: 0.4375rem; pointer-events: none; }
 .ty-hero > * { pointer-events: auto; }
@@ -170,6 +187,11 @@ body:has(.ty-lit-note) .ty-toasts { bottom: auto; top: max(4.125rem, env(safe-ar
 .ty-dock .ty-seg { background: transparent; box-shadow: none; padding: 0; }
 .ty-dock .ty-seg-thumb { top: 0; bottom: 0; }
 .ty-dock .ty-btn[data-kind="ghost"] { --h: 1.75rem; }
+/* Parmak: görünüm aynı kalır, dokunma alanı büyür (rıhtımda kendi boşluğuna kadar) */
+@media (hover: none) {
+  :is(.ty-top, .ty-dock) .ty-btn::after, .ty-dock .ty-seg button::after { content: ""; position: absolute; inset: -0.3125rem 0; }
+  .ty-top .ty-btn::after { inset: -0.3125rem; }
+}
 @media (max-width: 760px) {
   .ty-hero { left: 1rem; top: 1rem; }
   .ty-hero-side { right: 0.75rem; top: 0.875rem; }

@@ -18,8 +18,11 @@ export function useSize() {
 
 const mq = (q) => ({ sub: (f) => { const m = matchMedia(q); m.addEventListener("change", f); return () => m.removeEventListener("change", f) }, get: () => matchMedia(q).matches })
 const PHONE = mq("(max-width: 760px)")
+// Tablet ve alçak pencere (yan çevrilmiş telefon, büyütülmüş ekran): kenar çubuğu dar durur, açılınca sayfanın üstüne gelir
+const SNUG = mq("(min-width: 761px) and (max-width: 1100px), (min-width: 761px) and (max-height: 480px)")
 const CALM = mq("(prefers-reduced-motion: reduce)")
 export const usePhone = () => useSyncExternalStore(PHONE.sub, PHONE.get)
+export const useSnug = () => useSyncExternalStore(SNUG.sub, SNUG.get)
 export const useCalm = () => useSyncExternalStore(CALM.sub, CALM.get)
 export const isCalm = () => CALM.get()
 
@@ -34,8 +37,8 @@ export function useKeys(map, on = true) {
       const mod = e.metaKey || e.ctrlKey
       const k = `${mod ? "mod+" : ""}${e.shiftKey && e.key.length > 1 ? "shift+" : ""}${e.key.toLowerCase()}`
       const fn = ref.current[k]
-      // Yazı kutusunda yalnız kısayollar çalışır; geri al ve yinele orada metnindir
-      if (!fn || (typing && k !== "escape" && (!mod || /^mod\+(shift\+)?[zy]$/.test(k)))) return
+      // Yazı kutusunda yalnız kısayollar çalışır; geri al ve yinele orada metnindir. Sürgüde metin yok: geri al uygulamanındır
+      if (!fn || (typing && k !== "escape" && (!mod || (typing.type !== "range" && /^mod\+(shift\+)?[zy]$/.test(k))))) return
       if (fn(e) !== false) e.preventDefault()
     }
     window.addEventListener("keydown", f)

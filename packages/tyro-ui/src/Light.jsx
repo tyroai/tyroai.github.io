@@ -8,6 +8,7 @@ import { Button } from "./controls.jsx"
 import { Orb } from "./Orb.jsx"
 import { toast } from "./Toast.jsx"
 import { clamp, tx } from "./lib/format.js"
+import { keepTab } from "./lib/keys.js"
 
 /**
  * TYRO ışık tutar: anlatmak yerine sahnenin ilgili yerini aydınlatır.
@@ -64,6 +65,8 @@ function Scene({ steps, onEnd, from }) {
     const watch = setInterval(() => { const n = rectOf(step.at); if (n) setR((p) => (p && Math.abs(p.left - n.left) + Math.abs(p.top - n.top) + Math.abs(p.width - n.width) + Math.abs(p.height - n.height) < 1 ? p : n)) }, 200)
     return () => { dead = true; clearTimeout(id); clearInterval(watch); window.removeEventListener("resize", again) }
   }, [i]) // eslint-disable-line
+  // Odak her adımda yapılacak işte: önerinin düğmesi, o yoksa sıradaki, o da yoksa kapat
+  useEffect(() => { (box.current?.querySelector("[data-go]") ?? box.current?.querySelector(".ty-lit-acts button:last-of-type"))?.focus({ preventScroll: true }) }, [i])
   const vw = innerWidth, vh = innerHeight, pad = step.pad ?? 10
   const h = r ? { x: r.left - pad, y: r.top - pad, w: r.width + 2 * pad, h: r.height + 2 * pad } : null
   const round = step.round ?? Math.min(18, (h?.h ?? 36) / 2)
@@ -78,7 +81,11 @@ function Scene({ steps, onEnd, from }) {
     setNote(side === "bottom" ? { x: cx, y: h.y + h.h + g, side } : side === "top" ? { x: cx, y: h.y - hh - g, side } : side === "right" ? { x: h.x + h.w + g, y: cy, side } : side === "left" ? { x: h.x - w - g, y: cy, side } : { x: cx, y: vh - hh - 20, side })
   }, [r, i]) // eslint-disable-line
   useEffect(() => {
-    const f = (e) => { const k = { Escape: onEnd, ArrowRight: () => move(1), ArrowLeft: () => move(-1) }[e.key]; if (k) { e.preventDefault(); e.stopPropagation(); k() } }
+    const f = (e) => {
+      if (e.key === "Tab") { if (!box.current?.contains(document.activeElement)) { e.preventDefault(); box.current?.querySelector("button")?.focus() } else keepTab(e, box.current); return }
+      const k = { Escape: onEnd, ArrowRight: () => move(1), ArrowLeft: () => move(-1) }[e.key]
+      if (k) { e.preventDefault(); e.stopPropagation(); k() }
+    }
     document.addEventListener("keydown", f, true)
     return () => document.removeEventListener("keydown", f, true)
   })
@@ -107,11 +114,11 @@ function Scene({ steps, onEnd, from }) {
       <div ref={box} className="ty-lit-note" style={note ? { left: note.x, top: note.y } : { left: -9999, top: 0 }}>
         <Orb key={note ? "on" : "off"} className="ty-lit-orb" size={44} look={look} style={from && note ? { "--fx": `${from.x - orb.x}px`, "--fy": `${from.y - orb.y}px` } : undefined} />
         <div>
-          <p>{step.text}</p>
+          <p aria-live="polite">{step.text}</p>
           <div className="ty-lit-acts">
-            {step.action && <Button kind="light" size="sm" onClick={act}>{step.action.label}</Button>}
+            {step.action && <Button kind="light" size="sm" data-go="" onClick={act}>{step.action.label}</Button>}
             {steps.length > 1 && <Button kind="ghost" size="sm" icon={ArrowLeft02Icon} aria-label={tx("Önceki", "Previous")} disabled={i === 0} onClick={() => move(-1)} />}
-            {steps.length > 1 && i < steps.length - 1 && <Button kind="ghost" size="sm" icon={ArrowRight02Icon} aria-label={tx("Sonraki", "Next")} onClick={() => move(1)} autoFocus={!step.action} />}
+            {steps.length > 1 && i < steps.length - 1 && <Button kind="ghost" size="sm" icon={ArrowRight02Icon} aria-label={tx("Sonraki", "Next")} onClick={() => move(1)} data-go={step.action ? undefined : ""} />}
             <Button kind="ghost" size="sm" icon={Cancel01Icon} aria-label={tx("Kapat", "Close")} onClick={onEnd} />
             {steps.length > 1 && <span className="ty-lit-count">{i + 1}/{steps.length}</span>}
           </div>

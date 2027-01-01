@@ -16,10 +16,13 @@ export function Num({ v, kind = "num", cur = "TRY", unit, digits, full = false, 
   const pre = kind === "pct" ? (en ? plus : `${plus}%`) : kind === "money" ? plus + symbol(cur) : plus
   const suf = kind === "pct" && en ? "%" : ""
   const u = [p.unit, unit].filter(Boolean).join(" ")
+  const format = { minimumFractionDigits: p.digits, maximumFractionDigits: p.digits }
   return (
     <span className={`ty-num ${className}`}>
-      <NumberFlow value={size} locales={locale()} format={{ minimumFractionDigits: p.digits, maximumFractionDigits: p.digits }} prefix={pre} suffix={suf} animated={!still} willChange />
-      {u && <small>{u}</small>}
+      {/* Dönen haneler ekran okuyucuda tek tek okunur; rakam orada tek cümledir */}
+      <span className="ty-sr">{pre}{new Intl.NumberFormat(locale(), format).format(size)}{suf}{u && ` ${u}`}</span>
+      <NumberFlow aria-hidden="true" value={size} locales={locale()} format={format} prefix={pre} suffix={suf} animated={!still} willChange />
+      {u && <small aria-hidden="true">{u}</small>}
     </span>
   )
 }

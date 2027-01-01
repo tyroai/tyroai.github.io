@@ -5,6 +5,7 @@ import Search01Icon from "@hugeicons/core-free-icons/Search01Icon"
 import Tick02Icon from "@hugeicons/core-free-icons/Tick02Icon"
 import { Icon } from "./Icon.jsx"
 import { floatApp, useOutside } from "./lib/hooks.js"
+import { byKey, keepTab, keyText, stops } from "./lib/keys.js"
 import { hash } from "./lib/rng.js"
 import { clamp, fold, initials, tx } from "./lib/format.js"
 
@@ -53,13 +54,18 @@ export function Segmented({ options, value, onChange, size, label, className = "
 export function Slider({ value, min = 0, max = 100, step = 1, onChange, onCommit, mark, origin = min, label, format }) {
   const at = (v) => clamp((v - min) / (max - min || 1), 0, 1) * 100
   const a = at(origin), b = at(value)
-  // Yalnız gerçekten değişen değer işlenir (sekmeyle üstünden geçmek bir karar değildir)
-  const from = useRef(null)
-  const begin = () => { from.current ??= value }
-  const end = (e) => { const v = Number(e.currentTarget.value), f = from.current; from.current = null; if (f != null && v !== f) onCommit(v) }
+  // Yalnız gerçekten değişen değer işlenir (sekmeyle üstünden geçmek bir karar değildir).
+  // Okla art arda basışlar tek karardır: durunca, odak gidince, kısayola basınca ya da sürgü kalkınca bir kez yazılır
+  const from = useRef(null), last = useRef(value), wait = useRef(0), commit = useRef(onCommit)
+  commit.current = onCommit
+  const begin = () => { clearTimeout(wait.current); if (from.current == null) { from.current = value; last.current = value } }
+  const end = useCallback(() => { clearTimeout(wait.current); const f = from.current; from.current = null; if (f != null && last.current !== f) commit.current?.(last.current) }, [])
+  useEffect(() => end, [end])
   return (
     <span className="ty-slide">
-      <input type="range" min={min} max={max} step={step} value={value} aria-label={label} aria-valuetext={format?.(value)} onChange={(e) => onChange(Number(e.target.value))} onPointerDown={onCommit && begin} onKeyDown={onCommit && begin} onPointerUp={onCommit && end} onKeyUp={onCommit && end} />
+      <input type="range" min={min} max={max} step={step} value={value} aria-label={label} aria-valuetext={format?.(value)} onChange={(e) => { last.current = Number(e.target.value); onChange(last.current) }}
+        onPointerDown={onCommit && begin} onPointerUp={onCommit && end} onPointerCancel={onCommit && end} onBlur={onCommit && end}
+        onKeyDown={onCommit && ((e) => (e.metaKey || e.ctrlKey ? end() : begin()))} onKeyUp={onCommit && (() => { clearTimeout(wait.current); wait.current = setTimeout(end, 480) })} />
       <span className="ty-slide-track"><span className="ty-slide-fill" style={{ left: `${Math.min(a, b)}%`, width: `${Math.abs(b - a)}%` }} /></span>
       {mark != null && <span className="ty-slide-mark" style={{ left: `${at(mark)}%` }} />}
       <span className="ty-slide-knob" style={{ left: `${b}%` }} />
@@ -71,7 +77,22 @@ export function Switch({ on, onChange, label, tip }) {
   return <button type="button" role="switch" aria-checked={on} aria-label={label} data-tip={tip} className="ty-switch" onClick={() => onChange(!on)} />
 }
 
-/** Çıpaya tutunan cam. anchor: ref ya da {x, y}; side: "bottom" | "top"; align: "start" | "end" | "center" */
+/** ↑↓ (ve Home/End) listedeki satırlarda gezer; Tab listeyi kapatır, odak açan düğmeye döner */
+function stepKeys(e, close) {
+  const all = [...e.currentTarget.querySelectorAll(".ty-opt:not(:disabled)")], i = all.indexOf(document.activeElement)
+  const to = { ArrowDown: i + 1, ArrowUp: i < 0 ? all.length - 1 : i - 1, ...(i < 0 ? null : { Home: 0, End: all.length - 1 }) }[e.key]
+  if (e.key === "Tab" && i >= 0) { e.preventDefault(); close() }
+  else if (to !== undefined && all.length) { e.preventDefault(); all[(to + all.length) % all.length].focus() }
+}
+/** Kapalı düğmede ↓ ya da ↑ listeyi açar */
+const openKeys = (open, set) => (e) => { if (!open && (e.key === "ArrowDown" || e.key === "ArrowUp")) { e.preventDefault(); set(true) } }
+/** Liste açılınca odak seçili satıra, yoksa ilkine geçer (arama alanı odağı aldıysa orada kalır) */
+const startAt = (el) => el && !el.contains(document.activeElement) && requestAnimationFrame(() => el.isConnected && !el.contains(document.activeElement) && (el.querySelector('.ty-opt[aria-checked="true"]') ?? el.querySelector(".ty-opt"))?.focus({ preventScroll: true }))
+
+/**
+ * Çıpaya tutunan cam. anchor: ref ya da {x, y}; side: "bottom" | "top"; align: "start" | "end" | "center"
+ * Klavyeyle açılınca odak içindeki ilk denetime geçer, Tab içeride döner, oklar düğmeler arasında gezer, Esc açana döner.
+ */
 export function Pop({ anchor, open, onClose, children, side = "bottom", align = "start", pad, width, role = "dialog", label }) {
   const box = useRef(null)
   const [at, set] = useState({ left: -9999, top: 0 })
@@ -105,10 +126,16 @@ export function Pop({ anchor, open, onClose, children, side = "bottom", align = 
     const back = opener.current
     const f = (e) => { if (e.key === "Escape") { e.stopPropagation(); onClose() } }
     document.addEventListener("keydown", f, true)
-    return () => { document.removeEventListener("keydown", f, true); if (box.current?.contains(document.activeElement) || document.activeElement === document.body) back?.focus?.({ preventScroll: true }) }
+    const id = role === "dialog" && byKey("Enter", " ", "ArrowDown", "ArrowUp") && requestAnimationFrame(() => { const b = box.current; if (b && !b.contains(document.activeElement)) (b.querySelector('[aria-checked="true"], [aria-pressed="true"]') ?? stops(b)[0] ?? b).focus({ preventScroll: true }) })
+    return () => { cancelAnimationFrame(id); document.removeEventListener("keydown", f, true); if (box.current?.contains(document.activeElement) || document.activeElement === document.body) back?.focus?.({ preventScroll: true }) }
   }, [open]) // eslint-disable-line
   if (!open) return null
-  return createPortal(<div ref={box} data-ty-app={floatApp()} className="ty-pop ty-float" role={role} aria-label={label} data-pad={pad || undefined} style={{ ...at, width }}>{children}</div>, document.body)
+  const keys = (e) => {
+    if (role !== "dialog" || e.defaultPrevented) return
+    const d = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key], now = document.activeElement
+    if (d && now?.localName === "button" && !now.closest('[role="radiogroup"]')) { const all = stops(box.current); e.preventDefault(); all[(all.indexOf(now) + d + all.length) % all.length]?.focus() } else keepTab(e, box.current)
+  }
+  return createPortal(<div ref={box} tabIndex={-1} onKeyDown={keys} data-ty-app={floatApp()} className="ty-pop ty-float" role={role} aria-label={label} data-pad={pad || undefined} style={{ ...at, width }}>{children}</div>, document.body)
 }
 
 /** Düğme + menü. items: [{ id, label, icon, hint, on, tone, run }, "-"]; children: düğme öğesi */
@@ -116,19 +143,15 @@ export function Menu({ items, children, side, align, onPick, label, width }) {
   const [open, set] = useState(false)
   const ref = useRef(null)
   const trigger = isValidElement(children) ? children : <Button kind="ghost">{children}</Button>
-  const keys = (e) => {
-    const all = [...e.currentTarget.querySelectorAll(".ty-opt:not(:disabled)")], i = all.indexOf(document.activeElement)
-    const d = { ArrowDown: 1, ArrowUp: -1 }[e.key]
-    if (d) { e.preventDefault(); all[(i + d + all.length) % all.length]?.focus() }
-  }
+  const shut = () => set(false)
   return (
     <>
-      <span ref={ref} style={{ display: "inline-flex", minWidth: 0 }}>{cloneElement(trigger, { "aria-haspopup": "menu", "aria-expanded": open, onClick: (e) => { trigger.props.onClick?.(e); set((v) => !v) } })}</span>
-      <Pop anchor={ref} open={open} onClose={() => set(false)} side={side} align={align} role="menu" label={label} width={width}>
-        <div onKeyDown={keys} ref={(el) => el && !el.contains(document.activeElement) && requestAnimationFrame(() => el.querySelector('[aria-checked="true"], .ty-opt')?.focus({ preventScroll: true }))}>
+      <span ref={ref} style={{ display: "inline-flex", minWidth: 0 }}>{cloneElement(trigger, { "aria-haspopup": "menu", "aria-expanded": open, onKeyDown: openKeys(open, set), onClick: (e) => { trigger.props.onClick?.(e); set((v) => !v) } })}</span>
+      <Pop anchor={ref} open={open} onClose={shut} side={side} align={align} role="menu" label={label} width={width}>
+        <div onKeyDown={(e) => stepKeys(e, shut)} ref={startAt}>
           {items.map((it, i) => (it === "-" ? <hr key={i} /> : (
             <button key={it.id ?? it.label} type="button" role={it.on === undefined ? "menuitem" : "menuitemradio"} aria-checked={it.on} className="ty-opt" data-tone={it.tone} disabled={it.disabled} onClick={() => { set(false); it.run?.(); onPick?.(it.id ?? it.label) }}>
-              {it.icon && <Icon of={it.icon} />}{it.mark}<span>{it.label}</span>{it.hint && <small>{it.hint}</small>}{it.on && <Icon of={Tick02Icon} size={16} weight={2} />}
+              {it.icon && <Icon of={it.icon} />}{it.mark}<span>{it.label}</span>{keyText(it.hint) && <small>{keyText(it.hint)}</small>}{it.on && <Icon of={Tick02Icon} size={16} weight={2} />}
             </button>)))}
         </div>
       </Pop>
@@ -150,17 +173,14 @@ export function Select({ options, value, onChange, label, placeholder = tx("Seç
     if (multiple) onChange(has(id) ? value.filter((v) => v !== id) : [...value, id])
     else { onChange(id); set(false) }
   }
-  const keys = (e) => {
-    const items = [...e.currentTarget.querySelectorAll(".ty-opt")], i = items.indexOf(document.activeElement), d = { ArrowDown: 1, ArrowUp: -1 }[e.key]
-    if (d) { e.preventDefault(); items[(i + d + items.length) % items.length]?.focus() }
-  }
+  const shut = () => set(false)
   return (
     <>
-      <button ref={ref} type="button" className="ty-btn ty-pick" data-kind={kind} data-size={size} data-lit={(multiple ? picked.length > 0 : all && value != null && value !== "") || undefined} aria-haspopup="listbox" aria-expanded={open} aria-label={label ? `${label}: ${text}` : undefined} onClick={() => { setQ(""); set((v) => !v) }}>
+      <button ref={ref} type="button" className="ty-btn ty-pick" onKeyDown={openKeys(open, set)} data-kind={kind} data-size={size} data-lit={(multiple ? picked.length > 0 : all && value != null && value !== "") || undefined} aria-haspopup="listbox" aria-expanded={open} aria-label={label ? `${label}: ${text}` : undefined} onClick={() => { setQ(""); set((v) => !v) }}>
         {icon && <Icon of={icon} size={15} />}<span className="ty-cut" style={{ maxWidth: "12rem" }}>{text}</span><Icon of={ArrowDown01Icon} size={14} />
       </button>
-      <Pop anchor={ref} open={open} onClose={() => set(false)} align={align} role="listbox" label={label}>
-        <div onKeyDown={keys}>
+      <Pop anchor={ref} open={open} onClose={shut} align={align} role="listbox" label={label}>
+        <div onKeyDown={(e) => stepKeys(e, shut)} ref={startAt}>
           {list.length > 9 && <div style={{ padding: "0.1875rem 0.1875rem 0.375rem" }}><Find value={q} onChange={setQ} autoFocus /></div>}
           {(all != null && !q) && <button type="button" role="option" aria-selected={multiple ? !picked.length : value == null || value === ""} aria-checked={multiple ? !picked.length : value == null || value === ""} className="ty-opt" onClick={() => { onChange(multiple ? [] : null); set(false) }}><span>{all}</span></button>}
           {shown.map((o) => <button key={o.id} type="button" role="option" aria-selected={has(o.id)} aria-checked={has(o.id)} className="ty-opt" onClick={() => choose(o.id)}>{o.icon && <Icon of={o.icon} />}{o.mark}<span>{o.label}</span>{o.hint != null && <small>{o.hint}</small>}{has(o.id) && <Icon of={Tick02Icon} size={16} weight={2} />}</button>)}

@@ -27,7 +27,7 @@ Kullanıcının (ürün sahibi) sözleri, tartışmasız kural:
 6. **Rakam büyük ve hafif.** Kahraman rakam 56-84 px, ağırlık 300-360, sıkı aralık; birimi küçük ve soluk. Yanında cümle değil, küçük bir fark işareti.
 7. **Sahnede kal.** Tıklanan her şey sağdan *mercek* olarak açılır, sahne canlı kalır. Tam ekran modal ve sayfa sayfa gezdirme yok.
 8. **Her hareketin nedeni var.** Çizim şimdiden dışa doğru bir kez çizilir; rakam döner; mercek kayar. Sürekli dönen, yanıp sönen şey yok
-   (kürenin göz kırpması hariç). `prefers-reduced-motion` uyulur.
+   (kürenin göz kırpması ve düşünürken kenarındaki ışığın soluk alması hariç). `prefers-reduced-motion` uyulur.
 9. **TYRO gösterir, anlatmaz.** Yapay zekâ bir metin kutusu değil: *ışık tutar*. Öneri = ilgili yeri aydınlat + tek satır (en çok 12 sözcük) + tek düğme + geri al.
 10. **Her rakam sorgulanabilir.** Rakama basınca "Neden?": formülü ve kaynağı küçük bir çizimle.
 
@@ -35,7 +35,7 @@ Kullanıcının (ürün sahibi) sözleri, tartışmasız kural:
 
 ```
 ┌ kenar 232 ┐┌ kâğıt (8 px boşluk, 16 px köşe) ─────────────────────────┐
-│ tyro●ad  ⇄ ││ ◧  Uygulama › Sayfa                     ⌘K Sor   ●  Ö  │ 54 px
+│ tyro●ad  ⇄ ││ ◧  Uygulama › Sayfa                     ⌘K Sor   ?  ●  │ 54 px
 │ menü 34 px ││                                                        │
 │            ││  SAHNE: enstrüman, kutusuz, kâğıdın kenarına kadar     │
 │            ││  sol üstte kahraman rakam; altta ortada DOK (cam hap)  │
@@ -52,7 +52,9 @@ Kullanıcının (ürün sahibi) sözleri, tartışmasız kural:
 - **Işık** (`Spotlight`): TYRO bir ya da birkaç hedefi aydınlatır, gerisi söner; yanında tek satır ve düğme. İçgörüler, ilk kullanım turu ve
   "Nasıl okunur?" aynı mekanizma.
 - **Sor** (`Ask`, ⌘K): tek çubuk: gezin, bul, komut ver, soru sor. Cevap önce çizim ya da rakam; "Göster" sahnede ışık tutar.
-- Mobil: altta 4 hedef + ortada küre. Sahne dikey kurulur, yatay kaydırma yok.
+- Mobil: altta 4 hedef + ortada küre, yalnız etkin hedefin adı yazar. Logonun altında sayfanın adı; basınca bütün sayfalar.
+  Sahne dikey kurulur, yatay kaydırma yok. İpuçları parmakla da açılır (rakamda dokunuş, düğmede basılı tutma).
+- Tablet ve alçak pencere: kenar çubuğu 64 px; açılınca cam olarak sayfanın üstüne gelir. Dar çubukta küre uygulama menüsünü açar.
 
 ## 3. Derinlik ve malzeme (düz değil)
 
@@ -88,6 +90,8 @@ gerçekçi olmayan yuvarlak rakamlar; "örnek", "test", "lorem"; her yerde aynı
 
 Kategori renkleri (sıra sabit, renk körlüğü denetiminden geçti):
 açık `#0077b6 #c98500 #b02a63 #6552c9 #0d8a6a`, koyu `#2f93d6 #c08320 #d4568a #8674e6 #1f9f79`.
+Koyu temada ışıklar açılır (`tyro-brand/productColors.js` ile aynı tonlar); ışık dolu düğmenin yazısı orada beyaz değil koyu mürekkeptir,
+bütün ışıklarda karşıtlık en az 4,5.
 Sıradaki 6. seri "Diğer" (gri) olur. Durum renkleri ayrı: iyi, dikkat, sorun; hep simge ya da etiketle birlikte.
 
 ## 5. Yazı

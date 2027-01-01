@@ -5,10 +5,17 @@ let list = []
 const subs = new Set()
 const tell = () => subs.forEach((f) => f())
 const drop = (id) => { list = list.filter((t) => t.id !== id); tell() }
-let n = 0
-/** Kısa bildirim; `undo` verilirse "Geri al" düğmesi. toast("Devredildi", { undo: store.undo }) */
+let n = 0, undone = -1e9
+// ⌘Z son işi geri alır: o işin "… Geri al" bildirimi ekranda kalırsa aynı anda hem yapıldı hem geri alındı yazar
+if (typeof window !== "undefined") window.addEventListener("keydown", (e) => { if ((e.metaKey || e.ctrlKey) && !e.shiftKey && e.key?.toLowerCase() === "z") undone = performance.now() }, true)
+const isBack = (text) => typeof text === "string" && /geri alındı|\bundid\b|\bundone\b/i.test(text)
+/**
+ * Kısa bildirim; `undo` verilirse "Geri al" düğmesi. toast("Devredildi", { undo: store.undo })
+ * Yeri: `--ty-toast-bottom` (gövdede ya da `body:has(.sayfam)` üstünde değiştir).
+ */
 export function toast(text, { undo, action, tone, ms = undo ? 7000 : 3600 } = {}) {
   const id = ++n
+  if (!undo && (isBack(text) || performance.now() - undone < 500)) { const was = list.findLast((t) => t.undo); if (was) list = list.filter((t) => t !== was) }
   list = [...list.slice(-2), { id, text, undo, action, tone, ms }]
   tell()
   return id
