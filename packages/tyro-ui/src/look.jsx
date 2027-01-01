@@ -6,7 +6,7 @@ import { Button, Find, Pop, Segmented } from "./controls.jsx"
 import { Ledger } from "./Ledger.jsx"
 import { toast } from "./Toast.jsx"
 import { downloadXlsx } from "./lib/export.js"
-import { pct, slug } from "./lib/format.js"
+import { pct, slug, tx } from "./lib/format.js"
 import { usePhone, useRoute } from "./lib/hooks.js"
 import "./look.css"
 
@@ -35,7 +35,7 @@ export function Search({ value, onChange, hits, placeholder }) {
   return (
     <div className="fv-find" ref={box}>
       <Find value={t} onChange={type} placeholder={placeholder} role="combobox" aria-expanded={list.length > 0} aria-autocomplete="list" onKeyDown={keys} onFocus={() => t && show(true)} />
-      <Pop anchor={box} open={list.length > 0} onClose={() => show(false)} role="listbox" label="Öneriler" width={box.current?.offsetWidth}>
+      <Pop anchor={box} open={list.length > 0} onClose={() => show(false)} role="listbox" label={tx("Öneriler", "Suggestions")} width={box.current?.offsetWidth}>
         <div className="fv-hit-list">{list.map((o, i) => <button key={o.id} type="button" role="option" tabIndex={-1} aria-selected={i === on} aria-checked={i === on} className="ty-opt" onMouseEnter={() => setOn(i)} onMouseDown={(e) => e.preventDefault()} onClick={() => pick(o)}>{o.mark}<span>{o.label}</span><small>{o.kind}</small></button>)}</div>
       </Pop>
     </div>
@@ -49,7 +49,7 @@ export function Page({ name, sub, looks, look, onLook, acts, bar, children, clas
       <header className="fv-head">
         <div><h2>{name}</h2>{sub && <p>{sub}</p>}</div>
         {acts && <div className="fv-acts">{acts}</div>}
-        {looks && <div className="fv-view" data-light="gorunum"><span aria-hidden="true">Görünüm</span><Segmented label="Görünüm" value={look} onChange={onLook} options={looks} /></div>}
+        {looks && <div className="fv-view" data-light="gorunum"><span aria-hidden="true">{tx("Görünüm", "View")}</span><Segmented label={tx("Görünüm", "View")} value={look} onChange={onLook} options={looks} /></div>}
       </header>
       {bar}
       <div className="fv-body">{children}</div>
@@ -57,22 +57,22 @@ export function Page({ name, sub, looks, look, onLook, acts, bar, children, clas
   )
 }
 /** Ekrandaki listeyi Excel'e verir */
-export const Export = ({ file, sheet, columns, rows }) => { const phone = usePhone(), run = async () => { await downloadXlsx(`${slug(file)}.xlsx`, [{ name: sheet ?? file.slice(0, 31), columns, rows }]); toast("Liste indirildi") }; return phone ? <Button icon={FileExportIcon} tip="Dışa aktar" onClick={run} /> : <Button icon={FileExportIcon} onClick={run}>Dışa aktar</Button> }
+export const Export = ({ file, sheet, columns, rows }) => { const phone = usePhone(), run = async () => { await downloadXlsx(`${slug(file)}.xlsx`, [{ name: sheet ?? file.slice(0, 31), columns, rows }]); toast(tx("Liste indirildi", "List downloaded")) }; return phone ? <Button icon={FileExportIcon} tip={tx("Dışa aktar", "Export")} onClick={run} /> : <Button icon={FileExportIcon} onClick={run}>{tx("Dışa aktar", "Export")}</Button> }
 export const Card = ({ name, side, children, className = "", light, style }) => <section className={`fv-kart ${className}`} data-light={light} style={style}>{(name || side) && <header><h3>{name}</h3><div>{side}</div></header>}{children}</section>
 /** min: tablonun okunur kaldığı en küçük en (rem); ekran darsa sütunlar ezilmez, tablo yana kayar */
 export const Table = ({ min, ...p }) => <div className="fv-scroll" data-min={min ? "" : undefined} style={min ? { "--en": `${min}rem` } : undefined}><Ledger {...p} /></div>
-export const None = ({ onClear, children = "Bu süzgece uyan kayıt yok" }) => <div className="fv-none"><span>{children}</span>{onClear && <Button size="sm" onClick={onClear}>Süzgeci temizle</Button>}</div>
+export const None = ({ onClear, children = tx("Bu süzgece uyan kayıt yok", "Nothing matches these filters") }) => <div className="fv-none"><span>{children}</span>{onClear && <Button size="sm" onClick={onClear}>{tx("Süzgeci temizle", "Clear filters")}</Button>}</div>
 
 /** Büyük rakam: birimi küçük yazılır (₺7,46 Mr) */
 export const Big = ({ children: t }) => { const i = String(t).indexOf(" "); return i < 0 ? <strong>{t}</strong> : <strong>{t.slice(0, i)}<small>{t.slice(i + 1)}</small></strong> }
 
 // ── Küçük işaretler: renk tek başına konuşmaz, yanında biçim ve sözcük durur ──
-export const Up = ({ v, d = 1, good = true }) => { const flat = v == null || Math.abs(v) * 100 < 0.5 / 10 ** d; return <span className="fv-ok" data-t={flat ? "0" : (v > 0) === good ? "+" : "-"}><svg viewBox="0 0 10 10" aria-hidden="true"><path d={flat ? "M2 5h6" : v > 0 ? "M5 8.400V1.800M2.100 4.700 5 1.800l2.900 2.900" : "M5 1.600v6.600M2.100 5.300 5 8.200l2.900-2.900"} /></svg><span className="ty-sr">{flat ? "" : v > 0 ? "artış " : "düşüş "}</span>{pct(Math.abs(v ?? 0), d)}</span> }
+export const Up = ({ v, d = 1, good = true }) => { const flat = v == null || Math.abs(v) * 100 < 0.5 / 10 ** d; return <span className="fv-ok" data-t={flat ? "0" : (v > 0) === good ? "+" : "-"}><svg viewBox="0 0 10 10" aria-hidden="true"><path d={flat ? "M2 5h6" : v > 0 ? "M5 8.400V1.800M2.100 4.700 5 1.800l2.900 2.900" : "M5 1.600v6.600M2.100 5.300 5 8.200l2.900-2.900"} /></svg><span className="ty-sr">{flat ? "" : v > 0 ? tx("artış ", "up ") : tx("düşüş ", "down ")}</span>{pct(Math.abs(v ?? 0), d)}</span> }
 export const State = ({ t, children, tip }) => <span className="fv-durum" data-t={t} data-tip={tip}><svg viewBox="0 0 12 12" aria-hidden="true">{t === "iyi" ? <path d="m2.800 6.300 2.100 2.100 4.300-4.700" /> : t === "kotu" ? <path d="M6 2.400v4.300M6 9.300h.01" /> : t === "uyari" ? <path d="M6 2.400v4.300M6 9.300h.01" /> : t === "yeni" ? <path d="M6 2.600v6.800M2.600 6h6.800" /> : <path d="M2.800 6h6.400" />}</svg>{children}</span>
 /** items: [[ad, biçim, renk]] · biçim: "" çizgi, kesik, kutu, centik, nokta */
 export const Key = ({ items }) => <ul className="fv-lej">{items.map(([name, kind, tone]) => <li key={name}><i data-tip={kind} style={{ "--r": tone }} />{name}</li>)}</ul>
 /** Hedefe göre: dolu çubuk ve hedef çentiği */
-export const Goal = ({ v, h, full = 1.1, bad }) => <span className="fv-hedef" data-k={bad || undefined} role="img" aria-label={`Hedefin ${pct(v / h)} kadarı`} data-tip={`Hedefin ${pct(v / h, 1)} kadarı`}><i style={{ width: `${Math.min(1, v / (h * full)) * 100}%` }} /><u style={{ left: `${(1 / full) * 100}%` }} /></span>
+export const Goal = ({ v, h, full = 1.1, bad }) => <span className="fv-hedef" data-k={bad || undefined} role="img" aria-label={tx(`Hedefin ${pct(v / h)} kadarı`, `${pct(v / h)} of target`)} data-tip={tx(`Hedefin ${pct(v / h, 1)} kadarı`, `${pct(v / h, 1)} of target`)}><i style={{ width: `${Math.min(1, v / (h * full)) * 100}%` }} /><u style={{ left: `${(1 / full) * 100}%` }} /></span>
 export const Rows = ({ items }) => <dl className="fv-dl">{items.map(([k, v, t]) => [<dt key={k}>{t && <i data-tip={t} />}{k}</dt>, <dd key={`${k}v`}>{v}</dd>])}</dl>
 
 // ── Çizim yardımcıları ──

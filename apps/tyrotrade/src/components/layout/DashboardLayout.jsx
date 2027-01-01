@@ -96,9 +96,9 @@ export function DashboardLayout({
 
   const isTrade = app !== "cbot"
   const officeScreen = isTrade && (activeId === "dashboard" || activeId === "chat")
-  const notchVisible = officeScreen && chatMode !== "dock"
   const wideNotch = useMediaQuery("(min-width: 1024px)")
   const isPhone = useIsMobile()
+  const notchVisible = officeScreen && (activeId === "chat" || isPhone) && chatMode !== "dock"
   const tabBar = isPhone && chatMode === "hidden" && keyboardState === "down"
 
   return (

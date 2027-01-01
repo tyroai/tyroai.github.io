@@ -113,7 +113,7 @@ if (isMsalOwnedWindow()) {
       const hydration = import("@/freight/lib/storage/entityCache")
         .then(async (m) => {
           const account = msalInstance.getActiveAccount() ?? msalInstance.getAllAccounts()[0]
-          await m.hydrateEntityCache(account?.homeAccountId ? `${account.homeAccountId}@${__TYRO_BUILD__}` : null)
+          await m.hydrateEntityCache(account?.homeAccountId ? `${account.homeAccountId}@${__TYRO_BUILD__}@${(await import("@tyro/world/datasets.js")).datasetId()}` : null)
           const [{ readCache }, { setLiveFxRates, FX_CACHE_KEY }, { needsFxRefresh }] = await Promise.all([
             import("@/freight/lib/storage/entityCache"),
             import("@/freight/lib/finance/fxRates"),

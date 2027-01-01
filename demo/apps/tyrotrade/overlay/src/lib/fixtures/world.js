@@ -6,6 +6,7 @@
  * Hem veri üretici (demoTrade, demoFinance, demoData) hem de ekranın sabit tabloları buradan okur
  * (`scripts/apps.config.mjs › tyrotrade` yamaları). Yalnız limanların yeri gerçektir.
  */
+import { dressBuyers, dressGoods, dressSellers, market, marketKeys } from "./sets.js"
 
 /* ── Şirketler ── */
 /** kod → [ünvan, varsayılan merkez, enerji mi] */
@@ -32,7 +33,7 @@ export const GROUP_COMPANY_STEMS = ["TYRODENIZCILIK", "TYROCHARTERING", "TYROASI
 export const SEGMENT_OPTIONS = [
   "Andes", "Baltic Terminals", "Freight Desk", "Home Plants", "Iberia", "Malaysia", "Namibia", "Philippines",
   "Philippines Cement", "Poland", "Regional Desks", "South Africa", "Spot", "Thailand", "UK & Ireland",
-]
+].map(market)
 export const TERMINAL_SEGMENT = "Baltic Terminals"
 export const GROUP_SEGMENT = "Regional Desks"
 /** Yönetim K&Z'si: segment → [sefer segmentleri, ağırlık]. Ağırlığı 0 olanlar yalnız gider taşır. */
@@ -52,19 +53,19 @@ export const PNL_SEGMENTS = [
   [GROUP_SEGMENT, [GROUP_SEGMENT, "Spot"], 0.35],
   ["Shared Services", [], 0],
   ["Head Office", [], 0],
-]
+].map(([name, erp, weight]) => [market(name), erp.map(market), weight])
 export const PNL_SEGMENT_OPTIONS = PNL_SEGMENTS.map(([s]) => s).sort()
 export const PNL_TO_ERP_SEGMENTS = Object.fromEntries(PNL_SEGMENTS.filter(([, erp]) => erp.length).map(([s, erp]) => [s, erp]))
 /** K&Z tablosunda tek satırda toplanan bölge masaları. */
 export const GROUP_CHILDREN = ["Malaysia", "Namibia", "South Africa", "Freight Hedge", GROUP_SEGMENT]
 export const VIEW_GROUP_EXTRAS = { [GROUP_SEGMENT]: ["Iberia"] }
 /** Sefer özetindeki bölge grubu (listede olmayan segment "International"). */
-export const SEGMENT_REGION = {
+export const SEGMENT_REGION = marketKeys({
   Philippines: "Asia", "Philippines Cement": "Asia", Thailand: "Asia", Malaysia: "Asia",
   Poland: "Europe", "UK & Ireland": "Europe", Iberia: "Europe", "Home Plants": "Europe", [TERMINAL_SEGMENT]: "Europe",
-}
+})
 /** Segment bütçesi: aylık ton, ton başına bedel. */
-export const BUDGET_SEGMENTS = {
+export const BUDGET_SEGMENTS = marketKeys({
   "Philippines Cement": [9500, 92],
   Philippines: [9000, 306],
   Thailand: [8500, 298],
@@ -76,7 +77,7 @@ export const BUDGET_SEGMENTS = {
   Malaysia: [5000, 178],
   Namibia: [3500, 176],
   "South Africa": [4500, 172],
-}
+})
 
 /* ── Maliyet merkezleri: ad, üst grup, ağırlık ── */
 const HEAD_OFFICE = "Head Office"
@@ -203,7 +204,7 @@ export const DEMURRAGE_EXCLUDED_CODES = ["DS10"]
 export const NON_VOYAGE_CODES = ["ZZ10", "ZZ20"]
 
 /* ── Ürünler: kod, ad, aile, tür, FOB fiyat aralığı (USD/t) ── */
-export const PRODUCTS = {
+export const PRODUCTS = dressGoods({
   "SODA ASH": { item: "RM-1104", name: "Soda ash, dense", l1: "Raw material", l2: "Minerals", l3: "Soda", fob: [236, 262] },
   KAOLIN: { item: "RM-1210", name: "Kaolin, paint grade", l1: "Raw material", l2: "Minerals", l3: "Clay", fob: [158, 186] },
   BENTONITE: { item: "RM-1225", name: "Bentonite, activated", l1: "Raw material", l2: "Minerals", l3: "Clay", fob: [94, 112] },
@@ -215,7 +216,7 @@ export const PRODUCTS = {
   "WHITE CEMENT": { item: "RM-2010", name: "White cement, bulk", l1: "Binder", l2: "Cement", l3: "White", fob: [128, 146] },
   CLINKER: { item: "RM-2040", name: "Cement clinker, grey", l1: "Binder", l2: "Cement", l3: "Clinker", fob: [44, 52] },
   "WOOD PELLETS": { item: "RM-3010", name: "Wood pellets, premium", l1: "Fuel", l2: "Biomass", l3: "Pellet", fob: [168, 190] },
-}
+})
 
 /* ── Limanlar: ad → [ülke, boylam, enlem] ── */
 export const PORTS = {
@@ -265,16 +266,16 @@ export const PORT_RECORDS = Object.fromEntries(
 )
 
 /* ── Karşı taraflar ── */
-export const BUYERS = [
+export const BUYERS = dressBuyers([
   "HALCYON GLASSWORKS INC.", "PALAWAN BLOCK & TILE CO.", "SIAM LANTERN CERAMICS LTD", "NAMIB PLASTERS (PTY) LTD", "TYRO BOYA SANAYI A.S.",
   "TIDEMARK COATINGS SP. Z O.O.", "MERSEY HEARTH FUELS LTD", "STRAITS PIGMENT WORKS SDN BHD", "CORDILLERA CEMENTOS S.A.C.", "AZAHAR ESMALTES S.L.",
   "LOUGHVALE PRECAST LTD", "KAROO BOARD & PLASTER (PTY) LTD",
-]
-export const SELLERS = [
+])
+export const SELLERS = dressSellers([
   "SALTFLAT SODA WORKS", "WHITECLAY RIVER KAOLIN LLC", "DUNE SANDS MINING (PTY) LTD", "RED DELTA CLINKER JSC", "NORDSTRAND WHITE CEMENT A/S",
   "ATLAS BINDERS & MINERALS SARL", "INDUS TALC & CLAY LTD", "BOREAL PELLET SIA", "SWANSHORE MINERAL SANDS PTY LTD",
   "MERCAN MINERAL MADENCILIK A.S.",
-]
+])
 export const OWNERS = ["ANCHORLINE SHIPPING B.V.", "MARINUS BULK CARRIERS LTD", "SEAGATE CHARTERING S.A.", "ORION BULK PTE LTD"]
 
 /* Seferler ve liman çağrıları: `fleet.js` */

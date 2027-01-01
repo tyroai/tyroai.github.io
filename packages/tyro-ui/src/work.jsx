@@ -5,7 +5,7 @@ import ArrowLeft01Icon from "@hugeicons/core-free-icons/ArrowLeft01Icon"
 import Cancel01Icon from "@hugeicons/core-free-icons/Cancel01Icon"
 import { Button, Select } from "./controls.jsx"
 import { axis, bend, Big, marks, Search } from "./look.jsx"
-import { money, month, num } from "./lib/format.js"
+import { money, month, num, pct, tx } from "./lib/format.js"
 import { useSize } from "./lib/hooks.js"
 import { back } from "./lib/route.js"
 import { Icon } from "./Icon.jsx"
@@ -13,11 +13,11 @@ import "./work.css"
 
 // ── Süzgeç ──
 /** Arama ve süzgeç satırı. picks: [{ key, label, all, options }] */
-export function SiftBar({ sift, hits, find = "Ara", picks = [], children, end }) {
+export function SiftBar({ sift, hits, find = tx("Ara", "Search"), picks = [], children, end }) {
   return (
     <div className="fv-bar" data-light="suzgec">
       {find && <Search value={sift.q} onChange={(q) => sift.set({ q: q || null })} hits={hits ?? (() => [])} placeholder={find} />}
-      <div className="fv-suz">{picks.map((p) => <Select key={p.key} label={p.label} all={p.all} options={p.options} value={sift[p.key] ?? null} onChange={(v) => sift.set({ [p.key]: v })} />)}{children}{sift.on && <Button kind="ghost" icon={Cancel01Icon} onClick={sift.clear}>Temizle</Button>}<span className="ty-gap" />{end}</div>
+      <div className="fv-suz">{picks.map((p) => <Select key={p.key} label={p.label} all={p.all} options={p.options} value={sift[p.key] ?? null} onChange={(v) => sift.set({ [p.key]: v })} />)}{children}{sift.on && <Button kind="ghost" icon={Cancel01Icon} onClick={sift.clear}>{tx("Temizle", "Clear")}</Button>}<span className="ty-gap" />{end}</div>
     </div>
   )
 }
@@ -83,7 +83,7 @@ export const Strip = ({ items }) => <div className="fw-olcu fw-serit" style={{ "
  * Kolonlar: çok kayıtta da açılır; her kolon ilk `step` kartı çizer, kalanı isteyince getirir.
  * lanes: [{ id, name, note, tone, mark, items, act }] · card(x, lane) · onDrop(x, lane) · can(x, lane): bu kart buraya bırakılır mı
  */
-export function Lanes({ lanes, card, id = (x) => x.id, onDrop, can = () => true, step = 14, empty = "Boş", label }) {
+export function Lanes({ lanes, card, id = (x) => x.id, onDrop, can = () => true, step = 14, empty = tx("Boş", "Empty"), label }) {
   const [held, setHeld] = useState(null), [over, setOver] = useState(null)
   return <div className="fw-kolonlar" role="list" aria-label={label} data-tut={held ? "" : undefined} data-light="kolonlar">{lanes.map((l) => { const ok = held && held.lane !== l.id && can(held.x, l); return (
     <section key={l.id} role="listitem" className="fw-kolon" data-al={ok || undefined} data-ust={(ok && over === l.id) || undefined} style={{ "--tone": l.tone }}
@@ -95,7 +95,7 @@ export function Lanes({ lanes, card, id = (x) => x.id, onDrop, can = () => true,
 function Column({ items, step, render, empty }) {
   const [n, setN] = useState(step)
   useEffect(() => setN(step), [step])
-  return <div className="fw-kolon-ic">{items.length ? items.slice(0, n).map(render) : <p className="fw-bos">{empty}</p>}{items.length > n && <button type="button" className="fw-daha" onClick={() => setN((k) => k + step * 2)}>{num(items.length - n)} kayıt daha</button>}</div>
+  return <div className="fw-kolon-ic">{items.length ? items.slice(0, n).map(render) : <p className="fw-bos">{empty}</p>}{items.length > n && <button type="button" className="fw-daha" onClick={() => setN((k) => k + step * 2)}>{tx(`${num(items.length - n)} kayıt daha`, `${num(items.length - n)} more`)}</button>}</div>
 }
 
 /** Toplu seçim: [seçilenler, { has, flip, all, clear, state }] · rows değişince olmayanlar düşer */
@@ -105,18 +105,18 @@ export function usePicks(rows) {
 }
 export const Check = ({ on, some, onChange, label }) => <input type="checkbox" className="fw-kutucuk" checked={!!on} ref={(el) => { if (el) el.indeterminate = !!some }} onChange={onChange} onClick={(e) => e.stopPropagation()} aria-label={label} />
 /** Tablonun ilk sütunu */
-export const pickColumn = (picks, { can = () => true, name = (r) => r.name } = {}) => ({ key: "sec", sort: false, width: "3rem", title: <Check on={picks.every} some={picks.some} onChange={picks.all} label="Hepsini seç" />, get: () => "", render: (r) => can(r) && <Check on={picks.has(r.id)} onChange={() => picks.flip(r.id)} label={`${name(r)} seç`} /> })
+export const pickColumn = (picks, { can = () => true, name = (r) => r.name } = {}) => ({ key: "sec", sort: false, width: "3rem", title: <Check on={picks.every} some={picks.some} onChange={picks.all} label={tx("Hepsini seç", "Select all")} />, get: () => "", render: (r) => can(r) && <Check on={picks.has(r.id)} onChange={() => picks.flip(r.id)} label={tx(`${name(r)} seç`, `Select ${name(r)}`)} /> })
 /** Seçim çubuğu: kaç kayıt, ne kadar, ne yapılacak */
-export const PickBar = ({ n, text, onClear, children }) => n > 0 && <div className="fw-secim" role="status"><span>{num(n)} seçili{text && <small>{text}</small>}</span>{children}<button type="button" aria-label="Seçimi bırak" onClick={onClear}>×</button></div>
+export const PickBar = ({ n, text, onClear, children }) => n > 0 && <div className="fw-secim" role="status"><span>{num(n)} {tx("seçili", "selected")}{text && <small>{text}</small>}</span>{children}<button type="button" aria-label={tx("Seçimi bırak", "Clear selection")} onClick={onClear}>×</button></div>
 /** Küçük kapatılır etiket: bağlantıyla gelen süzgeç */
-export const Only = ({ children, onClear }) => <span className="fv-only">{children}<button type="button" aria-label="Kaldır" onClick={onClear}>×</button></span>
+export const Only = ({ children, onClear }) => <span className="fv-only">{children}<button type="button" aria-label={tx("Kaldır", "Remove")} onClick={onClear}>×</button></span>
 /** Kaçma olasılığı: renk ve çubuk */
-export const Risk = ({ v, tip }) => <span className="fw-risk" data-t={v >= 0.4 ? "kotu" : v >= 0.2 ? "uyari" : undefined} data-tip={tip}><i><u style={{ width: `${Math.min(1, v) * 100}%` }} /></i>%{Math.round(v * 100)}</span>
+export const Risk = ({ v, tip }) => <span className="fw-risk" data-t={v >= 0.4 ? "kotu" : v >= 0.2 ? "uyari" : undefined} data-tip={tip}><i><u style={{ width: `${Math.min(1, v) * 100}%` }} /></i>{pct(v)}</span>
 
 /** Pano rakamı: ad, değer, değişim, küçük seyir; basınca ilgili sayfa açılır */
 export const Kpi = ({ name, v, up, note, data, tone, onClick, light, tip }) => <button type="button" className="fw-kpi" onClick={onClick} data-light={light} data-tip={tip}><label>{name}</label><Big>{v}</Big><p>{up}<span>{note}</span></p>{data && <Trend data={data} w={74} h={30} tone={tone} fill />}</button>
 /** Yapılacaklar: [{ id, mark, name, text, value, tone, label, open, run }] */
-export const Jobs = ({ list, n = 99, big, empty = "Bugün bakılacak iş kalmadı" }) => list.length ? <ul className="fv-jobs" data-big={big || undefined}>{list.slice(0, n).map((j) => <li key={j.id} data-light={`is-${j.id}`}><button type="button" className="fv-job-go" onClick={j.open}>{j.mark}<span><b>{j.name}</b><small>{j.text}</small></span></button><em data-t={j.tone}>{j.value}</em><Button size="sm" onClick={j.run}>{j.label}</Button></li>)}</ul> : <p className="fw-bos">{empty}</p>
+export const Jobs = ({ list, n = 99, big, empty = tx("Bugün bakılacak iş kalmadı", "Nothing left for today") }) => list.length ? <ul className="fv-jobs" data-big={big || undefined}>{list.slice(0, n).map((j) => <li key={j.id} data-light={`is-${j.id}`}><button type="button" className="fv-job-go" onClick={j.open}>{j.mark}<span><b>{j.name}</b><small>{j.text}</small></span></button><em data-t={j.tone}>{j.value}</em><Button size="sm" onClick={j.run}>{j.label}</Button></li>)}</ul> : <p className="fw-bos">{empty}</p>
 
 // ── Ayrıntı sayfası ──
 /** tabs: [{ id, label, n }] · kpis: [{ name, v, up, note, data, onClick, tip }] · home: geri dönülecek liste · setQuery: routeOf'tan gelen */
@@ -124,7 +124,7 @@ export function Detail({ home, setQuery, mark, name, tags, sub, acts, kpis = [],
   return (
     <div className={`fv-page fw-ayrinti ${className}`} data-uzun={tall || undefined}>
       <header className="fw-kunye">
-        {home && <Button kind="ghost" icon={ArrowLeft01Icon} tip="Geri" aria-label="Geri" onClick={() => back(home)} />}
+        {home && <Button kind="ghost" icon={ArrowLeft01Icon} tip={tx("Geri", "Back")} aria-label={tx("Geri", "Back")} onClick={() => back(home)} />}
         <span className="fw-kunye-im">{mark}</span>
         <div className="fw-kunye-ad"><h2>{name}</h2><p>{tags}{sub && <span>{sub}</span>}</p></div>
         <div className="fw-kunye-is">{acts}</div>

@@ -85,6 +85,7 @@ export function UserMenuContent({
   side,
   onPaletteSheet,
   onLanguageSheet,
+  sets = null,
 }) {
   const { t, locale, setLocale } = useLocale()
   const { palette, palettes } = usePalette()
@@ -200,6 +201,7 @@ export function UserMenuContent({
       <DropdownMenuSeparator />
 
       { }
+      {sets}
       <DropdownMenuItem
         className={ITEM}
         onClick={() => {

@@ -3,18 +3,26 @@
 tyro Trade'in anasayfası (`/tyrotrade/dashboard`). Kabuk Trade'indir, görünüşü ailenindir (aşağıda "Kabuk"). İngilizce açılır; kişi Türkçe seçerse sayfa da Türkçe olur.
 Soru: **hangi gemim şimdi beni istiyor ve bana ne kaybettiriyor?**
 
-## Dosya sahipliği
+## Üç görünüm
 
-| Paket | Yazar | Dokunmaz |
+Sağ üstteki **Görünüm** düğmesi (`views/parts.jsx` › `LOOKS`, `useLook`). Arama ve süzgeçler görünüm değişince kalır; son bakılan görünüm hatırlanır.
+
+| `?view=` | Dosya | Ne gösterir |
 |---|---|---|
-| **watch** | `watch/**`, `home.css` | gerisi |
-| **dosya** | `lens/**`, `strip/**`, `state/insights.jsx` | gerisi |
-| temel (kapalı) | `Home.jsx`, `state/*` (insights hariç) | |
+| `pano` (ilk) | `views/Dash.jsx` + `map/SeaMap.jsx` | rakamlar, deniz haritası, bugün bekleyen işler, bekleme bedeli, 10 gün, pazar kârı, rıhtım sırası, gemisiz yük, yoldaki mal |
+| `gemiler` | `views/Ships.jsx` | durum düğmeleri, sıralanan tablo, satırda sıradaki adım |
+| `zaman` | `views/Time.jsx` | satır çizelgesi (duruma, limana, pazara göre; 6 ya da 14 hafta) · "Akış" düğmesi eski sahneyi açar (`views/Flow.jsx` → `watch/`) |
 
-- CSS öneki `.th-`. `home.css` watch paketinindir; dosya paketi kendi `lens/lens.css` ve `strip/strip.css` dosyasını açıp kendi bileşeninden içe aktarır.
-- `home.css` içindeki `.th-home .th-paper .th-stage .th-side .th-time .th-quiet` iskeletindir (ayarlanabilir, silinmez).
-- Sağ kenarda Trade'in posta ve takvim çentiği yüzer (telefonda üst ortada): sağda 4.5rem boş bırak. Mercek açılınca çentik gizlenir (`home.css`). ⌘K Trade'indir, kullanma. Telefonda dok sahnenin altında kalıyor, yerini watch paketi ayarlar; altta Trade'in sekme çubuğu var.
-- Harita kitaplığı, yeni bağımlılık ve dönen çark yok.
+- Adres: `view, q, market, cargo, port, stage`, mercek `v`. Süzme tek yerden: `useSift` ve `sifted`; akış da süzülmüş gemileri çizer (`WatchProvider value`).
+- Kabuk kittendir: `@tyro/ui/look.jsx` (Page, Card, Table) ve `@tyro/ui/work.jsx` (SiftBar, Pills, Kpi, Jobs). Trade'in renkleri `views/views.css` › `--fv-…`, haritanınkiler `map/map.css` › `--td-…`.
+- Harita kitaplığı yok: `map/geo.js` (Miller izdüşümü, `portAt`, `along`, `spot`), kıyı `land.json`, rotalar `routes.json`; ikisini `map/uret.mjs` üretir. Haritadaki bugünkü para `risk.soFar`'dır, öteki günler aradan hesaplanır.
+- Dışa aktar: `views/ExportShips.jsx` + `lens/save.js` › `saveShips`. Ekrandaki süzülmüş satırları yazar.
+- Yeni bağımlılık ve dönen çark yok. ⌘K Trade'indir, kullanma. CSS öneki: yeni ekranlar `.td-`, akış `.th-`.
+- Posta ve takvim çentiği yalnız sohbette ve telefonda durur; anasayfada üst şeritteki düğmelerdir.
+
+## Veri seti
+
+Başlıktaki seçici (`overlay/…/layout/SetSeat.jsx`; telefonda kişi menüsünde) bütün tyro uygulamalarında ortaktır. `fixtures/sets.js` yükün, alıcının ve satıcının adını, gemi yükünü ve günlük demurajı değiştirir; limanlar, tarihler, gemiler ve ton başına bedeller aynı kalır. Aşağıdaki örnek rakamlar ana settendir.
 
 ## Bileşenler
 
@@ -98,7 +106,7 @@ Her biri **geri alma işlevi** döndürür: `toast("Berth line changed", { undo 
 
 `nudge(ship, draft)` · `acceptEta(ship)` · `moveBerth(port, ids, ship)` · `markHandled(ship)` · `nameVessel(ship, offer)` · `extendLaycan(ship, days)` · `revert(key)` (kayıttan, yenilemeden sonra da; aynı yerde yenisi varsa null) · `decisionsOf(w.log, id)` → `[{ key, at, label, … }]`. `log.at` ve `nudged.at`, `handled` gerçek `Date.now()` değeridir; `fmtTime(wall(new Date(at)))` ile yaz.
 
-Görünüm (`state/view.js`): `view.use()` → `{ weeks:14|6, group:"vessel"|"port", risk }` kalıcı; `moment.use()` → `{ at:ms|null, hover:id|null }` geçici. Değiştir: `view.set({…})`, `moment.set({…})`. Çizim `at ?? now` anını gösterir.
+Görünüm (`state/view.js`): `view.use()` → `{ look, kind:"rows"|"flow", by, weeks:14|6, group:"vessel"|"port", risk }` kalıcı; `moment.use()` → `{ at:ms|null, hover:id|null, zone }` geçici. Değiştir: `view.set({…})`, `moment.set({…})`. Çizim `at ?? now` anını gösterir.
 Sohbet: `askTyro(soru, bağlam)` (`state/ask.jsx`); merceği kapatıp öyle çağır, sohbet aynı kenarda açılır. Gemi adı geçen soruya `fixtures/demoAssistant.js` › `shipAnswers` o geminin durumu, parası ve önerisiyle cevap verir. Tur: `tourOf(w)` (`state/tour.jsx`; yakan gemi varsa alevi de anlatır), doktaki soru işaretinden ya da içgörü kalmayınca küreden açılır. Excel: `lens/save.js`, "Why?" kutusundaki indirme düğmesi.
 
 ## Çizim dili (`watch/`)
@@ -120,6 +128,7 @@ Safari tuvalinde `filter` yok: bulanıklığı üst üste ince biçimlerle ya da
 ## Işık hedefleri
 
 `watch-hero`, `watch-stage` (Home) · `watch-days` (strip) · **`ship:<id>`** (watch; içgörüler bunu aydınlatır: tuvalde `lightTarget("ship:DZ-1219", getRect)`, öğede `data-light`) · `lens-facts` (lens).
+Listede ve satırlarda ışık tek gemiye düşer, haritada ve akışta limandaki komşularını da kapsar (`useInsights(look)`).
 İçgörü: `{ id, ship, at, text (≤12 sözcük), action:{ label, done, run } }`. Altısı hesaplanıyor: berth, drift, laycan, eta, vessel, despatch. Kararı verilen kendiliğinden düşer.
 
 ## Hesabın tanımı

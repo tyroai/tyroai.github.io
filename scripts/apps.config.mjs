@@ -156,8 +156,8 @@ export const APPS = {
       // Kayıt boşsa ya da eskiyse sekme işaretine bakmadan yeniden çekilir: yeni yayında kayıt silinip işaret kaldığında
       // açık sekme boş açılıyordu. Veri tarayıcıda üretildiği için yeniden çekmenin bedeli yok.
       { file: "src/freight/components/FreightAutoRefresh.tsx", find: "if (alreadyRanThisTab()) return", replace: "if (alreadyRanThisTab() && mirrorIsFresh()) return" },
-      // Kaydın sahibi yayını da taşır: her yeni yayında eski sürümün verisi bir kez temizlenir
-      { file: "src/main.jsx", find: "await m.hydrateEntityCache(account?.homeAccountId ?? null)", replace: "await m.hydrateEntityCache(account?.homeAccountId ? `${account.homeAccountId}@${__TYRO_BUILD__}` : null)" },
+      // Kaydın sahibi yayını ve veri setini de taşır: yeni yayında ya da set değişince eski veri bir kez temizlenir
+      { file: "src/main.jsx", find: "await m.hydrateEntityCache(account?.homeAccountId ?? null)", replace: "await m.hydrateEntityCache(account?.homeAccountId ? `${account.homeAccountId}@${__TYRO_BUILD__}@${(await import(\"@tyro/world/datasets.js\")).datasetId()}` : null)" },
       // Açılıştaki kendiliğinden yenileme sessiz (bildirim anasayfanın alt şeridini kapatıyordu); elle yenileme bildirir
       { file: "src/freight/components/FreightAutoRefresh.tsx", find: "void runMirrorRefresh(t)", replace: "void runMirrorRefresh(t, true)" },
       { file: "src/freight/lib/mirrorRefresh.ts", find: "export function runMirrorRefresh(t: Translate): Promise<void> {", replace: "export function runMirrorRefresh(t: Translate, quiet = false): Promise<void> {" },

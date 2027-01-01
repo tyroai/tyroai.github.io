@@ -1,4 +1,5 @@
 // Anasayfanın dili: uygulamada seçili dil (Türkçe; öteki dillerde İngilizce). React yok, sohbet asistanı da kullanır.
+import { CARGO } from "@/lib/fixtures/sets"
 import { getAppLocale } from "@/lib/numberLocale"
 
 let letter = false
@@ -29,4 +30,4 @@ const TR = {
   Freight: "Navlun", "Loading survey": "Yükleme gözetimi", "Discharge survey": "Boşaltma gözetimi", Brokerage: "Komisyon", "Supplier interest": "Satıcı faizi", Demurrage: "Demuraj", Detention: "Detention", Despatch: "Despatch", "Port agency": "Liman acentesi",
   "Duty desk": "Nöbetçi masa", "Chartering desk": "Kiralama masası",
 }
-export const word = (en) => (lang() === "tr" ? TR[en] ?? en : en)
+export const word = (en) => (lang() === "tr" ? CARGO[en]?.tr ?? TR[en] ?? en : en)

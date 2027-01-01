@@ -23,6 +23,13 @@ const columns = () => [
   { title: tx("Riskte", "At risk"), get: (s) => s.risk.total, width: 13, format: USD },
 ]
 
+/** Anasayfadaki liste: kâr sütunuyla */
+export function saveShips(w, rows) {
+  const cols = [...columns(), { title: tx("Beklenen kâr", "Expected profit"), get: (s) => s.pl?.atPlan ?? "", width: 15, format: USD }]
+  const sum = (f) => rows.reduce((a, s) => a + (f(s) ?? 0), 0)
+  return downloadXlsx(`${tx("gemiler", "ships")}-${isoOf(w.today)}.xlsx`, [{ name: tx("Gemiler", "Ships"), columns: cols, rows: [...rows, { label: tx("Toplam", "Total"), tons: sum((s) => s.tons), risk: { soFar: sum((s) => s.risk.soFar), toCome: sum((s) => s.risk.toCome), total: sum((s) => s.risk.total) }, pl: { atPlan: sum((s) => s.pl?.atPlan) } }] }])
+}
+
 export function saveRisk(w) {
   const rows = w.ships.filter((s) => s.stage !== "done").sort((a, b) => b.risk.total - a.risk.total || a.berthAt - b.berthAt)
   const m = w.money

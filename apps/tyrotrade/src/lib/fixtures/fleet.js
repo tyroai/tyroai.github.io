@@ -4,6 +4,8 @@
  * Süre hesabı (`laytime`) ve kararların gemi satırına yazılışı (`rowPatch`) da burada: fixtures, anasayfa
  * ("The Watch") ve sohbet asistanı aynı işlevi kullanır, aynı rakam iki ayrı yoldan hesaplanmaz.
  */
+import { callOf, good, loaded, market, second, setKey } from "./sets.js"
+
 const HOUR = 3600000
 const DAY = 24 * HOUR
 /** Süre, varış bildiriminden bu kadar saat sonra işlemeye başlar. */
@@ -81,7 +83,10 @@ export const VOYAGES = [
     { hour: 9, perDay: 5100, rate: 13600, laycan: [20, 25], offers: [["OCHRE PILGRIM", 1, 1.4, 20, 44], ["LINDEN TIDE", 3, -0.4, 23, 27], ["BRASS NIGHTJAR", 0, 3.1, 19, 70]] }],
   ["", "Home Plants", "ILMENITE", "Richards Bay", "Derince", 26, 35, 20, "CFR", 4, 2, "TYDZ",
     { hour: 9, perDay: 5400, rate: 12900, laycan: [33, 38], offers: [["CINDER WREN", 2, 0.8, 32, 60], ["TESSEL DAWN", 1, -1.1, 41, 36], ["HOLLOW LARK", 0, 1.9, 34, 90]] }],
-]
+].map(([vessel, segment, product, from, to, tons, ...rest], i) => {
+  const name = vessel || `#${i}`, call = typeof rest.at(-1) === "object" ? rest.pop() : null
+  return [vessel, market(segment), good(product), from, to, loaded(name, tons), ...rest, ...(call ? [callOf(name, call.parcel ? { ...call, parcel: second(call.parcel) } : call)] : [])]
+})
 
 /** Yükü iki alıcıya bölünen (bitmiş) seferler: ikinci partinin alıcısı. */
 export const SPLIT_BUYERS = {
@@ -89,6 +94,7 @@ export const SPLIT_BUYERS = {
   "NORDIC TIDE": "VISTULA CERAMIKA SP. Z O.O.",
   "CORAL MERIDIAN": "CHAO LAYAN FLOAT GLASS LTD",
 }
+for (const ship of Object.keys(SPLIT_BUYERS)) SPLIT_BUYERS[ship] = second(SPLIT_BUYERS[ship])
 
 /** Yolun iki durağı: [ad, seyrin payı, bekleme günü]. Ad, pay ve sıra gerçek coğrafyaya göre; deniz mili yaklaşık. */
 const WAY = {
@@ -157,7 +163,7 @@ export function laytime({ notice, tons, perDay, except = 0, rate }, at) {
 }
 
 /* ── Kararlar: anasayfanın deposu (`state/decisions.js`) buradan da okunur ki yenileyince bütün sayfalar tutsun ── */
-export const DECISIONS_KEY = "tyrotrade.watch.v1"
+export const DECISIONS_KEY = setKey("tyrotrade.watch.v1")
 export const localDay = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`
 /** Kayıtlı kararlar. Kurgusal dünya her gün bugüne göre kurulduğundan kararlar da o günündür. */
 export function savedDecisions() {

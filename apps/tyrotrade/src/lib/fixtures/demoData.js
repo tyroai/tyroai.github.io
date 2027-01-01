@@ -9,6 +9,7 @@ import { FINANCE_TABLES, buildFinance } from "./demoFinance"
 import {
   ACCOUNTS, COMPANIES, COST_CENTERS, COST_CENTER_OPTIONS, MAIN_AREA, SEGMENT_OPTIONS, recordNo, subsidiaryAccount,
 } from "./world"
+import { market } from "./sets"
 
 const UPN = "omer.gumus@tyrotech.example"
 
@@ -132,7 +133,7 @@ const TEAM_ACCESS = [
   ["mert.aksoy@tyrotech.example", "G", [0, 1, 2, 4], [], [], ["Chartering & Operations"]],
   ["can.yildiz@tyrotech.example", "C", [0, 3], [], [], ["Finance & Control", "Shared Services"]],
   ["pelin.kocabas@tyrotech.example", "", [3], [], ["Finance & Control", "Gdańsk Office", "Liverpool Office"], []],
-  ["baris.taskin@tyrotech.example", "", [1, 2], ["Philippines", "Philippines Cement", "Thailand"], [], []],
+  ["baris.taskin@tyrotech.example", "", [1, 2], ["Philippines", market("Philippines Cement"), "Thailand"], [], []],
   ["tuna.erdogan@tyrotech.example", "", [0, 1], ["Namibia", "South Africa", "Malaysia"], [], ["Cape Town Office", "Walvis Bay Office"]],
   ["seda.onal@tyrotech.example", "", [1, 4], ["Poland", "UK & Ireland"], [], ["Gdańsk Office", "Liverpool Office"]],
   ["melis.saricam@tyrotech.example", "", [0], [], [], []],

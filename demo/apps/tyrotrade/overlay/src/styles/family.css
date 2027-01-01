@@ -54,6 +54,7 @@ body { --background: var(--ty-paper); --sidebar: var(--ty-canvas); --sidebar-bor
 .fam-search[data-slot] { width: clamp(144px, 17vw, 240px); height: 34px; gap: 8px; padding: 0 6px 0 12px; border: 0; border-radius: 99px; font-size: 13px; color: var(--ty-ink-3); background: var(--ty-well); box-shadow: var(--ty-sh-well); }
 .fam-search[data-slot]:hover { color: var(--ty-ink); background: var(--ty-well); }
 .fam-search kbd { display: inline-grid; place-items: center; height: 22px; padding: 0 8px; border-radius: 99px; font: 500 10.5px/1 var(--ty-font); color: var(--ty-ink-3); background: var(--ty-knob); box-shadow: var(--ty-sh-1); }
+.fam-set { display: inline-flex; flex: none; } @media (max-width: 1180px) { .fam-set .ty-set span { display: none; } }
 .fam-seat { display: grid; flex: none; line-height: 0; }
 [data-slot="app-header"] .fam-seat .ty-tyro { width: 40px; height: 40px; }
 

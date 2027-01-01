@@ -13,6 +13,7 @@ import { useMe } from "@/hooks/useMe"
 import { useSignOut } from "@/hooks/useSignOut"
 import { useUnreadChangelog } from "@/hooks/useUnreadChangelog"
 import { TyroAppSwitcher } from "@/tyro-brand/TyroAppSwitcher.jsx"
+import { SetRows } from "./SetSeat"
 import { UserMenuContent } from "./user-menu/UserMenuContent"
 
 const PaletteSheet = lazy(() => import("./user-menu/PaletteSheet").then((m) => ({ default: m.PaletteSheet })))
@@ -64,6 +65,7 @@ export function PhoneAccount() {
           side="bottom"
           onPaletteSheet={open("palette")}
           onLanguageSheet={open("language")}
+          sets={<SetRows />}
         />
       </DropdownMenu>
       <Suspense fallback={null}>

@@ -44,16 +44,19 @@ export function insightsOf(w) {
   return out
 }
 
-/** Işık sahneye düşsün diye: açık mercek kapanır, kaydırılan an şimdiye döner, süzgeç gemiyi gizliyorsa kalkar */
-export function useInsights() {
-  const w = useWatch(), [, set] = useSearchParams()
+/** Işık sahneye düşsün diye: açık mercek kapanır, kaydırılan an şimdiye döner, süzgeçler kalkar */
+export function useInsights(look) {
+  const w = useWatch(), [, set] = useSearchParams(), drawn = view.use((v) => look === "pano" || (look === "zaman" && v.kind === "flow"))
   return useMemo(() => {
     if (w.state !== "ready") return []
-    return insightsOf(w).map((s) => ({ ...s, before: () => {
+    // Listede ve satırlarda ışık tek gemiye düşer; haritada ve akışta limandaki komşularını da kapsar
+    return insightsOf(w).map((s) => ({ ...s, at: drawn ? s.at : `ship:${s.ship}`, before: () => {
       const ship = w.byId[s.ship]
       if (moment.get().at != null || moment.get().hover) moment.set({ at: null, hover: null })
       if (view.get().risk && !(ship.needs.length || ship.risk.total > 0)) view.set({ risk: false })
-      set((p) => { if (!p.has("v")) return p; const n = new URLSearchParams(p); n.delete("v"); return n }, { replace: true })
+      moment.set({ zone: "dunya" })
+      set((p) => { const n = new URLSearchParams(p); for (const k of ["v", "q", "market", "cargo", "port", "stage"]) n.delete(k); return n }, { replace: true })
+      document.querySelector(".is-pano .p-harita")?.scrollIntoView({ block: "nearest" })
     } }))
-  }, [w]) // eslint-disable-line
+  }, [w, drawn]) // eslint-disable-line
 }

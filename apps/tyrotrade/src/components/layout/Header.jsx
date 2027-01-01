@@ -13,6 +13,7 @@ import { useLocale } from "@/hooks/useLocale"
 import { useIsMobile } from "@/hooks/use-mobile"
 import { PAGE_LABEL_KEY } from "@/lib/pageLabels"
 import { PhoneAccount, PhoneTitle } from "./PhoneTop"
+import { SetSeat } from "./SetSeat"
 import { TyroSeat } from "./TyroSeat"
 
 const CbotHeaderTools = lazy(() => import("@/cbot/components/HeaderTools").then((m) => ({ default: m.HeaderTools })))
@@ -91,6 +92,7 @@ export function Header({
           </>
         )}
         { }
+        {app !== "cbot" && !isPhone && <SetSeat />}
         {app !== "cbot" && <AlertsPopover />}
         {
 }

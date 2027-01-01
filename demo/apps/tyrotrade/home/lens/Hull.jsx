@@ -1,15 +1,17 @@
 // Dökme yük gemisinin yandan kesiti: ambarlar yüke göre dolar, yüklü gemi suya gömülür. 150 x 46 birim, burun sağda.
 import { memo, useId } from "react"
+import { CARGO } from "@/lib/fixtures/sets"
 
 /** Yükün kendi rengi: kaolin beyaz, bentonit kum, klinker gri… */
 const STUFF = { "Soda Ash": "#eef1f4", Kaolin: "#efe6d8", "White Cement": "#e6e9ea", Clinker: "#9a9da4", Ilmenite: "#737987", Bentonite: "#cfb188", Barite: "#d9cbb6", Talc: "#e2eadf", Feldspar: "#e6c8b8", "Wood Pellets": "#bd8c58", "Zircon Sand": "#dcb984" }
+export const cargoTone = (cargo) => CARGO[cargo]?.tone ?? STUFF[cargo] ?? "#ddd6c8"
 const HOLDS = [28, 49, 70, 91, 112], BODY = "M3 13L3.500 20Q4 30 12 34L16 39H130Q143 39.500 147 35.500Q149 32.500 142 30.500L150 11.500L137 12.500L136.500 17H25V13Z"
 const hold = (x) => `M${x} 19H${x + 19}V31L${x + 15} 36H${x + 4}L${x} 31Z`
 
 /** fill: 0…1 dolu ambar · parts: bölünen yükün payları · draught 0…1: suya gömülme (çizen verir) */
 export const Hull = memo(function Hull({ fill = 1, cargo, parts = [1], tips, ghost }) {
   const id = `h${useId().replace(/[^a-z0-9]/gi, "")}`
-  const tone = STUFF[cargo] ?? "#ddd6c8"
+  const tone = cargoTone(cargo)
   const cut = parts.length > 1 ? Math.max(1, Math.min(4, Math.round(parts[0] * 5))) : 5
   const top = 36 - 16 * fill
   if (ghost) return <g fill="none" stroke="var(--ty-ink-3)" strokeWidth="1" strokeDasharray="2.500 3"><path d={BODY} /><path d="M8 13V3H20V13M28 17H134" />{HOLDS.map((x) => <path key={x} d={hold(x)} opacity=".55" />)}</g>

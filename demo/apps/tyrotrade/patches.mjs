@@ -48,7 +48,7 @@ export const FAMILY = [
   { file: `${LAYOUT}/NavMain.jsx`, find: /className="cursor-pointer bg-gradient-to-r [^"]*"/, replace: 'className="fam-new cursor-pointer"' },
   { file: `${LAYOUT}/NavMain.jsx`, find: 'import { cn } from "@/lib/utils"\n', replace: "" },
   { file: `${LAYOUT}/Header.jsx`, find: /const BrandOrb = lazy\([^\n]*\n/, replace: "" },
-  { file: `${LAYOUT}/Header.jsx`, find: 'import { cn } from "@/lib/utils"\n', replace: 'import { PhoneAccount, PhoneTitle } from "./PhoneTop"\nimport { TyroSeat } from "./TyroSeat"\n' },
+  { file: `${LAYOUT}/Header.jsx`, find: 'import { cn } from "@/lib/utils"\n', replace: 'import { PhoneAccount, PhoneTitle } from "./PhoneTop"\nimport { SetSeat } from "./SetSeat"\nimport { TyroSeat } from "./TyroSeat"\n' },
   { file: `${LAYOUT}/Header.jsx`, find: /import \{\n  Breadcrumb,[\s\S]*?\} from "@\/components\/ui\/breadcrumb"\n/, replace: "" },
   { file: `${LAYOUT}/Header.jsx`, find: /import \{ Tooltip[^\n]*\n/, replace: "" },
   {
@@ -69,6 +69,12 @@ export const FAMILY = [
     replace: `{!isPhone && <TyroSeat label={t("chatDock.toggle")} pressed={dockOpen} onClick={onToggleDock} />}
         {isPhone && <PhoneAccount />}`,
   },
+  // Veri seti: bütün tyro uygulamalarında aynı seçim. Telefonda kişi menüsünde
+  { file: `${LAYOUT}/Header.jsx`, find: '{app !== "cbot" && <AlertsPopover />}', replace: '{app !== "cbot" && !isPhone && <SetSeat />}\n        {app !== "cbot" && <AlertsPopover />}' },
+  { file: `${LAYOUT}/user-menu/UserMenuContent.jsx`, find: "  onLanguageSheet,\n}) {", replace: "  onLanguageSheet,\n  sets = null,\n}) {" },
+  // Anasayfa sayfanın tamamını kullanır: posta, takvim ve dosyalar kenar çentiği yerine üst şeritte durur (sohbette ve telefonda çentik kalır)
+  { file: `${LAYOUT}/DashboardLayout.jsx`, find: /  const notchVisible = officeScreen && chatMode !== "dock"\n/, replace: "" },
+  { file: `${LAYOUT}/DashboardLayout.jsx`, find: "  const isPhone = useIsMobile()\n", replace: '  const isPhone = useIsMobile()\n  const notchVisible = officeScreen && (activeId === "chat" || isPhone) && chatMode !== "dock"\n' },
   { file: "src/components/common/HeaderSearch.jsx", find: 'aria-label={t("header.searchAria")}\n          className={cn(\n            "ml-auto ', replace: 'aria-label={t("header.searchAria")}\n          data-slot="header-search"\n          className={cn(\n            "fam-search ml-auto ' },
   {
     file: "src/components/common/HeaderSearch.jsx",
@@ -85,7 +91,8 @@ export const FAMILY = [
   {
     file: `${LAYOUT}/user-menu/UserMenuContent.jsx`,
     find: /( *)<DropdownMenuItem className=\{ITEM\} onClick=\{onSignOut\}>/,
-    replace: (all, pad) => `${pad}<DropdownMenuItem
+    replace: (all, pad) => `${pad}{sets}
+${pad}<DropdownMenuItem
 ${pad}  className={ITEM}
 ${pad}  onClick={() => {
 ${pad}    navigate("/dashboard")
