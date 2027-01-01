@@ -13,6 +13,9 @@ Tarayıcı konsolunda `sign.*` bütün seçici ve eylemlerdir (yalnız geliştir
 
 Kendi adınla başlayan yeni dosya açabilirsin (`Desk.lamp.jsx` gibi). CSS öneki: masa `sgm-` · imza `sgi-` · kartvizit `sgk-` · sosyal `sgs-` · dijital kart `sgd-` · ekip `sge-` · kişi merceği `sgp-` · kampanya `sgc-` · marka `sgb-` · ortak `sg-` (`sign.css`: `.sg-dot[data-status]`, `.sg-face`, `.sg-sign`).
 
+## Sözcükler
+**Mühür** yalnız balmumu nesnedir ve onun eylemidir: Mühürle, mührün çatlağı, mühürlendi. **Sürüm** yayımlanan kayıttır: "Sürüm 6", "3. sürüme dönüldü", "Marka sürümü 14"; masada da ekipte de aynı ad. Renk **palet**, kalıp **tasarım**, durum **güncel / eski / eksik**. Ekrandaki adlar: `muhur` paleti "Kızıl", `muhur` imzası "Damga" (kimlikler değişmez, kayıtlar bozulmaz). Eksik numara için "cep numarası eksik"; "cebi boş" yazma. Mühürle düğmesinin ipucu ne olacağını söyler: "2 değişikliği yayına al".
+
 ## Adresler
 Sayfa bileşeni `default export`, özellikleri `{ parts, query, go }`. Mercek adresten açılır, sayfanın kendi içinde çizilir.
 `#/masa` · `#/masa/surumler` · `#/imza` · `#/imza/<parça>` · `#/imza/yapistir` · `#/kartvizit` · `#/kartvizit/<deste|indir|telefon>` (`?kisi=k12`) · `#/sosyal` (duvarın tamamı) · `#/sosyal/<cover|post|background|avatar>` (`?koyu=1`) · `#/ekip?durum=<guncel|eski|eksik>` · `#/ekip/<k12>` · `#/kampanya/<kimlik>` · `#/marka/<TYBO>` · `#/kart/<omer-gumus>?v=…` (`&yuz=arka` karekod; kabuksuz; `<div class="ty">` içinde, kendi kayar)
@@ -28,7 +31,7 @@ useSign(); const c = counts()   // kayıt değişince çizer, sonra seçiciler d
 ```
 { id:"k1", slug:"omer-gumus", isMe:true, name:"Ömer Gümüş", first:"Ömer", last:"Gümüş", role:"Satış Yöneticisi", roleEn:"Sales Manager", dept:"Satış", boss:"Selin Aydın", since:"2019-05",
   companyId:"TYTC", company:{…@tyro/world}, companyName:"TYRO Tech", legalName:"TYRO Tech Yazılım … A.Ş.", web:"tyrotech.example",
-  officeId:"maslak", office:{id,city,country,zip,address,phone}, city, address, officePhone:"+90 555 010 00 20", ext:"722",
+  officeId:"maslak", office:{id,city,country,zip,address,phone}, city, address, officePhone:"+90 212 010 20 30", ext:"722",
   mail, phone:"+90 555 010 20 30" | "", linkedin:"linkedin.example/in/omer-gumus", photo: url | null, photoKey,
   palette:"muhur", signature:"cizgi", card:"ufuk", paper:"mat", art:"demet", seed:"omer-gumus", lang:"tr"|"en"|"both",
   hidden:["address"], order:["role","company",…], darkSafe:false, bannerMode:"auto"|"none"|kampanya kimliği, banner: kampanya | null,
@@ -50,6 +53,7 @@ Durum: **eksik** = mühür yok ya da zorunlu alan boş · **eski** = marka mühr
 | `requests()` `pendingOf(id)` `myRequests()` | `{id:"t-k4",personId,from,to,by,approver,at,state:"pending"}`; Ömer'de 2 |
 | `surfacesOf(id)` | `[{id,label,state,sealNo,at}]` beş yüzey; kart baskıdaki mühürde kalır |
 | `printOf(id)` | `{at,sealNo,brandNo,qty:250,used:132,paper}` · null |
+| `stalePrint(id)` | basılı karttaki bilgiden bugün yanlış olanlar `[{key,label,from,to}]`. Kartın tek ölçütü budur (sayfa, Sor, ekip): boşsa "Bilgi geçerli", kart eski sürümden kalmış olsa da |
 | `scansOf(id)` | 26 hafta `[{d,n,saved}]` |
 | `brand()` | `{no:14,at,required,companies:{TYTC:{palette,signature,card,art}}}` · `brandSeals()` `[{no,at,by,reason}]` |
 | `campaigns()` `campaign(id)` | `{id:"satis-gunu",title,titleEn,cta,ctaEn,url,start,end,target:{companies,depts},priority,layout,palette,art,seed,owner,draft,phase}` |
@@ -63,7 +67,7 @@ Durum: **eksik** = mühür yok ya da zorunlu alan boş · **eski** = marka mühr
 | `staleTitles()` `expiredBanners()` `darkLost()` `missingPhones()` `behindBrand()` `unsealed()` | TYRO'nun gördüğü kişi kimlikleri (6 · 9 · 5 · 4 · 14 · 3) |
 | `cardUrl(id)` `cardPath(id)` `identityFromLink(slug, v)` | karekodun adresi (değişen alanlar içinde) · uygulama yolu · adresten kimlik ya da null |
 
-Sabitler: `STATUS` `PHASE` `KEY_LABEL` `SURFACES` `surface(id)` (`{id,label,w,h,unit,bleed}`) `OFFICES` `T` (bugün) `D(n)` (n gün sonrası, iso).
+Ofisin adresi, santrali ve kişinin şirketi tek yerden gelir: `@tyro/world` `offices.js` (`OFFICES` `officeOf` `firmOf`); Sign kendi listesini tutmaz, ana uygulamanın rehberi de aynı satırı okur. Sabitler: `STATUS` `PHASE` `KEY_LABEL` `SURFACES` `surface(id)` (`{id,label,w,h,unit,bleed}`) `OFFICES` `T` (bugün) `D(n)` (n gün sonrası, iso).
 
 ## Eylemler
 Dönen işlev yalnız o değişikliği geri alır: `toast("Palet değişti", { undo: setDesign(me.id, { palette: "cini" }) })`. ⌘Z kabukta bağlı. Kaydırıcı sürerken eylem çağırma, bırakınca bir kez çağır.
@@ -92,7 +96,7 @@ Kimlikler: dalga halka dokuma murekkep demet cini topografya takimyildiz.
 `signatureHtml(kimlik,{variant:"full"|"reply",images})` → tek kök `<table>`, ≤ 600 px, eş zamanlı. Görseller verilmezse SVG önizleme gömülür. **Dışa aktarırken** `const images = await signatureImages(kimlik)` (PNG/JPEG) ve `cleanHtml(signatureHtml(kimlik,{images}))`.
 Parçalar `data-part` taşır (`PARTS`: name role company phone office mail web linkedin address photo mark banner). Görselin `alt`ı ve `width="…"` özniteliği zorunlu: sağlık bunları okur.
 Koyu tema: HTML tektir. `darkSafe:true` ise işaret kendi zeminini taşır. Koyu dönüşümü posta gözü yapar (`html` özelliği).
-`<SignatureView identity variant images html onPart={(parça,öğe)=>…} picked="phone"/>` kabına sığar. Zemini yoktur: uygulama koyu temadayken de beyaz posta kâğıdının üstüne koy.
+`<SignatureView identity variant images html onPart={(parça,öğe)=>…} picked="phone"/>` kabına sığar. Küçültme `signatures/fit.js` `useFit` iledir ve `scale` kullanır, `zoom` değil: Safari `zoom` ile küçülen yazıyı 9 pikselin altına indirmez, satırlar üst üste biner. `onPart` yoksa resimdir (`inert`, `role="img"`): içindeki telefon ve e-posta bağlantıları klavye sırasına girmez. Canlı imza `desk/Live.jsx` `LiveSignature` aynı kuralla çalışır; `quiet` dokunulur kalır ama odak almaz (masadaki tablet, gecenin yüzü). Zemini yoktur: uygulama koyu temadayken de beyaz posta kâğıdının üstüne koy.
 Kimlikler: cizgi kunye muhur portre pasaport ters afis fisilti manset harf (`photo`, `banner` bayrakları listede).
 
 **Yüzeyler** `import { Surface, CardFace, Banner, surfaceSvg, bannerSvg, ratioOf, CARDS, PAPERS, LAYOUTS, KEEP_OUT } from "../cards/index.jsx"`
@@ -111,12 +115,21 @@ Kart kimlikleri: ufuk kolofon damga pencere dikey perde · kâğıt: mat kabartm
 **Görsele çevirme** `import { toCanvas, toBlob, toDataUrl, standalone, fontCss } from "../export/raster.js"`: `await toBlob(surfaceSvg(me,"cover"),1584,396,"image/png")` ölçü birebir, Onest ve fotoğraf gömülü; `toCanvas` gömülü yazı tipi gerçekten çizilene dek bekler, ilk görsel de yazılı çıkar. Karekod: `qr(metin)` → `{n,d,has(x,y)}` (`../export/qr.js`).
 
 ## Işık hedefleri (`data-light`)
-Masa: `ad` `imza` `kart` `telefon` `yaka` `paletler` `muhurle` `muhur` (zarf) · İmza: `imza` `saglik` `tasarimlar` · Kartvizit: `kart` `kart-rafi` `kart-indir` · Sosyal: `yuzeyler` `gorsel` `sanatlar` · Ekip: `yayilim` `duvar` `kisi-<k12>` · Kişi merceği: `kisi-muhurle` `talep` · Kampanya: `cizgi` `afis-<kimlik>` `kopmayan-<kimlik>` `bayram` · Marka: `paletler` `isaretler` `zorunlu` · Menü (kit): `menu-<sayfa>`. Bu adları koru: TYRO, Sor ve tur bunlara ışık tutar.
+Masa: `ad` `imza` `kart` `telefon` `yaka` `paletler` `muhurle` `muhur` (zarf) · İmza: `imza` `saglik` `tasarimlar` `kopyala` · Kartvizit: `kart` (3B sahnede kartın kendi kutusu, `scene.box()`) `kart-rafi` `kart-kalan` `kart-indir` · Sosyal: `yuzeyler` `gorsel` `sanatlar` `zar` `gorsel-indir` · Ekip: `yayilim` `kure` `duvar` `kisi-<k12>` `ekip-muhurle` · Kişi merceği: `kisi-muhurle` `talep` · Kampanya: `cizgi` `afis-<kimlik>` `kopmayan-<kimlik>` `bayram` · Marka: `paletler` `isaret` (seçili şirket) `perde` `zorunlu` · Menü (kit): `menu-<sayfa>`. Bu adları koru: TYRO, Sor ve tur bunlara ışık tutar.
+Telefonda hedef dokun ve alt çubuğun üstüne kayar (`sign.css` `scroll-padding-block`).
+
+## Nasıl okunur? ve Sor
+- **Tur sayfanındır:** `state/tour.jsx` `tourOf(sayfa, telefon)`; sayfa başına en çok 4 ışık, adım en çok 12 sözcük. Yeni sayfa kendi adımlarıyla gelir, başka sayfaya atlamaz. Ekip'in ilk adımı duvarda yan yana duran güncel, eski ve eksik kartı kendi bulur.
+- **Sor uygulamanın kendi sözcüklerini bilir:** sayfadaki her parça adı (LinkedIn kapağı, Gönderi, Toplantı arkası, Avatar), palet, tasarım, kampanya, alan ve kişi `deep` öğedir; "eksik", "hatırlat", "kartım kaç kaldı" çizimle cevap verir. Yeni bir ad ekrana giriyorsa `state/ask.jsx`'e de girer.
 
 ## Malzeme ve ışık
 - **Yatay yüzey masadır** (`.sg-desk`: Masa, İmza, Kartvizit, Marka): zemini bakılan paletten alır, `--ground --tint --deep` ver. **Dikey yüzey duvardır** (`.sg-wall`: Sosyal, Ekip, Kampanya): renksiz, üstündeki iş konuşur. Doku ikisinde de `--sg-grain`.
-- **Açılış:** `App.jsx` içinde `Dusk` (paket inerken alacakaranlık) ve `Dawn` (sol üstten yanan ışık, bir kez, 1,1 sn, tıklamayı kesmez). Ekranlar öğelerini tek tek belirtmez; sahne hazır durur, ışık onu bulur.
+- **Açılış:** `App.jsx` içinde `Dusk` (paket inerken alacakaranlık) ve `Dawn` (sol üstten yanan ışık, bir kez, 1,1 sn, tıklamayı kesmez; bitince kalkar, hareket azaltılmışsa hiç gelmez). Ekranlar öğelerini tek tek belirtmez; sahne hazır durur, ışık onu bulur.
+- **Dar yer:** mercek açılınca ya da pencere daralınca dok ikinci işlerini toplar, ana düğme hep tam durur: İmza'da boy ve dil üç noktaya girer, Kartvizit'te çevir, yakınlaş ve telefon çekilir. Merceğin ana düğmesi gövdede değil ayaktadır (`Lens foot`).
+- **Bildirim denenen şeyi örtmez:** İmza'da sahnenin tepesine iner (tasarımlar peş peşe denenir), telefonda Kartvizit'te kart rafının üstüne çıkar.
+- **Yaka ipi durur:** `desk/Strap.jsx` kart durduktan 0,9 sn sonra ipi masaya oturtur ve döngüyü bitirir; boşta kare çizilmez.
 - **Masa:** `desk/Item.jsx` `paper` alanı kâğıt nesneyi söyler; gece kâğıt lambadan uzaklaştıkça söner (`lamp.js` `shade`), ekranlar kendi ışığını verir.
-- **Sosyal:** yanan tablo lambası, seçilen sanat ve paletin hangi işlere uygulanacağını söyler (duvarda dördü, yakında yalnız biri).
-- **Ekip:** kartın ışığı `--l` mührün güncelliğidir; tek durum süzülünce (`data-only`) hepsi okunacak kadar aydınlanır.
-- **Kampanya, merdane:** siyah silindir bugündür. Sağında asılı afiş, solunda aynı afişin günlük tıklamayla kesilmiş hâli; yayındaki afiş silindirde yanar; kesilmemiş şerit, bitmiş afişi hâlâ taşıyan imzadır. Dosyalar: `Campaign.wall.jsx` (sürükleme, çizme), `Campaign.poster.jsx`, `Campaign.paint.js` (`paintWall`, `paintLoose`), `Campaign.model.js` (`pack(list, least)` ray dizer, `RANGES`). Telefonda silindir yatar, zaman aşağı akar.
+- **Sosyal:** yanan tablo lambası, seçilen sanat ve paletin hangi işlere uygulanacağını söyler (duvarda dördü, yakında yalnız biri). Lambanın yanındaki tek sözcük parçanın adıdır (`.sgs-tag`, kamera ölçeği `--k` ne olursa olsun 11 px); düğme de sayıyı söyler: "4 indir", yakında "İndir".
+- **Ekip:** kartın ışığı `--l` mührün güncelliğidir; tek durum süzülünce (`data-only`) hepsi okunacak kadar aydınlanır. Kartlar tek ekrana sığana dek küçülür; okunmaz olacaksa rahat boyda kalır, duvar uzar ve sayfa kayar, dok `.sge-bar` ile altta durur. Mühürle'nin üstüne gelince sayıya girmeyen yırtık kartlar öne çıkar (`data-torn`).
+- **Kampanya, merdane:** siyah silindir bugündür. Sağında asılı afiş, solunda aynı afişin günlük tıklamayla kesilmiş hâli; yayındaki afiş silindirde yanar; kesilmemiş şerit, bitmiş afişi hâlâ taşıyan imzadır. Dosyalar: `Campaign.wall.jsx` (sürükleme, çizme), `Campaign.poster.jsx`, `Campaign.paint.js` (`paintWall`, `paintLoose`), `Campaign.model.js` (`pack(list, least)` ray dizer, `RANGES`). Telefonda silindir yatar, zaman aşağı akar. Büyük rakamın dönemi kendi biriminde yazar ("tık, 30 günde"); aralık düğmesi yalnız duvarın penceresidir.
+- **Marka:** yelpazenin kanatları kendi katmanında kalır (`isolation`), rıhtımı ve TYRO'yu örtmez; telefonda yelpaze rıhtımın üstünde biter (`--fan`, `--floor`).

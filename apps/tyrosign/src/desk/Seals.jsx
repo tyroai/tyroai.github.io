@@ -22,11 +22,11 @@ export function Seals({ open, me, peek, onPeek, onClose }) {
   useSign()
   if (!open) return null
   const list = [...sealsOf(me.id)].reverse(), draft = changesOf(me.id), at = list.find((s) => s.no === peek)
-  const back = () => { const r = revertTo(me.id, peek); onPeek(null); if (r) toast(`Mühür ${r.no}, sürüm ${peek} yeniden yayında`, { undo: r.undo }) }
+  const back = () => { const r = revertTo(me.id, peek); onPeek(null); if (r) toast(`${peek}. sürüme dönüldü`, { undo: r.undo }) }
   return (
     <Lens open id="surumler" title="Sürümler" onClose={onClose} foot={peek && peek !== list[0]?.no ? <><Button kind="ink" onClick={back}>Bu hâle dön</Button><Button kind="ghost" onClick={() => onPeek(null)}>Bugüne dön</Button></> : draft.length > 0 ? <Button onClick={() => { const undo = discardDraft(me.id); if (undo) toast("Yayındaki hâle dönüldü", { undo }) }}>Yayındaki hâle dön</Button> : undefined}>
       <ol className="sgm-line">
-        {draft.length > 0 && <li data-draft><span className="sgm-wet" style={{ "--tone": pal(me.palette).accent }} /><div><b>Mühürlenmedi</b><ul>{draft.slice(0, 5).map((c) => <Diff key={c.key} c={c} />)}</ul></div></li>}
+        {draft.length > 0 && <li data-draft><span className="sgm-wet" style={{ "--tone": pal(me.palette).accent }} /><div><b>Yayında değil</b><ul>{draft.slice(0, 5).map((c) => <Diff key={c.key} c={c} />)}</ul></div></li>}
         {list.map((s, k) => {
           const old = list[k + 1]?.content, live = k === 0
           return (

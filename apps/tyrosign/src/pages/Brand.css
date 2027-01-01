@@ -2,7 +2,9 @@
 .sgb-stage { --stage-h: max(35rem, calc(100dvh - 7rem)); overflow: hidden; }
 .sgb-stage::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: radial-gradient(64rem 46rem at 20% 0%, color-mix(in oklab, var(--ground) 34%, white), transparent 74%), radial-gradient(96rem 74rem at 30% 20%, transparent 42%, color-mix(in oklab, var(--deep) 17%, transparent)); }
 [data-ty-theme="dark"] .sgb-stage::after { background: radial-gradient(60rem 44rem at 24% 20%, color-mix(in oklab, var(--tint) 76%, #ffcfb4), transparent 74%), radial-gradient(90rem 66rem at 32% 34%, transparent 26%, rgb(6 3 2 / 0.78)); opacity: 0.92; }
-.sgb-fan { position: absolute; inset: 0; pointer-events: none; }
+/* Kanatların sırası yelpazenin içinde kalır: rıhtımı ve perdeyi örtmez. Yalnız eldeki işaret üste çıkar */
+.sgb-fan { position: absolute; inset: 0; isolation: isolate; pointer-events: none; }
+.sgb-fan:has([data-held]) { z-index: 4; }
 .sgb-target { position: absolute; }
 
 /* kanat: kalın karton, kenarı ışıkta */
@@ -139,10 +141,12 @@
 [data-ty-theme="dark"] :is(.sgb-paper, .sgb-obj, .sgb-mail) { box-shadow: 0 0 0 1px rgb(0 0 0 / 0.5), 8px 14px 34px -6px rgb(0 0 0 / 0.8); }
 
 @media (max-width: 760px) {
-  .sgb-stage { --stage-h: 46rem; }
-  .sgb-fan { top: auto; height: 21rem; bottom: 7.25rem; }
+  /* Yelpaze rıhtımın üstünde biter; kısa telefonda perde ile birlikte küçülür */
+  .sgb-stage { --fan: clamp(13.5rem, calc(54dvh - 7.5rem), 21rem); --floor: min(100dvh - 11.5rem - env(safe-area-inset-bottom), 42rem); --stage-h: max(36rem, calc(100dvh - 3.375rem)); }
+  .sgb-fan { top: calc(var(--floor) - var(--fan)); bottom: auto; height: var(--fan); }
   .sgb-name { left: 1rem; right: 1rem; width: auto; top: 0.875rem; }
-  .sgb-veil { left: 1rem; right: 1rem; width: auto; top: 5.625rem; bottom: auto; height: 15rem; }
+  .sgb-veil { left: 1rem; right: 1rem; width: auto; top: 5.625rem; bottom: auto; height: clamp(10.5rem, 28.5dvh, 16.5rem); }
+  .sgb-rules { padding-bottom: calc(9.5rem + env(safe-area-inset-bottom)); }
   .sgb-token { width: calc(var(--B) * 0.72); height: calc(var(--B) * 0.72); margin: calc(var(--B) * -0.36) 0 0 calc(var(--B) * -0.36); }
   .sgb-paper { padding: 4px 4px calc(var(--B) * 0.18); gap: 2px; }
   .sgb-plate { grid-template-columns: 1fr 1fr; gap: 1rem; align-items: start; }

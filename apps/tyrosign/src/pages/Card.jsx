@@ -5,7 +5,7 @@ import FlipHorizontalIcon from "@hugeicons/core-free-icons/FlipHorizontalIcon"
 import SearchAddIcon from "@hugeicons/core-free-icons/SearchAddIcon"
 import SmartPhone01Icon from "@hugeicons/core-free-icons/SmartPhone01Icon"
 import { ME } from "@tyro/world"
-import { Button, day, Dock, Hero, Num, parseIso, Stage, Tag, toast, useCalm, useKeys, usePhone, useTheme } from "@tyro/ui"
+import { Button, day, Dock, Hero, lightTarget, Num, parseIso, Stage, Tag, toast, useCalm, useKeys, usePhone, useTheme } from "@tyro/ui"
 import { pal } from "../brand/index.js"
 import { CardFace, CARDS, PAPERS, surfaceSvg } from "../cards/index.jsx"
 import { cardPath, cardUrl, SEEDS, setDesign, useIdentity, useView, view } from "../state/index.js"
@@ -58,6 +58,7 @@ export default function Card({ parts, query, go }) {
   const flip = () => { api.current?.flip(); if (!ok) view.set({ side: side === "front" ? "back" : "front" }) }
   const loupe = () => { const n = !near; setNear(n); api.current?.zoom(n ? 2.6 : 1, null, null, true) }
   useEffect(() => { api.current?.lens(lens ? 424 : 0) }, [lens, ok]) // eslint-disable-line
+  useEffect(() => lightTarget("kart", () => { const b = api.current?.box(), r = canvas.current?.getBoundingClientRect(); return b && r ? { left: r.left + b.x, top: r.top + b.y, width: b.w, height: b.h } : null }), [api, canvas])
   const card = (c) => { if (c !== me.card) toast(`${CARDS.find((x) => x.id === c).label} kartı`, { undo: setDesign(id, { card: c }) }) }
   // Yaldız ve kabartma işarette yaşar: bakılan yüzde işaret yoksa kart öbür yüzüne döner
   const plated = (s) => surfaceSvg(me, `card-${s}`, { url: "." }).includes('data-ink="mark"')
@@ -79,7 +80,7 @@ export default function Card({ parts, query, go }) {
         ? <canvas key={calm ? "sakin" : "canli"} ref={canvas} className="sgk-canvas" data-light="kart" data-hot={hot ?? undefined} tabIndex={0} role="button" aria-label={`Kartvizit, ${side === "back" ? "arka" : "ön"} yüz. Çevirmek için Enter`} data-tip={hot === "deck" ? `${deck.left} basılı kart` : undefined} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onPointerLeave={() => api.current?.leave()} onKeyDown={keys} />
         : <button type="button" className="sgk-flat" data-light="kart" data-side={side} aria-label="Kartı çevir" onClick={flip}><CardFace identity={me} /><CardFace identity={me} side="back" /></button>}
       {deck && <Hero sub={deck.info.length ? <Tag tone="bad" tip={deck.info.map((x) => `${x.label}: ${x.from}`).join(" · ")}>{deck.info[0].label} eskidi</Tag> : <Tag tone="good" tip="Karttaki bilgi bugünküyle aynı">Bilgi geçerli</Tag>}>
-        <button type="button" className="sgk-left" data-tip={`${day(parseIso(deck.end))} gibi biter`} onClick={() => to("deste")}><Num v={deck.left} className="ty-big" unit="kart kaldı" /></button>
+        <button type="button" className="sgk-left" data-light="kart-kalan" data-tip={`${day(parseIso(deck.end))} gibi biter`} onClick={() => to("deste")}><Num v={deck.left} className="ty-big" unit="kart kaldı" /></button>
       </Hero>}
       <div className="sgk-foot">
         {phone && <Rack me={me} onPick={card} />}

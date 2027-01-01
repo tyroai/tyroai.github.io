@@ -1,5 +1,5 @@
 // Kurgusal dünyanın tyro Sign'a özgü kısmı. Kişi ve şirketler @tyro/world'den; tarihler bugüne göre.
-import { COMPANIES, ME, PEOPLE, isWorkday } from "@tyro/world"
+import { COMPANIES, firmOf, isWorkday, ME, officeById, officeOf, OFFICES, PEOPLE } from "@tyro/world"
 import { addDays, hash, iso, rng, slug, today } from "@tyro/ui"
 
 export const T = today()
@@ -8,22 +8,8 @@ export const D = (n) => iso(addDays(T, n))
 /** n gün önceki en yakın iş günü */
 const W = (n) => { let d = addDays(T, -n); while (!isWorkday(d)) d = addDays(d, -1); return iso(d) }
 
-export const OFFICES = [
-  { id: "maslak", city: "İstanbul", country: "Türkiye", zip: "34485", address: "Maslak Mah. Işık Sok. No: 7, Sarıyer / İstanbul", phone: "+90 555 010 00 20" },
-  { id: "gebze", city: "Kocaeli", country: "Türkiye", zip: "41400", address: "Organize Sanayi Bölgesi 12. Cad. No: 4, Gebze / Kocaeli", phone: "+90 555 010 00 47" },
-  { id: "korfez", city: "Kocaeli", country: "Türkiye", zip: "41780", address: "Liman Yolu Cad. No: 21, Körfez / Kocaeli", phone: "+90 555 010 00 83" },
-  { id: "kayseri", city: "Kayseri", country: "Türkiye", zip: "38070", address: "Organize Sanayi Bölgesi 31. Cad. No: 18, Kayseri", phone: "+90 555 010 00 36" },
-  { id: "duzce", city: "Düzce", country: "Türkiye", zip: "81100", address: "Beyköy OSB 5. Cad. No: 9, Düzce", phone: "+90 555 010 00 58" },
-  { id: "alsancak", city: "İzmir", country: "Türkiye", zip: "35220", address: "Alsancak Mah. Rıhtım Cad. No: 33, Konak / İzmir", phone: "+90 555 010 00 74" },
-  { id: "sogutozu", city: "Ankara", country: "Türkiye", zip: "06510", address: "Söğütözü Mah. Rüzgâr Sok. No: 2, Çankaya / Ankara", phone: "+90 555 010 00 29" },
-  { id: "manisa", city: "Manisa", country: "Türkiye", zip: "45030", address: "OSB 4. Kısım Kavak Sok. No: 11, Yunusemre / Manisa", phone: "+90 555 010 00 65" },
-  { id: "nilufer", city: "Bursa", country: "Türkiye", zip: "16140", address: "Nilüfer Mah. İpek Sok. No: 14, Nilüfer / Bursa", phone: "+90 555 010 00 91" },
-  { id: "lara", city: "Antalya", country: "Türkiye", zip: "07230", address: "Lara Mah. Turunç Sok. No: 6, Muratpaşa / Antalya", phone: "+90 555 010 00 52" },
-  { id: "samsun", city: "Samsun", country: "Türkiye", zip: "55070", address: "Kıyı Mah. Poyraz Sok. No: 23, İlkadım / Samsun", phone: "+90 555 010 00 38" },
-  { id: "antep", city: "Gaziantep", country: "Türkiye", zip: "27060", address: "Fıstıklık Mah. Bakır Sok. No: 8, Şehitkâmil / Gaziantep", phone: "+90 555 010 00 77" },
-  { id: "adana", city: "Adana", country: "Türkiye", zip: "01130", address: "Portakal Mah. Seyhan Sok. No: 17, Seyhan / Adana", phone: "+90 555 010 00 44" },
-]
-export const officeById = (id) => OFFICES.find((o) => o.id === id) ?? OFFICES[0]
+/** Ofisler, santraller ve kişinin şirketi ortak dünyadan okunur: ana uygulamanın rehberiyle hep aynı */
+export { officeById, OFFICES }
 export const companyById = new Map(COMPANIES.map((c) => [c.id, c]))
 
 // Marka kaydı: her şirketin varsayılan paleti ve tasarımları
@@ -43,10 +29,6 @@ const EN = { "Satış Yöneticisi": "Sales Manager", "Genel Müdür": "Chief Exe
 /** Türkçe unvanın İngilizcesi; bilinmiyorsa "" */
 export const roleEn = (tr) => EN[tr] ?? ""
 
-const FIRM = { "Hakan Soylu": "TYDZ", "Rıza Dinç": "TYDZ", "Tuna Erdoğan": "TYEN", "Okan Tezel": "TYEN", "Ferit Gökçe": "TYEN", "Barış Taşkın": "TYLJ", "Levent Baykal": "TYLJ", "Berk Aydıner": "TYLJ", "Mert Aksoy": "TYLJ", "Umut Keskin": "TYYK", "Volkan Seren": "TYYK", "Sinem Varol": "TYYK", "Nehir Sağlam": "TYYK", "Elvan Gür": "TYYK", "Oğuz Yaman": "TYIZ", "Aslı Tuncer": "TYIZ", "Tülin Erez": "TYIZ", "Begüm Ateş": "TYIZ" }
-const HOLD = ["Yönetim", "Finans", "Hukuk", "İnsan Kaynakları"]
-const firmOf = (p) => FIRM[p.name] ?? (HOLD.includes(p.dept) ? "TYHL" : p.dept === "Bayi Ağı" || p.dept === "Operasyon" ? "TYBO" : "TYTC")
-
 // Hikâyeler: hepsi kayıtta durur, ekranlar ve TYRO bunları hesaplayıp bulur
 const NO_PHONE = ["Kaan Özdemir", "Nehir Sağlam", "Eren Yavuz", "Naz Güven"]
 const NO_SEAL = ["Sıla Baran", "Ilgın Şen", "Lara Yalın"]
@@ -62,9 +44,7 @@ export const DESIGN_KEYS = ["palette", "signature", "card", "paper", "art", "see
 export const ORDER0 = ["role", "company", "phone", "office", "mail", "web", "linkedin", "address"]
 
 function seed(p) {
-  const r = rng(`sign:${p.id}`), companyId = firmOf(p)
-  const home = { TYHL: "maslak", TYTC: "maslak", TYLJ: "korfez" }[companyId]
-  const office = OFFICES.find((o) => o.city === p.city && (!home || o.id === home)) ?? OFFICES.find((o) => o.city === p.city) ?? OFFICES[0]
+  const r = rng(`sign:${p.id}`), companyId = firmOf(p), office = officeOf(p)
   const fields = { name: p.name, role: p.role, roleEn: p.roleEn ?? roleEn(p.role), companyId, officeId: office.id, mail: p.mail, phone: NO_PHONE.includes(p.name) ? "" : p.phone, ext: String(r.int(11, 98) * 10 + r.int(1, 9)), linkedin: `linkedin.example/in/${slug(p.name)}`, photo: p.photo ? "world" : "" }
   const design = { palette: null, signature: null, card: null, paper: "mat", art: null, seed: slug(p.name), lang: "tr", hidden: [], order: ORDER0, darkSafe: !DARK_LOST.includes(p.name), banner: PINNED.includes(p.name) ? "on-siparis" : "auto" }
   return { id: p.id, person: p, slug: slug(p.name), fields, design, seals: seals(p, r, fields, design) }
@@ -74,7 +54,7 @@ function seals(p, r) {
   if (NO_SEAL.includes(p.name)) return []
   const by = p.name
   if (p.id === ME.id) return [
-    { no: 1, brandNo: 11, at: W(610), by, reason: "İlk mühür", was: { role: "Satış Uzmanı", roleEn: "Sales Specialist", palette: "bogaz", signature: "fisilti", card: "kolofon", art: "dalga", banner: "auto" } },
+    { no: 1, brandNo: 11, at: W(610), by, reason: "İlk sürüm", was: { role: "Satış Uzmanı", roleEn: "Sales Specialist", palette: "bogaz", signature: "fisilti", card: "kolofon", art: "dalga", banner: "auto" } },
     { no: 2, brandNo: 12, at: W(236), by, reason: "Yeni unvan", was: { palette: "bogaz", signature: "fisilti", card: "kolofon", art: "dalga", banner: "auto" } },
     { no: 3, brandNo: 12, at: W(180), by, reason: "Künye denemesi", was: { palette: "bogaz", signature: "kunye", card: "kolofon", art: "topografya", banner: "auto" } },
     { no: 4, brandNo: 13, at: W(118), by, reason: "Palet ailesi", was: { palette: "cini", signature: "kunye", card: "pencere", art: "cini", banner: "auto" } },
@@ -83,7 +63,7 @@ function seals(p, r) {
   ]
   const brandNo = BEHIND.get(p.name) ?? 14, old = OLD_ROLE[p.name], n = r.int(1, 4)
   const last = brandNo === 14 ? Math.min(22, Math.floor(22 * (1 - r() ** 2.1)) + 1) : brandNo === 13 ? r.int(40, 118) : r.int(130, 236)
-  const list = Array.from({ length: n }, (_, i) => { const back = n - 1 - i, d = last + back * r.int(46, 90); return { no: i + 1, brandNo: back ? Math.max(11, brandNo - back) : brandNo, at: W(d), by, reason: i ? (back ? r.pick(["Yeni telefon", "Palet ailesi", "Ofis değişikliği"]) : "Marka mührü") : "İlk mühür", was: back ? { palette: r.pick(["bogaz", "cini", "gece", "kestane"]), signature: r.pick(["kunye", "fisilti", "cizgi"]) } : {} } })
+  const list = Array.from({ length: n }, (_, i) => { const back = n - 1 - i, d = last + back * r.int(46, 90); return { no: i + 1, brandNo: back ? Math.max(11, brandNo - back) : brandNo, at: W(d), by, reason: i ? (back ? r.pick(["Yeni telefon", "Palet ailesi", "Ofis değişikliği"]) : "Marka sürümü") : "İlk sürüm", was: back ? { palette: r.pick(["bogaz", "cini", "gece", "kestane"]), signature: r.pick(["kunye", "fisilti", "cizgi"]) } : {} } })
   if (old) list.forEach((s) => { s.was = { ...s.was, role: old, roleEn: roleEn(old) } })
   return list
 }

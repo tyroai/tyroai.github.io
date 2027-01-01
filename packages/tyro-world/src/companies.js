@@ -1,4 +1,6 @@
-// Kurgusal TYRO grubu. Hepsi uydurmadır.
+// Kurgusal TYRO grubu: adı, ne iş yaptığı ve rakamları bütün uygulamalarda buradan okunur. Hepsi uydurmadır.
+/** Grubun kimlik kartı; `facilities` ofis listesindeki (offices.js) tesis ve liman sayısıdır. */
+export const GROUP = { name: "TYRO Holding", founded: "2009", facilities: "6", sourcing: "18", customers: "25+" }
 export const COMPANIES = [
   { id: "TYTC", short: "TYRO Tech", name: "TYRO Tech Yazılım Danışmanlık Hizmetleri Ticaret A.Ş.", city: "İstanbul", address: "Maslak Mah. Işık Sok. No: 7, Sarıyer / İstanbul", web: "tyrotech.example", sector: "Yazılım" },
   { id: "TYBO", short: "TYRO Boya", name: "TYRO Boya Sanayi A.Ş.", city: "Kocaeli", address: "Organize Sanayi Bölgesi 12. Cad. No: 4, Gebze / Kocaeli", web: "tyroboya.example", sector: "Boya" },

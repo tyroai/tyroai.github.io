@@ -34,7 +34,7 @@ function Scans({ id }) {
   const s = useMemo(() => scanTotals(id), [id]), top = Math.max(...s.list.map((x) => x.n), 1)
   return (
     <section>
-      <div className="ty-row"><b className="ty-mid">{num(s.n)}</b><span className="sgk-dim">okutma</span><span className="ty-gap" /><Why align="end" rows={[["Okutma, 26 hafta", num(s.n)], ["Rehbere ekleyen", num(s.saved)], ["Oran", pct(s.rate)]]} source="Dijital kartın açılışları"><b className="sgk-lit">{pct(s.rate)}</b></Why><span className="sgk-dim">rehbere girdi</span></div>
+      <div className="ty-row"><b className="ty-mid">{num(s.n)}</b><span className="sgk-dim">okutma, 26 haftada</span><span className="ty-gap" /><Why align="end" rows={[["Okutma, 26 hafta", num(s.n)], ["Rehbere ekleyen", num(s.saved)], ["Oran", pct(s.rate)]]} source="Dijital kartın açılışları"><b className="sgk-lit">{pct(s.rate)}</b></Why><span className="sgk-dim">rehbere girdi</span></div>
       <div className="sgk-scans" role="img" aria-label={`26 haftada ${s.n} okutma`}>{s.list.map((x) => <i key={x.d} data-tip={`${day(parseIso(x.d))} haftası: ${x.n} okutma, ${x.saved} kayıt`} style={{ height: `${(x.n / top) * 100}%`, "--k": x.saved / (x.n || 1) }} />)}</div>
     </section>
   )
@@ -44,7 +44,7 @@ function Deck({ me, deck }) {
   return (
     <>
       <Burn deck={deck} />
-      <div className="sgk-pair"><span data-tip={`Destede, mühür ${deck.sealNo}`}><CardFace identity={deck.old} label="Destedeki kart" /></span><span data-tip="Şimdiki"><CardFace identity={me} label="Şimdiki kart" /></span></div>
+      <div className="sgk-pair"><span data-tip={`Destede, sürüm ${deck.sealNo}`}><CardFace identity={deck.old} label="Destedeki kart" /></span><span data-tip="Şimdiki"><CardFace identity={me} label="Şimdiki kart" /></span></div>
       {rows.length > 0 && <ul className="sgk-diff">{rows.map((r) => <li key={r.key} data-bad={deck.info.includes(r) || undefined}><span>{r.label}</span><s>{r.from}</s><b>{r.to}</b></li>)}</ul>}
       <p className="sgk-note" data-bad={bad || undefined}><HugeiconsIcon icon={bad ? Alert02Icon : Tick02Icon} size={16} strokeWidth={1.8} />{bad ? "Karttaki bilgi eskidi, yenisini bas" : "Bilgi aynı, elindekileri dağıtabilirsin"}</p>
       <Scans id={me.id} />
@@ -64,15 +64,19 @@ function Sheet({ me, side, hot }) {
     </div>
   )
 }
-function Out({ me, side: first }) {
-  const [side, setSide] = useState(first), [hot, setHot] = useState(null), [busy, setBusy] = useState(null), checks = useMemo(() => preflight(me), [me])
+/** Dosya hazırlama: aynı anda bir iş. Baskı düğmesi merceğin ayağında, öteki dosyalar gövdesinde; ikisi bunu paylaşır */
+function useJob() {
+  const [busy, setBusy] = useState(null)
   const run = async (id, f) => { setBusy(id); try { toast(`${await f()} indi`) } catch { toast("Dosya hazırlanamadı", { tone: "bad" }) } finally { setBusy(null) } }
+  return { busy, run }
+}
+function Out({ me, side: first, job: { busy, run } }) {
+  const [side, setSide] = useState(first), [hot, setHot] = useState(null), checks = useMemo(() => preflight(me), [me])
   const files = [["on", "Ön yüz", ".png", () => savePng(me, "card-front")], ["arka", "Arka yüz", ".png", () => savePng(me, "card-back")], ["vcf", "Rehber kartı", ".vcf", () => saveVcf(me)]]
   return (
     <>
       <div className="sgk-press"><Sheet me={me} side={side} hot={hot} /><Segmented size="sm" label="Yüz" value={side} onChange={setSide} options={[{ id: "front", label: "Ön" }, { id: "back", label: "Arka" }]} /></div>
       <ul className="sgk-checks">{checks.map((c) => <li key={c.id} data-bad={!c.ok || undefined} data-tip={c.tip} onPointerEnter={() => { setHot(c.id); if (c.id === "kod") setSide("back") }} onPointerLeave={() => setHot(null)}><HugeiconsIcon icon={c.ok ? Tick02Icon : Alert02Icon} size={15} strokeWidth={2} /><span>{c.label}</span><b>{c.value}</b></li>)}</ul>
-      <Button kind="ink" size="lg" icon={Download04Icon} disabled={!!busy} onClick={() => run("pdf", async () => (await savePdf(me)).name)}>{busy === "pdf" ? "Hazırlanıyor" : "Baskı PDF'i"}</Button>
       <div className="sgk-files">{files.map(([id, label, ext, f]) => <button key={id} type="button" className="ty-thing" disabled={!!busy} data-tip={id === "vcf" ? `${me.slug}.vcf` : fileOf(me, id === "on" ? "card-front" : "card-back")} onClick={() => run(id, f)}><span className="sgk-mini" data-kind={id}>{id === "vcf" ? <b>{me.first[0]}{me.last[0]}</b> : <CardFace identity={me} side={id === "on" ? "front" : "back"} />}</span>{label}<small>{ext}</small></button>)}</div>
     </>
   )
@@ -82,11 +86,11 @@ function Phone({ me }) {
   return <div className="sgk-phone"><div><Pocket i={me} dark={theme === "dark"} side={side} onSide={setSide} url={cardUrl(me.id)} /></div></div>
 }
 export function CardLens({ at, me, deck, side, onClose, onOpen }) {
-  const kind = { deste: deck && "deste", indir: "indir", telefon: "telefon" }[at]
+  const job = useJob(), kind = { deste: deck && "deste", indir: "indir", telefon: "telefon" }[at]
   if (!kind) return null
   const of = {
-    deste: { title: "Basılı deste", sub: deck && `${deck.qty} karttan ${deck.used} dağıtıldı`, body: () => <Deck me={me} deck={deck} />, foot: <Button kind="ink" onClick={() => onOpen("indir")}>Yeniden bastır</Button> },
-    indir: { title: "İndir", sub: "85 × 55 mm", body: () => <Out me={me} side={side} /> },
+    deste: { title: "Basılı deste", sub: deck && `${deck.qty} karttan ${deck.used} dağıtıldı`, body: () => <Deck me={me} deck={deck} />, foot: <Button kind={deck?.info.length ? "ink" : "soft"} onClick={() => onOpen("indir")}>Yeniden bastır</Button> },
+    indir: { title: "İndir", sub: "85 × 55 mm", body: () => <Out me={me} side={side} job={job} />, foot: <Button kind="ink" icon={Download04Icon} disabled={!!job.busy} onClick={() => job.run("pdf", async () => (await savePdf(me)).name)}>{job.busy === "pdf" ? "Hazırlanıyor" : "Baskı PDF'i"}</Button> },
     telefon: { title: "Dijital kart", sub: "Karekod burayı açar", body: () => <Phone me={me} />, foot: <><Button kind="ink" icon={LinkSquare02Icon} onClick={() => onOpen("ac")}>Tam sayfa</Button><Button icon={Copy01Icon} onClick={() => copyLink(cardUrl(me.id))}>Bağlantı</Button></> },
   }[kind]
   return <Lens open id={kind} title={of.title} sub={of.sub} foot={of.foot} onClose={onClose}>{of.body()}</Lens>

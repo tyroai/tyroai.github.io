@@ -3,12 +3,12 @@ import { addDays, daysBetween, iso, parseIso, sum } from "@tyro/ui"
 import { qr } from "../export/qr.js"
 import { surfaceSvg } from "../cards/index.jsx"
 import { contrast, pal } from "../brand/index.js"
-import { cardUrl, identity, identityAt, KEY_LABEL, printOf, scansOf, T } from "../state/index.js"
+import { cardUrl, identity, identityAt, KEY_LABEL, printOf, scansOf, stalePrint, T } from "../state/index.js"
 import { PALETTES } from "../brand/index.js"
 import { ARTS } from "../art/index.jsx"
 import { CARDS, PAPERS } from "../cards/index.jsx"
 
-const INFO = ["name", "role", "companyId", "officeId", "mail", "phone"], LOOK = ["palette", "card", "art"], NAMES = { palette: PALETTES, card: CARDS, art: ARTS, paper: PAPERS }
+const LOOK = ["palette", "card", "art"], NAMES = { palette: PALETTES, card: CARDS, art: ARTS, paper: PAPERS }
 const say = (i, k) => (NAMES[k] ? NAMES[k].find((x) => x.id === i[k])?.label : { companyId: i.companyName, officeId: i.city }[k] ?? i[k]) || "yok"
 /** Basılı deste → { left, qty, used, at, old, info: [fark], look: [fark], burn: [{ d, left }], end, perWeek } ya da null */
 export function deckOf(id) {
@@ -18,7 +18,7 @@ export function deckOf(id) {
   const weeks = scansOf(id).filter((w) => w.d > p.at), total = sum(weeks, (w) => w.n + 0.5) || 1, burn = [{ d: p.at, left: p.qty }]
   let gone = 0; for (const w of weeks) { gone += ((w.n + 0.5) / total) * p.used; burn.push({ d: w.d, left: Math.round(p.qty - gone) }) }
   const left = p.qty - p.used, perWeek = (p.used / Math.max(1, daysBetween(parseIso(p.at), T))) * 7
-  return { ...p, left, old, info: diff(INFO), look: diff(LOOK), burn, perWeek, end: iso(addDays(T, Math.round((left / perWeek) * 7))) }
+  return { ...p, left, old, info: diff(stalePrint(id)), look: diff(LOOK), burn, perWeek, end: iso(addDays(T, Math.round((left / perWeek) * 7))) }
 }
 export const scanTotals = (id) => { const l = scansOf(id), n = sum(l, (x) => x.n), saved = sum(l, (x) => x.saved); return { list: l, n, saved, rate: n ? saved / n : 0 } }
 

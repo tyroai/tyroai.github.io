@@ -19,7 +19,7 @@ export function MailThing() {
       <div className="sgm-screen">
         <header><i /><b>{me.lang === "en" ? "Your quote" : "Teklifiniz"}</b><span /></header>
         <div className="sgm-text"><Bars of={[22, 88, 94, 61, 90, 97, 44]} /></div>
-        <LiveSignature identity={me} html={night} max={1.02} />
+        <LiveSignature identity={me} html={night} max={1.02} quiet />
       </div>
     </Item>
   )

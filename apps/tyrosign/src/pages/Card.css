@@ -37,7 +37,11 @@
 .sgk-flat[data-side="back"] .sg-face + .sg-face { transform: none }
 
 @media (min-width: 1180px) { .sgk-stage[data-lens] .sgk-foot { right: 26.5rem } }
-.sgk-foot { transition: right 420ms var(--ty-ease) }
+/* Bar kalan genişliğe göre toplanır: mercek açıkken çevir, yakınlaş ve telefon düğmeleri çekilir (kart zaten elde), sonra raf küçülür */
+.sgk-foot { container: sgk-foot / inline-size; transition: right 420ms var(--ty-ease) }
+@container sgk-foot (max-width: 46rem) { .sgk-stage[data-lens] :is(.sgk-tools, hr:has(+ .sgk-tools)) { display: none } .sgk-stage:not([data-lens]) .sgk-slot { width: 2.75rem } }
+@container sgk-foot (max-width: 40rem) { .sgk-slot { width: 2.9375rem } }
+@container sgk-foot (max-width: 34rem) { .sgk-slot { width: 2.375rem } }
 @media (max-width: 760px) {
   .sgk-foot { bottom: calc(4.75rem + env(safe-area-inset-bottom)) }
   .sgk-rack { width: 100%; overflow-x: auto; scrollbar-width: none; gap: 0.5rem; padding: 0.625rem 1rem 0.75rem; justify-content: safe center; touch-action: pan-x }

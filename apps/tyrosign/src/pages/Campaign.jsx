@@ -23,8 +23,8 @@ export default function Campaign({ parts, query, go }) {
     <>
       <Stage className="sgc sg-wall" data-narrow={(!!id && !phone) || undefined} height="calc(100dvh - 4.4rem)">
         <Wall stamp={s} range={range} phone={phone} pickedId={id} narrow={!!id && !phone} onPick={open} onMove={move} onDraw={add} onCut={cut} onHoliday={holiday} feast={feast} top={164} bottom={72} />
-        <Hero sub={<>{sum.was > 0 && <Delta v={sum.v / sum.was - 1} />}<span>{live} yayında</span></>}>
-          <Why source="Son 30 gün, imzadaki afişe basılan" rows={[...sum.rows.map(({ c, v }) => ({ label: c.title, v, text: num(v), op: "+", tone: pal(c.palette).accent })), { label: "Tıklama", v: sum.v, text: num(sum.v), total: true }]}><Num className="ty-big" v={sum.v} unit="tık" /></Why>
+        <Hero sub={<>{sum.was > 0 && <span data-tip="Önceki 30 güne göre"><Delta v={sum.v / sum.was - 1} /></span>}<span>{live} yayında</span></>}>
+          <Why source={`Son 30 gün, imzadaki afişe basılan${sum.was ? `. Önceki 30 günde ${num(sum.was)}` : ""}`} rows={[...sum.rows.map(({ c, v }) => ({ label: c.title, v, text: num(v), op: "+", tone: pal(c.palette).accent })), { label: "Tıklama", v: sum.v, text: num(sum.v), total: true }]}><Num className="ty-big" v={sum.v} unit="tık, 30 günde" /></Why>
         </Hero>
         {!campaigns().length && <div className="sgc-none"><Empty>Afiş yok</Empty></div>}
         <Dock label="Kampanya">

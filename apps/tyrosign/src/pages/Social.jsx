@@ -19,6 +19,8 @@ import "./Social.css"
 
 /** Bir ya da dört işe tek adımda: geri al da tek adımdır */
 const hang = (id, kinds, patch, label) => change(label, (s) => { const p = s.people[id] ?? {}; return { ...s, people: { ...s.people, [id]: { ...p, social: { ...p.social, ...Object.fromEntries(kinds.map((k) => [k, { ...p.social?.[k], ...patch }])) } } } } })
+/** Duvar künyesi: lambanın yanında tek sözcük, kamera nereye giderse gitsin 11 px */
+const TAG = { cover: "LinkedIn", post: "Gönderi", background: "Toplantı", avatar: "Avatar" }
 const same = (l) => (l.every((x) => x === l[0]) ? l[0] : undefined)
 /** Biri öne çıkınca ötekiler kenara çekilir: künye ve ortam boş duvarda okunur */
 const aside = (map, kind, on, phone) => { if (!on || on === kind) return undefined; const a = map[kind].at, b = map[on].at; if (phone) return `translateY(${Math.sign(a[1] - b[1]) * 1300}px)`; return `translate(${Math.abs(a[0] - b[0]) > 600 ? Math.sign(a[0] - b[0]) * 900 : 0}px, ${Math.sign(a[1] - b[1]) * 260}px)` }
@@ -33,7 +35,7 @@ function Work({ kind, me, dark, on, at, move, onOpen, children }) {
         <Surface identity={me} surface={kind} dark={dark} {...say} label={`${surface(kind).label}, ${w} × ${h}`} />
         {on ? kind !== "avatar" && <Editable host={host} me={me} kind={kind} dark={dark} svgKey={`${draft?.title}|${draft?.sub}|${own.title}|${own.sub}|${me.name}|${me.role}|${me.lang}|${own.art}|${own.palette}|${dark}`} onDraft={setDraft} onCommit={save} /> : <button type="button" className="sgs-open" aria-label={surface(kind).label} data-tip={surface(kind).label} onClick={onOpen} />}
       </div>
-      <i className="sgs-lamp" aria-hidden="true" />
+      <i className="sgs-lamp" aria-hidden="true" /><span className="sgs-tag" aria-hidden="true">{TAG[kind]}</span>
     </div>
   )
 }
@@ -62,7 +64,8 @@ export default function Social({ parts, query, go }) {
   const mates = useMemo(() => PEOPLE.filter((p) => p.id !== ME.id && identity(p.id).dept === me.dept).slice(0, 3).map((p) => p.id), [me.dept]), s = at && surface(at)
   return (
     <Stage className="sgs-stage sg-wall" height="100%" ref={ref} data-at={at ?? "all"} data-ortam={ortam || undefined} data-dark={theme === "dark" || undefined} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
-      <div className="sgs-world" ref={world} data-light={at ? undefined : "yuzeyler"}>
+      <div className="sgs-world" ref={world} style={{ "--k": cam.k }}>
+        {!at && <i className="sgs-all" data-light="yuzeyler" style={{ left: map.all[0], top: map.all[1], width: map.all[2], height: map.all[3] }} />}
         {w > 0 && KINDS.map((k) => <Work key={k} kind={k} me={me} dark={dark} on={at === k} at={map[k].at} move={aside(map, k, at, phone)} onOpen={() => to(k)}><Env kind={k} me={me} dark={dark} mates={mates} /></Work>)}
       </div>
       {s && <Hero sub={<><b>{s.label}</b></>}><span className="ty-big sgs-size">{s.w}<i>×</i>{s.h}</span></Hero>}
@@ -73,7 +76,7 @@ export default function Social({ parts, query, go }) {
         <Drops palette={palette} dark={dark} onPick={pickPal} /><hr />
         <Button kind="ghost" icon={Moon02Icon} aria-pressed={dark} tip={dark ? "Açık ton" : "Koyu ton"} onClick={() => go(parts.join("/"), { koyu: dark ? undefined : 1 }, { replace: true })} />
         {at && at !== "avatar" && <Button kind="ghost" icon={ortam ? ViewIcon : ViewOffIcon} aria-pressed={ortam} tip={ortam ? "Yalnız görsel" : "Yerinde gör"} onClick={() => view.set({ ortam: !ortam })} />}
-        <Button kind="ink" size="sm" icon={Download04Icon} disabled={busy} tip={at ? "PNG" : "Dördü tek pakette"} onClick={save}>İndir</Button>
+        <span className="sgs-get" data-light="gorsel-indir"><Button kind="ink" size="sm" icon={Download04Icon} disabled={busy} tip={at ? "PNG" : "Dördü tek pakette"} onClick={save}>{at ? "İndir" : `${KINDS.length} indir`}</Button></span>
       </Dock>
     </Stage>
   )

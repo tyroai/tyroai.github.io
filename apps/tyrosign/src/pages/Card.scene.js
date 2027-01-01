@@ -138,6 +138,12 @@ export function createScene(canvas, { onSide, onHover, calm }) {
     leave() { S.px.t = S.py.t = 0; S.pick.t = 0; S.lx.t = -0.35; S.ly.t = 0.45; onHover(null); wake() },
     /** Ekrandaki yeri (ışık hedefi ve deneme için) */
     where(what) { const p = (what === "deck" ? deck.position.clone().setY(topY / 2) : base.hero.clone()).project(cam); return { x: ((p.x + 1) / 2) * w, y: ((1 - p.y) / 2) * h } },
+    /** Yeni kartın ekrandaki kutusu (tuvale göre): TYRO ışığı bütün sahneye değil karta tutar */
+    box() {
+      if (!base || !hero.material[0].map) return null
+      const p = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => { const q = hero.localToWorld(new Vector3((a * W) / 2, (b * H) / 2, 0)).project(cam); return [((q.x + 1) / 2) * w, ((1 - q.y) / 2) * h] }), xs = p.map((q) => q[0]), ys = p.map((q) => q[1]), x = Math.min(...xs), y = Math.min(...ys)
+      return { x, y, w: Math.max(...xs) - x, h: Math.max(...ys) - y }
+    },
     // dfgLUT: three bu dokuyu sayfa boyunca saklar ve her sahneyi bellekte tutardı
     dispose() { dead = true; cancelAnimationFrame(raf); scene.traverse((o) => { o.geometry?.dispose(); [o.material].flat().forEach((m) => { if (m) { renderer.properties.get(m).uniforms?.dfgLUT?.value?.dispose(); ["map", "normalMap", "roughnessMap", "alphaMap"].forEach((k) => m[k]?.dispose()); m.dispose() } }) }); room?.dispose(); sheets.dispose(); key.dispose(); scene.clear(); renderer.dispose(); setTimeout(() => { if (!canvas.isConnected) renderer.forceContextLoss() }) }, // sayfadan çıkınca bağlam hemen kapanır, yenileri birikmez
   }

@@ -63,7 +63,7 @@ export default function Desk({ parts, query, go }) {
     if (me.missing.length) { if (step === "hazir") { const k = me.missing[0]; toast(`${KEY_LABEL[k] ?? k} eksik`, { action: { label: "Tamamla", run: () => (k === "role" || k === "name" ? edit(k, 0) : go(`imza/${k}`)) } }) } return null }
     if (step === "hazir") return waxSpec(me.id, contentOf(me.id), Math.max(0, me.seal?.no ?? 0) + 1)
     const l = changesOf(me.id).map((c) => c.label), r = seal(me.id, l.length ? l.slice(0, 2).join(", ") : "Yenilendi")
-    if (r) setTimeout(() => toast(`Mühür ${r.no} yayında`, { undo: r.undo }), 900)
+    if (r) setTimeout(() => toast(`Sürüm ${r.no} yayında`, { undo: r.undo }), 900)
     return r
   }
   const stamp = () => {
@@ -89,7 +89,7 @@ export default function Desk({ parts, query, go }) {
       <hr />
       <Segmented size="sm" label="Dil" value={me.lang} options={[{ id: "tr", label: "TR" }, { id: "en", label: "EN" }]} onChange={(lang) => change({ lang }, lang === "en" ? "İngilizce" : "Türkçe", { dir: lang === "en" ? 1 : -1 })} />
       {moved && <Button kind="ghost" icon={GridViewIcon} tip="Masayı topla" onClick={() => { const old = v.desk; view.set((s) => ({ ...s, desk: {} })); toast("Masa toplandı", { undo: () => view.set((s) => ({ ...s, desk: old })) }) }} />}
-      <span data-light="muhurle" onPointerEnter={() => wax(waxSpec(me.id, contentOf(me.id), (me.seal?.no ?? 0) + 1))}><Button kind="ink" tip={me.changed.length ? `${me.changed.length} fark yayına çıkar` : "Yeniden mühürle"} tipKey="M" onClick={stamp}>Mühürle</Button></span>
+      <span data-light="muhurle" onPointerEnter={() => wax(waxSpec(me.id, contentOf(me.id), (me.seal?.no ?? 0) + 1))}><Button kind="ink" tip={me.changed.length ? `${me.changed.length} değişikliği yayına al` : "Yeniden yayına al"} tipKey="M" onClick={stamp}>Mühürle</Button></span>
     </Dock>
   )
   return (

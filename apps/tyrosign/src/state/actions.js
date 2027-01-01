@@ -52,11 +52,11 @@ const press = (s, id, reason, content) => { const list = sealsOf(id), no = Math.
 /** Kimliği yayımla → { no, undo }. Eksik zorunlu alan varsa null (önce onu tamamla) */
 export function seal(id = ME.id, reason) {
   if (identity(id).missing.length) return null
-  const undo = change("Mühürlendi", (s) => press(s, id, reason ?? "Yeni mühür", contentOf(id)))
+  const undo = change("Mühürlendi", (s) => press(s, id, reason ?? "Yeni sürüm", contentOf(id)))
   return { no: identity(id).seal.no, undo }
 }
 /** Toplu mühür: eksiği olanlar atlanır → { done: [id], skipped: [id], undo } */
-export function sealPeople(ids, reason = "Toplu mühür") {
+export function sealPeople(ids, reason = "Toplu yenileme") {
   const done = ids.filter((id) => !identity(id).missing.length), skipped = ids.filter((id) => !done.includes(id))
   return { done, skipped, undo: done.length ? change(`${done.length} kişi mühürlendi`, (s) => each(s, done, (a, id) => press(a, id, reason, contentOf(id)))) : null }
 }
@@ -65,7 +65,7 @@ const spread2 = (c) => [Object.fromEntries(FIELD_KEYS.map((k) => [k, c[k]])), Ob
 export function revertTo(id, no) {
   const x = sealsOf(id).find((q) => q.no === no)
   if (!x) return null
-  const [f, d] = spread2(x.content), undo = change(`Sürüm ${no} geri geldi`, (s) => press(put(put(s, id, "fields", f), id, "design", d), id, `Sürüm ${no}`, x.content))
+  const [f, d] = spread2(x.content), undo = change(`${no}. sürüme dönüldü`, (s) => press(put(put(s, id, "fields", f), id, "design", d), id, `${no}. sürümden`, x.content))
   return { no: identity(id).seal.no, undo }
 }
 /** Mühürlenmemiş değişiklikleri at, yayındaki hâle dön */
@@ -80,7 +80,7 @@ export const setCompany = (companyId, patch, label = "Marka değişti") => chang
 /** Zorunlu alanı aç ya da kapat (ad hep zorunlu) */
 export const toggleRequired = (key) => (key === "name" ? null : change("Zorunlu alan değişti", (s) => ({ ...s, brand: { ...s.brand, required: s.brand.required.includes(key) ? s.brand.required.filter((k) => k !== key) : [...s.brand.required, key] } })))
 /** Yeni marka mührü: numara artar, herkes bir geride kalır → { no, undo } */
-export function sealBrand(reason = "Marka güncellendi") { const no = store.get().brand.no + 1; return { no, undo: change(`Marka mührü ${no}`, (s) => ({ ...s, brand: { ...s.brand, no, at: iso(T) }, brandSeals: [...s.brandSeals, { no, at: iso(T), by: ME.name, reason }] })) } }
+export function sealBrand(reason = "Marka güncellendi") { const no = store.get().brand.no + 1; return { no, undo: change(`Marka sürümü ${no}`, (s) => ({ ...s, brand: { ...s.brand, no, at: iso(T) }, brandSeals: [...s.brandSeals, { no, at: iso(T), by: ME.name, reason }] })) } }
 
 // ── Talep ve hatırlatma ──
 /** Unvan talebine karar ver; onaylanınca kişinin unvanı değişir (mühür ister) */
@@ -93,7 +93,7 @@ export function decide(reqId, ok) {
 export function remind(ids) {
   const to = ids.map((id) => identity(id).mail).join(","), q = (t) => encodeURIComponent(t)
   const undo = change("Hatırlatma hazır", (s) => ({ ...s, reminded: { ...s.reminded, ...Object.fromEntries(ids.map((id) => [id, iso(T)])) } }))
-  return { href: `mailto:?bcc=${to}&subject=${q("İmzanı yenile")}&body=${q("Merhaba,\n\nİmzan son mührün gerisinde kaldı. tyro Sign'ı açıp Mühürle'ye basman yeterli.\n\nTeşekkürler,\n" + identity(ME.id).name)}`, undo }
+  return { href: `mailto:?bcc=${to}&subject=${q("İmzanı yenile")}&body=${q("Merhaba,\n\nİmzan markanın son sürümünün gerisinde kaldı. tyro Sign'ı açıp Mühürle'ye basman yeterli.\n\nTeşekkürler,\n" + identity(ME.id).name)}`, undo }
 }
 export const remindedAt = (id) => store.get().reminded[id] ?? null
 

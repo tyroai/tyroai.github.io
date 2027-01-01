@@ -20,11 +20,11 @@ export function useInsights() {
     return [
       me.changed.length > 0 && !me.missing.length && { id: "muhursuz-fark", page: "masa", at: "muhur", text: `Mührün çatladı: ${me.changed.length} değişiklik henüz yayında değil.`, action: { label: "Mühürle", done: false, run: stamp } },
       late.length > 0 && { id: "biten-afis", ...mine(late), text: `${expiredCampaigns()[0].title} bitti, ${late.length} imzada hâlâ duruyor.`, action: { label: "Yenisine geç", done: "Afişler yenilendi", run: () => releaseBanners() } },
-      titles.length > 0 && { id: "eski-unvan", page: "ekip", at: at(titles.slice(0, 1)), text: `${titles.length} kişinin unvanı değişti, mührü eski kaldı.`, action: { label: "Mühürle", done: "Mühürlendi", run: () => sealPeople(titles, "Yeni unvan").undo } },
-      phones.length > 0 && { id: "eksik-cep", page: "ekip", at: at(phones.slice(0, 1)), text: `${phones.length} kişinin cebi boş, kadroda numaraları var.`, action: { label: "Tamamla", done: "Telefonlar tamamlandı", run: () => fillPhones(phones) } },
+      titles.length > 0 && { id: "eski-unvan", page: "ekip", at: at(titles.slice(0, 1)), text: `${titles.length} kişinin unvanı değişti, yayındaki imzası eski.`, action: { label: "Mühürle", done: "Mühürlendi", run: () => sealPeople(titles, "Yeni unvan").undo } },
+      phones.length > 0 && { id: "eksik-cep", page: "ekip", at: at(phones.slice(0, 1)), text: `${phones.length} kişinin cep numarası eksik, kadroda var.`, action: { label: "Tamamla", done: "Telefonlar tamamlandı", run: () => fillPhones(phones) } },
       dark.length > 0 && { id: "koyu-isaret", ...mine(dark), text: `Koyu postada ${dark.length} imzanın işareti sönüp kayboluyor.`, action: { label: "Zemine al", done: "Koyu tema onarıldı", run: () => saveDark(dark) } },
       fest && !fest.campaign && fest.days <= 90 && { id: "bayram-afisi", page: "kampanya", at: "bayram", text: `${fest.name} ${fest.days} gün sonra, afişi henüz yok.`, action: { label: "Hazırla", done: "Afiş hazır", run: () => makeHolidayCampaign()?.undo } },
-      fresh.length > 0 && { id: "muhursuz-kisi", page: "ekip", at: at(fresh.slice(0, 1)), text: `${fresh.length} kişinin bilgisi tamam, mührü hiç basılmadı.`, action: { label: "Mühürle", done: "İlk mühürler basıldı", run: () => sealPeople(fresh, "İlk mühür").undo } },
+      fresh.length > 0 && { id: "muhursuz-kisi", page: "ekip", at: at(fresh.slice(0, 1)), text: `${fresh.length} kişinin bilgisi tamam, imzası hiç yayına çıkmadı.`, action: { label: "Mühürle", done: "İlk sürümler yayında", run: () => sealPeople(fresh, "İlk sürüm").undo } },
     ].filter(Boolean)
   }, [s])
 }

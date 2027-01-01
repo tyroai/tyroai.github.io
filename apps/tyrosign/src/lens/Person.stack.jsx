@@ -8,7 +8,7 @@ import { surfacesOf } from "../state/index.js"
 
 /** Tek yığın. dim: yüzey → durum (geride kalan yüzey soluk) */
 const Pile = memo(function Pile({ who, state }) {
-  const Bit = ({ k, children }) => { const s = state?.find((x) => x.id === k); return <figure className="sgp-bit" data-k={k} data-state={s?.state} data-tip={s && `${s.label} · ${s.sealNo ? `${s.sealNo}. mühür, ${day(s.at)}` : "mühürsüz"}`}><Safe tone="var(--ty-well)" ratio={{ background: 16 / 9, cover: 4, "card-front": 85 / 55, badge: 54 / 86, signature: 3 }[k]}>{children}</Safe></figure> }
+  const Bit = ({ k, children }) => { const s = state?.find((x) => x.id === k); return <figure className="sgp-bit" data-k={k} data-state={s?.state} data-tip={s && `${s.label} · ${s.sealNo ? `sürüm ${s.sealNo}, ${day(s.at)}` : "hiç yayınlanmadı"}`}><Safe tone="var(--ty-well)" ratio={{ background: 16 / 9, cover: 4, "card-front": 85 / 55, badge: 54 / 86, signature: 3 }[k]}>{children}</Safe></figure> }
   return (
     <>
       <Bit k="background"><Surface identity={who} surface="background" /></Bit>
@@ -34,10 +34,10 @@ export function Stack({ from, to, split, id, now }) {
     <div ref={box} className="sgp-stack" data-split={split || undefined} style={{ "--x": `${x * 100}%` }}>
       <div className="sgp-pile"><Pile who={to} state={split ? undefined : state} /></div>
       {split && <div className="sgp-pile" data-old aria-hidden="true"><Pile who={from} /></div>}
-      {split && <div className="sgp-curtain" role="slider" tabIndex={0} aria-label="Mühürdeki ve şimdiki" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(x * 100)}
+      {split && <div className="sgp-curtain" role="slider" tabIndex={0} aria-label="Yayındaki ve şimdiki" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(x * 100)}
         onPointerDown={(e) => { drag.current = true; e.currentTarget.setPointerCapture(e.pointerId); put(e) }} onPointerMove={(e) => drag.current && put(e)} onPointerUp={() => { drag.current = false }} onPointerCancel={() => { drag.current = false }}
         onKeyUp={() => { drag.current = false }} onKeyDown={(e) => { const d = { ArrowLeft: -0.05, ArrowRight: 0.05, Home: -1, End: 1 }[e.key]; if (d) { e.preventDefault(); drag.current = true; setX((v) => clamp(v + d, 0, 1)) } }}>
-        <i /><span data-side="l" style={{ opacity: x > 0.24 ? 1 : 0 }}>{from.seal?.no}. mühür</span><span data-side="r" style={{ opacity: x < 0.76 ? 1 : 0 }}>{now ? "Talep" : "Şimdi"}</span>
+        <i /><span data-side="l" style={{ opacity: x > 0.24 ? 1 : 0 }}>Sürüm {from.seal?.no}</span><span data-side="r" style={{ opacity: x < 0.76 ? 1 : 0 }}>{now ? "Talep" : "Şimdi"}</span>
       </div>}
     </div>
   )

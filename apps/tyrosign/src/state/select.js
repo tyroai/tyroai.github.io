@@ -54,7 +54,7 @@ export const darkOk = (i) => !!i.darkSafe || i.signature === "ters" || i.hidden.
 /** İmzasında biten afiş duruyor mu (gizlediyse durmuyor) */
 export const lateBanner = (i) => expired(i.banner) && !i.hidden.includes("banner")
 /** Neden bu durumda: [{ id, label }] */
-export const reasonsOf = (i) => [!i.seal && ["muhursuz", "Mühürsüz"], i.missing.includes("phone") && ["telefon", "Telefon yok"], i.missing.some((k) => k !== "phone") && ["alan", "Eksik alan"], i.changed.includes("role") && ["unvan", "Unvan eski"], i.behind > 0 && ["marka", `${i.behind} mühür geride`], i.changed.length > 0 && !i.changed.includes("role") && ["taslak", "Mühürlenmemiş"], lateBanner(i) && ["afis", "Afiş bitti"], !darkOk(i) && ["koyu", "Koyuda kayıp"]].filter(Boolean).map(([id, label]) => ({ id, label }))
+export const reasonsOf = (i) => [!i.seal && ["muhursuz", "Hiç yayınlanmadı"], i.missing.includes("phone") && ["telefon", "Cep numarası yok"], i.missing.some((k) => k !== "phone") && ["alan", "Eksik alan"], i.changed.includes("role") && ["unvan", "Unvan eski"], i.behind > 0 && ["marka", `${i.behind} sürüm geride`], i.changed.length > 0 && !i.changed.includes("role") && ["taslak", "Değişiklik bekliyor"], lateBanner(i) && ["afis", "Afiş bitti"], !darkOk(i) && ["koyu", "Koyuda kayıp"]].filter(Boolean).map(([id, label]) => ({ id, label }))
 export const team = memo(() => PEOPLE.map((p) => { const i = identity(p.id); return { ...i, reasons: reasonsOf(i) } }))
 /** { total, guncel, eski, eksik, rate } · ids verilirse o kapsamda ("k1,k2") */
 export const counts = memo((s, ids) => { const w = ids ? new Set(ids.split(",")) : null, l = team().filter((p) => !w || w.has(p.id)); const n = (k) => l.filter((p) => p.status === k).length; const guncel = n("guncel"); return { total: l.length, guncel, eski: n("eski"), eksik: n("eksik"), rate: l.length ? guncel / l.length : 0 } })
@@ -78,8 +78,12 @@ export const SURFACES = [
   { id: "background", label: "Toplantı arkası", w: 1920, h: 1080, unit: "px" }, { id: "avatar", label: "Avatar", w: 800, h: 800, unit: "px" }, { id: "badge", label: "Yaka kartı", w: 54, h: 86, unit: "mm", bleed: 3 },
 ]
 export const surface = (id) => SURFACES.find((x) => x.id === id)
-/** Kişinin beş yüzeyi ve durumu: [{ id, label, state, sealNo, at }]; kart baskıdaki mühürde kalır */
-export const surfacesOf = memo((s, id) => { const i = identity(id), pr = PRINTS0.get(id); return ["signature", "cover", "background", "badge", "card-front"].map((k) => { const card = k === "card-front", x = card ? pr && { no: pr.sealNo, at: pr.at, brandNo: pr.brandNo } : i.seal; return { id: k, label: card ? "Kartvizit" : surface(k).label, sealNo: x?.no ?? null, at: x?.at ?? null, state: !x ? "eksik" : card ? (x.no === i.seal?.no && !i.changed.length && !i.behind ? "guncel" : "eski") : i.status } }) })
+/** Basılı kartı eskiten alanlar: bilgi. Renk ve tasarım değişince eldeki kart dağıtılmaya devam eder */
+const PRINT_INFO = ["name", "role", "companyId", "officeId", "mail", "phone"]
+/** Basılı karttaki eskiyen alanlar; boşsa bilgi geçerli. Kartvizit, Sor ve kişi merceği bu tek ölçütü okur */
+export const stalePrint = memo((s, id = ME.id) => { const pr = PRINTS0.get(id), was = pr && sealsOf(id).find((x) => x.no === pr.sealNo)?.content, now = contentOf(id); return was ? PRINT_INFO.filter((k) => !same(now[k], was[k])) : [] })
+/** Kişinin beş yüzeyi ve durumu: [{ id, label, state, sealNo, at }]; kart basıldığı sürümde kalır, bilgisi geçerliyse günceldir */
+export const surfacesOf = memo((s, id) => { const i = identity(id), pr = PRINTS0.get(id); return ["signature", "cover", "background", "badge", "card-front"].map((k) => { const card = k === "card-front", x = card ? pr && { no: pr.sealNo, at: pr.at, brandNo: pr.brandNo } : i.seal; return { id: k, label: card ? "Kartvizit" : surface(k).label, sealNo: x?.no ?? null, at: x?.at ?? null, state: !x ? "eksik" : card ? (stalePrint(id).length ? "eski" : "guncel") : i.status } }) })
 export const printOf = (id) => PRINTS0.get(id) ?? null
 /** Kart okutmaları, 26 hafta: [{ d, n, saved }] */
 export const scansOf = (id) => { const r = rng(`okutma:${id}`), base = id === ME.id ? 3.2 : r.between(0.2, 1.8); return Array.from({ length: 26 }, (_, k) => { const n = Math.max(0, Math.round(base * r.between(0.2, 1.5) + (id === ME.id && [6, 14, 21].includes(k) ? r.int(7, 12) : 0))); return { d: D(-7 * (25 - k)), n, saved: Math.min(n, Math.round(n * r.between(0.3, 0.7))) } }) }

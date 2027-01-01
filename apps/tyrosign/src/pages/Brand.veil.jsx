@@ -23,9 +23,9 @@ export function Veil({ now, was, labels }) {
   const up = () => { if (held.current) { held.current = false; setV(Math.round(at.current * 100)) } }
   const key = (e) => { const s = { ArrowRight: 5, ArrowUp: 5, ArrowLeft: -5, ArrowDown: -5, Home: -100, End: 100 }[e.key]; if (!s) return; e.preventDefault(); const n = Math.min(100, Math.max(0, v + s)); setV(n); put(n / 100) }
   return (
-    <div ref={box} className="sgb-veil">
+    <div ref={box} className="sgb-veil" data-light="perde">
       <div className="sgb-layer" data-side="now"><Laid identity={now} /></div>
-      <div className="sgb-layer" data-side="was" aria-hidden="true"><Laid identity={was} /></div>
+      <div className="sgb-layer" data-side="was" aria-hidden="true" inert><Laid identity={was} /></div>
       <div className="sgb-line" role="slider" tabIndex={0} aria-label="Eski ve yeni" aria-valuemin={0} aria-valuemax={100} aria-valuenow={v} onPointerDown={down} onPointerMove={(e) => held.current && to(e)} onPointerUp={up} onPointerCancel={up} onKeyDown={key}>
         <span className="sgb-was">{labels[0]}</span><span className="sgb-now">{labels[1]}</span><Orb size={30} follow={false} shadow />
       </div>

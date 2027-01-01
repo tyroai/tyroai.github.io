@@ -1,4 +1,4 @@
-// Duvarın kurulumu: 72 yaka kartı raylara asılır. Kart boyu duvara göre seçilir, hepsi tek bakışta durur.
+// Duvarın kurulumu: 72 yaka kartı raylara asılır. Kart boyu duvara göre seçilir, hepsi tek bakışta durur; okunmayacak kadar küçülecekse kart rahat boyda kalır, duvar uzar.
 import { COMPANIES } from "@tyro/world"
 import { brand } from "../state/index.js"
 
@@ -10,13 +10,13 @@ export const why = (p) => p.reasons.filter((r) => r.id !== "koyu" && r.id !== "a
 export const canSeal = (p) => p.status !== "guncel" && !p.missing.length
 
 const tr = (a, b) => a.localeCompare(b, "tr")
-export const ORDERS = [{ id: "sirket", label: "Şirket" }, { id: "birim", label: "Birim" }, { id: "muhur", label: "Mühür" }]
+export const ORDERS = [{ id: "sirket", label: "Şirket" }, { id: "birim", label: "Birim" }, { id: "muhur", label: "Sürüm" }]
 /** [{ id, label, company?, people }] */
 export function group(people, by) {
   const out = new Map(), put = (k, label, p, extra) => { if (!out.has(k)) out.set(k, { id: k, label, people: [], ...extra }); out.get(k).people.push(p) }
   if (by === "muhur") {
     const no = brand().no, list = [...people].sort((a, b) => (b.seal?.brandNo ?? 0) - (a.seal?.brandNo ?? 0) || level(b) - level(a) || ((b.seal?.at ?? "") > (a.seal?.at ?? "") ? 1 : -1))
-    for (const p of list) p.seal ? put(p.seal.brandNo, p.seal.brandNo === no ? `${no}. mühür` : String(p.seal.brandNo), p) : put(0, "Mühürsüz", p)
+    for (const p of list) p.seal ? put(p.seal.brandNo, p.seal.brandNo === no ? `Sürüm ${no}` : String(p.seal.brandNo), p) : put(0, "Yayında değil", p)
     return [...out.values()]
   }
   if (by === "birim") { for (const p of people) put(p.dept, p.dept, p); return [...out.values()].sort((a, b) => b.people.length - a.people.length || tr(a.label, b.label)) }
@@ -38,17 +38,18 @@ function flow(groups, w, cw, top, text) {
   }
   return { cw, ch, strap, rowH, gap, slot, rows, pegs, height: rows.length * rowH, top }
 }
-/** → { cw, ch, strap, rails:[y], at: Map(kimlik → {x,y}), pegs, height } · y kartın üst kenarı */
-export function hang(groups, { w, h, top, pad, min = 44, max = 124, text }) {
-  const inner = w - 2 * pad
+/** → { cw, ch, strap, rails:[y], at: Map(kimlik → {x,y}), pegs, height } · y kartın üst kenarı · min: tek ekran için inilen en küçük kart, ease: yine sığmazsa kayan duvarın kartı */
+export function hang(groups, { w, h, top, pad, min = 44, max = 124, ease = min, text }) {
+  const inner = w - 2 * pad, lead = text ? 15 : 7
   let lay = null
-  for (let cw = max; cw >= min; cw -= 1) { lay = flow(groups, inner, cw, top, text); if (lay.height <= h) break }
+  for (let cw = max; cw >= min; cw -= 1) { lay = flow(groups, inner, cw, top, text); if (lay.height + lead <= h) break }
+  if (lay.height + lead > h && ease > lay.cw) lay = flow(groups, inner, ease, top, text)
   // Son ray boş kalmasın: aynı ray sayısında kartları raylara eşit dağıt
   for (let q = inner - 8, n = lay.rows.length; n > 1 && q > inner * 0.5; q -= 8) { const t = flow(groups, q, lay.cw, top, text); if (t.rows.length > n) break; lay = t }
-  const last = lay.rows.length - 1, one = last === 0, lead = text ? 15 : 7
+  const last = lay.rows.length - 1, one = last === 0
   // Dolu raylar iki yana yaslanır; tek ray ortalanır
   const shift = lay.rows.map((r, i) => { const end = r[r.length - 1].x + lay.cw, free = inner - end; return one ? { a: Math.max(0, free / 2), k: 0 } : { a: 0, k: r.length > 1 ? Math.min(free / (r.length - 1), lay.cw * (i < last ? 0.6 : 0.36)) : 0 } })
-  const at = new Map(), sag = Math.max(0, Math.min(46, (h - lay.height) / (lay.rows.length + 1)))
+  const at = new Map(), sag = Math.max(0, Math.min(46, (h - lay.height - lead) / (lay.rows.length + 1)))
   const rails = lay.rows.map((_, i) => top + sag * (i + (one ? 1 : 0.4)) + i * lay.rowH + lead)
   lay.rows.forEach((r, i) => r.forEach((s, k) => at.set(s.id, { x: pad + s.x + shift[i].a + shift[i].k * k, y: rails[i] + lay.strap })))
   const pegs = lay.pegs.map((g) => ({ ...g, x: at.get(g.people[0].id).x, y: rails[g.row] }))

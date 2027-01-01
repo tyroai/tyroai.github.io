@@ -18,7 +18,7 @@ const PIPS = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6,
 export function Dice({ seed, onRoll }) {
   const [n, setN] = useState(0), face = (hash(seed) % 6) + 1, [x, y] = TURN[face], calm = useCalm(), busy = useRef(0)
   const roll = () => { const t = Date.now(); if (t - busy.current < 260) return; busy.current = t; if (!calm) setN(n + 1); onRoll() }
-  return <button type="button" className="sgs-dice" aria-label="Yeni eser" data-tip="Yeni eser" data-tip-k="R" onClick={roll}><span style={{ transform: `rotateX(${-20 + x + n * 360}deg) rotateY(${26 + y + n * 720}deg)` }}>{Object.entries(PIPS).map(([f, on]) => <i key={f} data-f={f}>{Array.from({ length: 9 }, (_, k) => <u key={k} data-on={on.includes(k) || undefined} />)}</i>)}</span></button>
+  return <button type="button" className="sgs-dice" data-light="zar" aria-label="Yeni eser" data-tip="Yeni eser" data-tip-k="R" onClick={roll}><span style={{ transform: `rotateX(${-20 + x + n * 360}deg) rotateY(${26 + y + n * 720}deg)` }}>{Object.entries(PIPS).map(([f, on]) => <i key={f} data-f={f}>{Array.from({ length: 9 }, (_, k) => <u key={k} data-on={on.includes(k) || undefined} />)}</i>)}</span></button>
 }
 /** Duvarın krokisi: dört iş gerçek oranında; dokununca oraya gidilir */
 export function Plan({ map, at, onGo }) {

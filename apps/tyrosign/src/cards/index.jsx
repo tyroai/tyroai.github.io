@@ -6,7 +6,7 @@ import { ratioOf, surfaceSvg } from "./svg.js"
 export * from "./banner.js"
 export * from "./svg.js"
 
-const Draw = ({ svg, ratio, label, className = "", style }) => <span className={`sg-face ${className}`} role="img" aria-label={label} style={{ aspectRatio: ratio, ...style }} dangerouslySetInnerHTML={{ __html: svg }} />
+const Draw = ({ svg, ratio, label, className = "", style }) => <span className={`sg-face ${className}`} role={label === "" ? undefined : "img"} aria-hidden={label === "" || undefined} aria-label={label || undefined} style={{ aspectRatio: ratio, ...style }} dangerouslySetInnerHTML={{ __html: svg }} />
 /** Ekranda yüzey: kabının genişliğini doldurur, oranını korur. Karekodun adresini kendisi koyar. */
 export function Surface({ identity: i, surface, dark, bleed, title, sub, url, label, className, style }) {
   const link = url ?? (surface === "card-back" || surface === "badge" ? cardUrl(i.id) : undefined)

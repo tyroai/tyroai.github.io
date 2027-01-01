@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useMemo } from "react"
+import { lazy, Suspense, useEffect, useMemo, useState } from "react"
 import Contact01Icon from "@hugeicons/core-free-icons/Contact01Icon"
 import CreditCardIcon from "@hugeicons/core-free-icons/CreditCardIcon"
 import DeskIcon from "@hugeicons/core-free-icons/DeskIcon"
@@ -10,13 +10,13 @@ import SignatureIcon from "@hugeicons/core-free-icons/SignatureIcon"
 import SmartPhone01Icon from "@hugeicons/core-free-icons/SmartPhone01Icon"
 import UserGroupIcon from "@hugeicons/core-free-icons/UserGroupIcon"
 import { company, ME } from "@tyro/world"
-import { LightProvider, Shell, startOver, Tips, toast, Toasts, useKeys, useRoute, useTheme } from "@tyro/ui"
+import { isCalm, LightProvider, Shell, startOver, Tips, toast, Toasts, useKeys, usePhone, useRoute, useTheme } from "@tyro/ui"
 import { campaign, campaigns, cardPath, counts, healthOf, identity, resetAll, SEEDS, surface, undoLast, useSign } from "./state/index.js"
 import { pal } from "./brand/index.js"
 import { PARTS } from "./signatures/list.js"
 import { useInsights } from "./state/insights.jsx"
 import { useAsk } from "./state/ask.jsx"
-import { TOUR } from "./state/tour.jsx"
+import { tourOf } from "./state/tour.jsx"
 
 const PAGES = {
   masa: lazy(() => import("./pages/Desk.jsx")), imza: lazy(() => import("./pages/Signature.jsx")), kartvizit: lazy(() => import("./pages/Card.jsx")), sosyal: lazy(() => import("./pages/Social.jsx")),
@@ -31,10 +31,9 @@ const LEAF = {
 const reset = () => startOver("sign", resetAll)
 
 function Studio({ route }) {
-  useSign()
-  const { parts, query, go } = route, page = PAGES[route.page] ? route.page : "masa", Page = PAGES[page]
+  const s = useSign(), { parts, query, go } = route, page = PAGES[route.page] ? route.page : "masa", Page = PAGES[page]
   const c = counts(), sick = healthOf(identity(ME.id)).filter((x) => !x.ok).length, live = campaigns().filter((x) => x.phase === "live").length
-  const tyro = useInsights(), ask = useAsk(go)
+  const tyro = useInsights(), ask = useAsk(go), phone = usePhone(), tour = useMemo(() => tourOf(page, phone), [page, phone, s]) // eslint-disable-line
   useKeys({ "mod+z": (e) => { if (e.shiftKey || e.target.closest?.("input, textarea, [contenteditable=true]")) return false; const l = undoLast(); if (l) toast(`Geri alındı: ${l}`); return undefined } })
   const nav = [
     { id: "masa", label: "Masa", icon: DeskIcon, bar: true },
@@ -51,7 +50,7 @@ function Studio({ route }) {
   const leaf = parts[1] && LEAF[page]?.(parts[1]), name = nav.find((n) => n.id === page).label
   const me = identity(ME.id)
   return (
-    <Shell app="sign" me={{ ...ME, name: me.name || ME.name, role: me.role, photo: me.photo }} nav={nav} page={page} onGo={go} crumbs={leaf ? [{ label: name, go: () => go(page) }, { label: leaf }] : undefined} tyro={tyro} tour={TOUR(go)} ask={ask} menu={menu}>
+    <Shell app="sign" me={{ ...ME, name: me.name || ME.name, role: me.role, photo: me.photo }} nav={nav} page={page} onGo={go} crumbs={leaf ? [{ label: name, go: () => go(page) }, { label: leaf }] : undefined} tyro={tyro} tour={tour} ask={ask} menu={menu}>
       <Suspense fallback={<Dusk me={me} desk={DESK.has(page)} />}><Page parts={parts} query={query} go={go} /><Dawn /></Suspense>
     </Shell>
   )
@@ -63,12 +62,12 @@ function Dusk({ me, desk }) {
   const [theme] = useTheme(), p = pal(me.palette, theme === "dark")
   return <div className={`sg-wait ${desk ? "sg-desk" : "sg-wall"}`} style={{ "--ground": p.ground, "--tint": p.tint, "--deep": p.ink }}>{!lit && <i />}</div>
 }
-/** Uygulama açılırken ışık bir kez yanar: sol üstten yayılır, 1 saniye */
+/** Uygulama açılırken ışık bir kez yanar: sol üstten yayılır, 1 saniye, sonra katman kalkar */
 let lit = false
 function Dawn() {
-  const first = useMemo(() => !lit, [])
+  const [on, set] = useState(() => !lit && !isCalm())
   useEffect(() => { lit = true }, [])
-  return first ? <span className="sg-dawn" aria-hidden="true"><i /></span> : null
+  return on ? <span className="sg-dawn" aria-hidden="true" onAnimationEnd={() => set(false)}><i /></span> : null
 }
 export function App() {
   const route = useRoute("masa")

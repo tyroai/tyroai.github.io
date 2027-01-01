@@ -55,10 +55,10 @@ export function Fan({ companies, focus, onFocus, onWear, onTry }) {
             <span className="sgb-paper">{t.map((c, n) => <i key={c} style={{ background: c, flex: [1.42, 0.86, 0.86, 1.42, 1.9][n] }}>{n === 3 && <b style={{ color: pal(p.id).onAccent }}>{p.label}</b>}</i>)}</span>
           </button>) })}
         <span className="sgb-pin" style={{ width: g.pin, height: g.pin }}><Orb size={g.pin * 0.74} /></span>
-        <div className="sgb-marks" data-light="isaretler">
+        <div className="sgb-marks">
           {MARKS.map(({ companyId: id }) => {
             const d = drag.current, held = d?.on && d.id === id, k = PALETTES.findIndex((p) => p.id === companies[id].palette), q = pal(PALETTES[held ? over ?? k : k].id), s = (seat[k] = (seat[k] ?? -1) + 1), a = angles[k] * DEG, r = g.L - g.B * 0.5 - s * g.B * 0.56 + (k === lit ? g.L * 0.032 : 0), on = id === focus, at = (held && d.seat) || { x: g.x + Math.sin(a) * r, y: g.y - Math.cos(a) * r }; seats.current[id] = at
-            return <button key={id} type="button" className="sgb-token" data-on={on || undefined} aria-label={`${company(id).short}, ${pal(companies[id].palette).label}`} aria-current={on || undefined} data-tip={company(id).short} onPointerDown={(e) => down(e, id)} onPointerMove={move} onPointerUp={up} onPointerCancel={() => end(null)} onKeyDown={(e) => keys(e, id)} onClick={() => { if (!moved.current) onFocus(id, on) }}
+            return <button key={id} type="button" className="sgb-token" data-on={on || undefined} data-light={on ? "isaret" : undefined} aria-label={`${company(id).short}, ${pal(companies[id].palette).label}`} aria-current={on || undefined} data-tip={company(id).short} onPointerDown={(e) => down(e, id)} onPointerMove={move} onPointerUp={up} onPointerCancel={() => end(null)} onKeyDown={(e) => keys(e, id)} onClick={() => { if (!moved.current) onFocus(id, on) }}
               style={{ "--x": `${at.x}px`, "--y": `${at.y}px`, "--c": q.accent, "--g": q.ground }}><Mark company={id} size={Math.round(g.B * (phone ? 0.44 : 0.4))} /></button>
           })}
         </div>

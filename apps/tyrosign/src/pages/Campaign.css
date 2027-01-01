@@ -32,7 +32,8 @@
 .sgc-marks { position: absolute; z-index: 1; left: 0.75rem; bottom: 0.625rem; display: flex; gap: 0.25rem; padding: 0.25rem 0.3125rem; border-radius: 99px; background: color-mix(in oklab, var(--g) 88%, transparent); } .sgc-poster[data-phase="live"] .sgc-marks { left: 1.25rem; }
 .sgc-gone { position: absolute; inset: 0; pointer-events: auto; cursor: pointer; border-radius: 3px; outline: 0; }
 .sgc-poster:hover .sgc-sheet { translate: -1px -3px; }
-.sgc-sheet:focus-visible, .sgc-poster[data-on] .sgc-sheet { box-shadow: 0 0 0 2px var(--ty-paper), 0 0 0 4px var(--ty-light), 12px 24px 42px -8px rgb(40 16 10 / 0.5); }
+/* Halka gölgeyle değil çizgiyle: yayındaki afişin kendi ışıması onu ezemez */
+.sgc-poster .sgc-sheet:focus-visible, .sgc-poster[data-on] .sgc-sheet { outline: 2px solid var(--ty-light); outline-offset: 2px; }
 .sgc-gone:focus-visible, .sgc-poster[data-on] .sgc-gone { box-shadow: 0 2px 0 0 var(--ty-light); }
 /* Sonuç: tıklaması kadar yükselen resim */
 .sgc-trace { position: absolute; inset: 0; overflow: visible; transition: opacity 240ms; }
@@ -43,7 +44,7 @@
 /* Taslak: ışık almamış, kesik çizgili kâğıt */
 .sgc-poster[data-phase="draft"] .sgc-sheet { box-shadow: none; outline: 1.5px dashed color-mix(in oklab, var(--a) 62%, var(--ty-ink-3)); outline-offset: -1.5px; }
 .sgc-poster[data-phase="draft"]:not([data-on]) .sgc-sheet::after { background: color-mix(in oklab, var(--ty-paper) 52%, transparent); }
-.sgc-poster[data-phase="draft"] .sgc-sheet:focus-visible, .sgc-poster[data-phase="draft"][data-on] .sgc-sheet { outline-color: var(--ty-light); }
+.sgc-poster[data-phase="draft"] .sgc-sheet:focus-visible, .sgc-poster[data-phase="draft"][data-on] .sgc-sheet { outline: 2px solid var(--ty-light); outline-offset: 2px; }
 .sgc-poster[data-dim] { opacity: 0.34; filter: saturate(0.5); }
 .sgc-poster:is([data-phase="planned"], [data-phase="draft"]) .sgc-sheet { cursor: grab; }
 .sgc-poster[data-drag] { z-index: 90 !important; }

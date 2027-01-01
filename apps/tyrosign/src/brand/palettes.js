@@ -1,9 +1,9 @@
 // Sekiz palet, her biri beş ton ve koyu karşılığı. Ekranlar yalnız `pal(id, dark)` ile okur.
-// Kural: vurgunun yanına akrabası değil, karşı kıyıdan bir renk gelir (mühür kırmızısı + seladon, petrol + erguvan).
+// Kural: vurgunun yanına akrabası değil, karşı kıyıdan bir renk gelir (kızıl + seladon, petrol + erguvan).
 const P = (id, label, light, dark) => ({ id, label, light, dark })
 //                                 ground     tint       second     accent     ink
 export const PALETTES = [
-  P("muhur", "Mühür", ["#f6efe4", "#f0cdb6", "#7f9c8c", "#d13a1c", "#231512"], ["#1b1110", "#3a1f19", "#8fb3a1", "#ff6a47", "#f8ebe0"]),
+  P("muhur", "Kızıl", ["#f6efe4", "#f0cdb6", "#7f9c8c", "#d13a1c", "#231512"], ["#1b1110", "#3a1f19", "#8fb3a1", "#ff6a47", "#f8ebe0"]),
   P("cini", "Çini", ["#edf5f3", "#b4e2dc", "#0f9c97", "#1f3fd1", "#0b1236"], ["#0a1028", "#15274f", "#35c9bd", "#8aa2ff", "#e8f2fb"]),
   P("safran", "Safran", ["#fdf4db", "#ffd66e", "#7b4a9c", "#e07f00", "#2a1433"], ["#1c1022", "#3d2417", "#b78ad8", "#ffb12b", "#fdf1d6"]),
   P("zeytin", "Zeytin", ["#f3f3e2", "#d3dba0", "#cf7f63", "#61701a", "#1d210c"], ["#13170a", "#29311a", "#eb9f83", "#bccd5b", "#f3f5e0"]),

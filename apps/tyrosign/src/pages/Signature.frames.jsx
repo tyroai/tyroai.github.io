@@ -15,11 +15,11 @@ function Mail({ client, dark, me, variant, photo, onPart }) {
       {client === "outlook" && <><div className="sgi-tabs"><Dots n={5} /></div><div className="sgi-ribbon"><Dots n={9} /></div></>}
       {client === "apple" && <div className="sgi-mac"><Dots n={3} /><span><Dots n={4} /></span></div>}
       {client === "phone" && <div className="sgi-ios"><i /><span><Dots n={2} /></span></div>}
-      {client === "gmail" && <h3>{reply ? "Re: " : ""}{en ? "Your quote" : "Teklifiniz"}<i /></h3>}
+      {client === "gmail" && <h2>{reply ? "Re: " : ""}{en ? "Your quote" : "Teklifiniz"}<i /></h2>}
       {who}
-      {client !== "gmail" && <h3>{reply ? "Re: " : ""}{en ? "Your quote" : "Teklifiniz"}</h3>}
+      {client !== "gmail" && <h2>{reply ? "Re: " : ""}{en ? "Your quote" : "Teklifiniz"}</h2>}
       <div className="sgi-body"><Bars of={reply ? [58, 34] : [20, 90, 96, 64]} /></div>
-      <LiveSignature key={`${me.signature}${variant}`} className="sgi-ink" identity={me} html={html} onPart={onPart} />
+      <LiveSignature key={`${me.signature}${variant}`} className="sgi-ink" identity={me} html={html} onPart={onPart} quiet={dark} />
       {reply && <blockquote><Bars of={[30, 84, 92, 76, 40]} /></blockquote>}
       {client === "gmail" && <div className="sgi-pills"><i /><i /></div>}
     </div>

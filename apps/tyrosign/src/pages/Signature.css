@@ -7,13 +7,13 @@
 
 /* ── pencere: iki kat (gündüz, gece), arada bıçak ── */
 .sgi-post { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; min-width: 0; min-height: 0; }
-.sgi-glass { --bar: #e4e4ea; --text: #17171c; --soft: #6c6c78; --hair: rgb(15 15 22 / 0.09); --page: #fff; --chrome: #f5f5f7; --r: 0.75rem; position: relative; zoom: var(--zoom); display: flex; width: min(100%, 45rem); max-height: 100%; border-radius: var(--r); box-shadow: 0 1px 1px rgb(0 0 0 / 0.1), 0.75rem 1.125rem 1.75rem color-mix(in oklab, var(--deep) 17%, transparent), 1.5rem 3rem 5rem color-mix(in oklab, var(--deep) 21%, transparent); transition: width 480ms var(--ty-ease); }
+.sgi-glass { --bar: #e4e4ea; --text: #17171c; --soft: #6c6c78; --hair: rgb(15 15 22 / 0.09); --page: #fff; --chrome: #f5f5f7; --r: 0.75rem; position: relative; zoom: var(--zoom); --in: var(--zoom); --out: var(--unzoom); display: flex; width: min(100%, 45rem); max-height: 100%; border-radius: var(--r); box-shadow: 0 1px 1px rgb(0 0 0 / 0.1), 0.75rem 1.125rem 1.75rem color-mix(in oklab, var(--deep) 17%, transparent), 1.5rem 3rem 5rem color-mix(in oklab, var(--deep) 21%, transparent); transition: width 480ms var(--ty-ease); }
 [data-ty-theme="dark"] .sgi-glass { box-shadow: 0 0 0 1px rgb(255 255 255 / 0.05), 0.75rem 1.125rem 1.75rem rgb(0 0 0 / 0.4), 1.5rem 3rem 5rem rgb(0 0 0 / 0.5); }
 .sgi-night { position: absolute; inset: 0; display: flex; clip-path: inset(0 0 0 var(--cut)); }
 .sgi-win { display: flex; flex-direction: column; flex: 1; min-width: 0; min-height: 32.5rem; overflow: hidden; border-radius: var(--r); background: var(--page); color: var(--text); font-family: "Segoe UI", -apple-system, Helvetica, Arial, sans-serif; }
 .sgi-win[data-night] { --bar: #3a3a3e; --text: #ececf0; --soft: #9c9ca6; --hair: rgb(255 255 255 / 0.1); --page: #1f1f1f; --chrome: #292929; }
 .sgi-win i { display: block; flex: none; border-radius: 99px; background: var(--bar); }
-.sgi-win h3 { margin: 0; font: inherit; font-size: 1.25rem; font-weight: 600; letter-spacing: -0.01em; }
+.sgi-win h2 { margin: 0; font: inherit; font-size: 1.25rem; font-weight: 600; letter-spacing: -0.01em; }
 .sgi-who { display: flex; align-items: center; gap: 0.75rem; min-width: 0; }
 .sgi-who img { width: 2.5rem; height: 2.5rem; border-radius: 50%; object-fit: cover; flex: none; }
 .sgi-who div { display: grid; line-height: 1.35; flex: 1; min-width: 0; }
@@ -33,11 +33,11 @@
 .sgi-tabs i { width: 2.5rem; height: 0.4375rem; } .sgi-tabs i:nth-child(2) { position: relative; background: #2f6fd0; } .sgi-tabs i:nth-child(2)::after { content: ""; position: absolute; inset: 1.0625rem 0 auto; height: 2px; background: #2f6fd0; }
 .sgi-ribbon { display: flex; gap: 1.125rem; align-items: center; height: 2.875rem; padding: 0 1.75rem; border-block: 1px solid var(--hair); background: var(--page); }
 .sgi-ribbon i { width: 1.125rem; height: 1.125rem; border-radius: 0.1875rem; } .sgi-ribbon i:nth-child(3n) { margin-right: 1.25rem; } .sgi-ribbon i:first-child { width: 4.5rem; background: #2f6fd0; }
-[data-client="outlook"] .sgi-who { margin-top: 1.25rem; } [data-client="outlook"] h3 { order: -0; margin-block: 1rem 1.25rem; font-size: 1.125rem; }
+[data-client="outlook"] .sgi-who { margin-top: 1.25rem; } [data-client="outlook"] h2 { order: -0; margin-block: 1rem 1.25rem; font-size: 1.125rem; }
 /* Gmail: iri başlık, yuvarlak köşe, altta haplar */
 .sgi-glass[data-client="gmail"] { --r: 1.25rem; }
 [data-client="gmail"].sgi-win { --chrome: #f6f8fc; padding: 1.5rem 1.75rem 1.5rem; font-family: Roboto, Arial, sans-serif; } [data-client="gmail"].sgi-win[data-night] { --page: #131314; }
-[data-client="gmail"] h3 { display: flex; align-items: center; gap: 0.75rem; font-size: 1.375rem; font-weight: 400; margin-bottom: 1.25rem; } [data-client="gmail"] h3 i { width: 3.5rem; height: 1.125rem; border-radius: 0.25rem; }
+[data-client="gmail"] h2 { display: flex; align-items: center; gap: 0.75rem; font-size: 1.375rem; font-weight: 400; margin-bottom: 1.25rem; } [data-client="gmail"] h2 i { width: 3.5rem; height: 1.125rem; border-radius: 0.25rem; }
 [data-client="gmail"] .sgi-body { margin: 1.5rem 0 1.25rem; padding-left: 0; }
 .sgi-pills { display: flex; gap: 0.625rem; margin-top: 1.5rem; } .sgi-win .sgi-pills i { width: 6.25rem; height: 2.25rem; background: none; box-shadow: inset 0 0 0 1px var(--bar); }
 /* Apple Posta: üç ışık, ince araç çubuğu */
@@ -46,13 +46,13 @@
 .sgi-mac { display: flex; align-items: center; gap: 0.5rem; height: 3.25rem; margin: 0 -2rem 1.25rem; padding: 0 1.25rem; box-shadow: inset 0 -1px var(--hair); }
 .sgi-mac > i { width: 0.75rem; height: 0.75rem; } .sgi-mac > i:nth-child(1) { background: #ff5f57; } .sgi-mac > i:nth-child(2) { background: #febc2e; } .sgi-mac > i:nth-child(3) { background: #28c840; }
 .sgi-mac span { display: flex; gap: 1.125rem; margin-left: auto; } .sgi-mac span i { width: 1rem; height: 1rem; border-radius: 0.25rem; }
-[data-client="apple"] h3 { margin: 1rem 0 1.25rem; padding-bottom: 1rem; font-size: 1.0625rem; box-shadow: inset 0 -1px var(--hair); }
+[data-client="apple"] h2 { margin: 1rem 0 1.25rem; padding-bottom: 1rem; font-size: 1.0625rem; box-shadow: inset 0 -1px var(--hair); }
 /* Telefon: gerçek 375 px; imza sığmak için küçülür */
 .sgi-glass[data-client="phone"] { --r: 3rem; width: 24.9375rem; box-shadow: 0 0 0 0.6875rem #15151a, 0 0 0 0.75rem #55555f, 1.5rem 2rem 2.5rem color-mix(in oklab, var(--deep) 26%, transparent), 2.5rem 4rem 6rem color-mix(in oklab, var(--deep) 30%, transparent); }
 [data-client="phone"].sgi-win { padding: 0 1rem 2rem; min-height: 35.5rem; font-family: -apple-system, "SF Pro Text", Helvetica, sans-serif; } [data-client="phone"].sgi-win[data-night] { --page: #000; }
 .sgi-ios { display: flex; justify-content: space-between; align-items: end; height: 5rem; padding: 0 0.25rem 1.25rem; } .sgi-ios > i { width: 0.6875rem; height: 0.6875rem; border-radius: 0 !important; background: none !important; border: solid #2f6fd0; border-width: 0 0 2.5px 2.5px; rotate: 45deg; margin-left: 0.25rem; } .sgi-ios span { display: flex; gap: 1.25rem; } .sgi-ios span i { width: 1.0625rem; height: 1.0625rem; }
 .sgi-ios::before { content: ""; position: absolute; left: 50%; top: 0.875rem; width: 6.5rem; height: 1.75rem; margin-left: -3.25rem; border-radius: 99px; background: #0b0b0e; }
-[data-client="phone"] h3 { margin: 1.25rem 0 1rem; font-size: 1.375rem; font-weight: 700; } [data-client="phone"] .sgi-body { margin-bottom: 1.75rem; }
+[data-client="phone"] h2 { margin: 1.25rem 0 1rem; font-size: 1.375rem; font-weight: 700; } [data-client="phone"] .sgi-body { margin-bottom: 1.75rem; }
 
 /* bıçak: ışığın bittiği yer */
 .sgi-blade { position: absolute; z-index: 3; top: -1.25rem; bottom: -1.25rem; left: var(--cut); width: 2.75rem; margin-left: -1.375rem; cursor: ew-resize; touch-action: none; outline: none; }
@@ -97,7 +97,7 @@
 .sgi-slip:focus-visible { box-shadow: 0 0 0 2px var(--ty-light), 5px 8px 16px color-mix(in oklab, var(--deep) 13%, transparent); } .sgi-slip[data-held] { transition: none; z-index: 20; cursor: grabbing; border-radius: 0.375rem !important; box-shadow: 1rem 1.5rem 2.5rem color-mix(in oklab, var(--deep) 34%, transparent); }
 .sgi-copy { position: fixed; z-index: 90; pointer-events: none; padding: 0.75rem; margin: -0.75rem; box-sizing: content-box; border-radius: 0.5rem; background: #fff; box-shadow: 0 1.5rem 3rem rgb(0 0 0 / 0.28); overflow: hidden; }
 
-@media (min-width: 761px) { .ty-paper:has(> .ty-lens) .sgi > .ty-dock { left: calc(50% - 11.5rem); } .sgi > .ty-dock { transition: left 420ms var(--ty-ease); } }
+
 
 /* ── mercek: büyüteç, sıra ── */
 .sgi-loupe { display: grid; place-items: center; padding: 0.5rem 0 0.25rem; }
@@ -136,6 +136,6 @@
   .sgi-rack { margin: 1.5rem -0.875rem 0; padding-inline: 0; } .sgi-rack > div { justify-content: flex-start; overflow: auto hidden; scrollbar-width: none; margin: -1.25rem 0 0; padding: 1.25rem 1.5rem 0; scroll-snap-type: x proximity; } .sgi-slip { flex: 0 0 9rem; scroll-snap-align: center; }
   .sgi + .ty-dock { justify-content: flex-start; margin: -8.5rem auto 5.25rem; } .sgi-send { position: sticky; right: -0.3125rem; margin: -0.3125rem -0.3125rem -0.3125rem auto; padding: 0.3125rem 0.3125rem 0.3125rem 1.25rem; background: linear-gradient(90deg, transparent, color-mix(in oklab, var(--ty-raise) 88%, transparent) 1.125rem); }
 }
-body:has(.sgi) .ty-toasts { bottom: 4.75rem; }
-@media (max-width: 760px) { body:has(.sgi) .ty-toasts { bottom: calc(8.25rem + env(safe-area-inset-bottom)); } }
+/* Tasarımlar peş peşe denenir: bildirim rafın üstüne değil, sahnenin tepesine iner */
+body:has(.sgi) .ty-toasts { bottom: auto; top: max(4.125rem, env(safe-area-inset-top)); }
 @media (prefers-reduced-motion: reduce) { .sgi-ink { animation: none; } .sgi-seg, .sgi-slip, .sgi-glass { transition: none; } }
