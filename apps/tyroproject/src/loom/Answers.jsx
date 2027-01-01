@@ -77,7 +77,7 @@ export function Finish({ D, pr }) {
   const spot = (d) => ({ left: `${Math.min(90, Math.max(8, x(d)))}%` })
   return (
     <div className="pl-finish">
-      <em style={spot(f.end)}>söz {when(f.end)}</em>
+      <em style={spot(f.end)}>plan {when(f.end)}</em>
       <svg viewBox="0 0 100 64" preserveAspectRatio="none" aria-hidden="true">
         <rect x={x(f.p50)} width={Math.max(1, x(f.p90) - x(f.p50))} y="0" height="64" fill="var(--ty-light-hi)" opacity="0.42" />
         {soft.map((v, i) => { const d = lo + ((i + 0.5) / n) * (hi - lo), h = (v / top) * 56; return h > 0.8 && <L key={i} d={`M${(i + 0.5) * (100 / n)} 63V${63 - h}`} stroke={d > f.end ? "var(--ty-bad)" : yarn(pr)} strokeWidth="3.4" strokeLinecap="round" /> })}
@@ -105,7 +105,7 @@ export function Spend({ rows }) {
   )
 }
 /** Projeler numune olarak: kaç tane var */
-export const Cloths = ({ rows }) => <div className="pl-cloths">{rows.map((p) => <span key={p.id} data-tip={p.name}><Swatch id={p.id} size={34} cell={1.6} /></span>)}</div>
+export const Cloths = ({ rows }) => <div className="pl-cloths">{rows.map((p) => <span key={p.id} data-tip={p.name}><Swatch id={p.id} size={34} /></span>)}</div>
 /** Ya olursa: bitiş eski günden yeni güne uzar. rows: [{ id, from, to }] (gün) */
 export function Stretch({ rows }) {
   const lo = Math.min(...rows.map((r) => Math.min(r.from, r.to))) - 6, hi = Math.max(...rows.map((r) => Math.max(r.from, r.to))) + 6, x = (d) => ((d - lo) / (hi - lo)) * 100, months = MONTHS.filter((m) => m.w * 7 > lo && m.w * 7 < hi)

@@ -1,6 +1,7 @@
 // Kurgusal dünyanın tyro Sign'a özgü kısmı. Kişi ve şirketler @tyro/world'den; tarihler bugüne göre.
 import { COMPANIES, firmOf, isWorkday, ME, officeById, officeOf, OFFICES, PEOPLE } from "@tyro/world"
 import { addDays, hash, iso, rng, slug, today } from "@tyro/ui"
+import { said, worn } from "./sets.js"
 
 export const T = today()
 /** Bugünden n gün ötesi, iso */
@@ -15,12 +16,12 @@ export const companyById = new Map(COMPANIES.map((c) => [c.id, c]))
 // Marka kaydı: her şirketin varsayılan paleti ve tasarımları
 export const BRAND0 = {
   no: 14, at: W(23), required: ["name", "role", "company", "phone", "mail"],
-  companies: {
+  companies: worn({
     TYTC: { palette: "muhur", signature: "cizgi", card: "ufuk", art: "demet" }, TYBO: { palette: "lale", signature: "portre", card: "perde", art: "murekkep" },
     TYYK: { palette: "kestane", signature: "ters", card: "damga", art: "dokuma" }, TYIZ: { palette: "zeytin", signature: "kurumsal", card: "pencere", art: "topografya" },
-    TYLJ: { palette: "safran", signature: "kunye", card: "dikey", art: "halka" }, TYDZ: { palette: "bogaz", signature: "afis", card: "ufuk", art: "dalga" },
-    TYEN: { palette: "cini", signature: "kartvizit", card: "pencere", art: "cini" }, TYHL: { palette: "gece", signature: "fisilti", card: "kolofon", art: "takimyildiz" },
-  },
+    TYLJ: { palette: "safran", signature: "antet", card: "dikey", art: "halka" }, TYDZ: { palette: "bogaz", signature: "afis", card: "ufuk", art: "dalga" },
+    TYEN: { palette: "cini", signature: "dijital", card: "pencere", art: "cini" }, TYHL: { palette: "gece", signature: "fisilti", card: "kolofon", art: "takimyildiz" },
+  }),
 }
 /** Marka mühürlerinin geçmişi (en yeni sonda); kullanıcının bastıkları depoda eklenir */
 export const BRAND_SEALS0 = [{ no: 12, at: W(240), by: "Yiğit Kaplan", reason: "Yeni ofisler" }, { no: 13, at: W(121), by: "Yiğit Kaplan", reason: "Palet ailesi" }, { no: 14, at: BRAND0.at, by: "Yiğit Kaplan", reason: "Yeni işaretler" }]
@@ -56,14 +57,14 @@ function seals(p, r) {
   if (p.id === ME.id) return [
     { no: 1, brandNo: 11, at: W(610), by, reason: "İlk sürüm", was: { role: "Satış Uzmanı", roleEn: "Sales Specialist", palette: "bogaz", signature: "fisilti", card: "kolofon", art: "dalga", banner: "auto" } },
     { no: 2, brandNo: 12, at: W(236), by, reason: "Yeni unvan", was: { palette: "bogaz", signature: "fisilti", card: "kolofon", art: "dalga", banner: "auto" } },
-    { no: 3, brandNo: 12, at: W(180), by, reason: "Künye denemesi", was: { palette: "bogaz", signature: "kunye", card: "kolofon", art: "topografya", banner: "auto" } },
-    { no: 4, brandNo: 13, at: W(118), by, reason: "Palet ailesi", was: { palette: "cini", signature: "kunye", card: "pencere", art: "cini", banner: "auto" } },
+    { no: 3, brandNo: 12, at: W(180), by, reason: "Antet denemesi", was: { palette: "bogaz", signature: "antet", card: "kolofon", art: "topografya", banner: "auto" } },
+    { no: 4, brandNo: 13, at: W(118), by, reason: "Palet ailesi", was: { palette: "cini", signature: "antet", card: "pencere", art: "cini", banner: "auto" } },
     { no: 5, brandNo: 14, at: W(21), by, reason: "Yeni işaretler", was: { signature: "kurumsal", banner: "auto" } },
     { no: 6, brandNo: 14, at: W(16), by, reason: "Ön sipariş afişi", was: {} },
   ]
   const brandNo = BEHIND.get(p.name) ?? 14, old = OLD_ROLE[p.name], n = r.int(1, 4)
   const last = brandNo === 14 ? Math.min(22, Math.floor(22 * (1 - r() ** 2.1)) + 1) : brandNo === 13 ? r.int(40, 118) : r.int(130, 236)
-  const list = Array.from({ length: n }, (_, i) => { const back = n - 1 - i, d = last + back * r.int(46, 90); return { no: i + 1, brandNo: back ? Math.max(11, brandNo - back) : brandNo, at: W(d), by, reason: i ? (back ? r.pick(["Yeni telefon", "Palet ailesi", "Ofis değişikliği"]) : "Marka sürümü") : "İlk sürüm", was: back ? { palette: r.pick(["bogaz", "cini", "gece", "kestane"]), signature: r.pick(["kunye", "fisilti", "cizgi"]) } : {} } })
+  const list = Array.from({ length: n }, (_, i) => { const back = n - 1 - i, d = last + back * r.int(46, 90); return { no: i + 1, brandNo: back ? Math.max(11, brandNo - back) : brandNo, at: W(d), by, reason: i ? (back ? r.pick(["Yeni telefon", "Palet ailesi", "Ofis değişikliği"]) : "Marka sürümü") : "İlk sürüm", was: back ? { palette: r.pick(["bogaz", "cini", "gece", "kestane"]), signature: r.pick(["antet", "fisilti", "cizgi"]) } : {} } })
   if (old) list.forEach((s) => { s.was = { ...s.was, role: old, roleEn: roleEn(old) } })
   return list
 }
@@ -87,7 +88,7 @@ export const CAMPAIGNS0 = Object.fromEntries([
   C("proje-fiyat", "Proje fiyatları açıldı", "Project pricing is open", "Teklif iste", "Get a quote", 6, 27, { target: { companies: [], depts: ["Satış", "Bayi Ağı"] }, priority: 2, palette: "kestane", art: "dokuma", layout: "serit", owner: "Emre Şahin" }),
   C("anket", "Bizi iki dakikada anlat", "Two minutes for us", "Başla", "Start", 20, 41, { palette: "cini", art: "cini", layout: "orta", owner: "Pınar Ilgaz" }),
   C("fuar", "Fuarda 7 numaralı salon", "Find us in hall 7", "Randevu al", "Book a time", 46, 60, { palette: "gece", art: "takimyildiz", draft: true, owner: "Kaya Deren" }),
-].map((c) => [c.id, c]))
+].map((c) => [c.id, said(c)]))
 
 /** Basılı kartlar: Ömer'inki bir önceki mühürden kaldı */
 export const PRINTS0 = new Map([...SEEDS.values()].filter((s) => s.seals.length).map((s) => {

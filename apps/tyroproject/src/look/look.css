@@ -47,3 +47,5 @@
 [data-ty-app="project"] :is(b, em, small, span, td, dd)[data-t="uyari"]:not(.fv-durum) { color: var(--ty-warn); }
 [data-ty-app="project"] :is(b, em, small, span, td, dd)[data-t="iyi"]:not(.fv-durum) { color: var(--ty-good); }
 [data-bitti]:is(b, span), [data-bitti] > .pj-iki > b, .pj-ay button[data-bitti] { color: var(--ty-ink-3); text-decoration: line-through; text-decoration-color: var(--ty-ink-4); }
+.pj-igne { position: absolute; top: 50%; margin: -2.55rem 0 0 -.1rem; pointer-events: none; overflow: visible; }
+.pj-igne path { fill: none; stroke-linecap: round; } .pj-igne .iplik { stroke: var(--ty-ink-3); stroke-width: 1.1; opacity: .7; } .pj-igne .golge { stroke: rgb(10 8 24 / .22); stroke-width: 3; } .pj-igne .celik { fill: #c9ced9; stroke: #6d7284; stroke-width: .7; } .pj-igne .goz { stroke: #3b3e4c; stroke-width: 1.1; }

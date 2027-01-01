@@ -99,7 +99,8 @@ Kimlikler: dalga halka dokuma murekkep demet cini topografya takimyildiz.
 Parçalar `data-part` taşır (`PARTS`: name role company phone office mail web linkedin address photo mark banner). Görselin `alt`ı ve `width="…"` özniteliği zorunlu: sağlık bunları okur.
 Koyu tema: HTML tektir. `darkSafe:true` ise işaret kendi zeminini taşır. Koyu dönüşümü posta gözü yapar (`html` özelliği).
 `<SignatureView identity variant images html onPart={(parça,öğe)=>…} picked="phone"/>` kabına sığar. Küçültme `signatures/fit.js` `useFit` iledir ve `scale` kullanır, `zoom` değil: Safari `zoom` ile küçülen yazıyı 9 pikselin altına indirmez, satırlar üst üste biner. `onPart` yoksa resimdir (`inert`, `role="img"`): içindeki telefon ve e-posta bağlantıları klavye sırasına girmez. Canlı imza `desk/Live.jsx` `LiveSignature` aynı kuralla çalışır; `quiet` dokunulur kalır ama odak almaz (masadaki tablet, gecenin yüzü). Zemini yoktur: uygulama koyu temadayken de beyaz posta kâğıdının üstüne koy.
-Kimlikler: cizgi kunye muhur portre pasaport ters afis fisilti manset harf (`photo`, `banner` bayrakları listede).
+Kimlikler ve sıra `signatures/list.js`tedir (`photo`, `banner` bayrakları orada). Antet, Dijital kart ve Gece kartında site ve LinkedIn yazı değil tıklanabilir simgedir (`data-part="web"`, `"linkedin"`); tam imza 190, yanıt imzası 80 pikselden yüksek olmaz. Kaldırılan tasarımın adı `HEIR` eşlemesiyle yenisine gider.
+Posta gözleri: Yeni Outlook, Eski Outlook, Gmail, Apple Posta, Telefon; yapıştırma tarifi her birinin kendi menüsünü gösterir.
 
 **Yüzeyler** `import { Surface, CardFace, Banner, surfaceSvg, bannerSvg, ratioOf, CARDS, PAPERS, LAYOUTS, KEEP_OUT } from "../cards/index.jsx"`
 `<Surface identity surface="cover" dark bleed title sub/>` kabının genişliğini doldurur · `<CardFace identity side="front"|"back"/>` · `<Banner campaign lang dark/>` (600×150).
@@ -115,6 +116,9 @@ Kimlikler: cizgi kunye muhur portre pasaport ters afis fisilti manset harf (`pho
 Kart kimlikleri: ufuk kolofon damga pencere dikey perde · kâğıt: mat kabartma yaldiz · afiş kurulumu: sol orta serit. `KEEP_OUT[yüzey]`: yazı gelmeyen bölgeler.
 
 **Görsele çevirme** `import { toCanvas, toBlob, toDataUrl, standalone, fontCss } from "../export/raster.js"`: `await toBlob(surfaceSvg(me,"cover"),1584,396,"image/png")` ölçü birebir, Onest ve fotoğraf gömülü; `toCanvas` gömülü yazı tipi gerçekten çizilene dek bekler, ilk görsel de yazılı çıkar. Karekod: `qr(metin)` → `{n,d,has(x,y)}` (`../export/qr.js`).
+
+## Veri setleri
+Üst satırdaki seçici yedi setten birini açar (`demo-dataset`, bütün uygulamalarla ortak). `state/sets.js` üç üretim şirketinin adını, paletini ve kampanyalarını sektöre göre değiştirir, TYRO Boya'nın işareti `brand/shapes.js` `MAKER`dan gelir; kişiler aynıdır. Kimlik ve marka kayıtları sete özeldir (`setKey`), görünüm ortaktır. Kart adresi ana set dışında `?set=` taşır.
 
 ## Işık hedefleri (`data-light`)
 Masa: `ad` `imza` `kart` `telefon` `yaka` `paletler` `muhurle` `muhur` (zarf) · İmza: `imza` `saglik` `tasarimlar` `duzenle` `renk` `kopyala` · Yakınlık (üç sayfada): `yakinlik` · Kartvizit: `kart` (3B sahnede kartın kendi kutusu, `scene.box()`) `kart-rafi` `kart-kalan` `kart-indir` · Sosyal: `yuzeyler` `gorsel` `sanatlar` `zar` `gorsel-indir` · Ekip: `yayilim` `kure` `duvar` `kisi-<k12>` `ekip-muhurle` · Kişi merceği: `kisi-muhurle` `talep` · Kampanya: `cizgi` `afis-<kimlik>` `kopmayan-<kimlik>` `bayram` · Marka: `paletler` `isaret` (seçili şirket) `perde` `zorunlu` · Menü (kit): `menu-<sayfa>`. Bu adları koru: TYRO, Sor ve tur bunlara ışık tutar.

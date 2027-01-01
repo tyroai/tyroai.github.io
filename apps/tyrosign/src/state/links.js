@@ -1,5 +1,6 @@
 // Dijital kartın adresi. Sunucu yok: kayıttan farklı alanlar adresin # sonrasında taşınır, karekod başka telefonda da doğru açılır.
 import { ME } from "@tyro/world"
+import { SET } from "./sets.js"
 import { bySlug, seedOf } from "./world.js"
 import { contentOf, dress, identity } from "./select.js"
 
@@ -11,7 +12,7 @@ const unpack = (s) => { try { return JSON.parse(new TextDecoder().decode(Uint8Ar
 export function cardUrl(id = ME.id) {
   const z = seedOf(id), now = contentOf(id), own = identity(id).own, d = {}
   for (const k of SENT) { const base = k in z.fields ? z.fields[k] : z.design[k], v = k in z.fields ? now[k] : own[k]; if (v !== base && v != null) d[k] = v }
-  return `${HOME}#/kart/${z.slug}${Object.keys(d).length ? `?v=${pack(d)}` : ""}`
+  return `${HOME}${SET === "ana" ? "" : `?set=${SET}`}#/kart/${z.slug}${Object.keys(d).length ? `?v=${pack(d)}` : ""}`
 }
 /** Uygulama içindeki yol */
 export const cardPath = (id = ME.id) => `kart/${seedOf(id).slug}`

@@ -12,6 +12,7 @@ export const useTheme = () => useSyncExternalStore(onTheme, getTheme);
 
 function paint(theme) {
   root.dataset.tyTheme = theme;
+  root.classList.toggle('dark', theme === 'dark'); // kitin parçaları (veri seti seçici) koyu renklerini buradan bulur
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#08080b' : '#f4f4f6');
   subs.forEach((f) => f());
 }

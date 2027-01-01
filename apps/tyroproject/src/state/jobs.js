@@ -4,7 +4,7 @@ import { MEMBER, PROJECT } from "./build.js"
 import { TODAY_D, when } from "./calendar.js"
 import { actions, now, plan } from "./plan.js"
 import { signals } from "./signals.js"
-import { openPerson, openProject } from "./route.js"
+import { openPerson, openProject, openTask } from "./route.js"
 
 export const KINDS = [{ id: "ekip", label: "Ekip" }, { id: "takvim", label: "Takvim" }, { id: "gorev", label: "Görev" }, { id: "para", label: "Bütçe" }]
 const OF = { sikisan: "ekip", kopan: "ekip", kapasite: "takvim", kayan: "takvim" }
@@ -19,7 +19,7 @@ export function jobsNow(D = now()) {
     const t = D.stone(x.stone); return { ...base, pr: x.pr, name: t.name, text: `${PROJECT.get(x.pr).name}, ${t.slips} kez ertelendi`, value: when(t.d), open: () => openProject(x.pr, "tarihler") }
   })
   const late = D.tasks().filter((t) => t.late), over = D.live().filter((p) => p.budget.bust).sort((a, b) => b.budget.over - a.budget.over)[0], soon = D.stones().filter((t) => !t.done && t.d <= TODAY_D + 10 && t.late <= 0.5), out7 = D.s.leaves.filter((l) => l.d0 > TODAY_D && l.d0 <= TODAY_D + 14)
-  if (late.length) out.push({ id: "geciken", kind: "gorev", p: late[0].p, name: `${late.length} görevin günü geçti`, text: late.slice(0, 2).map((t) => t.name).join(", "), value: "", tone: "kotu", label: "Listeyi aç", open: () => go("gorevler", { gorunum: "liste", durum: "gecikti" }) })
+  if (late.length) out.push({ id: "geciken", kind: "gorev", p: late[0].p, name: `${late.length} görevin günü geçti`, text: late.slice(0, 2).map((t) => t.name).join(", "), value: "", tone: "kotu", label: late.length > 1 ? "Listeyi aç" : "Görevi aç", open: () => (late.length > 1 ? go("gorevler", { gorunum: "liste", durum: "gecikti" }) : openTask(late[0].id)) })
   if (over) out.push({ id: `butce-${over.id}`, kind: "para", pr: over.id, name: over.name, text: "Bütçe tavanını aşacak", value: `+${money(over.budget.over)}`, tone: "kotu", label: "Bütçeyi aç", open: () => openProject(over.id, "butce") })
   for (const t of soon.slice(0, 2)) out.push({ id: `yakin-${t.id}`, kind: "takvim", pr: t.pr, name: t.name, text: `${PROJECT.get(t.pr).name}, yaklaşıyor`, value: when(t.d), tone: "iyi", label: "Projeyi aç", open: () => openProject(t.pr) })
   if (out7.length) out.push({ id: "izin", kind: "ekip", p: out7[0].p, name: `${out7.length} kişi iki hafta içinde izne çıkıyor`, text: out7.map((l) => first(l.p)).join(", "), value: when(out7[0].d0), label: "Ekibi aç", open: () => go("ekip", { gorunum: "doluluk" }) })

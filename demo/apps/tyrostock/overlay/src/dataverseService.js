@@ -1,5 +1,6 @@
 // Demo: Dataverse/Graph çağrıları yerine yerel, kurgusal veri (demoStockData.js).
 // Dışa aktarımlar ve dönüş biçimleri gerçek servisle aynı; ağ isteği yok, giriş yok.
+import { STOCK_CODE } from './demoSets';
 import { DEMO_ACCOUNT, TRADERS, buildRawRecords, projectTraderMap, snapshotDates, stockFactor, rnd } from './demoStockData';
 
 export { DEMO_ACCOUNT };
@@ -83,7 +84,7 @@ const FILTER_FIELD = { comp: 'mserp_companyname', urun: 'mserp_itemname', mense:
 const SEARCH_FIELDS = ['mserp_companyname', 'mserp_itemname', 'mserp_inventcolorid', 'mserp_inventsitename', 'mserp_inventlocationname', 'mserp_extproductlevel01name', 'mserp_extproductlevel02name', 'mserp_extproductlevel03name', 'mserp_extproductlevel04name'];
 function filterRecords(f = {}) {
   return buildRawRecords().records.filter((r) => {
-    if (!/^[123]/.test(r.mserp_itemid)) return false;
+    if (!STOCK_CODE.test(r.mserp_itemid)) return false;
     const wh = fold(r.mserp_inventlocationname);
     if ((f.incTransit !== true && wh.includes('transit')) || (f.incFark !== true && wh.includes('fark'))) return false;
     if (Object.entries(FILTER_FIELD).some(([k, field]) => f[k] && r[field] !== f[k])) return false;

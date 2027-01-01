@@ -1,3 +1,4 @@
+import { MEASURE } from '../demoSets';
 import { BANDS, BK, FACILITY_TYPES, bucketOf } from './aging';
 import { fmt, fmtTon, fN, pct } from './format';
 import { gGrp } from './stock';
@@ -16,7 +17,7 @@ export function groupRows(rows, get) {
 export function riskOf(rows, D) {
   const byQty = (a, b) => b.q - a.q;
   const value = emptyAg(); rows.forEach((r) => { value[bucketOf(r[27])] += r[8] * r[25]; });
-  const prods = groupRows(rows, (r) => r[3]), big = prods.filter((p) => p.q >= 1000);
+  const prods = groupRows(rows, (r) => r[3]), big = prods.filter((p) => p.q >= MEASURE.floor);
   const bands = BANDS.map((b) => { const facs = D.f.filter((f) => f.a >= b.min && f.a < b.max).sort(byQty); return { ...b, facs, count: facs.length, qty: facs.reduce((s, f) => s + f.q, 0) }; });
   return {
     bands, value, valueTotal: Object.values(value).reduce((s, v) => s + v, 0),
@@ -43,7 +44,7 @@ export function insightsOf(rows, D) {
   const findings = [];
   const say = (tone, icon, t, d) => findings.push({ tone, icon, t, d });
   if (critPct > 5) say('critical', 'alert', 'Kritik yaşlanma', `Toplam stoğun ${pct(critPct)} kadarı 365 günden eski. Değeri $${fmt(critVal)}; acil değerlendirme gerekir.`);
-  else if (critPct > 0) say('warn', 'clock', 'Yaşlı stok izleniyor', `365 günden eski stok ${pct(critPct)}, yani ${fN(critQty)} kg. Oran şimdilik düşük.`);
+  else if (critPct > 0) say('warn', 'clock', 'Yaşlı stok izleniyor', `365 günden eski stok ${pct(critPct)}, yani ${fN(critQty)} ${MEASURE.word}. Oran şimdilik düşük.`);
   if (oldGrp && grps.length > 1) say('info', 'layers', 'Şirket grupları', `En yaşlı grup ${oldGrp.n}: ortalama ${oldGrp.a} gün, ${oldGrp.cc} şirket. En büyük portföy ${named[0].n}: $${fmt(named[0].v)}.`);
   if (critGrps.length) say('critical', 'alert', `${critGrps[0].n} grubu risk altında`, `Grubun ${pct(critGrps[0].critPct)} kadarı 365 günden eski (${fmtTon(critGrps[0].crit)}); ${critGrps[0].cc} şirketi etkiliyor.`);
   if (pct180 > 20) say('warn', 'clock', '180 günü aşan stok yoğun', `Stoğun ${pct(pct180)} kadarı 180 günü geçti: ${fmtTon(qty180)}.`);

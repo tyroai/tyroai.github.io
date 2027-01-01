@@ -50,7 +50,7 @@ export const changesOf = (id = ME.id) => { const i = identity(id), now = content
 // ── Ekip ──
 export const STATUS = { guncel: "Güncel", eski: "Eski", eksik: "Eksik" }
 /** İşaret koyu postada görünür mü: kendi zemininde, karonun içinde ya da zaten gizli */
-export const darkOk = (i) => !!i.darkSafe || ["ters", "ikiyuz"].includes(i.signature) || i.hidden.includes("mark")
+export const darkOk = (i) => !!i.darkSafe || ["ters", "gecekart", "dijital"].includes(i.signature) || i.hidden.includes("mark")
 /** İmzasında biten afiş duruyor mu (gizlediyse durmuyor) */
 export const lateBanner = (i) => expired(i.banner) && !i.hidden.includes("banner")
 /** Neden bu durumda: [{ id, label }] */

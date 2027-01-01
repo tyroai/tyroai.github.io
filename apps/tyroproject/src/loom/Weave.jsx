@@ -167,7 +167,7 @@ export const Weave = forwardRef(function Weave({ D, rows, bulges, look, pr, solo
   const lone = (i) => { if (!hold.current && !busy) eng.current.set({ row: i ?? (solo ? rowOf(solo) : null) }) }
 
   return (
-    <div ref={box} className="pl-weave" tabIndex={0} role="application" aria-roledescription="dokuma tezgâhı" aria-label="Kim, ne zaman, ne üzerinde" data-held={hint && !hint.key ? "" : undefined} data-hint={hint ? "" : undefined} data-preview={preview ? "" : undefined}
+    <div ref={box} className="pl-weave" tabIndex={0} role="application" aria-roledescription="atama tablosu" aria-label="Kim, ne zaman, ne üzerinde" data-held={hint && !hint.key ? "" : undefined} data-hint={hint ? "" : undefined} data-preview={preview ? "" : undefined}
       onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp} onPointerLeave={leave} onKeyDown={keys} onBlur={() => { if (!hold.current) { eng.current.set({ cursor: null }); tell(null) } }}>
       <canvas ref={cv} aria-hidden="true" />
       {TEAM.map((t) => <Name key={t.id} id={t.id} hot={bulges.some((b) => b.p === t.id)} end={ends.get(t.id)} onOpen={loupe.open} set={(el) => (el ? els.current.set(t.i, el) : els.current.delete(t.i))} onOver={lone} />)}

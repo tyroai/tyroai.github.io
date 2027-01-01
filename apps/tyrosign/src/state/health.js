@@ -7,7 +7,7 @@ import { releaseBanners, saveDark, setDesign, setFields } from "./actions.js"
 import { darkOk, KEY_LABEL, lateBanner } from "./select.js"
 
 const DARK = "#1f1f1f" // posta programlarının koyu zemini
-const NOMINAL = { mark: 8, photo: 22, banner: 52, qr: 7, ico: 1 } // gönderilen PNG/JPEG'in base64 ağırlığı, KB (ölçüldü)
+const NOMINAL = { mark: 8, photo: 22, banner: 52, qr: 7, web: 1, linkedin: 1 } // gönderilen PNG/JPEG'in base64 ağırlığı, KB (ölçüldü)
 /** Bayt: metin + görseller. Gerçek PNG/JPEG verisi olduğu gibi sayılır; önizleme SVG'si ve adresli görsel gönderilecek karşılığıyla */
 export const weigh = (html) => { let extra = 0; const text = html.replace(/<img[^>]*>/g, (m) => { const src = m.match(/src="([^"]*)"/)?.[1] ?? ""; if (/^data:image\/(png|jpeg)/.test(src)) return m; extra += (NOMINAL[m.match(/data-part="(\w+)"/)?.[1]] ?? 8) * 1024; return m.replace(src, "") }); return text.length + extra }
 const seen = new WeakMap()

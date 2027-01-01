@@ -1,8 +1,12 @@
 // tyro Stock demosunun dünyası — TAMAMEN KURGUSAL: boya ve yapı kimyasalları üreten hayalî bir grup.
 // Şirketler, tesis kodları, yerler ve tür kuralları tek yerde: ekranın eşlemeleri de veri üretici de buradan okur.
+// Öteki veri setlerinde yerler ve kodlar aynı kalır, şirketlerin adı ve grubu sektöre uyar (demoSets.js, ortak dünya).
 //
 // Tesis kodu konuşur: ülke (Türkiye'de il plakasıyla) + nokta + tür harfi + sıra.
 //   TR41.01 Kocaeli'deki ilk tesis · F fason üretici · D kiralık depo · G gümrüklü saha
+
+import { company } from '@tyro/world/companies.js';
+import { SECTOR } from './demoSets';
 
 const CITIES = {
   TR03: ['Afyonkarahisar', [38.76, 30.54]],
@@ -28,7 +32,7 @@ const COUNTRIES = {
   UZ: ['Özbekistan', 'Uzbekistan', [41.2, 64.2]],
 };
 /** şirket kodu → [ünvan, grup, seçim kutusundaki bölüm, para birimi, bir doların karşılığı] */
-const COMPANY = {
+const MAIN_COMPANY = {
   TYBO: ['TYRO Boya Sanayi A.Ş.', 'Boya', 'Türkiye', 'TRY', 40],
   TYYK: ['TYRO Yapı Kimyasalları A.Ş.', 'Yapı Kimyasalları', 'Türkiye', 'TRY', 40],
   TYIZ: ['TYRO Yalıtım Sistemleri A.Ş.', 'Yapı Kimyasalları', 'Türkiye', 'TRY', 40],
@@ -39,6 +43,9 @@ const COMPANY = {
   TYFA: ['TYRO Peintures Maroc SARL', 'Yapı Kimyasalları', 'Yurt dışı', 'MAD', 9.8],
   TYUZ: ['TYRO Qurilish MChJ', 'Yapı Kimyasalları', 'Yurt dışı', 'UZS', 12600],
 };
+const COMPANY = !SECTOR ? MAIN_COMPANY : Object.fromEntries(Object.entries(MAIN_COMPANY).map(([id, [, group, ...rest]]) => [id, [
+  SECTOR.firms[id] ?? company(id).name, { Boya: SECTOR.lines[0], 'Yapı Kimyasalları': SECTOR.lines[1] }[group] ?? group, ...rest,
+]]));
 
 export const COMPANIES = Object.fromEntries(Object.entries(COMPANY).map(([id, [name]]) => [id, name]));
 export const COMPANY_LIST = Object.entries(COMPANY).map(([id, [name, group, tab]], order) => ({ id, name, group, tab, order }));

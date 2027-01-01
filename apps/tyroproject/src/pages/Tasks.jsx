@@ -3,8 +3,8 @@ import { useMemo, useRef, useState } from "react"
 import Add01Icon from "@hugeicons/core-free-icons/Add01Icon"
 import ArrowLeft01Icon from "@hugeicons/core-free-icons/ArrowLeft01Icon"
 import ArrowRight01Icon from "@hugeicons/core-free-icons/ArrowRight01Icon"
-import { Button, Face, Field, Input, Menu, Pop, Select, groupBy, iso, num, parseIso } from "@tyro/ui"
-import { MEMBER, PHASES, PORTFOLIO, TEAM, TODAY, TODAY_D, actions, dOf, dateAt, openProject, setQuery, usePlan, when, yarn } from "@/state/index.js"
+import { Button, Face, Field, Input, Menu, Pop, Select, groupBy, iso, num, parseIso, useRoute } from "@tyro/ui"
+import { MEMBER, PHASES, PORTFOLIO, TEAM, TODAY, TODAY_D, actions, dOf, dateAt, openProject, openTask, usePlan, HOME, when, yarn } from "@/state/index.js"
 import { Bar, Card, Dot, Export, Lanes, None, PERSON_PICK, PHASE_PICK, PROJECT_PICK, Page, PickBar, Pills, STEPS, StepTag, Table, Who, finder, pickColumn, useLook, usePicks } from "@/look/parts.jsx"
 import { useSift } from "@/state/route.js"
 import "./pages.css"
@@ -45,20 +45,20 @@ export const StepPick = ({ t }) => <Menu label="Adım" items={stepMenu([t.id]).m
 
 export function List({ rows, project = true }) {
   const [live, picks] = usePicks(rows), ids = live.map((t) => t.id), run = (patch) => { actions.editTasks(ids, patch); picks.clear() }
-  return <Card light="liste"><Table min={project ? 56 : 44} rows={rows} label="Görevler" sortBy={["gun", 1]} columns={[
+  return <Card light="liste"><Table min={project ? 56 : 44} rows={rows} label="Görevler" sortBy={["gun", 1]} onPick={(t) => openTask(t.id)} picked={useRoute(HOME).query.gorev} columns={[
     pickColumn(picks),
     { key: "ad", title: "Görev", get: (t) => t.name, render: (t) => <b data-bitti={t.done || undefined}>{t.name}</b> },
-    ...(project ? [{ key: "proje", title: "Proje", width: "21%", get: (t) => t.prName, render: (t) => <Dot pr={t.pr} /> }] : []),
-    { key: "kisi", title: "Kişi", width: "19%", get: (t) => t.who, render: (t) => <Who id={t.p} s={26} sub={false} /> },
+    ...(project ? [{ key: "proje", title: "Proje", width: "21%", get: (t) => t.prName, render: (t) => <Dot pr={t.pr} link={false} /> }] : []),
+    { key: "kisi", title: "Kişi", width: "19%", get: (t) => t.who, render: (t) => <Who id={t.p} s={26} sub={false} link={false} /> },
     { key: "asama", title: "Aşama", width: "11%", get: (t) => t.k, render: (t) => PHASES[t.k] },
     { key: "gun", title: "Son gün", width: "10%", get: (t) => t.d, render: (t) => <span data-t={t.late ? "kotu" : undefined} className="pj-tarih">{when(t.d)}{t.late && <small data-t="kotu">{TODAY_D - t.d} gün geçti</small>}</span> },
     { key: "adim", title: "Adım", width: "12%", get: (t) => STEPS.findIndex((s) => s.id === t.step), render: (t) => <StepPick t={t} /> },
   ]} /><PickBar n={live.length} onClear={picks.clear}><Menu side="top" label="Adım" items={stepMenu(ids)}><button type="button">Adım</button></Menu><Menu side="top" label="Kişi" items={giveMenu(ids)}><button type="button">Devret</button></Menu><button type="button" onClick={() => run({ by: 7 })}>1 hafta ertele</button><button type="button" data-ana="" onClick={() => run({ step: "bitti" })}>Bitir</button></PickBar></Card>
 }
 const Board = ({ rows }) => <Lanes label="Görev panosu" onDrop={(t, l) => actions.editTasks([t.id], { step: l.id })} lanes={STEPS.map((s) => { const items = rows.filter((t) => t.step === s.id), late = items.filter((t) => t.late).length; return { id: s.id, name: s.label, tone: s.tone, items: s.id === "bitti" ? [...items].reverse() : items, note: late ? <span data-t="kotu">{late} gecikti</span> : null } })} card={(t) => (
-  <div>
-    <span className="fw-satir"><b data-bitti={t.done || undefined}>{t.name}</b></span>
-    <Dot pr={t.pr} />
+  <div className="pj-gorevkart">
+    <button type="button" className="pj-gorevkart-ad" data-bitti={t.done || undefined} onClick={() => openTask(t.id)}>{t.name}</button>
+    <Dot pr={t.pr} link={false} />
     <span className="fw-satir"><span className="pj-tarih" data-t={t.late ? "kotu" : undefined}>{when(t.d)}</span><Menu label="Kişi" items={giveMenu([t.id]).map((x) => ({ ...x, on: x.id === t.p }))}><button type="button" aria-label={`${t.who}, devret`}><Face name={t.who} photo={MEMBER.get(t.p)?.photo} size={26} /></button></Menu></span>
   </div>)} />
 
@@ -69,7 +69,7 @@ function Month({ rows, D }) {
       {["Pzt", "Sal", "Çar", "Per", "Cum"].map((x) => <em key={x}>{x}</em>)}
       {Array.from({ length: weeks * 7 }, (_, i) => d0 + i).filter((d, i) => i % 7 < 5).map((d) => { const x = dateAt(d), list = map[d] ?? []; return <section key={d} data-dis={x.getMonth() !== first.getMonth() || undefined} data-bugun={d === TODAY_D || undefined} data-ust={over === d || undefined} onDragOver={(e) => { e.preventDefault(); setOver(d) }} onDragLeave={() => setOver(null)} onDrop={(e) => { e.preventDefault(); setOver(null); if (held.current && held.current.d !== d) actions.editTasks([held.current.id], { d }) }}>
         <b>{x.getDate()}</b>{(stones[d] ?? []).map((t) => <button key={t.id} type="button" className="pj-ay-tas" onClick={() => openProject(t.pr, "tarihler")} data-tip={`${D.project(t.pr).name}: ${t.name}`}><i className="pj-tas" />{t.name}</button>)}
-        {list.slice(0, 3).map((t) => <button key={t.id} type="button" draggable onDragStart={(e) => { held.current = t; e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", t.id) }} data-bitti={t.done || undefined} data-t={t.late ? "kotu" : undefined} style={{ "--yarn": yarn(t.pr) }} data-tip={`${t.prName}, ${t.who}`} onClick={() => setQuery({ gorunum: "liste", q: t.name, durum: "hepsi" }, { replace: false })}>{t.name}</button>)}{list.length > 3 && <small>{list.length - 3} görev daha</small>}</section> })}
+        {list.slice(0, 3).map((t) => <button key={t.id} type="button" draggable onDragStart={(e) => { held.current = t; e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", t.id) }} data-bitti={t.done || undefined} data-t={t.late ? "kotu" : undefined} style={{ "--yarn": yarn(t.pr) }} data-tip={`${t.prName}, ${t.who}`} onClick={() => openTask(t.id)}>{t.name}</button>)}{list.length > 3 && <small>{list.length - 3} görev daha</small>}</section> })}
     </div>
   </Card>
 }

@@ -1,3 +1,4 @@
+import { MEASURE } from '../demoSets';
 import { useEffect, useMemo, useState } from 'react';
 import { fN, pct } from '../lib/format';
 import { notify } from '../lib/notify';
@@ -43,7 +44,7 @@ function Report() {
   };
   return (
     <section className="cd-tablecard" data-fill="" aria-label="Stok durum raporu">
-      <header className="cd-tablebar"><div><h2>{dmy(date)} stoğu</h2><span role="status">{num(s.q)} kg, {mali ? 'mali tarihe göre' : 'fiili tarihe göre'}{VENDORS[vendors] && `, ${VENDORS[vendors]}`}{PRICES[prices] && `, ${PRICES[prices]}`}</span></div><div className="cd-tabletools">{vendors === 'fail' && <Btn icon="refresh" onClick={retryVendors}>Satıcıları yeniden oku</Btn>}{prices === 'fail' && <Btn icon="refresh" onClick={retryPrices}>Fiyatları yeniden oku</Btn>}<Seg label="Kırılım" value={by} onChange={setBy} options={VIEWS} /><Btn icon="xls" disabled={waiting} title={waiting ? 'Satıcı ve fiyatlar okununca indirilebilir' : undefined} onClick={save}>Excel</Btn></div></header>
+      <header className="cd-tablebar"><div><h2>{dmy(date)} stoğu</h2><span role="status">{num(s.q)} {MEASURE.word}, {mali ? 'mali tarihe göre' : 'fiili tarihe göre'}{VENDORS[vendors] && `, ${VENDORS[vendors]}`}{PRICES[prices] && `, ${PRICES[prices]}`}</span></div><div className="cd-tabletools">{vendors === 'fail' && <Btn icon="refresh" onClick={retryVendors}>Satıcıları yeniden oku</Btn>}{prices === 'fail' && <Btn icon="refresh" onClick={retryPrices}>Fiyatları yeniden oku</Btn>}<Seg label="Kırılım" value={by} onChange={setBy} options={VIEWS} /><Btn icon="xls" disabled={waiting} title={waiting ? 'Satıcı ve fiyatlar okununca indirilebilir' : undefined} onClick={save}>Excel</Btn></div></header>
       {by === 'flat' ? <Flat rows={rows} cols={cols} shown={shown} pending={extra} /> : <Tree key={by} rows={rows} levels={LEVELS[by]} total={s} date={date} />}
     </section>
   );
@@ -74,7 +75,7 @@ function Tree({ rows, levels, total, date }) {
         })}</tbody>
         <tfoot><tr><th scope="row">Toplam</th>{cols.order.map((k) => (k === 'q' ? <td key={k} data-num="">{num(total.q)}</td> : k === 'c' ? <td key={k} data-num="">{fN(total.lines)}</td> : <td key={k} />))}</tr></tfoot>
       </table></div>
-      <div className="tc-pager"><small>{fN(roots.length)} kayıt, miktarlar kg. Satırı açınca alt kırılımı görünür.</small><ColumnNote cols={cols} />{open.size > 0 && <Btn size="sm" onClick={() => setOpen(new Set())}>Hepsini kapat</Btn>}</div>
+      <div className="tc-pager"><small>{fN(roots.length)} kayıt, miktarlar {MEASURE.word}. Satırı açınca alt kırılımı görünür.</small><ColumnNote cols={cols} />{open.size > 0 && <Btn size="sm" onClick={() => setOpen(new Set())}>Hepsini kapat</Btn>}</div>
     </>
   );
 }

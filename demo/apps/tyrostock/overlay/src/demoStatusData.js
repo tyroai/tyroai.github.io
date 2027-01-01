@@ -2,6 +2,7 @@
 // bugün yaşlandırma raporuyla aynı satırlar; geçmişte o gün elde olan partiler ve artık tükenmiş eski partiler.
 // Rastgelelik kod metninden türer: aynı gün hep aynı raporu verir. Ağ yok.
 import { TRADERS, NON_STOCK, PRODUCTS, SEEDS, batchCode, buildRawRecords, hashStr, rnd } from './demoStockData';
+import { SECTOR, SPARE_CODE, MEASURE } from './demoSets';
 import { COMPANY_LIST, TRY_PER_USD, currencyOf } from './demoWorld';
 
 const DAY = 86_400_000;
@@ -18,7 +19,7 @@ export const DEFAULT_COMPANIES = ['TYBO', 'TYYK', 'TYIT', 'TYPL'];
 export function comparisonDay(today, list) { return (list.find(([, v]) => utc(today) - utc(v) >= 7 * DAY) || list[0])[1]; }
 
 // ── Satıcılar: menşeye göre ──
-const VENDORS = {
+const MAIN_VENDORS = {
   'Türkiye': [['T-1010', 'Beyazdere Mineral Ltd. Şti.'], ['T-1024', 'Kuzeyışık Kimya A.Ş.'], ['T-1038', 'Onyedi Reçine San. A.Ş.'], ['T-1052', 'Taşkıran Çimento Ürünleri A.Ş.']],
   'İtalya': [['T-2010', 'Colorificio Montelume S.r.l.'], ['T-2024', 'Resine Vallechiara S.p.A.']],
   'İspanya': [['T-2110', 'Minerales Valdeluna S.L.']], Almanya: [['T-2210', 'Rheinblick Feinchemie GmbH'], ['T-2224', 'Nordhafen Pigmente GmbH']],
@@ -26,23 +27,29 @@ const VENDORS = {
   'Çin': [['T-3210', 'Yunlan Pigment Co. Ltd.']], Japonya: [['T-3310', 'Shirakumo Kasei K.K.']], Hindistan: [['T-3410', 'Suryodaya Cellulose Pvt. Ltd.']], 'Mısır': [['T-4110', 'Wadi Abyad Cement Co.']],
   Fas: [['T-4210', 'Atlas Blanc Mortiers SARL']], 'Özbekistan': [['T-4310', 'Zarkent Qurilish MChJ']],
 };
+const FIRST_CODE = Object.fromEntries(Object.entries(MAIN_VENDORS).map(([c, list]) => [c, Number(list[0][0].slice(2))]));
+/** Sektörün satıcıları: kodun başı menşeyi söyler, sonu ana setinkinden farklıdır */
+const VENDORS = SECTOR ? Object.fromEntries(Object.entries(SECTOR.sellers).map(([c, names]) => [c, names.map((name, i) => [`T-${FIRST_CODE[c] + 5 + i * 14}`, name])])) : MAIN_VENDORS;
 const SUPPLIERS = Object.fromEntries(Object.values(VENDORS).flat());
 const TERMS = { FOB: 'FOB, gemi güvertesinde teslim', CIF: 'CIF, bedel, sigorta ve navlun dahil', CFR: 'CFR, bedel ve navlun dahil', DAP: 'DAP, belirtilen yerde teslim', EXW: 'EXW, işyerinde teslim' };
 const MODES = { SEA: 'Denizyolu', ROAD: 'Karayolu', RAIL: 'Demiryolu' };
 const SHIPS = ['MV Lacivert', 'MV Boreal Lantern', 'MV Porto Chiaro', 'MV Kuzey Feneri', 'MV Silk Coral', 'MV Nordlys Bay', 'MV Ege Rüzgârı'];
 
 // ── Mal kartı: [ad, birim, l1..l5, emanet] ──
+const PIECES = MEASURE.code !== 'KG';
 const CARD = new Map([
-  ...[...PRODUCTS, ...SEEDS].map((p) => [p[0], [p[1], 'KG', p[2], p[3], p[4], p[5], p[6], 0]]),
-  ...NON_STOCK.map((p) => [p[0], [p[1], 'Adet', p[2], p[3], p[4], p[5], p[6], 0]]),
+  ...[...PRODUCTS, ...SEEDS].map((p) => [p[0], [p[1], MEASURE.code, p[2], p[3], p[4], p[5], p[6], 0]]),
+  ...NON_STOCK.map((p) => [p[0], [p[1], PIECES ? 'Rulo' : 'Adet', p[2], p[3], p[4], p[5], p[6], 0]]),
 ]);
 /** Emanet mal: depoda durur ama bizim değil; yaşlandırma raporuna girmez */
-const HELD = [
+const MAIN_HELD = [
   ['290110', 'Emanet Seramik Karo 60×60', ['Yapı Kimyasalı', 'Emanet', 'Seramik Karo', '60×60', 'Müşteri malı'], 'TYLJ', 'TR07.D1', 'N1', 214_000],
   ['290210', 'Emanet Taş Yünü Levha', ['Yapı Kimyasalı', 'Emanet', 'Yalıtım Levhası', '5 cm', 'Müşteri malı'], 'TYIZ', 'TR81.01', 'D2', 96_000],
   ['390110', 'Emanet Beyaz Çimento', ['Hammadde', 'Emanet', 'Beyaz Çimento', '52,5 R', 'Müşteri malı'], 'TYYK', 'TR38.01', 'Y2', 380_000],
 ];
-HELD.forEach(([id, name, l]) => CARD.set(id, [name, 'KG', ...l, 1]));
+/** Sektörde emanet aynı üç depoda durur: [kod, ad, grup sırası, seviye 3, seviye 4, miktar] */
+const HELD = SECTOR ? SECTOR.held.map(([id, name, g, l3, l4, q], i) => [id, name, [SECTOR.l1[g], 'Emanet', l3, l4, 'Müşteri malı'], ...[['TYLJ', 'TR07.D1', 'N1'], ['TYIZ', 'TR81.01', 'D2'], ['TYYK', 'TR38.01', 'Y2']][i], q]) : MAIN_HELD;
+HELD.forEach(([id, name, l]) => CARD.set(id, [name, MEASURE.code, ...l, 1]));
 
 // ── Raflar: şirket + depo + ürün; her rafın bugünkü partileri ve geçmişte dönen partileri vardır ──
 let SHELVES = null;
@@ -62,9 +69,10 @@ function shelves() {
   return SHELVES;
 }
 
-/** Yapı sezonu: mamul bahardan önce dolar, hammadde ondan bir ay önce */
-const PEAK = { 1: 3.4, 2: 4, 3: 2.3 };
-const season = (item, ms) => { const d = new Date(ms), m = d.getUTCMonth() + d.getUTCDate() / 31; return 1 + 0.2 * Math.cos(((m - (PEAK[item[0]] || 3)) / 12) * 2 * Math.PI); };
+/** Yapı sezonu: mamul bahardan önce dolar, hammadde ondan bir ay önce. Sektörde her grubun kendi zirvesi var. */
+const PEAK = SECTOR ? Object.fromEntries([...CARD].map(([id, c]) => [id, SECTOR.peak[SECTOR.l1.indexOf(c[2])]])) : { 1: 3.4, 2: 4, 3: 2.3 };
+const peakOf = (item) => (SECTOR ? PEAK[item] : PEAK[item[0]]) ?? 3;
+const season = (item, ms) => { const d = new Date(ms), m = d.getUTCMonth() + d.getUTCDate() / 31; return 1 + 0.2 * Math.cos(((m - peakOf(item)) / 12) * 2 * Math.PI); };
 /** Yumuşak dalga: rafın stoğu haftalar içinde dolup boşalır; bugün sıfırdır ki rakamlar yaşlandırma raporuyla tutsun */
 function wave(key, ago) { const x = ago / 38, i = Math.floor(x), t = x - i, k = t * t * (3 - 2 * t), v = (n) => rnd(`${key}:w${n}`) - 0.5; return (v(i) * (1 - k) + v(i + 1) * k) * Math.min(1, ago / 25); }
 
@@ -75,7 +83,7 @@ function lotsAt(s, ago, today) {
   const held = s.lots.filter((l) => l.age >= ago).map((l) => [l, l.q * (1 + 0.55 * (ago / Math.max(l.age, 1)) * rnd(l.batch))]);
   const target = s.now * (season(s.item, utc(today) - ago * DAY) / season(s.item, utc(today))) * (1 - Math.min(0.3, ago / 365 * 0.07)) * (1 + 1.1 * wave(s.key, ago));
   const gap = target - held.reduce((t, [, q]) => t + q, 0);
-  if (gap < 500) return held;
+  if (gap < (PIECES ? Math.max(1, s.now * 0.02) : 500)) return held;
   // Tükenmiş partiler: raf boyunca art arda gelir, birbirinin üstüne biner
   const period = between(46, 82, `${s.key}:p`), life = period * between(1.35, 1.9, `${s.key}:l`), shift = between(2, period, `${s.key}:s`);
   const from = Math.max(0, Math.ceil((ago - shift - life) / period)), to = Math.floor((ago - shift) / period), old = [];
@@ -92,7 +100,7 @@ const DIMS = new Map();   // satıcı ve fiyat istekleri satırı boyut koduyla 
 const dimOf = (s, l) => { const id = `DIM-${hashStr(`${s.key}|${l.batch}`).toString(36).toUpperCase()}`; if (!DIMS.has(id)) DIMS.set(id, { s, l }); return id; };
 /** Mali tarih, fiili hareketi birkaç gün geriden izler */
 const agoOf = (date, today, mali) => Math.round((utc(today) - utc(date)) / DAY) + (mali ? 3 : 0);
-const wanted = (idari) => (s) => idari || !s.item.startsWith('8');
+const wanted = (idari) => (s) => idari || !SPARE_CODE.test(s.item);
 
 function report({ company, date, compare, mali, idari }) {
   const today = localToday(), at = agoOf(date, today, mali), was = compare ? agoOf(compare, today, mali) : null;
@@ -125,7 +133,7 @@ const prices = ({ company, rows }) => {
   const [cur, rate] = currencyOf(company);
   return { company, currency: [cur, 'USD'], closing: null, rows: rows.map(([, dim]) => { const d = DIMS.get(dim); if (!d) return 0; const buy = d.l.price * between(0.9, 0.99, `${dim}:b`), cost = d.l.price * between(1, 1.06, `${dim}:c`); return [round(buy * rate, 1e4), round(buy, 1e4), round(cost * rate, 1e4), round(cost, 1e4)]; }) };
 };
-const chain = ({ company, rows }) => ({ company, rows: rows.map(([item, dim]) => { const d = DIMS.get(dim); if (!d) return 0; const usd = d.l.price * between(0.82, 0.93, `${dim}:f`); return item.startsWith('8') ? [round(usd * TRY_PER_USD, 100), 'TRY', 'Adet'] : d.l.origin === 'Türkiye' ? [round(usd * TRY_PER_USD, 100), 'TRY', 'KG'] : [round(usd * 1000, 1), 'USD', 'TON']; }) });
+const chain = ({ company, rows }) => ({ company, rows: rows.map(([item, dim]) => { const d = DIMS.get(dim); if (!d) return 0; const usd = d.l.price * between(0.82, 0.93, `${dim}:f`); return SPARE_CODE.test(item) ? [round(usd * TRY_PER_USD, 100), 'TRY', PIECES ? 'Rulo' : 'Adet'] : d.l.origin === 'Türkiye' ? [round(usd * TRY_PER_USD, 100), 'TRY', MEASURE.code] : PIECES ? [round(usd, 100), 'USD', MEASURE.code] : [round(usd * 1000, 1), 'USD', 'TON']; }) });
 
 /** Son 12 ay sonu + rapor günü */
 function course({ company, date, mali, idari }) {

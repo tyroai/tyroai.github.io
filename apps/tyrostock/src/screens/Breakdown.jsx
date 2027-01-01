@@ -1,3 +1,4 @@
+import { MEASURE } from '../demoSets';
 import { useMemo, useState } from 'react';
 import { BK } from '../lib/aging';
 import { TABS, breakdownPdf, breakdownXlsx, pivotOf, sortPivot, totalsOf } from '../lib/breakdown';
@@ -8,7 +9,7 @@ import { useColumns } from '../lib/useColumns';
 import { Age, AgingBar, AgingLegend, Btn, Card, ColumnNote, SearchField, Seg, SortTh } from '../components/ui';
 import { hasWords, words } from '../lib/text';
 
-const BAND = Object.fromEntries(BK.map((b) => [b.k, b])), KEYS = ['total', 'totalVal', 'avg', ...BK.map((b) => b.k), 'bar', 'share'], HEAD = { total: 'Miktar (kg)', totalVal: 'Değer', avg: 'Ort. yaş' };
+const BAND = Object.fromEntries(BK.map((b) => [b.k, b])), KEYS = ['total', 'totalVal', 'avg', ...BK.map((b) => b.k), 'bar', 'share'], HEAD = { total: `Miktar (${MEASURE.word})`, totalVal: 'Değer', avg: 'Ort. yaş' };
 export function Breakdown() {
   const { gRows, D, filterCount, query } = useStock();
   const [id, setId] = useState('grp'), [sort, setSort] = useState({ k: 'total', dir: -1 }), [q, setQ] = useState(''), cols = useColumns('kirilim', KEYS);
@@ -19,7 +20,7 @@ export function Breakdown() {
   const share = (v) => (t.total > 0 ? (v / t.total) * 100 : 0);
   const cell = {
     total: (r) => <b>{fN(r.total)}</b>, totalVal: (r) => `$${fN(r.totalVal)}`, avg: (r) => <Age d={r.avg} />, share: (r) => pct(share(r.total)),
-    bar: (r) => <AgingBar thin ag={r.ag} total={r.total} unit={(v) => `${fN(v)} kg`} />,
+    bar: (r) => <AgingBar thin ag={r.ag} total={r.total} unit={(v) => `${fN(v)} ${MEASURE.word}`} />,
   };
   const band = (r, k, foot) => (r.ag[k] ? <>{fN(r.ag[k])}{!foot && <small>{pct((r.ag[k] / r.total) * 100, 0)}</small>}</> : '–');
   const cells = (r, foot) => cols.order.map((k) => <td key={k} className={k === 'bar' ? 'bd-bar' : undefined} data-num={k === 'bar' ? undefined : ''} data-zero={BAND[k] && !r.ag[k] ? '' : undefined}>{cell[k] ? cell[k](r) : band(r, k, foot)}</td>);
@@ -37,7 +38,7 @@ export function Breakdown() {
         </table></div>
         <div className="tc-pager"><small>Yüzdeler satırın kendi toplamına göredir.</small><ColumnNote cols={cols} /></div>
       </section>
-      <Card title={`İlk ${top.length}`} note="miktara göre, yaş dağılımıyla"><ol className="bd-top">{top.map((r) => <li key={r.n}><b title={r.n}>{r.n}</b><div><span style={{ width: `${Math.max(1, (r.total / max) * 100)}%` }}><AgingBar ag={r.ag} total={r.total} /></span></div><span className="num">{fN(r.total)} kg</span><span className="num">{pct(share(r.total))}</span><Age d={r.avg} /></li>)}</ol><AgingLegend /></Card>
+      <Card title={`İlk ${top.length}`} note="miktara göre, yaş dağılımıyla"><ol className="bd-top">{top.map((r) => <li key={r.n}><b title={r.n}>{r.n}</b><div><span style={{ width: `${Math.max(1, (r.total / max) * 100)}%` }}><AgingBar ag={r.ag} total={r.total} /></span></div><span className="num">{fN(r.total)} {MEASURE.word}</span><span className="num">{pct(share(r.total))}</span><Age d={r.avg} /></li>)}</ol><AgingLegend /></Card>
     </>
   );
 }

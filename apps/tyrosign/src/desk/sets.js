@@ -3,11 +3,11 @@ import { flushSync } from "react-dom"
 import { isCalm } from "@tyro/ui"
 
 export const SETS = [
-  { id: "isik", label: "Işık", signature: "cizgi", card: "ufuk", art: "demet", paper: "mat" }, { id: "matbaa", label: "Matbaa", signature: "kunye", card: "kolofon", art: "topografya", paper: "kabartma" },
-  { id: "damga", label: "Kartvizit", signature: "kartvizit", card: "damga", art: "halka", paper: "kabartma" }, { id: "atolye", label: "Atölye", signature: "portre", card: "pencere", art: "murekkep", paper: "mat" },
+  { id: "isik", label: "Işık", signature: "cizgi", card: "ufuk", art: "demet", paper: "mat" }, { id: "matbaa", label: "Matbaa", signature: "antet", card: "kolofon", art: "topografya", paper: "kabartma" },
+  { id: "damga", label: "Dijital kart", signature: "dijital", card: "damga", art: "halka", paper: "kabartma" }, { id: "atolye", label: "Atölye", signature: "portre", card: "pencere", art: "murekkep", paper: "mat" },
   { id: "sinir", label: "Kurumsal", signature: "kurumsal", card: "dikey", art: "cini", paper: "mat" }, { id: "perde", label: "Perde", signature: "ters", card: "perde", art: "dokuma", paper: "yaldiz" },
   { id: "deniz", label: "Deniz", signature: "afis", card: "ufuk", art: "dalga", paper: "mat" }, { id: "gece", label: "Gece", signature: "fisilti", card: "kolofon", art: "takimyildiz", paper: "yaldiz" },
-  { id: "gazete", label: "İki yüz", signature: "ikiyuz", card: "dikey", art: "murekkep", paper: "mat" }, { id: "monogram", label: "Karekod", signature: "karekod", card: "pencere", art: "dalga", paper: "kabartma" },
+  { id: "gazete", label: "Gece kartı", signature: "gecekart", card: "dikey", art: "murekkep", paper: "mat" }, { id: "monogram", label: "Karekod", signature: "karekod", card: "pencere", art: "dalga", paper: "kabartma" },
 ]
 /** Kimliğe en yakın takım (yoksa imzası aynı olan) */
 export const setAt = (me) => { const full = SETS.findIndex((s) => s.signature === me.signature && s.card === me.card && s.art === me.art); return full >= 0 ? full : Math.max(0, SETS.findIndex((s) => s.signature === me.signature)) }

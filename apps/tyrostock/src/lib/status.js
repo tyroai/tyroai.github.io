@@ -1,6 +1,6 @@
 import { CLL as CITY_LL, COUNTRY_LL, placeOf } from '../demoWorld';
 
-const MASS = { KG: 1, TON: 1000, MT: 1000, GR: 0.001 };
+import { MASS, SAMPLE_CODE } from '../demoSets';
 export const NONE = '(boş)';
 
 export { CITY_LL, placeOf };
@@ -14,7 +14,7 @@ export function expand(rep) {
     const trader = rep.projects?.[proj] || '', main = T[trader]?.[1] || trader, b = rep.batches?.[`${item}|${batch}`] || [], [freight = null, insurance = null] = rep.costs?.[proj] || [];
     out.push({
       pid: `${item}|${name}`, did: `${depot}|${rep.depots?.[depot] || ''}`, sid: `${site}|${siteName}`,
-      co: rep.company, item, name: name || item, unit: unit || '', mass: f > 0, l1, l2, l3: l3 || NONE, l4: l4 || NONE, l5: l5 || NONE, dep: dep === 1, seed: item.startsWith('T'),
+      co: rep.company, item, name: name || item, unit: unit || '', mass: f > 0, l1, l2, l3: l3 || NONE, l4: l4 || NONE, l5: l5 || NONE, dep: dep === 1, seed: SAMPLE_CODE.test(item),
       batch, color, size, site, siteName: siteName || NONE, depot, depotName: rep.depots?.[depot] || depot || NONE, pack, proj, trader, traderName: T[trader]?.[0] || trader || NONE, mainName: T[main]?.[0] || main || NONE,
       entry: b[0] || '', ship: b[1] || '', decl: b[2] || '', dim, freight, insurance, vend: '', vendName: '', vendMore: 0, term: '', mode: '', buy: null, buyR: null, cost: null, costR: null, total: null, totalR: null, cur: '', curR: '', first: null, firstUnit: '', country: pl.country, city: pl.city, stock: q, q: f ? q * f : q, q0: f ? q0 * f : q0,
     });

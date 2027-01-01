@@ -58,16 +58,8 @@ export const EXPENSE_CATEGORY_PAIRS = [
 
 export const EXPENSE_CATEGORIES = EXPENSE_CATEGORY_PAIRS.map(([title]) => title)
 
-export const COMPANIES = {
-  "TYTC": "TYRO TECH YAZILIM DANIŞMANLIK HİZMETLERİ TİCARET A.Ş.",
-  "TYBO": "TYRO BOYA SANAYİ A.Ş.",
-  "TYYK": "TYRO YAPI KİMYASALLARI A.Ş.",
-  "TYIZ": "TYRO YALITIM SİSTEMLERİ A.Ş.",
-  "TYLJ": "TYRO LOJİSTİK VE DEPOLAMA A.Ş.",
-  "TYDZ": "TYRO DENİZCİLİK VE DIŞ TİCARET A.Ş.",
-  "TYEN": "TYRO ENERJİ ÜRETİM A.Ş.",
-  "TYHL": "TYRO HOLDİNG A.Ş."
-}
+import { GROUP_COMPANIES } from "../../demo/fictional.mjs"
+export const COMPANIES = GROUP_COMPANIES
 
 export const COMPANY_CODES = Object.keys(COMPANIES)
 

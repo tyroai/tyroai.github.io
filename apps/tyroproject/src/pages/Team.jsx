@@ -10,7 +10,7 @@ import { useSift } from "@/state/route.js"
 import "./pages.css"
 
 const Loom = lazy(() => import("./Loom.jsx"))
-const LOOKS = [{ id: "doluluk", label: "Doluluk" }, { id: "kisiler", label: "Kişiler" }, { id: "tezgah", label: "Tezgâh" }]
+const LOOKS = [{ id: "doluluk", label: "Doluluk" }, { id: "kisiler", label: "Kişiler" }, { id: "tezgah", label: "Atamalar" }]
 const KIND = [{ id: "sikisan", label: "Sıkışan", tone: "var(--fv-neg)", ok: (p) => p.bulges.length > 0 }, { id: "bos", label: "Yeri olan", tone: "var(--fv-pos)", ok: (p) => p.room >= 25 }, { id: "izinli", label: "İzni yaklaşan", tone: "var(--fv-warn)", ok: (p) => p.leaves.some((l) => l.d0 < NEAR * 7) }]
 const SPAN = 16
 const first = (p) => MEMBER.get(p).first

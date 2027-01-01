@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { fN, fmtTon, pct, splitUnit } from '../lib/format';
+import { columnScale, fN, fmtTon, pct, splitUnit } from '../lib/format';
 import { applyView, byQty, densityOf, dmy, groupBy, growth, held, ITEM_FIELDS, LEVEL, levelOf, NONE, placesOf, summary } from '../lib/status';
 import { useStatus } from '../lib/statusStore';
 import { ScaleLegend, StatusFrame, signed, ton } from '../components/StatusBits';
@@ -77,17 +77,16 @@ function Products({ rows }) {
 }
 
 const MON = ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'];
-const bin = (v) => { const t = v / 1e6; return (Math.abs(t) < 10 ? t.toFixed(1) : t.toFixed(0)).replace('.', ',').replace('-', '−'); };
 function Trend() {
-  const { trend, run, view } = useStatus(), outside = Object.entries(view.f).some(([k, v]) => v && !ITEM_FIELDS.has(k)), max = Math.max(...(trend || []).map((p) => p.q), 0), big = max >= 1e6;
+  const { trend, run, view } = useStatus(), outside = Object.entries(view.f).some(([k, v]) => v && !ITEM_FIELDS.has(k)), max = Math.max(...(trend || []).map((p) => p.q), 0), [unit, top] = columnScale(max);
   const [first, last] = trend ? [trend[0], trend[trend.length - 1]] : [], avg = trend?.length ? trend.reduce((s, p) => s + p.q, 0) / trend.length : 0;
   return (
-    <Card title="12 aylık seyir" note={big ? 'ay sonu stoğu, bin ton' : 'ay sonu stoğu, ton'} info="Her sütun o ay sonundaki stoktur, son sütun rapor günüdür. Renk, o günün stoğunu grafikteki sütunların ortalamasıyla karşılaştırır: mavi ortalamanın altı, turuncu üstüdür." right={<ScaleLegend scale={LEVEL} label="Renk: ortalamaya göre stok" />}>
+    <Card title="12 aylık seyir" note={`ay sonu stoğu, ${unit}`} info="Her sütun o ay sonundaki stoktur, son sütun rapor günüdür. Renk, o günün stoğunu grafikteki sütunların ortalamasıyla karşılaştırır: mavi ortalamanın altı, turuncu üstüdür." right={<ScaleLegend scale={LEVEL} label="Renk: ortalamaya göre stok" />}>
       {outside && <p className="sx-hint">Seyir yalnız şirket ve ürün filtrelerine uyar; yer, sorumlu ve proje seçimi burada uygulanmaz.</p>}
       {trend ? (
         <>
           <figure className="sx-cols st-trend" style={{ '--n': trend.length }} aria-label="Ay sonu stokları">
-            {trend.map((p, i) => { const end = i === trend.length - 1; return <div key={p.date} data-now={end ? '' : undefined} data-tip={`${dmy(p.date)}\n${ton(p.q, fmtTon)}${avg > 0 ? ` · ortalamanın ${pct((Math.abs(p.q - avg) / avg) * 100)} ${p.q < avg ? 'altında' : 'üstünde'}` : ''}`}><span>{big ? bin(p.q) : fN(p.q / 1000)}</span><i style={{ height: `${max > 0 && p.q > 0 ? Math.max(1, (p.q / max) * 100) : 0}%`, background: levelOf(p.q, avg).c }} /><small>{end ? `${Number(p.date.slice(8))} ${MON[p.date.slice(5, 7) - 1]}` : MON[p.date.slice(5, 7) - 1]}</small></div>; })}
+            {trend.map((p, i) => { const end = i === trend.length - 1; return <div key={p.date} data-now={end ? '' : undefined} data-tip={`${dmy(p.date)}\n${ton(p.q, fmtTon)}${avg > 0 ? ` · ortalamanın ${pct((Math.abs(p.q - avg) / avg) * 100)} ${p.q < avg ? 'altında' : 'üstünde'}` : ''}`}><span>{top(p.q)}</span><i style={{ height: `${max > 0 && p.q > 0 ? Math.max(1, (p.q / max) * 100) : 0}%`, background: levelOf(p.q, avg).c }} /><small>{end ? `${Number(p.date.slice(8))} ${MON[p.date.slice(5, 7) - 1]}` : MON[p.date.slice(5, 7) - 1]}</small></div>; })}
           </figure>
           <p className="st-foot">Ortalama {ton(avg, fmtTon)}. {dmy(first.date)} gününden bu yana {signed(last.q - first.q, fmtTon).replaceAll(' ', '\u00a0')}{growth(last.q, first.q) != null && ` (${growth(last.q, first.q) >= 0 ? '+' : '−'}${pct(Math.abs(growth(last.q, first.q)))})`}</p>
         </>

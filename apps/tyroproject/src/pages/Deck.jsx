@@ -11,7 +11,6 @@ import { Button, Orb, day, go, useKeys } from "@tyro/ui"
 import { TODAY, actions, usePlan } from "../state/index.js"
 import { useDecisions } from "./Deck.decide.jsx"
 import { SCENES, Scene } from "./Deck.scenes.jsx"
-import "./Milestones.css"
 import "./Deck.css"
 
 const N = SCENES.length
@@ -22,7 +21,7 @@ export default function Deck({ at }) {
   // Tuvaller önce fotoğrafa çevrilir: PDF on kat küçülür (⌘P de buradan geçer; menüden yazdırma doğrudan tuvali basar)
   const print = async () => {
     flushSync(() => setPaper(true))
-    await Promise.all([...document.querySelectorAll(".pz-print canvas")].map(async (c) => {
+    await Promise.all([...document.querySelectorAll(".pz-print .pz-scene > canvas")].map(async (c) => {
       const t = Object.assign(document.createElement("canvas"), { width: c.width, height: c.height }), g = t.getContext("2d"), img = new Image()
       g.fillStyle = "#fff"; g.fillRect(0, 0, t.width, t.height); g.drawImage(c, 0, 0)
       img.src = t.toDataURL("image/jpeg", 0.93); await img.decode(); c.after(img); c.style.display = "none"
@@ -30,7 +29,7 @@ export default function Deck({ at }) {
     window.print()
   }
   useKeys({ arrowright: () => to(at + 1), arrowleft: () => to(at - 1), pagedown: () => to(at + 1), pageup: () => to(at - 1), " ": (e) => (e.target.closest?.("button") ? false : to(at + 1)), home: () => to(1), end: () => to(N), f: () => { wide() }, p: print, "mod+p": print, escape: () => { if (!full) return false; wide(); return true } })
-  useEffect(() => { const f = () => { if (!document.fullscreenElement) setFull(false) }; document.addEventListener("fullscreenchange", f); return () => document.removeEventListener("fullscreenchange", f) }, [])
+  useEffect(() => { const f = () => { if (!document.fullscreenElement) setFull(false) }; document.addEventListener("fullscreenchange", f); return () => { document.removeEventListener("fullscreenchange", f); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}) } }, []) // slayttan ayrıntıya gidilince tam ekran da kapanır
   // Yazdır ve ⌘P: altı sahne aydınlık kâğıtta, hepsi birden
   useEffect(() => {
     const on = () => flushSync(() => setPaper(true)), off = () => setPaper(false)

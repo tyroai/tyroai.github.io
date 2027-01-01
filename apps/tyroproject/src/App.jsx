@@ -12,7 +12,7 @@ import Wallet01Icon from "@hugeicons/core-free-icons/Wallet01Icon"
 import { ME } from "@tyro/world"
 import { go as goTo, Shell, startOver, useKeys, usePhone, useRoute } from "@tyro/ui"
 import { SetPicker, setMenu } from "@tyro/ui/SetPicker.jsx"
-import { HOME, MEMBER, PROJECT, actions, usePlan, view } from "@/state/index.js"
+import { HOME, MEMBER, PROJECT, actions, setQuery, usePlan, view } from "@/state/index.js"
 import { useAsk } from "@/state/ask.jsx"
 import { useInsights } from "@/state/insights.jsx"
 import { tourOf } from "@/state/tour.jsx"
@@ -29,6 +29,7 @@ const PAGES = {
   sunum: page(() => import("@/pages/Report.jsx"), "Report"),
 }
 const DETAIL = { projeler: page(() => import("@/pages/ProjectPage.jsx"), "ProjectPage"), ekip: page(() => import("@/pages/PersonPage.jsx"), "PersonPage") }
+const TaskLens = page(() => import("@/pages/TaskLens.jsx"), "TaskLens"), closeTask = () => setQuery({ gorev: null })
 const KNOWN = { projeler: PROJECT, ekip: MEMBER }
 
 export function App() {
@@ -43,7 +44,7 @@ export function App() {
     { id: "genel", label: "Genel bakış", icon: DashboardSquare01Icon, bar: true },
     { id: "projeler", label: "Projeler", icon: FolderLibraryIcon, count: t.active + t.waiting, bar: true, group: "İş" },
     { id: "gorevler", label: "Görevler", icon: CheckListIcon, count: D.tasks().filter((x) => !x.done).length, bar: true, group: "İş" },
-    { id: "taslar", label: "Taşlar", icon: Flag02Icon, count: t.atRisk, lit: t.atRisk > 0, group: "İş" },
+    { id: "taslar", label: "Kilometre taşları", icon: Flag02Icon, count: t.atRisk, lit: t.atRisk > 0, group: "İş" },
     { id: "ekip", label: "Ekip", icon: UserGroupIcon, count: t.squeezed, lit: t.squeezed > 0, bar: true, group: "Kaynak" },
     { id: "butce", label: "Bütçe", icon: Wallet01Icon, group: "Kaynak" },
     { id: "sunum", label: "Sunum", icon: Presentation01Icon, group: "Kaynak" },
@@ -58,6 +59,7 @@ export function App() {
   return (
     <Shell app="project" me={ME} nav={nav} page={at} onGo={move} crumbs={crumbs} tyro={tyro} tour={tour} ask={ask} menu={menu} actions={<SetPicker />}>
       <Suspense fallback={null}>{Detail ? <Detail key={open} id={open} query={query} /> : <Page pick={query.kisi ?? query.proje} at={Math.min(6, Math.max(1, Number(parts[1]) || 1))} />}</Suspense>
+      {query.gorev && <Suspense fallback={null}><TaskLens key={query.gorev} id={query.gorev} onClose={closeTask} /></Suspense>}
     </Shell>
   )
 }

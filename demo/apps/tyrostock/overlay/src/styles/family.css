@@ -117,3 +117,10 @@
     .lg-card { background: #17171d; box-shadow: var(--pop-sh); } .lg-card p { color: #bdbdc9; } .lg-card code { background: #0c0c10; }
   }
 }
+
+/* Veri seti seçici üst satırın sağ ucunda, kitteki yerinde; dar başlıkta adı gizlenir, simgesi ve ipucu kalır */
+.fam-set { display: inline-flex; flex: none; }
+/* Dar masaüstünde ara başlık yerini rapor tarihine bırakır: sayfanın adı ve satır sayısı kesilmez */
+@media (max-width: 1439px) { .ts-crumb-mid, .ts-crumb-mid + i { display: none; } }
+@media (max-width: 1119px) { .fam-set .ty-set span { display: none; } }
+.ts-pop-user [role="group"] .ts-pop-item[aria-checked="true"] { font-weight: 540; }

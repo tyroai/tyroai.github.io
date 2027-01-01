@@ -80,7 +80,7 @@ export function projectSide(D, { memo, lazy }) {
     const slips = sum(stonesIn(pr).filter((t) => t.d >= TODAY_D), slipsOf), b = D.budget(pr), g = D.gap(pr)
     const parts = [
       { id: "gec", label: "Geç kalma", weight: 0.5, x: f.late, text: f.late }, { id: "ekip", label: "Sıkışan ekip", weight: 0.16, x: crew.length ? clamp((hot.length / crew.length) * 2, 0, 1) : 0, text: hot.length, people: hot },
-      { id: "kayma", label: "Kayan taş", weight: 0.12, x: clamp(slips / 3, 0, 1), text: slips }, { id: "butce", label: "Bütçe", weight: 0.12, x: clamp((b.ratio - 0.92) / 0.2, 0, 1), text: b.ratio }, { id: "acik", label: "Açık iş", weight: 0.1, x: g ? clamp(g.ratio * 3, 0, 1) : 0, text: g?.ratio ?? 0 },
+      { id: "kayma", label: "Ertelemeler", weight: 0.12, x: clamp(slips / 3, 0, 1), text: slips }, { id: "butce", label: "Bütçe", weight: 0.12, x: clamp((b.ratio - 0.92) / 0.2, 0, 1), text: b.ratio }, { id: "acik", label: "Açık iş", weight: 0.1, x: g ? clamp(g.ratio * 3, 0, 1) : 0, text: g?.ratio ?? 0 },
     ].map((p) => ({ ...p, v: p.x * p.weight }))
     const v = sum(parts, (p) => p.v)
     return { v, tone: v < 0.25 ? "good" : v < 0.42 ? "warn" : "bad", parts }

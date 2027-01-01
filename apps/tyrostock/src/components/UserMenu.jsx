@@ -4,6 +4,7 @@ import { setPrefs, usePrefs } from '../lib/prefs';
 import { setTheme, useTheme } from '../lib/theme';
 import { Avatar } from './Avatar';
 import { Icon } from './Icons';
+import { SetRows } from './SetSeat';
 
 const Check = ({ on }) => <span aria-hidden="true" className="ts-pop-check">{on && <Icon name="check" size={16} />}</span>;
 export const PaletteSwatch = ({ colors }) => <span className="ts-swatch" aria-hidden="true">{colors.map((c) => <i key={c} style={{ background: c }} />)}</span>;
@@ -83,6 +84,7 @@ export function UserMenu({ rail, compact, user, onProfile, onSettings, onLogout,
               <hr />
               {item('user', 'Profilim', onProfile)}
               {item('gear', 'Ayarlar', onSettings)}
+              {compact && <SetRows />}
               <hr />
               {item(dark ? 'sun' : 'moon', dark ? 'Aydınlık tema' : 'Koyu tema', () => setTheme(dark ? 'light' : 'dark'))}
               <button type="button" role="menuitem" className="ts-pop-item" data-sub="" aria-haspopup="menu" aria-expanded={sub} onPointerEnter={compact ? undefined : (e) => openSub(e.currentTarget)} onClick={(e) => openSub(e.currentTarget, e.detail === 0)}>

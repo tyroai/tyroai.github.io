@@ -132,7 +132,7 @@ export default function Signature({ parts, query, go }) {
       {phone && !edit && dock}
       {part && !(form && phone) && <Bubble me={me} part={part} seq={seq} anchor={anchor} edge={edge} phone={phone} say={say} go={go} onPart={pick} onClose={shut} onAll={form ? undefined : () => setAll(true)} />}
       {form && <Form me={me} tab={query.sekme} part={part} onTab={(t) => go(parts.join("/"), t === "bilgi" ? undefined : { sekme: t }, { replace: true })} onLit={onLit} sheet={phone} say={say} go={go} onClose={roomy ? leave : () => { setAll(false); if (query.sekme) go("imza/duzenle", undefined, { replace: true }) }} />}
-      <Paste open={parts[1] === "yapistir"} me={me} onCopy={copy} onHtm={save} onClose={() => go("imza")} />
+      <Paste open={parts[1] === "yapistir"} me={me} client={client} onCopy={copy} onHtm={save} onClose={() => go("imza")} />
     </>
   )
 }

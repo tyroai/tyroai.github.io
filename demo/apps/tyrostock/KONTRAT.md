@@ -32,6 +32,19 @@ Varsayılan palet markanın yeşili (`stock`): açıkta `#0d8a6a`, yazıda `#0a6
 - Kişiler `packages/tyro-world/src/people.js`'ten: Ömer Gümüş (Zeynep Acar, Kaan Özdemir, Derya Çelik), Tuna Erdoğan (Umut Keskin, Sinem Varol, Ferit Gökçe), Mert Aksoy (Seda Önal, Tülin Erez). Ekranda yalnız ad yazar; `KM-1`, `US-11` gibi kodlar ERP sütunlarında kalır ve **değişmez**, çünkü rakamlar koddan türer.
 - Saklanan satırlar sürümlü (`tyrostock.v12.*`). Kadro ya da veri değişirse `scripts/apps.config.mjs › tyrostock`'taki sürümü artır; önceki sürümler açılışta silinir.
 
+## Veri setleri
+
+Yedi set ana uygulamayla ortaktır (`@tyro/world/datasets.js`, `?set=` ya da `demo-dataset`). Seçici başlığın sağ ucunda, telefonda hesap menüsündedir (`overlay/src/components/SetSeat.jsx`).
+
+- Sektörlerin malzemesi `overlay/src/demoSets.js`'tedir. Ana setin verisi üretim dosyalarındaki `MAIN_*` sabitleridir ve sektör eklenince değişmez.
+- `SECTOR` ana sette `null`, sektörde ürün, tesis, ambar, ambalaj, sarf, numune, emanet mal, satıcı ve mevsimi taşır. Şirket ve tesis kodları bütün setlerde aynıdır.
+- **Ürünler Forecast'la aynı:** kod, ad ve birim fiyat `apps/tyroforecast/src/sets/sets.js`'teki gibidir. Lisans, abonelik ve hizmet stokta tutulmaz.
+- **Birim:** ekran "kg", "ton" ya da "adet" yazmaz, `MEASURE`'dan okur (`word` kg/adet/kutu, `chart`, `floor`, `least`). Miktarı `fmtTon`, aylık sütunları `columnScale` yazar.
+- **Mal kodu:** `STOCK_CODE`, `SAMPLE_CODE`, `SPARE_CODE`. Kodun ilk harfine elle bakılmaz.
+- **Kayıt:** sete bağlı her tarayıcı kaydı `setKey('...')` ile yazılır (ana sette anahtar aynı kalır).
+- Seviye 3 adı "Dağılım" panelinde tek başına durur: "Binek" değil "Binek Lastiği".
+- Ölçüler: toplam değer 21-41 Mn $, 365 günden eski pay %2-9, her sette farklı.
+
 ## Klavye ve erişim
 `⌘K` arama, `⌘B` kenar çubuğu (telefonda menü). Arama kutusundan çıkınca sonuç listesi kapanır, arkasındaki düğmeleri örtmez. Harita işaretinin adı haritaya eklendikten **sonra** yazılır (kitaplık üstüne kendi adını basıyor): "Türkiye, 21,1 bin ton, ort. 102 gün, 13 tesis".
 

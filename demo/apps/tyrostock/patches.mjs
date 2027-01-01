@@ -87,9 +87,16 @@ const scene = (css) => SCENE.reduce((s, [a, b]) => s.replaceAll(a, b), css)
 const FORMAT = `const LEAN = new Intl.NumberFormat('tr-TR', { maximumFractionDigits: 1 });
 const lean = (x) => LEAN.format(Math.abs(x) < 100 ? x : Math.round(x));
 export const fmt = (n) => (n >= 1e12 ? lean(n / 1e12) + ' Tn' : n >= 1e9 ? lean(n / 1e9) + ' Mr' : n >= 1e6 ? lean(n / 1e6) + ' Mn' : n >= 1e3 ? lean(n / 1e3) + ' bin' : String(Math.round(n)));
-export const fmtTon = (n) => { const t = n / 1000; return t >= 1e6 ? lean(t / 1e6) + ' Mn ton' : t >= 1e3 ? lean(t / 1e3) + ' bin ton' : t >= 1 ? Math.round(t) + ' ton' : fN(n) + ' kg'; };
+const KILO = MEASURE.code === 'KG', big = (v) => { const t = v / 1e6; return (Math.abs(t) < 10 ? t.toFixed(1) : t.toFixed(0)).replace('.', ',').replace('-', '−'); };
+export const fmtTon = KILO
+  ? (n) => { const t = n / 1000; return t >= 1e6 ? lean(t / 1e6) + ' Mn ton' : t >= 1e3 ? lean(t / 1e3) + ' bin ton' : t >= 1 ? Math.round(t) + ' ton' : fN(n) + ' kg'; }
+  : (n) => fmt(n) + ' ' + MEASURE.word;
 export const shortTon = fmtTon;
-export const barTon = (n) => (n >= 1e6 ? fmt(n / 1000) : fmtTon(n));
+export const barTon = KILO ? (n) => (n >= 1e6 ? fmt(n / 1000) : fmtTon(n)) : fmt;
+/** Aylık sütunların ölçeği: [panelde yazan birim, sütunun tepesindeki rakam] */
+export const columnScale = (max) => (KILO
+  ? max >= 1e6 ? ['bin ton', big] : ['ton', (v) => fN(v / 1000)]
+  : max >= 2e6 ? ['Mn ' + MEASURE.word, big] : max >= 2e4 ? ['bin ' + MEASURE.word, (v) => fN(v / 1000)] : [MEASURE.word, fN]);
 export const shortNum = fmt;
 export const pct = (n, d = 1) => '%' + new Intl.NumberFormat('tr-TR', { maximumFractionDigits: d }).format(n);
 `
@@ -226,7 +233,7 @@ export const FAMILY = [
   { file: "src/screens/Home.jsx", find: "import { fN, fmt, fmtTon,", replace: "import { barTon, fN, fmt, fmtTon," },
   { file: "src/screens/Home.jsx", find: /short: shortTon/g, replace: "short: barTon" },
   { file: "src/screens/Home.jsx", find: "<span>{shortTon(D.ag[b.k])}<em>", replace: "<span>{barTon(D.ag[b.k])}<em>" },
-  { file: "src/screens/Home.jsx", find: "stok miktarı, gün aralığına göre", replace: "stok miktarı (ton), gün aralığına göre" },
+  { file: "src/screens/Home.jsx", find: 'note="stok miktarı, gün aralığına göre"', replace: "note={`stok miktarı (${MEASURE.chart}), gün aralığına göre`}" },
   { file: "src/data/nav.js", find: "label: 'AI | İçgörüler'", replace: "label: 'İçgörüler'" },
   { file: "src/lib/filters.js", find: "return n ? (c ? `${c} — ${n}` : n) : c; };", replace: "return n || c; };" },
   { file: "src/components/TrendPanel.jsx", find: "bütün traderları kapsar", replace: "bütün sorumluları kapsar" },
@@ -269,4 +276,43 @@ export const FAMILY = [
   { file: "src/components/CrateStack.jsx", find: "rgba(10,14,48,0.5)", replace: "rgba(4,28,23,0.5)" },
   { file: "src/components/CrateStack.jsx", find: "rgba(190,205,255,", replace: "rgba(190,245,225," },
   { file: "src/components/StockYard.jsx", find: /rgba\(120,150,255,/g, replace: "rgba(96,222,180," },
+  // ── Veri setleri: birim, mal kodu, seçici (`overlay/src/demoSets.js`) ──
+  // Ekranların "kg" ve "ton" yazdığı her yer seçili setin birimini okur; eşleşmeyen satır sync'i durdurur.
+  ...["lib/analysis.js", "lib/breakdown.js", "lib/filters.js", "screens/StockReport.jsx", "screens/RawData.jsx", "screens/Breakdown.jsx", "screens/ErpData.jsx", "screens/StatusReport.jsx", "screens/StatusCompare.jsx", "screens/Risk.jsx", "screens/Home.jsx"]
+    .map((f) => ({ file: `src/${f}`, find: /^/, replace: `import { ${f === "lib/filters.js" ? "STOCK_CODE" : "MEASURE"} } from '../demoSets';\n` })),
+  { file: "src/lib/format.js", find: /^/, replace: "import { MEASURE } from '../demoSets';\n" },
+  ...[
+    ["lib/analysis.js", "${fN(critQty)} kg.", "${fN(critQty)} ${MEASURE.word}."],
+    ["lib/analysis.js", "p.q >= 1000", "p.q >= MEASURE.floor"],
+    ["lib/breakdown.js", "'Toplam Miktar (kg)'", "`Toplam Miktar (${MEASURE.word})`"],
+    ["lib/breakdown.js", "${fN(t.total)} kg</dd>", "${fN(t.total)} ${MEASURE.word}</dd>"],
+    ["lib/breakdown.js", ">Miktar (kg)</th>", ">Miktar (${MEASURE.word})</th>"],
+    ["lib/filters.js", "/^[123]/.test(", "STOCK_CODE.test("],
+    ["screens/StockReport.jsx", "'Toplam Miktar (kg)'", "`Toplam Miktar (${MEASURE.word})`"],
+    ["screens/RawData.jsx", "`${fN(v)} kg`", "`${fN(v)} ${MEASURE.word}`"],
+    ["screens/Breakdown.jsx", "'Miktar (kg)'", "`Miktar (${MEASURE.word})`"],
+    ["screens/Breakdown.jsx", "`${fN(v)} kg`", "`${fN(v)} ${MEASURE.word}`"],
+    ["screens/Breakdown.jsx", "{fN(r.total)} kg<", "{fN(r.total)} {MEASURE.word}<"],
+    ["screens/ErpData.jsx", "range('Miktar (kg)',", "range(`Miktar (${MEASURE.word})`,"],
+    ["screens/StatusReport.jsx", "{num(s.q)} kg,", "{num(s.q)} {MEASURE.word},"],
+    ["screens/StatusReport.jsx", "miktarlar kg.", "miktarlar {MEASURE.word}."],
+    ["screens/StatusCompare.jsx", "q0: `${dmy(compare)} (kg)`, q: `${dmy(date)} (kg)`, d: 'Değişim (kg)'", "q0: `${dmy(compare)} (${MEASURE.word})`, q: `${dmy(date)} (${MEASURE.word})`, d: `Değişim (${MEASURE.word})`"],
+    ["screens/StatusCompare.jsx", "Miktarlar kg.", "Miktarlar {MEASURE.word}."],
+    ["screens/Risk.jsx", 'info="En az 1 ton stoğu olan ürünler."', "info={`En az ${MEASURE.least} stoğu olan ürünler.`}"],
+    ["screens/StatusBoard.jsx", "import { fN, fmtTon,", "import { columnScale, fN, fmtTon,"],
+    ["screens/StatusBoard.jsx", /const bin = \(v\) => [^\n]*\n/, ""],
+    ["screens/StatusBoard.jsx", "big = max >= 1e6;", "[unit, top] = columnScale(max);"],
+    ["screens/StatusBoard.jsx", "note={big ? 'ay sonu stoğu, bin ton' : 'ay sonu stoğu, ton'}", "note={`ay sonu stoğu, ${unit}`}"],
+    ["screens/StatusBoard.jsx", "{big ? bin(p.q) : fN(p.q / 1000)}", "{top(p.q)}"],
+    ["lib/status.js", "const MASS = { KG: 1, TON: 1000, MT: 1000, GR: 0.001 };", "import { MASS, SAMPLE_CODE } from '../demoSets';"],
+    ["lib/status.js", "seed: item.startsWith('T')", "seed: SAMPLE_CODE.test(item)"],
+  ].map(([f, find, replace]) => ({ file: `src/${f}`, find, replace })),
+  // Süzgeç şirket, ürün ve tesis adı tutuyor: her setin kendi kaydı var.
+  { file: "src/lib/store.jsx", find: "import { notify } from './notify';", replace: "import { notify } from './notify';\nimport { setKey } from '../demoSets';" },
+  { file: "src/lib/store.jsx", find: /'tyrostock\.v12\.gfilter'/g, replace: "setKey('tyrostock.v12.gfilter')" },
+  // Seçici: geniş ekranda üst satırın sağ ucu, telefonda hesap menüsü.
+  { file: "src/components/Shell.jsx", find: "import { UserMenu } from './UserMenu';", replace: "import { SetSeat } from './SetSeat';\nimport { UserMenu } from './UserMenu';" },
+  { file: "src/components/Shell.jsx", find: "{!status && <Search go={go} />}", replace: "{!status && <Search go={go} />}\n      {!compact && <SetSeat />}" },
+  { file: "src/components/UserMenu.jsx", find: "import { Icon } from './Icons';", replace: "import { Icon } from './Icons';\nimport { SetRows } from './SetSeat';" },
+  { file: "src/components/UserMenu.jsx", find: "{item('gear', 'Ayarlar', onSettings)}\n", replace: "{item('gear', 'Ayarlar', onSettings)}\n              {compact && <SetRows />}\n" },
 ]

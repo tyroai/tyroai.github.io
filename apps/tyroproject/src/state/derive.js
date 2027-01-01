@@ -103,6 +103,8 @@ function make(s) {
   D.taskDone = (t) => s.done[t.id] ?? t.d < -2
   /** Görevin adımı: yapilacak | suruyor | kontrol | bitti. Elle taşınmadıysa son güne yakınlığından gelir */
   D.taskStep = (t) => (D.taskDone(t) ? "bitti" : s.step[t.id] ?? (t.d > 17 ? "yapilacak" : hash(t.id) % 4 === 0 && t.d < 8 ? "kontrol" : "suruyor"))
+  /** Kontrol listesi: elle işaretlenmediyse görevin adımından gelir */
+  D.taskChecks = (t) => { const n = { yapilacak: 0, suruyor: 1, kontrol: 2, bitti: 3 }[D.taskStep(t)]; return [0, 1, 2].map((i) => s.check?.[t.id]?.[i] ?? i < n) }
   /** Bütün görevler, son güne göre: { …, done, step, late, name, prName, who } */
   D.tasks = lazy(() => s.tasks.map((t) => { const done = D.taskDone(t); return { ...t, done, step: D.taskStep(t), late: !done && t.d < TODAY_D, prName: PROJECT.get(t.pr).name, who: MEMBER.get(t.p)?.name ?? "Sahipsiz" } }).sort((a, b) => a.d - b.d))
   projectSide(D, { memo, lazy })

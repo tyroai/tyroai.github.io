@@ -1,17 +1,18 @@
-// Tek kalıcı durum: kurgusal kayıt tohumdan gelir, burada yalnız kullanıcının değiştirdiği durur.
+// Tek kalıcı durum: kurgusal kayıt tohumdan gelir, burada yalnız kullanıcının değiştirdiği durur. Her veri setinin kendi kaydı vardır; görünüm tercihi ortaktır.
 import { createStore } from "@tyro/ui"
 import { HEIR } from "../signatures/list.js"
+import { setKey } from "./sets.js"
 import { BRAND0, BRAND_SEALS0, CAMPAIGNS0, REQUESTS0 } from "./world.js"
 
 const FIRST = { people: {}, photos: {}, brand: BRAND0, brandSeals: BRAND_SEALS0, campaigns: {}, dropped: [], requests: {}, reminded: {} }
-export const store = createStore(FIRST, { key: "tyrosign.kimlik.v1" })
+export const store = createStore(FIRST, { key: setKey("tyrosign.kimlik.v1") })
 // Tohumdan gelen tarihler hep bugüne göre: kullanıcı marka mührü basmadıysa günü tazele
 store.set((s) => ({ ...s, brand: s.brand.no === BRAND0.no ? { ...s.brand, at: BRAND0.at } : s.brand, brandSeals: [...BRAND_SEALS0, ...s.brandSeals.slice(BRAND_SEALS0.length)] }))
 /** Görünüm tercihi (geri alınmaz): masadaki yerler, posta gözü, seçili yüzey */
 const VIEW = { desk: {}, client: "outlook", variant: "full", mailDark: false, cut: 0.64, side: "front", surface: "cover" }
 export const view = createStore(VIEW, { key: "tyrosign.gorunum.v1" })
 /** Marka mühürlerinin o günkü görünüşü: { no: { TYTC: { palette, signature, card, art } } } */
-export const looks = createStore({}, { key: "tyrosign.marka.v1" })
+export const looks = createStore({}, { key: setKey("tyrosign.marka.v1") })
 
 /** Kaldırılan imza tasarımı kayıtta kaldıysa karşılığına geçer */
 const old = new RegExp(`"signature":"(${Object.keys(HEIR).join("|")})"`, "g")

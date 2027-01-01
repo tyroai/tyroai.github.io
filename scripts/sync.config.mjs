@@ -6,7 +6,7 @@ import { createHash } from "node:crypto"
 import { readFileSync } from "node:fs"
 import { DEMO_CHANGELOG } from "../demo/changelog.demo.mjs"
 import { DICT_OVERRIDES } from "../demo/dict-overrides.mjs"
-import { GROUP_COMPANIES, GROUP_SHORT_NAMES, OFFICE_CITIES_JS } from "../demo/fictional.mjs"
+import { OFFICE_CITIES_JS } from "../demo/fictional.mjs"
 import { tyroWord } from "../demo/logo.mjs"
 import { NEW_LOGO_PATCHES } from "../demo/new-logo.mjs"
 
@@ -278,7 +278,8 @@ export const POST_PATCHES = [
   {
     file: "src/data/hrValues.js",
     find: /export const COMPANIES = \{[\s\S]*?\n\}\n/,
-    replace: () => `export const COMPANIES = ${js(GROUP_COMPANIES)}\n`,
+    // Üretim şirketlerinin adı seçili veri setinin sektörünü taşır: liste çalışırken ortak dünyadan okunur
+    replace: () => `import { GROUP_COMPANIES } from "../../demo/fictional.mjs"\nexport const COMPANIES = GROUP_COMPANIES\n`,
   },
   {
     file: "src/data/changelog.js",
@@ -730,5 +731,5 @@ export const POST_PATCHES = [
 /** Tamamen üretilen dosyalar (dönüştürülmüş kaynağın üstüne yazılır). */
 export const GENERATED_FILES = {
   "src/data/companyShortNames.js": () =>
-    `/** Şirket kısa adları (kurgusal grup): kod → [ekranda yazılan ad, ERP'deki tam ünvan]. */\nexport const COMPANY_SHORT_NAMES = ${js(GROUP_SHORT_NAMES)}\n`,
+    `/** Şirket kısa adları (kurgusal grup): kod → [ekranda yazılan ad, ERP'deki tam ünvan]. Veri setine göre ortak dünyadan okunur. */\nimport { GROUP_SHORT_NAMES } from "../../demo/fictional.mjs"\nexport const COMPANY_SHORT_NAMES = GROUP_SHORT_NAMES\n`,
 }

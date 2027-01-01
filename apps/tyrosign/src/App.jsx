@@ -10,6 +10,7 @@ import SignatureIcon from "@hugeicons/core-free-icons/SignatureIcon"
 import SmartPhone01Icon from "@hugeicons/core-free-icons/SmartPhone01Icon"
 import UserGroupIcon from "@hugeicons/core-free-icons/UserGroupIcon"
 import { company, ME } from "@tyro/world"
+import { SetPicker, setMenu } from "@tyro/ui/SetPicker.jsx"
 import { LightProvider, sayRedo, sayUndo, Shell, startOver, Tips, toast, Toasts, useKeys, usePhone, useRoute, useTheme } from "@tyro/ui"
 import { campaign, campaigns, cardPath, counts, healthOf, identity, redoLast, resetAll, SEEDS, surface, undoLast, useSign } from "./state/index.js"
 import { pal } from "./brand/index.js"
@@ -45,12 +46,12 @@ function Studio({ route }) {
     { id: "marka", label: "Marka", icon: PaintBoardIcon, group: "Ekip" },
   ]
   const menu = useMemo(() => [
-    { id: "kartim", label: "Dijital kartım", icon: SmartPhone01Icon, run: () => go(cardPath(ME.id)) }, { id: "kimligim", label: "Kimliğim", icon: Contact01Icon, run: () => go(`ekip/${ME.id}`) }, { id: "sifirla", label: "Baştan başla", icon: RefreshIcon, run: reset },
-  ], [go])
+    { id: "kartim", label: "Dijital kartım", icon: SmartPhone01Icon, run: () => go(cardPath(ME.id)) }, { id: "kimligim", label: "Kimliğim", icon: Contact01Icon, run: () => go(`ekip/${ME.id}`) }, { id: "sifirla", label: "Baştan başla", icon: RefreshIcon, run: reset }, ...(phone ? ["-", ...setMenu()] : []),
+  ], [go, phone])
   const leaf = parts[1] && LEAF[page]?.(parts[1]), name = nav.find((n) => n.id === page).label
   const me = identity(ME.id)
   return (
-    <Shell app="sign" me={{ ...ME, name: me.name || ME.name, role: me.role, photo: me.photo }} nav={nav} page={page} onGo={go} crumbs={leaf ? [{ label: name, go: () => go(page) }, { label: leaf }] : undefined} tyro={tyro} tour={tour} ask={ask} menu={menu}>
+    <Shell app="sign" me={{ ...ME, name: me.name || ME.name, role: me.role, photo: me.photo }} nav={nav} page={page} onGo={go} crumbs={leaf ? [{ label: name, go: () => go(page) }, { label: leaf }] : undefined} tyro={tyro} tour={tour} ask={ask} menu={menu} actions={<SetPicker />}>
       <Suspense fallback={<Dusk me={me} desk={DESK.has(page)} />}><Page parts={parts} query={query} go={go} /></Suspense>
     </Shell>
   )

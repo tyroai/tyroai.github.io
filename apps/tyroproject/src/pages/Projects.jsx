@@ -17,7 +17,7 @@ export function Projects() {
   const D = usePlan(), sift = useSift(), [look, setLook] = useLook("projeler", LOOKS), all = useProjects(D, sift), kind = KIND.find((k) => k.id === sift.durum), rows = useMemo(() => (kind ? all.filter(kind.ok) : all), [all, kind]), View = { liste: List, cizelge: Time, kartlar: Cards }[look]
   return (
     <Page name="Projeler" sub={`${num(rows.length)} proje`} className={`pj-projeler is-${look}`} looks={LOOKS} look={look} onLook={setLook}
-      acts={<Export file="Projeler" rows={rows} columns={[{ title: "Proje", key: "name", width: 26 }, { title: "Konu", key: "areaName", width: 18 }, { title: "Yürüten", value: (p) => MEMBER.get(p.lead).name, width: 20 }, { title: "Durum", value: (p) => healthOf(p)[1] }, { title: "İlerleme", value: (p) => p.progress, format: "0%" }, { title: "Başlangıç", value: (p) => dateAt(p.start), format: "dd.mm.yyyy" }, { title: "Söz", value: (p) => dateAt(p.end), format: "dd.mm.yyyy" }, { title: "Olası bitiş", value: (p) => dateAt(p.finish.p80), format: "dd.mm.yyyy" }, { title: "Geç kalma", value: (p) => p.finish.late, format: "0%" }, { title: "Tavan", value: (p) => p.budget.cap, format: "#,##0" }, { title: "Harcanan", value: (p) => Math.round(p.budget.spent), format: "#,##0" }, { title: "Beklenen", value: (p) => Math.round(p.budget.eac), format: "#,##0" }]} />}
+      acts={<Export file="Projeler" rows={rows} columns={[{ title: "Proje", key: "name", width: 26 }, { title: "Konu", key: "areaName", width: 18 }, { title: "Yürüten", value: (p) => MEMBER.get(p.lead).name, width: 20 }, { title: "Durum", value: (p) => healthOf(p)[1] }, { title: "İlerleme", value: (p) => p.progress, format: "0%" }, { title: "Başlangıç", value: (p) => dateAt(p.start), format: "dd.mm.yyyy" }, { title: "Planlanan bitiş", value: (p) => dateAt(p.end), format: "dd.mm.yyyy" }, { title: "Olası bitiş", value: (p) => dateAt(p.finish.p80), format: "dd.mm.yyyy" }, { title: "Geç kalma", value: (p) => p.finish.late, format: "0%" }, { title: "Tavan", value: (p) => p.budget.cap, format: "#,##0" }, { title: "Harcanan", value: (p) => Math.round(p.budget.spent), format: "#,##0" }, { title: "Beklenen", value: (p) => Math.round(p.budget.eac), format: "#,##0" }]} />}
       bar={<Bar sift={sift} find="Proje, yürüten, konu ara" hits={hitsOf(["proje"])} picks={[AREA_PICK]}><Pills label="Durum" value={sift.durum} onPick={(v) => sift.set({ durum: v })} items={KIND.map((k) => ({ ...k, n: all.filter(k.ok).length }))} /></Bar>}>
       {rows.length ? <View D={D} rows={rows} /> : <None onClear={sift.clear} />}
     </Page>
@@ -27,7 +27,7 @@ const List = ({ rows }) => <Card light="liste"><Table min={64} rows={rows} label
   { key: "name", title: "Proje", width: "22%", get: (p) => p.name, render: (p) => <Proj p={p} s={34} /> },
   { key: "risk", title: "Durum", width: "9%", get: (p) => (p.state === "bitti" ? -1 : p.risk.v), render: (p) => <Health p={p} /> },
   { key: "iler", title: "İlerleme", width: "15%", tip: "Çentik: plana göre bugün olması gereken yer", get: (p) => p.progress, render: (p) => <Progress p={p} /> },
-  { key: "soz", title: "Söz", width: "9%", get: (p) => p.end, render: (p) => when(p.end) },
+  { key: "soz", title: "Bitiş", width: "9%", get: (p) => p.end, render: (p) => when(p.end) },
   { key: "olasi", title: "Olası bitiş", width: "11%", get: (p) => p.finish.p80, render: (p) => (p.finish.done ? "–" : <span className="pj-tarih">{when(p.finish.p80)}<small data-t={p.finish.slip > 2 ? "kotu" : "iyi"}>{p.finish.slip > 2 ? days(p.finish.slip) : "zamanında"}</small></span>) },
   { key: "ekip", title: "Ekip", width: "12%", get: (p) => team(p).length, render: (p) => <Faces people={team(p)} max={4} size={26} /> },
   { key: "butce", title: "Bütçe", width: "13%", tip: "Koyu harcanan, açık bitişte beklenen, çentik tavan", get: (p) => p.budget.ratio, render: (p) => <Spend b={p.budget} /> },
@@ -42,11 +42,11 @@ function Time({ rows }) {
 /** Dokuma kartı: kumaşın dokunan kısmı biten iş */
 const Cards = ({ rows }) => <div className="pj-kartlar" data-light="kartlar">{[...rows].sort((a, b) => b.risk.v - a.risk.v).map((p) => (
   <button key={p.id} type="button" className="pj-kart" data-light={`proje-${p.id}`} onClick={() => openProject(p.id)}>
-    <Cloth id={p.id} v={p.progress} h={76} cell={3} />
+    <Cloth id={p.id} v={p.progress} h={76} />
     <span className="pj-kart-ic">
       <span className="fw-satir"><b>{p.name}</b><Health p={p} /></span>
       <span className="fw-satir"><span>{p.areaName}</span><span>{pct(p.progress)} bitti</span></span>
-      <span className="pj-kart-uc"><span><small>Söz</small>{when(p.end)}</span><span data-t={p.finish.slip > 2 ? "kotu" : undefined}><small>Olası bitiş</small>{p.finish.done ? "Bitti" : when(p.finish.p80)}</span><span data-t={p.budget.bust ? "kotu" : undefined}><small>Bütçe</small>{pct(p.budget.ratio)}</span></span>
+      <span className="pj-kart-uc"><span><small>Planlanan</small>{when(p.end)}</span><span data-t={p.finish.slip > 2 ? "kotu" : undefined}><small>Olası bitiş</small>{p.finish.done ? "Bitti" : when(p.finish.p80)}</span><span data-t={p.budget.bust ? "kotu" : undefined}><small>Bütçe</small>{pct(p.budget.ratio)}</span></span>
       <span className="fw-satir"><Faces people={team(p)} max={5} size={26} /><span>{p.next ? `${p.next.name}, ${when(p.next.d)}` : ""}</span></span>
     </span>
   </button>))}</div>

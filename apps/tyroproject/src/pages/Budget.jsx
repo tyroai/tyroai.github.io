@@ -83,6 +83,6 @@ function Gap({ rows }) {
     <Card light="neden" name="Aşanlar neden aşıyor?"><div className="fw-govde">{rows.some((p) => p.budget.bust) ? <ul className="fw-sira" style={{ "--k": "minmax(0,1fr) auto" }}>{rows.filter((p) => p.budget.bust).sort((a, b) => b.budget.over - a.budget.over).map((p) => <li key={p.id}><button type="button" onClick={() => openProject(p.id, "butce")}><span className="pj-iki"><b>{p.name}</b><small>{why(p)}</small></span><em data-t="kotu">+{money(p.budget.over)}<small>{pct(p.budget.ratio)}</small></em></button></li>)}</ul> : <p className="fw-bos">Hiçbir proje tavanı aşmıyor</p>}</div></Card>
   </div>
 }
-const why = (p) => [p.burn > 1.04 && `harcama plandan ${pct(p.burn - 1)} hızlı`, p.debt > 0.08 && `iş ${pct(p.debt)} geride`, p.stones.some((t) => t.trail.length > 1) && "sözü ertelendi"].filter(Boolean).slice(0, 2).join(", ") || "kalan iş beklenenden pahalı"
+const why = (p) => [p.burn > 1.04 && `harcama plandan ${pct(p.burn - 1)} hızlı`, p.debt > 0.08 && `iş ${pct(p.debt)} geride`, p.stones.some((t) => t.trail.length > 1) && "tarihi ertelendi"].filter(Boolean).slice(0, 2).join(", ") || "kalan iş beklenenden pahalı"
 export const dayOf = dOf
 export const nameOfProject = (pr) => PROJECT.get(pr).name

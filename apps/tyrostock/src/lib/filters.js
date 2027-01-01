@@ -1,3 +1,4 @@
+import { STOCK_CODE } from '../demoSets';
 import { fN } from './format';
 import { gGrp } from './stock';
 import { fold, hasWords, words } from './text';
@@ -40,7 +41,7 @@ const cellsOf = (r) => { const x = indexOf(r); x.cells ??= fold(r.map((v) => (ty
 export function searchCells(rows, query) { const list = words(query); return list.length ? rows.filter((r) => list.every((w) => hit(r, w) || (w.length >= CODE_MIN && cellsOf(r).includes(w)))) : rows; }
 
 export const calcFilter = (rows, incTransit, incFark) => rows.filter((r) => {
-  if (!/^[123]/.test(String(r[2] || ''))) return false;
+  if (!STOCK_CODE.test(String(r[2] || ''))) return false;
   const wh = fold(r[12]);
   return (incTransit || !wh.includes('transit')) && (incFark || !wh.includes('fark'));
 });

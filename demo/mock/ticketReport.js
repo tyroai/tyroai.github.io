@@ -1,6 +1,7 @@
 // tyro Ticket raporunun (yol `/tyro-ticket`) sahte talepleri: kurgusal grubun BT talepleri, 2025 Eylül'ünden
 // bugüne. Her ay kendi tohumundan üretilir: aynı talep her okumada aynı numara, saat ve sonuçla gelir;
 // "bugün"den sonrası verilmez, süresi dolmamış talep açık görünür. Satır sırası `rows.ts` › Row ile aynı.
+import { company } from "../../packages/tyro-world/src/companies.js"
 import { EVERYONE } from "../org.js"
 import { DAY, HOUR, MIN, seeded } from "../time.js"
 
@@ -63,16 +64,17 @@ const WAVES = [12, 10, 18, 5, 19, 23, 14, 11, 15, 8]
 const WAVE_SIZE = 9
 
 const cast = (department) => EVERYONE.filter((p) => p.department === department).map((p) => p.displayName)
+const MAKER = company("TYBO").short, CHEM = company("TYYK").short
 // [departman, bağlı olduğu yer, şirket, ülke, ağırlık, kişiler, öne çıkan konular]
 const DEPTS = [
   ["Muhasebe", "TYRO Lojistik", "TYRO Lojistik", "TR", 17, ["Selma Bozkurt", "Ercan Tuna", "Buse Yalın", "Tarık Öner", "Filiz Sancak", "Nihal Ergün"], { finance: 9, workflow: 2 }],
   ["Finans", "TYRO Tech", "TYRO Tech", "TR", 8, ["Can Yıldız", "Pelin Kocabaş", "Murat Engin"], { finance: 7, access: 2 }],
   ["Satış", "TYRO Tech", "TYRO Tech", "TR", 14, cast("Satış"), { other: 3, access: 2, system: 2 }],
-  ["Satın Alma", "TYRO Boya", "TYRO Boya", "TR", 11, ["Betül Şimşek", "Cihan Altay", "Nur Özkan", "Rüya Taner"], { purchase: 9, workflow: 4 }],
+  ["Satın Alma", MAKER, MAKER, "TR", 11, ["Betül Şimşek", "Cihan Altay", "Nur Özkan", "Rüya Taner"], { purchase: 9, workflow: 4 }],
   ["Depo ve Sevkiyat", "TYRO Lojistik", "TYRO Lojistik", "TR", 12, ["Hasan Uçar", "Rıza Çam", "Songül Ateş", "Erdal Kılınç", "Vedat Koral"], { stock: 9, system: 2 }],
   ["Operasyon", "TYRO Tech", "TYRO Tech", "TR", 7, cast("Operasyon"), { stock: 4, integration: 4 }],
-  ["Bayi Ağı", "TYRO Boya", "TYRO Boya", "TR", 9, ["Gül Arman", "Koray Dinç", "Yeliz Bora", "Sarp Uygun"], { system: 5, other: 3 }],
-  ["Üretim Planlama", "TYRO Yapı", "TYRO Yapı", "TR", 7, ["Metin Kural", "Esra Gündüz", "Taner Soylu"], { stock: 3, integration: 5 }],
+  ["Bayi Ağı", MAKER, MAKER, "TR", 9, ["Gül Arman", "Koray Dinç", "Yeliz Bora", "Sarp Uygun"], { system: 5, other: 3 }],
+  ["Üretim Planlama", CHEM, CHEM, "TR", 7, ["Metin Kural", "Esra Gündüz", "Taner Soylu"], { stock: 3, integration: 5 }],
   ["Dış Ticaret", "TYRO Denizcilik", "TYRO Denizcilik", "AE", 7, ["Lale Vural", "Adem Sarp", "Dilara Eken"], { purchase: 3, access: 3, security: 2 }],
   ["Finans", "TYRO Denizcilik", "TYRO Denizcilik", "NL", 4, ["Eva Lind", "Tomas Berg"], { finance: 6 }],
   ["Pazarlama", "TYRO Tech", "TYRO Tech", "TR", 5, cast("Pazarlama"), { other: 3, system: 2, security: 3 }],

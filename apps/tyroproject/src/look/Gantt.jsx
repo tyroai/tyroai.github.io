@@ -31,11 +31,11 @@ export function Gantt({ rows, from, to, group, boy = "2.625rem", side = "13.5rem
                 <button type="button" className="pj-bar" data-tut={(drag && !done) || undefined} data-cekiliyor={by ? "" : undefined} style={{ "--yarn": yarn(p.id), left: `${a}%`, width: `${Math.max(0.6, b - a)}%` }} aria-label={`${p.name}: ${when(p.start)} – ${when(p.end)}`}
                   data-tip={by ? undefined : `${p.name}: ${when(p.start)} – ${when(p.end)}${done ? ", bitti" : `; biten ${pct(p.progress)}, olası bitiş ${when(p.finish.p80)}`}`}
                   onPointerDown={down(p)} onPointerMove={move} onPointerUp={up} onPointerCancel={() => { act.current = null; setPull(null) }} onClick={(e) => (!drag || done || e.detail === 0) && openProject(p.id)} onKeyDown={(e) => { const s = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (drag && !done && s && e.shiftKey) { e.preventDefault(); actions.shiftProject(p.id, s) } }}>
-                  {kilim ? <span className="pj-bar-kilim"><Cloth id={p.id} v={cut} h={kilim} cell={1.9} /></span> : <i data-tam={done || undefined} style={{ width: `${cut * 100}%` }} />}
+                  {kilim ? <span className="pj-bar-kilim"><Cloth id={p.id} v={cut} h={kilim} cell={1.1} /></span> : <i data-tam={done || undefined} style={{ width: `${cut * 100}%` }} />}
                 </button>
                 {stones && p.stones.filter((s) => s.d + by > from && s.d + by < to).map((s) => <i key={s.id} className="pj-tas" data-t={s.d < TODAY_D ? "off" : undefined} style={{ left: `${x(s.d + by)}%` }} data-tip={`${s.name}, ${when(s.d + by)}`} />)}
                 {tail && <span className="pj-kuyruk" style={{ left: `${b}%`, width: `${edge - b}%` }} />}
-                {(p.end + by < to || by !== 0) && <span className="pj-g-gun" data-t={(by || tail) && t !== "iyi" ? t : undefined} data-sol={edge > 88 || undefined} style={{ left: `${edge > 88 ? a : edge}%` }}>{by ? `${by / 7 > 0 ? "+" : "−"}${Math.abs(by / 7)} hafta, söz ${when(p.end + by)}` : tail ? `+${slip} gün` : when(p.end)}</span>}
+                {(p.end + by < to || by !== 0) && <span className="pj-g-gun" data-t={(by || tail) && t !== "iyi" ? t : undefined} data-sol={edge > 88 || undefined} style={{ left: `${edge > 88 ? a : edge}%` }}>{by ? `${by / 7 > 0 ? "+" : "−"}${Math.abs(by / 7)} hafta, yeni bitiş ${when(p.end + by)}` : tail ? `+${slip} gün` : when(p.end)}</span>}
               </div>
             </div>)
         })}</div>)}

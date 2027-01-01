@@ -1,7 +1,9 @@
 // tyro Stock demo veri seti — TAMAMEN KURGUSAL (dünyası: demoWorld.js).
-// Ürünler, tesisler, sorumlular ve rakamlar uydurmadır. Üretim tohumlu (deterministik):
+// Ürünler, tesisler, sorumlular ve rakamlar uydurmadır. Buradaki ana set boya ve yapı kimyasallarıdır; öteki altı sektörün
+// ürün ve tesisleri demoSets.js'ten gelir, aynı üreticiden geçer. Üretim tohumlu (deterministik):
 // her yüklemede aynı stok çıkar; tarihler "bugün"e göre kurulur.
 import { ME, person } from '@tyro/world/people.js'
+import { SECTOR, SET_ID, MEASURE } from './demoSets'
 import { COMPANIES, TRY_PER_USD } from './demoWorld'
 
 // ── Tohumlu rastgele ──
@@ -44,10 +46,14 @@ export const TRADERS = [
   ...TEAMS.flatMap(([id, , ...own]) => own.map(([k, name]) => inTeam(k, name, id))),
 ]
 /** Ürün ailesi → sorumlusu */
-const OWNER = {
+const MAIN_OWNER = {
   'İç Cephe': 'US-11', Tavan: 'US-11', 'Dış Cephe': 'US-12', 'Ahşap ve Metal': 'US-13', 'Yapıştırıcı': 'US-21', 'Derz Dolgusu': 'US-21', 'Su Yalıtımı': 'US-22',
   'Isı Yalıtımı': 'US-22', Zemin: 'US-23', Pigment: 'US-31', 'Bağlayıcı': 'US-31', Dolgu: 'US-32', 'Çimento': 'US-32', 'Katkı': 'US-31',
 };
+/** Sektör setlerinde aileler grubun sorumlularına sırayla dağılır */
+const TEAM_OF = [['US-11', 'US-12', 'US-13'], ['US-21', 'US-22', 'US-23'], ['US-31', 'US-32']]
+const sectorOwner = () => Object.fromEntries(SECTOR.l1.flatMap((l1, g) => [...new Set(SECTOR.products.filter((p) => p[2] === l1).map((p) => p[3]))].map((l2, i) => [l2, TEAM_OF[g][i % TEAM_OF[g].length]])))
+const OWNER = SECTOR ? sectorOwner() : MAIN_OWNER
 const TRADER_BY_ID = new Map(TRADERS.map((t) => [t.traderid, t]))
 const ACTIVE_TRADERS = TRADERS.filter((t) => t.traderid !== t.maintraderid)
 /** Lotların çoğu ailenin sorumlusunda, birkaçı aynı müdürün öteki sorumlusunda */
@@ -57,7 +63,7 @@ function ownerOf(p, key) {
 }
 
 // ── Ürün kataloğu: [kod, ad, L1, L2, L3, L4, L5, $/kg, menşeler, hacim çarpanı] ──
-export const PRODUCTS = [
+export const PRODUCTS = SECTOR?.products ?? [
   ['110110', 'İç Cephe Boyası Mat Beyaz', 'Boya', 'İç Cephe', 'Su Bazlı', 'Mat', 'Beyaz', 1.55, ['Türkiye', 'İspanya'], 0.9],
   ['110120', 'İç Cephe Boyası İpek Mat', 'Boya', 'İç Cephe', 'Su Bazlı', 'İpek Mat', 'Renkli', 1.92, ['Türkiye', 'İtalya'], 0.7],
   ['110130', 'Silinebilir İç Cephe Boyası', 'Boya', 'İç Cephe', 'Su Bazlı', 'Yarı Mat', 'Renkli', 2.2, ['Türkiye', 'İtalya'], 0.55],
@@ -90,11 +96,11 @@ export const PRODUCTS = [
   ['340110', 'Selüloz Eteri HPMC', 'Hammadde', 'Katkı', 'Kıvamlaştırıcı', 'HPMC', 'Toz', 5.2, ['Güney Kore', 'Hindistan', 'Japonya'], 0.09],
 ]
 // Yaşlandırma hesabına girmeyen kalemler (yalnız ham veride ve Stok Durumu'nda): sarf 8, numune T ile başlar.
-export const NON_STOCK = [
+export const NON_STOCK = SECTOR?.spare ?? [
   ['800010', 'Plastik Kova 15 L', 'Sarf', 'Ambalaj', 'Kova', '15 L', 'Kulplu', 0.92, ['Türkiye']],
   ['800020', 'Kraft Torba 25 kg', 'Sarf', 'Ambalaj', 'Torba', '25 kg', 'Üç kat', 0.21, ['Türkiye']],
 ]
-export const SEEDS = [
+export const SEEDS = SECTOR?.samples ?? [
   ['T10110', 'Renk Numunesi İç Cephe 1 kg', 'Numune', 'Boya Numunesi', 'Renk Numunesi', 'İç Cephe', '1 kg', 2.4, ['Türkiye']],
   ['T10210', 'Deneme Üretimi Esnek Yapıştırıcı', 'Numune', 'Deneme Üretimi', 'Yapıştırıcı', 'C2TE S1', '5 kg', 0.6, ['Türkiye']],
   ['T10310', 'Deneme Üretimi Su Yalıtımı', 'Numune', 'Deneme Üretimi', 'Su Yalıtımı', 'İki Bileşenli', '10 kg', 1.1, ['Türkiye', 'İtalya']],
@@ -102,7 +108,7 @@ export const SEEDS = [
 export const PRODUCT_NAMES = new Map(PRODUCTS.map((p) => [p[0], p[1]]))
 
 // ── Tesisler: [kod, ad, şirket, ağırlık, yaş eğilimi, ambarlar, ürün grupları] ── (kodun dili: demoWorld.js)
-const FACILITIES = [
+const MAIN_FACILITIES = [
   ['TR41.01', 'Kocaeli Boya Fabrikası', 'TYBO', 1.6, 0.7, [['K1', 'Kocaeli Mamul Ambarı'], ['K2', 'Kocaeli Hammadde Ambarı'], ['KT', 'Kocaeli Transit Ambar']], ['Boya', 'Hammadde']],
   ['TR41.G1', 'Kocaeli Gümrüklü Saha', 'TYBO', 0.8, 0.8, [['G1', 'Gümrüklü Hammadde Sahası'], ['GT', 'Gümrük Transit']], ['Hammadde']],
   ['TR45.01', 'Manisa Boya Fabrikası', 'TYBO', 1.1, 0.85, [['M1', 'Manisa Mamul Ambarı'], ['M2', 'Manisa Renk Ambarı']], ['Boya']],
@@ -126,7 +132,24 @@ const FACILITIES = [
   ['UZ.D1', 'Semerkant Bölge Deposu', 'TYUZ', 0.35, 1.65, [['SE1', 'Semerkant Depo']], ['Boya', 'Yapı Kimyasalı']],
 ]
 
-const PACKS = { Boya: ['Kova 15 L', 'Kova 7,5 L', 'Teneke 2,5 L'], 'Yapı Kimyasalı': ['Kraft Torba 25 kg', 'Kraft Torba 20 kg'], Hammadde: ['Big Bag 1000 kg', 'IBC 1000 L', 'Varil 200 L'] }
+const MAIN_L1 = ['Boya', 'Yapı Kimyasalı', 'Hammadde']
+/** Ambarın sektördeki adı; burada yoksa (bölge ve liman depoları) ana setteki adı kalır */
+const SECTOR_WH = (raw) => ({
+  K1: 'Mamul Ambarı', K2: `${raw} Ambarı`, KT: 'Transit Ambar', G1: `Gümrüklü ${raw} Sahası`, GT: 'Gümrük Transit', M1: 'Mamul Ambarı', M2: 'Sevk Ambarı', U1: 'Fason Ambar', Y1: 'Mamul Ambarı', Y2: `${raw} Sahası`, YF: 'Fark Ambarı',
+  A1: `${raw} Ambarı`, C1: 'Fason Ambar', MO1: 'Mamul Ambarı', MO2: `${raw} Ambarı`, LO1: 'Mamul Ambarı', LO2: `${raw} Sahası`, VA1: 'Mamul Ambarı',
+})
+/** Sektörün tesisleri: aynı yerler, sektörün işi; ağırlık ve yaş eğilimi sete göre oynar. Gümrüklü saha ile depoların adı aynıdır. */
+function sectorFacilities() {
+  const jobs = [...SECTOR.plants], wh = SECTOR_WH(SECTOR.raw)
+  return MAIN_FACILITIES.map(([site, name, co, weight, bias, whs, groups]) => {
+    const city = name.split(' ')[0], key = `${SET_ID}|${site}`, plain = /\.[DG]/.test(site)
+    return [site, plain ? name : `${city} ${jobs.shift()}`, co, weight * between(0.7, 1.4, `${key}:w`), bias * SECTOR.age * between(0.78, 1.3, `${key}:b`),
+      whs.map(([id, n]) => [id, wh[id] ? (id[0] === 'G' ? wh[id] : `${city} ${wh[id]}`) : n]), groups.map((g) => SECTOR.l1[MAIN_L1.indexOf(g)])]
+  })
+}
+const FACILITIES = SECTOR ? sectorFacilities() : MAIN_FACILITIES
+
+const PACKS = SECTOR?.packs ?? { Boya: ['Kova 15 L', 'Kova 7,5 L', 'Teneke 2,5 L'], 'Yapı Kimyasalı': ['Kraft Torba 25 kg', 'Kraft Torba 20 kg'], Hammadde: ['Big Bag 1000 kg', 'IBC 1000 L', 'Varil 200 L'] }
 const CUSTOMS = ['Serbest Dolaşım', 'Antrepo', 'DİR']
 /** Parti kodu üretim ayını taşır: B2611-4027 */
 export function batchCode(daysAgo, key) {
@@ -143,7 +166,8 @@ function ageFor(key, bias) {
   if (u < 0.5) d = between(4, 60, key + ':a1')
   else if (u < 0.8) d = between(60, 180, key + ':a2')
   else if (u < 0.94) d = between(180, 365, key + ':a3')
-  else d = between(365, 560, key + ':a4')
+  // Çabuk dönen sektörde de (gıda, ilaç) unutulmuş birkaç parti bulunur: en eski dilim tesis eğilimiyle tamamen gençleşmez
+  else d = between(365, 560, key + ':a4') * (SECTOR ? Math.max(bias, 0.8) / bias : 1)
   return Math.max(1, Math.round(d * bias))
 }
 
@@ -167,7 +191,8 @@ export function buildRawRecords() {
         for (let l = 0; l < lots; l++) {
           const key = `${wh}|${p[0]}|${l}`
           seq++
-          const qty = Math.max(200, Math.round((isSide ? between(2, 16, key) : between(6, 118, key)) * 1000 * weight * p[9] / 10) * 10)
+          const raw = (isSide ? between(2, 16, key) : between(6, 118, key)) * 1000 * weight * p[9]
+          const qty = MEASURE.code === 'KG' ? Math.max(200, Math.round(raw / 10) * 10) : Math.max(2, Math.round(raw))
           const fifo = ageFor(key, bias)
           const lifo = Math.max(1, Math.round(fifo * between(0.45, 0.85, key + ':l')))
           const weav = Math.round(((fifo + lifo) / 2) * 100) / 100
@@ -178,7 +203,7 @@ export function buildRawRecords() {
           const projid = `P${yearOf(fifo + 20)}-${100 + (hashStr(trader.traderid + p[0] + (l % 2)) % 900)}`
           records.push(makeRecord({
             comp, item: p, qty, site, siteName, wh, whName, fifo, lifo, weav, prodFifo, usd, origin, projid, trader, reportDate, seq,
-            pack: pick(PACKS[p[2]], key + ':pk'), customs: site.includes('.G') ? 'Antrepo' : site.startsWith('TR') ? 'Serbest Dolaşım' : pick(CUSTOMS, key + ':c'),
+            pack: pick(PACKS[p[3]] ?? PACKS[p[2]], key + ':pk'), customs: site.includes('.G') ? 'Antrepo' : site.startsWith('TR') ? 'Serbest Dolaşım' : pick(CUSTOMS, key + ':c'),
           }))
         }
       }
@@ -203,7 +228,7 @@ export function buildRawRecords() {
       const trader = pick(ACTIVE_TRADERS, key + ':t')
       seq++
       records.push(makeRecord({
-        comp, item: p, qty: Math.round(between(4, 42, key)) * 100, site, siteName, wh: whs[0][0], whName: whs[0][1],
+        comp, item: p, qty: Math.round(between(4, 42, key)) * (MEASURE.code === 'KG' ? 100 : 1), site, siteName, wh: whs[0][0], whName: whs[0][1],
         fifo: Math.round(between(15, 110, key + ':f')), lifo: 8, weav: 34, prodFifo: 24, usd: p[7], origin: pick(p[8], key + ':o'),
         projid: `P${yearOf(40)}-N${hashStr(key) % 90 + 10}`, trader, reportDate, seq, pack: 'Numune kutusu', customs: 'Serbest Dolaşım',
       }))
@@ -284,12 +309,12 @@ export function snapshotDates() {
   out.push(iso(end))
   return out
 }
-// Yapı sezonuna göre mevsim: bahardan önce dolar (Mar-Nis), yaz sonunda erir (Eyl-Eki)
+// Mevsim: ana sette yapı sezonu (bahardan önce dolar, yaz sonunda erir), ötekilerde sektörün ilk grubunun zirvesi
 export function stockFactor(dateIso, metric) {
   const d = new Date(dateIso + 'T00:00:00Z')
   const now = new Date()
   const months = (now - d) / (30.44 * 86400000)
-  const season = (m) => 1 + 0.12 * Math.cos(((m - 3.4) / 12) * 2 * Math.PI)
+  const season = (m) => 1 + 0.12 * Math.cos(((m - (SECTOR?.peak[0] ?? 3.4)) / 12) * 2 * Math.PI)
   const mNow = now.getUTCMonth() + now.getUTCDate() / 31
   const mD = d.getUTCMonth() + d.getUTCDate() / 31
   const noise = (rnd(metric + dateIso) - 0.5) * 0.05

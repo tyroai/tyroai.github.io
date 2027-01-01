@@ -40,7 +40,7 @@ function slide(D, x, n) {
   const rows = D.live().map((q) => ({ id: q.id, from: q.finish.p80, to: D2.finish(q.id).p80 })).filter((r) => r.to !== r.from).sort((m, q) => (q.id === p.id) - (m.id === p.id) || Math.abs(q.to - q.from) - Math.abs(m.to - m.from)).slice(0, 4)
   return {
     visual: rows.length ? <Stretch rows={rows} /> : null,
-    text: u === v ? `${p.name} ${n} hafta kayarsa sıkışan sayısı değişmiyor.` : `${p.name} ${n} hafta kayarsa sıkışan ${u} yerine ${v} kişi.`,
+    text: u === v ? `${p.name} ${n} hafta ertelenirse sıkışan sayısı değişmiyor.` : `${p.name} ${n} hafta ertelenirse sıkışan ${u} yerine ${v} kişi.`,
     light: [{ before: shine(p.id), at: `proje-${p.id}`, text: `${p.name} şimdi burada.` }],
     actions: [{ label: `${n} hafta kaydır`, run: () => actions.shiftProject(x.pr, n) }, { label: "Projeyi aç", run: () => openProject(p.id) }],
   }
@@ -50,13 +50,13 @@ function finish(D, x) {
   return {
     visual: <Finish D={D} pr={x.pr} />,
     text: f.done ? `${p.name} ${when(f.end)} günü bitti.` : `Büyük olasılıkla ${when(f.p50)} ile ${when(f.p90)} arası; geç kalma ${pct(f.late)}.`,
-    light: [{ before: shine(p.id), at: `proje-${p.id}`, text: f.done ? `${p.name} burada bitti.` : `${p.name}: söz ${when(f.end)}.` }],
+    light: [{ before: shine(p.id), at: `proje-${p.id}`, text: f.done ? `${p.name} burada bitti.` : `${p.name}: plan ${when(f.end)}.` }],
     actions: [{ label: "Projeyi aç", run: () => openProject(p.id) }],
   }
 }
 function risky(D) {
   const top = [...D.live()].sort((a, b) => b.risk.v - a.risk.v).slice(0, 5)
-  return top[0] && { visual: <Risk rows={top} />, text: `En riskli proje ${top[0].name}: geç kalma olasılığı ${pct(top[0].finish.late)}.`, light: [{ before: shine(top[0].id), at: `proje-${top[0].id}`, text: `${top[0].name}, söz ${when(top[0].finish.end)}.` }], actions: [{ label: "Projeyi aç", run: () => openProject(top[0].id) }] }
+  return top[0] && { visual: <Risk rows={top} />, text: `En riskli proje ${top[0].name}: geç kalma olasılığı ${pct(top[0].finish.late)}.`, light: [{ before: shine(top[0].id), at: `proje-${top[0].id}`, text: `${top[0].name}, plan ${when(top[0].finish.end)}.` }], actions: [{ label: "Projeyi aç", run: () => openProject(top[0].id) }] }
 }
 /** Doluluk: Ekip sayfasındaki büyük rakam; dönem ya da beceri söylendiyse onun */
 function fullness(D, x) {
@@ -73,8 +73,8 @@ function fullness(D, x) {
 /** Kayabilecek taşlar: Taşlar'daki büyük rakamın saydıkları */
 function shaky(D) {
   const rows = D.atRisk(), t = [...rows].sort((a, b) => b.late - a.late)[0]
-  if (!t) return { visual: null, text: `${SOON} günde kayabilecek taş yok.` }
-  return { visual: <Rings rows={rows.slice(0, 5)} />, text: `${SOON} günde ${rows.length} taş kayabilir; en olası ${t.name}, ${pct(t.late)}.`, light: [{ before: () => openStone(t.id), at: `tas-${t.id}`, text: `${t.name}: ${when(t.d)}, kayma ihtimali ${pct(t.late)}.` }], actions: [{ label: "Taşı aç", run: () => openStone(t.id) }] }
+  if (!t) return { visual: null, text: `${SOON} günde gecikebilecek kilometre taşı yok.` }
+  return { visual: <Rings rows={rows.slice(0, 5)} />, text: `${SOON} günde ${rows.length} kilometre taşı gecikebilir; en olası ${t.name}, ${pct(t.late)}.`, light: [{ before: () => openStone(t.id), at: `tas-${t.id}`, text: `${t.name}: ${when(t.d)}, gecikme olasılığı ${pct(t.late)}.` }], actions: [{ label: "Ayrıntıyı aç", run: () => openStone(t.id) }] }
 }
 function squeezed(D) {
   const m = new Map(); for (const b of D.bulges()) if (!m.has(b.p)) m.set(b.p, b)
@@ -90,8 +90,8 @@ function free(D, x) {
 }
 function slipped(D) {
   const t = D.stones().filter((q) => !q.done && q.slips > 0).sort((a, b) => b.slipDays - a.slipDays), seen = new Set(), rows = t.filter((q) => !seen.has(q.pr) && seen.add(q.pr)).slice(0, 5)
-  if (!rows.length) return { visual: null, text: "Kayan taş yok." }
-  return { visual: <Stretch rows={rows.map((q) => ({ id: q.pr, from: q.first, to: q.d }))} />, text: `${t.length} taş kaydı; en çok ${rows[0].name}, ${rows[0].slipDays} gün.`, light: [{ before: () => openStone(rows[0].id), at: `tas-${rows[0].id}`, text: `${rows[0].name} ${rows[0].slips} kez kaydı.` }], actions: [{ label: "Taşı aç", run: () => openStone(rows[0].id) }] }
+  if (!rows.length) return { visual: null, text: "Ertelenen kilometre taşı yok." }
+  return { visual: <Stretch rows={rows.map((q) => ({ id: q.pr, from: q.first, to: q.d }))} />, text: `${t.length} kilometre taşı ertelendi; en çok ${rows[0].name}, ${rows[0].slipDays} gün.`, light: [{ before: () => openStone(rows[0].id), at: `tas-${rows[0].id}`, text: `${rows[0].name} ${rows[0].slips} kez ertelendi.` }], actions: [{ label: "Ayrıntıyı aç", run: () => openStone(rows[0].id) }] }
 }
 /** Bütçe: proje sorulduysa o, yoksa tavana en yakın beşi */
 function spend(D, x) {
@@ -109,13 +109,13 @@ function leaves(D, x) {
 /** Projede kim var */
 function crew(D, x) {
   const p = D.project(x.pr), team = p.team.filter((t) => t.ahead > 0), list = (team.length ? team : p.team).slice(0, 5), a = Math.max(0, p.w0), b = Math.min(LAST, Math.max(a, Math.min(p.w1, a + 11)))
-  return { visual: <Free D={D} a={a} b={b} rows={list.map((t) => ({ p: t.p, text: `%${t.pct}` }))} />, text: `${p.name}: ${first(p.lead)} yürütüyor, ${(team.length ? team : p.team).length} kişi görevli.`, light: [{ before: shine(p.id), at: `proje-${p.id}`, text: `${p.name} ipliği bu ellerde.` }], actions: [{ label: "Projeyi aç", run: () => openProject(p.id) }] }
+  return { visual: <Free D={D} a={a} b={b} rows={list.map((t) => ({ p: t.p, text: `%${t.pct}` }))} />, text: `${p.name}: ${first(p.lead)} yürütüyor, ${(team.length ? team : p.team).length} kişi görevli.`, light: [{ before: shine(p.id), at: `proje-${p.id}`, text: `${p.name} bu kişilerde.` }], actions: [{ label: "Projeyi aç", run: () => openProject(p.id) }] }
 }
 /** Geç kalabilecekler */
 function late(D) {
   const rows = D.live().filter((p) => p.finish.late > 0.5).sort((a, b) => b.finish.late - a.finish.late), p = rows[0]
-  if (!p) return { visual: null, text: "Bütün projeler sözünde duruyor." }
-  return { visual: <Stretch rows={rows.slice(0, 5).map((q) => ({ id: q.id, from: q.finish.end, to: q.finish.p80 }))} />, text: `${rows.length} proje geç kalabilir; en olası ${p.name}, ${pct(p.finish.late)}.`, light: [{ before: shine(p.id), at: `proje-${p.id}`, text: `${p.name}: söz ${when(p.finish.end)}, olası ${when(p.finish.p80)}.` }], actions: [{ label: "Projeyi aç", run: () => openProject(p.id) }] }
+  if (!p) return { visual: null, text: "Bütün projeler zamanında." }
+  return { visual: <Stretch rows={rows.slice(0, 5).map((q) => ({ id: q.id, from: q.finish.end, to: q.finish.p80 }))} />, text: `${rows.length} proje geç kalabilir; en olası ${p.name}, ${pct(p.finish.late)}.`, light: [{ before: shine(p.id), at: `proje-${p.id}`, text: `${p.name}: plan ${when(p.finish.end)}, olası ${when(p.finish.p80)}.` }], actions: [{ label: "Projeyi aç", run: () => openProject(p.id) }] }
 }
 function count(D) { const t = D.totals(); return { visual: <Cloths rows={D.live()} />, text: `${t.active} proje sürüyor, ${t.waiting} proje sırada, ${t.done} proje bitti.`, actions: [{ label: "Projeleri aç", run: () => go("projeler") }] } }
 /** Ekip kaç kişi: yan çubuktaki sayı, bölüm bölüm */
@@ -154,7 +154,7 @@ export function useAsk() {
     chips: ["Mart ayında kim boş?", "Bayi portalı ne zaman biter?", "En riskli proje", "Elif izne çıkarsa"],
     answer,
     items: [
-      { id: "dengele", group: "Yap", label: "Dengele", words: "kabarma yük dağıt", icon: LayerAddIcon, run: balanceIt },
+      { id: "dengele", group: "Yap", label: "Dengele", words: "sıkışan yük dağıt", icon: LayerAddIcon, run: balanceIt },
       { id: "sikisan", group: "Yap", label: "Yalnız sıkışanlar", icon: Fire02Icon, run: () => openHeat({ durum: "sikisan" }) },
       { id: "geri", group: "Yap", label: "Son değişikliği geri al", hint: "⌘Z", icon: UndoIcon, run: () => { if (!actions.undo()) toast("Geri alınacak bir şey yok") } },
       { id: "excel", group: "Yap", label: "Excel indir", words: "dışa aktar xlsx dosya rapor", icon: Download04Icon, run: actions.excel },

@@ -1,5 +1,6 @@
-// Veri seti kayıt defteri: bir ANA set ve altı sektör seti. Ad, unvan ve şirket hepsinde aynıdır
-// (demo/persona.js); yalnız müşteriler, ürünler, takvim, posta, görevler ve akış değişir.
+// Veri seti kayıt defteri: bir ANA set ve altı sektör seti. Kişilerin adı ve unvanı hepsinde aynıdır
+// (demo/persona.js); müşteriler, ürünler, takvim, posta, görevler, akış ve grubun üç üretim şirketinin adı
+// (packages/tyro-world/src/companies.js) sektöre uyar.
 export const DATASETS = [
   {
     id: "ana",

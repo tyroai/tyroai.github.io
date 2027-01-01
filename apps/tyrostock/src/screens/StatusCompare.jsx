@@ -1,3 +1,4 @@
+import { MEASURE } from '../demoSets';
 import { useMemo, useState } from 'react';
 import { fN, fmtTon } from '../lib/format';
 import { notify } from '../lib/notify';
@@ -22,7 +23,7 @@ function Compare() {
   const s = useMemo(() => summary(rows), [rows]), all = useMemo(() => groupBy(rows, by).filter((x) => live(x.q) || live(x.q0)).sort(byMove), [rows, by]), max = Math.max(...all.map((x) => Math.abs(x.d)), 0);
   const list = useMemo(() => { const v = VAL[sort.k]; return all.filter(kindOk[kind]).sort((a, b) => (sort.k === 'n' ? v(a).localeCompare(v(b), 'tr') : v(a) - v(b)) * sort.dir); }, [all, kind, sort]);
   const t = list.reduce((o, x) => ({ q: o.q + x.q, q0: o.q0 + x.q0, d: o.d + x.d }), { q: 0, q0: 0, d: 0 }), what = DIMS.find((d) => d[0] === by)[1];
-  const save = () => { const n = (v) => ({ t: 'n', v: Math.round(v), z: '#,##0' }), out = cols.order.filter((k) => SHEET.has(k)), head = { q0: `${dmy(compare)} (kg)`, q: `${dmy(date)} (kg)`, d: 'Değişim (kg)' }; exportSheet({ file: `TYRO_StokKarsilastirma_${compare}_${date}.xlsx`, sheet: 'Karşılaştırma', cols: [40, 18, 18, 18], aoa: [[what, ...out.map((k) => head[k])], ...list.map((x) => [x.n === NONE ? 'Tanımsız' : x.n, ...out.map((k) => n(x[k]))]), ['TOPLAM', ...out.map((k) => n(t[k]))]] }).then(() => notify('ok', 'Excel dosyası indirildi.'), (e) => notify('error', e.message)); };
+  const save = () => { const n = (v) => ({ t: 'n', v: Math.round(v), z: '#,##0' }), out = cols.order.filter((k) => SHEET.has(k)), head = { q0: `${dmy(compare)} (${MEASURE.word})`, q: `${dmy(date)} (${MEASURE.word})`, d: `Değişim (${MEASURE.word})` }; exportSheet({ file: `TYRO_StokKarsilastirma_${compare}_${date}.xlsx`, sheet: 'Karşılaştırma', cols: [40, 18, 18, 18], aoa: [[what, ...out.map((k) => head[k])], ...list.map((x) => [x.n === NONE ? 'Tanımsız' : x.n, ...out.map((k) => n(x[k]))]), ['TOPLAM', ...out.map((k) => n(t[k]))]] }).then(() => notify('ok', 'Excel dosyası indirildi.'), (e) => notify('error', e.message)); };
   const cells = [[`${dmy(compare)} stoğu`, ton(s.q0, fmtTon), `${fN(s.items0)} ürün`], ['Artan ürünler', signed(s.up, fmtTon), 'ürün toplamında', 'Bir ürünün depolar arasında yer değiştirmesi artış ya da azalış sayılmaz.'], ['Azalan ürünler', signed(s.dn, fmtTon), 'ürün toplamında'], [`${dmy(date)} stoğu`, ton(s.q, fmtTon), `${fN(s.items)} ürün`], ['Net değişim', signed(s.q - s.q0, fmtTon), <Growth key="g" o={s} tone />]];
   return (
     <>
@@ -46,7 +47,7 @@ function Compare() {
           })[k])}</tr>)}{!list.length && <tr><td colSpan={6} className="cd-none">Bu türde değişim yok</td></tr>}</tbody>
           <tfoot><tr><th scope="row">Toplam</th>{cols.order.map((k) => <td key={k} data-num="">{{ q0: num(t.q0), q: num(t.q), d: `${t.d > 0.5 ? '+' : ''}${num(t.d)}`, pct: <Growth o={t} tone /> }[k]}</td>)}</tr></tfoot>
         </table></div>
-        <div className="tc-pager"><small>Miktarlar kg. Bir ada basınca üç ekran da o seçime iner.</small><ColumnNote cols={cols} /></div>
+        <div className="tc-pager"><small>Miktarlar {MEASURE.word}. Bir ada basınca üç ekran da o seçime iner.</small><ColumnNote cols={cols} /></div>
       </section>
     </>
   );

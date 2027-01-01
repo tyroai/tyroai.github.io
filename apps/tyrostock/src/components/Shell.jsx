@@ -9,6 +9,7 @@ import { useStock } from '../lib/store';
 import { BrandMark, BrandWord } from './Brand';
 import { Icon } from './Icons';
 import { LoadPct } from './LoadStage';
+import { SetSeat } from './SetSeat';
 import { UserMenu } from './UserMenu';
 import { TyroAppSwitcher } from '../tyro-brand/TyroAppSwitcher.jsx';
 import { Btn } from './ui';
@@ -110,6 +111,7 @@ export function Header({ page, go, rail, compact, open, onToggle }) {
         </div>
       )}
       {!status && <Search go={go} />}
+      {!compact && <SetSeat />}
     </header>
   );
 }

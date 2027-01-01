@@ -1,3 +1,4 @@
+import { MEASURE } from '../demoSets';
 import { useMemo, useState } from 'react';
 import { groupRows, riskOf } from '../lib/analysis';
 import { BK, bucketOf } from '../lib/aging';
@@ -76,7 +77,7 @@ export function Risk() {
         </figure>
       </Card>
       <div className="cd-grid">
-        <Ranking title="Ürünlerin yaşı" info="En az 1 ton stoğu olan ürünler." mode="age" a={{ l: 'En yaşlı 10', list: R.oldest }} b={{ l: 'En genç 10', list: R.youngest }} onPick={(product) => setOpen({ product })} />
+        <Ranking title="Ürünlerin yaşı" info={`En az ${MEASURE.least} stoğu olan ürünler.`} mode="age" a={{ l: 'En yaşlı 10', list: R.oldest }} b={{ l: 'En genç 10', list: R.youngest }} onPick={(product) => setOpen({ product })} />
         <Ranking title="Ürünlerin miktarı" mode="qty" a={{ l: 'En çok 10', list: R.top }} b={{ l: 'En az 10', list: R.bottom }} onPick={(product) => setOpen({ product })} />
       </div>
       {open?.product && <ProductPanel name={open.product} rows={gRows} onClose={close} />}

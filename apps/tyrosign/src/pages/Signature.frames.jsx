@@ -12,12 +12,13 @@ function Mail({ client, dark, me, variant, photo, onPart }) {
   const who = <div className="sgi-who"><img src={photo} alt="" /><div><b>{me.name}</b><span>{client === "gmail" ? me.mail : "Zeynep Acar"}</span></div><time>09:41</time></div>
   return (
     <div className="sgi-win" data-client={client} data-night={dark || undefined}>
-      {client === "outlook" && <><div className="sgi-tabs"><Dots n={5} /></div><div className="sgi-ribbon"><Dots n={9} /></div></>}
+      {client === "outlook" && <><div className="sgi-head"><i /><b /><span><Dots n={3} /></span></div><div className="sgi-tools"><Dots n={7} /></div></>}
+      {client === "klasik" && <><div className="sgi-tabs"><Dots n={5} /></div><div className="sgi-ribbon"><Dots n={9} /></div></>}
       {client === "apple" && <div className="sgi-mac"><Dots n={3} /><span><Dots n={4} /></span></div>}
       {client === "phone" && <div className="sgi-ios"><i /><span><Dots n={2} /></span></div>}
-      {client === "gmail" && <h2>{reply ? "Re: " : ""}{en ? "Your quote" : "Teklifiniz"}<i /></h2>}
+      {["gmail", "outlook"].includes(client) && <h2>{reply ? "Re: " : ""}{en ? "Your quote" : "Teklifiniz"}{client === "gmail" && <i />}</h2>}
       {who}
-      {client !== "gmail" && <h2>{reply ? "Re: " : ""}{en ? "Your quote" : "Teklifiniz"}</h2>}
+      {!["gmail", "outlook"].includes(client) && <h2>{reply ? "Re: " : ""}{en ? "Your quote" : "Teklifiniz"}</h2>}
       <div className="sgi-body"><Bars of={reply ? [58, 34] : [20, 90, 96, 64]} /></div>
       <LiveSignature key={`${me.signature}${variant}`} className="sgi-ink" identity={me} html={html} onPart={onPart} quiet={dark} />
       {reply && <blockquote><Bars of={[30, 84, 92, 76, 40]} /></blockquote>}

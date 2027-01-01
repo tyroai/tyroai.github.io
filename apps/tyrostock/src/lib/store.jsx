@@ -5,6 +5,7 @@ import { buildD, buildDWorld } from './stock';
 import { FILTER_INIT, calcFilter, matchFilter, facetsOf, searchRows } from './filters';
 import { readStockFile } from './xlsx';
 import { notify } from './notify';
+import { setKey } from '../demoSets';
 
 const Ctx = createContext(null);
 export const useStock = () => useContext(Ctx);
@@ -18,7 +19,7 @@ const ERP_KEEP = new Set(['mserp_inventcolorid', 'mserp_closingpricemst', 'mserp
 export function StockProvider({ children }) {
   const [rows, setRows] = useState(() => demoSnapshot().rows);
   const [search, setSearch] = useState('');
-  const [filter, setFilter] = useState(() => ({ ...FILTER_INIT, ...load('tyrostock.v12.gfilter', (v) => v && typeof v === 'object', {}) }));
+  const [filter, setFilter] = useState(() => ({ ...FILTER_INIT, ...load(setKey('tyrostock.v12.gfilter'), (v) => v && typeof v === 'object', {}) }));
   const [incTransit, setIncTransit] = useState(() => localStorage.getItem('tyrostock.v12.inc_transit') === '1');
   const [incFark, setIncFark] = useState(() => localStorage.getItem('tyrostock.v12.inc_fark') === '1');
   const query = useDeferredValue(search);
@@ -26,7 +27,7 @@ export function StockProvider({ children }) {
   useEffect(() => {
     if (!save('tyrostock.v12.rows', rows.length ? JSON.stringify(rows) : null)) notify('warn', 'Veri tarayıcıya kaydedilemedi (yer yok). Sayfa yenilenirse yeniden çekmeniz gerekir.');
   }, [rows]);
-  useEffect(() => { save('tyrostock.v12.gfilter', JSON.stringify(filter)); }, [filter]);
+  useEffect(() => { save(setKey('tyrostock.v12.gfilter'), JSON.stringify(filter)); }, [filter]);
   useEffect(() => { for (const k of Object.keys(localStorage)) if (/^tyrostock\.v\d+\./.test(k) && !k.startsWith('tyrostock.v12.')) save(k, null); }, []);
   useEffect(() => { save('tyrostock.v12.inc_transit', incTransit ? '1' : '0'); }, [incTransit]);
   useEffect(() => { save('tyrostock.v12.inc_fark', incFark ? '1' : '0'); }, [incFark]);

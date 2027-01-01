@@ -35,10 +35,10 @@ Sabit: `TEAM` / `MEMBER.get(id)` `{ id, i, name, first, role, dept, unit:"BT"|"�
 | `D.risk(pr)` | `{ v 0..1, tone, parts:[{ id, label, weight, x, v, text, people? }] }` |
 | `D.gap(pr)` | sahipsiz iş: `{ skill, w0, w1, pct, need, room:[…], short, ratio, best (hafta), pool }` ya da null · `D.gapFix(pr)` yeni durum |
 | `D.stone(id)` / `D.stones()` | ham taş + `{ w, first, slips, slipDays, done, p50, p80, late, risk, tone, before/after:[{id,lag,room}] }`; room eksi = çakışma |
-| `D.atRisk()` | **kayabilecek taşlar**: önündeki `SOON` (45) günde ve yetişmeme olasılığı yarıdan çok (`risk`). Büyük rakam, süzgeç, kırmızı halka, kırmızı bayrak, menü sayısı, Sor ve Excel yalnız bu kümeyi okur |
+| `D.atRisk()` | **gecikebilecek kilometre taşları**: önündeki `SOON` (45) günde ve yetişmeme olasılığı yarıdan çok (`risk`). Büyük rakam, süzgeç, kırmızı halka, kırmızı bayrak, menü sayısı, Sor ve Excel yalnız bu kümeyi okur |
 | `D.impact(id,d)` | taş d'ye konsa oynayanlar `[{ id, from, to }]`, ilki kendisi; ~1 ms, sürüklerken çağır |
 | `D.bonds()` · `D.chain(pr)` · `D.downstream(pr)` · `D.slipLog()` | bağlar, bitişi belirleyen taş zinciri, bekleyen projeler, kayma geçmişi |
-| `D.sim().get(taşId)` | taşın deneme günleri (240, sıralı): Taşlar'ın dağılımı ve merceği buradan okur, imza değişmesin |
+| `D.sim().get(taşId)` | taşın deneme günleri (240, sıralı): Kilometre taşlarının dağılımı ve ayrıntısı buradan okur, imza değişmesin |
 | `D.broken()` | izinle kopan yol `[{ leave, p, pr, k, segs, w0, w1, share, days, waits:[{pr,stone,days}] }]` |
 | `D.totals()` | başlık rakamları `{ active, waiting, done, people, occupancy, squeezed, bulges, overWeeks, freeHours, late, risky, cap, spent, eac, atRisk, slipped, open }` |
 
@@ -62,9 +62,11 @@ Her sayfada üç görünüm vardır; düğmesi sağ üstte, adresi `?gorunum=`. 
 | `ekip/<id>` | `?sekme=` Özet, Görevler, İzinler |
 
 - Sayfa iskeleti `@tyro/ui/look.jsx` (`Page`, `Card`, `Table`, `Key`), iş parçaları `@tyro/ui/work.jsx` (`SiftBar`, `Pills`, `Lanes`, `PickBar`, `Bridge`…). Bunlar Forecast ve Franchise ile ortaktır: değişince onların ekranlarına da bakılır.
-- Renk tek anlam taşır: kırmızı aşan ya da gecikebilecek, amber dikkat, yeşil yolunda. Kilim deseni projenin kimliğidir, durum anlatmaz; durum hep etiketle yazılır.
+- Renk tek anlam taşır: kırmızı aşan ya da gecikebilecek, amber dikkat, yeşil yolunda. Projenin kimliği nakış: konusundan bir nesne (bayi portalı dükkân, e-fatura fatura). Nesneler `motif/objects.js`, hangi projeye hangisi `motif/pattern.js`; veri setine göre değişir. Dar çubukta (36 pikselden ince) nesne yoktur, yalnız iplik. Durum hep etiketle yazılır.
+- Ekranda görünen dil proje yönetimi dilidir: kilometre taşı, planlanan tarih, erteleme, gecikme, atama. Taş, söz, kayma, iplik, kabarma, tezgâh yalnız kodda yaşar.
 - Aynı rakam her sayfada aynıdır: bütçe toplamları bütün projelerden (`D.totals()`), kayabilecek taş `D.atRisk()`'ten okunur.
-- Tezgâh ve Slaytlar tuvale çizilir (`loom/*`, `pages/Deck.*`); sıkışmanın rengi ikisinde de `loom/ember.js`.
+- Sunumda her slaytın tek sorusu ve tek okunur çizimi vardır; her kişi, proje ve tarih tıklanır. Yalnız ilk slayt tuvale çizilir (`Deck.paint.js`), ötekiler HTML ve SVG (`Deck.scenes.jsx`). Kürenin yeri sahnedeki `data-kure` noktasıdır.
+- Görev her yerden `openTask(id)` ile açılır: `?gorev=`, sağdan gelen ayrıntı (`pages/TaskLens.jsx`).
 - **Tur** (`state/tour.jsx` → `tourOf(sayfa, görünüm)`): her görünüm kendini anlatır, en çok 4 adım, adım başına en çok 12 sözcük.
 - **Sor**: ekranda yazan her sayının kendi sorusu ve çizimi vardır.
 

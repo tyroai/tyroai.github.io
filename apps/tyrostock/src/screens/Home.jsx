@@ -1,3 +1,4 @@
+import { MEASURE } from '../demoSets';
 import { useMemo, useRef, useState } from 'react';
 import { BK, FACILITY_TYPES } from '../lib/aging';
 import { barTon, fN, fmt, fmtTon, pct, shortNum, shortTon, splitUnit } from '../lib/format';
@@ -52,7 +53,7 @@ export function Home() {
       </Card>
 
       <div className="cd-grid">
-        <Card title="Yaş dağılımı" note="stok miktarı (ton), gün aralığına göre">
+        <Card title="Yaş dağılımı" note={`stok miktarı (${MEASURE.chart}), gün aralığına göre`}>
           <figure className="sx-cols" data-aging="" style={{ '--n': BK.length }} aria-label="Yaş dağılımı">
             {BK.map((b) => <div key={b.k} data-tip={`${b.k} gün\n${fmtTon(D.ag[b.k])} · ${pct((D.ag[b.k] / total) * 100)}`}><span>{barTon(D.ag[b.k])}<em>{pct((D.ag[b.k] / total) * 100)}</em></span><i style={{ height: `${D.ag[b.k] ? Math.max(1, (D.ag[b.k] / maxAg) * 100) : 0}%`, background: b.c }} /><small>{b.k}</small></div>)}
           </figure>
