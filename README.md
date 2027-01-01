@@ -1,88 +1,79 @@
-# TYRO AI — demo
+<a href="https://tyroai.github.io"><img src=".github/images/vitrin.jpg" alt="tyro: yedi uygulama, tek ışık" /></a>
 
-**https://tyroai.github.io**
+# tyro
 
-TYRO AI kurumsal çalışma alanının, **tamamen kurgusal veriyle** çalışan ve hiçbir kurum sistemine
-bağlanmayan demosu. Anasayfa (Kadran), Keşfet, Bul, Sohbet (asistanlar), Self Servis, Ticket, Planlama
-ve Görevler sayfaları çalışır; posta, takvim, görev, dosya ve İK verilerinin hepsi tarayıcıda üretilir.
+Yedi uygulama, tek ışık: **[tyroai.github.io](https://tyroai.github.io)**
 
-**Canlı olan tek şey, herkese açık ve anahtarsız kaynaklardır:** header'daki Tyrofy radyosu
-([Radio Browser](https://www.radio-browser.info) istasyon dizini + istasyonların kendi akışları) ve
-Piyasa widget'ı (kurlar ve altın: [Truncgil](https://finans.truncgil.com), TCMB/AB kurları:
-[Frankfurter](https://frankfurter.dev), CFTC pozisyon raporu). Bu kaynaklara ulaşılamazsa Piyasa
-kurgusal rakamlara döner. Hava durumu kurgusaldır.
-
-> **Tüm kişi, firma, rakam ve içerik uydurmadır.** Gerçek bir şirket, kişi ya da sistemle ilgisi yoktur.
-> Kullanıcı: Ömer Gümüş, Satış Yöneticisi, TYRO Tech (kurgusal).
+<table>
+  <tr>
+    <td width="33%"><a href="https://tyroai.github.io"><img src="demo/overlay/public/share/ai.jpg" alt="tyro ai" /></a></td>
+    <td width="33%"><a href="https://tyroai.github.io/tyroforecast/"><img src="demo/overlay/public/share/forecast.jpg" alt="tyro Forecast" /></a></td>
+    <td width="33%"><a href="https://tyroai.github.io/tyroproject/"><img src="demo/overlay/public/share/project.jpg" alt="tyro Project" /></a></td>
+  </tr>
+  <tr>
+    <td><b>tyro ai</b><br>Günün, ekibin ve TYRO tek ekranda</td>
+    <td><b>tyro Forecast</b><br>Satışın ufku ve senaryolar</td>
+    <td><b>tyro Project</b><br>Ekip, proje ve zaman tek tezgâhta</td>
+  </tr>
+  <tr>
+    <td><a href="https://tyroai.github.io/tyrosign/"><img src="demo/overlay/public/share/sign.jpg" alt="tyro Sign" /></a></td>
+    <td><a href="https://tyroai.github.io/tyrofranchise/"><img src="demo/overlay/public/share/franchise.jpg" alt="tyro Franchise" /></a></td>
+    <td><a href="https://tyroai.github.io/tyrotrade/"><img src="demo/overlay/public/share/trade.jpg" alt="tyro Trade" /></a></td>
+  </tr>
+  <tr>
+    <td><b>tyro Sign</b><br>İmza, kartvizit, sosyal görsel</td>
+    <td><b>tyro Franchise</b><br>Bayi ağı, yenileme, hakediş</td>
+    <td><b>tyro Trade</b><br>Seferler ve kâr zarar</td>
+  </tr>
+  <tr>
+    <td><a href="https://tyroai.github.io/tyrostock/"><img src="demo/overlay/public/share/stock.jpg" alt="tyro Stock" /></a></td>
+    <td colspan="2" rowspan="2"><b>Her şey tarayıcıda çalışır.</b> Sunucu yok, giriş yok, hiçbir kurum sistemine bağlantı yok.<br><br>Kişiler, firmalar, rakamlar ve içerik uydurmadır; gerçek bir şirket, kişi ya da sistemle ilgisi yoktur. Tarihler açıldığı güne göre üretilir, demo her gün bugünü gösterir.</td>
+  </tr>
+  <tr>
+    <td><b>tyro Stock</b><br>Stok yaşı ve depo riski</td>
+  </tr>
+</table>
 
 ## Veri setleri
 
-Başlıktaki veritabanı simgesinden veri seti değiştirilir. Ad, unvan ve şirket her sette aynı kalır;
-müşteriler, ürünler, takvim, posta, görevler, dosyalar ve asistan yanıtları sektöre göre değişir.
+Ana uygulamada başlıktaki veritabanı simgesi sektörü değiştirir; kişi ve şirket aynı kalır, müşteriler, ürünler, takvim
+ve posta sektöre uyar.
 
-| Veri seti | Adres parametresi |
-|---|---|
-| Ana (karma B2B) | `?set=ana` |
-| Beyaz Eşya | `?set=beyaz-esya` |
-| Teknoloji | `?set=teknoloji` |
-| Tarım | `?set=tarim` |
-| Otomotiv | `?set=otomotiv` |
-| Gıda & İçecek | `?set=gida-icecek` |
-| Sağlık & İlaç | `?set=saglik` |
+[karma](https://tyroai.github.io/?set=ana) ·
+[beyaz eşya](https://tyroai.github.io/?set=beyaz-esya) ·
+[teknoloji](https://tyroai.github.io/?set=teknoloji) ·
+[tarım](https://tyroai.github.io/?set=tarim) ·
+[otomotiv](https://tyroai.github.io/?set=otomotiv) ·
+[gıda ve içecek](https://tyroai.github.io/?set=gida-icecek) ·
+[sağlık ve ilaç](https://tyroai.github.io/?set=saglik)
 
-Örnek: `https://tyroai.github.io/?set=tarim`
-
-## Nasıl çalışır
-
-- Giriş (Entra ID/MSAL) sahte bir oturumla değişir; kullanıcı her zaman açık.
-- Microsoft Graph, Dataverse ve Copilot çağrıları tarayıcıda yakalanır ve `demo/` altındaki veri
-  setlerinden yanıtlanır (`demo/mock/`). Uygulama kodu bunu fark etmez.
-- Kaynakta sunucu fonksiyonu olan "görevliler" de (`/api/selfservice`: Self Servis, `/api/tyro`: katalog,
-  yetki ve talepler) tarayıcıda sahtelenir; demo için sunucu yoktur. Toplantı özetleri (Copilot) ve sesli
-  notun "TYRO düzenlesin" ajanı da kurgusal cevap verir. İETT widget'ı sunucu gerektirdiği için demoda yok.
-- Tarih ve saatler "bugüne" göre üretilir; demo hangi gün açılırsa açılsın güncel görünür.
-- Hava, kur ve piyasa verileri de kurgusaldır.
-
-## Yerelde çalıştırma
+## Çalıştırma
 
 ```bash
 npm install
-npm run dev
+npm run dev                                          # ana uygulama
+npx vite -c demo/apps/tyroforecast/vite.config.mjs   # bir alt uygulama
+npm run build                                        # hepsi, dist/ altına
+npm run scan                                         # sızıntı denetimi
 ```
 
-```bash
-npm run build   # dist/ üretir
-npm run scan    # sızıntı denetimi (gerçek kurum verisi var mı)
-```
-
-## Depo yapısı
+## Depo
 
 | Yol | İçerik |
 |---|---|
-| `src/`, `public/`, `index.html` | Uygulama. **Üretilmiştir**; elle düzenlenmez, `npm run sync` ile yenilenir |
-| `demo/` | Elle yazılan her şey: sahte giriş (`shims/`), sahte backend (`mock/`), veri setleri (`datasets/`), kurgusal içerik (`overlay/`) |
-| `scripts/` | `sync` (kaynaktan uyarlama), `leak-scan` (sızıntı denetimi), `check-dataset` (veri seti doğrulayıcı) |
-| `.github/workflows/` | GitHub Pages dağıtımı |
+| `packages/tyro-ui` | Ortak tasarım dili ve bileşenler ([TASARIM.md](packages/tyro-ui/TASARIM.md)) |
+| `packages/tyro-world` | Ortak kurgu dünya: kadro, ofisler, şirketler, ürünler |
+| `apps/tyroforecast`, `tyrosign`, `tyroproject`, `tyrofranchise` | Elle yazılmış uygulamalar; kuralları her birinin `KONTRAT.md`'sinde |
+| `demo/apps/tyrotrade/home` | tyro Trade'in elle yazılmış anasayfası |
+| `demo/` | Ana uygulamanın sahte girişi, sahte arka ucu, veri setleri ve kurgusal içeriği ([KONTRAT.md](demo/KONTRAT.md)) |
+| `src/`, `public/`, `index.html`, `apps/tyrotrade`, `apps/tyrostock` | **Üretilmiştir**, elle düzenlenmez (`npm run sync`, `npm run sync:app -- <ad>`) |
 
-Veri seti eklemek ya da düzenlemek için `demo/datasets/sets/ana.js` örnek alınır;
-`node scripts/check-dataset.mjs <kimlik>` şemayı denetler.
+Microsoft Graph, Dataverse ve Copilot çağrıları tarayıcıda yakalanır ve kurgu veriden yanıtlanır. Dışarı çıkan yalnız
+anahtarsız, herkese açık kaynaklardır: radyo ([Radio Browser](https://www.radio-browser.info)) ve kurlar
+([Truncgil](https://finans.truncgil.com), [Frankfurter](https://frankfurter.dev), CFTC). Ulaşılamazsa kurgusal rakam gelir.
 
-## Görseller
+## Görseller ve lisans
 
-- **Keşfet gönderi görselleri** (`demo/overlay/public/images/posts/`) telifsiz
-  [Unsplash](https://unsplash.com/license) fotoğraflarıdır; kaynak kimlikleri
-  `CREDITS.md` içindedir. Hangi gönderiye hangi fotoğrafın geleceği başlığa göre
-  `demo/state.js` içindeki `COVER_RULES` ile seçilir; tek bir gönderiyi sabitlemek için
-  veri setinde `image: "<anahtar>"` (ya da `image: false`) verilir.
-- **Kişi fotoğrafları:** Ömer'in fotoğrafı ve 17 kadro üyesi için Unsplash stok portreleri vardır
-  (`demo/overlay/public/images/people/<ad-soyad>.jpg`, kaynaklar `CREDITS.md`); kalanlar baş harflerle çizilir.
-- **Hava kartı arka planları** (`demo/overlay/public/images/weather/`): güneşli ve bulutlu görseller
-  [Imageory](https://imageory.in) galerisinden (yapay zekâ sanatı; sitede açık lisans metni yoktur), yağmur, kar ve sis
-  [Unsplash](https://unsplash.com/license) fotoğraflarıdır. Kaynaklar `CREDITS.md` içindedir.
-- **Logo ve ad:** uygulamanın adı **tyro ai**. İşaret ve "tyr" harfleri kurumsal logodan izlenmiştir; "o", "a" ve "i" harfleri
-  tyra logo üretecinin resmi harfleridir (`demo/logo.mjs`, `demo/product-word.mjs`). İkinci kelime "ai" paletin renginde
-  çizilir (sync, bunu `BrandText`e yamar). Header'ın sağ ucundaki düğme TYRO küresidir.
-
-## Lisans
-
-MIT, bkz. [LICENSE](LICENSE).
+Gönderi, portre ve hava fotoğrafları telifsiz [Unsplash](https://unsplash.com/license) ve
+[Imageory](https://imageory.in) görselleridir; kaynakları yanlarındaki `CREDITS.md` dosyalarında. Kod MIT, bkz.
+[LICENSE](LICENSE).

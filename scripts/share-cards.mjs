@@ -11,8 +11,8 @@ const pw = (await import(pathToFileURL(join(process.env.PLAYWRIGHT, "index.js"))
 const [base, ...only] = process.argv.slice(2), OUT = join(ROOT, "demo/overlay/public/share"); mkdirSync(OUT, { recursive: true })
 
 const mix = (hex, to, k) => `#${[1, 3, 5].map((i) => Math.round(parseInt(hex.slice(i, i + 2), 16) * (1 - k) + parseInt(to.slice(i, i + 2), 16) * k).toString(16).padStart(2, "0")).join("")}`
-// İlk ekran ve açılışın oturması için beklenen süre
-const APPS = { ai: ["/myspace", 9000], forecast: ["/tyroforecast/", 5000], sign: ["/tyrosign/", 6500], project: ["/tyroproject/", 6000], franchise: ["/tyrofranchise/", 7500], trade: ["/tyrotrade/dashboard", 7000], stock: ["/tyrostock/", 7000] }
+// İlk ekran ve açılışın oturması için beklenen süre (ana uygulamada karşılama bildirimi de kapanır)
+const APPS = { ai: ["/myspace", 22000], forecast: ["/tyroforecast/", 5000], sign: ["/tyrosign/", 6500], project: ["/tyroproject/", 6000], franchise: ["/tyrofranchise/", 7500], trade: ["/tyrotrade/dashboard", 7000], stock: ["/tyrostock/", 7000] }
 
 const card = (id, color, shot) => `<!doctype html><meta charset="utf-8"><style>
 *{margin:0;box-sizing:border-box}body{width:1200px;height:630px;overflow:hidden;position:relative;background:#f6f5f8}
