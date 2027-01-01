@@ -46,12 +46,22 @@ export function Relief({ ref, clock, see, focus, pad, tags, onPick, tipOf, rev, 
     fingers.current.set(e.pointerId, [e.clientX, e.clientY]); e.currentTarget.setPointerCapture(e.pointerId)
     const [x, y] = spot(e); drag.current = { x: e.clientX, y: e.clientY, far: 0 }; hideTip(); scene.current.point(scene.current.pick(x, y, e.pointerType === "touch" ? 16 : 9), true)
   }
+  /** Yaklaş: ekrandaki (x0,y0) noktası (x1,y1) noktasına gelir. En uzakta levha yerine döner */
+  const near = (s, x0, y0, x1, y1, zoom) => {
+    const r = box.current.getBoundingClientRect(), a = s.cam.ground(x0 - r.left, y0 - r.top), b = s.cam.ground(x1 - r.left, y1 - r.top), to = s.cam.to, was = to.zoom, z = Math.min(6, Math.max(1, zoom))
+    if (a) { const k = 1 - was / z; to.x += (a[0] - to.x) * k; to.y += (a[1] - to.y) * k; if (b) { to.x += a[0] - b[0]; to.y += a[1] - b[1] } }
+    if (z <= 1.02) { to.x = s.cam.home.x; to.y = s.cam.home.y }
+    to.zoom = z; s.wake()
+  }
   const move = (e) => {
     const s = scene.current, [x, y] = spot(e), d = drag.current, f = fingers.current
     if (!s) return
-    if (d && f.size === 2 && f.has(e.pointerId)) { // iki parmak: yaklaş
-      const gap = () => { const [a, b] = [...f.values()]; return Math.hypot(a[0] - b[0], a[1] - b[1]) }, was = gap(); f.set(e.pointerId, [e.clientX, e.clientY]); s.cam.to.zoom = Math.min(6, Math.max(1, (s.cam.to.zoom * gap()) / was)); d.far = 99; s.wake(); return
+    if (d && f.size === 2 && f.has(e.pointerId)) { // iki parmak: aradaki yer parmakların altında kalır, birlikte kayınca levha da kayar
+      const see = () => { const [a, b] = [...f.values()]; return [Math.hypot(a[0] - b[0], a[1] - b[1]), (a[0] + b[0]) / 2, (a[1] + b[1]) / 2] }
+      const [g0, x0, y0] = see(); f.set(e.pointerId, [e.clientX, e.clientY]); const [g1, x1, y1] = see()
+      near(s, x0, y0, x1, y1, (s.cam.to.zoom * g1) / g0); d.far = 99; return
     }
+    if (f.has(e.pointerId)) f.set(e.pointerId, [e.clientX, e.clientY])
     if (d) {
       const dx = e.clientX - d.x, dy = e.clientY - d.y; d.far += Math.abs(dx) + Math.abs(dy)
       if (d.far > 6) { if (!grab) { setGrab(true); s.point(null) } s.cam.orbit(dx * -0.0032, dy * -0.0032); s.wake() }
@@ -60,7 +70,8 @@ export function Relief({ ref, clock, see, focus, pad, tags, onPick, tipOf, rev, 
     const hit = s.pick(x, y); s.point(hit); tell(hit, e); box.current.dataset.hot = hit.id ? "bayi" : hit.plate ? "il" : ""
   }
   const up = (e) => {
-    const s = scene.current, d = drag.current; fingers.current.delete(e.pointerId); if (fingers.current.size) return
+    const s = scene.current, d = drag.current; fingers.current.delete(e.pointerId)
+    if (fingers.current.size) { if (d) [d.x, d.y] = [...fingers.current.values()][0]; return } // kalan parmak sıçratmasın
     drag.current = null; setGrab(false)
     if (!s || !d) return
     if (d.far <= 6) { hideTip(); onPick(s.pick(...spot(e), e.pointerType === "touch" ? 18 : 9)) }
@@ -71,8 +82,7 @@ export function Relief({ ref, clock, see, focus, pad, tags, onPick, tipOf, rev, 
     const el = box.current, f = (e) => {
       const s = scene.current; if (!s) return
       e.preventDefault(); hideTip()
-      const r = el.getBoundingClientRect(), px = e.clientX - r.left, py = e.clientY - r.top, g = s.cam.ground(px, py), to = s.cam.to, was = to.zoom, z = Math.min(6, Math.max(1, was * Math.exp(-e.deltaY * (e.ctrlKey ? 0.012 : 0.0022))))
-      if (g && z !== was) { const k = 1 - was / z; to.x += (g[0] - to.x) * k; to.y += (g[1] - to.y) * k; if (z <= 1.02) { to.x = s.cam.home.x; to.y = s.cam.home.y } to.zoom = z; s.wake() }
+      near(s, e.clientX, e.clientY, e.clientX, e.clientY, s.cam.to.zoom * Math.exp(-e.deltaY * (e.ctrlKey ? 0.012 : 0.0022)))
     }
     el.addEventListener("wheel", f, { passive: false }); return () => el.removeEventListener("wheel", f)
   }, [box])
@@ -92,7 +102,7 @@ export function Relief({ ref, clock, see, focus, pad, tags, onPick, tipOf, rev, 
   const where = (t) => (s) => { const [k, id] = t.at.split(":"); if (k === "bayi") return s.tip(id); const x = X(t.xy[0]), y = Y(t.xy[1]); return [x, y, s.high(x, y) + 0.02] }
   return (
     <div ref={box} className="ag-levha" data-grab={grab || undefined} tabIndex={0} role="application" aria-label={label} onKeyDown={keys} onBlur={() => { setKey(null); hideTip(); if (scene.current) scene.current.hover = null }}
-      onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onPointerLeave={() => { hideTip(); if (!drag.current) scene.current?.point(null) }} onDoubleClick={() => { const c = scene.current.cam; Object.assign(c.to, { az: c.home.az, tilt: c.home.tilt }); scene.current.wake() }}>
+      onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onPointerLeave={() => { hideTip(); if (!drag.current) scene.current?.point(null) }} onDoubleClick={(e) => { const s = scene.current, c = s.cam, hit = s.pick(...spot(e)); Object.assign(c.to, { az: c.home.az, tilt: c.home.tilt }, !hit?.id && !hit?.plate && { zoom: 1, x: c.home.x, y: c.home.y }); s.wake() }}>
       <canvas ref={cv} aria-hidden="true" />
       <span className="ag-hq" aria-hidden="true" ref={(el) => scene.current?.tag("hq", el, (s) => s.hq())}><Orb size={phone ? 22 : 30} /></span>
       {all.map((t) => <span key={t.key} className="ag-tag" data-kind={t.kind} ref={(el) => scene.current?.tag(t.key, el, where(t))}><i>{t.text}{t.note && <small>{t.note}</small>}</i></span>)}

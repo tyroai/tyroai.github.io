@@ -11,7 +11,7 @@ import { Site } from "./Site.jsx"
 import "@/lens/Dealer.css"
 
 const NEXT = ["Görüşmeye geç", "Bölgeyi ver", "Sözleşmeye geç", "Eğitime geç", "Bayiyi aç"]
-/** Bu adaya en uygun yer: bilinen yerler ve boş il merkezleri içinde */
+/** Sözleşmeden önce, bu adaya en uygun yer: bilinen yerler ve boş il merkezleri içinde */
 function bestPlace(c) {
   const all = [...SPOTS.map(([spot, plate, lat, lon]) => ({ spot, plate, lat, lon })), ...provinces().filter((p) => p.empty).map((p) => ({ spot: "Merkez", plate: p.plate, lat: p.lat, lon: p.lon }))]
   return all.map((p) => ({ ...p, ...fit(c, p) })).sort((a, b) => b.score - a.score)[0]
@@ -21,7 +21,7 @@ const Scale = ({ n }) => <span className="by-coins" data-tip={`Sermaye ${n}/4`}>
 export function CandidateLens({ id, onClose, onBirth }) {
   const c = useSel(candidate, id)
   if (!c) return null
-  const h = siteOf(c), f = c.fit, s = 3, to = bestPlace(c), better = to.score > f.score + 8 && to.plate !== c.plate
+  const h = siteOf(c), f = c.fit, s = 3, to = bestPlace(c), better = c.stage < 3 && to.score > f.score + 8 && to.plate !== c.plate
   const why = [...f.parts.map((p) => ({ label: p.label, v: p.got, text: `${p.got} / ${p.max}`, op: "+", tone: p.got / p.max < 0.5 ? "var(--ty-ink-4)" : "var(--ty-light)" })), ...(f.clash ? [{ label: `${f.clash.name} koruma alanı`, text: `${num(f.clash.km, 1)} km`, op: "×", tone: "var(--ty-bad)" }] : []), { label: "Uyum", text: num(f.score), total: true }]
   const move = () => { const last = c.stage === STAGES.length - 1, undo = advance(id); toast(last ? `${h.name} açıldı` : `${c.name}: ${STAGES[c.stage + 1].label.toLocaleLowerCase("tr")}`, { undo }); if (last) onBirth(c) }
   const menu = [{ label: "Telefon", hint: c.phone, icon: Copy01Icon, run: () => navigator.clipboard?.writeText(c.phone).then(() => toast("Telefon kopyalandı"), () => {}) }, "-", { label: "Listeden çıkar", icon: UserRemove01Icon, tone: "bad", run: () => { toast(`${c.name} çıkarıldı`, { undo: dropCandidate(id) }); onClose() } }]

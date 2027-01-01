@@ -4,7 +4,7 @@ import Download04Icon from "@hugeicons/core-free-icons/Download04Icon"
 import FilterHorizontalIcon from "@hugeicons/core-free-icons/FilterHorizontalIcon"
 import LayoutThreeColumnIcon from "@hugeicons/core-free-icons/LayoutThreeColumnIcon"
 import { Button, day, Dock, Find, Hero, Menu, money, moneyFull, monthYear, Num, num, Select, Stage, Tag, useKeys, usePhone, Why } from "@tyro/ui"
-import { allDealers, monthDate, monthFrom, PACKAGES, payments, payRow, paySum, PAY_STATES, setQuery, useSel } from "@/state/index.js"
+import { allDealers, monthDate, monthFrom, PACKAGES, payments, payRow, paySum, PAY_STATES, setQuery, useSel, view as eye } from "@/state/index.js"
 import { paymentsFile } from "@/export/payments.js"
 import { PrintSlip } from "@/export/Print.jsx"
 import { Dune } from "@/tide/Dune.jsx"
@@ -21,13 +21,14 @@ const COLS = [
 const saved = () => { try { const x = JSON.parse(localStorage.getItem(KEEP)); return Array.isArray(x) && x.length ? x : START } catch { return START } }
 
 export function Payments({ query }) {
+  const own = eye.use((v) => v.dealer) != null // bayi gözünde tek bayi var: Bayi sütunu ve süzgeci yok
   const phone = usePhone(), dune = useRef(null), roll = useRef(null), [no, setNo] = useState(null), [print, setPrint] = useState(false), [cols, setCols] = useState(saved), [sort, setSort] = useState(["date", -1]), [q, setQ] = useState(query.q ?? "")
-  const f = useMemo(() => { const x = { q: query.q || undefined, month: query.ay || undefined, pkg: query.paket || undefined, dealer: query.kim || undefined, state: query.durum || undefined, kind: query.tur || undefined }; return Object.fromEntries(Object.entries(x).filter(([, v]) => v)) }, [query.q, query.ay, query.paket, query.kim, query.durum, query.tur])
+  const f = useMemo(() => { const x = { q: query.q || undefined, month: query.ay || undefined, pkg: query.paket || undefined, dealer: (!own && query.kim) || undefined, state: query.durum || undefined, kind: query.tur || undefined }; return Object.fromEntries(Object.entries(x).filter(([, v]) => v)) }, [query.q, query.ay, query.paket, query.kim, query.durum, query.tur, own])
   const found = useSel(payments, f), sum = useSel(paySum, f), back = f.state === "iade", all = !Object.keys(f).length, dealers = useSel(allDealers)
   useEffect(() => { if ((query.q ?? "") === q) return undefined; const id = setTimeout(() => setQuery({ q: q || null }, { replace: true }), 180); return () => clearTimeout(id) }, [q]) // eslint-disable-line
   useEffect(() => { setQ(query.q ?? "") }, [query.q])
   const rows = useMemo(() => { const [k, dir] = sort; if (k === "date") return dir < 0 ? found : [...found].reverse(); const c = COLS.find((x) => x.key === k), get = c.get ?? ((r) => r[k]); return [...found].sort((a, b) => { const x = get(payRow(a)), y = get(payRow(b)); return (typeof x === "string" ? x.localeCompare(y, "tr") : x - y) * dir }) }, [found, sort])
-  const shown = useMemo(() => COLS.filter((c) => (phone ? SMALL : cols).includes(c.key)).map((c) => (phone && c.key === "date" ? { ...c, width: "4.75rem", render: (r) => <time>{day(r.date)}</time> } : phone && c.key === "gross" ? { ...c, width: "5.5rem" } : c)), [cols, phone])
+  const shown = useMemo(() => COLS.filter((c) => (phone ? SMALL : cols).includes(c.key) && !(own && c.key === "dealerName")).map((c) => (phone && c.key === "date" ? { ...c, width: "4.75rem", render: (r) => <time>{day(r.date)}</time> } : phone && c.key === "gross" ? { ...c, width: "5.5rem" } : c)), [cols, phone, own])
   // Mercek açıkken tutar görünür kalsın: önce en az aranan sütunlar çekilir
   const tight = useMemo(() => { if (no == null || phone) return shown; const room = (innerWidth - 720) / 16; let xs = shown; for (const k of ["way", "plan", "vat", "code", "kind", "net", "dealerName", "pkgName", "state"]) { if (xs.reduce((s, c) => s + (parseFloat(c.width) || 12), 0) <= room) break; xs = xs.filter((c) => c.key !== k) } return xs }, [shown, no != null, phone]) // eslint-disable-line
   const toggle = (k) => setCols((xs) => { const next = xs.includes(k) ? (xs.length > 2 ? xs.filter((x) => x !== k) : xs) : [...xs, k]; try { localStorage.setItem(KEEP, JSON.stringify(next)) } catch { /* saklanamazsa bu oturumda kalır */ } return next })
@@ -51,7 +52,7 @@ export function Payments({ query }) {
       <Roll ref={roll} rows={rows} row={payRow} columns={tight} sort={sort} onSort={(k) => setSort(([a, d]) => [k, a === k ? -d : ["date", "gross", "net", "vat"].includes(k) ? -1 : 1])} picked={no} onPick={setNo} onView={view} empty="Eşleşen ödeme yok" label="Tahsilat defteri" pad={phone ? 150 : 76} />
       <Dock>
         <Find value={q} onChange={setQ} placeholder="Ara" style={{ width: phone ? "9rem" : "10.5rem" }} />
-        {phone ? <Menu align="end" side="top" label="Süzgeç" items={["durum", "tur", "paket"].flatMap((k, i) => [...(i ? ["-"] : []), ...filters[k].slice(1).map((o) => ({ ...o, on: query[k] === o.id, run: () => setQuery({ [k]: query[k] === o.id ? null : o.id }) }))])}><Button kind="ghost" icon={FilterHorizontalIcon} tip="Süz" lit={!!(f.pkg || f.state || f.kind)} /></Menu> : <><hr />{["paket", "kim", "durum", "tur"].map(pick)}</>}
+        {phone ? <Menu align="end" side="top" label="Süzgeç" items={["durum", "tur", "paket"].flatMap((k, i) => [...(i ? ["-"] : []), ...filters[k].slice(1).map((o) => ({ ...o, on: query[k] === o.id, run: () => setQuery({ [k]: query[k] === o.id ? null : o.id }) }))])}><Button kind="ghost" icon={FilterHorizontalIcon} tip="Süz" lit={!!(f.pkg || f.state || f.kind)} /></Menu> : <><hr />{["paket", ...(own ? [] : ["kim"]), "durum", "tur"].map(pick)}</>}
         <hr />
         {!phone && <Menu align="end" side="top" label="Sütunlar" items={COLS.map((c) => ({ id: c.key, label: c.title, on: cols.includes(c.key), run: () => toggle(c.key) }))}><Button kind="ghost" icon={LayoutThreeColumnIcon} tip="Sütunlar" /></Menu>}
         <Menu align="end" side="top" label="İndir" items={save}><Button kind="ghost" icon={Download04Icon} tip="İndir" /></Menu>

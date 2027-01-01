@@ -1,5 +1,5 @@
 // Kabuk: menü, adresler, bayi merceği, bayi gözü. Ekranlar kendi dosyalarında; buraya dokunmadan doldurulur.
-import { lazy, Suspense, useCallback, useMemo } from "react"
+import { lazy, Suspense, useCallback, useEffect, useMemo } from "react"
 import Coins01Icon from "@hugeicons/core-free-icons/Coins01Icon"
 import EyeIcon from "@hugeicons/core-free-icons/EyeIcon"
 import NetworkIcon from "@hugeicons/core-free-icons/NetworkIcon"
@@ -17,7 +17,8 @@ import { useAsk } from "@/state/ask.jsx"
 import { tourOf } from "@/state/tour.jsx"
 import { DealerPicker, DealerStrip, pickDealer } from "@/state/dealerView.jsx"
 
-const page = (load, name) => lazy(() => load().then((m) => ({ default: m[name] })))
+const LOADS = [] // açılıştan sonra boşta indirilir: sayfa değişince sahne boş kalmaz
+const page = (load, name) => { LOADS.push(load); return lazy(() => load().then((m) => ({ default: m[name] }))) }
 const PAGES = {
   ag: page(() => import("@/pages/Network.jsx"), "Network"),
   bayiler: page(() => import("@/pages/Dealers.jsx"), "Dealers"),
@@ -46,6 +47,8 @@ export function App() {
   const move = useCallback((id) => go(id), [go])
   const tyro = useInsights(), ask = useAsk(), tour = tourOf(at)
   useKeys({ "mod+z": () => { const was = undo(); toast(was ? `${was} geri alındı` : "Geri alınacak işlem yok") } })
+
+  useEffect(() => { const id = setTimeout(() => (window.requestIdleCallback ?? ((f) => f()))(() => LOADS.forEach((f) => f())), 1600); return () => clearTimeout(id) }, [])
 
   const open = asked === at ? parts[1] : null, lens = at === "bayiler" ? open : query.bayi, name = nav.find((n) => n.id === at)?.label
   const leaf = lens ? nameOf(lens) : at === "adaylar" && open ? candidate(open)?.name : at === "paketler" && open ? packages().find((p) => p.id === open)?.name : at === "hakedis" && parts[2] && asked === at ? nameOf(parts[2]) : null

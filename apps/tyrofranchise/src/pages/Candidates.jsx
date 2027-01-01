@@ -1,4 +1,4 @@
-// Adaylar: boş iller oyuk, adaylar yapım hâlinde dükkân. Adayı tut, boşluğa bırak; puanı büyüteçte canlı döner.
+// Adaylar: boş iller ülkenin eksik parçası, adaylar o parçanın üstünde yükselen dükkân. Adayı tut, boşluğa bırak; puanı büyüteçte canlı döner.
 // Adres: #/adaylar/a-01?il=45
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { Empty, hideTip, Num, toast, useKeys, usePhone } from "@tyro/ui"
@@ -42,12 +42,14 @@ export function Candidates({ parts, query, go }) {
     })
   }, [onOpen])
 
+  // Hattaki aday ile haritadaki parçası aynı şey: birine gelince ikisi birden kalkar
+  const near = (e) => { const id = e?.target.closest?.("[data-cand]")?.dataset.cand; for (const el of document.querySelectorAll(".by-cands [data-cand]")) el.toggleAttribute("data-near", el.dataset.cand === id) }
   const worth = empty.reduce((s, p) => s + p.worth, 0)
   return (
-    <div className="by-cands" data-lens={((active || guest) && !phone && innerWidth > 1080) || undefined}>
+    <div className="by-cands" data-lens={((active || guest) && !phone && innerWidth > 1080) || undefined} onPointerOver={near} onPointerLeave={() => near()} onFocus={near}>
       <ShopDefs />
       <div className="by-hero by-land-hero"><Num v={there ? there.worth : worth} kind="money" className="ty-big" /><span className="ty-3">{there ? <><b>{there.name}</b> {there.gap} işletme</> : `${empty.length} boş ilde, yıllık`}</span></div>
-      <Land ref={land} list={list} il={il?.plate ?? null} onIl={onIl} onGrab={onGrab} onOpen={onOpen} active={active} birth={birth} top={phone ? 0 : 70} />
+      <Land ref={land} list={list} il={il?.plate ?? null} onIl={onIl} onGrab={onGrab} onOpen={onOpen} active={active} birth={birth} top={phone ? 0 : 104} />
       {list.length ? <Queue list={list} scores={scores} best={best} active={active} onGrab={onGrab} onOpen={onOpen} /> : <Empty>Hatta aday kalmadı</Empty>}
       {active && !guest && <CandidateLens id={active} onClose={() => go("adaylar", { ...query, bayi: null })} onBirth={(c) => { setBirth({ key: c.id, lon: c.lon, lat: c.lat }); go("adaylar", { il: null, bayi: `b-${c.id}` }) }} />}
     </div>

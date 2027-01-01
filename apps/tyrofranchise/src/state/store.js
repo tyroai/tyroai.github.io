@@ -47,7 +47,10 @@ export function memo(fn, deps) {
 export function useSel(select, ...args) { useSyncExternalStore(subscribe, revision, revision); return select(...args) }
 
 // ── Eylem ve geri alma ──
-const past = []
+const KEEP = "tyrofranchise.past.v1"
+// Geçmiş de saklanır: sayfa yenilense de ⌘Z çalışır. JSON'da "yoktu" null olarak durur
+const past = (() => { try { const p = JSON.parse(localStorage.getItem(KEEP)); return p?.day === day ? p.list : [] } catch { return [] } })()
+const keep = () => { try { localStorage.setItem(KEEP, JSON.stringify({ day, list: past.slice(-40) }, (_, v) => (v === undefined ? null : v))) } catch { /* saklanamazsa bu oturumda kalır */ } }
 /** act("Hatırlatıldı", { remind: { 12: 1 } }) → geri alma işlevi. Değeri undefined olan anahtar silinir; dizi dilimler bütün yazılır. */
 export function act(label, patch) {
   const before = ops.get(), next = { ...before }, back = {}
@@ -58,23 +61,23 @@ export function act(label, patch) {
   }
   ops.set(next)
   const entry = { label, back, added: Object.fromEntries(Object.entries(patch).filter(([, v]) => Array.isArray(v)).map(([k, v]) => [k, v.filter((x) => !before[k].includes(x)).map((x) => x.id)])) }
-  past.push(entry)
+  past.push(entry); keep()
   return () => undo(entry)
 }
 /** Son eylemi (ya da verilen eylemi) geri al; etiketini döndürür */
 export function undo(entry = past[past.length - 1]) {
   const at = past.indexOf(entry)
   if (at < 0) return null
-  past.splice(at, 1)
+  past.splice(at, 1); keep()
   const next = { ...ops.get() }
   for (const [slice, keys] of Object.entries(entry.back)) {
     if (Array.isArray(keys)) { const mine = new Set(entry.added[slice]); next[slice] = [...next[slice].filter((x) => !mine.has(x.id)), ...keys.filter((x) => !next[slice].some((y) => y.id === x.id))]; continue }
     next[slice] = { ...next[slice] }
-    for (const [k, v] of Object.entries(keys)) { if (v === undefined) delete next[slice][k]; else next[slice][k] = v }
+    for (const [k, v] of Object.entries(keys)) { if (v == null) delete next[slice][k]; else next[slice][k] = v }
   }
   ops.set(next)
   return entry.label
 }
 /** Demo ilk hâline döner */
-export function restart() { const was = ops.get(), eye = view.get().dealer; past.length = 0; ops.set({ ...EMPTY, day }); view.set({ dealer: null }); return () => { ops.set(was); view.set({ dealer: eye }) } }
+export function restart() { const was = ops.get(), eye = view.get().dealer; past.length = 0; keep(); ops.set({ ...EMPTY, day }); view.set({ dealer: null }); return () => { ops.set(was); view.set({ dealer: eye }) } }
 export const touched = () => Object.keys(EMPTY).some((k) => Object.keys(ops.get()[k]).length > 0)

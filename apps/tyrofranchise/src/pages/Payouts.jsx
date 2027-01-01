@@ -4,7 +4,7 @@ import CheckmarkCircle02Icon from "@hugeicons/core-free-icons/CheckmarkCircle02I
 import Download04Icon from "@hugeicons/core-free-icons/Download04Icon"
 import PrinterIcon from "@hugeicons/core-free-icons/PrinterIcon"
 import { Button, Delta, Dock, Empty, Find, Hero, Ledger, money, moneyFull, monthYear, Num, num, Stage, sum, Tag, toast, usePhone } from "@tyro/ui"
-import { approve, LAST, monthDate, monthFrom, monthKey, NOW, payouts, payoutSeries, payoutTotals, PAYOUT_STATES, seek, STEPS, useSel } from "@/state/index.js"
+import { approve, LAST, monthDate, monthFrom, monthKey, NOW, payouts, payoutSeries, payoutTotals, PAYOUT_STATES, seek, STEPS, useSel, view } from "@/state/index.js"
 import { monthXlsx } from "@/export/payouts.js"
 import { Print } from "@/export/Print.jsx"
 import { Flow } from "@/tide/Flow.jsx"
@@ -27,18 +27,18 @@ export function Payouts({ parts, query, go }) {
   const [q, setQ] = useState(""), [paper, setPaper] = useState(null), p = parts[2] ? rows.find((r) => r.dealer === parts[2]) : null
   const to = (month, dealer) => go(["hakedis", monthKey(month), dealer].filter(Boolean).join("/"), query, { replace: !!dealer === !!parts[2] })
   const pass = (ids) => { const xs = rows.filter((r) => ids.includes(r.id)); toast(`${num(xs.length)} hakediş onaylandı, ${money(sum(xs, (r) => r.net))}`, { undo: approve(ids) }) }
-  const cols = useMemo(() => (phone ? COLS.filter((c) => ["name", "step", "net"].includes(c.key)) : COLS), [phone]), wait = rows.filter((r) => r.status === "onay")
+  const cols = useMemo(() => (phone ? COLS.filter((c) => ["name", "step", "net"].includes(c.key)) : COLS), [phone]), own = view.use((v) => v.dealer) != null, wait = own ? [] : rows.filter((r) => r.status === "onay") // bayi kendi hakedişini onaylayamaz, itiraz eder
   const seen = useMemo(() => seek(rows, q, (r) => [r.name, r.tier, r.region, PAYOUT_STATES[r.status].label]), [rows, q])
-  const why = { rows: [{ label: "İlk satış payı", v: t.first, text: moneyFull(t.first) }, { label: "Yenileme payı", v: t.renew, text: moneyFull(t.renew), op: "+" }, { label: "Prim", v: t.bonus, text: moneyFull(t.bonus), op: "+", tone: "var(--ty-good)" }, { label: "Marka katkısı", v: t.brand, text: moneyFull(t.brand), op: "−" }, { label: "İade kesintisi", v: t.claw, text: moneyFull(t.claw), op: "−", tone: "var(--ty-bad)" }, ...(t.adjust ? [{ label: "Düzeltme", v: t.adjust, text: moneyFull(Math.abs(t.adjust)), op: t.adjust > 0 ? "+" : "−" }] : []), { label: "Net", text: moneyFull(t.net), total: true }], source: `${monthYear(monthDate(m))}, ${num(t.n)} bayi, KDV hariç` }
+  const why = { rows: [{ label: "İlk satış payı", v: t.first, text: moneyFull(t.first) }, { label: "Yenileme payı", v: t.renew, text: moneyFull(t.renew), op: "+" }, { label: "Prim", v: t.bonus, text: moneyFull(t.bonus), op: "+", tone: "var(--ty-good)" }, { label: "Marka katkısı", v: t.brand, text: moneyFull(t.brand), op: "−" }, { label: "İade kesintisi", v: t.claw, text: moneyFull(t.claw), op: "−", tone: "var(--ty-bad)" }, ...(t.adjust ? [{ label: "Düzeltme", v: t.adjust, text: moneyFull(Math.abs(t.adjust)), op: t.adjust > 0 ? "+" : "−" }] : []), ...(t.carry ? [{ label: "Devir", v: t.carry, text: moneyFull(Math.abs(t.carry)), op: t.carry > 0 ? "+" : "−" }] : []), { label: "Net", text: moneyFull(t.net), total: true }], source: `${monthYear(monthDate(m))}, ${num(t.n)} bayi, KDV hariç` }
   return (
     <>
       <Stage className="gg-pay" data-light="hakedis-akis" data-lens={(p && !phone) || undefined}>
-        {rows.length ? <Flow rows={rows} month={m} focus={p?.id ?? null} why={why} onPick={(id) => to(m, id.split(":")[0])} onApprove={pass} /> : <Empty>Bu ay hakediş yok</Empty>}
-        <Hero sub={<><span>{monthYear(monthDate(m))}</span>{m > 0 && m < NOW && <Delta v={t.net / Math.max(1, before.net) - 1} />}{m === NOW && <span>birikiyor</span>}</>}><Num v={t.net} kind="money" className="ty-big" /></Hero>
+        {rows.length ? <Flow rows={rows} month={m} focus={p?.id ?? null} why={why} onPick={(id) => to(m, id.split(":")[0])} onApprove={own ? null : pass} /> : <Empty>Bu ay hakediş yok</Empty>}
+        <Hero sub={<><span>{monthYear(monthDate(m))}</span>{m > 0 && m < NOW && before.net > 0 && rows.length > 0 && <Delta v={t.net / Math.max(1, before.net) - 1} />}</>}><Num v={t.net} kind="money" className="ty-big" /></Hero>
         <Dock>
           {!phone && rows.length > 0 && <><Button kind="ghost" icon={PrinterIcon} tip="Yazdır" onClick={() => setPaper(rows)} /><Button kind="ghost" icon={Download04Icon} tip="Excel indir" onClick={() => monthXlsx(key, rows)} /><hr /></>}
           <Months data={past.map((x) => ({ m: x.m, v: x.net }))} value={m} onChange={(n) => to(n, parts[2])} width={phone ? 150 : 200} />
-          {wait.length > 0 && <><hr /><Button kind="ink" size="sm" icon={CheckmarkCircle02Icon} onClick={() => pass(wait.map((r) => r.id))}>{num(wait.length)} onayla</Button></>}
+          {rows.length > 0 && <hr />}{rows.length > 0 && <span className="gg-state">{wait.length > 0 ? <Button kind="ink" size="sm" icon={CheckmarkCircle02Icon} onClick={() => pass(wait.map((r) => r.id))}>{num(wait.length)} onayla</Button> : <Tag tone={m === NOW ? "off" : rows.length === 1 ? PAYOUT_STATES[rows[0].status].tone : "good"}>{m === NOW ? "Birikiyor" : rows.length === 1 ? PAYOUT_STATES[rows[0].status].label : rows.every((r) => r.step >= STEPS.length - 1) ? "Ödendi" : "Onaylandı"}</Tag>}</span>}
         </Dock>
       </Stage>
       {rows.length > 0 && <div className="ty-page gg-pay-book">

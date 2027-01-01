@@ -48,9 +48,9 @@ export function pack(list, { W, H, first = 0, head = 0, lip = 22, min = 1, max =
   let y = H ? Math.max(0, Math.min(18, air - 12)) : 0
   rows.forEach((r, ri) => {
     const lead = ri ? 0 : first, last = ri === rows.length - 1, starts = r.map((h) => (breaks?.has(list.indexOf(h)) ? 1 : 0)), marks = starts.slice(1).reduce((a, b) => a + b, 0)
-    const room = W - lead, used = r.reduce((t, h) => t + (h.w + DEPTH) * s, 0), gap = Math.min((room - used) / Math.max(1, r.length - 1 + marks * 1.6), last ? 30 : 999)
+    const room = W - lead, used = r.reduce((t, h) => t + (h.w + DEPTH) * s, 0), gap = Math.min((room - used) / Math.max(1, r.length - 1 + marks * 1.6), last ? 30 : r.length < 3 ? 44 : 999)
     y += top(r, ri, s)
-    let x = lead
+    let x = r.length < 3 && !last ? lead + (room - used - gap * (r.length - 1)) / 2 : lead
     r.forEach((h, k) => { if (k && starts[k]) x += gap * 1.6; at.set(h.id, { x, y, row: ri }); x += (h.w + DEPTH) * s + gap })
     out.push({ y, n: r.length, pave: PAVE * s })
     y += PAVE * s + lip + air

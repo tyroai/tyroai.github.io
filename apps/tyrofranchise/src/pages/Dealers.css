@@ -71,7 +71,4 @@
   .by-book { padding-inline: 0; }
   .by-book-top { padding-inline: 1rem; }
   .by-book .by-hero { left: 0; }
-  .by-book .ty-ledger :is(th, td):is(:nth-child(3), :nth-child(n + 7)) { display: none; }
-  .by-book .ty-ledger col:is(:nth-child(3), :nth-child(n + 7)) { display: none; }
-  .by-book .ty-ledger col:first-child { width: auto !important; }
 }

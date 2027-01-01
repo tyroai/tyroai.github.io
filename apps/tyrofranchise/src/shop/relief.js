@@ -1,4 +1,4 @@
-// Ülke kabartması: kalın bir kâğıt levha. Bayisi olan il düz, boş il oyuk; oyuk ne kadar derinse kaçan iş o kadar büyük.
+// Ülke kabartması: kalın bir kâğıt levha. Bayisi olan il dolu, boş il delik; delik ne kadar derinse kaçan iş o kadar büyük.
 import { BOUNDS, SHAPES } from "@/state/index.js"
 
 const KX = Math.cos((39 * Math.PI) / 180)
@@ -13,8 +13,8 @@ export function pathOf(shape, m) {
   return p
 }
 const TONES = {
-  light: { a: "#ffffff", b: "#e6e4ec", edge: ["#c9c7d3", "#a9a6b6"], line: "rgba(30,26,48,.13)", shine: "rgba(255,255,255,.95)", pit: [214, 211, 222], deep: [70, 64, 88], inner: "rgba(24,20,44,", cast: "rgba(24,20,44,.26)" },
-  dark: { a: "#45434f", b: "#2e2c37", edge: ["#1f1d26", "#121017"], line: "rgba(0,0,0,.5)", shine: "rgba(255,255,255,.17)", pit: [31, 29, 39], deep: [2, 2, 4], inner: "rgba(0,0,0,", cast: "rgba(0,0,0,.6)" },
+  light: { a: "#ffffff", b: "#e6e4ec", edge: ["#c9c7d3", "#a9a6b6"], line: "rgba(30,26,48,.13)", shine: "rgba(255,255,255,.95)", pit: [226, 223, 233], deep: [92, 84, 116], wall: [[206, 202, 217], [142, 136, 160]], lift: 0.22, ribs: ["#f7f6fa", "rgba(60,52,84,.3)"], inner: "rgba(24,20,44,", cast: "rgba(24,20,44,.26)" },
+  dark: { a: "#45434f", b: "#2e2c37", edge: ["#1f1d26", "#121017"], line: "rgba(0,0,0,.5)", shine: "rgba(255,255,255,.17)", pit: [27, 25, 33], deep: [5, 4, 8], wall: [[62, 59, 71], [18, 16, 23]], lift: 0.05, ribs: ["#4a4755", "rgba(0,0,0,.6)"], inner: "rgba(0,0,0,", cast: "rgba(0,0,0,.6)" },
 }
 /** Durağan katman. rows: provinces() · dealers: [{ lon, lat, live }] · light: [r,g,b] ışık renkleri { hi, core } */
 export function paintLand(g, m, rows, dealers, theme, light, dpr) {
@@ -26,16 +26,17 @@ export function paintLand(g, m, rows, dealers, theme, light, dpr) {
   for (let i = Math.ceil(thick); i > 0; i--) { g.save(); g.translate(i * 0.42, i); g.fillStyle = i < 2 ? t.edge[0] : t.edge[1]; g.fill(all); g.restore() }
   const face = g.createLinearGradient(m.w * 0.1, 0, m.w * 0.75, m.h); face.addColorStop(0, t.a); face.addColorStop(1, t.b)
   g.fillStyle = face; g.fill(all); g.lineJoin = "round"
-  // Oyuk iller: dibi koyulaşır, sol üst duvarı gölge bırakır, sağ alt kenarı ışığı alır
+  // Boş iller levhada delik: kuzey ve batı duvarı görünür, dibi kaçan iş kadar derin ve karanlık
+  const scale = Math.max(0.45, Math.min(1.3, m.k / 72)), at = (p, dx, dy) => { const q = new Path2D(); q.addPath(p, new DOMMatrix().translate(dx, dy)); return q }, mix3 = (a, b, v) => a.map((x, i) => Math.round(x + (b[i] - x) * v))
   for (const r of rows) {
     if (!r.empty) continue
-    const p = paths.get(r.plate), d = Math.min(1, 0.1 + r.hollow * 0.95), mix = (i) => Math.round(t.pit[i] + (t.deep[i] - t.pit[i]) * d ** 0.8)
-    g.save(); g.clip(p); g.fillStyle = `rgb(${mix(0)},${mix(1)},${mix(2)})`; g.fill(p)
-    const off = (1 + d * 5.5) * Math.min(1.3, m.k / 70)
-    g.shadowColor = `${t.inner}${0.3 + d * 0.55})`; g.shadowBlur = (3 + d * 12) * dpr; g.shadowOffsetX = off * 0.6 * dpr; g.shadowOffsetY = off * dpr; g.strokeStyle = `${t.inner}.9)`; g.lineWidth = 1.5
-    g.stroke(p); g.restore()
-    g.save(); g.clip(p); g.translate(-0.8, -1); g.strokeStyle = t.shine; g.globalAlpha = 0.55; g.lineWidth = 1.6; g.stroke(p); g.restore()
+    const p = paths.get(r.plate), v = Math.min(1, 0.08 + r.hollow * 0.95), D = Math.max(2, Math.round((3 + v * 13) * scale)), floor = mix3(t.pit, t.deep, v ** 0.9), [bx0, by0, bx1, by1] = SHAPES.find((s) => s.plate === r.plate).box
+    g.save(); g.clip(p); for (let i = 0; i < D; i++) { g.fillStyle = `rgb(${mix3(t.wall[0], t.wall[1], i / D)})`; g.fill(at(p, i * 0.42, i)) }
+    const low = at(p, D * 0.42, D), q = g.createLinearGradient(m.x(bx0), m.y(by1), m.x(bx1), m.y(by0)); q.addColorStop(0, `rgb(${floor.map((c) => Math.round(c * 0.84))})`); q.addColorStop(1, `rgb(${floor.map((c) => Math.round(c + (255 - c) * t.lift))})`); g.fillStyle = q; g.fill(low)
+    g.clip(low); g.shadowColor = `${t.inner}${0.34 + v * 0.4})`; g.shadowBlur = D * 1.1 * dpr; g.shadowOffsetX = D * 0.5 * dpr; g.shadowOffsetY = D * 0.6 * dpr; g.strokeStyle = `${t.inner}.7)`; g.lineWidth = 1.5; g.stroke(low); g.restore()
   }
+  // Delikler arasında kalan ince kaburgalar: yüzeyin kendisi, sağ altı ışıkta
+  for (const r of rows) { if (!r.empty) continue; const p = paths.get(r.plate); g.save(); g.translate(0.5, 0.8); g.strokeStyle = t.ribs[1]; g.lineWidth = 2.4 * Math.min(1, scale); g.stroke(p); g.restore(); g.strokeStyle = t.ribs[0]; g.lineWidth = 1.9 * Math.min(1, scale); g.stroke(p) }
   // Düz iller arasındaki ince oluk
   g.strokeStyle = t.line; g.lineWidth = 0.8; for (const r of rows) if (!r.empty) g.stroke(paths.get(r.plate))
   g.save(); g.translate(0.8, 0.9); g.strokeStyle = t.shine; g.lineWidth = 0.6; for (const r of rows) if (!r.empty) g.stroke(paths.get(r.plate)); g.restore()

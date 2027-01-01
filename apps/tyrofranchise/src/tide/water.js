@@ -55,7 +55,11 @@ function plain(canvas) {
       const L = s.phone ? s.h : s.w, x0 = s.now + s.shore * s.pd, sea = g.createLinearGradient(x0, 0, L, 0)
       sea.addColorStop(0, css(s.colors.ink, 0.03)); sea.addColorStop(1, css(s.colors.ink, 0.15)); g.fillStyle = sea; g.fillRect(x0, 0, L - x0, s.face)
       g.fillStyle = css(s.colors.ink, 0.06); g.fillRect(x0 - 7 * s.pd, 0, 7 * s.pd, s.face)
-      for (let c = 0; c < DAYS; c++) for (let y = 2; y < ROWS; y += 4) { const k = (y * DAYS + c) * 4, a = s.tex[k], b = s.tex[k + 1]; if (a > 0.05) { g.fillStyle = css(b / a > 0.3 ? s.colors.light : s.colors.ink, 0.1 + a * 0.5); g.beginPath(); g.ellipse(s.now + (c + FROM) * s.pd, s.top + ((s.low - s.top) * y) / ROWS, s.pd * 0.45, 5, 0, 0, 7); g.fill() } }
+      for (let c = 0; c < DAYS; c++) for (let y = 2; y < ROWS; y += 4) { // riskli öbek renkli ve dolgun, gerisi suyun hafif kabarığı
+        const k = (y * DAYS + c) * 4, a = s.tex[k], v = a > 0.05 ? Math.min(1, (s.tex[k + 1] / a) * 1.6) : 0; if (a <= 0.05) continue
+        const x = s.now + (c + FROM) * s.pd, yy = s.top + ((s.low - s.top) * y) / ROWS, R = s.pd * (0.55 + v * 0.35), q = g.createRadialGradient(x, yy, 0, x, yy, R), ink = v > 0.34 ? s.colors.light : s.colors.ink, o = v > 0.34 ? 0.16 + v * a * 0.5 : 0.07 + a * 0.08
+        q.addColorStop(0, css(ink, o)); q.addColorStop(1, css(ink, 0)); g.fillStyle = q; g.fillRect(x - R, yy - R, R * 2, R * 2)
+      }
       for (let c = 0; c < DAYS; c++) { const h = s.day[c * 4] * s.gain, r = s.day[c * 4 + 1] * s.gain, x = s.now + (c + FROM - 0.4) * s.pd; g.fillStyle = css(s.colors.ink, 0.25); g.fillRect(x, s.face - h, s.pd * 0.8, h); g.fillStyle = css(s.colors.light, 0.9); g.fillRect(x, s.face - r, s.pd * 0.8, r) }
     },
   }

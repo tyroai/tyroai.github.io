@@ -27,6 +27,7 @@ export class Painter {
       for (const [t, src] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) { const s = gl.createShader(t); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); gl.attachShader(p, s) }
       gl.linkProgram(p); return { p, u: Object.fromEntries(UNIFORMS.map((n) => [n, gl.getUniformLocation(p, n)])) }
     }
+    this.sparkVao = null // bağlam geri gelince eski tampon geçersiz
     this.prog = { pin: make(PIN), lamp: make(LAMP), spark: make(SPARK), path: make(PATH), halo: make(HALO), base: make(BASE) }
     this.pinMesh = this.mesh(lathe([[1, 0, 0, 0], [1, 1, -0.012, 0], [1, 1, -0.012, 0.55, 1], [0.8, 1, 0, 0.94], [0.8, 1, 0, 1, 1]], SIDES), [4, 3])
     this.pinLite = this.mesh(lathe([[1, 0, 0, 0], [1, 1, 0, 0.1], [1, 1, 0, 1, 1]], 6), [4, 3]) // yavaş makinede, hareket sürerken

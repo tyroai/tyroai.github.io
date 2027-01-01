@@ -8,7 +8,7 @@ import PauseIcon from "@hugeicons/core-free-icons/PauseIcon"
 import PrinterIcon from "@hugeicons/core-free-icons/PrinterIcon"
 import { Button, Chip, day, Face, Lens, Menu, money, moneyFull, monthYear, Num, pct, Slider, sum, Tag, toast, useSize } from "@tyro/ui"
 import { PEOPLE } from "@tyro/world"
-import { approve, dispute as openDispute, DISPUTES, hold, monthDate, openDealer, PAYOUT_STATES, payoutLines, payoutSeries, settle, STEPS, useSel } from "@/state/index.js"
+import { approve, dispute as openDispute, DISPUTES, hold, monthDate, openDealer, PAYOUT_STATES, payoutLines, payoutSeries, settle, STEPS, useSel, view } from "@/state/index.js"
 import { payoutXlsx } from "@/export/payouts.js"
 import { Months } from "./Months.jsx"
 
@@ -18,18 +18,20 @@ export function Payslip({ p, onClose, onMonth, onPrint }) {
   const lines = useSel(payoutLines, p.id), past = useSel(payoutSeries, p.dealer), [kind, setKind] = useState(null), [all, setAll] = useState(false), [ask, setAsk] = useState(null)
   useEffect(() => { setKind(null); setAll(false); setAsk(null) }, [p.id])
   const closed = p.step >= STEPS.length - 1, free = p.step >= 0 && !closed, open = p.dispute?.state === "acik", shown = kind ? lines.filter((l) => l.kind === kind) : lines
+  const own = view.use((v) => v.dealer) != null // bayi gözünde onay ve karar merkezin: yalnız itiraz kalır
   const act = (text, undo) => toast(text, { undo })
   const next = p.step === 2 ? "Onayla" : p.step === 3 ? "Ödendi say" : "Sıradaki adıma geç"
   return (
     <Lens open id={p.id} onClose={onClose} title={p.name} sub={`${monthYear(monthDate(p.m))} · ${p.tier}`} label={`${p.name} hakedişi`} actions={<Button size="sm" kind="ghost" onClick={() => openDealer(p.dealer)}>Bayi</Button>}
       foot={<>
-        {p.hold ? <Button kind="ink" icon={CheckmarkCircle02Icon} onClick={() => act("İnceleme bitti", hold(p.id, false))}>İncelemeyi bitir</Button> : free && !open ? <Button kind="ink" icon={CheckmarkCircle02Icon} onClick={() => act(`${p.name}: ${STEPS[p.step + 1].label.toLocaleLowerCase("tr")}`, approve(p.id))}>{next}</Button> : <Tag tone={PAYOUT_STATES[p.status].tone}>{PAYOUT_STATES[p.status].label}</Tag>}
+        {p.hold && !own ? <Button kind="ink" icon={CheckmarkCircle02Icon} onClick={() => act("İnceleme bitti", hold(p.id, false))}>İncelemeyi bitir</Button> : free && !open && !own ? <Button kind="ink" icon={CheckmarkCircle02Icon} onClick={() => act(`${p.name}: ${STEPS[p.step + 1].label.toLocaleLowerCase("tr")}`, approve(p.id))}>{next}</Button> : <Tag tone={PAYOUT_STATES[p.status].tone}>{PAYOUT_STATES[p.status].label}</Tag>}
         <span className="ty-gap" />
         <Button kind="ghost" icon={PrinterIcon} tip="Yazdır" onClick={() => onPrint(p)} />
-        <Menu align="end" side="top" label="Diğer işlemler" items={[...(free && !p.hold ? [{ id: "tut", label: "İncelemeye al", icon: PauseIcon, run: () => act(`${p.name} incelemede`, hold(p.id)) }] : []), ...(free && !open ? [{ id: "itiraz", label: "İtiraz kaydet", icon: Alert02Icon, run: () => setAsk({ reason: DISPUTES[0], amount: Math.round(p.gross * 0.08) }) }] : []), { id: "xlsx", label: "Excel indir", icon: Download04Icon, run: () => payoutXlsx(p, lines) }]}><Button kind="ghost" icon={MoreHorizontalIcon} tip="Diğer" /></Menu>
+        <Menu align="end" side="top" label="Diğer işlemler" items={[...(free && !p.hold && !own ? [{ id: "tut", label: "İncelemeye al", icon: PauseIcon, run: () => act(`${p.name} incelemede`, hold(p.id)) }] : []), ...(free && !open ? [{ id: "itiraz", label: "İtiraz kaydet", icon: Alert02Icon, run: () => setAsk({ reason: DISPUTES[0], amount: Math.round(p.gross * 0.08) }) }] : []), { id: "xlsx", label: "Excel indir", icon: Download04Icon, run: () => payoutXlsx(p, lines) }]}><Button kind="ghost" icon={MoreHorizontalIcon} tip="Diğer" /></Menu>
       </>}>
       <Cascade p={p} kind={kind} onKind={(k) => { setKind(k === kind ? null : k); setAll(false) }} />
-      {open && <Verdict key={p.dispute.amount} p={p} act={act} />}
+      {open && !own && <Verdict key={p.dispute.amount} p={p} act={act} />}
+      {open && own && <div className="gg-claim" data-open><div className="ty-row"><Tag tone="warn">{p.dispute.reason}</Tag><span className="ty-gap" /><b className="ty-tab">{moneyFull(p.dispute.amount)}</b></div></div>}
       {ask && !open && (
         <div className="gg-claim">
           <div className="ty-row" data-wrap>{DISPUTES.map((d) => <Chip key={d} on={ask.reason === d} onClick={() => setAsk({ ...ask, reason: d })}>{d}</Chip>)}</div>
@@ -52,7 +54,7 @@ function Cascade({ p, kind, onKind }) {
   const [box, { w }] = useSize()
   const steps = useMemo(() => [
     { id: "İlk satış", v: p.first, note: `${moneyFull(p.sales)} × ${pct(p.rates.first)}` }, { id: "Yenileme", v: p.renew, note: `${moneyFull(p.renewals)} × ${pct(p.rates.renew)}` }, ...(p.bonus ? [{ id: "Prim", v: p.bonus, note: `Yenileme ${pct(p.rate)}` }] : []),
-    ...(p.adjust > 0 ? [{ id: "Düzeltme", v: p.adjust, note: "Kabul edilen itiraz" }] : []), { id: "Marka katkısı", v: -p.brand, note: "Cironun %4,5'i" }, ...(p.claw ? [{ id: "İade", v: -p.claw, note: `${moneyFull(p.refunds)} geri ödendi`, bad: true }] : []), ...(p.adjust < 0 ? [{ id: "Düzeltme", v: p.adjust }] : []),
+    ...(p.adjust > 0 ? [{ id: "Düzeltme", v: p.adjust, note: "Kabul edilen itiraz" }] : []), { id: "Marka katkısı", v: -p.brand, note: "Cironun %4,5'i" }, ...(p.claw ? [{ id: "İade", v: -p.claw, note: `${moneyFull(p.refunds)} geri ödendi`, bad: true }] : []), ...(p.adjust < 0 ? [{ id: "Düzeltme", v: p.adjust }] : []), ...(p.carry ? [{ id: "Devir", v: p.carry, note: p.carry > 0 ? "Sonraki aydan düşer" : "Önceki ayın açığı" }] : []),
   ], [p])
   const X = 142, room = Math.max(40, w - X - 118), k = room / Math.max(1, p.gross + Math.max(0, p.adjust)), H = steps.length * ROW + 14
   let run = 0

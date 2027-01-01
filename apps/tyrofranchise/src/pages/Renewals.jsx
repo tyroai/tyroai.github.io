@@ -18,6 +18,7 @@ export function Renewals({ query }) {
   const phone = usePhone(), as = view.use((v) => v.dealer), k = useSel(kpis), saved = useSel(rescued), days = useSel(tide), far = useSel(lostOnes), ds = useSel(dealers)
   const book = query.gorunum === "defter", by = as || query.kiyi === "paket" ? "paket" : "bolge", near = query.hafta === "2" || (phone && query.hafta !== "6")
   const [threshold, setThreshold] = useState(() => Math.min(0.6, Number(query.risk) || 0)), [ahead, setAhead] = useState(0), sea = useRef(null)
+  useEffect(() => setThreshold(Math.min(0.6, Number(query.risk) || 0)), [query.risk]) // geri tuşu ve bağlantı da suyu alçaltır
   const items = useMemo(() => days.flatMap((d) => (phone && !book && d.d < -8 ? [] : d.items)), [days, phone, book])
   const shore = useMemo(() => coast(items, ds, by), [by, as]) // eslint-disable-line -- kıyı, iş yaptıkça yerinden oynamaz
   const range = useMemo(() => (near ? [phone ? -8 : -9, 15] : [phone ? -10 : -21, HORIZON]), [near, phone])
@@ -75,15 +76,22 @@ const COLS = [
   { key: "risk", title: "Risk", right: true, get: (r) => (r.state === "kacti" ? -1 : r.risk), render: (r) => (r.state === "kacti" ? "–" : <span onClick={(e) => e.stopPropagation()}><Why {...riskWhy(r)} align="end"><span className="gg-pct" data-hot={r.risk > 0.3 || undefined}>{pct(r.risk)}</span></Why></span>), width: "5.5rem" },
   { key: "amount", title: "Tutar", right: true, get: (r) => r.amount, render: (r) => moneyFull(r.amount), total: (xs) => moneyFull(sum(xs, (r) => r.amount)), width: "8rem" },
 ]
+const hope = (r) => (r.state === "kacti" ? 0 : r.amount * r.risk)
+/** Telefonda: bayi adın, tutar riskin altında durur */
+const SMALL = [
+  { ...COLS[0], width: "3.75rem" },
+  { key: "biz", title: "İşletme", get: (r) => r.biz, render: (r) => <span className="gg-two"><b>{r.biz}</b><small>{r.dealerName}{r.reminded > 0 && ", hatırlatıldı"}</small></span> },
+  { key: "risk", title: "Riskte", right: true, get: (r) => (r.state === "kacti" ? -1 : hope(r)), render: (r) => <span className="gg-two"><b className="gg-pct" data-hot={(r.risk > 0.3 && r.state !== "kacti") || undefined}>{r.state === "kacti" ? "kaçtı" : moneyFull(hope(r))}</b><small>{moneyFull(r.amount)}</small></span>, total: (xs) => moneyFull(sum(xs, hope)), width: "5.25rem" },
+]
 function Book({ items, hero, side, dock, threshold, picked, onPick }) {
   const [q, setQ] = useState(""), phone = usePhone(), rows = useMemo(() => seek(items.filter((r) => r.state === "kacti" ? !threshold : r.risk >= threshold), q, (r) => [r.biz, r.dealerName, r.pkgName, r.plan, r.region, STATES[r.state].label, r.owner?.name]), [items, threshold, q])
   const slim = picked.size > 0 && !phone
-  const cols = useMemo(() => [{ key: "sec", title: "", sort: false, width: "2.25rem", render: (r) => <i className="gg-tickbox" data-on={picked.has(r.id) || undefined} /> }, ...(phone ? COLS.filter((c) => ["due", "biz", "amount"].includes(c.key)).map((c) => ({ ...c, width: { due: "3.75rem", amount: "5rem" }[c.key] })) : slim ? COLS.filter((c) => !["pkgName", "state"].includes(c.key)) : COLS)], [picked, phone, slim])
+  const cols = useMemo(() => [{ key: "sec", title: "", sort: false, width: "2.25rem", render: (r) => <i className="gg-tickbox" data-on={picked.has(r.id) || undefined} /> }, ...(phone ? SMALL : slim ? COLS.filter((c) => !["pkgName", "state"].includes(c.key)) : COLS)], [picked, phone, slim])
   return (
     <div className="ty-page gg-book" data-light="gelgit" data-lens={slim || undefined}>
       <div className="gg-book-top">{hero}{side}</div>
       <div className="ty-row gg-book-find"><Find value={q} onChange={setQ} placeholder="İşletme, bayi" /></div>
-      <Ledger columns={cols} rows={rows} empty="Eşleşen abonelik yok" onPick={onPick} picked={null} sortBy={phone ? ["amount", -1] : ["risk", -1]} foot="Toplam" label="Yenileme defteri" />
+      <Ledger columns={cols} rows={rows} empty="Eşleşen abonelik yok" onPick={onPick} picked={null} sortBy={["risk", -1]} foot="Toplam" label="Yenileme defteri" />
       {dock}
     </div>
   )

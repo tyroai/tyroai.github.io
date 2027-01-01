@@ -24,7 +24,7 @@ const firstTime = () => { try { const k = "tyrofranchise.acilis", seen = session
 export function Network({ query, go }) {
   const as = view.use((v) => v.dealer), phone = usePhone(), { on: lit } = useLight(), look = glance.use((g) => g), relief = useRef(null)
   const metric = metricOf(query.olcu).id, region = !as && REGIONS.includes(query.bolge) ? query.bolge : null, plate = !as && shapeOf.has(+query.il) ? +query.il : null, open = query.bayi || null, asked = askedMonth(query.m)
-  const [clock] = useState(() => { const c = createClock(dayAt(asked)); if (asked === NOW && !isCalm() && firstTime()) { c.t = FIRST; c.to(0, 2100) } return c })
+  const [clock] = useState(() => { const c = createClock(dayAt(asked)); if (asked === NOW && !isCalm() && firstTime()) { c.t = FIRST; c.to(0, 1350) } return c })
   const m = useMonth(clock), playing = usePlaying(clock), all = useSel(dealers), own = as ? all[0] : null
   const hero = useSel(heroOf, m, metric, region), why = useSel(whyOf, m, metric, region), risk = useSel(riskOf, region), line = useSel(series, metric, region), empty = useSel(hollows), waiting = useSel(candidatesFor, plate ?? 0)
   const a = useSel(lamps), b = useSel(pits), c = useSel(sparks), d = useSel(shapeAt, metric), rev = useMemo(() => ({}), [a, b, c, d]) // eslint-disable-line
@@ -69,7 +69,7 @@ export function Network({ query, go }) {
     <Stage className="ag-stage" data-near={focus ? "" : undefined} data-lens={(plate || open) && !phone ? "" : undefined}>
       <Relief ref={relief} clock={clock} see={see} focus={focus} pad={pad} tags={tags} onPick={pick} tipOf={tip} rev={rev} label={`Bayi ağı haritası: ${num(hero.dealers)} bayi. Oklarla bayiler arasında gezin, Enter ile açın.`} />
       <Hero sub={<>{m !== NOW && <b className="ty-2">{monthYear(monthDate(m))}</b>}{hero.change != null && <span data-tip={m === NOW ? "90 gün öncesine göre" : "Üç ay öncesine göre"}><Delta v={hero.change} good={hero.good} /></span>}{!own && <span>{num(hero.dealers)} bayi</span>}{m === NOW && <button type="button" className="ag-risk" data-tip="30 günde kaçması beklenen yenileme" onClick={() => go("yenileme")}>{money(risk)} riskte</button>}</>}>
-        <Why {...why} align="start"><Num v={hero.value} kind={hero.kind} digits={hero.kind === "pct" ? 1 : undefined} className="ty-big" /></Why>
+        <Why {...why} align="start"><Num v={hero.value} kind={hero.kind} digits={hero.kind === "pct" ? 1 : undefined} unit={metric === "abonelik" ? "abonelik" : undefined} className="ty-big" /></Why>
       </Hero>
       <Timeline clock={clock} data={line} births={births} format={metricOf(metric).format} onSettle={settle} onToggle={toggle} />
       <Dock>

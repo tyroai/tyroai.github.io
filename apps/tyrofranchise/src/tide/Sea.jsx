@@ -1,6 +1,6 @@
 import { forwardRef, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState } from "react"
 import { clamp, day as dayText, hideTip, isCalm, lightTarget, money, num, Orb, pct, showTip, sum, tipBox, usePhone, useSize, useSpring, useTheme } from "@tyro/ui"
-import { dateOf } from "@/state/index.js"
+import { dateOf, riskCluster, useSel } from "@/state/index.js"
 import { FROM, peakOf, pour, swells, TO, warp, within } from "./field.js"
 import { place, sketch } from "./sketch.js"
 import { createWater, rgb } from "./water.js"
@@ -13,6 +13,12 @@ const span = (a, b) => (a === b ? dayText(dateOf(a)) : `${dayText(dateOf(a))} �
  * items · shore (coast) · threshold (en az risk) · range [ilk, son gün] · ahead (kürenin günü) · picked (Set) · nets (seçili öbekler) · day (seçili gün)
  * onPick(satırlar | null, gün?) · onAhead(gün) · goal: damlaların uçacağı öğenin seçicisi. ref: { lift(satırlar) }
  */
+/** Ağ: çizilen halka; düz bir çekişse iki ucu köşe sayan dikdörtgen */
+const netOf = (q) => {
+  const [a, b] = [q[0], q[q.length - 1]], xs = q.map((p) => p[0]), ys = q.map((p) => p[1]), room = Math.max(1, (Math.max(...xs) - Math.min(...xs)) * (Math.max(...ys) - Math.min(...ys)))
+  const area = Math.abs(q.reduce((s, p, i) => { const n = q[(i + 1) % q.length]; return s + p[0] * n[1] - n[0] * p[1] }, 0)) / 2
+  return area / room > 0.2 ? q : [a, [b[0], a[1]], b, [a[0], b[1]]]
+}
 export const Sea = forwardRef(function Sea({ items, shore, threshold = 0, range, ahead, picked, nets, day, onPick, onAhead, goal, names = 4 }, api) {
   const [box, { w, h }] = useSize(), glRef = useRef(null), topRef = useRef(null), [theme] = useTheme(), phone = usePhone(), calm = isCalm()
   const [a, b] = useSpring(range, { stiffness: 110, damping: 22 }), [float, setFloat] = useState(null), orbAt = float ?? ahead, wet = useSpring(orbAt, { stiffness: 150, damping: 20 })
@@ -20,7 +26,7 @@ export const Sea = forwardRef(function Sea({ items, shore, threshold = 0, range,
   const press = useRef(null), [cursor, setCursor] = useState(null), [over, setOver] = useState(null)
 
   const geo = useMemo(() => {
-    const L = phone ? h : w, lead = phone ? 118 : 0, tail = phone ? 122 : 0, pd = Math.max(1, (L - lead - tail) / (b - a)), face = phone ? w - 10 : h - 106
+    const L = phone ? h : w, lead = phone ? 118 : 34, tail = phone ? 122 : 0, pd = Math.max(1, (L - lead - tail) / (b - a)), face = phone ? w - 10 : h - 106
     return { phone, pd, now: lead - a * pd, top: phone ? 52 : 138, low: face - (phone ? 66 : 122), bot: face - (phone ? 46 : 78), face }
   }, [w, h, a, b, phone])
   const water = useMemo(() => pour(items, shore, { threshold, picked }), [items, shore, threshold, picked])
@@ -43,7 +49,7 @@ export const Sea = forwardRef(function Sea({ items, shore, threshold = 0, range,
     const s = now.current, gap = t - (st.last || t), dt = Math.min(320, gap); st.last = t; st.raf = 0
     if (!s.w || !st.gl || !st.colors) return
     let busy = false
-    if (st.flood < 1) { st.life = (st.life ?? 0) + dt / 1500; st.flood = Math.min(1, st.life); busy = true }
+    if (st.flood < 1) { st.life = (st.life ?? 0) + dt / 1300; st.flood = Math.min(1, st.life); busy = true }
     if (st.mix < 1) { st.mix = Math.min(1, st.mix + dt / (calm ? 1 : 900)); const e = 1 - (1 - st.mix) ** 3; for (const [cur, from, to] of [[st.cur, st.from, st.to], [st.day, st.dayFrom, st.dayTo]]) for (let i = 0; i < cur.length; i++) cur[i] = from[i] + (to[i] - from[i]) * e; st.ver++; busy = true }
     const goalSel = s.picked.size ? 1 : 0
     if (Math.abs(goalSel - st.sel) > 0.004) { st.sel += (goalSel - st.sel) * (calm ? 1 : Math.min(1, dt / 110)); busy = true } else st.sel = goalSel
@@ -96,7 +102,7 @@ export const Sea = forwardRef(function Sea({ items, shore, threshold = 0, range,
   const up = (e) => {
     const s = press.current, p = local(e); press.current = null; hideTip()
     if (!s) return
-    if (s.moved && s.face) { const lo = Math.min(s.from, s.to), hi = Math.max(s.from, s.to); onPick(items.filter((r) => r.due >= lo && r.due <= hi && r.risk >= threshold)) } else if (s.moved && st.lasso) { const poly = st.lasso; st.lasso = null; const got = items.filter((r) => { const q = at.get(r.id); return (r.state === "kacti" || r.risk >= threshold) && within(poly, ...q) }); onPick(got.length ? got : null); wake() } else if (!s.moved) { if (s.face) { const d = dayAt(p); onPick(ofDay(d), d) } else onPick(near(p)?.items ?? null) }
+    if (s.moved && s.face) { const lo = Math.min(s.from, s.to), hi = Math.max(s.from, s.to); onPick(items.filter((r) => r.due >= lo && r.due <= hi && r.risk >= threshold)) } else if (s.moved && st.lasso) { const poly = netOf(st.lasso); st.lasso = null; const got = items.filter((r) => { const q = at.get(r.id); return (r.state === "kacti" || r.risk >= threshold) && within(poly, ...q) }); onPick(got.length ? got : null); wake() } else if (!s.moved) { if (s.face) { const d = dayAt(p); onPick(ofDay(d), d) } else onPick(near(p)?.items ?? null) }
   }
   const down = (e) => { if (e.button) return; e.currentTarget.setPointerCapture(e.pointerId); const p = local(e); press.current = { p, face: inFace(p), from: clamp(dayAt(p), FROM, TO), to: clamp(dayAt(p), FROM, TO) } }
   const order = useMemo(() => groups.filter((s) => !s.lost).slice(0, 24).sort((x, y) => x.from - y.from || y.risk - x.risk), [groups])
@@ -124,6 +130,14 @@ export const Sea = forwardRef(function Sea({ items, shore, threshold = 0, range,
     return out
   }, [groups, at, w, h, names, phone, geo])
   useEffect(() => lightTarget("gelgit-hafta", () => { const r = box.current?.getBoundingClientRect(); if (!r) return null; const x0 = geo.now - 7 * geo.pd, len = 14.6 * geo.pd; return phone ? { left: r.left + geo.top, top: r.top + x0, width: geo.face - geo.top, height: len } : { left: r.left + x0, top: r.top + geo.top - 10, width: len, height: geo.face - geo.top + 10 } }), [geo, phone]) // eslint-disable-line
+  // TYRO'nun gösterdiği öbek: ışık haftanın tamamına değil, o bayinin riskli damlalarına düşer
+  const prey = useSel(riskCluster)
+  useEffect(() => lightTarget("gelgit-obek", () => {
+    const r = box.current?.getBoundingClientRect(), q = (prey?.ids ?? []).map((id) => at.get(id)).filter(Boolean)
+    if (!r || !q.length) return null
+    const xs = q.map((p) => p[0]), ys = q.map((p) => p[1]), pad = 20
+    return { left: r.left + Math.min(...xs) - pad, top: r.top + Math.min(...ys) - pad, width: Math.max(...xs) - Math.min(...xs) + pad * 2, height: Math.max(...ys) - Math.min(...ys) + pad * 2 }
+  }), [prey, at])
   return (
     <div ref={box} className="gg-sea" tabIndex={0} role="application" aria-label="Gelgit: ok tuşlarıyla öbekten öbeğe geç, Enter ile seç" data-flat={wet > 0.4 || undefined} data-slid={slide > 0 || undefined} style={{ transform: slide ? `translateX(${-slide}px)` : undefined }}
       onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={() => { press.current = null; st.lasso = null; wake() }} onPointerLeave={() => { if (!press.current) { hideTip(); if (st.hover) { st.hover = null; setOver(null); wake() } } }} onKeyDown={key} onBlur={() => { setCursor(null); if (st.hover) { st.hover = null; wake() } }}>
@@ -131,7 +145,7 @@ export const Sea = forwardRef(function Sea({ items, shore, threshold = 0, range,
       <span className="ty-sr" aria-live="polite">{cursor != null && order[cursor] ? `${order[cursor].name}, ${span(order[cursor].from, order[cursor].to)}, ${order[cursor].items.length} abonelik, ${money(order[cursor].amount)}, kaçma olasılığı ${pct(order[cursor].risk / order[cursor].amount)}` : ""}</span>
       {w > 0 && ticks.map((t) => <time key={t.d} className="gg-tick" data-phone={phone || undefined} style={phone ? { top: t.x, left: 10 } : { left: t.x, top: geo.face + 11 }}>{dayText(dateOf(t.d))}</time>)}
       {w > 0 && !phone && !picked.size && shore.groups.filter((g) => (g.y1 - g.y0) * (geo.low - geo.top) > 15).map((g) => <span key={g.id} className="gg-land" style={{ top: geo.top + ((geo.low - geo.top) * (g.y0 + g.y1)) / 2 }}>{g.label}</span>)}
-      {w > 0 && !picked.size && lit.map(({ s, x, y }) => <button key={s.id} type="button" className="gg-name" style={{ left: x, top: y }} onPointerDown={(e) => e.stopPropagation()} data-over={over === s.id || undefined} onPointerMove={(e) => { e.stopPropagation(); if (st.hover !== s) { st.hover = s; setOver(null); hideTip(); wake() } }} onClick={() => onPick(s.items)}>{s.name}<b>{money(s.risk)}</b></button>)}
+      {w > 0 && !picked.size && lit.map(({ s, x, y }) => <button key={s.id} type="button" className="gg-name" style={{ left: x, top: y }} onPointerDown={(e) => e.stopPropagation()} data-over={over === s.id || undefined} data-tip={`${span(s.from, s.to)}, kaçabilir`} onPointerMove={(e) => { e.stopPropagation(); if (st.hover !== s) { st.hover = s; setOver(null); hideTip(); wake() } }} onClick={() => onPick(s.items)}>{s.name}<b>{money(s.risk)}</b></button>)}
       {w > 0 && (
         <button type="button" className="gg-orb" style={{ left: orbXY[0], top: orbXY[1] }} data-drag={float != null || undefined} role="slider" aria-label="Bugün: ileri çekince dokunulmazsa ne kaçar" aria-valuemin={0} aria-valuemax={TO - 3} aria-valuenow={ahead} aria-valuetext={dayText(dateOf(ahead))} data-tip={float == null ? "İleri çek: dokunmazsan ne kaçar" : undefined}
           onPointerDown={(e) => { e.stopPropagation(); e.currentTarget.setPointerCapture(e.pointerId); grip.current = { d: ahead } }} onPointerMove={orbMove} onPointerUp={(e) => { e.stopPropagation(); grip.current = null; setFloat(null) }} onPointerCancel={() => { grip.current = null; setFloat(null) }} onDoubleClick={() => onAhead(0)}

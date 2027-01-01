@@ -1,13 +1,14 @@
-// Kabartma ülke: boş iller oyuk, adaylar yerlerinde küçük şantiye. Taşınırken büyüteç altında gerçek yer ve koruma alanı görünür.
-import { forwardRef, useEffect, useImperativeHandle, useMemo, useRef, useState } from "react"
+// Kabartma ülke: boş iller delik, adaylar o deliğin üstünde asılı parça. Taşınırken büyüteç altında gerçek yer ve koruma alanı görünür.
+import { forwardRef, memo, useEffect, useImperativeHandle, useMemo, useRef, useState } from "react"
 import { lightTarget, money, num, showTip, hideTip, tipBox, useSize, useTheme } from "@tyro/ui"
 import { allDealers, B, bizPoints, fit, placeAt, plateAt, PROTECT_KM, province, provinces, SHAPES, SPOTS, useSel } from "@/state/index.js"
 import { siteOf } from "./house.js"
 import { Site } from "./Site.jsx"
+import { PAD, paintPiece, paintUnder, piecesOf } from "./pieces.js"
 import { paintGlow, paintLand, pathOf, project, rgb } from "./relief.js"
 
 const DPR = () => Math.min(2, devicePixelRatio || 1), GLASS = 184, ZOOM = 640
-const inks = (el) => { const c = getComputedStyle(el), v = (n) => c.getPropertyValue(n).trim(); return { hi: rgb(v("--by-warm")), core: rgb(v("--ty-light")), hot: rgb(v("--by-hot")), bad: v("--ty-bad"), ink: v("--ty-ink"), paper: v("--ty-paper"), ink3: v("--ty-ink-3") } }
+const inks = (el) => { const c = getComputedStyle(el), v = (n) => c.getPropertyValue(n).trim(); return { hi: rgb(v("--by-warm")), core: rgb(v("--ty-light")), hot: rgb(v("--by-hot")), deep: rgb(v("--by-deep")), bad: v("--ty-bad"), ink: v("--ty-ink"), paper: v("--ty-paper"), ink3: v("--ty-ink-3") } }
 /** Bir adayın her ile konursa alacağı puan */
 export const scoresOf = (c) => new Map(provinces().map((p) => [p.plate, fit(c, { plate: p.plate, lat: p.lat, lon: p.lon }).score]))
 
@@ -40,16 +41,28 @@ function paintGlass(g, lon, lat, dark, tone, f) {
   g.restore()
 }
 
+/** Havada duran parça: kendi tuvali ve üstündeki şantiyeler birlikte kalkar */
+const Piece = memo(function Piece({ q, n, theme, mini, active, onGrab, onOpen }) {
+  const ref = useRef(null); useEffect(() => { paintPiece(ref.current, q, theme, inks(ref.current), DPR()) }, [q, theme])
+  return (
+    <div className="by-piece" data-pad={q.pad || undefined} style={{ left: q.box[0] - PAD, top: q.box[1] - PAD, "--lx": `${q.lift[0].toFixed(1)}px`, "--ly": `${q.lift[1].toFixed(1)}px`, animationDelay: `${n * 28}ms` }}>
+      <canvas ref={ref} aria-hidden="true" />
+      {q.list.map(({ c, x, y }) => { const s = siteOf(c); return <button key={c.id} type="button" tabIndex={-1} className="by-pin" data-cand={c.id} data-on={active === c.id || undefined} aria-label={`${c.name}, ${c.city}`} style={{ left: x - q.box[0] + PAD, top: y - q.box[1] + PAD, width: (s.w + 19) * mini }} onPointerDown={(e) => onGrab(e, c)} onClick={(e) => e.detail === 0 && onOpen(c.id)} data-tip={`${c.name}, ${c.city} ${c.fit.score}`}><Site house={s} sign={false} /></button> })}
+    </div>
+  )
+})
 export const Land = forwardRef(function Land({ list, il, onIl, onGrab, onOpen, active, top = 0, birth }, api) {
   useEffect(() => hideTip, []) // sayfa değişirse ipucu ortada kalmasın
   const rows = useSel(provinces), shops = useSel(allDealers), [box, { w, h }] = useSize(), [theme] = useTheme()
-  const base = useRef(null), glow = useRef(null), glass = useRef(null), lens = useRef(null), score = useRef(null), paths = useRef(null), tone = useRef(null), held = useRef(null), [hot, setHot] = useState(null)
-  const m = useMemo(() => (w && h ? project(w, h, { pad: w < 500 ? 6 : 26, top }) : null), [w, h, top]), mini = m ? Math.max(w < 500 ? 0.32 : 0.46, Math.min(0.78, m.k / 108)) : 0.5
+  const base = useRef(null), under = useRef(null), glow = useRef(null), glass = useRef(null), lens = useRef(null), score = useRef(null), paths = useRef(null), tone = useRef(null), held = useRef(null), [hot, setHot] = useState(null)
+  const m = useMemo(() => (w && h ? project(w, h, { pad: w < 500 ? 6 : 26, top }) : null), [w, h, top]), mini = m ? Math.max(0.4, Math.min(0.86, m.k / 96)) : 0.5
+  const pieces = useMemo(() => (m ? piecesOf(list, rows, m) : []), [m, rows, list])
   useEffect(() => {
     if (!m) return
-    const d = DPR(); for (const c of [base.current, glow.current]) { c.width = Math.round(w * d); c.height = Math.round(h * d) }
+    const d = DPR(); for (const c of [base.current, under.current, glow.current]) { c.width = Math.round(w * d); c.height = Math.round(h * d) }
     tone.current = inks(base.current); paths.current = paintLand(base.current.getContext("2d"), m, rows, shops, theme, tone.current, d)
   }, [m, rows, shops, theme]) // eslint-disable-line
+  useEffect(() => { if (m) paintUnder(under.current.getContext("2d"), w, h, pieces, theme, inks(under.current), DPR()) }, [pieces, theme, m]) // eslint-disable-line
   const shine = (map, on) => { const g = glow.current; if (!g || !paths.current) return; if (map) paintGlow(g.getContext("2d"), m, paths.current, map, tone.current, DPR(), theme); g.style.opacity = on ? 1 : 0 }
   // Seçili il: oyuk aydınlanır
   useEffect(() => { if (m && !held.current) shine(il ? new Map([[il, 0.9]]) : null, !!il) }, [il, m, theme, rows]) // eslint-disable-line
@@ -79,9 +92,9 @@ export const Land = forwardRef(function Land({ list, il, onIl, onGrab, onOpen, a
   const edge = hot ?? il
   return (
     <div ref={box} className="by-land" data-hot={hot ? "" : undefined} onPointerMove={over} onPointerLeave={() => { hideTip(); setHot(null) }} onClick={(e) => { if (e.target !== e.currentTarget) return; const [a, b] = local(e.clientX, e.clientY); onIl(plateAt(m.lon(a), m.lat(b))) }}>
-      <canvas ref={base} /><canvas ref={glow} className="by-glow" />
+      <canvas ref={base} /><canvas ref={under} className="by-under" /><canvas ref={glow} className="by-glow" />
       {m && edge && <svg className="by-outline"><path d={SHAPES.find((s) => s.plate === edge)?.polys.map(([r]) => `M${r.map(([x, y]) => `${m.x(x).toFixed(1)} ${m.y(y).toFixed(1)}`).join("L")}Z`).join("")} /></svg>}
-      {m && [...list].sort((a, b) => b.lat - a.lat).map((c) => { const s = siteOf(c); return <button key={c.id} type="button" tabIndex={-1} className="by-pin" data-cand={c.id} data-on={active === c.id || undefined} aria-label={`${c.name}, ${c.city}`} style={{ left: m.x(c.lon), top: m.y(c.lat), width: (s.w + 19) * mini }} onPointerDown={(e) => onGrab(e, c)} onClick={(e) => e.detail === 0 && onOpen(c.id)} data-tip={`${c.name}, ${c.city} ${c.fit.score}`}><Site house={s} sign={false} /></button> })}
+      {m && pieces.map((q, n) => <Piece key={q.key} q={q} n={n} theme={theme} mini={mini} active={active} onGrab={onGrab} onOpen={onOpen} />)}
       {birth && m && <span key={birth.key} className="by-birth" style={{ left: m.x(birth.lon), top: m.y(birth.lat) }} />}
       <div ref={lens} className="by-glass" aria-hidden="true"><canvas ref={glass} width={GLASS * DPR()} height={GLASS * DPR()} /><b ref={score} /></div>
     </div>

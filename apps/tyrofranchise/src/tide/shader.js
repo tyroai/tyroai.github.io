@@ -31,7 +31,7 @@ Sea sea(vec2 p) {
   for (int i = -1; i <= 1; i++) {
     float k = k0 + float(i), s = u - k, w = crest(s), wide = exp(-s * s * .95);
     vec4 t = T(k, v) * smoothstep(uShore - .8, uShore + .2, k) * uFlood;
-    float calm = .3 * smoothstep(.2, .85, noise(vec2(k * 3.17 + 2.4, p.y * .0085 + k * .6))) * smoothstep(uShore - .2, uShore + 2.4, k);
+    float calm = (uDark > .5 ? .26 : .2) * smoothstep(.2, .85, noise(vec2(k * 3.17 + 2.4, p.y * .0085 + k * .6))) * smoothstep(uShore - .2, uShore + 2.4, k);
     r.h += (t.r * .95 + calm) * w; r.a += t.r * w; r.ln += (t.r * 1.1 + calm * .55) * exp(-(s + .05) * (s + .05) * 420.); r.dye += t.g * wide; r.sel += t.a * wide;
   }
   return r;
@@ -66,14 +66,14 @@ void main() {
     vec3 n = normalize(vec3(-g, 1.));
     float lit = dot(n, L), spec = pow(max(dot(n, H), 0.), 130.), depth = smoothstep(0., 36., d), dyeC = clamp(c.dye * .86, 0., 1.);
     if (uDark < .5) {
-      vec3 water = mix(mix(uPaper, vec3(.972, .953, .966), smoothstep(0., 2.5, d)), vec3(.905, .868, .9), depth);
+      vec3 water = mix(mix(uPaper, vec3(.972, .953, .966), smoothstep(0., 2.5, d)), vec3(.893, .85, .89), depth);
       float s = clamp((lit - L.z) * .95, -.55, .4);
-      col = s < 0. ? mix(water, vec3(.56, .43, .53), -s * .86) : mix(water, vec3(1.), s * 1.9);
+      col = s < 0. ? mix(water, vec3(.56, .43, .53), -s * (.5 + .5 * dyeC)) : mix(water, vec3(1.), s * 1.9);
       vec3 pig = mix(uLight, uLight * .5, clamp(-s * 1.7 + dyeC * .12, 0., 1.)); pig = mix(pig, uHi, clamp(s * 2.2 + (1. - dyeC) * .28, 0., .9));
-      col = mix(col, pig, pow(dyeC, 1.12) * .95);
+      col = mix(col, pig, pow(dyeC, .98) * .96);
       col += vec3(1.) * spec * .55;
     } else {
-      vec3 water = mix(uPaper * .92, vec3(.052, .044, .062), smoothstep(-.2, 5., d));
+      vec3 water = mix(uPaper * .92, vec3(.064, .053, .078), smoothstep(-.2, 5., d)) + uLight * .085 * exp(-max(d, 0.) * .42);
       float s = clamp((lit - L.z) * 1.1, -.5, .6);
       col = water + vec3(.34, .29, .36) * max(s, 0.) * (.62 + c.a) - .05 * max(-s, 0.);
       vec3 glow = mix(uLight * .42, uLight, smoothstep(.05, .7, dyeC)); glow = mix(glow, uHi, clamp(s * 1.7 + c.a * dyeC * .3, 0., .9));
@@ -89,7 +89,7 @@ void main() {
     float run2 = run + 9. + 12. * noise(vec2(p.y * .017, 23.)), arc = smoothstep(1.7, .2, abs(px - run2)) * smoothstep(.36, .6, noise(vec2(p.y * .03, 31.)));
     col = mix(col, foam, max(max(edge, arc * .7) * (uDark > .5 ? .22 : .95), rim * (uDark > .5 ? .8 : 1.)) * uFlood);
     float line = c.ln * smoothstep(.3, .62, noise(p * vec2(.03, .045) + 71.)); // tepedeki ince ışık
-    col = mix(col, foam, clamp(line * (uDark > .5 ? .5 : .95), 0., .92));
+    col = mix(col, foam, clamp(line * (uDark > .5 ? .5 : .42 + .5 * clamp(c.dye, 0., 1.)), 0., .92));
     if (uSel > .01) { float m = clamp(c.sel * 1.6, 0., 1.); col = mix(mix(col, uPaper, uSel * (uDark > .5 ? .5 : .46)), col + (uDark > .5 ? uLight * .1 : vec3(0.)), m); }
     alpha = smoothstep(-.02, .06, d);
   } else {
@@ -100,15 +100,16 @@ void main() {
     vec2 gc = vec2(mx.b - m.b, my.b - m.b) / 1.5 * uPd * .8;
     float shade = 0.;
     // kurumuş kumun ince dalgası ve çukurların gölgesi
+    float soak = smoothstep(-7.2, 0., d), sheen = wet * smoothstep(.46, .78, noise(vec2(p.x * .03 + 7., p.y * .011)) * .55 + noise(vec2(p.x * .012, p.y * .05)) * .45) * (.35 + .65 * soak);
     vec3 nn = normalize(vec3(gc, 1.)); float cl = dot(nn, L) - L.z;
-    float ink = (1. - wet) * (.012 * rip + .02 * grain * grain) + wet * (.062 + .035 * near + .018 * grain);
-    float pit = smoothstep(.15, .27, m.b), brim = smoothstep(.07, .15, m.b) - pit; ink += max(-cl, 0.) * .3 + pit * (.07 + .1 * smoothstep(.6, .2, m.b)); float white = max(cl, 0.) * (uDark > .5 ? .16 : .8) + brim * (uDark > .5 ? .07 : .9) * clamp(.5 + cl * 6., 0., 1.);
+    float ink = (1. - wet) * (.012 * rip + .02 * grain * grain) + wet * (.03 + .135 * soak * soak + .03 * near + .02 * grain);
+    float pit = smoothstep(.15, .27, m.b), brim = smoothstep(.07, .15, m.b) - pit; ink += max(-cl, 0.) * .3 + pit * (.07 + .1 * smoothstep(.6, .2, m.b)); float white = max(cl, 0.) * (uDark > .5 ? .16 : .8) + brim * (uDark > .5 ? .07 : .9) * clamp(.5 + cl * 6., 0., 1.) + sheen * (uDark > .5 ? .09 : .24);
     ink *= uFlood;
     // köpüğün bıraktığı çizgi: suyun en son çıktığı yer
     float tide = smoothstep(.13, .0, abs(hi7 - .1 - .12 * noise(p * vec2(.1, .09)))) * smoothstep(.36, .62, noise(p * vec2(.3, .22)) + .12);
     ink += tide * .13 * uFlood;
-    col = uDark > .5 ? mix(uPaper, vec3(0.), min(.9, ink * 3.)) : uInk; alpha = uDark > .5 ? 1. : ink;
-    if (uDark > .5) { col += vec3(.05, .046, .055) * wet * (.4 + near) * uFlood + white * vec3(.5) + vec3(.014) * rip * (1. - wet) + tide * .07; col = mix(uPaper, col, max(wet, .55)); }
+    col = uDark > .5 ? mix(uPaper, vec3(0.), min(.9, ink * 2.2)) : mix(uInk, vec3(.30, .15, .26), wet); alpha = uDark > .5 ? 1. : ink;
+    if (uDark > .5) { col += mix(vec3(.05, .046, .058), uLight * .2, soak * .5) * wet * (.35 + soak) * uFlood + white * vec3(.5) + vec3(.014) * rip * (1. - wet) + tide * .07; col = mix(uPaper, col, max(wet, .55)); }
     else if (white > .001) { float w2 = clamp(white, 0., 1.); col = mix(col, vec3(1.), w2 / max(w2 + alpha, .001)); alpha = max(alpha, w2 * .9); }
     // göller: hâlâ su var
     float P = m.r, gx = mx.r - P, gy = my.r - P, pool = smoothstep(.17, .235, P + .035 * (noise(p * .16) - .5)), lip = smoothstep(.11, .19, P) - pool;

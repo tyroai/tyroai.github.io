@@ -212,7 +212,7 @@ export function Why({ rows, source, children, label = tx("Neden?", "Why?"), alig
   const top = Math.max(...rows.map((r) => Math.abs(r.v ?? 0)), 1e-9)
   return (
     <>
-      <button ref={ref} type="button" className="ty-why" aria-haspopup="dialog" aria-expanded={open} data-tip={open ? undefined : label} onClick={() => set((v) => !v)}>{children}</button>
+      <button ref={ref} type="button" className="ty-why" aria-haspopup="dialog" aria-expanded={open} data-tip={open ? undefined : label} onClick={() => set((v) => !v)}>{children}<span className="ty-sr"> · {label}</span></button>
       <Pop anchor={ref} open={open} onClose={() => set(false)} pad align={align} label={label}>
         <div className="ty-why-rows">
           {rows.map((r, i) => (

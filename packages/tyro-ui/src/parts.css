@@ -176,7 +176,7 @@ body:has(.ty-lit-note) .ty-toasts { bottom: auto; top: max(4.125rem, env(safe-ar
   .ty-dock { max-width: calc(100% - 1rem); overflow: auto hidden; scrollbar-width: none; justify-content: flex-start; }
   .ty-dock > .ty-btn[data-kind="ink"]:last-child { position: sticky; right: 0; z-index: 1; flex: none; box-shadow: var(--ty-sh-ink), -14px 0 14px -6px var(--ty-raise); }
   .ty-app .ty-dock, .ty-app .ty-dock[data-flow] { bottom: calc(4.75rem + env(safe-area-inset-bottom)); }
-  .ty-app .ty-dock:not([data-flow]) { position: fixed; }
+  :where(.ty-app) .ty-dock:not([data-flow]) { position: fixed; }
 }
 
 /* ── Mercek ── */

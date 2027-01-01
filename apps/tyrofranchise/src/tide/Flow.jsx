@@ -29,7 +29,7 @@ export function Flow({ rows, month, focus, why, onPick, onApprove }) {
     const s = now.current, dt = Math.min(240, t - (st.last || t)); st.last = t; st.raf = 0
     if (!s.w || !s.flow || !s.color) return
     let busy = false
-    if (st.reveal < 1) { st.t = (st.t ?? 0) + dt / 1500; st.reveal = Math.min(1, 1 - (1 - Math.min(1, st.t)) ** 3); if (st.t >= 1) st.reveal = 1; busy = true }
+    if (st.reveal < 1) { st.t = (st.t ?? 0) + dt / 1300; st.reveal = Math.min(1, 1 - (1 - Math.min(1, st.t)) ** 3); if (st.t >= 1) st.reveal = 1; busy = true }
     for (const l of s.flow.lanes) { // ışık kapıdan kapıya akar
       const goal = s.preview.has(l.p.id) ? 3 : l.p.step, was = st.front.get(l.p.id) ?? goal, d = goal - was
       if (Math.abs(d) > 0.01 && !calm) { st.front.set(l.p.id, was + d * Math.min(1, dt / 150)); busy = true } else st.front.set(l.p.id, goal)
@@ -62,7 +62,7 @@ export function Flow({ rows, month, focus, why, onPick, onApprove }) {
       <canvas ref={cv} aria-hidden="true" />
       {flow && <>
         {flow.kinds.map((k) => <span key={k.id} className="gg-src" style={phone ? { left: (k.v0 + k.v1) / 2, top: f.start - 15 } : { left: 30, top: k.v0 - 17 }} data-tip={money(k.sum)}>{k.label}</span>)}
-        {flow.gates.map((x) => { const p = face(x.who), mine = x.i === 2, n = mine ? wait.length : rows.filter((r) => r.step === x.i).length; return (
+        {flow.gates.map((x) => { const p = face(x.who), mine = x.i === 2, n = mine ? wait.length : rows.filter((r) => r.step === x.i && r.status === x.id).length; return (
           <div key={x.id} className="gg-gate" data-mine={mine || undefined} data-n={n || undefined} style={phone ? { top: x.u, left: 0, right: 0 } : { left: x.u, top: 0, height: f.lane[1] + 14 }}>
             <span className="gg-gate-who" data-tip={`${x.who}, ${num(n)} hakediş`}><Face name={p.name} photo={p.photo ?? (p.name === ME.name ? ME.photo : undefined)} size={phone ? 20 : 26} tip={false} />{!phone && <span><em>{LABEL[x.id]}</em>{n > 0 && <b>{n}</b>}</span>}</span>
             <i style={phone ? undefined : { top: mine ? knob : f.lane[0] - 10 }} />
@@ -71,7 +71,7 @@ export function Flow({ rows, month, focus, why, onPick, onApprove }) {
         {lit && !phone && <span className="gg-to" data-on style={{ left: f.end + 10, top: lit.mid }}>{lit.p.name}</span>}
         {!phone && <span className="gg-src" style={{ left: (f.orb.u + f.fan) / 2, top: f.sink + 2, transform: "translateX(-50%)" }} data-tip="Marka katkısı ve iade">Kesinti</span>}
         <Why {...why} label="Ayın dökümü"><span className="gg-heart" style={spot(f.orb.u, f.orb.v)}><Orb size={phone ? 46 : 56} shadow /></span></Why>
-        {gate && wait.length > 0 && (
+        {gate && onApprove && wait.length > 0 && (
           <button type="button" className="gg-knob" role="slider" aria-orientation={phone ? "horizontal" : "vertical"} aria-label="Onay kapısı: çek, bırakınca üstündekiler onaylanır" aria-valuemin={0} aria-valuemax={wait.length} aria-valuenow={opened.length} aria-valuetext={`${opened.length} bayi`} data-drag={pull != null || undefined} style={spot(gate.u, knob)} data-tip={pull == null ? "Çek: geçtiğin bayiler onaylanır" : undefined}
             onClick={(e) => e.stopPropagation()} onPointerDown={(e) => { hideTip(); setOver(null); grip.current = true; e.currentTarget.setPointerCapture(e.pointerId); setPull(at(e)) }} onPointerMove={(e) => { if (grip.current) { e.stopPropagation(); setPull(at(e)) } }}
             onPointerUp={(e) => { e.stopPropagation(); if (!grip.current) return; grip.current = false; done([...preview]) }} onPointerCancel={() => { grip.current = false; setPull(null) }}

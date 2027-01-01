@@ -37,7 +37,7 @@ export function Catch({ rows, id, title, onClose, onLift }) {
         {lost ? <Button kind="ink" icon={CheckmarkCircle02Icon} disabled={!on.length} onClick={pay}>Geri kazan</Button> : <Button kind="ink" icon={Notification01Icon} disabled={!on.length} onClick={() => do_(`${n} işletmeye hatırlatıldı`, () => remind(on))}>Hatırlat</Button>}
         {!lost && <Button icon={CheckmarkCircle02Icon} disabled={!on.length} onClick={pay}>Yenilendi</Button>}
         <span className="ty-gap" />
-        <Menu align="end" side="top" label="Sorumlu" items={reps.map((p) => ({ id: p.id, label: p.name, hint: p.city, mark: <Face name={p.name} photo={p.photo} size={20} tip={false} />, run: () => do_(`${n} iş ${p.first} üzerinde`, () => assign(on, p.id)) }))}><Button kind="ghost" icon={UserAdd01Icon} tip="Ata" disabled={!on.length} /></Menu>
+        <Menu align="end" side="top" label="Sorumlu" items={reps.map((p) => ({ id: p.id, label: p.name, hint: p.city, mark: <i className="gg-mark"><Face name={p.name} photo={p.photo} size={20} tip={false} /></i>, run: () => do_(`${n} iş ${p.first} üzerinde`, () => assign(on, p.id)) }))}><Button kind="ghost" icon={UserAdd01Icon} tip="Ata" disabled={!on.length} /></Menu>
         <Menu align="end" side="top" label="Diğer işlemler" items={more}><Button kind="ghost" icon={MoreHorizontalIcon} tip="Diğer" disabled={!on.length} /></Menu>
       </>}>
       {!rows.length ? <Empty mood="happy">Kıyı temiz</Empty> : <>
@@ -50,7 +50,7 @@ export function Catch({ rows, id, title, onClose, onLift }) {
           {[...rows].sort((a, b) => b.amount * b.risk - a.amount * a.risk).map((r) => (
             <li key={r.id} data-off={off.has(r.id) || undefined}>
               <button type="button" className="gg-pearl" role="checkbox" aria-checked={!off.has(r.id)} aria-label={r.biz} onClick={() => flip(r.id)}><i style={{ "--q": lost ? 0 : dye(r.risk), "--d": `${0.5 + 0.5 * Math.sqrt(r.amount / 10400)}rem` }} /></button>
-              <div onClick={() => flip(r.id)}><b>{r.biz}</b><span>{one ? r.pkgName : r.dealerName} · {day(r.date)}{r.silent > 30 && ` · ${r.silent} gün sessiz`}</span></div>
+              <div onClick={() => flip(r.id)}><b>{r.biz}</b><span>{one ? r.pkgName : r.dealerName} · {day(r.date)}{r.silent > 30 && ` · ${r.silent} gün sessiz`}{r.reminded > 0 && " · hatırlatıldı"}</span></div>
               {r.owner && <Face name={r.owner.name} photo={r.owner.photo} size={20} />}
               <span className="gg-amt"><b className="ty-tab">{moneyFull(r.amount)}</b>{lost ? <span>kaçtı</span> : <Why {...riskWhy(r)} align="end"><span className="gg-pct" data-hot={r.risk > 0.3 || undefined}>{pct(r.risk)}</span></Why>}</span>
             </li>))}
@@ -79,7 +79,7 @@ function Pearls({ rows, off, onFlip, onFrom }) {
       <svg width={w} height={H} className="ty-draw">
         <defs>{[0, 0.5, 1].map((q) => <radialGradient key={q} id={`gg-p${q * 2}`} cx=".34" cy=".28" r=".85"><stop offset="0" stopColor="#fff" /><stop offset={0.32 + q * 0.06} style={{ stopColor: q ? "var(--ty-light-hi)" : "var(--ty-raise)" }} /><stop offset="1" style={{ stopColor: q === 1 ? "var(--ty-light)" : q ? "color-mix(in oklab, var(--ty-light) 62%, var(--ty-raise))" : "color-mix(in oklab, var(--ty-ink) 26%, var(--ty-raise))" }} /></radialGradient>)}</defs>
         <line x1={pad} x2={w - pad} y1={H - 19} y2={H - 19} stroke="var(--ty-line-2)" />
-        {[0, 0.2, 0.4, 0.6, 0.8].filter((v) => v < max).map((v) => <text key={v} x={x(v)} y={H - 4} textAnchor="middle" fontSize="10.5" fill="var(--ty-ink-3)">{pct(v)}</text>)}
+        {[0.2, 0.4, 0.6, 0.8].filter((v) => v < max).map((v) => <text key={v} x={x(v)} y={H - 4} textAnchor="middle" fontSize="10.5" fill="var(--ty-ink-3)">{pct(v)}</text>)}
         {dots.map(({ r, q, x: cx, y }) => { const d = dye(r.risk), k = d > 0.66 ? 2 : d > 0.2 ? 1 : 0; return <circle key={r.id} cx={cx} cy={y} r={q} fill={`url(#gg-p${k})`} opacity={off.has(r.id) ? 0.22 : 1} className="gg-dot" data-tip={`${r.biz}, ${moneyFull(r.amount)}`} onClick={() => onFlip(r.id)} /> })}
       </svg>
       {w > 0 && <button type="button" className="gg-weir" role="slider" aria-label="En az risk" aria-valuemin={0} aria-valuemax={Math.round(max * 100)} aria-valuenow={Math.round(from * 100)} aria-valuetext={pct(from)} data-tip="Az risklileri dışarıda bırak" style={{ left: x(from) }}

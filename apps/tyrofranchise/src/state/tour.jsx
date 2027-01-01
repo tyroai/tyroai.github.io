@@ -13,10 +13,10 @@ const TOUR = {
     ]
   },
   bayiler: () => [{ at: "bayi-raf", text: "Tabelanın ışığı bayinin puanıdır." }, { at: "saha-ekibi", text: "Saha ekibi: bir kişiyi dükkâna sürükle, ziyaret planlansın." }],
-  yenileme: () => [{ at: "gelgit", text: "Dalga vadesi gelen tutar; ıslak kum hâlâ kurtarılabilir." }, { at: "gelgit-hafta", text: "Kıyı bugün: solu geciken, sağı yaklaşan yenileme." }],
-  hakedis: () => [{ at: "hakedis-akis", text: "Ayın parası kademelerden bayilere akar." }],
-  tahsilat: () => [{ at: "tahsilat-egri", text: "Eğri, KDV dahil aylık tahsilat." }],
+  yenileme: () => [{ at: "gelgit", text: "Dalga vadesi gelen tutar; ıslak kum hâlâ kurtarılabilir." }, { at: "gelgit-hafta", text: "Kıyı bugün: bir yanı geciken, öbür yanı yaklaşan yenileme." }],
+  hakedis: () => [{ at: "hakedis-akis", text: "Para bayilere akar; kapıyı çek, geçtiğin bayiler onaylanır." }],
+  tahsilat: () => [{ at: "tahsilat-egri", text: "Her tane bir ödeme; yığın büyüdükçe ayın tahsilatı büyür." }],
   adaylar: () => [{ at: "aday-harita", text: "Adayı boşluğa sürükle; uygunluğu orada yeniden ölçülür." }, { at: "aday-hat", text: "Başvuru beş adım; sonuncusunda bayi açılır." }],
-  paketler: () => [{ at: "paket-raf", text: "Fiyatı oyna; yıllık ciro etkisi anında değişir." }],
+  paketler: () => [{ at: "paket-raf", text: "Kapağı çek: uzayan teller ciro, kopanlar giden abonelik." }],
 }
 export const tourOf = (page) => (TOUR[page]?.() ?? []).filter(Boolean)
