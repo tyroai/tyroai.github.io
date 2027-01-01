@@ -20,11 +20,13 @@ import { tourOf } from "./state/tour.jsx"
 import { view } from "./state/view.js"
 import { fmtDayLong } from "./state/time.js"
 import { tx } from "./state/words.js"
+import { laneOf } from "./lanes/lanes.js"
 import { takeSeat, useSeat } from "./seat.js"
 import { Voyage } from "./lens/Voyage.jsx"
 import { Dash } from "./views/Dash.jsx"
 import { Ships } from "./views/Ships.jsx"
 import { Time } from "./views/Time.jsx"
+import { Lanes } from "./views/Lanes.jsx"
 import { BARE, hitsOf, LOOKS, Modes, picksOf, sifted, stageName, useLook, useSift } from "./views/parts.jsx"
 import { ExportShips } from "./views/ExportShips.jsx"
 import "./home.css"
@@ -56,7 +58,7 @@ function Source() {
 }
 
 function Scene() {
-  const w = useWatch(), [params, set] = useSearchParams(), [look, setLook] = useLook(), sift = useSift(), [light] = useShine()
+  const w = useWatch(), [params, set] = useSearchParams(), [look, setLook] = useLook(), phone = usePhone(), sift = useSift(), [light] = useShine()
   const ship = w.byId[params.get("v")]
   // Mercek geçmişe yazılır; kapanınca açıldığı yere dönülür, geri tuşu boşa basılmaz
   const nav = useNavigate(), deep = useRef(0); deep.current = useLocation().state?.mercek ?? 0
@@ -66,17 +68,20 @@ function Scene() {
   const spot = params.get("olay"), event = look === "pano" ? w.byId[spot] : undefined, below = useLocation().state?.olay
   const onEvent = useCallback((id) => { const put = (n) => { id ? n.set("olay", id) : n.delete("olay"); return n }; if (!id && below) nav(-1); else set((p) => put(new URLSearchParams(p)), id ? { state: { olay: spot ? below : 1 }, replace: Boolean(spot) } : { replace: true }) }, [nav, set, spot, below])
   const pool = useMemo(() => sifted(w.ships ?? [], sift, true), [w.ships, sift]), rows = useMemo(() => sifted(w.ships ?? [], sift), [w.ships, sift]), every = useMemo(() => sifted(w.ships ?? [], { ...sift, mode: null }), [w.ships, sift])
-  const steps = useInsights(look), flow = view.use((v) => v.kind === "flow"), [tip, hint] = useTip(steps, look === "zaman" && flow ? "akis" : look, rows), jump = (more) => setLook("gemiler", { ...BARE, v: null, ...more })
+  // Açık ticaret hattı geçmişe yazılır: geri tuşu bütün hatlara döner
+  const hat = look === "hatlar" ? params.get("hat") : null, inHat = useLocation().state?.hat, onHat = useCallback((id) => { if (!id && inHat) nav(-1); else set((p) => { const n = new URLSearchParams(p); id ? n.set("hat", id) : n.delete("hat"); return n }, id ? { state: { hat: 1 } } : { replace: true }) }, [nav, set, inHat])
+  const near = useMemo(() => (hat ? rows.filter((s) => laneOf(s)?.id === hat) : rows), [rows, hat])
+  const steps = useInsights(look), flow = view.use((v) => v.kind === "flow"), [tip, hint] = useTip(steps, look === "zaman" && flow ? "akis" : look, near), jump = (more) => setLook("gemiler", { ...BARE, v: null, ...more })
   if (w.state !== "ready") return <Stage height="100%" className="th-stage"><Quiet /></Stage>
   return (
     <>
       <Page
-        flow={look === "pano"} hint={hint}
-        className={`td-sayfa is-${look}`} name={tx("Ticaret bugün", "Trade today")} sub={fmtDayLong(w.today)} looks={LOOKS()} look={look} onLook={(id) => setLook(id)}
-        acts={<><Button kind="ghost" icon={HelpIcon} tip={tx("Nasıl okunur?", "How to read it")} aria-label={tx("Nasıl okunur?", "How to read it")} onClick={() => light(tourOf(w, look))} /><ExportShips rows={rows} /></>}
+        flow={look === "pano" || look === "hatlar"} hint={hint}
+        className={`td-sayfa is-${look}`} name={tx("Ticaret bugün", "Trade today")} sub={fmtDayLong(w.today)} looks={LOOKS(phone)} look={look} onLook={(id) => setLook(id)}
+        acts={<><Button kind="ghost" icon={HelpIcon} tip={tx("Nasıl okunur?", "How to read it")} aria-label={tx("Nasıl okunur?", "How to read it")} onClick={() => light(tourOf(w, look))} /><ExportShips rows={near} /></>}
         bar={<SiftBar sift={sift} find={tx("Gemi, yer ya da alıcı", "Ship, place or buyer")} hits={hitsOf(w, open, sift)} picks={picksOf(w.ships)} end={<Modes ships={every} sift={sift} />}>{sift.stage && look !== "gemiler" && <Only onClear={() => sift.set({ stage: null })}>{stageName(sift.stage)}</Only>}</SiftBar>}
       >
-        {look === "pano" ? (rows.length ? <Dash rows={rows} open={open} go={setLook} sift={sift} tip={tip} event={event} onEvent={onEvent} lens={params.get("v")} /> : <None onClear={sift.clear} />) : look === "gemiler" ? <Ships rows={rows} pool={pool} sift={sift} sort={params.get("sort")} open={open} on={ship?.id} /> : <Time rows={rows} sift={sift} open={open} on={ship?.id} />}
+        {look === "pano" ? (rows.length ? <Dash rows={rows} open={open} go={setLook} sift={sift} tip={tip} event={event} onEvent={onEvent} lens={params.get("v")} /> : <None onClear={sift.clear} />) : look === "hatlar" ? (rows.length ? <Lanes rows={rows} hat={hat} onHat={onHat} open={open} onEvent={(id) => setLook("pano", { olay: id })} on={ship?.id} /> : <None onClear={sift.clear} />) : look === "gemiler" ? <Ships rows={rows} pool={pool} sift={sift} sort={params.get("sort")} open={open} on={ship?.id} /> : <Time rows={rows} sift={sift} open={open} on={ship?.id} />}
       </Page>
       <Tyro look={look} steps={steps} />
       <Voyage ship={ship} onClose={close} onJump={jump} />

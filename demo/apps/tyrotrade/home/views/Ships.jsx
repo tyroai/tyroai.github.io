@@ -12,7 +12,7 @@ const ORDER = { wait: 0, berth: 1, sea: 2, load: 3, booked: 4, open: 5, done: 6 
 const SORT = { risk: ["risk", -1], pl: ["pl", -1], eta: ["eta", 1] }
 
 /** İşi olmayan satırın sakin sözü: sırada ne var */
-const calm = (s) => (s.handled ? tx("Ele alındı", "Handled") : s.stage === "done" ? tx("Kapandı", "Closed") : s.stage === "sea" ? tx("Varış bekleniyor", "Arrival next") : s.stage === "berth" ? tx("Teslim sürüyor", "Unloading now") : s.stage === "wait" ? tx("Sırasını bekliyor", "Waiting its turn") : tx("Planında", "On plan"))
+export const calm = (s) => (s.handled ? tx("Ele alındı", "Handled") : s.stage === "done" ? tx("Kapandı", "Closed") : s.stage === "sea" ? tx("Varış bekleniyor", "Arrival next") : s.stage === "berth" ? tx("Teslim sürüyor", "Unloading now") : s.stage === "wait" ? tx("Sırasını bekliyor", "Waiting its turn") : tx("Planında", "On plan"))
 
 export function Ships({ rows, pool, sift, sort, open, on }) {
   const w = useWatch(), jobs = new Map(jobsOf(w, rows, open).map((j) => [j.id, j])), m = totals(rows), count = (k) => pool.filter((s) => inStage(s, k)).length

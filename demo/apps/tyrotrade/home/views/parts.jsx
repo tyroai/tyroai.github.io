@@ -15,7 +15,7 @@ import { Mark, ModeIcon } from "../marks.jsx"
 import { MODE_IDS, modeOf, sails } from "../state/modes.js"
 
 export const usd = (v) => money(v, "USD")
-export const LOOKS = () => [{ id: "pano", label: tx("Pano", "Dashboard") }, { id: "gemiler", label: tx("Sevkiyatlar", "Shipments") }, { id: "zaman", label: tx("Zaman çizelgesi", "Timeline") }]
+export const LOOKS = (short) => short ? [{ id: "pano", label: tx("Pano", "Dashboard") }, { id: "gemiler", label: tx("Sevkiyat", "Shipments") }, { id: "zaman", label: tx("Zaman", "Timeline") }, { id: "hatlar", label: tx("Hatlar", "Lanes") }] : [{ id: "pano", label: tx("Pano", "Dashboard") }, { id: "gemiler", label: tx("Sevkiyatlar", "Shipments") }, { id: "zaman", label: tx("Zaman çizelgesi", "Timeline") }, { id: "hatlar", label: tx("Ticaret hatları", "Trade lanes") }]
 export const KEYS = ["q", "mode", "market", "cargo", "port", "stage"]
 /** Süzgeçlerin hepsi boş: merceğin "oradaki sevkiyatlar" gidişi temiz listeye düşer */
 export const BARE = Object.fromEntries(KEYS.map((k) => [k, null]))
@@ -26,8 +26,8 @@ export const BARE = Object.fromEntries(KEYS.map((k) => [k, null]))
  * go(id): görünüm düğmesi, hatırlanır · go(id, { stage, sort… }): bir rakamdan ya da addan gidiş; geçmişe yazılır, geri tuşu aynı yere döner
  */
 export function useLook() {
-  const [p, set] = useSearchParams(), ids = ["pano", "gemiler", "zaman"], kept = view.use((v) => v.look), look = [p.get("view"), kept].find((x) => ids.includes(x)) ?? "pano"
-  const to = (id, more, replace) => set((q) => { const n = new URLSearchParams(q); n.set("view", id); n.delete("sort"); n.delete("olay"); for (const [k, v] of Object.entries(more)) v ? n.set(k, v) : n.delete(k); return n }, { replace })
+  const [p, set] = useSearchParams(), ids = ["pano", "gemiler", "zaman", "hatlar"], kept = view.use((v) => v.look), look = [p.get("view"), kept].find((x) => ids.includes(x)) ?? "pano"
+  const to = (id, more, replace) => set((q) => { const n = new URLSearchParams(q); n.set("view", id); n.delete("sort"); n.delete("olay"); n.delete("hat"); for (const [k, v] of Object.entries(more)) v ? n.set(k, v) : n.delete(k); return n }, { replace })
   return [look, (id, more) => {
     if (!more) { view.set({ look: id }); return to(id, {}, true) }
     if (!p.get("view")) to(look, {}, true) // geri dönünce hatırlanan değil, çıkılan görünüm açılsın

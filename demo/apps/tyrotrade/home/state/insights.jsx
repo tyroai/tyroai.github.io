@@ -9,6 +9,7 @@ import { draftFor } from "./drafts.js"
 import { moment, view } from "./view.js"
 import { DAY, fmtSpan, HOUR } from "./time.js"
 import { modeOf, sails } from "./modes.js"
+import { laneOf } from "../lanes/lanes.js"
 import { days, tx } from "./words.js"
 
 const usd = (v) => money(v, "USD")
@@ -52,19 +53,19 @@ export function useInsights(look) {
   return useMemo(() => {
     if (w.state !== "ready") return []
     // Listede ve satırlarda ışık tek gemiye düşer; haritada ve akışta limandaki komşularını da kapsar
-    return insightsOf(w).map((s) => ({ ...s, at: drawn ? s.at : `ship:${s.ship}`, before: () => {
+    return insightsOf(w).map((s) => ({ ...s, at: drawn ? s.at : look === "hatlar" ? `hat:${laneOf(w.byId[s.ship])?.id}` : `ship:${s.ship}`, before: () => {
       const ship = w.byId[s.ship]
       if (moment.get().at != null || moment.get().hover) moment.set({ at: null, hover: null })
       if (view.get().risk && !(ship.needs.length || ship.risk.total > 0)) view.set({ risk: false })
       moment.set({ zone: "dunya" })
-      set((p) => { const n = new URLSearchParams(p); for (const k of ["v", "q", "mode", "market", "cargo", "port", "stage"]) n.delete(k); return n }, { replace: true })
+      set((p) => { const n = new URLSearchParams(p); for (const k of ["v", "q", "mode", "market", "cargo", "port", "stage", "hat"]) n.delete(k); return n }, { replace: true })
       document.querySelector(".is-pano .p-harita")?.scrollIntoView({ block: "nearest" })
     } }))
-  }, [w, drawn]) // eslint-disable-line
+  }, [w, drawn, look]) // eslint-disable-line
 }
 
 /** Çizelgede yalnız tarihle ilgili olan, panoda en değerlisi; listede satırın, akışta sahnenin kendi sözü var */
-const ABOUT = { pano: null, zaman: ["laycan", "eta", "drift"], gemiler: [], akis: [] }
+const ABOUT = { pano: null, zaman: ["laycan", "eta", "drift"], gemiler: [], akis: [], hatlar: null }
 const shut = (id) => { try { return JSON.parse(localStorage.getItem("tyro-ipucu") ?? "{}")?.[id] === new Date().toISOString().slice(0, 10) } catch { return false } }
 /**
  * Sayfanın tek önerisi: [içgörü ya da null, şerit]. Süzülmüş sevkiyatlardan biriyle ilgilidir ve bugün kapatılmamıştır.
